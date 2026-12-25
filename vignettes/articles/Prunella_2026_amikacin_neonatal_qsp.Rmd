@@ -189,8 +189,8 @@ aminoglycoside treatment.
 
 ```{r gates}
 # 1. Logistic ceiling: total bacterial load never exceeds the carrying capacity.
-Kcap <- 2.32e9
-stopifnot(max(pd$ns + pd$nr) <= Kcap * 1.001)
+kcap <- 2.32e9
+stopifnot(max(pd$ns + pd$nr) <= kcap * 1.001)
 
 # 2. Resistance selection: the trait rises monotically in net terms over therapy.
 stopifnot(tail(pd$utrait, 1) > pd$utrait[1])

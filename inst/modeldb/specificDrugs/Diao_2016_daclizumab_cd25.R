@@ -147,7 +147,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # ----------------------------------------------------------------------
     lkon      <- fixed(log(24));    label("Kinetic binding association rate; kon, calibrated -- see Assumptions (L/(mg*day))")   # Calibrated re-parameterisation; targets rapid Figure 1A saturation
     lkoff     <- fixed(log(0.033)); label("Kinetic binding dissociation rate; t1/2 off = 21 days; calibrated (1/day)")     # Calibrated re-parameterisation; targets Figure 1B ~24-week baseline return
-    cd25E0    <- 56;                label("Typical baseline unoccupied CD25; % of CD4+ T cells (%)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
+    cd25e0    <- 56;                label("Typical baseline unoccupied CD25; % of CD4+ T cells (%)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
 
     # IIV.
     # cd25E0 IIV is Diao 2016 Table 3 as "(additive) 11" (i.e., additive on
@@ -158,7 +158,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # IIV on koff is equivalent to IIV on the effective equilibrium IC50
     # (which equals koff/kon), preserving the between-subject variability
     # the paper reported.
-    etacd25E0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
+    etacd25e0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
     etalkoff  ~ log(1 + 0.47^2)  # Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to kinetic binding koff)
 
     # Residual error on the CD25 occupancy observation.
@@ -198,7 +198,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # ------------------------------------------------------------------
     kon_i    <- exp(lkon)
     koff_i   <- exp(lkoff + etalkoff)
-    cd25E0_i <- cd25E0 + etacd25E0
+    cd25E0_i <- cd25e0 + etacd25e0
 
     # ------------------------------------------------------------------
     # 4. Kinetic binding ODE for the fraction of CD25 bound by daclizumab HYP.

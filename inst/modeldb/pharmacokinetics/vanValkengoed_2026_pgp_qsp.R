@@ -121,23 +121,23 @@ vanValkengoed_2026_pgp_qsp <- function() {
     k1 <- fixed(1e8); label("Drug-P-gp association rate constant, kon (1/M/s)") # Table 2 amprenavir kon = 1*10^8
     k2 <- fixed(7e4); label("Drug-P-gp dissociation rate constant, koff (1/s)") # Table 2 amprenavir koff = 7*10^4
     ke <- fixed(30); label("P-gp efflux rate constant (1/s)") # Table 2 amprenavir ke = 30
-    PAC <- fixed(350); label("Passive permeability, apical<->cytoplasm (nm/s)") # Table 2 amprenavir PAC = 350
-    PBC <- fixed(420); label("Passive permeability, basolateral<->cytoplasm (nm/s)") # Table 2 amprenavir PBC = 420
-    KAO <- fixed(150); label("Partition coefficient, apical chamber to apical outer leaflet (unitless)") # Table 2 amprenavir KAO = 150
-    KBO <- fixed(200); label("Partition coefficient, basolateral chamber to basolateral outer leaflet (unitless)") # Table 2 amprenavir KBO = 200
-    KIL <- fixed(100); label("Partition coefficient, cytoplasm to plasma-membrane inner leaflet (unitless)") # Table 2 amprenavir KIL = 100
+    pac <- fixed(350); label("Passive permeability, apical<->cytoplasm (nm/s)") # Table 2 amprenavir PAC = 350
+    pbc <- fixed(420); label("Passive permeability, basolateral<->cytoplasm (nm/s)") # Table 2 amprenavir PBC = 420
+    kao <- fixed(150); label("Partition coefficient, apical chamber to apical outer leaflet (unitless)") # Table 2 amprenavir KAO = 150
+    kbo <- fixed(200); label("Partition coefficient, basolateral chamber to basolateral outer leaflet (unitless)") # Table 2 amprenavir KBO = 200
+    kil <- fixed(100); label("Partition coefficient, cytoplasm to plasma-membrane inner leaflet (unitless)") # Table 2 amprenavir KIL = 100
 
     # ------------------------------------------------------------------
     # System-specific constants, fixed from Tran et al. [36] (Table 1).
     # ------------------------------------------------------------------
-    SAA <- fixed(2.26e-2); label("Surface area of apical membrane (dm^2)") # Table 1 SAA
-    SAB <- fixed(2.26e-2); label("Surface area of basolateral membrane (dm^2)") # Table 1 SAB
-    VA <- fixed(5e-4); label("Volume of apical chamber (dm^3)") # Table 1 VA
-    VAO <- fixed(5e-10); label("Volume of apical membrane outer leaflet (dm^3)") # Table 1 VAO
-    VB <- fixed(1.5e-3); label("Volume of basolateral chamber (dm^3)") # Table 1 VB
-    VBO <- fixed(5e-10); label("Volume of basolateral membrane outer leaflet (dm^3)") # Table 1 VBO
-    VC <- fixed(1e-6); label("Volume of the cytoplasm (dm^3)") # Table 1 VC
-    VIL <- fixed(1e-9); label("Total volume of the two inner leaflets facing cytoplasm (dm^3)") # Table 1 VIL
+    saa <- fixed(2.26e-2); label("Surface area of apical membrane (dm^2)") # Table 1 SAA
+    sab <- fixed(2.26e-2); label("Surface area of basolateral membrane (dm^2)") # Table 1 SAB
+    v_apical <- fixed(5e-4); label("Volume of apical chamber (dm^3)") # Table 1 VA
+    vao <- fixed(5e-10); label("Volume of apical membrane outer leaflet (dm^3)") # Table 1 VAO
+    v_basolateral <- fixed(1.5e-3); label("Volume of basolateral chamber (dm^3)") # Table 1 VB
+    vbo <- fixed(5e-10); label("Volume of basolateral membrane outer leaflet (dm^3)") # Table 1 VBO
+    v_cytoplasm <- fixed(1e-6); label("Volume of the cytoplasm (dm^3)") # Table 1 VC
+    vil <- fixed(1e-9); label("Total volume of the two inner leaflets facing cytoplasm (dm^3)") # Table 1 VIL
     kv <- fixed(1e-6); label("Rate constant for unexplained loss from the system (1/s)") # Table 1 kv, amprenavir value
 
     # ------------------------------------------------------------------
@@ -146,44 +146,44 @@ vanValkengoed_2026_pgp_qsp <- function() {
     # apical drug and 1000 umol/L P-gp. The vignette varies Cpgptot to derive
     # the expression-activity relationship and Dose for concentration effects.
     # ------------------------------------------------------------------
-    Dose <- fixed(1e-6); label("Initial apical drug concentration, CAC(0) (mol/L)") # Determining the EAR: 1 umol/L
-    Cpgptot <- fixed(1e-3); label("Total (reference, 100%) P-gp concentration, CPgp,free(0) (mol/L)") # 1000 umol/L reference P-gp
+    dose <- fixed(1e-6); label("Initial apical drug concentration, CAC(0) (mol/L)") # Determining the EAR: 1 umol/L
+    cpgptot <- fixed(1e-3); label("Total (reference, 100%) P-gp concentration, CPgp,free(0) (mol/L)") # 1000 umol/L reference P-gp
   })
 
   model({
     # Passive permeability coefficients: Table 2 reports them in nm/s, the model
     # uses dm/s (Table 1). 1 nm = 1e-8 dm.
-    PACdm <- PAC * 1e-8
-    PBCdm <- PBC * 1e-8
+    PACdm <- pac * 1e-8
+    PBCdm <- pbc * 1e-8
 
     # Total volumes accessible to drug (instantaneous lipid-aqueous
     # equilibrium; Eqs 11-13).
-    VAtot <- VA + KAO * VAO
-    VBtot <- VB + KBO * VBO
-    VCtot <- VC + KIL * VIL
+    VAtot <- v_apical + kao * vao
+    VBtot <- v_basolateral + kbo * vbo
+    VCtot <- v_cytoplasm + kil * vil
 
     # Kinetic binding model (Tran et al. [36]; Eqs 6-10). The ODEs are written
     # in amount form in the paper and divided here by the total volume to give
     # the concentration rate. Only the apical inner leaflet (0.5 * VIL) binds
     # P-gp.
-    d/dt(apical) <- (PACdm * SAA * (cytoplasm - apical) -
-      kv * VAtot * apical + 0.5 * VIL * ke * pgp_bound) / VAtot
-    d/dt(cytoplasm) <- (PACdm * SAA * (apical - cytoplasm) +
-      PBCdm * SAB * (basolateral - cytoplasm) - kv * VCtot * cytoplasm -
-      0.5 * VIL * k1 * KIL * cytoplasm * pgp_free +
-      0.5 * VIL * k2 * pgp_bound) / VCtot
-    d/dt(basolateral) <- (PBCdm * SAB * (cytoplasm - basolateral) -
+    d/dt(apical) <- (PACdm * saa * (cytoplasm - apical) -
+      kv * VAtot * apical + 0.5 * vil * ke * pgp_bound) / VAtot
+    d/dt(cytoplasm) <- (PACdm * saa * (apical - cytoplasm) +
+      PBCdm * sab * (basolateral - cytoplasm) - kv * VCtot * cytoplasm -
+      0.5 * vil * k1 * kil * cytoplasm * pgp_free +
+      0.5 * vil * k2 * pgp_bound) / VCtot
+    d/dt(basolateral) <- (PBCdm * sab * (cytoplasm - basolateral) -
       kv * VBtot * basolateral) / VBtot
-    d/dt(pgp_free) <- -k1 * KIL * cytoplasm * pgp_free + (k2 + ke) * pgp_bound
-    d/dt(pgp_bound) <- k1 * KIL * cytoplasm * pgp_free - (k2 + ke) * pgp_bound
+    d/dt(pgp_free) <- -k1 * kil * cytoplasm * pgp_free + (k2 + ke) * pgp_bound
+    d/dt(pgp_bound) <- k1 * kil * cytoplasm * pgp_free - (k2 + ke) * pgp_bound
 
     # Cumulative amount of drug effluxed by P-gp (Eqs 19-20): the measure of
     # P-gp activity. 0.5 * VIL is the apical inner-leaflet volume.
-    d/dt(efflux) <- ke * pgp_bound * 0.5 * VIL
+    d/dt(efflux) <- ke * pgp_bound * 0.5 * vil
 
     # Initial conditions (Eqs 14-18): all drug starts in the apical chamber,
     # all P-gp starts free.
-    apical(0) <- Dose
-    pgp_free(0) <- Cpgptot
+    apical(0) <- dose
+    pgp_free(0) <- cpgptot
   })
 }

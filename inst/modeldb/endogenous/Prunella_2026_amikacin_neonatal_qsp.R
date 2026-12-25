@@ -144,20 +144,20 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     kdeath <- fixed(0.14)  ; label("Natural death rate of both strains (1/h)")          # Fig. 2b caption d = 0.14; Table 1 range [0.05, 0.18], labelled 1/day; named kdeath (not 'd') to avoid the d/dt() parser
 
     # --- Fixed structural eco-evolutionary constants (deposited code) ----
-    aRS  <- fixed(0.5)    ; label("Inter-strain competition, resistant on susceptible (unitless)") # code default aRS = 0.5 (intra-strain aSS = aRR = 1, Results)
-    aSR  <- fixed(0.5)    ; label("Inter-strain competition, susceptible on resistant (unitless)") # code default aSR = 0.5
-    Kcap <- fixed(2.32e9) ; label("Bacterial carrying capacity (CFU/mL)")                          # code default K = 2.32e9
+    ars  <- fixed(0.5)    ; label("Inter-strain competition, resistant on susceptible (unitless)") # code default aRS = 0.5 (intra-strain aSS = aRR = 1, Results)
+    asr  <- fixed(0.5)    ; label("Inter-strain competition, susceptible on resistant (unitless)") # code default aSR = 0.5
+    kcap <- fixed(2.32e9) ; label("Bacterial carrying capacity (CFU/mL)")                          # code default K = 2.32e9
     fu   <- fixed(1)      ; label("Free fraction of amikacin driving the PD (unitless)")           # Results Eqs. 1-2 and Fig. 11 use total Cb (fu = 1); the deposited code exposes an optional fu = 0.9 free-fraction scaling (amikacin is minimally protein-bound). See Errata.
 
     # --- PBPK physiology: representative Fig. 2b neonate (deposited code) -
     #     BW, CO, CL and Vdss are the per-neonate quantities; the volume,
     #     flow and partition fractions below are structural constants.
     bw   <- fixed(0.79)    ; label("Current body weight (kg)")                      # Fig. 2b caption BW = 0.79 kg
-    CO   <- fixed(17.871)  ; label("Cardiac output (L/h)")                          # reconstructed from code: HR 155 bpm * SV_index 22.3 mL/m2 * BSA 0.0862 m2 / 1000 * 60 (computeHemodynamicParamsRow.m, mean, GA 25 / PNA 4 / female)
-    CL   <- fixed(0.037)   ; label("Renal clearance of amikacin (L/h)")             # reconstructed from code Schwartz eGFR = 0.33 * Ht 33.7 cm / sCr 0.9 mg/dL, CL = eGFR * BSA/1.73 (representative early-preterm sCr; see Errata)
-    Vdss <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
-    Ph   <- fixed(0.25)    ; label("Heart-to-blood partition coefficient (unitless)")  # deposited code PartitionCoefficientHearth default 0.25 (runProject.m); negligible effect on serum Cc because Pr is recalibrated to Vdss (Errata)
-    Pk   <- fixed(0.30)    ; label("Kidney-to-blood partition coefficient (unitless)") # deposited code PartitionCoefficientKidney default 0.30 (runProject.m)
+    qc   <- fixed(17.871)  ; label("Cardiac output (L/h)")                          # reconstructed from code: HR 155 bpm * SV_index 22.3 mL/m2 * BSA 0.0862 m2 / 1000 * 60 (computeHemodynamicParamsRow.m, mean, GA 25 / PNA 4 / female)
+    cl   <- fixed(0.037)   ; label("Renal clearance of amikacin (L/h)")             # reconstructed from code Schwartz eGFR = 0.33 * Ht 33.7 cm / sCr 0.9 mg/dL, CL = eGFR * BSA/1.73 (representative early-preterm sCr; see Errata)
+    vdss <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
+    ph   <- fixed(0.25)    ; label("Heart-to-blood partition coefficient (unitless)")  # deposited code PartitionCoefficientHearth default 0.25 (runProject.m); negligible effect on serum Cc because Pr is recalibrated to Vdss (Errata)
+    pk   <- fixed(0.30)    ; label("Kidney-to-blood partition coefficient (unitless)") # deposited code PartitionCoefficientKidney default 0.30 (runProject.m)
   })
 
   model({
@@ -173,14 +173,14 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     Vh <- 0.007 * bw
     Vk <- 0.010 * bw
     Vr <- bw - Vh - Vk
-    Qh <- 0.05 * CO
-    Qk <- 0.20 * CO
-    Qr <- 0.75 * CO
+    Qh <- 0.05 * qc
+    Qk <- 0.20 * qc
+    Qr <- 0.75 * qc
 
     # Remainder partition coefficient fit to reproduce the apparent volume
     # of distribution (Methods): Pr = max((Vdss - Vb - Ph*Vh - Pk*Vk)/Vr,
     # 0.05). The 0.05 floor is inactive for this neonate (Pr ~ 0.31).
-    Pr <- (Vdss - Vb - Ph * Vh - Pk * Vk) / Vr
+    Pr <- (vdss - Vb - ph * Vh - pk * Vk) / Vr
 
     # Concentrations from amounts.
     Cb <- central / Vb
@@ -197,10 +197,10 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    are amounts; the dose is a 1-h zero-order infusion into central.
     #    Renal elimination is a first-order loss CL*Cb from serum.
     # ===================================================================
-    d/dt(central)   <- -Qh * Cb + Qh * Ch / Ph - Qk * Cb + Qk * Ck / Pk -
-      Qr * Cb + Qr * Cr / Pr - CL * Cb
-    d/dt(heart)     <- Qh * Cb - Qh * Ch / Ph
-    d/dt(kidney)    <- Qk * Cb - Qk * Ck / Pk
+    d/dt(central)   <- -Qh * Cb + Qh * Ch / ph - Qk * Cb + Qk * Ck / pk -
+      Qr * Cb + Qr * Cr / Pr - cl * Cb
+    d/dt(heart)     <- Qh * Cb - Qh * Ch / ph
+    d/dt(kidney)    <- Qk * Cb - Qk * Ck / pk
     d/dt(remainder) <- Qr * Cb - Qr * Cr / Pr
 
     # ===================================================================
@@ -211,12 +211,12 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    against its trait-raised effective EC50 (ECr) and a growth cost.
     # ===================================================================
     d/dt(utrait) <- sigma * (
-      -rr * cost * exp(-cost * utrait) * (1 - (nr + aRS * ns) / Kcap) +
+      -rr * cost * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) +
         emax * Cf * ec50r0 * ku * exp(ku * utrait) / ((ECr + Cf)^2)
     )
-    d/dt(ns) <- (rs * (1 - (ns + aSR * nr) / Kcap) -
+    d/dt(ns) <- (rs * (1 - (ns + asr * nr) / kcap) -
       emax * Cf / (ec50s0 + Cf) - kdeath) * ns
-    d/dt(nr) <- (rr * exp(-cost * utrait) * (1 - (nr + aRS * ns) / Kcap) -
+    d/dt(nr) <- (rr * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) -
       emax * Cf / (ECr + Cf) - kdeath) * nr
 
     # ===================================================================

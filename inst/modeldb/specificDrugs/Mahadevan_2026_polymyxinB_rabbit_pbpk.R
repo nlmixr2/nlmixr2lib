@@ -200,7 +200,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
 
     # Mucociliary clearance from ELF. Only estimated for the IT fit; the SC
     # control stream carries no such term (set clELF = 0 to reproduce SC).
-    clELF <- 0.02; label("Mucociliary clearance from ELF (L/h)")                             # Table 1 IT ClELF = 0.02 (RSE 12.7%)
+    cl_elf <- 0.02; label("Mucociliary clearance from ELF (L/h)")                             # Table 1 IT ClELF = 0.02 (RSE 12.7%)
 
     # ----------------------------------------------------------------
     # Residual error (combined additive + proportional, Eq. 4). Table 1 reports
@@ -345,7 +345,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
     d/dt(depot) <- -kasc * depot
-    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - clELF * celf
+    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; the

@@ -88,9 +88,9 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     lc <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table S3, TCL column: c = 0.93 1/day (RSE 130%)
 
-    lT0 <- fixed(log(1e8))
+    lt0 <- fixed(log(1e8))
     label("Target cells at infection T(0) (cells/mL)") # Table S3 footnote: T(0) = 1 x 10^8 cells/ml (for TCL)
-    lV0 <- fixed(log(1))
+    lv0 <- fixed(log(1))
     label("Free virus at infection V(0) (copies/mL)") # Table S3 footnote: V(0) = 1 copies/ml (for TCL)
     tinc <- fixed(1)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S2: 1 day gave the lowest BIC for TCL with dataset B
@@ -113,8 +113,8 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     delta <- exp(ldelta + etaldelta)
     rho <- exp(lrho + etalrho)
     c <- exp(lc + etalc)
-    T0 <- exp(lT0)
-    V0 <- exp(lV0)
+    T0 <- exp(lt0)
+    V0 <- exp(lv0)
 
     # Equation 3. The printed dI/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I (Figure 1C, and Equation 6 reproduces the

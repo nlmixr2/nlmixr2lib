@@ -68,7 +68,7 @@ solve_hbv <- function(hbv0 = 0.333, times = seq(0, 450, by = 1), ...) {
   rxode2::rxSolve(
     ui,
     rxode2::et(times),
-    params     = c(HBV0 = hbv0, ...),
+    params     = c(hbv0 = hbv0, ...),
     returnType = "data.frame",
     atol       = 1e-10,
     rtol       = 1e-8
@@ -200,13 +200,13 @@ lsa_params <- c(
   "kdiff_CD8_LN", "kdeath_eCD8", "n_HBV_mDC", "MAX_Hep_LV"
 )
 published <- c(
-  k_cccDNA_inc = 0.0024, k_HBV_intern = 7.33, NTCP = 225, KD_HBV = 450,
-  f_cccDNA = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, kLV_PL_HBV = 1,
-  f_liver_vasc = 0.15, kdeath_iHep = 0.062, kprol_PB = 0.3333,
-  kdeath_plasmablasts = 0.2518, Emax_IL4_PBprol = 1.8, Emax_IL21_PBdiff = 1.5,
-  kdeath_Bnaive_LN = 0.2, EC50_IL4_PBprol = 20, kprod_Ab_HBs = 1.5e6,
-  n_PB = 2, MTT_PB = 9.5, kdiff_CD8_LN = 0.0012, kdeath_eCD8 = 0.03,
-  n_HBV_mDC = 1.2, MAX_Hep_LV = 1.6e8
+  k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, ntcp = 225, kd_hbv = 450,
+  f_cccdna = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, klv_pl_hbv = 1,
+  f_liver_vasc = 0.15, kdeath_iHep = 0.062, kprol_pb = 0.3333,
+  kdeath_plasmablasts = 0.2518, emax_il4_pbprol = 1.8, emax_il21_pbdiff = 1.5,
+  kdeath_Bnaive_LN = 0.2, ec50_il4_pbprol = 20, kprod_ab_hbs = 1.5e6,
+  n_pb = 2, mtt_pb = 9.5, kdiff_cd8_ln = 0.0012, kdeath_eCD8 = 0.03,
+  n_hbv_mdc = 1.2, max_hep_lv = 1.6e8
 )
 ptab <- tibble::tibble(
   Parameter          = lsa_params,
@@ -341,7 +341,7 @@ horizon <- 3500
 recover <- function(state, factor) {
   ic <- setNames(ss[[state]][1] * factor, state)
   s  <- rxode2::rxSolve(
-    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(HBV0 = 0),
+    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(hbv0 = 0),
     inits = ic, returnType = "data.frame", atol = 1e-10, rtol = 1e-8
   )
   tibble::tibble(time = s$time, value = s[[state]], state = state,
@@ -641,13 +641,13 @@ than the homeostatic terms that the steady-state checks already cover.
 ```{r perturbations}
 scenarios <- list(
   "Reference"      = c(),
-  "CD8 diff KO"    = c(kdiff_CD8_LN = 0),
+  "CD8 diff KO"    = c(kdiff_cd8_ln = 0),
   "mDC act KO"     = c(kact_mDC_LV  = 0),
   "B cell act KO"  = c(kact_Bcell   = 0),
-  "TFH diff KO"    = c(kdiff_TFH_LN = 0),
-  "Th1 diff KO"    = c(kdiff_Th1_LN = 0),
-  "Th2 diff KO"    = c(kdiff_Th2_LN = 0),
-  "Treg diff up"   = c(kdiff_Treg_LN = 0.7),
+  "TFH diff KO"    = c(kdiff_tfh_ln = 0),
+  "Th1 diff KO"    = c(kdiff_th1_ln = 0),
+  "Th2 diff KO"    = c(kdiff_th2_ln = 0),
+  "Treg diff up"   = c(kdiff_treg_ln = 0.7),
   "NK act KO"      = c(kact_NK_LV   = 0),
   "KC act KO"      = c(kact_KC      = 0),
   "pDC act KO"     = c(kact_pDC_PL  = 0)

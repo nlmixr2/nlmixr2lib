@@ -133,7 +133,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     rind <- fixed(0)
     label("Fraction of surviving sensitive cells becoming resistant at each AC cycle Rind (fraction)") # Additional file 1, sheet 'drugs': 'Frequency of resistant mutations induced by treat. 0'
 
-    ldamageTransit <- log(0.51453754771340121)
+    ldamagetransit <- log(0.51453754771340121)
     label("Dying-stage transit rate constant k (1/day)") # Additional file 1, sheet 'drugs': 'Cell loss delay 0.5145'; Methods constraint 0.5 <= k < 1
 
     lkel <- fixed(log(100))
@@ -152,7 +152,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     sp2 <- exp(lsp2)
     sq2 <- exp(lsq2)
     fsen <- exp(lfsen)
-    damageTransit <- exp(ldamageTransit)
+    damageTransit <- exp(ldamagetransit)
     kel <- exp(lkel)
 
     # Bertuzzi-Gandolfi balanced growth with natural loss from quiescent

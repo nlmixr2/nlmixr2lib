@@ -215,7 +215,7 @@ ev_ss <- data.frame(id = 1L, time = seq(0, 100, by = 1), evid = 0L, cmt = "virus
 s1_ss <- rxode2::rxSolve(
   mod_innate,
   events = ev_ss,
-  params = c(lT0 = -100, lV0 = -100),
+  params = c(lt0 = -100, lv0 = -100),
   rtol = 1e-10, atol = 1e-12,
   returnType = "data.frame"
 )
@@ -241,7 +241,7 @@ make_m2_init_ev <- function(scale, times) {
 s2_ss <- rxode2::rxSolve(
   mod_adaptive,
   events = make_m2_init_ev(1.0, seq(0, 100, by = 1)),
-  params = c(lT0 = log(T_star), lV0 = log(V_star)),
+  params = c(lt0 = log(T_star), lv0 = log(V_star)),
   rtol = 1e-10, atol = 1e-12,
   returnType = "data.frame"
 )
@@ -259,7 +259,7 @@ rec_times <- seq(0, 700, by = 2)
 s2_low <- rxode2::rxSolve(
   mod_adaptive,
   events = make_m2_init_ev(0.5, rec_times),
-  params = c(lT0 = log(0.5 * T_star), lV0 = log(0.5 * V_star)),
+  params = c(lt0 = log(0.5 * T_star), lv0 = log(0.5 * V_star)),
   rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
   returnType = "data.frame"
 ) |> mutate(perturbation = "0.5x equilibrium")
@@ -267,7 +267,7 @@ s2_low <- rxode2::rxSolve(
 s2_high <- rxode2::rxSolve(
   mod_adaptive,
   events = make_m2_init_ev(2.0, rec_times),
-  params = c(lT0 = log(2.0 * T_star), lV0 = log(2.0 * V_star)),
+  params = c(lt0 = log(2.0 * T_star), lv0 = log(2.0 * V_star)),
   rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
   returnType = "data.frame"
 ) |> mutate(perturbation = "2.0x equilibrium")

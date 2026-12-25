@@ -256,7 +256,7 @@ the tumor dynamics.
 # effectively zero (no CAR-T); the zero-limit guard then keeps CE at zero so no
 # macrophage activation occurs.
 rest <- rxode2::rxSolve(rxmod, rxode2::et(seq(0, 60, by = 1)),
-                        params = c(lCI0 = log(1e-30))) |>
+                        params = c(lci0 = log(1e-30))) |>
   as.data.frame()
 
 sigmaM <- 1.04e8; deltaM <- 0.6286
@@ -352,7 +352,7 @@ smaller injected-cell doses reproduces this.
 ```{r dose-effect}
 dose_scan <- function(ci0) {
   s <- rxode2::rxSolve(rxmod, rxode2::et(tgrid),
-                       params = c(lCI0 = log(ci0))) |>
+                       params = c(lci0 = log(ci0))) |>
     as.data.frame()
   data.frame(
     dose = ci0,

@@ -81,7 +81,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # reproduces on simulation.
     # ------------------------------------------------------------------------
     lthalfr <- 2.03; label("Log ocular half-life of ranibizumab (day)")  # Hutton-Smith 2018 Figure 6: mu = 2.03 (95% CI 1.94, 2.12); corresponds to a median 7.6 days and an arithmetic mean 7.9 days
-    lVin    <- 2.76; label("Log VEGF production rate (fmol/day)")         # Hutton-Smith 2018 Figure 5: mu = 2.76 (95% CI 2.65, 2.93); corresponds to a median 15.8 fmol/day and an arithmetic mean 17.5 fmol/day
+    lvin    <- 2.76; label("Log VEGF production rate (fmol/day)")         # Hutton-Smith 2018 Figure 5: mu = 2.76 (95% CI 2.65, 2.93); corresponds to a median 15.8 fmol/day and an arithmetic mean 17.5 fmol/day
 
     # Fixed structural parameters. K_D was estimated jointly by matching the
     # simulated t_1/2^(r) distribution to a literature reference value; the
@@ -97,7 +97,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # covariance was reported.
     # ------------------------------------------------------------------------
     etalthalfr ~ 0.0625  # (0.25)^2; Hutton-Smith 2018 Figure 6: sigma = 0.25 (95% CI 0.20, 0.33)
-    etalVin    ~ 0.1444  # (0.38)^2; Hutton-Smith 2018 Figure 5: sigma = 0.38 (95% CI 0.30, 0.51)
+    etalvin    ~ 0.1444  # (0.38)^2; Hutton-Smith 2018 Figure 5: sigma = 0.38 (95% CI 0.30, 0.51)
 
     # ------------------------------------------------------------------------
     # Residual error on the observed endpoint (aqueous humor free VEGF, pM).
@@ -153,7 +153,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # Individual estimated parameters.
     # ------------------------------------------------------------------------
     thalf_r <- exp(lthalfr + etalthalfr)   # days
-    Vin     <- exp(lVin    + etalVin)      # fmol/day
+    Vin     <- exp(lvin    + etalvin)      # fmol/day
     koff    <- exp(lkoff)                  # 1/day
     KD      <- exp(lKD)                    # pM
     kon     <- koff / KD                   # 1/(pM*day)  (Hutton-Smith 2018 Methods: k_on = k_off / K_D)

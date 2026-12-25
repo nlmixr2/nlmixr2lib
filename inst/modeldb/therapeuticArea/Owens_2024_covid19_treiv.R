@@ -166,9 +166,9 @@ Owens_2024_covid19_treiv <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Methods: k = 4 per Ke et al.; Table S4 1/k = 1/4
     lc <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Methods: gamma = 15 per Goyal et al.; Table S4
-    lV0 <- fixed(log(97))
+    lv0 <- fixed(log(97))
     label("Initial free virus at infection V0 (copies/mL)") # Methods: V0 fixed at 97; Table S4 caption
-    lT0 <- fixed(log(1e7))
+    lt0 <- fixed(log(1e7))
     label("Initial susceptible target cells S0 (cells)") # Methods: (S0, R0, IE0, IP0, V0) = (1e7, 0, 0, 0, V0)
 
     # IIV. log10-scale SDs from Table S4 / populationParameters.txt are
@@ -210,8 +210,8 @@ Owens_2024_covid19_treiv <- function() {
     tdet <- 20 / (1 + exp(-tdet_ind))
     k <- exp(lk)
     c <- exp(lc)
-    V0 <- exp(lV0)
-    T0 <- exp(lT0)
+    V0 <- exp(lv0)
+    T0 <- exp(lt0)
 
     # tau is measured from detection (Table S4); the deposited simulation
     # code integrates from -t0 on a detection-relative clock and switches m

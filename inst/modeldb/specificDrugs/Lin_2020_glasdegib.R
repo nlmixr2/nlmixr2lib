@@ -222,8 +222,8 @@ Lin_2020_glasdegib <- function() {
     # Residual error: log-transformed concentrations with a thetarized
     # sigma (Methods 'Structural Model Development'), i.e. additive on the
     # log scale with SD = theta.
-    expSdHeme <- 0.658; label("Log-scale residual SD, hematologic-malignancy patients (unitless)") # Table 3 'Residual error, proportional error: Hematologic' = 65.8% (RSE 5.2%)
-    expSdSolid <- 0.595; label("Log-scale residual SD, solid-tumor patients (unitless)") # Table 3 'Residual error, proportional error: Solid tumors' = 59.5% (RSE 7.0%)
+    expsdheme <- 0.658; label("Log-scale residual SD, hematologic-malignancy patients (unitless)") # Table 3 'Residual error, proportional error: Hematologic' = 65.8% (RSE 5.2%)
+    expsdsolid <- 0.595; label("Log-scale residual SD, solid-tumor patients (unitless)") # Table 3 'Residual error, proportional error: Solid tumors' = 59.5% (RSE 7.0%)
   })
   model({
     # Weight-standardized creatinine clearance (Table 1 footnote a)
@@ -249,7 +249,7 @@ Lin_2020_glasdegib <- function() {
 
     # mg / L = ug/mL; x 1000 gives ng/mL
     Cc <- 1000 * central / vc
-    expSdi <- expSdHeme * (1 - TUMTP_SOLID) + expSdSolid * TUMTP_SOLID
+    expSdi <- expsdheme * (1 - TUMTP_SOLID) + expsdsolid * TUMTP_SOLID
     Cc ~ lnorm(expSdi)
   })
 }

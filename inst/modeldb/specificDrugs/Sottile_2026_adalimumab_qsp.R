@@ -203,70 +203,70 @@ Sottile_2026_adalimumab_qsp <- function() {
 
   ini({
     # ---- adalimumab pharmacokinetics (Table H; code MTX_results_analysis.m) ----
-    aU <- fixed(0.28); label("Adalimumab subcutaneous absorption rate (1/day)")  # Table H (aU = 0.28 (day)^-1)
-    dU <- fixed(0.03); label("Adalimumab removal rate from blood (1/day)")  # Table H (delta_U = 0.03 (day)^-1); Table B fit 0.0319-0.0394
-    VU <- fixed(10); label("Adalimumab depot-to-central dilution coefficient (unitless)")  # Table B (VU = 10.0 x 10^3 for both ADA-negative cohorts); varied +/-15% in the Latin hypercube
+    au <- fixed(0.28); label("Adalimumab subcutaneous absorption rate (1/day)")  # Table H (aU = 0.28 (day)^-1)
+    du <- fixed(0.03); label("Adalimumab removal rate from blood (1/day)")  # Table H (delta_U = 0.03 (day)^-1); Table B fit 0.0319-0.0394
+    vu <- fixed(10); label("Adalimumab depot-to-central dilution coefficient (unitless)")  # Table B (VU = 10.0 x 10^3 for both ADA-negative cohorts); varied +/-15% in the Latin hypercube
 
     # ---- methotrexate pharmacokinetics (Table H; Section C.3) ----
-    aX <- fixed(8.64); label("Methotrexate subcutaneous absorption rate (1/day)")  # Table H (aX = 8.64 (day)^-1)
-    dX <- fixed(2.705); label("Methotrexate removal rate from blood (1/day)")  # code d_X=(2.08+3.33)/2; Table H range (2.08, 3.33)
-    convX <- fixed(0.8); label("MTX dilution coefficient as a fraction of VU (VX = VU*convX) (unitless)")  # Section C.3 (VX = 0.8 VU for DX = 10 mg/mL)
+    ax <- fixed(8.64); label("Methotrexate subcutaneous absorption rate (1/day)")  # Table H (aX = 8.64 (day)^-1)
+    dx <- fixed(2.705); label("Methotrexate removal rate from blood (1/day)")  # code d_X=(2.08+3.33)/2; Table H range (2.08, 3.33)
+    convx <- fixed(0.8); label("MTX dilution coefficient as a fraction of VU (VX = VU*convX) (unitless)")  # Section C.3 (VX = 0.8 VU for DX = 10 mg/mL)
 
     # ---- TNF-alpha, binding and ADA (Table H; Table A) ----
-    kF <- fixed(9.7e-6); label("TNF-alpha Michaelis-Menten constant kappa_TNF (ug/mL)")  # Table H (kappa_TNF = 9.7e-6 ug/mL)
-    da <- fixed(161); label("TNF-alpha clearance rate delta_alpha (1/day)")  # code d_a=161; Table H (161.5, range 124-199)
+    km_tnf <- fixed(9.7e-6); label("TNF-alpha Michaelis-Menten constant kappa_TNF (ug/mL)")  # Table H (kappa_TNF = 9.7e-6 ug/mL)
+    d_tnfa <- fixed(161); label("TNF-alpha clearance rate delta_alpha (1/day)")  # code d_a=161; Table H (161.5, range 124-199)
     k100 <- fixed(1010); label("Binding rate of adalimumab to TNF-alpha (mL/(ug*day))")  # Table H (k100 = 1.01e3 (ug/mL day)^-1)
     k101 <- fixed(0.166); label("Binding rate of ADA to adalimumab (mL/(ug*day))")  # Table A (k101 = 0.166 (ug/mL day)^-1)
-    dA <- fixed(2.07); label("Anti-drug antibody clearance rate (1/day)")  # Table H (delta_A = 2.07 (day)^-1)
-    pA <- fixed(0.00269); label("ADA production rate per plasma cell (ug/(cell*day))")  # Table H / code p_A=2.69e-3 ug/(cell day)
+    d_ada <- fixed(2.07); label("Anti-drug antibody clearance rate (1/day)")  # Table H (delta_A = 2.07 (day)^-1)
+    pa <- fixed(0.00269); label("ADA production rate per plasma cell (ug/(cell*day))")  # Table H / code p_A=2.69e-3 ug/(cell day)
     kappa0 <- fixed(1e-6); label("Background TNF-alpha production rate (ug/mL/day)")  # Table H (kappa_0 = 1e-6 (ug/mL)/day)
     kappa1 <- fixed(1e-9); label("TNF-alpha production rate by APCs (ug/(cell*day))")  # Table H (kappa_1 = 1e-9 (ug/cell)/day)
     kappa3 <- fixed(1e-9); label("TNF-alpha production rate by activated CD4+ T cells (ug/(cell*day))")  # Table H (kappa_3 = 1e-9 (ug/cell)/day)
     kappa5 <- fixed(2.5e-8); label("TNF-alpha production rate by mature NK cells (ug/(cell*day))")  # Table H (kappa_5 = 2.5e-8 (ug/cell)/day)
 
     # ---- antigen-presenting cells (Table G) ----
-    mD <- fixed(0.2); label("Resting APC death rate mu_D (1/day)")  # Table G (mu_D = 0.2 (day)^-1)
-    mD1 <- fixed(0.75); label("Mature APC death rate mu_D1 (1/day)")  # Table G (mu_D1 = 0.75 (day)^-1)
+    md <- fixed(0.2); label("Resting APC death rate mu_D (1/day)")  # Table G (mu_D = 0.2 (day)^-1)
+    md1 <- fixed(0.75); label("Mature APC death rate mu_D1 (1/day)")  # Table G (mu_D1 = 0.75 (day)^-1)
     alpha1 <- fixed(0.5); label("APC maturation rate alpha_1 (1/day)")  # Table G (alpha_1 = 0.5 (day)^-1)
     KD0 <- fixed(50000); label("APC carrying capacity KD (cells/mL)")  # Table G (KD = 50000 cells/mL)
-    aAPC_U <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
+    aapc_u <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
 
     # ---- CD4+ T lymphocytes (Table I; ADA-high defaults) ----
-    K_H0 <- fixed(24000); label("Initial naive CD4+ T cell supply H0bar (cells/mL)")  # Table I (Hbar_0(0) range 10000-24000); code K_H=24000 for ADA-high
-    mHa <- fixed(0.05); label("Activated CD4+ T cell death rate mu_Ha (1/day)")  # Table I (mu_Ha = 0.05 (day)^-1)
-    mHe <- fixed(0.113); label("Effector T cell death rate mu_He (1/day)")  # Table I (mu_He = 0.113 (day)^-1)
-    KHm <- fixed(100); label("Memory CD4+ T cell carrying capacity KHm (cells/mL)")  # Table I (KHm = 100 for ADA-high)
-    rHa <- fixed(0.05); label("Maximum proliferation rate of activated T cells rho_Ha (1/day)")  # Table I (rho_Ha = 0.05 (day)^-1)
-    rHm <- fixed(0.047); label("Maximum proliferation rate of activated memory T cells rho_Hm (1/day)")  # Table I (rho_Hm = 0.047 for ADA-pos)
-    aT_APC <- fixed(0.0044); label("Maximum activation rate of T cells by APC alpha_T|APC (1/day)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.004
-    aTm_APC <- fixed(0.0039); label("Maximum activation rate of memory T cells by APC alpha_Tm|APC (1/day)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.004
+    k_h0 <- fixed(24000); label("Initial naive CD4+ T cell supply H0bar (cells/mL)")  # Table I (Hbar_0(0) range 10000-24000); code K_H=24000 for ADA-high
+    mha <- fixed(0.05); label("Activated CD4+ T cell death rate mu_Ha (1/day)")  # Table I (mu_Ha = 0.05 (day)^-1)
+    mhe <- fixed(0.113); label("Effector T cell death rate mu_He (1/day)")  # Table I (mu_He = 0.113 (day)^-1)
+    khm <- fixed(100); label("Memory CD4+ T cell carrying capacity KHm (cells/mL)")  # Table I (KHm = 100 for ADA-high)
+    rha <- fixed(0.05); label("Maximum proliferation rate of activated T cells rho_Ha (1/day)")  # Table I (rho_Ha = 0.05 (day)^-1)
+    rhm <- fixed(0.047); label("Maximum proliferation rate of activated memory T cells rho_Hm (1/day)")  # Table I (rho_Hm = 0.047 for ADA-pos)
+    at_apc <- fixed(0.0044); label("Maximum activation rate of T cells by APC alpha_T|APC (1/day)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.004
+    atm_apc <- fixed(0.0039); label("Maximum activation rate of memory T cells by APC alpha_Tm|APC (1/day)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.004
     h_n <- fixed(0.0063); label("Activation threshold weight for naive T cells h_n (unitless)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.01
     h_m <- fixed(0.0062); label("Activation threshold weight for memory T cells h_m (unitless)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.0093
-    pProb <- fixed(0.5); label("Probability of T-cell differentiation to memory p (unitless)")  # Table I (p = 0.5 for ADA-pos; 0 for transient)
-    qProb <- fixed(0.5); label("Probability of activated T-cell proliferation q (unitless)")  # Table I (q = 0.5 for ADA-pos; 0.9 for transient)
+    pprob <- fixed(0.5); label("Probability of T-cell differentiation to memory p (unitless)")  # Table I (p = 0.5 for ADA-pos; 0 for transient)
+    qprob <- fixed(0.5); label("Probability of activated T-cell proliferation q (unitless)")  # Table I (q = 0.5 for ADA-pos; 0.9 for transient)
 
     # ---- NK cells (Table F/I; MTX+ defaults) ----
-    mNK <- fixed(0.05); label("NK cell death rate mu_NK (1/day)")  # Table I (mu_NK = 0.05 (day)^-1); code mNK=0.05 in production run
-    K_NK <- fixed(120000); label("NK cell carrying capacity/supply KNK (cells/mL)")  # Table I (KNK = 1.2e5 for MTX+ group)
-    NK1_0 <- fixed(84000); label("Initial mature NK cell count K1(0) (cells/mL)")  # code 0.7*K_NK = 84000 for MTX+
+    mnk <- fixed(0.05); label("NK cell death rate mu_NK (1/day)")  # Table I (mu_NK = 0.05 (day)^-1); code mNK=0.05 in production run
+    k_nk <- fixed(120000); label("NK cell carrying capacity/supply KNK (cells/mL)")  # Table I (KNK = 1.2e5 for MTX+ group)
+    nk1_0 <- fixed(84000); label("Initial mature NK cell count K1(0) (cells/mL)")  # code 0.7*K_NK = 84000 for MTX+
     alpha2 <- fixed(0.1167); label("Maximum maturation rate of NK cells alpha_2 (1/day)")  # Table F (alpha_2 = 0.1167 for MTX+); code mNK*0.7/0.3
 
     # ---- B lymphocytes (Table J; ADA-high defaults) ----
-    K_B0 <- fixed(5000); label("Initial naive B cell supply B0bar (cells/mL)")  # Table J (Bbar_0(0) range 2000-5000); code K_B=5000 for ADA-high
-    aB_T <- fixed(0.9717); label("Maximum activation rate of B cells by effector T cells alpha_B|T (1/day)")  # ADAhighVP.xlsx mean; Table J ADA-pos point 0.1
-    aBm_T <- fixed(0.5724); label("Maximum activation rate of memory B cells by effector T cells alpha_Bm|T (1/day)")  # ADAhighVP.xlsx mean; Table J ADA-high point 1.25
+    k_b0 <- fixed(5000); label("Initial naive B cell supply B0bar (cells/mL)")  # Table J (Bbar_0(0) range 2000-5000); code K_B=5000 for ADA-high
+    ab_t <- fixed(0.9717); label("Maximum activation rate of B cells by effector T cells alpha_B|T (1/day)")  # ADAhighVP.xlsx mean; Table J ADA-pos point 0.1
+    abm_t <- fixed(0.5724); label("Maximum activation rate of memory B cells by effector T cells alpha_Bm|T (1/day)")  # ADAhighVP.xlsx mean; Table J ADA-high point 1.25
     b_n <- fixed(0.5763); label("Activation threshold weight for naive B cells b_n (unitless)")  # ADAhighVP.xlsx mean; Table J ADA-high 0.54
     b_m <- fixed(0.3635); label("Activation threshold weight for memory B cells b_m (unitless)")  # ADAhighVP.xlsx mean; Table J ADA-high 0.36
-    mBa <- fixed(0.032); label("Activated B cell death rate mu_Ba (1/day)")  # Table J (mu_Ba = 0.032 (day)^-1)
+    mba <- fixed(0.032); label("Activated B cell death rate mu_Ba (1/day)")  # Table J (mu_Ba = 0.032 (day)^-1)
     KBm <- fixed(100); label("Memory B cell carrying capacity KBm (cells/mL)")  # Table J (KBm = 100 for ADA-high)
-    rBa <- fixed(0.35); label("Maximum proliferation rate of activated B cells rho_Ba (1/day)")  # Table J (rho_Ba = 0.35 for ADA-pos)
-    rBm <- fixed(0.5); label("Maximum proliferation rate of memory B cells rho_Bm (1/day)")  # Table J (rho_Bm = 0.5 for ADA-pos)
-    rProb <- fixed(0.5); label("Probability of activated B-cell differentiation to memory r (unitless)")  # Table J (r = 0.5 for ADA-pos; 0 for transient)
-    sProb <- fixed(0.5); label("Probability of activated B-cell proliferation s (unitless)")  # Table J (s = 0.5 for ADA-pos; 0.9 for transient)
-    rPs <- fixed(0.25); label("Rate of differentiation to short-lived plasma cells rho_Ps (1/day)")  # Table J (rho_Ps = 0.25 for ADA-high)
+    rba <- fixed(0.35); label("Maximum proliferation rate of activated B cells rho_Ba (1/day)")  # Table J (rho_Ba = 0.35 for ADA-pos)
+    rbm <- fixed(0.5); label("Maximum proliferation rate of memory B cells rho_Bm (1/day)")  # Table J (rho_Bm = 0.5 for ADA-pos)
+    rprob <- fixed(0.5); label("Probability of activated B-cell differentiation to memory r (unitless)")  # Table J (r = 0.5 for ADA-pos; 0 for transient)
+    sprob <- fixed(0.5); label("Probability of activated B-cell proliferation s (unitless)")  # Table J (s = 0.5 for ADA-pos; 0.9 for transient)
+    rps <- fixed(0.25); label("Rate of differentiation to short-lived plasma cells rho_Ps (1/day)")  # Table J (rho_Ps = 0.25 for ADA-high)
 
     # ---- plasma cells and B10 (Table J) ----
-    mPs <- fixed(0.13); label("Short-lived plasma cell death rate mu_Ps (1/day)")  # Table J (mu_Ps = 0.13 (day)^-1)
+    mps <- fixed(0.13); label("Short-lived plasma cell death rate mu_Ps (1/day)")  # Table J (mu_Ps = 0.13 (day)^-1)
     mP <- fixed(0.01); label("Long-lived plasma cell death rate mu_P (1/day)")  # Table J (mu_P = 0.01 (day)^-1)
     K10 <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
     mu10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
@@ -286,16 +286,16 @@ Sottile_2026_adalimumab_qsp <- function() {
     # respective equation. Default = scenario 28 = MTX apoptosis of activated
     # CD4+ T cells only (the paper's selected best-fit mechanism). Override to
     # reproduce any of the 31 scenarios in Table 2.
-    mtxOnApc <- fixed(0); label("Switch: MTX suppression of APCs (0/1) (unitless)")  # Table 2 scenario 28 column 1 = 0
-    mtxOnActT <- fixed(1); label("Switch: MTX apoptosis of activated T cells (0/1) (unitless)")  # Table 2 scenario 28 column 2 = 1
-    mtxOnNk <- fixed(0); label("Switch: MTX suppression of NK cells (0/1) (unitless)")  # Table 2 scenario 28 column 3 = 0
-    mtxOnBreg <- fixed(0); label("Switch: MTX stimulation of B10/Breg cells (0/1) (unitless)")  # Table 2 scenario 28 column 4 = 0
-    mtxOnActB <- fixed(0); label("Switch: MTX apoptosis of activated B cells (0/1) (unitless)")  # Table 2 scenario 28 column 5 = 0
+    mtxonapc <- fixed(0); label("Switch: MTX suppression of APCs (0/1) (unitless)")  # Table 2 scenario 28 column 1 = 0
+    mtxonactt <- fixed(1); label("Switch: MTX apoptosis of activated T cells (0/1) (unitless)")  # Table 2 scenario 28 column 2 = 1
+    mtxonnk <- fixed(0); label("Switch: MTX suppression of NK cells (0/1) (unitless)")  # Table 2 scenario 28 column 3 = 0
+    mtxonbreg <- fixed(0); label("Switch: MTX stimulation of B10/Breg cells (0/1) (unitless)")  # Table 2 scenario 28 column 4 = 0
+    mtxonactb <- fixed(0); label("Switch: MTX apoptosis of activated B cells (0/1) (unitless)")  # Table 2 scenario 28 column 5 = 0
   })
 
   model({
     # --- derived terms ---
-    tnfFactor <- TNFa / (TNFa + kF)  # TNF-alpha dose-dependent factor (0..1)
+    tnfFactor <- TNFa / (TNFa + km_tnf)  # TNF-alpha dose-dependent factor (0..1)
     c10 <- B10 / K10  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
 
     # MTX mode-of-action responses (each gated by its switch in the ODEs below)
@@ -313,95 +313,95 @@ Sottile_2026_adalimumab_qsp <- function() {
     Bsum <- B0 + Ba + Bm + Bma
 
     # --- adalimumab PK (depot + central), impulse DU dosed into depotAda q2w ---
-    d/dt(depotAda) <- -aU * depotAda
-    d/dt(central) <- aU * depotAda / VU - k101 * ADA * central - dU * central
+    d/dt(depotAda) <- -au * depotAda
+    d/dt(central) <- au * depotAda / vu - k101 * ADA * central - du * central
 
     # --- methotrexate PK (depot + central), impulse DX dosed into depotMtx weekly ---
-    d/dt(depotMtx) <- -aX * depotMtx
-    d/dt(mtx) <- aX * depotMtx / (VU * convX) - dX * mtx
+    d/dt(depotMtx) <- -ax * depotMtx
+    d/dt(mtx) <- ax * depotMtx / (vu * convx) - dx * mtx
 
     # --- TNF-alpha ---
     d/dt(TNFa) <- kappa0 + kappa1 * (D0 + D1) + kappa3 * (Ha + Hma) +
-      kappa5 * NK1 - da * TNFa - k100 * TNFa * central
+      kappa5 * NK1 - d_tnfa * TNFa - k100 * TNFa * central
 
     # --- anti-drug antibody ---
-    d/dt(ADA) <- pA * Ps + pA * P - dA * ADA
+    d/dt(ADA) <- pa * Ps + pa * P - d_ada * ADA
 
     # --- antigen-presenting cells ---
-    d/dt(D0) <- mD * KD0 * (1 - D0 / KD0) - aAPC_U * D0 * central -
-      mtxOnApc * phiApc
-    d/dt(Dstar) <- aAPC_U * D0 * central -
+    d/dt(D0) <- md * KD0 * (1 - D0 / KD0) - aapc_u * D0 * central -
+      mtxonapc * phiApc
+    d/dt(Dstar) <- aapc_u * D0 * central -
       alpha1 / c10 * (1 + tnfFactor) * Dstar
     d/dt(D1) <- alpha1 / c10 * (1 + tnfFactor) * Dstar -
-      mD1 * D1 / (1 + tnfFactor)
+      md1 * D1 / (1 + tnfFactor)
 
     # --- CD4+ T lymphocytes ---
-    d/dt(H0) <- -aT_APC / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0
-    d/dt(Ha) <- aT_APC / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0 +
-      qProb * rHa / c10 * (D1 / (D1 + h_n * Hsum)) * Ha -
-      mHa * Ha / (1 + tnfFactor) - mtxOnActT * phiActT_Ha
-    d/dt(Hm) <- (1 - qProb) * pProb / c10 *
-      ((D1 / (D1 + h_n * Hsum)) * rHa * Ha +
-        (D1 / (D1 + h_m * Hsum)) * rHm * Hma) -
-      aTm_APC / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
-      aTm_APC / c10 * (tnfFactor + 1) * Hm * (1 - Hm / KHm)
-    d/dt(Hma) <- aT_APC / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
-      qProb * rHm / c10 * (D1 / (D1 + h_m * Hsum)) * Hma -
-      mHa * Hma / (1 + tnfFactor) - mtxOnActT * phiActT_Hma
-    d/dt(He) <- (1 - pProb) * (1 - qProb) / c10 *
-      ((D1 / (D1 + h_n * Hsum)) * rHa * Ha +
-        (D1 / (D1 + h_m * Hsum)) * rHm * Hma) -
-      mHe * He / (1 + tnfFactor)
+    d/dt(H0) <- -at_apc / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0
+    d/dt(Ha) <- at_apc / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0 +
+      qprob * rha / c10 * (D1 / (D1 + h_n * Hsum)) * Ha -
+      mha * Ha / (1 + tnfFactor) - mtxonactt * phiActT_Ha
+    d/dt(Hm) <- (1 - qprob) * pprob / c10 *
+      ((D1 / (D1 + h_n * Hsum)) * rha * Ha +
+        (D1 / (D1 + h_m * Hsum)) * rhm * Hma) -
+      atm_apc / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
+      atm_apc / c10 * (tnfFactor + 1) * Hm * (1 - Hm / khm)
+    d/dt(Hma) <- at_apc / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
+      qprob * rhm / c10 * (D1 / (D1 + h_m * Hsum)) * Hma -
+      mha * Hma / (1 + tnfFactor) - mtxonactt * phiActT_Hma
+    d/dt(He) <- (1 - pprob) * (1 - qprob) / c10 *
+      ((D1 / (D1 + h_n * Hsum)) * rha * Ha +
+        (D1 / (D1 + h_m * Hsum)) * rhm * Hma) -
+      mhe * He / (1 + tnfFactor)
 
     # --- B lymphocytes ---
-    d/dt(B0) <- -aB_T * He / (He + b_n * Bsum) * B0
-    d/dt(Ba) <- aB_T * He / (He + b_n * Bsum) * B0 +
-      sProb * rBa * (He / (He + b_n * Bsum)) * Ba -
-      mBa * Ba - rPs * Ba - mtxOnActB * phiActB_Ba
-    d/dt(Bm) <- rProb * (1 - sProb) *
-      (rBa * (He / (He + b_n * Bsum)) * Ba +
-        rBm * (He / (He + b_m * Bsum)) * Bma) -
-      aBm_T * He / (He + b_m * Bsum) * Bm +
-      aBm_T * Bm * (1 - Bm / KBm)
-    d/dt(Bma) <- aBm_T * He / (He + b_m * Bsum) * Bm +
-      sProb * rBm * (He / (He + b_m * Bsum)) * Bma -
-      mBa * Bma - mtxOnActB * phiActB_Bma
+    d/dt(B0) <- -ab_t * He / (He + b_n * Bsum) * B0
+    d/dt(Ba) <- ab_t * He / (He + b_n * Bsum) * B0 +
+      sprob * rba * (He / (He + b_n * Bsum)) * Ba -
+      mba * Ba - rps * Ba - mtxonactb * phiActB_Ba
+    d/dt(Bm) <- rprob * (1 - sprob) *
+      (rba * (He / (He + b_n * Bsum)) * Ba +
+        rbm * (He / (He + b_m * Bsum)) * Bma) -
+      abm_t * He / (He + b_m * Bsum) * Bm +
+      abm_t * Bm * (1 - Bm / KBm)
+    d/dt(Bma) <- abm_t * He / (He + b_m * Bsum) * Bm +
+      sprob * rbm * (He / (He + b_m * Bsum)) * Bma -
+      mba * Bma - mtxonactb * phiActB_Bma
 
     # --- short- and long-lived plasma cells ---
-    d/dt(Ps) <- rPs * Ba - mPs * Ps
-    d/dt(P) <- (1 - rProb) * (1 - sProb) *
-      (rBa * (He / (He + b_n * Bsum)) * Ba +
-        rBm * (He / (He + b_m * Bsum)) * Bma) - mP * P
+    d/dt(Ps) <- rps * Ba - mps * Ps
+    d/dt(P) <- (1 - rprob) * (1 - sprob) *
+      (rba * (He / (He + b_n * Bsum)) * Ba +
+        rbm * (He / (He + b_m * Bsum)) * Bma) - mP * P
 
     # --- NK cells ---
-    d/dt(NK0) <- mNK * (K_NK - NK0) - mtxOnNk * phiNK0
-    d/dt(NK1) <- alpha2 * (1 + tnfFactor) * (NK0 - NK1) - mNK * NK1 -
-      mtxOnNk * phiNK1
+    d/dt(NK0) <- mnk * (k_nk - NK0) - mtxonnk * phiNK0
+    d/dt(NK1) <- alpha2 * (1 + tnfFactor) * (NK0 - NK1) - mnk * NK1 -
+      mtxonnk * phiNK1
 
     # --- B regulatory (B10) cells ---
-    d/dt(B10) <- mu10 * (K10 + mtxOnBreg * phiBreg - B10)
+    d/dt(B10) <- mu10 * (K10 + mtxonbreg * phiBreg - B10)
 
     # --- initial conditions (biological baseline before treatment) ---
     depotAda(0) <- 0
     central(0) <- 0
     depotMtx(0) <- 0
     mtx(0) <- 0
-    TNFa(0) <- kF
+    TNFa(0) <- km_tnf
     ADA(0) <- 0
     D0(0) <- KD0
     Dstar(0) <- 0
     D1(0) <- 0
-    H0(0) <- K_H0
+    H0(0) <- k_h0
     Ha(0) <- 0
     Hm(0) <- 0
     Hma(0) <- 0
     He(0) <- 0
-    B0(0) <- K_B0
+    B0(0) <- k_b0
     Ba(0) <- 0
     Bm(0) <- 0
     Bma(0) <- 0
-    NK0(0) <- K_NK
-    NK1(0) <- NK1_0
+    NK0(0) <- k_nk
+    NK1(0) <- nk1_0
     Ps(0) <- 0
     P(0) <- 0
     B10(0) <- K10

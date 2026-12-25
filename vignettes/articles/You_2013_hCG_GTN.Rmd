@@ -103,8 +103,8 @@ ev <- rxode2::et(amt = 0, time = 0) |>
 sim_typical <- rxode2::rxSolve(mod_typical, ev)
 
 # Analytical reference at the population parameters
-hCG0_pop <- 14400; K_pop <- 0.169; hCGres_pop <- 24.7
-analytical <- hCG0_pop * exp(-K_pop * sim_typical$time) + hCGres_pop
+hcg0_pop <- 14400; K_pop <- 0.169; hCGres_pop <- 24.7
+analytical <- hcg0_pop * exp(-K_pop * sim_typical$time) + hCGres_pop
 
 max_abs_dev <- max(abs(sim_typical$hCG - analytical))
 sprintf("Max abs deviation (ODE vs analytical) over t in [0, 50] days: %.4g IU/L",
@@ -130,7 +130,7 @@ mod_ss <- rxode2::rxModelVars(mod_ss)  # noop; keep for clarity in the chunk
 sim_ss <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 0)  # forces hCG(0) = 0 + hCGres = hCGres
+  params = c(hcg0_pop = 0)  # forces hCG(0) = 0 + hCGres = hCGres
 )
 
 sprintf("range(hCG) over t in [0, 50] days at hCG0_pop = 0: [%.4f, %.4f] IU/L (expected 24.7, 24.7)",
@@ -151,12 +151,12 @@ hCGres`, so the trajectory cannot undershoot the asymptote.)
 sim_high <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 2 * 14400)
+  params = c(hcg0_pop = 2 * 14400)
 )
 sim_low  <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 0.5 * 14400)
+  params = c(hcg0_pop = 0.5 * 14400)
 )
 
 perturb_df <- dplyr::bind_rows(

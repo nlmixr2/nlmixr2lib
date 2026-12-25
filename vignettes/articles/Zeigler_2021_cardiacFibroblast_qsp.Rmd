@@ -481,12 +481,12 @@ ato <- drug_params("Arsenic trioxide")
 mari <- drug_params("Marimastat")
 fig5_sim <- bind_rows(
   mi_readout(c(), "Control"),
-  mi_readout(c(ymax_TGFBmRNA = 0), "TGFBmRNA KD"),
-  mi_readout(c(ymax_MMP2 = 0), "MMP2 KD"),
+  mi_readout(c(ymax_tgfbmrna = 0), "TGFBmRNA KD"),
+  mi_readout(c(ymax_mmp2 = 0), "MMP2 KD"),
   mi_readout(mari, "Marimastat"),
   mi_readout(ato, "ATO"),
-  mi_readout(c(ato, ymax_TGFBmRNA = 0), "ATO + TGFBmRNA KD"),
-  mi_readout(c(ato, ymax_MMP2 = 0), "ATO + MMP2 KD"),
+  mi_readout(c(ato, ymax_tgfbmrna = 0), "ATO + TGFBmRNA KD"),
+  mi_readout(c(ato, ymax_mmp2 = 0), "ATO + MMP2 KD"),
   mi_readout(c(ato, mari), "ATO + Marimastat")
 )
 # Bar lengths digitised by the maintainers from an enlarged Figure 5b
@@ -557,10 +557,10 @@ is not in the supplement (see Assumptions).
 ent <- drug_params("Entresto")
 fig6_sim <- bind_rows(
   mi_readout(c(), "Control"),
-  mi_readout(c(ymax_PKG = 0), "PKG KD"),
+  mi_readout(c(ymax_pkg = 0), "PKG KD"),
   mi_readout(c(ymax_smad3 = 0), "smad3 KD"),
   mi_readout(ent, "Val/Sac"),
-  mi_readout(c(ent, ymax_PKG = 0), "Val/Sac + PKG KD"),
+  mi_readout(c(ent, ymax_pkg = 0), "Val/Sac + PKG KD"),
   mi_readout(c(ent, ymax_smad3 = 0), "Val/Sac + smad3 KD")
 )
 # Digitised by the maintainers from an enlarged Figure 6b (same reading

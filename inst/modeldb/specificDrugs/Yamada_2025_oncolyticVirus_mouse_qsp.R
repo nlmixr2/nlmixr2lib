@@ -142,8 +142,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     d0 <- fixed(0.01); label("Spontaneous death rate of tumour cells (1/day)")  # Table S2 (d0 = 0.01 1/day, Ref3)
 
     # ---- T-cell influx, proliferation, differentiation, elimination ----
-    kLN <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
-    SL <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
+    kln <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
+    sl <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
     kpro <- fixed(3.0); label("nTeff proliferation rate constant (1/day)")  # Table S2 (kpro = 3.0 1/day, Ref3)
     kdif <- fixed(3.2); label("nTeff differentiation rate constant (1/day)")  # Table S2 (kdif = 3.2 1/day, Ref3)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant (1/day)")  # Table S2 (kel = 0.2 1/day, Ref3)
@@ -151,30 +151,30 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     e <- fixed(0.0013); label("Rate of tumour-cell kill by dTeff (1/day/cell)")  # Table S2 (e = 0.0013 1/day/cell, Ref3)
 
     # ---- PD-L1 immune-suppression module ----
-    K_pdl <- fixed(478); label("Sensitivity of PD-L1 up-regulation to dTeff count (cells)")  # Table S2 (K_pdl = 478 cells, Ref3)
+    k_pdl <- fixed(478); label("Sensitivity of PD-L1 up-regulation to dTeff count (cells)")  # Table S2 (K_pdl = 478 cells, Ref3)
     kpdl <- fixed(1.0); label("PD-L1 up-regulation rate constant (1/day)")  # Table S2 (kpdl = 1.0 1/day, Ref3)
-    K_tcd <- fixed(0.2); label("Sensitivity of dendritic-cell maturation to tumour-cell death (1/day)")  # Table S2 (K_tcd = 0.2 1/day, Ref3)
-    SR <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
+    k_tcd <- fixed(0.2); label("Sensitivity of dendritic-cell maturation to tumour-cell death (1/day)")  # Table S2 (K_tcd = 0.2 1/day, Ref3)
+    sr <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
 
     # ---- anti-PD-1 antibody PK and binding ----
     kab <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment (1/day)")  # Table S2 (kab = 8.0 1/day, Ref3)
-    Vd <- fixed(0.003); label("Anti-PD-1 distribution volume (L)")  # Table S2 (Vd = 0.003 L, Ref3)
+    vd <- fixed(0.003); label("Anti-PD-1 distribution volume (L)")  # Table S2 (Vd = 0.003 L, Ref3)
     kel_mAb <- fixed(0.15); label("Anti-PD-1 elimination rate constant from the central compartment (1/day)")  # Table S2 (kel_mAb = 0.15 1/day, Ref3)
-    KD <- fixed(30); label("Anti-PD-1 binding affinity to PD-1 (nM)")  # Table S2 (KD = 30 nM, Ref3)
+    kd <- fixed(30); label("Anti-PD-1 binding affinity to PD-1 (nM)")  # Table S2 (KD = 30 nM, Ref3)
 
     # ---- IL-7 / IL-12 immunostimulation (oncolytic-virus specific) ----
-    kIL7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 (1/day)")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
-    kIL12 <- fixed(5.01); label("Maximum activation rate constant for nTeff differentiation by IL-12 (1/day)")  # Table S2 (kIL12 = 5.01 1/day, Fitted)
-    K_IL7 <- fixed(0.01); label("Michaelis-Menten constant for nTeff proliferation activation by IL-7 (cells)")  # Table S2 (K_IL7 = 0.01 cells, Fixed)
-    K_IL12 <- fixed(0.01); label("Michaelis-Menten constant for nTeff differentiation by IL-12 (cells)")  # Table S2 (K_IL12 = 0.01 cells, Fixed)
+    kil7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 (1/day)")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
+    kil12 <- fixed(5.01); label("Maximum activation rate constant for nTeff differentiation by IL-12 (1/day)")  # Table S2 (kIL12 = 5.01 1/day, Fitted)
+    k_il7 <- fixed(0.01); label("Michaelis-Menten constant for nTeff proliferation activation by IL-7 (cells)")  # Table S2 (K_IL7 = 0.01 cells, Fixed)
+    k_il12 <- fixed(0.01); label("Michaelis-Menten constant for nTeff differentiation by IL-12 (cells)")  # Table S2 (K_IL12 = 0.01 cells, Fixed)
 
     # ---- oncolytic-virus kinetics ----
-    V_alpha <- fixed(8.6); label("Viral production size (unitless)")  # Table S2 (V_alpha = 8.6, Fitted)
-    V_beta <- fixed(0.271); label("Viral infection rate constant (1/day/cell)")  # Table S2 (V_beta = 0.271 1/day/cell, Fitted)
+    v_alpha <- fixed(8.6); label("Viral production size (unitless)")  # Table S2 (V_alpha = 8.6, Fitted)
+    v_beta <- fixed(0.271); label("Viral infection rate constant (1/day/cell)")  # Table S2 (V_beta = 0.271 1/day/cell, Fitted)
     delta_i <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Table S2 (delta_i = 57.4 1/day, Fitted)
     delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Table S2 (delta_v = 2.39 1/day, Fitted)
-    IC50 <- fixed(30); label("Half-maximal anti-PD-1 serum concentration enhancing virus clearance (nM)")  # Table S2 (IC50 = 30 nM, Fitted)
-    Imax <- fixed(0.139); label("Maximum fold enhancement of virus clearance by anti-PD-1 (unitless)")  # Table S2 (Imax = 0.139, Fitted)
+    ic50 <- fixed(30); label("Half-maximal anti-PD-1 serum concentration enhancing virus clearance (nM)")  # Table S2 (IC50 = 30 nM, Fitted)
+    imax <- fixed(0.139); label("Maximum fold enhancement of virus clearance by anti-PD-1 (unitless)")  # Table S2 (Imax = 0.139, Fitted)
   })
   model({
     # Units: time in days; tumour volumes in mm^3; virus in pfu; anti-PD-1 in
@@ -194,45 +194,45 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     alive <- 1 * (tumTot >= 1e-6)
     tumTotD <- max(tumTot, 1e-6)
     # anti-PD-1 serum concentration (amount / distribution volume) [nM]
-    mAbConc <- mAbC / Vd
+    mAbConc <- mAbC / vd
     # tumour-cell-death rate, dendritic-cell maturation, systemic antigen level
     TCD <- delta_i * tumI / tumTotD + e * dTeff + d0   # Table S2 rule (TCD)
-    DCm <- TCD^2 / (TCD^2 + K_tcd^2)   # Table S2 rule (DCm)
+    DCm <- TCD^2 / (TCD^2 + k_tcd^2)   # Table S2 rule (DCm)
     Agsys <- DCm * tumTot   # Table S2 rule (Agsys)
     # free PD-L1 after anti-PD-1 blockade and immune-suppressive-cell fraction
-    PD_L1free <- pdl1 / (1 + mAbConc / KD)   # Table S2 rule (PD_L1free)
-    ISC <- Agsys / (Agsys + SR)   # Table S2 rule (ISC)
+    PD_L1free <- pdl1 / (1 + mAbConc / kd)   # Table S2 rule (PD_L1free)
+    ISC <- Agsys / (Agsys + sr)   # Table S2 rule (ISC)
     # immune activation rate (0-1)
     IAR <- (1 - PD_L1free) * (1 - ISC)   # Table S2 rule (IAR)
 
     # ---- ODEs (Supplement eqs 1-10) ----
     # virus: produced by lysing infected cells, cleared with anti-PD-1-enhanced
     # elimination (eq 1)
-    d/dt(virus) <- V_alpha * delta_i * tumI * 1e6 -
-      delta_v * (1 + Imax * mAbConc / (IC50 + mAbConc)) * virus
+    d/dt(virus) <- v_alpha * delta_i * tumI * 1e6 -
+      delta_v * (1 + imax * mAbConc / (ic50 + mAbConc)) * virus
     # noninfected injected-tumour volume: growth, immune + spontaneous kill,
     # loss to infection (eq 2; the kill term uses dTeff as in the Kosinsky source)
     d/dt(tumNi) <- alive * (r * tumNi - (e * dTeff + d0) * tumNi -
-      V_beta * virus * tumNi / tumTotD / 1e6)
+      v_beta * virus * tumNi / tumTotD / 1e6)
     # infected injected-tumour volume: gained from infection, lost to lysis and
     # immune/spontaneous kill (eq 3)
-    d/dt(tumI) <- alive * (V_beta * virus * tumNi / tumTotD / 1e6 -
+    d/dt(tumI) <- alive * (v_beta * virus * tumNi / tumTotD / 1e6 -
       delta_i * tumI - (e * dTeff + d0) * tumI)
     # nondifferentiated effector T cells: antigen-driven influx, IAR-gated net
     # proliferation minus differentiation (IL-7 and IL-12 modulated), elimination
     # (eq 4)
-    d/dt(nTeff) <- kLN * Agsys / (Agsys + SL) +
-      IAR * nTeff * ((kpro + kIL7 * tumI / (K_IL7 + tumI)) -
-        (kdif + kIL12 * tumI / (K_IL12 + tumI))) -
+    d/dt(nTeff) <- kln * Agsys / (Agsys + sl) +
+      IAR * nTeff * ((kpro + kil7 * tumI / (k_il7 + tumI)) -
+        (kdif + kil12 * tumI / (k_il12 + tumI))) -
       kel_nTeff * nTeff
     # differentiated cytotoxic effector T cells: IAR-gated differentiation,
     # apoptosis (eq 5)
-    d/dt(dTeff) <- IAR * nTeff * (kdif + kIL12 * tumI / (K_IL12 + tumI)) -
+    d/dt(dTeff) <- IAR * nTeff * (kdif + kil12 * tumI / (k_il12 + tumI)) -
       kapo * dTeff
     # PD-L1 suppression variable driven by dTeff count (eq 6; the Kosinsky 2018
     # source eq 16 uses dTeff in the numerator -- the Yamada supplement rendering
     # of eq 6 printed PDL1 there, which is a transcription artifact of dTeff)
-    d/dt(pdl1) <- kpdl * (dTeff / (dTeff + K_pdl) - pdl1)
+    d/dt(pdl1) <- kpdl * (dTeff / (dTeff + k_pdl) - pdl1)
     # anti-PD-1 antibody depot -> central PK (eqs 7-8)
     d/dt(mAbDep) <- -kab * mAbDep
     d/dt(mAbC) <- kab * mAbDep - kel_mAb * mAbC

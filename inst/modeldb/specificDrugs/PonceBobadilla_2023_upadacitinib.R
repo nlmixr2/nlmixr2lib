@@ -264,7 +264,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("Proportional residual error SD, phase I studies (fraction)") # OSM Table 6 'Proportional Error (Phase 1) SD' = 0.261 (95% CI 0.258-0.264)
     propSd_Cc_phase23 <- 0.456
     label("Proportional residual error SD, phase II/III studies (fraction)") # OSM Table 6 'Proportional Error (Phase 2/3) SD' = 0.456 (95% CI 0.447-0.465)
-    addSdBase <- 0.115
+    addsdbase <- 0.115
     label("Additive residual error SD (ng/mL)") # OSM Table 6 'Additive Error SD (ng/mL)' = 0.115 (95% CI 0.110-0.120)
     ruv_early <- 1.68
     label("Multiplicative scaling of the residual error within 2 h after a dose (unitless)") # OSM Table 6 'Scaling Factor on Residual Error' = 1.68 (95% CI 1.62-1.74); OSM Supplementary Results: 'a separate error term was introduced for the first two hours after dosing'
@@ -334,7 +334,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     if (tad(depot) < 2) early <- 1
     ruv_scale <- 1 + (ruv_early - 1) * early
     propSd <- ruv_scale * (propSd_Cc_phase1 * STUDY_UPA_PHASE1 + propSd_Cc_phase23 * (1 - STUDY_UPA_PHASE1))
-    addSd <- ruv_scale * addSdBase
+    addSd <- ruv_scale * addsdbase
     Cc ~ add(addSd) + prop(propSd)
   })
 }

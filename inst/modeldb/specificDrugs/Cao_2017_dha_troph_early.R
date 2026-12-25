@@ -112,7 +112,7 @@ Cao_2017_dha_troph_early <- function() {
     # Cao 2017 Table 1 footnote a: fixed at 1.7892, stage-pooled mean of
     # the four individually-estimated gamma values from Table S1.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: C* = 0.1 nM; S follows eq 6 only when DHA
     # concentration C >= 0.1 nM; S resets to zero when C < 0.1 nM.
@@ -151,7 +151,7 @@ Cao_2017_dha_troph_early <- function() {
     # =====================================================================
     # 2. Dynamic stress (paper eq 6 + Fig 6 legend reset specification).
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (same numerical-noise floor used on central).
     d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +

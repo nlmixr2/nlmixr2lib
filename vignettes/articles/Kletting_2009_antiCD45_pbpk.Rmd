@@ -120,16 +120,16 @@ injection.
 ```{r patients}
 patients <- tibble::tibble(
   id = 1:5,
-  fFlowMarrow = c(1.6, 4.1, 2.4, 2.3, 7.8) / 100,
-  fFlowSpleen = c(1.5, 3.0, 3.0, 2.2, 3.7) / 100,
-  ag0Plasma = c(1.2, 0.3, 0.9, 1.0, 1.2),
-  ag0Marrow = c(91.1, 83.2, 122.5, 52.2, 136.5),
-  ag0Liver = c(53.4, 16.0, 36.7, 60.2, 79.6),
-  ag0Spleen = c(56.8, 12.3, 21.1, 37.9, 41.2),
-  ag0Lymph = c(80.1, 0.0, 54.8, 36.8, 20.0),
+  fflowmarrow = c(1.6, 4.1, 2.4, 2.3, 7.8) / 100,
+  fflowspleen = c(1.5, 3.0, 3.0, 2.2, 3.7) / 100,
+  ag0plasma = c(1.2, 0.3, 0.9, 1.0, 1.2),
+  ag0marrow = c(91.1, 83.2, 122.5, 52.2, 136.5),
+  ag0liver = c(53.4, 16.0, 36.7, 60.2, 79.6),
+  ag0spleen = c(56.8, 12.3, 21.1, 37.9, 41.2),
+  ag0lymph = c(80.1, 0.0, 54.8, 36.8, 20.0),
   kd = c(0.03, 0.31, 0.04, 0.02, 0.02),
-  lambdaDb = c(6.7, 6.6, 5.7, 4.7, 2.8) * 1e-5,
-  vSerum = c(3.10, 3.62, 2.76, 3.19, 3.95)
+  lambdadb = c(6.7, 6.6, 5.7, 4.7, 2.8) * 1e-5,
+  vserum = c(3.10, 3.62, 2.76, 3.19, 3.95)
 )
 table1 <- tibble::tibble(
   id = 1:5,
@@ -137,8 +137,8 @@ table1 <- tibble::tibble(
   delay_min = c(30, 22, 30, 34, 16)
 )
 dplyr::left_join(table1, patients, by = "id") |>
-  dplyr::mutate(lambdaDb = lambdaDb * 1e5) |>
-  dplyr::rename("lambdaDb (1e-5 /min)" = lambdaDb) |>
+  dplyr::mutate(lambdadb = lambdadb * 1e5) |>
+  dplyr::rename("lambdaDb (1e-5 /min)" = lambdadb) |>
   knitr::kable(digits = 3)
 ```
 

@@ -69,81 +69,81 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     # Deterministic PBTK; all fixed(). Partition coefficients on the log
     # scale. Chemical parameters are the PFOA IV set from 'Model Codes.txt'
     # (pars.IV, full precision); physiology is Table S6.
-    lPL    <- fixed(log(0.92283219)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PL
-    lPK    <- fixed(log(0.04401475)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PK
-    lPLung <- fixed(log(0.1367528))  ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.IV PLung
-    lPDer  <- fixed(log(0.13323227)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.IV PDer
-    lPRest <- fixed(log(0.35531232)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PRest
+    lpl    <- fixed(log(0.92283219)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PL
+    lpk    <- fixed(log(0.04401475)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PK
+    lplung <- fixed(log(0.1367528))  ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.IV PLung
+    lpder  <- fixed(log(0.13323227)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.IV PDer
+    lprest <- fixed(log(0.35531232)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PRest
 
-    Free    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.IV Free; Table S7 PFOA 2.10E-2
-    KbileC  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KbileC; Table S7 PFOA 3.22E-2
-    KurineC <- fixed(5.111845)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KurineC; Table S7 PFOA 5.11
-    Tmc     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.IV Tmc; Table S7 PFOA 2.24E+04
+    free    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.IV Free; Table S7 PFOA 2.10E-2
+    kbile  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KbileC; Table S7 PFOA 3.22E-2
+    kurinec <- fixed(5.111845)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KurineC; Table S7 PFOA 5.11
+    tmc     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.IV Tmc; Table S7 PFOA 2.24E+04
     Kt      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.IV Kt; Table S7 PFOA 7.34E+04
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
-    QCC    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
+    qcc    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
     fq_liver    <- fixed(0.161)  ; label("Fractional blood flow to liver (fraction)")    # Table S6 QLC
     fq_kidney    <- fixed(0.091)  ; label("Fractional blood flow to kidney (fraction)")   # Table S6 QKC
-    QLungC <- fixed(0.005)  ; label("Fractional blood flow to lung (fraction)")     # Table S6 QLungC
-    QSkinC <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S6 QSkinC
-    QFilC  <- fixed(0.045)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S6 QFilC = 50% of QKC
-    Htc    <- fixed(0.48)   ; label("Hematocrit (unitless)")                        # Table S6 Htc
-    VplasC <- fixed(0.049)  ; label("Fractional volume of plasma (mL/g)")           # Table S6 VplasC
+    qlungc <- fixed(0.005)  ; label("Fractional blood flow to lung (fraction)")     # Table S6 QLungC
+    qskinc <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S6 QSkinC
+    qfilc  <- fixed(0.045)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S6 QFilC = 50% of QKC
+    htc    <- fixed(0.48)   ; label("Hematocrit (unitless)")                        # Table S6 Htc
+    vplasc <- fixed(0.049)  ; label("Fractional volume of plasma (mL/g)")           # Table S6 VplasC
     fvol_liver    <- fixed(0.059)  ; label("Fractional volume of liver (fraction)")        # Table S6 VLC
     fvol_kidney    <- fixed(0.017)  ; label("Fractional volume of kidney (fraction)")       # Table S6 VKC
-    VFilC  <- fixed(0.0017) ; label("Fractional volume of filtrate (mL/g)")         # Table S6 VFilC = 10% of VKC
-    VLungC <- fixed(0.0077) ; label("Fractional volume of lung (fraction)")         # Table S6 VLungC
-    VSkinC <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
-    VSTC   <- fixed(0.0075) ; label("Fractional volume of stomach (fraction)")      # Table S6 VSTC (enters rest-of-body residual)
-    VSIC   <- fixed(0.038)  ; label("Fractional volume of small intestine (fraction)")  # Table S6 VSIC (enters rest-of-body residual)
+    vfilc  <- fixed(0.0017) ; label("Fractional volume of filtrate (mL/g)")         # Table S6 VFilC = 10% of VKC
+    vlungc <- fixed(0.0077) ; label("Fractional volume of lung (fraction)")         # Table S6 VLungC
+    vskinc <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
+    vstc   <- fixed(0.0075) ; label("Fractional volume of stomach (fraction)")      # Table S6 VSTC (enters rest-of-body residual)
+    vsic   <- fixed(0.038)  ; label("Fractional volume of small intestine (fraction)")  # Table S6 VSIC (enters rest-of-body residual)
     perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
   })
 
   model({
-    QCP   <- QCC * bw^0.75 * (1 - Htc)
+    QCP   <- qcc * bw^0.75 * (1 - htc)
     QL    <- fq_liver * QCP
     QK    <- fq_kidney * QCP
-    QLung <- QLungC * QCP
-    QSkin <- QSkinC * QCP
-    QFil  <- QFilC * QCP
-    QRest <- (1 - (fq_liver + fq_kidney + QLungC + QSkinC)) * QCP
-    VPlas <- VplasC * bw
+    QLung <- qlungc * QCP
+    QSkin <- qskinc * QCP
+    QFil  <- qfilc * QCP
+    QRest <- (1 - (fq_liver + fq_kidney + qlungc + qskinc)) * QCP
+    VPlas <- vplasc * bw
     VL    <- fvol_liver * bw
     VK    <- fvol_kidney * bw
-    VFil  <- VFilC * bw
-    VLung <- VLungC * bw
-    VSkin <- VSkinC * bw
-    VRest <- (perfused_frac - (VplasC + fvol_liver + fvol_kidney + VLungC + VSkinC + VSTC + VSIC)) * bw
-    Kbile  <- KbileC * bw^(-0.25)
-    Kurine <- KurineC * bw^(-0.25)
-    Tm     <- Tmc * bw^0.75
-    PL    <- exp(lPL)
-    PK    <- exp(lPK)
-    PLung <- exp(lPLung)
-    PDer  <- exp(lPDer)
-    PRest <- exp(lPRest)
+    VFil  <- vfilc * bw
+    VLung <- vlungc * bw
+    VSkin <- vskinc * bw
+    VRest <- (perfused_frac - (vplasc + fvol_liver + fvol_kidney + vlungc + vskinc + vstc + vsic)) * bw
+    Kbile  <- kbile * bw^(-0.25)
+    Kurine <- kurinec * bw^(-0.25)
+    Tm     <- tmc * bw^0.75
+    PL    <- exp(lpl)
+    PK    <- exp(lpk)
+    PLung <- exp(lplung)
+    PDer  <- exp(lpder)
+    PRest <- exp(lprest)
 
-    CA     <- plasma / (VPlas * Free)
+    CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL
     Ckidn  <- kidney / VK
     Clung  <- lung / VLung
     Cskin  <- skin / VSkin
     Crest  <- rest / VRest
 
-    d/dt(liver)    <- QL * (CA * Free - Cliver * Free / PL) - Kbile * liver
-    d/dt(kidney)   <- QK * (CA * Free - Ckidn * Free / PK) +
+    d/dt(liver)    <- QL * (CA * free - Cliver * free / PL) - Kbile * liver
+    d/dt(kidney)   <- QK * (CA * free - Ckidn * free / PK) +
                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
-    d/dt(filtrate) <- QFil * CA * Free - filtrate * Kurine -
+    d/dt(filtrate) <- QFil * CA * free - filtrate * Kurine -
                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
-    d/dt(lung)     <- QLung * (CA * Free - Clung * Free / PLung)
-    d/dt(skin)     <- QSkin * (CA * Free - Cskin * Free / PDer)
-    d/dt(rest)     <- QRest * (CA * Free - Crest * Free / PRest)
-    d/dt(plasma)   <- QL * Cliver * Free / PL + QK * Ckidn * Free / PK +
-                      QLung * Clung * Free / PLung + QSkin * Cskin * Free / PDer +
-                      QRest * Crest * Free / PRest -
-                      (QL + QK + QLung + QSkin + QRest) * CA * Free -
-                      QFil * CA * Free
+    d/dt(lung)     <- QLung * (CA * free - Clung * free / PLung)
+    d/dt(skin)     <- QSkin * (CA * free - Cskin * free / PDer)
+    d/dt(rest)     <- QRest * (CA * free - Crest * free / PRest)
+    d/dt(plasma)   <- QL * Cliver * free / PL + QK * Ckidn * free / PK +
+                      QLung * Clung * free / PLung + QSkin * Cskin * free / PDer +
+                      QRest * Crest * free / PRest -
+                      (QL + QK + QLung + QSkin + QRest) * CA * free -
+                      QFil * CA * free
     d/dt(urine)    <- filtrate * Kurine
 
     Cc      <- CA

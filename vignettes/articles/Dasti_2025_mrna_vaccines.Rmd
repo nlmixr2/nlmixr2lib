@@ -464,12 +464,12 @@ smaller decreases in memory-B proliferation and in plasma-cell migration from
 lymph node to blood.
 
 ```{r over60-params}
-pnames <- c(delayB = "activated B -> germinal centre",
-            kprolABM = "memory-B-derived proliferation",
-            kln2blPC = "plasma cell, lymph node -> blood",
-            kactMB = "memory B activation",
-            kprolABN = "naive-B-derived proliferation",
-            kactNT = "naive T activation")
+pnames <- c(delayb = "activated B -> germinal centre",
+            kprolabm = "memory-B-derived proliferation",
+            kln2blpc = "plasma cell, lymph node -> blood",
+            kactmb = "memory B activation",
+            kprolabn = "naive-B-derived proliferation",
+            kactnt = "naive T activation")
 getTh <- function(m, p) {
   v <- as.numeric(m$theta[p])
   if (length(v) != 1L || !is.finite(v)) stop("no theta '", p, "'")

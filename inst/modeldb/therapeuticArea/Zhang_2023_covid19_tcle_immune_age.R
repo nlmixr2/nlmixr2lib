@@ -115,7 +115,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Maximal immune enhancement of viral clearance phi, log scale (1/day)") # Supplement S2 simulation code: tphi = -1.54922962
     ltheta <- 6.28098060
     label("Immune-response level for half-maximal effect theta, log scale (unitless)") # Supplement S2 simulation code: ttheta = 6.28098060
-    lV0 <- 3.19332606
+    lv0 <- 3.19332606
     label("Viral load at contact V(0), log scale (copies/mL)") # Supplement S2 simulation code: tv0 = 3.19332606 '## V0 from NM'
     lrho <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed); Supplement S2: trho = fix(log(6000))
@@ -123,9 +123,9 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Free-virus clearance rate c (1/day)") # Table 3: c = 20 (fixed); Supplement S2: tc = fix(log(20))
     lk <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3: k = 3 (fixed); Supplement S2: tk = fix(log(3))
-    ldF <- fixed(log(0.4))
+    ldf <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Supplement S2: tdF = fix(log(0.4))
-    lT0 <- fixed(log(1.33e5))
+    lt0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Supplement S2: A_T(0) = 1.33 * 10^5
     e_age_delta <- -0.11
     label("Power exponent of age on delta, (AGE/35)^e_age_delta (unitless)") # Supplement S2 simulation code: delta = exp(tdelta + edelta + -0.11 * log(Sims$age[i]/35))
@@ -140,7 +140,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     # initial values; final estimates are not reported in the paper.
     etalbeta ~ 0.01
     etaldelta ~ 0.01
-    etalV0 ~ 0.01
+    etalv0 ~ 0.01
     etalphi ~ 0.01
     etaltheta ~ 0.01
 
@@ -153,12 +153,12 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     delta <- exp(ldelta + etaldelta + e_age_delta * log(AGE / 35))
     phi <- exp(lphi + etalphi)
     theta <- exp(ltheta + etaltheta)
-    V0 <- exp(lV0 + etalV0)
+    V0 <- exp(lv0 + etalv0)
     rho <- exp(lrho)
     c <- exp(lc)
     k <- exp(lk)
-    dF <- exp(ldF)
-    T0 <- exp(lT0)
+    dF <- exp(ldf)
+    T0 <- exp(lt0)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.
     treated <- (t >= t_intervention)

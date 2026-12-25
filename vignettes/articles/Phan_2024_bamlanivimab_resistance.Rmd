@@ -210,7 +210,7 @@ tss_grid <- data.frame(
 first_e2_time <- function(ui, p, le20) {
   s <- rxode2::rxSolve(
     ui,
-    params = c(p, lE20 = le20), events = tss_grid,
+    params = c(p, le20 = le20), events = tss_grid,
     returnType = "data.frame", atol = 1e-12, rtol = 1e-10
   )
   s$time[which(s$eclipse_resistant >= 1)[1]]
@@ -455,7 +455,7 @@ indiv_events <- function(pk) typ_events(tinf = pk$tinf, amax = pk$amax)
 
 simulate_indiv <- function(ui, tab, e20) {
   lapply(seq_len(nrow(tab)), function(i) {
-    p <- c(indiv_params(tab[i, ], pk_tab[i, ]), lE20 = log(e20$E20[i]))
+    p <- c(indiv_params(tab[i, ], pk_tab[i, ]), le20 = log(e20$E20[i]))
     rxode2::rxSolve(ui, params = p, events = indiv_events(pk_tab[i, ]), returnType = "data.frame") |>
       viral_long() |>
       mutate(id = tab$id[i], tinf = pk_tab$tinf[i], tstar = tab$tstar[i])
@@ -581,7 +581,7 @@ b27 <- lapply(c(7.8e-6, 7.8e-7), function(phi) {
   row$phi <- phi
   p <- indiv_params(row, pk_tab[pk_tab$id == "B2-7", ])
   s <- rxode2::rxSolve(
-    ui_ii, params = c(p, lE20 = log(1e-30)),
+    ui_ii, params = c(p, le20 = log(1e-30)),
     events = indiv_events(pk_tab[pk_tab$id == "B2-7", ]), returnType = "data.frame"
   )
   data.frame(
@@ -613,13 +613,13 @@ the logistic model, and rho by 100%, 50% and 10% in the innate model.
 i8 <- which(ids == "B2-8")
 fig3 <- bind_rows(
   lapply(c(1, 0.75, 0.5), function(f) {
-    p <- c(indiv_params(tab1[i8, ], pk_tab[i8, ]), lE20 = log(e20_lp$E20[i8]))
+    p <- c(indiv_params(tab1[i8, ], pk_tab[i8, ]), le20 = log(e20_lp$E20[i8]))
     p[["lr"]] <- p[["lr"]] + log(f)
     rxode2::rxSolve(ui_lp, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
       transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "A: logistic proliferation, r scaled")
   }),
   lapply(c(1, 0.5, 0.1), function(f) {
-    p <- c(indiv_params(tab2[i8, ], pk_tab[i8, ]), lE20 = log(e20_ii$E20[i8]))
+    p <- c(indiv_params(tab2[i8, ], pk_tab[i8, ]), le20 = log(e20_ii$E20[i8]))
     p[["lrho"]] <- p[["lrho"]] + log(f)
     rxode2::rxSolve(ui_ii, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
       transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "B: innate immune response, rho scaled")

@@ -348,7 +348,7 @@ stopifnot(max(abs(broiler_plasma$pct_vs_auth)) < 15)
 ```{r chicken-laying}
 # Laying chicken: Richards growth (isGompertz = 0), ten oral doses on
 # days 1, 3, ..., 19; blood and tissue at days 7, 14, 21, 28, 35, 42.
-pc_lay <- c(isGompertz = 0, gA = 1.91, gW0 = 0.03, gkU = 0.0075, gd = 0.75,
+pc_lay <- c(isgompertz = 0, ga = 1.91, gw0 = 0.03, gku = 0.0075, gd = 0.75,
             t0 = t0_laying)
 dose_days_l <- seq(1, 19, by = 2)
 bw_l <- growth_richards(t0_laying + dose_days_l, 1.91, 0.03, 0.0075, 0.75)

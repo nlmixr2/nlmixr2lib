@@ -373,55 +373,55 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # =====================================================================
     bw <- fixed(60)
     label("Body weight (kg)") # SI2, BW = 60 (mean Caucasian female)
-    VGc <- fixed(0.014666)
+    vgc <- fixed(0.014666)
     label("Gut (small-intestine) tissue volume, fraction of BW (unitless)") # SI2, VGc
-    VLc <- fixed(0.02333)
+    vlc <- fixed(0.02333)
     label("Liver tissue volume, fraction of BW (unitless)") # SI2, VLc
-    VPc <- fixed(0.0216666)
+    vpc <- fixed(0.0216666)
     label("Portal-vein-perfused tissue volume, fraction of BW (unitless)") # SI2, VPc (stomach, spleen, pancreas, large intestine)
-    VRc <- fixed(0.033283)
+    vrc <- fixed(0.033283)
     label("Rapidly perfused tissue volume, fraction of BW (unitless)") # SI2, VRc (heart, lungs, brain)
-    VSc <- fixed(0.456666)
+    vsc <- fixed(0.456666)
     label("Slowly perfused tissue volume, fraction of BW (unitless)") # SI2, VSc (bone, skin, muscle)
-    VFc <- fixed(0.31666)
+    vfc <- fixed(0.31666)
     label("Fat (adipose) tissue volume, fraction of BW (unitless)") # SI2, VFc
-    VKc <- fixed(0.004583)
+    vkc <- fixed(0.004583)
     label("Kidney tissue volume, fraction of BW (unitless)") # SI2, VKc
-    VUc <- fixed(0.001333)
+    vuc <- fixed(0.001333)
     label("Uterus tissue volume, fraction of BW (unitless)") # SI2, VUc
-    VBc <- fixed(0.068333)
+    vbc <- fixed(0.068333)
     label("Blood volume, fraction of BW (unitless)") # SI2, VBc
-    VBrc <- fixed(0.0083333)
+    vbrc <- fixed(0.0083333)
     label("Breast tissue volume, fraction of BW (unitless)") # SI2, VBrc
-    VSI <- fixed(9.03)
+    vsi <- fixed(9.03)
     label("Small-intestine lumen volume (L)") # SI2, VSI (reference 2)
-    VLI <- fixed(2.9)
+    vli <- fixed(2.9)
     label("Large-intestine lumen volume (L)") # SI2, VLI (reference 2)
 
     # ---- blood flows (SI2 'Blood flow rates, human female') -------------
-    QC <- fixed(354)
+    qc <- fixed(354)
     label("Cardiac output, resting human female (L/h)") # SI2, QC
-    QGc <- fixed(0.11)
+    qgc <- fixed(0.11)
     label("Fraction of cardiac output to gut / small intestine (unitless)") # SI2, QGc
     QPc <- fixed(0.1)
     label("Fraction of cardiac output to portal-vein-perfused tissues (unitless)") # SI2, QPc
-    QLAc <- fixed(0.065)
+    qlac <- fixed(0.065)
     label("Fraction of cardiac output to liver via hepatic artery (unitless)") # SI2, QLAc
-    QLc <- fixed(0.27)
+    qlc <- fixed(0.27)
     label("Fraction of cardiac output to liver in total (unitless)") # SI2, QLc
-    QRc <- fixed(0.195)
+    qrc <- fixed(0.195)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI2, QRc
-    QSc <- fixed(0.22)
+    qsc <- fixed(0.22)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI2, QSc
-    QFc <- fixed(0.085)
+    qfc <- fixed(0.085)
     label("Fraction of cardiac output to fat (unitless)") # SI2, QFc
-    QKc <- fixed(0.17)
+    qkc <- fixed(0.17)
     label("Fraction of cardiac output to kidneys (unitless)") # SI2, QKc
-    QUc <- fixed(0.0004)
+    quc <- fixed(0.0004)
     label("Fraction of cardiac output to uterus (unitless)") # SI2, QUc
-    QBrc <- fixed(0.004)
+    qbrc <- fixed(0.004)
     label("Fraction of cardiac output to breast (unitless)") # SI2, QBrc
-    GFR <- fixed(125)
+    gfr <- fixed(125)
     label("Glomerular filtration rate (mL/min)") # SI2, GFR = 125 (reference 3)
 
     # =====================================================================
@@ -429,154 +429,154 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # 'Physicochemical parameters' (QIVIVE toolbox, reference 4)
     # =====================================================================
     # ---- iXN ------------------------------------------------------------
-    PGIXN <- fixed(8.35)
+    pgixn <- fixed(8.35)
     label("iXN gut/blood partition coefficient (unitless)") # SI2, PGIXN
-    PPIXN <- fixed(2.12)
+    ppixn <- fixed(2.12)
     label("iXN portal-vein-perfused/blood partition coefficient (unitless)") # SI2, PPIXN
-    PLIXN <- fixed(4.19)
+    plixn <- fixed(4.19)
     label("iXN liver/blood partition coefficient (unitless)") # SI2, PLIXN
-    PRIXN <- fixed(5.52)
+    prixn <- fixed(5.52)
     label("iXN rapidly perfused/blood partition coefficient (unitless)") # SI2, PRIXN
-    PSIXN <- fixed(6.2)
+    psixn <- fixed(6.2)
     label("iXN slowly perfused/blood partition coefficient (unitless)") # SI2, PSIXN
-    PFIXN <- fixed(13.93)
+    pfixn <- fixed(13.93)
     label("iXN fat/blood partition coefficient (unitless)") # SI2, PFIXN
-    PKIXN <- fixed(3.94)
+    pkixn <- fixed(3.94)
     label("iXN kidney/blood partition coefficient (unitless)") # SI2, PKIXN
-    PUIXN <- fixed(2.48)
+    puixn <- fixed(2.48)
     label("iXN uterus/blood partition coefficient (unitless)") # SI2, PUIXN (same as muscle)
-    PBrIXN <- fixed(5.154)
+    pbrixn <- fixed(5.154)
     label("iXN breast/blood partition coefficient (unitless)") # SI2, PBrIXN
-    FUIXN <- fixed(0.026)
+    fuixn <- fixed(0.026)
     label("iXN fraction unbound in plasma (unitless)") # SI2, FUIXN (Lobell-Sivarajah)
     # ---- iXN-glucuronide ------------------------------------------------
-    PGIXNGluc <- fixed(0.93)
+    pgixngluc <- fixed(0.93)
     label("iXN-glucuronide gut/blood partition coefficient (unitless)") # SI2, PGIXNGluc
-    PPIXNGluc <- fixed(0.40)
+    ppixngluc <- fixed(0.40)
     label("iXN-glucuronide portal-vein-perfused/blood partition coefficient (unitless)") # SI2, PPIXNGluc
-    PLIXNGluc <- fixed(0.57)
+    plixngluc <- fixed(0.57)
     label("iXN-glucuronide liver/blood partition coefficient (unitless)") # SI2, PLIXNGluc
-    PRIXNGluc <- fixed(0.68)
+    prixngluc <- fixed(0.68)
     label("iXN-glucuronide rapidly perfused/blood partition coefficient (unitless)") # SI2, PRIXNGluc
-    PSIXNGluc <- fixed(0.72)
+    psixngluc <- fixed(0.72)
     label("iXN-glucuronide slowly perfused/blood partition coefficient (unitless)") # SI2, PSIXNGluc
-    PFIXNGluc <- fixed(0.84)
+    pfixngluc <- fixed(0.84)
     label("iXN-glucuronide fat/blood partition coefficient (unitless)") # SI2, PFIXNGluc
-    PKIXNGluc <- fixed(0.59)
+    pkixngluc <- fixed(0.59)
     label("iXN-glucuronide kidney/blood partition coefficient (unitless)") # SI2, PKIXNGluc
-    PUIXNGluc <- fixed(0.46)
+    puixngluc <- fixed(0.46)
     label("iXN-glucuronide uterus/blood partition coefficient (unitless)") # SI2, PUIXNGluc
-    PBrIXNGluc <- fixed(0.3108)
+    pbrixngluc <- fixed(0.3108)
     label("iXN-glucuronide breast/blood partition coefficient (unitless)") # SI2, PBrIXNGluc
-    FUIXNGluc <- fixed(0.363)
+    fuixngluc <- fixed(0.363)
     label("iXN-glucuronide fraction unbound in plasma (unitless)") # SI2, FUIXNGluc
     # ---- 8-PN (LogP 4.3, pKa 7.7) ---------------------------------------
-    PG8PN <- fixed(12.62)
+    pg8pn <- fixed(12.62)
     label("8-PN gut/blood partition coefficient (unitless)") # SI2, PG8PN
-    PP8PN <- fixed(3.18)
+    pp8pn <- fixed(3.18)
     label("8-PN portal-vein-perfused/blood partition coefficient (unitless)") # SI2, PP8PN
-    PL8PN <- fixed(6.33)
+    pl8pn <- fixed(6.33)
     label("8-PN liver/blood partition coefficient (unitless)") # SI2, PL8PN
-    PR8PN <- fixed(8.32)
+    pr8pn <- fixed(8.32)
     label("8-PN rapidly perfused/blood partition coefficient (unitless)") # SI2, PR8PN
-    PS8PN <- fixed(9.36)
+    ps8pn <- fixed(9.36)
     label("8-PN slowly perfused/blood partition coefficient (unitless)") # SI2, PS8PN
-    PF8PN <- fixed(24.25)
+    pf8pn <- fixed(24.25)
     label("8-PN fat/blood partition coefficient (unitless)") # SI2, PF8PN
-    PK8PN <- fixed(5.93)
+    pk8pn <- fixed(5.93)
     label("8-PN kidney/blood partition coefficient (unitless)") # SI2, PK8PN
-    PU8PN <- fixed(3.74)
+    pu8pn <- fixed(3.74)
     label("8-PN uterus/blood partition coefficient (unitless)") # SI2, PU8PN (same as muscle)
-    PBr8PN <- fixed(8.9725)
+    pbr8pn <- fixed(8.9725)
     label("8-PN breast/blood partition coefficient (unitless)") # SI2, PBr8PN
-    FU8PN <- fixed(0.023)
+    fu8pn <- fixed(0.023)
     label("8-PN fraction unbound in plasma (unitless)") # SI2, FU8PN (Lobell-Sivarajah)
     # ---- 8-PN-glucuronide -----------------------------------------------
-    PG8PNGluc <- fixed(0.54)
+    pg8pngluc <- fixed(0.54)
     label("8-PN-glucuronide gut/blood partition coefficient (unitless)") # SI2, PG8PNGluc
-    PP8PNGluc <- fixed(0.28)
+    pp8pngluc <- fixed(0.28)
     label("8-PN-glucuronide portal-vein-perfused/blood partition coefficient (unitless)") # SI2, PP8PNGluc
-    PL8PNGluc <- fixed(0.35)
+    pl8pngluc <- fixed(0.35)
     label("8-PN-glucuronide liver/blood partition coefficient (unitless)") # SI2, PL8PNGluc
-    PR8PNGluc <- fixed(0.42)
+    pr8pngluc <- fixed(0.42)
     label("8-PN-glucuronide rapidly perfused/blood partition coefficient (unitless)") # SI2, PR8PNGluc
-    PS8PNGluc <- fixed(0.43)
+    ps8pngluc <- fixed(0.43)
     label("8-PN-glucuronide slowly perfused/blood partition coefficient (unitless)") # SI2, PS8PNGluc
-    PF8PNGluc <- fixed(0.29)
+    pf8pngluc <- fixed(0.29)
     label("8-PN-glucuronide fat/blood partition coefficient (unitless)") # SI2, PF8PNGluc
-    PK8PNGluc <- fixed(0.39)
+    pk8pngluc <- fixed(0.39)
     label("8-PN-glucuronide kidney/blood partition coefficient (unitless)") # SI2, PK8PNGluc
-    PU8PNGluc <- fixed(0.31)
+    pu8pngluc <- fixed(0.31)
     label("8-PN-glucuronide uterus/blood partition coefficient (unitless)") # SI2, PU8PNGluc
-    PBr8PNGluc <- fixed(0.1073)
+    pbr8pngluc <- fixed(0.1073)
     label("8-PN-glucuronide breast/blood partition coefficient (unitless)") # SI2, PBr8PNGluc
-    FU8PNGluc <- fixed(0.323)
+    fu8pngluc <- fixed(0.323)
     label("8-PN-glucuronide fraction unbound in plasma (unitless)") # SI2, FU8PNGluc
 
     # =====================================================================
     # Gastrointestinal transit and absorption (SI2 'gastrointestinal tract'
     # and 'absorption/transfer rates')
     # =====================================================================
-    tpassSI <- fixed(4.3)
+    tpasssi <- fixed(4.3)
     label("Small-intestine lumen passage time (h)") # SI2, tpassSI (reference 6)
-    tpassLI <- fixed(24.2)
+    tpassli <- fixed(24.2)
     label("Large-intestine lumen passage time (h)") # SI2, tpassLI (reference 6)
-    areaSI <- fixed(72.1)
+    areasi <- fixed(72.1)
     label("Small-intestine lumen surface area (dm^2)") # SI2, areaSI (reference 2)
-    areaLI <- fixed(47.12)
+    areali <- fixed(47.12)
     label("Large-intestine lumen surface area (dm^2)") # SI2, areaLI (reference 2)
-    logPappIXN <- fixed(-5.217090041)
+    logpappixn <- fixed(-5.217090041)
     label("iXN log10 apparent permeability across intestinal barrier (unitless)") # SI2, logPappIXN
-    logPapp8PN <- fixed(-5.140978035)
+    logpapp8pn <- fixed(-5.140978035)
     label("8-PN log10 apparent permeability across intestinal barrier (unitless)") # SI2, logPapp8PN
 
     # =====================================================================
     # Hepatic / intestinal metabolism scaling factors (SI2 'Kinetic
     # parameters')
     # =====================================================================
-    VLS9 <- fixed(107.3)
+    vls9 <- fixed(107.3)
     label("Liver S9 protein yield (mg/g)") # SI2, VLS9 (reference 8)
-    SFmprot <- fixed(40)
+    sfmprot <- fixed(40)
     label("Liver microsomal protein yield (mg/g)") # SI2, SFmprot (reference 8)
-    cCYP1A2 <- fixed(52)
+    ccyp1a2 <- fixed(52)
     label("CYP1A2 abundance (pmol/mg)") # SI2, cCYP1A2 (reference 9)
-    ISEF <- fixed(0.17)
+    isef <- fixed(0.17)
     label("Intersystem extrapolation factor for CYP1A2 (unitless)") # SI2, ISEF (reference 9)
-    VGS9 <- fixed(35.2)
+    vgs9 <- fixed(35.2)
     label("Small-intestine S9 protein yield (mg/g)") # SI2, VGS9 (reference 11)
 
     # ---- iXN hepatic glucuronidation (unscaled; SI2, experimental) ------
-    VmaxLIXNGluc <- fixed(1.615)
+    vmaxlixngluc <- fixed(1.615)
     label("Unscaled Vmax, hepatic iXN glucuronidation (nmol/min/mg)") # SI2, VmaxLIXNGluc
-    KmLIXNGluc <- fixed(6.33)
+    kmlixngluc <- fixed(6.33)
     label("Km, hepatic iXN glucuronidation (umol/L)") # SI2, KmLIXNGluc
     # ---- iXN -> 8-PN hepatic CYP1A2 (SI2, reference 10) -----------------
-    VmaxLiXN8PNc <- fixed(5.47)
+    vmaxlixn8pnc <- fixed(5.47)
     label("Unscaled Vmax, hepatic CYP1A2 iXN-to-8-PN conversion (pmol/min/pmol)") # SI2, VmaxLiXN8PNc
-    KmLiXN8PN <- fixed(17.8)
+    kmlixn8pn <- fixed(17.8)
     label("Km, hepatic CYP1A2 iXN-to-8-PN conversion (umol/L)") # SI2, KmLiXN8PN
     # ---- iXN intestinal glucuronidation (unscaled; SI2, experimental) ---
-    VmaxGIXNGluc <- fixed(0.7983)
+    vmaxgixngluc <- fixed(0.7983)
     label("Unscaled Vmax, intestinal iXN glucuronidation (nmol/min/mg)") # SI2, VmaxGIXNGluc
-    KmGIXNGluc <- fixed(6.068)
+    kmgixngluc <- fixed(6.068)
     label("Km, intestinal iXN glucuronidation (umol/L)") # SI2, KmGIXNGluc
     # ---- 8-PN hepatic glucuronidation (unscaled; SI2, experimental) -----
-    VmaxL8PN <- fixed(0.7927)
+    vmaxl8pn <- fixed(0.7927)
     label("Unscaled Vmax, hepatic 8-PN glucuronidation (nmol/min/mg)") # SI2, VmaxL8PN
-    KmL8PN <- fixed(0.7658)
+    kml8pn <- fixed(0.7658)
     label("Km, hepatic 8-PN glucuronidation (umol/L)") # SI2, KmL8PN
     # ---- 8-PN intestinal glucuronidation (unscaled; SI2, experimental) --
-    VmaxG8PN <- fixed(1.25)
+    vmaxg8pn <- fixed(1.25)
     label("Unscaled Vmax, intestinal 8-PN glucuronidation (nmol/min/mg)") # SI2, VmaxG8PN
-    KmG8PN <- fixed(0.3241)
+    kmg8pn <- fixed(0.3241)
     label("Km, intestinal 8-PN glucuronidation (umol/L)") # SI2, KmG8PN
 
     # ---- microbial 8-PN formation (Results Fig. 2 / SI2) ----------------
-    VmaxM8PN <- fixed(0.00051)
+    vmaxm8pn <- fixed(0.00051)
     label("Unscaled Vmax, microbial 8-PN formation (umol/h/g)") # SI2, VmaxM8PN (Results: 0.0005 rounded); scale VmaxM8PN for donor-specific metabolizers
-    KmM8PN <- fixed(30.59)
+    kmm8pn <- fixed(30.59)
     label("Km, microbial 8-PN formation (umol/L)") # SI2, KmM8PN (Results Fig. 2)
-    VMB <- fixed(0.0140)
+    vmb <- fixed(0.0140)
     label("Gastrointestinal-tract (feces) contents, fraction of BW (unitless)") # SI2, VMB (reference 12, Wang 2022)
   })
 
@@ -585,161 +585,161 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Derived physiological quantities (SI2 'calculated' lines)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VG <- VGc * bw
-    VL <- VLc * bw
-    VP <- VPc * bw
-    VR <- VRc * bw
-    VS <- VSc * bw
-    VF <- VFc * bw
-    VK <- VKc * bw
-    VB <- VBc * bw
-    VU <- VUc * bw
-    VBr <- VBrc * bw
+    VG <- vgc * bw
+    VL <- vlc * bw
+    VP <- vpc * bw
+    VR <- vrc * bw
+    VS <- vsc * bw
+    VF <- vfc * bw
+    VK <- vkc * bw
+    VB <- vbc * bw
+    VU <- vuc * bw
+    VBr <- vbrc * bw
     # ---- blood flows (L/h) ----------------------------------------------
-    QG <- QGc * QC
-    QP <- QPc * QC
-    QLA <- QLAc * QC
-    QL <- QLc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
-    QF <- QFc * QC
-    QK <- QKc * QC
-    QU <- QUc * QC
-    QBr <- QBrc * QC
+    QG <- qgc * qc
+    QP <- QPc * qc
+    QLA <- qlac * qc
+    QL <- qlc * qc
+    QR <- qrc * qc
+    QS <- qsc * qc
+    QF <- qfc * qc
+    QK <- qkc * qc
+    QU <- quc * qc
+    QBr <- qbrc * qc
     # ---- GI transit rate constants (1/h) --------------------------------
-    Ksi <- 1 / tpassSI
-    Kli <- 1 / tpassLI
+    Ksi <- 1 / tpasssi
+    Kli <- 1 / tpassli
     # ---- gram-of-tissue-per-kg factors used in S9 Vmax scaling ----------
-    L <- VLc * 1000
-    G <- VGc * 1000
+    L <- vlc * 1000
+    G <- vgc * 1000
     # ---- effective permeabilities and lumen-to-tissue transfer (L/h) ----
     # Peff scaled from Papp per Sun et al. 2002 (SI2 reference 7).
-    PeffIXN <- (3600 / 10) * (10^(0.6836 * logPappIXN - 0.5579))
-    KaIXN <- PeffIXN * areaSI
-    KbIXN <- PeffIXN * areaLI
-    Peff8PN <- (3600 / 10) * (10^(0.6836 * logPapp8PN - 0.5579))
-    Ka8PN <- Peff8PN * areaSI
-    Kb8PN <- Peff8PN * areaLI
+    PeffIXN <- (3600 / 10) * (10^(0.6836 * logpappixn - 0.5579))
+    KaIXN <- PeffIXN * areasi
+    KbIXN <- PeffIXN * areali
+    Peff8PN <- (3600 / 10) * (10^(0.6836 * logpapp8pn - 0.5579))
+    Ka8PN <- Peff8PN * areasi
+    Kb8PN <- Peff8PN * areali
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Liver / SI S9: nmol/min/mg -> umol/h over the whole tissue S9 pool.
-    VmaxLIXNGlucs <- VmaxLIXNGluc / 1000 * 60 * VLS9 * L * bw
-    VmaxGIXNGlucs <- VmaxGIXNGluc / 1000 * 60 * VGS9 * G * bw
-    VmaxL8PNs <- VmaxL8PN / 1000 * 60 * VLS9 * L * bw
-    VmaxG8PNs <- VmaxG8PN / 1000 * 60 * VGS9 * G * bw
+    VmaxLIXNGlucs <- vmaxlixngluc / 1000 * 60 * vls9 * L * bw
+    VmaxGIXNGlucs <- vmaxgixngluc / 1000 * 60 * vgs9 * G * bw
+    VmaxL8PNs <- vmaxl8pn / 1000 * 60 * vls9 * L * bw
+    VmaxG8PNs <- vmaxg8pn / 1000 * 60 * vgs9 * G * bw
     # Hepatic CYP1A2: pmol/min/pmol CYP1A2 -> umol/h via ISEF and abundance.
-    VmaxLiXN8PNs <- (VmaxLiXN8PNc * cCYP1A2 * SFmprot * ISEF) / 1000000 * 60 * L * bw
+    VmaxLiXN8PNs <- (vmaxlixn8pnc * ccyp1a2 * sfmprot * isef) / 1000000 * 60 * L * bw
     # Microbial: umol/h/g feces -> umol/h over total fecal mass.
-    VmaxM8PNs <- VmaxM8PN * 1000 * VMB * bw
+    VmaxM8PNs <- vmaxm8pn * 1000 * vmb * bw
 
     # =====================================================================
     # Concentrations (umol/L). C* = amount / volume; CV* = venous-equilibrium
     # concentration leaving a tissue (C / partition); blood CVB* = C * fu.
     # =====================================================================
     # ---- iXN ------------------------------------------------------------
-    CSIIXN <- ASIIXN / VSI
-    CLIIXN <- ALIIXN / VLI
+    CSIIXN <- ASIIXN / vsi
+    CLIIXN <- ALIIXN / vli
     CGIXN <- AGIXN / VG
-    CVGIXN <- CGIXN / PGIXN
+    CVGIXN <- CGIXN / pgixn
     CLIXN <- ALIXN / VL
-    CVLIXN <- CLIXN / PLIXN
+    CVLIXN <- CLIXN / plixn
     CPIXN <- APIXN / VP
-    CVPIXN <- CPIXN / PPIXN
+    CVPIXN <- CPIXN / ppixn
     CBIXN <- ABIXN / VB
-    CVBIXN <- CBIXN * FUIXN
+    CVBIXN <- CBIXN * fuixn
     CFIXN <- AFIXN / VF
-    CVFIXN <- CFIXN / PFIXN
+    CVFIXN <- CFIXN / pfixn
     CRIXN <- ARIXN / VR
-    CVRIXN <- CRIXN / PRIXN
+    CVRIXN <- CRIXN / prixn
     CSIXN <- ASIXN / VS
-    CVSIXN <- CSIXN / PSIXN
+    CVSIXN <- CSIXN / psixn
     CKIXN <- AKIXN / VK
-    CVKIXN <- CKIXN / PKIXN
+    CVKIXN <- CKIXN / pkixn
     CUIXN <- AUIXN / VU
-    CVUIXN <- CUIXN / PUIXN
+    CVUIXN <- CUIXN / puixn
     CBrIXN <- ABrIXN / VBr
-    CVBrIXN <- CBrIXN / PBrIXN
+    CVBrIXN <- CBrIXN / pbrixn
     # ---- iXN-glucuronide ------------------------------------------------
     CGIXNGluc <- AGIXNGluc / VG
-    CVGIXNGluc <- CGIXNGluc / PGIXNGluc
+    CVGIXNGluc <- CGIXNGluc / pgixngluc
     CLIXNGluc <- ALIXNGluc / VL
-    CVLIXNGluc <- CLIXNGluc / PLIXNGluc
+    CVLIXNGluc <- CLIXNGluc / plixngluc
     CPIXNGluc <- APIXNGluc / VP
-    CVPIXNGluc <- CPIXNGluc / PPIXNGluc
+    CVPIXNGluc <- CPIXNGluc / ppixngluc
     CBIXNGluc <- ABIXNGluc / VB
-    CVBIXNGluc <- CBIXNGluc * FUIXNGluc
+    CVBIXNGluc <- CBIXNGluc * fuixngluc
     CFIXNGluc <- AFIXNGluc / VF
-    CVFIXNGluc <- CFIXNGluc / PFIXNGluc
+    CVFIXNGluc <- CFIXNGluc / pfixngluc
     CRIXNGluc <- ARIXNGluc / VR
-    CVRIXNGluc <- CRIXNGluc / PRIXNGluc
+    CVRIXNGluc <- CRIXNGluc / prixngluc
     CSIXNGluc <- ASIXNGluc / VS
-    CVSIXNGluc <- CSIXNGluc / PSIXNGluc
+    CVSIXNGluc <- CSIXNGluc / psixngluc
     CKIXNGluc <- AKIXNGluc / VK
-    CVKIXNGluc <- CKIXNGluc / PKIXNGluc
+    CVKIXNGluc <- CKIXNGluc / pkixngluc
     CUIXNGluc <- AUIXNGluc / VU
-    CVUIXNGluc <- CUIXNGluc / PUIXNGluc
+    CVUIXNGluc <- CUIXNGluc / puixngluc
     CBrIXNGluc <- ABrIXNGluc / VBr
-    CVBrIXNGluc <- CBrIXNGluc / PBrIXNGluc
+    CVBrIXNGluc <- CBrIXNGluc / pbrixngluc
     # ---- 8-PN -----------------------------------------------------------
     CL8PN <- AL8PN / VL
-    CVL8PN <- CL8PN / PL8PN
+    CVL8PN <- CL8PN / pl8pn
     CG8PN <- AG8PN / VG
-    CVG8PN <- CG8PN / PG8PN
+    CVG8PN <- CG8PN / pg8pn
     CB8PN <- AB8PN / VB
-    CVB8PN <- CB8PN * FU8PN
+    CVB8PN <- CB8PN * fu8pn
     CP8PN <- AP8PN / VP
-    CVP8PN <- CP8PN / PP8PN
+    CVP8PN <- CP8PN / pp8pn
     CF8PN <- AF8PN / VF
-    CVF8PN <- CF8PN / PF8PN
+    CVF8PN <- CF8PN / pf8pn
     CR8PN <- AR8PN / VR
-    CVR8PN <- CR8PN / PR8PN
+    CVR8PN <- CR8PN / pr8pn
     CS8PN <- AS8PN / VS
-    CVS8PN <- CS8PN / PS8PN
+    CVS8PN <- CS8PN / ps8pn
     CK8PN <- AK8PN / VK
-    CVK8PN <- CK8PN / PK8PN
-    CLI8PN <- ALI8PN / VLI
-    CSI8PN <- ASI8PN / VSI
+    CVK8PN <- CK8PN / pk8pn
+    CLI8PN <- ALI8PN / vli
+    CSI8PN <- ASI8PN / vsi
     CU8PN <- AU8PN / VU
-    CVU8PN <- CU8PN / PU8PN
+    CVU8PN <- CU8PN / pu8pn
     CBr8PN <- ABr8PN / VBr
-    CVBr8PN <- CBr8PN / PBr8PN
+    CVBr8PN <- CBr8PN / pbr8pn
     # ---- 8-PN-glucuronide -----------------------------------------------
     CL8PNGluc <- AL8PNGluc / VL
-    CVL8PNGluc <- CL8PNGluc / PL8PNGluc
+    CVL8PNGluc <- CL8PNGluc / pl8pngluc
     CG8PNGluc <- AG8PNGluc / VG
-    CVG8PNGluc <- CG8PNGluc / PG8PNGluc
+    CVG8PNGluc <- CG8PNGluc / pg8pngluc
     CB8PNGluc <- AB8PNGluc / VB
-    CVB8PNGluc <- CB8PNGluc * FU8PNGluc
+    CVB8PNGluc <- CB8PNGluc * fu8pngluc
     CP8PNGluc <- AP8PNGluc / VP
-    CVP8PNGluc <- CP8PNGluc / PP8PNGluc
+    CVP8PNGluc <- CP8PNGluc / pp8pngluc
     CF8PNGluc <- AF8PNGluc / VF
-    CVF8PNGluc <- CF8PNGluc / PF8PNGluc
+    CVF8PNGluc <- CF8PNGluc / pf8pngluc
     CR8PNGluc <- AR8PNGluc / VR
-    CVR8PNGluc <- CR8PNGluc / PR8PNGluc
+    CVR8PNGluc <- CR8PNGluc / pr8pngluc
     CS8PNGluc <- AS8PNGluc / VS
-    CVS8PNGluc <- CS8PNGluc / PS8PNGluc
+    CVS8PNGluc <- CS8PNGluc / ps8pngluc
     CK8PNGluc <- AK8PNGluc / VK
-    CVK8PNGluc <- CK8PNGluc / PK8PNGluc
+    CVK8PNGluc <- CK8PNGluc / pk8pngluc
     CU8PNGluc <- AU8PNGluc / VU
-    CVU8PNGluc <- CU8PNGluc / PU8PNGluc
+    CVU8PNGluc <- CU8PNGluc / pu8pngluc
     CBr8PNGluc <- ABr8PNGluc / VBr
-    CVBr8PNGluc <- CBr8PNGluc / PBr8PNGluc
+    CVBr8PNGluc <- CBr8PNGluc / pbr8pngluc
 
     # =====================================================================
     # Capacity-limited (Michaelis-Menten) rates and renal filtration
     # (umol/h). SI2 'Flows'. GFR*60/1000 converts 125 mL/min to 7.5 L/h.
     # =====================================================================
-    FLIXNGluc <- VmaxLIXNGlucs * CVLIXN / (KmLIXNGluc + CVLIXN)
-    FGIXNGluc <- VmaxGIXNGlucs * CVGIXN / (KmGIXNGluc + CVGIXN)
-    FLiXN8PNc <- VmaxLiXN8PNs * CVLIXN / (KmLiXN8PN + CVLIXN)
-    FL8PN <- VmaxL8PNs * CVL8PN / (KmL8PN + CVL8PN)
-    FG8PN <- VmaxG8PNs * CVG8PN / (KmG8PN + CVG8PN)
-    FMSI8PN <- VmaxM8PNs * CSIIXN / (KmM8PN + CSIIXN)
-    FMLI8PN <- VmaxM8PNs * CLIIXN / (KmM8PN + CLIIXN)
-    urineiXN <- GFR * CVBIXN * 60 / 1000
-    urineiXNGluc <- GFR * CVBIXNGluc * 60 / 1000
-    urine8PN <- GFR * CVB8PN * 60 / 1000
-    urine8PNGluc <- GFR * CVB8PNGluc * 60 / 1000
+    FLIXNGluc <- VmaxLIXNGlucs * CVLIXN / (kmlixngluc + CVLIXN)
+    FGIXNGluc <- VmaxGIXNGlucs * CVGIXN / (kmgixngluc + CVGIXN)
+    FLiXN8PNc <- VmaxLiXN8PNs * CVLIXN / (kmlixn8pn + CVLIXN)
+    FL8PN <- VmaxL8PNs * CVL8PN / (kml8pn + CVL8PN)
+    FG8PN <- VmaxG8PNs * CVG8PN / (kmg8pn + CVG8PN)
+    FMSI8PN <- VmaxM8PNs * CSIIXN / (kmm8pn + CSIIXN)
+    FMLI8PN <- VmaxM8PNs * CLIIXN / (kmm8pn + CLIIXN)
+    urineiXN <- gfr * CVBIXN * 60 / 1000
+    urineiXNGluc <- gfr * CVBIXNGluc * 60 / 1000
+    urine8PN <- gfr * CVB8PN * 60 / 1000
+    urine8PNGluc <- gfr * CVB8PNGluc * 60 / 1000
 
     # =====================================================================
     # iXN main-model ODEs (SI2 'Main model calculations/dynamics')

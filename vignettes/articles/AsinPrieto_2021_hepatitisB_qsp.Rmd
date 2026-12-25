@@ -110,7 +110,7 @@ several synthesis rates and initial conditions "to keep homeostasis"
 (Table S1 footnotes 3-5, 8-12 and Table S2 footnotes 32 and 35).
 
 ```{r steady-state}
-base <- solve_hbv(params = c(HBV0 = 0))
+base <- solve_hbv(params = c(hbv0 = 0))
 drift <- tibble::tibble(state = mod$state) |>
   dplyr::rowwise() |>
   dplyr::mutate(
@@ -304,8 +304,8 @@ scenarios <- list(
   "No CTL activation (kact_CTL = 0)" = c(kact_CTL = 0),
   "No B-cell activation (kact_Bcell = 0)" = c(kact_Bcell = 0),
   "No DC activation (kact_DC = 0)" = c(kact_DC = 0),
-  "CTL50_Treg_prol = 200000" = c(CTL50_Treg_prol = 2e5),
-  "Treg50_CTL_exh = 200000" = c(Treg50_CTL_exh = 2e5)
+  "CTL50_Treg_prol = 200000" = c(ctl50_treg_prol = 2e5),
+  "Treg50_CTL_exh = 200000" = c(treg50_ctl_exh = 2e5)
 )
 paper_outcome <- c(
   "resolves", "resolves", "chronic", "resolves", "chronic", "chronic", "resolves"

@@ -84,8 +84,8 @@ Pohl_2022_linzagolix <- function() {
 
     # Residual error -- proportional, study-specific. Table 4 reports variances,
     # so each SD below is the square root of the tabulated value.
-    propSdEdelweiss <- 0.3435; label("Proportional residual SD for EDELWEISS phase 2b data (fraction)")  # Table 4: "EDELWEISS data" variance 0.118 (95% CI 0.0698-0.206); sqrt(0.118) = 0.3435
-    propSdOther     <- 0.1972; label("Proportional residual SD for all other studies (fraction)")        # Table 4: "All other studies" variance 0.0389 (95% CI 0.0309-0.0502); sqrt(0.0389) = 0.1972
+    propsdedelweiss <- 0.3435; label("Proportional residual SD for EDELWEISS phase 2b data (fraction)")  # Table 4: "EDELWEISS data" variance 0.118 (95% CI 0.0698-0.206); sqrt(0.118) = 0.3435
+    propsdother     <- 0.1972; label("Proportional residual SD for all other studies (fraction)")        # Table 4: "All other studies" variance 0.0389 (95% CI 0.0309-0.0502); sqrt(0.0389) = 0.1972
   })
 
   model({
@@ -124,7 +124,7 @@ Pohl_2022_linzagolix <- function() {
     # variance"). eta_re is therefore on the log-VARIANCE scale, so it enters
     # the SD as exp(eta_re / 2).
     propSdInd <-
-      (propSdEdelweiss * STUDY_EDELWEISS + propSdOther * (1 - STUDY_EDELWEISS)) *
+      (propsdedelweiss * STUDY_EDELWEISS + propsdother * (1 - STUDY_EDELWEISS)) *
       exp(eta_re / 2)
 
     Cc ~ prop(propSdInd)

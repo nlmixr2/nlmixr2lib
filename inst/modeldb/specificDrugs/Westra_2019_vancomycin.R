@@ -191,7 +191,7 @@ Westra_2019_vancomycin <- function() {
     label("Assay-error SD intercept (mg/L)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
     propSd <- fixed(0.0626)
     label("Assay-error SD linear coefficient; fraction of C (fraction)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
-    quadSd <- fixed(0.0018)
+    quadsd <- fixed(0.0018)
     label("Assay-error SD quadratic coefficient (L/mg)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
   })
 
@@ -223,7 +223,7 @@ Westra_2019_vancomycin <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadSd * Cc^2
+    sdCc <- addSd + propSd * Cc + quadsd * Cc^2
     Cc ~ add(sdCc)
   })
 }

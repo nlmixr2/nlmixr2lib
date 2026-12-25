@@ -242,59 +242,59 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     bw <- fixed(0.25)
     label("Body weight (kg)") # SI code, BW = 0.250 {Kg} (variable by study)
-    VFc <- fixed(0.070)
+    vfc <- fixed(0.070)
     label("Fat volume as fraction of body weight (unitless)") # SI code, VFc; Table S1 fat 7.0%
-    VLc <- fixed(0.034)
+    vlc <- fixed(0.034)
     label("Liver volume as fraction of body weight (unitless)") # SI code, VLc; Table S1 liver 3.4%
-    VKc <- fixed(0.007)
+    vkc <- fixed(0.007)
     label("Kidney volume as fraction of body weight (unitless)") # SI code, VKc; Table S1 kidney 0.7%
-    VBc <- fixed(0.074)
+    vbc <- fixed(0.074)
     label("Blood volume as fraction of body weight (unitless)") # SI code, VBc; Table S1 blood 7.4%
-    VRc <- fixed(0.091)
+    vrc <- fixed(0.091)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # SI code, VRc; Table S1 9.1%
-    VSc <- fixed(0.724)
+    vsc <- fixed(0.724)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # SI code, VSc; Table S1 72.4%
 
     # ---- blood-flow fractions (SI code; Table S1 % cardiac output) ------
-    QFc <- fixed(0.090)
+    qfc <- fixed(0.090)
     label("Fraction of cardiac output to fat (unitless)") # SI code, QFc; Table S1 fat 9.0%
-    QLc <- fixed(0.250)
+    qlc <- fixed(0.250)
     label("Fraction of cardiac output to liver (unitless)") # SI code, QLc; Table S1 liver 25.0%
-    QKc <- fixed(0.200)
+    qkc <- fixed(0.200)
     label("Fraction of cardiac output to kidney (unitless)") # SI code, QKc; Table S1 kidney 20.0%
-    QRc <- fixed(0.316)
+    qrc <- fixed(0.316)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI code, QRc; Table S1 31.6%
-    QSc <- fixed(0.144)
+    qsc <- fixed(0.144)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI code, QSc; Table S1 14.4%
 
     # =====================================================================
     # Physicochemical / partition parameters -- Table S2 / SI code
     # tissue/blood partition = tissue/plasma (Rodgers & Rowland) / BPR
     # =====================================================================
-    BPRAE <- fixed(0.55)
+    bprae <- fixed(0.55)
     label("Aloe-emodin blood/plasma ratio (unitless)") # Table S2; SI code BPRAE = 0.55 (1 - hematocrit, assumed)
-    PFAE <- fixed(6.42)
+    pfae <- fixed(6.42)
     label("Aloe-emodin fat/blood partition coefficient (unitless)") # Table S2; SI code PFAE
-    PLAE <- fixed(1.89)
+    plae <- fixed(1.89)
     label("Aloe-emodin liver/blood partition coefficient (unitless)") # Table S2; SI code PLAE
-    PKAE <- fixed(1.85)
+    pkae <- fixed(1.85)
     label("Aloe-emodin kidney/blood partition coefficient (unitless)") # Table S2; SI code PKAE
-    PRAE <- fixed(2.44)
+    prae <- fixed(2.44)
     label("Aloe-emodin rapidly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PRAE
-    PSAE <- fixed(2.77)
+    psae <- fixed(2.77)
     label("Aloe-emodin slowly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PSAE
 
-    BPRRH <- fixed(0.95)
+    bprrh <- fixed(0.95)
     label("Rhein blood/plasma ratio (unitless)") # Table S2 (rat); SI code BPRRH = 0.95
-    PFRH <- fixed(0.14)
+    pfrh <- fixed(0.14)
     label("Rhein fat/blood partition coefficient (unitless)") # Table S2; SI code PFRH
-    PLRH <- fixed(0.33)
+    plrh <- fixed(0.33)
     label("Rhein liver/blood partition coefficient (unitless)") # Table S2 (rat); SI code PLRH = 0.33
-    PKRH <- fixed(0.41)
+    pkrh <- fixed(0.41)
     label("Rhein kidney/blood partition coefficient (unitless)") # Table S2; SI code PKRH
-    PRRH <- fixed(0.39)
+    prrh <- fixed(0.39)
     label("Rhein rapidly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PRRH
-    PSRH <- fixed(0.34)
+    psrh <- fixed(0.34)
     label("Rhein slowly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PSRH
 
     # =====================================================================
@@ -302,53 +302,53 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     ka <- fixed(0.21)
     label("Aloe-emodin oral absorption rate constant, GI lumen to liver (1/h)") # SI code, ka = 0.21 (pkCSM Log Papp QSAR)
-    Fa <- fixed(0.26)
+    fa <- fixed(0.26)
     label("Aloe-emodin oral fraction of dose absorbed (unitless)") # SI code, Fa = 0.26 (pkCSM Log Papp QSAR)
     kb <- fixed(1)
     label("Aloe-emodin biliary excretion rate constant (1/h)") # SI code, kb = 1 (assumed)
-    GF <- fixed(5.2)
+    gf <- fixed(5.2)
     label("Glomerular filtration rate; per kg body weight (mL/min/kg)") # SI code, GF = 5.2 (rat)
 
     # =====================================================================
     # In vitro-to-in vivo Vmax scaling factors -- SI code (rat)
     # =====================================================================
-    MPL <- fixed(46)
+    mpl <- fixed(46)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # SI code, MPL = 46 (rat)
-    VLS9 <- fixed(165)
+    vls9 <- fixed(165)
     label("Liver S9 protein yield; mg S9 protein per g liver (mg/g)") # SI code, VLS9 = 165 (rat)
 
     # =====================================================================
     # Hepatic conversion of aloe-emodin to rhein (microsomes) -- Table 1
     # unscaled Vmax {nmol/min/mg microsomal protein}; Km {uM}
     # =====================================================================
-    VmaxRHc <- fixed(0.4716)
+    vmaxrhc <- fixed(0.4716)
     label("Unscaled Vmax, aloe-emodin to rhein; per mg microsomal protein (nmol/min/mg)") # SI code VmaxRHc; Table 1 unscaled Vmax 0.472 (rat)
-    KmRH <- fixed(4.314)
+    kmrh <- fixed(4.314)
     label("Km, aloe-emodin to rhein (uM)") # SI code KmRH; Table 1 Km 4.31 (rat)
 
     # =====================================================================
     # Hepatic glucuronidation of aloe-emodin (liver S9) -- Table 2 (rat)
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {uM}
     # =====================================================================
-    VmaxAG1c <- fixed(0.7993)
+    vmaxag1c <- fixed(0.7993)
     label("Unscaled Vmax, aloe-emodin glucuronide 1 (AEG1); per mg S9 (nmol/min/mg)") # SI code VmaxAG1c; Table 2 AEG1 Vmax 0.799 (rat)
-    VmaxAG2c <- fixed(0.2135)
+    vmaxag2c <- fixed(0.2135)
     label("Unscaled Vmax, aloe-emodin glucuronide 2 (AEG2); per mg S9 (nmol/min/mg)") # SI code VmaxAG2c; Table 2 AEG2 Vmax 0.214 (rat)
-    VmaxAG3c <- fixed(0.1259)
+    vmaxag3c <- fixed(0.1259)
     label("Unscaled Vmax, aloe-emodin glucuronide 3 (AEG3); per mg S9 (nmol/min/mg)") # SI code VmaxAG3c; Table 2 AEG3 Vmax 0.126 (rat)
-    KmAG1 <- fixed(11.05)
+    kmag1 <- fixed(11.05)
     label("Km, aloe-emodin glucuronide 1 (AEG1) (uM)") # SI code KmAG1; Table 2 AEG1 Km 11.1 (rat)
-    KmAG2 <- fixed(9.914)
+    kmag2 <- fixed(9.914)
     label("Km, aloe-emodin glucuronide 2 (AEG2) (uM)") # SI code KmAG2; Table 2 AEG2 Km 9.91 (rat)
-    KmAG3 <- fixed(12.52)
+    kmag3 <- fixed(12.52)
     label("Km, aloe-emodin glucuronide 3 (AEG3) (uM)") # SI code KmAG3; Table 2 AEG3 Km 12.5 (rat)
 
     # =====================================================================
     # Hepatic intrinsic clearance of rhein (primary hepatocytes) -- Fig 5
     # =====================================================================
-    CLintHepRH <- fixed(0.003836)
+    clintheprh <- fixed(0.003836)
     label("Rhein in vitro hepatic intrinsic clearance; per million cells (mL/min/1e6 cells)") # SI code CLintHepRH; Figure 5 (rat hepatocytes)
-    CellDL <- fixed(135000)
+    celldl <- fixed(135000)
     label("Hepatocyte number; million cells per kg liver (1e6 cells/kg)") # SI code CellDL = 135*1000 (1.35e8 cells/g liver)
   })
 
@@ -357,70 +357,70 @@ Ren_2024_aloeemodin_rat <- function() {
     # Scaling calculations (SI PBK code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * bw
-    VL <- VLc * bw
-    VK <- VKc * bw
-    VB <- VBc * bw
-    VR <- VRc * bw
-    VS <- VSc * bw
+    VF <- vfc * bw
+    VL <- vlc * bw
+    VK <- vkc * bw
+    VB <- vbc * bw
+    VR <- vrc * bw
+    VS <- vsc * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
     QC <- 15 * bw^0.74
-    QF <- QFc * QC
-    QL <- QLc * QC
-    QK <- QKc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
+    QF <- qfc * QC
+    QL <- qlc * QC
+    QK <- qkc * QC
+    QR <- qrc * QC
+    QS <- qsc * QC
     # ---- scaled glomerular filtration rate (L/h) ------------------------
-    GFR <- GF / 1000 * bw * 60
+    GFR <- gf / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
-    VmaxRH <- VmaxRHc / 1000 * 60 * MPL * VL * 1000
+    VmaxRH <- vmaxrhc / 1000 * 60 * mpl * VL * 1000
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxAG1 <- VmaxAG1c / 1000 * 60 * VLS9 * VL * 1000
-    VmaxAG2 <- VmaxAG2c / 1000 * 60 * VLS9 * VL * 1000
-    VmaxAG3 <- VmaxAG3c / 1000 * 60 * VLS9 * VL * 1000
+    VmaxAG1 <- vmaxag1c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG2 <- vmaxag2c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG3 <- vmaxag3c / 1000 * 60 * vls9 * VL * 1000
     # ---- scaled rhein hepatic intrinsic clearance (L/h) -----------------
-    CLintRH <- CellDL * VL * (CLintHepRH * 60 * 1e-3)
+    CLintRH <- celldl * VL * (clintheprh * 60 * 1e-3)
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # =====================================================================
     CLAE <- liver / VL
-    CVLAE <- CLAE / PLAE
+    CVLAE <- CLAE / plae
     CKAE <- kidney / VK
-    CVKAE <- CKAE / PKAE
+    CVKAE <- CKAE / pkae
     CFAE <- fat / VF
-    CVFAE <- CFAE / PFAE
+    CVFAE <- CFAE / pfae
     CRAE <- rapid / VR
-    CVRAE <- CRAE / PRAE
+    CVRAE <- CRAE / prae
     CSAE <- slow / VS
-    CVSAE <- CSAE / PSAE
+    CVSAE <- CSAE / psae
     CBAE <- blood / VB
-    CPAE <- CBAE / BPRAE
+    CPAE <- CBAE / bprae
 
     CLRH <- liver_rhein / VL
-    CVLRH <- CLRH / PLRH
+    CVLRH <- CLRH / plrh
     CKRH <- kidney_rhein / VK
-    CVKRH <- CKRH / PKRH
+    CVKRH <- CKRH / pkrh
     CFRH <- fat_rhein / VF
-    CVFRH <- CFRH / PFRH
+    CVFRH <- CFRH / pfrh
     CRRH <- rapid_rhein / VR
-    CVRRH <- CRRH / PRRH
+    CVRRH <- CRRH / prrh
     CSRH <- slow_rhein / VS
-    CVSRH <- CSRH / PSRH
+    CVSRH <- CSRH / psrh
     CBRH <- blood_rhein / VB
-    CPRH <- CBRH / BPRRH
+    CPRH <- CBRH / bprrh
 
     # =====================================================================
     # Capacity-limited (Michaelis-Menten) hepatic rates and first-order
     # excretion rates (umol/h), all driven by the venous liver / kidney
     # equilibrium concentration.
     # =====================================================================
-    rRHform <- VmaxRH * CVLAE / (KmRH + CVLAE)
-    rAEG1 <- VmaxAG1 * CVLAE / (KmAG1 + CVLAE)
-    rAEG2 <- VmaxAG2 * CVLAE / (KmAG2 + CVLAE)
-    rAEG3 <- VmaxAG3 * CVLAE / (KmAG3 + CVLAE)
+    rRHform <- VmaxRH * CVLAE / (kmrh + CVLAE)
+    rAEG1 <- VmaxAG1 * CVLAE / (kmag1 + CVLAE)
+    rAEG2 <- VmaxAG2 * CVLAE / (kmag2 + CVLAE)
+    rAEG3 <- VmaxAG3 * CVLAE / (kmag3 + CVLAE)
     rBile <- kb * liver
     rGFae <- GFR * CVKAE
     rRHcl <- CLintRH * CVLRH
@@ -432,7 +432,7 @@ Ren_2024_aloeemodin_rat <- function() {
     # liver. IV dose enters blood directly.
     # =====================================================================
     d/dt(gi) <- -ka * gi
-    f(gi) <- Fa
+    f(gi) <- fa
     d/dt(liver) <- ka * gi + QL * (CBAE - CVLAE) -
       rBile - rRHform - rAEG1 - rAEG2 - rAEG3
     d/dt(a_bile) <- rBile

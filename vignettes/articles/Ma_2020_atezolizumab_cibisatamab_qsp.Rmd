@@ -383,7 +383,7 @@ The reference patient is re-run across that range.
 ```{r tmb}
 tmb_levels <- c(10, 80, 200, 500, 1000)
 tmb <- bind_rows(lapply(tmb_levels, function(n) {
-  p <- pct400(c(n_T1_clones = n))
+  p <- pct400(c(n_t1_clones = n))
   data.frame(tmb = n, arm = names(p), pct_end = unname(p))
 })) |>
   mutate(arm = factor(arm, levels = names(arm_def)[-1]))
@@ -430,9 +430,9 @@ the combination.
 
 ```{r cea}
 cea_levels <- c(1000, 20000, 300000) # Table S3 range and baseline
-cea <- sapply(cea_levels, function(v) pct400(c(n_T1_clones = 500, C1_CEA_total = v), arms = "Combination"))
+cea <- sapply(cea_levels, function(v) pct400(c(n_t1_clones = 500, c1_cea_total = v), arms = "Combination"))
 gr_levels <- c(0.005, 0.01)
-gr <- sapply(gr_levels, function(v) pct400(c(n_T1_clones = 500, k_C1_growth = v), arms = "Combination"))
+gr <- sapply(gr_levels, function(v) pct400(c(n_t1_clones = 500, k_c1_growth = v), arms = "Combination"))
 data.frame(
   scenario = c(paste("CEA", cea_levels, "per cell"), paste("growth rate", gr_levels, "1/day")),
   pct_end = c(cea, gr)
@@ -451,7 +451,7 @@ can matter much more, because PD-L2 is the part of the checkpoint signal that
 atezolizumab leaves untouched:
 
 ```{r delta}
-dl <- sapply(c(0, 1), function(d) pct400(c(n_T1_clones = 500, delta_PDL2 = d), arms = "Atezolizumab"))
+dl <- sapply(c(0, 1), function(d) pct400(c(n_t1_clones = 500, delta_pdl2 = d), arms = "Atezolizumab"))
 data.frame(delta = c(0, 1), pct_end = dl) |>
   dplyr::rename("delta_PDL2" = delta, "Change in diameter at day 400 under atezolizumab, TMB 500 (%)" = pct_end) |>
   knitr::kable(digits = 1)
@@ -470,13 +470,13 @@ its Figure 7B. This is why the printed baselines are packaged.
 
 ```{r deposit}
 deposit <- c(
-  k_Treg = 2, C_PDL1_total = 4e5, r_PDL2C = 0.05, r_PDL2APC = 0.05,
-  T1_CD3_total = 62000, T0_CD3_total = 62000,
-  Chi_CEA_cibis = 0.333333330953227e8, # 0.3333 1/nm in 1/dm
-  K_PD1_PDLX = 6 * 37.8 # PD1_50 = 6 molecule/um^2 over the 37.8 um^2 synapse
+  k_treg = 2, c_pdl1_total = 4e5, r_pdl2c = 0.05, r_pdl2apc = 0.05,
+  t1_cd3_total = 62000, t0_cd3_total = 62000,
+  chi_cea_cibis = 0.333333330953227e8, # 0.3333 1/nm in 1/dm
+  k_pd1_pdlx = 6 * 37.8 # PD1_50 = 6 molecule/um^2 over the 37.8 um^2 synapse
 )
 dep <- bind_rows(lapply(c(80, 500, 1000), function(n) {
-  p <- pct400(c(deposit, n_T1_clones = n))
+  p <- pct400(c(deposit, n_t1_clones = n))
   data.frame(tmb = n, arm = names(p), pct_end = unname(p))
 }))
 dep |>

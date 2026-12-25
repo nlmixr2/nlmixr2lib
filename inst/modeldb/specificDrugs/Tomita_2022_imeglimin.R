@@ -141,9 +141,9 @@ Tomita_2022_imeglimin <- function() {
     etalvp ~ 0.366025 # Table 3: IIV Vp (CV) 0.605 -> 0.605^2
 
     # Residual error: additive on the log scale (Methods), three magnitudes
-    expSdPhase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies (unitless)") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
-    expSdPhase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies (unitless)") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
-    expSdPredose <- 0.505; label("Log-scale residual SD, pre-dose samples (unitless)") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
+    expsdphase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies (unitless)") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
+    expsdphase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies (unitless)") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
+    expsdpredose <- 0.505; label("Log-scale residual SD, pre-dose samples (unitless)") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
   })
 
   model({
@@ -197,8 +197,8 @@ Tomita_2022_imeglimin <- function() {
     # 7. Observation (mg/L = ug/mL of imeglimin free base) and residual error.
     #    Pre-dose samples take the pre-dose magnitude; otherwise phase I vs phase II/III.
     Cc <- central / vc
-    sd_ruv <- expSdPredose * SAMPLE_PREDOSE +
-      (1 - SAMPLE_PREDOSE) * (expSdPhase1 * STUDY_IMEGLIMIN_PHASE1 + expSdPhase23 * (1 - STUDY_IMEGLIMIN_PHASE1))
+    sd_ruv <- expsdpredose * SAMPLE_PREDOSE +
+      (1 - SAMPLE_PREDOSE) * (expsdphase1 * STUDY_IMEGLIMIN_PHASE1 + expsdphase23 * (1 - STUDY_IMEGLIMIN_PHASE1))
     Cc ~ lnorm(sd_ruv)
   })
 }

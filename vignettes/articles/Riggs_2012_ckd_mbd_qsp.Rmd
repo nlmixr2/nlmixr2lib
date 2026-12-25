@@ -251,7 +251,7 @@ term, or a mistyped baseline in any one of the 31 equations shows up as drift.
 hold <- solve_arm(
   rxode2::et(seq(0, 10 * yr, by = yr / 12)),
   "GFR held at 100 mL/min",
-  params = c(gfrAsymptote = 100, gfrDecline = 0)
+  params = c(gfrasymptote = 100, gfrdecline = 0)
 )
 
 # urineCa is a cumulative counter and casrAgonist an undosed switch; neither
@@ -394,12 +394,12 @@ mw_calcitriol <- 27 * 12.011 + 44 * 1.008 + 3 * 15.999   # C27H44O3
 
 perturb <- dplyr::bind_rows(
   solve_arm(recov_grid, "undisturbed",
-            params = c(gfrAsymptote = 100, gfrDecline = 0)),
+            params = c(gfrasymptote = 100, gfrdecline = 0)),
   solve_arm(
     rxode2::et(recov_grid, amt = 3 * unname(ui$theta["CtriolInit"]),
                time = 0.5 * yr, cmt = "calcitriol"),
     "calcitriol bolus, 3x the baseline pool",
-    params = c(gfrAsymptote = 100, gfrDecline = 0)
+    params = c(gfrasymptote = 100, gfrdecline = 0)
   )
 )
 

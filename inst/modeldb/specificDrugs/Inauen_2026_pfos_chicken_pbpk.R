@@ -163,10 +163,10 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     # Gompertz curve BW = A*(W0/A)^exp(-e*kU*t); isGompertz = 0 selects the
     # unified Richards curve (laying chicken). Override through
     # rxSolve(params = ...).
-    isGompertz <- fixed(1)      ; label("Growth-curve selector, 1 = Gompertz broiler / 0 = Richards laying (unitless)")  # Table 1 chicken d = 'Gompertz (Broiler)', '0.75 (Laying chicken)'
-    gA       <- fixed(5.06)    ; label("Growth asymptotic (adult) body weight A (kg)")           # Table 1 chicken A = 5.06 (Broiler) (Inauen et al. 2025)
-    gW0      <- fixed(0.04)    ; label("Growth birth weight W0 (kg)")                            # Table 1 chicken W0 = 0.04 (Broiler) (Inauen et al. 2025)
-    gkU      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
+    isgompertz <- fixed(1)      ; label("Growth-curve selector, 1 = Gompertz broiler / 0 = Richards laying (unitless)")  # Table 1 chicken d = 'Gompertz (Broiler)', '0.75 (Laying chicken)'
+    ga       <- fixed(5.06)    ; label("Growth asymptotic (adult) body weight A (kg)")           # Table 1 chicken A = 5.06 (Broiler) (Inauen et al. 2025)
+    gw0      <- fixed(0.04)    ; label("Growth birth weight W0 (kg)")                            # Table 1 chicken W0 = 0.04 (Broiler) (Inauen et al. 2025)
+    gku      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
     gd       <- fixed(0.75)    ; label("Richards shape parameter d, used only when isGompertz = 0 (unitless)")  # Table 1 chicken d = 0.75 (Laying chicken)
     t0       <- fixed(25.0)    ; label("Animal age at study start t0 (day)")                     # root of Growth(t0) = 1.5 kg (Tarazona et al. 2015 broiler; Table S5 estimated age 25 d)
   })
@@ -187,11 +187,11 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     # Body weight (kg): broiler Gompertz or laying Richards, selected by
     # isGompertz, evaluated at absolute age t0 + t (days).
     tday <- t0 + time / 24
-    if (isGompertz == 1) {
-      bw <- gA * (gW0 / gA)^(exp(-exp(1) * gkU * tday))
+    if (isgompertz == 1) {
+      bw <- ga * (gw0 / ga)^(exp(-exp(1) * gku * tday))
     } else {
-      bw <- gA * (1 + ((gW0 / gA)^(1 - gd) - 1) *
-        exp(-gkU * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
+      bw <- ga * (1 + ((gw0 / ga)^(1 - gd) - 1) *
+        exp(-gku * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
     }
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.

@@ -201,7 +201,7 @@ Glerum_2018_gabapentin <- function() {
     # Methods 'Model building in Pmetrics', SD = 0.02 + 0.0075*C
     propSd <- fixed(0.0075); label("Assay-error polynomial slope C1 (fraction)")
     # Methods 'Model building in Pmetrics', SD = 0.02 + 0.0075*C
-    lambdaSd <- 0.2990; label("Pmetrics lambda additive process noise (mg/L)")
+    lambdasd <- 0.2990; label("Pmetrics lambda additive process noise (mg/L)")
     # Discussion 'Model uncertainties': 'The Lambda term was fitted by NPAG in
     # the final model to be 0.2990'
   })
@@ -243,7 +243,7 @@ Glerum_2018_gabapentin <- function() {
     #    (mg / L = mg/L). Pmetrics lambda error:
     #    SD = sqrt((C0 + C1 * C)^2 + lambda^2).
     Cc <- central / vc
-    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdaSd^2)
+    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdasd^2)
     Cc ~ add(sdCc)
   })
 }

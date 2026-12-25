@@ -167,13 +167,13 @@ Righetti_2025_asyn_physiological_qsp <- function() {
 
     # --- Primary nucleation ----------------------------------------------
     kn <- fixed(1.21e-06); label("Homogeneous primary nucleation rate constant (1/(uM*h))") # Table 3 'kn' = 1.21e-06 uM^-1 h^-1 (homogeneous primary nucleation), carried over
-    kmaxI <- fixed(6.32e-03); label("Heterogeneous primary nucleation maximum rate (uM/h)") # Table 3 'kmax,I' = 6.32e-03 uM/h (heterogeneous primary nucleation); the main-text table prints this row as 'kmax,II' but Supp Fig 2d/3d and its uM/h units confirm it is kmax,I
+    kmaxi <- fixed(6.32e-03); label("Heterogeneous primary nucleation maximum rate (uM/h)") # Table 3 'kmax,I' = 6.32e-03 uM/h (heterogeneous primary nucleation); the main-text table prints this row as 'kmax,II' but Supp Fig 2d/3d and its uM/h units confirm it is kmax,I
     Kp <- fixed(5.25); label("Heterogeneous nucleation equilibrium constant (uM)") # Table 3 'KP' = 5.25 uM (heterogeneous nucleation equilibrium constant), carried over
 
     # --- Secondary nucleation (pure fibril surfaces only) ----------------
-    kmaxIIp <- fixed(6.67); label("Secondary nucleation rate on pure fibril surfaces (1/h)") # Table 3 'kmax,II' = 6.67 1/h (secondary nucleation on pure fibrils), fitted
-    kmaxIIl <- fixed(0); label("Secondary nucleation rate on lipidic fibril surfaces (1/h)") # lipidic-fibril secondary nucleation off (no lipids)
-    kmaxIIstar <- fixed(0); label("Secondary nucleation rate on newly generated fibril surfaces (1/h)") # newly-generated-fibril secondary nucleation off (Supp Fig 4 + code; kmax,II,* = 0)
+    kmaxiip <- fixed(6.67); label("Secondary nucleation rate on pure fibril surfaces (1/h)") # Table 3 'kmax,II' = 6.67 1/h (secondary nucleation on pure fibrils), fitted
+    kmaxiil <- fixed(0); label("Secondary nucleation rate on lipidic fibril surfaces (1/h)") # lipidic-fibril secondary nucleation off (no lipids)
+    kmaxiistar <- fixed(0); label("Secondary nucleation rate on newly generated fibril surfaces (1/h)") # newly-generated-fibril secondary nucleation off (Supp Fig 4 + code; kmax,II,* = 0)
     Ks <- fixed(44.40); label("Secondary nucleation equilibrium constant (uM)") # Table 3 'KS' = 44.40 uM (secondary nucleation equilibrium constant), fitted
 
     # --- Oligomer conversion / dissociation ------------------------------
@@ -188,15 +188,15 @@ Righetti_2025_asyn_physiological_qsp <- function() {
 
     # --- Monomer-vesicle and vesicle-fibril interactions (inactive) ------
     kon <- fixed(0); label("Vesicle-fibril binding rate constant (1/(uM*h))") # vesicle-fibril binding off: no vesicles in the physiological scenario
-    KD <- fixed(3.8e-01); label("Monomer-vesicle dissociation constant (uM)") # monomer-vesicle dissociation constant (literature ref 32); inactive here
+    kd <- fixed(3.8e-01); label("Monomer-vesicle dissociation constant (uM)") # monomer-vesicle dissociation constant (literature ref 32); inactive here
     kbind_off <- fixed(0); label("Backward monomer-vesicle binding rate constant (1/h)") # backward monomer-vesicle binding off: no vesicles
     gamma <- fixed(30); label("Lipids bound per monomer (unitless)") # lipids bound per monomer (literature ref 32); inactive here
-    Ms <- fixed(6000); label("Average lipid count per vesicle (unitless)") # average lipid count per vesicle (literature ref 32); inactive here
+    ms <- fixed(6000); label("Average lipid count per vesicle (unitless)") # average lipid count per vesicle (literature ref 32); inactive here
 
     # --- Experimental initial conditions (set per simulation) ------------
     m0 <- fixed(100); label("Initial free monomer concentration (uM)") # initial monomer concentration m_tot = 100 uM (Fig 3; normalized to total protein content)
-    seedMass <- fixed(1); label("Initial preformed pure fibril seed mass (uM)") # preformed pure fibril seed mass MF,p(0) = 1 uM (1% of 100 uM; Fig 3 seeds 0 / 0.1 / 1%)
-    seedLen <- fixed(180); label("Monomers per preformed seed fibril (unitless)") # monomers per preformed seed fibril (~180, Supp Note 2); seed number = seedMass/seedLen
+    seedmass <- fixed(1); label("Initial preformed pure fibril seed mass (uM)") # preformed pure fibril seed mass MF,p(0) = 1 uM (1% of 100 uM; Fig 3 seeds 0 / 0.1 / 1%)
+    seedlen <- fixed(180); label("Monomers per preformed seed fibril (unitless)") # monomers per preformed seed fibril (~180, Supp Note 2); seed number = seedMass/seedLen
     dmps0 <- fixed(0); label("Initial total DMPS lipid concentration (uM)") # no DMPS vesicles in the physiological scenario
   })
 
@@ -206,7 +206,7 @@ Righetti_2025_asyn_physiological_qsp <- function() {
     # block is shared by every Righetti_2025_asyn_* scenario; the scenarios
     # differ only in the ini() parameter values and initial conditions.
 
-    kbind_on <- kbind_off / KD # k+ = k- / KD (forward monomer-vesicle binding), Table 1
+    kbind_on <- kbind_off / kd # k+ = k- / KD (forward monomer-vesicle binding), Table 1
 
     # Saturating (Hill, order n) nucleation factors.
     hillP <- monomer^n / (monomer^n + Kp^n) # heterogeneous primary nucleation saturation
@@ -225,22 +225,22 @@ Righetti_2025_asyn_physiological_qsp <- function() {
     # monomer-vesicle binding, pure fibril elongation, and vesicle-mediated
     # (lipidic) elongation.
     d/dt(monomer) <- -n * kn * monomer^n -
-      n * kmaxI * hillP -
-      n * kmaxIIp * hillS * massPureTilde -
-      n * kmaxIIl * hillS * massLipTilde -
-      n * kmaxIIstar * hillS * massNew +
+      n * kmaxi * hillP -
+      n * kmaxiip * hillS * massPureTilde -
+      n * kmaxiil * hillS * massLipTilde -
+      n * kmaxiistar * hillS * massNew +
       n * kdis * oligA +
-      Ms / gamma * (-kbind_on * monomer * vesFree + kbind_off * vesCoat) -
+      ms / gamma * (-kbind_on * monomer * vesFree + kbind_off * vesCoat) -
       kl1 * monomer * fibPure -
       y * kon * vesCoat * elong
 
     # Type-A oligomers (dA/dt): formed by all nucleation channels, lost by
     # conversion to type-B (kc1) and dissociation (kd).
     d/dt(oligA) <- kn * monomer^n +
-      kmaxI * hillP +
-      kmaxIIp * hillS * massPureTilde +
-      kmaxIIl * hillS * massLipTilde +
-      kmaxIIstar * hillS * massNew -
+      kmaxi * hillP +
+      kmaxiip * hillS * massPureTilde +
+      kmaxiil * hillS * massLipTilde +
+      kmaxiistar * hillS * massNew -
       kc1 * oligA -
       kdis * oligA
 
@@ -270,9 +270,9 @@ Righetti_2025_asyn_physiological_qsp <- function() {
 
     # Experimental initial conditions (these override an inits= argument).
     monomer(0) <- m0
-    massPure(0) <- seedMass
-    fibPure(0) <- seedMass / seedLen
-    vesFree(0) <- dmps0 / Ms
+    massPure(0) <- seedmass
+    fibPure(0) <- seedmass / seedlen
+    vesFree(0) <- dmps0 / ms
 
     # Derived outputs. Fibril totals subtract the double-counted newly
     # generated fibrils (Methods: MF,TOT = MF,p + MF,l - MF*).
@@ -280,8 +280,8 @@ Righetti_2025_asyn_physiological_qsp <- function() {
     fibNumTot <- fibPure + fibLip - fibNew # F,TOT total fibril number (uM)
     oligMassTot <- n * (oligA + oligB) # MO,TOT total oligomer mass (uM)
     pureFibMass <- massPure # MF,p pure fibril mass (uM)
-    mb <- Ms / gamma * vesCoat # vesicle-bound monomer (uM)
-    mFb <- Ms / gamma * vesBound # fibril-bound vesicle-coating monomer (uM)
+    mb <- ms / gamma * vesCoat # vesicle-bound monomer (uM)
+    mFb <- ms / gamma * vesBound # fibril-bound vesicle-coating monomer (uM)
     # Conservation laws (should hold constant): monomer and vesicle totals.
     mtotCheck <- monomer + mb + mFb + n * (oligA + oligB) + massFibTot
     vtotCheck <- vesFree + vesCoat + vesBound

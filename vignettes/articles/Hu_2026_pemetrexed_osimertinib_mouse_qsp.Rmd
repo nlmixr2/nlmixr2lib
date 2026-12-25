@@ -207,7 +207,7 @@ baseline_dev <- max(abs(ctl$folate - 1), abs(ctl$enzyme_folate - 1))
 # 2. lambda0: switching off the damage chain leaves a pure Simeoni growth
 #    curve whose early log-slope is exactly Lambda_0.
 growth_only <- as.data.frame(rxode2::rxSolve(
-  rxode2::ini(tv, ldamageRate = log(1e-10)),
+  rxode2::ini(tv, ldamagerate = log(1e-10)),
   rxode2::et(seq(0, 3, by = 0.01)), atol = 1e-10, rtol = 1e-10))
 lam0_hat <- unname(coef(lm(
   log(x_total_unperturbed) ~ time,

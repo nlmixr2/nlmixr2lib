@@ -576,21 +576,21 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     label("T-DM1 deconjugation clearance to trastuzumab (L/h)") # Table 2 'T-DM1 deconjugation CLdec' = 1.5E-5 L/h (Bender 2014; Singh 2016)
     dar <- fixed(3.5)
     label("DM1-to-antibody ratio (unitless)") # Table 2 'DM1 Conjugation Ratio DAR' = 3.5
-    konI <- fixed(0.89)
+    koni <- fixed(0.89)
     label("1HE:T-DM1 association rate (1/nM/h)") # Table 2 'kon 1HE:T-DM1 konI' = 0.89 nM-1 h-1 (Bordeau 2021)
-    koffI <- fixed(0.04)
+    koffi <- fixed(0.04)
     label("1HE:T-DM1 dissociation rate (1/h)") # Table 2 'koff 1HE:T-DM1 koffI' = 0.04 h-1
-    konA <- fixed(2.6)
+    kona <- fixed(2.6)
     label("trastuzumab:HER2 association rate (1/nM/h)") # Table 2 'kon Tmab:HER2 konA' = 2.6 nM-1 h-1 (Bostrom 2011)
-    koffA <- fixed(1.3)
+    koffa <- fixed(1.3)
     label("trastuzumab:HER2 dissociation rate (1/h)") # Table 2 'koff TmAb:HER2 koffA' = 1.3 h-1 (Bostrom 2011)
 
     # --- Intracellular DM1 release and tubulin binding ---
     kloss <- fixed(0.14)
     label("DM1 cellular loss/efflux rate (1/h)") # Table 2 'DM1 Loss Rate kloss' = 0.14 h-1 (Khera 2018)
-    konD <- fixed(0.018)
+    kond <- fixed(0.018)
     label("DM1:tubulin association rate (1/nM/h)") # Table 2 'kon DM1:tubulin kond' = 0.018 nM-1 h-1 (Shah 2012)
-    koffD <- fixed(0.55)
+    koffd <- fixed(0.55)
     label("DM1:tubulin dissociation rate (1/h)") # Table 2 'koff DM1:tubulin koffd' = 0.55 1/h (Shah 2012)
     tub <- fixed(14750)
     label("intracellular tubulin concentration (nM)") # Table 2 'Tubulin Concentration Tub' = 14,750 nM (Goldmacher 2015)
@@ -695,96 +695,96 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     kkill_e <- kkillmax * (te_dm1tub >= killmin)
 
     # ================= Systemic pharmacokinetics (CP1-CP5, CT1-CT5) =================
-    d/dt(cp_tdm1) <- cld1 / vctd * (ct_tdm1 - cp_tdm1) - cl1 / vctd * cp_tdm1 - cldec / vctd * cp_tdm1 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1 - cp_tdm1) + koffI * cp_tdm1i1 - konI * cp_tdm1 * cp_inh * vcih / vctd
-    d/dt(ct_tdm1) <- cld1 / vptd * (cp_tdm1 - ct_tdm1) + koffI * ct_tdm1i1 - konI * ct_tdm1 * ct_inh * vpih / vptd
-    d/dt(cp_tdm1i1) <- cld1 / vctd * (ct_tdm1i1 - cp_tdm1i1) - cl1 / vctd * cp_tdm1i1 - cldec / vctd * cp_tdm1i1 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1i1 - cp_tdm1i1) - koffI * cp_tdm1i1 + koffI * cp_tdm1i2 + konI * cp_tdm1 * cp_inh * vcih / vctd - konI * cp_tdm1i1 * cp_inh * vcih / vctd
-    d/dt(ct_tdm1i1) <- cld1 / vptd * (cp_tdm1i1 - ct_tdm1i1) - koffI * ct_tdm1i1 + koffI * ct_tdm1i2 + konI * ct_tdm1 * ct_inh * vpih / vptd - konI * ct_tdm1i1 * ct_inh * vpih / vptd
-    d/dt(cp_tdm1i2) <- cld1 / vctd * (ct_tdm1i2 - cp_tdm1i2) - cl1 / vctd * cp_tdm1i2 - cldec / vctd * cp_tdm1i2 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1i2 - cp_tdm1i2) - koffI * cp_tdm1i2 + konI * cp_tdm1i1 * cp_inh * vcih / vctd
-    d/dt(ct_tdm1i2) <- cld1 / vptd * (cp_tdm1i2 - ct_tdm1i2) - koffI * ct_tdm1i2 + konI * ct_tdm1i1 * ct_inh * vpih / vptd
-    d/dt(cp_inh) <- cld2d / vcih * (ct_inh - cp_inh) - cl2 / vcih * cp_inh + TVs * PSpa2 / vcih * (1 - hct) * (ta_inh - cp_inh) + koffI * cp_tdm1i1 * vctd / vcih + koffI * cp_tdm1i2 * vctd / vcih - konI * cp_tdm1 * cp_inh * vctd / vcih - konI * cp_tdm1i1 * cp_inh * vctd / vcih
-    d/dt(ct_inh) <- cld2d / vpih * (cp_inh - ct_inh) + koffI * ct_tdm1i1 * vptd / vpih + koffI * ct_tdm1i2 * vptd / vpih - konI * ct_tdm1 * ct_inh * vptd / vpih - konI * ct_tdm1i1 * ct_inh * vptd / vpih
+    d/dt(cp_tdm1) <- cld1 / vctd * (ct_tdm1 - cp_tdm1) - cl1 / vctd * cp_tdm1 - cldec / vctd * cp_tdm1 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1 - cp_tdm1) + koffi * cp_tdm1i1 - koni * cp_tdm1 * cp_inh * vcih / vctd
+    d/dt(ct_tdm1) <- cld1 / vptd * (cp_tdm1 - ct_tdm1) + koffi * ct_tdm1i1 - koni * ct_tdm1 * ct_inh * vpih / vptd
+    d/dt(cp_tdm1i1) <- cld1 / vctd * (ct_tdm1i1 - cp_tdm1i1) - cl1 / vctd * cp_tdm1i1 - cldec / vctd * cp_tdm1i1 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1i1 - cp_tdm1i1) - koffi * cp_tdm1i1 + koffi * cp_tdm1i2 + koni * cp_tdm1 * cp_inh * vcih / vctd - koni * cp_tdm1i1 * cp_inh * vcih / vctd
+    d/dt(ct_tdm1i1) <- cld1 / vptd * (cp_tdm1i1 - ct_tdm1i1) - koffi * ct_tdm1i1 + koffi * ct_tdm1i2 + koni * ct_tdm1 * ct_inh * vpih / vptd - koni * ct_tdm1i1 * ct_inh * vpih / vptd
+    d/dt(cp_tdm1i2) <- cld1 / vctd * (ct_tdm1i2 - cp_tdm1i2) - cl1 / vctd * cp_tdm1i2 - cldec / vctd * cp_tdm1i2 + TVs * PSpa / vctd * (1 - hct) * (ta_tdm1i2 - cp_tdm1i2) - koffi * cp_tdm1i2 + koni * cp_tdm1i1 * cp_inh * vcih / vctd
+    d/dt(ct_tdm1i2) <- cld1 / vptd * (cp_tdm1i2 - ct_tdm1i2) - koffi * ct_tdm1i2 + koni * ct_tdm1i1 * ct_inh * vpih / vptd
+    d/dt(cp_inh) <- cld2d / vcih * (ct_inh - cp_inh) - cl2 / vcih * cp_inh + TVs * PSpa2 / vcih * (1 - hct) * (ta_inh - cp_inh) + koffi * cp_tdm1i1 * vctd / vcih + koffi * cp_tdm1i2 * vctd / vcih - koni * cp_tdm1 * cp_inh * vctd / vcih - koni * cp_tdm1i1 * cp_inh * vctd / vcih
+    d/dt(ct_inh) <- cld2d / vpih * (cp_inh - ct_inh) + koffi * ct_tdm1i1 * vptd / vpih + koffi * ct_tdm1i2 * vptd / vpih - koni * ct_tdm1 * ct_inh * vptd / vpih - koni * ct_tdm1i1 * ct_inh * vptd / vpih
     d/dt(cp_tras) <- cld1 / vctd * (ct_tras - cp_tras) - cl1 / vctd * cp_tras + cldec / vctd * cp_tdm1 + cldec / vctd * cp_tdm1i1 + cldec / vctd * cp_tdm1i2 + TVs * PSpa / vctd * (1 - hct) * (ta_tras - cp_tras)
     d/dt(ct_tras) <- cld1 / vptd * (cp_tras - ct_tras)
 
     # ================= Tumor layer A (perivascular; CTA1-CTA14) =================
-    d/dt(ta_tdm1) <- koffI * ta_tdm1i1 - konI * ta_tdm1 * ta_inh - konA * ta_tdm1 * ta_her2 + koffA * ta_tdm1her2 - cldAB / vaVF * (ta_tdm1 - tb_tdm1) + PSpa / vaVF * (1 - hct) * (cp_tdm1 - ta_tdm1)
-    d/dt(ta_tdm1i1) <- -koffI * ta_tdm1i1 + koffI * ta_tdm1i2 + konI * ta_tdm1 * ta_inh - konI * ta_tdm1i1 * ta_inh - konA * ta_tdm1i1 * ta_her2 + koffA * ta_tdm1inhher2 - cldAB / vaVF * (ta_tdm1i1 - tb_tdm1i1) + PSpa / vaVF * (1 - hct) * (cp_tdm1i1 - ta_tdm1i1)
-    d/dt(ta_tdm1i2) <- -koffI * ta_tdm1i2 + konI * ta_tdm1i1 * ta_inh - cldAB / vaVF * (ta_tdm1i2 - tb_tdm1i2) + PSpa / vaVF * (1 - hct) * (cp_tdm1i2 - ta_tdm1i2)
-    d/dt(ta_inh) <- koffI * ta_tdm1i1 + koffI * ta_tdm1i2 + koffI * ta_tdm1inhher2 - konI * ta_tdm1 * ta_inh - konI * ta_tdm1i1 * ta_inh - konI * ta_tdm1her2 * ta_inh - cld2AB / vaVF * (ta_inh - tb_inh) + PSpa2 / vaVF * (1 - hct) * (cp_inh - ta_inh)
-    d/dt(ta_tras) <- -konA * ta_tras * ta_her2 + koffA * ta_trasher2 - cldAB / vaVF * (ta_tras - tb_tras) + PSpa / vaVF * (1 - hct) * (cp_tras - ta_tras)
-    d/dt(ta_her2) <- ksyn - kint * ta_her2 - konA * ta_her2 * ta_tdm1 - konA * ta_her2 * ta_tdm1i1 - konA * ta_her2 * ta_tras - konA * ta_tdm1her2 * ta_her2 - konA * ta_trasher2 * ta_her2 + koffA * ta_tdm1her2 + koffA * ta_tdm1her2b + koffA * ta_tdm1inhher2 + koffA * ta_trasher2 + koffA * ta_trasher2b
-    d/dt(ta_tdm1her2) <- -kint * ta_tdm1her2 + konA * ta_her2 * ta_tdm1 - konA * ta_her2 * ta_tdm1her2 - konI * ta_tdm1her2 * ta_inh - koffA * ta_tdm1her2 + koffA * ta_tdm1her2b + koffI * ta_tdm1inhher2
-    d/dt(ta_tdm1her2b) <- -kint * ta_tdm1her2b + konA * ta_her2 * ta_tdm1her2 - koffA * ta_tdm1her2b
-    d/dt(ta_tdm1inhher2) <- -kint * ta_tdm1inhher2 + konA * ta_her2 * ta_tdm1i1 + konI * ta_tdm1her2 * ta_inh - koffA * ta_tdm1inhher2 - koffI * ta_tdm1inhher2
-    d/dt(ta_trasher2) <- -kint * ta_trasher2 + konA * ta_her2 * ta_tras - konA * ta_trasher2 * ta_her2 - koffA * ta_trasher2 + koffA * ta_trasher2b
-    d/dt(ta_trasher2b) <- -kint * ta_trasher2b + konA * ta_her2 * ta_trasher2 - koffA * ta_trasher2b
+    d/dt(ta_tdm1) <- koffi * ta_tdm1i1 - koni * ta_tdm1 * ta_inh - kona * ta_tdm1 * ta_her2 + koffa * ta_tdm1her2 - cldAB / vaVF * (ta_tdm1 - tb_tdm1) + PSpa / vaVF * (1 - hct) * (cp_tdm1 - ta_tdm1)
+    d/dt(ta_tdm1i1) <- -koffi * ta_tdm1i1 + koffi * ta_tdm1i2 + koni * ta_tdm1 * ta_inh - koni * ta_tdm1i1 * ta_inh - kona * ta_tdm1i1 * ta_her2 + koffa * ta_tdm1inhher2 - cldAB / vaVF * (ta_tdm1i1 - tb_tdm1i1) + PSpa / vaVF * (1 - hct) * (cp_tdm1i1 - ta_tdm1i1)
+    d/dt(ta_tdm1i2) <- -koffi * ta_tdm1i2 + koni * ta_tdm1i1 * ta_inh - cldAB / vaVF * (ta_tdm1i2 - tb_tdm1i2) + PSpa / vaVF * (1 - hct) * (cp_tdm1i2 - ta_tdm1i2)
+    d/dt(ta_inh) <- koffi * ta_tdm1i1 + koffi * ta_tdm1i2 + koffi * ta_tdm1inhher2 - koni * ta_tdm1 * ta_inh - koni * ta_tdm1i1 * ta_inh - koni * ta_tdm1her2 * ta_inh - cld2AB / vaVF * (ta_inh - tb_inh) + PSpa2 / vaVF * (1 - hct) * (cp_inh - ta_inh)
+    d/dt(ta_tras) <- -kona * ta_tras * ta_her2 + koffa * ta_trasher2 - cldAB / vaVF * (ta_tras - tb_tras) + PSpa / vaVF * (1 - hct) * (cp_tras - ta_tras)
+    d/dt(ta_her2) <- ksyn - kint * ta_her2 - kona * ta_her2 * ta_tdm1 - kona * ta_her2 * ta_tdm1i1 - kona * ta_her2 * ta_tras - kona * ta_tdm1her2 * ta_her2 - kona * ta_trasher2 * ta_her2 + koffa * ta_tdm1her2 + koffa * ta_tdm1her2b + koffa * ta_tdm1inhher2 + koffa * ta_trasher2 + koffa * ta_trasher2b
+    d/dt(ta_tdm1her2) <- -kint * ta_tdm1her2 + kona * ta_her2 * ta_tdm1 - kona * ta_her2 * ta_tdm1her2 - koni * ta_tdm1her2 * ta_inh - koffa * ta_tdm1her2 + koffa * ta_tdm1her2b + koffi * ta_tdm1inhher2
+    d/dt(ta_tdm1her2b) <- -kint * ta_tdm1her2b + kona * ta_her2 * ta_tdm1her2 - koffa * ta_tdm1her2b
+    d/dt(ta_tdm1inhher2) <- -kint * ta_tdm1inhher2 + kona * ta_her2 * ta_tdm1i1 + koni * ta_tdm1her2 * ta_inh - koffa * ta_tdm1inhher2 - koffi * ta_tdm1inhher2
+    d/dt(ta_trasher2) <- -kint * ta_trasher2 + kona * ta_her2 * ta_tras - kona * ta_trasher2 * ta_her2 - koffa * ta_trasher2 + koffa * ta_trasher2b
+    d/dt(ta_trasher2b) <- -kint * ta_trasher2b + kona * ta_her2 * ta_trasher2 - koffa * ta_trasher2b
     d/dt(ta_tdm1ic) <- kint * (vf / (1 - vf)) * (ta_tdm1her2 + ta_tdm1her2b + ta_tdm1inhher2) - kloss * ta_tdm1ic
-    d/dt(ta_dm1ic) <- kloss * ta_tdm1ic * dar - kloss * ta_dm1ic - konD * ta_dm1ic * (tub - ta_dm1tub) + koffD * ta_dm1tub
-    d/dt(ta_dm1tub) <- konD * ta_dm1ic * (tub - ta_dm1tub) - koffD * ta_dm1tub
+    d/dt(ta_dm1ic) <- kloss * ta_tdm1ic * dar - kloss * ta_dm1ic - kond * ta_dm1ic * (tub - ta_dm1tub) + koffd * ta_dm1tub
+    d/dt(ta_dm1tub) <- kond * ta_dm1ic * (tub - ta_dm1tub) - koffd * ta_dm1tub
 
     # ================= Tumor layer B =================
-    d/dt(tb_tdm1) <- koffI * tb_tdm1i1 - konI * tb_tdm1 * tb_inh - konA * tb_tdm1 * tb_her2 + koffA * tb_tdm1her2 + cldAB / vbVF * (ta_tdm1 - tb_tdm1) - cldBC / vbVF * (tb_tdm1 - tc_tdm1)
-    d/dt(tb_tdm1i1) <- -koffI * tb_tdm1i1 + koffI * tb_tdm1i2 + konI * tb_tdm1 * tb_inh - konI * tb_tdm1i1 * tb_inh - konA * tb_tdm1i1 * tb_her2 + koffA * tb_tdm1inhher2 + cldAB / vbVF * (ta_tdm1i1 - tb_tdm1i1) - cldBC / vbVF * (tb_tdm1i1 - tc_tdm1i1)
-    d/dt(tb_tdm1i2) <- -koffI * tb_tdm1i2 + konI * tb_tdm1i1 * tb_inh + cldAB / vbVF * (ta_tdm1i2 - tb_tdm1i2) - cldBC / vbVF * (tb_tdm1i2 - tc_tdm1i2)
-    d/dt(tb_inh) <- koffI * tb_tdm1i1 + koffI * tb_tdm1i2 + koffI * tb_tdm1inhher2 - konI * tb_tdm1 * tb_inh - konI * tb_tdm1i1 * tb_inh - konI * tb_tdm1her2 * tb_inh + cld2AB / vbVF * (ta_inh - tb_inh) - cld2BC / vbVF * (tb_inh - tc_inh)
-    d/dt(tb_tras) <- -konA * tb_tras * tb_her2 + koffA * tb_trasher2 + cldAB / vbVF * (ta_tras - tb_tras) - cldBC / vbVF * (tb_tras - tc_tras)
-    d/dt(tb_her2) <- ksyn - kint * tb_her2 - konA * tb_her2 * tb_tdm1 - konA * tb_her2 * tb_tdm1i1 - konA * tb_her2 * tb_tras - konA * tb_tdm1her2 * tb_her2 - konA * tb_trasher2 * tb_her2 + koffA * tb_tdm1her2 + koffA * tb_tdm1her2b + koffA * tb_tdm1inhher2 + koffA * tb_trasher2 + koffA * tb_trasher2b
-    d/dt(tb_tdm1her2) <- -kint * tb_tdm1her2 + konA * tb_her2 * tb_tdm1 - konA * tb_her2 * tb_tdm1her2 - konI * tb_tdm1her2 * tb_inh - koffA * tb_tdm1her2 + koffA * tb_tdm1her2b + koffI * tb_tdm1inhher2
-    d/dt(tb_tdm1her2b) <- -kint * tb_tdm1her2b + konA * tb_her2 * tb_tdm1her2 - koffA * tb_tdm1her2b
-    d/dt(tb_tdm1inhher2) <- -kint * tb_tdm1inhher2 + konA * tb_her2 * tb_tdm1i1 + konI * tb_tdm1her2 * tb_inh - koffA * tb_tdm1inhher2 - koffI * tb_tdm1inhher2
-    d/dt(tb_trasher2) <- -kint * tb_trasher2 + konA * tb_her2 * tb_tras - konA * tb_trasher2 * tb_her2 - koffA * tb_trasher2 + koffA * tb_trasher2b
-    d/dt(tb_trasher2b) <- -kint * tb_trasher2b + konA * tb_her2 * tb_trasher2 - koffA * tb_trasher2b
+    d/dt(tb_tdm1) <- koffi * tb_tdm1i1 - koni * tb_tdm1 * tb_inh - kona * tb_tdm1 * tb_her2 + koffa * tb_tdm1her2 + cldAB / vbVF * (ta_tdm1 - tb_tdm1) - cldBC / vbVF * (tb_tdm1 - tc_tdm1)
+    d/dt(tb_tdm1i1) <- -koffi * tb_tdm1i1 + koffi * tb_tdm1i2 + koni * tb_tdm1 * tb_inh - koni * tb_tdm1i1 * tb_inh - kona * tb_tdm1i1 * tb_her2 + koffa * tb_tdm1inhher2 + cldAB / vbVF * (ta_tdm1i1 - tb_tdm1i1) - cldBC / vbVF * (tb_tdm1i1 - tc_tdm1i1)
+    d/dt(tb_tdm1i2) <- -koffi * tb_tdm1i2 + koni * tb_tdm1i1 * tb_inh + cldAB / vbVF * (ta_tdm1i2 - tb_tdm1i2) - cldBC / vbVF * (tb_tdm1i2 - tc_tdm1i2)
+    d/dt(tb_inh) <- koffi * tb_tdm1i1 + koffi * tb_tdm1i2 + koffi * tb_tdm1inhher2 - koni * tb_tdm1 * tb_inh - koni * tb_tdm1i1 * tb_inh - koni * tb_tdm1her2 * tb_inh + cld2AB / vbVF * (ta_inh - tb_inh) - cld2BC / vbVF * (tb_inh - tc_inh)
+    d/dt(tb_tras) <- -kona * tb_tras * tb_her2 + koffa * tb_trasher2 + cldAB / vbVF * (ta_tras - tb_tras) - cldBC / vbVF * (tb_tras - tc_tras)
+    d/dt(tb_her2) <- ksyn - kint * tb_her2 - kona * tb_her2 * tb_tdm1 - kona * tb_her2 * tb_tdm1i1 - kona * tb_her2 * tb_tras - kona * tb_tdm1her2 * tb_her2 - kona * tb_trasher2 * tb_her2 + koffa * tb_tdm1her2 + koffa * tb_tdm1her2b + koffa * tb_tdm1inhher2 + koffa * tb_trasher2 + koffa * tb_trasher2b
+    d/dt(tb_tdm1her2) <- -kint * tb_tdm1her2 + kona * tb_her2 * tb_tdm1 - kona * tb_her2 * tb_tdm1her2 - koni * tb_tdm1her2 * tb_inh - koffa * tb_tdm1her2 + koffa * tb_tdm1her2b + koffi * tb_tdm1inhher2
+    d/dt(tb_tdm1her2b) <- -kint * tb_tdm1her2b + kona * tb_her2 * tb_tdm1her2 - koffa * tb_tdm1her2b
+    d/dt(tb_tdm1inhher2) <- -kint * tb_tdm1inhher2 + kona * tb_her2 * tb_tdm1i1 + koni * tb_tdm1her2 * tb_inh - koffa * tb_tdm1inhher2 - koffi * tb_tdm1inhher2
+    d/dt(tb_trasher2) <- -kint * tb_trasher2 + kona * tb_her2 * tb_tras - kona * tb_trasher2 * tb_her2 - koffa * tb_trasher2 + koffa * tb_trasher2b
+    d/dt(tb_trasher2b) <- -kint * tb_trasher2b + kona * tb_her2 * tb_trasher2 - koffa * tb_trasher2b
     d/dt(tb_tdm1ic) <- kint * (vf / (1 - vf)) * (tb_tdm1her2 + tb_tdm1her2b + tb_tdm1inhher2) - kloss * tb_tdm1ic
-    d/dt(tb_dm1ic) <- kloss * tb_tdm1ic * dar - kloss * tb_dm1ic - konD * tb_dm1ic * (tub - tb_dm1tub) + koffD * tb_dm1tub
-    d/dt(tb_dm1tub) <- konD * tb_dm1ic * (tub - tb_dm1tub) - koffD * tb_dm1tub
+    d/dt(tb_dm1ic) <- kloss * tb_tdm1ic * dar - kloss * tb_dm1ic - kond * tb_dm1ic * (tub - tb_dm1tub) + koffd * tb_dm1tub
+    d/dt(tb_dm1tub) <- kond * tb_dm1ic * (tub - tb_dm1tub) - koffd * tb_dm1tub
 
     # ================= Tumor layer C =================
-    d/dt(tc_tdm1) <- koffI * tc_tdm1i1 - konI * tc_tdm1 * tc_inh - konA * tc_tdm1 * tc_her2 + koffA * tc_tdm1her2 + cldBC / vcVF * (tb_tdm1 - tc_tdm1) - cldCD / vcVF * (tc_tdm1 - td_tdm1)
-    d/dt(tc_tdm1i1) <- -koffI * tc_tdm1i1 + koffI * tc_tdm1i2 + konI * tc_tdm1 * tc_inh - konI * tc_tdm1i1 * tc_inh - konA * tc_tdm1i1 * tc_her2 + koffA * tc_tdm1inhher2 + cldBC / vcVF * (tb_tdm1i1 - tc_tdm1i1) - cldCD / vcVF * (tc_tdm1i1 - td_tdm1i1)
-    d/dt(tc_tdm1i2) <- -koffI * tc_tdm1i2 + konI * tc_tdm1i1 * tc_inh + cldBC / vcVF * (tb_tdm1i2 - tc_tdm1i2) - cldCD / vcVF * (tc_tdm1i2 - td_tdm1i2)
-    d/dt(tc_inh) <- koffI * tc_tdm1i1 + koffI * tc_tdm1i2 + koffI * tc_tdm1inhher2 - konI * tc_tdm1 * tc_inh - konI * tc_tdm1i1 * tc_inh - konI * tc_tdm1her2 * tc_inh + cld2BC / vcVF * (tb_inh - tc_inh) - cld2CD / vcVF * (tc_inh - td_inh)
-    d/dt(tc_tras) <- -konA * tc_tras * tc_her2 + koffA * tc_trasher2 + cldBC / vcVF * (tb_tras - tc_tras) - cldCD / vcVF * (tc_tras - td_tras)
-    d/dt(tc_her2) <- ksyn - kint * tc_her2 - konA * tc_her2 * tc_tdm1 - konA * tc_her2 * tc_tdm1i1 - konA * tc_her2 * tc_tras - konA * tc_tdm1her2 * tc_her2 - konA * tc_trasher2 * tc_her2 + koffA * tc_tdm1her2 + koffA * tc_tdm1her2b + koffA * tc_tdm1inhher2 + koffA * tc_trasher2 + koffA * tc_trasher2b
-    d/dt(tc_tdm1her2) <- -kint * tc_tdm1her2 + konA * tc_her2 * tc_tdm1 - konA * tc_her2 * tc_tdm1her2 - konI * tc_tdm1her2 * tc_inh - koffA * tc_tdm1her2 + koffA * tc_tdm1her2b + koffI * tc_tdm1inhher2
-    d/dt(tc_tdm1her2b) <- -kint * tc_tdm1her2b + konA * tc_her2 * tc_tdm1her2 - koffA * tc_tdm1her2b
-    d/dt(tc_tdm1inhher2) <- -kint * tc_tdm1inhher2 + konA * tc_her2 * tc_tdm1i1 + konI * tc_tdm1her2 * tc_inh - koffA * tc_tdm1inhher2 - koffI * tc_tdm1inhher2
-    d/dt(tc_trasher2) <- -kint * tc_trasher2 + konA * tc_her2 * tc_tras - konA * tc_trasher2 * tc_her2 - koffA * tc_trasher2 + koffA * tc_trasher2b
-    d/dt(tc_trasher2b) <- -kint * tc_trasher2b + konA * tc_her2 * tc_trasher2 - koffA * tc_trasher2b
+    d/dt(tc_tdm1) <- koffi * tc_tdm1i1 - koni * tc_tdm1 * tc_inh - kona * tc_tdm1 * tc_her2 + koffa * tc_tdm1her2 + cldBC / vcVF * (tb_tdm1 - tc_tdm1) - cldCD / vcVF * (tc_tdm1 - td_tdm1)
+    d/dt(tc_tdm1i1) <- -koffi * tc_tdm1i1 + koffi * tc_tdm1i2 + koni * tc_tdm1 * tc_inh - koni * tc_tdm1i1 * tc_inh - kona * tc_tdm1i1 * tc_her2 + koffa * tc_tdm1inhher2 + cldBC / vcVF * (tb_tdm1i1 - tc_tdm1i1) - cldCD / vcVF * (tc_tdm1i1 - td_tdm1i1)
+    d/dt(tc_tdm1i2) <- -koffi * tc_tdm1i2 + koni * tc_tdm1i1 * tc_inh + cldBC / vcVF * (tb_tdm1i2 - tc_tdm1i2) - cldCD / vcVF * (tc_tdm1i2 - td_tdm1i2)
+    d/dt(tc_inh) <- koffi * tc_tdm1i1 + koffi * tc_tdm1i2 + koffi * tc_tdm1inhher2 - koni * tc_tdm1 * tc_inh - koni * tc_tdm1i1 * tc_inh - koni * tc_tdm1her2 * tc_inh + cld2BC / vcVF * (tb_inh - tc_inh) - cld2CD / vcVF * (tc_inh - td_inh)
+    d/dt(tc_tras) <- -kona * tc_tras * tc_her2 + koffa * tc_trasher2 + cldBC / vcVF * (tb_tras - tc_tras) - cldCD / vcVF * (tc_tras - td_tras)
+    d/dt(tc_her2) <- ksyn - kint * tc_her2 - kona * tc_her2 * tc_tdm1 - kona * tc_her2 * tc_tdm1i1 - kona * tc_her2 * tc_tras - kona * tc_tdm1her2 * tc_her2 - kona * tc_trasher2 * tc_her2 + koffa * tc_tdm1her2 + koffa * tc_tdm1her2b + koffa * tc_tdm1inhher2 + koffa * tc_trasher2 + koffa * tc_trasher2b
+    d/dt(tc_tdm1her2) <- -kint * tc_tdm1her2 + kona * tc_her2 * tc_tdm1 - kona * tc_her2 * tc_tdm1her2 - koni * tc_tdm1her2 * tc_inh - koffa * tc_tdm1her2 + koffa * tc_tdm1her2b + koffi * tc_tdm1inhher2
+    d/dt(tc_tdm1her2b) <- -kint * tc_tdm1her2b + kona * tc_her2 * tc_tdm1her2 - koffa * tc_tdm1her2b
+    d/dt(tc_tdm1inhher2) <- -kint * tc_tdm1inhher2 + kona * tc_her2 * tc_tdm1i1 + koni * tc_tdm1her2 * tc_inh - koffa * tc_tdm1inhher2 - koffi * tc_tdm1inhher2
+    d/dt(tc_trasher2) <- -kint * tc_trasher2 + kona * tc_her2 * tc_tras - kona * tc_trasher2 * tc_her2 - koffa * tc_trasher2 + koffa * tc_trasher2b
+    d/dt(tc_trasher2b) <- -kint * tc_trasher2b + kona * tc_her2 * tc_trasher2 - koffa * tc_trasher2b
     d/dt(tc_tdm1ic) <- kint * (vf / (1 - vf)) * (tc_tdm1her2 + tc_tdm1her2b + tc_tdm1inhher2) - kloss * tc_tdm1ic
-    d/dt(tc_dm1ic) <- kloss * tc_tdm1ic * dar - kloss * tc_dm1ic - konD * tc_dm1ic * (tub - tc_dm1tub) + koffD * tc_dm1tub
-    d/dt(tc_dm1tub) <- konD * tc_dm1ic * (tub - tc_dm1tub) - koffD * tc_dm1tub
+    d/dt(tc_dm1ic) <- kloss * tc_tdm1ic * dar - kloss * tc_dm1ic - kond * tc_dm1ic * (tub - tc_dm1tub) + koffd * tc_dm1tub
+    d/dt(tc_dm1tub) <- kond * tc_dm1ic * (tub - tc_dm1tub) - koffd * tc_dm1tub
 
     # ================= Tumor layer D =================
-    d/dt(td_tdm1) <- koffI * td_tdm1i1 - konI * td_tdm1 * td_inh - konA * td_tdm1 * td_her2 + koffA * td_tdm1her2 + cldCD / vdVF * (tc_tdm1 - td_tdm1) - cldDE / vdVF * (td_tdm1 - te_tdm1)
-    d/dt(td_tdm1i1) <- -koffI * td_tdm1i1 + koffI * td_tdm1i2 + konI * td_tdm1 * td_inh - konI * td_tdm1i1 * td_inh - konA * td_tdm1i1 * td_her2 + koffA * td_tdm1inhher2 + cldCD / vdVF * (tc_tdm1i1 - td_tdm1i1) - cldDE / vdVF * (td_tdm1i1 - te_tdm1i1)
-    d/dt(td_tdm1i2) <- -koffI * td_tdm1i2 + konI * td_tdm1i1 * td_inh + cldCD / vdVF * (tc_tdm1i2 - td_tdm1i2) - cldDE / vdVF * (td_tdm1i2 - te_tdm1i2)
-    d/dt(td_inh) <- koffI * td_tdm1i1 + koffI * td_tdm1i2 + koffI * td_tdm1inhher2 - konI * td_tdm1 * td_inh - konI * td_tdm1i1 * td_inh - konI * td_tdm1her2 * td_inh + cld2CD / vdVF * (tc_inh - td_inh) - cld2DE / vdVF * (td_inh - te_inh)
-    d/dt(td_tras) <- -konA * td_tras * td_her2 + koffA * td_trasher2 + cldCD / vdVF * (tc_tras - td_tras) - cldDE / vdVF * (td_tras - te_tras)
-    d/dt(td_her2) <- ksyn - kint * td_her2 - konA * td_her2 * td_tdm1 - konA * td_her2 * td_tdm1i1 - konA * td_her2 * td_tras - konA * td_tdm1her2 * td_her2 - konA * td_trasher2 * td_her2 + koffA * td_tdm1her2 + koffA * td_tdm1her2b + koffA * td_tdm1inhher2 + koffA * td_trasher2 + koffA * td_trasher2b
-    d/dt(td_tdm1her2) <- -kint * td_tdm1her2 + konA * td_her2 * td_tdm1 - konA * td_her2 * td_tdm1her2 - konI * td_tdm1her2 * td_inh - koffA * td_tdm1her2 + koffA * td_tdm1her2b + koffI * td_tdm1inhher2
-    d/dt(td_tdm1her2b) <- -kint * td_tdm1her2b + konA * td_her2 * td_tdm1her2 - koffA * td_tdm1her2b
-    d/dt(td_tdm1inhher2) <- -kint * td_tdm1inhher2 + konA * td_her2 * td_tdm1i1 + konI * td_tdm1her2 * td_inh - koffA * td_tdm1inhher2 - koffI * td_tdm1inhher2
-    d/dt(td_trasher2) <- -kint * td_trasher2 + konA * td_her2 * td_tras - konA * td_trasher2 * td_her2 - koffA * td_trasher2 + koffA * td_trasher2b
-    d/dt(td_trasher2b) <- -kint * td_trasher2b + konA * td_her2 * td_trasher2 - koffA * td_trasher2b
+    d/dt(td_tdm1) <- koffi * td_tdm1i1 - koni * td_tdm1 * td_inh - kona * td_tdm1 * td_her2 + koffa * td_tdm1her2 + cldCD / vdVF * (tc_tdm1 - td_tdm1) - cldDE / vdVF * (td_tdm1 - te_tdm1)
+    d/dt(td_tdm1i1) <- -koffi * td_tdm1i1 + koffi * td_tdm1i2 + koni * td_tdm1 * td_inh - koni * td_tdm1i1 * td_inh - kona * td_tdm1i1 * td_her2 + koffa * td_tdm1inhher2 + cldCD / vdVF * (tc_tdm1i1 - td_tdm1i1) - cldDE / vdVF * (td_tdm1i1 - te_tdm1i1)
+    d/dt(td_tdm1i2) <- -koffi * td_tdm1i2 + koni * td_tdm1i1 * td_inh + cldCD / vdVF * (tc_tdm1i2 - td_tdm1i2) - cldDE / vdVF * (td_tdm1i2 - te_tdm1i2)
+    d/dt(td_inh) <- koffi * td_tdm1i1 + koffi * td_tdm1i2 + koffi * td_tdm1inhher2 - koni * td_tdm1 * td_inh - koni * td_tdm1i1 * td_inh - koni * td_tdm1her2 * td_inh + cld2CD / vdVF * (tc_inh - td_inh) - cld2DE / vdVF * (td_inh - te_inh)
+    d/dt(td_tras) <- -kona * td_tras * td_her2 + koffa * td_trasher2 + cldCD / vdVF * (tc_tras - td_tras) - cldDE / vdVF * (td_tras - te_tras)
+    d/dt(td_her2) <- ksyn - kint * td_her2 - kona * td_her2 * td_tdm1 - kona * td_her2 * td_tdm1i1 - kona * td_her2 * td_tras - kona * td_tdm1her2 * td_her2 - kona * td_trasher2 * td_her2 + koffa * td_tdm1her2 + koffa * td_tdm1her2b + koffa * td_tdm1inhher2 + koffa * td_trasher2 + koffa * td_trasher2b
+    d/dt(td_tdm1her2) <- -kint * td_tdm1her2 + kona * td_her2 * td_tdm1 - kona * td_her2 * td_tdm1her2 - koni * td_tdm1her2 * td_inh - koffa * td_tdm1her2 + koffa * td_tdm1her2b + koffi * td_tdm1inhher2
+    d/dt(td_tdm1her2b) <- -kint * td_tdm1her2b + kona * td_her2 * td_tdm1her2 - koffa * td_tdm1her2b
+    d/dt(td_tdm1inhher2) <- -kint * td_tdm1inhher2 + kona * td_her2 * td_tdm1i1 + koni * td_tdm1her2 * td_inh - koffa * td_tdm1inhher2 - koffi * td_tdm1inhher2
+    d/dt(td_trasher2) <- -kint * td_trasher2 + kona * td_her2 * td_tras - kona * td_trasher2 * td_her2 - koffa * td_trasher2 + koffa * td_trasher2b
+    d/dt(td_trasher2b) <- -kint * td_trasher2b + kona * td_her2 * td_trasher2 - koffa * td_trasher2b
     d/dt(td_tdm1ic) <- kint * (vf / (1 - vf)) * (td_tdm1her2 + td_tdm1her2b + td_tdm1inhher2) - kloss * td_tdm1ic
-    d/dt(td_dm1ic) <- kloss * td_tdm1ic * dar - kloss * td_dm1ic - konD * td_dm1ic * (tub - td_dm1tub) + koffD * td_dm1tub
-    d/dt(td_dm1tub) <- konD * td_dm1ic * (tub - td_dm1tub) - koffD * td_dm1tub
+    d/dt(td_dm1ic) <- kloss * td_tdm1ic * dar - kloss * td_dm1ic - kond * td_dm1ic * (tub - td_dm1tub) + koffd * td_dm1tub
+    d/dt(td_dm1tub) <- kond * td_dm1ic * (tub - td_dm1tub) - koffd * td_dm1tub
 
     # ================= Tumor layer E (outermost; no outward diffusion) =================
-    d/dt(te_tdm1) <- koffI * te_tdm1i1 - konI * te_tdm1 * te_inh - konA * te_tdm1 * te_her2 + koffA * te_tdm1her2 + cldDE / veVF * (td_tdm1 - te_tdm1)
-    d/dt(te_tdm1i1) <- -koffI * te_tdm1i1 + koffI * te_tdm1i2 + konI * te_tdm1 * te_inh - konI * te_tdm1i1 * te_inh - konA * te_tdm1i1 * te_her2 + koffA * te_tdm1inhher2 + cldDE / veVF * (td_tdm1i1 - te_tdm1i1)
-    d/dt(te_tdm1i2) <- -koffI * te_tdm1i2 + konI * te_tdm1i1 * te_inh + cldDE / veVF * (td_tdm1i2 - te_tdm1i2)
-    d/dt(te_inh) <- koffI * te_tdm1i1 + koffI * te_tdm1i2 + koffI * te_tdm1inhher2 - konI * te_tdm1 * te_inh - konI * te_tdm1i1 * te_inh - konI * te_tdm1her2 * te_inh + cld2DE / veVF * (td_inh - te_inh)
-    d/dt(te_tras) <- -konA * te_tras * te_her2 + koffA * te_trasher2 + cldDE / veVF * (td_tras - te_tras)
-    d/dt(te_her2) <- ksyn - kint * te_her2 - konA * te_her2 * te_tdm1 - konA * te_her2 * te_tdm1i1 - konA * te_her2 * te_tras - konA * te_tdm1her2 * te_her2 - konA * te_trasher2 * te_her2 + koffA * te_tdm1her2 + koffA * te_tdm1her2b + koffA * te_tdm1inhher2 + koffA * te_trasher2 + koffA * te_trasher2b
-    d/dt(te_tdm1her2) <- -kint * te_tdm1her2 + konA * te_her2 * te_tdm1 - konA * te_her2 * te_tdm1her2 - konI * te_tdm1her2 * te_inh - koffA * te_tdm1her2 + koffA * te_tdm1her2b + koffI * te_tdm1inhher2
-    d/dt(te_tdm1her2b) <- -kint * te_tdm1her2b + konA * te_her2 * te_tdm1her2 - koffA * te_tdm1her2b
-    d/dt(te_tdm1inhher2) <- -kint * te_tdm1inhher2 + konA * te_her2 * te_tdm1i1 + konI * te_tdm1her2 * te_inh - koffA * te_tdm1inhher2 - koffI * te_tdm1inhher2
-    d/dt(te_trasher2) <- -kint * te_trasher2 + konA * te_her2 * te_tras - konA * te_trasher2 * te_her2 - koffA * te_trasher2 + koffA * te_trasher2b
-    d/dt(te_trasher2b) <- -kint * te_trasher2b + konA * te_her2 * te_trasher2 - koffA * te_trasher2b
+    d/dt(te_tdm1) <- koffi * te_tdm1i1 - koni * te_tdm1 * te_inh - kona * te_tdm1 * te_her2 + koffa * te_tdm1her2 + cldDE / veVF * (td_tdm1 - te_tdm1)
+    d/dt(te_tdm1i1) <- -koffi * te_tdm1i1 + koffi * te_tdm1i2 + koni * te_tdm1 * te_inh - koni * te_tdm1i1 * te_inh - kona * te_tdm1i1 * te_her2 + koffa * te_tdm1inhher2 + cldDE / veVF * (td_tdm1i1 - te_tdm1i1)
+    d/dt(te_tdm1i2) <- -koffi * te_tdm1i2 + koni * te_tdm1i1 * te_inh + cldDE / veVF * (td_tdm1i2 - te_tdm1i2)
+    d/dt(te_inh) <- koffi * te_tdm1i1 + koffi * te_tdm1i2 + koffi * te_tdm1inhher2 - koni * te_tdm1 * te_inh - koni * te_tdm1i1 * te_inh - koni * te_tdm1her2 * te_inh + cld2DE / veVF * (td_inh - te_inh)
+    d/dt(te_tras) <- -kona * te_tras * te_her2 + koffa * te_trasher2 + cldDE / veVF * (td_tras - te_tras)
+    d/dt(te_her2) <- ksyn - kint * te_her2 - kona * te_her2 * te_tdm1 - kona * te_her2 * te_tdm1i1 - kona * te_her2 * te_tras - kona * te_tdm1her2 * te_her2 - kona * te_trasher2 * te_her2 + koffa * te_tdm1her2 + koffa * te_tdm1her2b + koffa * te_tdm1inhher2 + koffa * te_trasher2 + koffa * te_trasher2b
+    d/dt(te_tdm1her2) <- -kint * te_tdm1her2 + kona * te_her2 * te_tdm1 - kona * te_her2 * te_tdm1her2 - koni * te_tdm1her2 * te_inh - koffa * te_tdm1her2 + koffa * te_tdm1her2b + koffi * te_tdm1inhher2
+    d/dt(te_tdm1her2b) <- -kint * te_tdm1her2b + kona * te_her2 * te_tdm1her2 - koffa * te_tdm1her2b
+    d/dt(te_tdm1inhher2) <- -kint * te_tdm1inhher2 + kona * te_her2 * te_tdm1i1 + koni * te_tdm1her2 * te_inh - koffa * te_tdm1inhher2 - koffi * te_tdm1inhher2
+    d/dt(te_trasher2) <- -kint * te_trasher2 + kona * te_her2 * te_tras - kona * te_trasher2 * te_her2 - koffa * te_trasher2 + koffa * te_trasher2b
+    d/dt(te_trasher2b) <- -kint * te_trasher2b + kona * te_her2 * te_trasher2 - koffa * te_trasher2b
     d/dt(te_tdm1ic) <- kint * (vf / (1 - vf)) * (te_tdm1her2 + te_tdm1her2b + te_tdm1inhher2) - kloss * te_tdm1ic
-    d/dt(te_dm1ic) <- kloss * te_tdm1ic * dar - kloss * te_dm1ic - konD * te_dm1ic * (tub - te_dm1tub) + koffD * te_dm1tub
-    d/dt(te_dm1tub) <- konD * te_dm1ic * (tub - te_dm1tub) - koffD * te_dm1tub
+    d/dt(te_dm1ic) <- kloss * te_tdm1ic * dar - kloss * te_dm1ic - kond * te_dm1ic * (tub - te_dm1tub) + koffd * te_dm1tub
+    d/dt(te_dm1tub) <- kond * te_dm1ic * (tub - te_dm1tub) - koffd * te_dm1tub
 
     # ================= Tumor growth / killing (A1 and layers B-E) =================
     d/dt(vtum_a) <- kgex * vtum_a - vtum_a * kkill_a * ta_dm1tub / (km + ta_dm1tub)

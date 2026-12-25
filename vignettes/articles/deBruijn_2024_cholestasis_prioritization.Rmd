@@ -147,7 +147,7 @@ Ki_uM <- 0.00488474278989244 # Table 2, Ki = 4.88 nM
 solve_dose <- function(mg_per_kg, sens_val = 1, aBSEP_val = 0.839, tmax = 24, by = 0.05) {
   ev <- rxode2::et(amt = dose_umol(mg_per_kg), cmt = "drug_depot") |>
     rxode2::et(seq(0, tmax, by = by))
-  rxode2::rxSolve(mod, c(sens = sens_val, aBSEP = aBSEP_val), ev,
+  rxode2::rxSolve(mod, c(sens = sens_val, absep = aBSEP_val), ev,
     atol = 1e-10, rtol = 1e-8, maxsteps = 500000L, returnType = "data.frame"
   )
 }
@@ -274,7 +274,7 @@ above the sum of each factor acting alone -- a synergistic risk.
 
 ```{r figure-8}
 scenarios <- tibble::tribble(
-  ~label, ~sens, ~aBSEP,
+  ~label, ~sens, ~absep,
   "Control", 1.0, 0.839,
   "Pool size", 1.5, 0.839,
   "Low BSEP", 1.0, 0.23,
@@ -284,8 +284,8 @@ scenarios <- tibble::tribble(
 fig8 <- scenarios |>
   dplyr::rowwise() |>
   dplyr::mutate(
-    cyclosporine = trapz(solve_dose(15, sens, aBSEP)$gcdca_liver, seq(0, 24, by = 0.05)),
-    placebo = trapz(solve_dose(0, sens, aBSEP)$gcdca_liver, seq(0, 24, by = 0.05))
+    cyclosporine = trapz(solve_dose(15, sens, absep)$gcdca_liver, seq(0, 24, by = 0.05)),
+    placebo = trapz(solve_dose(0, sens, absep)$gcdca_liver, seq(0, 24, by = 0.05))
   ) |>
   dplyr::ungroup()
 

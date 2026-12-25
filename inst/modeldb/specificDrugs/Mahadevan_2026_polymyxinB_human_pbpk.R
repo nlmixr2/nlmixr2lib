@@ -200,7 +200,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     # ================================================================
     skp_lung <- fixed(10.1); label("Scalar on the lung:plasma partition coefficient (unitless)")          # rabbit IT SKp,lun,IT = 10.1 (fixed from rabbit)
     skpu_lung <- fixed(0.25); label("Scalar on the unbound lung:plasma partition coefficient (unitless)")  # Results / Table S3: SKpu,lun,IT optimized to 0.25 in humans
-    clELF <- fixed(0.001); label("Mucociliary clearance from ELF (L/h)")                                   # Table S3: ClELF optimized to 0.001 L/h (main text prints 0.01; see Errata)
+    cl_elf <- fixed(0.001); label("Mucociliary clearance from ELF (L/h)")                                   # Table S3: ClELF optimized to 0.001 L/h (main text prints 0.01; see Errata)
 
     # ================================================================
     # Residual error. The rabbit IT combined-error variances (Table 1) are
@@ -363,7 +363,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
     d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
-    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - clELF * celf
+    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; ELF and

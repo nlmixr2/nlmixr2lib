@@ -428,12 +428,12 @@ c(braf_states = length(ui_braf$state), nras_states = length(ui_nras$state))
 # are used here.
 belva_lv <- c(0, 10^(-2.25 + 2 * 2.75 / 8), 10^(-2.25 + 4 * 2.75 / 8))
 cobi_lv <- c(0, 10^(-2.75 + 2 * 2.75 / 8), 10^(-2.75 + 4 * 2.75 / 8))
-grid <- tidyr::expand_grid(RAFi_0 = belva_lv, MEKi_0 = cobi_lv)
+grid <- tidyr::expand_grid(rafi_0 = belva_lv, meki_0 = cobi_lv)
 tc_times <- c(0, 8 * 6 / 49, 8 * 12 / 49, 8 * 24 / 49, 8)
 
 # Deposited steady states (data/Model_steady_state_dose_responses/), percent.
 dep_ss <- tibble::tribble(
-  ~model, ~RAFi_0, ~MEKi_0, ~actRAF, ~pMEK, ~pERK,
+  ~model, ~rafi_0, ~meki_0, ~actRAF, ~pMEK, ~pERK,
   "BRAF V600E", 1, 1, 24.29601, 28.10501, 44.78361,
   "BRAF V600E", 1, 2, 24.29601, 3.556998, 6.162495,
   "BRAF V600E", 1, 3, 24.29601, 1.361459, 1.359583,
@@ -456,7 +456,7 @@ dep_ss <- tibble::tribble(
   "NRAS Q61, no pRAF feedback", 1, 3, 79.00959, 77.95965, 44.77678,
   "NRAS Q61, no pRAF feedback", 3, 3, 8.352542, 24.12704, 17.99432
 ) |>
-  mutate(RAFi_0 = belva_lv[RAFi_0], MEKi_0 = cobi_lv[MEKi_0])
+  mutate(rafi_0 = belva_lv[rafi_0], meki_0 = cobi_lv[meki_0])
 
 # Deposited time courses (data/Model_temporal_response_trajectories/), percent,
 # at 8 * k / 49 h after cobimetinib 0.5 uM with belvarafenib 0 or 0.133 uM.
@@ -503,15 +503,15 @@ solveQsp <- function(ui, ev, par) {
 }
 belva_tc <- c(0, 0.1333521432163324)
 
-par_braf <- bind_rows(grid, tibble(RAFi_0 = c(0, 0), MEKi_0 = c(0, 0)))
+par_braf <- bind_rows(grid, tibble(rafi_0 = c(0, 0), meki_0 = c(0, 0)))
 sol_braf <- solveQsp(ui_braf, qspEvents(9, 2, belva_tc), par_braf)
 
 fb <- ui_nras$iniDf$est[match(c("ep_RAF_RAF_mod_pRAF_ddG", "ep_RAF_RAS_mod_pRAF_ddG"), ui_nras$iniDf$name)]
-nofb <- tibble(RAFi_0 = belva_lv[c(1, 1, 3)], MEKi_0 = cobi_lv[c(1, 3, 3)])
-par_nras <- bind_rows(grid, tibble(RAFi_0 = c(0, 0), MEKi_0 = c(0, 0)), nofb) |>
+nofb <- tibble(rafi_0 = belva_lv[c(1, 1, 3)], meki_0 = cobi_lv[c(1, 3, 3)])
+par_nras <- bind_rows(grid, tibble(rafi_0 = c(0, 0), meki_0 = c(0, 0)), nofb) |>
   mutate(
-    ep_RAF_RAF_mod_pRAF_ddG = c(rep(fb[1], 11), rep(0, 3)),
-    ep_RAF_RAS_mod_pRAF_ddG = c(rep(fb[2], 11), rep(0, 3))
+    ep_raf_raf_mod_praf_ddg = c(rep(fb[1], 11), rep(0, 3)),
+    ep_raf_ras_mod_praf_ddg = c(rep(fb[2], 11), rep(0, 3))
   )
 ev_nras <- bind_rows(
   qspEvents(9, 2, belva_tc),
@@ -528,15 +528,15 @@ sim_ss <- bind_rows(
   sol_nras |> filter(id >= 12) |> mutate(model = "NRAS Q61, no pRAF feedback")
 ) |>
   mutate(
-    RAFi_0 = c(grid$RAFi_0, grid$RAFi_0, nofb$RAFi_0),
-    MEKi_0 = c(grid$MEKi_0, grid$MEKi_0, nofb$MEKi_0)
+    rafi_0 = c(grid$rafi_0, grid$rafi_0, nofb$rafi_0),
+    meki_0 = c(grid$meki_0, grid$meki_0, nofb$meki_0)
   ) |>
-  select(model, RAFi_0, MEKi_0, sim_actRAF = Active_RAF_percent, sim_pMEK = pMEK_percent, sim_pERK = pERK_percent)
+  select(model, rafi_0, meki_0, sim_actRAF = Active_RAF_percent, sim_pMEK = pMEK_percent, sim_pERK = pERK_percent)
 ss_cmp <- dep_ss |>
   left_join(sim_ss, by = c("model", "RAFi_0", "MEKi_0"))
 ss_cmp |>
   transmute(model,
-    belva_uM = signif(RAFi_0, 3), cobi_uM = signif(MEKi_0, 3),
+    belva_uM = signif(rafi_0, 3), cobi_uM = signif(meki_0, 3),
     pMEK_deposit = signif(pMEK, 4), pMEK_sim = signif(sim_pMEK, 4),
     pERK_deposit = signif(pERK, 4), pERK_sim = signif(sim_pERK, 4)
   ) |>
@@ -588,7 +588,7 @@ the feedback, cobimetinib leaves pMEK unchanged (Figure S3b). In the BRAF V600E
 cell cobimetinib lowers pMEK.
 
 ```{r qsp-feedback}
-pmek <- function(m, b, c) ss_cmp$sim_pMEK[ss_cmp$model == m & ss_cmp$RAFi_0 == b & ss_cmp$MEKi_0 == c]
+pmek <- function(m, b, c) ss_cmp$sim_pMEK[ss_cmp$model == m & ss_cmp$rafi_0 == b & ss_cmp$meki_0 == c]
 feedback <- tibble(
   Model = c("BRAF V600E", "NRAS Q61", "NRAS Q61, no pRAF feedback"),
   `pMEK %, no drug` = c(pmek("BRAF V600E", 0, 0), pmek("NRAS Q61", 0, 0), pmek("NRAS Q61, no pRAF feedback", 0, 0)),
@@ -615,15 +615,15 @@ bliss <- ss_cmp |>
   filter(model != "NRAS Q61, no pRAF feedback") |>
   group_by(model) |>
   mutate(
-    I = 1 - sim_pERK / sim_pERK[RAFi_0 == 0 & MEKi_0 == 0],
-    IA = I[match(paste(RAFi_0, 0), paste(RAFi_0, MEKi_0))],
-    IB = I[match(paste(0, MEKi_0), paste(RAFi_0, MEKi_0))]
+    I = 1 - sim_pERK / sim_pERK[rafi_0 == 0 & meki_0 == 0],
+    IA = I[match(paste(rafi_0, 0), paste(rafi_0, meki_0))],
+    IB = I[match(paste(0, meki_0), paste(rafi_0, meki_0))]
   ) |>
   ungroup() |>
-  filter(RAFi_0 > 0, MEKi_0 > 0) |>
+  filter(rafi_0 > 0, meki_0 > 0) |>
   mutate(bliss_excess = I - (IA + IB - IA * IB))
 bliss |>
-  transmute(model, belva_uM = signif(RAFi_0, 3), cobi_uM = signif(MEKi_0, 3), bliss_excess = round(bliss_excess, 3)) |>
+  transmute(model, belva_uM = signif(rafi_0, 3), cobi_uM = signif(meki_0, 3), bliss_excess = round(bliss_excess, 3)) |>
   rename("Model" = model, "Belvarafenib (uM)" = belva_uM, "Cobimetinib (uM)" = cobi_uM, "Bliss excess" = bliss_excess) |>
   knitr::kable()
 stopifnot(

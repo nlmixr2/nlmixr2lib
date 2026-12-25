@@ -42,9 +42,9 @@ Mo_2014_az968_simeoni_mouse <- function() {
 
   ini({
     # Simeoni TGI parameters: Mo 2014 Table 4 (right, Simeoni TGI Model).
-    ltumorLinGrowth <- log(43.8); label("Linear tumor growth rate lambda1 (mm^3/day)") # Table 4: lambda1 = 43.8 (units printed as 1/day)
-    ldamageTransit <- log(1.12); label("Damaged-cell transit rate constant k1 (1/day)") # Table 4: k1 = 1.12 1/day
-    ldrugSlope <- log(2.0e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.0e-3 mL/ng/day
+    ltumorlingrowth <- log(43.8); label("Linear tumor growth rate lambda1 (mm^3/day)") # Table 4: lambda1 = 43.8 (units printed as 1/day)
+    ldamagetransit <- log(1.12); label("Damaged-cell transit rate constant k1 (1/day)") # Table 4: k1 = 1.12 1/day
+    ldrugslope <- log(2.0e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.0e-3 mL/ng/day
     lrbase_tumor <- fixed(log(180)); label("Tumor volume at the first dose w0 (mm^3)") # Figure 8 caption: initial tumor volume fixed at 180 mm^3
 
     # AZ968 PK: Mo 2014 Table 3 (two-compartment, first-order absorption,
@@ -65,9 +65,9 @@ Mo_2014_az968_simeoni_mouse <- function() {
   })
 
   model({
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    tumorLinGrowth <- exp(ltumorlingrowth)
+    damageTransit <- exp(ldamagetransit)
+    drugSlope <- exp(ldrugslope)
     rbase <- exp(lrbase_tumor)
 
     # Dose-specific PK (Table 3); any dose other than 20 or 30 mg/kg takes

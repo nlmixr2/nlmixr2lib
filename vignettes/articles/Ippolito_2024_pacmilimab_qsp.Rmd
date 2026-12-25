@@ -221,7 +221,7 @@ site <- "syn_T_C1_PDL1"
 i2 <- inits
 for (b in BOUND) i2[[paste0("q_", site, "_", b)]] <- 1
 bs <- solv(rxode2::et(seq(0, 0.4, by = 0.001)), inits = i2,
-           params = c(kon_PDL1_aPDL1 = 0))
+           params = c(kon_pdl1_apdl1 = 0))
 mono <- rowSums(bs[, paste0("q_", site, "_", BOUND[1:6]), drop = FALSE])
 biv  <- rowSums(bs[, paste0("q_", site, "_", BOUND[7:9]), drop = FALSE])
 tot  <- mono + biv

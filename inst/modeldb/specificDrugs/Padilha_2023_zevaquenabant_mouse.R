@@ -83,9 +83,9 @@ Padilha_2023_zevaquenabant_mouse <- function() {
   )
 
   ini({
-    lclPerKg <- fixed(log(0.9198))
+    lclperkg <- fixed(log(0.9198))
     label("Clearance per kg body weight (L/h/kg)") # Table 5 mouse CLp 15.33 mL/min/kg x 0.06 = 0.9198 L/h/kg
-    lvcPerKg <- fixed(log(2.96))
+    lvcperkg <- fixed(log(2.96))
     label("Steady-state volume of distribution per kg body weight (L/kg)") # Table 5 mouse Vdss 2.96 L/kg
     addSd <- fixed(0)
     label("Additive residual error; not published by Padilha 2023 (mg/L)")
@@ -98,8 +98,8 @@ Padilha_2023_zevaquenabant_mouse <- function() {
     # intravenously in this file; there is no absorption model and F = 1. For a
     # one-compartment reduction the steady-state volume equals the central volume,
     # so Vdss is used directly as Vc.
-    cl <- exp(lclPerKg) * WT
-    vc <- exp(lvcPerKg) * WT
+    cl <- exp(lclperkg) * WT
+    vc <- exp(lvcperkg) * WT
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

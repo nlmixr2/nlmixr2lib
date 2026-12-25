@@ -76,8 +76,8 @@ Li_2023_RC88_hybrid_ovcar3s_mouse_tgi <- function() {
     lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Hybrid model, Table S4 column 'OVCAR3-MSLN-3# (S)'.
-    ltumorLinGrowth <- log(3.99); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 3.99 mm^3/h (-)
-    ltumorExpGrowth <- log(0.007); label("Exponential tumor growth rate KgEx (1/h)") # Table S4: KgEx = 0.007 1/h (-)
+    ltumorlingrowth <- log(3.99); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 3.99 mm^3/h (-)
+    ltumorexpgrowth <- log(0.007); label("Exponential tumor growth rate KgEx (1/h)") # Table S4: KgEx = 0.007 1/h (-)
     ltau <- log(36.7); label("Transit time of each dying-cell compartment t (h)") # Table S4: t = 36.7 h (43.0%)
     lkkill <- log(0.08); label("Maximum kill rate Kmax (1/h)") # Table S4: Kmax = 0.08 1/h (103%)
     lkc50 <- log(26.7); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S4: KC50 = 26.7 ug/mL (118)
@@ -100,8 +100,8 @@ Li_2023_RC88_hybrid_ovcar3s_mouse_tgi <- function() {
     vp <- exp(lvp)
     km <- exp(lkm)
     vmax <- exp(lvmax)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
+    tumorExpGrowth <- exp(ltumorexpgrowth)
     tau <- exp(ltau)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)

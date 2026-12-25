@@ -135,7 +135,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Systemic PK parameters (T-DM1 in humans, Table S2d)
     # -------------------------------------------------------------------
     lkdec <- log(8.5e-7 * 3600); label("Deconjugation rate constant kdec; T-DM1 (1/h)")   # Table S2d: 8.5e-7 /s (carried from mouse)
-    lDAR  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")                     # Table S2b: 3.5
+    ldar  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")                     # Table S2b: 3.5
 
     # HER2 binding (identical to in vitro / mouse)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate (1/nM/h)")
@@ -153,35 +153,35 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lkdpl  <- log(930); label("Payload:target K_D_PL; DM1 (nM)")
     lkinpl <- log(5.95e-5 * 3600); label("Payload influx (1/h)")
     lkoutpl <- log(3.95e-5 * 3600); label("Payload efflux (1/h)")
-    lPcpl <- log(0.51); label("Payload tumor partition Pc_PL (unitless)")
+    lpcpl <- log(0.51); label("Payload tumor partition Pc_PL (unitless)")
 
     # Cell / target constants
-    lVcell    <- fixed(log(2e-12));  label("Cell volume (L)")                     # Table S2d: 2e-12 L
-    lRPCher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell (receptors/cell)")       # Table S2d: 1e6 (HER2 3+)
-    lRPCnormal <- fixed(log(2e4));   label("HER2 receptors per normal cell (receptors/cell)")      # Table S2d: 2e4
-    lTpercell <- log(65); label("Target T_per_cell; nM tubulin for DM1 (nM)")
+    lvcell    <- fixed(log(2e-12));  label("Cell volume (L)")                     # Table S2d: 2e-12 L
+    lrpcher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell (receptors/cell)")       # Table S2d: 1e6 (HER2 3+)
+    lrpcnormal <- fixed(log(2e4));   label("HER2 receptors per normal cell (receptors/cell)")      # Table S2d: 2e4
+    ltpercell <- log(65); label("Target T_per_cell; nM tubulin for DM1 (nM)")
 
     # Human physiologic volumes
-    lVcentral    <- fixed(log(3));   label("Human central volume V_c (L)")        # Table S2d: 3 L
-    lVperipheral <- fixed(log(13));  label("Human peripheral volume V_p (L)")     # Table S2d: 13 L
-    lBW          <- fixed(log(70));  label("Body weight (kg)")                    # Table S2d: 70 kg
+    lvcentral    <- fixed(log(3));   label("Human central volume V_c (L)")        # Table S2d: 3 L
+    lvperipheral <- fixed(log(13));  label("Human peripheral volume V_p (L)")     # Table S2d: 13 L
+    lbw          <- fixed(log(70));  label("Body weight (kg)")                    # Table S2d: 70 kg
 
     # Normal cell counts (calibrated to human PK)
-    lNcellCentral <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment (cells)") # Table S2d: 2.74e8
-    lNcellPeri    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment (cells)") # Table S2d: 2.08e11
+    lncellcentral <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment (cells)") # Table S2d: 2.74e8
+    lncellperi    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment (cells)") # Table S2d: 2.08e11
 
     # Soluble HER2 physiology
-    lCsHER2_c <- log(8);    label("Baseline sHER2 concentration in central; healthy (ng/mL)")  # Table S2d: 8 ng/mL (Jensen 2003)
+    lcsher2_c <- log(8);    label("Baseline sHER2 concentration in central; healthy (ng/mL)")  # Table S2d: 8 ng/mL (Jensen 2003)
     lchi_shed_ab <- fixed(log(1e-12)); label("Fraction shedding when HER2 bound to Ab chi_shed (fraction)")  # Table S2d: 0 (Perrier 2018)
-    lMWsHER2 <- fixed(log(1e5)); label("Soluble HER2 molecular weight (g/mol)")
+    lmwsher2 <- fixed(log(1e5)); label("Soluble HER2 molecular weight (g/mol)")
     lthalf_sher2 <- log(5); label("sHER2 half-life (h)")                                    # Table S2d: 5 hour
     lthalf_sher2_ab <- log(11.6 * 24); label("sHER2:ADC/Ab complex half-life (h)")          # Table S2d: 11.6 day
 
     # sHER2 distribution
     ltdist12_sher2 <- log(8);  label("sHER2 central-peripheral distribution time (h)")     # Table S2d: 8 hour
-    lPdist12_sher2 <- fixed(log(1)); label("sHER2 partition coefficient (unitless)")          # Table S2d: 1
+    lpdist12_sher2 <- fixed(log(1)); label("sHER2 partition coefficient (unitless)")          # Table S2d: 1
     ltdist13_sher2 <- log(8);  label("sHER2 central-tumor distribution time (h)")          # Table S2d: 8 hour
-    lPdist13_sher2 <- fixed(log(0.24)); label("sHER2 tumor partition coefficient (unitless)")            # Table S2d: 0.24
+    lpdist13_sher2 <- fixed(log(0.24)); label("sHER2 tumor partition coefficient (unitless)")            # Table S2d: 0.24
 
     # Systemic elimination half-lives
     lthalf_ab <- log(11.6 * 24); label("ADC/Ab elimination half-life (h)")
@@ -189,17 +189,17 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     # Distribution
     ltdist12_ab <- log(10);    label("Ab/ADC distribution time; human (h)")     # Table S2d: 10 hour (calibrated)
-    lPdist12_ab <- log(0.187); label("Ab/ADC partition coefficient; human typical (unitless)") # Table S2d: 0.187
+    lpdist12_ab <- log(0.187); label("Ab/ADC partition coefficient; human typical (unitless)") # Table S2d: 0.187
     ltdist12_pl <- log(0.1);   label("Payload distribution time (h)")
-    lPdist12_pl <- log(83.02); label("Payload partition coefficient (unitless)")
+    lpdist12_pl <- log(83.02); label("Payload partition coefficient (unitless)")
 
     # Krogh / tumor uptake
-    lPab <- log(50.34);  label("Vascular permeability of Ab/ADC (um/day)")
-    lDab <- log(1.74e5); label("Diffusivity of Ab/ADC (um^2/day)")
-    lPpl <- log(924);    label("Vascular permeability of payload (um/day)")
-    lDpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
-    lRcap   <- fixed(log(8));    label("Capillary radius (um)")
-    lRkrogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
+    lpab <- log(50.34);  label("Vascular permeability of Ab/ADC (um/day)")
+    ldab <- log(1.74e5); label("Diffusivity of Ab/ADC (um^2/day)")
+    lppl <- log(924);    label("Vascular permeability of payload (um/day)")
+    ldpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
+    lrcap   <- fixed(log(8));    label("Capillary radius (um)")
+    lrkrogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
     leps_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
     leps_pl <- fixed(log(0.44)); label("Tumor void fraction, PL (fraction)")
 
@@ -207,8 +207,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # PD parameters (Table S2d + S2e: human HER2+ MBC, using N87 T-DM1 defaults)
     # -------------------------------------------------------------------
     lpsi <- fixed(log(20)); label("Growth-phase switch psi (unitless)")
-    lVtumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
-    lVtumor_i   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
+    lvtumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
+    lvtumor_i   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
 
     ltdouble <- log(25 * 24); label("Human tumor doubling time (h)")                   # Table S2d: 25 day
     lklin    <- log(621 / 24); label("Human linear tumor growth k_lin (mm^3/h)")       # Table S2d: 621 mm^3/day
@@ -217,7 +217,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lkkill_max <- log(0.139 / 24); label("Kill max k_kill_max; T-DM1 mean (1/h)")       # Table S2e: mean 1.39e-1 /day
     ltau      <- log(0.25 * 24); label("Kill delay tau; N87 (h)")                       # Table S2c: 0.25 day (N87 T-DM1)
     lkc50     <- log(23.8); label("Kill kc_50; T-DM1 mean (nM)")                           # Table S2e: 23.8 nM (calibrated)
-    lnHill    <- fixed(log(1)); label("Hill coefficient; N87 T-DM1 (unitless)")                      # Table S2c: 1
+    lnhill    <- fixed(log(1)); label("Hill coefficient; N87 T-DM1 (unitless)")                      # Table S2c: 1
 
     # Residual error placeholder
     propSd <- fixed(0.15); label("Proportional residual error; assumption; paper deterministic (fraction)")
@@ -228,37 +228,37 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Parameter transformations
     # -------------------------------------------------------------------
     kdec       <- exp(lkdec)
-    DAR        <- exp(lDAR)
+    DAR        <- exp(ldar)
     konab      <- exp(lkonab); kdab <- exp(lkdab); koffab <- konab * kdab
     kendoher2  <- exp(lkendoher2); krecher2 <- exp(lkrecher2); kdegher2 <- exp(lkdegher2)
     kcleave    <- exp(lkcleave)
     konpl      <- exp(lkonpl); kdpl <- exp(lkdpl); koffpl <- konpl * kdpl
-    kinpl      <- exp(lkinpl); koutpl <- exp(lkoutpl); Pcpl <- exp(lPcpl)
-    Vcell      <- exp(lVcell)
-    RPCher2    <- exp(lRPCher2); RPCnormal <- exp(lRPCnormal)
-    Tpercell   <- exp(lTpercell)
-    Vcentral   <- exp(lVcentral); Vperi <- exp(lVperipheral); BW <- exp(lBW)
-    NcellCentral <- exp(lNcellCentral); NcellPeri <- exp(lNcellPeri)
+    kinpl      <- exp(lkinpl); koutpl <- exp(lkoutpl); Pcpl <- exp(lpcpl)
+    Vcell      <- exp(lvcell)
+    RPCher2    <- exp(lrpcher2); RPCnormal <- exp(lrpcnormal)
+    Tpercell   <- exp(ltpercell)
+    Vcentral   <- exp(lvcentral); Vperi <- exp(lvperipheral); BW <- exp(lbw)
+    NcellCentral <- exp(lncellcentral); NcellPeri <- exp(lncellperi)
 
-    CsHER2_c    <- exp(lCsHER2_c)
+    CsHER2_c    <- exp(lcsher2_c)
     chi_shed_ab <- exp(lchi_shed_ab)
-    MWsHER2     <- exp(lMWsHER2)
+    MWsHER2     <- exp(lmwsher2)
     thalf_sher2 <- exp(lthalf_sher2)
     thalf_sher2_ab <- exp(lthalf_sher2_ab)
 
-    tdist12_sher2 <- exp(ltdist12_sher2); Pdist12_sher2 <- exp(lPdist12_sher2)
-    tdist13_sher2 <- exp(ltdist13_sher2); Pdist13_sher2 <- exp(lPdist13_sher2)
+    tdist12_sher2 <- exp(ltdist12_sher2); Pdist12_sher2 <- exp(lpdist12_sher2)
+    tdist13_sher2 <- exp(ltdist13_sher2); Pdist13_sher2 <- exp(lpdist13_sher2)
 
     thalf_ab <- exp(lthalf_ab); thalf_pl <- exp(lthalf_pl)
-    tdist12_ab <- exp(ltdist12_ab); Pdist12_ab <- exp(lPdist12_ab)
-    tdist12_pl <- exp(ltdist12_pl); Pdist12_pl <- exp(lPdist12_pl)
+    tdist12_ab <- exp(ltdist12_ab); Pdist12_ab <- exp(lpdist12_ab)
+    tdist12_pl <- exp(ltdist12_pl); Pdist12_pl <- exp(lpdist12_pl)
 
-    Pab <- exp(lPab); Dab <- exp(lDab); Ppl <- exp(lPpl); Dpl <- exp(lDpl)
-    Rcap <- exp(lRcap); Rkrogh <- exp(lRkrogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
+    Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
+    Rcap <- exp(lrcap); Rkrogh <- exp(lrkrogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
 
-    psi <- exp(lpsi); Vtumor_max <- exp(lVtumor_max); Vtumor_i <- exp(lVtumor_i)
+    psi <- exp(lpsi); Vtumor_max <- exp(lvtumor_max); Vtumor_i <- exp(lvtumor_i)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)
-    kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnHill)
+    kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnhill)
 
     # -------------------------------------------------------------------
     # Derived quantities

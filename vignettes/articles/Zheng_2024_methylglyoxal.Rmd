@@ -99,7 +99,7 @@ dose_umol <- function(mgkg) mgkg * bw * 1000 / MW
 # The six Table 1 scenarios: dose, CLapp, fa, and the paper's reported and
 # predicted Cmax (reported Cmax corrected for the 13.7 uM basal level).
 scen <- tibble::tribble(
-  ~scenario,            ~mgkg, ~CLapp, ~fa,  ~rep_cmax, ~pub_pred_cmax, ~rep_tmax,
+  ~scenario,            ~mgkg, ~clapp, ~fa,  ~rep_cmax, ~pub_pred_cmax, ~rep_tmax,
   "50 mg/kg",             50,  7.69,   1.00, 13.9,      9.86,           4,
   "100 mg/kg (CL 8.28)", 100,  8.28,   1.00, 18.7,      18.61,          4,
   "200 mg/kg (CL 15.54)",200,  15.54,  1.00, 19.5,      22.79,          4,
@@ -109,17 +109,17 @@ scen <- tibble::tribble(
 )
 
 tgrid <- seq(0, 24, by = 0.05)
-sim_one <- function(mgkg, CLapp, fa, label) {
+sim_one <- function(mgkg, clapp, fa, label) {
   ev <- rxode2::et(amt = dose_umol(mgkg), cmt = "stomach")
   ev <- rxode2::et(ev, tgrid)
-  s <- rxode2::rxSolve(mouse, ev, params = c(CLapp = CLapp, fa = fa),
+  s <- rxode2::rxSolve(mouse, ev, params = c(clapp = clapp, fa = fa),
                        returnType = "data.frame")
   s$scenario <- label
   s
 }
 
 mouse_sim <- dplyr::bind_rows(
-  Map(sim_one, scen$mgkg, scen$CLapp, scen$fa, scen$scenario)
+  Map(sim_one, scen$mgkg, scen$clapp, scen$fa, scen$scenario)
 )
 ```
 

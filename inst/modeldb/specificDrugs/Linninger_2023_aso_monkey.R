@@ -293,7 +293,7 @@ Linninger_2023_aso_monkey <- function() {
     lv_brain_pons <- fixed(log(1.5)); label("Pons volume, Vpons (mL)") # Table S1 Vpons = 1.5 cm3
     lv_brain_hippocampus <- fixed(log(1.5)); label("Hippocampus volume, Vhipp (mL)") # Table S1 Vhipp = 1.5 cm3
     lv_brain_cerebellum <- fixed(log(8)); label("Cerebellum volume, Vcerb (mL)") # Table S1 Vcerb = 8 cm3
-    L <- fixed(20); label("Length of the spinal CSF channel and spinal-cord rod (cm)") # Table S1 L = 20 cm
+    l <- fixed(20); label("Length of the spinal CSF channel and spinal-cord rod (cm)") # Table S1 L = 20 cm
 
     # First-order clearance rate constants (Table S1, calibrated)
     k1 <- 1e-9; label("First-order clearance in spinal CSF, k1 (1/min)") # Table S1 k1 = 10-9 min-1
@@ -305,13 +305,13 @@ Linninger_2023_aso_monkey <- function() {
 
     # Mass-transfer coefficients (Table S1, calibrated). A34 = A45 = A56 = 1 cm2
     # (Table S1 footnote g: area lumped into U).
-    U12 <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
-    U13 <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
-    U15 <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
-    U25 <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
-    U34 <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
-    U45 <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
-    U56 <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
+    u12 <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
+    u13 <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
+    u15 <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
+    u25 <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
+    u34 <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
+    u45 <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
+    u56 <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
 
     # Stickiness (trapping) constants (Table S1, calibrated; 0 <= beta <= 1)
     beta12 <- 0.004; label("Stickiness constant spinal CSF / spinal tissue, beta12 (unitless)") # Table S1 beta12 = 0.004
@@ -353,18 +353,18 @@ Linninger_2023_aso_monkey <- function() {
     ka <- exp(lka)
 
     ncell <- 100
-    dx <- L / ncell
-    area_csf <- v_brain_csf_sas_spinal / L
-    a12 <- 2 * sqrt(pi * L * v_spinal_cord)
-    a15 <- 2 * sqrt(pi * L * v_brain_csf_sas_spinal)
-    a25 <- 2 * sqrt(pi * L * v_spinal_cord)
+    dx <- l / ncell
+    area_csf <- v_brain_csf_sas_spinal / l
+    a12 <- 2 * sqrt(pi * l * v_spinal_cord)
+    a15 <- 2 * sqrt(pi * l * v_brain_csf_sas_spinal)
+    a25 <- 2 * sqrt(pi * l * v_spinal_cord)
     a13 <- area_csf
     vcell_csf <- v_brain_csf_sas_spinal / ncell
     vcell_sc <- v_spinal_cord / ncell
     # Per-cell exchange conductances (mL/min): each cell owns 1/N of the area
-    g12 <- U12 * a12 / ncell
-    g15 <- U15 * a15 / ncell
-    g25 <- U25 * a25 / ncell
+    g12 <- u12 * a12 / ncell
+    g15 <- u15 * a15 / ncell
+    g25 <- u25 * a25 / ncell
     gdisp <- D * area_csf / dx
 
     # Lumped-compartment concentrations (mg/mL)
@@ -785,7 +785,7 @@ Linninger_2023_aso_monkey <- function() {
     c_sc99 <- spinal_cord_slab99 / vcell_sc
     c_sc100 <- spinal_cord_slab100 / vcell_sc
     # Cervical cell to cranial CSF exchange (m13, Eq. 4)
-    m13 <- U13 * a13 * (c_csf100 - cbrain_csf)
+    m13 <- u13 * a13 * (c_csf100 - cbrain_csf)
 
     # Spinal CSF (Eq. 1): upwind advection, dispersion, first-order loss,
     # exchange with spinal tissue (m12) and blood (m15); the cervical cell
@@ -1036,9 +1036,9 @@ Linninger_2023_aso_monkey <- function() {
     sum_sc <- sum_sc + c_sc96 + c_sc97 + c_sc98 + c_sc99 + c_sc100
     m15 <- g15 * (sum_csf - ncell * beta15 * cblood)
     m25 <- g25 * (sum_sc - ncell * beta25 * cblood)
-    m34 <- U34 * (cbrain_csf - beta34 * cbrain)
-    m45 <- U45 * (beta45 * cbrain - cblood)
-    m56 <- U56 * (cblood - beta56 * cperiph)
+    m34 <- u34 * (cbrain_csf - beta34 * cbrain)
+    m45 <- u45 * (beta45 * cbrain - cblood)
+    m56 <- u56 * (cblood - beta56 * cperiph)
 
     d/dt(depot) <- -rdrug
     d/dt(infusate_volume) <- -qinf

@@ -249,134 +249,134 @@ Dai_2021_covid19_qsp <- function() {
     # description column (see the vignette). Model time unit is hours.
 
     # ---- Viral and alveolar cell dynamics ----
-    A_V <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
+    a_v <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
     k_int <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
-    km_int_IFNb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
+    km_int_ifnb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
     f_int <- 1; label("Fraction of endocytosed virus removed from the free pool (unitless)") # Table S6 Parameters row 6
-    b_V <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
-    k_V_innate <- 1e-11; label("Phagocytic clearance of virus and infected cells by DC and M1 (1/cell/h)") # Table S6 Parameters row 5
-    mu_AT2 <- 0.0002674166666667; label("Basal regeneration rate of AT2 cells (1/h)") # Table S6 Parameters row 7
-    k_mu_AT2 <- 30; label("Amplification of AT2 regeneration by alveolar-cell deficit (unitless)") # Table S6 Parameters row 31
-    km_AT1_AT2 <- 0.9; label("Half-saturation (fraction of reference) of the deficit-driven regeneration and differentiation (unitless)") # Table S6 Parameters row 11
-    k_AT1_AT2 <- 0.0001069666666667; label("Basal differentiation rate of AT2 to AT1 cells (1/h)") # Table S6 Parameters row 10
-    k_diff_AT1 <- 30; label("Amplification of AT2-to-AT1 differentiation by AT1 deficit (unitless)") # Table S6 Parameters row 32
-    b_AT2 <- 0.00016045; label("Death rate of healthy AT2 cells (1/h)") # Table S6 Parameters row 15
-    k_ROS_AT2 <- 3.2e-7; label("Maximal neutrophil (ROS) induced damage rate of alveolar cells (1/h)") # Table S6 Parameters row 8
-    km_ROS_AT2 <- 5e10; label("Neutrophil number at half-maximal ROS-induced damage (cells)") # Table S6 Parameters row 9
+    b_v <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
+    k_v_innate <- 1e-11; label("Phagocytic clearance of virus and infected cells by DC and M1 (1/cell/h)") # Table S6 Parameters row 5
+    mu_at2 <- 0.0002674166666667; label("Basal regeneration rate of AT2 cells (1/h)") # Table S6 Parameters row 7
+    k_mu_at2 <- 30; label("Amplification of AT2 regeneration by alveolar-cell deficit (unitless)") # Table S6 Parameters row 31
+    km_at1_at2 <- 0.9; label("Half-saturation (fraction of reference) of the deficit-driven regeneration and differentiation (unitless)") # Table S6 Parameters row 11
+    k_at1_at2 <- 0.0001069666666667; label("Basal differentiation rate of AT2 to AT1 cells (1/h)") # Table S6 Parameters row 10
+    k_diff_at1 <- 30; label("Amplification of AT2-to-AT1 differentiation by AT1 deficit (unitless)") # Table S6 Parameters row 32
+    b_at2 <- 0.00016045; label("Death rate of healthy AT2 cells (1/h)") # Table S6 Parameters row 15
+    k_ros_at2 <- 3.2e-7; label("Maximal neutrophil (ROS) induced damage rate of alveolar cells (1/h)") # Table S6 Parameters row 8
+    km_ros_at2 <- 5e10; label("Neutrophil number at half-maximal ROS-induced damage (cells)") # Table S6 Parameters row 9
     k_damage_cyt <- 0.05; label("Overall scaling of cytokine-induced alveolar damage (1/h)") # Table S6 Parameters row 30
-    k_damage_TNFa <- 0.01; label("Weight of TNFa-induced alveolar damage (unitless)") # Table S6 Parameters row 22
-    km_damage_TNFa <- 319334.4; label("EC50 of TNFa-induced alveolar damage (pmol)") # Table S6 Parameters row 23
-    k_damage_IL6 <- 0.01; label("Weight of IL-6-induced alveolar damage (unitless)") # Table S6 Parameters row 24
-    km_damage_IL6 <- 11592; label("EC50 of IL-6-induced alveolar damage (pmol)") # Table S6 Parameters row 25
-    k_damage_IL1b <- 0.01; label("Weight of IL-1b-induced alveolar damage (unitless)") # Table S6 Parameters row 26
-    km_damage_IL1b <- 1727404.56; label("EC50 of IL-1b-induced alveolar damage (pmol)") # Table S6 Parameters row 27
-    k_damage_IFNg <- 0.01; label("Weight of IFNg-induced alveolar damage (unitless)") # Table S6 Parameters row 28
-    km_damage_IFNg <- 53222.4; label("EC50 of IFNg-induced alveolar damage (pmol)") # Table S6 Parameters row 29
-    b_I <- 0.015; label("Non-specific death rate of infected cells (1/h)") # Table S6 Parameters row 16
+    k_damage_tnfa <- 0.01; label("Weight of TNFa-induced alveolar damage (unitless)") # Table S6 Parameters row 22
+    km_damage_tnfa <- 319334.4; label("EC50 of TNFa-induced alveolar damage (pmol)") # Table S6 Parameters row 23
+    k_damage_il6 <- 0.01; label("Weight of IL-6-induced alveolar damage (unitless)") # Table S6 Parameters row 24
+    km_damage_il6 <- 11592; label("EC50 of IL-6-induced alveolar damage (pmol)") # Table S6 Parameters row 25
+    k_damage_il1b <- 0.01; label("Weight of IL-1b-induced alveolar damage (unitless)") # Table S6 Parameters row 26
+    km_damage_il1b <- 1727404.56; label("EC50 of IL-1b-induced alveolar damage (pmol)") # Table S6 Parameters row 27
+    k_damage_ifng <- 0.01; label("Weight of IFNg-induced alveolar damage (unitless)") # Table S6 Parameters row 28
+    km_damage_ifng <- 53222.4; label("EC50 of IFNg-induced alveolar damage (pmol)") # Table S6 Parameters row 29
+    b_i <- 0.015; label("Non-specific death rate of infected cells (1/h)") # Table S6 Parameters row 16
     k_kill <- 1.84166e-9; label("CTL killing rate constant of infected cells (1/cell/h)") # Table S6 Parameters row 13
-    k_IFNb_kill <- 1.1; label("Maximal type I IFN potentiation of CTL killing (unitless)") # Table S6 Parameters row 12
+    k_ifnb_kill <- 1.1; label("Maximal type I IFN potentiation of CTL killing (unitless)") # Table S6 Parameters row 12
     km_kill <- 5e5; label("EC50 of type I IFN potentiation of CTL killing (pmol)") # Table S6 Parameters row 14
-    mu_AT1 <- 0; label("Regeneration rate of AT1 cells toward the reference (0 = AT1 sourced only from AT2) (1/h)") # Table S6 Parameters row 17
-    b_AT1 <- 0.00016045; label("Death rate of healthy AT1 cells (1/h)") # Table S6 Parameters row 20
-    b_dAT1 <- 0.05; label("Death rate of damaged AT1 and damaged AT2 cells (1/h)") # Table S6 Parameters row 21
+    mu_at1 <- 0; label("Regeneration rate of AT1 cells toward the reference (0 = AT1 sourced only from AT2) (1/h)") # Table S6 Parameters row 17
+    b_at1 <- 0.00016045; label("Death rate of healthy AT1 cells (1/h)") # Table S6 Parameters row 20
+    b_dat1 <- 0.05; label("Death rate of damaged AT1 and damaged AT2 cells (1/h)") # Table S6 Parameters row 21
 
     # ---- Dendritic cells ----
-    a_DC <- 1.15e8; label("Maximal activation rate of dendritic cells (cells/h)") # Table S6 Parameters row 33
-    kbasal_DC <- 0; label("Basal activation of dendritic cells (unitless)") # Table S6 Parameters row 34
-    b_DC <- 0.001041666666667; label("Death rate of activated dendritic cells (1/h)") # Table S6 Parameters row 35
-    k_DC_TNFa <- 10; label("Maximal TNFa induction of DC activation (unitless)") # Table S6 Parameters row 36
-    km_DC_TNFa <- 3193.344; label("EC50 of TNFa induction of DC activation (pmol)") # Table S6 Parameters row 37
-    k_DC_IFNg <- 10; label("Maximal IFNg induction of DC activation (unitless)") # Table S6 Parameters row 38
-    km_DC_IFNg <- 1064.448; label("EC50 of IFNg induction of DC activation (pmol)") # Table S6 Parameters row 39
-    km_DC_IL10 <- 46.2672; label("IC50 of IL-10 inhibition of DC activation (pmol)") # Table S6 Parameters row 42
+    a_dc <- 1.15e8; label("Maximal activation rate of dendritic cells (cells/h)") # Table S6 Parameters row 33
+    kbasal_dc <- 0; label("Basal activation of dendritic cells (unitless)") # Table S6 Parameters row 34
+    b_dc <- 0.001041666666667; label("Death rate of activated dendritic cells (1/h)") # Table S6 Parameters row 35
+    k_dc_tnfa <- 10; label("Maximal TNFa induction of DC activation (unitless)") # Table S6 Parameters row 36
+    km_dc_tnfa <- 3193.344; label("EC50 of TNFa induction of DC activation (pmol)") # Table S6 Parameters row 37
+    k_dc_ifng <- 10; label("Maximal IFNg induction of DC activation (unitless)") # Table S6 Parameters row 38
+    km_dc_ifng <- 1064.448; label("EC50 of IFNg induction of DC activation (pmol)") # Table S6 Parameters row 39
+    km_dc_il10 <- 46.2672; label("IC50 of IL-10 inhibition of DC activation (pmol)") # Table S6 Parameters row 42
 
     # ---- Innate antigen sensing (shared by DC, M1 and N) ----
     k_v <- 0.3; label("Maximal innate-cell activation by virus (unitless)") # Table S6 Parameters row 45
     km_v <- 5e11; label("EC50 of innate-cell activation by virus (virions/mL)") # Table S6 Parameters row 48
-    k_I <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
-    km_I <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
-    k_dAT <- 0.3; label("Maximal innate-cell activation by damaged alveolar cells (unitless)") # Table S6 Parameters row 47
-    km_dAT <- 5e9; label("EC50 of innate-cell activation by damaged alveolar cells (cells)") # Table S6 Parameters row 50
+    k_i <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
+    km_i <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
+    k_dat <- 0.3; label("Maximal innate-cell activation by damaged alveolar cells (unitless)") # Table S6 Parameters row 47
+    km_dat <- 5e9; label("EC50 of innate-cell activation by damaged alveolar cells (cells)") # Table S6 Parameters row 50
 
     # ---- Macrophages ----
-    a_M1 <- 4e8; label("Maximal activation rate of M1 macrophages (cells/h)") # Table S6 Parameters row 43
-    kbasal_M1 <- 0; label("Basal activation of M1 macrophages (unitless)") # Table S6 Parameters row 44
-    b_M1 <- 0.002791666666667; label("Death rate of activated M1 macrophages (1/h)") # Table S6 Parameters row 53
-    k_M1_TNFa <- 10; label("Maximal TNFa induction of M1 activation (unitless)") # Table S6 Parameters row 54
-    km_M1_TNFa <- 3200.6016; label("EC50 of TNFa induction of M1 activation (pmol)") # Table S6 Parameters row 55
-    k_M1_GMCSF <- 10; label("Maximal GM-CSF induction of M1 (and DC) activation (unitless)") # Table S6 Parameters row 56
-    km_M1_GMCSF <- 567.3024; label("EC50 of GM-CSF induction of M1 (and DC) activation (pmol)") # Table S6 Parameters row 57
-    k_M1_IFNg <- 10; label("Maximal IFNg induction of M1 activation (unitless)") # Table S6 Parameters row 58
-    km_M1_IFNg <- 800.1504; label("EC50 of IFNg induction of M1 activation (pmol)") # Table S6 Parameters row 59
-    km_M1_IL10 <- 167.40864; label("IC50 of IL-10 inhibition of M1 activation (pmol)") # Table S6 Parameters row 60
+    a_m1 <- 4e8; label("Maximal activation rate of M1 macrophages (cells/h)") # Table S6 Parameters row 43
+    kbasal_m1 <- 0; label("Basal activation of M1 macrophages (unitless)") # Table S6 Parameters row 44
+    b_m1 <- 0.002791666666667; label("Death rate of activated M1 macrophages (1/h)") # Table S6 Parameters row 53
+    k_m1_tnfa <- 10; label("Maximal TNFa induction of M1 activation (unitless)") # Table S6 Parameters row 54
+    km_m1_tnfa <- 3200.6016; label("EC50 of TNFa induction of M1 activation (pmol)") # Table S6 Parameters row 55
+    k_m1_gmcsf <- 10; label("Maximal GM-CSF induction of M1 (and DC) activation (unitless)") # Table S6 Parameters row 56
+    km_m1_gmcsf <- 567.3024; label("EC50 of GM-CSF induction of M1 (and DC) activation (pmol)") # Table S6 Parameters row 57
+    k_m1_ifng <- 10; label("Maximal IFNg induction of M1 activation (unitless)") # Table S6 Parameters row 58
+    km_m1_ifng <- 800.1504; label("EC50 of IFNg induction of M1 activation (pmol)") # Table S6 Parameters row 59
+    km_m1_il10 <- 167.40864; label("IC50 of IL-10 inhibition of M1 activation (pmol)") # Table S6 Parameters row 60
 
     # ---- Neutrophils ----
-    a_N <- 79354300000; label("Maximal activation rate of neutrophils (cells/h)") # Table S6 Parameters row 62
-    kbasal_N <- 0; label("Basal activation of neutrophils (unitless)") # Table S6 Parameters row 61
-    b_N <- 0.61800335297; label("Death rate of activated neutrophils (1/h)") # Table S6 Parameters row 71
-    k_N_IFNg <- 10; label("Maximal IFNg induction of neutrophil activation (unitless)") # Table S6 Parameters row 63
-    km_N_IFNg <- 53222.4; label("EC50 of IFNg induction of neutrophil activation (pmol)") # Table S6 Parameters row 64
-    k_N_TNFa <- 0.1; label("Maximal TNFa induction of neutrophil activation (unitless)") # Table S6 Parameters row 65
-    km_N_TNFa <- 5261.76; label("EC50 of TNFa induction of neutrophil activation (pmol)") # Table S6 Parameters row 66
-    k_N_GMCSF <- 1; label("Maximal GM-CSF induction of neutrophil activation (unitless)") # Table S6 Parameters row 67
-    km_N_GMCSF <- 725.76; label("EC50 of GM-CSF induction of neutrophil activation (pmol)") # Table S6 Parameters row 68
-    k_N_IL17c <- 10; label("Maximal plasma IL-17 driven neutrophil recruitment (cells/h)") # Table S6 Parameters row 69
-    km_N_IL17c <- 2237.76; label("EC50 of plasma IL-17 driven neutrophil recruitment (pmol/mL)") # Table S6 Parameters row 70
+    a_n <- 79354300000; label("Maximal activation rate of neutrophils (cells/h)") # Table S6 Parameters row 62
+    kbasal_n <- 0; label("Basal activation of neutrophils (unitless)") # Table S6 Parameters row 61
+    b_n <- 0.61800335297; label("Death rate of activated neutrophils (1/h)") # Table S6 Parameters row 71
+    k_n_ifng <- 10; label("Maximal IFNg induction of neutrophil activation (unitless)") # Table S6 Parameters row 63
+    km_n_ifng <- 53222.4; label("EC50 of IFNg induction of neutrophil activation (pmol)") # Table S6 Parameters row 64
+    k_n_tnfa <- 0.1; label("Maximal TNFa induction of neutrophil activation (unitless)") # Table S6 Parameters row 65
+    km_n_tnfa <- 5261.76; label("EC50 of TNFa induction of neutrophil activation (pmol)") # Table S6 Parameters row 66
+    k_n_gmcsf <- 1; label("Maximal GM-CSF induction of neutrophil activation (unitless)") # Table S6 Parameters row 67
+    km_n_gmcsf <- 725.76; label("EC50 of GM-CSF induction of neutrophil activation (pmol)") # Table S6 Parameters row 68
+    k_n_il17c <- 10; label("Maximal plasma IL-17 driven neutrophil recruitment (cells/h)") # Table S6 Parameters row 69
+    km_n_il17c <- 2237.76; label("EC50 of plasma IL-17 driven neutrophil recruitment (pmol/mL)") # Table S6 Parameters row 70
 
     # ---- Th1 cells ----
-    a_Th1 <- 0.02; label("DC-driven activation rate constant of Th1 cells (1/h)") # Table S6 Parameters row 72
-    b_Th1 <- 0.01962916666667; label("Death rate of activated Th1 cells (1/h)") # Table S6 Parameters row 73
-    k_Th1_IL2 <- 1.5; label("Maximal IL-12 induction of Th1 activation (unitless)") # Table S6 Parameters row 74
-    K_Th1_IL12 <- 0.501984; label("EC50 of IL-12 induction of Th1 activation (pmol)") # Table S6 Parameters row 75
-    k_Th1_IL12IL2 <- 2; label("Maximal IL-2 potentiation of IL-12 driven Th1 activation (unitless)") # Table S6 Parameters row 76
-    K_Th1_IL12IL2 <- 7.52976; label("EC50 of IL-2 potentiation of IL-12 driven Th1 activation (pmol)") # Table S6 Parameters row 77
-    k_Th1_IFNg <- 1; label("Maximal IFNg induction of Th1 activation (unitless)") # Table S6 Parameters row 80
-    K_IFNg_Th1 <- 931.392; label("EC50 of IFNg induction of Th1 activation (pmol)") # Table S6 Parameters row 81
-    K_Th1_IL6 <- 267610.619469; label("IC50 of IL-6 inhibition of IFNg-driven Th1 activation (pmol)") # Table S6 Parameters row 82
-    K_Th1_IL10 <- 32516.12903226; label("IC50 of IL-10 inhibition of Th1 activation (pmol)") # Table S6 Parameters row 78
-    K_Th1_TGFb <- 1832727.272727; label("IC50 of TGFb inhibition of Th1 activation and Th17-to-Th1 differentiation (pmol)") # Table S6 Parameters row 79
-    k_Th1_Th17 <- 0.01; label("Rate constant of IL-12 driven Th17-to-Th1 differentiation (1/h)") # Table S6 Parameters row 83
-    K_Th1_Th17 <- 0.0328608; label("EC50 of IL-12 driven Th17-to-Th1 differentiation (pmol)") # Table S6 Parameters row 84
-    k_Th1_Treg <- 0.005; label("Rate constant of IL-12 driven Treg-to-Th1 differentiation (1/h)") # Table S6 Parameters row 85
-    K_Th1_Treg <- 20.92608; label("EC50 of IL-12 driven Treg-to-Th1 differentiation (pmol)") # Table S6 Parameters row 86
+    a_th1 <- 0.02; label("DC-driven activation rate constant of Th1 cells (1/h)") # Table S6 Parameters row 72
+    b_th1 <- 0.01962916666667; label("Death rate of activated Th1 cells (1/h)") # Table S6 Parameters row 73
+    k_th1_il2 <- 1.5; label("Maximal IL-12 induction of Th1 activation (unitless)") # Table S6 Parameters row 74
+    k_th1_il12 <- 0.501984; label("EC50 of IL-12 induction of Th1 activation (pmol)") # Table S6 Parameters row 75
+    k_th1_il12il2 <- 2; label("Maximal IL-2 potentiation of IL-12 driven Th1 activation (unitless)") # Table S6 Parameters row 76
+    ec50_th1_il12il2 <- 7.52976; label("EC50 of IL-2 potentiation of IL-12 driven Th1 activation (pmol)") # Table S6 Parameters row 77
+    k_th1_ifng <- 1; label("Maximal IFNg induction of Th1 activation (unitless)") # Table S6 Parameters row 80
+    k_ifng_th1 <- 931.392; label("EC50 of IFNg induction of Th1 activation (pmol)") # Table S6 Parameters row 81
+    k_th1_il6 <- 267610.619469; label("IC50 of IL-6 inhibition of IFNg-driven Th1 activation (pmol)") # Table S6 Parameters row 82
+    k_th1_il10 <- 32516.12903226; label("IC50 of IL-10 inhibition of Th1 activation (pmol)") # Table S6 Parameters row 78
+    k_th1_tgfb <- 1832727.272727; label("IC50 of TGFb inhibition of Th1 activation and Th17-to-Th1 differentiation (pmol)") # Table S6 Parameters row 79
+    k_th1_th17 <- 0.01; label("Rate constant of IL-12 driven Th17-to-Th1 differentiation (1/h)") # Table S6 Parameters row 83
+    ec50_th1_th17 <- 0.0328608; label("EC50 of IL-12 driven Th17-to-Th1 differentiation (pmol)") # Table S6 Parameters row 84
+    k_th1_treg <- 0.005; label("Rate constant of IL-12 driven Treg-to-Th1 differentiation (1/h)") # Table S6 Parameters row 85
+    ec50_th1_treg <- 20.92608; label("EC50 of IL-12 driven Treg-to-Th1 differentiation (pmol)") # Table S6 Parameters row 86
 
     # ---- Th17 cells ----
-    a_Th17 <- 0.0346; label("DC-driven activation rate constant of Th17 cells (1/h)") # Table S6 Parameters row 87
-    b_Th17 <- 0.0216125; label("Death rate of activated Th17 cells (1/h)") # Table S6 Parameters row 88
-    k_Th17_TGFb <- 4; label("Maximal TGFb induction of Th17 activation (unitless)") # Table S6 Parameters row 89
-    K_Th17_TGFb <- 638.372448; label("EC50 of TGFb induction of Th17 activation (pmol)") # Table S6 Parameters row 90
-    K_Th17_IL2 <- 7032558.139535; label("IC50 of IL-2 inhibition of Th17 activation (pmol)") # Table S6 Parameters row 91
-    K_Th17_IFNg <- 6833898.305085; label("IC50 of IFNg inhibition of Th17 activation (pmol)") # Table S6 Parameters row 92
-    K_Th17_IL10 <- 1359101.123596; label("IC50 of IL-10 inhibition of Th17 activation (pmol)") # Table S6 Parameters row 93
-    k_Th17_IL6 <- 1; label("Maximal IL-6 induction of Th17 activation (unitless)") # Table S6 Parameters row 94
-    km_Th17_IL6 <- 42.336; label("EC50 of IL-6 induction of Th17 activation (pmol)") # Table S6 Parameters row 95
-    k_Th17_IL1b <- 1; label("Maximal IL-1b induction of Th17 activation (unitless)") # Table S6 Parameters row 96
-    km_Th17_IL1b <- 20728.85472; label("EC50 of IL-1b induction of Th17 activation (pmol)") # Table S6 Parameters row 97
+    a_th17 <- 0.0346; label("DC-driven activation rate constant of Th17 cells (1/h)") # Table S6 Parameters row 87
+    b_th17 <- 0.0216125; label("Death rate of activated Th17 cells (1/h)") # Table S6 Parameters row 88
+    k_th17_tgfb <- 4; label("Maximal TGFb induction of Th17 activation (unitless)") # Table S6 Parameters row 89
+    ec50_th17_tgfb <- 638.372448; label("EC50 of TGFb induction of Th17 activation (pmol)") # Table S6 Parameters row 90
+    k_th17_il2 <- 7032558.139535; label("IC50 of IL-2 inhibition of Th17 activation (pmol)") # Table S6 Parameters row 91
+    k_th17_ifng <- 6833898.305085; label("IC50 of IFNg inhibition of Th17 activation (pmol)") # Table S6 Parameters row 92
+    k_th17_il10 <- 1359101.123596; label("IC50 of IL-10 inhibition of Th17 activation (pmol)") # Table S6 Parameters row 93
+    k_th17_il6 <- 1; label("Maximal IL-6 induction of Th17 activation (unitless)") # Table S6 Parameters row 94
+    km_th17_il6 <- 42.336; label("EC50 of IL-6 induction of Th17 activation (pmol)") # Table S6 Parameters row 95
+    k_th17_il1b <- 1; label("Maximal IL-1b induction of Th17 activation (unitless)") # Table S6 Parameters row 96
+    km_th17_il1b <- 20728.85472; label("EC50 of IL-1b induction of Th17 activation (pmol)") # Table S6 Parameters row 97
 
     # ---- Cytotoxic T cells ----
-    a_CTL <- 0.0007215; label("DC-driven activation rate constant of CTL (1/h)") # Table S6 Parameters row 98
-    b_CTL <- 0.00245; label("Death rate of activated CTL (1/h)") # Table S6 Parameters row 99
-    kmax_MHC1 <- 1; label("Maximal type I IFN (MHC-I) potentiation of CTL activation (unitless)") # Table S6 Parameters row 109
-    km_MHC1_IFNb <- 5; label("EC50 of type I IFN (MHC-I) potentiation of CTL activation (pmol)") # Table S6 Parameters row 110
-    k_CTL_IL2 <- 3; label("Maximal IL-12 induction of CTL activation (unitless)") # Table S6 Parameters row 100
-    K_CTL_IL12 <- 7.52976; label("EC50 of IL-12 induction of CTL activation (pmol)") # Table S6 Parameters row 101
-    k_CTL_IL12IL2 <- 4; label("Maximal second IL-12 potentiation term of CTL activation (unitless)") # Table S6 Parameters row 102
-    K_CTL_IL12IL2 <- 7.52976; label("EC50 of the second IL-12 potentiation term of CTL activation (pmol)") # Table S6 Parameters row 103
-    K_CTL_IL10 <- 32516.12903226; label("IC50 of IL-10 inhibition of CTL activation (pmol)") # Table S6 Parameters row 104
-    K_CTL_TGFb <- 1832727.272727; label("IC50 of TGFb inhibition of CTL activation (pmol)") # Table S6 Parameters row 105
-    k_CTL_IFNg <- 1; label("Maximal IFNg induction of CTL activation (unitless)") # Table S6 Parameters row 107
-    K_CTL_IFNg <- 931.392; label("EC50 of IFNg induction of CTL activation (pmol)") # Table S6 Parameters row 108
-    K_CTL_IL6 <- 535221.2389381; label("IC50 of IL-6 inhibition of IFNg-driven CTL activation (pmol)") # Table S6 Parameters row 106
+    a_ctl <- 0.0007215; label("DC-driven activation rate constant of CTL (1/h)") # Table S6 Parameters row 98
+    b_ctl <- 0.00245; label("Death rate of activated CTL (1/h)") # Table S6 Parameters row 99
+    kmax_mhc1 <- 1; label("Maximal type I IFN (MHC-I) potentiation of CTL activation (unitless)") # Table S6 Parameters row 109
+    km_mhc1_ifnb <- 5; label("EC50 of type I IFN (MHC-I) potentiation of CTL activation (pmol)") # Table S6 Parameters row 110
+    k_ctl_il2 <- 3; label("Maximal IL-12 induction of CTL activation (unitless)") # Table S6 Parameters row 100
+    k_ctl_il12 <- 7.52976; label("EC50 of IL-12 induction of CTL activation (pmol)") # Table S6 Parameters row 101
+    k_ctl_il12il2 <- 4; label("Maximal second IL-12 potentiation term of CTL activation (unitless)") # Table S6 Parameters row 102
+    ec50_ctl_il12il2 <- 7.52976; label("EC50 of the second IL-12 potentiation term of CTL activation (pmol)") # Table S6 Parameters row 103
+    k_ctl_il10 <- 32516.12903226; label("IC50 of IL-10 inhibition of CTL activation (pmol)") # Table S6 Parameters row 104
+    k_ctl_tgfb <- 1832727.272727; label("IC50 of TGFb inhibition of CTL activation (pmol)") # Table S6 Parameters row 105
+    k_ctl_ifng <- 1; label("Maximal IFNg induction of CTL activation (unitless)") # Table S6 Parameters row 107
+    ec50_ctl_ifng <- 931.392; label("EC50 of IFNg induction of CTL activation (pmol)") # Table S6 Parameters row 108
+    k_ctl_il6 <- 535221.2389381; label("IC50 of IL-6 inhibition of IFNg-driven CTL activation (pmol)") # Table S6 Parameters row 106
 
     # ---- Regulatory T cells ----
-    a_Treg <- 0.02; label("DC-driven activation rate constant of Treg cells (1/h)") # Table S6 Parameters row 111
-    b_Treg <- 0.01479166666667; label("Death rate of activated Treg cells (1/h)") # Table S6 Parameters row 112
-    k_Treg_IL2 <- 1; label("Maximal IL-2 induction of Treg activation (unitless)") # Table S6 Parameters row 113
-    K_Treg_IL2 <- 1.796256; label("EC50 of IL-2 induction of Treg activation (pmol)") # Table S6 Parameters row 114
-    K_Treg_IL17 <- 491707.3170732; label("IC50 of IL-17 inhibition of Treg activation (pmol)") # Table S6 Parameters row 115
-    K_Treg_IL6 <- 535221.2389381; label("IC50 of IL-6 inhibition of Treg activation (pmol)") # Table S6 Parameters row 116
-    k_Treg_TGFb <- 1; label("Maximal TGFb induction of Treg activation (unitless)") # Table S6 Parameters row 117
-    K_Treg_TGFb <- 32.256; label("EC50 of TGFb induction of Treg activation (pmol)") # Table S6 Parameters row 118
+    a_treg <- 0.02; label("DC-driven activation rate constant of Treg cells (1/h)") # Table S6 Parameters row 111
+    b_treg <- 0.01479166666667; label("Death rate of activated Treg cells (1/h)") # Table S6 Parameters row 112
+    k_treg_il2 <- 1; label("Maximal IL-2 induction of Treg activation (unitless)") # Table S6 Parameters row 113
+    ec50_treg_il2 <- 1.796256; label("EC50 of IL-2 induction of Treg activation (pmol)") # Table S6 Parameters row 114
+    k_treg_il17 <- 491707.3170732; label("IC50 of IL-17 inhibition of Treg activation (pmol)") # Table S6 Parameters row 115
+    k_treg_il6 <- 535221.2389381; label("IC50 of IL-6 inhibition of Treg activation (pmol)") # Table S6 Parameters row 116
+    k_treg_tgfb <- 1; label("Maximal TGFb induction of Treg activation (unitless)") # Table S6 Parameters row 117
+    ec50_treg_tgfb <- 32.256; label("EC50 of TGFb induction of Treg activation (pmol)") # Table S6 Parameters row 118
 
     # ---- Immune-cell transport between alveolar and plasma compartments ----
     ktr_pDC <- 1; label("Alveolar-plasma exchange rate of activated DC (1/h)") # Table S6 Parameters row 220
@@ -388,24 +388,24 @@ Dai_2021_covid19_qsp <- function() {
     ktr_Treg <- 1; label("Alveolar-plasma exchange rate of activated Treg (1/h)") # Table S6 Parameters row 226
 
     # ---- Biomarkers: surfactant protein D, ferritin, C-reactive protein ----
-    kbasal_SPD <- 40; label("Basal alveolar SP-D production rate (pmol/h)") # Table S6 Parameters row 119
-    a_SPD <- 5e-7; label("SP-D release rate per damaged or CTL-killed alveolar cell (pmol/cell/h)") # Table S6 Parameters row 120
-    k_CTL_I_SPD <- 0.1; label("Weight of CTL-killed infected cells in SP-D release (unitless)") # Table S6 Parameters row 126
-    b_SPD <- 0.069315; label("Plasma clearance rate of SP-D (1/h)") # Table S6 Parameters row 121
+    kbasal_spd <- 40; label("Basal alveolar SP-D production rate (pmol/h)") # Table S6 Parameters row 119
+    a_spd <- 5e-7; label("SP-D release rate per damaged or CTL-killed alveolar cell (pmol/cell/h)") # Table S6 Parameters row 120
+    k_ctl_i_spd <- 0.1; label("Weight of CTL-killed infected cells in SP-D release (unitless)") # Table S6 Parameters row 126
+    b_spd <- 0.069315; label("Plasma clearance rate of SP-D (1/h)") # Table S6 Parameters row 121
     ktr_SPD <- 0.1; label("Alveolar-to-plasma transport rate of SP-D (1/h)") # Table S6 Parameters row 217
-    kbasal_FER <- 0; label("Basal alveolar ferritin production rate (pmol/h)") # Table S6 Parameters row 122
-    a_FER <- 7e-6; label("Ferritin release rate per damaged or CTL-killed alveolar cell (pmol/cell/h)") # Table S6 Parameters row 123
-    k_CTL_I_Fer <- 0.1; label("Weight of CTL-killed infected cells in ferritin release (unitless)") # Table S6 Parameters row 127
-    b_FER <- 0.040773; label("Plasma clearance rate of ferritin (1/h)") # Table S6 Parameters row 124
-    a_FER_c <- 0.0203865; label("Basal plasma ferritin production rate (pmol/mL/h)") # Table S6 Parameters row 125
+    kbasal_fer <- 0; label("Basal alveolar ferritin production rate (pmol/h)") # Table S6 Parameters row 122
+    a_fer <- 7e-6; label("Ferritin release rate per damaged or CTL-killed alveolar cell (pmol/cell/h)") # Table S6 Parameters row 123
+    k_ctl_i_fer <- 0.1; label("Weight of CTL-killed infected cells in ferritin release (unitless)") # Table S6 Parameters row 127
+    b_fer <- 0.040773; label("Plasma clearance rate of ferritin (1/h)") # Table S6 Parameters row 124
+    a_fer_c <- 0.0203865; label("Basal plasma ferritin production rate (pmol/mL/h)") # Table S6 Parameters row 125
     ktr_FER <- 0.1; label("Alveolar-to-plasma transport rate of ferritin (1/h)") # Table S6 Parameters row 218
     k_livercrp <- 520; label("Scaling of hepatic CRP by plasma IL-6; as coded (not stated)") # Table S6 Parameters row 135
-    Liver <- 1660; label("Liver volume (mL)") # Table S6 Parameters row 230
-    kCRPSecretion <- 0.01979166666667; label("Secretion rate constant of hepatic CRP (1/h)") # Table S6 Parameters row 133
-    kCRP_LivertoBlood <- 0.03685025; label("Liver-to-blood transit rate of CRP (1/h)") # Table S6 Parameters row 131
-    kCRP_BloodtoLiver <- 0.037875; label("Blood-to-liver transit rate of CRP (1/h)") # Table S6 Parameters row 132
+    liver <- 1660; label("Liver volume (mL)") # Table S6 Parameters row 230
+    kcrpsecretion <- 0.01979166666667; label("Secretion rate constant of hepatic CRP (1/h)") # Table S6 Parameters row 133
+    kcrp_livertoblood <- 0.03685025; label("Liver-to-blood transit rate of CRP (1/h)") # Table S6 Parameters row 131
+    kcrp_bloodtoliver <- 0.037875; label("Blood-to-liver transit rate of CRP (1/h)") # Table S6 Parameters row 132
     kdeg_CRP <- 0.12; label("Degradation rate of CRP (1/h)") # Table S6 Parameters row 134
-    kbasal_CRP <- 7.816666666667; label("Basal production rate of CRP in blood (pmol/mL/h)") # Table S6 Parameters row 130
+    kbasal_crp <- 7.816666666667; label("Basal production rate of CRP in blood (pmol/mL/h)") # Table S6 Parameters row 130
 
     # ---- Cytokines (alveolar production, clearance and alveolar-to-plasma transport) ----
     a_tnf <- 0.012975984; label("Overall production scaling of TNFa (pmol/h)") # Table S6 Parameters row 136
@@ -485,8 +485,8 @@ Dai_2021_covid19_qsp <- function() {
     ktr_GMCSF <- 0.1; label("Alveolar-to-plasma transport rate of GM-CSF (1/h)") # Table S6 Parameters row 216
 
     # ---- Homeostatic references and viral-clearance event ----
-    hAT1 <- 2e10; label("Reference healthy AT1 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 2 (AT1 initial condition); IC.AT1 in covid19_dxdt.m
-    hAT2 <- 3e10; label("Reference healthy AT2 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 3 (AT2 initial condition); IC.AT2 in covid19_dxdt.m
+    hat1 <- 2e10; label("Reference healthy AT1 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 2 (AT1 initial condition); IC.AT1 in covid19_dxdt.m
+    hat2 <- 3e10; label("Reference healthy AT2 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 3 (AT2 initial condition); IC.AT2 in covid19_dxdt.m
     v_abort <- 100; label("Viral load below which infection and shedding stop after the peak, as viral RNA (molecules/mL)") # covidEventsFcn.m: position = x(1) - 1e2
   })
 
@@ -530,8 +530,8 @@ Dai_2021_covid19_qsp <- function() {
     # (in cells it would demand steps below machine precision).
     cleared <- (vpeaked > 1e-3) * (V < v_abort)
     inf_on <- 1 - cleared
-    refAT1 <- cleared * (AT1 - AT1_postclear * hAT1) + (1 - cleared) * hAT1
-    refAT2 <- cleared * (AT2 - AT2_postclear * hAT2) + (1 - cleared) * hAT2
+    refAT1 <- cleared * (AT1 - AT1_postclear * hat1) + (1 - cleared) * hat1
+    refAT2 <- cleared * (AT2 - AT2_postclear * hat2) + (1 - cleared) * hat2
 
     # ---- Alveolar to plasma transport ----
     tr_TNFa <- ktr_TNFa * TNFa
@@ -556,102 +556,102 @@ Dai_2021_covid19_qsp <- function() {
     tr_Treg <- ktr_Treg * (Treg / vol_alv_ml - Treg_c)
 
     # ---- Virus and alveolar cells (Supplementary Equations 1-6) ----
-    virus_endocytosis <- inf_on * k_int * AT2 * V * (1 - IFNb / (km_int_IFNb + IFNb))
-    prod_virus_shedding <- inf_on * A_V * I
+    virus_endocytosis <- inf_on * k_int * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
+    prod_virus_shedding <- inf_on * a_v * I
     damage_cyt_AT <- k_damage_cyt *
-      (k_damage_TNFa * (TNFa / (km_damage_TNFa + TNFa)) +
-        k_damage_IL6 * (IL6 / (km_damage_IL6 + IL6)) +
-        k_damage_IL1b * (IL1b / (km_damage_IL1b + IL1b)) +
-        k_damage_IFNg * (IFNg / (km_damage_IFNg + IFNg)))
-    damage_ROS_AT2 <- k_ROS_AT2 * N / (km_ROS_AT2 + N)
+      (k_damage_tnfa * (TNFa / (km_damage_tnfa + TNFa)) +
+        k_damage_il6 * (IL6 / (km_damage_il6 + IL6)) +
+        k_damage_il1b * (IL1b / (km_damage_il1b + IL1b)) +
+        k_damage_ifng * (IFNg / (km_damage_ifng + IFNg)))
+    damage_ROS_AT2 <- k_ros_at2 * N / (km_ros_at2 + N)
     # Alveolar-cell deficits floored at 0 (MATLAB max(..., 0))
     # After clearance the deficits follow directly from AT*_postclear,
     # avoiding the cancellation of two ~1e10 cell counts at the max(., 0)
     # kink.
-    defAT_raw <- cleared * (-(AT1_postclear * hAT1 + AT2_postclear * hAT2)) +
+    defAT_raw <- cleared * (-(AT1_postclear * hat1 + AT2_postclear * hat2)) +
       (1 - cleared) * ((refAT1 + refAT2) - (AT2 + AT1))
     defAT <- defAT_raw * (defAT_raw > 0)
-    defAT1_raw <- cleared * (-AT1_postclear * hAT1) + (1 - cleared) * (refAT1 - AT1)
+    defAT1_raw <- cleared * (-AT1_postclear * hat1) + (1 - cleared) * (refAT1 - AT1)
     defAT1 <- defAT1_raw * (defAT1_raw > 0)
-    growth_AT2 <- mu_AT2 * (1 + k_mu_AT2 * (defAT / (km_AT1_AT2 * (refAT1 + refAT2) + defAT))) * AT2
-    diff_AT2 <- k_AT1_AT2 * AT2 * (1 + k_diff_AT1 * defAT1 / (km_AT1_AT2 * refAT1 + defAT1))
-    kill_CTL_I <- k_kill * (1 + k_IFNb_kill * IFNb / (km_kill + IFNb)) * I * CTL
+    growth_AT2 <- mu_at2 * (1 + k_mu_at2 * (defAT / (km_at1_at2 * (refAT1 + refAT2) + defAT))) * AT2
+    diff_AT2 <- k_at1_at2 * AT2 * (1 + k_diff_at1 * defAT1 / (km_at1_at2 * refAT1 + defAT1))
+    kill_CTL_I <- k_kill * (1 + k_ifnb_kill * IFNb / (km_kill + IFNb)) * I * CTL
 
-    rhs_AT2 <- growth_AT2 - virus_endocytosis - damage_ROS_AT2 * AT2 - b_AT2 * AT2 -
+    rhs_AT2 <- growth_AT2 - virus_endocytosis - damage_ROS_AT2 * AT2 - b_at2 * AT2 -
       damage_cyt_AT * AT2 - diff_AT2
-    rhs_AT1 <- mu_AT1 * defAT1_raw - damage_ROS_AT2 * AT1 - b_AT1 * AT1 -
+    rhs_AT1 <- mu_at1 * defAT1_raw - damage_ROS_AT2 * AT1 - b_at1 * AT1 -
       damage_cyt_AT * AT1 + diff_AT2
 
-    d/dt(V) <- prod_virus_shedding - f_int * virus_endocytosis - b_V * V -
-      k_V_innate * V * (M1 + pDC)
+    d/dt(V) <- prod_virus_shedding - f_int * virus_endocytosis - b_v * V -
+      k_v_innate * V * (M1 + pDC)
     d/dt(AT1) <- rhs_AT1
     d/dt(AT2) <- rhs_AT2
-    d/dt(I) <- virus_endocytosis - b_I * I - kill_CTL_I - k_V_innate * I * (M1 + pDC) -
+    d/dt(I) <- virus_endocytosis - b_i * I - kill_CTL_I - k_v_innate * I * (M1 + pDC) -
       damage_ROS_AT2 * I
     # Damaged AT2 cells use the damaged-AT1 death rate b_dAT1, as coded.
-    d/dt(dAT1) <- damage_ROS_AT2 * AT1 - b_dAT1 * dAT1 + damage_cyt_AT * AT1
-    d/dt(dAT2) <- damage_ROS_AT2 * (I + AT2) - b_dAT1 * dAT2 + damage_cyt_AT * AT2
+    d/dt(dAT1) <- damage_ROS_AT2 * AT1 - b_dat1 * dAT1 + damage_cyt_AT * AT1
+    d/dt(dAT2) <- damage_ROS_AT2 * (I + AT2) - b_dat1 * dAT2 + damage_cyt_AT * AT2
 
     # ---- Innate immune cells (Supplementary Equations 7-9) ----
-    sense <- k_v * V / (km_v + V) + k_I * I / (km_I + I) +
-      k_dAT * (dAT1 + dAT2) / (km_dAT + dAT1 + dAT2)
+    sense <- k_v * V / (km_v + V) + k_i * I / (km_i + I) +
+      k_dat * (dAT1 + dAT2) / (km_dat + dAT1 + dAT2)
 
-    act_pDC_TNFa <- k_DC_TNFa * (TNFa / (km_DC_TNFa + TNFa))
-    act_pDC_IFNg <- k_DC_IFNg * (IFNg / (km_DC_IFNg + IFNg))
+    act_pDC_TNFa <- k_dc_tnfa * (TNFa / (km_dc_tnfa + TNFa))
+    act_pDC_IFNg <- k_dc_ifng * (IFNg / (km_dc_ifng + IFNg))
     # DC activation by GM-CSF uses the macrophage GM-CSF parameters, as coded.
-    act_pDC_GMCSF <- k_M1_GMCSF * (GMCSF / (km_M1_GMCSF + GMCSF))
-    inh_pDC_IL10 <- km_DC_IL10 / (km_DC_IL10 + IL10)
-    d/dt(pDC) <- a_DC * (kbasal_DC + sense) * (1 + act_pDC_TNFa + act_pDC_IFNg + act_pDC_GMCSF) *
-      inh_pDC_IL10 - b_DC * pDC - tr_pDC * vol_alv_ml
+    act_pDC_GMCSF <- k_m1_gmcsf * (GMCSF / (km_m1_gmcsf + GMCSF))
+    inh_pDC_IL10 <- km_dc_il10 / (km_dc_il10 + IL10)
+    d/dt(pDC) <- a_dc * (kbasal_dc + sense) * (1 + act_pDC_TNFa + act_pDC_IFNg + act_pDC_GMCSF) *
+      inh_pDC_IL10 - b_dc * pDC - tr_pDC * vol_alv_ml
 
-    act_M1_TNFa <- k_M1_TNFa * (TNFa / (km_M1_TNFa + TNFa))
-    act_M1_GMCSF <- k_M1_GMCSF * (GMCSF / (km_M1_GMCSF + GMCSF))
-    act_M1_IFNg <- k_M1_IFNg * (IFNg / (km_M1_IFNg + IFNg))
-    inh_M1_IL10 <- km_M1_IL10 / (km_M1_IL10 + IL10)
-    d/dt(M1) <- a_M1 * (kbasal_M1 + sense) * (1 + act_M1_TNFa + act_M1_GMCSF + act_M1_IFNg) *
-      inh_M1_IL10 - b_M1 * M1 - tr_M1 * vol_alv_ml
+    act_M1_TNFa <- k_m1_tnfa * (TNFa / (km_m1_tnfa + TNFa))
+    act_M1_GMCSF <- k_m1_gmcsf * (GMCSF / (km_m1_gmcsf + GMCSF))
+    act_M1_IFNg <- k_m1_ifng * (IFNg / (km_m1_ifng + IFNg))
+    inh_M1_IL10 <- km_m1_il10 / (km_m1_il10 + IL10)
+    d/dt(M1) <- a_m1 * (kbasal_m1 + sense) * (1 + act_M1_TNFa + act_M1_GMCSF + act_M1_IFNg) *
+      inh_M1_IL10 - b_m1 * M1 - tr_M1 * vol_alv_ml
 
-    act_N_IFNg <- k_N_IFNg * IFNg / (IFNg + km_N_IFNg)
-    act_N_TNFa <- k_N_TNFa * TNFa / (TNFa + km_N_TNFa)
-    act_N_GMCSF <- k_N_GMCSF * GMCSF / (GMCSF + km_N_GMCSF)
-    rec_N_IL17c <- k_N_IL17c * IL17_c / (IL17_c + km_N_IL17c)
-    d/dt(N) <- a_N * (kbasal_N + sense) * (1 + act_N_IFNg + act_N_TNFa + act_N_GMCSF) +
-      rec_N_IL17c - b_N * N - tr_N * vol_alv_ml
+    act_N_IFNg <- k_n_ifng * IFNg / (IFNg + km_n_ifng)
+    act_N_TNFa <- k_n_tnfa * TNFa / (TNFa + km_n_tnfa)
+    act_N_GMCSF <- k_n_gmcsf * GMCSF / (GMCSF + km_n_gmcsf)
+    rec_N_IL17c <- k_n_il17c * IL17_c / (IL17_c + km_n_il17c)
+    d/dt(N) <- a_n * (kbasal_n + sense) * (1 + act_N_IFNg + act_N_TNFa + act_N_GMCSF) +
+      rec_N_IL17c - b_n * N - tr_N * vol_alv_ml
 
     # ---- Adaptive immune cells (Supplementary Equations 10-13; main-text Eq. 1) ----
-    act_Th1_IL12 <- k_Th1_IL2 * (IL12 / (K_Th1_IL12 + IL12)) *
-      (1 + k_Th1_IL12IL2 * (IL2 / (K_Th1_IL12IL2 + IL2)))
-    act_Th1_IFNg <- k_Th1_IFNg * (IFNg / (K_IFNg_Th1 + IFNg)) * (K_Th1_IL6 / (K_Th1_IL6 + IL6))
-    inh_Th1_IL10_TGFb <- (K_Th1_IL10 / (K_Th1_IL10 + IL10)) * (K_Th1_TGFb / (K_Th1_TGFb + TGFb))
-    diff_Th1_Th17 <- k_Th1_Th17 * Th17 * (IL12 / (K_Th1_Th17 + IL12)) * (K_Th1_TGFb / (K_Th1_TGFb + TGFb))
-    diff_Th1_Treg <- k_Th1_Treg * Treg * (IL12 / (K_Th1_Treg + IL12))
-    d/dt(Th1) <- a_Th1 * pDC * (act_Th1_IL12 + act_Th1_IFNg) * inh_Th1_IL10_TGFb +
-      diff_Th1_Th17 + diff_Th1_Treg - b_Th1 * Th1 - tr_Th1 * vol_alv_ml
+    act_Th1_IL12 <- k_th1_il2 * (IL12 / (k_th1_il12 + IL12)) *
+      (1 + k_th1_il12il2 * (IL2 / (ec50_th1_il12il2 + IL2)))
+    act_Th1_IFNg <- k_th1_ifng * (IFNg / (k_ifng_th1 + IFNg)) * (k_th1_il6 / (k_th1_il6 + IL6))
+    inh_Th1_IL10_TGFb <- (k_th1_il10 / (k_th1_il10 + IL10)) * (k_th1_tgfb / (k_th1_tgfb + TGFb))
+    diff_Th1_Th17 <- k_th1_th17 * Th17 * (IL12 / (ec50_th1_th17 + IL12)) * (k_th1_tgfb / (k_th1_tgfb + TGFb))
+    diff_Th1_Treg <- k_th1_treg * Treg * (IL12 / (ec50_th1_treg + IL12))
+    d/dt(Th1) <- a_th1 * pDC * (act_Th1_IL12 + act_Th1_IFNg) * inh_Th1_IL10_TGFb +
+      diff_Th1_Th17 + diff_Th1_Treg - b_th1 * Th1 - tr_Th1 * vol_alv_ml
 
-    inh_Th17 <- (K_Th17_IL2 / (K_Th17_IL2 + IL2)) * (K_Th17_IFNg / (K_Th17_IFNg + IFNg)) *
-      (K_Th17_IL10 / (K_Th17_IL10 + IL10))
-    act_Th17_TGFb <- k_Th17_TGFb * (TGFb / (K_Th17_TGFb + TGFb)) * inh_Th17
-    act_Th17_IL6 <- k_Th17_IL6 * (IL6 / (km_Th17_IL6 + IL6)) * inh_Th17
-    act_Th17_IL1b <- k_Th17_IL1b * (IL1b / (km_Th17_IL1b + IL1b)) * inh_Th17
-    d/dt(Th17) <- a_Th17 * pDC * (act_Th17_TGFb + act_Th17_IL6 + act_Th17_IL1b) - diff_Th1_Th17 -
-      b_Th17 * Th17 - tr_Th17 * vol_alv_ml
+    inh_Th17 <- (k_th17_il2 / (k_th17_il2 + IL2)) * (k_th17_ifng / (k_th17_ifng + IFNg)) *
+      (k_th17_il10 / (k_th17_il10 + IL10))
+    act_Th17_TGFb <- k_th17_tgfb * (TGFb / (ec50_th17_tgfb + TGFb)) * inh_Th17
+    act_Th17_IL6 <- k_th17_il6 * (IL6 / (km_th17_il6 + IL6)) * inh_Th17
+    act_Th17_IL1b <- k_th17_il1b * (IL1b / (km_th17_il1b + IL1b)) * inh_Th17
+    d/dt(Th17) <- a_th17 * pDC * (act_Th17_TGFb + act_Th17_IL6 + act_Th17_IL1b) - diff_Th1_Th17 -
+      b_th17 * Th17 - tr_Th17 * vol_alv_ml
 
-    act_CTL_IFNb <- kmax_MHC1 * (IFNb / (km_MHC1_IFNb + IFNb))
+    act_CTL_IFNb <- kmax_mhc1 * (IFNb / (km_mhc1_ifnb + IFNb))
     # The second potentiation factor reads IL12 (not IL2) in covid19_dxdt.m;
     # kept as coded.
-    act_CTL_IL12 <- k_CTL_IL2 * (IL12 / (K_CTL_IL12 + IL12)) *
-      (1 + k_CTL_IL12IL2 * (IL12 / (K_CTL_IL12IL2 + IL12))) *
-      (K_CTL_IL10 / (K_CTL_IL10 + IL10)) * (K_CTL_TGFb / (K_CTL_TGFb + TGFb))
-    act_CTL_IFNg <- k_CTL_IFNg * (IFNg / (K_CTL_IFNg + IFNg)) * (K_CTL_IL10 / (K_CTL_IL10 + IL10)) *
-      (K_CTL_TGFb / (K_CTL_TGFb + TGFb)) * (K_CTL_IL6 / (K_CTL_IL6 + IL6))
-    d/dt(CTL) <- a_CTL * pDC * (1 + act_CTL_IFNb) * (1 + act_CTL_IL12 + act_CTL_IFNg) -
-      b_CTL * CTL - tr_CTL * vol_alv_ml
+    act_CTL_IL12 <- k_ctl_il2 * (IL12 / (k_ctl_il12 + IL12)) *
+      (1 + k_ctl_il12il2 * (IL12 / (ec50_ctl_il12il2 + IL12))) *
+      (k_ctl_il10 / (k_ctl_il10 + IL10)) * (k_ctl_tgfb / (k_ctl_tgfb + TGFb))
+    act_CTL_IFNg <- k_ctl_ifng * (IFNg / (ec50_ctl_ifng + IFNg)) * (k_ctl_il10 / (k_ctl_il10 + IL10)) *
+      (k_ctl_tgfb / (k_ctl_tgfb + TGFb)) * (k_ctl_il6 / (k_ctl_il6 + IL6))
+    d/dt(CTL) <- a_ctl * pDC * (1 + act_CTL_IFNb) * (1 + act_CTL_IL12 + act_CTL_IFNg) -
+      b_ctl * CTL - tr_CTL * vol_alv_ml
 
-    inh_Treg <- (K_Treg_IL17 / (K_Treg_IL17 + IL17)) * (K_Treg_IL6 / (K_Treg_IL6 + IL6))
-    act_Treg_IL2 <- k_Treg_IL2 * (IL2 / (K_Treg_IL2 + IL2)) * inh_Treg
-    act_Treg_TGFb <- k_Treg_TGFb * (TGFb / (K_Treg_TGFb + TGFb)) * inh_Treg
-    d/dt(Treg) <- a_Treg * pDC * (act_Treg_IL2 + act_Treg_TGFb) - diff_Th1_Treg -
-      b_Treg * Treg - tr_Treg * vol_alv_ml
+    inh_Treg <- (k_treg_il17 / (k_treg_il17 + IL17)) * (k_treg_il6 / (k_treg_il6 + IL6))
+    act_Treg_IL2 <- k_treg_il2 * (IL2 / (ec50_treg_il2 + IL2)) * inh_Treg
+    act_Treg_TGFb <- k_treg_tgfb * (TGFb / (ec50_treg_tgfb + TGFb)) * inh_Treg
+    d/dt(Treg) <- a_treg * pDC * (act_Treg_IL2 + act_Treg_TGFb) - diff_Th1_Treg -
+      b_treg * Treg - tr_Treg * vol_alv_ml
 
     # ---- Alveolar cytokines (Supplementary Equations 14-24) ----
     d/dt(TNFa) <- a_tnf * (basal_tnfa + a_tnf_i * I + a_tnf_at2 * dAT2 + a_tnf_at1 * dAT1 +
@@ -674,8 +674,8 @@ Dai_2021_covid19_qsp <- function() {
       b_gmcsf * GMCSF - tr_GMCSF
 
     # ---- Alveolar biomarkers (Supplementary Equations 26-27) ----
-    d/dt(SPD) <- kbasal_SPD + a_SPD * (dAT1 + dAT2 + k_CTL_I_SPD * kill_CTL_I) - tr_SPD
-    d/dt(FER) <- kbasal_FER + a_FER * (dAT1 + dAT2 + k_CTL_I_Fer * kill_CTL_I) - tr_FER
+    d/dt(SPD) <- kbasal_spd + a_spd * (dAT1 + dAT2 + k_ctl_i_spd * kill_CTL_I) - tr_SPD
+    d/dt(FER) <- kbasal_fer + a_fer * (dAT1 + dAT2 + k_ctl_i_fer * kill_CTL_I) - tr_FER
 
     # ---- Plasma cytokines and biomarkers (Supplementary Equations 29-30) ----
     d/dt(TNFa_c) <- tr_TNFa / vol_plasma - b_tnf * TNFa_c
@@ -689,28 +689,28 @@ Dai_2021_covid19_qsp <- function() {
     d/dt(IL10_c) <- tr_IL10 / vol_plasma - b_il10 * IL10_c
     d/dt(TGFb_c) <- tr_TGFb / vol_plasma - b_tgfb * TGFb_c
     d/dt(GMCSF_c) <- tr_GMCSF / vol_plasma - b_gmcsf * GMCSF_c
-    d/dt(SPD_c) <- tr_SPD / vol_plasma - b_SPD * SPD_c
-    d/dt(FER_c) <- a_FER_c + tr_FER / vol_plasma - b_FER * FER_c
+    d/dt(SPD_c) <- tr_SPD / vol_plasma - b_spd * SPD_c
+    d/dt(FER_c) <- a_fer_c + tr_FER / vol_plasma - b_fer * FER_c
 
     # ---- Plasma immune cells (Supplementary Equation 28) ----
-    d/dt(pDC_c) <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * b_DC
-    d/dt(M1_c) <- tr_M1 * vol_alv_ml / vol_plasma - M1_c * b_M1
-    d/dt(N_c) <- tr_N * vol_alv_ml / vol_plasma - N_c * b_N
-    d/dt(Th1_c) <- tr_Th1 * vol_alv_ml / vol_plasma - Th1_c * b_Th1
-    d/dt(Th17_c) <- tr_Th17 * vol_alv_ml / vol_plasma - Th17_c * b_Th17
-    d/dt(CTL_c) <- tr_CTL * vol_alv_ml / vol_plasma - CTL_c * b_CTL
-    d/dt(Treg_c) <- tr_Treg * vol_alv_ml / vol_plasma - Treg_c * b_Treg
+    d/dt(pDC_c) <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * b_dc
+    d/dt(M1_c) <- tr_M1 * vol_alv_ml / vol_plasma - M1_c * b_m1
+    d/dt(N_c) <- tr_N * vol_alv_ml / vol_plasma - N_c * b_n
+    d/dt(Th1_c) <- tr_Th1 * vol_alv_ml / vol_plasma - Th1_c * b_th1
+    d/dt(Th17_c) <- tr_Th17 * vol_alv_ml / vol_plasma - Th17_c * b_th17
+    d/dt(CTL_c) <- tr_CTL * vol_alv_ml / vol_plasma - CTL_c * b_ctl
+    d/dt(Treg_c) <- tr_Treg * vol_alv_ml / vol_plasma - Treg_c * b_treg
 
     # ---- C-reactive protein (Supplementary Equation 25, as coded) ----
-    Liver_CRP <- k_livercrp * Liver * (IL6_c * Liver)
-    tr_CRP <- kCRP_BloodtoLiver * Blood_CRP - kCRP_LivertoBlood * Liver_CRP / Liver
-    d/dt(CRPExtracellular) <- kCRPSecretion * Liver_CRP + tr_CRP * Liver - kdeg_CRP * CRPExtracellular
-    d/dt(Blood_CRP) <- -tr_CRP + kbasal_CRP - kdeg_CRP * Blood_CRP
+    Liver_CRP <- k_livercrp * liver * (IL6_c * liver)
+    tr_CRP <- kcrp_bloodtoliver * Blood_CRP - kcrp_livertoblood * Liver_CRP / liver
+    d/dt(CRPExtracellular) <- kcrpsecretion * Liver_CRP + tr_CRP * liver - kdeg_CRP * CRPExtracellular
+    d/dt(Blood_CRP) <- -tr_CRP + kbasal_crp - kdeg_CRP * Blood_CRP
 
     # ---- Viral-clearance bookkeeping states ----
     d/dt(vpeaked) <- (V >= v_abort)
-    d/dt(AT1_postclear) <- cleared * rhs_AT1 / hAT1
-    d/dt(AT2_postclear) <- cleared * rhs_AT2 / hAT2
+    d/dt(AT1_postclear) <- cleared * rhs_AT1 / hat1
+    d/dt(AT2_postclear) <- cleared * rhs_AT2 / hat2
 
     # ---- Reported outputs (unit conversions from function_run_model.m) ----
     viral_load <- V # viral RNA molecules/mL

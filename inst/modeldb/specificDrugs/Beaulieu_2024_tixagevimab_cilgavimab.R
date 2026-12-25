@@ -246,7 +246,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # SARS-CoV-2 viral dynamics with virus-antibody complexes (Eq. 2)
     # Estimated structural parameters from Supplementary Table S1 & Results.
     # =========================================================================
-    lR0 <- log(4.51)
+    lr0 <- log(4.51)
     label("Within-host basic reproductive number R0 (unitless)") # Table S1: R0 = 4.51 (RSE 21%); Results p. 2890: 4.51 (95% CI 2.69-6.33)
     lp <- log(2.86e7)
     label("Viral production rate per productively infected cell p (1/day)") # Table S1: p = 2.86 x 10^7 virus cells^-1 day^-1 (RSE 47%)
@@ -272,7 +272,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     label("Virus-antibody complex dissociation rate constant kOFF (1/day)") # Methods p. 2889: kOFF = 2.16 d^-1 (ref 21)
     lgamma <- fixed(log(30))
     label("Elimination rate constant of antibody-bound virions gamma = 3*c (1/day)") # Methods p. 2889: gamma = 3 x c = 30 d^-1 (ref 21)
-    T0 <- fixed(4e6)
+    t0 <- fixed(4e6)
     label("Initial number of susceptible nasopharyngeal target cells T0 (unitless)") # Methods p. 2889: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Proportion of nasopharyngeal viral particles observed per 10^4 cells f (unitless)") # Methods p. 2889: f = 2.5 x 10^-6 (ref 4)
@@ -286,7 +286,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     etalg ~ 0.0576               # Table S1: omega g = 0.24 (RSE 20%); 0.24^2
     etaltau ~ fixed(0.01)        # Table S1: omega tau = 0.10, held constant; 0.10^2
     etald_evusheld ~ 0.4624      # Table S1: omega D = 0.68 (RSE 18%), shared across variant strata; 0.68^2
-    etalR0 ~ 0.5329              # Table S1: omega R0 = 0.73 (RSE 6%); 0.73^2
+    etalr0 ~ 0.5329              # Table S1: omega R0 = 0.73 (RSE 6%); 0.73^2
 
     # =========================================================================
     # Residual error (Supplementary Table S1): additive on log10 scales.
@@ -308,7 +308,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
         e_sars_variant_omicron_ba2_d_evusheld * SARS_VARIANT_OMICRON_BA2 +
         etald_evusheld
     )
-    R0 <- exp(lR0 + etalR0)
+    R0 <- exp(lr0 + etalr0)
     p <- exp(lp)
     delta <- exp(ldelta)
     phi <- exp(lphi)
@@ -324,7 +324,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # beta*c*delta/(p*T0*mu), a typographical inversion of the standard Baccam/Guedj
     # dimensionless reproductive ratio; beta = R0 * c * delta / (p * T0 * mu) is
     # required for dimensional consistency and reproduces Figures 5-7.
-    beta <- R0 * c * delta / (p * T0 * mu)
+    beta <- R0 * c * delta / (p * t0 * mu)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
     ed50 <- ed50_max * exp(-exp(-g * (t - tau))) + d_evusheld * ON_TREATMENT
@@ -341,7 +341,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
 
     # Initial conditions at infection time t = 0 (Methods p. 2889):
     # T(0) = T0, I2(0) = 1, all other states = 0.
-    target(0) <- T0
+    target(0) <- t0
     infected(0) <- 1
 
     # 5. Observations and residual errors (Methods p. 2889 & Table S1)

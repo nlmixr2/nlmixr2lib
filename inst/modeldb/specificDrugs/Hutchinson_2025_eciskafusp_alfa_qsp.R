@@ -151,21 +151,21 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # physical rate constants / volumes. On-rates are in 1/nM/second and the
     # elimination rate in 1/hour, as printed; model() converts the per-second
     # binding rates to per-hour.
-    konP <- c(0, 3.34e-4) # Table S2: konP = 3.34e-4 1/nM/s, 'Fit using in-vitro data'
+    konp <- c(0, 3.34e-4) # Table S2: konP = 3.34e-4 1/nM/s, 'Fit using in-vitro data'
     label("On-rate of a single-arm PD-1 binding event (1/nM/s)")
-    konI <- c(0, 1.12e-4) # Table S2: konI = 1.12e-4 1/nM/s, 'Fit using in-vitro data'
+    koni <- c(0, 1.12e-4) # Table S2: konI = 1.12e-4 1/nM/s, 'Fit using in-vitro data'
     label("On-rate of IL-2v binding (1/nM/s)")
-    Av <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
+    av <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
     label("Geometric avidity modulation factor (unitless)")
-    Vblood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
+    vblood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
     label("Volume of distribution in blood (L)")
     lkel <- log(0.0197) # Table S2: kel = 0.0197 1/h, 'Fit using clinical data'
     label("First-order elimination rate (1/h)")
 
     # ================= Fixed binding parameters (Table S2) =================
-    koffP <- fixed(2.6e-4) # Table S2: koffP = 2.6e-4 1/s, 'SPR data (in-house)'
+    koffp <- fixed(2.6e-4) # Table S2: koffP = 2.6e-4 1/s, 'SPR data (in-house)'
     label("Off-rate of single-arm PD-1 binding (1/s)")
-    koffI <- fixed(7.23e-5) # Table S2: koffI = 7.23e-5 1/s, 'SPR data (in-house)'
+    koffi <- fixed(7.23e-5) # Table S2: koffI = 7.23e-5 1/s, 'SPR data (in-house)'
     label("Off-rate of IL-2v binding (1/s)")
 
     # ================= Fixed geometry parameters (Table S2) =================
@@ -177,40 +177,40 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     label("Mean distance between a PD-1 binder and the IL-2v binder (um)")
 
     # ================= Fixed cell densities (Table S2) =================
-    Nblood <- fixed(2.5e11) # Table S2: Nblood = 2.5e11 /L (PD-1+/IL2b+ cells per L of blood incl. lymphoid organs), 'Estimated'
+    nblood <- fixed(2.5e11) # Table S2: Nblood = 2.5e11 /L (PD-1+/IL2b+ cells per L of blood incl. lymphoid organs), 'Estimated'
     label("PD-1+/IL-2Rb+ cell density in blood (1/L)")
-    Ntum <- fixed(7e8) # Table S2: Ntum = 7e8 /L, 'Estimated from histology slides'
+    ntum <- fixed(7e8) # Table S2: Ntum = 7e8 /L, 'Estimated from histology slides'
     label("PD-1+/IL-2Rb+ cell density in tumour tissue (1/L)")
 
     # ================= Fixed receptor counts (Table S2) =================
     # Receptors per cell; converted to molar baselines in model() via Eq. 1.
-    RbloodIpc <- fixed(800) # Table S2: R_I,pc^blood = 800 IL-2 receptors per T cell in blood, 'In-house data'
+    rbloodipc <- fixed(800) # Table S2: R_I,pc^blood = 800 IL-2 receptors per T cell in blood, 'In-house data'
     label("IL-2 receptors per T cell in blood (receptors/cell)")
-    RbloodPpc <- fixed(1200) # Table S2: R_P,pc^blood = 1200 PD-1 receptors per T cell in blood, 'In-house data'
+    rbloodppc <- fixed(1200) # Table S2: R_P,pc^blood = 1200 PD-1 receptors per T cell in blood, 'In-house data'
     label("PD-1 receptors per T cell in blood (receptors/cell)")
-    RNKbloodIpc <- fixed(5000) # Table S2: R_I,pc^NK,blood = 5000 IL-2 receptors per NK cell in blood, 'In-house data'
+    rnkbloodipc <- fixed(5000) # Table S2: R_I,pc^NK,blood = 5000 IL-2 receptors per NK cell in blood, 'In-house data'
     label("IL-2 receptors per NK cell in blood (receptors/cell)")
-    RtumIpc <- fixed(800) # Table S2: R_I,pc^tumour = 800 IL-2 receptors per T cell in tumour, 'In-house data'
+    rtumipc <- fixed(800) # Table S2: R_I,pc^tumour = 800 IL-2 receptors per T cell in tumour, 'In-house data'
     label("IL-2 receptors per T cell in tumour (receptors/cell)")
-    RtumPpc <- fixed(5500) # Table S2: R_P,pc^tumour = 5500 PD-1 receptors per T cell in tumour, 'In-house data'
+    rtumppc <- fixed(5500) # Table S2: R_P,pc^tumour = 5500 PD-1 receptors per T cell in tumour, 'In-house data'
     label("PD-1 receptors per T cell in tumour (receptors/cell)")
-    RNKtumIpc <- fixed(5000) # Table S2: R_I,pc^NK,tumour = 5000 IL-2 receptors per NK cell in tumour, 'In-house data'
+    rnktumipc <- fixed(5000) # Table S2: R_I,pc^NK,tumour = 5000 IL-2 receptors per NK cell in tumour, 'In-house data'
     label("IL-2 receptors per NK cell in tumour (receptors/cell)")
 
     # ================= Fixed TMDD / turnover parameters (Table S2) =================
-    kintI <- fixed(0.0122) # Table S2: kintI = 0.0122 1/h, source '[2]' (Ribba 2018)
+    kinti <- fixed(0.0122) # Table S2: kintI = 0.0122 1/h, source '[2]' (Ribba 2018)
     label("Internalization rate of IL-2Rbg receptors (1/h)")
-    krecyI <- fixed(1.84) # Table S2: krecyI = 1.84 (unitless, >1 => upregulation), source '[2]'
+    krecyi <- fixed(1.84) # Table S2: krecyI = 1.84 (unitless, >1 => upregulation), source '[2]'
     label("Recycling multiplier of internalized IL-2Rbg receptors (unitless)")
-    koutI <- fixed(0.0111) # Table S2: koutI = 0.0111 1/h, source '[2]'
+    kouti <- fixed(0.0111) # Table S2: koutI = 0.0111 1/h, source '[2]'
     label("IL-2Rbg receptor turnover rate out (1/h)")
-    kintP <- fixed(0.0122) # Table S2: kintP = 0.0122 1/h, 'same as kintI'
+    kintp <- fixed(0.0122) # Table S2: kintP = 0.0122 1/h, 'same as kintI'
     label("Internalization rate of PD-1 receptors (1/h)")
-    krecyP <- fixed(1) # Table S2: krecyP = 1 (unitless, PD-1 conserved, not upregulated), 'Assumed'
+    krecyp <- fixed(1) # Table S2: krecyP = 1 (unitless, PD-1 conserved, not upregulated), 'Assumed'
     label("Recycling multiplier of internalized PD-1 receptors (unitless)")
 
     # ================= Fixed tumour-uptake parameters (Table S2) =================
-    Vtum <- fixed(0.2) # Table S2: Vtum = 0.2 L, 'Assumed'
+    vtum <- fixed(0.2) # Table S2: Vtum = 0.2 L, 'Assumed'
     label("Volume of distribution in tumour (L)")
     kinup <- fixed(0.0032) # Table S2: kinup = 0.0032 1/h, source '[2]'
     label("Tumour uptake rate in (1/h)")
@@ -232,47 +232,47 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # Table S2 gives cell densities per litre; 1 L = 1e15 um^3. APP uses the
     # PD-1/PD-1 distance rpp, API the PD-1/IL-2v distance rpi. Evaluated per
     # compartment from its own cell density.
-    APP_blood <- 3 / (2 * (Nblood / 1e15) * SA * rpp)
-    API_blood <- 3 / (2 * (Nblood / 1e15) * SA * rpi)
-    APP_tum <- 3 / (2 * (Ntum / 1e15) * SA * rpp)
-    API_tum <- 3 / (2 * (Ntum / 1e15) * SA * rpi)
+    APP_blood <- 3 / (2 * (nblood / 1e15) * SA * rpp)
+    API_blood <- 3 / (2 * (nblood / 1e15) * SA * rpi)
+    APP_tum <- 3 / (2 * (ntum / 1e15) * SA * rpp)
+    API_tum <- 3 / (2 * (ntum / 1e15) * SA * rpi)
 
     # ---- on/off rates converted from 1/s to 1/h (3600 s per hour) ----
-    konPh <- konP * 3600
-    konIh <- konI * 3600
-    koffPh <- koffP * 3600
-    koffIh <- koffI * 3600
+    konPh <- konp * 3600
+    konIh <- koni * 3600
+    koffPh <- koffp * 3600
+    koffIh <- koffi * 3600
 
     # ---- effective (avidity-modulated) on-rates (Eqs. 10-12) ----
     # konPeffP = Av*APP*konP (second PD-1 given PD-1 bound);
     # konIeffP = Av*API*konP (PD-1 given IL-2v bound);
     # konPeffI = Av*API*konI (IL-2v given PD-1 bound).
-    konPeffP_blood <- Av * APP_blood * konPh
-    konIeffP_blood <- Av * API_blood * konPh
-    konPeffI_blood <- Av * API_blood * konIh
-    konPeffP_tum <- Av * APP_tum * konPh
-    konIeffP_tum <- Av * API_tum * konPh
-    konPeffI_tum <- Av * API_tum * konIh
+    konPeffP_blood <- av * APP_blood * konPh
+    konIeffP_blood <- av * API_blood * konPh
+    konPeffI_blood <- av * API_blood * konIh
+    konPeffP_tum <- av * APP_tum * konPh
+    konIeffP_tum <- av * API_tum * konPh
+    konPeffI_tum <- av * API_tum * konIh
 
     # ---- molar receptor baselines (Eq. 1: receptors/cell * cells/L / NA,
     # expressed in nM so * 1e9 mol->nmol) ----
-    ri_bt0 <- RbloodIpc * Nblood / NAv * 1e9
-    rp_bt0 <- RbloodPpc * Nblood / NAv * 1e9
-    ri_bn0 <- RNKbloodIpc * Nblood / NAv * 1e9
-    ri_tt0 <- RtumIpc * Ntum / NAv * 1e9
-    rp_tt0 <- RtumPpc * Ntum / NAv * 1e9
-    ri_tn0 <- RNKtumIpc * Ntum / NAv * 1e9
+    ri_bt0 <- rbloodipc * nblood / NAv * 1e9
+    rp_bt0 <- rbloodppc * nblood / NAv * 1e9
+    ri_bn0 <- rnkbloodipc * nblood / NAv * 1e9
+    ri_tt0 <- rtumipc * ntum / NAv * 1e9
+    rp_tt0 <- rtumppc * ntum / NAv * 1e9
+    ri_tn0 <- rnktumipc * ntum / NAv * 1e9
 
     # ---- IL-2R turnover-in rates: kinI = koutI * RI(t=0) holds each
     # population's free-IL-2R baseline before drug (Table S2 kinI row). ----
-    kinI_bt <- koutI * ri_bt0
-    kinI_bn <- koutI * ri_bn0
-    kinI_tt <- koutI * ri_tt0
-    kinI_tn <- koutI * ri_tn0
+    kinI_bt <- kouti * ri_bt0
+    kinI_bn <- kouti * ri_bn0
+    kinI_tt <- kouti * ri_tt0
+    kinI_tn <- kouti * ri_tn0
 
     # Dose (nmol) enters blood as a molar concentration: f = 1/Vblood turns a
     # molar dose amount into the nM increment of the free-drug state.
-    f(ab_blood) <- 1 / Vblood
+    f(ab_blood) <- 1 / vblood
 
     # =========================== BLOOD ===========================
     # Free-drug binding fluxes (negative = drug consumed) for each population,
@@ -284,7 +284,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # Free drug in blood: elimination (Eq. 21) + binding + tumour exchange
     # (Eq. 27). T-cell and NK-cell binding both draw on the shared free drug.
     d/dt(ab_blood) <- -kel * ab_blood + bAb_bt + bAb_bn -
-      kinup * ab_blood + (Vtum / Vblood) * koutup * ab_tumour
+      kinup * ab_blood + (vtum / vblood) * koutup * ab_tumour
 
     # Blood T-cell receptor module: binding (Eqs. 14-20) + TMDD (Eqs. 22-26).
     d/dt(rp_tcell_blood) <-
@@ -292,13 +292,13 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
         konPeffP_blood * xp_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2_tcell_blood -
         2 * konIeffP_blood * xi_tcell_blood * rp_tcell_blood + koffPh * xp1i_tcell_blood -
         konPeffP_blood * xp1i_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2i_tcell_blood) +
-      krecyP * kintP * (xp1i_tcell_blood + 2 * xp2i_tcell_blood)
+      krecyp * kintp * (xp1i_tcell_blood + 2 * xp2i_tcell_blood)
     d/dt(ri_tcell_blood) <-
       (-konIh * ab_blood * ri_tcell_blood + koffIh * xi_tcell_blood -
         konPeffI_blood * xp2_tcell_blood * ri_tcell_blood + koffIh * xp2i_tcell_blood -
         konPeffI_blood * xp_tcell_blood * ri_tcell_blood + koffIh * xp1i_tcell_blood) +
-      krecyI * (kintI * xi_tcell_blood + kintP * (xp1i_tcell_blood + xp2i_tcell_blood)) -
-      koutI * ri_tcell_blood + kinI_bt
+      krecyi * (kinti * xi_tcell_blood + kintp * (xp1i_tcell_blood + xp2i_tcell_blood)) -
+      kouti * ri_tcell_blood + kinI_bt
     d/dt(xp_tcell_blood) <-
       2 * konPh * ab_blood * rp_tcell_blood - koffPh * xp_tcell_blood -
       konPeffP_blood * xp_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2_tcell_blood -
@@ -306,7 +306,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     d/dt(xi_tcell_blood) <-
       konIh * ab_blood * ri_tcell_blood - koffIh * xi_tcell_blood -
       2 * konIeffP_blood * xi_tcell_blood * rp_tcell_blood + koffPh * xp1i_tcell_blood -
-      kintI * xi_tcell_blood
+      kinti * xi_tcell_blood
     d/dt(xp2_tcell_blood) <-
       konPeffP_blood * xp_tcell_blood * rp_tcell_blood - 2 * koffPh * xp2_tcell_blood -
       konPeffI_blood * xp2_tcell_blood * ri_tcell_blood + koffIh * xp2i_tcell_blood
@@ -314,18 +314,18 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
       2 * konIeffP_blood * xi_tcell_blood * rp_tcell_blood - koffPh * xp1i_tcell_blood +
       konPeffI_blood * xp_tcell_blood * ri_tcell_blood - koffIh * xp1i_tcell_blood -
       konPeffP_blood * xp1i_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2i_tcell_blood -
-      kintP * xp1i_tcell_blood
+      kintp * xp1i_tcell_blood
     d/dt(xp2i_tcell_blood) <-
       konPeffI_blood * xp2_tcell_blood * ri_tcell_blood - koffIh * xp2i_tcell_blood +
       konPeffP_blood * xp1i_tcell_blood * rp_tcell_blood - 2 * koffPh * xp2i_tcell_blood -
-      kintP * xp2i_tcell_blood
+      kintp * xp2i_tcell_blood
 
     # Blood NK-cell module (IL-2R only; no PD-1 => no cis-binding).
     d/dt(ri_nk_blood) <-
       (-konIh * ab_blood * ri_nk_blood + koffIh * xi_nk_blood) +
-      krecyI * kintI * xi_nk_blood - koutI * ri_nk_blood + kinI_bn
+      krecyi * kinti * xi_nk_blood - kouti * ri_nk_blood + kinI_bn
     d/dt(xi_nk_blood) <-
-      konIh * ab_blood * ri_nk_blood - koffIh * xi_nk_blood - kintI * xi_nk_blood
+      konIh * ab_blood * ri_nk_blood - koffIh * xi_nk_blood - kinti * xi_nk_blood
 
     # =========================== TUMOUR ===========================
     bAb_tt <- -2 * konPh * ab_tumour * rp_tcell_tumour + koffPh * xp_tcell_tumour -
@@ -334,20 +334,20 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     # Free drug in tumour (Eq. 28): binding + exchange with blood.
     d/dt(ab_tumour) <- bAb_tt + bAb_tn +
-      (Vblood / Vtum) * kinup * ab_blood - koutup * ab_tumour
+      (vblood / vtum) * kinup * ab_blood - koutup * ab_tumour
 
     d/dt(rp_tcell_tumour) <-
       (-2 * konPh * ab_tumour * rp_tcell_tumour + koffPh * xp_tcell_tumour -
         konPeffP_tum * xp_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2_tcell_tumour -
         2 * konIeffP_tum * xi_tcell_tumour * rp_tcell_tumour + koffPh * xp1i_tcell_tumour -
         konPeffP_tum * xp1i_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2i_tcell_tumour) +
-      krecyP * kintP * (xp1i_tcell_tumour + 2 * xp2i_tcell_tumour)
+      krecyp * kintp * (xp1i_tcell_tumour + 2 * xp2i_tcell_tumour)
     d/dt(ri_tcell_tumour) <-
       (-konIh * ab_tumour * ri_tcell_tumour + koffIh * xi_tcell_tumour -
         konPeffI_tum * xp2_tcell_tumour * ri_tcell_tumour + koffIh * xp2i_tcell_tumour -
         konPeffI_tum * xp_tcell_tumour * ri_tcell_tumour + koffIh * xp1i_tcell_tumour) +
-      krecyI * (kintI * xi_tcell_tumour + kintP * (xp1i_tcell_tumour + xp2i_tcell_tumour)) -
-      koutI * ri_tcell_tumour + kinI_tt
+      krecyi * (kinti * xi_tcell_tumour + kintp * (xp1i_tcell_tumour + xp2i_tcell_tumour)) -
+      kouti * ri_tcell_tumour + kinI_tt
     d/dt(xp_tcell_tumour) <-
       2 * konPh * ab_tumour * rp_tcell_tumour - koffPh * xp_tcell_tumour -
       konPeffP_tum * xp_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2_tcell_tumour -
@@ -355,7 +355,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     d/dt(xi_tcell_tumour) <-
       konIh * ab_tumour * ri_tcell_tumour - koffIh * xi_tcell_tumour -
       2 * konIeffP_tum * xi_tcell_tumour * rp_tcell_tumour + koffPh * xp1i_tcell_tumour -
-      kintI * xi_tcell_tumour
+      kinti * xi_tcell_tumour
     d/dt(xp2_tcell_tumour) <-
       konPeffP_tum * xp_tcell_tumour * rp_tcell_tumour - 2 * koffPh * xp2_tcell_tumour -
       konPeffI_tum * xp2_tcell_tumour * ri_tcell_tumour + koffIh * xp2i_tcell_tumour
@@ -363,17 +363,17 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
       2 * konIeffP_tum * xi_tcell_tumour * rp_tcell_tumour - koffPh * xp1i_tcell_tumour +
       konPeffI_tum * xp_tcell_tumour * ri_tcell_tumour - koffIh * xp1i_tcell_tumour -
       konPeffP_tum * xp1i_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2i_tcell_tumour -
-      kintP * xp1i_tcell_tumour
+      kintp * xp1i_tcell_tumour
     d/dt(xp2i_tcell_tumour) <-
       konPeffI_tum * xp2_tcell_tumour * ri_tcell_tumour - koffIh * xp2i_tcell_tumour +
       konPeffP_tum * xp1i_tcell_tumour * rp_tcell_tumour - 2 * koffPh * xp2i_tcell_tumour -
-      kintP * xp2i_tcell_tumour
+      kintp * xp2i_tcell_tumour
 
     d/dt(ri_nk_tumour) <-
       (-konIh * ab_tumour * ri_nk_tumour + koffIh * xi_nk_tumour) +
-      krecyI * kintI * xi_nk_tumour - koutI * ri_nk_tumour + kinI_tn
+      krecyi * kinti * xi_nk_tumour - kouti * ri_nk_tumour + kinI_tn
     d/dt(xi_nk_tumour) <-
-      konIh * ab_tumour * ri_nk_tumour - koffIh * xi_nk_tumour - kintI * xi_nk_tumour
+      konIh * ab_tumour * ri_nk_tumour - koffIh * xi_nk_tumour - kinti * xi_nk_tumour
 
     # ---- drug-free steady-state initial conditions ----
     rp_tcell_blood(0) <- rp_bt0

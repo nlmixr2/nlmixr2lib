@@ -113,7 +113,7 @@ apparent_halflife <- function(bw_kg, ht_cm = 170) {
   s <- rxode2::rxSolve(
     mod, ev,
     # constant body weight (no BMI drift) and no intake -> pure decay
-    params = c(alphaBMI = 0, betaBMI = 0, input = 0, exposure = 0,
+    params = c(alphabmi = 0, betabmi = 0, input = 0, exposure = 0,
                BMI = bmi, HT = ht_cm, AGE_BASE = 40)
   )
   idx <- (nrow(s) %/% 2):nrow(s)
@@ -182,7 +182,7 @@ decay_scenario <- function(bw0, bw_final, ht_cm = 170, years = 20, ladj_start = 
   ev <- rxode2::et(seq(0, years * 365.25, length.out = 200))
   s <- rxode2::rxSolve(
     mod, ev,
-    params = c(alphaBMI = 0, betaBMI = beta, input = 0, exposure = 0,
+    params = c(alphabmi = 0, betabmi = beta, input = 0, exposure = 0,
                ladj0 = ladj_start, BMI = bmi0, HT = ht_cm, AGE_BASE = 40)
   )
   dplyr::tibble(year = s$time / 365.25, ladj = s$ladj,

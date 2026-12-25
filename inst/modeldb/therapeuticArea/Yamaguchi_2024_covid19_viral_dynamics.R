@@ -174,9 +174,9 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
 
     lk <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2: k = 3 /day (fixed)
-    ldF <- fixed(log(0.4))
+    ldf <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table 2: d f = 0.4 /day (fixed)
-    lT0 <- fixed(log(1.33e5))
+    lt0 <- fixed(log(1.33e5))
     label("Target cells at infection T(0) (cells/mL)") # Methods: T0 = 1.33 x 10^5 cells/mL (fixed)
 
     # Inter-individual variability, reported as CV% in Table 2 and converted to
@@ -210,8 +210,8 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     kia <- exp(lkia)
     c <- exp(lc)
     k <- exp(lk)
-    dF <- exp(ldF)
-    T0 <- exp(lT0)
+    dF <- exp(ldf)
+    T0 <- exp(lt0)
 
     # Equations 1-6 (per day). The immune-effector production term keeps the
     # coefficient 1/h that the NONMEM code (DADT(9) = LOCK*PINC - DF*IMMU)

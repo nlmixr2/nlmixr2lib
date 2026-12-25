@@ -854,122 +854,122 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tau_slow <- fixed(10) ; label("Time constant of mRNA and protein-expression nodes (h)") # fib617_params.m tau = 10; Methods '10 h'
 
     # Reaction weights that differ from 1.
-    w_TGFBmRNA_MMP9_TGFB <- fixed(0.6) ; label("Weight of the AND reaction MMP9 & TGFBmRNA => TGFB; latent TGF-beta activation by MMP9 (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(23) = 0.6
-    w_TGFBmRNA_MMP2_TGFB <- fixed(0.6) ; label("Weight of the AND reaction MMP2 & TGFBmRNA => TGFB; latent TGF-beta activation by MMP2 (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(24) = 0.6
-    w_TGFBmRNA_TGFB <- fixed(0) ; label("Weight of the reaction TGFBmRNA => TGFB; MMP-independent activation; switched off (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(25) = 0
-    w_CBP_smad3_SRF_aSMA <- fixed(0) ; label("Weight of the AND reaction CBP & smad3 & SRF => aSMA; switched off (unitless)") # fib617_params.m w(146) = 0
+    w_tgfbmrna_mmp9_tgfb <- fixed(0.6) ; label("Weight of the AND reaction MMP9 & TGFBmRNA => TGFB; latent TGF-beta activation by MMP9 (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(23) = 0.6
+    w_tgfbmrna_mmp2_tgfb <- fixed(0.6) ; label("Weight of the AND reaction MMP2 & TGFBmRNA => TGFB; latent TGF-beta activation by MMP2 (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(24) = 0.6
+    w_tgfbmrna_tgfb <- fixed(0) ; label("Weight of the reaction TGFBmRNA => TGFB; MMP-independent activation; switched off (unitless)") # SimulateDrugs_Static.m / SimulateDrugs_Dynamic.m wNew(25) = 0
+    w_cbp_smad3_srf_asma <- fixed(0) ; label("Weight of the AND reaction CBP & smad3 & SRF => aSMA; switched off (unitless)") # fib617_params.m w(146) = 0
 
     # Maximal activity ymax of every node (normalized). All are 1 except
     # smad7 (0.5). Setting a node's ymax to 0 is the knockdown the authors
     # use for the mechanism screens (Methods, 'Determining mechanistic
     # maps': 'knockdown of each node was individually simulated by setting
     # the ymax of that node to 0').
-    ymax_AngII <- fixed(               1) ; label("Maximal activity of node AngII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(1)
-    ymax_inputAngII <- fixed(               1) ; label("Maximal activity of node inputAngII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(2)
-    ymax_AngIImRNA <- fixed(               1) ; label("Maximal activity of node AngIImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(3)
-    ymax_AT1R <- fixed(               1) ; label("Maximal activity of node AT1R; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(4)
-    ymax_AGT <- fixed(               1) ; label("Maximal activity of node AGT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(5)
-    ymax_ACE <- fixed(               1) ; label("Maximal activity of node ACE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(6)
-    ymax_NOX <- fixed(               1) ; label("Maximal activity of node NOX; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(7)
-    ymax_ROS <- fixed(               1) ; label("Maximal activity of node ROS; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(8)
-    ymax_ET1 <- fixed(               1) ; label("Maximal activity of node ET1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(9)
-    ymax_inputET1 <- fixed(               1) ; label("Maximal activity of node inputET1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(10)
-    ymax_ET1mRNA <- fixed(               1) ; label("Maximal activity of node ET1mRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(11)
-    ymax_ETAR <- fixed(               1) ; label("Maximal activity of node ETAR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(12)
-    ymax_DAG <- fixed(               1) ; label("Maximal activity of node DAG; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(13)
-    ymax_PKC <- fixed(               1) ; label("Maximal activity of node PKC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(14)
-    ymax_TRPC <- fixed(               1) ; label("Maximal activity of node TRPC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(15)
-    ymax_NE <- fixed(               1) ; label("Maximal activity of node NE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(16)
-    ymax_inputNE <- fixed(               1) ; label("Maximal activity of node inputNE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(17)
-    ymax_BAR <- fixed(               1) ; label("Maximal activity of node BAR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(18)
-    ymax_Forskolin <- fixed(               1) ; label("Maximal activity of node Forskolin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(19)
-    ymax_inputForskolin <- fixed(               1) ; label("Maximal activity of node inputForskolin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(20)
-    ymax_AC <- fixed(               1) ; label("Maximal activity of node AC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(21)
-    ymax_cAMP <- fixed(               1) ; label("Maximal activity of node cAMP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(22)
-    ymax_PKA <- fixed(               1) ; label("Maximal activity of node PKA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(23)
-    ymax_CREB <- fixed(               1) ; label("Maximal activity of node CREB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(24)
-    ymax_CBP <- fixed(               1) ; label("Maximal activity of node CBP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(25)
-    ymax_TGFB <- fixed(               1) ; label("Maximal activity of node TGFB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(26)
-    ymax_inputTGFB <- fixed(               1) ; label("Maximal activity of node inputTGFB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(27)
-    ymax_TGFB1R <- fixed(               1) ; label("Maximal activity of node TGFB1R; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(28)
+    ymax_angii <- fixed(               1) ; label("Maximal activity of node AngII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(1)
+    ymax_inputangii <- fixed(               1) ; label("Maximal activity of node inputAngII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(2)
+    ymax_angiimrna <- fixed(               1) ; label("Maximal activity of node AngIImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(3)
+    ymax_at1r <- fixed(               1) ; label("Maximal activity of node AT1R; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(4)
+    ymax_agt <- fixed(               1) ; label("Maximal activity of node AGT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(5)
+    ymax_ace <- fixed(               1) ; label("Maximal activity of node ACE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(6)
+    ymax_nox <- fixed(               1) ; label("Maximal activity of node NOX; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(7)
+    ymax_ros <- fixed(               1) ; label("Maximal activity of node ROS; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(8)
+    ymax_et1 <- fixed(               1) ; label("Maximal activity of node ET1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(9)
+    ymax_inputet1 <- fixed(               1) ; label("Maximal activity of node inputET1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(10)
+    ymax_et1mrna <- fixed(               1) ; label("Maximal activity of node ET1mRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(11)
+    ymax_etar <- fixed(               1) ; label("Maximal activity of node ETAR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(12)
+    ymax_dag <- fixed(               1) ; label("Maximal activity of node DAG; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(13)
+    ymax_pkc <- fixed(               1) ; label("Maximal activity of node PKC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(14)
+    ymax_trpc <- fixed(               1) ; label("Maximal activity of node TRPC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(15)
+    ymax_ne <- fixed(               1) ; label("Maximal activity of node NE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(16)
+    ymax_inputne <- fixed(               1) ; label("Maximal activity of node inputNE; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(17)
+    ymax_bar <- fixed(               1) ; label("Maximal activity of node BAR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(18)
+    ymax_forskolin <- fixed(               1) ; label("Maximal activity of node Forskolin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(19)
+    ymax_inputforskolin <- fixed(               1) ; label("Maximal activity of node inputForskolin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(20)
+    ymax_ac <- fixed(               1) ; label("Maximal activity of node AC; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(21)
+    ymax_camp <- fixed(               1) ; label("Maximal activity of node cAMP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(22)
+    ymax_pka <- fixed(               1) ; label("Maximal activity of node PKA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(23)
+    ymax_creb <- fixed(               1) ; label("Maximal activity of node CREB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(24)
+    ymax_cbp <- fixed(               1) ; label("Maximal activity of node CBP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(25)
+    ymax_tgfb <- fixed(               1) ; label("Maximal activity of node TGFB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(26)
+    ymax_inputtgfb <- fixed(               1) ; label("Maximal activity of node inputTGFB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(27)
+    ymax_tgfb1r <- fixed(               1) ; label("Maximal activity of node TGFB1R; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(28)
     ymax_smad3 <- fixed(               1) ; label("Maximal activity of node smad3; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(29)
     ymax_smad7 <- fixed(             0.5) ; label("Maximal activity of node smad7; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(30)
-    ymax_TGFBmRNA <- fixed(               1) ; label("Maximal activity of node TGFBmRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(31)
-    ymax_BAMBI <- fixed(               1) ; label("Maximal activity of node BAMBI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(32)
-    ymax_PDGF <- fixed(               1) ; label("Maximal activity of node PDGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(33)
-    ymax_inputPDGF <- fixed(               1) ; label("Maximal activity of node inputPDGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(34)
-    ymax_PDGFR <- fixed(               1) ; label("Maximal activity of node PDGFR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(35)
-    ymax_NP <- fixed(               1) ; label("Maximal activity of node NP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(36)
-    ymax_inputNP <- fixed(               1) ; label("Maximal activity of node inputNP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(37)
-    ymax_NPRA <- fixed(               1) ; label("Maximal activity of node NPRA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(38)
-    ymax_cGMP <- fixed(               1) ; label("Maximal activity of node cGMP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(39)
-    ymax_PKG <- fixed(               1) ; label("Maximal activity of node PKG; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(40)
+    ymax_tgfbmrna <- fixed(               1) ; label("Maximal activity of node TGFBmRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(31)
+    ymax_bambi <- fixed(               1) ; label("Maximal activity of node BAMBI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(32)
+    ymax_pdgf <- fixed(               1) ; label("Maximal activity of node PDGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(33)
+    ymax_inputpdgf <- fixed(               1) ; label("Maximal activity of node inputPDGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(34)
+    ymax_pdgfr <- fixed(               1) ; label("Maximal activity of node PDGFR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(35)
+    ymax_np <- fixed(               1) ; label("Maximal activity of node NP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(36)
+    ymax_inputnp <- fixed(               1) ; label("Maximal activity of node inputNP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(37)
+    ymax_npra <- fixed(               1) ; label("Maximal activity of node NPRA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(38)
+    ymax_cgmp <- fixed(               1) ; label("Maximal activity of node cGMP; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(39)
+    ymax_pkg <- fixed(               1) ; label("Maximal activity of node PKG; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(40)
     ymax_mechanical <- fixed(               1) ; label("Maximal activity of node mechanical; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(41)
-    ymax_inputMechanical <- fixed(               1) ; label("Maximal activity of node inputMechanical; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(42)
-    ymax_B1int <- fixed(               1) ; label("Maximal activity of node B1int; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(43)
-    ymax_Rho <- fixed(               1) ; label("Maximal activity of node Rho; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(44)
-    ymax_ROCK <- fixed(               1) ; label("Maximal activity of node ROCK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(45)
-    ymax_Ca <- fixed(               1) ; label("Maximal activity of node Ca; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(46)
+    ymax_inputmechanical <- fixed(               1) ; label("Maximal activity of node inputMechanical; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(42)
+    ymax_b1int <- fixed(               1) ; label("Maximal activity of node B1int; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(43)
+    ymax_rho <- fixed(               1) ; label("Maximal activity of node Rho; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(44)
+    ymax_rock <- fixed(               1) ; label("Maximal activity of node ROCK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(45)
+    ymax_ca <- fixed(               1) ; label("Maximal activity of node Ca; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(46)
     ymax_calcineurin <- fixed(               1) ; label("Maximal activity of node calcineurin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(47)
-    ymax_NFAT <- fixed(               1) ; label("Maximal activity of node NFAT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(48)
-    ymax_IL6 <- fixed(               1) ; label("Maximal activity of node IL6; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(49)
-    ymax_inputIL6 <- fixed(               1) ; label("Maximal activity of node inputIL6; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(50)
-    ymax_IL6mRNA <- fixed(               1) ; label("Maximal activity of node IL6mRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(51)
+    ymax_nfat <- fixed(               1) ; label("Maximal activity of node NFAT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(48)
+    ymax_il6 <- fixed(               1) ; label("Maximal activity of node IL6; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(49)
+    ymax_inputil6 <- fixed(               1) ; label("Maximal activity of node inputIL6; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(50)
+    ymax_il6mrna <- fixed(               1) ; label("Maximal activity of node IL6mRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(51)
     ymax_gp130 <- fixed(               1) ; label("Maximal activity of node gp130; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(52)
-    ymax_STAT <- fixed(               1) ; label("Maximal activity of node STAT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(53)
-    ymax_IL1 <- fixed(               1) ; label("Maximal activity of node IL1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(54)
-    ymax_inputIL1 <- fixed(               1) ; label("Maximal activity of node inputIL1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(55)
-    ymax_IL1RI <- fixed(               1) ; label("Maximal activity of node IL1RI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(56)
-    ymax_TNFa <- fixed(               1) ; label("Maximal activity of node TNFa; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(57)
-    ymax_inputTNFa <- fixed(               1) ; label("Maximal activity of node inputTNFa; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(58)
-    ymax_TNFaR <- fixed(               1) ; label("Maximal activity of node TNFaR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(59)
-    ymax_NFKB <- fixed(               1) ; label("Maximal activity of node NFKB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(60)
-    ymax_PI3K <- fixed(               1) ; label("Maximal activity of node PI3K; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(61)
-    ymax_Akt <- fixed(               1) ; label("Maximal activity of node Akt; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(62)
+    ymax_stat <- fixed(               1) ; label("Maximal activity of node STAT; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(53)
+    ymax_il1 <- fixed(               1) ; label("Maximal activity of node IL1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(54)
+    ymax_inputil1 <- fixed(               1) ; label("Maximal activity of node inputIL1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(55)
+    ymax_il1ri <- fixed(               1) ; label("Maximal activity of node IL1RI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(56)
+    ymax_tnfa <- fixed(               1) ; label("Maximal activity of node TNFa; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(57)
+    ymax_inputtnfa <- fixed(               1) ; label("Maximal activity of node inputTNFa; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(58)
+    ymax_tnfar <- fixed(               1) ; label("Maximal activity of node TNFaR; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(59)
+    ymax_nfkb <- fixed(               1) ; label("Maximal activity of node NFKB; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(60)
+    ymax_pi3k <- fixed(               1) ; label("Maximal activity of node PI3K; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(61)
+    ymax_akt <- fixed(               1) ; label("Maximal activity of node Akt; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(62)
     ymax_p38 <- fixed(               1) ; label("Maximal activity of node p38; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(63)
-    ymax_TRAF <- fixed(               1) ; label("Maximal activity of node TRAF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(64)
-    ymax_ASK1 <- fixed(               1) ; label("Maximal activity of node ASK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(65)
-    ymax_MKK3 <- fixed(               1) ; label("Maximal activity of node MKK3; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(66)
-    ymax_PP1 <- fixed(               1) ; label("Maximal activity of node PP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(67)
-    ymax_JNK <- fixed(               1) ; label("Maximal activity of node JNK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(68)
+    ymax_traf <- fixed(               1) ; label("Maximal activity of node TRAF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(64)
+    ymax_ask1 <- fixed(               1) ; label("Maximal activity of node ASK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(65)
+    ymax_mkk3 <- fixed(               1) ; label("Maximal activity of node MKK3; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(66)
+    ymax_pp1 <- fixed(               1) ; label("Maximal activity of node PP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(67)
+    ymax_jnk <- fixed(               1) ; label("Maximal activity of node JNK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(68)
     ymax_abl <- fixed(               1) ; label("Maximal activity of node abl; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(69)
-    ymax_Rac1 <- fixed(               1) ; label("Maximal activity of node Rac1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(70)
-    ymax_MEKK1 <- fixed(               1) ; label("Maximal activity of node MEKK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(71)
-    ymax_MKK4 <- fixed(               1) ; label("Maximal activity of node MKK4; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(72)
-    ymax_ERK <- fixed(               1) ; label("Maximal activity of node ERK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(73)
-    ymax_Ras <- fixed(               1) ; label("Maximal activity of node Ras; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(74)
-    ymax_Raf <- fixed(               1) ; label("Maximal activity of node Raf; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(75)
-    ymax_MEK1 <- fixed(               1) ; label("Maximal activity of node MEK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(76)
-    ymax_FAK <- fixed(               1) ; label("Maximal activity of node FAK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(77)
+    ymax_rac1 <- fixed(               1) ; label("Maximal activity of node Rac1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(70)
+    ymax_mekk1 <- fixed(               1) ; label("Maximal activity of node MEKK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(71)
+    ymax_mkk4 <- fixed(               1) ; label("Maximal activity of node MKK4; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(72)
+    ymax_erk <- fixed(               1) ; label("Maximal activity of node ERK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(73)
+    ymax_ras <- fixed(               1) ; label("Maximal activity of node Ras; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(74)
+    ymax_raf <- fixed(               1) ; label("Maximal activity of node Raf; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(75)
+    ymax_mek1 <- fixed(               1) ; label("Maximal activity of node MEK1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(76)
+    ymax_fak <- fixed(               1) ; label("Maximal activity of node FAK; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(77)
     ymax_epac <- fixed(               1) ; label("Maximal activity of node epac; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(78)
-    ymax_Factin <- fixed(               1) ; label("Maximal activity of node Factin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(79)
-    ymax_FA <- fixed(               1) ; label("Maximal activity of node FA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(80)
+    ymax_factin <- fixed(               1) ; label("Maximal activity of node Factin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(79)
+    ymax_fa <- fixed(               1) ; label("Maximal activity of node FA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(80)
     ymax_migration <- fixed(               1) ; label("Maximal activity of node migration; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(81)
     ymax_cmyc <- fixed(               1) ; label("Maximal activity of node cmyc; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(82)
-    ymax_CTGF <- fixed(               1) ; label("Maximal activity of node CTGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(83)
+    ymax_ctgf <- fixed(               1) ; label("Maximal activity of node CTGF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(83)
     ymax_proliferation <- fixed(               1) ; label("Maximal activity of node proliferation; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(84)
-    ymax_SRF <- fixed(               1) ; label("Maximal activity of node SRF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(85)
-    ymax_EDAFN <- fixed(               1) ; label("Maximal activity of node EDAFN; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(86)
-    ymax_aSMA <- fixed(               1) ; label("Maximal activity of node aSMA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(87)
-    ymax_AP1 <- fixed(               1) ; label("Maximal activity of node AP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(88)
-    ymax_TIMP1 <- fixed(               1) ; label("Maximal activity of node TIMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(89)
-    ymax_TIMP2 <- fixed(               1) ; label("Maximal activity of node TIMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(90)
-    ymax_PAI1 <- fixed(               1) ; label("Maximal activity of node PAI1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(91)
-    ymax_proMMP14 <- fixed(               1) ; label("Maximal activity of node proMMP14; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(92)
-    ymax_proMMP1 <- fixed(               1) ; label("Maximal activity of node proMMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(93)
-    ymax_proMMP2 <- fixed(               1) ; label("Maximal activity of node proMMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(94)
-    ymax_proMMP9 <- fixed(               1) ; label("Maximal activity of node proMMP9; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(95)
-    ymax_MMP1 <- fixed(               1) ; label("Maximal activity of node MMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(96)
-    ymax_MMP2 <- fixed(               1) ; label("Maximal activity of node MMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(97)
-    ymax_MMP9 <- fixed(               1) ; label("Maximal activity of node MMP9; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(98)
-    ymax_MMP14 <- fixed(               1) ; label("Maximal activity of node MMP14; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(99)
+    ymax_srf <- fixed(               1) ; label("Maximal activity of node SRF; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(85)
+    ymax_edafn <- fixed(               1) ; label("Maximal activity of node EDAFN; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(86)
+    ymax_asma <- fixed(               1) ; label("Maximal activity of node aSMA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(87)
+    ymax_ap1 <- fixed(               1) ; label("Maximal activity of node AP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(88)
+    ymax_timp1 <- fixed(               1) ; label("Maximal activity of node TIMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(89)
+    ymax_timp2 <- fixed(               1) ; label("Maximal activity of node TIMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(90)
+    ymax_pai1 <- fixed(               1) ; label("Maximal activity of node PAI1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(91)
+    ymax_prommp14 <- fixed(               1) ; label("Maximal activity of node proMMP14; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(92)
+    ymax_prommp1 <- fixed(               1) ; label("Maximal activity of node proMMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(93)
+    ymax_prommp2 <- fixed(               1) ; label("Maximal activity of node proMMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(94)
+    ymax_prommp9 <- fixed(               1) ; label("Maximal activity of node proMMP9; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(95)
+    ymax_mmp1 <- fixed(               1) ; label("Maximal activity of node MMP1; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(96)
+    ymax_mmp2 <- fixed(               1) ; label("Maximal activity of node MMP2; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(97)
+    ymax_mmp9 <- fixed(               1) ; label("Maximal activity of node MMP9; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(98)
+    ymax_mmp14 <- fixed(               1) ; label("Maximal activity of node MMP14; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(99)
     ymax_periostin <- fixed(               1) ; label("Maximal activity of node periostin; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(100)
-    ymax_CImRNA <- fixed(               1) ; label("Maximal activity of node CImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(101)
-    ymax_CIIImRNA <- fixed(               1) ; label("Maximal activity of node CIIImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(102)
-    ymax_CI <- fixed(               1) ; label("Maximal activity of node CI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(103)
-    ymax_CIII <- fixed(               1) ; label("Maximal activity of node CIII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(104)
-    ymax_LOX <- fixed(               1) ; label("Maximal activity of node LOX; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(105)
-    ymax_xlinkFibers <- fixed(               1) ; label("Maximal activity of node xlinkFibers; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(106)
+    ymax_cimrna <- fixed(               1) ; label("Maximal activity of node CImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(101)
+    ymax_ciiimrna <- fixed(               1) ; label("Maximal activity of node CIIImRNA; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(102)
+    ymax_ci <- fixed(               1) ; label("Maximal activity of node CI; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(103)
+    ymax_ciii <- fixed(               1) ; label("Maximal activity of node CIII; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(104)
+    ymax_lox <- fixed(               1) ; label("Maximal activity of node LOX; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(105)
+    ymax_xlinkfibers <- fixed(               1) ; label("Maximal activity of node xlinkFibers; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(106)
     ymax_contraction <- fixed(               1) ; label("Maximal activity of node contraction; normalized; 0 = knockdown (unitless)") # fib617_params.m ymax(107)
 
     # =====================================================================
@@ -987,58 +987,58 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     # unique drug-target interactions of Table S1 / drugsToSimulate.mat;
     # all default to 0 (no drug).
     # =====================================================================
-    dcomp_AT1R <- fixed(0) ; label("Competitive drug shift on reactions producing AT1R; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_ACE <- fixed(0) ; label("Competitive drug shift on reactions producing ACE; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_ETAR <- fixed(0) ; label("Competitive drug shift on reactions producing ETAR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_BAR <- fixed(0) ; label("Competitive drug shift on reactions producing BAR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_TGFBmRNA <- fixed(0) ; label("Competitive drug shift on reactions producing TGFBmRNA; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_PDGFR <- fixed(0) ; label("Competitive drug shift on reactions producing PDGFR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_NPRA <- fixed(0) ; label("Competitive drug shift on reactions producing NPRA; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_ROCK <- fixed(0) ; label("Competitive drug shift on reactions producing ROCK; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_IL6 <- fixed(0) ; label("Competitive drug shift on reactions producing IL6; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_at1r <- fixed(0) ; label("Competitive drug shift on reactions producing AT1R; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_ace <- fixed(0) ; label("Competitive drug shift on reactions producing ACE; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_etar <- fixed(0) ; label("Competitive drug shift on reactions producing ETAR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_bar <- fixed(0) ; label("Competitive drug shift on reactions producing BAR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_tgfbmrna <- fixed(0) ; label("Competitive drug shift on reactions producing TGFBmRNA; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_pdgfr <- fixed(0) ; label("Competitive drug shift on reactions producing PDGFR; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_npra <- fixed(0) ; label("Competitive drug shift on reactions producing NPRA; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_rock <- fixed(0) ; label("Competitive drug shift on reactions producing ROCK; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_il6 <- fixed(0) ; label("Competitive drug shift on reactions producing IL6; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
     dcomp_gp130 <- fixed(0) ; label("Competitive drug shift on reactions producing gp130; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_IL1 <- fixed(0) ; label("Competitive drug shift on reactions producing IL1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_IL1RI <- fixed(0) ; label("Competitive drug shift on reactions producing IL1RI; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_TNFa <- fixed(0) ; label("Competitive drug shift on reactions producing TNFa; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_ERK <- fixed(0) ; label("Competitive drug shift on reactions producing ERK; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_MEK1 <- fixed(0) ; label("Competitive drug shift on reactions producing MEK1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_AP1 <- fixed(0) ; label("Competitive drug shift on reactions producing AP1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_MMP1 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_MMP2 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP2; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_MMP9 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP9; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dcomp_MMP14 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP14; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
-    dncant_AT1R <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing AT1R; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_BAR <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing BAR; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_TGFB1R <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing TGFB1R; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_PDGFR <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing PDGFR; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_B1int <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing B1int; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_IL1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing IL1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_TNFa <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing TNFa; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_NFKB <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing NFKB; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dcomp_il1 <- fixed(0) ; label("Competitive drug shift on reactions producing IL1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_il1ri <- fixed(0) ; label("Competitive drug shift on reactions producing IL1RI; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_tnfa <- fixed(0) ; label("Competitive drug shift on reactions producing TNFa; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_erk <- fixed(0) ; label("Competitive drug shift on reactions producing ERK; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_mek1 <- fixed(0) ; label("Competitive drug shift on reactions producing MEK1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_ap1 <- fixed(0) ; label("Competitive drug shift on reactions producing AP1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_mmp1 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP1; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_mmp2 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP2; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_mmp9 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP9; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dcomp_mmp14 <- fixed(0) ; label("Competitive drug shift on reactions producing MMP14; normalized; +d antagonist, -d agonist (unitless)") # Table S2 competitive rows; SimulateDrugs_*.m drugBinding = 1
+    dncant_at1r <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing AT1R; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_bar <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing BAR; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_tgfb1r <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing TGFB1R; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_pdgfr <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing PDGFR; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_b1int <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing B1int; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_il1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing IL1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_tnfa <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing TNFa; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_nfkb <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing NFKB; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
     dncant_abl <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing abl; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_Raf <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing Raf; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_MEK1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing MEK1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_EDAFN <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing EDAFN; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_PAI1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing PAI1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncant_MMP9 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing MMP9; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
-    dncag_NP <- fixed(0) ; label("Noncompetitive agonist fraction on reactions producing NP; normalized (fraction)") # Table S2 noncompetitive agonist: f * (1 - d) + d
-    dncag_cGMP <- fixed(0) ; label("Noncompetitive agonist fraction on reactions producing cGMP; normalized (fraction)") # Table S2 noncompetitive agonist: f * (1 - d) + d
+    dncant_raf <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing Raf; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_mek1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing MEK1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_edafn <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing EDAFN; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_pai1 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing PAI1; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncant_mmp9 <- fixed(0) ; label("Noncompetitive antagonist fraction on reactions producing MMP9; normalized (fraction)") # Table S2 noncompetitive antagonist: f * (1 - d)
+    dncag_np <- fixed(0) ; label("Noncompetitive agonist fraction on reactions producing NP; normalized (fraction)") # Table S2 noncompetitive agonist: f * (1 - d) + d
+    dncag_cgmp <- fixed(0) ; label("Noncompetitive agonist fraction on reactions producing cGMP; normalized (fraction)") # Table S2 noncompetitive agonist: f * (1 - d) + d
 
     # Input weights of the static in-vitro context (SimulateDrugs_Static.m:
     # wNew(1:11) = 0.25; wNew(3) = 0.85; a stimulated input is deltaIn = 0.6).
     # Methods: 'Baseline paracrine input weights were set to 0.25, with the
     # exception of input mechanical stimulus, which was set to 0.85'.
-    w_inputAngII <- fixed(            0.25) ; label("Weight of the AngII input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(1)
-    w_inputET1 <- fixed(            0.25) ; label("Weight of the ET1 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(9)
-    w_inputNE <- fixed(            0.25) ; label("Weight of the NE input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(7)
-    w_inputForskolin <- fixed(            0.25) ; label("Weight of the Forskolin input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(11)
-    w_inputTGFB <- fixed(            0.25) ; label("Weight of the TGFB input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(2)
-    w_inputPDGF <- fixed(            0.25) ; label("Weight of the PDGF input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(8)
-    w_inputNP <- fixed(            0.25) ; label("Weight of the NP input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(10)
-    w_inputMechanical <- fixed(            0.85) ; label("Weight of the mechanical (stretch) input; normalized; 0.85 = tissue-culture plastic (unitless)") # SimulateDrugs_Static.m wNew(3)
-    w_inputIL6 <- fixed(            0.25) ; label("Weight of the IL6 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(4)
-    w_inputIL1 <- fixed(            0.25) ; label("Weight of the IL1 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(5)
-    w_inputTNFa <- fixed(            0.25) ; label("Weight of the TNFa input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(6)
+    w_inputangii <- fixed(            0.25) ; label("Weight of the AngII input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(1)
+    w_inputet1 <- fixed(            0.25) ; label("Weight of the ET1 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(9)
+    w_inputne <- fixed(            0.25) ; label("Weight of the NE input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(7)
+    w_inputforskolin <- fixed(            0.25) ; label("Weight of the Forskolin input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(11)
+    w_inputtgfb <- fixed(            0.25) ; label("Weight of the TGFB input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(2)
+    w_inputpdgf <- fixed(            0.25) ; label("Weight of the PDGF input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(8)
+    w_inputnp <- fixed(            0.25) ; label("Weight of the NP input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(10)
+    w_inputmechanical <- fixed(            0.85) ; label("Weight of the mechanical (stretch) input; normalized; 0.85 = tissue-culture plastic (unitless)") # SimulateDrugs_Static.m wNew(3)
+    w_inputil6 <- fixed(            0.25) ; label("Weight of the IL6 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(4)
+    w_inputil1 <- fixed(            0.25) ; label("Weight of the IL1 input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(5)
+    w_inputtnfa <- fixed(            0.25) ; label("Weight of the TNFa input; normalized; 0.25 baseline, 0.6 stimulated (unitless)") # SimulateDrugs_Static.m wNew(6)
   })
 
   model({
@@ -1069,8 +1069,8 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r26_ACE <- hillB * xr26_ACE^nhill / (hillKn + xr26_ACE^nhill)
     tgt_AngIImRNA <- r26_AGT * r26_ACE
     # AT1R
-    xr34_AngII <- min(max(AngII - dcomp_AT1R, 0), 1)
-    r34_AngII <- (hillB * xr34_AngII^nhill / (hillKn + xr34_AngII^nhill)) * (1 - dncant_AT1R)
+    xr34_AngII <- min(max(AngII - dcomp_at1r, 0), 1)
+    r34_AngII <- (hillB * xr34_AngII^nhill / (hillKn + xr34_AngII^nhill)) * (1 - dncant_at1r)
     tgt_AT1R <- r34_AngII
     # AGT
     xr46_AT1R <- min(max(AT1R, 0), 1)
@@ -1081,7 +1081,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r46_JNK <- 1 - hillB * xr46_JNK^nhill / (hillKn + xr46_JNK^nhill)
     tgt_AGT <- r46_AT1R * r46_p38 * r46_JNK
     # ACE
-    xr69_TGFB1R <- min(max(TGFB1R - dcomp_ACE, 0), 1)
+    xr69_TGFB1R <- min(max(TGFB1R - dcomp_ace, 0), 1)
     r69_TGFB1R <- hillB * xr69_TGFB1R^nhill / (hillKn + xr69_TGFB1R^nhill)
     tgt_ACE <- r69_TGFB1R
     # NOX
@@ -1107,7 +1107,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r32_AP1 <- hillB * xr32_AP1^nhill / (hillKn + xr32_AP1^nhill)
     tgt_ET1mRNA <- r32_AP1
     # ETAR
-    xr81_ET1 <- min(max(ET1 - dcomp_ETAR, 0), 1)
+    xr81_ET1 <- min(max(ET1 - dcomp_etar, 0), 1)
     r81_ET1 <- hillB * xr81_ET1^nhill / (hillKn + xr81_ET1^nhill)
     tgt_ETAR <- r81_ET1
     # DAG
@@ -1129,8 +1129,8 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r18_inputNE <- hillB * xr18_inputNE^nhill / (hillKn + xr18_inputNE^nhill)
     tgt_NE <- r18_inputNE
     # BAR
-    xr80_NE <- min(max(NE - dcomp_BAR, 0), 1)
-    r80_NE <- (hillB * xr80_NE^nhill / (hillKn + xr80_NE^nhill)) * (1 - dncant_BAR)
+    xr80_NE <- min(max(NE - dcomp_bar, 0), 1)
+    r80_NE <- (hillB * xr80_NE^nhill / (hillKn + xr80_NE^nhill)) * (1 - dncant_bar)
     tgt_BAR <- r80_NE
     # Forskolin
     xr22_inputForskolin <- min(max(inputForskolin, 0), 1)
@@ -1176,13 +1176,13 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     xr24_MMP2 <- min(max(MMP2, 0), 1)
     r24_MMP2 <- hillB * xr24_MMP2^nhill / (hillKn + xr24_MMP2^nhill)
     xr25_TGFBmRNA <- min(max(TGFBmRNA, 0), 1)
-    r25_TGFBmRNA <- w_TGFBmRNA_TGFB * (hillB * xr25_TGFBmRNA^nhill / (hillKn + xr25_TGFBmRNA^nhill))
-    tgt_TGFB <- 1 - (1 - r13_inputTGFB) * (1 - (w_TGFBmRNA_MMP9_TGFB * r23_TGFBmRNA * r23_MMP9)) * (1 - (w_TGFBmRNA_MMP2_TGFB * r24_TGFBmRNA * r24_MMP2)) * (1 - r25_TGFBmRNA)
+    r25_TGFBmRNA <- w_tgfbmrna_tgfb * (hillB * xr25_TGFBmRNA^nhill / (hillKn + xr25_TGFBmRNA^nhill))
+    tgt_TGFB <- 1 - (1 - r13_inputTGFB) * (1 - (w_tgfbmrna_mmp9_tgfb * r23_TGFBmRNA * r23_MMP9)) * (1 - (w_tgfbmrna_mmp2_tgfb * r24_TGFBmRNA * r24_MMP2)) * (1 - r25_TGFBmRNA)
     # TGFB1R
     xr76_TGFB <- min(max(TGFB, 0), 1)
-    r76_TGFB <- (hillB * xr76_TGFB^nhill / (hillKn + xr76_TGFB^nhill)) * (1 - dncant_TGFB1R)
+    r76_TGFB <- (hillB * xr76_TGFB^nhill / (hillKn + xr76_TGFB^nhill)) * (1 - dncant_tgfb1r)
     xr76_BAMBI <- min(max(BAMBI, 0), 1)
-    r76_BAMBI <- (1 - hillB * xr76_BAMBI^nhill / (hillKn + xr76_BAMBI^nhill)) * (1 - dncant_TGFB1R)
+    r76_BAMBI <- (1 - hillB * xr76_BAMBI^nhill / (hillKn + xr76_BAMBI^nhill)) * (1 - dncant_tgfb1r)
     tgt_TGFB1R <- r76_TGFB * r76_BAMBI
     # smad3
     xr47_TGFB1R <- min(max(TGFB1R, 0), 1)
@@ -1197,7 +1197,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r138_STAT <- hillB * xr138_STAT^nhill / (hillKn + xr138_STAT^nhill)
     tgt_smad7 <- r138_STAT
     # TGFBmRNA
-    xr97_AP1 <- min(max(AP1 - dcomp_TGFBmRNA, 0), 1)
+    xr97_AP1 <- min(max(AP1 - dcomp_tgfbmrna, 0), 1)
     r97_AP1 <- hillB * xr97_AP1^nhill / (hillKn + xr97_AP1^nhill)
     tgt_TGFBmRNA <- r97_AP1
     # BAMBI
@@ -1211,20 +1211,20 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r19_inputPDGF <- hillB * xr19_inputPDGF^nhill / (hillKn + xr19_inputPDGF^nhill)
     tgt_PDGF <- r19_inputPDGF
     # PDGFR
-    xr92_PDGF <- min(max(PDGF - dcomp_PDGFR, 0), 1)
-    r92_PDGF <- (hillB * xr92_PDGF^nhill / (hillKn + xr92_PDGF^nhill)) * (1 - dncant_PDGFR)
+    xr92_PDGF <- min(max(PDGF - dcomp_pdgfr, 0), 1)
+    r92_PDGF <- (hillB * xr92_PDGF^nhill / (hillKn + xr92_PDGF^nhill)) * (1 - dncant_pdgfr)
     tgt_PDGFR <- r92_PDGF
     # NP
     xr21_inputNP <- min(max(inputNP, 0), 1)
-    r21_inputNP <- (hillB * xr21_inputNP^nhill / (hillKn + xr21_inputNP^nhill)) * (1 - dncag_NP) + dncag_NP
+    r21_inputNP <- (hillB * xr21_inputNP^nhill / (hillKn + xr21_inputNP^nhill)) * (1 - dncag_np) + dncag_np
     tgt_NP <- r21_inputNP
     # NPRA
-    xr103_NP <- min(max(NP - dcomp_NPRA, 0), 1)
+    xr103_NP <- min(max(NP - dcomp_npra, 0), 1)
     r103_NP <- hillB * xr103_NP^nhill / (hillKn + xr103_NP^nhill)
     tgt_NPRA <- r103_NP
     # cGMP
     xr104_NPRA <- min(max(NPRA, 0), 1)
-    r104_NPRA <- (hillB * xr104_NPRA^nhill / (hillKn + xr104_NPRA^nhill)) * (1 - dncag_cGMP) + dncag_cGMP
+    r104_NPRA <- (hillB * xr104_NPRA^nhill / (hillKn + xr104_NPRA^nhill)) * (1 - dncag_cgmp) + dncag_cgmp
     tgt_cGMP <- r104_NPRA
     # PKG
     xr105_cGMP <- min(max(cGMP, 0), 1)
@@ -1236,18 +1236,18 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tgt_mechanical <- r14_inputMechanical
     # B1int
     xr62_PKC <- min(max(PKC, 0), 1)
-    r62_PKC <- (hillB * xr62_PKC^nhill / (hillKn + xr62_PKC^nhill)) * (1 - dncant_B1int)
+    r62_PKC <- (hillB * xr62_PKC^nhill / (hillKn + xr62_PKC^nhill)) * (1 - dncant_b1int)
     xr62_mechanical <- min(max(mechanical, 0), 1)
-    r62_mechanical <- (hillB * xr62_mechanical^nhill / (hillKn + xr62_mechanical^nhill)) * (1 - dncant_B1int)
+    r62_mechanical <- (hillB * xr62_mechanical^nhill / (hillKn + xr62_mechanical^nhill)) * (1 - dncant_b1int)
     xr67_mechanical <- min(max(mechanical, 0), 1)
-    r67_mechanical <- (hillB * xr67_mechanical^nhill / (hillKn + xr67_mechanical^nhill)) * (1 - dncant_B1int)
+    r67_mechanical <- (hillB * xr67_mechanical^nhill / (hillKn + xr67_mechanical^nhill)) * (1 - dncant_b1int)
     tgt_B1int <- 1 - (1 - (r62_PKC * r62_mechanical)) * (1 - r67_mechanical)
     # Rho
     xr43_B1int <- min(max(B1int, 0), 1)
     r43_B1int <- hillB * xr43_B1int^nhill / (hillKn + xr43_B1int^nhill)
     tgt_Rho <- r43_B1int
     # ROCK
-    xr99_Rho <- min(max(Rho - dcomp_ROCK, 0), 1)
+    xr99_Rho <- min(max(Rho - dcomp_rock, 0), 1)
     r99_Rho <- hillB * xr99_Rho^nhill / (hillKn + xr99_Rho^nhill)
     tgt_ROCK <- r99_Rho
     # Ca
@@ -1263,9 +1263,9 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r147_calcineurin <- hillB * xr147_calcineurin^nhill / (hillKn + xr147_calcineurin^nhill)
     tgt_NFAT <- r147_calcineurin
     # IL6
-    xr15_inputIL6 <- min(max(inputIL6 - dcomp_IL6, 0), 1)
+    xr15_inputIL6 <- min(max(inputIL6 - dcomp_il6, 0), 1)
     r15_inputIL6 <- hillB * xr15_inputIL6^nhill / (hillKn + xr15_inputIL6^nhill)
-    xr31_IL6mRNA <- min(max(IL6mRNA - dcomp_IL6, 0), 1)
+    xr31_IL6mRNA <- min(max(IL6mRNA - dcomp_il6, 0), 1)
     r31_IL6mRNA <- hillB * xr31_IL6mRNA^nhill / (hillKn + xr31_IL6mRNA^nhill)
     tgt_IL6 <- 1 - (1 - r15_inputIL6) * (1 - r31_IL6mRNA)
     # IL6mRNA
@@ -1287,16 +1287,16 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r44_gp130 <- hillB * xr44_gp130^nhill / (hillKn + xr44_gp130^nhill)
     tgt_STAT <- r44_gp130
     # IL1
-    xr16_inputIL1 <- min(max(inputIL1 - dcomp_IL1, 0), 1)
-    r16_inputIL1 <- (hillB * xr16_inputIL1^nhill / (hillKn + xr16_inputIL1^nhill)) * (1 - dncant_IL1)
+    xr16_inputIL1 <- min(max(inputIL1 - dcomp_il1, 0), 1)
+    r16_inputIL1 <- (hillB * xr16_inputIL1^nhill / (hillKn + xr16_inputIL1^nhill)) * (1 - dncant_il1)
     tgt_IL1 <- r16_inputIL1
     # IL1RI
-    xr83_IL1 <- min(max(IL1 - dcomp_IL1RI, 0), 1)
+    xr83_IL1 <- min(max(IL1 - dcomp_il1ri, 0), 1)
     r83_IL1 <- hillB * xr83_IL1^nhill / (hillKn + xr83_IL1^nhill)
     tgt_IL1RI <- r83_IL1
     # TNFa
-    xr17_inputTNFa <- min(max(inputTNFa - dcomp_TNFa, 0), 1)
-    r17_inputTNFa <- (hillB * xr17_inputTNFa^nhill / (hillKn + xr17_inputTNFa^nhill)) * (1 - dncant_TNFa)
+    xr17_inputTNFa <- min(max(inputTNFa - dcomp_tnfa, 0), 1)
+    r17_inputTNFa <- (hillB * xr17_inputTNFa^nhill / (hillKn + xr17_inputTNFa^nhill)) * (1 - dncant_tnfa)
     tgt_TNFa <- r17_inputTNFa
     # TNFaR
     xr102_TNFa <- min(max(TNFa, 0), 1)
@@ -1304,13 +1304,13 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tgt_TNFaR <- r102_TNFa
     # NFKB
     xr41_IL1RI <- min(max(IL1RI, 0), 1)
-    r41_IL1RI <- (hillB * xr41_IL1RI^nhill / (hillKn + xr41_IL1RI^nhill)) * (1 - dncant_NFKB)
+    r41_IL1RI <- (hillB * xr41_IL1RI^nhill / (hillKn + xr41_IL1RI^nhill)) * (1 - dncant_nfkb)
     xr53_ERK <- min(max(ERK, 0), 1)
-    r53_ERK <- (hillB * xr53_ERK^nhill / (hillKn + xr53_ERK^nhill)) * (1 - dncant_NFKB)
+    r53_ERK <- (hillB * xr53_ERK^nhill / (hillKn + xr53_ERK^nhill)) * (1 - dncant_nfkb)
     xr54_p38 <- min(max(p38, 0), 1)
-    r54_p38 <- (hillB * xr54_p38^nhill / (hillKn + xr54_p38^nhill)) * (1 - dncant_NFKB)
+    r54_p38 <- (hillB * xr54_p38^nhill / (hillKn + xr54_p38^nhill)) * (1 - dncant_nfkb)
     xr133_Akt <- min(max(Akt, 0), 1)
-    r133_Akt <- (hillB * xr133_Akt^nhill / (hillKn + xr133_Akt^nhill)) * (1 - dncant_NFKB)
+    r133_Akt <- (hillB * xr133_Akt^nhill / (hillKn + xr133_Akt^nhill)) * (1 - dncant_nfkb)
     tgt_NFKB <- 1 - (1 - r41_IL1RI) * (1 - r53_ERK) * (1 - r54_p38) * (1 - r133_Akt)
     # PI3K
     xr45_TNFaR <- min(max(TNFaR, 0), 1)
@@ -1393,7 +1393,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r122_ASK1 <- hillB * xr122_ASK1^nhill / (hillKn + xr122_ASK1^nhill)
     tgt_MKK4 <- 1 - (1 - r113_MEKK1) * (1 - r122_ASK1)
     # ERK
-    xr108_MEK1 <- min(max(MEK1 - dcomp_ERK, 0), 1)
+    xr108_MEK1 <- min(max(MEK1 - dcomp_erk, 0), 1)
     r108_MEK1 <- hillB * xr108_MEK1^nhill / (hillKn + xr108_MEK1^nhill)
     tgt_ERK <- r108_MEK1
     # Ras
@@ -1402,17 +1402,17 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tgt_Ras <- r148_AT1R
     # Raf
     xr106_Ras <- min(max(Ras, 0), 1)
-    r106_Ras <- (hillB * xr106_Ras^nhill / (hillKn + xr106_Ras^nhill)) * (1 - dncant_Raf)
+    r106_Ras <- (hillB * xr106_Ras^nhill / (hillKn + xr106_Ras^nhill)) * (1 - dncant_raf)
     tgt_Raf <- r106_Ras
     # MEK1
-    xr38_ROS <- min(max(ROS - dcomp_MEK1, 0), 1)
-    r38_ROS <- (hillB * xr38_ROS^nhill / (hillKn + xr38_ROS^nhill)) * (1 - dncant_MEK1)
-    xr38_PP1 <- min(max(PP1 + dcomp_MEK1, 0), 1)
-    r38_PP1 <- (1 - hillB * xr38_PP1^nhill / (hillKn + xr38_PP1^nhill)) * (1 - dncant_MEK1)
-    xr107_ERK <- min(max(ERK + dcomp_MEK1, 0), 1)
-    r107_ERK <- (1 - hillB * xr107_ERK^nhill / (hillKn + xr107_ERK^nhill)) * (1 - dncant_MEK1)
-    xr107_Raf <- min(max(Raf - dcomp_MEK1, 0), 1)
-    r107_Raf <- (hillB * xr107_Raf^nhill / (hillKn + xr107_Raf^nhill)) * (1 - dncant_MEK1)
+    xr38_ROS <- min(max(ROS - dcomp_mek1, 0), 1)
+    r38_ROS <- (hillB * xr38_ROS^nhill / (hillKn + xr38_ROS^nhill)) * (1 - dncant_mek1)
+    xr38_PP1 <- min(max(PP1 + dcomp_mek1, 0), 1)
+    r38_PP1 <- (1 - hillB * xr38_PP1^nhill / (hillKn + xr38_PP1^nhill)) * (1 - dncant_mek1)
+    xr107_ERK <- min(max(ERK + dcomp_mek1, 0), 1)
+    r107_ERK <- (1 - hillB * xr107_ERK^nhill / (hillKn + xr107_ERK^nhill)) * (1 - dncant_mek1)
+    xr107_Raf <- min(max(Raf - dcomp_mek1, 0), 1)
+    r107_Raf <- (hillB * xr107_Raf^nhill / (hillKn + xr107_Raf^nhill)) * (1 - dncant_mek1)
     tgt_MEK1 <- 1 - (1 - (r38_ROS * r38_PP1)) * (1 - (r107_ERK * r107_Raf))
     # FAK
     xr149_ROCK <- min(max(ROCK, 0), 1)
@@ -1472,13 +1472,13 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tgt_SRF <- r143_Factin
     # EDAFN
     xr64_CBP <- min(max(CBP, 0), 1)
-    r64_CBP <- (hillB * xr64_CBP^nhill / (hillKn + xr64_CBP^nhill)) * (1 - dncant_EDAFN)
+    r64_CBP <- (hillB * xr64_CBP^nhill / (hillKn + xr64_CBP^nhill)) * (1 - dncant_edafn)
     xr64_smad3 <- min(max(smad3, 0), 1)
-    r64_smad3 <- (hillB * xr64_smad3^nhill / (hillKn + xr64_smad3^nhill)) * (1 - dncant_EDAFN)
+    r64_smad3 <- (hillB * xr64_smad3^nhill / (hillKn + xr64_smad3^nhill)) * (1 - dncant_edafn)
     xr68_NFAT <- min(max(NFAT, 0), 1)
-    r68_NFAT <- (hillB * xr68_NFAT^nhill / (hillKn + xr68_NFAT^nhill)) * (1 - dncant_EDAFN)
+    r68_NFAT <- (hillB * xr68_NFAT^nhill / (hillKn + xr68_NFAT^nhill)) * (1 - dncant_edafn)
     xr134_NFKB <- min(max(NFKB, 0), 1)
-    r134_NFKB <- (hillB * xr134_NFKB^nhill / (hillKn + xr134_NFKB^nhill)) * (1 - dncant_EDAFN)
+    r134_NFKB <- (hillB * xr134_NFKB^nhill / (hillKn + xr134_NFKB^nhill)) * (1 - dncant_edafn)
     tgt_EDAFN <- 1 - (1 - (r64_CBP * r64_smad3)) * (1 - r68_NFAT) * (1 - r134_NFKB)
     # aSMA
     xr146_CBP <- min(max(CBP, 0), 1)
@@ -1493,11 +1493,11 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r150_smad3 <- hillB * xr150_smad3^nhill / (hillKn + xr150_smad3^nhill)
     xr151_SRF <- min(max(SRF, 0), 1)
     r151_SRF <- hillB * xr151_SRF^nhill / (hillKn + xr151_SRF^nhill)
-    tgt_aSMA <- 1 - (1 - (w_CBP_smad3_SRF_aSMA * r146_CBP * r146_smad3 * r146_SRF)) * (1 - (r150_CBP * r150_smad3)) * (1 - r151_SRF)
+    tgt_aSMA <- 1 - (1 - (w_cbp_smad3_srf_asma * r146_CBP * r146_smad3 * r146_SRF)) * (1 - (r150_CBP * r150_smad3)) * (1 - r151_SRF)
     # AP1
-    xr57_ERK <- min(max(ERK - dcomp_AP1, 0), 1)
+    xr57_ERK <- min(max(ERK - dcomp_ap1, 0), 1)
     r57_ERK <- hillB * xr57_ERK^nhill / (hillKn + xr57_ERK^nhill)
-    xr135_JNK <- min(max(JNK - dcomp_AP1, 0), 1)
+    xr135_JNK <- min(max(JNK - dcomp_ap1, 0), 1)
     r135_JNK <- hillB * xr135_JNK^nhill / (hillKn + xr135_JNK^nhill)
     tgt_AP1 <- 1 - (1 - r57_ERK) * (1 - r135_JNK)
     # TIMP1
@@ -1510,7 +1510,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     tgt_TIMP2 <- r61_AP1
     # PAI1
     xr124_smad3 <- min(max(smad3, 0), 1)
-    r124_smad3 <- (hillB * xr124_smad3^nhill / (hillKn + xr124_smad3^nhill)) * (1 - dncant_PAI1)
+    r124_smad3 <- (hillB * xr124_smad3^nhill / (hillKn + xr124_smad3^nhill)) * (1 - dncant_pai1)
     tgt_PAI1 <- r124_smad3
     # proMMP14
     xr91_AP1 <- min(max(AP1, 0), 1)
@@ -1543,35 +1543,35 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     r59_AP1 <- hillB * xr59_AP1^nhill / (hillKn + xr59_AP1^nhill)
     tgt_proMMP9 <- 1 - (1 - r50_STAT) * (1 - (r59_NFKB * r59_AP1))
     # MMP1
-    xr72_TIMP1 <- min(max(TIMP1 + dcomp_MMP1, 0), 1)
+    xr72_TIMP1 <- min(max(TIMP1 + dcomp_mmp1, 0), 1)
     r72_TIMP1 <- 1 - hillB * xr72_TIMP1^nhill / (hillKn + xr72_TIMP1^nhill)
-    xr72_proMMP1 <- min(max(proMMP1 - dcomp_MMP1, 0), 1)
+    xr72_proMMP1 <- min(max(proMMP1 - dcomp_mmp1, 0), 1)
     r72_proMMP1 <- hillB * xr72_proMMP1^nhill / (hillKn + xr72_proMMP1^nhill)
     tgt_MMP1 <- r72_TIMP1 * r72_proMMP1
     # MMP2
-    xr74_TIMP1 <- min(max(TIMP1 + dcomp_MMP2, 0), 1)
+    xr74_TIMP1 <- min(max(TIMP1 + dcomp_mmp2, 0), 1)
     r74_TIMP1 <- 1 - hillB * xr74_TIMP1^nhill / (hillKn + xr74_TIMP1^nhill)
-    xr74_proMMP2 <- min(max(proMMP2 - dcomp_MMP2, 0), 1)
+    xr74_proMMP2 <- min(max(proMMP2 - dcomp_mmp2, 0), 1)
     r74_proMMP2 <- hillB * xr74_proMMP2^nhill / (hillKn + xr74_proMMP2^nhill)
-    xr74_MMP14 <- min(max(MMP14 - dcomp_MMP2, 0), 1)
+    xr74_MMP14 <- min(max(MMP14 - dcomp_mmp2, 0), 1)
     r74_MMP14 <- hillB * xr74_MMP14^nhill / (hillKn + xr74_MMP14^nhill)
-    xr75_proMMP2 <- min(max(proMMP2 - dcomp_MMP2, 0), 1)
+    xr75_proMMP2 <- min(max(proMMP2 - dcomp_mmp2, 0), 1)
     r75_proMMP2 <- hillB * xr75_proMMP2^nhill / (hillKn + xr75_proMMP2^nhill)
-    xr75_MMP14 <- min(max(MMP14 - dcomp_MMP2, 0), 1)
+    xr75_MMP14 <- min(max(MMP14 - dcomp_mmp2, 0), 1)
     r75_MMP14 <- hillB * xr75_MMP14^nhill / (hillKn + xr75_MMP14^nhill)
     tgt_MMP2 <- 1 - (1 - (r74_TIMP1 * r74_proMMP2 * r74_MMP14)) * (1 - (r75_proMMP2 * r75_MMP14))
     # MMP9
-    xr71_TIMP1 <- min(max(TIMP1 + dcomp_MMP9, 0), 1)
-    r71_TIMP1 <- (1 - hillB * xr71_TIMP1^nhill / (hillKn + xr71_TIMP1^nhill)) * (1 - dncant_MMP9)
-    xr71_proMMP9 <- min(max(proMMP9 - dcomp_MMP9, 0), 1)
-    r71_proMMP9 <- (hillB * xr71_proMMP9^nhill / (hillKn + xr71_proMMP9^nhill)) * (1 - dncant_MMP9)
-    xr73_TIMP2 <- min(max(TIMP2 + dcomp_MMP9, 0), 1)
-    r73_TIMP2 <- (1 - hillB * xr73_TIMP2^nhill / (hillKn + xr73_TIMP2^nhill)) * (1 - dncant_MMP9)
-    xr73_proMMP9 <- min(max(proMMP9 - dcomp_MMP9, 0), 1)
-    r73_proMMP9 <- (hillB * xr73_proMMP9^nhill / (hillKn + xr73_proMMP9^nhill)) * (1 - dncant_MMP9)
+    xr71_TIMP1 <- min(max(TIMP1 + dcomp_mmp9, 0), 1)
+    r71_TIMP1 <- (1 - hillB * xr71_TIMP1^nhill / (hillKn + xr71_TIMP1^nhill)) * (1 - dncant_mmp9)
+    xr71_proMMP9 <- min(max(proMMP9 - dcomp_mmp9, 0), 1)
+    r71_proMMP9 <- (hillB * xr71_proMMP9^nhill / (hillKn + xr71_proMMP9^nhill)) * (1 - dncant_mmp9)
+    xr73_TIMP2 <- min(max(TIMP2 + dcomp_mmp9, 0), 1)
+    r73_TIMP2 <- (1 - hillB * xr73_TIMP2^nhill / (hillKn + xr73_TIMP2^nhill)) * (1 - dncant_mmp9)
+    xr73_proMMP9 <- min(max(proMMP9 - dcomp_mmp9, 0), 1)
+    r73_proMMP9 <- (hillB * xr73_proMMP9^nhill / (hillKn + xr73_proMMP9^nhill)) * (1 - dncant_mmp9)
     tgt_MMP9 <- 1 - (1 - (r71_TIMP1 * r71_proMMP9)) * (1 - (r73_TIMP2 * r73_proMMP9))
     # MMP14
-    xr70_proMMP14 <- min(max(proMMP14 - dcomp_MMP14, 0), 1)
+    xr70_proMMP14 <- min(max(proMMP14 - dcomp_mmp14, 0), 1)
     r70_proMMP14 <- hillB * xr70_proMMP14^nhill / (hillKn + xr70_proMMP14^nhill)
     tgt_MMP14 <- r70_proMMP14
     # periostin
@@ -1644,112 +1644,112 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     # ODEs (fib617_modelODE_drug_static.m / dynamicODE.m, one line per node,
     # in the authors' state order). Input nodes relax to their reaction
     # weight; every other node relaxes to its reaction target times ymax.
-    d/dt(AngII) <- (tgt_AngII * ymax_AngII - AngII) / tau_mid
-    d/dt(inputAngII) <- (w_inputAngII * ymax_inputAngII - inputAngII) / tau_mid
-    d/dt(AngIImRNA) <- (tgt_AngIImRNA * ymax_AngIImRNA - AngIImRNA) / tau_slow
-    d/dt(AT1R) <- (tgt_AT1R * ymax_AT1R - AT1R) / tau_fast
-    d/dt(AGT) <- (tgt_AGT * ymax_AGT - AGT) / tau_slow
-    d/dt(ACE) <- (tgt_ACE * ymax_ACE - ACE) / tau_fast
-    d/dt(NOX) <- (tgt_NOX * ymax_NOX - NOX) / tau_fast
-    d/dt(ROS) <- (tgt_ROS * ymax_ROS - ROS) / tau_fast
-    d/dt(ET1) <- (tgt_ET1 * ymax_ET1 - ET1) / tau_mid
-    d/dt(inputET1) <- (w_inputET1 * ymax_inputET1 - inputET1) / tau_mid
-    d/dt(ET1mRNA) <- (tgt_ET1mRNA * ymax_ET1mRNA - ET1mRNA) / tau_slow
-    d/dt(ETAR) <- (tgt_ETAR * ymax_ETAR - ETAR) / tau_fast
-    d/dt(DAG) <- (tgt_DAG * ymax_DAG - DAG) / tau_fast
-    d/dt(PKC) <- (tgt_PKC * ymax_PKC - PKC) / tau_fast
-    d/dt(TRPC) <- (tgt_TRPC * ymax_TRPC - TRPC) / tau_fast
-    d/dt(NE) <- (tgt_NE * ymax_NE - NE) / tau_mid
-    d/dt(inputNE) <- (w_inputNE * ymax_inputNE - inputNE) / tau_mid
-    d/dt(BAR) <- (tgt_BAR * ymax_BAR - BAR) / tau_fast
-    d/dt(Forskolin) <- (tgt_Forskolin * ymax_Forskolin - Forskolin) / tau_mid
-    d/dt(inputForskolin) <- (w_inputForskolin * ymax_inputForskolin - inputForskolin) / tau_mid
-    d/dt(AC) <- (tgt_AC * ymax_AC - AC) / tau_fast
-    d/dt(cAMP) <- (tgt_cAMP * ymax_cAMP - cAMP) / tau_fast
-    d/dt(PKA) <- (tgt_PKA * ymax_PKA - PKA) / tau_fast
-    d/dt(CREB) <- (tgt_CREB * ymax_CREB - CREB) / tau_fast
-    d/dt(CBP) <- (tgt_CBP * ymax_CBP - CBP) / tau_fast
-    d/dt(TGFB) <- (tgt_TGFB * ymax_TGFB - TGFB) / tau_mid
-    d/dt(inputTGFB) <- (w_inputTGFB * ymax_inputTGFB - inputTGFB) / tau_mid
-    d/dt(TGFB1R) <- (tgt_TGFB1R * ymax_TGFB1R - TGFB1R) / tau_fast
+    d/dt(AngII) <- (tgt_AngII * ymax_angii - AngII) / tau_mid
+    d/dt(inputAngII) <- (w_inputangii * ymax_inputangii - inputAngII) / tau_mid
+    d/dt(AngIImRNA) <- (tgt_AngIImRNA * ymax_angiimrna - AngIImRNA) / tau_slow
+    d/dt(AT1R) <- (tgt_AT1R * ymax_at1r - AT1R) / tau_fast
+    d/dt(AGT) <- (tgt_AGT * ymax_agt - AGT) / tau_slow
+    d/dt(ACE) <- (tgt_ACE * ymax_ace - ACE) / tau_fast
+    d/dt(NOX) <- (tgt_NOX * ymax_nox - NOX) / tau_fast
+    d/dt(ROS) <- (tgt_ROS * ymax_ros - ROS) / tau_fast
+    d/dt(ET1) <- (tgt_ET1 * ymax_et1 - ET1) / tau_mid
+    d/dt(inputET1) <- (w_inputet1 * ymax_inputet1 - inputET1) / tau_mid
+    d/dt(ET1mRNA) <- (tgt_ET1mRNA * ymax_et1mrna - ET1mRNA) / tau_slow
+    d/dt(ETAR) <- (tgt_ETAR * ymax_etar - ETAR) / tau_fast
+    d/dt(DAG) <- (tgt_DAG * ymax_dag - DAG) / tau_fast
+    d/dt(PKC) <- (tgt_PKC * ymax_pkc - PKC) / tau_fast
+    d/dt(TRPC) <- (tgt_TRPC * ymax_trpc - TRPC) / tau_fast
+    d/dt(NE) <- (tgt_NE * ymax_ne - NE) / tau_mid
+    d/dt(inputNE) <- (w_inputne * ymax_inputne - inputNE) / tau_mid
+    d/dt(BAR) <- (tgt_BAR * ymax_bar - BAR) / tau_fast
+    d/dt(Forskolin) <- (tgt_Forskolin * ymax_forskolin - Forskolin) / tau_mid
+    d/dt(inputForskolin) <- (w_inputforskolin * ymax_inputforskolin - inputForskolin) / tau_mid
+    d/dt(AC) <- (tgt_AC * ymax_ac - AC) / tau_fast
+    d/dt(cAMP) <- (tgt_cAMP * ymax_camp - cAMP) / tau_fast
+    d/dt(PKA) <- (tgt_PKA * ymax_pka - PKA) / tau_fast
+    d/dt(CREB) <- (tgt_CREB * ymax_creb - CREB) / tau_fast
+    d/dt(CBP) <- (tgt_CBP * ymax_cbp - CBP) / tau_fast
+    d/dt(TGFB) <- (tgt_TGFB * ymax_tgfb - TGFB) / tau_mid
+    d/dt(inputTGFB) <- (w_inputtgfb * ymax_inputtgfb - inputTGFB) / tau_mid
+    d/dt(TGFB1R) <- (tgt_TGFB1R * ymax_tgfb1r - TGFB1R) / tau_fast
     d/dt(smad3) <- (tgt_smad3 * ymax_smad3 - smad3) / tau_fast
     d/dt(smad7) <- (tgt_smad7 * ymax_smad7 - smad7) / tau_slow
-    d/dt(TGFBmRNA) <- (tgt_TGFBmRNA * ymax_TGFBmRNA - TGFBmRNA) / tau_slow
-    d/dt(BAMBI) <- (tgt_BAMBI * ymax_BAMBI - BAMBI) / tau_fast
-    d/dt(PDGF) <- (tgt_PDGF * ymax_PDGF - PDGF) / tau_mid
-    d/dt(inputPDGF) <- (w_inputPDGF * ymax_inputPDGF - inputPDGF) / tau_mid
-    d/dt(PDGFR) <- (tgt_PDGFR * ymax_PDGFR - PDGFR) / tau_fast
-    d/dt(NP) <- (tgt_NP * ymax_NP - NP) / tau_mid
-    d/dt(inputNP) <- (w_inputNP * ymax_inputNP - inputNP) / tau_mid
-    d/dt(NPRA) <- (tgt_NPRA * ymax_NPRA - NPRA) / tau_fast
-    d/dt(cGMP) <- (tgt_cGMP * ymax_cGMP - cGMP) / tau_fast
-    d/dt(PKG) <- (tgt_PKG * ymax_PKG - PKG) / tau_fast
+    d/dt(TGFBmRNA) <- (tgt_TGFBmRNA * ymax_tgfbmrna - TGFBmRNA) / tau_slow
+    d/dt(BAMBI) <- (tgt_BAMBI * ymax_bambi - BAMBI) / tau_fast
+    d/dt(PDGF) <- (tgt_PDGF * ymax_pdgf - PDGF) / tau_mid
+    d/dt(inputPDGF) <- (w_inputpdgf * ymax_inputpdgf - inputPDGF) / tau_mid
+    d/dt(PDGFR) <- (tgt_PDGFR * ymax_pdgfr - PDGFR) / tau_fast
+    d/dt(NP) <- (tgt_NP * ymax_np - NP) / tau_mid
+    d/dt(inputNP) <- (w_inputnp * ymax_inputnp - inputNP) / tau_mid
+    d/dt(NPRA) <- (tgt_NPRA * ymax_npra - NPRA) / tau_fast
+    d/dt(cGMP) <- (tgt_cGMP * ymax_cgmp - cGMP) / tau_fast
+    d/dt(PKG) <- (tgt_PKG * ymax_pkg - PKG) / tau_fast
     d/dt(mechanical) <- (tgt_mechanical * ymax_mechanical - mechanical) / tau_mid
-    d/dt(inputMechanical) <- (w_inputMechanical * ymax_inputMechanical - inputMechanical) / tau_mid
-    d/dt(B1int) <- (tgt_B1int * ymax_B1int - B1int) / tau_fast
-    d/dt(Rho) <- (tgt_Rho * ymax_Rho - Rho) / tau_fast
-    d/dt(ROCK) <- (tgt_ROCK * ymax_ROCK - ROCK) / tau_fast
-    d/dt(Ca) <- (tgt_Ca * ymax_Ca - Ca) / tau_fast
+    d/dt(inputMechanical) <- (w_inputmechanical * ymax_inputmechanical - inputMechanical) / tau_mid
+    d/dt(B1int) <- (tgt_B1int * ymax_b1int - B1int) / tau_fast
+    d/dt(Rho) <- (tgt_Rho * ymax_rho - Rho) / tau_fast
+    d/dt(ROCK) <- (tgt_ROCK * ymax_rock - ROCK) / tau_fast
+    d/dt(Ca) <- (tgt_Ca * ymax_ca - Ca) / tau_fast
     d/dt(calcineurin) <- (tgt_calcineurin * ymax_calcineurin - calcineurin) / tau_fast
-    d/dt(NFAT) <- (tgt_NFAT * ymax_NFAT - NFAT) / tau_fast
-    d/dt(IL6) <- (tgt_IL6 * ymax_IL6 - IL6) / tau_mid
-    d/dt(inputIL6) <- (w_inputIL6 * ymax_inputIL6 - inputIL6) / tau_mid
-    d/dt(IL6mRNA) <- (tgt_IL6mRNA * ymax_IL6mRNA - IL6mRNA) / tau_slow
+    d/dt(NFAT) <- (tgt_NFAT * ymax_nfat - NFAT) / tau_fast
+    d/dt(IL6) <- (tgt_IL6 * ymax_il6 - IL6) / tau_mid
+    d/dt(inputIL6) <- (w_inputil6 * ymax_inputil6 - inputIL6) / tau_mid
+    d/dt(IL6mRNA) <- (tgt_IL6mRNA * ymax_il6mrna - IL6mRNA) / tau_slow
     d/dt(gp130) <- (tgt_gp130 * ymax_gp130 - gp130) / tau_fast
-    d/dt(STAT) <- (tgt_STAT * ymax_STAT - STAT) / tau_fast
-    d/dt(IL1) <- (tgt_IL1 * ymax_IL1 - IL1) / tau_mid
-    d/dt(inputIL1) <- (w_inputIL1 * ymax_inputIL1 - inputIL1) / tau_mid
-    d/dt(IL1RI) <- (tgt_IL1RI * ymax_IL1RI - IL1RI) / tau_fast
-    d/dt(TNFa) <- (tgt_TNFa * ymax_TNFa - TNFa) / tau_mid
-    d/dt(inputTNFa) <- (w_inputTNFa * ymax_inputTNFa - inputTNFa) / tau_mid
-    d/dt(TNFaR) <- (tgt_TNFaR * ymax_TNFaR - TNFaR) / tau_fast
-    d/dt(NFKB) <- (tgt_NFKB * ymax_NFKB - NFKB) / tau_fast
-    d/dt(PI3K) <- (tgt_PI3K * ymax_PI3K - PI3K) / tau_fast
-    d/dt(Akt) <- (tgt_Akt * ymax_Akt - Akt) / tau_fast
+    d/dt(STAT) <- (tgt_STAT * ymax_stat - STAT) / tau_fast
+    d/dt(IL1) <- (tgt_IL1 * ymax_il1 - IL1) / tau_mid
+    d/dt(inputIL1) <- (w_inputil1 * ymax_inputil1 - inputIL1) / tau_mid
+    d/dt(IL1RI) <- (tgt_IL1RI * ymax_il1ri - IL1RI) / tau_fast
+    d/dt(TNFa) <- (tgt_TNFa * ymax_tnfa - TNFa) / tau_mid
+    d/dt(inputTNFa) <- (w_inputtnfa * ymax_inputtnfa - inputTNFa) / tau_mid
+    d/dt(TNFaR) <- (tgt_TNFaR * ymax_tnfar - TNFaR) / tau_fast
+    d/dt(NFKB) <- (tgt_NFKB * ymax_nfkb - NFKB) / tau_fast
+    d/dt(PI3K) <- (tgt_PI3K * ymax_pi3k - PI3K) / tau_fast
+    d/dt(Akt) <- (tgt_Akt * ymax_akt - Akt) / tau_fast
     d/dt(p38) <- (tgt_p38 * ymax_p38 - p38) / tau_fast
-    d/dt(TRAF) <- (tgt_TRAF * ymax_TRAF - TRAF) / tau_fast
-    d/dt(ASK1) <- (tgt_ASK1 * ymax_ASK1 - ASK1) / tau_fast
-    d/dt(MKK3) <- (tgt_MKK3 * ymax_MKK3 - MKK3) / tau_fast
-    d/dt(PP1) <- (tgt_PP1 * ymax_PP1 - PP1) / tau_fast
-    d/dt(JNK) <- (tgt_JNK * ymax_JNK - JNK) / tau_fast
+    d/dt(TRAF) <- (tgt_TRAF * ymax_traf - TRAF) / tau_fast
+    d/dt(ASK1) <- (tgt_ASK1 * ymax_ask1 - ASK1) / tau_fast
+    d/dt(MKK3) <- (tgt_MKK3 * ymax_mkk3 - MKK3) / tau_fast
+    d/dt(PP1) <- (tgt_PP1 * ymax_pp1 - PP1) / tau_fast
+    d/dt(JNK) <- (tgt_JNK * ymax_jnk - JNK) / tau_fast
     d/dt(abl) <- (tgt_abl * ymax_abl - abl) / tau_fast
-    d/dt(Rac1) <- (tgt_Rac1 * ymax_Rac1 - Rac1) / tau_fast
-    d/dt(MEKK1) <- (tgt_MEKK1 * ymax_MEKK1 - MEKK1) / tau_fast
-    d/dt(MKK4) <- (tgt_MKK4 * ymax_MKK4 - MKK4) / tau_fast
-    d/dt(ERK) <- (tgt_ERK * ymax_ERK - ERK) / tau_fast
-    d/dt(Ras) <- (tgt_Ras * ymax_Ras - Ras) / tau_fast
-    d/dt(Raf) <- (tgt_Raf * ymax_Raf - Raf) / tau_fast
-    d/dt(MEK1) <- (tgt_MEK1 * ymax_MEK1 - MEK1) / tau_fast
-    d/dt(FAK) <- (tgt_FAK * ymax_FAK - FAK) / tau_fast
+    d/dt(Rac1) <- (tgt_Rac1 * ymax_rac1 - Rac1) / tau_fast
+    d/dt(MEKK1) <- (tgt_MEKK1 * ymax_mekk1 - MEKK1) / tau_fast
+    d/dt(MKK4) <- (tgt_MKK4 * ymax_mkk4 - MKK4) / tau_fast
+    d/dt(ERK) <- (tgt_ERK * ymax_erk - ERK) / tau_fast
+    d/dt(Ras) <- (tgt_Ras * ymax_ras - Ras) / tau_fast
+    d/dt(Raf) <- (tgt_Raf * ymax_raf - Raf) / tau_fast
+    d/dt(MEK1) <- (tgt_MEK1 * ymax_mek1 - MEK1) / tau_fast
+    d/dt(FAK) <- (tgt_FAK * ymax_fak - FAK) / tau_fast
     d/dt(epac) <- (tgt_epac * ymax_epac - epac) / tau_fast
-    d/dt(Factin) <- (tgt_Factin * ymax_Factin - Factin) / tau_mid
-    d/dt(FA) <- (tgt_FA * ymax_FA - FA) / tau_mid
+    d/dt(Factin) <- (tgt_Factin * ymax_factin - Factin) / tau_mid
+    d/dt(FA) <- (tgt_FA * ymax_fa - FA) / tau_mid
     d/dt(migration) <- (tgt_migration * ymax_migration - migration) / tau_slow
     d/dt(cmyc) <- (tgt_cmyc * ymax_cmyc - cmyc) / tau_fast
-    d/dt(CTGF) <- (tgt_CTGF * ymax_CTGF - CTGF) / tau_fast
+    d/dt(CTGF) <- (tgt_CTGF * ymax_ctgf - CTGF) / tau_fast
     d/dt(proliferation) <- (tgt_proliferation * ymax_proliferation - proliferation) / tau_slow
-    d/dt(SRF) <- (tgt_SRF * ymax_SRF - SRF) / tau_fast
-    d/dt(EDAFN) <- (tgt_EDAFN * ymax_EDAFN - EDAFN) / tau_slow
-    d/dt(aSMA) <- (tgt_aSMA * ymax_aSMA - aSMA) / tau_slow
-    d/dt(AP1) <- (tgt_AP1 * ymax_AP1 - AP1) / tau_fast
-    d/dt(TIMP1) <- (tgt_TIMP1 * ymax_TIMP1 - TIMP1) / tau_slow
-    d/dt(TIMP2) <- (tgt_TIMP2 * ymax_TIMP2 - TIMP2) / tau_slow
-    d/dt(PAI1) <- (tgt_PAI1 * ymax_PAI1 - PAI1) / tau_slow
-    d/dt(proMMP14) <- (tgt_proMMP14 * ymax_proMMP14 - proMMP14) / tau_mid
-    d/dt(proMMP1) <- (tgt_proMMP1 * ymax_proMMP1 - proMMP1) / tau_mid
-    d/dt(proMMP2) <- (tgt_proMMP2 * ymax_proMMP2 - proMMP2) / tau_mid
-    d/dt(proMMP9) <- (tgt_proMMP9 * ymax_proMMP9 - proMMP9) / tau_mid
-    d/dt(MMP1) <- (tgt_MMP1 * ymax_MMP1 - MMP1) / tau_slow
-    d/dt(MMP2) <- (tgt_MMP2 * ymax_MMP2 - MMP2) / tau_slow
-    d/dt(MMP9) <- (tgt_MMP9 * ymax_MMP9 - MMP9) / tau_slow
-    d/dt(MMP14) <- (tgt_MMP14 * ymax_MMP14 - MMP14) / tau_slow
+    d/dt(SRF) <- (tgt_SRF * ymax_srf - SRF) / tau_fast
+    d/dt(EDAFN) <- (tgt_EDAFN * ymax_edafn - EDAFN) / tau_slow
+    d/dt(aSMA) <- (tgt_aSMA * ymax_asma - aSMA) / tau_slow
+    d/dt(AP1) <- (tgt_AP1 * ymax_ap1 - AP1) / tau_fast
+    d/dt(TIMP1) <- (tgt_TIMP1 * ymax_timp1 - TIMP1) / tau_slow
+    d/dt(TIMP2) <- (tgt_TIMP2 * ymax_timp2 - TIMP2) / tau_slow
+    d/dt(PAI1) <- (tgt_PAI1 * ymax_pai1 - PAI1) / tau_slow
+    d/dt(proMMP14) <- (tgt_proMMP14 * ymax_prommp14 - proMMP14) / tau_mid
+    d/dt(proMMP1) <- (tgt_proMMP1 * ymax_prommp1 - proMMP1) / tau_mid
+    d/dt(proMMP2) <- (tgt_proMMP2 * ymax_prommp2 - proMMP2) / tau_mid
+    d/dt(proMMP9) <- (tgt_proMMP9 * ymax_prommp9 - proMMP9) / tau_mid
+    d/dt(MMP1) <- (tgt_MMP1 * ymax_mmp1 - MMP1) / tau_slow
+    d/dt(MMP2) <- (tgt_MMP2 * ymax_mmp2 - MMP2) / tau_slow
+    d/dt(MMP9) <- (tgt_MMP9 * ymax_mmp9 - MMP9) / tau_slow
+    d/dt(MMP14) <- (tgt_MMP14 * ymax_mmp14 - MMP14) / tau_slow
     d/dt(periostin) <- (tgt_periostin * ymax_periostin - periostin) / tau_slow
-    d/dt(CImRNA) <- (tgt_CImRNA * ymax_CImRNA - CImRNA) / tau_mid
-    d/dt(CIIImRNA) <- (tgt_CIIImRNA * ymax_CIIImRNA - CIIImRNA) / tau_mid
-    d/dt(CI) <- (tgt_CI * ymax_CI - CI) / tau_slow
-    d/dt(CIII) <- (tgt_CIII * ymax_CIII - CIII) / tau_slow
-    d/dt(LOX) <- (tgt_LOX * ymax_LOX - LOX) / tau_slow
-    d/dt(xlinkFibers) <- (tgt_xlinkFibers * ymax_xlinkFibers - xlinkFibers) / tau_slow
+    d/dt(CImRNA) <- (tgt_CImRNA * ymax_cimrna - CImRNA) / tau_mid
+    d/dt(CIIImRNA) <- (tgt_CIIImRNA * ymax_ciiimrna - CIIImRNA) / tau_mid
+    d/dt(CI) <- (tgt_CI * ymax_ci - CI) / tau_slow
+    d/dt(CIII) <- (tgt_CIII * ymax_ciii - CIII) / tau_slow
+    d/dt(LOX) <- (tgt_LOX * ymax_lox - LOX) / tau_slow
+    d/dt(xlinkFibers) <- (tgt_xlinkFibers * ymax_xlinkfibers - xlinkFibers) / tau_slow
     d/dt(contraction) <- (tgt_contraction * ymax_contraction - contraction) / tau_mid
 
     # Initial conditions: y0617.mat, the state vector the authors start

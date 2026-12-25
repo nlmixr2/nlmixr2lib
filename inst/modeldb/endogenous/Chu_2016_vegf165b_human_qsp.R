@@ -953,159 +953,159 @@ Chu_2016_vegf165b_human_qsp <- function() {
   )
 
   ini({
-    VEGF165Secr_tis_dis <- fixed(0.018); label("Total VEGF165 (a+b) secretion by PAD calf myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
-    ECM_Vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction (fraction)") # Suppl. 2 SBML (Finley 2012, ref 17)
-    ECM_Vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction (fraction)") # Suppl. 2 SBML
-    ECM_Vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction (fraction)") # Table 2 (31.87%)
-    EBM_Vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction (fraction)") # Suppl. 2 SBML
-    EBM_Vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction (fraction)") # Suppl. 2 SBML
-    EBM_Vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction (fraction)") # Table 2 (0.45%)
-    PBM_Vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction (fraction)") # Suppl. 2 SBML
-    PBM_Vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction (fraction)") # Suppl. 2 SBML
-    PBM_Vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction (fraction)") # Table 2 (0.58%)
-    ECM_conc_tis_norm <- fixed(7.5e-07); label("Normal tissue ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    EBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    PBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    ECM_conc_tis_dis <- fixed(7.5e-07); label("PAD calf ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    EBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    PBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
-    VesselSA_Vol_tis_norm <- fixed(108); label("Normal tissue abluminal endothelial surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
-    VesselSA_Vol_blood <- fixed(108); label("Endothelial surface area per tissue volume used in luminal coupling rates (cm^2/cm^3)") # Suppl. 2 SBML
-    VesselSA_Vol_tis_dis <- fixed(417); label("PAD calf receptor-bearing surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
-    FiberSA_Vol_tis_norm <- fixed(664); label("Normal tissue myocyte surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
-    VesselCellSurfArea_tis_norm <- fixed(1e-05); label("Surface area of one normal-tissue endothelial cell (cm^2)") # Suppl. 2 SBML
-    VesselCellSurfArea_blood <- fixed(1e-05); label("Surface area of one luminal endothelial cell (cm^2)") # Suppl. 2 SBML
-    VesselCellSurfArea_tis_dis <- fixed(1e-05); label("Surface area of one PAD-calf endothelial cell (cm^2)") # Suppl. 2 SBML
-    FiberCellSurfArea_tis_norm <- fixed(1.85e-05); label("Surface area of one normal-tissue myocyte (cm^2)") # Suppl. 2 SBML
-    ECM_Kd_tis_norm <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, normal tissue (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
-    ECM_Kd_tis_dis <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, PAD calf (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
-    Avogadro <- fixed(6.0221367e+23); label("Avogadro constant (molecules/mol)") # Suppl. 2 SBML
-    Volume_tis_norm <- fixed(61321); label("Normal tissue compartment volume (cm^3)") # Suppl. 2 SBML
-    Volume_blood <- fixed(5000); label("Blood volume (cm^3)") # Suppl. 2 SBML
-    Volume_plasma <- fixed(2717); label("Plasma volume (cm^3)") # Suppl. 2 SBML
-    Volume_tis_dis <- fixed(738); label("PAD calf compartment volume (cm^3)") # Table 2 (738 cm3)
-    kdissoc_R1_N1_tis_norm_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, abluminal (1/s)") # Table 4 (1e-2)
-    kdissoc_R1_N1_tis_norm_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, luminal (1/s)") # Table 4 (1e-2)
-    R1_recnumber_tis_norm_A <- fixed(550); label("VEGFR1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_norm_A <- fixed(350); label("VEGFR2 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_norm_A <- fixed(17500); label("NRP1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_norm_L <- fixed(550); label("VEGFR1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_norm_L <- fixed(350); label("VEGFR2 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_norm_L <- fixed(17500); label("NRP1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_dis_A <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_dis_A <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_dis_A <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_dis_L <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_dis_L <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_dis_L <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    c_V121 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF121 (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
-    c_V165 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF165 (also VEGF165b) (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
+    vegf165secr_tis_dis <- fixed(0.018); label("Total VEGF165 (a+b) secretion by PAD calf myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
+    ecm_vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction (fraction)") # Suppl. 2 SBML (Finley 2012, ref 17)
+    ecm_vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction (fraction)") # Suppl. 2 SBML
+    ecm_vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction (fraction)") # Table 2 (31.87%)
+    ebm_vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    ebm_vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction (fraction)") # Suppl. 2 SBML
+    ebm_vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction (fraction)") # Table 2 (0.45%)
+    pbm_vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction (fraction)") # Suppl. 2 SBML
+    pbm_vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    pbm_vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction (fraction)") # Table 2 (0.58%)
+    ecm_conc_tis_norm <- fixed(7.5e-07); label("Normal tissue ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    ebm_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    pbm_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    ecm_conc_tis_dis <- fixed(7.5e-07); label("PAD calf ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    ebm_conc_tis_dis <- fixed(1.3e-05); label("PAD calf EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    pbm_conc_tis_dis <- fixed(1.3e-05); label("PAD calf PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    vesselsa_vol_tis_norm <- fixed(108); label("Normal tissue abluminal endothelial surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
+    vesselsa_vol_blood <- fixed(108); label("Endothelial surface area per tissue volume used in luminal coupling rates (cm^2/cm^3)") # Suppl. 2 SBML
+    vesselsa_vol_tis_dis <- fixed(417); label("PAD calf receptor-bearing surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
+    fibersa_vol_tis_norm <- fixed(664); label("Normal tissue myocyte surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
+    vesselcellsurfarea_tis_norm <- fixed(1e-05); label("Surface area of one normal-tissue endothelial cell (cm^2)") # Suppl. 2 SBML
+    vesselcellsurfarea_blood <- fixed(1e-05); label("Surface area of one luminal endothelial cell (cm^2)") # Suppl. 2 SBML
+    vesselcellsurfarea_tis_dis <- fixed(1e-05); label("Surface area of one PAD-calf endothelial cell (cm^2)") # Suppl. 2 SBML
+    fibercellsurfarea_tis_norm <- fixed(1.85e-05); label("Surface area of one normal-tissue myocyte (cm^2)") # Suppl. 2 SBML
+    ecm_kd_tis_norm <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, normal tissue (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
+    ecm_kd_tis_dis <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, PAD calf (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
+    avogadro <- fixed(6.0221367e+23); label("Avogadro constant (molecules/mol)") # Suppl. 2 SBML
+    volume_tis_norm <- fixed(61321); label("Normal tissue compartment volume (cm^3)") # Suppl. 2 SBML
+    volume_blood <- fixed(5000); label("Blood volume (cm^3)") # Suppl. 2 SBML
+    volume_plasma <- fixed(2717); label("Plasma volume (cm^3)") # Suppl. 2 SBML
+    volume_tis_dis <- fixed(738); label("PAD calf compartment volume (cm^3)") # Table 2 (738 cm3)
+    kdissoc_r1_n1_tis_norm_a <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, abluminal (1/s)") # Table 4 (1e-2)
+    kdissoc_r1_n1_tis_norm_l <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, luminal (1/s)") # Table 4 (1e-2)
+    r1_recnumber_tis_norm_a <- fixed(550); label("VEGFR1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r2_recnumber_tis_norm_a <- fixed(350); label("VEGFR2 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    n1_recnumber_tis_norm_a <- fixed(17500); label("NRP1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r1_recnumber_tis_norm_l <- fixed(550); label("VEGFR1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r2_recnumber_tis_norm_l <- fixed(350); label("VEGFR2 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    n1_recnumber_tis_norm_l <- fixed(17500); label("NRP1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r1_recnumber_tis_dis_a <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r2_recnumber_tis_dis_a <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    n1_recnumber_tis_dis_a <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r1_recnumber_tis_dis_l <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    r2_recnumber_tis_dis_l <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    n1_recnumber_tis_dis_l <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    c_v121 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF121 (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
+    c_v165 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF165 (also VEGF165b) (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
     kperm_blood_and_tis_dis <- fixed(4e-07); label("VEGF microvascular permeability, PAD calf-blood (cm/s)") # Table 5 (4.0e-7 cm/s)
     kperm_blood_and_tis_norm <- fixed(4e-08); label("VEGF microvascular permeability, normal-blood (cm/s)") # Table 5 (4.0e-8 cm/s)
     k_lymph <- fixed(0.033333333); label("Lymphatic flow (cm^3/s)") # Suppl. 2 SBML
     kdeg <- fixed(0.000193); label("Interstitial VEGF degradation rate (1/s)") # Suppl. 2 SBML; Table 5 (degradation 1.9e-4 1/s)
     k_int <- fixed(0.00028); label("Abluminal receptor internalization rate (1/s)") # Suppl. 2 SBML
-    k_int_L <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
-    sR <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
-    sR_L <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
-    kc_R1_N1_A <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
-    kc_R1_N1_L <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
-    kon_V165_R1_A <- fixed(30000000); label("V165-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
-    kon_V165_R2_A <- fixed(10000000); label("V165-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
-    kon_V165_N1_A <- fixed(3200000); label("V165-NRP1 association, abluminal (1/M/s)") # Table 4 (3.2e6)
-    kon_V121_R1_A <- fixed(30000000); label("V121-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
-    kon_V121_R2_A <- fixed(10000000); label("V121-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
-    kc_V165N1_R2_A <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
-    kc_V165R2_N1_A <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
-    kon_V165_R1_L <- fixed(30000000); label("V165-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
-    kon_V165_R2_L <- fixed(10000000); label("V165-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
-    kon_V165_N1_L <- fixed(3200000); label("V165-NRP1 association, luminal (1/M/s)") # Table 4 (3.2e6)
-    kon_V121_R1_L <- fixed(30000000); label("V121-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
-    kon_V121_R2_L <- fixed(10000000); label("V121-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
-    kc_V165N1_R2_L <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
-    kc_V165R2_N1_L <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
-    koff_V165_MECM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (ECM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_MPBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (PBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_MEBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (EBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_R1_tis_dis_A <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R2_tis_dis_A <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165_N1_tis_dis_A <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R1_tis_dis_A <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R2_tis_dis_A <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
-    kdissoc_R1_N1_tis_dis_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, abluminal (1/s)") # Table 4 (1e-2)
-    kdissoc_R1_N1_tis_dis_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, luminal (1/s)") # Table 4 (1e-2)
-    koff_V165_R1_tis_dis_L <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R2_tis_dis_L <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165_N1_tis_dis_L <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R1_tis_dis_L <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R2_tis_dis_L <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R1_tis_norm_A <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R2_tis_norm_A <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165_N1_tis_norm_A <- fixed(0.001); label("V165-NRP1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R1_tis_norm_A <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R2_tis_norm_A <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R1_tis_norm_L <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165_R2_tis_norm_L <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165_N1_tis_norm_L <- fixed(0.001); label("V165-NRP1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R1_tis_norm_L <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
-    koff_V121_R2_tis_norm_L <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
-    ratioV165 <- fixed(0.111111); label("VEGF121-to-VEGF165 myocyte secretion ratio (unitless)") # Suppl. 2 SBML; Results (VEGF121 = 10% of total VEGF)
-    Kd_VEGF_a2M <- fixed(4e-06); label("VEGF-a2M dissociation constant (M)") # Table 4 (4.0 uM)
-    koff_VEGF_a2M <- fixed(0.0001); label("VEGF-a2M dissociation rate (1/s)") # Table 4 (1e-4 1/s)
-    c_a2M <- fixed(3.85081766977747e-05); label("alpha-2-macroglobulin and VEGF:a2M clearance (1/s)") # Table 5 (3.9e-5 1/s)
+    k_int_l <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
+    sr <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    sr_l <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    kc_r1_n1_a <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_r1_n1_l <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kon_v165_r1_a <- fixed(30000000); label("V165-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
+    kon_v165_r2_a <- fixed(10000000); label("V165-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
+    kon_v165_n1_a <- fixed(3200000); label("V165-NRP1 association, abluminal (1/M/s)") # Table 4 (3.2e6)
+    kon_v121_r1_a <- fixed(30000000); label("V121-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
+    kon_v121_r2_a <- fixed(10000000); label("V121-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
+    kc_v165n1_r2_a <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_v165r2_n1_a <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
+    kon_v165_r1_l <- fixed(30000000); label("V165-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
+    kon_v165_r2_l <- fixed(10000000); label("V165-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
+    kon_v165_n1_l <- fixed(3200000); label("V165-NRP1 association, luminal (1/M/s)") # Table 4 (3.2e6)
+    kon_v121_r1_l <- fixed(30000000); label("V121-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
+    kon_v121_r2_l <- fixed(10000000); label("V121-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
+    kc_v165n1_r2_l <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_v165r2_n1_l <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
+    koff_v165_mecm <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (ECM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_v165_mpbm <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (PBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_v165_mebm <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (EBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_v165_r1_tis_dis_a <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r2_tis_dis_a <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165_n1_tis_dis_a <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165n1_r2_tis_dis_a <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165r2_n1_tis_dis_a <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r1_tis_dis_a <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r2_tis_dis_a <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    kdissoc_r1_n1_tis_dis_a <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, abluminal (1/s)") # Table 4 (1e-2)
+    kdissoc_r1_n1_tis_dis_l <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, luminal (1/s)") # Table 4 (1e-2)
+    koff_v165_r1_tis_dis_l <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r2_tis_dis_l <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165_n1_tis_dis_l <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165r2_n1_tis_dis_l <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165n1_r2_tis_dis_l <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r1_tis_dis_l <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r2_tis_dis_l <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r1_tis_norm_a <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r2_tis_norm_a <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165_n1_tis_norm_a <- fixed(0.001); label("V165-NRP1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165n1_r2_tis_norm_a <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165r2_n1_tis_norm_a <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r1_tis_norm_a <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r2_tis_norm_a <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r1_tis_norm_l <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165_r2_tis_norm_l <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165_n1_tis_norm_l <- fixed(0.001); label("V165-NRP1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165n1_r2_tis_norm_l <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v165r2_n1_tis_norm_l <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r1_tis_norm_l <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_v121_r2_tis_norm_l <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    ratiov165 <- fixed(0.111111); label("VEGF121-to-VEGF165 myocyte secretion ratio (unitless)") # Suppl. 2 SBML; Results (VEGF121 = 10% of total VEGF)
+    kd_vegf_a2m <- fixed(4e-06); label("VEGF-a2M dissociation constant (M)") # Table 4 (4.0 uM)
+    koff_vegf_a2m <- fixed(0.0001); label("VEGF-a2M dissociation rate (1/s)") # Table 4 (1e-4 1/s)
+    c_a2m <- fixed(3.85081766977747e-05); label("alpha-2-macroglobulin and VEGF:a2M clearance (1/s)") # Table 5 (3.9e-5 1/s)
     ksyn_a2M <- fixed(6.27760296527124e-14); label("alpha-2-macroglobulin synthesis (mol/cm^3/s)") # Suppl. 2 SBML; Table 5 (3.5e10 molecules/cm3/s)
-    Kd_VEGF_a2M_fast <- fixed(4.2e-07); label("VEGF-a2Mfast dissociation constant (M)") # Table 4 (0.42 uM)
-    koff_VEGF_a2M_fast <- fixed(0.0001); label("VEGF-a2Mfast dissociation rate (1/s)") # Table 4 (1e-4 1/s)
+    kd_vegf_a2m_fast <- fixed(4.2e-07); label("VEGF-a2Mfast dissociation constant (M)") # Table 4 (0.42 uM)
+    koff_vegf_a2m_fast <- fixed(0.0001); label("VEGF-a2Mfast dissociation rate (1/s)") # Table 4 (1e-4 1/s)
     ksyn_a2M_fast <- fixed(3.13880148263562e-14); label("Activated alpha-2-macroglobulin synthesis (mol/cm^3/s)") # Table 5 (1.9e10 molecules/cm3/s)
-    c_a2M_fast <- fixed(0.003850817669777); label("Activated a2M and VEGF:a2Mfast clearance (1/s)") # Table 5 (3.9e-3 1/s)
-    koff_sR1_MECM <- fixed(0.01); label("sVEGFR1-GAG (ECM) dissociation (1/s)") # Table 4 (1e-2)
-    koff_sR1_MPBM <- fixed(0.01); label("sVEGFR1-GAG (PBM) dissociation (1/s)") # Table 4 (1e-2)
-    koff_sR1_MEBM <- fixed(0.01); label("sVEGFR1-GAG (EBM) dissociation (1/s)") # Table 4 (1e-2)
-    koff_V165_sR1 <- fixed(0.001); label("VEGF165 (and VEGF165b)-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
-    koff_sR1_N1_tis_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal abluminal (1/s)") # Table 4 (1e-2)
-    koff_sR1_N1_L_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal luminal (1/s)") # Table 4 (1e-2)
-    koff_sR1_N1_L_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD luminal (1/s)") # Table 4 (1e-2)
-    koff_sR1_N1_tis_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD calf (1/s)") # Table 4 (1e-2)
-    kon_sR1_MECM <- fixed(420000); label("sVEGFR1-GAG (ECM) association (1/M/s)") # Table 4 (4.2e5)
-    kon_sR1_MEBM <- fixed(420000); label("sVEGFR1-GAG (EBM) association (1/M/s)") # Table 4 (4.2e5)
-    kon_sR1_MPBM <- fixed(420000); label("sVEGFR1-GAG (PBM) association (1/M/s)") # Table 4 (4.2e5)
-    kon_V165_sR1 <- fixed(30000000); label("VEGF165 (and VEGF165b)-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
-    kon_V121_sR1 <- fixed(30000000); label("VEGF121-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
-    kon_sR1_N1_norm <- fixed(5560000); label("sVEGFR1-NRP1 association, normal abluminal (1/M/s)") # Table 4 (5.6e6)
-    kon_sR1_N1_luminal <- fixed(5560000); label("sVEGFR1-NRP1 association, luminal (1/M/s)") # Table 4 (5.6e6)
-    kon_sR1_N1_dis <- fixed(5560000); label("sVEGFR1-NRP1 association, PAD calf (1/M/s)") # Table 4 (5.6e6)
+    c_a2m_fast <- fixed(0.003850817669777); label("Activated a2M and VEGF:a2Mfast clearance (1/s)") # Table 5 (3.9e-3 1/s)
+    koff_sr1_mecm <- fixed(0.01); label("sVEGFR1-GAG (ECM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_sr1_mpbm <- fixed(0.01); label("sVEGFR1-GAG (PBM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_sr1_mebm <- fixed(0.01); label("sVEGFR1-GAG (EBM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_v165_sr1 <- fixed(0.001); label("VEGF165 (and VEGF165b)-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
+    koff_sr1_n1_tis_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal abluminal (1/s)") # Table 4 (1e-2)
+    koff_sr1_n1_l_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal luminal (1/s)") # Table 4 (1e-2)
+    koff_sr1_n1_l_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD luminal (1/s)") # Table 4 (1e-2)
+    koff_sr1_n1_tis_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD calf (1/s)") # Table 4 (1e-2)
+    kon_sr1_mecm <- fixed(420000); label("sVEGFR1-GAG (ECM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_sr1_mebm <- fixed(420000); label("sVEGFR1-GAG (EBM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_sr1_mpbm <- fixed(420000); label("sVEGFR1-GAG (PBM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_v165_sr1 <- fixed(30000000); label("VEGF165 (and VEGF165b)-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
+    kon_v121_sr1 <- fixed(30000000); label("VEGF121-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
+    kon_sr1_n1_norm <- fixed(5560000); label("sVEGFR1-NRP1 association, normal abluminal (1/M/s)") # Table 4 (5.6e6)
+    kon_sr1_n1_luminal <- fixed(5560000); label("sVEGFR1-NRP1 association, luminal (1/M/s)") # Table 4 (5.6e6)
+    kon_sr1_n1_dis <- fixed(5560000); label("sVEGFR1-NRP1 association, PAD calf (1/M/s)") # Table 4 (5.6e6)
     kdeg_sR1 <- fixed(0.000193); label("sVEGFR1 and VEGF:sVEGFR1 degradation rate (1/s)") # Table 5 (1.9e-4 1/s)
-    c_sR1 <- fixed(5e-06); label("Plasma clearance of sVEGFR1 and VEGF:sVEGFR1 (1/s)") # Table 5 (sVEGFR1 5.0e-6 1/s); Suppl. 2 SBML uses it for the complexes too
-    sR1Secr_normEC <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
-    sR1Secr_disEC <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
-    kperm_blood_and_tis_norm_sR1 <- fixed(1.5e-08); label("sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_sR1 <- fixed(1.5e-07); label("sVEGFR1 permeability, PAD calf-blood (cm/s)") # Suppl. 2 SBML (Table 5 prints 3.0e-7)
-    kperm_blood_and_tis_norm_V165_sR1 <- fixed(1.5e-08); label("VEGF165:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_V165_sR1 <- fixed(1.5e-07); label("VEGF165:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
-    kperm_blood_and_tis_norm_V121_sR1 <- fixed(1.5e-08); label("VEGF121:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_V121_sR1 <- fixed(1.5e-07); label("VEGF121:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
-    factor_disEC_secr <- fixed(1); label("Multiplier on PAD-calf endothelial VEGF secretion (unitless)") # Suppl. 2 SBML
-    koff_V121_sR1 <- fixed(0.001); label("VEGF121-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
-    VEGF165Secr_tis_norm <- fixed(0.018); label("Total VEGF165 (a+b) secretion by normal-tissue myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
-    diseaseCellSurfArea_tis_dis <- fixed(3.464e-05); label("PAD calf myocyte area used for secretion scaling (cm^2)") # Table 2 (3,464 um2)
-    diseasedSA_Vol_tis_dis <- fixed(417); label("PAD calf myocyte surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
-    mL_to_L <- fixed(1000); label("Conversion factor cm3 per L (unitless)") # Suppl. 2 SBML
-    M_to_nM <- fixed(1000000000); label("Conversion factor nM per M (unitless)") # Suppl. 2 SBML
-    M_to_uM <- fixed(1000000); label("Conversion factor uM per M (unitless)") # Suppl. 2 SBML
-    M_to_pM <- fixed(1000000000000); label("Conversion factor pM per M (unitless)") # Suppl. 2 SBML
-    V165bSecretionRatio_Normal <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted in normal tissue (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in normal)
-    V165bSecretionRatio_Disease <- fixed(1); label("VEGF165b fraction of VEGF165 secreted in PAD calf (unitless)") # Suppl. 2 SBML; Conclusions (1 in the disease compartment)
-    VEGF165Secr_EC <- fixed(0.031); label("Total VEGF165 (a+b) secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML; Table 1 header and Methods (0.031 molecules/cell/s)
-    VEGF121Secr_EC <- fixed(0.003444444); label("VEGF121 secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML (0.031 x 1/9)
-    V165bSecretionRatio_Blood <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted by endothelial cells (luminal and abluminal) (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in blood)
+    c_sr1 <- fixed(5e-06); label("Plasma clearance of sVEGFR1 and VEGF:sVEGFR1 (1/s)") # Table 5 (sVEGFR1 5.0e-6 1/s); Suppl. 2 SBML uses it for the complexes too
+    sr1secr_normec <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
+    sr1secr_disec <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
+    kperm_blood_and_tis_norm_sr1 <- fixed(1.5e-08); label("sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_sr1 <- fixed(1.5e-07); label("sVEGFR1 permeability, PAD calf-blood (cm/s)") # Suppl. 2 SBML (Table 5 prints 3.0e-7)
+    kperm_blood_and_tis_norm_v165_sr1 <- fixed(1.5e-08); label("VEGF165:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_v165_sr1 <- fixed(1.5e-07); label("VEGF165:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
+    kperm_blood_and_tis_norm_v121_sr1 <- fixed(1.5e-08); label("VEGF121:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_v121_sr1 <- fixed(1.5e-07); label("VEGF121:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
+    factor_disec_secr <- fixed(1); label("Multiplier on PAD-calf endothelial VEGF secretion (unitless)") # Suppl. 2 SBML
+    koff_v121_sr1 <- fixed(0.001); label("VEGF121-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
+    vegf165secr_tis_norm <- fixed(0.018); label("Total VEGF165 (a+b) secretion by normal-tissue myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
+    diseasecellsurfarea_tis_dis <- fixed(3.464e-05); label("PAD calf myocyte area used for secretion scaling (cm^2)") # Table 2 (3,464 um2)
+    diseasedsa_vol_tis_dis <- fixed(417); label("PAD calf myocyte surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
+    ml_to_l <- fixed(1000); label("Conversion factor cm3 per L (unitless)") # Suppl. 2 SBML
+    m_to_nm <- fixed(1000000000); label("Conversion factor nM per M (unitless)") # Suppl. 2 SBML
+    m_to_um <- fixed(1000000); label("Conversion factor uM per M (unitless)") # Suppl. 2 SBML
+    m_to_pm <- fixed(1000000000000); label("Conversion factor pM per M (unitless)") # Suppl. 2 SBML
+    v165bsecretionratio_normal <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted in normal tissue (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in normal)
+    v165bsecretionratio_disease <- fixed(1); label("VEGF165b fraction of VEGF165 secreted in PAD calf (unitless)") # Suppl. 2 SBML; Conclusions (1 in the disease compartment)
+    vegf165secr_ec <- fixed(0.031); label("Total VEGF165 (a+b) secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML; Table 1 header and Methods (0.031 molecules/cell/s)
+    vegf121secr_ec <- fixed(0.003444444); label("VEGF121 secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML (0.031 x 1/9)
+    v165bsecretionratio_blood <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted by endothelial cells (luminal and abluminal) (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in blood)
   })
 
   model({
@@ -1113,275 +1113,275 @@ Chu_2016_vegf165b_human_qsp <- function() {
     sec_per_hr <- 3600
 
     # Derived constants and assignment rules from the SBML export
-    Interstit_Vol_blood <- (EBM_Vol_blood + PBM_Vol_blood + ECM_Vol_blood)
-    Interstit_Vol_tis_dis <- (EBM_Vol_tis_dis + PBM_Vol_tis_dis + ECM_Vol_tis_dis)
-    Interstit_Vol_tis_norm <- (EBM_Vol_tis_norm + PBM_Vol_tis_norm + ECM_Vol_tis_norm)
-    S_NB <- (VesselSA_Vol_tis_norm * Volume_tis_norm)
-    S_NB_dis <- (VesselSA_Vol_tis_dis * Volume_tis_dis)
-    VEGF121Secr_tis_dis <- (VEGF165Secr_tis_dis * ratioV165)
-    VEGF121Secr_tis_norm <- (VEGF165Secr_tis_norm * ratioV165)
-    VesselSA_Vol_blood_tis_dis <- ((VesselSA_Vol_tis_dis * Volume_tis_dis) / Volume_blood)
-    VesselSA_Vol_blood_tis_norm <- ((VesselSA_Vol_tis_norm * Volume_tis_norm) / Volume_blood)
-    c_V165b <- c_V165
+    Interstit_Vol_blood <- (ebm_vol_blood + pbm_vol_blood + ecm_vol_blood)
+    Interstit_Vol_tis_dis <- (ebm_vol_tis_dis + pbm_vol_tis_dis + ecm_vol_tis_dis)
+    Interstit_Vol_tis_norm <- (ebm_vol_tis_norm + pbm_vol_tis_norm + ecm_vol_tis_norm)
+    S_NB <- (vesselsa_vol_tis_norm * volume_tis_norm)
+    S_NB_dis <- (vesselsa_vol_tis_dis * volume_tis_dis)
+    VEGF121Secr_tis_dis <- (vegf165secr_tis_dis * ratiov165)
+    VEGF121Secr_tis_norm <- (vegf165secr_tis_norm * ratiov165)
+    VesselSA_Vol_blood_tis_dis <- ((vesselsa_vol_tis_dis * volume_tis_dis) / volume_blood)
+    VesselSA_Vol_blood_tis_norm <- ((vesselsa_vol_tis_norm * volume_tis_norm) / volume_blood)
+    c_V165b <- c_v165
     k_int_N1_tis_dis_A <- k_int
-    k_int_N1_tis_dis_L <- k_int_L
+    k_int_N1_tis_dis_L <- k_int_l
     k_int_N1_tis_norm_A <- k_int
-    k_int_N1_tis_norm_L <- k_int_L
+    k_int_N1_tis_norm_L <- k_int_l
     k_int_R1N1_tis_dis_A <- k_int
-    k_int_R1N1_tis_dis_L <- k_int_L
+    k_int_R1N1_tis_dis_L <- k_int_l
     k_int_R1N1_tis_norm_A <- k_int
-    k_int_R1N1_tis_norm_L <- k_int_L
+    k_int_R1N1_tis_norm_L <- k_int_l
     k_int_R1_tis_dis_A <- k_int
-    k_int_R1_tis_dis_L <- k_int_L
+    k_int_R1_tis_dis_L <- k_int_l
     k_int_R1_tis_norm_A <- k_int
-    k_int_R1_tis_norm_L <- k_int_L
+    k_int_R1_tis_norm_L <- k_int_l
     k_int_R2_tis_dis_A <- k_int
-    k_int_R2_tis_dis_L <- k_int_L
+    k_int_R2_tis_dis_L <- k_int_l
     k_int_R2_tis_norm_A <- k_int
-    k_int_R2_tis_norm_L <- k_int_L
+    k_int_R2_tis_norm_L <- k_int_l
     k_int_V121R1N1_tis_dis_A <- k_int
-    k_int_V121R1N1_tis_dis_L <- k_int_L
+    k_int_V121R1N1_tis_dis_L <- k_int_l
     k_int_V121R1N1_tis_norm_A <- k_int
-    k_int_V121R1N1_tis_norm_L <- k_int_L
+    k_int_V121R1N1_tis_norm_L <- k_int_l
     k_int_V121R1_tis_dis_A <- k_int
-    k_int_V121R1_tis_dis_L <- k_int_L
+    k_int_V121R1_tis_dis_L <- k_int_l
     k_int_V121R1_tis_norm_A <- k_int
-    k_int_V121R1_tis_norm_L <- k_int_L
+    k_int_V121R1_tis_norm_L <- k_int_l
     k_int_V121R2_tis_dis_A <- k_int
-    k_int_V121R2_tis_dis_L <- k_int_L
+    k_int_V121R2_tis_dis_L <- k_int_l
     k_int_V121R2_tis_norm_A <- k_int
-    k_int_V121R2_tis_norm_L <- k_int_L
-    k_int_V121sR1N1_L_dis <- k_int_L
-    k_int_V121sR1N1_L_norm <- k_int_L
+    k_int_V121R2_tis_norm_L <- k_int_l
+    k_int_V121sR1N1_L_dis <- k_int_l
+    k_int_V121sR1N1_L_norm <- k_int_l
     k_int_V121sR1N1_tis_dis <- k_int
     k_int_V121sR1N1_tis_dis_A <- k_int
     k_int_V121sR1N1_tis_norm <- k_int
     k_int_V121sR1N1_tis_norm_A <- k_int
     k_int_V165N1_tis_dis_A <- k_int
-    k_int_V165N1_tis_dis_L <- k_int_L
+    k_int_V165N1_tis_dis_L <- k_int_l
     k_int_V165N1_tis_norm_A <- k_int
-    k_int_V165N1_tis_norm_L <- k_int_L
+    k_int_V165N1_tis_norm_L <- k_int_l
     k_int_V165R1_tis_dis_A <- k_int
-    k_int_V165R1_tis_dis_L <- k_int_L
+    k_int_V165R1_tis_dis_L <- k_int_l
     k_int_V165R1_tis_norm_A <- k_int
-    k_int_V165R1_tis_norm_L <- k_int_L
+    k_int_V165R1_tis_norm_L <- k_int_l
     k_int_V165R2N1_tis_dis_A <- k_int
-    k_int_V165R2N1_tis_dis_L <- k_int_L
+    k_int_V165R2N1_tis_dis_L <- k_int_l
     k_int_V165R2N1_tis_norm_A <- k_int
-    k_int_V165R2N1_tis_norm_L <- k_int_L
+    k_int_V165R2N1_tis_norm_L <- k_int_l
     k_int_V165R2_tis_dis_A <- k_int
-    k_int_V165R2_tis_dis_L <- k_int_L
+    k_int_V165R2_tis_dis_L <- k_int_l
     k_int_V165R2_tis_norm_A <- k_int
-    k_int_V165R2_tis_norm_L <- k_int_L
+    k_int_V165R2_tis_norm_L <- k_int_l
     k_int_V165bR1_tis_dis_A <- k_int
     k_int_V165bR1_tis_norm_A <- k_int
     k_int_V165bR2_tis_dis_A <- k_int
     k_int_V165bR2_tis_norm_A <- k_int
-    k_int_sR1N1_L_dis <- k_int_L
-    k_int_sR1N1_L_norm <- k_int_L
+    k_int_sR1N1_L_dis <- k_int_l
+    k_int_sR1N1_L_norm <- k_int_l
     k_int_sR1N1_tis_dis <- k_int
     k_int_sR1N1_tis_dis_A <- k_int
     k_int_sR1N1_tis_norm <- k_int
     k_int_sR1N1_tis_norm_A <- k_int
     k_lymph_dis <- k_lymph
-    k_lymph_from_tis_dis <- ((k_lymph_dis / Volume_tis_dis) / Interstit_Vol_tis_dis)
-    k_lymph_from_tis_norm <- (k_lymph / (Volume_tis_norm * Interstit_Vol_tis_norm))
-    k_lymph_to_blood <- ((k_lymph / Volume_blood) / Interstit_Vol_tis_norm)
-    k_lymph_to_blood_dis <- ((k_lymph_dis / Volume_blood) / Interstit_Vol_tis_dis)
-    kc_R1_N1_tis_dis_A <- (kc_R1_N1_A / VesselSA_Vol_tis_dis)
-    kc_R1_N1_tis_dis_L <- (((kc_R1_N1_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_dis)
-    kc_R1_N1_tis_norm_A <- (kc_R1_N1_A / VesselSA_Vol_tis_norm)
-    kc_R1_N1_tis_norm_L <- (((kc_R1_N1_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_norm)
-    kc_V121R1_N1_tis_dis_A <- (kc_R1_N1_A / VesselSA_Vol_tis_dis)
-    kc_V121R1_N1_tis_norm_A <- (kc_R1_N1_A / VesselSA_Vol_tis_norm)
-    kc_V165N1_R2_tis_dis_A <- (kc_V165N1_R2_A / VesselSA_Vol_tis_dis)
-    kc_V165N1_R2_tis_dis_L <- (((kc_V165N1_R2_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_dis)
-    kc_V165N1_R2_tis_norm_A <- (kc_V165N1_R2_A / VesselSA_Vol_tis_norm)
-    kc_V165N1_R2_tis_norm_L <- (((kc_V165N1_R2_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_norm)
-    kc_V165R2_N1_tis_dis_A <- (kc_V165R2_N1_A / VesselSA_Vol_tis_dis)
-    kc_V165R2_N1_tis_dis_L <- (((kc_V165R2_N1_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_dis)
-    kc_V165R2_N1_tis_norm_A <- (kc_V165R2_N1_A / VesselSA_Vol_tis_norm)
-    kc_V165R2_N1_tis_norm_L <- (((kc_V165R2_N1_L / VesselSA_Vol_blood) * Volume_blood) / Volume_tis_norm)
-    kdissoc_V121_R1_N1_tis_dis_A <- kdissoc_R1_N1_tis_dis_A
-    kdissoc_V121_R1_N1_tis_norm_A <- kdissoc_R1_N1_tis_norm_A
-    koff_V165_MEBM_tis_dis <- koff_V165_MEBM
+    k_lymph_from_tis_dis <- ((k_lymph_dis / volume_tis_dis) / Interstit_Vol_tis_dis)
+    k_lymph_from_tis_norm <- (k_lymph / (volume_tis_norm * Interstit_Vol_tis_norm))
+    k_lymph_to_blood <- ((k_lymph / volume_blood) / Interstit_Vol_tis_norm)
+    k_lymph_to_blood_dis <- ((k_lymph_dis / volume_blood) / Interstit_Vol_tis_dis)
+    kc_R1_N1_tis_dis_A <- (kc_r1_n1_a / vesselsa_vol_tis_dis)
+    kc_R1_N1_tis_dis_L <- (((kc_r1_n1_l / vesselsa_vol_blood) * volume_blood) / volume_tis_dis)
+    kc_R1_N1_tis_norm_A <- (kc_r1_n1_a / vesselsa_vol_tis_norm)
+    kc_R1_N1_tis_norm_L <- (((kc_r1_n1_l / vesselsa_vol_blood) * volume_blood) / volume_tis_norm)
+    kc_V121R1_N1_tis_dis_A <- (kc_r1_n1_a / vesselsa_vol_tis_dis)
+    kc_V121R1_N1_tis_norm_A <- (kc_r1_n1_a / vesselsa_vol_tis_norm)
+    kc_V165N1_R2_tis_dis_A <- (kc_v165n1_r2_a / vesselsa_vol_tis_dis)
+    kc_V165N1_R2_tis_dis_L <- (((kc_v165n1_r2_l / vesselsa_vol_blood) * volume_blood) / volume_tis_dis)
+    kc_V165N1_R2_tis_norm_A <- (kc_v165n1_r2_a / vesselsa_vol_tis_norm)
+    kc_V165N1_R2_tis_norm_L <- (((kc_v165n1_r2_l / vesselsa_vol_blood) * volume_blood) / volume_tis_norm)
+    kc_V165R2_N1_tis_dis_A <- (kc_v165r2_n1_a / vesselsa_vol_tis_dis)
+    kc_V165R2_N1_tis_dis_L <- (((kc_v165r2_n1_l / vesselsa_vol_blood) * volume_blood) / volume_tis_dis)
+    kc_V165R2_N1_tis_norm_A <- (kc_v165r2_n1_a / vesselsa_vol_tis_norm)
+    kc_V165R2_N1_tis_norm_L <- (((kc_v165r2_n1_l / vesselsa_vol_blood) * volume_blood) / volume_tis_norm)
+    kdissoc_V121_R1_N1_tis_dis_A <- kdissoc_r1_n1_tis_dis_a
+    kdissoc_V121_R1_N1_tis_norm_A <- kdissoc_r1_n1_tis_norm_a
+    koff_V165_MEBM_tis_dis <- koff_v165_mebm
     koff_Diseased_V165b_MEBM <- koff_V165_MEBM_tis_dis
-    koff_V165_MECM_tis_dis <- koff_V165_MECM
+    koff_V165_MECM_tis_dis <- koff_v165_mecm
     koff_Diseased_V165b_MECM <- koff_V165_MECM_tis_dis
-    koff_V165_MPBM_tis_dis <- koff_V165_MPBM
+    koff_V165_MPBM_tis_dis <- koff_v165_mpbm
     koff_Diseased_V165b_MPBM <- koff_V165_MPBM_tis_dis
-    koff_Diseased_V165b_R1 <- koff_V165_R1_tis_dis_A
-    koff_Diseased_V165b_R2 <- koff_V165_R2_tis_dis_A
-    koff_Diseased_V165b_sR1 <- koff_V165_sR1
-    koff_V165_MEBM_tis_norm <- koff_V165_MEBM
+    koff_Diseased_V165b_R1 <- koff_v165_r1_tis_dis_a
+    koff_Diseased_V165b_R2 <- koff_v165_r2_tis_dis_a
+    koff_Diseased_V165b_sR1 <- koff_v165_sr1
+    koff_V165_MEBM_tis_norm <- koff_v165_mebm
     koff_Normal_V165b_MEBM <- koff_V165_MEBM_tis_norm
-    koff_V165_MECM_tis_norm <- koff_V165_MECM
+    koff_V165_MECM_tis_norm <- koff_v165_mecm
     koff_Normal_V165b_MECM <- koff_V165_MECM_tis_norm
-    koff_V165_MPBM_tis_norm <- koff_V165_MPBM
+    koff_V165_MPBM_tis_norm <- koff_v165_mpbm
     koff_Normal_V165b_MPBM <- koff_V165_MPBM_tis_norm
-    koff_Normal_V165b_R1 <- koff_V165_R1_tis_norm_A
-    koff_Normal_V165b_R2 <- koff_V165_R2_tis_norm_A
-    koff_Normal_V165b_sR1 <- koff_V165_sR1
-    koff_V165b_R1_tis_dis_L <- koff_V165_R1_tis_dis_L
-    koff_V165b_R1_tis_norm_L <- koff_V165_R1_tis_norm_L
-    koff_V165b_R2_tis_dis_L <- koff_V165_R2_tis_dis_L
-    koff_V165b_R2_tis_norm_L <- koff_V165_R2_tis_norm_L
-    koff_V165b_sR1 <- koff_V165_sR1
-    kon_V165_MEBM_tis_dis <- (((koff_V165_MEBM / ECM_Kd_tis_dis) * mL_to_L) / Interstit_Vol_tis_dis)
+    koff_Normal_V165b_R1 <- koff_v165_r1_tis_norm_a
+    koff_Normal_V165b_R2 <- koff_v165_r2_tis_norm_a
+    koff_Normal_V165b_sR1 <- koff_v165_sr1
+    koff_V165b_R1_tis_dis_L <- koff_v165_r1_tis_dis_l
+    koff_V165b_R1_tis_norm_L <- koff_v165_r1_tis_norm_l
+    koff_V165b_R2_tis_dis_L <- koff_v165_r2_tis_dis_l
+    koff_V165b_R2_tis_norm_L <- koff_v165_r2_tis_norm_l
+    koff_V165b_sR1 <- koff_v165_sr1
+    kon_V165_MEBM_tis_dis <- (((koff_v165_mebm / ecm_kd_tis_dis) * ml_to_l) / Interstit_Vol_tis_dis)
     kon_Diseased_V165b_MEBM <- kon_V165_MEBM_tis_dis
-    kon_V165_MECM_tis_dis <- (((koff_V165_MECM / ECM_Kd_tis_dis) * 1000) / Interstit_Vol_tis_dis)
+    kon_V165_MECM_tis_dis <- (((koff_v165_mecm / ecm_kd_tis_dis) * 1000) / Interstit_Vol_tis_dis)
     kon_Diseased_V165b_MECM <- kon_V165_MECM_tis_dis
-    kon_V165_MPBM_tis_dis <- (((koff_V165_MPBM / ECM_Kd_tis_dis) * 1000) / Interstit_Vol_tis_dis)
+    kon_V165_MPBM_tis_dis <- (((koff_v165_mpbm / ecm_kd_tis_dis) * 1000) / Interstit_Vol_tis_dis)
     kon_Diseased_V165b_MPBM <- kon_V165_MPBM_tis_dis
-    kon_Diseased_V165b_R1 <- ((kon_V165_R1_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_Diseased_V165b_R2 <- ((kon_V165_R2_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_Diseased_V165b_sR1 <- ((kon_V165_sR1 * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V165_MEBM_tis_norm <- (((koff_V165_MEBM / ECM_Kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
+    kon_Diseased_V165b_R1 <- ((kon_v165_r1_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_Diseased_V165b_R2 <- ((kon_v165_r2_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_Diseased_V165b_sR1 <- ((kon_v165_sr1 * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V165_MEBM_tis_norm <- (((koff_v165_mebm / ecm_kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_MEBM <- kon_V165_MEBM_tis_norm
-    kon_V165_MECM_tis_norm <- (((koff_V165_MECM / ECM_Kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
+    kon_V165_MECM_tis_norm <- (((koff_v165_mecm / ecm_kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_MECM <- kon_V165_MECM_tis_norm
-    kon_V165_MPBM_tis_norm <- (((koff_V165_MPBM / ECM_Kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
+    kon_V165_MPBM_tis_norm <- (((koff_v165_mpbm / ecm_kd_tis_norm) * 1000) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_MPBM <- kon_V165_MPBM_tis_norm
-    kon_V165_R1_tis_norm_A <- ((kon_V165_R1_A * mL_to_L) / Interstit_Vol_tis_norm)
+    kon_V165_R1_tis_norm_A <- ((kon_v165_r1_a * ml_to_l) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_R1 <- kon_V165_R1_tis_norm_A
-    kon_V165_R2_tis_norm_A <- ((kon_V165_R2_A * mL_to_L) / Interstit_Vol_tis_norm)
+    kon_V165_R2_tis_norm_A <- ((kon_v165_r2_a * ml_to_l) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_R2 <- kon_V165_R2_tis_norm_A
-    kon_V165_sR1_tis_norm <- ((kon_V165_sR1 * mL_to_L) / Interstit_Vol_tis_norm)
+    kon_V165_sR1_tis_norm <- ((kon_v165_sr1 * ml_to_l) / Interstit_Vol_tis_norm)
     kon_Normal_V165b_sR1 <- kon_V165_sR1_tis_norm
-    kon_V121_R1_tis_dis_A <- ((kon_V121_R1_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V121_R1_tis_dis_L <- ((kon_V121_R1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V121_R1_tis_norm_A <- ((kon_V121_R1_A * mL_to_L) / Interstit_Vol_tis_norm)
-    kon_V121_R1_tis_norm_L <- ((kon_V121_R1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V121_R2_tis_dis_A <- ((kon_V121_R2_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V121_R2_tis_dis_L <- ((kon_V121_R2_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V121_R2_tis_norm_A <- ((kon_V121_R2_A * mL_to_L) / Interstit_Vol_tis_norm)
-    kon_V121_R2_tis_norm_L <- ((kon_V121_R2_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V121_sR1_blood <- ((kon_V121_sR1 * mL_to_L) / Interstit_Vol_blood)
-    kon_V121_sR1_tis_dis <- ((kon_V121_sR1 * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V121_sR1_tis_norm <- ((kon_V121_sR1 * mL_to_L) / Interstit_Vol_tis_norm)
-    kon_V165_N1_tis_dis_A <- ((kon_V165_N1_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V165_N1_tis_dis_L <- ((kon_V165_N1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_N1_tis_norm_A <- ((kon_V165_N1_A * mL_to_L) / Interstit_Vol_tis_norm)
-    kon_V165_N1_tis_norm_L <- ((kon_V165_N1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_R1_tis_dis_A <- ((kon_V165_R1_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V165_R1_tis_dis_L <- ((kon_V165_R1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_R1_tis_norm_L <- ((kon_V165_R1_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_R2_tis_dis_A <- ((kon_V165_R2_A * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_V165_R2_tis_dis_L <- ((kon_V165_R2_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_R2_tis_norm_L <- ((kon_V165_R2_L * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_sR1_blood <- ((kon_V165_sR1 * mL_to_L) / Interstit_Vol_blood)
-    kon_V165_sR1_tis_dis <- ((kon_V165_sR1 * mL_to_L) / Interstit_Vol_tis_dis)
+    kon_V121_R1_tis_dis_A <- ((kon_v121_r1_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V121_R1_tis_dis_L <- ((kon_v121_r1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V121_R1_tis_norm_A <- ((kon_v121_r1_a * ml_to_l) / Interstit_Vol_tis_norm)
+    kon_V121_R1_tis_norm_L <- ((kon_v121_r1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V121_R2_tis_dis_A <- ((kon_v121_r2_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V121_R2_tis_dis_L <- ((kon_v121_r2_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V121_R2_tis_norm_A <- ((kon_v121_r2_a * ml_to_l) / Interstit_Vol_tis_norm)
+    kon_V121_R2_tis_norm_L <- ((kon_v121_r2_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V121_sR1_blood <- ((kon_v121_sr1 * ml_to_l) / Interstit_Vol_blood)
+    kon_V121_sR1_tis_dis <- ((kon_v121_sr1 * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V121_sR1_tis_norm <- ((kon_v121_sr1 * ml_to_l) / Interstit_Vol_tis_norm)
+    kon_V165_N1_tis_dis_A <- ((kon_v165_n1_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V165_N1_tis_dis_L <- ((kon_v165_n1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_N1_tis_norm_A <- ((kon_v165_n1_a * ml_to_l) / Interstit_Vol_tis_norm)
+    kon_V165_N1_tis_norm_L <- ((kon_v165_n1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_R1_tis_dis_A <- ((kon_v165_r1_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V165_R1_tis_dis_L <- ((kon_v165_r1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_R1_tis_norm_L <- ((kon_v165_r1_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_R2_tis_dis_A <- ((kon_v165_r2_a * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_V165_R2_tis_dis_L <- ((kon_v165_r2_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_R2_tis_norm_L <- ((kon_v165_r2_l * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_sR1_blood <- ((kon_v165_sr1 * ml_to_l) / Interstit_Vol_blood)
+    kon_V165_sR1_tis_dis <- ((kon_v165_sr1 * ml_to_l) / Interstit_Vol_tis_dis)
     kon_V165b_R1_tis_dis_L <- kon_V165_R1_tis_dis_L
     kon_V165b_R1_tis_norm_L <- kon_V165_R1_tis_norm_L
     kon_V165b_R2_tis_dis_L <- kon_V165_R2_tis_dis_L
     kon_V165b_R2_tis_norm_L <- kon_V165_R2_tis_norm_L
     kon_V165b_sR1_blood <- kon_V165_sR1_blood
-    kon_VEGF_a2M <- (((koff_VEGF_a2M / Kd_VEGF_a2M) * 1000) / Interstit_Vol_blood)
-    kon_VEGF_a2M_fast <- (((koff_VEGF_a2M_fast / Kd_VEGF_a2M_fast) * 1000) / Interstit_Vol_blood)
-    kon_sR1_MEBM_tis_dis <- ((kon_sR1_MEBM * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_sR1_MEBM_tis_norm <- ((kon_sR1_MEBM * 1000) / Interstit_Vol_tis_norm)
-    kon_sR1_MECM_tis_dis <- ((kon_sR1_MECM * 1000) / Interstit_Vol_tis_dis)
-    kon_sR1_MECM_tis_norm <- ((kon_sR1_MECM * 1000) / Interstit_Vol_tis_norm)
-    kon_sR1_MPBM_tis_dis <- ((kon_sR1_MPBM * 1000) / Interstit_Vol_tis_dis)
-    kon_sR1_MPBM_tis_norm <- ((kon_sR1_MPBM * 1000) / Interstit_Vol_tis_norm)
-    kon_sR1_N1_L_dis <- ((kon_sR1_N1_luminal * mL_to_L) / Interstit_Vol_blood)
-    kon_sR1_N1_L_norm <- ((kon_sR1_N1_luminal * 1000) / Interstit_Vol_blood)
-    kon_sR1_N1_tis_dis <- ((kon_sR1_N1_dis * mL_to_L) / Interstit_Vol_tis_dis)
-    kon_sR1_N1_tis_norm <- ((kon_sR1_N1_norm * 1000) / Interstit_Vol_tis_norm)
-    kpermeability_V121_blood_tis_dis <- ((kperm_blood_and_tis_dis * VesselSA_Vol_tis_dis) / Interstit_Vol_blood)
-    kpermeability_V121_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / Volume_plasma)
-    kpermeability_V121_blood_tis_norm <- ((kperm_blood_and_tis_norm * VesselSA_Vol_tis_norm) / Interstit_Vol_blood)
-    kpermeability_V121_blood_tis_norm_prime <- ((kperm_blood_and_tis_norm * S_NB) / Volume_plasma)
-    kpermeability_V121_tis_dis_blood <- ((kperm_blood_and_tis_dis * VesselSA_Vol_tis_dis) / Interstit_Vol_tis_dis)
-    kpermeability_V121_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / Volume_blood) / Interstit_Vol_tis_dis)
-    kpermeability_V121_tis_norm_blood <- ((kperm_blood_and_tis_norm * VesselSA_Vol_tis_norm) / Interstit_Vol_tis_norm)
-    kpermeability_V121_tis_norm_blood_prime <- (((kperm_blood_and_tis_norm * S_NB) / Volume_blood) / Interstit_Vol_tis_norm)
-    kpermeability_V165_blood_tis_dis <- ((kperm_blood_and_tis_dis * VesselSA_Vol_tis_dis) / Interstit_Vol_blood)
-    kpermeability_V165_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / Volume_plasma)
-    kpermeability_V165_blood_tis_norm <- ((kperm_blood_and_tis_norm * VesselSA_Vol_tis_norm) / Interstit_Vol_blood)
-    kpermeability_V165_blood_tis_norm_prime <- ((kperm_blood_and_tis_norm * S_NB) / Volume_plasma)
-    kpermeability_V165_tis_dis_blood <- ((kperm_blood_and_tis_dis * VesselSA_Vol_tis_dis) / Interstit_Vol_tis_dis)
-    kpermeability_V165_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / Volume_blood) / Interstit_Vol_tis_dis)
-    kpermeability_V165_tis_norm_blood <- ((kperm_blood_and_tis_norm * VesselSA_Vol_tis_norm) / Interstit_Vol_tis_norm)
-    kpermeability_V165_tis_norm_blood_prime <- (((kperm_blood_and_tis_norm * S_NB) / Volume_blood) / Interstit_Vol_tis_norm)
+    kon_VEGF_a2M <- (((koff_vegf_a2m / kd_vegf_a2m) * 1000) / Interstit_Vol_blood)
+    kon_VEGF_a2M_fast <- (((koff_vegf_a2m_fast / kd_vegf_a2m_fast) * 1000) / Interstit_Vol_blood)
+    kon_sR1_MEBM_tis_dis <- ((kon_sr1_mebm * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_sR1_MEBM_tis_norm <- ((kon_sr1_mebm * 1000) / Interstit_Vol_tis_norm)
+    kon_sR1_MECM_tis_dis <- ((kon_sr1_mecm * 1000) / Interstit_Vol_tis_dis)
+    kon_sR1_MECM_tis_norm <- ((kon_sr1_mecm * 1000) / Interstit_Vol_tis_norm)
+    kon_sR1_MPBM_tis_dis <- ((kon_sr1_mpbm * 1000) / Interstit_Vol_tis_dis)
+    kon_sR1_MPBM_tis_norm <- ((kon_sr1_mpbm * 1000) / Interstit_Vol_tis_norm)
+    kon_sR1_N1_L_dis <- ((kon_sr1_n1_luminal * ml_to_l) / Interstit_Vol_blood)
+    kon_sR1_N1_L_norm <- ((kon_sr1_n1_luminal * 1000) / Interstit_Vol_blood)
+    kon_sR1_N1_tis_dis <- ((kon_sr1_n1_dis * ml_to_l) / Interstit_Vol_tis_dis)
+    kon_sR1_N1_tis_norm <- ((kon_sr1_n1_norm * 1000) / Interstit_Vol_tis_norm)
+    kpermeability_V121_blood_tis_dis <- ((kperm_blood_and_tis_dis * vesselsa_vol_tis_dis) / Interstit_Vol_blood)
+    kpermeability_V121_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / volume_plasma)
+    kpermeability_V121_blood_tis_norm <- ((kperm_blood_and_tis_norm * vesselsa_vol_tis_norm) / Interstit_Vol_blood)
+    kpermeability_V121_blood_tis_norm_prime <- ((kperm_blood_and_tis_norm * S_NB) / volume_plasma)
+    kpermeability_V121_tis_dis_blood <- ((kperm_blood_and_tis_dis * vesselsa_vol_tis_dis) / Interstit_Vol_tis_dis)
+    kpermeability_V121_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / volume_blood) / Interstit_Vol_tis_dis)
+    kpermeability_V121_tis_norm_blood <- ((kperm_blood_and_tis_norm * vesselsa_vol_tis_norm) / Interstit_Vol_tis_norm)
+    kpermeability_V121_tis_norm_blood_prime <- (((kperm_blood_and_tis_norm * S_NB) / volume_blood) / Interstit_Vol_tis_norm)
+    kpermeability_V165_blood_tis_dis <- ((kperm_blood_and_tis_dis * vesselsa_vol_tis_dis) / Interstit_Vol_blood)
+    kpermeability_V165_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / volume_plasma)
+    kpermeability_V165_blood_tis_norm <- ((kperm_blood_and_tis_norm * vesselsa_vol_tis_norm) / Interstit_Vol_blood)
+    kpermeability_V165_blood_tis_norm_prime <- ((kperm_blood_and_tis_norm * S_NB) / volume_plasma)
+    kpermeability_V165_tis_dis_blood <- ((kperm_blood_and_tis_dis * vesselsa_vol_tis_dis) / Interstit_Vol_tis_dis)
+    kpermeability_V165_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / volume_blood) / Interstit_Vol_tis_dis)
+    kpermeability_V165_tis_norm_blood <- ((kperm_blood_and_tis_norm * vesselsa_vol_tis_norm) / Interstit_Vol_tis_norm)
+    kpermeability_V165_tis_norm_blood_prime <- (((kperm_blood_and_tis_norm * S_NB) / volume_blood) / Interstit_Vol_tis_norm)
     kpermeability_V165b_blood_tis_dis <- kpermeability_V165_blood_tis_dis
-    kpermeability_V165b_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / Volume_plasma)
+    kpermeability_V165b_blood_tis_dis_prime <- ((kperm_blood_and_tis_dis * S_NB_dis) / volume_plasma)
     kpermeability_V165b_blood_tis_norm <- kpermeability_V165_blood_tis_norm
     kpermeability_V165b_blood_tis_norm_prime <- kpermeability_V165_blood_tis_norm_prime
     kpermeability_V165b_tis_dis_blood <- kpermeability_V165_tis_dis_blood
-    kpermeability_V165b_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / Volume_blood) / Interstit_Vol_tis_dis)
+    kpermeability_V165b_tis_dis_blood_prime <- (((kperm_blood_and_tis_dis * S_NB_dis) / volume_blood) / Interstit_Vol_tis_dis)
     kpermeability_V165b_tis_norm_blood <- kpermeability_V165_tis_norm_blood
     kpermeability_V165b_tis_norm_blood_prime <- kpermeability_V165_tis_norm_blood_prime
-    kpermeability_dis_from_blood_V121_sR1 <- ((kperm_blood_and_tis_dis_V121_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_blood)
-    kpermeability_dis_from_blood_V165_sR1 <- ((kperm_blood_and_tis_dis_V165_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_blood)
+    kpermeability_dis_from_blood_V121_sR1 <- ((kperm_blood_and_tis_dis_v121_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_blood)
+    kpermeability_dis_from_blood_V165_sR1 <- ((kperm_blood_and_tis_dis_v165_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_blood)
     kpermeability_dis_from_blood_V165b_sR1 <- kpermeability_dis_from_blood_V165_sR1
-    kpermeability_dis_from_blood_sR1 <- ((kperm_blood_and_tis_dis_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_blood)
-    kpermeability_dis_to_blood_V121_sR1 <- ((kperm_blood_and_tis_dis_V121_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_tis_dis)
-    kpermeability_dis_to_blood_V165_sR1 <- ((kperm_blood_and_tis_dis_V165_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_tis_dis)
+    kpermeability_dis_from_blood_sR1 <- ((kperm_blood_and_tis_dis_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_blood)
+    kpermeability_dis_to_blood_V121_sR1 <- ((kperm_blood_and_tis_dis_v121_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_tis_dis)
+    kpermeability_dis_to_blood_V165_sR1 <- ((kperm_blood_and_tis_dis_v165_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_tis_dis)
     kpermeability_dis_to_blood_V165b_sR1 <- kpermeability_dis_to_blood_V165_sR1
-    kpermeability_dis_to_blood_sR1 <- ((kperm_blood_and_tis_dis_sR1 * VesselSA_Vol_tis_dis) / Interstit_Vol_tis_dis)
-    kpermeability_norm_from_blood_V121_sR1 <- ((kperm_blood_and_tis_norm_V121_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_blood)
-    kpermeability_norm_from_blood_V165_sR1 <- ((kperm_blood_and_tis_norm_V165_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_blood)
+    kpermeability_dis_to_blood_sR1 <- ((kperm_blood_and_tis_dis_sr1 * vesselsa_vol_tis_dis) / Interstit_Vol_tis_dis)
+    kpermeability_norm_from_blood_V121_sR1 <- ((kperm_blood_and_tis_norm_v121_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_blood)
+    kpermeability_norm_from_blood_V165_sR1 <- ((kperm_blood_and_tis_norm_v165_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_blood)
     kpermeability_norm_from_blood_V165b_sR1 <- kpermeability_norm_from_blood_V165_sR1
-    kpermeability_norm_from_blood_sR1 <- ((kperm_blood_and_tis_norm_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_blood)
-    kpermeability_norm_to_blood_V121_sR1 <- ((kperm_blood_and_tis_norm_V121_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_tis_norm)
-    kpermeability_norm_to_blood_V165_sR1 <- ((kperm_blood_and_tis_norm_V165_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_tis_norm)
+    kpermeability_norm_from_blood_sR1 <- ((kperm_blood_and_tis_norm_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_blood)
+    kpermeability_norm_to_blood_V121_sR1 <- ((kperm_blood_and_tis_norm_v121_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_tis_norm)
+    kpermeability_norm_to_blood_V165_sR1 <- ((kperm_blood_and_tis_norm_v165_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_tis_norm)
     kpermeability_norm_to_blood_V165b_sR1 <- kpermeability_norm_to_blood_V165_sR1
-    kpermeability_norm_to_blood_sR1 <- ((kperm_blood_and_tis_norm_sR1 * VesselSA_Vol_tis_norm) / Interstit_Vol_tis_norm)
-    qV121_abluminal_disEC <- ((((VEGF121Secr_EC * factor_disEC_secr) / Avogadro) / VesselCellSurfArea_tis_dis) * VesselSA_Vol_tis_dis)
-    qV121_abluminal_normEC <- (((VEGF121Secr_EC / Avogadro) / VesselCellSurfArea_tis_norm) * VesselSA_Vol_tis_norm)
-    qV121_luminal_disEC <- (((VEGF121Secr_EC / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_dis)
-    qV121_luminal_normEC <- (((VEGF121Secr_EC / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_norm)
-    qV121_tis_dis <- (((VEGF121Secr_tis_dis / Avogadro) / diseaseCellSurfArea_tis_dis) * diseasedSA_Vol_tis_dis)
-    qV121_tis_norm <- (((VEGF121Secr_tis_norm / Avogadro) / FiberCellSurfArea_tis_norm) * FiberSA_Vol_tis_norm)
-    qV165_abluminal_disEC <- (((((1 - V165bSecretionRatio_Blood) * VEGF165Secr_EC * factor_disEC_secr) / Avogadro) / VesselCellSurfArea_tis_dis) * VesselSA_Vol_tis_dis)
-    qV165_abluminal_normEC <- (((((1 - V165bSecretionRatio_Blood) * VEGF165Secr_EC) / Avogadro) / VesselCellSurfArea_tis_norm) * VesselSA_Vol_tis_norm)
-    qV165_luminal_disEC <- (((((1 - V165bSecretionRatio_Blood) * VEGF165Secr_EC) / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_dis)
-    qV165_luminal_normEC <- (((((1 - V165bSecretionRatio_Blood) * VEGF165Secr_EC) / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_norm)
-    qV165_tis_dis <- (((((1 - V165bSecretionRatio_Disease) * VEGF165Secr_tis_dis) / Avogadro) / diseaseCellSurfArea_tis_dis) * diseasedSA_Vol_tis_dis)
-    qV165_tis_norm <- (((((1 - V165bSecretionRatio_Normal) * VEGF165Secr_tis_norm) / Avogadro) / FiberCellSurfArea_tis_norm) * FiberSA_Vol_tis_norm)
-    qV165b_abluminal_disEC <- ((((V165bSecretionRatio_Blood * VEGF165Secr_EC * factor_disEC_secr) / Avogadro) / VesselCellSurfArea_tis_dis) * VesselSA_Vol_tis_dis)
-    qV165b_abluminal_normEC <- ((((V165bSecretionRatio_Blood * VEGF165Secr_EC) / Avogadro) / VesselCellSurfArea_tis_norm) * VesselSA_Vol_tis_norm)
-    qV165b_luminal_disEC <- ((((V165bSecretionRatio_Blood * VEGF165Secr_EC * factor_disEC_secr) / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_dis)
-    qV165b_luminal_normEC <- ((((V165bSecretionRatio_Blood * VEGF165Secr_EC) / Avogadro) / VesselCellSurfArea_blood) * VesselSA_Vol_blood_tis_norm)
-    qV165b_tis_dis <- ((((V165bSecretionRatio_Disease * VEGF165Secr_tis_dis) / Avogadro) / diseaseCellSurfArea_tis_dis) * diseasedSA_Vol_tis_dis)
-    qV165b_tis_norm <- ((((V165bSecretionRatio_Normal * VEGF165Secr_tis_norm) / Avogadro) / FiberCellSurfArea_tis_norm) * FiberSA_Vol_tis_norm)
-    qsR1_abluminal_disEC <- (sR1Secr_disEC * VesselSA_Vol_tis_dis * 1e-9)
-    qsR1_abluminal_normEC <- (sR1Secr_normEC * VesselSA_Vol_tis_norm * 1e-9)
-    qsR1_luminal_disEC <- (sR1Secr_disEC * VesselSA_Vol_blood_tis_dis * 1e-9)
-    qsR1_luminal_normEC <- (sR1Secr_normEC * VesselSA_Vol_blood_tis_norm * 1e-9)
-    sR_N1_tis_dis_A <- ((((sR * N1_recnumber_tis_dis_A) / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    sR_N1_tis_dis_L <- ((((sR_L * N1_recnumber_tis_dis_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_N1_tis_norm_A <- ((((sR * N1_recnumber_tis_norm_A) / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    sR_N1_tis_norm_L <- ((((sR_L * N1_recnumber_tis_norm_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
-    sR_R1_tis_dis_A <- ((((sR * R1_recnumber_tis_dis_A) / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    sR_R1_tis_dis_L <- ((((sR_L * R1_recnumber_tis_dis_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_R1_tis_norm_A <- ((((sR * R1_recnumber_tis_norm_A) / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    sR_R1_tis_norm_L <- ((((sR_L * R1_recnumber_tis_norm_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
-    sR_R2_tis_dis_A <- ((((sR * R2_recnumber_tis_dis_A) / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    sR_R2_tis_dis_L <- ((((sR_L * R2_recnumber_tis_dis_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    sR_R2_tis_norm_A <- ((((sR * R2_recnumber_tis_norm_A) / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    sR_R2_tis_norm_L <- ((((sR_L * R2_recnumber_tis_norm_L) / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
+    kpermeability_norm_to_blood_sR1 <- ((kperm_blood_and_tis_norm_sr1 * vesselsa_vol_tis_norm) / Interstit_Vol_tis_norm)
+    qV121_abluminal_disEC <- ((((vegf121secr_ec * factor_disec_secr) / avogadro) / vesselcellsurfarea_tis_dis) * vesselsa_vol_tis_dis)
+    qV121_abluminal_normEC <- (((vegf121secr_ec / avogadro) / vesselcellsurfarea_tis_norm) * vesselsa_vol_tis_norm)
+    qV121_luminal_disEC <- (((vegf121secr_ec / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_dis)
+    qV121_luminal_normEC <- (((vegf121secr_ec / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_norm)
+    qV121_tis_dis <- (((VEGF121Secr_tis_dis / avogadro) / diseasecellsurfarea_tis_dis) * diseasedsa_vol_tis_dis)
+    qV121_tis_norm <- (((VEGF121Secr_tis_norm / avogadro) / fibercellsurfarea_tis_norm) * fibersa_vol_tis_norm)
+    qV165_abluminal_disEC <- (((((1 - v165bsecretionratio_blood) * vegf165secr_ec * factor_disec_secr) / avogadro) / vesselcellsurfarea_tis_dis) * vesselsa_vol_tis_dis)
+    qV165_abluminal_normEC <- (((((1 - v165bsecretionratio_blood) * vegf165secr_ec) / avogadro) / vesselcellsurfarea_tis_norm) * vesselsa_vol_tis_norm)
+    qV165_luminal_disEC <- (((((1 - v165bsecretionratio_blood) * vegf165secr_ec) / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_dis)
+    qV165_luminal_normEC <- (((((1 - v165bsecretionratio_blood) * vegf165secr_ec) / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_norm)
+    qV165_tis_dis <- (((((1 - v165bsecretionratio_disease) * vegf165secr_tis_dis) / avogadro) / diseasecellsurfarea_tis_dis) * diseasedsa_vol_tis_dis)
+    qV165_tis_norm <- (((((1 - v165bsecretionratio_normal) * vegf165secr_tis_norm) / avogadro) / fibercellsurfarea_tis_norm) * fibersa_vol_tis_norm)
+    qV165b_abluminal_disEC <- ((((v165bsecretionratio_blood * vegf165secr_ec * factor_disec_secr) / avogadro) / vesselcellsurfarea_tis_dis) * vesselsa_vol_tis_dis)
+    qV165b_abluminal_normEC <- ((((v165bsecretionratio_blood * vegf165secr_ec) / avogadro) / vesselcellsurfarea_tis_norm) * vesselsa_vol_tis_norm)
+    qV165b_luminal_disEC <- ((((v165bsecretionratio_blood * vegf165secr_ec * factor_disec_secr) / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_dis)
+    qV165b_luminal_normEC <- ((((v165bsecretionratio_blood * vegf165secr_ec) / avogadro) / vesselcellsurfarea_blood) * VesselSA_Vol_blood_tis_norm)
+    qV165b_tis_dis <- ((((v165bsecretionratio_disease * vegf165secr_tis_dis) / avogadro) / diseasecellsurfarea_tis_dis) * diseasedsa_vol_tis_dis)
+    qV165b_tis_norm <- ((((v165bsecretionratio_normal * vegf165secr_tis_norm) / avogadro) / fibercellsurfarea_tis_norm) * fibersa_vol_tis_norm)
+    qsR1_abluminal_disEC <- (sr1secr_disec * vesselsa_vol_tis_dis * 1e-9)
+    qsR1_abluminal_normEC <- (sr1secr_normec * vesselsa_vol_tis_norm * 1e-9)
+    qsR1_luminal_disEC <- (sr1secr_disec * VesselSA_Vol_blood_tis_dis * 1e-9)
+    qsR1_luminal_normEC <- (sr1secr_normec * VesselSA_Vol_blood_tis_norm * 1e-9)
+    sR_N1_tis_dis_A <- ((((sr * n1_recnumber_tis_dis_a) / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    sR_N1_tis_dis_L <- ((((sr_l * n1_recnumber_tis_dis_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_N1_tis_norm_A <- ((((sr * n1_recnumber_tis_norm_a) / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    sR_N1_tis_norm_L <- ((((sr_l * n1_recnumber_tis_norm_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    sR_R1_tis_dis_A <- ((((sr * r1_recnumber_tis_dis_a) / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    sR_R1_tis_dis_L <- ((((sr_l * r1_recnumber_tis_dis_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_R1_tis_norm_A <- ((((sr * r1_recnumber_tis_norm_a) / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    sR_R1_tis_norm_L <- ((((sr_l * r1_recnumber_tis_norm_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    sR_R2_tis_dis_A <- ((((sr * r2_recnumber_tis_dis_a) / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    sR_R2_tis_dis_L <- ((((sr_l * r2_recnumber_tis_dis_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    sR_R2_tis_norm_A <- ((((sr * r2_recnumber_tis_norm_a) / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    sR_R2_tis_norm_L <- ((((sr_l * r2_recnumber_tis_norm_l) / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
 
     # Initial receptor and GAG binding-site amounts (mol/cm3 of compartment)
-    bld_R1_L_norm(0) <- (((R1_recnumber_tis_norm_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
-    bld_N1_L_norm(0) <- (((N1_recnumber_tis_norm_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
-    nrm_R1(0) <- (((R1_recnumber_tis_norm_A / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    nrm_N1(0) <- (((N1_recnumber_tis_norm_A / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    nrm_R2(0) <- (((R2_recnumber_tis_norm_A / VesselCellSurfArea_tis_norm) / Avogadro) * VesselSA_Vol_tis_norm)
-    bld_R2_L_norm(0) <- (((R2_recnumber_tis_norm_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_norm)
-    dis_MECM(0) <- ((ECM_conc_tis_dis * ECM_Vol_tis_dis) / 1000)
-    dis_MEBM(0) <- ((EBM_conc_tis_dis * EBM_Vol_tis_dis) / 1000)
-    dis_MPBM(0) <- ((PBM_conc_tis_dis * PBM_Vol_tis_dis) / 1000)
-    dis_R1(0) <- (((R1_recnumber_tis_dis_A / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    dis_R2(0) <- (((R2_recnumber_tis_dis_A / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    dis_N1(0) <- (((N1_recnumber_tis_dis_A / VesselCellSurfArea_tis_dis) / Avogadro) * VesselSA_Vol_tis_dis)
-    bld_R1_L_dis(0) <- (((R1_recnumber_tis_dis_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    bld_N1_L_dis(0) <- (((N1_recnumber_tis_dis_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    bld_R2_L_dis(0) <- (((R2_recnumber_tis_dis_L / VesselCellSurfArea_blood) / Avogadro) * VesselSA_Vol_blood_tis_dis)
-    nrm_MECM(0) <- ((ECM_conc_tis_norm * ECM_Vol_tis_norm) / 1000)
-    nrm_MEBM(0) <- ((EBM_conc_tis_norm * EBM_Vol_tis_norm) / 1000)
-    nrm_MPBM(0) <- ((PBM_conc_tis_norm * PBM_Vol_tis_norm) / 1000)
+    bld_R1_L_norm(0) <- (((r1_recnumber_tis_norm_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    bld_N1_L_norm(0) <- (((n1_recnumber_tis_norm_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    nrm_R1(0) <- (((r1_recnumber_tis_norm_a / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    nrm_N1(0) <- (((n1_recnumber_tis_norm_a / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    nrm_R2(0) <- (((r2_recnumber_tis_norm_a / vesselcellsurfarea_tis_norm) / avogadro) * vesselsa_vol_tis_norm)
+    bld_R2_L_norm(0) <- (((r2_recnumber_tis_norm_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_norm)
+    dis_MECM(0) <- ((ecm_conc_tis_dis * ecm_vol_tis_dis) / 1000)
+    dis_MEBM(0) <- ((ebm_conc_tis_dis * ebm_vol_tis_dis) / 1000)
+    dis_MPBM(0) <- ((pbm_conc_tis_dis * pbm_vol_tis_dis) / 1000)
+    dis_R1(0) <- (((r1_recnumber_tis_dis_a / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    dis_R2(0) <- (((r2_recnumber_tis_dis_a / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    dis_N1(0) <- (((n1_recnumber_tis_dis_a / vesselcellsurfarea_tis_dis) / avogadro) * vesselsa_vol_tis_dis)
+    bld_R1_L_dis(0) <- (((r1_recnumber_tis_dis_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    bld_N1_L_dis(0) <- (((n1_recnumber_tis_dis_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    bld_R2_L_dis(0) <- (((r2_recnumber_tis_dis_l / vesselcellsurfarea_blood) / avogadro) * VesselSA_Vol_blood_tis_dis)
+    nrm_MECM(0) <- ((ecm_conc_tis_norm * ecm_vol_tis_norm) / 1000)
+    nrm_MEBM(0) <- ((ebm_conc_tis_norm * ebm_vol_tis_norm) / 1000)
+    nrm_MPBM(0) <- ((pbm_conc_tis_norm * pbm_vol_tis_norm) / 1000)
 
     # Reaction fluxes (mol/cm3/s), one per SBML reaction
     J_Blood_Secretion_From_Normal_V165 <- qV165_luminal_normEC
@@ -1389,8 +1389,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Normal_Secretion_V165_1 <- qV165_tis_norm
     J_Normal_Secretion_V121_1 <- qV121_tis_norm
     J_Blood_Internalization_From_Normal_R1_N1 <- (k_int_R1N1_tis_norm_L * bld_R1_L_norm_N1_L_norm)
-    J_Blood_Reaction_Normal_04 <- ((kc_R1_N1_tis_norm_L * bld_R1_L_norm * bld_N1_L_norm) - (kdissoc_R1_N1_tis_norm_L * bld_R1_L_norm_N1_L_norm))
-    J_Normal_Reaction_06 <- ((kc_R1_N1_tis_norm_A * nrm_R1 * nrm_N1) - (kdissoc_R1_N1_tis_norm_A * nrm_R1_N1))
+    J_Blood_Reaction_Normal_04 <- ((kc_R1_N1_tis_norm_L * bld_R1_L_norm * bld_N1_L_norm) - (kdissoc_r1_n1_tis_norm_l * bld_R1_L_norm_N1_L_norm))
+    J_Normal_Reaction_06 <- ((kc_R1_N1_tis_norm_A * nrm_R1 * nrm_N1) - (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1))
     J_Normal_Abluminal_R2_1 <- sR_R2_tis_norm_A
     J_Normal_Internalization_R1 <- (k_int_R1_tis_norm_A * nrm_R1)
     J_Normal_Internalization_R2 <- (k_int_R2_tis_norm_A * nrm_R2)
@@ -1405,19 +1405,19 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Reaction_16 <- ((kon_V165_MECM_tis_dis * dis_V165 * dis_MECM) - (koff_V165_MECM_tis_dis * dis_V165_MECM))
     J_Diseased_Reaction_15 <- ((kon_V165_MEBM_tis_dis * dis_V165 * dis_MEBM) - (koff_V165_MEBM_tis_dis * dis_V165_MEBM))
     J_Diseased_Reaction_17 <- ((kon_V165_MPBM_tis_dis * dis_V165 * dis_MPBM) - (koff_V165_MPBM_tis_dis * dis_V165_MPBM))
-    J_Diseased_Reaction_19 <- ((kon_V165_R1_tis_dis_A * dis_V165 * dis_R1) - (koff_V165_R1_tis_dis_A * dis_V165_R1))
-    J_Diseased_Reaction_20 <- ((kon_V165_R2_tis_dis_A * dis_V165 * dis_R2) - (koff_V165_R2_tis_dis_A * dis_V165_R2))
-    J_Diseased_Reaction_18 <- ((kon_V165_N1_tis_dis_A * dis_V165 * dis_N1) - (koff_V165_N1_tis_dis_A * dis_V165_N1))
-    J_Diseased_Reaction_04 <- ((kon_V121_R1_tis_dis_A * dis_R1 * dis_V121) - (koff_V121_R1_tis_dis_A * dis_V121_R1))
-    J_Diseased_Reaction_12 <- ((kon_V121_R2_tis_dis_A * dis_R2 * dis_V121) - (koff_V121_R2_tis_dis_A * dis_V121_R2))
+    J_Diseased_Reaction_19 <- ((kon_V165_R1_tis_dis_A * dis_V165 * dis_R1) - (koff_v165_r1_tis_dis_a * dis_V165_R1))
+    J_Diseased_Reaction_20 <- ((kon_V165_R2_tis_dis_A * dis_V165 * dis_R2) - (koff_v165_r2_tis_dis_a * dis_V165_R2))
+    J_Diseased_Reaction_18 <- ((kon_V165_N1_tis_dis_A * dis_V165 * dis_N1) - (koff_v165_n1_tis_dis_a * dis_V165_N1))
+    J_Diseased_Reaction_04 <- ((kon_V121_R1_tis_dis_A * dis_R1 * dis_V121) - (koff_v121_r1_tis_dis_a * dis_V121_R1))
+    J_Diseased_Reaction_12 <- ((kon_V121_R2_tis_dis_A * dis_R2 * dis_V121) - (koff_v121_r2_tis_dis_a * dis_V121_R2))
     J_Diseased_Lymphatic_Drainage_V165 <- (k_lymph_from_tis_dis * dis_V165)
     J_Diseased_Lymphatic_Drainage_V121 <- (k_lymph_from_tis_dis * dis_V121)
     J_Diseased_Secretion_V165_1 <- qV165_tis_dis
     J_Diseased_Secretion_V165_2 <- qV165_abluminal_disEC
     J_Diseased_Secretion_V121_1 <- qV121_tis_dis
     J_Diseased_Secretion_V121_2 <- qV121_abluminal_disEC
-    J_Diseased_Reaction_29 <- ((kc_V165N1_R2_tis_dis_A * dis_R2 * dis_V165_N1) - (koff_V165N1_R2_tis_dis_A * dis_V165_R2_N1))
-    J_Diseased_Reaction_02 <- ((kc_V165R2_N1_tis_dis_A * dis_V165_R2 * dis_N1) - (koff_V165R2_N1_tis_dis_A * dis_V165_R2_N1))
+    J_Diseased_Reaction_29 <- ((kc_V165N1_R2_tis_dis_A * dis_R2 * dis_V165_N1) - (koff_v165n1_r2_tis_dis_a * dis_V165_R2_N1))
+    J_Diseased_Reaction_02 <- ((kc_V165R2_N1_tis_dis_A * dis_V165_R2 * dis_N1) - (koff_v165r2_n1_tis_dis_a * dis_V165_R2_N1))
     J_Diseased_Internalization_R1_V121 <- (k_int_V121R1_tis_dis_A * dis_V121_R1)
     J_Diseased_Internalization_R2_V121 <- (k_int_V121R2_tis_dis_A * dis_R2_V121)
     J_Diseased_Internalization_V165_R1 <- (k_int_V165R1_tis_dis_A * dis_V165_R1)
@@ -1425,13 +1425,13 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Internalization_V165_N1 <- (k_int_V165N1_tis_dis_A * dis_V165_N1)
     J_Diseased_Internalization_V121_R1_N1 <- (k_int_V121R1N1_tis_dis_A * dis_V121_R1_N1)
     J_Diseased_Internalization_R2_V165_N1 <- (k_int_V165R2N1_tis_dis_A * dis_V165_R2_N1)
-    J_Diseased_Reaction_03 <- ((kc_R1_N1_tis_dis_A * dis_R1 * dis_N1) - (kdissoc_R1_N1_tis_dis_A * dis_R1_N1))
-    J_Diseased_Reaction_01 <- ((kc_R1_N1_tis_dis_A * dis_N1 * dis_V121_R1) - (kdissoc_R1_N1_tis_dis_A * dis_V121_R1_N1))
+    J_Diseased_Reaction_03 <- ((kc_R1_N1_tis_dis_A * dis_R1 * dis_N1) - (kdissoc_r1_n1_tis_dis_a * dis_R1_N1))
+    J_Diseased_Reaction_01 <- ((kc_R1_N1_tis_dis_A * dis_N1 * dis_V121_R1) - (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1))
     J_Diseased_Abluminal_R1_1 <- sR_R1_tis_dis_A
     J_Diseased_Internalization_R1 <- (k_int_R1_tis_dis_A * dis_R1)
     J_Diseased_Internalization_R2 <- (k_int_R2_tis_dis_A * dis_R2)
     J_Diseased_Internalization_N1 <- (k_int_N1_tis_dis_A * dis_N1)
-    J_Blood_Reaction_Disease_04 <- ((kc_R1_N1_tis_dis_L * bld_R1_L_dis * bld_N1_L_dis) - (kdissoc_R1_N1_tis_dis_L * bld_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_Disease_04 <- ((kc_R1_N1_tis_dis_L * bld_R1_L_dis * bld_N1_L_dis) - (kdissoc_r1_n1_tis_dis_l * bld_R1_L_dis_N1_L_dis))
     J_Blood_Secretion_From_Diseased_R1 <- sR_R1_tis_dis_L
     J_Blood_Secretion_From_Diseased_R2 <- sR_R2_tis_dis_L
     J_Blood_Secretion_From_Diseased_N1 <- sR_N1_tis_dis_L
@@ -1443,14 +1443,14 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Lymphatic_Drainage_From_Normal_V121 <- (k_lymph_to_blood * nrm_V121)
     J_Blood_Permeable_Transfer_To_Normal_V165 <- (kpermeability_V165_blood_tis_norm_prime * bld_V165)
     J_Blood_Permeable_Transfer_To_Normal_V121 <- (kpermeability_V121_blood_tis_norm_prime * bld_V121)
-    J_Blood_Reaction_Disease_12 <- ((kon_V165_R1_tis_dis_L * bld_V165 * bld_R1_L_dis) - (koff_V165_R1_tis_dis_L * bld_V165_R1_L_dis))
-    J_Blood_Reaction_Disease_13 <- ((kon_V165_R2_tis_dis_L * bld_V165 * bld_R2_L_dis) - (koff_V165_R2_tis_dis_L * bld_V165_R2_L_dis))
-    J_Blood_Reaction_Disease_11 <- ((kon_V165_N1_tis_dis_L * bld_V165 * bld_N1_L_dis) - (koff_V165_N1_tis_dis_L * bld_V165_N1_L_dis))
-    J_Blood_Reaction_Disease_09 <- ((kon_V121_R1_tis_dis_L * bld_V121 * bld_R1_L_dis_N1_L_dis) - (koff_V121_R1_tis_dis_L * bld_V121_R1_L_dis_N1_L_dis))
-    J_Blood_Reaction_Disease_05 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121) - (koff_V121_R1_tis_dis_L * bld_R1_L_dis_V121))
-    J_Blood_Reaction_Disease_07 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121) - (koff_V121_R2_tis_dis_L * bld_R2_L_dis_V121))
-    J_Blood_Reaction_Disease_06 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_V165_N1_L_dis) - (koff_V165N1_R2_tis_dis_L * bld_R2_L_dis_V165_N1_L_dis))
-    J_Blood_Reaction_Disease_03 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_V165_R2_L_dis) - (koff_V165R2_N1_tis_dis_L * bld_R2_L_dis_V165_N1_L_dis))
+    J_Blood_Reaction_Disease_12 <- ((kon_V165_R1_tis_dis_L * bld_V165 * bld_R1_L_dis) - (koff_v165_r1_tis_dis_l * bld_V165_R1_L_dis))
+    J_Blood_Reaction_Disease_13 <- ((kon_V165_R2_tis_dis_L * bld_V165 * bld_R2_L_dis) - (koff_v165_r2_tis_dis_l * bld_V165_R2_L_dis))
+    J_Blood_Reaction_Disease_11 <- ((kon_V165_N1_tis_dis_L * bld_V165 * bld_N1_L_dis) - (koff_v165_n1_tis_dis_l * bld_V165_N1_L_dis))
+    J_Blood_Reaction_Disease_09 <- ((kon_V121_R1_tis_dis_L * bld_V121 * bld_R1_L_dis_N1_L_dis) - (koff_v121_r1_tis_dis_l * bld_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_Disease_05 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121) - (koff_v121_r1_tis_dis_l * bld_R1_L_dis_V121))
+    J_Blood_Reaction_Disease_07 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121) - (koff_v121_r2_tis_dis_l * bld_R2_L_dis_V121))
+    J_Blood_Reaction_Disease_06 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_V165_N1_L_dis) - (koff_v165n1_r2_tis_dis_l * bld_R2_L_dis_V165_N1_L_dis))
+    J_Blood_Reaction_Disease_03 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_V165_R2_L_dis) - (koff_v165r2_n1_tis_dis_l * bld_R2_L_dis_V165_N1_L_dis))
     J_Blood_Internalization_From_Diseased_R1_V121 <- (k_int_V121R1_tis_dis_L * bld_R1_L_dis_V121)
     J_Blood_Internalization_From_Diseased_R2_V121 <- (k_int_V121R2_tis_dis_L * bld_R2_L_dis_V121)
     J_Blood_Internalization_From_Diseased_V165_R1 <- (k_int_V165R1_tis_dis_L * bld_V165_R1_L_dis)
@@ -1458,7 +1458,7 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Internalization_From_Diseased_V165_N1 <- (k_int_V165N1_tis_dis_L * bld_V165_N1_L_dis)
     J_Blood_Internalization_From_Diseased_R2_V165_N1 <- (k_int_V165R2N1_tis_dis_L * bld_R2_L_dis_V165_N1_L_dis)
     J_Blood_Internalization_From_Diseased_V121_R1_N1 <- (k_int_V121R1N1_tis_dis_L * bld_V121_R1_L_dis_N1_L_dis)
-    J_Blood_Reaction_Disease_02 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121) - (kdissoc_R1_N1_tis_dis_L * bld_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_Disease_02 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121) - (kdissoc_r1_n1_tis_dis_l * bld_V121_R1_L_dis_N1_L_dis))
     J_Diseased_Permeable_Transfer_To_Blood_V165 <- (kpermeability_V165_tis_dis_blood * dis_V165)
     J_Diseased_Permeable_Transfer_To_Blood_V121 <- (kpermeability_V121_tis_dis_blood * dis_V121)
     J_Diseased_Permeable_Transfer_From_Blood_V165 <- (kpermeability_V165_blood_tis_dis * bld_V165)
@@ -1471,42 +1471,42 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Permeable_Transfer_From_Diseased_V121 <- (kpermeability_V121_tis_dis_blood_prime * dis_V121)
     J_Blood_Permeable_Transfer_To_Diseased_V165 <- (kpermeability_V165_blood_tis_dis_prime * bld_V165)
     J_Blood_Permeable_Transfer_to_Diseased_V121 <- (kpermeability_V121_blood_tis_dis_prime * bld_V121)
-    J_Blood_Clearance_V165 <- (c_V165 * bld_V165)
-    J_Blood_Clearance_V121 <- (c_V121 * bld_V121)
+    J_Blood_Clearance_V165 <- (c_v165 * bld_V165)
+    J_Blood_Clearance_V121 <- (c_v121 * bld_V121)
     J_Normal_Lymphatic_Drainage_V165 <- (k_lymph_from_tis_norm * nrm_V165)
     J_Normal_Lymphatic_Drainage_V121 <- (k_lymph_from_tis_norm * nrm_V121)
     J_Normal_Permeable_Transfer_To_Blood_V165 <- (kpermeability_V165_tis_norm_blood * nrm_V165)
     J_Normal_Permeable_Transfer_To_Blood_V121 <- (kpermeability_V121_tis_norm_blood * nrm_V121)
     J_Normal_Permeable_Transfer_From_Blood_V165 <- (kpermeability_V165_blood_tis_norm * bld_V165)
     J_Normal_Permeable_Transfer_From_Blood_V121 <- (kpermeability_V121_blood_tis_norm * bld_V121)
-    J_Blood_Reaction_Normal_12 <- ((kon_V165_R1_tis_norm_L * bld_V165 * bld_R1_L_norm) - (koff_V165_R1_tis_norm_L * bld_V165_R1_L_norm))
-    J_Blood_Reaction_Normal_13 <- ((kon_V165_R2_tis_norm_L * bld_V165 * bld_R2_L_norm) - (koff_V165_R2_tis_norm_L * bld_V165_R2_L_norm))
-    J_Blood_Reaction_Normal_11 <- ((kon_V165_N1_tis_norm_L * bld_V165 * bld_N1_L_norm) - (koff_V165_N1_tis_norm_L * bld_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_09 <- ((kon_V121_R1_tis_norm_L * bld_V121 * bld_R1_L_norm_N1_L_norm) - (koff_V121_R1_tis_norm_L * bld_V121_R1_L_norm_N1_L_norm))
-    J_Blood_Reaction_Normal_05 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121) - (koff_V121_R1_tis_norm_L * bld_R1_L_norm_V121))
-    J_Blood_Reaction_Normal_07 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121) - (koff_V121_R2_tis_norm_L * bld_R2_L_norm_V121))
+    J_Blood_Reaction_Normal_12 <- ((kon_V165_R1_tis_norm_L * bld_V165 * bld_R1_L_norm) - (koff_v165_r1_tis_norm_l * bld_V165_R1_L_norm))
+    J_Blood_Reaction_Normal_13 <- ((kon_V165_R2_tis_norm_L * bld_V165 * bld_R2_L_norm) - (koff_v165_r2_tis_norm_l * bld_V165_R2_L_norm))
+    J_Blood_Reaction_Normal_11 <- ((kon_V165_N1_tis_norm_L * bld_V165 * bld_N1_L_norm) - (koff_v165_n1_tis_norm_l * bld_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_09 <- ((kon_V121_R1_tis_norm_L * bld_V121 * bld_R1_L_norm_N1_L_norm) - (koff_v121_r1_tis_norm_l * bld_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Normal_05 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121) - (koff_v121_r1_tis_norm_l * bld_R1_L_norm_V121))
+    J_Blood_Reaction_Normal_07 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121) - (koff_v121_r2_tis_norm_l * bld_R2_L_norm_V121))
     J_Blood_Internalization_From_Normal_R2_N1 <- (k_int_V165R2N1_tis_norm_L * bld_R2_L_norm_V165_N1_L_norm)
-    J_Blood_Reaction_Normal_06 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_V165_N1_L_norm) - (koff_V165N1_R2_tis_norm_L * bld_R2_L_norm_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_03 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_V165_R2_L_norm) - (koff_V165R2_N1_tis_norm_L * bld_R2_L_norm_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_06 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_V165_N1_L_norm) - (koff_v165n1_r2_tis_norm_l * bld_R2_L_norm_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_03 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_V165_R2_L_norm) - (koff_v165r2_n1_tis_norm_l * bld_R2_L_norm_V165_N1_L_norm))
     J_Blood_Internalization_From_Normal_V165_R1 <- (k_int_V165R1_tis_norm_L * bld_V165_R1_L_norm)
     J_Blood_Internalization_From_Normal_V165_R2 <- (k_int_V165R2_tis_norm_L * bld_V165_R2_L_norm)
     J_Blood_Internalization_From_Normal_V165_N1 <- (k_int_V165N1_tis_norm_L * bld_V165_N1_L_norm)
     J_Blood_Internalization_From_Normal_V121_R1_N1 <- (k_int_V121R1N1_tis_norm_L * bld_V121_R1_L_norm_N1_L_norm)
     J_Blood_Internalization_From_Normal_R1_V121 <- (k_int_V121R1_tis_norm_L * bld_R1_L_norm_V121)
     J_Blood_Internalization_From_Normal_R2_V121 <- (k_int_V121R2_tis_norm_L * bld_R2_L_norm_V121)
-    J_Blood_Reaction_Normal_02 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121) - (kdissoc_R1_N1_tis_norm_L * bld_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Normal_02 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121) - (kdissoc_r1_n1_tis_norm_l * bld_V121_R1_L_norm_N1_L_norm))
     J_Normal_Reaction_22 <- ((kon_V165_MECM_tis_norm * nrm_V165 * nrm_MECM) - (koff_V165_MECM_tis_norm * nrm_V165_MECM))
     J_Normal_Reaction_21 <- ((kon_V165_MEBM_tis_norm * nrm_V165 * nrm_MEBM) - (koff_V165_MEBM_tis_norm * nrm_V165_MEBM))
     J_Normal_Reaction_23 <- ((kon_V165_MPBM_tis_norm * nrm_V165 * nrm_MPBM) - (koff_V165_MPBM_tis_norm * nrm_V165_MPBM))
-    J_Normal_Reaction_26 <- ((kon_V165_R1_tis_norm_A * nrm_V165 * nrm_R1) - (koff_V165_R1_tis_norm_A * nrm_V165_R1))
-    J_Normal_Reaction_27 <- ((kon_V165_R2_tis_norm_A * nrm_V165 * nrm_R2) - (koff_V165_R2_tis_norm_A * nrm_V165_R2))
-    J_Normal_Reaction_24 <- ((kon_V165_N1_tis_norm_A * nrm_V165 * nrm_N1) - (koff_V165_N1_tis_norm_A * nrm_V165_N1))
-    J_Normal_Reaction_07 <- ((kon_V121_R1_tis_norm_A * nrm_R1 * nrm_V121) - (koff_V121_R1_tis_norm_A * nrm_V121_R1))
-    J_Normal_Reaction_09 <- ((kon_V121_R2_tis_norm_A * nrm_R2 * nrm_V121) - (koff_V121_R2_tis_norm_A * nrm_V121_R2))
-    J_Normal_Reaction_15 <- ((kon_V121_R1_tis_norm_A * nrm_V121 * nrm_R1_N1) - (koff_V121_R1_tis_norm_A * nrm_V121_R1_N1))
-    J_Normal_Reaction_04 <- ((kc_R1_N1_tis_norm_A * nrm_N1 * nrm_V121_R1) - (kdissoc_R1_N1_tis_norm_A * nrm_V121_R1_N1))
-    J_Normal_Reaction_08 <- ((kc_V165N1_R2_tis_norm_A * nrm_R2 * nrm_V165_N1) - (koff_V165N1_R2_tis_norm_A * nrm_V165_R2_N1))
-    J_Normal_Reaction_05 <- ((kc_V165R2_N1_tis_norm_A * nrm_N1 * nrm_V165_R2) - (koff_V165R2_N1_tis_norm_A * nrm_V165_R2_N1))
+    J_Normal_Reaction_26 <- ((kon_V165_R1_tis_norm_A * nrm_V165 * nrm_R1) - (koff_v165_r1_tis_norm_a * nrm_V165_R1))
+    J_Normal_Reaction_27 <- ((kon_V165_R2_tis_norm_A * nrm_V165 * nrm_R2) - (koff_v165_r2_tis_norm_a * nrm_V165_R2))
+    J_Normal_Reaction_24 <- ((kon_V165_N1_tis_norm_A * nrm_V165 * nrm_N1) - (koff_v165_n1_tis_norm_a * nrm_V165_N1))
+    J_Normal_Reaction_07 <- ((kon_V121_R1_tis_norm_A * nrm_R1 * nrm_V121) - (koff_v121_r1_tis_norm_a * nrm_V121_R1))
+    J_Normal_Reaction_09 <- ((kon_V121_R2_tis_norm_A * nrm_R2 * nrm_V121) - (koff_v121_r2_tis_norm_a * nrm_V121_R2))
+    J_Normal_Reaction_15 <- ((kon_V121_R1_tis_norm_A * nrm_V121 * nrm_R1_N1) - (koff_v121_r1_tis_norm_a * nrm_V121_R1_N1))
+    J_Normal_Reaction_04 <- ((kc_R1_N1_tis_norm_A * nrm_N1 * nrm_V121_R1) - (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1))
+    J_Normal_Reaction_08 <- ((kc_V165N1_R2_tis_norm_A * nrm_R2 * nrm_V165_N1) - (koff_v165n1_r2_tis_norm_a * nrm_V165_R2_N1))
+    J_Normal_Reaction_05 <- ((kc_V165R2_N1_tis_norm_A * nrm_N1 * nrm_V165_R2) - (koff_v165r2_n1_tis_norm_a * nrm_V165_R2_N1))
     J_Normal_Internalization_R1_V121 <- (k_int_V121R1_tis_norm_A * nrm_V121_R1)
     J_Normal_Internalization_R2_V121 <- (k_int_V121R2_tis_norm_A * nrm_V121_R2)
     J_Normal_Internalization_V165_R1 <- (k_int_V165R1_tis_norm_A * nrm_V165_R1)
@@ -1517,53 +1517,53 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Normal_Degradation_V165 <- (kdeg * nrm_V165)
     J_Diseased_Degradation_V165 <- (kdeg * dis_V165)
     J_Diseased_Degradation_V121 <- (kdeg * dis_V121)
-    J_Diseased_Reaction_10 <- ((kon_V121_R1_tis_dis_A * dis_V121 * dis_R1_N2) - (koff_V121_R1_tis_dis_A * dis_V121_R1_N2))
+    J_Diseased_Reaction_10 <- ((kon_V121_R1_tis_dis_A * dis_V121 * dis_R1_N2) - (koff_v121_r1_tis_dis_a * dis_V121_R1_N2))
     J_Normal_Secretion_sR1 <- qsR1_abluminal_normEC
     J_Diseased_Secretion_sR1 <- qsR1_abluminal_disEC
-    J_Normal_Reaction_11 <- ((kon_sR1_MECM_tis_norm * nrm_sR1 * nrm_MECM) - (koff_sR1_MECM * nrm_sR1_MECM))
-    J_Normal_Reaction_10 <- ((kon_sR1_MEBM_tis_norm * nrm_sR1 * nrm_MEBM) - (koff_sR1_MEBM * nrm_sR1_MEBM))
-    J_Normal_Reaction_12 <- ((kon_sR1_MPBM_tis_norm * nrm_sR1 * nrm_MPBM) - (koff_sR1_MPBM * nrm_sR1_MPBM))
-    J_Normal_Reaction_28 <- ((kon_V165_sR1_tis_norm * nrm_V165 * nrm_sR1) - (koff_V165_sR1 * nrm_V165_sR1))
-    J_Normal_Reaction_19 <- ((kon_V121_sR1_tis_norm * nrm_V121 * nrm_sR1) - (koff_V121_sR1 * nrm_V121_sR1))
-    J_Normal_Reaction_13 <- ((kon_sR1_N1_tis_norm * nrm_sR1 * nrm_N1) - (koff_sR1_N1_tis_norm * nrm_sR1_N1))
-    J_Normal_Reaction_16 <- ((kon_V121_sR1_tis_norm * nrm_V121 * nrm_sR1_N1) - (koff_V121_sR1 * nrm_V121_sR1_N1))
-    J_Blood_Reaction_Soluble_02 <- ((kon_V165_sR1_blood * bld_V165 * bld_sR1) - (koff_V165_sR1 * bld_V165_sR1))
-    J_Blood_Reaction_Soluble_01 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1) - (koff_V121_sR1 * bld_V121_sR1))
-    J_Blood_Reaction_Normal_08 <- ((kon_sR1_N1_L_norm * bld_sR1 * bld_N1_L_norm) - (koff_sR1_N1_L_norm * bld_sR1_N1_L_norm))
-    J_Blood_Reaction_Disease_08 <- ((kon_sR1_N1_L_dis * bld_sR1 * bld_N1_L_dis) - (koff_sR1_N1_L_dis * bld_sR1_N1_L_dis))
-    J_Blood_Reaction_Normal_10 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1_N1_L_norm) - (koff_V121_sR1 * bld_V121_sR1_N1_L_norm))
-    J_Blood_Reaction_Disease_10 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1_N1_L_dis) - (koff_V121_sR1 * bld_V121_sR1_N1_L_dis))
-    J_Diseased_Reaction_06 <- ((kon_sR1_MECM_tis_dis * dis_sR1 * dis_MECM) - (koff_sR1_MECM * dis_sR1_MECM))
-    J_Diseased_Reaction_05 <- ((kon_sR1_MEBM_tis_dis * dis_sR1 * dis_MEBM) - (koff_sR1_MEBM * dis_sR1_MEBM))
-    J_Diseased_Reaction_07 <- ((kon_sR1_MPBM_tis_dis * dis_sR1 * dis_MPBM) - (koff_sR1_MPBM * dis_sR1_MPBM))
-    J_Diseased_Reaction_21 <- ((kon_V165_sR1_tis_dis * dis_V165 * dis_sR1) - (koff_V165_sR1 * dis_V165_sR1))
-    J_Diseased_Reaction_13 <- ((kon_V121_sR1_tis_dis * dis_V121 * dis_sR1) - (koff_V121_sR1 * dis_V121_sR1))
-    J_Diseased_Reaction_08 <- ((kon_sR1_N1_tis_dis * dis_sR1 * dis_N1) - (koff_sR1_N1_tis_dis * dis_sR1_N1))
-    J_Diseased_Reaction_11 <- ((kon_V121_sR1_tis_dis * dis_V121 * dis_sR1_N1) - (koff_V121_sR1 * dis_V121_sR1_N1))
+    J_Normal_Reaction_11 <- ((kon_sR1_MECM_tis_norm * nrm_sR1 * nrm_MECM) - (koff_sr1_mecm * nrm_sR1_MECM))
+    J_Normal_Reaction_10 <- ((kon_sR1_MEBM_tis_norm * nrm_sR1 * nrm_MEBM) - (koff_sr1_mebm * nrm_sR1_MEBM))
+    J_Normal_Reaction_12 <- ((kon_sR1_MPBM_tis_norm * nrm_sR1 * nrm_MPBM) - (koff_sr1_mpbm * nrm_sR1_MPBM))
+    J_Normal_Reaction_28 <- ((kon_V165_sR1_tis_norm * nrm_V165 * nrm_sR1) - (koff_v165_sr1 * nrm_V165_sR1))
+    J_Normal_Reaction_19 <- ((kon_V121_sR1_tis_norm * nrm_V121 * nrm_sR1) - (koff_v121_sr1 * nrm_V121_sR1))
+    J_Normal_Reaction_13 <- ((kon_sR1_N1_tis_norm * nrm_sR1 * nrm_N1) - (koff_sr1_n1_tis_norm * nrm_sR1_N1))
+    J_Normal_Reaction_16 <- ((kon_V121_sR1_tis_norm * nrm_V121 * nrm_sR1_N1) - (koff_v121_sr1 * nrm_V121_sR1_N1))
+    J_Blood_Reaction_Soluble_02 <- ((kon_V165_sR1_blood * bld_V165 * bld_sR1) - (koff_v165_sr1 * bld_V165_sR1))
+    J_Blood_Reaction_Soluble_01 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1) - (koff_v121_sr1 * bld_V121_sR1))
+    J_Blood_Reaction_Normal_08 <- ((kon_sR1_N1_L_norm * bld_sR1 * bld_N1_L_norm) - (koff_sr1_n1_l_norm * bld_sR1_N1_L_norm))
+    J_Blood_Reaction_Disease_08 <- ((kon_sR1_N1_L_dis * bld_sR1 * bld_N1_L_dis) - (koff_sr1_n1_l_dis * bld_sR1_N1_L_dis))
+    J_Blood_Reaction_Normal_10 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1_N1_L_norm) - (koff_v121_sr1 * bld_V121_sR1_N1_L_norm))
+    J_Blood_Reaction_Disease_10 <- ((kon_V121_sR1_blood * bld_V121 * bld_sR1_N1_L_dis) - (koff_v121_sr1 * bld_V121_sR1_N1_L_dis))
+    J_Diseased_Reaction_06 <- ((kon_sR1_MECM_tis_dis * dis_sR1 * dis_MECM) - (koff_sr1_mecm * dis_sR1_MECM))
+    J_Diseased_Reaction_05 <- ((kon_sR1_MEBM_tis_dis * dis_sR1 * dis_MEBM) - (koff_sr1_mebm * dis_sR1_MEBM))
+    J_Diseased_Reaction_07 <- ((kon_sR1_MPBM_tis_dis * dis_sR1 * dis_MPBM) - (koff_sr1_mpbm * dis_sR1_MPBM))
+    J_Diseased_Reaction_21 <- ((kon_V165_sR1_tis_dis * dis_V165 * dis_sR1) - (koff_v165_sr1 * dis_V165_sR1))
+    J_Diseased_Reaction_13 <- ((kon_V121_sR1_tis_dis * dis_V121 * dis_sR1) - (koff_v121_sr1 * dis_V121_sR1))
+    J_Diseased_Reaction_08 <- ((kon_sR1_N1_tis_dis * dis_sR1 * dis_N1) - (koff_sr1_n1_tis_dis * dis_sR1_N1))
+    J_Diseased_Reaction_11 <- ((kon_V121_sR1_tis_dis * dis_V121 * dis_sR1_N1) - (koff_v121_sr1 * dis_V121_sR1_N1))
     J_Normal_Lymphatic_Drainage_sR1 <- (k_lymph_from_tis_norm * nrm_sR1)
     J_Diseased_Lymphatic_Drainage_sR1 <- (k_lymph_from_tis_dis * dis_sR1)
-    J_Blood_Permeable_Transfer_To_Diseased_sR1 <- ((kpermeability_dis_from_blood_sR1 * bld_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_To_Diseased_sR1 <- ((kpermeability_dis_from_blood_sR1 * bld_sR1 * volume_tis_dis) / volume_blood)
     J_Normal_Permeable_Transfer_From_Blood_sR1 <- (kpermeability_norm_from_blood_sR1 * bld_sR1)
     J_Diseased_Permeable_Transfer_From_Blood_sR1 <- (kpermeability_dis_from_blood_sR1 * bld_sR1)
-    J_Blood_Permeable_Transfer_From_Diseased_sR1 <- ((kpermeability_dis_to_blood_sR1 * dis_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_From_Diseased_sR1 <- ((kpermeability_dis_to_blood_sR1 * dis_sR1 * volume_tis_dis) / volume_blood)
     J_Blood_Lymphatic_Drainage_From_Diseased_sR1 <- (k_lymph_to_blood_dis * dis_sR1)
     J_Normal_Lymphatic_Drainage_V165_sR1 <- (k_lymph_from_tis_norm * nrm_V165_sR1)
     J_Diseased_Degradation_V165_sR1 <- (kdeg_sR1 * dis_V165_sR1)
-    J_Blood_Permeable_Transfer_To_Diseased_V165_sR1 <- ((kpermeability_dis_from_blood_V165_sR1 * bld_V165_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_To_Diseased_V165_sR1 <- ((kpermeability_dis_from_blood_V165_sR1 * bld_V165_sR1 * volume_tis_dis) / volume_blood)
     J_Normal_Permeable_Transfer_From_Blood_V165_sR1 <- (kpermeability_norm_from_blood_V165_sR1 * bld_V165_sR1)
     J_Diseased_Permeable_Transfer_From_Blood_V165_sR1 <- (kpermeability_dis_from_blood_V165_sR1 * bld_V165_sR1)
-    J_Blood_Permeable_Transfer_From_Diseased_V165_sR1 <- ((kpermeability_dis_to_blood_V165_sR1 * dis_V165_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_From_Diseased_V165_sR1 <- ((kpermeability_dis_to_blood_V165_sR1 * dis_V165_sR1 * volume_tis_dis) / volume_blood)
     J_Blood_Lymphatic_Drainage_From_Normal_V165_sR1 <- (k_lymph_to_blood * nrm_V165_sR1)
     J_Normal_Degradation_V121_sR1 <- (kdeg_sR1 * nrm_V121_sR1)
     J_Diseased_Lymphatic_Drainage_V121_sR1 <- (k_lymph_from_tis_dis * dis_V121_sR1)
-    J_Blood_Permeable_Transfer_To_Diseased_V121_sR1 <- ((kpermeability_dis_from_blood_V121_sR1 * bld_V121_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_To_Diseased_V121_sR1 <- ((kpermeability_dis_from_blood_V121_sR1 * bld_V121_sR1 * volume_tis_dis) / volume_blood)
     J_Normal_Permeable_Transfer_From_Blood_V121_sR1 <- (kpermeability_norm_from_blood_V121_sR1 * bld_V121_sR1)
     J_Diseased_Permeable_Transfer_From_Blood_V121_sR1 <- (kpermeability_dis_from_blood_V121_sR1 * bld_V121_sR1)
-    J_Blood_Permeable_Transfer_From_Diseased_V121_sR1 <- ((kpermeability_dis_to_blood_V121_sR1 * dis_V121_sR1 * Volume_tis_dis) / Volume_blood)
+    J_Blood_Permeable_Transfer_From_Diseased_V121_sR1 <- ((kpermeability_dis_to_blood_V121_sR1 * dis_V121_sR1 * volume_tis_dis) / volume_blood)
     J_Blood_Lymphatic_Drainage_From_Normal_V121_sR1 <- (k_lymph_to_blood * nrm_V121_sR1)
-    J_Blood_Degradation_Clearance_sR1 <- ((c_sR1 + kdeg_sR1) * bld_sR1)
-    J_Blood_Degradation_Clearance_V165_sR1 <- ((c_sR1 + kdeg_sR1) * bld_V165_sR1)
-    J_Blood_Degradation_Clearance_V121_sR1 <- ((c_sR1 + kdeg_sR1) * bld_V121_sR1)
+    J_Blood_Degradation_Clearance_sR1 <- ((c_sr1 + kdeg_sR1) * bld_sR1)
+    J_Blood_Degradation_Clearance_V165_sR1 <- ((c_sr1 + kdeg_sR1) * bld_V165_sR1)
+    J_Blood_Degradation_Clearance_V121_sR1 <- ((c_sr1 + kdeg_sR1) * bld_V121_sR1)
     J_Normal_Internalization_sR1_N1 <- (k_int_sR1N1_tis_norm * nrm_sR1_N1)
     J_Blood_Internalization_From_Normal_sR1_N1 <- (k_int_sR1N1_L_norm * bld_sR1_N1_L_norm)
     J_Blood_Internalization_From_Diseased_sR1_N1 <- (k_int_sR1N1_L_dis * bld_sR1_N1_L_dis)
@@ -1572,57 +1572,57 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Internalization_From_Normal_V121_sR1_N1 <- (k_int_V121sR1N1_L_norm * bld_V121_sR1_N1_L_norm)
     J_Blood_Internalization_From_Diseased_V121_sR1_N1 <- (k_int_V121sR1N1_L_dis * bld_V121_sR1_N1_L_dis)
     J_Diseased_Internalization_V121_sR1_N1 <- (k_int_V121sR1N1_tis_dis * dis_V121_sR1_N1)
-    J_Blood_Reaction_Disease_01 <- ((kon_sR1_N1_L_dis * bld_V121_sR1 * bld_N1_L_dis) - (koff_sR1_N1_L_dis * bld_V121_sR1_N1_L_dis))
-    J_Blood_Reaction_Normal_01 <- ((kon_sR1_N1_L_norm * bld_V121_sR1 * bld_N1_L_norm) - (koff_sR1_N1_L_norm * bld_V121_sR1_N1_L_norm))
-    J_Diseased_Reaction_30 <- ((kon_sR1_N1_tis_dis * dis_V121_sR1 * dis_N1) - (koff_sR1_N1_tis_dis * dis_V121_sR1_N1))
-    J_Normal_Reaction_01 <- ((kon_sR1_N1_tis_norm * nrm_V121_sR1 * nrm_N1) - (koff_sR1_N1_tis_norm * nrm_V121_sR1_N1))
-    J_Blood_Reaction_a2M_01 <- ((kon_VEGF_a2M * bld_V165 * bld_a2M) - (koff_VEGF_a2M * bld_V165_a2M))
-    J_Blood_Clearance_a2M <- (c_a2M * bld_a2M)
-    J_Blood_Clearance_V165_a2M <- (c_a2M * bld_V165_a2M)
-    J_Blood_Clearance_V121_a2M <- (c_a2M * bld_V121_a2M)
+    J_Blood_Reaction_Disease_01 <- ((kon_sR1_N1_L_dis * bld_V121_sR1 * bld_N1_L_dis) - (koff_sr1_n1_l_dis * bld_V121_sR1_N1_L_dis))
+    J_Blood_Reaction_Normal_01 <- ((kon_sR1_N1_L_norm * bld_V121_sR1 * bld_N1_L_norm) - (koff_sr1_n1_l_norm * bld_V121_sR1_N1_L_norm))
+    J_Diseased_Reaction_30 <- ((kon_sR1_N1_tis_dis * dis_V121_sR1 * dis_N1) - (koff_sr1_n1_tis_dis * dis_V121_sR1_N1))
+    J_Normal_Reaction_01 <- ((kon_sR1_N1_tis_norm * nrm_V121_sR1 * nrm_N1) - (koff_sr1_n1_tis_norm * nrm_V121_sR1_N1))
+    J_Blood_Reaction_a2M_01 <- ((kon_VEGF_a2M * bld_V165 * bld_a2M) - (koff_vegf_a2m * bld_V165_a2M))
+    J_Blood_Clearance_a2M <- (c_a2m * bld_a2M)
+    J_Blood_Clearance_V165_a2M <- (c_a2m * bld_V165_a2M)
+    J_Blood_Clearance_V121_a2M <- (c_a2m * bld_V121_a2M)
     J_Blood_Synthesis_a2M <- ksyn_a2M
-    J_Blood_Reaction_Normal_a2M_05 <- ((kon_V165_R1_tis_norm_L * bld_V165_a2M * bld_R1_L_norm) - (koff_V165_R1_tis_norm_L * bld_a2M_V165_R1_L_norm))
-    J_Blood_Reaction_Normal_a2M_06 <- ((kon_V165_R2_tis_norm_L * bld_V165_a2M * bld_R2_L_norm) - (koff_V165_R2_tis_norm_L * bld_a2M_V165_R2_L_norm))
-    J_Blood_Reaction_Normal_a2M_07 <- ((kon_V165_N1_tis_norm_L * bld_V165_a2M * bld_N1_L_norm) - (koff_V165_N1_tis_norm_L * bld_a2M_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_08 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_a2M_V165_N1_L_norm) - (koff_V165N1_R2_tis_norm_L * bld_R2_L_norm_a2M_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_09 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_a2M_V165_R2_L_norm) - (koff_V165R2_N1_tis_norm_L * bld_R2_L_norm_a2M_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_10 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121_a2M) - (koff_V121_R1_tis_norm_L * bld_R1_L_norm_V121_a2M))
-    J_Blood_Reaction_Normal_a2M_11 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121_a2M) - (koff_V121_R2_tis_norm_L * bld_R2_L_norm_V121_a2M))
-    J_Blood_Reaction_Normal_a2M_12 <- ((kon_V121_R1_tis_norm_L * bld_V121_a2M * bld_R1_L_norm_N1_L_norm) - (koff_V121_R1_tis_norm_L * bld_a2M_V121_R1_L_norm_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_13 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121_a2M) - (kdissoc_R1_N1_tis_norm_L * bld_a2M_V121_R1_L_norm_N1_L_norm))
-    J_Blood_Reaction_Diseased_a2M_05 <- ((kon_V165_R1_tis_dis_L * bld_V165_a2M * bld_R1_L_dis) - (koff_V165_R1_tis_dis_L * bld_a2M_V165_R1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_06 <- ((kon_V165_R2_tis_dis_L * bld_V165_a2M * bld_R2_L_dis) - (koff_V165_R2_tis_dis_L * bld_a2M_V165_R2_L_dis))
-    J_Blood_Reaction_Diseased_a2M_07 <- ((kon_V165_N1_tis_dis_L * bld_V165_a2M * bld_N1_L_dis) - (koff_V165_N1_tis_dis_L * bld_a2M_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_08 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_a2M_V165_N1_L_dis) - (koff_V165N1_R2_tis_dis_L * bld_R2_L_dis_a2M_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_09 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_a2M_V165_R2_L_dis) - (koff_V165R2_N1_tis_dis_L * bld_R2_L_dis_a2M_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_10 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121_a2M) - (koff_V121_R1_tis_dis_L * bld_R1_L_dis_V121_a2M))
-    J_Blood_Reaction_Diseased_a2M_11 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121_a2M) - (koff_V121_R2_tis_dis_L * bld_R2_L_dis_V121_a2M))
-    J_Blood_Reaction_Diseased_a2M_12 <- ((kon_V121_R1_tis_dis_L * bld_V121_a2M * bld_R1_L_dis_N1_L_dis) - (koff_V121_R1_tis_dis_L * bld_a2M_V121_R1_L_dis_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_13 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121_a2M) - (kdissoc_R1_N1_tis_dis_L * bld_a2M_V121_R1_L_dis_N1_L_dis))
-    J_Blood_Reaction_a2M_fast_01 <- ((kon_VEGF_a2M_fast * bld_V165 * bld_a2M_fast) - (koff_VEGF_a2M_fast * bld_V165_a2M_fast))
-    J_Blood_Reaction_a2M_fast_02 <- ((kon_VEGF_a2M_fast * bld_V121 * bld_a2M_fast) - (koff_VEGF_a2M_fast * bld_V121_a2M_fast))
+    J_Blood_Reaction_Normal_a2M_05 <- ((kon_V165_R1_tis_norm_L * bld_V165_a2M * bld_R1_L_norm) - (koff_v165_r1_tis_norm_l * bld_a2M_V165_R1_L_norm))
+    J_Blood_Reaction_Normal_a2M_06 <- ((kon_V165_R2_tis_norm_L * bld_V165_a2M * bld_R2_L_norm) - (koff_v165_r2_tis_norm_l * bld_a2M_V165_R2_L_norm))
+    J_Blood_Reaction_Normal_a2M_07 <- ((kon_V165_N1_tis_norm_L * bld_V165_a2M * bld_N1_L_norm) - (koff_v165_n1_tis_norm_l * bld_a2M_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_08 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_a2M_V165_N1_L_norm) - (koff_v165n1_r2_tis_norm_l * bld_R2_L_norm_a2M_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_09 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_a2M_V165_R2_L_norm) - (koff_v165r2_n1_tis_norm_l * bld_R2_L_norm_a2M_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_10 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121_a2M) - (koff_v121_r1_tis_norm_l * bld_R1_L_norm_V121_a2M))
+    J_Blood_Reaction_Normal_a2M_11 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121_a2M) - (koff_v121_r2_tis_norm_l * bld_R2_L_norm_V121_a2M))
+    J_Blood_Reaction_Normal_a2M_12 <- ((kon_V121_R1_tis_norm_L * bld_V121_a2M * bld_R1_L_norm_N1_L_norm) - (koff_v121_r1_tis_norm_l * bld_a2M_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_13 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121_a2M) - (kdissoc_r1_n1_tis_norm_l * bld_a2M_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Diseased_a2M_05 <- ((kon_V165_R1_tis_dis_L * bld_V165_a2M * bld_R1_L_dis) - (koff_v165_r1_tis_dis_l * bld_a2M_V165_R1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_06 <- ((kon_V165_R2_tis_dis_L * bld_V165_a2M * bld_R2_L_dis) - (koff_v165_r2_tis_dis_l * bld_a2M_V165_R2_L_dis))
+    J_Blood_Reaction_Diseased_a2M_07 <- ((kon_V165_N1_tis_dis_L * bld_V165_a2M * bld_N1_L_dis) - (koff_v165_n1_tis_dis_l * bld_a2M_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_08 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_a2M_V165_N1_L_dis) - (koff_v165n1_r2_tis_dis_l * bld_R2_L_dis_a2M_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_09 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_a2M_V165_R2_L_dis) - (koff_v165r2_n1_tis_dis_l * bld_R2_L_dis_a2M_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_10 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121_a2M) - (koff_v121_r1_tis_dis_l * bld_R1_L_dis_V121_a2M))
+    J_Blood_Reaction_Diseased_a2M_11 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121_a2M) - (koff_v121_r2_tis_dis_l * bld_R2_L_dis_V121_a2M))
+    J_Blood_Reaction_Diseased_a2M_12 <- ((kon_V121_R1_tis_dis_L * bld_V121_a2M * bld_R1_L_dis_N1_L_dis) - (koff_v121_r1_tis_dis_l * bld_a2M_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_13 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121_a2M) - (kdissoc_r1_n1_tis_dis_l * bld_a2M_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_a2M_fast_01 <- ((kon_VEGF_a2M_fast * bld_V165 * bld_a2M_fast) - (koff_vegf_a2m_fast * bld_V165_a2M_fast))
+    J_Blood_Reaction_a2M_fast_02 <- ((kon_VEGF_a2M_fast * bld_V121 * bld_a2M_fast) - (koff_vegf_a2m_fast * bld_V121_a2M_fast))
     J_Blood_Synthesis_a2M_fast <- ksyn_a2M_fast
-    J_Blood_Clearance_a2M_fast <- (c_a2M_fast * bld_a2M_fast)
-    J_Blood_Clearance_V165_a2M_fast <- (c_a2M_fast * bld_V165_a2M_fast)
-    J_Blood_Clearance_V121_a2M_fast <- (c_a2M_fast * bld_V121_a2M_fast)
-    J_Blood_Reaction_Normal_a2M_fast_03 <- ((kon_V165_R1_tis_norm_L * bld_V165_a2M_fast * bld_R1_L_norm) - (koff_V165_R1_tis_norm_L * bld_a2M_fast_V165_R1_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_04 <- ((kon_V165_R2_tis_norm_L * bld_V165_a2M_fast * bld_R2_L_norm) - (koff_V165_R2_tis_norm_L * bld_a2M_fast_V165_R2_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_05 <- ((kon_V165_N1_tis_norm_L * bld_V165_a2M_fast * bld_N1_L_norm) - (koff_V165_N1_tis_norm_L * bld_a2M_fast_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_06 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_a2M_fast_V165_N1_L_norm) - (koff_V165N1_R2_tis_norm_L * bld_R2_L_norm_a2M_fast_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_07 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_a2M_fast_V165_R2_L_norm) - (koff_V165R2_N1_tis_norm_L * bld_R2_L_norm_a2M_fast_V165_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_08 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121_a2M_fast) - (koff_V121_R1_tis_norm_L * bld_R1_L_norm_V121_a2M_fast))
-    J_Blood_Reaction_Normal_a2M_fast_09 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121_a2M_fast) - (koff_V121_R2_tis_norm_L * bld_R2_L_norm_V121_a2M_fast))
-    J_Blood_Reaction_Normal_a2M_fast_10 <- ((kon_V121_R1_tis_norm_L * bld_V121_a2M_fast * bld_R1_L_norm_N1_L_norm) - (koff_V121_R1_tis_norm_L * bld_a2M_fast_V121_R1_L_norm_N1_L_norm))
-    J_Blood_Reaction_Normal_a2M_fast_11 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121_a2M_fast) - (kdissoc_R1_N1_tis_norm_L * bld_a2M_fast_V121_R1_L_norm_N1_L_norm))
-    J_Blood_Reaction_Diseased_a2M_fast_03 <- ((kon_V165_R1_tis_dis_L * bld_V165_a2M_fast * bld_R1_L_dis) - (koff_V165_R1_tis_dis_L * bld_a2M_fast_V165_R1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_04 <- ((kon_V165_R2_tis_dis_L * bld_V165_a2M_fast * bld_R2_L_dis) - (koff_V165_R2_tis_dis_L * bld_a2M_fast_V165_R2_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_05 <- ((kon_V165_N1_tis_dis_L * bld_V165_a2M_fast * bld_N1_L_dis) - (koff_V165_N1_tis_dis_L * bld_a2M_fast_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_06 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_a2M_fast_V165_N1_L_dis) - (koff_V165N1_R2_tis_dis_L * bld_R2_L_dis_a2M_fast_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_07 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_a2M_fast_V165_R2_L_dis) - (koff_V165R2_N1_tis_dis_L * bld_R2_L_dis_a2M_fast_V165_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_08 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121_a2M_fast) - (koff_V121_R1_tis_dis_L * bld_R1_L_dis_V121_a2M_fast))
-    J_Blood_Reaction_Diseased_a2M_fast_09 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121_a2M_fast) - (koff_V121_R2_tis_dis_L * bld_R2_L_dis_V121_a2M_fast))
-    J_Blood_Reaction_Diseased_a2M_fast_10 <- ((kon_V121_R1_tis_dis_L * bld_V121_a2M_fast * bld_R1_L_dis_N1_L_dis) - (koff_V121_R1_tis_dis_L * bld_a2M_fast_V121_R1_L_dis_N1_L_dis))
-    J_Blood_Reaction_Diseased_a2M_fast_11 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121_a2M_fast) - (kdissoc_R1_N1_tis_dis_L * bld_a2M_fast_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Clearance_a2M_fast <- (c_a2m_fast * bld_a2M_fast)
+    J_Blood_Clearance_V165_a2M_fast <- (c_a2m_fast * bld_V165_a2M_fast)
+    J_Blood_Clearance_V121_a2M_fast <- (c_a2m_fast * bld_V121_a2M_fast)
+    J_Blood_Reaction_Normal_a2M_fast_03 <- ((kon_V165_R1_tis_norm_L * bld_V165_a2M_fast * bld_R1_L_norm) - (koff_v165_r1_tis_norm_l * bld_a2M_fast_V165_R1_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_04 <- ((kon_V165_R2_tis_norm_L * bld_V165_a2M_fast * bld_R2_L_norm) - (koff_v165_r2_tis_norm_l * bld_a2M_fast_V165_R2_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_05 <- ((kon_V165_N1_tis_norm_L * bld_V165_a2M_fast * bld_N1_L_norm) - (koff_v165_n1_tis_norm_l * bld_a2M_fast_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_06 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_a2M_fast_V165_N1_L_norm) - (koff_v165n1_r2_tis_norm_l * bld_R2_L_norm_a2M_fast_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_07 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_a2M_fast_V165_R2_L_norm) - (koff_v165r2_n1_tis_norm_l * bld_R2_L_norm_a2M_fast_V165_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_08 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121_a2M_fast) - (koff_v121_r1_tis_norm_l * bld_R1_L_norm_V121_a2M_fast))
+    J_Blood_Reaction_Normal_a2M_fast_09 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121_a2M_fast) - (koff_v121_r2_tis_norm_l * bld_R2_L_norm_V121_a2M_fast))
+    J_Blood_Reaction_Normal_a2M_fast_10 <- ((kon_V121_R1_tis_norm_L * bld_V121_a2M_fast * bld_R1_L_norm_N1_L_norm) - (koff_v121_r1_tis_norm_l * bld_a2M_fast_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Normal_a2M_fast_11 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121_a2M_fast) - (kdissoc_r1_n1_tis_norm_l * bld_a2M_fast_V121_R1_L_norm_N1_L_norm))
+    J_Blood_Reaction_Diseased_a2M_fast_03 <- ((kon_V165_R1_tis_dis_L * bld_V165_a2M_fast * bld_R1_L_dis) - (koff_v165_r1_tis_dis_l * bld_a2M_fast_V165_R1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_04 <- ((kon_V165_R2_tis_dis_L * bld_V165_a2M_fast * bld_R2_L_dis) - (koff_v165_r2_tis_dis_l * bld_a2M_fast_V165_R2_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_05 <- ((kon_V165_N1_tis_dis_L * bld_V165_a2M_fast * bld_N1_L_dis) - (koff_v165_n1_tis_dis_l * bld_a2M_fast_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_06 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_a2M_fast_V165_N1_L_dis) - (koff_v165n1_r2_tis_dis_l * bld_R2_L_dis_a2M_fast_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_07 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_a2M_fast_V165_R2_L_dis) - (koff_v165r2_n1_tis_dis_l * bld_R2_L_dis_a2M_fast_V165_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_08 <- ((kon_V121_R1_tis_dis_L * bld_R1_L_dis * bld_V121_a2M_fast) - (koff_v121_r1_tis_dis_l * bld_R1_L_dis_V121_a2M_fast))
+    J_Blood_Reaction_Diseased_a2M_fast_09 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121_a2M_fast) - (koff_v121_r2_tis_dis_l * bld_R2_L_dis_V121_a2M_fast))
+    J_Blood_Reaction_Diseased_a2M_fast_10 <- ((kon_V121_R1_tis_dis_L * bld_V121_a2M_fast * bld_R1_L_dis_N1_L_dis) - (koff_v121_r1_tis_dis_l * bld_a2M_fast_V121_R1_L_dis_N1_L_dis))
+    J_Blood_Reaction_Diseased_a2M_fast_11 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121_a2M_fast) - (kdissoc_r1_n1_tis_dis_l * bld_a2M_fast_V121_R1_L_dis_N1_L_dis))
     J_Normal_Reaction_31 <- ((kon_Normal_V165b_MPBM * nrm_V165b * nrm_MPBM) - (koff_Normal_V165b_MPBM * nrm_V165b_MPBM))
     J_Normal_Reaction_30 <- ((kon_Normal_V165b_MECM * nrm_V165b * nrm_MECM) - (koff_Normal_V165b_MECM * nrm_V165b_MECM))
     J_Normal_Reaction_29 <- ((kon_Normal_V165b_MEBM * nrm_V165b * nrm_MEBM) - (koff_Normal_V165b_MEBM * nrm_V165b_MEBM))
@@ -1642,15 +1642,15 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Abluminal_R2_1 <- sR_R2_tis_dis_A
     J_Diseased_Abluminal_R2_2 <- ((-k_int_R2_tis_dis_A) * dis_R2)
     J_Diseased_Abluminal_R2_3 <- ((-kc_V165N1_R2_tis_dis_A) * dis_V165_N1 * dis_R2)
-    J_Diseased_Abluminal_R1_2 <- (kdissoc_R1_N1_tis_dis_A * dis_R1_N1)
+    J_Diseased_Abluminal_R1_2 <- (kdissoc_r1_n1_tis_dis_a * dis_R1_N1)
     J_Diseased_Abluminal_R1_3 <- ((-kc_R1_N1_tis_dis_A) * dis_R1 * dis_N1)
     J_Diseased_Abluminal_N1_1 <- sR_N1_tis_dis_A
     J_Diseased_Abluminal_N1_2 <- ((-k_int_N1_tis_dis_A) * dis_N1)
     J_Diseased_Abluminal_N1_3 <- ((-kc_V121R1_N1_tis_dis_A) * dis_V121_R1 * dis_N1)
-    J_Diseased_Abluminal_N1_4 <- (kdissoc_R1_N1_tis_dis_A * dis_V121_R1_N1)
+    J_Diseased_Abluminal_N1_4 <- (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1)
     J_Diseased_Abluminal_N1_5 <- ((-kc_V165R2_N1_tis_dis_A) * dis_V165_R2 * dis_N1)
     J_Diseased_Abluminal_N1_6 <- ((-kc_R1_N1_tis_dis_A) * dis_N1 * dis_R1)
-    J_Diseased_Abluminal_N1_7 <- (kdissoc_R1_N1_tis_dis_A * dis_R1_N1)
+    J_Diseased_Abluminal_N1_7 <- (kdissoc_r1_n1_tis_dis_a * dis_R1_N1)
     J_Diseased_Abluminal_V165_R1_1 <- ((-k_int_V165R1_tis_dis_A) * dis_V165_R1)
     J_Diseased_Abluminal_V165_R2_1 <- ((-k_int_V165R2_tis_dis_A) * dis_V165_R2)
     J_Diseased_Abluminal_V165_R2_2 <- ((-kc_V165R2_N1_tis_dis_A) * dis_V165_R2 * dis_N1)
@@ -1663,27 +1663,27 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Abluminal_V165_R2_N1_3 <- (kc_V165N1_R2_tis_dis_A * dis_V165_N1 * dis_R2)
     J_Diseased_Abluminal_V121_R1_1 <- ((-k_int_V121R1_tis_dis_A) * dis_V121_R1)
     J_Diseased_Abluminal_V121_R1_2 <- ((-kc_R1_N1_tis_dis_A) * dis_V121_R1 * dis_N1)
-    J_Diseased_Abluminal_V121_R1_3 <- (kdissoc_R1_N1_tis_dis_A * dis_V121_R1_N1)
+    J_Diseased_Abluminal_V121_R1_3 <- (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1)
     J_Diseased_Abluminal_V121_R2_1 <- ((-k_int_V121R2_tis_dis_A) * dis_V121_R2)
     J_Diseased_Abluminal_V121_R1_N1_1 <- ((-k_int_V121R1N1_tis_dis_A) * dis_V121_R1_N1)
     J_Diseased_Abluminal_V121_R1_N1_2 <- (kc_V121R1_N1_tis_dis_A * dis_V121_R1 * dis_N1)
     J_Diseased_Abluminal_V121_R1_N1_3 <- ((-kdissoc_V121_R1_N1_tis_dis_A) * dis_V121_R1_N1)
     J_Diseased_Abluminal_R1_N1_1 <- ((-k_int_R1N1_tis_dis_A) * dis_R1_N1)
     J_Diseased_Abluminal_R1_N1_2 <- (kc_R1_N1_tis_dis_A * dis_R1 * dis_N1)
-    J_Diseased_Abluminal_R1_N1_3 <- ((-kdissoc_R1_N1_tis_dis_A) * dis_R1_N1)
+    J_Diseased_Abluminal_R1_N1_3 <- ((-kdissoc_r1_n1_tis_dis_a) * dis_R1_N1)
     J_Diseased_Abluminal_V121_sR1_N1_1 <- ((-k_int_V121sR1N1_tis_dis_A) * dis_V121_sR1_N1)
     J_Diseased_Abluminal_sR1_N1_1 <- ((-k_int_sR1N1_tis_dis_A) * dis_sR1_N1)
     J_Normal_Abluminal_R1_2 <- ((-kc_R1_N1_tis_norm_A) * nrm_R1 * nrm_N1)
-    J_Normal_Abluminal_R1_3 <- (kdissoc_R1_N1_tis_norm_A * nrm_R1_N1)
+    J_Normal_Abluminal_R1_3 <- (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1)
     J_Normal_Abluminal_R2_2 <- ((-k_int_R2_tis_norm_A) * nrm_R2)
     J_Normal_Abluminal_R2_3 <- ((-kc_V165N1_R2_tis_norm_A) * nrm_V165_N1 * nrm_R2)
     J_Normal_Abluminal_N1_1 <- sR_N1_tis_norm_A
     J_Normal_Abluminal_N1_2 <- ((-k_int_N1_tis_norm_A) * nrm_N1)
     J_Normal_Abluminal_N1_3 <- ((-kc_V121R1_N1_tis_norm_A) * nrm_V121_R1 * nrm_N1)
-    J_Normal_Abluminal_N1_4 <- (kdissoc_R1_N1_tis_norm_A * nrm_V121_R1_N1)
+    J_Normal_Abluminal_N1_4 <- (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1)
     J_Normal_Abluminal_N1_5 <- ((-kc_V165R2_N1_tis_norm_A) * nrm_V165_R2 * nrm_N1)
     J_Normal_Abluminal_N1_6 <- ((-kc_R1_N1_tis_norm_A) * nrm_N1 * nrm_R1)
-    J_Normal_Abluminal_N1_7 <- (kdissoc_R1_N1_tis_norm_A * nrm_R1_N1)
+    J_Normal_Abluminal_N1_7 <- (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1)
     J_Normal_Abluminal_V165_R2_1 <- ((-kc_V165R2_N1_tis_norm_A) * nrm_V165_R2 * nrm_N1)
     J_Normal_Abluminal_V165_R2_2 <- ((-k_int_V165R2_tis_norm_A) * nrm_V165_R2)
     J_Normal_Abluminal_V165_R1_1 <- ((-k_int_V165R1_tis_norm_A) * nrm_V165_R1)
@@ -1696,14 +1696,14 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Normal_Abluminal_V165_R2_N1_3 <- (kc_V165N1_R2_tis_norm_A * nrm_V165_N1 * nrm_R2)
     J_Normal_Abluminal_V121_R1_1 <- ((-k_int_V121R1_tis_norm_A) * nrm_V121_R1)
     J_Normal_Abluminal_V121_R1_2 <- ((-kc_R1_N1_tis_norm_A) * nrm_V121_R1 * nrm_N1)
-    J_Normal_Abluminal_V121_R1_3 <- (kdissoc_R1_N1_tis_norm_A * nrm_V121_R1_N1)
+    J_Normal_Abluminal_V121_R1_3 <- (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1)
     J_Normal_Abluminal_V121_R2_1 <- ((-k_int_V121R2_tis_norm_A) * nrm_V121_R2)
     J_Normal_Abluminal_V121_R1_N1_1 <- ((-k_int_V121R1N1_tis_norm_A) * nrm_V121_R1_N1)
     J_Normal_Abluminal_V121_R1_N1_2 <- (kc_V121R1_N1_tis_norm_A * nrm_V121_R1 * nrm_N1)
     J_Normal_Abluminal_V121_R1_N1_3 <- ((-kdissoc_V121_R1_N1_tis_norm_A) * nrm_V121_R1_N1)
     J_Normal_Abluminal_R1_N1_1 <- ((-k_int_R1N1_tis_norm_A) * nrm_R1_N1)
     J_Normal_Abluminal_R1_N1_2 <- (kc_R1_N1_tis_norm_A * nrm_R1 * nrm_N1)
-    J_Normal_Abluminal_R1_N1_3 <- ((-kdissoc_R1_N1_tis_norm_A) * nrm_R1_N1)
+    J_Normal_Abluminal_R1_N1_3 <- ((-kdissoc_r1_n1_tis_norm_a) * nrm_R1_N1)
     J_Normal_Abluminal_V121_sR1_N1_1 <- ((-k_int_V121sR1N1_tis_norm_A) * nrm_V121_sR1_N1)
     J_Normal_Abluminal_sR1_N1_1 <- ((-k_int_sR1N1_tis_norm_A) * nrm_sR1_N1)
     J_Blood_Secretion_From_Diseased_V165 <- qV165_luminal_disEC
@@ -1736,7 +1736,7 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Lymphatic_Drainage_From_Diseased_V165_sR1 <- (k_lymph_to_blood_dis * dis_V165_sR1)
     J_Blood_Lymphatic_Drainage_From_Normal_V165 <- (k_lymph_to_blood * nrm_V165)
     J_Normal_Degradation_V121 <- (kdeg * nrm_V121)
-    J_Blood_Reaction_a2M_02 <- ((kon_VEGF_a2M * bld_V121 * bld_a2M) - (koff_VEGF_a2M * bld_V121_a2M))
+    J_Blood_Reaction_a2M_02 <- ((kon_VEGF_a2M * bld_V121 * bld_a2M) - (koff_vegf_a2m * bld_V121_a2M))
     J_Blood_Reaction_Disease_14 <- ((kon_V165b_R1_tis_dis_L * bld_V165b * bld_R1_L_dis) - (koff_V165b_R1_tis_dis_L * bld_V165b_R1_L_dis))
     J_Blood_Reaction_Disease_15 <- ((kon_V165b_R2_tis_dis_L * bld_V165b * bld_R2_L_dis) - (koff_V165b_R2_tis_dis_L * bld_V165b_R2_L_dis))
     J_Blood_Secretion_From_Normal_V165b <- qV165b_luminal_normEC
@@ -1748,24 +1748,24 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Secretion_From_Normal_sR1 <- qsR1_luminal_normEC
     J_Blood_Secretion_From_Diseased_sR1 <- qsR1_luminal_disEC
     J_Normal_Secretion_V165b_2 <- qV165b_abluminal_normEC
-    J_Blood_Permeable_Transfer_From_Normal_sR1 <- ((kpermeability_norm_to_blood_sR1 * nrm_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_To_Normal_sR1 <- ((kpermeability_norm_from_blood_sR1 * bld_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_To_Normal_V165_sR1 <- ((kpermeability_norm_from_blood_V165_sR1 * bld_V165_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_To_Normal_V121_sR1 <- ((kpermeability_norm_from_blood_V121_sR1 * bld_V121_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_From_Normal_V165_sR1 <- ((kpermeability_norm_to_blood_V165_sR1 * nrm_V165_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_From_Normal_V121_sR1 <- ((kpermeability_norm_to_blood_V121_sR1 * nrm_V121_sR1 * Volume_tis_norm) / Volume_blood)
+    J_Blood_Permeable_Transfer_From_Normal_sR1 <- ((kpermeability_norm_to_blood_sR1 * nrm_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_To_Normal_sR1 <- ((kpermeability_norm_from_blood_sR1 * bld_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_To_Normal_V165_sR1 <- ((kpermeability_norm_from_blood_V165_sR1 * bld_V165_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_To_Normal_V121_sR1 <- ((kpermeability_norm_from_blood_V121_sR1 * bld_V121_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_From_Normal_V165_sR1 <- ((kpermeability_norm_to_blood_V165_sR1 * nrm_V165_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_From_Normal_V121_sR1 <- ((kpermeability_norm_to_blood_V121_sR1 * nrm_V121_sR1 * volume_tis_norm) / volume_blood)
     J_Blood_Lymphatic_Drainage_From_Normal_V165b <- (k_lymph_to_blood * nrm_V165b)
     J_Blood_Lymphatic_Drainage_From_Diseased_V165b <- (k_lymph_to_blood_dis * dis_V165b)
     J_Blood_Permeable_Transfer_From_Normal_V165b <- (kpermeability_V165b_tis_norm_blood_prime * nrm_V165b)
     J_Blood_Permeable_Transfer_From_Diseased_V165b <- (kpermeability_V165b_tis_dis_blood_prime * dis_V165b)
     J_Diseased_Secretion_V165b_2 <- qV165b_abluminal_disEC
-    J_Blood_Degradation_Clearance_V165b_sR1 <- ((c_sR1 + kdeg_sR1) * bld_V165b_sR1)
+    J_Blood_Degradation_Clearance_V165b_sR1 <- ((c_sr1 + kdeg_sR1) * bld_V165b_sR1)
     J_Blood_Lymphatic_Drainage_From_Diseased_V165b_sR1 <- (k_lymph_to_blood_dis * dis_V165b_sR1)
     J_Blood_Lymphatic_Drainage_From_Normal_V165b_sR1 <- (k_lymph_to_blood * nrm_V165b_sR1)
-    J_Blood_Permeable_Transfer_From_Diseased_V165b_sR1 <- ((kpermeability_dis_to_blood_V165b_sR1 * dis_V165b_sR1 * Volume_tis_dis) / Volume_blood)
-    J_Blood_Permeable_Transfer_From_Normal_V165b_sR1 <- ((kpermeability_norm_to_blood_V165b_sR1 * nrm_V165b_sR1 * Volume_tis_norm) / Volume_blood)
-    J_Blood_Permeable_Transfer_To_Diseased_V165b_sR1 <- ((kpermeability_dis_from_blood_V165b_sR1 * bld_V165b_sR1 * Volume_tis_dis) / Volume_blood)
-    J_Blood_Permeable_Transfer_To_Normal_V165b_sR1 <- ((kpermeability_norm_from_blood_V165b_sR1 * bld_V165b_sR1 * Volume_tis_norm) / Volume_blood)
+    J_Blood_Permeable_Transfer_From_Diseased_V165b_sR1 <- ((kpermeability_dis_to_blood_V165b_sR1 * dis_V165b_sR1 * volume_tis_dis) / volume_blood)
+    J_Blood_Permeable_Transfer_From_Normal_V165b_sR1 <- ((kpermeability_norm_to_blood_V165b_sR1 * nrm_V165b_sR1 * volume_tis_norm) / volume_blood)
+    J_Blood_Permeable_Transfer_To_Diseased_V165b_sR1 <- ((kpermeability_dis_from_blood_V165b_sR1 * bld_V165b_sR1 * volume_tis_dis) / volume_blood)
+    J_Blood_Permeable_Transfer_To_Normal_V165b_sR1 <- ((kpermeability_norm_from_blood_V165b_sR1 * bld_V165b_sR1 * volume_tis_norm) / volume_blood)
     J_Diseased_Degradation_V165b_sR1 <- (kdeg_sR1 * dis_V165b_sR1)
     J_Diseased_Lymphatic_Drainage_V165b_sR1 <- (k_lymph_from_tis_dis * dis_V165b_sR1)
     J_Diseased_Permeable_Transfer_From_Blood_V165b_sR1 <- (kpermeability_dis_from_blood_V165b_sR1 * bld_V165b_sR1)
@@ -1774,8 +1774,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Normal_Lymphatic_Drainage_V165b_sR1 <- (k_lymph_from_tis_norm * nrm_V165b_sR1)
     J_Normal_Permeable_Transfer_From_Blood_V165b_sR1 <- (kpermeability_norm_from_blood_V165b_sR1 * bld_V165b_sR1)
     J_Normal_Permeable_Transfer_to_Blood_V165b_sR1 <- (kpermeability_norm_to_blood_V165b_sR1 * nrm_V165b_sR1)
-    J_Blood_Reaction_a2M_03 <- ((kon_VEGF_a2M * bld_V165b * bld_a2M) - (koff_VEGF_a2M * bld_V165b_a2M))
-    J_Blood_Reaction_a2M_fast_03 <- ((kon_VEGF_a2M_fast * bld_V165b * bld_a2M_fast) - (koff_VEGF_a2M_fast * bld_V165b_a2M_fast))
+    J_Blood_Reaction_a2M_03 <- ((kon_VEGF_a2M * bld_V165b * bld_a2M) - (koff_vegf_a2m * bld_V165b_a2M))
+    J_Blood_Reaction_a2M_fast_03 <- ((kon_VEGF_a2M_fast * bld_V165b * bld_a2M_fast) - (koff_vegf_a2m_fast * bld_V165b_a2M_fast))
     J_Blood_Reaction_Diseased_a2M_14 <- ((kon_V165b_R1_tis_dis_L * bld_V165b_a2M * bld_R1_L_dis) - (koff_V165b_R1_tis_dis_L * bld_a2M_V165b_R1_L_dis))
     J_Blood_Reaction_Diseased_a2M_15 <- ((kon_V165b_R2_tis_dis_L * bld_V165b_a2M * bld_R2_L_dis) - (koff_V165b_R2_tis_dis_L * bld_a2M_V165b_R2_L_dis))
     J_Blood_Reaction_Diseased_a2M_fast_12 <- ((kon_V165b_R1_tis_dis_L * bld_V165b_a2M_fast * bld_R1_L_dis) - (koff_V165b_R1_tis_dis_L * bld_a2M_fast_V165b_R1_L_dis))
@@ -1788,8 +1788,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Internalization_V165b_R2 <- (k_int_V165bR2_tis_dis_A * dis_V165b_R2)
     J_Normal_Internalization_V165b_R1 <- (k_int_V165bR1_tis_norm_A * nrm_V165b_R1)
     J_Normal_Internalization_V165b_R2 <- (k_int_V165bR2_tis_norm_A * nrm_V165b_R2)
-    J_Blood_Clearance_V165b_a2M_fast <- (c_a2M * bld_V165b_a2M_fast)
-    J_Blood_Clearance_V165b_a2M <- (c_a2M * bld_V165b_a2M)
+    J_Blood_Clearance_V165b_a2M_fast <- (c_a2m * bld_V165b_a2M_fast)
+    J_Blood_Clearance_V165b_a2M <- (c_a2m * bld_V165b_a2M)
     J_Blood_Internalization_From_Diseased_V165b_R1 <- (k_int_V165R1_tis_dis_L * bld_V165b_R1_L_dis)
     J_Blood_Internalization_From_Diseased_V165b_R2 <- (k_int_V165R2_tis_dis_L * bld_V165b_R2_L_dis)
     J_Blood_Internalization_From_Normal_V165b_R1 <- (k_int_V165R1_tis_norm_L * bld_V165b_R1_L_norm)
@@ -1950,32 +1950,32 @@ Chu_2016_vegf165b_human_qsp <- function() {
     d/dt(bld_a2M_fast_V165b_R2_L_norm) <- sec_per_hr * (J_Blood_Reaction_Normal_a2M_fast_13)
 
     # Output rules (pM in the interstitial fluid / plasma, receptors per cell)
-    bld_R1_L_dis_num <- ((bld_R1_L_dis * VesselCellSurfArea_blood * Avogadro) / VesselSA_Vol_blood_tis_dis)
-    bld_R2_L_dis_num <- ((bld_R2_L_dis * VesselCellSurfArea_blood * Avogadro) / VesselSA_Vol_blood_tis_dis)
-    bld_N1_L_dis_num <- ((bld_N1_L_dis * VesselCellSurfArea_blood * Avogadro) / VesselSA_Vol_blood_tis_dis)
-    dis_R1_num <- ((dis_R1 * VesselCellSurfArea_tis_dis * Avogadro) / VesselSA_Vol_tis_dis)
-    dis_R2_num <- ((dis_R2 * VesselCellSurfArea_tis_dis * Avogadro) / VesselSA_Vol_tis_dis)
-    dis_N1_num <- ((dis_N1 * VesselCellSurfArea_tis_dis * Avogadro) / VesselSA_Vol_tis_dis)
+    bld_R1_L_dis_num <- ((bld_R1_L_dis * vesselcellsurfarea_blood * avogadro) / VesselSA_Vol_blood_tis_dis)
+    bld_R2_L_dis_num <- ((bld_R2_L_dis * vesselcellsurfarea_blood * avogadro) / VesselSA_Vol_blood_tis_dis)
+    bld_N1_L_dis_num <- ((bld_N1_L_dis * vesselcellsurfarea_blood * avogadro) / VesselSA_Vol_blood_tis_dis)
+    dis_R1_num <- ((dis_R1 * vesselcellsurfarea_tis_dis * avogadro) / vesselsa_vol_tis_dis)
+    dis_R2_num <- ((dis_R2 * vesselcellsurfarea_tis_dis * avogadro) / vesselsa_vol_tis_dis)
+    dis_N1_num <- ((dis_N1 * vesselcellsurfarea_tis_dis * avogadro) / vesselsa_vol_tis_dis)
     nrm_V165_pM <- (((nrm_V165 / Interstit_Vol_tis_norm) * 1000) / 1e-12)
     bld_V165_pM <- (((bld_V165 / Interstit_Vol_blood) * 1000) / 1e-12)
     bld_V121_pM <- (((bld_V121 / Interstit_Vol_blood) * 1000) / 1e-12)
-    dis_V165_pM <- (((dis_V165 / Interstit_Vol_tis_dis) * mL_to_L) / 1e-12)
+    dis_V165_pM <- (((dis_V165 / Interstit_Vol_tis_dis) * ml_to_l) / 1e-12)
     dis_V121_pM <- (((dis_V121 / Interstit_Vol_tis_dis) * 1000) / 1e-12)
-    bld_a2M_fast_nM <- ((bld_a2M_fast / Interstit_Vol_blood) * mL_to_L * M_to_nM)
-    bld_a2M_uM <- ((bld_a2M / Interstit_Vol_blood) * mL_to_L * M_to_uM)
-    nrm_sR1_pM <- (((nrm_sR1 / Interstit_Vol_tis_norm) * mL_to_L) / 1e-12)
-    bld_sR1_pM <- (((bld_sR1 / Interstit_Vol_blood) * mL_to_L) / 1e-12)
-    dis_sR1_pM <- ((dis_sR1 / Interstit_Vol_tis_dis) * mL_to_L * M_to_pM)
-    nrm_hVEGF_sR1_pM <- ((((nrm_V165_sR1 + nrm_V165b_sR1 + nrm_V121_sR1) / Interstit_Vol_tis_norm) * mL_to_L) / 1e-12)
-    dis_hVEGF_sR1_pM <- (((dis_V165_sR1 + dis_V165b_sR1 + dis_V121_sR1) / Interstit_Vol_tis_dis) * mL_to_L * M_to_pM)
+    bld_a2M_fast_nM <- ((bld_a2M_fast / Interstit_Vol_blood) * ml_to_l * m_to_nm)
+    bld_a2M_uM <- ((bld_a2M / Interstit_Vol_blood) * ml_to_l * m_to_um)
+    nrm_sR1_pM <- (((nrm_sR1 / Interstit_Vol_tis_norm) * ml_to_l) / 1e-12)
+    bld_sR1_pM <- (((bld_sR1 / Interstit_Vol_blood) * ml_to_l) / 1e-12)
+    dis_sR1_pM <- ((dis_sR1 / Interstit_Vol_tis_dis) * ml_to_l * m_to_pm)
+    nrm_hVEGF_sR1_pM <- ((((nrm_V165_sR1 + nrm_V165b_sR1 + nrm_V121_sR1) / Interstit_Vol_tis_norm) * ml_to_l) / 1e-12)
+    dis_hVEGF_sR1_pM <- (((dis_V165_sR1 + dis_V165b_sR1 + dis_V121_sR1) / Interstit_Vol_tis_dis) * ml_to_l * m_to_pm)
     bld_V165b_R1 <- (bld_V165b_R1_L_norm + bld_V165b_R1_L_dis)
     bld_V165b_R2 <- (bld_V165b_R2_L_norm + bld_V165b_R2_L_dis)
-    nrm_V165b_pM <- ((nrm_V165b / Interstit_Vol_tis_norm) * mL_to_L * M_to_pM)
-    dis_V165b_pM <- ((dis_V165b / Interstit_Vol_tis_dis) * mL_to_L * M_to_pM)
-    bld_V165b_pM <- ((bld_V165b / Interstit_Vol_blood) * mL_to_L * M_to_pM)
+    nrm_V165b_pM <- ((nrm_V165b / Interstit_Vol_tis_norm) * ml_to_l * m_to_pm)
+    dis_V165b_pM <- ((dis_V165b / Interstit_Vol_tis_dis) * ml_to_l * m_to_pm)
+    bld_V165b_pM <- ((bld_V165b / Interstit_Vol_blood) * ml_to_l * m_to_pm)
     bld_R2 <- (bld_R2_L_norm + bld_R2_L_dis)
     bld_R1 <- (bld_R1_L_norm + bld_R1_L_dis)
-    bld_hVEGF_sR1_pM <- (((bld_V165_sR1 + bld_V165b_sR1 + bld_V121_sR1) / Interstit_Vol_blood) * mL_to_L * M_to_pM)
+    bld_hVEGF_sR1_pM <- (((bld_V165_sR1 + bld_V165b_sR1 + bld_V121_sR1) / Interstit_Vol_blood) * ml_to_l * m_to_pm)
     nrm_V121_pM <- (((nrm_V121 / Interstit_Vol_tis_norm) * 1000) / 1e-12)
     nrm_VEGF165_121_total_norm_pM <- (nrm_V165_pM + nrm_V165b_pM + nrm_V121_pM)
     bld_VEGF165_121_total_blood_pM <- (bld_V165_pM + bld_V165b_pM + bld_V121_pM)

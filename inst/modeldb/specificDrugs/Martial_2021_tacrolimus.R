@@ -136,7 +136,7 @@ Martial_2021_tacrolimus <- function() {
     # Proportional residual error per sampling matrix. Table 3 prints
     # 100*sqrt(sigma^2); S2 $SIGMA gives 0.0111 (whole blood) and 0.062 (DBS).
     propSd <- 0.10536; label("Proportional residual error, venous whole blood (fraction)") # Table 3 'Whole blood (%)' = 10.5; S2 $SIGMA 0.0111, sqrt = 0.10536
-    propSdDbs <- 0.24900; label("Proportional residual error, dried blood spot (fraction)") # Table 3 'DBS (V%)' = 24.9; S2 $SIGMA 0.062, sqrt = 0.24900
+    propsddbs <- 0.24900; label("Proportional residual error, dried blood spot (fraction)") # Table 3 'DBS (V%)' = 24.9; S2 $SIGMA 0.062, sqrt = 0.24900
   })
 
   model({
@@ -181,7 +181,7 @@ Martial_2021_tacrolimus <- function() {
 
     # Whole-blood tacrolimus in ug/L: mg / L * 1000 (S2 $PK S2 = V2/1000)
     Cc <- central / vc * 1000
-    propSdCc <- propSd * (1 - SAMPLE_DBS) + propSdDbs * SAMPLE_DBS
+    propSdCc <- propSd * (1 - SAMPLE_DBS) + propsddbs * SAMPLE_DBS
     Cc ~ prop(propSdCc)
   })
 }

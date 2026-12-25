@@ -196,9 +196,9 @@ Bois_1996_benzene <- function() {
     # Inhalation exposure scenario (overridden per scenario in the
     # vignette). CEXP is the time-constant chamber air concentration while
     # t < TEXP; after TEXP exposure stops. 10 ppm = 30 ug/L = 0.030 mg/L.
-    CEXP <- fixed(0.030)
+    cexp <- fixed(0.030)
     label("Inhaled benzene air concentration during exposure (mg/L)") # Methods: 10 ppm = 30 ug/L
-    TEXP <- fixed(240)
+    texp <- fixed(240)
     label("Exposure duration (min)") # Methods: 4-h chamber exposure
 
     # Lognormal (log-scale) measurement-error SDs, Results: 0.22, 0.17,
@@ -279,7 +279,7 @@ Bois_1996_benzene <- function() {
     #    Cart = (Qc*Cven + Qalv*Cinh)/(Qc + Qalv/Pba), where
     #    Qc*Cven = sum of F_i*C_i/P_i over tissues.
     # ================================================================
-    Cinh <- CEXP * (t < TEXP)
+    Cinh <- cexp * (t < texp)
     venflux <-
       Fpp * Cpp / ppp + Fwp * Cwp / pwp + Ffat * Cfat / pf +
       Fbm * Cbm / pbm + Fliv * Cliv / pl

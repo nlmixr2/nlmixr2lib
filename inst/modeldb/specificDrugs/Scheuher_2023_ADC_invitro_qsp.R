@@ -92,20 +92,20 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     lkdpl  <- log(930); label("Payload:target equilibrium binding K_D_PL (nM)")               # Table S2a: 930 nM DM1:tubulin (Lopus 2010)
 
     # Cytosolic target concentration per cell (nM)
-    lTpercell <- log(65); label("Intracellular target concentration T_per_cell (nM)")  # Table S2a: 65 nM tubulin (Shah 2012 estimate)
+    ltpercell <- log(65); label("Intracellular target concentration T_per_cell (nM)")  # Table S2a: 65 nM tubulin (Shah 2012 estimate)
 
     # Payload cellular flux (1/s -> 1/h)
     lkinpl <- log(5.95e-5 * 3600); label("Payload influx rate constant into cell (1/h)")  # Table S2a: 5.95e-5 /s = 0.2142 /h (Khera 2018)
     lkoutpl <- log(3.95e-5 * 3600); label("Payload efflux rate constant from cell (1/h)") # Table S2a: 3.95e-5 /s = 0.1422 /h (Khera 2018)
 
     # Cell/volume parameters (SK-BR-3 in vitro, T-DM1 with Erickson 2012 experiment)
-    lVcell <- fixed(log(3.82e-12)); label("Cellular volume (L)")                        # Table S2a: 3.82e-12 L SK-BR-3
-    lVmedia <- fixed(log(1e-4)); label("In vitro media volume (L)")                     # Table S2a: 1e-4 L (Erickson 2012 experiment)
-    lNcell <- fixed(log(1e7)); label("Number of cells in in vitro incubation (unitless)")          # Table S2a: 1e7 cells (Erickson 2012)
-    lRPCher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor (receptors/cell)")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
+    lvcell <- fixed(log(3.82e-12)); label("Cellular volume (L)")                        # Table S2a: 3.82e-12 L SK-BR-3
+    lvmedia <- fixed(log(1e-4)); label("In vitro media volume (L)")                     # Table S2a: 1e-4 L (Erickson 2012 experiment)
+    lncell <- fixed(log(1e7)); label("Number of cells in in vitro incubation (unitless)")          # Table S2a: 1e7 cells (Erickson 2012)
+    lrpcher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor (receptors/cell)")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
 
     # DAR (drug-to-antibody ratio)
-    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio; DAR (unitless)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
+    ldar <- fixed(log(3.5)); label("Drug-to-antibody ratio; DAR (unitless)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
 
     # Residual error placeholders - the in vitro model has no fitted subject-level
     # residual error in the paper (deterministic simulation vs. observed profiles),
@@ -129,14 +129,14 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     konpl     <- exp(lkonpl)
     kdpl      <- exp(lkdpl)
     koffpl    <- konpl * kdpl                       # Table S2a inferred: k_off,PL = k_on,PL * K_D,PL
-    Tpercell  <- exp(lTpercell)
+    Tpercell  <- exp(ltpercell)
     kinpl     <- exp(lkinpl)
     koutpl    <- exp(lkoutpl)
-    Vcell     <- exp(lVcell)
-    Vmedia    <- exp(lVmedia)
-    Ncell     <- exp(lNcell)
-    RPCher2   <- exp(lRPCher2)
-    DAR       <- exp(lDAR)
+    Vcell     <- exp(lvcell)
+    Vmedia    <- exp(lvmedia)
+    Ncell     <- exp(lncell)
+    RPCher2   <- exp(lrpcher2)
+    DAR       <- exp(ldar)
 
     # -------------------------------------------------------------------
     # Derived initial conditions and synthesis rate for HER2 steady state

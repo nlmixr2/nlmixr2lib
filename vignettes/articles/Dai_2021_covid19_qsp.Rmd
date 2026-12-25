@@ -176,7 +176,7 @@ run_infection <- function(params = c(), base = burn_in(params), inoculum = 1e6,
   }
   s <- solve_robust(
     ev,
-    params = c(params, hAT1 = base[["AT1"]], hAT2 = base[["AT2"]]),
+    params = c(params, hat1 = base[["AT1"]], hat2 = base[["AT2"]]),
     inits = base
   )
   s$day <- s$time / day - pre
@@ -208,8 +208,8 @@ The parameter changes are those of `run_unit_test_script.m`.
 ```{r unit-tests}
 ini_est <- setNames(mod$iniDf$est, mod$iniDf$name)
 p_u2 <- c(
-  a_ifnb_i = 0, a_ifnb_dc = 0, k_v = 0, k_I = 0, k_dAT = 0,
-  k_N_IFNg = 0, k_N_TNFa = 0, k_N_GMCSF = 0, k_N_IL17c = 0,
+  a_ifnb_i = 0, a_ifnb_dc = 0, k_v = 0, k_i = 0, k_dat = 0,
+  k_n_ifng = 0, k_n_tnfa = 0, k_n_gmcsf = 0, k_n_il17c = 0,
   a_il6_i = 0, a_tnf_i = 0
 )
 damage_names <- c("k_damage_TNFa", "k_damage_IL6", "k_damage_IL1b", "k_damage_IFNg")
@@ -420,8 +420,8 @@ grid <- expand.grid(km_mult = km_samples, k_mult = k_samples)
 sweep <- lapply(seq_len(nrow(grid)), function(i) {
   g <- grid[i, ]
   p <- c(
-    k_v = ini_est[["k_v"]] * g$k_mult, k_I = ini_est[["k_I"]] * g$k_mult,
-    km_v = ini_est[["km_v"]] * g$km_mult, km_I = ini_est[["km_I"]] * g$km_mult
+    k_v = ini_est[["k_v"]] * g$k_mult, k_i = ini_est[["k_I"]] * g$k_mult,
+    km_v = ini_est[["km_v"]] * g$km_mult, km_i = ini_est[["km_I"]] * g$km_mult
   )
   s <- run_infection(p, base = base_u1, days = 150, pre = 0)
   i_pk <- which.max(s$V)

@@ -76,10 +76,10 @@ Li_2023_RC88_simeoni_ovcar3s_mouse_tgi <- function() {
     lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Simeoni model, Table S3 column 'OVCAR3-MSLN-3# (S)'.
-    ltumorExpGrowth <- log(0.00519); label("Exponential tumor growth rate lambda0 (1/h)") # Table S3: lambda0 = 0.00519 1/h (82.7%)
-    ltumorLinGrowth <- log(2.99); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table S3: lambda1 = 2.99 mm^3/h (-)
-    ldamageTransit <- log(0.025); label("Transit rate constant of damaged cells K1 (1/h)") # Table S3: K1 = 0.025 1/h (50.0%)
-    ldrugSlope <- log(0.00277); label("Linear drug potency K2 (mL/ug/h)") # Table S3: K2 = 0.00277 mL/ug/h (71.3%)
+    ltumorexpgrowth <- log(0.00519); label("Exponential tumor growth rate lambda0 (1/h)") # Table S3: lambda0 = 0.00519 1/h (82.7%)
+    ltumorlingrowth <- log(2.99); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table S3: lambda1 = 2.99 mm^3/h (-)
+    ldamagetransit <- log(0.025); label("Transit rate constant of damaged cells K1 (1/h)") # Table S3: K1 = 0.025 1/h (50.0%)
+    ldrugslope <- log(0.00277); label("Linear drug potency K2 (mL/ug/h)") # Table S3: K2 = 0.00277 mL/ug/h (71.3%)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S3: psi = 20 (fixed)
 
     # The measured initial tumor volume of each animal was the initial
@@ -98,10 +98,10 @@ Li_2023_RC88_simeoni_ovcar3s_mouse_tgi <- function() {
     vp <- exp(lvp)
     km <- exp(lkm)
     vmax <- exp(lvmax)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
+    damageTransit <- exp(ldamagetransit)
+    drugSlope <- exp(ldrugslope)
     rbase_tumor <- exp(lrbase_tumor)
 
     # Mouse PK: doses mg/kg, volumes mL/kg; x1000 gives ug/mL. The

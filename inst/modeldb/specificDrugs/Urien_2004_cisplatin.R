@@ -123,8 +123,8 @@ Urien_2004_cisplatin <- function() {
     # absorb Vm and parameterise the bound formation and elimination
     # respectively. The bound state is therefore carried in concentration
     # units (ug/L) directly.
-    lfmVm   <- log(0.017); label("Bound-formation composite parameter fm/Vm (1/L)")                       # Urien 2004 Table 5: fm/Vm = 0.017 1/L
-    lclm0Vm <- log(0.014); label("Bound-elimination rate constant CLm0/Vm (1/h)")                         # Urien 2004 Table 5: CLm0/Vm = 0.014 1/h
+    lfmvm   <- log(0.017); label("Bound-formation composite parameter fm/Vm (1/L)")                       # Urien 2004 Table 5: fm/Vm = 0.017 1/L
+    lclm0vm <- log(0.014); label("Bound-elimination rate constant CLm0/Vm (1/h)")                         # Urien 2004 Table 5: CLm0/Vm = 0.014 1/h
 
     # Bound-layer covariate effects - Urien 2004 Table 5. The BSA and CLCr
     # exponents on fm/Vm are FIXED at the negatives of their CL counterparts
@@ -144,8 +144,8 @@ Urien_2004_cisplatin <- function() {
     # OFV"); no eta is declared for lq or lvp.
     etalvc      ~ log(1 + 0.234^2)  # ISV V1     = 23.4% CV (Urien 2004 Table 4)
     etalcl      ~ log(1 + 0.149^2)  # ISV CL     = 14.9% CV (Urien 2004 Table 4)
-    etalfmVm   ~ log(1 + 0.214^2)  # ISV fm/Vm   = 21.4% CV (Urien 2004 Table 5)
-    etalclm0Vm ~ log(1 + 0.318^2)  # ISV CLm/Vm = 31.8% CV (Urien 2004 Table 5)
+    etalfmvm   ~ log(1 + 0.214^2)  # ISV fm/Vm   = 21.4% CV (Urien 2004 Table 5)
+    etalclm0vm ~ log(1 + 0.318^2)  # ISV CLm/Vm = 31.8% CV (Urien 2004 Table 5)
 
     # Residual error - additive on linear scale, separate values for unbound
     # and total plasma platinum observations. Urien 2004 reports residuals in
@@ -169,12 +169,12 @@ Urien_2004_cisplatin <- function() {
     vp <- exp(lvp)
 
     # Individual bound-layer composite parameters - Urien 2004 Table 5.
-    fmVm <- exp(lfmVm + etalfmVm) *
+    fmVm <- exp(lfmvm + etalfmvm) *
              (dose_per_bsa / 25)^e_dose_fmVm *
              (TPRO / 70)^e_tpro_fmVm *
              (BSA / 1.62)^e_bsa_fmVm *
              (CRCL / 81)^e_crcl_fmVm
-    clm0Vm <- exp(lclm0Vm + etalclm0Vm)
+    clm0Vm <- exp(lclm0vm + etalclm0vm)
 
     # Unbound concentrations in the central and peripheral compartments.
     Cc <- central / vc

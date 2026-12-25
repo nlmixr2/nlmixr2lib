@@ -154,11 +154,11 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
     lr <- log(0.79)
     label("Maximum target-cell proliferation rate r (1/day)") # Supplement Table C: r = 0.79
-    lT0 <- fixed(log(8e7))
+    lt0 <- fixed(log(8e7))
     label("Initial target cells T(0), also the carrying capacity TM (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells and TM = T(0); Supplement Table C: TM = 8 x 10^7
-    lE10 <- fixed(log(1))
+    le10 <- fixed(log(1))
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
-    lE20 <- log(2.96e-5)
+    le20 <- log(2.96e-5)
     label("Initial BAM-resistant eclipse cells E2(0) (cells)") # Back-solved so that E2 first reaches 1 cell at t** = 3.67 days (Supplement Table C, mean of the 7 participants); see vignette
     lsigma_adapt <- log(0.27)
     label("Emergence rate of the adaptive immune response sigma (1/day)") # Supplement Table C: sigma = 0.27 (logistic proliferation model)
@@ -185,7 +185,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     etaldelta ~ fixed(0)
     etalp_virus ~ fixed(0)
     etalr ~ fixed(0)
-    etalE20 ~ fixed(0)
+    etale20 ~ fixed(0)
     etalsigma_adapt ~ fixed(0)
     etalt_adapt ~ fixed(0)
 
@@ -205,10 +205,10 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     p_virus <- exp(lp_virus + etalp_virus)
     c <- exp(lc)
     r <- exp(lr + etalr)
-    T0 <- exp(lT0)
+    T0 <- exp(lt0)
     TM <- T0
-    E10 <- exp(lE10)
-    E20 <- exp(lE20 + etalE20)
+    E10 <- exp(le10)
+    E20 <- exp(le20 + etale20)
     sigma_adapt <- exp(lsigma_adapt + etalsigma_adapt)
     t_adapt <- exp(lt_adapt + etalt_adapt)
     kel <- exp(lkel)

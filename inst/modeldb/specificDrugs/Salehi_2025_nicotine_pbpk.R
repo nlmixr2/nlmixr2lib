@@ -131,8 +131,8 @@ Salehi_2025_nicotine_pbpk <- function() {
     # MST clinical PK plus the Rostami 2022 tissue-uptake measurement, so
     # they are estimated quantities, not literature constants.
     # =====================================================================
-    DBUC   <- 1.2e-5   ; label("Nicotine diffusivity in buccal tissue (cm^2/s)")                    # Salehi 2025 Results 'Tissue Permeation Model Parameters': Dopt = 1.2e-5 cm^2/s
-    LBUC   <- 0.175    ; label("Effective buccal tissue thickness, perfect-sink depth (cm)")        # Salehi 2025 Results: l_opt = 1.75 mm
+    dbuc   <- 1.2e-5   ; label("Nicotine diffusivity in buccal tissue (cm^2/s)")                    # Salehi 2025 Results 'Tissue Permeation Model Parameters': Dopt = 1.2e-5 cm^2/s
+    lbuc   <- 0.175    ; label("Effective buccal tissue thickness, perfect-sink depth (cm)")        # Salehi 2025 Results: l_opt = 1.75 mm
 
     # =====================================================================
     # PRODUCT-SPECIFIC RELEASE AND UPTAKE (Salehi 2025 Equations 2, 6;
@@ -140,17 +140,17 @@ Salehi_2025_nicotine_pbpk <- function() {
     # 30-minute base use case. Change these five for another product /
     # nicotine level / use scenario -- see the model vignette.
     # =====================================================================
-    KREL   <- 1.8832   ; label("First-order nicotine release rate constant from the product (1/h)") # Salehi 2025 Methods 'Clinical Data': ~61% of on! 8 mg extracted over 30 min, exponential interpolation A0*(1-exp(-k*t)) => k = -log(1-0.61)/0.5 h = 1.8832
-    TUSE   <- 0.5      ; label("Product use duration, time held in the mouth (h)")                  # Salehi 2025 Table 2 / Figure 2: on! base use case is 30 min
-    FTISM  <- 0.46     ; label("Mean buccal tissue uptake fraction of released nicotine (unitless)")# Salehi 2025 Table 2, on! 8 mg row: f_tissue-bar = 0.46
-    FTISE  <- 0.46     ; label("Buccal tissue uptake fraction at end of use (unitless)")            # Salehi 2025 Table 2: f_e reported only for on! PLUS; constant-uptake products set f_e = f_tissue-bar so Equation 6 collapses to the constant model
-    FSWAL  <- fixed(1) ; label("Fraction of non-absorbed released nicotine that is swallowed (unitless)") # Salehi 2025 Methods: pouches are not expectorated so the balance transfers to the GI tract; set to 0 for MST, where 'transfer to the GI tract during MST use is negligible due to expectoration'
+    krel   <- 1.8832   ; label("First-order nicotine release rate constant from the product (1/h)") # Salehi 2025 Methods 'Clinical Data': ~61% of on! 8 mg extracted over 30 min, exponential interpolation A0*(1-exp(-k*t)) => k = -log(1-0.61)/0.5 h = 1.8832
+    tuse   <- 0.5      ; label("Product use duration, time held in the mouth (h)")                  # Salehi 2025 Table 2 / Figure 2: on! base use case is 30 min
+    ftism  <- 0.46     ; label("Mean buccal tissue uptake fraction of released nicotine (unitless)")# Salehi 2025 Table 2, on! 8 mg row: f_tissue-bar = 0.46
+    ftise  <- 0.46     ; label("Buccal tissue uptake fraction at end of use (unitless)")            # Salehi 2025 Table 2: f_e reported only for on! PLUS; constant-uptake products set f_e = f_tissue-bar so Equation 6 collapses to the constant model
+    fswal  <- fixed(1) ; label("Fraction of non-absorbed released nicotine that is swallowed (unitless)") # Salehi 2025 Methods: pouches are not expectorated so the balance transfers to the GI tract; set to 0 for MST, where 'transfer to the GI tract during MST use is negligible due to expectoration'
 
     # =====================================================================
     # GASTROINTESTINAL UPTAKE
     # =====================================================================
     KA1    <- 0.8      ; label("Gastrointestinal uptake rate constant (1/h)")                       # Salehi 2025 Results 'GI Tract Uptake Rate Constant (KA1)': optimized to 0.8 /h (Teeguarden 2013 reported 1.34 /h for a combined BC+GI pseudo-compartment)
-    FA     <- fixed(0.67); label("Oral bioavailability of swallowed nicotine (unitless)")           # Rostami 2022 Table 2: FA = 0.67 (Teeguarden et al.)
+    fa     <- fixed(0.67); label("Oral bioavailability of swallowed nicotine (unitless)")           # Rostami 2022 Table 2: FA = 0.67 (Teeguarden et al.)
 
     # =====================================================================
     # METABOLISM AND EXCRETION
@@ -159,70 +159,70 @@ Salehi_2025_nicotine_pbpk <- function() {
     # improve the predictions of the terminal phase". Each value below is
     # therefore half of the Rostami 2022 Table 2 entry.
     # =====================================================================
-    CLMC   <- fixed(1.35)  ; label("Hepatic nicotine metabolic clearance constant (L/h/kg)")                 # Rostami 2022 Table 2 CLMC = 2.70 L/h/kg^0.75, halved per Salehi 2025. NOTE: applied linearly in body weight, not BW^0.75 -- see model() and vignette Errata
-    CLKC   <- fixed(0.21)  ; label("Urinary nicotine clearance constant (L/h/kg^0.75)")                      # Rostami 2022 Table 2 CLKC = 0.42, halved per Salehi 2025
-    CLLMC  <- fixed(0.07)  ; label("Hepatic cotinine metabolic clearance constant (L/h/kg^0.75)")            # Rostami 2022 Table 2 CLLMC = 0.14, halved per Salehi 2025
-    CLKMC  <- fixed(0.0125); label("Urinary cotinine clearance constant (L/h/kg^0.75)")                      # Rostami 2022 Table 2 CLKMC = 0.025, halved per Salehi 2025
-    FNC    <- fixed(0.80)  ; label("Fraction of metabolized nicotine converted to cotinine (unitless)")      # Rostami 2022 Table 2 FNC = 0.80 (the supplementary MCSim listings of both papers instead carry FNC = 0.72; the published table value is adopted -- see vignette Errata)
-    FNG    <- fixed(0.10)  ; label("Fraction of metabolized nicotine converted to nicotine glucuronide (unitless)") # Salehi 2025 supplementary MCSim listing: FNG = 0.10
-    VGDC   <- fixed(1.0)   ; label("Nicotine glucuronide distribution volume constant (L/kg)")               # Salehi 2025 supplementary MCSim listing: VGDC = 1.0
-    GCLC   <- fixed(0.1)   ; label("Urinary nicotine glucuronide clearance constant (L/h/kg^0.75)")          # Salehi 2025 supplementary MCSim listing: GCLC = 0.1
+    clmc   <- fixed(1.35)  ; label("Hepatic nicotine metabolic clearance constant (L/h/kg)")                 # Rostami 2022 Table 2 CLMC = 2.70 L/h/kg^0.75, halved per Salehi 2025. NOTE: applied linearly in body weight, not BW^0.75 -- see model() and vignette Errata
+    clkc   <- fixed(0.21)  ; label("Urinary nicotine clearance constant (L/h/kg^0.75)")                      # Rostami 2022 Table 2 CLKC = 0.42, halved per Salehi 2025
+    cllmc  <- fixed(0.07)  ; label("Hepatic cotinine metabolic clearance constant (L/h/kg^0.75)")            # Rostami 2022 Table 2 CLLMC = 0.14, halved per Salehi 2025
+    clkmc  <- fixed(0.0125); label("Urinary cotinine clearance constant (L/h/kg^0.75)")                      # Rostami 2022 Table 2 CLKMC = 0.025, halved per Salehi 2025
+    fnc    <- fixed(0.80)  ; label("Fraction of metabolized nicotine converted to cotinine (unitless)")      # Rostami 2022 Table 2 FNC = 0.80 (the supplementary MCSim listings of both papers instead carry FNC = 0.72; the published table value is adopted -- see vignette Errata)
+    fng    <- fixed(0.10)  ; label("Fraction of metabolized nicotine converted to nicotine glucuronide (unitless)") # Salehi 2025 supplementary MCSim listing: FNG = 0.10
+    vgdc   <- fixed(1.0)   ; label("Nicotine glucuronide distribution volume constant (L/kg)")               # Salehi 2025 supplementary MCSim listing: VGDC = 1.0
+    gclc   <- fixed(0.1)   ; label("Urinary nicotine glucuronide clearance constant (L/h/kg^0.75)")          # Salehi 2025 supplementary MCSim listing: GCLC = 0.1
 
     # =====================================================================
     # PHYSIOLOGY -- Rostami 2022 Table 1
     # =====================================================================
-    QCC    <- fixed(16)      ; label("Cardiac output constant (L/h/kg^0.75)")                # Rostami 2022 Table 1 QCC = 16 (ICRP)
-    HRO    <- fixed(61.1)    ; label("Basal heart rate (beats/min)")                         # Rostami 2022 Table 1 HRO = 61.1
+    qcc    <- fixed(16)      ; label("Cardiac output constant (L/h/kg^0.75)")                # Rostami 2022 Table 1 QCC = 16 (ICRP)
+    hro    <- fixed(61.1)    ; label("Basal heart rate (beats/min)")                         # Rostami 2022 Table 1 HRO = 61.1
 
-    VHC    <- fixed(0.0044)  ; label("Heart volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VHC
-    VBC    <- fixed(0.02)    ; label("Brain volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VBC
-    VFC    <- fixed(0.258)   ; label("Fat volume; fraction of body weight (fraction)")                 # Rostami 2022 Table 1 VFC
+    vhc    <- fixed(0.0044)  ; label("Heart volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VHC
+    vbc    <- fixed(0.02)    ; label("Brain volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VBC
+    vfc    <- fixed(0.258)   ; label("Fat volume; fraction of body weight (fraction)")                 # Rostami 2022 Table 1 VFC
     fvol_liver    <- fixed(0.024)   ; label("Liver volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VLC
-    VSKC   <- fixed(0.042)   ; label("Skin volume; fraction of body weight (fraction)")                # Rostami 2022 Table 1 VSKC
-    VMC    <- fixed(0.34)    ; label("Muscle volume; fraction of body weight (fraction)")              # Rostami 2022 Table 1 VMC
-    VABC   <- fixed(0.02)    ; label("Arterial blood volume; fraction of body weight (fraction)")      # Rostami 2022 Table 1 VABC
-    VVBC   <- fixed(0.05)    ; label("Venous blood volume; fraction of body weight (fraction)")        # Rostami 2022 Table 1 VVBC
-    VRC    <- fixed(0.03)    ; label("Rapidly perfused volume; fraction of body weight (fraction)")    # Rostami 2022 Table 1 VRC
-    VSLOWC <- fixed(0.08)    ; label("Slowly perfused volume; fraction of body weight (fraction)")     # Rostami 2022 Table 1 VSLOWC
+    vskc   <- fixed(0.042)   ; label("Skin volume; fraction of body weight (fraction)")                # Rostami 2022 Table 1 VSKC
+    vmc    <- fixed(0.34)    ; label("Muscle volume; fraction of body weight (fraction)")              # Rostami 2022 Table 1 VMC
+    vabc   <- fixed(0.02)    ; label("Arterial blood volume; fraction of body weight (fraction)")      # Rostami 2022 Table 1 VABC
+    vvbc   <- fixed(0.05)    ; label("Venous blood volume; fraction of body weight (fraction)")        # Rostami 2022 Table 1 VVBC
+    vrc    <- fixed(0.03)    ; label("Rapidly perfused volume; fraction of body weight (fraction)")    # Rostami 2022 Table 1 VRC
+    vslowc <- fixed(0.08)    ; label("Slowly perfused volume; fraction of body weight (fraction)")     # Rostami 2022 Table 1 VSLOWC
 
-    QFC    <- fixed(0.068)   ; label("Fat blood flow; fraction of cardiac output (fraction)")          # Rostami 2022 Table 1 QFC
-    QBC    <- fixed(0.12)    ; label("Brain blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QBC
-    QHC    <- fixed(0.04)    ; label("Heart blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QHC
-    QSKC   <- fixed(0.05)    ; label("Skin blood flow; fraction of cardiac output (fraction)")         # Rostami 2022 Table 1 QSKC
-    QMC    <- fixed(0.14)    ; label("Muscle blood flow; fraction of cardiac output (fraction)")       # Rostami 2022 Table 1 QMC
+    qfc    <- fixed(0.068)   ; label("Fat blood flow; fraction of cardiac output (fraction)")          # Rostami 2022 Table 1 QFC
+    qbc    <- fixed(0.12)    ; label("Brain blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QBC
+    qhc    <- fixed(0.04)    ; label("Heart blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QHC
+    qskc   <- fixed(0.05)    ; label("Skin blood flow; fraction of cardiac output (fraction)")         # Rostami 2022 Table 1 QSKC
+    qmc    <- fixed(0.14)    ; label("Muscle blood flow; fraction of cardiac output (fraction)")       # Rostami 2022 Table 1 QMC
     fq_liver    <- fixed(0.26)    ; label("Liver blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QLC
-    QRC    <- fixed(0.19)    ; label("Rapidly perfused blood flow; fraction of cardiac output (fraction)")  # Rostami 2022 Table 1 QRC
-    QSC    <- fixed(0.08)    ; label("Slowly perfused blood flow; fraction of cardiac output (fraction)")   # Rostami 2022 Table 1 QSC
-    QBUC   <- fixed(0.0215)  ; label("Buccal cavity blood flow; fraction of cardiac output (fraction)")     # Rostami 2022 Table 1 QBUC (Corley et al.)
-    QCAC   <- fixed(0.025)   ; label("Conducting airway blood flow; fraction of cardiac output (fraction)") # Rostami 2022 Table 1 QCAC (Corley et al.)
-    QTAC   <- fixed(0.007)   ; label("Transitional airway blood flow; fraction of cardiac output (fraction)")# Rostami 2022 Table 1 QTAC (Corley et al.)
+    qrc    <- fixed(0.19)    ; label("Rapidly perfused blood flow; fraction of cardiac output (fraction)")  # Rostami 2022 Table 1 QRC
+    qsc    <- fixed(0.08)    ; label("Slowly perfused blood flow; fraction of cardiac output (fraction)")   # Rostami 2022 Table 1 QSC
+    qbuc   <- fixed(0.0215)  ; label("Buccal cavity blood flow; fraction of cardiac output (fraction)")     # Rostami 2022 Table 1 QBUC (Corley et al.)
+    qcac   <- fixed(0.025)   ; label("Conducting airway blood flow; fraction of cardiac output (fraction)") # Rostami 2022 Table 1 QCAC (Corley et al.)
+    qtac   <- fixed(0.007)   ; label("Transitional airway blood flow; fraction of cardiac output (fraction)")# Rostami 2022 Table 1 QTAC (Corley et al.)
 
-    SABU   <- fixed(103.10)  ; label("Buccal cavity surface area (cm^2)")                    # Rostami 2022 Table 1 SABU
-    SACA   <- fixed(199.50)  ; label("Conducting airway surface area (cm^2)")                # Rostami 2022 Table 1 SACA
-    SATA   <- fixed(163.60)  ; label("Transitional airway surface area (cm^2)")              # Rostami 2022 Table 1 SATA
-    SAPUL  <- fixed(540000)  ; label("Pulmonary surface area (cm^2)")                        # Rostami 2022 Table 1 SAPUL
-    WTBU   <- fixed(0.0065)  ; label("Buccal cavity epithelium width (cm)")                  # Rostami 2022 Table 1 WTBU
-    WTCA   <- fixed(0.0065)  ; label("Conducting airway epithelium width (cm)")              # Rostami 2022 Table 1 WTCA
-    WTTA   <- fixed(0.0065)  ; label("Transitional airway epithelium width (cm)")            # Rostami 2022 Table 1 WTTA
-    WTPUL  <- fixed(0.000036); label("Pulmonary epithelium width (cm)")                      # Rostami 2022 Table 1 WTPUL
+    sabu   <- fixed(103.10)  ; label("Buccal cavity surface area (cm^2)")                    # Rostami 2022 Table 1 SABU
+    saca   <- fixed(199.50)  ; label("Conducting airway surface area (cm^2)")                # Rostami 2022 Table 1 SACA
+    sata   <- fixed(163.60)  ; label("Transitional airway surface area (cm^2)")              # Rostami 2022 Table 1 SATA
+    sapul  <- fixed(540000)  ; label("Pulmonary surface area (cm^2)")                        # Rostami 2022 Table 1 SAPUL
+    wtbu   <- fixed(0.0065)  ; label("Buccal cavity epithelium width (cm)")                  # Rostami 2022 Table 1 WTBU
+    wtca   <- fixed(0.0065)  ; label("Conducting airway epithelium width (cm)")              # Rostami 2022 Table 1 WTCA
+    wtta   <- fixed(0.0065)  ; label("Transitional airway epithelium width (cm)")            # Rostami 2022 Table 1 WTTA
+    wtpul  <- fixed(0.000036); label("Pulmonary epithelium width (cm)")                      # Rostami 2022 Table 1 WTPUL
 
     # =====================================================================
     # PARTITION COEFFICIENTS -- Rostami 2022 Table 2
     # =====================================================================
-    PLU    <- fixed(0.90)  ; label("Nicotine lung:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PLU
-    PF     <- fixed(0.80)  ; label("Nicotine fat:blood partition coefficient (unitless)")             # Rostami 2022 Table 2 PF
-    PBR    <- fixed(3.00)  ; label("Nicotine brain:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PBR
-    PL     <- fixed(7.50)  ; label("Nicotine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PL
-    PH     <- fixed(1.60)  ; label("Nicotine heart:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PH
-    PSK    <- fixed(1.50)  ; label("Nicotine skin:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PSK
-    PM     <- fixed(1.50)  ; label("Nicotine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PM
+    plu    <- fixed(0.90)  ; label("Nicotine lung:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PLU
+    pf     <- fixed(0.80)  ; label("Nicotine fat:blood partition coefficient (unitless)")             # Rostami 2022 Table 2 PF
+    pbr    <- fixed(3.00)  ; label("Nicotine brain:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PBR
+    pl     <- fixed(7.50)  ; label("Nicotine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PL
+    ph     <- fixed(1.60)  ; label("Nicotine heart:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PH
+    psk    <- fixed(1.50)  ; label("Nicotine skin:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PSK
+    pm     <- fixed(1.50)  ; label("Nicotine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PM
     PR     <- fixed(7.50)  ; label("Nicotine rapidly-perfused:blood partition coefficient (unitless)")# Rostami 2022 Table 2 PR (set to liver)
-    PS     <- fixed(1.50)  ; label("Nicotine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PS (set to muscle)
-    PML    <- fixed(2.00)  ; label("Cotinine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PML
-    PMM    <- fixed(1.50)  ; label("Cotinine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PMM
-    PMR    <- fixed(1.50)  ; label("Cotinine rapidly-perfused:blood partition coefficient (unitless)")# Rostami 2022 Table 2 PMR
-    PMS    <- fixed(1.00)  ; label("Cotinine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMS
-    PMF    <- fixed(0.50)  ; label("Cotinine fat:blood partition coefficient (unitless)")             # Rostami 2022 Table 2 PMF
+    ps     <- fixed(1.50)  ; label("Nicotine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PS (set to muscle)
+    pml    <- fixed(2.00)  ; label("Cotinine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PML
+    pmm    <- fixed(1.50)  ; label("Cotinine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PMM
+    pmr    <- fixed(1.50)  ; label("Cotinine rapidly-perfused:blood partition coefficient (unitless)")# Rostami 2022 Table 2 PMR
+    pms    <- fixed(1.00)  ; label("Cotinine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMS
+    pmf    <- fixed(0.50)  ; label("Cotinine fat:blood partition coefficient (unitless)")             # Rostami 2022 Table 2 PMF
 
     # =====================================================================
     # SATURABLE TISSUE BINDING -- Salehi 2025 supplementary MCSim listing.
@@ -231,25 +231,25 @@ Salehi_2025_nicotine_pbpk <- function() {
     # capacities are ~1.6e-3 mg (heart) and ~5e-5 mg (lung), i.e. well
     # under 0.1% of a 2-12 mg product dose. Implemented as coded.
     # =====================================================================
-    BMLURC <- fixed(0.00235); label("Lung nicotine binding capacity per unit tissue volume (mg/L)")   # Salehi 2025 supplementary MCSim listing: BMLURC = 0.00235
-    BMHRC  <- fixed(0.00427); label("Heart nicotine binding capacity per unit tissue volume (mg/L)")  # Salehi 2025 supplementary MCSim listing: BMHRC = 0.00427
-    KBLU   <- fixed(0)      ; label("Lung nicotine binding affinity (mg/L)")                          # Salehi 2025 supplementary MCSim listing: KBLU = 0
-    KBH    <- fixed(0)      ; label("Heart nicotine binding affinity (mg/L)")                         # Salehi 2025 supplementary MCSim listing: KBH = 0
+    bmlurc <- fixed(0.00235); label("Lung nicotine binding capacity per unit tissue volume (mg/L)")   # Salehi 2025 supplementary MCSim listing: BMLURC = 0.00235
+    bmhrc  <- fixed(0.00427); label("Heart nicotine binding capacity per unit tissue volume (mg/L)")  # Salehi 2025 supplementary MCSim listing: BMHRC = 0.00427
+    kblu   <- fixed(0)      ; label("Lung nicotine binding affinity (mg/L)")                          # Salehi 2025 supplementary MCSim listing: KBLU = 0
+    kbh    <- fixed(0)      ; label("Heart nicotine binding affinity (mg/L)")                         # Salehi 2025 supplementary MCSim listing: KBH = 0
 
     # =====================================================================
     # HEART-RATE / CARDIAC-OUTPUT FEEDBACK -- Rostami 2022 Table 2
     # =====================================================================
-    SPD    <- fixed(933.66); label("Nicotine concentration-heart rate slope (beats/min/(mg/L))")   # Rostami 2022 Table 2 S = 933.66 (Teeguarden et al.)
-    KANT   <- fixed(1.6617); label("First-order rate of loss of nicotine tolerance (1/h)")           # Rostami 2022 Table 2 KANT = 1.6617
-    CANT50 <- fixed(0.0152); label("Nicotine tolerance half-maximal concentration (mg/L)")           # Rostami 2022 Table 2 CANT50 = 0.0152
+    spd    <- fixed(933.66); label("Nicotine concentration-heart rate slope (beats/min/(mg/L))")   # Rostami 2022 Table 2 S = 933.66 (Teeguarden et al.)
+    kant   <- fixed(1.6617); label("First-order rate of loss of nicotine tolerance (1/h)")           # Rostami 2022 Table 2 KANT = 1.6617
+    cant50 <- fixed(0.0152); label("Nicotine tolerance half-maximal concentration (mg/L)")           # Rostami 2022 Table 2 CANT50 = 0.0152
 
     # =====================================================================
     # MOLECULAR WEIGHTS (physical constants; declared as 0 placeholders in
     # the published MCSim listing, whose .in input files were not published)
     # =====================================================================
     MW     <- fixed(162.23); label("Nicotine molecular weight (g/mol)")               # physical constant; PubChem CID 89594. Declared MW = 0 in the published MCSim listing
-    MWCOT  <- fixed(178)   ; label("Cotinine molecular weight (g/mol)")               # Salehi 2025 supplementary MCSim listing: hard-coded literal 178 in the cotinine formation term
-    MWGLU  <- fixed(338)   ; label("Nicotine glucuronide molecular weight (g/mol)")   # Salehi 2025 supplementary MCSim listing: hard-coded literal 338 in the glucuronide formation term (the MWG = 338.4 declaration is not the value used)
+    mwcot  <- fixed(178)   ; label("Cotinine molecular weight (g/mol)")               # Salehi 2025 supplementary MCSim listing: hard-coded literal 178 in the cotinine formation term
+    mwglu  <- fixed(338)   ; label("Nicotine glucuronide molecular weight (g/mol)")   # Salehi 2025 supplementary MCSim listing: hard-coded literal 338 in the glucuronide formation term (the MWG = 338.4 declaration is not the value used)
   })
 
   model({
@@ -263,25 +263,25 @@ Salehi_2025_nicotine_pbpk <- function() {
     #    2022 Table 1 (whose flow fractions already sum to ~1.0) and are 0
     #    in the published code, so both compartments are inert.
     # =====================================================================
-    vca     <- SACA * WTCA / 1000
-    vta     <- SATA * WTTA / 1000
-    vpul    <- SAPUL * WTPUL / 1000
-    vbu     <- SABU * WTBU / 1000
+    vca     <- saca * wtca / 1000
+    vta     <- sata * wtta / 1000
+    vpul    <- sapul * wtpul / 1000
+    vbu     <- sabu * wtbu / 1000
     vlu     <- vca + vta + vpul
-    vtotalc <- (vlu + vbu) / WT + VHC + VBC + VFC + VSKC + VMC + VABC + VVBC + VSLOWC + VRC + fvol_liver
-    vf      <- VFC * WT / vtotalc
-    vb      <- VBC * WT / vtotalc
-    vh      <- VHC * WT / vtotalc
-    vr      <- VRC * WT / vtotalc
+    vtotalc <- (vlu + vbu) / WT + vhc + vbc + vfc + vskc + vmc + vabc + vvbc + vslowc + vrc + fvol_liver
+    vf      <- vfc * WT / vtotalc
+    vb      <- vbc * WT / vtotalc
+    vh      <- vhc * WT / vtotalc
+    vr      <- vrc * WT / vtotalc
     vl      <- fvol_liver * WT / vtotalc
-    vsk     <- VSKC * WT / vtotalc
-    vm      <- VMC * WT / vtotalc
-    vs      <- VSLOWC * WT / vtotalc
-    vab     <- VABC * WT / vtotalc
-    vvb     <- VVBC * WT / vtotalc
-    vgd     <- VGDC * WT
-    bmh     <- BMHRC * vh
-    bmlu    <- BMLURC * vlu
+    vsk     <- vskc * WT / vtotalc
+    vm      <- vmc * WT / vtotalc
+    vs      <- vslowc * WT / vtotalc
+    vab     <- vabc * WT / vtotalc
+    vvb     <- vvbc * WT / vtotalc
+    vgd     <- vgdc * WT
+    bmh     <- bmhrc * vh
+    bmlu    <- bmlurc * vlu
 
     # =====================================================================
     # 2. SCALED CLEARANCES (L/h)
@@ -291,11 +291,11 @@ Salehi_2025_nicotine_pbpk <- function() {
     #    linear in body weight while every other clearance is allometric.
     #    Reproduced as coded; see vignette Errata.
     # =====================================================================
-    clk  <- CLKC * WT^0.75
-    clm  <- CLMC * WT
-    clkm <- CLKMC * WT^0.75
-    cllm <- CLLMC * WT^0.75
-    gcl  <- GCLC * WT^0.75
+    clk  <- clkc * WT^0.75
+    clm  <- clmc * WT
+    clkm <- clkmc * WT^0.75
+    cllm <- cllmc * WT^0.75
+    gcl  <- gclc * WT^0.75
 
     # =====================================================================
     # 3. CARDIAC OUTPUT WITH NICOTINE HEART-RATE FEEDBACK
@@ -303,28 +303,28 @@ Salehi_2025_nicotine_pbpk <- function() {
     #    by an acquired-tolerance state; cardiac output is heart rate x
     #    stroke volume, and every tissue flow is a fixed fraction of it.
     # =====================================================================
-    qci     <- QCC * WT^0.75
-    sv      <- qci / (HRO * 60)
+    qci     <- qcc * WT^0.75
+    sv      <- qci / (hro * 60)
     cvvb    <- a_venous / vvb
-    eout    <- HRO + SPD * cvvb / (1 + effect / CANT50)
+    eout    <- hro + spd * cvvb / (1 + effect / cant50)
     qc      <- eout * 60 * sv
-    qtotalc <- QFC + QBC + QRC + fq_liver + QHC + QSKC + QMC + QSC + QBUC + QTAC + QCAC
-    qf   <- QFC * qc / qtotalc
-    qb   <- QBC * qc / qtotalc
-    qr   <- QRC * qc / qtotalc
+    qtotalc <- qfc + qbc + qrc + fq_liver + qhc + qskc + qmc + qsc + qbuc + qtac + qcac
+    qf   <- qfc * qc / qtotalc
+    qb   <- qbc * qc / qtotalc
+    qr   <- qrc * qc / qtotalc
     ql   <- fq_liver * qc / qtotalc
-    qh   <- QHC * qc / qtotalc
-    qsk  <- QSKC * qc / qtotalc
-    qm   <- QMC * qc / qtotalc
-    qs   <- QSC * qc / qtotalc
-    qbu  <- QBUC * qc / qtotalc
-    qca  <- QCAC * qc / qtotalc
-    qta  <- QTAC * qc / qtotalc
+    qh   <- qhc * qc / qtotalc
+    qsk  <- qskc * qc / qtotalc
+    qm   <- qmc * qc / qtotalc
+    qs   <- qsc * qc / qtotalc
+    qbu  <- qbuc * qc / qtotalc
+    qca  <- qcac * qc / qtotalc
+    qta  <- qtac * qc / qtotalc
 
     # Tolerance state: rises toward the current venous concentration and is
     # rectified so tolerance is never lost faster than it is gained
     # (published code: DCANT = (KANT*(CVVB-CANT) < 0) ? 0 : KANT*(CVVB-CANT)).
-    d/dt(effect) <- max(KANT * (cvvb - effect), 0)
+    d/dt(effect) <- max(kant * (cvvb - effect), 0)
 
     # =====================================================================
     # 4. PRODUCT RELEASE AND BUCCAL UPTAKE PARTITION
@@ -343,10 +343,10 @@ Salehi_2025_nicotine_pbpk <- function() {
     #    For constant-uptake products FTISE == FTISM and the ramp term is
     #    algebraically zero.
     # =====================================================================
-    rrel <- KREL * depot
-    ftis <- ((FTISE - FTISM) / 2) * (tad(depot) / TUSE) + (FTISE + FTISM) / 2
+    rrel <- krel * depot
+    ftis <- ((ftise - ftism) / 2) * (tad(depot) / tuse) + (ftise + ftism) / 2
     jin  <- ftis * rrel
-    gitr <- FSWAL * (1 - ftis) * rrel
+    gitr <- fswal * (1 - ftis) * rrel
     d/dt(depot) <- -rrel
 
     # =====================================================================
@@ -362,9 +362,9 @@ Salehi_2025_nicotine_pbpk <- function() {
     #    Slab volumes are cm^3 = mL and slab concentrations mg/mL, so the
     #    conductance `dcond` (cm^2/h x cm^2 / cm = mL/h) yields mg/h fluxes.
     # =====================================================================
-    hstep <- LBUC / 20
-    vslab <- SABU * hstep
-    dcond <- (DBUC * 3600) * SABU / hstep
+    hstep <- lbuc / 20
+    vslab <- sabu * hstep
+    dcond <- (dbuc * 3600) * sabu / hstep
 
     cbu1  <- buccal_slab1 / vslab
     cbu2  <- buccal_slab2 / vslab
@@ -448,22 +448,22 @@ Salehi_2025_nicotine_pbpk <- function() {
     cslow <- a_slowly_perfused / vs
     cfa   <- a_fat / vf
 
-    cvh   <- 0.5 * (sqrt(((bmh + vh * PH * KBH - a_heart) / (vh * PH))^2 +
-                           4 * a_heart * KBH / (vh * PH)) -
-                      (bmh + vh * PH * KBH - a_heart) / (vh * PH))
-    cvpul <- 0.5 * (sqrt(((bmlu + vpul * PLU * KBLU - a_pulmonary) / (vpul * PLU))^2 +
-                           4 * a_pulmonary * KBLU / (vpul * PLU)) -
-                      (bmlu + vpul * PLU * KBLU - a_pulmonary) / (vpul * PLU))
-    cvbr  <- cbr / PBR
+    cvh   <- 0.5 * (sqrt(((bmh + vh * ph * kbh - a_heart) / (vh * ph))^2 +
+                           4 * a_heart * kbh / (vh * ph)) -
+                      (bmh + vh * ph * kbh - a_heart) / (vh * ph))
+    cvpul <- 0.5 * (sqrt(((bmlu + vpul * plu * kblu - a_pulmonary) / (vpul * plu))^2 +
+                           4 * a_pulmonary * kblu / (vpul * plu)) -
+                      (bmlu + vpul * plu * kblu - a_pulmonary) / (vpul * plu))
+    cvbr  <- cbr / pbr
     cvr   <- cr / PR
-    cvl   <- cliv / PL
-    cvsk  <- csk / PSK
-    cvm   <- cmu / PM
-    cvfa  <- cfa * PF
-    cvs   <- cslow / PS
-    cvbus <- (a_buccal / vbu) / PLU
-    cvcas <- (a_conducting_airway / vca) / PLU
-    cvtas <- (a_transitional_airway / vta) / PLU
+    cvl   <- cliv / pl
+    cvsk  <- csk / psk
+    cvm   <- cmu / pm
+    cvfa  <- cfa * pf
+    cvs   <- cslow / ps
+    cvbus <- (a_buccal / vbu) / plu
+    cvcas <- (a_conducting_airway / vca) / plu
+    cvtas <- (a_transitional_airway / vta) / plu
 
     # =====================================================================
     # 7. NICOTINE MASS BALANCE
@@ -479,8 +479,8 @@ Salehi_2025_nicotine_pbpk <- function() {
     d/dt(a_buccal)              <- qbu * (ca - cvbus) + rblood
     d/dt(a_conducting_airway)   <- qca * (ca - cvcas)
     d/dt(a_transitional_airway) <- qta * (ca - cvtas)
-    d/dt(a_gut)                 <- FA * gitr - KA1 * a_gut
-    d/dt(gut_lumen)             <- (1 - FA) * gitr
+    d/dt(a_gut)                 <- fa * gitr - KA1 * a_gut
+    d/dt(gut_lumen)             <- (1 - fa) * gitr
     d/dt(a_liver)               <- ql * (ca - cvl) - rametl + KA1 * a_gut
     d/dt(a_hepatic)             <- rametl
     d/dt(a_heart)               <- qh * (ca - cvh)
@@ -504,11 +504,11 @@ Salehi_2025_nicotine_pbpk <- function() {
     cmm  <- a_muscle_cot / (vm + vh)
     cmf  <- a_fat_cot / vf
     cms  <- a_slowly_perfused_cot / (vs + vsk + vbu + vca + vta)
-    cvmr <- cmr / PMR
-    cvml <- cml / PML
-    cvmm <- cmm / PMM
-    cvmf <- cmf / PMF
-    cvms <- cms / PMS
+    cvmr <- cmr / pmr
+    cvml <- cml / pml
+    cvmm <- cmm / pmm
+    cvmf <- cmf / pmf
+    cvms <- cms / pms
     cvbm <- a_venous_cot / vvb
     cam  <- a_arterial_cot / vab
 
@@ -517,7 +517,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     d/dt(a_arterial_cot)         <- qc * (cvbm - cam) - clkm * cam
     d/dt(a_urine_cot)            <- clkm * cam
     d/dt(a_rapidly_perfused_cot) <- (qr + qb) * (cam - cvmr)
-    d/dt(a_liver_cot)            <- ql * (cam - cvml) + FNC * rametl * (MWCOT / MW) - cllm * cvml
+    d/dt(a_liver_cot)            <- ql * (cam - cvml) + fnc * rametl * (mwcot / MW) - cllm * cvml
     d/dt(a_hepatic_cot)          <- cllm * cvml
     d/dt(a_muscle_cot)           <- (qm + qh) * (cam - cvmm)
     d/dt(a_fat_cot)              <- qf * (cam - cvmf)
@@ -527,7 +527,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     # 9. NICOTINE GLUCURONIDE SUB-MODEL (one compartment, renal clearance)
     # =====================================================================
     cgb <- central_gluc / vgd
-    d/dt(central_gluc) <- FNG * rametl * (MWGLU / MW) - gcl * cgb
+    d/dt(central_gluc) <- fng * rametl * (mwglu / MW) - gcl * cgb
     d/dt(a_urine_gluc) <- gcl * cgb
 
     # =====================================================================

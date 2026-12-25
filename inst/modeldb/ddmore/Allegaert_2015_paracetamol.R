@@ -140,9 +140,9 @@ Allegaert_2015_paracetamol <- function() {
     # on the `oc5` indicator; there is no canonical `<output>_<segment>_propSd`
     # name, so the OCC = 5 sub-arm parameters are named `Cc_oc5_propSd` /
     # `Cc_oc5_addSd` and a free-text justification appears in the vignette.
-    CcpropSd        <- sqrt(0.0695)  ; label("Plasma APAP proportional residual SD at OCC != 5 (fraction)") # SIGMA(1,1) FINAL = 6.95E-02 -> SD 2.64E-01
-    Cc_oc5_propSd   <- sqrt(0.0169)  ; label("Plasma APAP proportional residual SD at OCC = 5 (fraction)")  # SIGMA(5,5) FINAL = 1.69E-02 -> SD 1.30E-01
-    Cc_oc5_addSd    <- sqrt(0.0160)  ; label("Plasma APAP additive residual SD at OCC = 5 (mg/L)")          # SIGMA(6,6) FINAL = 1.60E-02 -> SD 1.26E-01
+    ccpropsd        <- sqrt(0.0695)  ; label("Plasma APAP proportional residual SD at OCC != 5 (fraction)") # SIGMA(1,1) FINAL = 6.95E-02 -> SD 2.64E-01
+    cc_oc5_propsd   <- sqrt(0.0169)  ; label("Plasma APAP proportional residual SD at OCC = 5 (fraction)")  # SIGMA(5,5) FINAL = 1.69E-02 -> SD 1.30E-01
+    cc_oc5_addsd    <- sqrt(0.0160)  ; label("Plasma APAP additive residual SD at OCC = 5 (mg/L)")          # SIGMA(6,6) FINAL = 1.60E-02 -> SD 1.26E-01
     propSd_urineGluc <- sqrt(0.292)  ; label("Cumulative-urine APAP-glucuronide proportional residual SD (fraction)") # SIGMA(2,2) FINAL = 2.92E-01 -> SD 5.40E-01
     propSd_urineSulf <- sqrt(0.147)  ; label("Cumulative-urine APAP-sulphate proportional residual SD (fraction)")    # SIGMA(3,3) FINAL = 1.47E-01 -> SD 3.83E-01
     propSd_urineApap <- sqrt(0.152)  ; label("Cumulative-urine APAP proportional residual SD (fraction)")             # SIGMA(4,4) FINAL = 1.52E-01 -> SD 3.90E-01
@@ -253,8 +253,8 @@ Allegaert_2015_paracetamol <- function() {
     # multiplexes the two SD pairs based on `oc5`. The additive SD evaluates
     # to zero for OCC != 5, so add(addSd_eff) collapses to no additive
     # contribution at those occasions.
-    Cc_propSd_eff <- CcpropSd * (1 - oc5) + Cc_oc5_propSd * oc5
-    Cc_addSd_eff  <- Cc_oc5_addSd * oc5
+    Cc_propSd_eff <- ccpropsd * (1 - oc5) + cc_oc5_propsd * oc5
+    Cc_addSd_eff  <- cc_oc5_addsd * oc5
     Cc        ~ add(Cc_addSd_eff) + prop(Cc_propSd_eff)
     urineGluc ~ prop(propSd_urineGluc)
     urineSulf ~ prop(propSd_urineSulf)

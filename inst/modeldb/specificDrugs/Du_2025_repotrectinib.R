@@ -380,19 +380,19 @@ Du_2025_repotrectinib <- function() {
     lq  <- log(4.98);  label("Intercompartmental clearance (L/h)")                 # Table 2: Q = 4.98 (RSE 6.5%)
 
     # Absorption rate constant: one typical value per prandial level.
-    lkaFasted    <- log(0.0541); label("Absorption rate constant, fasted (1/h)")           # Table 2: KAFASTED = 0.0541 (RSE 3.8%)
-    lkaFed       <- log(0.124);  label("Absorption rate constant, fed (1/h)")              # Table 2: KAFED = 0.124 (RSE 3.8%)
-    lkaModFasted <- log(0.141);  label("Absorption rate constant, modified fasted (1/h)")  # Table 2: KAMODIFIED = 0.141 (RSE 5.8%)
-    lkaUnknown   <- log(0.193);  label("Absorption rate constant, unknown prandial state (1/h)")  # Table 2: KAUnknown = 0.193 (RSE 3.6%)
+    lkafasted    <- log(0.0541); label("Absorption rate constant, fasted (1/h)")           # Table 2: KAFASTED = 0.0541 (RSE 3.8%)
+    lkafed       <- log(0.124);  label("Absorption rate constant, fed (1/h)")              # Table 2: KAFED = 0.124 (RSE 3.8%)
+    lkamodfasted <- log(0.141);  label("Absorption rate constant, modified fasted (1/h)")  # Table 2: KAMODIFIED = 0.141 (RSE 5.8%)
+    lkaunknown   <- log(0.193);  label("Absorption rate constant, unknown prandial state (1/h)")  # Table 2: KAUnknown = 0.193 (RSE 3.6%)
 
     # Bioavailability: one typical value per prandial level, carried on the
     # LOGIT scale because Data S3 adds the IIV there
     # (LGT_TVF1 = LOG(TVF1/(1-TVF1)); F1 = 1/(1+EXP(-(LGT_TVF1 + ETA(6))))).
     # Table 2 prints the natural-scale values reproduced in each comment.
-    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
-    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
-    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
-    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
+    logitfdepotfasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
+    logitfdepotfed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
+    logitfdepotmodfasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
+    logitfdepotunknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
 
     ltlag <- log(0.421); label("Absorption lag time (h)")                          # Table 2: ALAG1 = 0.421 (RSE 1.7%)
 
@@ -465,16 +465,16 @@ Du_2025_repotrectinib <- function() {
     isFasted    <- (1 - FED) * (1 - FED_MISSING) * FASTED_STRICT
 
     lkaSel <-
-      lkaFasted * isFasted +
-      lkaFed * isFed +
-      lkaModFasted * isModFasted +
-      lkaUnknown * isUnknown
+      lkafasted * isFasted +
+      lkafed * isFed +
+      lkamodfasted * isModFasted +
+      lkaunknown * isUnknown
 
     logitfdepotSel <-
-      logitfdepotFasted * isFasted +
-      logitfdepotFed * isFed +
-      logitfdepotModFasted * isModFasted +
-      logitfdepotUnknown * isUnknown
+      logitfdepotfasted * isFasted +
+      logitfdepotfed * isFed +
+      logitfdepotmodfasted * isModFasted +
+      logitfdepotunknown * isUnknown
 
     # ---------------------------------------------------------------
     # 2. Empirical trough-driven autoinduction of clearance

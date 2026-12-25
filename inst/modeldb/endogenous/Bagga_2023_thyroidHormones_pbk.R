@@ -162,54 +162,54 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     HCT <- fixed(0.44)
     label("Hematocrit (fraction)") # Table S1, 'Hematocrit' = 0.44 (Davies and Morris 1993)
     # --- Fractional blood flows of cardiac output -------------------------
-    QTC <- fixed(0.015)
+    qtc <- fixed(0.015)
     label("Thyroid fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
     fq_liver <- fixed(0.25)
     label("Liver fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
     # QRBC = 1 - QTC - QLC derived in model()
     # --- Fractional tissue volumes of body weight -------------------------
-    VTC <- fixed(0.0003)
+    vtc <- fixed(0.0003)
     label("Thyroid fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
     fvol_liver <- fixed(0.0257)
     label("Liver fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
-    VPC <- fixed(0.0424)
+    vpc <- fixed(0.0424)
     label("Plasma fractional volume of BW (fraction)") # Table S1 (Poulin and Theil 2002)
     # VRBC = 0.91 - VTC - VLC - VPC derived in model()
     # --- Fractional blood volumes of each tissue --------------------------
-    VTBC <- fixed(0.18)
+    vtbc <- fixed(0.18)
     label("Thyroid fractional blood volume of tissue (fraction)") # Table S1 (rat value, Brown 1997)
-    VLBC <- fixed(0.11)
+    vlbc <- fixed(0.11)
     label("Liver fractional blood volume of tissue (fraction)") # Table S1 (Brown 1997)
-    VRBBC <- fixed(0.0236)
+    vrbbc <- fixed(0.0236)
     label("RB fractional blood volume of tissue (fraction)") # Table S1 (weighted tissue average)
     # --- Tissue free fractions (cancel out of the rate laws, footnote ff) --
-    fuT4RBT <- fixed(0.1)
+    fut4rbt <- fixed(0.1)
     label("Free fraction of T4 in RB tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
-    fuT3RBT <- fixed(0.01)
+    fut3rbt <- fixed(0.01)
     label("Free fraction of T3 in RB tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
-    fuT4LT <- fixed(0.1)
+    fut4lt <- fixed(0.1)
     label("Free fraction of T4 in Liver tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
-    fuT3LT <- fixed(0.01)
+    fut3lt <- fixed(0.01)
     label("Free fraction of T3 in Liver tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
     # --- Total plasma binding-protein concentrations ----------------------
-    TBGtotConc <- fixed(3.515e5)
+    tbgtotconc <- fixed(3.515e5)
     label("Total plasma TBG concentration (pM)") # Table S1, 3.515E5 pM (~19 ug/ml)
-    TTRtotConc <- fixed(5.35e6)
+    ttrtotconc <- fixed(5.35e6)
     label("Total plasma TTR concentration (pM)") # Table S1, 5.35E6 pM (~294 mg/L)
-    ALBtotConc <- fixed(6.45e8)
+    albtotconc <- fixed(6.45e8)
     label("Total plasma ALB concentration (pM)") # Table S1, 6.45E8 pM (~42893 mg/L)
     # --- TH-THBP dissociation constants -----------------------------------
-    kdT4TBG <- fixed(60)
+    kdt4tbg <- fixed(60)
     label("T4-TBG dissociation constant (pM)") # Table S1, set so T4TBG ~75% of total T4
-    kdT4TTR <- fixed(5000)
+    kdt4ttr <- fixed(5000)
     label("T4-TTR dissociation constant (pM)") # Table S1, set so T4TTR ~17% of total T4
-    kdT4ALB <- fixed(1.33e6)
+    kdt4alb <- fixed(1.33e6)
     label("T4-ALB dissociation constant (pM)") # Table S1, set so T4ALB ~7.8% of total T4
-    kdT3TBG <- fixed(1100)
+    kdt3tbg <- fixed(1100)
     label("T3-TBG dissociation constant (pM)") # Table S1, set so T3TBG ~75% of total T3
-    kdT3TTR <- fixed(3.25e5)
+    kdt3ttr <- fixed(3.25e5)
     label("T3-TTR dissociation constant (pM)") # Table S1, set so T3TTR ~5% of total T3
-    kdT3ALB <- fixed(9.75e6)
+    kdt3alb <- fixed(9.75e6)
     label("T3-ALB dissociation constant (pM)") # Table S1, set so T3ALB ~20% of total T3
     # --- Dissociation rate constants; k_assoc = k_dissoc/Kd ----------------
     k2 <- fixed(0.018)
@@ -262,9 +262,9 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # --- Endocrine-disrupting chemical X (inert by default) ---------------
     # X binds TBG and TTR with the same affinities as T4; production (k36) and
     # clearance (k37) set >0 for an exposure scenario. Default = no X.
-    kdXTTR <- fixed(5000)
+    kdxttr <- fixed(5000)
     label("X-TTR dissociation constant (pM)") # MATLAB CMD param.kdXTTR (same as KdT4TTR)
-    kdXTBG <- fixed(60)
+    kdxtbg <- fixed(60)
     label("X-TBG dissociation constant (pM)") # MATLAB CMD param.kdXTBG (same as KdT4TBG)
     k36 <- fixed(0)
     label("X zero-order production rate in Body Blood (pmol/s)") # 0 = no EDC
@@ -280,35 +280,35 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # =====================================================================
     # Derived physiological quantities (MATLAB TH_PBK_Nonspatial_CMD.m)
     # =====================================================================
-    QRBC <- 1 - QTC - fq_liver # Table S1, QRBC = 1 - QTC - QLC
-    VRBC <- 0.91 - VTC - fvol_liver - VPC # Table S1, VRBC = 0.91 - VTC - VLC - VPC
+    QRBC <- 1 - qtc - fq_liver # Table S1, QRBC = 1 - QTC - QLC
+    VRBC <- 0.91 - vtc - fvol_liver - vpc # Table S1, VRBC = 0.91 - VTC - VLC - VPC
     QC <- 15 * bw^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
-    QT <- QTC * QC # plasma flow to Thyroid (L/s)
+    QT <- qtc * QC # plasma flow to Thyroid (L/s)
     QL <- fq_liver * QC # plasma flow to Liver (L/s)
     QRB <- QRBC * QC # plasma flow to RB (L/s)
-    VPtot <- VPC * bw # total plasma volume (L)
-    VT <- VTC * bw # thyroid tissue volume (L)
+    VPtot <- vpc * bw # total plasma volume (L)
+    VT <- vtc * bw # thyroid tissue volume (L)
     VRB <- VRBC * bw # RB tissue volume (L)
     VL <- fvol_liver * bw # liver tissue volume (L)
-    VTB <- VT * VTBC * (1 - HCT) # thyroid blood plasma volume (L)
-    VRBB <- VRB * VRBBC * (1 - HCT) # RB blood plasma volume (L)
-    VRBT <- VRB * (1 - VRBBC) # RB tissue-proper volume (L)
-    VLB <- VL * VLBC * (1 - HCT) # liver blood plasma volume (L)
-    VLT <- VL * (1 - VLBC) # liver tissue-proper volume (L)
+    VTB <- VT * vtbc * (1 - HCT) # thyroid blood plasma volume (L)
+    VRBB <- VRB * vrbbc * (1 - HCT) # RB blood plasma volume (L)
+    VRBT <- VRB * (1 - vrbbc) # RB tissue-proper volume (L)
+    VLB <- VL * vlbc * (1 - HCT) # liver blood plasma volume (L)
+    VLT <- VL * (1 - vlbc) # liver tissue-proper volume (L)
     VB <- VPtot - VTB - VRBB - VLB # Body Blood plasma volume (L)
 
     # Total binding-protein amounts (pmol) = concentration x total plasma volume
-    TBGtot <- TBGtotConc * VPtot
-    TTRtot <- TTRtotConc * VPtot
-    ALBtot <- ALBtotConc * VPtot
+    TBGtot <- tbgtotconc * VPtot
+    TTRtot <- ttrtotconc * VPtot
+    ALBtot <- albtotconc * VPtot
 
     # Association rate constants (1/pM/s): k_on = k_off / Kd
-    k1 <- k2 / kdT4TBG
-    k3 <- k4 / kdT4TTR
-    k5 <- k6 / kdT4ALB
-    k7 <- k8 / kdT3TBG
-    k9 <- k10 / kdT3TTR
-    k11 <- k12 / kdT3ALB
+    k1 <- k2 / kdt4tbg
+    k3 <- k4 / kdt4ttr
+    k5 <- k6 / kdt4alb
+    k7 <- k8 / kdt3tbg
+    k9 <- k10 / kdt3ttr
+    k11 <- k12 / kdt3alb
 
     # Thyroidal T3 production (footnote q): k22 = k20/14
     k22 <- k20 / 14
@@ -316,20 +316,20 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # Tissue metabolism/conversion/efflux constants (Table S1 footnotes).
     # Written as <base>/fu * (split); fu cancels against the *fu factors in the
     # rate laws below, so the choice of fu is immaterial.
-    k24 <- k24base / fuT4RBT * a2
-    k32 <- k24base / fuT4RBT * (1 - a2)
-    k26 <- k26base / fuT4LT * a1
-    k34 <- k26base / fuT4LT * (1 - a1)
-    k28 <- k28base / fuT4RBT
-    k29 <- k29base / fuT3RBT
-    k30 <- k30base / fuT4LT
-    k31 <- k31base / fuT3LT
-    k33 <- k33base / fuT3RBT
-    k35 <- k35base / fuT3LT
+    k24 <- k24base / fut4rbt * a2
+    k32 <- k24base / fut4rbt * (1 - a2)
+    k26 <- k26base / fut4lt * a1
+    k34 <- k26base / fut4lt * (1 - a1)
+    k28 <- k28base / fut4rbt
+    k29 <- k29base / fut3rbt
+    k30 <- k30base / fut4lt
+    k31 <- k31base / fut3lt
+    k33 <- k33base / fut3rbt
+    k35 <- k35base / fut3lt
 
     # EDC X association rate constants
-    k38 <- k39 / kdXTTR
-    k42 <- k43 / kdXTBG
+    k38 <- k39 / kdxttr
+    k42 <- k43 / kdxtbg
 
     # =====================================================================
     # Algebraic Liver-blood free binding proteins (Table S4, Derived
@@ -387,11 +387,11 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     d/dt(ALBT) <- -k5 * fT4T * ALBT + k6 * T4ALBT - k11 * fT3T * ALBT + k12 * T3ALBT + (ALBB - ALBT) * QT / VTB
 
     # --- RB blood (k21/k28 = T4 influx/efflux, k23/k29 = T3 influx/efflux) ---
-    d/dt(fT4RB) <- -k1 * fT4RB * TBGRB + k2 * T4TBGRB - k3 * fT4RB * TTRRB + k4 * T4TTRRB - k5 * fT4RB * ALBRB + k6 * T4ALBRB + (-k21 * fT4RB + k28 * T4RBT * fuT4RBT) / VRBB + (fT4B - fT4RB) * QRB / VRBB
+    d/dt(fT4RB) <- -k1 * fT4RB * TBGRB + k2 * T4TBGRB - k3 * fT4RB * TTRRB + k4 * T4TTRRB - k5 * fT4RB * ALBRB + k6 * T4ALBRB + (-k21 * fT4RB + k28 * T4RBT * fut4rbt) / VRBB + (fT4B - fT4RB) * QRB / VRBB
     d/dt(T4TBGRB) <- k1 * fT4RB * TBGRB - k2 * T4TBGRB + (T4TBGB - T4TBGRB) * QRB / VRBB
     d/dt(T4TTRRB) <- k3 * fT4RB * TTRRB - k4 * T4TTRRB + (T4TTRB - T4TTRRB) * QRB / VRBB
     d/dt(T4ALBRB) <- k5 * fT4RB * ALBRB - k6 * T4ALBRB + (T4ALBB - T4ALBRB) * QRB / VRBB
-    d/dt(fT3RB) <- -k7 * fT3RB * TBGRB + k8 * T3TBGRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (-k23 * fT3RB + k29 * T3RBT * fuT3RBT) / VRBB + (fT3B - fT3RB) * QRB / VRBB
+    d/dt(fT3RB) <- -k7 * fT3RB * TBGRB + k8 * T3TBGRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (-k23 * fT3RB + k29 * T3RBT * fut3rbt) / VRBB + (fT3B - fT3RB) * QRB / VRBB
     d/dt(T3TBGRB) <- k7 * fT3RB * TBGRB - k8 * T3TBGRB + (T3TBGB - T3TBGRB) * QRB / VRBB
     d/dt(T3TTRRB) <- k9 * fT3RB * TTRRB - k10 * T3TTRRB + (T3TTRB - T3TTRRB) * QRB / VRBB
     d/dt(T3ALBRB) <- k11 * fT3RB * ALBRB - k12 * T3ALBRB + (T3ALBB - T3ALBRB) * QRB / VRBB
@@ -399,21 +399,21 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     d/dt(TTRRB) <- -k3 * fT4RB * TTRRB + k4 * T4TTRRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k38 * XRB * TTRRB + k39 * XTTRRB + (TTRB - TTRRB) * QRB / VRBB
     d/dt(ALBRB) <- -k5 * fT4RB * ALBRB + k6 * T4ALBRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (ALBB - ALBRB) * QRB / VRBB
     # RB tissue proper: free-fraction-scaled influx/efflux, T4->T3 conversion and clearance
-    d/dt(T4RBT) <- (k21 * fT4RB - k28 * T4RBT * fuT4RBT) / VRBT - k24 * T4RBT * fuT4RBT - k32 * T4RBT * fuT4RBT
-    d/dt(T3RBT) <- (k23 * fT3RB - k29 * T3RBT * fuT3RBT) / VRBT + k24 * T4RBT * fuT4RBT - k33 * T3RBT * fuT3RBT
+    d/dt(T4RBT) <- (k21 * fT4RB - k28 * T4RBT * fut4rbt) / VRBT - k24 * T4RBT * fut4rbt - k32 * T4RBT * fut4rbt
+    d/dt(T3RBT) <- (k23 * fT3RB - k29 * T3RBT * fut3rbt) / VRBT + k24 * T4RBT * fut4rbt - k33 * T3RBT * fut3rbt
 
     # --- Liver blood (k25/k30 = T4 influx/efflux, k27/k31 = T3 influx/efflux) ---
-    d/dt(fT4L) <- -k1 * fT4L * TBGL + k2 * T4TBGL - k3 * fT4L * TTRL + k4 * T4TTRL - k5 * fT4L * ALBL + k6 * T4ALBL + (-k25 * fT4L + k30 * T4LT * fuT4LT) / VLB + (fT4B - fT4L) * QL / VLB
+    d/dt(fT4L) <- -k1 * fT4L * TBGL + k2 * T4TBGL - k3 * fT4L * TTRL + k4 * T4TTRL - k5 * fT4L * ALBL + k6 * T4ALBL + (-k25 * fT4L + k30 * T4LT * fut4lt) / VLB + (fT4B - fT4L) * QL / VLB
     d/dt(T4TBGL) <- k1 * fT4L * TBGL - k2 * T4TBGL + (T4TBGB - T4TBGL) * QL / VLB
     d/dt(T4TTRL) <- k3 * fT4L * TTRL - k4 * T4TTRL + (T4TTRB - T4TTRL) * QL / VLB
     d/dt(T4ALBL) <- k5 * fT4L * ALBL - k6 * T4ALBL + (T4ALBB - T4ALBL) * QL / VLB
-    d/dt(fT3L) <- -k7 * fT3L * TBGL + k8 * T3TBGL - k9 * fT3L * TTRL + k10 * T3TTRL - k11 * fT3L * ALBL + k12 * T3ALBL + (-k27 * fT3L + k31 * T3LT * fuT3LT) / VLB + (fT3B - fT3L) * QL / VLB
+    d/dt(fT3L) <- -k7 * fT3L * TBGL + k8 * T3TBGL - k9 * fT3L * TTRL + k10 * T3TTRL - k11 * fT3L * ALBL + k12 * T3ALBL + (-k27 * fT3L + k31 * T3LT * fut3lt) / VLB + (fT3B - fT3L) * QL / VLB
     d/dt(T3TBGL) <- k7 * fT3L * TBGL - k8 * T3TBGL + (T3TBGB - T3TBGL) * QL / VLB
     d/dt(T3TTRL) <- k9 * fT3L * TTRL - k10 * T3TTRL + (T3TTRB - T3TTRL) * QL / VLB
     d/dt(T3ALBL) <- k11 * fT3L * ALBL - k12 * T3ALBL + (T3ALBB - T3ALBL) * QL / VLB
     # Liver tissue proper
-    d/dt(T4LT) <- (k25 * fT4L - k30 * T4LT * fuT4LT) / VLT - k26 * T4LT * fuT4LT - k34 * T4LT * fuT4LT
-    d/dt(T3LT) <- (k27 * fT3L - k31 * T3LT * fuT3LT) / VLT + k26 * T4LT * fuT4LT - k35 * T3LT * fuT3LT
+    d/dt(T4LT) <- (k25 * fT4L - k30 * T4LT * fut4lt) / VLT - k26 * T4LT * fut4lt - k34 * T4LT * fut4lt
+    d/dt(T3LT) <- (k27 * fT3L - k31 * T3LT * fut3lt) / VLT + k26 * T4LT * fut4lt - k35 * T3LT * fut3lt
 
     # --- EDC X and X-TTR species ---
     d/dt(XB) <- k36 / VB - k37 * XB - k38 * XB * TTRB - k42 * XB * TBGB + k39 * XTTRB + k43 * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
@@ -447,6 +447,6 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     AT4_body <- (fT4B + T4TBGB + T4TTRB + T4ALBB) * VB + (fT4T + T4TBGT + T4TTRT + T4ALBT) * VTB + (fT4RB + T4TBGRB + T4TTRRB + T4ALBRB) * VRBB + (fT4L + T4TBGL + T4TTRL + T4ALBL) * VLB + T4LT * VLT + T4RBT * VRBT
     AT3_body <- (fT3B + T3TBGB + T3TTRB + T3ALBB) * VB + (fT3T + T3TBGT + T3TTRT + T3ALBT) * VTB + (fT3RB + T3TBGRB + T3TTRRB + T3ALBRB) * VRBB + (fT3L + T3TBGL + T3TTRL + T3ALBL) * VLB + T3LT * VLT + T3RBT * VRBT
     # Total T3 production rate (pmol/s): thyroidal + peripheral T4->T3 conversion
-    T3prod_total <- k22 + k24 * T4RBT * fuT4RBT * VRBT + k26 * T4LT * fuT4LT * VLT
+    T3prod_total <- k22 + k24 * T4RBT * fut4rbt * VRBT + k26 * T4LT * fut4lt * VLT
   })
 }

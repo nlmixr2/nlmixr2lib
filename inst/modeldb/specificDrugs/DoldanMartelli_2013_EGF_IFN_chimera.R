@@ -58,7 +58,7 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     k1off <- fixed(0.24);    label("EGF-EGFR dissociation rate constant (1/min)")                       # paper Table 1, ref 30
     ke1   <- fixed(0.15);    label("Internalization rate of EGF-bound complex C1 (1/min)")              # paper Table 1, ref 31
     h1    <- fixed(90);      label("EGFR extracellular-domain height above membrane; Angstrom (1e-10 m)")        # paper Table 1, ref 32-33
-    D1    <- fixed(2.2e-10); label("EGFR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 32-33; midpoint of 2 - 2.4e-10
+    diff_egfr    <- fixed(2.2e-10); label("EGFR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 32-33; midpoint of 2 - 2.4e-10
 
     # ----- IFN / IFNR system: WILD-TYPE defaults (paper Table 1, middle block) -----
     # Override k2on / k2off / ke2 to switch to K133A or R144A IFN mutants (see vignette).
@@ -66,19 +66,19 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     k2off <- fixed(0.66);    label("IFN-IFNR dissociation rate constant, WT IFNalpha-2a; K133A=1.08, R144A=2.58 (1/min)")                  # paper Table 1, ref 29
     ke2   <- fixed(0.046);   label("Internalization rate of IFN-bound complex C2 (1/min)")              # paper Table 1, ref 28; same value for WT and mutants
     h2    <- fixed(50);      label("IFNR extracellular-domain height above membrane; Angstrom (1e-10 m)")        # paper Table 1, ref 34
-    D2    <- fixed(1e-10);   label("IFNR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 21
+    diff_ifnr    <- fixed(1e-10);   label("IFNR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 21
 
     # ----- Cell-membrane geometry and chimera linker (paper Table 1, bottom block) -----
-    A     <- fixed(900);     label("Typical mammalian-cell surface area; square micrometers (um^2)")          # paper Table 1, ref 23
-    a     <- fixed(48.5);    label("Chimera linker effective end-to-end distance; Angstrom (1e-10 m)")           # paper Table 1, ref 14; computed via Eq. 1 (worm-like chain, 7 Gly4-Ser subunits, residue length 3.8 A)
+    area_cell     <- fixed(900);     label("Typical mammalian-cell surface area; square micrometers (um^2)")          # paper Table 1, ref 23
+    dist_linker     <- fixed(48.5);    label("Chimera linker effective end-to-end distance; Angstrom (1e-10 m)")           # paper Table 1, ref 14; computed via Eq. 1 (worm-like chain, 7 Gly4-Ser subunits, residue length 3.8 A)
 
     # ----- Initial receptor counts: Daudi-EGFR defaults (paper Table 1, ref 14) -----
     # Override to R1_0=22, R2_0=2800 for parental Daudi cells (see vignette).
-    R1_0  <- fixed(5640);    label("Initial EGFR molecules per cell, Daudi-EGFR default; parental Daudi=22 (molecules/cell)")     # paper Table 1, ref 14
-    R2_0  <- fixed(3600);    label("Initial IFNR molecules per cell, Daudi-EGFR default; parental Daudi=2800 (molecules/cell)")  # paper Table 1, ref 14
+    r1_0  <- fixed(5640);    label("Initial EGFR molecules per cell, Daudi-EGFR default; parental Daudi=22 (molecules/cell)")     # paper Table 1, ref 14
+    r2_0  <- fixed(3600);    label("Initial IFNR molecules per cell, Daudi-EGFR default; parental Daudi=2800 (molecules/cell)")  # paper Table 1, ref 14
 
     # ----- Extracellular ligand stimulation (held constant per paper Methods) -----
-    L     <- fixed(1);       label("Extracellular chimeric-ligand concentration; held constant per paper Methods (nmol/L)")  # paper Methods Eq. 11-15 explanation
+    l     <- fixed(1);       label("Extracellular chimeric-ligand concentration; held constant per paper Methods (nmol/L)")  # paper Methods Eq. 11-15 explanation
   })
 
   model({
@@ -91,17 +91,17 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     kk1off <- k1off
     kke1   <- ke1
     hh1    <- h1
-    DD1    <- D1
+    DD1    <- diff_egfr
     kk2on  <- k2on
     kk2off <- k2off
     kke2   <- ke2
     hh2    <- h2
-    DD2    <- D2
-    AA     <- A
-    aa     <- a
-    RR1_0  <- R1_0
-    RR2_0  <- R2_0
-    LL     <- L
+    DD2    <- diff_ifnr
+    AA     <- area_cell
+    aa     <- dist_linker
+    RR1_0  <- r1_0
+    RR2_0  <- r2_0
+    LL     <- l
 
     # Physical constants
     Nav <- 6.022e23  # Avogadro's number (molecules / mol)

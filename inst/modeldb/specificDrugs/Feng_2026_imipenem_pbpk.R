@@ -240,7 +240,7 @@ Feng_2026_imipenem_pbpk <- function() {
     # Renal impairment therefore carries no effect on volume; the 11.663 to
     # 14.081 L spread across the adult renal strata is body weight, not RI.
     # ---------------------------------------------------------------------
-    lvcPerKg <- fixed(log(0.1636)) ; label("Volume of distribution per kg body weight (L/kg)")  # Supplementary Table S3 Vss divided by the Supplementary Table S1 weights; see comment above
+    lvcperkg <- fixed(log(0.1636)) ; label("Volume of distribution per kg body weight (L/kg)")  # Supplementary Table S3 Vss divided by the Supplementary Table S1 weights; see comment above
 
     # ---------------------------------------------------------------------
     # Adult clearance, absolute and body-weight-independent.
@@ -273,9 +273,9 @@ Feng_2026_imipenem_pbpk <- function() {
     # AUC0-t 42.82 mg.h/mL for the 8-year-old representative) identically, which
     # confirms Table 4 is single-dose rather than q6h steady state.
     # ---------------------------------------------------------------------
-    lclPerKg_preschool  <- fixed(log(0.47835)) ; label("Clearance per kg, preschool children 3-6 years, normal renal function (L/h/kg)")   # Table 4 preschool normal, 15 / 31.358
-    lclPerKg_schoolage  <- fixed(log(0.35032)) ; label("Clearance per kg, school-age children 6-12 years, normal renal function (L/h/kg)") # Table 4 school-age normal, 15 / 42.818
-    lclPerKg_adolescent <- fixed(log(0.17280)) ; label("Clearance per kg, adolescents 12-18 years, normal renal function (L/h/kg)")        # Table 4 adolescent normal, 15 / 86.804
+    lclperkg_preschool  <- fixed(log(0.47835)) ; label("Clearance per kg, preschool children 3-6 years, normal renal function (L/h/kg)")   # Table 4 preschool normal, 15 / 31.358
+    lclperkg_schoolage  <- fixed(log(0.35032)) ; label("Clearance per kg, school-age children 6-12 years, normal renal function (L/h/kg)") # Table 4 school-age normal, 15 / 42.818
+    lclperkg_adolescent <- fixed(log(0.17280)) ; label("Clearance per kg, adolescents 12-18 years, normal renal function (L/h/kg)")        # Table 4 adolescent normal, 15 / 86.804
 
     # Pediatric renal-impairment multipliers on clearance, one set per band.
     # Each is the reciprocal of that band's AUC0-24h ratio in Table 4. The
@@ -373,9 +373,9 @@ Feng_2026_imipenem_pbpk <- function() {
     #    mg/kg dose).
     # -------------------------------------------------------------------
     clPerKgPed <-
-      isPreschool  * exp(lclPerKg_preschool)  * riPreschool +
-      isSchoolage  * exp(lclPerKg_schoolage)  * riSchoolage +
-      isAdolescent * exp(lclPerKg_adolescent) * riAdolescent
+      isPreschool  * exp(lclperkg_preschool)  * riPreschool +
+      isSchoolage  * exp(lclperkg_schoolage)  * riSchoolage +
+      isAdolescent * exp(lclperkg_adolescent) * riAdolescent
 
     cl <- isAdult * exp(lcl_adult) * riAdult + clPerKgPed * WT
 
@@ -383,7 +383,7 @@ Feng_2026_imipenem_pbpk <- function() {
     # 4. Volume. Shared by every stratum; renal impairment carries no
     #    effect on volume (see the ini() comment).
     # -------------------------------------------------------------------
-    vc <- exp(lvcPerKg) * WT
+    vc <- exp(lvcperkg) * WT
 
     # -------------------------------------------------------------------
     # 5. Unbound fraction, for the free concentration that drives %fT>MIC.

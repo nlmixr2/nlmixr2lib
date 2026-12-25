@@ -394,7 +394,7 @@ between-animal variability, so the typical-value curves below are compared
 with them qualitatively.
 
 ```{r fig7}
-tv_kill <- rxode2::ini(tv, drugSlope_resistant = 9.21e-5)
+tv_kill <- rxode2::ini(tv, drugslope_resistant = 9.21e-5)
 cont_doses <- data.frame(id = 1L, time = 3:102, amt = 100 * 25)
 pulse_doses <- bind_rows(
   data.frame(id = 1L, time = 3:102, amt = 20 * 25),
@@ -467,8 +467,8 @@ consecutive days each week with 50 mg on days 10-14, 17-21 and 24-28; and
 tv_human <- rxode2::ini(
   tv,
   lka = log(22.8), lkel = log(0.408), lvc = log(233),
-  ldrugSlope_highdose = log(9.21e-5),
-  drugSlope_resistant = 9.21e-5
+  ldrugslope_highdose = log(9.21e-5),
+  drugslope_resistant = 9.21e-5
 )
 human_animal <- one_animal("erlotinib", 100)
 human_animal$COHDOSE <- 0

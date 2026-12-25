@@ -211,7 +211,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
 
     # Additive residual error on the log scale (NONMEM W = sqrt(TH1), $SIGMA 1
     # FIX; log-additive == lognormal on the natural-scale prediction).
-    addSdLog <- sqrt(0.263); label("Additive residual SD on log NT-proBNP (unitless)") # Table S3 'additive error' = 0.263; code TH1
+    addsdlog <- sqrt(0.263); label("Additive residual SD on log NT-proBNP (unitless)") # Table S3 'additive error' = 0.263; code TH1
   })
   model({
     ref_egfr <- 61.8
@@ -279,7 +279,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
 
     # Observed NT-proBNP is the last transit compartment (bnp_t4); additive
     # error on the log scale, residual SD scaled by atrial fibrillation.
-    addSdLog_i <- addSdLog * (1 + DIS_AF * e_af_sderr)
+    addSdLog_i <- addsdlog * (1 + DIS_AF * e_af_sderr)
     bnp_t4 ~ lnorm(addSdLog_i)
   })
 }

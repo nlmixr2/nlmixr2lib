@@ -160,9 +160,9 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # the age t0 (days) chosen externally so Growth(t0) equals the study-start
     # body weight (root of Growth(t0) - BWstudy). Override t0 per study
     # through rxSolve(params = ...).
-    gA       <- fixed(714)    ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 cattle A = 714 (Inauen et al. 2025)
-    gW0      <- fixed(38)     ; label("Richards birth weight W0 (kg)")                           # Table 1 cattle W0 = 38 (Inauen et al. 2025)
-    gkU      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
+    ga       <- fixed(714)    ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 cattle A = 714 (Inauen et al. 2025)
+    gw0      <- fixed(38)     ; label("Richards birth weight W0 (kg)")                           # Table 1 cattle W0 = 38 (Inauen et al. 2025)
+    gku      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
     gd       <- fixed(0.67)   ; label("Richards shape parameter d (unitless)")                   # Table 1 cattle d = 0.67 (Inauen et al. 2025)
     t0       <- fixed(320.30) ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 329 kg (Lupton et al. 2014 study start; Table S5 estimated age 320 d)
   })
@@ -184,8 +184,8 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # animal's absolute age t0 + t (days). Table S1 defines all physiological
     # quantities as fixed fractions of this time-varying body weight.
     tday <- t0 + time / 24
-    bw <- gA * (1 + ((gW0 / gA)^(1 - gd) - 1) *
-      exp(-gkU * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
+    bw <- ga * (1 + ((gw0 / ga)^(1 - gd) - 1) *
+      exp(-gku * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw

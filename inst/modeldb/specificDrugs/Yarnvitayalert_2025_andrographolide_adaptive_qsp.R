@@ -176,13 +176,13 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     # =========================================================================
     # Initial conditions (Table 2; V(0) figure-derived from Figures 4B/4E/5E).
     # =========================================================================
-    lT0 <- fixed(log(1.33e5))
+    lt0 <- fixed(log(1.33e5))
     label("Initial uninfected target-cell density T(0) (cells/mL)") # Table 2 ('initial value: 1.33 x 10^5 [5]') and Section 5: T0 = 1.33e5
 
     # FIGURE-DERIVED, not printed in text or tables: Table 2 lists V(t) as
     # 'assumed' without a numeric value; every simulated viral-load curve in
     # Figures 4B, 4E and 5E starts at exactly 1000 copies/mL at t = 0.
-    lV0 <- fixed(log(1000))
+    lv0 <- fixed(log(1000))
     label("Initial free-virion concentration V(0), read from Figure 4B/4E/5E y-intercept (copies/mL)") # Figures 4B, 4E, 5E t = 0 y-intercept = 1000 copies/mL (Table 2 prints 'assumed' only)
   })
 
@@ -198,8 +198,8 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
     p         <- exp(lrho)
     omega_imm <- exp(lomega_imm)
     g_imm     <- exp(lg_imm)
-    T0        <- exp(lT0)
-    V0        <- exp(lV0)
+    T0        <- exp(lt0)
+    V0        <- exp(lv0)
 
     # 2. Model 2 ODE system (Eq. 5 verbatim, specific lytic/non-lytic immune
     # responses). Note that delta_t is zero-order (no factor of target),

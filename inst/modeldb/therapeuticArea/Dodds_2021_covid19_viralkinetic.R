@@ -118,9 +118,9 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # than beta so the reproductive-ratio interpretation is transparent.
     # =========================================================================
 
-    lT0    <- fixed(log(1.33e5))
+    lt0    <- fixed(log(1.33e5))
     label("Initial target-cell density T0 (cells/mL)")                              # Dodds 2021 Section 2.1: T0 = 1.33E5 #/mL
-    lV0    <- fixed(log(0.1))
+    lv0    <- fixed(log(0.1))
     label("Initial free-virion concentration V0 (copies/mL)")                   # Dodds 2021 Section 2.1: V0 = 0.1 #/mL
     lk     <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)")                    # Dodds 2021 Section 2.1: k = 3 1/d
@@ -130,7 +130,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     label("Virion production rate rho (virions/cell/day)")                      # Dodds 2021 Section 2.1: rho = 22.7 1/d
     lc     <- fixed(log(10))
     label("Free-virion clearance rate c (1/day)")                               # Dodds 2021 Section 2.1: c = 10 1/d
-    lR0    <- fixed(log(8.6))
+    lr0    <- fixed(log(8.6))
     label("Basic reproductive ratio R0 (unitless)")                             # Dodds 2021 Section 2.1: R0 = 8.6 (used to derive beta)
 
     # =========================================================================
@@ -171,13 +171,13 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # =========================================================================
     # 1. Back-transform typical values (all FIXED so etas are absent).
     # =========================================================================
-    T0    <- exp(lT0)
-    V0    <- exp(lV0)
+    T0    <- exp(lt0)
+    V0    <- exp(lv0)
     k     <- exp(lk)
     delta <- exp(ldelta)
     rho   <- exp(lrho)
     c     <- exp(lc)
-    R0    <- exp(lR0)
+    R0    <- exp(lr0)
 
     # =========================================================================
     # 2. Derived infection-rate constant beta (mL/#/day) from R0 (Dodds 2021

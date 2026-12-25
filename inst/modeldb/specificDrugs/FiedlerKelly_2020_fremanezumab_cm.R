@@ -61,14 +61,14 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
     # ----------------------------------------------------------------------
     bl_cm        <- 10.2;                  label("Typical baseline M/S headache days/month at acute-med use <= 5 d/mo (day/month)")  # Fiedler-Kelly 2020 Table S4
     slope_AM     <- 0.460;                 label("Slope on baseline acute-med days >5 d/mo; M/S days / day acute (unitless)")       # Fiedler-Kelly 2020 Table S4
-    maxPLC_cm    <- fixed(-6.24);          label("Maximum placebo response in M/S headache days; negative (day/month)")  # Fiedler-Kelly 2020 Table S4 (FIXED)
-    T50_PLC      <- fixed(1.76);           label("Time to half-maximum placebo response (month)")                 # Fiedler-Kelly 2020 Table S4 (FIXED, NE)
+    maxplc_cm    <- fixed(-6.24);          label("Maximum placebo response in M/S headache days; negative (day/month)")  # Fiedler-Kelly 2020 Table S4 (FIXED)
+    t50_plc      <- fixed(1.76);           label("Time to half-maximum placebo response (month)")                 # Fiedler-Kelly 2020 Table S4 (FIXED, NE)
     lhill_PLC    <- fixed(log(0.486));     label("Log Hill coefficient for placebo time-course (unitless)")               # Fiedler-Kelly 2020 Table S4 (FIXED)
     # Logit transform of typical drug-effect intercept (typical 0.157):
     # logit(0.157) = log(0.157 / (1 - 0.157)) = -1.6816. IIV is logit-normal
     # so that the individual fractional reduction stays in (0, 1).
-    logitDrugInt <- log(0.157 / (1 - 0.157)); label("Logit of drug-effect intercept (logit-transformed fraction, unitless): fractional reduction from baseline at median Cav (unitless)") # Fiedler-Kelly 2020 Table S4 (typical 0.157)
-    ldrugExp     <- log(0.328);            label("Log exponent for fremanezumab Cav effect (unitless)")                   # Fiedler-Kelly 2020 Table S4
+    logitdrugint <- log(0.157 / (1 - 0.157)); label("Logit of drug-effect intercept (logit-transformed fraction, unitless): fractional reduction from baseline at median Cav (unitless)") # Fiedler-Kelly 2020 Table S4 (typical 0.157)
+    ldrugexp     <- log(0.328);            label("Log exponent for fremanezumab Cav effect (unitless)")                   # Fiedler-Kelly 2020 Table S4
 
     # ----------------------------------------------------------------------
     # Inter-individual variability (Fiedler-Kelly 2020 Table S4 with
@@ -82,10 +82,10 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
     # T50_PLC has no IIV (NE).
     # ----------------------------------------------------------------------
     etabl_cm        ~ 21.9961  # SD 4.69, variance 4.69^2 = 21.9961; Fiedler-Kelly 2020 Table S4
-    etamaxPLC_cm    ~ 44.3556  # SD 6.66, variance 6.66^2 = 44.3556; Fiedler-Kelly 2020 Table S4
+    etamaxplc_cm    ~ 44.3556  # SD 6.66, variance 6.66^2 = 44.3556; Fiedler-Kelly 2020 Table S4
     etalhill_PLC    ~ 1.69     # log-normal omega^2 (130 %CV per footnote a: sqrt(1.69) = 1.30); Fiedler-Kelly 2020 Table S4
-    etalogitDrugInt ~ 1.21     # logit-normal omega^2 (92.6 %CV per footnote b: 100*sqrt(1.21)*(1-0.157)); Fiedler-Kelly 2020 Table S4
-    etaldrugExp     ~ 0.945    # log-normal omega^2 (97.2 %CV per footnote a: sqrt(0.945) = 0.972); Fiedler-Kelly 2020 Table S4
+    etalogitdrugint ~ 1.21     # logit-normal omega^2 (92.6 %CV per footnote b: 100*sqrt(1.21)*(1-0.157)); Fiedler-Kelly 2020 Table S4
+    etaldrugexp     ~ 0.945    # log-normal omega^2 (97.2 %CV per footnote a: sqrt(0.945) = 0.972); Fiedler-Kelly 2020 Table S4
 
     # Residual error - additive on monthly M/S headache days.
     # Source reports variance 7.09 with SD column 2.66 (sqrt(7.09) = 2.663).
@@ -110,15 +110,15 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
     CavMedian <- 69
 
     BL_i      <- bl_cm + slope_AM * max(0, ACUTE_MED_DAYS - 5) + etabl_cm
-    maxPLC_i  <- maxPLC_cm + etamaxPLC_cm
+    maxPLC_i  <- maxplc_cm + etamaxplc_cm
     hill_i    <- exp(lhill_PLC + etalhill_PLC)
-    drugInt_i <- expit(logitDrugInt + etalogitDrugInt)
-    drugExp_i <- exp(ldrugExp + etaldrugExp)
+    drugInt_i <- expit(logitdrugint + etalogitdrugint)
+    drugExp_i <- exp(ldrugexp + etaldrugexp)
 
     # Placebo Hill function in time (Fiedler-Kelly 2020 Figure 2B form):
     #   placebo_eff = maxPLC * t^Hill / (T50^Hill + t^Hill)
     # maxPLC_i is negative, so adding to BL gives a reduction over time.
-    placebo_eff <- maxPLC_i * (time^hill_i) / (T50_PLC^hill_i + time^hill_i)
+    placebo_eff <- maxPLC_i * (time^hill_i) / (t50_plc^hill_i + time^hill_i)
 
     # Drug effect (multiplicative on individual baseline; power function of Cav).
     # CAV = 0 in placebo periods => 0^drugExp_i = 0 => drug_eff = 0.

@@ -221,7 +221,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     # CO = CO_C * BW^0.75, all three tabulated species land on textbook values
     # simultaneously -- mouse 14.6 mL/min, rat 88 mL/min, human 6.66 L/min. The
     # allometric reading is adopted; see the vignette Errata.
-    CO_C <- fixed(15) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Rat
+    co_c <- fixed(15) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Rat
 
     # Fractional cardiac output by organ (unitless). The lung sits in series and
     # takes the whole cardiac output; the carcass takes the balance of the
@@ -349,7 +349,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     # 1. Blood flows (mL/h). Volumes are handled in mL and amounts in %ID, so
     #    concentrations come out directly as %ID/g (tissue density 1 g/mL).
     # ================================================================
-    q_co <- CO_C * WT^0.75 * 1000
+    q_co <- co_c * WT^0.75 * 1000
 
     q_brain            <- fq_brain            * q_co
     q_liver_art        <- fq_liver            * q_co

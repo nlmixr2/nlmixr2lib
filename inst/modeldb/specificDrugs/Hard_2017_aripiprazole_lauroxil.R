@@ -223,12 +223,12 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     etaiov_d1_7 ~ fixed(0.125) # shared variance
 
     # ---- Residual error ------------------------------------------------------
-    propSdStdyA105 <- 0.15427
+    propsdstdya105 <- 0.15427
     label("Proportional residual SD for phase I study A105 (fraction)")
     # Supplemental Table 7 'sigma2prop ARI A105' = 0.0238 (%RSE 2.30; 95% CI 0.0227,
     # 0.0249); sqrt(0.0238) = 0.15427, matching the table's own 15.4% CV.
 
-    propSdStdyPrior <- 0.23770
+    propsdstdyprior <- 0.23770
     label("Proportional residual SD for the four earlier pooled studies (fraction)")
     # Supplemental Table 7 'sigma2prop ARI Non-A105' = 0.0565 (%RSE 1.98; 95% CI 0.0543,
     # 0.0587); sqrt(0.0565) = 0.23770, matching the table's own 23.8% CV.
@@ -297,7 +297,7 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # ---- 6. Observation and error --------------------------------------------
     # central is in mg and vc in L, so central/vc is ug/mL; *1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    propSdStudy <- propSdStdyA105 * STUDY_A105 + propSdStdyPrior * (1 - STUDY_A105)
+    propSdStudy <- propsdstdya105 * STUDY_A105 + propsdstdyprior * (1 - STUDY_A105)
     Cc ~ prop(propSdStudy)
   })
 }

@@ -167,9 +167,9 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # at about 143 Gy at C = 0, i.e. (1 - kk/kg) / gamma3 with gamma3 = 0.0022.
     # Table 4's one-significant-figure "0.02" for study 3 is read as 0.022, the
     # value the prose (13%) and Fig. 5a both give.
-    lgammaRad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
-    lgammaRad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
-    lgammaRad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
+    lgammarad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
+    lgammarad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
+    lgammarad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
 
     # --- Linear-quadratic radiation parameters ---
     lalpha <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
@@ -188,7 +188,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. for TSE-curve exploration).
-    radDose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods: 2 Gy per fraction
+    raddose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods: 2 Gy per fraction
 
     # --- Between-subject variability (Table 4, '%' column) ---
     # Table 4 footnote: the % is the square root of the diagonal of the
@@ -207,8 +207,8 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   model({
     # 1. Study-specific typical values (Eq. 14); study 1 has both indicators 0
     study1 <- 1 - STUDY_BAAZ2023_2 - STUDY_BAAZ2023_3
-    lgammaRad_typ <- lgammaRad_study1 * study1 + lgammaRad_study2 * STUDY_BAAZ2023_2 +
-      lgammaRad_study3 * STUDY_BAAZ2023_3
+    lgammaRad_typ <- lgammarad_study1 * study1 + lgammarad_study2 * STUDY_BAAZ2023_2 +
+      lgammarad_study3 * STUDY_BAAZ2023_3
     lv0_typ <- lv0_study1 * study1 + lv0_study2 * STUDY_BAAZ2023_2 + lv0_study3 * STUDY_BAAZ2023_3
 
     # 2. Individual parameters
@@ -235,7 +235,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # input integrates to (1 + b C) D. krad is a solver device
     # (large => near-instantaneous), not a fitted parameter.
     krad <- 5000
-    lethal <- killEnh * (alpha * radDose + beta * radDose * radDose)
+    lethal <- killEnh * (alpha * raddose + beta * raddose * raddose)
     killHaz <- lethal * krad * rad_depot
 
     # 5. Long-term growth inhibition, linear in the accumulated effective dose
@@ -252,7 +252,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     d/dt(damaged_cells1) <- kk * cycling_cells + kk * irrad1 + kk * irrad2 - kk * damaged_cells1
     d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
     d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
-    d/dt(rad_dose_cum) <- doseEnh * radDose * krad * rad_depot
+    d/dt(rad_dose_cum) <- doseEnh * raddose * krad * rad_depot
 
     # 6. Initial conditions (Eq. 7): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0 --
     # the split that makes untreated growth strictly exponential at kg - kk.

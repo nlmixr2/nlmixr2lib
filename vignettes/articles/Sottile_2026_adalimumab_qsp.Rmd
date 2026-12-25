@@ -137,20 +137,20 @@ set_params <- function(m, vals) {
 # Cohort-varying structural parameters (deposited LH-sample means).
 cohort_params <- list(
   `ADA-high` = c(
-    aB_T = 0.9717, aBm_T = 0.5724, aT_APC = 0.0044, aTm_APC = 0.0039,
+    ab_t = 0.9717, abm_t = 0.5724, at_apc = 0.0044, atm_apc = 0.0039,
     h_n = 0.0063, h_m = 0.0062, b_n = 0.5763, b_m = 0.3635,
-    VU = 10, rPs = 0.25, KBm = 100, KHm = 100
+    vu = 10, rps = 0.25, KBm = 100, khm = 100
   ),
   `ADA-low` = c(
-    aB_T = 0.0949, aBm_T = 0.1455, aT_APC = 0.0032, aTm_APC = 0.0040,
+    ab_t = 0.0949, abm_t = 0.1455, at_apc = 0.0032, atm_apc = 0.0040,
     h_n = 0.0010, h_m = 0.0010, b_n = 0.7891, b_m = 1.1765,
-    VU = 10.69, rPs = 0.934, KBm = 69, KHm = 78
+    vu = 10.69, rps = 0.934, KBm = 69, khm = 78
   )
 )
 
-solve_scn <- function(cohort = "ADA-high", mtx = TRUE, mtxOnActT = 1) {
+solve_scn <- function(cohort = "ADA-high", mtx = TRUE, mtxonactt = 1) {
   m <- set_params(mod, as.list(cohort_params[[cohort]]))
-  m <- set_params(m, list(mtxOnActT = mtxOnActT))
+  m <- set_params(m, list(mtxonactt = mtxonactt))
   s <- rxode2::rxSolve(m, build_events(mtx = mtx), atol = 1e-8, rtol = 1e-8,
                        returnType = "data.frame")
   s$week <- s$time / 7 - 2 # calendar week (adalimumab start = week 0)
@@ -215,8 +215,8 @@ suppresses the immune response of the same ADA-high patient: the ADA titre is
 held far lower and adalimumab exposure is largely preserved.
 
 ```{r fig10}
-hi_mtx <- solve_scn("ADA-high", mtx = TRUE, mtxOnActT = 1)
-hi_mtx_off <- solve_scn("ADA-high", mtx = TRUE, mtxOnActT = 0) # MTX present but mechanism off
+hi_mtx <- solve_scn("ADA-high", mtx = TRUE, mtxonactt = 1)
+hi_mtx_off <- solve_scn("ADA-high", mtx = TRUE, mtxonactt = 0) # MTX present but mechanism off
 cat("ADA-high patient, week 26:\n")
 cat(sprintf("  adalimumab alone (no MTX):          ADA %7.1f AU/mL,  adalimumab %4.2f ug/mL\n",
             week_at(hi_noMtx, 26)$ADAtitre, week_at(hi_noMtx, 26)$Cc))

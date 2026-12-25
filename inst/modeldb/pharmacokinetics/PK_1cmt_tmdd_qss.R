@@ -34,7 +34,7 @@ PK_1cmt_tmdd_qss <- function() {
     lvc     <- log(3);    label("Central volume of distribution (L)")                     # Gibiansky 2008 Eq 8 (V); generic mAb-scale default
 
     # Target turnover
-    lT0     <- log(0.1);  label("Baseline total target concentration (mg/L)")             # Gibiansky 2008 Eq 9 (R_tot(0) = ksyn/kdeg); generic TMDD default
+    lt0     <- log(0.1);  label("Baseline total target concentration (mg/L)")             # Gibiansky 2008 Eq 9 (R_tot(0) = ksyn/kdeg); generic TMDD default
     lkdeg   <- log(0.1);  label("Free target first-order degradation rate (1/day)")     # Gibiansky 2008 Eq 9 (k_deg)
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Gibiansky 2008 Eq 9 (k_int)
 
@@ -58,7 +58,7 @@ PK_1cmt_tmdd_qss <- function() {
     kel  <- cl / vc
 
     # Target-turnover and binding parameters
-    t0   <- exp(lT0)
+    t0   <- exp(lt0)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kss  <- exp(lkss)

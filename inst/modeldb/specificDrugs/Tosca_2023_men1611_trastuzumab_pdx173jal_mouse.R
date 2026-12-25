@@ -124,22 +124,22 @@ Tosca_2023_men1611_trastuzumab_pdx173jal_mouse <- function() {
     lfdepot_trastuzumab <- fixed(log(0.5557)); label("Trastuzumab IP bioavailability (fraction)") # Table S3: F = 0.5557
 
     # --- Tumor growth and drug effects: Tosca 2023 Table 2, Study G (PDX-173-JAL) ---
-    ltumorExpGrowth <- log(0.102); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Table 2 Study G: lambda0 = 0.102 1/day (22%)
-    ltumorLinGrowth <- log(0.108); label("Linear-phase tumor growth rate lambda1 (g/day)") # Table 2 Study G: lambda1 = 0.108 cm3/day (28%); unit density, so cm3 = g
+    ltumorexpgrowth <- log(0.102); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Table 2 Study G: lambda0 = 0.102 1/day (22%)
+    ltumorlingrowth <- log(0.108); label("Linear-phase tumor growth rate lambda1 (g/day)") # Table 2 Study G: lambda1 = 0.108 cm3/day (28%); unit density, so cm3 = g
     # The paper does not print psi; Simeoni 2004, the growth model it cites,
     # fixes psi = 20 so that growth switches sharply from exponential to linear.
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Tosca 2023)
     # Control-arm value; Table 2 also lists trastuzumab 0.01 (15%) g and
     # MEN1611 0.004 (10%) g for the single-agent arms.
     lrbase_tumor <- log(0.007); label("Initial tumor weight W0 (g)") # Table 2 Study G: W0 Control = 0.007 g (100%)
-    ldamageTransit_trastuzumab <- log(1.03); label("Trastuzumab damaged-cell transit rate constant k1,TZB (1/day)") # Table 2 Study G: k1,TZB = 1.03 1/day (>100%)
+    ldamagetransit_trastuzumab <- log(1.03); label("Trastuzumab damaged-cell transit rate constant k1,TZB (1/day)") # Table 2 Study G: k1,TZB = 1.03 1/day (>100%)
     # Table 2 prints k2,TZB for Study G as '8888 (30%)', a typesetting
     # placeholder. 7.08e-7 is the upper end of the k2,TZB range given in the
     # Results text (no other study has it) and reproduces the PDX-173-JAL
     # effective exposures of Table 3 and Supplementary Tables S6-S7.
-    ldrugSlope_trastuzumab <- log(7.08e-7); label("Trastuzumab potency k2,TZB (mL/(ng*day))") # Results text: k2,TZB range = [1.2 E-8, 7.08 E-7]; Table 2 Study G prints 8888 (30%)
-    ldamageTransit_men1611 <- log(79.4); label("MEN1611 damaged-cell transit rate constant k1,MEN1611 (1/day)") # Table 2 Study G: k1,MEN1611 = 79.4 1/day (>100%)
-    ldrugSlope_men1611 <- log(2.57e-4); label("MEN1611 potency k2,MEN1611 (mL/(ng*day))") # Table 2 Study G: k2,MEN1611 = 2.57 E-4 ml*day/ng (5%)
+    ldrugslope_trastuzumab <- log(7.08e-7); label("Trastuzumab potency k2,TZB (mL/(ng*day))") # Results text: k2,TZB range = [1.2 E-8, 7.08 E-7]; Table 2 Study G prints 8888 (30%)
+    ldamagetransit_men1611 <- log(79.4); label("MEN1611 damaged-cell transit rate constant k1,MEN1611 (1/day)") # Table 2 Study G: k1,MEN1611 = 79.4 1/day (>100%)
+    ldrugslope_men1611 <- log(2.57e-4); label("MEN1611 potency k2,MEN1611 (mL/(ng*day))") # Table 2 Study G: k2,MEN1611 = 2.57 E-4 ml*day/ng (5%)
 
     # Constant residual error y = f + a*eps (Tosca 2023 Methods); the value of a
     # is not reported, so it is held at zero.
@@ -179,13 +179,13 @@ Tosca_2023_men1611_trastuzumab_pdx173jal_mouse <- function() {
     Cc_trastuzumab <- central_trastuzumab / vc_trastuzumab * 1000
 
     # --- Tumor growth inhibition ---
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_trastuzumab <- exp(ldamageTransit_trastuzumab)
-    drugSlope_trastuzumab <- exp(ldrugSlope_trastuzumab)
-    damageTransit_men1611 <- exp(ldamageTransit_men1611)
-    drugSlope_men1611 <- exp(ldrugSlope_men1611)
+    damageTransit_trastuzumab <- exp(ldamagetransit_trastuzumab)
+    drugSlope_trastuzumab <- exp(ldrugslope_trastuzumab)
+    damageTransit_men1611 <- exp(ldamagetransit_men1611)
+    drugSlope_men1611 <- exp(ldrugslope_men1611)
 
     # Additive (no-interaction) 2D-TGI model: each drug acts as in monotherapy.
     killRate_trastuzumab <- drugSlope_trastuzumab * Cc_trastuzumab

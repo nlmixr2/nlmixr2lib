@@ -189,8 +189,8 @@ Liu_2024_ciprofol <- function() {
     # two magnitudes 'proportional residual' in percent; on the log scale
     # they are the SD of epsilon, as the $SIGMA values 0.102 and 0.0474
     # (sqrt = 0.319 and 0.218) confirm.
-    expSdVenous <- 0.319; label("Log-scale residual SD, venous samples (unitless)") # Table 2: 'Proportional residual of sampling from vein' = 31.9% (RSE 5.33%)
-    expSdArterial <- 0.218; label("Log-scale residual SD, arterial samples (unitless)") # Table 2: 'Proportional residual of sampling from arterial' = 21.8% (RSE 7.77%)
+    expsdvenous <- 0.319; label("Log-scale residual SD, venous samples (unitless)") # Table 2: 'Proportional residual of sampling from vein' = 31.9% (RSE 5.33%)
+    expsdarterial <- 0.218; label("Log-scale residual SD, arterial samples (unitless)") # Table 2: 'Proportional residual of sampling from arterial' = 21.8% (RSE 7.77%)
   })
 
   model({
@@ -232,7 +232,7 @@ Liu_2024_ciprofol <- function() {
     # scaling S1 = V1 / 1000).
     Cc <- 1000 * central / vc
 
-    expSdSite <- expSdVenous * venous + expSdArterial * SAMPLE_ARTERIAL
+    expSdSite <- expsdvenous * venous + expsdarterial * SAMPLE_ARTERIAL
     Cc ~ lnorm(expSdSite)
   })
 }

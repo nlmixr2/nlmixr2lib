@@ -35,7 +35,7 @@ PK_1cmt_tmdd_full <- function() {
     lvc     <- log(3);    label("Central volume of distribution (L)")                     # Mager & Jusko 2001 Eq 1 (V); generic mAb-scale default
 
     # Target turnover
-    lT0     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
+    lt0     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
     lkdeg   <- log(0.1);  label("Free target first-order degradation rate (1/day)")     # Mager & Jusko 2001 Eq 2 (k_deg)
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Mager & Jusko 2001 Eq 3 (k_int)
 
@@ -60,7 +60,7 @@ PK_1cmt_tmdd_full <- function() {
     kel  <- cl / vc
 
     # Target-turnover and binding parameters
-    t0   <- exp(lT0)
+    t0   <- exp(lt0)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kon  <- exp(lkon)

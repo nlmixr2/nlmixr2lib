@@ -128,8 +128,8 @@ dose_umol <- 55 * bw # nominal 55 umol/kg bw
 
 # Solve one arm; `cmt` selects which compound is dosed and `Lslope2c`
 # sets the 7-GS-DHP kcat (reduced to mimic GSH depletion when dosing SEN).
-run_arm <- function(cmt, Lslope2c = 0.0023, dose = dose_umol) {
-  m <- rxode2::ini(mod, Lslope2c = Lslope2c)
+run_arm <- function(cmt, lslope2c = 0.0023, dose = dose_umol) {
+  m <- rxode2::ini(mod, lslope2c = lslope2c)
   ev <- rxode2::et(amt = dose, cmt = cmt)
   ev <- rxode2::et(ev, seq(0, 24, by = 0.05))
   rxode2::rxSolve(m, ev, returnType = "data.frame")
@@ -178,8 +178,8 @@ whose lower peak SEN concentration does not deplete GSH.
 f_bioact <- 0.20
 F_oral <- 0.082
 
-seno <- run_arm("si_seno", Lslope2c = 0.0023) # N-oxide arm: no GSH depletion
-sen <- run_arm("si_sen", Lslope2c = 0.00145) # PA arm: 63% residual kcat
+seno <- run_arm("si_seno", lslope2c = 0.0023) # N-oxide arm: no GSH depletion
+sen <- run_arm("si_sen", lslope2c = 0.00145) # PA arm: 63% residual kcat
 
 auc_sen_seno <- tail(seno$auc_sen, 1)
 auc_sen_sen <- tail(sen$auc_sen, 1)
@@ -230,8 +230,8 @@ residual_kcat <- function(dose_per_kg) {
 doses_per_kg <- c(0.1, 1, 5, 20, 55)
 rep_by_dose <- lapply(doses_per_kg, function(dpk) {
   d <- dpk * bw
-  s_seno <- run_arm("si_seno", Lslope2c = 0.0023, dose = d)
-  s_sen <- run_arm("si_sen", Lslope2c = residual_kcat(dpk), dose = d)
+  s_seno <- run_arm("si_seno", lslope2c = 0.0023, dose = d)
+  s_sen <- run_arm("si_sen", lslope2c = residual_kcat(dpk), dose = d)
   m1 <- tail(s_seno$auc_sen, 1) / tail(s_sen$auc_sen, 1)
   pp_o <- F_oral * f_bioact * m1 * d - tail(s_seno$a_lm4_dhp, 1)
   pp_s <- F_oral * f_bioact * d - tail(s_sen$a_lm4_dhp, 1)

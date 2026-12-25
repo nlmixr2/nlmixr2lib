@@ -119,8 +119,8 @@ Cleary_2023_risdiplam <- function() {
     # magnitudes were estimated and switched per observation by sampling site.
     # As with the etas, the tabulated numbers are variances and the printed CV%
     # equals their square root: sqrt(0.0546) = 23.4%, sqrt(0.117) = 34.2%.
-    propSdVenous    <- sqrt(0.0546); label("Proportional residual error, venous samples (fraction)")    # Table 2: sigma1 proportional-venous (CV) = 0.0546 (23.4%), RSE 3.17%, bootstrap 95% CI 0.0512-0.0575
-    propSdCapillary <- sqrt(0.117);  label("Proportional residual error, capillary samples (fraction)") # Table 2: sigma2 proportional-capillary (CV) = 0.117 (34.2%), RSE 15.7%, bootstrap 95% CI 0.0842-0.167
+    propsdvenous    <- sqrt(0.0546); label("Proportional residual error, venous samples (fraction)")    # Table 2: sigma1 proportional-venous (CV) = 0.0546 (23.4%), RSE 3.17%, bootstrap 95% CI 0.0512-0.0575
+    propsdcapillary <- sqrt(0.117);  label("Proportional residual error, capillary samples (fraction)") # Table 2: sigma2 proportional-capillary (CV) = 0.117 (34.2%), RSE 15.7%, bootstrap 95% CI 0.0842-0.167
   })
 
   model({
@@ -174,7 +174,7 @@ Cleary_2023_risdiplam <- function() {
     #    method"). The proportional residual SD switches per observation
     #    between venous and capillary samples.
     Cc <- 1000 * central / vc
-    propSd <- propSdCapillary * SAMPLE_CAPILLARY + propSdVenous * (1 - SAMPLE_CAPILLARY)
+    propSd <- propsdcapillary * SAMPLE_CAPILLARY + propsdvenous * (1 - SAMPLE_CAPILLARY)
     Cc ~ prop(propSd)
   })
 }

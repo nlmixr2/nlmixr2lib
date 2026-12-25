@@ -86,18 +86,18 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # or study-design constants -> fixed().
     # ------------------------------------------------------------------
     bw         <- fixed(2.5)      ; label("Body weight (kg)")                                          # Table S2 'Body weight'; deposited file BW = 2.5
-    QCC        <- fixed(15.96)    ; label("Cardiac output coefficient (L/h/kg^0.75)")                   # Table S2 'Cardiac blood output' (Brown 1997; Davies and Morris 1993)
-    FQliver    <- fixed(0.1245)   ; label("Fraction of cardiac output to liver (unitless)")             # Table S2 'Fractional liver blood flow'
-    FQkidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
-    FQfat      <- fixed(0.0604)   ; label("Fraction of cardiac output to fat (unitless)")               # deposited file FQfat = 0.0604 (Table S2 rounds to 0.06)
-    FQgut      <- fixed(0.2094)   ; label("Fraction of cardiac output to gut (unitless)")               # deposited file FQgut = 0.2094 (Table S2 rounds to 0.209)
-    Fliver     <- fixed(0.04)     ; label("Liver volume as a fraction of body weight (unitless)")       # Table S2 'Fractional liver volume'
-    Fkidney    <- fixed(0.006)    ; label("Kidney volume as a fraction of body weight (unitless)")      # Table S2 'Fractional kidney volume'
-    Ffiltrate  <- fixed(0.0006)   ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # Table S2 'Fractional filtrate volume' (10% of kidney volume)
-    Ffat       <- fixed(0.048)    ; label("Fat volume as a fraction of body weight (unitless)")         # Table S2 'Fractional fat volume'
-    Fgut       <- fixed(0.048)    ; label("Gut volume as a fraction of body weight (unitless)")         # Table S2 'Fractional gut volume'
-    Fplasma    <- fixed(0.08594)  ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited file Fplasma = 0.08594 (Table S2 rounds to 0.085)
-    Qfiltrate  <- fixed(0.631)    ; label("Glomerular filtration rate (L/h)")                           # deposited file Qfilterate = 0.631 (Table S2 rounds to 0.62; Michigoshi 2012)
+    qcc        <- fixed(15.96)    ; label("Cardiac output coefficient (L/h/kg^0.75)")                   # Table S2 'Cardiac blood output' (Brown 1997; Davies and Morris 1993)
+    fqliver    <- fixed(0.1245)   ; label("Fraction of cardiac output to liver (unitless)")             # Table S2 'Fractional liver blood flow'
+    fqkidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
+    fqfat      <- fixed(0.0604)   ; label("Fraction of cardiac output to fat (unitless)")               # deposited file FQfat = 0.0604 (Table S2 rounds to 0.06)
+    fqgut      <- fixed(0.2094)   ; label("Fraction of cardiac output to gut (unitless)")               # deposited file FQgut = 0.2094 (Table S2 rounds to 0.209)
+    fliver     <- fixed(0.04)     ; label("Liver volume as a fraction of body weight (unitless)")       # Table S2 'Fractional liver volume'
+    fkidney    <- fixed(0.006)    ; label("Kidney volume as a fraction of body weight (unitless)")      # Table S2 'Fractional kidney volume'
+    ffiltrate  <- fixed(0.0006)   ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # Table S2 'Fractional filtrate volume' (10% of kidney volume)
+    ffat       <- fixed(0.048)    ; label("Fat volume as a fraction of body weight (unitless)")         # Table S2 'Fractional fat volume'
+    fvol_gut       <- fixed(0.048)    ; label("Gut volume as a fraction of body weight (unitless)")         # Table S2 'Fractional gut volume'
+    fplasma    <- fixed(0.08594)  ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited file Fplasma = 0.08594 (Table S2 rounds to 0.085)
+    qfiltrate  <- fixed(0.631)    ; label("Glomerular filtration rate (L/h)")                           # deposited file Qfilterate = 0.631 (Table S2 rounds to 0.62; Michigoshi 2012)
 
     # ------------------------------------------------------------------
     # Tissue:plasma partition coefficients. Table S4 Type = "Calculated"
@@ -106,14 +106,14 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # Restbody:plasma partition coefficient, which we calibrated"), so it is
     # left estimable.
     # ------------------------------------------------------------------
-    Kgut_plasma      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")             # Table S4 Kgut_plasma, Calculated
-    Kliver_plasma    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")           # Table S4 Kliver_plasma, Calculated
-    Kkidney_plasma   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")          # Table S4 Kkidney_plasma, Calculated
-    Kfat_plasma      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")             # Table S4 Kfat_plasma, Calculated
-    Krestbody_plasma <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213
+    kgut_plasma      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")             # Table S4 Kgut_plasma, Calculated
+    kliver_plasma    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")           # Table S4 Kliver_plasma, Calculated
+    kkidney_plasma   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")          # Table S4 Kkidney_plasma, Calculated
+    kfat_plasma      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")             # Table S4 Kfat_plasma, Calculated
+    krestbody_plasma <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213
 
     fu  <- fixed(0.4149) ; label("Fraction unbound in plasma (unitless)")                               # deposited file fu = 0.4149; Table S4 rounds to 0.42 (Watari 1985)
-    Kbp <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
+    kbp <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
 
     # ------------------------------------------------------------------
     # Renal parameters -- Table S4, Type = "Fitted" (MCMC on rabbit IV plasma
@@ -125,15 +125,15 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # while the printed point estimate does not. 11.45 is a digit
     # transposition of 13.45; the fitted value is used. See vignette Errata.
     # ------------------------------------------------------------------
-    QurineC <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg)")                               # deposited files + V4 posterior mean 13.456; Table S4 typo 11.45
-    Trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
-    Tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
+    qurinec <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg)")                               # deposited files + V4 posterior mean 13.456; Table S4 typo 11.45
+    trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
+    tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
     Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ------------------------------------------------------------------
     # Hepatic metabolism -- Table S4, Fitted (model V4).
     # ------------------------------------------------------------------
-    VmaxC <- 0.47 ; label("Maximum hepatic metabolism rate coefficient; per g liver (mg/h/g)")                 # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
+    vmaxc <- 0.47 ; label("Maximum hepatic metabolism rate coefficient; per g liver (mg/h/g)")                 # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
     km    <- 5.83 ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                    # Table S4 Km, Fitted, 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ------------------------------------------------------------------
@@ -143,8 +143,8 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # which is how the model reproduces "in rabbits this excretion appears to
     # be low (less than 1%)" (Discussion).
     # ------------------------------------------------------------------
-    Vehrc   <- 0.022 ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg)")              # Table S4 Vehrc rabbit column, Fitted, 0.022 (0.0012-0.104)
-    Kehr    <- 3.69  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")            # Table S4 Kehr rabbit column, Fitted, 3.69 (0.74-7.81)
+    vehrc   <- 0.022 ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg)")              # Table S4 Vehrc rabbit column, Fitted, 0.022 (0.0012-0.104)
+    kehr    <- 3.69  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")            # Table S4 Kehr rabbit column, Fitted, 3.69 (0.74-7.81)
     kbile   <- 3.36  ; label("Bile-to-gut-lumen transfer rate coefficient (1/h/kg)")                    # Table S4 kbile rabbit column, Fitted, 3.36 (0.2-8.98)
     kgutabs <- 0.30  ; label("Gut-lumen absorption rate coefficient (1/h/kg)")                          # Table S4 kgutabs rabbit column, Fitted, 0.30 (0.07-0.66)
     kfeces  <- 3.34  ; label("Faecal excretion rate constant from gut lumen (1/h)")                     # Table S4 kfeces rabbit column, Fitted, 3.34 (0.23-7.46)
@@ -168,11 +168,11 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    (QCplasma = QCblood * (1 - HCT)) is commented out in every deposited
     #    model file, so HCT is NOT used and is not declared in ini().
     # ================================================================
-    qc_plasma <- QCC * bw^0.75
-    q_liver   <- FQliver  * qc_plasma
-    q_gut     <- FQgut    * qc_plasma
-    q_kidney  <- FQkidney * qc_plasma
-    q_fat     <- FQfat    * qc_plasma
+    qc_plasma <- qcc * bw^0.75
+    q_liver   <- fqliver  * qc_plasma
+    q_gut     <- fqgut    * qc_plasma
+    q_kidney  <- fqkidney * qc_plasma
+    q_fat     <- fqfat    * qc_plasma
     # Rest-of-body flow closes the circulation by subtraction (Methods 2.1).
     q_rest    <- qc_plasma - (q_liver + q_kidney + q_fat + q_gut)
 
@@ -182,12 +182,12 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    (i.e. it excludes the ~16% of body mass -- bone, and other
     #    non-perfused mass -- that the model does not distribute drug into).
     # ================================================================
-    v_gut      <- Fgut      * bw
-    v_liver    <- Fliver    * bw
-    v_kidney   <- Fkidney   * bw
-    v_filtrate <- Ffiltrate * bw
-    v_fat      <- Ffat      * bw
-    v_plasma   <- Fplasma   * bw
+    v_gut      <- fvol_gut      * bw
+    v_liver    <- fliver    * bw
+    v_kidney   <- fkidney   * bw
+    v_filtrate <- ffiltrate * bw
+    v_fat      <- ffat      * bw
+    v_plasma   <- fplasma   * bw
     v_rest     <- 0.84 * bw - v_liver - v_kidney - v_fat - v_plasma - v_gut - v_filtrate
 
     # ================================================================
@@ -195,11 +195,11 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    Initialize{} block). Vmax additionally converts mg/h/g liver to
     #    mg/h for the whole liver: * 1000 g/kg * v_liver (L ~ kg).
     # ================================================================
-    qurine    <- QurineC * bw
-    tr        <- Trc     * bw
-    tm        <- Tmc     * bw
-    vmax      <- VmaxC   * 1000 * v_liver
-    vehr      <- Vehrc   * bw
+    qurine    <- qurinec * bw
+    tr        <- trc     * bw
+    tm        <- tmc     * bw
+    vmax      <- vmaxc   * 1000 * v_liver
+    vehr      <- vehrc   * bw
     kbile_s   <- kbile   * bw
     kgutabs_s <- kgutabs * bw
 
@@ -219,13 +219,13 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    Every flow term in the supplement's ODEs carries fu/Kbp on the
     #    plasma side and (fu/Kbp)/K<tissue>_plasma on the tissue side.
     # ================================================================
-    fu_bp     <- fu / Kbp
+    fu_bp     <- fu / kbp
     cu_plasma <- Cc      * fu_bp
-    cu_gut    <- c_gut   * fu_bp / Kgut_plasma
-    cu_liver  <- c_liver * fu_bp / Kliver_plasma
-    cu_kidney <- c_kidney * fu_bp / Kkidney_plasma
-    cu_fat    <- c_fat   * fu_bp / Kfat_plasma
-    cu_rest   <- c_rest  * fu_bp / Krestbody_plasma
+    cu_gut    <- c_gut   * fu_bp / kgut_plasma
+    cu_liver  <- c_liver * fu_bp / kliver_plasma
+    cu_kidney <- c_kidney * fu_bp / kkidney_plasma
+    cu_fat    <- c_fat   * fu_bp / kfat_plasma
+    cu_rest   <- c_rest  * fu_bp / krestbody_plasma
 
     # ================================================================
     # 6. Renal processes. Secretion is driven by the UNBOUND KIDNEY-TISSUE
@@ -238,7 +238,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    PLASMA concentrations" analysis (Results 3.2, Figure 4). The code
     #    form is used. See vignette Errata.
     # ================================================================
-    filtration   <- Qfiltrate * cu_kidney
+    filtration   <- qfiltrate * cu_kidney
     reabsorption <- tr * c_filtrate
     secretion    <- tm * cu_kidney / (Kt + cu_kidney)
 
@@ -249,7 +249,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    equations do NOT divide by Kliver_plasma in these two terms.
     # ================================================================
     metabolism     <- vmax * c_liver * fu / (km   + c_liver * fu)
-    biliary_efflux <- vehr * c_liver * fu / (Kehr + c_liver * fu)
+    biliary_efflux <- vehr * c_liver * fu / (kehr + c_liver * fu)
 
     # ================================================================
     # 8. ODE system -- 13 mass-balance amount states (mg).
@@ -274,8 +274,8 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     d/dt(a_feces)         <-  kfeces * a_gut_lumen
     d/dt(a_kidney)        <-  q_kidney * cu_plasma - q_kidney * cu_kidney -
                               filtration + reabsorption - secretion
-    d/dt(a_filtrate)      <-  filtration - Qfiltrate * c_filtrate - reabsorption + secretion
-    d/dt(a_urine_storage) <-  Qfiltrate * c_filtrate - qurine * a_urine_storage
+    d/dt(a_filtrate)      <-  filtration - qfiltrate * c_filtrate - reabsorption + secretion
+    d/dt(a_urine_storage) <-  qfiltrate * c_filtrate - qurine * a_urine_storage
     d/dt(a_fat)           <-  q_fat  * cu_plasma - q_fat  * cu_fat
     d/dt(a_rest_of_body)  <-  q_rest * cu_plasma - q_rest * cu_rest
     d/dt(a_plasma)        <-  (q_liver + q_gut) * cu_liver + q_kidney * cu_kidney +

@@ -329,18 +329,18 @@ recip <- function(x) ifelse(is.infinite(x), 0, 1 / x)
 perp_params <- function(nm) {
   d <- drugs[drugs$drug == nm, ]
   c(
-    fubPerp = d$fub, fuhPerp = d$fuh, fugPerp = d$fugw, rbpPerp = d$RBP,
-    kpRemPerp = d$KpRB, kpKidPerp = d$KpK, kpLunPerp = d$KpLungs,
-    permPerp = d$P, km2Perp = d$Km,
-    rkm1Perp = if (d$fm3A4 > 0) 1 / d$Km else 0,
-    cli3a4Perp = d$fm3A4 * d$CLintStar / V_H,
-    vmax2Perp = (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
-    vmax2gPerp = ((1 - 0.5703) * 0.12274 * 0.23) /
+    fubperp = d$fub, fuhperp = d$fuh, fugperp = d$fugw, rbpperp = d$RBP,
+    kpremperp = d$KpRB, kpkidperp = d$KpK, kplunperp = d$KpLungs,
+    permperp = d$P, km2perp = d$Km,
+    rkm1perp = if (d$fm3A4 > 0) 1 / d$Km else 0,
+    cli3a4perp = d$fm3A4 * d$CLintStar / V_H,
+    vmax2perp = (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
+    vmax2gperp = ((1 - 0.5703) * 0.12274 * 0.23) /
       ((1 - 0.2791) * 33.06815 * V_H) * (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
-    rkiPerp = recip(d$Ki), kinactPerp = d$kinact, rkiiPerp = recip(d$KI),
-    fimaxPerp = d$FImax, rec50Perp = recip(d$EC50s),
-    faPerp = d$Fa, kaPerp = d$ka, qgPerp = d$Qg,
-    clintRPerp = (d$RBP / d$KpK) * Q_K * d$CLR / (Q_K - d$CLR)
+    rkiperp = recip(d$Ki), kinactperp = d$kinact, rkiiperp = recip(d$KI),
+    fimaxperp = d$FImax, rec50perp = recip(d$EC50s),
+    faperp = d$Fa, kaperp = d$ka, qgperp = d$Qg,
+    clintrperp = (d$RBP / d$KpK) * Q_K * d$CLR / (Q_K - d$CLR)
   )
 }
 ```

@@ -173,35 +173,35 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # Physiological parameters (Brown et al. 1997); supplement code block
     # 'Physiological parameters'. Same for every PFAS.
     # =====================================================================
-    QCC <- fixed(12.5)
+    qcc <- fixed(12.5)
     label("Cardiac output (L/h/kg^0.75)") # supplement, QCC
-    QFC <- fixed(0.052)
+    qfc <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # supplement, QFC
     fq_liver <- fixed(0.069)
     label("Fraction of cardiac output to liver, hepatic artery (unitless)") # supplement, QLC
     fq_kidney <- fixed(0.175)
     label("Fraction of cardiac output to kidney (unitless)") # supplement, QKC
-    QSkC <- fixed(0.058)
+    qskc <- fixed(0.058)
     label("Fraction of cardiac output to skin (unitless)") # supplement, QSkC
-    QGC <- fixed(0.181)
+    qgc <- fixed(0.181)
     label("Fraction of cardiac output to gut, portal (unitless)") # supplement, QGC
     fvol_liver <- fixed(0.026)
     label("Liver volume as fraction of body weight (unitless)") # supplement, VLC
-    VFC <- fixed(0.214)
+    vfc <- fixed(0.214)
     label("Fat volume as fraction of body weight (unitless)") # supplement, VFC
     fvol_kidney <- fixed(0.004)
     label("Kidney volume as fraction of body weight (unitless)") # supplement, VKC
-    VfilC <- fixed(0.0004)
+    vfilc <- fixed(0.0004)
     label("Filtrate compartment volume as fraction of body weight (unitless)") # supplement, VfilC (10% of kidney volume)
-    VGC <- fixed(0.0171)
+    vgc <- fixed(0.0171)
     label("Gut volume as fraction of body weight (unitless)") # supplement, VGC
-    VPlasC <- fixed(0.0428)
+    vplasc <- fixed(0.0428)
     label("Plasma volume as fraction of body weight (unitless)") # supplement, VPlasC (58% of blood)
-    Htc <- fixed(0.44)
+    htc <- fixed(0.44)
     label("Hematocrit (unitless)") # supplement, Htc
-    Skinarea <- fixed(972)
+    skinarea <- fixed(972)
     label("Exposed skin area for dermal route (cm^2)") # supplement, Skinarea
-    Skinthickness <- fixed(0.1)
+    skinthickness <- fixed(0.1)
     label("Skin thickness (cm)") # supplement, Skinthickness
 
     # =====================================================================
@@ -213,23 +213,23 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # and the transporter maximum re-calibrated to an 8.2-year half-life; the
     # other partition coefficients, free fraction and urinary rate are PFOS.
     # =====================================================================
-    Tmc <- fixed(7000)
+    tmc <- fixed(7000)
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 3, PFHxS Tmc; calibrated to an 8.2-year half-life (Fragki et al. 2023)
     Kt <- fixed(23)
     label("Renal resorption affinity, Kt (ug/L)") # Table 3, PFHxS Kt (based on PFOS)
-    Free <- fixed(0.025)
+    free <- fixed(0.025)
     label("Free fraction of PFHxS in plasma (unitless)") # Table 3, PFHxS Free (based on PFOS)
-    PL <- fixed(0.85)
+    pl <- fixed(0.85)
     label("Liver/plasma partition coefficient (unitless)") # Table 3, PFHxS PL (Fragki et al. 2023)
-    PF <- fixed(0.14)
+    pf <- fixed(0.14)
     label("Fat/plasma partition coefficient (unitless)") # Table 3, PFHxS PF (based on PFOS)
-    PK <- fixed(0.3)
+    pk <- fixed(0.3)
     label("Kidney/plasma partition coefficient (unitless)") # Table 3, PFHxS PK (Fragki et al. 2023)
-    PSk <- fixed(0.29)
+    psk <- fixed(0.29)
     label("Skin/plasma partition coefficient (unitless)") # Table 3, PFHxS PSk (based on PFOS)
     PR <- fixed(0.2)
     label("Rest of body/plasma partition coefficient (unitless)") # Table 3, PFHxS PR (based on PFOS)
-    PG <- fixed(0.57)
+    pg <- fixed(0.57)
     label("Gut/plasma partition coefficient (unitless)") # Table 3, PFHxS PG (based on PFOS)
     kurinec <- fixed(0.001)
     label("Urinary elimination rate constant (1/h/kg^-0.25)") # Table 3, PFHxS kurinec (based on PFOS)
@@ -238,17 +238,17 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # Birth / lactation transfer -- supplement 'PBK model representation of
     # birth and breastfeeding'. ratio and DECLINE are PFOA values.
     # =====================================================================
-    PFASmaternal <- fixed(2.0)
+    pfasmaternal <- fixed(2.0)
     label("Maternal serum PFHxS concentration at delivery (ug/L)") # supplement, maternal serum at delivery (EFSA code default placeholder)
-    PT <- fixed(0.74)
+    pt <- fixed(0.74)
     label("Placental transfer ratio, cord/maternal serum (unitless)") # supplement, PT
     ratio <- fixed(0.015)
     label("Breast-milk / maternal-serum concentration ratio (unitless)") # text, 0.015 for PFOS and PFHxS
-    DECLINE <- fixed(0.031)
+    decline <- fixed(0.031)
     label("Monthly fractional decline of PFHxS in milk (1/month)") # text, 3.1%/month for PFOS and PFHxS
-    Milkconsumption <- fixed(0.8)
+    milkconsumption <- fixed(0.8)
     label("Breast-milk consumption (L/day)") # supplement, Milkconsumption
-    BWbirth <- fixed(3.68)
+    bwbirth <- fixed(3.68)
     label("Body weight at birth (kg)") # supplement, BWbirth
 
     # =====================================================================
@@ -256,13 +256,13 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # =====================================================================
     oralexpo <- fixed(0.44e-3)
     label("Chronic dietary oral exposure after year 1 (ug/kg/day)") # text, PFHxS scenario 1 = 0.44 ng/kg/day
-    Drinkconc <- fixed(0)
+    drinkconc <- fixed(0)
     label("Drinking-water concentration; off by default (ug/L)") # supplement, Drinkconc (0 in the opinion)
-    Drinkrate <- fixed(13)
+    drinkrate <- fixed(13)
     label("Drinking-water intake rate (mL/kg/day)") # supplement, Drinkrate
-    Dermconc <- fixed(0)
+    dermconc <- fixed(0)
     label("Dermal exposure concentration; off by default (mg/mL)") # supplement, Dermconc (0 in the opinion)
-    Tinput <- fixed(24)
+    tinput <- fixed(24)
     label("Duration over which the daily oral dose is delivered (h)") # supplement, Tinput (continuous dietary exposure)
     tchng <- fixed(657000)
     label("Time at which oral exposure stops (h)") # supplement, tchng (657000 h = 75 years; set lower for a washout)
@@ -275,66 +275,66 @@ Iulini_2024_pfhxs_pbpk <- function() {
 
     # ---- scaled tissue volumes (L) --------------------------------------
     VL <- fvol_liver * BW
-    VF <- VFC * BW
+    VF <- vfc * BW
     VK <- fvol_kidney * BW
-    Vfil <- VfilC * BW
-    VG <- VGC * BW
-    VPlas <- VPlasC * BW
-    VSk <- (Skinarea * Skinthickness) / 1000 # supplement, VSk from exposed area x thickness (constant)
+    Vfil <- vfilc * BW
+    VG <- vgc * BW
+    VPlas <- vplasc * BW
+    VSk <- (skinarea * skinthickness) / 1000 # supplement, VSk from exposed area x thickness (constant)
     VR <- 0.84 * BW - VL - VF - VK - Vfil - VG - VPlas - VSk # supplement, rest-of-body volume
 
     # ---- scaled blood (plasma) flows (L/h) ------------------------------
-    QC <- QCC * BW^0.75
-    QCP <- QC * (1 - Htc) # plasma flow
+    QC <- qcc * BW^0.75
+    QCP <- QC * (1 - htc) # plasma flow
     QL <- fq_liver * QCP
-    QF <- QFC * QCP
+    QF <- qfc * QCP
     QK <- fq_kidney * QCP
     Qfil <- 0.2 * QK # supplement, filtrate flow = 20% of kidney plasma flow
-    QG <- QGC * QCP
-    if (Dermconc > 0) {
+    QG <- qgc * QCP
+    if (dermconc > 0) {
       SkinTarea <- 9.1 * ((BW * 1000)^0.666)
-      QSk <- QSkC * QCP * (Skinarea / SkinTarea)
+      QSk <- qskc * QCP * (skinarea / SkinTarea)
     } else {
       QSk <- 0
     }
     QR <- QCP - QL - QF - QK - QG - QSk
 
     # ---- renal transporter capacity and urinary rate constant -----------
-    Tm <- Tmc * BW^0.75
+    Tm <- tmc * BW^0.75
     kurine <- kurinec * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- Free / PL
-    FreeF <- Free / PF
-    FreeK <- Free / PK
-    FreeSk <- Free / PSk
-    FreeR <- Free / PR
-    FreeG <- Free / PG
+    FreeL <- free / pl
+    FreeF <- free / pf
+    FreeK <- free / pk
+    FreeSk <- free / psk
+    FreeR <- free / PR
+    FreeG <- free / pg
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
     # After year 1: chronic dietary oral exposure (oralexpo).
-    milkConc0 <- PFASmaternal * ratio # initial milk concentration at birth (ug/L)
+    milkConc0 <- pfasmaternal * ratio # initial milk concentration at birth (ug/L)
     monthIndex <- floor(year * 12)
-    intakeMilk <- milkConc0 * Milkconsumption * (1 - DECLINE)^monthIndex # ug/day
+    intakeMilk <- milkConc0 * milkconsumption * (1 - decline)^monthIndex # ug/day
     if (year < 1) {
       Oralconc <- intakeMilk / BW # ug/kg/day from breastfeeding
     } else {
       Oralconc <- oralexpo
     }
     Oraldose <- Oralconc * BW # ug/day
-    Drinkdose <- (Drinkconc * Drinkrate / 1000) * BW # ug/day
+    Drinkdose <- (drinkconc * drinkrate / 1000) * BW # ug/day
     if (t < tchng) {
       doseOn <- 1
     } else {
       doseOn <- 0
     }
-    oralInput <- Oraldose / Tinput * doseOn # ug/h (continuous, Tinput = 24 h)
-    drinkInput <- Drinkdose / Tinput * doseOn # ug/h
+    oralInput <- Oraldose / tinput * doseOn # ug/h (continuous, Tinput = 24 h)
+    drinkInput <- Drinkdose / tinput * doseOn # ug/h
 
     # ---- concentrations (ug/L) ------------------------------------------
     CAFree <- plasma / VPlas # free plasma concentration
-    CA <- CAFree / Free # total plasma concentration (observation)
+    CA <- CAFree / free # total plasma concentration (observation)
     CG <- gut / VG
     CL <- liver / VL
     CF <- fat / VF
@@ -364,14 +364,14 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # Flow-limited equilibrium: amount_x = CONCbirth * Px * Vx_birth. The
     # supplement hard-codes these multipliers for PFOA/PFNA only; the
     # equilibrium form reproduces them and generalises to every PFAS.
-    CONCbirth <- PFASmaternal * PT
-    VRbirth <- BWbirth * (0.84 - fvol_liver - VFC - fvol_kidney - VfilC - VGC - VPlasC) -
-      (Skinarea * Skinthickness) / 1000
-    plasma(0) <- CONCbirth * Free * VPlasC * BWbirth
-    gut(0) <- CONCbirth * PG * VGC * BWbirth
-    liver(0) <- CONCbirth * PL * fvol_liver * BWbirth
-    fat(0) <- CONCbirth * PF * VFC * BWbirth
-    kidney(0) <- CONCbirth * PK * fvol_kidney * BWbirth
+    CONCbirth <- pfasmaternal * pt
+    VRbirth <- bwbirth * (0.84 - fvol_liver - vfc - fvol_kidney - vfilc - vgc - vplasc) -
+      (skinarea * skinthickness) / 1000
+    plasma(0) <- CONCbirth * free * vplasc * bwbirth
+    gut(0) <- CONCbirth * pg * vgc * bwbirth
+    liver(0) <- CONCbirth * pl * fvol_liver * bwbirth
+    fat(0) <- CONCbirth * pf * vfc * bwbirth
+    kidney(0) <- CONCbirth * pk * fvol_kidney * bwbirth
     rest(0) <- CONCbirth * PR * VRbirth
 
     # ---- cumulative oral intake (mass-balance accounting) ---------------

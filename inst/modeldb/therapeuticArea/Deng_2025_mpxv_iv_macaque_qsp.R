@@ -119,9 +119,9 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     # Fixed structural parameters (Table 1 and Materials and methods,
     # 'Parameter identification'; S1 Text MATLAB code full_immune).
     # =========================================================================
-    lT0 <- fixed(log(2e5))
+    lt0 <- fixed(log(2e5))
     label("Baseline uninfected monocyte density T(0) (cells/mL)") # Materials and methods 'Parameter identification': T0 = 2e5 counts/ml; S1 Text X0(1) = 2*10^5
-    lV0 <- fixed(log(50))
+    lv0 <- fixed(log(50))
     label("Initial plasma MPXV viral load V(0) (copies/mL)") # Table 1: V(0) = 50 copies/ml (PCR detection limit; S1 Text X0(4) = 50)
     llambda1 <- fixed(log(3e4))
     label("Recruitment rate of uninfected monocytes lambda1 (cells/mL/day)") # Table 1: lambda1 = 3e4 ml^-1 day^-1 (= d1 * T0)
@@ -174,8 +174,8 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
 
   model({
     # 1. Back-transform parameters
-    T0 <- exp(lT0)
-    V0 <- exp(lV0)
+    T0 <- exp(lt0)
+    V0 <- exp(lv0)
     lambda1 <- exp(llambda1)
     d_target <- exp(ld_target)
     k <- exp(lk)

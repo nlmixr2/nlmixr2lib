@@ -416,7 +416,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     km_csqn <- fixed(0.8); label("Calsequestrin Ca2+ dissociation constant (mM)") # model.m L527; Text S1 p. 18
 
     # --- Initial conditions: 1 Hz steady-state endo diastole (Text S1 p. 5) -
-    init_Vm <- fixed(-87.84); label("Initial transmembrane voltage (mV)") # Text S1 p. 5 (V = -87.84 mV)
+    init_vm <- fixed(-87.84); label("Initial transmembrane voltage (mV)") # Text S1 p. 5 (V = -87.84 mV)
     init_nai <- fixed(7.23); label("Initial myoplasmic Na+ concentration (mM)") # Text S1 p. 5
     init_nass <- fixed(7.23); label("Initial subspace Na+ concentration (mM)") # Text S1 p. 5
     init_ki <- fixed(143.79); label("Initial myoplasmic K+ concentration (mM)") # Text S1 p. 5
@@ -431,15 +431,15 @@ OHara_2011_ventricularAP_qsp <- function() {
     init_j <- fixed(0.692477); label("Initial fast INa j gate (fraction)") # Text S1 p. 5
     init_hsp <- fixed(0.448501); label("Initial CaMK-phosphorylated fast INa hsp gate (fraction)") # Text S1 p. 5
     init_jp <- fixed(0.692413); label("Initial CaMK-phosphorylated fast INa jp gate (fraction)") # Text S1 p. 5
-    init_mL <- fixed(0.000194015); label("Initial late INa mL gate (fraction)") # Text S1 p. 5
-    init_hL <- fixed(0.496116); label("Initial late INa hL gate (fraction)") # Text S1 p. 5
-    init_hLp <- fixed(0.265885); label("Initial CaMK-phosphorylated late INa hLp gate (fraction)") # Text S1 p. 5
+    init_ml <- fixed(0.000194015); label("Initial late INa mL gate (fraction)") # Text S1 p. 5
+    init_hl <- fixed(0.496116); label("Initial late INa hL gate (fraction)") # Text S1 p. 5
+    init_hlp <- fixed(0.265885); label("Initial CaMK-phosphorylated late INa hLp gate (fraction)") # Text S1 p. 5
     init_a <- fixed(0.00101185); label("Initial Ito a gate (fraction)") # Text S1 p. 5
-    init_iF <- fixed(0.999542); label("Initial Ito iF gate (fraction)") # Text S1 p. 5
-    init_iS <- fixed(0.589579); label("Initial Ito iS gate (fraction)") # Text S1 p. 5
+    init_if <- fixed(0.999542); label("Initial Ito iF gate (fraction)") # Text S1 p. 5
+    init_is <- fixed(0.589579); label("Initial Ito iS gate (fraction)") # Text S1 p. 5
     init_ap <- fixed(0.000515567); label("Initial CaMK-phosphorylated Ito ap gate (fraction)") # Text S1 p. 5
-    init_iFp <- fixed(0.999542); label("Initial CaMK-phosphorylated Ito iFp gate (fraction)") # Text S1 p. 5
-    init_iSp <- fixed(0.641861); label("Initial CaMK-phosphorylated Ito iSp gate (fraction)") # Text S1 p. 5
+    init_ifp <- fixed(0.999542); label("Initial CaMK-phosphorylated Ito iFp gate (fraction)") # Text S1 p. 5
+    init_isp <- fixed(0.641861); label("Initial CaMK-phosphorylated Ito iSp gate (fraction)") # Text S1 p. 5
     init_d <- fixed(2.43015e-9); label("Initial ICaL d gate (fraction)") # Text S1 p. 5
     init_ff <- fixed(1.0); label("Initial ICaL ff gate (fraction)") # Text S1 p. 5
     init_fs <- fixed(0.910671); label("Initial ICaL fs gate (fraction)") # Text S1 p. 5
@@ -454,9 +454,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     init_xs1 <- fixed(0.270492); label("Initial IKs xs1 gate (fraction)") # Text S1 p. 5
     init_xs2 <- fixed(0.0001963); label("Initial IKs xs2 gate (fraction)") # Text S1 p. 5
     init_xk1 <- fixed(0.996801); label("Initial IK1 xk1 gate (fraction)") # Text S1 p. 5
-    init_Jrelnp <- fixed(2.53943e-5); label("Initial non-phosphorylated RyR release flux (mM/ms)") # Text S1 p. 5
-    init_Jrelp <- fixed(3.17262e-7); label("Initial CaMK-phosphorylated RyR release flux (mM/ms)") # Text S1 p. 5
-    init_CaMKt <- fixed(0.0124065); label("Initial trapped CaMKII fraction (fraction)") # Text S1 p. 5
+    init_jrelnp <- fixed(2.53943e-5); label("Initial non-phosphorylated RyR release flux (mM/ms)") # Text S1 p. 5
+    init_jrelp <- fixed(3.17262e-7); label("Initial CaMK-phosphorylated RyR release flux (mM/ms)") # Text S1 p. 5
+    init_camkt <- fixed(0.0124065); label("Initial trapped CaMKII fraction (fraction)") # Text S1 p. 5
   })
 
   model({
@@ -930,7 +930,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     d/dt(cajsr) <- Bcajsr * (Jtr - Jrel)
 
     # --- Initial conditions (Text S1 p. 5) ----------------------------------
-    Vm(0) <- init_Vm
+    Vm(0) <- init_vm
     nai(0) <- init_nai
     nass(0) <- init_nass
     ki(0) <- init_ki
@@ -945,15 +945,15 @@ OHara_2011_ventricularAP_qsp <- function() {
     j(0) <- init_j
     hsp(0) <- init_hsp
     jp(0) <- init_jp
-    mL(0) <- init_mL
-    hL(0) <- init_hL
-    hLp(0) <- init_hLp
+    mL(0) <- init_ml
+    hL(0) <- init_hl
+    hLp(0) <- init_hlp
     a(0) <- init_a
-    iF(0) <- init_iF
-    iS(0) <- init_iS
+    iF(0) <- init_if
+    iS(0) <- init_is
     ap(0) <- init_ap
-    iFp(0) <- init_iFp
-    iSp(0) <- init_iSp
+    iFp(0) <- init_ifp
+    iSp(0) <- init_isp
     d(0) <- init_d
     ff(0) <- init_ff
     fs(0) <- init_fs
@@ -968,8 +968,8 @@ OHara_2011_ventricularAP_qsp <- function() {
     xs1(0) <- init_xs1
     xs2(0) <- init_xs2
     xk1(0) <- init_xk1
-    Jrelnp(0) <- init_Jrelnp
-    Jrelp(0) <- init_Jrelp
-    CaMKt(0) <- init_CaMKt
+    Jrelnp(0) <- init_jrelnp
+    Jrelp(0) <- init_jrelp
+    CaMKt(0) <- init_camkt
   })
 }

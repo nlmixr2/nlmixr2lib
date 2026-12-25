@@ -86,15 +86,15 @@ Choi_2021_doxorubicin_sorafenib_c2_mouse <- function() {
     # Table 3 footnote a: L0 and L1 fixed at the Table 2 control estimates.
     # Methods (model D): 'potency of each drug (k2A and k2B) remains
     # constant', i.e. the monotherapy k2 values from Table 2.
-    ltumorExpGrowth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
-    ltumorLinGrowth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
-    ldrugSlope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
-    ldrugSlope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
+    ltumorexpgrowth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
+    ltumorlingrowth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
+    ldrugslope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
+    ldrugslope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
 
     # --- Combination-therapy parameters: Choi 2021 Table 3, 'Model C2' ------
     # Figure 1C(ii): the interaction factor psi_B multiplies the sorafenib kill term only.
     lrbase_tumor   <- log(0.0405); label("Initial tumor volume w0 (cm^3)")                              # Table 3 Model C2: w0 = 0.0405 cm^3 (12.3 %CV)
-    ldamageTransit <- log(0.451); label("Combination damaged-cell transit rate constant k1' (1/day)")  # Table 3 Model C2: k'1 = 0.451 1/day (69.6 %CV)
+    ldamagetransit <- log(0.451); label("Combination damaged-cell transit rate constant k1' (1/day)")  # Table 3 Model C2: k'1 = 0.451 1/day (69.6 %CV)
     linteract_sorafenib <- log(1.56); label("Interaction factor C_Sor on the sorafenib kill term (unitless)")    # Table 3 Model C2: C_Sor = 1.56 (21.9 %CV)
 
     # --- Residual error ------------------------------------------------------
@@ -122,12 +122,12 @@ Choi_2021_doxorubicin_sorafenib_c2_mouse <- function() {
     k21_sorafenib <- exp(lk21_sorafenib) * 24
     kel_sorafenib <- exp(lkel_sorafenib) * 24
 
-    tumorExpGrowth     <- exp(ltumorExpGrowth)
-    tumorLinGrowth     <- exp(ltumorLinGrowth)
-    drugSlope_dox      <- exp(ldrugSlope_dox)
-    drugSlope_sorafenib <- exp(ldrugSlope_sorafenib)
+    tumorExpGrowth     <- exp(ltumorexpgrowth)
+    tumorLinGrowth     <- exp(ltumorlingrowth)
+    drugSlope_dox      <- exp(ldrugslope_dox)
+    drugSlope_sorafenib <- exp(ldrugslope_sorafenib)
     rbase_tumor        <- exp(lrbase_tumor)
-    damageTransit      <- exp(ldamageTransit)
+    damageTransit      <- exp(ldamagetransit)
     interact_sorafenib <- exp(linteract_sorafenib)
 
     # --- Doxorubicin PK, IV (Choi 2021 Equations 1-2; amounts in mg) --------

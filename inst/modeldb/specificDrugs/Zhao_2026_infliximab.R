@@ -195,12 +195,12 @@ Zhao_2026_infliximab <- function() {
     # nlmixr2's prop() expects are their square roots. See the vignette's
     # "Assumptions and deviations" section for the %RSE argument that
     # establishes the variance scale.
-    propSdSanquin         <- 0.975; label("Proportional residual error, Sanquin assay (fraction)")             # Table 2 final model 'Prop. RUV for Sanquin' = 0.951 (RSE 27%, eps-shrinkage 33%); bootstrap 0.941, 95% CI 0.387-1.516. sqrt(0.951) = 0.975
-    propSdImmundiagnostik <- 0.884; label("Proportional residual error, Immundiagnostik assay (fraction)")     # Table 2 final model 'Prop. RUV for Immundiagnostik' = 0.781 (RSE 9%, eps-shrinkage 14%); bootstrap 0.777, 95% CI 0.603-0.959. sqrt(0.781) = 0.884
-    propSdCaltag          <- 0.785; label("Proportional residual error, Caltag assay (fraction)")              # Table 2 final model 'Prop. RUV for Caltag' = 0.617 (RSE 9%, eps-shrinkage 10%); bootstrap 0.617, 95% CI 0.509-0.724. sqrt(0.617) = 0.785
-    propSdMatrixBiotek    <- 0.769; label("Proportional residual error, Matrix Biotek assay (fraction)")       # Table 2 final model 'Prop. RUV for Matrix biotek' = 0.591 (RSE 20%, eps-shrinkage 6%); bootstrap 0.584, 95% CI 0.320-0.862. sqrt(0.591) = 0.769
-    propSdBenHorin        <- 0.943; label("Proportional residual error, Ben-Horin in-house assay (fraction)")  # Table 2 final model 'Prop. RUV for Shomron Ben-Horin' = 0.889 (RSE 25%, eps-shrinkage 25%); bootstrap 0.848, 95% CI 0.088-1.690. sqrt(0.889) = 0.943
-    propSdPromonitor      <- 0.956; label("Proportional residual error, Promonitor assay (fraction)")          # Table 2 final model 'Prop. RUV for Promonitor' = 0.914 (RSE 31%, eps-shrinkage 11%); bootstrap 0.861, 95% CI -0.021-1.848. sqrt(0.914) = 0.956
+    propsdsanquin         <- 0.975; label("Proportional residual error, Sanquin assay (fraction)")             # Table 2 final model 'Prop. RUV for Sanquin' = 0.951 (RSE 27%, eps-shrinkage 33%); bootstrap 0.941, 95% CI 0.387-1.516. sqrt(0.951) = 0.975
+    propsdimmundiagnostik <- 0.884; label("Proportional residual error, Immundiagnostik assay (fraction)")     # Table 2 final model 'Prop. RUV for Immundiagnostik' = 0.781 (RSE 9%, eps-shrinkage 14%); bootstrap 0.777, 95% CI 0.603-0.959. sqrt(0.781) = 0.884
+    propsdcaltag          <- 0.785; label("Proportional residual error, Caltag assay (fraction)")              # Table 2 final model 'Prop. RUV for Caltag' = 0.617 (RSE 9%, eps-shrinkage 10%); bootstrap 0.617, 95% CI 0.509-0.724. sqrt(0.617) = 0.785
+    propsdmatrixbiotek    <- 0.769; label("Proportional residual error, Matrix Biotek assay (fraction)")       # Table 2 final model 'Prop. RUV for Matrix biotek' = 0.591 (RSE 20%, eps-shrinkage 6%); bootstrap 0.584, 95% CI 0.320-0.862. sqrt(0.591) = 0.769
+    propsdbenhorin        <- 0.943; label("Proportional residual error, Ben-Horin in-house assay (fraction)")  # Table 2 final model 'Prop. RUV for Shomron Ben-Horin' = 0.889 (RSE 25%, eps-shrinkage 25%); bootstrap 0.848, 95% CI 0.088-1.690. sqrt(0.889) = 0.943
+    propsdpromonitor      <- 0.956; label("Proportional residual error, Promonitor assay (fraction)")          # Table 2 final model 'Prop. RUV for Promonitor' = 0.914 (RSE 31%, eps-shrinkage 11%); bootstrap 0.861, 95% CI -0.021-1.848. sqrt(0.914) = 0.956
   })
 
   model({
@@ -237,12 +237,12 @@ Zhao_2026_infliximab <- function() {
     #    assays"), so it is assembled as a model variable and passed to
     #    prop(). Exactly one indicator is 1 for any valid ASSAY_IFX code.
     propSdAssay <-
-      propSdSanquin         * (ASSAY_IFX == 1) +
-      propSdImmundiagnostik * (ASSAY_IFX == 2) +
-      propSdCaltag          * (ASSAY_IFX == 3) +
-      propSdMatrixBiotek    * (ASSAY_IFX == 4) +
-      propSdBenHorin        * (ASSAY_IFX == 5) +
-      propSdPromonitor      * (ASSAY_IFX == 6)
+      propsdsanquin         * (ASSAY_IFX == 1) +
+      propsdimmundiagnostik * (ASSAY_IFX == 2) +
+      propsdcaltag          * (ASSAY_IFX == 3) +
+      propsdmatrixbiotek    * (ASSAY_IFX == 4) +
+      propsdbenhorin        * (ASSAY_IFX == 5) +
+      propsdpromonitor      * (ASSAY_IFX == 6)
 
     Cc ~ prop(propSdAssay)
   })

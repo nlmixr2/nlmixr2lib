@@ -195,7 +195,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Initial viral production rate per infected cell pi0 (copies/cell/day)") # Table 1: pi0 = 4.8e4 copies.cell^-1.d^-1 (RSE 30%)
 
     # Molnupiravir direct effect on viral production (bounded 0-1: logit-normal)
-    logit_epsMV <- log(0.67 / (1 - 0.67))
+    logit_epsmv <- log(0.67 / (1 - 0.67))
     label("Logit of molnupiravir maximal direct effect on viral production epsMV (unitless)") # Table 1: epsMV = 0.67 (RSE 9%); logit(0.67)
 
     # Viral-kinetic constants fixed for identifiability (Methods, 'Assumption on
@@ -206,9 +206,9 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Virion clearance rate c (1/day)") # Methods: c = 10 d^-1
     mu0 <- fixed(1e-4)
     label("Proportion of produced virions that are infectious (fraction)") # Methods: mu0 = 10^-4
-    lT0 <- fixed(log(4e6))
+    lt0 <- fixed(log(4e6))
     label("Initial target-cell density T0 (cells/mL)") # Methods: T0 = 4e6 cells/mL for a 30 mL URT [ref 14]
-    ltI <- fixed(log(3))
+    lti <- fixed(log(3))
     label("Delay from infection to symptom onset tI (day)") # Methods: infection fixed 3 days before symptom onset
 
     # =========================================================================
@@ -221,11 +221,11 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Gompertz asymptote coefficient alpha1 (unitless)") # Table 1: alpha1 = 0.56 (RSE 9%); female (reference)
     lalpha2 <- log(0.05)
     label("Gompertz inherent production rate alpha2 (1/day)") # Table 1: alpha2 = 0.05 (RSE 6%)
-    ltA <- log(9.31)
+    lta <- log(9.31)
     label("Time of Gompertz inflexion from infection tA (day)") # Table 1: tA = 9.31 d (RSE 5%), no IIV
-    lepsA <- log(1.08)
+    lepsa <- log(1.08)
     label("Maximal antibody effect on infected-cell elimination epsA (unitless)") # Table 1: epsA = 1.08 (RSE 14%); female (reference)
-    lA90 <- log(1.7e4)
+    la90 <- log(1.7e4)
     label("Spike antibodies giving 90% of maximal antibody effect A90 (IU/mL)") # Table 1: A90 = 1.7e4 IU.mL^-1 (RSE 33%), no IIV
 
     # =========================================================================
@@ -238,9 +238,9 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Natural growth rate of the transition mutation proportion kP (1/day)") # Table 1: kP = 0.02 d^-1 (RSE 8%)
     lke0 <- log(0.50)
     label("Transfer rate between molnupiravir plasma and effect compartments ke0 (1/day)") # Table 1: ke0 = 0.50 d^-1 (RSE 45%)
-    lepsMP <- log(3.09)
+    lepsmp <- log(3.09)
     label("Effect size of molnupiravir on the transition mutation proportion epsMP (unitless)") # Table 1: epsMP = 3.09 (RSE 9%)
-    lepsP <- log(1.09)
+    lepsp <- log(1.09)
     label("Effect size of the transition mutation proportion on viral production epsP (unitless)") # Table 1: epsP = 1.09 (RSE 15%)
 
     # Molnupiravir intracellular elimination rate (fixed; Methods)
@@ -263,19 +263,19 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     la0 <- log(3.06e-4)
     label("Logit intercept of the culture-positivity model, log(a0) (unitless)") # Supp Table 5: a0 = 3.06e-4 (RSE 18%)
-    lORv <- log(5.07)
+    lorv <- log(5.07)
     label("Log odds ratio per log10 infectious viral load, log(ORv) (unitless)") # Supp Table 5: ORv = 5.07 (RSE 2%)
 
     # =========================================================================
     # Covariate effects (Table 1).
     # =========================================================================
-    bAge_phi <- -0.07
+    bage_phi <- -0.07
     label("Effect of age on log phi, per year from AGEref (unitless)") # Table 1: betaAge/phi = -0.07 ln.y^-1 (RSE 39%)
-    bAge_ke0 <- -0.03
+    bage_ke0 <- -0.03
     label("Effect of age on log ke0, per year from AGEref (unitless)") # Table 1: betaAge/ke0 = -0.03 ln.y^-1 (RSE 29%)
-    bMale_alpha1 <- 0.16
+    bmale_alpha1 <- 0.16
     label("Effect of male sex on alpha1 (unitless)") # Table 1: betaMale/alpha1 = 0.16 (RSE 32%)
-    bMale_epsA <- -0.34
+    bmale_epsa <- -0.34
     label("Effect of male sex on epsA (unitless)") # Table 1: betaMale/epsA = -0.34 (RSE 24%)
 
     # =========================================================================
@@ -286,15 +286,15 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalphi ~ 10.0489 # Table 1: SD 3.17 (RSE 7%); 3.17^2
     etalrho ~ 3.2041 # Table 1: SD 1.79 (RSE 17%); 1.79^2
     etalp0 ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
-    etalogit_epsMV ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
+    etalogit_epsmv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
     etalAmax ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
     etalalpha1 ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
     etalalpha2 ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
-    etalepsA ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
+    etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
     etalkP ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
-    etalepsMP ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
-    etalepsP ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
+    etalepsmp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
+    etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
     etala0 ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
 
     # =========================================================================
@@ -317,33 +317,33 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     AGEref <- 50
 
     beta <- exp(lbeta)
-    phi <- exp(lphi + bAge_phi * (AGE - AGEref) + etalphi)
+    phi <- exp(lphi + bage_phi * (AGE - AGEref) + etalphi)
     rho <- exp(lrho + etalrho)
     delta0 <- exp(ldelta0)
     p0 <- exp(lp0 + etalp0)
-    epsMV <- expit(logit_epsMV + etalogit_epsMV)
+    epsMV <- expit(logit_epsmv + etalogit_epsmv)
 
     kappa <- exp(lkappa)
     c <- exp(lc)
-    T0 <- exp(lT0)
+    T0 <- exp(lt0)
 
     Amax <- exp(lAmax + etalAmax)
-    alpha1 <- exp(lalpha1 + bMale_alpha1 * (1 - SEXF) + etalalpha1)
+    alpha1 <- exp(lalpha1 + bmale_alpha1 * (1 - SEXF) + etalalpha1)
     alpha2 <- exp(lalpha2 + etalalpha2)
-    tA <- exp(ltA)
-    epsA <- exp(lepsA + bMale_epsA * (1 - SEXF) + etalepsA)
-    A90 <- exp(lA90)
+    tA <- exp(lta)
+    epsA <- exp(lepsa + bmale_epsa * (1 - SEXF) + etalepsa)
+    A90 <- exp(la90)
     A50 <- A90 / 9 # EA = epsA * A/(A + A50); 90% effect at A90 implies A50 = A90/9
 
     P0logit <- logit_P0
     kP <- exp(lkP + etalkP)
-    ke0 <- exp(lke0 + bAge_ke0 * (AGE - AGEref) + etalke0)
-    epsMP <- exp(lepsMP + etalepsMP)
-    epsP <- exp(lepsP + etalepsP)
+    ke0 <- exp(lke0 + bage_ke0 * (AGE - AGEref) + etalke0)
+    epsMP <- exp(lepsmp + etalepsmp)
+    epsP <- exp(lepsp + etalepsp)
     kdrug <- exp(lkdrug)
 
     a0logit <- la0 + etala0
-    ORvlog <- lORv
+    ORvlog <- lorv
 
     # =========================================================================
     # Molnupiravir time course (Supplementary Text 1, Equation 1). The
@@ -408,7 +408,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     # Outputs. tsymptom maps model time to days since symptom onset.
     # =========================================================================
-    tsymptom <- t - exp(ltI)
+    tsymptom <- t - exp(lti)
 
     # max() floors keep the log finite before virus appears and guard against a
     # marginally negative state undershoot under extreme random-effect draws.

@@ -225,8 +225,8 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     imax_pi3kb <- fixed(1); label("Maximal inhibition of PI3K-beta (fraction)")  # deposit PI3Kinh_PI3Kb_Imax
     imax_pi3kg <- fixed(1); label("Maximal inhibition of PI3K-gamma (fraction)")  # deposit PI3Kinh_PI3Kg_Imax
     imax_pi3kd <- fixed(1); label("Maximal inhibition of PI3K-delta (fraction)")  # deposit PI3Kinh_PI3Kd_Imax
-    Epi_act_event_lag <- fixed(0.2); label("Lag time of an acute-injury dose into Activating_Event (h)")  # deposit dose Epi_activation_single
-    Epi_act_event_dur <- fixed(0.1); label("Duration of an acute-injury dose into Activating_Event (h)")  # deposit dose Epi_activation_single
+    epi_act_event_lag <- fixed(0.2); label("Lag time of an acute-injury dose into Activating_Event (h)")  # deposit dose Epi_activation_single
+    epi_act_event_dur <- fixed(0.1); label("Duration of an acute-injury dose into Activating_Event (h)")  # deposit dose Epi_activation_single
 
     # -----------------------------------------------------------------
     # Mucosal immunology and epithelium. Every value below is the
@@ -236,159 +236,159 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     # the cell half-lives, cytokine clearances (2.77 /h = 15-min
     # half-life) and baseline densities appear in Table S1.
     # -----------------------------------------------------------------
-    Tquies_per_APC_diff          <- fixed(1); label("Quiescent T cells served per activated APC for differentiation (cells/cell)")
-    TEff_per_APC_activation      <- fixed(10); label("Effector T cells served per activated APC for activation (cells/cell)")
-    Treg_per_APC_activation      <- fixed(10); label("Tregs served per activated APC for activation (cells/cell)")
-    TEff_per_APC_prolif          <- fixed(5); label("Effector T cells served per activated APC for proliferation (cells/cell)")
-    Treg_per_APC_prolif          <- fixed(5); label("Tregs served per activated APC for proliferation (cells/cell)")
-    Epi_Qual_Colitis_w           <- fixed(0.2); label("Weight of epithelial damage (1 - EQ) in the GI risk score (unitless)")
-    APC_recruitment_rate_k       <- fixed(0.192068635784105); label("APC recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
-    InfCK_APC_recruit_EC50       <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of APC recruitment (unitless)")
-    InfCK_APC_recruit_Emax       <- fixed(20); label("Maximal stimulation of APC recruitment by inflammatory cytokines (unitless)")
-    PI3Kg_APC_recruit_EC50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of APC recruitment (unitless)")
-    PI3Kg_APC_recruit_Emax       <- fixed(2); label("Maximal stimulation of APC recruitment by PI3K-gamma activity (unitless)")
-    TEffCK_APC_recruit_EC50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of APC recruitment (unitless)")
-    TEffCK_APC_recruit_Emax      <- fixed(20); label("Maximal stimulation of APC recruitment by effector T-cell cytokines (unitless)")
-    InfCK_Tquies_recruit_EC50    <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
-    InfCK_Tquies_recruit_Emax    <- fixed(3); label("Maximal stimulation of quiescent T-cell recruitment by inflammatory cytokines (unitless)")
-    PI3Kg_Tquies_recruit_EC50    <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
-    PI3Kg_Tquies_recruit_Emax    <- fixed(2); label("Maximal stimulation of quiescent T-cell recruitment by PI3K-gamma activity (unitless)")
-    TEffCK_Tquies_recruit_EC50   <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
-    TEffCK_Tquies_recruit_Emax   <- fixed(3); label("Maximal stimulation of quiescent T-cell recruitment by effector T-cell cytokines (unitless)")
-    Tquies_recruitment_rate_k    <- fixed(0.461535337124289); label("Quiescent CD4 T-cell recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
-    APC_activation_rate_k        <- fixed(0.0113778992440558); label("APC activation rate constant (1/h)")
-    Treg_APC_act_Imax            <- fixed(0.9); label("Maximal inhibition of APC activation by activated Tregs (fraction)")
-    Treg_APC_act_IC50            <- fixed(20); label("Activated Treg density for half-maximal inhibition of APC activation (cells/mm^2)")
-    APCact_IL10_prod_rate_k      <- fixed(0.01136); label("IL-10 production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
-    PI3Kd_APCIL10_prod_rate_EC50 <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of IL-10 production by activated APCs (unitless)")
-    PI3Kd_APCIL10_prod_rate_Emax <- fixed(3); label("Maximal stimulation of IL-10 production by activated APCs by PI3K-delta activity (unitless)")
-    Treg_IL10_prod_rate_k        <- fixed(0.0172); label("IL-10 production rate constant per activated Treg; AU/cell/hr (1/(cell*h))")
-    APCact_IL12_prod_rate_k      <- fixed(0.024); label("IL-12 production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
-    PI3Kd_APCIL12_prod_rate_Imax <- fixed(0.75); label("Maximal inhibition of IL-12 production by activated APCs by PI3K-delta activity (fraction)")
-    PI3Kd_APCIL12_prod_rate_IC50 <- fixed(1); label("PI3K-delta activity for half-maximal inhibition of IL-12 production by activated APCs (unitless)")
-    PI3Kg_TEff_activation_EC50   <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell activation (unitless)")
-    PI3Kg_TEff_activation_Emax   <- fixed(1); label("Maximal stimulation of effector T-cell activation by PI3K-gamma activity (unitless)")
-    TEffCK_TEff_activation_EC50  <- fixed(0.5); label("Effector T-cell cytokines for half-maximal stimulation of effector T-cell activation (unitless)")
-    TEffCK_TEff_activation_Emax  <- fixed(20); label("Maximal stimulation of effector T-cell activation by effector T-cell cytokines (unitless)")
-    T_Eff_act_rate_k             <- fixed(0.000119342254855249); label("Effector T-cell activation rate constant (1/h)")
-    IL10_Treg_activation_EC50    <- fixed(0.5); label("IL-10 for half-maximal stimulation of Treg activation (unitless)")
-    IL10_Treg_activation_Emax    <- fixed(20); label("Maximal stimulation of Treg activation by IL-10 (unitless)")
-    PI3Kd_Treg_activation_EC50   <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg activation (unitless)")
-    PI3Kd_Treg_activation_Emax   <- fixed(1); label("Maximal stimulation of Treg activation by PI3K-delta activity (unitless)")
-    Treg_act_rate_k              <- fixed(6.41512998007073e-05); label("Treg activation rate constant (1/h)")
-    PI3Kd_TEff_prolif_EC50       <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell proliferation (unitless)")
-    PI3Kd_TEff_prolif_Emax       <- fixed(0.5); label("Maximal stimulation of effector T-cell proliferation by PI3K-delta activity (unitless)")
-    PI3Kg_TEff_prolif_EC50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell proliferation (unitless)")
-    PI3Kg_TEff_prolif_Emax       <- fixed(1); label("Maximal stimulation of effector T-cell proliferation by PI3K-gamma activity (unitless)")
-    TEffCK_TEff_prolif_EC50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of effector T-cell proliferation (unitless)")
-    TEffCK_TEff_prolif_Emax      <- fixed(20); label("Maximal stimulation of effector T-cell proliferation by effector T-cell cytokines (unitless)")
-    T_Eff_prolif_rate_k          <- fixed(3.68663234689859e-05); label("Effector T-cell proliferation rate constant (1/h)")
-    IL_10_clearance_rate_k       <- fixed(2.77258872223978); label("IL-10 clearance rate constant; 15-min half-life (1/h)")
-    IL_12_clearance_rate_k       <- fixed(2.77258872223978); label("IL-12 clearance rate constant; 15-min half-life (1/h)")
-    TEffAct_clearance_rate_k     <- fixed(0.008); label("Activated effector T-cell clearance rate constant (1/h)")
-    TEffCK_prod_rate_k           <- fixed(0.0338); label("Effector T-cell cytokine production rate constant per activated effector T cell; AU/cell/hr (1/(cell*h))")
-    T_eff_CK_clear_rate_k        <- fixed(2.77258872223978); label("Effector T-cell cytokine clearance rate constant; 15-min half-life (1/h)")
-    IL10_TEff_diff_IC50          <- fixed(1); label("IL-10 for half-maximal inhibition of effector T-cell differentiation (unitless)")
-    IL10_TEff_diff_Imax          <- fixed(0.5); label("Maximal inhibition of effector T-cell differentiation by IL-10 (fraction)")
-    IL12_TEff_diff_EC50          <- fixed(1); label("IL-12 for half-maximal stimulation of effector T-cell differentiation (unitless)")
-    IL12_TEff_diff_Emax          <- fixed(20); label("Maximal stimulation of effector T-cell differentiation by IL-12 (unitless)")
-    PI3Kd_TEff_diff_EC50         <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell differentiation (unitless)")
-    PI3Kd_TEff_diff_Emax         <- fixed(0.5); label("Maximal stimulation of effector T-cell differentiation by PI3K-delta activity (unitless)")
-    PI3Kg_TEff_diff_EC50         <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell differentiation (unitless)")
-    PI3Kg_TEff_diff_Emax         <- fixed(1); label("Maximal stimulation of effector T-cell differentiation by PI3K-gamma activity (unitless)")
-    T_Eff_diff_rate_k            <- fixed(0.000108189414026834); label("Quiescent-to-effector T-cell differentiation rate constant (1/h)")
-    Treg_diff_rate_k             <- fixed(6.32621016963091e-05); label("Quiescent-to-Treg differentiation rate constant (1/h)")
-    IL10_Treg_diff_EC50          <- fixed(1); label("IL-10 for half-maximal stimulation of Treg differentiation (unitless)")
-    IL10_Treg_diff_Emax          <- fixed(20); label("Maximal stimulation of Treg differentiation by IL-10 (unitless)")
-    IL12_Treg_diff_IC50          <- fixed(1); label("IL-12 for half-maximal inhibition of Treg differentiation (unitless)")
-    IL12_Treg_diff_Imax          <- fixed(0.5); label("Maximal inhibition of Treg differentiation by IL-12 (fraction)")
-    PI3Kd_Treg_diff_EC50         <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg differentiation (unitless)")
-    PI3Kd_Treg_diff_Emax         <- fixed(1); label("Maximal stimulation of Treg differentiation by PI3K-delta activity (unitless)")
-    PI3Kg_Treg_diff_EC50         <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg differentiation (unitless)")
-    PI3Kg_Treg_diff_Emax         <- fixed(1); label("Maximal stimulation of Treg differentiation by PI3K-gamma activity (unitless)")
-    PI3Kb_EC_prolif_EC50         <- fixed(1); label("PI3K-beta inhibition (1 - activity) for half-maximal reduction of epithelial-cell formation (unitless)")
-    PI3Kb_EC_prolif_Emax         <- fixed(2); label("Maximal reduction of epithelial-cell formation by PI3K-beta inhibition (fraction)")
-    PI3Ka_ECquies_apop_Imax      <- fixed(0.5); label("Maximal inhibition of healthy epithelial-cell apoptosis by PI3K-alpha activity (fraction)")
-    PI3Ka_ECquies_apop_IC50      <- fixed(1); label("PI3K-alpha activity for half-maximal inhibition of healthy epithelial-cell apoptosis (unitless)")
-    Epi_quies_apoptosis_rate_k   <- fixed(0.0101337307099407); label("Healthy epithelial-cell apoptosis rate constant (1/h)")
-    APCact_clearance_rate_k      <- fixed(0.0289); label("Activated APC clearance rate constant (1/h)")
-    APCinact_clearance_rate_k    <- fixed(0.002); label("Inactive APC clearance rate constant (1/h)")
-    Tquies_clearance_rate_k      <- fixed(0.002); label("Quiescent T-cell clearance rate constant (1/h)")
-    TEffInact_clearance_rate_k   <- fixed(0.002); label("Inactive effector T-cell clearance rate constant (1/h)")
-    TRegInact_clearance_rate_k   <- fixed(0.002); label("Inactive Treg clearance rate constant (1/h)")
-    TRegAct_clearance_rate_k     <- fixed(0.008); label("Activated Treg clearance rate constant (1/h)")
-    IL10_Treg_prolif_EC50        <- fixed(1); label("IL-10 for half-maximal stimulation of Treg proliferation (unitless)")
-    IL10_Treg_prolif_Emax        <- fixed(20); label("Maximal stimulation of Treg proliferation by IL-10 (unitless)")
-    Treg_prolif_rate_k           <- fixed(1.77972984907436e-05); label("Treg proliferation rate constant (1/h)")
-    InfCK_nTreg_recruit_EC50     <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of natural Treg recruitment (unitless)")
-    InfCK_nTreg_recruit_Emax     <- fixed(20); label("Maximal stimulation of natural Treg recruitment by inflammatory cytokines (unitless)")
-    TEffCK_nTreg_recruit_EC50    <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of natural Treg recruitment (unitless)")
-    TEffCK_nTreg_recruit_Emax    <- fixed(20); label("Maximal stimulation of natural Treg recruitment by effector T-cell cytokines (unitless)")
-    nTreg_recruitment_rate_k     <- fixed(0.000811374504936677); label("Natural Treg recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
-    nTreg_production_rate_k      <- fixed(0.006); label("Circulating natural Treg production rate; AU/hr (1/h)")
-    TEffCK_EC_act_Emax           <- fixed(10); label("Maximal stimulation of epithelial-cell activation by effector T-cell cytokines (unitless)")
-    InfCK_EC_act_Emax            <- fixed(10); label("Maximal stimulation of epithelial-cell activation by inflammatory cytokines (unitless)")
-    InfCK_EC_act_EC50            <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
-    TEffCK_EC_act_diff_EC50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
-    APCinfCK_prod_rate_k         <- fixed(0.01); label("Inflammatory cytokine production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
-    Inf_CK_clearance_rate_k      <- fixed(2.77258872223978); label("Inflammatory cytokine clearance rate constant; 15-min half-life (1/h)")
-    Epi_act_apoptosis_rate_k     <- fixed(0.0506686535497036); label("Activated epithelial-cell apoptosis rate constant (1/h)")
-    PI3Ka_ECact_apop_Imax        <- fixed(0.5); label("Maximal inhibition of activated epithelial-cell apoptosis by PI3K-alpha activity (fraction)")
-    PI3Ka_ECact_apop_IC50        <- fixed(1); label("PI3K-alpha activity for half-maximal inhibition of activated epithelial-cell apoptosis (unitless)")
-    nTreg_circ_clearance_rate_k  <- fixed(0.002); label("Circulating natural Treg clearance rate constant (1/h)")
-    PI3Kd_nTreg_prod_EC50        <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of natural Treg production (blood) (unitless)")
-    PI3Kd_nTreg_prod_Emax        <- fixed(2); label("Maximal stimulation of natural Treg production (blood) by PI3K-delta activity (unitless)")
-    ECact_ECprolif_Emax          <- fixed(1); label("Maximal stimulation of epithelial-cell formation by activated epithelial cells (unitless)")
-    Neutro_clearance_rate_k      <- fixed(0.03); label("Mucosal neutrophil clearance rate constant (1/h)")
-    InfCK_Neutro_recruit_EC50    <- fixed(0.5); label("Inflammatory cytokines for half-maximal stimulation of neutrophil recruitment (unitless)")
-    InfCK_Neutro_recruit_Emax    <- fixed(80); label("Maximal stimulation of neutrophil recruitment by inflammatory cytokines (unitless)")
-    Neutro_recruitment_rate_k    <- fixed(0.0720103769372933); label("Neutrophil recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
-    TEffCK_Neutro_recruit_EC50   <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of neutrophil recruitment (unitless)")
-    TEffCK_Neutro_recruit_Emax   <- fixed(10); label("Maximal stimulation of neutrophil recruitment by effector T-cell cytokines (unitless)")
-    Neutro_EC_act_EC50           <- fixed(50); label("Neutrophil density for half-maximal stimulation of epithelial-cell activation (cells/mm^2)")
-    Neutro_EC_act_Emax           <- fixed(1); label("Maximal stimulation of epithelial-cell activation by neutrophils (unitless)")
-    PI3Kg_Neutro_recruit_EC50    <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of neutrophil recruitment (unitless)")
-    PI3Kg_Neutro_recruit_Emax    <- fixed(1); label("Maximal stimulation of neutrophil recruitment by PI3K-gamma activity (unitless)")
-    PI3Kg_nTreg_recruit_EC50     <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of natural Treg recruitment (unitless)")
-    PI3Kg_nTreg_recruit_Emax     <- fixed(2); label("Maximal stimulation of natural Treg recruitment by PI3K-gamma activity (unitless)")
-    EQ_APC_act_IC50              <- fixed(0.5); label("Epithelial quality for half-maximal inhibition of APC activation (unitless)")
-    EQ_APC_act_Imax              <- fixed(1); label("Maximal inhibition of APC activation by epithelial quality (fraction)")
-    EQ_APC_act_nH                <- fixed(5); label("Hill coefficient of epithelial-quality inhibition of APC activation (unitless)")
-    InfCK_APC_act_EC50           <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of APC activation (unitless)")
-    InfCK_APC_act_Emax           <- fixed(20); label("Maximal stimulation of APC activation by inflammatory cytokines (unitless)")
-    ECact_ECprolif_EC50          <- fixed(0.1); label("Activated epithelial-cell level for half-maximal stimulation of epithelial-cell formation (unitless)")
-    APC_TEff_diff_Emax           <- fixed(1); label("Maximal stimulation of effector T-cell differentiation by activated APCs (unitless)")
-    APC_Treg_diff_Emax           <- fixed(1); label("Maximal stimulation of Treg differentiation by activated APCs (unitless)")
-    APC_TEff_prolif_Emax         <- fixed(1); label("Maximal stimulation of effector T-cell proliferation by activated APCs (unitless)")
-    APC_TEff_act_Emax            <- fixed(1); label("Maximal stimulation of effector T-cell activation by activated APCs (unitless)")
-    APC_Treg_prolif_Emax         <- fixed(1); label("Maximal stimulation of Treg proliferation by activated APCs (unitless)")
-    APC_Treg_act_Emax            <- fixed(1); label("Maximal stimulation of Treg activation by activated APCs (unitless)")
-    NeutroInfCK_prod_rate_k      <- fixed(0.005); label("Inflammatory cytokine production rate constant per neutrophil; AU/cell/hr (1/(cell*h))")
-    InfCK_TEff_prolif_EC50       <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell proliferation (unitless)")
-    InfCK_TEff_prolif_Emax       <- fixed(20); label("Maximal stimulation of effector T-cell proliferation by inflammatory cytokines (unitless)")
-    InfCK_TEff_activation_EC50   <- fixed(0.5); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell activation (unitless)")
-    InfCK_TEff_activation_Emax   <- fixed(20); label("Maximal stimulation of effector T-cell activation by inflammatory cytokines (unitless)")
-    Treg_TEff_prolif_IC50        <- fixed(0.1); label("Activated-Treg to inactive-effector ratio for half-maximal inhibition of effector T-cell proliferation (unitless)")
-    Treg_TEff_prolif_Imax        <- fixed(0.7); label("Maximal inhibition of effector T-cell proliferation by Tregs (fraction)")
-    PI3Kg_Treg_prolif_EC50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg proliferation (unitless)")
-    PI3Kg_Treg_prolif_Emax       <- fixed(1); label("Maximal stimulation of Treg proliferation by PI3K-gamma activity (unitless)")
-    PI3Kg_Treg_activation_EC50   <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg activation (unitless)")
-    PI3Kg_Treg_activation_Emax   <- fixed(1); label("Maximal stimulation of Treg activation by PI3K-gamma activity (unitless)")
-    Treg_TEff_act_IC50           <- fixed(0.1); label("Activated-Treg to inactive-effector ratio for half-maximal inhibition of effector T-cell activation (unitless)")
-    Treg_TEff_act_Imax           <- fixed(0.7); label("Maximal inhibition of effector T-cell activation by Tregs (fraction)")
-    InfCK_Neutro_recruit_nH      <- fixed(2); label("Hill coefficient of inflammatory-cytokine stimulation of neutrophil recruitment (unitless)")
-    Act_event_clear_rate_k       <- fixed(0.1); label("Clearance rate constant of the acute-injury activating event (1/h)")
-    PI3Kd_TEff_activation_EC50   <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell activation (unitless)")
-    PI3Kd_TEff_activation_Emax   <- fixed(0.5); label("Maximal stimulation of effector T-cell activation by PI3K-delta activity (unitless)")
-    PI3Kd_Treg_prolif_EC50       <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg proliferation (unitless)")
-    PI3Kd_Treg_prolif_Emax       <- fixed(1); label("Maximal stimulation of Treg proliferation by PI3K-delta activity (unitless)")
-    PI3Ka_EC_prolif_EC50         <- fixed(1); label("PI3K-alpha inhibition (1 - activity) for half-maximal reduction of epithelial-cell formation (unitless)")
-    PI3Ka_EC_prolif_Emax         <- fixed(0); label("Maximal reduction of epithelial-cell formation by PI3K-alpha inhibition (fraction)")
-    kEC_activation               <- fixed(5e-04); label("Healthy-to-activated epithelial-cell transition rate constant (1/h)")
-    kEC_formation                <- fixed(0.007); label("Zero-order healthy epithelial-cell formation rate; AU/hr (1/h)")
-    Tact_GI                      <- fixed(150); label("Activated effector T-cell reference density in the GI risk score (cells/mm^2)")
-    APCact_GI                    <- fixed(250); label("Activated APC reference density in the GI risk score (cells/mm^2)")
-    neutroGI                     <- fixed(250); label("Neutrophil reference density in the GI risk score (cells/mm^2)")
+    tquies_per_apc_diff          <- fixed(1); label("Quiescent T cells served per activated APC for differentiation (cells/cell)")
+    teff_per_apc_activation      <- fixed(10); label("Effector T cells served per activated APC for activation (cells/cell)")
+    treg_per_apc_activation      <- fixed(10); label("Tregs served per activated APC for activation (cells/cell)")
+    teff_per_apc_prolif          <- fixed(5); label("Effector T cells served per activated APC for proliferation (cells/cell)")
+    treg_per_apc_prolif          <- fixed(5); label("Tregs served per activated APC for proliferation (cells/cell)")
+    epi_qual_colitis_w           <- fixed(0.2); label("Weight of epithelial damage (1 - EQ) in the GI risk score (unitless)")
+    apc_recruitment_rate_k       <- fixed(0.192068635784105); label("APC recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
+    infck_apc_recruit_ec50       <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of APC recruitment (unitless)")
+    infck_apc_recruit_emax       <- fixed(20); label("Maximal stimulation of APC recruitment by inflammatory cytokines (unitless)")
+    pi3kg_apc_recruit_ec50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of APC recruitment (unitless)")
+    pi3kg_apc_recruit_emax       <- fixed(2); label("Maximal stimulation of APC recruitment by PI3K-gamma activity (unitless)")
+    teffck_apc_recruit_ec50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of APC recruitment (unitless)")
+    teffck_apc_recruit_emax      <- fixed(20); label("Maximal stimulation of APC recruitment by effector T-cell cytokines (unitless)")
+    infck_tquies_recruit_ec50    <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
+    infck_tquies_recruit_emax    <- fixed(3); label("Maximal stimulation of quiescent T-cell recruitment by inflammatory cytokines (unitless)")
+    pi3kg_tquies_recruit_ec50    <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
+    pi3kg_tquies_recruit_emax    <- fixed(2); label("Maximal stimulation of quiescent T-cell recruitment by PI3K-gamma activity (unitless)")
+    teffck_tquies_recruit_ec50   <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of quiescent T-cell recruitment (unitless)")
+    teffck_tquies_recruit_emax   <- fixed(3); label("Maximal stimulation of quiescent T-cell recruitment by effector T-cell cytokines (unitless)")
+    tquies_recruitment_rate_k    <- fixed(0.461535337124289); label("Quiescent CD4 T-cell recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
+    apc_activation_rate_k        <- fixed(0.0113778992440558); label("APC activation rate constant (1/h)")
+    treg_apc_act_imax            <- fixed(0.9); label("Maximal inhibition of APC activation by activated Tregs (fraction)")
+    treg_apc_act_ic50            <- fixed(20); label("Activated Treg density for half-maximal inhibition of APC activation (cells/mm^2)")
+    apcact_il10_prod_rate_k      <- fixed(0.01136); label("IL-10 production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
+    pi3kd_apcil10_prod_rate_ec50 <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of IL-10 production by activated APCs (unitless)")
+    pi3kd_apcil10_prod_rate_emax <- fixed(3); label("Maximal stimulation of IL-10 production by activated APCs by PI3K-delta activity (unitless)")
+    treg_il10_prod_rate_k        <- fixed(0.0172); label("IL-10 production rate constant per activated Treg; AU/cell/hr (1/(cell*h))")
+    apcact_il12_prod_rate_k      <- fixed(0.024); label("IL-12 production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
+    pi3kd_apcil12_prod_rate_imax <- fixed(0.75); label("Maximal inhibition of IL-12 production by activated APCs by PI3K-delta activity (fraction)")
+    pi3kd_apcil12_prod_rate_ic50 <- fixed(1); label("PI3K-delta activity for half-maximal inhibition of IL-12 production by activated APCs (unitless)")
+    pi3kg_teff_activation_ec50   <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell activation (unitless)")
+    pi3kg_teff_activation_emax   <- fixed(1); label("Maximal stimulation of effector T-cell activation by PI3K-gamma activity (unitless)")
+    teffck_teff_activation_ec50  <- fixed(0.5); label("Effector T-cell cytokines for half-maximal stimulation of effector T-cell activation (unitless)")
+    teffck_teff_activation_emax  <- fixed(20); label("Maximal stimulation of effector T-cell activation by effector T-cell cytokines (unitless)")
+    t_eff_act_rate_k             <- fixed(0.000119342254855249); label("Effector T-cell activation rate constant (1/h)")
+    il10_treg_activation_ec50    <- fixed(0.5); label("IL-10 for half-maximal stimulation of Treg activation (unitless)")
+    il10_treg_activation_emax    <- fixed(20); label("Maximal stimulation of Treg activation by IL-10 (unitless)")
+    pi3kd_treg_activation_ec50   <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg activation (unitless)")
+    pi3kd_treg_activation_emax   <- fixed(1); label("Maximal stimulation of Treg activation by PI3K-delta activity (unitless)")
+    treg_act_rate_k              <- fixed(6.41512998007073e-05); label("Treg activation rate constant (1/h)")
+    pi3kd_teff_prolif_ec50       <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell proliferation (unitless)")
+    pi3kd_teff_prolif_emax       <- fixed(0.5); label("Maximal stimulation of effector T-cell proliferation by PI3K-delta activity (unitless)")
+    pi3kg_teff_prolif_ec50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell proliferation (unitless)")
+    pi3kg_teff_prolif_emax       <- fixed(1); label("Maximal stimulation of effector T-cell proliferation by PI3K-gamma activity (unitless)")
+    teffck_teff_prolif_ec50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of effector T-cell proliferation (unitless)")
+    teffck_teff_prolif_emax      <- fixed(20); label("Maximal stimulation of effector T-cell proliferation by effector T-cell cytokines (unitless)")
+    t_eff_prolif_rate_k          <- fixed(3.68663234689859e-05); label("Effector T-cell proliferation rate constant (1/h)")
+    il_10_clearance_rate_k       <- fixed(2.77258872223978); label("IL-10 clearance rate constant; 15-min half-life (1/h)")
+    il_12_clearance_rate_k       <- fixed(2.77258872223978); label("IL-12 clearance rate constant; 15-min half-life (1/h)")
+    teffact_clearance_rate_k     <- fixed(0.008); label("Activated effector T-cell clearance rate constant (1/h)")
+    teffck_prod_rate_k           <- fixed(0.0338); label("Effector T-cell cytokine production rate constant per activated effector T cell; AU/cell/hr (1/(cell*h))")
+    t_eff_ck_clear_rate_k        <- fixed(2.77258872223978); label("Effector T-cell cytokine clearance rate constant; 15-min half-life (1/h)")
+    il10_teff_diff_ic50          <- fixed(1); label("IL-10 for half-maximal inhibition of effector T-cell differentiation (unitless)")
+    il10_teff_diff_imax          <- fixed(0.5); label("Maximal inhibition of effector T-cell differentiation by IL-10 (fraction)")
+    il12_teff_diff_ec50          <- fixed(1); label("IL-12 for half-maximal stimulation of effector T-cell differentiation (unitless)")
+    il12_teff_diff_emax          <- fixed(20); label("Maximal stimulation of effector T-cell differentiation by IL-12 (unitless)")
+    pi3kd_teff_diff_ec50         <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell differentiation (unitless)")
+    pi3kd_teff_diff_emax         <- fixed(0.5); label("Maximal stimulation of effector T-cell differentiation by PI3K-delta activity (unitless)")
+    pi3kg_teff_diff_ec50         <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of effector T-cell differentiation (unitless)")
+    pi3kg_teff_diff_emax         <- fixed(1); label("Maximal stimulation of effector T-cell differentiation by PI3K-gamma activity (unitless)")
+    t_eff_diff_rate_k            <- fixed(0.000108189414026834); label("Quiescent-to-effector T-cell differentiation rate constant (1/h)")
+    treg_diff_rate_k             <- fixed(6.32621016963091e-05); label("Quiescent-to-Treg differentiation rate constant (1/h)")
+    il10_treg_diff_ec50          <- fixed(1); label("IL-10 for half-maximal stimulation of Treg differentiation (unitless)")
+    il10_treg_diff_emax          <- fixed(20); label("Maximal stimulation of Treg differentiation by IL-10 (unitless)")
+    il12_treg_diff_ic50          <- fixed(1); label("IL-12 for half-maximal inhibition of Treg differentiation (unitless)")
+    il12_treg_diff_imax          <- fixed(0.5); label("Maximal inhibition of Treg differentiation by IL-12 (fraction)")
+    pi3kd_treg_diff_ec50         <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg differentiation (unitless)")
+    pi3kd_treg_diff_emax         <- fixed(1); label("Maximal stimulation of Treg differentiation by PI3K-delta activity (unitless)")
+    pi3kg_treg_diff_ec50         <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg differentiation (unitless)")
+    pi3kg_treg_diff_emax         <- fixed(1); label("Maximal stimulation of Treg differentiation by PI3K-gamma activity (unitless)")
+    pi3kb_ec_prolif_ec50         <- fixed(1); label("PI3K-beta inhibition (1 - activity) for half-maximal reduction of epithelial-cell formation (unitless)")
+    pi3kb_ec_prolif_emax         <- fixed(2); label("Maximal reduction of epithelial-cell formation by PI3K-beta inhibition (fraction)")
+    pi3ka_ecquies_apop_imax      <- fixed(0.5); label("Maximal inhibition of healthy epithelial-cell apoptosis by PI3K-alpha activity (fraction)")
+    pi3ka_ecquies_apop_ic50      <- fixed(1); label("PI3K-alpha activity for half-maximal inhibition of healthy epithelial-cell apoptosis (unitless)")
+    epi_quies_apoptosis_rate_k   <- fixed(0.0101337307099407); label("Healthy epithelial-cell apoptosis rate constant (1/h)")
+    apcact_clearance_rate_k      <- fixed(0.0289); label("Activated APC clearance rate constant (1/h)")
+    apcinact_clearance_rate_k    <- fixed(0.002); label("Inactive APC clearance rate constant (1/h)")
+    tquies_clearance_rate_k      <- fixed(0.002); label("Quiescent T-cell clearance rate constant (1/h)")
+    teffinact_clearance_rate_k   <- fixed(0.002); label("Inactive effector T-cell clearance rate constant (1/h)")
+    treginact_clearance_rate_k   <- fixed(0.002); label("Inactive Treg clearance rate constant (1/h)")
+    tregact_clearance_rate_k     <- fixed(0.008); label("Activated Treg clearance rate constant (1/h)")
+    il10_treg_prolif_ec50        <- fixed(1); label("IL-10 for half-maximal stimulation of Treg proliferation (unitless)")
+    il10_treg_prolif_emax        <- fixed(20); label("Maximal stimulation of Treg proliferation by IL-10 (unitless)")
+    treg_prolif_rate_k           <- fixed(1.77972984907436e-05); label("Treg proliferation rate constant (1/h)")
+    infck_ntreg_recruit_ec50     <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of natural Treg recruitment (unitless)")
+    infck_ntreg_recruit_emax     <- fixed(20); label("Maximal stimulation of natural Treg recruitment by inflammatory cytokines (unitless)")
+    teffck_ntreg_recruit_ec50    <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of natural Treg recruitment (unitless)")
+    teffck_ntreg_recruit_emax    <- fixed(20); label("Maximal stimulation of natural Treg recruitment by effector T-cell cytokines (unitless)")
+    ntreg_recruitment_rate_k     <- fixed(0.000811374504936677); label("Natural Treg recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
+    ntreg_production_rate_k      <- fixed(0.006); label("Circulating natural Treg production rate; AU/hr (1/h)")
+    teffck_ec_act_emax           <- fixed(10); label("Maximal stimulation of epithelial-cell activation by effector T-cell cytokines (unitless)")
+    infck_ec_act_emax            <- fixed(10); label("Maximal stimulation of epithelial-cell activation by inflammatory cytokines (unitless)")
+    infck_ec_act_ec50            <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
+    teffck_ec_act_diff_ec50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
+    apcinfck_prod_rate_k         <- fixed(0.01); label("Inflammatory cytokine production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
+    inf_ck_clearance_rate_k      <- fixed(2.77258872223978); label("Inflammatory cytokine clearance rate constant; 15-min half-life (1/h)")
+    epi_act_apoptosis_rate_k     <- fixed(0.0506686535497036); label("Activated epithelial-cell apoptosis rate constant (1/h)")
+    pi3ka_ecact_apop_imax        <- fixed(0.5); label("Maximal inhibition of activated epithelial-cell apoptosis by PI3K-alpha activity (fraction)")
+    pi3ka_ecact_apop_ic50        <- fixed(1); label("PI3K-alpha activity for half-maximal inhibition of activated epithelial-cell apoptosis (unitless)")
+    ntreg_circ_clearance_rate_k  <- fixed(0.002); label("Circulating natural Treg clearance rate constant (1/h)")
+    pi3kd_ntreg_prod_ec50        <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of natural Treg production (blood) (unitless)")
+    pi3kd_ntreg_prod_emax        <- fixed(2); label("Maximal stimulation of natural Treg production (blood) by PI3K-delta activity (unitless)")
+    ecact_ecprolif_emax          <- fixed(1); label("Maximal stimulation of epithelial-cell formation by activated epithelial cells (unitless)")
+    neutro_clearance_rate_k      <- fixed(0.03); label("Mucosal neutrophil clearance rate constant (1/h)")
+    infck_neutro_recruit_ec50    <- fixed(0.5); label("Inflammatory cytokines for half-maximal stimulation of neutrophil recruitment (unitless)")
+    infck_neutro_recruit_emax    <- fixed(80); label("Maximal stimulation of neutrophil recruitment by inflammatory cytokines (unitless)")
+    neutro_recruitment_rate_k    <- fixed(0.0720103769372933); label("Neutrophil recruitment rate constant from blood; cells/mm2/hr per unit source (cells/mm^2/h)")
+    teffck_neutro_recruit_ec50   <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of neutrophil recruitment (unitless)")
+    teffck_neutro_recruit_emax   <- fixed(10); label("Maximal stimulation of neutrophil recruitment by effector T-cell cytokines (unitless)")
+    neutro_ec_act_ec50           <- fixed(50); label("Neutrophil density for half-maximal stimulation of epithelial-cell activation (cells/mm^2)")
+    neutro_ec_act_emax           <- fixed(1); label("Maximal stimulation of epithelial-cell activation by neutrophils (unitless)")
+    pi3kg_neutro_recruit_ec50    <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of neutrophil recruitment (unitless)")
+    pi3kg_neutro_recruit_emax    <- fixed(1); label("Maximal stimulation of neutrophil recruitment by PI3K-gamma activity (unitless)")
+    pi3kg_ntreg_recruit_ec50     <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of natural Treg recruitment (unitless)")
+    pi3kg_ntreg_recruit_emax     <- fixed(2); label("Maximal stimulation of natural Treg recruitment by PI3K-gamma activity (unitless)")
+    eq_apc_act_ic50              <- fixed(0.5); label("Epithelial quality for half-maximal inhibition of APC activation (unitless)")
+    eq_apc_act_imax              <- fixed(1); label("Maximal inhibition of APC activation by epithelial quality (fraction)")
+    eq_apc_act_nh                <- fixed(5); label("Hill coefficient of epithelial-quality inhibition of APC activation (unitless)")
+    infck_apc_act_ec50           <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of APC activation (unitless)")
+    infck_apc_act_emax           <- fixed(20); label("Maximal stimulation of APC activation by inflammatory cytokines (unitless)")
+    ecact_ecprolif_ec50          <- fixed(0.1); label("Activated epithelial-cell level for half-maximal stimulation of epithelial-cell formation (unitless)")
+    apc_teff_diff_emax           <- fixed(1); label("Maximal stimulation of effector T-cell differentiation by activated APCs (unitless)")
+    apc_treg_diff_emax           <- fixed(1); label("Maximal stimulation of Treg differentiation by activated APCs (unitless)")
+    apc_teff_prolif_emax         <- fixed(1); label("Maximal stimulation of effector T-cell proliferation by activated APCs (unitless)")
+    apc_teff_act_emax            <- fixed(1); label("Maximal stimulation of effector T-cell activation by activated APCs (unitless)")
+    apc_treg_prolif_emax         <- fixed(1); label("Maximal stimulation of Treg proliferation by activated APCs (unitless)")
+    apc_treg_act_emax            <- fixed(1); label("Maximal stimulation of Treg activation by activated APCs (unitless)")
+    neutroinfck_prod_rate_k      <- fixed(0.005); label("Inflammatory cytokine production rate constant per neutrophil; AU/cell/hr (1/(cell*h))")
+    infck_teff_prolif_ec50       <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell proliferation (unitless)")
+    infck_teff_prolif_emax       <- fixed(20); label("Maximal stimulation of effector T-cell proliferation by inflammatory cytokines (unitless)")
+    infck_teff_activation_ec50   <- fixed(0.5); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell activation (unitless)")
+    infck_teff_activation_emax   <- fixed(20); label("Maximal stimulation of effector T-cell activation by inflammatory cytokines (unitless)")
+    treg_teff_prolif_ic50        <- fixed(0.1); label("Activated-Treg to inactive-effector ratio for half-maximal inhibition of effector T-cell proliferation (unitless)")
+    treg_teff_prolif_imax        <- fixed(0.7); label("Maximal inhibition of effector T-cell proliferation by Tregs (fraction)")
+    pi3kg_treg_prolif_ec50       <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg proliferation (unitless)")
+    pi3kg_treg_prolif_emax       <- fixed(1); label("Maximal stimulation of Treg proliferation by PI3K-gamma activity (unitless)")
+    pi3kg_treg_activation_ec50   <- fixed(1); label("PI3K-gamma activity for half-maximal stimulation of Treg activation (unitless)")
+    pi3kg_treg_activation_emax   <- fixed(1); label("Maximal stimulation of Treg activation by PI3K-gamma activity (unitless)")
+    treg_teff_act_ic50           <- fixed(0.1); label("Activated-Treg to inactive-effector ratio for half-maximal inhibition of effector T-cell activation (unitless)")
+    treg_teff_act_imax           <- fixed(0.7); label("Maximal inhibition of effector T-cell activation by Tregs (fraction)")
+    infck_neutro_recruit_nh      <- fixed(2); label("Hill coefficient of inflammatory-cytokine stimulation of neutrophil recruitment (unitless)")
+    act_event_clear_rate_k       <- fixed(0.1); label("Clearance rate constant of the acute-injury activating event (1/h)")
+    pi3kd_teff_activation_ec50   <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of effector T-cell activation (unitless)")
+    pi3kd_teff_activation_emax   <- fixed(0.5); label("Maximal stimulation of effector T-cell activation by PI3K-delta activity (unitless)")
+    pi3kd_treg_prolif_ec50       <- fixed(1); label("PI3K-delta activity for half-maximal stimulation of Treg proliferation (unitless)")
+    pi3kd_treg_prolif_emax       <- fixed(1); label("Maximal stimulation of Treg proliferation by PI3K-delta activity (unitless)")
+    pi3ka_ec_prolif_ec50         <- fixed(1); label("PI3K-alpha inhibition (1 - activity) for half-maximal reduction of epithelial-cell formation (unitless)")
+    pi3ka_ec_prolif_emax         <- fixed(0); label("Maximal reduction of epithelial-cell formation by PI3K-alpha inhibition (fraction)")
+    kec_activation               <- fixed(5e-04); label("Healthy-to-activated epithelial-cell transition rate constant (1/h)")
+    kec_formation                <- fixed(0.007); label("Zero-order healthy epithelial-cell formation rate; AU/hr (1/h)")
+    tact_gi                      <- fixed(150); label("Activated effector T-cell reference density in the GI risk score (cells/mm^2)")
+    apcact_gi                    <- fixed(250); label("Activated APC reference density in the GI risk score (cells/mm^2)")
+    neutrogi                     <- fixed(250); label("Neutrophil reference density in the GI risk score (cells/mm^2)")
     threshold                    <- fixed(0.25); label("GI risk score below which the cumulative risk state heals (unitless)")
     k_healing                    <- fixed(0.05); label("Accumulation and healing rate constant of the cumulative risk state RISK (1/h)")
   })
@@ -423,119 +423,119 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     Neutro_circ <- 1
 
     Epithelial_Quality <- min(1, EChealthy + 0.2 * ECact)
-    GI_Risk_Score <- Epi_Qual_Colitis_w * (1 - Epithelial_Quality) +
-      (1 - Epi_Qual_Colitis_w) * (T_Eff_act / Tact_GI + APC_act / APCact_GI + Neutrophils / neutroGI) / 3
-    APC_Demand <- T_quies / Tquies_per_APC_diff + T_Eff_inact / TEff_per_APC_activation +
-      Treg_inact / Treg_per_APC_activation + T_Eff_inact / TEff_per_APC_prolif +
-      Treg_inact / Treg_per_APC_prolif
+    GI_Risk_Score <- epi_qual_colitis_w * (1 - Epithelial_Quality) +
+      (1 - epi_qual_colitis_w) * (T_Eff_act / tact_gi + APC_act / apcact_gi + Neutrophils / neutrogi) / 3
+    APC_Demand <- T_quies / tquies_per_apc_diff + T_Eff_inact / teff_per_apc_activation +
+      Treg_inact / treg_per_apc_activation + T_Eff_inact / teff_per_apc_prolif +
+      Treg_inact / treg_per_apc_prolif
     apc_ratio <- APC_act / APC_Demand
 
-    APC_recruitment <- APC_recruitment_rate_k * APC_circ *
-      (1 + TEffCK_APC_recruit_Emax * T_Eff_CKs / (TEffCK_APC_recruit_EC50 + T_Eff_CKs) +
-        InfCK_APC_recruit_Emax * Inf_CKs / (InfCK_APC_recruit_EC50 + Inf_CKs)) *
-      (1 + PI3Kg_APC_recruit_Emax * PI3Kg_act_circ / (PI3Kg_APC_recruit_EC50 + PI3Kg_act_circ))
-    T_cell_recruitment <- Tquies_recruitment_rate_k * T_quies_circ *
-      (1 + TEffCK_Tquies_recruit_Emax * T_Eff_CKs / (TEffCK_Tquies_recruit_EC50 + T_Eff_CKs) +
-        InfCK_Tquies_recruit_Emax * Inf_CKs / (InfCK_Tquies_recruit_EC50 + Inf_CKs)) *
-      (1 + PI3Kg_Tquies_recruit_Emax * PI3Kg_act_circ / (PI3Kg_Tquies_recruit_EC50 + PI3Kg_act_circ))
-    APC_activation_rate <- APC_activation_rate_k * APC_inact *
-      (1 + InfCK_APC_act_Emax * Inf_CKs / (InfCK_APC_act_EC50 + Inf_CKs)) *
-      (1 - Treg_APC_act_Imax * Treg_act / (Treg_APC_act_IC50 + Treg_act)) *
-      (1 - EQ_APC_act_Imax * Epithelial_Quality^EQ_APC_act_nH /
-        (EQ_APC_act_IC50^EQ_APC_act_nH + Epithelial_Quality^EQ_APC_act_nH))
-    IL10_production_rate <- Treg_IL10_prod_rate_k * Treg_act + APCact_IL10_prod_rate_k * APC_act *
-      (1 + PI3Kd_APCIL10_prod_rate_Emax * PI3Kd_act / (PI3Kd_APCIL10_prod_rate_EC50 + PI3Kd_act))
-    IL12_production_rate <- APCact_IL12_prod_rate_k * APC_act *
-      (1 - PI3Kd_APCIL12_prod_rate_Imax * PI3Kd_act / (PI3Kd_APCIL12_prod_rate_IC50 + PI3Kd_act))
-    T_Eff_activation_rate <- T_Eff_act_rate_k * T_Eff_inact *
-      (1 + APC_TEff_act_Emax * apc_ratio / (1 / TEff_per_APC_activation + apc_ratio)) *
-      (1 + TEffCK_TEff_activation_Emax * T_Eff_CKs / (TEffCK_TEff_activation_EC50 + T_Eff_CKs) +
-        InfCK_TEff_activation_Emax * Inf_CKs / (InfCK_TEff_activation_EC50 + Inf_CKs)) *
-      (1 + PI3Kg_TEff_activation_Emax * PI3Kg_act / (PI3Kg_TEff_activation_EC50 + PI3Kg_act)) *
-      (1 + PI3Kd_TEff_activation_Emax * PI3Kd_act / (PI3Kd_TEff_activation_EC50 + PI3Kd_act)) *
-      (1 - Treg_TEff_act_Imax * (Treg_act / T_Eff_inact) / (Treg_TEff_act_IC50 + Treg_act / T_Eff_inact))
-    Treg_activation_rate <- Treg_act_rate_k * Treg_inact *
-      (1 + APC_Treg_act_Emax * apc_ratio / (1 / Treg_per_APC_activation + apc_ratio)) *
-      (1 + IL10_Treg_activation_Emax * IL_10 / (IL10_Treg_activation_EC50 + IL_10)) *
-      (1 + PI3Kd_Treg_activation_Emax * PI3Kd_act / (PI3Kd_Treg_activation_EC50 + PI3Kd_act)) *
-      (1 + PI3Kg_Treg_activation_Emax * PI3Kg_act / (PI3Kg_Treg_activation_EC50 + PI3Kg_act))
-    T_Eff_proliferation_rate <- T_Eff_prolif_rate_k * T_Eff_inact *
-      (1 + APC_TEff_prolif_Emax * apc_ratio / (1 / TEff_per_APC_prolif + apc_ratio)) *
-      (1 + TEffCK_TEff_prolif_Emax * T_Eff_CKs / (TEffCK_TEff_prolif_EC50 + T_Eff_CKs) +
-        InfCK_TEff_prolif_Emax * Inf_CKs / (InfCK_TEff_prolif_EC50 + Inf_CKs)) *
-      (1 + PI3Kg_TEff_prolif_Emax * PI3Kg_act / (PI3Kg_TEff_prolif_EC50 + PI3Kg_act)) *
-      (1 + PI3Kd_TEff_prolif_Emax * PI3Kd_act / (PI3Kd_TEff_prolif_EC50 + PI3Kd_act)) *
-      (1 - Treg_TEff_prolif_Imax * (Treg_act / T_Eff_inact) / (Treg_TEff_prolif_IC50 + Treg_act / T_Eff_inact))
-    T_Eff_differentiation_rate <- T_Eff_diff_rate_k * T_quies *
-      (1 + APC_TEff_diff_Emax * apc_ratio / (1 / Tquies_per_APC_diff + apc_ratio)) *
-      (1 + PI3Kg_TEff_diff_Emax * PI3Kg_act / (PI3Kg_TEff_diff_EC50 + PI3Kg_act) +
-        PI3Kd_TEff_diff_Emax * PI3Kd_act / (PI3Kd_TEff_diff_EC50 + PI3Kd_act) +
-        IL12_TEff_diff_Emax * IL_12 / (IL12_TEff_diff_EC50 + IL_12)) *
-      (1 - IL10_TEff_diff_Imax * IL_10 / (IL10_TEff_diff_IC50 + IL_10))
-    Treg_differentiation_rate <- Treg_diff_rate_k * T_quies *
-      (1 + APC_Treg_diff_Emax * apc_ratio / (1 / Tquies_per_APC_diff + apc_ratio)) *
-      (1 + IL10_Treg_diff_Emax * IL_10 / (IL10_Treg_diff_EC50 + IL_10)) *
-      (1 + PI3Kg_Treg_diff_Emax * PI3Kg_act / (PI3Kg_Treg_diff_EC50 + PI3Kg_act)) *
-      (1 + PI3Kd_Treg_diff_Emax * PI3Kd_act / (PI3Kd_Treg_diff_EC50 + PI3Kd_act)) *
-      (1 - IL12_Treg_diff_Imax * IL_12 / (IL12_Treg_diff_IC50 + IL_12))
-    Treg_proliferation_rate <- Treg_prolif_rate_k * Treg_inact *
-      (1 + APC_Treg_prolif_Emax * apc_ratio / (1 / Treg_per_APC_prolif + apc_ratio)) *
-      (1 + IL10_Treg_prolif_Emax * IL_10 / (IL10_Treg_prolif_EC50 + IL_10)) *
-      (1 + PI3Kg_Treg_prolif_Emax * PI3Kg_act / (PI3Kg_Treg_prolif_EC50 + PI3Kg_act)) *
-      (1 + PI3Kd_Treg_prolif_Emax * PI3Kd_act / (PI3Kd_Treg_prolif_EC50 + PI3Kd_act))
-    nTreg_recruitment_rate <- nTreg_recruitment_rate_k * nTreg_circ *
-      (1 + TEffCK_nTreg_recruit_Emax * T_Eff_CKs / (TEffCK_nTreg_recruit_EC50 + T_Eff_CKs) +
-        InfCK_nTreg_recruit_Emax * Inf_CKs / (InfCK_nTreg_recruit_EC50 + Inf_CKs)) *
-      (1 + PI3Kg_nTreg_recruit_Emax * PI3Kg_act_circ / (PI3Kg_nTreg_recruit_EC50 + PI3Kg_act_circ))
-    nTreg_production_rate <- nTreg_production_rate_k *
-      (1 + PI3Kd_nTreg_prod_Emax * PI3Kd_act_circ / (PI3Kd_nTreg_prod_EC50 + PI3Kd_act_circ))
-    Neutro_recruitment_rate <- Neutro_recruitment_rate_k * Neutro_circ *
-      (1 + TEffCK_Neutro_recruit_Emax * T_Eff_CKs / (TEffCK_Neutro_recruit_EC50 + T_Eff_CKs) +
-        InfCK_Neutro_recruit_Emax * Inf_CKs^InfCK_Neutro_recruit_nH /
-          (InfCK_Neutro_recruit_EC50^InfCK_Neutro_recruit_nH + Inf_CKs^InfCK_Neutro_recruit_nH)) *
-      (1 + PI3Kg_Neutro_recruit_Emax * PI3Kg_act_circ / (PI3Kg_Neutro_recruit_EC50 + PI3Kg_act_circ))
-    Inf_CK_production_rate <- APCinfCK_prod_rate_k * APC_act + NeutroInfCK_prod_rate_k * Neutrophils
-    ECactivation <- kEC_activation * EChealthy *
-      (1 + TEffCK_EC_act_Emax * T_Eff_CKs / (TEffCK_EC_act_diff_EC50 + T_Eff_CKs) +
-        InfCK_EC_act_Emax * Inf_CKs / (InfCK_EC_act_EC50 + Inf_CKs) +
-        Neutro_EC_act_Emax * Neutrophils / (Neutro_EC_act_EC50 + Neutrophils) + Activating_Event)
-    ECformation <- kEC_formation * (1 + ECact_ECprolif_Emax * ECact / (ECact_ECprolif_EC50 + ECact) *
-      (1 - PI3Ka_EC_prolif_Emax * (1 - PI3Ka_act) / (PI3Ka_EC_prolif_EC50 + (1 - PI3Ka_act)) -
-        PI3Kb_EC_prolif_Emax * (1 - PI3Kb_act) / (PI3Kb_EC_prolif_EC50 + (1 - PI3Kb_act))))
-    EChealthy_apoptosis <- Epi_quies_apoptosis_rate_k * EChealthy *
-      (1 - PI3Ka_ECquies_apop_Imax * PI3Ka_act / (PI3Ka_ECquies_apop_IC50 + PI3Ka_act))
-    ECact_apoptosis <- Epi_act_apoptosis_rate_k * ECact *
-      (1 - PI3Ka_ECact_apop_Imax * PI3Ka_act / (PI3Ka_ECact_apop_IC50 + PI3Ka_act))
+    APC_recruitment <- apc_recruitment_rate_k * APC_circ *
+      (1 + teffck_apc_recruit_emax * T_Eff_CKs / (teffck_apc_recruit_ec50 + T_Eff_CKs) +
+        infck_apc_recruit_emax * Inf_CKs / (infck_apc_recruit_ec50 + Inf_CKs)) *
+      (1 + pi3kg_apc_recruit_emax * PI3Kg_act_circ / (pi3kg_apc_recruit_ec50 + PI3Kg_act_circ))
+    T_cell_recruitment <- tquies_recruitment_rate_k * T_quies_circ *
+      (1 + teffck_tquies_recruit_emax * T_Eff_CKs / (teffck_tquies_recruit_ec50 + T_Eff_CKs) +
+        infck_tquies_recruit_emax * Inf_CKs / (infck_tquies_recruit_ec50 + Inf_CKs)) *
+      (1 + pi3kg_tquies_recruit_emax * PI3Kg_act_circ / (pi3kg_tquies_recruit_ec50 + PI3Kg_act_circ))
+    APC_activation_rate <- apc_activation_rate_k * APC_inact *
+      (1 + infck_apc_act_emax * Inf_CKs / (infck_apc_act_ec50 + Inf_CKs)) *
+      (1 - treg_apc_act_imax * Treg_act / (treg_apc_act_ic50 + Treg_act)) *
+      (1 - eq_apc_act_imax * Epithelial_Quality^eq_apc_act_nh /
+        (eq_apc_act_ic50^eq_apc_act_nh + Epithelial_Quality^eq_apc_act_nh))
+    IL10_production_rate <- treg_il10_prod_rate_k * Treg_act + apcact_il10_prod_rate_k * APC_act *
+      (1 + pi3kd_apcil10_prod_rate_emax * PI3Kd_act / (pi3kd_apcil10_prod_rate_ec50 + PI3Kd_act))
+    IL12_production_rate <- apcact_il12_prod_rate_k * APC_act *
+      (1 - pi3kd_apcil12_prod_rate_imax * PI3Kd_act / (pi3kd_apcil12_prod_rate_ic50 + PI3Kd_act))
+    T_Eff_activation_rate <- t_eff_act_rate_k * T_Eff_inact *
+      (1 + apc_teff_act_emax * apc_ratio / (1 / teff_per_apc_activation + apc_ratio)) *
+      (1 + teffck_teff_activation_emax * T_Eff_CKs / (teffck_teff_activation_ec50 + T_Eff_CKs) +
+        infck_teff_activation_emax * Inf_CKs / (infck_teff_activation_ec50 + Inf_CKs)) *
+      (1 + pi3kg_teff_activation_emax * PI3Kg_act / (pi3kg_teff_activation_ec50 + PI3Kg_act)) *
+      (1 + pi3kd_teff_activation_emax * PI3Kd_act / (pi3kd_teff_activation_ec50 + PI3Kd_act)) *
+      (1 - treg_teff_act_imax * (Treg_act / T_Eff_inact) / (treg_teff_act_ic50 + Treg_act / T_Eff_inact))
+    Treg_activation_rate <- treg_act_rate_k * Treg_inact *
+      (1 + apc_treg_act_emax * apc_ratio / (1 / treg_per_apc_activation + apc_ratio)) *
+      (1 + il10_treg_activation_emax * IL_10 / (il10_treg_activation_ec50 + IL_10)) *
+      (1 + pi3kd_treg_activation_emax * PI3Kd_act / (pi3kd_treg_activation_ec50 + PI3Kd_act)) *
+      (1 + pi3kg_treg_activation_emax * PI3Kg_act / (pi3kg_treg_activation_ec50 + PI3Kg_act))
+    T_Eff_proliferation_rate <- t_eff_prolif_rate_k * T_Eff_inact *
+      (1 + apc_teff_prolif_emax * apc_ratio / (1 / teff_per_apc_prolif + apc_ratio)) *
+      (1 + teffck_teff_prolif_emax * T_Eff_CKs / (teffck_teff_prolif_ec50 + T_Eff_CKs) +
+        infck_teff_prolif_emax * Inf_CKs / (infck_teff_prolif_ec50 + Inf_CKs)) *
+      (1 + pi3kg_teff_prolif_emax * PI3Kg_act / (pi3kg_teff_prolif_ec50 + PI3Kg_act)) *
+      (1 + pi3kd_teff_prolif_emax * PI3Kd_act / (pi3kd_teff_prolif_ec50 + PI3Kd_act)) *
+      (1 - treg_teff_prolif_imax * (Treg_act / T_Eff_inact) / (treg_teff_prolif_ic50 + Treg_act / T_Eff_inact))
+    T_Eff_differentiation_rate <- t_eff_diff_rate_k * T_quies *
+      (1 + apc_teff_diff_emax * apc_ratio / (1 / tquies_per_apc_diff + apc_ratio)) *
+      (1 + pi3kg_teff_diff_emax * PI3Kg_act / (pi3kg_teff_diff_ec50 + PI3Kg_act) +
+        pi3kd_teff_diff_emax * PI3Kd_act / (pi3kd_teff_diff_ec50 + PI3Kd_act) +
+        il12_teff_diff_emax * IL_12 / (il12_teff_diff_ec50 + IL_12)) *
+      (1 - il10_teff_diff_imax * IL_10 / (il10_teff_diff_ic50 + IL_10))
+    Treg_differentiation_rate <- treg_diff_rate_k * T_quies *
+      (1 + apc_treg_diff_emax * apc_ratio / (1 / tquies_per_apc_diff + apc_ratio)) *
+      (1 + il10_treg_diff_emax * IL_10 / (il10_treg_diff_ec50 + IL_10)) *
+      (1 + pi3kg_treg_diff_emax * PI3Kg_act / (pi3kg_treg_diff_ec50 + PI3Kg_act)) *
+      (1 + pi3kd_treg_diff_emax * PI3Kd_act / (pi3kd_treg_diff_ec50 + PI3Kd_act)) *
+      (1 - il12_treg_diff_imax * IL_12 / (il12_treg_diff_ic50 + IL_12))
+    Treg_proliferation_rate <- treg_prolif_rate_k * Treg_inact *
+      (1 + apc_treg_prolif_emax * apc_ratio / (1 / treg_per_apc_prolif + apc_ratio)) *
+      (1 + il10_treg_prolif_emax * IL_10 / (il10_treg_prolif_ec50 + IL_10)) *
+      (1 + pi3kg_treg_prolif_emax * PI3Kg_act / (pi3kg_treg_prolif_ec50 + PI3Kg_act)) *
+      (1 + pi3kd_treg_prolif_emax * PI3Kd_act / (pi3kd_treg_prolif_ec50 + PI3Kd_act))
+    nTreg_recruitment_rate <- ntreg_recruitment_rate_k * nTreg_circ *
+      (1 + teffck_ntreg_recruit_emax * T_Eff_CKs / (teffck_ntreg_recruit_ec50 + T_Eff_CKs) +
+        infck_ntreg_recruit_emax * Inf_CKs / (infck_ntreg_recruit_ec50 + Inf_CKs)) *
+      (1 + pi3kg_ntreg_recruit_emax * PI3Kg_act_circ / (pi3kg_ntreg_recruit_ec50 + PI3Kg_act_circ))
+    nTreg_production_rate <- ntreg_production_rate_k *
+      (1 + pi3kd_ntreg_prod_emax * PI3Kd_act_circ / (pi3kd_ntreg_prod_ec50 + PI3Kd_act_circ))
+    Neutro_recruitment_rate <- neutro_recruitment_rate_k * Neutro_circ *
+      (1 + teffck_neutro_recruit_emax * T_Eff_CKs / (teffck_neutro_recruit_ec50 + T_Eff_CKs) +
+        infck_neutro_recruit_emax * Inf_CKs^infck_neutro_recruit_nh /
+          (infck_neutro_recruit_ec50^infck_neutro_recruit_nh + Inf_CKs^infck_neutro_recruit_nh)) *
+      (1 + pi3kg_neutro_recruit_emax * PI3Kg_act_circ / (pi3kg_neutro_recruit_ec50 + PI3Kg_act_circ))
+    Inf_CK_production_rate <- apcinfck_prod_rate_k * APC_act + neutroinfck_prod_rate_k * Neutrophils
+    ECactivation <- kec_activation * EChealthy *
+      (1 + teffck_ec_act_emax * T_Eff_CKs / (teffck_ec_act_diff_ec50 + T_Eff_CKs) +
+        infck_ec_act_emax * Inf_CKs / (infck_ec_act_ec50 + Inf_CKs) +
+        neutro_ec_act_emax * Neutrophils / (neutro_ec_act_ec50 + Neutrophils) + Activating_Event)
+    ECformation <- kec_formation * (1 + ecact_ecprolif_emax * ECact / (ecact_ecprolif_ec50 + ECact) *
+      (1 - pi3ka_ec_prolif_emax * (1 - PI3Ka_act) / (pi3ka_ec_prolif_ec50 + (1 - PI3Ka_act)) -
+        pi3kb_ec_prolif_emax * (1 - PI3Kb_act) / (pi3kb_ec_prolif_ec50 + (1 - PI3Kb_act))))
+    EChealthy_apoptosis <- epi_quies_apoptosis_rate_k * EChealthy *
+      (1 - pi3ka_ecquies_apop_imax * PI3Ka_act / (pi3ka_ecquies_apop_ic50 + PI3Ka_act))
+    ECact_apoptosis <- epi_act_apoptosis_rate_k * ECact *
+      (1 - pi3ka_ecact_apop_imax * PI3Ka_act / (pi3ka_ecact_apop_ic50 + PI3Ka_act))
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * fdepot * depot - cl / vc * central - (q / vc * central - q / vp * peripheral1)
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(T_Eff_act) <- T_Eff_activation_rate - TEffAct_clearance_rate_k * T_Eff_act
-    d/dt(APC_act) <- APC_activation_rate - APCact_clearance_rate_k * APC_act
-    d/dt(Treg_act) <- Treg_activation_rate - TRegAct_clearance_rate_k * Treg_act
-    d/dt(APC_inact) <- APC_recruitment - APC_activation_rate - APCinact_clearance_rate_k * APC_inact
-    d/dt(IL_12) <- IL12_production_rate - IL_12_clearance_rate_k * IL_12
-    d/dt(IL_10) <- IL10_production_rate - IL_10_clearance_rate_k * IL_10
+    d/dt(T_Eff_act) <- T_Eff_activation_rate - teffact_clearance_rate_k * T_Eff_act
+    d/dt(APC_act) <- APC_activation_rate - apcact_clearance_rate_k * APC_act
+    d/dt(Treg_act) <- Treg_activation_rate - tregact_clearance_rate_k * Treg_act
+    d/dt(APC_inact) <- APC_recruitment - APC_activation_rate - apcinact_clearance_rate_k * APC_inact
+    d/dt(IL_12) <- IL12_production_rate - il_12_clearance_rate_k * IL_12
+    d/dt(IL_10) <- IL10_production_rate - il_10_clearance_rate_k * IL_10
     d/dt(T_Eff_inact) <- -T_Eff_activation_rate + T_Eff_proliferation_rate + T_Eff_differentiation_rate -
-      TEffInact_clearance_rate_k * T_Eff_inact
-    d/dt(Treg_inact) <- -Treg_activation_rate + Treg_differentiation_rate - TRegInact_clearance_rate_k * Treg_inact +
+      teffinact_clearance_rate_k * T_Eff_inact
+    d/dt(Treg_inact) <- -Treg_activation_rate + Treg_differentiation_rate - treginact_clearance_rate_k * Treg_inact +
       Treg_proliferation_rate + nTreg_recruitment_rate
-    d/dt(T_Eff_CKs) <- TEffCK_prod_rate_k * T_Eff_act - T_eff_CK_clear_rate_k * T_Eff_CKs
+    d/dt(T_Eff_CKs) <- teffck_prod_rate_k * T_Eff_act - t_eff_ck_clear_rate_k * T_Eff_CKs
     d/dt(T_quies) <- T_cell_recruitment - T_Eff_differentiation_rate - Treg_differentiation_rate -
-      Tquies_clearance_rate_k * T_quies
-    d/dt(Inf_CKs) <- Inf_CK_production_rate - Inf_CK_clearance_rate_k * Inf_CKs
-    d/dt(Activating_Event) <- -Act_event_clear_rate_k * Activating_Event
-    d/dt(Neutrophils) <- Neutro_recruitment_rate - Neutro_clearance_rate_k * Neutrophils
+      tquies_clearance_rate_k * T_quies
+    d/dt(Inf_CKs) <- Inf_CK_production_rate - inf_ck_clearance_rate_k * Inf_CKs
+    d/dt(Activating_Event) <- -act_event_clear_rate_k * Activating_Event
+    d/dt(Neutrophils) <- Neutro_recruitment_rate - neutro_clearance_rate_k * Neutrophils
     d/dt(PI3K_Inh_Tissue_AUC) <- Cmucosa
     d/dt(EChealthy) <- -ECactivation + ECformation - EChealthy_apoptosis
     d/dt(ECact) <- ECactivation - ECact_apoptosis
     d/dt(RISK) <- GI_Risk_Score * k_healing - k_healing * RISK * (GI_Risk_Score < threshold)
-    d/dt(nTreg_circ) <- -nTreg_recruitment_rate + nTreg_production_rate - nTreg_circ_clearance_rate_k * nTreg_circ
+    d/dt(nTreg_circ) <- -nTreg_recruitment_rate + nTreg_production_rate - ntreg_circ_clearance_rate_k * nTreg_circ
 
     alag(depot) <- tlag
     dur(depot) <- d1
-    alag(Activating_Event) <- Epi_act_event_lag
-    dur(Activating_Event) <- Epi_act_event_dur
+    alag(Activating_Event) <- epi_act_event_lag
+    dur(Activating_Event) <- epi_act_event_dur
 
     # Drug-free steady state of the baseline virtual patient. The deposit
     # starts from Table S1 densities with no epithelium (EChealthy =

@@ -160,23 +160,23 @@ Marcantonio_2022_trastuzumab <- function() {
 
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")   # Assess default
-    lkclearAb <- fixed(log(log(2) / 25));          label("First-order trastuzumab elimination rate constant; from t1/2 = 25 days (1/day)")     # Marcantonio 2022 Table S7 Drug Half Life (Quartino 2019 popPK)
+    lkclearab <- fixed(log(log(2) / 25));          label("First-order trastuzumab elimination rate constant; from t1/2 = 25 days (1/day)")     # Marcantonio 2022 Table S7 Drug Half Life (Quartino 2019 popPK)
     kd_drug   <- fixed(0.1);                       label("Trastuzumab-HER2 equilibrium dissociation constant (nM)")                             # Marcantonio 2022 Table S7 Trastuzumab KD (Li 2013, Troise 2008)
     valency   <- fixed(2);                         label("Effective drug valency for HER2 binding (unitless)")                              # Marcantonio 2022 Table S7 Drug Valency (assumed mAb)
 
-    R1_conc_c    <- fixed(3.60e-4);                label("HER2 membrane receptor concentration in central compartment (nM)")                    # Marcantonio 2022 Table S7 HER2 expression central (You 2008, Suzuki 2015; bottom-up)
-    R1_conc_p    <- fixed(5.89e-2);                label("HER2 membrane receptor concentration in peripheral compartment (nM)")                 # Marcantonio 2022 Table S7 HER2 expression peripheral (Li 2019, Onsum 2013, Ruiz 2018; bottom-up)
-    S1_conc_c    <- fixed(7);                      label("Soluble shed HER2 concentration in central compartment (nM)")                          # Marcantonio 2022 Table S7 soluble HER2 receptor expression central (Baselga 2001)
-    S1_conc_p    <- fixed(7);                      label("Soluble shed HER2 concentration in peripheral compartment (nM)")                       # Marcantonio 2022 Table S7 soluble HER2 receptor expression peripheral (assumed equal to central)
+    r1_conc_c    <- fixed(3.60e-4);                label("HER2 membrane receptor concentration in central compartment (nM)")                    # Marcantonio 2022 Table S7 HER2 expression central (You 2008, Suzuki 2015; bottom-up)
+    r1_conc_p    <- fixed(5.89e-2);                label("HER2 membrane receptor concentration in peripheral compartment (nM)")                 # Marcantonio 2022 Table S7 HER2 expression peripheral (Li 2019, Onsum 2013, Ruiz 2018; bottom-up)
+    s1_conc_c    <- fixed(7);                      label("Soluble shed HER2 concentration in central compartment (nM)")                          # Marcantonio 2022 Table S7 soluble HER2 receptor expression central (Baselga 2001)
+    s1_conc_p    <- fixed(7);                      label("Soluble shed HER2 concentration in peripheral compartment (nM)")                       # Marcantonio 2022 Table S7 soluble HER2 receptor expression peripheral (assumed equal to central)
 
-    lkclearR1    <- fixed(log(log(2) / (24 / 24)));    label("First-order HER2 membrane elimination rate constant; from t1/2 = 24 hr (1/day)")   # Marcantonio 2022 Table S7 HER2 receptor half-life (Pereira 2018 in vitro)
-    lkclearS1    <- fixed(log(log(2) / (1 / 24)));     label("First-order soluble HER2 elimination rate constant; from t1/2 = 1 hr (1/day)")     # Marcantonio 2022 Table S7 soluble HER2 half-life (Betts 2020, Li 2014 PBPK estimates)
+    lkclearr1    <- fixed(log(log(2) / (24 / 24)));    label("First-order HER2 membrane elimination rate constant; from t1/2 = 24 hr (1/day)")   # Marcantonio 2022 Table S7 HER2 receptor half-life (Pereira 2018 in vitro)
+    lkclears1    <- fixed(log(log(2) / (1 / 24)));     label("First-order soluble HER2 elimination rate constant; from t1/2 = 1 hr (1/day)")     # Marcantonio 2022 Table S7 soluble HER2 half-life (Betts 2020, Li 2014 PBPK estimates)
 
     Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                        # Marcantonio 2022 Table S7 Central compartment volume (plasma volume; Shah 2012)
     Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                     # Marcantonio 2022 Table S7 Peripheral compartment volume (interstitial peripheral tissues; Shah 2012)
-    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (h)")                                        # Marcantonio 2022 JSON Tdist_Ab_hr_peripheral = 35 hr (typical mAb; Betts 2018)
-    Pdist_Ab    <- fixed(0.190625);                label("Drug partition coefficient; peripheral vs central (unitless)")                          # Marcantonio 2022 JSON Pdist_Ab_peripheral = 0.190625 (typical mAb; Betts 2018)
-    Tdist_S1_hr <- fixed(30);                      label("Soluble receptor distribution half-life to peripheral (h)")                            # Marcantonio 2022 JSON Tdist_S1_hr_peripheral = 30 hr
+    tdist_ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (h)")                                        # Marcantonio 2022 JSON Tdist_Ab_hr_peripheral = 35 hr (typical mAb; Betts 2018)
+    pdist_ab    <- fixed(0.190625);                label("Drug partition coefficient; peripheral vs central (unitless)")                          # Marcantonio 2022 JSON Pdist_Ab_peripheral = 0.190625 (typical mAb; Betts 2018)
+    tdist_s1_hr <- fixed(30);                      label("Soluble receptor distribution half-life to peripheral (h)")                            # Marcantonio 2022 JSON Tdist_S1_hr_peripheral = 30 hr
 
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                    # Assess default (0.001 nM-1 s-1)
 
@@ -185,33 +185,33 @@ Marcantonio_2022_trastuzumab <- function() {
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearAb)
-    kclearR1   <- exp(lkclearR1)
-    kclearS1   <- exp(lkclearS1)
+    kclearAb   <- exp(lkclearab)
+    kclearR1   <- exp(lkclearr1)
+    kclearS1   <- exp(lkclears1)
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon
     koffAb     <- kon * kd_drug
 
     # Drug distribution rate constants (Assess run file relationships block).
     # Tdist in HOURS -> convert to DAYS.
-    Tdist_Ab_d <- Tdist_Ab_hr / 24
-    kout_Ab    <- (log(2) / Tdist_Ab_d) * Pdist_Ab / (Pdist_Ab + Vc / Vp)
-    kin_Ab     <- (log(2) / Tdist_Ab_d) / (1 + Pdist_Ab * Vp / Vc)
+    Tdist_Ab_d <- tdist_ab_hr / 24
+    kout_Ab    <- (log(2) / Tdist_Ab_d) * pdist_ab / (pdist_ab + Vc / Vp)
+    kin_Ab     <- (log(2) / Tdist_Ab_d) / (1 + pdist_ab * Vp / Vc)
 
     # Soluble-receptor distribution assumes symmetric partition (Pdist_S1 = 1).
-    Tdist_S1_d <- Tdist_S1_hr / 24
+    Tdist_S1_d <- tdist_s1_hr / 24
     QS1        <- log(2) / Tdist_S1_d
-    Pdist_S1   <- S1_conc_p / (S1_conc_c + 1e-16)
+    Pdist_S1   <- s1_conc_p / (s1_conc_c + 1e-16)
     kout_S1    <- QS1 * Pdist_S1 / (Pdist_S1 + Vc / Vp)
     kin_S1     <- QS1 / (1 + Pdist_S1 * Vp / Vc)
 
     # Baseline (steady-state) values -- no ligand-receptor complex since L1
     # concentration is effectively zero for trastuzumab HER2 (no explicit
     # endogenous ligand modeled).
-    total_R1_c <- R1_conc_c * Vc
-    total_R1_p <- R1_conc_p * Vp
-    S1_0_c     <- S1_conc_c * Vc
-    S1_0_p     <- S1_conc_p * Vp
+    total_R1_c <- r1_conc_c * Vc
+    total_R1_p <- r1_conc_p * Vp
+    S1_0_c     <- s1_conc_c * Vc
+    S1_0_p     <- s1_conc_p * Vp
 
     # Shedding rate constants: at SS, R1 loss to S1 balances S1 clearance.
     kshed_R1_c <- kclearS1 * S1_0_c / total_R1_c

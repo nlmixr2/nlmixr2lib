@@ -99,10 +99,10 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
     # Simeoni tumor-growth-inhibition parameters (Table 1 'Mice PKPD TGI
     # Model', final model with imputation of values below 1 mm^3).
     # ---------------------------------------------------------------------
-    ltumorExpGrowth <- log(0.00708); label("Exponential tumor growth rate kg (1/h)") # Table 1 Mice PKPD TGI: kg = 0.00708 1/h
-    ltumorLinGrowth <- log(70.0); label("Linear tumor growth rate kgl (mm^3/h)") # Table 1 Mice PKPD TGI: kgl = 70.0 mm3/h
-    ldrugSlope <- log(3.22e-5); label("Slope of the linear PAA kill effect slp (L/IU/h)") # Table 1 Mice PKPD TGI: slp = 3.22 x 10^-5 L/IU/h
-    ldamageTransit <- log(1 / 41.1); label("Transit rate through the dying-cell stages 1/tau (1/h)") # Table 1 Mice PKPD TGI: tau = 41.1 h
+    ltumorexpgrowth <- log(0.00708); label("Exponential tumor growth rate kg (1/h)") # Table 1 Mice PKPD TGI: kg = 0.00708 1/h
+    ltumorlingrowth <- log(70.0); label("Linear tumor growth rate kgl (mm^3/h)") # Table 1 Mice PKPD TGI: kgl = 70.0 mm3/h
+    ldrugslope <- log(3.22e-5); label("Slope of the linear PAA kill effect slp (L/IU/h)") # Table 1 Mice PKPD TGI: slp = 3.22 x 10^-5 L/IU/h
+    ldamagetransit <- log(1 / 41.1); label("Transit rate through the dying-cell stages 1/tau (1/h)") # Table 1 Mice PKPD TGI: tau = 41.1 h
     lrbase_tumor <- log(152); label("Tumor volume at time zero W0 (mm^3)") # Table 1 Mice PKPD TGI: W0 = 152 mm3
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 1 Mice PKPD TGI: psi = 20 FIX
 
@@ -111,8 +111,8 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
     etalvc ~ fixed(0.00585225) # Table 1 Mice PK: IIV SD V = 0.0765
     etalvmax ~ fixed(0.026896) # Table 1 Mice PK: IIV SD Vm = 0.164
     etalkm ~ fixed(0.00390625) # Table 1 Mice PK: IIV SD Km = 0.0625
-    etaltumorExpGrowth ~ 0.050176 # Table 1 Mice PKPD TGI: IIV SD kg = 0.224
-    etaldrugSlope ~ 0.128881 # Table 1 Mice PKPD TGI: IIV SD slp = 0.359
+    etaltumorexpgrowth ~ 0.050176 # Table 1 Mice PKPD TGI: IIV SD kg = 0.224
+    etaldrugslope ~ 0.128881 # Table 1 Mice PKPD TGI: IIV SD slp = 0.359
     etalrbase_tumor ~ 0.012996 # Table 1 Mice PKPD TGI: IIV SD W0 = 0.114
 
     # Residual error. The PAA model's proportional residual error is named in
@@ -132,10 +132,10 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
     # absence of drug and can only fall below 1 while PAA is present.
     kin <- kout
 
-    tumorExpGrowth <- exp(ltumorExpGrowth + etaltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    drugSlope <- exp(ldrugSlope + etaldrugSlope)
-    damageTransit <- exp(ldamageTransit)
+    tumorExpGrowth <- exp(ltumorexpgrowth + etaltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
+    drugSlope <- exp(ldrugslope + etaldrugslope)
+    damageTransit <- exp(ldamagetransit)
     rbase_tumor <- exp(lrbase_tumor + etalrbase_tumor)
 
     # PAA (IU/L) = amount (IU/kg) / V (L/kg)

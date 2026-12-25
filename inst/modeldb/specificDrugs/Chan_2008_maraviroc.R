@@ -85,8 +85,8 @@ Chan_2008_maraviroc <- function() {
     # Dose / food effect coefficients on absorption
     qka          <- 0.173   ; label("Dose-power exponent on ka in Chan 2008 Eq 5 (unitless)")                           # Chan 2008 Table 4: theta_ka (dose exp) = 0.173 (RSE 22.9%)
     thetaka1     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
-    thetaABSEmax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
-    thetaED50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
+    thetaabsemax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
+    thetaed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
 
     # Race covariate effects (multiplicative-exponential: PARAM_i = PARAM_typ * exp(theta * RACE_ASIAN));
     # age covariate effect (power form: CL_ic = CL_ic_typ * (AGE / 30)^e_age_q).
@@ -163,8 +163,8 @@ Chan_2008_maraviroc <- function() {
     # ---- Dose-dependent F_ABS with food effects on ABSEmax and ED50 (Eqs 4, 7, 8) ----
     ed50_typ    <- exp(led50 + etaled50)
     hill        <- exp(lhill)
-    absemax_eff <- absemax * exp(thetaABSEmax * FED)
-    ed50_eff    <- ed50_typ * exp(thetaED50 * FED)
+    absemax_eff <- absemax * exp(thetaabsemax * FED)
+    ed50_eff    <- ed50_typ * exp(thetaed50 * FED)
     fabs        <- absemax_eff * DOSE^hill / (ed50_eff^hill + DOSE^hill)
 
     # ---- Total bioavailability F = F_HEP * F_ABS (Chan 2008 Eq 1) ----

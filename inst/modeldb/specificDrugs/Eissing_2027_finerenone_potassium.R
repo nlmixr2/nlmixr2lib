@@ -165,13 +165,13 @@ Eissing_2027_finerenone_potassium <- function() {
 
     # Serum potassium indirect-response model: final Supplementary Table S2
     # estimates (NOT the interim control-stream initials).
-    lbaseK <- log(4.37); label("Typical baseline serum potassium (mmol/L)") # Table S2 'BSL (mmol/L)' = 4.37; code TH2
+    lbasek <- log(4.37); label("Typical baseline serum potassium (mmol/L)") # Table S2 'BSL (mmol/L)' = 4.37; code TH2
     lkin <- log(0.0153); label("Zero-order serum potassium production rate kin (mmol/L/h)") # Table S2 'kin (mmol/L/hr)' = 0.0153; code TH3
     lemax <- log(0.0715); label("Maximum fractional drug effect Emax on kout (fraction)") # Table S2 'Emax' = 0.0715; code TH4
     lec50 <- log(0.471); label("EC50 of finerenone AUCss on kout (mg*h/L)") # Table S2 'EC50 (mg*hr/L)' = 0.471; code TH5
     lhill <- fixed(log(1)); label("Hill coefficient on AUCss (unitless)") # Table S2 'HILL of AUC effect on kout' = 1 FIX; code TH6
 
-    bxpar_baseK <- -1.70; label("Box-Cox shape parameter on the exponential IIV of baseline K (unitless)") # Table S2 'Shape parameter Box-Cox transformation exponential IIV on BSL' = -1.70; code TH9
+    bxpar_basek <- -1.70; label("Box-Cox shape parameter on the exponential IIV of baseline K (unitless)") # Table S2 'Shape parameter Box-Cox transformation exponential IIV on BSL' = -1.70; code TH9
 
     # Disease-progression slopes are carried on the natural scale (the placebo
     # slope is exactly zero and the active slope is negative, so neither can be
@@ -202,7 +202,7 @@ Eissing_2027_finerenone_potassium <- function() {
     jap_resvar_pct <- fixed(90.1); label("Percent of the proportional residual variance in Japanese subjects (%)") # Table S2 'Relative sigma with Japanese ethnicity (%)' = 90.1; code TH15
 
     # Inter-individual variability (2x2 block on baseline and Emax)
-    etalbaseK + etalemax ~ c(
+    etalbasek + etalemax ~ c(
       0.00559,
       -0.0351, 1.09
     ) # Table S2 'omega^2 BSL (exponential)' = 0.00559; 'omega BSL x Emax (proportional)' cov = -0.0351; 'omega^2 Emax (proportional)' = 1.09
@@ -225,7 +225,7 @@ Eissing_2027_finerenone_potassium <- function() {
     # TimeHFBSL carries the effect only when a HF event occurred <= 270 days
     # before randomization (sentinel value above the band = no event = ref).
     timehf_baseK <- 1 + e_timehf_baseK * (T_LAST_HF <= 270)
-    baseK_typ <- exp(lbaseK) *
+    baseK_typ <- exp(lbasek) *
       (CRCL_BASE / ref_egfr)^e_egfr_baseK *
       (1 + RACE_JAPANESE * e_jap_baseK_pct / 100) *
       (1 + DIS_AF * e_af_baseK) *
@@ -237,7 +237,7 @@ Eissing_2027_finerenone_potassium <- function() {
       timehf_baseK
 
     # Box-Cox-transformed individual baseline (NONMEM ETATR / BSL).
-    etatr <- (exp(etalbaseK)^bxpar_baseK - 1) / bxpar_baseK
+    etatr <- (exp(etalbasek)^bxpar_basek - 1) / bxpar_basek
     baseK <- baseK_typ * exp(etatr)
 
     kin <- exp(lkin)

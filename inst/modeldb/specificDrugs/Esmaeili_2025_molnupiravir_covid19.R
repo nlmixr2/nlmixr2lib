@@ -215,9 +215,9 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table S4: 1/k = 1/4 day, k = 4 /day (Ke et al.)
     lc <- fixed(log(15))
     label("Virion clearance rate c = gamma (1/day)") # Table S4: gamma = 15 /day (Goyal et al.)
-    Vzero <- fixed(97)
+    vzero <- fixed(97)
     label("Initial viral inoculum at infection (copies/mL)") # Table S4: V0 = 97 copies/mL (fixed)
-    T0 <- fixed(1e7)
+    t0 <- fixed(1e7)
     label("Initial number of susceptible target cells (cells/mL)") # Table S4: S0 = 1e7 cells (Ortiz et al.)
 
     # --- Molnupiravir PK, fixed from the phase I population fit (Supplemental
@@ -337,8 +337,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     d/dt(virus_mut) <- prodon * eps * pit * infected - c * virus_mut
 
     # Initial conditions at infection (t = 0): susceptible pool and inoculum
-    target(0) <- T0
-    virus(0) <- Vzero
+    target(0) <- t0
+    virus(0) <- vzero
 
     # Days since symptom onset, for plotting against trial time
     tsymptom <- t - tzero

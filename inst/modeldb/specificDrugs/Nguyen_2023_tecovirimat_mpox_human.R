@@ -154,14 +154,14 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     hill <- fixed(1); label("Hill coefficient of the tecovirimat effect (unitless)") # Materials and methods 'Assumptions on parameter values': h fixed to 1
 
     # Human lesion viral dynamics -- Table 1, human block (N = 54).
-    lR0 <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
+    lr0 <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
     lpmut0 <- log(1.32e6); label("Product p x mu x T0 of production rate, infectious proportion and target cells (copies/day)") # Table 1 'pmuT0 (copies/mL/day)' = 1.32 x 10^6 (RSE 72%); per lesion, see vignette
     ldelta <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
     lk <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
     lc <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     mu <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
-    T0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
-    I10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
+    t0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
+    i10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
     vlesion <- fixed(0.5); label("Skin-lesion distribution volume (mL)") # Materials and methods 'Model building and parameter estimation': volume approximately 0.5 mL; S7 Fig reference model
 
     # Inter-individual variability. Tecovirimat PK: S2 Table human 'IIV (%)'
@@ -174,7 +174,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     etalvc ~ 0.0784 # S2 Table human 'Vc/F' IIV = 28%; 0.28^2
     etalq ~ 0.2916 # S2 Table human 'Q/F' IIV = 54%; 0.54^2
     etalvp ~ 0.2916 # S2 Table human 'Vp/F' IIV = 54%; 0.54^2
-    etalR0 ~ 0.0484 # Table 1 'omega R0' = 0.22; 0.22^2
+    etalr0 ~ 0.0484 # Table 1 'omega R0' = 0.22; 0.22^2
     etalpmut0 ~ 0.3249 # Table 1 'omega p' = 0.57; 0.57^2
     etaldelta ~ 0.09 # Table 1 'omega delta' = 0.30; 0.30^2
     etalke0 ~ 0.5476 # S1 Table 'omega ke0' = 0.74 (NHP), carried into the human projections (reproduces the S1 Data, Data B, efficacy interval); 0.74^2
@@ -204,13 +204,13 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
 
     # Viral dynamics. beta follows from R0 = beta * p * T0 * mu / (c * delta)
     # (Materials and methods, Equation 1 block).
-    R0 <- exp(lR0 + etalR0)
+    R0 <- exp(lr0 + etalr0)
     pmut0 <- exp(lpmut0 + etalpmut0)
     delta <- exp(ldelta + etaldelta)
     k <- exp(lk)
     c <- exp(lc)
-    p <- pmut0 / (mu * T0)
-    beta <- R0 * c * delta / (p * T0 * mu)
+    p <- pmut0 / (mu * t0)
+    beta <- R0 * c * delta / (p * t0 * mu)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -231,8 +231,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     d/dt(infected) <- k * eclipse - delta * infected
     d/dt(virus) <- mu * p * (1 - eps) * infected - c * virus
     d/dt(virus_ni) <- (1 - mu) * p * (1 - eps) * infected - c * virus_ni
-    target(0) <- T0
-    eclipse(0) <- I10
+    target(0) <- t0
+    eclipse(0) <- i10
 
     # Total (infectious + non-infectious) lesion viral load in copies/mL. The
     # 1e-5 copies/mL floor keeps the log finite at infection and matches the

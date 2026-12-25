@@ -224,7 +224,7 @@ grid84 <- seq(0, 84, by = 0.5)
 ev1 <- rxode2::add.sampling(
   rxode2::et(amt = dose10, time = 0, cmt = "q_V_C_aPDL1cc"), grid84
 )
-cons <- solv(ev1, inits = inits, params = c(k_cl_aPDL1 = 0, k_cln_aPDL1 = 0))
+cons <- solv(ev1, inits = inits, params = c(k_cl_apdl1 = 0, k_cln_apdl1 = 0))
 free_amt <- rowSums(cons[, as.vector(outer(
   c("V_C", "V_P", "V_T", "V_LN"), FREE,
   function(a, b) paste0("q_", a, "_", b)
@@ -329,7 +329,7 @@ s3 <- solv(rxode2::add.sampling(q2w("q_V_C_aPDL1cc"), seq(0, 400, by = 0.5)),
   inits = inits
 )
 s3_nocln <- solv(rxode2::add.sampling(q2w("q_V_C_aPDL1cc"), seq(0, 400, by = 0.5)),
-  inits = inits, params = c(k_cln_aPDL1 = 0)
+  inits = inits, params = c(k_cln_apdl1 = 0)
 )
 digitised <- data.frame(
   state = FREE,
@@ -482,7 +482,7 @@ patient-specific drivers the paper's sensitivity analysis ranks highest
 patients.
 
 ```{r responder}
-p_resp <- c(k_C1_growth = 0.003, r_PDL2C1 = 0.001)
+p_resp <- c(k_c1_growth = 0.003, r_pdl2c1 = 0.001)
 grow_r <- solv(rxode2::et(seq(0, 10000, by = 5)), params = p_resp)
 i_r <- which(grow_r$tumour_diameter >= 3.7)[1]
 inits_r <- unlist(grow_r[i_r, mod$state])

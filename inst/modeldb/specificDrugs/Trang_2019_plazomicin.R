@@ -442,11 +442,11 @@ Trang_2019_plazomicin <- function() {
     # -----------------------------------------------------------------
     addSd <- sqrt(0.0000414)
     label("Additive residual error (mg/L)") # Table 2, sigma-squared 'Additive component' = 0.0000414 (%SEE 51.5); sqrt = 0.006434 mg/L
-    propSdPhase1 <- sqrt(0.0297)
+    propsdphase1 <- sqrt(0.0297)
     label("Proportional residual error, phase 1 studies (fraction)") # Table 2, 'CCV component for phase 1 studies' = 0.0297 (%SEE 8.99); sqrt = 0.1723
-    propSdPhase2 <- sqrt(0.168)
+    propsdphase2 <- sqrt(0.168)
     label("Proportional residual error, phase 2 study (fraction)") # Table 2, 'CCV component for phase 2 studies' = 0.168 (%SEE 14.9); sqrt = 0.4099
-    propSdPhase3 <- sqrt(0.0846)
+    propsdphase3 <- sqrt(0.0846)
     label("Proportional residual error, phase 3 studies (fraction)") # Table 2, 'CCV component for phase 3 studies' = 0.0846 (%SEE 8.78); sqrt = 0.2909
   })
 
@@ -526,9 +526,9 @@ Trang_2019_plazomicin <- function() {
     # 5. Observation and residual error. The proportional component is
     # selected by study phase; phase 1 is the reference stratum.
     Cc <- central / vc
-    propSdSel <- propSdPhase1 * (1 - STUDY_PHASE2 - STUDY_PHASE3) +
-      propSdPhase2 * STUDY_PHASE2 +
-      propSdPhase3 * STUDY_PHASE3
+    propSdSel <- propsdphase1 * (1 - STUDY_PHASE2 - STUDY_PHASE3) +
+      propsdphase2 * STUDY_PHASE2 +
+      propsdphase3 * STUDY_PHASE3
     Cc ~ add(addSd) + prop(propSdSel)
   })
 }

@@ -115,7 +115,7 @@ indiv <- s9 |>
     etalbeta = beta_log - (th[["lbeta"]] + th[["e_influenza_b_beta"]] * INFLUENZA_B),
     etalgamma = gamma_log - (th[["lgamma"]] + th[["e_influenza_b_gamma"]] * INFLUENZA_B),
     etaldelta = delta_log - (th[["ldelta"]] + th[["e_influenza_b_delta"]] * INFLUENZA_B),
-    etalV0 = v0_log - (th[["lV0"]] + th[["e_influenza_b_V0"]] * INFLUENZA_B)
+    etalv0 = v0_log - (th[["lV0"]] + th[["e_influenza_b_V0"]] * INFLUENZA_B)
   )
 table(indiv$virus_type)
 eta_cols <- c("id", "etalbeta", "etalgamma", "etaldelta", "etalV0")
@@ -357,7 +357,7 @@ variance (that would be negative shrinkage), and it is typically smaller.
 
 ```{r omega-reading}
 eta_var <- vapply(indiv[, eta_cols[-1]], var, numeric(1))
-printed <- c(etalbeta = 2.68, etalgamma = 0.0955, etaldelta = 0.411, etalV0 = 1.96)
+printed <- c(etalbeta = 2.68, etalgamma = 0.0955, etaldelta = 0.411, etalv0 = 1.96)
 omega_tab <- data.frame(
   eta = names(printed),
   printed = printed,

@@ -107,7 +107,7 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     lka <- fixed(2.2); label("Log absorption rate constant, Phase II capsule in patients (1/day)") # Model S1 THETA(4) LN(KA) = 2.2 FIXED
     lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
     lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
-    lkdAAG <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
+    lkdaag <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
     e_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
     e_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
     e_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
@@ -141,7 +141,7 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     ka <- exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
     cl_unbound <- exp(lcl + e_age_cl * log(AGE / 60))
     vc <- exp(lvc + e_wt_vc * log(WT / 75))
-    kdAAG <- exp(lkdAAG)
+    kdAAG <- exp(lkdaag)
     F_rel <- exp(FORM_VISMO_PHASEI * (e_form_phaseI_f + e_healthy_f * DIS_HEALTHY))
 
     # Total plasma concentration (uM) from the total amount in mg, and the

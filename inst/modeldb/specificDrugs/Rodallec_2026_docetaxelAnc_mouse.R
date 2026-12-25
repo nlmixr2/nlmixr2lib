@@ -113,16 +113,16 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
 
     # Reduced-Gompertz + Simeoni-resistance PD (Rodallec 2026 Table S3, ANCs).
     lp <- log(0.0565); label("Reduced-Gompertz growth rate beta (1/day)") # Table S3 ANCs: beta = 0.0565 (RSE 6.49%)
-    ldrugSlope <- log(0.256); label("Linear drug potency e0 on tumor nanoparticle amount (1/(day*mg/kg))") # Table S3 ANCs: e0 = 0.256 (RSE 2.88%), no random effect
+    ldrugslope <- log(0.256); label("Linear drug potency e0 on tumor nanoparticle amount (1/(day*mg/kg))") # Table S3 ANCs: e0 = 0.256 (RSE 2.88%), no random effect
     lres <- log(1 / 3.34); label("Resistance decay rate 1/lambda of the drug effect (1/day)") # Table S3 ANCs: lambda = 3.34 day (RSE 98.6%); res = 1 / lambda
     # Reduced-Gompertz ceiling k = log(K / Vinj), fixed from prior
     # experiments (carrying capacity K = 2600 mm^3, injected-cell volume
     # Vinj = 0.08 mm^3; Rodallec 2026 Results / Vaghi 2020).
-    gompCeiling <- fixed(10.4); label("Reduced-Gompertz ceiling k = log(K/Vinj) (unitless)") # Results: k = log(2600/0.08) ~ 10.4, fixed
+    gompceiling <- fixed(10.4); label("Reduced-Gompertz ceiling k = log(K/Vinj) (unitless)") # Results: k = log(2600/0.08) ~ 10.4, fixed
     lvinj <- fixed(log(0.08)); label("Injected-cell volume Vinj, the proliferating-pool initial volume (mm^3)") # Results: Vinj = 0.08 mm^3, fixed
     # Damaged-cell transit rate fixed from the literature (reference [26]),
     # together with its random-effect standard deviation.
-    ldamageTransit <- fixed(log(0.523)); label("Damaged-cell transit rate constant k1 (1/day)") # Results: k1 = 0.523 1/day, fixed from ref [26]
+    ldamagetransit <- fixed(log(0.523)); label("Damaged-cell transit rate constant k1 (1/day)") # Results: k1 = 0.523 1/day, fixed from ref [26]
     t0adm <- fixed(18); label("Day of the first nanoparticle administration t0,adm (day)") # Results: first injection on day 18, fixed
 
     # Between-animal variability: Monolix omega is the random-effect SD, so
@@ -131,7 +131,7 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     etalkc ~ 0.373^2 # Table S2 ANCs: omega k_c = 0.373 (SD)
     etalp ~ 0.0357^2 # Table S3 ANCs: omega beta = 0.0357 (SD)
     etalres ~ 0.0049^2 # Table S3 ANCs: omega lambda = 0.0049 (SD); same variance on 1/lambda
-    etaldamageTransit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
+    etaldamagetransit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
 
     # Proportional residual errors (dimensionless Monolix b parameters).
     propSd_fluor_central <- 0.333; label("Proportional residual error on central fluorescence (fraction)") # Table S2 ANCs: sigma_c = 0.333 (RSE 8.17%)
@@ -144,10 +144,10 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     kc <- exp(lkc + etalkc)
     ke <- exp(lke)
     p <- exp(lp + etalp)
-    drugSlope <- exp(ldrugSlope)
+    drugSlope <- exp(ldrugslope)
     res <- exp(lres + etalres)
     vinj <- exp(lvinj)
-    damageTransit <- exp(ldamageTransit + etaldamageTransit)
+    damageTransit <- exp(ldamagetransit + etaldamagetransit)
 
     # Two-compartment nanoparticle PK in mg/kg docetaxel equivalent
     # (Eqs. 1-2). The dose enters central directly in mg/kg; the paper
@@ -168,7 +168,7 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
     drugEffect <- drugSlope * exp(-res * (t - t0adm) * (t > t0adm)) * tumor_anc * cycling_cells
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     cycling_cells(0) <- vinj
-    d/dt(cycling_cells) <- p * (gompCeiling - log(cycling_cells / vinj)) * cycling_cells - drugEffect
+    d/dt(cycling_cells) <- p * (gompceiling - log(cycling_cells / vinj)) * cycling_cells - drugEffect
     d/dt(damaged_cells1) <- drugEffect - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * (damaged_cells2 - damaged_cells3)

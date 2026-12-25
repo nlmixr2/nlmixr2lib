@@ -217,16 +217,16 @@ Table must reproduce them.
 k_treg <- p_rm[["k_Treg"]]
 cases <- data.frame(
   case = c("Slow", "Medium", "Fast"),
-  k_C1_growth = c(0.005, 0.01, 0.015),
-  k_C_T1 = c(0.7, 1.4, 1.4),
-  k_T1 = c(0.134, 0.27, 0.27),
-  Treg_max = c(9e5, 2e6, 2e6) # cells/mL
+  k_c1_growth = c(0.005, 0.01, 0.015),
+  k_c_t1 = c(0.7, 1.4, 1.4),
+  k_t1 = c(0.134, 0.27, 0.27),
+  treg_max = c(9e5, 2e6, 2e6) # cells/mL
 )
-cases <- mutate(cases, growth_kill = k_C1_growth / k_C_T1, t1_treg = k_T1 / k_treg)
+cases <- mutate(cases, growth_kill = k_c1_growth / k_c_t1, t1_treg = k_t1 / k_treg)
 cases |>
   dplyr::rename(
-    "Case" = case, "k_C1,growth (1/day)" = k_C1_growth, "k_C,T1 (1/day)" = k_C_T1,
-    "k_T1 (1/day)" = k_T1, "Treg,max (cells/mL)" = Treg_max,
+    "Case" = case, "k_C1,growth (1/day)" = k_c1_growth, "k_C,T1 (1/day)" = k_c_t1,
+    "k_T1 (1/day)" = k_t1, "Treg,max (cells/mL)" = treg_max,
     "k_C1,growth / k_C,T1" = growth_kill, "k_T1 / k_Treg" = t1_treg
   ) |>
   knitr::kable(digits = 4, caption = "S2 Table per-case values and the ratios they imply; Table 4 prints 7e-3 / 7e-3 / 1.1e-2 and 0.56 / 1.12 / 1.12.")
@@ -385,8 +385,8 @@ behaviour for each case.
 ```{r cases}
 case_runs <- bind_rows(lapply(seq_len(nrow(cases)), function(i) {
   p <- c(
-    k_C1_growth = cases$k_C1_growth[i], k_C_T1 = cases$k_C_T1[i], k_T1 = cases$k_T1[i],
-    Treg_max = cases$Treg_max[i] * 1000 # cells/mL -> cells/L
+    k_c1_growth = cases$k_c1_growth[i], k_c_t1 = cases$k_c_t1[i], k_t1 = cases$k_t1[i],
+    treg_max = cases$treg_max[i] * 1000 # cells/mL -> cells/L
   )
   mutate(run_case(p, days = 180), case = cases$case[i])
 }))

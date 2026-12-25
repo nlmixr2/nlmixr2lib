@@ -343,7 +343,7 @@ the Dox monotherapy model, so the two files must give the same curve.
 ```{r nested}
 nested <- solve_df(tv$D, combo_events(sor_scale = 0), params = c(
   lcontrib_dox = 0, lcontrib_sorafenib = log(1e-12),
-  ldamageTransit = log(0.130), lrbase_tumor = log(0.0386)
+  ldamagetransit = log(0.130), lrbase_tumor = log(0.0386)
 ))
 nested_diff <- max(abs(vol_at(nested, c(5, 12, 19, 25, 30)) / vol_at(md_dox, c(5, 12, 19, 25, 30)) - 1))
 nested_diff

@@ -61,17 +61,17 @@ Le_2015_lampalizumab <- function() {
     # Le 2015 Table 1.
     # ------------------------------------------------------------------
     lkout  <- log(0.117);          label("Ocular elimination rate constant of unbound drug kout; 80-yr-old male reference (1/day)")    # Le 2015 Table 1, row 1
-    lkoutC <- log(0.135);          label("Ocular elimination rate constant of drug-target complex koutC (1/day)")                       # Le 2015 Table 1, row 2
-    lkinT  <- log(0.364);          label("Ocular target influx/synthesis rate kinT; equivalent to ug/mL/day (mg/L/day)")                # Le 2015 Table 1, row 3 (paper Discussion p.600 also cites 0.32 ug/mL/day; table point estimate 0.364 used)
+    lkoutc <- log(0.135);          label("Ocular elimination rate constant of drug-target complex koutC (1/day)")                       # Le 2015 Table 1, row 2
+    lkin_target  <- log(0.364);          label("Ocular target influx/synthesis rate kinT; equivalent to ug/mL/day (mg/L/day)")                # Le 2015 Table 1, row 3 (paper Discussion p.600 also cites 0.32 ug/mL/day; table point estimate 0.364 used)
     lkA    <- log(2.23);           label("Correction factor kA for drug:target molar weight and assay differences (unitless)")          # Le 2015 Table 1, row 4
-    lVVITR <- log(0.00309);        label("Vitreous humor volume of distribution VVITR; equivalent to 3.09 mL (L)")                       # Le 2015 Table 1, row 5 (3.09 mL)
-    lkoutT <- log(0.27);           label("Ocular degradation/elimination rate constant of target koutT (1/day)")                         # Le 2015 Table 1, row 6
-    lkAQ   <- log(13.0);           label("Vitreous-to-aqueous partition coefficient of drug kAQ (unitless)")                             # Le 2015 Table 1, row 7
+    lvvitr <- log(0.00309);        label("Vitreous humor volume of distribution VVITR; equivalent to 3.09 mL (L)")                       # Le 2015 Table 1, row 5 (3.09 mL)
+    lkoutt <- log(0.27);           label("Ocular degradation/elimination rate constant of target koutT (1/day)")                         # Le 2015 Table 1, row 6
+    lkaq   <- log(13.0);           label("Vitreous-to-aqueous partition coefficient of drug kAQ (unitless)")                             # Le 2015 Table 1, row 7
 
     # ------------------------------------------------------------------
     # Systemic structural parameters.
     # ------------------------------------------------------------------
-    lVc    <- log(2.41);           label("Serum (central) volume of distribution Vc; equivalent to 2410 mL (L)")                          # Le 2015 Table 1, row 8 (2410 mL)
+    lvc    <- log(2.41);           label("Serum (central) volume of distribution Vc; equivalent to 2410 mL (L)")                          # Le 2015 Table 1, row 8 (2410 mL)
     lk     <- log(1.89);           label("Systemic first-order elimination rate constant k; 80-yr-old male reference (1/day)")            # Le 2015 Table 1, row 9
 
     # ------------------------------------------------------------------
@@ -126,13 +126,13 @@ Le_2015_lampalizumab <- function() {
   model({
     # ---- Individual parameters (Le 2015 Methods + Table 1 covariate forms) ----
     kout  <- exp(lkout + etalkout) * (AGE / 80)^e_age_kout
-    koutC <- exp(lkoutC)
-    kinT  <- exp(lkinT)
+    koutC <- exp(lkoutc)
+    kinT  <- exp(lkin_target)
     kA    <- exp(lkA + etalkA)
-    VVITR <- exp(lVVITR)
-    koutT <- exp(lkoutT)
-    kAQ   <- exp(lkAQ)
-    Vc    <- exp(lVc)
+    VVITR <- exp(lvvitr)
+    koutT <- exp(lkoutt)
+    kAQ   <- exp(lkaq)
+    Vc    <- exp(lvc)
     k     <- exp(lk + etalk) * (AGE / 80)^e_age_k * (e_sexf_k^SEXF)
     Kss   <- exp(lkss)
 

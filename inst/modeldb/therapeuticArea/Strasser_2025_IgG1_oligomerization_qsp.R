@@ -183,7 +183,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # ---- Independently measured, held fixed in the HS-AFM fit (Table 1) ----
     # k1 = 1.7 * kon,Fab (an IgG binds its epitope 1.7x faster than its Fab
     # fragment; Table 1 footnote a). kon,Fab at 5% DNP from GCI (Figure 3).
-    kon_Fab <- fixed(0.6e4); label("Fab-antigen association rate constant, 5% DNP (1/(M*s))") # Table 1, 'k1 1.7 = kon,Fab', 5% DNP column = 0.6e4
+    kon_fab <- fixed(0.6e4); label("Fab-antigen association rate constant, 5% DNP (1/(M*s))") # Table 1, 'k1 1.7 = kon,Fab', 5% DNP column = 0.6e4
     km1 <- fixed(2.1e-1); label("Fab-antigen dissociation rate constant k-1 = koff,Fab, 5% DNP (1/s)") # Table 1, 'k-1 = koff,Fab', 5% DNP column = 2.1e-1
     km2 <- fixed(1.5); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG1 (1/s)") # Table 1, 'k-2 = koff,Fc' = 1.5 (average of IgG1, IgG1-Fc, IgG1-E430G; Figure 2)
 
@@ -199,10 +199,10 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # bilayers relative to 5%; nE430G scales k3, k4 for the E430G mutant
     # (1.9). Both 1 for 5% DNP wild-type.
     adens <- fixed(1); label("DNP-density prefactor on k1b/k3/k4, 1 at 5% DNP, 2.0 at 0.85% and 1.5 at 2.5% DNP (unitless)") # Table 1, 'alpha 0.85%' = 2.0, 'alpha 2.5%' = 1.5
-    nE430G <- fixed(1); label("E430G multiplier on k3/k4, 1 wild-type and 1.9 for E430G (unitless)") # Table 1, 'alpha E430G/WT' = 1.9
+    ne430g <- fixed(1); label("E430G multiplier on k3/k4, 1 wild-type and 1.9 for E430G (unitless)") # Table 1, 'alpha E430G/WT' = 1.9
 
     # ---- Experimental inputs (overridden per simulated condition) ----
-    CIgG_bulk <- fixed(33e-9); label("Bulk IgG1 concentration during incubation (M)") # Methods / Figure 4; reference 33 nM (upper end of 6.6-33 nM)
+    cigg_bulk <- fixed(33e-9); label("Bulk IgG1 concentration during incubation (M)") # Methods / Figure 4; reference 33 nM (upper end of 6.6-33 nM)
     epi_density <- fixed(8.1e4); label("Total DNP epitope surface density, 5% DNP (1/um^2)") # Methods: 5% DNP-cap-DPPE ~ 81e3 DNP/um2
   })
 
@@ -221,10 +221,10 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # Effective rates after the DNP-density and E430G multipliers (main text:
     # the Fab-DNP-dependent rates k1b, k3, k4 scale with adens; k3, k4 also
     # scale with the E430G factor nE430G).
-    k1 <- 1.7 * kon_Fab
+    k1 <- 1.7 * kon_fab
     k1be <- adens * k1b
-    k3e <- adens * nE430G * k3
-    k4e <- adens * nE430G * k4
+    k3e <- adens * ne430g * k3
+    k4e <- adens * ne430g * k4
 
     # Epitope-screening weights (Equation 6): number of epitopes a given
     # oligomer removes from the free pool (bound plus geometrically screened),
@@ -262,7 +262,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # consumed by the monovalent (k1) and the Fc-recruitment (k2) binding
     # steps, converted from a surface density rate to a concentration rate by
     # alpha.
-    digg_surf <- kT * (CIgG_bulk - igg_surf) -
+    digg_surf <- kT * (cigg_bulk - igg_surf) -
       alpha * (
         (k1 * igg_surf * epi_free - km1 * olig_m1) +
           (4 * k2 * olig1b * igg_surf - km2 * olig2b) +

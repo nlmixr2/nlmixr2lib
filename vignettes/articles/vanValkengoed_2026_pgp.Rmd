@@ -105,7 +105,7 @@ here as parameter overrides.
 
 ```{r substrates}
 substrates <- tibble::tribble(
-  ~drug,          ~k1,  ~k2,   ~ke,  ~PAC, ~PBC, ~KAO, ~KBO, ~KIL,
+  ~drug,          ~k1,  ~k2,   ~ke,  ~pac, ~pbc, ~kao, ~kbo, ~kil,
   "amprenavir",   1e8,  7e4,   30,   350,  420,  150,  200,  100,
   "digoxin",      1e8,  3e4,   3,    40,   50,   100,  100,  100,
   "ketoconazole", 1e8,  3e4,   0.2,  730,  680,  400,  400,  1000,
@@ -132,9 +132,9 @@ tend <- 21600 # seconds (6 h), per the paper
 efflux_cum <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
   p <- substrates |> dplyr::filter(drug == !!drug)
   pars <- c(
-    k1 = p$k1, k2 = p$k2, ke = p$ke, PAC = p$PAC, PBC = p$PBC,
-    KAO = p$KAO, KBO = p$KBO, KIL = p$KIL,
-    Dose = dose_uM * 1e-6, Cpgptot = ref_uM * 1e-6 * pgp_pct / 100
+    k1 = p$k1, k2 = p$k2, ke = p$ke, pac = p$pac, pbc = p$pbc,
+    kao = p$kao, kbo = p$kbo, kil = p$kil,
+    dose = dose_uM * 1e-6, cpgptot = ref_uM * 1e-6 * pgp_pct / 100
   )
   s <- rxode2::rxSolve(
     mod, params = pars, events = rxode2::et(time = c(0, tend)),
@@ -160,8 +160,8 @@ structural invariant.
 ```{r conservation}
 p <- substrates |> dplyr::filter(drug == "amprenavir")
 pars <- c(
-  k1 = p$k1, k2 = p$k2, ke = p$ke, PAC = p$PAC, PBC = p$PBC,
-  KAO = p$KAO, KBO = p$KBO, KIL = p$KIL, Dose = 1e-6, Cpgptot = 1e-3
+  k1 = p$k1, k2 = p$k2, ke = p$ke, pac = p$pac, pbc = p$pbc,
+  kao = p$kao, kbo = p$kbo, kil = p$kil, dose = 1e-6, cpgptot = 1e-3
 )
 s <- rxode2::rxSolve(
   mod, params = pars,

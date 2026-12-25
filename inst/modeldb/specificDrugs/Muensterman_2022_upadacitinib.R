@@ -247,11 +247,11 @@ Muensterman_2022_upadacitinib <- function() {
 
     # ---------------- Residual error ----------------------------------------
     # Control stream: Y = IPRED + IPRED*EPS(1 or 3) + EPS(2), diagonal $SIGMA.
-    propSdPhase1 <- 0.345
+    propsdphase1 <- 0.345
     label("Proportional residual error SD in the phase I stratum (fraction)")
     # Table S3 'Proportional Error in Phase 1 SD' = 0.345 (95% CI 0.325-0.364).
 
-    propSdPhase23 <- 0.559
+    propsdphase23 <- 0.559
     label("Proportional residual error SD in the phase II/III stratum (fraction)")
     # Table S3 'Proportional Error in Phase 2/3 SD' = 0.559 (95% CI 0.550-0.568).
 
@@ -314,7 +314,7 @@ Muensterman_2022_upadacitinib <- function() {
     alag(central) <- tlag
 
     # Doses in mg and vc in L give mg/L; x 1000 gives the ng/mL of the source.
-    propSd <- propSdPhase1 * STUDY_UPA_PHASE1 + propSdPhase23 * (1 - STUDY_UPA_PHASE1)
+    propSd <- propsdphase1 * STUDY_UPA_PHASE1 + propsdphase23 * (1 - STUDY_UPA_PHASE1)
 
     Cc <- 1000 * central / vc
     Cc ~ add(addSd) + prop(propSd)

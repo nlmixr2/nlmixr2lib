@@ -105,15 +105,15 @@ Toukam_2025_biib107 <- function() {
     #   E = E0 + Emax * Cc^gamma / (EC50^gamma + Cc^gamma)
     # with Cc = predicted central serum concentration in ug/mL).
     # ------------------------------------------------------------------
-    a4satE0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
-    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
-    la4satEC50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
-    a4satGamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
+    a4sate0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
+    a4satemax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
+    la4satec50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
+    a4satgamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
 
     # IIV on EC50 (only PD parameter with IIV). Paper reports 10 (with
     # high shrinkage 62%); interpreted as 10% CV consistent with the
     # other reported IIVs in Tables 3-4 (% CV).
-    etala4satEC50 ~ 0.00995  # Toukam 2025 Table 4 (IIV on EC50 10% CV; omega^2 = log(1 + 0.10^2) = 0.00995)
+    etala4satec50 ~ 0.00995  # Toukam 2025 Table 4 (IIV on EC50 10% CV; omega^2 = log(1 + 0.10^2) = 0.00995)
 
     # PD residual error. Toukam 2025 Table 4 reports separate additive
     # error terms for SC (15.8%) and IV (7.93%) administration. The SC
@@ -163,8 +163,8 @@ Toukam_2025_biib107 <- function() {
     # the source data; no hysteresis), so the saturation depends only
     # on the concurrent central concentration.
     # ------------------------------------------------------------------
-    a4satEC50_i <- exp(la4satEC50 + etala4satEC50)
-    a4sat <- a4satE0 + a4satEmax * Cc^a4satGamma / (a4satEC50_i^a4satGamma + Cc^a4satGamma)
+    a4satEC50_i <- exp(la4satec50 + etala4satec50)
+    a4sat <- a4sate0 + a4satemax * Cc^a4satgamma / (a4satEC50_i^a4satgamma + Cc^a4satgamma)
 
     # ------------------------------------------------------------------
     # Observation and residual-error models.

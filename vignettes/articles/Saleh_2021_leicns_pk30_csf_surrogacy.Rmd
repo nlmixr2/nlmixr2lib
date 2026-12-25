@@ -605,8 +605,8 @@ run_csf <- function(dp, fv, fq) {
     base_csf,
     mwt = dp$mwt, logp = dp$logp, pka = dp$pka, pkb = dp$pkb,
     kpuu_ecf = dp$kp_ecf, kpuu_lv = dp$kp_lv, kpuu_cm = dp$kp_cm,
-    V_LV = 20 * fv, V_TFV = 3 * fv, V_CM = 1 * fv, V_SAS = 116 * fv,
-    Q_CSF = 0.42 * fq
+    v_lv = 20 * fv, v_tfv = 3 * fv, v_cm = 1 * fv, v_sas = 116 * fv,
+    q_csf = 0.42 * fq
   )
   ev <- make_events(1L, 1000 * 1e6, 0, c(seq(1, 20, by = 1), seq(25, 400, by = 5)))
   s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")

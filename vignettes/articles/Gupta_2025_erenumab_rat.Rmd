@@ -353,7 +353,7 @@ rho_low <- 3.02 * exp(-1.96 * 0.153)
 sim_pos <- rxode2::rxSolve(
   mod_typ,
   events = events_typ |> filter(group == "1.1 Control (monomer)"),
-  params = c(lrhoATreg = log(rho_low))
+  params = c(lrhoatreg = log(rho_low))
 ) |>
   as.data.frame()
 
@@ -443,7 +443,7 @@ ev_chronic <- make_group(groups[4, ], n_chronic, id_offset = 0L,
   )
 par_chronic <- data.frame(
   id = seq_len(n_chronic),
-  lrhoATreg = log(3.02) + rnorm(n_chronic, 0, 0.153)
+  lrhoatreg = log(3.02) + rnorm(n_chronic, 0, 0.153)
 )
 sim_chronic <- rxode2::rxSolve(mod_typ, events = ev_chronic, params = par_chronic) |>
   as.data.frame()

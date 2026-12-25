@@ -224,9 +224,9 @@ hour, with the per-period water intake the authors used.
 ```{r kaasjager}
 kaasjager <- function(mod, p, ini) {
   q_store <- p[["Q_Na_store"]]
-  p <- set_p(p, Q_Na_store = 0, Na_intake_rate = 0.14)
+  p <- set_p(p, q_na_store = 0, na_intake_rate = 0.14)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 60 * 500, by = 1000)), ini), mod)
-  p <- set_p(p, nom_water_intake = 30, Q_Na_store = q_store)
+  p <- set_p(p, nom_water_intake = 30, q_na_store = q_store)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 180, by = 30)), ini), mod)
   r <- (0.5 / mw_ET1) * 77 * 1000
   water <- c(20, 18.7, 15.8, 16)
@@ -313,16 +313,16 @@ bohm <- function(mod, p, ini, eta_conc = 0.7004, etb_conc = 90) {
     x
   }
   pl <- arm(solve_seg(mod, p, ev_pre, ini), p, "Placebo + ET-1")
-  pa <- set_p(p, ETA_inhibition = eta_conc, ETB_inhibition = 0,
-              ETA_ramp = 1, ETB_ramp = 1, Kia = 0.73, Kib = 24300)
-  eta <- arm(solve_seg(mod, pa, ev_pre, ini), set_p(pa, ETA_ramp = -1), "ETA antagonist + ET-1")
-  pb <- set_p(p, ETA_inhibition = 0, ETB_inhibition = etb_conc,
-              Kib = 9.8, Kia = 1000, ETA_ramp = 1, ETB_ramp = 1)
+  pa <- set_p(p, eta_inhibition = eta_conc, etb_inhibition = 0,
+              eta_ramp = 1, etb_ramp = 1, kia = 0.73, kib = 24300)
+  eta <- arm(solve_seg(mod, pa, ev_pre, ini), set_p(pa, eta_ramp = -1), "ETA antagonist + ET-1")
+  pb <- set_p(p, eta_inhibition = 0, etb_inhibition = etb_conc,
+              kib = 9.8, kia = 1000, eta_ramp = 1, etb_ramp = 1)
   xb1 <- solve_seg(mod, pb, ev_obs(seq(0, 15, by = 1)), ini)
-  pb <- set_p(pb, ETA_ramp = 0, ETB_ramp = 0)
+  pb <- set_p(pb, eta_ramp = 0, etb_ramp = 0)
   xb2 <- solve_seg(mod, pb, ev_obs(seq(1, 15, by = 1)), last_state(xb1, mod))
   xb2$time <- xb2$time + 15
-  etb <- arm(rbind(xb1, xb2), set_p(pb, ETA_ramp = 0, ETB_ramp = -1), "ETB antagonist + ET-1")
+  etb <- arm(rbind(xb1, xb2), set_p(pb, eta_ramp = 0, etb_ramp = -1), "ETB antagonist + ET-1")
   rbind(pl, eta, etb)
 }
 b <- bohm(mod, p0, bl_state)
@@ -383,7 +383,7 @@ vascular resistance.
 ```{r vuurmans}
 vuurmans <- function(mod, p, ini) {
   q_store <- p[["Q_Na_store"]]
-  p <- set_p(p, Q_Na_store = 0, Na_intake_rate = 0.16, nom_water_intake = 2.1)
+  p <- set_p(p, q_na_store = 0, na_intake_rate = 0.16, nom_water_intake = 2.1)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 2 * 60, by = 1)), ini), mod)
   p <- set_p(p, nom_water_intake = 18)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 60, by = 1)), ini), mod)
@@ -394,8 +394,8 @@ vuurmans <- function(mod, p, ini) {
   out <- lapply(names(conc), function(a) {
     pa <- p
     if (conc[[a]] > 0) {
-      pa <- set_p(p, ETA_inhibition = conc[[a]], ETB_inhibition = 0, ETA_ramp = 1,
-                  ETB_ramp = 1, ETA_inhib_slope = 210, Kia = 0.73, Kib = 730)
+      pa <- set_p(p, eta_inhibition = conc[[a]], etb_inhibition = 0, eta_ramp = 1,
+                  etb_ramp = 1, eta_inhib_slope = 210, kia = 0.73, kib = 730)
     }
     x <- solve_seg(mod, pa, ev, ini)
     x$arm <- a
@@ -448,8 +448,8 @@ times stronger than ETB's, so systemic vascular resistance rises overall.
 
 ```{r fig7}
 etb_only <- function(mod, p, ini, etb_conc = 90) {
-  pb <- set_p(p, ETA_inhibition = 0, ETB_inhibition = etb_conc, Kib = 9.8,
-              Kia = 1000, ETA_ramp = 1, ETB_ramp = 1)
+  pb <- set_p(p, eta_inhibition = 0, etb_inhibition = etb_conc, kib = 9.8,
+              kia = 1000, eta_ramp = 1, etb_ramp = 1)
   x <- solve_seg(mod, pb, ev_obs(seq(0, 720, by = 5)), ini)
   x$ET1_RB <- x$ET1_ETB_cent / x$ET1_ETB_cent[1]
   x$ET1_RA <- x$ET1_ETA_cent / x$ET1_ETA_cent[1]

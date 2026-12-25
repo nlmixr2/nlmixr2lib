@@ -452,31 +452,31 @@ navg <- mod$theta[["NAVG_nmol"]]
 # Table S1 values in their tabulated units, converted to the model's base units.
 vp <- data.frame(
   id = seq_len(n_vp),
-  k_C1_growth = r_lnorm(0.0087, 1),
-  k_C_T1 = r_lnorm(0.9, 1),
-  k_P1_d1 = r_lnorm(27, 1),                        # nM
-  n_T1_clones = r_lnorm(63, 0.7),
-  n_T0_clones = r_lnorm(63, 0.7),
+  k_c1_growth = r_lnorm(0.0087, 1),
+  k_c_t1 = r_lnorm(0.9, 1),
+  k_p1_d1 = r_lnorm(27, 1),                        # nM
+  n_t1_clones = r_lnorm(63, 0.7),
+  n_t0_clones = r_lnorm(63, 0.7),
   initial_tumour_diameter = r_lnorm(2.5, 0.3) / 10, # cm -> dm
-  MDSC_max = r_lnorm(1.637e5, 1) * 1000,            # cell/mL -> cell/L
+  mdsc_max = r_lnorm(1.637e5, 1) * 1000,            # cell/mL -> cell/L
   k_reg = r_lnorm(0.022, 1),
-  IC50_nabp = r_lnorm(47, 1.1),                     # 4.7e-8 M -> nM
-  k_C_resist = r_lnorm(1e-4, 1),
-  k_c_nabp = r_lnorm(0.017, 1) * 1e-6,              # pg -> ug per cell per day
-  k_C1_death = r_lunif(1e-5, 1e-3),
-  k_T1 = r_lunif(0.01, 1),
-  k_Treg = r_lunif(0.01, 1),
-  C1_PDL1_base = r_lunif(9000, 180000) / navg,      # molecule -> nmol
-  APC_PDL1_base = r_lunif(13000, 266666) / navg,
-  k_K_g = r_unif(2.9, 6.9),
-  Vmcl = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
-  Kcl = r_unif(24.9, 58.9),
-  Vmt = r_unif(190694, 540445) * 24,
+  ic50_nabp = r_lnorm(47, 1.1),                     # 4.7e-8 M -> nM
+  k_c_resist = r_lnorm(1e-4, 1),
+  k_secr_angiogenic_nabp = r_lnorm(0.017, 1) * 1e-6,              # pg -> ug per cell per day
+  k_c1_death = r_lunif(1e-5, 1e-3),
+  k_t1 = r_lunif(0.01, 1),
+  k_treg = r_lunif(0.01, 1),
+  c1_pdl1_base = r_lunif(9000, 180000) / navg,      # molecule -> nmol
+  apc_pdl1_base = r_lunif(13000, 266666) / navg,
+  k_k_g = r_unif(2.9, 6.9),
+  vmcl = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
+  kcl = r_unif(24.9, 58.9),
+  vmt = r_unif(190694, 540445) * 24,
   Kt = r_unif(2210, 7910),
   BSA = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
-  vol_V_1 = r_unif(13.71, 17.85),
-  vol_V_2 = r_unif(1396, 1935),
-  vol_V_3 = r_unif(59.8, 99.1),
+  vol_v_1 = r_unif(13.71, 17.85),
+  vol_v_2 = r_unif(1396, 1935),
+  vol_v_3 = r_unif(59.8, 99.1),
   r_nabp = r_unif(1, 2)
 )
 stopifnot(ncol(vp) - 1 == 26)

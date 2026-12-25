@@ -116,7 +116,7 @@ events <- rxode2::et(time = seq(0, 14, by = 0.05))
 # scientific structure; they only sharpen the numerical comparison below.
 sim <- as.data.frame(
   rxode2::rxSolve(mod, events,
-                  params = c(WT = 70, OralDose_APAP_mg = 1000),
+                  params = c(WT = 70, oraldose_apap_mg = 1000),
                   atol = 1e-12, rtol = 1e-10)
 )
 
@@ -195,7 +195,7 @@ The bundle's model conserves mass: every mcmol absorbed (`true_dose = fa * OralD
 mass_check <- as.data.frame(
   rxode2::rxSolve(mod,
                   rxode2::et(time = c(0, 6, 12, 24, 48, 72)),
-                  params = c(WT = 70, OralDose_APAP_mg = 1000))
+                  params = c(WT = 70, oraldose_apap_mg = 1000))
 )
 
 # True absorbed dose (mcmol)

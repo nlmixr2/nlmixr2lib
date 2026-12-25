@@ -204,8 +204,8 @@ Hughes_2025_clesacostat <- function() {
 
     # Residual error: W = sqrt((IPRED*PRO)^2 + ADD^2), EPS variance 1 FIX,
     # with PRO = RUVMIN + (RUVMAX - RUVMIN) * exp(-RUVKT * TAD)
-    propSdMax <- 1.21740; label("Proportional residual SD at the time of dosing (fraction)") # Code S2 THETA(6) TVRUVPROMAX = 1.21740; Table S4 'Maximum proportional residual error' = 1.22
-    propSdMin <- 0.272273; label("Asymptotic proportional residual SD late after dosing (fraction)") # Code S2 THETA(7) TVRUVPROMIN = 0.272273; Table S4 'Minimum proportional residual error' = 0.272
+    propsdmax <- 1.21740; label("Proportional residual SD at the time of dosing (fraction)") # Code S2 THETA(6) TVRUVPROMAX = 1.21740; Table S4 'Maximum proportional residual error' = 1.22
+    propsdmin <- 0.272273; label("Asymptotic proportional residual SD late after dosing (fraction)") # Code S2 THETA(7) TVRUVPROMIN = 0.272273; Table S4 'Minimum proportional residual error' = 0.272
     lkruv <- log(0.985922); label("Rate constant of the decline of the proportional residual SD with time after dose (1/h)") # Code S2 THETA(8) TVRUVKT = 0.985922; Table S4 'kRUV' = 0.986
     addSd <- 2.46300; label("Additive residual SD (ng/mL)") # Code S2 THETA(9) TVRUVADD = 2.46300; Table S4 = 2.46
   })
@@ -250,7 +250,7 @@ Hughes_2025_clesacostat <- function() {
     tadRuv <- tad(depot)
     if (is.na(tadRuv)) tadRuv <- 0
     kruv <- exp(lkruv)
-    propSdTad <- propSdMin + (propSdMax - propSdMin) * exp(-kruv * tadRuv)
+    propSdTad <- propsdmin + (propsdmax - propsdmin) * exp(-kruv * tadRuv)
 
     # Dose in mg, volume in L: x 1000 for ng/mL (Code S2 S2 = V2/1000)
     Cc <- 1000 * central / vc

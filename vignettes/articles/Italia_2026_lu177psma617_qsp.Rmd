@@ -188,7 +188,7 @@ growing patients).
 
 ```{r cohort-data}
 violet <- read.csv(text =
-'mt0,mKidney,mParotid,mLacrimal,mMarrow,alphaLQ,betaLQ,epsInteract,muTumor,kc,kg,lambdaPhy,bcrTumor,bcrKidney,bcrParotid,bcrLacrimal,bcrMarrow,bcrRestBody,mWholeBody,suvTumor,suvParotid,suvLacrimal,suvKidney,suvMarrow,suvWholeBody
+'mt0,mkidney,mparotid,mlacrimal,mmarrow,alphalq,betalq,epsinteract,mutumor,kc,kg,lambda_phy,bcrtumor,bcrkidney,bcrparotid,bcrlacrimal,bcrmarrow,bcrrestbody,mwholebody,suvtumor,suvparotid,suvlacrimal,suvkidney,suvmarrow,suvwholebody
 62.941466,417.972973,46.747128,1.22182,1872.20584,0.081899,0.035434,0.926621,0.3648,0.000869,0.001332,0.0044,0.036344,0.028739,0.012713,0.0204,0.029039,0.016296,84035.12601,32.232132,14.483709,6.458339,7.040635,0.6094,1
 22.843998,362.719058,36.253977,1.116843,2018.962094,0.080835,0.024902,0.416381,0.3648,0.000922,0.001771,0.0044,0.034287,0.015734,0.029647,0.0204,0.04279,0.023291,95206.98233,79.975653,10.66995,8.21736,4.534275,1.171403,1
 44.029265,390.585066,42.981397,1.487852,1639.830261,0.147386,0.006279,0.395378,0.3648,0.000692,0.001572,0.0044,0.014057,0.023948,0.026847,0.0204,0.024283,0.022006,66555.68861,18.408694,11.422594,7.341736,10.889396,1.217818,1
@@ -232,14 +232,14 @@ pars_keep <- setdiff(names(violet), "suvWholeBody") # suvWholeBody is also a mod
 
 solve_vp <- function(v) {
   pr <- c(
-    mt0 = v$mt0, mKidney = v$mKidney, mParotid = v$mParotid, mLacrimal = v$mLacrimal,
-    mMarrow = v$mMarrow, alphaLQ = v$alphaLQ, betaLQ = v$betaLQ, epsInteract = v$epsInteract,
-    muTumor = v$muTumor, kc = v$kc, kg = v$kg, lambdaPhy = v$lambdaPhy,
-    bcrTumor = v$bcrTumor, bcrKidney = v$bcrKidney, bcrParotid = v$bcrParotid,
-    bcrLacrimal = v$bcrLacrimal, bcrMarrow = v$bcrMarrow, bcrRestBody = v$bcrRestBody,
-    mWholeBody = v$mWholeBody, suvTumor = v$suvTumor, suvParotid = v$suvParotid,
-    suvLacrimal = v$suvLacrimal, suvKidney = v$suvKidney, suvMarrow = v$suvMarrow,
-    suvWholeBody = v$suvWholeBody, eeLu177 = 0.0849, sGammaWB = 1.85e-6
+    mt0 = v$mt0, mkidney = v$mkidney, mparotid = v$mparotid, mlacrimal = v$mlacrimal,
+    mmarrow = v$mmarrow, alphalq = v$alphalq, betalq = v$betalq, epsinteract = v$epsinteract,
+    mutumor = v$mutumor, kc = v$kc, kg = v$kg, lambda_phy = v$lambda_phy,
+    bcrtumor = v$bcrtumor, bcrkidney = v$bcrkidney, bcrparotid = v$bcrparotid,
+    bcrlacrimal = v$bcrlacrimal, bcrmarrow = v$bcrmarrow, bcrrestbody = v$bcrrestbody,
+    mwholebody = v$mwholebody, suvtumor = v$suvtumor, suvparotid = v$suvparotid,
+    suvlacrimal = v$suvlacrimal, suvkidney = v$suvkidney, suvmarrow = v$suvmarrow,
+    suvwholebody = v$suvwholebody, eelu177 = 0.0849, sgammawb = 1.85e-6
   )
   dd <- do.call(rbind, lapply(dose_cmts, function(cm) {
     data.frame(time = tinj_v, amt = dose_mbq, evid = 1L, cmt = cmt_idx[[cm]])

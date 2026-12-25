@@ -259,15 +259,15 @@ Willmann_2019_moxifloxacin <- function() {
     # Proportional residual error, three magnitudes selected by development
     # phase and route. Table S2 reports variances; the SD entered here is
     # SQRT(SIGMA2), which is the CV% the table prints alongside each variance.
-    propSdPh1Iv <- 0.152643
+    propsdph1iv <- 0.152643
     label("Proportional residual error SD, phase I intravenous (fraction)")
     # Table S2 '11826, IV' sigma^2 = 0.0233 (RSE 20.8%, 95% CI 0.0138-0.0328), CV 15.3%; sqrt(0.0233) = 0.152643
 
-    propSdPh3Iv <- 0.337639
+    propsdph3iv <- 0.337639
     label("Proportional residual error SD, phase III intravenous (fraction)")
     # Table S2 '11643, IV' sigma^2 = 0.114 (RSE 10.7%, 95% CI 0.0901-0.138), CV 33.8%; sqrt(0.114) = 0.337639
 
-    propSdPh3Oral <- 0.475395
+    propsdph3oral <- 0.475395
     label("Proportional residual error SD, phase III oral (fraction)")
     # Table S2 '11643, PO' sigma^2 = 0.226 (RSE 16.9%, 95% CI 0.151-0.301), CV 47.5%; sqrt(0.226) = 0.475395
   })
@@ -313,9 +313,9 @@ Willmann_2019_moxifloxacin <- function() {
     #   IF(ROUT.EQ.1)     Y = IPRED + W*EPS(3)    ; oral
     # which is reproduced by nesting the study selection inside the
     # non-oral branch.
-    propSdCc <- ROUTE_ORAL * propSdPh3Oral +
+    propSdCc <- ROUTE_ORAL * propsdph3oral +
       (1 - ROUTE_ORAL) *
-        (STUDY_PHASE3 * propSdPh3Iv + (1 - STUDY_PHASE3) * propSdPh1Iv)
+        (STUDY_PHASE3 * propsdph3iv + (1 - STUDY_PHASE3) * propsdph1iv)
 
     Cc ~ prop(propSdCc)
   })

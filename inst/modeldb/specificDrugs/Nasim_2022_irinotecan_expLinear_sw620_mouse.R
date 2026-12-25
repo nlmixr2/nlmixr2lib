@@ -65,10 +65,10 @@ Nasim_2022_irinotecan_expLinear_sw620_mouse <- function() {
     # Population values: Table 2 (EL model). nlmefitsa estimated every parameter
     # on the probit scale of a (0, 1) box (Supplementary Information, Numerical
     # implementation), so each typical value is stored as qnorm(value).
-    probittumorExpGrowth <- -1.40507; label("Exponential-phase growth rate a0, probit-transformed on (0, 1) (1/day)") # Table 2 EL 'Exponential growth rate (day-1)' = 0.08; qnorm(0.08)
-    probittumorLinGrowth <- -0.49585; label("Linear-phase growth rate a1, probit-transformed on (0, 1) (cm^3/day)") # Table 2 EL 'Linear growth rate (day-1)' = 0.31; qnorm(0.31)
-    probitdamageTransit <- 0.841621; label("Transit rate k1 of drug-damaged cells, probit-transformed on (0, 30) (1/day)") # Table 2 EL 'Transient death rate (day-1)', fitted as k = k1/30 = 24; qnorm(24/30)
-    probitdrugSlope <- -3.03567; label("Irinotecan potency Kkill on proliferating cells, probit-transformed on (0, 1) (kg/(mg*day))") # Table 2 EL 'Drug potency (kg mg-1 day-1)' = 0.0012; qnorm(0.0012)
+    probittumorexpgrowth <- -1.40507; label("Exponential-phase growth rate a0, probit-transformed on (0, 1) (1/day)") # Table 2 EL 'Exponential growth rate (day-1)' = 0.08; qnorm(0.08)
+    probittumorlingrowth <- -0.49585; label("Linear-phase growth rate a1, probit-transformed on (0, 1) (cm^3/day)") # Table 2 EL 'Linear growth rate (day-1)' = 0.31; qnorm(0.31)
+    probitdamagetransit <- 0.841621; label("Transit rate k1 of drug-damaged cells, probit-transformed on (0, 30) (1/day)") # Table 2 EL 'Transient death rate (day-1)', fitted as k = k1/30 = 24; qnorm(24/30)
+    probitdrugslope <- -3.03567; label("Irinotecan potency Kkill on proliferating cells, probit-transformed on (0, 1) (kg/(mg*day))") # Table 2 EL 'Drug potency (kg mg-1 day-1)' = 0.0012; qnorm(0.0012)
     probitrbase_tumor <- -0.553385; label("Initial tumour volume V0, probit-transformed on (0, 1) (cm^3)") # Table 2 EL 'Initial volume (cm3)' = 0.29; qnorm(0.29)
     lkel <- fixed(log(1.39)); label("Irinotecan exposure decay rate alpha (1/day)") # Methods: alpha = 1.39 day-1 (irinotecan half-life 12 h), not estimated
     psi <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 2 footnote b: psi = 20 as fixed parameter
@@ -78,18 +78,18 @@ Nasim_2022_irinotecan_expLinear_sw620_mouse <- function() {
     # scale. Each variance below is the probit-scale variance of a normal eta
     # whose back-transformed individual values have that SD around the
     # reported population value (median); derivation in the vignette.
-    etaprobittumorExpGrowth ~ 1.716 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.25
-    etaprobittumorLinGrowth ~ 0.02946 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.06
-    etaprobitdamageTransit ~ 0.6111 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 6.2
-    etaprobitdrugSlope ~ 0.009013 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.0004
+    etaprobittumorexpgrowth ~ 1.716 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.25
+    etaprobittumorlingrowth ~ 0.02946 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.06
+    etaprobitdamagetransit ~ 0.6111 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 6.2
+    etaprobitdrugslope ~ 0.009013 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.0004
     etaprobitrbase_tumor ~ 0.157 # derived: probit-scale variance whose natural-scale SD equals the Table 2 EL iiv SD 0.13
   })
 
   model({
-    tumorExpGrowth <- probitInv(probittumorExpGrowth + etaprobittumorExpGrowth)
-    tumorLinGrowth <- probitInv(probittumorLinGrowth + etaprobittumorLinGrowth)
-    damageTransit <- probitInv(probitdamageTransit + etaprobitdamageTransit, 0, 30)
-    drugSlope <- probitInv(probitdrugSlope + etaprobitdrugSlope)
+    tumorExpGrowth <- probitInv(probittumorexpgrowth + etaprobittumorexpgrowth)
+    tumorLinGrowth <- probitInv(probittumorlingrowth + etaprobittumorlingrowth)
+    damageTransit <- probitInv(probitdamagetransit + etaprobitdamagetransit, 0, 30)
+    drugSlope <- probitInv(probitdrugslope + etaprobitdrugslope)
     rbase_tumor <- probitInv(probitrbase_tumor + etaprobitrbase_tumor)
     kel <- exp(lkel)
 

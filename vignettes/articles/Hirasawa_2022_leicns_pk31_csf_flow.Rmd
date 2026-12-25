@@ -250,14 +250,14 @@ gate1 <- lapply(af_models, function(nm) {
   # Derived quantities come from the solve; ini() constants from the model.
   s <- c(as.list(solve_typical(nm, rxode2::et(amt = 1, cmt = "central"), 1)[1, ]),
          as.list(typical_model(nm)$theta))
-  sas <- if (!is.null(s$Q_SAS)) s$Q_SAS else s$Q_SAS_abs
-  a <- list(s$Q_CPBF, s$Q_ECF, s$kpuu_ecf, s$kpuu_lv, s$kpuu_cm, s$Q_CSF_ven_D,
-            s$Q_CSF_ven_U, s$Q_CSF_cis_D, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
+  sas <- if (!is.null(s$q_sas)) s$q_sas else s$q_sas_abs
+  a <- list(s$q_cpbf, s$q_ecf, s$kpuu_ecf, s$kpuu_lv, s$kpuu_cm, s$q_csf_ven_d,
+            s$Q_CSF_ven_U, s$q_csf_cis_d, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
             s$PHF_MV, s$PHF_CSF, 1)
   if (s$kpuu_ecf < 1) {
-    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$Q_CBF, s$Q_ECF, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$q_cbf, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   } else {
-    bbb <- c(s$AF_BBB_in, af_bbb_in(s$Q_CBF, s$Q_ECF, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_in, af_bbb_in(s$q_cbf, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   }
   if (s$kpuu_cm < 1) {
     lv <- c(s$AF_LV_ef, do.call(af_lv_ef, a))

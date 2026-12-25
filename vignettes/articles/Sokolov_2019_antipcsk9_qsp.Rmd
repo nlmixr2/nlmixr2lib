@@ -208,11 +208,11 @@ ss <- rxode2::rxSolve(ui, d0,
 )
 
 ss_drift <- c(
-  pcsk9 = max(abs(ss$pcsk9 / bl$BaselinePCSK9 - 1)),
-  ldl = max(abs(ss$ldl / bl$BaselineLDLc - 1)),
+  pcsk9 = max(abs(ss$pcsk9 / bl$baselinepcsk9 - 1)),
+  ldl = max(abs(ss$ldl / bl$baselineldlc - 1)),
   ldlr = max(abs(ss$ldlr - 1)),
-  lpa = max(abs(ss$lpa / bl$BaselineLpA - 1)),
-  HDLc = max(abs(ss$HDLc / bl$BaselineHDLc - 1)),
+  lpa = max(abs(ss$lpa / bl$baselinelpa - 1)),
+  HDLc = max(abs(ss$HDLc / bl$baselinehdlc - 1)),
   TG = max(abs(ss$TG - 1))
 )
 signif(ss_drift, 3)
@@ -235,8 +235,8 @@ condition that happens to be held.
 ```{r perturbation}
 perturb <- function(mult) {
   init <- c(
-    pcsk9 = bl$BaselinePCSK9, ldl = mult * bl$BaselineLDLc, ldlr = 1,
-    lpa = mult * bl$BaselineLpA
+    pcsk9 = bl$baselinepcsk9, ldl = mult * bl$baselineldlc, ldlr = 1,
+    lpa = mult * bl$baselinelpa
   )
   s <- rxode2::rxSolve(ui, d0,
     inits = init, returnType = "data.frame",
@@ -249,7 +249,7 @@ pert <- dplyr::bind_rows(perturb(0.5), perturb(2))
 
 ggplot(pert, aes(time, ldl, colour = factor(mult))) +
   geom_line(linewidth = 0.8) +
-  geom_hline(yintercept = bl$BaselineLDLc, linetype = "dashed") +
+  geom_hline(yintercept = bl$baselineldlc, linetype = "dashed") +
   labs(
     x = "Time (days)", y = "LDL-C (mg/dL)", colour = "Initial / baseline",
     title = "LDL-C returns to baseline from a 2-fold displacement in either direction"
@@ -259,8 +259,8 @@ ggplot(pert, aes(time, ldl, colour = factor(mult))) +
 recovery <- pert |>
   dplyr::filter(time == max(time)) |>
   dplyr::summarise(
-    ldl = max(abs(ldl / bl$BaselineLDLc - 1)),
-    lpa = max(abs(lpa / bl$BaselineLpA - 1))
+    ldl = max(abs(ldl / bl$baselineldlc - 1)),
+    lpa = max(abs(lpa / bl$baselinelpa - 1))
   )
 recovery
 stopifnot(recovery$ldl < 1e-6, recovery$lpa < 1e-6)
@@ -304,8 +304,8 @@ names(sims) <- regimens$label
 
 simulated <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   s <- sims[[i]]
-  p9 <- interval_stats(s, "pcsk9", bl$BaselinePCSK9, regimens$ii[i])
-  ld <- interval_stats(s, "ldl", bl$BaselineLDLc, regimens$ii[i])
+  p9 <- interval_stats(s, "pcsk9", bl$baselinepcsk9, regimens$ii[i])
+  ld <- interval_stats(s, "ldl", bl$baselineldlc, regimens$ii[i])
   dplyr::bind_rows(
     tibble::tibble(
       label = regimens$label[i], biomarker = "PCSK9",
@@ -387,8 +387,8 @@ prof <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   tibble::tibble(
     label = regimens$label[i], time = s$time / 7,
     `Plasma or liver drug (mg)` = amt,
-    `Change in plasma PCSK9 (%)` = 100 * (s$pcsk9 / bl$BaselinePCSK9 - 1),
-    `Change in plasma LDL-C (%)` = 100 * (s$ldl / bl$BaselineLDLc - 1)
+    `Change in plasma PCSK9 (%)` = 100 * (s$pcsk9 / bl$baselinepcsk9 - 1),
+    `Change in plasma LDL-C (%)` = 100 * (s$ldl / bl$baselineldlc - 1)
   )
 })) |>
   tidyr::pivot_longer(-c(label, time), names_to = "panel", values_to = "value") |>
@@ -417,7 +417,7 @@ Two claims the Results make about these profiles are checkable directly.
 #  changes vs. baseline); such variations are not observed for the 300 mg dose
 #  of inclisiran"  (Results, "Characteristics of PCSK9 and LDL-C time profiles")
 p9_swing <- vapply(seq_len(nrow(regimens)), function(i) {
-  st <- interval_stats(sims[[i]], "pcsk9", bl$BaselinePCSK9, regimens$ii[i])
+  st <- interval_stats(sims[[i]], "pcsk9", bl$baselinepcsk9, regimens$ii[i])
   st[["predose"]] - st[["trough"]]
 }, numeric(1))
 names(p9_swing) <- regimens$label
@@ -427,7 +427,7 @@ round(p9_swing, 1)
 #  plasma LDL-C profiles, with a ~20% difference between trough and peak
 #  concentrations for Q4W mAb doses vs. ~5% for inclisiran Q3M administration."
 ldl_swing <- vapply(seq_len(nrow(regimens)), function(i) {
-  st <- interval_stats(sims[[i]], "ldl", bl$BaselineLDLc, regimens$ii[i])
+  st <- interval_stats(sims[[i]], "ldl", bl$baselineldlc, regimens$ii[i])
   st[["predose"]] - st[["trough"]]
 }, numeric(1))
 names(ldl_swing) <- regimens$label
@@ -459,7 +459,7 @@ The Results also state that the apparent half-life of free plasma PCSK9 is
 about 11 h, which is a direct consequence of the fitted degradation constant.
 
 ```{r pcsk9-halflife}
-t_half_h <- log(2) / bl$kPCSK9deg * 24
+t_half_h <- log(2) / bl$kpcsk9deg * 24
 round(t_half_h, 1)
 stopifnot(abs(t_half_h - 11) < 0.5)
 ```
@@ -486,9 +486,9 @@ readings are separated here by the paper's own stated effect size.
 ```{r hdl-discrimination}
 hdl_check <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   s <- sims[[i]]
-  st <- interval_stats(s, "ldl", bl$BaselineLDLc, regimens$ii[i])
+  st <- interval_stats(s, "ldl", bl$baselineldlc, regimens$ii[i])
   u <- 1 + st[["trough"]] / 100 # LDL-C relative to baseline at its nadir
-  tg <- bl$lamtgVLDL + bl$lamtgLDL * u
+  tg <- bl$lamtgvldl + bl$lamtgldl * u
   tibble::tibble(
     Regimen = regimens$label[i],
     `LDL-C nadir (%)` = st[["trough"]],
@@ -529,18 +529,18 @@ alt <- rxode2::rxSolve(
     d
   }),
   # Triple LDL-C, halve HDL-C, double Lp(a).
-  params = c(BaselineLDLc = 300, BaselineHDLc = 25, BaselineLpA = 60),
+  params = c(baselineldlc = 300, baselinehdlc = 25, baselinelpa = 60),
   returnType = "data.frame", useLinCmt = FALSE, atol = 1e-10, rtol = 1e-10
 )
 ref <- sims[["Evolocumab 140 mg Q2W"]]
 
 pct <- function(s, state, base) 100 * (s[[state]] / base - 1)
 inv <- c(
-  ldl = max(abs(pct(alt, "ldl", 300) - pct(ref, "ldl", bl$BaselineLDLc))),
-  pcsk9 = max(abs(pct(alt, "pcsk9", bl$BaselinePCSK9) -
-    pct(ref, "pcsk9", bl$BaselinePCSK9))),
-  lpa = max(abs(pct(alt, "lpa", 60) - pct(ref, "lpa", bl$BaselineLpA))),
-  HDLc = max(abs(pct(alt, "HDLc", 25) - pct(ref, "HDLc", bl$BaselineHDLc))),
+  ldl = max(abs(pct(alt, "ldl", 300) - pct(ref, "ldl", bl$baselineldlc))),
+  pcsk9 = max(abs(pct(alt, "pcsk9", bl$baselinepcsk9) -
+    pct(ref, "pcsk9", bl$baselinepcsk9))),
+  lpa = max(abs(pct(alt, "lpa", 60) - pct(ref, "lpa", bl$baselinelpa))),
+  HDLc = max(abs(pct(alt, "HDLc", 25) - pct(ref, "HDLc", bl$baselinehdlc))),
   TG = max(abs(alt$TG - ref$TG)),
   ApoB = max(abs(alt$ApoB / alt$ApoB[1] - ref$ApoB / ref$ApoB[1]))
 )

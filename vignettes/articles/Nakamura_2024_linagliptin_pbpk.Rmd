@@ -252,7 +252,7 @@ deficient animal is simulated by driving the total DPP-4 amount to zero
 
 ```{r rat-sim}
 BW <- 0.25 # kg, body weight of the rat
-rmod_def <- rmod |> rxode2::ini(lADPP4 = log(1e-9))
+rmod_def <- rmod |> rxode2::ini(ladpp4 = log(1e-9))
 
 rgrid <- sort(unique(c(seq(0, 8, by = 0.1), seq(8, 72, by = 0.5))))
 solve_rat <- function(model, dose_mgkg, strain) {

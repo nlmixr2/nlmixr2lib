@@ -270,9 +270,9 @@ therapyFrom <- function(mod) {
 }
 
 modT1 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                    lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                    lambda_phy = 1.80e-4, fraclabeled = fracT))
 modT2 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model2"),
-                                    lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                    lambda_phy = 1.80e-4, fraclabeled = fracT))
 
 init1 <- therapyFrom(mod1)
 init2 <- therapyFrom(mod2)
@@ -486,10 +486,10 @@ sweep <- lapply(c(5, 10, 21, 40, 66), function(agRm) {
   # numbers to hit a target marrow antigen number from S1 Table's range.
   k <- agRm / (38 * (0.31 + 0.22) / 0.9)
   m <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                  ag0Liver = 0.31 * k, ag0Spleen = 0.22 * k))
+                                  ag0liver = 0.31 * k, ag0spleen = 0.22 * k))
   mT <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                   ag0Liver = 0.31 * k, ag0Spleen = 0.22 * k,
-                                   lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                   ag0liver = 0.31 * k, ag0spleen = 0.22 * k,
+                                   lambda_phy = 1.80e-4, fraclabeled = fracT))
   pre <- solveOne(m, abPt, tmaxTiac)
   st <- solveOne(m, abPt, tTherapy)
   ini <- unlist(st[nrow(st), m$state])
@@ -542,7 +542,7 @@ should visibly change the biodistribution.
 
 ```{r immunoreactivity}
 modPerfect <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                         rIm = 1))
+                                         rim = 1))
 prePerfect <- solveOne(modPerfect, abPt, tmaxTiac)
 
 tibble::tibble(

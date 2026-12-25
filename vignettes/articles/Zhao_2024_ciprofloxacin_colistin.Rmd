@@ -114,7 +114,7 @@ paper's Figure 2 come from the residual error alone.
 mod_iv <- readModelDb("Zhao_2024_ciprofloxacin_colistin_invitro")
 
 strains <- tibble::tribble(
-  ~BACT, ~strain,  ~micCip, ~micCst,
+  ~BACT, ~strain,  ~miccip, ~miccst,
   47L,   "C47",    0.047,   0.75,
   347L,  "LM347",  0.023,   0.50,
   378L,  "LM378",  0.380,   0.50,
@@ -123,12 +123,12 @@ strains <- tibble::tribble(
 
 # One deterministic curve per (strain, regimen). The model carries no IIV, so
 # a single id per scenario is the complete typical-value prediction.
-sim_tk <- function(BACT, micCip, micCst, cipX, cstX) {
+sim_tk <- function(BACT, miccip, miccst, cipX, cstX) {
   ev <- rxode2::et(seq(0, 32, by = 0.25))
   rxode2::rxSolve(
     mod_iv, ev,
-    params = c(BACT = BACT, micCip = micCip,
-               cipNominal = cipX * micCip, cstNominal = cstX * micCst),
+    params = c(BACT = BACT, miccip = miccip,
+               cipnominal = cipX * miccip, cstnominal = cstX * miccst),
     atol = 1e-16, rtol = 1e-12, useLinCmt = FALSE, returnType = "data.frame"
   )
 }
@@ -143,7 +143,7 @@ grid_cip <- tidyr::crossing(strains, cipX = c(0, 0.5, 1, 2))
 fig2a <- do.call(rbind, Map(function(b, mc, ms, s, x) {
   sim_tk(b, mc, ms, x, 0) |>
     dplyr::transmute(time, log_cfu, strain = s, regimen = paste0(x, "x MIC"))
-}, grid_cip$BACT, grid_cip$micCip, grid_cip$micCst, grid_cip$strain, grid_cip$cipX))
+}, grid_cip$BACT, grid_cip$miccip, grid_cip$miccst, grid_cip$strain, grid_cip$cipX))
 
 ggplot(fig2a, aes(time, log_cfu, colour = regimen)) +
   geom_line(linewidth = 0.7) +
@@ -163,7 +163,7 @@ grid_cst <- tidyr::crossing(strains, cstX = c(0, 0.25, 1, 4, 16))
 fig2b <- do.call(rbind, Map(function(b, mc, ms, s, x) {
   sim_tk(b, mc, ms, 0, x) |>
     dplyr::transmute(time, log_cfu, strain = s, regimen = paste0(x, "x MIC"))
-}, grid_cst$BACT, grid_cst$micCip, grid_cst$micCst, grid_cst$strain, grid_cst$cstX))
+}, grid_cst$BACT, grid_cst$miccip, grid_cst$miccst, grid_cst$strain, grid_cst$cstX))
 
 ggplot(fig2b, aes(time, log_cfu, colour = regimen)) +
   geom_line(linewidth = 0.7) +
@@ -191,7 +191,7 @@ fig2c <- do.call(rbind, Map(function(b, mc, ms, s, xc, xs) {
   sim_tk(b, mc, ms, xc, xs) |>
     dplyr::transmute(time, log_cfu, strain = s,
                      regimen = sprintf("CIP %gx + CST %gx", xc, xs))
-}, grid_cmb$BACT, grid_cmb$micCip, grid_cmb$micCst, grid_cmb$strain,
+}, grid_cmb$BACT, grid_cmb$miccip, grid_cmb$miccst, grid_cmb$strain,
    grid_cmb$cipX, grid_cmb$cstX))
 
 ggplot(fig2c, aes(time, log_cfu, colour = regimen)) +
@@ -301,7 +301,7 @@ stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
 
 sim_pk <- rxode2::rxSolve(mod_pl, ev_pk, keep = "arm",
                           params = c(BACT = 47, WT = 80, CRCL = 90,
-                                     micCip = 1, micCst = 2),
+                                     miccip = 1, miccst = 2),
                           useLinCmt = FALSE) |>
   as.data.frame()
 
@@ -374,7 +374,7 @@ ev_sd <- as.data.frame(ev_sd) |>
 
 sim_sd <- rxode2::rxSolve(mod_pl, ev_sd, keep = "arm",
                           params = c(BACT = 47, WT = 80, CRCL = 90,
-                                     micCip = 1, micCst = 2),
+                                     miccip = 1, miccst = 2),
                           useLinCmt = FALSE) |>
   as.data.frame()
 
@@ -458,7 +458,7 @@ stopifnot(!anyDuplicated(unique(arms_pd[, c("id", "time", "evid")])))
 # The hardest scenario of Figure 4: the most resistant simulated strain.
 sim_f4 <- rxode2::rxSolve(mod_pl, arms_pd, keep = "arm",
                           params = c(BACT = 47, WT = 80, CRCL = 90,
-                                     micCip = 8, micCst = 4),
+                                     miccip = 8, miccst = 4),
                           useLinCmt = FALSE) |>
   as.data.frame()
 
@@ -496,7 +496,7 @@ stopifnot(!anyDuplicated(unique(arms_kid[, c("id", "time", "evid")])))
 
 sim_f5 <- rxode2::rxSolve(mod_kd, arms_kid, keep = "arm",
                           params = c(BACT = 47, WT = 80, CRCL = 90,
-                                     micCip = 8, micCst = 2),
+                                     miccip = 8, miccst = 2),
                           useLinCmt = FALSE) |>
   as.data.frame()
 

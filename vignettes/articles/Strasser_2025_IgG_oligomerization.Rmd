@@ -141,11 +141,11 @@ magnitude.
 # Solve one condition over an incubation of `t_inc` seconds and return the
 # full trajectory. Overriding epi_density also sets the initial free-epitope
 # density, because the model defines epi_free(0) <- epi_density.
-run_condition <- function(mod, CIgG_bulk, epi_density, adens = 1, nE430G = 1,
+run_condition <- function(mod, cigg_bulk, epi_density, adens = 1, ne430g = 1,
                           t_inc = 180, by = 2) {
-  pars <- c(CIgG_bulk = CIgG_bulk, epi_density = epi_density)
+  pars <- c(cigg_bulk = cigg_bulk, epi_density = epi_density)
   if ("adens" %in% mod()$iniDf$name) pars <- c(pars, adens = adens)
-  pars <- c(pars, nE430G = nE430G)
+  pars <- c(pars, ne430g = ne430g)
   ev <- rxode2::et(seq(0, t_inc, by = by))
   rxode2::rxSolve(mod, ev, params = pars, atol = 1e-12, rtol = 1e-10,
                   returnType = "data.frame")
@@ -168,7 +168,7 @@ With no IgG in the bulk, nothing binds and every state stays at zero (epitopes
 all free).
 
 ```{r fixedpoint}
-s0 <- run_condition(igg1, CIgG_bulk = 0, epi_density = 8.1e4)
+s0 <- run_condition(igg1, cigg_bulk = 0, epi_density = 8.1e4)
 e0 <- end_row(s0)
 stopifnot(
   abs(e0$olig_total) < 1e-9,
@@ -197,7 +197,7 @@ w4 <- ((4 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
 w5 <- ((5 / 6) * pi * d2^2 / 4 + d2 * dl) * epi
 w6 <- (pi * d2^2 / 4) * epi
 
-sim <- run_condition(igg1, CIgG_bulk = 33e-9, epi_density = epi)
+sim <- run_condition(igg1, cigg_bulk = 33e-9, epi_density = epi)
 screened <- with(sim,
   w1m * olig_m1 + w1 * (olig1b + olig2b) + w2 * (olig3b + olig4b) +
     w3 * (olig5b + olig6b) + w4 * (olig7b + olig8b) +
@@ -217,7 +217,7 @@ large oligomers is strongly supralinear.
 ```{r figure4-conc}
 concs <- c(6.6, 13, 20, 26, 33) * 1e-9
 conc_tab <- bind_rows(lapply(concs, function(C) {
-  e <- end_row(run_condition(igg1, CIgG_bulk = C, epi_density = 8.1e4))
+  e <- end_row(run_condition(igg1, cigg_bulk = C, epi_density = 8.1e4))
   tibble(CIgG_nM = C * 1e9, olig_total = e$olig_total,
          tetraplus = e$olig_tetraplus, mean_size = e$igg_bound / e$olig_total)
 }))
@@ -300,8 +300,8 @@ The hexamer-enhancing E430G point mutation increases the epitope-binding rates
 C1-activating fraction.
 
 ```{r e430g}
-wt <- end_row(run_condition(igg1, 33e-9, 8.1e4, nE430G = 1.0))
-mut <- end_row(run_condition(igg1, 33e-9, 8.1e4, nE430G = 1.9))
+wt <- end_row(run_condition(igg1, 33e-9, 8.1e4, ne430g = 1.0))
+mut <- end_row(run_condition(igg1, 33e-9, 8.1e4, ne430g = 1.9))
 stopifnot(mut$olig_tetraplus > wt$olig_tetraplus)
 cat(sprintf("IgG1 tetramer+ density: WT = %.3g, E430G = %.3g (%.2f-fold)\n",
             wt$olig_tetraplus, mut$olig_tetraplus,
@@ -316,7 +316,7 @@ After washout the mass-transport source vanishes and the oligomer densities
 relax. Both phases solve without error over the full 60-minute window.
 
 ```{r washout}
-inc <- run_condition(igg1, CIgG_bulk = 33e-9, epi_density = 8.1e4, t_inc = 180)
+inc <- run_condition(igg1, cigg_bulk = 33e-9, epi_density = 8.1e4, t_inc = 180)
 end_inc <- end_row(inc)
 # Continue from the end-of-incubation state with the bulk set to 0.
 inits_wo <- unlist(end_inc[c("igg_surf", "epi_free", "olig_m1", "olig1b",
@@ -324,7 +324,7 @@ inits_wo <- unlist(end_inc[c("igg_surf", "epi_free", "olig_m1", "olig1b",
   "olig9b", "olig10b", "olig11b")])
 wo <- rxode2::rxSolve(
   igg1, rxode2::et(seq(180, 3600, by = 20)),
-  params = c(CIgG_bulk = 0, epi_density = 8.1e4, adens = 1, nE430G = 1),
+  params = c(cigg_bulk = 0, epi_density = 8.1e4, adens = 1, ne430g = 1),
   inits = inits_wo, atol = 1e-12, rtol = 1e-10, returnType = "data.frame")
 stopifnot(!anyNA(wo$olig_total), all(wo$olig_total >= -1e-9))
 cat(sprintf("Washout: olig_total %.1f (t=180s) -> %.1f (t=3600s)\n",

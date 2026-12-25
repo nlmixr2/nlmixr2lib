@@ -107,13 +107,13 @@ Luu_2001_d4_rat <- function() {
     # 'd' / 'e' footnotes in Table 3 mark Sprague-Dawley vs F344; the IV
     # calibration is Sprague-Dawley, so the SD values are used.
     # -------------------------------------------------------------------
-    lDr <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
-    lDf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
-    lDf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000 (estimated from Log P = 5.1)
-    lDl <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
-    lDgi <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
+    ldr <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
+    ldf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
+    ldf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000 (estimated from Log P = 5.1)
+    ldl <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
+    ldgi <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
     lDk <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
-    lHair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
+    lhair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
 
     lkel <- fixed(log(9)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' SD-rat = 9 /h
 
@@ -122,11 +122,11 @@ Luu_2001_d4_rat <- function() {
     lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
     lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
 
-    lVweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
-    lVstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
+    lvweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
+    lvstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
 
-    lQf2Qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
-    lVf2Vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
+    lqf2qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
+    lvf2vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
     fwb0 <- fixed(0.05); label("Fraction of IV dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: weak-bound D4 initialised to 5% of IV dose
 
@@ -143,22 +143,22 @@ Luu_2001_d4_rat <- function() {
     # ===================================================================
     # 0. Back-transforms (calibrated Table 3 parameters)
     # ===================================================================
-    Dr <- exp(lDr)
-    Df1 <- exp(lDf1)
-    Df2 <- exp(lDf2)
-    Dl <- exp(lDl)
-    Dgi <- exp(lDgi)
+    Dr <- exp(ldr)
+    Df1 <- exp(ldf1)
+    Df2 <- exp(ldf2)
+    Dl <- exp(ldl)
+    Dgi <- exp(ldgi)
     Dk <- exp(lDk)
-    Hair <- exp(lHair)
+    Hair <- exp(lhair)
     kel <- exp(lkel)
     ksi <- exp(lksi)
     kso <- exp(lkso)
     kwi <- exp(lkwi)
     kwo <- exp(lkwo)
-    Vweak <- exp(lVweak)
-    Vstrong <- exp(lVstrong)
-    Qf2Qf1 <- exp(lQf2Qf1)
-    Vf2Vf1 <- exp(lVf2Vf1)
+    Vweak <- exp(lvweak)
+    Vstrong <- exp(lvstrong)
+    Qf2Qf1 <- exp(lqf2qf1)
+    Vf2Vf1 <- exp(lvf2vf1)
 
     # ===================================================================
     # 1. Fixed physiology, female SD rat (Table 2). Table 2 lists blood

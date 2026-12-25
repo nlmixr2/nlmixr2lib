@@ -103,17 +103,17 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     # ---- tumour growth (Gompertzian) ----
     r <- fixed(0.1321)
     label("Tumour-cell proliferation rate (1/day)") # Table 2 (r in vivo = 0.1321 1/day, Fig 4B); per-patient optimised in the human cohort
-    L <- fixed(5.6e9)
+    l <- fixed(5.6e9)
     label("Tumour carrying capacity (cells)") # S1 Text sec 3 (L rescaled = 5.6e9 cells; L = (975/100)*U0 + U0 from max CFB 974%)
 
     # ---- viral infection and replication ----
     beta <- fixed(25)
     label("Viral infectivity rate (1/day)") # Table 2 (beta in vivo = 25 1/day, S1 Fig)
-    kmInf <- fixed(4.7e8)
+    kminf <- fixed(4.7e8)
     label("Infection half-effect (Michaelis-Menten half-saturation) (cells)") # S1 Text sec 3 (eta rescaled = 4.7e8 cells = 9.04e5 * U0/1e6)
     dvir <- fixed(23.11)
     label("Virus decay rate (1/day)") # Table 2 (dV = 23.11 1/day, S1 Fig)
-    alphaV <- fixed(100.56)
+    alphav <- fixed(100.56)
     label("Virions produced per infected cell (virions/cell)") # Table 2 (alphaV = 100.56 virions/cell, S1 Fig)
 
     # ---- BiTE production and T-cell killing ----
@@ -121,9 +121,9 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     label("T-cell killing rate (1/day)") # Table 2 (k in vivo = 0.2567 1/day, Fig 4C-4E); per-patient optimised in the human cohort
     ebase <- fixed(0.98)
     label("Basal T-cell killing constant (unitless)") # Table 2 (epsilon in vivo = 0.98, Fig 4C-4E)
-    kmBite <- fixed(4.25e-3)
+    kmbite <- fixed(4.25e-3)
     label("BiTE half-effect (Michaelis-Menten half-saturation) (ug/mL)") # Table 2 (gamma = 4.25e-3 ug/mL, S2 Fig)
-    alphaB <- fixed(87.85)
+    alphab <- fixed(87.85)
     label("BiTE molecules released per lysed cell (1/cell)") # S1 Text sec 3 (alphaB rescaled = 87.85 = 4.6e4 * 1e6/U0)
     dbite <- fixed(2.65)
     label("BiTE decay (clearance) rate (1/day)") # Table 2 (dB = 2.65 1/day, Fig 4C-4E); per-patient optimised in the human cohort
@@ -155,18 +155,18 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     NtotPos <- max(Ntot, 1e-30)
 
     # Saturable infection flux beta*U*V/(U+eta) (shared by Eqs 1-4).
-    infFlux <- beta * tumor * virus / (tumor + kmInf)
+    infFlux <- beta * tumor * virus / (tumor + kminf)
     # T-cell-mediated kill flux k*U*T/N*(epsilon + B/(B+gamma)) (Eqs 1-2).
-    killFlux <- k * tumor * tcell / NtotPos * (ebase + bite / (bite + kmBite))
+    killFlux <- k * tumor * tcell / NtotPos * (ebase + bite / (bite + kmbite))
 
     # Eq 1: uninfected tumour cells (Gompertzian growth, infection loss, kill).
-    d/dt(tumor) <- r * tumor * log(L / tumorPos) - infFlux - killFlux
+    d/dt(tumor) <- r * tumor * log(l / tumorPos) - infFlux - killFlux
     # Eq 2: dead cells / debris (gain from infection and kill, disintegration).
     d/dt(dead) <- infFlux + killFlux - ddead * dead
     # Eq 3: oncolytic virus (produced by infection, decays).
     d/dt(virus) <- infFlux - dvir * virus
     # Eq 4: BiTE (alphaB released per lysing/infected cell, first-order decay).
-    d/dt(bite) <- alphaB * infFlux - dbite * bite
+    d/dt(bite) <- alphab * infFlux - dbite * bite
     # Eq 5: CD3+ effector T cells (recruited by dead-cell debris, decay).
     d/dt(tcell) <- s * dead - dtcell * tcell
 
@@ -177,7 +177,7 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     tcell(0) <- tcell0
 
     # ---- outputs ----
-    virions <- alphaV * virus # V* = alphaV*V, number of virions (Table 1)
+    virions <- alphav * virus # V* = alphaV*V, number of virions (Table 1)
     tumorVolume <- tumor / 1e6 # tumour volume in mm^3 (1 mm^3 = 1e6 cells)
     biteConc <- bite # BiTE concentration (ug/mL)
   })

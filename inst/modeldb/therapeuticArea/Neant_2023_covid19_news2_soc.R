@@ -123,7 +123,7 @@ Neant_2023_covid19_news2_soc <- function() {
 
   ini({
     # Viral-kinetic parameters (Table S3; log-normal IIV)
-    lR0 <- log(6.17)
+    lr0 <- log(6.17)
     label("Basic reproductive number R0 (unitless)") # Table S3: R0 = 6.17 (RSE 7.74%)
     ldelta_agelt65 <- log(0.89)
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table S3: delta<65 = 0.89 1/day (RSE 6.02%)
@@ -139,7 +139,7 @@ Neant_2023_covid19_news2_soc <- function() {
     label("Virion clearance rate c (1/day)") # Methods: c = 10 days^-1
     mu <- fixed(1e-4)
     label("Fraction of produced virions that are infectious (fraction)") # Methods: mu = 10^-4
-    T0 <- fixed(4e6)
+    t0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
@@ -160,7 +160,7 @@ Neant_2023_covid19_news2_soc <- function() {
 
     # Between-subject variability. Table S3 reports SDs of the random effects;
     # the variances below are their squares.
-    etalR0 ~ fixed(0.25) # Table S3: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
+    etalr0 ~ fixed(0.25) # Table S3: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
     etaldelta ~ 0.1024 # Table S3: SD 0.32 (RSE 14.01%), shared by delta<65 and delta>=65; 0.32^2
     etalp ~ 2.89 # Table S3: SD 1.70 (RSE 13.60%); 1.70^2
     etalke0 ~ 2.5921 # Table S3: SD 1.61 (RSE 13.00%), shared by ke0<65 and ke0>=65; 1.61^2
@@ -181,7 +181,7 @@ Neant_2023_covid19_news2_soc <- function() {
   model({
     # Individual parameters; age >= 65 years selects the second typical value
     # of delta and ke0 (Table S3), with one random effect shared by both strata.
-    R0 <- exp(lR0 + etalR0)
+    R0 <- exp(lr0 + etalr0)
     delta <- exp(ldelta_agelt65 * (1 - AGE_GE65) + ldelta_agege65 * AGE_GE65 + etaldelta)
     p <- exp(lp + etalp)
     k <- exp(lk)
@@ -195,7 +195,7 @@ Neant_2023_covid19_news2_soc <- function() {
     tinc <- exp(ltinc + etaltinc)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * c * delta / (p * T0 * mu)
+    beta <- R0 * c * delta / (p * t0 * mu)
 
     # Equation 1 (no antiviral treatment in the SoC arm)
     d/dt(target) <- -beta * virus * target
@@ -213,7 +213,7 @@ Neant_2023_covid19_news2_soc <- function() {
     d/dt(effect) <- ke0 * vl_obs - ke0 * effect
 
     # At infection: T = T0, I1 = 0, I2 = 1, Vi = Vni = 0 (Methods)
-    target(0) <- T0
+    target(0) <- t0
     infected(0) <- 1
 
     tsymptom <- t - tinc

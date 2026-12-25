@@ -123,7 +123,7 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     propSd_csa <- 0.0717229; label("Proportional residual SD, CSA (fraction)") # Appendix S2 $SIGMA 0.00514417 (EPS(1)); sqrt = 0.0717; Table 2 'Proportional error CSA' 7.17 CV%
     addSd_csa <- 0.739159; label("Additive residual SD, CSA (IU/dL)") # Appendix S2 $SIGMA 0.546356 (EPS(3)); sqrt = 0.739; Table 2 'Additive error CSA' prints the variance, 0.55
     propSd_rep_csa <- 0.133594; label("Proportional residual SD of repeated measurements of the same sample, CSA (fraction)") # Appendix S2 $SIGMA 0.0178472 (EPS(5), EPS(6) SAME); sqrt = 0.1336; Table 2 prints 13.3 against the OSA row
-    powSd_osa <- 0.415944; label("Residual SD scale of the power error term, OSA; IU/dL^(1 - powExp_osa) (not stated)") # Appendix S2 $SIGMA 0.173009 (EPS(2)); sqrt = 0.416; Table 2 'Scale proportional error OSA' 41.6 CV%
+    powsd_osa <- 0.415944; label("Residual SD scale of the power error term, OSA; IU/dL^(1 - powExp_osa) (not stated)") # Appendix S2 $SIGMA 0.173009 (EPS(2)); sqrt = 0.416; Table 2 'Scale proportional error OSA' 41.6 CV%
     powExp_osa <- 0.726637; label("Exponent of the power error term, OSA (unitless)") # Appendix S2 THETA(11) = 0.726637; Table 2 'Exponent proportional error OSA' 0.73
     propSd_rep_osa <- 0.213505; label("Proportional residual SD of repeated measurements of the same sample, OSA (fraction)") # Appendix S2 $SIGMA 0.0455845 (EPS(7), EPS(8), EPS(9) SAME); sqrt = 0.2135; Table 2 prints 21.4 against the CSA row
   })
@@ -156,7 +156,7 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     # variances add; ETA(6) then scales the whole error.
     assay_csa <- 1 - ASSAY_OSA
     var_csa <- (propSd_csa^2 + propSd_rep_csa^2) * Cc^2 + addSd_csa^2
-    var_osa <- powSd_osa^2 * Cc^(2 * powExp_osa) + propSd_rep_osa^2 * Cc^2
+    var_osa <- powsd_osa^2 * Cc^(2 * powExp_osa) + propSd_rep_osa^2 * Cc^2
     resSd <- exp(etaresSd) * sqrt(assay_csa * var_csa + ASSAY_OSA * var_osa)
     Cc ~ add(resSd)
   })

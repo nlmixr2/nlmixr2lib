@@ -341,11 +341,11 @@ to `-87.84 mV` within 200 ms.
 ```{r perturbation-recovery}
 ev_pert <- rxode2::et(time = seq(0, 200, by = 1))
 pert_df <- dplyr::bind_rows(
-  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -97.84), rtol = 1e-8, atol = 1e-10)) |>
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_vm = -97.84), rtol = 1e-8, atol = 1e-10)) |>
     dplyr::mutate(Perturbation = "Hyperpolarized (-97.84 mV)"),
-  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -87.84), rtol = 1e-8, atol = 1e-10)) |>
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_vm = -87.84), rtol = 1e-8, atol = 1e-10)) |>
     dplyr::mutate(Perturbation = "Baseline (-87.84 mV)"),
-  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_Vm = -77.84), rtol = 1e-8, atol = 1e-10)) |>
+  as.data.frame(rxode2::rxSolve(ui, ev_pert, params = with_params(stim_amp = 0, init_vm = -77.84), rtol = 1e-8, atol = 1e-10)) |>
     dplyr::mutate(Perturbation = "Depolarized (-77.84 mV)")
 )
 
@@ -434,15 +434,15 @@ against the authors' published C++ code (`main.cpp`, 1000 beats at 1 Hz).
 
 ```{r figure-10-transmural}
 cold_ic <- c(
-  init_Vm = -87.5, init_nai = 7, init_nass = 7, init_ki = 145, init_kss = 145,
+  init_vm = -87.5, init_nai = 7, init_nass = 7, init_ki = 145, init_kss = 145,
   init_cai = 1e-4, init_cass = 1e-4, init_cansr = 1.2, init_cajsr = 1.2,
   init_m = 0, init_hf = 1, init_hs = 1, init_j = 1, init_hsp = 1, init_jp = 1,
-  init_mL = 0, init_hL = 1, init_hLp = 1,
-  init_a = 0, init_iF = 1, init_iS = 1, init_ap = 0, init_iFp = 1, init_iSp = 1,
+  init_ml = 0, init_hl = 1, init_hlp = 1,
+  init_a = 0, init_if = 1, init_is = 1, init_ap = 0, init_ifp = 1, init_isp = 1,
   init_d = 0, init_ff = 1, init_fs = 1, init_fcaf = 1, init_fcas = 1,
   init_jca = 1, init_nca = 0, init_ffp = 1, init_fcafp = 1,
   init_xrf = 0, init_xrs = 0, init_xs1 = 0, init_xs2 = 0, init_xk1 = 1,
-  init_Jrelnp = 0, init_Jrelp = 0, init_CaMKt = 0
+  init_jrelnp = 0, init_jrelp = 0, init_camkt = 0
 )
 
 ev_tm <- make_pace_ev(cl = 1000, n_beats = 300L, save_last_n = 1L)

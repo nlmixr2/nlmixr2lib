@@ -151,10 +151,10 @@ Tannenbaum_2020_solifenacin_oab <- function() {
 
     # Residual error: Table 3A prints NONMEM SIGMA variances; nlmixr2 takes
     # SDs, so each is square-rooted.
-    propSdLion <- sqrt(0.0174); label("Proportional residual SD, LION trial (fraction)") # Table 3A 'Proportional' = 0.0174 (variance)
-    addSdLion <- sqrt(1.64); label("Additive residual SD, LION trial (ng/mL)") # Table 3A 'Additive' = 1.64 (variance)
-    propSdGiraffe <- sqrt(0.015); label("Proportional residual SD, GIRAFFE single-dose trial (fraction)") # Table 3A 'Proportional (single-dose trial)' = 0.015 (variance)
-    addSdGiraffe <- fixed(0); label("Additive residual SD, GIRAFFE single-dose trial (ng/mL)") # Table 3A 'Additive (single-dose trial)' = 0 FIX
+    propsdlion <- sqrt(0.0174); label("Proportional residual SD, LION trial (fraction)") # Table 3A 'Proportional' = 0.0174 (variance)
+    addsdlion <- sqrt(1.64); label("Additive residual SD, LION trial (ng/mL)") # Table 3A 'Additive' = 1.64 (variance)
+    propsdgiraffe <- sqrt(0.015); label("Proportional residual SD, GIRAFFE single-dose trial (fraction)") # Table 3A 'Proportional (single-dose trial)' = 0.015 (variance)
+    addsdgiraffe <- fixed(0); label("Additive residual SD, GIRAFFE single-dose trial (ng/mL)") # Table 3A 'Additive (single-dose trial)' = 0 FIX
   })
 
   model({
@@ -182,8 +182,8 @@ Tannenbaum_2020_solifenacin_oab <- function() {
     Cc <- 1000 * central / vc
 
     # Trial-specific combined error
-    propSd <- propSdGiraffe * STUDY_GIRAFFE + propSdLion * (1 - STUDY_GIRAFFE)
-    addSd <- addSdGiraffe * STUDY_GIRAFFE + addSdLion * (1 - STUDY_GIRAFFE)
+    propSd <- propsdgiraffe * STUDY_GIRAFFE + propsdlion * (1 - STUDY_GIRAFFE)
+    addSd <- addsdgiraffe * STUDY_GIRAFFE + addsdlion * (1 - STUDY_GIRAFFE)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -179,7 +179,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     # surface-compartment IgG concentration igg_surf in M, time in s.
 
     # ---- Independently measured / inherited, held fixed in the fit ----
-    kon_Fab <- fixed(0.6e4); label("Fab-antigen association rate constant, 5% DNP (1/(M*s))") # Table 2, 'k1 1.7 = kon,Fab' = 0.6e4
+    kon_fab <- fixed(0.6e4); label("Fab-antigen association rate constant, 5% DNP (1/(M*s))") # Table 2, 'k1 1.7 = kon,Fab' = 0.6e4
     km1 <- fixed(2.1e-1); label("Fab-antigen dissociation rate constant k-1 = koff,Fab (1/s)") # Table 2, 'k-1 = koff,Fab' = 2.1e-1
     k2 <- fixed(5.7e5); label("Fc-Fc association rate constant k2 = kon,Fc, inherited from IgG1 (1/(M*s))") # Table 2, 'k2 = kon,Fc' = 5.7e5 (from the IgG1 fit, Table 1)
     km2 <- fixed(0.07); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG3 (1/s)") # Table 2, 'k-2 = koff,Fc' IgG3 = 0.07 (Figure 2)
@@ -191,10 +191,10 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     k4 <- 2.2e-5; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 2, IgG3 'k4' = 2.2e-1 x1e-4 = 2.2e-5
 
     # ---- E430G multiplier (1 wild-type) ----
-    nE430G <- fixed(1); label("E430G multiplier on k3/k4, 1 wild-type and 1.2 for IgG3-E430G (unitless)") # Table 2, IgG3 'nu E430G/WT' = 1.2
+    ne430g <- fixed(1); label("E430G multiplier on k3/k4, 1 wild-type and 1.2 for IgG3-E430G (unitless)") # Table 2, IgG3 'nu E430G/WT' = 1.2
 
     # ---- Experimental inputs (overridden per simulated condition) ----
-    CIgG_bulk <- fixed(33e-9); label("Bulk IgG3 concentration during incubation (M)") # Methods / Figure 5; reference 33 nM (upper end of 6.6-33 nM)
+    cigg_bulk <- fixed(33e-9); label("Bulk IgG3 concentration during incubation (M)") # Methods / Figure 5; reference 33 nM (upper end of 6.6-33 nM)
     epi_density <- fixed(8.1e4); label("Total DNP epitope surface density, 5% DNP (1/um^2)") # Methods: 5% DNP-cap-DPPE ~ 81e3 DNP/um2
   })
 
@@ -209,10 +209,10 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     alpha <- 1 / 6.022e8
 
     # Effective rates after the E430G multiplier (k3, k4 scale with nE430G).
-    k1 <- 1.7 * kon_Fab
+    k1 <- 1.7 * kon_fab
     k1be <- k1b
-    k3e <- nE430G * k3
-    k4e <- nE430G * k4
+    k3e <- ne430g * k3
+    k4e <- ne430g * k4
 
     # Epitope-screening weights (Equation 6): number of epitopes a given
     # oligomer removes from the free pool (bound plus geometrically screened),
@@ -242,7 +242,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     dy10b <- (2 * k2 * olig9b * igg_surf - km2 * olig10b) - (k4e * olig10b * epi_free - km1 * olig11b)
     dy11b <- (k4e * olig10b * epi_free - km1 * olig11b)
 
-    digg_surf <- kT * (CIgG_bulk - igg_surf) -
+    digg_surf <- kT * (cigg_bulk - igg_surf) -
       alpha * (
         (k1 * igg_surf * epi_free - km1 * olig_m1) +
           (4 * k2 * olig1b * igg_surf - km2 * olig2b) +

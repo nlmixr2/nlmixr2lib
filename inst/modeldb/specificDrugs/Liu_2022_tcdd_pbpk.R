@@ -107,7 +107,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # -------------------------------------------------------------------
     # Exposure. Constant daily dietary intake, oral (ng/kg bw/day).
     # -------------------------------------------------------------------
-    MSTOT <- fixed(0.02)
+    mstot <- fixed(0.02)
     label("Daily oral dietary intake of TCDD; bw (ng/kg/day)") # DLC_human_cmd.m g.MSTOT PoD = 0.02 (RfD = 7e-4); paper Section 3.1
 
     # -------------------------------------------------------------------
@@ -115,37 +115,37 @@ Liu_2022_tcdd_pbpk <- function() {
     # Source: DLC_human_parameters.xlsx row '2,3,7,8-TCDD' (paper Table
     # S3); unchanged from the Emond TCDD model. All FIXED.
     # -------------------------------------------------------------------
-    PL <- fixed(6.0)
+    pl <- fixed(6.0)
     label("Liver tissue:blood partition coefficient (unitless)") # xlsx 'PL' TCDD = 6
-    PF <- fixed(100.0)
+    pf <- fixed(100.0)
     label("Fat tissue:blood partition coefficient (unitless)") # xlsx 'PF' TCDD = 100
-    PRB <- fixed(1.5)
+    prb <- fixed(1.5)
     label("Rest-of-body tissue:blood partition coefficient (unitless)") # xlsx 'PRB' TCDD = 1.5
-    PALC <- fixed(0.35)
+    palc <- fixed(0.35)
     label("Liver permeability-area coefficient, fraction of liver blood flow (unitless)") # xlsx 'PALC' = 0.35
-    PAFC <- fixed(0.12)
+    pafc <- fixed(0.12)
     label("Fat permeability-area coefficient, fraction of fat blood flow (unitless)") # xlsx 'PAFC' = 0.12
-    PARBC <- fixed(0.03)
+    parbc <- fixed(0.03)
     label("Rest-of-body permeability-area coefficient, fraction of RB blood flow (unitless)") # xlsx 'PARBC' = 0.03
-    Fu <- fixed(1.0)
+    fu <- fixed(1.0)
     label("Fraction of congener unbound in tissue blood (unitless)") # xlsx 'Fu' = 1
-    KDAHR <- fixed(0.1)
+    kdahr <- fixed(0.1)
     label("TCDD-AHR dissociation constant Kd,AHR (nM)") # xlsx 'KDAHR' TCDD = 0.1
-    kbAHR <- fixed(6.0)
+    kbahr <- fixed(6.0)
     label("TCDD-AHR dissociation rate constant kb,AHR (1/h)") # paper Section 2.3 'we set it to 6/h'; xlsx 'kbAHR' = 6
-    KD1A2 <- fixed(40.0)
+    kd1a2 <- fixed(40.0)
     label("TCDD-CYP1A2 dissociation constant Kd,1A2 (nM)") # xlsx 'KD1A2' = 40
-    kb1A2 <- fixed(6.0)
+    kb1a2 <- fixed(6.0)
     label("TCDD-CYP1A2 dissociation rate constant kb,1A2 (1/h)") # xlsx 'kb1A2' = 6
     kelim <- fixed(0.0011)
     label("CYP1A2-mediated hepatic elimination rate constant (1/h)") # xlsx 'kelim' TCDD = 0.0011
-    KST <- fixed(0.01)
+    kst <- fixed(0.01)
     label("GI-tract transit (loss) rate constant (1/h)") # xlsx 'KST' = 0.01
-    KABS <- fixed(0.06)
+    kabs <- fixed(0.06)
     label("GI-tract absorption rate constant (1/h)") # xlsx 'KABS' TCDD = 0.06
     a <- fixed(0.7)
     label("Fraction of absorbed congener entering blood via lymph (unitless)") # xlsx 'a' = 0.7 (portal fraction b = 1-a)
-    CLURI <- fixed(4.17e-08)
+    cluri <- fixed(4.17e-08)
     label("Slow first-order (urinary/non-CYP1A2) blood clearance (L/h)") # xlsx 'CLURI' = 4.17e-8
     MW <- fixed(321.976)
     label("TCDD molecular weight (g/mol)") # xlsx 'MW' TCDD = 321.976
@@ -156,25 +156,25 @@ Liu_2022_tcdd_pbpk <- function() {
     # CYP1A2 adjusted from Emond so basal and maximally induced
     # steady-state levels match; paper Section 2.3). All FIXED.
     # -------------------------------------------------------------------
-    AHRtot <- fixed(0.35)
+    ahrtot <- fixed(0.35)
     label("Total hepatic AHR concentration (nM)") # DLC_human_cmd.m g.AHRtot = 0.35
-    CYP1A2_1BASAL <- fixed(1600.0)
+    cyp1a2_1basal <- fixed(1600.0)
     label("Basal (and initial) free CYP1A2 protein concentration (nM)") # DLC_human_cmd.m g.CYP1A2_1BASAL = 1600
-    CYP1A2_mRNA_1BASAL <- fixed(160.0)
+    cyp1a2_mrna_1basal <- fixed(160.0)
     label("Basal (and initial) CYP1A2 mRNA concentration (nM)") # DLC_human_cmd.m g.CYP1A2_mRNA_1BASAL = 160
-    CYP1A2_1EC50 <- fixed(130.0)
+    cyp1a2_1ec50 <- fixed(130.0)
     label("Dioxin-AHR concentration for half-maximal CYP1A2 induction EC50 (nM)") # DLC_human_cmd.m g.CYP1A2_1EC50 = 130
-    CYP1A2_1EMAX <- fixed(9300.0)
+    cyp1a2_1emax <- fixed(9300.0)
     label("Maximal fold induction of CYP1A2 transcription Emax (unitless)") # DLC_human_cmd.m g.CYP1A2_1EMAX = 9300
     hill_n <- fixed(0.6)
     label("Hill coefficient for CYP1A2 transcriptional induction (unitless)") # DLC_human_ode.m exponent 0.6 on sum(Dioxin_AHR)
-    ktranscription_1A2 <- fixed(16.0)
+    ktranscription_1a2 <- fixed(16.0)
     label("CYP1A2 mRNA transcription rate constant (nM/h)") # DLC_human_cmd.m g.ktranscription_1A2 = 16
-    kdegCYP1A2_mRNA <- fixed(0.1)
+    kdegcyp1a2_mrna <- fixed(0.1)
     label("CYP1A2 mRNA degradation rate constant (1/h)") # DLC_human_cmd.m g.kdegCYP1A2_mRNA = 0.1
-    ktranslation_1A2 <- fixed(1.25)
+    ktranslation_1a2 <- fixed(1.25)
     label("CYP1A2 protein translation rate constant (1/h)") # DLC_human_cmd.m g.ktranslation_1A2 = 1.25
-    kdegCYP1A2 <- fixed(0.125)
+    kdegcyp1a2 <- fixed(0.125)
     label("CYP1A2 protein degradation rate constant (1/h)") # DLC_human_cmd.m g.kdegCYP1A2 = 0.125
   })
 
@@ -214,65 +214,65 @@ Liu_2022_tcdd_pbpk <- function() {
     QL <- QLC * QC
     QRB <- QRBC * QC
 
-    PAF <- PAFC * QF # fat permeability-area cross product (L/h)
-    PARB <- PARBC * QRB # rest-of-body permeability-area cross product (L/h)
-    PAL <- PALC * QL # liver permeability-area cross product (L/h)
+    PAF <- pafc * QF # fat permeability-area cross product (L/h)
+    PARB <- parbc * QRB # rest-of-body permeability-area cross product (L/h)
+    PAL <- palc * QL # liver permeability-area cross product (L/h)
 
-    kfAHR <- kbAHR / KDAHR # AHR association rate constant (1/nM/h)
-    kf1A2 <- kb1A2 / KD1A2 # CYP1A2 association rate constant (1/nM/h)
+    kfAHR <- kbahr / kdahr # AHR association rate constant (1/nM/h)
+    kf1A2 <- kb1a2 / kd1a2 # CYP1A2 association rate constant (1/nM/h)
     b <- 1 - a # portal fraction of absorbed congener
 
     # =================================================================
     # Continuous dietary input (nmol/h), from ng/kg/day and time-varying BW.
     # =================================================================
-    ORAL_DOSE_RATE <- (MSTOT / MW) * BW / ORAL_DURATION
+    ORAL_DOSE_RATE <- (mstot / MW) * BW / ORAL_DURATION
 
     # =================================================================
     # Blood is a quasi-steady-state algebraic compartment (no ODE).
     # =================================================================
     CA <- (QF * (fat_blood / VFB) + QRB * (rest_blood / VRBB) +
-      QL * (liver_blood / VLB) + KABS * gi * a) / (QC + CLURI)
+      QL * (liver_blood / VLB) + kabs * gi * a) / (QC + cluri)
 
     # Liver-tissue concentrations
-    CFLL <- liver / VL / PL * Fu # free + nonspecific-bound free concentration (nM)
+    CFLL <- liver / VL / pl * fu # free + nonspecific-bound free concentration (nM)
     Dioxin_CYP1A2 <- dioxin_cyp1a2 / VL
     Dioxin_AHR <- dioxin_ahr / VL
 
     # =================================================================
     # ODEs (amounts in nmol unless noted). DLC_human_ode.m, M = 1.
     # =================================================================
-    d/dt(gi) <- -(KST + KABS) * gi + ORAL_DOSE_RATE
-    d/dt(lymph) <- KABS * gi * a # cumulative lymph-absorbed amount
-    d/dt(portal) <- KABS * gi * b # cumulative portal-absorbed amount
-    d/dt(urine) <- CLURI * CA # cumulative slow blood clearance
+    d/dt(gi) <- -(kst + kabs) * gi + ORAL_DOSE_RATE
+    d/dt(lymph) <- kabs * gi * a # cumulative lymph-absorbed amount
+    d/dt(portal) <- kabs * gi * b # cumulative portal-absorbed amount
+    d/dt(urine) <- cluri * CA # cumulative slow blood clearance
 
     d/dt(fat_blood) <- QF * (CA - fat_blood / VFB) -
-      PAF * (fat_blood / VFB * Fu - (fat / VF) / PF * Fu)
-    d/dt(fat) <- PAF * (fat_blood / VFB * Fu - (fat / VF) / PF * Fu)
+      PAF * (fat_blood / VFB * fu - (fat / VF) / pf * fu)
+    d/dt(fat) <- PAF * (fat_blood / VFB * fu - (fat / VF) / pf * fu)
 
     d/dt(rest_blood) <- QRB * (CA - rest_blood / VRBB) -
-      PARB * (rest_blood / VRBB * Fu - rest / VRB / PRB * Fu)
-    d/dt(rest) <- PARB * (rest_blood / VRBB * Fu - rest / VRB / PRB * Fu)
+      PARB * (rest_blood / VRBB * fu - rest / VRB / prb * fu)
+    d/dt(rest) <- PARB * (rest_blood / VRBB * fu - rest / VRB / prb * fu)
 
     d/dt(liver_blood) <- QL * (CA - liver_blood / VLB) -
-      PAL * (liver_blood / VLB * Fu - CFLL) + KABS * gi * b
-    d/dt(liver) <- PAL * (liver_blood / VLB * Fu - CFLL) +
-      (-kelim * CFLL * (cyp1a2 + Dioxin_CYP1A2 - CYP1A2_1BASAL) / CYP1A2_1BASAL -
-        kfAHR * CFLL * (AHRtot - Dioxin_AHR) + kbAHR * Dioxin_AHR -
-        kf1A2 * CFLL * cyp1a2 + kb1A2 * Dioxin_CYP1A2) * VL
+      PAL * (liver_blood / VLB * fu - CFLL) + kabs * gi * b
+    d/dt(liver) <- PAL * (liver_blood / VLB * fu - CFLL) +
+      (-kelim * CFLL * (cyp1a2 + Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
+        kfAHR * CFLL * (ahrtot - Dioxin_AHR) + kbahr * Dioxin_AHR -
+        kf1A2 * CFLL * cyp1a2 + kb1a2 * Dioxin_CYP1A2) * VL
 
-    d/dt(dioxin_ahr) <- (kfAHR * CFLL * (AHRtot - Dioxin_AHR) - kbAHR * Dioxin_AHR) * VL
-    d/dt(dioxin_cyp1a2) <- (kf1A2 * CFLL * cyp1a2 - kb1A2 * Dioxin_CYP1A2) * VL
+    d/dt(dioxin_ahr) <- (kfAHR * CFLL * (ahrtot - Dioxin_AHR) - kbahr * Dioxin_AHR) * VL
+    d/dt(dioxin_cyp1a2) <- (kf1A2 * CFLL * cyp1a2 - kb1a2 * Dioxin_CYP1A2) * VL
 
-    d/dt(cyp1a2_mrna) <- ktranscription_1A2 *
-      (1 + CYP1A2_1EMAX * Dioxin_AHR^hill_n / (CYP1A2_1EC50^hill_n + Dioxin_AHR^hill_n)) -
-      kdegCYP1A2_mRNA * cyp1a2_mrna
-    d/dt(cyp1a2) <- ktranslation_1A2 * cyp1a2_mrna - kdegCYP1A2 * cyp1a2 -
-      kf1A2 * CFLL * cyp1a2 + kb1A2 * Dioxin_CYP1A2
+    d/dt(cyp1a2_mrna) <- ktranscription_1a2 *
+      (1 + cyp1a2_1emax * Dioxin_AHR^hill_n / (cyp1a2_1ec50^hill_n + Dioxin_AHR^hill_n)) -
+      kdegcyp1a2_mrna * cyp1a2_mrna
+    d/dt(cyp1a2) <- ktranslation_1a2 * cyp1a2_mrna - kdegcyp1a2 * cyp1a2 -
+      kf1A2 * CFLL * cyp1a2 + kb1a2 * Dioxin_CYP1A2
 
     # Initial conditions: CYP1A2 and its mRNA start at basal.
-    cyp1a2(0) <- CYP1A2_1BASAL
-    cyp1a2_mrna(0) <- CYP1A2_mRNA_1BASAL
+    cyp1a2(0) <- cyp1a2_1basal
+    cyp1a2_mrna(0) <- cyp1a2_mrna_1basal
 
     # =================================================================
     # Observations (concentrations, nM).
@@ -280,7 +280,7 @@ Liu_2022_tcdd_pbpk <- function() {
     Cc <- CA # arterial/venous blood (CA)
     Cfat <- fat / VF # CF
     Crest <- rest / VRB # CRB
-    Cliver_free <- liver / VL / PL # CLfree
+    Cliver_free <- liver / VL / pl # CLfree
     Cliver_total <- (liver + dioxin_ahr + dioxin_cyp1a2) / VL # CL
     Ccyp1a2 <- cyp1a2 # free CYP1A2 protein
   })

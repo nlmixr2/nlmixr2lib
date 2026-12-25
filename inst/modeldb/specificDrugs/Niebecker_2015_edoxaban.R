@@ -175,8 +175,8 @@ Niebecker_2015_edoxaban <- function() {
     # log-scale" formulation is equivalent to proportional in linear space).
     # Two magnitudes: a base phase-1 SD and an incremental phase-3 SD that
     # combine in quadrature for phase-3 observations.
-    propSdPhase1    <- 0.142; label("Proportional residual SD in phase 1 healthy volunteers (fraction)")              # Table 3 final model: phase 1 RUV = 14.2% CV (RSE 2.80%)
-    propSdPhase3Inc <- 0.544; label("Incremental proportional residual SD added in phase 3 patients (fraction)")      # Table 3 final model: incremental phase 3 RUV = 54.4% CV (RSE 1.80%)
+    propsdphase1    <- 0.142; label("Proportional residual SD in phase 1 healthy volunteers (fraction)")              # Table 3 final model: phase 1 RUV = 14.2% CV (RSE 2.80%)
+    propsdphase3inc <- 0.544; label("Incremental proportional residual SD added in phase 3 patients (fraction)")      # Table 3 final model: incremental phase 3 RUV = 54.4% CV (RSE 1.80%)
   })
 
   model({
@@ -261,7 +261,7 @@ Niebecker_2015_edoxaban <- function() {
     # Residual error: combined proportional SD with phase-3 increment in quadrature
     # and individual log-normal scaling via etalrv (33.3% CV on the residual SD).
     # Anchor lrv is fixed at log(1) so exp(lrv + etalrv) = exp(etalrv) when etalrv = 0.
-    propSdEff <- sqrt(propSdPhase1^2 + (STUDY_HOKVTE * propSdPhase3Inc)^2) *
+    propSdEff <- sqrt(propsdphase1^2 + (STUDY_HOKVTE * propsdphase3inc)^2) *
                  exp(lrv + etalrv)
     Cc ~ prop(propSdEff)
   })

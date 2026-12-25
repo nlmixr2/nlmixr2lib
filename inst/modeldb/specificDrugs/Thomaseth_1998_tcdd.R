@@ -129,10 +129,10 @@ Thomaseth_1998_tcdd <- function() {
     # Population BMI age-drift sub-model (Equation 20, dBMI/dt = alphaBMI*age
     # + betaBMI); estimates from the NIOSH subcohort (Figure 3 text / Fig 4).
     # -------------------------------------------------------------------
-    alphaBMI <- -3.755e-3
+    alphabmi <- -3.755e-3
     label("BMI age-drift quadratic coefficient alpha (kg/m^2/year^2)") # Figure 3 text: alphaBMI = -3.755e-3 +/- 0.9e-3 (SE)
 
-    betaBMI <- 0.26907
+    betabmi <- 0.26907
     label("BMI age-drift linear coefficient beta (kg/m^2/year)") # Figure 3 text: betaBMI = 0.26907 +/- 0.04 (SE)
 
     # -------------------------------------------------------------------
@@ -177,7 +177,7 @@ Thomaseth_1998_tcdd <- function() {
     # Current age (years) and the time-varying BMI (closed form of Eq 20-21,
     # integrated from AGE_BASE). t is the ODE time in days.
     age <- AGE_BASE + t / 365.25
-    bmi <- BMI + alphaBMI / 2 * (age^2 - AGE_BASE^2) + betaBMI * (age - AGE_BASE)
+    bmi <- BMI + alphabmi / 2 * (age^2 - AGE_BASE^2) + betabmi * (age - AGE_BASE)
     bw <- bmi * (HT / 100)^2 # body weight (kg)
 
     # Lipid volumes per kg body weight (g lipid / kg bw). The elimination

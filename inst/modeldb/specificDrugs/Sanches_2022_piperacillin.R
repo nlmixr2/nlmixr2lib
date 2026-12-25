@@ -136,7 +136,7 @@ Sanches_2022_piperacillin <- function() {
     label("Assay SD polynomial intercept C0 (mg/L)") # Results section 2, 'gamma * (1 + 0.1*concentration)'
     propSd <- fixed(0.1)
     label("Assay SD polynomial linear coefficient C1 (fraction)") # Results section 2, 'gamma * (1 + 0.1*concentration)'
-    gammaSd <- 5
+    gammasd <- 5
     label("Pmetrics gamma multiplier on the assay SD (unitless)") # Results section 2, 'value = 5'
   })
   model({
@@ -166,7 +166,7 @@ Sanches_2022_piperacillin <- function() {
 
     # Pmetrics evaluates the SD polynomial on the observed concentration;
     # nlmixr2 evaluates it on the prediction.
-    sdCc <- gammaSd * (addSd + propSd * Cc)
+    sdCc <- gammasd * (addSd + propSd * Cc)
     Cc ~ add(sdCc)
   })
 }

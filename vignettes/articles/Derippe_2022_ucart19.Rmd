@@ -136,10 +136,10 @@ build_events <- function(alem_mg_per_day = 8, tgrid = seq(0, 100, by = 0.5)) {
   dplyr::bind_rows(c(list(obs), doses))
 }
 
-solve_scn <- function(alem_mg_per_day = 8, autologousLike = 0, IL7effMax = 500) {
+solve_scn <- function(alem_mg_per_day = 8, autologouslike = 0, il7effmax = 500) {
   rxode2::rxSolve(
     mod, build_events(alem_mg_per_day),
-    params = c(autologousLike = autologousLike, IL7effMax = IL7effMax),
+    params = c(autologouslike = autologouslike, il7effmax = il7effmax),
     atol = 1e-10, rtol = 1e-8, maxsteps = 5e5,
     returnType = "data.frame"
   )
@@ -233,7 +233,7 @@ UCART19 remains elevated far beyond the point at which the typical (allogeneic)
 profile has been cleared.
 
 ```{r allo-elim}
-persist <- solve_scn(autologousLike = 1)
+persist <- solve_scn(autologouslike = 1)
 
 day_of <- function(s, d) s$UCART19Blood_obs[which.min(abs(s$time - d))]
 tab_allo <- data.frame(
@@ -260,7 +260,7 @@ expansion collapses to near the infused level, confirming IL-7 as a necessary
 driver of the observed expansion.
 
 ```{r il7-driver}
-no_il7 <- solve_scn(IL7effMax = 0)
+no_il7 <- solve_scn(il7effmax = 0)
 tab_il7 <- data.frame(
   Scenario = c("IL-7 amplification on (IL7effMax = 500)", "IL-7 amplification off (IL7effMax = 0)"),
   `Peak UCART19 (G/L)` = signif(c(peak(typ), peak(no_il7)), 3),

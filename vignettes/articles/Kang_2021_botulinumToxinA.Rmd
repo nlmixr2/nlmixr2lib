@@ -139,8 +139,8 @@ make_arm <- function(ui, arm, label, dose_u_kg, dose_times, obs_times) {
   subj <- lattice |>
     mutate(
       id = (arm - 1L) * n_arm + i,
-      etaltumorExpGrowth = sqrt(om["etaltumorExpGrowth", "etaltumorExpGrowth"]) * z_l0,
-      etaltumorLinGrowth = if ("etaltumorLinGrowth" %in% rownames(om)) {
+      etaltumorexpgrowth = sqrt(om["etaltumorExpGrowth", "etaltumorExpGrowth"]) * z_l0,
+      etaltumorlingrowth = if ("etaltumorLinGrowth" %in% rownames(om)) {
         sqrt(om["etaltumorLinGrowth", "etaltumorLinGrowth"]) * z_l1
       } else {
         0
@@ -414,7 +414,7 @@ vir_events <- bind_rows(lapply(seq_len(nrow(vir_groups)), function(k) {
     ))
 })) |>
   arrange(id, time, desc(evid)) |>
-  mutate(etaltumorExpGrowth = 0, etaltumorLinGrowth = 0, arm = treatment, z_eps = 0)
+  mutate(etaltumorexpgrowth = 0, etaltumorlingrowth = 0, arm = treatment, z_eps = 0)
 vir_sim <- solve_det(ui_trt, vir_events) |>
   mutate(treatment = arm) |>
   filter(!is.na(dr)) |>

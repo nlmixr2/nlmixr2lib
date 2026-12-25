@@ -107,10 +107,10 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
     # Table 2, Triple Negative column. Superscripts: b = estimated,
     # c = optimized to best fit the observed data.
     lrbase_tumor <- log(0.0384); label("Initial tumor volume at the start of treatment (mL)") # Table 2 'Initial tumor volume (mL)' = 0.0384 (b)
-    ltumorExpGrowth <- log(0.0393); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.0393 (b)
-    ltumorLinGrowth <- log(0.5457); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.5457 (b); g read as mL
+    ltumorexpgrowth <- log(0.0393); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.0393 (b)
+    ltumorlingrowth <- log(0.5457); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.5457 (b); g read as mL
     psi <- 0.9985; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.9985 (b)
-    ldamageTransit <- log(0.0007); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.0007 (b)
+    ldamagetransit <- log(0.0007); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.0007 (b)
     lic50 <- log(0.0001); label("Total plasma MBQ-167 concentration giving half of Kmax, IC50 (umol/L)") # Table 2 'IC50 (uM)' = 0.0001 (b)
     lkkill <- log(0.0533); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.0533 (c)
     lhill <- log(0.5); label("Hill coefficient of the drug effect (unitless)") # Table 2 'H' = 0.5 (c)
@@ -122,9 +122,9 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
 
   model({
     rbase_tumor <- exp(lrbase_tumor)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
+    tumorExpGrowth <- exp(ltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
+    damageTransit <- exp(ldamagetransit)
     ic50 <- exp(lic50)
     kmax <- exp(lkkill)
     hill <- exp(lhill)

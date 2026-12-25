@@ -227,16 +227,16 @@ n_sub <- 200L
 draws <- exp(rnorm(n_sub * 2, mean = -0.26, sd = 0.403))
 draws <- draws[draws > 0.23 & draws < 2.58][seq_len(n_sub)]
 
-pars <- data.frame(aBSEP = draws)
+pars <- data.frame(absep = draws)
 ev_pop <- rxode2::et(seq(8, 32, by = 0.02))
 sim_pop <- rxode2::rxSolve(mod, ev_pop, params = pars, atol = 1e-9, rtol = 1e-9,
                            maxsteps = 1000000L, returnType = "data.frame")
 
 cmax_pop <- sim_pop |>
   dplyr::group_by(sim.id) |>
-  dplyr::summarise(cmax = max(Cc), aBSEP = draws[dplyr::first(sim.id)], .groups = "drop")
+  dplyr::summarise(cmax = max(Cc), absep = draws[dplyr::first(sim.id)], .groups = "drop")
 
-ggplot(cmax_pop, aes(aBSEP, cmax)) +
+ggplot(cmax_pop, aes(absep, cmax)) +
   geom_point(alpha = 0.5, color = "navy") +
   labs(x = "BSEP abundance (pmol/1e6 hepatocytes)", y = "Simulated BA Cmax (uM)",
        title = "Figure 5b - BA Cmax vs BSEP abundance",
@@ -244,10 +244,10 @@ ggplot(cmax_pop, aes(aBSEP, cmax)) +
 
 # Risk relationship: individuals in the lowest aBSEP quartile reach materially
 # higher BA Cmax than the highest quartile.
-q_lo <- stats::quantile(cmax_pop$aBSEP, 0.25)
-q_hi <- stats::quantile(cmax_pop$aBSEP, 0.75)
-cmax_low_abund <- median(cmax_pop$cmax[cmax_pop$aBSEP <= q_lo])
-cmax_high_abund <- median(cmax_pop$cmax[cmax_pop$aBSEP >= q_hi])
+q_lo <- stats::quantile(cmax_pop$absep, 0.25)
+q_hi <- stats::quantile(cmax_pop$absep, 0.75)
+cmax_low_abund <- median(cmax_pop$cmax[cmax_pop$absep <= q_lo])
+cmax_high_abund <- median(cmax_pop$cmax[cmax_pop$absep >= q_hi])
 cat(sprintf("median BA Cmax: low-abundance quartile %.2f uM vs high-abundance quartile %.2f uM\n",
             cmax_low_abund, cmax_high_abund))
 stopifnot(cmax_low_abund > cmax_high_abund)

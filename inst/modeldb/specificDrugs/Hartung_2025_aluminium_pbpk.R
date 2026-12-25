@@ -244,65 +244,65 @@ Hartung_2025_aluminium_pbpk <- function() {
 
     lgut2blo <- log(2.81752510029737)
     label("Log first-order oral absorption rate constant gut2blo (1/h)")   # run041 gut2blo_pop = 2.8175 (logNormal)
-    lKlsk <- fixed(log(75593.7787374092))
+    lklsk <- fixed(log(75593.7787374092))
     label("Log tissue:blood partition coefficient, liver/spleen/kidney Klsk (unitless)")   # run041 Klsk_pop = 75593.78 (logNormal, no IIV)
-    lKmus <- fixed(log(110.192303817762))
+    lkmus <- fixed(log(110.192303817762))
     label("Log tissue:blood partition coefficient, muscle Kmus (unitless)")   # run041 Kmus_pop = 110.19 (logNormal, no IIV)
-    lKrob <- fixed(log(0.549733987600164))
+    lkrob <- fixed(log(0.549733987600164))
     label("Log tissue:blood partition coefficient, rest of body Krob (unitless)")   # run041 Krob_pop = 0.5497 (logNormal, no IIV)
-    lkCit2Mix <- fixed(log(0.0308563980400948))
+    lkcit2mix <- fixed(log(0.0308563980400948))
     label("Log citrate-to-mix conversion rate constant kCit2Mix (1/h)")   # run041 kCit2Mix_pop = 0.030856 (logNormal, no IIV)
     lalpha <- log(0.565918930604242)
     label("Log Al:Ca bone-uptake proportionality factor alpha (unitless)")   # run041 alpha_pop = 0.56592 (logNormal)
     lbeta <- fixed(log(1))
     label("Log Al:Ca bone-release proportionality factor beta (unitless)")   # run041 beta_pop = 1 FIXED (logNormal, random effect only)
-    lGFRH <- fixed(log(1))
+    lgfrh <- fixed(log(1))
     label("Log human GFR scaling factor GFRH (unitless)")   # run041 GFRH_pop = 1 FIXED (logNormal)
-    lGFRR <- fixed(log(1))
+    lgfrr <- fixed(log(1))
     label("Log rat GFR scaling factor GFRR (unitless)")   # run041 GFRR_pop = 1 FIXED (logNormal)
 
     # logit-normally distributed fractional parameters (entered as logit of the
     # typical value): oral bioavailability F and the tissue intrusion
     # coefficients I* (each a fraction in (0,1)).
-    logitFbio <- log(0.00168085911176405 / (1 - 0.00168085911176405))
+    logitfbio <- log(0.00168085911176405 / (1 - 0.00168085911176405))
     label("Logit oral bioavailability F (fraction)")   # run041 F_pop = 0.0016809 = 0.168% (logitNormal)
-    logitIlsk <- log(0.00108623573916793 / (1 - 0.00108623573916793))
+    logitilsk <- log(0.00108623573916793 / (1 - 0.00108623573916793))
     label("Logit intrusion coefficient, liver/spleen/kidney Ilsk (fraction)")   # run041 Ilsk_pop = 0.0010862 (logitNormal)
-    logitImus <- fixed(log(0.0113184063348649 / (1 - 0.0113184063348649)))
+    logitimus <- fixed(log(0.0113184063348649 / (1 - 0.0113184063348649)))
     label("Logit intrusion coefficient, muscle Imus (fraction)")   # run041 Imus_pop = 0.011318 (logitNormal, no IIV)
-    logitIbra <- fixed(log(1.84862993420365e-5 / (1 - 1.84862993420365e-5)))
+    logitibra <- fixed(log(1.84862993420365e-5 / (1 - 1.84862993420365e-5)))
     label("Logit intrusion coefficient, brain Ibra (fraction)")   # run041 Ibra_pop = 1.8486e-5 (logitNormal, no IIV)
 
     # ===== Aluminium-adjuvant zero-order release durations Tk0 (h) =====
     # MLXTRAN new_al_pk_018_dynamic.txt lines 35-38; each logNormal SD 0.5.
     # A single shared log-normal IIV (etalTk0) is applied to whichever duration
     # the FORM_AL_* indicators select (one adjuvant is active per subject).
-    lTk0_sc_AH <- fixed(log(9652.51))
+    ltk0_sc_ah <- fixed(log(9652.51))
     label("Log zero-order release duration, s.c. Al hydroxide (h)")   # MLXTRAN Tk0_sc_AH = 9652.51 h (k_abs 0.0024864/day)
-    lTk0_im_AH <- fixed(log(8620.69))
+    ltk0_im_ah <- fixed(log(8620.69))
     label("Log zero-order release duration, i.m. Al hydroxide (h)")   # MLXTRAN Tk0_im_AH = 8620.69 h (k_abs 0.002784/day)
-    lTk0_sc_AHsitu <- fixed(log(2912.904))
+    ltk0_sc_ahsitu <- fixed(log(2912.904))
     label("Log zero-order release duration, s.c. Al hydroxide in situ (h)")   # MLXTRAN Tk0_sc_AHsitu = 2912.904 h (k_abs 0.0082392/day)
-    lTk0_im_AP <- fixed(log(2185.792))
+    ltk0_im_ap <- fixed(log(2185.792))
     label("Log zero-order release duration, i.m. Al phosphate (h)")   # MLXTRAN Tk0_im_AP = 2185.792 h (k_abs 0.01098/day)
 
     # Unit multipliers (typical value 1, fixed) carrying the newborn-baseline
     # and adjuvant-duration log-normal IIV so each eta pairs with a parameter.
     lbl <- fixed(log(1))
     label("Log newborn-baseline multiplier (unitless)")   # MLXTRAN Mix0iiv typical = 1
-    lTk0 <- fixed(log(1))
+    ltk0 <- fixed(log(1))
     label("Log adjuvant zero-order duration multiplier (unitless)")   # MLXTRAN Tk0_* typical IIV multiplier
 
     # ===== Inter-individual variability (variances = omega^2 from run041) =====
     etalgut2blo ~ 6.0820   # omega_gut2blo = 2.46617 (SD, logNormal)
-    etalogitFbio ~ 0.96785   # omega_F = 0.983794 (SD on logit scale)
-    etalogitIlsk ~ 1.84483   # omega_Ilsk = 1.358244 (SD on logit scale)
+    etalogitfbio ~ 0.96785   # omega_F = 0.983794 (SD on logit scale)
+    etalogitilsk ~ 1.84483   # omega_Ilsk = 1.358244 (SD on logit scale)
     etalalpha ~ 0.77913   # omega_alpha = 0.882682 (SD, logNormal)
     etalbeta ~ 0.20744   # omega_beta = 0.455459 (SD, logNormal)
-    etalGFRH ~ 0.18998   # omega_GFRH = 0.435868 (SD, logNormal)
-    etalGFRR ~ 0.74651   # omega_GFRR = 0.864010 (SD, logNormal)
+    etalgfrh ~ 0.18998   # omega_GFRH = 0.435868 (SD, logNormal)
+    etalgfrr ~ 0.74651   # omega_GFRR = 0.864010 (SD, logNormal)
     etalbl ~ 0.36   # correlated newborn-baseline factor, SD 0.6 (MLXTRAN Mix0iiv)
-    etalTk0 ~ 0.25   # adjuvant zero-order duration, SD 0.5 (MLXTRAN Tk0_* iiv)
+    etaltk0 ~ 0.25   # adjuvant zero-order duration, SD 0.5 (MLXTRAN Tk0_* iiv)
 
     # ===== Residual error: additive on log-predicted amount (constant error) =====
     # run041 a1..a9; encoded as log-normal error on each derived concentration
@@ -516,18 +516,18 @@ Hartung_2025_aluminium_pbpk <- function() {
     # Individual structural parameters (back-transformed with IIV).
     # ======================================================================
     gut2blo <- exp(lgut2blo + etalgut2blo)
-    Klsk <- exp(lKlsk)
-    Kmus <- exp(lKmus)
-    Krob <- exp(lKrob)
-    kCit2Mix <- exp(lkCit2Mix)
+    Klsk <- exp(lklsk)
+    Kmus <- exp(lkmus)
+    Krob <- exp(lkrob)
+    kCit2Mix <- exp(lkcit2mix)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
-    GFRH <- exp(lGFRH + etalGFRH)
-    GFRR <- exp(lGFRR + etalGFRR)
-    Fbio <- expit(logitFbio + etalogitFbio)
-    Ilsk <- expit(logitIlsk + etalogitIlsk)
-    Imus <- expit(logitImus)
-    Ibra <- expit(logitIbra)
+    GFRH <- exp(lgfrh + etalgfrh)
+    GFRR <- exp(lgfrr + etalgfrr)
+    Fbio <- expit(logitfbio + etalogitfbio)
+    Ilsk <- expit(logitilsk + etalogitilsk)
+    Imus <- expit(logitimus)
+    Ibra <- expit(logitibra)
     Irob <- 1   # run041 Irob_pop = 1 FIXED
     f_reabs <- 0   # run041 f_reabs_pop = 0 FIXED
     dBP <- 0   # run041 dBP_pop = 0 FIXED
@@ -584,11 +584,11 @@ Hartung_2025_aluminium_pbpk <- function() {
 
     # Zero-order adjuvant release duration (h), selected by the FORM_AL_*
     # indicators (reference = s.c. Al hydroxide), with shared log-normal IIV.
-    Tk0sel <- exp(lTk0_sc_AH) * (1 - FORM_AL_IM_AH - FORM_AL_SC_AHSITU - FORM_AL_IM_AP) +
-      exp(lTk0_im_AH) * FORM_AL_IM_AH +
-      exp(lTk0_sc_AHsitu) * FORM_AL_SC_AHSITU +
-      exp(lTk0_im_AP) * FORM_AL_IM_AP
-    dur(blood_cit) <- Tk0sel * exp(lTk0 + etalTk0)
+    Tk0sel <- exp(ltk0_sc_ah) * (1 - FORM_AL_IM_AH - FORM_AL_SC_AHSITU - FORM_AL_IM_AP) +
+      exp(ltk0_im_ah) * FORM_AL_IM_AH +
+      exp(ltk0_sc_ahsitu) * FORM_AL_SC_AHSITU +
+      exp(ltk0_im_ap) * FORM_AL_IM_AP
+    dur(blood_cit) <- Tk0sel * exp(ltk0 + etaltk0)
 
     # ======================================================================
     # ODE system (amounts in ug). MLXTRAN new_al_pk_018_dynamic.txt.

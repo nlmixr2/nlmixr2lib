@@ -222,10 +222,10 @@ secretion by MDSCs, whose rate constant `k_sec_ArgI` carries units of
 and compared with the simulation.
 
 ```{r argi}
-k_sec_ArgI <- 1.4e-2      # Table S4, mU*microliter/cell/day
-k_deg_ArgI <- 0.173       # Table S4, 1/day
+k_sec_argi <- 1.4e-2      # Table S4, mU*microliter/cell/day
+k_deg_argi <- 0.173       # Table S4, 1/day
 mdsc_per_uL <- last$MDSC_density / 1000
-ArgI_closed_form <- k_sec_ArgI * mdsc_per_uL / k_deg_ArgI
+ArgI_closed_form <- k_sec_argi * mdsc_per_uL / k_deg_argi
 c(closed_form = ArgI_closed_form, simulated = last$x_V_T_ArgI)
 stopifnot(abs(ArgI_closed_form - last$x_V_T_ArgI) / ArgI_closed_form < 0.02)
 ```
@@ -392,7 +392,7 @@ fixed plasma concentration `V1_carb` = 1.98e-4 g/L, the steady-state average for
 an AUC of 6 mg/mL/min. Setting `V1_carb` to zero removes carboplatin.
 
 ```{r carb}
-c(tumour_carboplatin_nmol_L = np$x_V_T_carb[1], IC50_carb = 3.18e5)
+c(tumour_carboplatin_nmol_L = np$x_V_T_carb[1], ic50_carb = 3.18e5)
 ```
 
 ## Virtual cohort

@@ -206,11 +206,11 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     # =====================================================================
 
     # --- Endogenous lipoprotein core -----------------------------------
-    kPCSK9deg <- 1.5; label("PCSK9 degradation rate constant (1/day)") # Table S2, fitted, 95% CI [1.4; 1.61]
-    kLDLcdeg <- fixed(0.231); label("LDL-C clearance rate constant (1/day)") # Table S2, taken from the literature (ref 22)
-    kLDLrturn <- 3.37; label("LDL-receptor turnover rate constant (1/day)") # Table S2, fitted, 95% CI [1.58; 7.21]
-    kLpAdeg <- 0.09; label("LDL-receptor-independent Lp(a) degradation rate constant (1/day)") # Table S2, fitted, 95% CI [0.06; 0.13]
-    kLpAdeg2 <- 0.04; label("LDL-receptor-dependent Lp(a) degradation rate constant (1/day)") # Table S2, fitted, 95% CI [0.03; 0.06]
+    kpcsk9deg <- 1.5; label("PCSK9 degradation rate constant (1/day)") # Table S2, fitted, 95% CI [1.4; 1.61]
+    kldlcdeg <- fixed(0.231); label("LDL-C clearance rate constant (1/day)") # Table S2, taken from the literature (ref 22)
+    kldlrturn <- 3.37; label("LDL-receptor turnover rate constant (1/day)") # Table S2, fitted, 95% CI [1.58; 7.21]
+    klpadeg <- 0.09; label("LDL-receptor-independent Lp(a) degradation rate constant (1/day)") # Table S2, fitted, 95% CI [0.06; 0.13]
+    klpadeg2 <- 0.04; label("LDL-receptor-dependent Lp(a) degradation rate constant (1/day)") # Table S2, fitted, 95% CI [0.03; 0.06]
     n2 <- 0.52; label("Power of LDL-C feedback on LDL-receptor degradation (unitless)") # Table S2, fitted, 95% CI [0.44; 0.6]
 
     # n1 takes one of two fitted values, selected by TRT_ANTIPCSK9_SIRNA.
@@ -218,58 +218,58 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     n1sirna <- 0.26; label("Power of PCSK9 on LDL-receptor degradation, siRNA arms (unitless)") # Table S2, fitted, 95% CI [0.25; 0.27]; identical in the inclisiran and ALN-PCS blocks
 
     # --- Plasma volume and lipid partition constants --------------------
-    Vpl <- fixed(2.75); label("Plasma volume (L)") # Table S2, taken from the literature (ref 20)
+    vpl <- fixed(2.75); label("Plasma volume (L)") # Table S2, taken from the literature (ref 20)
     lamtg <- 0.34; label("Influence of triglyceride on HDL-C (unitless)") # Table S2, fitted, 95% CI [0.23; 0.47]
-    lamapoB <- fixed(0.654); label("Non-HDL-C to apoB conversion coefficient (unitless)") # Table S2, 'calculated'; printed there as -0.654, sign corrected -- see vignette Errata
-    lamtgVLDL <- fixed(0.78); label("Fraction of the plasma triglyceride pool carried by VLDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
-    lamtgLDL <- fixed(0.22); label("Fraction of the plasma triglyceride pool carried by LDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
-    lamapoBLDL <- fixed(0.9); label("Fraction of plasma apoB carried by LDL particles (unitless)") # Methods: 'LDL contributes approximately 90% to plasma apoB content in healthy subjects'
-    lamapoBVLDL <- fixed(0.1); label("Fraction of plasma apoB carried by VLDL particles (unitless)") # Methods: complement of the 90% LDL apoB contribution
+    lamapob <- fixed(0.654); label("Non-HDL-C to apoB conversion coefficient (unitless)") # Table S2, 'calculated'; printed there as -0.654, sign corrected -- see vignette Errata
+    lamtgvldl <- fixed(0.78); label("Fraction of the plasma triglyceride pool carried by VLDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
+    lamtgldl <- fixed(0.22); label("Fraction of the plasma triglyceride pool carried by LDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
+    lamapobldl <- fixed(0.9); label("Fraction of plasma apoB carried by LDL particles (unitless)") # Methods: 'LDL contributes approximately 90% to plasma apoB content in healthy subjects'
+    lamapobvldl <- fixed(0.1); label("Fraction of plasma apoB carried by VLDL particles (unitless)") # Methods: complement of the 90% LDL apoB contribution
 
     # --- Baselines. Table S2 marks PCSK9, LDL-C, Lp(a) and HDL-C baselines
     #     'taken from each arm of each trial' and tabulates no pooled value;
     #     only the VLDL-C baseline carries a number. See vignette Errata.
-    BaselinePCSK9 <- fixed(6.3832); label("Baseline plasma PCSK9 amount (nmol)") # back-solved from Table 1 -- not printed in any source; see vignette Errata
-    BaselineVLDLc <- fixed(23.166); label("Baseline VLDL-C (mg/dL)") # Table S2, median across the evolocumab and inclisiran trials
-    BaselineLDLc <- fixed(100); label("Baseline LDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
-    BaselineHDLc <- fixed(50); label("Baseline HDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
-    BaselineLpA <- fixed(30); label("Baseline Lp(a) (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baselinepcsk9 <- fixed(6.3832); label("Baseline plasma PCSK9 amount (nmol)") # back-solved from Table 1 -- not printed in any source; see vignette Errata
+    baselinevldlc <- fixed(23.166); label("Baseline VLDL-C (mg/dL)") # Table S2, median across the evolocumab and inclisiran trials
+    baselineldlc <- fixed(100); label("Baseline LDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baselinehdlc <- fixed(50); label("Baseline HDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baselinelpa <- fixed(30); label("Baseline Lp(a) (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
 
     # --- Alirocumab ------------------------------------------------------
-    MWaliro <- fixed(146000); label("Alirocumab molecular weight (g/mol)") # Table S2, taken from the FDA report
+    mwaliro <- fixed(146000); label("Alirocumab molecular weight (g/mol)") # Table S2, taken from the FDA report
     kabsaliro <- 0.1; label("Alirocumab first-order absorption rate constant (1/day)") # Table S2, fitted, 95% CI [0.1; 0.11]
-    CLaliro <- 0.52; label("Alirocumab clearance (L/day)") # Table S2, fitted, 95% CI [0.48; 0.56]
-    Vdaliro <- 1.37; label("Alirocumab volume of distribution (L)") # Table S2, fitted, 95% CI [1.17; 1.6]
+    claliro <- 0.52; label("Alirocumab clearance (L/day)") # Table S2, fitted, 95% CI [0.48; 0.56]
+    vdaliro <- 1.37; label("Alirocumab volume of distribution (L)") # Table S2, fitted, 95% CI [1.17; 1.6]
     konaliro <- 0.94; label("Alirocumab-PCSK9 association rate constant (L/nmol/day)") # Table S2, fitted, 95% CI [0.71; 1.24]
-    Kdaliro <- 0.52; label("Alirocumab-PCSK9 dissociation constant (nmol/L)") # Table S2, fitted, 95% CI [0.38; 0.71]
+    kdaliro <- 0.52; label("Alirocumab-PCSK9 dissociation constant (nmol/L)") # Table S2, fitted, 95% CI [0.38; 0.71]
 
     # --- Evolocumab ------------------------------------------------------
-    MWevolo <- fixed(141800); label("Evolocumab molecular weight (g/mol)") # Table S2, taken from the FDA report
+    mwevolo <- fixed(141800); label("Evolocumab molecular weight (g/mol)") # Table S2, taken from the FDA report
     kabsevolo <- 0.095; label("Evolocumab first-order absorption rate constant (1/day)") # Table S2, fitted, 95% CI [0.09; 0.101]
-    CLevolo <- 0.454; label("Evolocumab clearance (L/day)") # Table S2, fitted, 95% CI [0.433; 0.475]
-    Vdevolo <- 1.34; label("Evolocumab volume of distribution (L)") # Table S2, fitted, 95% CI [1.233; 1.447]
+    clevolo <- 0.454; label("Evolocumab clearance (L/day)") # Table S2, fitted, 95% CI [0.433; 0.475]
+    vdevolo <- 1.34; label("Evolocumab volume of distribution (L)") # Table S2, fitted, 95% CI [1.233; 1.447]
     konevolo <- fixed(0.94); label("Evolocumab-PCSK9 association rate constant (L/nmol/day)") # Table S2, assumed equal to konaliro
-    Kdevolo <- fixed(0.016); label("Evolocumab-PCSK9 dissociation constant (nmol/L)") # Table S2, taken from the FDA report
+    kdevolo <- fixed(0.016); label("Evolocumab-PCSK9 dissociation constant (nmol/L)") # Table S2, taken from the FDA report
 
     # --- RG-7652 ---------------------------------------------------------
-    MWrg <- fixed(141800); label("RG-7652 molecular weight (g/mol)") # Table S2, assumed equal to MWaliro
+    mwrg <- fixed(141800); label("RG-7652 molecular weight (g/mol)") # Table S2, assumed equal to MWaliro
     kabsrg <- 0.05; label("RG-7652 first-order absorption rate constant (1/day)") # Table S2, fitted, 95% CI [0.04; 0.05]
-    CLrg <- 0.35; label("RG-7652 clearance (L/day)") # Table S2, fitted, 95% CI [0.33; 0.37]
-    Vdrg <- 0.71; label("RG-7652 volume of distribution (L)") # Table S2, fitted, 95% CI [0.61; 0.82]
+    clrg <- 0.35; label("RG-7652 clearance (L/day)") # Table S2, fitted, 95% CI [0.33; 0.37]
+    vdrg <- 0.71; label("RG-7652 volume of distribution (L)") # Table S2, fitted, 95% CI [0.61; 0.82]
     konrg <- fixed(0.94); label("RG-7652-PCSK9 association rate constant (L/nmol/day)") # Table S2, assumed equal to konaliro
-    Kdrg <- fixed(0.52); label("RG-7652-PCSK9 dissociation constant (nmol/L)") # Table S2, assumed equal to Kdaliro
+    kdrg <- fixed(0.52); label("RG-7652-PCSK9 dissociation constant (nmol/L)") # Table S2, assumed equal to Kdaliro
 
     # --- Inclisiran ------------------------------------------------------
     kabsinc <- 0.04; label("Inclisiran first-order liver-uptake rate constant (1/day)") # Table S2, fitted, 95% CI [0.03; 0.05]
     kelinc <- 0.01; label("Inclisiran liver elimination rate constant (1/day)") # Table S2, fitted, 95% CI [0.01; 0.02]
-    Imaxinc <- 0.77; label("Maximum fractional inhibition of PCSK9 synthesis by inclisiran (unitless)") # Table S2, fitted, 95% CI [0.75; 0.79]
-    ID50inc <- 21.74; label("Liver inclisiran amount giving half-maximal PCSK9 synthesis inhibition (mg)") # Table S2, fitted, 95% CI [15.32; 30.85]
+    imaxinc <- 0.77; label("Maximum fractional inhibition of PCSK9 synthesis by inclisiran (unitless)") # Table S2, fitted, 95% CI [0.75; 0.79]
+    id50inc <- 21.74; label("Liver inclisiran amount giving half-maximal PCSK9 synthesis inhibition (mg)") # Table S2, fitted, 95% CI [15.32; 30.85]
 
     # --- ALN-PCS ---------------------------------------------------------
     kabsaln <- 2.59; label("ALN-PCS first-order liver-uptake rate constant (1/day)") # Table S2, fitted, 95% CI [0.7; 9.55]
     kelaln <- 0.13; label("ALN-PCS liver elimination rate constant (1/day)") # Table S2, fitted, 95% CI [0.11; 0.15]
-    Imaxaln <- 0.78; label("Maximum fractional inhibition of PCSK9 synthesis by ALN-PCS (unitless)") # Table S2, fitted, 95% CI [0.7; 0.84]
-    ID50aln <- 2.55; label("Liver ALN-PCS amount giving half-maximal PCSK9 synthesis inhibition (mg)") # Table S2, fitted, 95% CI [1.74; 3.75]
+    imaxaln <- 0.78; label("Maximum fractional inhibition of PCSK9 synthesis by ALN-PCS (unitless)") # Table S2, fitted, 95% CI [0.7; 0.84]
+    id50aln <- 2.55; label("Liver ALN-PCS amount giving half-maximal PCSK9 synthesis inhibition (mg)") # Table S2, fitted, 95% CI [1.74; 3.75]
   })
 
   model({
@@ -287,7 +287,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    VLDL-C concentration was fixed at baseline level and did not
     #    change in response to treatment."
     # ===================================================================
-    VLDLc <- BaselineVLDLc
+    VLDLc <- baselinevldlc
 
     # ===================================================================
     # 3. Dose unit conversion, equation 10:
@@ -296,9 +296,9 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    dosed in mg. The two siRNA chains are already in mg (equations
     #    21-24) and need no conversion.
     # ===================================================================
-    f(depot_aliro) <- 1e6 / MWaliro
-    f(depot_evolo) <- 1e6 / MWevolo
-    f(depot_rg) <- 1e6 / MWrg
+    f(depot_aliro) <- 1e6 / mwaliro
+    f(depot_evolo) <- 1e6 / mwevolo
+    f(depot_rg) <- 1e6 / mwrg
 
     # ===================================================================
     # 4. Plasma PCSK9, equation 25 (equation 20 without the siRNA terms,
@@ -319,21 +319,21 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    printed evolocumab PCSK9 statistics of Table 1 to within 0.4
     #    percentage points; see the vignette Errata.
     # ===================================================================
-    d/dt(pcsk9) <- kPCSK9deg * BaselinePCSK9 *
-      (1 - Imaxaln * liver_aln / (liver_aln + ID50aln)) *
-      (1 - Imaxinc * liver_inc / (liver_inc + ID50inc)) -
-      kPCSK9deg * pcsk9 -
-      konaliro * (central_aliro / Vdaliro) * pcsk9 + konaliro * Kdaliro * complex_aliro -
-      konevolo * (central_evolo / Vdevolo) * pcsk9 + konevolo * Kdevolo * complex_evolo -
-      konrg * (central_rg / Vdrg) * pcsk9 + konrg * Kdrg * complex_rg
+    d/dt(pcsk9) <- kpcsk9deg * baselinepcsk9 *
+      (1 - imaxaln * liver_aln / (liver_aln + id50aln)) *
+      (1 - imaxinc * liver_inc / (liver_inc + id50inc)) -
+      kpcsk9deg * pcsk9 -
+      konaliro * (central_aliro / vdaliro) * pcsk9 + konaliro * kdaliro * complex_aliro -
+      konevolo * (central_evolo / vdevolo) * pcsk9 + konevolo * kdevolo * complex_evolo -
+      konrg * (central_rg / vdrg) * pcsk9 + konrg * kdrg * complex_rg
 
     # ===================================================================
     # 5. LDL-C, equation 2. Production is proportional to VLDL-C relative
     #    to its baseline; clearance is first-order and scaled by the
     #    relative free LDL-receptor number.
     # ===================================================================
-    d/dt(ldl) <- kLDLcdeg * BaselineLDLc * (VLDLc / BaselineVLDLc) -
-      kLDLcdeg * ldl * ldlr
+    d/dt(ldl) <- kldlcdeg * baselineldlc * (VLDLc / baselinevldlc) -
+      kldlcdeg * ldl * ldlr
 
     # ===================================================================
     # 6. Free LDL-receptor ratio, equation 3. Zero-order appearance at
@@ -341,28 +341,28 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    baseline (power n1) and by LDL-C above baseline (power n2, the
     #    endocytic-internalization feedback). Starts at 1 by construction.
     # ===================================================================
-    d/dt(ldlr) <- kLDLrturn -
-      kLDLrturn * ldlr * (pcsk9 / BaselinePCSK9)^n1 * (ldl / BaselineLDLc)^n2
+    d/dt(ldlr) <- kldlrturn -
+      kldlrturn * ldlr * (pcsk9 / baselinepcsk9)^n1 * (ldl / baselineldlc)^n2
 
     # ===================================================================
     # 7. Lp(a), equation 4. Parallel LDL-receptor-independent and
     #    LDL-receptor-dependent clearance; synthesis is set so that the
     #    state holds at baseline when ldlr is 1.
     # ===================================================================
-    d/dt(lpa) <- (kLpAdeg + kLpAdeg2) * BaselineLpA -
-      (kLpAdeg + kLpAdeg2 * ldlr) * lpa
+    d/dt(lpa) <- (klpadeg + klpadeg2) * baselinelpa -
+      (klpadeg + klpadeg2 * ldlr) * lpa
 
     # ===================================================================
     # 8. Alirocumab, equations 11-13.
     # ===================================================================
     d/dt(depot_aliro) <- -kabsaliro * depot_aliro
     d/dt(central_aliro) <- kabsaliro * depot_aliro -
-      CLaliro * (central_aliro / Vdaliro) -
-      konaliro * (central_aliro / Vdaliro) * pcsk9 +
-      konaliro * Kdaliro * complex_aliro
-    d/dt(complex_aliro) <- konaliro * (central_aliro / Vdaliro) * pcsk9 -
-      konaliro * Kdaliro * complex_aliro -
-      (CLaliro / Vdaliro) * complex_aliro
+      claliro * (central_aliro / vdaliro) -
+      konaliro * (central_aliro / vdaliro) * pcsk9 +
+      konaliro * kdaliro * complex_aliro
+    d/dt(complex_aliro) <- konaliro * (central_aliro / vdaliro) * pcsk9 -
+      konaliro * kdaliro * complex_aliro -
+      (claliro / vdaliro) * complex_aliro
 
     # ===================================================================
     # 9. Evolocumab, equations 14-16. CORRECTED: equation 16 is printed
@@ -372,24 +372,24 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     # ===================================================================
     d/dt(depot_evolo) <- -kabsevolo * depot_evolo
     d/dt(central_evolo) <- kabsevolo * depot_evolo -
-      CLevolo * (central_evolo / Vdevolo) -
-      konevolo * (central_evolo / Vdevolo) * pcsk9 +
-      konevolo * Kdevolo * complex_evolo
-    d/dt(complex_evolo) <- konevolo * (central_evolo / Vdevolo) * pcsk9 -
-      konevolo * Kdevolo * complex_evolo -
-      (CLevolo / Vdevolo) * complex_evolo
+      clevolo * (central_evolo / vdevolo) -
+      konevolo * (central_evolo / vdevolo) * pcsk9 +
+      konevolo * kdevolo * complex_evolo
+    d/dt(complex_evolo) <- konevolo * (central_evolo / vdevolo) * pcsk9 -
+      konevolo * kdevolo * complex_evolo -
+      (clevolo / vdevolo) * complex_evolo
 
     # ===================================================================
     # 10. RG-7652, equations 17-19.
     # ===================================================================
     d/dt(depot_rg) <- -kabsrg * depot_rg
     d/dt(central_rg) <- kabsrg * depot_rg -
-      CLrg * (central_rg / Vdrg) -
-      konrg * (central_rg / Vdrg) * pcsk9 +
-      konrg * Kdrg * complex_rg
-    d/dt(complex_rg) <- konrg * (central_rg / Vdrg) * pcsk9 -
-      konrg * Kdrg * complex_rg -
-      (CLrg / Vdrg) * complex_rg
+      clrg * (central_rg / vdrg) -
+      konrg * (central_rg / vdrg) * pcsk9 +
+      konrg * kdrg * complex_rg
+    d/dt(complex_rg) <- konrg * (central_rg / vdrg) * pcsk9 -
+      konrg * kdrg * complex_rg -
+      (clrg / vdrg) * complex_rg
 
     # ===================================================================
     # 11. Inclisiran, equations 21-22, and ALN-PCS, equations 23-24.
@@ -410,10 +410,10 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #     baseline levels". The LDL-receptor state is a ratio to baseline
     #     and therefore starts at 1.
     # ===================================================================
-    pcsk9(0) <- BaselinePCSK9
-    ldl(0) <- BaselineLDLc
+    pcsk9(0) <- baselinepcsk9
+    ldl(0) <- baselineldlc
     ldlr(0) <- 1
-    lpa(0) <- BaselineLpA
+    lpa(0) <- baselinelpa
 
     # ===================================================================
     # 13. Algebraic readouts.
@@ -436,23 +436,23 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #     at baseline is lamapoB * (baseline non-HDL-C), a positive mass
     #     concentration.
     # ===================================================================
-    TG <- (VLDLc / BaselineVLDLc) * lamtgVLDL + (ldl / BaselineLDLc) * lamtgLDL
-    HDLc <- BaselineHDLc * (1 - lamtg * (TG - 1))
+    TG <- (VLDLc / baselinevldlc) * lamtgvldl + (ldl / baselineldlc) * lamtgldl
+    HDLc <- baselinehdlc * (1 - lamtg * (TG - 1))
     TC <- HDLc + ldl + VLDLc
     NonHDLc <- TC - HDLc
-    ApoB <- lamapoB * (BaselineLDLc + BaselineVLDLc) *
-      (lamapoBLDL * (ldl / BaselineLDLc) + lamapoBVLDL * (VLDLc / BaselineVLDLc))
+    ApoB <- lamapob * (baselineldlc + baselinevldlc) *
+      (lamapobldl * (ldl / baselineldlc) + lamapobvldl * (VLDLc / baselinevldlc))
 
     # Plasma concentrations. The Methods state that "PCSK9 plasma
     # concentrations were subsequently calculated by dividing the derived
     # PCSK9 quantities by plasma volume (2.75 l)"; the same division gives
     # the free-mAb concentrations that drive the binding terms above.
-    Cpcsk9 <- pcsk9 / Vpl
+    Cpcsk9 <- pcsk9 / vpl
     LDLc <- ldl
     LpAc <- lpa
-    Caliro <- central_aliro / Vdaliro
-    Cevolo <- central_evolo / Vdevolo
-    Crg <- central_rg / Vdrg
+    Caliro <- central_aliro / vdaliro
+    Cevolo <- central_evolo / vdevolo
+    Crg <- central_rg / vdrg
 
     # No residual-error model and no IIV. The source fitted study-level
     # aggregated means by a nonlinear FIXED-effects method and says so

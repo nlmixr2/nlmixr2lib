@@ -149,7 +149,7 @@ predictions.
 
 ```{r exact-human}
 ind_human <- mod_human |>
-  ini(lR0 = log(5.378632), lpmut0 = log(2840108 * 0.5), ldelta = log(0.6798383)) |>
+  ini(lr0 = log(5.378632), lpmut0 = log(2840108 * 0.5), ldelta = log(0.6798383)) |>
   zeroRe()
 ev_h <- et(c(0.5, 1, 5, 8.9, 15, 20, 30), cmt = "central") |> as.data.frame()
 ev_h$WT <- 78.4
@@ -167,7 +167,7 @@ stopifnot(max(abs(chk_h$deposited - chk_h$packaged)) < 1e-3)
 
 ```{r exact-cyno}
 ind_cyno <- mod_cyno |>
-  ini(lR0 = log(3.9456401), lpt0 = log(1506745400), ldelta = log(0.4480375)) |>
+  ini(lr0 = log(3.9456401), lpt0 = log(1506745400), ldelta = log(0.4480375)) |>
   zeroRe()
 t_c <- c(0.48, 1.01926, 3, 6, 9, 12)
 ev_c <- et(t_c, cmt = "central") |> as.data.frame()

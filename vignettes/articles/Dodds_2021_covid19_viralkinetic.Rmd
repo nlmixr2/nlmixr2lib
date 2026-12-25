@@ -193,13 +193,13 @@ relative to the untreated viral peak (peak-3 day, peak, peak+3 day).
 # re-listed here so a scenario is a self-contained
 # {structural + intervention + t_intervention} vector.
 default_params <- c(
-  lT0            = log(1.33e5),
-  lV0            = log(0.1),
+  lt0            = log(1.33e5),
+  lv0            = log(0.1),
   lk             = log(3),
   ldelta         = log(0.60),
   lrho           = log(22.7),
   lc             = log(10),
-  lR0            = log(8.6),
+  lr0            = log(8.6),
   imax_beta      = 0,
   imax_k         = 0,
   imax_rho       = 0,

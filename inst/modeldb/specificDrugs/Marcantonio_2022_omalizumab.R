@@ -69,19 +69,19 @@ Marcantonio_2022_omalizumab <- function() {
 
   ini({
     lka       <- fixed(log(log(2) / 2.5));           label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")            # Assess default
-    lkclearAb <- fixed(log(log(2) / 26));            label("First-order omalizumab elimination rate constant; from t1/2 = 26 days (1/day)")    # Marcantonio 2022 Table S6 Drug Half Life (Xolair USPI)
+    lkclearab <- fixed(log(log(2) / 26));            label("First-order omalizumab elimination rate constant; from t1/2 = 26 days (1/day)")    # Marcantonio 2022 Table S6 Drug Half Life (Xolair USPI)
     kd_drug   <- fixed(0.02);                        label("Omalizumab-IgE equilibrium dissociation constant (nM)")                            # Marcantonio 2022 Table S6 KD = 20 pM (Chang 2000; assumed 20 pM given avidity effects)
     valency   <- fixed(2);                           label("Effective drug valency for IgE binding (unitless)")                             # Marcantonio 2022 Table S6 Drug Valency = 2 (Davies 2017 crystallography)
 
-    L1_conc      <- fixed(8);                        label("Baseline plasma free IgE concentration (nM)")                                         # Marcantonio 2022 Table S6 IgE Concentration = 40 nmols total-body; 40/5 = 8 nM (corresponds to 533 ng/mL)
-    R1_conc      <- fixed(0.78);                     label("Baseline FcepsilonRI receptor concentration (nM)")                                     # Marcantonio 2022 Table S6 Receptor Concentration = 3.9 nmols; 3.9/5 = 0.78 nM
-    S1_conc      <- fixed(0);                        label("Baseline soluble-shed FcepsilonRI concentration (nM)")                                 # Assess default
-    lkclearL1    <- fixed(log(log(2) / (2880 / 1440))); label("First-order IgE elimination rate constant; from t1/2 = 2 days (1/day)")             # Marcantonio 2022 Table S6 IgE Half Life = 2 days (Corne 1997); 2880 min
-    lkclearR1    <- fixed(log(log(2) / (15 / 1440)));   label("First-order FcepsilonRI elimination rate constant; from t1/2 = 15 min (1/day)")     # Marcantonio 2022 Assess run file rec_half_1 = 15 min; Table S6 lists a 2 hr alternative that the paper explicitly says was 'tried both' (occupancy of soluble IgE vs FcepsilonRI inhibition); the Assess-JSON value of 15 min drives the paper's Table 5 dose prediction
-    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));   label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default
+    l1_conc      <- fixed(8);                        label("Baseline plasma free IgE concentration (nM)")                                         # Marcantonio 2022 Table S6 IgE Concentration = 40 nmols total-body; 40/5 = 8 nM (corresponds to 533 ng/mL)
+    r1_conc      <- fixed(0.78);                     label("Baseline FcepsilonRI receptor concentration (nM)")                                     # Marcantonio 2022 Table S6 Receptor Concentration = 3.9 nmols; 3.9/5 = 0.78 nM
+    s1_conc      <- fixed(0);                        label("Baseline soluble-shed FcepsilonRI concentration (nM)")                                 # Assess default
+    lkclearl1    <- fixed(log(log(2) / (2880 / 1440))); label("First-order IgE elimination rate constant; from t1/2 = 2 days (1/day)")             # Marcantonio 2022 Table S6 IgE Half Life = 2 days (Corne 1997); 2880 min
+    lkclearr1    <- fixed(log(log(2) / (15 / 1440)));   label("First-order FcepsilonRI elimination rate constant; from t1/2 = 15 min (1/day)")     # Marcantonio 2022 Assess run file rec_half_1 = 15 min; Table S6 lists a 2 hr alternative that the paper explicitly says was 'tried both' (occupancy of soluble IgE vs FcepsilonRI inhibition); the Assess-JSON value of 15 min drives the paper's Table 5 dose prediction
+    lkclears1    <- fixed(log(log(2) / (30 / 1440)));   label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default
     kd_lr        <- fixed(0.12);                     label("IgE:FcepsilonRI equilibrium dissociation constant (nM)")                              # Marcantonio 2022 Table S6 IgE:Receptor KD = 0.12 nM (Miller 1989)
 
-    V           <- fixed(5);                         label("Central compartment volume of distribution (L)")                                        # Table S6 Volume
+    v           <- fixed(5);                         label("Central compartment volume of distribution (L)")                                        # Table S6 Volume
     kon         <- fixed(0.001 * 86400);             label("Bimolecular association rate constant (L/nmol/day)")                                    # Assess default
 
     propSd    <- fixed(0.01);                        label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                    # Placeholder
@@ -89,57 +89,57 @@ Marcantonio_2022_omalizumab <- function() {
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearAb)
-    kclearL1   <- exp(lkclearL1)
-    kclearR1   <- exp(lkclearR1)
-    kclearS1   <- exp(lkclearS1)
+    kclearAb   <- exp(lkclearab)
+    kclearL1   <- exp(lkclearl1)
+    kclearR1   <- exp(lkclearr1)
+    kclearS1   <- exp(lkclears1)
     kclearL1R1 <- kclearR1
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon
     koffAb     <- kon * kd_drug
     koffL1R1   <- kon * kd_lr
 
-    total_R1 <- R1_conc * V
-    L1_0     <- L1_conc * V
-    S1_0     <- S1_conc * V
-    L1R1_0   <- (kon * L1_0 * total_R1 / V) /
-                  (kon * L1_0 / V + koffL1R1 + kclearR1)
+    total_R1 <- r1_conc * v
+    L1_0     <- l1_conc * v
+    S1_0     <- s1_conc * v
+    L1R1_0   <- (kon * L1_0 * total_R1 / v) /
+                  (kon * L1_0 / v + koffL1R1 + kclearR1)
     R1_0     <- total_R1 - L1R1_0
-    ksynth_L1 <- kon * L1_0 * R1_0 / V - koffL1R1 * L1R1_0 + kclearL1 * L1_0
+    ksynth_L1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 + kclearL1 * L1_0
     kshed_R1  <- kclearS1 * S1_0 / R1_0
-    ksynth_R1 <- kon * L1_0 * R1_0 / V - koffL1R1 * L1R1_0 +
+    ksynth_R1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 +
                    kclearR1 * R1_0 + kshed_R1 * R1_0
 
     d/dt(depot) <- -ka * depot
 
     d/dt(Ab_00) <-  ka * depot -
                     kclearAb * Ab_00 -
-                    kon2Ab * L1 * Ab_00 / V + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / V + koffAb * Ab_L0
+                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0
 
-    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / V - koffAb * Ab_0L -
+    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / v - koffAb * Ab_0L -
                     kclearAb * Ab_0L -
-                    kon1Ab * L1 * Ab_0L / V + koffAb * Ab_LL
+                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL
 
-    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / V - koffAb * Ab_L0 -
+    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / v - koffAb * Ab_L0 -
                     kclearAb * Ab_L0 -
-                    kon2Ab * L1 * Ab_L0 / V + koffAb * Ab_LL
+                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
 
-    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / V - koffAb * Ab_LL +
-                    kon2Ab * L1 * Ab_L0 / V - koffAb * Ab_LL -
+    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / v - koffAb * Ab_LL +
+                    kon2Ab * L1 * Ab_L0 / v - koffAb * Ab_LL -
                     kclearAb * Ab_LL
 
     d/dt(L1)   <-  ksynth_L1 - kclearL1 * L1 -
-                    kon * L1 * R1 / V + koffL1R1 * L1R1 -
-                    kon2Ab * L1 * Ab_00 / V + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / V + koffAb * Ab_L0 -
-                    kon1Ab * L1 * Ab_0L / V + koffAb * Ab_LL -
-                    kon2Ab * L1 * Ab_L0 / V + koffAb * Ab_LL
+                    kon * L1 * R1 / v + koffL1R1 * L1R1 -
+                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0 -
+                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL -
+                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
 
     d/dt(R1)   <-  ksynth_R1 - kclearR1 * R1 - kshed_R1 * R1 -
-                    kon * L1 * R1 / V + koffL1R1 * L1R1
+                    kon * L1 * R1 / v + koffL1R1 * L1R1
 
-    d/dt(L1R1) <-  kon * L1 * R1 / V - koffL1R1 * L1R1 -
+    d/dt(L1R1) <-  kon * L1 * R1 / v - koffL1R1 * L1R1 -
                     kclearL1R1 * L1R1
 
     d/dt(S1)   <-  kshed_R1 * R1 - kclearS1 * S1
@@ -149,7 +149,7 @@ Marcantonio_2022_omalizumab <- function() {
     L1R1(0) <- L1R1_0
     S1(0)   <- S1_0
 
-    Cc <- Ab_00 / V
+    Cc <- Ab_00 / v
     Cc ~ prop(propSd)
   })
 }

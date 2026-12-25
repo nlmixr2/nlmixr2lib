@@ -153,7 +153,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Baseline infected-cell death rate delta0, log-normal (1/day)") # Pop_est(5) = 1.85
     tstar <- 13.1
     label("Onset time of the adaptive immune response t*, logit-normal on [7, 28] (day)") # Pop_est(6) = 13.1 days post infection
-    lKrho <- 0.67
+    lkrho <- 0.67
     label("log10 half-saturation infected-cell density for refractory return log10(Krho), log-normal (unitless)") # Pop_est(8) = 0.67; Krho = 10^lKrho
 
     k <- fixed(4)
@@ -162,7 +162,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
     sigma <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
-    deltaMaxFold <- fixed(10)
+    deltamaxfold <- fixed(10)
     label("Fold increase of infected-cell death at full adaptive response deltam/delta0 (unitless)") # model(): delta_max = 10*delta0
     hill <- fixed(1)
     label("Hill coefficient of the refractory-return saturation n (unitless)") # model(): n = 1
@@ -172,9 +172,9 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Nirmatrelvir first-order elimination rate ke (1/day)") # mAb() PK: ke = 2.77 (6.05 h half-life)
     emax <- fixed(1)
     label("Maximum nirmatrelvir effectiveness emax (unitless)") # model(): eps = 1
-    EC50 <- fixed(62)
+    ec50 <- fixed(62)
     label("Nirmatrelvir concentration for half-maximal effect EC50 (nM)") # Methods and model(): EC50 = 62 nM (FDA EUA in-vitro value)
-    T0 <- fixed(8e7)
+    t0 <- fixed(8e7)
     label("Target cells at infection T(0) (cells)") # Methods: T0 = 8 x 10^7 cells
     E0 <- fixed(1)
     label("Eclipse-phase cells at infection E(0) (cells)") # Methods: E0 = 1 cell
@@ -187,7 +187,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
     etadelta0 ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
     etatstar ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
-    etalKrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
+    etalkrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
 
     # Monolix residual error on the log viral load (supplementary Table S1) is
     # not in any on-disk source, so it is held at zero.
@@ -219,7 +219,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
     # delta0: log-normal.
     delta0i <- delta0 * exp(etadelta0)
-    deltam <- deltaMaxFold * delta0i
+    deltam <- deltamaxfold * delta0i
 
     # t*: logit-normal on [7, 28].
     tstar_lo <- 7
@@ -228,7 +228,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
       expit(log((tstar - tstar_lo) / (tstar_hi - tstar)) + etatstar)
 
     # Krho: log10(Krho) carries multiplicative log-normal IIV.
-    Krho <- 10^(lKrho * exp(etalKrho))
+    Krho <- 10^(lkrho * exp(etalkrho))
 
     ka <- exp(lka)
     ke <- exp(lke)
@@ -244,7 +244,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Nirmatrelvir Emax effect on viral production. central is the drug
     # concentration C (nM) from the depot-central oral PK; eff = 0 before dosing
     # and after the drug washes out.
-    eff <- emax * central / (central + EC50)
+    eff <- emax * central / (central + ec50)
 
     # Interferon-driven return of refractory cells to susceptible,
     # rho*(1 - I^n/(I^n + Krho^n)) = rho*Krho^n/(I^n + Krho^n) (model()).
@@ -261,7 +261,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     d/dt(infected) <- k * eclipse - delta * infected
     d/dt(virus) <- (1 - eff) * p * infected - c * virus
 
-    target(0) <- T0
+    target(0) <- t0
     refractory(0) <- 0
     eclipse(0) <- E0
     infected(0) <- 0

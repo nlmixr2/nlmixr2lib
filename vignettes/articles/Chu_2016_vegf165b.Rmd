@@ -215,17 +215,17 @@ compartments. Total VEGF165 secretion stays fixed.
 ```{r fig3-sim}
 grid <- seq(0, 1, by = 0.1)
 scan <- dplyr::bind_rows(
-  data.frame(varied = "normal", V165bSecretionRatio_Normal = grid,
-             V165bSecretionRatio_Blood = 0.1, V165bSecretionRatio_Disease = 0.1),
-  data.frame(varied = "blood", V165bSecretionRatio_Normal = 0.1,
-             V165bSecretionRatio_Blood = grid, V165bSecretionRatio_Disease = 0.1),
-  data.frame(varied = "disease", V165bSecretionRatio_Normal = 0.1,
-             V165bSecretionRatio_Blood = 0.1, V165bSecretionRatio_Disease = grid)
+  data.frame(varied = "normal", v165bsecretionratio_normal = grid,
+             v165bsecretionratio_blood = 0.1, v165bsecretionratio_disease = 0.1),
+  data.frame(varied = "blood", v165bsecretionratio_normal = 0.1,
+             v165bsecretionratio_blood = grid, v165bsecretionratio_disease = 0.1),
+  data.frame(varied = "disease", v165bsecretionratio_normal = 0.1,
+             v165bsecretionratio_blood = 0.1, v165bsecretionratio_disease = grid)
 )
 scan$id <- seq_len(nrow(scan))
-ratio <- scan$V165bSecretionRatio_Normal
-ratio[scan$varied == "blood"] <- scan$V165bSecretionRatio_Blood[scan$varied == "blood"]
-ratio[scan$varied == "disease"] <- scan$V165bSecretionRatio_Disease[scan$varied == "disease"]
+ratio <- scan$v165bsecretionratio_normal
+ratio[scan$varied == "blood"] <- scan$v165bsecretionratio_blood[scan$varied == "blood"]
+ratio[scan$varied == "disease"] <- scan$v165bsecretionratio_disease[scan$varied == "disease"]
 scan$ratio <- ratio
 
 scan_sim <- as.data.frame(rxode2::rxSolve(

@@ -398,7 +398,7 @@ match, which is exactly the paper's simulation setting.
 
 ```{r sim-inoculum}
 INOC_SIM <- c(
-  linocNeu = log(10^7.5), linocInt = log(10^7.5), linocCom = log(10^7.5)
+  linocneu = log(10^7.5), linocint = log(10^7.5), linoccom = log(10^7.5)
 )
 
 solve_arms_sim <- function(events) {

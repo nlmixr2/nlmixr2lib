@@ -95,9 +95,9 @@ Poulin_2002_vss_human_pbpk <- function() {
     # physicochemistry. Supplied on the log10 scale as the paper reports
     # them (Tables 2-3, columns log Po:w and log Dvo:w*). fixed() because
     # they are inputs, not estimates.
-    logPow <- fixed(0)
+    logpow <- fixed(0)
     label("log10 n-octanol:buffer partition coefficient of the nonionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Po:w'; Eq. 2
-    logDvowStar <- fixed(0)
+    logdvowstar <- fixed(0)
     label("log10 olive-oil:buffer partition coefficient of nonionized + ionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Dvo:w*'; Eq. 3
     fup <- fixed(1)
     label("Fraction unbound in plasma (fraction)") # Tables 2-3 'fup'; Eqs. 2-3
@@ -182,8 +182,8 @@ Poulin_2002_vss_human_pbpk <- function() {
 
     # Partition coefficients are computed on the linear scale (Methods:
     # log Po:w and log Dvo:w* are back-transformed before use in Eqs. 2-3).
-    pow <- 10^logPow
-    dvow <- 10^logDvowStar
+    pow <- 10^logpow
+    dvow <- 10^logdvowstar
 
     # Plasma lipid + water denominators shared by every tissue Pt:p
     # (denominator of Eqs. 2 and 3). The adipose denominator uses Dvo:w*

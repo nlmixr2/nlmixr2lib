@@ -167,7 +167,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
     # --- Residual error ---
     addSd <- 8.77
     label("Additive residual error SD, per ECG timepoint (ms)") # Table 2 'Additive RUV' = 8.77 (RSE 3.98%)
-    addSdRepl <- 5.29
+    addsdrepl <- 5.29
     label("Additive residual error SD, per ECG replicate (ms)") # Table 2 'Additive RUV repl' = 5.29 (RSE 3.13%)
   })
 
@@ -216,7 +216,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
     # of a single reading is their root-sum-of-squares.
     phi_re_add <- (exp(eta_re_add)^boxcox_re_add - 1) / boxcox_re_add
     phi_re_repl <- (exp(eta_re_repl)^boxcox_re_repl - 1) / boxcox_re_repl
-    sd_qtc <- sqrt((addSd * exp(phi_re_add))^2 + (addSdRepl * exp(phi_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(phi_re_add))^2 + (addsdrepl * exp(phi_re_repl))^2)
     QTcF ~ add(sd_qtc)
   })
 }

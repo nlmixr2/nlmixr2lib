@@ -164,11 +164,11 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     label("Conversion rate of target to refractory cells per infected cell phi (1/(cells*day))") # Supplement Table C: phi = 7.9 x 10^-7 (Results text quotes 8.1 x 10^-7)
     lrho <- log(5.30e-2)
     label("Reversion rate of refractory to target cells rho (1/day)") # Supplement Table C: rho = 5.30 x 10^-2; Results text: rho = 0.053 /day
-    lT0 <- fixed(log(8e7))
+    lt0 <- fixed(log(8e7))
     label("Initial target cells T(0) (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells
-    lE10 <- fixed(log(1))
+    le10 <- fixed(log(1))
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
-    lE20 <- log(2.12e-7)
+    le20 <- log(2.12e-7)
     label("Initial BAM-resistant eclipse cells E2(0) (cells)") # Back-solved so that E2 first reaches 1 cell at t** = 2.33 days (Supplement Table C, mean of the 7 participants); see vignette
     lsigma_adapt <- log(0.24)
     label("Emergence rate of the adaptive immune response sigma (1/day)") # Supplement Table C: sigma = 0.24 (innate immune response model)
@@ -196,7 +196,7 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     etalp_virus ~ fixed(0)
     etalphi ~ fixed(0)
     etalrho ~ fixed(0)
-    etalE20 ~ fixed(0)
+    etale20 ~ fixed(0)
     etalsigma_adapt ~ fixed(0)
     etalt_adapt ~ fixed(0)
 
@@ -217,9 +217,9 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     c <- exp(lc)
     phi <- exp(lphi + etalphi)
     rho <- exp(lrho + etalrho)
-    T0 <- exp(lT0)
-    E10 <- exp(lE10)
-    E20 <- exp(lE20 + etalE20)
+    T0 <- exp(lt0)
+    E10 <- exp(le10)
+    E20 <- exp(le20 + etale20)
     sigma_adapt <- exp(lsigma_adapt + etalsigma_adapt)
     t_adapt <- exp(lt_adapt + etalt_adapt)
     kel <- exp(lkel)

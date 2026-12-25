@@ -100,9 +100,9 @@ Cao_2021_covid19_ivdm <- function() {
   )
 
   ini({
-    lT0 <- log(5.76e3)
+    lt0 <- log(5.76e3)
     label("Initial target-cell density T0, lambda (cells/mL)") # Table 1 'lambda_pop' = 5.76e+3; SI Methods T0 = lambda_pop
-    lV0 <- fixed(log(10))
+    lv0 <- fixed(log(10))
     label("Initial free-virus concentration V0 (copies/mL)") # SI Methods V0 = 10 copies/mL; model_22.txt VL_0 = 10
     lbeta <- log(5.97e-5)
     label("Viral infectivity beta (mL/virion/day)") # Table 1 'beta_pop' = 5.97e-5
@@ -137,8 +137,8 @@ Cao_2021_covid19_ivdm <- function() {
   })
 
   model({
-    T0 <- exp(lT0)
-    V0 <- exp(lV0)
+    T0 <- exp(lt0)
+    V0 <- exp(lv0)
     beta <- exp(lbeta)
     # SI Results: delta_moderate = delta_pop*exp(beta_moderate),
     # delta_severe = delta_pop*exp(beta_severe); mild is the reference.

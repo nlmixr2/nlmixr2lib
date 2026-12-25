@@ -108,7 +108,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
   )
 
   ini({
-    lR0 <- log(13.74)
+    lr0 <- log(13.74)
     label("Basic reproductive number R0 (unitless)") # Table 3, c and k fixed column: R0 = 13.74 (RSE 0.78%)
     ldelta <- log(1.04)
     label("Loss rate of productively infected cells delta (1/day)") # Table 3, c and k fixed column: delta = 1.04 1/day
@@ -116,7 +116,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     label("Maximal immune enhancement of viral clearance phi (1/day)") # Table 3, c and k fixed column: phi = 0.24 (RSE 5.44%)
     ltheta <- log(542.46)
     label("Immune-response level for half-maximal effect theta (unitless)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
-    lV0 <- log(23.33)
+    lv0 <- log(23.33)
     label("Viral load at contact V(0) (copies/mL)") # Table 3, c and k fixed column: V0 = 23.33 copies/mL (RSE 7.70%)
     lrho <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed)
@@ -124,9 +124,9 @@ Zhang_2023_covid19_tcle_immune <- function() {
     label("Free-virus clearance rate c (1/day)") # Table 3, c and k fixed column: c = 20 (fixed)
     lk <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3, c and k fixed column: k = 3 (fixed)
-    ldF <- fixed(log(0.4))
+    ldf <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Methods 'Assumptions on parameters'
-    lT0 <- fixed(log(1.33e5))
+    lt0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Methods 'Assumptions on parameters'
 
     imax_beta <- fixed(0)
@@ -139,7 +139,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # initial values; final IIV estimates are not reported in the paper.
     etalbeta ~ 0.01
     etaldelta ~ 0.01
-    etalV0 ~ 0.01
+    etalv0 ~ 0.01
     etalphi ~ 0.01
     etaltheta ~ 0.01
 
@@ -148,17 +148,17 @@ Zhang_2023_covid19_tcle_immune <- function() {
   })
 
   model({
-    R0 <- exp(lR0)
+    R0 <- exp(lr0)
     delta_typ <- exp(ldelta)
     delta <- delta_typ * exp(etaldelta)
     phi <- exp(lphi + etalphi)
     theta <- exp(ltheta + etaltheta)
-    V0 <- exp(lV0 + etalV0)
+    V0 <- exp(lv0 + etalv0)
     rho <- exp(lrho)
     c <- exp(lc)
     k <- exp(lk)
-    dF <- exp(ldF)
-    T0 <- exp(lT0)
+    dF <- exp(ldf)
+    T0 <- exp(lt0)
 
     # Results 'Parameter estimation': R0 = rho*beta*T0 / (delta*(c + beta*T0 +
     # phi*F0/(F0 + theta))) with F0 = F(0) = 0, solved for the typical beta.

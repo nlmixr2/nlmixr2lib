@@ -141,7 +141,7 @@ burnin_ev$CP_EIDD_NGML <- 0
 
 burnin <- rxode2::rxSolve(
   mod, burnin_ev,
-  params = c(hVI = 0), atol = 1e-8, rtol = 1e-8
+  params = c(hvi = 0), atol = 1e-8, rtol = 1e-8
 )
 
 state_names <- mod$state
@@ -150,9 +150,9 @@ names(baseline) <- state_names
 baseline["vpeaked"] <- 0
 
 infection_params <- c(
-  hVI  = 1,
-  hAT1 = unname(baseline["AT1"]),
-  hAT2 = unname(baseline["AT2"])
+  hvi  = 1,
+  hat1 = unname(baseline["AT1"]),
+  hat2 = unname(baseline["AT2"])
 )
 ```
 
@@ -205,7 +205,7 @@ perturb <- function(state, factor) {
   init[state] <- init[state] * factor
   s <- rxode2::rxSolve(
     mod, burnin_ev[burnin_ev$time <= 120 * day, , drop = FALSE],
-    params = c(hVI = 0), inits = init, atol = 1e-8, rtol = 1e-8
+    params = c(hvi = 0), inits = init, atol = 1e-8, rtol = 1e-8
   )
   tibble::tibble(
     time   = s$time / day,
@@ -393,9 +393,9 @@ a one-compartment disposition (`Qa` = `Qb` = 0).
 
 ```{r regen-params}
 regn <- c(
-  CL_Aba = 0.22 / 24, Qa = 0, V_Ab1a = 4.5, V_Ab2a = 4.5,
-  CL_Abb = 0.128 / 24, Qb = 0, V_Ab1b = 4.5, V_Ab2b = 1.98,
-  IC50_bnAb1 = 0.0631, IC50_bnAb2 = 0.0561, Imaxbnab = 0.28
+  cl_aba = 0.22 / 24, Qa = 0, v_ab1a = 4.5, v_ab2a = 4.5,
+  cl_abb = 0.128 / 24, Qb = 0, v_ab1b = 4.5, v_ab2b = 1.98,
+  ic50_bnab1 = 0.0631, ic50_bnab2 = 0.0561, imaxbnab = 0.28
 )
 knitr::kable(tibble::tibble(Parameter = names(regn), Value = unname(regn)),
              digits = 5)
@@ -503,7 +503,7 @@ mol_ev <- as.data.frame(rxode2::et(mol_grid))
 mol_ev$CP_EIDD_NGML <- eidd_conc
 
 molnu <- rxode2::rxSolve(
-  mod, mol_ev, params = c(infection_params, Imax = 1),
+  mod, mol_ev, params = c(infection_params, imax = 1),
   inits = inf_init, atol = 1e-8, rtol = 1e-8
 )
 

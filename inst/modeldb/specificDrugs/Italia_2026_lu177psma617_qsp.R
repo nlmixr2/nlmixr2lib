@@ -183,23 +183,23 @@ Italia_2026_lu177psma617_qsp <- function() {
     label("Initial tumor mass MT(0) (g)") # Table 2, range (0,100), midpoint
 
     # Organ masses (g), Table 2 midpoints.
-    mKidney <- fixed(367)
+    mkidney <- fixed(367)
     label("Kidney mass MK (g)") # Table 2, range (231,503), midpoint
-    mParotid <- fixed(45)
+    mparotid <- fixed(45)
     label("Parotid gland mass MPG (g)") # Table 2, range (30,60), midpoint
-    mLacrimal <- fixed(1.28)
+    mlacrimal <- fixed(1.28)
     label("Lacrimal gland mass MLG (g)") # Table 2, range (1,1.56), midpoint
-    mMarrow <- fixed(2175)
+    mmarrow <- fixed(2175)
     label("Red marrow mass MRM (g)") # Table 2, range (1413,2937), midpoint
-    mWholeBody <- fixed(80000)
+    mwholebody <- fixed(80000)
     label("Whole-body mass MWB (g)") # Table 2, range (6e4,1e5), midpoint
 
     # Linear-quadratic radiosensitivity, Table 2 midpoints.
-    alphaLQ <- fixed(0.08)
+    alphalq <- fixed(0.08)
     label("Linear LQ coefficient alpha (1/Gy)") # Table 2, range (0.01,0.15), midpoint
-    betaLQ <- fixed(0.0305)
+    betalq <- fixed(0.0305)
     label("Quadratic LQ coefficient beta (1/Gy^2)") # Table 2, range (0.003,0.058), midpoint
-    epsInteract <- fixed(0.5)
+    epsinteract <- fixed(0.5)
     label("Sublethal-lesion interaction probability epsilon (unitless)") # Table 2, range (0,1), midpoint
 
     # Tumor-cell turnover rates (1/h), Table 2 midpoints.
@@ -210,42 +210,42 @@ Italia_2026_lu177psma617_qsp <- function() {
 
     # Biological clearance rates of activity (1/h), Table 2 midpoints (except
     # lacrimal, a Table 3 fixed constant).
-    bcrTumor <- fixed(0.0225)
+    bcrtumor <- fixed(0.0225)
     label("Biological clearance rate, tumor lambda_r,T (1/h)") # Table 2, range (1e-5,0.045), midpoint
-    bcrKidney <- fixed(0.018)
+    bcrkidney <- fixed(0.018)
     label("Biological clearance rate, kidneys lambda_r,K (1/h)") # Table 2, range (0.004,0.032), midpoint
-    bcrParotid <- fixed(0.021)
+    bcrparotid <- fixed(0.021)
     label("Biological clearance rate, parotid lambda_r,PG (1/h)") # Table 2, range (0.0117,0.0303), midpoint
-    bcrLacrimal <- fixed(0.0204)
+    bcrlacrimal <- fixed(0.0204)
     label("Biological clearance rate, lacrimal lambda_r,LG (1/h)") # Table 3 fixed constant
-    bcrMarrow <- fixed(0.0415)
+    bcrmarrow <- fixed(0.0415)
     label("Biological clearance rate, red marrow lambda_r,RM (1/h)") # Table 2, range (0.006,0.077), midpoint
-    bcrRestBody <- fixed(0.0159)
+    bcrrestbody <- fixed(0.0159)
     label("Biological clearance rate, remaining body lambda_r,RB (1/h)") # Table 2, range (0.0032,0.0286), midpoint
 
     # Mean standardized uptake values (dimensionless), Table 2 midpoints
     # (and the Table 3 fixed whole-body value).
-    suvTumor <- fixed(41.5)
+    suvtumor <- fixed(41.5)
     label("Mean SUV, tumor (unitless)") # Table 2, range (3,80), midpoint
-    suvParotid <- fixed(10.5)
+    suvparotid <- fixed(10.5)
     label("Mean SUV, parotid gland (unitless)") # Table 2, range (5,16), midpoint
-    suvLacrimal <- fixed(6.6)
+    suvlacrimal <- fixed(6.6)
     label("Mean SUV, lacrimal gland (unitless)") # Table 2, range (4.8,8.4), midpoint
-    suvKidney <- fixed(17)
+    suvkidney <- fixed(17)
     label("Mean SUV, kidneys (unitless)") # Table 2, range (4,30), midpoint
-    suvMarrow <- fixed(0.8)
+    suvmarrow <- fixed(0.8)
     label("Mean SUV, red marrow (unitless)") # Table 2, range (0.3,1.3), midpoint
-    suvWholeBody <- fixed(1)
+    suvwholebody <- fixed(1)
     label("Mean SUV, whole body (unitless)") # Table 3 fixed constant
 
     # Fixed physical / radiobiological constants (Table 3).
-    eeLu177 <- fixed(0.0849)
+    eelu177 <- fixed(0.0849)
     label("Energy emitted per beta decay of 177Lu, Ee (mJ/MBq/h)") # Table 3
-    lambdaPhy <- fixed(0.0044)
+    lambda_phy <- fixed(0.0044)
     label("Physical decay constant of 177Lu lambda_phy (1/h)") # Table 3
-    muTumor <- fixed(0.365)
+    mutumor <- fixed(0.365)
     label("Sublethal-damage repair rate in tumor muT (1/h)") # Table 3
-    sGammaWB <- fixed(1.85e-6)
+    sgammawb <- fixed(1.85e-6)
     label("Whole-body gamma self-dose S-value S_gamma,WB (Gy*kg^0.667/MBq/h)") # Table 3
   })
 
@@ -253,61 +253,61 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Yield of sublethal lesions per unit absorbed dose. The as-run code and
     # the S1 File spreadsheet both define p = sqrt(beta/eps); printed Table 4
     # gives 'beta/eps', a typo (see vignette Errata).
-    p <- sqrt(betaLQ / epsInteract)
+    p <- sqrt(betalq / epsinteract)
 
     # Remaining-body mass and its SUV, derived once from the whole-body
     # balance using the initial tumor mass (Eqs. 2-3; matches the deposited
     # code, which fixes both per patient from MT(0)).
-    mRestBody <- mWholeBody - mMarrow - mKidney - mParotid - mLacrimal - mt0
-    suvRestBody <- (suvWholeBody * mWholeBody -
-      (suvTumor * mt0 + suvKidney * mKidney + suvParotid * mParotid +
-        suvLacrimal * mLacrimal + suvMarrow * mMarrow)) / mRestBody
+    mRestBody <- mwholebody - mmarrow - mkidney - mparotid - mlacrimal - mt0
+    suvRestBody <- (suvwholebody * mwholebody -
+      (suvtumor * mt0 + suvkidney * mkidney + suvparotid * mparotid +
+        suvlacrimal * mlacrimal + suvmarrow * mmarrow)) / mRestBody
 
     # Live total tumor mass (Eq. 5d) and SUVmean-weighted injection fractions
     # (Eq. 4); the tumor term uses the live mass, giving the nonlinear uptake
     # feedback. Applied as state-dependent bioavailability on the shared
     # per-injection activity (Eq. 6).
     MT <- tumorProlif + tumorSublethal + tumorLethal
-    denomSUV <- suvTumor * MT + suvKidney * mKidney + suvParotid * mParotid +
-      suvLacrimal * mLacrimal + suvMarrow * mMarrow + suvRestBody * mRestBody
-    f(actTumor) <- suvTumor * MT / denomSUV
-    f(actKidney) <- suvKidney * mKidney / denomSUV
-    f(actParotid) <- suvParotid * mParotid / denomSUV
-    f(actLacrimal) <- suvLacrimal * mLacrimal / denomSUV
-    f(actMarrow) <- suvMarrow * mMarrow / denomSUV
+    denomSUV <- suvtumor * MT + suvkidney * mkidney + suvparotid * mparotid +
+      suvlacrimal * mlacrimal + suvmarrow * mmarrow + suvRestBody * mRestBody
+    f(actTumor) <- suvtumor * MT / denomSUV
+    f(actKidney) <- suvkidney * mkidney / denomSUV
+    f(actParotid) <- suvparotid * mparotid / denomSUV
+    f(actLacrimal) <- suvlacrimal * mlacrimal / denomSUV
+    f(actMarrow) <- suvmarrow * mmarrow / denomSUV
     f(actRestBody) <- suvRestBody * mRestBody / denomSUV
 
     # Tumor absorbed dose rate (Table 4: Dtumor = ST*AT, ST = Ee*MT^-0.99) and
     # the activity-dependent linear-quadratic transition rates (Table 4).
-    Dtumor <- eeLu177 * MT^(-0.99) * actTumor
-    kalpha <- alphaLQ * Dtumor
+    Dtumor <- eelu177 * MT^(-0.99) * actTumor
+    kalpha <- alphalq * Dtumor
     kp <- 2 * p * Dtumor
-    kpp <- (p + alphaLQ) * epsInteract * Dtumor
+    kpp <- (p + alphalq) * epsinteract * Dtumor
 
     # Tumor-mass dynamics (Eqs. 5a-5c).
     d/dt(tumorProlif) <- kg * tumorProlif - (kp + kalpha) * tumorProlif +
-      muTumor * tumorSublethal
-    d/dt(tumorSublethal) <- kp * tumorProlif - (muTumor + kpp) * tumorSublethal
+      mutumor * tumorSublethal
+    d/dt(tumorSublethal) <- kp * tumorProlif - (mutumor + kpp) * tumorSublethal
     d/dt(tumorLethal) <- kalpha * tumorProlif + kpp * tumorSublethal -
       kc * tumorLethal
 
     # Mono-exponential activity clearance (Eqs. 5e-5j): physical decay plus
     # organ-specific biological clearance.
-    d/dt(actTumor) <- -(lambdaPhy + bcrTumor) * actTumor
-    d/dt(actKidney) <- -(lambdaPhy + bcrKidney) * actKidney
-    d/dt(actParotid) <- -(lambdaPhy + bcrParotid) * actParotid
-    d/dt(actLacrimal) <- -(lambdaPhy + bcrLacrimal) * actLacrimal
-    d/dt(actMarrow) <- -(lambdaPhy + bcrMarrow) * actMarrow
-    d/dt(actRestBody) <- -(lambdaPhy + bcrRestBody) * actRestBody
+    d/dt(actTumor) <- -(lambda_phy + bcrtumor) * actTumor
+    d/dt(actKidney) <- -(lambda_phy + bcrkidney) * actKidney
+    d/dt(actParotid) <- -(lambda_phy + bcrparotid) * actParotid
+    d/dt(actLacrimal) <- -(lambda_phy + bcrlacrimal) * actLacrimal
+    d/dt(actMarrow) <- -(lambda_phy + bcrmarrow) * actMarrow
+    d/dt(actRestBody) <- -(lambda_phy + bcrrestbody) * actRestBody
 
     # Cumulative absorbed dose (Table 4: DX = SX * cumulated activity,
     # SX = Ee/MX; red marrow adds the whole-body gamma self-dose term).
     d/dt(adTumor) <- Dtumor
-    d/dt(adKidney) <- eeLu177 / mKidney * actKidney
-    d/dt(adParotid) <- eeLu177 / mParotid * actParotid
-    d/dt(adLacrimal) <- eeLu177 / mLacrimal * actLacrimal
-    d/dt(adMarrow) <- eeLu177 / mMarrow * actMarrow +
-      sGammaWB / ((mWholeBody * 1e-3)^(2 / 3)) *
+    d/dt(adKidney) <- eelu177 / mkidney * actKidney
+    d/dt(adParotid) <- eelu177 / mparotid * actParotid
+    d/dt(adLacrimal) <- eelu177 / mlacrimal * actLacrimal
+    d/dt(adMarrow) <- eelu177 / mmarrow * actMarrow +
+      sgammawb / ((mwholebody * 1e-3)^(2 / 3)) *
         (actTumor + actKidney + actParotid + actLacrimal + actMarrow + actRestBody)
 
     # Initial condition: before the first injection the tumor is entirely

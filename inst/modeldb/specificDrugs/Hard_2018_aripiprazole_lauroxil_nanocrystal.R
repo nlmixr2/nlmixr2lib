@@ -234,12 +234,12 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     etalc0 ~ 4.34 # Supplementary Table S3 Ari(0) IIV variance 4.34 (95% CI 3.44, 5.24); estimated outside the Omega block
 
     # ---- Residual error --------------------------------------------------------
-    propSdStdyAlncd <- 0.18947
+    propsdstdyalncd <- 0.18947
     label("Proportional residual SD for the three nanocrystal-dispersion studies (fraction)")
     # Supplementary Table S3 'sigma2 prop Studies 1, 2, and 3' = 0.0359 (%RSE 3.93;
     # 95% CI 0.0331, 0.0387); sqrt(0.0359) = 0.18947, matching its 18.9% CV column.
 
-    propSdStdyA105 <- 0.14387
+    propsdstdya105 <- 0.14387
     label("Proportional residual SD for phase I study ALK9072-A105 (fraction)")
     # Supplementary Table S3 'sigma2 prop Study 4' = 0.0207 (%RSE 2.70; 95% CI 0.0196,
     # 0.0218); sqrt(0.0207) = 0.14387, matching its 14.4% CV column.
@@ -331,7 +331,7 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # ---- 6. Observation and error -------------------------------------------------
     # central is in mg and vc in L, so central/vc is ug/mL; *1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    propSdStudy <- propSdStdyA105 * STUDY_A105 + propSdStdyAlncd * (1 - STUDY_A105)
+    propSdStudy <- propsdstdya105 * STUDY_A105 + propsdstdyalncd * (1 - STUDY_A105)
     Cc ~ prop(propSdStudy)
   })
 }

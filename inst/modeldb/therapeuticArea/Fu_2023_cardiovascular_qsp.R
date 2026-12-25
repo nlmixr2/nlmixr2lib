@@ -148,10 +148,10 @@ Fu_2023_cardiovascular_qsp <- function() {
     # Displacements and amplitudes are kept on the linear scale
     # because phase offsets can (in principle) be signed and cosine
     # amplitudes below the mean production rate are permissible.
-    hor_HR        <- fixed(8.73)   ; label("Horizontal displacement of HR circadian rhythm, HORHR (h)")           # Fu 2023 Suppl. S1 $THETA TH12 (8.73 FIX)
-    amp_HR        <- fixed(0.0918) ; label("Amplitude of HR circadian rhythm, AMPHR (fraction)")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
-    hor_TPR       <- fixed(19.3)   ; label("Horizontal displacement of TPR circadian rhythm, HORTPR (h)")         # Fu 2023 Suppl. S1 $THETA TH14 (19.3 FIX)
-    amp_TPR_ratio <- fixed(1)      ; label("Ratio of TPR-circadian amplitude to HR-circadian amplitude, AMPTPRratio (unitless)")  # Fu 2023 Suppl. S1 $THETA TH15 (1 FIX)
+    hor_hr        <- fixed(8.73)   ; label("Horizontal displacement of HR circadian rhythm, HORHR (h)")           # Fu 2023 Suppl. S1 $THETA TH12 (8.73 FIX)
+    amp_hr        <- fixed(0.0918) ; label("Amplitude of HR circadian rhythm, AMPHR (fraction)")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
+    hor_tpr       <- fixed(19.3)   ; label("Horizontal displacement of TPR circadian rhythm, HORTPR (h)")         # Fu 2023 Suppl. S1 $THETA TH14 (19.3 FIX)
+    amp_tpr_ratio <- fixed(1)      ; label("Ratio of TPR-circadian amplitude to HR-circadian amplitude, AMPTPRratio (unitless)")  # Fu 2023 Suppl. S1 $THETA TH15 (1 FIX)
 
     # ---- Inter-individual variability (log-normal, fixed) --------
     # Snelder-derived IIV on the three baseline hemodynamic
@@ -224,8 +224,8 @@ Fu_2023_cardiovascular_qsp <- function() {
     # ---- Circadian rhythm signals --------------------------------
     # Cosine functions with amplitude relative to the production
     # rate (multiplicative on kin_HR and kin_TPR, respectively).
-    cs_HR  <- amp_HR                 * cos(2 * pi * (t + hor_HR)  / circ_per)
-    cs_TPR <- amp_HR * amp_TPR_ratio * cos(2 * pi * (t + hor_TPR) / circ_per)
+    cs_HR  <- amp_hr                 * cos(2 * pi * (t + hor_hr)  / circ_per)
+    cs_TPR <- amp_hr * amp_tpr_ratio * cos(2 * pi * (t + hor_tpr) / circ_per)
 
     # ---- Derived hemodynamic outputs from ODE states -------------
     # Actual SV incorporates the direct HR-on-SV coupling: SV =

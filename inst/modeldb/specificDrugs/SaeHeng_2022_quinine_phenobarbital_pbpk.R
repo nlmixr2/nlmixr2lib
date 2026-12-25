@@ -175,49 +175,49 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     # Quinine physicochemistry and clearance -- supplement Table S6 + decoded SimBiology 'Quinine' variant
     fu <- fixed(0.07)
     label("Quinine fraction unbound in plasma; Table S6 'Fraction of unbound drug' = 0.109; whole-blood-referenced 0.07 used as fu, R=1.13 (fraction)")
-    pKa <- fixed(8.5)
+    pka <- fixed(8.5)
     label("Quinine pKa; Table S6 = 8.5 (unitless)")
     Kpc <- fixed(3.44)
     label("Quinine logP (Kpc = logP); Table S6 'Log P' = 3.44 (unitless)")
-    CL_liver_CYP3A4 <- fixed(11.6)
+    cl_liver_cyp3a4 <- fixed(11.6)
     label("Quinine hepatic CYP3A4 intrinsic-clearance base (CLinvitro*Abundance); decoded model Note, back-calc from in-vivo CL 4.86 L/h (Table S6), fm,CYP3A4=0.44 (not stated)")
-    CL_liver_UGT1A1 <- fixed(14.22)
+    cl_liver_ugt1a1 <- fixed(14.22)
     label("Quinine hepatic UGT1A1 intrinsic-clearance base; decoded model Note, fm,UGT1A1=0.56 (not stated)")
-    Ki3A4 <- fixed(17.84)
+    ki3a4 <- fixed(17.84)
     label("Quinine CYP3A4 competitive-inhibition constant; Table S6 Ki3A4 = 12.65 mg/L; decoded as-run 17.84 (mg/L)")
-    Vd_correct_fact <- fixed(0.5)
+    vd_correct_fact <- fixed(0.5)
     label("Quinine Vss correction factor; decoded SimBiology 'Vd_correct_fact' = 0.5 (unitless)")
 
     # Phenobarbital physicochemistry and clearance -- Table S6 + decoded 'Phenobarbital' variant
     fu_pb <- fixed(0.49)
     label("Phenobarbital fraction unbound; Table S6 = 0.49 (fraction)")
-    pKa_pb <- fixed(7.3)
+    pka_pb <- fixed(7.3)
     label("Phenobarbital pKa; Table S6 = 7.3 (unitless)")
-    Kpc_pb <- fixed(1.47)
+    kpc_pb <- fixed(1.47)
     label("Phenobarbital logP (Kpc_pb); Table S6 'Log P' = 1.47 (unitless)")
     bpr_pb <- fixed(0.83)
     label("Phenobarbital blood:plasma ratio; Table S6 R_bp = 0.83 (unitless)")
     bpr <- fixed(1.13)
     label("Quinine blood:plasma ratio (bpr); Table S6 R_bp = 1.13 (unitless)")
-    CLint_liver_pb <- fixed(0.124)
+    clint_liver_pb <- fixed(0.124)
     label("Phenobarbital hepatic intrinsic-clearance base; decoded model, back-calc from in-vivo CL 0.31 L/h (Table S6) (not stated)")
-    Vd_correct_fact_pb <- fixed(0.8)
+    vd_correct_fact_pb <- fixed(0.8)
     label("Phenobarbital Vss correction factor; decoded SimBiology = 0.8 (unitless)")
-    pKa_2 <- fixed(1.0)
+    pka_2 <- fixed(1.0)
     label("Phenobarbital second-ionization pKa term (decoded D_vo_w_pb formula); as-run = 1 (unitless)")
 
     # Phenobarbital enzyme-induction Emax / EC50 -- Table S6 (as-run values from the decoded model where noted)
-    Emax3A4_pb <- fixed(9.2)
+    emax3a4_pb <- fixed(9.2)
     label("Phenobarbital CYP3A4 induction Emax; Table S6 E_max = 20.1; decoded as-run 9.2 (unitless)")
-    Ec503A4_pb <- fixed(75.0)
+    ec503a4_pb <- fixed(75.0)
     label("Phenobarbital CYP3A4 induction EC50; Table S6 EC50 = 109.88 (decoded as-run 75) (mg/L)")
-    ECmaxUGT1A1 <- fixed(2.8)
+    ecmaxugt1a1 <- fixed(2.8)
     label("Phenobarbital UGT1A1 induction Emax; Table S6 = 2.8 (unitless)")
-    EC50UGT1A1 <- fixed(232.0)
+    ec50ugt1a1 <- fixed(232.0)
     label("Phenobarbital UGT1A1 induction EC50; Table S6 = 232 (mg/L)")
-    ECmax2C19 <- fixed(1.6)
+    ecmax2c19 <- fixed(1.6)
     label("Phenobarbital CYP2C19 induction Emax; Table S6 E_max = 8.0; decoded as-run 1.6 (unitless)")
-    EC502C19 <- fixed(116.0)
+    ec502c19 <- fixed(116.0)
     label("Phenobarbital CYP2C19 induction EC50; Table S6 = 11.6 (decoded as-run 116) (mg/L)")
 
     # Dosing-kinetics, subject and variability switches -- decoded SimBiology dose objects / variants
@@ -229,7 +229,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Quinine renal-excretion rate from kidney; decoded 0.012 (fraction)")
     kurine_pb <- fixed(0.045)
     label("Phenobarbital renal-excretion rate; decoded 0.045 (1/h)")
-    pH <- fixed(7.4)
+    ph <- fixed(7.4)
     label("Physiological pH for ionization / Poulin-Theil partitioning; decoded model = 7.4 (unitless)")
     sub_area <- fixed(0.002)
     label("Subcutaneous depot fractional area of adipose; SC route unused here; decoded = 0.002 (fraction)")
@@ -241,77 +241,77 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Complementary variability switch (1 - novarsw); 1 selects the population-mean enzyme abundance (unitless)")
 
     # Poulin-Theil tissue-composition fractions -- decoded 'TestSubject:Human' variant (Rodgers-Rowland)
-    Vadn <- fixed(0.79)
+    vadn <- fixed(0.79)
     label("Poulin-Theil tissue-composition fraction 'Vadn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vadp <- fixed(0.002)
+    vadp <- fixed(0.002)
     label("Poulin-Theil tissue-composition fraction 'Vadp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vadw <- fixed(0.18)
+    vadw <- fixed(0.18)
     label("Poulin-Theil tissue-composition fraction 'Vadw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbon <- fixed(0.074)
+    vbon <- fixed(0.074)
     label("Poulin-Theil tissue-composition fraction 'Vbon'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbop <- fixed(0.0011)
+    vbop <- fixed(0.0011)
     label("Poulin-Theil tissue-composition fraction 'Vbop'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbow <- fixed(0.439)
+    vbow <- fixed(0.439)
     label("Poulin-Theil tissue-composition fraction 'Vbow'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbrn <- fixed(0.051)
+    vbrn <- fixed(0.051)
     label("Poulin-Theil tissue-composition fraction 'Vbrn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbrp <- fixed(0.0565)
+    vbrp <- fixed(0.0565)
     label("Poulin-Theil tissue-composition fraction 'Vbrp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vbrw <- fixed(0.77)
+    vbrw <- fixed(0.77)
     label("Poulin-Theil tissue-composition fraction 'Vbrw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vgun <- fixed(0.0487)
+    vgun <- fixed(0.0487)
     label("Poulin-Theil tissue-composition fraction 'Vgun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vgup <- fixed(0.0163)
+    vgup <- fixed(0.0163)
     label("Poulin-Theil tissue-composition fraction 'Vgup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vguw <- fixed(0.718)
+    vguw <- fixed(0.718)
     label("Poulin-Theil tissue-composition fraction 'Vguw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vhen <- fixed(0.0115)
+    vhen <- fixed(0.0115)
     label("Poulin-Theil tissue-composition fraction 'Vhen'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vhep <- fixed(0.0166)
+    vhep <- fixed(0.0166)
     label("Poulin-Theil tissue-composition fraction 'Vhep'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vhew <- fixed(0.758)
+    vhew <- fixed(0.758)
     label("Poulin-Theil tissue-composition fraction 'Vhew'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vkin <- fixed(0.0207)
+    vkin <- fixed(0.0207)
     label("Poulin-Theil tissue-composition fraction 'Vkin'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vkip <- fixed(0.0162)
+    vkip <- fixed(0.0162)
     label("Poulin-Theil tissue-composition fraction 'Vkip'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vkiw <- fixed(0.783)
+    vkiw <- fixed(0.783)
     label("Poulin-Theil tissue-composition fraction 'Vkiw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vlin <- fixed(0.0348)
+    vlin <- fixed(0.0348)
     label("Poulin-Theil tissue-composition fraction 'Vlin'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vlip <- fixed(0.0252)
+    vlip <- fixed(0.0252)
     label("Poulin-Theil tissue-composition fraction 'Vlip'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vliw <- fixed(0.751)
+    vliw <- fixed(0.751)
     label("Poulin-Theil tissue-composition fraction 'Vliw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vlun <- fixed(0.003)
+    vlun <- fixed(0.003)
     label("Poulin-Theil tissue-composition fraction 'Vlun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vlup <- fixed(0.009)
+    vlup <- fixed(0.009)
     label("Poulin-Theil tissue-composition fraction 'Vlup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vluw <- fixed(0.811)
+    vluw <- fixed(0.811)
     label("Poulin-Theil tissue-composition fraction 'Vluw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vmun <- fixed(0.0238)
+    vmun <- fixed(0.0238)
     label("Poulin-Theil tissue-composition fraction 'Vmun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vmup <- fixed(0.0072)
+    vmup <- fixed(0.0072)
     label("Poulin-Theil tissue-composition fraction 'Vmup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vmuw <- fixed(0.76)
+    vmuw <- fixed(0.76)
     label("Poulin-Theil tissue-composition fraction 'Vmuw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vnlp <- fixed(0.0035)
+    vnlp <- fixed(0.0035)
     label("Poulin-Theil tissue-composition fraction 'Vnlp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vphp <- fixed(0.00225)
+    vphp <- fixed(0.00225)
     label("Poulin-Theil tissue-composition fraction 'Vphp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vskn <- fixed(0.0284)
+    vskn <- fixed(0.0284)
     label("Poulin-Theil tissue-composition fraction 'Vskn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vskp <- fixed(0.0111)
+    vskp <- fixed(0.0111)
     label("Poulin-Theil tissue-composition fraction 'Vskp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vskw <- fixed(0.718)
+    vskw <- fixed(0.718)
     label("Poulin-Theil tissue-composition fraction 'Vskw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vspn <- fixed(0.0201)
+    vspn <- fixed(0.0201)
     label("Poulin-Theil tissue-composition fraction 'Vspn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vspp <- fixed(0.0198)
+    vspp <- fixed(0.0198)
     label("Poulin-Theil tissue-composition fraction 'Vspp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vspw <- fixed(0.788)
+    vspw <- fixed(0.788)
     label("Poulin-Theil tissue-composition fraction 'Vspw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    Vwp <- fixed(0.945)
+    vwp <- fixed(0.945)
     label("Poulin-Theil tissue-composition fraction 'Vwp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
 
     # Partition coefficients held at 1 (organs without a Poulin-Theil rule in the decoded model)
@@ -331,23 +331,23 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Stomach tissue:plasma partition coefficient held at 1; no Poulin-Theil rule for this organ in the decoded model (unitless)")
 
     # As-run defaults from the decoded model (unused enzyme pathways; do not affect either drug's clearance)
-    Ec502B6_pb <- fixed(1.0)
+    ec502b6_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Ec502B6_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    Ec502C8_pb <- fixed(1.0)
+    ec502c8_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Ec502C8_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    Emax2B6_pb <- fixed(1.0)
+    emax2b6_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Emax2B6_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
-    Emax2C8_pb <- fixed(1.0)
+    emax2c8_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Emax2C8_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
-    HBD <- fixed(1.0)
+    hbd <- fixed(1.0)
     label("As-run default from the decoded model ('HBD' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
-    Ki2B6 <- fixed(1.0)
+    ki2b6 <- fixed(1.0)
     label("As-run default from the decoded model ('Ki2B6' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    Ki2C8 <- fixed(1.0)
+    ki2c8 <- fixed(1.0)
     label("As-run default from the decoded model ('Ki2C8' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    PSA <- fixed(1.0)
+    psa <- fixed(1.0)
     label("As-run default from the decoded model ('PSA' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (not stated)")
-    fInd2C19_1_total <- fixed(1.0)
+    find2c19_1_total <- fixed(1.0)
     label("As-run default from the decoded model ('fInd2C19_1_total' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
   })
 
@@ -367,45 +367,45 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     WBrain <- (0.405*exp(-AGE/629)*(3.68-2.68*exp(-AGE/0.89)))
     WGonads <- (3.3+53*(1-exp((AGE/17.5)^5.4*cos(5.4*pi))))/1000
     WThymus <- (14*((7.1-6.1*exp(-AGE/11.9))*((0.14+0.86*exp(-AGE/10.3)))))/1000
-    kp_bone <- (PC*(Vbon+0.3*Vbop)+(1*Vbow+0.7*Vbop))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_brain <- (PC*(Vbrn+0.3*Vbrp)+(1*(Vbrw+0.7*Vbrp)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_gut <- (PC*(Vgun+0.3*Vgup)+(1*(Vguw+0.7*Vgup)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_heart <- (PC*(Vhen+0.3*Vhep)+(1*(Vhew+0.7*Vhep)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_kidney <- (PC*(Vkin+0.3*Vkip)+(1*(Vkiw+0.7*Vkip)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_liver <- (PC*(Vlin+0.3*Vlip)+(1*(Vliw+0.7*Vlip)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_lung <- (PC*(Vlun+0.3*Vlup)+(1*Vluw+0.7*Vlup))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_muscle <- (PC*(Vmun+0.3*Vmup)+(1*(Vmuw+0.7*Vmup)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_skin <- (PC*(Vskn+0.3*Vskp)+(1*(Vskw+0.7*Vskp)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
-    kp_spleen <- (PC*(Vspn+0.3*Vspp)+(1*(Vspw+0.7*Vspp)))/(PC*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu/fut)*Vd_correct_fact
+    kp_bone <- (PC*(vbon+0.3*vbop)+(1*vbow+0.7*vbop))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_brain <- (PC*(vbrn+0.3*vbrp)+(1*(vbrw+0.7*vbrp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_gut <- (PC*(vgun+0.3*vgup)+(1*(vguw+0.7*vgup)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_heart <- (PC*(vhen+0.3*vhep)+(1*(vhew+0.7*vhep)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_kidney <- (PC*(vkin+0.3*vkip)+(1*(vkiw+0.7*vkip)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_liver <- (PC*(vlin+0.3*vlip)+(1*(vliw+0.7*vlip)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_lung <- (PC*(vlun+0.3*vlup)+(1*vluw+0.7*vlup))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_muscle <- (PC*(vmun+0.3*vmup)+(1*(vmuw+0.7*vmup)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_skin <- (PC*(vskn+0.3*vskp)+(1*(vskw+0.7*vskp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_spleen <- (PC*(vspn+0.3*vspp)+(1*(vspw+0.7*vspp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
     Dpc <- 10^((1.115*log10(PC))-1.35)
     Abundance_CYP3A4 <- (abs(141-80*0.5+259*0.5)*novarsw) + (141*varsw)
     Abundance_CYP2D6 <- abs(0.8+0.5*0.6)
     Abundance_CYP3A5 <- abs((16))
     Abundance_CYP2C19 <- abs((14))
-    Peff <- 10^(-2.546-0.011*PSA-0.278*HBD)
+    Peff <- 10^(-2.546-0.011*psa-0.278*hbd)
     MMPGL <- abs((10^(1.407+0.0158*AGE-0.00038*AGE^2+0.0000024*AGE^3)))
     Abundance_CYP1A1 <- (0.58)
     Abundance_CYP1A2 <- (52)
     Ka <- 2*Peff*60*60/(1.5)
     Abundance_CYP2C8 <- abs((30.8))
     Abundance_CYP2B6 <- (17)
-    PC_pb <- 10^Kpc_pb
-    kp_bone_pb <- (PC_pb*(Vbon+0.3*Vbop)+(1*Vbow+0.7*Vbop))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_brain_pb <- (PC_pb*(Vbrn+0.3*Vbrp)+(1*(Vbrw+0.7*Vbrp)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_gut_pb <- (PC_pb*(Vgun+0.3*Vgup)+(1*(Vguw+0.7*Vgup)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_heart_pb <- (PC_pb*(Vhen+0.3*Vhep)+(1*(Vhew+0.7*Vhep)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_kidney_pb <- (PC_pb*(Vkin+0.3*Vkip)+(1*(Vkiw+0.7*Vkip)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_liver_pb <- (PC_pb*(Vlin+0.3*Vlip)+(1*(Vliw+0.7*Vlip)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_lung_pb <- (PC_pb*(Vlun+0.3*Vlup)+(1*Vluw+0.7*Vlup))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_muscle_pb <- (PC_pb*(Vmun+0.3*Vmup)+(1*(Vmuw+0.7*Vmup)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_skin_pb <- (PC_pb*(Vskn+0.3*Vskp)+(1*(Vskw+0.7*Vskp)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
-    kp_spleen_pb <- (PC_pb*(Vspn+0.3*Vspp)+(1*(Vspw+0.7*Vspp)))/(PC_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*(fu_pb/fut_pb)*Vd_correct_fact_pb
+    PC_pb <- 10^kpc_pb
+    kp_bone_pb <- (PC_pb*(vbon+0.3*vbop)+(1*vbow+0.7*vbop))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_brain_pb <- (PC_pb*(vbrn+0.3*vbrp)+(1*(vbrw+0.7*vbrp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_gut_pb <- (PC_pb*(vgun+0.3*vgup)+(1*(vguw+0.7*vgup)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_heart_pb <- (PC_pb*(vhen+0.3*vhep)+(1*(vhew+0.7*vhep)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_kidney_pb <- (PC_pb*(vkin+0.3*vkip)+(1*(vkiw+0.7*vkip)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_liver_pb <- (PC_pb*(vlin+0.3*vlip)+(1*(vliw+0.7*vlip)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_lung_pb <- (PC_pb*(vlun+0.3*vlup)+(1*vluw+0.7*vlup))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_muscle_pb <- (PC_pb*(vmun+0.3*vmup)+(1*(vmuw+0.7*vmup)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_skin_pb <- (PC_pb*(vskn+0.3*vskp)+(1*(vskw+0.7*vskp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_spleen_pb <- (PC_pb*(vspn+0.3*vspp)+(1*(vspw+0.7*vspp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
     Abundance_UGT1A1 <- abs(max(8.9,min(137.9,(34))))
-    ClintUGT1A1 <- CL_liver_UGT1A1/Abundance_UGT1A1
+    ClintUGT1A1 <- cl_liver_ugt1a1/Abundance_UGT1A1
     Abundance_CYP2C19gut <- min(3.9,max(0.6,abs((2.1))))
     Abundance_CYP2C9 <- abs(max(8.49,min(87.20,(37.53))))
-    Clint2C9 <- (CLint_liver_pb/Abundance_CYP2C9)*0.1
-    Abundance_2C19active <- Abundance_CYP2C19*fInd2C19_1_total
+    Clint2C9 <- (clint_liver_pb/Abundance_CYP2C9)*0.1
+    Abundance_2C19active <- Abundance_CYP2C19*find2c19_1_total
     XWeight <- 60
     v_brain <- WBrain/1.035
     v_im_site <- 0.004*1.041
@@ -413,7 +413,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     v_sc_site <- 1
     kp_gonads <- 1
     D_pb <- 10^((1.115*log10(PC_pb))-1.35)
-    D_vo_w <- 10^(log10(Dpc)-log10(1+10^(-pH+pKa)))
+    D_vo_w <- 10^(log10(Dpc)-log10(1+10^(-ph+pka)))
     qc_total <- QCC*(XWeight^0.75)
     q_adipose <- qc_total*0.052
     q_bone <- qc_total*0.042
@@ -432,10 +432,10 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Qsp <- q_pv/4
     Qst <- q_pv/4
     WAdipose <- (((((1.20*XBMI)+(0.23*AGE)-16.2)*XWeight)/100))
-    kp_adipose <- (D_vo_w*(Vadn+0.3*Vadp)+(1*(Vadw+0.7*Vadp)))*(fu)/(D_vo_w*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*Vd_correct_fact
+    kp_adipose <- (D_vo_w*(vadn+0.3*vadp)+(1*(vadw+0.7*vadp)))*(fu)/(D_vo_w*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*vd_correct_fact
     XHeight <- sqrt(XWeight/XBMI)
-    D_vo_w_pb <- 10^(log10(D_pb)-log10(1+10^(pH+pKa_pb+pH-pKa_2)))
-    kp_adipose_pb <- (D_vo_w_pb*(Vadn+0.3*Vadp)+(1*(Vadw+0.7*Vadp)))*(fu_pb)/(D_vo_w_pb*(Vnlp+0.3*Vphp)+(1*(Vwp+0.7*Vphp)))*Vd_correct_fact_pb
+    D_vo_w_pb <- 10^(log10(D_pb)-log10(1+10^(ph+pka_pb+ph-pka_2)))
+    kp_adipose_pb <- (D_vo_w_pb*(vadn+0.3*vadp)+(1*(vadw+0.7*vadp)))*(fu_pb)/(D_vo_w_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*vd_correct_fact_pb
     v_adipose <- WAdipose/0.916
     WLiver <- exp((-0.6786+1.98*log(XHeight)))
     XBSA <- (71.84*(XWeight^0.425)*((XHeight*100)^0.725))/10000
@@ -467,23 +467,23 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     v_bone <- WBones/1.2
     v_arterial <- WBlood*0.33
     v_remainder <- WRemaining
-    fInh2C8_pb <- 1+(liver_pb/v_liver/Ki2C8)
-    fInd2C8_pb <- 1+ (Emax2C8_pb*liver_pb/v_liver)/(Ec502C8_pb+(liver_pb/v_liver))
+    fInh2C8_pb <- 1+(liver_pb/v_liver/ki2c8)
+    fInd2C8_pb <- 1+ (emax2c8_pb*liver_pb/v_liver)/(ec502c8_pb+(liver_pb/v_liver))
     Abundance_CYP2C8active <- Abundance_CYP2C8*fInd2C8_pb/fInh2C8_pb
-    fInd2B6_pb <- 1+ (Emax2B6_pb*liver_pb/v_liver)/(Ec502B6_pb+(liver_pb/v_liver))
-    fInh2B6_pb <- 1+(liver_pb/v_liver/Ki2B6)
+    fInd2B6_pb <- 1+ (emax2b6_pb*liver_pb/v_liver)/(ec502b6_pb+(liver_pb/v_liver))
+    fInh2B6_pb <- 1+(liver_pb/v_liver/ki2b6)
     Abundance_CYP2B6active <- Abundance_CYP2B6*fInd2B6_pb/fInh2B6_pb
-    fInd3A4_pb <- (1+ (Emax3A4_pb*liver_pb/v_liver)/(Ec503A4_pb+(liver_pb/v_liver)))
-    fInh3A4 <- 1+(liver/v_liver/Ki3A4)
-    fIndUGT1A1 <- (1+ (ECmaxUGT1A1*liver_pb/v_liver)/(EC50UGT1A1+(liver_pb/v_liver)))
+    fInd3A4_pb <- (1+ (emax3a4_pb*liver_pb/v_liver)/(ec503a4_pb+(liver_pb/v_liver)))
+    fInh3A4 <- 1+(liver/v_liver/ki3a4)
+    fIndUGT1A1 <- (1+ (ecmaxugt1a1*liver_pb/v_liver)/(ec50ugt1a1+(liver_pb/v_liver)))
     Abundance_CYP3A4active_pb <- Abundance_CYP3A4/fInh3A4
-    fInd2C19 <- 1+ (ECmax2C19*liver_pb/v_liver)/(EC502C19+(liver_pb/v_liver))
+    fInd2C19 <- 1+ (ecmax2c19*liver_pb/v_liver)/(ec502c19+(liver_pb/v_liver))
     Abundance_CYP2C19active_pb <- Abundance_CYP2C19*fInd2C19
     Abundance_CYP3A4active <- (Abundance_CYP3A4*fInd3A4_pb)/(fInh3A4)
-    Clint3A4 <- CL_liver_CYP3A4/Abundance_CYP3A4active_pb
+    Clint3A4 <- cl_liver_cyp3a4/Abundance_CYP3A4active_pb
     Abundance_UGT1A1active <- Abundance_UGT1A1*fIndUGT1A1
     ClintUGT1A1active <- ClintUGT1A1*Abundance_UGT1A1active*MMPGL*1000*60*WLiver/1000000
-    Clint2C19_pb <- (CLint_liver_pb/Abundance_CYP2C19active_pb)*0.9
+    Clint2C19_pb <- (clint_liver_pb/Abundance_CYP2C19active_pb)*0.9
     Clint_gut_pb <- (Clint2C19_pb*Abundance_CYP2C19gut*1000*60/1000000)
     Clint_gut <- Clint3A4*Abundance_CYP3A4gut*1000*60/1000000
     ClintCYP3A4active <- (Clint3A4*Abundance_CYP3A4active*MMPGL*1000*60*WLiver/1000000)

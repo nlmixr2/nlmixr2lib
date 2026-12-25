@@ -98,7 +98,7 @@ Yeung_2025_indomethacin_cmh <- function() {
     etalcl_nonren ~ log(1 + 2.154^2) # Table S2, CMH 'IIV CLH (%)' = 215.4
 
     expSd <- 0.312730; label("Log-scale residual SD, plasma concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal plasma' = 0.0978; sqrt(0.0978)
-    expSdDbs <- 0.521536; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal DBS' = 0.272; sqrt(0.272)
+    expsddbs <- 0.521536; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal DBS' = 0.272; sqrt(0.272)
     expSd_Aurine <- 0.310483; label("Log-scale residual SD, cumulative urine amount (unitless)") # Table S2, CMH 'epsilon2 log-normal urine' = 0.0964; sqrt(0.0964)
   })
 
@@ -121,7 +121,7 @@ Yeung_2025_indomethacin_cmh <- function() {
 
     # Krzyzanski 2023 Equations 7-8: constant residual error on the log
     # scale, with a separate variance for DBS-derived concentrations.
-    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSdDbs * SAMPLE_DBS
+    expSdCc <- expSd * (1 - SAMPLE_DBS) + expsddbs * SAMPLE_DBS
     Cc ~ lnorm(expSdCc)
     Aurine ~ lnorm(expSd_Aurine)
   })

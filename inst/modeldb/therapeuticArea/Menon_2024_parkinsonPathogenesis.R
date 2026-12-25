@@ -169,7 +169,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (unitless)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' d_asyn = 10. Constant across all combined-model scenarios (matches Cloutier 2012 module). Multiplies the Hill activation in Eq (5) for the alpha_syn-driven ROS-production term.
 
-    K_asyn <- 1;       label("Hill activation half-max concentration for alpha_syn-driven ROS production (unitless)")
+    k_asyn <- 1;       label("Hill activation half-max concentration for alpha_syn-driven ROS production (unitless)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' K_asyn = 1. Constant across all combined-model scenarios (matches Cloutier 2012 module). Enters Eq (5) as ([alpha_syn]/K_asyn)^4 / (1 + ([alpha_syn]/K_asyn)^4). With K_asyn = 1 the Hill function simplifies to alpha_syn^4/(1+alpha_syn^4) as printed in the paper; K_asyn is retained explicitly here so its value is source-traceable.
 
     # ------------------------------------------------------------------
@@ -215,7 +215,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     # Reproduces the sharp switching signature that makes the ROS
     # positive feedback bistable. With K_asyn = 1 as printed in the
     # paper, this simplifies to alpha_syn^4/(1+alpha_syn^4).
-    hill_asyn <- alpha_syn^4 / (K_asyn^4 + alpha_syn^4)
+    hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (1): d[F]/dt = kagg*[alpha_syn] - gamma*[F]*[P]
     d/dt(fagg)     <- kagg * alpha_syn - gamma * fagg * pfree

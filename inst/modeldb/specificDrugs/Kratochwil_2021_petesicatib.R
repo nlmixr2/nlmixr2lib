@@ -132,7 +132,7 @@ Kratochwil_2021_petesicatib <- function() {
 
     # Residual error: log-transform-both-sides, Y = log(F) + W * EPS, SIGMA 1 FIX
     expSd <- 0.244; label("Log-scale residual SD, fasted data and fed data > 2 h after the first dose (unitless)") # Table 1 'Proportional (fasted and time after first dose > 2 hr in fed condition)' = 24.4%; stream THETA(8) W1
-    expSdEarlyFed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose (unitless)") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
+    expsdearlyfed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose (unitless)") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
   })
 
   model({
@@ -203,7 +203,7 @@ Kratochwil_2021_petesicatib <- function() {
 
     t_first_dose <- tafd()
     early_fed <- FED * (t_first_dose <= 2)
-    expSdObs <- expSd * (1 - early_fed) + expSdEarlyFed * early_fed
+    expSdObs <- expSd * (1 - early_fed) + expsdearlyfed * early_fed
     Cc ~ lnorm(expSdObs)
   })
 }

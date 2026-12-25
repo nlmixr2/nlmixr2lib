@@ -274,7 +274,7 @@ scen <- bind_rows(lapply(ent_levels, function(lv) {
   amt <- lv * 1.7 / mw[["entinostat"]] * 1e6
   s <- SOLVE(
     ent_doses(rxode2::et(ent_grid), time = 0, amt = amt),
-    params = c(k_cln_ENT = 0.4 * p_kcln, F_ENT_buccal = 0.184)
+    params = c(k_cln_ent = 0.4 * p_kcln, f_ent_buccal = 0.184)
   )
   th <- s$time * 24
   cc <- s$Cc_entinostat * mw[["entinostat"]] / 1000
@@ -419,7 +419,7 @@ the Table S2 range for `n_T1_clones` (4 and 1840).
 
 ```{r tmb}
 tmb_case <- function(n_clones) {
-  p <- c(n_T1_clones = n_clones)
+  p <- c(n_t1_clones = n_clones)
   g <- SOLVE(rxode2::et(seq(0, 4000, by = 5)), params = p)
   ts <- approx(g$tumour_diameter, g$time, 2.5)$y
   ev <- ent_doses(

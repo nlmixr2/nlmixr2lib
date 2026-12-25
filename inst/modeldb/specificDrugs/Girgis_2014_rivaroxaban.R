@@ -141,7 +141,7 @@ Girgis_2014_rivaroxaban <- function() {
     label("Typical baseline prothrombin time at median CrCl (s)") # Table 3 AF PT: Base 11.40 (2.0% SE)
     lslope_PT <- log(0.0426)
     label("Linear slope of prothrombin time on concentration (s/(ug/L))") # Table 3 AF PT footnote equation: Slope 0.0426
-    lpow_decline_PT <- log(0.0000551)
+    lpow_decline_pt <- log(0.0000551)
     label("Rate of linear decline of the concentration exponent for PT, n ((ug/L)^-1)") # Table 3 AF PT: n 0.0000551 (55.0% SE)
     e_crcl_rbase_PT <- -0.000192
     label("Linear fractional change in PT baseline per mL/min CrCl above 76 (min/mL)") # Table 3 AF PT footnote: -0.000192 (CrCl-on-baseline)
@@ -153,7 +153,7 @@ Girgis_2014_rivaroxaban <- function() {
     label("Typical baseline prothrombinase-induced clotting time at median CrCl (s)") # Table 3 AF PiCT: Base 7.97 (5.2% SE)
     lslope_PiCT <- log(0.0954)
     label("Linear slope of PiCT on concentration (s/(ug/L))") # Table 3 AF PiCT footnote equation: Slope 0.0954
-    lpow_decline_PiCT <- log(0.000263)
+    lpow_decline_pict <- log(0.000263)
     label("Rate of linear decline of the concentration exponent for PiCT, n ((ug/L)^-1)") # Table 3 AF PiCT: n 0.000263 (8.4% SE)
     e_crcl_rbase_PiCT <- -0.0016
     label("Linear fractional change in PiCT baseline per mL/min CrCl above 76 (min/mL)") # Table 3 AF PiCT footnote: -0.0016 (CrCl-on-baseline)
@@ -216,7 +216,7 @@ Girgis_2014_rivaroxaban <- function() {
     # exponent, reproducing the Figure 1D spread.
     rbase_PT <- exp(lrbase_PT + etalrbase_PT) *
       (1 + e_crcl_rbase_PT * (CRCL - 76))
-    powEff_PT <- exp(lpow_decline_PT) * (1 + e_crcl_pow_decline_PT * (CRCL - 76))
+    powEff_PT <- exp(lpow_decline_pt) * (1 + e_crcl_pow_decline_PT * (CRCL - 76))
     expPT <- (1 - powEff_PT * Cc) * exp(etaexp_PT)
     PT <- rbase_PT + exp(lslope_PT) * Cc^expPT
 
@@ -224,7 +224,7 @@ Girgis_2014_rivaroxaban <- function() {
     # footnote equation for PiCT).
     rbase_PiCT <- exp(lrbase_PiCT + etalrbase_PiCT) *
       (1 + e_crcl_rbase_PiCT * (CRCL - 76))
-    powEff_PiCT <- exp(lpow_decline_PiCT) *
+    powEff_PiCT <- exp(lpow_decline_pict) *
       (1 + e_crcl_pow_decline_PiCT * (CRCL - 76))
     expPiCT <- (1 - powEff_PiCT * Cc) * exp(etaexp_PiCT)
     PiCT <- rbase_PiCT + exp(lslope_PiCT) * Cc^expPiCT

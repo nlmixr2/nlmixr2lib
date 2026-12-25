@@ -111,7 +111,7 @@ deterministic, the match is exact up to the rounding of the printed inputs.
 # range, for the predicted-vs-experimental figure; Vexp_reported keeps the
 # printed form. mode: "hom" homogeneous, "ext" extracellular (rat only).
 drugs <- tibble::tribble(
-  ~drug,              ~species, ~mode, ~logPow, ~logDvow, ~fup,    ~bpr,   ~Vpred, ~Vexp,  ~Vexp_reported,
+  ~drug,              ~species, ~mode, ~logpow, ~logDvow, ~fup,    ~bpr,   ~Vpred, ~Vexp,  ~Vexp_reported,
   # ---- human, homogeneous (Tables 2-3) ----
   "Acetaminophen",    "human", "hom",  0.46,  -0.842,  1.0,    1.0,   0.63,   1.099, "0.85-1.42",
   "Pentobarbital",    "human", "hom",  2.10,   0.65,   0.53,   1.0,   1.96,   0.99,  "0.99",
@@ -147,10 +147,10 @@ drugs <- tibble::tribble(
 ev <- rxode2::et(0)
 predict_vss <- function(row) {
   if (row$species == "human") {
-    p <- c(logPow = row$logPow, logDvowStar = row$logDvow, fup = row$fup, bpr = row$bpr)
+    p <- c(logpow = row$logpow, logdvowstar = row$logDvow, fup = row$fup, bpr = row$bpr)
     rxode2::rxSolve(uh, ev, params = p, returnType = "data.frame")$Vss[1]
   } else {
-    p <- c(logPow = row$logPow, logDvowStar = row$logDvow, fup = row$fup, bpr = row$bpr,
+    p <- c(logpow = row$logpow, logdvowstar = row$logDvow, fup = row$fup, bpr = row$bpr,
            extracel = ifelse(row$mode == "ext", 1, 0))
     rxode2::rxSolve(ur, ev, params = p, returnType = "data.frame")$Vss[1]
   }
@@ -222,14 +222,14 @@ compound (`B:P = 1`), `Vss` rises with lipophilicity and falls with plasma
 protein binding.
 
 ```{r surface, fig.cap = "Predicted human Vss over log Po:w and fup for a hypothetical homogeneous compound (B:P = 1, log Dvo:w* set to log Po:w). Reproduces the shape of Figures 2-3."}
-grid <- expand.grid(logPow = seq(-2, 6, by = 0.5), fup = c(0.05, 0.2, 0.5, 1.0))
+grid <- expand.grid(logpow = seq(-2, 6, by = 0.5), fup = c(0.05, 0.2, 0.5, 1.0))
 grid$Vss <- vapply(seq_len(nrow(grid)), function(i) {
   rxode2::rxSolve(uh, ev,
-    params = c(logPow = grid$logPow[i], logDvowStar = grid$logPow[i],
+    params = c(logpow = grid$logpow[i], logdvowstar = grid$logpow[i],
                fup = grid$fup[i], bpr = 1),
     returnType = "data.frame")$Vss[1]
 }, numeric(1))
-ggplot(grid, aes(logPow, Vss, colour = factor(fup))) +
+ggplot(grid, aes(logpow, Vss, colour = factor(fup))) +
   geom_line() + geom_point(size = 1) +
   scale_y_log10() +
   labs(x = "log Po:w", y = "Predicted human Vss (L/kg)", colour = "fup") +

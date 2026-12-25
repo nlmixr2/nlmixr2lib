@@ -349,17 +349,17 @@ area <- 1 / (navg * 1e-10) # molecule/um^2 -> nmol/dm^2
 gmid <- function(lo, hi) sqrt(lo * hi)
 centre <- c(
   initial_met_diameter = 1.65 / 10, # cm -> dm
-  k_C_T1 = 0.95, n_T0_clones = 63, N_IL2_CD8 = 11, N_IL2_CD4 = 8.5,
-  T_PD1_total = gmid(1.2e4, 6.2e4) / navg,
-  C1_PDL1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
-  APC_PDL1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
-  PD1_50 = 6 * area, r_PDL2C1 = gmid(0.01, 0.1), r_PDL2APC = gmid(0.01, 0.1),
-  k_Th_Treg = 0.022, k_K_g = 4.12,
-  k_MDSC_mig = 1.1e7, k_MDSC_mig_Ln1 = 1.1e7, k_MDSC_mig_Ln2 = 1.1e7, k_MDSC_mig_other = 6.5e7,
-  k_Mac_mig = 1.7e8, k_Mac_mig_Ln1 = 3.5e8, k_Mac_mig_Ln2 = 3.5e8, k_Mac_mig_other = 3.0e8,
-  k_CCL2_sec = 1.7e-12, C_CD47 = 400 * area, M_SIRPa = 100 * area,
-  M_PD1_total = gmid(1.5e3, 6.2e4) / navg, k_M1_phago = 0.33,
-  SIRPa_50 = 37 * area, K_Mac_C = 2
+  k_c_t1 = 0.95, n_t0_clones = 63, n_il2_cd8 = 11, n_il2_cd4 = 8.5,
+  t_pd1_total = gmid(1.2e4, 6.2e4) / navg,
+  c1_pdl1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
+  apc_pdl1_base = gmid(5e4, 8e4 * 20 / 6) / navg,
+  pd1_50 = 6 * area, r_pdl2c1 = gmid(0.01, 0.1), r_pdl2apc = gmid(0.01, 0.1),
+  k_th_treg = 0.022, k_k_g = 4.12,
+  k_mdsc_mig = 1.1e7, k_mdsc_mig_ln1 = 1.1e7, k_mdsc_mig_ln2 = 1.1e7, k_mdsc_mig_other = 6.5e7,
+  k_mac_mig = 1.7e8, k_mac_mig_ln1 = 3.5e8, k_mac_mig_ln2 = 3.5e8, k_mac_mig_other = 3.0e8,
+  k_ccl2_sec = 1.7e-12, c_cd47 = 400 * area, m_sirpa = 100 * area,
+  m_pd1_total = gmid(1.5e3, 6.2e4) / navg, k_m1_phago = 0.33,
+  sirpa_50 = 37 * area, k_mac_c = 2
 )
 for (k in 1:8) centre[c(sprintf("k_P%d_d1", k), sprintf("n_T%d_clones", k))] <- c(27, 189)
 for (c in 1:5) {
@@ -519,37 +519,37 @@ for (c in 1:5) {
   vp[[sprintf("k_C%d_growth", c)]] <- r_lnorm(0.0065, 0.7)
   vp[[sprintf("ncells_C%d", c)]] <- 0 # primary tumour resected
 }
-vp$k_C_T1 <- r_lnorm(0.95, 1)
+vp$k_c_t1 <- r_lnorm(0.95, 1)
 for (k in 1:8) {
   vp[[sprintf("k_P%d_d1", k)]] <- r_lnorm(27, 1) # nM
   vp[[sprintf("n_T%d_clones", k)]] <- r_lnorm(189, 0.7)
 }
-vp$n_T0_clones <- r_lnorm(63, 0.7)
-vp$N_IL2_CD8 <- r_unif(10, 12)
-vp$N_IL2_CD4 <- r_unif(7, 10)
-vp$T_PD1_total <- r_lunif(1.2e4, 6.2e4) / navg
-vp$C1_PDL1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
-vp$APC_PDL1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
-vp$PD1_50 <- r_lnorm(6, 1) * area
-vp$r_PDL2C1 <- r_lunif(0.01, 0.1)
-vp$r_PDL2APC <- r_lunif(0.01, 0.1)
-vp$k_Th_Treg <- r_lnorm(0.022, 1)
-vp$k_K_g <- r_unif(2.12, 6.12)
-vp$k_MDSC_mig <- r_lnorm(1.1e4, 0.6) * 1000 # cell/mL/day -> cell/L/day
-vp$k_MDSC_mig_Ln1 <- r_lnorm(1.1e4, 0.6) * 1000
-vp$k_MDSC_mig_Ln2 <- r_lnorm(1.1e4, 0.6) * 1000
-vp$k_MDSC_mig_other <- r_lnorm(6.5e4, 0.6) * 1000
-vp$k_Mac_mig <- r_lnorm(1.7e5, 0.6) * 1000
-vp$k_Mac_mig_Ln1 <- r_lnorm(3.5e5, 0.6) * 1000
-vp$k_Mac_mig_Ln2 <- r_lnorm(3.5e5, 0.6) * 1000
-vp$k_Mac_mig_other <- r_lnorm(3.0e5, 0.6) * 1000
-vp$k_CCL2_sec <- r_lnorm(1.7e-12, 0.6)
-vp$C_CD47 <- r_unif(100, 700) * area
-vp$M_SIRPa <- r_unif(20, 180) * area
-vp$M_PD1_total <- r_lunif(1.5e3, 6.2e4) / navg
-vp$k_M1_phago <- r_lnorm(0.33, 1)
-vp$SIRPa_50 <- r_lnorm(37, 0.5) * area
-vp$K_Mac_C <- r_lnorm(2, 1)
+vp$n_t0_clones <- r_lnorm(63, 0.7)
+vp$n_il2_cd8 <- r_unif(10, 12)
+vp$n_il2_cd4 <- r_unif(7, 10)
+vp$t_pd1_total <- r_lunif(1.2e4, 6.2e4) / navg
+vp$c1_pdl1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
+vp$apc_pdl1_base <- r_lunif(5e4, 8e4 * 20 / 6) / navg
+vp$pd1_50 <- r_lnorm(6, 1) * area
+vp$r_pdl2c1 <- r_lunif(0.01, 0.1)
+vp$r_pdl2apc <- r_lunif(0.01, 0.1)
+vp$k_th_treg <- r_lnorm(0.022, 1)
+vp$k_k_g <- r_unif(2.12, 6.12)
+vp$k_mdsc_mig <- r_lnorm(1.1e4, 0.6) * 1000 # cell/mL/day -> cell/L/day
+vp$k_mdsc_mig_ln1 <- r_lnorm(1.1e4, 0.6) * 1000
+vp$k_mdsc_mig_ln2 <- r_lnorm(1.1e4, 0.6) * 1000
+vp$k_mdsc_mig_other <- r_lnorm(6.5e4, 0.6) * 1000
+vp$k_mac_mig <- r_lnorm(1.7e5, 0.6) * 1000
+vp$k_mac_mig_ln1 <- r_lnorm(3.5e5, 0.6) * 1000
+vp$k_mac_mig_ln2 <- r_lnorm(3.5e5, 0.6) * 1000
+vp$k_mac_mig_other <- r_lnorm(3.0e5, 0.6) * 1000
+vp$k_ccl2_sec <- r_lnorm(1.7e-12, 0.6)
+vp$c_cd47 <- r_unif(100, 700) * area
+vp$m_sirpa <- r_unif(20, 180) * area
+vp$m_pd1_total <- r_lunif(1.5e3, 6.2e4) / navg
+vp$k_m1_phago <- r_lnorm(0.33, 1)
+vp$sirpa_50 <- r_lnorm(37, 0.5) * area
+vp$k_mac_c <- r_lnorm(2, 1)
 stopifnot(all(setdiff(names(vp), "id") %in% names(th)))
 ```
 

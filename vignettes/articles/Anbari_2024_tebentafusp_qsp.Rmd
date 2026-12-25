@@ -531,8 +531,8 @@ for (j in seq_len(nrow(vp_dist))) {
   )
   vp[[d$name]] <- x * unit_factor[[d$unit]]
 }
-vp$n_T1_clones <- pmax(round(vp$n_T1_clones), 1)
-vp$n_T0_clones <- pmax(round(vp$n_T0_clones), 1)
+vp$n_t1_clones <- pmax(round(vp$n_t1_clones), 1)
+vp$n_t0_clones <- pmax(round(vp$n_t0_clones), 1)
 
 # Looser tolerances and the threaded default solver keep the cohort fast; the
 # check at the end of this section compares them with the tight settings on the
@@ -591,7 +591,7 @@ recist <- treated |>
     end = pct_change[which.max(day)], .groups = "drop"
   ) |>
   mutate(status = case_when(best <= -30 ~ "CR/PR", worst >= 20 ~ "PD", TRUE ~ "SD")) |>
-  left_join(vp |> select(id, k_C1_growth), by = "id")
+  left_join(vp |> select(id, k_c1_growth), by = "id")
 c(proposed = N_VP, reached_baseline = nrow(starts))
 table(recist$status)
 ```
@@ -621,7 +621,7 @@ recist |>
   arrange(desc(end)) |>
   mutate(
     rank = row_number(),
-    growth = ifelse(k_C1_growth < median(k_C1_growth), "Below median", "Above median")
+    growth = ifelse(k_c1_growth < median(k_c1_growth), "Below median", "Above median")
   ) |>
   ggplot(aes(rank, pmin(end, 100), fill = growth)) +
   geom_col() +
@@ -635,7 +635,7 @@ recist |>
 growth_by_status <- recist |>
   mutate(responder = status == "CR/PR") |>
   group_by(responder) |>
-  summarise(median_growth = median(k_C1_growth), n = n(), .groups = "drop")
+  summarise(median_growth = median(k_c1_growth), n = n(), .groups = "drop")
 knitr::kable(growth_by_status, caption = "Median tumour growth rate (1/day) of responders and non-responders.")
 
 # the cohort solver settings against the tight ones on the reference patient

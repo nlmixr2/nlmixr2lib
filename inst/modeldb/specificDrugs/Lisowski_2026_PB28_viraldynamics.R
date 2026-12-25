@@ -145,9 +145,9 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     # -------------------------------------------------------------------
     lbeta <- log(2.85e-7)
     label("Infection rate constant beta (mL/(PFUe*h))") # Table 2 beta = 2.85e-7 (joint); 95% CI [1.49, 7.96]e-7
-    ltauL <- log(11.96)
+    ltaul <- log(11.96)
     label("Mean duration of the latent (eclipse) phase tauL (h)") # Table 2 tauL = 11.96 (joint); 95% CI [1.94, 16.77]
-    ltauI <- log(4.50)
+    ltaui <- log(4.50)
     label("Mean duration of the infectious phase tauI (h)") # Table 2 tauI = 4.50 (joint); 95% CI [1.12, 85.51]
     nlat <- fixed(4)
     label("Number of latent-phase compartments nL (unitless)") # Table 2 nL = 4 (joint; discrete, 95% CI [2, 48])
@@ -174,8 +174,8 @@ Lisowski_2026_PB28_viraldynamics <- function() {
 
   model({
     beta <- exp(lbeta)
-    tauL <- exp(ltauL)
-    tauI <- exp(ltauI)
+    tauL <- exp(ltaul)
+    tauI <- exp(ltaui)
     p_virus <- exp(lp_virus)
     omega0 <- exp(lomega0)
     ic50 <- exp(lic50)

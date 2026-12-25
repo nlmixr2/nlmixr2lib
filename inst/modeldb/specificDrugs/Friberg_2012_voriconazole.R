@@ -180,11 +180,11 @@ Friberg_2012_voriconazole <- function() {
     etalka_nonadult ~ 0.898 * 0.898                                                                                           # Table 3: omega_ka = 0.898
 
     # (6) Residual error: study-specific log-scale SDs.
-    expSdStdy1                <- 0.593       ; label("Log-scale residual SD in Study 1; pediatric (unitless)")                          # Table 3: thetaSTDY1,ped = 0.593
-    expSdStdy2                <- 0.425       ; label("Log-scale residual SD in Study 2; pediatric (unitless)")                          # Table 3: thetaSTDY2,ped = 0.425
-    expSdStdy34               <- 0.365       ; label("Log-scale residual SD in Studies 3 and 4; pediatric / adolescent (unitless)")    # Table 3: thetaSTDY3,4,ped,adol = 0.365
-    expSdStdy5Iv              <- 0.0912      ; label("Log-scale residual SD in Study 5 (adult) IV phase (unitless)")                    # Table 3: thetaSTDY5,adult = 0.0912
-    expSdStdy5Oral            <- 0.132       ; label("Additional log-scale residual SD term for Study 5 (adult) oral phase (unitless)") # Table 3: thetaSTDY5,adult,oral = 0.132 (combined adult oral SD = sqrt(0.0912^2 + 0.132^2) = 0.160)
+    expsdstdy1                <- 0.593       ; label("Log-scale residual SD in Study 1; pediatric (unitless)")                          # Table 3: thetaSTDY1,ped = 0.593
+    expsdstdy2                <- 0.425       ; label("Log-scale residual SD in Study 2; pediatric (unitless)")                          # Table 3: thetaSTDY2,ped = 0.425
+    expsdstdy34               <- 0.365       ; label("Log-scale residual SD in Studies 3 and 4; pediatric / adolescent (unitless)")    # Table 3: thetaSTDY3,4,ped,adol = 0.365
+    expsdstdy5iv              <- 0.0912      ; label("Log-scale residual SD in Study 5 (adult) IV phase (unitless)")                    # Table 3: thetaSTDY5,adult = 0.0912
+    expsdstdy5oral            <- 0.132       ; label("Additional log-scale residual SD term for Study 5 (adult) oral phase (unitless)") # Table 3: thetaSTDY5,adult,oral = 0.132 (combined adult oral SD = sqrt(0.0912^2 + 0.132^2) = 0.160)
 
     # (7) Individual residual-error eta, active only in non-adult studies.
     eta_re_nonadult ~ 0.456 * 0.456                                                                                            # Table 3: omega_RE = 0.456
@@ -271,11 +271,11 @@ Friberg_2012_voriconazole <- function() {
     # ---- 7. Observation and study-specific residual error ----
     Cc <- Cp
 
-    expSdStdy5Combined <- sqrt(expSdStdy5Iv^2 + expSdStdy5Oral^2 * ORAL_VORI)
+    expSdStdy5Combined <- sqrt(expsdstdy5iv^2 + expsdstdy5oral^2 * ORAL_VORI)
     w_typical <-
-      expSdStdy1         * (STUDY_VORI == 1) +
-      expSdStdy2         * (STUDY_VORI == 2) +
-      expSdStdy34        * ((STUDY_VORI == 3) + (STUDY_VORI == 4)) +
+      expsdstdy1         * (STUDY_VORI == 1) +
+      expsdstdy2         * (STUDY_VORI == 2) +
+      expsdstdy34        * ((STUDY_VORI == 3) + (STUDY_VORI == 4)) +
       expSdStdy5Combined * is_stdy5_adult
     w_indiv <- w_typical * exp(eta_re_nonadult * is_not_stdy5)
 

@@ -109,7 +109,7 @@ Karvaly_2021_atorvastatin_acidLactone <- function() {
     propSd <- fixed(0.0353)
     label("Assay-error polynomial slope C1 (fraction)")
     # Methods, Laboratory procedures; Supporting Information 2A #Err C1.
-    lambdaSd <- fixed(0.01)
+    lambdasd <- fixed(0.01)
     label("Pmetrics lambda additive process noise (umol/L)")
     # Methods, Pharmacokinetic modeling, lambda set to 0.01; SI 2A #Err 'L=0.01'.
   })
@@ -129,7 +129,7 @@ Karvaly_2021_atorvastatin_acidLactone <- function() {
     # ATR+ATRL serum concentration in umol/L. Pmetrics lambda error:
     # SD = sqrt((C0 + C1 * Y)^2 + lambda^2).
     Cc <- central / vc
-    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdaSd^2)
+    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdasd^2)
     Cc ~ add(sdCc)
   })
 }

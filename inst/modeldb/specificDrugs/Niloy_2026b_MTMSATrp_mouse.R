@@ -118,9 +118,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     # Simeoni TGI model -- Table 1 (estimates in 1/h, mm^3/h, mL/ng/h)
     # ------------------------------------------------------------
-    ltumorExpGrowth <- log(0.0063); label("Exponential tumor growth rate lambda0 (1/h)") # Table 1: lambda0 = 0.0063 (RSE 8.56)
-    ltumorLinGrowth <- log(5.93); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table 1: lambda1 = 5.93 (RSE 11.8)
-    ldrugSlope <- log(0.000024); label("Linear tumor kill rate constant k (mL/ng/h)") # Table 1: k = 0.000024 (RSE 13.4)
+    ltumorexpgrowth <- log(0.0063); label("Exponential tumor growth rate lambda0 (1/h)") # Table 1: lambda0 = 0.0063 (RSE 8.56)
+    ltumorlingrowth <- log(5.93); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table 1: lambda1 = 5.93 (RSE 11.8)
+    ldrugslope <- log(0.000024); label("Linear tumor kill rate constant k (mL/ng/h)") # Table 1: k = 0.000024 (RSE 13.4)
     psi <- fixed(20); label("Exponent of the exponential-to-linear growth switch psi (unitless)") # Eq. 1 and Fig. 1: exponent 20 and 1/20 are constants
 
     # ------------------------------------------------------------
@@ -137,9 +137,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # random effect) followed by the %CV, e.g. 0.85 (102.82):
     # sqrt(exp(0.85^2) - 1) = 1.029. Variance = omega^2.
     # ------------------------------------------------------------
-    etaltumorExpGrowth ~ 0.7225 # Table 1: omega lambda0 = 0.85 (CV 102.82); 0.85^2
-    etaltumorLinGrowth ~ 0.5329 # Table 1: omega lambda1 = 0.73 (CV 83.39); 0.73^2
-    etaldrugSlope ~ 0.7569 # Table 1: omega k = 0.87 (CV 106.68); 0.87^2
+    etaltumorexpgrowth ~ 0.7225 # Table 1: omega lambda0 = 0.85 (CV 102.82); 0.85^2
+    etaltumorlingrowth ~ 0.5329 # Table 1: omega lambda1 = 0.73 (CV 83.39); 0.73^2
+    etaldrugslope ~ 0.7569 # Table 1: omega k = 0.87 (CV 106.68); 0.87^2
     etallambda ~ 0.001849 # Table 2: omega Te = 0.043 (CV 4.26); 0.043^2
 
     # ------------------------------------------------------------
@@ -168,9 +168,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     # 2. Simeoni TGI (Eq. 1) with a direct linear kill term
     # ------------------------------------------------------------
-    tumorExpGrowth <- exp(ltumorExpGrowth + etaltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth + etaltumorLinGrowth)
-    drugSlope <- exp(ldrugSlope + etaldrugSlope)
+    tumorExpGrowth <- exp(ltumorexpgrowth + etaltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth + etaltumorlingrowth)
+    drugSlope <- exp(ldrugslope + etaldrugslope)
 
     growth <- tumorExpGrowth * tumor_size / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^psi)^(1 / psi)
     d/dt(tumor_size) <- growth - drugSlope * Cc * tumor_size

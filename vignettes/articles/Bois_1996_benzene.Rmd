@@ -116,7 +116,7 @@ sim_bz <- function(mod, times, wt, cexp, texp) {
   )
   as.data.frame(rxode2::rxSolve(
     mod, obs,
-    params = c(CEXP = cexp, TEXP = texp),
+    params = c(cexp = cexp, texp = texp),
     atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
   ))
 }
@@ -228,7 +228,7 @@ coh_obs <- do.call(rbind, lapply(seq_len(nsub), function(i) {
 }))
 coh <- as.data.frame(rxode2::rxSolve(
   bz, coh_obs,
-  params = c(CEXP = 0.001 * ppm_to_mgL, TEXP = 1e12),
+  params = c(cexp = 0.001 * ppm_to_mgL, texp = 1e12),
   atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
 ))
 

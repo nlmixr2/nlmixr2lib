@@ -222,7 +222,7 @@ NgougniPokem_2022_temocillin <- function() {
     propSd_Cascites <- fixed(0.1)
     label("Assay-error polynomial slope C1, ascitic fluid (fraction)")
     # Supplementary Table S1 #Err, second polynomial row, C1 = 0.1.
-    lambdaSd <- fixed(2.26)
+    lambdasd <- fixed(2.26)
     label("Pmetrics lambda additive process noise, both outputs (mg/L)")
     # Supplementary Table S1 #Err, L = 2.26; Results section 2.4.
   })
@@ -261,8 +261,8 @@ NgougniPokem_2022_temocillin <- function() {
     #    Pmetrics lambda error: SD = sqrt((C0 + C1*Y)^2 + lambda^2).
     Cc <- central / vc
     Cascites <- ascites / v_ascites
-    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdaSd^2)
-    sdCascites <- sqrt((addSd_Cascites + propSd_Cascites * Cascites)^2 + lambdaSd^2)
+    sdCc <- sqrt((addSd + propSd * Cc)^2 + lambdasd^2)
+    sdCascites <- sqrt((addSd_Cascites + propSd_Cascites * Cascites)^2 + lambdasd^2)
     Cc ~ add(sdCc)
     Cascites ~ add(sdCascites)
   })

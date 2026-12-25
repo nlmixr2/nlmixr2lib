@@ -89,8 +89,8 @@ Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi <- function() {
   )
 
   ini({
-    ltumorExpGrowth <- log(0.0575); label("Exponential tumor growth rate kg,Ex (1/day)") # Table 3, BT474 CLX: kg,Ex = 0.0575 1/day (CV 46%)
-    ltumorLinGrowth <- log(77.4); label("Linear tumor growth rate kg (mm^3/day)") # Table 3, BT474 CLX: kg = 77.4 mm3/day (CV 20%)
+    ltumorexpgrowth <- log(0.0575); label("Exponential tumor growth rate kg,Ex (1/day)") # Table 3, BT474 CLX: kg,Ex = 0.0575 1/day (CV 46%)
+    ltumorlingrowth <- log(77.4); label("Linear tumor growth rate kg (mm^3/day)") # Table 3, BT474 CLX: kg = 77.4 mm3/day (CV 20%)
     # Vmax came from the unperturbed-growth fit and was then held fixed (Methods).
     ltsmax <- fixed(log(5280)); label("Maximum tumor volume Vmax (mm^3)") # Table 3, BT474 CLX: Vmax = 5280 mm3 (CV 23% in the growth-only fit)
     ltau <- log(2.4); label("Transduction time tau (day)") # Table 3, BT474 CLX: tau = 2.4 day (CV 7%)
@@ -101,15 +101,15 @@ Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi <- function() {
 
     # Monolix omega is the SD of the log-normal random effect; the variance is
     # its square. Both were fixed from the unperturbed-growth fit (Methods).
-    etaltumorExpGrowth ~ fixed(5.1076) # Table 3, BT474 CLX: 'Omega kg,Ex' = 2.26 (SD; CV 15%)
-    etaltumorLinGrowth ~ fixed(0.840889) # Table 3, BT474 CLX: 'Omega kg' = 0.917 (SD; CV 16%)
+    etaltumorexpgrowth ~ fixed(5.1076) # Table 3, BT474 CLX: 'Omega kg,Ex' = 2.26 (SD; CV 15%)
+    etaltumorlingrowth ~ fixed(0.840889) # Table 3, BT474 CLX: 'Omega kg' = 0.917 (SD; CV 16%)
 
     addSd_tumor_vol <- fixed(30); label("Additive residual error on tumor volume (mm^3)") # Table 3, BT474 CLX: additive error = 30 (-), fixed
     propSd_tumor_vol <- 0.157; label("Proportional residual error on tumor volume (fraction)") # Table 3, BT474 CLX: proportional error = 0.157 (CV 5%)
   })
   model({
-    tumorExpGrowth <- exp(ltumorExpGrowth + etaltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth + etaltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumorexpgrowth + etaltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth + etaltumorlingrowth)
     tsmax <- exp(ltsmax)
     tau <- exp(ltau)
     kmax <- exp(lkkill)

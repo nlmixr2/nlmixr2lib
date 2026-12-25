@@ -346,7 +346,7 @@ C_target <- 4
 d_tse <- tse(C_target)
 ev_stasis <- make_arm(1, C_target * vf, TRUE, obs = seq(0, 160, by = 0.5))
 st <- as.data.frame(rxode2::rxSolve(mod_typ, ev_stasis,
-  params = c(radDose = d_tse / 30), addDosing = FALSE
+  params = c(raddose = d_tse / 30), addDosing = FALSE
 ))
 
 ggplot(st, aes(time, tumor_vol)) +

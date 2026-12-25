@@ -158,7 +158,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     kact_R_T0 <- 0.4;          label("Effective trastuzumab activation rate on ruffled membrane; kact_R * T0 (1/min)")  # Table 3 Model B
     kact_F_T0 <- fixed(0.41);  label("Effective trastuzumab activation rate on flat membrane; kact_F * T0; paper holds equal to kact_R per footnote * (1/min)") # Table 3 Model B footnote *
     kdiss     <- 0.05;         label("Trastuzumab dissociation rate (1/min)")              # Table 3 Model B (5.0e-2 /min)
-    kon_A0    <- fixed(1.0);   label("Effective Affibody association rate; kon * A0; non-identifiable in Model B, Model A value per footnote ** (1/min)") # Table 3 Model B footnote **
+    kon_a0    <- fixed(1.0);   label("Effective Affibody association rate; kon * A0; non-identifiable in Model B, Model A value per footnote ** (1/min)") # Table 3 Model B footnote **
     koff      <- 6.8e-4;       label("Affibody dissociation rate (1/min)")                  # Table 3 Model B (6.8e-4 /min)
     kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
     kint_F_T  <- 0.0126;       label("Internalization rate of trastuzumab-bound HER2 on flat membrane (1/min)") # Table 3 Model B
@@ -191,7 +191,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
 
     flux_actR <- kact_R_T0 * trast_on
     flux_actF <- kact_F_T0 * trast_on
-    flux_kon  <- kon_A0    * affib_on
+    flux_kon  <- kon_a0    * affib_on
 
     # ------------------------------------------------------------------
     # Membrane states - ruffled regions (Table 2 + Model B reductions:

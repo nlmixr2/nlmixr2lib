@@ -183,11 +183,11 @@ Francke_2025_tacrolimus_startingdose <- function() {
     # are standard deviations on the natural-log scale ($SIGMA 1 FIX with
     # Y = LOG(F) + THETA*EPS).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
-    expSdRotterdamLeidenLcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
-    expSdBarcelonaImmuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay (unitless)")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
-    expSdBrusselsImmuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay (unitless)")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
+    expsdrotterdamimmuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
+    expsdrotterdamleidenlcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
+    expsdbarcelonaimmuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay (unitless)")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
+    expsdbarcelonalcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
+    expsdbrusselsimmuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay (unitless)")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
   })
 
   model({
@@ -228,11 +228,11 @@ Francke_2025_tacrolimus_startingdose <- function() {
     Cc <- central / vc * 1000
 
     w_indiv <-
-      expSdRotterdamImmuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
-      expSdRotterdamLeidenLcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
-      expSdBarcelonaImmuno     * (STUDY_TACRO_FRANCKE == 5) +
-      expSdBarcelonaLcms       * (STUDY_TACRO_FRANCKE == 6) +
-      expSdBrusselsImmuno      * (STUDY_TACRO_FRANCKE == 7)
+      expsdrotterdamimmuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
+      expsdrotterdamleidenlcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
+      expsdbarcelonaimmuno     * (STUDY_TACRO_FRANCKE == 5) +
+      expsdbarcelonalcms       * (STUDY_TACRO_FRANCKE == 6) +
+      expsdbrusselsimmuno      * (STUDY_TACRO_FRANCKE == 7)
 
     Cc ~ lnorm(w_indiv)
   })

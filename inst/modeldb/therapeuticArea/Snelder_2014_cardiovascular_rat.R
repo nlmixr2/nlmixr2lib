@@ -218,8 +218,8 @@ Snelder_2014_cardiovascular_rat <- function() {
     # 8.8 min half-life, so the artefact is essentially gone within an
     # hour -- the paper shows it at 3 h post-vehicle in Figure 2.
     lkhd     <- log(4.70)  ; label("First-order rate of disappearance of the handling effect, kHD (1/h)")            # Snelder 2014 Table 5 (4.70, RSE 8.19%, 95% CI 3.95-5.45)
-    lphd_HR  <- log(0.632) ; label("Magnitude of the handling effect on HR production, P_HR (unitless)")             # Snelder 2014 Table 5 (0.632, RSE 9.67%, 95% CI 0.512-0.752)
-    lphd_TPR <- log(0.331) ; label("Magnitude of the handling effect on TPR production, P_TPR (unitless)")           # Snelder 2014 Table 5 (0.331, RSE 12.9%, 95% CI 0.247-0.415)
+    lphd_hr  <- log(0.632) ; label("Magnitude of the handling effect on HR production, P_HR (unitless)")             # Snelder 2014 Table 5 (0.632, RSE 9.67%, 95% CI 0.512-0.752)
+    lphd_tpr <- log(0.331) ; label("Magnitude of the handling effect on TPR production, P_TPR (unitless)")           # Snelder 2014 Table 5 (0.331, RSE 12.9%, 95% CI 0.247-0.415)
 
     # ---- Circadian rhythm (Equation 3) -------------------------------
     # Two 24 h cosines, one multiplying Kin_HR and one multiplying
@@ -230,10 +230,10 @@ Snelder_2014_cardiovascular_rat <- function() {
     # horizontal displacements ARE significantly different and both are
     # estimated. Amplitudes and displacements are kept on the linear
     # scale because a phase offset can in principle be signed.
-    hor_HR        <- 8.73   ; label("Horizontal displacement of the HR circadian cosine, hor_HR (h)")                # Snelder 2014 Table 5 (8.73, RSE 3.10%, 95% CI 8.20-9.26)
-    amp_HR        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR (fraction)")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
-    hor_TPR       <- 19.3   ; label("Horizontal displacement of the TPR circadian cosine, hor_TPR (h)")              # Snelder 2014 Table 5 (19.3, RSE 1.92%, 95% CI 18.6-20.0)
-    amp_TPR_ratio <- fixed(1) ; label("Ratio of the TPR circadian amplitude to the HR circadian amplitude (unitless)")  # Snelder 2014 Table 5 row "ampTPR: Fixed to ampHR"; corroborated by Fu 2023 Suppl. S1 $THETA TH15 = 1 FIX, which re-encodes this same model
+    hor_hr        <- 8.73   ; label("Horizontal displacement of the HR circadian cosine, hor_HR (h)")                # Snelder 2014 Table 5 (8.73, RSE 3.10%, 95% CI 8.20-9.26)
+    amp_hr        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR (fraction)")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
+    hor_tpr       <- 19.3   ; label("Horizontal displacement of the TPR circadian cosine, hor_TPR (h)")              # Snelder 2014 Table 5 (19.3, RSE 1.92%, 95% CI 18.6-20.0)
+    amp_tpr_ratio <- fixed(1) ; label("Ratio of the TPR circadian amplitude to the HR circadian amplitude (unitless)")  # Snelder 2014 Table 5 row "ampTPR: Fixed to ampHR"; corroborated by Fu 2023 Suppl. S1 $THETA TH15 = 1 FIX, which re-encodes this same model
 
     # ==================================================================
     # DRUG-SPECIFIC PARAMETERS -- Snelder 2014 Table 5.
@@ -376,8 +376,8 @@ Snelder_2014_cardiovascular_rat <- function() {
     kout_TPR <- exp(lkout_TPR)
     hrsv     <- exp(lhrsv)
     khd      <- exp(lkhd)
-    phd_HR   <- exp(lphd_HR)
-    phd_TPR  <- exp(lphd_TPR)
+    phd_HR   <- exp(lphd_hr)
+    phd_TPR  <- exp(lphd_tpr)
     ke0_enalapril <- exp(lke0_enalapril)
 
     fb <- exp(lfb0) * (bsl_MAP / 155)^e_bslmap_fb
@@ -412,8 +412,8 @@ Snelder_2014_cardiovascular_rat <- function() {
     #    and TPR in the light phase, as expected for a nocturnal
     #    species on the paper's 0600-1800 h light cycle.
     # ==================================================================
-    cr_HR  <- amp_HR                 * cos(2 * pi * (t + hor_HR)  / 24)
-    cr_TPR <- amp_HR * amp_TPR_ratio * cos(2 * pi * (t + hor_TPR) / 24)
+    cr_HR  <- amp_hr                 * cos(2 * pi * (t + hor_hr)  / 24)
+    cr_TPR <- amp_hr * amp_tpr_ratio * cos(2 * pi * (t + hor_tpr) / 24)
 
     # ==================================================================
     # 5. Handling effect -- Snelder 2014 Equation 4:

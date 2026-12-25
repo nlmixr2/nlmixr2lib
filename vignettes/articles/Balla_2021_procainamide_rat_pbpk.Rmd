@@ -91,14 +91,14 @@ mod <- rxode2::rxode2(readModelDb("Balla_2021_procainamide_rat_pbpk"))
 
 dose_amt <- 2500 # ug; 10 mg/kg for a ~250 g rat (Supplementary ADAPT code)
 MW <- 235.325
-NMW <- 277.362
+nmw <- 277.362
 
 # Treated-group (1,25(OH)2D3) parameter overrides, Table 3 treatment column.
 trt_override <- c(
-  ROCT = 0.675, RMATE = 0.312, CLintL = 25, FORM = 0.845,
-  KpL = 0.649, NKpL = 7.25, KpB = 0.2861, NKpB = 0.2458,
-  KpH = 1.658, NKpH = 2.29, KpG = 0.9282, NKpG = 4.191,
-  KpS = 1.507, NKpS = 5.186
+  roct = 0.675, rmate = 0.312, clintl = 25, form = 0.845,
+  kpl = 0.649, nkpl = 7.25, kpb = 0.2861, nkpb = 0.2458,
+  KpH = 1.658, nkph = 2.29, kpg = 0.9282, nkpg = 4.191,
+  kps = 1.507, nkps = 5.186
 )
 
 # One subject per scenario. The venous-blood output has a sharp sub-minute
@@ -131,7 +131,7 @@ sim <- dplyr::bind_rows(sim_ctrl, sim_trt) |>
     scenario = factor(scenario, levels = c("Control", "1,25(OH)2D3")),
     # Cumulative urinary recovery as % of the (molar-equivalent) PA dose.
     fe_pa = ae / dose_amt * 100,
-    fe_napa = ae_napa / (dose_amt * NMW / MW) * 100
+    fe_napa = ae_napa / (dose_amt * nmw / MW) * 100
   )
 ```
 

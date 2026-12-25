@@ -101,11 +101,11 @@ Agyeman_2022_covid19_tcle_neant <- function() {
     lk <- log(8.87)
     label("Conversion rate from eclipse-phase to productively infected cells k (1/day)") # Table S3, TCLE column: k = 8.87 1/day (RSE 9.9%)
 
-    lT0 <- fixed(log(1.3e5))
+    lt0 <- fixed(log(1.3e5))
     label("Target cells at infection T(0) (cells/mL)") # Table S3 footnote: T(0) = 1.3 x 10^5 cells/ml (for TCLE)
-    lI10 <- fixed(log(1 / 30))
+    li10 <- fixed(log(1 / 30))
     label("Eclipse-phase cells at infection I1(0) (cells/mL)") # Table S3 footnote: I1(0) = 1/30 cells/ml (for TCLE)
-    lV0 <- fixed(log(0.1))
+    lv0 <- fixed(log(0.1))
     label("Free virus at infection V(0) (copies/mL)") # Table S3 footnote: V(0) = 0.1 copies/ml (for TCLE)
     tinc <- fixed(1.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S2: 1.5 day gave the lowest BIC for TCLE with dataset B
@@ -130,9 +130,9 @@ Agyeman_2022_covid19_tcle_neant <- function() {
     rho <- exp(lrho + etalrho)
     c <- exp(lc + etalc)
     k <- exp(lk + etalk)
-    T0 <- exp(lT0)
-    I10 <- exp(lI10)
-    V0 <- exp(lV0)
+    T0 <- exp(lt0)
+    I10 <- exp(li10)
+    V0 <- exp(lv0)
 
     # Equation 4. The printed dI1/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I1 (Figure 1D, and Equation 7 reproduces the

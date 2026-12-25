@@ -137,7 +137,7 @@ reference.
 
 ```{r figure-4}
 # Replicates Figure 4 of Stevanoska 2026: donor-specific microbial Vmax scaling.
-mod_id17 <- rxode2::ini(mod, VmaxM8PN = 0.00051 * 13.1) # ID 17 ~13x pooled
+mod_id17 <- rxode2::ini(mod, vmaxm8pn = 0.00051 * 13.1) # ID 17 ~13x pooled
 sim_id17 <- rxode2::rxSolve(mod_id17, make_events(), returnType = "data.frame",
                             atol = 1e-12, rtol = 1e-9, maxsteps = 1e5)
 
@@ -165,7 +165,7 @@ paper reports a 20-30% increase in 8-PN from hepatic CYP1A2.
 # Replicates Figure 7 of Stevanoska 2026: iXN-only dosing, CYP1A2 on vs off.
 # CYP1A2 conversion is switched off by zeroing the intersystem extrapolation
 # factor (ISEF), which scales the hepatic iXN->8-PN Vmax.
-mod_noCYP <- rxode2::ini(mod, ISEF = 0)
+mod_noCYP <- rxode2::ini(mod, isef = 0)
 
 ev_iXN <- make_events(mg_iXN = 3.2, mg_8PN = 0) # iXN only
 sim_cyp_on <- rxode2::rxSolve(mod, ev_iXN, returnType = "data.frame",

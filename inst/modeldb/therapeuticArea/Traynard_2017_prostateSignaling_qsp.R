@@ -504,31 +504,31 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # AND gates and the Stress input), with the compressed AND gate
     # 'and2 = TNFR AND NOT p53' collapsing to the single edge TNFR -> IKKa.
     # ---------------------------------------------------------------------
-    k_EGF_EGFR <- 0.550337329553758 ; label("Edge strength k of EGF -> EGFR (unitless)") # logicODEparameters_edges.txt EGF_k_EGFR
-    k_IGF1_IGF1R <- 1 ; label("Edge strength k of IGF-1 -> IGF1_R (unitless)") # logicODEparameters_edges.txt IGF_1_k_IGF1_R
-    k_IL6_IL6R <- 0.78134194522735 ; label("Edge strength k of IL-6 -> IL6R (unitless)") # logicODEparameters_edges.txt IL6_k_IL6R
-    k_TNFa_TNFR <- 1 ; label("Edge strength k of TNF-alpha -> TNFR (unitless)") # logicODEparameters_edges.txt TNFa_k_TNFR
-    k_AKT_AR <- 0.000835340126624366 ; label("Edge strength k of AKT -> AR (unitless)") # logicODEparameters_edges.txt AKT_k_AR; also printed in the main text as 'kAKT -> AR = 8.4e-04'
-    k_DHT_AR <- 0.590287658825809 ; label("Edge strength k of DHT -> AR (unitless)") # logicODEparameters_edges.txt DHT_k_AR
-    k_AR_PI3K <- 1 ; label("Edge strength k of AR -> PI3K (unitless)") # logicODEparameters_edges.txt AR_k_PI3K
-    k_EGFR_PI3K <- 1 ; label("Edge strength k of EGFR -> PI3K (unitless)") # logicODEparameters_edges.txt EGFR_k_PI3K
-    k_IGF1R_PI3K <- 1 ; label("Edge strength k of IGF1_R -> PI3K (unitless)") # logicODEparameters_edges.txt IGF1_R_k_PI3K
-    k_PI3K_AKT <- 0.352193224711085 ; label("Edge strength k of PI3K -> AKT (unitless)") # logicODEparameters_edges.txt PI3K_k_AKT
-    k_AKT_mTOR <- 1 ; label("Edge strength k of AKT -> mTOR (unitless)") # logicODEparameters_edges.txt AKT_k_mTOR
-    k_mTOR_RPS6 <- 0.303674761072917 ; label("Edge strength k of mTOR -> RPS6 (unitless)") # logicODEparameters_edges.txt mTOR_k_RPS6
-    k_AKT_GSK3a <- 0.558225196843653 ; label("Edge strength k of AKT -> GSK3a (unitless)") # logicODEparameters_edges.txt AKT_k_GSK3a
-    k_IL6R_Jak <- 1 ; label("Edge strength k of IL6R -> Jak (unitless)") # logicODEparameters_edges.txt IL6R_k_Jak
-    k_Jak_Stat3 <- 0.28320076784032 ; label("Edge strength k of Jak -> Stat3 (unitless)") # logicODEparameters_edges.txt Jak_k_Stat3
-    k_Jak_RAS <- 0.674347577514922 ; label("Edge strength k of Jak -> RAS (unitless)") # logicODEparameters_edges.txt Jak_k_RAS
-    k_EGFR_RAS <- 0.25869659979145 ; label("Edge strength k of EGFR -> RAS (unitless)") # logicODEparameters_edges.txt EGFR_k_RAS
-    k_RAS_MEK <- 0.490290337695327 ; label("Edge strength k of RAS -> MEK (unitless)") # logicODEparameters_edges.txt RAS_k_MEK
-    k_MEK_ERK1_2 <- 0.462172528684214 ; label("Edge strength k of MEK -> ERK1_2 (unitless)") # logicODEparameters_edges.txt MEK_k_ERK1_2
-    k_RAS_Rac <- 0.284328823821596 ; label("Edge strength k of RAS -> Rac (unitless)") # logicODEparameters_edges.txt RAS_k_Rac
-    k_Rac_p38 <- 1 ; label("Edge strength k of Rac -> p38 (unitless)") # logicODEparameters_edges.txt Rac_k_p38
-    k_p38_HSP27 <- 0.993983089528085 ; label("Edge strength k of p38 -> HSP27 (unitless)") # logicODEparameters_edges.txt p38_k_HSP27
-    k_TNFR_JNK <- 0.361795499785572 ; label("Edge strength k of TNFR -> JNK (unitless)") # logicODEparameters_edges.txt TNFR_k_JNK
-    k_Rac_JNK <- 0.0000673323536405412 ; label("Edge strength k of Rac -> JNK (unitless)") # logicODEparameters_edges.txt Rac_k_JNK; also printed in the main text as 'kRac -> JNK = 6.7e-05'
-    k_TNFR_IKKa <- 0.554961626612893 ; label("Edge strength k of TNFR -> IKKa (unitless)") # logicODEparameters_edges.txt TNFR_k_IKKa
+    k_egf_egfr <- 0.550337329553758 ; label("Edge strength k of EGF -> EGFR (unitless)") # logicODEparameters_edges.txt EGF_k_EGFR
+    k_igf1_igf1r <- 1 ; label("Edge strength k of IGF-1 -> IGF1_R (unitless)") # logicODEparameters_edges.txt IGF_1_k_IGF1_R
+    k_il6_il6r <- 0.78134194522735 ; label("Edge strength k of IL-6 -> IL6R (unitless)") # logicODEparameters_edges.txt IL6_k_IL6R
+    k_tnfa_tnfr <- 1 ; label("Edge strength k of TNF-alpha -> TNFR (unitless)") # logicODEparameters_edges.txt TNFa_k_TNFR
+    k_akt_ar <- 0.000835340126624366 ; label("Edge strength k of AKT -> AR (unitless)") # logicODEparameters_edges.txt AKT_k_AR; also printed in the main text as 'kAKT -> AR = 8.4e-04'
+    k_dht_ar <- 0.590287658825809 ; label("Edge strength k of DHT -> AR (unitless)") # logicODEparameters_edges.txt DHT_k_AR
+    k_ar_pi3k <- 1 ; label("Edge strength k of AR -> PI3K (unitless)") # logicODEparameters_edges.txt AR_k_PI3K
+    k_egfr_pi3k <- 1 ; label("Edge strength k of EGFR -> PI3K (unitless)") # logicODEparameters_edges.txt EGFR_k_PI3K
+    k_igf1r_pi3k <- 1 ; label("Edge strength k of IGF1_R -> PI3K (unitless)") # logicODEparameters_edges.txt IGF1_R_k_PI3K
+    k_pi3k_akt <- 0.352193224711085 ; label("Edge strength k of PI3K -> AKT (unitless)") # logicODEparameters_edges.txt PI3K_k_AKT
+    k_akt_mtor <- 1 ; label("Edge strength k of AKT -> mTOR (unitless)") # logicODEparameters_edges.txt AKT_k_mTOR
+    k_mtor_rps6 <- 0.303674761072917 ; label("Edge strength k of mTOR -> RPS6 (unitless)") # logicODEparameters_edges.txt mTOR_k_RPS6
+    k_akt_gsk3a <- 0.558225196843653 ; label("Edge strength k of AKT -> GSK3a (unitless)") # logicODEparameters_edges.txt AKT_k_GSK3a
+    k_il6r_jak <- 1 ; label("Edge strength k of IL6R -> Jak (unitless)") # logicODEparameters_edges.txt IL6R_k_Jak
+    k_jak_stat3 <- 0.28320076784032 ; label("Edge strength k of Jak -> Stat3 (unitless)") # logicODEparameters_edges.txt Jak_k_Stat3
+    k_jak_ras <- 0.674347577514922 ; label("Edge strength k of Jak -> RAS (unitless)") # logicODEparameters_edges.txt Jak_k_RAS
+    k_egfr_ras <- 0.25869659979145 ; label("Edge strength k of EGFR -> RAS (unitless)") # logicODEparameters_edges.txt EGFR_k_RAS
+    k_ras_mek <- 0.490290337695327 ; label("Edge strength k of RAS -> MEK (unitless)") # logicODEparameters_edges.txt RAS_k_MEK
+    k_mek_erk1_2 <- 0.462172528684214 ; label("Edge strength k of MEK -> ERK1_2 (unitless)") # logicODEparameters_edges.txt MEK_k_ERK1_2
+    k_ras_rac <- 0.284328823821596 ; label("Edge strength k of RAS -> Rac (unitless)") # logicODEparameters_edges.txt RAS_k_Rac
+    k_rac_p38 <- 1 ; label("Edge strength k of Rac -> p38 (unitless)") # logicODEparameters_edges.txt Rac_k_p38
+    k_p38_hsp27 <- 0.993983089528085 ; label("Edge strength k of p38 -> HSP27 (unitless)") # logicODEparameters_edges.txt p38_k_HSP27
+    k_tnfr_jnk <- 0.361795499785572 ; label("Edge strength k of TNFR -> JNK (unitless)") # logicODEparameters_edges.txt TNFR_k_JNK
+    k_rac_jnk <- 0.0000673323536405412 ; label("Edge strength k of Rac -> JNK (unitless)") # logicODEparameters_edges.txt Rac_k_JNK; also printed in the main text as 'kRac -> JNK = 6.7e-05'
+    k_tnfr_ikka <- 0.554961626612893 ; label("Edge strength k of TNFR -> IKKa (unitless)") # logicODEparameters_edges.txt TNFR_k_IKKa
   })
 
   model({
@@ -541,43 +541,43 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # =====================================================================
 
     # --- Receptor layer: one stimulus covariate into one receptor node ----
-    fEgfEgfr <- 1 - (1 - STIM_EGF_NORM)^nhill / ((1 - STIM_EGF_NORM)^nhill + k_EGF_EGFR^nhill) * (1 + k_EGF_EGFR^nhill)
-    fIgf1Igf1r <- 1 - (1 - STIM_IGF1_NORM)^nhill / ((1 - STIM_IGF1_NORM)^nhill + k_IGF1_IGF1R^nhill) * (1 + k_IGF1_IGF1R^nhill)
-    fIl6Il6r <- 1 - (1 - STIM_IL6_NORM)^nhill / ((1 - STIM_IL6_NORM)^nhill + k_IL6_IL6R^nhill) * (1 + k_IL6_IL6R^nhill)
-    fTnfaTnfr <- 1 - (1 - STIM_TNFA_NORM)^nhill / ((1 - STIM_TNFA_NORM)^nhill + k_TNFa_TNFR^nhill) * (1 + k_TNFa_TNFR^nhill)
+    fEgfEgfr <- 1 - (1 - STIM_EGF_NORM)^nhill / ((1 - STIM_EGF_NORM)^nhill + k_egf_egfr^nhill) * (1 + k_egf_egfr^nhill)
+    fIgf1Igf1r <- 1 - (1 - STIM_IGF1_NORM)^nhill / ((1 - STIM_IGF1_NORM)^nhill + k_igf1_igf1r^nhill) * (1 + k_igf1_igf1r^nhill)
+    fIl6Il6r <- 1 - (1 - STIM_IL6_NORM)^nhill / ((1 - STIM_IL6_NORM)^nhill + k_il6_il6r^nhill) * (1 + k_il6_il6r^nhill)
+    fTnfaTnfr <- 1 - (1 - STIM_TNFA_NORM)^nhill / ((1 - STIM_TNFA_NORM)^nhill + k_tnfa_tnfr^nhill) * (1 + k_tnfa_tnfr^nhill)
 
     # --- Androgen receptor: OR(AKT, DHT) ---------------------------------
-    fAktAr <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_AKT_AR^nhill) * (1 + k_AKT_AR^nhill)
-    fDhtAr <- 1 - (1 - STIM_DHT_NORM)^nhill / ((1 - STIM_DHT_NORM)^nhill + k_DHT_AR^nhill) * (1 + k_DHT_AR^nhill)
+    fAktAr <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_ar^nhill) * (1 + k_akt_ar^nhill)
+    fDhtAr <- 1 - (1 - STIM_DHT_NORM)^nhill / ((1 - STIM_DHT_NORM)^nhill + k_dht_ar^nhill) * (1 + k_dht_ar^nhill)
 
     # --- PI3K: OR(AR, EGFR, IGF1_R) --------------------------------------
-    fArPi3k <- 1 - (1 - AR)^nhill / ((1 - AR)^nhill + k_AR_PI3K^nhill) * (1 + k_AR_PI3K^nhill)
-    fEgfrPi3k <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_EGFR_PI3K^nhill) * (1 + k_EGFR_PI3K^nhill)
-    fIgf1rPi3k <- 1 - (1 - IGF1_R)^nhill / ((1 - IGF1_R)^nhill + k_IGF1R_PI3K^nhill) * (1 + k_IGF1R_PI3K^nhill)
+    fArPi3k <- 1 - (1 - AR)^nhill / ((1 - AR)^nhill + k_ar_pi3k^nhill) * (1 + k_ar_pi3k^nhill)
+    fEgfrPi3k <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_egfr_pi3k^nhill) * (1 + k_egfr_pi3k^nhill)
+    fIgf1rPi3k <- 1 - (1 - IGF1_R)^nhill / ((1 - IGF1_R)^nhill + k_igf1r_pi3k^nhill) * (1 + k_igf1r_pi3k^nhill)
 
     # --- Single-input edges of the PI3K / mTOR and JAK-STAT arms ---------
-    fPi3kAkt <- 1 - (1 - PI3K)^nhill / ((1 - PI3K)^nhill + k_PI3K_AKT^nhill) * (1 + k_PI3K_AKT^nhill)
-    fAktMtor <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_AKT_mTOR^nhill) * (1 + k_AKT_mTOR^nhill)
-    fMtorRps6 <- 1 - (1 - mTOR)^nhill / ((1 - mTOR)^nhill + k_mTOR_RPS6^nhill) * (1 + k_mTOR_RPS6^nhill)
-    fAktGsk3a <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_AKT_GSK3a^nhill) * (1 + k_AKT_GSK3a^nhill)
-    fIl6rJak <- 1 - (1 - IL6R)^nhill / ((1 - IL6R)^nhill + k_IL6R_Jak^nhill) * (1 + k_IL6R_Jak^nhill)
-    fJakStat3 <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_Jak_Stat3^nhill) * (1 + k_Jak_Stat3^nhill)
+    fPi3kAkt <- 1 - (1 - PI3K)^nhill / ((1 - PI3K)^nhill + k_pi3k_akt^nhill) * (1 + k_pi3k_akt^nhill)
+    fAktMtor <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_mtor^nhill) * (1 + k_akt_mtor^nhill)
+    fMtorRps6 <- 1 - (1 - mTOR)^nhill / ((1 - mTOR)^nhill + k_mtor_rps6^nhill) * (1 + k_mtor_rps6^nhill)
+    fAktGsk3a <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_gsk3a^nhill) * (1 + k_akt_gsk3a^nhill)
+    fIl6rJak <- 1 - (1 - IL6R)^nhill / ((1 - IL6R)^nhill + k_il6r_jak^nhill) * (1 + k_il6r_jak^nhill)
+    fJakStat3 <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_jak_stat3^nhill) * (1 + k_jak_stat3^nhill)
 
     # --- RAS: OR(Jak, EGFR) ----------------------------------------------
-    fJakRas <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_Jak_RAS^nhill) * (1 + k_Jak_RAS^nhill)
-    fEgfrRas <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_EGFR_RAS^nhill) * (1 + k_EGFR_RAS^nhill)
+    fJakRas <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_jak_ras^nhill) * (1 + k_jak_ras^nhill)
+    fEgfrRas <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_egfr_ras^nhill) * (1 + k_egfr_ras^nhill)
 
     # --- MAPK and stress arms --------------------------------------------
-    fRasMek <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_RAS_MEK^nhill) * (1 + k_RAS_MEK^nhill)
-    fMekErk <- 1 - (1 - MEK)^nhill / ((1 - MEK)^nhill + k_MEK_ERK1_2^nhill) * (1 + k_MEK_ERK1_2^nhill)
-    fRasRac <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_RAS_Rac^nhill) * (1 + k_RAS_Rac^nhill)
-    fRacP38 <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_Rac_p38^nhill) * (1 + k_Rac_p38^nhill)
-    fP38Hsp27 <- 1 - (1 - p38)^nhill / ((1 - p38)^nhill + k_p38_HSP27^nhill) * (1 + k_p38_HSP27^nhill)
+    fRasMek <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_ras_mek^nhill) * (1 + k_ras_mek^nhill)
+    fMekErk <- 1 - (1 - MEK)^nhill / ((1 - MEK)^nhill + k_mek_erk1_2^nhill) * (1 + k_mek_erk1_2^nhill)
+    fRasRac <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_ras_rac^nhill) * (1 + k_ras_rac^nhill)
+    fRacP38 <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_rac_p38^nhill) * (1 + k_rac_p38^nhill)
+    fP38Hsp27 <- 1 - (1 - p38)^nhill / ((1 - p38)^nhill + k_p38_hsp27^nhill) * (1 + k_p38_hsp27^nhill)
 
     # --- JNK: OR(TNFR, Rac); IKKa: single input --------------------------
-    fTnfrJnk <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_TNFR_JNK^nhill) * (1 + k_TNFR_JNK^nhill)
-    fRacJnk <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_Rac_JNK^nhill) * (1 + k_Rac_JNK^nhill)
-    fTnfrIkka <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_TNFR_IKKa^nhill) * (1 + k_TNFR_IKKa^nhill)
+    fTnfrJnk <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_tnfr_jnk^nhill) * (1 + k_tnfr_jnk^nhill)
+    fRacJnk <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_rac_jnk^nhill) * (1 + k_rac_jnk^nhill)
+    fTnfrIkka <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_tnfr_ikka^nhill) * (1 + k_tnfr_ikka^nhill)
 
     # =====================================================================
     # Continuous Boolean targets B_j. For a single activating input the

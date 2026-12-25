@@ -303,55 +303,55 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     bw <- fixed(0.250)
     label("Body weight of rat (kg)") # Table 1S, BW = 0.25
-    VFc <- fixed(0.070)
+    vfc <- fixed(0.070)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table 1S, VFc
-    VLc <- fixed(0.034)
+    vlc <- fixed(0.034)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table 1S, VLc
-    VBc <- fixed(0.074)
+    vbc <- fixed(0.074)
     label("Blood volume as fraction of body weight (unitless)") # Table 1S, VBc
-    VKc <- fixed(0.007)
+    vkc <- fixed(0.007)
     label("Kidney volume as fraction of body weight (unitless)") # Table 1S, VKc
-    VRc <- fixed(0.041)
+    vrc <- fixed(0.041)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table 1S, VRc
-    VSc <- fixed(0.774)
+    vsc <- fixed(0.774)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table 1S, VSc
 
-    QC <- fixed(5.380)
+    qc <- fixed(5.380)
     label("Cardiac output (L/h)") # Table 1S, QC = 5.38 (= 15 * BW^0.74)
-    QFc <- fixed(0.070)
+    qfc <- fixed(0.070)
     label("Fraction of cardiac output to fat (unitless)") # Table 1S, QFc
-    QLc <- fixed(0.250)
+    qlc <- fixed(0.250)
     label("Fraction of cardiac output to liver (unitless)") # Table 1S, QLc
-    QKc <- fixed(0.141)
+    qkc <- fixed(0.141)
     label("Fraction of cardiac output to kidney (unitless)") # Table 1S, QKc
-    QRc <- fixed(0.369)
+    qrc <- fixed(0.369)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table 1S, QRc (0.76 - QLc - QKc)
-    QSc <- fixed(0.170)
+    qsc <- fixed(0.170)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table 1S, QSc (0.24 - QFc)
 
     # =====================================================================
     # Physicochemical parameters -- partition coefficients (QIVIVE tools,
     # WFSR); Table 1S. SENO Log P 0.5, SEN Log P 1.1 (XLogP3 3.0).
     # =====================================================================
-    PFseno <- fixed(0.27)
+    pfseno <- fixed(0.27)
     label("SENO fat/blood partition coefficient (unitless)") # Table 1S, PF_SENO
-    PLseno <- fixed(0.82)
+    plseno <- fixed(0.82)
     label("SENO liver/blood partition coefficient (unitless)") # Table 1S, PL_SENO
-    PKseno <- fixed(0.88)
+    pkseno <- fixed(0.88)
     label("SENO kidney/blood partition coefficient (unitless)") # Table 1S, PK_SENO
-    PRseno <- fixed(0.91)
+    prseno <- fixed(0.91)
     label("SENO rapidly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PR_SENO
-    PSseno <- fixed(0.72)
+    psseno <- fixed(0.72)
     label("SENO slowly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PS_SENO
-    PFsen <- fixed(0.42)
+    pfsen <- fixed(0.42)
     label("SEN fat/blood partition coefficient (unitless)") # Table 1S, PF_SEN
-    PLsen <- fixed(0.70)
+    plsen <- fixed(0.70)
     label("SEN liver/blood partition coefficient (unitless)") # Table 1S, PL_SEN
-    PKsen <- fixed(0.73)
+    pksen <- fixed(0.73)
     label("SEN kidney/blood partition coefficient (unitless)") # Table 1S, PK_SEN
-    PRsen <- fixed(0.79)
+    prsen <- fixed(0.79)
     label("SEN rapidly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PR_SEN
-    PSsen <- fixed(0.62)
+    pssen <- fixed(0.62)
     label("SEN slowly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PS_SEN
 
     # =====================================================================
@@ -373,43 +373,43 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     # Kinetic parameters -- gut-microbial and hepatic metabolism, Table 1S
     # =====================================================================
-    FBW <- fixed(0.0164)
+    fbw <- fixed(0.0164)
     label("Fraction of feces to body weight; g feces per g bw (unitless)") # Table 1S, FBW (Hoskins & Zamcheck 1968)
-    VmaxLIM1c <- fixed(0.32)
+    vmaxlim1c <- fixed(0.32)
     label("Unscaled Vmax for anaerobic SENO reduction to SEN by gut microbiota; per g feces (umol/h/g)") # Table 1S, VmaxLIM1c
-    KmLIM1 <- fixed(35.09)
+    kmlim1 <- fixed(35.09)
     label("Km for anaerobic SENO reduction to SEN by gut microbiota (umol/L)") # Table 1S, KmLIM1
-    S9L <- fixed(143)
+    s9l <- fixed(143)
     label("Liver S9 protein yield; S9 protein per g liver (mg/g)") # Table 1S, S9L (Punt 2008)
-    Lslopec <- fixed(0.0012)
+    lslopec <- fixed(0.0012)
     label("Unscaled slope (Vmax/Km) of aerobic SENO reduction to SEN by liver S9; per mg S9 (mL/min/mg)") # Table 1S, Lslopec
-    VmaxLM2c <- fixed(0.56)
+    vmaxlm2c <- fixed(0.56)
     label("Unscaled Vmax for aerobic SEN depletion (overall metabolism) by liver S9; per mg S9 (nmol/min/mg)") # Table 1S, VmaxLM2c
-    KmLM2 <- fixed(24.39)
+    kmlm2 <- fixed(24.39)
     label("Km for aerobic SEN depletion by liver S9 (umol/L)") # Table 1S, KmLM2
-    Lslope2c <- fixed(0.0023)
+    lslope2c <- fixed(0.0023)
     label("Unscaled slope (Vmax/Km) of aerobic 7-GS-DHP formation from SEN by liver S9; per mg S9 (mL/min/mg)") # Table 1S, Lslope2c; in vitro kcat measured in this study (reduce to ~0.00145 to mimic GSH depletion when dosing SEN)
 
     # =====================================================================
     # Kinetic parameters -- renal excretion and plasma binding, Table 1S
     # =====================================================================
-    GFR <- fixed(0.08)
+    gfr <- fixed(0.08)
     label("Glomerular filtration rate (L/h)") # Table 1S, GFR (0.0052 * BW * 60; Walton 2003)
-    Fubseno <- fixed(0.987)
+    fubseno <- fixed(0.987)
     label("Fraction unbound of SENO (unitless)") # Table 1S, Fub_SENO (QIVIVE tools)
-    Fubsen <- fixed(0.491)
+    fubsen <- fixed(0.491)
     label("Fraction unbound of SEN (unitless)") # Table 1S, Fub_SEN (QIVIVE tools)
 
     # =====================================================================
     # Run settings -- molecular weights and bioavailability, Table 1S
     # =====================================================================
-    MWseno <- fixed(351.4)
+    mwseno <- fixed(351.4)
     label("Molecular weight of SENO (g/mol)") # Table 1S, MWL_SENO
-    MWsen <- fixed(335.4)
+    mwsen <- fixed(335.4)
     label("Molecular weight of SEN (g/mol)") # Table 1S, MWL_SEN
     F1 <- fixed(0.082)
     label("Oral bioavailability of SENO; code toggles 1 or 0.082 (unitless)") # Table 1S, F1; default 0.082 (best fit to in vivo REP; Wang 2011)
-    F2 <- fixed(0.082)
+    f2 <- fixed(0.082)
     label("Oral bioavailability of SEN; code toggles 1 or 0.082 (unitless)") # Table 1S, F2; default 0.082 (best fit to in vivo REP; Wang 2011)
   })
 
@@ -418,73 +418,73 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Scaling calculations (Supplementary Material code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * bw
-    VL <- VLc * bw
-    VB <- VBc * bw
-    VK <- VKc * bw
-    VR <- VRc * bw
-    VS <- VSc * bw
+    VF <- vfc * bw
+    VL <- vlc * bw
+    VB <- vbc * bw
+    VK <- vkc * bw
+    VR <- vrc * bw
+    VS <- vsc * bw
     # ---- grams of liver per kg bw, used in the S9 Vmax scaling ----------
-    L <- VLc * 1000
+    L <- vlc * 1000
     # ---- blood flows (L/h) ----------------------------------------------
-    QF <- QFc * QC
-    QL <- QLc * QC
-    QK <- QKc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
+    QF <- qfc * qc
+    QL <- qlc * qc
+    QK <- qkc * qc
+    QR <- qrc * qc
+    QS <- qsc * qc
     # ---- scaled rate constants (umol/h, or L/h for first-order slopes) --
     # Gut microbiota: umol/h/g feces -> umol/h over the fecal mass.
-    VmaxLIM1 <- VmaxLIM1c * FBW * bw * 1000
+    VmaxLIM1 <- vmaxlim1c * fbw * bw * 1000
     # Liver S9 first-order slopes: mL/min/mg -> L/h over the whole S9 pool.
-    Lslope <- Lslopec / 1000 * 60 * S9L * L * bw
-    Lslope2 <- Lslope2c / 1000 * 60 * S9L * L * bw
+    Lslope <- lslopec / 1000 * 60 * s9l * L * bw
+    Lslope2 <- lslope2c / 1000 * 60 * s9l * L * bw
     # Liver S9 capacity-limited Vmax: nmol/min/mg -> umol/h over the S9 pool.
-    VmaxLM2 <- VmaxLM2c / 1000 * 60 * S9L * L * bw
+    VmaxLM2 <- vmaxlm2c / 1000 * 60 * s9l * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # Lumen concentrations use the fecal mass FBW*BW.
     # =====================================================================
-    CLI_seno <- li_seno / (FBW * bw)
+    CLI_seno <- li_seno / (fbw * bw)
     CL_seno <- liver_seno / VL
-    CVL_seno <- CL_seno / PLseno
+    CVL_seno <- CL_seno / plseno
     CF_seno <- fat_seno / VF
-    CVF_seno <- CF_seno / PFseno
+    CVF_seno <- CF_seno / pfseno
     CK_seno <- kidney_seno / VK
-    CVK_seno <- CK_seno / PKseno
+    CVK_seno <- CK_seno / pkseno
     CR_seno <- rapid_seno / VR
-    CVR_seno <- CR_seno / PRseno
+    CVR_seno <- CR_seno / prseno
     CS_seno <- slow_seno / VS
-    CVS_seno <- CS_seno / PSseno
+    CVS_seno <- CS_seno / psseno
     CB_seno <- blood_seno / VB
 
     CL_sen <- liver_sen / VL
-    CVL_sen <- CL_sen / PLsen
+    CVL_sen <- CL_sen / plsen
     CF_sen <- fat_sen / VF
-    CVF_sen <- CF_sen / PFsen
+    CVF_sen <- CF_sen / pfsen
     CK_sen <- kidney_sen / VK
-    CVK_sen <- CK_sen / PKsen
+    CVK_sen <- CK_sen / pksen
     CR_sen <- rapid_sen / VR
-    CVR_sen <- CR_sen / PRsen
+    CVR_sen <- CR_sen / prsen
     CS_sen <- slow_sen / VS
-    CVS_sen <- CS_sen / PSsen
+    CVS_sen <- CS_sen / pssen
     CB_sen <- blood_sen / VB
 
     # =====================================================================
     # Reaction rates (umol/h)
     # =====================================================================
     # Anaerobic SENO reduction to SEN by gut microbiota (Michaelis-Menten).
-    rLIM1 <- VmaxLIM1 * CLI_seno / (KmLIM1 + CLI_seno)
+    rLIM1 <- VmaxLIM1 * CLI_seno / (kmlim1 + CLI_seno)
     # Aerobic SENO reduction to SEN in liver (first-order).
     rLM1 <- Lslope * CVL_seno
     # Aerobic SEN overall metabolism in liver (Michaelis-Menten).
-    rLM2 <- VmaxLM2 * CVL_sen / (KmLM2 + CVL_sen)
+    rLM2 <- VmaxLM2 * CVL_sen / (kmlm2 + CVL_sen)
     # Aerobic 7-GS-DHP formation from SEN in liver (first-order).
     rLM4 <- Lslope2 * CVL_sen
     # Glomerular filtration (umol/h).
-    rGF_seno <- GFR * CVK_seno * Fubseno
-    rGF_sen <- GFR * CVK_sen * Fubsen
+    rGF_seno <- gfr * CVK_seno * fubseno
+    rGF_sen <- gfr * CVK_sen * fubsen
 
     # =====================================================================
     # Senecionine N-oxide (SENO) main-model ODEs
@@ -501,7 +501,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     d/dt(rapid_seno) <- QR * (CB_seno - CVR_seno)
     d/dt(slow_seno) <- QS * (CB_seno - CVS_seno)
     d/dt(blood_seno) <- QL * CVL_seno + QF * CVF_seno + QK * CVK_seno +
-      QR * CVR_seno + QS * CVS_seno - QC * CB_seno
+      QR * CVR_seno + QS * CVS_seno - qc * CB_seno
     d/dt(auc_seno) <- CB_seno
 
     # =====================================================================
@@ -524,7 +524,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     d/dt(rapid_sen) <- QR * (CB_sen - CVR_sen)
     d/dt(slow_sen) <- QS * (CB_sen - CVS_sen)
     d/dt(blood_sen) <- QL * CVL_sen + QK * CVK_sen + QF * CVF_sen +
-      QR * CVR_sen + QS * CVS_sen - QC * CB_sen
+      QR * CVR_sen + QS * CVS_sen - qc * CB_sen
     d/dt(auc_sen) <- CB_sen
 
     # =====================================================================
@@ -532,7 +532,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # sets Init ASI = ODOSE * BW * F). Dose the nominal oral amount in umol.
     # =====================================================================
     f(si_seno) <- F1
-    f(si_sen) <- F2
+    f(si_sen) <- f2
 
     # =====================================================================
     # Observations. Blood concentrations in umol/L; ng/mL = umol/L * g/mol.
@@ -541,7 +541,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     Cc <- CB_seno
     Cc_sen <- CB_sen
-    Cc_ngml <- CB_seno * MWseno
-    Cc_sen_ngml <- CB_sen * MWsen
+    Cc_ngml <- CB_seno * mwseno
+    Cc_sen_ngml <- CB_sen * mwsen
   })
 }

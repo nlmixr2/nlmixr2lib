@@ -149,9 +149,9 @@ published_cv <- c(etalvc = 16, etalq = 86, etalvp = 43, etalcl = 33,
 om$Published <- published_cv[om$name]
 stopifnot(identical(om$`Table 2 CV%`, unname(om$Published)))
 
-sd_names <- c(expSd = 22, expSd_ohsal = 38, expSdUrineSalLow = 29,
-              expSdUrineSalMid = 41, expSdUrineSalHigh = 57,
-              expSdUrineOhsalMid = 38, expSdUrineOhsalHigh = 51)
+sd_names <- c(expSd = 22, expSd_ohsal = 38, expsdurinesallow = 29,
+              expsdurinesalmid = 41, expsdurinesalhigh = 57,
+              expsdurineohsalmid = 38, expsdurineohsalhigh = 51)
 sig <- ini_df[ini_df$name %in% names(sd_names), c("name", "est")]
 sig$`Table 2 CV%` <- round(sig$est * 100)
 sig$Published <- unname(sd_names[sig$name])

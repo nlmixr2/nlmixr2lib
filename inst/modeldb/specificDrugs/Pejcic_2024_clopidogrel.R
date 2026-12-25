@@ -239,10 +239,10 @@ Pejcic_2024_clopidogrel <- function() {
     # constants (Ktr) equaled 6.38 h-1 and 7.32 h-1" -- and 3 / 0.470 =
     # 6.383, 3 / 0.410 = 7.317.
 
-    lmttStudy1 <- log(0.470)
+    lmttstudy1 <- log(0.470)
     label("Mean transit time, Study 1 (h)")                                            # Pejcic 2024 Table 2: MTT_st1 = 0.470 (95% CI 0.425-0.515)
 
-    lmttStudy2 <- log(0.410)
+    lmttstudy2 <- log(0.410)
     label("Mean transit time, Study 2 (h)")                                            # Pejcic 2024 Table 2: MTT_st2 = 0.410 (95% CI 0.381-0.439)
 
     # ------------------------------------------------------------------
@@ -256,10 +256,10 @@ Pejcic_2024_clopidogrel <- function() {
     lfdepot <- fixed(log(1))
     label("Bioavailability of the Plavix reference product, F (unitless)")                        # Pejcic 2024 Methods section 2.2: "Bioavailability for the reference medicine (F) was fixed at 100%"
 
-    lfgenStudy1 <- log(1.08)
+    lfgenstudy1 <- log(1.08)
     label("Relative bioavailability of the Study 1 generic product, Fgen_st1 (unitless)")         # Pejcic 2024 Table 2: F_gen_st1 = 1.08 (95% CI 0.993-1.17)
 
-    lfgenStudy2 <- log(0.960)
+    lfgenstudy2 <- log(0.960)
     label("Relative bioavailability of the Study 2 generic product, Fgen_st2 (unitless)")         # Pejcic 2024 Table 2: F_gen_st2 = 0.960 (95% CI 0.818-1.10)
 
     # ------------------------------------------------------------------
@@ -293,10 +293,10 @@ Pejcic_2024_clopidogrel <- function() {
     fm_h4 <- fixed(0.12)
     label("Fraction of hepatic outflow metabolised to the active thiol CLO-TH, FaM (fraction)")   # Pejcic 2024 Methods section 2.2: "FaM was fixed to the estimated value of 12%, which corresponded to the literature data [1-4]." A sensitivity analysis at FaM = 10% and 15% changed the OFV by fewer than two units (Discussion paragraph 3).
 
-    logitfmStudy1 <- log(119)
+    logitfmstudy1 <- log(119)
     label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 1; log FR1_st1 (unitless)")   # Pejcic 2024 Table 2: FR1_st1 = 119 (95% CI 84.3-154); FR1 is the odds FiaM/FP, so log(119) = 4.779 is the corresponding logit
 
-    logitfmStudy2 <- log(76.8)
+    logitfmstudy2 <- log(76.8)
     label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 2; log FR1_st2 (unitless)")   # Pejcic 2024 Table 2: FR1_st2 = 76.8 (95% CI 64.8-88.8); log(76.8) = 4.341
 
     # ------------------------------------------------------------------
@@ -347,8 +347,8 @@ Pejcic_2024_clopidogrel <- function() {
     etalvc_cloca ~ 0.060907                                                            # Pejcic 2024 Table 2: IIV(V_c,iaM) = 25.06% CV -> omega^2 = log(1 + 0.2506^2) = 0.060907
     etalfdepotStudy1 ~ 0.167197                                                        # Pejcic 2024 Table 2: IIV(F_st1) = 42.66% CV -> omega^2 = log(1 + 0.4266^2) = 0.167197
     etalfdepotStudy2 ~ 0.064830                                                        # Pejcic 2024 Table 2: IIV(F_st2) = 25.88% CV -> omega^2 = log(1 + 0.2588^2) = 0.064830
-    etalogitfmStudy1 ~ 0.425257                                                        # Pejcic 2024 Table 2: IIV(FR1_st1) = 72.80% CV -> omega^2 = log(1 + 0.7280^2) = 0.425257
-    etalogitfmStudy2 ~ 0.074753                                                        # Pejcic 2024 Table 2: IIV(FR1_st2) = 27.86% CV -> omega^2 = log(1 + 0.2786^2) = 0.074753
+    etalogitfmstudy1 ~ 0.425257                                                        # Pejcic 2024 Table 2: IIV(FR1_st1) = 72.80% CV -> omega^2 = log(1 + 0.7280^2) = 0.425257
+    etalogitfmstudy2 ~ 0.074753                                                        # Pejcic 2024 Table 2: IIV(FR1_st2) = 27.86% CV -> omega^2 = log(1 + 0.2786^2) = 0.074753
 
     # ------------------------------------------------------------------
     # INTER-OCCASION VARIABILITY (2-PERIOD CROSSOVER)
@@ -405,12 +405,12 @@ Pejcic_2024_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # 2. Study-specific typical values and random effects
     # ------------------------------------------------------------------
-    lmttTv    <- st1 * lmttStudy1    + st2 * lmttStudy2
-    lfgenTv   <- st1 * lfgenStudy1   + st2 * lfgenStudy2
-    logitfmTv <- st1 * logitfmStudy1 + st2 * logitfmStudy2
+    lmttTv    <- st1 * lmttstudy1    + st2 * lmttstudy2
+    lfgenTv   <- st1 * lfgenstudy1   + st2 * lfgenstudy2
+    logitfmTv <- st1 * logitfmstudy1 + st2 * logitfmstudy2
 
     etaFdepot <- st1 * etalfdepotStudy1 + st2 * etalfdepotStudy2
-    etaFm     <- st1 * etalogitfmStudy1 + st2 * etalogitfmStudy2
+    etaFm     <- st1 * etalogitfmstudy1 + st2 * etalogitfmstudy2
 
     iovFdepot <- st1 * (oc1 * etaiov_fdepot_1_Study1 + oc2 * etaiov_fdepot_2_Study1) +
                  st2 * (oc1 * etaiov_fdepot_1_Study2 + oc2 * etaiov_fdepot_2_Study2)

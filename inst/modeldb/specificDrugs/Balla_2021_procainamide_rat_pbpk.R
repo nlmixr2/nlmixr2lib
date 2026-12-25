@@ -215,75 +215,75 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # Overall active-uptake fold change into the proximal-tubule cell
     # (Ract = PSact,vitD / PSact). 1 in control; fitted to 0.675 (CV 61.6%)
     # for the 1,25(OH)2D3-treated group (Table 3 footnote d, Eq A14).
-    ROCT <- fixed(1)
+    roct <- fixed(1)
     label("Active renal uptake fold change, Ract (unitless)")
     # rMATE1 protein-expression fold change scaling the apical renal intrinsic
     # clearance CLu,int,r. 1 in control; 0.312 for 1,25(OH)2D3 (Table 3 fn c).
-    RMATE <- fixed(1)
+    rmate <- fixed(1)
     label("rMATE1 apical-efflux fold change (unitless)")
     # Hepatic intrinsic clearance of PA (CLu,int). Table 3: 47.9 control,
     # 25 for 1,25(OH)2D3.
-    CLintL <- fixed(47.9)
+    clintl <- fixed(47.9)
     label("PA hepatic intrinsic clearance CLu,int (mL/min)")
     # Fraction of NAPA formation during hepatic elimination of PA (FNAPA).
     # Table 3: 0.562 control, 0.845 for 1,25(OH)2D3.
-    FORM <- fixed(0.562)
+    form <- fixed(0.562)
     label("Fraction of PA hepatic elimination forming NAPA, FNAPA (unitless)")
 
     # ---- Tissue-to-plasma partition coefficients, PA (Table 3, Control) ----
     # Liver/kidney are Kp = Kp,ss/(1-ER); others are the measured Kp,ss or the
     # in-silico predictions (adipose/bone/gut/muscle/skin, reference 43).
-    KpL <- fixed(1.44)
+    kpl <- fixed(1.44)
     label("PA liver partition coefficient Kp,LI (unitless)")
-    KpB <- fixed(0.3904)
+    kpb <- fixed(0.3904)
     label("PA brain partition coefficient (unitless)")
     KpH <- fixed(2.362)
     label("PA heart partition coefficient (unitless)")
-    KpG <- fixed(0.9077)
+    kpg <- fixed(0.9077)
     label("PA lung partition coefficient (unitless)")
-    KpS <- fixed(2.027)
+    kps <- fixed(2.027)
     label("PA spleen partition coefficient (unitless)")
-    KpI <- fixed(4.87)
+    kpi <- fixed(4.87)
     label("PA gut partition coefficient (unitless)")
-    KpM <- fixed(3.93)
+    kpm <- fixed(3.93)
     label("PA muscle partition coefficient (unitless)")
-    KpA <- fixed(0.721)
+    kpa <- fixed(0.721)
     label("PA adipose partition coefficient (unitless)")
-    KpSk <- fixed(2.96)
+    kpsk <- fixed(2.96)
     label("PA skin partition coefficient (unitless)")
-    KpBo <- fixed(1.96)
+    kpbo <- fixed(1.96)
     label("PA bone partition coefficient (unitless)")
 
     # ---- Tissue-to-plasma partition coefficients, NAPA (Table 3, Control) ----
-    NKpL <- fixed(9.62)
+    nkpl <- fixed(9.62)
     label("NAPA liver partition coefficient Kp,LI (unitless)")
-    NKpB <- fixed(0.1268)
+    nkpb <- fixed(0.1268)
     label("NAPA brain partition coefficient (unitless)")
-    NKpH <- fixed(2.670)
+    nkph <- fixed(2.670)
     label("NAPA heart partition coefficient (unitless)")
-    NKpG <- fixed(5.448)
+    nkpg <- fixed(5.448)
     label("NAPA lung partition coefficient (unitless)")
-    NKpS <- fixed(6.432)
+    nkps <- fixed(6.432)
     label("NAPA spleen partition coefficient (unitless)")
-    NKpI <- fixed(6.23)
+    nkpi <- fixed(6.23)
     label("NAPA gut partition coefficient (unitless)")
-    NKpM <- fixed(4.61)
+    nkpm <- fixed(4.61)
     label("NAPA muscle partition coefficient (unitless)")
-    NKpA <- fixed(0.967)
+    nkpa <- fixed(0.967)
     label("NAPA adipose partition coefficient (unitless)")
-    NKpSk <- fixed(3.64)
+    nkpsk <- fixed(3.64)
     label("NAPA skin partition coefficient (unitless)")
-    NKpBo <- fixed(2.2)
+    nkpbo <- fixed(2.2)
     label("NAPA bone partition coefficient (unitless)")
 
     # ---- Non-renal (hepatic) and renal intrinsic clearances ----
-    NCLintL <- fixed(4.04)
+    nclintl <- fixed(4.04)
     label("NAPA hepatic intrinsic clearance CLu,int (mL/min)")
     # Renal intrinsic clearance from the PTC into S2+S3 (CLu,int,r), scaled by
     # RMATE. Table 3: PA 4.67, NAPA 9.16 mL/min (from reference 22).
-    CLintKbase <- fixed(4.67)
+    clintkbase <- fixed(4.67)
     label("PA renal intrinsic clearance CLu,int,r base (mL/min)")
-    NCLintKbase <- fixed(9.16)
+    nclintkbase <- fixed(9.16)
     label("NAPA renal intrinsic clearance CLu,int,r base (mL/min)")
 
     # ---- Basolateral permeability (PSin) reconstruction (Suppl. ADAPT code) ----
@@ -291,27 +291,27 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # with PK the permeability per unit surface area. PK = (PSin_pa - PP)*ROCT
     # + PP folds the active fold change ROCT into the active component only;
     # the kidney partition coefficient is then KpK = PK/PP * KpKpass.
-    PP <- fixed(0.00000031)
+    pp <- fixed(0.00000031)
     label("Passive renal permeability per unit area, PSpas term (1/min/cm^2)")
-    PSin_pa <- fixed(0.0000009)
+    psin_pa <- fixed(0.0000009)
     label("PA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
-    PSin_napa <- fixed(0.000000391)
+    psin_napa <- fixed(0.000000391)
     label("NAPA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
-    SK <- fixed(397000)
+    sk <- fixed(397000)
     label("Proximal-tubule-cell surface-area scaling SK (cm^2)")
-    KpKpass_pa <- fixed(3.91)
+    kpkpass_pa <- fixed(3.91)
     label("PA passive kidney partition coefficient fup/fu,kidney (unitless)")
-    KpKpass_napa <- fixed(11.7)
+    kpkpass_napa <- fixed(11.7)
     label("NAPA passive kidney partition coefficient fup/fu,kidney (unitless)")
 
     # ---- Plasma free fractions and molecular weights ----
     fup <- fixed(0.87)
     label("PA plasma free fraction (unitless)")
-    Nfup <- fixed(0.688)
+    nfup <- fixed(0.688)
     label("NAPA plasma free fraction (unitless)")
     MW <- fixed(235.325)
     label("PA molecular weight (g/mol)")
-    NMW <- fixed(277.362)
+    nmw <- fixed(277.362)
     label("NAPA molecular weight (g/mol)")
 
     # ---- Residual error (not reported in Balla 2021; nominal) ----
@@ -381,14 +381,14 @@ Balla_2021_procainamide_rat_pbpk <- function() {
 
     # ---- Transporter-dependent renal terms ----
     # Apical efflux (CLu,int,r) scaled by rMATE1 fold change.
-    CLintK <- CLintKbase * RMATE
-    NCLintK <- NCLintKbase * RMATE
+    CLintK <- clintkbase * rmate
+    NCLintK <- nclintkbase * rmate
     # Basolateral permeability with the active fold change ROCT folded into
     # the active component, and the resulting kidney partition coefficient.
-    PK <- (PSin_pa - PP) * ROCT + PP
-    NPK <- (PSin_napa - PP) * ROCT + PP
-    KpK <- PK / PP * KpKpass_pa
-    NKpK <- NPK / PP * KpKpass_napa
+    PK <- (psin_pa - pp) * roct + pp
+    NPK <- (psin_napa - pp) * roct + pp
+    KpK <- PK / pp * kpkpass_pa
+    NKpK <- NPK / pp * kpkpass_napa
 
     # ================================================================
     # Concentrations (amount / volume). Blood/tissue amounts are in ug;
@@ -445,32 +445,32 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # ADAPT per-volume equation multiplied through by the compartment volume so
     # the state is an amount; dosing is an IV bolus into `venous`.
     # ================================================================
-    d/dt(venous) <- QC * Cart + QL * Cliv / KpL + QB * Cbr / KpB +
-      (QK - QU) * Crbl + QH * Che / KpH + QM * Cmu / KpM +
-      QA * Cad / KpA + QSk * Csk / KpSk + QBo * Cbo / KpBo - Q * Cven
-    d/dt(lung) <- Q * (Cven - Clung / KpG)
-    d/dt(arterial) <- Q * (Clung / KpG - Cart)
+    d/dt(venous) <- QC * Cart + QL * Cliv / kpl + QB * Cbr / kpb +
+      (QK - QU) * Crbl + QH * Che / KpH + QM * Cmu / kpm +
+      QA * Cad / kpa + QSk * Csk / kpsk + QBo * Cbo / kpbo - Q * Cven
+    d/dt(lung) <- Q * (Cven - Clung / kpg)
+    d/dt(arterial) <- Q * (Clung / kpg - Cart)
     d/dt(liver) <- QL * (Cart -
-      (QS * (Cart - Csp / KpS) + QI * (Cart - Cgu / KpI)) / QL - Cliv / KpL) -
-      CLintL * fup / KpL * Cliv
-    d/dt(brain) <- QB * (Cart - Cbr / KpB)
-    d/dt(ptc) <- fup * PK * 60 * SK * Vptc * (Crbl - Cptc / KpK) +
-      CLrabs * Cs23 - CLintK * fup / KpKpass_pa * Cptc
+      (QS * (Cart - Csp / kps) + QI * (Cart - Cgu / kpi)) / QL - Cliv / kpl) -
+      clintl * fup / kpl * Cliv
+    d/dt(brain) <- QB * (Cart - Cbr / kpb)
+    d/dt(ptc) <- fup * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) +
+      CLrabs * Cs23 - CLintK * fup / kpkpass_pa * Cptc
     d/dt(heart) <- QH * (Cart - Che / KpH)
-    d/dt(spleen) <- QS * (Cart - Csp / KpS)
-    d/dt(gut) <- QI * (Cart - Cgu / KpI)
-    d/dt(muscle) <- QM * (Cart - Cmu / KpM)
-    d/dt(adipose) <- QA * (Cart - Cad / KpA)
-    d/dt(skin) <- QSk * (Cart - Csk / KpSk)
-    d/dt(bone) <- QBo * (Cart - Cbo / KpBo)
+    d/dt(spleen) <- QS * (Cart - Csp / kps)
+    d/dt(gut) <- QI * (Cart - Cgu / kpi)
+    d/dt(muscle) <- QM * (Cart - Cmu / kpm)
+    d/dt(adipose) <- QA * (Cart - Cad / kpa)
+    d/dt(skin) <- QSk * (Cart - Csk / kpsk)
+    d/dt(bone) <- QBo * (Cart - Cbo / kpbo)
     d/dt(glom) <- QK * (Cart - Cgl)
     d/dt(s1a) <- fup * GFR * Cgl - QS2 * Cs1a
     d/dt(s1b) <- QS2 * Cs1a - QS3 * Cs1b
     d/dt(s1c) <- QS3 * Cs1b - QS4 * Cs1c
     d/dt(s23) <- QS4 * Cs1c - Qloh * Cs23 +
-      CLintK * fup / KpKpass_pa * Cptc - CLrabs * Cs23
+      CLintK * fup / kpkpass_pa * Cptc - CLrabs * Cs23
     d/dt(renalblood) <- (QK - fup * GFR) * Cgl -
-      fup * PK * 60 * SK * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
+      fup * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
     d/dt(loh) <- Qloh * Cs23 - QCD * Cloh
     d/dt(cd) <- QCD * Cloh - QU * Ccd
     d/dt(urine) <- QU * (Ccd - Cur)
@@ -481,33 +481,33 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # NAPA is formed from PA in the liver: FORM * (PA hepatic metabolic flux),
     # with the ug-to-ug molar correction NMW/MW.
     # ================================================================
-    d/dt(venous_napa) <- QC * Nart + QL * Nliv / NKpL + QB * Nbr / NKpB +
-      (QK - QU) * Nrbl + QH * Nhe / NKpH + QM * Nmu / NKpM +
-      QA * Nad / NKpA + QSk * Nsk / NKpSk + QBo * Nbo / NKpBo - Q * Nven
-    d/dt(lung_napa) <- Q * (Nven - Nlung / NKpG)
-    d/dt(arterial_napa) <- Q * (Nlung / NKpG - Nart)
-    d/dt(liver_napa) <- FORM * CLintL * fup / KpL * Cliv * NMW / MW +
+    d/dt(venous_napa) <- QC * Nart + QL * Nliv / nkpl + QB * Nbr / nkpb +
+      (QK - QU) * Nrbl + QH * Nhe / nkph + QM * Nmu / nkpm +
+      QA * Nad / nkpa + QSk * Nsk / nkpsk + QBo * Nbo / nkpbo - Q * Nven
+    d/dt(lung_napa) <- Q * (Nven - Nlung / nkpg)
+    d/dt(arterial_napa) <- Q * (Nlung / nkpg - Nart)
+    d/dt(liver_napa) <- form * clintl * fup / kpl * Cliv * nmw / MW +
       QL * (Nart -
-        (QS * (Nart - Nsp / NKpS) + QI * (Nart - Ngu / NKpI)) / QL -
-        Nliv / NKpL) - NCLintL * Nfup / NKpL * Nliv
-    d/dt(brain_napa) <- QB * (Nart - Nbr / NKpB)
-    d/dt(ptc_napa) <- Nfup * NPK * 60 * SK * Vptc * (Nrbl - Nptc / NKpK) +
-      NCLrabs * Ns23 - NCLintK * Nfup / KpKpass_napa * Nptc
-    d/dt(heart_napa) <- QH * (Nart - Nhe / NKpH)
-    d/dt(spleen_napa) <- QS * (Nart - Nsp / NKpS)
-    d/dt(gut_napa) <- QI * (Nart - Ngu / NKpI)
-    d/dt(muscle_napa) <- QM * (Nart - Nmu / NKpM)
-    d/dt(adipose_napa) <- QA * (Nart - Nad / NKpA)
-    d/dt(skin_napa) <- QSk * (Nart - Nsk / NKpSk)
-    d/dt(bone_napa) <- QBo * (Nart - Nbo / NKpBo)
+        (QS * (Nart - Nsp / nkps) + QI * (Nart - Ngu / nkpi)) / QL -
+        Nliv / nkpl) - nclintl * nfup / nkpl * Nliv
+    d/dt(brain_napa) <- QB * (Nart - Nbr / nkpb)
+    d/dt(ptc_napa) <- nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) +
+      NCLrabs * Ns23 - NCLintK * nfup / kpkpass_napa * Nptc
+    d/dt(heart_napa) <- QH * (Nart - Nhe / nkph)
+    d/dt(spleen_napa) <- QS * (Nart - Nsp / nkps)
+    d/dt(gut_napa) <- QI * (Nart - Ngu / nkpi)
+    d/dt(muscle_napa) <- QM * (Nart - Nmu / nkpm)
+    d/dt(adipose_napa) <- QA * (Nart - Nad / nkpa)
+    d/dt(skin_napa) <- QSk * (Nart - Nsk / nkpsk)
+    d/dt(bone_napa) <- QBo * (Nart - Nbo / nkpbo)
     d/dt(glom_napa) <- QK * (Nart - Ngl)
-    d/dt(s1a_napa) <- Nfup * GFR * Ngl - QS2 * Ns1a
+    d/dt(s1a_napa) <- nfup * GFR * Ngl - QS2 * Ns1a
     d/dt(s1b_napa) <- QS2 * Ns1a - QS3 * Ns1b
     d/dt(s1c_napa) <- QS3 * Ns1b - QS4 * Ns1c
     d/dt(s23_napa) <- QS4 * Ns1c - Qloh * Ns23 +
-      NCLintK * Nfup / KpKpass_napa * Nptc - NCLrabs * Ns23
-    d/dt(renalblood_napa) <- (QK - Nfup * GFR) * Ngl -
-      Nfup * NPK * 60 * SK * Vptc * (Nrbl - Nptc / NKpK) - (QK - QU) * Nrbl
+      NCLintK * nfup / kpkpass_napa * Nptc - NCLrabs * Ns23
+    d/dt(renalblood_napa) <- (QK - nfup * GFR) * Ngl -
+      nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - QU) * Nrbl
     d/dt(loh_napa) <- Qloh * Ns23 - QCD * Nloh
     d/dt(cd_napa) <- QCD * Nloh - QU * Ncd
     d/dt(urine_napa) <- QU * (Ncd - Nur)

@@ -130,7 +130,7 @@ Makino_2026_amrubicin <- function() {
     propSd <- fixed(0); label("Proportional residual error on amrubicin; magnitude not reported (fraction)") # Makino 2019 Section 2.5 proportional error model; value not reported
     propSd_amroh <- fixed(0); label("Proportional residual error on amrubicinol; magnitude not reported (fraction)") # Makino 2019 Section 2.5 proportional error model; value not reported
     addSd_ANC <- fixed(0); label("Additive residual error on Box-Cox-transformed ANC; magnitude not reported (unitless)") # Makino 2019 Section 2.5 additive error on the Box-Cox scale; value not reported
-    lambda_ANC <- fixed(0.2); label("Box-Cox transformation factor for ANC (unitless)") # Makino 2019 Section 2.5 and Makino 2026 Figure 2 caption: Box-Cox factor 0.2
+    lambda_anc <- fixed(0.2); label("Box-Cox transformation factor for ANC (unitless)") # Makino 2019 Section 2.5 and Makino 2026 Figure 2 caption: Box-Cox factor 0.2
   })
   model({
     # ---- 1. Individual PK parameters ----
@@ -197,6 +197,6 @@ Makino_2026_amrubicin <- function() {
     ANC <- circ
     Cc ~ prop(propSd)
     Cc_amroh ~ prop(propSd_amroh)
-    ANC ~ add(addSd_ANC) + boxCox(lambda_ANC)
+    ANC ~ add(addSd_ANC) + boxCox(lambda_anc)
   })
 }

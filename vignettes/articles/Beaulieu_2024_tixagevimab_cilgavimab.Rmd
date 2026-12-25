@@ -289,7 +289,7 @@ eta_draws <- tibble::tibble(
   lg = log(0.14) + stats::rnorm(n_total, 0, 0.24),
   ltau = log(22.26) + stats::rnorm(n_total, 0, 0.10),
   ld_evusheld = log(5956) + stats::rnorm(n_total, 0, 0.68),
-  lR0 = log(4.51) + stats::rnorm(n_total, 0, 0.73)
+  lr0 = log(4.51) + stats::rnorm(n_total, 0, 0.73)
 )
 
 build_events <- function(subj_df, treated, arm_label, id_offset = 0L) {

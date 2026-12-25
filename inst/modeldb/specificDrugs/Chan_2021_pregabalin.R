@@ -284,19 +284,19 @@ Chan_2021_pregabalin <- function() {
 
     # Residual error: Y = F*exp(eps_prop) + eps_add ($ERROR), i.e. combined
     # proportional + additive. SDs as printed in Table 2.
-    propSdPh1Adult <- 0.166
+    propsdph1adult <- 0.166
     label("Proportional residual SD, phase I adult studies (fraction)") # Table 2 'Proportional error, Phase I adult' 16.6% [10.1]
-    addSdPh1Adult <- 0.021
+    addsdph1adult <- 0.021
     label("Additive residual SD, phase I adult studies (ug/mL)") # Table 2 'Additive error, Phase I adult' 0.021 [66.8] ug/mL
-    propSdPh3Adult <- 0.289
+    propsdph3adult <- 0.289
     label("Proportional residual SD, phase III adult studies (fraction)") # Table 2 'Proportional error, Phase III adult' 28.9% [7.49]
-    addSdPh3Adult <- 0.047
+    addsdph3adult <- 0.047
     label("Additive residual SD, phase III adult studies (ug/mL)") # Table 2 'Additive error, Phase III adult' 0.047 [77.3] ug/mL
-    propSdPh1Ped <- 0.298
+    propsdph1ped <- 0.298
     label("Proportional residual SD, phase I pediatric study A0081074 (fraction)") # Table 2 'Proportional error, Phase I pediatric' 29.8% [22.7]; its additive SD is 0 FIX ($SIGMA 8)
-    propSdPh3Ped <- 0.350
+    propsdph3ped <- 0.350
     label("Proportional residual SD, phase III pediatric study A0081041 (fraction)") # Table 2 'Proportional error, Phase III pediatric' 35.0% [21.0]
-    addSdPh3Ped <- 0.68
+    addsdph3ped <- 0.68
     label("Additive residual SD, phase III pediatric study A0081041 (ug/mL)") # Table 2 'Additive error, Phase III pediatric' 0.68 [67.6] ug/mL
   })
 
@@ -337,12 +337,12 @@ Chan_2021_pregabalin <- function() {
     # the phase I / phase III adult strata, as in the $ERROR block.
     ped <- STUDY_A0081074 + STUDY_A0081041
     propSdCc <- (1 - ped) *
-      (STUDY_PHASE3 * propSdPh3Adult + (1 - STUDY_PHASE3) * propSdPh1Adult) +
-      STUDY_A0081074 * propSdPh1Ped +
-      STUDY_A0081041 * propSdPh3Ped
+      (STUDY_PHASE3 * propsdph3adult + (1 - STUDY_PHASE3) * propsdph1adult) +
+      STUDY_A0081074 * propsdph1ped +
+      STUDY_A0081041 * propsdph3ped
     addSdCc <- (1 - ped) *
-      (STUDY_PHASE3 * addSdPh3Adult + (1 - STUDY_PHASE3) * addSdPh1Adult) +
-      STUDY_A0081041 * addSdPh3Ped
+      (STUDY_PHASE3 * addsdph3adult + (1 - STUDY_PHASE3) * addsdph1adult) +
+      STUDY_A0081041 * addsdph3ped
     Cc <- central / vc
     Cc ~ add(addSdCc) + prop(propSdCc)
   })

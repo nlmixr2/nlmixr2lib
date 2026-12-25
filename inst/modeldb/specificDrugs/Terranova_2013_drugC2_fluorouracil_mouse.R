@@ -112,16 +112,16 @@ Terranova_2013_drugC2_fluorouracil_mouse <- function() {
     lk21_5fu <- fixed(log(2.30)); label("5-Fluorouracil peripheral-to-central rate constant (1/day)") # Supplementary Table 1 '5-fluorouracil': K21 = 2.30 1/day
 
     # --- Tumor growth and single-agent effects: Supplementary Table 2, Experiment d ---
-    ltumorExpGrowth <- log(0.0903); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment d: lambda0 = 0.0903 1/day
-    ltumorLinGrowth <- log(0.0459); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment d: lambda1 = 0.0459 g/day
+    ltumorexpgrowth <- log(0.0903); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment d: lambda0 = 0.0903 1/day
+    ltumorlingrowth <- log(0.0459); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment d: lambda1 = 0.0459 g/day
     # Terranova 2013 keeps the Simeoni 2004 growth equation (Methods, Pharmacodynamic
     # model) without printing psi; Simeoni 2004 sets psi = 20 for a sharp switch.
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
     lrbase_tumor <- log(0.0884); label("Tumor weight at implantation w0 (g)") # Supplementary Table 2 Experiment d: w0 = 0.0884 g
-    ldamageTransit_drugc2 <- log(2.46); label("Drug C2 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment d: k1A = 2.46 1/day
-    ldrugSlope_drugc2 <- log(0.241); label("Drug C2 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment d: k2A = 0.241 1/(uM*day)
-    ldamageTransit_5fu <- log(0.612); label("5-Fluorouracil damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment d: k1B = 0.612 1/day
-    ldrugSlope_5fu <- log(0.0837); label("5-Fluorouracil potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment d: k2B = 0.0837 1/(uM*day)
+    ldamagetransit_drugc2 <- log(2.46); label("Drug C2 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment d: k1A = 2.46 1/day
+    ldrugslope_drugc2 <- log(0.241); label("Drug C2 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment d: k2A = 0.241 1/(uM*day)
+    ldamagetransit_5fu <- log(0.612); label("5-Fluorouracil damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment d: k1B = 0.612 1/day
+    ldrugslope_5fu <- log(0.0837); label("5-Fluorouracil potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment d: k2B = 0.0837 1/(uM*day)
 
     # --- Drug-effect interaction: Results ---
     # The Results print the unit as uM^-2 day^-2; Equation 1 multiplies gamma by
@@ -157,13 +157,13 @@ Terranova_2013_drugC2_fluorouracil_mouse <- function() {
     Cc_5fu <- central_5fu / vc_5fu
 
     # --- Tumor growth inhibition (Terranova 2013 Equations 1-3, Figure 1 right panel) ---
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumorexpgrowth)
+    tumorLinGrowth <- exp(ltumorlingrowth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_drugc2 <- exp(ldamageTransit_drugc2)
-    drugSlope_drugc2 <- exp(ldrugSlope_drugc2)
-    damageTransit_5fu <- exp(ldamageTransit_5fu)
-    drugSlope_5fu <- exp(ldrugSlope_5fu)
+    damageTransit_drugc2 <- exp(ldamagetransit_drugc2)
+    drugSlope_drugc2 <- exp(ldrugslope_drugc2)
+    damageTransit_5fu <- exp(ldamagetransit_5fu)
+    drugSlope_5fu <- exp(ldrugslope_5fu)
 
     killRate_drugc2 <- drugSlope_drugc2 * Cc_drugc2
     killRate_5fu <- drugSlope_5fu * Cc_5fu

@@ -101,7 +101,7 @@ ev_sc <- rxode2::et(amt = dose_mg, cmt = "depot") |>
 sim_it <- rxode2::rxSolve(rabbit, ev_it)
 sim_sc <- rxode2::rxSolve(
   rabbit, ev_sc,
-  params = c(skp_lung = 0.67, skpu_lung = 6.68, clELF = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
+  params = c(skp_lung = 0.67, skpu_lung = 6.68, cl_elf = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
 )
 
 sim_rabbit <- dplyr::bind_rows(
@@ -169,7 +169,7 @@ observed rabbit NCA (Table S5) using the paper's two-fold acceptance criterion.
 sim_sc_long <- rxode2::rxSolve(
   rabbit,
   rxode2::et(amt = dose_mg, cmt = "depot") |> rxode2::et(seq(0, 72, by = 0.1)),
-  params = c(skp_lung = 0.67, skpu_lung = 6.68, clELF = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
+  params = c(skp_lung = 0.67, skpu_lung = 6.68, cl_elf = 0, addSd = sqrt(0.08), propSd = sqrt(0.2))
 ) |>
   as.data.frame() |>
   dplyr::mutate(id = 1L, treatment = "SC 2 mg/kg") |>

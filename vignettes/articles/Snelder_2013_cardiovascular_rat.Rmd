@@ -186,9 +186,9 @@ KOUT_TPR <- 0.260
 FB1 <- 0.00378
 FB2 <- 0.00492
 
-AMPS <- c(amp_MAP1 = 3.17, amp_MAP2 = 0, amp_MAP3 = -2.03, amp_MAP4 = 1.15,
-          amp_MAP5 = 1.63, amp_MAP6 = 0, amp_MAP7 = 1.28, amp_MAP8 = 0,
-          amp_MAP9 = 0, amp_MAP10 = 0)
+AMPS <- c(amp_map1 = 3.17, amp_map2 = 0, amp_map3 = -2.03, amp_map4 = 1.15,
+          amp_map5 = 1.63, amp_map6 = 0, amp_map7 = 1.28, amp_map8 = 0,
+          amp_map9 = 0, amp_map10 = 0)
 AMPS_OFF <- setNames(rep(0, length(AMPS)), names(AMPS))
 
 CP_COLS <- c("CP_ENALAPRIL_NGML", "CP_FASUDIL_NGML", "CP_AMLODIPINE_NGML",

@@ -194,8 +194,8 @@ Shen_2024_vancomycin <- function() {
     # each of the two study centers').
     # ---------------------------------------------------------------------
 
-    addSdCenter1 <- 4.64; label("Additive residual error at study center 1 (mg/L)")  # Shen 2024 Table 3: sigma(additive1) = 4.64 mg/L (RSE 9.4%, bootstrap 95% CI 3.80-5.22); epsilon-shrinkage 13.3%
-    addSdCenter2 <- 4.53; label("Additive residual error at study center 2 (mg/L)")  # Shen 2024 Table 3: sigma(additive2) = 4.53 mg/L (RSE 9.0%, bootstrap 95% CI 3.81-5.22); epsilon-shrinkage 12.4%
+    addsdcenter1 <- 4.64; label("Additive residual error at study center 1 (mg/L)")  # Shen 2024 Table 3: sigma(additive1) = 4.64 mg/L (RSE 9.4%, bootstrap 95% CI 3.80-5.22); epsilon-shrinkage 13.3%
+    addsdcenter2 <- 4.53; label("Additive residual error at study center 2 (mg/L)")  # Shen 2024 Table 3: sigma(additive2) = 4.53 mg/L (RSE 9.0%, bootstrap 95% CI 3.81-5.22); epsilon-shrinkage 12.4%
   })
 
   model({
@@ -222,8 +222,8 @@ Shen_2024_vancomycin <- function() {
     # Dose in mg, vc in L -> central/vc has units mg/L.
     Cc <- central / vc
 
-    addSd_i <- addSdCenter1 * (1.0 - STUDY_VANCO_CENTER2) +
-      addSdCenter2 * STUDY_VANCO_CENTER2
+    addSd_i <- addsdcenter1 * (1.0 - STUDY_VANCO_CENTER2) +
+      addsdcenter2 * STUDY_VANCO_CENTER2
     Cc ~ add(addSd_i)
   })
 }

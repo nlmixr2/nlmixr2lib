@@ -2119,76 +2119,76 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     c278f <- fixed(1); label("CR-CRN rate constant c278f for BetaCatenin_Cadh_ERBP -> BetaCateninY654 + Cadh + ERBP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 619
     c480f <- fixed(0.01); label("CR-CRN rate constant c480f for TGF + TGF <-> DIMTGF (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 620
     c480r <- fixed(0.01); label("CR-CRN rate constant c480r for TGF + TGF <-> DIMTGF (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 621
-    C481F <- fixed(0.01); label("CR-CRN rate constant C481F for DIMTGF + DIMTBRII <-> DIMTGF_DIMTBRII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 622
-    C481R <- fixed(0.03); label("CR-CRN rate constant C481R for DIMTGF + DIMTBRII <-> DIMTGF_DIMTBRII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 623
-    C482F <- fixed(0.01); label("CR-CRN rate constant C482F for DIMTGF_DIMTBRII + DIMTBRI <-> DIMTGF_DIMTBRII_DIMTBRI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 624
-    C482R <- fixed(0.01); label("CR-CRN rate constant C482R for DIMTGF_DIMTBRII + DIMTBRI <-> DIMTGF_DIMTBRII_DIMTBRI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 625
-    C483 <- fixed(0.1); label("CR-CRN rate constant C483 for DIMTGF_DIMTBRII_DIMTBRI -> DIMTGF_DIMTBRII_DIMTBRIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 626
-    C486F <- fixed(0.01); label("CR-CRN rate constant C486F for DIMTGF_DIMTBRII_DIMTBRIP + SMADII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 627
-    C486R <- fixed(10); label("CR-CRN rate constant C486R for DIMTGF_DIMTBRII_DIMTBRIP + SMADII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 628
-    C487F <- fixed(0.01); label("CR-CRN rate constant C487F for TBRI + TBRI <-> DIMTBRI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 629
-    C487R <- fixed(0.1); label("CR-CRN rate constant C487R for TBRI + TBRI <-> DIMTBRI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 630
-    C488F <- fixed(0.01); label("CR-CRN rate constant C488F for TBRII + TBRII <-> DIMTBRII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 631
-    C488R <- fixed(0.1); label("CR-CRN rate constant C488R for TBRII + TBRII <-> DIMTBRII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 632
-    C489 <- fixed(1); label("CR-CRN rate constant C489 for DIMTGF_DIMTBRII_DIMTBRIP_SMADII -> DIMTGF_DIMTBRII_DIMTBRIP + SMADIIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 633
-    C490F <- fixed(0.01); label("CR-CRN rate constant C490F for DIMTGF_DIMTBRII_DIMTBRIP + SMADIII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADIII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 634
-    C490R <- fixed(10); label("CR-CRN rate constant C490R for DIMTGF_DIMTBRII_DIMTBRIP + SMADIII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADIII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 635
-    C491 <- fixed(1); label("CR-CRN rate constant C491 for DIMTGF_DIMTBRII_DIMTBRIP_SMADIII -> DIMTGF_DIMTBRII_DIMTBRIP + SMADIIIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 636
-    C492F <- fixed(0.01); label("CR-CRN rate constant C492F for DIMTGF_DIMTBRII_DIMTBRIP + TAK <-> DIMTGF_DIMTBRII_DIMTBRIP_TAK (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 637
-    C492R <- fixed(0.01); label("CR-CRN rate constant C492R for DIMTGF_DIMTBRII_DIMTBRIP + TAK <-> DIMTGF_DIMTBRII_DIMTBRIP_TAK (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 638
-    C493 <- fixed(10); label("CR-CRN rate constant C493 for DIMTGF_DIMTBRII_DIMTBRIP_TAK -> DIMTGF_DIMTBRII_DIMTBRIP + TAKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 639
-    C496F <- fixed(0.01); label("CR-CRN rate constant C496F for NLKP + TCFLEF <-> NLKP_TCFLEF (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 640
-    C496R <- fixed(1); label("CR-CRN rate constant C496R for NLKP + TCFLEF <-> NLKP_TCFLEF (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 641
-    C497 <- fixed(1); label("CR-CRN rate constant C497 for NLKP_TCFLEF -> NLKP + TCFLEFP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 642
-    C498F <- fixed(0.01); label("CR-CRN rate constant C498F for TCFLEFP + Pase8 <-> TCFLEFP_Pase8 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 643
-    C498R <- fixed(1); label("CR-CRN rate constant C498R for TCFLEFP + Pase8 <-> TCFLEFP_Pase8 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 644
-    C499 <- fixed(0.1); label("CR-CRN rate constant C499 for TCFLEFP_Pase8 -> TCFLEF + Pase8 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 645
-    C500F <- fixed(0.01); label("CR-CRN rate constant C500F for TAKP + Pase9 <-> TAKP_Pase9 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 646
-    C500R <- fixed(1); label("CR-CRN rate constant C500R for TAKP + Pase9 <-> TAKP_Pase9 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 647
-    C501 <- fixed(0.1); label("CR-CRN rate constant C501 for TAKP_Pase9 -> TAK + Pase9 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 648
-    C502F <- fixed(0.01); label("CR-CRN rate constant C502F for NLKP + Pase10 <-> NLKP_Pase10 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 649
-    C502R <- fixed(1); label("CR-CRN rate constant C502R for NLKP + Pase10 <-> NLKP_Pase10 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 650
-    C503 <- fixed(0.1); label("CR-CRN rate constant C503 for NLKP_Pase10 -> NLK + Pase10 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 651
-    C504F <- fixed(0.01); label("CR-CRN rate constant C504F for SMADIIP + SMAD4 <-> SMADIIP_SMAD4 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 652
-    C504R <- fixed(0.01); label("CR-CRN rate constant C504R for SMADIIP + SMAD4 <-> SMADIIP_SMAD4 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 653
-    C505F <- fixed(0.01); label("CR-CRN rate constant C505F for SMADIIIP + SMAD4 <-> SMADIIIP_SMAD4 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 654
-    C505R <- fixed(0.01); label("CR-CRN rate constant C505R for SMADIIIP + SMAD4 <-> SMADIIIP_SMAD4 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 655
-    C510F <- fixed(0.01); label("CR-CRN rate constant C510F for TCFLEF + BetaCatenin <-> TCFLEF_BetaCatenin (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 656
-    C510R <- fixed(10); label("CR-CRN rate constant C510R for TCFLEF + BetaCatenin <-> TCFLEF_BetaCatenin (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 657
-    C511F <- fixed(0.01); label("CR-CRN rate constant C511F for SMADIIIP + PP1A <-> SMADIIIP_PP1A (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 658
-    C511R <- fixed(10); label("CR-CRN rate constant C511R for SMADIIIP + PP1A <-> SMADIIIP_PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 659
-    C512 <- fixed(0.1); label("CR-CRN rate constant C512 for SMADIIIP_PP1A -> SMADIII + PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 660
-    C513F <- fixed(0.01); label("CR-CRN rate constant C513F for SMADIIP + PP1A <-> SMADIIP_PP1A (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 661
-    C514R <- fixed(10); label("CR-CRN rate constant C514R for SMADIIP + PP1A <-> SMADIIP_PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 662
-    C514 <- fixed(0.1); label("CR-CRN rate constant C514 for SMADIIP_PP1A -> SMADII + PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 663
-    C515F <- fixed(0.01); label("CR-CRN rate constant C515F for TCFLEF + BetaCateninY654 <-> TCFLEF_BetaCateninY654 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 664
-    C515R <- fixed(10); label("CR-CRN rate constant C515R for TCFLEF + BetaCateninY654 <-> TCFLEF_BetaCateninY654 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 665
-    C516F <- fixed(0.01); label("CR-CRN rate constant C516F for TCFLEF_BetaCateninY654 + TFBS <-> TCFLEF_BetaCateninY654_TFBS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 666
-    C516R <- fixed(0.01); label("CR-CRN rate constant C516R for TCFLEF_BetaCateninY654 + TFBS <-> TCFLEF_BetaCateninY654_TFBS (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 667
-    C517F <- fixed(0.01); label("CR-CRN rate constant C517F for TCFLEF_BetaCatenin + TFBS <-> TCFLEF_BetaCatenin_TFBS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 668
-    C517R <- fixed(0.02); label("CR-CRN rate constant C517R for TCFLEF_BetaCatenin + TFBS <-> TCFLEF_BetaCatenin_TFBS (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 669
-    C518F <- fixed(0.01); label("CR-CRN rate constant C518F for DIMTGF_DIMTBRII + DIMTBRIP <-> DIMTGF_DIMTBRII_DIMTBRIP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 670
-    C518R <- fixed(0.1); label("CR-CRN rate constant C518R for DIMTGF_DIMTBRII + DIMTBRIP <-> DIMTGF_DIMTBRII_DIMTBRIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 671
-    C519F <- fixed(0.01); label("CR-CRN rate constant C519F for DIMTBRIP + PP1C <-> DIMTBRIP_PP1C (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 672
-    C519R <- fixed(1); label("CR-CRN rate constant C519R for DIMTBRIP + PP1C <-> DIMTBRIP_PP1C (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 673
-    C520 <- fixed(0.5); label("CR-CRN rate constant C520 for DIMTBRIP_PP1C -> DIMTBRI + PP1C (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 674
-    C521F <- fixed(0.01); label("CR-CRN rate constant C521F for SMADIIP_SMAD4 + TFBSI <-> SMADIIP_SMAD4_TFBSI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 675
-    C521R <- fixed(0.1); label("CR-CRN rate constant C521R for SMADIIP_SMAD4 + TFBSI <-> SMADIIP_SMAD4_TFBSI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 676
-    C522F <- fixed(0.01); label("CR-CRN rate constant C522F for SMADIIIP_SMAD4 + TFBSI <-> SMADIIIP_SMAD4_TFBSI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 677
-    C522R <- fixed(0.1); label("CR-CRN rate constant C522R for SMADIIIP_SMAD4 + TFBSI <-> SMADIIIP_SMAD4_TFBSI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 678
-    C523F <- fixed(0.001); label("CR-CRN rate constant C523F for Ras_GTP + PI3K <-> Ras_GTP_PK (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 679
-    C523R <- fixed(15); label("CR-CRN rate constant C523R for Ras_GTP + PI3K <-> Ras_GTP_PK (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 680
-    C524 <- fixed(0.1); label("CR-CRN rate constant C524 for Ras_GTP_PK -> Ras_GTP_PKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 681
-    C525R <- fixed(15); label("CR-CRN rate constant C525R for Ras_GTP_PKP <-> Ras_GTP + PKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 682
-    C525F <- fixed(0.001); label("CR-CRN rate constant C525F for Ras_GTP_PKP <-> Ras_GTP + PKP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 683
-    C526F <- fixed(0.625); label("CR-CRN rate constant C526F for Ras_GTP_PKP + PIP2 <-> Ras_GTP_PKP_PIP2 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 684
-    C526R <- fixed(10); label("CR-CRN rate constant C526R for Ras_GTP_PKP + PIP2 <-> Ras_GTP_PKP_PIP2 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 685
-    C528F <- fixed(0.01); label("CR-CRN rate constant C528F for Ras_GTP_PKP + PhoB <-> Ras_GTP_PKP_PhoB (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 686
-    C528R <- fixed(1); label("CR-CRN rate constant C528R for Ras_GTP_PKP + PhoB <-> Ras_GTP_PKP_PhoB (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 687
-    C528 <- fixed(0.5); label("CR-CRN rate constant C528 for Ras_GTP_PKP_PhoB -> Ras_GTP + PI3K + PhoB (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 688
-    C527 <- fixed(2.5); label("CR-CRN rate constant C527 for Ras_GTP_PKP_PIP2 -> Ras_GTP_PKP + PIP3 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 689
-    c528f <- fixed(0.01); label("CR-CRN rate constant c528f for ERKPP + AP1 <-> ERKPP_AP1 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 690
-    c528r <- fixed(10); label("CR-CRN rate constant c528r for ERKPP + AP1 <-> ERKPP_AP1 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 691
+    c481f <- fixed(0.01); label("CR-CRN rate constant C481F for DIMTGF + DIMTBRII <-> DIMTGF_DIMTBRII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 622
+    c481r <- fixed(0.03); label("CR-CRN rate constant C481R for DIMTGF + DIMTBRII <-> DIMTGF_DIMTBRII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 623
+    c482f <- fixed(0.01); label("CR-CRN rate constant C482F for DIMTGF_DIMTBRII + DIMTBRI <-> DIMTGF_DIMTBRII_DIMTBRI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 624
+    c482r <- fixed(0.01); label("CR-CRN rate constant C482R for DIMTGF_DIMTBRII + DIMTBRI <-> DIMTGF_DIMTBRII_DIMTBRI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 625
+    c483 <- fixed(0.1); label("CR-CRN rate constant C483 for DIMTGF_DIMTBRII_DIMTBRI -> DIMTGF_DIMTBRII_DIMTBRIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 626
+    c486f <- fixed(0.01); label("CR-CRN rate constant C486F for DIMTGF_DIMTBRII_DIMTBRIP + SMADII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 627
+    c486r <- fixed(10); label("CR-CRN rate constant C486R for DIMTGF_DIMTBRII_DIMTBRIP + SMADII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 628
+    c487f <- fixed(0.01); label("CR-CRN rate constant C487F for TBRI + TBRI <-> DIMTBRI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 629
+    c487r <- fixed(0.1); label("CR-CRN rate constant C487R for TBRI + TBRI <-> DIMTBRI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 630
+    c488f <- fixed(0.01); label("CR-CRN rate constant C488F for TBRII + TBRII <-> DIMTBRII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 631
+    c488r <- fixed(0.1); label("CR-CRN rate constant C488R for TBRII + TBRII <-> DIMTBRII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 632
+    c489 <- fixed(1); label("CR-CRN rate constant C489 for DIMTGF_DIMTBRII_DIMTBRIP_SMADII -> DIMTGF_DIMTBRII_DIMTBRIP + SMADIIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 633
+    c490f <- fixed(0.01); label("CR-CRN rate constant C490F for DIMTGF_DIMTBRII_DIMTBRIP + SMADIII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADIII (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 634
+    c490r <- fixed(10); label("CR-CRN rate constant C490R for DIMTGF_DIMTBRII_DIMTBRIP + SMADIII <-> DIMTGF_DIMTBRII_DIMTBRIP_SMADIII (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 635
+    c491 <- fixed(1); label("CR-CRN rate constant C491 for DIMTGF_DIMTBRII_DIMTBRIP_SMADIII -> DIMTGF_DIMTBRII_DIMTBRIP + SMADIIIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 636
+    c492f <- fixed(0.01); label("CR-CRN rate constant C492F for DIMTGF_DIMTBRII_DIMTBRIP + TAK <-> DIMTGF_DIMTBRII_DIMTBRIP_TAK (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 637
+    c492r <- fixed(0.01); label("CR-CRN rate constant C492R for DIMTGF_DIMTBRII_DIMTBRIP + TAK <-> DIMTGF_DIMTBRII_DIMTBRIP_TAK (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 638
+    c493 <- fixed(10); label("CR-CRN rate constant C493 for DIMTGF_DIMTBRII_DIMTBRIP_TAK -> DIMTGF_DIMTBRII_DIMTBRIP + TAKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 639
+    c496f <- fixed(0.01); label("CR-CRN rate constant C496F for NLKP + TCFLEF <-> NLKP_TCFLEF (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 640
+    c496r <- fixed(1); label("CR-CRN rate constant C496R for NLKP + TCFLEF <-> NLKP_TCFLEF (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 641
+    c497 <- fixed(1); label("CR-CRN rate constant C497 for NLKP_TCFLEF -> NLKP + TCFLEFP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 642
+    c498f <- fixed(0.01); label("CR-CRN rate constant C498F for TCFLEFP + Pase8 <-> TCFLEFP_Pase8 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 643
+    c498r <- fixed(1); label("CR-CRN rate constant C498R for TCFLEFP + Pase8 <-> TCFLEFP_Pase8 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 644
+    c499 <- fixed(0.1); label("CR-CRN rate constant C499 for TCFLEFP_Pase8 -> TCFLEF + Pase8 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 645
+    c500f <- fixed(0.01); label("CR-CRN rate constant C500F for TAKP + Pase9 <-> TAKP_Pase9 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 646
+    c500r <- fixed(1); label("CR-CRN rate constant C500R for TAKP + Pase9 <-> TAKP_Pase9 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 647
+    c501 <- fixed(0.1); label("CR-CRN rate constant C501 for TAKP_Pase9 -> TAK + Pase9 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 648
+    c502f <- fixed(0.01); label("CR-CRN rate constant C502F for NLKP + Pase10 <-> NLKP_Pase10 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 649
+    c502r <- fixed(1); label("CR-CRN rate constant C502R for NLKP + Pase10 <-> NLKP_Pase10 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 650
+    c503 <- fixed(0.1); label("CR-CRN rate constant C503 for NLKP_Pase10 -> NLK + Pase10 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 651
+    c504f <- fixed(0.01); label("CR-CRN rate constant C504F for SMADIIP + SMAD4 <-> SMADIIP_SMAD4 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 652
+    c504r <- fixed(0.01); label("CR-CRN rate constant C504R for SMADIIP + SMAD4 <-> SMADIIP_SMAD4 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 653
+    c505f <- fixed(0.01); label("CR-CRN rate constant C505F for SMADIIIP + SMAD4 <-> SMADIIIP_SMAD4 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 654
+    c505r <- fixed(0.01); label("CR-CRN rate constant C505R for SMADIIIP + SMAD4 <-> SMADIIIP_SMAD4 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 655
+    c510f <- fixed(0.01); label("CR-CRN rate constant C510F for TCFLEF + BetaCatenin <-> TCFLEF_BetaCatenin (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 656
+    c510r <- fixed(10); label("CR-CRN rate constant C510R for TCFLEF + BetaCatenin <-> TCFLEF_BetaCatenin (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 657
+    c511f <- fixed(0.01); label("CR-CRN rate constant C511F for SMADIIIP + PP1A <-> SMADIIIP_PP1A (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 658
+    c511r <- fixed(10); label("CR-CRN rate constant C511R for SMADIIIP + PP1A <-> SMADIIIP_PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 659
+    c512 <- fixed(0.1); label("CR-CRN rate constant C512 for SMADIIIP_PP1A -> SMADIII + PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 660
+    c513f <- fixed(0.01); label("CR-CRN rate constant C513F for SMADIIP + PP1A <-> SMADIIP_PP1A (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 661
+    c514r <- fixed(10); label("CR-CRN rate constant C514R for SMADIIP + PP1A <-> SMADIIP_PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 662
+    c514 <- fixed(0.1); label("CR-CRN rate constant C514 for SMADIIP_PP1A -> SMADII + PP1A (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 663
+    c515f <- fixed(0.01); label("CR-CRN rate constant C515F for TCFLEF + BetaCateninY654 <-> TCFLEF_BetaCateninY654 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 664
+    c515r <- fixed(10); label("CR-CRN rate constant C515R for TCFLEF + BetaCateninY654 <-> TCFLEF_BetaCateninY654 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 665
+    c516f <- fixed(0.01); label("CR-CRN rate constant C516F for TCFLEF_BetaCateninY654 + TFBS <-> TCFLEF_BetaCateninY654_TFBS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 666
+    c516r <- fixed(0.01); label("CR-CRN rate constant C516R for TCFLEF_BetaCateninY654 + TFBS <-> TCFLEF_BetaCateninY654_TFBS (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 667
+    c517f <- fixed(0.01); label("CR-CRN rate constant C517F for TCFLEF_BetaCatenin + TFBS <-> TCFLEF_BetaCatenin_TFBS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 668
+    c517r <- fixed(0.02); label("CR-CRN rate constant C517R for TCFLEF_BetaCatenin + TFBS <-> TCFLEF_BetaCatenin_TFBS (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 669
+    c518f <- fixed(0.01); label("CR-CRN rate constant C518F for DIMTGF_DIMTBRII + DIMTBRIP <-> DIMTGF_DIMTBRII_DIMTBRIP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 670
+    c518r <- fixed(0.1); label("CR-CRN rate constant C518R for DIMTGF_DIMTBRII + DIMTBRIP <-> DIMTGF_DIMTBRII_DIMTBRIP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 671
+    c519f <- fixed(0.01); label("CR-CRN rate constant C519F for DIMTBRIP + PP1C <-> DIMTBRIP_PP1C (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 672
+    c519r <- fixed(1); label("CR-CRN rate constant C519R for DIMTBRIP + PP1C <-> DIMTBRIP_PP1C (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 673
+    c520 <- fixed(0.5); label("CR-CRN rate constant C520 for DIMTBRIP_PP1C -> DIMTBRI + PP1C (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 674
+    c521f <- fixed(0.01); label("CR-CRN rate constant C521F for SMADIIP_SMAD4 + TFBSI <-> SMADIIP_SMAD4_TFBSI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 675
+    c521r <- fixed(0.1); label("CR-CRN rate constant C521R for SMADIIP_SMAD4 + TFBSI <-> SMADIIP_SMAD4_TFBSI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 676
+    c522f <- fixed(0.01); label("CR-CRN rate constant C522F for SMADIIIP_SMAD4 + TFBSI <-> SMADIIIP_SMAD4_TFBSI (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 677
+    c522r <- fixed(0.1); label("CR-CRN rate constant C522R for SMADIIIP_SMAD4 + TFBSI <-> SMADIIIP_SMAD4_TFBSI (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 678
+    c523f <- fixed(0.001); label("CR-CRN rate constant C523F for Ras_GTP + PI3K <-> Ras_GTP_PK (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 679
+    c523r <- fixed(15); label("CR-CRN rate constant C523R for Ras_GTP + PI3K <-> Ras_GTP_PK (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 680
+    c524 <- fixed(0.1); label("CR-CRN rate constant C524 for Ras_GTP_PK -> Ras_GTP_PKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 681
+    c525r <- fixed(15); label("CR-CRN rate constant C525R for Ras_GTP_PKP <-> Ras_GTP + PKP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 682
+    c525f <- fixed(0.001); label("CR-CRN rate constant C525F for Ras_GTP_PKP <-> Ras_GTP + PKP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 683
+    c526f <- fixed(0.625); label("CR-CRN rate constant C526F for Ras_GTP_PKP + PIP2 <-> Ras_GTP_PKP_PIP2 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 684
+    c526r <- fixed(10); label("CR-CRN rate constant C526R for Ras_GTP_PKP + PIP2 <-> Ras_GTP_PKP_PIP2 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 685
+    kf_rasgtppkp_phob_528 <- fixed(0.01); label("CR-CRN rate constant C528F for Ras_GTP_PKP + PhoB <-> Ras_GTP_PKP_PhoB (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 686
+    kr_rasgtppkp_phob_528 <- fixed(1); label("CR-CRN rate constant C528R for Ras_GTP_PKP + PhoB <-> Ras_GTP_PKP_PhoB (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 687
+    c528 <- fixed(0.5); label("CR-CRN rate constant C528 for Ras_GTP_PKP_PhoB -> Ras_GTP + PI3K + PhoB (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 688
+    c527 <- fixed(2.5); label("CR-CRN rate constant C527 for Ras_GTP_PKP_PIP2 -> Ras_GTP_PKP + PIP3 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 689
+    kf_erkpp_ap1_528 <- fixed(0.01); label("CR-CRN rate constant c528f for ERKPP + AP1 <-> ERKPP_AP1 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 690
+    kr_erkpp_ap1_528 <- fixed(10); label("CR-CRN rate constant c528r for ERKPP + AP1 <-> ERKPP_AP1 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 691
     c529 <- fixed(1); label("CR-CRN rate constant c529 for ERKPP_AP1 -> ERKPP + AP1P (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 692
     c530f <- fixed(0.01); label("CR-CRN rate constant c530f for AP1P + Pase12 <-> AP1P_Pase12 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 693
     c530r <- fixed(0.1); label("CR-CRN rate constant c530r for AP1P + Pase12 <-> AP1P_Pase12 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 694
@@ -2282,7 +2282,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     c600f <- fixed(0.01); label("CR-CRN rate constant c600f for MDM2P + TP53 <-> MDM2P_TP53 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 782
     c600r <- fixed(0.1); label("CR-CRN rate constant c600r for MDM2P + TP53 <-> MDM2P_TP53 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 783
     c601 <- fixed(1); label("CR-CRN rate constant c601 for MDM2P_TP53 -> MDM2P + TP53U (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 784
-    c601U <- fixed(1); label("CR-CRN rate constant c601U for TP53U -> null (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 785
+    c601u <- fixed(1); label("CR-CRN rate constant c601U for TP53U -> null (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 785
     c602 <- fixed(0.05); label("CR-CRN rate constant c602 for TP53_generator -> TP53 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 786
     c603f <- fixed(0.01); label("CR-CRN rate constant c603f for MDM2P + Pho13 <-> MDM2P_Pho13 (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 787
     c603r <- fixed(0.1); label("CR-CRN rate constant c603r for MDM2P + Pho13 <-> MDM2P_Pho13 (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 788
@@ -2351,99 +2351,99 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     tp53_deg <- fixed(5.79e-06); label("CR-CRN rate constant tp53_deg for TP53 -> null (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 851
 
     # Base CR-CRN nonzero physiological initial and constant boundary concentrations (81 species)
-    init_R <- fixed(100); label("Physiological initial concentration of R (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 1
-    init_EGF <- fixed(0.01); label("Constant boundary concentration of EGF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 2
-    init_PLCy <- fixed(105); label("Physiological initial concentration of PLCy (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 6
-    init_Grb <- fixed(85); label("Physiological initial concentration of Grb (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 10
-    init_SOS <- fixed(10); label("Physiological initial concentration of SOS (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 12
-    init_Shc <- fixed(100); label("Physiological initial concentration of Shc (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 15
-    init_Ras <- fixed(85); label("Physiological initial concentration of Ras (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 24
-    init_GDP <- fixed(500); label("Constant boundary concentration of GDP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 25
-    init_GTP <- fixed(10000); label("Constant boundary concentration of GTP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 26
-    init_Raf <- fixed(50); label("Physiological initial concentration of Raf (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 34
-    init_Pase1 <- fixed(50); label("Physiological initial concentration of Pase1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 37
-    init_MEK <- fixed(200); label("Physiological initial concentration of MEK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 39
-    init_Pase2 <- fixed(50); label("Physiological initial concentration of Pase2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 44
-    init_ERK <- fixed(200); label("Physiological initial concentration of ERK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 47
-    init_Pase3 <- fixed(100); label("Physiological initial concentration of Pase3 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 52
-    init_GAP <- fixed(12); label("Physiological initial concentration of GAP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 55
-    init_Pase5 <- fixed(50); label("Physiological initial concentration of Pase5 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 61
-    init_GAB <- fixed(50); label("Physiological initial concentration of GAB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 64
-    init_PTEN <- fixed(50); label("Physiological initial concentration of PTEN (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 80
-    init_PhoA <- fixed(100); label("Physiological initial concentration of PhoA (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 83
-    init_AKT <- fixed(100); label("Physiological initial concentration of AKT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 90
-    init_PDK1 <- fixed(100); label("Physiological initial concentration of PDK1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 96
-    init_TAKT <- fixed(50); label("Physiological initial concentration of TAKT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 99
-    init_GSK <- fixed(50); label("Physiological initial concentration of GSK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 101
-    init_PhoB <- fixed(50); label("Physiological initial concentration of PhoB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 103
-    init_PhoC <- fixed(20); label("Physiological initial concentration of PhoC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 109
-    init_PI3K <- fixed(200); label("Physiological initial concentration of PI3K (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 110
-    init_APC <- fixed(100); label("Physiological initial concentration of APC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 115
-    init_PhoE <- fixed(10); label("Physiological initial concentration of PhoE (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 117
-    init_PTP <- fixed(100); label("Physiological initial concentration of PTP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 124
-    init_ERB <- fixed(1); label("Physiological initial concentration of ERB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 125
-    init_PTP1E <- fixed(50); label("Physiological initial concentration of PTP1E (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 137
-    init_PaseX <- fixed(50); label("Physiological initial concentration of PaseX (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 139
-    init_ERB3 <- fixed(1); label("Physiological initial concentration of ERB3 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 226
-    init_Cadh <- fixed(50); label("Physiological initial concentration of Cadh (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 253
-    init_TGF <- fixed(0.01); label("Constant boundary concentration of TGF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 261
-    init_PP1C <- fixed(10); label("Physiological initial concentration of PP1C (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 268
-    init_SMADII <- fixed(25); label("Physiological initial concentration of SMADII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 269
-    init_TBRI <- fixed(100); label("Physiological initial concentration of TBRI (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 271
-    init_TBRII <- fixed(100); label("Physiological initial concentration of TBRII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 272
-    init_SMADIII <- fixed(5); label("Physiological initial concentration of SMADIII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 274
-    init_TAK <- fixed(25); label("Physiological initial concentration of TAK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 277
-    init_NLK <- fixed(50); label("Physiological initial concentration of NLK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 280
-    init_TCFLEF <- fixed(15); label("Physiological initial concentration of TCFLEF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 282
-    init_Pase8 <- fixed(10); label("Physiological initial concentration of Pase8 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 285
-    init_Pase9 <- fixed(10); label("Physiological initial concentration of Pase9 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 287
-    init_Pase10 <- fixed(10); label("Physiological initial concentration of Pase10 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 290
-    init_SMAD4 <- fixed(25); label("Physiological initial concentration of SMAD4 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 291
-    init_PP1A <- fixed(10); label("Physiological initial concentration of PP1A (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 294
-    init_TFBS <- fixed(0.00166); label("Physiological initial concentration of TFBS (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 296
-    init_AP1 <- fixed(10); label("Physiological initial concentration of AP1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 310
-    init_Pase12 <- fixed(20); label("Physiological initial concentration of Pase12 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 313
-    init_TFBSII <- fixed(0.00083); label("Physiological initial concentration of TFBSII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 315
-    init_WNT <- fixed(0.01); label("Constant boundary concentration of WNT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 318
-    init_FRZ <- fixed(100); label("Physiological initial concentration of FRZ (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 319
-    init_LRP6 <- fixed(100); label("Physiological initial concentration of LRP6 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 321
-    init_DVL <- fixed(100); label("Physiological initial concentration of DVL (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 323
-    init_AXN <- fixed(0.02); label("Physiological initial concentration of AXN (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 325
-    init_BetaCatenin_generator <- fixed(0.01); label("Constant boundary concentration of BetaCatenin_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 335
-    init_PIP2_generator <- fixed(0.01); label("Constant boundary concentration of PIP2_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 343
-    init_PKC <- fixed(50); label("Physiological initial concentration of PKC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 347
-    init_TAB <- fixed(25); label("Physiological initial concentration of TAB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 350
-    init_GROUCHO <- fixed(25); label("Physiological initial concentration of GROUCHO (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 353
-    init_TFBSI <- fixed(0.00083); label("Physiological initial concentration of TFBSI (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 357
-    init_MDM2 <- fixed(10); label("Physiological initial concentration of MDM2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 363
-    init_TP53_generator <- fixed(0.1); label("Constant boundary concentration of TP53_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 369
-    init_Pho13 <- fixed(50); label("Physiological initial concentration of Pho13 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 370
-    init_TFBSIV <- fixed(0.00083); label("Physiological initial concentration of TFBSIV (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 371
-    init_ARF <- fixed(10); label("Physiological initial concentration of ARF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 383
-    init_CYCLIND1 <- fixed(10); label("Physiological initial concentration of CYCLIND1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 385
-    init_CDK4 <- fixed(10); label("Physiological initial concentration of CDK4 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 386
-    init_CYCLINE <- fixed(10); label("Physiological initial concentration of CYCLINE (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 388
-    init_CDK2 <- fixed(10); label("Physiological initial concentration of CDK2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 389
-    init_RB <- fixed(10); label("Physiological initial concentration of RB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 391
-    init_E2F <- fixed(10); label("Physiological initial concentration of E2F (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 394
-    init_DP1 <- fixed(10); label("Physiological initial concentration of DP1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 395
-    init_Pho14 <- fixed(10); label("Physiological initial concentration of Pho14 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 400
-    init_TFBSV <- fixed(0.000834); label("Physiological initial concentration of TFBSV (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 403
-    init_P16 <- fixed(10); label("Physiological initial concentration of P16 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 406
-    init_Pho16 <- fixed(5); label("Physiological initial concentration of Pho16 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 408
-    init_CDC25C <- fixed(50); label("Physiological initial concentration of CDC25C (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 409
+    init_r <- fixed(100); label("Physiological initial concentration of R (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 1
+    init_egf <- fixed(0.01); label("Constant boundary concentration of EGF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 2
+    init_plcy <- fixed(105); label("Physiological initial concentration of PLCy (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 6
+    init_grb <- fixed(85); label("Physiological initial concentration of Grb (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 10
+    init_sos <- fixed(10); label("Physiological initial concentration of SOS (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 12
+    init_shc <- fixed(100); label("Physiological initial concentration of Shc (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 15
+    init_ras <- fixed(85); label("Physiological initial concentration of Ras (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 24
+    init_gdp <- fixed(500); label("Constant boundary concentration of GDP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 25
+    init_gtp <- fixed(10000); label("Constant boundary concentration of GTP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 26
+    init_raf <- fixed(50); label("Physiological initial concentration of Raf (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 34
+    init_pase1 <- fixed(50); label("Physiological initial concentration of Pase1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 37
+    init_mek <- fixed(200); label("Physiological initial concentration of MEK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 39
+    init_pase2 <- fixed(50); label("Physiological initial concentration of Pase2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 44
+    init_erk <- fixed(200); label("Physiological initial concentration of ERK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 47
+    init_pase3 <- fixed(100); label("Physiological initial concentration of Pase3 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 52
+    init_gap <- fixed(12); label("Physiological initial concentration of GAP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 55
+    init_pase5 <- fixed(50); label("Physiological initial concentration of Pase5 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 61
+    init_gab <- fixed(50); label("Physiological initial concentration of GAB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 64
+    init_pten <- fixed(50); label("Physiological initial concentration of PTEN (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 80
+    init_phoa <- fixed(100); label("Physiological initial concentration of PhoA (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 83
+    init_akt <- fixed(100); label("Physiological initial concentration of AKT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 90
+    init_pdk1 <- fixed(100); label("Physiological initial concentration of PDK1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 96
+    init_takt <- fixed(50); label("Physiological initial concentration of TAKT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 99
+    init_gsk <- fixed(50); label("Physiological initial concentration of GSK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 101
+    init_phob <- fixed(50); label("Physiological initial concentration of PhoB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 103
+    init_phoc <- fixed(20); label("Physiological initial concentration of PhoC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 109
+    init_pi3k <- fixed(200); label("Physiological initial concentration of PI3K (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 110
+    init_apc <- fixed(100); label("Physiological initial concentration of APC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 115
+    init_phoe <- fixed(10); label("Physiological initial concentration of PhoE (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 117
+    init_ptp <- fixed(100); label("Physiological initial concentration of PTP (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 124
+    init_erb <- fixed(1); label("Physiological initial concentration of ERB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 125
+    init_ptp1e <- fixed(50); label("Physiological initial concentration of PTP1E (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 137
+    init_pasex <- fixed(50); label("Physiological initial concentration of PaseX (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 139
+    init_erb3 <- fixed(1); label("Physiological initial concentration of ERB3 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 226
+    init_cadh <- fixed(50); label("Physiological initial concentration of Cadh (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 253
+    init_tgf <- fixed(0.01); label("Constant boundary concentration of TGF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 261
+    init_pp1c <- fixed(10); label("Physiological initial concentration of PP1C (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 268
+    init_smadii <- fixed(25); label("Physiological initial concentration of SMADII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 269
+    init_tbri <- fixed(100); label("Physiological initial concentration of TBRI (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 271
+    init_tbrii <- fixed(100); label("Physiological initial concentration of TBRII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 272
+    init_smadiii <- fixed(5); label("Physiological initial concentration of SMADIII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 274
+    init_tak <- fixed(25); label("Physiological initial concentration of TAK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 277
+    init_nlk <- fixed(50); label("Physiological initial concentration of NLK (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 280
+    init_tcflef <- fixed(15); label("Physiological initial concentration of TCFLEF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 282
+    init_pase8 <- fixed(10); label("Physiological initial concentration of Pase8 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 285
+    init_pase9 <- fixed(10); label("Physiological initial concentration of Pase9 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 287
+    init_pase10 <- fixed(10); label("Physiological initial concentration of Pase10 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 290
+    init_smad4 <- fixed(25); label("Physiological initial concentration of SMAD4 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 291
+    init_pp1a <- fixed(10); label("Physiological initial concentration of PP1A (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 294
+    init_tfbs <- fixed(0.00166); label("Physiological initial concentration of TFBS (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 296
+    init_ap1 <- fixed(10); label("Physiological initial concentration of AP1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 310
+    init_pase12 <- fixed(20); label("Physiological initial concentration of Pase12 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 313
+    init_tfbsii <- fixed(0.00083); label("Physiological initial concentration of TFBSII (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 315
+    init_wnt <- fixed(0.01); label("Constant boundary concentration of WNT (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 318
+    init_frz <- fixed(100); label("Physiological initial concentration of FRZ (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 319
+    init_lrp6 <- fixed(100); label("Physiological initial concentration of LRP6 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 321
+    init_dvl <- fixed(100); label("Physiological initial concentration of DVL (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 323
+    init_axn <- fixed(0.02); label("Physiological initial concentration of AXN (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 325
+    init_betacatenin_generator <- fixed(0.01); label("Constant boundary concentration of BetaCatenin_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 335
+    init_pip2_generator <- fixed(0.01); label("Constant boundary concentration of PIP2_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 343
+    init_pkc <- fixed(50); label("Physiological initial concentration of PKC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 347
+    init_tab <- fixed(25); label("Physiological initial concentration of TAB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 350
+    init_groucho <- fixed(25); label("Physiological initial concentration of GROUCHO (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 353
+    init_tfbsi <- fixed(0.00083); label("Physiological initial concentration of TFBSI (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 357
+    init_mdm2 <- fixed(10); label("Physiological initial concentration of MDM2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 363
+    init_tp53_generator <- fixed(0.1); label("Constant boundary concentration of TP53_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 369
+    init_pho13 <- fixed(50); label("Physiological initial concentration of Pho13 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 370
+    init_tfbsiv <- fixed(0.00083); label("Physiological initial concentration of TFBSIV (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 371
+    init_arf <- fixed(10); label("Physiological initial concentration of ARF (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 383
+    init_cyclind1 <- fixed(10); label("Physiological initial concentration of CYCLIND1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 385
+    init_cdk4 <- fixed(10); label("Physiological initial concentration of CDK4 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 386
+    init_cycline <- fixed(10); label("Physiological initial concentration of CYCLINE (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 388
+    init_cdk2 <- fixed(10); label("Physiological initial concentration of CDK2 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 389
+    init_rb <- fixed(10); label("Physiological initial concentration of RB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 391
+    init_e2f <- fixed(10); label("Physiological initial concentration of E2F (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 394
+    init_dp1 <- fixed(10); label("Physiological initial concentration of DP1 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 395
+    init_pho14 <- fixed(10); label("Physiological initial concentration of Pho14 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 400
+    init_tfbsv <- fixed(0.000834); label("Physiological initial concentration of TFBSV (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 403
+    init_p16 <- fixed(10); label("Physiological initial concentration of P16 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 406
+    init_pho16 <- fixed(5); label("Physiological initial concentration of Pho16 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 408
+    init_cdc25c <- fixed(50); label("Physiological initial concentration of CDC25C (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 409
   })
 
   model({
     # Constant boundary species (is_constant == 1 in CRC_CRN_nodrug_complete.mat)
-    EGF <- init_EGF
-    GDP <- init_GDP
-    GTP <- init_GTP
-    TGF <- init_TGF
-    WNT <- init_WNT
-    BetaCatenin_generator <- init_BetaCatenin_generator
-    PIP2_generator <- init_PIP2_generator
-    TP53_generator <- init_TP53_generator
+    EGF <- init_egf
+    GDP <- init_gdp
+    GTP <- init_gtp
+    TGF <- init_tgf
+    WNT <- init_wnt
+    BetaCatenin_generator <- init_betacatenin_generator
+    PIP2_generator <- init_pip2_generator
+    TP53_generator <- init_tp53_generator
 
     # Base CR-CRN mass-action reaction fluxes (851 fluxes; f_odefun_MIM.m)
     v_1 <- c1f * R * EGF
@@ -3067,76 +3067,76 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     v_619 <- c278f * BetaCatenin_Cadh_ERBP
     v_620 <- c480f * TGF * TGF
     v_621 <- c480r * DIMTGF
-    v_622 <- C481F * DIMTGF * DIMTBRII
-    v_623 <- C481R * DIMTGF_DIMTBRII
-    v_624 <- C482F * DIMTGF_DIMTBRII * DIMTBRI
-    v_625 <- C482R * DIMTGF_DIMTBRII_DIMTBRI
-    v_626 <- C483 * DIMTGF_DIMTBRII_DIMTBRI
-    v_627 <- C486F * DIMTGF_DIMTBRII_DIMTBRIP * SMADII
-    v_628 <- C486R * DIMTGF_DIMTBRII_DIMTBRIP_SMADII
-    v_629 <- C487F * TBRI * TBRI
-    v_630 <- C487R * DIMTBRI
-    v_631 <- C488F * TBRII * TBRII
-    v_632 <- C488R * DIMTBRII
-    v_633 <- C489 * DIMTGF_DIMTBRII_DIMTBRIP_SMADII
-    v_634 <- C490F * DIMTGF_DIMTBRII_DIMTBRIP * SMADIII
-    v_635 <- C490R * DIMTGF_DIMTBRII_DIMTBRIP_SMADIII
-    v_636 <- C491 * DIMTGF_DIMTBRII_DIMTBRIP_SMADIII
-    v_637 <- C492F * DIMTGF_DIMTBRII_DIMTBRIP * TAK
-    v_638 <- C492R * DIMTGF_DIMTBRII_DIMTBRIP_TAK
-    v_639 <- C493 * DIMTGF_DIMTBRII_DIMTBRIP_TAK
-    v_640 <- C496F * NLKP * TCFLEF
-    v_641 <- C496R * NLKP_TCFLEF
-    v_642 <- C497 * NLKP_TCFLEF
-    v_643 <- C498F * TCFLEFP * Pase8
-    v_644 <- C498R * TCFLEFP_Pase8
-    v_645 <- C499 * TCFLEFP_Pase8
-    v_646 <- C500F * TAKP * Pase9
-    v_647 <- C500R * TAKP_Pase9
-    v_648 <- C501 * TAKP_Pase9
-    v_649 <- C502F * NLKP * Pase10
-    v_650 <- C502R * NLKP_Pase10
-    v_651 <- C503 * NLKP_Pase10
-    v_652 <- C504F * SMADIIP * SMAD4
-    v_653 <- C504R * SMADIIP_SMAD4
-    v_654 <- C505F * SMADIIIP * SMAD4
-    v_655 <- C505R * SMADIIIP_SMAD4
-    v_656 <- C510F * TCFLEF * BetaCatenin
-    v_657 <- C510R * TCFLEF_BetaCatenin
-    v_658 <- C511F * SMADIIIP * PP1A
-    v_659 <- C511R * SMADIIIP_PP1A
-    v_660 <- C512 * SMADIIIP_PP1A
-    v_661 <- C513F * SMADIIP * PP1A
-    v_662 <- C514R * SMADIIP_PP1A
-    v_663 <- C514 * SMADIIP_PP1A
-    v_664 <- C515F * TCFLEF * BetaCateninY654
-    v_665 <- C515R * TCFLEF_BetaCateninY654
-    v_666 <- C516F * TCFLEF_BetaCateninY654 * TFBS
-    v_667 <- C516R * TCFLEF_BetaCateninY654_TFBS
-    v_668 <- C517F * TCFLEF_BetaCatenin * TFBS
-    v_669 <- C517R * TCFLEF_BetaCatenin_TFBS
-    v_670 <- C518F * DIMTGF_DIMTBRII * DIMTBRIP
-    v_671 <- C518R * DIMTGF_DIMTBRII_DIMTBRIP
-    v_672 <- C519F * DIMTBRIP * PP1C
-    v_673 <- C519R * DIMTBRIP_PP1C
-    v_674 <- C520 * DIMTBRIP_PP1C
-    v_675 <- C521F * SMADIIP_SMAD4 * TFBSI
-    v_676 <- C521R * SMADIIP_SMAD4_TFBSI
-    v_677 <- C522F * SMADIIIP_SMAD4 * TFBSI
-    v_678 <- C522R * SMADIIIP_SMAD4_TFBSI
-    v_679 <- C523F * Ras_GTP * PI3K
-    v_680 <- C523R * Ras_GTP_PK
-    v_681 <- C524 * Ras_GTP_PK
-    v_682 <- C525R * Ras_GTP_PKP
-    v_683 <- C525F * Ras_GTP * PKP
-    v_684 <- C526F * Ras_GTP_PKP * PIP2
-    v_685 <- C526R * Ras_GTP_PKP_PIP2
-    v_686 <- C528F * Ras_GTP_PKP * PhoB
-    v_687 <- C528R * Ras_GTP_PKP_PhoB
-    v_688 <- C528 * Ras_GTP_PKP_PhoB
-    v_689 <- C527 * Ras_GTP_PKP_PIP2
-    v_690 <- c528f * ERKPP * AP1
-    v_691 <- c528r * ERKPP_AP1
+    v_622 <- c481f * DIMTGF * DIMTBRII
+    v_623 <- c481r * DIMTGF_DIMTBRII
+    v_624 <- c482f * DIMTGF_DIMTBRII * DIMTBRI
+    v_625 <- c482r * DIMTGF_DIMTBRII_DIMTBRI
+    v_626 <- c483 * DIMTGF_DIMTBRII_DIMTBRI
+    v_627 <- c486f * DIMTGF_DIMTBRII_DIMTBRIP * SMADII
+    v_628 <- c486r * DIMTGF_DIMTBRII_DIMTBRIP_SMADII
+    v_629 <- c487f * TBRI * TBRI
+    v_630 <- c487r * DIMTBRI
+    v_631 <- c488f * TBRII * TBRII
+    v_632 <- c488r * DIMTBRII
+    v_633 <- c489 * DIMTGF_DIMTBRII_DIMTBRIP_SMADII
+    v_634 <- c490f * DIMTGF_DIMTBRII_DIMTBRIP * SMADIII
+    v_635 <- c490r * DIMTGF_DIMTBRII_DIMTBRIP_SMADIII
+    v_636 <- c491 * DIMTGF_DIMTBRII_DIMTBRIP_SMADIII
+    v_637 <- c492f * DIMTGF_DIMTBRII_DIMTBRIP * TAK
+    v_638 <- c492r * DIMTGF_DIMTBRII_DIMTBRIP_TAK
+    v_639 <- c493 * DIMTGF_DIMTBRII_DIMTBRIP_TAK
+    v_640 <- c496f * NLKP * TCFLEF
+    v_641 <- c496r * NLKP_TCFLEF
+    v_642 <- c497 * NLKP_TCFLEF
+    v_643 <- c498f * TCFLEFP * Pase8
+    v_644 <- c498r * TCFLEFP_Pase8
+    v_645 <- c499 * TCFLEFP_Pase8
+    v_646 <- c500f * TAKP * Pase9
+    v_647 <- c500r * TAKP_Pase9
+    v_648 <- c501 * TAKP_Pase9
+    v_649 <- c502f * NLKP * Pase10
+    v_650 <- c502r * NLKP_Pase10
+    v_651 <- c503 * NLKP_Pase10
+    v_652 <- c504f * SMADIIP * SMAD4
+    v_653 <- c504r * SMADIIP_SMAD4
+    v_654 <- c505f * SMADIIIP * SMAD4
+    v_655 <- c505r * SMADIIIP_SMAD4
+    v_656 <- c510f * TCFLEF * BetaCatenin
+    v_657 <- c510r * TCFLEF_BetaCatenin
+    v_658 <- c511f * SMADIIIP * PP1A
+    v_659 <- c511r * SMADIIIP_PP1A
+    v_660 <- c512 * SMADIIIP_PP1A
+    v_661 <- c513f * SMADIIP * PP1A
+    v_662 <- c514r * SMADIIP_PP1A
+    v_663 <- c514 * SMADIIP_PP1A
+    v_664 <- c515f * TCFLEF * BetaCateninY654
+    v_665 <- c515r * TCFLEF_BetaCateninY654
+    v_666 <- c516f * TCFLEF_BetaCateninY654 * TFBS
+    v_667 <- c516r * TCFLEF_BetaCateninY654_TFBS
+    v_668 <- c517f * TCFLEF_BetaCatenin * TFBS
+    v_669 <- c517r * TCFLEF_BetaCatenin_TFBS
+    v_670 <- c518f * DIMTGF_DIMTBRII * DIMTBRIP
+    v_671 <- c518r * DIMTGF_DIMTBRII_DIMTBRIP
+    v_672 <- c519f * DIMTBRIP * PP1C
+    v_673 <- c519r * DIMTBRIP_PP1C
+    v_674 <- c520 * DIMTBRIP_PP1C
+    v_675 <- c521f * SMADIIP_SMAD4 * TFBSI
+    v_676 <- c521r * SMADIIP_SMAD4_TFBSI
+    v_677 <- c522f * SMADIIIP_SMAD4 * TFBSI
+    v_678 <- c522r * SMADIIIP_SMAD4_TFBSI
+    v_679 <- c523f * Ras_GTP * PI3K
+    v_680 <- c523r * Ras_GTP_PK
+    v_681 <- c524 * Ras_GTP_PK
+    v_682 <- c525r * Ras_GTP_PKP
+    v_683 <- c525f * Ras_GTP * PKP
+    v_684 <- c526f * Ras_GTP_PKP * PIP2
+    v_685 <- c526r * Ras_GTP_PKP_PIP2
+    v_686 <- kf_rasgtppkp_phob_528 * Ras_GTP_PKP * PhoB
+    v_687 <- kr_rasgtppkp_phob_528 * Ras_GTP_PKP_PhoB
+    v_688 <- c528 * Ras_GTP_PKP_PhoB
+    v_689 <- c527 * Ras_GTP_PKP_PIP2
+    v_690 <- kf_erkpp_ap1_528 * ERKPP * AP1
+    v_691 <- kr_erkpp_ap1_528 * ERKPP_AP1
     v_692 <- c529 * ERKPP_AP1
     v_693 <- c530f * AP1P * Pase12
     v_694 <- c530r * AP1P_Pase12
@@ -3230,7 +3230,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     v_782 <- c600f * MDM2P * TP53
     v_783 <- c600r * MDM2P_TP53
     v_784 <- c601 * MDM2P_TP53
-    v_785 <- c601U * TP53U
+    v_785 <- c601u * TP53U
     v_786 <- c602 * TP53_generator
     v_787 <- c603f * MDM2P * Pho13
     v_788 <- c603r * MDM2P_Pho13
@@ -3730,81 +3730,81 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     d/dt(TMT_ERK_MEKPP) <- v_tmt2_f - v_tmt2_r + v_tmt3_f - v_tmt3_r
 
     # Nonzero initial conditions for dynamic species (remaining 343 dynamic species start at 0)
-    R(0) <- init_R
-    PLCy(0) <- init_PLCy
-    Grb(0) <- init_Grb
-    SOS(0) <- init_SOS
-    Shc(0) <- init_Shc
-    Ras(0) <- init_Ras
-    Raf(0) <- init_Raf
-    Pase1(0) <- init_Pase1
-    MEK(0) <- init_MEK
-    Pase2(0) <- init_Pase2
-    ERK(0) <- init_ERK
-    Pase3(0) <- init_Pase3
-    GAP(0) <- init_GAP
-    Pase5(0) <- init_Pase5
-    GAB(0) <- init_GAB
-    PTEN(0) <- pten_lof_scale * init_PTEN
-    PhoA(0) <- init_PhoA
-    AKT(0) <- init_AKT
-    PDK1(0) <- init_PDK1
-    TAKT(0) <- init_TAKT
-    GSK(0) <- init_GSK
-    PhoB(0) <- init_PhoB
-    PhoC(0) <- init_PhoC
-    PI3K(0) <- init_PI3K
-    APC(0) <- init_APC
-    PhoE(0) <- init_PhoE
-    PTP(0) <- init_PTP
-    ERB(0) <- init_ERB
-    PTP1E(0) <- init_PTP1E
-    PaseX(0) <- init_PaseX
-    ERB3(0) <- init_ERB3
-    Cadh(0) <- init_Cadh
-    PP1C(0) <- init_PP1C
-    SMADII(0) <- init_SMADII
-    TBRI(0) <- init_TBRI
-    TBRII(0) <- init_TBRII
-    SMADIII(0) <- init_SMADIII
-    TAK(0) <- init_TAK
-    NLK(0) <- init_NLK
-    TCFLEF(0) <- init_TCFLEF
-    Pase8(0) <- init_Pase8
-    Pase9(0) <- init_Pase9
-    Pase10(0) <- init_Pase10
-    SMAD4(0) <- init_SMAD4
-    PP1A(0) <- init_PP1A
-    TFBS(0) <- init_TFBS
-    AP1(0) <- init_AP1
-    Pase12(0) <- init_Pase12
-    TFBSII(0) <- init_TFBSII
-    FRZ(0) <- init_FRZ
-    LRP6(0) <- init_LRP6
-    DVL(0) <- init_DVL
-    AXN(0) <- init_AXN
-    PKC(0) <- init_PKC
-    TAB(0) <- init_TAB
-    GROUCHO(0) <- init_GROUCHO
-    TFBSI(0) <- init_TFBSI
-    MDM2(0) <- init_MDM2
-    Pho13(0) <- init_Pho13
-    TFBSIV(0) <- init_TFBSIV
-    ARF(0) <- init_ARF
-    CYCLIND1(0) <- init_CYCLIND1
-    CDK4(0) <- init_CDK4
-    CYCLINE(0) <- init_CYCLINE
-    CDK2(0) <- init_CDK2
-    RB(0) <- init_RB
-    E2F(0) <- init_E2F
-    DP1(0) <- init_DP1
-    Pho14(0) <- init_Pho14
-    TFBSV(0) <- init_TFBSV
-    P16(0) <- init_P16
-    Pho16(0) <- init_Pho16
-    CDC25C(0) <- init_CDC25C
+    R(0) <- init_r
+    PLCy(0) <- init_plcy
+    Grb(0) <- init_grb
+    SOS(0) <- init_sos
+    Shc(0) <- init_shc
+    Ras(0) <- init_ras
+    Raf(0) <- init_raf
+    Pase1(0) <- init_pase1
+    MEK(0) <- init_mek
+    Pase2(0) <- init_pase2
+    ERK(0) <- init_erk
+    Pase3(0) <- init_pase3
+    GAP(0) <- init_gap
+    Pase5(0) <- init_pase5
+    GAB(0) <- init_gab
+    PTEN(0) <- pten_lof_scale * init_pten
+    PhoA(0) <- init_phoa
+    AKT(0) <- init_akt
+    PDK1(0) <- init_pdk1
+    TAKT(0) <- init_takt
+    GSK(0) <- init_gsk
+    PhoB(0) <- init_phob
+    PhoC(0) <- init_phoc
+    PI3K(0) <- init_pi3k
+    APC(0) <- init_apc
+    PhoE(0) <- init_phoe
+    PTP(0) <- init_ptp
+    ERB(0) <- init_erb
+    PTP1E(0) <- init_ptp1e
+    PaseX(0) <- init_pasex
+    ERB3(0) <- init_erb3
+    Cadh(0) <- init_cadh
+    PP1C(0) <- init_pp1c
+    SMADII(0) <- init_smadii
+    TBRI(0) <- init_tbri
+    TBRII(0) <- init_tbrii
+    SMADIII(0) <- init_smadiii
+    TAK(0) <- init_tak
+    NLK(0) <- init_nlk
+    TCFLEF(0) <- init_tcflef
+    Pase8(0) <- init_pase8
+    Pase9(0) <- init_pase9
+    Pase10(0) <- init_pase10
+    SMAD4(0) <- init_smad4
+    PP1A(0) <- init_pp1a
+    TFBS(0) <- init_tfbs
+    AP1(0) <- init_ap1
+    Pase12(0) <- init_pase12
+    TFBSII(0) <- init_tfbsii
+    FRZ(0) <- init_frz
+    LRP6(0) <- init_lrp6
+    DVL(0) <- init_dvl
+    AXN(0) <- init_axn
+    PKC(0) <- init_pkc
+    TAB(0) <- init_tab
+    GROUCHO(0) <- init_groucho
+    TFBSI(0) <- init_tfbsi
+    MDM2(0) <- init_mdm2
+    Pho13(0) <- init_pho13
+    TFBSIV(0) <- init_tfbsiv
+    ARF(0) <- init_arf
+    CYCLIND1(0) <- init_cyclind1
+    CDK4(0) <- init_cdk4
+    CYCLINE(0) <- init_cycline
+    CDK2(0) <- init_cdk2
+    RB(0) <- init_rb
+    E2F(0) <- init_e2f
+    DP1(0) <- init_dp1
+    Pho14(0) <- init_pho14
+    TFBSV(0) <- init_tfbsv
+    P16(0) <- init_p16
+    Pho16(0) <- init_pho16
+    CDC25C(0) <- init_cdc25c
 
     # Key derived observables
-    ERK_frac_act <- ERKPP / init_ERK
+    ERK_frac_act <- ERKPP / init_erk
   })
 }

@@ -152,7 +152,7 @@ Sathe_2025_sacituzumab <- function() {
     e_alb_cl_tab   <- -0.734; label("Baseline-albumin power exponent on tAB CL (unitless)")                             # Sathe 2025 Table 4
     e_tumor_cl_tab <- -0.112; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")        # Sathe 2025 Table 4
     e_sex_vc_tab   <-  0.153; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2025 Table 4
-    maxRed_tab <- 16.8;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
+    maxred_tab <- 16.8;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
     keff_tab   <- 3.91e-4; label("tAB CL time-decline rate constant; half-time ~74 days (1/h)")                         # Sathe 2025 Table 4 (log rate constant = -7.85 -> exp(-7.85) = 3.91e-4; log(2)/3.91e-4 h = 74 days)
 
     # ============================================================
@@ -219,7 +219,7 @@ Sathe_2025_sacituzumab <- function() {
     alb_cl_tab_factor <- (ALB / 38) ^ e_alb_cl_tab
     tumor_cl_tab_factor <- 1 + e_tumor_cl_tab * TUMTP_OTHER
     sex_vc_tab_factor   <- 1 + e_sex_vc_tab   * (1 - SEXF)
-    td_cl_tab_factor    <- 1 - (maxRed_tab / 100) * (1 - exp(-keff_tab * t))
+    td_cl_tab_factor    <- 1 - (maxred_tab / 100) * (1 - exp(-keff_tab * t))
 
     cl_tab <- exp(lcl_tab + etalcl_tab) * bwt_cl_tab_factor * alb_cl_tab_factor *
              tumor_cl_tab_factor * td_cl_tab_factor

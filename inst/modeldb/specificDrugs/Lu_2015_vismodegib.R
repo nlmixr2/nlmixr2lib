@@ -91,7 +91,7 @@ Lu_2015_vismodegib <- function() {
     lka      <- log(9.025);  label("Absorption rate constant for Phase II formulation in patients (reference) (1/day)")     # Lu 2015 Table 2: exp(h4) = 9.025 day^-1
     lcl      <- log(1326);   label("Apparent clearance of unbound vismodegib at AGE = 60 y (reference) (L/day)")             # Lu 2015 Table 2: exp(h1) = 1326 L/day
     lvc      <- log(58.0);   label("Apparent central volume of distribution at WT = 75 kg (reference) (L)")                  # Lu 2015 Table 2: exp(h2) = 58.0 L
-    lkdAAG   <- log(0.056);  label("Dissociation constant for fast-equilibrium binding to AAG (uM)")                          # Lu 2015 Table 2: exp(h3) = 0.056 uM
+    lkdaag   <- log(0.056);  label("Dissociation constant for fast-equilibrium binding to AAG (uM)")                          # Lu 2015 Table 2: exp(h3) = 0.056 uM
 
     # Covariate effects on disposition (Lu 2015 Eq. 5)
     e_age_cl <- -0.527;      label("Power exponent of AGE on CLunbound; reference 60 y (unitless)")                           # Lu 2015 Table 2: h9 = -0.527
@@ -119,7 +119,7 @@ Lu_2015_vismodegib <- function() {
     # absorption parameters (F and ka) due to the limited data in the
     # absorption phase."
     etalcl + etalvc ~ c(0.21278, 0.11003, 0.18804)                # Lu 2015 Table 2: IIV CLunbound 48.7% CV, Vc 45.5% CV, correlation 0.55
-    etalkdAAG       ~ 0.03810                                     # Lu 2015 Table 2: IIV KDAAG 19.7% CV
+    etalkdaag       ~ 0.03810                                     # Lu 2015 Table 2: IIV KDAAG 19.7% CV
 
     # Residual error. Lu 2015 Methods: "Natural log-transformed data were
     # used for modeling. ... An additive error model on the log-transformed
@@ -147,7 +147,7 @@ Lu_2015_vismodegib <- function() {
     ka         <- exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
     cl_unbound <- exp(lcl + etalcl) * (AGE / 60)^e_age_cl
     vc         <- exp(lvc + etalvc) * (WT  / 75)^e_wt_vc
-    kdAAG      <- exp(lkdAAG + etalkdAAG)
+    kdAAG      <- exp(lkdaag + etalkdaag)
 
     # Relative bioavailability F (Lu 2015 Eq. 4):
     #   F = 1                                          if FORM_VISMO_PHASEI = 0 (Phase II reference)

@@ -407,7 +407,7 @@ mod_l3 <- mod |>
   rxode2::ini(
     lrbase_tumor = log(35), lsp = log(0.43), lsq = log(0.98),
     lsp2 = log(0.004), lsq2 = log(0.98), tshift = 60,
-    ldamageTransit = log(0.50), lfsen = 0
+    ldamagetransit = log(0.50), lfsen = 0
   )
 sim_l3 <- rxode2::rxSolve(mod_l3, events = ev, rtol = 1e-8, atol = 1e-8) |>
   as.data.frame()

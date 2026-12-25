@@ -472,7 +472,7 @@ ev_age <- bind_rows(
     mutate(evid = 0L, amt = 0, dur = NA_real_, dvid = 1L)
 ) |>
   mutate(cmt = "central", BSA = 2.05, SEXF = 0, AGE = 55,
-    etaltumorExpGrowth = 0, etaldrugSlope = 0, etalrbase_tumor = 0) |>
+    etaltumorexpgrowth = 0, etaldrugslope = 0, etalrbase_tumor = 0) |>
   left_join(data.frame(id = seq_len(n_human), eta), by = "id") |>
   arrange(id, time, desc(evid))
 troughs <- function(mod) {

@@ -120,7 +120,7 @@ Cao_2017_dha_ring_early <- function() {
     # estimates in Table S1 in the supplemental material" -- the stage-
     # pooled mean of the four individually-estimated gamma values.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: "The modulatory variable S is assumed to
     # follow equation 6 only when DHA concentration, C, is >= 0.1 nM
@@ -190,7 +190,7 @@ Cao_2017_dha_ring_early <- function() {
     #    when drug falls below C*. The (1 - above_thresh) factor pivots
     #    the branch via a 0/1 indicator evaluated at solver time.
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (the same numerical-noise floor used on central).
     # Stops the decay once stress is essentially zero so subnormal

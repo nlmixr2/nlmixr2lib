@@ -208,40 +208,40 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     label("Body weight (kg)") # Table S1, mouse BW = 0.03
 
     # ---- tissue volume fractions (unitless) -----------------------------
-    VFc <- fixed(0.070)
+    vfc <- fixed(0.070)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table S1, mouse VFc
-    VLc <- fixed(0.055)
+    vlc <- fixed(0.055)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table S1, mouse VLc
-    VBc <- fixed(0.067)
+    vbc <- fixed(0.067)
     label("Blood volume as fraction of body weight (unitless)") # Table S1, mouse VBc
-    VRc <- fixed(0.154)
+    vrc <- fixed(0.154)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table S1, mouse VRc
-    VSc <- fixed(0.654)
+    vsc <- fixed(0.654)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table S1, mouse VSc
 
     # ---- cardiac output and blood-flow fractions ------------------------
-    QCc <- fixed(15.4)
+    qcc <- fixed(15.4)
     label("Cardiac output allometric coefficient; QC = QCc * BW^0.75 (L/h)") # Table S1, mouse QC = 15.4*BW^0.75
-    QFc <- fixed(0.070)
+    qfc <- fixed(0.070)
     label("Fraction of cardiac output to fat (unitless)") # Table S1, mouse QFc
-    QLc <- fixed(0.158)
+    qlc <- fixed(0.158)
     label("Fraction of cardiac output to liver (unitless)") # Table S1, mouse QLc
-    QRc <- fixed(0.630)
+    qrc <- fixed(0.630)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table S1, mouse QRc
-    QSc <- fixed(0.142)
+    qsc <- fixed(0.142)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table S1, mouse QSc
 
     # =====================================================================
     # Tissue/blood partition coefficients -- Supplementary Table S1
     # (Rodgers and Rowland method via the QIVIVE tool)
     # =====================================================================
-    PF <- fixed(0.17)
+    pf <- fixed(0.17)
     label("Fat/blood partition coefficient (unitless)") # Table S1, PF
-    PL <- fixed(0.54)
+    pl <- fixed(0.54)
     label("Liver/blood partition coefficient (unitless)") # Table S1, PL
     PR <- fixed(0.53)
     label("Rapidly perfused tissue/blood partition coefficient (unitless)") # Table S1, PR
-    PS <- fixed(0.48)
+    ps <- fixed(0.48)
     label("Slowly perfused tissue/blood partition coefficient (unitless)") # Table S1, PS
 
     # =====================================================================
@@ -249,11 +249,11 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     ksto <- fixed(0.36)
     label("Stomach emptying rate (1/h)") # mouse code, ksto = 0.36
-    PappCaco2 <- fixed(-5.96)
+    pappcaco2 <- fixed(-5.96)
     label("Log10 apparent permeability from the Caco-2 model (log10 cm/s)") # mouse code, PappCaco2 = -5.96 (Papp,Caco-2 = 1.09e-6 cm/s)
-    Vin <- fixed(0.00012)
+    vin <- fixed(0.00012)
     label("Volume of each small-intestine lumen sub-compartment (L)") # mouse code, Vin = 0.00012
-    SAin <- fixed(0.013)
+    sain <- fixed(0.013)
     label("Surface area of each small-intestine lumen sub-compartment (dm^2)") # mouse code, SAin = 0.013
     kin <- fixed(4.17)
     label("Transfer rate between small-intestine lumen sub-compartments (1/h)") # mouse code, kin = 4.17
@@ -265,7 +265,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     # Metabolism / clearance and constants
     # =====================================================================
-    CLapp <- fixed(7.69)
+    clapp <- fixed(7.69)
     label("Whole-body apparent clearance of MGO (L/h/kg)") # mouse code, CLapp = 7.69 (Ghosh et al., 50 mg/kg)
 
     lagt <- fixed(0.92)
@@ -277,52 +277,52 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # Scaling calculations (mouse model code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- VFc * bw
-    VL <- VLc * bw
-    VB <- VBc * bw
-    VR <- VRc * bw
-    VS <- VSc * bw
+    VF <- vfc * bw
+    VL <- vlc * bw
+    VB <- vbc * bw
+    VR <- vrc * bw
+    VS <- vsc * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
-    QC <- QCc * bw^0.75 # mouse QC = 15.4 * BW^0.75
-    QF <- QFc * QC
-    QL <- QLc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
+    QC <- qcc * bw^0.75 # mouse QC = 15.4 * BW^0.75
+    QF <- qfc * QC
+    QL <- qlc * QC
+    QR <- qrc * QC
+    QS <- qsc * QC
 
     # ---- Caco-2 apparent permeability scaled to in vivo (Eqs. 1-2) ------
     # Eq. 1: Log(Papp,human) = 0.6836*Log(Papp,Caco-2) - 0.5579; the
     # *3600/10 converts cm/s to dm/h. Eq. 2: Papp,mouse = Papp,human/3.6.
-    PappHuman <- 10^(0.6836 * PappCaco2 - 0.5579) * 3600 / 10
+    PappHuman <- 10^(0.6836 * pappcaco2 - 0.5579) * 3600 / 10
     PappMouse <- PappHuman / 3.6
     # Absorption-rate constant from each lumen sub-compartment (L/h).
-    kabin <- PappMouse * SAin * fa
+    kabin <- PappMouse * sain * fa
 
     # ---- tissue clearances (L/h); whole-body CLapp split by volume ------
-    CLhep <- CLapp * VL
-    CLfat <- CLapp * VF
-    CLrpt <- CLapp * VR
-    CLspt <- CLapp * VS
-    CLblood <- CLapp * VB
+    CLhep <- clapp * VL
+    CLfat <- clapp * VF
+    CLrpt <- clapp * VR
+    CLspt <- clapp * VS
+    CLblood <- clapp * VB
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # =====================================================================
-    Cin1 <- intestine1 / Vin
-    Cin2 <- intestine2 / Vin
-    Cin3 <- intestine3 / Vin
-    Cin4 <- intestine4 / Vin
-    Cin5 <- intestine5 / Vin
-    Cin6 <- intestine6 / Vin
-    Cin7 <- intestine7 / Vin
+    Cin1 <- intestine1 / vin
+    Cin2 <- intestine2 / vin
+    Cin3 <- intestine3 / vin
+    Cin4 <- intestine4 / vin
+    Cin5 <- intestine5 / vin
+    Cin6 <- intestine6 / vin
+    Cin7 <- intestine7 / vin
     Cliver <- liver / VL
-    CVliver <- Cliver / PL
+    CVliver <- Cliver / pl
     Cfat <- fat / VF
-    CVfat <- Cfat / PF
+    CVfat <- Cfat / pf
     Crapid <- rapid / VR
     CVrapid <- Crapid / PR
     Cslow <- slow / VS
-    CVslow <- Cslow / PS
+    CVslow <- Cslow / ps
     Cblood <- blood / VB
 
     # =====================================================================

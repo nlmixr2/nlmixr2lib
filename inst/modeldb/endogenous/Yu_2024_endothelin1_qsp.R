@@ -954,266 +954,266 @@ Yu_2024_endothelin1_qsp <- function() {
   ini({
     # Constants and unit conversions
     dl_ml <- fixed(0.01); label("dl ml (not stated)") # calcNomParams.R line 24: 0.01
-    L_dL <- fixed(10); label("L dL (not stated)") # calcNomParams.R line 25: 10
-    L_m3 <- fixed(0.001); label("L m3 (not stated)") # calcNomParams.R line 27: 0.001
+    l_dl <- fixed(10); label("L dL (not stated)") # calcNomParams.R line 25: 10
+    l_m3 <- fixed(0.001); label("L m3 (not stated)") # calcNomParams.R line 27: 0.001
     viscosity_length_constant <- fixed(1.5e-09); label("viscosity length constant (not stated)") # calcNomParams.R line 35: 1.5e-09
     gamma <- fixed(1.16667e-05); label("gamma (not stated)") # calcNomParams.R line 36: 1.16667e-05; 'viscosity of tubular fluid'
-    BV_scale_species <- fixed(1); label("BV scale species (unitless)") # calcNomParams.R line 44: 1
+    bv_scale_species <- fixed(1); label("BV scale species (unitless)") # calcNomParams.R line 44: 1
     water_intake_species_scale <- fixed(1); label("water intake species scale (unitless)") # calcNomParams.R line 45: 1
-    CO_scale_species <- fixed(1); label("CO scale species (unitless)") # calcNomParams.R line 46: 1
+    co_scale_species <- fixed(1); label("CO scale species (unitless)") # calcNomParams.R line 46: 1
 
     # Systemic parameters
     nominal_map_setpoint <- fixed(85); label("nominal map setpoint (mmHg)") # calcNomParams.R line 53: 85; 'mmHg'
-    CO_nom <- fixed(5); label("CO nom (L/min)") # calcNomParams.R line 54: 5; 'L/min'
-    IF_nom <- fixed(12); label("IF nom (L)") # calcNomParams.R line 55: 12; 'L'
-    IC_nom <- fixed(25); label("IC nom (L)") # calcNomParams.R line 56: 25; 'L'
+    co_nom <- fixed(5); label("CO nom (L/min)") # calcNomParams.R line 54: 5; 'L/min'
+    if_nom <- fixed(12); label("IF nom (L)") # calcNomParams.R line 55: 12; 'L'
+    ic_nom <- fixed(25); label("IC nom (L)") # calcNomParams.R line 56: 25; 'L'
     blood_volume_nom <- fixed(5); label("blood volume nom (L)") # calcNomParams.R line 57: 5; 'L'
-    Na_intake_rate <- fixed(0.07); label("Na intake rate (mEq/min)") # calcNomParams.R line 58: 0.07; 'mEq/min  - 100mmol/day or 2300 mg/day'
+    na_intake_rate <- fixed(0.07); label("Na intake rate (mEq/min)") # calcNomParams.R line 58: 0.07; 'mEq/min  - 100mmol/day or 2300 mg/day'
     nom_water_intake <- fixed(2.1); label("nom water intake (L/day)") # calcNomParams.R line 59: 2.1; 'L/day'
-    ref_Na_concentration <- fixed(139); label("ref Na concentration (mEq/L)") # calcNomParams.R line 60: 139; 'mEq/L'
+    ref_na_concentration <- fixed(139); label("ref Na concentration (mEq/L)") # calcNomParams.R line 60: 139; 'mEq/L'
     plasma_albumin_concentration <- fixed(35); label("plasma albumin concentration (mg/mL)") # calcNomParams.R line 62: 35; 'mg/ml'
     glucose_concentration <- fixed(5.5); label("glucose concentration (mmol/L)") # calcNomParams.R line 63: 5.5; 'mmol/L'
     plasma_urea <- fixed(0); label("plasma urea (mmol/L)") # calcNomParams.R line 64: 0; 'mmol/L'
     equilibrium_serum_creatinine <- fixed(0.92); label("equilibrium serum creatinine (mg/dL)") # calcNomParams.R line 66: 0.92; 'mg/dl'
     creatinine_secretion_scale <- fixed(0.75); label("creatinine secretion scale (unitless)") # calcNomParams.R line 67: 0.75
-    P_venous <- fixed(4); label("P venous (mmHg)") # calcNomParams.R line 69: 4; 'mmHg'
-    R_venous <- fixed(3.4); label("R venous (mmHg)") # calcNomParams.R line 70: 3.4; 'mmHg'
+    p_venous <- fixed(4); label("P venous (mmHg)") # calcNomParams.R line 69: 4; 'mmHg'
+    r_venous <- fixed(3.4); label("R venous (mmHg)") # calcNomParams.R line 70: 3.4; 'mmHg'
     nom_right_atrial_pressure <- fixed(3); label("nom right atrial pressure (mmHg)") # calcNomParams.R line 71: 3; 'mmHg'
     nom_mean_filling_pressure <- fixed(7); label("nom mean filling pressure (mmHg)") # calcNomParams.R line 72: 7; 'mmHg'
     nom_venous_capacity <- fixed(5); label("nom venous capacity (not stated)") # calcNomParams.R line 73: derived, blood_volume_nom
     venous_compliance <- fixed(1.534); label("venous compliance (not stated)") # calcNomParams.R line 74: 1.534; 'Fit to Schmidlin and Molstrom RSE 25.1%'
-    VR_CO_scale <- fixed(1); label("VR CO scale (unitless)") # calcNomParams.R line 75: 1; 'scale between venous return and cardiac output'
+    vr_co_scale <- fixed(1); label("VR CO scale (unitless)") # calcNomParams.R line 75: 1; 'scale between venous return and cardiac output'
     venous_pressure_stiffness_scale <- fixed(0); label("venous pressure stiffness scale (unitless)") # calcNomParams.R line 76: 0; 'Fit to Schmidlin, unidentifiable so set to zero'
     plasma_protein_amount <- fixed(350); label("plasma protein amount (g)") # calcNomParams.R line 81: derived, plasma_protein_concentration_nom * blood_volume_nom * L_dL; 'g'
-    ISF_protein_amount <- fixed(412.8); label("ISF protein amount (not stated)") # calcNomParams.R line 83: derived, ISF_protein_concentration_nom * IF_nom * L_dL
-    Sodium_protein_filtration_rate_Kf <- fixed(1000); label("Sodium protein filtration rate Kf (unitless)") # calcNomParams.R line 85: 1000
-    Kf_IC <- fixed(-1); label("Kf IC (not stated)") # calcNomParams.R line 86: -1
-    IFV_piecewise_pressure <- fixed(15); label("IFV piecewise pressure (not stated)") # calcNomParams.R line 90: 15; 'L  ISF volume at which ISF pressure starts to rise exponentially'
-    ISF_pressure0 <- fixed(-8.35); label("ISF pressure0 (mmHg)") # calcNomParams.R line 91: -8.35; 'mmHg    average pressure in ISF stable range'
-    A_interstitium_low <- fixed(0.0654); label("A interstitium low (not stated)") # calcNomParams.R line 92: 0.0654
+    isf_protein_amount <- fixed(412.8); label("ISF protein amount (not stated)") # calcNomParams.R line 83: derived, ISF_protein_concentration_nom * IF_nom * L_dL
+    sodium_protein_filtration_rate_kf <- fixed(1000); label("Sodium protein filtration rate Kf (unitless)") # calcNomParams.R line 85: 1000
+    kf_ic <- fixed(-1); label("Kf IC (not stated)") # calcNomParams.R line 86: -1
+    ifv_piecewise_pressure <- fixed(15); label("IFV piecewise pressure (not stated)") # calcNomParams.R line 90: 15; 'L  ISF volume at which ISF pressure starts to rise exponentially'
+    isf_pressure0 <- fixed(-8.35); label("ISF pressure0 (mmHg)") # calcNomParams.R line 91: -8.35; 'mmHg    average pressure in ISF stable range'
+    a_interstitium_low <- fixed(0.0654); label("A interstitium low (not stated)") # calcNomParams.R line 92: 0.0654
     k_interstitium_low <- fixed(1); label("k interstitium low (not stated)") # calcNomParams.R line 93: 1
-    A_interstitium_high <- fixed(1); label("A interstitium high (not stated)") # calcNomParams.R line 95: 1
+    a_interstitium_high <- fixed(1); label("A interstitium high (not stated)") # calcNomParams.R line 95: 1
     k_interstitium_high <- fixed(0.19); label("k interstitium high (not stated)") # calcNomParams.R line 96: 0.19
 
     # Renal parameters
-    nom_renal_blood_flow_L_min <- fixed(1); label("nom renal blood flow L min (L/min)") # calcNomParams.R line 101: 1; 'L/min'
+    nom_renal_blood_flow_l_min <- fixed(1); label("nom renal blood flow L min (L/min)") # calcNomParams.R line 101: 1; 'L/min'
     baseline_nephrons <- fixed(2000000); label("baseline nephrons (not stated)") # calcNomParams.R line 102: 2e+06
-    nom_Kf <- fixed(3.9); label("nom Kf (nL/min*mmHg)") # calcNomParams.R line 103: 3.9; 'nl/min*mmHg'
+    nom_kf <- fixed(3.9); label("nom Kf (nL/min*mmHg)") # calcNomParams.R line 103: 3.9; 'nl/min*mmHg'
     nom_oncotic_pressure_difference <- fixed(27.9); label("nom oncotic pressure difference (mmHg)") # calcNomParams.R line 104: 27.9; 'mmHg'
-    RISF_nom <- fixed(0.034); label("RISF nom (L)") # calcNomParams.R line 111: 0.034; 'L; ml; normal renal interstitial fluid volume'
-    RIHP0 <- fixed(5); label("RIHP0 (not stated)") # calcNomParams.R line 113: 5
-    C_RISF <- fixed(0.0068); label("C RISF (L/mmHg)") # calcNomParams.R line 114: derived, RISF_nom/RIHP0; 'L/mmHg'
+    risf_nom <- fixed(0.034); label("RISF nom (L)") # calcNomParams.R line 111: 0.034; 'L; ml; normal renal interstitial fluid volume'
+    rihp0 <- fixed(5); label("RIHP0 (not stated)") # calcNomParams.R line 113: 5
+    c_risf <- fixed(0.0068); label("C RISF (L/mmHg)") # calcNomParams.R line 114: derived, RISF_nom/RIHP0; 'L/mmHg'
     nom_preafferent_arteriole_resistance <- fixed(14); label("nom preafferent arteriole resistance (not stated)") # calcNomParams.R line 118: 14; 'mmHg'
     nom_afferent_diameter <- fixed(1.65e-05); label("nom afferent diameter (not stated)") # calcNomParams.R line 119: 1.65e-05; 'mmHg'
     nom_efferent_diameter <- fixed(1.1e-05); label("nom efferent diameter (mmHg)") # calcNomParams.R line 120: 1.1e-05; 'mmHg'
-    Dc_pt_nom <- fixed(2.7e-05); label("Dc pt nom (m)") # calcNomParams.R line 123: 2.7e-05; 'm'
-    Dc_lh <- fixed(1.7e-05); label("Dc lh (m)") # calcNomParams.R line 124: 1.7e-05; 'm'
-    Dc_dt <- fixed(1.7e-05); label("Dc dt (m)") # calcNomParams.R line 125: 1.7e-05; 'm'
-    Dc_cd <- fixed(1.7e-05); label("Dc cd (not stated)") # calcNomParams.R line 126: 1.7e-05
-    L_pt_s1_nom <- fixed(0.005); label("L pt s1 nom (not stated)") # calcNomParams.R line 128: 0.005
-    L_pt_s2_nom <- fixed(0.005); label("L pt s2 nom (m)") # calcNomParams.R line 129: 0.005; 'm'
-    L_pt_s3_nom <- fixed(0.004); label("L pt s3 nom (m)") # calcNomParams.R line 130: 0.004; 'm'
-    L_lh_des <- fixed(0.01); label("L lh des (not stated)") # calcNomParams.R line 131: 0.01; 'm'
-    L_lh_asc <- fixed(0.01); label("L lh asc (not stated)") # calcNomParams.R line 132: 0.01; 'm'
-    L_dct <- fixed(0.005); label("L dct (m)") # calcNomParams.R line 133: 0.005; 'm'
-    L_cd <- fixed(0.01); label("L cd (not stated)") # calcNomParams.R line 134: derived, L_lh_des
+    dc_pt_nom <- fixed(2.7e-05); label("Dc pt nom (m)") # calcNomParams.R line 123: 2.7e-05; 'm'
+    dc_lh <- fixed(1.7e-05); label("Dc lh (m)") # calcNomParams.R line 124: 1.7e-05; 'm'
+    dc_dt <- fixed(1.7e-05); label("Dc dt (m)") # calcNomParams.R line 125: 1.7e-05; 'm'
+    dc_cd <- fixed(1.7e-05); label("Dc cd (not stated)") # calcNomParams.R line 126: 1.7e-05
+    l_pt_s1_nom <- fixed(0.005); label("L pt s1 nom (not stated)") # calcNomParams.R line 128: 0.005
+    l_pt_s2_nom <- fixed(0.005); label("L pt s2 nom (m)") # calcNomParams.R line 129: 0.005; 'm'
+    l_pt_s3_nom <- fixed(0.004); label("L pt s3 nom (m)") # calcNomParams.R line 130: 0.004; 'm'
+    l_lh_des <- fixed(0.01); label("L lh des (not stated)") # calcNomParams.R line 131: 0.01; 'm'
+    l_lh_asc <- fixed(0.01); label("L lh asc (not stated)") # calcNomParams.R line 132: 0.01; 'm'
+    l_dct <- fixed(0.005); label("L dct (m)") # calcNomParams.R line 133: 0.005; 'm'
+    l_cd <- fixed(0.01); label("L cd (not stated)") # calcNomParams.R line 134: derived, L_lh_des
     tubular_compliance <- fixed(0.2); label("tubular compliance (not stated)") # calcNomParams.R line 136: 0.2
-    Pc_pt_s1_mmHg <- fixed(20); label("Pc pt s1 mmHg (not stated)") # calcNomParams.R line 137: 20; 'mmHg'
-    Pc_pt_s2_mmHg <- fixed(15); label("Pc pt s2 mmHg (not stated)") # calcNomParams.R line 138: 15
-    Pc_pt_s3_mmHg <- fixed(11); label("Pc pt s3 mmHg (mmHg)") # calcNomParams.R line 139: 11; 'mmHg'
-    Pc_lh_des_mmHg <- fixed(8); label("Pc lh des mmHg (mmHg)") # calcNomParams.R line 140: 8; 'mmHg'
-    Pc_lh_asc_mmHg <- fixed(7); label("Pc lh asc mmHg (mmHg)") # calcNomParams.R line 141: 7; 'mmHg'
-    Pc_dt_mmHg <- fixed(6); label("Pc dt mmHg (mmHg)") # calcNomParams.R line 142: 6; 'mmHg'
-    Pc_cd_mmHg <- fixed(5); label("Pc cd mmHg (mmHg)") # calcNomParams.R line 143: 5; 'mmHg'
+    pc_pt_s1_mmhg <- fixed(20); label("Pc pt s1 mmHg (not stated)") # calcNomParams.R line 137: 20; 'mmHg'
+    pc_pt_s2_mmhg <- fixed(15); label("Pc pt s2 mmHg (not stated)") # calcNomParams.R line 138: 15
+    pc_pt_s3_mmhg <- fixed(11); label("Pc pt s3 mmHg (mmHg)") # calcNomParams.R line 139: 11; 'mmHg'
+    pc_lh_des_mmhg <- fixed(8); label("Pc lh des mmHg (mmHg)") # calcNomParams.R line 140: 8; 'mmHg'
+    pc_lh_asc_mmhg <- fixed(7); label("Pc lh asc mmHg (mmHg)") # calcNomParams.R line 141: 7; 'mmHg'
+    pc_dt_mmhg <- fixed(6); label("Pc dt mmHg (mmHg)") # calcNomParams.R line 142: 6; 'mmHg'
+    pc_cd_mmhg <- fixed(5); label("Pc cd mmHg (mmHg)") # calcNomParams.R line 143: 5; 'mmHg'
     nominal_pt_na_reabsorption <- fixed(0.7); label("nominal pt na reabsorption (not stated)") # calcNomParams.R line 144: 0.7; 'fraction'
     nominal_loh_na_reabsorption <- fixed(0.8); label("nominal loh na reabsorption (not stated)") # calcNomParams.R line 145: 0.8; 'fraction'
     nominal_dt_na_reabsorption <- fixed(0.5); label("nominal dt na reabsorption (fraction)") # calcNomParams.R line 146: 0.5; 'fraction'
-    LoH_flow_dependence <- fixed(0.75); label("LoH flow dependence (not stated)") # calcNomParams.R line 147: 0.75
-    max_s2_Na_reabs <- fixed(1); label("max s2 Na reabs (not stated)") # calcNomParams.R line 149: 1
-    max_s3_Na_reabs <- fixed(1); label("max s3 Na reabs (not stated)") # calcNomParams.R line 150: 1
-    max_deltaLoH_reabs <- fixed(7.5e-07); label("max deltaLoH reabs (not stated)") # calcNomParams.R line 151: 7.5e-07
+    loh_flow_dependence <- fixed(0.75); label("LoH flow dependence (not stated)") # calcNomParams.R line 147: 0.75
+    max_s2_na_reabs <- fixed(1); label("max s2 Na reabs (not stated)") # calcNomParams.R line 149: 1
+    max_s3_na_reabs <- fixed(1); label("max s3 Na reabs (not stated)") # calcNomParams.R line 150: 1
+    max_deltaloh_reabs <- fixed(7.5e-07); label("max deltaLoH reabs (not stated)") # calcNomParams.R line 151: 7.5e-07
 
     # Renal Glucose reabsorption
     nom_glucose_reabs_per_unit_length_s1 <- fixed(2.6e-05); label("nom glucose reabs per unit length s1 (not stated)") # calcNomParams.R line 157: (5.2e-05)/2; '95% of filtered glucose 5.4e-5'
     nom_glucose_reabs_per_unit_length_s2 <- fixed(2.6e-05); label("nom glucose reabs per unit length s2 (not stated)") # calcNomParams.R line 158: (5.2e-05)/2
     nom_glucose_reabs_per_unit_length_s3 <- fixed(2.8e-05); label("nom glucose reabs per unit length s3 (not stated)") # calcNomParams.R line 159: 2.8e-05
     diabetic_adaptation <- fixed(1); label("diabetic adaptation (not stated)") # calcNomParams.R line 160: 1
-    maximal_RTg_increase <- fixed(0.5); label("maximal RTg increase (not stated)") # calcNomParams.R line 161: 0.5
-    T_glucose_RTg <- fixed(5623413.25190349); label("T glucose RTg (not stated)") # calcNomParams.R line 162: 10^6.75; 'Fit to Dapa, exponent RSE = 1.86%'
+    maximal_rtg_increase <- fixed(0.5); label("maximal RTg increase (not stated)") # calcNomParams.R line 161: 0.5
+    t_glucose_rtg <- fixed(5623413.25190349); label("T glucose RTg (not stated)") # calcNomParams.R line 162: 10^6.75; 'Fit to Dapa, exponent RSE = 1.86%'
     glucose_diuresis_effect_cd <- fixed(0.00706); label("glucose diuresis effect cd (not stated)") # calcNomParams.R line 164: 0.00706; 'Fit to Dapa, RSE = 1.53%'
 
     # Renal urea reabsorption
-    urea_permeability_PT <- fixed(0.5); label("urea permeability PT (not stated)") # calcNomParams.R line 167: 0.5
+    urea_permeability_pt <- fixed(0.5); label("urea permeability PT (not stated)") # calcNomParams.R line 167: 0.5
 
     # Renal and systemic oxygen
     nom_hematocrit <- fixed(0.4); label("nom hematocrit (fraction)") # calcNomParams.R line 172: 0.4; 'fraction'
-    SaO2 <- fixed(0.95); label("SaO2 (not stated)") # calcNomParams.R line 173: 0.95; '% of hemoglobin saturated with oxygen'
-    PaO2 <- fixed(90); label("PaO2 (not stated)") # calcNomParams.R line 174: 90; 'Units: mmHg	Arterial oxygen partial pressure'
-    PT_Na_oxygen_ratio <- fixed(1); label("PT Na oxygen ratio (mL/mol)") # calcNomParams.R line 177: 1; 'ml/mol'
-    LoH_Na_oxygen_ratio <- fixed(0.5); label("LoH Na oxygen ratio (unitless)") # calcNomParams.R line 178: 1/2
-    DCT_CD_Na_oxygen_ratio <- fixed(0.1); label("DCT CD Na oxygen ratio (unitless)") # calcNomParams.R line 179: 1/10
+    sao2 <- fixed(0.95); label("SaO2 (not stated)") # calcNomParams.R line 173: 0.95; '% of hemoglobin saturated with oxygen'
+    pao2 <- fixed(90); label("PaO2 (not stated)") # calcNomParams.R line 174: 90; 'Units: mmHg	Arterial oxygen partial pressure'
+    pt_na_oxygen_ratio <- fixed(1); label("PT Na oxygen ratio (mL/mol)") # calcNomParams.R line 177: 1; 'ml/mol'
+    loh_na_oxygen_ratio <- fixed(0.5); label("LoH Na oxygen ratio (unitless)") # calcNomParams.R line 178: 1/2
+    dct_cd_na_oxygen_ratio <- fixed(0.1); label("DCT CD Na oxygen ratio (unitless)") # calcNomParams.R line 179: 1/10
     hemoglobin_amount <- fixed(750); label("hemoglobin amount (not stated)") # calcNomParams.R line 180: derived, nom_hemoglobin_concentration * blood_volume_nom * L_dL
-    PT_capillary_volume <- fixed(0.002); label("PT capillary volume (not stated)") # calcNomParams.R line 183: 0.002; 'scaled by 40 from rat value in Lee 2017'
+    pt_capillary_volume <- fixed(0.002); label("PT capillary volume (not stated)") # calcNomParams.R line 183: 0.002; 'scaled by 40 from rat value in Lee 2017'
     peritubular_oxygen0 <- fixed(0.039318); label("peritubular oxygen0 (not stated)") # calcNomParams.R line 184: derived, PT_capillary_volume * arterial_oxygen_concentration_ml0
 
     # Renal albumin seiving
     permanent_seiving_damage <- fixed(0); label("permanent seiving damage (not stated)") # calcNomParams.R line 192: 0
 
     # RAAS Pathway parameters
-    pct_target_inhibition_Aliskiren_150mg <- fixed(0); label("pct target inhibition Aliskiren 150mg (unitless)") # calcNomParams.R line 220: 0
-    pct_target_inhibition_Aliskiren_300mg <- fixed(0); label("pct target inhibition Aliskiren 300mg (unitless)") # calcNomParams.R line 221: 0
-    pct_target_inhibition_Aliskiren_600mg <- fixed(0); label("pct target inhibition Aliskiren 600mg (unitless)") # calcNomParams.R line 222: 0
-    pct_target_inhibition_Valsatran_ARB_320mg <- fixed(0); label("pct target inhibition Valsatran ARB 320mg (unitless)") # calcNomParams.R line 224: 0; '92% for 160 mg dose; 94.7% for 320 mg Dose'
-    pct_target_inhibition_Valsatran_ARB_160mg <- fixed(0); label("pct target inhibition Valsatran ARB 160mg (unitless)") # calcNomParams.R line 225: 0
-    pct_target_inhibition_Losartan_ARB_100mg <- fixed(0); label("pct target inhibition Losartan ARB 100mg (unitless)") # calcNomParams.R line 226: 0; '93.7% for 100 mg dose'
-    pct_target_inhibition_Irbesartan_ARB_150mg <- fixed(0); label("pct target inhibition Irbesartan ARB 150mg (unitless)") # calcNomParams.R line 227: 0; '89% for 150 mg dose'
-    pct_target_inhibition_Irbesartan_ARB_300mg <- fixed(0); label("pct target inhibition Irbesartan ARB 300mg (unitless)") # calcNomParams.R line 228: 0
-    pct_target_inhibition_Candesartan_ARB <- fixed(0); label("pct target inhibition Candesartan ARB (unitless)") # calcNomParams.R line 229: 0; '88% for 2 mg dose'
-    pct_target_inhibition_Candesartan_ARB_4mg <- fixed(0); label("pct target inhibition Candesartan ARB 4mg (unitless)") # calcNomParams.R line 230: 0
-    pct_target_inhibition_Candesartan_ARB_8mg <- fixed(0); label("pct target inhibition Candesartan ARB 8mg (unitless)") # calcNomParams.R line 231: 0
-    pct_target_inhibition_Enalapril_ACEi <- fixed(0); label("pct target inhibition Enalapril ACEi (unitless)") # calcNomParams.R line 233: 0; '97.2% for 20 mg dose'
-    pct_target_inhibition_Ramipril_ACEi <- fixed(0); label("pct target inhibition Ramipril ACEi (unitless)") # calcNomParams.R line 234: 0; '94% for 10 mg dose'
-    DRI_KDEL <- fixed(0.00313112666666667); label("DRI KDEL (not stated)") # calcNomParams.R line 237: 0.1878676/60
-    DRI_KA <- fixed(0.00661086666666667); label("DRI KA (not stated)") # calcNomParams.R line 241: 0.396652/60
-    DRI_Vc <- fixed(9136.96); label("DRI Vc (not stated)") # calcNomParams.R line 242: 9136.96
-    DRI_K21 <- fixed(0.0020095); label("DRI K21 (not stated)") # calcNomParams.R line 243: 0.12057/60
-    Vm1 <- fixed(28162); label("Vm1 (not stated)") # calcNomParams.R line 245: 28162
-    Km1 <- fixed(1.01686); label("Km1 (not stated)") # calcNomParams.R line 246: 1.01686
-    Vm2 <- fixed(466200); label("Vm2 (not stated)") # calcNomParams.R line 247: 466200
-    Km2 <- fixed(30); label("Km2 (not stated)") # calcNomParams.R line 248: 30
+    pct_target_inhibition_aliskiren_150mg <- fixed(0); label("pct target inhibition Aliskiren 150mg (unitless)") # calcNomParams.R line 220: 0
+    pct_target_inhibition_aliskiren_300mg <- fixed(0); label("pct target inhibition Aliskiren 300mg (unitless)") # calcNomParams.R line 221: 0
+    pct_target_inhibition_aliskiren_600mg <- fixed(0); label("pct target inhibition Aliskiren 600mg (unitless)") # calcNomParams.R line 222: 0
+    pct_target_inhibition_valsatran_arb_320mg <- fixed(0); label("pct target inhibition Valsatran ARB 320mg (unitless)") # calcNomParams.R line 224: 0; '92% for 160 mg dose; 94.7% for 320 mg Dose'
+    pct_target_inhibition_valsatran_arb_160mg <- fixed(0); label("pct target inhibition Valsatran ARB 160mg (unitless)") # calcNomParams.R line 225: 0
+    pct_target_inhibition_losartan_arb_100mg <- fixed(0); label("pct target inhibition Losartan ARB 100mg (unitless)") # calcNomParams.R line 226: 0; '93.7% for 100 mg dose'
+    pct_target_inhibition_irbesartan_arb_150mg <- fixed(0); label("pct target inhibition Irbesartan ARB 150mg (unitless)") # calcNomParams.R line 227: 0; '89% for 150 mg dose'
+    pct_target_inhibition_irbesartan_arb_300mg <- fixed(0); label("pct target inhibition Irbesartan ARB 300mg (unitless)") # calcNomParams.R line 228: 0
+    pct_target_inhibition_candesartan_arb <- fixed(0); label("pct target inhibition Candesartan ARB (unitless)") # calcNomParams.R line 229: 0; '88% for 2 mg dose'
+    pct_target_inhibition_candesartan_arb_4mg <- fixed(0); label("pct target inhibition Candesartan ARB 4mg (unitless)") # calcNomParams.R line 230: 0
+    pct_target_inhibition_candesartan_arb_8mg <- fixed(0); label("pct target inhibition Candesartan ARB 8mg (unitless)") # calcNomParams.R line 231: 0
+    pct_target_inhibition_enalapril_acei <- fixed(0); label("pct target inhibition Enalapril ACEi (unitless)") # calcNomParams.R line 233: 0; '97.2% for 20 mg dose'
+    pct_target_inhibition_ramipril_acei <- fixed(0); label("pct target inhibition Ramipril ACEi (unitless)") # calcNomParams.R line 234: 0; '94% for 10 mg dose'
+    dri_kdel <- fixed(0.00313112666666667); label("DRI KDEL (not stated)") # calcNomParams.R line 237: 0.1878676/60
+    dri_ka <- fixed(0.00661086666666667); label("DRI KA (not stated)") # calcNomParams.R line 241: 0.396652/60
+    dri_vc <- fixed(9136.96); label("DRI Vc (not stated)") # calcNomParams.R line 242: 9136.96
+    dri_k21 <- fixed(0.0020095); label("DRI K21 (not stated)") # calcNomParams.R line 243: 0.12057/60
+    vm1 <- fixed(28162); label("Vm1 (not stated)") # calcNomParams.R line 245: 28162
+    km1 <- fixed(1.01686); label("Km1 (not stated)") # calcNomParams.R line 246: 1.01686
+    vm2 <- fixed(466200); label("Vm2 (not stated)") # calcNomParams.R line 247: 466200
+    km2 <- fixed(30); label("Km2 (not stated)") # calcNomParams.R line 248: 30
     nom_preafferent_pressure <- fixed(71); label("nom preafferent pressure (not stated)") # calcNomParams.R line 257: derived, nominal_map_setpoint - nom_renal_blood_flow_L_min * nom_preafferent_arteriole_resistance
     nom_glomerular_pressure <- fixed(60.8812821427397); label("nom glomerular pressure (not stated)") # calcNomParams.R line 260: derived, nom_preafferent_pressure - nom_renal_blood_flow_L_min * (L_m3 * viscosity_length_constant/(nom_afferent_diameter^4)/baseline_nephrons)
-    nom_SNGFR <- fixed(50.6270003566848); label("nom SNGFR (nL/min)") # calcNomParams.R line 276: derived, nom_GFR * 1e+09/1000/baseline_nephrons; 'nL/min'
-    nom_Na_in_AscLoH <- fixed(1.9704028538822e-06); label("nom Na in AscLoH (not stated)") # calcNomParams.R line 278: derived, nom_PT_Na_outflow/baseline_nephrons
-    nom_LoH_Na_outflow <- fixed(0.788161141552869); label("nom LoH Na outflow (not stated)") # calcNomParams.R line 281: derived, nom_PT_Na_outflow * (1 - nominal_loh_na_reabsorption)
+    nom_sngfr <- fixed(50.6270003566848); label("nom SNGFR (nL/min)") # calcNomParams.R line 276: derived, nom_GFR * 1e+09/1000/baseline_nephrons; 'nL/min'
+    nom_na_in_ascloh <- fixed(1.9704028538822e-06); label("nom Na in AscLoH (not stated)") # calcNomParams.R line 278: derived, nom_PT_Na_outflow/baseline_nephrons
+    nom_loh_na_outflow <- fixed(0.788161141552869); label("nom LoH Na outflow (not stated)") # calcNomParams.R line 281: derived, nom_PT_Na_outflow * (1 - nominal_loh_na_reabsorption)
     nominal_cd_na_reabsorption <- fixed(0.822371349437292); label("nominal cd na reabsorption (not stated)") # calcNomParams.R line 283: derived, 1 - Na_intake_rate/nom_DT_Na_outflow
     nom_peritubular_resistance <- fixed(5.65527299035938); label("nom peritubular resistance (not stated)") # calcNomParams.R line 289: derived, nom_RVR - (nom_preafferent_arteriole_resistance + L_m3 * viscosity_length_constant * (1/nom_afferent_diameter^4 + 1/nom_efferent_diameter^4)/baseline_nephrons)
-    PT_Na_reab_perUnitSA_0 <- fixed(4.15024360083698); label("PT Na reab perUnitSA 0 (not stated)") # calcNomParams.R line 292: derived, (nom_filtered_sodium_load/baseline_nephrons) * nominal_pt_na_reabsorption/(3.14 * Dc_pt_nom * (L_pt_s1_nom + L_pt_s2_nom + L_pt_s3_nom))
+    pt_na_reab_perunitsa_0 <- fixed(4.15024360083698); label("PT Na reab perUnitSA 0 (not stated)") # calcNomParams.R line 292: derived, (nom_filtered_sodium_load/baseline_nephrons) * nominal_pt_na_reabsorption/(3.14 * Dc_pt_nom * (L_pt_s1_nom + L_pt_s2_nom + L_pt_s3_nom))
     nom_systemic_arterial_resistance <- fixed(12.2); label("nom systemic arterial resistance (not stated)") # calcNomParams.R line 304: derived, nom_TPR - R_venous
     venous_return_scale <- fixed(28.1428571428571); label("venous return scale (unitless)") # calcNomParams.R line 308: derived, (8 * R_venous + nom_systemic_arterial_resistance)/nom_resistance_to_venous_return
-    nom_peritubular_cap_Kf <- fixed(0.00462608871567258); label("nom peritubular cap Kf (not stated)") # calcNomParams.R line 315: derived, -tubular_reabsorption/((nom_postglomerular_pressure + nom_right_atrial_pressure)/2 - RIHP0 - (nom_oncotic_pressure_peritubular - interstitial_oncotic_pressure))
+    nom_peritubular_cap_kf <- fixed(0.00462608871567258); label("nom peritubular cap Kf (not stated)") # calcNomParams.R line 315: derived, -tubular_reabsorption/((nom_postglomerular_pressure + nom_right_atrial_pressure)/2 - RIHP0 - (nom_oncotic_pressure_peritubular - interstitial_oncotic_pressure))
     basal_creatinine_secretion <- fixed(0.0931536806563); label("basal creatinine secretion (not stated)") # calcNomParams.R line 319: derived, 0.1 * basal_creatinine_filtration_rate; 'assume 20% additional creatinine secreted normally'
     creatinine_synthesis_rate <- fixed(1.0246904872193); label("creatinine synthesis rate (not stated)") # calcNomParams.R line 321: derived, basal_creatinine_filtration_rate + basal_creatinine_secretion
 
     # Uric Acid reabsorption
-    nom_SGLT2_glucose_reabsorption <- fixed(2.7844850196177e-07); label("nom SGLT2 glucose reabsorption (not stated)") # calcNomParams.R line 328: derived, glucose_concentration * nom_GFR/2e+06/1000
+    nom_sglt2_glucose_reabsorption <- fixed(2.7844850196177e-07); label("nom SGLT2 glucose reabsorption (not stated)") # calcNomParams.R line 328: derived, glucose_concentration * nom_GFR/2e+06/1000
 
     # Known Parameters
-    BigET0 <- fixed(0.933924819052066); label("BigET0 (not stated)") # calcNomParams.R line 342: derived, 4 * 1000/mw_BigET; 'pg/ml converted to pmol/l  https://doi.org/10.1016/j.lfs.2012.08.008; value: 0.9339248'
-    E_ECE_BigET <- fixed(0.000264); label("E ECE BigET (L/pmol/min)") # calcNomParams.R line 349: derived, Kcat_ET1/Km_ET1; 'L/pmol/min'
-    Kd_ET1 <- fixed(400); label("Kd ET1 (pmol/L)") # calcNomParams.R line 364: 400; 'pmol/L'
+    biget0 <- fixed(0.933924819052066); label("BigET0 (not stated)") # calcNomParams.R line 342: derived, 4 * 1000/mw_BigET; 'pg/ml converted to pmol/l  https://doi.org/10.1016/j.lfs.2012.08.008; value: 0.9339248'
+    e_ece_biget <- fixed(0.000264); label("E ECE BigET (L/pmol/min)") # calcNomParams.R line 349: derived, Kcat_ET1/Km_ET1; 'L/pmol/min'
+    kd_et1 <- fixed(400); label("Kd ET1 (pmol/L)") # calcNomParams.R line 364: 400; 'pmol/L'
 
     # Parameters to be estimated
-    ETB_internalization_fraction <- fixed(0.8); label("ETB internalization fraction (unitless)") # calcNomParams.R line 373: 0.8
-    ETB_internalization_fraction_cent <- fixed(0.8); label("ETB internalization fraction cent (unitless)") # calcNomParams.R line 374: 0.8
-    V_cent <- fixed(82.036); label("V cent (L)") # calcNomParams.R line 376: 82.036; 'L'
-    V_peri <- fixed(2.4019); label("V peri (L)") # calcNomParams.R line 377: 2.4019; 'L'
-    V_bigET <- fixed(2.4019); label("V bigET (L)") # calcNomParams.R line 378: 2.4019; 'L  needed for BigET dosing in Hunter et al.'
-    ECE_conc <- fixed(49492.2); label("ECE conc (not stated)") # calcNomParams.R line 383: 49492.2
-    K_ET1_pc <- fixed(0.9786695); label("K ET1 pc (not stated)") # calcNomParams.R line 386: 97.86695/100
-    K_ET1_cp <- fixed(1.640916); label("K ET1 cp (not stated)") # calcNomParams.R line 387: 1.640916
-    Rtot_cent <- fixed(463.0951); label("Rtot cent (not stated)") # calcNomParams.R line 393: 46.30951 * 10
-    Kint <- fixed(0.01039164); label("Kint (not stated)") # calcNomParams.R line 396: 0.01039164; '/min internalization rate'
+    etb_internalization_fraction <- fixed(0.8); label("ETB internalization fraction (unitless)") # calcNomParams.R line 373: 0.8
+    etb_internalization_fraction_cent <- fixed(0.8); label("ETB internalization fraction cent (unitless)") # calcNomParams.R line 374: 0.8
+    v_cent <- fixed(82.036); label("V cent (L)") # calcNomParams.R line 376: 82.036; 'L'
+    v_peri <- fixed(2.4019); label("V peri (L)") # calcNomParams.R line 377: 2.4019; 'L'
+    v_biget <- fixed(2.4019); label("V bigET (L)") # calcNomParams.R line 378: 2.4019; 'L  needed for BigET dosing in Hunter et al.'
+    ece_conc <- fixed(49492.2); label("ECE conc (not stated)") # calcNomParams.R line 383: 49492.2
+    k_et1_pc <- fixed(0.9786695); label("K ET1 pc (not stated)") # calcNomParams.R line 386: 97.86695/100
+    k_et1_cp <- fixed(1.640916); label("K ET1 cp (not stated)") # calcNomParams.R line 387: 1.640916
+    rtot_cent <- fixed(463.0951); label("Rtot cent (not stated)") # calcNomParams.R line 393: 46.30951 * 10
+    kint <- fixed(0.01039164); label("Kint (not stated)") # calcNomParams.R line 396: 0.01039164; '/min internalization rate'
 
     # Calculated Parameters
-    BigET_prod_rate <- fixed(29.3094403058791); label("BigET prod rate (not stated)") # calcNomParams.R line 406: derived, ECE_activity * V_bigET; 'pmol/min , from steady state condition:'
-    Rtot_peri <- fixed(3321.38267750292); label("Rtot peri (not stated)") # calcNomParams.R line 417: derived, Qint_peri/(Kint * V_peri)
-    ETB_total_peri0 <- fixed(2657.10614200234); label("ETB total peri0 (not stated)") # calcNomParams.R line 421: derived, Rtot_peri * ETB_internalization_fraction; 'pmol/L total receptor concenntration'
-    ETB_total_cent0 <- fixed(370.47608); label("ETB total cent0 (not stated)") # calcNomParams.R line 422: derived, Rtot_cent * ETB_internalization_fraction_cent
-    ETA_total_peri0 <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
-    ETA_total_cent0 <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
-    ET1_ETA_cent0 <- fixed(0.735071587301587); label("ET1 ETA cent0 (not stated)") # calcNomParams.R line 428: derived, ETA_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0)
-    ET1_ETB_cent0 <- fixed(2.94028634920635); label("ET1 ETB cent0 (pmol/L)") # calcNomParams.R line 429: derived, ETB_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0); 'pmol/L'
-    ET1_total_cent0 <- fixed(6.87535793650794); label("ET1 total cent0 (not stated)") # calcNomParams.R line 431: derived, ET1_cent0 + ET1_ETA_cent0 + ET1_ETB_cent0; 'pmol/L(total = free + bound)'
-    ET1_ETA_peri0 <- fixed(209.748198049559); label("ET1 ETA peri0 (not stated)") # calcNomParams.R line 434: derived, ETA_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0)
-    ET1_ETB_peri0 <- fixed(838.992792198234); label("ET1 ETB peri0 (pmol/L)") # calcNomParams.R line 435: derived, ETB_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0); 'pmol/L'
-    ET1_total_peri0 <- fixed(1233.32635557469); label("ET1 total peri0 (not stated)") # calcNomParams.R line 436: derived, ET1_peri0 + ET1_ETA_peri0 + ET1_ETB_peri0; '(total = free + bound)'
-    ETA_inhibition <- fixed(0); label("ETA inhibition (not stated)") # calcNomParams.R line 441: 0
-    ETB_inhibition <- fixed(0); label("ETB inhibition (not stated)") # calcNomParams.R line 442: 0
-    ETA_inhib_slope <- fixed(30); label("ETA inhib slope (min)") # calcNomParams.R line 443: 30; 'min'
-    ETB_inhib_slope <- fixed(15); label("ETB inhib slope (min)") # calcNomParams.R line 444: 15; 'min'
-    ETA_ramp <- fixed(0); label("ETA ramp (not stated)") # calcNomParams.R line 445: 0
-    ETB_ramp <- fixed(0); label("ETB ramp (not stated)") # calcNomParams.R line 446: 0
-    ETA_halflife <- fixed(60); label("ETA halflife (not stated)") # calcNomParams.R line 447: 60; '12 min'
-    ETB_halflife <- fixed(60); label("ETB halflife (not stated)") # calcNomParams.R line 448: 60; '60 min'
-    C_Ib_peri <- fixed(0.02); label("C Ib peri (not stated)") # calcNomParams.R line 449: 0.02; 'delay constant'
-    Kia <- fixed(0.73); label("Kia (not stated)") # calcNomParams.R line 466: 0.73; 'https://pubmed.ncbi.nlm.nih.gov/7768260/, https://bpspubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1476-5381.1996.tb15212.x'
-    Kib <- fixed(24300); label("Kib (not stated)") # calcNomParams.R line 467: 24300; 'theta$Kia*4e4'
+    biget_prod_rate <- fixed(29.3094403058791); label("BigET prod rate (not stated)") # calcNomParams.R line 406: derived, ECE_activity * V_bigET; 'pmol/min , from steady state condition:'
+    rtot_peri <- fixed(3321.38267750292); label("Rtot peri (not stated)") # calcNomParams.R line 417: derived, Qint_peri/(Kint * V_peri)
+    etb_total_peri0 <- fixed(2657.10614200234); label("ETB total peri0 (not stated)") # calcNomParams.R line 421: derived, Rtot_peri * ETB_internalization_fraction; 'pmol/L total receptor concenntration'
+    etb_total_cent0 <- fixed(370.47608); label("ETB total cent0 (not stated)") # calcNomParams.R line 422: derived, Rtot_cent * ETB_internalization_fraction_cent
+    eta_total_peri0 <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
+    eta_total_cent0 <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
+    et1_eta_cent0 <- fixed(0.735071587301587); label("ET1 ETA cent0 (not stated)") # calcNomParams.R line 428: derived, ETA_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0)
+    et1_etb_cent0 <- fixed(2.94028634920635); label("ET1 ETB cent0 (pmol/L)") # calcNomParams.R line 429: derived, ETB_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0); 'pmol/L'
+    et1_total_cent0 <- fixed(6.87535793650794); label("ET1 total cent0 (not stated)") # calcNomParams.R line 431: derived, ET1_cent0 + ET1_ETA_cent0 + ET1_ETB_cent0; 'pmol/L(total = free + bound)'
+    et1_eta_peri0 <- fixed(209.748198049559); label("ET1 ETA peri0 (not stated)") # calcNomParams.R line 434: derived, ETA_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0)
+    et1_etb_peri0 <- fixed(838.992792198234); label("ET1 ETB peri0 (pmol/L)") # calcNomParams.R line 435: derived, ETB_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0); 'pmol/L'
+    et1_total_peri0 <- fixed(1233.32635557469); label("ET1 total peri0 (not stated)") # calcNomParams.R line 436: derived, ET1_peri0 + ET1_ETA_peri0 + ET1_ETB_peri0; '(total = free + bound)'
+    eta_inhibition <- fixed(0); label("ETA inhibition (not stated)") # calcNomParams.R line 441: 0
+    etb_inhibition <- fixed(0); label("ETB inhibition (not stated)") # calcNomParams.R line 442: 0
+    eta_inhib_slope <- fixed(30); label("ETA inhib slope (min)") # calcNomParams.R line 443: 30; 'min'
+    etb_inhib_slope <- fixed(15); label("ETB inhib slope (min)") # calcNomParams.R line 444: 15; 'min'
+    eta_ramp <- fixed(0); label("ETA ramp (not stated)") # calcNomParams.R line 445: 0
+    etb_ramp <- fixed(0); label("ETB ramp (not stated)") # calcNomParams.R line 446: 0
+    eta_halflife <- fixed(60); label("ETA halflife (not stated)") # calcNomParams.R line 447: 60; '12 min'
+    etb_halflife <- fixed(60); label("ETB halflife (not stated)") # calcNomParams.R line 448: 60; '60 min'
+    c_ib_peri <- fixed(0.02); label("C Ib peri (not stated)") # calcNomParams.R line 449: 0.02; 'delay constant'
+    kia <- fixed(0.73); label("Kia (not stated)") # calcNomParams.R line 466: 0.73; 'https://pubmed.ncbi.nlm.nih.gov/7768260/, https://bpspubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1476-5381.1996.tb15212.x'
+    kib <- fixed(24300); label("Kib (not stated)") # calcNomParams.R line 467: 24300; 'theta$Kia*4e4'
 
     # ET-1 effects
-    ET1_ETA_venous_resistance_scale <- fixed(0); label("ET1 ETA venous resistance scale (unitless)") # calcNomParams.R line 476: 0
-    ET1_ETA_venous_capacity_scale <- fixed(0); label("ET1 ETA venous capacity scale (unitless)") # calcNomParams.R line 477: 0
-    ET1_ETA_svr_scale1 <- fixed(0.06); label("Linear slope of the ET1-ETA on systemic arterial resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on systemic arterial resistance, refined calibration 0.060 (3.5%)'
-    ET1_ETA_preaff_scale1 <- fixed(0.288); label("Linear slope of the ET1-ETA on preafferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on preafferent arteriole resistance, refined calibration 0.288 (8.9%)'
-    ET1_ETA_aff_scale1 <- fixed(1.66); label("Linear slope of the ET1-ETA on afferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on afferent arteriole resistance, refined calibration 1.66 (3.5%)'
-    ET1_ETA_eff_scale1 <- fixed(0.0635); label("Linear slope of the ET1-ETA on efferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on efferent arteriole resistance, refined calibration 0.0635 (14%)'
-    ET1_ETA_PT_scale1 <- fixed(0.0311); label("Linear slope of the ET1-ETA on proximal tubule Na+ reabsorption effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on proximal tubule Na+ reabsorption, refined calibration 0.0311 (5.1%); deposited code 0.03126'
-    ET1_ETA_CD_scale <- fixed(0); label("ET1 ETA CD scale (unitless)") # calcNomParams.R line 485: 0
-    ET1_ETB_svr_scale1 <- fixed(0.0135); label("Linear slope of the ET1-ETB on systemic arterial resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETB on systemic arterial resistance, refined calibration 0.0135 (5.2%)'
-    ET1_ETB_aff_scale <- fixed(0); label("ET1 ETB aff scale (unitless)") # calcNomParams.R line 488: 0
-    ET1_ETB_eff_scale <- fixed(-0.0059); label("Linear slope of the ET1-ETB on efferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETB on efferent arteriole resistance, refined calibration -0.0059 (22%); deposited code -0.00586'
-    ET1_ETB_CD_scale <- fixed(0); label("ET1 ETB CD scale (unitless)") # calcNomParams.R line 492: 0
-    ET1_ETB_CD_water_scale <- fixed(0); label("ET1 ETB CD water scale (unitless)") # calcNomParams.R line 495: 0
+    et1_eta_venous_resistance_scale <- fixed(0); label("ET1 ETA venous resistance scale (unitless)") # calcNomParams.R line 476: 0
+    et1_eta_venous_capacity_scale <- fixed(0); label("ET1 ETA venous capacity scale (unitless)") # calcNomParams.R line 477: 0
+    et1_eta_svr_scale1 <- fixed(0.06); label("Linear slope of the ET1-ETA on systemic arterial resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on systemic arterial resistance, refined calibration 0.060 (3.5%)'
+    et1_eta_preaff_scale1 <- fixed(0.288); label("Linear slope of the ET1-ETA on preafferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on preafferent arteriole resistance, refined calibration 0.288 (8.9%)'
+    et1_eta_aff_scale1 <- fixed(1.66); label("Linear slope of the ET1-ETA on afferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on afferent arteriole resistance, refined calibration 1.66 (3.5%)'
+    et1_eta_eff_scale1 <- fixed(0.0635); label("Linear slope of the ET1-ETA on efferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on efferent arteriole resistance, refined calibration 0.0635 (14%)'
+    et1_eta_pt_scale1 <- fixed(0.0311); label("Linear slope of the ET1-ETA on proximal tubule Na+ reabsorption effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETA on proximal tubule Na+ reabsorption, refined calibration 0.0311 (5.1%); deposited code 0.03126'
+    et1_eta_cd_scale <- fixed(0); label("ET1 ETA CD scale (unitless)") # calcNomParams.R line 485: 0
+    et1_etb_svr_scale1 <- fixed(0.0135); label("Linear slope of the ET1-ETB on systemic arterial resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETB on systemic arterial resistance, refined calibration 0.0135 (5.2%)'
+    et1_etb_aff_scale <- fixed(0); label("ET1 ETB aff scale (unitless)") # calcNomParams.R line 488: 0
+    et1_etb_eff_scale <- fixed(-0.0059); label("Linear slope of the ET1-ETB on efferent arteriole resistance effect (1/(pmol/L))") # Yu 2024 Table 1 'ET1-ETB on efferent arteriole resistance, refined calibration -0.0059 (22%); deposited code -0.00586'
+    et1_etb_cd_scale <- fixed(0); label("ET1 ETB CD scale (unitless)") # calcNomParams.R line 492: 0
+    et1_etb_cd_water_scale <- fixed(0); label("ET1 ETB CD water scale (unitless)") # calcNomParams.R line 495: 0
 
     # RAAS Pathway parameters
-    AT1_svr_slope <- fixed(0); label("AT1 svr slope (unitless)") # calcNomParams.R line 532: 0
-    AT1_effect_slope <- fixed(7); label("AT1 effect slope (unitless)") # calcNomParams.R line 533: 7
-    AT1_preaff_scale <- fixed(0.778); label("AT1 preaff scale (unitless)") # calcNomParams.R line 534: 0.778; 'Fit to Schmidlin and Molstrom RSE 39.9%'
-    AT1_aff_scale <- fixed(0.8126); label("AT1 aff scale (unitless)") # calcNomParams.R line 535: 0.8126; 'Fit to Schmidlin and Molstrom RSE 87.6%'
-    AT1_eff_scale <- fixed(0.7427); label("AT1 eff scale (unitless)") # calcNomParams.R line 536: 0.7427; 'Fit to Schmidlin and Molstrom RSE 147%'
-    AT1_PT_scale <- fixed(0.075); label("AT1 PT scale (unitless)") # calcNomParams.R line 537: 0.075
-    AT1_aldo_slope <- fixed(0.068); label("AT1 aldo slope (unitless)") # calcNomParams.R line 538: 0.068; 'Fit to Schmidlin and Molstrom RSE 23.4%'
+    at1_svr_slope <- fixed(0); label("AT1 svr slope (unitless)") # calcNomParams.R line 532: 0
+    at1_effect_slope <- fixed(7); label("AT1 effect slope (unitless)") # calcNomParams.R line 533: 7
+    at1_preaff_scale <- fixed(0.778); label("AT1 preaff scale (unitless)") # calcNomParams.R line 534: 0.778; 'Fit to Schmidlin and Molstrom RSE 39.9%'
+    at1_aff_scale <- fixed(0.8126); label("AT1 aff scale (unitless)") # calcNomParams.R line 535: 0.8126; 'Fit to Schmidlin and Molstrom RSE 87.6%'
+    at1_eff_scale <- fixed(0.7427); label("AT1 eff scale (unitless)") # calcNomParams.R line 536: 0.7427; 'Fit to Schmidlin and Molstrom RSE 147%'
+    at1_pt_scale <- fixed(0.075); label("AT1 PT scale (unitless)") # calcNomParams.R line 537: 0.075
+    at1_aldo_slope <- fixed(0.068); label("AT1 aldo slope (unitless)") # calcNomParams.R line 538: 0.068; 'Fit to Schmidlin and Molstrom RSE 23.4%'
     nominal_aldosterone_concentration <- fixed(85); label("nominal aldosterone concentration (unitless)") # calcNomParams.R line 542: 85
-    K_Na_ratio_effect_on_aldo <- fixed(1); label("K Na ratio effect on aldo (unitless)") # calcNomParams.R line 543: 1
-    aldo_DCT_scale <- fixed(0.5067); label("aldo DCT scale (unitless)") # calcNomParams.R line 544: 0.5067; 'Fit to Schmidlin and Molstrom RSE 13%'
-    aldo_DCT_slope <- fixed(0.5); label("aldo DCT slope (unitless)") # calcNomParams.R line 545: 0.5
-    aldo_CD_scale <- fixed(0.04); label("aldo CD scale (unitless)") # calcNomParams.R line 546: 0.04
-    aldo_CD_slope <- fixed(0.5); label("aldo CD slope (unitless)") # calcNomParams.R line 547: 0.5
-    nom_ANP <- fixed(24.1); label("nom ANP (pmol/L)") # calcNomParams.R line 552: 24.1; 'pmol/L  Raine et al NEJM 1986 315(9):533-7'
+    k_na_ratio_effect_on_aldo <- fixed(1); label("K Na ratio effect on aldo (unitless)") # calcNomParams.R line 543: 1
+    aldo_dct_scale <- fixed(0.5067); label("aldo DCT scale (unitless)") # calcNomParams.R line 544: 0.5067; 'Fit to Schmidlin and Molstrom RSE 13%'
+    aldo_dct_slope <- fixed(0.5); label("aldo DCT slope (unitless)") # calcNomParams.R line 545: 0.5
+    aldo_cd_scale <- fixed(0.04); label("aldo CD scale (unitless)") # calcNomParams.R line 546: 0.04
+    aldo_cd_slope <- fixed(0.5); label("aldo CD slope (unitless)") # calcNomParams.R line 547: 0.5
+    nom_anp <- fixed(24.1); label("nom ANP (pmol/L)") # calcNomParams.R line 552: 24.1; 'pmol/L  Raine et al NEJM 1986 315(9):533-7'
     rap_anp_slope <- fixed(13.6); label("rap anp slope (pmol/L/mmHg)") # calcNomParams.R line 553: 13.6; 'pmol/L/mmHg'
     rap_anp_intercept <- fixed(16.7); label("rap anp intercept (unitless)") # calcNomParams.R line 554: 16.7
-    ANP_effect_slope <- fixed(11.64); label("ANP effect slope (unitless)") # calcNomParams.R line 558: 11.64; 'Fit to Schmidlin and Molstrom RSE 14.3%'
-    ANP_preaff_scale <- fixed(0.3974); label("ANP preaff scale (unitless)") # calcNomParams.R line 559: 0.3974; 'Fit to Schmidlin and Molstrom RSE 117%'
-    ANP_aff_scale <- fixed(0.672); label("ANP aff scale (unitless)") # calcNomParams.R line 560: 0.672; 'Fit to Schmidlin and Molstrom RSE 152%'
-    ANP_eff_scale <- fixed(0); label("ANP eff scale (unitless)") # calcNomParams.R line 561: 0; 'Fit to Schmidlin and Molstrom RSE - estimated to be very close to zero with huge RSE'
-    anp_CD_scale <- fixed(0.0313); label("anp CD scale (unitless)") # calcNomParams.R line 562: 0.0313; 'Fit to Schmidlin and Molstrom RSE 119%'
-    ANP_svr_scale <- fixed(1.136); label("ANP svr scale (unitless)") # calcNomParams.R line 563: 1.136; 'Fit to Schmidlin and Molstrom RSE 41.3%'
+    anp_effect_slope <- fixed(11.64); label("ANP effect slope (unitless)") # calcNomParams.R line 558: 11.64; 'Fit to Schmidlin and Molstrom RSE 14.3%'
+    anp_preaff_scale <- fixed(0.3974); label("ANP preaff scale (unitless)") # calcNomParams.R line 559: 0.3974; 'Fit to Schmidlin and Molstrom RSE 117%'
+    anp_aff_scale <- fixed(0.672); label("ANP aff scale (unitless)") # calcNomParams.R line 560: 0.672; 'Fit to Schmidlin and Molstrom RSE 152%'
+    anp_eff_scale <- fixed(0); label("ANP eff scale (unitless)") # calcNomParams.R line 561: 0; 'Fit to Schmidlin and Molstrom RSE - estimated to be very close to zero with huge RSE'
+    anp_cd_scale <- fixed(0.0313); label("anp CD scale (unitless)") # calcNomParams.R line 562: 0.0313; 'Fit to Schmidlin and Molstrom RSE 119%'
+    anp_svr_scale <- fixed(1.136); label("ANP svr scale (unitless)") # calcNomParams.R line 563: 1.136; 'Fit to Schmidlin and Molstrom RSE 41.3%'
     nom_rsna <- fixed(1); label("nom rsna (not stated)") # calcNomParams.R line 566: 1
     map_rsna_slope <- fixed(5); label("map rsna slope (unitless)") # calcNomParams.R line 567: 5
-    RAP_rsna_slope <- fixed(1); label("RAP rsna slope (unitless)") # calcNomParams.R line 568: 1
-    RAP_rsna_scale <- fixed(4.262); label("RAP rsna scale (unitless)") # calcNomParams.R line 571: 4.262; 'Fit to Schmidlin and Molstrom RSE 18.7%%'
+    rap_rsna_slope <- fixed(1); label("RAP rsna slope (unitless)") # calcNomParams.R line 568: 1
+    rap_rsna_scale <- fixed(4.262); label("RAP rsna scale (unitless)") # calcNomParams.R line 571: 4.262; 'Fit to Schmidlin and Molstrom RSE 18.7%%'
     rsna_preaff_scale <- fixed(0.49); label("rsna preaff scale (unitless)") # calcNomParams.R line 575: 0.49; 'Fit to Schmidlin and Molstrom RSE 192% poorly identified'
     rsna_preaff_slope <- fixed(0.25); label("rsna preaff slope (unitless)") # calcNomParams.R line 576: 0.25
-    rsna_PT_scale <- fixed(0.2223); label("rsna PT scale (unitless)") # calcNomParams.R line 577: 0.2223; 'Fit to Schmidlin and Molstrom RSE 117.5%'
-    rsna_PT_slope <- fixed(0.25); label("rsna PT slope (unitless)") # calcNomParams.R line 578: 0.25
-    rsna_CD_scale <- fixed(0); label("rsna CD scale (unitless)") # calcNomParams.R line 579: 0
-    rsna_CD_slope <- fixed(0.25); label("rsna CD slope (unitless)") # calcNomParams.R line 580: 0.25
+    rsna_pt_scale <- fixed(0.2223); label("rsna PT scale (unitless)") # calcNomParams.R line 577: 0.2223; 'Fit to Schmidlin and Molstrom RSE 117.5%'
+    rsna_pt_slope <- fixed(0.25); label("rsna PT slope (unitless)") # calcNomParams.R line 578: 0.25
+    rsna_cd_scale <- fixed(0); label("rsna CD scale (unitless)") # calcNomParams.R line 579: 0
+    rsna_cd_slope <- fixed(0.25); label("rsna CD slope (unitless)") # calcNomParams.R line 580: 0.25
     rsna_renin_slope <- fixed(0.1376); label("rsna renin slope (unitless)") # calcNomParams.R line 581: 0.1376; 'Fit to Schmidlin and Molstrom, RSE = 162% (poorly idenfied)'
     rsna_svr_slope <- fixed(0.25); label("rsna svr slope (unitless)") # calcNomParams.R line 582: 0.25
     rsna_svr_scale <- fixed(0.4); label("rsna svr scale (unitless)") # calcNomParams.R line 584: 0.4; 'Fit to Schmidlin and Molstrom RSE 51.35%'
-    rsna_HR_scale <- fixed(0.1725); label("rsna HR scale (unitless)") # calcNomParams.R line 585: 0.1725; 'Fit to Schmidlin and Molstrom RSE 39.8%'
-    rsna_HR_slope <- fixed(0.25); label("rsna HR slope (unitless)") # calcNomParams.R line 586: 0.25
+    rsna_hr_scale <- fixed(0.1725); label("rsna HR scale (unitless)") # calcNomParams.R line 585: 0.1725; 'Fit to Schmidlin and Molstrom RSE 39.8%'
+    rsna_hr_slope <- fixed(0.25); label("rsna HR slope (unitless)") # calcNomParams.R line 586: 0.25
     map_reset_rate <- fixed(1); label("map reset rate (not stated)") # calcNomParams.R line 588: 1; 'Exponent fit to Schmidlin, RSE 28.4%)'
-    RAP_reset_rate <- fixed(1); label("RAP reset rate (not stated)") # calcNomParams.R line 590: 1; 'Exponent fit to Schmidlin RSE 0.18%'
+    rap_reset_rate <- fixed(1); label("RAP reset rate (not stated)") # calcNomParams.R line 590: 1; 'Exponent fit to Schmidlin RSE 0.18%'
     Kp_baroreceptor <- fixed(0); label("Kp baroreceptor (unitless)") # calcNomParams.R line 591: 0
     sna_stiffness_slope <- fixed(0.1); label("sna stiffness slope (unitless)") # calcNomParams.R line 593: 0.1
     sna_venous_stiffness_scale <- fixed(-0.532); label("sna venous stiffness scale (unitless)") # calcNomParams.R line 594: -0.532; 'Fit to Schmidlin RSE 538% (not identified)'
-    MAP_rsna_scale <- fixed(0.8082); label("MAP rsna scale (unitless)") # calcNomParams.R line 595: 0.8082; 'Fit to Schmidlin and Molstrom RSE 16.2%'
-    Q_Na <- fixed(1); label("Q Na (not stated)") # calcNomParams.R line 600: 1
-    Q_Na_store <- fixed(0.0243); label("Q Na store (not stated)") # calcNomParams.R line 601: 0.0243; 'fit to Schmidlin, Molstrom, and Dapa'
+    map_rsna_scale <- fixed(0.8082); label("MAP rsna scale (unitless)") # calcNomParams.R line 595: 0.8082; 'Fit to Schmidlin and Molstrom RSE 16.2%'
+    q_na <- fixed(1); label("Q Na (not stated)") # calcNomParams.R line 600: 1
+    q_na_store <- fixed(0.0243); label("Q Na store (not stated)") # calcNomParams.R line 601: 0.0243; 'fit to Schmidlin, Molstrom, and Dapa'
     max_stored_sodium <- fixed(500); label("max stored sodium (mmol)") # calcNomParams.R line 603: 500; 'mmol'
-    Na_controller_gain <- fixed(0.05); label("Na controller gain (unitless)") # calcNomParams.R line 606: 0.05
+    na_controller_gain <- fixed(0.05); label("Na controller gain (unitless)") # calcNomParams.R line 606: 0.05
     Kp_VP <- fixed(3.4748); label("Kp VP (unitless)") # calcNomParams.R line 607: 3.4748; 'Fit to Schmidlin and Molstrom RSE 11.9%'
-    Ki_VP <- fixed(0.0076); label("Ki VP (unitless)") # calcNomParams.R line 608: 0.0076; 'Fit to Schmidlin and Molstrom RSE 85.1%'
+    ki_vp <- fixed(0.0076); label("Ki VP (unitless)") # calcNomParams.R line 608: 0.0076; 'Fit to Schmidlin and Molstrom RSE 85.1%'
     nominal_vasopressin_conc <- fixed(4); label("nominal vasopressin conc (not stated)") # calcNomParams.R line 612: 4
     water_intake_vasopressin_scale <- fixed(0.25); label("water intake vasopressin scale (unitless)") # calcNomParams.R line 613: 0.25
     water_intake_vasopressin_slope <- fixed(-0.5); label("water intake vasopressin slope (unitless)") # calcNomParams.R line 614: -0.5
     vasopressin_perm_scale <- fixed(1.121); label("vasopressin perm scale (unitless)") # calcNomParams.R line 616: 1.121; 'Fit to Schmidlin, Molstrom, and DAPA, RSE = 2.67%  (if estimated greater than 1, need to check equation at extremes)'
     right_atrial_pressure_vasopressin_slope <- fixed(0.633); label("right atrial pressure vasopressin slope (unitless)") # calcNomParams.R line 617: 0.633; 'Fit to Schmidlin and Molstrom RSE 41.8%'
-    S_tubulo_glomerular_feedback <- fixed(0.7); label("S tubulo glomerular feedback (unitless)") # calcNomParams.R line 625: 0.7
-    F_md_scale_tubulo_glomerular_feedback <- fixed(6); label("F md scale tubulo glomerular feedback (unitless)") # calcNomParams.R line 626: 6
-    MD_Na_concentration_setpoint <- fixed(63.094); label("MD Na concentration setpoint (unitless)") # calcNomParams.R line 627: 63.094; 'should be set after running to equilibrium'
-    md_renin_A <- fixed(1); label("md renin A (not stated)") # calcNomParams.R line 632: 1
+    s_tubulo_glomerular_feedback <- fixed(0.7); label("S tubulo glomerular feedback (unitless)") # calcNomParams.R line 625: 0.7
+    f_md_scale_tubulo_glomerular_feedback <- fixed(6); label("F md scale tubulo glomerular feedback (unitless)") # calcNomParams.R line 626: 6
+    md_na_concentration_setpoint <- fixed(63.094); label("MD Na concentration setpoint (unitless)") # calcNomParams.R line 627: 63.094; 'should be set after running to equilibrium'
+    md_renin_a <- fixed(1); label("md renin A (not stated)") # calcNomParams.R line 632: 1
     md_renin_tau <- fixed(2.79); label("md renin tau (not stated)") # calcNomParams.R line 633: 2.79; 'Fit to Schmidlin and Molstrom RSE 50.6%, this estimated value very consistent with values used for simulated other studies'
     renin_hyperactivity <- fixed(1); label("renin hyperactivity (not stated)") # calcNomParams.R line 634: 1
     preaff_signal_nonlin_slope <- fixed(1.0792); label("preaff signal nonlin slope (unitless)") # calcNomParams.R line 642: 1.0792
@@ -1222,123 +1222,123 @@ Yu_2024_endothelin1_qsp <- function() {
     eff_signal_nonlin_scale <- fixed(1.1147); label("eff signal nonlin scale (unitless)") # calcNomParams.R line 646: 1.1147
     aff_signal_nonlin_slope <- fixed(1.5); label("aff signal nonlin slope (unitless)") # calcNomParams.R line 648: 1.5
     aff_signal_nonlin_scale <- fixed(2.966); label("aff signal nonlin scale (unitless)") # calcNomParams.R line 649: 2.966
-    AngI_half_life <- fixed(0.008333); label("AngI half life (not stated)") # calcNomParams.R line 660: 0.008333
-    AngII_half_life <- fixed(0.011); label("AngII half life (not stated)") # calcNomParams.R line 661: 0.011
-    AT1_bound_AngII_half_life <- fixed(0.2); label("AT1 bound AngII half life (not stated)") # calcNomParams.R line 662: 0.2
-    AT1_PRC_slope <- fixed(-0.9); label("AT1 PRC slope (unitless)") # calcNomParams.R line 663: -0.9
-    AT1_PRC_yint <- fixed(0); label("AT1 PRC yint (not stated)") # calcNomParams.R line 664: 0
-    AT2_bound_AngII_half_life <- fixed(0.2); label("AT2 bound AngII half life (not stated)") # calcNomParams.R line 665: 0.2
+    angi_half_life <- fixed(0.008333); label("AngI half life (not stated)") # calcNomParams.R line 660: 0.008333
+    angii_half_life <- fixed(0.011); label("AngII half life (not stated)") # calcNomParams.R line 661: 0.011
+    at1_bound_angii_half_life <- fixed(0.2); label("AT1 bound AngII half life (not stated)") # calcNomParams.R line 662: 0.2
+    at1_prc_slope <- fixed(-0.9); label("AT1 PRC slope (unitless)") # calcNomParams.R line 663: -0.9
+    at1_prc_yint <- fixed(0); label("AT1 PRC yint (not stated)") # calcNomParams.R line 664: 0
+    at2_bound_angii_half_life <- fixed(0.2); label("AT2 bound AngII half life (not stated)") # calcNomParams.R line 665: 0.2
     concentration_to_renin_activity_conversion_plasma <- fixed(61); label("concentration to renin activity conversion plasma (unitless)") # calcNomParams.R line 666: 61
-    nominal_ACE_activity <- fixed(48.9); label("nominal ACE activity (not stated)") # calcNomParams.R line 668: 48.9
-    nominal_AT1_receptor_binding_rate <- fixed(12.1); label("nominal AT1 receptor binding rate (not stated)") # calcNomParams.R line 669: 12.1
-    nominal_AT2_receptor_binding_rate <- fixed(4); label("nominal AT2 receptor binding rate (not stated)") # calcNomParams.R line 670: 4
+    nominal_ace_activity <- fixed(48.9); label("nominal ACE activity (not stated)") # calcNomParams.R line 668: 48.9
+    nominal_at1_receptor_binding_rate <- fixed(12.1); label("nominal AT1 receptor binding rate (not stated)") # calcNomParams.R line 669: 12.1
+    nominal_at2_receptor_binding_rate <- fixed(4); label("nominal AT2 receptor binding rate (not stated)") # calcNomParams.R line 670: 4
     nominal_chymase_activity <- fixed(1.25); label("nominal chymase activity (not stated)") # calcNomParams.R line 671: 1.25
-    nominal_equilibrium_AT1_bound_AngII <- fixed(16.6315288606173); label("nominal equilibrium AT1 bound AngII (not stated)") # calcNomParams.R line 672: 16.6315288606173
-    nominal_equilibrium_PRC <- fixed(16.4); label("nominal equilibrium PRC (not stated)") # calcNomParams.R line 673: 16.4
+    nominal_equilibrium_at1_bound_angii <- fixed(16.6315288606173); label("nominal equilibrium AT1 bound AngII (not stated)") # calcNomParams.R line 672: 16.6315288606173
+    nominal_equilibrium_prc <- fixed(16.4); label("nominal equilibrium PRC (not stated)") # calcNomParams.R line 673: 16.4
     renin_half_life <- fixed(0.1733); label("renin half life (not stated)") # calcNomParams.R line 674: 0.1733
-    C_aldo_secretion <- fixed(1000); label("C aldo secretion (not stated)") # calcNomParams.R line 677: 1000
-    C_P_bowmans <- fixed(1000); label("C P bowmans (not stated)") # calcNomParams.R line 679: 1000
-    C_P_oncotic <- fixed(1000); label("C P oncotic (not stated)") # calcNomParams.R line 680: 1000
-    C_rbf <- fixed(1000); label("C rbf (not stated)") # calcNomParams.R line 681: 1000
-    C_pt_water <- fixed(1000); label("C pt water (not stated)") # calcNomParams.R line 682: 1000
-    C_rsna <- fixed(0.000954992586021436); label("C rsna (not stated)") # calcNomParams.R line 683: 10^(-3.02); 'Exponent Fit to Schmidlin and Molstrom, RSE = 9.38%'
-    C_rsna2 <- fixed(0); label("C rsna2 (not stated)") # calcNomParams.R line 684: 0; 'Exponent; Fit to Schmidlin and Molstrom, RSE = 15.4%'
-    C_tgf_reset <- fixed(0); label("C tgf reset (not stated)") # calcNomParams.R line 686: 0
-    C_cardiac_output_delayed <- fixed(0.001); label("C cardiac output delayed (not stated)") # calcNomParams.R line 687: 0.001
-    C_co_error <- fixed(1e-05); label("C co error (not stated)") # calcNomParams.R line 688: 1e-05
-    C_vasopressin_delay <- fixed(0.01); label("C vasopressin delay (not stated)") # calcNomParams.R line 689: 0.01
-    C_md_flow <- fixed(0.0423); label("C md flow (not stated)") # calcNomParams.R line 691: 0.0423; 'Time delay between MD sodium flow and renin secretion'
-    C_rihp <- fixed(0.00114815362149688); label("C rihp (not stated)") # calcNomParams.R line 692: 10^(-2.94); 'Exponent fit to Schmidlin and Molstrom, RSE = 3.23%; time delay between peritubular pressure and RIHP'
-    C_tgf <- fixed(1); label("C tgf (not stated)") # calcNomParams.R line 693: 1
-    C_Na_error <- fixed(0.1); label("C Na error (not stated)") # calcNomParams.R line 694: 0.1
-    C_map_delay <- fixed(100); label("C map delay (not stated)") # calcNomParams.R line 697: 100
-    C_rap <- fixed(0.1); label("C rap (not stated)") # calcNomParams.R line 698: 0.1; 'right atrial pressure delay'
-    C_anp <- fixed(100); label("C anp (not stated)") # calcNomParams.R line 699: 100
-    HCTZ_effect_on_DT_Na_reabs <- fixed(1); label("HCTZ effect on DT Na reabs (not stated)") # calcNomParams.R line 703: 1
-    HCTZ_effect_on_renin_secretion <- fixed(1); label("HCTZ effect on renin secretion (not stated)") # calcNomParams.R line 704: 1
-    CCB_effect_on_preafferent_resistance <- fixed(1); label("CCB effect on preafferent resistance (not stated)") # calcNomParams.R line 706: 1
-    CCB_effect_on_afferent_resistance <- fixed(1); label("CCB effect on afferent resistance (not stated)") # calcNomParams.R line 707: 1
-    CCB_effect_on_efferent_resistance <- fixed(1); label("CCB effect on efferent resistance (not stated)") # calcNomParams.R line 708: 1
-    MR_antagonist_effect_on_aldo_MR <- fixed(1); label("MR antagonist effect on aldo MR (not stated)") # calcNomParams.R line 709: 1
+    c_aldo_secretion <- fixed(1000); label("C aldo secretion (not stated)") # calcNomParams.R line 677: 1000
+    c_p_bowmans <- fixed(1000); label("C P bowmans (not stated)") # calcNomParams.R line 679: 1000
+    c_p_oncotic <- fixed(1000); label("C P oncotic (not stated)") # calcNomParams.R line 680: 1000
+    c_rbf <- fixed(1000); label("C rbf (not stated)") # calcNomParams.R line 681: 1000
+    c_pt_water <- fixed(1000); label("C pt water (not stated)") # calcNomParams.R line 682: 1000
+    c_rsna <- fixed(0.000954992586021436); label("C rsna (not stated)") # calcNomParams.R line 683: 10^(-3.02); 'Exponent Fit to Schmidlin and Molstrom, RSE = 9.38%'
+    c_rsna2 <- fixed(0); label("C rsna2 (not stated)") # calcNomParams.R line 684: 0; 'Exponent; Fit to Schmidlin and Molstrom, RSE = 15.4%'
+    c_tgf_reset <- fixed(0); label("C tgf reset (not stated)") # calcNomParams.R line 686: 0
+    c_cardiac_output_delayed <- fixed(0.001); label("C cardiac output delayed (not stated)") # calcNomParams.R line 687: 0.001
+    c_co_error <- fixed(1e-05); label("C co error (not stated)") # calcNomParams.R line 688: 1e-05
+    c_vasopressin_delay <- fixed(0.01); label("C vasopressin delay (not stated)") # calcNomParams.R line 689: 0.01
+    c_md_flow <- fixed(0.0423); label("C md flow (not stated)") # calcNomParams.R line 691: 0.0423; 'Time delay between MD sodium flow and renin secretion'
+    c_rihp <- fixed(0.00114815362149688); label("C rihp (not stated)") # calcNomParams.R line 692: 10^(-2.94); 'Exponent fit to Schmidlin and Molstrom, RSE = 3.23%; time delay between peritubular pressure and RIHP'
+    c_tgf <- fixed(1); label("C tgf (not stated)") # calcNomParams.R line 693: 1
+    c_na_error <- fixed(0.1); label("C Na error (not stated)") # calcNomParams.R line 694: 0.1
+    c_map_delay <- fixed(100); label("C map delay (not stated)") # calcNomParams.R line 697: 100
+    c_rap <- fixed(0.1); label("C rap (not stated)") # calcNomParams.R line 698: 0.1; 'right atrial pressure delay'
+    c_anp <- fixed(100); label("C anp (not stated)") # calcNomParams.R line 699: 100
+    hctz_effect_on_dt_na_reabs <- fixed(1); label("HCTZ effect on DT Na reabs (not stated)") # calcNomParams.R line 703: 1
+    hctz_effect_on_renin_secretion <- fixed(1); label("HCTZ effect on renin secretion (not stated)") # calcNomParams.R line 704: 1
+    ccb_effect_on_preafferent_resistance <- fixed(1); label("CCB effect on preafferent resistance (not stated)") # calcNomParams.R line 706: 1
+    ccb_effect_on_afferent_resistance <- fixed(1); label("CCB effect on afferent resistance (not stated)") # calcNomParams.R line 707: 1
+    ccb_effect_on_efferent_resistance <- fixed(1); label("CCB effect on efferent resistance (not stated)") # calcNomParams.R line 708: 1
+    mr_antagonist_effect_on_aldo_mr <- fixed(1); label("MR antagonist effect on aldo MR (not stated)") # calcNomParams.R line 709: 1
     tissue_autoreg_scale <- fixed(0.1); label("tissue autoreg scale (unitless)") # calcNomParams.R line 717: 0.1; 'Fit to Schmidlin RSE 4.9%'
     Kp_CO <- fixed(0.1); label("Kp CO (unitless)") # calcNomParams.R line 718: 0.1
-    Ki_CO <- fixed(1.138); label("Ki CO (unitless)") # calcNomParams.R line 719: 1.138; 'Fit to Schmidlin RSE 24.6%'
+    ki_co <- fixed(1.138); label("Ki CO (unitless)") # calcNomParams.R line 719: 1.138; 'Fit to Schmidlin RSE 24.6%'
     vascular_responsiveness_scale <- fixed(1); label("vascular responsiveness scale (unitless)") # calcNomParams.R line 721: 1
     gp_autoreg_scale <- fixed(0); label("gp autoreg scale (unitless)") # calcNomParams.R line 726: 0
     preaff_autoreg_scale <- fixed(0); label("preaff autoreg scale (unitless)") # calcNomParams.R line 727: 0
     myogenic_steepness <- fixed(2); label("myogenic steepness (unitless)") # calcNomParams.R line 728: 2
-    RBF_autoreg_scale <- fixed(0); label("RBF autoreg scale (unitless)") # calcNomParams.R line 730: 0
-    RBF_autoreg_steepness <- fixed(0.001); label("RBF autoreg steepness (unitless)") # calcNomParams.R line 731: 0.001
-    RBF_efferent_autoreg_start <- fixed(0.5); label("RBF efferent autoreg start (L/min)") # calcNomParams.R line 732: 0.5; 'L/min'
-    RBF_autoreg_scale_eff <- fixed(0); label("RBF autoreg scale eff (unitless)") # calcNomParams.R line 733: 0
-    RBF_efferent_autoreg_steepness <- fixed(0.001); label("RBF efferent autoreg steepness (unitless)") # calcNomParams.R line 734: 0.001
-    pressure_natriuresis_PT_scale <- fixed(0.05924); label("pressure natriuresis PT scale (unitless)") # calcNomParams.R line 746: 0.2962/5; 'Fit to Schmidlin, Molstrom, and DAPA RSE 27.2%'
-    pressure_natriuresis_PT_slope <- fixed(1); label("pressure natriuresis PT slope (unitless)") # calcNomParams.R line 747: 1
-    pressure_natriuresis_LoH_scale <- fixed(0); label("pressure natriuresis LoH scale (unitless)") # calcNomParams.R line 749: 0
-    pressure_natriuresis_LoH_slope <- fixed(1); label("pressure natriuresis LoH slope (unitless)") # calcNomParams.R line 750: 1
-    pressure_natriuresis_DCT_scale <- fixed(0); label("pressure natriuresis DCT scale (unitless)") # calcNomParams.R line 752: 0
-    pressure_natriuresis_DCT_slope <- fixed(1); label("pressure natriuresis DCT slope (unitless)") # calcNomParams.R line 753: 1
+    rbf_autoreg_scale <- fixed(0); label("RBF autoreg scale (unitless)") # calcNomParams.R line 730: 0
+    rbf_autoreg_steepness <- fixed(0.001); label("RBF autoreg steepness (unitless)") # calcNomParams.R line 731: 0.001
+    rbf_efferent_autoreg_start <- fixed(0.5); label("RBF efferent autoreg start (L/min)") # calcNomParams.R line 732: 0.5; 'L/min'
+    rbf_autoreg_scale_eff <- fixed(0); label("RBF autoreg scale eff (unitless)") # calcNomParams.R line 733: 0
+    rbf_efferent_autoreg_steepness <- fixed(0.001); label("RBF efferent autoreg steepness (unitless)") # calcNomParams.R line 734: 0.001
+    pressure_natriuresis_pt_scale <- fixed(0.05924); label("pressure natriuresis PT scale (unitless)") # calcNomParams.R line 746: 0.2962/5; 'Fit to Schmidlin, Molstrom, and DAPA RSE 27.2%'
+    pressure_natriuresis_pt_slope <- fixed(1); label("pressure natriuresis PT slope (unitless)") # calcNomParams.R line 747: 1
+    pressure_natriuresis_loh_scale <- fixed(0); label("pressure natriuresis LoH scale (unitless)") # calcNomParams.R line 749: 0
+    pressure_natriuresis_loh_slope <- fixed(1); label("pressure natriuresis LoH slope (unitless)") # calcNomParams.R line 750: 1
+    pressure_natriuresis_dct_scale <- fixed(0); label("pressure natriuresis DCT scale (unitless)") # calcNomParams.R line 752: 0
+    pressure_natriuresis_dct_slope <- fixed(1); label("pressure natriuresis DCT slope (unitless)") # calcNomParams.R line 753: 1
     max_cd_reabs_rate <- fixed(0.995); label("max cd reabs rate (not stated)") # calcNomParams.R line 755: 0.995
-    pressure_natriuresis_CD_scale <- fixed(0.2962); label("pressure natriuresis CD scale (unitless)") # calcNomParams.R line 756: 0.2962; 'Fit to Schmidlin, Molstrom, and DAPA RSE 4.88%'
-    pressure_natriuresis_CD_slope <- fixed(1); label("pressure natriuresis CD slope (unitless)") # calcNomParams.R line 757: 1
+    pressure_natriuresis_cd_scale <- fixed(0.2962); label("pressure natriuresis CD scale (unitless)") # calcNomParams.R line 756: 0.2962; 'Fit to Schmidlin, Molstrom, and DAPA RSE 4.88%'
+    pressure_natriuresis_cd_slope <- fixed(1); label("pressure natriuresis CD slope (unitless)") # calcNomParams.R line 757: 1
     rbf_natriuresis_setpoint <- fixed(0.5); label("rbf natriuresis setpoint (L/min)") # calcNomParams.R line 759: 0.5; 'L/min'
-    RBF_PT_scale <- fixed(0); label("RBF PT scale (unitless)") # calcNomParams.R line 760: 0
-    RBF_PT_slope <- fixed(1); label("RBF PT slope (unitless)") # calcNomParams.R line 761: 1
-    RBF_CD_scale <- fixed(0); label("RBF CD scale (unitless)") # calcNomParams.R line 762: 0
-    RBF_CD_slope <- fixed(1); label("RBF CD slope (unitless)") # calcNomParams.R line 763: 1
+    rbf_pt_scale <- fixed(0); label("RBF PT scale (unitless)") # calcNomParams.R line 760: 0
+    rbf_pt_slope <- fixed(1); label("RBF PT slope (unitless)") # calcNomParams.R line 761: 1
+    rbf_cd_scale <- fixed(0); label("RBF CD scale (unitless)") # calcNomParams.R line 762: 0
+    rbf_cd_slope <- fixed(1); label("RBF CD slope (unitless)") # calcNomParams.R line 763: 1
     maximal_glom_surface_area_increase <- fixed(0.25); label("maximal glom surface area increase (not stated)") # calcNomParams.R line 767: 0.25
-    T_glomerular_pressure_increases_Kf <- fixed(2000); label("T glomerular pressure increases Kf (not stated)") # calcNomParams.R line 768: 2000
+    t_glomerular_pressure_increases_kf <- fixed(2000); label("T glomerular pressure increases Kf (not stated)") # calcNomParams.R line 768: 2000
     glomerular_pressure_increment <- fixed(2); label("glomerular pressure increment (not stated)") # calcNomParams.R line 769: 2
 
     # Proteinuria
-    Emax_seiving <- fixed(4); label("Emax seiving (unitless)") # calcNomParams.R line 783: 4
-    Gamma_seiving <- fixed(3); label("Gamma seiving (not stated)") # calcNomParams.R line 784: 3
-    Km_seiving <- fixed(25); label("Km seiving (not stated)") # calcNomParams.R line 785: 25
+    emax_seiving <- fixed(4); label("Emax seiving (unitless)") # calcNomParams.R line 783: 4
+    gamma_seiving <- fixed(3); label("Gamma seiving (not stated)") # calcNomParams.R line 784: 3
+    km_seiving <- fixed(25); label("Km seiving (not stated)") # calcNomParams.R line 785: 25
     nom_albumin_excretion_rate <- fixed(3.5e-09); label("nom albumin excretion rate (not stated)") # calcNomParams.R line 787: 3.5e-09
-    SN_albumin_reabsorptive_capacity <- fixed(1.4e-06); label("SN albumin reabsorptive capacity (mg/min)") # calcNomParams.R line 788: 1.4e-06; 'mg/min/tubule'
+    sn_albumin_reabsorptive_capacity <- fixed(1.4e-06); label("SN albumin reabsorptive capacity (mg/min)") # calcNomParams.R line 788: 1.4e-06; 'mg/min/tubule'
     c_albumin <- fixed(0.0231); label("c albumin (not stated)") # calcNomParams.R line 789: 0.0231; 'min/nl, from Dean and Lazzara'
     seiving_inf <- fixed(0.000425); label("seiving inf (not stated)") # calcNomParams.R line 790: 0.000425; 'from Dean and Lazarra, calculated for seiving coeff =0.00062 when SNGFR = 50 nl/min'
-    nom_GP_seiving_damage <- fixed(62.5); label("nom GP seiving damage (not stated)") # calcNomParams.R line 791: 62.5
-    IgA_on <- fixed(0); label("IgA on (unitless)") # calcNomParams.R line 800: 0
-    FSGS_on <- fixed(0); label("FSGS on (unitless)") # calcNomParams.R line 801: 0
-    T_age_fibrosis <- fixed(1e+16); label("T age fibrosis (not stated)") # calcNomParams.R line 804: 1e+16
-    T_age_sclerosis <- fixed(1e+16); label("T age sclerosis (not stated)") # calcNomParams.R line 805: 1e+16
-    T_albumin_fibrosis <- fixed(1e+15); label("T albumin fibrosis (not stated)") # calcNomParams.R line 806: 1e+15
-    T_pressure_glomerulosclerosis <- fixed(1e+15); label("T pressure glomerulosclerosis (not stated)") # calcNomParams.R line 807: 1e+15
-    T_IgA_sclerosis <- fixed(1e+15); label("T IgA sclerosis (not stated)") # calcNomParams.R line 808: 1e+15
-    T_IgA_seiving <- fixed(1e+20); label("T IgA seiving (not stated)") # calcNomParams.R line 809: 1e+20
-    T_FSGS_sclerosis <- fixed(1e+15); label("T FSGS sclerosis (not stated)") # calcNomParams.R line 810: 1e+15
-    T_FSGS_nephronloss <- fixed(1e+15); label("T FSGS nephronloss (not stated)") # calcNomParams.R line 811: 1e+15
-    T_FSGS_seiving <- fixed(1e+20); label("T FSGS seiving (not stated)") # calcNomParams.R line 812: 1e+20
-    T_PT_overload_fibrosis <- fixed(1e+15); label("T PT overload fibrosis (not stated)") # calcNomParams.R line 813: 1e+15
-    PT_overload_threshold <- fixed(1.2); label("PT overload threshold (not stated)") # calcNomParams.R line 816: 1.2
+    nom_gp_seiving_damage <- fixed(62.5); label("nom GP seiving damage (not stated)") # calcNomParams.R line 791: 62.5
+    iga_on <- fixed(0); label("IgA on (unitless)") # calcNomParams.R line 800: 0
+    fsgs_on <- fixed(0); label("FSGS on (unitless)") # calcNomParams.R line 801: 0
+    t_age_fibrosis <- fixed(1e+16); label("T age fibrosis (not stated)") # calcNomParams.R line 804: 1e+16
+    t_age_sclerosis <- fixed(1e+16); label("T age sclerosis (not stated)") # calcNomParams.R line 805: 1e+16
+    t_albumin_fibrosis <- fixed(1e+15); label("T albumin fibrosis (not stated)") # calcNomParams.R line 806: 1e+15
+    t_pressure_glomerulosclerosis <- fixed(1e+15); label("T pressure glomerulosclerosis (not stated)") # calcNomParams.R line 807: 1e+15
+    t_iga_sclerosis <- fixed(1e+15); label("T IgA sclerosis (not stated)") # calcNomParams.R line 808: 1e+15
+    t_iga_seiving <- fixed(1e+20); label("T IgA seiving (not stated)") # calcNomParams.R line 809: 1e+20
+    t_fsgs_sclerosis <- fixed(1e+15); label("T FSGS sclerosis (not stated)") # calcNomParams.R line 810: 1e+15
+    t_fsgs_nephronloss <- fixed(1e+15); label("T FSGS nephronloss (not stated)") # calcNomParams.R line 811: 1e+15
+    t_fsgs_seiving <- fixed(1e+20); label("T FSGS seiving (not stated)") # calcNomParams.R line 812: 1e+20
+    t_pt_overload_fibrosis <- fixed(1e+15); label("T PT overload fibrosis (not stated)") # calcNomParams.R line 813: 1e+15
+    pt_overload_threshold <- fixed(1.2); label("PT overload threshold (not stated)") # calcNomParams.R line 816: 1.2
     excess_flow_pt_scale <- fixed(0); label("excess flow pt scale (unitless)") # calcNomParams.R line 817: 0; 'no effect if set to zero'
-    max_s1_Na_reabs <- fixed(7.5e-06); label("max s1 Na reabs (not stated)") # calcNomParams.R line 819: 7.5e-06
-    CD_Na_reabs_threshold <- fixed(2.5e-07); label("CD Na reabs threshold (not stated)") # calcNomParams.R line 820: 2.5e-07
-    nom_water_in_CD <- fixed(6.38e-09); label("nom water in CD (not stated)") # calcNomParams.R line 821: 6.38e-09
-    CD_PN_loss_rate <- fixed(0); label("CD PN loss rate (not stated)") # calcNomParams.R line 825: 0
+    max_s1_na_reabs <- fixed(7.5e-06); label("max s1 Na reabs (not stated)") # calcNomParams.R line 819: 7.5e-06
+    cd_na_reabs_threshold <- fixed(2.5e-07); label("CD Na reabs threshold (not stated)") # calcNomParams.R line 820: 2.5e-07
+    nom_water_in_cd <- fixed(6.38e-09); label("nom water in CD (not stated)") # calcNomParams.R line 821: 6.38e-09
+    cd_pn_loss_rate <- fixed(0); label("CD PN loss rate (not stated)") # calcNomParams.R line 825: 0
     fix_ren_venous_pressure <- fixed(0); label("fix ren venous pressure (not stated)") # calcNomParams.R line 828: 0
     beta_tf_nl <- fixed(0); label("beta tf nl (not stated)") # calcNomParams.R line 831: 0
     beta_gs_gl <- fixed(1); label("beta gs gl (not stated)") # calcNomParams.R line 832: 1
-    BB_effect_on_RSNA <- fixed(1); label("BB effect on RSNA (not stated)") # calcNomParams.R line 836: 1
+    bb_effect_on_rsna <- fixed(1); label("BB effect on RSNA (not stated)") # calcNomParams.R line 836: 1
     loop_diuretic_effect <- fixed(1); label("loop diuretic effect (unitless)") # calcNomParams.R line 839: 1
-    SGLT2_inhibition <- fixed(1); label("SGLT2 inhibition (not stated)") # calcNomParams.R line 841: 1
-    SGLT1_inhibition <- fixed(1); label("SGLT1 inhibition (not stated)") # calcNomParams.R line 842: 1
-    C_sglt2_delay <- fixed(0.01); label("C sglt2 delay (not stated)") # calcNomParams.R line 843: 0.01
-    C_sglt2i_glucose_delay <- fixed(0.000234422881531992); label("C sglt2i glucose delay (not stated)") # calcNomParams.R line 844: 10^(-3.63)
-    C_ruge <- fixed(0.003); label("C ruge (not stated)") # calcNomParams.R line 845: 0.003
-    Anhe3 <- fixed(0.1); label("Anhe3 (not stated)") # calcNomParams.R line 846: 0.1
-    Emax_SGLT2i_glucose <- fixed(0.15); label("Emax SGLT2i glucose (unitless)") # calcNomParams.R line 849: 0.15
-    Ka_Na <- fixed(0); label("Ka Na (not stated)") # calcNomParams.R line 853: 0
-    Ka_water <- fixed(0); label("Ka water (not stated)") # calcNomParams.R line 854: 0
+    sglt2_inhibition <- fixed(1); label("SGLT2 inhibition (not stated)") # calcNomParams.R line 841: 1
+    sglt1_inhibition <- fixed(1); label("SGLT1 inhibition (not stated)") # calcNomParams.R line 842: 1
+    c_sglt2_delay <- fixed(0.01); label("C sglt2 delay (not stated)") # calcNomParams.R line 843: 0.01
+    c_sglt2i_glucose_delay <- fixed(0.000234422881531992); label("C sglt2i glucose delay (not stated)") # calcNomParams.R line 844: 10^(-3.63)
+    c_ruge <- fixed(0.003); label("C ruge (not stated)") # calcNomParams.R line 845: 0.003
+    anhe3 <- fixed(0.1); label("Anhe3 (not stated)") # calcNomParams.R line 846: 0.1
+    emax_sglt2i_glucose <- fixed(0.15); label("Emax SGLT2i glucose (unitless)") # calcNomParams.R line 849: 0.15
+    ka_na <- fixed(0); label("Ka Na (not stated)") # calcNomParams.R line 853: 0
+    ka_water <- fixed(0); label("Ka water (not stated)") # calcNomParams.R line 854: 0
 
     # Bohm study - ETA and ETB antagonists
-    Kout_ET1_ETA <- fixed(1); label("Kout ET1 ETA (not stated)") # calcNomParams.R line 864: 1
-    Kin_ET1_ETA <- fixed(1); label("Kin ET1 ETA (not stated)") # calcNomParams.R line 865: derived, Kout_ET1_ETA
-    Kout_ET1_ETB <- fixed(0.09); label("Kout ET1 ETB (not stated)") # calcNomParams.R line 867: 0.09
-    Kin_ET1_ETB <- fixed(0.09); label("Kin ET1 ETB (not stated)") # calcNomParams.R line 868: derived, Kout_ET1_ETB
-    Kout_ET1_ETB_peri <- fixed(1); label("Kout ET1 ETB peri (not stated)") # calcNomParams.R line 870: 1
-    Kin_ET1_ETB_peri <- fixed(1); label("Kin ET1 ETB peri (not stated)") # calcNomParams.R line 871: derived, Kout_ET1_ETB_peri
+    kout_et1_eta <- fixed(1); label("Kout ET1 ETA (not stated)") # calcNomParams.R line 864: 1
+    kin_et1_eta <- fixed(1); label("Kin ET1 ETA (not stated)") # calcNomParams.R line 865: derived, Kout_ET1_ETA
+    kout_et1_etb <- fixed(0.09); label("Kout ET1 ETB (not stated)") # calcNomParams.R line 867: 0.09
+    kin_et1_etb <- fixed(0.09); label("Kin ET1 ETB (not stated)") # calcNomParams.R line 868: derived, Kout_ET1_ETB
+    kout_et1_etb_peri <- fixed(1); label("Kout ET1 ETB peri (not stated)") # calcNomParams.R line 870: 1
+    kin_et1_etb_peri <- fixed(1); label("Kin ET1 ETB peri (not stated)") # calcNomParams.R line 871: derived, Kout_ET1_ETB_peri
   })
   model({
     # Initial conditions (getInits.R); the system is run to equilibrium before use
@@ -1348,26 +1348,26 @@ Yu_2024_endothelin1_qsp <- function() {
     AT2_bound_AngII(0) <- 5.5
     plasma_renin_concentration(0) <- 17.845
     blood_volume_L(0) <- blood_volume_nom
-    interstitial_fluid_volume(0) <- IF_nom
-    intracellular_fluid_volume(0) <- IC_nom
-    sodium_amount(0) <- blood_volume_nom * ref_Na_concentration
-    IF_sodium_amount(0) <- IF_nom * ref_Na_concentration
+    interstitial_fluid_volume(0) <- if_nom
+    intracellular_fluid_volume(0) <- ic_nom
+    sodium_amount(0) <- blood_volume_nom * ref_na_concentration
+    IF_sodium_amount(0) <- if_nom * ref_na_concentration
     tubulo_glomerular_feedback_effect(0) <- 1
     normalized_aldosterone_level(0) <- 1
     preafferent_pressure_autoreg_signal(0) <- 1
     glomerular_pressure_autoreg_signal(0) <- 1
     F_out_dt_delay(0) <- 5e-12
-    cardiac_output_delayed(0) <- CO_nom
+    cardiac_output_delayed(0) <- co_nom
     MAP_delayed(0) <- nominal_map_setpoint
     MAP_setpoint(0) <- nominal_map_setpoint
     RAP_setpoint(0) <- nom_right_atrial_pressure
     normalized_vasopressin_concentration_delayed(0) <- 1
-    F0_TGF(0) <- nom_LoH_Na_outflow
-    P_bowmans(0) <- Pc_pt_s1_mmHg
+    F0_TGF(0) <- nom_loh_na_outflow
+    P_bowmans(0) <- pc_pt_s1_mmhg
     oncotic_pressure_difference(0) <- nom_oncotic_pressure_difference
-    renal_blood_flow_L_min_delayed(0) <- nom_renal_blood_flow_L_min
-    renal_interstitial_hydrostatic_pressure(0) <- RIHP0
-    SN_macula_densa_Na_flow_delayed(0) <- nom_LoH_Na_outflow/baseline_nephrons
+    renal_blood_flow_L_min_delayed(0) <- nom_renal_blood_flow_l_min
+    renal_interstitial_hydrostatic_pressure(0) <- rihp0
+    SN_macula_densa_Na_flow_delayed(0) <- nom_loh_na_outflow/baseline_nephrons
     rsna_delayed(0) <- 1
     rsna_delayed2(0) <- 1
     water_out_s1_delayed(0) <- 3e-08
@@ -1375,15 +1375,15 @@ Yu_2024_endothelin1_qsp <- function() {
     water_out_s3_delayed(0) <- 1.2e-08
     serum_creatinine(0) <- equilibrium_serum_creatinine * blood_volume_nom
     SGLT2_inhibition_delayed(0) <- 1
-    SGLT2_glucose_reabsorption_delayed(0) <- nom_SGLT2_glucose_reabsorption
+    SGLT2_glucose_reabsorption_delayed(0) <- nom_sglt2_glucose_reabsorption
     SGLT2_inhibition_glucose_effect_delayed(0) <- 1
     peritubular_oxygen(0) <- peritubular_oxygen0
-    RISF(0) <- RISF_nom
+    RISF(0) <- risf_nom
     right_atrial_pressure_delayed(0) <- nom_right_atrial_pressure
-    ANP_delayed(0) <- nom_ANP
-    BigET_amt(0) <- BigET0 * V_bigET
-    ET1_total_peri_amt(0) <- ET1_total_peri0 * V_peri
-    ET1_total_cent_amt(0) <- ET1_total_cent0 * V_cent
+    ANP_delayed(0) <- nom_anp
+    BigET_amt(0) <- biget0 * v_biget
+    ET1_total_peri_amt(0) <- et1_total_peri0 * v_peri
+    ET1_total_cent_amt(0) <- et1_total_cent0 * v_cent
     R_ET1_ETB_effect_on_aff(0) <- 1
     R_ET1_ETB_effect_on_eff(0) <- 1
     R_ET1_ETA_effect_on_aff(0) <- 1
@@ -1406,54 +1406,54 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Endothelin Kinetics ################################
 
-      BigET <- BigET_amt/V_bigET
-      ET1_total_peri <- ET1_total_peri_amt/V_peri
-      ET1_total_cent <- ET1_total_cent_amt/V_cent
-      ET1_total_peri_labeled <-ET1_total_peri_labeled_amt/V_peri
-      ET1_total_cent_labeled <- ET1_total_cent_labeled_amt/V_cent
+      BigET <- BigET_amt/v_biget
+      ET1_total_peri <- ET1_total_peri_amt/v_peri
+      ET1_total_cent <- ET1_total_cent_amt/v_cent
+      ET1_total_peri_labeled <-ET1_total_peri_labeled_amt/v_peri
+      ET1_total_cent_labeled <- ET1_total_cent_labeled_amt/v_cent
 
     # ETA and ETB Inhibitor Effects
-    if (ETA_ramp == 1) {
-      ETA_inhibitor_effect <- min(ETA_inhibition, ETA_inhibition*time/ETA_inhib_slope)
+    if (eta_ramp == 1) {
+      ETA_inhibitor_effect <- min(eta_inhibition, eta_inhibition*time/eta_inhib_slope)
     } else {
-      if (ETA_ramp ==-1 ) { # turn off drug
-          ETA_inhibitor_effect <- ETA_inhibition*exp(-time*log(2)/ETA_halflife)
+      if (eta_ramp ==-1 ) { # turn off drug
+          ETA_inhibitor_effect <- eta_inhibition*exp(-time*log(2)/eta_halflife)
       }   else {
-          ETA_inhibitor_effect <- ETA_inhibition
+          ETA_inhibitor_effect <- eta_inhibition
       }
     }
 
-    if (ETB_ramp == 1) {
-      ETB_inhibitor_effect <- min(ETB_inhibition, ETB_inhibition*time/ETB_inhib_slope)
+    if (etb_ramp == 1) {
+      ETB_inhibitor_effect <- min(etb_inhibition, etb_inhibition*time/etb_inhib_slope)
     } else {
-      if ( ETB_ramp == -1) { # turn off drug over time
-          ETB_inhibitor_effect <- ETB_inhibition*exp(-time*log(2)/ETB_halflife)
+      if ( etb_ramp == -1) { # turn off drug over time
+          ETB_inhibitor_effect <- etb_inhibition*exp(-time*log(2)/etb_halflife)
      }   else {
-          ETB_inhibitor_effect <- ETB_inhibition
+          ETB_inhibitor_effect <- etb_inhibition
      }
     }
 
     I <- ETB_inhibitor_effect + ETA_inhibitor_effect
 
-    I_Kia <- I/Kia
-    I_Kib <- I/Kib
-    I_Kib_peri <- I_peri/Kib
-    I_Kia_peri <- I_peri/Kia
+    I_Kia <- I/kia
+    I_Kib <- I/kib
+    I_Kib_peri <- I_peri/kib
+    I_Kia_peri <- I_peri/kia
 
     # Assume constant receptor concentrations, pmol/L
-      ETA_total_cent <- ETA_total_cent0
-      ETA_total_peri <- ETA_total_peri0
-      ETB_total_cent <- ETB_total_cent0
-      ETB_total_peri <- ETB_total_peri0
+      ETA_total_cent <- eta_total_cent0
+      ETA_total_peri <- eta_total_peri0
+      ETB_total_cent <- etb_total_cent0
+      ETB_total_peri <- etb_total_peri0
 
     # Receptor internalization rates
-      Qint_cent<- Kint*Rtot_cent*V_cent # pmol/min
-      Qint_peri<- Kint*Rtot_peri*V_peri # pmol/min
+      Qint_cent<- kint*rtot_cent*v_cent # pmol/min
+      Qint_peri<- kint*rtot_peri*v_peri # pmol/min
 
-      QintB_peri <- Qint_peri*(ETB_internalization_fraction)
-      QintA_peri <- Qint_peri*(1-ETB_internalization_fraction)
-      QintB_cent <- Qint_cent*(ETB_internalization_fraction_cent)
-      QintA_cent <- Qint_cent*(1-ETB_internalization_fraction_cent)
+      QintB_peri <- Qint_peri*(etb_internalization_fraction)
+      QintA_peri <- Qint_peri*(1-etb_internalization_fraction)
+      QintB_cent <- Qint_cent*(etb_internalization_fraction_cent)
+      QintA_cent <- Qint_cent*(1-etb_internalization_fraction_cent)
 
     # Track radiolabeled and non-labeled entities, pmol/L
       ET1_total_cent_combined <- ET1_total_cent + ET1_total_cent_labeled
@@ -1473,10 +1473,10 @@ Yu_2024_endothelin1_qsp <- function() {
     # However, since RxODE doesn't recognize complex numbers, it is necessary to convert to polar coordinates while solving
 
     # Cubic polynomial coefficient
-    a1 <- -1/Kd_ET1^2
-    b1 <- ET1_total_peri/Kd_ET1^2 - 2/Kd_ET1 - I_peri/(Kd_ET1*Kib) - I_peri/(Kd_ET1*Kia) - (1/Kd_ET1^2)*(ETA_total_peri + ETB_total_peri)
-    cc1 <- 2*ET1_total_peri/Kd_ET1 + ET1_total_peri*I_peri/(Kd_ET1*Kia) + ET1_total_peri*I_peri/(Kd_ET1*Kib) - (1+I_peri/Kia+I_peri/Kib+I_peri^2/(Kia*Kib)) - (1/Kd_ET1)*(ETA_total_peri*(1+I_peri/Kib) + ETB_total_peri*(1+I_peri/Kia))
-    d1 <- ET1_total_peri*(1+I_peri/Kia + I_peri /Kib + I_peri^2/(Kia*Kib))
+    a1 <- -1/kd_et1^2
+    b1 <- ET1_total_peri/kd_et1^2 - 2/kd_et1 - I_peri/(kd_et1*kib) - I_peri/(kd_et1*kia) - (1/kd_et1^2)*(ETA_total_peri + ETB_total_peri)
+    cc1 <- 2*ET1_total_peri/kd_et1 + ET1_total_peri*I_peri/(kd_et1*kia) + ET1_total_peri*I_peri/(kd_et1*kib) - (1+I_peri/kia+I_peri/kib+I_peri^2/(kia*kib)) - (1/kd_et1)*(ETA_total_peri*(1+I_peri/kib) + ETB_total_peri*(1+I_peri/kia))
+    d1 <- ET1_total_peri*(1+I_peri/kia + I_peri /kib + I_peri^2/(kia*kib))
 
     # Make leading coefficient one
     a <- a1/a1
@@ -1509,10 +1509,10 @@ Yu_2024_endothelin1_qsp <- function() {
     # However, since RxODE doesn't recognize complex numbers, it is necessary to convert to polar coordinates while solving
 
     # Cubic polynomial coefficient
-    a2 <- -1/Kd_ET1^2
-    b2 <- ET1_total_cent/Kd_ET1^2 - 2/Kd_ET1 - I/(Kd_ET1*Kib) - I/(Kd_ET1*Kia) - (1/Kd_ET1^2)*(ETA_total_cent + ETB_total_cent)
-    cc2 <- 2*ET1_total_cent/Kd_ET1 + ET1_total_cent*I/(Kd_ET1*Kia) + ET1_total_cent*I/(Kd_ET1*Kib) - (1+I/Kia+I/Kib+I^2/(Kia*Kib)) - (1/Kd_ET1)*(ETA_total_cent*(1+I/Kib) + ETB_total_cent*(1+I/Kia))
-    d2 <- ET1_total_cent*(1+I/Kia + I /Kib + I^2/(Kia*Kib))
+    a2 <- -1/kd_et1^2
+    b2 <- ET1_total_cent/kd_et1^2 - 2/kd_et1 - I/(kd_et1*kib) - I/(kd_et1*kia) - (1/kd_et1^2)*(ETA_total_cent + ETB_total_cent)
+    cc2 <- 2*ET1_total_cent/kd_et1 + ET1_total_cent*I/(kd_et1*kia) + ET1_total_cent*I/(kd_et1*kib) - (1+I/kia+I/kib+I^2/(kia*kib)) - (1/kd_et1)*(ETA_total_cent*(1+I/kib) + ETB_total_cent*(1+I/kia))
+    d2 <- ET1_total_cent*(1+I/kia + I /kib + I^2/(kia*kib))
 
     # Make leading coefficient one
     aa <- a2/a2
@@ -1553,10 +1553,10 @@ Yu_2024_endothelin1_qsp <- function() {
       ET1_peri_labeled <- ET1_peri_combined*ET1_peri_fraction_labeled
 
     # Receptor-Bound Fraction
-      ETA_cent_bound_fraction_combined <-   ET1_cent_combined/(Kd_ET1*(1+I_Kia) + ET1_cent_combined)
-      ETA_peri_bound_fraction_combined <-   ET1_peri_combined/(Kd_ET1*(1+I_Kia_peri) + ET1_peri_combined)
-      ETB_cent_bound_fraction_combined <-   ET1_cent_combined/(Kd_ET1*(1+I_Kib) + ET1_cent_combined)
-      ETB_peri_bound_fraction_combined <-   ET1_peri_combined/(Kd_ET1*(1+I_Kib_peri) + ET1_peri_combined)
+      ETA_cent_bound_fraction_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kia) + ET1_cent_combined)
+      ETA_peri_bound_fraction_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kia_peri) + ET1_peri_combined)
+      ETB_cent_bound_fraction_combined <-   ET1_cent_combined/(kd_et1*(1+I_Kib) + ET1_cent_combined)
+      ETB_peri_bound_fraction_combined <-   ET1_peri_combined/(kd_et1*(1+I_Kib_peri) + ET1_peri_combined)
 
     # Ligand-receptor complex, pmol/L
       ET1_ETA_peri_combined <- ETA_total_peri*ETA_peri_bound_fraction_combined
@@ -1577,13 +1577,13 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # ------------------------- ET1 production from Big-ET
     # pmol/min
-      ET1_production_from_BIGET <-  E_ECE_BigET * BigET * ECE_conc * V_bigET
+      ET1_production_from_BIGET <-  e_ece_biget * BigET * ece_conc * v_biget
 
     # ------------------------- ET1 distribution between compartments
     # pmol/min
 
-      Q_ET1_pc <- K_ET1_pc*V_peri # L/min
-      Q_ET1_cp <- K_ET1_cp*V_cent # L/min
+      Q_ET1_pc <- k_et1_pc*v_peri # L/min
+      Q_ET1_cp <- k_et1_cp*v_cent # L/min
 
       ET1_distribution <- - Q_ET1_pc*ET1_peri + Q_ET1_cp*ET1_cent
       ET1_distribution_labeled <-   - Q_ET1_pc*ET1_peri_labeled + Q_ET1_cp*ET1_cent_labeled
@@ -1614,23 +1614,23 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Whole body autoregulation mechanism wherein TPR adjusts to maintain constant organ blood flow (and thus constant cardiac output)
     # Modeled as Proportional-Integral controller of TPR, where the input signal is the cardiac output error signal
-    tissue_autoregulation_signal <- max(0.1,1+tissue_autoreg_scale*((Kp_CO/CO_scale_species)*(cardiac_output_delayed - CO_nom)+(Ki_CO/CO_scale_species)*CO_error))
+    tissue_autoregulation_signal <- max(0.1,1+tissue_autoreg_scale*((Kp_CO/co_scale_species)*(cardiac_output_delayed - co_nom)+(ki_co/co_scale_species)*CO_error))
 
     # Effect of the RAAS (AT1-bound AngII) on systemic vascular resistance. For now, the slope is set to zero, i.e. AngII does not directly affect SVR
-    AT1_svr_int <- 1 - AT1_svr_slope*nominal_equilibrium_AT1_bound_AngII
-    AT1_bound_AngII_effect_on_SVR <- AT1_svr_int + AT1_svr_slope * AT1_bound_AngII
+    AT1_svr_int <- 1 - at1_svr_slope*nominal_equilibrium_at1_bound_angii
+    AT1_bound_AngII_effect_on_SVR <- AT1_svr_int + at1_svr_slope * AT1_bound_AngII
 
     # Effect of RSNA on systemic vascular resistance
     rsna_svr_int <- 1 + rsna_svr_scale/2
     rsna_effect_on_svr <- rsna_svr_int - rsna_svr_scale/(1+exp((rsna_delayed - 1) / rsna_svr_slope))
 
     # Effect of ANP on systemic vascular resistance
-    ANP_svr_int <- 1 + ANP_svr_scale/2
-    ANP_effect_on_svr<- ANP_svr_int - ANP_svr_scale/(1+exp(-(ANP_delayed - nom_ANP)/ANP_effect_slope))
+    ANP_svr_int <- 1 + anp_svr_scale/2
+    ANP_effect_on_svr<- ANP_svr_int - anp_svr_scale/(1+exp(-(ANP_delayed - nom_anp)/anp_effect_slope))
 
-        ET1_ETA_cent_on_SVR <- 1 + ET1_ETA_svr_scale1*(ET1_ETA_cent - ET1_ETA_cent0)
+        ET1_ETA_cent_on_SVR <- 1 + et1_eta_svr_scale1*(ET1_ETA_cent - et1_eta_cent0)
 
-      ET1_ETB_cent_on_SVR <- 1 + ET1_ETB_svr_scale1*(ET1_ETB_cent - ET1_ETB_cent0)
+      ET1_ETB_cent_on_SVR <- 1 + et1_etb_svr_scale1*(ET1_ETB_cent - et1_etb_cent0)
 
     ET1_ETAETB_effect_on_SVR <- (R_ET1_ETA_cent_on_SVR-1) + (R_ET1_ETB_cent_on_SVR - 1)
 
@@ -1638,11 +1638,11 @@ Yu_2024_endothelin1_qsp <- function() {
 
     systemic_arterial_resistance <- nom_systemic_arterial_resistance*tissue_autoregulation_signal*AT1_bound_AngII_effect_on_SVR*baroreceptor_TPR_effect*rsna_effect_on_svr*ANP_effect_on_svr*(1+ET1_ETAETB_effect_on_SVR) # rsna_effect_on_svr*
 
-    ET1_ETA_cent_on_venous_capacity <- 1 + ET1_ETA_venous_capacity_scale*(ET1_ETA_cent- ET1_ETA_cent0)
+    ET1_ETA_cent_on_venous_capacity <- 1 + et1_eta_venous_capacity_scale*(ET1_ETA_cent- et1_eta_cent0)
 
-    ET1_ETA_cent_on_venous_resistance <- 1 + ET1_ETA_venous_resistance_scale*(ET1_ETA_cent- ET1_ETA_cent0)
+    ET1_ETA_cent_on_venous_resistance <- 1 + et1_eta_venous_resistance_scale*(ET1_ETA_cent- et1_eta_cent0)
 
-    venous_resistance <- R_venous*R_ET1_ETA_cent_on_venous_resistance
+    venous_resistance <- r_venous*R_ET1_ETA_cent_on_venous_resistance
 
     # Effect of SNA on venous compliance
     sna_venous_stiffness_int <- 1 - sna_venous_stiffness_scale/2
@@ -1663,15 +1663,15 @@ Yu_2024_endothelin1_qsp <- function() {
 
     venous_capacity <- nom_venous_capacity*R_ET1_ETA_cent_on_venous_capacity
 
-    mean_filling_pressure <- nom_mean_filling_pressure + (blood_volume_L/BV_scale_species-venous_capacity)/(effective_venous_compliance)
+    mean_filling_pressure <- nom_mean_filling_pressure + (blood_volume_L/bv_scale_species-venous_capacity)/(effective_venous_compliance)
 
-      right_atrial_pressure <- nom_right_atrial_pressure + (blood_volume_L/BV_scale_species-venous_capacity)/(effective_venous_compliance)
+      right_atrial_pressure <- nom_right_atrial_pressure + (blood_volume_L/bv_scale_species-venous_capacity)/(effective_venous_compliance)
 
     venous_return <- ((mean_filling_pressure) / resistance_to_venous_return)
 
-    rsna_HR_int <- 1 -rsna_HR_scale/2
-    rsna_effect_on_HR <- rsna_HR_int + rsna_HR_scale/(1+exp((1 - rsna_delayed2)/rsna_HR_slope))
-    cardiac_output <- VR_CO_scale*venous_return*rsna_effect_on_HR
+    rsna_HR_int <- 1 -rsna_hr_scale/2
+    rsna_effect_on_HR <- rsna_HR_int + rsna_hr_scale/(1+exp((1 - rsna_delayed2)/rsna_hr_slope))
+    cardiac_output <- vr_co_scale*venous_return*rsna_effect_on_HR
 
     total_peripheral_resistance <- systemic_arterial_resistance + venous_resistance
 
@@ -1679,26 +1679,26 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Calculation of RSNA, ANP, and MR-bound Aldosterone
     # Renal sympathetic nerve activity is assumed to be driven by changes in MAP and Right atrial pressure. The dominant effect is MAP, and the effect of RAP is much less, at least in the normal physiologic range.
-    MAP_rsna_int <- 1-MAP_rsna_scale/2
-    MAP_effect_on_rsna <- MAP_rsna_int + MAP_rsna_scale / (1 + exp((mean_arterial_pressure_MAP - MAP_setpoint) / map_rsna_slope))
+    MAP_rsna_int <- 1-map_rsna_scale/2
+    MAP_effect_on_rsna <- MAP_rsna_int + map_rsna_scale / (1 + exp((mean_arterial_pressure_MAP - MAP_setpoint) / map_rsna_slope))
 
-    RAP_rsna_int <- 1-RAP_rsna_scale/2
-    R_atrial_pressure_effect_on_rsna <- RAP_rsna_int + RAP_rsna_scale / (1 + exp((right_atrial_pressure - RAP_setpoint) / RAP_rsna_slope))
+    RAP_rsna_int <- 1-rap_rsna_scale/2
+    R_atrial_pressure_effect_on_rsna <- RAP_rsna_int + rap_rsna_scale / (1 + exp((right_atrial_pressure - RAP_setpoint) / rap_rsna_slope))
 
-    renal_sympathetic_nerve_activity <-  nom_rsna*MAP_effect_on_rsna * R_atrial_pressure_effect_on_rsna*BB_effect_on_RSNA
+    renal_sympathetic_nerve_activity <-  nom_rsna*MAP_effect_on_rsna * R_atrial_pressure_effect_on_rsna*bb_effect_on_rsna
 
     # ANP release is driven by changes in right atrial pressure
 
     # Raine et al NEJM 1986 315(9):533-7
     # measured ANP and right atrial pressure in CHF patients with normal and elevated rigth atrial pressure  ANP = 13.6 * RAP - 16.7
 
-    normalized_atrial_NP_concentration <- ((right_atrial_pressure)*rap_anp_slope - rap_anp_intercept)/nom_ANP
+    normalized_atrial_NP_concentration <- ((right_atrial_pressure)*rap_anp_slope - rap_anp_intercept)/nom_anp
 
-    ANP_concentration <- normalized_atrial_NP_concentration*nom_ANP
+    ANP_concentration <- normalized_atrial_NP_concentration*nom_anp
 
     # Aldosterone bound to the mineralocorticoid receptor - normalized level. Aldosterone secretion is described later on.
     aldosterone_concentration <- normalized_aldosterone_level* nominal_aldosterone_concentration
-    Aldo_MR_normalised_effect <- normalized_aldosterone_level*MR_antagonist_effect_on_aldo_MR
+    Aldo_MR_normalised_effect <- normalized_aldosterone_level*mr_antagonist_effect_on_aldo_mr
 
     # Systemic Volume ###########################################
 
@@ -1707,17 +1707,17 @@ Yu_2024_endothelin1_qsp <- function() {
     Na_concentration <- sodium_amount / blood_volume_L
     IF_Na_concentration <- IF_sodium_amount/interstitial_fluid_volume
 
-    if ((IF_Na_concentration - ref_Na_concentration) > 0) { # sodium storage is increasing
-      sodium_storate_rate <- Q_Na_store*((max_stored_sodium - stored_sodium)/max_stored_sodium)*(IF_Na_concentration - ref_Na_concentration)
+    if ((IF_Na_concentration - ref_na_concentration) > 0) { # sodium storage is increasing
+      sodium_storate_rate <- q_na_store*((max_stored_sodium - stored_sodium)/max_stored_sodium)*(IF_Na_concentration - ref_na_concentration)
     } else {
-      sodium_storate_rate <- Q_Na_store*(( stored_sodium - (-max_stored_sodium))/max_stored_sodium)*(IF_Na_concentration - ref_Na_concentration)
+      sodium_storate_rate <- q_na_store*(( stored_sodium - (-max_stored_sodium))/max_stored_sodium)*(IF_Na_concentration - ref_na_concentration)
     }
 
     # Control of vasopressin secretion
     # A proportional-integral controller is used to ensure there is no steady state error in sodium concentration
     # Relative gains of the P and I controller must be chosen carefully.
     # In order to permit a steady-state error, the integral controller can be removed. But care should be given then in choosing the proportional gain
-    Na_water_controller <- Na_controller_gain*(Kp_VP*(Na_concentration - ref_Na_concentration)+Ki_VP*Na_concentration_error)
+    Na_water_controller <- na_controller_gain*(Kp_VP*(Na_concentration - ref_na_concentration)+ki_vp*Na_concentration_error)
 
     right_atrial_pressure_effect_on_vasopressin <- exp(-right_atrial_pressure_vasopressin_slope*(right_atrial_pressure_delayed - nom_right_atrial_pressure))
 
@@ -1728,7 +1728,7 @@ Yu_2024_endothelin1_qsp <- function() {
     vasopressin_concentration <- nominal_vasopressin_conc * normalized_vasopressin_concentration
 
     # Effect of vasopressin on water intake
-    water_oral_intake_rate <- Ka_water*water_oral_depot # Added to allow administration of fixed fluid intake when simulating experimental studies. Value is usually zero.
+    water_oral_intake_rate <- ka_water*water_oral_depot # Added to allow administration of fixed fluid intake when simulating experimental studies. Value is usually zero.
     water_intake_vasopressin_int <- 1-water_intake_vasopressin_scale/2
     water_intake <- water_intake_species_scale*(nom_water_intake/60/24)*(water_intake_vasopressin_int + water_intake_vasopressin_scale/(1+exp((normalized_vasopressin_concentration_delayed-1)/water_intake_vasopressin_slope))) + water_oral_intake_rate
     daily_water_intake <- (water_intake * 24 * 60)
@@ -1737,19 +1737,19 @@ Yu_2024_endothelin1_qsp <- function() {
     IC_sodium_amount <- 10*25 # mmol
     IC_Na_concentration <- IC_sodium_amount/intracellular_fluid_volume
 
-    plasma_protein_concentration <- plasma_protein_amount / (blood_volume_L * L_dL)
-    ISF_protein_concentration <- ISF_protein_amount / (interstitial_fluid_volume * L_dL)
+    plasma_protein_concentration <- plasma_protein_amount / (blood_volume_L * l_dl)
+    ISF_protein_concentration <- isf_protein_amount / (interstitial_fluid_volume * l_dl)
 
     IC_protein_amount <- 127*25
     IC_protein_concentration <- IC_protein_amount/intracellular_fluid_volume
 
     # Fit to Guyton 1965
 
-    if (interstitial_fluid_volume <= IFV_piecewise_pressure) {
-      ISF_pressure <- -A_interstitium_low*exp((IFV_piecewise_pressure-interstitial_fluid_volume)*k_interstitium_low) + ISF_pressure0
+    if (interstitial_fluid_volume <= ifv_piecewise_pressure) {
+      ISF_pressure <- -a_interstitium_low*exp((ifv_piecewise_pressure-interstitial_fluid_volume)*k_interstitium_low) + isf_pressure0
     } else {
-      intercept_high <- A_interstitium_low + A_interstitium_high - ISF_pressure0
-      ISF_pressure <- A_interstitium_high*exp(k_interstitium_high*(interstitial_fluid_volume - IFV_piecewise_pressure)) -intercept_high
+      intercept_high <- a_interstitium_low + a_interstitium_high - isf_pressure0
+      ISF_pressure <- a_interstitium_high*exp(k_interstitium_high*(interstitial_fluid_volume - ifv_piecewise_pressure)) -intercept_high
     }
 
     Blood_volume_protein_osmotic_pressure <- 1.629*plasma_protein_concentration + 0.2935*plasma_protein_concentration^2
@@ -1761,9 +1761,9 @@ Yu_2024_endothelin1_qsp <- function() {
     IC_osmotic_pressure <- IC_Na_concentration*19.3*2 + IC_protein_osmotic_pressure
 
     Protein_sodium_filtration_pressure_grad <- (mean_filling_pressure  - ISF_pressure - Blood_volume_osmotic_pressure + ISF_osmotic_pressure)
-    blood_interstitium_flux <- Sodium_protein_filtration_rate_Kf*(Protein_sodium_filtration_pressure_grad)*0.001
+    blood_interstitium_flux <- sodium_protein_filtration_rate_kf*(Protein_sodium_filtration_pressure_grad)*0.001
 
-    interstitial_intracellular_flux <- Kf_IC*(ISF_osmotic_pressure - IC_osmotic_pressure)
+    interstitial_intracellular_flux <- kf_ic*(ISF_osmotic_pressure - IC_osmotic_pressure)
 
     # Renal Vasculature #####################################
 
@@ -1774,52 +1774,52 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Autoregulation of peritubular resistance allows RBF to be autoregulated separately from GFR
     # This is exploratory for now. By default, this effect is turned off by setting RBF_autoreg_scale to zero
-    RBF_autoreg_int <- 1 - RBF_autoreg_scale/2
-    RBF_autoreg_signal <- RBF_autoreg_int + RBF_autoreg_scale/(1+exp((nom_renal_blood_flow_L_min - renal_blood_flow_L_min_delayed)/RBF_autoreg_steepness))
+    RBF_autoreg_int <- 1 - rbf_autoreg_scale/2
+    RBF_autoreg_signal <- RBF_autoreg_int + rbf_autoreg_scale/(1+exp((nom_renal_blood_flow_l_min - renal_blood_flow_L_min_delayed)/rbf_autoreg_steepness))
 
     # Assume efferent arteriole only contributes to RBF autoregulation when RBF is low
-    RBF_eff_autoreg_intercept <-1 -  RBF_autoreg_scale_eff/(1+exp((RBF_efferent_autoreg_start - nom_renal_blood_flow_L_min)/RBF_efferent_autoreg_steepness))
-    RBF_autoreg_signal_efferent <- RBF_eff_autoreg_intercept + RBF_autoreg_scale_eff/(1+exp((RBF_efferent_autoreg_start - renal_blood_flow_L_min_delayed)/RBF_efferent_autoreg_steepness))
+    RBF_eff_autoreg_intercept <-1 -  rbf_autoreg_scale_eff/(1+exp((rbf_efferent_autoreg_start - nom_renal_blood_flow_l_min)/rbf_efferent_autoreg_steepness))
+    RBF_autoreg_signal_efferent <- RBF_eff_autoreg_intercept + rbf_autoreg_scale_eff/(1+exp((rbf_efferent_autoreg_start - renal_blood_flow_L_min_delayed)/rbf_efferent_autoreg_steepness))
 
     # AT1-bound AngII constricts the preafferent, afferent, and efferent arterioles
-    AT1_preaff_int <- 1 - AT1_preaff_scale/2
-    AT1_effect_on_preaff <- AT1_preaff_int + AT1_preaff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_AT1_bound_AngII)/AT1_effect_slope))
+    AT1_preaff_int <- 1 - at1_preaff_scale/2
+    AT1_effect_on_preaff <- AT1_preaff_int + at1_preaff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
 
-    AT1_aff_int <- 1 - AT1_aff_scale/2
-    AT1_effect_on_aff <- AT1_aff_int + AT1_aff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_AT1_bound_AngII)/AT1_effect_slope))
+    AT1_aff_int <- 1 - at1_aff_scale/2
+    AT1_effect_on_aff <- AT1_aff_int + at1_aff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
 
-    AT1_eff_int <- 1 - AT1_eff_scale/2
-    AT1_effect_on_eff <- AT1_eff_int + AT1_eff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_AT1_bound_AngII)/AT1_effect_slope))
+    AT1_eff_int <- 1 - at1_eff_scale/2
+    AT1_effect_on_eff <- AT1_eff_int + at1_eff_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
 
     # RSNA constricts the preafferent vasculature
     rsna_preaff_int <- 1 - rsna_preaff_scale/2
     rsna_effect_on_preaff <- rsna_preaff_int + rsna_preaff_scale/(1+exp(-(renal_sympathetic_nerve_activity - 1)/rsna_preaff_slope))
 
     # ANP may dilate the preafferent, afferent, and/or efferent arterioles
-    ANP_preaff_int <- 1 + ANP_preaff_scale/2
-    ANP_effect_on_preaff <- ANP_preaff_int - ANP_preaff_scale/(1+exp(-(ANP_concentration - nom_ANP)/ANP_effect_slope))
+    ANP_preaff_int <- 1 + anp_preaff_scale/2
+    ANP_effect_on_preaff <- ANP_preaff_int - anp_preaff_scale/(1+exp(-(ANP_concentration - nom_anp)/anp_effect_slope))
 
-    ANP_aff_int <- 1 + ANP_aff_scale/2
-    ANP_effect_on_aff <- ANP_aff_int - ANP_aff_scale/(1+exp(-(ANP_concentration - nom_ANP)/ANP_effect_slope))
+    ANP_aff_int <- 1 + anp_aff_scale/2
+    ANP_effect_on_aff <- ANP_aff_int - anp_aff_scale/(1+exp(-(ANP_concentration - nom_anp)/anp_effect_slope))
 
-    ANP_eff_int <- 1 + ANP_eff_scale/2
-    ANP_effect_on_eff<- ANP_eff_int - ANP_eff_scale/(1+exp(-(ANP_concentration - nom_ANP)/ANP_effect_slope))
+    ANP_eff_int <- 1 + anp_eff_scale/2
+    ANP_effect_on_eff<- ANP_eff_int - anp_eff_scale/(1+exp(-(ANP_concentration - nom_anp)/anp_effect_slope))
 
     # Endothelin Renal Vascular Effects #################################
 
     # Endothelin effects on preafferent, afferent, and efferent
 
-      ET1_ETA_effect_on_preaff <- 1 + ET1_ETA_preaff_scale1*(ET1_ETA_cent - ET1_ETA_cent0)
+      ET1_ETA_effect_on_preaff <- 1 + et1_eta_preaff_scale1*(ET1_ETA_cent - et1_eta_cent0)
 
-      ET1_ETA_effect_on_aff <- 1 + ET1_ETA_aff_scale1*(ET1_ETA_cent - ET1_ETA_cent0)
+      ET1_ETA_effect_on_aff <- 1 + et1_eta_aff_scale1*(ET1_ETA_cent - et1_eta_cent0)
 
-       ET1_ETB_effect_on_aff <- 1 + ET1_ETB_aff_scale*(ET1_ETB_cent - ET1_ETB_cent0)
+       ET1_ETB_effect_on_aff <- 1 + et1_etb_aff_scale*(ET1_ETB_cent - et1_etb_cent0)
 
     ET1_ETAETB_effect_on_aff <- (R_ET1_ETA_effect_on_aff-1)+(R_ET1_ETB_effect_on_aff-1)
 
-      ET1_ETA_effect_on_eff <- 1 + ET1_ETA_eff_scale1*(ET1_ETA_cent - ET1_ETA_cent0)
+      ET1_ETA_effect_on_eff <- 1 + et1_eta_eff_scale1*(ET1_ETA_cent - et1_eta_cent0)
 
-      ET1_ETB_effect_on_eff <- 1 + ET1_ETB_eff_scale*(ET1_ETB_cent - ET1_ETB_cent0)
+      ET1_ETB_effect_on_eff <- 1 + et1_etb_eff_scale*(ET1_ETB_cent - et1_etb_cent0)
 
     ET1_ETAETB_effect_on_eff <- (R_ET1_ETA_effect_on_eff-1) + (R_ET1_ETB_effect_on_eff - 1)
 
@@ -1829,7 +1829,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # The resistance of the arcuate, interlobular arterioles, and other vasculature prior the afferent arterioles is represented by a single resistance - the preafferent arteriole resistance
     # The preafferent arterioles respond myogenically to changes in pressure, and also responds to AT1-bound AngII, RSNA, and ANP
     # The dilation/constriction of the arterioles is limited, and thus the total combined effect of all regulators must saturate
-    preaff_arteriole_signal_multiplier <- R_ET1_ETA_effect_on_preaff*AT1_effect_on_preaff*rsna_effect_on_preaff*ANP_effect_on_preaff*(preafferent_pressure_autoreg_signal)*RBF_autoreg_signal*CCB_effect_on_preafferent_resistance
+    preaff_arteriole_signal_multiplier <- R_ET1_ETA_effect_on_preaff*AT1_effect_on_preaff*rsna_effect_on_preaff*ANP_effect_on_preaff*(preafferent_pressure_autoreg_signal)*RBF_autoreg_signal*ccb_effect_on_preafferent_resistance
 
     preaff_adjust_int <- 1-preaff_signal_nonlin_scale/2
     preaff_arteriole_adjusted_signal_multiplier <- preaff_adjust_int + preaff_signal_nonlin_scale/(1+exp((1-preaff_arteriole_signal_multiplier)/preaff_signal_nonlin_slope))
@@ -1840,8 +1840,8 @@ Yu_2024_endothelin1_qsp <- function() {
     # It may respond myogenically as well. Some studies suggest the upstream portion responds myogenically while the distal portion responds to TGF. Thus, one could consider the
     # myogenically responsive portion as part of the preafferent resistance.
     # The dilation/constriction of the arterioles is limited, and thus the total combined effect of all regulators must saturate
-    nom_afferent_arteriole_resistance <- L_m3*viscosity_length_constant/(nom_afferent_diameter^4)
-    afferent_arteriole_signal_multiplier <- (AT1_effect_on_aff + ET1_ETAETB_effect_on_aff)*tubulo_glomerular_feedback_effect * ANP_effect_on_aff*glomerular_pressure_autoreg_signal*RBF_autoreg_signal*CCB_effect_on_afferent_resistance
+    nom_afferent_arteriole_resistance <- l_m3*viscosity_length_constant/(nom_afferent_diameter^4)
+    afferent_arteriole_signal_multiplier <- (AT1_effect_on_aff + ET1_ETAETB_effect_on_aff)*tubulo_glomerular_feedback_effect * ANP_effect_on_aff*glomerular_pressure_autoreg_signal*RBF_autoreg_signal*ccb_effect_on_afferent_resistance
     aff_adjust_int <- 1-aff_signal_nonlin_scale/2
     afferent_arteriole_adjusted_signal_multiplier <- aff_adjust_int + aff_signal_nonlin_scale/(1+exp((1-afferent_arteriole_signal_multiplier)/aff_signal_nonlin_slope))
     afferent_arteriole_resistance <- nom_afferent_arteriole_resistance*afferent_arteriole_adjusted_signal_multiplier
@@ -1849,9 +1849,9 @@ Yu_2024_endothelin1_qsp <- function() {
     # Efferent Arteriole Resistance
     # The efferent arteriole responses to AT1-bound AngII and ANP.
     # The dilation/constriction of the arterioles is limited, and thus the total combined effect of all regulators must saturate
-    nom_efferent_arteriole_resistance <- L_m3*viscosity_length_constant/(nom_efferent_diameter^4)
+    nom_efferent_arteriole_resistance <- l_m3*viscosity_length_constant/(nom_efferent_diameter^4)
 
-    efferent_arteriole_signal_multiplier <- (AT1_effect_on_eff + ET1_ETAETB_effect_on_eff) * ANP_effect_on_eff *CCB_effect_on_efferent_resistance*RBF_autoreg_signal_efferent
+    efferent_arteriole_signal_multiplier <- (AT1_effect_on_eff + ET1_ETAETB_effect_on_eff) * ANP_effect_on_eff *ccb_effect_on_efferent_resistance*RBF_autoreg_signal_efferent
     eff_adjust_int <- 1-eff_signal_nonlin_scale/2
     efferent_arteriole_adjusted_signal_multiplier <- eff_adjust_int + eff_signal_nonlin_scale/(1+exp((1-efferent_arteriole_signal_multiplier)/eff_signal_nonlin_slope))
     efferent_arteriole_resistance <- nom_efferent_arteriole_resistance*efferent_arteriole_adjusted_signal_multiplier
@@ -1868,7 +1868,7 @@ Yu_2024_endothelin1_qsp <- function() {
     if (fix_ren_venous_pressure == 0 ) {
     renal_venous_pressure <- right_atrial_pressure
     } else {
-    renal_venous_pressure <- P_venous
+    renal_venous_pressure <- p_venous
     }
     renal_blood_flow_L_min <- ((mean_arterial_pressure_MAP - renal_venous_pressure) / renal_vascular_resistance)
     renal_blood_flow_ml_hr <- renal_blood_flow_L_min * 1000 * 60
@@ -1893,9 +1893,9 @@ Yu_2024_endothelin1_qsp <- function() {
     # Glomerular hypertrophy resulting in increased surface area and thus increased Kf is assumed to occur
     # in response to elevated glomerular pressure. A 2 mmHg buffer is built in (i.e. glomerular pressure must be at least 2 mmHg above normal for hypertrophy to begin
     # The increase in Kf saturates and cannot exceed the fractional increase set by maximal_glom_surface_area_increase
-      GP_effect_increasing_Kf <- (maximal_glom_surface_area_increase - disease_effects_increasing_Kf) * max(glomerular_pressure/(nom_glomerular_pressure+glomerular_pressure_increment) - 1,0) / T_glomerular_pressure_increases_Kf
+      GP_effect_increasing_Kf <- (maximal_glom_surface_area_increase - disease_effects_increasing_Kf) * max(glomerular_pressure/(nom_glomerular_pressure+glomerular_pressure_increment) - 1,0) / t_glomerular_pressure_increases_kf
       temp<-glomerular_pressure/(nom_glomerular_pressure+2)
-      glomerular_hydrostatic_conductance_Kf <- nom_Kf*(1+disease_effects_increasing_Kf)*(1-disease_effects_decreasing_Kf)
+      glomerular_hydrostatic_conductance_Kf <- nom_kf*(1+disease_effects_increasing_Kf)*(1-disease_effects_decreasing_Kf)
 
     # Glomerular Fitlration Rate
     # Calculation of P_bowmans are described later
@@ -1909,11 +1909,11 @@ Yu_2024_endothelin1_qsp <- function() {
 
     filtration_fraction <- GFR_ml_min/1000/renal_blood_flow_L_min
     # Protein filtering ####################
-    GPdiff <- max(0, glomerular_pressure - (nom_GP_seiving_damage))
-    GP_effect_on_Seiving <- Emax_seiving * GPdiff ^ Gamma_seiving / (GPdiff ^ Gamma_seiving + Km_seiving ^ Gamma_seiving)
+    GPdiff <- max(0, glomerular_pressure - (nom_gp_seiving_damage))
+    GP_effect_on_Seiving <- emax_seiving * GPdiff ^ gamma_seiving / (GPdiff ^ gamma_seiving + km_seiving ^ gamma_seiving)
 
-    IgA_effect_on_Seiving <- IgA_on/T_IgA_seiving
-    FSGS_effect_on_Seiving <- FSGS_on/T_FSGS_seiving
+    IgA_effect_on_Seiving <- iga_on/t_iga_seiving
+    FSGS_effect_on_Seiving <- fsgs_on/t_fsgs_seiving
     # Dean and Lazzara 2006 - Seiving coefficient decreases as GFR increases
 
     nom_glomerular_albumin_sieving_coefficient <- seiving_inf/(1-(1-seiving_inf)*exp(-c_albumin*SNGFR_nL_min))
@@ -1922,7 +1922,7 @@ Yu_2024_endothelin1_qsp <- function() {
     albumin_concentration <- plasma_albumin_concentration*blood_volume_nom/blood_volume_L
     SN_albumin_filtration_rate <- albumin_concentration*SNGFR_nL_min*1e-6*glomerular_albumin_sieving_coefficient # mg/min
 
-    SN_albumin_excretion_rate <- max(0, SN_albumin_filtration_rate - SN_albumin_reabsorptive_capacity)+nom_albumin_excretion_rate
+    SN_albumin_excretion_rate <- max(0, SN_albumin_filtration_rate - sn_albumin_reabsorptive_capacity)+nom_albumin_excretion_rate
     albumin_excretion_rate <- SN_albumin_excretion_rate*number_of_functional_tubules
 
     # Oncotic pressure difference
@@ -1946,7 +1946,7 @@ Yu_2024_endothelin1_qsp <- function() {
     Na_concentration <- sodium_amount / blood_volume_L
     IF_Na_concentration <- IF_sodium_amount/interstitial_fluid_volume
 
-    sodium_storate_rate <- Q_Na_store*((max_stored_sodium - stored_sodium)/max_stored_sodium)*(IF_Na_concentration - ref_Na_concentration)
+    sodium_storate_rate <- q_na_store*((max_stored_sodium - stored_sodium)/max_stored_sodium)*(IF_Na_concentration - ref_na_concentration)
 
     # Control of vasopressin secretion
     # A proportional-integral controller is used to ensure there is no steady state error in sodium concentration
@@ -1961,10 +1961,10 @@ Yu_2024_endothelin1_qsp <- function() {
     # Tubular Flow and Reabsorption######################
 
     # Length of tubular segments
-    L_pt_s1 <- L_pt_s1_nom*(1+tubular_length_increase)
-    L_pt_s2 <- L_pt_s2_nom*(1+tubular_length_increase)
-    L_pt_s3 <- L_pt_s3_nom*(1+tubular_length_increase)
-    Dc_pt <- Dc_pt_nom*(1+tubular_diameter_increase)
+    L_pt_s1 <- l_pt_s1_nom*(1+tubular_length_increase)
+    L_pt_s2 <- l_pt_s2_nom*(1+tubular_length_increase)
+    L_pt_s3 <- l_pt_s3_nom*(1+tubular_length_increase)
+    Dc_pt <- dc_pt_nom*(1+tubular_diameter_increase)
     L_pt <- L_pt_s1+L_pt_s2 + L_pt_s3
 
     SN_filtered_Na_load <- (SNGFR_nL_min / 1000 / 1000000)*Na_concentration
@@ -1972,72 +1972,72 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Regulatory effects on reabsorption
     # Pressure natriuresis effects
-    pressure_natriuresis_PT_int <- 1 - pressure_natriuresis_PT_scale/2
-    pressure_natriuresis_PT_effect <- max(0.001,pressure_natriuresis_PT_int + pressure_natriuresis_PT_scale / (1 + exp((renal_interstitial_hydrostatic_pressure- RIHP0) / pressure_natriuresis_PT_slope)))
+    pressure_natriuresis_PT_int <- 1 - pressure_natriuresis_pt_scale/2
+    pressure_natriuresis_PT_effect <- max(0.001,pressure_natriuresis_PT_int + pressure_natriuresis_pt_scale / (1 + exp((renal_interstitial_hydrostatic_pressure- rihp0) / pressure_natriuresis_pt_slope)))
 
-    RBF_PT_intercept <- 1- RBF_PT_scale / (1 + exp((nom_renal_blood_flow_L_min - rbf_natriuresis_setpoint) / RBF_PT_slope))
+    RBF_PT_intercept <- 1- rbf_pt_scale / (1 + exp((nom_renal_blood_flow_l_min - rbf_natriuresis_setpoint) / rbf_pt_slope))
 
-    RBF_PT_effect <- max(0.001, RBF_PT_intercept + RBF_PT_scale / (1 + exp((renal_blood_flow_L_min - rbf_natriuresis_setpoint) / RBF_PT_slope)))
+    RBF_PT_effect <- max(0.001, RBF_PT_intercept + rbf_pt_scale / (1 + exp((renal_blood_flow_L_min - rbf_natriuresis_setpoint) / rbf_pt_slope)))
 
-    pressure_natriuresis_LoH_int <- 1 - pressure_natriuresis_LoH_scale/2
-    pressure_natriuresis_LoH_effect <- max(0.001,pressure_natriuresis_LoH_int + pressure_natriuresis_LoH_scale / (1 + exp((renal_interstitial_hydrostatic_pressure - RIHP0) / pressure_natriuresis_LoH_slope)))
+    pressure_natriuresis_LoH_int <- 1 - pressure_natriuresis_loh_scale/2
+    pressure_natriuresis_LoH_effect <- max(0.001,pressure_natriuresis_LoH_int + pressure_natriuresis_loh_scale / (1 + exp((renal_interstitial_hydrostatic_pressure - rihp0) / pressure_natriuresis_loh_slope)))
 
-    pressure_natriuresis_DCT_magnitude <- max(0,pressure_natriuresis_DCT_scale )
+    pressure_natriuresis_DCT_magnitude <- max(0,pressure_natriuresis_dct_scale )
     pressure_natriuresis_DCT_int <- 1 - pressure_natriuresis_DCT_magnitude/2
-    pressure_natriuresis_DCT_effect <- max(0.001,pressure_natriuresis_DCT_int + pressure_natriuresis_DCT_magnitude/ (1 + exp((renal_interstitial_hydrostatic_pressure - RIHP0) / pressure_natriuresis_DCT_slope)))
+    pressure_natriuresis_DCT_effect <- max(0.001,pressure_natriuresis_DCT_int + pressure_natriuresis_DCT_magnitude/ (1 + exp((renal_interstitial_hydrostatic_pressure - rihp0) / pressure_natriuresis_dct_slope)))
 
-    pressure_natriuresis_CD_magnitude <- max(0,pressure_natriuresis_CD_scale *(1+disease_effects_decreasing_CD_PN))
+    pressure_natriuresis_CD_magnitude <- max(0,pressure_natriuresis_cd_scale *(1+disease_effects_decreasing_CD_PN))
     pressure_natriuresis_CD_int <- 1 - pressure_natriuresis_CD_magnitude/2
-    pressure_natriuresis_CD_effect <- max(0.001,pressure_natriuresis_CD_int + pressure_natriuresis_CD_magnitude/ (1 + exp((renal_interstitial_hydrostatic_pressure - RIHP0) / pressure_natriuresis_CD_slope)))
+    pressure_natriuresis_CD_effect <- max(0.001,pressure_natriuresis_CD_int + pressure_natriuresis_CD_magnitude/ (1 + exp((renal_interstitial_hydrostatic_pressure - rihp0) / pressure_natriuresis_cd_slope)))
 
-    RBF_CD_int <- 1 - RBF_CD_scale/2
-    RBF_CD_effect <- max(0.001,RBF_CD_int + RBF_CD_scale / (1 + exp((renal_blood_flow_L_min - nom_renal_blood_flow_L_min) / RBF_CD_slope)))
+    RBF_CD_int <- 1 - rbf_cd_scale/2
+    RBF_CD_effect <- max(0.001,RBF_CD_int + rbf_cd_scale / (1 + exp((renal_blood_flow_L_min - nom_renal_blood_flow_l_min) / rbf_cd_slope)))
 
     # Endothelin effects on tubular reabsorption
 
-      ET1_ETA_effect_on_PT <- 1 + ET1_ETA_PT_scale1*(ET1_ETA_cent - ET1_ETA_cent0)
+      ET1_ETA_effect_on_PT <- 1 + et1_eta_pt_scale1*(ET1_ETA_cent - et1_eta_cent0)
 
-      ET1_ETA_effect_on_CD <- 1 + ET1_ETA_CD_scale*(ET1_ETA_peri - ET1_ETA_peri0)
+      ET1_ETA_effect_on_CD <- 1 + et1_eta_cd_scale*(ET1_ETA_peri - et1_eta_peri0)
 
-      ET1_ETB_effect_on_CD <- 1 + ET1_ETB_CD_scale*(ET1_ETB_peri - ET1_ETB_peri0)
+      ET1_ETB_effect_on_CD <- 1 + et1_etb_cd_scale*(ET1_ETB_peri - et1_etb_peri0)
 
-    ET1_ETB_effect_on_CD_water <- 1 + ET1_ETB_CD_water_scale*(ET1_ETB_peri - ET1_ETB_peri0)
+    ET1_ETB_effect_on_CD_water <- 1 + et1_etb_cd_water_scale*(ET1_ETB_peri - et1_etb_peri0)
 
     # AT1-bound AngII effect on PT reabsorption
-    AT1_PT_int <- 1 - AT1_PT_scale/2
-    AT1_effect_on_PT <- AT1_PT_int + AT1_PT_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_AT1_bound_AngII)/AT1_effect_slope))
+    AT1_PT_int <- 1 - at1_pt_scale/2
+    AT1_effect_on_PT <- AT1_PT_int + at1_pt_scale/(1+exp(-(AT1_bound_AngII - nominal_equilibrium_at1_bound_angii)/at1_effect_slope))
 
     # RSNA effect on PT and CD sodium reabsorption
     # RSNA effect on CD is turned off by default
-    rsna_PT_int <- 1 - rsna_PT_scale/2
+    rsna_PT_int <- 1 - rsna_pt_scale/2
 
     # NEED To either change rsna_delayed consistently throughout or revert back
-    rsna_effect_on_PT <- rsna_PT_int + rsna_PT_scale/(1+exp((1 - rsna_delayed2)/rsna_PT_slope))
-    rsna_CD_int <- 1 - rsna_CD_scale/2
-    rsna_effect_on_CD<- rsna_CD_int + rsna_CD_scale/(1+exp(( - renal_sympathetic_nerve_activity)/rsna_CD_slope))
+    rsna_effect_on_PT <- rsna_PT_int + rsna_pt_scale/(1+exp((1 - rsna_delayed2)/rsna_pt_slope))
+    rsna_CD_int <- 1 - rsna_cd_scale/2
+    rsna_effect_on_CD<- rsna_CD_int + rsna_cd_scale/(1+exp(( - renal_sympathetic_nerve_activity)/rsna_cd_slope))
 
     # Aldosterone effect on distal and collecting duct sodium reabsorption
-    aldo_DCT_int <- 1 - aldo_DCT_scale/2
-    aldo_effect_on_DCT <- aldo_DCT_int + aldo_DCT_scale/(1+exp((1 - Aldo_MR_normalised_effect)/aldo_DCT_slope))
+    aldo_DCT_int <- 1 - aldo_dct_scale/2
+    aldo_effect_on_DCT <- aldo_DCT_int + aldo_dct_scale/(1+exp((1 - Aldo_MR_normalised_effect)/aldo_dct_slope))
 
-    aldo_CD_int <- 1 - aldo_CD_scale/2
-    aldo_effect_on_CD<- aldo_CD_int + aldo_CD_scale/(1+exp((1 - Aldo_MR_normalised_effect)/aldo_CD_slope))
+    aldo_CD_int <- 1 - aldo_cd_scale/2
+    aldo_effect_on_CD<- aldo_CD_int + aldo_cd_scale/(1+exp((1 - Aldo_MR_normalised_effect)/aldo_cd_slope))
 
     # ANP effect on collecting duct sodium reabsorption
-    anp_CD_int <- 1 + anp_CD_scale/2
-    anp_effect_on_CD<- anp_CD_int - anp_CD_scale/(1+exp(-(ANP_concentration - nom_ANP)/ANP_effect_slope))
+    anp_CD_int <- 1 + anp_cd_scale/2
+    anp_effect_on_CD<- anp_CD_int - anp_cd_scale/(1+exp(-(ANP_concentration - nom_anp)/anp_effect_slope))
 
     # Assume insulin has effect on NHE3. Use RUGE as surrogate for insulin effect. When RUGE goes up, insulin effect goes down.
-    SGLT_NHE3_effect <- Anhe3*(( SGLT2_glucose_reabsorption_delayed  - nom_SGLT2_glucose_reabsorption)/nom_SGLT2_glucose_reabsorption) # RUGE_delayed;
+    SGLT_NHE3_effect <- anhe3*(( SGLT2_glucose_reabsorption_delayed  - nom_sglt2_glucose_reabsorption)/nom_sglt2_glucose_reabsorption) # RUGE_delayed;
     pt_multiplier <- R_ET1_ETA_effect_on_PT*AT1_effect_on_PT * rsna_effect_on_PT *pressure_natriuresis_PT_effect*(1+SGLT_NHE3_effect)*RBF_PT_effect
 
     # Calculate the normal flow rate to surface area for the PT
 
-    excess_flow_effec_on_pt <- 1+excess_flow_pt_scale*min(0,nom_SNGFR/(SNGFR_nL_min-10) - 1)
+    excess_flow_effec_on_pt <- 1+excess_flow_pt_scale*min(0,nom_sngfr/(SNGFR_nL_min-10) - 1)
 
     e_pt_sodreab <- min(1,nominal_pt_na_reabsorption * pt_multiplier*excess_flow_effec_on_pt)
 
-    e_dct_sodreab <- min(1,nominal_dt_na_reabsorption * aldo_effect_on_DCT*pressure_natriuresis_DCT_effect *HCTZ_effect_on_DT_Na_reabs)
+    e_dct_sodreab <- min(1,nominal_dt_na_reabsorption * aldo_effect_on_DCT*pressure_natriuresis_DCT_effect *hctz_effect_on_dt_na_reabs)
 
     cd_multiplier <- max(0, anp_effect_on_CD *aldo_effect_on_CD*rsna_effect_on_CD*pressure_natriuresis_CD_effect*RBF_CD_effect*ET1_ETB_effect_on_CD*ET1_ETA_effect_on_CD)
 
@@ -2052,12 +2052,12 @@ Yu_2024_endothelin1_qsp <- function() {
     # Assume constant amount of reabsorption per unit length through SGLT2 in convoluted PT
     # Assume constant amount of reabsorption per unit length through SGLT1 in straight/recta PT
 
-    glucose_conc <- glucose_concentration*(1-Emax_SGLT2i_glucose*(1-SGLT2_inhibition_glucose_effect_delayed))
+    glucose_conc <- glucose_concentration*(1-emax_sglt2i_glucose*(1-SGLT2_inhibition_glucose_effect_delayed))
 
     # Chosen so that UGE becomes non-zero for plasma_glucose concentration ~8.5 mmol/l
     glucose_reabs_per_unit_length_s1 <- nom_glucose_reabs_per_unit_length_s1*diabetic_adaptation*SGLT2_inhibition_delayed*(1+RTg_compensation)
     glucose_reabs_per_unit_length_s2 <- nom_glucose_reabs_per_unit_length_s2*diabetic_adaptation*SGLT2_inhibition_delayed*(1+RTg_compensation)
-    glucose_reabs_per_unit_length_s3 <- nom_glucose_reabs_per_unit_length_s3*diabetic_adaptation*(1+RTg_compensation)*SGLT1_inhibition
+    glucose_reabs_per_unit_length_s3 <- nom_glucose_reabs_per_unit_length_s3*diabetic_adaptation*(1+RTg_compensation)*sglt1_inhibition
 
     SN_filtered_glucose_load <- glucose_conc*SNGFR_nL_min / 1000 / 1000000 # mmol/min
     glucose_pt_out_s1 <- max(0,SN_filtered_glucose_load-glucose_reabs_per_unit_length_s1*L_pt_s1) # mmol/min
@@ -2066,7 +2066,7 @@ Yu_2024_endothelin1_qsp <- function() {
     RUGE <- glucose_pt_out_s3*number_of_functional_tubules*180 # RUGE in mg/min
 
     SGLT2_glucose_reabsorption <- SN_filtered_glucose_load - glucose_pt_out_s2
-    excess_glucose_increasing_RTg <- (maximal_RTg_increase - RTg_compensation) * max(RUGE,0) / T_glucose_RTg
+    excess_glucose_increasing_RTg <- (maximal_rtg_increase - RTg_compensation) * max(RUGE,0) / t_glucose_rtg
 
     # PT Sodium filtration and reabsorption
     # Sodium reabsorbed 1:1 with glucose in S1 and S2
@@ -2084,22 +2084,22 @@ Yu_2024_endothelin1_qsp <- function() {
     e_pt_sodreab_adj <- e_pt_sodreab - 0.039
 
     Na_reabs_per_unit_length <- -log(1-e_pt_sodreab)/(L_pt_s1+L_pt_s2+L_pt_s3) # non-SGLT2 reabs  #mmol/min
-    Na_pt_s1_reabs <- min(max_s1_Na_reabs, SN_filtered_Na_load*(1-exp(-Na_reabs_per_unit_length*L_pt_s1)))
+    Na_pt_s1_reabs <- min(max_s1_na_reabs, SN_filtered_Na_load*(1-exp(-Na_reabs_per_unit_length*L_pt_s1)))
     Na_pt_out_s1 <- SN_filtered_Na_load - Na_pt_s1_reabs - SGTL2_Na_reabs_mmol_s1
 
-    Na_pt_s2_reabs <- min(max_s2_Na_reabs, Na_pt_out_s1*(1-exp(-Na_reabs_per_unit_length*L_pt_s2)))
+    Na_pt_s2_reabs <- min(max_s2_na_reabs, Na_pt_out_s1*(1-exp(-Na_reabs_per_unit_length*L_pt_s2)))
     Na_pt_out_s2 <- Na_pt_out_s1 - Na_pt_s2_reabs - SGTL2_Na_reabs_mmol_s2
 
-    Na_pt_s3_reabs <- min(max_s3_Na_reabs, Na_pt_out_s2*(1-exp(-Na_reabs_per_unit_length*L_pt_s3)))
+    Na_pt_s3_reabs <- min(max_s3_na_reabs, Na_pt_out_s2*(1-exp(-Na_reabs_per_unit_length*L_pt_s3)))
     Na_pt_out_s3 <- Na_pt_out_s2 - Na_pt_s3_reabs - SGTL1_Na_reabs_mmol
 
     PT_Na_reabs_fraction <- 1-Na_pt_out_s3/SN_filtered_Na_load
 
     # PT Urea filtration and reabsorption
     SN_filtered_urea_load <- (SNGFR_nL_min / 1000 / 1000000)*plasma_urea
-    urea_out_s1 <- SN_filtered_urea_load - urea_permeability_PT*(SN_filtered_urea_load/(0.5*((SNGFR_nL_min / 1000 / 1000000)+water_out_s1_delayed))-plasma_urea)*water_out_s1_delayed # For now, assuming only reabsorbed at the end
-    urea_out_s2 <- urea_out_s1 - urea_permeability_PT*(urea_out_s1/(0.5*(water_out_s1_delayed+water_out_s2_delayed))-plasma_urea)*water_out_s2_delayed # For now, assuming only reabsorbed at the end
-    urea_out_s3 <- urea_out_s2 - urea_permeability_PT*(urea_out_s2/(0.5*(water_out_s2_delayed+water_out_s3_delayed))-plasma_urea)*water_out_s3_delayed # For now, assuming only reabsorbed at the end
+    urea_out_s1 <- SN_filtered_urea_load - urea_permeability_pt*(SN_filtered_urea_load/(0.5*((SNGFR_nL_min / 1000 / 1000000)+water_out_s1_delayed))-plasma_urea)*water_out_s1_delayed # For now, assuming only reabsorbed at the end
+    urea_out_s2 <- urea_out_s1 - urea_permeability_pt*(urea_out_s1/(0.5*(water_out_s1_delayed+water_out_s2_delayed))-plasma_urea)*water_out_s2_delayed # For now, assuming only reabsorbed at the end
+    urea_out_s3 <- urea_out_s2 - urea_permeability_pt*(urea_out_s2/(0.5*(water_out_s2_delayed+water_out_s3_delayed))-plasma_urea)*water_out_s3_delayed # For now, assuming only reabsorbed at the end
     urea_reabsorption_fraction <- 1-urea_out_s3/SN_filtered_urea_load
 
     # PT Water Reabsorption
@@ -2144,7 +2144,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # Tubular sodium reabsorption per unit SA as the driver of tubular hypertrophy
     PT_Na_reab_perUnitSA <- (SN_filtered_Na_load - Na_pt_out_s3)/(3.14*Dc_pt*(L_pt_s1+L_pt_s2+L_pt_s3))
 
-    normalized_PT_reabsorption_density <- PT_Na_reab_perUnitSA/PT_Na_reab_perUnitSA_0
+    normalized_PT_reabsorption_density <- PT_Na_reab_perUnitSA/pt_na_reab_perunitsa_0
     PT_Na_reabs_effect_increasing_tubular_length <- 0
     PT_Na_reabs_effect_increasing_tubular_diameter <- 0
 
@@ -2173,13 +2173,13 @@ Yu_2024_endothelin1_qsp <- function() {
     # The rate of reabsorption per unit length may be flow-dependent, and may be modulated by tubular pressure-natriuresis
     # If LoH_flow_dependence = 0, then no flow dependence.
 
-    deltaLoH_NaFlow <- min(max_deltaLoH_reabs,LoH_flow_dependence*(Na_out_DescLoH-nom_Na_in_AscLoH))
-    AscLoH_Reab_Rate <-(2*nominal_loh_na_reabsorption*(nom_Na_in_AscLoH+deltaLoH_NaFlow)*loop_diuretic_effect)/L_lh_des # osmoles reabsorbed per unit length per minute. factor of 2 because osmoles = 2
+    deltaLoH_NaFlow <- min(max_deltaloh_reabs,loh_flow_dependence*(Na_out_DescLoH-nom_na_in_ascloh))
+    AscLoH_Reab_Rate <-(2*nominal_loh_na_reabsorption*(nom_na_in_ascloh+deltaLoH_NaFlow)*loop_diuretic_effect)/l_lh_des # osmoles reabsorbed per unit length per minute. factor of 2 because osmoles = 2
 
     effective_AscLoH_Reab_Rate <-AscLoH_Reab_Rate*pressure_natriuresis_LoH_effect # osmoles reabsorbed per unit length per minute. factor of 2 because osmoles = 2*Na
 
     # Min function necesssary to ensure that the LoH does not reabsorb more Na than is delivered to it
-    osmolality_out_DescLoH <- osmolality_in_DescLoH*exp(min(effective_AscLoH_Reab_Rate*L_lh_des,2*Na_in_DescLoH)/(water_in_DescLoH*osmolality_in_DescLoH))
+    osmolality_out_DescLoH <- osmolality_in_DescLoH*exp(min(effective_AscLoH_Reab_Rate*l_lh_des,2*Na_in_DescLoH)/(water_in_DescLoH*osmolality_in_DescLoH))
     water_out_DescLoH <- water_in_DescLoH*osmolality_in_DescLoH/osmolality_out_DescLoH
 
     Na_concentration_out_DescLoH <- Na_out_DescLoH/water_out_DescLoH
@@ -2203,7 +2203,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Osmolality descreased due to sodium reabsorption along ascending loop
     # min function necessary so that LoH doesn't reabsorb more sodium than is delivered to it
-    osmolality_out_AscLoH <- osmolality_in_AscLoH - min(L_lh_des*effective_AscLoH_Reab_Rate, 2*Na_in_DescLoH)*(exp(min(L_lh_des*effective_AscLoH_Reab_Rate, 2*Na_in_DescLoH)/(water_in_DescLoH*osmolality_in_DescLoH))/water_in_DescLoH)
+    osmolality_out_AscLoH <- osmolality_in_AscLoH - min(l_lh_des*effective_AscLoH_Reab_Rate, 2*Na_in_DescLoH)*(exp(min(l_lh_des*effective_AscLoH_Reab_Rate, 2*Na_in_DescLoH)/(water_in_DescLoH*osmolality_in_DescLoH))/water_in_DescLoH)
     osmoles_reabsorbed_AscLoH <- (osmolality_in_AscLoH - osmolality_out_AscLoH)*water_in_AscLoH
     Na_reabsorbed_AscLoH <- osmoles_reabsorbed_AscLoH/2
     Na_out_AscLoH <- max(0,Na_in_AscLoH - Na_reabsorbed_AscLoH)
@@ -2223,8 +2223,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     SN_macula_densa_Na_flow <- Na_out_AscLoH
     MD_Na_concentration <- Na_concentration_out_AscLoH
-    TGF0_tubulo_glomerular_feedback <- 1 - S_tubulo_glomerular_feedback/2
-    tubulo_glomerular_feedback_signal <- (TGF0_tubulo_glomerular_feedback + S_tubulo_glomerular_feedback / (1 + exp((MD_Na_concentration_setpoint - MD_Na_concentration)/ F_md_scale_tubulo_glomerular_feedback)))
+    TGF0_tubulo_glomerular_feedback <- 1 - s_tubulo_glomerular_feedback/2
+    tubulo_glomerular_feedback_signal <- (TGF0_tubulo_glomerular_feedback + s_tubulo_glomerular_feedback / (1 + exp((md_na_concentration_setpoint - MD_Na_concentration)/ f_md_scale_tubulo_glomerular_feedback)))
 
     # Distal Convoluted Tubule #######################
 
@@ -2248,9 +2248,9 @@ Yu_2024_endothelin1_qsp <- function() {
     glucose_concentration_out_DCT <- glucose_out_DCT/water_out_DCT
 
     # Assume sodium reabsorption at a constant fraction of delivery
-    R_dct <- -log(1-e_dct_sodreab)/L_dct
+    R_dct <- -log(1-e_dct_sodreab)/l_dct
 
-    Na_out_DCT <- Na_in_DCT*exp(-R_dct*L_dct)
+    Na_out_DCT <- Na_in_DCT*exp(-R_dct*l_dct)
     Na_concentration_out_DCT <- Na_out_DCT/water_out_DCT
 
     osmolality_out_DCT <- 2*Na_concentration_out_DCT + glucose_concentration_out_DescLoH + urea_concentration_in_AscLoH
@@ -2281,12 +2281,12 @@ Yu_2024_endothelin1_qsp <- function() {
     # Then urea reabsorbed at end
     # Then additional water reabsorbed following urea reabsorption
 
-    excess_flow_effec_on_cd <- min(1,nom_water_in_CD/(water_in_CD-1.5e-9))
+    excess_flow_effec_on_cd <- min(1,nom_water_in_cd/(water_in_CD-1.5e-9))
 
     # Assume sodium reabsorbed at fractional rate eta
     e_cd_sodreab_adj <- e_cd_sodreab*excess_flow_effec_on_cd
-    R_cd <- -log(1-e_cd_sodreab_adj)/L_cd
-    Na_reabsorbed_CD <- min(Na_in_CD*(1-exp(-R_cd*L_cd)),CD_Na_reabs_threshold)
+    R_cd <- -log(1-e_cd_sodreab_adj)/l_cd
+    Na_reabsorbed_CD <- min(Na_in_CD*(1-exp(-R_cd*l_cd)),cd_na_reabs_threshold)
     Na_out_CD <- Na_in_CD-Na_reabsorbed_CD
 
     CD_Na_reabs_fraction <- 1-Na_out_CD/Na_in_CD
@@ -2310,8 +2310,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     daily_urine_flow <- (urine_flow_rate * 60 * 24)
 
-    Na_oral_absorption <- Ka_Na*Na_oral_depot # Allows fixing sodium intake to simulaton specific experimental designs. Normally set to zero.
-    Na_intake <- Na_intake_rate + Na_oral_absorption
+    Na_oral_absorption <- ka_na*Na_oral_depot # Allows fixing sodium intake to simulaton specific experimental designs. Normally set to zero.
+    Na_intake <- na_intake_rate + Na_oral_absorption
 
     Na_excretion_via_urine <- Na_out_CD*number_of_functional_tubules
     Na_balance <- Na_intake - Na_excretion_via_urine
@@ -2359,13 +2359,13 @@ Yu_2024_endothelin1_qsp <- function() {
     # Renal Interstitial Hydrostatic Pressure
 
     # Renal interstitial-capillary filtration
-    Renal_plasma_amount<- 2.5 * RISF_nom*0.01 # plasma amount in renal interstitium   # Plasma protein concentration = 7
+    Renal_plasma_amount<- 2.5 * risf_nom*0.01 # plasma amount in renal interstitium   # Plasma protein concentration = 7
     RISF_plasma_protein_concentration <- Renal_plasma_amount / (RISF*0.01)
     interstitial_oncotic_pressure <- 1.629*RISF_plasma_protein_concentration+0.2935*(RISF_plasma_protein_concentration^2)
-    RIHP <- RISF/C_RISF
+    RIHP <- RISF/c_risf
 
     # As glomeruli are lost, assume the downstream peritubular surface area is also lost.
-    renal_capillary_filtration <- nom_peritubular_cap_Kf*(1-disease_effect_losing_glomeruli)*(RIHP - ((postglomerular_pressure + renal_venous_pressure)/2) - (interstitial_oncotic_pressure -oncotic_pressure_peritubular))
+    renal_capillary_filtration <- nom_peritubular_cap_kf*(1-disease_effect_losing_glomeruli)*(RIHP - ((postglomerular_pressure + renal_venous_pressure)/2) - (interstitial_oncotic_pressure -oncotic_pressure_peritubular))
 
     # Tubular Pressure #####################
 
@@ -2373,35 +2373,35 @@ Yu_2024_endothelin1_qsp <- function() {
     # flow rates expressed in m3/min, rather than L/min
 
     mmHg_Nperm2_conv <- 133.32
-    Pc_pt_s1 <- Pc_pt_s1_mmHg*mmHg_Nperm2_conv
-    Pc_pt_s2 <- Pc_pt_s2_mmHg*mmHg_Nperm2_conv
-    Pc_pt_s3 <- Pc_pt_s3_mmHg*mmHg_Nperm2_conv
-    Pc_lh_des <- Pc_lh_des_mmHg*mmHg_Nperm2_conv
-    Pc_lh_asc <- Pc_lh_asc_mmHg*mmHg_Nperm2_conv
-    Pc_dt <- Pc_dt_mmHg*mmHg_Nperm2_conv
-    Pc_cd <- Pc_cd_mmHg*mmHg_Nperm2_conv
+    Pc_pt_s1 <- pc_pt_s1_mmhg*mmHg_Nperm2_conv
+    Pc_pt_s2 <- pc_pt_s2_mmhg*mmHg_Nperm2_conv
+    Pc_pt_s3 <- pc_pt_s3_mmhg*mmHg_Nperm2_conv
+    Pc_lh_des <- pc_lh_des_mmhg*mmHg_Nperm2_conv
+    Pc_lh_asc <- pc_lh_asc_mmhg*mmHg_Nperm2_conv
+    Pc_dt <- pc_dt_mmhg*mmHg_Nperm2_conv
+    Pc_cd <- pc_cd_mmhg*mmHg_Nperm2_conv
     P_interstitial <- (RIHP + 0.35)*mmHg_Nperm2_conv
 
     B1 <- (4*tubular_compliance+1)*128*gamma/pi
     mean_cd_water_flow <- (water_in_CD-water_out_CD)/2
-    B2_cd <- (Pc_cd^(4*tubular_compliance))/(Dc_cd^4)
-    P_in_cd <- (0^(4*tubular_compliance+1)+B1*B2_cd*(mean_cd_water_flow/1e3)*L_cd)^(1/(4*tubular_compliance+1))
+    B2_cd <- (Pc_cd^(4*tubular_compliance))/(dc_cd^4)
+    P_in_cd <- (0^(4*tubular_compliance+1)+B1*B2_cd*(mean_cd_water_flow/1e3)*l_cd)^(1/(4*tubular_compliance+1))
     P_in_cd_mmHg <- (P_in_cd+P_interstitial)/mmHg_Nperm2_conv
 
     # DCT
-    B2_dt <- (Pc_dt^(4*tubular_compliance))/(Dc_dt^4)
-    P_in_dt <- (P_in_cd^(4*tubular_compliance+1)+B1*B2_dt*(water_in_DCT/1e3)*L_dct)^(1/(4*tubular_compliance+1))
+    B2_dt <- (Pc_dt^(4*tubular_compliance))/(dc_dt^4)
+    P_in_dt <- (P_in_cd^(4*tubular_compliance+1)+B1*B2_dt*(water_in_DCT/1e3)*l_dct)^(1/(4*tubular_compliance+1))
     P_in_dt_mmHg <- (P_in_dt+P_interstitial)/mmHg_Nperm2_conv
 
     # Asc LoH
-    B2_lh_asc <- (Pc_lh_asc^(4*tubular_compliance))/(Dc_lh^4)
-    P_in_lh_asc <- (P_in_dt^(4*tubular_compliance+1)+B1*B2_lh_asc*(water_in_AscLoH/1e3)*L_lh_asc)^(1/(4*tubular_compliance+1))
+    B2_lh_asc <- (Pc_lh_asc^(4*tubular_compliance))/(dc_lh^4)
+    P_in_lh_asc <- (P_in_dt^(4*tubular_compliance+1)+B1*B2_lh_asc*(water_in_AscLoH/1e3)*l_lh_asc)^(1/(4*tubular_compliance+1))
     P_in_lh_asc_mmHg <- (P_in_lh_asc+P_interstitial)/mmHg_Nperm2_conv
 
     # Desc LoH
     A_lh_des <- effective_AscLoH_Reab_Rate/(water_in_DescLoH*osmolality_in_DescLoH)
-    B2_lh_des <- (Pc_lh_des^(4*tubular_compliance))*(water_in_DescLoH/1e3)/((Dc_lh^4)*A_lh_des)
-    P_in_lh_des <- (P_in_lh_asc^(4*tubular_compliance+1)+B1*B2_lh_des*(1-exp(-A_lh_des*L_lh_des)))^(1/(4*tubular_compliance+1))
+    B2_lh_des <- (Pc_lh_des^(4*tubular_compliance))*(water_in_DescLoH/1e3)/((dc_lh^4)*A_lh_des)
+    P_in_lh_des <- (P_in_lh_asc^(4*tubular_compliance+1)+B1*B2_lh_des*(1-exp(-A_lh_des*l_lh_des)))^(1/(4*tubular_compliance+1))
     P_in_lh_des_mmHg <- (P_in_lh_des+P_interstitial)/mmHg_Nperm2_conv
 
     # Treat urea as if reabsorbed linearly along whole length of PT
@@ -2434,35 +2434,35 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Renal Oxygenation ##############################
 
-      hemoglobin_concentration <- hemoglobin_amount / (blood_volume_L * L_dL)
+      hemoglobin_concentration <- hemoglobin_amount / (blood_volume_L * l_dl)
 
     # Oxygen concentration in ml O2 / 100 ml (well-established empirical relationship)
-      arterial_oxygen_concentration_ml <- hemoglobin_concentration*1.36 * SaO2 + 0.0031*PaO2
+      arterial_oxygen_concentration_ml <- hemoglobin_concentration*1.36 * sao2 + 0.0031*pao2
 
     # Oxygen concentration converted to mols/L    PV = nRT
 
       PT_oxygen_delivery <- renal_blood_flow_L_min*(arterial_oxygen_concentration_ml*10) # ml O2/min
 
-      peritubular_oxygen_conc <- peritubular_oxygen/(PT_capillary_volume*number_of_functional_tubules/baseline_nephrons)
+      peritubular_oxygen_conc <- peritubular_oxygen/(pt_capillary_volume*number_of_functional_tubules/baseline_nephrons)
 
       PT_oxygen_out <- renal_blood_flow_L_min*peritubular_oxygen_conc
 
-      oxygen_consumption_rate <- number_of_functional_tubules*((SN_filtered_Na_load - Na_pt_out_s3)/PT_Na_oxygen_ratio +
-      (Na_pt_out_s3 - Na_out_AscLoH)/LoH_Na_oxygen_ratio +
-      (Na_out_AscLoH - Na_out_CD)/DCT_CD_Na_oxygen_ratio)
+      oxygen_consumption_rate <- number_of_functional_tubules*((SN_filtered_Na_load - Na_pt_out_s3)/pt_na_oxygen_ratio +
+      (Na_pt_out_s3 - Na_out_AscLoH)/loh_na_oxygen_ratio +
+      (Na_out_AscLoH - Na_out_CD)/dct_cd_na_oxygen_ratio)
 
     # Renal Disease Progression #######################################
 
-    age_sclerosis_effect <- 1/T_age_sclerosis
-    pressure_glomerulosis_effect <- GPdiff/T_pressure_glomerulosclerosis
-    IgA_sclerosis_effect <- IgA_on/T_IgA_sclerosis
-    FSGS_sclerosis_effect <- FSGS_on/T_FSGS_sclerosis
+    age_sclerosis_effect <- 1/t_age_sclerosis
+    pressure_glomerulosis_effect <- GPdiff/t_pressure_glomerulosclerosis
+    IgA_sclerosis_effect <- iga_on/t_iga_sclerosis
+    FSGS_sclerosis_effect <- fsgs_on/t_fsgs_sclerosis
     glomerulosclerosis_factors <- pressure_glomerulosis_effect+age_sclerosis_effect + FSGS_sclerosis_effect + IgA_sclerosis_effect
 
-    FSGS_nephron_loss_effect <- FSGS_on/T_FSGS_nephronloss
-    age_fibrosis_effect <- 1/T_age_fibrosis
-    albumin_fibrosis_effect <- max(0, SN_albumin_excretion_rate*1.5e6*24*60 - 30)/T_albumin_fibrosis
-    PT_overload_fibrosis_effect <- max(0,normalized_PT_reabsorption_density-PT_overload_threshold)/T_PT_overload_fibrosis
+    FSGS_nephron_loss_effect <- fsgs_on/t_fsgs_nephronloss
+    age_fibrosis_effect <- 1/t_age_fibrosis
+    albumin_fibrosis_effect <- max(0, SN_albumin_excretion_rate*1.5e6*24*60 - 30)/t_albumin_fibrosis
+    PT_overload_fibrosis_effect <- max(0,normalized_PT_reabsorption_density-pt_overload_threshold)/t_pt_overload_fibrosis
     tubulointerstitial_fibrosis_factors <- albumin_fibrosis_effect+age_fibrosis_effect + FSGS_nephron_loss_effect + PT_overload_fibrosis_effect
 
     # Rate at which Kf (average single nephron permeability and surface area) decreases
@@ -2493,26 +2493,26 @@ Yu_2024_endothelin1_qsp <- function() {
     # Potassium concentration is treated as a constant for now
     # Empirircal relationship for Karaaslan 2005
 
-    AT1_aldo_int <- 1 - AT1_aldo_slope*nominal_equilibrium_AT1_bound_AngII
-    AngII_effect_on_aldo <- AT1_aldo_int + AT1_aldo_slope*AT1_bound_AngII
-    N_als <- (K_Na_ratio_effect_on_aldo * AngII_effect_on_aldo )
+    AT1_aldo_int <- 1 - at1_aldo_slope*nominal_equilibrium_at1_bound_angii
+    AngII_effect_on_aldo <- AT1_aldo_int + at1_aldo_slope*AT1_bound_AngII
+    N_als <- (k_na_ratio_effect_on_aldo * AngII_effect_on_aldo )
 
     # The equation below contains a number of drugs - this doesn't represent drug interactions. Only one of them is tested at a time, the others are set to zero.
     # This is only for convenience to use in shiny app or run the code without making modification when testing each drug individually from runCVRsim
     # - the drug interactions should be treated more carefully.
 
-    ACEI_effect_on_ACE_activity <- (1 - pct_target_inhibition_Enalapril_ACEi - pct_target_inhibition_Ramipril_ACEi)
+    ACEI_effect_on_ACE_activity <- (1 - pct_target_inhibition_enalapril_acei - pct_target_inhibition_ramipril_acei)
 
     # The same holds for the equation below
-    ARB_effect_on_AT1_binding <- (1 - pct_target_inhibition_Valsatran_ARB_320mg - pct_target_inhibition_Valsatran_ARB_160mg
-    - pct_target_inhibition_Losartan_ARB_100mg
-    - pct_target_inhibition_Irbesartan_ARB_150mg
-    - pct_target_inhibition_Irbesartan_ARB_300mg
-    - pct_target_inhibition_Candesartan_ARB_4mg
-    - pct_target_inhibition_Candesartan_ARB_8mg
-    - pct_target_inhibition_Candesartan_ARB)
+    ARB_effect_on_AT1_binding <- (1 - pct_target_inhibition_valsatran_arb_320mg - pct_target_inhibition_valsatran_arb_160mg
+    - pct_target_inhibition_losartan_arb_100mg
+    - pct_target_inhibition_irbesartan_arb_150mg
+    - pct_target_inhibition_irbesartan_arb_300mg
+    - pct_target_inhibition_candesartan_arb_4mg
+    - pct_target_inhibition_candesartan_arb_8mg
+    - pct_target_inhibition_candesartan_arb)
 
-    DRI_effect_on_PRA <- 1 - pct_target_inhibition_Aliskiren_150mg - pct_target_inhibition_Aliskiren_300mg - pct_target_inhibition_Aliskiren_600mg
+    DRI_effect_on_PRA <- 1 - pct_target_inhibition_aliskiren_150mg - pct_target_inhibition_aliskiren_300mg - pct_target_inhibition_aliskiren_600mg
 
     # Renin is secreted in response to decreases in AT1-bound AngII, decreases in MD sodium flow, or increases in RSNA
     # RSNA effect on renin secretion
@@ -2522,28 +2522,28 @@ Yu_2024_endothelin1_qsp <- function() {
     # Macula Densa Sodium flow effect on renin secretion
     # This relationship is known to be non-linear, and md_renin_tau can be calibrated based on data on changes in renin as a functoin of sodium intake
     # e.g. Isaksson 2014
-    md_effect_on_renin_secretion <- md_renin_A*exp(-md_renin_tau*(SN_macula_densa_Na_flow_delayed*baseline_nephrons - nom_LoH_Na_outflow))
+    md_effect_on_renin_secretion <- md_renin_a*exp(-md_renin_tau*(SN_macula_densa_Na_flow_delayed*baseline_nephrons - nom_loh_na_outflow))
 
     # AT1-bound AngII feedback on renin secretion
-    AT1_bound_AngII_effect_on_PRA <- (10 ^ (AT1_PRC_slope * log10(AT1_bound_AngII / nominal_equilibrium_AT1_bound_AngII) + AT1_PRC_yint))
+    AT1_bound_AngII_effect_on_PRA <- (10 ^ (at1_prc_slope * log10(AT1_bound_AngII / nominal_equilibrium_at1_bound_angii) + at1_prc_yint))
 
     plasma_renin_activity <- concentration_to_renin_activity_conversion_plasma* plasma_renin_concentration*DRI_effect_on_PRA
-    renin_secretion_rate <- (log(2)/renin_half_life)*nominal_equilibrium_PRC*AT1_bound_AngII_effect_on_PRA*md_effect_on_renin_secretion*rnsa_effect_on_renin_secretion*HCTZ_effect_on_renin_secretion*renin_hyperactivity
+    renin_secretion_rate <- (log(2)/renin_half_life)*nominal_equilibrium_prc*AT1_bound_AngII_effect_on_PRA*md_effect_on_renin_secretion*rnsa_effect_on_renin_secretion*hctz_effect_on_renin_secretion*renin_hyperactivity
     renin_degradation_rate <- log(2)/renin_half_life
-    AngI_degradation_rate <- log(2)/AngI_half_life
-    AngII_degradation_rate <- log(2)/AngII_half_life
-    AT1_bound_AngII_degradation_rate <-  log(2)/AT1_bound_AngII_half_life
-    AT2_bound_AngII_degradation_rate <- log(2)/AT2_bound_AngII_half_life
-    ACE_activity <- nominal_ACE_activity*ACEI_effect_on_ACE_activity
+    AngI_degradation_rate <- log(2)/angi_half_life
+    AngII_degradation_rate <- log(2)/angii_half_life
+    AT1_bound_AngII_degradation_rate <-  log(2)/at1_bound_angii_half_life
+    AT2_bound_AngII_degradation_rate <- log(2)/at2_bound_angii_half_life
+    ACE_activity <- nominal_ace_activity*ACEI_effect_on_ACE_activity
     chymase_activity <- nominal_chymase_activity
-    AT1_receptor_binding_rate <- nominal_AT1_receptor_binding_rate*ARB_effect_on_AT1_binding
-    AT2_receptor_binding_rate <- nominal_AT2_receptor_binding_rate
+    AT1_receptor_binding_rate <- nominal_at1_receptor_binding_rate*ARB_effect_on_AT1_binding
+    AT2_receptor_binding_rate <- nominal_at2_receptor_binding_rate
 
-    DRI_central_conc <- DRI_central/DRI_Vc
-    d/dt(DRI_depot)   <- -DRI_KA*DRI_depot
-    d/dt(DRI_central) <- DRI_KA*DRI_depot - (Vm1/(Km1*DRI_Vc + DRI_central))*DRI_central + DRI_K21*DRI_periph -(Vm2/(Km2*DRI_Vc + DRI_central))*DRI_central
-    d/dt(DRI_periph)  <- (Vm2/(Km2*DRI_Vc + DRI_central))*DRI_central - DRI_K21*DRI_periph
-    d/dt(DRI_eff)  <- DRI_KDEL*(DRI_central_conc-DRI_eff)
+    DRI_central_conc <- DRI_central/dri_vc
+    d/dt(DRI_depot)   <- -dri_ka*DRI_depot
+    d/dt(DRI_central) <- dri_ka*DRI_depot - (vm1/(km1*dri_vc + DRI_central))*DRI_central + dri_k21*DRI_periph -(vm2/(km2*dri_vc + DRI_central))*DRI_central
+    d/dt(DRI_periph)  <- (vm2/(km2*dri_vc + DRI_central))*DRI_central - dri_k21*DRI_periph
+    d/dt(DRI_eff)  <- dri_kdel*(DRI_central_conc-DRI_eff)
 
     d/dt(AngI) <- plasma_renin_activity - (AngI) * (chymase_activity + ACE_activity) - (AngI) * AngI_degradation_rate
     d/dt(AngII) <- AngI * (chymase_activity + ACE_activity) - AngII * AngII_degradation_rate - AngII*AT1_receptor_binding_rate - AngII* (AT2_receptor_binding_rate)
@@ -2557,56 +2557,56 @@ Yu_2024_endothelin1_qsp <- function() {
     d/dt(intracellular_fluid_volume) <- interstitial_intracellular_flux
 
     # Change in total body sodium over time is determined by the different between sodium intake and excretion
-    d/dt(sodium_amount) <- Na_intake -  Na_excretion_via_urine  + Q_Na*(IF_Na_concentration - Na_concentration)
-    d/dt(IF_sodium_amount) <- Q_Na*(Na_concentration - IF_Na_concentration) - sodium_storate_rate
+    d/dt(sodium_amount) <- Na_intake -  Na_excretion_via_urine  + q_na*(IF_Na_concentration - Na_concentration)
+    d/dt(IF_sodium_amount) <- q_na*(Na_concentration - IF_Na_concentration) - sodium_storate_rate
 
     d/dt(stored_sodium) <- sodium_storate_rate
 
     # These equations serve only to delay the input variable by one timestep. This allows the previous value of the input variable to be used in an equation that appears
     # in the code before the input variable was defined
-    d/dt(tubulo_glomerular_feedback_effect) <- C_tgf * (tubulo_glomerular_feedback_signal-tubulo_glomerular_feedback_effect)
-    d/dt(normalized_aldosterone_level) <-  C_aldo_secretion * (N_als-normalized_aldosterone_level)
+    d/dt(tubulo_glomerular_feedback_effect) <- c_tgf * (tubulo_glomerular_feedback_signal-tubulo_glomerular_feedback_effect)
+    d/dt(normalized_aldosterone_level) <-  c_aldo_secretion * (N_als-normalized_aldosterone_level)
     d/dt(preafferent_pressure_autoreg_signal) <- 500*(preafferent_pressure_autoreg_function - preafferent_pressure_autoreg_signal)
     d/dt(glomerular_pressure_autoreg_signal) <- 500*(glomerular_pressure_autoreg_function - glomerular_pressure_autoreg_signal)
     d/dt(F_out_dt_delay) <- 0
-    d/dt(cardiac_output_delayed) <- C_cardiac_output_delayed*(cardiac_output - cardiac_output_delayed)
+    d/dt(cardiac_output_delayed) <- c_cardiac_output_delayed*(cardiac_output - cardiac_output_delayed)
 
-    d/dt(MAP_delayed) <- C_map_delay*(mean_arterial_pressure_MAP - MAP_delayed)
+    d/dt(MAP_delayed) <- c_map_delay*(mean_arterial_pressure_MAP - MAP_delayed)
     d/dt(MAP_setpoint) <- map_reset_rate*(mean_arterial_pressure_MAP - MAP_setpoint)
-    d/dt(RAP_setpoint) <- RAP_reset_rate*(right_atrial_pressure_delayed - RAP_setpoint)
+    d/dt(RAP_setpoint) <- rap_reset_rate*(right_atrial_pressure_delayed - RAP_setpoint)
 
     # Error signals for PI controllers of cardiac output and sodium concentration
-    d/dt(CO_error) <- C_co_error*(cardiac_output-CO_nom)
-    d/dt(Na_concentration_error) <- C_Na_error*(Na_concentration - ref_Na_concentration)
+    d/dt(CO_error) <- c_co_error*(cardiac_output-co_nom)
+    d/dt(Na_concentration_error) <- c_na_error*(Na_concentration - ref_na_concentration)
 
     # This equation allows a delay between the secretion of vasopression and its effect on water intake and tubular water reabsorption
-    d/dt(normalized_vasopressin_concentration_delayed)<- C_vasopressin_delay*(normalized_vasopressin_concentration - normalized_vasopressin_concentration_delayed)
+    d/dt(normalized_vasopressin_concentration_delayed)<- c_vasopressin_delay*(normalized_vasopressin_concentration - normalized_vasopressin_concentration_delayed)
 
     # TGF resetting. If C_tgf_reset = 0, no TGF resetting occurs. If it is greater than zero, the setpoint will change over time and will eventually
     # come to equal the ambient MD sodium flow rate.
-    d/dt(F0_TGF) <- C_tgf_reset*(SN_macula_densa_Na_flow*baseline_nephrons - F0_TGF)
+    d/dt(F0_TGF) <- c_tgf_reset*(SN_macula_densa_Na_flow*baseline_nephrons - F0_TGF)
 
     # As above, these equations allow a variable to be used in equations that appear in the code before the variable was first defined.
-    d/dt(P_bowmans) <- C_P_bowmans*(P_in_pt_s1_mmHg - P_bowmans)
-    d/dt(oncotic_pressure_difference) <- C_P_oncotic*(oncotic_pressure_avg - oncotic_pressure_difference)
-    d/dt(renal_blood_flow_L_min_delayed)<-C_rbf*(renal_blood_flow_L_min - renal_blood_flow_L_min_delayed)
-    d/dt(renal_interstitial_hydrostatic_pressure) <- C_rihp*(RIHP - renal_interstitial_hydrostatic_pressure)
-    d/dt(SN_macula_densa_Na_flow_delayed) <- C_md_flow*( SN_macula_densa_Na_flow - SN_macula_densa_Na_flow_delayed)
-    d/dt(rsna_delayed) <- C_rsna*(renal_sympathetic_nerve_activity - rsna_delayed)
-    d/dt(rsna_delayed2) <- C_rsna2*(renal_sympathetic_nerve_activity - rsna_delayed2)
+    d/dt(P_bowmans) <- c_p_bowmans*(P_in_pt_s1_mmHg - P_bowmans)
+    d/dt(oncotic_pressure_difference) <- c_p_oncotic*(oncotic_pressure_avg - oncotic_pressure_difference)
+    d/dt(renal_blood_flow_L_min_delayed)<-c_rbf*(renal_blood_flow_L_min - renal_blood_flow_L_min_delayed)
+    d/dt(renal_interstitial_hydrostatic_pressure) <- c_rihp*(RIHP - renal_interstitial_hydrostatic_pressure)
+    d/dt(SN_macula_densa_Na_flow_delayed) <- c_md_flow*( SN_macula_densa_Na_flow - SN_macula_densa_Na_flow_delayed)
+    d/dt(rsna_delayed) <- c_rsna*(renal_sympathetic_nerve_activity - rsna_delayed)
+    d/dt(rsna_delayed2) <- c_rsna2*(renal_sympathetic_nerve_activity - rsna_delayed2)
 
     # Disease effects (turned off by default)
     # Glomerular hypertrophy
     d/dt(disease_effects_increasing_Kf) <- GP_effect_increasing_Kf
     # Loss of CD pressure natriuresis response over time
-    d/dt(disease_effects_decreasing_CD_PN) <- CD_PN_loss_rate
+    d/dt(disease_effects_decreasing_CD_PN) <- cd_pn_loss_rate
     # Tubular hypertrophy
     d/dt(tubular_length_increase) <- PT_Na_reabs_effect_increasing_tubular_length
     d/dt(tubular_diameter_increase) <- PT_Na_reabs_effect_increasing_tubular_diameter
 
-    d/dt(water_out_s1_delayed) <- C_pt_water*(water_out_s1 - water_out_s1_delayed)
-    d/dt(water_out_s2_delayed) <- C_pt_water*(water_out_s2 - water_out_s2_delayed)
-    d/dt(water_out_s3_delayed) <- C_pt_water*(water_out_s3 - water_out_s3_delayed)
+    d/dt(water_out_s1_delayed) <- c_pt_water*(water_out_s1 - water_out_s1_delayed)
+    d/dt(water_out_s2_delayed) <- c_pt_water*(water_out_s2 - water_out_s2_delayed)
+    d/dt(water_out_s3_delayed) <- c_pt_water*(water_out_s3 - water_out_s3_delayed)
     d/dt(reabsorbed_urea_cd_delayed) <- 0
 
     # Urinary glucose excretion
@@ -2618,9 +2618,9 @@ Yu_2024_endothelin1_qsp <- function() {
     d/dt(cumWaterExcretion) <- urine_flow_rate
     d/dt(cumCreatinineExcretion) <- creatinine_excretion_rate
     d/dt(RTg_compensation) <- excess_glucose_increasing_RTg
-    d/dt(SGLT2_inhibition_delayed) <- C_sglt2_delay*(SGLT2_inhibition - SGLT2_inhibition_delayed)
-    d/dt(SGLT2_glucose_reabsorption_delayed) <- C_ruge*(SGLT2_glucose_reabsorption - SGLT2_glucose_reabsorption_delayed)
-    d/dt(SGLT2_inhibition_glucose_effect_delayed) <- C_sglt2i_glucose_delay*(SGLT2_inhibition - SGLT2_inhibition_glucose_effect_delayed)
+    d/dt(SGLT2_inhibition_delayed) <- c_sglt2_delay*(sglt2_inhibition - SGLT2_inhibition_delayed)
+    d/dt(SGLT2_glucose_reabsorption_delayed) <- c_ruge*(SGLT2_glucose_reabsorption - SGLT2_glucose_reabsorption_delayed)
+    d/dt(SGLT2_inhibition_glucose_effect_delayed) <- c_sglt2i_glucose_delay*(sglt2_inhibition - SGLT2_inhibition_glucose_effect_delayed)
 
     d/dt(disease_effect_on_nephrons) <- tubule_loss_rate
     d/dt(disease_effects_decreasing_Kf) <- glomerulosclerosis_rate
@@ -2629,14 +2629,14 @@ Yu_2024_endothelin1_qsp <- function() {
     d/dt(disease_effect_losing_glomeruli) <-  glomeruli_loss_rate
 
     d/dt(RISF) <- tubular_reabsorption - renal_capillary_filtration
-    d/dt(right_atrial_pressure_delayed) <- C_rap*(right_atrial_pressure - right_atrial_pressure_delayed)
-    d/dt(ANP_delayed) <- C_anp*(ANP_concentration - ANP_delayed)
+    d/dt(right_atrial_pressure_delayed) <- c_rap*(right_atrial_pressure - right_atrial_pressure_delayed)
+    d/dt(ANP_delayed) <- c_anp*(ANP_concentration - ANP_delayed)
 
     # #Radiolabeled ET-1
     d/dt(BigET_amt) <-
 
     # Production of bigET
-        BigET_prod_rate -
+        biget_prod_rate -
 
     # Conversion to ET1
         ET1_production_from_BIGET
@@ -2674,22 +2674,22 @@ Yu_2024_endothelin1_qsp <- function() {
     # #Internalization and clearance through receptor binding
     # ET1_ETB_internalization_peri_labeled - ET1_ETA_internalization_peri_labeled
 
-    d/dt(I_peri) <- C_Ib_peri*(I - I_peri)
+    d/dt(I_peri) <- c_ib_peri*(I - I_peri)
 
-    d/dt(Na_oral_depot) <- -Ka_Na*Na_oral_depot
-    d/dt(water_oral_depot) <- -Ka_water*water_oral_depot
-    d/dt(R_ET1_ETB_effect_on_aff) <- Kin_ET1_ETB*(ET1_ETB_effect_on_aff) - Kout_ET1_ETB*R_ET1_ETB_effect_on_aff
-    d/dt(R_ET1_ETB_effect_on_eff) <- Kin_ET1_ETB*(ET1_ETB_effect_on_eff) - Kout_ET1_ETB*R_ET1_ETB_effect_on_eff
-    d/dt(R_ET1_ETA_effect_on_aff) <- Kin_ET1_ETA*(ET1_ETA_effect_on_aff) - Kout_ET1_ETA*R_ET1_ETA_effect_on_aff
-    d/dt(R_ET1_ETA_effect_on_preaff) <- Kin_ET1_ETA*(ET1_ETA_effect_on_preaff) - Kout_ET1_ETA*R_ET1_ETA_effect_on_preaff
-    d/dt(R_ET1_ETA_effect_on_eff) <- Kin_ET1_ETA*(ET1_ETA_effect_on_eff) - Kout_ET1_ETA*R_ET1_ETA_effect_on_eff
-    d/dt(R_ET1_ETA_cent_on_SVR) <- Kin_ET1_ETA*(ET1_ETA_cent_on_SVR) - Kout_ET1_ETA*R_ET1_ETA_cent_on_SVR
-    d/dt(R_ET1_ETB_cent_on_SVR) <- Kin_ET1_ETB*(ET1_ETB_cent_on_SVR) - Kout_ET1_ETB*R_ET1_ETB_cent_on_SVR
-    d/dt(R_ET1_ETA_cent_on_venous_capacity)  <- Kin_ET1_ETA*(ET1_ETA_cent_on_venous_capacity) - Kout_ET1_ETA*R_ET1_ETA_cent_on_venous_capacity
-    d/dt(R_ET1_ETA_cent_on_venous_resistance)  <- Kin_ET1_ETA*(ET1_ETA_cent_on_venous_resistance) - Kout_ET1_ETA*R_ET1_ETA_cent_on_venous_resistance
+    d/dt(Na_oral_depot) <- -ka_na*Na_oral_depot
+    d/dt(water_oral_depot) <- -ka_water*water_oral_depot
+    d/dt(R_ET1_ETB_effect_on_aff) <- kin_et1_etb*(ET1_ETB_effect_on_aff) - kout_et1_etb*R_ET1_ETB_effect_on_aff
+    d/dt(R_ET1_ETB_effect_on_eff) <- kin_et1_etb*(ET1_ETB_effect_on_eff) - kout_et1_etb*R_ET1_ETB_effect_on_eff
+    d/dt(R_ET1_ETA_effect_on_aff) <- kin_et1_eta*(ET1_ETA_effect_on_aff) - kout_et1_eta*R_ET1_ETA_effect_on_aff
+    d/dt(R_ET1_ETA_effect_on_preaff) <- kin_et1_eta*(ET1_ETA_effect_on_preaff) - kout_et1_eta*R_ET1_ETA_effect_on_preaff
+    d/dt(R_ET1_ETA_effect_on_eff) <- kin_et1_eta*(ET1_ETA_effect_on_eff) - kout_et1_eta*R_ET1_ETA_effect_on_eff
+    d/dt(R_ET1_ETA_cent_on_SVR) <- kin_et1_eta*(ET1_ETA_cent_on_SVR) - kout_et1_eta*R_ET1_ETA_cent_on_SVR
+    d/dt(R_ET1_ETB_cent_on_SVR) <- kin_et1_etb*(ET1_ETB_cent_on_SVR) - kout_et1_etb*R_ET1_ETB_cent_on_SVR
+    d/dt(R_ET1_ETA_cent_on_venous_capacity)  <- kin_et1_eta*(ET1_ETA_cent_on_venous_capacity) - kout_et1_eta*R_ET1_ETA_cent_on_venous_capacity
+    d/dt(R_ET1_ETA_cent_on_venous_resistance)  <- kin_et1_eta*(ET1_ETA_cent_on_venous_resistance) - kout_et1_eta*R_ET1_ETA_cent_on_venous_resistance
     d/dt(R_ET1_ETA_cent_on_venous_compliance)  <- 0
-    d/dt(R_ET1_ETB_effect_on_CD) <- Kin_ET1_ETB_peri*(ET1_ETB_effect_on_CD) - Kout_ET1_ETB_peri*R_ET1_ETB_effect_on_CD
-    d/dt(R_ET1_ETB_effect_on_CD_water) <- Kin_ET1_ETB_peri*(ET1_ETB_effect_on_CD_water) - Kout_ET1_ETB_peri*R_ET1_ETB_effect_on_CD_water
-    d/dt(R_ET1_ETA_effect_on_PT) <- Kin_ET1_ETA*(ET1_ETA_effect_on_PT) - Kout_ET1_ETA*R_ET1_ETA_effect_on_PT
+    d/dt(R_ET1_ETB_effect_on_CD) <- kin_et1_etb_peri*(ET1_ETB_effect_on_CD) - kout_et1_etb_peri*R_ET1_ETB_effect_on_CD
+    d/dt(R_ET1_ETB_effect_on_CD_water) <- kin_et1_etb_peri*(ET1_ETB_effect_on_CD_water) - kout_et1_etb_peri*R_ET1_ETB_effect_on_CD_water
+    d/dt(R_ET1_ETA_effect_on_PT) <- kin_et1_eta*(ET1_ETA_effect_on_PT) - kout_et1_eta*R_ET1_ETA_effect_on_PT
   })
 }

@@ -166,7 +166,7 @@ ev_pert <- data.frame(id = 1L, time = c(0, 5e7), evid = 0L, amt = 0, cmt = "ERKP
 sim_pert <- rxSolve(
   ui,
   events = ev_pert,
-  params = c(init_ERK = 150),
+  params = c(init_erk = 150),
   inits = c(ERKPP = 50),
   atol = 1e-8,
   rtol = 1e-6,

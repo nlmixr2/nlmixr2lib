@@ -182,23 +182,23 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Recruitment Bystander Model selector, 1 = on (unitless)") # S1 Text 1.8
 
     # ---- ADC (trastuzumab-like) two-compartment PK, ref [7] --------------
-    Vce_ADC <- fixed(2.77)
+    vce_adc <- fixed(2.77)
     label("ADC central volume (L)") # Table D 'Vce,A'
-    Vpe_ADC <- fixed(5.16)
+    vpe_adc <- fixed(5.16)
     label("ADC peripheral volume (L)") # Table D 'Vpe,A'
-    CL_ADC <- fixed(0.0175)
+    cl_adc <- fixed(0.0175)
     label("ADC clearance (L/h)") # Table D 'CLA' = 0.421 L/day
-    Q_ADC <- fixed(0.0083)
+    q_adc <- fixed(0.0083)
     label("ADC intercompartmental clearance (L/h)") # Table D 'QA' = 0.199 L/day
 
     # ---- Payload (DXd via exatecan) two-compartment PK, ref [8] -----------
-    Vce_pay <- fixed(10.9)
+    vce_pay <- fixed(10.9)
     label("Payload central volume (L)") # Table D 'Vce,E'
-    Vpe_pay <- fixed(29.79)
+    vpe_pay <- fixed(29.79)
     label("Payload peripheral volume (L)") # Table D 'Vpe,E'
-    CL_pay <- fixed(2.78)
+    cl_pay <- fixed(2.78)
     label("Payload clearance (L/h)") # Table D 'CLE' = 1.39 L/h/m^2
-    Q_pay <- fixed(7.45)
+    q_pay <- fixed(7.45)
     label("Payload intercompartmental clearance (L/h)") # Table D 'QE'
 
     # ---- Binding, internalization, degradation ---------------------------
@@ -216,25 +216,25 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Spontaneous linker deconjugation rate (1/h)") # Table D 'kdc'; 0 except Fig 4
 
     # ---- Permeability ----------------------------------------------------
-    P_ADC_cap <- fixed(10.8)
+    p_adc_cap <- fixed(10.8)
     label("ADC permeability across tumor capillary (um/h)") # Table D 'PA'
-    P_pay_cap <- fixed(3600)
+    p_pay_cap <- fixed(3600)
     label("Payload permeability across tumor capillary (um/h)") # Table D 'PE'
-    Pmemb <- fixed(123.2)
+    pmemb <- fixed(123.2)
     label("Payload permeability across Ag+ cell membrane (um/h)") # Table D 'PE,c'
-    Pmemb_Agneg <- fixed(123.2)
+    pmemb_agneg <- fixed(123.2)
     label("Payload permeability across Ag- cell membrane (um/h)") # Table D 'PE,c-'
 
     # ---- Tumor geometry / physiology -------------------------------------
-    RKrogh <- fixed(75)
+    rkrogh <- fixed(75)
     label("Krogh cylinder radius (um)") # Table D 'RKrogh'
-    Rcap <- fixed(8)
+    rcap <- fixed(8)
     label("Capillary radius (um)") # Table D 'Rcap'
-    Vcell <- fixed(2e-12)
+    vcell <- fixed(2e-12)
     label("Tumor cell volume (L/cell)") # Table D 'Vcell'
     rho <- fixed(1e6)
     label("HER2 target number per cell (molecule/cell)") # Table D 'rho'
-    eps_ADC <- fixed(0.24)
+    eps_adc <- fixed(0.24)
     label("Tumor void fraction for ADC (fraction)") # Table D 'epsilon_ADC'
     eps_pay <- fixed(0.44)
     label("Tumor void fraction for payload (fraction)") # Table D 'epsilon_E'
@@ -257,19 +257,19 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Hill coefficient, Ag+ cell killing (unitless)") # Table D 'n'
     hill_n_Agneg <- fixed(2)
     label("Hill coefficient, Ag- cell killing (unitless)") # Table D 'n-'
-    IC50 <- fixed(2.7e-11)
+    ic50 <- fixed(2.7e-11)
     label("Payload amount per Ag+ cell for half-maximal killing (nmol/cell)") # Table D 'IC50'
-    IC50_Agneg <- fixed(2.7e-11)
+    ic50_agneg <- fixed(2.7e-11)
     label("Payload amount per Ag- cell for half-maximal killing (nmol/cell)") # Table D 'IC50-'
     kt <- fixed(0.25)
     label("Damaged-cell transit rate, Ag+ cells (1/h)") # Table D 'kt'
-    kt_Agneg <- fixed(0.25)
+    kt_agneg <- fixed(0.25)
     label("Damaged-cell transit rate, Ag- cells (1/h)") # Table D 'kt'
 
     # ---- Average DAR and tumor initial condition -------------------------
-    DAR0 <- fixed(8)
+    mdar <- fixed(8)
     label("Starting drug-to-antibody ratio (unitless)") # Table D 'gamma0'
-    Vtu_init <- fixed(0.0016)
+    vtu_init <- fixed(0.0016)
     label("Initial tumor volume (L)") # Table D 'Vtu,0'
     delta <- fixed(4)
     label("Initial Ag-:Ag+ ratio, bystander models (unitless)") # Table D 'delta'
@@ -282,25 +282,25 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     pi_ <- 3.141592653589793
 
     # --- Cell geometry (constant): Vcell = (4/3) pi Rcell^3 ---------------
-    cell_radius <- (3 * Vcell / (4 * pi_ * L_per_um3))^(1 / 3) # um
+    cell_radius <- (3 * vcell / (4 * pi_ * L_per_um3))^(1 / 3) # um
     surf_per_cell <- 4 * pi_ * cell_radius^2 # um^2/cell
 
     # --- Cell pools and tumor volume -------------------------------------
     tot_Agpos <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
     tot_Agneg <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
     tot_cells <- tot_Agpos + tot_Agneg
-    Vtu <- tot_cells * Vcell / (1 - eps_pay) # tumor volume (L)
+    Vtu <- tot_cells * vcell / (1 - eps_pay) # tumor volume (L)
     tot_surf_Agpos <- surf_per_cell * tot_Agpos
 
     # --- PK micro-constants ----------------------------------------------
-    kel_ADC <- CL_ADC / Vce_ADC
-    kel_pay <- CL_pay / Vce_pay
+    kel_ADC <- cl_adc / vce_adc
+    kel_pay <- cl_pay / vce_pay
 
     # --- Krogh-cylinder plasma<->tumor permeation ------------------------
-    perm_pl_ADC <- 2 * P_ADC_cap * Rcap / RKrogh^2 * (Vtu / Vce_ADC)
-    perm_tu_ADC <- 2 * P_ADC_cap * Rcap / RKrogh^2 * (1 / eps_ADC)
-    perm_pl_pay <- 2 * P_pay_cap * Rcap / RKrogh^2 * (Vtu / Vce_pay)
-    perm_tu_pay <- 2 * P_pay_cap * Rcap / RKrogh^2 * (1 / eps_pay)
+    perm_pl_ADC <- 2 * p_adc_cap * rcap / rkrogh^2 * (Vtu / vce_adc)
+    perm_tu_ADC <- 2 * p_adc_cap * rcap / rkrogh^2 * (1 / eps_adc)
+    perm_pl_pay <- 2 * p_pay_cap * rcap / rkrogh^2 * (Vtu / vce_pay)
+    perm_tu_pay <- 2 * p_pay_cap * rcap / rkrogh^2 * (1 / eps_pay)
 
     # --- Intracellular payload per cell and Hill killing -----------------
     # flag_one_cell guard keeps the Ag- denominator nonzero in the One-Cell
@@ -309,9 +309,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     vmax_Agneg <- exp(lvmax_Agneg)
     Pint_per_cell <- P_int_tu / tot_Agpos
     Pint_Agneg_per_cell <- P_int_Ag_neg_tu / (tot_Agneg + flag_one_cell)
-    kill <- vmax * Pint_per_cell^hill_n / (Pint_per_cell^hill_n + IC50^hill_n)
+    kill <- vmax * Pint_per_cell^hill_n / (Pint_per_cell^hill_n + ic50^hill_n)
     kill_Agneg <- vmax_Agneg * Pint_Agneg_per_cell^hill_n_Agneg /
-      (Pint_Agneg_per_cell^hill_n_Agneg + IC50_Agneg^hill_n_Agneg)
+      (Pint_Agneg_per_cell^hill_n_Agneg + ic50_agneg^hill_n_Agneg)
 
     # --- Fraction of cells in the terminal damaged stage -----------------
     frac4 <- cell_4_tu / tot_Agpos
@@ -328,18 +328,18 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
 
     # --- Reaction fluxes --------------------------------------------------
     # Target binding: first step (3D) and crosslinking (2D avidity).
-    bind1 <- 2 * kon3d / (Vtu * eps_ADC) * A_tu * T_tu - koff * AT_tu
+    bind1 <- 2 * kon3d / (Vtu * eps_adc) * A_tu * T_tu - koff * AT_tu
     bind2 <- kon2d * mol_per_nmol / tot_surf_Agpos * AT_tu * T_tu - 2 * koff * ATT_tu
     # Plasma<->tumor permeation (net into tumor).
     pADC <- perm_pl_ADC * A_ce - perm_tu_ADC * A_tu
     pPay <- perm_pl_pay * P_ce - perm_tu_pay * P_tu
     # Central<->peripheral distribution (net into peripheral).
-    dADC <- Q_ADC / Vce_ADC * A_ce - Q_ADC / Vpe_ADC * A_pe
-    dPay <- Q_pay / Vce_pay * P_ce - Q_pay / Vpe_pay * P_pe
+    dADC <- q_adc / vce_adc * A_ce - q_adc / vpe_adc * A_pe
+    dPay <- q_pay / vce_pay * P_ce - q_pay / vpe_pay * P_pe
     # Payload diffusion across cell membranes (down the concentration gradient).
-    memb <- 3 * Pmemb / cell_radius *
+    memb <- 3 * pmemb / cell_radius *
       ((1 - eps_pay) * (tot_Agpos / tot_cells) * P_tu / eps_pay - P_int_tu)
-    memb_Agneg <- 3 * Pmemb_Agneg / cell_radius *
+    memb_Agneg <- 3 * pmemb_agneg / cell_radius *
       ((1 - eps_pay) * (tot_Agneg / tot_cells) * P_tu / eps_pay - P_int_Ag_neg_tu)
 
     # --- PK ODEs (S1 Text 1.5.3) -----------------------------------------
@@ -360,10 +360,10 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
       frac4 * kt * A_int_tu
     d/dt(P_tu) <- pPay + kdc * Average_DAR * (A_tu + AT_tu + ATT_tu) -
       memb + frac4 * kt * P_int_tu -
-      memb_Agneg + frac4_Agneg * kt_Agneg * P_int_Ag_neg_tu
+      memb_Agneg + frac4_Agneg * kt_agneg * P_int_Ag_neg_tu
     d/dt(P_int_tu) <- kdeg * A_int_tu * Average_DAR + memb -
       frac4 * kt * P_int_tu + kdc * A_int_tu * Average_DAR
-    d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * kt_Agneg * P_int_Ag_neg_tu
+    d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * kt_agneg * P_int_Ag_neg_tu
 
     # --- Ag+ cell dynamics: kill transit + exponential-linear growth -----
     d/dt(cell_tu) <- -kill * cell_tu + k_double_Agpos * growth_drive
@@ -384,19 +384,19 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     d/dt(Average_DAR) <- -kdc * Average_DAR
 
     # --- Initial conditions (S1 Text 1.7) --------------------------------
-    cell_vol_init <- Vtu_init * (1 - eps_pay)
-    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / Vcell) +
-      flag_one_cell * (cell_vol_init / Vcell)
-    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / Vcell)
+    cell_vol_init <- vtu_init * (1 - eps_pay)
+    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / vcell) +
+      flag_one_cell * (cell_vol_init / vcell)
+    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / vcell)
     cell_tu(0) <- cell_Agpos_init
     cell_Ag_neg_tu(0) <- cell_Agneg_init
     T_tu(0) <- cell_Agpos_init * rho / mol_per_nmol
-    Average_DAR(0) <- DAR0
+    Average_DAR(0) <- mdar
 
     # --- Derived outputs (deterministic; no residual-error model) --------
     tumor_volume <- Vtu # tumor volume (L)
-    Cadc <- A_ce / Vce_ADC # ADC plasma concentration (nM)
-    Cpay <- P_ce / Vce_pay # payload plasma concentration (nM)
+    Cadc <- A_ce / vce_adc # ADC plasma concentration (nM)
+    Cpay <- P_ce / vce_pay # payload plasma concentration (nM)
     frac_Agpos <- tot_Agpos / tot_cells # Ag+ fraction of all tumor cells
   })
 }

@@ -92,47 +92,47 @@ Sun_2025_acyclovir_pbpk <- function() {
     kpuu_csf <- fixed(0.23); label("Kp,uu,CSF, CSF-to-plasma unbound ratio (unitless)")  # Table S1: Kpuu,CSF 0.23
 
     # ---- CNS parameters estimated in the Bayesian analysis: Table S3 ----
-    V_SAS <- 278; label("Subarachnoid space CSF volume (mL)")  # Table S3: VSAS mean 278 mL
-    PZ_BBB <- 0.00145; label("BBB pore size (um)")  # Table S3: PZ_BBB mean 0.00145 um
-    SA_BBB <- 152997; label("BBB surface area (cm^2)")  # Table S3: SABBB mean 152997 cm^2
-    w_BBB <- 0.0000515; label("BBB width (cm)")  # Table S3: Width_BBB mean 0.0000515 cm
-    Q_CSF <- 1.096; label("CSF flow (mL/min)")  # Table S3: QCSF mean 1.096 mL/min
+    v_sas <- 278; label("Subarachnoid space CSF volume (mL)")  # Table S3: VSAS mean 278 mL
+    pz_bbb <- 0.00145; label("BBB pore size (um)")  # Table S3: PZ_BBB mean 0.00145 um
+    sa_bbb <- 152997; label("BBB surface area (cm^2)")  # Table S3: SABBB mean 152997 cm^2
+    w_bbb <- 0.0000515; label("BBB width (cm)")  # Table S3: Width_BBB mean 0.0000515 cm
+    q_csf <- 1.096; label("CSF flow (mL/min)")  # Table S3: QCSF mean 1.096 mL/min
 
     # Reference BBB pore size against which PZ_BBB scales the paracellular
     # BBB clearance (healthy prior mean).
-    PZ_BBB_ref <- fixed(0.0007); label("Reference (healthy) BBB pore size (um)")  # Table S2: PZ_BBB healthy mean 0.0007 um
+    pz_bbb_ref <- fixed(0.0007); label("Reference (healthy) BBB pore size (um)")  # Table S2: PZ_BBB healthy mean 0.0007 um
 
     # ---- Fixed human CNS physiology: Table S1 (from Saleh 2021) ----
-    V_MV <- fixed(47); label("Brain microvasculature volume (mL)")  # Table S1: VMV 47 mL
-    V_ECF <- fixed(253); label("Brain ECF volume (mL)")  # Table S1: VECF 253 mL
-    V_ICF <- fixed(1000); label("Brain ICF volume (mL)")  # Table S1: VICF 1000 mL
-    V_LYS <- fixed(12.5); label("Total lysosome volume (mL)")  # Table S1: VLYS 12.5 mL
-    V_LV <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Table S1: VLV 20 mL
-    V_TFV <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Table S1: VTFV 3 mL
-    V_CM <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Table S1: VCM 1 mL
+    v_mv <- fixed(47); label("Brain microvasculature volume (mL)")  # Table S1: VMV 47 mL
+    v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Table S1: VECF 253 mL
+    v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Table S1: VICF 1000 mL
+    v_lys <- fixed(12.5); label("Total lysosome volume (mL)")  # Table S1: VLYS 12.5 mL
+    v_lv <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Table S1: VLV 20 mL
+    v_tfv <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Table S1: VTFV 3 mL
+    v_cm <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Table S1: VCM 1 mL
     # Brain phospholipid (cell-membrane) volume: 5% of total brain volume
     # (Saleh 2021); total brain volume 1250 mL from Table S1.
-    V_BCM <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
+    v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
 
-    Q_CBF <- fixed(689); label("Cerebral blood flow (mL/min)")  # Table S1: QCBF 689 mL/min
-    Q_ECF <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Table S1: QECF 0.2 mL/min
+    q_cbf <- fixed(689); label("Cerebral blood flow (mL/min)")  # Table S1: QCBF 689 mL/min
+    q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Table S1: QECF 0.2 mL/min
 
-    SA_BCSFB <- fixed(15000); label("BCSFB total surface area (cm^2)")  # Table S1: SABCSFB 15000 cm^2
-    SA_BCM <- fixed(2666520); label("Brain cell membrane surface area (cm^2)")  # Table S1: SABCM 2666520 cm^2
-    SA_LYSO <- fixed(1980260); label("Lysosomal membrane surface area (cm^2)")  # Table S1: SALYS 1980260 cm^2
+    sa_bcsfb <- fixed(15000); label("BCSFB total surface area (cm^2)")  # Table S1: SABCSFB 15000 cm^2
+    sa_bcm <- fixed(2666520); label("Brain cell membrane surface area (cm^2)")  # Table S1: SABCM 2666520 cm^2
+    sa_lyso <- fixed(1980260); label("Lysosomal membrane surface area (cm^2)")  # Table S1: SALYS 1980260 cm^2
 
     # Effective surface areas are printed as percentages.
     f_trans <- fixed(99.8 / 100); label("Transcellular effective surface-area fraction (unitless)")  # Table S1: SABBB,T and SABCSFB,T 99.8%
-    f_para_BBB <- fixed(0.004 / 100); label("Paracellular effective surface-area fraction, BBB (unitless)")  # Table S1: SABBB,P 0.004%
-    f_para_BCSFB <- fixed(0.016 / 100); label("Paracellular effective surface-area fraction, BCSFB (unitless)")  # Table S1: SABCSFB,P 0.016%
+    f_para_bbb <- fixed(0.004 / 100); label("Paracellular effective surface-area fraction, BBB (unitless)")  # Table S1: SABBB,P 0.004%
+    f_para_bcsfb <- fixed(0.016 / 100); label("Paracellular effective surface-area fraction, BCSFB (unitless)")  # Table S1: SABCSFB,P 0.016%
 
-    w_BCSFB <- fixed(0.5 * 1e-4); label("BCSFB width (cm)")  # Table S1: WBCSFB 0.5 um
+    w_bcsfb <- fixed(0.5 * 1e-4); label("BCSFB width (cm)")  # Table S1: WBCSFB 0.5 um
 
-    pH_PL <- fixed(7.4); label("Plasma and brain microvasculature pH (unitless)")  # Table S1: pHPL and pHMV 7.4
-    pH_ECF <- fixed(7.3); label("Brain ECF pH (unitless)")  # Table S1: pHECF 7.3
-    pH_ICF <- fixed(7); label("Brain ICF pH (unitless)")  # Table S1: pHICF 7
-    pH_LYS <- fixed(5); label("Lysosomal pH (unitless)")  # Table S1: pHLYS 5
-    pH_CSF <- fixed(7.3); label("CSF pH (unitless)")  # Table S1: pHCSF 7.3
+    ph_pl <- fixed(7.4); label("Plasma and brain microvasculature pH (unitless)")  # Table S1: pHPL and pHMV 7.4
+    ph_ecf <- fixed(7.3); label("Brain ECF pH (unitless)")  # Table S1: pHECF 7.3
+    ph_icf <- fixed(7); label("Brain ICF pH (unitless)")  # Table S1: pHICF 7
+    ph_lys <- fixed(5); label("Lysosomal pH (unitless)")  # Table S1: pHLYS 5
+    ph_csf <- fixed(7.3); label("CSF pH (unitless)")  # Table S1: pHCSF 7.3
 
     # ---- Residual error: Table S3 (log-normal likelihood) ----
     expSd <- 0.301; label("Log-normal residual SD, plasma acyclovir; log scale (unitless)")  # Table S3: Sigma_Plasma mean 0.301
@@ -153,11 +153,11 @@ Sun_2025_acyclovir_pbpk <- function() {
 
     # ---- 2. pH-dependent neutral (uncharged) fractions ----
     # Acidic term 1/(1 + 10^(pH - pKa)); basic term 1/(1 + 10^(pKb - pH)).
-    PHF_MV <- (1 / (1 + 10^(pH_PL - pka))) * (1 / (1 + 10^(pkb - pH_PL)))
-    PHF_ECF <- (1 / (1 + 10^(pH_ECF - pka))) * (1 / (1 + 10^(pkb - pH_ECF)))
-    PHF_ICF <- (1 / (1 + 10^(pH_ICF - pka))) * (1 / (1 + 10^(pkb - pH_ICF)))
-    PHF_LYS <- (1 / (1 + 10^(pH_LYS - pka))) * (1 / (1 + 10^(pkb - pH_LYS)))
-    PHF_CSF <- (1 / (1 + 10^(pH_CSF - pka))) * (1 / (1 + 10^(pkb - pH_CSF)))
+    PHF_MV <- (1 / (1 + 10^(ph_pl - pka))) * (1 / (1 + 10^(pkb - ph_pl)))
+    PHF_ECF <- (1 / (1 + 10^(ph_ecf - pka))) * (1 / (1 + 10^(pkb - ph_ecf)))
+    PHF_ICF <- (1 / (1 + 10^(ph_icf - pka))) * (1 / (1 + 10^(pkb - ph_icf)))
+    PHF_LYS <- (1 / (1 + 10^(ph_lys - pka))) * (1 / (1 + 10^(pkb - ph_lys)))
+    PHF_CSF <- (1 / (1 + 10^(ph_csf - pka))) * (1 / (1 + 10^(pkb - ph_csf)))
 
     # ---- 3. Passive diffusivity and permeability (Saleh 2021) ----
     # Both regressions return per-second units; x 60 converts to per-minute.
@@ -171,43 +171,43 @@ Sun_2025_acyclovir_pbpk <- function() {
     # value (0.027 um), so its scaling factor is 1. The total BCSFB surface
     # area is split 50/50 between the lateral-ventricle and third +
     # fourth-ventricle barriers.
-    Qp_BBB <- (Daq / w_BBB) * (SA_BBB * f_para_BBB) * (PZ_BBB / PZ_BBB_ref)
-    Qt_BBB <- 0.5 * P0 * (SA_BBB * f_trans)
-    Qp_BCSFB <- (Daq / w_BCSFB) * ((SA_BCSFB / 2) * f_para_BCSFB)
-    Qt_BCSFB <- 0.5 * P0 * ((SA_BCSFB / 2) * f_trans)
-    CL_wo <- P0 * SA_BCM
+    Qp_BBB <- (Daq / w_bbb) * (sa_bbb * f_para_bbb) * (pz_bbb / pz_bbb_ref)
+    Qt_BBB <- 0.5 * P0 * (sa_bbb * f_trans)
+    Qp_BCSFB <- (Daq / w_bcsfb) * ((sa_bcsfb / 2) * f_para_bcsfb)
+    Qt_BCSFB <- 0.5 * P0 * ((sa_bcsfb / 2) * f_trans)
+    CL_wo <- P0 * sa_bcm
     CL_ow <- CL_wo / (10^logp)
-    Q_LYSO <- P0 * SA_LYSO
+    Q_LYSO <- P0 * sa_lyso
 
     # ---- 5. Asymmetry factors (Saleh 2021 closed forms) ----
     # All Kp,uu values are below 1, so the influx factors are 1 and the
     # efflux factors are back-calculated from Kp,uu.
     AF_BBB_in <- 1
-    AF_BBB_ef <- -(kpuu_ecf * Q_CBF * Q_ECF +
-      kpuu_cm * Q_CSF * (PHF_MV * Qt_BBB + Qp_BBB) +
-      Q_CBF * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
-      (kpuu_ecf * PHF_ECF * Qt_BBB * Q_CBF)
+    AF_BBB_ef <- -(kpuu_ecf * q_cbf * q_ecf +
+      kpuu_cm * q_csf * (PHF_MV * Qt_BBB + Qp_BBB) +
+      q_cbf * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
+      (kpuu_ecf * PHF_ECF * Qt_BBB * q_cbf)
     AF_LV_in <- 1
     AF_TFV_in <- 1
-    AF_LV_ef <- (kpuu_ecf * Q_CBF * Q_ECF -
-      Q_CSF * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * Q_CBF) +
-      Q_CBF * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-      (kpuu_lv * PHF_CSF * Qt_BCSFB * Q_CBF)
-    AF_TFV_ef <- (Q_CSF * (Q_CBF * (kpuu_lv - kpuu_cm) -
+    AF_LV_ef <- (kpuu_ecf * q_cbf * q_ecf -
+      q_csf * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_cbf) +
+      q_cbf * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+      (kpuu_lv * PHF_CSF * Qt_BCSFB * q_cbf)
+    AF_TFV_ef <- (q_csf * (q_cbf * (kpuu_lv - kpuu_cm) -
       kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-      Q_CBF * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-      (kpuu_cm * PHF_CSF * Qt_BCSFB * Q_CBF)
+      q_cbf * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+      (kpuu_cm * PHF_CSF * Qt_BCSFB * q_cbf)
 
     # ---- 6. CNS compartment concentrations (mg/mL) ----
-    C_MVu <- fu_plasma * (brain_vascular / V_MV)
-    C_ECF <- brain_ecf / V_ECF
-    C_BCM <- brain_cell_membrane / V_BCM
-    C_ICF <- brain_icf / V_ICF
-    C_LYS <- brain_lysosome / V_LYS
-    C_LV <- brain_csf_lv / V_LV
-    C_TFV <- brain_csf_tfv / V_TFV
-    C_CM <- brain_csf_cm / V_CM
-    C_SAS <- brain_csf_sas / V_SAS
+    C_MVu <- fu_plasma * (brain_vascular / v_mv)
+    C_ECF <- brain_ecf / v_ecf
+    C_BCM <- brain_cell_membrane / v_bcm
+    C_ICF <- brain_icf / v_icf
+    C_LYS <- brain_lysosome / v_lys
+    C_LV <- brain_csf_lv / v_lv
+    C_TFV <- brain_csf_tfv / v_tfv
+    C_CM <- brain_csf_cm / v_cm
+    C_SAS <- brain_csf_sas / v_sas
 
     # ---- 7. Barrier fluxes ----
     # Neutral drug crosses by both routes; charged drug only paracellularly.
@@ -225,19 +225,19 @@ Sun_2025_acyclovir_pbpk <- function() {
     f(depot) <- exp(lfdepot)
 
     # ---- 9. CNS PBPK system ----
-    d/dt(brain_vascular) <- Q_CBF * (central / vc - brain_vascular / V_MV) -
+    d/dt(brain_vascular) <- q_cbf * (central / vc - brain_vascular / v_mv) -
       inBBB + efBBB - inLV + efLV - inTFV + efTFV
-    d/dt(brain_ecf) <- inBBB - efBBB - Q_ECF * C_ECF -
+    d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM
     d/dt(brain_cell_membrane) <- CL_wo * PHF_ECF * C_ECF + CL_wo * PHF_ICF * C_ICF -
       2 * CL_ow * C_BCM
     d/dt(brain_icf) <- CL_ow * C_BCM - CL_wo * PHF_ICF * C_ICF -
       Q_LYSO * PHF_ICF * C_ICF + Q_LYSO * PHF_LYS * C_LYS
     d/dt(brain_lysosome) <- Q_LYSO * PHF_ICF * C_ICF - Q_LYSO * PHF_LYS * C_LYS
-    d/dt(brain_csf_lv) <- inLV - efLV + Q_ECF * C_ECF - Q_CSF * C_LV
-    d/dt(brain_csf_tfv) <- inTFV - efTFV + Q_CSF * C_LV - Q_CSF * C_TFV
-    d/dt(brain_csf_cm) <- Q_CSF * C_TFV - Q_CSF * C_CM
-    d/dt(brain_csf_sas) <- Q_CSF * C_CM - Q_CSF * C_SAS
+    d/dt(brain_csf_lv) <- inLV - efLV + q_ecf * C_ECF - q_csf * C_LV
+    d/dt(brain_csf_tfv) <- inTFV - efTFV + q_csf * C_LV - q_csf * C_TFV
+    d/dt(brain_csf_cm) <- q_csf * C_TFV - q_csf * C_CM
+    d/dt(brain_csf_sas) <- q_csf * C_CM - q_csf * C_SAS
 
     # ---- 10. Observations (mg/L) ----
     # Cc: total plasma acyclovir; Cbrain_csf_sas: lumbar CSF (SAS), the two

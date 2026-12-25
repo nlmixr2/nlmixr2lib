@@ -154,8 +154,8 @@ solve_arm <- function(times = seq(0, 78, by = 13), apoe4 = 1,
                       bl40 = 4, bl42 = 4, f40 = 0, f42 = 0, mci = 0) {
   ev <- data.frame(
     id = 1L, time = times, evid = 0L, amt = NA_real_,
-    APOE4_COUNT = apoe4, abeta40Bl = bl40, abeta42Bl = bl42,
-    fracRed40 = f40, fracRed42 = f42, SW_MCI = mci
+    APOE4_COUNT = apoe4, abeta40bl = bl40, abeta42bl = bl42,
+    fracred40 = f40, fracred42 = f42, sw_mci = mci
   )
   out <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
   if (is.null(out$id)) out$id <- 1L
@@ -228,12 +228,12 @@ The defining property of the model -- the one the paper's conclusions rest on --
 is that NMDA conductance *rises* with A-beta40 up to `x0` and falls thereafter.
 
 ```{r check-biphasic, fig.height = 4}
-grid <- expand.grid(abeta40Bl = seq(0, 16, by = 0.25), abeta42Bl = c(0, 4, 8, 16))
+grid <- expand.grid(abeta40bl = seq(0, 16, by = 0.25), abeta42bl = c(0, 4, 8, 16))
 grid$id <- seq_len(nrow(grid))
 ev_grid <- data.frame(
   id = grid$id, time = 0, evid = 0L, amt = NA_real_, APOE4_COUNT = 1,
-  abeta40Bl = grid$abeta40Bl, abeta42Bl = grid$abeta42Bl,
-  fracRed40 = 0, fracRed42 = 0, SW_MCI = 0
+  abeta40bl = grid$abeta40bl, abeta42bl = grid$abeta42bl,
+  fracred40 = 0, fracred42 = 0, sw_mci = 0
 )
 surf <- rxode2::rxSolve(ui, ev_grid, returnType = "data.frame")
 
@@ -298,8 +298,8 @@ no_delta <- vapply(
   function(v) {
     ev <- data.frame(
       id = 1L, time = 0, evid = 0L, amt = NA_real_, APOE4_COUNT = 1,
-      abeta40Bl = v, abeta42Bl = 0, fracRed40 = 0, fracRed42 = 0,
-      SW_MCI = 0, delta_g = 0
+      abeta40bl = v, abeta42bl = 0, fracred40 = 0, fracred42 = 0,
+      sw_mci = 0, delta_g = 0
     )
     rxode2::rxSolve(ui, ev, returnType = "data.frame")$gNmdaRel
   },

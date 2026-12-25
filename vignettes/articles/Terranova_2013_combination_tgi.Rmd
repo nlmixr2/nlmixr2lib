@@ -477,7 +477,7 @@ mod_c <- rxode2::rxode2(readModelDb("Terranova_2013_drugC2_irinotecan_mouse"))
 ctrlEvents <- eventTable(arms$c1$a[0, ], 70, by = 1)
 lam <- bind_rows(
   as.data.frame(rxode2::rxSolve(mod_c, ctrlEvents)) |> mutate(lambda1 = "0.0472 (used)"),
-  as.data.frame(rxode2::rxSolve(rxode2::ini(mod_c, ltumorLinGrowth = log(0.472)), ctrlEvents)) |>
+  as.data.frame(rxode2::rxSolve(rxode2::ini(mod_c, ltumorlingrowth = log(0.472)), ctrlEvents)) |>
     mutate(lambda1 = "0.472 (as printed)")
 )
 lam |>

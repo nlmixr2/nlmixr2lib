@@ -295,7 +295,7 @@ tse_median <- function(rs, C) {
   ev <- make_events(covs, weeks = 6, obs = 60)
   s <- suppressWarnings(as.data.frame(rxSolve(
     mod_typ, ev,
-    params = data.frame(radDose = tse_grid / 30)
+    params = data.frame(raddose = tse_grid / 30)
   )))
   ok <- dvtot(s) <= 1e-4
   if (!any(ok)) {
@@ -373,7 +373,7 @@ frac_stasis <- function(rs, C) {
   covs <- arm_covs(a, n = n_vp * length(dose_grid))
   pars <- cbind(
     etas[rep(seq_len(n_vp), times = length(dose_grid)), ],
-    radDose = rep(dose_grid / 30, each = n_vp)
+    raddose = rep(dose_grid / 30, each = n_vp)
   )
   s <- suppressWarnings(as.data.frame(rxSolve(mod, make_events(covs, weeks = 6, obs = 60), params = pars)))
   tapply(dvtot(s) <= 1e-4, rep(dose_grid, each = n_vp), mean)

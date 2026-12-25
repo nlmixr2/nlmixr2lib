@@ -122,25 +122,25 @@ Cha_2025_phage_clinical_qsp <- function() {
     label("Bacterial growth rate constant kgrowth (1/h)") # pbi_cocktail g_pop = 1.12
     kdeath <- fixed(0.00992)
     label("Bacterial death rate constant kdeath (1/h)") # pbi_cocktail d_pop = 0.00992
-    kDP <- fixed(0.00872)
+    kdp <- fixed(0.00872)
     label("Dormant-to-proliferating conversion rate constant kDP (1/h)") # pbi_cocktail kFP_pop = 0.00872
-    log10C <- fixed(7.81)
+    log10c <- fixed(7.81)
     label("Log10 proliferative carrying capacity log10(C) (log10 CFU/mL)") # pbi_cocktail log10C_pop = 7.81
-    OD_baseline <- fixed(0.00614)
+    od_baseline <- fixed(0.00614)
     label("Baseline OD600 offset added to the bacterial density readout (unitless)") # pbi_cocktail B0_pop = 0.00614
 
     # ---- Phage-bacteria interaction: reference strain 24_11 (Table S2) ---
-    log10kinfW_MPA <- fixed(-7.76)
+    log10kinfw_mpa <- fixed(-7.76)
     label("Log10 adsorption rate of MP-A to sensitive bacteria, strain 24_11 (log10 mL/CFU/h)") # pbi_cocktail log10kA_pop = -7.76
-    log10kinfM_MPA <- fixed(-9.71)
+    log10kinfm_mpa <- fixed(-9.71)
     label("Log10 adsorption rate of MP-A to MP-A-resistant bacteria (log10 mL/CFU/h)") # pbi_cocktail log10kA2_pop = -9.71
-    burst_MPA <- fixed(7.32)
+    burst_mpa <- fixed(7.32)
     label("Burst size of MP-A (virions/cell)") # pbi_cocktail bA_pop = 7.32
-    log10kinfW_PPA <- fixed(-8.74)
+    log10kinfw_ppa <- fixed(-8.74)
     label("Log10 adsorption rate of PP-A to sensitive bacteria, strain 24_11 (log10 mL/CFU/h)") # pbi_cocktail log10kB_pop = -8.74
-    log10kinfM_PPA <- fixed(-9.87)
+    log10kinfm_ppa <- fixed(-9.87)
     label("Log10 adsorption rate of PP-A to PP-A-resistant bacteria (log10 mL/CFU/h)") # pbi_cocktail log10kB2_pop = -9.87
-    burst_PPA <- fixed(48)
+    burst_ppa <- fixed(48)
     label("Burst size of PP-A (virions/cell)") # pbi_cocktail bB_pop = 48
 
     # ---- Resistant-fraction logits: reference strain 24_11 (Table S2) ----
@@ -216,10 +216,10 @@ Cha_2025_phage_clinical_qsp <- function() {
     }
 
     # ---- Individual parameters -------------------------------------------
-    kinfW_MPA <- 10^(log10kinfW_MPA + dkMPA)
-    kinfM_MPA <- 10^log10kinfM_MPA
-    kinfW_PPA <- 10^(log10kinfW_PPA + dkPPA)
-    kinfM_PPA <- 10^log10kinfM_PPA
+    kinfW_MPA <- 10^(log10kinfw_mpa + dkMPA)
+    kinfM_MPA <- 10^log10kinfm_mpa
+    kinfW_PPA <- 10^(log10kinfw_ppa + dkPPA)
+    kinfM_PPA <- 10^log10kinfm_ppa
     theta <- expit(ltheta + etaltheta)
     err1 <- exp(lerr1 + etalerr1)
 
@@ -232,7 +232,7 @@ Cha_2025_phage_clinical_qsp <- function() {
     fr01 <- frB - fr11
     fr00 <- 1 - fr10 - fr01 - fr11
 
-    C <- 10^log10C
+    C <- 10^log10c
 
     # Proliferating bacteria grouped by resistance (i = MP-A, j = PP-A).
     BP0x <- BP00 + BP01
@@ -250,21 +250,21 @@ Cha_2025_phage_clinical_qsp <- function() {
     BP11(0) <- fr11 * Binit
 
     # ---- Bacterial dynamics (Eqs S28-S29; 2 phages, 4 genotypes) ---------
-    d/dt(BP00) <- kgrowth * BP00 - kPD * BP00 + kDP * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
-    d/dt(BF00) <- kPD * BP00 - kDP * BF00 - kdeath * BF00
-    d/dt(BP01) <- kgrowth * BP01 - kPD * BP01 + kDP * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
-    d/dt(BF01) <- kPD * BP01 - kDP * BF01 - kdeath * BF01
-    d/dt(BP10) <- kgrowth * BP10 - kPD * BP10 + kDP * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
-    d/dt(BF10) <- kPD * BP10 - kDP * BF10 - kdeath * BF10
-    d/dt(BP11) <- kgrowth * BP11 - kPD * BP11 + kDP * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
-    d/dt(BF11) <- kPD * BP11 - kDP * BF11 - kdeath * BF11
+    d/dt(BP00) <- kgrowth * BP00 - kPD * BP00 + kdp * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
+    d/dt(BF00) <- kPD * BP00 - kdp * BF00 - kdeath * BF00
+    d/dt(BP01) <- kgrowth * BP01 - kPD * BP01 + kdp * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
+    d/dt(BF01) <- kPD * BP01 - kdp * BF01 - kdeath * BF01
+    d/dt(BP10) <- kgrowth * BP10 - kPD * BP10 + kdp * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
+    d/dt(BF10) <- kPD * BP10 - kdp * BF10 - kdeath * BF10
+    d/dt(BP11) <- kgrowth * BP11 - kPD * BP11 + kdp * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
+    d/dt(BF11) <- kPD * BP11 - kdp * BF11 - kdeath * BF11
 
     # ---- Phage dynamics (Eq S30) -----------------------------------------
-    d/dt(PA) <- (burst_MPA - 1) * (kinfW_MPA * BP0x + kinfM_MPA * BP1x) * PA
-    d/dt(PB) <- (burst_PPA - 1) * (kinfW_PPA * BPx0 + kinfM_PPA * BPx1) * PB
+    d/dt(PA) <- (burst_mpa - 1) * (kinfW_MPA * BP0x + kinfM_MPA * BP1x) * PA
+    d/dt(PB) <- (burst_ppa - 1) * (kinfW_PPA * BPx0 + kinfM_PPA * BPx1) * PB
 
     # ---- Observation: total bacterial density in OD600 (Eq S40) ----------
-    Btot <- B / 2e8 + OD_baseline
+    Btot <- B / 2e8 + od_baseline
     Btot ~ prop(propSd)
   })
 }

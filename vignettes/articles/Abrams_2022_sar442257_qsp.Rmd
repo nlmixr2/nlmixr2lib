@@ -251,7 +251,7 @@ the shape of that figure but not with its values.
 
 ```{r solve-bispecific}
 sim_bi <- rxSolve(ui, events,
-  params = c(kon_CD28 = 0),
+  params = c(kon_cd28 = 0),
   atol = 1e-4, rtol = 1e-5, maxsteps = 1e6, returnType = "data.frame"
 ) |>
   left_join(dose_key, by = "id")

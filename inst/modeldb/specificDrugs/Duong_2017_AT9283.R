@@ -142,9 +142,9 @@ Duong_2017_AT9283 <- function() {
     # Population-specific residual error structure: adults use combined
     # additive + proportional, children use additive only. Switched in
     # model() by the CHILD binary covariate.
-    addSdAdult  <- 0.166; label("Adult additive residual error (ng/mL)")            # Duong 2017 Table 3 final model: Adults additive = 0.166 ng/mL (RSE 6%; bootstrap median 0.163, 95% CI 0.145-0.181)
-    propSdAdult <- 0.499; label("Adult proportional residual error (fraction)")     # Duong 2017 Table 3 final model: Adults proportional = 49.9% (RSE 24%; bootstrap median 50.0, 95% CI 28.1-75.8)
-    addSdChild  <- 0.359; label("Paediatric additive residual error (ng/mL)")       # Duong 2017 Table 3 final model: Children additive = 0.359 ng/mL (RSE 8%; bootstrap median 0.359, 95% CI 0.308-0.409)
+    addsdadult  <- 0.166; label("Adult additive residual error (ng/mL)")            # Duong 2017 Table 3 final model: Adults additive = 0.166 ng/mL (RSE 6%; bootstrap median 0.163, 95% CI 0.145-0.181)
+    propsdadult <- 0.499; label("Adult proportional residual error (fraction)")     # Duong 2017 Table 3 final model: Adults proportional = 49.9% (RSE 24%; bootstrap median 50.0, 95% CI 28.1-75.8)
+    addsdchild  <- 0.359; label("Paediatric additive residual error (ng/mL)")       # Duong 2017 Table 3 final model: Children additive = 0.359 ng/mL (RSE 8%; bootstrap median 0.359, 95% CI 0.308-0.409)
   })
 
   model({
@@ -178,8 +178,8 @@ Duong_2017_AT9283 <- function() {
     # Adults (CHILD = 0): combined additive + proportional residual error.
     # Children (CHILD = 1): additive-only residual error; proportional term
     # collapses to zero.
-    addSd_pop  <- addSdAdult  * (1 - CHILD) + addSdChild * CHILD
-    propSd_pop <- propSdAdult * (1 - CHILD)
+    addSd_pop  <- addsdadult  * (1 - CHILD) + addsdchild * CHILD
+    propSd_pop <- propsdadult * (1 - CHILD)
     Cc ~ add(addSd_pop) + prop(propSd_pop)
   })
 }

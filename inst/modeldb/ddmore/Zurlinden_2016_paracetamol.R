@@ -169,39 +169,39 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
 
     # CYP-mediated metabolism (APAP -> NAPQI)
-    CYP_VmaxC      <- exp(  0.0918)  ; label("CYP allometric Vmax constant for liver oxidation (umol/h/kg^0.75)")           # Forward_APAP1.in line 14: lnCYP_VmaxC =  0.0918
-    CYP_Km         <- exp(  4.8122)  ; label("CYP Michaelis constant (umol/L)")                                              # line 6:   lnCYP_Km       =  4.8122
+    cyp_vmaxc      <- exp(  0.0918)  ; label("CYP allometric Vmax constant for liver oxidation (umol/h/kg^0.75)")           # Forward_APAP1.in line 14: lnCYP_VmaxC =  0.0918
+    cyp_km         <- exp(  4.8122)  ; label("CYP Michaelis constant (umol/L)")                                              # line 6:   lnCYP_Km       =  4.8122
 
     # SULT-mediated sulfation (APAP -> AS) with PAPS cofactor
-    SULT_VmaxC     <- exp(  5.9494)  ; label("SULT allometric Vmax constant for liver sulfation (umol/h/kg^0.75)")          # line 11:  lnSULT_VmaxC   =  5.9494
-    SULT_Km_apap   <- exp(  6.7507)  ; label("SULT Km on APAP substrate (umol/L)")                                           # line 23:  lnSULT_Km_apap =  6.7507
-    SULT_Km_paps   <- exp( -1.1493)  ; label("SULT Km on PAPS cofactor; relative amount (unitless)")                          # line 15:  lnSULT_Km_paps = -1.1493
-    SULT_Ki        <- exp(  5.9984)  ; label("SULT partial substrate-inhibition constant (umol/L)")                          # line 12:  lnSULT_Ki      =  5.9984
+    sult_vmaxc     <- exp(  5.9494)  ; label("SULT allometric Vmax constant for liver sulfation (umol/h/kg^0.75)")          # line 11:  lnSULT_VmaxC   =  5.9494
+    sult_km_apap   <- exp(  6.7507)  ; label("SULT Km on APAP substrate (umol/L)")                                           # line 23:  lnSULT_Km_apap =  6.7507
+    sult_km_paps   <- exp( -1.1493)  ; label("SULT Km on PAPS cofactor; relative amount (unitless)")                          # line 15:  lnSULT_Km_paps = -1.1493
+    sult_ki        <- exp(  5.9984)  ; label("SULT partial substrate-inhibition constant (umol/L)")                          # line 12:  lnSULT_Ki      =  5.9984
 
     # UGT-mediated glucuronidation (APAP -> AG) with GA (UDP-glucuronic acid) cofactor
-    UGT_VmaxC      <- exp(  8.2277)  ; label("UGT allometric Vmax constant for liver glucuronidation (umol/h/kg^0.75)")     # line 5:   lnUGT_VmaxC    =  8.2277
-    UGT_Km         <- exp(  8.2749)  ; label("UGT Km on APAP substrate (umol/L)")                                            # line 9:   lnUGT_Km       =  8.2749
-    UGT_Km_GA      <- exp( -1.4898)  ; label("UGT Km on GA cofactor; relative amount (unitless)")                             # line 16:  lnUGT_Km_GA    = -1.4898
-    UGT_Ki         <- exp( 10.7505)  ; label("UGT partial substrate-inhibition constant (umol/L)")                           # line 22:  lnUGT_Ki       = 10.7505
+    ugt_vmaxc      <- exp(  8.2277)  ; label("UGT allometric Vmax constant for liver glucuronidation (umol/h/kg^0.75)")     # line 5:   lnUGT_VmaxC    =  8.2277
+    ugt_km         <- exp(  8.2749)  ; label("UGT Km on APAP substrate (umol/L)")                                            # line 9:   lnUGT_Km       =  8.2749
+    ugt_km_ga      <- exp( -1.4898)  ; label("UGT Km on GA cofactor; relative amount (unitless)")                             # line 16:  lnUGT_Km_GA    = -1.4898
+    ugt_ki         <- exp( 10.7505)  ; label("UGT partial substrate-inhibition constant (umol/L)")                           # line 22:  lnUGT_Ki       = 10.7505
 
     # Hepatic-to-systemic transport of conjugates (Vmax, Km on amount in hepatocyte sub-compartment)
-    Vmax_AG        <- exp( 10.9996)  ; label("Vmax for AG transport from hepatocyte to liver-blood (umol/h)")               # line 18:  lnVmax_AG      = 10.9996
-    Km_AG          <- exp(  9.6067)  ; label("Km for AG hepatocyte-to-liver-blood transport (umol)")                         # line 24:  lnKm_AG        =  9.6067
-    Vmax_AS        <- exp( 13.6788)  ; label("Vmax for AS transport from hepatocyte to liver-blood (umol/h)")               # line 21:  lnVmax_AS      = 13.6788
-    Km_AS          <- exp(  9.7220)  ; label("Km for AS hepatocyte-to-liver-blood transport (umol)")                         # line 13:  lnKm_AS        =  9.7220
+    vmax_ag        <- exp( 10.9996)  ; label("Vmax for AG transport from hepatocyte to liver-blood (umol/h)")               # line 18:  lnVmax_AG      = 10.9996
+    km_ag          <- exp(  9.6067)  ; label("Km for AG hepatocyte-to-liver-blood transport (umol)")                         # line 24:  lnKm_AG        =  9.6067
+    vmax_as        <- exp( 13.6788)  ; label("Vmax for AS transport from hepatocyte to liver-blood (umol/h)")               # line 21:  lnVmax_AS      = 13.6788
+    km_as          <- exp(  9.7220)  ; label("Km for AS hepatocyte-to-liver-blood transport (umol)")                         # line 13:  lnKm_AS        =  9.7220
 
     # Cofactor zeroth-order resynthesis rates (relative-amount/h)
-    kPAPS_syn      <- exp(  7.9251)  ; label("PAPS zeroth-order resynthesis rate (1/h)")                                     # line 7:   lnkPAPS_syn    =  7.9251
-    kGA_syn        <- exp(  9.0430)  ; label("GA zeroth-order resynthesis rate (1/h)")                                       # line 25:  lnkGA_syn      =  9.0430
+    kpaps_syn      <- exp(  7.9251)  ; label("PAPS zeroth-order resynthesis rate (1/h)")                                     # line 7:   lnkPAPS_syn    =  7.9251
+    kga_syn        <- exp(  9.0430)  ; label("GA zeroth-order resynthesis rate (1/h)")                                       # line 25:  lnkGA_syn      =  9.0430
 
     # Renal blood clearance constants (L/h/kg) for APAP and conjugates
-    CLC_APAP       <- exp( -4.6564)  ; label("APAP renal blood clearance per body weight (L/h/kg)")                          # line 17:  lnCLC_APAP     = -4.6564
-    CLC_AG         <- exp( -1.9876)  ; label("AG renal blood clearance per body weight (L/h/kg)")                            # line 19:  lnCLC_AG       = -1.9876
-    CLC_AS         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
+    clc_apap       <- exp( -4.6564)  ; label("APAP renal blood clearance per body weight (L/h/kg)")                          # line 17:  lnCLC_APAP     = -4.6564
+    clc_ag         <- exp( -1.9876)  ; label("AG renal blood clearance per body weight (L/h/kg)")                            # line 19:  lnCLC_AG       = -1.9876
+    clc_as         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
 
     # Bi-exponential gastric-emptying time constants (hours)
-    Tg             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
-    Tp             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
+    tg             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
+    tp             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
 
     # ---------------------------------------------------------------------
     # Physiological constants from Executable_APAP.model (NOT estimated;
@@ -210,56 +210,56 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
 
     # Cardiac-output allometric constant
-    QCC            <- 16.2    ; label("Cardiac-output allometric constant (L/h/kg^0.75)")  # Executable_APAP.model line 24
+    qcc            <- 16.2    ; label("Cardiac-output allometric constant (L/h/kg^0.75)")  # Executable_APAP.model line 24
 
     # Tissue volume fractions (fraction of body weight, dimensionless)
-    VFC            <- 0.214   ; label("Fat tissue volume fraction (kg/kg)")              # line 27
+    vfc            <- 0.214   ; label("Fat tissue volume fraction (kg/kg)")              # line 27
     fvol_kidney            <- 0.0044  ; label("Kidney tissue volume fraction (kg/kg)")           # line 28
     fvol_liver            <- 0.0257  ; label("Liver tissue volume fraction (kg/kg)")            # line 30
-    VMC            <- 0.4     ; label("Muscle tissue volume fraction (kg/kg)")           # line 31
-    VBLAC          <- 0.0243  ; label("Arterial-blood volume fraction (kg/kg)")          # line 32
-    VBLVC          <- 0.0557  ; label("Venous-blood volume fraction (kg/kg)")            # line 33
-    VSC            <- 0.185   ; label("Slowly-perfused tissue volume fraction (kg/kg)")  # line 34
-    VRC            <- 0.0765  ; label("Rapidly-perfused tissue volume fraction (kg/kg)") # line 35
+    vmc            <- 0.4     ; label("Muscle tissue volume fraction (kg/kg)")           # line 31
+    vblac          <- 0.0243  ; label("Arterial-blood volume fraction (kg/kg)")          # line 32
+    vblvc          <- 0.0557  ; label("Venous-blood volume fraction (kg/kg)")            # line 33
+    vsc            <- 0.185   ; label("Slowly-perfused tissue volume fraction (kg/kg)")  # line 34
+    vrc            <- 0.0765  ; label("Rapidly-perfused tissue volume fraction (kg/kg)") # line 35
     # NB: bundle line 29 declares VGC = 0.0144 (gut) -- used only inside the VTC
     # normalising sum which collapses to 1.0 exactly, so the gut volume fraction
     # is unused in this nlmixr2 translation and is not declared in this ini()
     # block to avoid a `parameter declared but not used` build-time error.
 
     # Tissue blood-flow fractions (fraction of cardiac output)
-    QFC            <- 0.052   ; label("Fat blood-flow fraction (unitless)")              # line 39
+    qfc            <- 0.052   ; label("Fat blood-flow fraction (unitless)")              # line 39
     fq_kidney            <- 0.175   ; label("Kidney blood-flow fraction (unitless)")           # line 40
-    QGC            <- 0.181   ; label("Gut blood-flow fraction; gut joins the liver via QL = QG + QLB (unitless)")  # line 41
-    QLBC           <- 0.046   ; label("Hepatic-artery blood-flow fraction (unitless)")   # line 42
-    QMC            <- 0.191   ; label("Muscle blood-flow fraction (unitless)")           # line 43
-    QSC            <- 0.14    ; label("Slowly-perfused blood-flow fraction (unitless)")  # line 44
-    QRC            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
+    qgc            <- 0.181   ; label("Gut blood-flow fraction; gut joins the liver via QL = QG + QLB (unitless)")  # line 41
+    qlbc           <- 0.046   ; label("Hepatic-artery blood-flow fraction (unitless)")   # line 42
+    qmc            <- 0.191   ; label("Muscle blood-flow fraction (unitless)")           # line 43
+    qsc            <- 0.14    ; label("Slowly-perfused blood-flow fraction (unitless)")  # line 44
+    qrc            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
 
     # Renal-clearance scalars (alpha) per chemical (unitless)
-    alpha_APAP     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
-    alpha_AS       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
-    alpha_AG       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
+    alpha_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
+    alpha_as       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
+    alpha_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
 
     # Blood:plasma ratio (also reused for AG and AS in the bundle's CalcOutputs)
-    BP_APAP        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
+    bp_apap        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
 
     # Tissue:blood partition coefficients for APAP (Rodgers/Lukacova predictions).
     # The gut compartment is not a state in this model (gut joins the liver via QL),
     # so PG_APAP from the bundle line 68 is omitted from this ini() block.
-    PF_APAP        <- 0.447   ; label("APAP fat:blood partition coefficient (unitless)")              # line 67
-    PK_APAP        <- 0.711   ; label("APAP kidney:blood partition coefficient (unitless)")           # line 69
-    PL_APAP        <- 0.687   ; label("APAP liver:blood partition coefficient (unitless)")            # line 70
-    PM_APAP        <- 0.687   ; label("APAP muscle:blood partition coefficient (unitless)")           # line 71
-    PR_APAP        <- 0.676   ; label("APAP rapidly-perfused tissue:blood partition coefficient (unitless)")     # line 73
-    PS_APAP        <- 0.606   ; label("APAP slowly-perfused tissue:blood partition coefficient (unitless)")      # line 74
+    pf_apap        <- 0.447   ; label("APAP fat:blood partition coefficient (unitless)")              # line 67
+    pk_apap        <- 0.711   ; label("APAP kidney:blood partition coefficient (unitless)")           # line 69
+    pl_apap        <- 0.687   ; label("APAP liver:blood partition coefficient (unitless)")            # line 70
+    pm_apap        <- 0.687   ; label("APAP muscle:blood partition coefficient (unitless)")           # line 71
+    pr_apap        <- 0.676   ; label("APAP rapidly-perfused tissue:blood partition coefficient (unitless)")     # line 73
+    ps_apap        <- 0.606   ; label("APAP slowly-perfused tissue:blood partition coefficient (unitless)")      # line 74
 
     # Tissue:blood partition coefficients for AS (sulfate).  PG_AS line 78 is omitted (gut not a state).
-    PF_AS          <- 0.088   ; label("AS fat:blood partition coefficient (unitless)")                # line 77
-    PK_AS          <- 0.261   ; label("AS kidney:blood partition coefficient (unitless)")             # line 79
-    PL_AS          <- 0.203   ; label("AS liver:blood partition coefficient (unitless)")              # line 80
-    PM_AS          <- 0.199   ; label("AS muscle:blood partition coefficient (unitless)")             # line 81
-    PR_AS          <- 0.207   ; label("AS rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 83
-    PS_AS          <- 0.254   ; label("AS slowly-perfused tissue:blood partition coefficient (unitless)")        # line 84
+    pf_as          <- 0.088   ; label("AS fat:blood partition coefficient (unitless)")                # line 77
+    pk_as          <- 0.261   ; label("AS kidney:blood partition coefficient (unitless)")             # line 79
+    pl_as          <- 0.203   ; label("AS liver:blood partition coefficient (unitless)")              # line 80
+    pm_as          <- 0.199   ; label("AS muscle:blood partition coefficient (unitless)")             # line 81
+    pr_as          <- 0.207   ; label("AS rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 83
+    ps_as          <- 0.254   ; label("AS slowly-perfused tissue:blood partition coefficient (unitless)")        # line 84
 
     # Tissue:blood partition coefficients for AG (glucuronide).  PG_AG line 88 omitted.
     # NOTE: bundle line 91 has the linear value `PF_AG = 0.336` paired with a
@@ -268,20 +268,20 @@ Zurlinden_2016_paracetamol <- function() {
     # picks up via `PM_AG = exp(lnPM_AG)` ... unless the lnPM_AG override on
     # the same line is loaded; the order-of-execution is bundle-dependent).
     # Flagged in the vignette Errata.
-    PF_AG          <- 0.128   ; label("AG fat:blood partition coefficient (unitless)")                # line 87
-    PK_AG          <- 0.392   ; label("AG kidney:blood partition coefficient (unitless)")             # line 89
-    PL_AG          <- 0.321   ; label("AG liver:blood partition coefficient (unitless)")              # line 90
-    PM_AG          <- 0.336   ; label("AG muscle:blood partition coefficient; bundle .model line 91 is internally inconsistent -- see Errata (unitless)")  # line 91
-    PR_AG          <- 0.364   ; label("AG rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 93
-    PS_AG          <- 0.351   ; label("AG slowly-perfused tissue:blood partition coefficient (unitless)")        # line 94
+    pf_ag          <- 0.128   ; label("AG fat:blood partition coefficient (unitless)")                # line 87
+    pk_ag          <- 0.392   ; label("AG kidney:blood partition coefficient (unitless)")             # line 89
+    pl_ag          <- 0.321   ; label("AG liver:blood partition coefficient (unitless)")              # line 90
+    pm_ag          <- 0.336   ; label("AG muscle:blood partition coefficient; bundle .model line 91 is internally inconsistent -- see Errata (unitless)")  # line 91
+    pr_ag          <- 0.364   ; label("AG rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 93
+    ps_ag          <- 0.351   ; label("AG slowly-perfused tissue:blood partition coefficient (unitless)")        # line 94
 
     # Molecular weights (g/mol) -- unit-conversion factors mcmol -> mcg
-    MW_APAP        <- 151.17  ; label("APAP molecular weight (g/mol)")                                # line 15
-    MW_AG          <- 327.28  ; label("APAP-glucuronide molecular weight (g/mol)")                    # line 16
-    MW_AS          <- 231.22  ; label("APAP-sulfate molecular weight (g/mol)")                        # line 17
+    mw_apap        <- 151.17  ; label("APAP molecular weight (g/mol)")                                # line 15
+    mw_ag          <- 327.28  ; label("APAP-glucuronide molecular weight (g/mol)")                    # line 16
+    mw_as          <- 231.22  ; label("APAP-sulfate molecular weight (g/mol)")                        # line 17
 
     # Default scenario input (Scenario 4 = 1000 mg single oral dose)
-    OralDose_APAP_mg <- 1000  ; label("Default oral paracetamol dose; user-overridable via rxSolve(params=...) (mg)")  # Forward_APAP1.in line 34
+    oraldose_apap_mg <- 1000  ; label("Default oral paracetamol dose; user-overridable via rxSolve(params=...) (mg)")  # Forward_APAP1.in line 34
 
     # ---------------------------------------------------------------------
     # NO IIV (eta) and NO residual-error blocks. The DDMORE bundle's
@@ -299,13 +299,13 @@ Zurlinden_2016_paracetamol <- function() {
     #      fa = (ODose_APAP_mg<1000 ? 0.0005*ODose_APAP_mg + 0.37 : 0.88)
     #    For Scenario 4 (1000 mg): condition is FALSE so fa = 0.88.
     # ---------------------------------------------------------------------
-    fa <- ifelse(OralDose_APAP_mg < 1000,
-                 0.0005 * OralDose_APAP_mg + 0.37,
+    fa <- ifelse(oraldose_apap_mg < 1000,
+                 0.0005 * oraldose_apap_mg + 0.37,
                  0.88)
 
     # true_dose = fa * Dose_mg * 1000 / MW_APAP  -> total absorbed dose in mcmol
     # Bundle line 599: true_dose = (fa*ODose_APAP_mg)*(1000./MW_APAP)
-    true_dose <- fa * OralDose_APAP_mg * 1000 / MW_APAP
+    true_dose <- fa * oraldose_apap_mg * 1000 / mw_apap
 
     # ---------------------------------------------------------------------
     # 3. Compartment volumes (L). Bundle lines 608-619.
@@ -320,14 +320,14 @@ Zurlinden_2016_paracetamol <- function() {
     #    single `+` expression as a missed-eta hint).  Verbatim numerical
     #    behaviour is preserved.
     # ---------------------------------------------------------------------
-    VF   <- VFC   * WT
+    VF   <- vfc   * WT
     VK   <- fvol_kidney   * WT
     VL   <- fvol_liver   * WT
-    VM   <- VMC   * WT
-    VBLA <- VBLAC * WT
-    VBLV <- VBLVC * WT
-    VR   <- VRC   * WT
-    VS   <- VSC   * WT
+    VM   <- vmc   * WT
+    VBLA <- vblac * WT
+    VBLV <- vblvc * WT
+    VR   <- vrc   * WT
+    VS   <- vsc   * WT
 
     # ---------------------------------------------------------------------
     # 4. Compartment blood flows (L/h). Bundle lines 622-634.
@@ -342,26 +342,26 @@ Zurlinden_2016_paracetamol <- function() {
     #    are declared but the gut compartment is not integrated
     #    separately).
     # ---------------------------------------------------------------------
-    QC  <- QCC * WT^0.75
-    QF  <- QFC  * QC
+    QC  <- qcc * WT^0.75
+    QF  <- qfc  * QC
     QK  <- fq_kidney  * QC
-    QG  <- QGC  * QC
-    QM  <- QMC  * QC
-    QLB <- QLBC * QC
-    QR  <- QRC  * QC
-    QS  <- QSC  * QC
+    QG  <- qgc  * QC
+    QM  <- qmc  * QC
+    QLB <- qlbc * QC
+    QR  <- qrc  * QC
+    QS  <- qsc  * QC
     QL  <- QG + QLB
 
     # ---------------------------------------------------------------------
     # 5. Renal clearances (L/h) and allometric metabolic Vmax (mcmol/h).
     #    Bundle lines 638-649.
     # ---------------------------------------------------------------------
-    CLR_APAP  <- alpha_APAP * CLC_APAP * WT
-    CLR_AS    <- alpha_AS   * CLC_AS   * WT
-    CLR_AG    <- alpha_AG   * CLC_AG   * WT
-    CYP_Vmax  <- CYP_VmaxC  * WT^0.75
-    UGT_Vmax  <- UGT_VmaxC  * WT^0.75
-    SULT_Vmax <- SULT_VmaxC * WT^0.75
+    CLR_APAP  <- alpha_apap * clc_apap * WT
+    CLR_AS    <- alpha_as   * clc_as   * WT
+    CLR_AG    <- alpha_ag   * clc_ag   * WT
+    CYP_Vmax  <- cyp_vmaxc  * WT^0.75
+    UGT_Vmax  <- ugt_vmaxc  * WT^0.75
+    SULT_Vmax <- sult_vmaxc * WT^0.75
 
     # ---------------------------------------------------------------------
     # 6. Tissue concentrations (mcmol/L). Bundle Dynamics{} lines 670-707.
@@ -370,45 +370,45 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
     # APAP tissues
     CF_APAP  <- a_fat_apap / VF
-    CVF_APAP <- CF_APAP / PF_APAP
+    CVF_APAP <- CF_APAP / pf_apap
     CK_APAP  <- a_kidney_apap / VK
-    CVK_APAP <- CK_APAP / PK_APAP
+    CVK_APAP <- CK_APAP / pk_apap
     CM_APAP  <- a_muscle_apap / VM
-    CVM_APAP <- CM_APAP / PM_APAP
+    CVM_APAP <- CM_APAP / pm_apap
     CL_APAP  <- a_liver_apap / VL
-    CVL_APAP <- CL_APAP / PL_APAP
+    CVL_APAP <- CL_APAP / pl_apap
     CR_APAP  <- a_rapidly_perfused_apap / VR
-    CVR_APAP <- CR_APAP / PR_APAP
+    CVR_APAP <- CR_APAP / pr_apap
     CS_APAP  <- a_slowly_perfused_apap / VS
-    CVS_APAP <- CS_APAP / PS_APAP
+    CVS_APAP <- CS_APAP / ps_apap
 
     # AS tissues
     CF_AS    <- a_fat_apaps / VF
-    CVF_AS   <- CF_AS / PF_AS
+    CVF_AS   <- CF_AS / pf_as
     CK_AS    <- a_kidney_apaps / VK
-    CVK_AS   <- CK_AS / PK_AS
+    CVK_AS   <- CK_AS / pk_as
     CM_AS    <- a_muscle_apaps / VM
-    CVM_AS   <- CM_AS / PM_AS
+    CVM_AS   <- CM_AS / pm_as
     CL_AS    <- a_liver_apaps / VL
-    CVL_AS   <- CL_AS / PL_AS
+    CVL_AS   <- CL_AS / pl_as
     CR_AS    <- a_rapidly_perfused_apaps / VR
-    CVR_AS   <- CR_AS / PR_AS
+    CVR_AS   <- CR_AS / pr_as
     CS_AS    <- a_slowly_perfused_apaps / VS
-    CVS_AS   <- CS_AS / PS_AS
+    CVS_AS   <- CS_AS / ps_as
 
     # AG tissues
     CF_AG    <- a_fat_apapg / VF
-    CVF_AG   <- CF_AG / PF_AG
+    CVF_AG   <- CF_AG / pf_ag
     CK_AG    <- a_kidney_apapg / VK
-    CVK_AG   <- CK_AG / PK_AG
+    CVK_AG   <- CK_AG / pk_ag
     CM_AG    <- a_muscle_apapg / VM
-    CVM_AG   <- CM_AG / PM_AG
+    CVM_AG   <- CM_AG / pm_ag
     CL_AG    <- a_liver_apapg / VL
-    CVL_AG   <- CL_AG / PL_AG
+    CVL_AG   <- CL_AG / pl_ag
     CR_AG    <- a_rapidly_perfused_apapg / VR
-    CVR_AG   <- CR_AG / PR_AG
+    CVR_AG   <- CR_AG / pr_ag
     CS_AG    <- a_slowly_perfused_apapg / VS
-    CVS_AG   <- CS_AG / PS_AG
+    CVS_AG   <- CS_AG / ps_ag
 
     # ---------------------------------------------------------------------
     # 7. Blood and plasma concentrations (mcmol/L). Bundle lines 712-722.
@@ -424,31 +424,31 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
     CA_APAP    <- a_arterial_apap / VBLV   # bundle line 712 (APAP only -- see Errata)
     CV_APAP    <- a_venous_apap / VBLA   # bundle line 713 (APAP only -- see Errata)
-    Cplasma_apap <- CV_APAP / BP_APAP
+    Cplasma_apap <- CV_APAP / bp_apap
     CA_AS      <- a_arterial_apaps / VBLA     # bundle line 716
     CV_AS      <- a_venous_apaps / VBLV     # bundle line 717
-    Cplasma_apaps <- CV_AS / BP_APAP     # bundle line 718 (BP_APAP reused for AS)
+    Cplasma_apaps <- CV_AS / bp_apap     # bundle line 718 (BP_APAP reused for AS)
     CA_AG      <- a_arterial_apapg / VBLA     # bundle line 720
     CV_AG      <- a_venous_apapg / VBLV     # bundle line 721
-    Cplasma_apapg <- CV_AG / BP_APAP     # bundle line 722 (BP_APAP reused for AG)
+    Cplasma_apapg <- CV_AG / bp_apap     # bundle line 722 (BP_APAP reused for AG)
 
     # ---------------------------------------------------------------------
     # 8. Liver metabolic rates (mcmol/h). Bundle lines 732-734.
     #    Each rate has Michaelis-Menten kinetics with partial substrate
     #    inhibition (Ki) for SULT/UGT and cofactor dependence (PAPS, GA).
     # ---------------------------------------------------------------------
-    r_napqi <- CYP_Vmax * CL_APAP / (CYP_Km + CL_APAP)
+    r_napqi <- CYP_Vmax * CL_APAP / (cyp_km + CL_APAP)
     r_sult  <- SULT_Vmax * CL_APAP * a_paps /
-                ((SULT_Km_apap + CL_APAP + CL_APAP^2 / SULT_Ki) *
-                 (SULT_Km_paps + a_paps))
+                ((sult_km_apap + CL_APAP + CL_APAP^2 / sult_ki) *
+                 (sult_km_paps + a_paps))
     r_ugt   <- UGT_Vmax  * CL_APAP * a_gut /
-                ((UGT_Km   + CL_APAP + CL_APAP^2 / UGT_Ki) *
-                 (UGT_Km_GA + a_gut))
+                ((ugt_km   + CL_APAP + CL_APAP^2 / ugt_ki) *
+                 (ugt_km_ga + a_gut))
 
     # Hepatocyte-to-liver-blood transport rates for the conjugates
     # (mcmol/h). Bundle lines 786, 819.
-    r_hep_apaps <- Vmax_AS * a_hepatic_apaps / (Km_AS + a_hepatic_apaps)
-    r_hep_apapg <- Vmax_AG * a_hepatic_apapg / (Km_AG + a_hepatic_apapg)
+    r_hep_apaps <- vmax_as * a_hepatic_apaps / (km_as + a_hepatic_apaps)
+    r_hep_apapg <- vmax_ag * a_hepatic_apapg / (km_ag + a_hepatic_apapg)
 
     # ---------------------------------------------------------------------
     # 9. Renal elimination rates (mcmol/h) and gastric-emptying input
@@ -461,7 +461,7 @@ Zurlinden_2016_paracetamol <- function() {
     r_renal_apap <- CLR_APAP * CA_APAP
     r_renal_apaps   <- CLR_AS   * CA_AS
     r_renal_apapg   <- CLR_AG   * CA_AG
-    gastric_in   <- true_dose * (exp(-t / Tg) - exp(-t / Tp)) / (Tg - Tp)
+    gastric_in   <- true_dose * (exp(-t / tg) - exp(-t / tp)) / (tg - tp)
 
     # ---------------------------------------------------------------------
     # 10. APAP ODE system (9 states). Bundle lines 753-780.
@@ -528,8 +528,8 @@ Zurlinden_2016_paracetamol <- function() {
     #     conjugation reaction and regenerated by zeroth-order synthesis
     #     proportional to the deficit (1 - a_cofactor).
     # ---------------------------------------------------------------------
-    d/dt(a_paps) <- -r_sult + kPAPS_syn * (1 - a_paps)
-    d/dt(a_gut)   <- -r_ugt  + kGA_syn   * (1 - a_gut)
+    d/dt(a_paps) <- -r_sult + kpaps_syn * (1 - a_paps)
+    d/dt(a_gut)   <- -r_ugt  + kga_syn   * (1 - a_gut)
 
     # Initial conditions: cofactors at baseline 1.0 (bundle Initialize{}
     # lines 654-655). All tissue and blood states default to 0.
@@ -541,8 +541,8 @@ Zurlinden_2016_paracetamol <- function() {
     #     CalcOutputs{} block emits CPL_<x>_mcgL = CPL_<x> (mcmol/L) *
     #     MW_<x> (g/mol). Bundle lines 858-861.
     # ---------------------------------------------------------------------
-    Cplasma_apap_mcgL <- Cplasma_apap * MW_APAP
-    Cplasma_ag_mcgL   <- Cplasma_apapg   * MW_AG
-    Cplasma_as_mcgL   <- Cplasma_apaps   * MW_AS
+    Cplasma_apap_mcgL <- Cplasma_apap * mw_apap
+    Cplasma_ag_mcgL   <- Cplasma_apapg   * mw_ag
+    Cplasma_as_mcgL   <- Cplasma_apaps   * mw_as
   })
 }

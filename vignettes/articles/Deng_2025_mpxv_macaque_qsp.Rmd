@@ -239,7 +239,7 @@ stopifnot(abs(ss_flux) < 1e-10)
 ev_90 <- make_ev(seq(0, 90, by = 1))
 s_ss <- rxode2::rxSolve(
   ui_iv, ev_90,
-  params = with_params(ui_iv, c(lV0 = -1000)),
+  params = with_params(ui_iv, c(lv0 = -1000)),
   rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 stopifnot(max(abs(s_ss$target - T0_val)) < 1e-6)
@@ -250,12 +250,12 @@ stopifnot(max(abs(s_ss$virus_ni)) < 1e-10)
 #    analytic solution T(t) = T0 + (T(0) - T0) * exp(-d1 * t).
 s_low <- rxode2::rxSolve(
   ui_iv, ev_90,
-  params = with_params(ui_iv, c(lV0 = -1000, lT0 = log(0.5 * T0_val))),
+  params = with_params(ui_iv, c(lv0 = -1000, lt0 = log(0.5 * T0_val))),
   rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 s_high <- rxode2::rxSolve(
   ui_iv, ev_90,
-  params = with_params(ui_iv, c(lV0 = -1000, lT0 = log(2.0 * T0_val))),
+  params = with_params(ui_iv, c(lv0 = -1000, lt0 = log(2.0 * T0_val))),
   rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 

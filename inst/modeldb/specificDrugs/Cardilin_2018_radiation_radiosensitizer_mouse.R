@@ -91,8 +91,8 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # mg/kg => 24/46/85% of proliferating cells killed per fraction):
     #   * natural-death stimulation = 0.09 mL/ug ("9% increase per ug/mL"),
     #   * radiation synergy          = 0.45 mL/ug ("45% increase per ug/mL").
-    laDeath <- log(0.09)  ; label("RS1 stimulation of natural cell death (mL/ug)")     # Table 1 (paper symbol a)
-    lbRad   <- log(0.45)  ; label("RS1 stimulation of radiation-induced kill (mL/ug)") # Table 1 (paper symbol b)
+    ladeath <- log(0.09)  ; label("RS1 stimulation of natural cell death (mL/ug)")     # Table 1 (paper symbol a)
+    lbrad   <- log(0.45)  ; label("RS1 stimulation of radiation-induced kill (mL/ug)") # Table 1 (paper symbol b)
 
     # --- Radiosensitizer (RS1) one-compartment oral PK (Supplementary Table SI) ---
     # ke reported as 0.21 1/h; converted to 1/day (x 24) to match the day-based
@@ -108,7 +108,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # Radiation dose per fraction (Gy). An experimental input, not a fitted
     # parameter: fixed to the primary-experiment value of 2 Gy and overridable
     # per scenario / subject (e.g. the TSE-curve doses 0.67 / 2.17 Gy).
-    radDose <- fixed(2) ; label("Radiation dose per fraction; experimental input (Gy)")  # Methods (2 Gy)
+    raddose <- fixed(2) ; label("Radiation dose per fraction; experimental input (Gy)")  # Methods (2 Gy)
 
     # --- Between-subject variability ---
     # Reported as BSV% = sqrt(omega^2) x 100 (Table 1 / Table SI footnotes), so
@@ -130,8 +130,8 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     v0     <- exp(lv0 + etalv0)
     alpha  <- exp(lalpha)
     beta   <- alpha / abratio
-    aDeath <- exp(laDeath)
-    bRad   <- exp(lbRad)
+    aDeath <- exp(ladeath)
+    bRad   <- exp(lbrad)
     ke     <- exp(lke + etalke)
     vf     <- exp(lvf + etalvf)
 
@@ -151,7 +151,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     Vtot <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3 + irrad1 + irrad2
     logi <- 1 - Vtot / cap                    # logistic capacity factor
 
-    lethal  <- (1 + bRad * Cc) * (alpha * radDose + beta * radDose * radDose)
+    lethal  <- (1 + bRad * Cc) * (alpha * raddose + beta * raddose * raddose)
     killHaz <- lethal * krad * rad_depot       # near-instantaneous LQ kill at each fraction
 
     d/dt(central)  <- -ke * central           # RS1 PK (mg/kg)

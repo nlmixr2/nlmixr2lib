@@ -145,7 +145,7 @@ mouse_arm <- function(virus = FALSE, bite = FALSE, pars = NULL, tmax = 25) {
 arms <- dplyr::bind_rows(
   dplyr::mutate(mouse_arm(FALSE, FALSE, c(tcell0 = 0)), arm = "mock (control)"),
   dplyr::mutate(mouse_arm(FALSE, TRUE), arm = "BiTE only"),
-  dplyr::mutate(mouse_arm(TRUE, FALSE, c(alphaB = 0)), arm = "MV only"),
+  dplyr::mutate(mouse_arm(TRUE, FALSE, c(alphab = 0)), arm = "MV only"),
   dplyr::mutate(mouse_arm(TRUE, TRUE), arm = "MV-BiTE")
 )
 arms$arm <- factor(arms$arm, levels = c("mock (control)", "BiTE only", "MV only", "MV-BiTE"))

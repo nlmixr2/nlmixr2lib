@@ -619,7 +619,7 @@ s_pre <- diff(s_pre$auc_pakt[s_pre$time %in% c(900, 4500)]) / 3600
 mod_sbml_k28 <- mod |> ini(k_28 = 0, k_29 = 0)
 mod_paper_eq <- mod |> model({
   v16 <- k16 * mekp * pp2a
-  v41 <- k41 * (akt_pi_p * pp2a - Kd_41 * akt_pi_p_pp2a)
+  v41 <- k41 * (akt_pi_p * pp2a - kd_41 * akt_pi_p_pp2a)
   v28 <- k28 * e23hp_pi3k - k_28 * e23hp_pi3ka
 })
 variants <- tibble(
