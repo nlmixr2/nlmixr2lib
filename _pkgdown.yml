@@ -13498,12 +13498,16 @@ navbar:
         href: articles/Lee_2019_tramadol.html
       - text: "Tramadol (SoriaChacartegui 2026)"
         href: articles/SoriaChacartegui_2026_tramadol.html
+      - text: "Tramadol middleAged dog (Itami 2016)"
+        href: articles/Itami_2016_tramadol_dog.html
       - text: "Tramadol rr (Chun 2025)"
         href: articles/Chun_2025_tramadol.html
       - text: "Tramadol ss (Chun 2025)"
         href: articles/Chun_2025_tramadol.html
       - text: "Tramadol tapentadol mbma (Mercier 2014)"
         href: articles/Mercier_2014_tramadol_tapentadol.html
+      - text: "Tramadol young dog (Itami 2016)"
+        href: articles/Itami_2016_tramadol_dog.html
       - text: "Trametinib (Balakirouchenane 2020)"
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
       - text: "Trametinib (Ravix 2024)"
@@ -16552,8 +16556,7 @@ articles:
   - articles/Ishihara_2020_piperacillin_tazobactam
   - articles/Isla_2024_fosfomycinCalcium
   - articles/Ismaeil_2026_cariprazine
-  - articles/Isono_2021_methotrexate
-  - articles/Italia_2023_vincristine_cyclophosphamide_qsp
+  - articles/Itami_2016_tramadol_dog
   - articles/Itohara_2019_tacrolimus
   - articles/Itohara_2022_everolimus
   - articles/Itohara_2026_tacrolimus
