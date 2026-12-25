@@ -8530,6 +8530,8 @@ navbar:
         href: articles/Lommerse_2019_raltegravir.html
       - text: "Raltegravir (Wang 2011)"
         href: articles/Wang_2011_raltegravir.html
+      - text: "Raltegravir qsp (Cardozo 2017)"
+        href: articles/Cardozo_2017_raltegravir_qsp.html
       - text: "Raltitrexed (Blair 2004)"
         href: articles/Blair_2004_raltitrexed.html
       - text: "Ramatercept qsp (Nguyen 2020)"
@@ -11936,6 +11938,7 @@ articles:
   - articles/Capparelli_2005_cefepime
   - articles/Cardilin_2018_radiation_radiosensitizer_mouse
   - articles/Cardilin_2019_radiation_radiosensitizer_mouse
+  - articles/Cardozo_2017_raltegravir_qsp
   - articles/CarlssonPetri_2015_liraglutide
   - articles/CarlssonPetri_2018_semaglutide
   - articles/CarlssonPetri_2021_liraglutide
