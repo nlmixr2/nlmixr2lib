@@ -2920,6 +2920,8 @@ navbar:
         href: articles/Hallik_2020_dobutamine.html
       - text: "Dobutamine rvo (Hallik 2020)"
         href: articles/Hallik_2020_dobutamine.html
+      - text: "Docetaxel (FDA 1996)"
+        href: articles/FDA_1996_docetaxel.html
       - text: "Docetaxel (Janssen 2023)"
         href: articles/Janssen_2023_pregnancy_cytotoxics.html
       - text: "Docetaxel (Kenmotsu 2017)"
@@ -2938,8 +2940,12 @@ navbar:
         href: articles/Wang_2024_docetaxel.html
       - text: "Docetaxel anc (Kenmotsu 2017)"
         href: articles/Kenmotsu_2017_docetaxel.html
+      - text: "Docetaxel fn (FDA 1996)"
+        href: articles/FDA_1996_docetaxel.html
       - text: "Docetaxel millidose (HeermavanVoss 2024)"
         href: articles/HeermavanVoss_2024_docetaxel.html
+      - text: "Docetaxel neutropenia (FDA 1996)"
+        href: articles/FDA_1996_docetaxel.html
       - text: "Docetaxel newlesion (Krishnan 2021)"
         href: articles/Krishnan_2021_docetaxel.html
       - text: "Docetaxel os (Krishnan 2021)"
@@ -12349,6 +12355,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_1996_docetaxel
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
