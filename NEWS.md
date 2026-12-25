@@ -2,7 +2,8 @@
 
 # development version
 
-- Add Yu 2017 cefquinome PK/PD ([doi:10.3389/fmicb.2017.01445](https://doi.org/10.3389/fmicb.2017.01445)) -- lactating mice with intramammary *Escherichia coli* mastitis (mammary-gland AUC0-24/MIC model).
+- Add Upton 2005 magnesium cardiovascular QSP ([doi:10.1186/1471-2210-5-5](https://doi.org/10.1186/1471-2210-5-5)) -- deterministic recirculatory PK linked to a Frank-Starling-baroreceptor cardiovascular model in conscious sheep.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
