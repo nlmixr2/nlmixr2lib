@@ -1,0 +1,524 @@
+---
+title: "Cefquinome PK/PD in a mouse Escherichia coli mastitis model (Yu 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD in a mouse Escherichia coli mastitis model (Yu 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yu 2017 studied **cefquinome**, a fourth-generation veterinary cephalosporin,
+given by intramammary infusion to lactating CD-1 mice with experimental
+*Escherichia coli* mastitis, as a model of environmental (coliform) bovine
+mastitis. The modelled layers are:
+
+1. **Mammary gland tissue pharmacokinetics.** Single intramammary doses of
+   12.5, 50, 200 and 800 ug per gland were infused into both fourth abdominal
+   glands of healthy lactating mice, and gland homogenate concentrations were
+   fitted per dose group in WinNonlin with a one-compartment model with bolus
+   input (Table 1). Multiple-dose concentrations were simulated from the
+   single-dose PK (equation 1; Table 2, Figure 6).
+2. **PK/PD integration.** Infected mice received daily doses of 25 to 400 ug
+   per gland once daily or split into two doses 12 h apart. The change in
+   gland bacterial count over the first 24 h of treatment was related to the
+   gland-tissue AUC0-24/MIC of each regimen (Table 3) with an inhibitory
+   sigmoid Emax model (equation 2, Figure 7).
+
+The paper also reports in vitro time-kill curves (Figure 1), a bacterial
+growth curve in untreated glands (Figure 2) and cytokine concentrations
+(Figure 4); none of these was modelled. %T>MIC was 100% for every regimen, so
+AUC0-24/MIC is the only index fitted, and the package carries it as one model
+in which a dosing regimen goes in and the 24 h change in gland bacterial count
+comes out:
+
+* `Yu_2017_cefquinome_mouse_aucmic`
+
+The same group's earlier *Staphylococcus aureus* mastitis study, with plasma
+rather than gland-tissue PK, is packaged as `Yu_2016_cefquinome_mouse_aucmic`
+and `Yu_2016_cefquinome_mouse_tmic`.
+
+Article: <https://doi.org/10.3389/fmicb.2017.01445>
+
+```{r models}
+mod <- readModelDb("Yu_2017_cefquinome_mouse_aucmic")
+ui <- rxode2::rxode(mod)
+cat(ui$reference, "\n")
+```
+
+# Population
+
+PK was measured in 144 healthy lactating CD-1 mice (body weight 35-45 g,
+10-12 days post partum), three per sampling time, with the two fourth
+abdominal glands of each mouse analysed separately. The PD experiments used
+the same mice, infected by infusing 100 uL of a 5,000 CFU/mL culture of
+*E. coli* strain 8 (a bovine clinical mastitis isolate, phylogenetic group B1,
+blaTEM positive) into each fourth gland; treatment started 9 h later at about
+7 log10 CFU per gland. Each regimen used 12 mice, four (eight glands) per
+sampling time at 24, 48 and 72 h. The cefquinome MIC of strain 8 is
+0.25 ug/mL.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: one compartment, bolus input into the gland | -- | Methods 'Pharmacokinetics'; Results 'PK, PK/PD integration, and modeling analysis'; equation 1 |
+| `kel` | 0.0530 1/h | Back-solved from the Table 2 trough concentrations (see below) |
+| `vc` (V/F per gland) | 0.9738 mL | Back-solved from the Table 2 trough concentrations (see below) |
+| `mic` | 0.25 ug/mL | Results 'Phylogenetic Typing and MIC Determinations' |
+| Effect equation | E = Emax - (Emax - E0) Ce^N / (EC50^N + Ce^N) | Equation 2 |
+| `e0` (paper 'Emax') | 3.68 log10 CFU per gland | Results 'PK, PK/PD integration, and modeling analysis' |
+| `emax` (paper 'E0') | -8.73 log10 CFU per gland | Same paragraph |
+| `ec50` | 9343.80 h | Same paragraph |
+| `hill` | 1.25 | Not printed; read back from the curve drawn in Figure 7 (see below) |
+| `log10_cfu0` | 7.3 log10 CFU per gland | Figure 3A/3B, common t = 0 point |
+| Index window | 0-24 h from the first dose | Methods 'PK/PD Integration' (change after 24 h of treatment) |
+
+Equation 2 names the drug-free 24 h change "Emax" and the maximal drug effect
+"E0", the reverse of the usual convention; the packaged model carries them as
+the canonical `e0` (effect at zero exposure) and `emax` (maximal effect)
+without changing any value, as do the library's other cefquinome PK/PD-index
+models.
+
+## Helper functions
+
+```{r helpers}
+mic <- 0.25
+
+# One "subject" per regimen: doses every tau h for n_days days into the
+# gland (central), in ug per gland.
+make_regimen_events <- function(regimens, obs_times, n_days = 1) {
+  dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+    dose_times <- seq(0, 24 * n_days - 1e-9, by = regimens$tau[i])
+    per_dose <- regimens$daily[i] * regimens$tau[i] / 24
+    doses <- data.frame(
+      id = i, time = dose_times, evid = 1L, amt = per_dose, cmt = "central"
+    )
+    obs <- data.frame(id = i, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+    dplyr::bind_rows(doses, obs)
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_regimens <- function(regimens, obs_times, n_days = 1) {
+  ev <- make_regimen_events(regimens, obs_times, n_days)
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod, ev,
+    returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+  ))
+  regimens$id <- seq_len(nrow(regimens))
+  dplyr::left_join(sim, regimens, by = "id")
+}
+
+regimens <- tidyr::expand_grid(
+  tau = c(24, 12),
+  daily = c(25, 50, 100, 200, 400, 800)
+) |>
+  dplyr::mutate(regimen = ifelse(tau == 24, "once daily", "twice daily"))
+```
+
+# Part 1 - Mammary gland tissue pharmacokinetics
+
+## Recovering kel and V/F from Table 2
+
+Table 1 reports one WinNonlin fit per dose group. Its half-lives (11.56 to
+13.00 h) and its initial concentrations per ug of dose (0.71 to 0.94 per mL)
+differ between groups, and Methods say only that the multiple-dose profiles
+"were extrapolated from the corresponding single dose PK data". Table 2 lists
+the simulated trough before every dose of every regimen, 54 values in all, and
+these pin the single parameter set the authors used. For a one-compartment
+bolus model the trough after the n-th dose is
+
+C_n = (F/V) x dose x sum_{j=1..n} exp(-j x kel x tau),
+
+so the ratio of the second to the first trough is 1 + exp(-kel x tau) whatever
+F/V is. The once-daily ratios (for example 9.21 / 7.19 = 1.281) and the
+twice-daily ratios (10.39 / 6.80 = 1.528) both give kel = 0.0530 1/h
+(half-life 13.08 h), and the first trough then gives F/V = 1.027 per mL, i.e.
+V/F = 0.9738 mL per gland. The packaged model reproduces every Table 2 cell:
+
+```{r table2}
+table2 <- dplyr::bind_rows(
+  tibble::tibble(
+    tau = 24, daily = rep(c(25, 50, 100, 200, 400, 800), each = 3),
+    dose_no = rep(1:3, 6),
+    published = c(
+      7.19, 9.21, 9.78, 14.39, 18.42, 19.55, 28.78, 36.85, 39.11,
+      57.56, 73.69, 78.21, 115.12, 147.38, 156.43, 230.24, 294.77, 312.85
+    )
+  ),
+  tibble::tibble(
+    tau = 12, daily = rep(c(25, 50, 100, 200, 400, 800), each = 6),
+    dose_no = rep(1:6, 6),
+    published = c(
+      6.80, 10.39, 12.30, 13.31, 13.84, 14.12,
+      13.59, 20.79, 24.59, 26.61, 27.68, 28.24,
+      27.18, 41.57, 49.19, 53.22, 55.36, 56.49,
+      54.36, 83.14, 98.38, 106.44, 110.71, 112.98,
+      108.72, 166.28, 196.76, 212.89, 221.43, 225.95,
+      217.45, 332.57, 393.51, 425.78, 442.86, 451.90
+    )
+  )
+) |>
+  dplyr::mutate(time = dose_no * tau)
+
+# The trough is the concentration at the end of each dosing interval, just
+# before the next dose. rxSolve applies a dose before an observation at the
+# same time, so the troughs are read 1e-6 h earlier.
+trough_eps <- 1e-6
+sim72 <- solve_regimens(
+  regimens,
+  obs_times = sort(unique(c(seq(0, 72, by = 0.25), unique(table2$time) - trough_eps))),
+  n_days = 3
+)
+
+trough <- table2 |>
+  dplyr::distinct(tau, daily, time) |>
+  dplyr::left_join(
+    sim72 |>
+      dplyr::mutate(time = round(time + trough_eps, 6)) |>
+      dplyr::select(tau, daily, time, model = Cc),
+    by = c("tau", "daily", "time")
+  )
+
+chk2 <- table2 |>
+  dplyr::left_join(trough, by = c("tau", "daily", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (model / published - 1))
+
+chk2 |>
+  dplyr::mutate(regimen = ifelse(tau == 24, "once daily", "twice daily")) |>
+  dplyr::select(regimen, daily, dose_no, published, model, pct_diff) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Daily dose (ug/gland)" = daily,
+    "Trough after dose" = dose_no, "Table 2 (ug/g)" = published,
+    "Model (ug/mL)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 2, 2, 3))
+
+# Both sides are the same one-compartment model; only the printed rounding
+# of kel and V/F (3-4 significant figures) separates them.
+stopifnot(max(abs(chk2$pct_diff)) < 0.2)
+```
+
+Table 2 lists the trough just before each dose; the value under "1st dose"
+is the trough at the end of the first dosing interval.
+
+## Single-dose profiles against Table 1
+
+Table 1's per-group fits do not share one parameter set. For the 200 and
+800 ug groups its "AUC0-24" equals C0/kel, the AUC to infinity of the
+monoexponential fit (146.8 / 0.05332 = 2753 h ug/mL), while for the 12.5 and
+50 ug groups it is larger than C0/kel, reflecting the non-monoexponential
+early decline visible in Figure 5. The single parameter set of Table 2 sits
+between the per-group fits:
+
+```{r pk-single}
+pk_doses <- tibble::tibble(dose = c(12.5, 50, 200, 800))
+pk_obs <- sort(unique(c(0, seq(0.05, 1, by = 0.05), seq(1.25, 24, by = 0.25))))
+ev_pk <- dplyr::bind_rows(lapply(seq_len(nrow(pk_doses)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, evid = 1L, amt = pk_doses$dose[i], cmt = "central"),
+    data.frame(id = i, time = pk_obs, evid = 0L, amt = 0, cmt = "central")
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_pk <- as.data.frame(rxode2::rxSolve(
+  mod, ev_pk,
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+)) |>
+  dplyr::mutate(treatment = as.character(pk_doses$dose[id]))
+
+ggplot(sim_pk, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Gland cefquinome (ug/mL)", colour = "Dose (ug/gland)",
+    title = "Typical single-dose gland-tissue profiles",
+    caption = "Compare Figure 5 of Yu 2017 (observed data, log scale)."
+  )
+```
+
+```{r pknca}
+conc_pk <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_pk <- ev_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = as.character(pk_doses$dose[id])) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_pk <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pk, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = 24, cmax = TRUE, auclast = TRUE, half.life = TRUE
+  )
+))
+
+# Table 1 means. 'C0' is compared with the simulated Cmax, which for a bolus
+# is the concentration at time zero.
+published_t1 <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~half.life,
+  "12.5", 11.69, 292.98, 12.95,
+  "50", 35.49, 1059.30, 11.56,
+  "200", 146.80, 2753.23, 13.00,
+  "800", 587.20, 11004.90, 12.99
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pk,
+  reference = published_t1,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL", half.life = "h")
+) |>
+  dplyr::rename("Dose (ug/gland)" = treatment) |>
+  knitr::kable(
+    caption = paste(
+      "Typical-value C0 (Cmax), AUC0-24 and half-life versus the per-dose-group",
+      "WinNonlin fits of Table 1. * differs by more than 20%."
+    ),
+    digits = 3
+  )
+
+nca_res <- as.data.frame(nca_pk$result)
+sim_hl <- nca_res$PPORRES[nca_res$PPTESTCD == "half.life"]
+# The model half-life is ln(2)/kel = 13.08 h for every dose.
+stopifnot(all(abs(sim_hl - log(2) / 0.0530) < 0.05))
+```
+
+The half-life is within 1% of three groups and 13% above the 50 ug group. The simulated C0 is 10%
+(12.5 ug) to 45% (50 ug) above the Table 1 values: the authors' simulation
+used F/V = 1.027 per mL, more than any group's C0/dose (0.71 to 0.94 per mL).
+The AUC0-24 of the 200 and 800 ug groups agrees within 2%, because Table 1
+prints C0/kel for those groups and the simulation's AUC0-24 is close to it;
+the 12.5 and 50 ug groups' AUCs are not monoexponential (see above).
+
+## Multiple dosing (Figure 6)
+
+```{r figure6}
+sim72 |>
+  dplyr::filter(!is.na(Cc), Cc > 0) |>
+  ggplot(aes(time, Cc, colour = factor(daily), group = id)) +
+  geom_line() +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_y_log10(limits = c(1, 1e4)) +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time (h)", y = "Gland cefquinome (ug/mL)",
+    colour = "Daily dose (ug/gland)",
+    caption = "Replicates Figure 6 of Yu 2017."
+  )
+```
+
+Every trough stays above the MIC of 0.25 ug/mL, so %T>MIC is 100% for every
+regimen, as the paper reports.
+
+```{r tmic}
+stopifnot(min(sim72$Cc[sim72$time > 0 & sim72$time <= 72]) > mic)
+```
+
+# Part 2 - PK/PD integration
+
+## The AUC0-24/MIC index (Table 3)
+
+The packaged model accumulates the gland-tissue AUC over the first 24 h after
+the first dose and divides it by the MIC. Read at t = 24 h it gives the index
+of each regimen, which can be compared with Table 3:
+
+```{r table3}
+table3 <- tibble::tibble(
+  daily = rep(c(25, 50, 100, 200, 400, 800), 2),
+  tau = rep(c(24, 12), each = 6),
+  published = c(
+    1686.55, 3373.10, 6746.20, 13492.40, 26984.79, 53969.58,
+    1278.92, 2557.85, 5115.69, 10231.39, 20462.78, 40925.56
+  )
+)
+
+sim24 <- solve_regimens(regimens, obs_times = seq(0, 24, by = 0.25)) |>
+  dplyr::filter(time == 24)
+
+chk3 <- table3 |>
+  dplyr::left_join(
+    sim24 |> dplyr::select(tau, daily, regimen, aucmic, dlog10cfu),
+    by = c("tau", "daily")
+  ) |>
+  dplyr::mutate(ratio = aucmic / published)
+
+chk3 |>
+  dplyr::select(regimen, daily, published, aucmic, ratio) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Daily dose (ug/gland)" = daily,
+    "Table 3 AUC0-24/MIC (h)" = published, "Model AUC0-24/MIC (h)" = aucmic,
+    "Model / Table 3" = ratio
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 4))
+
+# Closed form of the model index: first-24-h AUC of a one-compartment bolus.
+kel <- 0.0530
+fv <- 1 / 0.9738
+auc_per_ug_qd <- fv / kel * (1 - exp(-24 * kel))
+auc_per_ug_bid <- 0.5 * fv / kel * ((1 - exp(-24 * kel)) + (1 - exp(-12 * kel)))
+stopifnot(
+  max(abs(chk3$aucmic[chk3$tau == 24] / (auc_per_ug_qd * chk3$daily[chk3$tau == 24] / mic) - 1)) < 1e-6,
+  max(abs(chk3$aucmic[chk3$tau == 12] / (auc_per_ug_bid * chk3$daily[chk3$tau == 12] / mic) - 1)) < 1e-6
+)
+```
+
+The model's index is the area under the authors' own simulated profile, but it
+is 17% below Table 3 for once-daily and 10% below for twice-daily dosing, at
+every dose. Table 3 is exactly proportional to dose (67.46 h per ug for once
+daily, 51.16 h per ug for twice daily), so it too comes from one parameter
+set, but not from the profile of Table 2 and Figure 6, and no combination of
+the Table 1 and Table 2 parameters reproduces its once-daily value. Its
+twice-daily to once-daily ratio, 0.7583, equals (1 + exp(-12 x kel)) / 2 with
+kel = 0.05504 1/h, the mean of the four per-group rate constants of Table 1,
+which is the equation 1 accumulation factor for two doses applied to a
+single-dose AUC rather than the AUC of the two-dose profile.
+
+```{r table3-ratio}
+k_mean <- mean(log(2) / c(12.95, 11.56, 13.00, 12.99))
+ratio_t3 <- table3$published[table3$tau == 12] / table3$published[table3$tau == 24]
+stopifnot(max(abs(ratio_t3 / ((1 + exp(-12 * k_mean)) / 2) - 1)) < 1e-4)
+c(table3_ratio = ratio_t3[1], equation1_factor = (1 + exp(-12 * k_mean)) / 2)
+```
+
+The packaged model keeps the physical AUC of the profile it simulates. The
+consequence for the predicted 24 h effect is shown below.
+
+## Hill coefficient from Figure 7
+
+The text prints Emax, EC50 and E0 of the fit but not the Hill coefficient N.
+Figure 7 draws the fitted curve, so N was read back from it: the curve was
+traced column by column from the published image (391 points clear of the
+data markers and of the dotted -3 log line), the axes calibrated from the
+tick marks, and equation 2 fitted with the printed Emax, EC50 and E0 held.
+This gave N = 1.246 with a residual RMSE of 0.011 log10 CFU, i.e. the curve
+is reproduced to its line width. As a check on the calibration, a fit with
+all four parameters free returned Emax 3.63, EC50 9349 and E0 -8.74 against
+the printed 3.68, 9343.80 and -8.73. N = 1 and N = 1.4 miss the drawn curve
+by RMSE 0.55 and 0.28 log10 CFU. The model uses N = 1.25.
+
+```{r figure7}
+e_closed <- function(x, n = 1.25) 3.68 - (3.68 + 8.73) * x^n / (9343.80^n + x^n)
+curve_df <- tibble::tibble(x = seq(0, 60000, by = 250)) |>
+  dplyr::mutate(`N = 1.25 (packaged)` = e_closed(x), `N = 1` = e_closed(x, 1)) |>
+  tidyr::pivot_longer(-x, names_to = "curve", values_to = "E")
+
+points_df <- dplyr::bind_rows(
+  chk3 |> dplyr::transmute(regimen, x = published, E = e_closed(published), source = "Table 3 index"),
+  chk3 |> dplyr::transmute(regimen, x = aucmic, E = dlog10cfu, source = "Model index (simulated)")
+)
+
+ggplot() +
+  geom_line(data = curve_df, aes(x, E, linetype = curve)) +
+  geom_point(data = points_df, aes(x, E, shape = source, colour = regimen), size = 2) +
+  geom_hline(yintercept = -3, linetype = "dotted") +
+  coord_cartesian(xlim = c(0, 60000), ylim = c(-8, 4)) +
+  labs(
+    x = "AUC0-24/MIC (h)", y = "Change in log10 CFU per gland over 24 h",
+    linetype = NULL, shape = NULL, colour = NULL,
+    caption = "Replicates the fitted curve of Figure 7 of Yu 2017."
+  )
+
+# The packaged model evaluated at its own index equals equation 2 exactly.
+stopifnot(max(abs(chk3$dlog10cfu - e_closed(chk3$aucmic))) < 1e-8)
+# Read-back anchors: the printed asymptotes and half-effect point.
+stopifnot(
+  abs(e_closed(0) - 3.68) < 1e-12,
+  abs(e_closed(9343.80) - (3.68 - 8.73) / 2) < 1e-12
+)
+```
+
+## Predicted 24 h change in bacterial count
+
+```{r effect}
+chk3 |>
+  dplyr::mutate(
+    e_table3 = e_closed(published),
+    gap = dlog10cfu - e_table3
+  ) |>
+  dplyr::select(regimen, daily, published, e_table3, aucmic, dlog10cfu, gap) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Daily dose (ug/gland)" = daily,
+    "Table 3 index (h)" = published,
+    "Equation 2 at Table 3 index" = e_table3,
+    "Model index (h)" = aucmic, "Model dlog10cfu" = dlog10cfu,
+    "Model - equation 2 at Table 3" = gap
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 2, 1, 2, 2))
+
+gap <- chk3$dlog10cfu - e_closed(chk3$published)
+# Deterministic: the gap follows from the two indices and equation 2 alone.
+stopifnot(all(gap > 0), max(gap) < 0.75)
+```
+
+Because the model's index is 10-17% below Table 3, its predicted 24 h change
+is up to about 0.7 log10 CFU less favourable than equation 2 evaluated at the
+paper's own index, largest in the steep part of the curve (100-200 ug per
+gland once daily) and smaller at the plateaus. The bactericidal target of a
+3-log reduction is reached at an index of about 10,560 h on the packaged
+curve (where the curve of Figure 7 crosses its dotted line), which 200 ug per
+gland once daily exceeds both on the Table 3 index (13,492 h) and on the
+model's own index (11,156 h).
+
+```{r target}
+target_index <- uniroot(function(x) e_closed(x) + 3, c(1000, 60000))$root
+target_index
+stopifnot(target_index > 10000, target_index < 12000)
+stopifnot(chk3$dlog10cfu[chk3$tau == 24 & chk3$daily == 200] < -3)
+```
+
+# Assumptions and deviations
+
+* **kel and V/F are back-solved, not printed.** Table 1 gives per-dose-group
+  half-lives and C0 values that do not share one parameter set. The packaged
+  values are the single set behind the authors' multiple-dose simulation
+  (Table 2, Figure 6), recovered from the 54 Table 2 troughs, which they
+  reproduce to better than 0.1%.
+* **The AUC0-24/MIC index is the physical AUC of the simulated profile.**
+  The model's index is 17% (once daily) and 10% (twice daily) below Table 3,
+  which the Emax fit used, at every dose. Table 3 could not be reconstructed
+  from the printed PK; its twice-daily values apply the equation 1 two-dose
+  accumulation factor to a single-dose AUC. The packaged model keeps the
+  self-consistent physical index; the resulting difference in the predicted
+  24 h effect (up to about 0.7 log10 CFU) is tabulated above.
+* **Hill coefficient read from Figure 7.** N is not printed. It was read back
+  from the fitted curve drawn in Figure 7 with the printed Emax, EC50 and E0
+  held (N = 1.246, RMSE 0.011 log10 CFU over 391 traced points) and rounded to
+  1.25.
+* **Pre-treatment burden.** The text says the initial density "was 7-log-unit
+  per gland approximately"; the common t = 0 point of Figure 3A/3B reads 7.3
+  log10 CFU per gland, which is used for `log10_cfu0`. It only shifts
+  `log_cfu`; `dlog10cfu` does not depend on it.
+* **Concentration units.** Table 2 and Figures 5-6 give gland concentrations
+  in ug/g and Table 1 in ug/mL; a homogenate density of 1 g/mL is assumed, as
+  the paper does implicitly.
+* **Doses are per gland.** Each fourth abdominal gland received the stated
+  dose and was analysed as an independent sample; the model describes one
+  gland.
+* **Figure 7 includes 800 ug per gland regimens** (indices 40,926 and 53,970)
+  that Methods do not list among the PD treatment groups (25-400 ug per gland);
+  the 800 ug regimens are simulated here because they appear in Tables 2-3 and
+  Figure 7.
+* **No variability.** No between-animal variability or residual error was
+  reported (only a correlation of 0.9889 between observed and predicted), so
+  the model is typical-value only and `addSd` is fixed at 0.
+* **Not modelled.** The in vitro time-kill curves, the untreated growth curve,
+  the kidney counts and the cytokine data were reported descriptively, without
+  a fitted model.
