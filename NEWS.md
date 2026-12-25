@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Parkinson 2013 MRK-560 amyloid accumulation and gamma-secretase inhibition ([doi:10.1002/prp2.12](https://doi.org/10.1002/prp2.12)) -- Tg2576 transgenic mice (preclinical semi-mechanistic amyloid-progression PK/PD).
+- Add Demin 2014 dapagliflozin, canagliflozin, empagliflozin, ipragliflozin and tofogliflozin semi-mechanistic renal SGLT inhibition models ([doi:10.3389/fphar.2014.00218](https://doi.org/10.3389/fphar.2014.00218)) -- healthy adults and adults with type 2 diabetes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
