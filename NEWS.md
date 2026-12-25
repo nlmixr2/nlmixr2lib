@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2015 insulin degludec ([NDA 203314/S-03 / BLA 203314](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203314-Insulin-degludec-clinpharm-prea.pdf)) -- pediatric and adult patients with type 1 diabetes mellitus.
+- Add FDA 2022 dupilumab ([BLA 761055/S-040](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/761055Orig1s040.pdf)) -- healthy subjects and adults and adolescents with eosinophilic esophagitis, asthma, or atopic dermatitis.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
