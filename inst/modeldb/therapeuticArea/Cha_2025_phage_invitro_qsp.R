@@ -108,7 +108,7 @@ Cha_2025_phage_invitro_qsp <- function() {
   ini({
     # ---- Host growth (Table 1; fitted values from pbi_all_240709_02) -----
     # logNormal inter-plate variability -> log-transformed typical values.
-    lB0 <- log(0.0162725491302306)
+    lbacteria_0 <- log(0.0162725491302306)
     label("Initial bacterial load B0, in OD600 units (unitless)") # Table 1 B0 = 0.0163 OD600
     lkgrow <- log(0.854232123484738)
     label("Bacterial growth rate constant kgrowth (1/h)") # Table 1 kgrowth = 0.854 /h
@@ -170,7 +170,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     # Correlated block (Table S1 correlation matrix): B0, kdeath, kgrowth,
     # kDP, log10C. Covariances = corr * sd_i * sd_j (verified positive
     # definite). Order matches the block LHS below.
-    etalB0 + etalkdeath + etalkgrow + etalk_dp + etalog10c ~ c(
+    etalbacteria_0 + etalkdeath + etalkgrow + etalk_dp + etalog10c ~ c(
       0.7385279,
       -0.2586569, 1.667865,
       -0.09421491, 0.1349079, 0.09782959,
@@ -200,7 +200,7 @@ Cha_2025_phage_invitro_qsp <- function() {
   })
   model({
     # ---- Individual parameters -------------------------------------------
-    B0 <- exp(lB0 + etalB0)
+    bacteria_0 <- exp(lbacteria_0 + etalbacteria_0)
     kgrowth <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath + etalkdeath)
     kDP <- exp(lkdp + etalk_dp)
@@ -254,14 +254,14 @@ Cha_2025_phage_invitro_qsp <- function() {
     # ---- Initial conditions (self-initialising bacteria) -----------------
     # All bacteria start proliferating (dormant fraction 0), partitioned by
     # genotype fraction; 2e8 CFU/mL per OD600 unit.
-    BP000(0) <- fr000 * B0 * 2e8
-    BP001(0) <- fr001 * B0 * 2e8
-    BP010(0) <- fr010 * B0 * 2e8
-    BP011(0) <- fr011 * B0 * 2e8
-    BP100(0) <- fr100 * B0 * 2e8
-    BP101(0) <- fr101 * B0 * 2e8
-    BP110(0) <- fr110 * B0 * 2e8
-    BP111(0) <- fr111 * B0 * 2e8
+    BP000(0) <- fr000 * bacteria_0 * 2e8
+    BP001(0) <- fr001 * bacteria_0 * 2e8
+    BP010(0) <- fr010 * bacteria_0 * 2e8
+    BP011(0) <- fr011 * bacteria_0 * 2e8
+    BP100(0) <- fr100 * bacteria_0 * 2e8
+    BP101(0) <- fr101 * bacteria_0 * 2e8
+    BP110(0) <- fr110 * bacteria_0 * 2e8
+    BP111(0) <- fr111 * bacteria_0 * 2e8
 
     # ---- Bacterial dynamics (Eqs 1-4 generalised to 3 phages) ------------
     d/dt(BP000) <- kgrowth * BP000 - kPD * BP000 + kDP * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000

@@ -1129,7 +1129,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
 
     # ---- oncolytic-virus module (Yamada Table S5, derived from the mouse QSP) ----
     beta_infect <- fixed(0.2); label("Viral infection rate constant (cell/day/molecule)")  # Yamada S5 (Beta_infect = 0.200 cell/day/molecule, Adjusted to reduce single-agent ORR below 50%)
-    Alpha <- fixed(8.6); label("Viral production size (molecule/cell)")  # Yamada S5 (Alpha = 8.6 molecule/cell, Derived from mouse QSP)
+    virus_burst_size <- fixed(8.6); label("Viral production size (molecule/cell)")  # Yamada S5 (Alpha = 8.6 molecule/cell, Derived from mouse QSP)
     delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Yamada S5 (Delta_V = 2.39 1/day, Derived from mouse QSP)
     delta_i <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Yamada S5 (Delta_I = 57.4 1/day, Derived from mouse QSP)
     il12_max <- fixed(1.56875); label("Maximum activation fold for T1 activation rate by IL-12 (unitless)")  # Yamada S5 (IL12_max = 1.56875, Derived from mouse QSP)
@@ -1498,7 +1498,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
       k_c1_death*x_V_T_C2
     # R156 intratumoral virus: production proportional to infected-cell lysis,
     # pembrolizumab-enhanced clearance (net rate)
-    v156 <- Alpha*delta_i*x_V_T_Cit -
+    v156 <- virus_burst_size*delta_i*x_V_T_Cit -
       delta_v*(1+imax_v*pembro_conc_nM/(ic50_v+pembro_conc_nM))*x_V_T_Virus_T
     # R157 infection of uninfected cancer cells by virus
     v157 <- beta_infect*x_V_T_Cuit*x_V_T_Virus_T /

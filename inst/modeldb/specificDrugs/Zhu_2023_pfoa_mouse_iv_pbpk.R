@@ -79,7 +79,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     kbile  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KbileC; Table S7 PFOA 3.22E-2
     kurine_scaled <- fixed(5.111845)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KurineC; Table S7 PFOA 5.11
     tmc     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.IV Tmc; Table S7 PFOA 2.24E+04
-    Kt      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.IV Kt; Table S7 PFOA 7.34E+04
+    km_renal_reabsorption      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.IV Kt; Table S7 PFOA 7.34E+04
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
     qcc    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
@@ -133,9 +133,9 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
 
     d/dt(liver)    <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * fu - Ckidn * fu / PK) +
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate) <- QFil * CA * fu - filtrate * Kurine -
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(lung)     <- QLung * (CA * fu - Clung * fu / PLung)
     d/dt(skin)     <- QSkin * (CA * fu - Cskin * fu / PDer)
     d/dt(rest)     <- QRest * (CA * fu - Crest * fu / PRest)

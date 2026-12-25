@@ -146,7 +146,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     label("Reduction factor for killing of antigen-negative tumor cells; g0 (unitless)") # S3 Table, patient M44 g0 = 0.0160
 
     # Universal (same for all patients), held fixed (S3 Table footnote, S2 Table)
-    lK <- fixed(log(4.25e12))
+    ltsmax <- fixed(log(4.25e12))
     label("Carrying capacity of tumor cells; K (cells)") # S3 Table footnote K = 4.25e12 (= 100% of blasts)
     ltheta <- fixed(log(1e-8))
     label("Recruitment rate of persister CAR-T cells; theta (1/day)") # S3 Table footnote theta = 1e-8 (fixed; S2 Table note B)
@@ -201,7 +201,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     Asat <- exp(lasat)
     Bsat <- exp(lbsat)
     g0 <- exp(lg0)
-    K <- exp(lK)
+    tsmax <- exp(ltsmax)
     theta <- exp(ltheta)
     sigmaM <- exp(lsigmam)
     deltaM <- exp(ldeltam)
@@ -230,8 +230,8 @@ Santurio_2025_cart_crs_qsp <- function() {
     # for any population below one cell, preventing artificial regrowth from
     # sub-cell numerical residuals. (CI and CP have no self-proliferation term.)
     prolif_CE <- kappa * Ftp * CE * (CE >= 1)
-    grow_TP <- rho * TP * (1 - (TP + TN) / K) * (TP >= 1)
-    grow_TN <- rho * TN * (1 - (TP + TN) / K) * (TN >= 1)
+    grow_TP <- rho * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
+    grow_TN <- rho * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
 
     # CAR-T cell phenotypes (Eqs 1-3)
     d/dt(CI) <- -eta * Ftp * CI - muI * CI

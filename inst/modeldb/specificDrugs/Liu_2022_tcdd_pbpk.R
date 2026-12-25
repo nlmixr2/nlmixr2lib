@@ -147,7 +147,7 @@ Liu_2022_tcdd_pbpk <- function() {
     label("Fraction of absorbed congener entering blood via lymph (unitless)") # xlsx 'a' = 0.7 (portal fraction b = 1-a)
     cluri <- fixed(4.17e-08)
     label("Slow first-order (urinary/non-CYP1A2) blood clearance (L/h)") # xlsx 'CLURI' = 4.17e-8
-    MW <- fixed(321.976)
+    mw <- fixed(321.976)
     label("TCDD molecular weight (g/mol)") # xlsx 'MW' TCDD = 321.976
 
     # -------------------------------------------------------------------
@@ -225,7 +225,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # =================================================================
     # Continuous dietary input (nmol/h), from ng/kg/day and time-varying BW.
     # =================================================================
-    ORAL_DOSE_RATE <- (mstot / MW) * BW / ORAL_DURATION
+    ORAL_DOSE_RATE <- (mstot / mw) * BW / ORAL_DURATION
 
     # =================================================================
     # Blood is a quasi-steady-state algebraic compartment (no ODE).

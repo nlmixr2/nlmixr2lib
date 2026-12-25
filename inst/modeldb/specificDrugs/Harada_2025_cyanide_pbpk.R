@@ -95,7 +95,7 @@ Harada_2025_cyanide_pbpk <- function() {
 
     # Ventilation and blood flows (L/min). q_liver + q_muscle + q_other =
     # 1.6 + 4.9 + 4.2 = 10.7 = q_tot exactly, so the flow table closes.
-    lq_alv     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
+    lq_alveolar_ventilation     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
     lq_tot     <- fixed(log(10.7)); label("Cardiac output (L/min)")                                 # Suppl. Material 1 (Qtot = 10.7)
     lq_liver   <- fixed(log(1.6));  label("Liver blood flow (L/min)")                               # Suppl. Material 1 (Qh = 1.6)
     lq_muscle  <- fixed(log(4.9));  label("Muscle blood flow (L/min)")                              # Suppl. Material 1 (Qm = 4.9)
@@ -144,7 +144,7 @@ Harada_2025_cyanide_pbpk <- function() {
     pmp       <- exp(lkp_muscle)
     pop       <- exp(lkp_other)
 
-    qalv      <- exp(lq_alv)
+    qalv      <- exp(lq_alveolar_ventilation)
     qtot      <- exp(lq_tot)
     qh        <- exp(lq_liver)
     qm        <- exp(lq_muscle)

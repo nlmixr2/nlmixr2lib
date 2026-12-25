@@ -215,7 +215,7 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # =====================================================================
     tmc <- fixed(7000)
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 3, PFHxS Tmc; calibrated to an 8.2-year half-life (Fragki et al. 2023)
-    Kt <- fixed(23)
+    km_renal_reabsorption <- fixed(23)
     label("Renal resorption affinity, Kt (ug/L)") # Table 3, PFHxS Kt (based on PFOS)
     fu <- fixed(0.025)
     label("Free fraction of PFHxS in plasma (unitless)") # Table 3, PFHxS Free (based on PFOS)
@@ -352,8 +352,8 @@ Iulini_2024_pfhxs_pbpk <- function() {
     d/dt(gut) <- QG * (CAFree - CG * FreeG) + oralInput + drinkInput
     d/dt(liver) <- QL * CAFree + QG * CG * FreeG - (QL + QG) * CL * FreeL
     d/dt(fat) <- QF * (CAFree - CF * FreeF)
-    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (Kt + Cfil)
-    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (Kt + Cfil)
+    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
     d/dt(storage) <- Qfil * Cfil - kurine * storage
     d/dt(urine) <- kurine * storage
     d/dt(skin) <- QSk * (CAFree - CSk * FreeSk)

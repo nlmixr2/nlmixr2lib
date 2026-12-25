@@ -90,7 +90,7 @@ scenario by overriding the treated-group parameters.
 mod <- rxode2::rxode2(readModelDb("Balla_2021_procainamide_rat_pbpk"))
 
 dose_amt <- 2500 # ug; 10 mg/kg for a ~250 g rat (Supplementary ADAPT code)
-MW <- 235.325
+mw <- 235.325
 nmw <- 277.362
 
 # Treated-group (1,25(OH)2D3) parameter overrides, Table 3 treatment column.
@@ -131,7 +131,7 @@ sim <- dplyr::bind_rows(sim_ctrl, sim_trt) |>
     scenario = factor(scenario, levels = c("Control", "1,25(OH)2D3")),
     # Cumulative urinary recovery as % of the (molar-equivalent) PA dose.
     fe_pa = ae / dose_amt * 100,
-    fe_napa = ae_napa / (dose_amt * nmw / MW) * 100
+    fe_napa = ae_napa / (dose_amt * nmw / mw) * 100
   )
 ```
 

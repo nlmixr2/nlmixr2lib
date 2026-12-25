@@ -139,12 +139,12 @@ cohort_params <- list(
   `ADA-high` = c(
     ab_t = 0.9717, abm_t = 0.5724, at_apc = 0.0044, atm_apc = 0.0039,
     h_n = 0.0063, h_m = 0.0062, b_n = 0.5763, b_m = 0.3635,
-    vu = 10, rps = 0.25, KBm = 100, khm = 100
+    vu = 10, rps = 0.25, capacity_memory_b_cell = 100, khm = 100
   ),
   `ADA-low` = c(
     ab_t = 0.0949, abm_t = 0.1455, at_apc = 0.0032, atm_apc = 0.0040,
     h_n = 0.0010, h_m = 0.0010, b_n = 0.7891, b_m = 1.1765,
-    vu = 10.69, rps = 0.934, KBm = 69, khm = 78
+    vu = 10.69, rps = 0.934, capacity_memory_b_cell = 69, khm = 78
   )
 )
 

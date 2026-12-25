@@ -163,7 +163,7 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     label("Reference body mass (kg)") # Table 2, mouse body mass 0.0275 kg (Kreiling et al. 1986)
 
     # --- Alveolar ventilation and blood flows, mL/min (Table 2, mouse) ------
-    qalv_ml_min <- fixed(24.5)
+    q_alveolar_ventilation <- fixed(24.5)
     label("Alveolar ventilation (mL/min)") # Table 2, 'Alveolar ventilation' 24.5
     q_liver <- fixed(6.14)
     label("Blood flow to liver (mL/min)") # Table 2, 'Liver' blood flow 6.14
@@ -246,7 +246,7 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     #    is the sum of the body flows and cardiac output qtot = qpu + qbr
     #    (Eq 7), exactly as Table 2 derives them.
     # -------------------------------------------------------------------
-    qalv <- qalv_ml_min * 0.06
+    qalv <- q_alveolar_ventilation * 0.06
     qli <- q_liver * 0.06
     qf <- q_fat * 0.06
     qm <- q_muscle * 0.06

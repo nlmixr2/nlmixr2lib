@@ -723,12 +723,12 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     latdpp4 <- log(2610); label("Total amount of transmembrane DPP-4 (nmol)")  # Table 2 AtDPP4 median 2.61e3 nmol
     fbile <- 0.97; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 2 fbile median 0.970
     lkoff <- log(0.229); label("LNG-DPP-4 dissociation rate constant (1/h)")  # Table 2 koff median 0.229 1/h
-    lKd <- log(0.0259); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 2 Kd median 0.0259 nM
+    lkd <- log(0.0259); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 2 Kd median 0.0259 nM
     flumen_kidney <- 0.447; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 2 flumen,kidney median 0.447
     lvmax_pgp <- log(10000000); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 2 Vmax,P-gp median 1e7 nmol/h
     lpsdifentbe <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
     llr <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
-    ralpha <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
+    gi_motility_factor_inhibited <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
     lkp_remainder_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
     flumen_gut <- 0.56; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 2 flumen,gut median 0.56
     lrgl <- log(59.3); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Table 2 rGL median 59.3
@@ -810,7 +810,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     AsDPP4 <- exp(lasdpp4)
     AtDPP4 <- exp(latdpp4)
     koff <- exp(lkoff)
-    Kd <- exp(lKd)
+    kd <- exp(lkd)
     VmaxPgp <- exp(lvmax_pgp)
     PSdifentBE <- exp(lpsdifentbe)
     LR <- exp(llr)
@@ -818,9 +818,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     rGL <- exp(lrgl)
 
   if (GI_MOTILITY_INHIBITION==0) {
-    Alpha <- 1
+    gi_motility_factor <- 1
   } else if (GI_MOTILITY_INHIBITION==1) {
-    Alpha <- 1*ralpha
+    gi_motility_factor <- 1*gi_motility_factor_inhibited
   }
   
   # used in simulation
@@ -848,7 +848,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   Vileum_enterocyte+Vileum_lumen
   
   # DPP-4 binding
-  kon <- koff/Kd
+  kon <- koff/kd
   
   # Kp values
   SFKp <- 1
@@ -944,7 +944,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_duodenum_lumen +
   
   kbile*Aehc_3 -
-  Alpha*kfeces_duodenum*Aduodenum_lumen -
+  gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
   LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen +
   fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte +
   fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
@@ -990,8 +990,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   d/dt(Ajejunum_lumen) <- -kon*AtDPP4f_jejunum_lumen*Ajejunum_lumen/Vjejunum_lumen +
   koff*AtDPP4c_jejunum_lumen +
   
-  Alpha*kfeces_duodenum*Aduodenum_lumen -
-  Alpha*kfeces_jejunum*Ajejunum_lumen -
+  gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
+  gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
   LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen +
   fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte +
   fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
@@ -1037,8 +1037,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   d/dt(Aileum_lumen) <- -kon*AtDPP4f_ileum_lumen*Aileum_lumen/Vileum_lumen +
   koff*AtDPP4c_ileum_lumen +
   
-  Alpha*kfeces_jejunum*Ajejunum_lumen -
-  Alpha*kfeces_ileum*Aileum_lumen -
+  gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
+  gi_motility_factor*kfeces_ileum*Aileum_lumen -
   LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen +
   fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte +
   fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
@@ -1427,7 +1427,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   d/dt(Xurine) <- +Qu*Aktubule/Vktubule
   
-  d/dt(Xfeces) <- +Alpha*kfeces_ileum*Aileum_lumen
+  d/dt(Xfeces) <- +gi_motility_factor*kfeces_ileum*Aileum_lumen
   
   #################
   # soluble DPP-4 #

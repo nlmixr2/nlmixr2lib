@@ -215,7 +215,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Spike-antibody Gompertz dynamics and Emax effect on infected-cell loss
     # (Table 1). A(t) = Amax * exp(-exp(alpha1 - alpha2 * (t - tA))).
     # =========================================================================
-    lAmax <- log(2.4e4)
+    lantibody_max <- log(2.4e4)
     label("Maximum spike antibodies Amax (IU/mL)") # Table 1: Amax = 2.4e4 IU.mL^-1 (RSE 8%)
     lalpha1 <- log(0.56)
     label("Gompertz asymptote coefficient alpha1 (unitless)") # Table 1: alpha1 = 0.56 (RSE 9%); female (reference)
@@ -232,9 +232,9 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Transition-mutation dynamics and the molnupiravir mutation effect
     # (Table 1). logit(P) = logit(P0) + kP * t + epsMP * Ce(t).
     # =========================================================================
-    logit_P0 <- log(0.65 / (1 - 0.65))
+    logit_mutation_0 <- log(0.65 / (1 - 0.65))
     label("Logit of the initial transition mutation proportion P0 (unitless)") # Table 1: P0 = 0.65 (RSE 0.3%), no IIV
-    lkP <- log(0.02)
+    lk_mutation_growth <- log(0.02)
     label("Natural growth rate of the transition mutation proportion kP (1/day)") # Table 1: kP = 0.02 d^-1 (RSE 8%)
     lke0 <- log(0.50)
     label("Transfer rate between molnupiravir plasma and effect compartments ke0 (1/day)") # Table 1: ke0 = 0.50 d^-1 (RSE 45%)
@@ -287,11 +287,11 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalrho ~ 3.2041 # Table 1: SD 1.79 (RSE 17%); 1.79^2
     etalp0 ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
     etalogit_eps_mv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
-    etalAmax ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
+    etalantibody_max ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
     etalalpha1 ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
     etalalpha2 ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
     etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
-    etalkP ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
+    etalk_mutation_growth ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
     etaleps_mp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
     etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
@@ -327,7 +327,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     kel_virus <- exp(lkel_virus)
     T0 <- exp(lt0)
 
-    Amax <- exp(lAmax + etalAmax)
+    antibody_max <- exp(lantibody_max + etalantibody_max)
     alpha1 <- exp(lalpha1 + bmale_alpha1 * (1 - SEXF) + etalalpha1)
     alpha2 <- exp(lalpha2 + etalalpha2)
     tA <- exp(lta)
@@ -335,8 +335,8 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     A90 <- exp(la90)
     A50 <- A90 / 9 # EA = epsA * A/(A + A50); 90% effect at A90 implies A50 = A90/9
 
-    P0logit <- logit_P0
-    kP <- exp(lkP + etalkP)
+    P0logit <- logit_mutation_0
+    k_mutation_growth <- exp(lk_mutation_growth + etalk_mutation_growth)
     ke0 <- exp(lke0 + bage_ke0 * (AGE - AGEref) + etalke0)
     epsMP <- exp(leps_mp + etaleps_mp)
     epsP <- exp(lepsp + etalepsp)
@@ -372,7 +372,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # proportion and the mutation-mediated viral inhibition.
     # =========================================================================
     EMP <- epsMP * effect
-    mutLoad <- kP * t + EMP
+    mutLoad <- k_mutation_growth * t + EMP
 
     # Time-varying viral production (Results): pi(t) = pi0 * (1 - EMV) *
     # exp(-epsP * [kP*t + EMP]).
@@ -382,7 +382,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Spike antibody (Gompertz) and its Emax effect raising infected-cell loss
     # delta(t) = delta0 * (1 + EA(t)).
     # =========================================================================
-    Ab <- Amax * exp(-exp(alpha1 - alpha2 * (t - tA)))
+    Ab <- antibody_max * exp(-exp(alpha1 - alpha2 * (t - tA)))
     EA <- epsA * Ab / (Ab + A50)
     deltat <- delta0 * (1 + EA)
 
@@ -422,7 +422,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
 
     # Total molnupiravir inhibition of viral replication, 1 - pi(t)/pi0
     # (Figure 5; reported at 93% at the end of a 5-day course). Derived.
-    repl_inhibition_pct <- 100 * (1 - (1 - EMV) * exp(-epsP * mutLoad + epsP * kP * t))
+    repl_inhibition_pct <- 100 * (1 - (1 - EMV) * exp(-epsP * mutLoad + epsP * k_mutation_growth * t))
 
     log10_viral_load ~ add(addSd_log10_viral_load)
     log10_spike_ab ~ add(addSd_log10_spike_ab)

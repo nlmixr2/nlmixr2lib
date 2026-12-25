@@ -149,7 +149,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     # =====================================================================
     # GASTROINTESTINAL UPTAKE
     # =====================================================================
-    KA1    <- 0.8      ; label("Gastrointestinal uptake rate constant (1/h)")                       # Salehi 2025 Results 'GI Tract Uptake Rate Constant (KA1)': optimized to 0.8 /h (Teeguarden 2013 reported 1.34 /h for a combined BC+GI pseudo-compartment)
+    ka    <- 0.8      ; label("Gastrointestinal uptake rate constant (1/h)")                       # Salehi 2025 Results 'GI Tract Uptake Rate Constant (KA1)': optimized to 0.8 /h (Teeguarden 2013 reported 1.34 /h for a combined BC+GI pseudo-compartment)
     fa     <- fixed(0.67); label("Oral bioavailability of swallowed nicotine (unitless)")           # Rostami 2022 Table 2: FA = 0.67 (Teeguarden et al.)
 
     # =====================================================================
@@ -247,7 +247,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     # MOLECULAR WEIGHTS (physical constants; declared as 0 placeholders in
     # the published MCSim listing, whose .in input files were not published)
     # =====================================================================
-    MW     <- fixed(162.23); label("Nicotine molecular weight (g/mol)")               # physical constant; PubChem CID 89594. Declared MW = 0 in the published MCSim listing
+    mw     <- fixed(162.23); label("Nicotine molecular weight (g/mol)")               # physical constant; PubChem CID 89594. Declared MW = 0 in the published MCSim listing
     mwcot  <- fixed(178)   ; label("Cotinine molecular weight (g/mol)")               # Salehi 2025 supplementary MCSim listing: hard-coded literal 178 in the cotinine formation term
     mwglu  <- fixed(338)   ; label("Nicotine glucuronide molecular weight (g/mol)")   # Salehi 2025 supplementary MCSim listing: hard-coded literal 338 in the glucuronide formation term (the MWG = 338.4 declaration is not the value used)
   })
@@ -479,9 +479,9 @@ Salehi_2025_nicotine_pbpk <- function() {
     d/dt(a_buccal)              <- qbu * (ca - cvbus) + rblood
     d/dt(a_conducting_airway)   <- qca * (ca - cvcas)
     d/dt(a_transitional_airway) <- qta * (ca - cvtas)
-    d/dt(a_gut)                 <- fa * gitr - KA1 * a_gut
+    d/dt(a_gut)                 <- fa * gitr - ka * a_gut
     d/dt(gut_lumen)             <- (1 - fa) * gitr
-    d/dt(a_liver)               <- ql * (ca - cvl) - rametl + KA1 * a_gut
+    d/dt(a_liver)               <- ql * (ca - cvl) - rametl + ka * a_gut
     d/dt(a_hepatic)             <- rametl
     d/dt(a_heart)               <- qh * (ca - cvh)
     d/dt(a_brain)               <- qb * (ca - cvbr)
@@ -517,7 +517,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     d/dt(a_arterial_cot)         <- qc * (cvbm - cam) - clkm * cam
     d/dt(a_urine_cot)            <- clkm * cam
     d/dt(a_rapidly_perfused_cot) <- (qr + qb) * (cam - cvmr)
-    d/dt(a_liver_cot)            <- ql * (cam - cvml) + fnc * rametl * (mwcot / MW) - cllm * cvml
+    d/dt(a_liver_cot)            <- ql * (cam - cvml) + fnc * rametl * (mwcot / mw) - cllm * cvml
     d/dt(a_hepatic_cot)          <- cllm * cvml
     d/dt(a_muscle_cot)           <- (qm + qh) * (cam - cvmm)
     d/dt(a_fat_cot)              <- qf * (cam - cvmf)
@@ -527,7 +527,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     # 9. NICOTINE GLUCURONIDE SUB-MODEL (one compartment, renal clearance)
     # =====================================================================
     cgb <- central_gluc / vgd
-    d/dt(central_gluc) <- fng * rametl * (mwglu / MW) - gcl * cgb
+    d/dt(central_gluc) <- fng * rametl * (mwglu / mw) - gcl * cgb
     d/dt(a_urine_gluc) <- gcl * cgb
 
     # =====================================================================

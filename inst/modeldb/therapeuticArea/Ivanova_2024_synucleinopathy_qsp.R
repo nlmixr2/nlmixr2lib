@@ -197,7 +197,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     k_diss_asyno     <- fixed(0.0191);   label("Oligomer dissociation rate constant (1/h)")            # Const!k_diss_aSynO
     kd_f             <- fixed(1000);     label("Monomer binding to fibril ends, Kd (nM)")              # Const!Kd_F; AIC-selected over 40-7000 nM (Supp. methods)
     eff              <- fixed(1000);     label("Fibril templating effect on oligomerization (unitless)")# Const!Eff
-    N                <- fixed(714);      label("aSyn monomers per fibril (unitless)")                  # Const!N; 10000 kDa fibril / 14 kDa monomer (Polinski 2018)
+    n_monomer_fibril                <- fixed(714);      label("aSyn monomers per fibril (unitless)")                  # Const!N; 10000 kDa fibril / 14 kDa monomer (Polinski 2018)
 
     # ---------------- aSyn synthesis / clearance ----------------
     k_syn_asyn_str0    <- fixed(2.5);      label("Striatal-neuron aSyn synthesis rate (nM/h)")             # Record!k_syn_aSyn_STR start_
@@ -345,8 +345,8 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     k_diss_aSynFm       <- k_diss_asyno / 100           # Record!k_diss_aSynFm; see vignette Errata (prose says /10 and "=")
     k_neurodeg_aSynFm   <- emax_asyno_neurodeg          # Record!k_neurodeg_aSynFm
     k0_IM               <- q_bif_csf * k_el_im / BIF    # Record!k0_IM; sets the healthy-brain IM level to 1
-    aSynF_BC            <- aSynFm_BC / N                # Record!aSynF_BC; fibril-end concentration
-    aSynF_STR           <- aSynFm_STR / N               # Record!aSynF_STR
+    aSynF_BC            <- aSynFm_BC / n_monomer_fibril                # Record!aSynF_BC; fibril-end concentration
+    aSynF_STR           <- aSynFm_STR / n_monomer_fibril               # Record!aSynF_STR
 
     # =================================================================
     # 3. Scenario switches. The Heta TimeSwitchers apply a one-off

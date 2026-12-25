@@ -347,7 +347,7 @@ Linninger_2023_aso_monkey <- function() {
     phi_cerebellum <- 0.123; label("Brain partition coefficient for cerebellum (fraction)") # Table S1 phi_cerb = 0.123
 
     # Transport in spinal CSF
-    D <- 0.1; label("Effective ASO dispersion coefficient in spinal CSF (cm^2/min)") # Table S1 D = 0.1 cm2/min; Results 'D ~ 0.1 cm2/min'
+    dispersion_csf <- 0.1; label("Effective ASO dispersion coefficient in spinal CSF (cm^2/min)") # Table S1 D = 0.1 cm2/min; Results 'D ~ 0.1 cm2/min'
 
     # Injection: position and point-spread function (not reported numerically)
     x_inj <- fixed(5); label("Injection-site position from the sacral end (cm)") # maintainers' value: 'lumbar region' (Results); peak of Fig 6A
@@ -384,7 +384,7 @@ Linninger_2023_aso_monkey <- function() {
     g12 <- u12 * a12 / ncell
     g15 <- u15 * a15 / ncell
     g25 <- u25 * a25 / ncell
-    gdisp <- D * area_csf / dx
+    gdisp <- dispersion_csf * area_csf / dx
 
     # Lumped-compartment concentrations (mg/mL)
     cbrain_csf <- brain_csf / v_brain_csf

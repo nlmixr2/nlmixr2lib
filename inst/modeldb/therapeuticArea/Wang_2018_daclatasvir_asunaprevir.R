@@ -170,7 +170,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
 
     # ---- FIXED literature constants ----
-    lTmax    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
+    lhepatocyte_max    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
     ld       <- fixed(log(0.003));  label("Death rate constant of uninfected target cells d (1/day)")  # Wang 2018 Table 4: d = 0.003 /day (FIX)
     lr0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
     ldelta   <- fixed(log(0.139));  label("Loss rate constant of infected cells delta (1/day)")  # Wang 2018 Table 4: delta = 0.139 /day (FIX)
@@ -297,7 +297,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # 4. VD shared parameters - back-transform fixed and estimated VD params
     # to linear scale (all in /day after step 1's conversion).
     # =========================================================================
-    Tmax_vd   <- exp(lTmax)
+    Tmax_vd   <- exp(lhepatocyte_max)
     d_vd      <- exp(ld)
     R0_vd     <- exp(lr0)
     delta_vd  <- exp(ldelta)

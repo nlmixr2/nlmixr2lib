@@ -393,8 +393,8 @@ a one-compartment disposition (`Qa` = `Qb` = 0).
 
 ```{r regen-params}
 regn <- c(
-  cl_aba = 0.22 / 24, Qa = 0, v_ab1a = 4.5, v_ab2a = 4.5,
-  cl_abb = 0.128 / 24, Qb = 0, v_ab1b = 4.5, v_ab2b = 1.98,
+  cl_aba = 0.22 / 24, q_aba = 0, v_ab1a = 4.5, v_ab2a = 4.5,
+  cl_abb = 0.128 / 24, q_abb = 0, v_ab1b = 4.5, v_ab2b = 1.98,
   ic50_bnab1 = 0.0631, ic50_bnab2 = 0.0561, imaxbnab = 0.28
 )
 knitr::kable(tibble::tibble(Parameter = names(regn), Value = unname(regn)),

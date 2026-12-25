@@ -396,7 +396,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("Cardiac output, resting human female (L/h)") # SI2, QC
     fq_gut <- fixed(0.11)
     label("Fraction of cardiac output to gut / small intestine (unitless)") # SI2, QGc
-    QPc <- fixed(0.1)
+    fq_portal_perfused <- fixed(0.1)
     label("Fraction of cardiac output to portal-vein-perfused tissues (unitless)") # SI2, QPc
     fq_hepatic_artery <- fixed(0.065)
     label("Fraction of cardiac output to liver via hepatic artery (unitless)") # SI2, QLAc
@@ -590,7 +590,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     VBr <- fvol_breast * bw
     # ---- blood flows (L/h) ----------------------------------------------
     QG <- fq_gut * qc
-    QP <- QPc * qc
+    QP <- fq_portal_perfused * qc
     QLA <- fq_hepatic_artery * qc
     QL <- fq_liver * qc
     QR <- fq_rapidly_perfused * qc

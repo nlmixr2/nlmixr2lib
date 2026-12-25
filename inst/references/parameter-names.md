@@ -256,6 +256,12 @@ rather than names awaiting a ruling.
 - **Source aliases:** `ATI positive` / `ATI negative`; `AVA+`.
 - **Example models:** `Kim_2025_infliximab_ternant.R` (`lcl_ada_neg` / `lcl_ada_pos`), `Okamoto_2021_vedolizumab.R` (`lcl_ada_pos`, the AVA-positive linear clearance beside the AVA-negative `lcl`).
 
+### measurable, nonmeasurable (**RECIST measurability stratum levels**)
+- **Type:** stratum-level (measurability)
+- **Role:** Subgroup of a parameter estimated separately for patients with measurable and with non-measurable disease at baseline by RECIST.
+- **Source aliases:** `measurable disease` / `non-measurable disease`.
+- **Example models:** `Chigutsa_2026_abemaciclib.R` (`lhaz_base_measurable` / `lhaz_base_nonmeasurable`).
+
 ### mono, combo (**regimen stratum levels**)
 - **Type:** stratum-level (regimen)
 - **Role:** Subgroup of a parameter estimated separately on monotherapy and on combination therapy; the combination partner is named by the selecting `COMBO_<drug>` covariate.

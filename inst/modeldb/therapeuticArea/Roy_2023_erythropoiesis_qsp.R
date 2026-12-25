@@ -288,8 +288,8 @@ Roy_2023_erythropoiesis_qsp <- function() {
     scaler_epo <- 119.05 ; label("EPO mass-to-activity conversion (mU/ng)")                            # PD scaler_EPO
 
     # ---- Volumes ----------------------------------------------------------
-    Vc <- 4.9573 ; label("Central compartment volume (L)")                                                 # PD Central_compart_0, Default row
-    Vp <- 3.067  ; label("Peripheral compartment volume (L)")                                              # PD Peripheral_0
+    vc <- 4.9573 ; label("Central compartment volume (L)")                                                 # PD Central_compart_0, Default row
+    vp <- 3.067  ; label("Peripheral compartment volume (L)")                                              # PD Peripheral_0
   })
 
   model({
@@ -369,7 +369,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- rHuEPO (epoetin alfa) PK -----------------------------------------
     d/dt(rhuEPO_SC_Dose) <- -ka1_esa_sc_to_plasma * rhuEPO_SC_Dose
     d/dt(rhuEPO_plasma) <-
-      ka1_esa_sc_to_plasma * rhuEPO_SC_Dose / (Vc * mLperL) -
+      ka1_esa_sc_to_plasma * rhuEPO_SC_Dose / (vc * mLperL) -
       kel_ESA_plasma * rhuEPO_plasma -
       (k_esa_cp * rhuEPO_plasma - k_esa_pc * rhuEPO_periphery) -
       bindRHU * mw_epo / mLperL
@@ -379,7 +379,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- Darbepoetin alfa PK ----------------------------------------------
     d/dt(darbe_SC_Dose) <- -ka1_darbe_sc_to_plasma * darbe_SC_Dose
     d/dt(Darbe_plasma) <-
-      ka1_darbe_sc_to_plasma * darbe_SC_Dose / (Vc * mLperL) -
+      ka1_darbe_sc_to_plasma * darbe_SC_Dose / (vc * mLperL) -
       kel_darbe_plasma * Darbe_plasma -
       (k_darbe_cp * Darbe_plasma - k_darbe_pc * darbe_periphery) -
       bindDAR * mw_esa / mLperL
@@ -389,13 +389,13 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- Oral PHI PK (reactions 17, 20, 21, 9) ----------------------------
     # PHI_Dose_Gut is an amount in ug; dividing by Vc in L gives ug/L = ng/mL.
     d/dt(PHI_Dose_Gut) <- -ka_gutToPlasma * PHI_Dose_Gut
-    d/dt(PHI_Plasma) <- ka_gutToPlasma * PHI_Dose_Gut / Vc -
+    d/dt(PHI_Plasma) <- ka_gutToPlasma * PHI_Dose_Gut / vc -
       kel_PHI * PHI_Plasma -
-      cld_phi * (PHI_Plasma - PHI_periphery) / (Vc * mLperL) -
+      cld_phi * (PHI_Plasma - PHI_periphery) / (vc * mLperL) -
       vmax_nonlinear_clearance * PHI_Plasma /
         (km_nonlinear_clearance + PHI_Plasma)
     d/dt(PHI_periphery) <- cld_phi * (PHI_Plasma - PHI_periphery) /
-      (Vp * mLperL)
+      (vp * mLperL)
 
     # ---- Erythroid maturation chain (Eq. 14-27) ---------------------------
     d/dt(Progenitors) <- kprod_prog -

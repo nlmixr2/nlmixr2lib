@@ -126,8 +126,8 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     kin      <- fixed(1.00e-02);   label("MHC-II internalisation rate constant (1/min)")                    # Table S6 (1.00E-02/min); ref 23
     kout     <- fixed(2.00e-02);   label("Vesicle recycling rate to the plasma membrane (1/min)")            # Table S6 (2.00E-02/min); ref 24
     ksyn     <- fixed(1.00e-03);   label("MHC-II synthesis (and matched degradation) rate constant (1/min)") # Table S6 prints 1.10E-03/min but the published code uses 1.0e-03; 1.0e-03 is used here because it reproduces the tissue-layer transition rates of Table S3 more closely and keeps the two layers self-consistent -- see vignette Errata (ref 24)
-    Vc       <- fixed(1.00e-15);   label("Cell volume (L)")                                                 # Table S6 (1.00E-15 L); ref 26
-    Ve       <- fixed(4.00e-17);   label("Endosomal volume (L)")                                            # Table S6 (4.00E-17 L); ref 27
+    v_cell       <- fixed(1.00e-15);   label("Cell volume (L)")                                                 # Table S6 (1.00E-15 L); ref 26
+    v_endosome       <- fixed(4.00e-17);   label("Endosomal volume (L)")                                            # Table S6 (4.00E-17 L); ref 27
     navo     <- fixed(6.022e23);   label("Avogadro constant (molecules/mol)")                              # SI Table S3 general parameters; ref 7
     mrnae0   <- fixed(2.0757e-07); label("Initial endosomal mRNA concentration (M)")                        # Table S5 (2.0757e-07 M), calculated as mRNAmolmax/(Ve*NAvo) with mRNAmolmax = 5 molecules per LNP (Table S6, ref 20)
     mhcunpm0 <- fixed(2.00e+05);   label("Initial unbound MHC-II on the plasma membrane (molecules)")        # Table S5 (2.00e+05 molecules); ref 19
@@ -139,15 +139,15 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     # kesc is a volumetric rate (L/min), so it is divided by the endosomal
     # volume for the efflux term and by the cytosolic volume for the influx
     # term, exactly as printed.
-    d/dt(mRNAe) <- -kesc / Ve * mRNAe
-    d/dt(mRNAc) <- kesc / Vc * mRNAe - kdmrna * mRNAc
-    d/dt(Ag)    <- kp * Vc / Ve * mRNAc - (kdag + kpept) * Ag
+    d/dt(mRNAe) <- -kesc / v_endosome * mRNAe
+    d/dt(mRNAc) <- kesc / v_cell * mRNAe - kdmrna * mRNAc
+    d/dt(Ag)    <- kp * v_cell / v_endosome * mRNAc - (kdag + kpept) * Ag
 
     # ==== Free antigenic peptide in the endosome (SI eq. 94) ============
     # The MHC-II states are molecule counts, so they are converted to
     # endosomal molar concentration via /(Ve*NAvo) where they meet Ag/P.
-    d/dt(P) <- kpept * Ag + kdmhc / Ve * MHCbINT / navo -
-      kamhc / Ve * MHCunINT / navo * P - kdag * P
+    d/dt(P) <- kpept * Ag + kdmhc / v_endosome * MHCbINT / navo -
+      kamhc / v_endosome * MHCunINT / navo * P - kdag * P
 
     # ==== MHC-II recycling and peptide loading (SI eqs. 95-98) ==========
     d/dt(MHCunPM)  <- kout * MHCunINT - kin * MHCunPM + kdmhc * MHCbPM -

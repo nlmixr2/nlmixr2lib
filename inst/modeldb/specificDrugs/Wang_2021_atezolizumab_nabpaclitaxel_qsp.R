@@ -291,8 +291,8 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     vmcl <- fixed(193680); label("Maximum elimination rate of nab-paclitaxel from the central compartment V1 (ug/day)")  # Table S4 (Vmcl = 8070 microgram/hour)
     kcl <- fixed(40.2); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmcl (ug/L)")  # Table S4 (Kcl = 40.2 microgram/liter)
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second peripheral compartment V3 (L/day)")  # Table S4 (Q2 = 41.6 liter/hour)
-    vmt <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and the first peripheral compartment V2 (ug/day)")  # Table S4 (Vmt = 325000 microgram/hour)
-    Kt <- fixed(4260); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmt (ug/L)")  # Table S4 (Kt = 4260 microgram/liter)
+    vmax_distribution_nabp <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and the first peripheral compartment V2 (ug/day)")  # Table S4 (Vmt = 325000 microgram/hour)
+    km_distribution_nabp <- fixed(4260); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmt (ug/L)")  # Table S4 (Kt = 4260 microgram/liter)
     r_nabp <- fixed(1.5); label("Tumour to plasma concentration ratio of nab-paclitaxel (Yang 2007, PMID: 17828616; Rajeshkumar 2016, PMID: 27441498) (unitless)")  # Table S4 (r_nabp = 1.5 dimensionless)
     k_kill_cancer_nabp <- fixed(1.368); label("Cancer cell killing rate by nab-paclitaxel (Choi 2012, PMID: 23023313) (1/day)")  # Table S4 (k_C_nabp = 0.057 1/hour)
     ic50_nabp <- fixed(47); label("Half-maximal nab-paclitaxel concentration for cancer cell killing (Yang 2013, PMID: 23180760) (nmol/L)")  # Table S4 (IC50_nabp = 4.7e-08 molarity)
@@ -354,7 +354,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     a_Kc_ENT <- kc_ent
     a_Kc_rec <- kc_rec
     a_Kcl <- kcl
-    a_Kt <- Kt
+    a_Kt <- km_distribution_nabp
     a_N0 <- n0
     a_TCR_p0_tot <- tcr_p0_tot
     a_TCR_p1_tot <- tcr_p1_tot
@@ -746,7 +746,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v183 <- ((q_LD_ENT*x_V_T_ENT)/gamma_t_ent)*vol_V_T   # R183 V_T.ENT -> V_LN.ENT: ENT convective transport from tumor to lymph node [cross-compartment concentration rate, scaled by the tumour volume]
     v184 <- ((q_LD_ENT*x_V_LN_ENT)/gamma_ln_ent)*vol_V_T   # R184 V_LN.ENT -> V_C.ENT: ENT convective transport from lymph node to central [cross-compartment concentration rate, scaled by the tumour volume]
     v185 <- (k_cl_ent*x_V_C_ENT)*vol_v_c   # R185 V_C.ENT -> null: Drug clearance from central compartment
-    v186 <- (((vmt/(x_V_1_NabP+a_Kt))*x_V_1_NabP)-((vmt/(x_V_2_NabP+a_Kt))*x_V_2_NabP))   # R186 V_1.NabP <-> V_2.NabP: Intercompartmental distribution of nab-paclitaxel between V1 and V2 compartment
+    v186 <- (((vmax_distribution_nabp/(x_V_1_NabP+a_Kt))*x_V_1_NabP)-((vmax_distribution_nabp/(x_V_2_NabP+a_Kt))*x_V_2_NabP))   # R186 V_1.NabP <-> V_2.NabP: Intercompartmental distribution of nab-paclitaxel between V1 and V2 compartment
     v187 <- ((q2*x_V_1_NabP)-(q2*x_V_3_NabP))   # R187 V_1.NabP <-> V_3.NabP: Intercompartmental clearance of nab-paclitaxel between V1 and V3 compartment
     v188 <- ((vmcl/(x_V_1_NabP+a_Kcl))*x_V_1_NabP)   # R188 V_1.NabP -> null: Clearance of nab-paclitaxel from V1 compartment
     v189 <- ((((k_kill_cancer_nabp*x_V_T_C1)*(x_V_T_NabP/(x_V_T_NabP+a_IC50_nabp)))*min(C_total, kc_cyt))/C_total)   # R189 V_T.C1 -> V_T.C_x: Cancer cell death by nab-paclitaxel

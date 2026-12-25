@@ -188,7 +188,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # =====================================================================
 
     # --- Physiology, female mouse (Table S2) ---------------------------------
-    qp_per_kg <- fixed(29.1); label("Alveolar ventilation (L/h/kg^0.75)") # Table S2, QPC, Brown et al. 1997
+    q_alveolar_ventilation_per_kg <- fixed(29.1); label("Alveolar ventilation (L/h/kg^0.75)") # Table S2, QPC, Brown et al. 1997
     qcc <- fixed(20.1); label("Cardiac output (L/h/kg^0.75)") # Table S2, QCC, Marino et al. 2006
     e_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
     e_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
@@ -283,7 +283,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     #    output because the fractional flows are renormalised by their own
     #    sum (qtot_frac) before being multiplied back up.
     # -------------------------------------------------------------------
-    qp <- qp_per_kg * WT^e_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
     qci <- qcc * WT^e_wt_flow
     qtot_frac <- fq_rapidly_perfused + fq_liver + fq_kidney + fq_fat + fq_slowly_perfused
     ql <- fq_liver * qci / qtot_frac

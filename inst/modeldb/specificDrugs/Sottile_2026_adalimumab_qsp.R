@@ -258,7 +258,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     b_n <- fixed(0.5763); label("Activation threshold weight for naive B cells b_n (unitless)")  # ADAhighVP.xlsx mean; Table J ADA-high 0.54
     b_m <- fixed(0.3635); label("Activation threshold weight for memory B cells b_m (unitless)")  # ADAhighVP.xlsx mean; Table J ADA-high 0.36
     mba <- fixed(0.032); label("Activated B cell death rate mu_Ba (1/day)")  # Table J (mu_Ba = 0.032 (day)^-1)
-    KBm <- fixed(100); label("Memory B cell carrying capacity KBm (cells/mL)")  # Table J (KBm = 100 for ADA-high)
+    capacity_memory_b_cell <- fixed(100); label("Memory B cell carrying capacity KBm (cells/mL)")  # Table J (KBm = 100 for ADA-high)
     rba <- fixed(0.35); label("Maximum proliferation rate of activated B cells rho_Ba (1/day)")  # Table J (rho_Ba = 0.35 for ADA-pos)
     rbm <- fixed(0.5); label("Maximum proliferation rate of memory B cells rho_Bm (1/day)")  # Table J (rho_Bm = 0.5 for ADA-pos)
     rprob <- fixed(0.5); label("Probability of activated B-cell differentiation to memory r (unitless)")  # Table J (r = 0.5 for ADA-pos; 0 for transient)
@@ -267,8 +267,8 @@ Sottile_2026_adalimumab_qsp <- function() {
 
     # ---- plasma cells and B10 (Table J) ----
     mps <- fixed(0.13); label("Short-lived plasma cell death rate mu_Ps (1/day)")  # Table J (mu_Ps = 0.13 (day)^-1)
-    mP <- fixed(0.01); label("Long-lived plasma cell death rate mu_P (1/day)")  # Table J (mu_P = 0.01 (day)^-1)
-    K10 <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
+    kdeath_plasma_cell <- fixed(0.01); label("Long-lived plasma cell death rate mu_P (1/day)")  # Table J (mu_P = 0.01 (day)^-1)
+    k_supply_breg <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
     mu10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
 
     # ---- methotrexate modes of action (Tables C-F, Section C.5) ----
@@ -296,7 +296,7 @@ Sottile_2026_adalimumab_qsp <- function() {
   model({
     # --- derived terms ---
     tnfFactor <- TNFa / (TNFa + km_tnf)  # TNF-alpha dose-dependent factor (0..1)
-    c10 <- B10 / K10  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
+    c10 <- B10 / k_supply_breg  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
 
     # MTX mode-of-action responses (each gated by its switch in the ODEs below)
     phiApc <- gamma1 * mtx * D0
@@ -304,7 +304,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     phiActT_Hma <- gamma4 * mtx^2 / (c4^2 + mtx^2) * Hma
     phiNK0 <- gamma2 * mtx * NK0
     phiNK1 <- gamma3 * mtx * NK1
-    phiBreg <- a10 * mtx * K10
+    phiBreg <- a10 * mtx * k_supply_breg
     phiActB_Ba <- c40 * mtx * Ba
     phiActB_Bma <- c41 * mtx * Bma
 
@@ -362,7 +362,7 @@ Sottile_2026_adalimumab_qsp <- function() {
       (rba * (He / (He + b_n * Bsum)) * Ba +
         rbm * (He / (He + b_m * Bsum)) * Bma) -
       abm_t * He / (He + b_m * Bsum) * Bm +
-      abm_t * Bm * (1 - Bm / KBm)
+      abm_t * Bm * (1 - Bm / capacity_memory_b_cell)
     d/dt(Bma) <- abm_t * He / (He + b_m * Bsum) * Bm +
       sprob * rbm * (He / (He + b_m * Bsum)) * Bma -
       mba * Bma - mtx_on_act_b * phiActB_Bma
@@ -371,7 +371,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(Ps) <- rps * Ba - mps * Ps
     d/dt(P) <- (1 - rprob) * (1 - sprob) *
       (rba * (He / (He + b_n * Bsum)) * Ba +
-        rbm * (He / (He + b_m * Bsum)) * Bma) - mP * P
+        rbm * (He / (He + b_m * Bsum)) * Bma) - kdeath_plasma_cell * P
 
     # --- NK cells ---
     d/dt(NK0) <- mnk * (k_nk - NK0) - mtx_on_nk * phiNK0
@@ -379,7 +379,7 @@ Sottile_2026_adalimumab_qsp <- function() {
       mtx_on_nk * phiNK1
 
     # --- B regulatory (B10) cells ---
-    d/dt(B10) <- mu10 * (K10 + mtx_on_breg * phiBreg - B10)
+    d/dt(B10) <- mu10 * (k_supply_breg + mtx_on_breg * phiBreg - B10)
 
     # --- initial conditions (biological baseline before treatment) ---
     depotAda(0) <- 0
@@ -404,7 +404,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     NK1(0) <- nk1_0
     Ps(0) <- 0
     P(0) <- 0
-    B10(0) <- K10
+    B10(0) <- k_supply_breg
 
     # --- observables ---
     Cc <- central  # adalimumab blood concentration (ug/mL)

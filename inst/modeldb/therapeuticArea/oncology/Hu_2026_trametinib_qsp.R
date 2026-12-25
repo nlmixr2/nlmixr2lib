@@ -240,7 +240,7 @@ Hu_2026_trametinib_qsp <- function() {
     ka_tra2 <- fixed(4); label("ka_tra2 (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
     kcl_tra <- fixed(6000); label("kcl_tra (1/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
     q_tra <- fixed(0.0926); label("Q_tra (L/day)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
-    Vc <- fixed(0.001); label("Vc (L)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
+    vc <- fixed(0.001); label("Vc (L)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
     vp_tra <- fixed(0.007); label("Vp_tra (L)") # deposited class II in-vivo run script (H1395/trametinib), = Table S1 class II where tabulated
 
     # --- Mutant BRAF drivers and boundary species (constant in this scenario) ---
@@ -258,13 +258,13 @@ Hu_2026_trametinib_qsp <- function() {
 
   model({
     # ================= Trametinib two-compartment oral PK (amount form; dose into depot) =================
-    k12 <- q_tra / Vc
+    k12 <- q_tra / vc
     k21 <- q_tra / vp_tra
     d/dt(depot) <- -ka_tra1 * depot
     d/dt(transit1) <- ka_tra1 * depot - ka_tra2 * transit1
     d/dt(central) <- ka_tra2 * transit1 - kcl_tra * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    Cc <- central / Vc
+    Cc <- central / vc
 
     # ================= Intratumoural drug levels (Kp = 0.15 x plasma; only trametinib dosed here) =================
     trametinib_tum <- 0.15 * Cc

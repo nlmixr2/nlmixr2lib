@@ -214,7 +214,7 @@ Iulini_2024_pfna_pbpk <- function() {
     # =====================================================================
     tmc <- fixed(7900)
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 2, PFNA Tmc; calibrated to a 3.2-year half-life (Fragki et al. 2023)
-    Kt <- fixed(55)
+    km_renal_reabsorption <- fixed(55)
     label("Renal resorption affinity, Kt (ug/L)") # Table 2, PFNA Kt (based on PFOA)
     fu <- fixed(0.02)
     label("Free fraction of PFNA in plasma (unitless)") # Table 2, PFNA Free (based on PFOA)
@@ -351,8 +351,8 @@ Iulini_2024_pfna_pbpk <- function() {
     d/dt(gut) <- QG * (CAFree - CG * FreeG) + oralInput + drinkInput
     d/dt(liver) <- QL * CAFree + QG * CG * FreeG - (QL + QG) * CL * FreeL
     d/dt(fat) <- QF * (CAFree - CF * FreeF)
-    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (Kt + Cfil)
-    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (Kt + Cfil)
+    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
     d/dt(storage) <- Qfil * Cfil - kurine * storage
     d/dt(urine) <- kurine * storage
     d/dt(skin) <- QSk * (CAFree - CSk * FreeSk)

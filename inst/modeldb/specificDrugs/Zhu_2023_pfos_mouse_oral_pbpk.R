@@ -90,7 +90,7 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     kbile  <- fixed(5.56e-3)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS oral 5.56E-3
     kurine_scaled <- fixed(10.59)    ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS 10.59
     tmc     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
-    Kt      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
+    km_renal_reabsorption      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
     k0     <- fixed(0.10)     ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS 0.10
     kabsc   <- fixed(5.34)     ; label("Intestinal absorption rate constant into liver (1/h/g^-0.25)")  # Table S7 PFOS 5.34
     kunabsc <- fixed(7.05e-5)  ; label("Unabsorbed (fecal) rate constant (1/h/g^-0.25)")       # Table S7 PFOS 7.05E-5
@@ -155,9 +155,9 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     d/dt(liver)     <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver +
                        Kabs * intestine + K0 * stomach
     d/dt(kidney)    <- QK * (CA * fu - Ckidn * fu / PK) +
-                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                       Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate)  <- QFil * CA * fu - filtrate * Kurine -
-                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                       Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(lung)      <- QLung * (CA * fu - Clung * fu / PLung)
     d/dt(skin)      <- QSkin * (CA * fu - Cskin * fu / PDer)
     d/dt(rest)      <- QRest * (CA * fu - Crest * fu / PRest)

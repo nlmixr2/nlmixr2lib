@@ -247,7 +247,7 @@ Hu_2026_vemurafenib_qsp <- function() {
     ka_vem2 <- fixed(15); label("ka_vem2 (1/day)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
     kcl_vem <- fixed(320); label("kcl_vem (1/day)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
     q_vem <- fixed(0.0926); label("Q_vem (L/day)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
-    Vc <- fixed(0.001); label("Vc (L)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
+    vc <- fixed(0.001); label("Vc (L)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
     vp_vem <- fixed(0.007); label("Vp_vem (L)") # deposited class I in-vivo run script (HCC364/vemurafenib), = Table S1 class I where tabulated
 
     # --- Mutant BRAF drivers and boundary species (constant in this scenario) ---
@@ -270,13 +270,13 @@ Hu_2026_vemurafenib_qsp <- function() {
     # ================= Vemurafenib two-compartment oral PK (amount form; dose into depot) =================
     # SimBiology reaction rates ka*species*Vc divide by compartment volume to give these amount-rate constants;
     # kcl_vem is the elimination rate constant and Q_vem/Vc, Q_vem/Vp_vem the distribution micro-constants.
-    k12 <- q_vem / Vc
+    k12 <- q_vem / vc
     k21 <- q_vem / vp_vem
     d/dt(depot) <- -ka_vem1 * depot
     d/dt(transit1) <- ka_vem1 * depot - ka_vem2 * transit1
     d/dt(central) <- ka_vem2 * transit1 - kcl_vem * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    Cc <- central / Vc
+    Cc <- central / vc
 
     # ================= Intratumoural drug levels (Kp = 0.15 x plasma; only vemurafenib dosed here) =================
     vemurafenib_tum <- 0.15 * Cc

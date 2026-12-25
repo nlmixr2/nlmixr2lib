@@ -88,7 +88,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # paper reports a single point value with no uncertainty statistic, so it
     # is encoded as fixed here. k_off is fixed at the in-vitro estimate from
     # Yang et al. 2014 (Hutton-Smith 2018 reference 14).
-    lKD   <- fixed(log(19000));  label("Log VEGF-ranibizumab dissociation constant (pM)")             # Hutton-Smith 2018 Results (VEGF Production Rate) and Table 2: K_D = 19,000 pM (estimated jointly to reproduce t_1/2^(r) = 7.9 +/- 1.74 days)
+    lkd   <- fixed(log(19000));  label("Log VEGF-ranibizumab dissociation constant (pM)")             # Hutton-Smith 2018 Results (VEGF Production Rate) and Table 2: K_D = 19,000 pM (estimated jointly to reproduce t_1/2^(r) = 7.9 +/- 1.74 days)
     lkoff <- fixed(log(0.864));  label("Log single-site VEGF-ranibizumab off rate (1/day)")           # Hutton-Smith 2018 Table 2: k_off = 0.864 /day (Yang 2014 in vitro estimate; ref 14)
 
     # ------------------------------------------------------------------------
@@ -155,8 +155,8 @@ HuttonSmith_2018_ranibizumab <- function() {
     thalf_r <- exp(lthalfr + etalthalfr)   # days
     Vin     <- exp(lvin    + etalvin)      # fmol/day
     koff    <- exp(lkoff)                  # 1/day
-    KD      <- exp(lKD)                    # pM
-    kon     <- koff / KD                   # 1/(pM*day)  (Hutton-Smith 2018 Methods: k_on = k_off / K_D)
+    kd      <- exp(lkd)                    # pM
+    kon     <- koff / kd                   # 1/(pM*day)  (Hutton-Smith 2018 Methods: k_on = k_off / K_D)
 
     # ------------------------------------------------------------------------
     # Species-specific half-lives and decay rates.

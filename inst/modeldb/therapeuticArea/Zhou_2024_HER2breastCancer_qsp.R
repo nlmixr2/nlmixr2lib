@@ -317,7 +317,7 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     # Compartment volumes (Supplementary Table S1, sheet Compartments)
     # -----------------------------------------------------------------
-    Vc      <- fixed(0.00086)  ; label("Central volume for ADC, mAb, lapatinib and pyrotinib (L)")   # Compartments: Vc, PMID 27029797 / 23315145
+    vc      <- fixed(0.00086)  ; label("Central volume for ADC, mAb, lapatinib and pyrotinib (L)")   # Compartments: Vc, PMID 27029797 / 23315145
     vc_pl   <- fixed(0.066)    ; label("Central volume for released payload (L)")                    # Compartments: Vc_PL, T-DM1 (PMID 27029797); T-DXd 0.0416
     vp_adc  <- fixed(0.001896) ; label("Peripheral volume for ADC and mAb (L)")                      # Compartments: Vp_ADC, T-DM1 (PMID 27029797); T-DXd 0.000896
     vp_pl   <- fixed(0.0402)   ; label("Peripheral volume for released payload (L)")                 # Compartments: Vp_PL, T-DM1 (PMID 27029797); T-DXd 0.02
@@ -448,7 +448,7 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     # Hill functions: HER3 negative feedback and TKI actions
     # -----------------------------------------------------------------
-    kE3  <- fixed(1)      ; label("Hill coefficient for the HER3 negative feedback (unitless)")                 # Parameters: kE3, fitted
+    hill_her3_feedback  <- fixed(1)      ; label("Hill coefficient for the HER3 negative feedback (unitless)")                 # Parameters: kE3, fitted
     kme3 <- fixed(10)     ; label("Hill constant for the HER3 negative feedback (unitless)")                    # Parameters: kmE3, fitted
     km1  <- fixed(1000)   ; label("Hill constant, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")   # Parameters: km1, fitted
     km2  <- fixed(1000)   ; label("Hill constant, lapatinib-induced degradation of EGF:EGFR/HER2 (unitless)")   # Parameters: km2, fitted
@@ -568,20 +568,20 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # Derived rate constants (Table S1 sheet Parameters, the entries
     # flagged as -defined by an initial assignment-)
     # =================================================================
-    k12_ADC   <- cld_adc / Vc
+    k12_ADC   <- cld_adc / vc
     k21_ADC   <- cld_adc / vp_adc
     k12_PL    <- cld_pl / vc_pl
     k21_PL    <- cld_pl / vp_pl
     kcl_PL    <- cl_pl / vc_pl
-    kcl_ADC_1 <- cl_adc / Vc
+    kcl_ADC_1 <- cl_adc / vc
     k10_cap   <- cl10 / v_cap
     k12_cap   <- cl12 / v_cap
-    k12_lap   <- cld_lap / Vc
+    k12_lap   <- cld_lap / vc
     k21_lap   <- cld_lap / vp_lap
-    kcl_lap   <- cl_lap / Vc
-    k12_pyr   <- cld_pyr / Vc
+    kcl_lap   <- cl_lap / vc
+    k12_pyr   <- cld_pyr / vc
     k21_pyr   <- cld_pyr / vp_pyr
-    kcl_pyr   <- cl_pyr / Vc
+    kcl_pyr   <- cl_pyr / vc
     ks1       <- kd1 * e1_0
     ks4       <- kd4 * e4_0
 
@@ -606,15 +606,15 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # =================================================================
 
     # ---- ADC, naked antibody and payload disposition ----------------
-    v1  <- (k12_ADC * adc_central) * Vc - (k21_ADC * adc_peripheral) * vp_adc
-    v2  <- (k12_ADC * mab_central) * Vc - (k21_ADC * mab_peripheral) * vp_adc
+    v1  <- (k12_ADC * adc_central) * vc - (k21_ADC * adc_peripheral) * vp_adc
+    v2  <- (k12_ADC * mab_central) * vc - (k21_ADC * mab_peripheral) * vp_adc
     v3  <- (k12_PL * pl_central) * vc_pl - (k21_PL * pl_peripheral) * vp_pl
     v4  <- (kcl_PL * pl_central) * vc_pl
-    v5  <- (kcl_ADC_1 * adc_central) * Vc
-    v6  <- (kcl_adc_2 * dar * adc_central) * Vc
-    v7  <- (kdec_ADC_1 * adc_central) * Vc
-    v8  <- (kdec_ADC_2 * dar * adc_central) * Vc
-    v9  <- (kcl_ADC_1 * mab_central) * Vc
+    v5  <- (kcl_ADC_1 * adc_central) * vc
+    v6  <- (kcl_adc_2 * dar * adc_central) * vc
+    v7  <- (kdec_ADC_1 * adc_central) * vc
+    v8  <- (kdec_ADC_2 * dar * adc_central) * vc
+    v9  <- (kcl_ADC_1 * mab_central) * vc
     v10 <- kdec_ADC_1 * dar
 
     # ---- capecitabine and its metabolite cascade --------------------
@@ -626,19 +626,19 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v16 <- (k10_cap * cap_central) * v_cap
 
     # ---- lapatinib and pyrotinib ------------------------------------
-    v17 <- (ka_lap * lap_depot) * Vc
-    v18 <- (k12_lap * lap_central) * Vc - (k21_lap * lap_peripheral) * vp_lap
-    v19 <- (kcl_lap * lap_central) * Vc
-    v20 <- (ka_pyr * pyr_depot) * Vc
-    v21 <- (k12_pyr * pyr_central) * Vc - (k21_pyr * pyr_peripheral) * vp_pyr
-    v22 <- (kcl_pyr * pyr_central) * Vc
+    v17 <- (ka_lap * lap_depot) * vc
+    v18 <- (k12_lap * lap_central) * vc - (k21_lap * lap_peripheral) * vp_lap
+    v19 <- (kcl_lap * lap_central) * vc
+    v20 <- (ka_pyr * pyr_depot) * vc
+    v21 <- (k12_pyr * pyr_central) * vc - (k21_pyr * pyr_peripheral) * vp_pyr
+    v22 <- (kcl_pyr * pyr_central) * vc
 
     # ---- ErbB receptor turnover -------------------------------------
     v23 <- ks1 * v_tumor_cell
     v24 <- (kd1 * E1) * v_tumor_cell
     v25 <- ks2 * v_tumor_cell
     v26 <- (kd2 * E2) * v_tumor_cell
-    v27 <- (ks3 * (1 - (feedback / s0)^kE3 / (kme3 + (feedback / s0)^kE3))) * v_tumor_cell
+    v27 <- (ks3 * (1 - (feedback / s0)^hill_her3_feedback / (kme3 + (feedback / s0)^hill_her3_feedback))) * v_tumor_cell
     v28 <- (kd3 * E3) * v_tumor_cell
     v29 <- ks4 * v_tumor_cell
     v30 <- (kd4 * E4) * v_tumor_cell
@@ -719,7 +719,7 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v65 <- (koff_btk * BTK_p) * v_tumor_cell
 
     # ---- ADC trafficking in the tumour ------------------------------
-    v66 <- (rx * p3 * adc_central) * Vc
+    v66 <- (rx * p3 * adc_central) * vc
     v67 <- (kon_adc * ADC_ex * E2) * v_tumor_cell - (koff_adc * ADC_E2) * v_tumor_cell
     v68 <- (kint_ADC * ADC_E2) * v_tumor_cell
     v69 <- (kdeg_ADC_1 * ADC_E2_int) * v_tumor_cell
@@ -743,8 +743,8 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # =================================================================
     # ODE system (Table S1 sheet Equations)
     # =================================================================
-    d/dt(adc_central)    <- 1 / Vc * (-v1 - v5 - v7 - v66)
-    d/dt(mab_central)    <- 1 / Vc * (-v2 - v9 + v7)
+    d/dt(adc_central)    <- 1 / vc * (-v1 - v5 - v7 - v66)
+    d/dt(mab_central)    <- 1 / vc * (-v2 - v9 + v7)
     d/dt(adc_peripheral) <- 1 / vp_adc * (v1)
     d/dt(mab_peripheral) <- 1 / vp_adc * (v2)
     d/dt(pl_central)     <- 1 / vc_pl * (-v3 - v4 + v6 + v8)
@@ -755,11 +755,11 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     d/dt(dfcr)           <- 1 / v_met * (v12 - v13)
     d/dt(dfur)           <- 1 / v_met * (v13 - v14)
     d/dt(fu)             <- 1 / v_met * (v14 - v15)
-    d/dt(lap_depot)      <- 1 / Vc * (-v17)
-    d/dt(lap_central)    <- 1 / Vc * (v17 - v19 - v18)
+    d/dt(lap_depot)      <- 1 / vc * (-v17)
+    d/dt(lap_central)    <- 1 / vc * (v17 - v19 - v18)
     d/dt(lap_peripheral) <- 1 / vp_lap * (v18)
-    d/dt(pyr_depot)      <- 1 / Vc * (-v20)
-    d/dt(pyr_central)    <- 1 / Vc * (v20 - v21 - v22)
+    d/dt(pyr_depot)      <- 1 / vc * (-v20)
+    d/dt(pyr_central)    <- 1 / vc * (v20 - v21 - v22)
     d/dt(pyr_peripheral) <- 1 / vp_pyr * (v21)
 
     d/dt(EGF)  <- 1 / v_tumor_cell * (-v31)

@@ -153,7 +153,7 @@ PerezRuixo_2020_esketamine <- function() {
     lka_sw         <- log(1.45);               label("Esketamine swallowed-nasal first-order absorption rate constant ka_sw (1/h)") # Table 3: ka_sw = 1.45 L/h (table units typo; rate constants have units 1/h)
     ldpo           <- log(0.32);               label("Zero-order absorption duration of the PO solution dose Dpo (h)")               # Table 3: Dpo = 0.32 (table h/L typo; duration has units h)
     lka_oral         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
-    lFgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system; Fgut = 0.64 (unitless)") # Table 3: Fgut = 0.64
+    logitfgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system; Fgut = 0.64 (unitless)") # Table 3: Fgut = 0.64
 
     # ------------------- Esketamine disposition ------------------------------
     # Three-compartment esketamine with a hepato-portal (liver) compartment
@@ -255,7 +255,7 @@ PerezRuixo_2020_esketamine <- function() {
     ka_sw  <- exp(lka_sw  + etalka_sw)
     Dpo    <- exp(ldpo)
     ka_po  <- exp(lka_oral  + etalka_oral)
-    Fgut   <- expit(lFgut)
+    fgut   <- expit(logitfgut)
     Vc     <- exp(lvc     + etalvc)
     Q1     <- exp(lq1)
     Vp     <- exp(lvp     + etalvp)
@@ -332,9 +332,9 @@ PerezRuixo_2020_esketamine <- function() {
     #   - IV dose: cmt = central, amt = IV-dose-mg, with rate / dur per the
     #     prescribed infusion.
     f(depot)    <- FRn
-    f(depot2)   <- (1 - FRn) * Fgut
+    f(depot2)   <- (1 - FRn) * fgut
     dur(depot2) <- Dsw
-    f(depot3)   <- Fgut
+    f(depot3)   <- fgut
     dur(depot3) <- Dpo
 
     # -------- Observations ---------------------------------------------------

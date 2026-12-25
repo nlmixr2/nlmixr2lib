@@ -192,7 +192,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     k2 <- 5.7e5; label("Fc-Fc association rate constant k2 = kon,Fc (1/(M*s))") # Table 1, 'k2 [x1e5 M-1 s-1]' = 5.7
     k3 <- 2.5e-4; label("Fc-recruited IgG epitope-binding rate constant k3 (um^2/s)") # Table 1, 'k3 [x1e-4 s-1 um2]' = 2.5
     k4 <- 6.5e-4; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 1, 'k4 [x1e-4 s-1 um2]' = 6.5
-    kT <- 3.5e-1; label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 1, 'kT [x1e-1 s-1]' = 3.5
+    k_mass_transport <- 3.5e-1; label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 1, 'kT [x1e-1 s-1]' = 3.5
 
     # ---- Alternate-condition multipliers (reference condition = 1) ----
     # adens scales k1b, k3, k4 for the 0.85% (2.0) and 2.5% (1.5) DNP
@@ -262,7 +262,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # consumed by the monovalent (k1) and the Fc-recruitment (k2) binding
     # steps, converted from a surface density rate to a concentration rate by
     # alpha.
-    digg_surf <- kT * (cigg_bulk - igg_surf) -
+    digg_surf <- k_mass_transport * (cigg_bulk - igg_surf) -
       alpha * (
         (k1 * igg_surf * epi_free - km1 * olig_m1) +
           (4 * k2 * olig1b * igg_surf - km2 * olig2b) +

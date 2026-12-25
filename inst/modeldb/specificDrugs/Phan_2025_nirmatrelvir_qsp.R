@@ -176,7 +176,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Nirmatrelvir concentration for half-maximal effect EC50 (nM)") # Methods and model(): EC50 = 62 nM (FDA EUA in-vitro value)
     t0 <- fixed(8e7)
     label("Target cells at infection T(0) (cells)") # Methods: T0 = 8 x 10^7 cells
-    E0 <- fixed(1)
+    eclipse_cells_0 <- fixed(1)
     label("Eclipse-phase cells at infection E(0) (cells)") # Methods: E0 = 1 cell
 
     # Between-subject variances = SD_RE^2 (SD_RE is the reported random-effect
@@ -263,7 +263,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
     target(0) <- t0
     refractory(0) <- 0
-    eclipse(0) <- E0
+    eclipse(0) <- eclipse_cells_0
     infected(0) <- 0
     virus(0) <- 0
 

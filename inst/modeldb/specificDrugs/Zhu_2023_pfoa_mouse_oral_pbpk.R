@@ -100,7 +100,7 @@ Zhu_2023_pfoa_mouse_oral_pbpk <- function() {
     kbile  <- fixed(0.03223453)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")     # Model Codes.txt pars.oral KbileC; Table S7 PFOA 3.22E-2
     kurine_scaled <- fixed(5.111845)    ; label("Urinary elimination rate constant (1/h/g^-0.25)")     # Model Codes.txt pars.oral KurineC; Table S7 PFOA 5.11
     tmc     <- fixed(2.242729e4)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")       # Model Codes.txt pars.oral Tmc; Table S7 PFOA 2.24E+04
-    Kt      <- fixed(7.344e4)     ; label("Renal transporter affinity constant (ng/mL)")              # Model Codes.txt pars.oral Kt; Table S7 PFOA 7.34E+04
+    km_renal_reabsorption      <- fixed(7.344e4)     ; label("Renal transporter affinity constant (ng/mL)")              # Model Codes.txt pars.oral Kt; Table S7 PFOA 7.34E+04
     k0     <- fixed(0.09193679)  ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Model Codes.txt pars.oral K0C; Table S7 PFOA 0.09
     kabsc   <- fixed(21.95354)    ; label("Intestinal absorption rate constant into liver (1/h/g^-0.25)")  # Model Codes.txt pars.oral Kabsc; Table S7 PFOA 21.95
     kunabsc <- fixed(1.360926e-11); label("Unabsorbed (fecal) rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.oral KunabsC; Table S7 PFOA 1.36E-11
@@ -173,9 +173,9 @@ Zhu_2023_pfoa_mouse_oral_pbpk <- function() {
     d/dt(liver)     <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver +
                        Kabs * intestine + K0 * stomach
     d/dt(kidney)    <- QK * (CA * fu - Ckidn * fu / PK) +
-                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                       Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate)  <- QFil * CA * fu - filtrate * Kurine -
-                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                       Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(lung)      <- QLung * (CA * fu - Clung * fu / PLung)
     d/dt(skin)      <- QSkin * (CA * fu - Cskin * fu / PDer)
     d/dt(rest)      <- QRest * (CA * fu - Crest * fu / PRest)

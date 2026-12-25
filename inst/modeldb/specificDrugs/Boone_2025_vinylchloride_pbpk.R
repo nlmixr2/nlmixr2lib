@@ -95,7 +95,7 @@ Boone_2025_vinylchloride_pbpk <- function() {
     # Every value in this model is a recoded literature constant, so every
     # parameter is fixed(); nothing was estimated from data.
     # =====================================================================
-    qp_per_kg           <- fixed(24)     ; label("Alveolar ventilation rate (L/h/kg^0.75)")             # BM listing, QPC=24, T. R. Covington et al., 2007
+    q_alveolar_ventilation_per_kg           <- fixed(24)     ; label("Alveolar ventilation rate (L/h/kg^0.75)")             # BM listing, QPC=24, T. R. Covington et al., 2007
     qc_per_kg           <- fixed(16.5)   ; label("Cardiac output (L/h/kg^0.75)")                        # BM listing, QCC=16.5, Clewell et al., 2000
     e_wt_flow           <- fixed(0.75)   ; label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)")  # BM listing, QC=QCC*BW**.75, QP=QPC*BW**.75, VMAX=Vmaxc*BW**.75
 
@@ -193,7 +193,7 @@ Boone_2025_vinylchloride_pbpk <- function() {
     v_rapidly_perfused  <- fvol_rapidly_perfused * WT - v_liver - v_kidney
 
     qc                  <- qc_per_kg * WT^e_wt_flow
-    qp                  <- qp_per_kg * WT^e_wt_flow
+    qp                  <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
 
     q_fat               <- fq_fat    * qc
     q_liver             <- fq_liver  * qc

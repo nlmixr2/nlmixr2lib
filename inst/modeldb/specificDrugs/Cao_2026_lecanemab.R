@@ -433,10 +433,10 @@ Cao_2026_lecanemab <- function() {
     lso       <- log(3.4e-4)        ; label("Cooperative effect of F and P on oligomer aggregation sO (mL/pg)")        # Table S3 sO = 3.4E-04 (RSE 0.0262%)
     lsf       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
     lsp       <- log(5.6e-8)        ; label("Scaling factor of plaque to amyloid PET SUVR sP (mL/pg)")            # Table S3 sP = 5.6E-08 (RSE 0.0636%)
-    lca       <- fixed(log(1500))   ; label("A-beta monomer clearance rate cA (1/year)")                               # Table S3 cA = 1500 (Fixed); Note 2: 3-h monomer half-life implies cA + kAggAO ~ 2024/year (May 2015, Ovod 2017)
-    lcO       <- fixed(log(0.5))    ; label("A-beta oligomer clearance rate cO (1/year)")                              # Table S3 cO = 0.5 (Fixed); Note 2 derives a near-zero value from Michaels 2020 and fixes it at 0.5
-    lcf       <- log(0.12)          ; label("A-beta protofibril clearance rate cF (1/year)")                           # Table S3 cF = 0.12 (RSE 0.0941%)
-    lcp       <- log(0.26)          ; label("A-beta plaque clearance rate cP (1/year)")                                # Table S3 cP = 0.26 (RSE 0.0316%)
+    lkel_abeta_monomer       <- fixed(log(1500))   ; label("A-beta monomer clearance rate cA (1/year)")                               # Table S3 cA = 1500 (Fixed); Note 2: 3-h monomer half-life implies cA + kAggAO ~ 2024/year (May 2015, Ovod 2017)
+    lkel_abeta_oligomer       <- fixed(log(0.5))    ; label("A-beta oligomer clearance rate cO (1/year)")                              # Table S3 cO = 0.5 (Fixed); Note 2 derives a near-zero value from Michaels 2020 and fixes it at 0.5
+    lkel_abeta_protofibril       <- log(0.12)          ; label("A-beta protofibril clearance rate cF (1/year)")                           # Table S3 cF = 0.12 (RSE 0.0941%)
+    lkel_abeta_plaque       <- log(0.26)          ; label("A-beta plaque clearance rate cP (1/year)")                                # Table S3 cP = 0.26 (RSE 0.0316%)
     lsc2pab   <- log(9.9e-6)        ; label("Scaling from CSF A-beta 42 to plasma A-beta 42/40 ratio sC2PAb (mL/pg)")  # Table S3 sC2PAb = 9.9E-06 (RSE 2.10%)
     lpabfloor <- log(0.091)         ; label("Plasma A-beta 42/40 ratio floor PABFLOOR; log-ratio (unitless)")                        # Table S3 PABFLOOR = 0.091 (RSE 1.74%)
     labsuvr0  <- log(1.06)          ; label("Amyloid PET SUVR floor ABSUVR0; log-SUVR (unitless)")                                   # Table S3 ABSUVR0 = 1.06 (RSE 0.260%); Note 2 quotes 1.05, corresponding to 1.5 Centiloid
@@ -474,8 +474,8 @@ Cao_2026_lecanemab <- function() {
     lppi1       <- log(4.9e-5)         ; label("p-tau181 production rate from I1 neurons pPI1 (pg/cell/year)")            # Table S6 pPI1 = 4.9E-05 (RSE 4.11%)
     lppi2       <- fixed(log(4.0e-5))  ; label("p-tau181 production rate from I2 neurons pPI2 (pg/cell/year)")            # Table S6 pPI2 = 4.0E-05 (Calibrated)
     lppn        <- fixed(log(1.0e-6))  ; label("p-tau181 production rate from healthy neurons pPN (pg/cell/year)")        # Table S6 pPN = 1.0E-06 (Calibrated)
-    lcts        <- fixed(log(8.6))     ; label("Tau-seed clearance rate cTS (1/year)")                                      # Table S6 cTS = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"
-    lctp        <- fixed(log(8.6))     ; label("CSF p-tau181 clearance rate cTP (1/year)")                                  # Table S6 cTP = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"; Note 3 quotes a 30.7-day tau half-life
+    lkel_tau_seed        <- fixed(log(8.6))     ; label("Tau-seed clearance rate cTS (1/year)")                                      # Table S6 cTS = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"
+    lkel_ptau        <- fixed(log(8.6))     ; label("CSF p-tau181 clearance rate cTP (1/year)")                                  # Table S6 cTP = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"; Note 3 quotes a 30.7-day tau half-life
     ls_tau_s      <- log(8.8e-8)         ; label("Acceleration by F and P of tau-seed production sTauS (mL/pg)")              # Table S6 sTauS = 8.8E-08 (RSE 0.0821%)
     ls_tau_p      <- log(8.2e-8)         ; label("Acceleration by F and P of p-tau181 production sTauP (mL/pg)")              # Table S6 sTauP = 8.2E-08 (RSE 0.410%)
     lsc2pptau   <- log(0.078)          ; label("Scaling from CSF to plasma p-tau181 sC2PPtau (unitless)")              # Table S6 sC2PPtau = 0.078 (RSE 3.88%)
@@ -581,8 +581,8 @@ Cao_2026_lecanemab <- function() {
     etalso         ~ 0.0025^2  # Table S3 sO SD 0.0025 (RSE 7.92%)
     etalsf         ~ 0.15^2    # Table S3 sF SD 0.15 (RSE 10.7%) -- IIV estimated even though the fixed effect was held at 6.9E-08
     etalsp         ~ 0.0047^2  # Table S3 sP SD 0.0047 (RSE 9.45%)
-    etalcf         ~ 0.0057^2  # Table S3 cF SD 0.0057 (RSE 10.2%)
-    etalcp         ~ 0.0022^2  # Table S3 cP SD 0.0022 (RSE 8.18%)
+    etalkel_abeta_protofibril         ~ 0.0057^2  # Table S3 cF SD 0.0057 (RSE 10.2%)
+    etalkel_abeta_plaque         ~ 0.0022^2  # Table S3 cP SD 0.0022 (RSE 8.18%)
     etalabsuvr0    ~ 0.07^2    # Table S3 ABSUVR0 SD 0.07 (RSE 2.80%)
     etalpabfloor   ~ 0.072^2   # Table S3 PABFLOOR SD 0.072 (RSE 2.18%)
     etals_tau_s      ~ 0.0047^2  # Table S6 sTauS SD 0.0047 (RSE 10.5%)
@@ -648,10 +648,10 @@ Cao_2026_lecanemab <- function() {
     sO       <- exp(lso + etalso)
     sF       <- exp(lsf + etalsf)
     sP       <- exp(lsp + etalsp)
-    cA       <- exp(lca)
-    cO       <- exp(lcO)
-    cF       <- exp(lcf + etalcf)
-    cP       <- exp(lcp + etalcp)
+    cA       <- exp(lkel_abeta_monomer)
+    kel_abeta_oligomer       <- exp(lkel_abeta_oligomer)
+    cF       <- exp(lkel_abeta_protofibril + etalkel_abeta_protofibril)
+    cP       <- exp(lkel_abeta_plaque + etalkel_abeta_plaque)
     sC2PAb   <- exp(lsc2pab)
     PABFLOOR <- exp(lpabfloor +
                       e_AGE_PABFLOOR   * AGE +
@@ -682,8 +682,8 @@ Cao_2026_lecanemab <- function() {
     pPI1       <- exp(lppi1 + etalp_pi1)
     pPI2       <- exp(lppi2)
     pPN        <- exp(lppn)
-    cTS        <- exp(lcts)
-    cTP        <- exp(lctp)
+    cTS        <- exp(lkel_tau_seed)
+    cTP        <- exp(lkel_ptau)
     sTauS      <- exp(ls_tau_s + etals_tau_s)
     sTauP      <- exp(ls_tau_p + etals_tau_p)
     sC2PPtau   <- exp(lsc2pptau)
@@ -757,7 +757,7 @@ Cao_2026_lecanemab <- function() {
     d/dt(A) <- pNA * (N + I0 + I1 + I2) -
       kAggAO * A * (1 + sA * ampA) + kDeAggOA * O - cA * A
     d/dt(O) <- kAggAO * A * (1 + sA * ampA) -
-      kAggOF * O * (1 + sO * ampA) + kDeAggFO * F - kDeAggOA * O - cO * O
+      kAggOF * O * (1 + sO * ampA) + kDeAggFO * F - kDeAggOA * O - kel_abeta_oligomer * O
     d/dt(F) <- kAggOF * O * (1 + sO * ampA) -
       kAggFP * F * (1 + sF * ampA) + kDeAggPF * P - kDeAggFO * F -
       effLecaF * cF * F

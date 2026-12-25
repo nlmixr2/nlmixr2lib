@@ -183,7 +183,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     km1 <- fixed(2.1e-1); label("Fab-antigen dissociation rate constant k-1 = koff,Fab (1/s)") # Table 2, 'k-1 = koff,Fab' = 2.1e-1
     k2 <- fixed(5.7e5); label("Fc-Fc association rate constant k2 = kon,Fc, inherited from IgG1 (1/(M*s))") # Table 2, 'k2 = kon,Fc' = 5.7e5 (from the IgG1 fit, Table 1)
     km2 <- fixed(0.07); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG3 (1/s)") # Table 2, 'k-2 = koff,Fc' IgG3 = 0.07 (Figure 2)
-    kT <- fixed(0.93e-1); label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 2, 'kT [x1e-1 s-1]' = 0.93 (matched IgG1 fit, Figure S6)
+    k_mass_transport <- fixed(0.93e-1); label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 2, 'kT [x1e-1 s-1]' = 0.93 (matched IgG1 fit, Figure S6)
 
     # ---- Globally fitted to the HS-AFM oligomer distributions (Table 2) ----
     k1b <- 1.7e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 2, IgG3 'k1b [x1e-4 s-1 um2]' = 1.7
@@ -242,7 +242,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     dy10b <- (2 * k2 * olig9b * igg_surf - km2 * olig10b) - (k4e * olig10b * epi_free - km1 * olig11b)
     dy11b <- (k4e * olig10b * epi_free - km1 * olig11b)
 
-    digg_surf <- kT * (cigg_bulk - igg_surf) -
+    digg_surf <- k_mass_transport * (cigg_bulk - igg_surf) -
       alpha * (
         (k1 * igg_surf * epi_free - km1 * olig_m1) +
           (4 * k2 * olig1b * igg_surf - km2 * olig2b) +

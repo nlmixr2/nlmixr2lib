@@ -159,7 +159,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     label("Body weight (kg)") # Table 4, Body weight, rat = 0.22 kg
     qc <- fixed(4.57)
     label("Cardiac output (L/h)") # Table 4, Cardiac output, rat = 4.57 l/hr
-    qp <- fixed(4.57)
+    q_alveolar_ventilation <- fixed(4.57)
     label("Alveolar ventilation (L/h)") # Table 4, Alveolar ventilation, rat = 4.57 l/hr
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
@@ -327,7 +327,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     # leaves as the blood entering the arterial compartment. No inhalation
     # here (c_inh = 0), so this is a small pulmonary exhalation loss.
     c_inh <- 0
-    c_lung_exit <- (qc * c_venous + qp * c_inh) / (qc + qp / pc_blood_air)
+    c_lung_exit <- (qc * c_venous + q_alveolar_ventilation * c_inh) / (qc + q_alveolar_ventilation / pc_blood_air)
 
     # -------------------------------------------------------------------
     # 3. Michaelis-Menten DFPase hydrolysis (mg/h). Tissue terms act on the

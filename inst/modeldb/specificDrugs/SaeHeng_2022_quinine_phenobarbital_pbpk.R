@@ -177,7 +177,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Quinine fraction unbound in plasma; Table S6 'Fraction of unbound drug' = 0.109; whole-blood-referenced 0.07 used as fu, R=1.13 (fraction)")
     pka <- fixed(8.5)
     label("Quinine pKa; Table S6 = 8.5 (unitless)")
-    Kpc <- fixed(3.44)
+    logp <- fixed(3.44)
     label("Quinine logP (Kpc = logP); Table S6 'Log P' = 3.44 (unitless)")
     clint_hepatic_cyp3a4 <- fixed(11.6)
     label("Quinine hepatic CYP3A4 intrinsic-clearance base (CLinvitro*Abundance); decoded model Note, back-calc from in-vivo CL 4.86 L/h (Table S6), fm,CYP3A4=0.44 (not stated)")
@@ -361,7 +361,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Kt1 <- (2.2)
     Kt2 <- (2.15)
     Kt3 <- (2.1)
-    PC <- 10^Kpc
+    PC <- 10^logp
     QCC <- (15)
     Abundance_CYP3A4gut <- (70.5)
     WBrain <- (0.405*exp(-AGE/629)*(3.68-2.68*exp(-AGE/0.89)))

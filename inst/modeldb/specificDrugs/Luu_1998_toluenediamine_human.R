@@ -144,30 +144,30 @@ Luu_1998_toluenediamine_human <- function() {
 
     # 2,4-TDA tissue:blood distribution coefficients (Table 3). Dj =
     # tissue concentration / emergent venous blood concentration.
-    lds <- fixed(log(1.0)); label("2,4-TDA slowly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
-    ldr <- fixed(log(1.0)); label("2,4-TDA richly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
-    ldl <- fixed(log(5.0)); label("2,4-TDA liver:blood distribution coefficient (unitless)") # Table 3 = 5.0
-    lDk <- fixed(log(3.0)); label("2,4-TDA kidney:blood distribution coefficient (unitless)") # Table 3 = 3.0
-    ldg <- fixed(log(5.0)); label("2,4-TDA GI tract:blood distribution coefficient (unitless)") # Table 3 = 5.0
+    lpc_slowly_perfused <- fixed(log(1.0)); label("2,4-TDA slowly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
+    lpc_rapidly_perfused <- fixed(log(1.0)); label("2,4-TDA richly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
+    lpc_liver <- fixed(log(5.0)); label("2,4-TDA liver:blood distribution coefficient (unitless)") # Table 3 = 5.0
+    lpc_kidney <- fixed(log(3.0)); label("2,4-TDA kidney:blood distribution coefficient (unitless)") # Table 3 = 3.0
+    lpc_gut <- fixed(log(5.0)); label("2,4-TDA GI tract:blood distribution coefficient (unitless)") # Table 3 = 5.0
 
     # 4-AAT tissue:blood distribution coefficients (Table 3).
-    ldms <- fixed(log(1.0)); label("4-AAT slowly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
-    ldmr <- fixed(log(0.4)); label("4-AAT richly-perfused:blood distribution coefficient (unitless)") # Table 3 = 0.4
-    ldml <- fixed(log(1.0)); label("4-AAT liver:blood distribution coefficient (unitless)") # Table 3 = 1.0
-    ldmk <- fixed(log(10.0)); label("4-AAT kidney:blood distribution coefficient (unitless)") # Table 3 = 10.0
-    ldmg <- fixed(log(10.0)); label("4-AAT GI tract:blood distribution coefficient (unitless)") # Table 3 = 10.0
+    lpc_slowly_perfused_aat <- fixed(log(1.0)); label("4-AAT slowly-perfused:blood distribution coefficient (unitless)") # Table 3 = 1.0
+    lpc_rapidly_perfused_aat <- fixed(log(0.4)); label("4-AAT richly-perfused:blood distribution coefficient (unitless)") # Table 3 = 0.4
+    lpc_liver_aat <- fixed(log(1.0)); label("4-AAT liver:blood distribution coefficient (unitless)") # Table 3 = 1.0
+    lpc_kidney_aat <- fixed(log(10.0)); label("4-AAT kidney:blood distribution coefficient (unitless)") # Table 3 = 10.0
+    lpc_gut_aat <- fixed(log(10.0)); label("4-AAT GI tract:blood distribution coefficient (unitless)") # Table 3 = 10.0
 
     # Excretion flows and urine/feces distribution coefficients (Table 3).
     lq_urine <- fixed(log(90)); label("Urine flow (mL/h)") # Table 3 'Urine flow' human = 90 mL/hr
-    lqfeces <- fixed(log(18)); label("Feces flow (mL/h)") # Table 3 'Feces flow' human = 18 mL/hr
-    ldurine <- fixed(log(0.5)); label("2,4-TDA urine:kidney distribution coefficient (unitless)") # Table 3 '2,4-TDA Durine' = 0.5
-    ldmurine <- fixed(log(10.0)); label("4-AAT urine:kidney distribution coefficient (unitless)") # Table 3 '4-AAT Durine' = 10.0
+    lq_feces <- fixed(log(18)); label("Feces flow (mL/h)") # Table 3 'Feces flow' human = 18 mL/hr
+    lratio_urine_kidney <- fixed(log(0.5)); label("2,4-TDA urine:kidney distribution coefficient (unitless)") # Table 3 '2,4-TDA Durine' = 0.5
+    lratio_urine_kidney_aat <- fixed(log(10.0)); label("4-AAT urine:kidney distribution coefficient (unitless)") # Table 3 '4-AAT Durine' = 10.0
     # Feces distribution coefficients are NOT tabulated in the paper;
     # feces excretion is < 0.1% of dose and the validated outputs are
     # insensitive to it (Sensitivity analysis, Results). Set to a neutral
     # 1.0 as a documented nominal; see vignette Errata.
-    ldfeces <- fixed(log(1.0)); label("2,4-TDA feces:GI distribution coefficient; nominal, untabulated (unitless)") # not reported; nominal 1.0
-    ldmfeces <- fixed(log(1.0)); label("4-AAT feces:GI distribution coefficient; nominal, untabulated (unitless)") # not reported; nominal 1.0
+    lratio_feces_gut <- fixed(log(1.0)); label("2,4-TDA feces:GI distribution coefficient; nominal, untabulated (unitless)") # not reported; nominal 1.0
+    lratio_feces_gut_aat <- fixed(log(1.0)); label("4-AAT feces:GI distribution coefficient; nominal, untabulated (unitless)") # not reported; nominal 1.0
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     # Default scenario = 4.872 g foam breast implant (reproduces Table 2
@@ -192,22 +192,22 @@ Luu_1998_toluenediamine_human <- function() {
     km <- exp(lkm)
     vmmax <- exp(lvmmax)
     kmm <- exp(lkmm)
-    Ds <- exp(lds)
-    Dr <- exp(ldr)
-    Dl <- exp(ldl)
-    Dk <- exp(lDk)
-    Dg <- exp(ldg)
-    Dms <- exp(ldms)
-    Dmr <- exp(ldmr)
-    Dml <- exp(ldml)
-    Dmk <- exp(ldmk)
-    Dmg <- exp(ldmg)
+    Ds <- exp(lpc_slowly_perfused)
+    Dr <- exp(lpc_rapidly_perfused)
+    Dl <- exp(lpc_liver)
+    pc_kidney <- exp(lpc_kidney)
+    Dg <- exp(lpc_gut)
+    Dms <- exp(lpc_slowly_perfused_aat)
+    Dmr <- exp(lpc_rapidly_perfused_aat)
+    Dml <- exp(lpc_liver_aat)
+    Dmk <- exp(lpc_kidney_aat)
+    Dmg <- exp(lpc_gut_aat)
     Qurine <- exp(lq_urine)
-    Qfeces <- exp(lqfeces)
-    Durine <- exp(ldurine)
-    Dmurine <- exp(ldmurine)
-    Dfeces <- exp(ldfeces)
-    Dmfeces <- exp(ldmfeces)
+    Qfeces <- exp(lq_feces)
+    Durine <- exp(lratio_urine_kidney)
+    Dmurine <- exp(lratio_urine_kidney_aat)
+    Dfeces <- exp(lratio_feces_gut)
+    Dmfeces <- exp(lratio_feces_gut_aat)
     ka <- exp(lka)
 
     # Molar masses for the ng/mL observations.
@@ -244,7 +244,7 @@ Luu_1998_toluenediamine_human <- function() {
     # ===================================================================
     Lambda <- (t < tinj) * (iv_dose / tinj) # iv forcing (Appendix eqs 2-3)
     Cv <- (Qs * Cs / Ds + Qr * Cr / Dr + Ql * Cl / Dl +
-      Qk * Ck / Dk + Qg * Cg / Dg) / Qi # eq 14
+      Qk * Ck / pc_kidney + Qg * Cg / Dg) / Qi # eq 14
     Cai <- (Qi * Cv * (1 + K) + k0 * mi + Lambda) / (Qi * (1 + K)) # eq 1
     Mai <- (Qs * Ms / Dms + Qr * Mr / Dmr + Ql * Ml / Dml +
       Qk * Mk / Dmk + Qg * Mg / Dmg) / Qi # eq 15
@@ -264,7 +264,7 @@ Luu_1998_toluenediamine_human <- function() {
     d / dt(Cl) <- (Ql / Vl) * Cai * (1 + K) -
       (Ql * Cl / (Vl * Dl)) * (1 + K) - metTDA
     d / dt(Ck) <- (Qk / Vk) * Cai * (1 + K) -
-      (Qk * Ck / (Vk * Dk)) * (1 + K) - (Qurine * Durine * Ck) / Vk
+      (Qk * Ck / (Vk * pc_kidney)) * (1 + K) - (Qurine * Durine * Ck) / Vk
     d / dt(Cg) <- (Qg / Vg) * Cai * (1 + K) -
       (Qg * Cg / (Vg * Dg)) * (1 + K) +
       (ka / Vg) * oral_dose * exp(-ka * t) - (Qfeces * Dfeces * Cg) / Vg

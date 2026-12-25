@@ -157,7 +157,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     sigma  <- 0.0042;  label("Background production rate of free proteasome components (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' sigma = 0.0042 h^-1. Supinfo2 Eq (3): +sigma is the constant zeroth-order proteasome-input term. Increased sigma models proteasome-availability therapy (Fig 2(I): sigma = 0.0416).
 
-    kP     <- 0.0042;  label("Background degradation rate of free proteasome components; INFERRED - see vignette Assumptions and deviations (h^-1)")
+    kdeg_proteasome     <- 0.0042;  label("Background degradation rate of free proteasome components; INFERRED - see vignette Assumptions and deviations (h^-1)")
     # Supinfo2 Eq (3): -kP*[P] is the linear background degradation term. NOT tabulated in Supinfo3 for any figure. Inferred here from the steady-state balance at F=CP~0: [P]_ss = sigma/kP; the paper's bifurcation diagrams (Fig 2) show healthy-state [P] ~ 1 (dimensionless), which requires kP = sigma = 0.0042. See vignette 'Assumptions and deviations' for the derivation. Under this inference the Fig 2(I) 'increased proteasome availability' scenario (sigma = 0.0416, kP unchanged) yields [P]_ss = 0.0416/0.0042 ~ 9.9 -- an ~10-fold rise consistent with the paper's Fig 2(I) description.
 
     gamma  <- 0.0042;  label("Rate constant of proteasome binding to larger alpha-synuclein aggregates (h^-1)")
@@ -224,7 +224,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     d/dt(pcomplex) <- gamma * fagg * pfree - nu * pcomplex
 
     # Eq (3): d[P]/dt = sigma - kP*[P] - gamma*[F]*[P] + nu*[CP]
-    d/dt(pfree)    <- sigma - kP * pfree - gamma * fagg * pfree + nu * pcomplex
+    d/dt(pfree)    <- sigma - kdeg_proteasome * pfree - gamma * fagg * pfree + nu * pcomplex
 
     # Eq (4): d[alpha_syn]/dt = m + k3*[ROS] - kagg*[alpha_syn]
     #                           - k4*[P]*[alpha_syn] - krem*[alpha_syn]

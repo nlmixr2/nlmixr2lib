@@ -295,7 +295,7 @@ Stodtmann_2021_elagolix <- function() {
     ml_min_per_l_h <- fixed(16.667) ; label("Conversion from mL/min to L/h (mL/min/(L/h))")   # obm:263
 
     # ---- Distribution volume ---------------------------------------------
-    V1 <- fixed(14.0) ; label("Extracellular fluid volume, shared by PTH, calcium, phosphate and calcitriol (L)")  # obm:54
+    v_extracellular <- fixed(14.0) ; label("Extracellular fluid volume, shared by PTH, calcium, phosphate and calcitriol (L)")  # obm:54
 
     # ---- Baseline (t = 0) state values, the upstream steady state --------
     # These double as the reference values that many of the model's
@@ -484,9 +484,9 @@ Stodtmann_2021_elagolix <- function() {
     gfr <- gfr_ml_min / ml_min_per_l_h
 
     # ---- Baselines derived from the ini() baseline amounts ----------------
-    PTHconc0    <- pthinit / V1
-    CaConc0     <- cainit / V1
-    CtriolConc0 <- ctriol_init / V1
+    PTHconc0    <- pthinit / v_extracellular
+    CaConc0     <- cainit / v_extracellular
+    CtriolConc0 <- ctriol_init / v_extracellular
     AOHinit     <- ctriol_init / aoh_init_factor          # obm:42
     OBfast0     <- obtot0 * frac_obfast                 # obm:38
     OBslow0     <- obtot0 * (1 - frac_obfast)           # obm:39
@@ -497,15 +497,15 @@ Stodtmann_2021_elagolix <- function() {
     N0          <- k1 * opginit * ranklinit / k2       # obm:41
 
     # ---- Concentrations ---------------------------------------------------
-    PTHconc <- PTH / V1
-    CaConc  <- plasmaCa / V1
-    C2      <- ECCPhos / V1
-    C8      <- calcitriol / V1
+    PTHconc <- PTH / v_extracellular
+    CaConc  <- plasmaCa / v_extracellular
+    C2      <- ECCPhos / v_extracellular
+    C8      <- calcitriol / v_extracellular
     Osteoblast <- OBfast + OBslow
 
     # ---- Calcium flux from bone to plasma (J14) ---------------------------
     T13 <- (caday / 24) / bone_ca_exch_init                                       # obm:278
-    T15 <- caday / (CaConc0 * V1 * 24)                                         # obm:280
+    T15 <- caday / (CaConc0 * v_extracellular * 24)                                         # obm:280
     J14OC50 <- exp(log((j14ocmax * ocinit^j14ocgam / T13) - ocinit^j14ocgam) / j14ocgam)  # obm:282
     OCeqn <- (j14ocmax * OC^j14ocgam) / (OC^j14ocgam + J14OC50^j14ocgam)       # obm:284
     MOCratio <- RANK_RANKL / OC                                                # obm:288

@@ -87,9 +87,9 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     kbile  <- fixed(1.00e-2)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS dermal 1.00E-2
     kurine_scaled <- fixed(10.59)    ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS 10.59
     tmc     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
-    Kt      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
+    km_renal_reabsorption      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
     permeability_skin      <- fixed(1.33e-5)  ; label("Dermal permeability coefficient (cm/h)")               # Table S7 PFOS 1.33E-5
-    SA      <- fixed(0.164)    ; label("Exposed dermal surface area (cm^2)")                    # Table S6 SA = 0.164
+    sa_skin      <- fixed(0.164)    ; label("Exposed dermal surface area (cm^2)")                    # Table S6 SA = 0.164
     kvol    <- fixed(3.23e-7)  ; label("Chamber loss (sebum) rate constant (1/h)")             # Table S7 PFOS 3.23E-7
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
@@ -144,15 +144,15 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     Cskin  <- skin / VSkin
     Crest  <- rest / VRest
 
-    d/dt(chamber)  <- permeability_skin * SA * (Cskin / PDerCha - chamber / v_chamber) -
+    d/dt(chamber)  <- permeability_skin * sa_skin * (Cskin / PDerCha - chamber / v_chamber) -
                       kvol * chamber
     d/dt(skin)     <- QSkin * (CA * fu - Cskin * fu / PDer) +
-                      permeability_skin * SA * (chamber / v_chamber - Cskin / PDerCha)
+                      permeability_skin * sa_skin * (chamber / v_chamber - Cskin / PDerCha)
     d/dt(liver)    <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * fu - Ckidn * fu / PK) +
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate) <- QFil * CA * fu - filtrate * Kurine -
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(lung)     <- QLung * (CA * fu - Clung * fu / PLung)
     d/dt(rest)     <- QRest * (CA * fu - Crest * fu / PRest)
     d/dt(plasma)   <- QL * Cliver * fu / PL + QK * Ckidn * fu / PK +

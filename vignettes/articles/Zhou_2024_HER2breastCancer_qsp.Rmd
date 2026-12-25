@@ -108,7 +108,7 @@ nmol/L increment for the receiving compartment.
 
 ```{r dosing-helper}
 BW   <- 0.020      # kg; Fig. 5 caption of the paper
-Vc   <- 0.00086    # L; Table S1 sheet Compartments
+vc   <- 0.00086    # L; Table S1 sheet Compartments
 Vcap <- 0.04       # L
 
 # Molecular weights (g/mol). Physical constants of the named drugs; the paper
@@ -140,11 +140,11 @@ run <- function(ev, cells0 = 80) {
     dplyr::filter(!duplicated(time))
 }
 
-lapatinib    <- function(mgkg, days) dose_rows("lap_depot",   as_nM(mgkg, "lap", Vc),   days)
-pyrotinib    <- function(mgkg, days) dose_rows("pyr_depot",   as_nM(mgkg, "pyr", Vc),   days)
+lapatinib    <- function(mgkg, days) dose_rows("lap_depot",   as_nM(mgkg, "lap", vc),   days)
+pyrotinib    <- function(mgkg, days) dose_rows("pyr_depot",   as_nM(mgkg, "pyr", vc),   days)
 capecitabine <- function(mgkg, days) dose_rows("cap_depot",   as_nM(mgkg, "cap", Vcap), days)
-tdm1         <- function(mgkg, days) dose_rows("adc_central", as_nM(mgkg, "tdm1", Vc),  days)
-tdxd         <- function(mgkg, days) dose_rows("adc_central", as_nM(mgkg, "tdxd", Vc),  days)
+tdm1         <- function(mgkg, days) dose_rows("adc_central", as_nM(mgkg, "tdm1", vc),  days)
+tdxd         <- function(mgkg, days) dose_rows("adc_central", as_nM(mgkg, "tdxd", vc),  days)
 ```
 
 # Validation 1: receptor mass balance against the published receptor counts

@@ -110,7 +110,7 @@ Cha_2025_phage_invivo_qsp <- function() {
 
   ini({
     # ---- Host growth (in vitro values retained unless noted) -------------
-    B0 <- fixed(0.01)
+    bacteria_0 <- fixed(0.01)
     label("Initial bacterial load B0, in OD600 units, x 2e8 gives CFU/mL (unitless)") # immunity_and_cocktail.r param_vivo['B0'] = 0.01
     kgrowth <- fixed(0.854232123484738)
     label("Bacterial growth rate constant kgrowth (1/h)") # in vitro Table 1 kgrowth = 0.854
@@ -236,14 +236,14 @@ Cha_2025_phage_invivo_qsp <- function() {
     # Saturable immune clearance factor applied to proliferating bacteria.
     immkill <- eps * I / (1 + BP / b50)
 
-    BP000(0) <- fr000 * B0 * 2e8
-    BP001(0) <- fr001 * B0 * 2e8
-    BP010(0) <- fr010 * B0 * 2e8
-    BP011(0) <- fr011 * B0 * 2e8
-    BP100(0) <- fr100 * B0 * 2e8
-    BP101(0) <- fr101 * B0 * 2e8
-    BP110(0) <- fr110 * B0 * 2e8
-    BP111(0) <- fr111 * B0 * 2e8
+    BP000(0) <- fr000 * bacteria_0 * 2e8
+    BP001(0) <- fr001 * bacteria_0 * 2e8
+    BP010(0) <- fr010 * bacteria_0 * 2e8
+    BP011(0) <- fr011 * bacteria_0 * 2e8
+    BP100(0) <- fr100 * bacteria_0 * 2e8
+    BP101(0) <- fr101 * bacteria_0 * 2e8
+    BP110(0) <- fr110 * bacteria_0 * 2e8
+    BP111(0) <- fr111 * bacteria_0 * 2e8
 
     # ---- Bacterial dynamics (Eqs 7-10 generalised to 3 phages) -----------
     d/dt(BP000) <- kgrowth * BP000 - kPD * BP000 + kdp * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000 - immkill * BP000

@@ -351,7 +351,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     ka <- fixed(0.46)
     label("Absorption rate of daidzein from small-intestine lumen to tissue (1/h)") # SI2, Ka (reference 3: Steensma et al. 2004)
-    Kb <- fixed(4.56)
+    k_large_intestine_liver <- fixed(4.56)
     label("Transfer rate of daidzein from large-intestine lumen to liver (1/h)") # SI2, Kb (reference 3)
     ksl <- fixed(1.16)
     label("Transfer rate of daidzein from small- to large-intestine lumen (to feces route) (1/h)") # SI2, Ksl (reference 4: Kimura & Higaki 2002)
@@ -524,12 +524,12 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     d/dt(a_si_dai7g) <- rSI7G
     d/dt(a_si_dai4ig) <- rSI4iG
     d/dt(a_si_dais) <- rSIS
-    d/dt(li_lumen) <- ksl * si_lumen - rLIDHD - rLIEQU - rLIODMA - Kb * li_lumen
+    d/dt(li_lumen) <- ksl * si_lumen - rLIDHD - rLIEQU - rLIODMA - k_large_intestine_liver * li_lumen
     d/dt(a_dhd) <- rLIDHD
     d/dt(a_equol_formed) <- rLIEQU
     d/dt(a_odma) <- rLIODMA
     d/dt(liver) <- QL * CB + QSI * CVSIDAI - (QL + QSI) * CVLDAI -
-      rLD7G - rLD4iG - rLDS + Kb * li_lumen
+      rLD7G - rLD4iG - rLDS + k_large_intestine_liver * li_lumen
     d/dt(a_liv_dai7g) <- rLD7G
     d/dt(a_liv_dai4ig) <- rLD4iG
     d/dt(a_liv_dais) <- rLDS

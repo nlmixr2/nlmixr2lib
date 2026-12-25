@@ -219,7 +219,7 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # =====================================================================
     qc_per_kg <- fixed(15.0)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1, 'Cardiac output (L/hr/kg)' 15.0
-    qp_per_kg <- fixed(15.0)
+    q_alveolar_ventilation_per_kg <- fixed(15.0)
     label("Alveolar ventilation coefficient (L/h/kg^0.75)") # Table 1, 'Alveolar ventilation (L/hr/kg)' 15.0
     e_wt_flow <- fixed(0.75)
     label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)") # Approach and Methods: 'Allometric scaling was applied to rates of metabolism (Vmax, K), cardiac output (QC), and pulmonary ventilation (QP)' (Krishnan et al. 1994a)
@@ -362,7 +362,7 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     v_liver <- fvol_liver * WT
 
     qc <- qc_per_kg * WT^e_wt_flow
-    qp <- qp_per_kg * WT^e_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
     q_liver <- fq_liver * qc
     q_rapid <- fq_rapidly_perfused * qc
     q_slow <- fq_slowly_perfused * qc

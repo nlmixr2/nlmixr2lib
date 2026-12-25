@@ -114,7 +114,7 @@ Mazzocco_2015_temozolomide <- function() {
     # to 10 cm". The Ribba 2014 review PDF is the provenance source for
     # this value; the original Ribba 2012 publication was not available
     # when this model was built.
-    lK        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
+    ltsmax        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
 
     # Covariate effects on log-scale typical values. Both coefficients are
     # back-derived from the per-stratum point estimates in Mazzocco 2015
@@ -161,7 +161,7 @@ Mazzocco_2015_temozolomide <- function() {
     gamma    <- exp(lgamma + etalgamma + e_p53_gamma * TUM_TP53_MUT)
     res      <- exp(lres + etalres)
     kel      <- exp(lkel + etalkel)
-    K        <- exp(lK)
+    tsmax        <- exp(ltsmax)
 
     # K-PD virtual drug + three tumour-tissue ODEs (Mazzocco 2015 p.731
     # equation set; Figure 2 schematic):
@@ -189,7 +189,7 @@ Mazzocco_2015_temozolomide <- function() {
     drugEffectProlif <- drugEffect * exp(-res * t)
 
     d/dt(depot_kpd)   <- -kel * depot_kpd
-    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / K) +
+    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / tsmax) +
                         kqpp * quiescDam -
                         kpq * prolif -
                         drugEffectProlif * prolif

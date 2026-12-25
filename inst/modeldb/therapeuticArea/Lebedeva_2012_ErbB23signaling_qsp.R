@@ -251,7 +251,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k2 <- 10; label("ErbB2/3 receptor dimerisation rate constant (1/(nM*s))") # Table S2 'k2' = 10
     kd_2 <- 10; label("ErbB2/3 receptor dimer dissociation constant (nM)") # Table S2 'Kd_2' = 10
     k3 <- 1; label("ErbB2/3 transphosphorylation rate constant (1/s)") # Table S2 'k3' = 1
-    Ke_3 <- 0.1; label("ErbB2/3 transphosphorylation equilibrium constant (unitless)") # Table S2 'Ke_3' = 0.1 (SBML id Kd_3)
+    keq_transphosphorylation <- 0.1; label("ErbB2/3 transphosphorylation equilibrium constant (unitless)") # Table S2 'Ke_3' = 0.1 (SBML id Kd_3)
     vmax_4 <- 10; label("Maximal rate of ErbB2/3 dimer dephosphorylation (nM/s)") # Table S2 'V4' = 10
     km_4 <- 50; label("Michaelis constant of ErbB2/3 dimer dephosphorylation (nM)") # Table S2 'K4' = 50
     k48 <- 0.001; label("Degradation rate constant of the phosphorylated dimer pE23H (1/s)") # Table S2 'k48' = 0.001
@@ -388,13 +388,13 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # Receptor module
     v1 <- k1 * (e3 * hrg - kd_1 * e3h) # V1 / R1
     v2 <- k2 * (e3h * e2 - kd_2 * e23h) # V2 / R2
-    v3 <- k3 * (e23h - Ke_3 * e23hp) # V3 / R3
+    v3 <- k3 * (e23h - keq_transphosphorylation * e23hp) # V3 / R3
     v4 <- vmax_4 * e23hp / (km_4 + e23hp) # V4 / R4
     v48 <- k48 * e23hp # V48 / R34
     v51 <- k51 * e3h # V51 / R37
     v52 <- k2 * (e3h_c * e2 - kd_2 * e23h) # V52 / R38
     v53 <- k53 * e23h # V53 / R39
-    v54 <- k3 * (e23h_c - Ke_3 * e23hp) # V54 / R40
+    v54 <- k3 * (e23h_c - keq_transphosphorylation * e23hp) # V54 / R40
     # Pertuzumab
     v49 <- k49 * (per * e2 - kd_49 * e2_per) # V49 / R35
     v50 <- k50 * e2_per - k_50 * e2_per_c # V50 / R36

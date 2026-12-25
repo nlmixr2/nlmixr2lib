@@ -88,9 +88,9 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     kbile  <- fixed(0.03223453)   ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.dermal KbileC; Table S7 PFOA 3.22E-2
     kurine_scaled <- fixed(5.111845)     ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.dermal KurineC; Table S7 PFOA 5.11
     tmc     <- fixed(2.242729e4)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.dermal Tmc; Table S7 PFOA 2.24E+04
-    Kt      <- fixed(7.344e4)      ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.dermal Kt; Table S7 PFOA 7.34E+04
+    km_renal_reabsorption      <- fixed(7.344e4)      ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.dermal Kt; Table S7 PFOA 7.34E+04
     permeability_skin      <- fixed(1.471556e-3)  ; label("Dermal permeability coefficient (cm/h)")               # Model Codes.txt pars.dermal Kp; Table S7 PFOA 1.47E-3
-    SA      <- fixed(0.164)        ; label("Exposed dermal surface area (cm^2)")                    # Model Codes.txt pars.dermal SA; Table S6 SA = 0.164
+    sa_skin      <- fixed(0.164)        ; label("Exposed dermal surface area (cm^2)")                    # Model Codes.txt pars.dermal SA; Table S6 SA = 0.164
     kvol    <- fixed(6.993407e-7)  ; label("Chamber loss (sebum) rate constant (1/h)")             # Model Codes.txt pars.dermal Kvol; Table S7 PFOA 6.99E-7
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
@@ -147,15 +147,15 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
 
     # Chamber (dosed) and dermis exchange by Fick's law (Eqs. 4-5). The
     # chamber concentration reads the chamber state INLINE.
-    d/dt(chamber)  <- permeability_skin * SA * (Cskin / PDerCha - chamber / v_chamber) -
+    d/dt(chamber)  <- permeability_skin * sa_skin * (Cskin / PDerCha - chamber / v_chamber) -
                       kvol * chamber
     d/dt(skin)     <- QSkin * (CA * fu - Cskin * fu / PDer) +
-                      permeability_skin * SA * (chamber / v_chamber - Cskin / PDerCha)
+                      permeability_skin * sa_skin * (chamber / v_chamber - Cskin / PDerCha)
     d/dt(liver)    <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * fu - Ckidn * fu / PK) +
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate) <- QFil * CA * fu - filtrate * Kurine -
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(lung)     <- QLung * (CA * fu - Clung * fu / PLung)
     d/dt(rest)     <- QRest * (CA * fu - Crest * fu / PRest)
     d/dt(plasma)   <- QL * Cliver * fu / PL + QK * Ckidn * fu / PK +

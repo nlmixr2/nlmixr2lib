@@ -150,7 +150,7 @@ Chen_2014_immunogenicity_qsp <- function() {
     beta_pm    <- fixed(0.1663);    label("Peptide-MHC complex degradation rate (1/day)")                        # Table S2 (Cella 1997 ref 9)
     k_ext      <- fixed(28.8);      label("Exocytosis rate of peptide-MHC complex; endosome -> membrane (1/day)")# Table S2 (Agrawal 1996 ref 8)
     k_int_cplx  <- fixed(14.4);      label("Internalization rate of peptide-MHC & Ag-BCR; membrane -> endosome (1/day)")# Table S2 (Agrawal 1996 ref 8)
-    vendo     <- fixed(4e-16);     label("Endosome volume in one dendritic cell (L)")                           # Table S2 (Agrawal 1996 ref 8)
+    v_endosome     <- fixed(4e-16);     label("Endosome volume in one dendritic cell (L)")                           # Table S2 (Agrawal 1996 ref 8)
     kon_mhc    <- fixed(8.64e-3);   label("On-rate constant for peptide-MHC-II binding (1/(pM*day))")            # Table S2 (Foote 1995 ref 1)
     kpmn      <- fixed(400);       label("Number of peptide-MHC on DC for half-max naive T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
     kpmm      <- fixed(40);        label("Number of peptide-MHC on DC for half-max memory T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
@@ -195,7 +195,7 @@ Chen_2014_immunogenicity_qsp <- function() {
     # 6) Antigen (therapeutic protein) PK (paper section 6, 1-compartment reduction of the extended 2-cpt model)
     kel_ag    <- fixed(log(2) / 2); label("Antigen plasma elimination rate; from paper t1/2 = 2 days (1/day)")# paper Methods (hypothetical Ag t1/2 = 2 days)
     kaag     <- fixed(0);          label("Antigen absorption rate from injection site; 0 for IV dose (1/day)")# paper Methods (IV bolus)
-    Vp       <- fixed(2.75);       label("Plasma volume (L)")                                        # Table S2
+    v_plasma       <- fixed(2.75);       label("Plasma volume (L)")                                        # Table S2
 
     # No IIV; residual error nominal (deterministic QSP)
     propSd <- fixed(0.001); label("Residual proportional error; nominal; deterministic model (fraction)")
@@ -203,13 +203,13 @@ Chen_2014_immunogenicity_qsp <- function() {
 
   model({
     # --- 1) Maturation signal & DC dynamics (Eqs 1-3) ---
-    actFrac <- MS / (kms * Vp + MS + 1e-12)
+    actFrac <- MS / (kms * v_plasma + MS + 1e-12)
     d/dt(MS)  <- -beta_ms * MS
     d/dt(iDC) <- beta_id * idc0 - beta_id * iDC - delta_id * actFrac * iDC
     d/dt(mDC) <- delta_id * actFrac * iDC - beta_md * mDC
 
     # --- 6) Antigen (therapeutic protein) PK; needed early so subcellular can reference AgConc ---
-    AgConc <- Ag / Vp
+    AgConc <- Ag / v_plasma
 
     # --- 2) Antigen presentation per mature DC (Eqs 4-13; k=1 lumped MHC-II, j=1 T-epitope) ---
     # State variables (per-DC intensive):
@@ -227,8 +227,8 @@ Chen_2014_immunogenicity_qsp <- function() {
     # See vignette Errata for the rationale.
     Msynth <- beta_mhc * 1e-6
 
-    AgEinflux <- alpha_ag_e * AgConc * vendo
-    cpEinflux <- alpha_ag_e * (cp0pl / Vp) * vendo
+    AgEinflux <- alpha_ag_e * AgConc * v_endosome
+    cpEinflux <- alpha_ag_e * (cp0pl / v_plasma) * v_endosome
 
     d/dt(AgE)  <- AgEinflux - beta_ag_e * AgE
     d/dt(pE)   <- beta_ag_e * AgE - beta_pep * pE - kon_mhc * pE * mhcE + kofft * pmE

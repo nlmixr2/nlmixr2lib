@@ -534,7 +534,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # ---- blood flows (Table 1) ------------------------------------------
     qcc <- fixed(19.5)
     label("Cardiac output (L/h/kg^0.75)")  # Table 1, row Cardiac output, monkey
-    vent_alveolar <- fixed(30.0)
+    q_alveolar_ventilation <- fixed(30.0)
     label("Alveolar ventilation (L/h/kg^0.75)")  # Table 1, row Pulmonary ventilation, monkey
     fq_bone <- fixed(0.042)
     label("Bone blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
@@ -744,7 +744,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
     # ---- blood flows (L/h) ----------------------------------------------
     qc <- qcc * bw^0.75
-    vent_alv <- vent_alveolar * bw^0.75
+    vent_alv <- q_alveolar_ventilation * bw^0.75
     q_liver <- fq_liver * qc
     # Brain flow is apportioned to the resolved regions. The published
     # expression divides the summed region fractions by the brain fraction

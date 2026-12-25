@@ -241,7 +241,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "auc_sen"
   )
   paper_specific_parameters <- c(
-    "f2",
+    "f_oral_sen",
     "fbw",
     "fubsen",
     "fubseno",
@@ -407,9 +407,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     label("Molecular weight of SENO (g/mol)") # Table 1S, MWL_SENO
     mwsen <- fixed(335.4)
     label("Molecular weight of SEN (g/mol)") # Table 1S, MWL_SEN
-    F1 <- fixed(0.082)
+    f_oral_seno <- fixed(0.082)
     label("Oral bioavailability of SENO; code toggles 1 or 0.082 (unitless)") # Table 1S, F1; default 0.082 (best fit to in vivo REP; Wang 2011)
-    f2 <- fixed(0.082)
+    f_oral_sen <- fixed(0.082)
     label("Oral bioavailability of SEN; code toggles 1 or 0.082 (unitless)") # Table 1S, F2; default 0.082 (best fit to in vivo REP; Wang 2011)
   })
 
@@ -531,8 +531,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Bioavailability: oral dose is pre-systemically reduced (deposited code
     # sets Init ASI = ODOSE * BW * F). Dose the nominal oral amount in umol.
     # =====================================================================
-    f(si_seno) <- F1
-    f(si_sen) <- f2
+    f(si_seno) <- f_oral_seno
+    f(si_sen) <- f_oral_sen
 
     # =====================================================================
     # Observations. Blood concentrations in umol/L; ng/mL = umol/L * g/mol.

@@ -104,7 +104,7 @@ Rostami_2022_nicotine_pbpk <- function() {
     # A pseudo-physiological gut compartment with first-order uptake of the
     # bioavailable fraction directly into the liver.
     # =====================================================================
-    KA1 <- fixed(1.34); label("Oral / gastrointestinal absorption rate constant (1/h)") # Rostami 2022 Table 2 KA = 1.34 (Teeguarden et al.)
+    ka <- fixed(1.34); label("Oral / gastrointestinal absorption rate constant (1/h)") # Rostami 2022 Table 2 KA = 1.34 (Teeguarden et al.)
     fa <- fixed(0.67); label("Oral bioavailability of swallowed nicotine (unitless)") # Rostami 2022 Table 2 FA = 0.67 (Teeguarden et al.)
 
     # =====================================================================
@@ -199,7 +199,7 @@ Rostami_2022_nicotine_pbpk <- function() {
     # MOLECULAR WEIGHTS (physical constants; declared as 0 placeholders in
     # the published MCSim listing, whose .in input files were not published)
     # =====================================================================
-    MW <- fixed(162.23); label("Nicotine molecular weight (g/mol)") # physical constant; PubChem CID 89594. Declared MW = 0 in the published MCSim listing
+    mw <- fixed(162.23); label("Nicotine molecular weight (g/mol)") # physical constant; PubChem CID 89594. Declared MW = 0 in the published MCSim listing
     mwcot <- fixed(178); label("Cotinine molecular weight (g/mol)") # Rostami 2022 supplementary MCSim listing: hard-coded literal 178 in the cotinine formation term
     mwglu <- fixed(338); label("Nicotine glucuronide molecular weight (g/mol)") # Rostami 2022 supplementary MCSim listing: hard-coded literal 338 in the glucuronide formation term (the MWG = 338.4 declaration is not the value used)
   })
@@ -322,7 +322,7 @@ Rostami_2022_nicotine_pbpk <- function() {
     #    dose so only the absorbed fraction enters, matching the parent
     #    model's ODOSE handling (FA*ODOSE into the gut, all absorbed).
     # =====================================================================
-    goral <- KA1 * a_gut
+    goral <- ka * a_gut
     f(a_gut) <- fa
     d/dt(a_gut) <- -goral
 
@@ -377,7 +377,7 @@ Rostami_2022_nicotine_pbpk <- function() {
     d/dt(a_arterial_cot) <- qc * (cvbm - cam) - clkm * cam
     d/dt(a_urine_cot) <- clkm * cam
     d/dt(a_rapidly_perfused_cot) <- (qr + qb) * (cam - cvmr)
-    d/dt(a_liver_cot) <- ql * (cam - cvml) + fnc * rametl * (mwcot / MW) - cllm * cvml
+    d/dt(a_liver_cot) <- ql * (cam - cvml) + fnc * rametl * (mwcot / mw) - cllm * cvml
     d/dt(a_hepatic_cot) <- cllm * cvml
     d/dt(a_muscle_cot) <- (qm + qh) * (cam - cvmm)
     d/dt(a_fat_cot) <- qf * (cam - cvmf)
@@ -387,7 +387,7 @@ Rostami_2022_nicotine_pbpk <- function() {
     # 8. NICOTINE GLUCURONIDE SUB-MODEL (one compartment, renal clearance)
     # =====================================================================
     cgb <- central_gluc / vgd
-    d/dt(central_gluc) <- fng * rametl * (mwglu / MW) - gcl * cgb
+    d/dt(central_gluc) <- fng * rametl * (mwglu / mw) - gcl * cgb
     d/dt(a_urine_gluc) <- gcl * cgb
 
     # =====================================================================

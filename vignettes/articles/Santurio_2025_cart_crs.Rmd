@@ -124,7 +124,7 @@ st <- tibble::tribble(
   "A",      "2.18e7",   "cells",        "Antigen-binding half-saturation",      "S3 Table (M44)",
   "B",      "6.12e5",   "cells",        "Tumor-kill half-saturation",           "S3 Table (M44)",
   "g0",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",
-  "K",      "4.25e12",  "cells",        "Tumor carrying capacity (fixed)",      "S3 Table footnote",
+  "tsmax",      "4.25e12",  "cells",        "Tumor carrying capacity (fixed)",      "S3 Table footnote",
   "theta",  "1e-8",     "1/day",        "Persister recruitment rate (fixed)",   "S3 Table footnote",
   "sigmaM", "1.04e8",   "cells/day",    "Naive macrophage production",          "S3 Table (M44)",
   "deltaM", "0.6286",   "1/day",        "Macrophage death rate",                "S3 Table (M44)",

@@ -83,7 +83,7 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
     kbile  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.nasal KbileC; Table S7 PFOA 3.22E-2
     kurine_scaled <- fixed(5.111845)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.nasal KurineC; Table S7 PFOA 5.11
     tmc     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.nasal Tmc; Table S7 PFOA 2.24E+04
-    Kt      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.nasal Kt; Table S7 PFOA 7.34E+04
+    km_renal_reabsorption      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.nasal Kt; Table S7 PFOA 7.34E+04
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
     qcc    <- fixed(16.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S6 QCC (Brown et al.)
@@ -92,7 +92,7 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
     fq_lung <- fixed(0.005)  ; label("Fractional blood flow to lung (fraction)")     # Table S6 QLungC
     fq_skin <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S6 QSkinC
     qfilc  <- fixed(0.045)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S6 QFilC = 50% of QKC
-    QpC    <- fixed(69.9)   ; label("Alveolar ventilation rate (mL/h/g)")           # Table S6 QpC = 69.9 (Brown et al.)
+    q_alveolar_ventilation_per_g    <- fixed(69.9)   ; label("Alveolar ventilation rate (mL/h/g)")           # Table S6 QpC = 69.9 (Brown et al.)
     hct    <- fixed(0.48)   ; label("Hematocrit (unitless)")                        # Table S6 Htc
     fvol_plasma <- fixed(0.049)  ; label("Fractional volume of plasma (mL/g)")           # Table S6 VplasC
     fvol_liver    <- fixed(0.059)  ; label("Fractional volume of liver (fraction)")        # Table S6 VLC
@@ -113,7 +113,7 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
     QSkin <- fq_skin * QCP
     QFil  <- qfilc * QCP
     QRest <- (1 - (fq_liver + fq_kidney + fq_lung + fq_skin)) * QCP
-    Qp    <- QpC * bw
+    Qp    <- q_alveolar_ventilation_per_g * bw
     VPlas <- fvol_plasma * bw
     VL    <- fvol_liver * bw
     VK    <- fvol_kidney * bw
@@ -143,9 +143,9 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
                       Qp * Clung / PLungA
     d/dt(liver)    <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * fu - Ckidn * fu / PK) +
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(filtrate) <- QFil * CA * fu - filtrate * Kurine -
-                      Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
+                      Tm * (filtrate / VFil) / (km_renal_reabsorption + filtrate / VFil)
     d/dt(skin)     <- QSkin * (CA * fu - Cskin * fu / PDer)
     d/dt(rest)     <- QRest * (CA * fu - Crest * fu / PRest)
     d/dt(plasma)   <- QL * Cliver * fu / PL + QK * Ckidn * fu / PK +

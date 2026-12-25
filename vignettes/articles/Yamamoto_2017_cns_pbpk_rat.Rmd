@@ -182,11 +182,11 @@ t5 <- tibble::tribble(
 derived <- function(m) {
   p <- as.list(m$theta)
   QpB <- (p$daq / p$w_bbb) * p$sa_bbb * p$f_para_bbb
-  QtB <- 0.5 * p$P0 * p$sa_bbb * p$f_trans
+  QtB <- 0.5 * p$permeability_transmembrane * p$sa_bbb * p$f_trans
   Qp1 <- (p$daq / p$w_bbb) * p$sa_bcsfb1 * p$f_para_bcsfb
-  Qt1 <- 0.5 * p$P0 * p$sa_bcsfb1 * p$f_trans
+  Qt1 <- 0.5 * p$permeability_transmembrane * p$sa_bcsfb1 * p$f_trans
   Qp2 <- (p$daq / p$w_bbb) * p$sa_bcsfb2 * p$f_para_bcsfb
-  Qt2 <- 0.5 * p$P0 * p$sa_bcsfb2 * p$f_trans
+  Qt2 <- 0.5 * p$permeability_transmembrane * p$sa_bcsfb2 * p$f_trans
   c(
     QBBB_in = QpB + QtB * p$afin1, QBBB_out = (QpB + QtB * p$afout1) * p$phf1,
     QtBBB = QtB, QpBBB = QpB,
@@ -194,8 +194,8 @@ derived <- function(m) {
     QtBCSFB1 = Qt1, QpBCSFB1 = Qp1,
     QBCSFB2_in = Qp2 + Qt2 * p$afin3, QBCSFB2_out = (Qp2 + Qt2 * p$afout3) * p$phf3,
     QtBCSFB2 = Qt2, QpBCSFB2 = Qp2,
-    QBCM_in = p$P0 * p$sa_bcm * p$phf4, QBCM_out = p$P0 * p$sa_bcm * p$phf5,
-    QLYSO_in = p$P0 * p$sa_lyso * p$phf6, QLYSO_out = p$P0 * p$sa_lyso * p$phf7
+    QBCM_in = p$permeability_transmembrane * p$sa_bcm * p$phf4, QBCM_out = p$permeability_transmembrane * p$sa_bcm * p$phf5,
+    QLYSO_in = p$permeability_transmembrane * p$sa_lyso * p$phf6, QLYSO_out = p$permeability_transmembrane * p$sa_lyso * p$phf7
   )
 }
 

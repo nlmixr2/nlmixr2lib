@@ -189,10 +189,10 @@ stages <- list(
 phi_par <- list(
   vadadustat  = c(vmax_drug_phd = 1.27, ka_gutToPlasma = 0.36,
                   kel_PHI = 0.1, cld_phi = 900,
-                  vmax_nonlinear_clearance = 0, Vc = 4.9573),
+                  vmax_nonlinear_clearance = 0, vc = 4.9573),
   daprodustat = c(vmax_drug_phd = 2.2, ka_gutToPlasma = 0.2239,
                   kel_PHI = 0.025, cld_phi = 0.173,
-                  vmax_nonlinear_clearance = 115, Vc = 5.38)
+                  vmax_nonlinear_clearance = 115, vc = 5.38)
 )
 
 BURN_H <- 8 * 365 * 24

@@ -379,7 +379,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Cyclosporine clearance input (pkCSM total clearance) (mL/min/kg)") # input CSV, Clint (Pires et al. 2015, pkCSM in silico)
     scaling_for_liver <- fixed(0)
     label("Liver-scaling switch for CLmet; 0 for pkCSM-clearance drugs (unitless)") # run script, scaling.for.liver = 0 (pkCSM path)
-    SF <- fixed(70)
+    scaling_clearance <- fixed(70)
     label("Clearance scaling factor; = BW for the pkCSM total-clearance path (unitless)") # run script, SF = scaling.factor = 70
     cl_renal <- fixed(6.7)
     label("Renal clearance of free drug (L/h)") # run script, CLrenal = 6.7
@@ -541,7 +541,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     Carterial <- drug_arterial / Var
     Crest <- drug_rest / Vre
     Cplasmavenous <- Cvenous / bpr
-    CLmet <- (clint / fuinc) * SF * (Vli * scaling_for_liver) * 60 / 1000
+    CLmet <- (clint / fuinc) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
     Cliverfree <- (Cliver / kp_liver * bpr) * fup
     Cplasmavenousfree <- Cplasmavenous * fup
 

@@ -128,7 +128,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     qurinec <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg)")                               # deposited files + V4 posterior mean 13.456; Table S4 typo 11.45
     trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
     tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
-    Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
+    km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ------------------------------------------------------------------
     # Hepatic metabolism -- Table S4, Fitted (model V4).
@@ -240,7 +240,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # ================================================================
     filtration   <- qfiltrate * cu_kidney
     reabsorption <- tr * c_filtrate
-    secretion    <- tm * cu_kidney / (Kt + cu_kidney)
+    secretion    <- tm * cu_kidney / (km_tubular_secretion + cu_kidney)
 
     # ================================================================
     # 7. Hepatic processes: Michaelis-Menten metabolism plus saturable

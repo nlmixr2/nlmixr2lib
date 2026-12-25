@@ -88,7 +88,7 @@ Yamamoto_2017_paliperidone_rat_pbpk <- function() {
     # Transmembrane permeability and aqueous diffusivity are the in silico
     # predictions of Eqs. 2 and 1 from logP = 1.8 and molecular weight = 426;
     # the tabulated values are used directly rather than re-deriving them.
-    P0 <- fixed(1.8e-3); label("Transmembrane permeability (cm/min)")  # Table 4 transmembrane permeability
+    permeability_transmembrane <- fixed(1.8e-3); label("Transmembrane permeability (cm/min)")  # Table 4 transmembrane permeability
     daq <- fixed(2.8e-4); label("Aqueous diffusivity coefficient (cm^2/min)")  # Table 4 aqueous diffusivity coefficient
 
     # Asymmetry factors carry the net effect of active transport. They were
@@ -174,13 +174,13 @@ Yamamoto_2017_paliperidone_rat_pbpk <- function() {
     # Transcellular: Qt = 1/2 * P0 * transcellular surface area, where the
     # factor 1/2 corrects for passage over two membranes rather than one.
     Qp_BBB    <- (daq / w_bbb) * sa_bbb * f_para_bbb
-    Qt_BBB    <- 0.5 * P0 * sa_bbb * f_trans
+    Qt_BBB    <- 0.5 * permeability_transmembrane * sa_bbb * f_trans
     Qp_BCSFB1 <- (daq / w_bbb) * sa_bcsfb1 * f_para_bcsfb
-    Qt_BCSFB1 <- 0.5 * P0 * sa_bcsfb1 * f_trans
+    Qt_BCSFB1 <- 0.5 * permeability_transmembrane * sa_bcsfb1 * f_trans
     Qp_BCSFB2 <- (daq / w_bbb) * sa_bcsfb2 * f_para_bcsfb
-    Qt_BCSFB2 <- 0.5 * P0 * sa_bcsfb2 * f_trans
-    Q_BCM     <- P0 * sa_bcm
-    Q_LYSO    <- P0 * sa_lyso
+    Qt_BCSFB2 <- 0.5 * permeability_transmembrane * sa_bcsfb2 * f_trans
+    Q_BCM     <- permeability_transmembrane * sa_bcm
+    Q_LYSO    <- permeability_transmembrane * sa_lyso
 
     # ---- 3. Directional clearances (Eqs. 6, 7 and 18-24; Table 5 footnote) ----
     # Active transport enters as an asymmetry factor on the transcellular

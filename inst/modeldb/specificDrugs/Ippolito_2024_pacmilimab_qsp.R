@@ -318,7 +318,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     a_macrophage <- fixed(1.38544236023e-07); label("Surface area of the macrophage calculated based on the average macrophage diameter (K... (dm^2)")  # Ippolito Table S2 (A_Mcell = 1385.4423602331 micrometer^2)
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage (Bian 2016, PMID: 27578867) (nM)")  # Ippolito Table S2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(1); label("Association coefficient for macrophage and cancer cell (Gardner 2020, PMID: 33209523) (unitless)")  # Ippolito Table S2 (K_Mac_C = 1 dimensionless)
-    K_M <- fixed(0.00571428571429); label("Probody unmasking equilibrium constant (Stroh 2019, PMID: 31250966) (unitless)")  # Ippolito Table S2 (K_M = 0.00571428571428571 dimensionless)
+    keq_unmasking <- fixed(0.00571428571429); label("Probody unmasking equilibrium constant (Stroh 2019, PMID: 31250966) (unitless)")  # Ippolito Table S2 (K_M = 0.00571428571428571 dimensionless)
     k_o <- fixed(1002.24); label("Probody unmasking rate (Stroh 2019, PMID: 31250966) (1/day)")  # Ippolito Table S2 (k_o = 0.0116 1/second)
     kon_cd80_cd80 <- fixed(1699200); label("kon of CD80 self-association (Ikemizu 2000, PMID: 10661405) (1/(nM*dm*day))")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (kon_CD80_CD80 = 0.000196666666666667 1/(micromolarity*nanometer*second))
     koff_cd80_cd80 <- fixed(866.592); label("koff of CD80 self-association calculated based on the measured kd and kon (Ikemizu 20... (1/day)")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (koff_CD80_CD80 = 0.01003 1/second)
@@ -571,7 +571,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_A_Mcell <- a_macrophage
     p_IL10_50_phago <- il10_50_phago
     p_K_Mac_C <- k_mac_c
-    p_K_M <- K_M
+    p_K_M <- keq_unmasking
     p_k_o <- k_o
     p_kon_CD80_CD80 <- kon_cd80_cd80
     p_koff_CD80_CD80 <- koff_cd80_cd80

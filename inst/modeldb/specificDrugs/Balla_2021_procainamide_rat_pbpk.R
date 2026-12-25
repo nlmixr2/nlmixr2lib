@@ -309,7 +309,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     label("PA plasma free fraction (unitless)")
     nfup <- fixed(0.688)
     label("NAPA plasma free fraction (unitless)")
-    MW <- fixed(235.325)
+    mw <- fixed(235.325)
     label("PA molecular weight (g/mol)")
     nmw <- fixed(277.362)
     label("NAPA molecular weight (g/mol)")
@@ -486,7 +486,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
       QA * Nad / kp_adipose_napa + QSk * Nsk / kp_skin_napa + QBo * Nbo / kp_bone_napa - Q * Nven
     d/dt(lung_napa) <- Q * (Nven - Nlung / kp_lung_napa)
     d/dt(arterial_napa) <- Q * (Nlung / kp_lung_napa - Nart)
-    d/dt(liver_napa) <- form * clintl * fup / kp_liver * Cliv * nmw / MW +
+    d/dt(liver_napa) <- form * clintl * fup / kp_liver * Cliv * nmw / mw +
       QL * (Nart -
         (QS * (Nart - Nsp / kp_spleen_napa) + QI * (Nart - Ngu / kp_gut_napa)) / QL -
         Nliv / kp_liver_napa) - clint_hepatic_napa * nfup / kp_liver_napa * Nliv

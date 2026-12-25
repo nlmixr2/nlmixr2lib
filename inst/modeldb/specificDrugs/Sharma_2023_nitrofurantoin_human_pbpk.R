@@ -208,7 +208,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     qurinec <- 13.45 ; label("Urine excretion rate coefficient; rabbit-scaled (1/h/kg)")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
     trc     <- 1.334 ; label("Tubular reabsorption rate coefficient; rabbit-scaled (L/h/kg)")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
     tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient; rabbit-scaled (mg/h/kg)")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
-    Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
+    km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ==================================================================
     # Hepatic metabolism -- fitted on rabbit data, scaled by rabbit body weight.
@@ -249,7 +249,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     etaqurinec          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
     etatrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
     etatmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
-    etaKt               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
+    etakm_tubular_secretion               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
     etavmaxc            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
     etakm               ~ fixed(0.02465) # Distrib(Km, LogNormal, 5.83, 1.17)
     etavehrc            ~ fixed(0.02465) # Distrib(Vehrc, LogNormal, 0.527, 1.17)
@@ -279,7 +279,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     qurinec_i  <- qurinec          * exp(etaqurinec)
     trc_i    <- trc              * exp(etatrc)
     tmc_i    <- tmc              * exp(etatmc)
-    kt_i     <- Kt               * exp(etaKt)
+    kt_i     <- km_tubular_secretion               * exp(etakm_tubular_secretion)
     vmaxc_i  <- vmaxc            * exp(etavmaxc)
     km_i     <- km               * exp(etakm)
     vehrc_i  <- vehrc            * exp(etavehrc)

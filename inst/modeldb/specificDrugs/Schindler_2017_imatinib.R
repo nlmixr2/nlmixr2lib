@@ -272,7 +272,7 @@ Schindler_2017_imatinib <- function() {
     # etas because nlmixr2 does not have a native Box-Cox transform on
     # random-effect realizations. See the vignette's Assumptions and
     # deviations section for the deviation note.
-    lD0              <- log(59.0);    label("Density baseline D0; HU (unitless)")                                    # Table 3 row 'D0'
+    lrbase_density              <- log(59.0);    label("Density baseline D0; HU (unitless)")                                    # Table 3 row 'D0'
     lkout_dens       <- log(0.0935);  label("Density loss rate kout; MRT = 1 / kout ~ 75 days (1/week)")   # Table 3 row 'kout' (MRT = 75 d confirmed in Results)
     lkdrug_dens      <- log(0.154);   label("Density drug-effect slope Kdrug,D per (DOSE / 400); multiplier on kout (unitless)") # Table 3 row 'Kdrug,D'
 
@@ -324,7 +324,7 @@ Schindler_2017_imatinib <- function() {
     etalkdrug_vell   ~ 0.1625        # Table 2 Vellipsoid Kdrug,S IIV = 42 % CV  -> log(1 + 0.42^2)
 
     # --- Density ---
-    etalD0           ~ 0.0862        # Table 3 D0 IIV       = 30 % CV  -> log(1 + 0.30^2)
+    etalrbase_density           ~ 0.0862        # Table 3 D0 IIV       = 30 % CV  -> log(1 + 0.30^2)
     etalkdrug_dens   ~ 0.8920        # Table 3 Kdrug,D IIV  = 120 % CV -> log(1 + 1.20^2)
 
     # =====================================================================
@@ -420,7 +420,7 @@ Schindler_2017_imatinib <- function() {
     # be expressed on a single mu-referenced line in nlmixr2; the
     # subject-typical IIV value is built first, then each lesion
     # multiplies by its own per-lesion eta draw.
-    D0_typ        <- exp(lD0 + etalD0)
+    D0_typ        <- exp(lrbase_density + etalrbase_density)
     Kdrug_dens_typ <- exp(lkdrug_dens + etalkdrug_dens)
     D0_l1        <- D0_typ * exp(etalD0_les1)
     D0_l2        <- D0_typ * exp(etalD0_les2)

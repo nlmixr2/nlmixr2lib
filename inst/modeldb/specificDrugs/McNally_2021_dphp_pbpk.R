@@ -254,7 +254,7 @@ McNally_2021_dphp_pbpk <- function() {
     label("Cardiac allometric exponent (unitless)") # MCSim CAE
     qcc <- fixed(11.22)
     label("Cardiac allometric constant; L/h/kg^CAE (not stated)") # MCSim QCC
-    VT <- fixed(0.95)
+    f_vascularized <- fixed(0.95)
     label("Proportion of vascularised tissue (unitless)") # MCSim VT
 
     fvol_fat <- fixed(0.195)
@@ -437,7 +437,7 @@ McNally_2021_dphp_pbpk <- function() {
     Qstci <- fq_stomach / Qcci
     Qguci <- fq_gut / Qcci
 
-    Vti <- (1 - VT) + fvol_rapidly_perfused + fvol_slowly_perfused + fvol_liver + fvol_fat + fvol_stomach + fvol_gut +
+    Vti <- (1 - f_vascularized) + fvol_rapidly_perfused + fvol_slowly_perfused + fvol_liver + fvol_fat + fvol_stomach + fvol_gut +
       VplasC + VRBC + fvol_lymph
     Vguci <- fvol_gut / Vti
     Vstci <- fvol_stomach / Vti

@@ -357,7 +357,7 @@ p <- ui$theta
 gam <- unname(p["ctriol_ptgam"])
 cmax <- unname(p["ctriol_max"])
 cmin <- unname(p["ctriol_min"])
-c0 <- unname(p["ctriol_init"]) / unname(p["V1"])   # 90 pmol/L
+c0 <- unname(p["ctriol_init"]) / unname(p["v_extracellular"])   # 90 pmol/L
 
 hyper_effect <- function(ec50) cmax - (cmax - cmin) * c0^gam / (c0^gam + ec50^gam)
 

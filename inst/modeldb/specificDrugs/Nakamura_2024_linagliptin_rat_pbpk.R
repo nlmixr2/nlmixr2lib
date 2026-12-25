@@ -557,7 +557,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     fup_alb <- fixed(0.225); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S1 rat physiological parameter fupAlb = 0.225
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
     bpr <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S1 rat physiological parameter RB = 0.691
-    Alpha <- fixed(1); label("Gastrointestinal-motility transit factor (unitless)")  # Data S2 rat Alpha=1 (gastrointestinal-motility factor; not used in rat model)
+    gi_motility_factor <- fixed(1); label("Gastrointestinal-motility transit factor (unitless)")  # Data S2 rat Alpha=1 (gastrointestinal-motility factor; not used in rat model)
     ar <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
     gammaent <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1
     lrgl <- fixed(log(0.291)); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Supplementary Text: rGL 0.291, DPP-4 gut:liver amount ratio from the Darmoul 1994 activity ratio
@@ -579,7 +579,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     ladpp4 <- log(15.79); label("Total amount of DPP-4, soluble + transmembrane (nmol)")  # Table 1 (plasma) AsDPP4 0.0312 nmol / fsDPP4 0.001975627 = 15.79 nmol total DPP-4
     fbile <- 0.395; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 1 (plasma) f bile median 0.395
     lkoff <- log(0.165); label("LNG-DPP-4 dissociation rate constant (1/h)")  # Table 1 (plasma) k off median 0.165 1/h
-    lKd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
+    lkd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
     flumen_kidney <- 0.0419; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,kidney median 0.0419
     flumen_gut <- 0.605; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,gut median 0.605
     lkp_reproductive_organ_vivo <- log(2.31); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rep.vivo median 2.31
@@ -647,7 +647,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     CLreabDPP4 <- exp(lcl_renal_reabsorption_dpp4)
     ADPP4 <- exp(ladpp4)
     koff <- exp(lkoff)
-    Kd <- exp(lKd)
+    kd <- exp(lkd)
     Kprep_vivo <- exp(lkp_reproductive_organ_vivo)
     Kpsal_vivo <- exp(lkp_saliva_vivo)
     Kprem_vivo <- exp(lkp_remainder_vivo)
@@ -676,7 +676,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   Vserosav <- Vserosa*fvasc_serosa # serosa
   
   # DPP-4 binding
-  kon <- koff/Kd
+  kon <- koff/kd
   
   # Tissue to Plasma concentration ratio (Kp)
   SFKp <- 1
@@ -782,7 +782,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   koff*AtDPP4c_intestinal_lumen +
   
   kbile*Aehc -
-  Alpha*kfeces*Aintestinal_lumen -
+  gi_motility_factor*kfeces*Aintestinal_lumen -
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen +
   fgut*VmaxPgp/(KmPgp+fgut*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte +
   fgut*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
@@ -1163,7 +1163,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   
   d/dt(Xurine) <- +Qu*Aktubule/Vktubule
   
-  d/dt(Xfeces) <- +Alpha*kfeces*Aintestinal_lumen
+  d/dt(Xfeces) <- +gi_motility_factor*kfeces*Aintestinal_lumen
   
   ######################################
   # Allocating Amount of Soluble DPP-4 #

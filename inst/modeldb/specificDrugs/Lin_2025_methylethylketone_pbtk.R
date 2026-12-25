@@ -134,7 +134,7 @@ Lin_2025_methylethylketone_pbtk <- function() {
     # every parameter is fixed(); nothing was estimated from data.
     # =====================================================================
     qc_coef      <- fixed(16400)  ; label("Cardiac-output coefficient (mL/h/kg^0.75)")                 # text, QC = 16.4 L/h/kg^0.75 x BW^0.75 (Smith et al. 2020; Brown et al. 1997)
-    qp_ref       <- fixed(390000) ; label("Alveolar ventilation at the 60 kg reference (mL/h)")        # text, QP adjusted from 390,000 mL/h for a 60 kg female (ICRP 2002)
+    q_alveolar_ventilation_ref       <- fixed(390000) ; label("Alveolar ventilation at the 60 kg reference (mL/h)")        # text, QP adjusted from 390,000 mL/h for a 60 kg female (ICRP 2002)
     bw_ref_vent  <- fixed(60)     ; label("Reference body weight for ventilation and urine scaling (kg)")  # text, 390,000 mL/h and 50 mL/h are quoted for a 60 kg female
     vurine_ref   <- fixed(50)     ; label("Urine production at the 60 kg reference (mL/h)")             # Table S2, Vurine = 62.4 mL/h adjusted from 50 mL/h of 60 kg
     e_flow       <- fixed(0.75)   ; label("Allometric exponent on cardiac output and ventilation (unitless)")  # text, QC and QP scale with BW^0.75 (Brown et al. 1997)
@@ -186,7 +186,7 @@ Lin_2025_methylethylketone_pbtk <- function() {
     #    output minus the named-organ flows.
     # -------------------------------------------------------------------
     qc          <- qc_coef * WT^e_flow
-    qp          <- qp_ref * (WT / bw_ref_vent)^e_flow
+    qp          <- q_alveolar_ventilation_ref * (WT / bw_ref_vent)^e_flow
     vurine      <- vurine_ref * WT / bw_ref_vent
 
     q_fat       <- fq_fat    * qc

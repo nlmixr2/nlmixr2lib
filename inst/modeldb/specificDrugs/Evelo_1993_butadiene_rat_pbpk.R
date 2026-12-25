@@ -149,7 +149,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     label("Reference body mass (kg)") # Table 2, rat body mass 0.215 kg (Bolt et al. 1984)
 
     # --- Alveolar ventilation and blood flows, mL/min (Table 2, rat) --------
-    qalv_ml_min <- fixed(118.7)
+    q_alveolar_ventilation <- fixed(118.7)
     label("Alveolar ventilation (mL/min)") # Table 2, 'Alveolar ventilation' 118.7
     q_liver <- fixed(19.17)
     label("Blood flow to liver (mL/min)") # Table 2, 'Liver' blood flow 19.17
@@ -224,7 +224,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Unit conversions and 'calculated from the above' flows (Table 2).
     # -------------------------------------------------------------------
-    qalv <- qalv_ml_min * 0.06
+    qalv <- q_alveolar_ventilation * 0.06
     qli <- q_liver * 0.06
     qf <- q_fat * 0.06
     qm <- q_muscle * 0.06

@@ -208,9 +208,9 @@ Derippe_2022_ucart19 <- function() {
     label("Alemtuzumab central clearance (L/day)")
     q <- 3.513
     label("Alemtuzumab intercompartmental clearance (L/day)")
-    V1 <- 3.746
+    vc_alemtuzumab <- 3.746
     label("Alemtuzumab central volume (L)")
-    V2 <- 6.01
+    vp_alemtuzumab <- 6.01
     label("Alemtuzumab peripheral volume (L)")
 
     # ================================================================
@@ -374,10 +374,10 @@ Derippe_2022_ucart19 <- function() {
     IL7(0) <- baseline_il7
 
     # ---- Alemtuzumab PK ----
-    KE <- cl / V1
-    K12 <- q / V1
-    K21 <- q / V2
-    Cc <- AlCentral / V1 # alemtuzumab concentration driving lymphocyte elimination
+    KE <- cl / vc_alemtuzumab
+    K12 <- q / vc_alemtuzumab
+    K21 <- q / vp_alemtuzumab
+    Cc <- AlCentral / vc_alemtuzumab # alemtuzumab concentration driving lymphocyte elimination
 
     # ---- Host T reference value and recovery feedback ----
     deltaRefHostT <- ref_host_t0 - ref_host_t_last

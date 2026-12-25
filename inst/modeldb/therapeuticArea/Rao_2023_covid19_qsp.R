@@ -635,11 +635,11 @@ Rao_2023_covid19_qsp <- function() {
     ic50_bnab2 <- 0.09      ; label("Neutralization IC50 of nAb 2, etesevimab (ug/mL)")                            # DXDT case 'LY' IC50_bnAb2
     nhillab    <- 1         ; label("Hill coefficient of the nAb neutralization function (unitless)")              # DXDT nhillab = 1
     cl_aba     <- 0.01125   ; label("Clearance of nAb 1, bamlanivimab (L/h)")                                      # DXDT case 'LY' CL_Aba = 0.27/24
-    Qa         <- 0.015625  ; label("Inter-compartmental clearance of nAb 1 (L/h)")                                # DXDT case 'LY' Qa = 0.375/24
+    q_aba         <- 0.015625  ; label("Inter-compartmental clearance of nAb 1 (L/h)")                                # DXDT case 'LY' Qa = 0.375/24
     v_ab1a     <- 2.87      ; label("Central volume of nAb 1 (L)")                                                 # DXDT case 'LY' V_Ab1a
     v_ab2a     <- 2.71      ; label("Peripheral volume of nAb 1 (L)")                                              # DXDT case 'LY' V_Ab2a
     cl_abb     <- 0.00533333; label("Clearance of nAb 2, etesevimab (L/h)")                                        # DXDT case 'LY' CL_Abb = 0.128/24
-    Qb         <- 0.02141667; label("Inter-compartmental clearance of nAb 2 (L/h)")                                # DXDT case 'LY' Qb = 0.514/24
+    q_abb         <- 0.02141667; label("Inter-compartmental clearance of nAb 2 (L/h)")                                # DXDT case 'LY' Qb = 0.514/24
     v_ab1b     <- 2.38      ; label("Central volume of nAb 2 (L)")                                                 # DXDT case 'LY' V_Ab1b
     v_ab2b     <- 1.98      ; label("Peripheral volume of nAb 2 (L)")                                              # DXDT case 'LY' V_Ab2b
 
@@ -959,12 +959,12 @@ Rao_2023_covid19_qsp <- function() {
     # =====================================================================
     # Exogenous nAb cocktail: two independent two-compartment models.
     # Ab / Ab12 hold nAb 1; Ab21 / Ab22 hold nAb 2 (amounts, mg).
-    d/dt(Ab)   <- hvi * (-Ab * cl_aba / v_ab1a - Qa / v_ab1a * Ab +
-      Qa / v_ab2a * Ab12)
-    d/dt(Ab12) <- hvi * (Qa / v_ab1a * Ab - Qa / v_ab2a * Ab12)
-    d/dt(Ab21) <- hvi * (-Ab21 * cl_abb / v_ab1b - Qb / v_ab1b * Ab21 +
-      Qb / v_ab2b * Ab22)
-    d/dt(Ab22) <- hvi * (Qb / v_ab1b * Ab21 - Qb / v_ab2b * Ab22)
+    d/dt(Ab)   <- hvi * (-Ab * cl_aba / v_ab1a - q_aba / v_ab1a * Ab +
+      q_aba / v_ab2a * Ab12)
+    d/dt(Ab12) <- hvi * (q_aba / v_ab1a * Ab - q_aba / v_ab2a * Ab12)
+    d/dt(Ab21) <- hvi * (-Ab21 * cl_abb / v_ab1b - q_abb / v_ab1b * Ab21 +
+      q_abb / v_ab2b * Ab22)
+    d/dt(Ab22) <- hvi * (q_abb / v_ab1b * Ab21 - q_abb / v_ab2b * Ab22)
 
     # Endogenous antibody: zero-order production switched on at tau_Ab_Igx.
     d/dt(Ab_Igx) <- hvi * (t >= tau_Ab_Igx) *
