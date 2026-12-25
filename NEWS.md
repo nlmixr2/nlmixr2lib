@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benguigui 2018 paclitaxel mouse host-response PK/PD ([doi:10.18632/oncotarget.23514](https://doi.org/10.18632/oncotarget.23514)) -- non-tumor bearing BALB/c mice (viable CEPs, ex vivo MDA-MB-231 migration and invasion).
+- Add Nazari 2018 tocilizumab IL-6-mediated cancer stem cell driven HNSCC tumor growth QSP model ([doi:10.1371/journal.pcbi.1005920](https://doi.org/10.1371/journal.pcbi.1005920)) -- preclinical SCID IL-6+/+ mice with primary human HNSCC xenografts and normal mice for two-compartment TCZ PK.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
