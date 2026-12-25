@@ -11244,6 +11244,10 @@ navbar:
         href: articles/Zakria_2026_voriconazole.html
       - text: "Voriconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
+      - text: "Voriconazole penguin (Parsley 2019)"
+        href: articles/Parsley_2019_voriconazole_penguin.html
+      - text: "Voriconazole penguin mm (Parsley 2019)"
+        href: articles/Parsley_2019_voriconazole_penguin.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
       - text: "Vortioxetine (Naik 2016)"
@@ -13889,6 +13893,7 @@ articles:
   - articles/Parmar_2023_spectinamides_pbpk
   - articles/ParraGuillen_2013_tumor_immunotherapy
   - articles/ParraGuillen_2025_v937
+  - articles/Parsley_2019_voriconazole_penguin
   - articles/Passey_2011_tacrolimus
   - articles/Pastuszak_2021_testosteroneUndecanoate
   - articles/Patel_2011_fluconazole
