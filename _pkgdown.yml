@@ -6636,6 +6636,8 @@ navbar:
         href: articles/Yan_2026_mirtazapine.html
       - text: "Misoprostol (Vorontsova 2022)"
         href: articles/Vorontsova_2022_misoprostol.html
+      - text: "Mitiglinide (Liu 2017)"
+        href: articles/Liu_2017_mitiglinide.html
       - text: "Mitiperstat (Sunnaker 2026)"
         href: articles/Sunnaker_2026_mitiperstat.html
       - text: "Mitotane (Cazaubon 2019)"
@@ -13392,6 +13394,7 @@ articles:
   - articles/LiricRajlic_2024_mRNA6231
   - articles/Litjens_2023_linezolid_tuberculous_meningitis
   - articles/Liu_2014_ironOxideNanoparticle
+  - articles/Liu_2017_mitiglinide
   - articles/Liu_2018_pneumocystis_qsp
   - articles/Liu_2018_sorafenib
   - articles/Liu_2019_cyclosporine
