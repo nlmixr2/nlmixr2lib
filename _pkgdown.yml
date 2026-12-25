@@ -8722,6 +8722,8 @@ navbar:
         href: articles/Maggs_2026_rifampicin_fusidicAcid.html
       - text: "Rifampicin (Marsot 2017)"
         href: articles/Marsot_2017_rifampicin.html
+      - text: "Rifampicin (Mezochow 2019)"
+        href: articles/Mezochow_2019_rifampicin.html
       - text: "Rifampicin (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Rifampicin (Schipani 2016)"
@@ -13584,6 +13586,7 @@ articles:
   - articles/Mercier_2014_tramadol_tapentadol
   - articles/MerinoBohorquez_2021_piperacillin
   - articles/MethvenJeknic_2026_attrcm
+  - articles/Mezochow_2019_rifampicin
   - articles/Mi_2022_ceftiofur
   - articles/Mi_2023_cefquinome_pbpk
   - articles/Mi_2024_aditoprim
