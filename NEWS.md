@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Katz 2015 xenon inert-gas PBPK ([doi:10.1186/s13618-015-0029-z](https://doi.org/10.1186/s13618-015-0029-z)) -- 70 kg adult human reference physiology (whole-body perfusion-limited PBPK, reparameterisable for pig, rat, mouse and argon).
+- Add Atkinson 2015 phenylephrine oral PK with a direct-effect Emax model of mean arterial pressure ([doi:10.1007/s00228-015-1876-1](https://doi.org/10.1007/s00228-015-1876-1)) -- adults undergoing ophthalmic surgery and healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

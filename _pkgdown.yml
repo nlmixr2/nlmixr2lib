@@ -10156,12 +10156,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Phenobarbital mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
-      - text: "Phenol brooktrout (Kolanczyk 2024)"
-        href: articles/Kolanczyk_2024_phenol.html
-      - text: "Phenol laketrout (Kolanczyk 2024)"
-        href: articles/Kolanczyk_2024_phenol.html
-      - text: "Phenol rainbowtrout (Kolanczyk 2024)"
-        href: articles/Kolanczyk_2024_phenol.html
+      - text: "Phenylephrine (Atkinson 2015)"
+        href: articles/Atkinson_2015_phenylephrine.html
       - text: "Phenytoin (Hennig 2015)"
         href: articles/Hennig_2015_phenytoin.html
       - text: "Phenytoin (Jun 2020)"
@@ -15009,6 +15005,7 @@ articles:
   - articles/Aston_2017_receptor_rebound
   - articles/Astrand_2019_ticagrelor
   - articles/Athanassa_2025_minocycline
+  - articles/Atkinson_2015_phenylephrine
   - articles/Attarwala_2023_mRNA3927
   - articles/Aubry_2023_ceftazidime_avibactam_colistin
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
