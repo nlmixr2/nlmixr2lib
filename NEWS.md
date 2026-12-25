@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Choi 2020 CK41016 eye-drop candidate for dry age-related macular degeneration ([doi:10.3390/molecules25030663](https://doi.org/10.3390/molecules25030663)) -- preclinical two-compartment PK in rats and rabbits after IV and topical eye-drop dosing (seven per-group typical-value models).
+- Add Sugimoto 2020 anti-CD38 IgG4-interferon alpha fusion protein minimal PBPK model with tumor compartment ([doi:10.3390/molecules25030535](https://doi.org/10.3390/molecules25030535)) -- female SCID mice bearing LP-1 human myeloma xenografts.
+
+- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

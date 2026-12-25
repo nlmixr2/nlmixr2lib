@@ -734,8 +734,8 @@ navbar:
         href: articles/Figueroa_2018_antiCD33ADC.html
       - text: "AntiCD33ADC human (Figueroa 2018)"
         href: articles/Figueroa_2018_antiCD33ADC.html
-      - text: "AntiCD45 pbpk (Kletting 2009)"
-        href: articles/Kletting_2009_antiCD45_pbpk.html
+      - text: "AntiCD38 IFNa mouse mpbpk (Sugimoto 2020)"
+        href: articles/Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk.html
       - text: "AntiCD66 pbpk model1 (Kletting 2015)"
         href: articles/Kletting_2015_antiCD66_pbpk.html
       - text: "AntiCD66 pbpk model2 (Kletting 2015)"
@@ -18777,6 +18777,7 @@ articles:
   - articles/Suda_2008_theophylline
   - articles/Sudarsono_2026_ganciclovir_hfim
   - articles/Suetsugu_2021_voriconazole
+  - articles/Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk
   - articles/Sukeishi_2022_remdesivir
   - articles/Suksai_2026_levodopa
   - articles/Sulaiman_2025_meropenem
