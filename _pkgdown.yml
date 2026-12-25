@@ -3190,16 +3190,22 @@ navbar:
         href: articles/Abouelhassan_2025_sulbactam_durlobactam_crrt.html
       - text: "Durvalumab (Abegesah 2025)"
         href: articles/Abegesah_2025_durvalumab.html
+      - text: "Durvalumab (Baverel 2018)"
+        href: articles/Baverel_2018_durvalumab.html
       - text: "Durvalumab (Ogasawara 2020)"
         href: articles/Ogasawara_2020_durvalumab.html
       - text: "Durvalumab (Zhao 2026)"
         href: articles/Zhao_2026_durvalumab.html
       - text: "Durvalumab (deVries 2025)"
         href: articles/deVries_2025_durvalumab.html
+      - text: "Durvalumab empirical (Baverel 2018)"
+        href: articles/Baverel_2018_durvalumab.html
       - text: "Durvalumab pbpk (Proctor 2026)"
         href: articles/Proctor_2026_durvalumab_cachexia.html
       - text: "Durvalumab poppk (Proctor 2026)"
         href: articles/Proctor_2026_durvalumab_cachexia.html
+      - text: "Durvalumab timeinvariant (Baverel 2018)"
+        href: articles/Baverel_2018_durvalumab.html
       - text: "Dutasteride (Gisleskog 1999)"
         href: articles/Gisleskog_1999_dutasteride.html
       - text: "Dutogliptin (Marier 2014)"
@@ -11724,6 +11730,7 @@ articles:
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bausch_2024_cefazolin
   - articles/Baverel_2015_tralokinumab
+  - articles/Baverel_2018_durvalumab
   - articles/Baverel_2019_tremelimumab
   - articles/Bayoumy_2025_thioguanine
   - articles/Beal_2001_iv1cmt_bql
