@@ -1714,6 +1714,11 @@
 # registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
 # written with a placeholder (`rpg0_<sub>`, `lcl_<tissue>_influx`, `kpu<n>`)
 # registers the members the placeholder admits.
+#
+# A `model-family-param` entry holds the mechanism constants that the papers of
+# one model lineage share (`k_t1_act` of the tumour-immunity models). It covers
+# exactly the names it lists: they are no stems, because `k_c` would admit any
+# `k_c_<anything>`, and other papers' names are not compared with them.
 
 # Regex for one heading token with a `<placeholder>`, or NA when the token
 # cannot be read as one. `<n>` and `<k>` stand for an index; any other
@@ -1765,6 +1770,7 @@
   }
   out <- list(
     names = unique(c(vapply(keep, `[[`, character(1), "name"), .nlmixr2libConventionsStatic$residualError)),
+    exact = .namesByType(entries, "model-family-param"),
     pattern = paste0("(", .parameterPlaceholderPatterns(), ")", collapse = "|"),
     aliases = aliases
   )
@@ -1912,10 +1918,10 @@
 }
 
 # TRUE when a fixed-effect name is covered by parameter-names.md: a registered
-# name, a member of a registered family (its stem is registered), or a
-# covariate effect `e_<cov>_<param>`.
+# name, a member of a registered family (its stem is registered), a name of a
+# model lineage, or a covariate effect `e_<cov>_<param>`.
 .isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {
-  if (.isRegisteredStem(name, stems, conv)) {
+  if (name %in% stems$exact || .isRegisteredStem(name, stems, conv)) {
     return(TRUE)
   }
   if (startsWith(name, "e_") && grepl(conv$covEffectPattern, name)) {

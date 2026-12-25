@@ -17,7 +17,7 @@ Each canonical entry is an H3 heading whose first whitespace-separated token (be
 
 ```yaml
 - name: <CANONICAL_NAME>
-  type: log-transformed-pk | bare-pk | paper-named-param | stratum-level
+  type: log-transformed-pk | bare-pk | paper-named-param | model-family-param | stratum-level
   role: <one-sentence description of mechanistic role>
   source_aliases:
     - <ALIAS_NAME> -- used in <model.R>
@@ -31,6 +31,7 @@ The `Type:` field is the routing tag the runtime parser uses to assign the entry
 - `log-transformed-pk` -> `pkParams` (used by `.isPkParam` and the `l<base>` convention check)
 - `bare-pk` -> `pkBareParams` (used by `.isPkBareParam`, the bare-counterpart check, and covariate-effect shared-exponent detection)
 - `paper-named-param` -> `paperNamedParams` (paper-mechanistic parameters that fall outside the standard `ka`/`cl`/`vc` shape but recur across published models)
+- `model-family-param` -> matched exactly (mechanism constants that the papers of one model lineage share, such as `k_t1_act` of the tumour-immunity models; the entry covers the names it lists and never `<name>_<suffix>`)
 - `stratum-level (<stratifier>)` -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
 
 ## Regex constants (kept in R, not migrated)

@@ -85,6 +85,7 @@
   "count",
   "metabolite-suffix",
   "paper-named-param",
+  "model-family-param",
   "log-transformed-pk",
   "bare-pk",
   "stratum-level"
