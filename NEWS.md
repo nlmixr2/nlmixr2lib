@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brown 2017 sofosbuvir + ledipasvir HCV-replicon drug-interaction model ([doi:10.1038/s41598-017-15007-2](https://doi.org/10.1038/s41598-017-15007-2)) -- in vitro genotype 1b HCV replicon (2209-23 cell line, BelloCell system).
+- Add Vinnard 2017 pyrazinamide ([doi:10.1371/journal.pone.0187624](https://doi.org/10.1371/journal.pone.0187624)) -- HIV/tuberculosis co-infected adults in Botswana.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
