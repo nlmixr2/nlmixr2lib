@@ -10004,10 +10004,16 @@ navbar:
         href: articles/ChandralayamAyyappaMenon_2026_isb2001.html
       - text: "Teclistamab qsp (Gevertz 2025)"
         href: articles/Gevertz_2025_teclistamab.html
+      - text: "Tecovirimat combined fda (FDA 2022)"
+        href: articles/FDA_2022_tecovirimat.html
+      - text: "Tecovirimat combined sponsor (FDA 2022)"
+        href: articles/FDA_2022_tecovirimat.html
       - text: "Tecovirimat cyno (Leeds 2013)"
         href: articles/Leeds_2013_tecovirimat.html
       - text: "Tecovirimat human (Leeds 2013)"
         href: articles/Leeds_2013_tecovirimat.html
+      - text: "Tecovirimat iv (FDA 2022)"
+        href: articles/FDA_2022_tecovirimat.html
       - text: "Tedatioxetine (Frederiksen 2021)"
         href: articles/Frederiksen_2021_tedatioxetine.html
       - text: "Tedizolid (Li 2021)"
@@ -12349,6 +12355,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2022_tecovirimat
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
