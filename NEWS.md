@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Velpandian 2025 4-hydroxyisoleucine ([doi:10.4103/ijp.ijp_736_23](https://doi.org/10.4103/ijp.ijp_736_23)) -- healthy adult volunteers given oral fenugreek seed extract.
+- Add Jusko 2025 dexamethasone (human, rabbit) and betamethasone (rat) efflux from loaded erythrocytes ([doi:10.1007/s11095-025-03913-4](https://doi.org/10.1007/s11095-025-03913-4)) -- three-fraction fractional-input two-compartment models fit to digitised mean IV profiles.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
