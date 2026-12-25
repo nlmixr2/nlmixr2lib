@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gow 2015 fulranumab (AMG 403) ([doi:10.1186/s13075-015-0797-9](https://doi.org/10.1186/s13075-015-0797-9)) -- healthy volunteers and adults with knee osteoarthritis.
+- Add Denti 2015 isoniazid, pyrazinamide and ethambutol ([doi:10.1371/journal.pone.0141002](https://doi.org/10.1371/journal.pone.0141002)) -- Tanzanian adults with newly diagnosed pulmonary tuberculosis, with or without HIV.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
