@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Netterberg 2020 atezolizumab PK, IL-18, tumor-size and overall-survival models across four censoring strategies ([doi:10.1002/psp4.12489](https://doi.org/10.1002/psp4.12489)) -- adults with relapsed or refractory non-small cell lung cancer.
+- Add Benitez-Cano 2020 continuous-infusion meropenem plasma and epithelial lining fluid (ELF) population PK model ([doi:10.1186/s13054-020-2763-4](https://doi.org/10.1186/s13054-020-2763-4)) -- critically ill adults with nosocomial pneumonia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
