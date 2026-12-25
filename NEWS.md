@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yamazaki 2010 nicotine and cotinine simplified PBPK ([doi:10.3390/ijerph7093406](https://doi.org/10.3390/ijerph7093406)) -- rat (Sprague-Dawley) and a scaled-up human model for tobacco-smoke biomonitoring.
+- Add Satterwhite 2010 teriparatide PK and serum-calcium PK/PD ([doi:10.1007/s00223-010-9424-6](https://doi.org/10.1007/s00223-010-9424-6)) -- postmenopausal women with osteoporosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
