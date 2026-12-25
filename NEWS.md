@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Barbosa 2009 propofol BIS sigmoid Emax models, on-pump (CPB) and off-pump (OPCAB) coronary surgery ([doi:10.1590/S1807-59322009000300012](https://doi.org/10.1590/S1807-59322009000300012)) -- adults having coronary artery bypass graft surgery.
+- Add Chakraborty 2009 daptomycin 2 min iv injection vs 30 min iv infusion ([doi:10.1093/jac/dkp155](https://doi.org/10.1093/jac/dkp155)) -- healthy adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

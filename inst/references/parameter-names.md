@@ -196,6 +196,7 @@ Level vocabulary per stratifier:
 | ADA status | `ada_pos`, `ada_neg` | entries below (`ADA_POS` = 1 / 0) |
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
 | route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| IV administration mode | `ivpush`, `ivinf` | entry below (`REGIMEN_IVPUSH` = 1 / 0) |
 | tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
 | study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
 | comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | covariate-columns.md |
@@ -362,6 +363,13 @@ rather than names awaiting a ruling.
 - **Source aliases:** "subcutaneous and intranasal Ka" (Cloesmeijer 2026 Table 3).
 - **Example models:** `Cloesmeijer_2026_desmopressin.R` (`lka_iv` / `lka_extravascular`: one desmopressin-triggered FVIII release rate for IV and one shared by SC and intranasal doses).
 - **Notes:** Spelled out, matching the register's own word for non-IV dosing. Not `sc`: `lka_sc` already means a genuinely subcutaneous rate in other models, so reusing it for a pooled value would give it two meanings.
+
+### ivpush, ivinf (**intravenous administration-mode stratum levels**)
+- **Type:** stratum-level (IV administration mode)
+- **Role:** Subgroup of a parameter estimated separately for a short intravenous injection (push, `ivpush`, `REGIMEN_IVPUSH` = 1) and for an intravenous infusion (`ivinf`, `REGIMEN_IVPUSH` = 0) of the same drug.
+- **Source aliases:** `injection` / `infusion`; `D1 (injection)` / `D1 (infusion)`.
+- **Example models:** `Chakraborty_2009_daptomycin.R` and `Chakraborty_2009_daptomycin_renal.R` (`ld1_ivpush` / `ld1_ivinf`, `etalvc_ivpush` / `etalvc_ivinf`).
+- **Notes:** Both modes are intravenous, so these are not route levels (`iv`); `ivinf` is not the continuous infusion of `REGIMEN_CONTINF`.
 
 ### nsclc_nonsquam (**non-squamous NSCLC tumour-type stratum level**)
 - **Type:** stratum-level (tumour)
