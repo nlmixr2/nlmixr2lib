@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Balevic 2019 hydroxychloroquine ([doi:10.1007/s40262-018-0712-z](https://doi.org/10.1007/s40262-018-0712-z)) -- pregnant and postpartum women with rheumatic diseases.
+- Add Byun 2019 ADC payload bystander-killing QSP and Erlang-delay TGI models ([doi:10.1186/s12885-019-5336-7](https://doi.org/10.1186/s12885-019-5336-7)) -- theoretical in vitro heterogeneous Ag+/Ag- tumor cells.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
