@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benzine 2017 elbasvir, sofosbuvir, and Compound 23 intracellular HCV replication QSP models for genotype 1a strains H77D and H77S.3 ([doi:10.1371/journal.ppat.1006343](https://doi.org/10.1371/journal.ppat.1006343)) -- in vitro Huh7.5 human hepatoma cells.
+- Add Zeng 2017 marbofloxacin PK/PD ([doi:10.1186/s12917-017-1099-z](https://doi.org/10.1186/s12917-017-1099-z)) -- castrated piglets with subcutaneous tissue-cage Pasteurella multocida infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
