@@ -9680,6 +9680,12 @@ navbar:
         href: articles/Wilson_2015_sunitinib_irinotecan_mouse.html
       - text: "Sunitinib multistate (Liu 2026)"
         href: articles/Liu_2026_sunitinib.html
+      - text: "Sunitinib pr 1l (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib pr 2l (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib pr all (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
       - text: "Sunitinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Sunitinib su12662 (Khosravan 2021)"
@@ -9690,6 +9696,14 @@ navbar:
         href: articles/Wang_2021_sunitinib.html
       - text: "Sunitinib svegfr3 os (Hansson 2013)"
         href: articles/Hansson_2013_sunitinib_svegfr3_os.html
+      - text: "Sunitinib ttpd base (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib ttpd emax (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib ttpd linear (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib tumor (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
       - text: "Sunitinib vegfr qsp (Zhang 2014)"
         href: articles/Zhang_2014_sunitinib_vegfr_qsp.html
       - text: "Sutimlimab (Bartko 2018)"
@@ -12349,6 +12363,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2007_sunitinib_mrcc_exposure_response
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
