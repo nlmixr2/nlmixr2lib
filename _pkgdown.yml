@@ -9412,6 +9412,10 @@ navbar:
         href: articles/Cao_2013_siltuximab.html
       - text: "Siltuximab (Nikanjam 2019)"
         href: articles/Nikanjam_2019_siltuximab.html
+      - text: "SilverNanoparticle34nm pbpk (Yang 2019)"
+        href: articles/Yang_2019_silverNanoparticles.html
+      - text: "SilverNanoparticle60nm pbpk (Yang 2019)"
+        href: articles/Yang_2019_silverNanoparticles.html
       - text: "Simnotrelvir (Yao 2025)"
         href: articles/Yao_2025_simnotrelvir.html
       - text: "Simnotrelvir healthy (Yao 2025)"
@@ -14963,6 +14967,7 @@ articles:
   - articles/Yang_2016_methylphenidate_pbpk
   - articles/Yang_2017_buagafuran
   - articles/Yang_2017_remifentanil
+  - articles/Yang_2019_silverNanoparticles
   - articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk
   - articles/Yang_2021_cemiplimab
   - articles/Yang_2021_metformin_ddi_pbpk
