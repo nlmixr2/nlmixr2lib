@@ -11250,6 +11250,10 @@ navbar:
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
         href: articles/Qi_2024_vosoritide.html
+      - text: "Vosoritide reviewer (FDA 2023)"
+        href: articles/FDA_2023_vosoritide.html
+      - text: "Vosoritide sponsor (FDA 2023)"
+        href: articles/FDA_2023_vosoritide.html
       - text: "Voxelotor (Savic 2022)"
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2023_vosoritide
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
