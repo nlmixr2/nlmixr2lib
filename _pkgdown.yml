@@ -3646,6 +3646,8 @@ navbar:
         href: articles/vanHasselt_2013_eribulin.html
       - text: "Eribulin (vanHasselt 2015)"
         href: articles/vanHasselt_2015_eribulin.html
+      - text: "Erlotinib (JansenStorbacka 2026)"
+        href: articles/JansenStorbacka_2026_erlotinib.html
       - text: "Erlotinib (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Erlotinib (Takeda 2020)"
@@ -12860,6 +12862,7 @@ articles:
   - articles/Jang_2021_oxcarbazepine
   - articles/Jang_2023_zaltoprofen
   - articles/Jang_2025_lacosamide
+  - articles/JansenStorbacka_2026_erlotinib
   - articles/Jansen_2023_itraconazole
   - articles/Janssen_2017_cabazitaxel_phenotyping
   - articles/Janssen_2023_pregnancy_cytotoxics
