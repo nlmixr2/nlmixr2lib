@@ -59,6 +59,31 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     "phage_admin",
     "phage_lytic"
   )
+  paper_specific_parameters <- c(
+    "ikm",
+    "iota_m",
+    "lburst",
+    "ldm",
+    "lecl",
+    "leps_n",
+    "lfcb",
+    "lfcm",
+    "lfcn",
+    "lfcp",
+    "lkdn",
+    "lke_c",
+    "lknm",
+    "lknnb",
+    "lknnm",
+    "lm50",
+    "lma0",
+    "lmb0",
+    "lnb0",
+    "lnl0",
+    "lomega_p",
+    "lpsi_n",
+    "w_r"
+  )
 
   compartmentData <- list(
     clodronate = list(

@@ -48,6 +48,12 @@ Bhagunde_2026_lecanemab_cdrsb <- function() {
   # which carries the same amyloid sub-model as a fixed driver) and the
   # CDR-SB disease-progression state.
   paper_specific_compartments <- c("plaque", "cdrsb")
+  paper_specific_parameters <- c(
+    "amfloor",
+    "ir_amyloid",
+    "ir_nonamyloid",
+    "lpet_brk"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 

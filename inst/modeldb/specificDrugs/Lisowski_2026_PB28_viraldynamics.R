@@ -64,6 +64,15 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lomega0",
+    "ltauI",
+    "ltauL",
+    "nlat",
+    "omega_d",
+    "omega_t"
+  )
+
   compartmentData <- list(
     target = list(
       analyte = "susceptible (uninfected) A549-ACE2 cells, proportion of the initial count",

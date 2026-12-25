@@ -14,6 +14,14 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     "cycling_cells_resistant",
     "quiescent_cells_resistant"
   )
+  paper_specific_parameters <- c(
+    "kqp",
+    "lsp2",
+    "lsq",
+    "lsq2",
+    "rind",
+    "tshift"
+  )
 
   units <- list(
     time = "day",

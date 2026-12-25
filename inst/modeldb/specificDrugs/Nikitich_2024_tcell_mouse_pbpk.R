@@ -56,6 +56,31 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     "tex_del_ln",
     "tex_del_regln"
   )
+  paper_specific_parameters <- c(
+    "fccr7",
+    "fccr7_ex",
+    "lkapo",
+    "lkdel3",
+    "lkdel4",
+    "lmu12",
+    "lmu12ex",
+    "lmu13",
+    "lmu13ex",
+    "lmu14",
+    "lmu15",
+    "lmu15ex",
+    "lmu16",
+    "lmu16ex",
+    "lmu21",
+    "lmu25",
+    "lmu31",
+    "lmu41",
+    "lmu45",
+    "lmu51",
+    "lmu65",
+    "lv_regln",
+    "lvinf_thymus"
+  )
 
   # Exogenous T cells are given as an intravenous bolus into blood; the
   # endogenous states are not dosed.

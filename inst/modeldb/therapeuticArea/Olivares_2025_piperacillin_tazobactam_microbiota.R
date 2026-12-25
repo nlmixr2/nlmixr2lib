@@ -42,6 +42,12 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     "charcoal",
     "SI"
   )
+  paper_specific_parameters <- c(
+    "lkad_taz",
+    "lkct_taz",
+    "lke_taz",
+    "lkt_taz"
+  )
 
   compartmentData <- list(
     central = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),

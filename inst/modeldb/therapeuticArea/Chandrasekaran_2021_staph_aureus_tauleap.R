@@ -13,6 +13,14 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
   # The two bacterial states have no canonical compartment analogue; mrg1..mrg6 hold the
   # MRG32k3a generator and kseg the output-segment counter.
   paper_specific_compartments <- c("unadjusted", "adjusted", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kseg")
+  paper_specific_parameters <- c(
+    "dt_seg",
+    "ied",
+    "int32_counts",
+    "kcoop",
+    "ncrit"
+  )
+
   dosing <- "unadjusted"
 
   units <- list(

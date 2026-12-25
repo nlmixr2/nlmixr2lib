@@ -35,6 +35,12 @@ Eissing_2027_finerenone_potassium <- function() {
     concentration = "mmol/L (serum potassium; the exposure driver AUCss is in mg*h/L)"
   )
 
+  paper_specific_parameters <- c(
+    "jap_resvar_pct",
+    "tslope_active",
+    "tslope_placebo"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "finerenone", units = "mg", specimen = "administration site", verified = TRUE),
     serum_k = list(analyte = "potassium", units = "mmol/L", specimen = "serum", verified = TRUE)

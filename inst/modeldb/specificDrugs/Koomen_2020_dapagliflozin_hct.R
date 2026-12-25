@@ -65,6 +65,11 @@ Koomen_2020_dapagliflozin_hct <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "alpha_drug",
+    "power_drug"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 7005L,

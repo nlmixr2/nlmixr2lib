@@ -25,6 +25,11 @@ Stoddard_2023_mrna1273_nab <- function() {
   # The antibody state carries a titer, not a drug amount; no canonical
   # compartment name exists for a vaccine-induced antibody titer.
   paper_specific_compartments <- c("antibody")
+  paper_specific_parameters <- c(
+    "conv_titer",
+    "fold_evasion",
+    "sd_log10_titer"
+  )
 
   compartmentData <- list(
     antibody = list(

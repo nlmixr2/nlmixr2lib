@@ -33,6 +33,8 @@ Upadhyay_2021_midazolam <- function() {
     concentration = "probability (the outputs `sur` and `sur_drop` are survival probabilities, not drug concentrations)"
   )
 
+  paper_specific_parameters <- c("lhaz_drop")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of undersedation requiring restart of unblinded midazolam",

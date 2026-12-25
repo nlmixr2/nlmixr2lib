@@ -31,6 +31,11 @@ Buet_2026_desmopressin <- function() {
   # mechanistic turnover states, not canonical PK compartments; declared here
   # the same way Bauer_2023_vwfFviii_humateP declares its `fviii` pool.
   paper_specific_compartments <- c("pool", "vwf", "fviii")
+  paper_specific_parameters <- c(
+    "alpha_fviii",
+    "fconst_fviii",
+    "fconst_vwf"
+  )
 
   # Internal concentration units: DDAVP in ng/mL (dose in ug / volume in L),
   # VWF:Ag and FVIII:C in IU/mL (the scale of the reported Table 2 estimates,

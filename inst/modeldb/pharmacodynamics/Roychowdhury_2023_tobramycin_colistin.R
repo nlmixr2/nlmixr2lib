@@ -18,6 +18,12 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     "damaged_col1",
     "dead"
   )
+  paper_specific_parameters <- c(
+    "alpha_col",
+    "alpha_tob",
+    "betadiff_col",
+    "betadiff_tob"
+  )
 
   compartmentData <- list(
     viable = list(

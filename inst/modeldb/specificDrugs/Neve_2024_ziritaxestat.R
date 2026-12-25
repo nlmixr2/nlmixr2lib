@@ -79,6 +79,8 @@ Neve_2024_ziritaxestat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("edrug_ziritaxestat")
+
   population <- list(
     species = "human",
     n_subjects = 33L,

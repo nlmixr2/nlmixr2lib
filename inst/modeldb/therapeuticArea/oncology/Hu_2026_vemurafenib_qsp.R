@@ -58,6 +58,12 @@ Hu_2026_vemurafenib_qsp <- function() {
     "mTOR_p",
     "cell"
   )
+  paper_specific_parameters <- c(
+    "BRAF_I",
+    "Q_vem",
+    "Vp_vem",
+    "kcl_vem"
+  )
 
   compartmentData <- list(
     depot = list(

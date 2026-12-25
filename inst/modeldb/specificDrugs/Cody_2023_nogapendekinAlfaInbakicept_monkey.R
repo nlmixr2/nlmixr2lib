@@ -48,6 +48,27 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     "reg1",
     "reg2"
   )
+  paper_specific_parameters <- c(
+    "lcd8_0_study1",
+    "lcd8_0_study2",
+    "lfsiv_study1",
+    "lfsiv_study2",
+    "lkdelay_reg",
+    "lkexp_n803",
+    "lkprolif",
+    "lkprolif_act",
+    "lkrev_n",
+    "lkrev_s",
+    "lphi_reg",
+    "lratio_reg",
+    "lstim_n",
+    "lstim_s",
+    "lt50_sum",
+    "lv50_n",
+    "lv50_s",
+    "lvirus0_study1",
+    "lvirus0_study2"
+  )
 
   # Subcutaneous doses go into depot; intravenous doses (S4 Fig) go into
   # central in the same vd/F-scaled pmol/kg units.

@@ -34,6 +34,11 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
   vignette <- "Nguyen_2023_tecovirimat_mpox"
 
   paper_specific_compartments <- c("eclipse", "virus_ni", "virus_inoculum")
+  paper_specific_parameters <- c(
+    "lcinoc",
+    "lpt0",
+    "vinoc0"
+  )
 
   units <- list(
     time = "day",

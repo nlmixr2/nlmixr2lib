@@ -56,6 +56,12 @@ Hu_2026_trametinib_qsp <- function() {
     "mTOR_p",
     "cell"
   )
+  paper_specific_parameters <- c(
+    "BRAF_II",
+    "Q_tra",
+    "Vp_tra",
+    "kcl_tra"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "trametinib (gut depot)", units = "nmol", specimen = "administration site", verified = TRUE),

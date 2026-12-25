@@ -17,6 +17,19 @@ Iyaniwura_2025_vebicorvir <- function() {
   # per mL of liver-equivalent volume) and serum HBV RNA particles are states
   # of this multiscale HBV model that no other library model carries.
   paper_specific_compartments <- c("pgrna", "rcdna", "hbv_rna")
+  paper_specific_parameters <- c(
+    "lalt0",
+    "lalt_ue",
+    "lk_wash",
+    "llambda_target",
+    "logiteps_100mg",
+    "logiteps_200mg",
+    "logiteps_300mg",
+    "lpi_rt",
+    "lrho_sec",
+    "mu_intra",
+    "ttreat"
+  )
 
   covariateData <- list(
     HBEAG_POS = list(

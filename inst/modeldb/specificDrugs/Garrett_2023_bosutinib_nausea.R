@@ -57,6 +57,12 @@ Garrett_2023_bosutinib_nausea <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "nausea_cut1",
+    "nausea_cut2",
+    "nausea_cut3"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 574L,

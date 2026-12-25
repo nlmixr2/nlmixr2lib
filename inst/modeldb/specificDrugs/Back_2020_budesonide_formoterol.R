@@ -38,6 +38,11 @@ Back_2020_budesonide_formoterol <- function() {
     "depot_oral_formoterol"
   )
 
+  paper_specific_parameters <- c(
+    "e_eosinophil_cationic_protein_sputum_asthma_control_test",
+    "lic50_eosinophil_cationic_protein_sputum"
+  )
+
   compartmentData <- list(
     depot_lung_budesonide = list(
       analyte = "budesonide",

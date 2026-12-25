@@ -29,6 +29,17 @@ Milani_2024_midazolam_invitro <- function() {
     "basolateral_1ohm",
     "liver_mps_1ohm"
   )
+  paper_specific_parameters <- c(
+    "lkev_apical",
+    "lkev_liver",
+    "lncell_ent",
+    "lncell_hep",
+    "lpapp",
+    "lpapp_1ohm",
+    "nperm",
+    "vcell_ent",
+    "vcell_hep"
+  )
 
   compartmentData <- list(
     apical = list(analyte = "midazolam", units = "pmol", specimen = "not applicable", verified = TRUE),

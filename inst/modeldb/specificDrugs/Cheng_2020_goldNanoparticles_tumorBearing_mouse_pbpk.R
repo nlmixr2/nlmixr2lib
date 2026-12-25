@@ -36,6 +36,7 @@ Cheng_2020_goldNanoparticles_tumorBearing_mouse_pbpk <- function() {
   # accumulator rather than a distribution compartment (same role as the
   # canonical `urine` state). Precedent: Kutumova_2024_albuminNanoparticles_mouse_pbpk.R.
   paper_specific_compartments <- c("bile")
+  paper_specific_parameters <- c("kp_tumor")
 
   covariateData <- list(
     WT = list(

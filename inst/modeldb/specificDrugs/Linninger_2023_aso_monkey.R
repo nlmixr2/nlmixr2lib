@@ -28,6 +28,27 @@ Linninger_2023_aso_monkey <- function() {
   units <- list(time = "min", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot", "infusate_volume")
 
+  paper_specific_parameters <- c(
+    "U12",
+    "U13",
+    "U15",
+    "U25",
+    "U34",
+    "U45",
+    "U56",
+    "beta12",
+    "beta15",
+    "beta25",
+    "beta34",
+    "beta45",
+    "beta56",
+    "hw_psf",
+    "phi_cerb",
+    "phi_hipp",
+    "phi_pons",
+    "x_inj"
+  )
+
   compartmentData <- list(
     brain_csf_sas_spinal_slab1 = list(analyte = "ASO", units = "mg", specimen = "CSF", verified = TRUE),
     brain_csf_sas_spinal_slab2 = list(analyte = "ASO", units = "mg", specimen = "CSF", verified = TRUE),

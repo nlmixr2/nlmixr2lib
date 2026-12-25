@@ -62,6 +62,31 @@ Cheeti_2013_oncology_physiology <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "age_scale_f",
+    "age_scale_m",
+    "age_shape_f",
+    "age_shape_m",
+    "agp_mean_f",
+    "agp_mean_m",
+    "hsa_a_f",
+    "hsa_a_m",
+    "hsa_b_f",
+    "hsa_b_m",
+    "hsa_y0_f",
+    "hsa_y0_m",
+    "ht_a_f",
+    "ht_a_m",
+    "ht_b_f",
+    "ht_b_m",
+    "ht_y0_f",
+    "ht_y0_m",
+    "wt_a_f",
+    "wt_a_m",
+    "wt_x0_f",
+    "wt_x0_m"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 2597L,

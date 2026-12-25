@@ -40,6 +40,8 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
   )
   dosing <- c("depot_drugx1", "depot_drugx2")
 
+  paper_specific_parameters <- c("gamma_bliss")
+
   compartmentData <- list(
     depot_drugx1 = list(
       analyte = "hypothetical compound 1",

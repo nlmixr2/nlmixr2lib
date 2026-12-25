@@ -71,6 +71,17 @@ DeVito_2026_synb1618_qsp <- function() {
     "probiotic_co2",
     "probiotic_co3"
   )
+  paper_specific_parameters <- c(
+    "c_phe_blood",
+    "ci_max",
+    "ju_ap_max",
+    "ju_bl_max",
+    "km_ap",
+    "km_bl",
+    "km_ci",
+    "km_pal",
+    "vol_stomach"
+  )
 
   compartmentData <- list(
     phe_stomach = list(analyte = "phenylalanine", units = "umol", specimen = "administration site", verified = TRUE),

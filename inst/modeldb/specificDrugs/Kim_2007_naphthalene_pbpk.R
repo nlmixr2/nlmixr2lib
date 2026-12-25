@@ -145,6 +145,19 @@ Kim_2007_naphthalene_pbpk <- function() {
     "a_exhaled",
     "a_metab"
   )
+  paper_specific_parameters <- c(
+    "area_exp",
+    "conc_air",
+    "dermdose",
+    "exp_dur",
+    "exp_start",
+    "ffat",
+    "kuptake",
+    "perm_ve",
+    "surfa_coef",
+    "td_ve",
+    "v_blood_coef"
+  )
 
   population <- list(
     species = "human",

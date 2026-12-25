@@ -42,6 +42,11 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "cprot",
+    "v_bile"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "leflunomide", units = "mg", specimen = "administration site", verified = TRUE),
     portal = list(analyte = "leflunomide", units = "mg", specimen = "whole blood", verified = TRUE),

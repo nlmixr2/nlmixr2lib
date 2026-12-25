@@ -71,6 +71,12 @@ Cha_2025_phage_invitro_qsp <- function() {
     "BP100", "BF100", "BP101", "BF101", "BP110", "BF110", "BP111", "BF111",
     "PA", "PB", "PC"
   )
+  paper_specific_parameters <- c(
+    "lburst_MPA",
+    "lburst_PPA",
+    "lburst_PPB",
+    "lkDP"
+  )
 
   # Phages are given as dosing events into their titre compartments; the
   # bacterial subpopulations self-initialise from B0 and the genotype

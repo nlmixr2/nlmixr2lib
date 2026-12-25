@@ -51,6 +51,28 @@ Levitt_2002_propranolol_pbpk <- function() {
   # the observable being venous plasma = c_venous / rblpl. verified = FALSE
   # means the matrix label is inferred from the model structure, not an
   # explicit per-state annotation in the source.
+  paper_specific_parameters <- c(
+    "fperkg_adipose",
+    "fperkg_bone",
+    "fperkg_brain",
+    "fperkg_heart",
+    "fperkg_intestine",
+    "fperkg_kidney",
+    "fperkg_liver",
+    "fperkg_muscle",
+    "fperkg_other",
+    "fperkg_skin",
+    "ltclr",
+    "v_adipose_ref",
+    "v_bone_ref",
+    "v_heart_ref",
+    "v_intestine_ref",
+    "v_kidney_ref",
+    "v_lung_ref",
+    "v_muscle_ref",
+    "v_skin_ref"
+  )
+
   compartmentData <- list(
     liver = list(analyte = "propranolol", units = "mg", specimen = "tissue", verified = FALSE),
     intestine = list(analyte = "propranolol", units = "mg", specimen = "tissue", verified = FALSE),

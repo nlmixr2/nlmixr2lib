@@ -33,6 +33,15 @@ Kletting_2009_antiCD45_pbpk <- function() {
 
   paper_specific_compartment_pattern <- "^(ab|agab|ex|metap|metaex1|metaex2|cleared)_"
 
+  paper_specific_parameters <- c(
+    "ag0Lymph",
+    "ag0Marrow",
+    "ag0Plasma",
+    "fFlowLymph",
+    "fFlowMarrow",
+    "fVolLymph"
+  )
+
   compartmentData <- list(
     ab_plasma_unlab = list(
       analyte = "anti-CD45 antibody (YAML568)",

@@ -39,6 +39,11 @@ Jauslin_2007_glucose_insulin <- function() {
     "glucose_effect",
     "insulin_effect"
   )
+  paper_specific_parameters <- c(
+    "lgscale",
+    "liscale",
+    "rese"
+  )
 
   compartmentData <- list(
     glucose_depot = list(

@@ -43,6 +43,12 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     "charcoal",
     "SI"
   )
+  paper_specific_parameters <- c(
+    "kad_avi",
+    "lkct_avi",
+    "lke_avi",
+    "lkt_avi"
+  )
 
   compartmentData <- list(
     central = list(analyte = "ceftazidime", units = "mg", specimen = "plasma", verified = TRUE),

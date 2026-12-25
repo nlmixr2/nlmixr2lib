@@ -57,6 +57,21 @@ Moein_2023_ulcerativeColitis_mms <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "actmax_irt",
+    "actmax_pga",
+    "lsd_endo",
+    "lsd_pga",
+    "lsd_rb",
+    "lsd_sf",
+    "pmax_irt",
+    "pmax_pga",
+    "probitbase_endo",
+    "probitbase_pga",
+    "probitbase_rb",
+    "probitbase_sf"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 1390L,

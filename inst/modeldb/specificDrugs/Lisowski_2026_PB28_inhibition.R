@@ -49,6 +49,11 @@ Lisowski_2026_PB28_inhibition <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvbot",
+    "lvtop"
+  )
+
   population <- list(
     species = "in vitro (A549-ACE2 cells)",
     n_subjects = NA_integer_,

@@ -72,6 +72,10 @@ Cha_2025_phage_clinical_qsp <- function() {
     "BP00", "BF00", "BP01", "BF01", "BP10", "BF10", "BP11", "BF11",
     "PA", "PB"
   )
+  paper_specific_parameters <- c(
+    "OD_baseline",
+    "lerr1"
+  )
 
   dosing <- c("PA", "PB")
 

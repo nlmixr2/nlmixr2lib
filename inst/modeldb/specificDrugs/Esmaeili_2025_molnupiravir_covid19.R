@@ -48,6 +48,17 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "virus",
     "virus_mut"
   )
+  paper_specific_parameters <- c(
+    "Vzero",
+    "lklp",
+    "lkpl1",
+    "log10paf",
+    "log10phi",
+    "log10pi",
+    "log10rho",
+    "lvol",
+    "molmass"
+  )
 
   units <- list(
     time = "day",

@@ -39,6 +39,21 @@ Phan_2026_azd5582_qsp <- function() {
     "infected",
     "virus"
   )
+  paper_specific_parameters <- c(
+    "a_react",
+    "alphapop",
+    "bzetan803",
+    "bzetarhmab",
+    "deltai",
+    "dlatent",
+    "epsApop",
+    "gammapop",
+    "kelz",
+    "l0init",
+    "omegarpop",
+    "pprod10",
+    "zeta10pop"
+  )
 
   units <- list(
     time = "day",

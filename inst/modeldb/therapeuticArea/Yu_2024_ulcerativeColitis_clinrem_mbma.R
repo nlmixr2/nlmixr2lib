@@ -180,6 +180,11 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkdrug_filgotinib",
+    "lkdrug_ozanimod"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 15585L,

@@ -40,6 +40,8 @@ Konishi_2026_ustekinumab_pasicfb_w12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pasicfb_int")
+
   population <- list(
     species = "human",
     n_subjects = 581L,

@@ -38,6 +38,24 @@ Gu_2022_alteplase_qsp <- function() {
     "pai1",
     "nv_empty"
   )
+  paper_specific_parameters <- c(
+    "bl_ap",
+    "bl_fbg",
+    "bl_mg",
+    "bl_pai",
+    "bl_plg",
+    "bl_pls",
+    "bl_tpa",
+    "k_mg",
+    "k_pai",
+    "kleak",
+    "km_fbg",
+    "km_plg",
+    "koff_ap",
+    "kon_ap",
+    "mw_tpa",
+    "vrel"
+  )
 
   units <- list(time = "min", dosing = "mg", concentration = "uM")
 

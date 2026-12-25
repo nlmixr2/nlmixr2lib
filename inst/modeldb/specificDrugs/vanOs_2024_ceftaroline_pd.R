@@ -27,6 +27,10 @@ vanOs_2024_ceftaroline_pd <- function() {
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
 
   paper_specific_compartments <- c("drug", "resistance", "bacteria")
+  paper_specific_parameters <- c(
+    "armax",
+    "kar"
+  )
 
   compartmentData <- list(
     drug = list(analyte = "ceftaroline", units = "mg/L", specimen = "culture medium", verified = TRUE),

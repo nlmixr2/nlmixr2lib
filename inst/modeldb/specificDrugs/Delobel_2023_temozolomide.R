@@ -43,6 +43,11 @@ Delobel_2023_temozolomide <- function() {
     "tumor_persister",
     "tumor_resistant"
   )
+  paper_specific_parameters <- c(
+    "e_switch",
+    "lrho1",
+    "lrho2"
+  )
 
   compartmentData <- list(
     depot_kpd = list(

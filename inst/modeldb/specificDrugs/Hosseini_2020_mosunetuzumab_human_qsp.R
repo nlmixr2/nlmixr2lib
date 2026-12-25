@@ -77,6 +77,13 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     "b_tumor",
     "il6_tumor"
   )
+  paper_specific_parameters <- c(
+    "k_b_tum_prolif",
+    "kbp_tumor",
+    "kp_drug_tumor",
+    "ktrp_tumor",
+    "tumor_on"
+  )
 
   units <- list(time = "day", dosing = "ug/kg", concentration = "ug/mL")
 

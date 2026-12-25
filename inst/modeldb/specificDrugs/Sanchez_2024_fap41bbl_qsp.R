@@ -134,6 +134,17 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     "fap",
     "r41bb"
   )
+  paper_specific_parameters <- c(
+    "emin_eff",
+    "fap_per_fibroblast",
+    "fap_pos_area",
+    "four1bb_per_tcell",
+    "kain",
+    "kon_41bb",
+    "kon_fap",
+    "prop_fibroblasts",
+    "tumor_volume_l"
+  )
 
   dosing <- "central"
 

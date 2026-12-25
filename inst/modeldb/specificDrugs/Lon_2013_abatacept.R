@@ -45,6 +45,10 @@ Lon_2013_abatacept <- function() {
   # Lon 2013 Eq. 5 carried as an ODE state; it is a latent bookkeeping
   # state, not a biological matrix.
   paper_specific_compartments <- c("kprod")
+  paper_specific_parameters <- c(
+    "lr_paw_area",
+    "ltonset"
+  )
 
   covariateData <- list(
     WT = list(

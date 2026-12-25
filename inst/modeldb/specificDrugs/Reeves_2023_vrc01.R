@@ -60,6 +60,16 @@ Reeves_2023_vrc01 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "b_pi_ic80",
+    "ldelta_s",
+    "lnpow",
+    "log10_beta",
+    "log10_ic80_ref",
+    "log10_pi",
+    "log10_rho"
+  )
+
   compartmentData <- list(
     central = list(analyte = "vrc01", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "vrc01", units = "mg", specimen = "tissue", verified = TRUE),

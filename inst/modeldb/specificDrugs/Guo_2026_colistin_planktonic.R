@@ -30,6 +30,7 @@ Guo_2026_colistin_planktonic <- function() {
   # In vitro assay states for unbound colistin in broth (Cdrug_exp) and
   # colistin reversibly bound to the polystyrene microwell plate (Cbind).
   paper_specific_compartments <- c("cdrug", "cdrug_bound")
+  paper_specific_parameters <- c("power_s")
 
   compartmentData <- list(
     cdrug = list(

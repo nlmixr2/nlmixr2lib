@@ -69,6 +69,24 @@ Hartung_2025_aluminium_pbpk <- function() {
     "brain",
     "other"
   )
+  paper_specific_parameters <- c(
+    "lGFRH",
+    "lGFRR",
+    "lKlsk",
+    "lKmus",
+    "lKrob",
+    "lTk0",
+    "lTk0_im_AH",
+    "lTk0_im_AP",
+    "lTk0_sc_AH",
+    "lTk0_sc_AHsitu",
+    "lgut2blo",
+    "lkCit2Mix",
+    "logitFbio",
+    "logitIbra",
+    "logitIlsk",
+    "logitImus"
+  )
 
   # Compartments that receive doses (set via the event-table cmt column):
   # blood_mix (i.v. Al chloride / parenteral nutrition), blood_cit (i.v. Al

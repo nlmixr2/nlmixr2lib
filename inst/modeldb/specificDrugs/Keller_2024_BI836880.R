@@ -74,6 +74,11 @@ Keller_2024_BI836880 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "sd_ratio_q",
+    "sd_ratio_vp"
+  )
+
   compartmentData <- list(
     central = list(analyte = "BI 836880 (total)", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "BI 836880", units = "mg", specimen = "tissue", verified = TRUE),

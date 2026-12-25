@@ -47,6 +47,11 @@ Sheng_2024_sugemalimab_tgi_claret <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lres_drug",
+    "lres_placebo"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 460L,

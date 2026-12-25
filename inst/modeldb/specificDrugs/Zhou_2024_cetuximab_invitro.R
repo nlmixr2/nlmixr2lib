@@ -89,6 +89,8 @@ Zhou_2024_cetuximab_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkrev")
+
   compartmentData <- list(
     sensitive_cells = list(
       analyte = "ADCC-sensitive LIM1215 cells (scRNA clusters 2 and 4)",

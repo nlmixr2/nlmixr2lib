@@ -155,6 +155,11 @@ vanEsdonk_2020_bim23b065_gh <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lamp_growth_hormone",
+    "lpulse_width_growth_hormone"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "BIM23B065", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "BIM23B065", units = "ug", specimen = "plasma", verified = TRUE),

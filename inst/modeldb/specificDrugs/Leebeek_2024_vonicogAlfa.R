@@ -46,6 +46,7 @@ Leebeek_2024_vonicogAlfa <- function() {
   # site, so it is declared as a paper-specific compartment (as in
   # Bauer_2023_vonicogAlfa) rather than reusing `effect`.
   paper_specific_compartments <- c("fviii")
+  paper_specific_parameters <- c("lvfviii")
 
   compartmentData <- list(
     central = list(

@@ -73,6 +73,11 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ch0_ild_100d",
+    "ch0_ild_360d"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 639L,

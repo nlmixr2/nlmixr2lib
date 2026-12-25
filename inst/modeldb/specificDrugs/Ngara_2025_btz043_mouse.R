@@ -17,6 +17,15 @@ Ngara_2025_btz043_mouse <- function() {
   vignette <- "Ngara_2025_btz043_bpal_mouse"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c(
+    "gammab_imm",
+    "gammat_imm",
+    "kb_imm",
+    "kt_imm",
+    "lb50_imm",
+    "lt50_imm"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "BTZ-043",

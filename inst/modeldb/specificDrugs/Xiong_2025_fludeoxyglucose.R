@@ -31,6 +31,12 @@ Xiong_2025_fludeoxyglucose <- function() {
   # paper-mechanistic phosphorylated 18F-FDG-6-phosphate compartment (Cp) in liver
   # or HCC tissue.
   paper_specific_compartments <- c("liver_fdg6p")
+  paper_specific_parameters <- c(
+    "kdephos_liver_hcc",
+    "kdephos_liver_norm",
+    "kphos_liver_hcc",
+    "kphos_liver_norm"
+  )
 
   units <- list(
     time = "min",

@@ -26,6 +26,11 @@ Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim <- function() {
     "supp_caz",
     "supp_cro"
   )
+  paper_specific_parameters <- c(
+    "lvsupp_caz",
+    "lvsupp_cro",
+    "lvsupp_mer"
+  )
 
   compartmentData <- list(
     central_mer = list(analyte = "meropenem", units = "mg", specimen = "culture medium", verified = TRUE),

@@ -32,6 +32,7 @@ Owens_2024_covid19_treiv <- function() {
   vignette <- "Owens_2024_covid19_treiv"
 
   paper_specific_compartments <- c("eclipse", "refractory")
+  paper_specific_parameters <- c("logittdet")
 
   units <- list(
     time = "day",

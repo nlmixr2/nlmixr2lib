@@ -37,6 +37,19 @@ Edhlund_2025_pfos_cattle <- function() {
     weight = "kg"
   )
 
+  paper_specific_parameters <- c(
+    "birthwt",
+    "cowwater",
+    "gaindaily",
+    "mbratio",
+    "mbwfrac",
+    "milktf",
+    "msratio",
+    "soilfrac",
+    "watermult",
+    "weanday"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "PFOS",

@@ -36,6 +36,11 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
   # paper simulates for its Martin 2003 comparison goes to central.
   dosing <- c("intestine", "central")
 
+  paper_specific_parameters <- c(
+    "lkm_ntcp",
+    "lkm_oatp2b1"
+  )
+
   compartmentData <- list(
     intestine = list(analyte = "rosuvastatin", units = "mg", specimen = "not applicable", verified = TRUE),
     liver = list(analyte = "rosuvastatin", units = "mg", specimen = "tissue", verified = TRUE),

@@ -69,6 +69,18 @@ Soheili_2026_glucosamine <- function() {
   # quantities with no canonical compartment role; womacpain is the
   # registered WOMAC pain subscale output, here on the 0-100 normalized scale.
   paper_specific_compartments <- c("gag", "jsw")
+  paper_specific_parameters <- c(
+    "alpha_struct",
+    "beta_drug",
+    "ceff_ref",
+    "gag0",
+    "gamma_jsw",
+    "ic50_deg",
+    "jsw0",
+    "lfhcl",
+    "lfsulfate",
+    "pain0"
+  )
 
   compartmentData <- list(
     gag = list(

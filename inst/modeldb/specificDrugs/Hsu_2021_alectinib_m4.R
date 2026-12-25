@@ -45,6 +45,8 @@ Hsu_2021_alectinib_m4 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_m4_form")
+
   compartmentData <- list(
     depot = list(analyte = "M4", units = "mg", specimen = "administration site", verified = TRUE),
     central_m4 = list(analyte = "M4", units = "mg", specimen = "plasma", verified = TRUE)

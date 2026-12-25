@@ -51,6 +51,8 @@ Schulz_2022_voriconazole_hlm <- function() {
     )
   )
 
+  paper_specific_parameters <- c("liver_mass")
+
   population <- list(
     species = "in vitro (pooled human liver microsomes)",
     n_subjects = NA_integer_,

@@ -240,6 +240,33 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "blood_sen",
     "auc_sen"
   )
+  paper_specific_parameters <- c(
+    "F2",
+    "FBW",
+    "Fubsen",
+    "Fubseno",
+    "KmLIM1",
+    "KmLM2",
+    "Lslope2c",
+    "Lslopec",
+    "MWsen",
+    "MWseno",
+    "PFsen",
+    "PFseno",
+    "PKsen",
+    "PKseno",
+    "PLsen",
+    "PLseno",
+    "PRsen",
+    "PRseno",
+    "PSsen",
+    "PSseno",
+    "S9L",
+    "VmaxLIM1c",
+    "VmaxLM2c",
+    "kb1",
+    "kb2"
+  )
 
   population <- list(
     species = "rat (Sprague-Dawley)",

@@ -36,6 +36,22 @@ deSousa_2010_hdv <- function() {
     "virus_hbv",
     "virus_hdv"
   )
+  paper_specific_parameters <- c(
+    "dur_ther",
+    "eff_infect",
+    "eff_prod_hbv",
+    "kinf_hbv",
+    "kinf_hdv",
+    "kprod_hbv",
+    "kprod_hdv",
+    "lifespan_infected_hbv",
+    "lifespan_infected_hbv_hdv",
+    "lifespan_infected_hdv",
+    "lifespan_virus_hbv",
+    "lifespan_virus_hdv",
+    "ncell_liver",
+    "tstart_ther"
+  )
 
   units <- list(
     time = "day",

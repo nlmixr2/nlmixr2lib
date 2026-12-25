@@ -41,6 +41,23 @@ Nguyen_2025_molnupiravir_qsp <- function() {
   # noninfectious virion pool are states of this viral-kinetic framework with
   # no register entry (Neant 2023 precedent for eclipse / virus_ni).
   paper_specific_compartments <- c("eclipse", "refractory", "virus_ni")
+  paper_specific_parameters <- c(
+    "bAge_ke0",
+    "bAge_phi",
+    "bMale_alpha1",
+    "bMale_epsA",
+    "lA90",
+    "lORv",
+    "ldelta0",
+    "lepsA",
+    "lepsMP",
+    "lepsP",
+    "logit_epsMV",
+    "ltA",
+    "ltI",
+    "mu0",
+    "tstart"
+  )
 
   units <- list(
     time = "day",

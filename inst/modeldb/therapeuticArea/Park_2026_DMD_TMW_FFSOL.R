@@ -53,6 +53,14 @@ Park_2026_DMD_TMW_FFSOL <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "e_walk_run_vel_bl_old_hill_walk_run_vel",
+    "e_walk_run_vel_bl_old_t50max_walk_run_vel",
+    "e_walk_run_vel_bl_young_e0_ff_sol",
+    "e_walk_run_vel_bl_young_hill_walk_run_vel",
+    "e_walk_run_vel_bl_young_t50max_walk_run_vel"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 128L,

@@ -27,6 +27,13 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
 
   paper_specific_compartment_pattern <- "^a_"
 
+  paper_specific_parameters <- c(
+    "clp_rabbit",
+    "papp_lung",
+    "sa_lung",
+    "urine_flow"
+  )
+
   compartmentData <- list(
     a_venous = list(analyte = "polymyxin B", units = "mg", specimen = "plasma", verified = TRUE),
     a_arterial = list(analyte = "polymyxin B", units = "mg", specimen = "plasma", verified = TRUE),

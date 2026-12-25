@@ -38,6 +38,7 @@ Thuresson_2006_bde209 <- function() {
   # Single lipid-adjusted serum BDE-209 concentration state that relaxes
   # toward the non-work-related background; not a canonical PK compartment.
   paper_specific_compartments <- c("serum")
+  paper_specific_parameters <- c("lrwork")
 
   compartmentData <- list(
     serum = list(

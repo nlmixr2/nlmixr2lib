@@ -77,6 +77,8 @@ Quesada_2025_niraparib_dlt <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bmi_cut")
+
   population <- list(
     species = "human",
     n_subjects = 44L,

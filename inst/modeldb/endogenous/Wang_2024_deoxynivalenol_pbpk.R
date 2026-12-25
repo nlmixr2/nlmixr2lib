@@ -130,6 +130,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "blood",
     "auc"
   )
+  paper_specific_parameters <- c("PInum")
 
   population <- list(
     species = "human",

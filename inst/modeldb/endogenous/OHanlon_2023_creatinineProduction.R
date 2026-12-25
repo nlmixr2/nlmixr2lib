@@ -127,6 +127,11 @@ OHanlon_2023_creatinineProduction <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ffat_cpr",
+    "ncr_offset"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 108L,

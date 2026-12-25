@@ -24,6 +24,19 @@ Park_2026b_tigecycline_qsp <- function() {
     "Nls_bf",
     "bfmat"
   )
+  paper_specific_parameters <- c(
+    "ladjk0",
+    "ladjnmax",
+    "lkbfform",
+    "lkbtoc",
+    "lkc50s",
+    "lkctob",
+    "lvbfmax",
+    "lvcart",
+    "lvcent",
+    "micls",
+    "mics"
+  )
 
   compartmentData <- list(
     central = list(

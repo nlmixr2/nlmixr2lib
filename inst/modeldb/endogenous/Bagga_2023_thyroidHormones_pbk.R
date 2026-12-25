@@ -44,6 +44,42 @@ Bagga_2023_thyroidHormones_pbk <- function() {
   # (TH_PBK_Nonspatial_ODE.m, Table S4). Suffix: B = Body Blood, T = Thyroid
   # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
   # tissue proper.
+  paper_specific_parameters <- c(
+    "ALBtotConc",
+    "QTC",
+    "TBGtotConc",
+    "TTRtotConc",
+    "VLBC",
+    "VPC",
+    "VRBBC",
+    "VTBC",
+    "VTC",
+    "fuT3LT",
+    "fuT3RBT",
+    "fuT4LT",
+    "fuT4RBT",
+    "k20",
+    "k24base",
+    "k25",
+    "k26base",
+    "k28base",
+    "k29base",
+    "k30base",
+    "k31base",
+    "k33base",
+    "k35base",
+    "k36",
+    "k37",
+    "kdT3ALB",
+    "kdT3TBG",
+    "kdT3TTR",
+    "kdT4ALB",
+    "kdT4TBG",
+    "kdT4TTR",
+    "kdXTBG",
+    "kdXTTR"
+  )
+
   compartmentData <- list(
     fT4B = list(analyte = "free T4", units = "pM", specimen = "plasma", verified = TRUE),
     T4TBGB = list(analyte = "T4-bound TBG", units = "pM", specimen = "plasma", verified = TRUE),

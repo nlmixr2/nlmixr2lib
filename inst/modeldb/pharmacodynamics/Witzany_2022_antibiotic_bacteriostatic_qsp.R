@@ -57,6 +57,7 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
     "bact_mp_persister",
     "bact_mp_res"
   )
+  paper_specific_parameters <- c("k_immune")
 
   compartmentData <- list(
     central = list(

@@ -22,6 +22,11 @@ AyounAlsoud_2023_rifampicin_ttp <- function() {
   # culture) not in the canonical register; `cumhaz` is the canonical
   # cumulative-hazard state.
   paper_specific_compartments <- c("blc")
+  paper_specific_parameters <- c(
+    "lbmaxlc",
+    "lhscaler",
+    "lkglc"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

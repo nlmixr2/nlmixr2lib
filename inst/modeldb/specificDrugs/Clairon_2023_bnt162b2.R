@@ -40,6 +40,26 @@ Clairon_2023_bnt162b2 <- function() {
 
   # Mechanistic states of the Clairon 2023 Eq 1-2; none has a canonical name.
   paper_specific_compartments <- c("antigen", "plasma_cell", "antibody")
+  paper_specific_parameters <- c(
+    "lfc_mem2",
+    "lfc_mem3",
+    "lfneut_alpha",
+    "lfneut_ba1",
+    "lfneut_ba2",
+    "lfneut_ba5",
+    "lfneut_beta",
+    "lfneut_delta",
+    "lfneut_dose2",
+    "lfneut_dose3",
+    "lgneut_alpha",
+    "lgneut_ba1",
+    "lgneut_ba2",
+    "lgneut_ba5",
+    "lgneut_beta",
+    "lgneut_delta",
+    "lke_ab",
+    "lneut"
+  )
 
   compartmentData <- list(
     antigen = list(

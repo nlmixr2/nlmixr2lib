@@ -32,6 +32,11 @@ Krzyzanski_2021_corticosteroids_glucose <- function() {
   # Meal-specific gut glucose depots (AgutL and AgutD in Eq. 26; dosed with
   # 75,000 mg = 75 g glucose at lunch and dinner times).
   paper_specific_compartments <- c("gut_lunch", "gut_dinner")
+  paper_specific_parameters <- c(
+    "lgluc0",
+    "lv_dinner",
+    "lv_lunch"
+  )
 
   covariateData <- list(
     TRT_BETAMETHASONE = list(

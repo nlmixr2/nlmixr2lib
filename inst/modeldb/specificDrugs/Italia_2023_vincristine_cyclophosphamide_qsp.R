@@ -36,6 +36,20 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     "cells_v2_c2",
     "tau_adapt"
   )
+  paper_specific_parameters <- c(
+    "fgrow_mild",
+    "fgrow_strong",
+    "fslope_cpm_c1",
+    "fslope_cpm_c2",
+    "lcarrycap",
+    "lsat_cpm",
+    "lsat_vcr",
+    "ltaumax",
+    "ltbw",
+    "phi1max",
+    "phi2max",
+    "satexp_vcr"
+  )
 
   compartmentData <- list(
     central_vcr = list(analyte = "vincristine", units = "mg", specimen = "plasma", verified = TRUE),

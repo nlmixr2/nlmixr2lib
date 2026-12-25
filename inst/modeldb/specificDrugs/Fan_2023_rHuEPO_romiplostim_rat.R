@@ -69,6 +69,15 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     "ret",
     "rbc"
   )
+  paper_specific_parameters <- c(
+    "lkcp1_carb",
+    "lkcp2_carb",
+    "lkill",
+    "lkpc1_carb",
+    "lkpc2_carb",
+    "lsc50_epo"
+  )
+
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
 
   compartmentData <- list(

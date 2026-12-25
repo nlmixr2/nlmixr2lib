@@ -58,6 +58,12 @@ Garrett_2023_bosutinib_vomiting <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vomiting_cut1",
+    "vomiting_cut2",
+    "vomiting_cut3"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 574L,

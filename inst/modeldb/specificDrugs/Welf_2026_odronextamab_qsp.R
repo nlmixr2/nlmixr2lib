@@ -54,6 +54,38 @@ Welf_2026_odronextamab_qsp <- function() {
     "store_tcell",
     "store_mac"
   )
+  paper_specific_parameters <- c(
+    "biodist_bm",
+    "biodist_ln",
+    "fcd8_blood",
+    "fcd8_bm",
+    "fcd8_ln",
+    "fil6",
+    "koff_cd20",
+    "lbcell_blood0",
+    "lcs_mac0",
+    "lcs_tcell0",
+    "lic50_inh",
+    "lic50_syn",
+    "lkdact",
+    "lkg_act",
+    "lkg_b_blood",
+    "lkg_b_bm",
+    "lkg_b_ln",
+    "lmaxil6_mac",
+    "lmaxil6_t",
+    "lmt_mac",
+    "lncd20",
+    "lresist",
+    "lspd0",
+    "ltcell_blood0",
+    "maxtumor",
+    "ncd3",
+    "ratio_b_bm",
+    "ratio_b_ln",
+    "ratio_t_bm",
+    "ratio_t_ln"
+  )
 
   compartmentData <- list(
     bcell_blood = list(analyte = "B cells", units = "cells/uL", specimen = "whole blood", verified = TRUE),

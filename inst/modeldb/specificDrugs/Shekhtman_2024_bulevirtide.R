@@ -31,6 +31,15 @@ Shekhtman_2024_bulevirtide <- function() {
   vignette <- "Shekhtman_2024_bulevirtide"
 
   paper_specific_compartments <- c("infected_fast", "infected_slow", "hbsag")
+  paper_specific_parameters <- c(
+    "fold_kdeg_infected",
+    "kcure_fast",
+    "kcure_slow",
+    "lfold_alt_infected",
+    "lkprol_target",
+    "lprod_virus_fast",
+    "lprod_virus_slow"
+  )
 
   units <- list(
     time = "day",

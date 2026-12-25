@@ -35,6 +35,15 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   # dose in Gy. Every dose record is a unit radiation-timing trigger (amt = 1).
   units <- list(time = "day", dosing = "radiation fraction (unit trigger)", concentration = "mm^3")
 
+  paper_specific_parameters <- c(
+    "lgammaRad_study1",
+    "lgammaRad_study2",
+    "lgammaRad_study3",
+    "lv0_study1",
+    "lv0_study2",
+    "lv0_study3"
+  )
+
   compartmentData <- list(
     rad_depot = list(
       analyte = "radiation timing trigger",

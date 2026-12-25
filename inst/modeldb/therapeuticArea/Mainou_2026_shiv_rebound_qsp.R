@@ -62,6 +62,13 @@ Mainou_2026_shiv_rebound_qsp <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE -- checked against Mainou 2026
   # Methods 'The Model' and Table 1.
+  paper_specific_parameters <- c(
+    "log10pt0",
+    "ltstart",
+    "rebound_log10beta",
+    "rebound_log10pt0"
+  )
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected target cells, rescaled by initial target-cell number T0 (T/T0)",

@@ -31,6 +31,11 @@ Mattioli_2025_rhngf_vitreoretinal <- function() {
   vignette <- "Mattioli_2025_rhngf"
 
   paper_specific_compartments <- c("vitreous", "retina")
+  paper_specific_parameters <- c(
+    "clr_retina",
+    "clr_vitreous",
+    "k_transport"
+  )
 
   units <- list(
     time = "day",

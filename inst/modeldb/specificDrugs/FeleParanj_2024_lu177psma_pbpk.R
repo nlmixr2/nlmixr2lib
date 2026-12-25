@@ -143,6 +143,20 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "conc_alb",
+    "fperf_tumor1",
+    "fperf_tumor2",
+    "kps_brain",
+    "kps_tumor1",
+    "kps_tumor2",
+    "kps_tumorrest",
+    "kpsalb_tumor1",
+    "kpsalb_tumor2",
+    "kpsalb_tumorrest",
+    "r0_tumorrest"
+  )
+
   compartmentData <- list(
     pv_tumor2_lab = list(analyte = "[177Lu]Lu-PSMA ligand", units = "nmol", specimen = "serum", verified = TRUE),
     pv_tumor2_unl = list(analyte = "PSMA ligand (unlabelled)", units = "nmol", specimen = "serum", verified = TRUE),

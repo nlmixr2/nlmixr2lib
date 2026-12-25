@@ -41,6 +41,14 @@ Perkins_1995_methanol_ethanol <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "inhib_hi",
+    "inhib_lo",
+    "inhib_max",
+    "inhib_mid",
+    "km_ethanol"
+  )
+
   compartmentData <- list(
     central = list(analyte = "methanol", units = "mg", specimen = "whole blood", verified = TRUE),
     central_ethanol = list(analyte = "ethanol", units = "mg", specimen = "whole blood", verified = TRUE)

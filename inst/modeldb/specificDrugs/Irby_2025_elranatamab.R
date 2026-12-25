@@ -173,6 +173,15 @@ Irby_2025_elranatamab <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "dos10",
+    "ldos01",
+    "lmat01",
+    "lmet01",
+    "lmet10",
+    "logit_crs"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 324L,

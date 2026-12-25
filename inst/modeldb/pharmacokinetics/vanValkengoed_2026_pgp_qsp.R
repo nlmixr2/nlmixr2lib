@@ -79,6 +79,21 @@ vanValkengoed_2026_pgp_qsp <- function() {
     "pgp_bound",
     "efflux"
   )
+  paper_specific_parameters <- c(
+    "Cpgptot",
+    "Dose",
+    "KAO",
+    "KBO",
+    "KIL",
+    "PAC",
+    "PBC",
+    "SAA",
+    "SAB",
+    "VAO",
+    "VBO",
+    "VIL",
+    "kv"
+  )
 
   population <- list(
     species = "in vitro (MDCKII-MDR1 transwell permeability assay)",

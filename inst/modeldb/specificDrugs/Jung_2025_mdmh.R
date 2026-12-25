@@ -41,6 +41,7 @@ Jung_2025_mdmh <- function() {
   # no assay, no residual error and never drains, so it is not one of the
   # canonical compartments; whitelisted here as a paper-specific state.
   paper_specific_compartments <- c("a_formaldehyde")
+  paper_specific_parameters <- c("logitfamet")
 
   units <- list(
     time = "h",

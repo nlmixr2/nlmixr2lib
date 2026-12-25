@@ -19,6 +19,10 @@ McClean_2026_btz043_mbla <- function() {
   # modelled endpoint in this library, so the output is declared paper-specific
   # rather than registered as a canonical (as Koele 2025 did for log_ttp).
   paper_specific_compartments <- c("log_mbla")
+  paper_specific_parameters <- c(
+    "lslope1_mbla",
+    "lslope2_mbla"
+  )
 
   population <- list(
     species = "human",

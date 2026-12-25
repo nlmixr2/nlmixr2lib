@@ -36,6 +36,15 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     notes = "Simulation model, not fitted to individual data. PK clearance parameters were fitted to the mean Cmax and AUC of the TDM3569g dose-escalation study (Girish 2012; 15 patients at 3.6 mg/kg) and Emax to the EMILIA overall response rate; virtual patients vary parameters per Table S1 (Population Simulation Variability column) or per the Supplementary Methods (Model verification)."
   )
 
+  paper_specific_parameters <- c(
+    "dr",
+    "lymph_ratio",
+    "nr",
+    "tumor_mass0",
+    "vleaky",
+    "vtv_per_g"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "T-DM1 (conjugated antibody) in plasma",

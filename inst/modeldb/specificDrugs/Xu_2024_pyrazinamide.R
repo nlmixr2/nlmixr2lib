@@ -28,6 +28,11 @@ Xu_2024_pyrazinamide <- function() {
   vignette <- "Xu_2024_pyrazinamide"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c(
+    "f_dose1500",
+    "f_dose2000"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "pyrazinamide", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "pyrazinamide", units = "mg", specimen = "administration site", verified = TRUE),

@@ -15,6 +15,8 @@ Alshehri_2026_albendazole <- function() {
   # suppresses the ordinary bolus).
   dosing <- "depot"
 
+  paper_specific_parameters <- c("lk_ricobendazole_form")
+
   compartmentData <- list(
     depot = list(
       analyte = "albendazole (absorption compartment fed by the transit chain)",

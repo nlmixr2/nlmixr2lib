@@ -13,6 +13,8 @@ Chupradit_2023_abacavir <- function() {
   vignette <- "Chupradit_2023_abacavir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("mat50_cl")
+
   compartmentData <- list(
     depot = list(analyte = "abacavir", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "abacavir", units = "mg", specimen = "plasma", verified = TRUE)

@@ -38,6 +38,16 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     "Vni",
     "Vmut"
   )
+  paper_specific_parameters <- c(
+    "kcl_mol",
+    "kcl_nir",
+    "klp_mol",
+    "klp_nir",
+    "kpl_mol",
+    "kpl_nir",
+    "vol_mol",
+    "vol_nir"
+  )
 
   dosing <- c("depot_nir", "depot_mol")
 

@@ -61,6 +61,28 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_complex",
     "trail_periph"
   )
+  paper_specific_parameters <- c(
+    "alphat",
+    "chalf",
+    "cprodmax",
+    "cprodstar",
+    "d3",
+    "ec50pac",
+    "ec50tr",
+    "emaxpac",
+    "emaxtr",
+    "etahalf",
+    "gammap",
+    "gammapac",
+    "gammatr",
+    "k12p",
+    "k21p",
+    "kep",
+    "kq",
+    "potency",
+    "psihalf",
+    "vpac"
+  )
 
   # oral PAC-1; the virus is set through the solve's initial conditions.
   dosing <- "pac_gi"

@@ -61,6 +61,25 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     "lysed",
     "regenerated"
   )
+  paper_specific_parameters <- c(
+    "bgsh",
+    "bpaps",
+    "dcys",
+    "dgsh",
+    "dpaps",
+    "hmax",
+    "kcyp1a2",
+    "kcyp2e1",
+    "kcyp3a4",
+    "kcys",
+    "kdamage",
+    "kgluc",
+    "kgsh",
+    "klyse",
+    "krevox",
+    "ksulf",
+    "rregen"
+  )
 
   # APAP enters the standalone module as a bolus into the extracellular pool
   # (Equation 2, Plobule), from which it is taken up into the cell.

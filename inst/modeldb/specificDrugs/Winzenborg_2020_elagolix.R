@@ -128,6 +128,17 @@ Winzenborg_2020_elagolix <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitp01_dys",
+    "logitp01_nmpp",
+    "logitp02_dys",
+    "logitp02_nmpp",
+    "logitp03",
+    "logitp10_dys",
+    "logitp10_nmpp",
+    "logitp12_nmpp"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 1671L,

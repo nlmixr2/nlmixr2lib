@@ -49,6 +49,17 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     "central_rif_gut",
     "peripheral1_rif_gut"
   )
+  paper_specific_parameters <- c(
+    "c_cyp3a4_0_gut",
+    "c_cyp3a4_0_liver",
+    "f_si",
+    "fn_liver_c",
+    "fn_liver_int",
+    "ke_rif_gut",
+    "ke_rif_liver",
+    "ki_rif",
+    "km_ret"
+  )
 
   covariateData <- list()
 

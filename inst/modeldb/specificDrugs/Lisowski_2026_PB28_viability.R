@@ -50,6 +50,11 @@ Lisowski_2026_PB28_viability <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "amin",
+    "lcc50"
+  )
+
   population <- list(
     species = "in vitro (A549-ACE2 cells)",
     n_subjects = NA_integer_,

@@ -40,6 +40,10 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
   vignette <- "Yarnvitayalert_2025_andrographolide_qsp"
 
   paper_specific_compartments <- c("eclipse", "immune")
+  paper_specific_parameters <- c(
+    "ldelta_t",
+    "llambda_t"
+  )
 
   units <- list(
     time = "day",

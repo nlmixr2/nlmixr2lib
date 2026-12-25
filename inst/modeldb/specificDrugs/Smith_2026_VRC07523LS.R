@@ -74,6 +74,8 @@ Smith_2026_VRC07523LS <- function() {
     )
   )
 
+  paper_specific_parameters <- c("le_vload_cl")
+
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "VRC07523LS", units = "mg", specimen = "serum", verified = TRUE),

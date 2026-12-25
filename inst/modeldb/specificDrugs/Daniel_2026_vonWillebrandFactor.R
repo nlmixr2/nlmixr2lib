@@ -35,6 +35,8 @@ Daniel_2026_vonWillebrandFactor <- function() {
   )
   dosing <- c("central", "central_fviii")
 
+  paper_specific_parameters <- c("e_dis_vwd_2a_2b_2m_cal_slope_vwfact")
+
   compartmentData <- list(
     central = list(
       analyte = "von Willebrand factor antigen",

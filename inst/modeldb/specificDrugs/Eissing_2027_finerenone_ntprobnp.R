@@ -33,6 +33,15 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     concentration = "pg/mL (serum NT-proBNP; the exposure driver AUCss is in mg*h/L)"
   )
 
+  paper_specific_parameters <- c(
+    "addSdLog",
+    "lbsl_pop1",
+    "lbsl_pop2",
+    "lbsl_pop3",
+    "ratio_ss_pop1",
+    "ratio_ss_pop3"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "finerenone", units = "mg", specimen = "administration site", verified = TRUE),
     bnp_pd = list(analyte = "NT-proBNP", units = "pg/mL", specimen = "serum", verified = TRUE),

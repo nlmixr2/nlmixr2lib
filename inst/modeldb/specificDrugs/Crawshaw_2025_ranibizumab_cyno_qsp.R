@@ -13,6 +13,10 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     "vr_aq",
     "rvr_aq"
   )
+  paper_specific_parameters <- c(
+    "lvol_aq",
+    "lvol_vit"
+  )
 
   units <- list(time = "day", dosing = "mg", concentration = "pM")
   dosing <- "ranib_vit"

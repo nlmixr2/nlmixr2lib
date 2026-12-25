@@ -55,6 +55,28 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
 
   dosing <- c("central") # morphine IV infusion into plasma (Table 1)
 
+  paper_specific_parameters <- c(
+    "erc",
+    "f_sa_bcsfb_para",
+    "f_sa_trans",
+    "pgp_vitro",
+    "pgp_vivo",
+    "ph_csf",
+    "ph_ecf",
+    "ph_icf",
+    "ph_lyso",
+    "ph_mv",
+    "qcbf",
+    "qcsf",
+    "qecf",
+    "sa_bbb",
+    "sa_bcm",
+    "sa_bcsfb",
+    "sa_lyso",
+    "vphb",
+    "width_bbb"
+  )
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "ng", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "morphine", units = "ng", specimen = "tissue", verified = TRUE),

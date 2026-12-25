@@ -39,6 +39,11 @@ Krishnan_2021_docetaxel_multistate <- function() {
     "s_second_line",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk34_nosecondline",
+    "lk34_secondline",
+    "lk35"
+  )
 
   units <- list(
     time = "week",

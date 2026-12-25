@@ -75,6 +75,8 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitshift")
+
   population <- list(
     species = "human",
     n_subjects = 193L,

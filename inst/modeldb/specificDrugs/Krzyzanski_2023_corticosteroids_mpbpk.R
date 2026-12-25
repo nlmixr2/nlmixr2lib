@@ -52,6 +52,14 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     "fetus_betamethasone",
     "depot_im_acetate_betamethasone"
   )
+  paper_specific_parameters <- c(
+    "lqco_fetal",
+    "lvamniotic",
+    "lvblood_fetal",
+    "lvplacenta",
+    "rb_fetal",
+    "rho_tissue"
+  )
 
   compartmentData <- list(
     depot_oral_dexamethasone = list(

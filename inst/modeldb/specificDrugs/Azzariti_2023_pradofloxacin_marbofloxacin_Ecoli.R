@@ -19,6 +19,11 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
   # growing subpopulations of Figure 2; P (non-growing, drug-insensitive
   # persisters) is bact_resting, as in Nielsen_2007_semimechanistic_antibiotic_pd.R.
   paper_specific_compartments <- c("bact_susceptible1", "bact_susceptible2", "bact_resting")
+  paper_specific_parameters <- c(
+    "fold_ec50_marbo",
+    "fold_ec50_prado",
+    "fsusc1"
+  )
 
   compartmentData <- list(
     bact_susceptible1 = list(

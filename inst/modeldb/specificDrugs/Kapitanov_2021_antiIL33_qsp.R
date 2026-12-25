@@ -54,6 +54,12 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     "sst2_plasma",
     "sst2_il33_plasma"
   )
+  paper_specific_parameters <- c(
+    "il33p0",
+    "il33s0",
+    "kon_st2",
+    "sst2p0"
+  )
 
   # Issue #482: what each ODE state holds. Drug/target/complex/decoy states are
   # concentrations in nM (the model is written in concentrations throughout, so

@@ -74,6 +74,25 @@ Gross_2023_cellcycle_au565 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "alpha1_lapatinib",
+    "alpha2_lapatinib",
+    "alpha3_lapatinib",
+    "alpha4_lapatinib",
+    "beta1_lapatinib",
+    "beta2_lapatinib",
+    "beta3_lapatinib",
+    "beta4_lapatinib",
+    "gamma11_lapatinib",
+    "gamma12_lapatinib",
+    "gamma13_lapatinib",
+    "gamma14_lapatinib",
+    "gamma21_lapatinib",
+    "gamma22_lapatinib",
+    "gamma23_lapatinib",
+    "gamma24_lapatinib"
+  )
+
   compartmentData <- list(
     g1_1 = list(
       analyte = "AU565 (HER2+) cells in G1 subphase 1 of 8 (part 1)",

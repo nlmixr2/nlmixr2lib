@@ -63,6 +63,15 @@ AbdRahman_2024_artefenomel_piperaquine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ec50int_artefenomel",
+    "ec50int_piperaquine",
+    "hillint_artefenomel",
+    "hillint_piperaquine",
+    "int_ec50",
+    "int_emax"
+  )
+
   compartmentData <- list(
     depot_artefenomel = list(analyte = "artefenomel", units = "mg", specimen = "administration site", verified = TRUE),
     central_artefenomel = list(analyte = "artefenomel", units = "mg", specimen = "plasma", verified = TRUE),

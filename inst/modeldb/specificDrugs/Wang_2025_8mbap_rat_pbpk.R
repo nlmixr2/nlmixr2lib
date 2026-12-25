@@ -99,6 +99,31 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "sulf_3oh8mbap",
     "gluc_3oh8mbap"
   )
+  paper_specific_parameters <- c(
+    "f_q_fat",
+    "f_q_lung",
+    "f_q_rapid",
+    "f_q_slow",
+    "f_vol_arterial",
+    "f_vol_fat",
+    "f_vol_liver",
+    "f_vol_lung",
+    "f_vol_slow",
+    "f_vol_venous",
+    "fub_3oh8mbap",
+    "k_bile_3oh8mbap",
+    "k_int_transit",
+    "k_iv_needle",
+    "k_trachea",
+    "lkp_rapid",
+    "lkp_rapid_3oh8mbap",
+    "lkp_slow",
+    "lkp_slow_3oh8mbap",
+    "msl",
+    "papp_caco2_log10",
+    "sa_int_seg",
+    "v_int_seg"
+  )
 
   compartmentData <- list(
     needle = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),

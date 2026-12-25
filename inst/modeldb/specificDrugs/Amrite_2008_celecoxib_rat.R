@@ -36,6 +36,16 @@ Amrite_2008_celecoxib_rat <- function() {
     "retina",
     "distribution"
   )
+  paper_specific_parameters <- c(
+    "k_dist_ret",
+    "k_peri_elim",
+    "k_peri_scrpe",
+    "k_ret_dist",
+    "k_ret_elim",
+    "k_scrpe_elim",
+    "k_scrpe_ret",
+    "kelform"
+  )
 
   # Celecoxib is loaded into the particulate formulation depot, which releases it
   # into the periocular site and is itself cleared with the particles.

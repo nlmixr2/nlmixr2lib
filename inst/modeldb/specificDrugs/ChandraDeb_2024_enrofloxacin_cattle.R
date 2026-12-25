@@ -37,6 +37,27 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "pmult_s",
     "pmult_r"
   )
+  paper_specific_parameters <- c(
+    "c50_ecoli_r",
+    "c50_ecoli_s",
+    "c50_pmult_r",
+    "c50_pmult_s",
+    "ecoli_r0",
+    "ecoli_s0",
+    "fcost_ecoli",
+    "fcost_pmult",
+    "growth_ecoli",
+    "growth_pmult",
+    "k_ce",
+    "k_le",
+    "k_pl",
+    "kmax_ecoli",
+    "kmax_pmult",
+    "nmax_ecoli",
+    "nmax_pmult",
+    "pmult_r0",
+    "pmult_s0"
+  )
 
   # Issue #482: what each ODE state holds, its state units, and the biological
   # matrix. The drug states hold the combined concentration of enrofloxacin and

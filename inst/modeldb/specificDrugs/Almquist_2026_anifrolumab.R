@@ -9,6 +9,8 @@ Almquist_2026_anifrolumab <- function() {
   vignette <- "Almquist_2026_anifrolumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c("shape_upcr")
+
   compartmentData <- list(
     central = list(analyte = "anifrolumab (free)", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "anifrolumab (free)", units = "mg", specimen = "tissue", verified = TRUE),

@@ -169,6 +169,8 @@ Yagishita_2024_atezolizumab_os <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ctrough_q1_upper")
+
   population <- list(
     species = "human",
     n_subjects = 175,

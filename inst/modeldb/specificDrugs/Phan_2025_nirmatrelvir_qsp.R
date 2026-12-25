@@ -40,6 +40,14 @@ Phan_2025_nirmatrelvir_qsp <- function() {
   vignette <- "Phan_2025_nirmatrelvir_qsp"
 
   paper_specific_compartments <- c("refractory", "eclipse")
+  paper_specific_parameters <- c(
+    "delta0",
+    "deltaMaxFold",
+    "lKrho",
+    "nlbeta",
+    "nlphi",
+    "rho_pop"
+  )
 
   units <- list(
     time = "day",

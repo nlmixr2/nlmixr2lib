@@ -62,6 +62,12 @@ Krishnatry_2022_molibresib_QTcF <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "pow_gsk3529246_occ145",
+    "pow_gsk3529246_occ2",
+    "pow_gsk3529246_occ3"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 94L,

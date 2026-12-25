@@ -56,6 +56,23 @@ Vaccari_2024_pfos_pbpk <- function() {
     "skin",
     "rest"
   )
+  paper_specific_parameters <- c(
+    "ca0_plasma",
+    "cg0",
+    "ck0",
+    "cl0",
+    "cr0",
+    "drinkconc_tap1",
+    "drinkconc_tap2",
+    "drinkconc_well",
+    "drinkrate",
+    "fil_frac",
+    "htc",
+    "n_menst",
+    "oraldose",
+    "t2017",
+    "tinput"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ug", specimen = "plasma", verified = TRUE),

@@ -202,6 +202,29 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "abratio_kidney",
+    "abratio_tumor",
+    "kg_tumor1",
+    "kg_tumor2",
+    "kg_tumorrest",
+    "kps_salgland",
+    "krepair_kidney",
+    "krepair_tumor",
+    "lfperf_kidney",
+    "lfperf_tumor1",
+    "lfperf_tumor2",
+    "lfperf_tumorrest",
+    "lrdens_tumor1",
+    "lrdens_tumor2",
+    "rfrac_gi",
+    "rfrac_liver",
+    "rfrac_prostate",
+    "rfrac_spleen",
+    "rfrac_tumorrest",
+    "xk"
+  )
+
   compartmentData <- list(
     pv_tumor1_lab = list(analyte = "[177Lu]Lu-PSMA I&T", units = "nmol", specimen = "serum", verified = TRUE),
     pv_tumor2_lab = list(analyte = "[177Lu]Lu-PSMA I&T", units = "nmol", specimen = "serum", verified = TRUE),

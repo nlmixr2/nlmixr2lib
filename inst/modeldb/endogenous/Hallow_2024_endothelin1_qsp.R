@@ -42,6 +42,19 @@ Hallow_2024_endothelin1_qsp <- function() {
     "et1_tot_t_lab",
     "era_t"
   )
+  paper_specific_parameters <- c(
+    "biget0",
+    "ece_hunter",
+    "ece_kaasjager",
+    "ece_parker",
+    "et1_p0",
+    "fb_p",
+    "fb_t",
+    "k_era_t",
+    "kia",
+    "kib",
+    "rtot_p"
+  )
 
   # Infusions enter big_et (Hunter 2017 Big ET-1), et1_tot_p (Kaasjager 1997
   # and Bohm 2003 unlabeled ET-1), or et1_tot_p_lab (Parker 1999 tracer ET-1).

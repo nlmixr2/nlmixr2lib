@@ -201,6 +201,7 @@ Ren_2024_aloeemodin_human <- function() {
     "slow_rhein",
     "blood_rhein"
   )
+  paper_specific_parameters <- c("CLintRH")
 
   population <- list(
     species = "human",

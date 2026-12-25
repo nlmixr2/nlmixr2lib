@@ -34,6 +34,8 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
   # (COMP(DIGAB), COMP(PERIPH), COMP(PUMP), COMP(EFFECT), COMP(IDA); S1 = V1,
   # S2 = V2, S3 = V3, so states 1-3 and 5 are amounts, while state 4 is scaled
   # by the NONMEM default S4 = 1 and is therefore already a concentration).
+  paper_specific_parameters <- c("vcircuit")
+
   compartmentData <- list(
     central = list(analyte = "dabigatran", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "dabigatran", units = "mg", specimen = "tissue", verified = TRUE),

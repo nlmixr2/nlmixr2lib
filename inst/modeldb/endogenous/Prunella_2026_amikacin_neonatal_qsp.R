@@ -45,6 +45,17 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "nr",
     "utrait"
   )
+  paper_specific_parameters <- c(
+    "Kcap",
+    "Ph",
+    "Pk",
+    "aRS",
+    "aSR",
+    "cost",
+    "ec50r0",
+    "ec50s0",
+    "rs"
+  )
 
   units <- list(
     time = "h",

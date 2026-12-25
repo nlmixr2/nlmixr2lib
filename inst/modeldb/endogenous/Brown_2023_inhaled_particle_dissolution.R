@@ -107,6 +107,22 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     "a_dissolved",
     "a_deposited"
   )
+  paper_specific_parameters <- c(
+    "d_et",
+    "d_pu",
+    "d_tb",
+    "dep_et",
+    "dep_pu",
+    "dep_tb",
+    "f_gi",
+    "k_dissol",
+    "lam_et_clr",
+    "lam_int",
+    "lam_pu_clr",
+    "lam_tb_clr",
+    "mfrac_opt",
+    "rho_particle"
+  )
 
   population <- list(
     species = "human",

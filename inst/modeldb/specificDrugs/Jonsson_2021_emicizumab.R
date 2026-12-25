@@ -75,6 +75,8 @@ Jonsson_2021_emicizumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dispersion_gp")
+
   compartmentData <- list(
     depot = list(analyte = "emicizumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "emicizumab", units = "mg", specimen = "plasma", verified = TRUE)

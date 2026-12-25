@@ -39,6 +39,12 @@ Panetta_2010_methotrexate <- function() {
   # plasma concentration in uM (Panetta 2010 Eq. 1; V in L/m^2). The
   # intracellular states are per-cell burdens in pmol per 10^9 cells, the unit
   # of the HPLC MTXPG assay (Panetta 2010 Table 2 and Fig. 1B-C).
+  paper_specific_parameters <- c(
+    "lkggh",
+    "lkm_fpgs",
+    "lkm_in"
+  )
+
   compartmentData <- list(
     central = list(analyte = "methotrexate", units = "umol/m^2", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "methotrexate", units = "umol/m^2", specimen = "plasma", verified = TRUE),

@@ -36,6 +36,8 @@ Kunz_2025_NG004 <- function() {
   # delay states (no physical matrix) carrying NG004 in transit between
   # CSF and serum. Amount units are ug (dose in mg x f(csf) = 1000).
   # verified = FALSE means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk_csf_transit")
+
   compartmentData <- list(
     csf = list(analyte = "NG004", units = "ug", specimen = "CSF", verified = FALSE),
     transit1 = list(analyte = "NG004", units = "ug", specimen = "not applicable", verified = FALSE),

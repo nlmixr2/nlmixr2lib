@@ -11,6 +11,10 @@ Nakamura_2024_covid19vaccine <- function() {
   )
   vignette <- "Nakamura_2024_covid19vaccine"
   paper_specific_compartments <- c("mrna1", "mrna2", "antibody")
+  paper_specific_parameters <- c(
+    "lfkin1",
+    "lftlag2"
+  )
 
   units <- list(
     time = "day",

@@ -62,6 +62,11 @@ BalaguerLluna_2026_inavolisib_mouse <- function() {
   # namespace and the PBPK `gut_lumen`); declared here so checkModelConventions()
   # does not flag them. `gallbladder` and `csf` are canonical.
   paper_specific_compartments <- c("brain", "gut")
+  paper_specific_parameters <- c(
+    "lkeff_csf",
+    "lkempt",
+    "ltfirst"
+  )
 
   ini({
     # --- Plasma disposition (Supplementary Table S4, model-building step 1) ---

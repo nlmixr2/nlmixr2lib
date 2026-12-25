@@ -34,6 +34,11 @@ Yang_2022_omadacycline_oral <- function() {
   # `central`.
   dosing <- c("depot", "depot2")
 
+  paper_specific_parameters <- c(
+    "ltlag2_highdose",
+    "ltlag2_lowdose"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "omadacycline", units = "mg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "omadacycline", units = "mg", specimen = "administration site", verified = TRUE),

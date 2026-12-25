@@ -29,6 +29,11 @@ Tanneau_2020_bedaquiline <- function() {
   # reached after a few months of treatment (an ODE on mbl itself drifts
   # below zero there).
   paper_specific_compartments <- c("cum_kel")
+  paper_specific_parameters <- c(
+    "b50_pos",
+    "lkg_mgit",
+    "lscale_haz"
+  )
 
   compartmentData <- list(
     cum_kel = list(

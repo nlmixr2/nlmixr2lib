@@ -45,6 +45,8 @@ Schulz_2022_voriconazole_rcyp3a4 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("km_rcyp3a4")
+
   population <- list(
     species = "in vitro (recombinant human CYP3A4)",
     n_subjects = NA_integer_,

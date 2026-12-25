@@ -44,6 +44,11 @@ Benzekry_2024_sunitinib_mouse <- function() {
 
   paper_specific_compartment_pattern <- "^met_cohort[0-9]+$"
 
+  paper_specific_parameters <- c(
+    "bli_per_cell",
+    "vol_inj"
+  )
+
   compartmentData <- c(
     list(
       central = list(

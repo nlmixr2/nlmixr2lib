@@ -50,6 +50,25 @@ Chae_2024_rocuronium_mepcv <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lamp50_fast_mep_abductor_hallucis",
+    "lamp50_fast_mep_abductor_pollicis_brevis",
+    "lamp50_fast_mep_deltoid",
+    "lamp50_fast_mep_tibialis_anterior",
+    "lamp50_slow_mep_abductor_hallucis",
+    "lamp50_slow_mep_abductor_pollicis_brevis",
+    "lamp50_slow_mep_deltoid",
+    "lamp50_slow_mep_tibialis_anterior",
+    "lcvamp_fast_mep_abductor_hallucis",
+    "lcvamp_fast_mep_abductor_pollicis_brevis",
+    "lcvamp_fast_mep_deltoid",
+    "lcvamp_fast_mep_tibialis_anterior",
+    "lcvamp_slow_mep_abductor_hallucis",
+    "lcvamp_slow_mep_abductor_pollicis_brevis",
+    "lcvamp_slow_mep_deltoid",
+    "lcvamp_slow_mep_tibialis_anterior"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 100L,

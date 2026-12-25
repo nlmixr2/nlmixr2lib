@@ -30,6 +30,7 @@ deJong_2023_cisplatin <- function() {
   # fraction is absorbed into the apparent bound volume (de Jong 2023 Results
   # 'Pharmacokinetics of ultrafiltered cisplatin' and Supplementary Fig S1).
   paper_specific_compartments <- c("bound")
+  paper_specific_parameters <- c("lv_bound")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- "depot_ip"

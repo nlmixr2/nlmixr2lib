@@ -33,6 +33,7 @@ Machacek_2024_huntington_nfl <- function() {
   # Two novel observation states with no canonical compartment name yet;
   # a second model of either quantity is the trigger to register it.
   paper_specific_compartments <- c("brain_vol", "nfl_csf")
+  paper_specific_parameters <- c("lcnfl_brain")
 
   covariateData <- list(
     DIS_HUNTINGTON_PREMANIFEST = list(

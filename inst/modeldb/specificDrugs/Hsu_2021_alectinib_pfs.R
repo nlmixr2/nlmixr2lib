@@ -93,6 +93,8 @@ Hsu_2021_alectinib_pfs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cav_cut")
+
   population <- list(
     species = "human",
     n_subjects = 651L,

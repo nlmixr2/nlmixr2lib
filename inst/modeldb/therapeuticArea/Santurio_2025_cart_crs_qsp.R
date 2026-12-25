@@ -55,6 +55,28 @@ Santurio_2025_cart_crs_qsp <- function() {
     "Ma",
     "IL6"
   )
+  paper_specific_parameters <- c(
+    "lAsat",
+    "lBsat",
+    "lCI0",
+    "lCsat",
+    "lIL60",
+    "lMi0",
+    "lTN0",
+    "lTP0",
+    "lbetaB",
+    "lbetaC",
+    "lbetaK",
+    "ldeltaI",
+    "ldeltaM",
+    "leta",
+    "lg0",
+    "lmuE",
+    "lmuI",
+    "lmuP",
+    "lsigmaI",
+    "lsigmaM"
+  )
 
   compartmentData <- list(
     CI = list(analyte = "injected CAR-T cells", units = "cells", specimen = "blood cell", verified = TRUE),

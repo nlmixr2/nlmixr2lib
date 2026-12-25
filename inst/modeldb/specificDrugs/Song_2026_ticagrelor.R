@@ -74,6 +74,8 @@ Song_2026_ticagrelor <- function() {
   # between-subject variability on that rate.
   paper_specific_etas <- c("etalvmax", "etalvmax_v1", "etalvmax_v5")
 
+  paper_specific_parameters <- c("labsmax")
+
   compartmentData <- list(
     depot = list(
       analyte = "ticagrelor (undissolved, in the tablet)",

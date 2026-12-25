@@ -28,6 +28,21 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     "cfu_1845",
     "cfu_2092"
   )
+  paper_specific_parameters <- c(
+    "crcl_slope_above130",
+    "fada_1845",
+    "fada_2092",
+    "int_1845",
+    "int_2092",
+    "kada_1845",
+    "kada_2092",
+    "kg_1845",
+    "kg_2092",
+    "logit_ref_clinfail",
+    "logit_ref_death",
+    "ofv_1845",
+    "ofv_2092"
+  )
 
   units <- list(
     time = "h",

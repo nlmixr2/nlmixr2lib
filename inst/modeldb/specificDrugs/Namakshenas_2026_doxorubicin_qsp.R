@@ -49,6 +49,33 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "cdox_et",
     "cdox_it"
   )
+  paper_specific_parameters <- c(
+    "alpha37",
+    "alpha42",
+    "c0lip",
+    "fpst",
+    "k1ci",
+    "k2ci",
+    "k3ci",
+    "k5ci",
+    "kelim_dox",
+    "kelim_lip",
+    "kici",
+    "kltsp",
+    "ksplt",
+    "ppe_dox",
+    "ppe_lip",
+    "rho_cells",
+    "tau37",
+    "tau42",
+    "theat_end",
+    "theat_start",
+    "ttran",
+    "vdist",
+    "vi",
+    "vps",
+    "vpt"
+  )
 
   units <- list(
     time = "h",

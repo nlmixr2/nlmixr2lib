@@ -47,6 +47,15 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     "peff_co2",
     "peff_o2"
   )
+  paper_specific_parameters <- c(
+    "lg_co2",
+    "lpco2_base",
+    "lpo2_base",
+    "ls_o2",
+    "lve_base",
+    "lvts_co2",
+    "lvts_o2"
+  )
 
   units <- list(time = "min", dosing = "ug", concentration = "ug/mL")
 

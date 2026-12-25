@@ -51,6 +51,17 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     "endotoxin_transit_filament",
     "endotoxin_released"
   )
+  paper_specific_parameters <- c(
+    "lec50mic2",
+    "lec50mic4",
+    "lkfketx",
+    "lkgetx",
+    "lkketx",
+    "lktretx",
+    "lthetamicf",
+    "ltsr",
+    "offset"
+  )
 
   compartmentData <- list(
     central = list(

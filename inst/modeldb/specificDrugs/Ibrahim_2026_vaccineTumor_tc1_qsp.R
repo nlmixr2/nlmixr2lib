@@ -70,6 +70,10 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "tumorVeh",
     "temDelay"
   )
+  paper_specific_parameters <- c(
+    "hillGrow",
+    "ltcell50"
+  )
 
   covariateData <- list(
     WT = list(

@@ -59,6 +59,22 @@ Poulin_2002_vss_rat_pbpk <- function() {
   # Jones_2013_perfusionLimited_pbpk convention for methodology templates.
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "extracel",
+    "veis_adipose",
+    "veis_bone",
+    "veis_brain",
+    "veis_gut",
+    "veis_heart",
+    "veis_kidney",
+    "veis_liver",
+    "veis_lung",
+    "veis_muscle",
+    "veis_plasma",
+    "veis_skin",
+    "veis_spleen"
+  )
+
   population <- list(
     species = "rat (adult male, 250 g)",
     n_subjects = 0L,

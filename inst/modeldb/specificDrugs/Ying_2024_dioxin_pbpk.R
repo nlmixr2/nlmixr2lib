@@ -48,6 +48,20 @@ Ying_2024_dioxin_pbpk <- function() {
 
   # Single lumped whole-body dioxin burden concentration state (CADM Cbody).
   paper_specific_compartments <- c("cbody")
+  paper_specific_parameters <- c(
+    "breastfeed",
+    "dose_daily",
+    "dur_bf",
+    "f_ab",
+    "f_fat_birth",
+    "f_min",
+    "k_half",
+    "ke_hep",
+    "milk_conc",
+    "milk_fat",
+    "wa",
+    "wh"
+  )
 
   compartmentData <- list(
     cbody = list(

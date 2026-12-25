@@ -36,6 +36,24 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     "bact_r1",
     "bact_r2"
   )
+  paper_specific_parameters <- c(
+    "addsd_1010",
+    "addsd_936",
+    "kslope_r_1010",
+    "kslope_r_936",
+    "kslope_s_1010",
+    "kslope_s_936",
+    "logcfu0_1010",
+    "logcfu0_936",
+    "logcfumax_1010",
+    "logcfumax_936",
+    "logmf_r_1010",
+    "logmf_r_936",
+    "mgt_r_1010",
+    "mgt_r_936",
+    "mgt_s_1010",
+    "mgt_s_936"
+  )
 
   compartmentData <- list(
     pmb = list(analyte = "polymyxin B", units = "mg/L", specimen = "administration site", verified = TRUE),

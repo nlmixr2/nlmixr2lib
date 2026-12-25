@@ -41,6 +41,11 @@ Bermejo_2020_ibuprofen <- function() {
     "duodenum_dissolved",
     "jejunum_dissolved"
   )
+  paper_specific_parameters <- c(
+    "lv_duodenum",
+    "lv_jejunum",
+    "sol_int"
+  )
 
   compartmentData <- list(
     stomach_undissolved = list(analyte = "ibuprofen", units = "mg", specimen = "administration site", verified = TRUE),

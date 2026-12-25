@@ -157,6 +157,42 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     "urine_napa",
     "ae_napa"
   )
+  paper_specific_parameters <- c(
+    "CLintKbase",
+    "CLintL",
+    "FORM",
+    "KpA",
+    "KpB",
+    "KpBo",
+    "KpG",
+    "KpI",
+    "KpKpass_napa",
+    "KpKpass_pa",
+    "KpL",
+    "KpM",
+    "KpS",
+    "KpSk",
+    "NCLintKbase",
+    "NCLintL",
+    "NKpA",
+    "NKpB",
+    "NKpBo",
+    "NKpG",
+    "NKpH",
+    "NKpI",
+    "NKpL",
+    "NKpM",
+    "NKpS",
+    "NKpSk",
+    "NMW",
+    "Nfup",
+    "PP",
+    "PSin_napa",
+    "PSin_pa",
+    "RMATE",
+    "ROCT",
+    "SK"
+  )
 
   population <- list(
     species = "rat (male Sprague-Dawley)",

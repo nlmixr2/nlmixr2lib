@@ -121,6 +121,17 @@ Bindellini_2024_hydrocortisone <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "idex",
+    "lsa1",
+    "lsa2",
+    "lsw1",
+    "lsw2",
+    "n_surge",
+    "pt1",
+    "pt2"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "hydrocortisone",

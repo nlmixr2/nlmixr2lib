@@ -88,6 +88,8 @@ Cai_2024_als_os_placebo_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmu_logt")
+
   population <- list(
     species = "human",
     n_subjects = 3781L,

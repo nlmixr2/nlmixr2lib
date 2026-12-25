@@ -35,6 +35,15 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
   # tissue. The kidney is split across four bookkeeping sub-states, none of
   # which is assayed on its own, so they carry specimen 'tissue' with the
   # physical interpretation in the analyte text.
+  paper_specific_parameters <- c(
+    "clreab",
+    "deb",
+    "fv_kidney_vascular",
+    "fv_tubule",
+    "kasc",
+    "pself"
+  )
+
   compartmentData <- list(
     a_venous = list(analyte = "polymyxin B", units = "mg", specimen = "plasma", verified = TRUE),
     a_arterial = list(analyte = "polymyxin B", units = "mg", specimen = "plasma", verified = TRUE),

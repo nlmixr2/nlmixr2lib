@@ -175,6 +175,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     "a_metabolized",
     "auc"
   )
+  paper_specific_parameters <- c("lagt")
 
   population <- list(
     species = "mouse",

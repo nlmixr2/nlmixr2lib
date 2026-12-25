@@ -6,6 +6,8 @@ Engbers_2020_ibuprofen <- function() {
   dosing <- c("central_s_enant", "central_r_enant")
 
   # What each ODE state holds, in what amount units, in what biological matrix.
+  paper_specific_parameters <- c("e_small_for_gestational_age_cl_s_enant")
+
   compartmentData <- list(
     central_s_enant = list(analyte = "S-ibuprofen", units = "mg", specimen = "plasma", verified = TRUE),
     central_r_enant = list(analyte = "R-ibuprofen", units = "mg", specimen = "plasma", verified = TRUE)

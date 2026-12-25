@@ -18,6 +18,12 @@ Cerou_2026_tusamitamab_dmae <- function() {
   # Two RTTE hazard accumulators; each integrates its instantaneous hazard so
   # that the increment over an interval is the expected number of events.
   paper_specific_compartments <- c("cumhaz_corneal", "cumhaz_noncorneal")
+  paper_specific_parameters <- c(
+    "ldur_corneal",
+    "ldur_noncorneal",
+    "lhaz_corneal",
+    "lhaz_noncorneal"
+  )
 
   compartmentData <- list(
     cumhaz_corneal = list(

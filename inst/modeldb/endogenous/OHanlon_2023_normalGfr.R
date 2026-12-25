@@ -86,6 +86,11 @@ OHanlon_2023_normalGfr <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ffat_gfr",
+    "pnamax_gfr"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 923L,

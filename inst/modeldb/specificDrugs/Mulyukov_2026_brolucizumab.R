@@ -4,6 +4,11 @@ Mulyukov_2026_brolucizumab <- function() {
   vignette <- "Mulyukov_2026_brolucizumab"
 
   paper_specific_compartments <- c("r_fluid")
+  paper_specific_parameters <- c(
+    "lrfluid",
+    "lrnorm"
+  )
+
   # Emax is drug specific (three typical values) but carries one common IIV.
   paper_specific_etas <- c("etalemax", "etaruv_bcva")
 

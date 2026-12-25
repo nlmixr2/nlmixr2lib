@@ -68,6 +68,13 @@ ElMessaoudi_2024_bulevirtide <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lhaz_drop_blv",
+    "lhaz_drop_pegifn",
+    "logiteps_blv",
+    "logiteps_pegifn"
+  )
+
   compartmentData <- list(
     infected = list(
       analyte = "HDV-HBV co-infected hepatocytes",

@@ -102,6 +102,17 @@ OHanlon_2023_fatFreeMass <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ffmat_female",
+    "ffmat_male",
+    "frffm_cap_female",
+    "frffm_cap_male",
+    "frffm_max_female",
+    "frffm_max_male",
+    "frffm_pre_female",
+    "frffm_pre_male"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 4462L,

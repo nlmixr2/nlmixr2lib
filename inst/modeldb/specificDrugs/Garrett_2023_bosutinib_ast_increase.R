@@ -55,6 +55,13 @@ Garrett_2023_bosutinib_ast_increase <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ast_increase_cut1",
+    "ast_increase_cut2",
+    "ast_increase_cut3",
+    "ast_increase_cut4"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 569L,

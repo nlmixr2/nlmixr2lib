@@ -35,6 +35,32 @@ Zhang_2022_hpa_axis_qsp <- function() {
   # an ODE state exactly as in the authors' XPPaut file (dStress/dt =
   # kStr*Stress). None maps onto a canonical PK compartment role.
   paper_specific_compartments <- c("crh", "acth", "cortisol", "gr", "stress")
+  paper_specific_parameters <- c(
+    "k_acth",
+    "k_cor",
+    "k_crh",
+    "kstress",
+    "r0_acth",
+    "r0_cor",
+    "r0_crh",
+    "r0_gr",
+    "r_acth_cor",
+    "r_cor_gr",
+    "r_crh_acth",
+    "r_crh_crh",
+    "r_gr_acth",
+    "r_gr_crh",
+    "r_gr_gr",
+    "r_stress_crh",
+    "sigma_acth",
+    "sigma_cor",
+    "sigma_crh",
+    "sigma_gr",
+    "stress0",
+    "t_stress_off",
+    "t_stress_on",
+    "t_stress_peak"
+  )
 
   units <- list(
     time = "time_unit",

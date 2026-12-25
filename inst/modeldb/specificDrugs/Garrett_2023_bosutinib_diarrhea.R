@@ -58,6 +58,12 @@ Garrett_2023_bosutinib_diarrhea <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "diarrhea_cut1",
+    "diarrhea_cut2",
+    "diarrhea_cut3"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 574L,

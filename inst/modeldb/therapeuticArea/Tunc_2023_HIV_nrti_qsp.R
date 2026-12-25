@@ -48,6 +48,30 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "macro_uninfected",
     "macro_infected"
   )
+  paper_specific_parameters <- c(
+    "c_m",
+    "c_t",
+    "delta_m_inf",
+    "delta_t_inf",
+    "fc_3tc",
+    "fc_abc",
+    "fc_d4t",
+    "fc_ddi",
+    "fc_tfv",
+    "fc_zdv",
+    "fitcost",
+    "init_macro",
+    "init_tcell",
+    "init_virus",
+    "lic50_3tc",
+    "lic50_abc",
+    "lic50_d4t",
+    "lic50_ddi",
+    "lic50_zdv",
+    "rho_t",
+    "s_m",
+    "s_t"
+  )
 
   covariateData <- list()
 

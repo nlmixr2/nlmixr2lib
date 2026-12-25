@@ -64,6 +64,13 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     "probiotic_co2",
     "probiotic_co3"
   )
+  paper_specific_parameters <- c(
+    "bact_co",
+    "bact_si1",
+    "eeq_tmm",
+    "km_bact",
+    "km_tmm"
+  )
 
   compartmentData <- list(
     choline_stomach = list(analyte = "choline", units = "umol", specimen = "administration site", verified = TRUE),

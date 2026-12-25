@@ -85,6 +85,11 @@ Noh_2018_indobufen <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lrmax_platelet_aggregation",
+    "minto_int"
+  )
+
   population <- list(
     species = "in vitro (human platelet-rich plasma)",
     n_subjects = 24L,

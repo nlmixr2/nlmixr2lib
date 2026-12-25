@@ -7,6 +7,15 @@ Farrington_2024_meropenem_rabbit <- function() {
   # Two logistically growing bacterial subpopulations in rabbit lung
   # (CFU/g); not canonical PK compartments.
   paper_specific_compartments <- c("bact_susceptible", "bact_resistant")
+  paper_specific_parameters <- c(
+    "e50r",
+    "e50s",
+    "hs",
+    "icr",
+    "ics",
+    "kkr",
+    "kks"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed from the model description;

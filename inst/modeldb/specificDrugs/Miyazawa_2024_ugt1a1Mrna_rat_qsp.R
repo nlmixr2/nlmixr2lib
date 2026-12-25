@@ -119,6 +119,36 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     "ugt_auc",
     "mrna_auc"
   )
+  paper_specific_parameters <- c(
+    "bil_ic",
+    "f_ibil0",
+    "f_p",
+    "jin",
+    "kescape",
+    "koff_bil",
+    "kon_bil",
+    "krecycle_base",
+    "ktranslate",
+    "l_liver_ref",
+    "l_ln_ref",
+    "l_lung_ref",
+    "l_oo_ref",
+    "l_po_ref",
+    "liver_mass_ref",
+    "v_arterial_mac_ref",
+    "v_ln_mac_ref",
+    "v_ln_ref",
+    "v_lung_isf_ref",
+    "v_lung_mac_ref",
+    "v_lung_vas_ref",
+    "v_oo_isf_ref",
+    "v_oo_mac_ref",
+    "v_oo_vas_ref",
+    "v_po_isf_ref",
+    "v_po_mac_ref",
+    "v_po_vas_ref",
+    "v_venous_mac_ref"
+  )
 
   compartmentData <- list(
     # Venous blood

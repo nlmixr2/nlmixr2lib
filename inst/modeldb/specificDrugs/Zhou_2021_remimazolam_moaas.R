@@ -58,6 +58,23 @@ Zhou_2021_remimazolam_moaas <- function() {
   # fentanyl plasma concentration CFEN from the data (simulated beforehand
   # from the published Scott and Stanski parameters, Methods 'Fentanyl
   # exposure'); here the same three-compartment model is integrated.
+  paper_specific_parameters <- c(
+    "logit_tr_awake_deep",
+    "logit_tr_awake_light",
+    "logit_tr_awake_moderate",
+    "logit_tr_awake_rescue",
+    "logit_tr_deep_awake",
+    "logit_tr_deep_light",
+    "logit_tr_deep_moderate",
+    "logit_tr_light_awake",
+    "logit_tr_light_deep",
+    "logit_tr_light_moderate",
+    "logit_tr_light_rescue",
+    "logit_tr_moderate_awake",
+    "logit_tr_moderate_deep",
+    "logit_tr_moderate_light"
+  )
+
   compartmentData <- list(
     central = list(analyte = "remimazolam", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "remimazolam", units = "mg", specimen = "plasma", verified = TRUE),

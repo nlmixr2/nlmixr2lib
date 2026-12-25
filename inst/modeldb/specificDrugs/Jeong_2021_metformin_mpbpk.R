@@ -36,6 +36,17 @@ Jeong_2021_metformin_mpbpk <- function() {
   # (rapidly equilibrating) and Tissue 2 (slowly equilibrating) pools. In the
   # joint fit they are defined only by the fitted volume fraction ft, not by
   # named organs.
+  paper_specific_parameters <- c(
+    "v_blood_cat",
+    "v_blood_dog",
+    "v_blood_horse",
+    "v_blood_minipig",
+    "v_blood_monkey",
+    "v_blood_mouse",
+    "v_blood_rabbit",
+    "v_blood_rat"
+  )
+
   compartmentData <- list(
     central = list(analyte = "metformin", units = "mg", specimen = "whole blood", verified = TRUE),
     peripheral1 = list(analyte = "metformin", units = "mg", specimen = "tissue", verified = TRUE),

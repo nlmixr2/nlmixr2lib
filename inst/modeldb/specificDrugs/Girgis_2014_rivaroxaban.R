@@ -11,6 +11,11 @@ Girgis_2014_rivaroxaban <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
   # What each ODE state holds, in what amount units, in what biological matrix.
+  paper_specific_parameters <- c(
+    "lpow_decline_PT",
+    "lpow_decline_PiCT"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "rivaroxaban", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "rivaroxaban", units = "mg", specimen = "plasma", verified = TRUE)

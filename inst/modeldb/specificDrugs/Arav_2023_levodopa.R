@@ -61,6 +61,28 @@ Arav_2023_levodopa <- function() {
   # a time: before a repeat dose, reset the previous tablet's unreleased
   # remainder with an evid = 5 (replace) record of amt = 0 on `tablet`.
 
+  paper_specific_parameters <- c(
+    "amp_microvilli",
+    "dens_villi",
+    "dsi",
+    "dur_ge_lag",
+    "fold_max",
+    "hvilli_dist",
+    "hvilli_prox",
+    "km_lnaa",
+    "ldu",
+    "lje",
+    "phimax",
+    "rsi",
+    "rvilli",
+    "tcecum_hv",
+    "tcecum_patient",
+    "trel_eccr",
+    "tres_stomach_hv",
+    "tres_stomach_patient",
+    "usi"
+  )
+
   compartmentData <- list(
     tablet = list(
       analyte = "levodopa",

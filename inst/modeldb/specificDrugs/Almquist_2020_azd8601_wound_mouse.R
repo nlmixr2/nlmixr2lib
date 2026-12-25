@@ -24,6 +24,12 @@ Almquist_2020_azd8601_wound_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkrecoil",
+    "lwidth_proliferating",
+    "lwidth_recoil"
+  )
+
   compartmentData <- list(
     area_healed = list(
       analyte = "healed wound area (re-epithelialised)",

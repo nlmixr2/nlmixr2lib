@@ -59,6 +59,18 @@ Tayi_2010_retrovirus_qsp <- function() {
     "vec_cyto_unint",
     "vec_integrated"
   )
+  paper_specific_parameters <- c(
+    "cf_init",
+    "ct_max",
+    "g_force",
+    "ldiam_v",
+    "ldiff_v",
+    "rho_v",
+    "t_exp",
+    "use_ctmax",
+    "visc_m",
+    "vm_init"
+  )
 
   # Protocol settings (g_force, h_vcm, vm_init, cf_init, t_exp, use_ctmax) are
   # encoded as fixed() parameters in ini() so any experimental protocol can be

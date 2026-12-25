@@ -16,6 +16,15 @@ Samtani_2015_bapineuzumab_dropout <- function() {
     concentration = "probability (prob_dropout is the conditional probability of dropping out during the current 13-week period, 0-1)"
   )
 
+  paper_specific_parameters <- c(
+    "cloglog_drop_p1",
+    "cloglog_drop_p2",
+    "cloglog_drop_p3",
+    "cloglog_drop_p4",
+    "cloglog_drop_p5",
+    "cloglog_drop_p6"
+  )
+
   compartmentData <- list(
     cumhaz_drop = list(analyte = "dropout hazard", units = "(unitless)", specimen = "not applicable", verified = TRUE)
   )

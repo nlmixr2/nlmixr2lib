@@ -53,6 +53,14 @@ Park_2026_DMD_CFS_FFSOL <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "e_ff_sol_bl_old_hill_ff_sol",
+    "e_stair_climb_vel_bl_old_e0_ff_sol",
+    "e_stair_climb_vel_bl_old_hill_stair_climb_vel",
+    "e_stair_climb_vel_bl_young_t50max_ff_sol",
+    "e_stair_climb_vel_bl_young_t50max_stair_climb_vel"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 128L,

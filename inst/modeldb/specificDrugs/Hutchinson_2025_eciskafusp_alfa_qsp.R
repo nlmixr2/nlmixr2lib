@@ -65,6 +65,31 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "ri_nk_tumour",
     "xi_nk_tumour"
   )
+  paper_specific_parameters <- c(
+    "Av",
+    "Nblood",
+    "Ntum",
+    "RNKbloodIpc",
+    "RNKtumIpc",
+    "RbloodIpc",
+    "RbloodPpc",
+    "RtumIpc",
+    "RtumPpc",
+    "Vblood",
+    "Vtum",
+    "kintI",
+    "kintP",
+    "kinup",
+    "koffP",
+    "konP",
+    "koutI",
+    "koutup",
+    "krecyI",
+    "krecyP",
+    "rcell",
+    "rpi",
+    "rpp"
+  )
 
   compartmentData <- list(
     ab_blood = list(analyte = "eciskafusp alfa", units = "nM", specimen = "plasma", verified = TRUE),

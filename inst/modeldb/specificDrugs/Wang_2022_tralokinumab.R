@@ -14,6 +14,7 @@ Wang_2022_tralokinumab <- function() {
     "central_hybrid",
     "peripheral1_hybrid"
   )
+  paper_specific_parameters <- c("lbl_igg")
 
   # Every state is an amount expressed as intact-IgG4 mass equivalents: the
   # molar amount (nmol) times the 150 kDa molecular weight implied by Wang 2022

@@ -78,6 +78,19 @@ Chae_2019_bloodPressure <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lamp12_dbp_nondip",
+    "lamp12_sbp_nondip",
+    "lamp24_dbp_nondip",
+    "lamp24_sbp_nondip",
+    "phase12_dbp_nondip",
+    "phase12_sbp",
+    "phase12_sbp_nondip",
+    "phase24_dbp_nondip",
+    "phase24_sbp",
+    "phase24_sbp_nondip"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 23L,

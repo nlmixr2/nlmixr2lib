@@ -206,6 +206,10 @@ Ren_2024_aloeemodin_rat <- function() {
     "slow_rhein",
     "blood_rhein"
   )
+  paper_specific_parameters <- c(
+    "CLintHepRH",
+    "CellDL"
+  )
 
   population <- list(
     species = "rat (Sprague-Dawley, male)",

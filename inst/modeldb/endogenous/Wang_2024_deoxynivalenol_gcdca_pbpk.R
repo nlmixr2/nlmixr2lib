@@ -179,6 +179,18 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "don_auc",
     "don_urine"
   )
+  paper_specific_parameters <- c(
+    "KfFrac",
+    "PFDONnum",
+    "PIDONnum",
+    "PLDONnum",
+    "PRDONnum",
+    "PSDONnum",
+    "kaBottom",
+    "kaHill",
+    "kaLogEC50",
+    "kaTop"
+  )
 
   # DON enters don_stomach as three daily meal boluses; the gall-bladder GCDCA
   # content is set as an initial condition in model().

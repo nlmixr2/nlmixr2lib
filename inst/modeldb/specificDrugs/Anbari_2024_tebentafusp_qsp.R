@@ -164,6 +164,22 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "q_TCEsyn_T0_C1_gp100",
     "q_TCEsyn_T0_C1_CD3"
   )
+  paper_specific_parameters <- c(
+    "C1_gp100_total",
+    "gamma_C_teben",
+    "gamma_LN_teben",
+    "gamma_P_teben",
+    "gamma_T_teben",
+    "gp100_CD3_50",
+    "k_cl_teben",
+    "koff_CD3_teben",
+    "koff_gp100_teben",
+    "kon_CD3_teben",
+    "kon_CD3_teben2",
+    "kon_gp100_teben",
+    "kon_gp100_teben2",
+    "n_gp100_CD3"
+  )
 
   units <- list(
     time = "day",

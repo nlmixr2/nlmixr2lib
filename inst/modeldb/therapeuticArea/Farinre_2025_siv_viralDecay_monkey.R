@@ -74,6 +74,11 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "log10a",
+    "log10v0"
+  )
+
   population <- list(
     species = "rhesus macaque (infant, Indian-origin)",
     n_subjects = 19L,

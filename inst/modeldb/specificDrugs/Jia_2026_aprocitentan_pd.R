@@ -87,6 +87,17 @@ Jia_2026_aprocitentan_pd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lamp8_dbp",
+    "lamp8_sbp",
+    "tacro12_dbp",
+    "tacro12_sbp",
+    "tacro24_dbp",
+    "tacro24_sbp",
+    "tacro8_dbp",
+    "tacro8_sbp"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 760L,

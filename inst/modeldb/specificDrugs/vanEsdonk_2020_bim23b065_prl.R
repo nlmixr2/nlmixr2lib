@@ -35,6 +35,11 @@ vanEsdonk_2020_bim23b065_prl <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_release_circ_famp1",
+    "k_release_circ_famp2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "BIM23B065", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "BIM23B065", units = "ug", specimen = "plasma", verified = TRUE),

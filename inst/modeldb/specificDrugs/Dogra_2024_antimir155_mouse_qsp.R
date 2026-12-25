@@ -120,6 +120,12 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     "cis_int",
     "cis_tumor"
   )
+  paper_specific_parameters <- c(
+    "gamma0_tam_chen2021",
+    "gamma0_tam_wang2018",
+    "kabs_ab",
+    "kabs_chemo"
+  )
 
   compartmentData <- list(
     mir_tumor = list(analyte = "miR-155 in cancer cells", units = "pM", specimen = "tumor", verified = TRUE),

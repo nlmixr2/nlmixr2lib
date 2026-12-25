@@ -28,6 +28,12 @@ FornCuni_2026_bedaquiline <- function() {
   # compartment role, so it is declared here. 'central' (the whole-body larva)
   # and 'bacteria' (the M. marinum burden) are canonical.
   paper_specific_compartments <- c("medium")
+  paper_specific_parameters <- c(
+    "dkel_5dpf",
+    "fdcf_high",
+    "fdcf_mid",
+    "tgrowdelay"
+  )
 
   # Waterborne dosing goes into the exposure medium, not a depot/central route;
   # declare it so the registry and the article-dose check know the dose target.

@@ -43,6 +43,7 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
   # d/dt(liver) are concentration ODEs and Cc <- central with no /vc. VKORa
   # and Cf are paper-mechanistic PD states with no canonical role.
   paper_specific_compartments <- c("vkora", "cf")
+  paper_specific_parameters <- c("ptinr_base")
 
   units <- list(
     time = "h",

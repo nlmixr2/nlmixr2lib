@@ -12,6 +12,11 @@ Tran_2026_cis43ls <- function() {
   vignette <- "Tran_2026_cis43ls"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "ve_lhr0",
+    "ve_lhr_slope"
+  )
+
   compartmentData <- list(
     central = list(analyte = "CIS43LS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "CIS43LS", units = "mg", specimen = "serum", verified = TRUE)

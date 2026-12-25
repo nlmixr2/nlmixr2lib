@@ -66,6 +66,37 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     "isre_open",
     "isre_occ"
   )
+  paper_specific_parameters <- c(
+    "ifnar1_0",
+    "ifnar2_0",
+    "irf9c_0",
+    "irf9n_0",
+    "isre_open_0",
+    "k_dna_bind",
+    "k_dna_dephos",
+    "k_irf9_ex",
+    "k_isgf3",
+    "k_isgf3_imp",
+    "k_rec2",
+    "k_rec21",
+    "k_stat1_ex",
+    "k_stat2_ex",
+    "k_tx_mx2",
+    "k_tx_socs",
+    "keq_dna_bind",
+    "keq_irf9",
+    "keq_stat1",
+    "keq_stat2",
+    "kms_socs",
+    "koff_ifnar1",
+    "koff_ifnar2",
+    "stat1c_0",
+    "stat1n_0",
+    "stat2c_0",
+    "stat2n_0",
+    "v_cell",
+    "v_nuc"
+  )
 
   compartmentData <- list(
     ifn = list(

@@ -31,6 +31,7 @@ Gueorguieva_2025_donanemab_amyloid <- function() {
   # Amyloid plaque turnover state in Centiloids (same state name as
   # vanMaanen_2025_amyloid).
   paper_specific_compartments <- c("plaque")
+  paper_specific_parameters <- c("rmin_plaque")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 

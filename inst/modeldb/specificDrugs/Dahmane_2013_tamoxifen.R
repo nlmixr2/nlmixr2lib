@@ -31,6 +31,11 @@ Dahmane_2013_tamoxifen <- function() {
   # tamoxifen mass equivalents (mg of tamoxifen base carrying the same number
   # of moles), so a first-order transfer conserves moles and one molar mass
   # converts every state to nmol/L.
+  paper_specific_parameters <- c(
+    "e_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam",
+    "e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tamoxifen", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tamoxifen", units = "mg", specimen = "plasma", verified = TRUE),

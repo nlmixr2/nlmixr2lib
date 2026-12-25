@@ -59,6 +59,43 @@ Taprogge_2021_radioiodine <- function() {
     "kidney3",
     "bladder_content"
   )
+  paper_specific_parameters <- c(
+    "lk_b1_k1",
+    "lk_b1_k3",
+    "lk_b1_l1",
+    "lk_b1_o1",
+    "lk_b1_sg",
+    "lk_b1_stw",
+    "lk_b1_t1",
+    "lk_b2_k2",
+    "lk_b2_l2",
+    "lk_b2_o3",
+    "lk_bl_urine",
+    "lk_k1_b1",
+    "lk_k2_b2",
+    "lk_k3_bl",
+    "lk_l1_b1",
+    "lk_l2_b2",
+    "lk_l2_rc",
+    "lk_lc_rs",
+    "lk_o1_b1",
+    "lk_o1_o2",
+    "lk_o2_o1",
+    "lk_o3_b2",
+    "lk_o3_o4",
+    "lk_o4_o3",
+    "lk_org_b1",
+    "lk_rc_lc",
+    "lk_rs_faeces",
+    "lk_sg_stc",
+    "lk_si_b1",
+    "lk_si_rc",
+    "lk_stc_si",
+    "lk_stw_stc",
+    "lk_t1_b1",
+    "lk_t1_t2",
+    "lk_t2_b2"
+  )
 
   compartmentData <- list(
     st_content = list(

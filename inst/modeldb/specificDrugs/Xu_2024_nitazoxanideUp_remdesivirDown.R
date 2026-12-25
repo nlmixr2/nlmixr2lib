@@ -51,6 +51,12 @@ Xu_2024_nitazoxanideUp_remdesivirDown <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ic50_remdesivir_amp",
+    "ic50_remdesivir_int",
+    "ic50_remdesivir_kconc"
+  )
+
   population <- list(
     species = "in vitro (Vero E6 African green monkey kidney cells; SARS-CoV-2)",
     n_subjects = 36L,

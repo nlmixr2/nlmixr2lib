@@ -36,6 +36,8 @@ Muensterman_2022_upadacitinib <- function() {
   vignette <- "Muensterman_2022_upadacitinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("propSdPhase23")
+
   compartmentData <- list(
     depot = list(analyte = "upadacitinib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "upadacitinib", units = "mg", specimen = "plasma", verified = TRUE),

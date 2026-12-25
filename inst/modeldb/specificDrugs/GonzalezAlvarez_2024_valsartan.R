@@ -58,6 +58,16 @@ GonzalezAlvarez_2024_valsartan <- function() {
     "duodenum_undissolved",
     "jejunum_undissolved"
   )
+  paper_specific_parameters <- c(
+    "dflat",
+    "fsys",
+    "lpeff_low",
+    "lpeff_supra",
+    "radius",
+    "tcut",
+    "tcut_low",
+    "tcut_supra"
+  )
 
   compartmentData <- list(
     stomach_undissolved = list(

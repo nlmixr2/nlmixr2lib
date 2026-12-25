@@ -66,6 +66,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     "olig10b",
     "olig11b"
   )
+  paper_specific_parameters <- c("adens")
 
   compartmentData <- list(
     igg_surf = list(

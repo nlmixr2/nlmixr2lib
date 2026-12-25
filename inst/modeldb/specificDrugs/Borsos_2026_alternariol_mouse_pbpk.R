@@ -61,6 +61,7 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     "metabP1",
     "metabGluc"
   )
+  paper_specific_parameters <- c("qcoef")
 
   # All PBPK states carry AOH amounts in umol (issue #482).
   compartmentData <- list(

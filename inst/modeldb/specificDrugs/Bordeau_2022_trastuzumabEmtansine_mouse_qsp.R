@@ -108,6 +108,35 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     "vtum_d",
     "vtum_e"
   )
+  paper_specific_parameters <- c(
+    "cl1",
+    "cld1",
+    "cld2d",
+    "cldec",
+    "dinh",
+    "dmab",
+    "kgex",
+    "killmin",
+    "koffA",
+    "koffD",
+    "konA",
+    "konD",
+    "saa",
+    "sab",
+    "sac",
+    "sad",
+    "tub",
+    "tv0_mm3",
+    "vcih",
+    "vctd",
+    "vla",
+    "vlb",
+    "vld",
+    "vle",
+    "vpih",
+    "vptd",
+    "vsa"
+  )
 
   compartmentData <- list(
     cp_tdm1 = list(

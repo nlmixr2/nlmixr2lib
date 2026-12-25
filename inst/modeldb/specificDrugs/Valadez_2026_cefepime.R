@@ -26,6 +26,8 @@ Valadez_2026_cefepime <- function() {
   vignette <- "Valadez_2026_cefepime"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("lratio_postfilter_central")
+
   compartmentData <- list(
     central = list(analyte = "cefepime", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "cefepime", units = "mg", specimen = "plasma", verified = TRUE),

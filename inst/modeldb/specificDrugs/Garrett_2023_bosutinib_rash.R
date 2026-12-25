@@ -41,6 +41,12 @@ Garrett_2023_bosutinib_rash <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "rash_cut1",
+    "rash_cut2",
+    "rash_cut3"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 574L,

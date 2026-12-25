@@ -89,6 +89,13 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "gluin",
     "g6p"
   )
+  paper_specific_parameters <- c(
+    "ecf_init",
+    "f_init",
+    "gly_init",
+    "l_init",
+    "rmr_init"
+  )
 
   compartmentData <- list(
     depot = list(

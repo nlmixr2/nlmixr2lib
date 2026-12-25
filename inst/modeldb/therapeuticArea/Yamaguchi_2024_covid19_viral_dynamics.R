@@ -44,6 +44,14 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     "virus_noninf",
     "immune"
   )
+  paper_specific_parameters <- c(
+    "limmpow",
+    "limmpow_vaccinated",
+    "lkia",
+    "ltinf",
+    "ltinf_vaccinated"
+  )
+
   paper_specific_etas <- c("etaltinf", "etalp", "etalimmpow")
 
   units <- list(

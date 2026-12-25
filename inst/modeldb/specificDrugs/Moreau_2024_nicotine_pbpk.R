@@ -94,6 +94,42 @@ Moreau_2024_nicotine_pbpk <- function() {
   # AUC accumulators kept for the mass-balance and exposure checks. Analyte /
   # specimen checked against the Berkeley Madonna model code (Supplementary
   # Material 1).
+  paper_specific_parameters <- c(
+    "br",
+    "dlc",
+    "ds",
+    "fpulm",
+    "ftb",
+    "furt",
+    "fvapor",
+    "lpalv",
+    "lprb",
+    "lptb",
+    "lpurt",
+    "n_session",
+    "npuffpersession",
+    "puff_dur",
+    "puff_int",
+    "puffvolume",
+    "qalvc",
+    "qtbc",
+    "qurtc",
+    "sapulm",
+    "sata",
+    "satb",
+    "saurt",
+    "tmucepithpulm",
+    "tmucepithta",
+    "tmucepithtb",
+    "tmucepithurt",
+    "tta",
+    "ttb",
+    "turt",
+    "tv",
+    "vartc",
+    "vvc"
+  )
+
   compartmentData <- list(
     a_liver = list(analyte = "nicotine", units = "umol", specimen = "tissue", verified = TRUE),
     a_rest = list(analyte = "nicotine", units = "umol", specimen = "tissue", verified = TRUE),

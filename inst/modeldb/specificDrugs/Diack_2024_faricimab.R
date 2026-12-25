@@ -29,6 +29,11 @@ Diack_2024_faricimab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
   dosing <- "vitreous"
 
+  paper_specific_parameters <- c(
+    "e_form_faricimab_phase12_k_aqueous_humour_central",
+    "lk_vitreous_aqueous_humour"
+  )
+
   compartmentData <- list(
     vitreous = list(
       analyte = "free faricimab",

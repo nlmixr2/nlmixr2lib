@@ -53,6 +53,33 @@ Italia_2026_lu177psma617_qsp <- function() {
     "adLacrimal",
     "adMarrow"
   )
+  paper_specific_parameters <- c(
+    "alphaLQ",
+    "bcrKidney",
+    "bcrLacrimal",
+    "bcrMarrow",
+    "bcrParotid",
+    "bcrRestBody",
+    "bcrTumor",
+    "betaLQ",
+    "eeLu177",
+    "epsInteract",
+    "kc",
+    "mKidney",
+    "mLacrimal",
+    "mMarrow",
+    "mParotid",
+    "mWholeBody",
+    "mt0",
+    "muTumor",
+    "sGammaWB",
+    "suvKidney",
+    "suvLacrimal",
+    "suvMarrow",
+    "suvParotid",
+    "suvTumor",
+    "suvWholeBody"
+  )
 
   # Six activity states receive the injected [177Lu]Lu-PSMA-617 activity; the
   # per-injection activity is given as the same bolus amount to all six and
