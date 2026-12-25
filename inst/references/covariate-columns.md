@@ -12661,10 +12661,10 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (non-AD subject; the complement group is paper-defined -- for Perez-Ruixo 2025 the reference is the pooled healthy-volunteer cohort).
-- **Source aliases:** none known; source NONMEM control streams typically use ad-hoc names (e.g., `AD`, `STATUS`, `DISGRP`).
-- **Example models:** `PerezRuixo_2025_posdinemab.R` (acts on baseline free p217+tau in CSF, R0; healthy R0 = 0.793 pmol/L vs AD R0 = 5.995 pmol/L, a 656% relative increase, no PK-parameter effects).
-- **Notes:** Used when a population PK/PD model pools healthy volunteers with Alzheimer's disease patients and the AD-vs-HV contrast is retained as a covariate on a target-related parameter (e.g., baseline p-tau, baseline p217+tau). Scope: specific because the complement reference category is paper-defined.
+- **Reference category:** 0 (non-AD subject; the complement group is paper-defined -- for Perez-Ruixo 2025 the reference is the pooled healthy-volunteer cohort; for Reeves 2016 it is the Group 1 healthy older-adult single-dose cohort).
+- **Source aliases:** `group` (Reeves 2016: Group 2 AD steady-state cohort vs Group 1 healthy older-adult cohort); source NONMEM control streams typically use ad-hoc names (e.g., `AD`, `STATUS`, `DISGRP`).
+- **Example models:** `PerezRuixo_2025_posdinemab.R` (acts on baseline free p217+tau in CSF, R0; healthy R0 = 0.793 pmol/L vs AD R0 = 5.995 pmol/L, a 656% relative increase, no PK-parameter effects), `Reeves_2016_amisulpride.R` (selects the group-specific proportional residual error SD: 53% in Group 2 AD steady-state patients vs 13% in Group 1 healthy older adults; no structural PK effect).
+- **Notes:** Used when a population PK/PD model pools healthy volunteers with Alzheimer's disease patients and the AD-vs-HV contrast is retained as a covariate on a target-related parameter (e.g., baseline p-tau, baseline p217+tau) or group-specific residual error. Scope: specific because the complement reference category is paper-defined.
 
 ### DIS_AD_LMCI (**canonical for baseline late-mild-cognitive-impairment stage indicator on the Alzheimer's disease continuum**)
 - **Description:** 1 = baseline clinical diagnosis of late mild cognitive impairment (LMCI); 0 = otherwise. Time-fixed per subject (a baseline stratum, not a time-varying disease state). One of four indicators -- `DIS_AD_LMCI`, `DIS_AD_MCI`, `DIS_AD_MILD`, `DIS_AD_DEMENTIA` -- that jointly encode the baseline clinical stage along the Alzheimer's disease continuum as binary contrasts against the earliest stage, early mild cognitive impairment (EMCI), which is the reference level (all four indicators 0). The four-indicator form (rather than an ordinal score) is required because source papers estimate a separate, non-monotonic coefficient per stage.
