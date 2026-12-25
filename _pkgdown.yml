@@ -3908,6 +3908,8 @@ navbar:
         href: articles/Bukkems_2022_factorviii_thrombin_plasmin.html
       - text: "Factorviii (Nestorov 2014)"
         href: articles/Nestorov_2014_factorviii.html
+      - text: "Factorviii (Shah 2019)"
+        href: articles/Shah_2019_factorviii.html
       - text: "Factorviii (Valke 2024)"
         href: articles/Valke_2024_factorviii_thrombin_plasmin.html
       - text: "Factorviii (deJager 2020)"
@@ -14222,6 +14224,7 @@ articles:
   - articles/Sexton_2024_lanadelumab_qsp
   - articles/Shah_2012_mAb_PBPK
   - articles/Shah_2019_cefotiam
+  - articles/Shah_2019_factorviii
   - articles/Shah_2023_benzylpenicillin
   - articles/Shah_2025_clarithromycin
   - articles/Shah_2026_rrmm_mbma
