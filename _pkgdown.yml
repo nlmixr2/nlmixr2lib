@@ -5384,6 +5384,10 @@ navbar:
         href: articles/Abuhelwa_2022_ketamine.html
       - text: "Ketoprofen (Park 2001)"
         href: articles/Park_2001_ketoprofen.html
+      - text: "Ketoprofen trout im (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
+      - text: "Ketoprofen trout iv (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
       - text: "KukoamineB (Wang 2021)"
@@ -8458,6 +8462,8 @@ navbar:
         href: articles/Kang_2020_quizartinib.html
       - text: "Quizartinib (Vaddady 2024)"
         href: articles/Vaddady_2024_quizartinib.html
+      - text: "R ketoprofen tilapia (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "R methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
       - text: "RBP 7000 (Ivaturi 2017)"
@@ -9064,6 +9070,8 @@ navbar:
         href: articles/Simons_2022_s_ketamine.html
       - text: "S ketamine ticlopidine (Ashraf 2018)"
         href: articles/Ashraf_2018_s_ketamine_ticlopidine.html
+      - text: "S ketoprofen tilapia (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "S methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
       - text: "S33138 (Bertrand 2011)"
@@ -12565,6 +12573,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
+  - articles/Greene_2020_ketoprofen
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin

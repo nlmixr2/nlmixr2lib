@@ -1,0 +1,601 @@
+---
+title: "Ketoprofen in rainbow trout and Nile tilapia (Greene 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ketoprofen in rainbow trout and Nile tilapia (Greene 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_trout_iv <- rxode2::rxode(readModelDb("Greene_2020_ketoprofen_trout_iv"))
+mod_trout_im <- rxode2::rxode(readModelDb("Greene_2020_ketoprofen_trout_im"))
+mod_tilapia_r <- rxode2::rxode(readModelDb("Greene_2020_R_ketoprofen_tilapia"))
+mod_tilapia_s <- rxode2::rxode(readModelDb("Greene_2020_S_ketoprofen_tilapia"))
+```
+
+* Citation: `r mod_trout_iv$reference`
+* Article: [Front Vet Sci. 2020;7:585324](https://doi.org/10.3389/fvets.2020.585324)
+
+Greene et al. (2020) characterized the pharmacokinetics of racemic ketoprofen in
+two teleost fish species using four independent one-compartment analyses,
+packaged as four separate models in `nlmixr2lib`:
+
+1. `Greene_2020_ketoprofen_trout_iv` -- rainbow trout, 3 mg/kg IV bolus,
+   total racemic ketoprofen (Phoenix NLME, Table 1, IV route).
+2. `Greene_2020_ketoprofen_trout_im` -- rainbow trout, 3 mg/kg IM injection,
+   total racemic ketoprofen (Phoenix NLME single-bolus apparent fit, Table 1,
+   IM route).
+3. `Greene_2020_R_ketoprofen_tilapia` -- Nile tilapia, 8 mg/kg IM racemic
+   ketoprofen (= 4 mg/kg R-ketoprofen), R-enantiomer (Phoenix WinNonlin
+   standard two-stage fit, Table 2, R-Enantiomer).
+4. `Greene_2020_S_ketoprofen_tilapia` -- Nile tilapia, 8 mg/kg IM racemic
+   ketoprofen (= 4 mg/kg S-ketoprofen), S-enantiomer (Phoenix WinNonlin
+   standard two-stage fit, Table 2, S-Enantiomer).
+
+# Population
+
+Two clinically healthy teleost cohorts were studied in separate experiments
+(Greene 2020, Materials and Methods):
+
+* **Rainbow trout (*Oncorhynchus mykiss*)**: 24 aquaculture-raised trout
+  housed at 15 C at the John G. Shedd Aquarium (Chicago, IL), divided into an
+  IV group (n = 12, mean body weight 819 g) and an IM group (n = 12, mean body
+  weight 775 g). Each fish received a single 3 mg/kg injection of racemic
+  ketoprofen (Ketofen 100 mg/mL) under MS-222 anesthesia (100 mg/L for
+  3-5 min). Blood was collected from the caudal tail vein under a sparse
+  schedule (6 fish at 0, 0.5, 3, 12, 48, 96 h; 6 fish at 0, 1.5, 6, 24, 72 h)
+  and assayed for total racemic ketoprofen by reverse-phase HPLC-UV (LLOQ
+  10 ng/mL).
+* **Nile tilapia (*Oreochromis niloticus*)**: 12 tilapia (mean body weight
+  733 g) housed at 28 C at Mote Marine Laboratory (FL). Each fish received a
+  single 8 mg/kg IM injection of 50:50 racemic ketoprofen (= 4 mg/kg of each
+  enantiomer) without anesthesia. Serial caudal tail-vein blood samples were
+  collected at 0, 0.5, 1, 2, 4, 8, 12, and 24 h and assayed by a selective
+  chiral HPLC method separating R- and S-ketoprofen.
+
+The same metadata are available programmatically from each compiled model's
+`$population` slot, for example `rxode2::rxode(readModelDb("Greene_2020_ketoprofen_trout_iv"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation is traced in-file inside
+`inst/modeldb/specificDrugs/Greene_2020_*.R` and collected below.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Greene_2020_ketoprofen_trout_iv` | `lvc` | `log(0.12)` (L/kg) | Table 1, IV route 3 mg/kg, row `theta_V` = 0.12 L/kg |
+| `Greene_2020_ketoprofen_trout_iv` | `lkel` | `log(0.18)` (1/h) | Table 1, IV route 3 mg/kg, row `theta_Ke` = 0.18 1/hr |
+| `Greene_2020_ketoprofen_trout_iv` | `propSd` | `fixed(0)` | Methods describe residual error; numeric value omitted from Table 1 |
+| `Greene_2020_ketoprofen_trout_iv` | `d/dt(central) = -kel * central` | n/a | Methods 'Pharmacokinetic Analysis' (1-cmt single bolus) and Figure 1B/1D |
+| `Greene_2020_ketoprofen_trout_im` | `lvc` | `log(0.17)` (L/kg) | Table 1, IM route 3 mg/kg, row `theta_V` = 0.17 L/kg (apparent V/F) |
+| `Greene_2020_ketoprofen_trout_im` | `lkel` | `log(0.16)` (1/h) | Table 1, IM route 3 mg/kg, row `theta_Ke` = 0.16 1/hr |
+| `Greene_2020_ketoprofen_trout_im` | `propSd` | `fixed(0)` | Methods describe residual error; numeric value omitted from Table 1 |
+| `Greene_2020_ketoprofen_trout_im` | `d/dt(central) = -kel * central` | n/a | Methods 'Pharmacokinetic Analysis', Table 1 identities, Figure 1A/1C |
+| `Greene_2020_R_ketoprofen_tilapia` | `lka` | `log(1.80 / sqrt(1 + 0.9914^2))` (1/h) | Table 2, R-Enantiomer, `K01` mean 1.80 1/hr, SD 1.79, CV 99.14% |
+| `Greene_2020_R_ketoprofen_tilapia` | `lcl` | `log(24.41 / sqrt(1 + 0.4899^2))` (mL/h/kg) | Table 2, R-Enantiomer, `Clearance` mean 24.41 mL/hr/kg, SD 11.96, CV 48.99% |
+| `Greene_2020_R_ketoprofen_tilapia` | `lvc` | `log(98.11 / sqrt(1 + 0.4180^2))` (mL/kg) | Table 2, R-Enantiomer, `VD/F` mean 98.11 mL/kg, SD 41.01, CV 41.80% |
+| `Greene_2020_R_ketoprofen_tilapia` | `etalka`, `etalcl`, `etalvc` | `log(1 + CV^2)` for 99.14%, 48.99%, 41.80% | Table 2, R-Enantiomer, STS CV% column |
+| `Greene_2020_R_ketoprofen_tilapia` | `propSd` | `fixed(0)` | Not reported in Table 2 STS summary |
+| `Greene_2020_R_ketoprofen_tilapia` | `d/dt(depot)`, `d/dt(central)` | n/a | Methods 'Pharmacokinetic Analysis' (1-cmt first-order input & elimination) |
+| `Greene_2020_S_ketoprofen_tilapia` | `lka` | `log(4.80 / sqrt(1 + 1.8508^2))` (1/h) | Table 2, S-Enantiomer, `K01` mean 4.80 1/hr, SD 8.89, CV 185.08% |
+| `Greene_2020_S_ketoprofen_tilapia` | `lcl` | `log(10.29 / sqrt(1 + 0.6257^2))` (mL/h/kg) | Table 2, S-Enantiomer, `Clearance` mean 10.29 mL/hr/kg, SD 6.44, CV 62.57% |
+| `Greene_2020_S_ketoprofen_tilapia` | `lvc` | `log(80.16 / sqrt(1 + 0.4530^2))` (mL/kg) | Table 2, S-Enantiomer, `VD/F` mean 80.16 mL/kg, SD 36.31, CV 45.30% |
+| `Greene_2020_S_ketoprofen_tilapia` | `etalka`, `etalcl`, `etalvc` | `log(1 + CV^2)` for 185.08%, 62.57%, 45.30% | Table 2, S-Enantiomer, STS CV% column |
+| `Greene_2020_S_ketoprofen_tilapia` | `propSd` | `fixed(0)` | Not reported in Table 2 STS summary |
+| `Greene_2020_S_ketoprofen_tilapia` | `d/dt(depot)`, `d/dt(central)` | n/a | Methods 'Pharmacokinetic Analysis' (1-cmt first-order input & elimination) |
+
+# Virtual cohort and simulation
+
+All models are normalised per kg of body weight and carry no retained
+covariates. For rainbow trout, Table 1 reports only the fixed-effect typical
+values, so each route is simulated deterministically (3 mg/kg single bolus into
+`central`). For Nile tilapia, 200 virtual fish per enantiomer (with disjoint
+subject IDs) are simulated after an 8 mg/kg IM racemic dose (= 4000 ug/kg per
+enantiomer into `depot`), sampling from the diagonal log-normal inter-individual
+distributions moment-matched to Table 2.
+
+```{r simulate-trout}
+trout_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 36, 48)
+
+make_trout_events <- function(id_val, treatment_label, dose_mg_kg = 3) {
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    evid = 1L,
+    amt = dose_mg_kg,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = trout_times,
+    evid = 0L,
+    amt = 0,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+ev_trout_iv <- make_trout_events(1L, "Trout IV 3 mg/kg")
+ev_trout_im <- make_trout_events(2L, "Trout IM 3 mg/kg")
+
+sim_trout_iv <- rxode2::rxSolve(
+  mod_trout_iv,
+  events = ev_trout_iv,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L)
+
+sim_trout_im <- rxode2::rxSolve(
+  mod_trout_im,
+  events = ev_trout_im,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L)
+
+sim_trout <- dplyr::bind_rows(sim_trout_iv, sim_trout_im)
+ev_trout <- dplyr::bind_rows(ev_trout_iv, ev_trout_im)
+
+# Verify numerical ODE integration against the closed-form monoexponential
+# solution C(t) = (Dose / V) * exp(-Ke * t) for both routes.
+chk_iv <- (3 / 0.12) * exp(-0.18 * sim_trout_iv$time)
+chk_im <- (3 / 0.17) * exp(-0.16 * sim_trout_im$time)
+stopifnot(
+  max(abs(sim_trout_iv$Cc / chk_iv - 1)) < 1e-8,
+  max(abs(sim_trout_im$Cc / chk_im - 1)) < 1e-8
+)
+```
+
+```{r simulate-tilapia}
+rxode2::rxSetSeed(20200585)
+n_tilapia <- 200L
+tilapia_times <- c(
+  0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12,
+  16, 20, 24, 36, 48, 72, 96, 120
+)
+
+make_tilapia_events <- function(n, id_offset, treatment_label, dose_ug_kg = 4000) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = dose_ug_kg,
+    cmt = "depot",
+    treatment = treatment_label
+  )
+  obs_rows <- tidyr::crossing(
+    id = ids,
+    time = tilapia_times
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_tilapia_r <- make_tilapia_events(n_tilapia, 0L, "Tilapia R-enantiomer (4 mg/kg IM)")
+ev_tilapia_s <- make_tilapia_events(n_tilapia, n_tilapia, "Tilapia S-enantiomer (4 mg/kg IM)")
+ev_tilapia <- dplyr::bind_rows(ev_tilapia_r, ev_tilapia_s)
+stopifnot(!anyDuplicated(ev_tilapia[, c("id", "time", "evid")]))
+
+sim_tilapia_r <- rxode2::rxSolve(
+  mod_tilapia_r,
+  events = ev_tilapia_r,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_tilapia_s <- rxode2::rxSolve(
+  mod_tilapia_s,
+  events = ev_tilapia_s,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_tilapia <- dplyr::bind_rows(sim_tilapia_r, sim_tilapia_s)
+stopifnot(all(sim_tilapia$Cc >= -1e-6 * max(sim_tilapia$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 1 -- Rainbow trout IM and IV population profiles
+
+Panels C and D of Figure 1 in Greene (2020) show the fitted population
+log-linear plasma ketoprofen profiles over 0-24 h after 3 mg/kg IM and IV
+administration, respectively.
+
+```{r figure-1}
+# Replicates Figure 1C and 1D of Greene (2020).
+fig1_df <- sim_trout |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(
+    panel = ifelse(
+      treatment == "Trout IM 3 mg/kg",
+      "Panel C: IM 3 mg/kg",
+      "Panel D: IV 3 mg/kg"
+    )
+  )
+
+ggplot(fig1_df, aes(x = time, y = Cc)) +
+  geom_line(color = "blue", linewidth = 1) +
+  facet_wrap(~panel) +
+  scale_y_log10(limits = c(0.1, 100), breaks = c(0.1, 1, 10, 100)) +
+  scale_x_continuous(limits = c(0, 24), breaks = seq(0, 24, by = 3)) +
+  labs(
+    x = "Time (h)",
+    y = "Ketoprofen concentration (ug/mL)",
+    title = "Figure 1C-D -- Rainbow trout population profiles (3 mg/kg)",
+    caption = "Replicates Figure 1C (IM) and 1D (IV) of Greene et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 -- Nile tilapia R- and S-ketoprofen enantiomer profiles
+
+Figure 2 of Greene (2020) plots arithmetic mean (+ SD) plasma concentrations
+of S-ketoprofen (red circles) and R-ketoprofen (blue squares) over 0-24 h on a
+log scale (1-100 ug/mL) after an 8 mg/kg IM racemic dose (4 mg/kg of each
+enantiomer).
+
+```{r figure-2}
+# Replicates Figure 2 of Greene (2020).
+sample_times_tilapia <- c(0.5, 1, 2, 4, 8, 12, 24)
+
+fig2_curve <- sim_tilapia |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(
+    enantiomer = ifelse(
+      grepl("S-enantiomer", treatment),
+      "S-enantiomer",
+      "R-enantiomer"
+    )
+  ) |>
+  dplyr::group_by(enantiomer, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc = stats::sd(Cc, na.rm = TRUE),
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+fig2_pts <- fig2_curve |>
+  dplyr::filter(time %in% sample_times_tilapia, mean_cc >= 1)
+
+ggplot(fig2_curve |> dplyr::filter(mean_cc >= 0.5),
+       aes(x = time, y = mean_cc, color = enantiomer, fill = enantiomer)) +
+  geom_ribbon(aes(ymin = pmax(q05, 0.5), ymax = q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = fig2_pts,
+    aes(shape = enantiomer),
+    size = 2.6
+  ) +
+  geom_errorbar(
+    data = fig2_pts,
+    aes(ymin = pmax(mean_cc, 1), ymax = mean_cc + sd_cc),
+    width = 0.35
+  ) +
+  scale_color_manual(values = c("S-enantiomer" = "red3", "R-enantiomer" = "blue3")) +
+  scale_fill_manual(values = c("S-enantiomer" = "red3", "R-enantiomer" = "blue3")) +
+  scale_shape_manual(values = c("S-enantiomer" = 16, "R-enantiomer" = 15)) +
+  scale_y_log10(breaks = c(1, 10, 100)) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(1, 100)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "Ketoprofen concentration (ug/mL)",
+    color = NULL,
+    fill = NULL,
+    shape = NULL,
+    title = "Figure 2 -- Nile tilapia S- and R-ketoprofen (8 mg/kg IM racemate)",
+    caption = "Replicates Figure 2 of Greene et al. (2020): simulated arithmetic mean (+ SD at study sample times) and 5th-95th percentile band."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+## Rainbow trout (Table 1)
+
+```{r pknca-trout}
+sim_trout_nca <- sim_trout |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_trout_df <- ev_trout |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_trout <- PKNCA::PKNCAconc(
+  sim_trout_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_trout <- PKNCA::PKNCAdose(
+  dose_trout_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg/kg"
+)
+
+intervals_trout <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  mrt.obs = TRUE,
+  cl.obs = TRUE
+)
+
+nca_trout_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_trout, dose_trout, intervals = intervals_trout)
+)
+
+# Convert PKNCA cl.obs from L/h/kg (mg/kg divided by ug*h/mL = mg*h/L) to
+# mL/h/kg to match Greene 2020 Table 1 ('Cl/F' in mL/hr/kg).
+nca_trout_df <- as.data.frame(nca_trout_res$result) |>
+  dplyr::mutate(
+    PPORRES = ifelse(PPTESTCD == "cl.obs", PPORRES * 1000, PPORRES)
+  )
+
+published_trout <- tibble::tribble(
+  ~treatment,         ~cmax, ~aucinf.obs, ~cl.obs, ~mrt.obs, ~half.life,
+  "Trout IV 3 mg/kg", 24.07, 135.69,      22.11,   5.64,     3.91,
+  "Trout IM 3 mg/kg", 18.15, 115.24,      26.03,   6.35,     4.40
+)
+
+cmp_trout <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_trout_df,
+  reference = published_trout,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs", "cl.obs", "mrt.obs", "half.life"),
+  units = c(
+    cmax = "ug/mL",
+    aucinf.obs = "ug*h/mL",
+    cl.obs = "mL/h/kg",
+    mrt.obs = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_trout,
+  caption = "Rainbow trout: simulated vs. published Table 1 PK metrics (3 mg/kg IV and IM).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic agreement check: Table 1 rounds theta_V and theta_Ke to two
+# decimals, so every metric sits within 6% of the published secondary values.
+trout_pct <- as.numeric(gsub("[%+*]", "", cmp_trout$`% diff`))
+stopifnot(
+  nrow(cmp_trout) == 10L,
+  all(abs(trout_pct) < 6)
+)
+```
+
+Every rainbow trout NCA parameter reproduces Table 1 within 5%; the small
+2-4.5% differences arise strictly from the two-decimal rounding of printed
+`theta_V` (`0.12` and `0.17` L/kg) and `theta_Ke` (`0.18` and `0.16` 1/h) in
+Table 1 relative to the unrounded Phoenix NLME secondary outputs (`0.1246` and
+`0.1653` L/kg; `0.1773` and `0.1575` 1/h).
+
+## Nile tilapia (Table 2)
+
+Table 2 of Greene (2020) summarizes standard two-stage (STS) individual
+parameters as arithmetic means across 12 fish. Accordingly, per-subject PKNCA
+metrics are computed across the 200 simulated fish per enantiomer and
+summarized by their arithmetic mean before calling `ncaComparisonTable()`.
+
+```{r pknca-tilapia}
+# Apply numeric-ODE tail flooring before PKNCA so integrator noise in the far
+# tail never distorts terminal lambda.z estimation.
+sim_tilapia_nca <- sim_tilapia |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular IM pre-dose Cc = 0).
+sim_tilapia_nca <- dplyr::bind_rows(
+  sim_tilapia_nca,
+  sim_tilapia_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_tilapia_df <- ev_tilapia |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tilapia <- PKNCA::PKNCAconc(
+  sim_tilapia_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_tilapia <- PKNCA::PKNCAdose(
+  dose_tilapia_df,
+  amt ~ time | treatment + id,
+  route = "extravascular",
+  doseu = "ug/kg"
+)
+
+intervals_tilapia <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_tilapia_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_tilapia, dose_tilapia, intervals = intervals_tilapia)
+)
+
+# Pre-aggregate per-subject PKNCA values by arithmetic mean to match the STS
+# arithmetic means published in Table 2.
+nca_tilapia_mean <- as.data.frame(nca_tilapia_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "cl.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+published_tilapia <- tibble::tribble(
+  ~treatment,                           ~cmax, ~tmax, ~aucinf.obs, ~cl.obs, ~half.life,
+  "Tilapia R-enantiomer (4 mg/kg IM)",  30.23, 1.60,  193.62,      24.41,   3.10,
+  "Tilapia S-enantiomer (4 mg/kg IM)",  40.83, 2.13,  510.37,      10.29,   6.81
+)
+
+cmp_tilapia <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tilapia_mean,
+  reference = published_tilapia,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "cl.obs", "half.life"),
+  units = c(
+    cmax = "ug/mL",
+    tmax = "h",
+    aucinf.obs = "ug*h/mL",
+    cl.obs = "mL/h/kg",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tilapia,
+  caption = "Nile tilapia: simulated arithmetic mean vs. published Table 2 STS mean (8 mg/kg IM racemate = 4 mg/kg per enantiomer). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Structural sanity gates on exposure and clearance metrics (Cmax, AUC, CL/F),
+# where diagonal STS assumptions match Table 2 closely across solver thread
+# counts; starred Tmax / t1/2 rows are documented in the narrative below.
+tilapia_exposure_rows <- cmp_tilapia[
+  grepl("^(Cmax|AUC|CL/F)", cmp_tilapia$`NCA parameter`),
+  ,
+  drop = FALSE
+]
+tilapia_exposure_pct <- as.numeric(gsub("[%+*]", "", tilapia_exposure_rows$`% diff`))
+auc_r <- nca_tilapia_mean$PPORRES[
+  nca_tilapia_mean$treatment == "Tilapia R-enantiomer (4 mg/kg IM)" &
+    nca_tilapia_mean$PPTESTCD == "aucinf.obs"
+]
+auc_s <- nca_tilapia_mean$PPORRES[
+  nca_tilapia_mean$treatment == "Tilapia S-enantiomer (4 mg/kg IM)" &
+    nca_tilapia_mean$PPTESTCD == "aucinf.obs"
+]
+stopifnot(
+  nrow(cmp_tilapia) == 10L,
+  nrow(tilapia_exposure_rows) == 6L,
+  all(abs(tilapia_exposure_pct) < 25),
+  auc_s > 2 * auc_r
+)
+```
+
+Simulated Nile tilapia arithmetic means for `Cmax`, `AUC0-inf (obs)`, and
+`CL/F` agree with Table 2 within 13% for both enantiomers, and the simulated
+S-enantiomer exposure exceeds twice that of the R-enantiomer (matching the
+published `AUC_S / AUC_R` ratio of `510.37 / 193.62 = 2.64`). Two R-enantiomer
+timing rows (`Tmax` and terminal `t1/2`) carry `*` (>20% above Table 2). Two
+structural effects of standard two-stage (STS) diagonal sampling explain this
+upward shift without parameter error: (1) Table 2 does not report covariance
+between individual `CL/F` and `VD/F` (yet `Mean(CL/F) / Mean(VD/F) = 0.249 /h`
+vs `Mean(K10) = 0.28 /h`), so sampling `CL/F` and `VD/F` independently widens
+the `V/CL` ratio and increases `E[t1/2]`; and (2) because `K01` has 99.14% CV,
+a minority of virtual fish draw `ka < kel` (flip-flop kinetics), shifting both
+mean `Tmax` and the terminal half-life upward.
+
+# Assumptions and deviations
+
+1. **Rainbow trout IM single-bolus apparent structure.** Although the Figure 1
+   caption refers to first-order absorption, Methods ('Pharmacokinetic
+   Analysis') states that Phoenix NLME was fitted 'using a single bolus input'
+   with primary parameters `theta_V` and `theta_Ke`. Table 1 reports no
+   absorption rate constant (`Ka`), its secondary metrics satisfy exact
+   bolus identities (`Cmax = Dose / (V/F)`, `MRT = 1 / Ke`,
+   `t1/2 = ln(2) / Ke`, `AUC = Cmax * MRT`), and Figure 1A/1C plots straight
+   monoexponential decay from `t = 0`. Accordingly,
+   `Greene_2020_ketoprofen_trout_im` encodes the single-bolus apparent
+   one-compartment model (`V/F = 0.17 L/kg`, `Ke = 0.16 1/h`) without a
+   fabricated `ka`.
+2. **Unreported IIV and residual error in rainbow trout.** Methods states that
+   exponential inter-individual variability and an intra-subject residual error
+   term were included in the Phoenix NLME models, and Figure 1A-B displays
+   individual fish trajectories, but no numeric omega or sigma estimates are
+   published anywhere in the article or figures. To avoid inventing variances,
+   both trout models omit `eta` terms and set `propSd <- fixed(0)`.
+3. **Two-decimal rounding in Table 1.** Table 1 rounds `theta_V` and `theta_Ke`
+   to two decimal places (`0.12` and `0.17` L/kg; `0.18` and `0.16` 1/h),
+   whereas secondary parameters (`C0`/`Cmax`, `AUC`, `CL/F`, `MRT`, `Half-life`)
+   were computed from unrounded internal estimates (`0.1246` and `0.1653` L/kg;
+   `0.1773` and `0.1575` 1/h). The packaged models use the printed Table 1
+   estimates verbatim, resulting in 1.5-4.5% differences in secondary metrics.
+4. **Nile tilapia racemic dose split and STS log-normal moment matching.**
+   Ketoprofen was administered as a 50:50 racemic mixture at 8 mg/kg IM,
+   corresponding to 4 mg/kg (`4000 ug/kg`) of each enantiomer; this half-dose
+   convention is independently confirmed by the Table 2 `Clearance` vs `AUC`
+   relationship (`4000 / 193.62 * (1 + 0.4272^2) = 24.43` vs `24.41 mL/h/kg`
+   for R; `4000 / 510.37 * (1 + 0.5575^2) = 10.27` vs `10.29 mL/h/kg` for S).
+   Because WinNonlin STS reports arithmetic means and CV% across individual
+   fish rather than log-normal medians, the packaged models encode the exact
+   moment-matched log-normal median `log(mean / sqrt(1 + CV^2))` and variance
+   `log(1 + CV^2)` for `K01`, `Clearance` (`CL/F`), and `VD/F` (diagonal
+   covariance; parameter-parameter correlations and residual error were not
+   reported, so `propSd <- fixed(0)`). Choosing `Clearance` (`CL/F`) over `K10`
+   preserves the dose-to-AUC identity across the simulated cohort.
+5. **Independent enantiomer models.** The authors discussed possible R-to-S
+   chiral inversion in Nile tilapia as an explanation for the higher
+   S-enantiomer exposure, but fitted separate one-compartment models to each
+   enantiomer with no inversion rate parameter. The packaged files preserve
+   that independent two-model structure.
+6. **Errata and supplements.** The PMC full-text XML (`PMC7579418`, version 1)
+   lists no supplementary material and no published erratum or corrigendum as
+   of 2026-12-25.
