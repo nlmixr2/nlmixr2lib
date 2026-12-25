@@ -408,7 +408,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("DEHA human effective permeability (1e-4 cm/s)") # code Peff_human_DEHA
     radius_intestine <- fixed(0.18)
     label("Intestinal radius (cm)") # code / Issa et al. 2003
-    k_st <- fixed(0.024)
+    kst <- fixed(0.024)
     label("Stomach transit rate constant (1/min)") # Table S1 / code 1.44/60
     k_du <- fixed(0.041)
     label("Duodenum transit rate constant (1/min)") # Table S1 / code 2.46/60
@@ -806,8 +806,8 @@ Yang_2026_deha_rat_pbpk <- function() {
     d/dt(spleen_deha) <- xin_sp_de - xout_sp_de - xmet_sp_de
     d/dt(lymph_deha) <- xin_lymph_de - xout_lymph_de - xmet_lymph_de
 
-    d/dt(gi_stomach) <- -k_st * gi_stomach
-    d/dt(gi_duodenum) <- k_st * gi_stomach - frac_dis * ka_du * gi_duodenum - k_du * gi_duodenum
+    d/dt(gi_stomach) <- -kst * gi_stomach
+    d/dt(gi_duodenum) <- kst * gi_stomach - frac_dis * ka_du * gi_duodenum - k_du * gi_duodenum
     d/dt(gi_jejunum) <- k_du * gi_duodenum - frac_dis * ka_je * gi_jejunum - k_je * gi_jejunum
     d/dt(gi_ileum) <- k_je * gi_jejunum - frac_dis * ka_il * gi_ileum - k_il * gi_ileum
     d/dt(gi_colon) <- k_il * gi_ileum - frac_dis * ka_co * gi_colon - k_co * gi_colon

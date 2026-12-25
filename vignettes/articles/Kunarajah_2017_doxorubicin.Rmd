@@ -58,7 +58,7 @@ paper) are flagged.
 | `lvp` (V2)                            | 3810 L/1.8 m^2 FIX             | Table 2 row 4 FIX; Appendix THETA(6) FIX             |
 | `lq2` (Q3)                            | 65.1 L/h/1.8 m^2 FIX           | Table 2 row 5 FIX; Appendix THETA(7) FIX             |
 | `lvp2` (V3)                           | 705 L/1.8 m^2 FIX              | Table 2 row 6 FIX; Appendix THETA(8) FIX             |
-| `lqm` (Qm formation CL)               | 32.1 L/h/1.8 m^2 FIX           | Table 2 row 9 FIX; Appendix THETA(13) FIX            |
+| `lcl_form` (Qm formation CL)               | 32.1 L/h/1.8 m^2 FIX           | Table 2 row 9 FIX; Appendix THETA(13) FIX            |
 | `lcl_doxol` (CLm)                     | 19.9 L/h/1.8 m^2               | Table 2 row 7; Appendix THETA(11)                    |
 | `lvc_doxol` (V4)                      | 508 L/1.8 m^2                  | Table 2 row 8; Appendix THETA(12)                    |
 | `e_age_cl` (age-on-CL exponent)       | 0.736 FIX                      | Table 2 row 10 FIX; Appendix THETA(9) FIX            |
@@ -366,7 +366,7 @@ sentiment of the paper Discussion.
 - Doxorubicin total CL (`lcl`) includes both the formation pathway to
   doxorubicinol (Qm) and other elimination pathways. The d/dt(central)
   ODE uses `cl/vc * central` for the parent loss (matching the
-  Appendix $DES) and `qm/vc * central` for the input to
+  Appendix $DES) and `cl_form/vc * central` for the input to
   d/dt(central_doxol). Mass balance is consistent because cl >= qm.
 - The paper's NM-TRAN dataset stores cTnI in pg/mL (Appendix
   THETA(17) = 20.5 pg/mL); the Table 2 row 13 reporting unit is

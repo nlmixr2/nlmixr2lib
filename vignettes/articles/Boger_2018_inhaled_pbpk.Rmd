@@ -107,7 +107,7 @@ no breath hold.
 | `vdiff` | Table 2 `v_diff = 8.5e-6` cm^2/s (Stokes-Einstein, MW 250) |
 | `kp_spleen` ... `kp_gut` | Table 2, recomputed at full precision by Appendix S2 `+drug/GetUpdatedKpValues_human.m` (Rodgers/Simcyp values rescaled so `Vss` = 140 L) |
 | `foral` | Appendix S2 `+drug/loadData.m` (`data.F = 0.05`); Table 2 prints `F = 0.20` - see Errata |
-| `cs`, `rmu`, `rsd`, lung-deposited dose | Table 1 and the case-study definitions in Results |
+| `csol`, `rmu`, `rsd`, lung-deposited dose | Table 1 and the case-study definitions in Results |
 | `mccvel` | Eq. 2, `alpha_0 = 3.6` mm/min (Yeates 1975) |
 | tissue volumes / blood flows | Table S1 fractions x 70 kg / x 5.2 L/min |
 | airway `N`, `D`, `L`, angles | Table S3 (Weibel, scaled to FRC 3,000 mL) |
@@ -409,10 +409,10 @@ make_inits <- function(pf) {
   v
 }
 
-simulate_case <- function(mu_d, sd_d, ldd_ug, cs, mcc = 2.16, tmax = 36) {
+simulate_case <- function(mu_d, sd_d, ldd_ug, csol, mcc = 2.16, tmax = 36) {
   pf <- particle_field(mu_d, sd_d, ldd_ug)
   s <- rxSolve(mod, et(seq(0, tmax, by = 0.25)),
-    params = c(rmu = pf$rmu, rsd = pf$rsd, cs = cs, mccvel = mcc),
+    params = c(rmu = pf$rmu, rsd = pf$rsd, csol = csol, mccvel = mcc),
     inits = make_inits(pf), returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
   s$ldd_ug <- ldd_ug
   s
@@ -488,7 +488,7 @@ conservative two-moment particle discretisation was introduced to satisfy.
 ```{r gate-mass}
 pf1 <- particle_field(3, 0.6, 100)
 closed <- rxSolve(mod, et(seq(0, 36, by = 1)),
-  params = c(rmu = pf1$rmu, rsd = pf1$rsd, cs = 100, mccvel = 2.16, lcl = -30, foral = 1),
+  params = c(rmu = pf1$rmu, rsd = pf1$rsd, csol = 100, mccvel = 2.16, lcl = -30, foral = 1),
   inits = make_inits(pf1), returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
 
 sys_states <- c("a_spleen", "a_rapidly_perfused", "a_slowly_perfused", "a_fat",

@@ -536,9 +536,9 @@ Benson_2014_PF04457845_qsp <- function() {
     m_pf           <- fixed(455.4)       ; label("PF-04457845 molecular mass M_PF (g/mol)")                      # Table S1 M_PF = 455.4 g/mol; Pfizer data
 
     # ---------- Ethanolamide molecular masses (g/mol) -------------------
-    m_a            <- fixed(347.5)       ; label("AEA molecular mass M_A (g/mol)")                               # Table S1 M_A = 347.5 g/mol
+    mw_aea            <- fixed(347.5)       ; label("AEA molecular mass M_A (g/mol)")                               # Table S1 M_A = 347.5 g/mol
     m_o            <- fixed(325.5)       ; label("OEA molecular mass M_O (g/mol)")                               # Table S1 M_O = 325.5 g/mol
-    m_p            <- fixed(299.5)       ; label("PEA molecular mass M_P (g/mol)")                               # Table S1 M_P = 299.5 g/mol
+    mw_pea            <- fixed(299.5)       ; label("PEA molecular mass M_P (g/mol)")                               # Table S1 M_P = 299.5 g/mol
     m_l            <- fixed(323.5)       ; label("LEA molecular mass M_L (g/mol)")                               # Table S1 M_L = 323.5 g/mol
     m_s            <- fixed(321.5)       ; label("SEA molecular mass M_S (g/mol)")                               # Table S1 M_S = 321.5 g/mol
 
@@ -850,9 +850,9 @@ Benson_2014_PF04457845_qsp <- function() {
     #      ag2_brain is fixed at 0 per paper scope.
     # =====================================================================
     Cc       <- 1e-3 * pf_p_amt / vss_pf                                       # ng/mL
-    Cc_AEA   <- 1e-3 * aea_plasma * m_a                                        # ng/mL from nM * g/mol
+    Cc_AEA   <- 1e-3 * aea_plasma * mw_aea                                        # ng/mL from nM * g/mol
     Cc_OEA   <- 1e-3 * oea_plasma * m_o
-    Cc_PEA   <- 1e-3 * pea_plasma * m_p
+    Cc_PEA   <- 1e-3 * pea_plasma * mw_pea
     Cc_LEA   <- 1e-3 * lea_plasma * m_l
     Cc_SEA   <- 1e-3 * sea_plasma * m_s
     FAAHact  <- faah_rob / (faah_rob + faahinh_rob)                            # fraction

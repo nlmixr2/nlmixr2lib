@@ -564,7 +564,7 @@ Guo_2025_imipenem_mucus <- function() {
     # Bacterial PD (Eqs. S2-S3, Table S2, from Guo 2024 bioRxiv); rates per second converted in model()
     kgrow_susceptible <- fixed(1.67e-4); label("Natural growth rate of the susceptible subpopulation (1/s)") # Table S2 kgs = 1.67e-4 sec^-1
     kgrow_resistant <- fixed(0); label("Natural growth rate of the resistant subpopulation (1/s)") # Table S2 kgr = 0 sec^-1
-    ksr <- fixed(9.86e-6); label("Transfer rate from susceptible to resistant bacteria (1/s)") # Table S2 ksr = 9.86e-6 sec^-1
+    kmut <- fixed(9.86e-6); label("Transfer rate from susceptible to resistant bacteria (1/s)") # Table S2 ksr = 9.86e-6 sec^-1
     slope_s <- fixed(2.38e-4); label("Linear kill coefficient on the susceptible subpopulation (L/(mg*s))") # Table S2 Slope_s = 2.38e-4 L/mg*sec
     slope_r <- fixed(3.78e-5); label("Linear kill coefficient on the resistant subpopulation (L/(mg*s))") # Table S2 Slope_r = 3.78e-5 L/mg*sec
     log10_cfu0 <- fixed(5.67); label("Baseline total bacterial density, all susceptible (log10 CFU/mL)") # Table S2 B0 = 5.67 log10 CFU/mL
@@ -630,7 +630,7 @@ Guo_2025_imipenem_mucus <- function() {
     # Bacterial PD rates converted to 1/h; densities in CFU/mL
     kgsh <- kgrow_susceptible * 3600
     kgrh <- kgrow_resistant * 3600
-    ksrh <- ksr * 3600
+    ksrh <- kmut * 3600
     slopesh <- slope_s * 3600
     sloperh <- slope_r * 3600
     bmax <- 10^log10_cfumax

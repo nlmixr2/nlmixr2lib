@@ -81,7 +81,7 @@ naming its origin. They are collected here for review.
 | `e_wt_cl` | 0.75 (fixed) | Table S1 equation `(BWT/22.45)^0.75`; Methods: "A standard allometric scaling exponent of 0.75 was included" |
 | `e_age_cl` | 0.75 (fixed) | Table S1 equation `(AGE/8)^0.75` |
 | `e_wt_vc` | 1 (fixed) | Table S1 equation `Vcentral (L) = thetaVcentral x (BWT/22.45)`, printed with no exponent |
-| `wtref` | 22.45 kg (fixed) | Table S1 footnote a: "Median as body weight in 122 subjects" |
+| `wt_ref` | 22.45 kg (fixed) | Table S1 footnote a: "Median as body weight in 122 subjects" |
 | `age_ref` | 8 years (fixed) | Table S1 footnote b: "Median as age in 122 subjects" |
 | `etalcl` | 0.229 (variance) | Table S1: `etaCL 0.229 (25.1) 0.134-0.388` |
 | `etalvc` | 0.223 (variance) | Table S1: `etaVcentral 0.223 (43.1) 0.0430-0.431` |

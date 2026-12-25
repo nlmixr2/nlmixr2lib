@@ -1656,7 +1656,7 @@ Dasti_2025_mrna1273_qsp <- function() {
     nmax_mhcpdc   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature pDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     nt0          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
     knt          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
-    kmt          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
+    km_memory_t_cell_activation          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
     kdt_nt        <- fixed(0.0029); label("Naive helper T-cell death rate (1/day)") # Table S3 (0.0029); ref 4
     kdt_at        <- fixed(0.18); label("Activated helper T-cell death rate (1/day)") # Table S3 (0.18); ref 4
     kdt_mt        <- fixed(2.7397e-4); label("Memory helper T-cell death rate (1/day)") # Table S3 (2.7397e-04); ref 4
@@ -1868,14 +1868,14 @@ Dasti_2025_mrna1273_qsp <- function() {
     # ==== T-cell activation / proliferation functions (SI eqs. 42-46) =
     DmdcN <- sumMDCT * NmedioMDC / (NmedioMDC + knt)
     DpdcN <- sumPDCT * NmedioPDC / (NmedioPDC + knt)
-    DmdcM <- sumMDCT * NmedioMDC / (NmedioMDC + kmt)
-    DpdcM <- sumPDCT * NmedioPDC / (NmedioPDC + kmt)
+    DmdcM <- sumMDCT * NmedioMDC / (NmedioMDC + km_memory_t_cell_activation)
+    DpdcM <- sumPDCT * NmedioPDC / (NmedioPDC + km_memory_t_cell_activation)
     DN <- DmdcN * wMDC + DpdcN * wPDC
     DM <- DmdcM * wMDC + DpdcM * wPDC
     EmdcN <- sumMDCT * (NmedioMDC - knt) / (NmedioMDC + knt)
-    EmdcM <- sumMDCT * (NmedioMDC - kmt) / (NmedioMDC + kmt)
+    EmdcM <- sumMDCT * (NmedioMDC - km_memory_t_cell_activation) / (NmedioMDC + km_memory_t_cell_activation)
     EpdcN <- sumPDCT * (NmedioPDC - knt) / (NmedioPDC + knt)
-    EpdcM <- sumPDCT * (NmedioPDC - kmt) / (NmedioPDC + kmt)
+    EpdcM <- sumPDCT * (NmedioPDC - km_memory_t_cell_activation) / (NmedioPDC + km_memory_t_cell_activation)
     ENraw <- EmdcN * wMDC + EpdcN * wPDC
     EMraw <- EmdcM * wMDC + EpdcM * wPDC
     # The published code floors E at zero for the first 0.1 day, which

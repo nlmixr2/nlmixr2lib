@@ -212,7 +212,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lfit <- log(0.75); label("Fraction of IT dose retained in tumor FIT (fraction)") # Table 1: 75.0% (4.61%)
     lfsc <- log(0.476); label("SC bioavailability F (fraction)") # Table 1: 47.6% (0.836%)
     lka <- log(0.0498); label("SC first-order absorption rate ka (1/h)") # Table 1: 0.0498 (1.96%)
-    ldar0 <- fixed(log(3.5)); label("Characterized drug-to-antibody ratio DAR0 (unitless)") # Results 3.1 / Figure S1: average DAR ~3.5
+    lmdar <- fixed(log(3.5)); label("Characterized drug-to-antibody ratio DAR0 (unitless)") # Results 3.1 / Figure S1: average DAR ~3.5
 
     # --------------------------------------------------------------------- #
     # Tumor growth / kill (PD; Table 1).  Growth estimated from untreated    #
@@ -273,7 +273,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     fit <- exp(lfit)
     fsc <- exp(lfsc)
     ka <- exp(lka)
-    dar0 <- exp(ldar0)
+    mdar <- exp(lmdar)
 
     kgl <- exp(lkgl + etalkgl)
     kge <- exp(lkge)

@@ -126,7 +126,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     fa       <- fixed(0.990)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 chicken Fa = 0.990 (Kowalczyk et al. 2020)
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 chicken BP = 0.45 (Ehresman et al. 2007, as cattle)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 chicken fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
-    clrenal  <- fixed(0.15)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 chicken CLrenal = 0.15 (Gasthuys et al. 2019)
+    cl_glomerular_filtration  <- fixed(0.15)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 chicken CLrenal = 0.15 (Gasthuys et al. 2019)
     jmax     <- fixed(64)         ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 chicken Jmaxinvivo = 64, 'Fitted'
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 chicken Km = 24.27 ('Cattle fitted value')
 
@@ -162,7 +162,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     fq_liver   <- fixed(0.0843) ; label("Liver (hepatic-artery) blood flow, fraction of cardiac output (fraction)")  # Table S2 chicken Qliver = 8.43 %CO
     fq_lung    <- fixed(0.0383) ; label("Lung blood flow, fraction of cardiac output (fraction)")      # Table S2 chicken Qlung = 3.83 %CO
     fq_muscle  <- fixed(0.2529) ; label("Muscle blood flow, fraction of cardiac output (fraction)")    # Table S2 chicken Qmuscle = 25.29 %CO
-    qurine   <- fixed(0.0228)  ; label("Urine production rate (L/h)")                             # Table S2 chicken Qurine = 0.0228 (Sommerville and Fox 1987)
+    q_urine   <- fixed(0.0228)  ; label("Urine production rate (L/h)")                             # Table S2 chicken Qurine = 0.0228 (Sommerville and Fox 1987)
     qbile    <- fixed(0.00047) ; label("Bile formation rate per body weight (L/h/kg)")           # Table S2 chicken Qbile = 0.00047 (Lisbona et al. 1981)
 
     # --- Growth (broiler Gompertz by default; Table 1, chicken) ----------
@@ -252,7 +252,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     qsum <- qgut + qliver + qkidney + qadipose + qbone + qbrain +
       qheart + qlung + qmuscle
 
-    vurine <- qurine * 1
+    vurine <- q_urine * 1
     curine <- urine / vurine
     reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
 
@@ -268,9 +268,9 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     d/dt(heart)   <- qheart * (cart - cvheart)
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fu + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fu - reabs - curine * qurine
-    d/dt(urineex) <- curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - cl_glomerular_filtration * bw * (cv / bpr) * fu + reabs
+    d/dt(urine)   <- cl_glomerular_filtration * bw * (cv / bpr) * fu - reabs - curine * q_urine
+    d/dt(urineex) <- curine * q_urine
     d/dt(central) <- venousret - qsum * cart
 
     # Outputs. Cc is plasma concentration (blood pool concentration / BP);

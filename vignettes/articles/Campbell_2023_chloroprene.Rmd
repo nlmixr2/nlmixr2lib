@@ -71,7 +71,7 @@ listing in the Supplementary Material; the final values from the tables.
 | 1-CEO partition coefficients | `pc_blood_air_1`, `pc_lung_1`, `pc_liver_1`, `pc_fat_1`, `pc_slowly_perfused_1`, `pc_rapidly_perfused_1` | Table 1 (IndusChemFate, logKow 1.22) |
 | CP->oxirane split and privileged access | `alphal`, `alphalu`, `beta` | Table 1 (Himmelstein et al. 2004; Campbell et al. 2015) |
 | 1-CEO metabolism (hydrolysis + mouse oxidation) | `vmaxc1`, `km1`, `vmaxclu1`, `kmlu1`, `vmaxc1o`, `km1o`, `lloxact` | Table 1 (Himmelstein et al. 2004) |
-| Reactive products and GSH | `kgshlc`, `kgshluc`, `kfeec`, `lleeact`, `kpc`, `gso`, `gsolu` | Table 1 (Clewell et al. 2001; D'Souza et al. 1988; Csanady et al. 2003) |
+| Reactive products and GSH | `kgshlc`, `kgshluc`, `kfeec`, `lleeact`, `kout_gsh`, `gso`, `gsolu` | Table 1 (Clewell et al. 2001; D'Souza et al. 1988; Csanady et al. 2003) |
 | Rate equations (1-CEO, RP, GSH) | `d/dt(...)` | Figure 2, Eqs 1-3; Supplementary model code |
 
 **Units note (dimensional analysis).** CP and 1-CEO amounts are in mg; their

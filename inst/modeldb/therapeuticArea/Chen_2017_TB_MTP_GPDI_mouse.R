@@ -234,7 +234,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 2 footnote a: kNS = 5.11e-5, FIXED to in vitro Clewe 2016.
 
     # ===== Rifampicin monotherapy drug effects =====
-    lkg_r <- log(0.0022)
+    lslope_growth_inhibition_rif <- log(0.0022)
     label("kG_R -- linear RIF inhibition of F growth (mL/(h*ug))")
     # Chen 2017 Table 2: kG_R = 0.0022, RSE 29.2%. FG_R = kG_R * Cc_rif.
 
@@ -368,7 +368,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 4. Drug effect slopes / on-off rates
     # ================================================================
-    kg_r   <- exp(lkg_r)
+    slope_growth_inhibition_rif   <- exp(lslope_growth_inhibition_rif)
     oo_f_r <- exp(loo_f_r)
     ks_r   <- exp(lks_r)
     kn_r   <- exp(lkn_r)
@@ -406,7 +406,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # F-state: RIF inhibits growth (linear in Cc_rif) and adds an on/off
     # death term; INH adds a linear death term in Cc_inh.
-    fg_drug <- kg_r * Cc_rif
+    fg_drug <- slope_growth_inhibition_rif * Cc_rif
     fd_drug <- oo_f_r * rif_on + kf_h * Cc_inh
 
     # S-state: RIF and INH share the GPDI interaction (joint INT_S_RH).

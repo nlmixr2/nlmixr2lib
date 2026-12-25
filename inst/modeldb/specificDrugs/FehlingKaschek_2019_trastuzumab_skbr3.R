@@ -163,7 +163,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
     kint_F_T  <- 0.0126;       label("Internalization rate of trastuzumab-bound HER2 on flat membrane (1/min)") # Table 3 Model B
     nf0       <- 0.62;         label("Initial fraction of receptors in flat membrane regions; NF(0) (unitless)") # Table 3 Model B
-    sc        <- 535;          label("Observation scaling factor sc; arbitrary QD-fluorescence units per fractional receptor (unitless)") # Table 3 Model B
+    scale_fluorescence        <- 535;          label("Observation scaling factor sc; arbitrary QD-fluorescence units per fractional receptor (unitless)") # Table 3 Model B
 
     # Experimental-design switches: when the drug and Affibody bath are
     # available. Encoded as fixed values that the user overrides per
@@ -253,7 +253,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # that contribute to QD fluorescence). Reproduces N_obs definition in
     # the Extended-model section ("the observed receptors on the membrane
     # thereby consist of contributions of both populations...").
-    nobs <- sc * (nma_r + nmta_r + nma_f + nmta_f)
+    nobs <- scale_fluorescence * (nma_r + nmta_r + nma_f + nmta_f)
 
     # Diagnostic outputs (not used by the paper's fit but useful for
     # mass-balance and steady-state checks in the validation vignette).

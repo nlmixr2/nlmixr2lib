@@ -174,7 +174,7 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     label("Midazolam inter-compartmental clearance to peripheral2 (L/h)") # Brussee 2018 Table II (Q_cp2 = 7.5 L/h, RSE 10%; no covariate identified)
 
     # ---- 1-OH-midazolam ---------------------------------------------------
-    f_m <- fixed(1)
+    fm <- fixed(1)
     label("Molar fraction of midazolam metabolised to 1-OH-midazolam (unitless)") # Brussee 2018 Table II (f_M = 1 fix) and Structural Model ('assumed 100%')
     lclint_hepatic_1ohm <- log(235.0)
     label("1-OH-midazolam whole-organ intrinsic hepatic clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_H,int,M,16kg = 235.0 L/h, RSE 6%)
@@ -382,11 +382,11 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     d/dt(peripheral2) <- q_cp2 * (c_b - c_p2)
 
     # ---- 1-OH-midazolam ---------------------------------------------------
-    d/dt(gut_1ohm) <- f_m * fu_g * clint_gut * c_gut -
+    d/dt(gut_1ohm) <- fm * fu_g * clint_gut * c_gut -
       q_villi * c_gut_m - fu_g * cl_int_g_1ohm * c_gut_m
     d/dt(portal_1ohm) <- q_villi * c_gut_m + q_pv * c_b_m - q_pv * c_pv_m
     d/dt(liver_1ohm) <- q_pv * c_pv_m + q_ha * c_b_m +
-      f_m * fu_b * clint_hepatic * c_liv -
+      fm * fu_b * clint_hepatic * c_liv -
       q_h * c_liv_m - fu_b_1ohm * clint_hepatic_1ohm * c_liv_m
     d/dt(central_1ohm) <- q_h * c_liv_m - q_pv * c_b_m - q_ha * c_b_m
 

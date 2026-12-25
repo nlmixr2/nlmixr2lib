@@ -261,9 +261,9 @@ Brendel_2021_irinotecan_liposomal <- function() {
 
     # --- SN-38 formation: FR1 and FR2 are the direct- and delayed-pathway
     #     ratios; the control stream normalises them as FM = FR / (1 + FR1 + FR2)
-    lfr1 <- log(0.152)
+    lfm_sn38_direct <- log(0.152)
     label("Direct SN-38 formation pathway ratio FR1 (unitless)") # Table 2, 'Fraction of direct irinotecan total rate of elimination' = 0.152 (THETA(5), TVFR1)
-    lfr2 <- log(0.629)
+    lfm_sn38_delayed <- log(0.629)
     label("Delayed (transit) SN-38 formation pathway ratio FR2 (unitless)") # Table 2, 'Fraction of delayed irinotecan total rate of elimination' = 0.629 (THETA(6), TVFR2)
     lktr <- log(2)
     label("Rate constant of SN-38 formation out of the transit compartment (1/week)") # Table 2, 'Rate of transformation after delay, 1/week' = 2 (THETA(7), KFM)
@@ -287,7 +287,7 @@ Brendel_2021_irinotecan_liposomal <- function() {
     label("Fractional change in irinotecan central volume for previous-site drug product (unitless)") # Table 2, V 'Manufacturing site' = 0.872 (THETA(21))
     e_sexf_vc <- -0.114
     label("Fractional change in irinotecan central volume for women (unitless)") # Table 2, V 'Gender' = 0.886 (THETA(22))
-    e_form_naliri_prevsite_fr2 <- 0.376
+    e_form_naliri_prevsite_fm_sn38_delayed <- 0.376
     label("Fractional change in the delayed-pathway ratio FR2 for previous-site drug product (unitless)") # Table 2, delayed fraction 'Manufacturing site' = 1.376 (THETA(19))
     e_tbili_cl_sn38 <- -0.266
     label("Power exponent of bilirubin/0.41 mg/dL on SN-38 clearance (unitless)") # Table 2, SN-38 CL 'Bilirubin' = (BIL/0.41)^-0.266 (THETA(11))
@@ -301,12 +301,12 @@ Brendel_2021_irinotecan_liposomal <- function() {
     # --- Inter-individual variability (variances; Table 2 'IIV (% CV)' column,
     #     CV = sqrt(exp(omega^2) - 1) reproduces every printed %CV). Block on
     #     CL, V and FR1 per the three printed covariances.
-    etalcl + etalvc + etalfr1 ~ c(
+    etalcl + etalvc + etalfm_sn38_direct ~ c(
       0.545,
       0.117, 0.066,
       -0.558, -0.103, 0.928
     ) # Table 2: omega^2 CL 0.545, V 0.066, FR1 0.928; cov CL-V 0.117, CL-FR1 -0.558, V-FR1 -0.103
-    etalfr2 ~ 0.188 # Table 2, delayed-fraction IIV 0.188 (45.4% CV)
+    etalfm_sn38_delayed ~ 0.188 # Table 2, delayed-fraction IIV 0.188 (45.4% CV)
     etalktr ~ 0.135 # Table 2, transformation-rate IIV 0.135 (38% CV)
     etalcl_sn38 ~ 0.126 # Table 2, SN-38 clearance IIV 0.126 (36.6% CV)
 
@@ -334,9 +334,9 @@ Brendel_2021_irinotecan_liposomal <- function() {
       (1 + e_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
-    fr1 <- exp(lfr1 + etalfr1)
-    fr2 <- exp(lfr2 + etalfr2) *
-      (1 + e_form_naliri_prevsite_fr2 * FORM_NALIRI_PREVSITE)
+    fm_sn38_direct <- exp(lfm_sn38_direct + etalfm_sn38_direct)
+    fm_sn38_delayed <- exp(lfm_sn38_delayed + etalfm_sn38_delayed) *
+      (1 + e_form_naliri_prevsite_fm_sn38_delayed * FORM_NALIRI_PREVSITE)
     ktr <- exp(lktr + etalktr)
     cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) *
       (tbili_mgdl / 0.41)^e_tbili_cl_sn38 *
@@ -352,8 +352,8 @@ Brendel_2021_irinotecan_liposomal <- function() {
     #    elimination forming SN-38 directly and via the transit compartment
     #    (Figure 1: FM1 about 9%, FM2 about 35% at the typical values).
     kel <- cl / vc
-    fm1 <- fr1 / (1 + fr1 + fr2)
-    fm2 <- fr2 / (1 + fr1 + fr2)
+    fm1 <- fm_sn38_direct / (1 + fm_sn38_direct + fm_sn38_delayed)
+    fm2 <- fm_sn38_delayed / (1 + fm_sn38_direct + fm_sn38_delayed)
     k12 <- q / vc
     k21 <- q / vp
     kel_sn38 <- cl_sn38 / vc_sn38

@@ -169,7 +169,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # DC MHC and antigen-transport constants - Table S1
     # ==========================================================================
     mhc0     <- fixed(95.1e3);      label("Number of MHC molecules per mature DC; #molecules (molecules)")             # Table S1, ref [1]
-    k_tr     <- fixed(28.8);        label("Antigen+MHC transport rate cytoplasm to membrane (1/day)")       # Table S1, ref [1]
+    k_antigen_mhc_transport     <- fixed(28.8);        label("Antigen+MHC transport rate cytoplasm to membrane (1/day)")       # Table S1, ref [1]
 
     # ==========================================================================
     # Monocytes (MC) - Table S1
@@ -290,7 +290,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_is2bl_pdc_v     <- k_is2bl_pdc
 
     mhc0_v            <- mhc0
-    k_tr_v            <- k_tr
+    k_tr_v            <- k_antigen_mhc_transport
 
     mc0_v             <- mc0
     k_dt_mc_v         <- k_dt_mc

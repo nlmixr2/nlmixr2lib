@@ -438,7 +438,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     vleaky_wo_bm  <- fixed(4);    label("Interstitial fluid volume of leaky tissue excluding bone marrow (L)")  # Table S2, Human QSP model
     v_bone_marrow_interstitial   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
 
-    lflow  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
+    lq_lymph  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
     lflow1 <- fixed(0.96); label("Lymph flow for tight tissue (L/day)")                             # Table S2, Human QSP model: L1
     lflow2 <- fixed(1.95); label("Lymph flow for leaky tissue (L/day)")                             # Table S2, Human QSP model: L2
 
@@ -616,7 +616,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
       (-(1 - sigma_leaky) * lflow2 * f_leaky * plasma -
          (1 - sigma_leaky) * lflow2 * f_bm * plasma -
          (1 - sigma_tight) * lflow1 * plasma +
-         lflow * lymph +
+         lq_lymph * lymph +
          ka * ba * depot) / vp
 
     d/dt(drug_cd3cd4) <-
@@ -926,7 +926,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     d/dt(lymph) <- (lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_l) * lflow1 * tight +
                       lflow2 * (1 - sigma_l) * f_bm * bonemarrow -
-                      lflow * lymph) / v_lymph
+                      lq_lymph * lymph) / v_lymph
 
     d/dt(leaky) <- (-lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm

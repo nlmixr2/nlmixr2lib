@@ -304,7 +304,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # ---- PI3K / PIP3 / PTEN ----
     k27 <- 3; label("PI3K binding to the ErbB2/3 complex rate constant (1/(nM*s))") # Table S2 'k27' = 3
     kd_27 <- 1; label("pE23H-PI3K dissociation constant (nM)") # Table S2 'Kd_27' = 1
-    k28 <- 300; label("PI3K activation on the receptor rate constant (1/s)") # Table S2 'k28' = 300
+    k_pi3k_activation <- 300; label("PI3K activation on the receptor rate constant (1/s)") # Table S2 'k28' = 300
     k_28 <- 0.01; label("Reverse ratio of PI3K activation on the receptor; SBML rate-law form (unitless)") # Table S2 'k_28' = 0.01 (SBML file value 0)
     k29 <- 13520; label("PI3K*-ErbB2/3 dissociation rate constant (1/s)") # Table S2 'k29' = 13520
     k_29 <- 0.01; label("PI3K* re-binding to pE23H rate constant (1/(nM*s))") # Table S2 'k_29' = 0.01 (SBML file value 0)
@@ -316,7 +316,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k32 <- 8000; label("PIP3 binding with PTEN rate constant (1/(nM*s))") # Table S2 'k32' = 8000
     kd_32 <- 0.01; label("PTEN-PIP3 dissociation constant (nM)") # Table S2 'Kd_32' = 0.01
     k33 <- 15; label("PIP3 dephosphorylation by PTEN rate constant (1/s)") # Table S2 'k33' = 15
-    k34 <- 3.6; label("PTEN-PIP2 dissociation rate constant (1/s)") # Table S2 'k34' = 3.6
+    koff_pten_pip2 <- 3.6; label("PTEN-PIP2 dissociation rate constant (1/s)") # Table S2 'k34' = 3.6
     vmax_35 <- 200; label("Maximal rate of PTEN phosphorylation (nM/s)") # Table S2 'V35' = 200
     km_35 <- 2; label("Michaelis constant of PTEN phosphorylation (nM)") # Table S2 'K35' = 2
     vmax_35_reverse <- 150; label("Maximal rate of pPTEN dephosphorylation (nM/s)") # Table S2 'V_35' = 150
@@ -429,7 +429,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v26 <- vmax_24 * erkpp / (km_24 + erkpp) # V26 / R22
     # PI3K / PIP3 / PTEN
     v27 <- k27 * (e23hp * pi3k - kd_27 * e23hp_pi3k) # V27 / R23
-    v28 <- k28 * (e23hp_pi3k - k_28 * e23hp_pi3ka) # V28 / R24 (SBML form; see vignette)
+    v28 <- k_pi3k_activation * (e23hp_pi3k - k_28 * e23hp_pi3ka) # V28 / R24 (SBML form; see vignette)
     v29 <- k29 * e23hp_pi3ka - k_29 * e23hp * pi3ka # V29 / R25
     v30 <- k_inactivation_pi3k * pi3ka # V30 / R26
     v31 <- k31 * (pi2 * pi3ka - k_d31 * pi3ka_pi) # V31 / R27_1
@@ -437,7 +437,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v56 <- k56 * pi3ka_pip3 # V56 / R42
     v32 <- k32 * (pip3 * pten - kd_32 * pten_pip3) # V32 / R28_1
     v33 <- k33 * pten_pip3 # V33 / R28_2
-    v34 <- k34 * pten_pi # V34 / R28_3
+    v34 <- koff_pten_pip2 * pten_pi # V34 / R28_3
     v35 <- vmax_35 * pten / (km_35 + pten) # V35 / R28_4
     v36 <- vmax_35_reverse * ptenp / (km_35_reverse + ptenp) # V36 / R28_5
     v57 <- k57 * (pten * bpv - kd_57 * pten_bpv) # V57 / R43

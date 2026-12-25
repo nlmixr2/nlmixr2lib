@@ -2381,7 +2381,7 @@ Boger_2018_inhaled_pbpk <- function() {
     fuelf <- fixed(1); label("Unbound fraction in the epithelial lining fluid (fraction)")      # Table 2, f_u,fluid = 1
     foral <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
     lka <- fixed(log(0.6)); label("Log oral absorption rate constant (1/h)")          # Table 2, k_a = 0.6 hour-1
-    cs <- fixed(100); label("Aqueous solubility (nM)")                                # Table 1, case study 1 and 3: C_s = 100 nM (case study 2 uses 250 nM)
+    csol <- fixed(100); label("Aqueous solubility (nM)")                                # Table 1, case study 1 and 3: C_s = 100 nM (case study 2 uses 250 nM)
     peff <- fixed(0.01510974984); label("Effective airway permeability (dm/h)")                  # Table 2 P_app = 1.5e-6 cm/s, converted per Sjogren 2013 (Appendix S2 +drug/CalcPeffFromPapp.m)
     vdiff <- fixed(0.0003054532316); label("Aqueous diffusion coefficient (dm^2/h)")               # Table 2, v_diff = 8.5e-6 cm^2/s (Stokes-Einstein, MW 250)
     dens <- fixed(4000000000); label("Particle density (nmol/dm^3)")                          # Table 2, rho = 1 g/cm^3 and MW = 250 g/mol
@@ -2462,7 +2462,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus1 <- subepithelium_tb_slab1 / vus1
     que1 <- peff * 0.1269173741; qus1 <- peff * 0.1280536963
     qu1 <- q_bronchi * 0.00262906147
-    gamu1 <- -kdiss * (cs - fuelf * cuf1)
+    gamu1 <- -kdiss * (csol - fuelf * cuf1)
     wu1a <- min(particles_tb_a_slab1, max(0, pmass_tb_a_slab1 / hza))
     wu1b <- min(particles_tb_b_slab1, max(0, pmass_tb_b_slab1 / hzb))
     wu1c <- min(particles_tb_c_slab1, max(0, pmass_tb_c_slab1 / hzc))
@@ -2489,7 +2489,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus2 <- subepithelium_tb_slab2 / vus2
     que2 <- peff * 0.2171263438; qus2 <- peff * 0.2188440296
     qu2 <- q_bronchi * 0.004464114264
-    gamu2 <- -kdiss * (cs - fuelf * cuf2)
+    gamu2 <- -kdiss * (csol - fuelf * cuf2)
     wu2a <- min(particles_tb_a_slab2, max(0, pmass_tb_a_slab2 / hza))
     wu2b <- min(particles_tb_b_slab2, max(0, pmass_tb_b_slab2 / hzb))
     wu2c <- min(particles_tb_c_slab2, max(0, pmass_tb_c_slab2 / hzc))
@@ -2516,7 +2516,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus3 <- subepithelium_tb_slab3 / vus3
     que3 <- peff * 0.2002463229; qus3 <- peff * 0.2016961644
     qu3 <- q_bronchi * 0.004103136302
-    gamu3 <- -kdiss * (cs - fuelf * cuf3)
+    gamu3 <- -kdiss * (csol - fuelf * cuf3)
     wu3a <- min(particles_tb_a_slab3, max(0, pmass_tb_a_slab3 / hza))
     wu3b <- min(particles_tb_b_slab3, max(0, pmass_tb_b_slab3 / hzb))
     wu3c <- min(particles_tb_c_slab3, max(0, pmass_tb_c_slab3 / hzc))
@@ -2543,7 +2543,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus4 <- subepithelium_tb_slab4 / vus4
     que4 <- peff * 0.200087439; qus4 <- peff * 0.2015359242
     qu4 <- q_bronchi * 0.004108724065
-    gamu4 <- -kdiss * (cs - fuelf * cuf4)
+    gamu4 <- -kdiss * (csol - fuelf * cuf4)
     wu4a <- min(particles_tb_a_slab4, max(0, pmass_tb_a_slab4 / hza))
     wu4b <- min(particles_tb_b_slab4, max(0, pmass_tb_b_slab4 / hzb))
     wu4c <- min(particles_tb_c_slab4, max(0, pmass_tb_c_slab4 / hzc))
@@ -2570,7 +2570,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus5 <- subepithelium_tb_slab5 / vus5
     que5 <- peff * 0.2135424458; qus5 <- peff * 0.2152354362
     qu5 <- q_bronchi * 0.004427560208
-    gamu5 <- -kdiss * (cs - fuelf * cuf5)
+    gamu5 <- -kdiss * (csol - fuelf * cuf5)
     wu5a <- min(particles_tb_a_slab5, max(0, pmass_tb_a_slab5 / hza))
     wu5b <- min(particles_tb_b_slab5, max(0, pmass_tb_b_slab5 / hzb))
     wu5c <- min(particles_tb_c_slab5, max(0, pmass_tb_c_slab5 / hzc))
@@ -2597,7 +2597,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus6 <- subepithelium_tb_slab6 / vus6
     que6 <- peff * 0.2375040969; qus6 <- peff * 0.2396668275
     qu6 <- q_bronchi * 0.005033401726
-    gamu6 <- -kdiss * (cs - fuelf * cuf6)
+    gamu6 <- -kdiss * (csol - fuelf * cuf6)
     wu6a <- min(particles_tb_a_slab6, max(0, pmass_tb_a_slab6 / hza))
     wu6b <- min(particles_tb_b_slab6, max(0, pmass_tb_b_slab6 / hzb))
     wu6c <- min(particles_tb_c_slab6, max(0, pmass_tb_c_slab6 / hzc))
@@ -2624,7 +2624,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus7 <- subepithelium_tb_slab7 / vus7
     que7 <- peff * 0.2688653618; qus7 <- peff * 0.2717024467
     qu7 <- q_bronchi * 0.005982635903
-    gamu7 <- -kdiss * (cs - fuelf * cuf7)
+    gamu7 <- -kdiss * (csol - fuelf * cuf7)
     wu7a <- min(particles_tb_a_slab7, max(0, pmass_tb_a_slab7 / hza))
     wu7b <- min(particles_tb_b_slab7, max(0, pmass_tb_b_slab7 / hzb))
     wu7c <- min(particles_tb_c_slab7, max(0, pmass_tb_c_slab7 / hzc))
@@ -2651,7 +2651,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus8 <- subepithelium_tb_slab8 / vus8
     que8 <- peff * 0.3268808029; qus8 <- peff * 0.3312930846
     qu8 <- q_bronchi * 0.008421930238
-    gamu8 <- -kdiss * (cs - fuelf * cuf8)
+    gamu8 <- -kdiss * (csol - fuelf * cuf8)
     wu8a <- min(particles_tb_a_slab8, max(0, pmass_tb_a_slab8 / hza))
     wu8b <- min(particles_tb_b_slab8, max(0, pmass_tb_b_slab8 / hzb))
     wu8c <- min(particles_tb_c_slab8, max(0, pmass_tb_c_slab8 / hzc))
@@ -2678,7 +2678,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus9 <- subepithelium_tb_slab9 / vus9
     que9 <- peff * 0.5203218461; qus9 <- peff * 0.5327078374
     qu9 <- q_bronchi * 0.02762984831
-    gamu9 <- -kdiss * (cs - fuelf * cuf9)
+    gamu9 <- -kdiss * (csol - fuelf * cuf9)
     wu9a <- min(particles_tb_a_slab9, max(0, pmass_tb_a_slab9 / hza))
     wu9b <- min(particles_tb_b_slab9, max(0, pmass_tb_b_slab9 / hzb))
     wu9c <- min(particles_tb_c_slab9, max(0, pmass_tb_c_slab9 / hzc))
@@ -2705,7 +2705,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus10 <- subepithelium_tb_slab10 / vus10
     que10 <- peff * 1.443266165; qus10 <- peff * 1.500815121
     qu10 <- q_bronchi * 0.1563165917
-    gamu10 <- -kdiss * (cs - fuelf * cuf10)
+    gamu10 <- -kdiss * (csol - fuelf * cuf10)
     wu10a <- min(particles_tb_a_slab10, max(0, pmass_tb_a_slab10 / hza))
     wu10b <- min(particles_tb_b_slab10, max(0, pmass_tb_b_slab10 / hzb))
     wu10c <- min(particles_tb_c_slab10, max(0, pmass_tb_c_slab10 / hzc))
@@ -2732,7 +2732,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus11 <- subepithelium_tb_slab11 / vus11
     que11 <- peff * 6.373688624; qus11 <- peff * 6.488726383
     qu11 <- q_bronchi * 0.1101472592
-    gamu11 <- -kdiss * (cs - fuelf * cuf11)
+    gamu11 <- -kdiss * (csol - fuelf * cuf11)
     wu11a <- min(particles_tb_a_slab11, max(0, pmass_tb_a_slab11 / hza))
     wu11b <- min(particles_tb_b_slab11, max(0, pmass_tb_b_slab11 / hzb))
     wu11c <- min(particles_tb_c_slab11, max(0, pmass_tb_c_slab11 / hzc))
@@ -2759,7 +2759,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cus12 <- subepithelium_tb_slab12 / vus12
     que12 <- peff * 118.2029603; qus12 <- peff * 124.5352618
     qu12 <- q_bronchi * 0.6667357366
-    gamu12 <- -kdiss * (cs - fuelf * cuf12)
+    gamu12 <- -kdiss * (csol - fuelf * cuf12)
     wu12a <- min(particles_tb_a_slab12, max(0, pmass_tb_a_slab12 / hza))
     wu12b <- min(particles_tb_b_slab12, max(0, pmass_tb_b_slab12 / hzb))
     wu12c <- min(particles_tb_c_slab12, max(0, pmass_tb_c_slab12 / hzc))
@@ -2787,7 +2787,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls1 <- subepithelium_alv_slab1 / vls1
     qle1 <- peff * 6.053090035; qls1 <- peff * 6.060894197
     ql1 <- qc * 0.003303802586
-    gaml1 <- -kdiss * (cs - fuelf * clf1)
+    gaml1 <- -kdiss * (csol - fuelf * clf1)
     wl1a <- min(particles_alv_a_slab1, max(0, pmass_alv_a_slab1 / hza))
     wl1b <- min(particles_alv_b_slab1, max(0, pmass_alv_b_slab1 / hzb))
     wl1c <- min(particles_alv_c_slab1, max(0, pmass_alv_c_slab1 / hzc))
@@ -2814,7 +2814,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls2 <- subepithelium_alv_slab2 / vls2
     qle2 <- peff * 111.4578363; qls2 <- peff * 111.6217573
     ql2 <- qc * 0.009818578749
-    gaml2 <- -kdiss * (cs - fuelf * clf2)
+    gaml2 <- -kdiss * (csol - fuelf * clf2)
     wl2a <- min(particles_alv_a_slab2, max(0, pmass_alv_a_slab2 / hza))
     wl2b <- min(particles_alv_b_slab2, max(0, pmass_alv_b_slab2 / hzb))
     wl2c <- min(particles_alv_c_slab2, max(0, pmass_alv_c_slab2 / hzc))
@@ -2841,7 +2841,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls3 <- subepithelium_alv_slab3 / vls3
     qle3 <- peff * 631.4909041; qls3 <- peff * 631.9330213
     ql3 <- qc * 0.0151506562
-    gaml3 <- -kdiss * (cs - fuelf * clf3)
+    gaml3 <- -kdiss * (csol - fuelf * clf3)
     wl3a <- min(particles_alv_a_slab3, max(0, pmass_alv_a_slab3 / hza))
     wl3b <- min(particles_alv_b_slab3, max(0, pmass_alv_b_slab3 / hzb))
     wl3c <- min(particles_alv_c_slab3, max(0, pmass_alv_c_slab3 / hzc))
@@ -2868,7 +2868,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls4 <- subepithelium_alv_slab4 / vls4
     qle4 <- peff *  2738.70014; qls4 <- peff * 2739.435159
     ql4 <- qc * 0.02513174361
-    gaml4 <- -kdiss * (cs - fuelf * clf4)
+    gaml4 <- -kdiss * (csol - fuelf * clf4)
     wl4a <- min(particles_alv_a_slab4, max(0, pmass_alv_a_slab4 / hza))
     wl4b <- min(particles_alv_b_slab4, max(0, pmass_alv_b_slab4 / hzb))
     wl4c <- min(particles_alv_c_slab4, max(0, pmass_alv_c_slab4 / hzc))
@@ -2895,7 +2895,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls5 <- subepithelium_alv_slab5 / vls5
     qle5 <- peff * 9513.371249; qls5 <- peff * 9514.825618
     ql5 <- qc * 0.04672076904
-    gaml5 <- -kdiss * (cs - fuelf * clf5)
+    gaml5 <- -kdiss * (csol - fuelf * clf5)
     wl5a <- min(particles_alv_a_slab5, max(0, pmass_alv_a_slab5 / hza))
     wl5b <- min(particles_alv_b_slab5, max(0, pmass_alv_b_slab5 / hzb))
     wl5c <- min(particles_alv_c_slab5, max(0, pmass_alv_c_slab5 / hzc))
@@ -2922,7 +2922,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls6 <- subepithelium_alv_slab6 / vls6
     qle6 <- peff * 46293.57826; qls6 <- peff * 46296.95989
     ql6 <- qc * 0.09942581572
-    gaml6 <- -kdiss * (cs - fuelf * clf6)
+    gaml6 <- -kdiss * (csol - fuelf * clf6)
     wl6a <- min(particles_alv_a_slab6, max(0, pmass_alv_a_slab6 / hza))
     wl6b <- min(particles_alv_b_slab6, max(0, pmass_alv_b_slab6 / hzb))
     wl6c <- min(particles_alv_c_slab6, max(0, pmass_alv_c_slab6 / hzc))
@@ -2949,7 +2949,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls7 <- subepithelium_alv_slab7 / vls7
     qle7 <- peff * 213470.4355; qls7 <- peff * 213480.0477
     ql7 <- qc * 0.2701938888
-    gaml7 <- -kdiss * (cs - fuelf * clf7)
+    gaml7 <- -kdiss * (csol - fuelf * clf7)
     wl7a <- min(particles_alv_a_slab7, max(0, pmass_alv_a_slab7 / hza))
     wl7b <- min(particles_alv_b_slab7, max(0, pmass_alv_b_slab7 / hzb))
     wl7c <- min(particles_alv_c_slab7, max(0, pmass_alv_c_slab7 / hzc))
@@ -2976,7 +2976,7 @@ Boger_2018_inhaled_pbpk <- function() {
     cls8 <- subepithelium_alv_slab8 / vls8
     qle8 <- peff * 536048.4349; qls8 <- peff * 536068.4136
     ql8 <- qc * 0.5302547453
-    gaml8 <- -kdiss * (cs - fuelf * clf8)
+    gaml8 <- -kdiss * (csol - fuelf * clf8)
     wl8a <- min(particles_alv_a_slab8, max(0, pmass_alv_a_slab8 / hza))
     wl8b <- min(particles_alv_b_slab8, max(0, pmass_alv_b_slab8 / hzb))
     wl8c <- min(particles_alv_c_slab8, max(0, pmass_alv_c_slab8 / hzc))

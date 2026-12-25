@@ -42,7 +42,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl1` (RFP CL1/F pre-MTIME) | log(2.14) L/h | Zvada 2010 Table 2 "CL1/F (liters/h)" |
-| `lcl2` (RFP CL2/F post-MTIME) | log(3.22) L/h | Zvada 2010 Table 2 "CL2/F (liters/h)" |
+| `lcl_late` (RFP CL2/F post-MTIME) | log(3.22) L/h | Zvada 2010 Table 2 "CL2/F (liters/h)" |
 | `lt_switch` (RFP CL switch time, fixed) | log(43) h | Zvada 2010 Table 2 "MTIME (h)" |
 | `lvc` (RFP V/F) | log(60.6) L | Zvada 2010 Table 2 "V/F (liters)" |
 | `lka` (RFP absorption ka) | log(1.66) 1/h | Zvada 2010 Table 2 "ka (h^-1)" |

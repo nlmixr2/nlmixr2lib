@@ -97,8 +97,8 @@ number of contributing patients is not reported.
 | Residual `Y = F * (1 + eps)` | -- | Supplement 1, eq. 2; Supplement 2 |
 | `propSd` | sqrt(0.066) | Table 2 "Proportional residual error" 0.066 (variance) |
 | Ratio model `ratio = Emax * PMA / (EC50 + PMA)` | -- | Methods, "Statistical analyses"; Figure 3 |
-| 25-OH ratio `lemax`, `ltm50`, `addSd` | 0.184, 129 weeks, 0.029 | digitised from Figure 3A |
-| 16-O-DM ratio `lemax`, `ltm50`, `addSd` | 0.136, 153 weeks, 0.023 | digitised from Figure 3B |
+| 25-OH ratio `lemax`, `ltmat50`, `addSd` | 0.184, 129 weeks, 0.029 | digitised from Figure 3A |
+| 16-O-DM ratio `lemax`, `ltmat50`, `addSd` | 0.136, 153 weeks, 0.023 | digitised from Figure 3B |
 
 # Validation 1: the typical maturation curve (Figure 1)
 
@@ -125,8 +125,8 @@ at_pma <- function(p) {
 ```
 
 ```{r typical-checks}
-clmat <- 18.1; tm50 <- 62.9; hill <- 2.94
-hand <- function(p) clmat * p^hill / (tm50^hill + p^hill)
+clmat <- 18.1; tmat50 <- 62.9; hill <- 2.94
+hand <- function(p) clmat * p^hill / (tmat50^hill + p^hill)
 typ_checks <- tibble::tibble(
   Check = c(
     "CL at PMA = TM50 equals CLmatured / 2",
@@ -137,7 +137,7 @@ typ_checks <- tibble::tibble(
   ),
   Expected = c(clmat / 2, 0, NA, NA, 18.2),
   Achieved = c(
-    at_pma(tm50),
+    at_pma(tmat50),
     max(abs(typ$CL_wt70 - hand(typ$PAGE))),
     at_pma(144) / clmat,
     at_pma(196) / clmat,
@@ -147,7 +147,7 @@ typ_checks <- tibble::tibble(
 knitr::kable(typ_checks, digits = 4)
 stopifnot(
   # Deterministic algebra: exact identities.
-  abs(at_pma(tm50) - clmat / 2) < 1e-8,
+  abs(at_pma(tmat50) - clmat / 2) < 1e-8,
   max(abs(typ$CL_wt70 - hand(typ$PAGE))) < 1e-8,
   all(diff(typ$CL_wt70) > 0),
   # Discussion: clearance "reached what was considered the mature level
@@ -180,7 +180,7 @@ knitr::kable(
 ggplot2::ggplot(typ, ggplot2::aes(PAGE, CL_wt70)) +
   ggplot2::geom_line(linewidth = 0.9) +
   ggplot2::geom_hline(yintercept = clmat, linetype = "dashed", colour = "grey40") +
-  ggplot2::geom_vline(xintercept = tm50, linetype = "dotted", colour = "grey40") +
+  ggplot2::geom_vline(xintercept = tmat50, linetype = "dotted", colour = "grey40") +
   ggplot2::coord_cartesian(ylim = c(0, 35)) +
   ggplot2::labs(x = "Postmenstrual age (weeks)",
                 y = "Allometrically normalised CL (L/h/70kg)") +
@@ -366,8 +366,8 @@ pts_16odm <- data.frame(
 )
 
 refit <- function(d) {
-  f <- stats::nls(ratio ~ emax * PAGE / (tm50 + PAGE), data = d,
-                  start = list(emax = 0.2, tm50 = 100))
+  f <- stats::nls(ratio ~ emax * PAGE / (tmat50 + PAGE), data = d,
+                  start = list(emax = 0.2, tmat50 = 100))
   ss <- sum(stats::residuals(f)^2)
   c(stats::coef(f),
     R2 = 1 - ss / sum((d$ratio - mean(d$ratio))^2),
@@ -376,7 +376,7 @@ refit <- function(d) {
 packaged <- function(name) {
   ini <- rxode2::rxode(readModelDb(name))$iniDf
   th <- setNames(ini$est, ini$name)
-  c(emax = exp(th[["lemax"]]), tm50 = exp(th[["ltm50"]]), s = th[["addSd"]])
+  c(emax = exp(th[["lemax"]]), tmat50 = exp(th[["ltmat50"]]), s = th[["addSd"]])
 }
 r25 <- refit(pts_25oh); r16 <- refit(pts_16odm)
 p25 <- packaged("Emoto_2016_sirolimus_25oh_ratio")
@@ -385,19 +385,19 @@ p16 <- packaged("Emoto_2016_sirolimus_16odm_ratio")
 ratio_tab <- tibble::tibble(
   Metabolite = rep(c("25-OH", "16-O-DM"), each = 4),
   Quantity = rep(c("Emax", "PMA at half-max (weeks)", "Residual SD", "R^2"), 2),
-  Packaged = c(p25[["emax"]], p25[["tm50"]], p25[["s"]], NA,
-               p16[["emax"]], p16[["tm50"]], p16[["s"]], NA),
-  `Refit of digitised points` = c(r25[["emax"]], r25[["tm50"]], r25[["s"]], r25[["R2"]],
-                                  r16[["emax"]], r16[["tm50"]], r16[["s"]], r16[["R2"]]),
+  Packaged = c(p25[["emax"]], p25[["tmat50"]], p25[["s"]], NA,
+               p16[["emax"]], p16[["tmat50"]], p16[["s"]], NA),
+  `Refit of digitised points` = c(r25[["emax"]], r25[["tmat50"]], r25[["s"]], r25[["R2"]],
+                                  r16[["emax"]], r16[["tmat50"]], r16[["s"]], r16[["R2"]]),
   Published = c(NA, NA, NA, 0.34, NA, NA, NA, 0.30)
 )
 knitr::kable(ratio_tab, digits = 3)
 stopifnot(
   abs(r25[["R2"]] - 0.34) < 0.05, abs(r16[["R2"]] - 0.30) < 0.05,
   abs(r25[["emax"]] / p25[["emax"]] - 1) < 0.10,
-  abs(r25[["tm50"]] / p25[["tm50"]] - 1) < 0.10,
+  abs(r25[["tmat50"]] / p25[["tmat50"]] - 1) < 0.10,
   abs(r16[["emax"]] / p16[["emax"]] - 1) < 0.10,
-  abs(r16[["tm50"]] / p16[["tm50"]] - 1) < 0.10,
+  abs(r16[["tmat50"]] / p16[["tmat50"]] - 1) < 0.10,
   abs(r25[["s"]] / p25[["s"]] - 1) < 0.15,
   abs(r16[["s"]] / p16[["s"]] - 1) < 0.15
 )
@@ -413,8 +413,8 @@ sim16 <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Emoto_2016_sirolimus_16odm_
                          ratio_grid, keep = "PAGE") |>
   as.data.frame()
 stopifnot(
-  max(abs(sim25$mpr_25oh - p25[["emax"]] * sim25$PAGE / (p25[["tm50"]] + sim25$PAGE))) < 1e-10,
-  max(abs(sim16$mpr_16odm - p16[["emax"]] * sim16$PAGE / (p16[["tm50"]] + sim16$PAGE))) < 1e-10
+  max(abs(sim25$mpr_25oh - p25[["emax"]] * sim25$PAGE / (p25[["tmat50"]] + sim25$PAGE))) < 1e-10,
+  max(abs(sim16$mpr_16odm - p16[["emax"]] * sim16$PAGE / (p16[["tmat50"]] + sim16$PAGE))) < 1e-10
 )
 band <- function(sim, value, s, n) {
   data.frame(PAGE = sim$PAGE, fit = sim[[value]],

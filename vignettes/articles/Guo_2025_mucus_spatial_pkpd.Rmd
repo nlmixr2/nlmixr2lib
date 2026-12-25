@@ -111,7 +111,7 @@ in CFU/mL (Equations S2-S3), killed by the local free imipenem concentration;
 | Spatial grid | 25 um, 21 nodes | Methods, Algorithm and Software |
 | Imipenem `lcl`, `lvc`, `lvp`, `lq` | 11.52 L/h, 9.37 L, 6.41 L, 13.68 L/h | Table S2 (L/min x 60) |
 | `relf` | 0.444 | Table S2 `P_ELF` |
-| `kgrow_susceptible`, `kgrow_resistant`, `ksr` | 1.67e-4, 0, 9.86e-6 1/s | Table S2 |
+| `kgrow_susceptible`, `kgrow_resistant`, `kmut` | 1.67e-4, 0, 9.86e-6 1/s | Table S2 |
 | `slope_s`, `slope_r` | 2.38e-4, 3.78e-5 L/(mg*s) | Table S2 |
 | `log10b0`, `log10_cfumax` | 5.67, 9.52 log10 CFU/mL | Table S2 |
 | Bacterial PD ODEs | n/a | Equations S2-S3 |

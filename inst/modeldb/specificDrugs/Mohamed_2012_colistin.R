@@ -212,7 +212,7 @@ Mohamed_2012_colistin <- function() {
     # ============================================================
     fua_max  <- fixed(0.312); label("Maximum unbound fraction of colistin A; Eq 3 (fraction)")     # Eq 3 fitted parameter
     fua_kca  <- fixed(0.094); label("Colistin A concentration at 50% of fuA_max (mg/L)")  # Eq 3 fitted parameter
-    fuB      <- fixed(0.43);  label("Constant unbound fraction of colistin B (fraction)")            # Results "Plasma protein binding"
+    fu_colistin_b      <- fixed(0.43);  label("Constant unbound fraction of colistin B (fraction)")            # Results "Plasma protein binding"
     ratio_ab <- fixed(3.6);   label("Average ratio of colistin A to colistin B (unitless)")          # Results "Plasma protein binding"
 
     # ============================================================
@@ -229,7 +229,7 @@ Mohamed_2012_colistin <- function() {
     kdeath    <- fixed(0.18);   label("Natural bacterial death rate constant (1/h)")      # Methods, Predictions of bacterial kill
     k_resistance_on      <- fixed(6.0e-5); label("Colistin-driven emergence of resistance (L/mg/h)") # Methods, Predictions of bacterial kill
     k_resistance_off     <- fixed(0.15);   label("Reversal of resistance rate constant (1/h)")       # Methods, Predictions of bacterial kill
-    cfumax    <- fixed(1.8e8);  label("Maximum bacterial count at stationary phase (CFU/mL)") # Methods, Predictions of bacterial kill
+    popmax    <- fixed(1.8e8);  label("Maximum bacterial count at stationary phase (CFU/mL)") # Methods, Predictions of bacterial kill
     cfu0      <- fixed(4.5e5);  label("Initial inoculum (CFU/mL)")                        # Methods, Predictions of bacterial kill
   })
 
@@ -265,10 +265,10 @@ Mohamed_2012_colistin <- function() {
     CA_tot  <- Cc_col * (ratio_ab / (1.0 + ratio_ab))  # total colistin A in plasma (mg/L)
     CB_tot  <- Cc_col * (1.0      / (1.0 + ratio_ab))  # total colistin B in plasma (mg/L)
     fuA_now <- fua_max * CA_tot / (fua_kca + CA_tot)
-    Cu_col  <- fuA_now * CA_tot + fuB * CB_tot       # unbound colistin (mg/L) driving bacterial kill
+    Cu_col  <- fuA_now * CA_tot + fu_colistin_b * CB_tot       # unbound colistin (mg/L) driving bacterial kill
 
     # ----- Bulitta semimechanistic bacterial-kill model -----
-    plat    <- 1.0 - (bact_s + bact_r) / cfumax
+    plat    <- 1.0 - (bact_s + bact_r) / popmax
     kill    <- emax_kill * Cu_col / (ec50_kill + Cu_col)
     SR_rate <- k_resistance_on * Cu_col                          # S -> R rate constant (1/h)
 

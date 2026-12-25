@@ -108,7 +108,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     # Anti-drug antibodies (Table 1 NHP; estimated)
     ltada <- log(333)
     label("Onset time of emergent anti-drug antibodies (h)") # Table 1 NHP: TADA = 333 (RSE 4.11%)
-    lkada <- log(1.94)
+    lkel_ada <- log(1.94)
     label("CD123-NKCE elimination rate constant due to anti-drug antibodies (1/h)") # Table 1 NHP: KADA = 1.94 (RSE 84.9%)
 
     # Target binding (Table 1 NHP)
@@ -172,7 +172,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     etalvp ~ 0.0676 # Table 1 NHP: IIV V2 = 0.26 (RSE 57.8%)
     etalogitfdepot ~ 0.0784 # Table 1 NHP: IIV F = 0.28 (RSE 55.2%), logit scale
     etaltada ~ 0.04 # Table 1 NHP: IIV TADA = 0.20 (RSE 15.1%)
-    etalkada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
+    etalkel_ada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
     etalksyn ~ 0.3249 # Table 1 NHP: IIV kinTP = 0.57 (RSE 22.6%)
     etaltarget_scale ~ 0.3721 # Table 1 NHP: IIV alpha = 0.61 (RSE 19.8%)
     etalkgrow ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
@@ -192,7 +192,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     ka <- exp(lka)
     fdepot <- expit(logitfdepot + etalogitfdepot)
     tada <- exp(ltada + etaltada)
-    kada <- exp(lkada + etalkada)
+    kel_ada <- exp(lkel_ada + etalkel_ada)
 
     kint <- exp(lkint)
     ksyn <- exp(lksyn + etalksyn)
@@ -239,7 +239,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     # PK (Appendix S1 Eqs 11-14), amounts in nmol/kg
     d/dt(depot) <- -ka * depot
     d/dt(central) <- (1 - ada_on) * ka * depot - cl * cfree - q * cfree + q * peripheral1 / vp +
-      bind * vc - ada_on * kada * central
+      bind * vc - ada_on * kel_ada * central
     d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
 
     # Binding on circulating cells (Appendix S1 Eqs 2, 4 and 15)

@@ -214,7 +214,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # Table 1 slp3 = 0.140 (95% CI 0.106-0.183)
 
     # --- subpopulation fractions (logit scale) --------------------------
-    logit_f1 <- log(0.483 / (1 - 0.483))
+    logitf_slow_detaching <- log(0.483 / (1 - 0.483))
     label("Logit of f1, the fraction of stroma-attached CLL cells that belong to the slow-detaching second subpopulation (unitless)")  # Table 1 f1 = 0.483 (95% CI 0.444-0.522)
     logit_f2 <- log(0.246 / (1 - 0.246))
     label("Logit of f2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # Table 1 f2 = 0.246 (95% CI 0.202-0.297)
@@ -271,7 +271,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     etalleuknrm_tn      ~ 0.115556   # Table 1 LEUKnrm,TN CV% = 35 -> ln(1 + 0.35^2)
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2)
     etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
-    etalogit_f1         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
+    etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2)
     etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2)
     etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2)
@@ -329,7 +329,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
     kd_bld_rr <- exp((lkd_bld + e_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
 
-    odds_f1 <- exp(logit_f1 + etalogit_f1)
+    odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
     odds_f2 <- exp(logit_f2 + etalogit_f2)
     f2      <- odds_f2 / (1 + odds_f2)

@@ -73,7 +73,7 @@ a consolidated summary organised by biological subsystem.
 | LNP kinetics           | `k_deg_lnp`                                                | Table S1 (fitted, Liang 2017)              |
 | Myeloid DC             | `mdc0`, `k_dt_mdc`, `k_rc_mdc`, `k_up_mdc`, `k_exp_mdc`, `k_is2ln_mdc_lnp`, `k_is2ln_mdc_ag`, `k_ln2bl_mdc_ag`, `k_is2bl_mdc` | Table S1 (mixed: initial numbers ref [2], death rates ref [1], all others fitted) |
 | Plasmacytoid DC        | `k_dt_pdc`, `k_rc_pdc`, `k_up_pdc`, `k_exp_pdc`, `k_is2ln_pdc_lnp`, `k_is2ln_pdc_ag`, `k_ln2bl_pdc_ag`, `k_is2bl_pdc` | Table S1 (mixed; initial number = 0 hard-coded in model()) |
-| DC MHC / transport     | `mhc0`, `k_tr`                                             | Table S1, ref [1]                          |
+| DC MHC / transport     | `mhc0`, `k_antigen_mhc_transport`                                             | Table S1, ref [1]                          |
 | Monocytes              | `mc0`, `k_dt_mc`, `k_rc_mc`, `k_up_mc`, `k_exp_mc`, `k_is2ln_mc_lnp`, `k_is2ln_mc_ag`, `k_ln2bl_mc_ag`, `k_is2bl_mc` | Table S1 (mixed)                           |
 | Neutrophils            | `k_dt_np`, `k_rc_np`, `k_up_np`, `k_exp_np`, `k_is2ln_np_lnp`, `k_is2ln_np_ag`, `k_ln2bl_np_ag`, `k_is2bl_np` | Table S1 (mixed; initial number = 0 hard-coded) |
 | T cells                | `nt0`, `k_dt_nt`, `k_dt_at`, `k_dt_mt`, `k_dt_ft`, `k_act_nt`, `k_act_mt`, `k_prol_at`, `f1_t` | Table S1, ref [1]                          |
@@ -227,7 +227,7 @@ sim50 |>
 ## Dose-response sensitivity
 
 Selvaggio 2021 Table 1 reports a sensitivity analysis of antibody titre
-at day 30 with respect to `k_tr`, `k_up`, `k_rc` and `k_exp` under a
+at day 30 with respect to `k_antigen_mhc_transport`, `k_up`, `k_rc` and `k_exp` under a
 50 ug injection. The table shows that increasing `k_up` (vector uptake)
 and `k_rc` (adjuvant-mediated recruitment) has the strongest impact on
 the antibody titre, with a "minor synergy beyond additive" between

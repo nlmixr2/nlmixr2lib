@@ -72,7 +72,7 @@ upstream) source location. The table below collects them for reviewer use.
 | MTP | `lkfn` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | MTP | `lksn` | log(7.73e-3) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | MTP | `lkns` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
-| RIF drug effects | `lkg_r` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
+| RIF drug effects | `lslope_growth_inhibition_rif` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
 | RIF drug effects | `loo_f_r` | log(0.019) | 1/h | Chen 2017 Table 2 (on/off F-death) |
 | RIF drug effects | `lks_r` | log(0.0137) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
 | RIF drug effects | `lkn_r` | log(0.0033) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |

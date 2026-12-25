@@ -145,9 +145,9 @@ Mohamed_2016_colistin_meropenem <- function() {
     # nlmixr2lib usage.
 
     # Bacterial growth rates (1/h)
-    kga      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
+    kgrow_atcc      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
     kgp      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
-    kk       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
+    kdeath       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
 
     # Colistin drug-effect parameters
     emax_col_atcc  <- fixed(282);   label("Emax colistin ATCC (1/h)")            # TH4 FIX, .mod L488
@@ -242,14 +242,14 @@ Mohamed_2016_colistin_meropenem <- function() {
     BMAX <- 10^bmax_log10                          # .mod L97
 
     KGA  <- 0
-    if (BACT == 2) KGA <- KGDxS * kga              # .mod L62, L169 (ETA dropped)
+    if (BACT == 2) KGA <- KGDxS * kgrow_atcc              # .mod L62, L169 (ETA dropped)
     KGP  <- 0
     if (BACT == 1) KGP <- KGDxS * kgp              # .mod L65, L170
 
     # Mutant-subpopulation growth rates (KGAM / KGPM)
     KGAFM <- kg_decrease_atcc
     KGPFM <- kg_decrease_aru
-    KGAM <- KGDxS * kga * (1 - KGAFM)              # .mod L141
+    KGAM <- KGDxS * kgrow_atcc * (1 - KGAFM)              # .mod L141
     KGPM <- KGDxS * kgp * (1 - KGPFM)              # .mod L142
 
     # Mutant fraction (MUTA = MUTP per .mod L148)
@@ -543,9 +543,9 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Conversion rate from S -> R driven by total bacterial mass (.mod L362-373)
     FEEDA <- 0
-    if (BACT == 2) FEEDA <- (KGA - kk) / BMAX
+    if (BACT == 2) FEEDA <- (KGA - kdeath) / BMAX
     FEEDP <- 0
-    if (BACT == 1) FEEDP <- (KGP - kk) / BMAX
+    if (BACT == 1) FEEDP <- (KGP - kdeath) / BMAX
     SRA <- 0
     if (BACT == 2) SRA <- FEEDA * AT
     SRP <- 0
@@ -568,27 +568,27 @@ Mohamed_2016_colistin_meropenem <- function() {
     # Susceptible bacteria S (.mod L383-391)
     dSdt <- 0
     if (COL == 1) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + COLA1) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + COLP1) * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + COLA1) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + COLP1) * S - SRP * S
     }
     if (MERO == 1) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + MEROA1) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + MEROP1) * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + MEROA1) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + MEROP1) * S - SRP * S
     }
     if (TIMEKILL_REGIMEN == 3) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + DRUGA) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + DRUGB) * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + DRUGA) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + DRUGB) * S - SRP * S
     }
     if (CONTR == 1) {
-      if (BACT == 2) dSdt <- KGA * S - kk * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - kk * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - kdeath * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - kdeath * S - SRP * S
     }
     d/dt(S) <- dSdt
 
     # Resting bacteria R (.mod L393-395)
     dRdt <- 0
-    if (BACT == 2) dRdt <- -kk * R + SRA * S
-    if (BACT == 1) dRdt <- -kk * R + SRP * S
+    if (BACT == 2) dRdt <- -kdeath * R + SRA * S
+    if (BACT == 1) dRdt <- -kdeath * R + SRP * S
     d/dt(R) <- dRdt
 
     # Meropenem concentration (.mod L397-398)
@@ -622,27 +622,27 @@ Mohamed_2016_colistin_meropenem <- function() {
     # Mutant susceptible S_mut (.mod L424-432)
     dSmutdt <- 0
     if (COL == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + COLA1) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + COLP1) * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + COLA1) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + COLP1) * S_mut - SRP * S_mut
     }
     if (MERO == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + MEROA1M) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + MEROP1M) * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + MEROA1M) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + MEROP1M) * S_mut - SRP * S_mut
     }
     if (TIMEKILL_REGIMEN == 3) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + DRUGAM) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + DRUGBM) * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + DRUGAM) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + DRUGBM) * S_mut - SRP * S_mut
     }
     if (CONTR == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - kk * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - kk * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - kdeath * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - kdeath * S_mut - SRP * S_mut
     }
     d/dt(S_mut) <- dSmutdt
 
     # Mutant resting R_mut (.mod L434-437)
     dRmutdt <- 0
-    if (BACT == 2) dRmutdt <- -kk * R_mut + SRA * S_mut
-    if (BACT == 1) dRmutdt <- -kk * R_mut + SRP * S_mut
+    if (BACT == 2) dRmutdt <- -kdeath * R_mut + SRA * S_mut
+    if (BACT == 1) dRmutdt <- -kdeath * R_mut + SRP * S_mut
     d/dt(R_mut) <- dRmutdt
 
     # =====================================================================

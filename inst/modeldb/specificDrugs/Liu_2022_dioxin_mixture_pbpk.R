@@ -178,7 +178,7 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     label("Congener-CYP1A2 dissociation rate constant kb,1A2 (1/h)") # xlsx 'kb1A2' = 6
     kst <- fixed(0.01)
     label("GI-tract transit (loss) rate constant (1/h)") # xlsx 'KST' = 0.01
-    a <- fixed(0.7)
+    flnode <- fixed(0.7)
     label("Fraction of absorbed congener entering blood via lymph (unitless)") # xlsx 'a' = 0.7
     cluri <- fixed(4.17e-08)
     label("Slow first-order (urinary/non-CYP1A2) blood clearance (L/h)") # xlsx 'CLURI' = 4.17e-8
@@ -252,7 +252,7 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     kfAHR_tcdd <- kbahr / kdahr_tcdd
     kfAHR_pecdf <- kbahr / kdahr_pecdf
     kf1A2 <- kb1a2 / kd1a2
-    b <- 1 - a
+    b <- 1 - flnode
 
     ODR_tcdd <- (mstot_tcdd / mw_tcdd) * BW / ORAL_DURATION
     ODR_pecdf <- (mstot_pecdf / mw_pecdf) * BW / ORAL_DURATION
@@ -261,9 +261,9 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # Quasi-steady-state blood (algebraic), per congener.
     # =================================================================
     CA_tcdd <- (QF * (fat_blood_tcdd / VFB) + QRB * (rest_blood_tcdd / VRBB) +
-      QL * (liver_blood_tcdd / VLB) + ka_tcdd * gi_tcdd * a) / (QC + cluri)
+      QL * (liver_blood_tcdd / VLB) + ka_tcdd * gi_tcdd * flnode) / (QC + cluri)
     CA_pecdf <- (QF * (fat_blood_pecdf / VFB) + QRB * (rest_blood_pecdf / VRBB) +
-      QL * (liver_blood_pecdf / VLB) + ka_pecdf * gi_pecdf * a) / (QC + cluri)
+      QL * (liver_blood_pecdf / VLB) + ka_pecdf * gi_pecdf * flnode) / (QC + cluri)
 
     # Liver-tissue free concentrations and complex concentrations (nM).
     CFLL_tcdd <- liver_tcdd / VL / pc_liver_tcdd * fu

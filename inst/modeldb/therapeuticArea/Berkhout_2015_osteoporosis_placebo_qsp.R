@@ -203,7 +203,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (unitless)")
     # Table 2, tibolone: 'fixed at 0.659'; NONMEM $THETA: '(0.659) FIX'.
 
-    k_b       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
+    kdeath_osteoblast       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
     # Table 2, tibolone: 'fixed at 0.0109'; NONMEM $THETA: '(0.0109) FIX'.
 
     k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen; f(t) = exp(-k_estrogen*t) (1/day)")
@@ -384,7 +384,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
 
     fdbf <- (osteoblast / (1 + f_dspg * pi_1z)) / DFR * PCa
 
-    d/dt(osteoblast) <- k_b * (piz1 - osteoblast)
+    d/dt(osteoblast) <- kdeath_osteoblast * (piz1 - osteoblast)
     d/dt(osteoclast) <- d_a * pi_1 * (fdbf - piz1 * osteoclast)
 
     osteoblast(0) <- 1

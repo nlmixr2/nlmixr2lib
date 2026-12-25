@@ -86,7 +86,7 @@ Cao_2017_dha_ring_mid <- function() {
     # Stage-specific NLME estimates -- MID RING stage (Cao 2017 Table 1).
     # =====================================================================
 
-    lambda <- fixed(0.3729)
+    k_stress_accumulation <- fixed(0.3729)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Mid-ring stage: lambda = 0.3729 /h
     # (SE 0.1406; model-based 95% CI 0.0974-0.6485). Half-life of the
@@ -164,7 +164,7 @@ Cao_2017_dha_ring_mid <- function() {
     above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (same numerical-noise floor used on central).
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

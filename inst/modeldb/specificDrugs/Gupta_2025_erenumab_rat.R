@@ -177,7 +177,7 @@ Gupta_2025_erenumab_rat <- function() {
     beta_ntreg <- fixed(0.0056); label("Death rate of naive T-regulatory cells (1/day)") # Table 2 C 'betaNTreg 0.0056'
     delta_ntreg <- fixed(1.5); label("Maximum activation rate of naive T-regulatory cells (1/day)") # Table 2 C 'deltaNTreg 1.5'
     alpha_ada <- fixed(77); label("ADA secretion rate (nmol/day)") # Table 2 C 'alpha 77'; Table S1 unit nmol/day
-    kADA <- fixed(0.138); label("ADA elimination rate constant (1/day)") # Table 2 C 'KADA 0.138'
+    kel_ada <- fixed(0.138); label("ADA elimination rate constant (1/day)") # Table 2 C 'KADA 0.138'
 
     # --- Immune-cell model: calibrated values (Table 2 part A, Table S1), fixed ---
     ec50_aggregate <- fixed(2.02); label("Erenumab aggregate concentration for half-maximal naive DC activation (ug/mL)") # Table 2 A 'EC50aggregate 2.02'
@@ -254,7 +254,7 @@ Gupta_2025_erenumab_rat <- function() {
     # 4. ADA magnitude (Equations 10 and S10-S11): zero before Tlag, then
     #    proportional to the activated T-helper count. t is time since the
     #    first erenumab dose.
-    ada <- alpha_ada * AThlp / kadaprop * (1 - exp(-kADA * (time - tlag_ada))) * (time >= tlag_ada)
+    ada <- alpha_ada * AThlp / kadaprop * (1 - exp(-kel_ada * (time - tlag_ada))) * (time >= tlag_ada)
     ada_sn <- ada / nada
 
     # 5. ADA effect on CL/F (Equation 4): power function of S/N relative to

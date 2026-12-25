@@ -263,7 +263,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # value 35 is applied as 1/h. See vignette Errata.
     kfeec <- fixed(35); label("First-order RP disposal by non-GSH constituents, liver (1/h)") # Table 1, KFEEC
     lleeact <- fixed(0.14); label("Lung:liver ratio for RP disposal by non-GSH (unitless)") # Table 1, LLEEACT
-    kpc <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
+    kout_gsh <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
     gso <- fixed(7000); label("Initial / steady-state liver GSH concentration (uM)") # Table 1, GSO
     gsolu <- fixed(1500); label("Initial / steady-state lung GSH concentration (uM)") # Table 1, GSOLU
 
@@ -309,7 +309,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxlu1o <- vmax1o * lloxact
     kfee <- kfeec
     kfeelu <- kfee * lleeact
-    kp <- kpc * WT^e_wt_kp
+    kp <- kout_gsh * WT^e_wt_kp
 
     # -------------------------------------------------------------------
     # 2. Inhalation exposure as a repeated square wave: on for

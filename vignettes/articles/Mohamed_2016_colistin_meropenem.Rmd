@@ -69,9 +69,9 @@ the cross-walk for review.
 
 | nlmixr2 parameter           | NONMEM THETA | Final value (.lst, .mod $THETA initial) | Source location |
 |-----------------------------|--------------|-----------------------------------------|-----------------|
-| `kga`                       | THETA(1)     | 1.08 1/h                                | .mod L485, .lst FINAL PARAMETER ESTIMATE block (line 855) |
+| `kgrow_atcc`                       | THETA(1)     | 1.08 1/h                                | .mod L485, .lst FINAL PARAMETER ESTIMATE block (line 855) |
 | `kgp`                       | THETA(2)     | 0.814 1/h                               | .mod L486, .lst L855 |
-| `kk`                        | THETA(3) FIX | 0.179 1/h                               | .mod L487, .lst L855 |
+| `kdeath`                        | THETA(3) FIX | 0.179 1/h                               | .mod L487, .lst L855 |
 | `emax_col_atcc`             | THETA(4) FIX | 282                                     | .mod L488, .lst L855 |
 | `slop1_col_aru`             | THETA(5)     | 17.2                                    | .mod L489, .lst L855 |
 | `emax_mero_aru`             | THETA(7)     | 1.74 1/h                                | .mod L491, .lst L855 |

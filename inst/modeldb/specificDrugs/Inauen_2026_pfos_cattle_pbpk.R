@@ -124,7 +124,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     fa       <- fixed(0.954)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 cattle Fa = 0.954, 'Fitted'
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 cattle BP = 0.45 (Ehresman et al. 2007)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 cattle fup = 0.006 (Lobell and Sivarajah 2003)
-    clrenal  <- fixed(0.13)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 cattle CLrenal = 0.13 (Murayama et al. 2014)
+    cl_glomerular_filtration  <- fixed(0.13)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 cattle CLrenal = 0.13 (Murayama et al. 2014)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 cattle Jmaxinvivo = 4163, 'Fitted'
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 cattle Km = 24.27, 'Fitted'
 
@@ -160,7 +160,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     fq_liver   <- fixed(0.0423) ; label("Liver (hepatic-artery) blood flow, fraction of cardiac output (fraction)")  # Table S2 cattle Qliver = 4.23 %CO
     fq_lung    <- fixed(0.0382) ; label("Lung blood flow, fraction of cardiac output (fraction)")      # Table S2 cattle Qlung = 3.82 %CO
     fq_muscle  <- fixed(0.3574) ; label("Muscle blood flow, fraction of cardiac output (fraction)")    # Table S2 cattle Qmuscle = 35.74 %CO
-    qurine   <- fixed(1.125)   ; label("Urine production rate (L/h)")                             # Table S2 cattle Qurine = 1.125 (Edwards et al. 2015)
+    q_urine   <- fixed(1.125)   ; label("Urine production rate (L/h)")                             # Table S2 cattle Qurine = 1.125 (Edwards et al. 2015)
     qbile    <- fixed(0.00084) ; label("Bile formation rate per body weight (L/h/kg)")           # Table S2 cattle Qbile = 0.00084 (Symonds et al. 1982)
 
     # --- Growth (unified Richards curve; Table 1, beef cattle) -----------
@@ -248,7 +248,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     qsum <- qgut + qliver + qkidney + qadipose + qbone + qbrain +
       qheart + qlung + qmuscle
 
-    vurine <- qurine * 1
+    vurine <- q_urine * 1
     curine <- urine / vurine
     reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
 
@@ -264,9 +264,9 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     d/dt(heart)   <- qheart * (cart - cvheart)
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fu + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fu - reabs - curine * qurine
-    d/dt(urineex) <- curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - cl_glomerular_filtration * bw * (cv / bpr) * fu + reabs
+    d/dt(urine)   <- cl_glomerular_filtration * bw * (cv / bpr) * fu - reabs - curine * q_urine
+    d/dt(urineex) <- curine * q_urine
     d/dt(central) <- venousret - qsum * cart
 
     # Outputs. Cc is plasma concentration (blood pool concentration / BP);

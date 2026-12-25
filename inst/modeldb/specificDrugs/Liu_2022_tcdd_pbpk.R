@@ -143,7 +143,7 @@ Liu_2022_tcdd_pbpk <- function() {
     label("GI-tract transit (loss) rate constant (1/h)") # xlsx 'KST' = 0.01
     ka <- fixed(0.06)
     label("GI-tract absorption rate constant (1/h)") # xlsx 'KABS' TCDD = 0.06
-    a <- fixed(0.7)
+    flnode <- fixed(0.7)
     label("Fraction of absorbed congener entering blood via lymph (unitless)") # xlsx 'a' = 0.7 (portal fraction b = 1-a)
     cluri <- fixed(4.17e-08)
     label("Slow first-order (urinary/non-CYP1A2) blood clearance (L/h)") # xlsx 'CLURI' = 4.17e-8
@@ -220,7 +220,7 @@ Liu_2022_tcdd_pbpk <- function() {
 
     kfAHR <- kbahr / kdahr # AHR association rate constant (1/nM/h)
     kf1A2 <- kb1a2 / kd1a2 # CYP1A2 association rate constant (1/nM/h)
-    b <- 1 - a # portal fraction of absorbed congener
+    b <- 1 - flnode # portal fraction of absorbed congener
 
     # =================================================================
     # Continuous dietary input (nmol/h), from ng/kg/day and time-varying BW.
@@ -231,7 +231,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # Blood is a quasi-steady-state algebraic compartment (no ODE).
     # =================================================================
     CA <- (QF * (fat_blood / VFB) + QRB * (rest_blood / VRBB) +
-      QL * (liver_blood / VLB) + ka * gi * a) / (QC + cluri)
+      QL * (liver_blood / VLB) + ka * gi * flnode) / (QC + cluri)
 
     # Liver-tissue concentrations
     CFLL <- liver / VL / pc_liver * fu # free + nonspecific-bound free concentration (nM)
@@ -242,7 +242,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # ODEs (amounts in nmol unless noted). DLC_human_ode.m, M = 1.
     # =================================================================
     d/dt(gi) <- -(kst + ka) * gi + ORAL_DOSE_RATE
-    d/dt(lymph) <- ka * gi * a # cumulative lymph-absorbed amount
+    d/dt(lymph) <- ka * gi * flnode # cumulative lymph-absorbed amount
     d/dt(portal) <- ka * gi * b # cumulative portal-absorbed amount
     d/dt(urine) <- cluri * CA # cumulative slow blood clearance
 

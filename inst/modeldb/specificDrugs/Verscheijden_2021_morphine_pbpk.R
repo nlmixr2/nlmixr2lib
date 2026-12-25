@@ -243,7 +243,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # abundance(ex vivo)/abundance(in vitro) * BMvPGB * BW = 0.14 L/h.
     er_pgp <- fixed(1.30); label("Net in vitro efflux ratio in MDCKII-Pgp transwells (unitless)") # Table 1, Net in vitro ER = 1.30
     papp_ab <- fixed(2.12e-6); label("In vitro apical-to-basolateral permeability with Pgp inhibited (cm/s)") # Table 1, Papp,AB (inhibited) = 2.12e-6
-    sa_filter <- fixed(0.33); label("Transwell filter surface area (cm^2)") # Methods Eq 2: SA = 0.33 cm2
+    sa_transwell_filter <- fixed(0.33); label("Transwell filter surface area (cm^2)") # Methods Eq 2: SA = 0.33 cm2
     prot_cell <- fixed(81.4); label("Cellular protein per transwell filter (ug)") # Methods Eq 2: Procell = 81,4 ug
     abund_vivo <- fixed(4.21); label("Pgp abundance in adult isolated brain microvessels; total protein (pmol/mg)") # Methods Eq 3: abundance (ex vivo) = 4.21
     abund_vitro <- fixed(0.19); label("Pgp abundance in MDCKII-Pgp cells; total protein (pmol/mg)") # Methods Eq 3 and Results: maintained at 0.19 pmol/mg
@@ -615,7 +615,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # P-gp efflux clearance (L/h), Methods Eqs 2-3: uL-scale unit chain
     # cm3/s/ug -> x1000 ug/mg -> x(ex vivo/in vitro abundance) x BMvPGB x
     # brain weight -> mL/s -> x3.6 -> L/h.
-    cl_pgp_vitro <- 2 * (er_pgp - 1) * papp_ab * sa_filter / prot_cell
+    cl_pgp_vitro <- 2 * (er_pgp - 1) * papp_ab * sa_transwell_filter / prot_cell
     cl_pgp_adult <- cl_pgp_vitro * 1000 * (abund_vivo / abund_vitro) * bmvpgb * brain_wt_pgp * 3.6
     # Linear postnatal maturation from 41% at birth to 100% at 6 months
     # (the paper gives the anchors, not the shape).

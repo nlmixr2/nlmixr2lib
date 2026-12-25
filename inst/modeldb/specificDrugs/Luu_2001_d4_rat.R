@@ -117,7 +117,7 @@ Luu_2001_d4_rat <- function() {
 
     lkel <- fixed(log(9)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' SD-rat = 9 /h
 
-    lksi <- fixed(log(0.4)); label("Forward rate constant, strong plasma protein binding (1/h)") # Table 3 'ksi' = 0.4 /h
+    lkon_plasma_protein <- fixed(log(0.4)); label("Forward rate constant, strong plasma protein binding (1/h)") # Table 3 'ksi' = 0.4 /h
     lkso <- fixed(log(0.07)); label("Reverse rate constant, strong plasma protein binding (1/h)") # Table 3 'kso' = 0.07 /h
     lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
     lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
@@ -151,7 +151,7 @@ Luu_2001_d4_rat <- function() {
     pc_kidney <- exp(lpc_kidney)
     Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
-    ksi <- exp(lksi)
+    kon_plasma_protein <- exp(lkon_plasma_protein)
     kso <- exp(lkso)
     kwi <- exp(lkwi)
     kwo <- exp(lkwo)
@@ -216,8 +216,8 @@ Luu_2001_d4_rat <- function() {
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
         Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
-    d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - ksi * Cwk) / Vweak
-    d / dt(Cstr) <- (ksi * Cwk - kso * Cstr) / Vstrong
+    d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - kon_plasma_protein * Cwk) / Vweak
+    d / dt(Cstr) <- (kon_plasma_protein * Cwk - kso * Cstr) / Vstrong
 
     d / dt(Mmet) <- kel * Cl * Vl
 

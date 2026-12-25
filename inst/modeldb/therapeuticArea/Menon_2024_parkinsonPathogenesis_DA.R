@@ -150,7 +150,7 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     k_synth <- 20;     label("Cytoplasmic DA synthesis rate; constant for Fig S8(B) (uM*h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k_synth = 20 uM h^-1. Fig S8(C) instead uses k_synth = alpha/(beta + D_ex) with alpha = 0.04 uM h^-1 and beta = 0.002 uM (extracellular-DA feedback inhibition of DA synthesis); see vignette Errata.
 
-    k_deg   <- 40;     label("Cytoplasmic DA degradation rate (h^-1)")
+    kdeg   <- 40;     label("Cytoplasmic DA degradation rate (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k_deg = 40 h^-1.
 
     kda     <- 0.05;   label("Rate constant of ROS production driven by cytoplasmic DA (h^-1*uM^-1)")
@@ -196,7 +196,7 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     # Eq (9): d[D_C]/dt = k_synth + tr3*[D_ex] + tr2 * hill_asyn * [D_V]
     #                     - tr1*[D_C] - k_deg*[D_C]
     d/dt(da_cyto)   <- k_synth + tr3 * d_ex + tr2 * hill_asyn * da_ves -
-                       tr1 * da_cyto - k_deg * da_cyto
+                       tr1 * da_cyto - kdeg * da_cyto
 
     # Initial conditions.
     alpha_syn(0) <- bl_alpha_syn

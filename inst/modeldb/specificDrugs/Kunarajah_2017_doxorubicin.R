@@ -92,7 +92,7 @@ Kunarajah_2017_doxorubicin <- function() {
     lvp       <- fixed(log(3810))  ; label("Doxorubicin peripheral1 volume Vp at BSA = 1.8 m^2; paper V2 (L)")  # Table 2 FIX (THETA(6))
     lq2       <- fixed(log(65.1))  ; label("Doxorubicin inter-compartmental clearance Q2 to peripheral2 at BSA = 1.8 m^2; paper Q3 (L/h)") # Table 2 FIX (THETA(7))
     lvp2      <- fixed(log(705))   ; label("Doxorubicin peripheral2 volume Vp2 at BSA = 1.8 m^2; paper V3 (L)") # Table 2 FIX (THETA(8))
-    lqm       <- fixed(log(32.1))  ; label("Formation clearance Qm doxorubicin -> doxorubicinol at BSA = 1.8 m^2 (L/h)") # Table 2 FIX (THETA(13))
+    lcl_form       <- fixed(log(32.1))  ; label("Formation clearance Qm doxorubicin -> doxorubicinol at BSA = 1.8 m^2 (L/h)") # Table 2 FIX (THETA(13))
 
     # Doxorubicinol disposition (single central compartment).
     lcl_doxol <- log(19.9)  ; label("Doxorubicinol elimination clearance CLm at BSA = 1.8 m^2 (L/h)")           # Table 2 (estimated; THETA(11))
@@ -113,7 +113,7 @@ Kunarajah_2017_doxorubicin <- function() {
     # $OMEGA BLOCK; QM, Q3 (q2 here), V3 (vp2 here), and the cTnI
     # baseline carry independent diagonal $OMEGA blocks.
     etalcl + etalcl_doxol ~ c(0.0344, 0.0523, 0.116)   # NONMEM $OMEGA BLOCK(2): var(CL), cov(CL,CLm), var(CLm)
-    etalqm     ~ 0.11      # NONMEM $OMEGA 0.11   ; BSV QM       (var on log scale, ~33% CV)
+    etalcl_form     ~ 0.11      # NONMEM $OMEGA 0.11   ; BSV QM       (var on log scale, ~33% CV)
     etalq2     ~ 0.0497    # NONMEM $OMEGA 0.0497 ; BSV Q3       (~22% CV; Q3 -> q2 in nlmixr2 convention)
     etalvp2    ~ 0.0241    # NONMEM $OMEGA 0.0241 ; BSV V3       (~16% CV; V3 -> vp2)
     etalrbase_ctni ~ 0.0607   # NONMEM $OMEGA 0.0607 ; BSV TBASE    (~25% CV)
@@ -147,7 +147,7 @@ Kunarajah_2017_doxorubicin <- function() {
     vp  <- exp(lvp)            * fbsacl
     q2  <- exp(lq2  + etalq2)  * fbsacl
     vp2 <- exp(lvp2 + etalvp2) * fbsacl
-    qm  <- exp(lqm  + etalqm)  * fbsacl
+    cl_form  <- exp(lcl_form  + etalcl_form)  * fbsacl
 
     # Doxorubicinol individual parameters.
     cl_doxol <- exp(lcl_doxol + etalcl_doxol) * fbsacl
@@ -172,7 +172,7 @@ Kunarajah_2017_doxorubicin <- function() {
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
 
     # Doxorubicinol: 1-compartment fed by qm * central / vc.
-    d/dt(central_doxol) <- qm / vc * central -
+    d/dt(central_doxol) <- cl_form / vc * central -
                            cl_doxol / vc_doxol * central_doxol
 
     # Plasma concentrations in ug/L. The compartmental amounts central

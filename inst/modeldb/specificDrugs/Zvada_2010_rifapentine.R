@@ -122,7 +122,7 @@ Zvada_2010_rifapentine <- function() {
     # CL1 and CL2 (Zvada Table 2 reports identical IIV 19.2% and IOV 12.2% for the
     # two rows, consistent with a single shared random effect).
 
-    lcl2   <- log(3.22)
+    lcl_late   <- log(3.22)
     label("Rifapentine apparent oral clearance CL2/F after MTIME (L/h)")
     # Zvada 2010 Table 2 'CL2/F (liters/h)' = 3.22 (RSE 11.9%). Autoinduced
     # clearance after MTIME; CL2/CL1 ratio = 1.50.
@@ -290,8 +290,8 @@ Zvada_2010_rifapentine <- function() {
     #    IIV for the two rows, consistent with one shared eta).
     # -----------------------------------------------------------------------
     cl1 <- exp(lcl1 + etalcl)
-    cl2 <- exp(lcl2 + etalcl)
-    cl  <- cl1 * (tsd < t_switch) + cl2 * (tsd >= t_switch)
+    cl_late <- exp(lcl_late + etalcl)
+    cl  <- cl1 * (tsd < t_switch) + cl_late * (tsd >= t_switch)
     vc  <- exp(lvc)
     ka  <- exp(lka)
     mtt <- exp(lmtt + etalmtt)

@@ -429,9 +429,9 @@ Cao_2026_lecanemab <- function() {
     lkdeaggfo <- fixed(log(10))     ; label("A-beta protofibril -> oligomer deaggregation rate kDeAggFO (1/year)")     # Table S3 kDeAggFO = 10 (Fixed); Table S2 "Assumed"
     lk_agg_fp   <- log(0.34)          ; label("A-beta protofibril -> plaque aggregation rate kAggFP (1/year)")           # Table S3 kAggFP = 0.34 (RSE 4.50%)
     lk_deagg_pf <- fixed(log(0.025))  ; label("A-beta plaque -> protofibril deaggregation rate kDeAggPF (1/year)")       # Table S3 kDeAggPF = 0.025 (Fixed fixed-effect, but IIV estimated); Table S2 "Assumed"
-    lsa       <- log(1.4e-5)        ; label("Cooperative effect of F and P on monomer aggregation sA (mL/pg)")         # Table S3 sA = 1.4E-05 (RSE 0.0501%)
+    lsynergy_monomer_aggregation       <- log(1.4e-5)        ; label("Cooperative effect of F and P on monomer aggregation sA (mL/pg)")         # Table S3 sA = 1.4E-05 (RSE 0.0501%)
     lso       <- log(3.4e-4)        ; label("Cooperative effect of F and P on oligomer aggregation sO (mL/pg)")        # Table S3 sO = 3.4E-04 (RSE 0.0262%)
-    lsf       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
+    lsynergy_protofibril_aggregation       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
     lsp       <- log(5.6e-8)        ; label("Scaling factor of plaque to amyloid PET SUVR sP (mL/pg)")            # Table S3 sP = 5.6E-08 (RSE 0.0636%)
     lkel_abeta_monomer       <- fixed(log(1500))   ; label("A-beta monomer clearance rate cA (1/year)")                               # Table S3 cA = 1500 (Fixed); Note 2: 3-h monomer half-life implies cA + kAggAO ~ 2024/year (May 2015, Ovod 2017)
     lkel_abeta_oligomer       <- fixed(log(0.5))    ; label("A-beta oligomer clearance rate cO (1/year)")                              # Table S3 cO = 0.5 (Fixed); Note 2 derives a near-zero value from Michaels 2020 and fixes it at 0.5
@@ -577,9 +577,9 @@ Cao_2026_lecanemab <- function() {
     etalk_deagg_oa   ~ 0.01^2    # Table S3 kDeAggOA SD 0.01 (RSE 8.76%)
     etalk_agg_fp     ~ 0.78^2    # Table S3 kAggFP SD 0.78 (RSE 4.06%)
     etalk_deagg_pf   ~ 0.26^2    # Table S3 kDeAggPF SD 0.26 (RSE 7.92%) -- IIV estimated even though the fixed effect was held at 0.025
-    etalsa         ~ 0.0031^2  # Table S3 sA SD 0.0031 (RSE 19.3%)
+    etalsynergy_monomer_aggregation         ~ 0.0031^2  # Table S3 sA SD 0.0031 (RSE 19.3%)
     etalso         ~ 0.0025^2  # Table S3 sO SD 0.0025 (RSE 7.92%)
-    etalsf         ~ 0.15^2    # Table S3 sF SD 0.15 (RSE 10.7%) -- IIV estimated even though the fixed effect was held at 6.9E-08
+    etalsynergy_protofibril_aggregation         ~ 0.15^2    # Table S3 sF SD 0.15 (RSE 10.7%) -- IIV estimated even though the fixed effect was held at 6.9E-08
     etalsp         ~ 0.0047^2  # Table S3 sP SD 0.0047 (RSE 9.45%)
     etalkel_abeta_protofibril         ~ 0.0057^2  # Table S3 cF SD 0.0057 (RSE 10.2%)
     etalkel_abeta_plaque         ~ 0.0022^2  # Table S3 cP SD 0.0022 (RSE 8.18%)
@@ -644,9 +644,9 @@ Cao_2026_lecanemab <- function() {
     kDeAggFO <- exp(lkdeaggfo)
     kAggFP   <- exp(lk_agg_fp + etalk_agg_fp)
     kDeAggPF <- exp(lk_deagg_pf + etalk_deagg_pf)
-    sA       <- exp(lsa + etalsa)
+    sA       <- exp(lsynergy_monomer_aggregation + etalsynergy_monomer_aggregation)
     sO       <- exp(lso + etalso)
-    sF       <- exp(lsf + etalsf)
+    sF       <- exp(lsynergy_protofibril_aggregation + etalsynergy_protofibril_aggregation)
     sP       <- exp(lsp + etalsp)
     cA       <- exp(lkel_abeta_monomer)
     kel_abeta_oligomer       <- exp(lkel_abeta_oligomer)

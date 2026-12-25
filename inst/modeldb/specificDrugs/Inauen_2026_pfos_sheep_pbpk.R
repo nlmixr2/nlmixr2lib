@@ -131,7 +131,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     fa       <- fixed(0.974)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 sheep Fa = 0.974, 'Fitted'
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 sheep BP = 0.45 (Ehresman et al. 2007, as cattle)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 sheep fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
-    clrenal  <- fixed(0.108)      ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 sheep CLrenal = 0.108 (Nesje et al. 1997)
+    cl_glomerular_filtration  <- fixed(0.108)      ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 sheep CLrenal = 0.108 (Nesje et al. 1997)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 sheep Jmaxinvivo = 4163 ('Cattle fitted value')
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 sheep Km = 24.27 ('Cattle fitted value')
 
@@ -170,7 +170,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     fq_lung    <- fixed(0.0254) ; label("Lung blood flow, fraction of cardiac output (fraction)")      # Table S2 dairy sheep Qlung = 2.54 %CO
     fq_muscle  <- fixed(0.2913) ; label("Muscle blood flow, fraction of cardiac output (fraction)")    # Table S2 dairy sheep Qmuscle = 29.13 %CO
     fq_mammary <- fixed(0.0649) ; label("Mammary blood flow, fraction of cardiac output (fraction)")   # Table S2 dairy sheep Qmammaries = 6.49 %CO
-    qurine   <- fixed(0.115)   ; label("Urine production rate (L/h)")                             # Table S2 dairy sheep Qurine = 0.115 (Marsden et al. 2020)
+    q_urine   <- fixed(0.115)   ; label("Urine production rate (L/h)")                             # Table S2 dairy sheep Qurine = 0.115 (Marsden et al. 2020)
     qbile    <- fixed(0.00044) ; label("Bile formation rate per body weight (L/h/kg)")           # Table S2 dairy sheep Qbile = 0.00044 (Heath et al. 1970)
     q_milk    <- fixed(0.054)   ; label("Milk production rate (L/h)")                              # Table S2 dairy sheep Qmilk = 0.054 (Sinclair et al. 2010 and others)
 
@@ -260,7 +260,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     qsum <- qgut + qliver + qkidney + qadipose + qbone + qbrain +
       qheart + qlung + qmuscle + qmammary
 
-    vurine <- qurine * 1
+    vurine <- q_urine * 1
     curine <- urine / vurine
     reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
 
@@ -280,9 +280,9 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
     d/dt(mammary) <- qmammary * (cart - cvmammary) - q_milk * cmammary
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fu + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fu - reabs - curine * qurine
-    d/dt(urineex) <- curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - cl_glomerular_filtration * bw * (cv / bpr) * fu + reabs
+    d/dt(urine)   <- cl_glomerular_filtration * bw * (cv / bpr) * fu - reabs - curine * q_urine
+    d/dt(urineex) <- curine * q_urine
     d/dt(milk)    <- q_milk * cmammary - q_milk * cmilk
     d/dt(milkex)  <- q_milk * cmilk
     d/dt(central) <- venousret - qsum * cart

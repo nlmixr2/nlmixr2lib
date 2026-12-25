@@ -94,7 +94,7 @@ likewise commented.
 | `Dk` kidney:blood | 40 | 40 | Table 3 |
 | `Hair` blood:air | 20.0 | 20.0 | Table 3 |
 | `kel` metabolism (1/h) | 9 | 728 | Table 3 (human = 9 x (70/0.20)^0.75) |
-| `ksi` / `kso` strong binding (1/h) | 0.4 / 0.07 | - | Table 3 (human Vstrong = 0) |
+| `kon_plasma_protein` / `kso` strong binding (1/h) | 0.4 / 0.07 | - | Table 3 (human Vstrong = 0) |
 | `kwi` / `kwo` weak binding (1/h) | 0.2 / 1.0 | 0.2 / 1.0 | Table 3 |
 | `Vweak` / `Vstrong` (mL) | 1.0 / 1.0 | 10.4 / 0 | Table 3 |
 | `Qf2/Qf1`, `Vf2/Vf1` | 0.059, 0.73 | 0.059, 0.73 | Table 3 |

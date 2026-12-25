@@ -140,13 +140,13 @@ tibble::tribble(
 ```{r source-trace-desiretouse}
 tibble::tribble(
   ~Parameter, ~Value, ~Source,
-  "logitbase", "logit(92.5, -1, 101)", "Table S3: Baseline 92.5 VAS units (RSE 0.296%)",
+  "logitrbase", "logit(92.5, -1, 101)", "Table S3: Baseline 92.5 VAS units (RSE 0.296%)",
   "lambda_base", "-12.9", "Table S3: Baseline Box-Cox shape parameter (RSE 4.91%)",
   "lic50", "log(0.0129) ng/mL", "Table S3: IC50 0.0129 ng/mL (RSE 12.3%)",
   "imax", "1 (FIX)", "Table S3: Imax 1.00 (FIXED)",
   "hill", "1 (FIX)", "Supplementary Methods: 'The sigmoidicity parameter, gamma, was fixed to 1'",
   "lthalf_onset", "log(0.330) day", "Table S3: Onset half-life 0.330 day (RSE 18.7%)",
-  "etalogitbase", "0.167^2", "Table S3: IIV Baseline 0.167 (RSE 14.1%, shrinkage 5.76%)",
+  "etalogitrbase", "0.167^2", "Table S3: IIV Baseline 0.167 (RSE 14.1%, shrinkage 5.76%)",
   "etalic50", "9.29^2", "Table S3: IIV IC50 9.29 (RSE 21.7%, shrinkage 42.2%)",
   "etalthalf_onset", "1.91^2", "Table S3: IIV onset half-life 1.91 (RSE 17.6%, shrinkage 33.9%)",
   "addSd", "0.783", "Table S3: RUV 0.783 (RSE 8.45%, shrinkage 5.68%)",
@@ -160,9 +160,9 @@ tibble::tribble(
 ```{r source-trace-cows}
 tibble::tribble(
   ~Parameter, ~Value, ~Source,
-  "probitbase", "-0.887", "Table S4: BASEb.int (RSE 8.67%)",
+  "probitrbase", "-0.887", "Table S4: BASEb.int (RSE 8.67%)",
   "probitbase_low", "-2.11", "Table S4: LBASEb.int (RSE 4.58%)",
-  "lic90", "log(0.109) ng/mL", "Table S4: IC90 0.109 ng/mL (RSE 43.1%)",
+  "lec90", "log(0.109) ng/mL", "Table S4: IC90 0.109 ng/mL (RSE 43.1%)",
   "hill", "1 (FIX)", "Supplementary Methods: 'the sigmoidicity, gamma, was fixed to 1'",
   "addSd", "0.265", "Table S4: SDb.int scaling parameter (RSE 5.66%)",
   "IIV block", "0.454^2, corr 0.0203, 0.0948^2", "Table S4: IIV BASEb.int 0.454, IIV LBASEb.int 0.0948, correlation 0.0203 (RSE 478%)",
@@ -399,7 +399,7 @@ ic50_draw <- exp(est("lic50") + rnorm(n_draw, 0, sd_log(0.304)))
 # stopifnot below re-checks that identity against the typical-value solve on
 # every render, so if the model equation ever changes this fails loudly instead
 # of quietly plotting stale arithmetic.
-vas_curve <- function(cp, base, ic50) base * (1 - cp / (ic50 + cp))
+vas_curve <- function(cp, rbase, ic50) rbase * (1 - cp / (ic50 + cp))
 
 unc <- tibble::tibble(
   CP_BPN_NGML = cp_grid,
@@ -683,7 +683,7 @@ stopifnot(0.675 > 0.636, 0.116 < 0.636, 0.109 < 0.636)
 
 * **The two COWS random effects enter differently.** The Supplementary Methods
   specify "additive IIV on BASEb.int., exponential IIV on LBASEb.int." The
-  model file follows this exactly (`probitbase + etaprobitbase` versus
+  model file follows this exactly (`probitrbase + etaprobitrbase` versus
   `probitbase_low * exp(etaprobitbase_low)`); exponential IIV on a negative
   parameter scales its magnitude while preserving its sign, keeping the lower
   asymptote a lower asymptote.

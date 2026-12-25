@@ -98,7 +98,7 @@ Zou_2022_furmonertinib <- function() {
     # linear form (S * Cp) was retained after an initial Emax attempt
     # yielded extremely large Emax / SC50 (Zou 2022 Discussion paragraph 2).
     lkenz    <- log(0.00304); label("First-order rate constant for enzyme-pool degradation kENZ (1/h)")                       # Zou 2022 Table 2: kENZ = 0.00304 1/h, %RSE 6.56; bootstrap median 0.00311 (0.000952, 0.00560). log(2)/kENZ ~ 228 h, consistent with CYP3A4 half-life estimates in refs [27, 39-41].
-    ls       <- log(0.0111) ; label("Slope of furmonertinib concentration on enzyme production rate S (1/(ng/mL))")           # Zou 2022 Table 2: S = 0.0111, %RSE 18.1; bootstrap median 0.0112 (0.00710, 0.0225). Units 1/(ng/mL) matched to the modelled Cc scale.
+    lslope_enzyme_induction       <- log(0.0111) ; label("Slope of furmonertinib concentration on enzyme production rate S (1/(ng/mL))")           # Zou 2022 Table 2: S = 0.0111, %RSE 18.1; bootstrap median 0.0112 (0.00710, 0.0225). Units 1/(ng/mL) matched to the modelled Cc scale.
 
     # --- Metabolite (AST5902) apparent disposition --------------------------
     # Both Clm and Vcm are apparent; the (F * Fm) product is non-identifiable
@@ -161,7 +161,7 @@ Zou_2022_furmonertinib <- function() {
     q           <- exp(lq)
     vp          <- exp(lvp)
     kenz        <- exp(lkenz)
-    s_ind       <- exp(ls)
+    s_ind       <- exp(lslope_enzyme_induction)
     cl_ast5902  <- exp(lcl_ast5902  + etalcl_ast5902) *
                      (ALP / 77.2) ^ e_alp_cl_ast5902 *
                      (WT  / 65)   ^ e_wt_cl_ast5902

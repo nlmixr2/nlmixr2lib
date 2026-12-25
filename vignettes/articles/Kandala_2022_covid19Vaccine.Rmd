@@ -97,7 +97,7 @@ files. They are collected here for review.
 
 | Model | Parameter | Value | 95% CI | Source |
 |---|---|---|---|---|
-| RM | `vlmax` | 4.86 | [4.13, 5.60] | Table 2 |
+| RM | `log10_viral_load_max` | 4.86 | [4.13, 5.60] | Table 2 |
 | RM | `hill` (g) | 4.14 | [2.83, 5.45] | Table 2 |
 | RM | `it50` (BAL/lung) | 5.84 | [5.21, 6.47] | Table 2 |
 | RM | `it50_nasal` | 8.32 | [7.11, 9.53] | Table 2 |
@@ -201,12 +201,12 @@ geometric mean of VLmin and VLmax." That is an exact property of Equation 1 at
 `suppr = 0.5`, and it is the tightest possible check on the RM structural block.
 
 ```{r rm-geomean}
-vlmax <- 4.86; vlmin <- 1.6
+log10_viral_load_max <- 4.86; vlmin <- 1.6
 it50_bal <- 5.84; it50_nasal <- 8.32
 
 vl_at_it50_bal   <- solve_rm(tv_rm, it50_bal,   nasal = 0L)$log10_viral_load
 vl_at_it50_nasal <- solve_rm(tv_rm, it50_nasal, nasal = 1L)$log10_viral_load
-geomean          <- sqrt(vlmax * vlmin)
+geomean          <- sqrt(log10_viral_load_max * vlmin)
 
 # Deterministic arithmetic: a tight bound is correct and is the point.
 stopifnot(
@@ -216,7 +216,7 @@ stopifnot(
 
 # Limits: zero titre gives VLmax; a saturating titre drives VL toward VLmin.
 stopifnot(
-  abs(solve_rm(tv_rm, 0,  0L)$log10_viral_load - vlmax) < 1e-6,
+  abs(solve_rm(tv_rm, 0,  0L)$log10_viral_load - log10_viral_load_max) < 1e-6,
   solve_rm(tv_rm, 30, 0L)$log10_viral_load < vlmin + 0.01
 )
 

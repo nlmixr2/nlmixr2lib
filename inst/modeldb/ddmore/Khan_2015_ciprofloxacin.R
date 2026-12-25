@@ -141,7 +141,7 @@ Khan_2015_ciprofloxacin <- function() {
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
     lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
     lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
-    ltr50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
+    lratio50_ec50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 
     # Model-time gate: active -> NC transition switches off after tmtime
     # hours (NONMEM's MTIME(2) mechanism translated to a step on `t`).
@@ -170,7 +170,7 @@ Khan_2015_ciprofloxacin <- function() {
     ksnc_max   <- exp(lksnc_max)
     knc_factor <- exp(lknc_factor)
     gam_nc     <- exp(lgam_nc)
-    tr50       <- exp(ltr50)
+    ratio50_ec50       <- exp(lratio50_ec50)
     tmtime     <- exp(ltmtime)
 
     # Strain-specific EC50 cascade (mg/L). The seven CONMED_STR_CC codes are
@@ -197,9 +197,9 @@ Khan_2015_ciprofloxacin <- function() {
     # via a Hill curve in fold-EC50 with exponent gam_nc and half-max
     # at fold-ratio tr50.
     ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^gam_nc /
-              ((CONMED_CAB_CC / ec50 )^gam_nc + tr50^gam_nc + 1e-30)
+              ((CONMED_CAB_CC / ec50 )^gam_nc + ratio50_ec50^gam_nc + 1e-30)
     ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^gam_nc /
-              ((CONMED_CAB_CC / ec502)^gam_nc + tr50^gam_nc + 1e-30)
+              ((CONMED_CAB_CC / ec502)^gam_nc + ratio50_ec50^gam_nc + 1e-30)
 
     # NC -> active transition rates: fast when drug is gone, asymptote
     # to 0 when CONMED_CAB_CC >> EC50. The .mod adds 1e-10 to the denominator to
