@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Baverel 2018 durvalumab time-invariant, empirical and albumin/tumour-size semimechanistic time-varying clearance models ([doi:10.1002/cpt.982](https://doi.org/10.1002/cpt.982)) -- adults with advanced solid tumors.
+- Add Burmanczuk 2017 amoxicillin and penicillin G procaine ([doi:10.1515/jvetres-2017-0005](https://doi.org/10.1515/jvetres-2017-0005)) -- lactating Polish Black-White dairy cows with clinical mastitis (intramammary milk withdrawal).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
