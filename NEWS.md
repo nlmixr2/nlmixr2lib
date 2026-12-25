@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Palmer 2014 anakinra QSP ([doi:10.1038/psp.2014.16](https://doi.org/10.1038/psp.2014.16)) -- adults with type 2 diabetes mellitus (IL-1beta/IL-1Ra beta-cell turnover, insulin secretion, proinsulin/insulin ratio, and 12-transit HbA1c model).
+- Add Le 2014 vancomycin ([doi:10.1097/FTD.0000000000000039](https://doi.org/10.1097/FTD.0000000000000039)) -- hospitalized children aged 3 months to 21 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
