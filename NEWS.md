@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2021 avapritinib (Ayvakit, NDA 212608 /S-006 and /S-007) population PK (`FDA_2021_avapritinib`), grade >= 3 TEAE Gompertz TTE (`FDA_2021_avapritinib_teae`), and morphologic time-to-response piecewise-Gompertz TTE (`FDA_2021_avapritinib_mttr`) models -- healthy adult volunteers and adults with GIST or systemic mastocytosis (registers `TUMTP_SM`, `TUMTP_SM_AHN`, `TUMTP_MAST_CELL_LEUK`, `STUDY_BLU285_0105`, `STUDY_BLU285_2101_2202`, `STUDY_BLU285_1101`, and `prob_morphologic_response`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

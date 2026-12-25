@@ -6829,6 +6829,13 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
+### prob_morphologic_response (**canonical cumulative morphologic-response probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a patient with systemic mastocytosis achieves a morphologic response by time `t`, computed as `1 - exp(-cumhaz)` from a parametric time-to-event hazard model for morphological time to response (mTTR) in the pure pathologic response-evaluable (PPRE) population.
+- **Source aliases:** `mTTR` cumulative probability -- FDA NDA 212608 /S-006, /S-007 Clinical Pharmacology Review Section 4.2.2.2-4.2.2.3 (Table 15, Figures 34-36).
+- **Example models:** `FDA_2021_avapritinib_mttr.R` (founding example; delayed-onset Hill-modulated piecewise-Gompertz hazard model driven by daily average avapritinib plasma concentration `CAV` and mast cell leukemia subtype `TUMTP_MAST_CELL_LEUK`).
+- **Notes:** A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>` family. Distinct from overall response rate (`prob_orr`), as morphologic response evaluates pathologic / morphologic disease reduction (bone marrow mast cell and organ-damage criteria) in systemic mastocytosis.
+
 ## Placebo kinetic-system compartments
 
 A recurring device in placebo-controlled PD modelling is to give the placebo response its own *hypothetical* kinetic system: a dimensionless dummy dose is administered at each dosing time into a depot, transferred at an onset rate constant into a second state, and lost from that state at an offset rate constant. The contents of the second state are the driver of the placebo term of the effect model. The pair below names those two states. They are amounts of a dimensionless dummy dose, not concentrations of anything measurable, so `compartmentData` records them with `specimen = "not applicable"`. Distinct from the MBMA `<endpoint>_placebo` arms above, which are *output* states holding a clinical endpoint in its own units; and distinct from a K-PD `depot_kpd`, which holds an amount of real administered drug.
