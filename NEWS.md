@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Scotcher 2020b creatinine-drug interaction comparator model (Nakada 2018 adaptation with 11 renal-transporter inhibitors; [doi:10.1002/psp4.12508](https://doi.org/10.1002/psp4.12508)) -- healthy adults.
+- Add Coletti 2020 prostate cancer immunotherapy QSP ([doi:10.1038/s41598-020-65590-0](https://doi.org/10.1038/s41598-020-65590-0)) -- prostate-specific Pten-/- mice treated with combinations of castration, dendritic-cell vaccine, anti-IL-2, anti-Treg, NK cell infusion, immune checkpoint blockade, and cabozantinib.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
