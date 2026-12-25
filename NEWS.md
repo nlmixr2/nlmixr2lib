@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dolder 2017 amphetamine PK after D-amphetamine and lisdexamfetamine ([doi:10.3389/fphar.2017.00617](https://doi.org/10.3389/fphar.2017.00617)) -- healthy adults in an equimolar single-dose crossover.
+- Add Papich 2017 ciprofloxacin ([doi:10.1111/jvim.14788](https://doi.org/10.1111/jvim.14788)) -- clinical canine patients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
