@@ -10898,6 +10898,8 @@ navbar:
         href: articles/Munir_2021_vancomycin.html
       - text: "Vancomycin (Nielsen 2011)"
         href: articles/Nielsen_2011_antibacterial_efficacy.html
+      - text: "Vancomycin (Padari 2016)"
+        href: articles/Padari_2016_vancomycin.html
       - text: "Vancomycin (Parasuraman 2021)"
         href: articles/Parasuraman_2021_vancomycin.html
       - text: "Vancomycin (Polaskova 2024)"
@@ -13845,6 +13847,7 @@ articles:
   - articles/Ozbey_2021_pazopanib
   - articles/Ozdin_2025_dexamethasone
   - articles/Padari_2012_meropenem
+  - articles/Padari_2016_vancomycin
   - articles/Padari_2018_penicillin_G
   - articles/Padavia_2024_paracetamol
   - articles/Padoin_1998_cephalexin_rat
