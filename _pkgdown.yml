@@ -3954,6 +3954,10 @@ navbar:
         href: articles/Yamada_2026_favipiravir.html
       - text: "Fazpilodemab (Yoshida 2024)"
         href: articles/Yoshida_2024_fazpilodemab.html
+      - text: "Fdg pediatric (Khamwan 2016)"
+        href: articles/Khamwan_2016_fdg.html
+      - text: "Fdg premature (Khamwan 2016)"
+        href: articles/Khamwan_2016_fdg.html
       - text: "Febuxostat (Chen 2024)"
         href: articles/Chen_2024_febuxostat.html
       - text: "Febuxostat (Hirai 2016)"
@@ -13022,6 +13026,7 @@ articles:
   - articles/Keunecke_2020_regorafenib
   - articles/Keutzer_2020_rifampicin
   - articles/Khalil_2020_tapentadol
+  - articles/Khamwan_2016_fdg
   - articles/KhanAsa_2020_voriconazole
   - articles/Khan_2015_ciprofloxacin
   - articles/Khaowroongrueng_2024_sufentanil
