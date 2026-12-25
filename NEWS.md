@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2015 amphetamine extended-release oral suspension (Dyanavel XR, NDA 208147) population PK models -- sponsor joint d-/l-amphetamine model (`FDA_2015_amphetamine_sponsor`) and FDA reviewer independent d- and l-amphetamine models (`FDA_2015_amphetamine_reviewer_d`, `FDA_2015_amphetamine_reviewer_l`) in healthy adults and children aged 6-12 years with ADHD.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

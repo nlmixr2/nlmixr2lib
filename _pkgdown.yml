@@ -496,6 +496,12 @@ navbar:
         href: articles/Wang_2024_amphenmulin.html
       - text: "Amphenmulin pkpd index (Wang 2024)"
         href: articles/Wang_2024_amphenmulin.html
+      - text: "Amphetamine reviewer d (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
+      - text: "Amphetamine reviewer l (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
+      - text: "Amphetamine sponsor (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
       - text: "AmphotericinB deoxycholate (Le 2019)"
         href: articles/Le_2019_amphotericinB_deoxycholate.html
       - text: "AmphotericinB deoxycholate (Stott 2018)"
@@ -12349,6 +12355,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2015_amphetamine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
