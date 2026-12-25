@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
+- Add FDA 2017 (BLA 125118 SUPPL-211) abatacept population PK (`FDA_2017_abatacept`) and Month-4 JIAACR30/50/70/100 proportional-odds exposure-response (`FDA_2017_abatacept_jiaacr`) models -- pooled adults with rheumatoid arthritis and pediatric patients aged 6-17 years with polyarticular juvenile idiopathic arthritis (documents the `prob_jiaacr30`, `prob_jiaacr50`, `prob_jiaacr70`, and `prob_jiaacr100` outputs).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

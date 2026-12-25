@@ -94,10 +94,8 @@ navbar:
         href: articles/Zhao_2012_abacavir.html
       - text: "Abacavir (Zhao 2013)"
         href: articles/Zhao_2013_abacavir.html
-      - text: "Abacavir (vanderLaan 2021)"
-        href: articles/vanderLaan_2021_lamivudine_abacavir.html
-      - text: "Abatacept (Balevic 2024)"
-        href: articles/Balevic_2024_abatacept.html
+      - text: "Abatacept (FDA 2017)"
+        href: articles/FDA_2017_abatacept.html
       - text: "Abatacept (Gandhi 2021)"
         href: articles/Gandhi_2021_abatacept.html
       - text: "Abatacept (Li 2019)"
@@ -108,8 +106,8 @@ navbar:
         href: articles/Takahashi_2023_abatacept.html
       - text: "Abatacept (Zhong 2026)"
         href: articles/Zhong_2026_abatacept.html
-      - text: "Abemaciclib (Chigutsa 2020)"
-        href: articles/Chigutsa_2020_abemaciclib.html
+      - text: "Abatacept jiaacr (FDA 2017)"
+        href: articles/FDA_2017_abatacept.html
       - text: "Abemaciclib (Chigutsa 2026)"
         href: articles/Chigutsa_2026_abemaciclib.html
       - text: "Abemaciclib (Tate 2018)"
@@ -15353,7 +15351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2017_peginterferonAlfa2a
+  - articles/FDA_2017_abatacept
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
