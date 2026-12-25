@@ -6341,6 +6341,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212.R` (0, 3.125, 12.5, 25, 37.5, 50, 200), `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299.R` (0, 25, 100), `JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434.R` (0, 200).
 - **Notes:** Member of the `DOSE_<DRUG>_MGKGD` family. In the founding models the ceftriaxone dose does not enter an equation: Jimenez-Toro 2020 fitted an independent ampicillin dose-response curve at each fixed ceftriaxone dose, so the covariate is matched exactly against the tested levels and an untested level returns NaN rather than an interpolated curve. The dose is a continuous quantity; a later model that lets it enter an equation can use the same name as a continuous covariate.
 
+### DOSE_VANCOMYCIN_MGKGD (**canonical for the total daily vancomycin dose of a treatment group, in mg/kg/day**)
+- **Description:** The total daily vancomycin dose of the animal's treatment group, normalised to body weight, in mg/kg/day, summed over all administrations in the day; 0 for untreated controls. Per-subject (per-group) covariate, constant over the 24 h treatment period.
+- **Units:** mg/kg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the daily dose is the exposure metric of a dose-response model with no PK layer. It enters through the Hill sigmoid equation `E = Emax * Dose^N / (ED50^N + Dose^N)` (Kim 2020 Methods and Table 3).
+- **Source aliases:**
+  - `Dose` / `Vancomycin 24 h total dose (mg/kg)` -- Kim 2020 Equation 1 and Figure 2 x-axis. Same orientation and units, no value transformation.
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R`, `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R` (25, 50, 100, 200 and 400 mg/kg/day given subcutaneously every 6 h for 24 h in neutropenic ICR mice).
+- **Notes:** Auto-approved member of the `DOSE_<DRUG>_<UNITS>` family (siblings `DOSE_AMPICILLIN_MGKGD`, `DOSE_CEFTRIAXONE_MGKGD`, `DOSE_ZORIFERTINIB_MGKGD`). Carried as a covariate because the dose-response models consume no dose events; the 24 h effect is a function of the total daily dose at the every-6-h subcutaneous schedule under which the curves were fitted.
+
 ### DOSE_VPA_MGD (**canonical for total daily valproic acid dose**)
 - **Description:** Patient's own total daily dose of valproic acid (mg), summed across the 1-3 daily administrations and NOT normalised by body weight. Per-dose-record covariate; constant within an inter-dose interval and updated when the prescriber alters the daily dose.
 - **Units:** mg/d
@@ -24044,6 +24055,61 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:** `formulation`, `treatment` (the crossover treatment-arm column of a 2-treatment bioequivalence dataset; `FORM_CLO_GENERIC = as.integer(treatment == "test")`).
 - **Example models:** `Pejcic_2024_clopidogrel.R` (selects between the fixed reference `F = 1` and the estimated study-specific generic relative bioavailability `Fgen_st1 = 1.08` / `Fgen_st2 = 0.960`; `frel <- exp(lfdepot) * (1 - FORM_CLO_GENERIC) + exp(lfgenTv) * FORM_CLO_GENERIC`).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Time-varying within subject in a crossover design -- each subject receives both products, one per period -- so it must be set per dose record and is naturally paired with `OCC`. Distinct from `FORM_TABLET` / `FORM_CAPSULE`, which contrast dosage forms; here both arms are the same dosage form and the covariate identifies the manufacturer's product. Register a sibling `FORM_<drug>_GENERIC` canonical for other generic-vs-reference bioequivalence extractions rather than reusing this drug-specific entry.
+
+### FORM_VANCOMYCIN_GENERICA (**canonical for Korean generic vancomycin product A treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the treatment arm administered blinded Korean generic vancomycin product A (90.7% vancomycin factor B, 9.3% total impurities; Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. One of five mutually exclusive binary indicators with `FORM_VANCOMYCIN_GENERICB`, `FORM_VANCOMYCIN_GENERICC`, `FORM_VANCOMYCIN_GENERICD` and `FORM_VANCOMYCIN_GENERICE`; all five = 0 selects the innovator reference product Vancocin CP (94.5% vancomycin factor B).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*` indicators are 0).
+- **Source aliases:**
+  - `Generic A` -- Kim 2020 Tables 1-3 and Figures 1-2 (the five tested Korean commercial generics are named in Methods but blinded as Generics A-E in all results).
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R` (returns NaN because Generic A yielded invalid Hill parameters, IVP, in Table 3), `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R`.
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family (same multi-arm mutually exclusive indicator pattern as `FORM_PACLITAXEL_SOLUTION` / `FORM_PACLITAXEL_NANOPARTICLE` / `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL` and generic-vs-innovator contrast as `FORM_CLO_GENERIC`). Selects the independently fitted Table 3 Hill curve for Generic A.
+
+### FORM_VANCOMYCIN_GENERICB (**canonical for Korean generic vancomycin product B treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the treatment arm administered blinded Korean generic vancomycin product B (90.3% vancomycin factor B, 9.7% total impurities; Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. Mutually exclusive with the other four `FORM_VANCOMYCIN_GENERIC*` indicators; all five = 0 selects innovator Vancocin CP.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*` indicators are 0).
+- **Source aliases:**
+  - `Generic B` -- Kim 2020 Tables 1-3 and Figures 1-2.
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R`, `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R`.
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Selects the independently fitted Table 3 Hill curve for Generic B.
+
+### FORM_VANCOMYCIN_GENERICC (**canonical for Korean generic vancomycin product C treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the treatment arm administered blinded Korean generic vancomycin product C (92.2% vancomycin factor B, 7.8% total impurities; Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. Mutually exclusive with the other four `FORM_VANCOMYCIN_GENERIC*` indicators; all five = 0 selects innovator Vancocin CP.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*` indicators are 0).
+- **Source aliases:**
+  - `Generic C` -- Kim 2020 Tables 1-3 and Figures 1-2.
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R`, `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R`.
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Selects the independently fitted Table 3 Hill curve for Generic C.
+
+### FORM_VANCOMYCIN_GENERICD (**canonical for Korean generic vancomycin product D treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the treatment arm administered blinded Korean generic vancomycin product D (93.8% vancomycin factor B, 6.2% total impurities; Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. Mutually exclusive with the other four `FORM_VANCOMYCIN_GENERIC*` indicators; all five = 0 selects innovator Vancocin CP.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*` indicators are 0).
+- **Source aliases:**
+  - `Generic D` -- Kim 2020 Tables 1-3 and Figures 1-2.
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R`, `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R`.
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Selects the independently fitted Table 3 Hill curve for Generic D.
+
+### FORM_VANCOMYCIN_GENERICE (**canonical for Korean generic vancomycin product E treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the treatment arm administered blinded Korean generic vancomycin product E (92.9% vancomycin factor B, 7.1% total impurities; Kim 2020 Table 1); 0 = another product arm. Per-subject, time-fixed. Mutually exclusive with the other four `FORM_VANCOMYCIN_GENERIC*` indicators; all five = 0 selects innovator Vancocin CP.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another product arm; innovator Vancocin CP when all five `FORM_VANCOMYCIN_GENERIC*` indicators are 0).
+- **Source aliases:**
+  - `Generic E` -- Kim 2020 Tables 1-3 and Figures 1-2.
+- **Example models:** `Kim_2020_vancomycin_atcc29213_low_mouse.R`, `Kim_2020_vancomycin_atcc29213_high_mouse.R`, `Kim_2020_vancomycin_mu3_low_mouse.R`, `Kim_2020_vancomycin_mu3_high_mouse.R` (returns NaN because Generic E yielded invalid Hill parameters, IVP, in Table 3).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Selects the independently fitted Table 3 Hill curve for Generic E.
 
 ### FORM_SARSCOV2IGG_HYPERIMMUNE (**canonical for the hyperimmune anti-SARS-CoV-2 globulin vs convalescent plasma product indicator**)
 - **Description:** 1 = the anti-SARS-CoV-2 antibodies were given as a hyperimmune globulin (COVIg: an IgG concentrate fractionated from pooled plasma of at least 1000 donors, including convalescent donations); 0 = they were given as single-donor convalescent plasma (ConvP). Both are intravenous polyclonal products and the modelled analyte is the same (serum anti-spike IgG, as a CLIA binding-antibody titre), so the indicator distinguishes two product types rather than two routes or analytes.
