@@ -7852,10 +7852,14 @@ navbar:
         href: articles/Helfer_2026_pentobarbital.html
       - text: "Pentobarbital (Ketharanathan 2023)"
         href: articles/Ketharanathan_2023_pentobarbital.html
+      - text: "Perampanel (FDA 2012)"
+        href: articles/FDA_2012_perampanel.html
       - text: "Perampanel (Silva 2023)"
         href: articles/Silva_2023_perampanel.html
       - text: "Perampanel (Yu 2025)"
         href: articles/Yu_2025_perampanel.html
+      - text: "Perampanel lsr28 (FDA 2012)"
+        href: articles/FDA_2012_perampanel.html
       - text: "Perindopril pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "PermeabilityLimited pbpk (Gaohua 2023)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2012_perampanel
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
