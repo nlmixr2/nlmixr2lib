@@ -6796,8 +6796,14 @@ navbar:
         href: articles/Sidamo_2022_fluoroquinolones_mdr_tb.html
       - text: "Moxifloxacin (Willmann 2019)"
         href: articles/Willmann_2019_moxifloxacin.html
+      - text: "Moxifloxacin dog (Dubois 2016)"
+        href: articles/Dubois_2016_qtc_interspecies.html
+      - text: "Moxifloxacin human (Dubois 2016)"
+        href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Moxifloxacin human fromRabbit pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
+      - text: "Moxifloxacin monkey (Dubois 2016)"
+        href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Moxifloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Moxifloxacin rabbit pbpk (Karakitsios 2024)"
@@ -6884,6 +6890,10 @@ navbar:
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "NAcetylglutamine rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "NCE05 human (Dubois 2016)"
+        href: articles/Dubois_2016_qtc_interspecies.html
+      - text: "NCE05 monkey (Dubois 2016)"
+        href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Nab paclitaxel (Chen 2014)"
         href: articles/Chen_2014_nab_paclitaxel.html
       - text: "Nadroparin (Chen 2024)"
@@ -12298,6 +12308,7 @@ articles:
   - articles/Du_2026_cendakimab
   - articles/Dua_2015_tmdd_tutorial
   - articles/Duan_2024_linezolid
+  - articles/Dubois_2016_qtc_interspecies
   - articles/Dudkowski_2017_alogliptin
   - articles/Duffull_2025_tmdd_model_instability
   - articles/Duflot_2022_morphine
