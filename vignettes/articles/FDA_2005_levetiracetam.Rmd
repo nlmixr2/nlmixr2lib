@@ -1,0 +1,465 @@
+---
+title: "Levetiracetam pediatric PK and seizure concentration-response (FDA 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam pediatric PK and seizure concentration-response (FDA 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Clinical Pharmacology and Biopharmaceutics Review of the pediatric
+supplement to NDA 21-035 / NDA 21-505 (Keppra tablets and oral solution, UCB
+Pharma; reviewers Kofi A. Kumi and Leslie Kenna, signed 2005-06-01, supplement
+approved 2005-06-21) prints three models whose estimates can be run:
+
+1. `FDA_2005_levetiracetam` -- the **sponsor's** population PK model (UCB
+   report N01139) for levetiracetam in children and adolescents with epilepsy,
+   final estimates in review Table 7:6. The sponsor's modellers published the
+   same analysis as Toublanc et al. 2008 (228 children, five trials, the same
+   covariates).
+2. `FDA_2005_levetiracetam_seizure_pediatric` -- the **FDA pharmacometric
+   reviewer's** linear mixed-effects model of the percent change in partial
+   seizures against the observed trough concentration in pediatric study N159.
+3. `FDA_2005_levetiracetam_seizure_adult` -- the same reviewer model refitted
+   to the adult phase III studies, used to show that the concentration-response
+   slope is similar in adults and children.
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2005_levetiracetam"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("FDA_2005_levetiracetam"))$description`
+* Description (pediatric C-R): `r rxode2::rxode(readModelDb("FDA_2005_levetiracetam_seizure_pediatric"))$description`
+* Description (adult C-R): `r rxode2::rxode(readModelDb("FDA_2005_levetiracetam_seizure_adult"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021035s040,%20021505s007_levetiracetam_Keppra-ClinPharmRev.pdf>
+* Publication of the sponsor's analysis: Toublanc N et al., Clin Pharmacokinet 2008;47(5):333-341, <https://doi.org/10.2165/00003088-200847050-00004>
+
+Other levetiracetam models in the library describe different data:
+`Wang_2012_levetiracetam` (Chinese children), `Shin_2017_levetiracetam`,
+`Silva_2020_levetiracetam`, `Johnson_2025_levetiracetam`,
+`Damnjanovic_2023_levetiracetam`, `BilbaoMeseguer_2021_levetiracetam` (ICU
+adults), `Majid_2016_levetiracetam` and `Schoemaker_2018_levetiracetam`. None of
+them is this sponsor analysis.
+
+# Population
+
+**PK model.** 228 children and adolescents with epilepsy (mostly partial-onset
+seizures) aged 1 month to 18 years and weighing 6-101 kg (mean age 9.56 +/-
+3.67 years, mean weight 35.2 +/- 17.3 kg, mean BSA 1.12 +/- 0.36 m^2), pooled
+from five UCB studies: N151 (exploratory PK, 6-12 years), N159 (pivotal
+efficacy, 4-16 years), N01010 (multiple-dose PK, 4-12 years), N01052
+(single-dose PK, 1 month-4 years, oral solution) and N157 (follow-up). Doses
+were 10-60 mg/kg/day in two divided doses as tablets or oral solution, as
+adjunctive therapy to other antiepileptic drugs (AEDs). The review does not give
+sex or race proportions.
+
+**Concentration-response models.** Pediatric: study N159, 198 patients aged
+4-16 years (101 levetiracetam, 97 placebo), titrated every 2 weeks from 20 to
+40 to 60 mg/kg/day. Adult: studies N051, N132, N138 and N052, 1022 patients aged
+16-72 years (671 levetiracetam, 351 placebo) on 500-2000 mg b.i.d. In both, a
+trough concentration and the seizure record for the preceding period were
+collected at every visit.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption and elimination, log-transformed data, first-order method | -- | Review p. 85 (PDF p. 63), 'Data Analysis' and 'Pharmacokinetic Results' |
+| `lka`: KA at 10 years | 1.46 1/h | Table 7:6 (PDF p. 75) |
+| `e_age_ka`: KA = theta_KA * (AGE/10)^theta | 0.270 | Table 7:6 |
+| `lcl`: CL/F at 30 kg, DOSE 500, CLCR 100, no inducer | 2.17 L/h | Table 7:6 |
+| `e_wt_cl`: (BW/30)^theta | 0.640 | Table 7:6 |
+| `e_eiaed_cl`: factor when AEDC = 2 or 4 | 1.22 | Table 7:6 and footnote |
+| `e_dose_cl`: (DOSE/500)^theta | 0.0443 | Table 7:6 |
+| `e_crcl_cl`: (CLCR/100)^theta | 0.111 | Table 7:6 |
+| `lvc`: V/F at 30 kg | 21.5 L | Table 7:6 (the text equation on PDF p. 63 misprints 2.15) |
+| `e_wt_vc`: (BW/30)^theta | 0.901 | Table 7:6 |
+| `etalka` | 100% -> 1.00 | Table 7:6, footnote (b): %CV = sqrt(variance) x 100 |
+| `etalcl` | 19.0% -> 0.0361 | Table 7:6 |
+| `etalvc` | 19.1% -> 0.036481 | Table 7:6 |
+| `etaiov_lka` (by OCC) | 112% -> 1.2544 | Table 7:6 |
+| `expSd` (additive on log scale) | 0.305 | Table 7:6 'Residual variability 30.5%' |
+| C-R structure: % change = slope x concentration, no intercept | -- | Reviewer's Analysis, Methods 'MODELS' and 'MODEL SELECTION' (PDF p. 19) |
+| `slope` pediatric | -2.0 %/(ug/mL) | PDF p. 11 'slope = -2.0 in pediatric patients' |
+| `slope` adult | -1.7 %/(ug/mL) | PDF p. 11 'slope = -1.7 in adult patients' |
+| `etaslope`, `addSd` (C-R) | not reported, fixed 0 | -- |
+| Validation targets | V/F, CL/F and t1/2 by weight group; simulated steady-state Cmin, Cmax, AUCtau | 'Population Estimates of CL/F, V/F and T1/2' (PDF p. 64); Table 7:12 (PDF p. 76) |
+
+# PK model
+
+```{r pk-model}
+mod_pk <- readModelDb("FDA_2005_levetiracetam")
+mod_pk_typ <- rxode2::zeroRe(rxode2::rxode(mod_pk))
+```
+
+## Population estimates by weight group (review PDF p. 64)
+
+The review tabulates typical V/F, CL/F and half-life at six median body
+weights. V/F depends only on body weight, so it is an exact check of
+`lvc` and `e_wt_vc`. The CL/F column also depends on the group's median dose and
+CLCR, which the review does not print, so the model cannot reproduce it alone;
+the ratio of the two CL/F columns checks the inducer factor, and the half-life
+columns check the V/F values against the review's own CL/F.
+
+```{r pop-estimates}
+pop_tab <- data.frame(
+  WT = c(19.0, 24.5, 31.4, 37.3, 46.5, 67.8),
+  cl_no = c(1.55, 1.86, 2.23, 2.55, 3.03, 3.95),
+  cl_ind = c(1.89, 2.27, 2.73, 3.11, 3.69, 4.82),
+  vc_pub = c(14.2, 17.9, 22.4, 26.2, 31.9, 44.8),
+  thalf_no = c(6.36, 6.66, 6.95, 7.11, 7.31, 7.86),
+  thalf_ind = c(5.22, 5.46, 5.70, 5.83, 5.99, 6.44)
+)
+pop_chk <- pop_tab |>
+  mutate(
+    vc_model = 21.5 * (WT / 30)^0.901,
+    inducer_ratio = cl_ind / cl_no,
+    thalf_no_model = log(2) * vc_model / cl_no,
+    thalf_ind_model = log(2) * vc_model / cl_ind
+  )
+pop_chk |>
+  dplyr::select(WT, vc_pub, vc_model, inducer_ratio, thalf_no, thalf_no_model, thalf_ind, thalf_ind_model) |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "V/F review (L)" = vc_pub,
+    "V/F model (L)" = vc_model,
+    "CL/F inducer / no inducer" = inducer_ratio,
+    "t1/2 no inducer, review (h)" = thalf_no,
+    "t1/2 no inducer, model V (h)" = thalf_no_model,
+    "t1/2 inducer, review (h)" = thalf_ind,
+    "t1/2 inducer, model V (h)" = thalf_ind_model
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  max(abs(pop_chk$vc_model - pop_chk$vc_pub)) < 0.06,
+  max(abs(pop_chk$inducer_ratio - 1.22)) < 0.01,
+  max(abs(pop_chk$thalf_no_model - pop_chk$thalf_no)) < 0.03,
+  max(abs(pop_chk$thalf_ind_model - pop_chk$thalf_ind)) < 0.03
+)
+```
+
+## Replication of the review's dosing simulations (Table 7:12)
+
+Table 7:12 lists typical-value steady-state Cmin, Cmax and AUCtau for b.i.d.
+regimens by weight, age and dose per intake, with and without an inducing AED.
+The simulations need a CLCR value per row that the review does not print. For
+each row without an inducer, the CLCR that makes the model's CL/F equal to
+dose / AUCtau is back-solved here from the model's own equation; the implied
+values rise smoothly with body weight. With CL/F fixed that way, the no-inducer
+Cmin and Cmax test V/F and KA (body weight and age), and the inducer columns
+test the factor 1.22 independently.
+
+```{r t712-rows}
+t712 <- data.frame(
+  row = c("100 kg, 20 y, 500 mg", "75 kg, 20 y, 500 mg", "70 kg, 20 y, 500 mg",
+          "50 kg, 14 y, 500 mg", "50 kg, 14 y, 250 mg", "40 kg, 12 y, 500 mg",
+          "40 kg, 12 y, 250 mg", "25 kg, 8 y, 250 mg", "25 kg, 8 y, 187.5 mg",
+          "20 kg, 6 y, 250 mg", "20 kg, 6 y, 200 mg", "12.5 kg, 2 y, 125 mg",
+          "12.5 kg, 2 y, 93.75 mg"),
+  WT = c(100, 75, 70, 50, 50, 40, 40, 25, 25, 20, 20, 12.5, 12.5),
+  AGE = c(20, 20, 20, 14, 14, 12, 12, 8, 8, 6, 6, 2, 2),
+  dose = c(500, 500, 500, 500, 250, 500, 250, 250, 187.5, 250, 200, 125, 93.75),
+  cmin_no = c(5.38, 6.41, 6.68, 8.24, 4.32, 9.47, 4.97, 6.64, 5.09, 7.66, 6.23, 5.55, 4.25),
+  cmax_no = c(11.5, 14.4, 15.1, 19.4, 9.9, 23.0, 11.8, 16.7, 12.6, 19.7, 15.9, 14.0, 10.6),
+  auc_no = c(101.7, 124.6, 130.8, 166.2, 85.7, 195.0, 100.6, 140.6, 106.8, 165.2, 133.5, 119.9, 91.1),
+  cmin_ind = c(3.95, 4.68, 4.87, 5.95, 3.13, 6.80, 3.59, 4.74, 3.64, 5.44, 4.43, 3.94, 3.02),
+  cmax_ind = c(10.0, 12.6, 13.2, 17.0, 8.7, 20.2, 10.3, 14.7, 11.1, 17.3, 13.9, 12.2, 9.3),
+  auc_ind = c(83.4, 102.2, 107.2, 136.2, 70.2, 159.9, 82.4, 115.3, 87.6, 135.4, 109.4, 98.3, 74.7)
+)
+# CLCR implied by the review's AUCtau without inducer (model equation solved for CLCR)
+t712 <- t712 |>
+  mutate(
+    cl_target = dose / auc_no,
+    CRCL = 100 * (cl_target / (2.17 * (WT / 30)^0.640 * (dose / 500)^0.0443))^(1 / 0.111)
+  )
+t712 |>
+  dplyr::select(row, CRCL) |>
+  dplyr::rename("Table 7:12 row" = row, "Implied CLCR (mL/min)" = CRCL) |>
+  knitr::kable(digits = 1)
+```
+
+```{r t712-sim}
+tau <- 12
+n_dose <- 20
+t_last <- (n_dose - 1) * tau
+make_events <- function(d, idx, inducer) {
+  dose_rows <- data.frame(id = idx, time = seq(0, by = tau, length.out = n_dose),
+                          evid = 1, amt = d$dose, cmt = "depot")
+  obs_rows <- data.frame(id = idx, time = t_last + seq(0, tau, by = 0.1),
+                         evid = 0, amt = 0, cmt = "central")
+  # rxode2 needs a second OCC level in the table to set up the occasion
+  # random effect, even with zeroRe(); this record after the observation
+  # window carries it and changes nothing before it.
+  occ2_row <- data.frame(id = idx, time = t_last + tau + 1, evid = 2, amt = 0, cmt = "central")
+  dplyr::bind_rows(dose_rows, obs_rows, occ2_row) |>
+    mutate(WT = d$WT, AGE = d$AGE, DOSE_LEV_MG = d$dose, CRCL = d$CRCL,
+           CONMED_EIAED = inducer, OCC = ifelse(evid == 2, 2L, 1L), treatment = d$row) |>
+    arrange(id, time, desc(evid))
+}
+ev_t712 <- dplyr::bind_rows(
+  lapply(seq_len(nrow(t712)), function(i) make_events(t712[i, ], i, 0L)),
+  lapply(seq_len(nrow(t712)), function(i) make_events(t712[i, ], 100L + i, 1L))
+)
+sim_t712 <- rxode2::rxSolve(mod_pk_typ, ev_t712, keep = c("treatment", "CONMED_EIAED"),
+                            returnType = "data.frame")
+```
+
+Steady-state NCA over the last dosing interval with PKNCA:
+
+```{r t712-nca}
+conc_t712 <- sim_t712 |>
+  # the OCC = 2 placeholder record after the interval also returns a Cc
+  dplyr::filter(!is.na(Cc), time <= t_last + tau) |>
+  mutate(time_ss = time - t_last, group = paste(treatment, CONMED_EIAED)) |>
+  dplyr::select(id, time_ss, Cc, group)
+dose_t712 <- ev_t712 |>
+  dplyr::filter(evid == 1, time == t_last) |>
+  mutate(time_ss = 0, group = paste(treatment, CONMED_EIAED)) |>
+  dplyr::select(id, time_ss, amt, group)
+pk_conc <- PKNCA::PKNCAconc(conc_t712, Cc ~ time_ss | group + id)
+pk_dose <- PKNCA::PKNCAdose(dose_t712, amt ~ time_ss | group + id)
+pk_int <- data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_t712 <- PKNCA::pk.nca(PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = pk_int))
+nca_wide <- as.data.frame(nca_t712$result) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cmp <- dplyr::bind_rows(
+  t712 |> mutate(id = seq_len(n()), cmin = cmin_no, cmax = cmax_no, auc = auc_no, inducer = "no"),
+  t712 |> mutate(id = 100L + seq_len(n()), cmin = cmin_ind, cmax = cmax_ind, auc = auc_ind, inducer = "yes")
+) |>
+  dplyr::select(id, row, inducer, cmin, cmax, auc) |>
+  dplyr::left_join(nca_wide, by = "id") |>
+  mutate(
+    pct_cmin = 100 * (cmin.y - cmin.x) / cmin.x,
+    pct_cmax = 100 * (cmax.y - cmax.x) / cmax.x,
+    pct_auc = 100 * (auclast - auc) / auc
+  )
+cmp |>
+  dplyr::select(row, inducer, cmin.x, cmin.y, cmax.x, cmax.y, auc, auclast) |>
+  dplyr::rename(
+    "Table 7:12 row" = row, "Inducer" = inducer,
+    "Cmin review" = cmin.x, "Cmin model" = cmin.y,
+    "Cmax review" = cmax.x, "Cmax model" = cmax.y,
+    "AUCtau review" = auc, "AUCtau model" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Steady-state Cmin, Cmax (ug/mL) and AUCtau (ug*h/mL); replicates Table 7:12 of the review.")
+
+# Deterministic typical-value comparison: the only differences are the
+# review's 3-significant-figure rounding and the 0.1 h grid for Cmax.
+stopifnot(
+  max(abs(cmp$pct_auc)) < 1.5,
+  max(abs(cmp$pct_cmin)) < 3,
+  max(abs(cmp$pct_cmax)) < 3
+)
+```
+
+The no-inducer AUCtau agrees by construction (CLCR was solved from it). The
+no-inducer Cmin and Cmax, and all three inducer columns, are independent of
+that step and reproduce the review's simulation to within its printed rounding.
+
+## Stochastic simulation with inter-occasion variability
+
+A virtual cohort of 200 children aged 2-16 years receives 10 mg/kg b.i.d.
+(20 mg/kg/day, the recommended starting dose) for 14 days. Each week is an
+occasion for the inter-occasion variability on KA. Body weight is drawn around
+approximate CDC 50th-percentile weight-for-age (sexes averaged) with a 15% CV;
+CLCR follows the smooth weight relationship implied by Table 7:12 (about
+`100 * (WT/50)^0.65` mL/min); a quarter of the cohort takes an inducing AED.
+
+```{r vpc-cohort}
+rxode2::rxSetSeed(20050621)
+n_sub <- 200
+age_grid <- c(2, 4, 6, 8, 10, 12, 14, 16)
+wt_grid <- c(12.5, 16.5, 21, 26, 32, 40, 50, 58)
+cohort <- data.frame(id = seq_len(n_sub), AGE = runif(n_sub, 2, 16)) |>
+  mutate(
+    WT = pmin(pmax(approx(age_grid, wt_grid, xout = AGE)$y * exp(rnorm(n_sub, 0, 0.15)), 8), 90),
+    CRCL = 100 * (WT / 50)^0.65,
+    CONMED_EIAED = as.integer(runif(n_sub) < 0.25),
+    DOSE_LEV_MG = 10 * WT
+  )
+n_d <- 28
+ev_vpc <- dplyr::bind_rows(
+  cohort |> tidyr::crossing(time = seq(0, by = 12, length.out = n_d)) |>
+    mutate(evid = 1, amt = DOSE_LEV_MG, cmt = "depot"),
+  cohort |> tidyr::crossing(time = c(seq(0, 12, by = 0.5), seq(312, 324, by = 0.5))) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+) |>
+  mutate(OCC = ifelse(time < 168, 1L, 2L)) |>
+  arrange(id, time, desc(evid))
+sim_vpc <- rxode2::rxSolve(mod_pk, ev_vpc, returnType = "data.frame")
+# One KA occasion effect per subject and occasion, not one shared per occasion
+nlmixr2lib:::assertDrawsPerLevel(sim_vpc, eta = "etaiov_lka", by = "OCC")
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 4}
+vpc_sum <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(day = ifelse(time < 168, "First dose (day 1)", "Steady state (day 14)"),
+         tad = ifelse(time < 168, time, time - 312)) |>
+  group_by(day, tad) |>
+  summarise(q05 = quantile(sim, 0.05), q50 = quantile(sim, 0.5), q95 = quantile(sim, 0.95),
+            .groups = "drop")
+ggplot(vpc_sum, aes(tad, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~day) +
+  labs(x = "Time after dose (h)", y = "Levetiracetam (ug/mL)",
+       title = "10 mg/kg b.i.d. in children 2-16 years: median and 90% interval")
+```
+
+Steady-state NCA of the stochastic cohort, compared with the review's typical
+values for children of 12.5-50 kg at 10 mg/kg b.i.d. without an inducer
+(Table 7:12: Cmin 5.55-8.24 ug/mL, Cmax 14.0-19.4 ug/mL):
+
+```{r vpc-nca}
+conc_vpc <- sim_vpc |>
+  dplyr::filter(!is.na(Cc), time >= 312) |>
+  mutate(time_ss = time - 312, treatment = ifelse(CONMED_EIAED == 1, "inducer", "no inducer")) |>
+  dplyr::select(id, time_ss, Cc, treatment)
+dose_vpc <- ev_vpc |>
+  dplyr::filter(evid == 1, time == 312) |>
+  mutate(time_ss = 0, treatment = ifelse(CONMED_EIAED == 1, "inducer", "no inducer")) |>
+  dplyr::select(id, time_ss, amt, treatment)
+nca_vpc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_vpc, Cc ~ time_ss | treatment + id),
+  PKNCA::PKNCAdose(dose_vpc, amt ~ time_ss | treatment + id),
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+vpc_nca <- as.data.frame(nca_vpc$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+            p95 = quantile(PPORRES, 0.95), .groups = "drop")
+vpc_nca |>
+  dplyr::rename("Group" = treatment, "NCA parameter" = PPTESTCD, "Median" = median,
+                "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 2)
+
+med_no <- vpc_nca |> dplyr::filter(treatment == "no inducer")
+stopifnot(
+  med_no$median[med_no$PPTESTCD == "cmin"] > 4.5,
+  med_no$median[med_no$PPTESTCD == "cmin"] < 9,
+  med_no$median[med_no$PPTESTCD == "cmax"] > 12,
+  med_no$median[med_no$PPTESTCD == "cmax"] < 21
+)
+```
+
+# Concentration-response models
+
+```{r cr-models}
+mod_cr_ped <- readModelDb("FDA_2005_levetiracetam_seizure_pediatric")
+mod_cr_adu <- readModelDb("FDA_2005_levetiracetam_seizure_adult")
+ctrough_grid <- data.frame(id = 1L, time = seq(0, 80, by = 1), evid = 0)
+ctrough_grid$CTROUGH <- ctrough_grid$time
+cr <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_cr_ped, ctrough_grid, returnType = "data.frame") |>
+    mutate(population = "Pediatric (N159)"),
+  rxode2::rxSolve(mod_cr_adu, ctrough_grid, returnType = "data.frame") |>
+    mutate(population = "Adult (N051, N132, N138, N052)")
+)
+```
+
+```{r cr-plot, fig.width = 6, fig.height = 4}
+ggplot(cr, aes(CTROUGH, seizurefreqcfb, linetype = population)) +
+  geom_line() +
+  coord_cartesian(ylim = c(-100, 20)) +
+  labs(x = "Levetiracetam trough concentration (ug/mL)",
+       y = "% change in partial seizures",
+       title = "Population-predicted concentration-response",
+       caption = "Compare the dashed population lines of review Figures 3 and 6.")
+```
+
+The pediatric population line reaches -100% at 50 ug/mL, as the dashed
+population-prediction lines of review Figure 3 do.
+
+```{r cr-checks}
+ped_50 <- cr$seizurefreqcfb[cr$population == "Pediatric (N159)" & cr$CTROUGH == 50]
+adu_50 <- cr$seizurefreqcfb[cr$population != "Pediatric (N159)" & cr$CTROUGH == 50]
+stopifnot(abs(ped_50 + 100) < 1e-8, abs(adu_50 + 85) < 1e-8)
+```
+
+Linking the two layers: the typical pediatric trough at steady state on the
+three titration steps of study N159 (a 30 kg, 10-year-old child without an
+inducer, CLCR 85 mL/min), and the predicted percent change in seizures.
+
+```{r cr-link}
+link <- data.frame(mgkgday = c(20, 40, 60)) |>
+  mutate(dose = 30 * mgkgday / 2, id = seq_len(n()))
+ev_link <- dplyr::bind_rows(lapply(seq_len(nrow(link)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = seq(0, by = 12, length.out = 20), evid = 1,
+               amt = link$dose[i], cmt = "depot"),
+    data.frame(id = i, time = 20 * 12, evid = 0, amt = 0, cmt = "central"),
+    data.frame(id = i, time = 20 * 12 + 1, evid = 2, amt = 0, cmt = "central")
+  ) |>
+    mutate(WT = 30, AGE = 10, CRCL = 85, CONMED_EIAED = 0L, OCC = ifelse(evid == 2, 2L, 1L),
+           DOSE_LEV_MG = link$dose[i])
+}))
+ctr <- rxode2::rxSolve(mod_pk_typ, ev_link, returnType = "data.frame") |>
+  dplyr::filter(time == 20 * 12) |>
+  dplyr::select(id, Cc)
+link <- link |>
+  dplyr::left_join(ctr, by = "id") |>
+  mutate(pct_change = -2.0 * Cc)
+stopifnot(nrow(link) == 3L)
+link |>
+  dplyr::select(mgkgday, dose, Cc, pct_change) |>
+  dplyr::rename("Daily dose (mg/kg/day)" = mgkgday, "Dose per intake (mg)" = dose,
+                "Typical trough (ug/mL)" = Cc, "Predicted % change in seizures" = pct_change) |>
+  knitr::kable(digits = 1)
+```
+
+# Assumptions and deviations
+
+* **Who fitted what.** The PK model was fitted by the sponsor (UCB, report
+  N01139) in NONMEM; the review reproduces the sponsor's Table 7:6. The two
+  concentration-response models were fitted by the FDA pharmacometric reviewer
+  in S-PLUS 6.2.
+* **Final model only.** Table 7:3 of the review also prints the base model
+  (no covariates); only the final model is packaged.
+* **V/F typo.** The text equation on PDF p. 63 reads `V/F = 2.15*(BW/30)**0.901`;
+  Table 7:6 prints 21.5 L and the weight-group table (V/F 14.2 L at 19 kg)
+  confirms 21.5.
+* **Variability.** The review's footnote defines every %CV as
+  sqrt(variance) x 100, so the variances are (CV/100)^2. The residual error was
+  additive on log-transformed concentrations and is encoded as `lnorm(expSd)`.
+* **DOSE units.** The review does not state the unit of DOSE in
+  `(DOSE/500)^0.0443`. It is read as the amount of one administration in mg
+  (`DOSE_LEV_MG`): the reference of 500 mg is the adult starting dose per intake
+  (500 mg b.i.d.), and Table 7:12 lists the dosage 'per intake'. If DOSE were the
+  daily dose, CL/F would be 3.1% higher (2^0.0443) at the same daily dose; Table
+  7:12 cannot tell the two readings apart because its CLCR values are not
+  printed.
+* **CLCR.** The estimating equation and normalisation are not stated. The CLCR
+  values implied by Table 7:12 rise with body weight (about 37 mL/min at
+  12.5 kg to about 150 mL/min at 100 kg), which fits an absolute clearance in
+  mL/min, so `CRCL` is supplied in absolute mL/min. The implied values are used
+  only to replicate Table 7:12 and to build the virtual cohort; the review
+  states that the dose and CLCR effects reflect confounding with body weight.
+* **Occasion.** The review adds IOV on KA because most children were sampled at
+  more than one visit but does not define occasions further; the virtual cohort
+  uses one occasion per week.
+* **Virtual cohort.** Weight-for-age uses approximate CDC 50th-percentile values
+  with a 15% CV, not the study's covariate distribution, which the review does
+  not print; 25% inducer use is an assumption.
+* **Concentration-response variability.** The review prints only the typical
+  slopes. The between-subject variance of the slope (`etaslope`) and the
+  residual SD (`addSd`) are not reported and are fixed to 0, so the models give
+  population predictions only. Concentrations are the observed trough values,
+  taken to be in ug/mL (the figure axes are unlabelled). The slopes are printed
+  to one decimal place.
+* **Placebo response.** The slope-only model predicts no change at zero
+  concentration; the review shows separately that the placebo response differs
+  between children and adults (Kolmogorov-Smirnov statistic 0.305), which the
+  model does not describe.
