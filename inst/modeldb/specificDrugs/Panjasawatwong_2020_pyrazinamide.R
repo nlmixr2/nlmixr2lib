@@ -85,7 +85,7 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     lhill_cl <- log(2.73); label("Hill coefficient of the clearance maturation function (unitless)") # Table 4 HILL = 2.73 (RSE 29.0%)
 
     # CSF distribution
-    lqcsf <- log(0.0964); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 4 QCSF/F = 0.0964 L/h (RSE 13.6%)
+    lq_csf <- log(0.0964); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 4 QCSF/F = 0.0964 L/h (RSE 13.6%)
     fu <- fixed(0.9); label("Fraction unbound in plasma (unitless)") # Table 4 fu = 0.9 (fixed); Results cite refs 25-26
     lpc <- log(1.02); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 4 PC = 1.02 (RSE 1.70%)
 
@@ -133,7 +133,7 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) * (1 + e_waz_cl * WAZ)
     vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc * (1 + e_waz_vc * WAZ)
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
+    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
     pc <- exp(lpc)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus three transit compartments, ka = ktr
@@ -147,8 +147,8 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
-    d/dt(central) <- ktr * transit3 - cl * Cc - qcsf * fu * pc * Cc + qcsf * Ccsf
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(central) <- ktr * transit3 - cl * Cc - q_csf * fu * pc * Cc + q_csf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
 
     # 4. Bioavailability with interoccasion variability
     f(depot) <- exp(lfdepot + iov_f)

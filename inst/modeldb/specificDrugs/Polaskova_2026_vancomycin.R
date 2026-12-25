@@ -136,7 +136,7 @@ Polaskova_2026_vancomycin <- function() {
     lvc <- log(115.1); label("Volume of distribution of the central (serum) compartment (L)") # Table 2: Vd_pop = 115.1 L (R.S.E. 10.7%)
     lcl <- log(6.50); label("Systemic clearance from serum at eGFR = 120 mL/min (L/h)") # Table 2: CL_pop = 6.50 L/h (R.S.E. 4.61%)
     e_crcl_cl <- 1.20; label("Power exponent of absolute eGFR (mL/min, reference 120) on CL (unitless)") # Table 2: beta_CL_eGFR = 1.20 (R.S.E. 17.5%)
-    lqcsf <- log(0.0079); label("Inter-compartmental clearance between serum and CSF (L/h)") # Table 2: Q_pop = 0.0079 L/h (R.S.E. 13.1%)
+    lq_csf <- log(0.0079); label("Inter-compartmental clearance between serum and CSF (L/h)") # Table 2: Q_pop = 0.0079 L/h (R.S.E. 13.1%)
     lcl_csf <- log(0.019); label("Clearance out of the body from the CSF compartment (L/h)") # Table 2: CLCSF_pop = 0.019 L/h (R.S.E. 13.8%)
     lv_csf <- fixed(log(0.15)); label("Volume of the CSF compartment (L)") # Table 2 and Methods: VdCSF fixed to 0.15 L
 
@@ -146,7 +146,7 @@ Polaskova_2026_vancomycin <- function() {
     # They are squared here to the variances nlmixr2 expects.
     etalvc ~ 0.1681 # Table 2: omega_Vd = 41.0% -> 0.41^2 (R.S.E. 19.5%)
     etalcl ~ 0.09 # Table 2: omega_CL = 30.0% -> 0.30^2 (R.S.E. 11.4%)
-    etalqcsf ~ 0.0961 # Table 2: omega_Q = 31.0% -> 0.31^2 (R.S.E. 43.9%)
+    etalq_csf ~ 0.0961 # Table 2: omega_Q = 31.0% -> 0.31^2 (R.S.E. 43.9%)
     etalcl_csf ~ 0.1764 # Table 2: omega_CLCSF = 42.0% -> 0.42^2 (R.S.E. 22.4%)
 
     # Residual error: proportional in both matrices (Results 'Population
@@ -159,14 +159,14 @@ Polaskova_2026_vancomycin <- function() {
     # Table 2 covariate and parameter equations
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
-    qcsf <- exp(lqcsf + etalqcsf)
+    q_csf <- exp(lq_csf + etalq_csf)
     cl_csf <- exp(lcl_csf + etalcl_csf)
     v_csf <- exp(lv_csf)
 
     # Supplementary Monolix model file rate constants
     kel <- cl / vc
-    k_central_csf <- qcsf / vc
-    k_csf_central <- qcsf / v_csf
+    k_central_csf <- q_csf / vc
+    k_csf_central <- q_csf / v_csf
     kel_csf <- cl_csf / v_csf
 
     # Intravenous doses go to central (Monolix iv(cmt=1)); elimination from

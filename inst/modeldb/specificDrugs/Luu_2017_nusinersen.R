@@ -58,7 +58,7 @@ Luu_2017_nusinersen <- function() {
     lcl          <- log(2.36);   label("Plasma clearance CL_p (L/h)")                                                  # Luu 2017 Table 2 final: 2.36 L/h (%RSE 5.04)
     lcl_csf      <- log(0.136);  label("CSF clearance CL_CSF; one-way CSF to plasma transport (L/h)")                  # Luu 2017 Table 2 final: 0.136 L/h (%RSE 9.12)
     lq           <- log(0.568);  label("Plasma inter-compartmental clearance Q_p; central <-> peripheral1 (L/h)")      # Luu 2017 Table 2 final: 0.568 L/h (%RSE 11.7)
-    lqcsf        <- log(0.0712); label("CSF inter-compartmental clearance Q_CSF; csf <-> cns_tissue (L/h)")            # Luu 2017 Table 2 final: 0.0712 L/h (%RSE 19.5)
+    lq_csf        <- log(0.0712); label("CSF inter-compartmental clearance Q_CSF; csf <-> cns_tissue (L/h)")            # Luu 2017 Table 2 final: 0.0712 L/h (%RSE 19.5)
     lvc          <- log(29.0);   label("Plasma volume V_p (L)")                                                        # Luu 2017 Table 2 final: 29.0 L (%RSE 11.4)
     lvp          <- log(418);    label("Systemic-tissue volume V_systemic_tissue (L)")                                 # Luu 2017 Table 2 final: 418 L (%RSE 20.9)
     lv_csf        <- log(0.433);  label("CSF volume V_CSF (L)")                                                         # Luu 2017 Table 2 final: 0.433 L (%RSE 21.7)
@@ -102,7 +102,7 @@ Luu_2017_nusinersen <- function() {
     cl     <- exp(lcl     + etalcl)     * (WT / MBWT)^e_wt_cl        # Equation 7
     cl_csf <- exp(lcl_csf + etalcl_csf)
     q      <- exp(lq)
-    qcsf   <- exp(lqcsf)
+    q_csf   <- exp(lq_csf)
     vc     <- exp(lvc     + etalvc)     * (1 + e_wt_vc * (WT - MBWT)) # Equation 6
     vp     <- exp(lvp)
     v_csf   <- exp(lv_csf   + etalv_csf)   * (WT / MBWT)^e_wt_v_csf       # Equation 5
@@ -123,8 +123,8 @@ Luu_2017_nusinersen <- function() {
     # from CSF to plasma but no transport rate constant from the plasma
     # to the CSF"). Plasma subsystem: central <-> peripheral1 via Q_p;
     # central -> elimination via CL_p.
-    d/dt(csf)         <- -qcsf * Ccsf + qcsf * Ccns - cl_csf * Ccsf
-    d/dt(cns_tissue)  <-  qcsf * Ccsf - qcsf * Ccns
+    d/dt(csf)         <- -q_csf * Ccsf + q_csf * Ccns - cl_csf * Ccsf
+    d/dt(cns_tissue)  <-  q_csf * Ccsf - q_csf * Ccns
     d/dt(central)     <-  cl_csf * Ccsf - q * Cc + q * Cp - cl * Cc
     d/dt(peripheral1) <-  q * Cc - q * Cp
 

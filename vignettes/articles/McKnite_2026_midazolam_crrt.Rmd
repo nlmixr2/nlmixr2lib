@@ -202,17 +202,17 @@ arms <- arms |>
     # below shows the model output is insensitive to this choice, because the
     # membrane permeability-surface product is five orders of magnitude larger
     # than the effluent flow.
-    vdialysate = dplyr::coalesce(vdia_ml, 59.1 * sa_m2 / 1.2) / 1000
+    v_dialysate = dplyr::coalesce(vdia_ml, 59.1 * sa_m2 / 1.2) / 1000
   )
 
 knitr::kable(
   arms |>
-    dplyr::select(arm, filter, q_blood_circuit, qdia, q_pre_blood_pump, qrep, qpfr, safilter, v_filter, vdialysate) |>
+    dplyr::select(arm, filter, q_blood_circuit, qdia, q_pre_blood_pump, qrep, qpfr, safilter, v_filter, v_dialysate) |>
     dplyr::rename(
       "Arm" = arm, "Filter" = filter,
       "Q_BFR (L/h)" = q_blood_circuit, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
       "Q_REP (L/h)" = qrep, "Q_PFR (L/h)" = qpfr,
-      "SA (dm2)" = safilter, "V filter (L)" = v_filter, "V dialysate (L)" = vdialysate
+      "SA (dm2)" = safilter, "V filter (L)" = v_filter, "V dialysate (L)" = v_dialysate
     ),
   digits = 4,
   caption = "Circuit configurations. Ex vivo arm from Methods 2.5; the five clinical arms from Table S4 with filter geometry from Table S3."
@@ -272,7 +272,7 @@ solve_arms <- function(dose, id_offset = 0L, extra = NULL, arm_tbl = arms) {
       q_blood_circuit = arm_tbl$q_blood_circuit[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
       qrep = arm_tbl$qrep[i], qpfr = arm_tbl$qpfr[i],
       safilter = arm_tbl$safilter[i], v_filter = arm_tbl$v_filter[i],
-      vdialysate = arm_tbl$vdialysate[i]
+      v_dialysate = arm_tbl$v_dialysate[i]
     )
     if (!is.null(extra)) p[names(extra)] <- extra
     id_i <- id_offset + i
@@ -391,7 +391,7 @@ hctfil_xv <- 0.5 * (hct0 * xv$q_blood_circuit / (xv$q_blood_circuit + xv$q_pre_b
 dia <- sim_exvivo |>
   dplyr::filter(arm == "Ex vivo", time > 0.1) |>
   dplyr::mutate(
-    c_dia = circuit_dialysate / xv$vdialysate,
+    c_dia = circuit_dialysate / xv$v_dialysate,
     c_fil_pls_unbound = 0.02 * circuit_plasma /
       (xv$v_filter * (1 - hctfil_xv))
   )
@@ -408,7 +408,7 @@ stopifnot(max(abs(dia$c_dia / dia$c_fil_pls_unbound - 1)) < 1e-3)
 # sourced value that volume is a fifth of a percent of the system total, so the
 # per-filter scaling assumed for the clinical arms cannot matter; the
 # clearance-level sensitivity is quantified after the PKNCA section.
-v_dia_eq <- xv$vdialysate * 0.02
+v_dia_eq <- xv$v_dialysate * 0.02
 v_system <- 0.600 * (1 - hct0) + 0.600 * hct0 * krbc0 +
   xv$v_filter * (1 - hctfil_xv) + xv$v_filter * hctfil_xv * krbc0 + v_dia_eq
 cat(sprintf("dialysate plasma-equivalent volume %.5g L of %.5g L total (%.3g%%)\n",
@@ -535,7 +535,7 @@ unmoved.
 
 ```{r gate-vdia-sensitivity}
 arms_vdia10 <- arms
-arms_vdia10$vdialysate <- arms$vdialysate * 10
+arms_vdia10$v_dialysate <- arms$v_dialysate * 10
 nca_vdia10 <- run_nca(
   solve_arms(dose_tracer, id_offset = 300L, arm_tbl = arms_vdia10),
   dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {

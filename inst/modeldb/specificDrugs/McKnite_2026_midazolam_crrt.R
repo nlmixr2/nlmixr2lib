@@ -113,7 +113,7 @@ McKnite_2026_midazolam_crrt <- function() {
     # ------------------------------------------------------------------
     v_reservoir <- fixed(0.600); label("Blood reservoir volume (L)")                             # Methods 2.5: "a reservoir volume of 600 mL"
     v_filter <- fixed(0.165); label("Hemofilter plus circuit blood volume (L)")                  # Methods 2.5: "filter volume 165 mL ... The filter volume represented both the HF1000 filter and circuit prime volumes to account for the additional volume of the circuit". Consistent with Table S3, which lists 165 mL as the HF1000 circuit blood volume
-    vdialysate <- fixed(0.0591); label("Hemofilter dialysate-side volume (L)")                  # Methods 2.5: "dialysate volume 59.1 mL ... The volume of dialysate was equivalent to HF1000 filter prime volume"
+    v_dialysate <- fixed(0.0591); label("Hemofilter dialysate-side volume (L)")                  # Methods 2.5: "dialysate volume 59.1 mL ... The volume of dialysate was equivalent to HF1000 filter prime volume"
 
     # ------------------------------------------------------------------
     # Hemofilter membrane geometry and transport (Methods 2.5; the
@@ -183,7 +183,7 @@ McKnite_2026_midazolam_crrt <- function() {
     cresrbc <- reservoir_rbc / vresrbc
     cfilpls <- circuit_plasma / vfilpls
     cfilrbc <- circuit_rbc / vfilrbc
-    cdia <- circuit_dialysate / vdialysate
+    cdia <- circuit_dialysate / v_dialysate
 
     # ---- 5. Plasma / red-cell exchange -------------------------------
     # Permeability-limited passive diffusion toward the red-cell to plasma

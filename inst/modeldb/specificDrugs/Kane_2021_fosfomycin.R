@@ -183,7 +183,7 @@ Kane_2021_fosfomycin <- function() {
     # Supplementary control stream $THETA 0.478167 (6. TVF1), BIO1 = DLOG(TVF1/(1-TVF1)); Table 2 'F' = 0.478
 
     # CSF compartment
-    lqcsf <- fixed(log(0.017))
+    lq_csf <- fixed(log(0.017))
     label("Intercompartmental clearance Q2 between central and CSF at 70 kg (L/h)")
     # Supplementary control stream $THETA 0.017 FIX (9.); Table 2 'Q2 (L/h/70 kg)' = 0.017 (fixed), from the adult Kuhnen 1987 fits
 
@@ -260,7 +260,7 @@ Kane_2021_fosfomycin <- function() {
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
     q <- exp(lq) * (WT / 70)^e_wt_cl_q
     vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
-    qcsf <- exp(lqcsf) * (WT / 70)^e_wt_cl_q
+    q_csf <- exp(lq_csf) * (WT / 70)^e_wt_cl_q
     v_csf <- exp(lv_csf) * (WT / 70)^e_wt_vc_vp
     ka <- exp(lka)
 
@@ -277,8 +277,8 @@ Kane_2021_fosfomycin <- function() {
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
-    k_central_csf <- qcsf * kp_csf / vc
-    k_csf_central <- qcsf / v_csf
+    k_central_csf <- q_csf * kp_csf / vc
+    k_csf_central <- q_csf / v_csf
 
     # 4. ODE system (ADVAN5: depot -> central <-> peripheral1, central <-> csf)
     d/dt(depot) <- -ka * depot

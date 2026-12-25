@@ -550,7 +550,7 @@ The two readings rejected below are simulated here against Tables 1-3.
 
 ```{r rejected-readings}
 sim_alt_kp <- solve_scenario(mod_mouse, kp_sets$immunocompromised)
-sim_alt_flow <- solve_scenario(mod_mouse, c(fsep = 1, qbfr = 0.36 / 60))
+sim_alt_flow <- solve_scenario(mod_mouse, c(fsep = 1, q_blood_circuit = 0.36 / 60))
 auc_trap <- function(sim, v) sum(diff(sim$time) * (head(sim[[v]], -1) + tail(sim[[v]], -1)) / 2)
 rejected <- data.frame(
   row.names = NULL,

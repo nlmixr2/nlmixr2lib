@@ -3080,7 +3080,6 @@ fup_meha
 fup_pci
 fup_ped
 fup_zan
-fupalb
 fupref_perpetrator
 fupref_perpetrator2
 futa_deha
@@ -3190,7 +3189,6 @@ fvpo
 fvrl
 fvrm
 fvrt
-fvsalv
 fw_blood
 fw_fat_a
 fw_fat_c
@@ -9518,7 +9516,7 @@ lps_bbb_density
 lps_bbb_density_m6g
 lps_blood_csf_barrier
 lps_brain_csf
-lps_difent_be
+lps_dif_ent_be
 lps_mammary_milk
 lps_vitreous
 lpsa
@@ -9529,7 +9527,6 @@ lpsb1b2
 lpsb2
 lpsb2t1
 lpsc
-lpsdifentbe
 lpse1
 lpse2
 lpsi
@@ -9628,7 +9625,6 @@ lqco
 lqcopkg
 lqcord
 lqcpc
-lqcsf
 lqcsf2
 lqcsink
 lqf2qf1
@@ -10403,7 +10399,6 @@ lv_vitreous
 lvabs_im
 lvabs_sc
 lvb
-lvbladder
 lvbr
 lvc_com
 lvc_int

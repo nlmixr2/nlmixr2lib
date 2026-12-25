@@ -91,8 +91,8 @@ arithmetic on the model files, so it is asserted tightly.
 ```{r cv-check}
 tab3 <- data.frame(
   eta = c(
-    "etalcl_crrt", "etalcl", "etalvc", "etalvpostfilter", "etalk12", "etalk21",
-    "etalkd", "etalvdialysate", "etalq", "etalqpostfilter", "etalvp"
+    "etalcl_crrt", "etalcl", "etalvc", "etalv_postfilter", "etalk12", "etalk21",
+    "etalkd", "etalv_dialysate", "etalq", "etalqpostfilter", "etalvp"
   ),
   cef_mean = c(2.659, 0.596, 25.184, 17.578, 0.43, 0.676, 1.596, 2.178, 0.834, 2.42, 73.379),
   cef_sd = c(0.783, 0.504, 7.499, 10.871, 0.718, 0.908, 0.495, 0.801, 1.863, 1.451, 39.042),

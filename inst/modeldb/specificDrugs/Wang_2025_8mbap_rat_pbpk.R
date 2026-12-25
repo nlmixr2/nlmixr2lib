@@ -101,7 +101,6 @@ Wang_2025_8mbap_rat_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "f_vol_arterial",
-    "f_vol_slow",
     "f_vol_venous",
     "fq_fat",
     "fq_lung",
@@ -111,6 +110,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "fvol_fat",
     "fvol_liver",
     "fvol_lung",
+    "fvol_slow",
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_iv_needle",
@@ -208,7 +208,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     label("Fractional arterial blood volume VABc (fraction)") # Table 2 & Suppl. 1: VABc = 0.0257
     f_vol_venous <- fixed(0.0514)
     label("Fractional venous blood volume VVBc (fraction)") # Table 2 & Suppl. 1: VVBc = 0.0514
-    f_vol_slow <- fixed(0.6)
+    fvol_slow <- fixed(0.6)
     label("Fractional slowly perfused tissue volume VSc (fraction)") # Table 2 & Suppl. 1: VSc = 0.6
 
     qc_coeff <- fixed(15)
@@ -345,14 +345,14 @@ Wang_2025_8mbap_rat_pbpk <- function() {
 
     # Tissue volumes (L, assuming 1 kg/L density; Suppl. 1 lines 20-48)
     f_vol_rapid <- 1 - (fvol_fat + fvol_liver + fvol_lung +
-      f_vol_arterial + f_vol_venous + f_vol_slow)
+      f_vol_arterial + f_vol_venous + fvol_slow)
     v_fat <- fvol_fat * WT
     v_liver <- fvol_liver * WT
     v_lung <- fvol_lung * WT
     v_arterial <- f_vol_arterial * WT
     v_venous <- f_vol_venous * WT
     v_rapid <- f_vol_rapid * WT
-    v_slow <- f_vol_slow * WT
+    v_slow <- fvol_slow * WT
 
     # Blood flows (L/h; Suppl. 1 lines 54-74)
     qc <- qc_coeff * WT^qc_exp

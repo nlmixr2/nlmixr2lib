@@ -87,7 +87,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     lec50 <- fixed(log(0.0705)); label("Plasma rifampicin concentration giving half of Emax (mg/L)") # Table 3 EC50 = 70.5 ug/L (fixed) = 0.0705 mg/L
 
     # CSF distribution
-    lqcsf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
+    lq_csf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
     fu <- fixed(0.2); label("Fraction unbound in plasma (unitless)") # Table 3 fu = 0.2 (fixed); Results cite refs 25-26
     lpc <- log(0.844); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux at CSF protein 0 g/L (unitless)") # Table 3 PC = 0.844 (RSE 7.84%)
     e_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
@@ -125,7 +125,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     # 2. Individual parameters
     cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref)
     vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
+    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
     pc <- exp(lpc + etalpc) * exp(e_csf_tpro_pc * CSF_TPRO)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus two transit compartments, ka = ktr (Fig 2)
@@ -143,8 +143,8 @@ Panjasawatwong_2020_rifampicin <- function() {
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
-    d/dt(central) <- ktr * transit2 - cl * Cc - qcsf * fu * pc * Cc + qcsf * Ccsf
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(central) <- ktr * transit2 - cl * Cc - q_csf * fu * pc * Cc + q_csf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
     d/dt(enz_pool) <- kenz * (1 + emax * Cc / (ec50 + Cc)) - kenz * enz_pool
     enz_pool(0) <- 1
 

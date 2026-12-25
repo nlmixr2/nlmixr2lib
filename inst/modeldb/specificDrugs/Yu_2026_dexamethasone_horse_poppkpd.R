@@ -187,7 +187,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lq_liver <- fixed(log(1.18463)); label("Liver blood flow per kg body weight Ql/BW (L/h/kg)") # $PK Q1 = 1184.63*BW mL/h; Table S1 652 L/h at 550 kg
     lq_remainder <- fixed(log(2.39544)); label("Remainder-tissue blood flow per kg body weight Qr/BW (L/h/kg)") # $PK Q2 = 2395.44*BW mL/h (Table S1 1312 L/h at 550 kg is 2385.45 mL/h/kg)
     lq_urine <- fixed(log(0.00124)); label("Urine flow per kg body weight CLu/BW (L/h/kg)") # $PK CLu = 1.24*BW mL/h; Table S1 0.682 L/h at 550 kg
-    lvbladder <- fixed(log(4)); label("Constant effective bladder volume Vbc (L)") # $PK Vbc = 4000 mL; Table S1 4.0 L
+    lv_bladder <- fixed(log(4)); label("Constant effective bladder volume Vbc (L)") # $PK Vbc = 4000 mL; Table S1 4.0 L
 
     # ---- DEX disposition (Table 2) ----
     lclint <- log(242.8); label("Hepatic (intrinsic) clearance in a 500-kg gelding CLh_gelding (L/h)") # Table 2: 242.8 L/h (RSE 0.2%)
@@ -252,7 +252,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     q_liver <- exp(lq_liver) * WT
     q_remainder <- exp(lq_remainder) * WT
     q_urine <- exp(lq_urine) * WT
-    vbladder <- exp(lvbladder)
+    v_bladder <- exp(lv_bladder)
 
     # Sex-specific hepatic clearance with power-law body weight (Methods
     # equation; $PK IF (SEX.EQ.0) ... CLh = TVCLhF * (BW/500)**0.75 * EXP(ETA(1)))
@@ -316,8 +316,8 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Bladder as a well-stirred compartment of constant volume (Eq. 10)
-    d/dt(bladder) <- cl_renal * Cc - q_urine * bladder / vbladder
-    Curine <- bladder / vbladder
+    d/dt(bladder) <- cl_renal * Cc - q_urine * bladder / v_bladder
+    Curine <- bladder / v_bladder
 
     # ---- Cortisol (Eqs. 11-14) ----
     rbase_cortisol <- exp((1 - STUDY_EKSTRAND2015) * lrbase_cortisol +

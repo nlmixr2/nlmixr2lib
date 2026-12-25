@@ -344,7 +344,7 @@ sens_params <- c(
   "VLc"         = "fvol_liver",
   "VABc"        = "f_vol_arterial",
   "VVBc"        = "f_vol_venous",
-  "VSc"         = "f_vol_slow",
+  "VSc"         = "fvol_slow",
   "QFc"         = "fq_fat",
   "QLc"         = "fq_liver",
   "kin"         = "k_int_transit",

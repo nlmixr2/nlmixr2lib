@@ -300,7 +300,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Cerebrospinal-fluid physiologic compartment used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes, and the CSF compartment of compartmental CNS-distribution models.
 - **Source aliases:**
   - `A5` -- Chiang 2024 Eqs. 1-5 ('A5 - CSF', cisterna-magna CSF, `VCSF` fixed at 0.25 mL).
-- **Example models:** `PerezRuixo_2025_posdinemab.R`; `Chiang_2024_ondansetron_male_rat.R`, `Chiang_2024_ondansetron_female_rat.R`; `Kane_2021_fosfomycin.R`, `Kane_2021_fosfomycin_adult.R` (lumbar-puncture CSF exchanging with plasma `central` through `qcsf`, the CSF-bound leg scaled by the CSF:plasma ratio `ppc`).
+- **Example models:** `PerezRuixo_2025_posdinemab.R`; `Chiang_2024_ondansetron_male_rat.R`, `Chiang_2024_ondansetron_female_rat.R`; `Kane_2021_fosfomycin.R`, `Kane_2021_fosfomycin_adult.R` (lumbar-puncture CSF exchanging with plasma `central` through `q_csf`, the CSF-bound leg scaled by the CSF:plasma ratio `ppc`).
 
 ### isf (**canonical interstitial-fluid compartment**)
 - **Type:** compartment
@@ -2517,8 +2517,8 @@ Ratified 2026-09-02 (PMC13274749).
 - **Source aliases:**
   - `Post-filter`, `Apost` -- Adamiszak 2025 Figure 1 and mlxtran (`ddt_Apost = IS_CRRT * (k34*Acrrt - k41*Apost)`, `k34 = Qb/Vcrrt`, `k41 = Qb/Vpost`).
   - `Post-CRRT` -- Wang 2021 Figure 1 and Methods (post-filter pipeline compartment of fixed volume `V2 = 0.025 L`, receiving `(1 - SC) * Flow` from plasma and returning `Flow` to plasma).
-- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; volume `VPost-filter` 1.15 L, observed as `Cpostfilter`), `Wang_2021_meropenem.R` (fixed volume `vpostfilter = 0.025 L`, observed as `Cpostfilter`).
-- **Notes:** Volume parameter `vpostfilter` (log form `lvpostfilter`). Distinct from the algebraic `Cpostfilter` observable that most CRRT models compute as `Cc * (1 - extraction)` with no state: use this compartment only when the post-filter limb has its own mass balance. Distinct from [[circuit_plasma]] (the device body, from which drug leaves to the dialysate side) and from [[circuit_dialysate]] / [[circuit_effluent]] (the waste side). `Sime_2019b_ceftolozane.R` carries a `postfilter` state as a paper-specific compartment because its fitted ~18 L volume and peripheral exchange make it an empirical compartment rather than a circuit limb.
+- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; volume `VPost-filter` 1.15 L, observed as `Cpostfilter`), `Wang_2021_meropenem.R` (fixed volume `v_postfilter = 0.025 L`, observed as `Cpostfilter`).
+- **Notes:** Volume parameter `v_postfilter` (log form `lv_postfilter`). Distinct from the algebraic `Cpostfilter` observable that most CRRT models compute as `Cc * (1 - extraction)` with no state: use this compartment only when the post-filter limb has its own mass balance. Distinct from [[circuit_plasma]] (the device body, from which drug leaves to the dialysate side) and from [[circuit_dialysate]] / [[circuit_effluent]] (the waste side). `Sime_2019b_ceftolozane.R` carries a `postfilter` state as a paper-specific compartment because its fitted ~18 L volume and peripheral exchange make it an empirical compartment rather than a circuit limb.
 
 ### circuit_effluent (**canonical extracorporeal effluent waste compartment**)
 - **Type:** compartment

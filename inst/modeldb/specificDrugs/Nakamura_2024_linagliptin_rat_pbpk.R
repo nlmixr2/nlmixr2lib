@@ -588,7 +588,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lkbile <- log(0.0623); label("Biliary transit rate constant (1/h)")  # Table 1 (plasma) k bile median 0.0623 1/h
     lvmax_pgp <- log(4170); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 1 (plasma) V max,Pgp median 4.17e3 nmol/h
     llr <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
-    lps_difent_be <- log(0.00141); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 1 (plasma) PS dif,ent,BE median 0.00141 L/h
+    lps_dif_ent_be <- log(0.00141); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 1 (plasma) PS dif,ent,BE median 0.00141 L/h
     propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
   })
 
@@ -654,7 +654,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     kbile <- exp(lkbile)
     VmaxPgp <- exp(lvmax_pgp)
     LR <- exp(llr)
-    PSdifentBE <- exp(lps_difent_be)
+    PSdifentBE <- exp(lps_dif_ent_be)
 
   
   # For Simulation

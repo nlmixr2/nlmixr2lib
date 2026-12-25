@@ -69,7 +69,7 @@ PerezRuixo_2025_posdinemab <- function() {
     lvp    <- log(2.87);     label("Posdinemab peripheral1 volume of distribution; 70 kg ref (L)")   # Table 2: 2.87 L
 
     # ----- Posdinemab CSF / ISF distribution (Table 2; allometric) -----------
-    lqcsf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
+    lq_csf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
     lv_csf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
     lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
     lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
@@ -103,7 +103,7 @@ PerezRuixo_2025_posdinemab <- function() {
     etalvc   ~ 0.03012  # V1 CV 17.5%
     etalq    ~ log(1 + 0.449^2)  # Q  CV 44.9%
     etalvp   ~ 0.04764  # V2 CV 22.1%
-    etalqcsf ~ 0.08300  # QCSF CV 29.4%
+    etalq_csf ~ 0.08300  # QCSF CV 29.4%
     etalv_csf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
     etalvisf ~ log(1 + 0.91^2)  # VISF CV 91.0%
     etalrbase_target   ~ log(1 + 0.677^2)  # R0   CV 67.7%
@@ -130,7 +130,7 @@ PerezRuixo_2025_posdinemab <- function() {
     vc    <- exp(lvc   + etalvc)   * wt_v
     q     <- exp(lq    + etalq)    * wt_cl
     vp    <- exp(lvp   + etalvp)   * wt_v
-    qcsf  <- exp(lqcsf + etalqcsf) * wt_cl
+    q_csf  <- exp(lq_csf + etalq_csf) * wt_cl
     v_csf  <- exp(lv_csf + etalv_csf) * wt_v
     qisf  <- exp(lqisf)            * wt_cl
     visf  <- exp(lvisf + etalvisf) * wt_v
@@ -174,9 +174,9 @@ PerezRuixo_2025_posdinemab <- function() {
     # names follow the canonical nlmixr2lib convention: lowercase physiologic
     # compartments (csf, isf) with target_<loc> / complex_<loc> for target
     # species in the physiologic compartment.
-    d/dt(central)    <- -cl * Cc - q * Cc + q * Cp - qcsf * Cc + qcsf * Ccsf
+    d/dt(central)    <- -cl * Cc - q * Cc + q * Cp - q_csf * Cc + q_csf * Ccsf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(csf)        <-  qcsf * Cc - qcsf * Ccsf - qisf * Ccsf + qisf * Cisf -
+    d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - qisf * Ccsf + qisf * Cisf -
                           kon * target * csf + koff * complex * v_csf
     d/dt(isf)        <-  qisf * Ccsf - qisf * Cisf -
                           kon_isf * target_isf * isf + koff_isf * complex_isf * visf

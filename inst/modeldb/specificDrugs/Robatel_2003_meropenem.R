@@ -112,16 +112,16 @@ Robatel_2003_meropenem <- function() {
     label("Meropenem sieving coefficient SC across the filter membrane, CFD/CV (unitless)") # Table III, 'SC' geometric mean = 0.89 (CV 32%)
 
     # Filter dimensions, fixed (Methods, Compartmental Modeling).
-    vfilter <- fixed(0.066)
+    v_filter <- fixed(0.066)
     label("Filter blood-side compartment volume Vf (L)") # Methods: 'volume of the filter blood compartment (Vf) is determined by the inner filter dimensions (i.e., 0.066 L)'
-    vdialysate <- fixed(0.095)
+    v_dialysate <- fixed(0.095)
     label("Filtrate-dialysate cartridge volume Vc (L)") # Methods: 'VC is the volume of the outer filtrate-dialysate cartridge (i.e., 0.095 L)'
 
     # Hemodiafiltration flows, fixed by the device settings in each patient
     # (Methods). Held here at the cohort mean (Table I, abstract) and overridden
     # per scenario in the validation vignette to reproduce the paper's flow
     # sensitivity and dose-adaptation predictions.
-    qbfr <- fixed(7.1)
+    q_blood_circuit <- fixed(7.1)
     label("Circuit whole-blood flow QBlood (L/h)") # Abstract / Table I: mean blood flow 7.1 L/h (0.9); QPlasma = QBlood * (1 - Ht)
     qpfr <- fixed(0.13)
     label("Pure ultrafiltration (patient fluid removal) flow QUF (L/h)") # Methods / Table I: pure ultrafiltration rate mean 0.13 L/h (0.07)
@@ -147,7 +147,7 @@ Robatel_2003_meropenem <- function() {
 
     # Plasma flow into the filter, corrected for hematocrit (Methods: QPlasma =
     # QBlood * (1 - Ht)). HCT is carried as percent, so divide by 100.
-    qplasma <- qbfr * (1 - HCT / 100)
+    qplasma <- q_blood_circuit * (1 - HCT / 100)
 
     # Circuit rate constants (Methods, Compartmental Modeling). k13 central ->
     # filter blood; k31 filter blood -> central (outflow corrected for the
@@ -155,9 +155,9 @@ Robatel_2003_meropenem <- function() {
     # filtrate-dialysate (sieving-weighted); k40 filtrate-dialysate -> out.
     qfd <- qdia + qpfr + q_pre_blood_pump
     k13 <- qplasma / vc
-    k31 <- (qplasma - qpfr) / vfilter
-    k34 <- sc_crrt * qfd / vfilter
-    k40 <- qfd / vdialysate
+    k31 <- (qplasma - qpfr) / v_filter
+    k34 <- sc_crrt * qfd / v_filter
+    k40 <- qfd / v_dialysate
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -
       k13 * central + k31 * circuit_plasma
@@ -166,8 +166,8 @@ Robatel_2003_meropenem <- function() {
     d/dt(circuit_dialysate) <- k34 * circuit_plasma - k40 * circuit_dialysate
 
     Cc <- central / vc # arterial plasma CA
-    Cv <- circuit_plasma / vfilter # post-filter venous plasma CV
-    Cfd <- circuit_dialysate / vdialysate # filtrate-dialysate CFD
+    Cv <- circuit_plasma / v_filter # post-filter venous plasma CV
+    Cfd <- circuit_dialysate / v_dialysate # filtrate-dialysate CFD
 
     Cc ~ prop(propSd)
     Cv ~ prop(propSd_Cv)

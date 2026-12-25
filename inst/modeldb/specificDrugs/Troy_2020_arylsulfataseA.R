@@ -155,7 +155,7 @@ Troy_2020_arylsulfataseA <- function() {
     # medians of 0.0272 L and 1.58 L in Table 2.
     lv_csf <- log(0.183);   label("Proportionality of V_CSF to the age-predicted physiologic CSF volume (unitless)")                    # Troy 2020 Table 1 theta1 = 0.183 (RSE 76.1%; 95% CI 0.0889, 1.72)
     lvcns <- log(1.69);    label("Proportionality of V_CNS to the age-predicted white-matter + gray-matter volume (unitless)")         # Troy 2020 Table 1 theta2 = 1.69 (RSE 121%; 95% CI 0.421, 3.97)
-    lqcsf <- log(0.00280); label("Intercompartmental clearance between csf and cns_tissue (L/h)")                                                 # Troy 2020 Table 1 theta3 = 0.00280 L/h (RSE 22.3%; 95% CI 0.000949, 0.0222)
+    lq_csf <- log(0.00280); label("Intercompartmental clearance between csf and cns_tissue (L/h)")                                                 # Troy 2020 Table 1 theta3 = 0.00280 L/h (RSE 22.3%; 95% CI 0.000949, 0.0222)
     lktr  <- log(0.581);   label("First-order transit rate constant from csf to serum (1/h)")                                                     # Troy 2020 Table 1 theta4 K_trans = 0.581 /h (RSE 40.2%; 95% CI 0.0917, 0.809)
     lcl   <- log(3.01);    label("Systemic clearance from the central compartment at the reference weight of 15 kg (L/h)")                        # Troy 2020 Table 1 theta5 = 3.01 L/h (RSE 19.3%; 95% CI 2.10, 3.40)
     lvc   <- log(69.1);    label("Central (serum) volume of distribution at the reference weight of 15 kg (L)")                                   # Troy 2020 Table 1 theta6 V_central = 69.1 L (RSE 5.55%; 95% CI 0.963, 81.0)
@@ -178,7 +178,7 @@ Troy_2020_arylsulfataseA <- function() {
     # sqrt(omega^2) for every one of the six rows (e.g. sqrt(0.409) = 63.9%,
     # sqrt(0.176) = 42.0%, sqrt(1.05e-08) = 0.0102%), so no CV -> variance
     # back-transformation is applied.
-    etalqcsf ~ 0.0607    # Troy 2020 Table 1 omega(1,1) = 0.0607 (CV 24.6%, shrinkage 78.4%)
+    etalq_csf ~ 0.0607    # Troy 2020 Table 1 omega(1,1) = 0.0607 (CV 24.6%, shrinkage 78.4%)
     etalktr  ~ 0.176     # Troy 2020 Table 1 omega(2,2) = 0.176  (CV 42.0%, shrinkage 18.7%)
     etalcl   ~ 1.05e-08  # Troy 2020 Table 1 omega(3,3) = 1.05e-08 (CV 0.0102%, shrinkage 100%) -- estimated to the boundary; retained as published
     etalvc   ~ 0.162     # Troy 2020 Table 1 omega(4,4) = 0.162  (CV 40.3%, shrinkage 22.3%)
@@ -234,7 +234,7 @@ Troy_2020_arylsulfataseA <- function() {
     # though lvcsf and lvcns are dimensionless (Data S1 $PK: TVVCSF, TVVCNS).
     v_csf <- exp(lv_csf + etalv_csf) * csfvol
     vcns <- exp(lvcns + etalvcns) * cnsvol
-    qcsf <- exp(lqcsf + etalqcsf)
+    q_csf <- exp(lq_csf + etalq_csf)
     ktr  <- exp(lktr  + etalktr)
     # Systemic components carry the weight allometry, reference weight 15 kg.
     cl   <- exp(lcl   + etalcl)   * (WT / 15)^e_wt_cl
@@ -243,8 +243,8 @@ Troy_2020_arylsulfataseA <- function() {
     # -------------------------------------------------------------------
     # 3. Micro-constants (Data S1 $PK reparameterisation to rate constants)
     # -------------------------------------------------------------------
-    k14 <- qcsf / v_csf   # csf -> cns_tissue
-    k41 <- qcsf / vcns   # cns_tissue -> csf
+    k14 <- q_csf / v_csf   # csf -> cns_tissue
+    k41 <- q_csf / vcns   # cns_tissue -> csf
     kel <- cl / vc       # systemic elimination out of central
 
     # -------------------------------------------------------------------

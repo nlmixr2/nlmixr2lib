@@ -80,7 +80,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     lhill_cl <- log(4.7); label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 HILL = 4.7 (RSE 13.5%)
 
     # CSF distribution
-    lqcsf <- log(13.7); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 2 QCSF/F = 13.7 L/h (RSE 43.6%)
+    lq_csf <- log(13.7); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 2 QCSF/F = 13.7 L/h (RSE 43.6%)
     fu <- fixed(0.9); label("Fraction unbound in plasma (unitless)") # Table 2 fu = 0.9 (fixed); Results cite literature value (ref 24)
     lpc <- log(1.65); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 2 PC = 1.65 (RSE 5.24%)
 
@@ -120,7 +120,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     vc <- exp(lvc) * (WT / 10.9)^e_wt_vc
     q <- exp(lq + etalq) * (WT / 10.9)^e_wt_cl
     vp <- exp(lvp) * (WT / 10.9)^e_wt_vc
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
+    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
     pc <- exp(lpc)
     mtt <- exp(lmtt)
     # Depot plus two transit compartments, ka = ktr (Fig 2 structure)
@@ -133,9 +133,9 @@ Panjasawatwong_2020_isoniazid <- function() {
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(central) <- ktr * transit2 - cl * Cc - q * Cc + q * peripheral1 / vp -
-      qcsf * fu * pc * Cc + qcsf * Ccsf
+      q_csf * fu * pc * Cc + q_csf * Ccsf
     d/dt(peripheral1) <- q * Cc - q * peripheral1 / vp
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
 
     # 4. Bioavailability
     f(depot) <- exp(lfdepot)

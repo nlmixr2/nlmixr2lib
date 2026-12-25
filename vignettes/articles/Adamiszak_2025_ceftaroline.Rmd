@@ -414,8 +414,8 @@ dep_params <- data.frame(
   lcl = log(deposit_indiv$cl), lvc = log(deposit_indiv$vc),
   lvp = log(deposit_indiv$vp), lq = log(deposit_indiv$q),
   e_crcl_cl = 0, e_cvvhd_vc = 0, e_cvvhdf_vc = 0, e_crrt_vp = 0, e_crrt_q = 0,
-  lvfilter = log(3.16963895935259), lvpostfilter = log(1.47519683424012),
-  lvdialysate = log(0.6657024155795507),
+  lv_filter = log(3.16963895935259), lv_postfilter = log(1.47519683424012),
+  lv_dialysate = log(0.6657024155795507),
   etaiov_cl_1 = 0, etaiov_cl_2 = 0, etalvc = 0, etalq = 0, etalvp = 0
 )
 replay <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
@@ -502,8 +502,8 @@ deposit_theta <- c(
   lvc = log(19.6835954243472), e_cvvhd_vc = 0.3611754610067365,
   e_cvvhdf_vc = -0.9366628084220988, lvp = log(16.3441671451621),
   e_crrt_vp = 0.88390106619693, lq = log(8.1596747033188),
-  e_crrt_q = 1.2836794972224, lvfilter = log(3.16963895935259),
-  lvpostfilter = log(1.47519683424012), lvdialysate = log(0.6657024155795507)
+  e_crrt_q = 1.2836794972224, lv_filter = log(3.16963895935259),
+  lv_postfilter = log(1.47519683424012), lv_dialysate = log(0.6657024155795507)
 )
 deposit_omega <- lotri::lotri(
   etaiov_cl_1 ~ 0.3333396262193932^2,

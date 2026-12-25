@@ -577,7 +577,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** `Km`, `KM`, `Km1`.
 - **Example models:** `Jager_2011_gemtuzumab.R`, `Kloft_2004_sibrotuzumab.R`, `Svensson_2018_rifampicin.R`.
 
-### lqcsf (**canonical log-transformed inter-compartmental clearance between central and CSF**)
+### lq_csf (**canonical log-transformed inter-compartmental clearance between central and CSF**)
 - **Type:** log-transformed-pk
 - **Role:** Log of the distribution clearance between `central` and `csf` (volume / time). Not the bulk flow of CSF, which is `q_csf`.
 - **Source aliases:** `QCSF`, `Q2`.
@@ -5619,7 +5619,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
   - `fu Cpost`, `fu,post` -- Ulldemolins 2026 Table 2 and Supplement 5 notation.
   - `fu,pre`, `fu,post` -- Roberts 2025 Supplement 1 Tables E and F and the p. 8 equations ('fCp(pre) = Cp(pre) x fu,pre').
 - **Example models:** `Ulldemolins_2026_vancomycin.R` (founding example; 0.75 post-filter vs 0.80 pre-filter, both constant with no IIV, logit-normal per Supplement 5), `Roberts_2025_piperacillin.R` (founding example; 0.95 pre- and post-filter), `Roberts_2025_tazobactam.R` (0.96 pre-, 0.95 post-filter).
-- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `vpostfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction. `prefilter` is spelled out for the same reason as `postfilter`, because `pre` in suffix position is reserved for a PRECURSOR.
+- **Notes:** The `postfilter` token is the one the registers already use for the post-filter limb (`circuit_postfilter`, `v_postfilter`, the `Cpostfilter` observable). Distinct from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`), a tissue-site unbound fraction. `prefilter` is spelled out for the same reason as `postfilter`, because `pre` in suffix position is reserved for a PRECURSOR.
 ### fumin, fumax, cup50 (**canonical saturable concentration-dependent unbound fraction**)
 - **Type:** paper-named-param
 - **Role:** Three-parameter description of an unbound fraction that *rises with concentration* because the binding protein saturates, as happens with drugs bound principally to alpha-1-acid glycoprotein (a low-capacity, high-affinity binder). The derived quantity inside `model` keeps the canonical name `fu`, computed on the total (not unbound) concentration in the units the source tabulates the binding data on:
@@ -7092,7 +7092,7 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 
 Prescription, geometry and transport parameters of an extracorporeal blood circuit carried as *structure* (see the `circuit_*` / `reservoir_*` compartment namespace in `inst/references/compartment-names.md`). Like that namespace these names are modality-neutral, so an ECMO oxygenator or an apheresis column reuses them. The five `q*` flows are the settings a clinician dials into the machine and are exposed as fixed `ini()` entries so a user can re-point a circuit model at a different prescription with `rxSolve(params = ...)` rather than editing the model. Registered 2026-09-02 alongside the compartment family (PMC13274749).
 
-### qbfr (**canonical extracorporeal circuit blood flow rate**)
+### q_blood_circuit (**canonical extracorporeal circuit blood flow rate**)
 - **Type:** paper-named-param
 - **Role:** Blood flow rate drawn from the patient (or the ex vivo reservoir) through the circuit. Splits on the systemic haematocrit into the red-cell and plasma delivery fluxes.
 - **Source aliases:** `Q_BFR`, `BFR`, `blood flow rate`
@@ -7108,7 +7108,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 
 ### q_pre_blood_pump (**canonical pre-blood pump flow rate**)
 - **Type:** paper-named-param
-- **Role:** Pre-blood pump replacement fluid flow rate, infused into the blood line upstream of the filter. Dilutes the blood entering the filter, which is why the pre-filter haematocrit is `hct * qbfr / (qbfr + q_pre_blood_pump)`.
+- **Role:** Pre-blood pump replacement fluid flow rate, infused into the blood line upstream of the filter. Dilutes the blood entering the filter, which is why the pre-filter haematocrit is `hct * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump)`.
 - **Source aliases:** `Q_PBP`, `PBP`, `pre-blood pump`
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 
@@ -7153,31 +7153,31 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `Wang_2021_meropenem.R` (founding example; estimated `0.257`, CVVHDF with AN69 membrane).
 - **Notes:** Bare `sc` is reserved as the subcutaneous route stratum level, so the hemofilter sieving coefficient uses `sieving`. Stored as a unitless fraction (0-1) even when a source table prints a percentage. Ratified by the maintainers 2026-12-19 with the Wang 2021 meropenem extraction.
 
-### vreservoir (**canonical ex vivo blood reservoir volume**)
+### v_reservoir (**canonical ex vivo blood reservoir volume**)
 - **Type:** paper-named-param
 - **Role:** Volume of the closed-loop blood reservoir of an ex vivo bench circuit; splits on the haematocrit into the `reservoir_plasma` and `reservoir_rbc` volumes.
 - **Source aliases:** `reservoir volume`
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 
-### vfilter (**canonical circuit blood-side volume**)
+### v_filter (**canonical circuit blood-side volume**)
 - **Type:** paper-named-param
 - **Role:** Blood-side volume of the circuit's drug-contacting body -- the hemofilter (or oxygenator) together with the tubing prime volume; splits on the mean filter haematocrit into the `circuit_plasma` and `circuit_rbc` volumes.
 - **Source aliases:** `filter volume`, `Filter Blood Volume`, `Circuit Blood Volume`, `VCRRT` (Adamiszak 2025 Table 2)
-- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Adamiszak_2025_ceftaroline.R` (estimated, so carried in the log form `lvfilter = log(2.69)`; the filter compartment lumps plasma and red cells)
-- **Notes:** Device product guides tabulate the filter blood volume and the circuit blood volume separately; a model that lumps the tubing into the filter state should carry the *circuit* volume here and say which it used. A device constant is written bare; an estimated volume takes the log form `lvfilter`.
+- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Adamiszak_2025_ceftaroline.R` (estimated, so carried in the log form `lv_filter = log(2.69)`; the filter compartment lumps plasma and red cells)
+- **Notes:** Device product guides tabulate the filter blood volume and the circuit blood volume separately; a model that lumps the tubing into the filter state should carry the *circuit* volume here and say which it used. A device constant is written bare; an estimated volume takes the log form `lv_filter`.
 
-### vdialysate (**canonical hemofilter dialysate-side volume**)
+### v_dialysate (**canonical hemofilter dialysate-side volume**)
 - **Type:** paper-named-param
 - **Role:** Dialysate-side volume of a hemofilter or dialyser; the volume of the `circuit_dialysate` state.
 - **Source aliases:** `dialysate volume`, `filter prime volume`, `VEffluent` (Adamiszak 2025 Table 2; see the `circuit_dialysate` entry for why that paper's "effluent" volume belongs here)
-- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Adamiszak_2025_ceftaroline.R` (estimated, log form `lvdialysate = log(0.60)`)
+- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `Adamiszak_2025_ceftaroline.R` (estimated, log form `lv_dialysate = log(0.60)`)
 
-### vpostfilter (**canonical circuit post-filter return-limb volume**)
+### v_postfilter (**canonical circuit post-filter return-limb volume**)
 - **Type:** paper-named-param
-- **Role:** Volume of the `circuit_postfilter` state -- the blood-side return limb between the device body and the patient. Sets the post-filter-to-patient return rate constant `qbfr / vpostfilter` and the post-filter concentration `circuit_postfilter / vpostfilter`.
+- **Role:** Volume of the `circuit_postfilter` state -- the blood-side return limb between the device body and the patient. Sets the post-filter-to-patient return rate constant `q_blood_circuit / v_postfilter` and the post-filter concentration `circuit_postfilter / v_postfilter`.
 - **Source aliases:** `VPost-filter`, `Vpost` -- Adamiszak 2025 Table 2 and mlxtran; `V2` -- Wang 2021 Methods and Table 4 ('0.025 fixed', volume of the post-CRRT pipeline).
-- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; estimated, log form `lvpostfilter = log(1.15)`), `Wang_2021_meropenem.R` (fixed device constant `vpostfilter = fixed(0.025)` L)
-- **Notes:** Written bare as a device constant and as `lvpostfilter` when estimated, like `vfilter` / `lvfilter`. `Sime_2019b_ceftolozane.R` also uses the name `lvpostfilter`, for the volume of its paper-specific empirical `postfilter` compartment (~18 L, exchanging with the peripheral compartment); that is a fitted body-side volume, not a circuit limb.
+- **Example models:** `Adamiszak_2025_ceftaroline.R` (founding example; estimated, log form `lv_postfilter = log(1.15)`), `Wang_2021_meropenem.R` (fixed device constant `v_postfilter = fixed(0.025)` L)
+- **Notes:** Written bare as a device constant and as `lv_postfilter` when estimated, like `v_filter` / `lv_filter`. `Sime_2019b_ceftolozane.R` also uses the name `lv_postfilter`, for the volume of its paper-specific empirical `postfilter` compartment (~18 L, exchanging with the peripheral compartment); that is a fitted body-side volume, not a circuit limb.
 
 ### safilter (**canonical hemofilter membrane surface area**)
 - **Type:** paper-named-param
@@ -7270,7 +7270,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 
 ### fcircuit (**canonical scaling factor on an extracorporeal circuit's volume and flow**)
 - **Type:** paper-named-param
-- **Role:** Unitless factor that multiplies both the volume and the exchange flow of a lumped extracorporeal-circuit compartment, scaling a nominal circuit (a priming volume and a blood flow) to the fraction that exchanges with the modelled plasma: `vcircuit <- CIRCUIT_PRIME_VOL * fcircuit`, `qcircuit <- qbfr * (WT / 70)^0.75 * fcircuit`.
+- **Role:** Unitless factor that multiplies both the volume and the exchange flow of a lumped extracorporeal-circuit compartment, scaling a nominal circuit (a priming volume and a blood flow) to the fraction that exchanges with the modelled plasma: `vcircuit <- CIRCUIT_PRIME_VOL * fcircuit`, `qcircuit <- q_blood_circuit * (WT / 70)^0.75 * fcircuit`.
 - **Source aliases:** `THETA(8)`, `Scaling factor for the CPB compartment` (Gebreyesus 2024 Table 3 and Supplementary Material S3)
 - **Example models:** `Gebreyesus_2024_cefazolin.R` (founding example; estimated at 0.679, which the authors read as the plasma proportion of whole blood)
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11881764). Carried bare, like `fdepot`, because it is estimated without between-subject variability on a bounded scale. Distinct from `hct` (a measured haematocrit; a value of 1 - `hct` would be a derived plasma fraction, not an estimate), from `krbc` (a red-cell partition ratio) from the `sf<n>` Kpu scaling factors, whose entry forbids reuse for a generic scaling factor, and from the `f<matrix>` concentration ratios (`circuit` is not a sampled matrix; nothing is measured in it). One factor scales both volume and flow, so the circuit's exchange rate constant out of the circuit (`qcircuit / vcircuit`) does not depend on it; a paper that scales the two separately needs two parameters.

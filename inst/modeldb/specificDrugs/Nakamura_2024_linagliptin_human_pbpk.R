@@ -655,7 +655,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     fvasc_pancreas <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of pancreas vessel volume 0.1
     fvasc_remainder <- fixed(0.1); label("Remainder fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of remainder vessel volume 0.1
     fvasc_reproductive_organ <- fixed(0.02); label("Reproductive Organs fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of reproductive organs vessel volume 0.02
-    fvsalv <- fixed(0.1); label("Salivary Gland fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of salivary gland vessel volume 0.1
+    f_vsalv <- fixed(0.1); label("Salivary Gland fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of salivary gland vessel volume 0.1
     fvasc_serosa <- fixed(0.1); label("Serosa fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of serosa vessel volume 0.1
     fvasc_spleen <- fixed(0.282); label("Spleen fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of spleen vessel volume 0.282
     fvasc_skin <- fixed(0.019); label("Skin fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of skin vessel volume 0.019
@@ -689,7 +689,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of spleen 1.366512
     lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
     fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
-    fupalb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
+    fup_alb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
     ht <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
     lkbile <- fixed(log(0.605)); label("Biliary transit rate constant (1/h)")  # Table S2 biliary transit rate constant 0.605
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S2 Km for P-gp in human 187000
@@ -726,7 +726,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkd <- log(0.0259); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 2 Kd median 0.0259 nM
     flumen_kidney <- 0.447; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 2 flumen,kidney median 0.447
     lvmax_pgp <- log(10000000); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 2 Vmax,P-gp median 1e7 nmol/h
-    lpsdifentbe <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
+    lps_dif_ent_be <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
     llr <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
     gi_motility_factor_inhibited <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
     lkp_remainder_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
@@ -812,7 +812,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     koff <- exp(lkoff)
     kd <- exp(lkd)
     VmaxPgp <- exp(lvmax_pgp)
-    PSdifentBE <- exp(lpsdifentbe)
+    PSdifentBE <- exp(lps_dif_ent_be)
     LR <- exp(llr)
     Kprem_vivo <- exp(lkp_remainder_vivo)
     rGL <- exp(lrgl)
@@ -838,7 +838,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   Vsplv <- Vspl*fvasc_spleen # spleen
   Vrepv <- Vrep*fvasc_reproductive_organ # reproductiveorgans
   Vthyv <- Vthy*fvasc_thymus # thymus
-  Vsalv <- Vsal*fvsalv # salivarygland
+  Vsalv <- Vsal*f_vsalv # salivarygland
   Vremv <- Vrem*fvasc_remainder # remainder
   Vserosav <- Vserosa*fvasc_serosa # serosa
   
@@ -872,11 +872,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   # Differential equation #
   #########################
   
-  d/dt(Aehc_1) <- +CLinth_i*fbile*Aliver_1/Vh_i/Kph*fupalb +
-  CLinth_i*fbile*Aliver_2/Vh_i/Kph*fupalb +
-  CLinth_i*fbile*Aliver_3/Vh_i/Kph*fupalb +
-  CLinth_i*fbile*Aliver_4/Vh_i/Kph*fupalb +
-  CLinth_i*fbile*Aliver_5/Vh_i/Kph*fupalb -
+  d/dt(Aehc_1) <- +CLinth_i*fbile*Aliver_1/Vh_i/Kph*fup_alb +
+  CLinth_i*fbile*Aliver_2/Vh_i/Kph*fup_alb +
+  CLinth_i*fbile*Aliver_3/Vh_i/Kph*fup_alb +
+  CLinth_i*fbile*Aliver_4/Vh_i/Kph*fup_alb +
+  CLinth_i*fbile*Aliver_5/Vh_i/Kph*fup_alb -
   kbile*Aehc_1
   
   d/dt(Aehc_2) <- +kbile*Aehc_1 -
@@ -886,55 +886,55 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   kbile*Aehc_3
   
   
-  d/dt(Aserosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb +
+  d/dt(Aserosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb +
   koff*AsDPP4c_serosa -
   
-  kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb +
+  kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb +
   koff*AtDPP4c_serosa +
   
   Qserosa*Alung/Vl/Kpl*bpr -
   Qserosa*Aserosa/Vserosa/Kpgut*bpr
   
   
-  d/dt(AsDPP4c_serosa) <- +kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb -
+  d/dt(AsDPP4c_serosa) <- +kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb -
   koff*AsDPP4c_serosa
   
-  d/dt(AsDPP4f_serosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb +
+  d/dt(AsDPP4f_serosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb +
   koff*AsDPP4c_serosa
   
-  d/dt(AtDPP4c_serosa) <- +kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb -
+  d/dt(AtDPP4c_serosa) <- +kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb -
   koff*AtDPP4c_serosa
   
-  d/dt(AtDPP4f_serosa) <- -kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupalb +
+  d/dt(AtDPP4f_serosa) <- -kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fup_alb +
   koff*AtDPP4c_serosa
   
   
-  d/dt(Amucosal_blood1) <- -kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb +
+  d/dt(Amucosal_blood1) <- -kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood1 -
   
-  kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb +
+  kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood1 +
   
   Qduode_muc*Alung/Vl/Kpl*bpr -
   Qduode_muc*Amucosal_blood1/Vmucosal_blood1 +
   fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte -
-  (fupalb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1
+  (fup_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1
   
-  d/dt(AsDPP4c_mucosal_blood1) <- +kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb -
+  d/dt(AsDPP4c_mucosal_blood1) <- +kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb -
   koff*AsDPP4c_mucosal_blood1
   
-  d/dt(AsDPP4f_mucosal_blood1) <- -kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb +
+  d/dt(AsDPP4f_mucosal_blood1) <- -kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood1
   
-  d/dt(AtDPP4c_mucosal_blood1) <- +kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb -
+  d/dt(AtDPP4c_mucosal_blood1) <- +kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb -
   koff*AtDPP4c_mucosal_blood1
   
-  d/dt(AtDPP4f_mucosal_blood1) <- -kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fupalb +
+  d/dt(AtDPP4f_mucosal_blood1) <- -kon*AtDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood1
   
   
   d/dt(Aduodenum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte +
-  (fupalb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1 +
+  (fup_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1 +
   LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen -
   fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte -
   fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
@@ -956,32 +956,32 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_duodenum_lumen
   
   
-  d/dt(Amucosal_blood2) <- -kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb +
+  d/dt(Amucosal_blood2) <- -kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood2 -
   
-  kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb +
+  kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood2 +
   
   Qjeju_muc*Alung/Vl/Kpl*bpr -
   Qjeju_muc*Amucosal_blood2/Vmucosal_blood2 +
   fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte -
-  (fupalb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2
+  (fup_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2
   
-  d/dt(AsDPP4c_mucosal_blood2) <- +kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb -
+  d/dt(AsDPP4c_mucosal_blood2) <- +kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb -
   koff*AsDPP4c_mucosal_blood2
   
-  d/dt(AsDPP4f_mucosal_blood2) <- -kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb +
+  d/dt(AsDPP4f_mucosal_blood2) <- -kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood2
   
-  d/dt(AtDPP4c_mucosal_blood2) <- +kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb -
+  d/dt(AtDPP4c_mucosal_blood2) <- +kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb -
   koff*AtDPP4c_mucosal_blood2
   
-  d/dt(AtDPP4f_mucosal_blood2) <- -kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fupalb +
+  d/dt(AtDPP4f_mucosal_blood2) <- -kon*AtDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood2
   
   
   d/dt(Ajejunum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte +
-  (fupalb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2 +
+  (fup_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2 +
   LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen -
   fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte -
   fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
@@ -1003,32 +1003,32 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_jejunum_lumen
   
   
-  d/dt(Amucosal_blood3) <- -kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb +
+  d/dt(Amucosal_blood3) <- -kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood3 -
   
-  kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb +
+  kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood3 +
   
   Qile_muc*Alung/Vl/Kpl*bpr -
   Qile_muc*Amucosal_blood3/Vmucosal_blood3 +
   fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte -
-  (fupalb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3
+  (fup_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3
   
-  d/dt(AsDPP4c_mucosal_blood3) <- +kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb -
+  d/dt(AsDPP4c_mucosal_blood3) <- +kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb -
   koff*AsDPP4c_mucosal_blood3
   
-  d/dt(AsDPP4f_mucosal_blood3) <- -kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb +
+  d/dt(AsDPP4f_mucosal_blood3) <- -kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb +
   koff*AsDPP4c_mucosal_blood3
   
-  d/dt(AtDPP4c_mucosal_blood3) <- +kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb -
+  d/dt(AtDPP4c_mucosal_blood3) <- +kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb -
   koff*AtDPP4c_mucosal_blood3
   
-  d/dt(AtDPP4f_mucosal_blood3) <- -kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fupalb +
+  d/dt(AtDPP4f_mucosal_blood3) <- -kon*AtDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fup_alb +
   koff*AtDPP4c_mucosal_blood3
   
   
   d/dt(Aileum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte +
-  (fupalb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3 +
+  (fup_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3 +
   LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen -
   fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte -
   fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
@@ -1050,10 +1050,10 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_ileum_lumen
   
   
-  d/dt(ABlood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fupalb +
+  d/dt(ABlood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fup_alb +
   koff*AsDPP4c_blood -
   
-  kon*AtDPP4f_blood*ABlood/VBlood/bpr*fupalb +
+  kon*AtDPP4f_blood*ABlood/VBlood/bpr*fup_alb +
   koff*AtDPP4c_blood +
   
   Qh*Aliver_5/Vh_i/Kph*bpr +
@@ -1065,23 +1065,23 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   (Qk-Qu)*Akves/Vkves/Kpk*bpr -
   Ql*ABlood/VBlood
   
-  d/dt(AsDPP4c_blood) <- +kon*AsDPP4f_blood*ABlood/VBlood/bpr*fupalb -
+  d/dt(AsDPP4c_blood) <- +kon*AsDPP4f_blood*ABlood/VBlood/bpr*fup_alb -
   koff*AsDPP4c_blood
   
-  d/dt(AsDPP4f_blood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fupalb +
+  d/dt(AsDPP4f_blood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fup_alb +
   koff*AsDPP4c_blood
   
-  d/dt(AtDPP4c_blood) <- +kon*AtDPP4f_blood*ABlood/VBlood/bpr*fupalb -
+  d/dt(AtDPP4c_blood) <- +kon*AtDPP4f_blood*ABlood/VBlood/bpr*fup_alb -
   koff*AtDPP4c_blood
   
-  d/dt(AtDPP4f_blood) <- -kon*AtDPP4f_blood*ABlood/VBlood/bpr*fupalb +
+  d/dt(AtDPP4f_blood) <- -kon*AtDPP4f_blood*ABlood/VBlood/bpr*fup_alb +
   koff*AtDPP4c_blood
   
   
-  d/dt(Alung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fupalb +
+  d/dt(Alung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fup_alb +
   koff*AsDPP4c_lung -
   
-  kon*AtDPP4f_lung*Alung/Vl/Kpl*fupalb +
+  kon*AtDPP4f_lung*Alung/Vl/Kpl*fup_alb +
   koff*AtDPP4c_lung +
   
   Ql*ABlood/VBlood -
@@ -1099,25 +1099,25 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   Qs*Alung/Vl/Kpl*bpr -
   Qrem*Alung/Vl/Kpl*bpr -
   (Qk-GFR)*Alung/Vl/Kpl*bpr -
-  GFR*Alung/Vl/Kpl*fupalb
+  GFR*Alung/Vl/Kpl*fup_alb
   
-  d/dt(AsDPP4c_lung) <- +kon*AsDPP4f_lung*Alung/Vl/Kpl*fupalb -
+  d/dt(AsDPP4c_lung) <- +kon*AsDPP4f_lung*Alung/Vl/Kpl*fup_alb -
   koff*AsDPP4c_lung
   
-  d/dt(AsDPP4f_lung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fupalb +
+  d/dt(AsDPP4f_lung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fup_alb +
   koff*AsDPP4c_lung
   
-  d/dt(AtDPP4c_lung) <- +kon*AtDPP4f_lung*Alung/Vl/Kpl*fupalb -
+  d/dt(AtDPP4c_lung) <- +kon*AtDPP4f_lung*Alung/Vl/Kpl*fup_alb -
   koff*AtDPP4c_lung
   
-  d/dt(AtDPP4f_lung) <- -kon*AtDPP4f_lung*Alung/Vl/Kpl*fupalb +
+  d/dt(AtDPP4f_lung) <- -kon*AtDPP4f_lung*Alung/Vl/Kpl*fup_alb +
   koff*AtDPP4c_lung
   
   
-  d/dt(Aliver_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb +
+  d/dt(Aliver_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_1 -
   
-  kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb +
+  kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_1 +
   
   Qserosa*Aserosa/Vserosa/Kpgut*bpr +
@@ -1130,284 +1130,284 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   Qspl*Aspleen/Vspl/Kpspl*bpr -
   
   Qh*Aliver_1/Vh_i/Kph*bpr -
-  CLinth_i*Aliver_1/Vh_i/Kph*fupalb
+  CLinth_i*Aliver_1/Vh_i/Kph*fup_alb
   
   
-  d/dt(AsDPP4c_hepat_1) <- +kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb -
+  d/dt(AsDPP4c_hepat_1) <- +kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb -
   koff*AsDPP4c_hepat_1
   
-  d/dt(AsDPP4f_hepat_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb +
+  d/dt(AsDPP4f_hepat_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_1
   
-  d/dt(AtDPP4c_hepat_1) <- +kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb -
+  d/dt(AtDPP4c_hepat_1) <- +kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb -
   koff*AtDPP4c_hepat_1
   
-  d/dt(AtDPP4f_hepat_1) <- -kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupalb +
+  d/dt(AtDPP4f_hepat_1) <- -kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_1
   
   
-  d/dt(Aliver_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb +
+  d/dt(Aliver_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_2 -
   
-  kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb +
+  kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_2 +
   
   Qh*Aliver_1/Vh_i/Kph*bpr -
   Qh*Aliver_2/Vh_i/Kph*bpr -
-  CLinth_i*Aliver_2/Vh_i/Kph*fupalb
+  CLinth_i*Aliver_2/Vh_i/Kph*fup_alb
   
-  d/dt(AsDPP4c_hepat_2) <- +kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb -
+  d/dt(AsDPP4c_hepat_2) <- +kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb -
   koff*AsDPP4c_hepat_2
   
-  d/dt(AsDPP4f_hepat_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb +
+  d/dt(AsDPP4f_hepat_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_2
   
-  d/dt(AtDPP4c_hepat_2) <- +kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb -
+  d/dt(AtDPP4c_hepat_2) <- +kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb -
   koff*AtDPP4c_hepat_2
   
-  d/dt(AtDPP4f_hepat_2) <- -kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupalb +
+  d/dt(AtDPP4f_hepat_2) <- -kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_2
   
   
-  d/dt(Aliver_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb +
+  d/dt(Aliver_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_3 -
   
-  kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb +
+  kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_3 +
   
   Qh*Aliver_2/Vh_i/Kph*bpr -
   Qh*Aliver_3/Vh_i/Kph*bpr -
-  CLinth_i*Aliver_3/Vh_i/Kph*fupalb
+  CLinth_i*Aliver_3/Vh_i/Kph*fup_alb
   
-  d/dt(AsDPP4c_hepat_3) <- +kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb -
+  d/dt(AsDPP4c_hepat_3) <- +kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb -
   koff*AsDPP4c_hepat_3
   
-  d/dt(AsDPP4f_hepat_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb +
+  d/dt(AsDPP4f_hepat_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_3
   
-  d/dt(AtDPP4c_hepat_3) <- +kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb -
+  d/dt(AtDPP4c_hepat_3) <- +kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb -
   koff*AtDPP4c_hepat_3
   
-  d/dt(AtDPP4f_hepat_3) <- -kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupalb +
+  d/dt(AtDPP4f_hepat_3) <- -kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_3
   
   
-  d/dt(Aliver_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb +
+  d/dt(Aliver_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_4 -
   
-  kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb +
+  kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_4 +
   
   Qh*Aliver_3/Vh_i/Kph*bpr -
   Qh*Aliver_4/Vh_i/Kph*bpr -
-  CLinth_i*Aliver_4/Vh_i/Kph*fupalb
+  CLinth_i*Aliver_4/Vh_i/Kph*fup_alb
   
-  d/dt(AsDPP4c_hepat_4) <- +kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb -
+  d/dt(AsDPP4c_hepat_4) <- +kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb -
   koff*AsDPP4c_hepat_4
   
-  d/dt(AsDPP4f_hepat_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb +
+  d/dt(AsDPP4f_hepat_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_4
   
-  d/dt(AtDPP4c_hepat_4) <- +kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb -
+  d/dt(AtDPP4c_hepat_4) <- +kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb -
   koff*AtDPP4c_hepat_4
   
-  d/dt(AtDPP4f_hepat_4) <- -kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupalb +
+  d/dt(AtDPP4f_hepat_4) <- -kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_4
   
   
-  d/dt(Aliver_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb +
+  d/dt(Aliver_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_5 -
   
-  kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb +
+  kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_5 +
   
   Qh*Aliver_4/Vh_i/Kph*bpr -
   Qh*Aliver_5/Vh_i/Kph*bpr -
-  CLinth_i*Aliver_5/Vh_i/Kph*fupalb
+  CLinth_i*Aliver_5/Vh_i/Kph*fup_alb
   
-  d/dt(AsDPP4c_hepat_5) <- +kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb -
+  d/dt(AsDPP4c_hepat_5) <- +kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb -
   koff*AsDPP4c_hepat_5
   
-  d/dt(AsDPP4f_hepat_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb +
+  d/dt(AsDPP4f_hepat_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb +
   koff*AsDPP4c_hepat_5
   
-  d/dt(AtDPP4c_hepat_5) <- +kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb -
+  d/dt(AtDPP4c_hepat_5) <- +kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb -
   koff*AtDPP4c_hepat_5
   
-  d/dt(AtDPP4f_hepat_5) <- -kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupalb +
+  d/dt(AtDPP4f_hepat_5) <- -kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fup_alb +
   koff*AtDPP4c_hepat_5
   
   # Reproductive organs
-  d/dt(Areproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb +
+  d/dt(Areproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb +
   koff*AsDPP4c_reproductiveorgans -
   
-  kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb +
+  kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb +
   koff*AtDPP4c_reproductiveorgans -
   
   Qrep*Areproductiveorgans/Vrep/Kprep*bpr +
   Qrep*Alung/Vl/Kpl*bpr
   
   
-  d/dt(AsDPP4c_reproductiveorgans) <- +kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb -
+  d/dt(AsDPP4c_reproductiveorgans) <- +kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb -
   koff*AsDPP4c_reproductiveorgans
   
-  d/dt(AsDPP4f_reproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb +
+  d/dt(AsDPP4f_reproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb +
   koff*AsDPP4c_reproductiveorgans
   
-  d/dt(AtDPP4c_reproductiveorgans) <- +kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb -
+  d/dt(AtDPP4c_reproductiveorgans) <- +kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb -
   koff*AtDPP4c_reproductiveorgans
   
-  d/dt(AtDPP4f_reproductiveorgans) <- -kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupalb +
+  d/dt(AtDPP4f_reproductiveorgans) <- -kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fup_alb +
   koff*AtDPP4c_reproductiveorgans
   
   # Thymus
-  d/dt(Athymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb +
+  d/dt(Athymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb +
   koff*AsDPP4c_thymus -
   
-  kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb +
+  kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb +
   koff*AtDPP4c_thymus -
   
   Qthy*Athymus/Vthy/Kpthy*bpr +
   Qthy*Alung/Vl/Kpl*bpr
   
   
-  d/dt(AsDPP4c_thymus) <- +kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb -
+  d/dt(AsDPP4c_thymus) <- +kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb -
   koff*AsDPP4c_thymus
   
-  d/dt(AsDPP4f_thymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb +
+  d/dt(AsDPP4f_thymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb +
   koff*AsDPP4c_thymus
   
-  d/dt(AtDPP4c_thymus) <- +kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb -
+  d/dt(AtDPP4c_thymus) <- +kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb -
   koff*AtDPP4c_thymus
   
-  d/dt(AtDPP4f_thymus) <- -kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupalb +
+  d/dt(AtDPP4f_thymus) <- -kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fup_alb +
   koff*AtDPP4c_thymus
   
   # Salivary gland
-  d/dt(Asalivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb +
+  d/dt(Asalivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb +
   koff*AsDPP4c_salivarygland -
   
-  kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb +
+  kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb +
   koff*AtDPP4c_salivarygland -
   
   Qsal*Asalivarygland/Vsal/Kpsal_vivo*bpr +
   Qsal*Alung/Vl/Kpl*bpr
   
   
-  d/dt(AsDPP4c_salivarygland) <- +kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb -
+  d/dt(AsDPP4c_salivarygland) <- +kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb -
   koff*AsDPP4c_salivarygland
   
-  d/dt(AsDPP4f_salivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb +
+  d/dt(AsDPP4f_salivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb +
   koff*AsDPP4c_salivarygland
   
-  d/dt(AtDPP4c_salivarygland) <- +kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb -
+  d/dt(AtDPP4c_salivarygland) <- +kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb -
   koff*AtDPP4c_salivarygland
   
-  d/dt(AtDPP4f_salivarygland) <- -kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupalb +
+  d/dt(AtDPP4f_salivarygland) <- -kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fup_alb +
   koff*AtDPP4c_salivarygland
   
   # Pancreas
-  d/dt(Apancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupalb +
+  d/dt(Apancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fup_alb +
   koff*AsDPP4c_pancreas -
   
   Qpan*Apancreas/Vpan/Kppan*bpr +
   Qpan*Alung/Vl/Kpl*bpr
   
-  d/dt(AsDPP4c_pancreas) <- +kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupalb -
+  d/dt(AsDPP4c_pancreas) <- +kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fup_alb -
   koff*AsDPP4c_pancreas
   
-  d/dt(AsDPP4f_pancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupalb +
+  d/dt(AsDPP4f_pancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fup_alb +
   koff*AsDPP4c_pancreas
   
-  d/dt(Aspleen) <- -kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fupalb +
+  d/dt(Aspleen) <- -kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fup_alb +
   koff*AsDPP4c_spleen -
   
-  kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupalb +
+  kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fup_alb +
   koff*AtDPP4c_spleen -
   
   Qspl*Aspleen/Vspl/Kpspl*bpr +
   Qspl*Alung/Vl/Kpl*bpr
   
   
-  d/dt(AsDPP4c_spleen) <- +kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fupalb -
+  d/dt(AsDPP4c_spleen) <- +kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fup_alb -
   koff*AsDPP4c_spleen
   
-  d/dt(AsDPP4f_spleen) <- -kon*AsDPP4f_spleen *Aspleen/Vspl/Kpspl*fupalb +
+  d/dt(AsDPP4f_spleen) <- -kon*AsDPP4f_spleen *Aspleen/Vspl/Kpspl*fup_alb +
   koff*AsDPP4c_spleen
   
-  d/dt(AtDPP4c_spleen) <- +kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupalb -
+  d/dt(AtDPP4c_spleen) <- +kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fup_alb -
   koff*AtDPP4c_spleen
   
-  d/dt(AtDPP4f_spleen) <- -kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupalb +
+  d/dt(AtDPP4f_spleen) <- -kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fup_alb +
   koff*AtDPP4c_spleen
   
   
-  d/dt(Askin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fupalb +
+  d/dt(Askin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fup_alb +
   koff*AsDPP4c_skin -
   
-  kon*AtDPP4f_skin*Askin/Vs/Kps*fupalb +
+  kon*AtDPP4f_skin*Askin/Vs/Kps*fup_alb +
   koff*AtDPP4c_skin -
   
   Qs*Askin/Vs/Kps*bpr +
   Qs*Alung/Vl/Kpl*bpr
   
-  d/dt(AsDPP4c_skin) <- +kon*AsDPP4f_skin*Askin/Vs/Kps*fupalb -
+  d/dt(AsDPP4c_skin) <- +kon*AsDPP4f_skin*Askin/Vs/Kps*fup_alb -
   koff*AsDPP4c_skin
   
-  d/dt(AsDPP4f_skin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fupalb +
+  d/dt(AsDPP4f_skin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fup_alb +
   koff*AsDPP4c_skin
   
-  d/dt(AtDPP4c_skin) <- +kon*AtDPP4f_skin*Askin/Vs/Kps*fupalb -
+  d/dt(AtDPP4c_skin) <- +kon*AtDPP4f_skin*Askin/Vs/Kps*fup_alb -
   koff*AtDPP4c_skin
   
-  d/dt(AtDPP4f_skin) <- -kon*AtDPP4f_skin*Askin/Vs/Kps*fupalb +
+  d/dt(AtDPP4f_skin) <- -kon*AtDPP4f_skin*Askin/Vs/Kps*fup_alb +
   koff*AtDPP4c_skin
   
   
-  d/dt(Aremainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupalb +
+  d/dt(Aremainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fup_alb +
   koff*AsDPP4c_remainder -
   
   Qrem*Aremainder/Vrem/Kprem*bpr +
   Qrem*Alung/Vl/Kpl*bpr
   
-  d/dt(AsDPP4c_remainder) <- +kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupalb -
+  d/dt(AsDPP4c_remainder) <- +kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fup_alb -
   koff*AsDPP4c_remainder
   
-  d/dt(AsDPP4f_remainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupalb +
+  d/dt(AsDPP4f_remainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fup_alb +
   koff*AsDPP4c_remainder
   
   
-  d/dt(Akves) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb +
+  d/dt(Akves) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb +
   koff*AsDPP4c_kidneyVessel -
   
-  kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb +
+  kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb +
   koff*AtDPP4c_kidneyVessel +
   
   (Qk-GFR)*Alung/Vl/Kpl*bpr -
   (Qk-Qu)*Akves/Vkves/Kpk*bpr -
   
-  CLsecint*Akves/Vkves/Kpk*fupalb +
+  CLsecint*Akves/Vkves/Kpk*fup_alb +
   CLreabDPP4*AtDPP4c_kidneytubule/Vktubule
   
   
-  d/dt(AsDPP4c_kidneyVessel) <- +kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb -
+  d/dt(AsDPP4c_kidneyVessel) <- +kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb -
   koff*AsDPP4c_kidneyVessel
   
-  d/dt(AsDPP4f_kidneyVessel) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb +
+  d/dt(AsDPP4f_kidneyVessel) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb +
   koff*AsDPP4c_kidneyVessel
   
-  d/dt(AtDPP4c_kidneyVessel) <- +kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb -
+  d/dt(AtDPP4c_kidneyVessel) <- +kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb -
   koff*AtDPP4c_kidneyVessel
   
-  d/dt(AtDPP4f_kidneyVessel) <- -kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupalb +
+  d/dt(AtDPP4f_kidneyVessel) <- -kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fup_alb +
   koff*AtDPP4c_kidneyVessel
   
   
   d/dt(Aktubule) <- -kon*AtDPP4f_kidneytubule*Aktubule/Vktubule +
   koff*AtDPP4c_kidneytubule +
   
-  GFR*Alung/Vl/Kpl*fupalb + # "GFR" is not a mistake
-  CLsecint*Akves/Vkves/Kpk*fupalb -
+  GFR*Alung/Vl/Kpl*fup_alb + # "GFR" is not a mistake
+  CLsecint*Akves/Vkves/Kpk*fup_alb -
   Qu*Aktubule/Vktubule
   
   d/dt(AtDPP4c_kidneytubule) <- +kon*AtDPP4f_kidneytubule*Aktubule/Vktubule -
@@ -1419,11 +1419,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   CLreabDPP4*AtDPP4c_kidneytubule/Vktubule
   
   
-  d/dt(Xmetab) <- +CLinth_i*(1-fbile)*Aliver_1/Vh_i/Kph*fupalb +
-  CLinth_i*(1-fbile)*Aliver_2/Vh_i/Kph*fupalb +
-  CLinth_i*(1-fbile)*Aliver_3/Vh_i/Kph*fupalb +
-  CLinth_i*(1-fbile)*Aliver_4/Vh_i/Kph*fupalb +
-  CLinth_i*(1-fbile)*Aliver_5/Vh_i/Kph*fupalb
+  d/dt(Xmetab) <- +CLinth_i*(1-fbile)*Aliver_1/Vh_i/Kph*fup_alb +
+  CLinth_i*(1-fbile)*Aliver_2/Vh_i/Kph*fup_alb +
+  CLinth_i*(1-fbile)*Aliver_3/Vh_i/Kph*fup_alb +
+  CLinth_i*(1-fbile)*Aliver_4/Vh_i/Kph*fup_alb +
+  CLinth_i*(1-fbile)*Aliver_5/Vh_i/Kph*fup_alb
   
   d/dt(Xurine) <- +Qu*Aktubule/Vktubule
   
@@ -1466,7 +1466,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   OrganDPP4_liver <- CDPP4_liver*(Vh-Veh)
   OrganDPP4_kidney <- CDPP4_kidney*(Vkves*(1-fvasc_kidney)+Vktubule)
   OrganDPP4_spleen <- CDPP4_spleen*Vspl*(1-fvasc_spleen)
-  OrganDPP4_salivarygland <- CDPP4_salivarygland*Vsal*(1-fvsalv)
+  OrganDPP4_salivarygland <- CDPP4_salivarygland*Vsal*(1-f_vsalv)
   OrganDPP4_thymus <- CDPP4_thymus*Vthy*(1-fvasc_thymus)
   OrganDPP4_reproductiveorgans <- CDPP4_reproductiveorgans*Vrep*(1-fvasc_reproductive_organ)
   OrganDPP4_intestine <- OrganDPP4_liver*rGL

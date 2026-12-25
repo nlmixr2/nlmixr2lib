@@ -190,7 +190,7 @@ arm_map <- data.frame(
   dplyr::mutate(regimen = factor(regimen, levels = regimens$regimen))
 
 sim_arms <- rxode2::rxSolve(mod, events = ev_arms, returnType = "data.frame") |>
-  dplyr::select(id, time, Cc, Ccsf, qcsf, cl_csf) |>
+  dplyr::select(id, time, Cc, Ccsf, q_csf, cl_csf) |>
   dplyr::left_join(arm_map, by = "id")
 ```
 
@@ -272,8 +272,8 @@ parameters. The two routes agree, and both reproduce Table 3.
 
 ```{r scenario-check}
 param_ratio <- sim_arms |>
-  dplyr::distinct(id, qcsf, cl_csf) |>
-  dplyr::mutate(ratio_param = qcsf / (qcsf + cl_csf))
+  dplyr::distinct(id, q_csf, cl_csf) |>
+  dplyr::mutate(ratio_param = q_csf / (q_csf + cl_csf))
 chk <- dplyr::inner_join(ratio_arms, param_ratio, by = "id") |>
   dplyr::mutate(pct_diff = 100 * (ratio / ratio_param - 1))
 

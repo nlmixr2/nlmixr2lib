@@ -87,7 +87,7 @@ Busker_2022_temozolomide <- function() {
     lcl <- log(3.29); label("Clearance CL at BSA 0.98 m^2 (L/h)") # Table 2 CL = 3.29 L/h (RSE 10.46%)
     lvc <- log(10.5); label("Central (plasma) volume of distribution Vc (L)") # Table 2 Vc = 10.5 L (RSE 15.82%)
     lv_csf <- fixed(log(0.09)); label("CSF volume of distribution VCSF (L)") # Table 2 VCSF = 0.09 L FIXED; Methods: 90 mL from 3 mL/kg (children) / 2 mL/kg (adolescents)
-    lqcsf <- log(0.0327); label("Inter-compartmental clearance from central to CSF Q (L/h)") # Table 2 Q = 0.0327 L/h (RSE 18.21%)
+    lq_csf <- log(0.0327); label("Inter-compartmental clearance from central to CSF Q (L/h)") # Table 2 Q = 0.0327 L/h (RSE 18.21%)
     lktr <- log(0.983); label("Transit rate constant from CSF to transit and from transit to central KTR (1/h)") # Table 2 KTR = 0.983 1/h (RSE 15.23%)
     lfdepot <- fixed(log(1)); label("Oral bioavailability F (unitless)") # Methods: 'A bioavailability of 1 was assumed'
 
@@ -110,7 +110,7 @@ Busker_2022_temozolomide <- function() {
     cl <- exp(lcl + etalcl) * (BSA / 0.98)
     vc <- exp(lvc)
     v_csf <- exp(lv_csf)
-    qcsf <- exp(lqcsf)
+    q_csf <- exp(lq_csf)
     ktr <- exp(lktr)
 
     # 2. ODE system (Fig 2): central -> CSF at Q; CSF -> transit -> central,
@@ -118,8 +118,8 @@ Busker_2022_temozolomide <- function() {
     Cc <- central / vc
     Ccsf <- csf / v_csf
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cc - qcsf * Cc + ktr * transit1
-    d/dt(csf) <- qcsf * Cc - ktr * csf
+    d/dt(central) <- ka * depot - cl * Cc - q_csf * Cc + ktr * transit1
+    d/dt(csf) <- q_csf * Cc - ktr * csf
     d/dt(transit1) <- ktr * csf - ktr * transit1
 
     # 3. Bioavailability

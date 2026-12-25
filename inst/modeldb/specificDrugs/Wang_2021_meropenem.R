@@ -138,7 +138,7 @@ Wang_2021_meropenem <- function() {
     label("CRRT hemofilter sieving coefficient (fraction)") # Table 4, 'SC (%)' = 25.7% (RSE 28.4%, SIR 25.7 [10.4-40.5]); Table 4 footnote uses 0.257
     qeff_wt <- fixed(0.045)
     label("CRRT weight-normalised effluent flow rate (L/h/kg)") # Methods '45 ml/kg/h' and Table 4, 'Q (L/h/kg)' = 0.045 * bodyweight
-    vpostfilter <- fixed(0.025)
+    v_postfilter <- fixed(0.025)
     label("Post-CRRT circuit compartment volume (L)") # Methods '25 ml' and Table 4, 'V2 (L)' = 0.025
 
     # Between-subject variability (Table 4 'CV for IIV', converted via omega^2 = log(1 + CV^2))
@@ -169,7 +169,7 @@ Wang_2021_meropenem <- function() {
     #   post-CRRT -> central:     Flow / V2
     kel <- cl / vc
     k_central_postfilter <- (1 - sieving) * qeff / vc
-    k_postfilter_central <- qeff / vpostfilter
+    k_postfilter_central <- qeff / v_postfilter
 
     d/dt(central) <- -(kel + k_central_postfilter) * central +
       k_postfilter_central * circuit_postfilter
@@ -177,7 +177,7 @@ Wang_2021_meropenem <- function() {
       k_postfilter_central * circuit_postfilter
 
     Cc <- central / vc
-    Cpostfilter <- circuit_postfilter / vpostfilter
+    Cpostfilter <- circuit_postfilter / v_postfilter
 
     Cc ~ lnorm(expSd)
     Cpostfilter ~ lnorm(expSd_Cpostfilter)
