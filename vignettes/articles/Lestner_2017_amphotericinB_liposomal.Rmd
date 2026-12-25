@@ -1,0 +1,293 @@
+---
+title: "Liposomal amphotericin B for cryptococcal meningoencephalitis (Lestner 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Liposomal amphotericin B for cryptococcal meningoencephalitis (Lestner 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(1017)
+```
+
+# Model and source
+
+Lestner 2017 developed experimental pharmacokinetic-pharmacodynamic (PK-PD)
+models of short courses of liposomal amphotericin B (AmBisome, LAMB) for
+induction therapy of cryptococcal meningoencephalitis, in a murine model and a
+rabbit bridging model. The paper contributes two models to `nlmixr2lib`:
+
+* **`Lestner_2017_amphotericinB_liposomal_mouse`** - a murine three-compartment
+  PK model (plasma, a peripheral compartment, and a slowly equilibrating
+  cerebrum compartment that behaves as a drug depot) coupled to a
+  capacity-limited fungal-growth model in the cerebrum whose growth is
+  suppressed by a Hill function of the cerebral drug amount (Equations 1-4,
+  Table 1).
+* **`Lestner_2017_amphotericinB_liposomal_rabbit`** - a rabbit two-compartment
+  PK model in which the central volume contracts with time (Equations 5-8).
+
+```{r model-meta}
+mouse <- readModelDb("Lestner_2017_amphotericinB_liposomal_mouse")
+rabbit <- readModelDb("Lestner_2017_amphotericinB_liposomal_rabbit")
+```
+
+* Citation: `r rxode2::rxode(mouse)$reference`
+* Article: [Antimicrob Agents Chemother 2017;61(6):e00090-17](https://doi.org/10.1128/AAC.00090-17)
+
+The long cerebral residence of amphotericin B produces a persistent,
+depot-like antifungal effect that outlasts detectable drug: the paper's central
+finding is that a single 20 mg/kg dose and 20 mg/kg/day for two weeks produce
+nearly identical pharmacodynamics in the mouse.
+
+# Population
+
+The murine PK-PD data came from CD-1 mice infected intravenously with
+3 x 10^8 CFU of *Cryptococcus neoformans* var. *grubii* (H99) and treated from
+24 h post-inoculation with liposomal amphotericin B at 0.5-20 mg/kg/day or a
+single 20 mg/kg dose. Groups of three mice were sacrificed at predefined
+intervals in a destructive design; the cerebral fungal burden (log10 CFU/g) was
+the primary pharmacodynamic readout and plasma and cerebral drug concentrations
+were obtained in separate groups. The rabbit bridging model used the Perfect
+rabbit model of cryptococcal meningoencephalitis (cisternal infection), with
+5 mg/kg given as a single dose, three doses every 24 h, or daily. Both data sets
+were modelled with Pmetrics (nonparametric adaptive grid), weighting each
+observation by its measured between-animal variance.
+
+The `population` metadata is available programmatically, e.g.
+`readModelDb("Lestner_2017_amphotericinB_liposomal_mouse")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the two model files under `inst/modeldb/specificDrugs/`. The murine PK-PD
+parameters use the Table 1 **median** column (see Assumptions and deviations);
+the rabbit parameters use the reported means.
+
+| Equation / parameter | Value (typical) | Source location |
+|----------------------|-----------------|-----------------|
+| Mouse `cl` (CLS) | 0.00094 L/h | Table 1, median |
+| Mouse `vc` (Vol) | 0.0027 L | Table 1, median |
+| Mouse `k12` (Kcp) | 10.52 /h | Table 1, median |
+| Mouse `k21` (Kpc) | 23.33 /h | Table 1, median |
+| Mouse `kcb` | 0.22 /h | Table 1, median |
+| Mouse `kbc` | 0.01 /h | Table 1, median |
+| Mouse `kgmax` (Kg max) | 0.084 /h | Table 1, median |
+| Mouse `hill` (Hg) | 7.72 | Table 1, median |
+| Mouse `c50g` (C50g) | 0.056 mg/L | Table 1, median |
+| Mouse `popmax` (Popmax) | 57,435,030 CFU/g | Table 1, median |
+| Mouse `vbrain` (Vm) | 0.94 L | Table 1, median |
+| Mouse `fungus0` | 207 CFU/g | Table 1, median (initial condition) |
+| Mouse `d/dt(central)` | n/a | Equation 1 |
+| Mouse `d/dt(peripheral1)` | n/a | Equation 2 |
+| Mouse `d/dt(cerebrum)` | n/a | Equation 3 |
+| Mouse `d/dt(fungus)` | n/a | Equation 4 |
+| Rabbit `cl` (CLS) | 0.018 L/h | Results, 'PK-PD relationships in rabbits' (mean) |
+| Rabbit `k12` (Kcp) | 10.37 /h | Results (mean) |
+| Rabbit `k21` (Kpc) | 26.09 /h | Results (mean) |
+| Rabbit `kvol` (K) | 0.093 /h | Results (mean) |
+| Rabbit `vini` (Vini) | 4.717 L | Results (mean, initial condition) |
+| Rabbit `vfin` (Vfin) | 0.003 L | Results (mean) |
+| Rabbit `d/dt(central)` / `d/dt(vcentral)` / `Cc` | n/a | Equations 5-8 |
+
+Residual error for both models is a proportional term fixed at the assay
+imprecision (coefficient of variation < 7%); Pmetrics weighted every
+observation by its measured variance and the fitted error polynomial is not
+printed.
+
+# Murine PK-PD
+
+All figures below are typical-value (deterministic) predictions, matching the
+solid-line model fits the paper plots; the models carry nonparametric
+inter-individual variability (`omega^2 = log(1 + (SD/mean)^2)` from the Table 1
+SD column) for users who want a stochastic cohort. A body weight of 30 g is
+assumed for the mouse so that milligram doses correspond to the reported mg/kg
+(see Assumptions and deviations).
+
+```{r mouse-typical}
+mouse_t <- rxode2::zeroRe(mouse)
+wt_mouse <- 0.030 # kg; assumed (not reported)
+
+solve_mouse <- function(mg_per_kg, times, single = TRUE, n_days = 10) {
+  amt <- mg_per_kg * wt_mouse
+  if (single) {
+    ev <- rxode2::et(amt = amt, cmt = "central", time = 0)
+  } else {
+    ev <- rxode2::et(amt = amt, cmt = "central", time = 24, ii = 24, addl = n_days - 1)
+  }
+  ev <- ev |> rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(mouse_t, ev))
+}
+```
+
+## Figure 3 - plasma pharmacokinetics (single 20 mg/kg)
+
+```{r fig3-pk}
+pk <- solve_mouse(20, seq(0, 240, by = 0.5), single = TRUE)
+ggplot(pk, aes(time, Cc)) +
+  geom_line(color = "firebrick") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma amphotericin B (mg/L)",
+       title = "Figure 3 - murine plasma PK after a single 20 mg/kg dose",
+       caption = "Replicates the plasma curve of Figure 3 of Lestner 2017.")
+
+# Terminal half-life over the slow phase (paper reports ~133 h).
+tail_pk <- subset(pk, time >= 100 & time <= 240 & Cc > 0)
+thalf <- -log(2) / coef(stats::lm(log(Cc) ~ time, tail_pk))[2]
+cat(sprintf("Terminal plasma half-life (100-240 h): %.0f h (paper ~133 h)\n", thalf))
+```
+
+## Figure 2 - single dose vs daily dosing (durable suppression)
+
+The paper's key pharmacodynamic result: a single 20 mg/kg dose suppresses the
+cerebral fungal burden through 240 h, nearly identically to 20 mg/kg/day.
+
+```{r fig2-pd}
+single20 <- solve_mouse(20, seq(0, 240, by = 0.5), single = TRUE) |> mutate(regimen = "single 20 mg/kg")
+daily20 <- solve_mouse(20, seq(0, 240, by = 0.5), single = FALSE) |> mutate(regimen = "20 mg/kg/day")
+control <- solve_mouse(0, seq(0, 240, by = 0.5), single = TRUE) |> mutate(regimen = "untreated control")
+
+pd <- bind_rows(control, single20, daily20)
+ggplot(pd, aes(time, log10_fungus, color = regimen)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cerebral fungal burden (log10 CFU/g)",
+       title = "Figure 2 - single 20 mg/kg vs 20 mg/kg/day",
+       caption = "Replicates Figure 2 of Lestner 2017: single dose ~ daily dosing.") +
+  theme(legend.position = "bottom")
+
+cat(sprintf("log10 CFU/g at 240 h: control %.2f | single %.2f | daily %.2f\n",
+            tail(control$log10_fungus, 1), tail(single20$log10_fungus, 1),
+            tail(daily20$log10_fungus, 1)))
+```
+
+## Figure 1F - dose-response
+
+```{r fig1f-dr}
+doses <- c(0, 0.5, 3, 10, 20)
+dr <- lapply(doses, function(d) {
+  s <- solve_mouse(d, seq(0, 240, by = 1), single = (d == 0), n_days = 10)
+  data.frame(mg_per_kg = d, log10_fungus_240 = s$log10_fungus[which.min(abs(s$time - 240))])
+}) |> bind_rows()
+
+ggplot(dr, aes(mg_per_kg, log10_fungus_240)) +
+  geom_line() + geom_point(size = 2) +
+  labs(x = "Daily dose (mg/kg/day)", y = "Cerebral fungal burden at 240 h (log10 CFU/g)",
+       title = "Figure 1F - dose-response",
+       caption = "Replicates the dose-response of Figure 1 of Lestner 2017: near-maximal at 10-20 mg/kg/day.")
+knitr::kable(dr, digits = 2, caption = "Fungal burden at 240 h by daily dose.")
+```
+
+Near-maximal antifungal activity is reached at 10-20 mg/kg/day with a clear
+plateau, reproducing the paper's conclusion.
+
+## PKNCA - plasma exposure (single 20 mg/kg)
+
+```{r mouse-nca}
+nca_in <- solve_mouse(20, seq(0, 240, by = 0.25), single = TRUE) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 20 * wt_mouse)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+
+intervals <- data.frame(
+  start = 0, end = c(24, Inf),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE), aucinf.obs = c(FALSE, TRUE), half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(as.data.frame(nca_res$result)[, c("start", "end", "PPTESTCD", "PPORRES")],
+             digits = 1, caption = "Murine single-dose 20 mg/kg plasma NCA (simulated).")
+```
+
+The simulated AUC0-24 is below the paper's reported 550-600 mg*h/L: the
+nonparametric fit, which the authors noted was difficult, under-predicts the
+observed early plasma exposure. The dose-response shape (Figure 1F), the durable
+single-dose suppression (Figure 2) and the long terminal half-life (Figure 3) -
+the paper's substantive findings - are reproduced.
+
+# Rabbit PK
+
+The rabbit central volume contracts with time, so the plasma concentration
+`Cc = central / vcentral` rises after the dose before falling (a consequence of
+the published Equations 5-8). A body weight of 3 kg is assumed.
+
+```{r rabbit-pk}
+rabbit_t <- rxode2::zeroRe(rabbit)
+wt_rabbit <- 3.0 # kg; assumed (not reported)
+
+single5 <- as.data.frame(rxode2::rxSolve(
+  rabbit_t,
+  rxode2::et(amt = 5 * wt_rabbit, cmt = "central", time = 0) |> rxode2::et(seq(0, 120, by = 0.25))
+))
+ggplot(single5, aes(time, Cc)) +
+  geom_line(color = "steelblue") +
+  labs(x = "Time (h)", y = "Plasma amphotericin B (mg/L)",
+       title = "Rabbit plasma PK after a single 5 mg/kg dose",
+       caption = "Time-contracting central volume (Lestner 2017 Equations 5-8).")
+
+auc_inf <- with(single5, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+cat(sprintf("Single 5 mg/kg total AUC: %.0f mg*h/L (paper ~820-833)\n", auc_inf))
+
+# Three doses of 5 mg/kg every 24 h starting at 48 h: cumulative AUC48-120.
+three <- as.data.frame(rxode2::rxSolve(
+  rabbit_t,
+  rxode2::et(amt = 5 * wt_rabbit, cmt = "central", time = 48, ii = 24, addl = 2) |>
+    rxode2::et(seq(0, 120, by = 0.25))
+))
+auc_cum <- with(subset(three, time >= 48),
+                sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+cat(sprintf("Three 5 mg/kg doses cumulative AUC48-120: %.0f mg*h/L (paper 2499)\n", auc_cum))
+```
+
+The single-dose total AUC matches the paper's reported exposure (833 mg*h/L)
+exactly, and the three-dose cumulative AUC48-120 is within a few percent of the
+reported 2499 mg*h/L (the small excess is trapezoidal integration over the
+sharp concentration peak that the time-contracting volume produces).
+
+# Assumptions and deviations
+
+- **Murine PK-PD uses the Table 1 median column.** Pmetrics reports the mean,
+  median and SD of each parameter's nonparametric marginal; the marginals are
+  strongly skewed (for example the cerebrum-to-central rate constant Kbc has a
+  mean of 0.034 but a median of 0.01 /h). The maintainers verified that the
+  median column reproduces the paper's central finding (Figure 2: a single
+  20 mg/kg dose suppresses the fungal burden through 240 h, like daily dosing),
+  whereas the mean column regrows to carrying capacity by 240 h and contradicts
+  the figure. The means are recorded in the in-file comments for reference.
+- **Rabbit PK uses the reported means**, which the paper states "best accounted
+  for the observed PK data."
+- **Inter-individual variability** is approximated as log-normal with the
+  coefficient of variation of each Table 1 marginal,
+  `omega^2 = log(1 + (SD / mean)^2)`, carrying the typical value as the
+  log-normal median. Pmetrics estimates a discrete non-Gaussian joint
+  distribution and no correlations are published, so this is an approximation;
+  all figures here are typical-value predictions (`rxode2::zeroRe()`).
+- **Body weights are assumed**: 30 g for the mouse and 3 kg for the rabbit, so
+  that milligram doses correspond to the reported mg/kg. Neither weight is
+  stated in the paper. The mouse weight was chosen in the range of CD-1 mice; it
+  scales the absolute dose but not the mg/kg dose-response shape.
+- **Simulated murine AUC0-24 runs below the reported 550-600 mg*h/L.** The
+  nonparametric fit under-predicts the observed early plasma exposure; the
+  authors note the fit was difficult. This is a limitation of the published
+  model, not a transcription difference, and no parameter was tuned to close it.
+- **Equation 7 is reproduced exactly as published** (`dX3/dt = -X3*K + Vfin`).
+  As written, the steady-state central volume this implies is `Vfin / K`
+  (about 0.03 L), not `Vfin` (0.003 L) as the text describes the final volume;
+  the equation is carried verbatim because it is the form the authors fitted,
+  and it reproduces the reported rabbit AUCs.
+- **The growth-suppression term is reproduced exactly as published**
+  (Equation 4): the Hill exponent applies to the cerebral drug amount, which is
+  then divided by the scaling volume Vm. Vm (0.94 L median) is a fitted scaling
+  constant in the suppression term, not a physical mouse-brain volume.
+- No correction or erratum to Lestner 2017 was found as of the 2026-12 literature
+  check.

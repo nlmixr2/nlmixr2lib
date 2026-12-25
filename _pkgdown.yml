@@ -512,6 +512,10 @@ navbar:
         href: articles/Beredaki_2024_amphotericinB_liposomal.html
       - text: "AmphotericinB liposomal cauris48h (Beredaki 2024)"
         href: articles/Beredaki_2024_amphotericinB_liposomal.html
+      - text: "AmphotericinB liposomal mouse (Lestner 2017)"
+        href: articles/Lestner_2017_amphotericinB_liposomal.html
+      - text: "AmphotericinB liposomal rabbit (Lestner 2017)"
+        href: articles/Lestner_2017_amphotericinB_liposomal.html
       - text: "AmphotericinB rat (Santos 2024)"
         href: articles/Santos_2024_amphotericinB_rat.html
       - text: "Ampicillin (Setiawan 2023)"
@@ -13279,6 +13283,7 @@ articles:
   - articles/Leroux_2021_vancomycin
   - articles/Leshinsky_2017_caspofungin_cat
   - articles/Lestini_2015_tgfbinhibitor
+  - articles/Lestner_2017_amphotericinB_liposomal
   - articles/Leung_2023_tenofovir_emtricitabine
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
