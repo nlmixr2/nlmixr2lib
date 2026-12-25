@@ -10872,6 +10872,8 @@ navbar:
         href: articles/Ji_2017_vancomycin.html
       - text: "Vancomycin (Jung 2024)"
         href: articles/Jung_2024_vancomycin.html
+      - text: "Vancomycin (Katip 2016)"
+        href: articles/Katip_2016_vancomycin.html
       - text: "Vancomycin (Kim 2024)"
         href: articles/Kim_2024_vancomycin.html
       - text: "Vancomycin (Kirwan 2021)"
@@ -12994,6 +12996,7 @@ articles:
   - articles/Kastrissios_2012_managlinatDialanetil
   - articles/Kata_2025_ganciclovir
   - articles/Kathman_2022_bentracimab
+  - articles/Katip_2016_vancomycin
   - articles/Kato_2017_amikacin
   - articles/Kato_2021_amikacin
   - articles/Kaufman_1999_phenylalanine
