@@ -792,12 +792,8 @@ navbar:
         href: articles/FDA_2008_argatroban.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
-      - text: "Argon adultfemale pbpk (Katz 2024)"
-        href: articles/Katz_2024_argon.html
-      - text: "Argon adultmale pbpk (Katz 2024)"
-        href: articles/Katz_2024_argon.html
-      - text: "Argon pig pbpk (Katz 2024)"
-        href: articles/Katz_2024_argon.html
+      - text: "Aripiprazole (FDA 2007)"
+        href: articles/FDA_2007_aripiprazole.html
       - text: "Aripiprazole (Kim 2008)"
         href: articles/Kim_2008_aripiprazole.html
       - text: "Aripiprazole (Knights 2015)"
@@ -15409,7 +15405,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2014_palonosetron
+  - articles/FDA_2007_aripiprazole
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus

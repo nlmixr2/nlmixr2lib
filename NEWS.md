@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2002 Alora (estradiol transdermal system) exposure-response Emax model for 2-year lumbar spine bone mineral density change ([NDA 021310 OCPB Review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21310.pdf)) -- hysterectomized postmenopausal women in Phase III Protocol 1996023.
+- Add FDA 2007 aripiprazole pediatric population PK model (`FDA_2007_aripiprazole`, [NDA 021436 pediatric Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021436S017_Aripiprazole_Clinpharm_BPCA.pdf)) -- sponsor-fitted one-compartment model in children and adolescents 10-17 years with schizophrenia or bipolar I disorder.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
