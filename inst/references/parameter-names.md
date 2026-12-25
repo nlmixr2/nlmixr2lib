@@ -203,7 +203,7 @@ Level vocabulary per stratifier:
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
+| HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 | formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
 | RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
@@ -426,12 +426,12 @@ rather than names awaiting a ruling.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### fasted, fed (**feeding-state stratum levels**)
-- **Type:** stratum-level (feeding)
-- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time, lag time or zero-order input duration.
-- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4); `D1` / `D1_FED` (FDA 2017 Mydayis review Tables 4.3.2 and 4.3.3).
-- **Example models:** `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`), `FDA_2017_amphetamine_d.R` and `FDA_2017_amphetamine_l.R` (`ld1_fasted` / `ld1_fed`, the zero-order input duration into `depot`); also Chan_2021_gdc0334 (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`).
-- **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
+### hiv_neg_antepartum, hiv_neg_postpartum, hiv_pos_antepartum, hiv_pos_postpartum (**HIV x pregnancy-status stratum levels**)
+- **Type:** stratum-level (HIV x pregnancy status)
+- **Role:** Subgroup of a parameter estimated once per cell of HIV status (`HIV_POS` = 1 / 0) crossed with pregnancy status (`PREG` = 1 antepartum, 0 postpartum), where the cell values are not factorial (no shared HIV or postpartum ratio), so they cannot be written as two independent effects.
+- **Source aliases:** `HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.
+- **Example models:** `Jayachandran_2026_rifapentine.R` (`lcl_hiv_neg_antepartum`, `lcl_hiv_neg_postpartum`, `lcl_hiv_pos_antepartum`, `lcl_hiv_pos_postpartum`).
+- **Notes:** Ratified 2026-12-24 as one composite stratifier, not two separately parsed ones. `hiv_pos` / `hiv_neg` mirror `ada_pos` / `ada_neg`; `antepartum` / `postpartum` are spelled out. A parameter estimated by HIV status alone or by pregnancy status alone is a new stratifier and needs its own ruling.
 
 ---
 
