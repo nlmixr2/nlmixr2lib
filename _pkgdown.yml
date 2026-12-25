@@ -8790,6 +8790,8 @@ navbar:
         href: articles/Comisar_2025_rimegepant.html
       - text: "Riociguat (Michalickova 2020)"
         href: articles/Michalickova_2020_riociguat.html
+      - text: "Risankizumab (Khatri 2019)"
+        href: articles/Khatri_2019_risankizumab.html
       - text: "Risankizumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
       - text: "Risankizumab (Suleiman 2018)"
@@ -13025,6 +13027,7 @@ articles:
   - articles/KhanAsa_2020_voriconazole
   - articles/Khan_2015_ciprofloxacin
   - articles/Khaowroongrueng_2024_sufentanil
+  - articles/Khatri_2019_risankizumab
   - articles/Khera_2024_dyp688
   - articles/Khosravan_2021_sunitinib
   - articles/Khot_2019_tcell_mouse
