@@ -2358,6 +2358,8 @@ navbar:
         href: articles/Yu_2024_cotadutide.html
       - text: "Cotadutide qsp (Bosch 2024)"
         href: articles/Bosch_2024_cotadutide_qsp.html
+      - text: "Covid19Vaccine asymptotic qsp (Stocks 2025)"
+        href: articles/Stocks_2025_covid19Vaccine.html
       - text: "Covid19Vaccine calibrated mbma (Kandala 2022)"
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Covid19Vaccine clinical mbma (Kandala 2022)"
@@ -2366,6 +2368,8 @@ navbar:
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Covid19Vaccine rm mbma (Kandala 2022)"
         href: articles/Kandala_2022_covid19Vaccine.html
+      - text: "Covid19Vaccine singlecell qsp (Stocks 2025)"
+        href: articles/Stocks_2025_covid19Vaccine.html
       - text: "Cr51edta tc99mdtpa (Gracia 2025)"
         href: articles/Gracia_2025_cr51edta_tc99mdtpa.html
       - text: "Crenezumab (Yoshida 2020)"
@@ -14390,6 +14394,7 @@ articles:
   - articles/Stitt_2026_tranexamicAcid
   - articles/Stocker_2012_oxypurinol
   - articles/Stockmann_2015_vancomycin
+  - articles/Stocks_2025_covid19Vaccine
   - articles/Stodtmann_2021_elagolix
   - articles/Stodtmann_2021_veliparib
   - articles/Storgaard_2026_tetrahydrocannabinol
