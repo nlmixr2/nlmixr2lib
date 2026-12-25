@@ -4078,7 +4078,11 @@ test_that("a residual error with an unregistered level is reported", {
 
 .registrationIssues <- function(extra) {
   res <- suppressWarnings(checkModelConventions(.registrationFixture(extra), verbose = FALSE))
-  res[res$category == "unregistered_parameter", , drop = FALSE]
+  # Both categories are registration findings: `parameter_collision` is the one
+  # a name gets when it is a differently-spelled version of a registered
+  # concept, `unregistered_parameter` the one it gets otherwise. A helper that
+  # saw only the second reported no issue at all for every colliding name.
+  res[res$category %in% c("unregistered_parameter", "parameter_collision"), , drop = FALSE]
 }
 
 test_that("registered names and members of registered families pass the registration check", {
@@ -4138,7 +4142,18 @@ test_that("the RECIST measurability levels are registered stratum levels", {
 
 test_that("a grandfathered unregistered name is reported at info severity", {
   known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  nm <- known[grepl("^l[a-z]+$", known)][[1L]]
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  # A grandfathered name that also collides with a registered concept is
+  # reported at warning, by the collision rule, so it cannot stand in for the
+  # info severity this test is about.
+  cand <- known[grepl("^l[a-z]+$", known)]
+  cand <- cand[vapply(
+    cand,
+    function(x) is.na(nlmixr2lib:::.parameterNearMiss(x, conv, stems)),
+    logical(1)
+  )]
+  nm <- cand[[1L]]
   hit <- .registrationIssues(nm)
   expect_equal(hit$name, nm)
   expect_equal(hit$severity, "info")
@@ -4196,14 +4211,35 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
   unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   unregistered <- setdiff(unregistered, names(conv$renamedParameters))
   known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  # New in a model and unregistered: register the stem, do not list the name.
-  newNames <- sort(setdiff(unregistered, known))
+  # A model may instead declare a name as its own mechanism's, which the check
+  # accepts at info severity. Declarations are per model, so this works on
+  # (model, name) pairs: a name declared by one model is still a finding when
+  # another uses it bare.
+  decl <- nlmixr2lib:::.paperSpecificDeclarationsOnDisk(root)
+  declared <- paste(decl$names$model, decl$names$name, sep = "\r")
+  pairs <- onDisk[onDisk$name %in% unregistered, , drop = FALSE]
+  pairs <- pairs[!(paste(pairs$model, pairs$name, sep = "\r") %in% declared), , drop = FALSE]
+  if (nrow(decl$patterns) && nrow(pairs)) {
+    byModel <- split(decl$patterns$pattern, decl$patterns$model)
+    keep <- !vapply(
+      seq_len(nrow(pairs)),
+      function(i) {
+        pats <- byModel[[pairs$model[[i]]]]
+        length(pats) > 0L && any(vapply(pats, function(p) grepl(p, pairs$name[[i]]), logical(1)))
+      },
+      logical(1)
+    )
+    pairs <- pairs[keep, , drop = FALSE]
+  }
+  # New in a model, unregistered and undeclared: register the stem, declare it
+  # in the model, or rename it. Do not list the name.
+  newNames <- sort(setdiff(unique(pairs$name), known))
   expect_identical(
     newNames,
     character(0),
     info = paste(
       "Unregistered:",
-      paste(unique(onDisk$model[onDisk$name %in% newNames]), collapse = ", ")
+      paste(unique(pairs$model[pairs$name %in% newNames]), collapse = ", ")
     )
   )
   # Listed but no longer used anywhere: delete the line.

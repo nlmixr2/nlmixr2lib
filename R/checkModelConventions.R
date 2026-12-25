@@ -2638,6 +2638,82 @@ checkModelConventions <- function(model, verbose = TRUE) {
   do.call(rbind, out)
 }
 
+# The parameter declarations a model carries, read from the source without
+# building the model, as .iniAssignedNamesOnDisk() reads its ini() names. The
+# check itself reads the same declaration from `ui$meta`; this is for the test
+# that keeps unregistered-parameter-names.txt honest, which must be able to
+# tell a declared name from an undeclared one without loading 8,000 models.
+#
+# Returns the explicit names and the patterns separately, per model, because a
+# declaration is per model: a name declared by one model says nothing about the
+# same name used bare in another.
+.paperSpecificDeclarationsOnDisk <- function(root) {
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  nameRows <- list()
+  patternRows <- list()
+  for (f in files) {
+    spec <- list(names = character(0), patterns = character(0))
+    for (e in parse(f, keep.source = FALSE)) {
+      spec <- .declaredParameterSpec(e, spec)
+    }
+    model <- sub("[.]R$", "", basename(f))
+    if (length(spec$names)) {
+      nameRows[[length(nameRows) + 1L]] <-
+        data.frame(model = model, name = unique(spec$names), stringsAsFactors = FALSE)
+    }
+    if (length(spec$patterns)) {
+      patternRows[[length(patternRows) + 1L]] <-
+        data.frame(model = model, pattern = unique(spec$patterns), stringsAsFactors = FALSE)
+    }
+  }
+  list(
+    names = if (length(nameRows)) do.call(rbind, nameRows) else data.frame(model = character(0), name = character(0)),
+    patterns = if (length(patternRows)) do.call(rbind, patternRows) else data.frame(model = character(0), pattern = character(0))
+  )
+}
+
+# Character literals assigned to the two declaration names anywhere in `e`.
+# Only literal forms are read -- a string, or a `c()` of strings -- so that
+# reading a model file never evaluates model code.
+.declaredParameterSpec <- function(e, acc = list(names = character(0), patterns = character(0))) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (length(e) >= 3L && is.name(e[[1L]]) &&
+      as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]])) {
+    target <- as.character(e[[2L]])
+    if (target %in% c("paper_specific_parameters", "paper_specific_parameter_pattern")) {
+      val <- .characterLiteralVector(e[[3L]])
+      if (length(val)) {
+        if (target == "paper_specific_parameters") {
+          acc$names <- c(acc$names, val)
+        } else {
+          acc$patterns <- c(acc$patterns, val)
+        }
+      }
+      return(acc)
+    }
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .declaredParameterSpec(e[[i]], acc)
+  }
+  acc
+}
+
+# `"a"` or `c("a", "b")` as a character vector; anything else as character(0).
+.characterLiteralVector <- function(e) {
+  if (is.character(e)) {
+    return(e)
+  }
+  if (is.call(e) && is.name(e[[1L]]) && identical(as.character(e[[1L]]), "c")) {
+    parts <- lapply(as.list(e)[-1L], .characterLiteralVector)
+    if (all(vapply(as.list(e)[-1L], is.character, logical(1)))) {
+      return(unlist(parts, use.names = FALSE))
+    }
+  }
+  character(0)
+}
+
 .iniBlockAssignedNames <- function(e, acc = character(0)) {
   if (!is.call(e)) {
     return(acc)
