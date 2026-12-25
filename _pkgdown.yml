@@ -5894,6 +5894,8 @@ navbar:
         href: articles/Singu_2024_gentamicin.html
       - text: "Gentamicin (Smit 2019)"
         href: articles/Smit_2019_gentamicin.html
+      - text: "Gentamicin (Smit 2020)"
+        href: articles/Smit_2020_gentamicin.html
       - text: "Gentamicin (Staatz 2005)"
         href: articles/Staatz_2005_gentamicin_vancomycin.html
       - text: "Gentamicin (Storgaard 2026)"
@@ -18702,6 +18704,7 @@ articles:
   - articles/Smit_2019_gentamicin
   - articles/Smit_2019_ivermectin_piperaquine
   - articles/Smit_2019_tobramycin
+  - articles/Smit_2020_gentamicin
   - articles/Smit_2020_vancomycin
   - articles/Smit_2021_vancomycin
   - articles/Smit_2022_moxidectin
