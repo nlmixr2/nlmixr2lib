@@ -8028,6 +8028,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
         href: articles/Hawwa_2008_mercaptopurine.html
+      - text: "Mercaptopurine (Jayachandran 2015)"
+        href: articles/Jayachandran_2015_mercaptopurine.html
       - text: "Mercaptopurine anc (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine qsp (Jayachandran 2014)"
@@ -16504,7 +16506,7 @@ articles:
   - articles/Jauslin_2011_glucose_insulin
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol
-  - articles/Jayachandran_2014_mercaptopurine_qsp
+  - articles/Jayachandran_2015_mercaptopurine
   - articles/Jayachandran_2021_tenofovir
   - articles/Jayachandran_2026_rifapentine
   - articles/Jayanti_2026_pyrazinamide

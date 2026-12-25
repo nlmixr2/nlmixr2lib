@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gu 2015 cefquinome %T>MIC, AUC0-12/MIC and Cmax/MIC PK/PD-index models ([doi:10.1186/s12917-015-0486-6](https://doi.org/10.1186/s12917-015-0486-6)) -- a clinical *Escherichia coli* strain in a piglet tissue-cage infection model, cefquinome every 12 h for 3 days.
+- Add Jayachandran 2015 6-mercaptopurine 6-TGN metabolism ([doi:10.1371/journal.pone.0133244](https://doi.org/10.1371/journal.pone.0133244)) -- patients on 6-mercaptopurine therapy (Bayesian population model, 6-TGN in red cells).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

@@ -1,0 +1,251 @@
+---
+title: "6-Mercaptopurine 6-TGN metabolism (Jayachandran 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{6-Mercaptopurine 6-TGN metabolism (Jayachandran 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+## The model
+
+Jayachandran et al. (2015) developed a semi-mechanistic population
+pharmacokinetic model for oral 6-mercaptopurine (6-MP) as the pharmacokinetic
+layer of a Bayesian dose-individualisation framework. 6-MP is a prodrug that is
+converted intracellularly to the active metabolite 6-thioguanine nucleotide
+(6-TGN), which accumulates in red blood cells and is the quantity monitored for
+efficacy and toxicity. The therapeutic window for 6-TGN is 235-400
+pmol/8e8 RBCs, with a target of 300 pmol/8e8 RBCs.
+
+The model has three states (paper Eq 7, Table 1):
+
+- `depot` -- 6-MP amount in the gut (pmol), absorbed at rate `ka`;
+- `central` -- 6-MP amount in plasma (pmol), eliminated at rate `kel` and
+  converted to 6-TGN by a single Michaelis-Menten pathway (maximum rate `kcm`,
+  constant `km_tgn`);
+- `rbc_tgn` -- 6-TGN concentration in peripheral red cells (pmol/8e8 RBCs),
+  eliminated at rate `kme`.
+
+The maximum conversion rate `kcm` embeds the patient's thiopurine
+methyltransferase (TPMT) activity: the paper writes `kcm = kcm_max * (1 - e/emax)`
+(Eqs 8-9), so a patient with high TPMT activity diverts more 6-MP to the
+methylated (inactive) pathway and produces less 6-TGN. Because `kcm` is the
+quantity actually estimated from 6-TGN data, and the paper's Sobol' global
+sensitivity analysis (Table 3) identifies `kcm` as the only sensitive,
+patient-estimable parameter, this is where the packaged model carries
+inter-individual variability.
+
+```{r load-model}
+m <- modellib("Jayachandran_2015_mercaptopurine")
+m
+```
+
+## Population
+
+The prior parameter statistics (Table 2) were estimated by maximum likelihood
+from 6-TGN time courses in two literature cohorts: D1 (23 patients, up to four
+samples over eight weeks) and D2 (eight patients over 20 weeks). A third cohort
+D3 (102 paired TPMT-activity / 6-TGN measurements) was used only to set the
+TPMT-activity-group priors for the first 35 days of treatment and is not part of
+the structural fit reproduced here.
+
+## Source trace
+
+| Quantity | Source | Value |
+| --- | --- | --- |
+| `ka` (6-MP absorption) | Table 2, `kab` | 4.2 /day |
+| `kel` (6-MP plasma elimination) | Table 2, `kel` | 3.8 /day |
+| `kcm` (max 6-MP to 6-TGN conversion) | Table 2, `kcm` | 39.4 pmol/day |
+| `km_tgn` (Michaelis-Menten constant) | Table 2, `K` | 15.11 pmol |
+| `kme` (6-TGN elimination) | Table 2, `kme` | 0.08 /day |
+| `vcm` (stoichiometric coefficient) | Table 1 (unit-consistency factor) | 1 |
+| IIV on `kcm` | Table 2 covariance, Var(`kcm`) = 382 | omega^2 = ln(1 + 382/39.4^2) = 0.22 |
+| 6-MP metabolism ODEs | Eq 7 | three states |
+| TPMT effect on `kcm` | Eqs 8-9 | `kcm = kcm_max*(1 - e/emax)` |
+| Residual error | Eqs 3-4 (additive, no numeric sigma) | fixed at 0 |
+
+## Structural verification: closed-form steady state
+
+For a constant 6-MP input rate `Rin` (pmol/day), the model has a closed-form
+steady state. Setting the plasma derivative to zero gives a quadratic in the
+plasma amount `xc`,
+
+```
+kel*xc^2 + (kel*K + kcm - Rin)*xc - Rin*K = 0,
+```
+
+and the steady-state 6-TGN concentration follows from the red-cell balance
+`vcm*kcm*xc/(K + xc) = kme*tgn`. Solving the model with a continuous 6-MP
+infusion must reproduce this value to numerical precision.
+
+```{r steady-state}
+pars <- c(ka = 4.2, kel = 3.8, kcm = 39.4, km_tgn = 15.11, kme = 0.08, vcm = 1)
+
+tgn_ss_closed <- function(Rin, p = pars) {
+  b <- p[["kel"]] * p[["km_tgn"]] + p[["kcm"]] - Rin
+  xc <- (-b + sqrt(b^2 + 4 * p[["kel"]] * Rin * p[["km_tgn"]])) / (2 * p[["kel"]])
+  unname(p[["vcm"]] * p[["kcm"]] * xc / (p[["km_tgn"]] + xc) / p[["kme"]])
+}
+
+rin_grid <- c(60, 100, 140, 180)
+solved <- vapply(rin_grid, function(Rin) {
+  ev <- et(amt = Rin, rate = Rin, cmt = "depot", ii = 1, until = 500, evid = 1) |>
+    et(seq(0, 500, by = 2), cmt = "rbc_tgn")
+  s <- rxSolve(zeroRe(m), ev, returnType = "data.frame")
+  tail(s$rbc_tgn[!is.na(s$rbc_tgn)], 1)
+}, numeric(1))
+
+chk <- data.frame(
+  Rin = rin_grid,
+  closed_form = vapply(rin_grid, tgn_ss_closed, numeric(1)),
+  solved = solved
+)
+chk$pct_diff <- 100 * (chk$solved - chk$closed_form) / chk$closed_form
+chk
+
+# Solve-vs-closed-form is pure numerical error (same parameters both sides):
+# assert a tight bound.
+stopifnot(max(abs(chk$pct_diff)) < 1e-3)
+```
+
+The saturable conversion caps 6-TGN at its asymptote `vcm*kcm/kme`
+(`r round(pars[["vcm"]] * pars[["kcm"]] / pars[["kme"]], 1)` pmol/8e8 RBCs): no
+dose can push 6-TGN above this bound.
+
+```{r asymptote}
+asymptote <- pars[["vcm"]] * pars[["kcm"]] / pars[["kme"]]
+stopifnot(all(chk$solved < asymptote))
+```
+
+## Typical-value treatment profile
+
+A once-daily oral 6-MP dose titrated into the therapeutic window drives 6-TGN
+toward the 300 pmol/8e8 RBCs target over the first several weeks of treatment.
+
+```{r typical-profile}
+dose_daily <- 140
+ev <- et(amt = dose_daily, cmt = "depot", ii = 1, until = 90, evid = 1) |>
+  et(seq(0, 90, by = 0.5), cmt = "rbc_tgn")
+typ <- rxSolve(zeroRe(m), ev, returnType = "data.frame")
+
+ggplot(typ[!is.na(typ$rbc_tgn), ], aes(time, rbc_tgn)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(235, 400), linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = 300, linetype = "dotted", colour = "firebrick") +
+  labs(
+    x = "Time (days)", y = "6-TGN (pmol/8e8 RBCs)",
+    title = "Typical-patient 6-TGN on once-daily 6-MP",
+    subtitle = "Dashed: therapeutic window 235-400; dotted: 300 target"
+  ) +
+  theme_bw()
+
+tgn_final <- tail(typ$rbc_tgn[!is.na(typ$rbc_tgn)], 1)
+# The titrated dose lands the typical patient inside the therapeutic window.
+stopifnot(tgn_final > 235, tgn_final < 400)
+```
+
+## Population confidence region (Figs 5 and 8)
+
+The paper's central message is that, without any patient-specific measurement,
+6-TGN at a fixed dose spans a wide range across the population -- the authors
+quote roughly 50-650 pmol/8e8 RBCs -- which precludes individualisation. We
+reproduce this by simulating a cohort that draws `kcm` from its prior
+(inter-individual variability omega^2 = 0.22 on the log scale).
+
+```{r population-cr}
+set.seed(42)
+n_sub <- 200L
+ev_pop <- et(amt = dose_daily, cmt = "depot", ii = 1, until = 90, evid = 1) |>
+  et(seq(0, 90, by = 1), cmt = "rbc_tgn") |>
+  et(id = seq_len(n_sub))
+pop <- rxSolve(m, ev_pop, returnType = "data.frame")
+
+cr <- pop[!is.na(pop$rbc_tgn), ] |>
+  group_by(time) |>
+  summarise(
+    med = median(rbc_tgn),
+    lo = quantile(rbc_tgn, 0.025),
+    hi = quantile(rbc_tgn, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(cr, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.6) +
+  geom_line(aes(y = med), linewidth = 0.8) +
+  geom_hline(yintercept = c(235, 400), linetype = "dashed", colour = "firebrick") +
+  labs(
+    x = "Time (days)", y = "6-TGN (pmol/8e8 RBCs)",
+    title = "Population 95% 6-TGN confidence region at a fixed 6-MP dose",
+    subtitle = "Grey band: 2.5-97.5 percentiles over 200 virtual patients"
+  ) +
+  theme_bw()
+
+# Qualitative check that the population spread is wide (the paper's motivation
+# for individualisation): the steady-state 97.5-2.5 percentile span is large
+# relative to the median.
+ss_cr <- cr[cr$time == max(cr$time), ]
+spread_ratio <- (ss_cr$hi - ss_cr$lo) / ss_cr$med
+spread_ratio
+stopifnot(spread_ratio > 0.5)
+```
+
+As the paper demonstrates (Fig 8), measuring a downstream marker -- TPMT enzyme
+activity, and ultimately a single 6-TGN concentration -- collapses this
+population band toward a patient-specific prediction, enabling the model
+predictive control dose optimisation of Fig 9. The packaged model carries the
+population prior on `kcm`; narrowing it to an individual is the Bayesian updating
+step of the paper's workflow.
+
+## Assumptions and deviations
+
+- **Stoichiometric coefficient `vcm`.** The paper lists `vcm` (Greek nu-cm) in
+  the Table 1 glossary with units "pmol 6-TGN produced per pmol 6-MP/8e8 RBCs"
+  but tabulates no numeric value. It is set to 1, the natural 1:1 conversion
+  implied by a stoichiometric coefficient and the same convention the authors'
+  companion 2014 systems-pharmacology paper states explicitly (its Table 1 fixes
+  the analogous coefficients at 1 as unit-consistency factors). The absolute
+  6-TGN level is set jointly by `kcm` and `vcm`; with `vcm` fixed at 1, the
+  estimated `kcm` carries the production scale.
+- **Inter-individual variability.** Table 2 reports a full 5x5 prior covariance
+  matrix for (`kab`, `kel`, `kcm`, `K`, `kme`). The matrix is on the natural
+  scale (reading it as log-scale would imply implausibly large coefficients of
+  variation). The paper's own Sobol' sensitivity analysis and model reduction
+  (Table 3) conclude that `kcm` is the only sensitive, patient-estimable
+  parameter -- `kme` is near-non-identifiable (0.96 correlation with `kcm`) --
+  so the packaged model carries IIV on `kcm` alone and fixes the remaining
+  parameters at their prior means. The `kcm` variability is converted to the log
+  scale by the log-normal moment relation, omega^2 = ln(1 + 382/39.4^2) = 0.22.
+- **Residual error.** The paper assumes additive, normally distributed
+  measurement error on 6-TGN (Eqs 3-4) but reports no numeric standard
+  deviation, so the additive residual error is held at zero; the population band
+  above reflects between-patient `kcm` variability only.
+- **Dosing units.** 6-MP doses and the gut/plasma states are in pmol, as in the
+  paper; the daily dose used here (140 pmol/day) was chosen to centre the typical
+  patient on the 300 pmol/8e8 RBCs 6-TGN target and is illustrative, not a
+  clinical mg dose.
+- **TPMT covariate.** The TPMT-activity relationship `kcm = kcm_max*(1 - e/emax)`
+  (Eqs 8-9) and the TPMT-activity-group priors (cohort D3) are part of the
+  paper's online dosing workflow but are not encoded as a covariate because
+  `kcm_max` and the population-typical TPMT activity are not jointly reported for
+  the structural fit; `kcm` is carried directly as the effective conversion rate.
+- **No NCA validation.** Standard non-compartmental analysis is not applicable:
+  the observed quantity is an intracellular turnover metabolite (6-TGN), not a
+  plasma drug concentration, so the model is validated structurally against its
+  closed-form steady state and the saturable asymptote instead.
+```
