@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Besbassi 2026 blinatumomab, theralizumab (TGN1412) and muromonab-CD3 (OKT3) cytokine release syndrome QSP ([doi:10.1002/psp4.70376](https://doi.org/10.1002/psp4.70376)) -- a single locked, macrophage-amplified cytokine network applied across three T cell-activating therapies (registers the `tcell_resting` / `tcell_activated` / `tcell_producing` / `tcell_exhausted` and `il1b` compartment canonicals).
+- Add Djabarouti 2026 pazopanib Gompertz tumour growth models ([doi:10.1007/s00280-026-04996-5](https://doi.org/10.1007/s00280-026-04996-5)) -- mice bearing JR588 undifferentiated pleomorphic sarcoma and IB114 myxofibrosarcoma xenografts (ratifies the new `TUMOR_TO_BLOOD_RATIO` covariate canonical).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
