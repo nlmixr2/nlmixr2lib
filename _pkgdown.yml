@@ -6186,6 +6186,8 @@ navbar:
         href: articles/ReigLopez_2020_mbq167.html
       - text: "Mbq167 tnbc mouse tgi (ReigLopez 2020)"
         href: articles/ReigLopez_2020_mbq167.html
+      - text: "Mecasermin (Rao 2013)"
+        href: articles/Rao_2013_mecasermin.html
       - text: "Mecillinam (Koumaki 2023)"
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
@@ -14004,6 +14006,7 @@ articles:
   - articles/Rancic_2024_meropenem
   - articles/Randell_2024_metronidazole
   - articles/Rantanen_2026_methylprednisolone
+  - articles/Rao_2013_mecasermin
   - articles/Rao_2021_antituberculosis_critical_illness
   - articles/Rao_2023_covid19_qsp
   - articles/Rascher_2025_empagliflozin

@@ -16362,6 +16362,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Moein_2026_crohns_sescd.R` (change at the end of induction, week 14; slope 0.0607 per point on the logit of not entering maintenance, intercept 4.36, so the dropout probability is one half at about -72 points, the CDAI-70 entry rule of BERGAMOT).
 - **Notes:** The sign and suffix follow the `LDLC_DELTA` / `PGE2_DELTA` signed-change family. Distinct from `SCORE_CDAI`, which carries the score itself (usually the baseline); a model that needs both supplies both columns. Defined only for Crohn's disease patients.
 
+### SCORE_PEDIATRIC_CDAI (**canonical for Pediatric Crohn's Disease Activity Index**)
+- **Description:** Pediatric Crohn's Disease Activity Index (PCDAI; Hyams et al. 1991), a composite clinical, laboratory, and linear-growth disease-activity score for pediatric Crohn's disease spanning 0-100 (<=10 inactive/remission, 11-30 mild, >30 moderate-to-severe; higher values indicate more active disease). Incorporates abdominal pain, stool pattern, general functioning, hematocrit, erythrocyte sedimentation rate, serum albumin, body weight, height velocity, abdominal examination, perirectal disease, and extraintestinal manifestations. Covers baseline and time-varying / per-occasion usages; each model's `covariateData[[SCORE_PEDIATRIC_CDAI]]$notes` must state which.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous disease-activity regressor. In Rao 2013 it enters uncentred as an additive linear slope inside weight-scaled endogenous IGF-1 synthesis, `ksyn = (433 - 6.57 * SCORE_PEDIATRIC_CDAI) * (WT / 70)`, anchored at `SCORE_PEDIATRIC_CDAI = 0`.
+- **Source aliases:**
+  - `PCDAI` -- standard clinical acronym (Hyams 1991) and Rao 2013 Table 1 / Table 2 / Figure 3 label.
+- **Example models:** `Rao_2013_mecasermin.R` (additive linear slope `-6.57` ug/h per PCDAI point on 70 kg reference endogenous IGF-1 synthesis `ksyn`, reducing synthesis with increasing disease activity; study cohort range 10-47.5 in Table 1, simulation range 0-48).
+- **Notes:** Distinct from `SCORE_CDAI` (adult Crohn's Disease Activity Index, 0-600 scale, which omits pediatric linear growth, ESR, albumin, and hematocrit) and from the weighted Pediatric Crohn's Disease Activity Index (`wPCDAI`, Turner et al. 2012, which drops linear growth and reweights the remaining items; Rao 2013 evaluated `wPCDAI` only as a sensitivity check without publishing parameter estimates). Spelled-out first token (`PEDIATRIC`) with `CDAI` retained to match the registered `SCORE_CDAI` sibling.
+
 ### SCORE_SESCD (**canonical for Simple Endoscopic Score for Crohn's Disease**)
 - **Description:** Simple Endoscopic Score for Crohn's Disease (SES-CD), the standardised ileocolonoscopic severity instrument. Four variables (ulcer size, ulcerated surface, affected surface, presence of narrowing) are each scored 0-3 in each of five bowel segments, giving a total of 0-56. Higher values indicate more severe endoscopic disease. Baseline value unless a model states otherwise. Defined only for patients with a CD diagnosis; set to the reference value (or gate via the indicator) for UC patients. Units: 0-56.
 - **Units:** (score)

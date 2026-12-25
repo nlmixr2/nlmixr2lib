@@ -1,0 +1,740 @@
+---
+title: "Mecasermin (Rao 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mecasermin (Rao 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rao_2013_mecasermin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rao_2013_mecasermin"))$description`
+* Article: [BMJ Open 2013;3(5):e002737](https://doi.org/10.1136/bmjopen-2013-002737)
+* Full text (PMC): [PMC3664353](https://pmc.ncbi.nlm.nih.gov/articles/PMC3664353/)
+
+# Population
+
+Rao et al. (2013) conducted a prospective pharmacokinetic intervention study of
+subcutaneous recombinant human insulin-like growth factor-1 (rhIGF-1;
+mecasermin, Increlex, Ipsen UK) in 8 children (4 male, 4 female) aged
+10.67 to 14.82 years (median 12.97 years) with active Crohn's disease
+(C-reactive protein > 10 mg/L or erythrocyte sedimentation rate > 25 mm/h) and
+severe growth failure (height velocity < -2 SD score; median -3.35 SDS at
+recruitment; Table 1). Ethnic distribution was 5 South Asian British (62.5%),
+2 White British (25.0%), and 1 African British (12.5%). Pediatric Crohn's
+Disease Activity Index (PCDAI) scores at recruitment ranged from 10 to 47.5
+(median 13.75), and Tanner pubertal stages spanned P1 to P3. Children who had
+received corticosteroids within 3 months or who had closed epiphyses were
+excluded.
+
+Participants completed two inpatient admissions separated by at least 3 months
+of washout. During Admission 1, each child received a single subcutaneous
+injection of 120 ug/kg rhIGF-1 with venous blood sampling at 0, 1, 2, 3, 4, 6,
+12, 17, and 24 h. During Admission 2, each child received six subcutaneous
+injections of 120 ug/kg at 0, 12, 72, 84, 96, and 108 h, with sampling at 0, 1,
+2, 3, 4, 6, 12, 17, 24, 48, 72, 96, and 120 h. Total plasma IGF-1 was measured
+by competitive-binding radioimmunoassay (Esoterix Inc; sensitivity 15 ng/mL,
+intra-assay CV 14.1%; 1 ng/mL = 1 ug/L). For dosing-optimisation simulations,
+the authors additionally sampled demographics from a clinical database of 384
+children aged 8-14 years with Crohn's disease and assigned random PCDAI scores
+from Uniform(0, 48).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Rao_2013_mecasermin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Rao_2013_mecasermin.R`. The table below
+collects all parameters, structural equations, and units in one place.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `lcl` (`CL`) | `log(1.61)` (1.61; 95% CI 1.36-1.82) | L/h at 70 kg | Rao 2013 Table 2 (NONMEM v7.1 FOCEI; 714 bootstrap runs) |
+| `lvc` (`VD`) | `log(2.42)` (2.42; 95% CI 1.78-3.10) | L at 70 kg | Rao 2013 Table 2 |
+| `lksyn` (`KSYN`) | `log(433)` (433; 95% CI 352-490) | ug/h at 70 kg, PCDAI = 0 | Rao 2013 Table 2 |
+| `lka` (`Ka`) | `log(0.10)` (0.10; 95% CI 0.083-0.12) | 1/h | Rao 2013 Table 2 |
+| `e_wt_cl` | `fixed(0.75)` | unitless | Rao 2013 Methods ("weight raised to the power 0.75 for CL") |
+| `e_wt_vc` | `fixed(1)` | unitless | Rao 2013 Methods ("linear scaling for VD") |
+| `e_wt_ksyn` | `fixed(1)` | unitless | Rao 2013 Methods ("Ksyn was further scaled with linear weight") |
+| `e_pediatric_cdai_ksyn` | `-6.57` (95% CI -8.19 to -4.89) | ug/h per PCDAI point at 70 kg | Rao 2013 Table 2 ("Coefficient of PCDAI on KSYN") |
+| `etalcl` | `log(0.1038^2 + 1)` = `0.010717` (10.38% CV; 95% CI 3.49-15.1) | variance | Rao 2013 Table 2 ("IIV on CL (%CV)") |
+| `etalksyn` | `log(0.2461^2 + 1)` = `0.058802` (24.61% CV; 95% CI 9.98-33.58) | variance | Rao 2013 Table 2 ("IIV on KSYN (%CV)") |
+| `propSd` | `0.0981` (9.81% CV; 95% CI 7.85-11.04) | fraction | Rao 2013 Table 2 ("Residual error proportional (%CV)") |
+| `addSd` | `28.32` (95% CI 13.29-42.78) | ug/L | Rao 2013 Table 2 ("Residual error, additive (ug/l)") |
+| `d/dt(depot)` | `-ka * depot` | ug/h | Rao 2013 Methods, Equation 2 (`dAs/dt = -Ka * As`) |
+| `d/dt(central)` | `ksyn - kel * central + ka * depot` | ug/h | Rao 2013 Methods, Equation 1 (`dAc/dt = Ksyn - Kout * Ac + Ka * As`) |
+| `kel` (`Kout`) | `cl / vc` | 1/h | Rao 2013 Methods ("Kout being given by the ratio of CL to VD") |
+| `central(0)` | `ksyn / kel` | ug | Rao 2013 Methods ("At steady state prior to exogenous dose, circulating IGF-1 is given by the ratio of Ksyn to Kout") |
+| `Cc` | `central / vc` | ug/L (= ng/mL) | Rao 2013 Methods & Figure 4 |
+
+## Dimensional analysis
+
+Every term in the turnover ODE system is dimensionally consistent:
+
+* Subcutaneous depot (`depot`, ug): `d/dt(depot) = -ka * depot` has units `(1/h) * ug = ug/h`.
+* Central circulating pool (`central`, ug): `ksyn` (ug/h), `kel * central = (cl / vc) * central` (`(L/h / L) * ug = ug/h`), and `ka * depot` (`(1/h) * ug = ug/h`) all carry units `ug/h`.
+* Pre-dose endogenous steady state: `central(0) = ksyn / kel` has units `(ug/h) / (1/h) = ug`, and the resulting plasma concentration `Cc(0) = central(0) / vc = ksyn / cl` has units `(ug/h) / (L/h) = ug/L` (= `ng/mL`).
+* Residual error: `propSd` is a dimensionless fraction and `addSd = 28.32 ug/L` matches `Cc` in `ug/L`.
+
+# Endogenous baseline verification
+
+Because circulating IGF-1 reflects the sum of endogenous synthesis and exogenous
+subcutaneous dosing, we first verify the endogenous turnover subsystem in the
+absence of dosing: (1) steady-state hold across representative weights and PCDAI
+scores, (2) monotonic perturbation recovery from 0.5x and 2.0x baseline, and
+(3) exact symbolic flux balance (`ksyn - kel * Ac0 = 0`).
+
+```{r endogenous-checks}
+mod     <- readModelDb("Rao_2013_mecasermin")
+mod_typ <- rxode2::rxode(mod) |> rxode2::zeroRe()
+
+# 1. Steady-state hold across a grid of body weights and PCDAI scores (no dose)
+ss_grid <- tidyr::crossing(
+  WT = c(20, 30, 40),
+  SCORE_PEDIATRIC_CDAI = c(0, 12.5, 25, 47.5)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_ss <- ss_grid |>
+  tidyr::crossing(time = seq(0, 72, by = 6)) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  keep   = c("WT", "SCORE_PEDIATRIC_CDAI"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+ss_check <- sim_ss |>
+  dplyr::group_by(id, WT, SCORE_PEDIATRIC_CDAI) |>
+  dplyr::summarise(
+    Cc_min = min(Cc),
+    Cc_max = max(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    CL_analytic   = 1.61 * (WT / 70)^0.75,
+    VD_analytic   = 2.42 * (WT / 70),
+    Ksyn_analytic = (433 - 6.57 * SCORE_PEDIATRIC_CDAI) * (WT / 70),
+    Cc_analytic   = Ksyn_analytic / CL_analytic,
+    max_rel_err   = pmax(abs(Cc_min - Cc_analytic), abs(Cc_max - Cc_analytic)) / Cc_analytic
+  )
+
+# Numeric solver tolerance is ~1e-10; require < 1e-6 (10,000x headroom)
+stopifnot(nrow(ss_check) == 12L)
+stopifnot(max(ss_check$max_rel_err) < 1e-6)
+
+# 2. Perturbation recovery for a 30 kg child with PCDAI = 15 (Ac0 = Ksyn/Kout)
+wt_ref <- 30
+pc_ref <- 15
+cl_ref <- 1.61 * (wt_ref / 70)^0.75
+vd_ref <- 2.42 * (wt_ref / 70)
+ks_ref <- (433 - 6.57 * pc_ref) * (wt_ref / 70)
+ac0_ref <- ks_ref / (cl_ref / vd_ref)
+cc0_ref <- ks_ref / cl_ref
+
+ev_pert <- data.frame(
+  id                   = 1L,
+  time                 = seq(0, 12, by = 0.25),
+  evid                 = 0L,
+  amt                  = NA_real_,
+  cmt                  = "central",
+  WT                   = wt_ref,
+  SCORE_PEDIATRIC_CDAI = pc_ref
+)
+
+s_low  <- rxode2::rxSolve(mod_typ, events = ev_pert, inits = c(central = 0.5 * ac0_ref), rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+s_high <- rxode2::rxSolve(mod_typ, events = ev_pert, inits = c(central = 2.0 * ac0_ref), rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+
+# After 12 h (~14 elimination half-lives since Kout = 0.822 /h), within 0.01% of Cc0
+stopifnot(abs(tail(s_low$Cc, 1)  / cc0_ref - 1) < 1e-4)
+stopifnot(abs(tail(s_high$Cc, 1) / cc0_ref - 1) < 1e-4)
+stopifnot(all(diff(s_low$Cc)  >= -1e-8))
+stopifnot(all(diff(s_high$Cc) <=  1e-8))
+
+ss_check |>
+  dplyr::select(WT, SCORE_PEDIATRIC_CDAI, Cc_analytic, Cc_min, Cc_max, max_rel_err) |>
+  dplyr::mutate(
+    Cc_analytic = round(Cc_analytic, 2),
+    Cc_min      = round(Cc_min, 2),
+    Cc_max      = round(Cc_max, 2),
+    max_rel_err = signif(max_rel_err, 2)
+  ) |>
+  dplyr::rename(
+    "Weight (kg)"         = WT,
+    "PCDAI (score)"       = SCORE_PEDIATRIC_CDAI,
+    "Analytic Cc0 (ug/L)" = Cc_analytic,
+    "Min Cc (ug/L)"       = Cc_min,
+    "Max Cc (ug/L)"       = Cc_max,
+    "Max rel. error"      = max_rel_err
+  ) |>
+  knitr::kable(caption = "Endogenous steady-state hold verification over 72 h without exogenous dosing.")
+```
+
+# Virtual cohort
+
+Original individual-level observations and patient weights were not published.
+To replicate the clinical study and VPC, we construct two virtual pediatric
+Crohn's cohorts of 100 children each (with disjoint subject IDs) matching the
+age and disease-activity characteristics of Rao 2013: body weights drawn from a
+truncated normal distribution (mean 34 kg, SD 7 kg, range 20-52 kg; typical of
+children aged 10-15 years with Crohn's-related growth failure) and PCDAI scores
+drawn from Uniform(0, 48) (matching the paper's 384-patient dosing simulation).
+
+```{r cohort}
+# set.seed() seeds R's covariate draws; rxode2's per-thread RNG streams vary
+# across thread counts, so every assertion on simulated cohorts below is sized
+# to hold across thread counts.
+set.seed(20130522)
+
+draw_subjects <- function(n, id_offset = 0L) {
+  wt_raw <- stats::rnorm(n, mean = 34, sd = 7)
+  tibble::tibble(
+    id                   = id_offset + seq_len(n),
+    WT                   = pmin(pmax(wt_raw, 20), 52),
+    SCORE_PEDIATRIC_CDAI = stats::runif(n, min = 0, max = 48)
+  )
+}
+
+make_admission1 <- function(n = 100L, id_offset = 0L) {
+  subj <- draw_subjects(n, id_offset = id_offset)
+  # Dense grid covering the 0-24 h sampling window and 0-60 h VPC horizon
+  obs_times <- sort(unique(c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 17, 24, 36, 48, 60)))
+  doses <- subj |>
+    dplyr::mutate(
+      time      = 0,
+      evid      = 1L,
+      amt       = 120 * WT,
+      cmt       = "depot",
+      treatment = "Single dose (120 ug/kg)"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid      = 0L,
+      amt       = NA_real_,
+      cmt       = "central",
+      treatment = "Single dose (120 ug/kg)"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_admission2 <- function(n = 100L, id_offset = 100L) {
+  subj <- draw_subjects(n, id_offset = id_offset)
+  dose_times <- c(0, 12, 72, 84, 96, 108)
+  obs_times  <- sort(unique(c(
+    0, 1, 2, 3, 4, 6, 12, 15, 17, 24, 36, 48, 72,
+    75, 84, 87, 96, 99, 108, 110, 111, 112, 114, 117, 120
+  )))
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid      = 1L,
+      amt       = 120 * WT,
+      cmt       = "depot",
+      treatment = "Repeated doses (120 ug/kg, Adm 2)"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid      = 0L,
+      amt       = NA_real_,
+      cmt       = "central",
+      treatment = "Repeated doses (120 ug/kg, Adm 2)"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_admission1(n = 100L, id_offset =   0L),
+  make_admission2(n = 100L, id_offset = 100L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve the stochastic population model (with IIV on `CL` and `Ksyn`, no
+residual noise on `Cc` because rxode2 reports the individual prediction in `Cc`
+and noisy observations in `sim`) and inspect the simulated concentration
+trajectories.
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT", "SCORE_PEDIATRIC_CDAI")
+) |>
+  as.data.frame()
+
+stopifnot(nrow(sim) > 0L)
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 3A -- Effect of PCDAI and body weight on baseline IGF-1
+
+Figure 3A of Rao 2013 illustrates how increasing disease activity (PCDAI 0-50)
+depresses typical baseline IGF-1 for 20, 30, and 40 kg children. Solid curves
+below show the packaged model's true plasma concentration baseline
+`Cc(0) = Ksyn / CL` (ug/L) implied by Equation 1 and Table 2 units; dashed
+curves show the steady-state central amount `Ac(0) = Ksyn / Kout` (ug), which
+matches the printed numerical lines of Figure 3A (see Assumptions and
+deviations).
+
+```{r figure-3a}
+fig3a_grid <- tidyr::crossing(
+  WT = c(20, 30, 40),
+  SCORE_PEDIATRIC_CDAI = seq(0, 50, by = 1)
+) |>
+  dplyr::mutate(
+    CL  = 1.61 * (WT / 70)^0.75,
+    VD  = 2.42 * (WT / 70),
+    Kout = CL / VD,
+    Ksyn = (433 - 6.57 * SCORE_PEDIATRIC_CDAI) * (WT / 70),
+    Cc0_ug_L = Ksyn / CL,
+    Ac0_ug   = Ksyn / Kout,
+    wt_label = factor(paste0(WT, " kg"), levels = c("40 kg", "30 kg", "20 kg"))
+  )
+
+fig3a_long <- fig3a_grid |>
+  tidyr::pivot_longer(
+    cols      = c(Cc0_ug_L, Ac0_ug),
+    names_to  = "quantity",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    quantity = dplyr::recode(
+      quantity,
+      Cc0_ug_L = "Model plasma baseline Cc(0) = Ksyn / CL (ug/L)",
+      Ac0_ug   = "Central amount Ac(0) = Ksyn / Kout (ug; matches Fig. 3A y-values)"
+    )
+  )
+
+ggplot2::ggplot(fig3a_long, ggplot2::aes(x = SCORE_PEDIATRIC_CDAI, y = value, colour = wt_label, linetype = quantity)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x        = "PCDAI score",
+    y        = "Typical baseline IGF-1 (ug/L or ug)",
+    colour   = "Body weight",
+    linetype = NULL,
+    title    = "Figure 3A -- Typical endogenous baseline IGF-1 vs. PCDAI and weight",
+    caption  = "Replicates Figure 3A of Rao 2013 (solid: Cc(0) = Ksyn/CL in ug/L; dashed: Ac(0) = Ksyn/Kout in ug)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+## Figure 3F -- Visual predictive check after a single 120 ug/kg SC dose
+
+Figure 3F of Rao 2013 plots prediction-corrected IGF-1 concentrations versus
+time after dose over 0-60 h. The simulated population median peaks near
+~450-500 ug/L at 3 h and decays with flip-flop kinetics (`Ka = 0.10 /h`) toward
+endogenous baseline (~150-200 ug/L) over 24-60 h, matching the time course and
+spread of Figure 3F.
+
+```{r figure-3f}
+vpc_df <- sim |>
+  dplyr::filter(treatment == "Single dose (120 ug/kg)") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Cohort-robust sanity bounds: peak median sits in 350-600 ug/L around 2-4 h
+# and decays toward endogenous baseline (80-260 ug/L) by 60 h.
+pk_row <- vpc_df[which.max(vpc_df$Q50), ]
+stopifnot(pk_row$time >= 2 && pk_row$time <= 4)
+stopifnot(pk_row$Q50 > 350 && pk_row$Q50 < 600)
+c60 <- vpc_df$Q50[vpc_df$time == 60]
+stopifnot(c60 > 80 && c60 < 260)
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x       = "Time after dose (h)",
+    y       = "Plasma IGF-1 concentration (ug/L)",
+    title   = "Figure 3F -- Simulated population VPC (single 120 ug/kg SC dose)",
+    caption = "Replicates Figure 3F of Rao 2013 (n = 100 virtual children; solid line: median, shaded band: 5th-95th percentiles)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4 -- Single-dose (Admission 1) and repeated-dose (Admission 2) profiles
+
+Figure 4A and 4B of Rao 2013 show population and individual profiles across the
+8 study patients during Admission 1 (0-24 h, single 120 ug/kg SC dose) and
+Admission 2 (0-120 h, six 120 ug/kg SC doses at 0, 12, 72, 84, 96, 108 h). Below
+we simulate typical profiles (`zeroRe()`) for the 8 Table 1 patients using their
+published PCDAI scores and age-/Tanner-consistent body weights.
+
+```{r figure-4, fig.height = 6.5}
+study_pts <- tibble::tibble(
+  id                   = 1:8,
+  patient              = paste0("LN0", 1:8),
+  age                  = c(13.11, 11.50, 14.23, 10.67, 14.82, 12.70, 12.82, 14.66),
+  SCORE_PEDIATRIC_CDAI = c(12.5, 20.0, 17.5, 10.0, 47.5, 15.0, 12.5, 10.0),
+  # Individual weights are not tabulated in Table 1; representative pediatric
+  # weights consistent with age, Tanner stage (Table 1), and Figure 4A curves:
+  WT                   = c(39, 26, 45, 26, 33, 30, 39, 36)
+)
+
+# Admission 1 (single dose, 0-24 h)
+ev_f4a <- dplyr::bind_rows(
+  study_pts |> dplyr::mutate(time = 0, evid = 1L, amt = 120 * WT, cmt = "depot"),
+  study_pts |> tidyr::crossing(time = seq(0, 24, by = 0.5)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_f4a <- rxode2::rxSolve(mod_typ, events = ev_f4a, keep = c("patient", "SCORE_PEDIATRIC_CDAI")) |>
+  as.data.frame() |>
+  dplyr::mutate(panel = paste0(patient, " (PCDAI ", SCORE_PEDIATRIC_CDAI, ")"))
+
+# Admission 2 (six doses at 0, 12, 72, 84, 96, 108 h over 0-120 h)
+ev_f4b <- dplyr::bind_rows(
+  study_pts |> tidyr::crossing(time = c(0, 12, 72, 84, 96, 108)) |>
+    dplyr::mutate(evid = 1L, amt = 120 * WT, cmt = "depot"),
+  study_pts |> tidyr::crossing(time = seq(0, 120, by = 1)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_f4b <- rxode2::rxSolve(mod_typ, events = ev_f4b, keep = c("patient", "SCORE_PEDIATRIC_CDAI")) |>
+  as.data.frame() |>
+  dplyr::mutate(panel = paste0(patient, " (PCDAI ", SCORE_PEDIATRIC_CDAI, ")"))
+
+# Verify severe-disease patient LN05 (PCDAI 47.5) has ~1/3 the baseline of LN01 (PCDAI 12.5)
+c0_ln01 <- sim_f4a$Cc[sim_f4a$patient == "LN01" & sim_f4a$time == 0]
+c0_ln05 <- sim_f4a$Cc[sim_f4a$patient == "LN05" & sim_f4a$time == 0]
+stopifnot(c0_ln05 / c0_ln01 > 0.25 && c0_ln05 / c0_ln01 < 0.45)
+
+ggplot2::ggplot(sim_f4a, ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_line(colour = "steelblue", linewidth = 0.85) +
+  ggplot2::facet_wrap(~panel, ncol = 3) +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "IGF-1 plasma concentration (ug/L)",
+    title   = "Figure 4A -- Typical population predictions, single 120 ug/kg SC dose",
+    caption = "Replicates Figure 4A of Rao 2013 using Table 1 PCDAI scores and age-consistent weights."
+  ) +
+  ggplot2::theme_bw()
+
+ggplot2::ggplot(sim_f4b, ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_line(colour = "steelblue", linewidth = 0.85) +
+  ggplot2::facet_wrap(~panel, ncol = 3) +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "IGF-1 plasma concentration (ug/L)",
+    title   = "Figure 4B -- Typical population predictions, six 120 ug/kg SC doses (Admission 2)",
+    caption = "Replicates Figure 4B of Rao 2013 (doses at 0, 12, 72, 84, 96, and 108 h)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Dosing schedule comparison (Figure 5 context)
+
+Rao 2013 derived a twice-daily (q12h) dosing schedule scaled by age group, body
+weight, and PCDAI score (`21 + 1.0 * PCDAI` ug/kg q12h for ages 10 to <12 years;
+`41 + 1.4 * PCDAI` ug/kg q12h for ages 12 to <14 years) so that steady-state
+average IGF-1 (`Cave = C0 + (Dose / 12) / CL`) stays near +0.5 SDS across the
+full range of disease severity rather than exceeding +2.5 SDS under flat
+`120 ug/kg` dosing.
+
+```{r figure-5-dosing}
+dose_cmp <- tidyr::crossing(
+  SCORE_PEDIATRIC_CDAI = seq(0, 48, by = 2),
+  regimen = c(
+    "Flat 120 ug/kg q12h (35 kg)",
+    "Recommended 10-<12 y: 21 + 1.0*PCDAI ug/kg q12h (28 kg)",
+    "Recommended 12-<14 y: 41 + 1.4*PCDAI ug/kg q12h (38 kg)"
+  )
+) |>
+  dplyr::mutate(
+    WT = dplyr::case_when(
+      grepl("28 kg", regimen) ~ 28,
+      grepl("38 kg", regimen) ~ 38,
+      TRUE                    ~ 35
+    ),
+    dose_ug_kg = dplyr::case_when(
+      grepl("21 \\+", regimen) ~ 21 + 1.0 * SCORE_PEDIATRIC_CDAI,
+      grepl("41 \\+", regimen) ~ 41 + 1.4 * SCORE_PEDIATRIC_CDAI,
+      TRUE                     ~ 120
+    ),
+    CL   = 1.61 * (WT / 70)^0.75,
+    Ksyn = (433 - 6.57 * SCORE_PEDIATRIC_CDAI) * (WT / 70),
+    Cave = (Ksyn + dose_ug_kg * WT / 12) / CL
+  )
+
+ggplot2::ggplot(dose_cmp, ggplot2::aes(x = SCORE_PEDIATRIC_CDAI, y = Cave, colour = regimen)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x       = "PCDAI score",
+    y       = "Steady-state average IGF-1 Cave (ug/L)",
+    colour  = NULL,
+    title   = "Effect of PCDAI-scaled q12h dosing on steady-state average IGF-1",
+    caption = "Illustrates the Rao 2013 recommended dosing schedules relative to the trial 120 ug/kg q12h regimen (Figure 5 context)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# PKNCA validation
+
+We run PKNCA on the simulated Admission 1 single-dose cohort (`0-24 h` total
+IGF-1 and baseline-corrected exogenous IGF-1) and on the final dosing interval
+(`108-120 h`) of the Admission 2 repeated-dose cohort. We additionally verify
+the deterministic baseline-corrected single-dose exposure (`0-120 h`) against
+the exact closed-form pharmacokinetic identities (`AUC0-inf = Dose / CL` and
+flip-flop apparent terminal half-life `t1/2 = log(2) / Ka = 6.93 h`).
+
+```{r pknca}
+# 1. Population PKNCA on total IGF-1 across the two simulated study arms
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_pop <- dplyr::bind_rows(
+  data.frame(
+    treatment = "Single dose (120 ug/kg)",
+    start     = 0,
+    end       = 24,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    cmin      = TRUE,
+    auclast   = TRUE,
+    cav       = TRUE
+  ),
+  data.frame(
+    treatment = "Repeated doses (120 ug/kg, Adm 2)",
+    start     = 108,
+    end       = 120,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    cmin      = TRUE,
+    auclast   = TRUE,
+    cav       = TRUE
+  )
+)
+
+nca_data_pop <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_pop)
+nca_res_pop  <- PKNCA::pk.nca(nca_data_pop)
+
+pop_summary <- as.data.frame(nca_res_pop$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = stats::median(PPORRES, na.rm = TRUE),
+    q05        = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95        = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups    = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.1f (%.1f-%.1f)", median_val, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, tmax, cmin, cav, auclast)
+
+pop_summary |>
+  dplyr::rename(
+    "Regimen"           = treatment,
+    "Cmax (ug/L)"       = cmax,
+    "Tmax (h)"          = tmax,
+    "Cmin (ug/L)"       = cmin,
+    "Cave (ug/L)"       = cav,
+    "AUCtau (ug*h/L)"   = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated total plasma IGF-1 PKNCA summary (median and 5th-95th percentiles, n = 100 per arm)."
+  )
+```
+
+## Comparison against analytical exogenous-PK benchmarks
+
+Rao 2013 does not tabulate conventional NCA summary metrics; instead, we verify
+baseline-corrected exogenous IGF-1 exposure (`Cc_exo = Cc - Cc(0)`) in
+representative 20, 30, and 40 kg subjects (`zeroRe()`, dense 0-120 h grid) via
+PKNCA against the exact closed-form pharmacokinetic values derived from Table 2
+(`AUC0-inf = Dose / CL`, `t1/2,app = log(2) / Ka = 6.93 h`, and analytical
+`Cmax` and `Tmax` of the one-compartment first-order absorption equation).
+
+```{r nca_compare}
+ref_wts <- tibble::tibble(
+  id                   = 1:3,
+  treatment            = c("20 kg (120 ug/kg)", "30 kg (120 ug/kg)", "40 kg (120 ug/kg)"),
+  WT                   = c(20, 30, 40),
+  SCORE_PEDIATRIC_CDAI = 15
+)
+
+dense_t <- sort(unique(c(seq(0, 6, by = 0.1), seq(6, 24, by = 0.5), seq(24, 96, by = 2))))
+ev_det <- dplyr::bind_rows(
+  ref_wts |> dplyr::mutate(time = 0, evid = 1L, amt = 120 * WT, cmt = "depot"),
+  ref_wts |> tidyr::crossing(time = dense_t) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_det <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_det,
+  keep   = c("treatment", "WT", "SCORE_PEDIATRIC_CDAI"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::mutate(
+    Cc0 = Cc[time == 0][1],
+    Cc  = pmax(Cc - Cc0, 0)
+  ) |>
+  dplyr::ungroup()
+
+conc_det <- PKNCA::PKNCAconc(
+  sim_det |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_det <- PKNCA::PKNCAdose(
+  ev_det |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+intervals_det <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_res_det <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_det, dose_det, intervals = intervals_det))
+
+# Exact analytical reference values from Rao 2013 Table 2 parameters
+published_ref <- ref_wts |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    CL         = 1.61 * (WT / 70)^0.75,
+    VD         = 2.42 * (WT / 70),
+    Kout       = CL / VD,
+    Ka         = 0.10,
+    Dose       = 120 * WT,
+    tmax       = log(Kout / Ka) / (Kout - Ka),
+    cmax       = (Dose * Ka / (VD * (Kout - Ka))) * (exp(-Ka * tmax) - exp(-Kout * tmax)),
+    aucinf.obs = Dose / CL,
+    half.life  = log(2) / Ka
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_det,
+  reference     = published_ref,
+  by            = "treatment",
+  units         = c(cmax = "ug/L", tmax = "h", aucinf.obs = "ug*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+# Deterministic agreement against analytical identities should be well within 2%
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`))
+stopifnot(length(pct_vals) == 12L)
+stopifnot(all(!is.na(pct_vals)))
+stopifnot(max(abs(pct_vals)) < 2)
+
+knitr::kable(
+  cmp,
+  caption = "Baseline-corrected exogenous IGF-1 PKNCA vs. exact analytical benchmarks derived from Rao 2013 Table 2.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Figure 3A baseline plotting discrepancy.** Rao 2013 Methods Equation 1
+  writes `dAc/dt = Ksyn - Kout * Ac + Ka * As`, where `Ac` is the circulating
+  amount (ug), `Ksyn` is the zero-order endogenous synthesis rate (433 ug/h at
+  70 kg, Table 2), `CL` is clearance (1.61 L/h/70 kg), `VD` is distribution
+  volume (2.42 L/70 kg), and `Kout = CL / VD`. At pre-dose steady state, the
+  circulating amount is `Ac(0) = Ksyn / Kout` (ug) and the plasma concentration
+  is `Cc(0) = Ac(0) / VD = Ksyn / CL` (ug/L), which reproduces the population
+  prediction curves in Figure 4A across all 8 study children. In Figure 3A
+  ("Typical baseline (ug/L)"), however, the plotted lines for 40, 30, and 20 kg
+  at PCDAI = 0 sit at ~323, ~225, and ~136, matching `Ac(0) = Ksyn / Kout`
+  (323.5, 225.8, and 136.0 ug) rather than `Cc(0) = Ksyn / CL` (233.8, 217.6,
+  and 196.6 ug/L) -- an apparent plotting slip in Figure 3A where `Ksyn / Kout`
+  was not divided by `VD`. The packaged model implements Equation 1 and Table 2
+  units literally, consistent with Figure 4A, and displays both curves in the
+  Figure 3A chunk above for transparency.
+* **PCDAI functional form and non-negativity guard.** Table 2 reports
+  `Coefficient of PCDAI on KSYN = -6.57` without printing the covariate equation
+  algebraically. Figure 3A's straight-line decrease across PCDAI 0-50 and
+  Figure 4A's individual baselines confirm an additive linear reduction inside
+  weight scaling: `ksyn_tv = max(0, 433 - 6.57 * SCORE_PEDIATRIC_CDAI)` followed
+  by `*(WT / 70) * exp(etalksyn)`. The `max(0, ...)` floor is inactive across
+  the entire observed (10-47.5) and simulated (0-48) PCDAI range (zero crossing
+  at PCDAI = 65.9) and guards against unphysical negative synthesis if simulated
+  at extreme PCDAI > 66.
+* **Canonical covariate registration (`SCORE_PEDIATRIC_CDAI`).** The maintainers
+  registered `SCORE_PEDIATRIC_CDAI` (source alias `PCDAI`, Hyams et al. 1991,
+  0-100 scale) as a distinct canonical column rather than reusing adult
+  `SCORE_CDAI` (0-600 scale). The Discussion also mentions a sensitivity check
+  replacing PCDAI with the weighted PCDAI (`wPCDAI`), which improved fit
+  similarly, but parameter estimates for `wPCDAI` were not published and are not
+  encoded.
+* **IIV variance conversion.** Table 2 reports inter-individual variability as
+  `%CV` (10.38% on CL, 24.61% on KSYN); these were converted to log-normal
+  variance via `omega^2 = log(CV^2 + 1)`.
+* **Virtual cohort body weights.** Table 1 tabulates age, sex, ethnicity, Tanner
+  stage, height velocity SDS, PCDAI, medications, and faecal alpha-1-antitrypsin
+  for each of the 8 children, but does not tabulate individual body weights.
+  Virtual cohort weights and the representative Figure 4 weights were chosen to
+  be consistent with ages 10-15 years, Tanner stages P1-P3, and the Figure 4A
+  population-prediction curves.
+* **Apparent subcutaneous disposition.** Because only subcutaneous doses were
+  administered, `CL` and `VD` represent apparent clearance (`CL/F`) and apparent
+  distribution volume (`VD/F`), with bioavailability fixed implicitly to 1.
+* **Errata check.** As of 2026-12-25, the BMJ Open PMC JATS full-text record
+  (`PMC3664353`, version 1, last updated 2026-11-28) lists no published erratum
+  or corrigendum.
