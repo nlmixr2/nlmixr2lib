@@ -3722,6 +3722,8 @@ navbar:
         href: articles/Sier_2017_estradiol.html
       - text: "Estradiol pbpk (Sier 2017)"
         href: articles/Sier_2017_estradiol.html
+      - text: "Eszopiclone (FDA 2012)"
+        href: articles/FDA_2012_eszopiclone.html
       - text: "Etanercept (Fang 2010)"
         href: articles/Fang_2010_etanercept.html
       - text: "Etanercept (Ling 2024)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2012_eszopiclone
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
