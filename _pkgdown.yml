@@ -7180,6 +7180,8 @@ navbar:
         href: articles/Sangro_2023_nivolumab_ipilimumab_hcc.html
       - text: "Nivolumab ipilimumab os (Sangro 2023)"
         href: articles/Sangro_2023_nivolumab_ipilimumab_hcc.html
+      - text: "Nivolumab mcrc (FDA 2017)"
+        href: articles/FDA_2017_nivolumab_mcrc.html
       - text: "Nivolumab pooled (Zhao 2026)"
         href: articles/Zhao_2026_nivolumab.html
       - text: "Nivolumab qsp (RuizMartinez 2022)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_nivolumab_mcrc
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
