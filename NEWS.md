@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kremsner 2016 parenteral artesunate, dihydroartemisinin and DHA glucuronide ([doi:10.1371/journal.pmed.1001938](https://doi.org/10.1371/journal.pmed.1001938)) -- African children aged 0.5-10 years with severe malaria.
+- Add Fung 2016 J591 anti-PSMA antibody tumor immunokinetics ([doi:10.1186/s13550-016-0164-0](https://doi.org/10.1186/s13550-016-0164-0)) -- 124I- and 89Zr-radiolabelled J591 in mouse LNCaP prostate-cancer xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
