@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 1991 benazepril and benazeprilat (NDA 019851 pediatric Clinical Pharmacology Review, [Drugs@FDA](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/019851s028_benazepril_Lotensin_ClinPharmReview.pdf)) -- hypertensive children aged 1-16 years.
+- Add FDA 2009 zidovudine CL/F age-maturation models, sponsor's and FDA reviewer's fits ([NDA 19-910 SE5-035 clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/019910%20zidovudine%20clinpharm%20prea.pdf)) -- infants from birth to 3 months (sponsor) or to 1 year (reviewer).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
