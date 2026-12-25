@@ -13942,16 +13942,8 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
-      - text: "Tyrosol ast rat (Jia 2024)"
-        href: articles/Jia_2024_rhodiola_crenulata.html
-      - text: "Tyrosol ck rat (Jia 2024)"
-        href: articles/Jia_2024_rhodiola_crenulata.html
-      - text: "Tyrosol hbdh rat (Jia 2024)"
-        href: articles/Jia_2024_rhodiola_crenulata.html
-      - text: "Tyrosol ldh rat (Jia 2024)"
-        href: articles/Jia_2024_rhodiola_crenulata.html
-      - text: "Tyrosol sod rat (Jia 2024)"
-        href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "Tylvalosin turkey (Elbadawy 2019)"
+        href: articles/Elbadawy_2019_tylvalosin_turkey.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
       - text: "Ubrogepant (Li 2020)"
@@ -16144,7 +16136,7 @@ articles:
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElTahtawy_2008_ivermectin
   - articles/ElassaissSchaap_2017_pembrolizumab
-  - articles/Elbadawy_2016_sulfonamides_goat
+  - articles/Elbadawy_2019_tylvalosin_turkey
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk
