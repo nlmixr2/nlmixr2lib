@@ -115,14 +115,14 @@ R/Stan/Torsten and Julia/SciML/Turing.jl".
 | `etalclint` | 0.358^2 = 0.128164 | Table 1, omega[1] = 0.358, defined in the Table 1 footnote as the *standard deviation* of CLint intersubject variability |
 | `expSd` | 0.32 | Table 1, sigma; `logCObs ~ normal(log(cHatObs), sigma)` (supplement, model block) |
 | `lkp_lung`, `lkp_heart`, `lkp_skin`, `lkp_spleen`, `lkp_pancreas`, `lkp_liver`, `lkp_stomach`, `lkp_kidney`, `lkp_gut` | 0.8334, 1.1205, -0.5238, 0.3224, 0.3224, 1.7604, 0.3224, 1.3171, 1.2026 | supplement `mavoPBPKGenODE.stan`, "partition coefficients" block, each written as `exp(x)` so `x` is transcribed on the log scale |
-| `bp`, `fu` | 0.61, 0.028 | supplement, "Other parameters" block (`BP`, `fup`) |
+| `bpr`, `fu` | 0.61, 0.028 | supplement, "Other parameters" block (`BP`, `fup`) |
 | `qc_coef`, `e_wt_qc` | 187 mL/min, 0.81 | supplement, `CO = (187.00*WT^0.81)*60/1000`, attributed in a code comment to White et al (1968) |
 | `fq_<organ>` (12) | 4.0-25.5% of cardiac output | supplement, "Regional blood flows" block, each written `<pct>*CO/100` |
 | `fvol_<organ>` (16) | 0.14-40% of body weight | supplement, "Organs' volumes" block, each written `(<pct>*WT/100)/<density>` |
 | `density_<organ>` (16) | 0.916-1.990 kg/L | supplement, same block, the divisor of each volume expression |
 | Perfusion-limited organ ODEs | n/a | supplement, `PBPKModelODE`, `dxdt[1]`-`dxdt[16]`; structure per Wendling 2015 (paper reference 6) |
 | Liver ODE (portal inflow + hepatic-artery inflow - well-stirred elimination) | n/a | supplement, `dxdt[9]` |
-| Observation `Cc = venous / (v_venous * bp / 1000)` | n/a | supplement, `cHat[...] = x[15, ...] / (VVB[i]*BP/1000)` |
+| Observation `Cc = venous / (v_venous * bpr / 1000)` | n/a | supplement, `cHat[...] = x[15, ...] / (VVB[i]*BP/1000)` |
 
 The estimated values above were cross-checked against the posterior summary
 tables the authors deposited alongside the paper
@@ -174,7 +174,7 @@ The two remaining checks compare the solved ODE system against the closed-form
 well-stirred hepatic clearance it implies. Mavoglurant is eliminated only by the
 liver, on the well-stirred outflow concentration, so blood clearance is
 `CL_blood = Q_liver * fu_blood * CLint / (Q_liver + fu_blood * CLint)` and
-plasma clearance is `CL_blood * bp`. Both sides use the same fixed parameters,
+plasma clearance is `CL_blood * bpr`. Both sides use the same fixed parameters,
 so the difference here is pure numerical-integration error and a tight bound is
 the right assertion.
 

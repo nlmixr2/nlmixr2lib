@@ -78,9 +78,9 @@ Each model's `population` metadata holds the same information, for example
 | Eq. 1, logistic growth with first-order kill | -- | Introduction, equation 1 |
 | Rates first-order on the linear CFU/mL scale | -- | Figure 4 and Supplementary Figure S3 (see Assumptions) |
 | `lkgrow` (hfs) | log(0.30), fixed | Table 1, 'All', Growth Rate; fixed in the kill fits (Methods, Model Parameter Estimation) |
-| `log10cfumax` (hfs) | 8.5, fixed | digitised from the plateau of Supplementary Figure S3F |
+| `log10_cfumax` (hfs) | 8.5, fixed | digitised from the plateau of Supplementary Figure S3F |
 | `lkkill` (hfs) | log(0.49) | Table 1, 'All', Ceftriaxone gamma |
-| `log10cfu0` (hfs) | 5.51 | Table 1, 'All', Baseline Inoculum |
+| `log10_cfu0` (hfs) | 5.51 | Table 1, 'All', Baseline Inoculum |
 | Per-strain and SOC sets (hfs) | below | Table 1; Kmax from Supplementary Figure S3A-E |
 | Inhibitory sigmoid Emax (tmic) | -- | Results, equation after 'On day 7, the relationship ...' |
 | `le0`, `lemax`, `lec50`, `hill` (tmic) | log(7.38), log(3.23), log(41.86), 1.55 | Results, same paragraph |

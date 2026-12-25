@@ -65,11 +65,11 @@ all 12 sets by passing them as a per-solve parameter table.
 | Species balances `d/dt(...)` | 62 states, order `y(1)`-`y(62)` | MATLAB `coreFile_IL6` `dsdt(1)`-`dsdt(62)` |
 | IL-6 and sIL-6R constant | `d/dt(IL6) <- 0`, `d/dt(sIL6R) <- 0` | `dsdt(1) = 0`, `dsdt(6) = 0`; Discussion ("IL-6 and sIL-6 levels are constant over four hours") |
 | Non-refitted rate constants (40) | `fixed()` | Supplementary Table 3, column 'Values' |
-| Refitted rate constants (15): `p2cl`, `p13`, `p6`, `p8`, `p9`, `p11`, `p12`, `kf35`, `k_dpRaf`, `k_aMEKRaf`, `k_aERKMEK`, `ked3`, `k_dpERKp`, `k_aPIP2`, `k_aAkt` | best-fit set 1 | Supplementary Table 6, column 1 |
+| Refitted rate constants (15): `p2cl`, `p13`, `p6`, `p8`, `p9`, `p11`, `p12`, `kf35`, `k_dp_raf`, `k_amekraf`, `k_aerkmek`, `ked3`, `k_dperkp`, `k_apip2`, `k_aakt` | best-fit set 1 | Supplementary Table 6, column 1 |
 | Refitted initial concentrations (13) | best-fit set 1 | Supplementary Table 6, column 1 |
 | Non-refitted initial concentrations: Ptase1 66.4, Ptase2 370, Ptase3 1660, Raf 66.4, PDK1 1580 nM | `fixed()` | Supplementary Table 2 |
 | `gp130(0) = ratio4 * IL6R_0`, `ratio4 = 46.8059 / 1.8` | linked to the fitted IL-6R | Methods 'Model construction'; Supplementary Table 2 (gp130 46.8059 nM at IL-6R 1.8 nM; bounds written as `[IL6R]*ratio4`) |
-| `pAkt(0) = pAkt_basal`, `pERK(0) = pERK_basal` | basal phosphorylation | Supplementary Table 2 (listed as species with non-zero initial concentration) |
+| `pAkt(0) = pakt_basal`, `pERK(0) = perk_basal` | basal phosphorylation | Supplementary Table 2 (listed as species with non-zero initial concentration) |
 | All other species start at 0, including sIL-6R | -- | Supplementary Table 2; Methods ("negligible basal sIL-6R") |
 | Outputs `pSTAT3_total`, `ppAkt_total`, `pAkt_total`, `pERK_total` | sums of free and bound forms | Methods 'Parameterization'; Results ("we considered both singly and doubly phosphorylated forms of Akt") |
 | Time unit | seconds | Supplementary Table 3 units (s^-1) |
@@ -626,11 +626,11 @@ stopifnot(max(mb$rel_drift) < 1e-5)
   `gp130(0) = ratio4 * IL6R_0` uses each fit's estimated IL-6R. The other
   reading, gp130 held at 46.8 nM, gives a mean trans-signaling maximum pERK
   of about 0.27 nM against the 4.64 nM of Table 1, so it was rejected.
-* **Basal phosphorylation.** `pAkt_basal` and `pERK_basal` are listed in
+* **Basal phosphorylation.** `pakt_basal` and `perk_basal` are listed in
   Supplementary Table 2 among the species with non-zero initial
   concentrations but are not states in `coreFile_IL6`; they are used as the
   initial concentrations of singly phosphorylated Akt and ERK. The classic
-  maximum pERK of Table 1 (0.04 nM) equals the mean fitted `pERK_basal`
+  maximum pERK of Table 1 (0.04 nM) equals the mean fitted `perk_basal`
   (0.041 nM), consistent with this reading.
 * **Which parameter set.** The paper uses all 12 best fits. The model file
   carries set 1 (lowest weighted error); the other sets can be supplied as a

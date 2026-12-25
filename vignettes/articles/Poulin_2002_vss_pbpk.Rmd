@@ -75,8 +75,8 @@ compound inputs ship as **neutral placeholders** (`Po:w = 1`, `Dvo:w* = 1`,
 
 # The equations
 
-Back-transforming the logarithmic inputs, `Pow = 10^logPow` and
-`Dvow = 10^logDvowStar`, each nonadipose Pt:p (Eq. 2) and the adipose Pt:p
+Back-transforming the logarithmic inputs, `Pow = 10^log_pow` and
+`Dvow = 10^log_dvow_star`, each nonadipose Pt:p (Eq. 2) and the adipose Pt:p
 (Eq. 3) are
 
 ```

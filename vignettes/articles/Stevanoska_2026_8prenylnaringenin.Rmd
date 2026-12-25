@@ -74,10 +74,10 @@ kinetic parameter set is in
 | Cardiac output `QC`, flow fractions | 354 L/h; `QGc` 0.11, `QLc` 0.27, `QLAc` 0.065, `QFc` 0.085, ... | SI2, Blood flow rates |
 | iXN partitions (`PGIXN`,`PLIXN`,`PFIXN`,`PUIXN`), `FUIXN` | 8.35 / 4.19 / 13.93 / 2.48; 0.026 | SI2, Physicochemical parameters (QIVIVE) |
 | 8-PN partitions (`PG8PN`,`PL8PN`,`PF8PN`,`PU8PN`), `FU8PN` | 12.62 / 6.33 / 24.25 / 3.74; 0.023 | SI2, Physicochemical parameters |
-| GI transit (`tpassSI`,`tpassLI`), surface areas (`areaSI`,`areaLI`) | 4.3 / 24.2 h; 72.1 / 47.12 dm^2 | SI2, gastrointestinal tract |
-| Permeabilities (`logPappIXN`,`logPapp8PN`) | -5.217 / -5.141 log cm/s | SI2, absorption/transfer rates |
+| GI transit (`tpass_si`,`tpass_li`), surface areas (`area_si`,`area_li`) | 4.3 / 24.2 h; 72.1 / 47.12 dm^2 | SI2, gastrointestinal tract |
+| Permeabilities (`log_papp_ixn`,`log_papp_8pn`) | -5.217 / -5.141 log cm/s | SI2, absorption/transfer rates |
 | Hepatic CYP1A2 iXN->8-PN (`VmaxLiXN8PNc`,`KmLiXN8PN`) | 5.47 pmol/min/pmol; 17.8 uM | SI2, IXN phase I metabolism (Guo 2006) |
-| CYP1A2 scaling (`cCYP1A2`,`ISEF`,`SFmprot`,`VLS9`) | 52 / 0.17 / 40 / 107.3 | SI2, scaling factors (Chen 2011) |
+| CYP1A2 scaling (`ccyp1a2`,`ISEF`,`SFmprot`,`VLS9`) | 52 / 0.17 / 40 / 107.3 | SI2, scaling factors (Chen 2011) |
 | Hepatic/intestinal glucuronidation `Vmax`/`Km` (iXN, 8-PN) | 1.615/6.33, 0.798/6.07, 0.793/0.766, 1.25/0.324 | SI2, phase II metabolism |
 | Microbial 8-PN formation (`VmaxM8PN`,`KmM8PN`,`VMB`) | 0.00051 umol/h/g; 30.59 uM; 0.014 | Results Fig. 2 / SI2 |
 

@@ -80,10 +80,10 @@ laws. The per-parameter origin is recorded as an in-file comment next to each
 | `kint`, `kdeg`, `kdc` | 0.1188 /h, 0.4572 /h, 0 /h | Table D |
 | `P_ADC_cap`, `P_pay_cap`, `Pmemb`, `Pmemb_Agneg` | 10.8, 3600, 123.2, 123.2 um/h | Table D |
 | `RKrogh`, `Rcap`, `Vcell`, `rho` | 75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell | Table D |
-| `eps_ADC`, `eps_pay` | 0.24, 0.44 | Table D |
+| `eps_adc`, `eps_pay` | 0.24, 0.44 | Table D |
 | `k_exp`, `k_lin`, `psi` | 0.0012 /h, 2.5875e-5 L/h, 20 | Table D |
 | `vmax`, `vmax_Agneg`, `hill_n`, `IC50` | 0.01 /h, 0.01 /h, 2, 2.7e-11 nmol/cell | Table D |
-| `kt`, `DAR0`, `Vtu_init`, `delta` | 0.25 /h, 8, 0.0016 L, 4 | Table D |
+| `ktr`, `DAR0`, `Vtu_init`, `delta` | 0.25 /h, 8, 0.0016 L, 4 | Table D |
 | PK ODEs | n/a | S1 Text 1.5.3 + deposited reactions |
 | Tumor binding / avidity / trafficking ODEs | n/a | S1 Text 1.5.1, 1.6 + deposited reactions |
 | Exponential-linear growth + damaged-cell transit | n/a | S1 Text 1.5.1, ref [20] |

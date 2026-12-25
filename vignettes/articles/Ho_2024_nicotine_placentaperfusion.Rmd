@@ -87,7 +87,7 @@ cat("* Dose: ", ui$meta$population$dose_range, "\n", sep = "")
 | Fetal flow `Q_f` (`q_fet`) | 3 mL/min, fixed | Table 1 (Pastrakuljic 1998) |
 | Maternal reservoir `V_mr` (`v_mr`) | 250 mL, fixed | Table 1 (Pastrakuljic 1998) |
 | Maternal artery `V_ma` (`v_ma`) | 0.15 mL, fixed | Table 1 (Ho 2022) |
-| Maternal placenta `V_mp` (`v_mp`) | 74.7 mL, fixed | Table 1 (Ho 2022) |
+| Maternal placenta `V_mp` (`v_maternal_placenta`) | 74.7 mL, fixed | Table 1 (Ho 2022) |
 | Trophoblast `V_t` (`v_t`) | 2.68 mL, fixed | Table 1 (Ho 2022) |
 | Fetal capillary `V_fc` (`v_fc`) | 1.34 mL, fixed | Table 1 (Ho 2022) |
 | Fetal vein `V_fv` (`v_fv`) | 0.15 mL, fixed | Table 1 (Ho 2022) |

@@ -71,8 +71,8 @@ The same information is available programmatically via the model's
 | `lrho2` | `log(4.35e-3)` 1/day | Table 1, patient 3 |
 | `ltau` | `log(2.89e-3)` 1/day | Table 1, patient 3 |
 | `lpsi` | `log(5.33e-1)` 1/day | Table 1, patient 3 |
-| `lalpha1` | `log(3.5e-1)` 1/day | Table 1, patient 3 |
-| `lalpha2` | `log(6e-2)` 1/day | Table 1, patient 3 |
+| `lk_sensitive_persister` | `log(3.5e-1)` 1/day | Table 1, patient 3 |
+| `lk_persister_resistant` | `log(6e-2)` 1/day | Table 1, patient 3 |
 | `lbeta` | `log(0.1)` 1/day, fixed | Methods, "Estimation of patient-specific parameters"; S3 File |
 | `lkel` | `log(24 * log(2) / 2)` = log(8.32) 1/day, fixed | Methods, "Modeling of the TMZ effect" (t1/2 = 2 h) |
 | `llambda1` | `log(15)` 1/day, fixed | Eq 7; code `l1 = 15` |

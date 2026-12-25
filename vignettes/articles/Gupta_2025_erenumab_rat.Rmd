@@ -76,18 +76,18 @@ The same information is available programmatically via
 | `etaiov_lka_1` ... `_8` | 1.83^2 | Table 1 (IOV 183%), Section 2.2.1 (eight occasions) |
 | `addSd`, `propSd` | 0.09 ug/mL, 0.29 | Table 1 (Study 1) |
 | `addSd_s2`, `propSd_s2` | 0.12 ug/mL, 0.13 | Table 1 (Study 2) |
-| `betaND`, `ND0`, `deltaND` | 0.0924 1/day, 3700 cells/uL, 1.5 1/day | Table 2 C, Table S1 |
+| `beta_nd`, `ND0`, `delta_nd` | 0.0924 1/day, 3700 cells/uL, 1.5 1/day | Table 2 C, Table S1 |
 | `ec50`, `ec50_aggregate` | 9.85, 2.02 ug/mL | Table 2 C and A |
-| `betaMD` | 0.2310 1/day | Table 2 C |
-| `NThlp0`, `betaNThlp`, `deltaNThlp` | 723 cells/uL, 0.0056 1/day, 1.5 1/day | Table 2 C |
-| `rhoAThlp`, `betaAThlp` | 2.45 1/day, 0.05 1/day | Table 2 A |
-| `NTreg0`, `betaNTreg`, `deltaNTreg` | 62 cells/uL, 0.0056 1/day, 1.5 1/day | Table 2 C |
-| `betaATreg` | 0.18 1/day | Table 2 C |
-| `lrhoATreg`, `etalrhoATreg` | 3.02 1/day, 0.153^2 | Table 2 B |
-| `lATreg50`, `etalATreg50` | 1000 cells/uL, 0.034^2 | Table 2 B |
+| `beta_md` | 0.2310 1/day | Table 2 C |
+| `NThlp0`, `beta_nthlp`, `delta_nthlp` | 723 cells/uL, 0.0056 1/day, 1.5 1/day | Table 2 C |
+| `rho_athlp`, `beta_athlp` | 2.45 1/day, 0.05 1/day | Table 2 A |
+| `NTreg0`, `beta_ntreg`, `delta_ntreg` | 62 cells/uL, 0.0056 1/day, 1.5 1/day | Table 2 C |
+| `beta_atreg` | 0.18 1/day | Table 2 C |
+| `lrho_atreg`, `etalrho_atreg` | 3.02 1/day, 0.153^2 | Table 2 B |
+| `latreg50`, `etalatreg50` | 1000 cells/uL, 0.034^2 | Table 2 B |
 | `ltlag_ada`, `etaltlag_ada` | 28.3 day, 0.53^2 | Table 2 B |
-| `alphaADA`, `kADA` | 77 nmol/day, 0.138 1/day | Table 2 C |
-| `kADAprop` (K), `nADA` (N) | 500 cells/day, 1000 nmol/uL | Table S1 |
+| `alpha_ada`, `kADA` | 77 nmol/day, 0.138 1/day | Table 2 C |
+| `kadaprop` (K), `nADA` (N) | 500 cells/day, 1000 nmol/uL | Table S1 |
 | Tacrolimus `f_`, `ka_`, `kel_`, `vc_`, `ic50_tacrolimus` | 0.2, 7.2 1/day, 3.6 1/day, 10 L/kg, 0.2 nM | Table S1; Section 2.2.2 |
 | Methotrexate `f_`, `ka_`, `kel_`, `vc_`, `ic50_methotrexate` | 1, 88.56 1/day, 56.41 1/day, 0.174 L/kg, 1 nM | Table S1; Section 2.2.2 |
 | `mw_tacrolimus`, `mw_methotrexate` | 804.02, 454.44 g/mol | Molecular formulae (not in the source) |

@@ -90,15 +90,15 @@ S1, and the key-equation images in the main text):
 | Component | Source |
 |---|---|
 | Alemtuzumab 2-cmt PK (`CL`, `Q`, `V1`, `V2`) | Table S2 |
-| FC K-PD (`keFC`), FC effects (`keffFCHostT`, `keffFCHostNK`) | Table S1; Code S1 |
-| Host T/NK HemTox + feedback (`ktrHost*`, `gammaFeedBack*`, `refHostTlast`, `refNKVariation`, `hillRefHostT`) | Table S1; Eq. 1-2 |
+| FC K-PD (`keFC`), FC effects (`keff_fc_host_t`, `keff_fc_host_nk`) | Table S1; Code S1 |
+| Host T/NK HemTox + feedback (`ktrHost*`, `gammaFeedBack*`, `ref_host_t_last`, `ref_nk_variation`, `hill_ref_host_t`) | Table S1; Eq. 1-2 |
 | Host T/NK transient expansion (`xfoldHost*2`, `kelimHost*2`, durations) | Table S1; Eq. 3 |
-| Alemtuzumab effects (`keffAlHostT`, `keffAlHostNK`) | Table S1 |
-| IL-7 indirect response (`kinIL7`, `IL7IncrMax`, `hostTLDP50`, `hillIL7pr`) | Table S1; Eq. 4 |
-| UCART19 distribution / differentiation (`khoming`, `ratioDistrib*`, `kelimCM`, `elim*fold`, `kSCMCM_cplmt`, `kCMEM_low`, `DeltakCMEM`) | Table S1; Eq. 5, 8-9 |
-| UCART19 expansion (`xfoldUCART19preIL7`, `IL7effMax`, `IL7_50`, `hillEffIl7`, `MaxSCM`, `texpanstart`, `tendexpand`, `expansion*fromSCM`) | Table S1; Eq. 6-7 |
-| UCART19 allogeneic elimination (`kHostTvsUCART19`) | Table S1; Eq. 8-9 |
-| UCART19 blood-only truncating elimination (`kElimBlood`, windows) | Table S1; Code S1 |
+| Alemtuzumab effects (`keff_al_host_t`, `keff_al_host_nk`) | Table S1 |
+| IL-7 indirect response (`kin_il7`, `IL7IncrMax`, `host_t_ldp50`, `hill_il7pr`) | Table S1; Eq. 4 |
+| UCART19 distribution / differentiation (`khoming`, `ratioDistrib*`, `kelim_cm`, `elim*fold`, `kscmcm_cplmt`, `kcmem_low`, `DeltakCMEM`) | Table S1; Eq. 5, 8-9 |
+| UCART19 expansion (`xfoldUCART19preIL7`, `IL7effMax`, `IL7_50`, `hill_effil7`, `MaxSCM`, `texpanstart`, `tendexpand`, `expansion*fromSCM`) | Table S1; Eq. 6-7 |
+| UCART19 allogeneic elimination (`k_host_t_vs_ucart19`) | Table S1; Eq. 8-9 |
+| UCART19 blood-only truncating elimination (`k_elim_blood`, windows) | Table S1; Code S1 |
 
 The model has no classical PK endpoint to validate by non-compartmental
 analysis; its outputs are cell populations and a cytokine governed by coupled
@@ -227,7 +227,7 @@ stopifnot(
 
 ## Allogeneic elimination controls persistence (replicates Figure 5B)
 
-Setting the allogeneic-elimination switch (`autologousLike = 1`, i.e. no
+Setting the allogeneic-elimination switch (`autologous_like = 1`, i.e. no
 host-T-mediated killing) turns a transient expander into a persistent profile:
 UCART19 remains elevated far beyond the point at which the typical (allogeneic)
 profile has been cleared.
@@ -287,7 +287,7 @@ stopifnot(peak(no_il7) < 0.5 * peak(typ))
   prop = 0.548; host NK add = 2.54e-4 G/L, prop = 0.541; total lymphocytes
   add = 0.002617 G/L, prop = 0.441 (Tables S1, S2).
 - **Representative host-T and host-NK baselines.** In the deposited code the
-  initial host T and host NK counts (`refHostT0`, `refHostNK0`) are per-subject
+  initial host T and host NK counts (`ref_host_t0`, `ref_host_nk0`) are per-subject
   regressors (each patient's own pre-lymphodepletion observation), so the paper
   prints no single typical value. The maintainers set representative baselines
   of 0.5 and 0.1 G/L, digitised from the t = 0 clusters in Figure 3; these set
@@ -307,11 +307,11 @@ stopifnot(peak(no_il7) < 0.5 * peak(typ))
   to the lowest level and split it equally across TSCM/TCM/TEM for the typical
   simulation. The per-infusion memory-subpopulation fractions used in the fit
   are not reproduced here.
-- **Blood-only truncating elimination is off by default.** `kElimBlood = 0`.
+- **Blood-only truncating elimination is off by default.** `k_elim_blood = 0`.
   This pathway applied only to two of 26 sets (the "truncated profiles"); its
   set-specific rates (20 /day) and time windows are recorded in the model file
   for users who wish to reproduce those profiles.
-- **Scenario switches.** `autologousLike` (0 = allogeneic elimination on, the
+- **Scenario switches.** `autologous_like` (0 = allogeneic elimination on, the
   typical case; 1 = off, the persistence phenotype) is a per-subject regressor
   in the deposited code and is exposed here as a model parameter.
 - **Frozen-copy ODE transcribed verbatim.** The expansion safeguard uses a

@@ -79,7 +79,7 @@ str(mod()$meta$population)
 | Structure: 2-compartment, IV intermittent infusion | -- | Abstract; Methods "Pharmacokinetic analysis" (p. 448-449) |
 | `CL = theta1 * Clcr + theta2 * TBW` | -- | Eq. 1 (p. 448); Table 2 model 4; Table 3 |
 | `lcl_renal` (theta1) | 0.034 L/h per mL/min | Table 3 (p. 451), 95% CI 0.010-0.056 |
-| `lcl_nonren` (theta2) | 0.015 L/h/kg | Table 3, 95% CI -0.001-0.039 |
+| `lcl_nonrenal` (theta2) | 0.015 L/h/kg | Table 3, 95% CI -0.001-0.039 |
 | `lvc` (theta3) | 0.414 L/kg | Table 3 ("Vc (L/h) = theta3 * TBW"), 95% CI 0.356-0.471 |
 | `lq` (theta4) | 7.48 L/h | Table 3, 95% CI 6.151-8.809 |
 | `lvp` (theta5) | 1.32 L/kg | Table 3, 95% CI 0.785-1.855 |

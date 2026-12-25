@@ -118,7 +118,7 @@ The model runs entirely in SI-second units, as the authors' code does:
 concentrations in pM (pmol/L), volumes in L, flows in L/s, first-order rate
 constants in 1/s, second-order association constants in 1/pM/s, and
 zero-order production in pmol/s. The tissue free-fraction constants
-(`fuT4RBT`, `fuT3RBT`, `fuT4LT`, `fuT3LT`) appear in every tissue rate term as a
+(`fut4rbt`, `fut3rbt`, `fut4lt`, `fut3lt`) appear in every tissue rate term as a
 product with the corresponding `1/fu`-scaled rate constant, so they cancel
 exactly (Table S1 footnote ff); their numerical values are therefore
 immaterial. The whole-body amount outputs `AT4_body` / `AT3_body` are in pmol.
@@ -310,7 +310,7 @@ does not touch.
   parameter value is from `TH_PBK_Nonspatial_CMD.m` and Tables S1-S3. No value
   was tuned; the steady-state outputs reproduce Tables 1 and 3 and the
   mass-balance half-lives to better than 1%.
-* **Tissue free fractions cancel.** `fuT4RBT`, `fuT3RBT`, `fuT4LT`, `fuT3LT`
+* **Tissue free fractions cancel.** `fut4rbt`, `fut3rbt`, `fut4lt`, `fut3lt`
   are kept as explicit parameters (code values 0.1 / 0.01) so the rate laws
   match the published form, but they cancel exactly in every tissue term (Table
   S1 footnote ff); their values do not affect any result.

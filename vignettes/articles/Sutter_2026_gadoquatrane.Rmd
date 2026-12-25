@@ -89,7 +89,7 @@ Supplement B (model-building tables S2 and S7).
 | pediatric | `lvc` (V1) | log(9.16 L) | Table 1 pediatric, TVV1 |
 | pediatric | `lq` (Q2) | log(2.63 L/h) | Table 1 pediatric, TVQ2 |
 | pediatric | `lvp` (V2) | log(3.46 L) | Table 1 pediatric, TVV2 |
-| pediatric | `ltm50_cl` | log(462 days PMA) | Table 1 pediatric, TM50 |
+| pediatric | `ltmat50` | log(462 days PMA) | Table 1 pediatric, TM50 |
 | pediatric | `hill_cl` | 1.34 | Table 1 pediatric, Hill |
 | pediatric | `e_lbm_cl` (CL and Q2) | 0.656 | Table 1 pediatric, 'LBM on CL/Q2' |
 | pediatric | `e_lbm_vc` (V1 and V2) | 0.939 | Table 1 pediatric, 'LBM on V1/V2' |

@@ -326,7 +326,7 @@ stopifnot(
   model carries these as the registered lumped elimination rates `keff_brain` and
   `keff_csf` (the ratio values 3.75 and 252.8 1/h), with the between-animal
   variability placed on the rate (equal to the reported IIV on the clearance,
-  since the volumes carry no IIV), and keeps `v_brain`/`vcsf` for the
+  since the volumes carry no IIV), and keeps `v_brain`/`v_csf` for the
   concentration conversions. The brain and CSF compartments are one-way receivers
   that do not deplete the central compartment, as in the Mlxtran source.
 * **Residual error on plasma.** The plasma residual is encoded as the tabulated

@@ -92,19 +92,19 @@ below collects them.
 | cyno | `mu` | 0.09 | S1 Table |
 | cyno | `etalpt0`, `etaldelta` | 1.62^2, 0.41^2 | S1 Table |
 | cyno | `addSd_log10_viral_load` | 0.52 log10 copies/mL | S1 Table |
-| cyno | `lc`, `lcinoc` | log(10), log(20) 1/day (fixed) | 'Assumptions on parameter values' |
+| cyno | `lkel_virus`, `lcinoc` | log(10), log(20) 1/day (fixed) | 'Assumptions on parameter values' |
 | cyno | `T0` | 1e5 cells/mL (fixed) | 'Assumptions on parameter values' |
-| cyno | `lk` | log(4/3) 1/day (fixed) | back-solved from S1 Data (text: 4/day); see below |
+| cyno | `lktr_eclipse` | log(4/3) 1/day (fixed) | back-solved from S1 Data (text: 4/day); see below |
 | cyno | `vinoc0` | 10^6.27152 copies/mL (fixed) | S1 Data, Data A and E (start of every predicted curve) |
 | human | `lR0` | log(5.60) | Table 1 |
 | human | `lpmut0` | log(1.32e6) copies/day | Table 1 'pmuT0' (per lesion; see below) |
 | human | `ldelta` | log(0.64) 1/day | Table 1 |
-| human | `etalR0`, `etalpmut0`, `etaldelta` | 0.22^2, 0.57^2, 0.30^2 | Table 1 |
+| human | `etalr0`, `etalpmut0`, `etaldelta` | 0.22^2, 0.57^2, 0.30^2 | Table 1 |
 | human | `addSd_log10_viral_load` | 1.30 log10 copies/mL | Table 1 |
-| human | `lk`, `lc`, `mu` | log(4), log(10) 1/day, 1e-3 (fixed) | 'Assumptions on parameter values'; 'Model building and parameter estimation' |
+| human | `lktr_eclipse`, `lkel_virus`, `mu` | log(4), log(10) 1/day, 1e-3 (fixed) | 'Assumptions on parameter values'; 'Model building and parameter estimation' |
 | human | `T0` | 2e5 cells (fixed) | S7 Fig caption (Methods text: 2.3e5) |
 | human | `I10` | 1 cell (fixed) | back-solved from S1 Data, Data C |
-| human | `vlesion` | 0.5 mL (fixed) | 'Model building and parameter estimation'; S7 Fig |
+| human | `v_skin_lesion` | 0.5 mL (fixed) | 'Model building and parameter estimation'; S7 Fig |
 | both | viral ODEs | n/a | Equations 1 (inoculum compartment in macaques only) |
 | both | `d/dt(effect)`, `eps` | n/a | Equations 2, 'Predicting tecovirimat concentration-effect relationship' |
 | both | `beta` from `R0` | n/a | R0 = beta p T0 mu / (c delta), Materials and methods |

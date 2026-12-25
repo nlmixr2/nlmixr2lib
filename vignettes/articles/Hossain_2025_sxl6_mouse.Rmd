@@ -78,12 +78,12 @@ Communications Source Data workbook (`Figure_4C`):
 | `lk21` (`k21 = (A*beta + B*alpha) / (A + B)`) | `log(0.029996404)` (`0.03000`) | `1/h` | Derived algebraically from `A`, `B`, `alpha`, `beta` (`Figure_4C` `S2:S5`) |
 | `kel = alpha * beta / k21` | `0.01666` (derived) | `1/h` | Standard two-compartment macro-to-micro identity |
 | `k12 = alpha + beta - k21 - kel` | `0.02382` (derived) | `1/h` | Standard two-compartment macro-to-micro identity |
-| `lkp_brain` (`kp_brain`) | `fixed(log(1.01))` (`1.01`) | `unitless` | Fig. 4 IV summary panel (`Kp (Brain): 1.01`; Results D6 text: `Kp[TE]@1hour = 1.0`) |
+| `lpc_brain` (`pc_brain`) | `fixed(log(1.01))` (`1.01`) | `unitless` | Fig. 4 IV summary panel (`Kp (Brain): 1.01`; Results D6 text: `Kp[TE]@1hour = 1.0`) |
 | `addSd`, `addSd_Cbrain` | `fixed(0)` | `%` | Deterministic curve fit (`R^2 = 0.9846`); no residual-error model reported |
 | `d/dt(central)` | `-(kel + k12)*central + k21*peripheral1` | `mg/kg/h` | Supplementary Fig. 2 (two-compartment `iPK/PD` schematic and `dTE1/dt`) |
 | `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | `mg/kg/h` | Mammillary two-compartment ODE matching biexponential `C(t) = A*exp(-alpha*t) + B*exp(-beta*t)` in Fig. 4c and Source Data `Figure_4C` (see Assumptions and deviations regarding Supplementary Fig. 2 typo) |
 | `Cc` (whole-blood `%TE`) | `central / vc` | `%` | Fig. 4c (`Dimer (%)`) and Source Data `Figure_4C` (`100 * C(t)`) |
-| `Cbrain` (brain `%TE`) | `Cc * kp_brain` | `%` | Methods (*Avoiding terminal experiments*): `%TE_target_tissue = %TE_blood * Kp(TE)` |
+| `Cbrain` (brain `%TE`) | `Cc * pc_brain` | `%` | Methods (*Avoiding terminal experiments*): `%TE_target_tissue = %TE_blood * Kp(TE)` |
 
 # Virtual cohort
 
@@ -515,7 +515,7 @@ reproduces the authors' oral bioavailability calculation against the published
   `eta` terms are declared and both `addSd` and `addSd_Cbrain` are fixed at
   `0`.
 - **Brain target-engagement extrapolation.** Brain `%TE` (`Cbrain`) is derived
-  algebraically as `Cc * kp_brain` per Methods (`%TE_target_tissue = %TE_blood
+  algebraically as `Cc * pc_brain` per Methods (`%TE_target_tissue = %TE_blood
   * Kp(TE)`), using `Kp (Brain) = 1.01` from Figure 4 (main text rounds to
   `1.0`), which was measured at a single 1-h post-IV time point (`64.0%` brain
   vs. `65.5%` blood in Figure 4b).

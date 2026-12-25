@@ -74,7 +74,7 @@ final estimates for the weekly-spaced data.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| PK layer (all three models): `lcl`, `lvc`, `lkdAAG`, `lka` | log 7.19, 4.06, -2.88, 2.2 (all fixed) | Model S1 THETA(1)-(4), FIXED |
+| PK layer (all three models): `lcl`, `lvc`, `lkd_aag`, `lka` | log 7.19, 4.06, -2.88, 2.2 (all fixed) | Model S1 THETA(1)-(4), FIXED |
 | `e_healthy_ka`, `e_form_phaseI_f`, `e_healthy_f`, `e_form_phaseI_ka` | 0.671, -1.06, 0.881, -0.602 (fixed) | Model S1 THETA(5)-(8), FIXED |
 | `e_age_cl`, `e_wt_vc` | -0.527, 0.66 (fixed) | Model S1 THETA(9)-(10), FIXED |
 | Saturable AAG binding, elimination of unbound drug | quadratic for `Cu` | Model S1 $DES ('CTOT', 'T1', 'U449') |

@@ -61,7 +61,7 @@ hepatic blood flow and `qvi` the villous blood flow:
 
 * hepatic extraction (well-stirred, Eq. 1): `eh = cl_int_h * fub / (qh + cl_int_h * fub)`;
 * gut-wall extraction (Qgut model, Eqs. 3-4): `qgut = qvi * cl_per / (qvi + cl_per)`,
-  `egut = cl_int_g * fu_gut / (qgut + cl_int_g * fu_gut)`;
+  `egut = clint_gut * fu_gut / (qgut + clint_gut * fu_gut)`;
 * the same two relations for 1-OH-midazolam, with `qvi` in place of `qgut`
   (Eq. 6);
 * oral midazolam leaves the fifth transit compartment into the gut wall;
@@ -85,9 +85,9 @@ molecular-weight conversion.
 |----------------------|------:|-----------------|
 | `lka_presurg` -- Ka = Ktr before surgery | log(0.126) 1/min | Table 3; S3 THETA(4) |
 | `lka_postsurg` -- Ka = Ktr after surgery | log(0.242) 1/min | Table 3; S3 THETA(22) |
-| `lcl_int_h_presurg` -- CLint,H before surgery | log(16.8) L/min | Table 3; S3 THETA(7) |
-| `lcl_int_h_postsurg` -- CLint,H after surgery | log(25.5) L/min | Table 3; S3 THETA(23) |
-| `lcl_int_g` -- CLint,G | log(0.0199) L/min | Table 3; S3 THETA(9) |
+| `lclint_hepatic_presurg` -- CLint,H before surgery | log(16.8) L/min | Table 3; S3 THETA(7) |
+| `lclint_hepatic_postsurg` -- CLint,H after surgery | log(25.5) L/min | Table 3; S3 THETA(23) |
+| `lclint_gut` -- CLint,G | log(0.0199) L/min | Table 3; S3 THETA(9) |
 | `lvc` -- Vc at 127 kg before surgery, Vc after surgery | log(66.9) L | Table 3; S3 THETA(1) |
 | `e_wt_vc` -- linear WT slope on Vc before surgery | 0.0435 1/kg, fixed | Table 3 X; S3 THETA(21), centred at 127 kg |
 | `lvp` -- Vp at 127 kg before surgery, Vp after surgery | log(31.0) L | Table 3; S3 THETA(3) |
@@ -99,8 +99,8 @@ molecular-weight conversion.
 | `lvc_1ohm` | log(41.7) L | Table 3; S3 THETA(10) |
 | `lvp_1ohm` | log(16.4) L | Table 3; S3 THETA(15) |
 | `lq_1ohm` | log(0.652) L/min | Table 3; S3 THETA(16) |
-| `lcl_int_h_1ohm` | log(27.4) L/min | Table 3; S3 THETA(11) |
-| `lcl_int_g_1ohm` | log(11.9) L/min | Table 3; S3 THETA(13) |
+| `lclint_hepatic_1ohm` | log(27.4) L/min | Table 3; S3 THETA(11) |
+| `lclint_gut_1ohm` | log(11.9) L/min | Table 3; S3 THETA(13) |
 | IIV Ka, Vc, Vp, CLint,H, CLint,G | 44, 63, 113, 48, 493% CV | Table 3; S3 ETA(11), 1, 3, 6, 7 |
 | `propSd_presurg`, `propSd_postsurg` | 0.326, 0.237 | Table 3 residual variability; S3 `$ERROR` |
 | `fub` = 0.033, `fu_gut` = 1 | fixed | S3 THETA(8) and `FUG`; Table 1 |

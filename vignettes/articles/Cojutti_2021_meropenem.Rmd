@@ -51,11 +51,11 @@ entry in `inst/modeldb/specificDrugs/Cojutti_2021_meropenem.R`.
 | Structure: one compartment, zero-order input, first-order elimination | -- | Section 2.4 |
 | `CL = theta1 + theta2 * CLCR` | -- | Section 3.3 equation; Table 4 header |
 | `V = theta3 * BW^theta4` (absolute BW, theta3 = V at BW = 1) | -- | Section 3.3 equation and text |
-| `lcl_nonren` (theta1) | log(1.040) L/h | Table 4, mean |
+| `lcl_nonrenal` (theta1) | log(1.040) L/h | Table 4, mean |
 | `e_crcl_cl_renal` (theta2) | 0.103 L/h per mL/min/1.73 m^2 | Table 4, mean |
 | `lvc` (theta3) | log(7.343) L | Table 4, mean |
 | `e_wt_vc` (theta4) | 0.612 | Table 4, mean |
-| `etalcl_nonren` | log(0.77016^2 + 1) = 0.4657 | Table 4, CV 77.016% |
+| `etalcl_nonrenal` | log(0.77016^2 + 1) = 0.4657 | Table 4, CV 77.016% |
 | `etae_crcl_cl_renal` | log(0.66074^2 + 1) = 0.3623 | Table 4, CV 66.074% |
 | `etalvc` | log(0.46824^2 + 1) = 0.1982 | Table 4, CV 46.824% |
 | `etae_wt_vc` | log(0.59146^2 + 1) = 0.3000 | Table 4, CV 59.146% |

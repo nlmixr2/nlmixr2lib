@@ -93,7 +93,7 @@ table below collects them.
 | `lalpha` (alpha) | 0.11 /Gy | Table 2 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, Computational methods |
 | beta (derived = alpha/abratio) | 0.011 /Gy^2 | Table 2 (0.011) |
-| `lbRad_compounda1` / `_compounda2` / `_compounda3` (a1-a3) | 0.27 / 0.038 / 0.028 mL/ug | Table 2 |
+| `lb_rad_compounda1` / `_compounda2` / `_compounda3` (a1-a3) | 0.27 / 0.038 / 0.028 mL/ug | Table 2 |
 | `lkel_compounda1` / `_compounda2` / `_compounda3` (ke) | 0.092 / 0.35 / 0.27 /h (x 24 -> /day) | Table 1 |
 | `lvc_compounda1` / `_compounda2` / `_compounda3` (V) | 110 / 12 / 2.6 L/kg | Table 1 |
 | `radDose` (fixed, experimental input) | 2 Gy | Methods, Experimental data |

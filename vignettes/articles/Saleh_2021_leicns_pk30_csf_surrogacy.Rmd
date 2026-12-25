@@ -137,8 +137,8 @@ restate them.
 | `V_BCM` = 5% of total brain volume | Main text, Brain tissue non-specific binding; V_tot from Supplementary table 2 |
 | All volumes, flows, surface areas, widths, effective-area percentages, pH | Supplementary table 2 (rat and human columns) |
 | Half the BCSFB area at each of the two BCSFB sites | Supplementary table 2 footnote |
-| `mwt`, `logp`, `pka`, `pkb` | Table 2 |
-| `kpuu_ecf`, `kpuu_lv`, `kpuu_cm` | Table 2 (footnotes a-g give the origin of each value) |
+| `mw`, `logp`, `pka`, `pkb` | Table 2 |
+| `kpuu_ecf`, `kpuu_lateral_ventricle`, `kpuu_cisterna_magna` | Table 2 (footnotes a-g give the origin of each value) |
 | `kpuu_ecf_highdose`, `DOSE_HIGH` (rat morphine) | Table 2 footnotes d and e |
 | `faf_bbb` = 1/8 (human indomethacin) | Table 2 footnote c |
 | `faf_bbb`, `faf_bcsfb` = 1/3 (human morphine) | Back-calculated from the printed Table 2 AFs (see below) |

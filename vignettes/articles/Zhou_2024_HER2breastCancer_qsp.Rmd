@@ -686,14 +686,14 @@ and deviations rather than resolved by tuning.
   ADC concentration by a few percent.
 
 * **Tumour partition assignments.** Supplementary Table S1 lists `Cell.lapatinib`,
-  `Cell.pyrotinib` and `Cell.[5-FU]` as species with no ODE, and lists `p1`, `p2`
-  and `p4` as the lapatinib, pyrotinib and 5-FU **tumour partition
+  `Cell.pyrotinib` and `Cell.[5-FU]` as species with no ODE, and lists `kp_tumor_lap`, `kp_tumor_pyr`
+  and `kp_tumor_fluorouracil` as the lapatinib, pyrotinib and 5-FU **tumour partition
   coefficients**. The Methods state that "drug exposures in the tumor are
   proportional to that in the blood, as described by tumor partition
   coefficients for TKIs and capecitabine". The repeated-assignment rules
   themselves are not printed, so the model encodes the only reading consistent
-  with both statements: `lap_tumor = p1 * lap_central`,
-  `pyr_tumor = p2 * pyr_central` and `fu_tumor = p4 * fu`. The remaining
+  with both statements: `lap_tumor = kp_tumor_lap * lap_central`,
+  `pyr_tumor = kp_tumor_pyr * pyr_central` and `fu_tumor = kp_tumor_fluorouracil * fu`. The remaining
   unprinted assignment, `TTmAb = adc_central + mab_central`, **is** given
   explicitly in the sheet Species notes.
 

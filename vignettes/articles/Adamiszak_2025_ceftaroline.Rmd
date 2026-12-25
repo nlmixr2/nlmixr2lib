@@ -85,9 +85,9 @@ the PDF layout.
 | `e_cvvhd_vc`, `e_cvvhdf_vc` | 0.47, -0.42 | Table 2 |
 | `lq` (Q), `e_crrt_q` | 8.80 L/h, 0.99 | Table 2 |
 | `lvp` (VPeripheral), `e_crrt_vp` | 16.85 L, 0.99 | Table 2 |
-| `lvfilter` (VCRRT) | 2.69 L | Table 2 |
-| `lvpostfilter` (VPost-filter) | 1.15 L | Table 2 |
-| `lvdialysate` (VEffluent) | 0.60 L | Table 2 |
+| `lv_filter` (VCRRT) | 2.69 L | Table 2 |
+| `lv_postfilter` (VPost-filter) | 1.15 L | Table 2 |
+| `lv_dialysate` (VEffluent) | 0.60 L | Table 2 |
 | `etaiov_cl_1`, `etaiov_cl_2` | IOV 34.96% CV | Table 2 |
 | `etalvc`, `etalq`, `etalvp` | IIV 3.70, 16.40, 38.60% CV | Table 2 |
 | `propSd`, `propSd_Cpostfilter`, `propSd_Ceffluent` | 0.29, 0.16, 0.13 | Table 2 (bPre, bPost, bEff) |

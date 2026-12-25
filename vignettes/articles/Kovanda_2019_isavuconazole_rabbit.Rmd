@@ -69,7 +69,7 @@ rabbits in the two isavuconazole arms, and not all animals survived to day 14.
 | `lka` (Ka) | 3.196 1/h | Table 2 |
 | `lcl` (CL/F) | 2.639 L/h | Table 2 |
 | `lvc` (Vc/F) | 12.255 L | Table 2 |
-| `lvcsf` (Vb/F) | 165.876 L | Table 2 |
+| `lv_csf` (Vb/F) | 165.876 L | Table 2 |
 | `lk12` (Kcp) | 17.942 1/h | Table 2 |
 | `lk21` (Kpc) | 20.135 1/h | Table 2 |
 | `lk_central_csf` (Kcm) | 13.959 1/h | Table 2 |

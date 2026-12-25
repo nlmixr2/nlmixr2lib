@@ -77,7 +77,7 @@ $\varepsilon_s$.
 | Phase durations $D_1$, $D_2$ (checked below) | computed in this article | S1_Text, after eq 2 |
 | $V_0$ | `lrbase` = log(10^6.48) IU/mL | Table 3 (6.48 log10 IU/mL, RSE 0.79%) |
 | $\delta$ | `ldelta` = log(0.269) /day | Table 2, model B24 (0.269); Table 3 rounds to 0.27 |
-| $c$ | `lc` = log(19.62) /day | Table 3 |
+| $c$ | `lkel_virus` = log(19.62) /day | Table 3 |
 | $\tau_v$ | `ltau` = log(1.8/24) day | Table 3 (1.8 h) |
 | $\alpha_R$ | `lalpha_r` = log(40), fixed | Table 3; Methods |
 | $\rho$ | `lrho` = log(8.18) /day, fixed | Table 3; Methods |

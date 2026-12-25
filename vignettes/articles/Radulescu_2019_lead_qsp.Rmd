@@ -135,10 +135,10 @@ is a healthy adult at medium exposure -- `p = 0.5`, `c = 10`, `z = 1`,
 |---|---|---|
 | time | week | Methods, "unit convention" |
 | `blood_*`, `bone_*`, `brain_*`, `kidney_*`, `soft_*` | mg/kg | compartment Pb/Ca content; in blood 1 mg/kg approx 1 mg/L, and mg/L x 100 = ug/dl |
-| `pbIntake` (`p`), `caIntake` (`c`) | mg/kg/week | environmental intake rates |
-| `aMaxRate` (`A`) | mg/kg/week | maximum transport rate, normalised to 1 |
-| `bSens`, `thetaSig`, `aGate`, `tauGate` | dimensionless (on the mg/kg pools) | sigmoidal shape |
-| `zResorp`, `bbbEff`, `sBbbSens`, `kRenalSens` | dimensionless (`k` as 1/(mg/kg)) | feedback modulators |
+| `pb_intake` (`p`), `ca_intake` (`c`) | mg/kg/week | environmental intake rates |
+| `amax_rate` (`A`) | mg/kg/week | maximum transport rate, normalised to 1 |
+| `bSens`, `theta_sig`, `aGate`, `tau_gate` | dimensionless (on the mg/kg pools) | sigmoidal shape |
+| `zresorp`, `bbb_eff`, `sbbb_sens`, `k_renal_sens` | dimensionless (`k` as 1/(mg/kg)) | feedback modulators |
 
 Blood lead at the baseline steady state is about 0.3 mg/L, i.e. about 30 ug/dl --
 the "low-level" exposure range the paper studies.

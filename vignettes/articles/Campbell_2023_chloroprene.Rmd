@@ -65,10 +65,10 @@ listing in the Supplementary Material; the final values from the tables.
 
 | Group | Parameters | Source |
 |-------|------------|--------|
-| Physiology (flows, volumes, ventilation, cardiac output) | `qp_per_kg`, `qcc`, `qlc`..`qrc`, `vlc`..`vkc`, `vtot_b` | Supplementary Table S2 (Brown et al. 1997; Marino et al. 2006) |
-| Parent-CP partition coefficients | `pb`, `plu`, `pl`, `pf`, `ps`, `pr`, `pk` | Supplementary Table S3 (Himmelstein et al. 2004) |
+| Physiology (flows, volumes, ventilation, cardiac output) | `q_alveolar_ventilation_per_kg`, `qcc`, `fq_liver`..`fq_rapidly_perfused`, `fvol_liver`..`fvol_kidney`, `vtot_b` | Supplementary Table S2 (Brown et al. 1997; Marino et al. 2006) |
+| Parent-CP partition coefficients | `pc_blood_air`, `pc_lung`, `pc_liver`, `pc_fat`, `pc_slowly_perfused`, `pc_rapidly_perfused`, `pc_kidney` | Supplementary Table S3 (Himmelstein et al. 2004) |
 | Parent-CP oxidation kinetics | `vmaxc`, `km`, `vmaxclu`, `kmlu` | Supplementary Table S6 (female-mouse central value; Clewell et al. 2019) |
-| 1-CEO partition coefficients | `pb1`, `plu1`, `pl1`, `pf1`, `ps1`, `pr1` | Table 1 (IndusChemFate, logKow 1.22) |
+| 1-CEO partition coefficients | `pc_blood_air_1`, `pc_lung_1`, `pc_liver_1`, `pc_fat_1`, `pc_slowly_perfused_1`, `pc_rapidly_perfused_1` | Table 1 (IndusChemFate, logKow 1.22) |
 | CP->oxirane split and privileged access | `alphal`, `alphalu`, `beta` | Table 1 (Himmelstein et al. 2004; Campbell et al. 2015) |
 | 1-CEO metabolism (hydrolysis + mouse oxidation) | `vmaxc1`, `km1`, `vmaxclu1`, `kmlu1`, `vmaxc1o`, `km1o`, `lloxact` | Table 1 (Himmelstein et al. 2004) |
 | Reactive products and GSH | `kgshlc`, `kgshluc`, `kfeec`, `lleeact`, `kpc`, `gso`, `gsolu` | Table 1 (Clewell et al. 2001; D'Souza et al. 1988; Csanady et al. 2003) |

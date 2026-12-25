@@ -106,7 +106,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `aptt_int` (s) | 18.9 | 28 fixed | Table 1 Step III (AAI) / Table 2 (refs 19, 20) |
 | `visf` (mL/kg) | 210 | 223 | Table 1 / Table 2 physiological values |
 | `kp` | 0.4 | 0.4 | Table 1 / Table 2 |
-| `vplasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
+| `v_plasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
 | `vlymph` (mL/kg) | 89.7 | 74.3 | Table 1 / Table 2 |
 | `ltot` (mL/h/kg) | 3.51 | 1.73 | Table 1 / Table 2 |
 | `sigmal` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
@@ -295,7 +295,7 @@ knitr::kable(
 )
 ```
 
-The simulated Cmax is the plasma-volume bolus `Dose / vplasma` = 2227 ug/mL,
+The simulated Cmax is the plasma-volume bolus `Dose / v_plasma` = 2227 ug/mL,
 within 9% of the short-term-study observation (2043 ug/mL, a study in the PK
 fit) and 17% above the long-term one. The simulated AUC0-168,
 about 150,000 h*ug/mL, is about 55% above the long-term study's observed
@@ -308,7 +308,7 @@ known deviation, not gated.
 res_noael <- as.data.frame(nca_noael)
 auc168 <- res_noael$PPORRES[res_noael$PPTESTCD == "auclast"]
 cmax100 <- res_noael$PPORRES[res_noael$PPTESTCD == "cmax"]
-# Deterministic solve: Cmax = Dose / vplasma = 2227 ug/mL (+9% vs 2043);
+# Deterministic solve: Cmax = Dose / v_plasma = 2227 ug/mL (+9% vs 2043);
 # AUC0-168 is about 150,000 h*ug/mL, a known deviation from the long-term study.
 stopifnot(
   abs(cmax100 / 2043 - 1) < 0.15,
@@ -452,9 +452,9 @@ beta-FXIIa or the monkey binding constants move the SC Cmax by 10-20%.
 Two groups of Table S1 values are not reproduced and are recorded as known
 deviations rather than gated:
 
-* **IV Cmax** is 11-22% above the packaged model's `Dose / vplasma` for every
+* **IV Cmax** is 11-22% above the packaged model's `Dose / v_plasma` for every
   IV arm (319.5 vs 270 ug/mL at 10 mg/kg). In this structure the plasma
-  concentration after an IV bolus can never exceed `Dose / vplasma`, because
+  concentration after an IV bolus can never exceed `Dose / v_plasma`, because
   drug only leaves plasma, so no parameter set from Table 2 can give the
   printed values. The calculation behind Table S1's IV Cmax is not described.
 * **AUC0-inf at 0.1 and 0.3 mg/kg IV** is 44% and 14% below Table S1. At these

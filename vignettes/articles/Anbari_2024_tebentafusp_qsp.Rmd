@@ -677,19 +677,19 @@ deposited code.
    MATLAB modules and in the sibling models of the same platform
    (`Anbari_2023_atezolizumab_cibisatamab_qsp`, `Wang_2024_evorpacept_qsp`):
    the naive-T-cell consumption on activation and the activated-T-cell
-   consumption on proliferation for Treg (`k_T0_act`, `k_T0_pro`), effector
-   (`k_T1_act`, `k_T1_pro`) and helper T cells (`k_Th_act`, which also forms
+   consumption on proliferation for Treg (`k_t0_act`, `k_t0_pro`), effector
+   (`k_t1_act`, `k_t1_pro`) and helper T cells (`k_th_act`, which also forms
    the activated helper T cells); antigen uptake from the tumour interstitium
-   by APCs for both antigens (`k_P0_up`, `k_P1_up`, whose endosomal-source half
+   by APCs for both antigens (`k_p0_up`, `k_p1_up`, whose endosomal-source half
    is printed as reactions 64 and 73); the constitutive PD-L1 / PD-L2 turnover
-   on cancer cells in the T cell synapse (`k_in_PDL1`, printed for the APC and
+   on cancer cells in the T cell synapse (`k_in_pdl1`, printed for the APC and
    macrophage synapses as reactions 106-107 and 165-166); and CD47-SIRP-alpha
-   binding in the macrophage synapse (`kon_CD47_SIRPa`, `koff_CD47_SIRPa`,
+   binding in the macrophage synapse (`kon_cd47_sirpa`, `koff_cd47_sirpa`,
    whose product feeds `H_SIRPa`). They are labelled `vc1`-`vc11` in the model
    file. Without them the stored `H_SIRPa` of 0.878 would be 0 and, as noted
    above, the reference tumour cannot reach its baseline size.
 2. **Supplementary Data 5 reaction 124 has its reactant on the wrong side.**
-   It is printed `null -> V_LN.aTh` with rate `k_T0_pro/N_aTh*V_LN.aTh`, which
+   It is printed `null -> V_LN.aTh` with rate `k_t0_pro/N_aTh*V_LN.aTh`, which
    would make activated helper T cells grow without bound; `Th_module.m` and the
    2023 platform have `V_LN.aTh -> null`, the mirror of reaction 125.
 3. **Supplementary Data 6 rule 10 duplicates rule 9** (`N_aT0`). The rule it
@@ -703,8 +703,8 @@ deposited code.
    uses the code only for the rows above; the reference-state check confirms
    the combination.
 5. **The cancer-cell killing by TCE-engaged regulatory T cells is encoded as
-   printed.** In reaction 181 and rule 6 the `k_C_BTreg` term reads
-   `k_C_BTreg*T1*C1/(K_T_C*C1+C1+cell)*C1/(C1+K_T_Treg*Tregs_+cell)`, with
+   printed.** In reaction 181 and rule 6 the `k_c_btreg` term reads
+   `k_c_btreg*T1*C1/(K_T_C*C1+C1+cell)*C1/(C1+K_T_Treg*Tregs_+cell)`, with
    cancer cells where a T cell count would be expected. `TCEs_module.m`
    generates exactly this expression, so it is what the authors simulated.
 6. **Avogadro conversions are explicit.** The surface-surface binding reactions

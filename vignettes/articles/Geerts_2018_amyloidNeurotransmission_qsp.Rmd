@@ -130,8 +130,8 @@ using clinical data" (`delta = 0.015`, `alpha = 0.0015`, `alpha* = 0.00035`,
 | `abeta40`, `abeta42` | arbitrary A-beta load units | 1 unit = the A-beta accumulated in 13 weeks by an APOE4+/- heterozygote; discretized 0-16 in the paper |
 | `kdep40`, `kdep42` | load units / week | `1/13` per week |
 | `neuron`, `synapse` | dimensionless | fraction of that subject's trial-baseline density |
-| `klossNeuron`, `klossSynapse` | 1 / week | fraction of baseline lost per week |
-| `x0_ab40`, `abetaCutoff` | load units | positions on the A-beta40 axis |
+| `kloss_neuron`, `kloss_synapse` | 1 / week | fraction of baseline lost per week |
+| `x0_ab40`, `abeta_cutoff` | load units | positions on the A-beta40 axis |
 | `delta_g` | dimensionless | relative conductance increment |
 | `alpha_ab40`, `alpha_ab42`, `beta_a7` | 1 / load unit | slopes per load unit |
 | `gNmdaRel`, `a7Rel` | dimensionless | ratios to the A-beta-free reference (`g0`, `activation0`) |

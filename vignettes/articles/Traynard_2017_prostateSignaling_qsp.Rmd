@@ -628,7 +628,7 @@ node-level counterpart of the survival result the paper reports (survival
   0/1 only.
 * **The GSK3 antibody measures an inhibitory site.** Traynard 2017 inverted the
   sign of the edges to and from GSK3 to account for this before fitting; the
-  `GSK3a` state and its fitted `k_AKT_GSK3a` therefore already carry that
+  `GSK3a` state and its fitted `k_akt_gsk3a` therefore already carry that
   inversion, and no further sign handling is applied here.
 * **The Hill exponent is a single shared parameter.** CNORode carries one `n` per
   edge, but the fitting script fixed every one of them at the default of 3

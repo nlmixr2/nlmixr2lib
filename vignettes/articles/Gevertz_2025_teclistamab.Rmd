@@ -77,7 +77,7 @@ information line by line.
 | `lcl_exp_inf` (Cl1) | 0.5 L/day | Table S1 |
 | `lcl_exp_component` (Clvar) | 0.547 L/day | Table S1 cites ref 5 (Miao 2023 Table 2, CL2) |
 | `lcl_exp_kdes` (delta) | 0.1 1/day | Table S1 |
-| `vbm` (Vbm) | 2.2 L | Table S1 |
+| `v_bone_marrow` (Vbm) | 2.2 L | Table S1 |
 | `lktr_ab_c_bm` (k1bm), `ktr_ab_bm_c` (kbm1) | 0.1, 0.001 1/day | Table S1 |
 | `kon_cd3`, `koff_cd3` | 10 1/nM/day, 285 1/day | Table S1 kon3,p, koff3,p |
 | `kon_sbcma`, `koff_sbcma` | 111 1/nM/day, 20 1/day | Table S1 kon,sB, koff,sB |

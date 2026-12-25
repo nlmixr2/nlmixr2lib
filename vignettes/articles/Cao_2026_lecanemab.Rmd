@@ -135,7 +135,7 @@ struct <- iniDf[!is.na(iniDf$ntheta) &
                   !grepl("^(e_|addSd_|propSd_)", iniDf$name), ]
 
 etaNames <- iniDf$name[is.na(iniDf$ntheta)]
-# etalpNA -> lpNA, so the IIV can be matched back to its theta.
+# etalpna -> lpNA, so the IIV can be matched back to its theta.
 etaTheta <- sub("^eta", "", etaNames)
 
 nWithIIV     <- sum(struct$name %in% etaTheta)

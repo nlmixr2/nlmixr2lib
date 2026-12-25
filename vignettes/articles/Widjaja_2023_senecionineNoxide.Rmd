@@ -88,8 +88,8 @@ structure (section 2.5 and the Supplementary Material) is transcribed in
 | `QC` | 5.38 | L/h | Table 1S (15*BW^0.74) |
 | `QLc` / `QKc` / `QFc` / `QRc` / `QSc` | 0.250 / 0.141 / 0.070 / 0.369 / 0.170 | fraction QC | Table 1S |
 | `PLseno` / `PLsen` | 0.82 / 0.70 | -- | Table 1S (QIVIVE tools) |
-| `kin1` = `kin2` | 0.46 | 1/h | Table 1S (Kimura 2002) |
-| `ka1` = `ka2` | 0.245 | 1/h | Table 1S (Yang 2020; Chen 2018) |
+| `k_ileum_cecum_seno` = `k_ileum_cecum_sen` | 0.46 | 1/h | Table 1S (Kimura 2002) |
+| `k_small_intestine_liver` = `k_large_intestine_liver` | 0.245 | 1/h | Table 1S (Yang 2020; Chen 2018) |
 | `kb1` = `kb2` | 1.552 | 1/h | Table 1S |
 | `VmaxLIM1c` / `KmLIM1` | 0.32 / 35.09 | umol/h/g feces; umol/L | Table 1S |
 | `VmaxLM2c` / `KmLM2` | 0.56 / 24.39 | nmol/min/mg; umol/L | Table 1S |

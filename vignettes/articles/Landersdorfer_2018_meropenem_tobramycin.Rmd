@@ -91,8 +91,8 @@ entry in the two model files. The tables below collect them in one place.
 
 | Parameter | PAO1 value | PAOdelta-mutS value | Source location |
 |-----------|-----------:|--------------------:|-----------------|
-| `log10cfu0`     | 7.72  | 7.72  | Table S3 (shared) |
-| `log10cfumax`   | 9.57  | 9.57  | Table S3 (shared) |
+| `log10_cfu0`     | 7.72  | 7.72  | Table S3 (shared) |
+| `log10_cfumax`   | 9.57  | 9.57  | Table S3 (shared) |
 | `lk21`          | log(50.0) FIXED | log(50.0) FIXED | Supplement prose ("k21 was assumed to be fast"); value 50/h is the same-group Rees 2018 precedent |
 | `mgt_ss`        | 57.3  | 57.3  | Table S3 (shared) MGT_SS |
 | `mgt_ri`        | 2341  | 2341  | Table S3 (shared) MGT_RI |

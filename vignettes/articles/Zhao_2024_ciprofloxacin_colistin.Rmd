@@ -83,26 +83,26 @@ entry. The table below collects the structural provenance in one place.
 | EC50 rescaling to a simulated MIC | -- | Eq. 18 |
 | `kgs`, `kgr`, `kd` | 1.69, 0.316, 0.179 /h | Table 1, all FIX (from ref. 19) |
 | `lbmax` | log(1.56e9) CFU/mL | Table 1, Bmax 1.56x10^9 (11% RSE) |
-| `emaxCip`, `hillCip` | 6.75 /h, 1.60 | Table 1, both FIX |
-| `ec50CipSlp`, `ec50CipPwr` | 1.38, 0.996 | Table 1, EC50 = 1.38 x MIC^0.996 FIX |
-| `ec50CipR` | 1.53 mg/L | Table 1, FIX |
-| `fmutCip`, `fmutPrC47` | 1.23e-6, 3.91e-3 | Table 1, both FIX |
-| `ksncMax`, `ksnc50`, `hillSnc`, `kncs`, `tnc` | 4.69, 0.183, 20, 0.449, 3.2 | Table 1, all FIX |
-| `emaxCstS` | 50 /h | Table 1, FIX to stabilise (sensitivity over 30/50/100/150) |
-| `emaxCstRC47`, `emaxCstRLab`, `emaxCstPr` | 1.44, 2.44, 2.44 /h | Table 1 (1.1% RSE) |
-| `ec50Cst` | 0.110 mg/L | Table 1 (1.4% RSE) |
-| `ec50CstPrFrac` | 1.2807 | `run422b_clean.mod` THETA(15); gives Table 1 EC50~CST,PR~ = 0.251 |
-| `hillCstSC47`, `hillCstS347`, `hillCstSLm`, `hillCstRLab` | 5.26, 3.55, 20 FIX, 0.270 | Table 1, per strain |
-| `fmutCst` | 3.80e-6 | Table 1 (1.7% RSE) |
-| `intCstC47`, `intCst347`, `intCip` | 0.541, 1.19, 1.60 | Table 1 (1.3 / 3.2 / 0.75% RSE) |
+| `emax_cip`, `hill_cip` | 6.75 /h, 1.60 | Table 1, both FIX |
+| `ec50_cip_slp`, `ec50_cip_pwr` | 1.38, 0.996 | Table 1, EC50 = 1.38 x MIC^0.996 FIX |
+| `ec50_cip_r` | 1.53 mg/L | Table 1, FIX |
+| `fmut_cip`, `fmut_prc47` | 1.23e-6, 3.91e-3 | Table 1, both FIX |
+| `ksnc_max`, `ksnc50`, `hill_snc`, `kncs`, `tnc` | 4.69, 0.183, 20, 0.449, 3.2 | Table 1, all FIX |
+| `emax_cst_s` | 50 /h | Table 1, FIX to stabilise (sensitivity over 30/50/100/150) |
+| `emax_cstrc47`, `emax_cst_r_lab`, `emax_cstpr` | 1.44, 2.44, 2.44 /h | Table 1 (1.1% RSE) |
+| `ec50_cst` | 0.110 mg/L | Table 1 (1.4% RSE) |
+| `ec50_cst_pr_frac` | 1.2807 | `run422b_clean.mod` THETA(15); gives Table 1 EC50~CST,PR~ = 0.251 |
+| `hill_cstsc47`, `hill_csts347`, `hill_cst_s_lm`, `hill_cst_r_lab` | 5.26, 3.55, 20 FIX, 0.270 | Table 1, per strain |
+| `fmut_cst` | 3.80e-6 | Table 1 (1.7% RSE) |
+| `int_cstc47`, `int_cst347`, `int_cip` | 0.541, 1.19, 1.60 | Table 1 (1.3 / 3.2 / 0.75% RSE) |
 | `fuMin`, `fuMax`, `fuC50` | 0.328, 1 FIX, 0.522 mg/L | Supplementary Table S1 |
-| `kbinMax`, `b50`, `kunb` | 0.189 /h, 0.0347 mg/L, 0.122 /h | Supplementary Table S1 |
+| `kbin_max`, `b50`, `kunb` | 0.189 /h, 0.0347 mg/L, 0.122 /h | Supplementary Table S1 |
 | `addSd` | 1.2983 log10 CFU/mL | `run422b_clean.mod` `$ERROR`: `W = SQRT(SIGMA(1) + SIGMA(2))` |
 | Ciprofloxacin popPK (`vcCip`, `vpCip`, `qCip`, `clCip`) | 38 L, 73 L, 60 L/h, 18 L/h | `PKPD_CIPCST_run422b.cpp` `$PARAM` (Khachman 2011) |
 | Colistimethate/colistin popPK | see model file | `PKPD_CIPCST_run422b.cpp` `$PARAM` (Kristoffersson 2020) |
 | Kidney ODEs, `CL_R`, `f_u,t`, `k_HYD`, `k_NR` | -- | Supplementary Methods Eqs. S1-S7 |
-| `kpCipKid`, `kpCmsKid`, `kpCstKid` | 8.09, 12.9, 20.8 | Supplementary Methods |
-| `ivfKid` | 0.196 | Supplementary Methods (kidney interstitial volume fraction) |
+| `kp_kidney_cip`, `kp_kidney_cms`, `kp_kidney_cst` | 8.09, 12.9, 20.8 | Supplementary Methods |
+| `ivf_kid` | 0.196 | Supplementary Methods (kidney interstitial volume fraction) |
 
 # Part 1 -- the in vitro time-kill model
 
@@ -551,7 +551,7 @@ knitr::kable(site_check, digits = 2,
   are collapsed into one eta with the summed variance -- algebraically identical.
   `IOVfm` is **not** collapsed, because the deposited model applies the same draw
   to both the formed-colistin volume and its clearance; it is kept as the shared
-  eta `etavCol`.
+  eta `etav_col`.
 * **Pre-existing resting subpopulation, single vs four compartments.** The
   deposited mrgsolve model splits the persisters across the 2x2 resistance grid
   as `PR1`-`PR4`. All four share one rate equation and one killing rate, their
@@ -568,9 +568,9 @@ knitr::kable(site_check, digits = 2,
   keep the vignette inside the render-time budget. Medians are stable at this
   size; the 80% prediction intervals are slightly noisier than the published
   ones.
-* **Mu-referencing warning.** rxode2 reports `etaclCol` as non-mu-referenced,
+* **Mu-referencing warning.** rxode2 reports `etacl_nonrenal_col` as non-mu-referenced,
   because the formed-colistin clearance carries two etas in one exponent
-  (`exp(etaclCol + etavCol)`). This is the faithful structure and is harmless for
+  (`exp(etacl_nonrenal_col + etav_col)`). This is the faithful structure and is harmless for
   simulation, which is what these models are for; it would matter only if the
   clinical models were re-estimated.
 

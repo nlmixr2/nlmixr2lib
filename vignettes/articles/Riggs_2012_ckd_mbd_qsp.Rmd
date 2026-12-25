@@ -183,7 +183,7 @@ systems in play are checked term by term below.
 | `CaFilt` | mmol/h | 0.6 (unbound) * 0.5 (PTH-dependent share) * L/h * mmol/L |
 | `calcitriol` | pmol | `alphaOHase` (pmol/h) minus `T69 * calcitriol` (1/h * pmol) |
 | `ECCPhos` | mmol | every `J4x`/`J5x` term is mmol/h |
-| `BMDls` | ratio to baseline | `kinBMDls` (1/h) minus `koutBMDls * BMDls` (1/h) |
+| `BMDls` | ratio to baseline | `kinBMDls` (1/h) minus `kout_bmdls * BMDls` (1/h) |
 | `casrAgonist` | mmol/L | added directly to `CaConc` inside eq. (6) |
 
 Two conversions are non-obvious and are written out explicitly in the model

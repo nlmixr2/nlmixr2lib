@@ -92,7 +92,7 @@ tables below collect the provenance in one place.
 | `pa_*` (permeability coefficients) | 0.001, 1e-6, 0.01, 0.15, 0.001, 5e-5, 5e-5 | SI code (Lin 2016 start values, calibrated) |
 | `kres_rel_*`, `kres_max_*`, `kres_50_*`, `kres_n_*` | SI code `; Endocytic parameters` | SI code |
 | `kbile_c`, `kurine_c` | 3e-5, 3e-6 L/h/kg^0.75 | SI code |
-| Tumor: `qc_tumor`, `vc_tumor`, `bv_tumor`, `kres_50_tumor`, `kres_n_tumor` | 0.01, 0.021, 0.01, 4.2, 5 | SI code |
+| Tumor: `qc_tumor`, `fvol_tumor`, `fvasc_tumor`, `kres_50_tumor`, `kres_n_tumor` | 0.01, 0.021, 0.01, 4.2, 5 | SI code |
 | Tumor: `kp_tumor`, `pa_tumor`, `kres_max_tumor`, `kres_rel_tumor` | 0.065, 0.03, 0.065, 0.0009 | SI code; identical in Table S2 row INM-13 |
 | `dur_iv` | 0.005 h | SI code `Timeiv` |
 
@@ -483,7 +483,7 @@ round(100 * c(
   as `fixed()`, because the paper states they were carried over unchanged; in the
   healthy-mouse file the same values are estimates (not `fixed()`). Physiological
   values from the literature are `fixed()` in both. The tumor volume fraction
-  `vc_tumor` is `fixed()` because it was derived from the source study's tumor
+  `fvol_tumor` is `fixed()` because it was derived from the source study's tumor
   weight; the other tumor parameters were fitted.
 * **Only the Karmani 2013 dataset is complete.** For the other 375 datasets,
   Table S2 gives the tumor distribution coefficient, permeability coefficient,
@@ -525,7 +525,7 @@ round(100 * c(
   fitting and the Berkeley Madonna Curve Fitting Module on the linear scale and
   report no uncertainty, between-animal variability or residual error. The
   distribution coefficients and plasma volume fraction are therefore kept on the
-  linear scale (`kp_*`, `vc_plasma`), and neither file has `eta` or residual-error
+  linear scale (`kp_*`, `fvol_plasma`), and neither file has `eta` or residual-error
   terms.
 * **Output definitions.** `Cc` is the venous plasma concentration (`CV`), which
   is what the authors compared with measured plasma. `Clung`, `Cliver`, `Cspleen`,

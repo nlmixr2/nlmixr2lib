@@ -65,7 +65,7 @@ with PMA in days, SCr in umol/L and WT in kg.
 | `lvc` (TVVc) | log(0.769 L) | Table 3 |
 | `lq` (TVQ) | log(0.147 L/h) | Table 3 |
 | `lvp` (TVVp) | log(0.285 L) | Table 3 |
-| `ltm50_cl` (theta PMA,CL,Mat50) | log(197 days) | Table 3 |
+| `ltmat50` (theta PMA,CL,Mat50) | log(197 days) | Table 3 |
 | `lhill` (theta PMA,CL,Hill) | log(7.02) | Table 3; footnote b (estimated on the log scale) |
 | `e_creat_cl` (theta SCr,CL) | 0.541 | Table 3 |
 | `e_wt_cl`, `e_wt_q` | 0.75 fixed | Table 3 |
@@ -417,7 +417,7 @@ that ceiling.
   `PAGE` column in weeks and multiplies by 7 inside `model()`.
 * **Hill coefficient on the log scale.** Table 3 footnote b states that all
   parameters other than the two CVs were estimated on the log scale, so the
-  Hill coefficient and PMA50 are stored as `lhill` and `ltm50_cl`. The point
+  Hill coefficient and PMA50 are stored as `lhill` and `ltmat50`. The point
   estimates are unchanged.
 * **Variances.** Table 3 footnote n gives CV = sqrt(exp(omega^2) - 1), so the
   variances are log(1 + CV^2).

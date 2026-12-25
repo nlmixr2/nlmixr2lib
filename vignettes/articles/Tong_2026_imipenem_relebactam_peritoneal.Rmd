@@ -89,10 +89,10 @@ exactly.
 | `cl = k10*Vc`       | derived        | 0.01548 | 0.01601 | 0.03147 | 0.07240 |
 | `q = k12*Vc`        | derived        | 0.02141 | 0.04942 | 0.05124 | 0.32739 |
 | `vp = k12*Vc/k21`   | derived        | 0.46552 | 0.65888 | 1.55282 | 2.79822 |
-| `fpf` = Kp          | Kp             | 0.342 | 0.333 | 0.679 | 0.816 |
+| `kp_peritoneal_fluid` = Kp          | Kp             | 0.342 | 0.333 | 0.679 | 0.816 |
 
 The structural ODE (`d/dt(central)`, `d/dt(peripheral1)`) is Tong 2026 Eqs for
-`dXc/dt` and `dXp/dt`; the peritoneal observable `Cpf = fpf * Cc` is the Eq for
+`dXc/dt` and `dXp/dt`; the peritoneal observable `Cpf = kp_peritoneal_fluid * Cc` is the Eq for
 `C_peritoneal`.
 
 # Simulation

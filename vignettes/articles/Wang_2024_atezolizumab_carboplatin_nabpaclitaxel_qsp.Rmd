@@ -216,7 +216,7 @@ data.frame(
 
 The dimensional-analysis pass flagged exactly one reaction in the whole export
 whose rate has to be *divided* by a compartment volume: reaction 175, arginase-I
-secretion by MDSCs, whose rate constant `k_sec_ArgI` carries units of
+secretion by MDSCs, whose rate constant `k_sec_argi` carries units of
 `mU*microliter/cell/day`. The tumour steady state is therefore set by the MDSC
 *density*, independent of tumour size, and can be written down in closed form
 and compared with the simulation.
@@ -318,8 +318,8 @@ stopifnot(max(abs(a$mass - b$mass) / a$mass) < 1e-4)
 
 The paper reports no non-compartmental parameters, so the reference column below
 is the closed form implied by the tabulated disposition constants: the initial
-concentration is the dose divided by the central volume `vol_V_C` = 5 L
-(Table S2), and the terminal half-life is `log(2) * vol_V_C / k_cl_atezo` with
+concentration is the dose divided by the central volume `vol_v_c` = 5 L
+(Table S2), and the terminal half-life is `log(2) * vol_v_c / k_cl_atezo` with
 `k_cl_atezo` = 0.324 L/day (Table S4).
 
 ```{r pknca}

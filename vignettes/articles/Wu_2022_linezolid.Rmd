@@ -83,7 +83,7 @@ metadata of either model.
 |---|---|---|
 | Structure | 1-compartment, first-order elimination | Results; control stream `ADVAN1 TRANS2` |
 | Clearance equation | `CL = 3.66 + 2.18 * CrCL/65.38` L/h | Eq. 1 (printed `/65`); control stream `$PK` `TVCL=THETA(1)+THETA(3)*CRCL/65.38` |
-| `lcl_nonren` | log(3.66) L/h | Table 2 TVCL; Table S2; simulation stream THETA(1) |
+| `lcl_nonrenal` | log(3.66) L/h | Table 2 TVCL; Table S2; simulation stream THETA(1) |
 | `lcl_renal` | log(2.18) L/h at CrCL 65.38 mL/min | Table 2 'CrCL on CL'; Table S2; simulation stream THETA(3) |
 | `lvc` | log(54) L | Eq. 2; Table 2 TVV; Table S2; simulation stream THETA(2) |
 | `etalcl` | variance 0.132 | Simulation stream `$OMEGA 0.132`; Table 2 BSV_CL 36.30% = sqrt(0.132) |

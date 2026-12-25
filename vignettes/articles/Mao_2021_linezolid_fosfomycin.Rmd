@@ -136,7 +136,7 @@ knitr::kable(trace, caption = "Pharmacodynamic parameters (back-transformed) by 
 | `vc` (fosfomycin) | 21.51 L | Supplemental Table S1, V1 |
 | `k12` (fosfomycin) | 0.20 1/h | Supplemental Table S1, K12 |
 | `k21` (fosfomycin) | 0.41 1/h | Supplemental Table S1, K21 |
-| `log10cfu0` | 6 log10 CFU/mL (fixed) | Methods, 'In vitro PK/PD model': initial inoculum ~1 x 10^6 CFU/mL |
+| `log10_cfu0` | 6 log10 CFU/mL (fixed) | Methods, 'In vitro PK/PD model': initial inoculum ~1 x 10^6 CFU/mL |
 | `addSd` | 0 (fixed) | not reported |
 | `d/dt(log_cfu)` | n/a | Equations 1-2 |
 | `e_lzd`, `e_fof` | n/a | Equation 3 |

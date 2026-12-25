@@ -65,7 +65,7 @@ All eleven models share the structure of the paper's Figure 2:
   remoxipride, and both human models) or three compartments (methotrexate,
   morphine) -- with linear clearance;
 * a brain extracellular-fluid compartment (`brain_ecf`) that receives drug
-  from plasma through a one-way clearance `clin` (the paper's Q_PL_ECF);
+  from plasma through a one-way clearance `cl_plasma_brain_ecf` (the paper's Q_PL_ECF);
 * four cerebrospinal-fluid compartments in series -- lateral ventricle
   (`brain_csf_lv`), third + fourth ventricle (`brain_csf_tfv`), cisterna
   magna (`brain_csf_cm`) and subarachnoid space (`brain_csf_sas`). One drug
@@ -333,9 +333,9 @@ rat_all |>
 
 ## Steady-state check of the brain structure
 
-Because drug enters brain ECF only through `clin` and leaves only through
+Because drug enters brain ECF only through `cl_plasma_brain_ecf` and leaves only through
 `q_diff`, the unbound brain-ECF-to-plasma ratio at steady state is exactly
-`clin / q_diff`, and the CSF compartments in series all share the ECF
+`cl_plasma_brain_ecf / q_diff`, and the CSF compartments in series all share the ECF
 concentration -- except for methotrexate, whose lateral-ventricle efflux
 lowers every CSF compartment by `q_diff / (q_diff + cl_csf)`. A long constant
 infusion checks the ODEs against these closed forms.
@@ -390,7 +390,7 @@ paper's Results.
 
 The same mass balance holds over a single dose: everything that enters
 brain ECF leaves it through `q_diff`, so AUC(brain ECF) / AUC(plasma) =
-`clin / q_diff`. PKNCA computes both AUCs from the typical profiles (no
+`cl_plasma_brain_ecf / q_diff`. PKNCA computes both AUCs from the typical profiles (no
 inhibitor); the published paper reports no NCA values, so this closed form
 is the reference.
 
@@ -649,8 +649,8 @@ stopifnot(all(evd_samples$C_evd > 0),
   versus 3.5 ng/mL). Plasma is reproduced. The values were not adjusted.
 * **Morphine dose effect.** Table III reports separate Q_PL_ECF estimates for
   the 4 mg/kg group and the 10/40 mg/kg groups. The model carries the
-  10/40 mg/kg value as `lclin` and the 4 mg/kg value through the
-  `DOSE_LOW` indicator as the log-ratio `e_dose_low_clin`, so both printed
+  10/40 mg/kg value as `lcl_plasma_brain_ecf` and the 4 mg/kg value through the
+  `DOSE_LOW` indicator as the log-ratio `e_dose_low_cl_plasma_brain_ecf`, so both printed
   values are returned exactly.
 * **Phenytoin inhibitor arms.** Phenytoin was studied with tariquidar and
   with tariquidar + probenecid; only a P-gp effect was identified, so

@@ -79,7 +79,7 @@ collects every parameter and equation in one place for review.
 | `e_crcl_cl` | `0.0035` min*1.73 m^2/mL (RSE 19.8%) | Table 4, row 'CRCL on CL'; Methods Eq. (4)--(5) |
 | `sieving` | `0.257` (25.7%, RSE 28.4%) | Table 4, row 'SC (%)'; Table 4 footnote (`0.257 * Q`) |
 | `qeff_wt` | `fixed(0.045)` L/h/kg | Methods ('45 ml/kg/h'); Table 4, row 'Q (L/h/kg)' |
-| `vpostfilter` | `fixed(0.025)` L | Methods ('25 ml'); Table 4, row 'V2 (L)' |
+| `v_postfilter` | `fixed(0.025)` L | Methods ('25 ml'); Table 4, row 'V2 (L)' |
 | `etalcl` | `0.270219` (55.7% CV, RSE 21.8%) | Table 4, CL 'CV for IIV', via `log(1 + CV^2)` |
 | `etalvc` | `0.274479` (56.2% CV, RSE 26.9%) | Table 4, V1 'CV for IIV', via `log(1 + CV^2)` |
 | `expSd` | `sqrt(0.575)` (0.758, RUV 0.575, RSE 36.0%) | Table 4, row 'RUV for plasma' (variance on log scale) |
@@ -89,7 +89,7 @@ collects every parameter and equation in one place for review.
 | `qeff`, `cl_crrt` | `RRT_CRRT_STATUS * qeff_wt * WT`; `sieving * qeff` | Methods Eq. (1)--(2); Figure 1; Table 4 footnote |
 | `d/dt(central)` | `-(kel + k_central_postfilter) * central + k_postfilter_central * circuit_postfilter` | Figure 1; Methods Eq. (2) |
 | `d/dt(circuit_postfilter)` | `k_central_postfilter * central - k_postfilter_central * circuit_postfilter` | Figure 1; Methods ('post-CRRT compartment') |
-| `Cc`, `Cpostfilter` | `central / vc`, `circuit_postfilter / vpostfilter` | Figure 1; Methods ('log-transformed concentrations') |
+| `Cc`, `Cpostfilter` | `central / vc`, `circuit_postfilter / v_postfilter` | Figure 1; Methods ('log-transformed concentrations') |
 
 # Closed-form structural verification
 

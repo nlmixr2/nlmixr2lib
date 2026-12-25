@@ -151,7 +151,7 @@ unobserved-dose inflation were estimated on the A5231 data.
 The structure of all three files -- the Savic analytical transit chain feeding a
 first-order depot, the two-compartment disposition, the fat-free-mass
 allometry, and the PBMC state that integrates a *concentration*
-(`d/dt(effect) = ke0 * (ppc * Cc - effect)`) -- is taken verbatim from the
+(`d/dt(effect) = ke0 * (kp_pbmc * Cc - effect)`) -- is taken verbatim from the
 atazanavir NONMEM control stream printed in the supplement, whose `$DES` reads
 
 ```
@@ -363,10 +363,10 @@ difference is ODE-solver error, so the tolerances are tight.
 
 ## The PBMC effect compartment equilibrates to the printed pseudo-partition coefficient
 
-For a Sheiner effect compartment `d Ce / dt = ke0 * (ppc * Cc - Ce)`,
+For a Sheiner effect compartment `d Ce / dt = ke0 * (kp_pbmc * Cc - Ce)`,
 integrating over one complete steady-state dosing interval gives
-`Ce(tau) - Ce(0) = 0 = ke0 * (ppc * INT(Cc) - INT(Ce))`, hence
-`INT(Ce) / INT(Cc) = ppc` exactly, whatever the shape of `Cc(t)` and whatever
+`Ce(tau) - Ce(0) = 0 = ke0 * (kp_pbmc * INT(Cc) - INT(Ce))`, hence
+`INT(Ce) / INT(Cc) = kp_pbmc` exactly, whatever the shape of `Cc(t)` and whatever
 `ke0` is. The ratio therefore recovers the printed pseudo-partition
 coefficient and is independent of the equilibration half-life.
 
@@ -400,8 +400,8 @@ concentrates in PBMCs relative to plasma, whereas atazanavir does not.
 
 ## The equilibration half-life reproduces on an independent re-integration
 
-`ppc` sets the level the effect compartment reaches; `ke0` sets how fast. The
-check below re-integrates `d Ce / dt = ke0 * (ppc * Cc - Ce)` outside rxode2,
+`kp_pbmc` sets the level the effect compartment reaches; `ke0` sets how fast. The
+check below re-integrates `d Ce / dt = ke0 * (kp_pbmc * Cc - Ce)` outside rxode2,
 driving it with the solved plasma profile and the published equilibration
 half-lives (0.963 h atazanavir, 1.40 h ritonavir), and compares against the
 model's own `Cpbmc`.

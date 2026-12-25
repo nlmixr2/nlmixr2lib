@@ -75,22 +75,22 @@ model parameters and structural equations.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `f_vol_fat`, `f_vol_liver`, `f_vol_lung` | 0.065, 0.037, 0.005 | Table 2 & Suppl. 1 (`VFc`, `VLc`, `VLuc`) |
-| `f_vol_arterial`, `f_vol_venous`, `f_vol_slow` | 0.0257, 0.0514, 0.6 | Table 2 & Suppl. 1 (`VABc`, `VVBc`, `VSc`); `VRc = 0.2159` by difference |
+| `fvol_fat`, `fvol_liver`, `fvol_lung` | 0.065, 0.037, 0.005 | Table 2 & Suppl. 1 (`VFc`, `VLc`, `VLuc`) |
+| `f_vol_arterial`, `f_vol_venous`, `fvol_slow` | 0.0257, 0.0514, 0.6 | Table 2 & Suppl. 1 (`VABc`, `VVBc`, `VSc`); `VRc = 0.2159` by difference |
 | `qc_coeff`, `qc_exp` | 15 L/h, 0.74 | Table 2 & Suppl. 1 (`QC = 15 * BW^0.74` L/h) |
-| `f_q_fat`, `f_q_liver`, `f_q_lung`, `f_q_rapid`, `f_q_slow` | 0.07, 0.183, 1, 0.4, 0.347 | Table 2 & Suppl. 1 (`QFc`, `QLc`, `QLuc`, `QRc`, `QSc`) |
+| `fq_fat`, `fq_liver`, `fq_lung`, `fq_rapidly_perfused`, `fq_slowly_perfused` | 0.07, 0.183, 1, 0.4, 0.347 | Table 2 & Suppl. 1 (`QFc`, `QLc`, `QLuc`, `QRc`, `QSc`) |
 | `papp_caco2_log10` | -5.42 (log10 cm/s) | Suppl. 1 (`PappCaco2 = -5.42`; Sun et al. 2002 IVIVE) |
 | `v_int_seg`, `sa_int_seg`, `k_int_transit` | 0.0012 L, 0.134 dm^2, 4.17 /h | Methods & Suppl. 1 (7-compartment GI tract; Zhang et al. 2018) |
 | `lkfec` (`kfe`) | log(0.27) (1/h) | Suppl. 1 (`kfe = 0.27 /h`; Crowell et al. 2011) |
 | `k_iv_needle`, `k_trachea`, `lkst` (`ka`) | 1e6 /h, 1 /h, log(1) (1/h) | Methods & Suppl. 1 (`kd`, `kt`, `ka`) |
 | `lkbile` (`Kb`), `k_bile_3oh8mbap` (`Kc`) | log(1) (1/h), 1 /h | Methods & Suppl. 1 (assumed biliary excretion rate) |
-| `lkp_fat`, `lkp_liver`, `lkp_lung`, `lkp_rapid`, `lkp_slow` | log(434.55, 12.85, 14.65, 12.85, 7.13) | Table 2 & Suppl. 1 (8-MBaP partition coefficients; Berezhkovskiy 2004) |
+| `lpc_fat`, `lpc_liver`, `lpc_lung`, `lpc_rapidly_perfused`, `lpc_slowly_perfused` | log(434.55, 12.85, 14.65, 12.85, 7.13) | Table 2 & Suppl. 1 (8-MBaP partition coefficients; Berezhkovskiy 2004) |
 | `lkp_*_3oh8mbap` (fat, liver, lung, rapid, slow) | log(392.83, 12.55, 14.31, 12.55, 6.98) | Table 2 & Suppl. 1 (3-OH-8-MBaP partition coefficients; Berezhkovskiy 2004) |
 | `mpl`, `msl` | 45 mg/g, 125 mg/g | Methods & Suppl. 1 (Houston and Galetin 2008) |
-| `vmax1c`, `km1` (8-MBaP -> 3-OH-8-MBaP) | 0.07 nmol/min/mg, 12 uM | Table 1 & Suppl. 1 (`Km1 = 12` in code vs `11.55` in Table 1) |
-| `vmax2c`, `km2` (8-MBaP -> other metabolites) | 0.43 nmol/min/mg, 8 uM | Table 1 & Suppl. 1 (`Km2 = 8` in code vs `8.07` in Table 1) |
-| `vmax3c`, `km3` (3-OH-8-MBaP sulfation) | 0.15 nmol/min/mg, 26 uM | Table 1 & Suppl. 1 (`Km3 = 26` in code vs `26.07` in Table 1) |
-| `vmax4c`, `km4` (3-OH-8-MBaP glucuronidation) | 6.92 nmol/min/mg, 16 uM | Table 1 & Suppl. 1 (`Km4 = 16` in code vs `15.58` in Table 1) |
+| `vmax_hydroxylation`, `km_hydroxylation` (8-MBaP -> 3-OH-8-MBaP) | 0.07 nmol/min/mg, 12 uM | Table 1 & Suppl. 1 (`Km1 = 12` in code vs `11.55` in Table 1) |
+| `vmax_other_metabolites`, `km_other_metabolites` (8-MBaP -> other metabolites) | 0.43 nmol/min/mg, 8 uM | Table 1 & Suppl. 1 (`Km2 = 8` in code vs `8.07` in Table 1) |
+| `vmax_sulfation`, `km_sulfation` (3-OH-8-MBaP sulfation) | 0.15 nmol/min/mg, 26 uM | Table 1 & Suppl. 1 (`Km3 = 26` in code vs `26.07` in Table 1) |
+| `vmax_glucuronidation`, `km_glucuronidation` (3-OH-8-MBaP glucuronidation) | 6.92 nmol/min/mg, 16 uM | Table 1 & Suppl. 1 (`Km4 = 16` in code vs `15.58` in Table 1) |
 | `fub_3oh8mbap` | 0.004 | Table 2 & Suppl. 1 (Lobell and Sivarajah 2003) |
 | `propSd` | 0 (deterministic) | Deterministic PBK model; no residual error reported |
 | Parent & metabolite ODEs, `Cc`, `C3oh8mbap` | n/a | Figure 2 & Supplementary file 1 lines 322-710 |

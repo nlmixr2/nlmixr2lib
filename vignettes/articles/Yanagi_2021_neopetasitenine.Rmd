@@ -85,10 +85,10 @@ structural parameters come from the species-specific column of Table 2.
 | `lclint` (neopetasitenine CLh,int) | 1.33 L/h | 200 L/h | Table 2 PBPK |
 | `lka_peta` (petasitenine ka) | 6.68 /h | 4.97 /h | p.394 text; human = rat x 0.744 |
 | `lvc_peta` (petasitenine V1) | 0.501 L | 141 L | Table 2 PBPK |
-| `lclint_peta` (petasitenine CLh,int) | 0.118 L/h | 17.7 L/h | Table 2 PBPK |
-| `clr`, `clr_peta` (renal CL) | 0.055, 0.065 L/h | 2.35, 2.78 L/h | Table 2 PBPK |
-| `qh` = `qr` (blood flow) | 0.853 L/h | 96.6 L/h | Methods p.394 |
-| `vliver`, `vkidney` | 8.5, 3.7 mL | 1.5, 0.28 L | Methods p.394 |
+| `lclint_hepatic_peta` (petasitenine CLh,int) | 0.118 L/h | 17.7 L/h | Table 2 PBPK |
+| `cl_renal`, `cl_renal_peta` (renal CL) | 0.055, 0.065 L/h | 2.35, 2.78 L/h | Table 2 PBPK |
+| `q_liver` = `q_kidney` (blood flow) | 0.853 L/h | 96.6 L/h | Methods p.394 |
+| `v_liver`, `v_kidney` | 8.5, 3.7 mL | 1.5, 0.28 L | Methods p.394 |
 | `fafg` (Fa.Fg) | 0.559 | 0.559 | Table 2 PBPK |
 | `fm` (metabolic ratio) | 0.1 | 0.1 | p.394 text |
 | `bpr`, `bpr_peta` | 0.754, 0.826 | same | Table 1 |

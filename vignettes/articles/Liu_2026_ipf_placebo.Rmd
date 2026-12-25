@@ -69,9 +69,9 @@ covariate equations are main-text Equations 1 and 2.
 
 | Model | Parameter / equation | Value | Source |
 |---|---|---|---|
-| mortality | `ltmed` (mu, log months) | 5.45 | Table S5 'theta MU' |
-| mortality | `lsdlogt` (sigma) | log(1.84) | Table S5 'theta SIGM' |
-| mortality | `etalsdlogt` | 0.274^2 | Table S5 'eta SIGM' (SD) |
+| mortality | `lt_median` (mu, log months) | 5.45 | Table S5 'theta MU' |
+| mortality | `lsd_log_time` (sigma) | log(1.84) | Table S5 'theta SIGM' |
+| mortality | `etalsd_log_time` | 0.274^2 | Table S5 'eta SIGM' (SD) |
 | mortality | `addSd` | 0.207 | Table S5 'epsilon' (SD) |
 | mortality | log-normal hazard ODE | -- | Method 7 `$DES`; Method 5 Eq. 1 and 5 |
 | mortality | residual weight `sqrt((p+0.001)(1-p+0.001)/N_ARM)` | -- | Method 7 `$ERROR` |

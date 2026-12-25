@@ -82,19 +82,19 @@ L/h and time in h.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `pc_blood_air` (Pb:a) | 10.3 | Table 1, measured (Equation 6) |
-| `p_sc_ve` (Psc:ve) | 1.8 | Table 1 (McCarley & Bunge 2001) |
-| `p_ve_blood` (Pve:b) | 2.8 | Table 1 (McCarley & Bunge 2001) |
-| `p_fat_blood` (Pf:b) | 25.6 | Table 2, 10-volunteer mean |
-| `p_other_blood` (Po:b) | 5.2 | Table 2, 10-volunteer mean |
+| `pc_stratum_corneum_viable_epidermis` (Psc:ve) | 1.8 | Table 1 (McCarley & Bunge 2001) |
+| `pc_viable_epidermis` (Pve:b) | 2.8 | Table 1 (McCarley & Bunge 2001) |
+| `pc_fat` (Pf:b) | 25.6 | Table 2, 10-volunteer mean |
+| `pc_other` (Po:b) | 5.2 | Table 2, 10-volunteer mean |
 | `perm_ve` (Kpv) | 3.0e-3 cm/h | Table 2, 10-volunteer mean |
 | `kuptake` (Kuptake) | 0.0313 /h | Table 2, 10-volunteer mean |
 | `clint_liver` (Vmax/Km) | 698 L/h | Table 1 (Willems 2001) |
 | `qc_coef` (QP, QC) | 15 L/h/kg^0.75 | Table 1 (Brown 1997) |
 | `v_blood_coef` (Vb) | 0.072447 | Table 1 footnote a (Davies & Morris 1993) |
 | `fq_fat`, `fq_liver`, `fq_skin` | 0.05, 0.23, 0.05 | Table 1 (reproduce QF 16.4, QL 75.3, QE 0.017 at QC 327) |
-| `ffat` (Vf) | 0.0902 | Table 1 (Vf 5.5 L / 61 kg) |
+| `fvol_fat` (Vf) | 0.0902 | Table 1 (Vf 5.5 L / 61 kg) |
 | `area_exp` (Aexp) | 20 cm^2 | Table 1 (lab tape-strip patch) |
-| `td` (Td) | 10 um | Table 1 (McCarley & Bunge 2001) |
+| `thickness_stratum_corneum` (Td) | 10 um | Table 1 (McCarley & Bunge 2001) |
 | `td_ve` | 950 um | derived so Vve = 1.9e-3 L at Aexp 20 cm^2 (Table 1; footnote b) |
 | Equations 1-5 (ODEs) | n/a | Figure 1 and Equations 1-5 |
 

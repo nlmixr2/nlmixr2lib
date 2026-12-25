@@ -74,7 +74,7 @@ str(mod_fun()$population)
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | CMS1 -> CMS2 -> colistin hydrolysis chain, shared V1/V2, CMS renal clearance from both central compartments | structure | Data S1 `human_model_bian.cpp` `$ODE` |
-| `lcl_nonren` (CLH) | 5.49185 L/h | Data S1 `human_model_bian.cpp` `TVCLH` |
+| `lcl_nonrenal` (CLH) | 5.49185 L/h | Data S1 `human_model_bian.cpp` `TVCLH` |
 | `e_crcl_cl_renal` (renal CMS CL per CrCl, L/h per L/h) | 0.338272 | Data S1 `CRCLCL` |
 | `lvc`, `lvp` (V1, V2) | 1.52234 L, 12.9877 L | Data S1 `TVV1`, `TVV2` |
 | `lq`, `lq_cms2` (Q, Q2) | 603.98 L/h, 7.27948 L/h | Data S1 `TVQ`, `TVQ2` |

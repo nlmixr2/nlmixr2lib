@@ -83,9 +83,9 @@ provenance of all parameters and equations.
 | `f_min` (`fmin`) | `0.0096` fraction | Estimated (posterior mean, SD 0.004) | Ying 2024 Supporting Information Table S4 (prior normal 0.01 +/- 0.005) |
 | `f_max` (`fmax`) | `0.70` fraction | Estimated (posterior mean, SD 0.036) | Ying 2024 Supporting Information Table S4 (prior normal 0.7 +/- 0.045) |
 | `f_ab` (`fab`) | `0.97` fraction | Estimated (posterior mean, SD 0.008) | Ying 2024 Supporting Information Table S4 (prior normal 0.97 +/- 0.01) |
-| `wa` | `0.25` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
-| `wh` | `0.03` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
-| `f_fat_birth` | `0.10` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E (`cb_init = dioxinConc / 10`) |
+| `fvol_adipose` | `0.25` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
+| `fvol_liver` | `0.03` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
+| `fvol_adipose_birth` | `0.10` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E (`cb_init = dioxinConc / 10`) |
 | `dose_daily` | `0.31` pg/kg/day | Fixed (scenario default) | Ying 2024 Table 3 Probit 80% BDE-153 unadjusted threshold (`2.17 pg TEQ/kg bw/week = 0.31 pg/kg/day`) |
 | `breastfeed`, `dur_bf` | `1`, `12` month | Fixed (scenario default) | Ying 2024 Methods ("assuming breastfeeding for 12 months"); EFSA 2018 Appendix E |
 | `milk_intake`, `milk_fat` | `800` mL/day, `0.035` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E |
@@ -105,14 +105,14 @@ unit consistency below:
 |---|---|---|
 | `t` | ODE integration time | `month` (1 year = 12 month; 1 month = 30 day in intake terms) |
 | `cbody` | Whole-body dioxin burden per kg body weight | `ng TEQ / kg bw` (`== pg TEQ / g bw`) |
-| `cbody(0)` | `milk_conc * f_fat_birth` | `(pg/g fat) * (g fat / g bw) = pg/g bw = ng/kg bw` |
+| `cbody(0)` | `milk_conc * fvol_adipose_birth` | `(pg/g fat) * (g fat / g bw) = pg/g bw = ng/kg bw` |
 | `intake_bf` | `milk_intake * milk_fat * milk_conc * 30 / 1000 / bw` | `(mL/day ~ g/day) * (g fat/g milk) * (pg/g fat) * (day/month) / (1000 pg/ng) / kg = ng/(kg*month)` |
 | `intake_diet` | `dose_daily * 30 * f_ab / 1000` | `(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)` |
 | `hfactor` | `f_min + (f_max - f_min) * cbody / (k_half + cbody)` | `fraction` (dimensionless; `cbody` and `k_half` both `ng/kg`) |
-| `Ca` (`Cc`) | `(cbody / wa) * (1 - hfactor)` | `(ng/kg bw) / (kg fat/kg bw) = ng/kg fat = pg/g fat` |
-| `Ch` | `(cbody / wh) * hfactor` | `(ng/kg bw) / (kg liver/kg bw) = ng/kg wet weight` |
+| `Ca` (`Cc`) | `(cbody / fvol_adipose) * (1 - hfactor)` | `(ng/kg bw) / (kg fat/kg bw) = ng/kg fat = pg/g fat` |
+| `Ch` | `(cbody / fvol_liver) * hfactor` | `(ng/kg bw) / (kg liver/kg bw) = ng/kg wet weight` |
 | `hepatic_change` | `ke_hep * cbody * hfactor` | `(1/month) * (ng/kg bw) * 1 = ng/(kg*month)` |
-| `adipose_change` | `ka_lipid * Ca * wa` | `(1/month) * (ng/kg fat) * (kg fat/kg bw) = ng/(kg*month)` |
+| `adipose_change` | `ka_lipid * Ca * fvol_adipose` | `(1/month) * (ng/kg fat) * (kg fat/kg bw) = ng/(kg*month)` |
 | `bw_change` | `(cbody / bw) * (bw - bw_old)` | `(ng/kg bw / kg) * (kg/month) = ng/(kg*month)` |
 | `d/dt(cbody)` | `intake - hepatic_change - adipose_change - bw_change` | `ng/(kg*month)` == `[cbody] / [time]` |
 
@@ -522,8 +522,8 @@ fat).
   re-estimated toxicokinetic parameters (Table S4), citing EFSA CONTAM Panel
   (Knutsen et al. 2018, Ref 23) and Ruiz et al. (2014, Ref 24) for the CADM
   structure recoded into `mrgsolve`. The ODEs, Emond/Pelekis sex-specific cubic
-  body-weight curves, tissue weight fractions (`wa = 0.25`, `wh = 0.03`),
-  newborn fat fraction (`f_fat_birth = 0.10`), and breastfeeding intake
+  body-weight curves, tissue weight fractions (`fvol_adipose = 0.25`, `fvol_liver = 0.03`),
+  newborn fat fraction (`fvol_adipose_birth = 0.10`), and breastfeeding intake
   constants (`milk_intake = 800 mL/day`, `milk_fat = 0.035`) were transcribed
   directly from EFSA (2018) Section 3.1.8.2 and Appendix E Berkeley Madonna
   code. This transcription reproduces every row of Ying et al. (2024) Table 3

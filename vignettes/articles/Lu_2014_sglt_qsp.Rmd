@@ -58,10 +58,10 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lvctx`              | `log(0.216)` L | Lu 2014 Table 2 (Thelwall et al. 2011) |
-| `fvptc`              | `0.3` | Lu 2014 Table 2 (Moller and Skriver 1985) |
-| `fvpctc`             | `0.7` | Lu 2014 Table 2 (assumed) |
-| `lvx`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
+| `lv_renal_cortex`              | `log(0.216)` L | Lu 2014 Table 2 (Thelwall et al. 2011) |
+| `fvol_proximal_tubule`              | `0.3` | Lu 2014 Table 2 (Moller and Skriver 1985) |
+| `fvol_proximal_convoluted_tubule`             | `0.7` | Lu 2014 Table 2 (assumed) |
+| `lv_bladder`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
 | `lgfr`               | `log(6.65)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lkx`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lvmax1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |

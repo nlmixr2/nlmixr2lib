@@ -86,12 +86,12 @@ value. They are collected here.
 |-------|-----------|-------|--------|
 | mouse (both) | `lka`, `lcl`, `lvc`, `lq`, `lvp` | 0.366 1/h, 2.48 L/h/kg, 3.59 L/kg, 0.0843 L/h/kg, 1.65 L/kg (all `fixed`) | Table S1 |
 | mouse (both) | `propSd` | 0.46 (`fixed`) | Table S1 proportional residual 46% |
-| mouse ROS1 | `ltumorExpGrowth`, `ltumorLinGrowth` | 0.00851 1/h, 4.45 mm^3/h | Table 1, ROS1 column (lambda0, lambda1) |
-| mouse ROS1 | `lkmax`, `lkc50` | 0.0739 1/h, 1221 ng/mL | Table 1, ROS1 column |
-| mouse ROS1 | `ldamageTransit`, `lrbase_tumor` | 0.168 1/h, 221 mm^3 | Table 1, ROS1 column (K1, E0) |
-| mouse ALK | `ltumorExpGrowth`, `ltumorLinGrowth` | 0.006515 1/h, 3.17 mm^3/h | Table 1, ALK column |
-| mouse ALK | `lkmax`, `lkc50` | 0.092 1/h, 1674 ng/mL | Table 1, ALK column |
-| mouse ALK | `ldamageTransit`, `lrbase_tumor` | 0.0524 1/h, 200 mm^3 | Table 1, ALK column |
+| mouse ROS1 | `ltumor_exp_growth`, `ltumor_lin_growth` | 0.00851 1/h, 4.45 mm^3/h | Table 1, ROS1 column (lambda0, lambda1) |
+| mouse ROS1 | `lkkill`, `lkc50` | 0.0739 1/h, 1221 ng/mL | Table 1, ROS1 column |
+| mouse ROS1 | `ldamage_transit`, `lrbase_tumor` | 0.168 1/h, 221 mm^3 | Table 1, ROS1 column (K1, E0) |
+| mouse ALK | `ltumor_exp_growth`, `ltumor_lin_growth` | 0.006515 1/h, 3.17 mm^3/h | Table 1, ALK column |
+| mouse ALK | `lkkill`, `lkc50` | 0.092 1/h, 1674 ng/mL | Table 1, ALK column |
+| mouse ALK | `ldamage_transit`, `lrbase_tumor` | 0.0524 1/h, 200 mm^3 | Table 1, ALK column |
 | mouse (both) | `psi` | 20 (`fixed`) | Table 1 (FIX) |
 | mouse (both) | `propSd_tumor_vol` | 0 (`fixed`) | Not reported |
 | mouse (both) | tumor ODEs | n/a | Methods S1 Eq1-7; Figure 1B |

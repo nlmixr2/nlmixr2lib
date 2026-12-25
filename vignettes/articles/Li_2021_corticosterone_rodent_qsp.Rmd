@@ -113,7 +113,7 @@ nominal one (Figure 6). In the packaged model a virtual individual is a set of
 | AVP release from cytoplasmic PER/CRY (shell) | Eq. 17 |
 | CRH, with AVP-enhanced degradation `1 + vcoe * avp^s / (1 + avp^s)` | Eq. 18 |
 | ACTH, corticosterone | Eqs. 19-20 |
-| GR mRNA, GR, cytosolic and nuclear CORT-GR | Eqs. 21-24 (nuclear loss at `kre` per `nominal.m`) |
+| GR mRNA, GR, cytosolic and nuclear CORT-GR | Eqs. 21-24 (nuclear loss at `k_nuclear_recycling` per `nominal.m`) |
 | All initial states = 1; 1200-2400 h burn-in | `nominal.m` (`B = ones(1, 23)`) |
 
 ## Parameters
@@ -128,7 +128,7 @@ nominal one (Figure 6). In the packaged model a virtual individual is a set of
 | `sc1` ... `sc7` | 1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1 | `nominal.m` only |
 | `kvs2`, `kdv2`, `vcoe`, `hill_avp` | 1, 1, 0.85, 3 | Table 1 rows 55, 56, 61, 62 |
 | HPA `ksyn_crh` ... `km_cort` | 0.3819 ... 0.1807 | Table 1 rows 57-69 (rounded); full precision from `nominal.m` vectors `k`, `k2` |
-| `ksyn_grm`, `kdeg_grm`, `ksyn_gr`, `rf`, `kre`, `kdeg_gr`, `kt` | 2.9, 0.1124, 1.1988, 0.49, 0.57, 0.0572, 0.63 | Table 1 rows 70-73, 75-77; full precision from `nominal.m` vector `h` |
+| `ksyn_grm`, `kdeg_grm`, `ksyn_gr`, `f_receptor_recycled`, `k_nuclear_recycling`, `kdeg_gr`, `k_nuclear_translocation` | 2.9, 0.1124, 1.1988, 0.49, 0.57, 0.0572, 0.63 | Table 1 rows 70-73, 75-77; full precision from `nominal.m` vector `h` |
 | `ic50_grm` | 26.2 | `nominal.m` `h(12)` only |
 | `kon` | 0.00329 | `nominal.m` `h(17)` (Table 1 row 74 prints 0.03) |
 
@@ -538,8 +538,8 @@ the authors' own per-individual outputs above confirms the choice.
 * **`pe` (Table 1 row 35):** printed 9; the code uses `pe = po = 8`, the same
   as the core. With 9 the uncoupled shell period moves further from the printed
   21.2 h.
-* **Eq. 24:** printed loss `rf * kre * DR(N)`; the code removes nuclear
-  CORT-GR at `kre` and returns the fraction `rf` to free GR (Eq. 22), the
+* **Eq. 24:** printed loss `f_receptor_recycled * k_nuclear_recycling * DR(N)`; the code removes nuclear
+  CORT-GR at `k_nuclear_recycling` and returns the fraction `f_receptor_recycled` to free GR (Eq. 22), the
   standard Ramakrishnan receptor model.
 * **`IC50,GRm` (Eq. 21):** not in Table 1; 26.2 from the code.
 * **Shell constants (Table 1 rows 30-54):** the table prints each constant

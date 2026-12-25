@@ -91,7 +91,7 @@ Every `ini()` value carries a trailing source comment in
 | `lfdepot` | fixed(log(1)) | Table 2, bioavailability "1 (fixed)" |
 | `ltlag` | log(2.62) h | Table 2, delay in absorption for night dose |
 | `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, fixed 1 | Methods, allometric exponents; Table 2 footnote c (9.4 kg reference) |
-| `ltm50_cl` | log(10.7) months | Table 2, PMAGE50 |
+| `ltmat50` | log(10.7) months | Table 2, PMAGE50 |
 | `lhill_cl` | log(4.35) | Table 2, gamma |
 | `e_rif_lpvr4_fdepot` | -0.360 | Table 2, LPV/r-4:4 + rifampin effect on bioavailability -36.0% |
 | `etalcl`, `etalvp`, `etalq` | log(1 + CV^2) of 14.4, 29.0, 13.5% | Table 2, BSV; footnote a (lognormal, reported as CV) |

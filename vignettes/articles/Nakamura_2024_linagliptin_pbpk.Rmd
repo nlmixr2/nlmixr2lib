@@ -248,7 +248,7 @@ c(fold_simulated = unname(round(fold_sim, 2)), fold_TableS6 = unname(round(fold_
 In Dpp-4-deficient rats the drug has no high-affinity binding sites, so plasma
 declines faster and the DPP-4-mediated prolongation of exposure disappears. The
 deficient animal is simulated by driving the total DPP-4 amount to zero
-(`lADPP4` on the log scale).
+(`ladpp4` on the log scale).
 
 ```{r rat-sim}
 BW <- 0.25 # kg, body weight of the rat

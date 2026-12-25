@@ -84,11 +84,11 @@ Self-identified race / ethnicity: 9 Caucasian, 3 Black, 2 Asian, 1 Latino,
 | `q_liver` | 20 mL/min/kg | Table S2; code `Qh = BW*20` |
 | `q_other` | 55 mL/min/kg | Table S2 (remaining cardiac output); code `Qo = BW*55` |
 | `fu` | 0.03 | Supplementary Material ('fb of 0.03'); code `fu = 0.03` |
-| `lps_inf_liver` | log(88 L/min) | Table 2, CL uptake,h, mean control |
-| `lps_eff_liver` | log(1.7 L/min) | Table 2, CL efflux,h, mean control |
+| `lps_liver_uptake` | log(88 L/min) | Table 2, CL uptake,h, mean control |
+| `lps_liver_efflux` | log(1.7 L/min) | Table 2, CL efflux,h, mean control |
 | `lcl_bile` | log(2.2 L/min) | Table 2, CL biliary, mean control |
-| `lps_inf_other` | log(15 L/min) | Table 2, CL uptake,o, mean control |
-| `lps_eff_other` | log(2.3 L/min) | Table 2, CL efflux,o, mean control |
+| `lps_other_uptake` | log(15 L/min) | Table 2, CL uptake,o, mean control |
+| `lps_other_efflux` | log(2.3 L/min) | Table 2, CL efflux,o, mean control |
 | Subject 8 set | 91, 1.2, 3.3, 9.4, 6.7 L/min | Table 2, subject 8 (control) |
 | Subject 17 set | 49, 7.4, 2.5, 7.0, 3.0 L/min | Table 2, subject 17 (2 x 300 mg ritonavir) |
 | Doses, weights | 2719 uCi / 81.9 kg (8); 2543 uCi / 76.9 kg (17); 2400 uCi mean control | Table 1; Table S1; Table S5 |

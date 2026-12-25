@@ -121,8 +121,8 @@ estimate the remaining 30 parameters":
   parameters, and one is `MW_PCSK9`, which Table S2 lists with **no value** and
   which the model never needs (see Errata).
 * **Plus 4 constants the Methods give in prose rather than in Table S2**:
-  `lamtgVLDL` = 0.78 and `lamtgLDL` = 0.22 (the VLDL / LDL split of the plasma
-  triglyceride pool), and `lamapoBLDL` = 0.9 and `lamapoBVLDL` = 0.1 (the LDL /
+  `lamtg_vldl` = 0.78 and `lamtg_ldl` = 0.22 (the VLDL / LDL split of the plasma
+  triglyceride pool), and `lamapo_bldl` = 0.9 and `lamapo_bvldl` = 0.1 (the LDL /
   VLDL split of plasma apoB). 15 + 4 = 19 fixed.
 
 27 + 19 = 46.
@@ -134,15 +134,15 @@ so each ODE term is checked explicitly.
 
 | Term | Units multiplied out | Target |
 |---|---|---|
-| `kPCSK9deg * BaselinePCSK9` | (1/day) x nmol | nmol/day |
+| `kpcsk9deg * BaselinePCSK9` | (1/day) x nmol | nmol/day |
 | `konaliro * (central_aliro / Vdaliro) * pcsk9` | (L/nmol/day) x (nmol/L) x nmol | nmol/day |
 | `konaliro * Kdaliro * complex_aliro` | (L/nmol/day) x (nmol/L) x nmol | nmol/day |
 | `CLaliro * (central_aliro / Vdaliro)` | (L/day) x (nmol/L) | nmol/day |
 | `(CLaliro / Vdaliro) * complex_aliro` | (L/day / L) x nmol | nmol/day |
-| `kLDLcdeg * BaselineLDLc * (VLDLc / BaselineVLDLc)` | (1/day) x (mg/dL) x 1 | (mg/dL)/day |
-| `kLDLcdeg * ldl * ldlr` | (1/day) x (mg/dL) x 1 | (mg/dL)/day |
-| `kLDLrturn * ldlr * (pcsk9/BaselinePCSK9)^n1 * (ldl/BaselineLDLc)^n2` | (1/day) x 1 x 1 x 1 | 1/day |
-| `(kLpAdeg + kLpAdeg2) * BaselineLpA` | (1/day) x (mg/dL) | (mg/dL)/day |
+| `kldlcdeg * BaselineLDLc * (VLDLc / BaselineVLDLc)` | (1/day) x (mg/dL) x 1 | (mg/dL)/day |
+| `kldlcdeg * ldl * ldlr` | (1/day) x (mg/dL) x 1 | (mg/dL)/day |
+| `kldlrturn * ldlr * (pcsk9/BaselinePCSK9)^n1 * (ldl/BaselineLDLc)^n2` | (1/day) x 1 x 1 x 1 | 1/day |
+| `(klpadeg + klpadeg2) * BaselineLpA` | (1/day) x (mg/dL) | (mg/dL)/day |
 | `kabsinc * depot_inc` | (1/day) x mg | mg/day |
 | `Imaxinc * liver_inc / (liver_inc + ID50inc)` | 1 x mg / mg | unitless |
 | `1e6 / MWaliro` (equation 10) | 1 / (g/mol) x 10^6, applied to a mg dose | nmol |
@@ -222,7 +222,7 @@ stopifnot(all(ss_drift < 1e-6))
 ```
 
 The triglyceride readout holding at exactly 1 also confirms
-`lamtgVLDL + lamtgLDL = 1`, and the HDL-C readout holding at its baseline
+`lamtg_vldl + lamtg_ldl = 1`, and the HDL-C readout holding at its baseline
 confirms the corrected form of equation 6 (the printed form returns
 `0.66 * BaselineHDLc` here -- see Errata).
 
@@ -593,13 +593,13 @@ arguments.
    circulating balance; equation 22 already gives the inclisiran one.
 4. **Equation 6** is discussed in Validation 5 above. The printed form does not
    return the baseline at baseline and has the wrong sign.
-5. **`lamapoB`** is printed in supplemental Table S2 as `-0.654` with the
+5. **`lamapob`** is printed in supplemental Table S2 as `-0.654` with the
    description "NonHDLc-to-ApoB conversion coefficient" and the estimation
    method "calculated". A negative conversion coefficient makes equation 9
    return a negative apoB mass concentration. The model carries `+0.654`, which
    makes apoB at baseline equal `0.654 x` baseline non-HDL-C, a physiologically
    ordinary apoB-to-non-HDL-C ratio, and makes equation 9 self-consistent
-   (`lamapoBLDL + lamapoBVLDL = 1`, so the bracket is 1 at baseline).
+   (`lamapo_bldl + lamapo_bvldl = 1`, so the bracket is 1 at baseline).
 
 ## Values not printed in any source
 

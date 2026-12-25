@@ -91,7 +91,7 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `fup` (kynurenic acid / tenofovir / oseltamivir carboxylate) | 0.07 / 0.993 / 0.97 | Granda 2024 Table 2 (footnotes a, b, c) and Methods |
-| `bp` | 1 / 0.55 / 0.67 | Granda 2024 Table 2 (footnotes d, e, f) |
+| `bpr` | 1 / 0.55 / 0.67 | Granda 2024 Table 2 (footnotes d, e, f) |
 | `papp` (10^-6 cm/s) | 1 / 0.37 / 1.49 | Granda 2024 Table 2 (footnotes d, e, g) |
 | `secscalar` | 1 / 0.033 / 0.038 | Granda 2024 Results, "Mechanistic prediction of kidney clearance" |
 | `lclintsec` typical value | log(220 L/h) | Granda 2024 Table 3, median of the 27 optimized values |
@@ -110,7 +110,7 @@ The same information is available programmatically via
 | `fu_invitro` = 1 | `In_vitro_unionization = 1` | Huang & Isoherranen 2020 MATLAB (framework default) |
 | `pka_base` = 1 | `pKa_b = 1` ("a very low number ... no ionization") | Huang & Isoherranen 2020 MATLAB |
 | `pka_acid` = 2 | **not reported anywhere**; model-identified | see *Assumptions and deviations* below |
-| `clh`, `clreabs_api`, `clreabs_bsl`, `clint_met` = 0 | `CLh`, `CL_api_reabs`, `CL_bsl_reabs`, `CL_kidney_intrinsic` | Huang & Isoherranen 2020 MATLAB |
+| `cl_hepatic`, `clreabs_api`, `clreabs_bsl`, `clint_met` = 0 | `CLh`, `CL_api_reabs`, `CL_bsl_reabs`, `CL_kidney_intrinsic` | Huang & Isoherranen 2020 MATLAB |
 
 # The published cohort
 

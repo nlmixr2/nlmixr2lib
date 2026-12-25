@@ -68,7 +68,7 @@ Supplementary Methods and the final NONMEM control stream in the supplement.
 | `lfdepot_sol` (oral solution) | log(0.493) | Table 3 'F, solution' |
 | `e_wt_cl` | 0.701 | Table 3 'WT effect on CL (exponent)' |
 | `e_wt_vc` | 0.818 | Table 3 'WT effect on V (exponent)' |
-| `ltm50_cl` | log(51.4) weeks | Table 3 TM50 |
+| `ltmat50` | log(51.4) weeks | Table 3 TM50 |
 | `lhill_cl` | log(4.81) | Table 3 Hill |
 | `etalcl`, `etalvc`, `etalka` | 0.0771, 0.0983, 0.609 | Table 3 IIV (variances) |
 | `etaiov_cl_1..3`, `etaiov_ka_1..3`, `etaiov_vc_1..3` | 0.0634, 0.284, 0.0351 | Table 3 IOV (variances); control stream `$OMEGA BLOCK(1) SAME` |

@@ -258,7 +258,7 @@ stopifnot(abs(vegf_out / vegf_in - 1) < 1e-3, abs(sr1_out / sr1_in - 1) < 1e-3)
 ```
 
 Of the `r round(vegf_in, 1)` fmol/s of VEGF secreted,
-`r round(100 * th[["vol_blood"]] * th[["kcl_v"]] * (ctrl$v121_blood + ctrl$v165_blood) / vegf_in, 2)`%
+`r round(100 * th[["v_blood"]] * th[["kcl_v"]] * (ctrl$v121_blood + ctrl$v165_blood) / vegf_in, 2)`%
 is cleared from plasma as free VEGF; almost all of the rest is internalized
 in the tissue where it was secreted, the point the paper's flow diagram
 (Figure 4) makes.
@@ -423,8 +423,8 @@ raises lymph flow only in the calf. The paper does not state how long the
 early-exercise peak lasts; this simulation uses 1 h, matching the
 "peak ... at 1 h post-onset of exercise" in Methods section 3.3ii.
 
-Lymph flow is passed as time-varying data columns (`klymph_norm`,
-`klymph_calf`). The 120-day equilibration at control runs in the same solve,
+Lymph flow is passed as time-varying data columns (`q_lymph_rest`,
+`q_lymph_calf`). The 120-day equilibration at control runs in the same solve,
 so the week starts from the healthy steady state.
 
 ```{r diurnal}

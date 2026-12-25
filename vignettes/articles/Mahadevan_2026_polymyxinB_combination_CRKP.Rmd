@@ -139,7 +139,7 @@ from Materials and Methods, "Mechanism based PK/PD model development".
 | `lk21`, `k12_*`, `kmax_*`, `kill_*` | rate constants (`lk21` on the natural-log scale) | 1/h |
 | `kc50_*`, `ic50_*` | half-effect concentrations | mg/L |
 | `mgt_*` | mean generation times | min |
-| `log10cfu0`, `log10cfumax`, `log10mf_*` | base-10 logs of CFU/mL or of a fraction | log10 units |
+| `log10_cfu0`, `log10_cfumax`, `log10mf_*` | base-10 logs of CFU/mL or of a fraction | log10 units |
 | `hill_*`, `plat`, `syn_mem`, `syn_fof`, `imax_*` | dimensionless | -- |
 
 Every growth and kill term is (1/h) x (CFU/mL) = (CFU/mL)/h, matching
@@ -276,8 +276,8 @@ knitr::kable(claims, caption = "Summary claims from the Abstract and Results, re
 
 # Carrying-capacity (growth-control) check
 
-With no antibiotic, the population must start at `10^log10cfu0` and grow to
-`10^log10cfumax`. For the plateau factor `PLAT = 1 - CFUtot / (CFUMAX + CFUtot)`
+With no antibiotic, the population must start at `10^log10_cfu0` and grow to
+`10^log10_cfumax`. For the plateau factor `PLAT = 1 - CFUtot / (CFUMAX + CFUtot)`
 the replication factor `REP = 2 * PLAT` equals 1 exactly at `CFUtot = CFUMAX`,
 so replication then just replaces the parent cell and the population settles at
 `CFUMAX` (not at half of it). The two slow-growing isolates (BRKP76, KP0016-1)

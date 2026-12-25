@@ -40,7 +40,7 @@ DeVito and Karamched (2026) introduce the Bacterial Compartmental Absorption and
 
 Both BCAT models represent adult human gastrointestinal physiology and are deterministic mechanistic QSP models without inter-individual variability (IIV) or residual error:
 
-- **Gastrointestinal transit**: Gastric emptying (`k_e = 0.984 1/h`, Siegel et al. 1988) feeds 7 equal small intestinal compartments (`k_t = 2.069 1/h`, Yu & Amidon 1999) followed by 3 colonic compartments (`k_ct = 3 / 35 h = 0.086 1/h`) fitted to healthy human radiopaque marker excretion data (Metcalf et al. 1987, mean colonic transit time 35 h). Colonic luminal fluid volumes are 50, 30, and 20 mL for the ascending, transverse, and descending colon, respectively.
+- **Gastrointestinal transit**: Gastric emptying (`k_gastric_emptying = 0.984 1/h`, Siegel et al. 1988) feeds 7 equal small intestinal compartments (`k_small_intestine_transit = 2.069 1/h`, Yu & Amidon 1999) followed by 3 colonic compartments (`k_ct = 3 / 35 h = 0.086 1/h`) fitted to healthy human radiopaque marker excretion data (Metcalf et al. 1987, mean colonic transit time 35 h). Colonic luminal fluid volumes are 50, 30, and 20 mL for the ascending, transverse, and descending colon, respectively.
 - **Native microbiome validation (TMAU model)**: Simulated without probiotic (`p0 = 0`) against three human clinical studies of 24-h urinary TMA + TMAO excretion following oral choline doses of 15-60 mmol: De la Huerga and Popper (1951; 15-60 mmol choline base, 60-67% recovery), Zeisel et al. (1983; n = 6 healthy volunteers, 27 mmol choline chloride, ~17.5 mmol or 65% recovery), and Zhang et al. (1999; n = 6 healthy males, 15 mmol choline chloride, 62.9 +/- 13.1% recovery).
 - **TMAU intervention**: Models individuals with FMO3 deficiency (impaired hepatic TMA oxidation), targeting a 95% reduction in cumulative systemic TMA absorption (`Gamma* = 0.05`) following a 1760 umol dietary choline bolus.
 - **SYNB1618 PKU validation**: Simulated against healthy adult volunteer data from Charbonneau et al. (2021), measuring 6-h cumulative urinary hippuric acid after four oral SYNB1618 doses (`1e10`, `5e10`, `7e10`, and `1e11` CFU) co-administered with a standardized meal replacement shake containing 20 g protein (1.017 g = 6156.5 umol Phe).
@@ -53,8 +53,8 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 
 | Parameter | Value | Units | Source location |
 |-----------|-------|-------|-----------------|
-| `k_e` | `0.984` | `1/h` | Table 1, `Ke` (ref 79, Siegel et al. 1988) |
-| `k_t` | `2.069` | `1/h` | Table 1, `Kt` (ref 33, Yu & Amidon 1999) |
+| `k_gastric_emptying` | `0.984` | `1/h` | Table 1, `Ke` (ref 79, Siegel et al. 1988) |
+| `k_small_intestine_transit` | `2.069` | `1/h` | Table 1, `Kt` (ref 33, Yu & Amidon 1999) |
 | `k_ct` | `0.086` | `1/h` | Table 1 & Methods, `Kct = 3 / 35 h` (ref 64, Metcalf et al. 1987) |
 | `ka_choline_si` | `0.14` | `1/h` | Table 1, `Kac` (ref 80, Crowe et al. 2002) |
 | `ka_choline_co` | `0` | `1/h` | Table 1 & Methods, `Kac,co` (this work) |
@@ -67,7 +67,7 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 | `km_tmm` | `21.6` | `uM` | Table 3, `Km = 21.6 +/- 1.9 uM` (ref 55, Chen et al. 2011) |
 | `kcat_tmm` | `68.016` | `umol/(h*mg)` | Table 3, `kcat = 1133.6 nmol/min/mg` (ref 55; Table 7 prints `68.02`) |
 | `eeq_tmm` | `1e-9` | `mg/CFU` | Table 3 & Table 7, `Eeq = 1.0e-9 mg/CFU` (ref 82, Dyson et al. 2004) |
-| `vol_si` | `0.1` | `L` | Assumed (not stated in paper; output insensitive across 0.05-0.25 L) |
+| `v_small_intestine` | `0.1` | `L` | Assumed (not stated in paper; output insensitive across 0.05-0.25 L) |
 | `vol_co1` | `0.05` | `L` | Methods 'Extending BCAT to the colon': ascending colon 50 mL |
 | `vol_co2` | `0.03` | `L` | Methods 'Extending BCAT to the colon': transverse colon 30 mL |
 | `vol_co3` | `0.02` | `L` | Methods 'Extending BCAT to the colon': descending colon 20 mL |
@@ -77,7 +77,7 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 
 | Parameter | Value | Units | Source location |
 |-----------|-------|-------|-----------------|
-| `k_e`, `k_t`, `k_ct` | `0.984`, `2.069`, `0.086` | `1/h` | DeVito 2026 Table 1 |
+| `k_gastric_emptying`, `k_small_intestine_transit`, `k_ct` | `0.984`, `2.069`, `0.086` | `1/h` | DeVito 2026 Table 1 |
 | `ka_phe_si` | `2.88` | `1/h` | DeVito 2026 Table 4, `ka,Phe` (ref 42) |
 | `ka_tca_si` | `2.7` | `1/h` | DeVito 2026 Table 4, `ka,TCA` (ref 42) |
 | `ka_tca_co` | `1.35` | `1/h` | DeVito 2026 Table 4, `ka,TCA,colon` (50% of SI rate) |
@@ -87,8 +87,8 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 | `ju_bl_max`, `km_bl`, `fu_bl`, `fe_bl` | `1.07`, `0.18`, `0.2`, `0.476` | `nmol/(min*mg)`, `mM`, `nmol/(min*mg*mM)` | Inherited from Mays & Nair 2021 Table 1 & `aCAT.m` (Hu & Borchardt 1992; cited in Table 4) |
 | `ci_max`, `km_ci` | `13.26`, `4.203` | `mM` | Inherited from Mays & Nair 2021 Table 1 & `aCAT.m` |
 | `c_phe_blood` | `0.06` | `mM` | Healthy baseline blood Phe (Charbonneau et al. 2021 Fig. 3d) |
-| `vol_stomach` | `0.25` | `L` | Assumed postprandial gastric volume (not stated in paper) |
-| `vol_si` | `0.417` | `L` | Adult SI compartment volume from Mays & Nair 2021 Table 1 (`pi * 1.25^2 * 595.5 / 7 mL`) |
+| `v_stomach` | `0.25` | `L` | Assumed postprandial gastric volume (not stated in paper) |
+| `v_small_intestine` | `0.417` | `L` | Adult SI compartment volume from Mays & Nair 2021 Table 1 (`pi * 1.25^2 * 595.5 / 7 mL`) |
 | `vol_co1..3` | `0.05`, `0.03`, `0.02` | `L` | DeVito 2026 Methods 'Extending BCAT to the colon' |
 | ODEs (`phe_*`, `tca_*`, `ha_urine`, `probiotic_*`) | 34 states | `umol`, `CFU` | DeVito 2026 Table 5 and Eq. 30 |
 
@@ -603,7 +603,7 @@ ggplot(df_7_plot, aes(x = dose_label, y = mg, fill = series)) +
 # Assumptions and deviations
 
 - **Colonic TMA absorption into plasma (Eq. 7 vs Tables 2 and 6)**: The final row of Tables 2 and 6 prints `d(phi_pl)/dt = Ka_phi * (sum(phi_i) + sum(phi_co,j))`, omitting the `,co` subscript on the colonic absorption rate constant. Equation 7 in Results explicitly defines instantaneous TMA flux as `J_phi(t) = Ka_phi * sum(phi_i) + Ka_phi,co * sum(phi_co,j)`, matching the `- Ka_phi,co * phi_co,j` loss terms in the colonic ODEs and preserving molar mass balance. Using `Ka_phi` in `d(phi_pl)/dt` would double colonic TMA appearance and violate mass conservation (> 100% of the choline dose); `DeVito_2026_tmmProbiotic_qsp` therefore uses Eq. 7.
-- **Unreported small intestinal and gastric luminal fluid volumes**: DeVito and Karamched (2026) specify colonic fluid volumes (`50`, `30`, and `20 mL` for ascending, transverse, and descending colon) but do not print small intestinal or gastric fluid volumes. For `DeVito_2026_tmmProbiotic_qsp`, `vol_si` is set to `0.1 L` (100 mL per SI compartment); sensitivity testing across `0.05-0.25 L` changes optimal `log10(p0)` by `< 0.002` and baseline TMA absorption by `< 0.1%` because 99.8% of TMA production occurs in the colon. For `DeVito_2026_synb1618_qsp`, `vol_si = 0.417 L` is taken from the cited Mays and Nair (2021) adult SI geometry (`pi * (1.25 cm)^2 * 595.5 cm / 7`), and `vol_stomach = 0.25 L` is assumed for postprandial gastric fluid.
+- **Unreported small intestinal and gastric luminal fluid volumes**: DeVito and Karamched (2026) specify colonic fluid volumes (`50`, `30`, and `20 mL` for ascending, transverse, and descending colon) but do not print small intestinal or gastric fluid volumes. For `DeVito_2026_tmmProbiotic_qsp`, `v_small_intestine` is set to `0.1 L` (100 mL per SI compartment); sensitivity testing across `0.05-0.25 L` changes optimal `log10(p0)` by `< 0.002` and baseline TMA absorption by `< 0.1%` because 99.8% of TMA production occurs in the colon. For `DeVito_2026_synb1618_qsp`, `v_small_intestine = 0.417 L` is taken from the cited Mays and Nair (2021) adult SI geometry (`pi * (1.25 cm)^2 * 595.5 cm / 7`), and `v_stomach = 0.25 L` is assumed for postprandial gastric fluid.
 - **Upstream parameters for the SYNB1618 bidirectional Phe transport factor (`beta`)**: Table 4 of DeVito and Karamched (2026) lists `beta = [dynamic]` computed as `J_BL / J_AP` per Hu and Borchardt (1992) as adapted by Mays and Nair (2021), without tabulating the ten transport constants or fasting blood Phe concentration. All ten carrier-mediated transport constants (`ju_ap_max`, `km_ap`, `fu_ap`, `fe_ap`, `ju_bl_max`, `km_bl`, `fu_bl`, `fe_bl`, `ci_max`, `km_ci`) are taken verbatim from Mays and Nair (2021, Table 1 and published `ALT-CAT/aCAT.m` code), and the healthy fasting blood Phe concentration (`c_phe_blood = 0.06 mM`) and standardized meal Phe load (`1.017 g = 6156.5 umol`) are taken from Charbonneau et al. (2021). When luminal Phe approaches zero, `beta` is clamped to `0` (`ifelse(jap > 1e-12, max(jbl / jap, 0), 0)`) to avoid `0/0` singularities in the absence of an explicit plasma Phe state.
 - **Non-negativity guards in Michaelis-Menten terms**: `max(state, 0)` is applied inside the Michaelis-Menten rate denominators to prevent tiny numeric-solver undershoots near zero from producing negative concentrations.
 - **Author code repository and errata check**: The code repository cited in the article's Code Availability section (`https://github.com/V-DeVito/BCAT`) contained no committed files when checked on 2026-12-23, and the companion page (`https://www.vicenzodevito.com/signedsealeddelivered`) carried no additional equations or parameter tables. No published errata or corrigenda were found on CrossRef or the publisher article page as of 2026-12-23.

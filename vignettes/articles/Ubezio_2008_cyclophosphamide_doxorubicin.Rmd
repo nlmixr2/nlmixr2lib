@@ -87,15 +87,15 @@ natural-log volume.
 | Model equations (growth, kill, dying stages, resistance) | -- | Appendix 1 and 2; Figure 1 |
 | `lrbase_tumor` (V0) | log(182.83) cm^3 | Additional file 1, sheets 'data' and 'growth': start volume 182.83 cm^3 (measured 179.59) |
 | `ltd` (Td) | log(30) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (30, 150, 10000) |
-| `ltc` (Tc) | log(8) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (2, 5, 8) |
-| `gf` (GF) | 0.37, fixed | Additional file 1, sheet 'growth'; Methods: GF from %Ki67+ |
+| `lt_cell_cycle` (Tc) | log(8) day, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (2, 5, 8) |
+| `growth_fraction` (GF) | 0.37, fixed | Additional file 1, sheet 'growth'; Methods: GF from %Ki67+ |
 | `kqp` (gamma) | 0, fixed | Additional file 1, sheet 'growth'; Appendix 2 grid (0, 0.01) |
 | `lsp` (Sp) | log(0.0717) | Additional file 1, sheet 'drugs' |
 | `lsq` (Sq) | log(0.833) | Additional file 1, sheet 'drugs' |
 | `lsp2`, `lsq2`, `tshift` | = Sp, = Sq, 60 day (inert) | Table 1 (Level III); Results and Figure 2C (shift after 20 or 60 days) |
 | `lfsen` (1 - IniR) | log(1 - 0.00812) | Additional file 1, sheet 'drugs': initial resistant fraction |
 | `rind` (Rind) | 0, fixed | Additional file 1, sheet 'drugs': induced resistance 0 |
-| `ldamageTransit` (k) | log(0.5145) per day | Additional file 1, sheet 'drugs': cell loss delay |
+| `ldamage_transit` (k) | log(0.5145) per day | Additional file 1, sheet 'drugs': cell loss delay |
 | `lkel` | log(100) per day, fixed | Not a paper parameter: kill-pulse decay rate |
 | `expSd` | 0.0787 | Additional file 1, sheet 'data': sigma; Methods: SD of the log-volume errors |
 | Dose days 0, 22, 43, 64, 85 | -- | Appendix 1; Additional file 1, sheet 'schedule' |
@@ -485,7 +485,7 @@ sim_l3 |>
   `tshift` use `Sp2` / `Sq2`.
 * **Growth fraction as a parameter.** The paper fixes GF to each patient's
   %Ki67+ at the start of treatment; the packaged model carries it as the
-  fixed parameter `gf` rather than as a covariate.
+  fixed parameter `growth_fraction` rather than as a covariate.
 * **No NCA.** The model has no drug concentrations; the validation above
   replaces the usual PKNCA section with checks against the authors'
   program output, its likelihood, the mechanistic identities of the kill

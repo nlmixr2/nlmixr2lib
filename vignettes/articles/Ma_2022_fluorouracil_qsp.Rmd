@@ -141,7 +141,7 @@ variability and every simulation below is deterministic.
 | TS-FdUMP complex, total TS, TS-dUMP, dUMP (Eqs 9-15) | `ts_fdump`, `dump`; `k95`, `k59`, `k09`, `kd_dump`, `g0_dump`, `kcat`, `k08`, `alpha_ts`, `kd_ts`, `ts0` | Eqs 9-15; Table 1 |
 | dNTP-pool imbalance and salvage (Eqs 17-19) | `nucp`, `salvage`; `k1_dntp` ... `k10_dntp`, `kb_dntp`, `ka_dntp`, `gamma_dntp` | Eqs 17-19; Table 1 |
 | DSB induction and drug-free baseline (Eqs 20-22) | `dsb`, `dsb_baseline`; `vmax_dntp`, `km_dntp`, `vmax_hr`, `km_hr`, `ki_hr`, `k0_dsb`, `gamma_dsb`, `td_dsb` | Eqs 20-22; Table 1; `km_dntp` from the deposited MCMC chain |
-| TGI (Eqs 23-28) | `cycling_cells`, `damaged_cells1`, `tumor_vol`; `td_tv`, `ic50`, `emax_damage`, `ec50_damage`, `lambda_g`, `pmax`, `lambda_d`, `gamma_tv` | Eqs 23-28; Table 4 (per model) |
+| TGI (Eqs 23-28) | `cycling_cells`, `damaged_cells1`, `tumor_vol`; `td_tv`, `ic50`, `emax_damage`, `ec50_damage`, `lambda_g`, `popmax`, `lambda_d`, `gamma_tv` | Eqs 23-28; Table 4 (per model) |
 | Initial dUMP 3.878 and DSB 42.755 pmol/mg / thousand breaks | `dump(0)`, `dsb(0)`, `dsb_baseline(0)` | first (0 h) literature data points, as coded in the deposit |
 | Initial tumour volume | `TUM_VOL` covariate | deposited code (`CollectDataIntoNestedStructure.m`) |
 | Residual SDs (sqrt of the reported variances) | `addSd`, `addSd_<endpoint>` | Table 1 and Table 4; PK and FU-RNA variances from the deposited MCMC chains |

@@ -73,10 +73,10 @@ In summary:
 | `v_<organ>` (brain, heart, kidney, liver, muscle, skin, adipose, other = carcass, gut) | 1.4, 0.33, 0.31, 1.8, 30, 3.3, 12.5, 15.5, 1.2 L | Suppl. 1A `V<org>` |
 | `qn_<organ>` (blood flow per kg tissue) | 0.56, 0.8, 4, 0.96, 0.038, 0.12, 0.028, 0.04, 0.83 L/min/kg | Suppl. 1A `Q<org> = <x>*V<org>` |
 | `lkp_<organ>` | log(4), log(5.1), log(13.7), log(4.3), log(3.5), log(2.3), log(30.3), log(1), log(9) | Suppl. 1A `KP<org>`; carcass "not available", set to 1 |
-| `v_spleen`, `qn_spleen`, `lkp_spleen` (pancreas + spleen) | 0.14 L, 0.9 L/min/kg, log(27.7) | Suppl. 1A `Vpas = (0.18+0.10)/2`, `Qpas = (0.6+1.2)/2*Vpas`, `KPpas = (24.1+31.3)/2` |
-| `cln_spleen_deep`, `vn_spleen`, `vn_spleen_deep` | 2.21 L/min/kg, 0.082, 22.3 L/kg | Suppl. 1A `CL12_pas`, `Vpas_1`, `Vpas_2` (Bjorkman p 388) |
-| `cln_liver_deep`, `cln_liver`, `vn_liver_deep` | 0.35, 0.095 L/min/kg, 8.7 L/kg | Suppl. 1A `CL12_hep`, `CL10_hep`, `Vhep_2` |
-| `cln_gut_deep`, `cln_gut_deep2`, `vn_gut_deep`, `vn_gut_deep2` | 0.89, 0.03 L/min/kg, 6.4, 3.26 L/kg | Suppl. 1A `CL12_gut`, `CL23_gut`, `Vgut_2`, `Vgut_3` |
+| `v_spleen`, `q_spleen_density`, `lpc_spleen` (pancreas + spleen) | 0.14 L, 0.9 L/min/kg, log(27.7) | Suppl. 1A `Vpas = (0.18+0.10)/2`, `Qpas = (0.6+1.2)/2*Vpas`, `KPpas = (24.1+31.3)/2` |
+| `cln_spleen_deep`, `fvol_spleen`, `fvol_spleen_deep` | 2.21 L/min/kg, 0.082, 22.3 L/kg | Suppl. 1A `CL12_pas`, `Vpas_1`, `Vpas_2` (Bjorkman p 388) |
+| `cln_liver_deep`, `cl_hepatic_density`, `fvol_liver_deep` | 0.35, 0.095 L/min/kg, 8.7 L/kg | Suppl. 1A `CL12_hep`, `CL10_hep`, `Vhep_2` |
+| `cln_gut_deep`, `cln_gut_deep2`, `fvol_gut_deep`, `vn_gut_deep2` | 0.89, 0.03 L/min/kg, 6.4, 3.26 L/kg | Suppl. 1A `CL12_gut`, `CL23_gut`, `Vgut_2`, `Vgut_3` |
 | ODE system of `Pan_2019_fentanyl_pbpk` | rows 1-16 of K | Suppl. 1B; `Model_parameter_values.m` state equations |
 | Dose into `venous` as `Dose / Vven` | `f(venous) <- 1 / v_venous` | Runfile `IC = [Dose/Vven; zeros(15,1)]` |
 | Observation `Cc <- arterial` | state 2 | Runfile `output = [2]` |

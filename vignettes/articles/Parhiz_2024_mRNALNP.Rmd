@@ -70,12 +70,12 @@ collects them in one place for review.
 | Venous blood mass balance | derivation | Supplement S1 "Pharmacokinetic Model / Venous Blood"; ADAPT 5 XP(1) |
 | Tissue vasculature mass balance | derivation | Supplement S1 "Lungs"/"Liver"/"Other Organs / Vasculature"; ADAPT 5 XP(3), XP(5), XP(7), XP(9), XP(11) |
 | Intracellular LNP / mRNA / luciferase ODEs | derivation | Supplement S1 "Other Organs / Internalized" and "Pharmacodynamic Model"; ADAPT 5 XP(4), XP(15), XP(20) for lung and analogues |
-| `cl_lu` (lung non-specific uptake CL) | 0.134 mL/h | Table 1, Bare LNPs column |
-| `cl_he` (heart non-specific uptake CL) | 0.0999 mL/h | Table 1, Bare LNPs column |
-| `cl_ki` (kidney non-specific uptake CL) | 0.428 mL/h | Table 1, Bare LNPs column |
-| `cl_sp` (spleen non-specific uptake CL) | 0.656 mL/h | Table 1, Bare LNPs column |
-| `cl_li` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
-| `cl_bl` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
+| `cl_lung` (lung non-specific uptake CL) | 0.134 mL/h | Table 1, Bare LNPs column |
+| `cl_heart` (heart non-specific uptake CL) | 0.0999 mL/h | Table 1, Bare LNPs column |
+| `cl_kidney` (kidney non-specific uptake CL) | 0.428 mL/h | Table 1, Bare LNPs column |
+| `cl_spleen` (spleen non-specific uptake CL) | 0.656 mL/h | Table 1, Bare LNPs column |
+| `cl_liver` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
+| `cl_blood` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
 | `klnp` (intracellular LNP degradation rate k_deg) | 1.00 1/h | Table 1, Bare LNPs column |
 | `slu` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
 | `she` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
@@ -107,7 +107,7 @@ collects them in one place for review.
 | Concentrations (`cv_bl`, `cv_lu`, ...) derived as amount / vascular volume | ug mRNA / mL |
 | Volumes | mL |
 | Blood flows | mL/h |
-| Clearances (`cl_lu`, ..., `cl_bl`) | mL/h |
+| Clearances (`cl_lung`, ..., `cl_blood`) | mL/h |
 | `klnp`, `krna`, `kluc`, `kliv` | 1/h |
 | `slu`, `she`, ..., `sli` | LU/mg protein per ug RNA / h |
 
@@ -116,7 +116,7 @@ Doses are supplied to the `blood` compartment in ug.
 # Mass-balance / flux check
 
 With LNP degradation switched off (`klnp -> 0`, `krna` decoupled from
-LNP, `cl_bl -> 0`), the PBPK system is closed: total LNP mass should
+LNP, `cl_blood -> 0`), the PBPK system is closed: total LNP mass should
 be conserved across blood, blood-cleared, and all tissue
 vascular / intracellular compartments. This catches structural ODE
 errors that would not be visible from a numerical-fit comparison.
@@ -151,7 +151,7 @@ knitr::kable(
 ```
 
 Mass is conserved across the simulation window when the irreversible
-loss terms (`klnp`, `cl_bl`) are zeroed, confirming that the
+loss terms (`klnp`, `cl_blood`) are zeroed, confirming that the
 convective vascular flows and the per-tissue redistribution terms are
 balanced in the implementation.
 

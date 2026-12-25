@@ -99,7 +99,7 @@ Cell-viability model (`Lisowski_2026_PB28_viability`), Table 1:
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `amin` (Amin, fixed) | 0 %        | Table 1 |
-| `lamax` (Amax)       | 109.25 %   | Table 1 |
+| `lviability_max` (Amax)       | 109.25 %   | Table 1 |
 | `lcc50` (CC50)       | 11.305 uM  | Table 1 |
 | `hill` (NA)          | 10.73      | Table 1 |
 | concentration-response | n/a      | Equation 13 |

@@ -54,16 +54,16 @@ The same information is available programmatically via
 | `lvc` (Vc) | log(1.05) L | Table 1a, Vc median |
 | `lk_central_csf` (K23) | log(0.05) 1/h | Table 1a, K23 median |
 | `lkel_csf` (K30) | log(0.24) 1/h | Table 1a, K30 median |
-| `lvcsf` (Vcsf) | log(3.46) L | Table 1a, Vcsf median |
+| `lv_csf` (Vcsf) | log(3.46) L | Table 1a, Vcsf median |
 | `etalka` | 0.200899 | Table 1a, Ka CV 47.17%: log(1 + CV^2) |
 | `etalcl` | 0.222984 | Table 1a, CL CV 49.98% |
 | `etalvc` | 0.156222 | Table 1a, Vc CV 41.12% |
 | `etalk_central_csf` | 0.752414 | Table 1a, K23 CV 105.93% |
 | `etalkel_csf` | 0.174987 | Table 1a, K30 CV 43.73% |
-| `etalvcsf` | 0.343124 | Table 1a, Vcsf CV 63.98% |
+| `etalv_csf` | 0.343124 | Table 1a, Vcsf CV 63.98% |
 | `addSd`, `propSd` (plasma) | 0.1 mg/L, 0.15 (fixed) | Supplemental Figure 2 legend, plasma C0 and C1 |
 | `addSd_Ccsf`, `propSd_Ccsf` (CSF) | 0.01 mg/L, 0.15 (fixed) | Supplemental Figure 2 legend, CSF C0 and C1 |
-| `Cc <- central / vc`, `Ccsf <- csf / vcsf` | mg/L | Supplemental Figure 2 legend (error model in mg/L) |
+| `Cc <- central / vc`, `Ccsf <- csf / v_csf` | mg/L | Supplemental Figure 2 legend (error model in mg/L) |
 
 # Typical-value checks
 

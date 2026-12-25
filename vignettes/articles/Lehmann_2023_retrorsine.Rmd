@@ -96,8 +96,8 @@ per gram of liver or in uM and are converted to whole-organ, nmol/L-consistent
 units inside `model()` (liver weight in g = total liver volume in L times 1000,
 density 1 g/mL):
 
-* clearances `CL [mL/min/g] -> [L/h]`: multiply by `vliv * 60`;
-* `Vmax [nmol/min/g] -> [nmol/h]`: multiply by `vliv * 60000`;
+* clearances `CL [mL/min/g] -> [L/h]`: multiply by `v_liver * 60`;
+* `Vmax [nmol/min/g] -> [nmol/h]`: multiply by `v_liver * 60000`;
 * `KM [uM] -> [nmol/L]`: multiply by 1000.
 
 # Structural validation: overall liver clearance (Eq. 2)
@@ -116,7 +116,7 @@ par_of <- function(mod) {
 }
 
 clliv_mlminkg <- function(p, bw_kg) {
-  # Convert per-g-liver inputs; vliv (L) * 1000 = liver weight (g).
+  # Convert per-g-liver inputs; v_liver (L) * 1000 = liver weight (g).
   wliv_g <- p$v_liver * 1000
   qliv_mlming <- p$q_liver * 1000 / 60 / wliv_g # L/h -> mL/min/g liver
   clmet <- p$vmaxliv / p$kmliv # nmol/min/g / (uM = nmol/mL) = mL/min/g

@@ -629,7 +629,7 @@ stopifnot(
 
 2. **User units come from the authors' driver script.** `cell` is defined as a
    molecule-like count and `mU` as mole/liter. These definitions are not in the
-   supplement. Both are needed to read the arginase-I rows (`k_sec_ArgI` in
+   supplement. Both are needed to read the arginase-I rows (`k_sec_argi` in
    mU*uL/cell/day, species `ArgI` in mU) as a secretion rate and a
    concentration.
 

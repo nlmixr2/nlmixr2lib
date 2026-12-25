@@ -83,7 +83,7 @@ entries; the full set is in
 | BSEP inhibition `Kibos` / `KiDES` | 12 / 8.5 uM | Suppl. II (Fattinger 2001) |
 | Bosentan partitions / `Rbos` | 0.05 / 0.11 / 0.14 / 0.21 over 0.6 | Suppl. II |
 | RO 47-8634 partitions / `RDES` | 0.06 / 0.15 / 0.18 / 0.30 over 0.55 | Suppl. II |
-| Bosentan `kabos`,`kbilebos`,`kbileDES`,`Fa` | 0.130 / 23.660 / 133.924 /h; 0.5 | Suppl. II (fitted; Weber 1999) |
+| Bosentan `kabos`,`kbilebos`,`kbile_des`,`Fa` | 0.130 / 23.660 / 133.924 /h; 0.5 | Suppl. II (fitted; Weber 1999) |
 | Metabolism `VmaxOHc`,`VmaxDESc`,`KmOH`,`KmDES` | 16.4 / 7.53 pmol/min/mg; 6.4 / 4.8 uM | Suppl. II (Sato 2018) |
 | Non-saturable `CLOHc` / `CLDESc`; `MPPGL` | 0.158 / 0.273 uL/min/mg; 32 mg/g | Suppl. II (Sato 2018; Barter 2007) |
 | Fasting plasma `CBfs`; gall-bladder content `Gdose` | 2.4 uM; 3020 umol | Suppl. II (Garcia-Canaveras 2012; Sips 2018) |

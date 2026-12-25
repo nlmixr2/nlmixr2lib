@@ -79,7 +79,7 @@ Mathematica framework. The same information is available programmatically via
 | `lkg` (growth rate kg) | 0.44 1/day | Table 4 |
 | `lkk` (kill rate kk) | 0.3 1/day | Table 4 |
 | `lv0_study1`, `lv0_study2`, `lv0_study3` (V0) | 26, 44, 22 mm^3 | Table 4 |
-| `lgammaRad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
+| `lgamma_rad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
 | `lalpha` (LQ alpha) | 0.06 1/Gy | Table 4 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `e_cmax_rs1_radkill`, `_rs2_`, `_rs3_` (a) | 0.65, 0.2, 0.14 mL/ug | Table 4 |

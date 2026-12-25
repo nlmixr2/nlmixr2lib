@@ -113,14 +113,14 @@ The per-parameter provenance is also recorded as in-file comments in
 | `e_study_ted10893_rbase` (`beta_M0,STUD_TED10893`) | -0.36 (RSE 25%) | Table 3; Figure S5G |
 | `lp` (`kg`) | 0.003 /day (RSE 12%) | Table 3 |
 | `e_nigg_p` (`beta_kg,IGGTYPE_nonIgG`) | 0.58 (RSE 33%) | Table 3 |
-| `lkkillmax` (`ks`) | 0.017 /day (RSE 11%) | Table 3 |
-| `e_nigg_kkillmax` (`beta_ks,IGGTYPE_nonIgG`) | 0.634 (RSE 29%) | Table 3 |
+| `lkkill` (`ks`) | 0.017 /day (RSE 11%) | Table 3 |
+| `e_nigg_kkill` (`beta_ks,IGGTYPE_nonIgG`) | 0.634 (RSE 29%) | Table 3 |
 | `llambda` (`R`) | 0.015 /day (RSE 12%) | Table 3 |
 | `e_cyto_high_risk_lambda` (`beta_R,CYTO_HighRisk`) | 1.23 (RSE 24%) | Table 3; Figure S5I |
 | `lec50` (`EC50`) | 0.516 umol/L (RSE 41%) | Table 3; Supplement IV `mlxtran` (`CiM` in umol/L) |
 | `lslope_dexamethasone` (`kDex`) | 9.35 L/umol (RSE 14%) | Table 3 |
 | `lslope_pomalidomide` (`kPom`) | 5.52 L/umol (RSE 23%) | Table 3 |
-| `etalrbase`, `etalp`, `etalkkillmax`, `etallambda`, `etalec50` | omega 0.4, 1.11, 0.92, 1.12, 2.77 | Table 3 (Monolix log-scale SDs; variance = omega^2) |
+| `etalrbase`, `etalp`, `etalkkill`, `etallambda`, `etalec50` | omega 0.4, 1.11, 0.92, 1.12, 2.77 | Table 3 (Monolix log-scale SDs; variance = omega^2) |
 | `addSd`, `propSd` | 0.46 g/L, 0.08 | Table 3 |
 | `lgamma_pfs` (`alpha`) | 1.86 (RSE 10%) | Table 3 |
 | `llambda_pfs` (`lambda`) | 293.3 days (RSE 27%) | Table 3 |

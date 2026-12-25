@@ -83,7 +83,7 @@ Supplemental Materials.
 |----------------------|-------|-----------------|
 | `logp` (erlotinib / afatinib / osimertinib) | 3.3 / 3.6 / 3.2 | Table 3, compound-specific parameters |
 | `pka` | 5.5 / 8.2 / 9.0 | Table 3 |
-| `bp` (blood:plasma) | 0.95 / 1.27 / 0.79 | Table 3 |
+| `bpr` (blood:plasma) | 0.95 / 1.27 / 0.79 | Table 3 |
 | `kd` (wild-type EGFR, nM) | 2164 / 2 / 155 | Table 3 |
 | `fu` | 0.088 / 0.095 / 0.017 | Table 3 |
 | `hct` | 0.45 | Table 3 footnote 4 |

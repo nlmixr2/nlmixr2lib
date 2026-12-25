@@ -75,7 +75,7 @@ The same information is available programmatically via
 | `alt` | Eq. 4 | Eq. 4; supplementary Monolix code (`ALT = An*(...)`) |
 | `ldelta` | log(3.04e-2 1/day) | Table 2 |
 | `lrbase` (V0) | log(10^5.93 IU/mL) | Table 2 |
-| `lc` | fixed log(0.24 1/day) | Methods |
+| `lkel_virus` | fixed log(0.24 1/day) | Methods |
 | `lp` | fixed log(10 IU/cell/day) | Methods |
 | `beta` | 1e-7 mL/(IU*day), cancels | Methods (see Assumptions) |
 | `lkout_alt` (ca) | log(1.56 1/day) | Table 2 |

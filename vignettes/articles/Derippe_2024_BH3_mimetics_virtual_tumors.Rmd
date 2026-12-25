@@ -624,9 +624,9 @@ prints `Cl (L/h, RSE %)` alongside `V (L/kg)`. Clearance must be L/h/kg for
 **3. BAX/BAK turnover rate.** The Supplement prose says every BAX/BAK-containing
 compartment degrades with a "half-life = 22 h", which implies 0.0315 1/h. The
 deposited code -- which is what generated every published result -- uses
-`kelimBAXBAK = 0.014` 1/h, a half-life of 49.5 h. The extracted model follows
+`kelim_baxbak = 0.014` 1/h, a half-life of 49.5 h. The extracted model follows
 the code. Users wanting the prose value can override
-`kelimBAXBAK = log(2) / 22`.
+`kelim_baxbak = log(2) / 22`.
 
 **4. A-1210477 top concentration.** The Methods state A-1210477 was tested at
 "0, 5, 10, or 20 uM". Both the deposited assay dataset
@@ -645,7 +645,7 @@ free BCL-XL and activated BAK. Because this is the code that produced every
 published figure and every deposited cell-fate record -- which the extracted
 model reproduces exactly, see the celltheque check above -- the equation is
 retained verbatim rather than silently corrected. The structurally intended form
-would be `d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - Bclxl_BAKa * kelimBAXBAK * switchE`.
+would be `d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - Bclxl_BAKa * kelim_baxbak * switche`.
 
 **6. Mixed concentration units in the drug-effect term.** The deposited model
 computes both `Veneto_plasma` (mg/L) and `Veneto_plasma_microMolai` (uM) but
@@ -654,7 +654,7 @@ feeds the **mg/L** value into `Veneto_tumor`, which is then multiplied by
 868.44/1000 = 0.868. In practice this is absorbed by the plasma-to-tumor
 conversion factor, which the authors themselves describe as carrying "very high
 uncertainty" (they assume 0.3). Retained as deposited; noted so a downstream
-user does not treat `ratioTumor` as a purely physiological quantity. The
+user does not treat `ratio_tumor` as a purely physiological quantity. The
 in-vitro exposures (`Bcl2_I0` etc.) are unaffected -- they are in uM
 throughout.
 
@@ -672,10 +672,10 @@ throughout.
   These are carried as a single shared pair (`kforward_olig` / `kbackward_olig`).
   Likewise the per-partner dissociation constants, which are identical across
   every partner of a given antiapoptotic protein, are carried as
-  `kbackward_Bcl2` / `_Bclxl` / `_Mcl1`, and the six identical activator-effector
+  `kbackward_bcl2` / `_Bclxl` / `_Mcl1`, and the six identical activator-effector
   constants as `kforward_act` / `kbackward_act` / `k_activation`. No numeric
   value is changed by this consolidation.
-- **`ratioTumor` default.** Shipped as 1 (the deposited in-vitro default). The
+- **`ratio_tumor` default.** Shipped as 1 (the deposited in-vitro default). The
   in-vivo simulations in the paper set it to 0.3.
 - **Mouse PK covariate coefficients** are back-calculated as ratios
   (3.54/6.54, 3.56/6.54, 1.65/0.856) because the Supplement prints the resulting

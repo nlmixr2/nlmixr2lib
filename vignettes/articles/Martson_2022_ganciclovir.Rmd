@@ -61,11 +61,11 @@ distribution; the median from the same table is given alongside it.
 | `logitfdepot` | `qlogis(0.419)` | Table 3, F mean 0.419 (median 0.356) |
 | `lka` | `log(1.169)` 1/h | Table 3, Ka mean 1.169 (median 0.201) |
 | `lvc` | `log(24.272)` L | Table 3, V mean 24.272 (median 23.722) |
-| `lcl_nonren` | `log(1.349)` L/h | Table 3, CL0 mean 1.349 (median 0.786) |
+| `lcl_nonrenal` | `log(1.349)` L/h | Table 3, CL0 mean 1.349 (median 0.786) |
 | `e_crcl_cl_renal` | 0.060 L/h per mL/min/1.73 m^2 | Table 3, CL1 mean 0.060 (median 0.066) |
 | `lk12` | `log(6.461)` 1/h | Table 3, KCP mean 6.461 (median 7.003) |
 | `lk21` | `log(7.003)` 1/h | Table 3, KPC mean 7.003 (median 5.701) |
-| `lkmax` | `log(0.01)` 1/h | Table 4, Kkmax mean 0.01 (median 0.01) |
+| `lkkill` | `log(0.01)` 1/h | Table 4, Kkmax mean 0.01 (median 0.01) |
 | `hill` | 2.56 | Table 4, Hk mean 2.56 (median 1.74) |
 | `lrbase_virus` | `log(50086.37)` copies/mL | Table 4, IC mean 50 086.37 (median 756.05) |
 | `lec50` | `log(13.86)` mg/L | Table 4, EC50 mean 13.86 (median 16.76) |

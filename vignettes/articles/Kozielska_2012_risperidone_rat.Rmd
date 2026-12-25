@@ -62,17 +62,17 @@ The same information is available programmatically via
 | `lvc_9oh`, `lcl_9oh`, `lvp_9oh`, `lq_9oh` (PALI) | 1.27 L/kg, 1.06 L/h/kg, 0.251 L/kg, 0.269 L/h/kg | Table II |
 | IIV on FIP, KaSC-RIS, KaSC-PALI, DRSC-RIS, CLRIS, CLPALI | 80.6, 46.4, 34.4, 91.2, 30.5, 16.2 %CV | Table II |
 | `expSd`, `expSd_9oh` (plasma RIS, PALI) | 0.233, 0.186 | Table II |
-| `lcl_bev` (CLbev, shared) | 2.13 L/h/kg | Table III |
+| `lcl_bbb_passive` (CLbev, shared) | 2.13 L/h/kg | Table III |
 | `lcl_efflux`, `lcl_efflux_9oh` | 9.97, 47.0 L/h/kg | Table III |
 | `lkd_d2`, `lkoff_d2`, `lbmax_d2` | 0.463 nM, 0.671 1/h, 245 nM | Table III |
 | `lkd_5ht2a`, `lkoff_5ht2a`, `lbmax_5ht2a` | 0.219 nM, 0.525 1/h, 46.5 nM | Table III |
 | `kon_d2`, `kon_5ht2a` (derived, koff / Kd) | 1.45, 2.40 1/nM/h | Table III footnote b |
 | `expSd_Cbrain`, `expSd_Cbrain_9oh` | 0.362, 0.424 | Table III |
 | `addSd_D2RO`, `addSd_RO_5HT2A` | 17.7, 18.2 percentage points | Table III |
-| `lvbv`, `lvbev`, `lvstr` (fixed) | 0.00024, 0.00656, 0.0002 L/kg | Methods, PK-PD Modeling |
+| `lv_brain_vascular`, `lv_brain_extravascular`, `lvstr` (fixed) | 0.00024, 0.00656, 0.0002 L/kg | Methods, PK-PD Modeling |
 | `lvcor` (fixed) | 0.0035 L/kg | Methods, PK-PD Modeling |
-| `lcl_bv` (fixed, cerebral blood flow) | 0.312 L/h/kg | Methods, PK-PD Modeling |
-| `lcl_str` (fixed) | 500 L/h/kg | Methods, PK-PD Modeling |
+| `lcl_plasma_brain_vascular` (fixed, cerebral blood flow) | 0.312 L/h/kg | Methods, PK-PD Modeling |
+| `lcl_brain_extravascular_striatum` (fixed) | 500 L/h/kg | Methods, PK-PD Modeling |
 | `lcl_cor` (fixed) | 500 L/h/kg | Assumed equal to CLstr (see Assumptions) |
 | `fu_plasma`, `fu_brain`, `fu_plasma_9oh`, `fu_brain_9oh` (fixed) | 0.0798, 0.0699, 0.129, 0.0755 | Methods, PK-PD Modeling |
 | Plasma ODEs (depot, central, peripheral, both drugs) | -- | Appendix, plasma equations; Fig. 1 |

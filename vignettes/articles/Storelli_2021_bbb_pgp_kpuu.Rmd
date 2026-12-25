@@ -108,12 +108,12 @@ its `ini()` entry.
 | Parameter | Verapamil | N-desmethyl loperamide | Metoclopramide | Source |
 |-----------|-----------|------------------------|----------------|--------|
 | `fu_p` (plasma fu) | 0.12 | 0.15 | 0.22 | Table S1 |
-| `bp` (B:P) | 0.65 | 0.86 | 1.00 | Table S1 |
+| `bpr` (B:P) | 0.65 | 0.86 | 1.00 | Table S1 |
 | `fu_m` (membrane fu) | 0.0005 | 0.0004 | 1 | Table S1 / Table 2 |
 | `fu_c` (cell fu) | 0.033 | 0.029 | 0.17 | Table S1 |
 | `fu_brain` (brain fu) | 0.053 | 0.008 | 0.086 | Table S1 |
 | `cli` = `clo` (CLi, mL/min) | 179 | 287 | 279 | Table 2 |
-| `clpgp` (CLP-gp, mL/min) | 1014 | 18503 | 189 | Table 2 |
+| `cl_pgp` (CLP-gp, mL/min) | 1014 | 18503 | 189 | Table 2 |
 | `v_bmec` (mL) | 7 | 7 | 7 | Table S1 |
 | `v_brain` (mL) | 1400 | 1400 | 1400 | Table S1 |
 | ODEs (4 states) | in vivo 5C model, Figure 1b | | | Supplementary differential equations |

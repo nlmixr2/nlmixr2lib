@@ -57,15 +57,15 @@ The same information is available programmatically via
 | `lcl` (CL) | log(4.28) L/h at CRCL 104 mL/min | Table II 'theta CL'; Results equation for CL |
 | `e_crcl_cl` | 0.762 | Table II 'theta CLCR'; Results equation `(CLCR/104)^0.762` |
 | `lvc` (V1) | log(61.4) L | Table II 'theta V1' |
-| `lclin_synovial` (PS1) | log(0.0064) L/h | Table II 'theta PS1' |
-| `lclef_synovial` (PS2) | log(0.0067) L/h at age 68 | Table II 'theta PS2' |
-| `e_age_clef_synovial` | -0.204 | Table II 'Theta age'; Results equation `(AGE/68)^-0.204` |
+| `lps_synovial_influx` (PS1) | log(0.0064) L/h | Table II 'theta PS1' |
+| `lps_synovial_efflux` (PS2) | log(0.0067) L/h at age 68 | Table II 'theta PS2' |
+| `e_age_ps_synovial_efflux` | -0.204 | Table II 'Theta age'; Results equation `(AGE/68)^-0.204` |
 | `lq_joint_tissue` (PS3) | log(0.161) L/h | Table II 'theta PS3' |
 | `lv_synovial` (V2) | log(0.02) L, fixed | Table II 'theta V2' (fixed); Methods |
 | `lv_joint_tissue` (V3) | log(0.076) L | Table II 'theta V3' |
 | `etalcl` | 0.033998 (18.6% CV) | Table II 'omega CL'; `log(1 + CV^2)` |
-| `etalclin_synovial` | 0.020806 (14.5% CV) | Table II 'omega PS1' |
-| `etalclef_synovial` | 0.014774 (12.2% CV) | Table II 'omega PS2' |
+| `etalps_synovial_influx` | 0.020806 (14.5% CV) | Table II 'omega PS1' |
+| `etalps_synovial_efflux` | 0.014774 (12.2% CV) | Table II 'omega PS2' |
 | `propSd` | 0.195 | Table II 'eps Prop1' (plasma) |
 | `propSd_Csynovial` | 0.193 | Table II 'eps Prop2' (synovial fluid) |
 | `d/dt(central)` | n/a | Methods Eq. 1 |

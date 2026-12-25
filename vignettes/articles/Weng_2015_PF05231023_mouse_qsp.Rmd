@@ -93,7 +93,7 @@ collected here.
 | `lka` | ln(2)/48 1/h | Methods, "half-life of 48 hours" |
 | `thalf_ct`, `thalf_nt` | 1.7 h, 26.2 h | Methods, "DIO mouse-measured half-lives" |
 | `lvc` | 2.4 mL | Methods, "central compartment with volume 2.4 ml" |
-| `lvadipose` | 0.8 mL | Methods, "volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)" |
+| `lv_adipose_extracellular` | 0.8 mL | Methods, "volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)" |
 | `lq` | 0.0167 mL/h | Methods, "A first-order transport rate of 0.0167 ml/hr was symmetrically applied" |
 | `lkp_adipose` | log(1) | Not printed; implied by "symmetrically applied" (see Assumptions) |
 | `mw` | 192000 g/mol | Not printed; Fig 5a |

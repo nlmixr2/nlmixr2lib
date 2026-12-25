@@ -590,7 +590,7 @@ equation A3 states that identity directly. With `mu = 0.048` the untreated
 immunocompetent growth rate would be 0.0261 rather than the literature-derived
 0.0209. This is gated by an assertion in the "Untreated growth" section above.
 A reader wanting Table 5 as printed can override with
-`rxode2::rxSolve(mod, ..., params = c(lkgrowth = log(0.048)))`.
+`rxode2::rxSolve(mod, ..., params = c(lkgrow = log(0.048)))`.
 
 Note also that supplement equation A2 does not reproduce its own stated result:
 `0.0209 * 0.295 / 0.1355 = 0.0455`, not the 0.0428 the supplement reports. The

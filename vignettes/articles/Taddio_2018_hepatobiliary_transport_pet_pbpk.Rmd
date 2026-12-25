@@ -130,15 +130,15 @@ They are collected here for review.
 | `kbr1`, `kr1b`, `kr1r2`, `kr2r1`, `kr1u` | Supplementary Table 1, columns `kBR1`, `kR1B`, `kR1R2`, `kR2R1`, `kR1U` |
 | `kbt`, `kt1b`, `kt2b` | Supplementary Table 1, columns `kBT`, `kT1B`, `kT2B` |
 | `fbt1` | Supplementary Table 1 column `1-fBT1`, complemented (the table reports the slow-pool fraction) |
-| `vtissue_bw` | Supplementary Table 1 column `VTissue/BW`; estimated during fitting (Methods 2.2) |
-| `vplasma_bw` = 0.03276 mL/g | Supplementary Table 1 footer; Methods 2.3, `VBlood * (1 - hematocrit)` |
-| `vliver_bw` = 0.065 mL/g, `vkidney_bw` = 0.0164 mL/g | Methods 2.2 (Davies and Morris) |
-| `vblood_bw` = 0.0585 mL/g, `hct` = 0.44 | Methods 2.2 |
-| `qh` = 1000 uL/min, `qr` = 730 uL/min, `gfr` = 160 uL/min | Supplementary Table 1 footer; Methods 2.3; Results 3.2 |
+| `fvol_tissue` | Supplementary Table 1 column `VTissue/BW`; estimated during fitting (Methods 2.2) |
+| `fvol_plasma` = 0.03276 mL/g | Supplementary Table 1 footer; Methods 2.3, `VBlood * (1 - hematocrit)` |
+| `fvol_liver` = 0.065 mL/g, `fvol_kidney` = 0.0164 mL/g | Methods 2.2 (Davies and Morris) |
+| `fvol_blood` = 0.0585 mL/g, `hct` = 0.44 | Methods 2.2 |
+| `q_liver` = 1000 uL/min, `q_kidney` = 730 uL/min, `gfr` = 160 uL/min | Supplementary Table 1 footer; Methods 2.3; Results 3.2 |
 | `clh` (equation 2) | Methods 2.3, equation 2 |
 | `clr` (equation 3) | Methods 2.3, equation 3 |
 | `dtissue` (equation 4) | Methods 2.3, equation 4 |
-| `eh` = `clh / qh` | Methods 2.3, "The extraction ratio EH for liver was estimated as ratio between CLH and QP,H" |
+| `eh` = `clh / q_liver` | Methods 2.3, "The extraction ratio EH for liver was estimated as ratio between CLH and QP,H" |
 | Body weight and injected activity per scan | Supplementary Table 1 column `BW`; A(0) annotations printed inside the Figure 6 and Figure 7 panels |
 | Infusion duration T = 0.15 min | Supplementary Table 1 column `T` |
 
@@ -219,7 +219,7 @@ row-to-panel mapping used throughout this vignette.
 
 # Simulation
 
-The mass-transfer rate constants and `vtissue_bw` are supplied as per-subject
+The mass-transfer rate constants and `fvol_tissue` are supplied as per-subject
 columns, so a single `rxSolve()` call reproduces all eleven scans. `T = 0.15`
 min is the infusion duration the fits used, entered as `rate = amt / 0.15`.
 
@@ -733,7 +733,7 @@ knitr::kable(
 The starred rows are expected and are discussed by the authors themselves.
 
 * **Cmax and the early curve.** The compartment model places the whole injected
-  activity in the physiological plasma volume, `vplasma_bw * BW` = 0.55 to
+  activity in the physiological plasma volume, `fvol_plasma * BW` = 0.55 to
   0.83 mL, whereas the biexponential's fitted initial volume `V1` is 1.2 to
   4.2 mL - up to five-fold larger. Section 3.2 attributes exactly this to the
   measurement: "`CPlasma(t)` may be underestimated and `V1` and `Vz` accordingly

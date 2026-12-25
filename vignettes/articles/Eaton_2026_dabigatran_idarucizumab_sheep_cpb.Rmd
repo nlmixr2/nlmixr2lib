@@ -83,7 +83,7 @@ table collects them in one place for review.
 | `lvp` | V2 11.4 L/70 kg | Eaton 2026 Table 1; supplement `POP_V2` |
 | `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 | Eaton 2026 Methods Eq. 1; supplement `FSZCL`, `FSZV` |
 | `e_cpbon_vp` | FV2 2.25 | Eaton 2026 Table 1; supplement `F_V2` |
-| `vcircuit` | 0.45 L FIX | Eaton 2026 Methods; supplement `POP_V3` FIX |
+| `v_circuit` | 0.45 L FIX | Eaton 2026 Methods; supplement `POP_V3` FIX |
 | `fcircuit` | 1 FIX | supplement `POP_Q3` FIX (`Q3 = POP_Q3*FLOW`) |
 | `le0` | E0 0.584 min | Eaton 2026 Table 2 |
 | `lemax` | Emax 180 min FIX | Eaton 2026 Table 2; supplement `EMAX` FIX |
@@ -614,7 +614,7 @@ numerical noise.
   volume `POP_V3 = 0.45 L FIX` (used directly) and an exchange `Q3 = POP_Q3 * FLOW`
   with `POP_Q3 = 1 FIX`. These are encoded as the canonical circuit factor
   `fcircuit = 1` on the flow (`qcircuit = fcircuit * Q_CPB`) and a fixed
-  `vcircuit = 0.45` L on the volume -- two separate fixed constants, because
+  `v_circuit = 0.45` L on the volume -- two separate fixed constants, because
   Eaton scales circuit volume and flow independently, unlike the single
   `fcircuit` of `Gebreyesus_2024_cefazolin`.
 - **Correlated PK IIV.** The `$OMEGA BLOCK(4)` across CL, V1, Q and V2 is encoded

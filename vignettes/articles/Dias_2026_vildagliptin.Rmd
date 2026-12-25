@@ -90,17 +90,17 @@ The human model was not fit to any human data. It describes a typical
 | `lvc` | log(1.11) L/kg | Table 1, V1 |
 | `lq`, `lq_diabetic` | log(0.338), log(2.61) L/h/kg | Table 1, Q1,healthy and Q1,diabetic |
 | `lvp` | log(1.85) L/kg | Table 1, V2 |
-| `lclin_muscle`, `lclef_muscle` | log(2.09), log(14.3) L/h/kg | Table 1, Qin,muscle and Qout,muscle |
+| `lcl_muscle_influx`, `lcl_muscle_efflux` | log(2.09), log(14.3) L/h/kg | Table 1, Qin,muscle and Qout,muscle |
 | `lv_muscle` | log(2.55) L/kg | Table 1, V3 |
-| `lclin_liver` | log(2.5) L/h/kg | Table 1, Qin,liver |
-| `lclef_liver`, `lclef_liver_diabetic` | log(218), log(19.7) L/h/kg | Table 1, Qout,liver,healthy and Qout,liver,diabetic |
+| `lcl_liver_influx` | log(2.5) L/h/kg | Table 1, Qin,liver |
+| `lcl_liver_efflux`, `lcl_liver_efflux_diabetic` | log(218), log(19.7) L/h/kg | Table 1, Qout,liver,healthy and Qout,liver,diabetic |
 | `lv_liver` | log(0.856) L/kg | Table 1, V4 |
 | `fu` | 0.91 (fixed) | Methods 'Model Building' |
-| `etalcl`, `etalq`, `etalv_muscle`, `etalclef_liver`, `etalv_liver` | 0.192^2, 0.654^2, 0.766^2, 0.720^2, 1.814^2 | Table 1, IIV column; footnote: CV% = omega x 100 |
+| `etalcl`, `etalq`, `etalv_muscle`, `etalcl_liver_efflux`, `etalv_liver` | 0.192^2, 0.654^2, 0.766^2, 0.720^2, 1.814^2 | Table 1, IIV column; footnote: CV% = omega x 100 |
 | `expSd`, `expSd_Cmuscle`, `expSd_Cliver` | 0.213, 0.217, 0.159 | Table 1, residual error rows |
 | Human scaling | per-kg value x 0.35 x (WT/0.35)^b | Equation 2; b from Methods 'Allometry'; weights from Table S2 (see below) |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Allometry' |
-| Human `lq`, `lclef_liver` | diabetic values 2.61, 19.7 L/h/kg | Table S2 ('PK parameters for diabetic patients') |
+| Human `lq`, `lcl_liver_efflux` | diabetic values 2.61, 19.7 L/h/kg | Table S2 ('PK parameters for diabetic patients') |
 | `lktr`, `lka` | log(1.26), log(1.05) 1/h (fixed) | Methods 'Allometry' (Ka1, Ka2 of Landersdorfer 2012) |
 | `lfdepot` | log(0.772) (fixed) | Methods 'Allometry' (Fabs) |
 | `limax` | log(100) % (fixed) | Not printed; Figure 5 |

@@ -64,7 +64,7 @@ they are collected here for review.
 | `lrbase_virus` (V0 at inoculation) | `10^7.9` GE/mL | Table 3, Vf(0) = 7.9 log10 GE/mL (SE 0.10) |
 | `lkon` (binding on-rate) | `0.05` 1/h | Table 3, kon = 0.05 1/h (SE 0.01) |
 | `lkoff` (dissociation off-rate) | `0.11` 1/h | Table 3, koff = 0.11 1/h (SE 0.02) |
-| `lc` (free-virus clearance) | `1.18` 1/h | Table 3, c = 1.18 1/h (SE 0.11); t1/2 = 35 min |
+| `lkel_virus` (free-virus clearance) | `1.18` 1/h | Table 3, c = 1.18 1/h (SE 0.11); t1/2 = 35 min |
 | `lkl` (loss after binding, hNTCP) | `0.07` 1/h | Table 3, kl = 0.07 1/h (SE 0.04); kl = 0 for NRG |
 | IIV omega (Vf0, kon, koff, c, kl) | 0.06, 0.99, 0.23, 0.44, 0.07 | Table 3, "Inter-individual variability" column |
 | Residual error SD | not reported | Supplementary Methods (additive on log10; estimate not tabulated) |

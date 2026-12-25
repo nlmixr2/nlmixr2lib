@@ -80,7 +80,7 @@ readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
 | `lk` | 0.13 /day | Supplement p4 |
 | `beta` | 2.0 (fixed) | Supplement p4 |
 | `e_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
-| `lkeff` | 0.030 /day | Supplement p4 |
+| `lke0` | 0.030 /day | Supplement p4 |
 | `vmax_bcva` | 0.53 | Supplement p4 |
 | `gamma` | 0.65 | Supplement p4 |
 | `e_score_bcva_vmax` (theta2) | -0.57 | Supplement p4 |

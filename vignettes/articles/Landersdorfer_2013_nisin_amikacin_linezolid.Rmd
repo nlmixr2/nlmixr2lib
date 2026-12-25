@@ -47,8 +47,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
-| `log10cfu0` (initial inoculum) | 7.89 log10 CFU/mL | Table 1 |
-| `log10cfumax` (carrying capacity) | 9.23 log10 CFU/mL | Table 1 |
+| `log10_cfu0` (initial inoculum) | 7.89 log10 CFU/mL | Table 1 |
+| `log10_cfumax` (carrying capacity) | 9.23 log10 CFU/mL | Table 1 |
 | `lk21` (replication rate, fixed) | 50 /h | Table 1 footnote |
 | `mgt_base` (MGT of Nis-{S,I}/Ami-S) | 57.3 min | Table 1 |
 | `fk12_rs_sr` (growth-rate factor, Nis-R/Ami-S and Nis-S/Ami-R; fixed to 0) | 0 | Table 1 footnote a |
@@ -65,8 +65,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
-| `log10cfu0` | 7.88 log10 CFU/mL | Table 1 |
-| `log10cfumax` | 9.38 log10 CFU/mL | Table 1 |
+| `log10_cfu0` | 7.88 log10 CFU/mL | Table 1 |
+| `log10_cfumax` | 9.38 log10 CFU/mL | Table 1 |
 | `lk21` (fixed) | 50 /h | Table 1 footnote |
 | `mgt_base` (MGT of Nis-{S,I}/Lin-S) | 83.9 min | Table 1 |
 | `fk12_r` (growth-rate factor, Nis-R/Lin-I) | 0.144 | Table 1 |

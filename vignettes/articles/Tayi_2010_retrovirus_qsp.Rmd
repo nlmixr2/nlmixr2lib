@@ -97,8 +97,8 @@ table below collects the complete parameter and equation provenance.
 | `lmu` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `ldiam_v` ($d_{\text{v}}$, fixed) | `fixed(log(1.15e-5))` | cm | Results p. 201 (TEM mean diameter 115 nm) |
 | `ldiff_v` ($D_{\text{v}}$, fixed) | `fixed(log(1.98e-4))` | cm^2/h | Results p. 201 (Stokes-Einstein Eq. 20 at 310 K) |
-| `rho_v` ($\rho_{\text{v}}$, fixed) | `fixed(1.16)` | g/cm^3 | Results p. 201 (Fassati and Goff 1999) |
-| `rho_m` ($\rho_{\text{m}}$, fixed) | `fixed(1.01)` | g/cm^3 | Results p. 201 |
+| `density_vector` ($\rho_{\text{v}}$, fixed) | `fixed(1.16)` | g/cm^3 | Results p. 201 (Fassati and Goff 1999) |
+| `density_medium` ($\rho_{\text{m}}$, fixed) | `fixed(1.01)` | g/cm^3 | Results p. 201 |
 | `visc_m` ($\eta$, fixed) | `fixed(25.6)` | g/(cm*h) | Results p. 201 |
 | `ct_max` ($C_{\text{t,max}}$, fixed) | `fixed(4.4e5)` | cells/cm^2 | Results p. 203 (confluent 17 um K562 monolayer at $1g$) |
 | `g_force` ($g'/g$, fixed) | `fixed(1)` | unitless | Methods p. 200; Results p. 203 ($1g$ default; $2000g$ centrifugation) |

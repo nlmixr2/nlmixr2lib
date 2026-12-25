@@ -85,7 +85,7 @@ column "Final estimate".
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | Three-compartment structure, zero-order IV input, first-order elimination | n/a | Results "(i) Development of the structural population PK model"; Abstract; Discussion |
-| `lcl_nonren` (non-renal CL) | 0.491 L/h | Table 2, "Nonrenal CL (liters/h)" |
+| `lcl_nonrenal` (non-renal CL) | 0.491 L/h | Table 2, "Nonrenal CL (liters/h)" |
 | `lcl_renal_max` (asymptotic renal CL) | 4.80 L/h | Table 2, "CLR maximum (liters/h)" |
 | `lcrcl50` | 45.3 mL/min/1.73 m^2 | Table 2, "Baseline CLCR50 (ml/min/1.73 m2)" |
 | `lhill` | 2.49 | Table 2, "Hill coefficient" |
@@ -116,7 +116,7 @@ column "Final estimate".
 | `etalq`, `etalq2`, `etalvp2` | 0.0661 / 0.0350 / 0.170 | Table 2, omega-squared rows |
 | `etaiov_cl_1` .. `_4` | 0.00129 | Table 2, "IOV on CL"; four occasions per Results "(ii) Covariate analysis" |
 | `addSd` | sqrt(0.0000414) = 0.006434 mg/L | Table 2, residual variability "Additive component" |
-| `propSdPhase1` / `2` / `3` | sqrt(0.0297 / 0.168 / 0.0846) | Table 2, "CCV component for phase 1/2/3 studies" |
+| `propSd_phase1` / `2` / `3` | sqrt(0.0297 / 0.168 / 0.0846) | Table 2, "CCV component for phase 1/2/3 studies" |
 | Cockcroft-Gault CL_CR, BSA-normalised by Du Bois | n/a | Materials and Methods "Subject characteristics" |
 | Typical CL = 4.57 L/h, CL_R = 4.08 L/h at BW 75 kg, BSA 1.73 m^2, CL_CR 90 | n/a | Results "(iv) Final population PK model", paragraph 2 (used as the validation target below) |
 | Per-study secondary PK parameters (Table 3) | see NCA table | Table 3 |

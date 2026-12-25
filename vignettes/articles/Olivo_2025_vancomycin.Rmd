@@ -72,10 +72,10 @@ Every structural equation and every `ini()` value, with where it comes from.
 | Sigmoidal Emax kill term | Materials and methods 2.2, Eq. (3) |
 | EC50 proportional to MIC | Results 3.3, Eq. (4) |
 | `lkgrow`, `lkdeath`, `nmax`, `lkda` | Table 4 |
-| `lemax`, `lec50Ref`, `hill` | Table 4 |
+| `lemax`, `lec50_ref`, `hill` | Table 4 |
 | `lkon`, `slopeAr` | Table 4 |
 | `addSd` | Table 4, "Proportional error" row (see Errata) |
-| `micRef`, `mic` | Results 3.3 (MIC 2 mg/L; 4 and 8 mg/L simulated) |
+| `mic_ref`, `mic` | Results 3.3 (MIC 2 mg/L; 4 and 8 mg/L simulated) |
 | `bact0` | Figure 3, digitised (see Errata) |
 
 ```{r partable}
@@ -97,7 +97,7 @@ every term of Eq. S1 and S2 must reduce to `log10 CFU/mL per h`.
 |---|---|
 | `gro`, `pers`, `nmax`, `bact0` | log10 CFU/mL |
 | `kgrow`, `kdeath`, `kda`, `kad`, `emax`, `effect` | 1/h |
-| `ec50`, `ec500`, `CONC_VANCOMYCIN_MGL`, `mic`, `micRef` | mg/L |
+| `ec50`, `ec500`, `CONC_VANCOMYCIN_MGL`, `mic`, `mic_ref` | mg/L |
 | `aroff`, `aron`, `areff`, `hill`, `slopeAr` | dimensionless |
 | `kon` | L/(mg*h) |
 | `addSd` | log10 CFU/mL |

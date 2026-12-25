@@ -48,8 +48,8 @@ The same information is available programmatically via
 | `lcl` (CL at BSA 0.98 m^2) | 3.29 L/h | Table 2 |
 | CL covariate model `CL = theta1 * (BSA / 0.98)` | -- | Results text ('TVCL = theta1 * (BSA/0.98)') |
 | `lvc` (Vc) | 10.5 L | Table 2 |
-| `lvcsf` (VCSF) | 0.09 L, fixed | Table 2; Methods (90 mL, 3 mL/kg children / 2 mL/kg adolescents) |
-| `lqcsf` (Q, central -> CSF) | 0.0327 L/h | Table 2 |
+| `lv_csf` (VCSF) | 0.09 L, fixed | Table 2; Methods (90 mL, 3 mL/kg children / 2 mL/kg adolescents) |
+| `lq_csf` (Q, central -> CSF) | 0.0327 L/h | Table 2 |
 | `lktr` (KTR) | 0.983 1/h | Table 2 |
 | `lfdepot` (F) | 1, fixed | Methods ('A bioavailability of 1 was assumed') |
 | `etalcl` | omega^2 = log(1 + 0.083^2) = 0.0068654 | Table 2, IIV CL 8.3% CV |
@@ -389,7 +389,7 @@ here.
 * **CSF-volume sensitivity analysis.** The paper refitted the model with VCSF
   fixed to 50 and 220 mL (AUC ratios 31% and 32%). Those refitted estimates
   are not printed, so only the 90 mL final model is packaged; changing
-  `lvcsf` alone does not reproduce the sensitivity analysis.
+  `lv_csf` alone does not reproduce the sensitivity analysis.
 * **Covariates screened but not retained.** Weight, age and height were
   significant on CL but highly correlated with BSA, which was kept; they are
   listed in `covariatesDataExcluded`.

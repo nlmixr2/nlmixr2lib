@@ -60,12 +60,12 @@ closed forms solve.
 
 | Equation / parameter | Value (50 kg) | Source |
 |---|---|---|
-| `d/dt(central) = -(kel_nonren + k12 + kel_renal) * central` | -- | Annexures 1-2: `C1 = C1i*exp(-(kl+kt+ke)*t)` |
+| `d/dt(central) = -(kel_nonrenal + k12 + kel_renal) * central` | -- | Annexures 1-2: `C1 = C1i*exp(-(kl+kt+ke)*t)` |
 | `d/dt(peripheral1) = k12 * central - kel_peripheral1 * peripheral1` | -- | Annexures 1-2: `C2 = (kt*mmol_bolus/V_2)*(exp(-(kl+kt+ke)*t) - exp(-kd*t))/(-kl-kt-ke+kd)` |
 | `vc`, `vp` | 300 L each | Annexures 1-2: `V_per_kg = 6000`, `V_1 = V_2 = V_per_kg*kg_patient`, `kg_patient = 50` (mL) |
 | `kel_renal` | 50 x 2 / 6000 = 0.01667 1/min | Annexures 1-2: `renal_clearance = 2`, `ke = kg_patient*renal_clearance/V_per_kg` |
 | `k12` | 40 / 6000 = 0.006667 1/min | Annexures 1-2: `to_peripheral = 40`, `kt = to_peripheral/V_per_kg` |
-| `kel_nonren` | 1e-6 x MW: morphine 2.853e-4, fentanyl 3.365e-4 1/min | Annexures 1-2: `kl = 1E-6 * mw` |
+| `kel_nonrenal` | 1e-6 x MW: morphine 2.853e-4, fentanyl 3.365e-4 1/min | Annexures 1-2: `kl = 1E-6 * mw` |
 | `kel_peripheral1` | 3e-6 x MW: morphine 8.560e-4, fentanyl 1.009e-3 1/min | Annexures 1-2: `kd = 3E-6 * mw` |
 | Molecular weight | morphine 285.34, fentanyl 336.471 g/mol | Methods; Annexures 1-2 |
 | Weight scaling of `vc`, `vp`, `kel_renal` | linear in WT, reference 50 kg | Annexures 1-2 (each multiplies `kg_patient`) |
@@ -229,7 +229,7 @@ stopifnot(
 The paper reports no NCA. PKNCA is run on the central concentration of each drug
 and compared with the closed-form values of the mono-exponential central curve:
 `C0 = 1000 * Dose / vc`, `AUC0-inf = C0 / K` and `t1/2 = ln(2) / K`, with
-`K = kel_nonren + k12 + kel_renal`.
+`K = kel_nonrenal + k12 + kel_renal`.
 
 ```{r pknca}
 conc <- sim |>
@@ -293,7 +293,7 @@ stopifnot(nrow(nca_cmp) == 6, all(abs(nca_cmp$pct_diff) < 1))
   Annexure image; it does not change any value.
 * **Parameter names.** `ke` is derived in the script from a variable named
   `renal_clearance`, so it is carried as `kel_renal`; `kl` is the other
-  first-order loss from the same compartment and is carried as `kel_nonren`
+  first-order loss from the same compartment and is carried as `kel_nonrenal`
   (the paper does not name its mechanism). `kd` is carried as
   `kel_peripheral1`.
 * **Weight scaling.** The scripts multiply both volumes and `ke` by

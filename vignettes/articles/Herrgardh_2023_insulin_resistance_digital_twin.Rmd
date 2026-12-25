@@ -137,7 +137,7 @@ Several of the authors' symbols are renamed: `f` is `f_abs`, `b` and `dd` are
 `b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
 `gamma` are `alpha_sec`, `beta_sec` and `gamma_po`, the insulin-action rates
 `kI1` and `kI2` (Table S4 `k1`, `k2`) are `k_i1` and `k_i2`, the uptake
-Michaelis-Menten constants `Km` and `Kl` are `k_mm` and `k_ml`, `scale` is
+Michaelis-Menten constants `Km` and `Kl` are `km_muscle_uptake` and `k_ml`, `scale` is
 `scale_ir`, `bdiabetes` is `b_diab`, and the signalling intermediate `X` /
 `Xp` is `xfb` / `xfbp`. The states use lower-case names (`G_p` is `gp`,
 `I_po` is `ipo`, `Y` is `ysec`, `INS_f` is `ins_f`, `INS` is `insx`,
@@ -557,7 +557,7 @@ differs from Additional file 1. Each point below was checked against the
 printed steady states (Tables S8 and S9) or the published figures.
 
 * **Insulin-receptor rate constants (Table S1 vs code).** Table S1 prints the
-  Brannmark 2013 values. The code runs `k1a` 0.633, `k1basal` 0.0368, `k1c`
+  Brannmark 2013 values. The code runs `k_insulin_binding` 0.633, `k1basal` 0.0368, `k1c`
   0.877, `k1d` 31.0, `k1f` 0.368, `k1g` 1940, `k1r` 0.547, `k7f` 51.0 and
   `k7b` 2290. The printed steady state rules on this: with Table S8's states,
   `IRp * k1d` (0.050) equals `IRip * k1f * Xp` only for `k1f = 0.368`, not

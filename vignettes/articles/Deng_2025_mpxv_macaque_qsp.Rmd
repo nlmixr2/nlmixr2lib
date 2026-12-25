@@ -96,8 +96,8 @@ Deng et al. (2025) below and in inline comments inside each `inst/modeldb/therap
 | `lT0` (`T(0)`) | `fixed(log(2e5))` cells/mL | Materials and methods, Parameter identification; S1 Text `X0(1) = 2*10^5` |
 | `lV0` (`V(0)`) | `fixed(log(50))` copies/mL | Table 1 `V(0) = 50 copies/ml`; S1 Text `X0(4) = 50` |
 | `llambda1` (`lambda1`) | `fixed(log(3e4))` cells/mL/day | Table 1 `lambda1 = 3 x 10^4 ml^-1 day^-1` (`= d1 * T0`) |
-| `ld_target` (`d1`) | `fixed(log(0.15))` 1/day | Table 1 `d1 = 0.15 day^-1` |
-| `lk` (`k`) | `fixed(log(4))` 1/day | Table 1 `k = 4 day^-1` (`1/k = 6 h`) |
+| `lkdeath_target` (`d1`) | `fixed(log(0.15))` 1/day | Table 1 `d1 = 0.15 day^-1` |
+| `lktr_eclipse` (`k`) | `fixed(log(4))` 1/day | Table 1 `k = 4 day^-1` (`1/k = 6 h`) |
 | `lc0` (`c0`) | `fixed(log(10))` 1/day | Table 1 `c0 = 10 day^-1` |
 | `mu_imm` (`mu`) | `fixed(1.7)` unitless | Table 1 `mu = 1.7`; S1 Text `c_t`: `exp(-(t - 1.7 * tau_1))` |
 | `lbeta` (`beta`) | IV `log(5.12e-6)`, ID `log(5.75e-7)`, IR `log(8.82e-8)` | Table 2 rows `T409F`, `T464M`, `T465M` |
@@ -111,7 +111,7 @@ Deng et al. (2025) below and in inline comments inside each `inst/modeldb/therap
 | `phi_trans` (`phi`) | `fixed(0.2)` unitless | Results, Infectivity of each macaque, Eq. 10 (S11 Fig: 0.4, 0.6, 0.9) |
 | `lb3` (`B3`) | `fixed(log(5e4))` copies/mL | Results Eq. 10 and Fig. 3 caption (`B3 = 5 x 10^4`) |
 | `c_t` (`c(t)`) | `c0 + (t > tau) * c_max / (1 + exp(-(t - mu_imm * tau)))` | Eq. 5; S1 Text `c_t()` |
-| `d/dt(target)` | `lambda1 - d_target * target - (beta / (1 + gamma * infected)) * target * virus` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
+| `d/dt(target)` | `lambda1 - kdeath_target * target - (beta / (1 + gamma * infected)) * target * virus` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
 | `d/dt(eclipse)` | `(beta / (1 + gamma * infected)) * target * virus - k * eclipse` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
 | `d/dt(infected)` | `k * eclipse - delta * infected` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
 | `d/dt(virus)` | `(1 - eps_eff) * p * infected - c_t * virus` | Eq. 6 (`eps_eff = 0`) and Eq. 7 |
@@ -174,7 +174,7 @@ and `day` for time.
 | Term / expression | Factor units | Resulting units | Target LHS units |
 |-------------------|--------------|-----------------|------------------|
 | `lambda1` | `cells/mL/day` | `cells/mL/day` | `d/dt(target)` (`cells/mL/day`) |
-| `d_target * target` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(target)` (`cells/mL/day`) |
+| `kdeath_target * target` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(target)` (`cells/mL/day`) |
 | `gamma * infected` | `(mL/cell) * (cells/mL)` | `unitless` | denominator `1 + gamma * infected` |
 | `(beta / (1 + gamma * infected)) * target * virus` | `(mL/copies/day) * (cells/mL) * (copies/mL)` | `cells/mL/day` | `d/dt(target)`, `d/dt(eclipse)` |
 | `k * eclipse` | `(1/day) * (cells/mL)` | `cells/mL/day` | `d/dt(eclipse)`, `d/dt(infected)` |
@@ -224,8 +224,8 @@ with_params <- function(ui, overrides = numeric()) {
 }
 
 # 1. Symbolic and numerical mass-balance / flux check at uninfected steady state:
-#    At V = I1 = I2 = 0 and T = T0 = lambda1 / d_target = 3e4 / 0.15 = 2e5:
-#    dT/dt = lambda1 - d_target * T0 = 3e4 - 0.15 * 2e5 = 0 cells/mL/day.
+#    At V = I1 = I2 = 0 and T = T0 = lambda1 / kdeath_target = 3e4 / 0.15 = 2e5:
+#    dT/dt = lambda1 - kdeath_target * T0 = 3e4 - 0.15 * 2e5 = 0 cells/mL/day.
 lambda1_val <- exp(ui_iv$theta[["llambda1"]])
 d_val       <- exp(ui_iv$theta[["lkdeath_target"]])
 T0_val      <- exp(ui_iv$theta[["lt0"]])

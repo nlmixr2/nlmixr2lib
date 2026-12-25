@@ -280,8 +280,8 @@ stopifnot(idg["spleen"] > idg["kidney"], idg["liver"] > idg["kidney"])
   concentration and doses `Dose / V_Blood`; here the state is still a
   concentration but the dose amount is the cell number, applied through
   `f(blood) = 1/v_blood` so the two are identical.
-* **Initial tumor burden is a scenario input** (`tumor0`, mL). Figure 5A used
-  ~150 mm^3; Figure 8 sweeps 50-1000 mm^3. Override `tumor0` per study.
+* **Initial tumor burden is a scenario input** (`v_tumor_initial`, mL). Figure 5A used
+  ~150 mm^3; Figure 8 sweeps 50-1000 mm^3. Override `v_tumor_initial` per study.
 * **No residual-error or IIV model.** The deposited project fixed all omegas to
   0 and did not report residual-error estimates, so the packaged model is
   deterministic (typical-value). This is an expansion/TGI simulation model, not

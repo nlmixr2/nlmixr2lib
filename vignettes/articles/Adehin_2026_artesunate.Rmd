@@ -76,7 +76,7 @@ estimated them in 50 adults with uncomplicated malaria in southern Myanmar.
 | DHA maturation `cl_pna_famp_dihydroart`, `lcl_pna_kdes_dihydroart` | 1/3.1 - 1, 0.082 per month, fixed | Methods (after Jamsen 2011); supplement NONMEM `LTVCLM` |
 | Residual error `expSd`, `expSd_dihydroart` | 1.4, 0.6 (log scale SD) | Table 2; Methods 'additive error model in the log-domain' |
 | Complete ARS-to-DHA conversion | all ARS clearance forms DHA | Methods; supplement NONMEM `K24 = CL/V` |
-| Parasite growth `lkgrowth` | tenfold per 48 h, fixed | Lohy Das 2018 Table 2 'KGROWTH' |
+| Parasite growth `lkgrow` | tenfold per 48 h, fixed | Lohy Das 2018 Table 2 'KGROWTH' |
 | Effect compartment `lke0` | 0.123 1/h | Lohy Das 2018 Table 2 |
 | `lec50` | 30.4 nM (8.63 ng/mL) | Lohy Das 2018 Table 2; Adehin 2026 Simulations |
 | `lemax_mix1`, `lemax_mix2` | 0.268 and 0.155 1/h | Lohy Das 2018 Table 2 'EmaxS', 'EmaxR' |

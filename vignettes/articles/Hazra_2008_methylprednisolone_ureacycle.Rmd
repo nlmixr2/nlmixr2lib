@@ -70,7 +70,7 @@ in-file comment beside each `ini()` entry. A representative selection:
 | `kdgr_grmrna` | 0.122 1/hr | Table 1 |
 | `ic50_grmrna` | 123.7 fmol/mg | Table 1 |
 | `kon` | 0.019 1/(nM*hr) | Table 1 (`1.9e-2`) |
-| `kt`, `kre`, `rf` | 58.1, 0.402, 0.690 | Table 1 |
+| `k_nuclear_translocation`, `k_nuclear_recycling`, `f_receptor_recycled` | 58.1, 0.402, 0.690 | Table 1 |
 | `kdgr_gr` | 0.0403 1/hr | Table 1 |
 | `mrna0_gr`, `r0` | 25.8/3.65 ; 540.7/328.7 | Table 1 |
 | TAT (Model A) `kdgr`,`s`,`SF` | 0.448, 0.003, 2.7 | Table 2 |
@@ -109,7 +109,7 @@ DR(N) to the gene-level SC50/IC50 estimates.
 | ODE term | Units multiplied | Result |
 |----------|------------------|--------|
 | `kon*cmplf*R` | (1/(nM*hr))*nM*(fmol/mg) | (fmol/mg)/hr |
-| `kt*DR` | (1/hr)*(fmol/mg) | (fmol/mg)/hr |
+| `k_nuclear_translocation*DR` | (1/hr)*(fmol/mg) | (fmol/mg)/hr |
 | `s_tat*drn` | (1/(fmol/mg))*(fmol/mg) | unitless |
 | `kdgr*mRNA` | (1/hr)*(normalized) | (normalized)/hr |
 

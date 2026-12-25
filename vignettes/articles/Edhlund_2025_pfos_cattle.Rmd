@@ -66,8 +66,8 @@ The table collects them, together with the structural equations encoded in
 |----------------------|-------|-----------------|
 | `thalf` (half-life) | 108.9 d | Table 2; Section 2.1.1 (Table 1 weighting) |
 | `mbratio` (muscle:body PFOS) | 0.231 | Table 2; Equation 2 |
-| `mbwfrac` (muscle:BW) | 0.361 | Table 2; Equation 3 |
-| `msratio` (muscle:serum) | 0.080 | Table 2; Section 2.1.2 |
+| `fvol_muscle` (muscle:BW) | 0.361 | Table 2; Equation 3 |
+| `kp_muscle` (muscle:serum) | 0.080 | Table 2; Section 2.1.2 |
 | `birthwt` | 35.45 kg | Table 2; Equation 4 intercept |
 | `milktf` (milk transfer factor) | 0.0213 d/kg | Table 2 |
 | `cowwater` (lactating-cow water) | 56.47 L/d | Table 2; SW7 |
@@ -81,7 +81,7 @@ The table collects them, together with the structural equations encoded in
 | Cow forage intake `dmicow(t)` | quadratic | Table 2 (`Cow DMI`) |
 | Milk intake `milkprod(t)` | quartic | Table 2 (`Milk Prod (Intake)`) |
 | Elimination `kel*central` | `ln(2)/thalf` | Equation 1 |
-| `Cmuscle = central*mbratio/(bw*mbwfrac)/1000` | n/a | Equations 2-3 |
+| `Cmuscle = central*mbratio/(bw*fvol_muscle)/1000` | n/a | Equations 2-3 |
 | `Cserum = Cmuscle/msratio` | n/a | Section 2.1.2 |
 
 # Exposure schedules

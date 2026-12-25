@@ -88,7 +88,7 @@ in-file comment naming the exact sheet and row of the Heta export it came from
 | IM secretion / elimination, neurodegeneration hazard, antibody disposition | `s001.xlsx` sheet `Process`, column `assignments.ode_` |
 | ODE stoichiometry (which flux enters which state, with what sign) | `s001.xlsx` `actors` column, cross-checked against `s002.docx` equations S1-S28 |
 | Derived rate constants and reported outputs | `s001.xlsx` sheet `Record` |
-| Parameter values | `s001.xlsx` sheet `Const` (96 entries). 85 of the 92 `ini()` entries were machine-diffed against `Const`/`Record` and match to within 1e-6 relative; the remaining seven are the five `SW_*` encoding switches, `time_PFF_flow_off` (`TimeSwitcher!evt_PFF_flow`) and `aSyn_MW` (`s002.docx` prose). Ten `Const` entries are not shipped -- see Errata. |
+| Parameter values | `s001.xlsx` sheet `Const` (96 entries). 85 of the 92 `ini()` entries were machine-diffed against `Const`/`Record` and match to within 1e-6 relative; the remaining seven are the five `SW_*` encoding switches, `time_pff_flow_off` (`TimeSwitcher!evt_PFF_flow`) and `asyn_mw` (`s002.docx` prose). Ten `Const` entries are not shipped -- see Errata. |
 | Experimental-arm events (transgenic, viral, PFF, immunotherapy, anti-inflammatory) | `s001.xlsx` sheet `TimeSwitcher` + the per-event assignment columns |
 | Aggregation equations and modelling assumptions in prose | `s002.docx` "aSyn aggregation", "Model assumptions" |
 | Experimental arms and overexpression rates | Paper Table 1 |
@@ -104,11 +104,11 @@ supplement (S1-S20). Antibody species are **amounts** in mg.
 | Symbol class | Units | Example |
 |---|---|---|
 | aSyn states | nM | `aSyn_BC`, `aSynO_STR`, `aSynFm_BIF` |
-| aSyn fluxes (`V_*`) | nmol/h | `V_olig_aSyn_BC = BC * k_olig_aSyn_BC * ...` |
+| aSyn fluxes (`V_*`) | nmol/h | `V_olig_aSyn_BC = BC * k_olig_asyn_bc * ...` |
 | Compartment volumes | L | `BC = 2.32e-4`, `BIFstr = 3.80e-6` |
-| First-order rate constants | 1/h | `k_deg_aSyn_BC`, `k_sec_aSyn_BC_BIF` |
-| Second-order aggregation constants | L/nmol/h | `k_olig_aSyn_BC`, `k_gr_aSynFm_BC` |
-| Saturable Vmax terms | nmol/L/h | `k_upt_aSynO_BIF_BC`, `k_deg_aSynO_BC` |
+| First-order rate constants | 1/h | `k_deg_asyn_bc`, `k_sec_asyn_bc_bif` |
+| Second-order aggregation constants | L/nmol/h | `k_olig_asyn_bc`, `k_gr_asynfm_bc` |
+| Saturable Vmax terms | nmol/L/h | `k_upt_asyno_bif_bc`, `k_deg_asyno_bc` |
 | Bulk flows (`Q_*`) | L/h | `Q_BIF_CSF`, `Q_CSF_PL` |
 | IM, `l_prob`, switches, Emax, Hill | dimensionless | `IM_BIF`, `aggr_coef_IM` |
 | Antibody states | mg | `central`, `peripheral1`, `isf` |
@@ -219,7 +219,7 @@ knitr::kable(baseline_tbl, digits = 4,
 Two of these are tight, independent confirmations of structural decisions:
 
 * **IM = `r signif(f$IM_BIF, 4)` against a stated 1.** This validates both the
-  `k0_IM = Q_BIF_CSF * k_el_IM / BIF` form taken from the Heta `Record` sheet
+  `k0_IM = Q_BIF_CSF * k_el_im / BIF` form taken from the Heta `Record` sheet
   (the supplementary prose gives a different, non-reproducing formula) and the
   decision not to divide `Process` fluxes by a compartment volume.
 * **Striatal enrichment `r signif(f$aSyn_STR / f$aSyn_BC, 3)`-fold against a
@@ -566,7 +566,7 @@ anywhere in the Heta export, so they are absent from this implementation:
    injection. The consequence is that the untreated model has no bulk clearance
    of aSyn out of the CNS at all; extracellular pools equilibrate with cells
    rather than being drained. This is very likely why the simulated CSF monomer
-   and ISF oligomer sit about 3-4x above the `asyn_M` (0.0011 nM) and `asyn_O`
+   and ISF oligomer sit about 3-4x above the `asyn_m` (0.0011 nM) and `asyn_o`
    (0.00232 nM) reference constants. A plausible rate law would be
    `Q_CSF_PL * aSyn_CSF`, but it is not published and has **not** been added.
 2. **`V_sec_aSyn_STR_BIF`** and **`V_sec_aSynO_STR_BIF`** (equations S2, S4, S12,
@@ -583,7 +583,7 @@ anywhere in the Heta export, so they are absent from this implementation:
 
 The one surviving member of that family, `k_sec_aSynFm_STR_BIF`, is **not** a
 `Const` entry: `Record!k_sec_aSynFm_STR_BIF` is assigned `k_sec_aSynFm_BC_BIF`,
-which resolves through `k_deg_aSynFm_BC / 3` to `k_deg_aSynO_BC / 10 / 3` =
+which resolves through `k_deg_aSynFm_BC / 3` to `k_deg_asyno_bc / 10 / 3` =
 0.00833 1/h. It is therefore derived in `model()` rather than given a numeric
 value in `ini()`, so the chain stays visible and cannot drift from its source.
 
@@ -591,9 +591,9 @@ value in `ini()`, so the chain stays visible and cannot drift from its source.
 
 | Quantity | Supplementary prose | Heta `Const`/`Record` (used here) |
 |---|---|---|
-| `k_diss_aSynFm` | "`k_diss_aSynO/10`" in one section, "`= k_diss_aSynO`" in another | `k_diss_aSynO / 100` |
+| `k_diss_aSynFm` | "`k_diss_asyno/10`" in one section, "`= k_diss_asyno`" in another | `k_diss_asyno / 100` |
 | `k_deg_aSynFm_BC`, `k_deg_aSynFm_MG` | "equal to aSyn oligomers degradation" | `k_deg_aSynO_* / 10` |
-| `k0_IM` | `Q_BIF_CSF / BIF / 1.7` | `Q_BIF_CSF * k_el_IM / BIF` |
+| `k0_IM` | `Q_BIF_CSF / BIF / 1.7` | `Q_BIF_CSF * k_el_im / BIF` |
 | `BC_STR_coef` | "synthesis in striatum neurons is 5 times greater" | `4` (agrees with the main text's "fourfold") |
 | IM secretion | prose adds a self-activation term `Emax_IM * IM / EC50_IM_MG` and no Hill exponents | Hill exponents `Nh_aSynFm_IM = 3`, `Nh_aSynO_IM = 2`, no self-activation term |
 | Neurodegeneration hazard | linear sum of three drivers | full Emax / Hill ratio form |
@@ -609,7 +609,7 @@ whereas the prose formula would give roughly 59.
 * **PFF maturation downregulation is not implemented.** The paper says "we
   downregulated the maturation of aSyn PFFs during the first 2 weeks" and the
   export contains a `coef_mat_PFF` `TimeSwitcher` at t = 2336 h (exactly
-  `time_PFFstr + 336 h` = 2 weeks), but it is marked inactive and **carries no
+  `time_pffstr + 336 h` = 2 weeks), but it is marked inactive and **carries no
   assignment in any sheet**. The multiplier is therefore unpublished and has not
   been invented. This is the most likely reason the simulated post-PFF pathology
   decays back toward wild-type rather than showing the delayed rise in insoluble
@@ -627,7 +627,7 @@ whereas the prose formula would give roughly 59.
 * **Four `Const` entries are unused by the shipped code**:
   `k_neurodeg_aSynO` (1.7e-6, superseded by the Emax form of the hazard, which
   uses `Emax_aSynO_neurodeg`), `aSyn_O` (1e-4, a stale duplicate of the
-  `asyn_O` = 0.00232 nM actually referenced), and `time_BP` / `BP_period`, which
+  `asyn_o` = 0.00232 nM actually referenced), and `time_BP` / `BP_period`, which
   no formula in any sheet references. All are omitted from `ini()` rather than
   carried as dead parameters.
 * **Six further `Const` entries feed report-only normalisers, not dynamics**:
@@ -640,10 +640,10 @@ whereas the prose formula would give roughly 59.
 
 ## Reporting normalisers
 
-`sol_aSyn_BL` (98) does not reproduce as a percentage: `perc_sol_aSyn_BR`
+`sol_asyn_bl` (98) does not reproduce as a percentage: `perc_sol_aSyn_BR`
 evaluates to about `r signif(f$perc_sol_aSyn_BR, 3)` at the wild-type baseline
 rather than ~100%, so its scale is not consistent with the amount-valued
-numerator of the `Record` expression. `insol_aSyn_BL` (1.895e-6) behaves as an
+numerator of the `Record` expression. `insol_asyn_bl` (1.895e-6) behaves as an
 amount in nmol and gives `r sprintf("%.0f%%", f$perc_insol_aSyn_BR)` at baseline.
 Both records are implemented verbatim, but relative-change validation in this
 vignette uses fold-changes of the underlying concentration records rather than
@@ -673,7 +673,7 @@ these two normalisers.
   parameterisation with no variance components of any kind, so none are invented;
   every `ini()` entry is `fixed()`. The model is intended for deterministic
   simulation and cannot be fit as packaged.
-* **The `aSynM_BC_BL`, `aSynO_BC_BL`, `asyn_M` and `asyn_O` constants are
+* **The `asynm_bc_bl`, `asyno_bc_bl`, `asyn_m` and `asyn_o` constants are
   binding references, not baseline predictions.** The export's antibody-binding
   equations bind against these *frozen* constants rather than the dynamic
   states, so they are reference levels chosen by the authors and are not

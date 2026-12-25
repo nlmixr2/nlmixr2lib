@@ -102,7 +102,7 @@ naming its source location. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_met` (CLpm) | 51.8 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (863 mL/min) |
-| `lcl_nonmet` (CLp) | 4.69 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (78.1 mL/min) |
+| `lcl_renal` (CLp) | 4.69 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (78.1 mL/min) |
 | `lvc` (Vp) | 73.4 L, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" |
 | `lcl_gs441524` (CLm/Fm) | 11.0 L/h | Table 2 (RSE 6.6%; bootstrap 11.1, 9.5-12.5) |
 | `lvc_gs441524` (Vm/Fm) | 271 L | Table 2 (RSE 10.8%; bootstrap 268, 210-336) |

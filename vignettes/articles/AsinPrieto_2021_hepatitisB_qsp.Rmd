@@ -136,7 +136,7 @@ Two small drifts remain, both from rounding in the published tables rather
 than from the model structure:
 
 * `NK_LV`, `NKa_LV` and `IFNg_LV` rise by about 2%. Table S1 footnote 19
-  derives `kPL_LV_NK` from a plasma NK level of 1.8e5 cell/mL, but Table S2
+  derives `kpl_lv_nk` from a plasma NK level of 1.8e5 cell/mL, but Table S2
   sets `NK_PL(0)` to 1.84e5; the extra 2% of NK influx carries through to
   activated NK and the IFN-gamma they produce.
 * `dHep_LV` and both ALT pools settle 0.25% low. Table S1 footnote 12 derives
@@ -370,7 +370,7 @@ ko |>
 # Validation 4: parameter scan (Figure 5B)
 
 The paper reports that of the influential parameters, only a +/-50% change in
-CTL proliferation (`kprol_CTL`) switched the outcome from responder to
+CTL proliferation (`kprol_ctl`) switched the outcome from responder to
 non-responder; the same change in HBV synthesis (`ksyn_HBV`) moved peak levels
 and time to cure but not the outcome.
 

@@ -625,7 +625,7 @@ paper's reason for abandoning the assumption.
   weights each organ's antigen number by `V_MRI / V_Cal`. Neither the
   per-patient MRI volumes nor the formulae for the calculated volumes (refs [9]
   Harris 2010 and [10] Johnson 2005) appear in any available source, so the ratios
-  themselves are the shipped input (`ratioVolLiver`, `ratioVolSpleen`), fixed at
+  themselves are the shipped input (`ratio_vol_liver`, `ratio_vol_spleen`), fixed at
   `1` = an organ of exactly calculated size. At that default Model 2 reduces to
   Model 1's constraint and differs only through its own column of Table 1
   estimates, which is what this vignette's model averaging uses. A user with
@@ -635,7 +635,7 @@ paper's reason for abandoning the assumption.
   estimation error, not a fitted omega. They are recorded in
   `population$notes`.
 * **The radiolabelled fraction and the physical decay constant are model
-  parameters, not covariates.** `fracLabeled` and `lambdaPhy` differ between the
+  parameters, not covariates.** `frac_labeled` and `lambda_phy` differ between the
   `111In` tracer and the `90Y` therapy administration and are switched with
   `rxode2::ini()` between the two solves above. The shipped values are the
   tracer's, the data the parameters were fitted to.

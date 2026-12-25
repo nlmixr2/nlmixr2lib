@@ -79,7 +79,7 @@ identifies the block as final rather than initial estimates.
 | `lq` (Q, 70 kg) | 9.36276 L/h | Suppl. 5 `$THETA (0,9.36276)`; Table 2 9.36 |
 | `lvp` (V2, 70 kg) | 9.89182 L | Suppl. 5 `$THETA (0,9.89182)`; Table 2 9.89 |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'PK model building'; Suppl. 5 `WTCL`, `WTV` |
-| `pma_tm50` | 38.0144 weeks | Suppl. 5 `$THETA (20,38.0144,80)`; Table 2 theta_a 38.01 |
+| `tmat50` | 38.0144 weeks | Suppl. 5 `$THETA (20,38.0144,80)`; Table 2 theta_a 38.01 |
 | `pma_hill` | 2.11914 | Suppl. 5 `$THETA (0.5,2.11914,10)`; Table 2 theta_gamma 2.12 |
 | `e_creat_cl` | -0.30042 | Suppl. 5 `$THETA -0.30042`; Table 2 theta_c -0.3 |
 | `etalcl + etalvc` | 0.09057, 0.108607, 0.144922 | Suppl. 5 `$OMEGA BLOCK(2)`; Table 2 30% / 38% / 0.95 |
@@ -88,7 +88,7 @@ identifies the block as final rather than initial estimates.
 | `etaiov_cl_1`, `etaiov_cl_2` | 0.0206426 | Suppl. 5 `$OMEGA BLOCK(1)` + `SAME`; Table 2 IOV 14% |
 | `propSd` | 0.135129 | Suppl. 5 `$SIGMA 0.0182599` (sqrt); Table 2 13.51% |
 | `addSd` | 0.959618 mg/L | Suppl. 5 `$SIGMA 0.920867` (sqrt); Table 2 prints the variance 0.92 |
-| `fmat = 1/(1 + (pma_tm50/PAGE)^pma_hill)` | n/a | Methods maturation equation; Suppl. 5 `AGEF` |
+| `fmat = 1/(1 + (tmat50/PAGE)^pma_hill)` | n/a | Methods maturation equation; Suppl. 5 `AGEF` |
 | `creat_ref` (Ceriotti + adolescent lines) | n/a | Methods; Suppl. 5 `MSCR` |
 | `f_creat = (CREAT/creat_ref)^e_creat_cl` | n/a | Methods covariate equation; Suppl. 5 `SCOV` |
 | `cl`, `vc`, `q`, `vp` | n/a | Suppl. 5 `$PK` (Q carries `WTCL` but not `AGEF`) |

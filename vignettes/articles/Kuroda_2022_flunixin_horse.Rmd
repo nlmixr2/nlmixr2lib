@@ -34,7 +34,7 @@ limits (ISL) of the International Federation of Horseracing Authorities
 The model is a three-compartment disposition system fitted in Phoenix NLME 8.3
 jointly to plasma and urine concentrations. Urine is not a compartment: its
 concentration is the plasma concentration multiplied by a steady-state
-urine-to-plasma ratio `Rss` (`furine` here), which the authors estimated only
+urine-to-plasma ratio `Rss` (`ratio_urine_central` here), which the authors estimated only
 from urine collected 24 h or more after a dose, once the drug had reached
 pseudo-distribution equilibrium. The urine output therefore describes the
 post-distribution phase and should not be read in the first hours after a dose,
@@ -87,8 +87,8 @@ The same information is in the model's `population` metadata.
 | `lcl` (CL) | 0.047 L/kg/h | Table 2 |
 | `lq` (CL2) | 0.00015 L/kg/h | Table 2 |
 | `lq2` (CL3) | 0.00443 L/kg/h | Table 2 |
-| `lfurine` (Rss) | 36.8 | Table 2; Methods (urine proportional to plasma) |
-| `etalvc` ... `etalfurine` | CV 2.0, 4.2, 19.1, 30.0, 14.8, 10.3, 55.5% | Table 2 CV% column, converted with Equation 2 |
+| `lratio_urine_central` (Rss) | 36.8 | Table 2; Methods (urine proportional to plasma) |
+| `etalvc` ... `etalratio_urine_central` | CV 2.0, 4.2, 19.1, 30.0, 14.8, 10.3, 55.5% | Table 2 CV% column, converted with Equation 2 |
 | Exponential IIV | -- | Equation 1 |
 | `propSd` (shared by plasma and urine) | 0.30 | Table 3, tvCMultStdev (bootstrap median) |
 | `addSd` (plasma) | 0.063 ng/mL | Table 3, stdev0 (bootstrap median) |
@@ -96,7 +96,7 @@ The same information is in the model's `population` metadata.
 | Residual form `f * (1 + eps1) + eps2` | -- | Equation 4 |
 | Per-kilogram scaling by `WT` | -- | Table 2 and Table 3 units |
 | `Cc <- central / vc * 1000` (ng/mL) | -- | Figures 1, 2 and 4 axes |
-| `Curine <- furine * Cc` | -- | Methods, Pharmacokinetic analysis |
+| `Curine <- ratio_urine_central * Cc` | -- | Methods, Pharmacokinetic analysis |
 
 # Structural checks against the published secondary parameters
 
@@ -446,9 +446,9 @@ between-horse CV of the central volume is only 2%.
   `addSd^2 + (propSd * f)^2`, which is nlmixr2's default `combined2`. The
   residual error does not affect the detection times, which use individual
   predictions.
-* **Urine model domain.** `Curine = furine * Cc` was fitted to urine collected
+* **Urine model domain.** `Curine = ratio_urine_central * Cc` was fitted to urine collected
   24 h or more after a dose. Before then observed urine concentrations are far
-  above `furine * Cc` (Table 1 urine Cmax 270-420 ug/mL at 3-6 h). The urine
+  above `ratio_urine_central * Cc` (Table 1 urine Cmax 270-420 ug/mL at 3-6 h). The urine
   detection times are all beyond 24 h, inside the fitted domain.
 * **Between-horse variability** follows the Table 2 CV% column through
   Equation 2. Table 2 also lists ranges of the individual post hoc estimates,

@@ -83,14 +83,14 @@ in one place.
 | `lcl` (CL) | 0.005 L/h | Table 1 |
 | `lvc` (Vc) | 0.05 L | Table 1 |
 | `lka` (ka) | 0.50 1/h | Table 1 |
-| `lqh` (Qh) | 0.50 L/h | Table 1 |
-| `lvh` (Vh) | 0.40 L | Table 4 (warfarin, SD rat) |
-| `lclh` (CLh) | 0.01 L/h | Table 4 (warfarin, SD rat) |
+| `lq_liver` (Qh) | 0.50 L/h | Table 1 |
+| `lv_liver` (Vh) | 0.40 L | Table 4 (warfarin, SD rat) |
+| `lcl_hepatic` (CLh) | 0.01 L/h | Table 4 (warfarin, SD rat) |
 | `ksyn` | 0.10 1/h | Table 1 |
 | `kdeg` | 0.05 1/h | Table 1 |
 | `ic50` | 262 nM | Table 2 (warfarin, SD rat) |
 | `hill` (VKOR gamma) | 1.0 | Table 1 |
-| `cf0` | 100 ug/mL | Table 1 |
+| `c0_coagulation_factor` | 100 ug/mL | Table 1 |
 | `thalf_cf` | 8 h | Table 1 |
 | `emax` | 10.0 | Table 1 |
 | `ec50` | 80.0 ug/mL | Table 1 |

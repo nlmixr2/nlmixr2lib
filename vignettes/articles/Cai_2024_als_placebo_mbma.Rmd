@@ -104,7 +104,7 @@ str(mod_fr()$population)
 | Exponential between-study variability | -- | Additional file 1 Eq. 7 |
 | Additive residual weighted by `1 / sqrt(N)` | -- | Additional file 1 Eqs. 8-9 |
 | `lmu_logt` = log(mu) | 3.04 | Table 2, 'MU' |
-| `lsdlogt` = log(sigma) | 0.916 | Table 2, 'SIGM' |
+| `lsd_log_time` = log(sigma) | 0.916 | Table 2, 'SIGM' |
 | `e_t_sympt_als_haz` | 0.0317 per month, centred at 17.8 | Table 2, 'theta Duration'; Eq. 1 |
 | `e_conmed_riluzole_pct_haz` | -0.228 per unit proportion | Table 2, 'theta Riluzole'; Eq. 1 |
 | `eta_study_lmu_logt` (variance) | 0.072^2 | Table 2, 'eta (MU), %' (read as 100 * omega) |

@@ -80,7 +80,7 @@ metadata, e.g. `readModelDb("Mestareehi_2026_cefquinome_NI")()$population`.
 | `lvp` (Vp/F = Q/K21) | (0.89*0.14/0.51)/1.87| Table 1, 2 mg/kg (K21) |
 | `lka` (ka)           | 13.36 1/h (derived)  | Back-calculated from Tmax 0.20 h, Table 1 (see Errata) |
 | `lkgrow` (k0)        | 0.67 / 0.32 / 0.55 1/h | Table 2 |
-| `lkmax` (kmax)       | 1.39 / 0.78 / 0.99 1/h | Table 2 |
+| `lkkill` (kmax)       | 1.39 / 0.78 / 0.99 1/h | Table 2 |
 | `lec50` (EC50)       | 0.08 / 0.18 / 0.15 ug/mL | Table 2 |
 | `hill` (h)           | 1.2 / 0.6 / 1.54     | Table 2 |
 | `lnmax` (Nmax)       | 1.66e7 / 1.8e8 / 2.15e7 CFU/mL | Table 2 |

@@ -57,14 +57,14 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CLnonGFR) | log(3.6) L/h | Table 2, 'CLnonGFR' (RSE 28%) |
+| `lcl_nonrenal` (CLnonGFR) | log(3.6) L/h | Table 2, 'CLnonGFR' (RSE 28%) |
 | `lvc` (V) | fixed log(26.2) L | Table 2, 'V [L]'; Section 4.7 (literature value, ref. 26) |
 | `kdeg` (serum degradation rate) | fixed 0.025 1/h | Section 2.2; Section 4.7 'CLdecay = k*V'; Table 2 'CLdecay' 0.66 L/h |
 | `etalcl` (IIV on total CL) | 0.021958 = log(1 + 0.149^2) | Table 2, 'omega CL (CV %)' 14.9 |
 | `propSd` | 0.135 | Table 2, 'sigma Prop. (CV %)' 13.5% |
 | `cl_renal = CRCL x 60 / 1000` | L/h | Section 4.7, 'the renal clearance was fixed to the GFR'; Section 4.4 (CrCl as GFR) |
 | `cl_decay = kdeg x vc` | 0.655 L/h | Section 4.7 |
-| `cl = (cl_renal + cl_nonren + cl_decay) x exp(etalcl)` | | Table 2 footnote; Section 2.3 (IIV on total clearance); Section 4.7 (exponential IIV) |
+| `cl = (cl_renal + cl_nonrenal + cl_decay) x exp(etalcl)` | | Table 2 footnote; Section 2.3 (IIV on total clearance); Section 4.7 (exponential IIV) |
 | One compartment, zero-order input, first-order elimination | | Section 4.7 |
 | Proportional residual error | | Section 2.3; Table 2 |
 

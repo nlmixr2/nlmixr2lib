@@ -95,8 +95,8 @@ File), which matches the printed equations.
 | `lkp_device` | log(1) | log(1) | Table 9 |
 | `v_lung`, `v_spleen`, `v_liver` (mL) | 2.10, 0.15, 1.99 | 1315, 127, 830 | Tables 7 and 8 |
 | `v_device` (mL) | 0.0324 | 90 | S11 code (Table 7 rounds the mouse value to 0.032); Table 8 |
-| `qperf_lung`, `qperf_spleen`, `qperf_liver` (mL/min/g) | 6.84, 1.20, 1.50 | 1.14, 1.97, 0.97 | Tables 7 and 8; S11 code `Q_x = qperf * V` |
-| `qbfr` (mL/min) | 0.36 | 1000 | S11 code `Q_E` (see Assumptions) |
+| `q_lung_density`, `q_spleen_density`, `q_liver_density` (mL/min/g) | 6.84, 1.20, 1.50 | 1.14, 1.97, 0.97 | Tables 7 and 8; S11 code `Q_x = qperf * V` |
+| `q_blood_circuit` (mL/min) | 0.36 | 1000 | S11 code `Q_E` (see Assumptions) |
 | `fsep` | 0 | 0 | Equations 4-5; default = device off |
 | `bact0_lung` (CFU/mL) | 1e7 | 1000 | Results (treatment starts at 1e7 CFU/mL in rodent lungs; symptomatic human bacteremia at 1e3 CFU/mL in lungs) |
 | `bact0_blood` (CFU/mL) | 6.4e4 | 10 | Mouse: digitised from Fig 3; human: Results (10 CFU/mL in blood) |
@@ -594,7 +594,7 @@ stopifnot(
   source code sets `Q_E = 0.36` and `Q_E = 1000` and multiplies them by 60
   like the per-minute organ flows, i.e. runs them as mL/min. Only the as-run
   reading reproduces Tables 2-3 and 6 (the per-hour reading leaves the device
-  arm close to antibiotic alone; table above), so `qbfr` is in mL/min.
+  arm close to antibiotic alone; table above), so `q_blood_circuit` is in mL/min.
 * **Initial conditions** are not printed. Rodent: the lung value is the 1e7
   CFU/mL treatment trigger stated in the Results; spleen, liver and blood
   were digitised from Figure 3 at 3 h. Human: lungs 1e3 and blood 10 CFU/mL

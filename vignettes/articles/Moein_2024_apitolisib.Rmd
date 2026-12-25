@@ -811,7 +811,7 @@ mouse_sim |>
   Table S1 if a user wants to reproduce the former.
 * **PK and IC50 IIV are `fixed()`.** They were estimated in the separate upstream
   PK and PK-PD fits and carried into the integrated model, not re-estimated
-  there; only the four tumour IIV terms (`etalp`, `etalkmax`, `etalki50`,
+  there; only the four tumour IIV terms (`etalp`, `etalkkill`, `etalki50`,
   `etalhill_ks`) belonged to the integrated fit. `etalki50` and `etalhill_ks`
   were themselves held at 0.0225 by the authors "to enhance the numerical
   estimation capability" (Online Resource 1 Sect. II).

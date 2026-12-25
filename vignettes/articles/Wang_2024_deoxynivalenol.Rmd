@@ -80,7 +80,7 @@ S2 / S3 code, Table S1 or Table S2). The principal entries:
 | GCDCA partition numerators / `RGCDCA` | 0.05 / 0.09 / 0.125 / 0.19 / 0.16 over 0.55 | S3 |
 | BSEP `VmaxBSEPc` / `KmBSEP`; abundance `aBSEP` | 5.848 umol/min/mg / 4.3 uM; 0.839 pmol/1e6 hep | S3 (Kis 2009; Burt 2016) |
 | GCDCA faecal/synthesis `KfFrac`; fasting `CBfs0`; pool `Gdose0` | 0.05 /h; 2.4 uM; 3020 umol | S3 (Garcia-Canaveras 2012; Sips 2018) |
-| DON-GCDCA logistic (`kaBottom`,`kaTop`,`kaLogEC50`,`kaHill`) | -231.5 / 0.9222 / 7.360 / -0.3966 | S3 (Figure 5A fit) |
+| DON-GCDCA logistic (`ka_bottom`,`kaTop`,`ka_log_ec50`,`ka_hill`) | -231.5 / 0.9222 / 7.360 / -0.3966 | S3 (Figure 5A fit) |
 
 # Model objects
 

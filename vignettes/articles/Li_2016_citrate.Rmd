@@ -65,7 +65,7 @@ rxode2::rxode(readModelDb("Li_2016_citrate"))$population
 | `lka` (kabs) | log(0.02) | 1/min | Table 1 |
 | `lfdepot` (F) | log(0.37) | fraction | Table 1 |
 | `lrbase_citrate` (Cp(0)) | log(0.13) | mmol/L | Table 1 |
-| `qh` (Qh) | 20 (fixed) | mL/min/kg | Methods, text under Eq. 4 (ref 22) |
+| `q_liver` (Qh) | 20 (fixed) | mL/min/kg | Methods, text under Eq. 4 (ref 22) |
 | `f_plasma` (fp) | 0.55 (fixed) | fraction | Methods, text under Eq. 4 |
 | `fa` (fraction absorbed) | 0.97 (fixed) | fraction | Methods, text under Eq. 4 (ref 15) |
 | `f_nact` (1 - fiNaCT) | 1 (scenario knob) | fraction | Discussion, Eqs. 6-7 and Figure 6 |
@@ -76,7 +76,7 @@ rxode2::rxode(readModelDb("Li_2016_citrate"))$population
 | `d/dt(central) = kprod - cl_tot/vc * central + ka * depot` | Eq. 2; amounts form from Supporting Information I `$DES` |
 | `kprod = cl * bl_citrate / 1000`, `central(0) = bl_citrate * vc / 1000` | Supporting Information I `$PK` (`k_p`, `A_0(1)`) |
 | `f(depot) = fdepot` (oral doses into the depot) | Supporting Information I `F2` |
-| `clh = qh * f_plasma * (fa - fdepot)` | Eq. 4 |
+| `clh = q_liver * f_plasma * (fa - fdepot)` | Eq. 4 |
 | `cl_tot = (cl - clh) + clh * f_nact` | Discussion: NaCT assumed to carry all of CLh (Eqs. 6-7) |
 | `flux_hep = clh * f_nact * Cc / 1000` | Eq. 5 |
 

@@ -87,7 +87,7 @@ progression-free at day 42 (observed median PFS 7.07 months), the OS model the
 | `etalkin`, `etalslope` | 92.1, 60.4 CV% -> 0.848241, 0.364816 | Table 2, coupled model |
 | `expSd` | 0.763 | Table 2, coupled model (footnote i) |
 | PFS hazard, Equations 1-2 | -- | Results 'Progression-Free Survival Model' |
-| `ltmed0`, `sdlogt` | 9.11, 0.906 | Table 3 |
+| `ltmed0`, `sd_log_time` | 9.11, 0.906 | Table 3 |
 | `e_crpday42_haz`, `e_crpchange_haz` (PFS) | 0.109, -0.26 | Table 3 |
 | OS hazard, Equations 3-4 | -- | Results 'Overall Survival Model' |
 | `llam_haz`, `lalfa_haz` | 1.6e-5 1/h, 1.68 | Table 4 |

@@ -65,7 +65,7 @@ mod_human <- rxode2::rxode2(readModelDb("Jenner_2026_MVBiTE_human_qsp"))
 The system is stiff (fast virus decay) and spans many orders of magnitude (cell
 counts up to ~1e9, BiTE down to ~1e-3), so every solve below uses an explicit
 per-state absolute tolerance, with the BiTE tolerance tight enough to resolve
-the `kmBite = 4.25e-3` half-effect. State order is `tumor, dead, virus, bite,
+the `km_bite = 4.25e-3` half-effect. State order is `tumor, dead, virus, bite,
 tcell`.
 
 ```{r solver}
@@ -319,7 +319,7 @@ arm, and the efficacy-ordering and change-from-baseline checks.
   fitted Table 2 value is used.
 * **Solver.** The stiff, wide-dynamic-range system is solved with `dop853` and
   per-state absolute tolerances (BiTE tolerance `1e-6` to resolve the
-  `kmBite = 4.25e-3` half-effect). The mouse arms are compared at day 25,
+  `km_bite = 4.25e-3` half-effect). The mouse arms are compared at day 25,
   matching the paper's data and local-sensitivity window; the explicit solver
   can stiffen past ~day 44 in arms where the T-cell pool grows very large.
 * **Virtual cohorts not reproduced.** The paper's virtual-patient cohorts

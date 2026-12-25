@@ -92,7 +92,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `U34`, `U45`, `U56` | 0.01, 1e-5, 0.5 cm/min (areas lumped, A = 1 cm^2) | Table S1 and footnote g |
 | `beta12`, `beta25`, `beta45`, `beta56` | 0.004, 1e-9, 1, 2e-3 | Table S1 |
 | `beta15`, `beta34` | 1, 0 (fixed) | Not reported; set by the maintainers (see Assumptions) |
-| `phi_pons`, `phi_hipp`, `phi_cerb` | 0.008, 0.01, 0.123 | Table S1; phi_cort = 1 minus their sum (0.859) |
+| `phi_pons`, `phi_hippocampus`, `phi_cerebellum` | 0.008, 0.01, 0.123 | Table S1; phi_cort = 1 minus their sum (0.859) |
 | `D` | 0.1 cm^2/min | Table S1 and Results |
 | `x_inj`, `hw_psf` | 5 cm, 1 cm (fixed) | Not reported numerically; set by the maintainers (see Assumptions) |
 | `lka` | log(100) /min (fixed) | Numerical device of this implementation, not a model parameter |

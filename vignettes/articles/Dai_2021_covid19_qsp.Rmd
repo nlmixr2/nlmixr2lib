@@ -496,8 +496,8 @@ alveolar damage despite faster viral clearance).
 # Virtual population (Figure 7)
 
 `run_VP.m` draws a Latin hypercube over 14 parameters and the inoculum:
-`A_V`, `k_int`, `b_V`, `k_V_innate` and `f_int` uniformly between 0.5 and 1.5
-times nominal; `k_v`, `k_I`, `k_dAT`, `km_v`, `km_I`, `km_dAT`, `k_kill`,
+`A_V`, `k_int`, `b_V`, `k_v_innate` and `f_int` uniformly between 0.5 and 1.5
+times nominal; `k_v`, `k_I`, `k_dAT`, `km_v`, `km_I`, `km_dat`, `k_kill`,
 `km_kill` and `k_damage_cyt` log-uniformly between 0.1 and 10 times nominal;
 and the inoculum log-uniformly between 1e5 and 1e7 RNA molecules/mL. Each
 virtual patient is burned in for 500 days with its own parameters
@@ -586,17 +586,17 @@ and is not a reproduction of the authors' exact sample.
    `covid19_dxdt.m`; where they differ the code was followed because it is
    what generated the published figures. The notable differences are: the
    neutrophil equation adds a plasma-IL-17-driven recruitment term
-   `k_N_IL17c * IL17_c / (IL17_c + km_N_IL17c)` directly; the second
+   `k_n_il17c * IL17_c / (IL17_c + km_n_il17c)` directly; the second
    potentiation factor of CTL activation reads IL-12 where main-text
    Equation 1 and S3 section 12 have IL-2; IL-1b production by damaged AT1
    cells uses the damaged-AT2 coefficient `a_il1b_at2`, and production by
    dendritic cells uses the macrophage coefficient `a_il1b_m1` (the code
    overwrites the workbook's `a_il1b_dc = 0`); dendritic-cell activation by
    GM-CSF uses the macrophage GM-CSF parameters; damaged AT2 cells die at the
-   damaged-AT1 rate `b_dAT1`; hepatic CRP is an algebraic function of plasma
+   damaged-AT1 rate `b_dat1`; hepatic CRP is an algebraic function of plasma
    IL-6 (`k_livercrp * Liver^2 * IL6_c`) rather than the Michaelis-Menten
    synthesis term printed in S3 section 25; and phagocytic clearance of
-   infected cells uses the viral phagocytosis constant `k_V_innate`.
+   infected cells uses the viral phagocytosis constant `k_v_innate`.
 2. **Neutralizing-antibody placeholder omitted.** The code carries an
    antibody state `Ab` whose effect on the virus is multiplied by zero, and
    every unit test also disables its production (`tau_Ab = 1e9`). It cannot
@@ -648,7 +648,7 @@ and is not a reproduction of the authors' exact sample.
    caption values appear to come from another model version.
 7. **Workbook description column.** Several descriptions in the workbook do
    not match how the code uses the parameter (for example the descriptions of
-   `kCRPSecretion` and `kdeg_CRP` are swapped, and the units of `a_il10` and
+   `kcrpsecretion` and `kdeg_CRP` are swapped, and the units of `a_il10` and
    `b_il10` are swapped; the copy in the code archive also swaps the units of
    `a_il2` and `b_il2`). The `label()` of every parameter describes its role
    in `covid19_dxdt.m`; no value is affected.
@@ -672,7 +672,7 @@ and is not a reproduction of the authors' exact sample.
    back to `lsoda` and `liblsoda` if `dop853` fails; it needed to
    `r solver_log$fallbacks` times in this rendering. Tolerances of 1e-10
    can fail just after viral clearance.
-10. **Sensitivity sweep.** The Methods name `k_dAT` and `km_dAT` among the
+10. **Sensitivity sweep.** The Methods name `k_dAT` and `km_dat` among the
     explored constants, but `run_parameter_sweep.m` scales only `k_v`, `k_I`,
     `km_v` and `km_I`; the code was followed. The IL-6 heat map is the
     alveolar IL-6 concentration (the code converts the lung state to pg/mL),

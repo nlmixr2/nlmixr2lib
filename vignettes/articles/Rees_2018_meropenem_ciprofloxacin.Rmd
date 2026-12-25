@@ -64,8 +64,8 @@ structure is from supplement Equations 1-4 and Figure 3.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `log10cfu0` (initial inoculum) | 7.37 | Table 2 |
-| `log10cfumax` (max population size) | 8.80 | Table 2 |
+| `log10_cfu0` (initial inoculum) | 7.37 | Table 2 |
+| `log10_cfumax` (max population size) | 8.80 | Table 2 |
 | `lk21` (replication rate, fixed) | 50.0 /h | Table 2 (fixed) |
 | `mgt_ss`, `mgt_ri`, `mgt_ir` (mean generation times) | 181, 86.3, 121 min | Table 2 (the "k12" rows; k12 = 60/MGT) |
 | `log10mf_mem`, `log10mf_cip` (mutation frequencies) | -7.70, -4.31 | Table 2 |

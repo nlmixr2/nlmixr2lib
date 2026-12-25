@@ -82,8 +82,8 @@ below for review:
 | `etalcl` (IIV CL/F, variance)                  | 0.0654              | Table 2 IIV(CL/F)   = 26%  CV; log(1 + 0.26^2) |
 | `etaiov_cl_1` (`_2` fixed)                     | log(1 + 0.20^2) = 0.0392 | Table 2 (p. 851) BOV(CL/F) = 20% CV (RSE 89.6%) |
 | `etaiov_vc_1` (`_2` fixed)                     | log(1 + 0.93^2) = 0.6232 | Table 2 (p. 851) BOV(Vd/F) = 93% CV (RSE 280%) |
-| `propSdAdult` (adult proportional residual SD) | 0.29                | Table 2: adult proportional residual variability = 29% (RSE 5.9%) |
-| `propSdPaed` (paediatric proportional residual SD) | 0.18            | Table 2: paediatric proportional residual variability = 18% (RSE 19.9%) |
+| `propSd_adult` (adult proportional residual SD) | 0.29                | Table 2: adult proportional residual variability = 29% (RSE 5.9%) |
+| `propSd_paed` (paediatric proportional residual SD) | 0.18            | Table 2: paediatric proportional residual variability = 18% (RSE 19.9%) |
 | Dual transit + single central compartment      | n/a                 | Figure 2 schematic; Methods page 848 ('Best fit was obtained using dual absorption compartments with a single disposition compartment, and transit absorption') |
 | Savic 2007 analytical transit input rate       | n/a                 | Methods page 847 ('transit compartment model [14]'); implemented via rxode2's `transit(n, mtt, bio)` with `lgamma(n + 1)` |
 | Allometric scaling CL ~ (W/70)^0.75, V ~ (W/70)^1, reference 70 kg | n/a | Methods page 848: 'Allometric weight scaling was added to all clearance and volume fixed effects a priori and standardized to a body weight of 70 kg' |
@@ -483,6 +483,6 @@ cmp |>
   cohorts because the two HPLC/MS assays used different internal
   standards (ketoprofen / naproxen) and different matrices (serum /
   plasma). The `CHILD` covariate column (binary, 1 = paediatric,
-  0 = adult) selects `propSdPaed` (18 %) or `propSdAdult` (29 %) in
+  0 = adult) selects `propSd_paed` (18 %) or `propSd_adult` (29 %) in
   the residual-error expression; users simulating mixed cohorts must
   carry `CHILD` on every observation record.

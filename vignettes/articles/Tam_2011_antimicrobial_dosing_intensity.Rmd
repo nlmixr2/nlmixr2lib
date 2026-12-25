@@ -83,9 +83,9 @@ of each model records this.
 | `lkgrow` | log(1.0) 1/h | Methods, Basic assumptions ("growth rate (Kg) of 1.0 h-1") |
 | Kill function | `Kk * C^H / (C^H + C50^H)` | Equation 1 (integrand) |
 | `cumkill`, `D` | `D = delta cumkill / tau` | Equation 1 |
-| `lkmax`, `lkc50`, `hill` (AUC profile) | 60 1/h, 600 mg/L, 1 | Figure 2 caption |
-| `lkmax`, `lkc50`, `hill` (Cmax profile) | 40 1/h, 100 mg/L, 4 | Figure 3 caption |
-| `lkmax`, `lkc50`, `hill` (time profile) | 4 1/h, 10 mg/L, 4 | Figure 4 caption |
+| `lkkill`, `lkc50`, `hill` (AUC profile) | 60 1/h, 600 mg/L, 1 | Figure 2 caption |
+| `lkkill`, `lkc50`, `hill` (Cmax profile) | 40 1/h, 100 mg/L, 4 | Figure 3 caption |
+| `lkkill`, `lkc50`, `hill` (time profile) | 4 1/h, 10 mg/L, 4 | Figure 4 caption |
 | Regimens | 6000 mg q24h, 3000 mg q12h, 1500 mg q6h | Methods, Basic assumptions; Table 1 |
 
 All values are author-chosen constants and are encoded with `fixed()`.

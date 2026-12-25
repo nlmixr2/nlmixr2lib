@@ -83,9 +83,9 @@ parameters.
 | `vc` VC/F (L) | 1.01 | 3.97 | Table 1 |
 | `vp` VP/F (L) | 119 | 35.9 | Table 1 |
 | `q` CLD/F (L/h) | 276 | 23.5 | Table 1 |
-| `clpd` CLPD (L/h) | 23.9 (FIX) | 0.214 | Table 1 |
-| `clpgp` CLp-gp (L/h) | 16.6 | 0.42 | Table 1 |
-| `vf` Vf/F (L) | 0.492 | 3.26 | Table 1 |
+| `cl_placenta_passive_diffusion` CLPD (L/h) | 23.9 (FIX) | 0.214 | Table 1 |
+| `cl_placenta_pgp` CLp-gp (L/h) | 16.6 | 0.42 | Table 1 |
+| `v_fetus` Vf/F (L) | 0.492 | 3.26 | Table 1 |
 | `gr` GR (fmol/mg) | 627 (FIX) | 627 (FIX) | Table 2 |
 | `cortbl` Cortbl (nmol/L) | 18.29 (FIX) | 18.29 (FIX) | Table 2 (GD123) |
 | `kd_cort` KD_Cort (nM) | 1280 (FIX) | 1280 (FIX) | Table 2 |

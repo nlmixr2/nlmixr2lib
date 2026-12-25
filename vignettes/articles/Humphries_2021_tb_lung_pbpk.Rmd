@@ -96,7 +96,7 @@ stopifnot(
 ```
 
 The ethambutol lung `fu mass` can be applied to the packaged model with
-`ini(fuMass = 0.359)`. Table S2 labels 0.359 as the final value. The Methods,
+`ini(fu_mass = 0.359)`. Table S2 labels 0.359 as the final value. The Methods,
 however, say that ethambutol `fu mass` was lowered up to 10-fold in a
 sensitivity analysis and that "optimal values" were selected, and Figure 2A
 shows 0.036 and 0.072. The paper does not resolve which value it used for its
@@ -156,19 +156,19 @@ packaged model is deterministic and the simulations below use one typical
 |---|---|---|
 | Lung model structure (25 ODEs) | -- | Gaohua 2015 Appendix S1 (Humphries 2021 ref 7, Figure S1) |
 | Lung physiology (volumes, flows, ventilation, surface areas, pH) | see model file | Gaohua 2015 Methods; Jamei 2014 ESM1 |
-| `bp` | 0.644 | Table S1 "BP" |
+| `bpr` | 0.644 | Table S1 "BP" |
 | `fup` | 0.99 | Table S1 "f u,p" |
 | `pka1` | 9.5 (monoprotic base) | Table S1 "pKa", "Compound Type" |
 | `lka`, `lfdepot` | log(2), log(1) | Table S1 "Absorption Model": im (venous blood, fa 1, ka 2 h) |
 | `lvc` | log(0.236) L/kg | Table S2 "V SS" (optimized against clinical data) |
 | `lcl_renal` | log(4.74) L/h | Table S2 "CL R"; "Elimination" 0 |
-| `peffLung` | 0.00617e-4 cm/s | Table S2 "Lung effective permeability" |
-| `fuMass` | 0.999 | Table S2 "fu mass" |
+| `peff_lung` | 0.00617e-4 cm/s | Table S2 "Lung effective permeability" |
+| `fu_mass` | 0.999 | Table S2 "fu mass" |
 | `henry` | 2.95e-33 Pa*m^3/mol | Table S2 "Henry's Constant" |
 | `kaf` | `henry / (8.314 * tempK)` | Gaohua 2015 Appendix S1 eq 1 |
 | `tempK` | 310.15 K | not printed; 37 degC assumed |
-| `fuFluid` | 1 | not printed; Gaohua 2015 Table S2 value |
-| `ratioPdBasal` | 1 | not printed; basal = apical permeability, as for Gaohua 2015 |
+| `fu_fluid` | 1 | not printed; Gaohua 2015 Table S2 value |
+| `ratio_pdbasal` | 1 | not printed; basal = apical permeability, as for Gaohua 2015 |
 | `addSd` | 0 | no residual error reported |
 
 # Plasma: the systemic reduction against Table S4
@@ -370,9 +370,9 @@ the paper's line.
 * **Lung physiology** is taken from Gaohua 2015. Humphries 2021 states that it
   reused that lung model (Simcyp V16 rather than V14) and reports no changed
   physiology.
-* **Basal permeability** equals the apical permeability (`ratioPdBasal = 1`).
+* **Basal permeability** equals the apical permeability (`ratio_pdbasal = 1`).
   Table S2 gives a single lung effective permeability, as for Gaohua 2015.
-* **ELF binding** (`fuFluid = 1`) is not printed for kanamycin. The Gaohua 2015
+* **ELF binding** (`fu_fluid = 1`) is not printed for kanamycin. The Gaohua 2015
   value is used; with a plasma unbound fraction of 0.99 it has little effect.
 * **Henry's constant** is printed; body temperature is not, so 37 degC is
   used. The resulting air:fluid partition coefficient (about 1e-36) removes

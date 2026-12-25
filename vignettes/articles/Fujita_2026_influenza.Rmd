@@ -84,7 +84,7 @@ The same information is available programmatically via
 | `etalbeta` | 2.68^2 = 7.18 | S8 Table, 'Variance of individual parameters' read as SD (see Assumptions) |
 | `etalgamma` | 0.0955^2 = 0.00912 | as above |
 | `etaldelta` | 0.411^2 = 0.169 | as above |
-| `etalV0` | 1.96^2 = 3.84 | as above |
+| `etalv0` | 1.96^2 = 3.84 | as above |
 | `addSd` | fixed(0) | not reported |
 | Initial conditions | $f(0) = 1$, $V(0)$ estimated | Materials and methods, Equation 1 and parameter estimation |
 | Time origin | days since inoculation | Materials and methods; confirmed by the S9 Table reproduction below |

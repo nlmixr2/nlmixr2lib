@@ -67,7 +67,7 @@ Ho 2025 Table 1; the ODE structure comes from supplementary Figure S5
 
 | Equation / parameter | Value | Units | Source |
 |---|---|---|---|
-| LOGCFUmax (`log10cfumax`) | 8.20 | log10 CFU/mL | Table 1 |
+| LOGCFUmax (`log10_cfumax`) | 8.20 | log10 CFU/mL | Table 1 |
 | LOGINOC (`log10inoc`) | 6.71 | log10 CFU/mL | Table 1 |
 | LOGMUTR (`log10mutr`) | 5.03 | -- | Table 1 (MUTR = 10^-LOGMUTR, eq S5-5) |
 | MGTS (`mgts`) | 75.3 | min | Table 1 |

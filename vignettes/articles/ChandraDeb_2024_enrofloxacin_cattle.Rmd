@@ -56,10 +56,10 @@ Table 1. The table below collects them.
 
 | Equation / parameter | Symbol | Value | Source |
 |----------------------|--------|-------|--------|
-| `k_abs` | k | 0.44 /h | Table 1 (fixed, Erwin 2020) |
+| `ka` | k | 0.44 /h | Table 1 (fixed, Erwin 2020) |
 | `f_plasma` | beta | 0.0016 ug*mg-1*kg*mL-1 | Table 1 (estimated) |
-| `k_pc` | alpha | 0.16 /h | Table 1 (estimated) |
-| `k_pl` | gamma | 0.16 /h | Table 1 (estimated) |
+| `k_plasma_colon` | alpha | 0.16 /h | Table 1 (estimated) |
+| `k_plasma_lung` | gamma | 0.16 /h | Table 1 (estimated) |
 | `k_ce` | vartheta | 0.53 /h | Table 1 (estimated) |
 | `k_le` | delta | 0.24 /h | Table 1 (estimated) |
 | `growth_ecoli` | sigma | 0.28 /h | Table 1 (estimated) |

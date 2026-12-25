@@ -71,7 +71,7 @@ Model structure (Figure 1 of the paper; Supplementary Equations S1-S29):
   and release anti-miR-155. Antibodies follow permeation and diffusion to the
   cell surfaces; cisplatin crosses the capillary wall by diffusion
   (`d_chemo / dx_cap`) and diffuses into cancer cells.
-* **Tumor size.** Total tumor volume is `(L + TAM + CD8) / (1 - f_int - f_vasc)`
+* **Tumor size.** Total tumor volume is `(L + TAM + CD8) / (1 - fvol_tumor_interstitial - fvasc_tumor)`
   and the diameter is that of a sphere of the same volume. Both are returned as
   `tumor_vol` and `tumor_diam`.
 

@@ -70,7 +70,7 @@ below collects the complete provenance in one place.
 |---|---|---|---|
 | `led50_max` (`ED50_bar`, unvaccinated) | `log(1501)` | ED50 (unitless) | Table S1: 1501 (RSE 46%); Results p. 2890 |
 | `e_sars_vaccine_ge1dose_ed50_max` | `log(6272 / 1501)` | unitless | Table S1: 6272 (RSE 23%) vs 1501; Results p. 2890 (`P < 10^-4`) |
-| `lg` (`g`, Gompertz steepness) | `log(0.14)` | 1/day | Table S1: 0.14 (RSE 16%) |
+| `lk_gompertz` (`g`, Gompertz steepness) | `log(0.14)` | 1/day | Table S1: 0.14 (RSE 16%) |
 | `ltau` (`tau`, Gompertz inflection time) | `log(22.26)` | day | Table S1: 22.26 days (RSE 9%) |
 | `ld_evusheld` (`D`, Pre-Omicron ref) | `log(5956)` | ED50 (unitless) | Table S1: 5956 (RSE 12%); Results p. 2890 |
 | `e_sars_variant_omicron_ba1_d_evusheld` | `log(263 / 5956)` | unitless | Table S1: 263 (RSE 36%) vs 5956; Results p. 2890 |
@@ -81,18 +81,18 @@ below collects the complete provenance in one place.
 | `lphi` (refractory conversion `phi`) | `log(2.02e-6)` | 1/(cell*day) | Table S1: `2.02 x 10^-6` (RSE 82%) |
 | `lrho` (refractory reversion `rho`) | `log(1.01)` | 1/day | Table S1: 1.01 (RSE 28%) |
 | `lkon` (antibody binding `kON`) | `log(0.0018)` | 1/(day*ED50) | Table S1: 0.0018 (RSE 52%); Results p. 2890 |
-| `lk` (eclipse transition `k`) | `fixed(log(4))` | 1/day | Methods p. 2889: fixed at `4 d^-1` (ref 22) |
-| `lc` (free-virion clearance `c`) | `fixed(log(10))` | 1/day | Methods p. 2889: fixed at `10 d^-1` (ref 22) |
+| `lktr_eclipse` (eclipse transition `k`) | `fixed(log(4))` | 1/day | Methods p. 2889: fixed at `4 d^-1` (ref 22) |
+| `lkel_virus` (free-virion clearance `c`) | `fixed(log(10))` | 1/day | Methods p. 2889: fixed at `10 d^-1` (ref 22) |
 | `mu` (infectious fraction `mu`) | `fixed(1e-4)` | fraction | Methods p. 2889: fixed at `10^-4` (ref 23) |
 | `lkoff` (complex dissociation `kOFF`) | `fixed(log(2.16))` | 1/day | Methods p. 2889: fixed at `2.16 d^-1` (ref 21) |
 | `lgamma` (bound-virion clearance `gamma`) | `fixed(log(30))` | 1/day | Methods p. 2889: fixed at `3 * c = 30 d^-1` (ref 21) |
 | `T0` (initial target cells) | `fixed(4e6)` | cells | Methods p. 2889: `T0 = 4 x 10^6` |
 | `fscale` (sampling proportion `f`) | `fixed(2.5e-6)` | copies/10^4 cells/virion | Methods p. 2889: `f = 2.5 x 10^-6` (ref 4) |
 | `etaled50_max` | `3.0276` (`1.74^2`) | variance | Table S1: `omega = 1.74` (RSE 8%) |
-| `etalg` | `0.0576` (`0.24^2`) | variance | Table S1: `omega = 0.24` (RSE 20%) |
+| `etalk_gompertz` | `0.0576` (`0.24^2`) | variance | Table S1: `omega = 0.24` (RSE 20%) |
 | `etaltau` | `fixed(0.01)` (`0.10^2`) | variance | Table S1: `omega = 0.10` (fixed) |
 | `etald_evusheld` | `0.4624` (`0.68^2`) | variance | Table S1: `omega = 0.68` (RSE 18%) |
-| `etalR0` | `0.5329` (`0.73^2`) | variance | Table S1: `omega = 0.73` (RSE 6%) |
+| `etalr0` | `0.5329` (`0.73^2`) | variance | Table S1: `omega = 0.73` (RSE 6%) |
 | `addSd_log10_ed50` (`sigma1`) | `0.43` | log10 ED50 | Table S1: 0.43 (RSE 5%) |
 | `addSd_log10_viral_load` (`sigma2`) | `1.17` | log10 copies/10^4 cells | Table S1: 1.17 (RSE 4%) |
 | `ed50(t)` (sigmoid Gompertz + step `D`) | algebraic | ED50 | Equation 1, Methods p. 2888 |

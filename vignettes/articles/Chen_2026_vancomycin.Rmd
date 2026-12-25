@@ -61,7 +61,7 @@ female, 82.22% were in an ICU and 10.48% were after cardiothoracic surgery
 | `lcl` | log(7.84) | Table S4, theta_CL |
 | `lvc` | log(36.6) | Table S4, theta_V |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Results equations (constants, no RSE) |
-| `pma_tm50` | 37.1 weeks | Table S4, TM50 |
+| `tmat50` | 37.1 weeks | Table S4, TM50 |
 | `pma_hill` | -1.64 | Table S4, Hill |
 | `e_crcl_cl` | 1.02 | Table S4, theta_eGFR |
 | `e_cts_cl` | 0.783 | Table S4, theta_1 |

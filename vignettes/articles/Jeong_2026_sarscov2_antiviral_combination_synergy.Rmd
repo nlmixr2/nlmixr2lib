@@ -72,7 +72,7 @@ are from Table 2; the interaction exponents are from Table 1.
 | `lbeta` (infection rate beta) | log(2e-7 / 24) 1/h | Table 1 (fixed, Wang 2020) |
 | `lp_virus` (production rate p) | log(5e3 / 24) | Table 1 (fixed, Wang 2020) |
 | `ldelta` (infected-cell death delta) | log(0.5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
-| `lc_virus` (virus clearance c) | log(5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `lkel_virus` (virus clearance c) | log(5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
 | `target0` / `virus0` (T0 / V0) | 50000 / 5000 (MOI 0.1) | Methods; Table 1 |
 | `ic50_camostat` / `hill_camostat` | 2.7579 uM / 2.4835 | Table 2 |
 | `ic50_brequinar` / `hill_brequinar` | 193.3473 uM / 0.9165 | Table 2 |

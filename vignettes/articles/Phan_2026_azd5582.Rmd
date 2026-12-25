@@ -61,13 +61,13 @@ collects the structural and estimated parameters of M26.
 | `alphapop` (alpha) | 4.5561 | Table E `alpha`; `alpha_pop` |
 | `gammapop` (gamma) | 2.2534 | Table E `gamma`; `gamma_pop` |
 | `omegarpop` (omega) | 0.040016 | Table E `omega`; `omega_pop` |
-| `epsApop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
+| `eps_apop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
 | `zeta10pop` (log10 zeta, ref) | 1.28224 | Table E `log10 zeta1`; `L_scale_exp_pop` |
 | `bzetarhmab` | 1.08398 | `beta_L_scale_exp_Group_RhmAb_AZD5582` |
 | `bzetan803` | -0.506349 | `beta_RhmAb_N803` (0.5776) minus `beta_RhmAb` (1.084) |
 | `a_react` (a) | 0.001 | Table B (fixed) |
 | `dlatent` (dL) | 0.004 | Table B (fixed, = 4a) |
-| `cvir` (c) | 23 | Table B (fixed) |
+| `kel_virus` (c) | 23 | Table B (fixed) |
 | `deltai` (delta_I) | 1 | Table B (fixed) |
 | `ec50` (EC50) | 7.5 nM | Table B (fixed; Sampey et al.) |
 | `kelz` (k) | 90 /day | Table A/B (fixed; Nixon data) |

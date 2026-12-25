@@ -163,7 +163,7 @@ knitr::kable(trace_tab, caption = "Source trace for every fixed parameter.")
 ```
 
 The model equations are the standard one-compartment intravenous system
-(`d/dt(central) = -kel * central`, `kel = cl / vc`, `cl = cl_renal + cl_nonren`,
+(`d/dt(central) = -kel * central`, `kel = cl / vc`, `cl = cl_renal + cl_nonrenal`,
 `Cc = 1000 * central / vc`) with no nonstandard terms. The `1000` converts
 mg/L to the ng/mL used in Figure 1 and Supplemental Table 1.
 
@@ -619,7 +619,7 @@ changes the conclusion.
    CYP2C9 split (90:10 of metabolism; predicted 81% CYP2C8 contribution
    overall), the biliary arm and the additional systemic clearance do not
    change the plasma profile. They are recorded in `population$notes` and
-   lumped in `lcl_nonren`. Only the renal arm is separate, because Table 4
+   lumped in `lcl_nonrenal`. Only the renal arm is separate, because Table 4
    prints it as a clearance.
 8. **The lung prediction is not encoded.** The paper's statement that lung
    exposure is about 0.17 times plasma is the Rodgers and Rowland lung `Kp`

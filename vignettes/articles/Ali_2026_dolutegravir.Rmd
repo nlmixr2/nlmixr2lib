@@ -33,7 +33,7 @@ the CNS. Ali 2026 fitted a one-compartment oral model to sparse plasma data
 and then linked lumbar cerebrospinal-fluid (CSF) concentrations to it through
 a Sheiner-style effect compartment with a pseudo-partition coefficient (PPC).
 This gives both how fast CSF follows plasma (`ke0`) and the steady-state
-CSF-to-plasma ratio (`ppc`).
+CSF-to-plasma ratio (`kp_csf`).
 
 # Population
 
@@ -74,7 +74,7 @@ blocks of the Data S1 control streams, which carry the final estimates.
 | `e_wt_vc` (fixed) | 1 | Table 2 footnote; Data S1 `THETA(2)*(WT/70)` |
 | `e_smoke_cl` | 0.625 | Table 2 Smoking 0.625 (RSE 47.2%), '62.5% higher clearance'; Data S1 plasma THETA(7) |
 | `lke0` | log(0.38) 1/h | Table 2 KE0 0.38 (RSE 30.8%); Data S1 CSF THETA(4) |
-| `lppc` | log(0.00146) | Data S1 CSF THETA(3) 0.00146; Table 2 PPC 0.0015 (rounded; 95% CI 0.00124-0.00168) |
+| `lkp_csf` | log(0.00146) | Data S1 CSF THETA(3) 0.00146; Table 2 PPC 0.0015 (rounded; 95% CI 0.00124-0.00168) |
 | `etalcl` | 0.151 | Table 2 'BSV CL 0.151 (38.9)'; Data S1 plasma `$OMEGA 0.151` |
 | `propSd` | 0.457 | Data S1 plasma THETA(5); Table 2 'Proportional error (plasma) 0.206 (45.7)'; Table 4 b1 |
 | `propSd_Ccsf` | 0.127 | Data S1 CSF THETA(5); Table 2 'Proportional error (CSF) 0.016 (12.7)' |
@@ -82,7 +82,7 @@ blocks of the Data S1 control streams, which carry the final estimates.
 | CL/F equation | `cl = exp(lcl + etalcl) * (WT/70)^0.75 * (1 + 0.625 * SMOKE)` | Data S1 plasma `$PK` |
 | V/F equation | `vc = exp(lvc) * (WT/70)` | Data S1 plasma `$PK` (V eta is 0 FIX) |
 | Depot / central ODEs | first-order absorption with lag, linear elimination | Data S1 CSF `$DES` DADT(1), DADT(2); `ALAG1 = LAG` |
-| CSF ODE | `d/dt(csf) = ke0 * (ppc * Cc - csf)`, `Ccsf = csf` | Data S1 CSF `$DES` DADT(3); `CE_CSF = A(3)`; Data S1 equations |
+| CSF ODE | `d/dt(csf) = ke0 * (kp_csf * Cc - csf)`, `Ccsf = csf` | Data S1 CSF `$DES` DADT(3); `CE_CSF = A(3)`; Data S1 equations |
 | Residual error | `W = sqrt(ADD^2 + (IPRED * PROP)^2)` | Data S1 plasma and CSF `$ERROR` |
 
 # Typical-value steady state (Table 3)
@@ -197,10 +197,10 @@ as.data.frame(nca_typ$result) |>
 
 # CSF penetration
 
-The CSF compartment has no volume; it relaxes toward `ppc * Cc` at rate `ke0`.
+The CSF compartment has no volume; it relaxes toward `kp_csf * Cc` at rate `ke0`.
 Two properties follow directly and are the paper's headline CSF results: the
 equilibration half-life is `log(2) / ke0` = 1.82 h, and at steady state the
-CSF-to-plasma AUC ratio over a dosing interval equals `ppc` (0.146%, printed
+CSF-to-plasma AUC ratio over a dosing interval equals `kp_csf` (0.146%, printed
 as 0.15%).
 
 ```{r csf_checks}
@@ -393,12 +393,12 @@ stopifnot(
 # Assumptions and deviations
 
 * **Sequential fit packaged as one model.** The authors fitted the plasma
-  model first and then estimated `ke0` and `ppc` with each participant's
+  model first and then estimated `ke0` and `kp_csf` with each participant's
   plasma empirical Bayes estimates fixed. Because the CSF compartment has no
   volume and does not feed back into plasma, the joint model here gives the
   same predictions for the same individual parameters.
 * **Zero-variance random effects omitted.** The control streams carry etas on
-  V/F and ka, and on `ppc` and `ke0`, all as `0 FIX`. They are left out; only
+  V/F and ka, and on `kp_csf` and `ke0`, all as `0 FIX`. They are left out; only
   CL/F has between-subject variability. The authors note that variability in
   CSF penetration could not be estimated, so the CSF parameters are
   population values only.

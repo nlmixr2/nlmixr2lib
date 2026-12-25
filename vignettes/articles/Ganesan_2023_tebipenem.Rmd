@@ -83,8 +83,8 @@ carries an in-file comment naming its origin. The table below collects them.
 | `e_fed_ka` | 1.23 / 3.04 - 1 | Eq. 6 coefficient on `(1 - FAST)` = 1.23 1/h; Table 2 row labelled "Ka (fasted)" |
 | `e_healthy_ka` | 0.368 | Table 2 "Ka:Infection status"; Eq. 6 |
 | `e_dose_ka` | -0.478 | Table 2 "Ka:Dose effect"; Eq. 6 |
-| `lcl_nonren` | 15.6 L/h | Table 2 "CL NR" (Eq. 1 prints 10.2; see Errata) |
-| `e_crcl_cl_nonren` | 0.722 | Table 2 "CL NR, CLcr power"; Eq. 1 |
+| `lcl_nonrenal` | 15.6 L/h | Table 2 "CL NR" (Eq. 1 prints 10.2; see Errata) |
+| `e_crcl_cl_nonrenal` | 0.722 | Table 2 "CL NR, CLcr power"; Eq. 1 |
 | `lcl_renal` | 21.1 L/h | Table 2 "CL R, MAX"; Eq. 2 |
 | `crcl50_cl_renal` | 44.7 mL/min/1.73 m^2 | Table 2 "CL R, CLcr 50"; Eq. 2 |
 | `hill_cl_renal` | 2.13 | Table 2 "CL R, Hill"; Eq. 2 |

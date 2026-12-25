@@ -71,7 +71,7 @@ place in the source it came from. "SM" is the published supplementary material
 | (large filter multiplier) | 1, fixed | Table 2, `theta_FILT_High` = 1 Fixed; footnote "FILT_high, filter surface 1.2 m2 (reference)" |
 | `etalcl_renal` | log(1 + 0.70^2) | Table 2, IPV CLR = 70% CV (40-96); footnote gives CV = sqrt(exp(omega^2) - 1) x 100 |
 | `etalcl_hemodialysis` | log(1 + 0.20^2) | Table 2, IPV CLCKRT = 20% CV (5-26) |
-| `etalcl_nonren` | log(1 + 1.23^2) | Table 2, IPV CLM = 123% CV (59-239) |
+| `etalcl_nonrenal` | log(1 + 1.23^2) | Table 2, IPV CLM = 123% CV (59-239) |
 | `etalvc` | log(1 + 0.29^2) | Table 2, IPV V1 = 29% CV (11-44) |
 | `etalvp` | log(1 + 0.91^2) | Table 2, IPV V2 = 91% CV (28-188) |
 | (no IIV on CLD) | -- | Table 2 records "Ne" (not estimated) for the CLD IPV and shrinkage |

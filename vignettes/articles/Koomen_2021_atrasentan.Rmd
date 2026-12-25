@@ -95,7 +95,7 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 | Kidney: `e_uacr_red_gamma` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
 | Kidney: hazard equation | log-logistic | Control stream `$DES` `VAL1/(1+VAL2)` |
 | HF/edema: `sdlogt` | 1.89 | Table 2 'Baseline hazard'; control stream `BASE = THETA(1)` (SD of log time) |
-| HF/edema: `ltmed` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
+| HF/edema: `lt_median` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
 | HF/edema: `lauc50` | log(174.00) ng*h/mL | Table 2 AUC50 |
 | HF/edema: `e_b_type_natriuretic_peptide_haz` | 0.10 | Table 2 'BNP'; control stream `(BBNP/51)*THETA(3)` |
 | HF/edema: `e_crcl_haz` | -0.44 | Table 2; control stream `(EGFRBL2/40)*THETA(4)` |

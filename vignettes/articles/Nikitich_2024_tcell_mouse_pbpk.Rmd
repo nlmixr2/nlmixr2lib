@@ -87,7 +87,7 @@ str(mod()$population)
 | `lkdeg` (kdeg) | log(0.84) 1/h, fixed | Table 1 (Khot et al. Table 2) |
 | `lmu15ex` (mu15ex) | log(0.065) 1/h, fixed | **Not printed**; back-solved from Table 2 (see below) |
 | `lv_blood`, `lv_lung`, `lv_spleen`, `lv_liver`, `lv_lnode` | log(2.15), log(0.204), log(0.127), log(1.93), log(0.113) mL | Table 1 (ref 45) |
-| `lv_regln` | log(0.00512) mL, fixed | **Not printed**; back-solved from Table 2 (see below) |
+| `lv_lymph_node` | log(0.00512) mL, fixed | **Not printed**; back-solved from Table 2 (see below) |
 | Endogenous initial conditions | analytical steady state | Results ('Concentrations of endogenous T cells were at steady-state') |
 
 Table 1 also lists organ masses (lung 0.130 g, spleen 0.106 g, liver 1.013 g).

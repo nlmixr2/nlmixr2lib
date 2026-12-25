@@ -386,7 +386,7 @@ absorption).
 
 The two **elimination** rows do not reproduce, and this is diagnostic rather
 than a transcription failure. Under the shipped assignment, hepatobiliary
-clearance dominates (NSC `r nsc["lcl_nonren", "AUCCV"]`) and renal clearance is
+clearance dominates (NSC `r nsc["lcl_nonrenal", "AUCCV"]`) and renal clearance is
 negligible (`r nsc["lcl_renal", "AUCCV"]`) -- exactly the ordering the paper's
 own prose describes. Table S9 prints the opposite ordering (-0.39 biliary,
 -0.57 renal), and swapping the two values back to the SI code's assignment does

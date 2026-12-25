@@ -112,7 +112,7 @@ Per-parameter provenance is recorded as an in-file comment next to each
 | `lkdeg_insulin` | kdegI (1/h) | 30.5 | 30.9 | Table 4 |
 | `lkdeg_glucagon` | kdegE (1/h) | 5.73 | 5.76 | Table 4 |
 | `lkint` | kin (1/h) | 21.5 | 12.1 | Table 4 |
-| `lvh` | Vh (L) | 4.65 | 4.96 | Table 4 |
+| `lv_liver_interstitial` | Vh (L) | 4.65 | 4.96 | Table 4 |
 | `lkon` | kon (1/pmol/h) | 0.0036 (fixed) | 0.0036 (fixed) | Table 2; Methods; supplement Table 7 footnote |
 | `lkoff` | koff (1/h) | 14.4 (fixed) | 14.4 (fixed) | Table 2; Methods (0.24 1/min) |
 | `lkrec` | krec (1/h) | 0.18 (fixed) | 0.18 (fixed) | Table 2; Methods (0.003 1/min) |
@@ -141,7 +141,7 @@ Per-parameter provenance is recorded as an in-file comment next to each
 | `Gc`, `Ic`, `GNc` | g/L, mU/L, pmol/L |
 | `fhgp`, `hgp_base`, `vmax_hgp`, `vmax_ii` | g/L/h |
 | `vmax_id * Ic * Gc / (km_id + Gc)` | g/L/h, so `vmax_id` is 1/h per mU/L |
-| `kon * vh * GNc` | (1/pmol/h) x L x pmol/L = 1/h |
+| `kon * v_liver_interstitial * GNc` | (1/pmol/h) x L x pmol/L = 1/h |
 | `koff`, `kint`, `krec`, `kint_free`, `kdeg_*` | 1/h |
 | `d/dt(glucose)` = `v_glucose` x (g/L/h) | g/h |
 | `d/dt(target_gcgr_liver)`, `d/dt(complex_gcgr_liver)` | fraction/h |

@@ -80,19 +80,19 @@ The same information is available programmatically via each model's
 | `tumor_vol(0) = 0` at inoculation | n/a | Eq. 7 (no initial condition printed; see Assumptions) |
 | `psi` | 20 (fixed) | not printed; Simeoni 2004 value (see Assumptions) |
 | Treated: `lkel` (KDE) | 0.0292 1/h | Table 3, treated group |
-| Treated: `ltumorExpGrowth` (L0) | 0.013 1/h (fixed) | Table 3, treated group ('FIX') |
-| Treated: `ltumorLinGrowth` (L1) | 16.7 mm^3/h (fixed) | Table 3, treated group ('FIX') |
+| Treated: `ltumor_exp_growth` (L0) | 0.013 1/h (fixed) | Table 3, treated group ('FIX') |
+| Treated: `ltumor_lin_growth` (L1) | 16.7 mm^3/h (fixed) | Table 3, treated group ('FIX') |
 | Treated: `lkin` (W0) | 0.0631 mm^3/h | Table 3, treated group 'WO' |
 | Treated: `lkkill` (KCD) | 0.0427 1/h | Table 3, treated group |
 | Treated: `lemax` (EMAX) | 0.164 | Table 3, treated group |
 | Treated: `ledk50` (EDK50) | 0.00116 U/h | Table 3, treated group |
-| Treated: `etaltumorExpGrowth` | 8.8% CV | Table 3, treated group IIV |
-| Treated: `etaltumorLinGrowth` | 62.2% CV | Table 3, treated group IIV |
+| Treated: `etaltumor_exp_growth` | 8.8% CV | Table 3, treated group IIV |
+| Treated: `etaltumor_lin_growth` | 62.2% CV | Table 3, treated group IIV |
 | Treated: `propSd` | 0.246 | Table 3, treated group proportional error |
-| Vehicle: `ltumorExpGrowth` (L0) | 0.013 1/h | Table 3, vehicle group |
-| Vehicle: `ltumorLinGrowth` (L1) | 16.7 mm^3/h | Table 3, vehicle group |
+| Vehicle: `ltumor_exp_growth` (L0) | 0.013 1/h | Table 3, vehicle group |
+| Vehicle: `ltumor_lin_growth` (L1) | 16.7 mm^3/h | Table 3, vehicle group |
 | Vehicle: `lkin` (W0) | 0.0736 mm^3/h | Table 3, vehicle group |
-| Vehicle: `etaltumorExpGrowth` | 13.5% CV | Table 3, vehicle group IIV |
+| Vehicle: `etaltumor_exp_growth` | 13.5% CV | Table 3, vehicle group IIV |
 | Vehicle: `propSd` | 0.285 | Table 3, vehicle group proportional error |
 
 # Virtual cohort

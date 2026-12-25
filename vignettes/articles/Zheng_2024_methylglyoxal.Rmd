@@ -33,7 +33,7 @@ species.
 * Model code (Berkeley Madonna, both species): <https://doi.org/10.6084/m9.figshare.27160080.v1>
 
 The model structure (Fig. 2 of the paper) is a classic flow-limited PBPK: an
-oral dose enters the **stomach**, which empties (first-order, rate `ksto`) into
+oral dose enters the **stomach**, which empties (first-order, rate `kst`) into
 a **seven-compartment small-intestinal lumen transit chain** (`intestine1` ...
 `intestine7`). MGO is absorbed from each lumen sub-compartment directly into
 the **liver** with rate constant `kabin = Papp * SAin * fa`, where the apparent
@@ -74,7 +74,7 @@ entry in `inst/modeldb/specificDrugs/Zheng_2024_methylglyoxal_mouse.R` and its
 | `QC` | 15.4*BW^0.75 | 15*BW^0.74 | Supplementary Table S1 |
 | `QFc`,`QLc`,`QRc`,`QSc` | 0.070/0.158/0.630/0.142 | 0.052/0.227/0.370/0.351 | Supplementary Table S1 |
 | `PF`,`PL`,`PR`,`PS` | 0.17/0.54/0.53/0.48 | 0.17/0.54/0.53/0.48 | Supplementary Table S1 (QIVIVE, Rodgers & Rowland) |
-| `ksto` | 0.36 /h | 2.8 /h | model code |
+| `kst` | 0.36 /h | 2.8 /h | model code |
 | `PappCaco2` | -5.96 (log10 cm/s) | -5.96 | model code (Caco-2, 1.09e-6 cm/s) |
 | `Papp` scaling | Eqs. 1-2 (/3.6 to mouse) | Eq. 1 | text / model code |
 | `Vin`,`SAin`,`kin` | 0.00012 L / 0.013 dm^2 / 4.17 /h | 1.29 L / 10.3 dm^2 / 2.19 /h | model code |

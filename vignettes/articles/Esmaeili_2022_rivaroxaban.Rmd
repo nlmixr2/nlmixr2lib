@@ -70,7 +70,7 @@ The per-parameter provenance is also recorded as in-file comments next to every
 | `lvc` | `log(61.2)` (L) | Table 2 (p. 1287), final PK model (RSE 10%) |
 | `lcl` | `log(3.7)` (L/h) | Table 2, Section 3.3, Equation 3 (p. 1287-1288; RSE 8%; Abstract/Discussion print 3.68) |
 | `e_crcl_cl` | `0.89` (unitless) | Table 2 (`beta_1`, RSE 31%, p = 0.0013) & Equation 3 (p. 1287-1288) |
-| `e_score_ctp_cl` | `-1.76` (unitless) | Table 2 (`beta_2`, RSE 32%, p = 0.0018) & Equation 3 (p. 1287-1288) |
+| `e_score_child_pugh_cl` | `-1.76` (unitless) | Table 2 (`beta_2`, RSE 32%, p = 0.0018) & Equation 3 (p. 1287-1288) |
 | `etalvc` | `0.0431552` (CV 21%) | Table 2 (p. 1287), `log(0.21^2 + 1)`, Eq. 1 |
 | `etalcl` | `0.316342` (CV 61%) | Table 2 (p. 1287), `log(0.61^2 + 1)`, Eq. 1 |
 | `propSd` | `0.38` (fraction) | Table 2 (p. 1287), proportional error `b` (RSE 11%) |

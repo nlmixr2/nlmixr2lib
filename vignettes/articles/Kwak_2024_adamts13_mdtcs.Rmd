@@ -64,8 +64,8 @@ supplement is multiplied by its compartment volume.
 | V1, plasma volume (`lvc`) | 0.85 mL | 0.85 mL | Table 1 (Zhao 2015), fixed |
 | V2, endosomal volume (`lvendosome`) | 0.1 mL | 0.1 mL | Table 1 (Garg and Balthasar 2007), fixed |
 | V3, interstitial fluid volume (`lvisf`) | 4.35 mL | 4.35 mL | Table 1 (Zhao 2015), fixed |
-| V4, lymph volume (`lvlymph`) | 1.6 mL | 1.6 mL | Table 1 (Zhao 2015), fixed |
-| L, lymph flow (`llymphflow`) | 0.12 mL/h | 0.12 mL/h | Table 1 (Zhao 2015), fixed |
+| V4, lymph volume (`lv_lymph`) | 1.6 mL | 1.6 mL | Table 1 (Zhao 2015), fixed |
+| L, lymph flow (`lq_lymph`) | 0.12 mL/h | 0.12 mL/h | Table 1 (Zhao 2015), fixed |
 | krc, endosomal recycling (`lkrec`) | 5.1975 1/h | 5.1975 1/h | Table 1 (Yuan 2018), fixed |
 | ke, endosome to lysosome (`lkdeg`) | 0.5396 1/h | 0.5396 1/h | Table 1 (Yuan 2018), fixed |
 | KD, FcRn at pH 6.0 (`lkd_fcrn`) | -- | 0.144 nM | Table 1; Results (BLI), fixed |

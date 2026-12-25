@@ -599,7 +599,7 @@ are not machine-readable in the published Supplementary Table S2.
      CTL killing term as a saturable factor
      `k_kill (1 + IFNb/(km_kill + IFNb)) I CTL`. The code puts it on the
      non-specific death term instead, and linearly:
-     `deg_I = b_I * I * (1 + k_IFNb_kill * IFNb)`, with `k_kill * I * CTL`
+     `deg_I = b_I * I * (1 + k_ifnb_kill * IFNb)`, with `k_kill * I * CTL`
      unpotentiated. The parameter `km_kill` is never used by the code.
    * *SP-D and ferritin release.* Suppl. Eq. 26--27 include the same IFNb
      potentiation factor on the CTL-killing source term; the code uses the
@@ -608,8 +608,8 @@ are not machine-readable in the published Supplementary Table S2.
      parameters (`kM1(TNFa)`, `KDC(IFNg)`); the code correctly uses the
      neutrophil-specific `k_N_*` / `km_N_*` parameters.
    * *Dendritic-cell GM-CSF activation.* Suppl. Eq. 7 uses `kDC(GM-CSF)` /
-     `KDC(GM-CSF)`; the code uses the macrophage constants `k_M1_GMCSF` /
-     `km_M1_GMCSF`. No DC-specific GM-CSF parameters exist in the spreadsheet.
+     `KDC(GM-CSF)`; the code uses the macrophage constants `k_m1_gmcsf` /
+     `km_m1_gmcsf`. No DC-specific GM-CSF parameters exist in the spreadsheet.
    * *CTL IL-2 potentiation.* Suppl. Eq. 12 potentiates IL-12-driven CTL
      activation by IL-2; the code's second factor uses `IL12` in both the
      numerator and the denominator. The homologous Th1 equation does use `IL2`.
@@ -618,15 +618,15 @@ are not machine-readable in the published Supplementary Table S2.
      spreadsheet parameter `a_il1b_at1` is never referenced. The code form is
      reproduced, and the model file carries an inline note.
    * *Damaged AT2 clearance.* Suppl. Eq. 6 writes a distinct `beta_dAT2`; the
-     code reuses `b_dAT1` for both damaged pools, and no `b_dAT2` parameter
+     code reuses `b_dat1` for both damaged pools, and no `b_dAT2` parameter
      exists.
    * *CRP production.* Suppl. Eq. 25 is written in terms of `Vm_Prot_synth` and
      `vol_liver`; the code instead uses `k_livercrp * Liver * (IL6_c * Liver)`
      (note `Liver` appearing twice) and never references the spreadsheet's
      `VmProtSynth` / `KmProtSyn`. The code form is reproduced.
    * *Type I IFN inhibition of infection.* Suppl. Eq. 1--2 write
-     `1 - k_int_IFNb * IFNb/(km_int_IFNb + IFNb)`; the code writes the
-     algebraically identical `km_int_IFNb/(km_int_IFNb + IFNb)`.
+     `1 - k_int_IFNb * IFNb/(km_int_ifnb + IFNb)`; the code writes the
+     algebraically identical `km_int_ifnb/(km_int_ifnb + IFNb)`.
    * *Virus phagocytosis.* The Suppl. Eq. 1 narrative states that virus is
      phagocytosed by dendritic cells and macrophages, and the spreadsheet
      carries a `k_V_innate` parameter, but no such term appears in the code's

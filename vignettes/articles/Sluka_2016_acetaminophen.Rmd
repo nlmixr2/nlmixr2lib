@@ -82,7 +82,7 @@ below collect them.
 | `v_other` | total minus the six named volumes | SBML initial assignment `VRest` (33.47 L; Table 2 33.47) |
 | `lka` | log(1.5) | Table 2 `pbpk_kGutabs` 1.5 1/h |
 | `fup` | 0.8 | Table 2 `pbpk_Fup` |
-| `bp` | 1.09 | Table 2 `pbpk_Rb2p` |
+| `bpr` | 1.09 | Table 2 `pbpk_Rb2p` |
 | `lkp_liver`, `lkp_kidney`, `lkp_other` | log(1), log(1), log(1.6) | Table 2 `pbpk_Kl2p`, `pbpk_Kk2p`, `pbpk_Kr2p` |
 | `qgfr` | 0.714 L/h | Table 2 `pbpk_Qgfr`; S1 File Table 10 REFSIM |
 | `kmet` | 9.5 1/h | deposited SBML `CLmetabolism` (not printed in the paper tables) |
@@ -357,7 +357,7 @@ knitr::kable(
 * **Observed quantity.** Fig 4 plots venous whole-blood concentration against
   plasma data; the multiscale driver converts venous blood to plasma by
   dividing by the blood-to-plasma ratio. The model returns both: `Cvenous`
-  (Fig 4) and `Cc` (plasma). With `bp = 1.09` the plasma value is about 8%
+  (Fig 4) and `Cc` (plasma). With `bpr = 1.09` the plasma value is about 8%
   lower.
 * **Units.** The SBML PBPK model works in moles; the packaged model works in
   mg so that `Cc` is in mg/L (ug/mL), the unit of Fig 4. The PBPK model is

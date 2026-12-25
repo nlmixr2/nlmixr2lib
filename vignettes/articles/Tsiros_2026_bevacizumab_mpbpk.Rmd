@@ -74,7 +74,7 @@ str(ui$population)
 | `vlymph` | V_blood | Appendix C Eq. 72 |
 | `hct` | 0.43 (fixed) | Appendix C text |
 | `kp` | 0.8 (fixed) | Appendix C text (native IgG1, Cao 2013) |
-| `ltot` | 3 L/day = 0.125 L/h (fixed) | Appendix C text |
+| `q_lymph` | 3 L/day = 0.125 L/h (fixed) | Appendix C text |
 | `sigmal` | 0.2 (fixed) | Appendix C text |
 | `sigma_tight` | 0.8378 | Table 3, D-PINNs (sigma1) |
 | `sigma_leaky` | 0.7529 | Table 3, D-PINNs (sigma2) |

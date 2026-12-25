@@ -78,10 +78,10 @@ the figures below.
 | Production `pvir` | 10^1.8 /day | 10^1.26 /day | Table 1 |
 | Refractory conversion `phi` | 10^-4.63 | 10^-4.34 | Table 1 |
 | Refractory reversion `rho` | 10^-1.94 | 10^-1.98 | Table 1 |
-| Eclipse->productive `kinf` | 4 /day (fixed) | -- | Methods |
-| Free-virus clearance `cvir` | 15 /day (fixed) | -- | Methods |
-| Nirmatrelvir PK `ka,kPL,kLP,kcl,Vol` | 57.89, 2.81, 1.21, 30.81, 25058.3 | -- | Table S4 |
-| Molnupiravir PK `ka,kPL,kLP,kcl,Vol` | 16.48, 2.36, 0.71, 13.55, 92569.9 | -- | Table S4 |
+| Eclipse->productive `ktr_eclipse` | 4 /day (fixed) | -- | Methods |
+| Free-virus clearance `kel_virus` | 15 /day (fixed) | -- | Methods |
+| Nirmatrelvir PK `ka,kPL,kLP,kel,Vol` | 57.89, 2.81, 1.21, 30.81, 25058.3 | -- | Table S4 |
+| Molnupiravir PK `ka,kPL,kLP,kel,Vol` | 16.48, 2.36, 0.71, 13.55, 92569.9 | -- | Table S4 |
 | Nirmatrelvir PD `emax,hill` | 0.999, 3.16 | -- | Esmaeili 2024 Table S4 |
 | Nirmatrelvir in-vivo `ec50` | 10^2.004 | 10^1.78 | Table 2 / Fig 8 |
 | Molnupiravir PD `emax,hill` | 1.0, 2.05 | -- | Esmaeili 2025 Suppl Table 2 |
@@ -379,7 +379,7 @@ knitr::kable(pk_summary, caption = "Simulated plasma PK; paper reports peak ~300
 
 # Assumptions and deviations
 
-- **Infectious-virus clearance uses the free-virus rate `cvir` (= c), not the
+- **Infectious-virus clearance uses the free-virus rate `kel_virus` (= c), not the
   infected-cell death rate `delta`.** The authors' selected model ("Eclipse
   refractory", Table S1, bolded) clears `Vpfu` at the same rate as viral RNA, and
   the text states twice that "infectious viruses were cleared at the same rate as
@@ -387,15 +387,15 @@ knitr::kable(pk_summary, caption = "Simulated plasma PK; paper reports peak ~300
   displayed Methods ODE (and Fig 2A's equation image) instead shows a `delta *
   Vpfu` term, which matches the *non-selected* "TCID50 cleared with infected
   cells" variant and is an internal inconsistency. The Table 1 parameter values
-  were estimated under the selected (`cvir`) model, so the packaged model uses
-  `cvir` for self-consistency.
+  were estimated under the selected (`kel_virus`) model, so the packaged model uses
+  `kel_virus` for self-consistency.
 - **The combination infectious/non-infectious split follows the monotherapy
   convention** (`Vpfu` carries the infectious fraction `mu`). The paper's
   combination equation block swaps `mu` between `Vpfu` and `Vni` relative to the
   monotherapy equations; this is an apparent typesetting error and the consistent
   monotherapy convention is used.
 - **PK uses the paper's rate-constant parameterisation** (`ka`, `kPL`, `kLP`,
-  `kcl`, `Vol`; Table S4), not a clearance/volume parameterisation. `ka` is
+  `kel`, `Vol`; Table S4), not a clearance/volume parameterisation. `ka` is
   therefore a fixed first-order rate constant, which is why
   `checkModelConventions()` suggests the log-scale `lka`; the maintainers kept
   the rate-constant form to match the published PK model and its sibling transfer

@@ -82,7 +82,7 @@ main-text equations are the narrative form of the same mass balance.
 | `venous_return` (sum over draining tissues) | Suppl. `Venous = Qad*(...) + ... + Qre*(...)` |
 | `absorption = ka * depot * fdepot` | Suppl. `Absorption = Ka*D*F` |
 | Tissue concentrations `c_<organ>` | Suppl. `{Calculation of total concentrations - mg/L}` |
-| `c_venous_plasma = c_venous / bp` (the observable) | Suppl. `Cplasmavenous = Cvenous/BP` |
+| `c_venous_plasma = c_venous / bpr` (the observable) | Suppl. `Cplasmavenous = Cvenous/BP` |
 | `cu_liver`, `cu_kidney` | Suppl. `{Calculation of free concentrations - mg/L}` |
 | `cl_met` microsomal scaling | Suppl. `{Clearance calculations}`; main text Eq. 3 |
 | `mppgl = 45` mg/g | Suppl. `MPPGL = 45` |
@@ -94,7 +94,7 @@ main-text equations are the narrative form of the same mass balance.
 | `q_<organ> = qc * fq_<organ>` | Suppl. `{Total tissue blood flows - L/hr}` |
 | `q_ha = q_hepatic - q_gut - q_spleen` | Suppl. `Qha = Qh - Qgu - Qsp` |
 | `kp_<organ>` (13 values, all 1) | Suppl. `{Tissue to plasma partition coefficients}` |
-| `fup = 1`, `bp = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
+| `fup = 1`, `bpr = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
 | `clint = 10` uL/min/mg, `cl_renal = 0` L/h | Suppl. `{Clearances}` |
 | `ka = 1` /h, `fdepot = 1` | Suppl. `{Absorption}` |
 | 100 mg oral / 0 mg IV dose | Suppl. `{DOSING}` `PODOSE = 100`, `IVDOSE = 0` |

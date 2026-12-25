@@ -77,8 +77,8 @@ Kp,uu,brain = Cu,brain,ISF / Cu,plasma = CLin / CLef
 |----------------------|----------|-------------|-----------------|
 | `cl` systemic (total) clearance CL | 0.184 L/h | 1.498 L/h | Table S4 'Systemic clearance, CL' |
 | `vc` apparent (total) Vd | 0.232 L | 1.022 L | Table S4 'Apparent volume of distribution, Vd' |
-| `clin` BBB influx clearance CLin | 0.033 L/h | 0.025 L/h | Table S4 'Clin' |
-| `clef` BBB efflux clearance CLef (Clout) | 0.071 L/h | 0.261 L/h | Table S4 'Clout' |
+| `cl_bbb_influx` BBB influx clearance CLin | 0.033 L/h | 0.025 L/h | Table S4 'Clin' |
+| `cl_bbb_efflux` BBB efflux clearance CLef (Clout) | 0.071 L/h | 0.261 L/h | Table S4 'Clout' |
 | `v_brain` unbound brain volume Vu,brain | 0.009378 L | 0.006714 L | Table S4 'Vu,brain' (= 5.21 / 3.73 mL/g x 1.8 g) |
 | `fu` fraction unbound in plasma | 0.252 | 0.797 | Table 2 / Table S4 'fu,plasma' |
 | Kp,uu,brain (= CLin/CLef) | 0.46 | 0.097 | Table 2 'Kp,uu,brain' |

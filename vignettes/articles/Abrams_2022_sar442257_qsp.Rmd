@@ -97,7 +97,7 @@ inlined form is not compiled here because it doubles the build time.
 | Antigen densities (`CD3per_*`, `CD28per_*`, `CD38per_*`) | Table S2 |
 | Collision factor, bridges per synapse, scaling cell numbers (`kcoll`, `Br_perS`, `<cell>_0`) | Table S2 |
 | Cytokine production and degradation (`kprod_*`, `kdeg_<cytokine>`) | Table S2; Methods, "Model overview" |
-| Soluble CD38 (`kshedMM_s38`, `kshedTRGT_s38`, `kdeg_sCD38`) | Table S2 |
+| Soluble CD38 (`kshed_mm_s38`, `kshed_trgt_s38`, `kdeg_sCD38`) | Table S2 |
 | Initial cell numbers and soluble CD38 (`bl_*`) | Table S2, "Initial Value" block |
 | Ineffective-synapse definition used in `mm_ineff` | Generator output file `tsAb_FullODEs_DosePred_SYNie` (`SYN_MMiec`); Methods, bispecific paragraph |
 | Bispecific comparator (`kon_CD28 = 0`) | Methods, "Model simulation" |
@@ -197,8 +197,8 @@ stopifnot(
 ```
 
 Without drug the simulated killing at 72 h is 15.9%. This is net natural loss
-alone: `1 - exp(-(kdeg_MM - kpr_MM) * 72)` = 15.9% with Table S2's
-`kdeg_MM = 0.0025` and `kpr_MM = 1e-4` 1/h. So the paper's "MM cell killing"
+alone: `1 - exp(-(kdeg_MM - kpr_mm) * 72)` = 15.9% with Table S2's
+`kdeg_MM = 0.0025` and `kpr_mm = 1e-4` 1/h. So the paper's "MM cell killing"
 is loss from the initial MM count, not killing relative to an untreated
 control, and `pct_mm_killed` is defined the same way.
 
@@ -333,14 +333,14 @@ unlabelled, that limb is not checked.
   at time zero. Users can still give an infusion through `rate` on `tsAb`. The
   nM-to-molecule conversion uses the Table S2 well volume `Vol = 2e-4` L, which
   also makes the per-molecule `kon` values physically sensible
-  (`kon_CD38 = 1.36e-11` per molecule per hour is 4.6e5 per molar per second).
+  (`kon_cd38 = 1.36e-11` per molecule per hour is 4.6e5 per molar per second).
   The Figure 3 reproduction confirms both choices.
 * **Soluble CD38 at time zero.** The Methods say sCD38 "is not present
   initially" in the in vitro model. However, Table S2 gives an initial value of
   4.96e6 molecules for the dose-prediction module, citing a literature serum
   level. The Table S2 value is used because this file is the dose-prediction
   module, and each soluble CD38 molecule starts with one free CD38 site. Set
-  `bl_sCD38 = 0` for the calibration-experiment setting.
+  `bl_scd38 = 0` for the calibration-experiment setting.
 * **Scaling cell numbers.** Table S2 describes the `<cell>_0` constants in the
   synapse-formation denominator as "Set to initial cell number". However, the
   printed values do not equal the printed initial cell numbers: for example,
@@ -351,6 +351,6 @@ unlabelled, that limb is not checked.
   model carries no IIV and no residual error. Figure 2 (calibration fits) and
   the population means and SDs in Figure 4C are not reproduced; only the
   shape of Figure 4C is compared.
-* **Units.** `kshedMM_s38` is printed in "Molecules/cell/hr", but the generator
+* **Units.** `kshed_mm_s38` is printed in "Molecules/cell/hr", but the generator
   multiplies it by the number of free MM-cell CD38 receptors, so it acts per
   receptor (1/h). The label states this.

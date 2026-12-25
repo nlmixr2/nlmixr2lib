@@ -51,7 +51,7 @@ The per-parameter origin is also recorded as an in-file comment next to each `in
 | `lvc = log(9.94)` (theta_V1)     | 9.94 L          | Chi 2018 page 6930 prose listing                      |
 | `lq  = log(1.2)`  (theta_Q)      | 1.2 L/min       | Chi 2018 page 6930 prose listing                      |
 | `lvp = log(52.9)` (theta_V2)     | 52.9 L          | Chi 2018 page 6930 prose listing                      |
-| `e_ctp_score_vp` (theta_CTP)     | -0.848          | Chi 2018 page 6930 prose listing                      |
+| `e_score_child_pugh_vp` (theta_CTP)     | -0.848          | Chi 2018 page 6930 prose listing                      |
 | OMEGA (all etas)                 | NOT REPORTED    | -                                                     |
 | SIGMA (residual error)           | NOT REPORTED    | -                                                     |
 | GOF / VPC / individual estimates | NOT REPORTED    | -                                                     |

@@ -73,7 +73,7 @@ parameters the model stores `omega^2 = log(1 + CV^2)`.
 | Placebo equation | see below | Methods equation 1, read with Rostami-Hodjegan 2001 |
 | `lrbase` (Baseline_cough) | 10.7 coughs | Table 3 |
 | `lscale_pbo` (scale) | 4.5 coughs | Table 3 |
-| `lkpbo` (K) | 0.2 1/h | Table 3 |
+| `lkplacebo` (K) | 0.2 1/h | Table 3 |
 | Combined-effect equation | n/a | Methods equation 2 |
 | `lke0`, `lke0_dxor` | 0.08, 0.02 1/h | Table 3 |
 | `lic50` | 0.3 ng/mL | Table 3 |

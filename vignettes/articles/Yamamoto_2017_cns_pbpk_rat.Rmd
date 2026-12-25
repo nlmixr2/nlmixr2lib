@@ -151,7 +151,7 @@ knitr::kable(tab1)
 | `PHF1-7` | Table 5; Henderson-Hasselbalch Eqs. 10-17 |
 | `BF` | Table 5; closed form in Supplementary Material S1 |
 | `V_*`, `Q_*`, `SA_*`, `w_BBB` | Table 3 |
-| `f_trans`, `f_para_BBB`, `f_para_BCSFB` | Table 3 footnotes b and c (99.8 %, 0.006 %, 0.016 %) |
+| `f_trans`, `f_para_bbb`, `f_para_bcsfb` | Table 3 footnotes b and c (99.8 %, 0.006 %, 0.016 %) |
 
 ## Validation 1 -- the combined clearances of Table 5
 

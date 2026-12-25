@@ -463,7 +463,7 @@ cat(sprintf("Cattle 8000 ug/kg: dose = %.2f mg; max mass-balance error = %.2e mg
   reproduces the deposited blood-concentration time course (peak near day 28).
 - **Non-dairy sheep.** The sheep file encodes the dairy configuration (mammary +
   milk). The non-dairy validation (Zafeiraki et al. 2016) is obtained by setting
-  `qmilk = 0` and rescaling the tissue volume and blood-flow fractions without
+  `q_milk = 0` and rescaling the tissue volume and blood-flow fractions without
   the mammary, as the paper describes; it is not reproduced as a separate
   packaged model.
 - **Units.** Model amounts are mg and concentrations mg/L; the deposited

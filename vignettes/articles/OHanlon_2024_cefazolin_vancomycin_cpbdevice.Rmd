@@ -90,7 +90,7 @@ one place.
 | `lbmax_albumin` | `log(276)` (276 mg/L; RSE 9.9%) | Table 3 (Original); Data S1 `POP_BMAX_ALBC = 276` |
 | `lkd_albumin` | `fixed(log(28.7))` (28.7 mg/L) | Table 3 (`28.7 FIX`); Methods p. 1411; Data S1 `POP_KD_ALBC` |
 | `lthalf_off_albumin` | `fixed(log(1))` (1 min) | Table 3 (`1 FIX`); Methods p. 1411; Data S1 `POP_T2OFF_ALBC` |
-| `krbc` | `fixed(0.08)` (unitless) | Methods p. 1411 (Derendorf 1987); Data S1 `RBC_PARTITION_CEF = 0.08` |
+| `kp_rbc` | `fixed(0.08)` (unitless) | Methods p. 1411 (Derendorf 1987); Data S1 `RBC_PARTITION_CEF = 0.08` |
 | `thalf_eq_rbc` | `fixed(5)` (5 min) | Methods p. 1411; Data S1 `TEQ_RBC_CEF = 5/60 h` (used for both drugs) |
 | `lthalf_abs_van` | `log(1.15)` (1.15 h; RSE 9.78%) | Table 6 (`Tabs`, printed 'Tables'); Data S1 `TABS_11 = 1.15` |
 | `lbmax_van_neonate` | `log(5.20)` (5.20 mg; RSE 132%) | Table 6 (Original); Data S1 `POP_BMAX_VAN_NEO = 5.2` |
@@ -100,7 +100,7 @@ one place.
 | `lthalf_off_van_pmea` | `log(0.685)` (0.685 min; RSE 101%) | Table 6 (Original) |
 | `lkd_van_nopmea` | `log(0.01)` (0.01 mg/L; RSE 188%) | Table 6 (Original) |
 | `lthalf_off_van_nopmea` | `log(0.751)` (0.751 min; RSE 87.2%) | Table 6 (Original) |
-| `krbc_van` | `fixed(0.333)` (unitless) | Data S1 `RBC_PARTITION_VAN = 0.333` (Shin et al. 1992) |
+| `kp_rbc_van` | `fixed(0.333)` (unitless) | Data S1 `RBC_PARTITION_VAN = 0.333` (Shin et al. 1992) |
 | `propSd`, `addSd` | `0.0607`, `12.1 mg/L` | Table 3 (RUV CV, RUV SD); Eq. 6; Data S1 `$ERROR` |
 | `propSd_van`, `addSd_van` | `0.129`, `1.30 mg/L` | Table 6 (RUV CV, RUV SD); Eq. 6; Data S1 `$ERROR` |
 | `koff = log(2)/thalf_off`, `kon = koff/kd` | n/a | Equations 1-2 (p. 1411); Data S1 `$PK` |

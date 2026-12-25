@@ -92,7 +92,7 @@ equations, parameters, and dimensional checks in one place.
 Note on adsorption stoichiometry: in Eqs. S14-S15, each phage adsorption event
 removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 `phi` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
-`1.2e-7 1/(h*CFU)` in Eq. S14/S15. Because lung volume is `vl = 1 mL`, `P_C`
+`1.2e-7 1/(h*CFU)` in Eq. S14/S15. Because lung volume is `v_lung = 1 mL`, `P_C`
 (tabulated as PFU/mL) is numerically identical to PFU in the saturation term
 `1 + (P + Pn) / P_C`.
 
@@ -103,7 +103,7 @@ removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 | `lke_c` | `log(0.14)` (1/h) | Fixed | Table S1 ($k_{eC}$, Thepen 1989); `.mlxtran` `ke_C_pop` |
 | `lemax_c` | `log(400)` (unitless) | Fixed | Table S1 ($E_{max,C}$); `.mlxtran` `Emax_clo_pop` |
 | `la50_c` | `log(0.16)` (mg) | Fixed (seq. est.) | Table S1 ($A_{50,C}$, RSE 34%); `.mlxtran` `CL50_pop` |
-| `lvb`, `lvl` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
+| `lvb`, `lv_lung` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
 | `lnb0` | `log(1.8e6)` (cells/mL) | Estimated | Table S1 ($N_{B0}$, RSE 12%) |
 | `lkout_nb` | `log(0.115)` (1/h) | Fixed | Table S1 ($k_{outN}$, Boxio 2004) |
 | `lnl0` | `log(81500)` (cells/mL) | Fixed | Table S1 ($N_{L0}$); `.mlxtran` `NL0_pop` |
@@ -732,7 +732,7 @@ stopifnot(
   authors' Monolix model code, baseline lung monocytes and macrophage carrying
   capacity scale with each mouse's individual baseline AM density
   (`ml0 = ma0 / 3`, `mmax = 3 * ma0`), and monocyte lung-to-blood efflux is
-  derived as `k_mlb = k_mbl * mb0 / ml0 * (vb / vl)` with `k_mbl = 2 * kout_mb`.
+  derived as `k_mlb = k_mbl * mb0 / ml0 * (vb / v_lung)` with `k_mbl = 2 * kout_mb`.
   This guarantees `1 - ma0 / mmax = 2/3 > 0` and exact baseline homeostasis
   even when large IIV on `ma0` (`omega = 1.11`) generates individual `ma0`
   above the typical `1.2e7 cells/mL`. The monocyte recruitment half-saturation
@@ -741,8 +741,8 @@ stopifnot(
 * **Table S1 unit notes.** Table S1 prints `cells/mL` for $I_{kM}$ (fraction of
   neutrophil recruitment mediated by AM), which enters Eqs. S2-S3 as a
   dimensionless fraction (`0.5`). Table S1 also reports `fcB` and `fcP` in `mL`
-  and `P_C` in `PFU/mL`; because mouse lung volume is fixed to `vl = 1 mL`,
-  the numerical values are identical when `vl` carries the `mL` unit.
+  and `P_C` in `PFU/mL`; because mouse lung volume is fixed to `v_lung = 1 mL`,
+  the numerical values are identical when `v_lung` carries the `mL` unit.
 * **Bacterial inoculum composition.** Following the authors' Monolix dataset
   (`dips_mlx_cloexp_long.txt`), the `5e6 CFU` intranasal inoculum is split into
   `4,999,995` phage-susceptible (`bact_susceptible`) and `5` pre-existing

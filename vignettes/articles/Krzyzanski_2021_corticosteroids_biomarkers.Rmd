@@ -94,7 +94,7 @@ model from Table 1 (matching `MOESM3_ESM.txt`).
 | Biomarker | Parameter | Typical value | IIV omega^2 (BOV) | Residual error | Source location |
 |-----------|-----------|---------------|-------------------|----------------|-----------------|
 | Cortisol | `aa0` (`A0`) | 0 (fixed) | -- | `expSd_cortisol = sqrt(0.142)` | Table 1, Eqs. 1-7, `MOESM1_ESM.txt` |
-| Cortisol | `la1`, `lb1` | 23.6, 1.70 ng/mL | 0.0686, 1.03 | | Table 1 |
+| Cortisol | `lcosine_coefficient`, `lsine_coefficient` | 23.6, 1.70 ng/mL | 0.0686, 1.03 | | Table 1 |
 | Cortisol | `a2`, `b2` | -2.51, -7.30 ng/mL | 0 (omitted), 0.329 | | Table 1 |
 | Cortisol | `lkout` | 0.378 1/h | 0 (omitted) | | Table 1 |
 | Cortisol | `lic50_dex`, `lic50_bet` | 0.0549, 0.153 ng/mL | 0.892, 0.297 | | Table 1 (units ng/mL per Table 7 & `MOESM1`) |
@@ -104,7 +104,7 @@ model from Table 1 (matching `MOESM3_ESM.txt`).
 | Basophils | `lic50_dex`, `lic50_bet` | 4.34, 6.66 ng/mL | 0.820, 0.373 | | Table 2 (units ng/mL per Table 7) |
 | Basophils | `imax` | 1 (fixed) | -- | | Table 2 (`ImaxBASODEX`, `ICmaxBASOBET`) |
 | Neutrophils | `la0` (`a0ANC`) | 4900 cells/uL | 0.0277 (BOV 0.134) | `expSd_anc = sqrt(0.0271)` | Table 3, Eqs. 13-18 |
-| Neutrophils | `la1`, `lb1` | 112, 178 cells/uL | 0.581, 0 (BOV 0.539) | | Table 3 |
+| Neutrophils | `lcosine_coefficient`, `lsine_coefficient` | 112, 178 cells/uL | 0.581, 0 (BOV 0.539) | | Table 3 |
 | Neutrophils | `a2`, `b2` | -237, -59.7 cells/uL | 0.135, 1.12 | | Table 3 |
 | Neutrophils | `lkout` (`koutANC`) | 0.0924 1/h | 0.0316 | | Table 3 |
 | Neutrophils | `lsc50_dex`, `lsc50_bet` | 4.92, 13.5 ng/mL | 0.156, 0.114 | | Table 3 (units ng/mL per Table 7) |

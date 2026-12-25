@@ -99,9 +99,9 @@ not report body weights.
 | SF (in `model()`) | 10^9 / 6.023e23 nmol per molecule | Singh and Shah 2017, Table 2 |
 | `lag_n87`, `lag_mcf7` | 185,000, 22,400 receptors/cell | Table 1 (AgN87ex, AgMCF7ex) |
 | `ldt_n87`, `ldt_mcf7` | 13.5, 10.6 day | Table 1 (DTN87, DTMCF7) |
-| `lkmax`, `lkc50` | 1.03 1/day, 96.8 % | Table 1 (Kmax, KC50) |
+| `lkkill`, `lkc50` | 1.03 1/day, 96.8 % | Table 1 (Kmax, KC50) |
 | `ltau`, `lhill` | 2.03 day, 15.02 | Table 1 (tau, gamma) |
-| `etalkmax`, `etaltau` | omega 0.1016, 0.194 | Table 1 (IIVKmax 10.16 %, IIVtau 19.4 %) |
+| `etalkkill`, `etaltau` | omega 0.1016, 0.194 | Table 1 (IIVKmax 10.16 %, IIVtau 19.4 %) |
 | `propSd`, `propSd_tumor_volume` | 0 (fixed) | not reported |
 | Tumor growth, radius | Eqs 1-2, 15 | Section 2.7.3 |
 | Plasma ADC, MMAE, DAR | Eqs 3-7 | Section 2.7.3 |

@@ -244,9 +244,9 @@ diam_cols <- paste0("tumour_diameter_", c("primary", mets), "_cm")
 The paper takes its pembrolizumab PK from Ahamadi et al. (PMID 27863186). In the
 QSP form, clearance acts on the central concentration and the plasma
 concentration is the central concentration over the available volume fraction
-`gamma_C_aPD1`. The plasma clearance is therefore `k_cl_aPD1 * gamma_C_aPD1`,
-the plasma volume is `vol_V_C * gamma_C_aPD1`, and the peripheral volume is
-`vol_V_P * gamma_P_aPD1`. These reproduce Ahamadi's typical values, which the
+`gamma_c_apd1`. The plasma clearance is therefore `k_cl_apd1 * gamma_c_apd1`,
+the plasma volume is `vol_v_c * gamma_c_apd1`, and the peripheral volume is
+`vol_v_p * gamma_p_apd1`. These reproduce Ahamadi's typical values, which the
 package also ships as `Ahamadi_2017_pembrolizumab`:
 
 ```{r pk_constants}
@@ -307,7 +307,7 @@ ggplot() +
 
 PKNCA on the central concentration gives a mass-balance check. Central
 clearance (reaction 962) is the only elimination route: the antibody binds PD-1
-in the synapses without being consumed by it. So `k_cl_aPD1` times AUC(0-inf)
+in the synapses without being consumed by it. So `k_cl_apd1` times AUC(0-inf)
 of a single dose must return the dose.
 
 ```{r pk_nca}
@@ -619,14 +619,14 @@ table(vct$status)
    primary tumour at `surgery_time` when `do_surgery` is 1. The paper's
    simulations keep `do_surgery` at 0 and represent resection by giving the
    primary no cancer cells, which is what the examples above do with
-   `ncells_C1` ... `ncells_C5` = 0. `do_surgery` and `surgery_time` are not
+   `ncells_c1` ... `ncells_c5` = 0. `do_surgery` and `surgery_time` are not
    carried into `ini()`.
 
 4. **The `ini()` values are the export's, which is one configuration, not the
    typical patient.** Data S1 was exported from a model with an intact primary
    tumour (`ncells_C<i>` > 0, `initial_tumour_diameter` 2.5 cm), and several
-   sampled parameters hold one random draw (for example `n_T1_clones` =
-   0.02 and `n_T6_clones` = 51). Virtual patients override 87 parameters with
+   sampled parameters hold one random draw (for example `n_t1_clones` =
+   0.02 and `n_t6_clones` = 51). Virtual patients override 87 parameters with
    draws from their distributions, so these defaults never reach the paper's
    results. The typical patient above uses the centre of each distribution.
 
@@ -634,7 +634,7 @@ table(vct$status)
    table.** The script, which is what was run, gives every neoantigen-specific
    clone number the median 189 (the table lists 189 to 196), bounds
    `T_PD1_total` at 1.2e4-6.2e4 molecules (table 1e4), bounds `APC_PDL1_base` at
-   5e4-2.67e5 molecules (table 2.6e6), and gives `k_Mac_mig_other` a median of
+   5e4-2.67e5 molecules (table 2.6e6), and gives `k_mac_mig_other` a median of
    3.0e5 cell/mL/day (table 3.5e5). The script also samples the 40 neoantigen
    concentrations `agconc_C<i>_<k>`, but the model copies those values into
    `P<k>_C<i>` when it is built, before sampling, so the draws never reach a

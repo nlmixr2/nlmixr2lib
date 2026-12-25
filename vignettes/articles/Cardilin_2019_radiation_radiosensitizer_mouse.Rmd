@@ -74,15 +74,15 @@ The same information is available programmatically via
 | `lkg` (growth rate kg) | 0.40 1/day | Table 1 |
 | `lkk` (kill rate kk) | 0.26 1/day | Table 1 |
 | `lv0` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
-| `lgammaRad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
+| `lgamma_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
 | `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
-| `lbRadTot` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
+| `lb_rad_tot` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
 | `lke` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
 | `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
-| `etalv0`, `etalgammaRad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
+| `etalv0`, `etalgamma_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
 | PK `dC/dt = -ke C`, `C(0) = D F / V` | n/a | Eq. 1 |
 | V1 growth and LQ transfer | n/a | Eqs. 2-3 |
@@ -505,7 +505,7 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   15 ug/mL) and the end-of-treatment net growth rates of Fig. 5. With 0.15
   there, curve C would stay at about +0.03 1/day instead of turning slightly
   negative. The packaged model therefore uses 0.42 mL/ug on `IR_Tot`
-  (`lbRadTot`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
+  (`lb_rad_tot`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
   the reported 25% kill per fraction at 100 mg/kg. The same Table 1 letter
   swap occurs in the authors' 2018 paper.
 - **Eqs. 9-13 typography.** Eq. 9 prints `exp(-alpha IR_Tot)` and Eq. 13

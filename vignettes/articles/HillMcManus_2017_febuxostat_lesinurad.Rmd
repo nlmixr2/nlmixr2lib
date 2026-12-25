@@ -263,7 +263,7 @@ run_cohort <- function(reg_name, doses) {
     as.data.frame(et_i)
   })
   ev <- bind_rows(ev_list)
-  # Per-id covariate overrides (WT, CRCL, bua, clua)
+  # Per-id covariate overrides (WT, CRCL, bua, cl_renal_ua)
   cov_df <- data.frame(id = seq_len(n_cohort),
                        WT = wt_v, CRCL = crcl_v,
                        bua = bua_v, cl_renal_ua = clua_v)

@@ -75,7 +75,7 @@ str(mod_meta$population, give.attr = FALSE)
 * **PK.** Pembrolizumab (nmol) enters an injection-site depot, from which a
   fraction `fdepot` is absorbed at rate `ka` and the rest is lost; a central
   compartment with linear elimination exchanges with one peripheral
-  compartment. Plasma concentration is `Cc = central * mw / vblood`.
+  compartment. Plasma concentration is `Cc = central * mw / v_plasma`.
 * **Tumour.** Tumour cells (`tumor`) grow logistically towards a TME capacity
   (`capacity`) that the tumour recruits at a rate inversely proportional to
   its own TME percentage; they die at a basal rate and are killed by cytotoxic
@@ -108,7 +108,7 @@ which agree with each other.
 | `lkel` | log(0.07342571) 1/day | Parameters.csv `kel` |
 | `lk12`, `lk21` | log(0.4), log(0.43) 1/day | Parameters.csv `k12`, `k21` |
 | `mw` | 146000 g/mol | Parameters.csv `MWantiPD1` |
-| `vblood` | 2.75 L | Parameters.csv `Vblood`; Assignments.csv A9 |
+| `v_plasma` | 2.75 L | Parameters.csv `Vblood`; Assignments.csv A9 |
 | `kd_pd1` | 0.076595741 nmol | Parameters.csv `antiPD1_KD` |
 | `kg_tumor` (mu) | 0.4 1/day | Parameters.csv `mu`; Assignments.csv A16 |
 | `kv1` | 0.01 1/day | Parameters.csv `kv1`; Assignments.csv A17 |
@@ -123,7 +123,7 @@ which agree with each other.
 | `ksyn_apc_tme` | 108005.973888231 cells/mL/day | Parameters.csv `ksyn_APC_tme` |
 | `apc_syn_scale` | 5000 | Reactions.csv `v4` rate law |
 | `kdeath_apc_tme`, `kdeath_apc_ln` | 0.0466 1/day | Parameters.csv `beta_APC_tme`, `beta_APC_ln` |
-| `qlymph` (L) | 7.03 L/day | Parameters.csv `L`; Assignments.csv A14 |
+| `q_lymph` (L) | 7.03 L/day | Parameters.csv `L`; Assignments.csv A14 |
 | `apc_ln0` | 1e6 cells | Species.csv `APC_ln` initial state |
 | `kpro_tc_ln` (Pro_Tc_ln) | 1.5 1/day | Parameters.csv `Pro_Tc_ln`; Assignments.csv A21 |
 | `kdeath_tc_ln`, `kdeath_tc_tme` | 0.0014 1/day | Parameters.csv `beta_Tc_ln`, `beta_Tc_tme` |
@@ -459,7 +459,7 @@ concentration.
   days. The packaged model keeps days, expresses the drug in nmol, tumour
   volume in mm^3 and concentration in ug/mL, and converts the TME volume
   explicitly where the source parameter is per mL (`ksyn_apc_tme`) or per
-  litre (`qlymph`).
+  litre (`q_lymph`).
 * **Initial tumour volume as a covariate.** The source parameter
   `Initial_tumor_volume` is supplied per patient through the `TUM_VOL`
   column (mm^3); it is only an initial condition and the reference of the

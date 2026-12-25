@@ -42,7 +42,7 @@ concentration multiplied by a "urine accumulation ratio" (ARU) with its own
 between-subject variability. The authors chose this proportional form over
 transfer rate constants for parsimony and identifiability, and note that it
 misses the urine peak (Else 2024 Discussion). In the packaged models ARU is the
-`f<matrix>` scale factor `furine`, and the urine output is `Curine`. A tenofovir
+`f<matrix>` scale factor `ratio_urine_central`, and the urine output is `Curine`. A tenofovir
 model for the tenofovir alafenamide arm was attempted but not pursued, and no
 model was fitted for emtricitabine or lamivudine.
 
@@ -73,19 +73,19 @@ log-scale variance as `omega^2 = log(CV^2 + 1)`.
 | `lvc` (Vc/F, L) | 839 | 15.9 | Table S2 |
 | `lq` (Q/F, L/h) | 2.67 | 0.0144 | Table S2 |
 | `lvp` (Vp/F, L) | 197 | 0.381 | Table S2 |
-| `lfurine` (ARU) | 244 | 0.0862 | Table S2; Results 'Predicted concentrations' |
+| `lratio_urine_central` (ARU) | 244 | 0.0862 | Table S2; Results 'Predicted concentrations' |
 | `etalcl` | 28.8% -> 0.07968 | 49.1% -> 0.21598 | Table S2 |
 | `etalvc` | 39.0% -> 0.14159 | 50.9% -> 0.23038 | Table S2 |
 | `etalcl`-`etalvc` covariance | r = 0.917 -> 0.09740 | r = 0.909 -> 0.20277 | Table S2 'Covariance IIV CL/F-Vc/F (%)' |
 | `etalvp` | 25.5% -> 0.06300 | none | Table S2 |
 | `etalka` | none | 117% -> 0.86243 | Table S2 |
-| `etalfurine` | 53.3% -> 0.25005 | 47.4% -> 0.20268 | Table S2; Results |
+| `etalratio_urine_central` | 53.3% -> 0.25005 | 47.4% -> 0.20268 | Table S2; Results |
 | `propSd` (plasma) | 0.375 | 0.210 | Table S2 |
 | `addSd` (plasma, mg/L) | none | 0.004 | Table S2 |
 | `propSd_Curine` | 0.584 | 0.587 | Table S2 |
 | `addSd_Curine` (mg/L) | none | 0.006 | Table S2 |
 | Two-compartment, first-order absorption | yes | yes (with lag) | Results 'Predicted concentrations'; Table S2 |
-| `Curine = furine * Cc` | yes | yes | Results 'Predicted concentrations' ("urine concentrations were modelled as a proportion of plasma") |
+| `Curine = ratio_urine_central * Cc` | yes | yes | Results 'Predicted concentrations' ("urine concentrations were modelled as a proportion of plasma") |
 | Tenofovir dose = 136 mg per 300 mg TDF | yes | n/a | Methods 'Pharmacokinetic analysis' |
 
 # Virtual cohort and simulation

@@ -152,7 +152,7 @@ Every `ini()` value carries an in-file comment in
 | `lvc_cpq` | log(30.1) L | Table 2, V4 |
 | `e_cyp2d6_clint_cyp2d6` | 1.254 | Table 2, COVAS (1.25 in the Section 3.2.2 equation) |
 | `e_wt_clint_cyp2d6` | 0.041 /kg | Table 2, COVBW (0.04 in the Section 3.2.2 equation) |
-| `lqh` | fixed log(49.5) L/h | Section 2.5.2 |
+| `lq_liver` | fixed log(49.5) L/h | Section 2.5.2 |
 | `etalvc` | 0.166^2 | Table 2, BSV on V3 16.6% |
 | `etalclint_mao` | 0.227^2 | Table 2, BSV on CLMAO 22.7% |
 | `etalclint_cyp2d6` | 0.552^2 | Table 2, BSV on CLCYP 55.2% |

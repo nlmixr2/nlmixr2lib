@@ -112,7 +112,7 @@ scenarios_typ <- lapply(scenarios, rxode2::zeroRe)
 | ODEs for `central_creatinine`, `pt_blood`, `pt_cell`, `pt_filtrate`, `urine_creatinine` | n/a | Block wiring of `Creatinine_Inh_model_uptake.slx` / `Creatinine_Inh_model_bidirectional.slx` (Figure 1a) |
 | Bidirectional OCT2 flux `CL * GHK * (f_cat,b * C_b - f_cat,c * exp(phi) * C_cell)` | n/a | `Creatinine_Inh_model_bidirectional.slx` blocks `z`, `Mem_Pot`, `F`, `R`, `T`, `pH_ptc` |
 | `gfr_healthy` | 7.5 L/h | Table 2; Eq S6 (125 mL/min) |
-| `vd_creatinine`, `cl_nr_creatinine` | 43.7 L, 0.17 L/h | `DefineSystem.m` |
+| `vd_creatinine`, `cl_nonrenal_creatinine` | 43.7 L, 0.17 L/h | `DefineSystem.m` |
 | `q_pt_healthy`, `v_ptbi_healthy`, `v_ptc_healthy`, `v_ptfilt_healthy` | 58.449 L/h, 0.08176, 0.066076, 0.053529 L | `DefineSystem.m`; Table 2 healthy column |
 | `f_qr_g3`, `f_qr_g4` | 0.73, 0.58 | Methods (27% / 42% reduction); `CKDdata.xlsx` |
 | `f_reab_water` | 0.64 | `DefineSystem.m`; Section S7 |

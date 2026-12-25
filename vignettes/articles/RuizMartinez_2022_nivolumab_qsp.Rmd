@@ -495,13 +495,13 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4)
 * **Parameter set.** The S2 Table "QSP default parameters" sheet is used; it
   agrees with every point value of S1 Table. Twenty-nine of the default values are
   single draws inside the S1 Table sampling ranges (for example
-  `n_T1_clones` = 61.36 in a log-normal range around 63), so the default set
+  `n_t1_clones` = 61.36 in a log-normal range around 63), so the default set
   is one virtual patient, not a population median. The code deposit's
   parameter file carries the "fast growth" case values of Table 4
   (`k_C1_growth` 0.015, `k_C_T1` 1.4, `k_T1` 0.27, `Treg_max` 2e6 cells/mL);
   every other value in it agrees with the S2 Table default, six of them at
-  higher precision than S2 Table prints (for example `k_Treg` 0.244055 against
-  0.244, `k_C1_death` 3.00518e-5 against 3e-5, all within 0.3 percent). The
+  higher precision than S2 Table prints (for example `k_treg` 0.244055 against
+  0.244, `k_c1_death` 3.00518e-5 against 3e-5, all within 0.3 percent). The
   printed S2 Table values are used.
 * **Virtual population not re-simulated.** S1 and S2 Figs show 100 virtual
   patients sampled from the S1 Table ranges; the ranges are printed as

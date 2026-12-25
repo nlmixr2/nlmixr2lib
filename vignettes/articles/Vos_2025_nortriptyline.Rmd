@@ -62,11 +62,11 @@ The same information is available programmatically via
 | `lka` (ka) | `fixed(log(0.533))` 1/h | ESM 1 Table A ('0.533 (Fixed)'); ESM 1 text: fixed to the Kvist 2001 estimate |
 | `lclint` (CLint) | `log(42.3)` L/h | ESM 1 Table A (RSE 5%); equation 2 |
 | `lvc` (V) | `log(1080)` L | ESM 1 Table A (RSE 4%); equation 5 |
-| `lqh` (Q) | `fixed(log(36))` L/h | ESM 1 text below equation 5: 'hepatic plasma flow of 36 L/h' |
+| `lq_liver` (Q) | `fixed(log(36))` L/h | ESM 1 text below equation 5: 'hepatic plasma flow of 36 L/h' |
 | `etalclint` | 0.17293 | ESM 1 Table A, 'Interindividual variability in CL' 43.5%; `log(1 + 0.435^2)` |
 | `propSd` | 0.156 | ESM 1 Table A, 'Residual proportional error' 15.6% |
-| `cl <- qh * clint / (qh + clint)` | n/a | ESM 1 equation 3 |
-| `fh <- qh / (qh + clint)`; `f(depot) <- fh` | n/a | ESM 1 equation 4 |
+| `cl <- q_liver * clint / (q_liver + clint)` | n/a | ESM 1 equation 3 |
+| `fh <- q_liver / (q_liver + clint)`; `f(depot) <- fh` | n/a | ESM 1 equation 4 |
 | `d/dt(depot)`, `d/dt(central)`, `kel <- cl / vc` | n/a | ESM 1 equations 6 and 7 |
 | `Cc <- 1000 * central / vc` | n/a | Dose in mg and V in L; x 1000 gives the reported ug/L |
 | `Cc ~ prop(propSd)` | n/a | ESM 1 text: 'proportional error model' |

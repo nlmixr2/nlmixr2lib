@@ -91,8 +91,8 @@ ui_tgi$description
 | Tumour residual error | additive SD sqrt(42.3) = 6.50 mm | `EPSVAL` (variance) |
 | MARM2 rules and network | 875 (BRAF) / 881 (NRAS) species | PySB files, expanded with BioNetGen |
 | MARM2 parameters | parameter set 13 | `RTKERK_pRAF_EGF_EGFR_MEKi_PRAFi_RAFi.csv`; one line per value in `ini()` |
-| Type II panRAF inhibitor | `ep_RAF_RAF_mod_RAFi_double_ddG = 0` | Section 2.6; deposited notebooks |
-| NRAS Q61 | `catalyze_NF1_RAS_gdp_kcatr / 10`, `ep_RAF_RAF_mod_RASgtp_double_ddG / 5`, BRAF removed | Section 2.6 |
+| Type II panRAF inhibitor | `ep_raf_raf_mod_rafi_double_ddg = 0` | Section 2.6; deposited notebooks |
+| NRAS Q61 | `catalyze_nf1_ras_gdp_kcatr / 10`, `ep_raf_raf_mod_rasgtp_double_ddg / 5`, BRAF removed | Section 2.6 |
 | No-feedback NRAS Q61 | `ep_RAF_RAF_mod_pRAF_ddG = ep_RAF_RAS_mod_pRAF_ddG = 0` | Section 2.6; deposited notebook |
 
 # Belvarafenib population PK

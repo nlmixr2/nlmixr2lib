@@ -78,12 +78,12 @@ the structural equations and species parameters against the main text
 
 | Equation / state | Description | Source location |
 |------------------|-------------|-----------------|
-| `lt = 0.002 * qt` | Tissue lymphatic flow (`LT`) | Eq. 4, p. 864; `parameters_*_mPBPKv2.m` |
-| `lb = qb_ecf + qb_csf` | Brain lymphatic flow (`LB`) | Eq. 12, p. 864; `parameters_*_mPBPKv2.m` |
+| `lt = 0.002 * q_tissue` | Tissue lymphatic flow (`LT`) | Eq. 4, p. 864; `parameters_*_mPBPKv2.m` |
+| `lb = q_brain_extracellular + q_brain_csf` | Brain lymphatic flow (`LB`) | Eq. 12, p. 864; `parameters_*_mPBPKv2.m` |
 | `clup_t = kclup_t * v_tissue_e` | Tissue pinocytosis uptake clearance (`CLUPT`) | Eq. 6, p. 864; `mPBPKv2.m` |
-| `clup_b = kclup_b * v_brain_e` | Total brain pinocytosis uptake clearance (`CLUPB`) | Eq. 7, p. 864; `mPBPKv2.m` |
+| `clup_b = kclup_b * v_brain_endosomal` | Total brain pinocytosis uptake clearance (`CLUPB`) | Eq. 7, p. 864; `mPBPKv2.m` |
 | `clup_bbb = clup_b * f_bbb`, `clup_bcsfb = clup_b * (1 - f_bbb)` | BBB and BCSFB uptake clearances | Eqs. 8-11, p. 864; `mPBPKv2.m` |
-| `v_bbb_e = v_brain_e * f_bbb`, `v_bcsfb_e = v_brain_e * (1 - f_bbb)` | BBB and BCSFB endosomal volumes | Methods text p. 864; `parameters_*_mPBPKv2.m` |
+| `v_bbb_e = v_brain_endosomal * f_bbb`, `v_bcsfb_e = v_brain_endosomal * (1 - f_bbb)` | BBB and BCSFB endosomal volumes | Methods text p. 864; `parameters_*_mPBPKv2.m` |
 | `d/dt(central)` | Plasma mAb mass balance (Eq. 1) | Fig. 2 Eq. 1, p. 867; `mPBPKv2.m` `dC_Pdt` |
 | `d/dt(tissue_vasc)` | Lumped tissue vascular mAb (Eq. 2) | Fig. 2 Eq. 2, p. 867; `mPBPKv2.m` `dC_T_Vdt` |
 | `d/dt(tissue_endo_u)`, `d/dt(tissue_endo_b)` | Tissue endosomal unbound and FcRn-bound mAb (Eqs. 3-4) | Fig. 2 Eqs. 3-4, p. 867; `mPBPKv2.m` `dC_T_E_Udt`, `dC_T_E_Bdt` |
@@ -117,18 +117,18 @@ the structural equations and species parameters against the main text
 | `v_tissue_v` | L | `0.000806291476` | `0.0078874021` | `0.151241237` | `1.681410584` | MOESM1 `p.tissue_volume_vascular` (Table 1: 3 s.f.) |
 | `v_tissue_e` | L | `0.0001284511275` | `0.00131988003` | `0.028619835` | `0.335243725` | MOESM1 `p.tissue_volume_endosomal` (Table 1: 3 s.f.) |
 | `v_tissue_i` | L | `0.004818207254` | `0.048295082` | `0.97556766` | `11.09880841` | MOESM1 `p.tissue_volume_interstitial` (Table 1: 3 s.f.) |
-| `v_brain_v` | L | `1.067e-5` | `5.016e-5` | `0.00206844` | `0.03189736` | MOESM1 `p.brain_volume_vascular` (Table 1: 3 s.f.) |
-| `v_brain_e` | L | `2.425e-6` | `1.14e-5` | `0.0004701` | `0.0072494` | MOESM1 `p.brain_volume_endosomal` (= `VBE_BBB + VBE_BCSFB`) |
-| `v_brain_i` | L | `8.73e-5` | `0.0004104` | `0.0169236` | `0.2609784` | MOESM1 `p.brain_volume_interstitial` (Table 1: 3 s.f.) |
+| `v_brain_vascular` | L | `1.067e-5` | `5.016e-5` | `0.00206844` | `0.03189736` | MOESM1 `p.brain_volume_vascular` (Table 1: 3 s.f.) |
+| `v_brain_endosomal` | L | `2.425e-6` | `1.14e-5` | `0.0004701` | `0.0072494` | MOESM1 `p.brain_volume_endosomal` (= `VBE_BBB + VBE_BCSFB`) |
+| `v_brain_interstitial` | L | `8.73e-5` | `0.0004104` | `0.0169236` | `0.2609784` | MOESM1 `p.brain_volume_interstitial` (Table 1: 3 s.f.) |
 | `v_csf` | L | `1.925e-5` | `0.000297` | `0.009264` | `0.1425` | MOESM1 `p.CSF_volume_total` (Table 1: 3 s.f.) |
 | `v_lymph` | L | `0.000113` | `0.001152` | `0.02506` | `0.27427` | MOESM1 `p.lymph_volume` (Table 1: 3 s.f.) |
 | `v_brain_whole` | L | `0.000485` | `0.00228` | `0.09402` | `1.44988` | MOESM1 `p.brain_volume_whole` |
-| `v_csf_lv` | L | `4e-6` | `5e-5` | `0.001463` | `0.0225` | MOESM1 `p.CSF_volume_Lventricle` |
+| `v_lateral_ventricle` | L | `4e-6` | `5e-5` | `0.001463` | `0.0225` | MOESM1 `p.CSF_volume_Lventricle` |
 | `v_csf_tfv` | L | `2.45e-6` | `5e-5` | `0.001463` | `0.0225` | MOESM1 `p.CSF_volume_TFventricle` |
-| `qt` | L/h | `0.36135` | `2.88466` | `20.9253` | `160.4592` | MOESM1 `p.tissue_flow_plasma` (Table 1: 3-4 s.f.) |
-| `qb` | L/h | `0.011781` | `0.06534` | `1.5081` | `21.4533` | MOESM1 `p.brain_flow_plasma` (Table 1: 3 s.f.) |
-| `qb_ecf` | L/h | `1.8e-6` | `3e-5` | `0.00123` | `0.0105` | Table 1; MOESM1 `p.ECF_flow_total` |
-| `qb_csf` | L/h | `1.98e-5` | `0.000132` | `0.00246` | `0.024` | Table 1; MOESM1 `p.CSF_flow_total` |
+| `q_tissue` | L/h | `0.36135` | `2.88466` | `20.9253` | `160.4592` | MOESM1 `p.tissue_flow_plasma` (Table 1: 3-4 s.f.) |
+| `q_brain` | L/h | `0.011781` | `0.06534` | `1.5081` | `21.4533` | MOESM1 `p.brain_flow_plasma` (Table 1: 3 s.f.) |
+| `q_brain_extracellular` | L/h | `1.8e-6` | `3e-5` | `0.00123` | `0.0105` | Table 1; MOESM1 `p.ECF_flow_total` |
+| `q_brain_csf` | L/h | `1.98e-5` | `0.000132` | `0.00246` | `0.024` | Table 1; MOESM1 `p.CSF_flow_total` |
 
 # Virtual cohort and simulation
 

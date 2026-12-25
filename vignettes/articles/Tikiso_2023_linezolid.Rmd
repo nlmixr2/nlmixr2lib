@@ -75,7 +75,7 @@ collects them in one place.
 | BSV CL / Vc / CL_RRT / Vp | 11.6 / 43.0 / 33.8 / 104.9 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
 | BOV CL / Vc / Vp | 60.3 / 6.60 / 112.7 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
 | Proportional error pre-filter / post-filter / effluent | 12.0 / 14.9 / 22.9 % | Table 2 |
-| Red-cell to serum ratio `krbc` | 0 (fixed) | Not in Tikiso 2023; IDP control stream (Broeker 2020, supplementary file 1) |
+| Red-cell to serum ratio `kp_rbc` | 0 (fixed) | Not in Tikiso 2023; IDP control stream (Broeker 2020, supplementary file 1) |
 | Two-compartment structure, first-order elimination | -- | Results, Structural model |
 | `CL_RRT = Qblood,adj * (Cpre - Cpost,corr) / Cpre` | -- | Methods, equation 1 |
 | `Qblood,adj = Qblood * (1 - Hct + Hct * C_RBC / Cpre)` | -- | Methods, equation 2 |
@@ -498,14 +498,14 @@ virtual patients were dosed before day 2.
 
 - **Red-cell to serum ratio.** Equation 2 needs the linezolid red-cell to serum
   concentration ratio `C_RBC / C_pre`, which the paper does not report. It is
-  carried as `krbc = fixed(0)`, the value in the IDP framework control stream
+  carried as `kp_rbc = fixed(0)`, the value in the IDP framework control stream
   (Broeker 2020, supplementary file 1), which makes the adjusted blood flow the
   plasma flow. It affects only the post-filter observable. In NLF patients the
   Table S1 means give a post- to pre-filter ratio of
   `r rr("NLF", "observed_post_over_pre")` against
   `r rr("NLF", "simulated_post_over_pre")` simulated, which points to a larger
   red-cell to serum ratio for linezolid. A user with a measured value can set it
-  with `ini(krbc = <value>)`.
+  with `ini(kp_rbc = <value>)`.
 - **Hematocrit.** Not reported; supplied as the `HCT` covariate and set to 30%
   in this vignette, the value the IDP framework assumes when unmeasured.
 - **Circuit flows.** The effluent flow is `Qdial + QFRR` (equation 5). For

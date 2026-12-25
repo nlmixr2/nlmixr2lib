@@ -71,8 +71,8 @@ Every `ini()` value carries a source comment in
 | Receptor ODEs (`cumeffect`, `complex`, `complex_h4`, `complex_prasam`, `complex_ticagrelor`, `target`) | n/a | Supplementary Material 'Differential equations of the PK/PD model'; PK/PD Monolix code; Figure 2 |
 | `PRU = PRU0 (1 + PD50^g) fRf^g / (PD50^g + fRf^g)`, `fRf = Rf / R0` | n/a | Supplementary equations; Figure 2; PK/PD code (`fRf = Rf/R0`) |
 | `PRU0 = BL_PRU * exp(eta)` | omega 0.0694 | PK/PD code `PRU0 = BSLN*exp(PRU0eta)`; Table 2 |
-| `logitpd50`, `lhill`, `lr0`, `lkout` | 0.278, 2.49, 1 (fixed), 0.00641 1/h | Table 2 |
-| `lec50_cum`, `lhill_cum`, `lkcum` | 0.0473, 3.63, 0.00820 1/h | Table 2 |
+| `logitf_receptor50`, `lhill`, `lr0`, `lkout` | 0.278, 2.49, 1 (fixed), 0.00641 1/h | Table 2 |
+| `lec50_cum`, `lhill_cum`, `lk_cumulative` | 0.0473, 3.63, 0.00820 1/h | Table 2 |
 | `lkon`, `lkd`, `e_dis_acs_kd`, `lemax_kon` | 6.57 L/nmol/h, 11.0 nmol/L, 1.60, 2.22 | Table 2 |
 | `lkon_prasam`, `lemax_kon_prasam` | 0.0071 L/nmol/h, 1.32 | Table 2 |
 | `lkon_h4`, `lkon_ticagrelor`, `lkd_ticagrelor` | 0.00773 L/nmol/h, 2.21 L/nmol/h, 193 nmol/L (all fixed) | Table 2 |

@@ -60,7 +60,7 @@ table below collects them.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CLp) | log(5.4 L/h) | Table 3 |
+| `lcl_nonrenal` (CLp) | log(5.4 L/h) | Table 3 |
 | `lcl_renal` (thetaCLCR) | log(16.1 L/h) | Table 3 |
 | `lvc` (Vdp) | log(143 L) | Table 3 |
 | `etalcl` | log(1 + 0.449^2) | Table 3, IIV CL 44.9% |

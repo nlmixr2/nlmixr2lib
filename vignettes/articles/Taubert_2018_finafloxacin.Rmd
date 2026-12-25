@@ -60,7 +60,7 @@ below collects them in one place for review.
 | `lvp`                           | log(43.1)                           | Table 3 (Vp)                                   |
 | `e_bsa_vc`                      | 1.50                                | Table 3 (BSA on Vc)                            |
 | `e_dis_healthy_cl_renal`        | log(8.36 / 3.12) = 0.985            | Table 3 (FER1 / FER2, with patient CL effect)  |
-| `e_dis_healthy_cl_nonren`       | log(12.54 / 11.72) = 0.068          | Table 3 ((1 - FER1) / (1 - FER2), with patient CL effect) |
+| `e_dis_healthy_cl_nonrenal`       | log(12.54 / 11.72) = 0.068          | Table 3 ((1 - FER1) / (1 - FER2), with patient CL effect) |
 | `lfdepot`                       | log(0.75)                           | Table 3 oral (F)                               |
 | `logitf1st`                     | logit(0.77)                         | Table 3 oral (f1st)                            |
 | `lka`                           | log(6.61)                           | Table 3 oral (Ka)                              |
@@ -68,7 +68,7 @@ below collects them in one place for review.
 | `ld0`                           | log(7.77)                           | Table 3 oral (D0)                              |
 | `ltlag2`                        | log(0.54)                           | Table 3 oral (LAG2)                            |
 | `etalcl_renal`                  | log(1 + 0.57^2)                     | combined CL_total IIV (54%) + FER1 IIV (19%)   |
-| `etalcl_nonren`                 | log(1 + 0.54^2)                     | Table 3 (IIV on CL_total)                      |
+| `etalcl_nonrenal`                 | log(1 + 0.54^2)                     | Table 3 (IIV on CL_total)                      |
 | `etalvc, etalq, etalvp`         | log(1 + CV^2)                       | Table 3 (IIV %CV per parameter)                |
 | oral absorption IIVs            | log(1 + CV^2)                       | Table 3 oral (IIV %CV per parameter)           |
 | `addSd`, `propSd`               | 0.001, 0.24                         | Table 3 (IV plasma RUV)                        |

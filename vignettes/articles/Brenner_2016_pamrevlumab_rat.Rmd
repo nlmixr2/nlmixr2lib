@@ -69,7 +69,7 @@ Collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` (V) | 0.01512 L | Table I, CV 6.3% |
-| `clw` (CLW) | 0.09243 L/h | Table I, CV 3.7% |
+| `cl_ctgf` (CLW) | 0.09243 L/h | Table I, CV 3.7% |
 | `vwt` (VWT) | 0.1160 L | Table I, CV 13.0% |
 | `clwt` (CLWT) | 1.380 L/h | Table I, CV 9.5% |
 | `cldw` (CLdW) | 10 L/h | Table I, FIXED |
@@ -84,7 +84,7 @@ Collected here for review.
 | `vabt` (VAbT) | 0.01363 L | Table I, CV 12.5% |
 | `cldab` (CLdAb) | 0.0005692 L/h | Table I, CV 27.7% |
 | `cldabw` (CLdAbW) | 10 L/h | Table I, FIXED |
-| `cln = clw` | derived | Table I footnote a |
+| `cln = cl_ctgf` | derived | Table I footnote a |
 | `clabw = clabn = clab` | derived | Table I footnote b |
 | `cldabn = cldab` | derived | Table I footnote c |
 | `clabwt = clwt` | derived | Table I footnote d |

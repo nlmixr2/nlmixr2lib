@@ -89,7 +89,7 @@ The means are the covariate divisors printed in the Results (129 and 74).
 | `ltlag` (Tlag_csf, h) | 4.348 / 4.801 | Table 2, Mean |
 | `lka` (Kp_csf, 1/h) | 0.588 / 0.846 | Table 2, Mean |
 | `lkel_csf` (Ke_csf, 1/h) | 0.23 / 0.694 | Table 2, Mean |
-| `lvcsf` (VCSF, L) | 142.015 / 127.308 | Table 2, Mean |
+| `lv_csf` (VCSF, L) | 142.015 / 127.308 | Table 2, Mean |
 | IIV variances | `log((SD/Mean)^2 + 1)` | Table 2, SD and Mean |
 | `propSd`, `propSd_Ccsf` | 0.5 (fixed) | Results: assay SD = 0.5 x Obs + C0 |
 | `addSd`, `addSd_Ccsf` | 0.894 / 0.9 | Results: `sqrt(C0^2 + 0.8)`, C0 = 0.01 (plasma), 0.1 (CSF) |

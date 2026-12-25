@@ -60,11 +60,11 @@ Every `ini()` parameter carries an in-file trailing comment identifying its exac
 | `dF/dt` | `g*I1 - omega*F` | `g*I1 - omega*F` | Eq. (4) / Eq. (5) |
 | `R0` | `(1 - eps_bar)*p*beta*T0/(c*delta_I2)` | `(1 - eps_bar)*p*beta*T0/(c*delta_I2*(sigma*F + 1))` | Eq. (14) / Eq. (17) |
 | `lbeta` (`beta`) | `log(4.48e-2)` (estimated) | `log(4.48e-2)` (estimated) | Table 2 ('estimated'); Tables 3-4 Average row |
-| `lc` (`c`) | `log(262.75)` (estimated) | `log(262.75)` (estimated) | Table 2 ('estimated'); Tables 3-4 Average row |
+| `lkel_virus` (`c`) | `log(262.75)` (estimated) | `log(262.75)` (estimated) | Table 2 ('estimated'); Tables 3-4 Average row |
 | `llambda_t` (`lambda`) | n/a | `fixed(log(10))` | Table 2 ('estimated [10]'); Table 4 (all 4 patients = 10) |
 | `ldelta_t` (`delta_T`) | n/a | `fixed(log(0.1))` | Table 2 ('estimated [10]'); Table 4 (all 4 patients = 0.1) |
 | `lsigma` (`sigma`) | `fixed(log(1.97e-6))` | `fixed(log(1.97e-6))` | Table 2 ('assumed [10]'); Tables 3-4; Section 5 |
-| `lk` (`k`) | `fixed(log(3))` | `fixed(log(3))` | Table 2 ('assumed [6]'); Tables 3-4; Section 5 |
+| `lktr_eclipse` (`k`) | `fixed(log(3))` | `fixed(log(3))` | Table 2 ('assumed [6]'); Tables 3-4; Section 5 |
 | `ldelta` (`delta_I2`) | `fixed(log(0.6))` | `fixed(log(0.6))` | Table 2 ('assumed [6]'); Tables 3-4; Section 5 |
 | `lrho` (`p`) | `fixed(log(27))` | `fixed(log(27))` | Table 2 ('assumed [5]'); Tables 3-4; Section 5 |
 | `lomega_imm` (`omega`) | `fixed(log(0.4))` | `fixed(log(0.4))` | Table 2 ('assumed [10]'); Tables 3-4; Section 5 |

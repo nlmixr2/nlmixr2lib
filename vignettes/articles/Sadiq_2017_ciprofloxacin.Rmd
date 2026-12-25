@@ -70,7 +70,7 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 
 | Model element | Source location |
 |---|---|
-| `lcl_nonren`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
+| `lcl_nonrenal`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
 | `etalcl`, `etalkp` | ESM `$OMEGA` 0.316 and 0.306; cross-checked against Table 1 rows "IIV CL (CV %)" = 56 and "IIV Kp (CV %)" = 55 |
 | `expSd` | ESM `$SIGMA` 0.112; `sqrt(0.112)` = 0.3347, Table 1 "Proportional residual error (%)" = 33 |
 | `fu` = 0.65 | Methods ("fu = 0.65"); ESM `$PK` `FUP = 0.65` |
@@ -79,7 +79,7 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 | `dens_skin`, `dens_adipose` | ESM `$PK` divisors in `VSKN = ...*(WT/1.18)` and `VADI = ...*(WT/0.916)` |
 | `fvol_*_f` / `fvol_*_m` (26 values) | ESM `$PK`, the `IF (SEX.EQ.0)` and `IF (SEX.EQ.1)` volume blocks |
 | `fq_*_f` / `fq_*_m` (20 values) | ESM `$PK`, the `IF (SEX.EQ.0)` and `IF (SEX.EQ.1)` flow blocks |
-| Total clearance split `cl <- cl_renal + cl_nonren` | Article Equation 2 |
+| Total clearance split `cl <- cl_renal + cl_nonrenal` | Article Equation 2 |
 | `cl_renal <- CRCL * fu * (1 + fsec)` | Article Equation 3; ESM `$PK` `CLR = (((CRCL2*60/1000)*FUP)*(1+RSEC))*EXP(ETA(1))` |
 | The 13 mass-balance ODEs | ESM `$DES` `DADT(1)`-`DADT(13)` |
 | `a_urine` + `a_metabolized` | ESM `$DES` `DADT(14)`, split into its two printed terms |

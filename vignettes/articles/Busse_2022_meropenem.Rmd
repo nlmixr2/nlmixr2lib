@@ -94,8 +94,8 @@ stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 | Structure: serial 3-cmt, ISF on CMT2 | -- | Figure 2; Results; Table 2 footnote (Q1/Q2 'from CMT1/CMT2 to CMT2/CMT3'); Supplementary Table S2 (selected 3-CMT serial model) |
 | CL split, linear CLCRCG_ABW, allometric ABW | -- | Results equation for V, Q and CL; Table 2 footnotes c, d |
 | `lcl_renal` | log(5.48) L/h | Table 2 'CLRfilt scaled via CLCRCG_ABW' |
-| `lcl_nonren` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
-| `e_map_cl_nonren` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
+| `lcl_nonrenal` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
+| `e_map_cl_nonrenal` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
 | `lvc` | log(7.24) L | Table 2 'V1 scaled via ABW' |
 | `lq` | log(31.3) L/h | Table 2 'Q1 scaled via ABW' |
 | `lvp` | log(9.39) L | Table 2 'V2 scaled via ABW' |

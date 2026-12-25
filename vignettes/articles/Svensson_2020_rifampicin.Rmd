@@ -158,7 +158,7 @@ trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
 
 With the random effects set to zero, all drug that enters the liver is
 eventually eliminated there, so the integral of the hepatic elimination flux
-`clh / vh * liver` must equal the bioavailable dose: `F * Dose` after an oral
+`clh / v_liver * liver` must equal the bioavailable dose: `F * Dose` after an oral
 dose and `Dose` after the infusion. This also proves the Savic transit input
 is live (a silently zeroed input would give 0).
 

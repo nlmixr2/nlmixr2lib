@@ -88,7 +88,7 @@ parameter block, which prints additional significant figures).
 | IVM `lq` (Q/F) | 17.6 L/h | Table 1 |
 | IVM `lvp` (Vp/F) | 616 L | Table 1 |
 | IVM `lmtt` (MTT) | 3.66 h | Table 1 |
-| IVM `nn_fix` (N transit) | 3 (fixed) | Table 1 row 'N' |
+| IVM `ntr` (N transit) | 3 (fixed) | Table 1 row 'N' |
 | IVM `lfdepot` (F) | 1 (fixed) | Table 1 row 'F (%)' = 100 fix |
 | `fm_m6` (Fr) | 0.239 | Table 1 'Fr'; code `FPS` |
 | `e_conmed_piperaquine_cl` | -0.410 | Table 1 'DHA-PPQ_CL/F' |

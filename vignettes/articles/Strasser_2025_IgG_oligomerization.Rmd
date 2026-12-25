@@ -98,7 +98,7 @@ the table below collects the structural equations and the IgG1 parameters.
 | Epitope-screening weights `w1m`, `w1`-`w6` | -- | Equation (6) |
 | Screening diameters `d1`=8.8 nm, `d2`=23 nm, `gamma`=1.6, `Delta`=2.9 nm | -- | main text |
 | Surface-compartment factor `alpha` = 1/(6.022e8) M | -- | main text |
-| `kon_Fab` (k1 = 1.7*kon,Fab) | 0.6e4 1/(M*s) | Table 1 |
+| `kon_fab` (k1 = 1.7*kon,Fab) | 0.6e4 1/(M*s) | Table 1 |
 | `km1` = koff,Fab | 2.1e-1 1/s | Table 1 |
 | `km2` = koff,Fc | 1.5 1/s | Table 1 |
 | `k1b` | 3.2e-4 um^2/s | Table 1 |

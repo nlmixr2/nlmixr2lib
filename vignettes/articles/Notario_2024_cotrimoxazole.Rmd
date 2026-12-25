@@ -74,11 +74,11 @@ The same information is available programmatically via
 | `kel_renal <- kel - kel_nonren` | -- | -- | Figure 1, `kr = kel - knr` |
 | `lka` | log(17.1) 1/h | log(4.95) 1/h | Table 3, `ka / h-1` |
 | `lkel` | log(0.113) 1/h | log(0.298) 1/h | Table 3, `ke / h-1` |
-| `lkel_nonren` | log(3.13e-4) 1/h | log(0.252) 1/h | Table 3, `knr` (trimethoprim reported in units of 10^-4 1/h) |
+| `lkel_nonrenal` | log(3.13e-4) 1/h | log(0.252) 1/h | Table 3, `knr` (trimethoprim reported in units of 10^-4 1/h) |
 | `lfdepot` | fixed(log(1)) | fixed(log(1)) | Figure 1 shows F; Table 3 reports no F, so F = 1 |
 | `etalka` | 1.4104 (176%) | 0.80294 (111.0%) | Table 3, BSV % |
 | `etalkel` | 0.66115 (96.8%) | 0.0029118 (5.40%) | Table 3, BSV % |
-| `etalkel_nonren` | 0.55267 (85.9%) | 0.0015276 (3.91%) | Table 3, BSV % |
+| `etalkel_nonrenal` | 0.55267 (85.9%) | 0.0015276 (3.91%) | Table 3, BSV % |
 | `propSd` | 0.294 | 0.417 | Table 3, `Residual error`; proportional per the Abstract and Results |
 
 Each variance is `omega^2 = log(1 + CV^2)`, which inverts the

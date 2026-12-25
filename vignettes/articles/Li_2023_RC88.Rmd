@@ -101,18 +101,18 @@ in every TGI model. `psi` is fixed at 20 and `lrbase_tumor` at 250 mm^3
 
 | Model | Parameter | OVCAR3 (S) | OVCAR3 (M) | H292 |
 |---|---|---|---|---|
-| Simeoni (Eq 1) | `ltumorExpGrowth` lambda0 (1/h) | 0.00519 | 0.00519 | 0.007 |
-| | `ltumorLinGrowth` lambda1 (mm^3/h) | 2.99 | 2.99 | 3.00 |
-| | `ldamageTransit` K1 (1/h) | 0.025 | 0.0266 | 0.0150 |
-| | `ldrugSlope` K2 (mL/ug/h) | 0.00277 | 0.00256 | 0.00174 |
+| Simeoni (Eq 1) | `ltumor_exp_growth` lambda0 (1/h) | 0.00519 | 0.00519 | 0.007 |
+| | `ltumor_lin_growth` lambda1 (mm^3/h) | 2.99 | 2.99 | 3.00 |
+| | `ldamage_transit` K1 (1/h) | 0.025 | 0.0266 | 0.0150 |
+| | `ldrug_slope` K2 (mL/ug/h) | 0.00277 | 0.00256 | 0.00174 |
 | Jumbe (Eq 3) | `lkgrow` Kgrow | 0.032 | -- | 0.042 |
-| | `ldamageTransit` 1/t (1/h) | 0.107 | -- | 0.027 |
-| | `lkmax` Kmax (unitless) | 5.51 | -- | 21.6 |
+| | `ldamage_transit` 1/t (1/h) | 0.107 | -- | 0.027 |
+| | `lkkill` Kmax (unitless) | 5.51 | -- | 21.6 |
 | | `lkc50` KC50 (ug/mL) | 21.3 | -- | 30.9 |
-| Hybrid (Eq 2) | `ltumorLinGrowth` Kgrow (mm^3/h) | 3.99 | 3.99 | 7.17 |
-| | `ltumorExpGrowth` KgEx (1/h) | 0.007 | 0.006 | 0.005 |
+| Hybrid (Eq 2) | `ltumor_lin_growth` Kgrow (mm^3/h) | 3.99 | 3.99 | 7.17 |
+| | `ltumor_exp_growth` KgEx (1/h) | 0.007 | 0.006 | 0.005 |
 | | `ltau` t (h) | 36.7 | 36.0 | 146 |
-| | `lkmax` Kmax (1/h) | 0.08 | 0.215 | 0.012 |
+| | `lkkill` Kmax (1/h) | 0.08 | 0.215 | 0.012 |
 | | `lkc50` KC50 (ug/mL) | 26.7 | 42.3 | 3.20 |
 | | `ltsmax` Emax (mm^3) | 4967 | 4967 | 57365 |
 

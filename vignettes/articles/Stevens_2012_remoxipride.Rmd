@@ -100,7 +100,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lcl`                  | `fixed(log(1.12))`   | `Output_real_PK_rats.lst` line 1283, `TH3 FIX` (.mod L107: CL3 L/h) |
 | `lvc`                  | `fixed(log(0.0881))` | `.lst` L1283, `TH4 FIX` (.mod L108: V3 L/kg) |
 | `lq_brain`             | `fixed(log(0.700))`  | `.lst` L1283, `TH5 FIX` (.mod L109: Q4 plasma<->brain ECF) |
-| `lvbrain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
+| `lv_brain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
 | `lq`                   | `fixed(log(1.20))`   | `.lst` L1283, `TH7 FIX` (.mod L111: Q5 plasma<->peripheral) |
 | `lvp`                  | `fixed(log(0.417))`  | `.lst` L1283, `TH8 FIX` (.mod L112: V5 peripheral, L/kg) |
 | `lfk40`                | `fixed(log(0.302))`  | `.lst` L1283, `TH9 FIX` (.mod L113: K40 = FK40 * K30) |

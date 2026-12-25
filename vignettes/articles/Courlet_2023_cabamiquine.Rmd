@@ -166,7 +166,7 @@ entry. Collected here for review.
 | `lsigma_lb` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
 | `lfinc` (Finc) | 0.0012, fixed | Table 1, footnote b |
 | `linoculum` | 3200 sporozoites | Methods "Data set" |
-| `lvblood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
+| `lv_blood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
 | IIV P0, kki, EC50,b,IBSM, kgr,b, kgr,l, Finc | 197, 19, 45, 12, 11, 14 %CV | Table 1 "IIV on ..." rows |
 | corr(kgr,b, kgr,l) | 1, fixed | Table 1 |
 | `expSd_parasitemia` | 1.68 log(/mL) | Table 1, "Residual error [parasitemia, log(/mL)]" (RSE 3.30%) |

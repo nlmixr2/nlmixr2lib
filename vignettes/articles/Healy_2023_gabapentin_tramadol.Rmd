@@ -86,7 +86,7 @@ a typesetting slip for 4.5-76.6.
 | `ltlag` | log(0.181) h | Table S2, theta5 |
 | `etae_crcl_cl`, `etalvc`, `etalka`, `etaltlag` | 0.088, 0.094, 0.185, 0.626 | Table S2, Omega1-Omega4 |
 | `addSd`, `propSd` | 1.32 mg/L, 0.064 | Table S2, sigma1, sigma2 |
-| `ldmax_fdepot`, `ld50_fdepot` (fixed) | log(2340) mg/day, log(3080) mg/day | Supplement equation 1, `F = (2340 * Dose / (3080 + Dose)) / Dose` |
+| `ldmax_fdepot`, `lfdepot_dose50` (fixed) | log(2340) mg/day, log(3080) mg/day | Supplement equation 1, `F = (2340 * Dose / (3080 + Dose)) / Dose` |
 | Reference daily dose of equation 1 | 900 mg/day | not printed; the maintainers' normalisation (see Assumptions) |
 | **Tramadol** | | |
 | Structure: 2 compartments, first-order absorption, Cle and Clf leaving central | | Supplement Figure S3 |

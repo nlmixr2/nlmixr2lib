@@ -90,7 +90,7 @@ code; the chemical-specific parameters are the paper tables:
 | `PSk` skin/plasma partition | 0.1 | 0.29 | 0.1 | 0.29 |
 | `PR` rest/plasma partition | 0.12 | 0.2 | 0.12 | 0.2 |
 | `PG` gut/plasma partition | 0.05 | 0.57 | 0.05 | 0.57 |
-| `kurinec` urinary rate (1/h/kg^-0.25) | 0.0003 | 0.001 | 0.0003 | 0.001 |
+| `kurine_scaled` urinary rate (1/h/kg^-0.25) | 0.0003 | 0.001 | 0.0003 | 0.001 |
 | milk/serum ratio | 0.03 | 0.015 | 0.03 | 0.015 |
 | milk monthly decline | 0.077 | 0.031 | 0.077 | 0.031 |
 | target human half-life (years) | ~2.7 | ~5-6 | 3.2 | 8.2 |
@@ -175,7 +175,7 @@ stopifnot(
 ## Elimination half-life (the model's central calibration)
 
 The transporter maximum `Tmc` of each PFAS was calibrated to a target human
-half-life. Stopping oral exposure at 40 years (parameter `tchng`) and fitting a
+half-life. Stopping oral exposure at 40 years (parameter `t_exposure_end`) and fitting a
 log-linear decay to the subsequent washout recovers that half-life for each
 substance.
 

@@ -70,7 +70,7 @@ entry of both model files. The table collects them.
 | `etalvc` | 0.591 | 0.521 | Figure 3G / 3H, digitised |
 | `addSd` (assay C0, umol/L) | 8.26e-5, fixed | 3.86e-5, fixed | Methods, Laboratory procedures; Supporting Information 2 #Err |
 | `propSd` (assay C1) | 0.0353, fixed | 0.03321, fixed | Methods, Laboratory procedures; Supporting Information 2 #Err |
-| `lambdaSd` (umol/L) | 0.01, fixed | 0.01, fixed | Methods ("lambda (set to 0.01 in both models)"); Supporting Information 2 `L=0.01` |
+| `lambda_sd` (umol/L) | 0.01, fixed | 0.01, fixed | Methods ("lambda (set to 0.01 in both models)"); Supporting Information 2 `L=0.01` |
 | Error: `sqrt((C0 + C1*Cc)^2 + lambda^2)` | n/a | n/a | Pmetrics lambda error model |
 
 ## How the between-subject variances were obtained

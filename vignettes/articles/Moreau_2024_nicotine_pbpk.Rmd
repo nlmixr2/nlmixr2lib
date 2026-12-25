@@ -70,10 +70,10 @@ principal ones.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `qc` cardiac output | 423.37 L/h | Supp. Mat. 1; Table 2 QC |
-| `qlc`,`qurtc`,`qtbc`,`qalvc` flow fractions | 0.235, 0.00247, 0.0075, 0.0067 | Supp. Mat. 1; Table 2 |
+| `fq_liver`,`fq_upper_respiratory_tract`,`fq_tracheobronchial`,`fq_alveolar` flow fractions | 0.235, 0.00247, 0.0075, 0.0067 | Supp. Mat. 1; Table 2 |
 | `tv`,`ds`,`br` ventilation | 1.3 L, 0.15 L, 720 /h | Supp. Mat. 1; Table 2 (Brown 1997) |
 | respiratory surface areas / thicknesses | see `ini()` | Supp. Mat. 1; Table 2 (MPPD, Sarangapani 2002) |
-| `pl`,`purt`,`ptb`,`palv`,`prb` partition | 7, 1.23, 0.1, 0.1, 1.48 | Supp. Mat. 1; Table 2 fitted column |
+| `pc_liver`,`pc_upper_respiratory_tract`,`pc_tracheobronchial`,`pc_alveolar`,`pc_rest` partition | 7, 1.23, 0.1, 0.1, 1.48 | Supp. Mat. 1; Table 2 fitted column |
 | `fu` unbound fraction | 0.95 | Supp. Mat. 1; Table 2 (Robinson 1992) |
 | `cl_renal`,`clint` clearances | 4.25, 128.5 L/h | Supp. Mat. 1; Table 2 (Yamazaki 2010; Robinson 1992 fitted) |
 | `furt`,`ftb`,`fpulm` deposition fractions | 0.0082, 0.0608, 0.1454 | Supp. Mat. 1; Table 3 1R6F |

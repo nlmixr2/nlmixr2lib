@@ -67,12 +67,12 @@ table collects them.
 | Binge frequency, `rbase * (1 - pmax * (1 - exp(-kpbo * t))) * (1 - imax * DOSE / (ed50 + DOSE))` | -- | -- | Eq. 2 and Eq. 3 |
 | `lrbase` (BSL, per week) | log(5.4) | log(4.3) | Table 1, disease-drug-trial column |
 | `pmax` (Pmax) | 0.57 | 0.59 | Table 1 |
-| `lkpbo` (kp, 1/week) | log(0.54) | log(0.55) | Table 1 |
+| `lkplacebo` (kp, 1/week) | log(0.54) | log(0.55) | Table 1 |
 | `limax` (Imax) | fixed(log(1)) | fixed(log(1)) | Results, "Disease-drug model" |
 | `led50` (ID50, mg/day) | log(170) | log(227) | Table 1 |
 | `etalrbase` (IIV BSL) | 45% CV -> 0.1844 | 34% CV -> 0.1094 | Table 1 |
 | `etapmax` (IIV Pmax, normal) | SD 0.31 -> 0.0961 | SD 0.33 -> 0.1089 | Table 1 |
-| `etalkpbo` (IIV kp) | 112% CV -> 0.8129 | 65% CV -> 0.3524 | Table 1 |
+| `etalkplacebo` (IIV kp) | 112% CV -> 0.8129 | 65% CV -> 0.3524 | Table 1 |
 | `etaled50` (IIV ID50) | 143% CV -> 1.1135 | 81% CV -> 0.5045 | Table 1 |
 | `addSd_binge_episodes` / `addSd_binge_days` | 1.55 | 1.10 | Table 1, RUV (additive) |
 | Dropout hazard, `exp(lhaz_base + e_wtpctchg_haz * %CFB weight)` | -- | -- | Eq. 4 |

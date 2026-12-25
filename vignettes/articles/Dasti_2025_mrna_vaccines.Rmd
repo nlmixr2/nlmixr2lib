@@ -91,12 +91,12 @@ entry. The table below groups them by block; the per-entry comments in
 |---|---|---|
 | Tissue-layer state variables | 220 states | SI Table S1 |
 | Tissue-layer initial values | `NP0IS` ... `NB0_17`, `NT0` | SI Table S2 |
-| General / mRNA / injection site | `kdmRNA`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mRNAmax`, `ksat`, `kslope`, `expAg` | SI Table S3 |
+| General / mRNA / injection site | `kdmrna`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mrnamax`, `ksat`, `kslope`, `expAg` | SI Table S3 |
 | APC kinetics (4 populations x 7) | `k*NP`, `k*MN`, `k*mDC`, `k*pDC` | SI Table S3, fitted on Liang 2017 |
 | DC antigen-exposure transitions | `ktrM*`, `ktrH*`, `katrH*`, `katrM*`, `katrL*`, `NmaxMHC*` | SI Table S3, derived via SI Section S3 from the molecular layer |
-| T-cell kinetics | `KNT`, `KMT`, `kdt*T`, `fAT`, `kactNT`, `kactMT`, `kprolAT` | SI Table S3 |
-| B-cell kinetics | `BRN`, `KaMid`, `KR`, `kact*B`, `kprolAB*`, `kdt*`, `g1`, `g2`, `CCN`, `delayB`, `kln2blPC` | SI Table S3 |
-| Antibody | `kprodAb`, `kdegAb`, `MWAb` | SI Table S3 (`MWAb` from the published code) |
+| T-cell kinetics | `KNT`, `KMT`, `kdt*T`, `fAT`, `kact_nt`, `kact_mt`, `kprol_at` | SI Table S3 |
+| B-cell kinetics | `BRN`, `KaMid`, `KR`, `kact*B`, `kprolAB*`, `kdt*`, `g1`, `g2`, `CCN`, `delayB`, `kln2blpc` | SI Table S3 |
+| Antibody | `kprod_ab`, `kdeg_ab`, `MWAb` | SI Table S3 (`MWAb` from the published code) |
 | Over-60 / mRNA-1273 recalibrations | the 12 lymph-node parameters | SI Table S9 (see Errata: its column headers are transposed) |
 | Tissue-layer equations | 66 ODEs | SI Section S1.4, equations 1-66 |
 | Molecular-layer variables / initials / parameters | 8 states | SI Tables S4, S5, S6 |
@@ -111,7 +111,7 @@ amounts, so every conversion in the model body is spelled out here.
 |---|---|---|
 | `mRNA` | pmol | dose enters as pmol: `1e12 * dose_g / AgMW` |
 | APC / lymphocyte states | cells | none |
-| `Ab1`..`Ab17` | pmol | `abSc = kprodAb / NAvo * 1e12` turns molecules/(cell*day) into pmol/(cell*day) |
+| `Ab1`..`Ab17` | pmol | `abSc = kprod_ab / NAvo * 1e12` turns molecules/(cell*day) into pmol/(cell*day) |
 | `AgLN` | pmol | `maxMHC* = NmaxMHC* / NAvo * 1e12` turns molecules/DC into pmol/DC |
 | `AgTot`, `agf` | pM | `AgLN / VLN` with `VLN` in L, so pmol/L = pM |
 | `B1`..`B17` (BCR) | pM | `bcrSc = BRN / NAvo * 1e12 / VLN` turns receptors/cell into pM |
@@ -353,7 +353,7 @@ stopifnot(length(gmr) == 2, all(gmr > 0.5), all(gmr < 2))
 
 ## Non-linear dose-immunogenicity relationship
 
-The saturable mRNA-degradation term (`ksat`, `mRNAmax`) is what makes the
+The saturable mRNA-degradation term (`ksat`, `mrnamax`) is what makes the
 response markedly less than dose-proportional -- the mechanism the paper
 invokes for the observed dose/protection non-linearity.
 
@@ -635,7 +635,7 @@ used is stated in the relevant `ini()` comment.
 2. **Table S3's `k_IS2LN^NP_LNP` = 0.1822 is a duplicate of `k_exp^NP`.** The
    LNP-loaded neutrophil migration rate is 0.0226383 in the published code.
    Every other neutrophil value in Table S3 matches the code exactly, so this
-   is a copy-paste error. `kis2lnNPlnp` uses 0.0226383.
+   is a copy-paste error. `kis2lnnplnp` uses 0.0226383.
 3. **Table S3 gives blood volume as 5.5 L; the model uses 5 L.** All four blood
    initial values in Table S2 are per-5-L (e.g. neutrophils 1.5950e+10 =
    3.19e9 cells/L x 5 L), and Table S3's own blood generation rates

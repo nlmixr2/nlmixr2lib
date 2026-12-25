@@ -90,18 +90,18 @@ and body weight `WT` (kg) enters every parameter allometrically about a
 | `lvc` | log(1.15) L | Table 1, V1 |
 | `lq` | log(2.69) L/h | Table 1, Q1 |
 | `lvp` | log(0.37) L | Table 1, V2 |
-| `lclin` | log(0.81) L/h | Table 1, Qin |
-| `lclef` | log(0.634) L/h | Results and Discussion, Qout = 0.634 (Table 1: 0.63) |
-| `lclef_infected` | log(0.388) L/h | Results and Discussion, Qout,infected = 0.388 (Table 1: 0.38) |
-| `lvecf` | log(0.00041) L (fixed) | Table 1, V3 FIX |
-| `lqcsf` | log(0.33) L/h | Table 1, Q4 |
-| `lvcsf` | log(0.13) L | Table 1, V4 |
+| `lcl_brain_ecf_influx` | log(0.81) L/h | Table 1, Qin |
+| `lcl_brain_ecf_efflux` | log(0.634) L/h | Results and Discussion, Qout = 0.634 (Table 1: 0.63) |
+| `lcl_brain_ecf_efflux_infected` | log(0.388) L/h | Results and Discussion, Qout,infected = 0.388 (Table 1: 0.38) |
+| `lv_brain_ecf` | log(0.00041) L (fixed) | Table 1, V3 FIX |
+| `lq_brain_ecf_csf` | log(0.33) L/h | Table 1, Q4 |
+| `lv_csf` | log(0.13) L | Table 1, V4 |
 | `fu` | 0.35 (fixed) | Results, after Equation 7 |
 | `e_wt_vmax_km`, `e_wt_q_vc` | 0.75, 1 (fixed) | Methods 2.2, after Equation 1 |
 | `etalkm` | 0.1349 = log(0.38^2 + 1) | Table 1, omega Km 38 %CV |
 | `etalvc` | 0.0807 = log(0.29^2 + 1) | Table 1, omega V1 29 %CV |
 | `etalvp` | 0.1980 = log(0.47^2 + 1) | Table 1, omega V2 47 %CV |
-| `etalclef` | 0.1418 = log(0.39^2 + 1) | Table 1, omega Qout 39 %CV |
+| `etalcl_brain_ecf_efflux` | 0.1418 = log(0.39^2 + 1) | Table 1, omega Qout 39 %CV |
 | `expSd` | 0.107 | Table 1, plasma log-additive error |
 | `expSd_Cbrain_ecf` | 0.074 | Table 1, microdialysis log-additive error |
 | `expSd_Cbrain_csf` | 0.450 | Table 1, CSF log-additive error |

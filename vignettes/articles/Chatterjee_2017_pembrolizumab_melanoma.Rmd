@@ -639,7 +639,7 @@ tibble::tibble(
   baseline scan. The delay gate above exercises a non-zero value.
 * **No between-subject variability on the mixture model's growth rate.** The
   source control stream declares `$OMEGA 0 FIX ; IIV_KL` and Table 2 reports no
-  IIV row for KL, so no eta is written for `lkgrowth`. A zero-variance eta is
+  IIV row for KL, so no eta is written for `lkgrow`. A zero-variance eta is
   omitted rather than encoded as `fixed(0)` because a singular OMEGA block
   breaks rxode2's Cholesky decomposition at solve time.
 * **`ETA_EPS` heading.** Main-article Table 2 labels the between-subject

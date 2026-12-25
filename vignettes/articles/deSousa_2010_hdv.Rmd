@@ -58,10 +58,10 @@ Every `ini()` value carries an in-file comment naming its source in
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `ncell_liver` | 1e12 cells | Table 1, 'Liver cell number' |
-| `vblood` | 6000 mL | Table 1, 'Blood volume' |
+| `v_blood` | 6000 mL | Table 1, 'Blood volume' |
 | `frac_mitosis` | 0.003 /day | Table 1, 'Cell division rate' 0.3%/day |
-| `target(0)` = `ncell_liver / vblood` | 1.67e8 cells/mL (printed 1.7e8) | Methods, x(0) = 1e12 / 6000 |
-| `ksyn_target` = `frac_mitosis * ncell_liver / vblood` | 5e5 cells/mL/day | Methods, lambda = 0.003 x 1e12 / 6000 |
+| `target(0)` = `ncell_liver / v_blood` | 1.67e8 cells/mL (printed 1.7e8) | Methods, x(0) = 1e12 / 6000 |
+| `ksyn_target` = `frac_mitosis * ncell_liver / v_blood` | 5e5 cells/mL/day | Methods, lambda = 0.003 x 1e12 / 6000 |
 | `kdeath_target` = `ksyn_target / target(0)` | 0.003 /day | Methods, lambda - delta x(0) = 0; Table 1 'Liver cells half-life' 231 days |
 | `kinf_hbv`, `kinf_hdv` | 4e-10 mL/copies/day | Table 1, 'Infection rate'; Methods b_j = 4e-10 |
 | `kprod_hbv`, `kprod_hdv` | 6.24 copies/cell/day | Table 1, 'Viral production rate'; Methods k1 = k2 = 6.24 |

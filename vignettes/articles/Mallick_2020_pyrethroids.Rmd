@@ -153,7 +153,7 @@ knitr::kable(phys, digits = 4, caption = "Table 1S physiology at the six tabulat
 # Validation 1 (exact): hepatic intrinsic clearance vs Table 2
 
 The effective hepatic clearance emerging from the model is
-`clint_liver` * `VOLLIVER` / `kmf`, with `VOLLIVER` = `fv_liver` * `WT`. This
+`clint_liver` * `VOLLIVER` / `kmf`, with `VOLLIVER` = `fvol_liver` * `WT`. This
 is the quantity the paper tabulates as the model-estimated hepatic
 $CL_{int,vivo}$ in Table 2. Reproducing all six ages for the three
 representative compounds is a deterministic, dose- and molecular-weight-free

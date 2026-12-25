@@ -65,12 +65,12 @@ str(rxode2::rxode(readModelDb("Sturm_2021_oseltamivir_viralkinetics"))$populatio
 |---|---|---|
 | `lbeta_inf` (target-cell infection rate) | 3.54e-5 (vp/mL)^-1 day^-1 | Table 3, beta |
 | `lp_prod` (viral production rate, no drug, pNT) | 0.069 (vp/mL) day^-1 | Table 3, pNT |
-| `lc_clr` (free-virus clearance) | 2.24 day^-1 | Table 3, c |
+| `lkel_virus` (free-virus clearance) | 2.24 day^-1 | Table 3, c |
 | `ldelta_clr` (infected-cell clearance) | 1.09 day^-1 | Table 3, delta |
 | `lauc50` (OC AUC for half-maximal inhibition) | 202 ng*h/mL | Table 3, AUC50 |
 | `etalbeta_inf` | 1.48^2 | Table 3, BSV beta = 1.48 |
 | `etalp_prod` | 1.30^2 | Table 3, BSV pNT = 1.30 |
-| `etalc_clr` | 0.643^2 | Table 3, BSV c = 0.643 |
+| `etalkel_virus` | 0.643^2 | Table 3, BSV c = 0.643 |
 | `etaldelta_clr` | 0.381^2 | Table 3, BSV delta = 0.381 |
 | `etalauc50` | 2.89^2 | Table 3, BSV AUC50 = 2.89 |
 | `expSd` | 0.967 | Table 3, sigma error, proportional (log-additive) |

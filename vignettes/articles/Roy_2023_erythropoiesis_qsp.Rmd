@@ -219,7 +219,7 @@ equilibrate <- function(pars) {
        retic = last$Retic_pct)
 }
 
-# rHuEPO / darbepoetin doses are amounts in ng; scaler_EPO = 119.05 mU/ng.
+# rHuEPO / darbepoetin doses are amounts in ng; scaler_epo = 119.05 mU/ng.
 IU_to_ng <- 1000 / 119.05
 
 dose_run <- function(stage, cmt, amt, ii, n_dose, weeks,
@@ -556,18 +556,18 @@ not reliable; the endpoints of the chain (plasma EPO, reticulocytes, RBC, Hb)
 are. That caveat carries over to this implementation.
 
 **Amplification factor 32 is not in the main text.** Equation 18 gives
-precursor production as `k_progenitorsToPrecursors * Progenitors`, but the
+precursor production as `k_progenitors_to_precursors * Progenitors`, but the
 authors' SimBiology `reaction_29` uses
-`k_progenitorsToPrecursors * Progenitors * 32`. The factor represents the cell
+`k_progenitors_to_precursors * Progenitors * 32`. The factor represents the cell
 divisions between the CFU-E and reticulocyte stages. It is load-bearing: the
 model file follows the released code, exposing it as
-`progenitorAmplification`, because without it the chain cannot reach the
+`progenitor_amplification`, because without it the chain cannot reach the
 reported RBC and Hb levels.
 
 **Endogenous EPO off-rate is written as `kon * kd`.** `reaction_8_1` encodes
-the endogenous EPO dissociation rate as `kon_EPO_LR_complex * kd` rather than
-using `koff_EPO_LR_complex` directly. With the dashboard values these agree
-exactly (1e-13 * 5.5e13 = 5.5 = `koff_EPO_LR_complex`), so the two ligands do
+the endogenous EPO dissociation rate as `kon_epo_lr_complex * kd` rather than
+using `koff_epo_lr_complex` directly. With the dashboard values these agree
+exactly (1e-13 * 5.5e13 = 5.5 = `koff_epo_lr_complex`), so the two ligands do
 share binding kinetics as the paper states; the model file preserves the
 released form.
 

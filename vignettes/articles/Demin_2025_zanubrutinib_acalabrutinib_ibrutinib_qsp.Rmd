@@ -95,8 +95,8 @@ audit trail.
 | `kd_<drug>` from IC50 ratios | Supplement equation 10 |
 | All PK parameters and their IIV / IOV | Table S1, "PK parameters" |
 | All binding parameters (`koff`, `kd`, `kinact`, `bp`, `fup`) | Table S1, "Drug-specific non-PK parameters" |
-| `q_ln`, `q_bm`, `bl_btk`, `koff_atp`, `kd_atp`, `c_adj_pbmc` | Table S1, "Systemic parameters" |
-| ISF volumes `v_isf_ln`, `v_isf_bm` | Model code `Compartment` sheet (`LN_isf`, `BM_isf`) |
+| `q_lymph_node`, `q_bone_marrow`, `bl_btk`, `koff_atp`, `kd_atp`, `c_adj_pbmc` | Table S1, "Systemic parameters" |
+| ISF volumes `v_lymph_node_interstitial`, `v_bone_marrow_interstitial` | Model code `Compartment` sheet (`LN_isf`, `BM_isf`) |
 | Molecular weights `mr_*`, unit conversions | Model code `Const` sheet |
 
 The executable Heta-compiler model shipped as Supporting Information

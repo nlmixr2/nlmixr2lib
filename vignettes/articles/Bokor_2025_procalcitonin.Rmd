@@ -57,12 +57,12 @@ is available programmatically via
 | `lcl` (CLPCT) | 0.493 L/h/70 kg | Table 2, Scenario 3 |
 | `lvc` (VPCT) | 15 L/70 kg, fixed | Table 2; Methods (reference 17) |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1, fixed | Methods 'Modelling methods'; `$PK` `PWRCL`, `VC` |
-| `ltm50_cl` (TM50PCT) | 24.7 weeks | Table 2, Scenario 3 |
+| `ltmat50` (TM50PCT) | 24.7 weeks | Table 2, Scenario 3 |
 | `lhill_cl` (HillPCT) | 7.82 | Table 2, Scenario 3 |
 | `lthalf_birth` (TelB) | 5.67 h | Table 2, Scenario 3 |
 | `ltlag` (TLAG) | 12.0 h | Table 2, Scenario 3 |
 | `lslope_birth` (SLOPEB) | 75.4 | Table 2, Scenario 3 |
-| `etalkin` ... `etaltm50_cl` | `$OMEGA BLOCK(5)` | Supplementary Text 1 (Scenario 0) |
+| `etalkin` ... `etaltmat50` | `$OMEGA BLOCK(5)` | Supplementary Text 1 (Scenario 0) |
 | `propSd` | 0.294 | Table 2, Scenario 3 |
 
 # Model structure and units

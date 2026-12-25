@@ -84,7 +84,7 @@ deterministic formulas evaluated at the Figure 2b covariates.
 | `Vdss` (0.414 L/kg, GA<=28 & PNA<7) | Supplementary Note 3; deposited code `pickVdPerKg` (Hughes 2017) |
 | `CO`, `CL` for the representative neonate | Reconstructed from deposited code (Haycock BSA, hemodynamics, Schwartz eGFR) |
 | Eco-evolutionary fitness ODEs (`ns`, `nr`, `utrait`) | Results Eqs. 1-3 |
-| `ec50s0`, `ec50r0`, `emax`, `cost`, `rs`, `rr`, `ku`, `sigma`, `kdeath` | Figure 2b caption (calibrated values); Table 1 (ranges) |
+| `ec50s0`, `ec50r0`, `emax`, `cost`, `kgrow_susceptible`, `kgrow_resistant`, `ku`, `sigma`, `kdeath` | Figure 2b caption (calibrated values); Table 1 (ranges) |
 | `aRS`, `aSR`, `Kcap`, inoculum `ns(0)`, `nr(0)` | Deposited code; Methods "PD model calibration procedure" |
 
 ```{r source-trace}
@@ -218,7 +218,7 @@ cat("All validation gates passed.\n")
   here.
 
 * **Time unit of the PD rates.** Table 1 labels the eco-evolutionary rates
-  (`emax`, `rs`, `rr`, `kdeath`, `sigma`) in units of 1/day. The authors'
+  (`emax`, `kgrow_susceptible`, `kgrow_resistant`, `kdeath`, `sigma`) in units of 1/day. The authors'
   deposited code integrates the coupled PBPK-PD system on an **hourly** clock
   (1-h infusion, dosing intervals and simulation horizon all in hours) and
   applies the tabulated numeric values directly on that clock. A 1/day reading

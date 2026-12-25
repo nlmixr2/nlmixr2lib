@@ -55,7 +55,7 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_renal` (CLGFR, 70 kg) | log(6.89) L/h | Table 2 'CLGFR'; abstract |
-| `lcl_nonren` (CLnon-GFR, 70 kg) | log(5.3) L/h | Table 2 'CLnon-GFR'; abstract |
+| `lcl_nonrenal` (CLnon-GFR, 70 kg) | log(5.3) L/h | Table 2 'CLnon-GFR'; abstract |
 | `lvc` (ampicillin V, 70 kg) | log(52.7) L | Table 2 'Central VdAmp' |
 | `lvc_gentamicin` (70 kg) | log(26.4) L | Table 2 'Central VdGent' |
 | `lq_gentamicin` (70 kg) | log(0.956) L/h | Table 2 'QGent' |

@@ -81,7 +81,7 @@ for review:
 | `lvp` (V5/F, theta11) | 27.70 L | Table 1, enflicoxib, `V5/F = theta11*(WGT/9.9)^1.0` |
 | `lq` (CL5/F, theta10) | 12.1 L/h | Table 1, enflicoxib, `CL5/F = theta10*(WGT/9.9)^0.75` |
 | `lcl_met` (CL2/F, theta6) | 0.520 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance of irreversible biotransformation to pyrazol metabolite" |
-| `lcl_nonmet` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
+| `lcl_other` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
 | `lvc_pyrazol` (VM/F, theta4) | 6.59 L | Table 1, pyrazol metabolite, `VM/F = theta4*(WGT/9.9)^1.0` -- the *same* theta4 as the parent V/F |
 | `lvp_pyrazol` (VMP/F, theta9) | 29.3 L | Table 1, pyrazol metabolite, `VMP/F = theta9*(WGT/9.9)^1.0` |
 | `lvp2_pyrazol` (VM2/F, theta13) | 13.4 L | Table 1, pyrazol metabolite, `VM2/F = theta13*(WGT/9.9)^1.0` |

@@ -65,7 +65,7 @@ str(readModelDb("Wen_2026_salbutamol_pbpk")()$population)
 | `lfdepot_oral` (F2) | 0.418, fixed | Table 3 |
 | `fdep_bronchial`, `fdep_bronchiolar` | 0.0992, 0.226 (alveolar = remainder), fixed | NONMEM code `FBB`, `FBR` (supplement); Results text 9.90 / 22.6 / 67.5 % |
 | `lbp`, `lfuelf`, `lfu` | 0.96, 0.74, 0.65, fixed | Table 3 |
-| `lkpulung` (Kp,u,lung) | 11.0 | Table 3 |
+| `lkpu_lung` (Kp,u,lung) | 11.0 | Table 3 |
 | `lpeff` (Peff) | 0.543 | Table 3 |
 | `etalcl` | 0.193^2 | Table 3, 'CV% Clearance' 19.3 |
 | `etalogitfdepot_lung` | 1.285^2 | Table 3, 'CV% LogitF1' 128.5 |

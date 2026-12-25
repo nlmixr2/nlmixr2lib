@@ -69,10 +69,10 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | Unperturbed growth, smooth switch | $\Psi = 20$ | Eq. D and text, p. 1095 |
 | Perturbed growth and damage chain | n/a | Eq. E and Fig. 1, p. 1096 |
-| `ldamageTransit` ($k_1$) | `log(0.968)` 1/day | Table 2, p. 1098 |
-| `ldrugSlope` ($k_2$) | `log(6.29e-4)` mL/(ng*day) | Table 2, p. 1098 |
-| `ltumorExpGrowth` ($\lambda_0$, experiment 1) | `log(0.273)` 1/day | Table 2, p. 1098 |
-| `ltumorLinGrowth` ($\lambda_1$, experiment 1) | `log(0.814)` g/day | Table 2, p. 1098 |
+| `ldamage_transit` ($k_1$) | `log(0.968)` 1/day | Table 2, p. 1098 |
+| `ldrug_slope` ($k_2$) | `log(6.29e-4)` mL/(ng*day) | Table 2, p. 1098 |
+| `ltumor_exp_growth` ($\lambda_0$, experiment 1) | `log(0.273)` 1/day | Table 2, p. 1098 |
+| `ltumor_lin_growth` ($\lambda_1$, experiment 1) | `log(0.814)` g/day | Table 2, p. 1098 |
 | `tumor_vol0` ($w_0$, input) | 0.055 g (experiment 1) | Table 2, p. 1098 |
 | `propSd_tumor_vol`, `addSd_tumor_vol` | 0.2, 30 g | not in the reference |
 | Paclitaxel PK (input `Cc`) | $V_1$ = 0.81 L/kg, $k_{10}$ = 0.868, $k_{12}$ = 0.0060, $k_{21}$ = 0.0838 1/h | Results, p. 1098 |

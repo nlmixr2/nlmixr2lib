@@ -51,11 +51,11 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structure: two compartments, zero-order input into central, linear elimination | n/a | Methods, 'Pharmacokinetic Analyses' (structure of the previous model, retained) |
-| `cl = (cl_nonren + cl_renal) * (WT/70)^e_wt_cl * exp(etalcl)` | n/a | Table 2 footnote a: CL = [0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV) |
+| `cl = (cl_nonrenal + cl_renal) * (WT/70)^e_wt_cl * exp(etalcl)` | n/a | Table 2 footnote a: CL = [0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV) |
 | `vc`, `vp` scaled by `(WT/70)^1` | n/a | Table 2 footnote b |
 | `q` scaled by `(WT/70)^0.75` | n/a | Table 2 footnote c |
 | `lcl_renal` | log(3.43) L/h | Table 2, CLR (RSE 3.7%) |
-| `lcl_nonren` | log(0.153) L/h, fixed | Table 2, CLNR (FIXED) |
+| `lcl_nonrenal` | log(0.153) L/h, fixed | Table 2, CLNR (FIXED) |
 | `lvc` | log(5.38) L | Table 2, VC (RSE 6.0%) |
 | `lq` | log(8.04) L/h | Table 2, CLD (RSE 9.6%) |
 | `lvp` | log(3.84) L | Table 2, VP (RSE 3.2%) |

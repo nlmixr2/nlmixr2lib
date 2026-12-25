@@ -81,7 +81,7 @@ fluxes combine `(1/(nM*s)) * nM * nM = nM/s`.
 | `kb_tmt_erk_mekpp` (`TMT_ERK_MEKPP -> ERK_MEKPP + TMT`) | `0.0012296` | `1/s` | Supplement Appendix S1 (`kb = 0.12296e-2`); `f_add_drug_Raf_from_file.m` (`cd_4`) |
 | `kf_erk_tmt_mekpp` (`TMT_MEKPP + ERK -> TMT_ERK_MEKPP`) | `0.000106` (code; App. S1 prints `0.01`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_5`); see Assumptions and deviations |
 | `kb_erk_tmt_mekpp` (`TMT_ERK_MEKPP -> TMT_MEKPP + ERK`) | `0.0012296` (code; App. S1 prints `0.0033`) | `1/s` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 89 (`cd_4`); see Assumptions and deviations |
-| `ERK_frac_act` (`ERKPP / init_ERK`) | derived (`init_ERK = 200 nM`) | `fraction` | Section 3.3, Figures 6-8 |
+| `ERK_frac_act` (`ERKPP / init_erk`) | derived (`init_erk = 200 nM`) | `fraction` | Section 3.3, Figures 6-8 |
 
 # Equilibrium simulations and mutation effects (Table 1, Figures 1-2)
 
@@ -161,7 +161,7 @@ hold_rel_drift <- max(abs(sim_hold[3, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK",
                       pmax(abs(sim_hold[2, c("Ras_GTP", "Raf", "MEK", "MEKPP", "ERK", "ERKPP")]), 1e-12))
 
 # 3. Perturbation recovery within the same stoichiometric compatibility class:
-#    shift 50 nM from ERK (init_ERK = 150) into ERKPP (inits = c(ERKPP = 50)) at t = 0
+#    shift 50 nM from ERK (init_erk = 150) into ERKPP (inits = c(ERKPP = 50)) at t = 0
 ev_pert <- data.frame(id = 1L, time = c(0, 5e7), evid = 0L, amt = 0, cmt = "ERKPP")
 sim_pert <- rxSolve(
   ui,

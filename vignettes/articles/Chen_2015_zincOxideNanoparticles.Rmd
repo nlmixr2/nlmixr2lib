@@ -351,7 +351,7 @@ stopifnot(
 
 Over 28 days the printed biliary term creates between 13% and 40% of a dose of
 extra zinc, all of it in the gastrointestinal compartment. Users who need a
-mass-conserving variant should scale the `liver * kbile / kp_liver` term in
+mass-conserving variant should scale the `liver * kbile / pc_liver` term in
 `d/dt(gut)` by `v_liver / v_gut`; that is a deliberate deviation from the
 published equations and is **not** applied here.
 

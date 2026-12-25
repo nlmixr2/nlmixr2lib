@@ -525,4 +525,4 @@ structure or parameters.
   2.8 days) is used.
 * **90Y therapy.** The model was fitted to `111In` data. For the `90Y` therapy
   the physical decay constant is about 1.80e-4 /min
-  (`rxode2::ini(mod, lambdaPhy = 1.80e-4)`).
+  (`rxode2::ini(mod, lambda_phy = 1.80e-4)`).

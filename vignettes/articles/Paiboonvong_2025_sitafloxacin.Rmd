@@ -72,7 +72,7 @@ initial values for two of them).
 | `lmtt` (MTT) | 1.48 h | Table 2, RSE 27.1%, SIR 95% CI 0.858-2.44; Run59 `THETA(4)` |
 | `lq_elf` (Q/F ELF at 52 kg) | 0.0441 L/h | Table 2, RSE 36.5%, SIR 95% CI 0.0194-0.0812; Run59 `THETA(5)` |
 | `lv_elf` (V/F ELF) | 0.025 L, fixed | Table 2 "0.025 fix"; Results 3.3 (lung physiological value, paper reference 11); Run59 `THETA(6) (0.025) FIX` |
-| `lpcelf` (partition coefficient) | 0.772 | Table 2, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 `THETA(7)` |
+| `lkpu_elf` (partition coefficient) | 0.772 | Table 2, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 `THETA(7)` |
 | `fu` (fraction unbound) | 0.63, fixed | Table 2 "0.63 fix"; Methods 2.4; used inside Run59 `K24 = QELF*0.63*PC/VBD` |
 | `e_age_fdepot` (age on F) | 0.0258 /year | Table 2 "AGE on F 2.58", RSE 7.64%; Results 3.3 "F = 1 + (Age - 57) * 0.0258"; Run59 `THETA(8)` |
 | `e_wt_cl` | 0.75, fixed | Methods 2.2; Run59 `TVCLBD = THETA(1)*((WT/52)**0.75)` |
@@ -81,7 +81,7 @@ initial values for two of them).
 | `etalcl` | 0.566 (87.2 %CV) | Run59 `$OMEGA` 1; Table 2 IIV CL/F 87.2 %CV |
 | `etalfdepot` | 0.0285 (17.0 %CV) | Run59 `$OMEGA` 3; Table 2 IIV F 17.0 %CV |
 | `etalmtt` | 0.626 (93.3 %CV) | Run59 `$OMEGA` 4; Table 2 IIV MTT 93.3 %CV |
-| `etalpcelf` | 0.0528 (23.3 %CV) | Run59 `$OMEGA` 7; Table 2 IIV PC 23.3 %CV |
+| `etalkpu_elf` | 0.0528 (23.3 %CV) | Run59 `$OMEGA` 7; Table 2 IIV PC 23.3 %CV |
 | `expSd` (plasma) | sqrt(0.122) | Run59 `$SIGMA` 1; Table 2 sigma plasma 36.0 |
 | `expSd_Celf` (ELF) | sqrt(0.249) | Run59 `$SIGMA` 2; Table 2 sigma ELF 53.2 |
 | `ktr = (ntr + 1) / mtt`, `ntr = 1` | n/a | Results 3.3 "one fixed transit absorption compartment, which set Ka to be identical to Ktr"; Run59 `NN = 1`, `KTR = (NN+1)/MTT`, `K13 = KTR`, `K32 = KTR` |

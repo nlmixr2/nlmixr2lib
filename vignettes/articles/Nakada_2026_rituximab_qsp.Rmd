@@ -60,21 +60,21 @@ Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R
 | `sigma_leaky` | `1.0` | Estimated (CV <0.1%) | unitless | Table S3 Step 2 (1.00); Data S2 `sigma2_RTX` |
 | `sigma_lymph` | `0.2` | Fixed | unitless | Table S1 (0.200, Cao & Jusko 2014); Data S2 `sigmaL` |
 | `v_serum`, `v_lymph`, `v_tight`, `v_leaky` | `3.0`, `5.2`, `8.112`, `4.368` | Fixed | L | Table S1 (3.00, 5.20, 8.11, 4.37); Data S2 |
-| `v_bm`, `v_sys`, `v_slo` | `1.12192`, `5.274`, `0.38164` | Fixed | L | Tables S1/S2 (`Vbm` 1.12, `Vslo` 0.382); Data S2 (`V_sys` 5.274, Sender 2023) |
-| `l1_lymph`, `l2_lymph`, `ltot_lymph`, `q_bm` | `0.04028`, `0.08056`, `0.1208`, `2.554` | Fixed | L/h | Table S1 (0.0403, 0.0806, 0.121, 2.55); Data S2 |
-| `kp_bm_rtx` | `0.17` | Fixed | unitless | Table S1 (0.170, Boucek & Turner 2014); Data S2 `Kp_bm` |
+| `v_bone_marrow`, `v_sys`, `v_slo` | `1.12192`, `5.274`, `0.38164` | Fixed | L | Tables S1/S2 (`Vbm` 1.12, `Vslo` 0.382); Data S2 (`V_sys` 5.274, Sender 2023) |
+| `q_lymph_tight`, `q_lymph_leaky`, `q_lymph_total`, `q_bone_marrow` | `0.04028`, `0.08056`, `0.1208`, `2.554` | Fixed | L/h | Table S1 (0.0403, 0.0806, 0.121, 2.55); Data S2 |
+| `kp_bone_marrow_rtx` | `0.17` | Fixed | unitless | Table S1 (0.170, Boucek & Turner 2014); Data S2 `Kp_bm` |
 | `lcl_fpnl`, `lq_gc`, `lvp_gc` | `log(28.1651)`, `log(28.2583)`, `log(41.4985)` | Estimated (CV 5.6-19.8%) | L/h, L/h, L | Table S3 Step 1a (28.2, 28.3, 41.5); Data S2 |
 | `lcl_mp`, `lkbcv_mp` | `log(21.859)`, `log(0.42672)` | Estimated (CV 10.7%, 9.9%) | L/h, 1/h | Table S3 Step 1b (21.9, 0.427); Data S2 |
 | `lcl_pns`, `lka_pns`, `lkbcv_pns`, `lkm_pns` | `log(106.52)`, `log(0.206616)`, `log(2.2928)`, `log(119217)` | Estimated (CV 7.8-62.5%) | L/h, 1/h, 1/h, nmol | Table S3 Step 1c (107, 0.207, 2.29, 119 umol); Data S2 `Kd_PNS` |
 | `fu_mp`, `fu_pns` | `0.768`, `0.5` | Fixed | fraction | Table S1 (0.768, 0.500); Data S2 |
-| `kp_bm_mp`, `kp_bm_fpnl`, `kp_bm_pns` | `0.86064`, `0.39681`, `1.0268` | Fixed | unitless | Table S1 (0.861, 0.397, 1.03, Simcyp V20); Data S2 |
+| `kp_bone_marrow_mp`, `kp_bone_marrow_fpnl`, `kp_bone_marrow_pns` | `0.86064`, `0.39681`, `1.0268` | Fixed | unitless | Table S1 (0.861, 0.397, 1.03, Simcyp V20); Data S2 |
 | `imax_cd20_rtx`, `lkss_cd20_rtx`, `lkelm_cd20_rtx` | `0.95255`, `log(24.0)`, `log(5.5618)` | Estimated (CV 2.2%, 18.7%, <0.1%) | fraction, nmol/L, 1/h | Table S3 Steps 3 & 5a (0.953, 24.0, 5.56); Data S2 |
 | `kkill_rtx`, `lkc50_rtx` | `1.0`, `log(0.07319)` | Fixed | unitless, nmol/L | Table S3 Step 5a (1.00 FIX, 0.0732 FIX); Data S2 |
 | `sf_cd20_preb`, `rd20` | `0.5`, `56334` | Fixed | fraction, molecules/cell | Table S2 (0.5, 56334); Data S2 |
 | `lsmax_pn`, `lkkill_mp`, `lkkill_pn` | `log(0.6137)`, `log(20.497)`, `log(87.329)` | Estimated (CV 4.0%, 8.1%, 16.8%) | L/nmol, unitless, unitless | Table S3 Step 4 (0.614, 20.5, 87.3); Data S2 |
 | `smax_mp`, `kc50_pn`, `kc50_mp`, `smax_gcb` | `0.01783`, `51.4`, `26.9`, `38008` | Fixed | L/nmol, nmol/L, nmol/L, unitless | Data S2 (`Smax_MP`, `KC50_PN`, `KC50_MP`, `Smax_GCB`; Mager 2003) |
 | `lkdf`, `lkap_b`, `lkmg`, `lkap_slo`, `lkap_bm` | `log(0.038462)`, `log(0.00825)`, `log(6.6667)`, `log(0.00081338)`, `log(0.00016876)` | Fixed | 1/h | Table S2 (0.0385, 0.00825, 6.67, 0.000813, 0.000169); Data S2 |
-| `k_bm_b`, `k_slo_b`, `k_bm_pc`, `k_slo_pc` | `50.183`, `2387.7`, `564.69`, `909.19` | Fixed | unitless | Table S2 (50.2, 2388, 565, 909); Data S2 |
+| `kp_bone_marrow_b_cell`, `kp_secondary_lymphoid_organ_b_cell`, `kp_bone_marrow_plasma_cell`, `kp_secondary_lymphoid_organ_plasma_cell` | `50.183`, `2387.7`, `564.69`, `909.19` | Fixed | unitless | Table S2 (50.2, 2388, 565, 909); Data S2 |
 | `bs_tb_s`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s` | `21.6847`, `125.643`, `36.3801`, `3.46051`, `2.11563` | Fixed | 10^6 cells/L | Table S2 (21.7, 125.6, 36.4, 3.46, 2.12); Data S2 |
 | `rb_pp`, `rb_pi`, `rb_it`, `rb_nt` | `1.44928`, `3.24`, `0.194444`, `4.25397` | Fixed | unitless | Supp S2.1 (1.45, 3.24, 0.194); Data S2 (`Rb_NT` 4.25397, Carrion 2019) |
 | `ktr_afnb`, `ktr_gcb`, `gam_b`, `gam_pc` | `0.027778`, `0.002`, `0.2`, `1.0` | Fixed | 1/h, 1/h, unitless, unitless | Table S2 (0.0278, 0.00200, 0.2, 1); Data S2 |

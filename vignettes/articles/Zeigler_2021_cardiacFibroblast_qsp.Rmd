@@ -585,7 +585,7 @@ plot_bars(fig6)
 
 ```{r fig6-gate}
 # The collagen I mRNA bars of the two PKG-knockdown arms are not reproduced:
-# with ymax_PKG = 0 the untreated network barely moves (PKG activity is only
+# with ymax_pkg = 0 the untreated network barely moves (PKG activity is only
 # about 0.04 after an MI), whereas Figure 6b shows day-42 collagen I mRNA of
 # about 0.27. Their area-fraction bars are reproduced, as is every bar of the
 # other four arms and of Figure 5b (same knockdown method); the script behind
@@ -826,7 +826,7 @@ stopifnot(
   supplement's `DrugDeepDiveBarGraphs_Entresto.m` is a copy of the arsenic
   trioxide script, so the code behind Figure 6 is not available. The ERK
   overexpression arm is omitted rather than guessed. The collagen I mRNA bars
-  of the PKG-knockdown arms, run as the Methods describe (`ymax_PKG = 0`), do
+  of the PKG-knockdown arms, run as the Methods describe (`ymax_pkg = 0`), do
   not match the published bars: untreated PKG activity after an MI is only
   about 0.04, so removing it leaves collagen I mRNA at the control level
   (day 42: 0.028 simulated, about 0.27 published), and with

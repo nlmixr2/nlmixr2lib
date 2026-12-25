@@ -81,8 +81,8 @@ estimates.
 | CLF, fast acetylators (L/h) | `lclint + e_mix_fast_elim_clint` | 32.7 | Table 2; ESM 3 THETA(2) |
 | CLO, other pathways (L/h) | `lclint_other` | 12.1 | Table 2; ESM 3 THETA(10) |
 | Proportion fast acetylators | `MIX_FAST_ELIM` notes | 0.434 | Table 2; ESM 3 THETA(8) |
-| VH (L), fixed | `lvh` | 1 | Results; ESM 3 `VH = 1 * FV` |
-| QH (L/h), fixed | `lqh` | 49.5 | Results; ESM 3 `QH = 0.55 * 90 * FCL` |
+| VH (L), fixed | `lv_liver` | 1 | Results; ESM 3 `VH = 1 * FV` |
+| QH (L/h), fixed | `lq_liver` | 49.5 | Results; ESM 3 `QH = 0.55 * 90 * FCL` |
 | fu, fixed | `fu` | 0.9 | ESM 3 `FU = 0.9` |
 | VM (L) | `lvc_acinh` | 39.2 | Table 2; ESM 3 THETA(6) |
 | CLM (L/h) | `lcl_acinh` | 6.65 | Table 2; ESM 3 THETA(7) |

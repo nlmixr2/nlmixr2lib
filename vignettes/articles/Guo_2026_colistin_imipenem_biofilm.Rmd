@@ -90,7 +90,7 @@ values, and dimensional checks across the four models.
 
 | Component | Equation | Source location |
 |-----------|----------|-----------------|
-| In vitro colistin unbound broth concentration (`cdrug`) | `d/dt(cdrug) = -kon * cdrug * (m_bind - cdrug_bound) + koff * cdrug_bound - kel * cdrug`; `f(cdrug) = f1` | Supplementary Eq. S1, Table S3 |
+| In vitro colistin unbound broth concentration (`cdrug`) | `d/dt(cdrug) = -kon * cdrug * (m_bind - cdrug_bound) + koff * cdrug_bound - kel * cdrug`; `f(cdrug) = fu_plastic` | Supplementary Eq. S1, Table S3 |
 | In vitro colistin plate-bound concentration (`cdrug_bound`) | `d/dt(cdrug_bound) = kon * cdrug * (m_bind - cdrug_bound) - koff * cdrug_bound` | Supplementary Eq. S2, Table S3 |
 | In vitro imipenem broth concentration (`cdrug`) | `d/dt(cdrug) = -kel * cdrug` | Supplementary Eq. S3, Table S3 |
 | Biofilm diffusion-retardation transit chain (`effect1`..`effectn`) | `d/dt(effect1) = ktr * (cdrug - effect1)`; `d/dt(effecti) = ktr * (effect(i-1) - effecti)` for `i = 2..n` (`n = 1` colistin, `n = 4` imipenem); `MTT = (n + 1) / ktr` | Main text Eqs. 5--6, Fig. 1, Table 1 |
@@ -102,7 +102,7 @@ values, and dimensional checks across the four models.
 
 | Parameter (`ini()` name) | Colistin planktonic | Colistin biofilm | Imipenem planktonic | Imipenem biofilm | Units | Source location |
 |--------------------------|---------------------|------------------|---------------------|------------------|-------|-----------------|
-| `f1` (fixed) | 0.836 | 0.836 | -- | -- | fraction | Table S3 (RSE 1%) |
+| `fu_plastic` (fixed) | 0.836 | 0.836 | -- | -- | fraction | Table S3 (RSE 1%) |
 | `kon` (fixed) | 10.4 | 10.4 | -- | -- | L/(mg*h) | Table S3 (RSE 47%) |
 | `koff` (fixed) | 0.602 | 0.602 | -- | -- | 1/h | Table S3 (RSE 144%) |
 | `m_bind` (fixed) | 0.656 | 0.656 | -- | -- | mg/L | Table S3 (RSE 19%) |

@@ -107,7 +107,7 @@ values are from Supplementary Table 5 unless stated.
 | Dephosphorylation TFV-dp to TFV-mp `kicv_tfvmp` (kb2) | 0.066 1/min | Table 5 |
 | Migration blood to lymph node `k_pbmc_int_lnode` (kmigration,in) | 4.0e-3 1/min at start, 7.5e-3 at month 3 | Suppl. Eq. 5-7, 9-11; Table 5 |
 | Migration lymph node to blood `k_int_lnode_pbmc` (kmigration,out) | 1.75e-3 1/min at start, 2.5e-3 at month 3 | Suppl. Eq. 5-7, 9-11; Table 5 |
-| Logistic time course `Bottom + (Top - Bottom) / (1 + exp(-S (t - HW)))` | HW `t50` = 45 day, S `kslope` = 0.12 1/day | Supplement, text after Eq. 11 |
+| Logistic time course `Bottom + (Top - Bottom) / (1 + exp(-S (t - HW)))` | HW `t50_transition` = 45 day, S `kslope` = 0.12 1/day | Supplement, text after Eq. 11 |
 | TFV-dp in fmol per million cells | 282.9 fL per cell, 447.17 g/mol | Supplement, text after Eq. 11 |
 | Dose | 20 mg/kg x 7.8 kg = 156 mg once daily, subcutaneous | Table 5; article Methods |
 

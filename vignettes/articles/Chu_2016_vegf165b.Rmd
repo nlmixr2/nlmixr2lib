@@ -380,7 +380,7 @@ do not depend on the blood-side difference seen in Table 1.
     matches Table 1 worse.
   - alpha-2-macroglobulin synthesis is `6.2776e-14 mol/cm3/s`
     (3.78e10 molecules/cm3/s). Table 5 prints 3.5e10.
-  - Receptor internalization and insertion rates (`k_int`, `k_int_L`, `sR`,
+  - Receptor internalization and insertion rates (`k_int`, `k_int_l`, `sR`,
     `sR_L` = 2.8e-4 1/s), lymph flow and the normal-tissue and blood geometry
     are not printed in the paper. They are taken from the export.
 * **Redundant receptor reactions are kept.** Besides the mass-action binding,

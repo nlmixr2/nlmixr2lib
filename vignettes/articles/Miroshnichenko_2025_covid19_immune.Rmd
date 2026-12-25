@@ -232,12 +232,12 @@ to these rate parameters:
 
 - CD4+ / CD8+ / B-cell proliferation: `p_CD4_lnl`, `p_CD8_lnl`, `p_CD8_lnua`,
   `p_B_lnl`, `p_B_lnua`
-- CD8+ differentiation into CTL: `a_CD8_CTL_lnl`, `a_CD8_CTL_lnua`
-- Dendritic-cell maturation / migration: `m_IDC_ln_lnl`, `m_IDC_ln_lnua`
+- CD8+ differentiation into CTL: `a_cd8_ctl_lnl`, `a_cd8_ctl_lnua`
+- Dendritic-cell maturation / migration: `m_idc_ln_lnl`, `m_idc_ln_lnua`
 - Virion neutralization by antibody: `e_V_IgA_l`, `e_V_IgG_l`, `e_V_IgM_l`,
   `e_V_Ig_ua`
 - Infected-epithelium elimination by CTL: `e_EPi_CTL_l`, `e_EPi_CTL_ua`
-- Macrophage activation: `a_Mr_Ma_l`
+- Macrophage activation: `a_mr_ma_l`
 
 ```{r severity}
 eff_params <- c(

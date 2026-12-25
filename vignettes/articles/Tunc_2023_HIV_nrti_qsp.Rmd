@@ -65,10 +65,10 @@ taken each day with probability alpha (0 to 1).
 | `k_t`, `k_m` | Table 2 | 4.5714e-8, 4.3333e-11 mL/virion/day |
 | `p_t`, `p_m` | Table 2 | 38, 35 virions/cell/day |
 | `delta_t`, `delta_t_inf`, `delta_m`, `delta_m_inf`, `delta_v` | Table 2 | 0.01, 0.4, 0.001, 0.001, 2.4 /day |
-| `rho_t`, `rho_m`, `c_t`, `c_m` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
+| `kprol_t_cell`, `kprol_macrophage`, `c_t`, `c_m` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
 | `fitcost` | Eq. 1 (wild type); Methods, fitness-cost paragraph | 0 (wild type); 0.3015 for every mutant |
 | `init_tcell`, `init_macro`, `init_virus` | Results, "Details of model simulations" | 1e6, 150 cells/mL; 1 virion/mL |
-| `vplasma`; infected cells at t = 0 | Methods (3,000 mL plasma); Results, "Measuring the therapy success" | one infected T cell and one infected macrophage per plasma |
+| `v_plasma`; infected cells at t = 0 | Methods (3,000 mL plasma); Results, "Measuring the therapy success" | one infected T cell and one infected macrophage per plasma |
 | PK model | Eq. 4; Supplemental Eq. S1 | one compartment, first-order absorption, superposition of doses F*D every Id |
 | `lka_*`, `lkel_*` | Table 1 (Supplemental Table S2) | 3TC 27.98 / 3.44; ABC 51.07 / 8.52; AZT 37.42 / 14.25; D4T 54.29 / 7.84; DDI 32.34 / 47.30; TDF 8.36 / 16.58 per day |
 | `lvc_*` | Table 1 | 91,000; 60,200; 112,000; 46,000; 54,000; 87,500 mL |
@@ -456,7 +456,7 @@ emerging resistant mutants (Figure 5C-D) does not appear here.
   simulated a 3,000 mL plasma (multiplying counts by 3,000) so that the
   Poisson mutation step works on whole numbers; in the deterministic model
   the scale only enters through the initial infected cells (one per plasma,
-  `1 / vplasma` per mL).
+  `1 / v_plasma` per mL).
 * **Initial macrophages.** The paper gives 150 cells/mL for M(0), well below
   the macrophage homeostatic level of 1.5e5 cells/mL; Figure 5A shows M(t)
   starting low and rising over years, so the value is used as printed.

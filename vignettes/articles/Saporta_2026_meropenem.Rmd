@@ -71,14 +71,14 @@ there is no supplement-only or author-correspondence value in this model.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 5.33 L/(h.kg) | Table 1, RSE 11% |
 | `lka` (ka) | 71.3 1/h | Table 1, RSE 39% |
-| `lvcNeu` (Vneu) | 2.19 L/kg | Table 1, RSE 18% |
-| `lvcInt` (Vint) | 2.46 L/kg | Table 1, **Fixed** (Results: interpolated on median white-blood-cell counts) |
-| `lvcCom` (Vcom) | 3.40 L/kg | Table 1, RSE 18% |
+| `lvc_neu` (Vneu) | 2.19 L/kg | Table 1, RSE 18% |
+| `lvc_int` (Vint) | 2.46 L/kg | Table 1, **Fixed** (Results: interpolated on median white-blood-cell counts) |
+| `lvc_com` (Vcom) | 3.40 L/kg | Table 1, RSE 18% |
 | `lv_elf` (VELF) | 0.0554 L/kg | Table 1, RSE 23% |
 | `lv_lung` (VL2) | 9.27 L/kg | Table 1, RSE 26% |
 | `lq_elf` (Q) | 0.385 L/(h.kg) | Table 1, RSE 19% |
 | `lq_elf_lung` (Q2) | 2.48 L/(h.kg) | Table 1, RSE 13% |
-| `lkgrowth` (kgrowth) | 0.372 1/h | Table 1, RSE 11% |
+| `lkgrow` (kgrowth) | 0.372 1/h | Table 1, RSE 11% |
 | `lkdeath` (kdeath) | 0.179 1/h | Table 1, **Fixed** |
 | `lbmax` (Bmax) | 9.59 log10 CFU/lung | Table 1, **Fixed** to the median neutropenic control count at 26 h |
 | `irNeu` (IRneu) | 0 1/h | Table 1, **Fixed** (not differentiable from kgrowth) |
@@ -87,7 +87,7 @@ there is no supplement-only or author-correspondence value in this model.
 | `lemax` (Emax) | 0.934 1/h | Table 1, RSE 14% |
 | `lec50` (EC50) | 1.62 mg/L | Table 1, RSE 18% |
 | `fu` | 0.81 | Materials and Methods, "PKPD modeling" (cited to reference 19) |
-| `linocNeu` / `linocInt` / `linocCom` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
+| `linoc_neu` / `linoc_int` / `linoc_com` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
 | `expSd` (RESPlasma) | 0.816 | Table 1, RSE 17% -- see Errata on the transposed rows |
 | `expSd_Celf` (RESELF) | 0.738 | Table 1, RSE 22% -- see Errata on the transposed rows |
 | `addSd_cfu` (RESPD) | 0.623 log10 CFU/lung | Table 1, RSE 14% |
@@ -961,7 +961,7 @@ stopifnot(
   time.
 * **Simulation inoculum.** Figures 5 and 6 use the paper's uniform simulation
   inoculum of 7.5 log10 CFU/lung across all three immune states, applied by
-  overriding `linocNeu` / `linocInt` / `linocCom` at solve time. Figures 3 and 4
+  overriding `linoc_neu` / `linoc_int` / `linoc_com` at solve time. Figures 3 and 4
   use the model's built-in state-specific medians (7.56 / 7.80 / 7.52), which is
   the setting the model was estimated under.
 * **Figure 6's design is recovered from the figure legend, not from the

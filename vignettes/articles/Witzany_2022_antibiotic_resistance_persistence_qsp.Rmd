@@ -115,8 +115,8 @@ The table below summarizes all parameters and equations alongside their units.
 | `mu_hp` | `muP` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 52 |
 | `mu_hm` | `muM` | `1e-5` | `unitless` | Both | Table S2 (`10 * muR`); `main.R` line 51 |
 | `h_mut` | `h_mu` | `230` | `unitless` | Both | Table S2 (`230`); `main.R` line 50 |
-| `s_f` | `sF` | `1.2e-6` | `1/h` | Both | Table S2 (`1.2 x 10^-6 h^-1`); `main.R` line 57 |
-| `s_b` | `sB` | `0.1` | `1/h` | Both | Table S2 (`0.1 h^-1`); `main.R` line 58 |
+| `k_growing_persister` | `sF` | `1.2e-6` | `1/h` | Both | Table S2 (`1.2 x 10^-6 h^-1`); `main.R` line 57 |
+| `k_persister_growing` | `sB` | `0.1` | `1/h` | Both | Table S2 (`0.1 h^-1`); `main.R` line 58 |
 | `h_f` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
 | `h_b` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
 | `d/dt(central)` | Eq. 2.1 | `-kel * central` | `xMIC/h` | Both | Main text Eq. 2.1, p. 4 |
@@ -139,7 +139,7 @@ Every term on the right-hand side of the ODE system has consistent dimensions:
 * **Bacterial compartments `bact_*`**: every coefficient multiplying a state
   (`CFU`) -- replication `psi_max_x`, natural death `kdeath`, kill `e_x`,
   immune clearance `k_immune`, carrying-capacity loss `psi_max_x * cap_frac`,
-  mutation inflows `mu * psi_max_x`, and persister switching `s_f`, `s_b` --
+  mutation inflows `mu * psi_max_x`, and persister switching `k_growing_persister`, `k_persister_growing` --
   has units `1/h`, so every RHS term has units `CFU/h`, matching `d/dt(bact_*)`.
 
 # Pharmacokinetic verification (PKNCA)
@@ -727,7 +727,7 @@ stopifnot(
   the higher-precision values from the authors' code.
 * **Initial persister equilibrium (`calculate_y()`)**: In
   `mutator_persister_evolution_main.R`, `calculate_y()` omits the factor `1/2`
-  in `lambda_plus = psi_max - s_f - s_b + sqrt(...)`, yielding `Np(0) ~= 571.4
+  in `lambda_plus = psi_max - k_growing_persister - k_persister_growing + sqrt(...)`, yielding `Np(0) ~= 571.4
   CFU` (rounded up to `572 CFU`) instead of `1091 CFU` from the exact dominant
   eigenvalue of the Balaban two-state matrix. Main text p. 5 reports the
   resulting value ("approximately `5 x 10^2 CFU`"). The packaged models follow

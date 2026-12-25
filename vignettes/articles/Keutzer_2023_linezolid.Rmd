@@ -78,8 +78,8 @@ str(readModelDb("Keutzer_2023_linezolid_platelets")()$population)
 | `etapropSd` | 0.103 (variance) | Table 4, IIV on epsilon |
 | `propSd` | sqrt(0.0207) | Table 4, epsilon (%) = 2.07 (scale discussed below) |
 | `dPLT/dt = kin (1 - slope AUC) - kout PLT`, `kout = kin / base` | | Equation (6), Methods 4.3.2 |
-| `ltmed` (dropout) | 5.22 | Table 5, mu |
-| `sdlogt` (dropout) | 0.983 | Table 5, sigma |
+| `lt_median` (dropout) | 5.22 | Table 5, mu |
+| `sd_log_time` (dropout) | 0.983 | Table 5, sigma |
 | `e_ctrough_haz` (dropout) | 0.251 L/mg | Table 5, betaER (Cmin) |
 | log-normal hazard `f(t) / S(t)` | | Equation (4) (printed as f/F; see deviations) |
 

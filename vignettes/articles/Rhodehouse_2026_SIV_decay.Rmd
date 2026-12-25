@@ -97,9 +97,9 @@ truncated fractions, Table S2) source. The equations map to the model as:
 
 | Model element | Source |
 |---|---|
-| Controller biphasic decay `Yctrl = base_ctrl * (A*exp(a1*time) + (1-A)*exp(a2b2*time))` | Equation 1 |
+| Controller biphasic decay `Yctrl = base_ctrl * (A*exp(a1*time) + (1-A)*exp(kdecay_second*time))` | Equation 1 |
 | Non-controller pre-ART `base_nonctrl * exp(a3*time)` for `time < T_ART_INIT` | Equation 2 (first branch) |
-| Non-controller post-ART `base_nonctrl * exp(a3*tT) * (B*exp(b1*(time-tT)) + (1-B)*exp(a2b2*(time-tT)))` | Equation 2 (second branch) |
+| Non-controller post-ART `base_nonctrl * exp(a3*tT) * (B*exp(b1*(time-tT)) + (1-B)*exp(kdecay_second*(time-tT)))` | Equation 2 (second branch) |
 | Shared second phase `a2 = b2` | Model 4 (Modeling of decay processes) |
 | Typical values (Y0, A, B, a1, a3, b1, a2=b2) | Table S1 group fits |
 | First-phase fractions where Table S1 truncated to 0.99 | Table S2 individual logit-means |

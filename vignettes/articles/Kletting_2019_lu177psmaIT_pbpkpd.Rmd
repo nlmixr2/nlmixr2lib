@@ -90,7 +90,7 @@ Table 1 of the paper.
 | `kon`, `kd`, `kint`, `kpr`, `lambda_phy` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
 | `lrdens_kidney`, `lrdens_tumor1`, `lrdens_tumor2` | log(16), log(45), log(45) nmol/L | Supplemental Table C1 |
 | `lkrel_kidney`, `lkrel_tumor1`, `lkrel_tumor2` | log(2.2e-4), log(1.4e-4), log(1.4e-4) /min | Supplemental Table C1 |
-| `lfperf_tumor1`, `lfperf_tumor2`, `lfperf_tumorrest`, `lfperf_kidney` | log(0.14), log(0.14), log(0.06), log(4.0) mL/min/g | Supplemental Table C1 |
+| `lq_tumor1_density`, `lq_tumor2_density`, `lq_tumor_rest_density`, `lq_kidney_density` | log(0.14), log(0.14), log(0.06), log(4.0) mL/min/g | Supplemental Table C1 |
 | `lalpha_tumor` | log(0.0172) /Gy | Abstract, Results, Table 2 |
 | IIV (`etal...`) | omega^2 = log(1 + (SD/mean)^2) | Supplemental Table C1 (SDs); Table 2 (alpha) |
 | `abratio_tumor`, `krepair_tumor` | 1.49 Gy, ln(2)/60/1.9 /min | Tumor Effect Model text; Supplemental Table A2 |
@@ -98,7 +98,7 @@ Table 1 of the paper.
 | `kg_tumor1`, `kg_tumor2`, `kg_tumorrest` | 5.12e-6 /min (bone); 3.85e-6 /min (soft tissue) | Supplemental Table A1 (Tumor Effect Model text rounds to 5.1e-6 and 3.8e-6) |
 | `rdens_salgland`, `krel_salgland`, `fperf_salgland`, `kps_salgland` | 42 nmol/L, 3.7e-4 /min, 0.16 and 0.4 mL/min/g | Supplemental Table A1 |
 | `rfrac_tumorrest`, `rfrac_prostate`, `rfrac_liver`, `rfrac_spleen`, `rfrac_gi` | 1, 0.1, 0.05, 0.2, 0.06 | Supplemental Table A1 (prostate factor: see Assumptions) |
-| `fperf_prostate`, `kps_tumor`, `kps_muscle`, `kps_liver`, `kps_prostate` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
+| `q_prostate_density`, `ps_tumor_density`, `ps_muscle_density`, `ps_liver_density`, `ps_prostate_density` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
 | `phi_gfr`, `f_ex` | 0.66, 0.96 | Supplemental Table A1 |
 | `xk` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
 | Renal serum flow `F_K = (f_K,C - 0.026*Age) * V_K * (1-H)`, `GFR = F_K * x_k` | -- | Supplemental Table A1 |

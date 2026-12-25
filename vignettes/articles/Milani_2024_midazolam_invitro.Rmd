@@ -88,7 +88,7 @@ mycophenolic acid.
 | `lfu_apical_1ohm`, `lfu_basolateral_1ohm` | log(0.72), 5% each | Table S9 (Equation S2) |
 | `lkev_apical`, `lkev_liver` | log(0.01), log(0.05) uL/min, 15% each | Table S9; Equation 1 |
 | `v_apical`, `v_basolateral`, `v_liver` | 325, 1506, 1394 uL | Table S9 |
-| `sa` | 0.33 cm^2 | Table S9 |
+| `sa_transwell` | 0.33 cm^2 | Table S9 |
 | `vcell_ent`, `vcell_hep` | 1.7, 3.9 uL/10^6 cells | Table S9 |
 | `nperm` | 2 | authors' code (`NPERM=2`) |
 | `expSd_*` (six outputs) | 0.15 | Table S9 'RUV (in all compartments)' = 15% (exp.) |

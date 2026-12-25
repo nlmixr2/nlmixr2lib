@@ -159,8 +159,8 @@ the organ- and antibody-specific values (Salgado 2022 Tables 1 and 2).
 | Parameter | Value | Source |
 |-----------|-------|--------|
 | `sigma_l` (sigma_L) | 0.2 (fixed) | Table 1 footnote (ref 27) |
-| `l_aff` (Laff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
-| `l_eff` (Leff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
+| `q_tumor_lymph_node` (Laff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
+| `q_lymph_node_plasma` (Leff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
 | `lv_lnode` (VISF,TDLN) | log(0.0000584 L) (fixed) | Table 1 footnote (ref 28) |
 | `fcrn` ([FcRn]) | 40000 nM = 40 uM (fixed) | Table 1 footnote (ref 29) |
 | `f_fcrn_base` (Base) | 0.418 (fixed) | Appendix B (ref 47) |

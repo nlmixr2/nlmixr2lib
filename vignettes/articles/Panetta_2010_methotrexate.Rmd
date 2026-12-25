@@ -72,7 +72,7 @@ below collects them in one place.
 | `lvp` (via k21) | k21 = 0.11 /h | Table 2, BNHD column (vp = q / k21) |
 | `lvmax_in` (Vmax-in) | 796.7 pmol/10^9 cells/h | Table S2 (population mean) |
 | `lkm_in` (Km-in) | 2.46 uM | Table S2 (population mean) |
-| `lkeff` (Kefflux) | 5.48 /h | Table S2 (population mean) |
+| `lkefflux` (Kefflux) | 5.48 /h | Table S2 (population mean) |
 | `lvmax_fpgs` (Vmax-FPGS) | 255.8 pmol/10^9 cells/h | Table S2 (population mean) |
 | `lkm_fpgs` (Km-FPGS) | 22.2 pmol/10^9 cells | Table S2 (population mean) |
 | `lkggh` (Kggh) | 0.205 /h | Table S2 (population mean) |

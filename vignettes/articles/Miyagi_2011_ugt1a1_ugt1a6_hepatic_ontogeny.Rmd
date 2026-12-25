@@ -180,7 +180,7 @@ $$ CL_{int} = \frac{V_{max}}{K_m} = \frac{\mathrm{nmol\,min^{-1}\,mg^{-1}}}{\mat
 which then scales to the whole liver as
 `ml/min/mg x mg/g x g = ml/min`, divided by 1000 to reach `l/min`. Eqs. 2 and 3
 are written with the paper's adult flow of 1.5 `l/min`, so the model holds
-`qh_adult` in `l/h` and divides by 60 inside the extraction equations, then
+`q_liver_adult` in `l/h` and divides by 60 inside the extraction equations, then
 multiplies the result back by 60 to report `l/h`.
 
 ```{r units-table, echo = FALSE}

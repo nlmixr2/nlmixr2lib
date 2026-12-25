@@ -106,7 +106,7 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | `lmtt` (MTT) | 0.731 h | Table 1, "Mean transit time (MTT), h" |
 | `lnn` (NN, fixed) | 8.08 | Table 1, "Number of transit compartments (NN)"; footnote c "not estimated ... fixed" |
 | `logitfdepot` (F) | 0.723 | Table 1, "Absolute oral bioavailability (F)"; logit form from control-stream `$PK` `PSI = LOG(TVF1/(1-TVF1))` |
-| `lcl_nonren` (CLNR) | 10.1 L/h | Table 1, "Nonrenal clearance (CLNR), L/h" |
+| `lcl_nonrenal` (CLNR) | 10.1 L/h | Table 1, "Nonrenal clearance (CLNR), L/h" |
 | `lvc` (Vc) | 95.4 L | Table 1, "Central volume of distribution (Vc), L" |
 | `lvp` (Vp) | 54.3 L | Table 1, "Peripheral volume of distribution (Vp), L" |
 | `lq` (Q) | 5.19 L/h | Table 1, "Intercompartmental clearance (Q), L/h" |
@@ -115,7 +115,7 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | `lcl_renal` (CLR at CLcr = 100) | 0.109 x 100 = 10.9 L/h | Table 1, "CLcr on CL (slopeCLcr)" = 0.109 L/h per mL/min; footnote d |
 | `e_wt_cl_q` (fixed) | 0.75 | Results, "exponents fixed to 1 and 3/4 for volume and clearance terms" |
 | `e_wt_vc_vp` (fixed) | 1 | Results, same sentence |
-| `etalcl_nonren` | 0.177^2 | Table 1, "CLNR, %CV" = 17.7 |
+| `etalcl_nonrenal` | 0.177^2 | Table 1, "CLNR, %CV" = 17.7 |
 | `etalcl_renal` | 0.271^2 | Table 1, "Renal clearance (CLR), %CV" = 27.1 |
 | `etalvc` | 0.165^2 | Table 1, "Vc, %CV" = 16.5 |
 | `etalvp` | 0.351^2 | Table 1, "Vp, %CV" = 35.1 |

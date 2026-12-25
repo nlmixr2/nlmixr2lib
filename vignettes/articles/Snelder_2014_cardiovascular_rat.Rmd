@@ -128,12 +128,12 @@ is run in code below and covers all 19 estimated parameters.
 | `e_bslmap_fb` | FB0_MAP | -1.98 | | 10.6 | -2.39 - -1.57 | Table 5; Equation 9 |
 | `lhrsv` | HR_SV | 0.312 | | 15.6 | 0.216 - 0.408 | Table 5 |
 | `lkhd` | kHD | 4.70 1/h | | 8.19 | 3.95 - 5.45 | Table 5 |
-| `lphd_HR` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
-| `lphd_TPR` | P_TPR | 0.331 | | 12.9 | 0.247 - 0.415 | Table 5 |
+| `lphd_hr` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
+| `lphd_tpr` | P_TPR | 0.331 | | 12.9 | 0.247 - 0.415 | Table 5 |
 | `hor_HR` | hor_HR | 8.73 h | | 3.10 | 8.20 - 9.26 | Table 5 |
 | `amp_HR` | amp_HR | 0.0918 | | 5.15 | 0.0825 - 0.101 | Table 5 |
 | `hor_TPR` | hor_TPR | 19.3 h | | 1.92 | 18.6 - 20.0 | Table 5 |
-| `amp_TPR_ratio` | amp_TPR | 1 (= amp_HR) | FIX | | | Table 5 row "ampTPR: Fixed to ampHR" |
+| `amp_tpr_ratio` | amp_TPR | 1 (= amp_HR) | FIX | | | Table 5 row "ampTPR: Fixed to ampHR" |
 
 BSL_SV and BSL_TPR are **derived**, not estimated: the Data analysis section
 states that "the BSL_MAP and BSL_CO and BSL_HR were estimated and BSL_SV and
@@ -1182,7 +1182,7 @@ consistency is an observation of ours, not a claim of the paper's.
 
 **`amp_TPR` is fixed, not estimated.** Table 5's row reads "ampTPR: Fixed to
 ampHR" with no value, RSE or interval, because the two amplitudes "could not be
-distinguished". The file encodes this as `amp_TPR_ratio <- fixed(1)`.
+distinguished". The file encodes this as `amp_tpr_ratio <- fixed(1)`.
 
 **Prazosin's published slope unit is dimensionally inconsistent.** Table 5 labels
 SL as `(ng mL-1)-1`, which is exact only if POW = 1; for `EFF = SL * C^POW` to be

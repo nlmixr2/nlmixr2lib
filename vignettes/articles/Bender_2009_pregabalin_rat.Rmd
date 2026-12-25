@@ -134,14 +134,14 @@ and `_smetab.R`).
 | `lvc`  (log V1)   | log(0.272)  | Table IV: V1 = 0.272 L, RSE 3.27% |
 | `lq`   (log Q)    | log(0.0229) | Table IV: Q = 0.0229 L/h, RSE 18.08% |
 | `lvp`  (log V2)   | log(2.45)   | Table IV: V2 = 2.45 L, RSE 38.82% |
-| `e_sldm_cl` (theta_SLD, IC50 of [SLDM]) | 1350 ng/mL | Table IV: theta_SLD = 1350, RSE 28.37% |
+| `e_desmethylsildenafil_cl` (theta_SLD, IC50 of [SLDM]) | 1350 ng/mL | Table IV: theta_SLD = 1350, RSE 28.37% |
 | `etalcl`  (BSV CL)  | 0.013 (variance) | Table IV: omega^2_1 CL = 0.013, RSE 14.63% |
 | `etalvc`  (BSV V1)  | 0.016 (variance) | Table IV: omega^2_1 V1 = 0.016, RSE 8.72% |
 | `etalq`   (BSV Q)   | 0.081 (variance) | Table IV: omega^2_1 Q = 0.081, RSE 15.94% (smaller than binary form's 0.439 because Q is better identified here) |
 | `etaiov_cl_1..2`  (BOV CL) | 0.071 (variance) | Table IV: omega^2_2 CL = 0.071, RSE 18.52%; occasion 2 fixed equal per `$OMEGA BLOCK(1) SAME` |
 | `etaiov_vc_1..2`  (BOV V1) | 0.016 (variance) | Table IV: omega^2_2 V1 = 0.016, RSE 8.33%; occasion 2 fixed equal per `$OMEGA BLOCK(1) SAME` |
 | `propSd` | 0.1703 | Table IV: sigma^2 = 0.029, RSE 18.85%; SD = sqrt(0.029) |
-| `cl = exp(lcl + etalcl + iov_cl) * (1 - SLDM / (e_sldm_cl + SLDM))` | n/a | Results, unnumbered equation above Discussion |
+| `cl = exp(lcl + etalcl + iov_cl) * (1 - SLDM / (e_desmethylsildenafil_cl + SLDM))` | n/a | Results, unnumbered equation above Discussion |
 
 The `OCC` covariate column has no effect on the typical-value
 trajectory; it multiplexes which of the two `etaiov_*_<k>` slots is

@@ -81,10 +81,10 @@ str(readModelDb("Hoeben_2026_calaspargasePegol_human_tgi")()$population)
 | `lec50` | 107 IU/L | Table 1, Mice PK |
 | TGI: `dTS/dt = kg*TS/(1 + (kg/kgl*TS)^psi)^(1/psi) - Ed*TS`, three dying-cell transits at `1/tau` | -- | Equations 1-2 |
 | `Ed = slp * PAA` (linear) | -- | Methods, Results "PKPD TGI Modeling" |
-| `ltumorExpGrowth` (kg) | 0.00708 1/h (IIV SD 0.224) | Table 1, Mice PKPD TGI |
-| `ltumorLinGrowth` (kgl) | 70.0 mm^3/h | Table 1, Mice PKPD TGI |
-| `ldrugSlope` (slp) | 3.22e-5 L/IU/h (IIV SD 0.359) | Table 1, Mice PKPD TGI |
-| `ldamageTransit` (1/tau) | 1/41.1 1/h | Table 1, Mice PKPD TGI (tau = 41.1 h) |
+| `ltumor_exp_growth` (kg) | 0.00708 1/h (IIV SD 0.224) | Table 1, Mice PKPD TGI |
+| `ltumor_lin_growth` (kgl) | 70.0 mm^3/h | Table 1, Mice PKPD TGI |
+| `ldrug_slope` (slp) | 3.22e-5 L/IU/h (IIV SD 0.359) | Table 1, Mice PKPD TGI |
+| `ldamage_transit` (1/tau) | 1/41.1 1/h | Table 1, Mice PKPD TGI (tau = 41.1 h) |
 | `lrbase_tumor` (W0) | 152 mm^3 (IIV SD 0.114) | Table 1, Mice PKPD TGI |
 | `psi` | 20 (fixed) | Table 1, Mice PKPD TGI |
 | `addSd_tumor_vol`, `propSd_tumor_vol` | 0.827 mm^3, 0.437 | Table 1, RUV1 / RUV2 |

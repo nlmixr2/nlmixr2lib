@@ -86,7 +86,7 @@ str(readModelDb("Xiong_2021_tepotinib_mouse")()$population)
 | Metabolite formation `fm * CL/Vc * central` | n/a | Results; metabolite control stream `DADT(4) = FM*K20*A(2) - ...` |
 | `d/dt(phospho_met) = kin * (1 - Imax*Cu^hill/(IC50^hill + Cu^hill)) - kout*phospho_met` | n/a | Supplementary Figure S2; control stream run010 `$DES` |
 | Mouse PK `lka`, `lvc`, `lvp`, `lcl`, `lq` | 0.567 1/h, 10749 mL/kg, 4520 mL/kg, 7868 mL/h/kg, 241 mL/h/kg (all fixed) | Supplementary Phoenix code (`fixef(... (freeze) ...)`) |
-| Mouse TGI `ltumorExpGrowth`, `ltumorLinGrowth`, `lkmax`, `lkc50`, `ldamageTransit`, `lrbase_tumor` | 0.00678 1/h, 3.99 mm^3/h, 0.0088 1/h, 23.9 ng/mL, 0.136 1/h, 239 mm^3 | Supplementary Table S2 |
+| Mouse TGI `ltumor_exp_growth`, `ltumor_lin_growth`, `lkkill`, `lkc50`, `ldamage_transit`, `lrbase_tumor` | 0.00678 1/h, 3.99 mm^3/h, 0.0088 1/h, 23.9 ng/mL, 0.136 1/h, 239 mm^3 | Supplementary Table S2 |
 | Mouse `psi` | 20 (fixed) | Phoenix code |
 | Simeoni equations with saturable kill `Kmax*C/(KC50 + C)` | n/a | Methods "Mathematical modeling of TGI"; Phoenix code |
 

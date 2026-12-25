@@ -111,7 +111,7 @@ residual SIGMA.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lks`              | log(1.19)              | Table 1, structural (ks)               |
-| `lkmax`            | log(1.65)              | Table 1, structural (kmax)             |
+| `lkkill`            | log(1.65)              | Table 1, structural (kmax)             |
 | `lec50` (RWJ-416457) | log(0.41)            | Table 1, EC50 RWJ-416457               |
 | `lec50` (linezolid)  | log(1.39)            | Table 1, EC50 linezolid                |
 | `lnmax`            | fixed(log(3.39e9))     | Table 1, Nmax (FIXED)                  |

@@ -89,11 +89,11 @@ number of contributing patients is not reported.
 | PMA = postnatal age (weeks) + 40 | -- | Methods, "Population modeling analysis" |
 | Size normalisation `CL70 = CLobs * (70 / WT)^0.67` | -- | Results equation; Supplemental Figure 1 legend |
 | `lcl` (CLmatured) | 18.1 L/h/70kg | Table 2 (RSE 4.7%); Results; Figure 1 legend |
-| `ltm50_cl` (TM50) | 62.9 weeks | Table 2 (RSE 8.4%) |
+| `ltmat50` (TM50) | 62.9 weeks | Table 2 (RSE 8.4%) |
 | `lhill` (Hill) | 2.94 | Table 2 (RSE 16.4%) |
 | `e_wt_cl` | 0.67, fixed | Results; Supplemental Figure 1A |
 | IIV form `P_i = P_pop * exp(eta_i)` | -- | Supplement 1, eq. 1; Supplement 2 |
-| `etalcl`, `etaltm50_cl`, `etalhill` | 11.3, 17.4, 102 CV% | Table 2, IIV column |
+| `etalcl`, `etaltmat50`, `etalhill` | 11.3, 17.4, 102 CV% | Table 2, IIV column |
 | Residual `Y = F * (1 + eps)` | -- | Supplement 1, eq. 2; Supplement 2 |
 | `propSd` | sqrt(0.066) | Table 2 "Proportional residual error" 0.066 (variance) |
 | Ratio model `ratio = Emax * PMA / (EC50 + PMA)` | -- | Methods, "Statistical analyses"; Figure 3 |

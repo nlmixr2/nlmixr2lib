@@ -75,17 +75,17 @@ The table below collects them in one place; all values come from Luu
 | `lcl` (CL_p)                                    | log(2.36) L/h        | Table 2 final: 2.36 L/h (%RSE 5.04)                              |
 | `lcl_csf` (CL_CSF, one-way CSF -> plasma)       | log(0.136) L/h       | Table 2 final: 0.136 L/h (%RSE 9.12)                             |
 | `lq` (Q_p)                                      | log(0.568) L/h       | Table 2 final: 0.568 L/h (%RSE 11.7)                             |
-| `lqcsf` (Q_CSF, csf <-> cns_tissue)             | log(0.0712) L/h      | Table 2 final: 0.0712 L/h (%RSE 19.5)                            |
+| `lq_csf` (Q_CSF, csf <-> cns_tissue)             | log(0.0712) L/h      | Table 2 final: 0.0712 L/h (%RSE 19.5)                            |
 | `lvc` (V_p)                                     | log(29.0) L          | Table 2 final: 29.0 L (%RSE 11.4)                                |
 | `lvp` (V_systemic_tissue)                       | log(418) L           | Table 2 final: 418 L (%RSE 20.9)                                 |
-| `lvcsf` (V_CSF)                                 | log(0.433) L         | Table 2 final: 0.433 L (%RSE 21.7)                               |
+| `lv_csf` (V_CSF)                                 | log(0.433) L         | Table 2 final: 0.433 L (%RSE 21.7)                               |
 | `lvcns` (V_CNS_tissue)                          | log(263) L           | Table 2 final: 263 L (%RSE 18.9)                                 |
 | `e_wt_cl` (power exponent on (BWT/MBWT) for CL_p)| 0.689                | Table 2 final (Equation 7): 0.689 (%RSE 12.2)                    |
-| `e_wt_vcsf` (power exponent on (BWT/MBWT) for V_CSF) | 0.596           | Table 2 final (Equation 5): 0.596 (%RSE 52.3)                    |
+| `e_wt_v_csf` (power exponent on (BWT/MBWT) for V_CSF) | 0.596           | Table 2 final (Equation 5): 0.596 (%RSE 52.3)                    |
 | `e_wt_vc` (linear coefficient on (BWT-MBWT) for V_p, 1/kg) | 0.047     | Table 2 final (Equation 6): 0.047 (%RSE 21.7)                    |
 | `etalcl`                                        | omega^2 = 0.0834     | Table 2 final %IIV(CL_p) = 29.5% -> ln(1 + 0.295^2)              |
 | `etalcl_csf`                                    | omega^2 = 0.0578     | Table 2 final %IIV(CL_CSF) = 24.4% -> ln(1 + 0.244^2)            |
-| `etalvcsf`                                      | omega^2 = 0.5746     | Table 2 final %IIV(V_CSF) = 88.1% -> ln(1 + 0.881^2)             |
+| `etalv_csf`                                      | omega^2 = 0.5746     | Table 2 final %IIV(V_CSF) = 88.1% -> ln(1 + 0.881^2)             |
 | `etalvc`                                        | omega^2 = 0.1416     | Table 2 final %IIV(V_p) = 39.0% -> ln(1 + 0.390^2)               |
 | `propSd` / `propSd_Ccsf`                        | sqrt(0.494) ~ 0.703  | Table 2 final epsilon (proportional) = 0.494 (%RSE 2.45); see Errata |
 | `d/dt(csf)` / `d/dt(cns_tissue)` / `d/dt(central)` / `d/dt(peripheral1)` | n/a | Figure 1 + Discussion ("a single transport rate constant from CSF to plasma but no transport rate constant from the plasma to the CSF") |
@@ -405,10 +405,10 @@ cat(sprintf("Typical V_CSF  at BWT = MBWT: %.3f L     (Table 2 final: 0.433)\n",
 
 - **Paper-specific parameter names for the CSF subsystem.** The CSF
   subsystem clearance `lcl_csf` (one-way CSF -> plasma transport,
-  CL_CSF in the paper), inter-compartmental clearance `lqcsf` (csf <->
+  CL_CSF in the paper), inter-compartmental clearance `lq_csf` (csf <->
   cns_tissue, Q_CSF in the paper), and volume `lvcns` (V_CNS_tissue)
   are not in the canonical parameter register. They follow the
-  `Perez-Ruixo 2025 posdinemab` precedent of `lvcsf` / `lqcsf` for
+  `Perez-Ruixo 2025 posdinemab` precedent of `lv_csf` / `lq_csf` for
   CSF-side parameter naming. `checkModelConventions()` flags these as
   paper-specific deviations.
 

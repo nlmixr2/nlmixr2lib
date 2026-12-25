@@ -90,7 +90,7 @@ Every `ini()` value carries an in-file comment naming its deposited source.
 |---|---|---|
 | Model structure: 13 perfusion-limited tissues between arterial and venous blood; gut and spleen drain to the liver | -- | Methods ('all tissues are perfusion-limited'); physiology file tissue list and ConnectIn/ConnectOut topology |
 | IV bolus enters venous blood | -- | physiology file Settings `InfusionKey = 4` (Venous Return) |
-| `bp` | 1.03 | Table 1; Methods ('reverted back to the predicted value of 1.03'); database `RatioBloodPlasma` |
+| `bpr` | 1.03 | Table 1; Methods ('reverted back to the predicted value of 1.03'); database `RatioBloodPlasma` |
 | `fup` | 0.178 | Supplementary Table, Fup column (GastroPlus adjusted value; Table 1 lists the unadjusted 0.19) |
 | `cl_kg` | 508 mL/h/kg | Supplementary Table, 34.5 years, males |
 | Renal clearance = fup x GFR | -- | Methods ('renal clearance was estimated as fu*GFR'); database `KidneyCLEstMethod = Fup*GFR` |

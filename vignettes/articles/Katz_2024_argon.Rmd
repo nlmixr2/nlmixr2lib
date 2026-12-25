@@ -106,13 +106,13 @@ the female (60 kg) moves body mass from muscle to fat (total fat 18.0% to
 | `fvol_arterial`, `fvol_venous` (male) | 0.0209, 0.0545 | 2015 Table 1, Human (Adult Male) |
 | `fvol_arterial`, `fvol_venous` (female) | 0.0209, 0.0545 | assumed = male (not printed; see Assumptions) |
 | `pc_blood_air` | 0.03 | 2024 Table 1, 'Blood:gas' |
-| `lkp_fat`, `lkp_liver`, `lkp_rapidly_perfused`, `lkp_slowly_perfused`, `lkp_muscle`, `lkp_brain` | log of 4.162, 0.754, 1.028, 0.999, 0.72, 0.675 | 2024 Table 1, 'Argon partition coefficients' |
+| `lpc_fat`, `lpc_liver`, `lpc_rapidly_perfused`, `lpc_slowly_perfused`, `lpc_muscle`, `lpc_brain` | log of 4.162, 0.754, 1.028, 0.999, 0.72, 0.675 | 2024 Table 1, 'Argon partition coefficients' |
 | `f_shunt` | 0.1 | 2015 Eq. 1 and Methods ('10 % of the cardiac output was shunted past the lung') |
-| `p_total`, `r_gas`, `temp_k` | 101325 Pa, 8314.4621 Pa L/(mol K), 298 K | 2015 Eq. 2 and text |
+| `p_total`, `gas_constant`, `temp_k` | 101325 Pa, 8314.4621 Pa L/(mol K), 298 K | 2015 Eq. 2 and text |
 | `conc_air_pct`, `inhale_time` (pig) | 75%, 30 min | 2024 Methods, Measurements in pigs |
 | `conc_air_pct`, `inhale_time` (humans) | 60%, 60 min | 2024 Results, PBPK analysis in humans |
 | Lung equation | 2015 Eq. 1 with alveolar = inspired concentration | 2015 Eq. 1; 2024 Methods, Gas PK |
-| Inspired concentration | `conc_air_pct / 100 * p_total / (r_gas * temp_k)` | 2015 Eq. 2 |
+| Inspired concentration | `conc_air_pct / 100 * p_total / (gas_constant * temp_k)` | 2015 Eq. 2 |
 | Tissue equations | `d/dt(a_x) = q_x * (c_arterial - c_x / kp_x)` | 2015 Eqs. 3-4 |
 | Blood pools | venous collects tissue outflow; arterial fed from the lung | 2015 Figure 1, Table 1 (blood volumes) |
 

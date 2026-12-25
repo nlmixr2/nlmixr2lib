@@ -68,7 +68,7 @@ their clinical UB and CB values). The same information is available as
 | `lcl_ugt` (RGlu) | log(714) dL/day | Table 2; eq. 9 |
 | `lcl_bile` (RBile) | log(2082) dL/day | Table 2; eq. 10 |
 | `lps_liver` (P) | log(151) dL/day | Table 2; eqs. 11, 13 |
-| `lclef_liver` (RMRP) | log(495) dL/day | Table 2; eq. 12 and text (494.7) |
+| `lcl_liver_efflux` (RMRP) | log(495) dL/day | Table 2; eq. 12 and text (494.7) |
 | `lkm_cb` (KCB) | log(0.2) mg/dL | Table 2 (estimate); Methods text |
 | `lkm_ub` (KUB) | log(1.382) mg/dL | Table 2; eqs. 8, 14 |
 | `lvmax` (VM) | log(1296) mg/day | Table 2; eq. 14 |

@@ -65,7 +65,7 @@ equations are collected here.
 | `lka` (SC absorption `ka.sc`) | 6.46 1/hr | Table 2, Parameter estimates |
 | `lps_le` (lung-ELF clearance `PSLE`) | 0.00095 L/hr | Table 2, Parameter estimates |
 | `kp_li_adj` / `kp_sp_adj` / `kp_ki_adj` / `kp_lu_adj` | 0.66 / 0.65 / 0.44 / 0.38 | Table 2, Parameter estimates |
-| `kp_oth` (rest-of-body partition) | 3.34 | Table 2, Parameter estimates |
+| `kp_rest` (rest-of-body partition) | 3.34 | Table 2, Parameter estimates |
 | `fu_lu` (lung unbound fraction) | 0.33 | Table 2, Parameter estimates |
 | `fipa` (IPA bioavailability `FIPA`) | 0.43 | Table 2, Parameter estimates |
 | Proportional error (plasma/lung/kidney/spleen/liver/ELF) | 0.65 / 0.90 / 0.86 / 0.68 / 0.89 / 1.0 | Table 2, lower block |
@@ -185,7 +185,7 @@ stopifnot(auc_ipa < auc_iv)
 
 As a structural check, the total body burden (sum of concentration x volume over
 all compartments) immediately after an IV bolus must equal the fraction of the
-dose that enters the plasma compartment, `dose * (1 - HCT) / bp`, and must then
+dose that enters the plasma compartment, `dose * (1 - HCT) / bpr`, and must then
 decline monotonically as the only losses are hepatic and renal clearance.
 
 ```{r massbalance}

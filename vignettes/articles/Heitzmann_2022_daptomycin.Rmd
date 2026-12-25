@@ -73,13 +73,13 @@ mg/kg every 24 h. Race was not reported.
 | Volume scaling | V1 in L per 70 kg, linear in weight | Table 2; section 2.3 |
 | `lvc` | log(7.18) L at 70 kg | Table 2 V1 median |
 | `lkel_renal` | log(0.045) 1/h per 100 mL/min | Table 2 Ks median |
-| `lkel_nonren` | log(0.052) 1/h | Table 2 Ki median |
+| `lkel_nonrenal` | log(0.052) 1/h | Table 2 Ki median |
 | `lk12` | log(0.287) 1/h | Table 2 Kcp median |
 | `lk21` | log(0.449) 1/h | Table 2 Kpc median |
 | `e_wt_vc` | 1, fixed | Table 2 ('L per 70 kg') |
 | `etalvc` | log(0.394^2 + 1) = 0.1443 | Table 2 V1 CV 39.4% |
 | `etalkel_renal` | log(0.896^2 + 1) = 0.5894 | Table 2 Ks CV 89.6% |
-| `etalkel_nonren` | log(0.832^2 + 1) = 0.5260 | Table 2 Ki CV 83.2% |
+| `etalkel_nonrenal` | log(0.832^2 + 1) = 0.5260 | Table 2 Ki CV 83.2% |
 | `etalk12` | log(1.18^2 + 1) = 0.8723 | Table 2 Kcp CV 118.0% |
 | `etalk21` | log(0.977^2 + 1) = 0.6701 | Table 2 Kpc CV 97.7% |
 | `addSd`, `propSd` | 0, fixed | Section 2.3 (assay-error polynomial not printed) |

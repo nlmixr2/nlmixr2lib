@@ -79,7 +79,7 @@ a consolidated summary organised by biological subsystem.
 | T cells                | `nt0`, `k_dt_nt`, `k_dt_at`, `k_dt_mt`, `k_dt_ft`, `k_act_nt`, `k_act_mt`, `k_prol_at`, `f1_t` | Table S1, ref [1]                          |
 | B cells                | `nb0`, `brn`, `ka_mean`, `kr_bcr`, `cc_n`, `cc_m`, `k_prol_anb`, `k_prol_amb`, `k_dt_ab_b`, `k_dt_mb`, `k_dt_lp`, `k_dt_sp`, `g1_b`, `g2_b`, `k_act_nb`, `k_act_mb` | Table S1, ref [1] (mean-affinity subgroup extraction; see Assumptions) |
 | Antibody               | `k_prod_ab`, `k_deg_ab`                                    | Table S1, ref [1]                          |
-| Lymph-node volume      | `v_ln`                                                     | Not in paper; canonical 0.5 mL default. See Assumptions. |
+| Lymph-node volume      | `v_lymph_node`                                                     | Not in paper; canonical 0.5 mL default. See Assumptions. |
 
 The ODEs themselves are printed page-by-page in the Selvaggio 2021
 Supplementary Material section "Model equations" (pp. 1-5 of the
@@ -316,10 +316,10 @@ of the scope of the packaged deterministic simulator.
    published supplement.
 4. **Lymph-node volume default.** The receptor-competition closure
    converts per-cell BCR / Ab counts to lymph-node concentrations using
-   a lymph-node volume `v_ln`. Neither Selvaggio 2021 nor Chen 2014
+   a lymph-node volume `v_lymph_node`. Neither Selvaggio 2021 nor Chen 2014
    tabulates this constant; the packaged model uses a canonical 0.5 mL
    reference volume as a fixed literature default. Users who need to
-   match a specific anatomy can override `v_ln` at simulation time.
+   match a specific anatomy can override `v_lymph_node` at simulation time.
 5. **Immature-DC death rate not carried.** Table S1 lists
    `k_dt^ImDC = 0.0924 /day` and `k_dt^IpDC = 0.0924 /day` for
    immature dendritic cells; the paper's ODEs use only the mature-cell

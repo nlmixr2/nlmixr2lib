@@ -70,7 +70,7 @@ The packaged model integrates all eight compartments in molar **amounts (`fmol`)
 |----------|---------------------|-------|-------------------|
 | Time | `t` | `day` | Independent variable |
 | ODE states | `vegf_vit`, `ranib_vit`, `vr_vit`, `rvr_vit`, `vegf_aq`, `ranib_aq`, `vr_aq`, `rvr_aq` | `fmol` | LHS `d/dt(state)` has units `fmol/day` |
-| Ocular volumes | `vol_vit`, `vol_aq` | `mL` | `state / vol` = `fmol / mL` = `pM` |
+| Ocular volumes | `v_vitreous_humor`, `v_aqueous_humor` | `mL` | `state / vol` = `fmol / mL` = `pM` |
 | Concentrations | `Cc_vegf_aq`, `Cc_ranib_aq`, `Cc_*_vit`, `Cc_*_aq` | `pM` | `fmol / mL` = `pmol / L` = `pM` |
 | Dissociation rate | `koff` | `1/day` | `koff * C` has units `pM/day` |
 | Association rate | `kon = koff / kd` | `1/(pM*day)` | `kon * C1 * C2` has units `pM/day` |

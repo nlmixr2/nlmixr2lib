@@ -62,16 +62,16 @@ tables. The table below collects the load-bearing ones.
 | Cardiac output `qcc` | 12.5 L/h/kg^0.75 | Supp. data 4 (QCC), Brown et al. 1997 |
 | Flow fractions `fq_*` | 0.052-0.181 | Supp. data 4 (QFC/QLC/QKC/QGC) |
 | Volume fractions `fv_*` | 0.0004-0.214 | Supp. data 4 (VLC/VFC/VKC/VfilC/VGC/VPlasC) |
-| Haematocrit `htc` | 0.44 | Supp. data 4 (Htc) |
+| Haematocrit `hct` | 0.44 | Supp. data 4 (Htc) |
 | Partition coeffs `lkp_*` (PFOS, ML1) | PL 2.67, PF 0.33, PK 1.26, PSk 0.29, PR 0.2, PG 0.57 | Supp. data 3, Table 2 (ML1) |
 | Free fraction `fu` | 0.03 | Supp. data 4 (Free); main text (ML2) |
 | Max reabsorption `tm_per_kg` | 3270 ug/h/kg^0.75 | Supp. data 4 (Tmc); main text (ML2 PFOS) |
 | Reabsorption affinity `km` | 23.0 ug/L | Supp. data 4 (Kt) |
-| Urinary rate `kurine_per_kg` | 0.001 1/h/kg^-0.25 | Supp. data 4 (kurinec), Harada et al. 2005 |
+| Urinary rate `kurine_scaled` | 0.001 1/h/kg^-0.25 | Supp. data 4 (kurinec), Harada et al. 2005 |
 | Menstruation coeff `n_menst` | 8.0e-7 | Supp. data 4 (plasma eq.); Supp. data 3/5 (N) |
 | Food intake `oraldose` | 0.0427 ug/day | Supp. data 4 (Oraldose) |
 | Well / tap water conc. | 0.037 / 0.012->0.007 ug/L | Supp. data 4 (Drinkconc*) |
-| Exposure time switches | `tchng` 99482 h, `t2017` 131018 h | Supp. data 4 (tchng, T3) |
+| Exposure time switches | `t_exposure_end` 99482 h, `t2017` 131018 h | Supp. data 4 (tchng, T3) |
 | Menstruation term `-N*CA*QCP` | n/a | Main text, Equation 1 |
 | Saturable renal reabsorption `Tm*Cfil/(Kt+Cfil)` | n/a | Supp. data 4 (kidney / filtrate equations) |
 
@@ -231,7 +231,7 @@ cat("All states non-negative and finite.\n")
   continuous forcing function added to the gut compartment, not a set of dose
   records, exactly as in the deposited code (the daily intake duration
   `Tinput = 24 h` makes each day's intake continuous). The time switches end the
-  private-well contribution at `tchng` and step the tap-water concentration down
+  private-well contribution at `t_exposure_end` and step the tap-water concentration down
   from 2017, as in the listing for the Lonigo women scenario.
 
 - **No correction notice** for this article was found as of 2026-12-14.

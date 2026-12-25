@@ -93,16 +93,16 @@ str(readModelDb("Troy_2020_arylsulfataseA")()$population)
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lvcsf` (proportionality of V_CSF) | 0.183 | Table 1, theta1 (RSE 76.1%) |
+| `lv_csf` (proportionality of V_CSF) | 0.183 | Table 1, theta1 (RSE 76.1%) |
 | `lvcns` (proportionality of V_CNS) | 1.69 | Table 1, theta2 (RSE 121%) |
-| `lqcsf` (Q_CSF, csf <-> cns_tissue) | 0.00280 L/h | Table 1, theta3 (RSE 22.3%) |
+| `lq_csf` (Q_CSF, csf <-> cns_tissue) | 0.00280 L/h | Table 1, theta3 (RSE 22.3%) |
 | `lktr` (K_trans, csf -> serum) | 0.581 /h | Table 1, theta4 (RSE 40.2%) |
 | `lcl` (systemic CL at 15 kg) | 3.01 L/h | Table 1, theta5 (RSE 19.3%) |
 | `lvc` (V_central at 15 kg) | 69.1 L | Table 1, theta6 (RSE 5.55%) |
 | `e_wt_cl` | 0.75 (fixed) | Methods display equation `TV_CL = theta_CL * (WT/15 kg)^0.75`; Data S1 `$PK` `CLscale` |
 | `e_wt_vc` | 1 (fixed) | Methods display equation `TV_Vcentral = theta_Vcentral * (WT/15 kg)`; Data S1 `$PK` `Vscale` |
-| `etalqcsf` / `etalktr` / `etalcl` | 0.0607 / 0.176 / 1.05e-08 | Table 1, omega(1,1) / (2,2) / (3,3) |
-| `etalvc` / `etalvcsf` / `etalvcns` | 0.162 / 0.409 / 0.425 | Table 1, omega(4,4) / (5,5) / (6,6) |
+| `etalq_csf` / `etalktr` / `etalcl` | 0.0607 / 0.176 / 1.05e-08 | Table 1, omega(1,1) / (2,2) / (3,3) |
+| `etalvc` / `etalv_csf` / `etalvcns` | 0.162 / 0.409 / 0.425 | Table 1, omega(4,4) / (5,5) / (6,6) |
 | `expSd` (serum, log scale) | sqrt(0.456) = 0.675 | Table 1, sigma(2,2); SD printed in the CV column |
 | `expSd_Ccsf` (CSF, log scale) | sqrt(0.963) = 0.981 | Table 1, sigma(1,1); SD printed in the CV column |
 | Gray-matter volume regression | `(653 - 33.54 * ((age/100)^-0.5 - 1.462))/1000` L | Data S1 `$PK`, citing Matsuzawa 2001 (Cereb Cortex 11:335-342) |

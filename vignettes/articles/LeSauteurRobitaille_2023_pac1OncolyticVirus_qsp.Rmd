@@ -81,12 +81,12 @@ differ by state, which is what makes the couplings work.
 | `a2` | 1.44 /day | 1/day | Supp Table 1 (fit) |
 | `d2` | 0.2 /day | 1/day | Supp Table 1 (fit) |
 | `d3`, `ktr` | 0.1732, 8.4540 /day | 1/day | Supp Table 1 (calculated) |
-| `kappa`, `delta`, `alpha`, `omega` | 0.054, 2.48, 1.12, 40.3 | 1/day; virions/cell | Supp Table 1 (Jenner 2021) |
-| `kp`, `kq`=`ks`, `psihalf`, `kcp` | 9.23, 0.064, 0.00011, 4.6754 | mixed | Supp Table 1 (Jenner 2021) |
+| `kappa`, `delta`, `alpha`, `kdecay_virion` | 0.054, 2.48, 1.12, 40.3 | 1/day; virions/cell | Supp Table 1 (Jenner 2021) |
+| `kp`, `kq`=`ks`, `psihalf`, `kprod_immune_cell` | 9.23, 0.064, 0.00011, 4.6754 | mixed | Supp Table 1 (Jenner 2021) |
 | `chalf`, `gammap`, `cprodstar`, `cprodmax`, `kelim` | 0.739, 0.35, 3.9863e-4, 1.429, 0.16139 | ng/mL; 1/day | Supp Table 1 (Jenner 2021) |
-| `etahalf`, `tstar` | 0.51 virions, 0.08090 ng/mL | virions; ng/mL | Supp Table 1 (Jenner; Xiang) |
+| `etahalf`, `trail_homeostatic` | 0.51 virions, 0.08090 ng/mL | virions; ng/mL | Supp Table 1 (Jenner; Xiang) |
 | PAC-1 `ka`, `vpac`, `kep`, `k12p`, `k21p` | 2.96, 3390.45, 61.97, 183.49, 1.18 | 1/day; mL | Supp Table 2 (Danciu 2023) |
-| TRAIL `alphat`, `kel`, `kon`, `r0`, `k12`, `k21`, `vt`, `kint` | 7.5837e-6, 45, 0.026, 457.49, 11.38, 0.0043, 100.04, 22.15 | mixed | Supp Table 2 (Kelley 2001) |
+| TRAIL `alphat`, `kel`, `kon`, `trail_receptor_total`, `k12`, `k21`, `vc_trail`, `kint` | 7.5837e-6, 45, 0.026, 457.49, 11.38, 0.0043, 100.04, 22.15 | mixed | Supp Table 2 (Kelley 2001) |
 | PD `emaxpac`, `emaxtr`, `ec50pac`, `ec50tr`, `gammapac`, `gammatr`, `potency` | 0.8764, 0.438, 1176.7, 5, 1.35, 0.874, 0.8 | mixed | Supp Table 3 (Cardinal 2022) |
 
 The phagocyte state is in units of 10^10 cells (confirmed against Jenner et al.
@@ -300,7 +300,7 @@ stopifnot(max(sd$trail) > 0.08090)   # infection raises TRAIL above baseline
 
 * **Deterministic, population typical values.** The TRAIL and PAC-1 PK
   sub-models were fitted in Monolix with between-subject variability
-  (Equation 40), but the source tabulates no variance components (`omega^2`), so
+  (Equation 40), but the source tabulates no variance components (`kdecay_virion^2`), so
   the integrated model is encoded and simulated deterministically at the
   reported typical values -- which is how the paper runs all of its own
   simulations. No IIV or residual-error terms are introduced.

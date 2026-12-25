@@ -100,15 +100,15 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | Quantity | Value | Source location |
 |---|---|---|
 | `lclmax` (CLmax) | -3.32 log = 0.0362 (0.0276, 0.0474) | Huang 2026 Table S4 Model 3, estimated |
-| `lkp_other_25d3` (Kp25rb) | -1.22 log = 0.296 (0.153, 0.571) | Huang 2026 Table S4 Model 3, estimated |
+| `lpc_other_25d3` (Kp25rb) | -1.22 log = 0.296 (0.153, 0.571) | Huang 2026 Table S4 Model 3, estimated |
 | IIV var(etaKp25rb), cov, var(etaCLmax) | 0.320, -0.178, 0.367 | Huang 2026 Table S4, Model 3 variance-covariance matrix |
 | `propSd` | 0.0186 | Huang 2026 Table S4 Model 3 |
 | `addSd` | 0.00394 nmol/L | Huang 2026 Table S4 Model 3 |
 | `lka` (Ka) | 0.19 h^-1, fixed | Muhamad 2025 Table S4 |
 | `lmclh` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
-| `lkp_liver` (Kpl) | 1, fixed | Muhamad 2025 Table S4 |
-| `lkp_other` (Kprb) | 0.09, fixed | Muhamad 2025 Table S4 |
-| `lkp_liver_25d3` (Kp25l) | 1, fixed | Muhamad 2025 Table S4 |
+| `lpc_liver` (Kpl) | 1, fixed | Muhamad 2025 Table S4 |
+| `lpc_other` (Kprb) | 0.09, fixed | Muhamad 2025 Table S4 |
+| `lpc_liver_25d3` (Kp25l) | 1, fixed | Muhamad 2025 Table S4 |
 | `lc50` (C50) | 86.3 nmol/L, fixed | Muhamad 2025 Table S4 |
 | `lhill` (gamma) | 5.64, fixed | Muhamad 2025 Table S4 |
 | `fm_25d3` (Fm) | 1/3, fixed | Huang 2021 / Muhamad 2025; equations use 3 and 1/3 |

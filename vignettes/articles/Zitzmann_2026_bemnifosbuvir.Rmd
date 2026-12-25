@@ -89,7 +89,7 @@ scale and $\kappa$ on the log scale relative to 150 mg/day.
 | ALT solution $A(t)$, $A_N = s/c_A$ | `alt`, `alt_n` | Eqs. 2-3 |
 | $V_0$ | `lrbase` = log(10^6.2) IU/mL | Table S6 |
 | $\delta$ | `ldelta` = log(0.44) /day | Table S6 |
-| $c$ | `lc` = log(12.31) /day | Table S6 |
+| $c$ | `lkel_virus` = log(12.31) /day | Table S6 |
 | $\tau_v$ | `ltau` = log(0.22) day | Table S6 |
 | $\alpha_R$ | `lalpha_r` = log(40), fixed | Table S6; Methods |
 | $\rho$ | `lrho` = log(8.18) /day, fixed | Table S6; Methods |

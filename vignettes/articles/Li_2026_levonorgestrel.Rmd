@@ -89,7 +89,7 @@ cervical permeation rate constants by ex vivo permeation of excised tissue
 | Vaginal epithelium (active transport term) | Main-text Eq. 11; S1 | `k_ve_vs_active = 0` |
 | Dosing functions | Main-text Eqs. 12-13 | first order / zero order |
 | `q_cardiac` | Table S1 | 294 L/h |
-| `qfrac_liver`, `qfrac_kidney`, `qfrac_adipose`, `qfrac_gut`, `qfrac_spleen` | Table S1 | 0.10, 0.15, 0.11, 0.14, 0.03 |
+| `fq_hepatic_artery`, `fq_kidney`, `fq_adipose`, `fq_gut`, `fq_spleen` | Table S1 | 0.10, 0.15, 0.11, 0.14, 0.03 |
 | `q_pelvic` | Table S1 | 2.44 L/h |
 | Rest-of-body flow | Table S1 formula | `QCO - QH - QR - QS - QAD - QGI - QVS` |
 | `bwfrac_*` (16 tissue mass fractions) | Table S1; S2 `$PARAM` | see model file |

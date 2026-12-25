@@ -271,7 +271,7 @@ stopifnot(
   arms is retained.
 * **Naive-B-to-plasmablast feedback Hill made real-valued.** The deposited PB
   differentiation rate writes the feedback as
-  `(log(1) - log(AF_NB))^gam_AFNB` in the numerator while the denominator uses
+  `(log(1) - log(AF_NB))^gam_afnb` in the numerator while the denominator uses
   `abs(...)`. With a non-integer Hill coefficient the numerator is complex
   (NaN) whenever naive B cells rise above baseline (`AF_NB` > 1), which happens
   during the repopulation overshoot. The numerator is wrapped in `abs()` to

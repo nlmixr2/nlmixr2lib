@@ -67,11 +67,11 @@ entry of `inst/modeldb/specificDrugs/Robatel_2003_meropenem.R`. Collected here:
 | `lkel` (k10)         | 0.57 /h | Table III, mean of k10; CL_RNR = k10 * V |
 | `lvc` (V)            | 7.6 L   | Table III, geometric mean of V |
 | `sc_crrt` (SC)       | 0.89    | Table III, geometric mean of SC |
-| `vfilter` (Vf)       | 0.066 L | Methods: inner filter blood volume |
-| `vdialysate` (Vc)    | 0.095 L | Methods: outer filtrate-dialysate cartridge |
-| `qbfr` (QBlood)      | 7.1 L/h | Abstract / Table I mean blood flow |
+| `v_filter` (Vf)       | 0.066 L | Methods: inner filter blood volume |
+| `v_dialysate` (Vc)    | 0.095 L | Methods: outer filtrate-dialysate cartridge |
+| `q_blood_circuit` (QBlood)      | 7.1 L/h | Abstract / Table I mean blood flow |
 | `qpfr` (QUF)         | 0.13 L/h | Table I mean pure ultrafiltration |
-| `qpbp` (QPredilution) | 0.5 L/h | Table I mean predilution flow |
+| `q_pre_blood_pump` (QPredilution) | 0.5 L/h | Table I mean predilution flow |
 | `qdia` (QD)          | 1.2 L/h | Table I mean dialysate flow |
 | `HCT` (Ht)           | 29 %    | Table I mean hematocrit |
 | k13 = QPlasma / V | n/a | Methods, Compartmental Modeling |
@@ -96,7 +96,7 @@ mod <- rxode2::zeroRe(readModelDb("Robatel_2003_meropenem"))
 # arterial plasma, Cv post-filter venous plasma, Cfd filtrate-dialysate) are
 # returned at every observation time (the multi-endpoint pattern used by the
 # sibling Adamiszak 2025 CRRT vignette). `flows` overrides the ini() flow
-# parameters (qbfr/qpfr/qpbp/qdia) or the hematocrit for a scenario.
+# parameters (q_blood_circuit/qpfr/qpbp/qdia) or the hematocrit for a scenario.
 inf_dur <- 25 / 60 # h
 solve_regimen <- function(dose, tau, label, flows = NULL, nrep = 40L) {
   doses <- data.frame(

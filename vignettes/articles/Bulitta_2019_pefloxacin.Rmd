@@ -50,7 +50,7 @@ lumen by a saturable clearance, and *all* of it is subsequently reabsorbed
 (the reabsorbed fraction was estimated at >0.99 and then fixed to 1.0). The
 `gut_lumen` state therefore returns everything it receives. This is why the
 model has three disposition compartments but a total clearance that is still
-exactly `cl_renal + cl_nonren`.
+exactly `cl_renal + cl_nonrenal`.
 
 **Absorption and reabsorption are estimated as half-lives in minutes.** The
 model file carries them as log-scale first-order rate constants per hour,
@@ -93,10 +93,10 @@ estimates), Table 4 FFM-allometric row (disease factors), the Methods
 | `lkr` / `lkr_cf` | Table 3, Reabsorption half-life from intestine | 20.8 min (HV), 65.4 min (CF) |
 | `lvc` | Table 3, V1 | 40.8 L (HV, FFM 53 kg) |
 | `lvp` | Table 3, V2 | 65.4 L (HV, FFM 53 kg) |
-| `lcl_nonren` | Table 3, Non-renal clearance | 8.56 L/h (HV, FFM 53 kg) |
+| `lcl_nonrenal` | Table 3, Non-renal clearance | 8.56 L/h (HV, FFM 53 kg) |
 | `lcl_renal` | Table 3, Renal clearance | 0.705 L/h (HV, FFM 53 kg) |
 | `lq` | Table 3, Distribution clearance | 406 L/h, both groups |
-| `lclgut` | Table 3, Gut clearance for EHC | 66 L/h (fixed to gut blood flow) |
+| `lcl_gut_exsorption` | Table 3, Gut clearance for EHC | 66 L/h (fixed to gut blood flow) |
 | `lkm` | Table 3, Km_EX | 1.44 mg/L |
 | `logitfm_norflox(_cf)` | Table 3, Norfloxacin formation fraction | 0.174 (HV), 0.201 (CF) |
 | `logitfm_noxpeflox(_cf)` | Table 3, Pefloxacin N-oxide formation fraction | 0.178 (HV), 0.244 (CF) |

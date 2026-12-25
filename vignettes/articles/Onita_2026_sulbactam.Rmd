@@ -72,7 +72,7 @@ information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, IV infusion into central | Methods 'Cerebrospinal PK Modeling' display equations; Supplementary Figure 1 |
-| `d/dt(csf) <- qcsf * central / vc - qcsf * csf / vcsf / kp_csf` | n/a | Methods third display equation |
+| `d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf` | n/a | Methods third display equation |
 | `cl = exp(lcl + etalcl) * (WT / 22.45)^0.75 * (AGE / 8)^0.75` | n/a | Supplementary Table 2 row 'CL (L/h) = thetaCL x (BWT/22.45)^0.75 x (AGE/8)^0.75' |
 | `vc = exp(lvc + etalvc) * (WT / 22.45)` | n/a | Supplementary Table 2 row 'Vcentral (L) = thetaVcentral x (BWT/22.45)' |
 | `kp_csf = exp(lkp_csf + etalkp_csf) * (PRO / 48)^e_csf_tpro_kp_csf * (50.5 / GLU)^e_csf_glu_kp_csf` | n/a | Supplementary Table 2 row 'KPCSF = thetaKPCSF x (PRO/48)^thetaPRO x (50.5/GLU)^thetaGLU'; Methods covariate model |
@@ -84,12 +84,12 @@ information is available programmatically via
 | `lkp_csf` | log(0.058), held constant | Supplementary Table 2, thetaKPCSF (footnote b); Results |
 | `e_csf_tpro_kp_csf` | 0.953 | Supplementary Table 2, thetaPRO (RSE 38.7%) |
 | `e_csf_glu_kp_csf` | 0.659 | Supplementary Table 2, thetaGLU (RSE printed as 0.06%) |
-| `lqcsf` | log(0.021) L/h, held constant | Supplementary Table 2, thetaQCSF (footnote c); Methods |
-| `lvcsf` | log(0.092) L, held constant | Supplementary Table 2, thetaVCSF (footnote c); Methods |
+| `lq_csf` | log(0.021) L/h, held constant | Supplementary Table 2, thetaQCSF (footnote c); Methods |
+| `lv_csf` | log(0.092) L, held constant | Supplementary Table 2, thetaVCSF (footnote c); Methods |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.229, 0.223, 0.430, 0.504 (variances), held constant | Supplementary Table 2 (footnote a) |
 | `etalkp_csf` | 0.828 (variance) | Supplementary Table 2, etaKPCSF (RSE 50.9%) |
-| `etalqcsf` | 2.036 (variance) | Supplementary Table 2, etaQCSF (RSE 166.3%) |
-| `etalvcsf` | 2.034 (variance) | Supplementary Table 2, etaVCSF (RSE 215.3%) |
+| `etalq_csf` | 2.036 (variance) | Supplementary Table 2, etaQCSF (RSE 166.3%) |
+| `etalv_csf` | 2.034 (variance) | Supplementary Table 2, etaVCSF (RSE 215.3%) |
 | `propSd`, `propSd_Ccsf` | sqrt(0.0699) = 0.2644, held constant | Supplementary Table 2, epsilon proportional |
 | `WT`, `AGE` | kg, years | Supplementary Table 2 footnote (BWT, AGE) |
 | `CSF_TPRO` | g/L (x 100 = mg/dL) | Supplementary Table 2 footnote: PRO, cerebrospinal protein (mg/dL) |

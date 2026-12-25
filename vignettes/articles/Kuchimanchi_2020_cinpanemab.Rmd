@@ -72,7 +72,7 @@ study, from Biogen in-house Japanese Parkinson's disease data (Figure S2: mean
 | `lvc` (V1, 70 kg) | 2.43 L | Table 1 tvV1 |
 | `lq` (Q) | 0.0183 L/h | Table 1 tvQ |
 | `lvp` (V2) | 2.21 L | Table 1 tvV2 |
-| `lvcsf` (V3), fixed | 0.175 L | Table 1 tvV3; Methods ('V3 was fixed to 0.175 L'); `final.ctl` |
+| `lv_csf` (V3), fixed | 0.175 L | Table 1 tvV3; Methods ('V3 was fixed to 0.175 L'); `final.ctl` |
 | `lk_central_csf` (K13) | 7.38e-7 1/h | Table 1 tvK13 |
 | `lk_csf_central` (K31) | 0.00732 1/h | Table 1 tvK31 |
 | `e_wt_cl` | 0.851 | Table 1; Results 'Model' |

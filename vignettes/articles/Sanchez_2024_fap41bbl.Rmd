@@ -78,7 +78,7 @@ Supplementary Material; "Table S1" = Supplementary Table S1.
 | `four1bb_per_tcell` | 150 receptors/cell | Table S1 |
 | `ec50_syn` / `hill_eff` | 0.003812303 / 1.164655 | S1 code (Emax relationship) |
 | `emax_eff` / `emin_eff` | 100 / 0 % | Table S1 / S1 code |
-| tumor geometry (`tumor_volume_l`, `et_ratio`, `prop_fibroblasts`) | see `ini()` | S1 code |
+| tumor geometry (`v_tumor`, `et_ratio`, `prop_fibroblasts`) | see `ini()` | S1 code |
 | FAP expression (`fap_per_fibroblast`, `fap_pos_area`) | 2960 / 100 | main text Sim 3 / default |
 | `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt + MM | S1 code |
 | binding submodel ODEs | sequential binding | S1 code |

@@ -79,7 +79,7 @@ values:
 | pediatric | `lvc` (Vc/F at 15 kg) | 823.5 L (= 54.9 L/kg x 15) | Table 1, 'Final model' |
 | pediatric | `lka` | 1.16 1/h | Table 1, 'Final model' |
 | pediatric | `e_wt_cl` / `e_wt_vc` | 0.764 / 1.02 | Table 1, 'Final model' |
-| pediatric | `lke0` (KPT) / `lratio_brain_central` (RPT) | 14.1 / 140.03 (rat-scaled) | Table 1, 'Final model' |
+| pediatric | `lke0` (KPT) / `lkp_brain` (RPT) | 14.1 / 140.03 (rat-scaled) | Table 1, 'Final model' |
 | mouse | `lcl`,`lvc`,`lvp`,`lq` | 7.67, 8.83, 8.80, 10.53 L(/h)/kg x 0.03 | Table 1, 'Mice' |
 | mouse | KPT / RPT | 2.98 / 29.6 (scaled) | Table 1, 'Mice' |
 | rat | `lcl`,`lvc`,`lvp`,`lq` | 4.56, 4.4, 3.87, 3.36 L(/h)/kg x 0.25 | Table 1, 'Rat' |

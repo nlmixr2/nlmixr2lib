@@ -310,7 +310,7 @@ dplyr::bind_rows(s_iv, s_oral) |>
   3-parameter Hill absorption) are scenario adjustments of the same structural
   model described in the paper's text. They are not encoded as separate
   parameters here; a user reproduces them by scaling `fperkg_intestine`,
-  `ltclr` or `fperkg_muscle` and supplying the appropriate input function.
+  `lclint_liver` or `fperkg_muscle` and supplying the appropriate input function.
 * **Oral absorption is illustrative.** The paper determines oral absorption by
   an inverse routine (using the measured plasma levels to back out the
   time course of portal input) rather than a forward absorption model. The

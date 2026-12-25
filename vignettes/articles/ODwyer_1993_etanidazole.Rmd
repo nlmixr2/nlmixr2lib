@@ -56,7 +56,7 @@ split into a renal arm (79.2 % of total body clearance) and a non-renal arm.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_renal` (renal clearance) | 2.214 L/h/m^2 (36.9 mL/min/m^2) | Table VI Level IV, Cl_renal; 79.2 % of Cl_tot |
-| `lcl_nonren` (non-renal clearance) | 0.582 L/h/m^2 (9.7 mL/min/m^2) | Table VI Level IV, Cl_tot 46.6 - Cl_renal 36.9 |
+| `lcl_nonrenal` (non-renal clearance) | 0.582 L/h/m^2 (9.7 mL/min/m^2) | Table VI Level IV, Cl_tot 46.6 - Cl_renal 36.9 |
 | `lvc` (central volume) | 7.15 L/m^2 | Table VI Level IV, Vc |
 | `lvp` (peripheral volume) | 12.85 L/m^2 | Table VI Level IV, Vss 20.0 - Vc 7.15 |
 | `lq` (intercompartmental clearance) | 9.083 L/h/m^2 | derived to reproduce t1/2beta 5.63 h with CL, Vc, Vp (Table VI Level IV) |

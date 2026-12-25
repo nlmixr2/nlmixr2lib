@@ -79,7 +79,7 @@ The same information is available programmatically via
 | `delta_c2c` (mu_c) | 0.25 1/day | Table 2 |
 | `delta_burst` (delta) | 1 1/day | Table 2 |
 | `n_burst` (N) | 100 virions/cell | Table 2 |
-| `cl_virus` (c) | 25 1/day | Table 2 |
+| `kel_virus` (c) | 25 1/day | Table 2 |
 | `k_t` (phi) | 24/15 = 1.6 1/day | Table 2, Section 7 |
 | `beta_t` (k_m) | 2.5e-4 uL/virion/day | Table 2 |
 | `omega_c2c` (omega_m) | 2.93e-3 uL/cell/day | Table 2 (fitted) |
@@ -785,7 +785,7 @@ stopifnot(
   model in this package (`tcell_uninfected`, `tcell_infected`) with two new
   early-infected states for the two routes, and the two traits are model
   states. Parameter names follow the same model where the concept matches
-  (`lambda_t`, `delta_t`, `beta_t`, `k_t`, `cl_virus`).
+  (`lambda_t`, `delta_t`, `beta_t`, `k_t`, `kel_virus`).
 * **Figure-text inconsistencies in the source.** The Figure 17 text names a
   (u_k, u_w) = (3, 0.3) start while the figure legend shows (3, 3). The
   Figure 18 text gives delayed seroconversion for sigma = 2 in panel (a) and

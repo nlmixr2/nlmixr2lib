@@ -88,7 +88,7 @@ the ODE block (structure). The table collects the key origins.
 | `fbio` (IP bioavailability) | 0.76 | Table S7; optimized (Section 3.4) |
 | `clup` (pino/exocytosis) | 0.05 mL/h/mL | Table S7 (Section 2.9.3) |
 | `km` (phagocytosis half-saturation) | 5000 ug/mL | Table S7 (Alkilany & Murphy) |
-| `kpart` (interstitial:plasma) | 0.96 | Table S7 |
+| `kp_interstitial` (interstitial:plasma) | 0.96 | Table S7 |
 | `rnp` (hydrodynamic radius) | 12 nm (mouse) / 30, 23 nm (rat) | Model Building PK; Figs S2, S3 |
 | Organ volumes, flows, surface areas | per organ | mouse Tables S3, S4; rat Tables S9, S10 |
 

@@ -85,7 +85,7 @@ log-normal distribution, so each variance is (%CV / 100)^2.
 | `lq` | `log(3.32)` L/h | Table 2 Q/F |
 | `lka`, `lmtt`, `lntr` | `log(2.69)` 1/h, `log(0.342)` h, `log(48.4)` | Table 2 ka, MTT, NN |
 | `lfdepot` | `fixed(log(1))` | Table 2 prehepatic relative bioavailability, fixed |
-| `lqh` | `fixed(log(37.4))` L/h | Table S2 footnote, hepatic plasma flow (see below) |
+| `lq_liver` | `fixed(log(37.4))` L/h | Table S2 footnote, hepatic plasma flow (see below) |
 | `fu` | `fixed(0.95)` | Table 2 fu 95% fixed; Methods |
 | `e_preg_clint` | 0.262 | Table 2 pregnancy effect on CL +26.2% |
 | `e_ffm_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
@@ -103,7 +103,7 @@ log-normal distribution, so each variance is (%CV / 100)^2.
 | `lka` | `fixed(log(1.75))` 1/h | Table 3 Ka fixed; Results (value from the intensive-data analysis) |
 | `lmtt`, `lntr` | `log(1.78)` h, `log(48.4)` | Table 3 MTT, NN |
 | `lfdepot` | `fixed(log(1))` | Table 3 prehepatic relative bioavailability, fixed |
-| `lqh` | `fixed(log(37.4))` L/h | Table S3 footnote, hepatic plasma flow (see below) |
+| `lq_liver` | `fixed(log(37.4))` L/h | Table S3 footnote, hepatic plasma flow (see below) |
 | `fu` | `fixed(0.005)` | Table 3 fu 0.5% fixed; Methods |
 | `e_preg_clint` | 0.159 | Table 3 pregnancy effect on CL +15.9% |
 | `e_conmed_isoniazid_clint` | -0.0687 | Table 3 INH effect, CYP2B6 normal ("fast") metabolizers |
@@ -117,9 +117,9 @@ log-normal distribution, so each variance is (%CV / 100)^2.
 
 | Equation | Source location |
 |---|---|
-| `eh = fu*clint/(fu*clint + qh)`, `clh = qh*eh`, absorbed fraction reaching plasma `fh = 1 - eh` | Figure 2; Methods (well-stirred liver, ref 19) |
+| `eh = fu*clint/(fu*clint + q_liver)`, `clh = q_liver*eh`, absorbed fraction reaching plasma `fh = 1 - eh` | Figure 2; Methods (well-stirred liver, ref 19) |
 | Savic transit chain, `ktr = (ntr + 1)/mtt`, into a first-order absorption compartment | Figure 2; Results "Structural model" |
-| `clint`, `q`, `qh` scaled by `(FFM/39)^0.75`; `vc`, `vp` by `WT/67` | Tables 2-3 footnotes c, d; Results |
+| `clint`, `q`, `q_liver` scaled by `(FFM/39)^0.75`; `vc`, `vp` by `WT/67` | Tables 2-3 footnotes c, d; Results |
 | Pregnancy and isoniazid effects as fractional changes in `clint` | Tables 2-3; Results |
 | Combined additive and proportional residual error | Methods; Tables 2-3 |
 | Between-occasion variability with each dose an occasion | Methods "Data analysis" |
@@ -592,7 +592,7 @@ the PK visit were mostly postpartum, when clearance is lower.
 * **Liver without a volume.** Figure 2 draws the liver between the absorption
   and central compartments but no liver volume is reported. The liver is
   treated as instantly equilibrating: the absorbed drug is multiplied by
-  `fh = 1 - eh` and systemic drug is cleared at `qh * eh`, the form of the same
+  `fh = 1 - eh` and systemic drug is cleared at `q_liver * eh`, the form of the same
   group's isoniazid models (`Kengo_2024_isoniazid`, `Calderin_2025_isoniazid`).
 * **Transit chain.** The Savic chain is evaluated in closed form from the most
   recent dose, which is exact for daily dosing because the chain empties within

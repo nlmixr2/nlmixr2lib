@@ -63,7 +63,7 @@ str(readModelDb("Minichmayr_2024_bevacizumab")()$population, max.level = 1)
 | `e_cns_prim_cl`, `e_cns_prim_vc` | 0.725, 0.854, fixed | Table 1, CNS tumor on CL / V1 |
 | `etalcl + etalvc + etalvp` | (0.214^2, 0.0248, 0.176^2, 0.0228, 0.0248, 0.58^2), fixed | Table 1 serum IIV block |
 | `propSd`, `addSd` | 0.139, 3.06 mg/L, fixed | Han 2016 Table 2 (not reprinted in Minichmayr 2024) |
-| `lvcsf` | log(0.15 L) x WT/70, fixed | Table 1, VCSF footnote a |
+| `lv_csf` | log(0.15 L) x WT/70, fixed | Table 1, VCSF footnote a |
 | `qc`, `qcsf` | 15 L/h x WT^0.74; qc x 0.12 x (1 - HCT/100) | Table 1, QCSF footnote b; Results |
 | `lkp_csf` | log(0.158 / 100) | Table 1, UPTK = 0.158 (percent; see Assumptions) |
 | `etalkp_csf` | log(1 + 1.07^2) = 0.7635 | Table 1, IIV UPTK 107 CV% |
