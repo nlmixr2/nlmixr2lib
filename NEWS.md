@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sun 2026 enrofloxacin and ciprofloxacin ([doi:10.1016/j.psj.2026.107767](https://doi.org/10.1016/j.psj.2026.107767)) -- yellow-feather roosters (healthy and Salmonella-infected), oral dosing.
+- Add Levitt 2006 ramipril and ramiprilat whole-body PBPK ([doi:10.1186/1472-6904-6-1](https://doi.org/10.1186/1472-6904-6-1)) -- healthy young male adults; two-site time-dependent ACE binding.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
