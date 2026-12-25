@@ -6238,10 +6238,8 @@ navbar:
         href: articles/Zahr_2021_hydroxychloroquine.html
       - text: "Hydroxychloroquine monkey (Liu 2020)"
         href: articles/Liu_2020_hydroxychloroquine_monkey.html
-      - text: "Hydroxychloroquine plasma (Romano 2021)"
-        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
-      - text: "Hydroxychloroquine wholeblood (Romano 2021)"
-        href: articles/Romano_2021_sarscov2_paediatric_repurposing.html
+      - text: "Hydroxychloroquine qsp (Tarek 2020)"
+        href: articles/Tarek_2020_hydroxychloroquine_qsp.html
       - text: "HydroxyprogesteroneCaproate (Sharma 2016)"
         href: articles/Sharma_2016_hydroxyprogesteroneCaproate.html
       - text: "HydroxysafflorYellowA calycosin rat (Sun 2025)"
@@ -18935,7 +18933,7 @@ articles:
   - articles/Tao_2025_meropenem
   - articles/Tao_2026_levofloxacin
   - articles/Tapani_2014_nicotinicAcid_rat
-  - articles/Taprogge_2021_radioiodine
+  - articles/Tarek_2020_hydroxychloroquine_qsp
   - articles/Tarning_2008_piperaquine
   - articles/Tarning_2012_artemether
   - articles/Tarning_2012_dihydroartemisinin_piperaquine

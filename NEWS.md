@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Thibault 2020 intravenous phenobarbital population PK model ([doi:10.1097/PCC.0000000000002341](https://doi.org/10.1097/PCC.0000000000002341)) -- neonates following congenital heart surgery with postnatal-age clearance maturation, ECMO, and serum albumin effects on volume of distribution.
+- Add Tarek 2020 hydroxychloroquine SARS-CoV-2 viral dynamics QSP ([doi:10.1007/s13318-020-00640-6](https://doi.org/10.1007/s13318-020-00640-6)) -- early-stage human nasopharyngeal COVID-19 infection.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
