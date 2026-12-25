@@ -5594,6 +5594,8 @@ navbar:
         href: articles/Li_2025_levamlodipine.html
       - text: "Levetiracetam (BilbaoMeseguer 2021)"
         href: articles/BilbaoMeseguer_2021_levetiracetam.html
+      - text: "Levetiracetam (Birbeck 2019)"
+        href: articles/Birbeck_2019_levetiracetam.html
       - text: "Levetiracetam (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Levetiracetam (Johnson 2025)"
@@ -11792,6 +11794,7 @@ articles:
   - articles/Bilous_2019_nsclc_brain_metastasis
   - articles/Bindellini_2025_cefazolin
   - articles/Bins_2019_pazopanib
+  - articles/Birbeck_2019_levetiracetam
   - articles/Birgersson_2016_artemisinin
   - articles/Birgersson_2019_artesunate
   - articles/Birhanu_2020_marbofloxacin
