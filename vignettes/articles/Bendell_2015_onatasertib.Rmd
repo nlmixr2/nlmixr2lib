@@ -1,0 +1,349 @@
+---
+title: "Onatasertib (CC-223) phosphoprotein inhibition (Bendell 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Onatasertib (CC-223) phosphoprotein inhibition (Bendell 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Bendell_2015_onatasertib")()$reference`
+* Article: <https://doi.org/10.1002/cncr.29422> (open access, PMC4832308)
+
+Bendell et al. (2015) report Part A (dose escalation) of the first-in-human
+phase 1/2 study of CC-223 (INN onatasertib), an oral inhibitor of the mTOR
+kinase that blocks both the mTORC1 and the mTORC2 complex, in adults with
+advanced solid tumors or multiple myeloma. The pharmacokinetics are reported
+only as summary parameters (Supporting Table S1). The one fitted model is a
+pharmacokinetic/pharmacodynamic analysis in NONMEM 7.2: "A direct inhibitory
+model ... was used to describe the concentration-effect relationship between
+CC-223 concentrations and changes in PD endpoints ... relative to baseline"
+(Results, 'Exposure-Response Analysis and PK/PD Correlation'). Five endpoints
+reached a successful fit and are shown in Figure 4; each is packaged as one
+output of `Bendell_2015_onatasertib`:
+
+| Output | Biomarker (ex vivo stimulated whole blood) | Pathway readout | EC50 (ng/mL) | Figure |
+|---|---|---|---|---|
+| `ps6rp_bcell_cfb` | pS6RP in B cells | mTORC1 | 20.3 | 4A |
+| `ps6rp_monocyte_cfb` | pS6RP in monocytes | mTORC1 | 174 | 4B |
+| `p4ebp1_tcell_cfb` | p4EBP1 in T cells | mTORC1 | 113 | 4C |
+| `pakt_bcell_cfb` | pAKT in B cells | mTORC2 | 50.4 | 4D |
+| `pakt_monocyte_cfb` | pAKT in monocytes | mTORC2 | 85.0 | 4E |
+
+Each output is the percent change from the predose baseline,
+
+$$\Delta\% = -\frac{I_{max} \cdot C}{EC_{50} + C}$$
+
+where `C` is the CC-223 plasma concentration, supplied by the user as the
+time-varying covariate `CP_ONATASERTIB_NGML` (ng/mL). No onatasertib PK model
+is packaged, because the paper does not report one.
+
+**The paper prints the five EC50 values but not the maximal inhibitions.** The
+maintainers recovered each `imax` from the plateau of the population-prediction
+(PRED) line in the matching Figure 4 panel, with the EC50 held at its printed
+value (see "Digitisation").
+
+# Population
+
+Twenty-eight patients were enrolled and dosed at 7.5, 15, 30, 45 or 60 mg
+(a single dose on day -1, then once daily from day 1 in 28-day cycles,
+fasted); 27 were evaluable for PK. Mean age was 50 years (range 25-80), 68%
+were women, ECOG performance status was 0-2, and half had received more than
+three prior regimens. The most common tumors were colorectal (21%), breast and
+pancreatic (11% each) (Table 1). The number of patients in each
+concentration-effect fit is not reported; the single-dose biomarker summaries
+of Supporting Table S2 have 6-9 patients per cohort at 30, 45 and 60 mg.
+
+```{r population}
+str(readModelDb("Bendell_2015_onatasertib")()$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form (all five endpoints) | direct inhibitory, `-imax * C / (ec50 + C)` | Results, 'Exposure-Response Analysis and PK/PD Correlation' |
+| No baseline term | change is 0 at C = 0 | endpoints are changes "relative to baseline" (Results); see Assumptions |
+| `ec50` pS6RP B cells / monocytes | 20.3 / 174 ng/mL | Results text; Figure 4A, 4B panel titles |
+| `ec50` p4EBP1 T cells | 113 ng/mL | Results text; Figure 4C |
+| `ec50` pAKT B cells / monocytes | 50.4 / 85.0 ng/mL | Results text; Figure 4D, 4E |
+| `imax` pS6RP B cells / monocytes | 80.6 / 87.4 % | Figure 4A, 4B PRED plateau, digitised |
+| `imax` p4EBP1 T cells | 66.5 % | Figure 4C PRED plateau, digitised |
+| `imax` pAKT B cells / monocytes | 80.0 / 70.3 % | Figure 4D, 4E PRED plateau, digitised |
+| `addSd_*` (all five) | 0, fixed | not reported |
+| Check: single-dose PD | mean % change at 1.5-5 h, 30-60 mg | Supporting Table S2 |
+| Check: single-dose Cmax | 188, 269, 319 ng/mL (30, 45, 60 mg) | Supporting Table S1 |
+| Check: mean steady-state concentration | ~60 and ~87 ng/mL (30, 45 mg/d) | Results |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Bendell_2015_onatasertib")
+
+outputs <- c(
+  "ps6rp_bcell_cfb", "ps6rp_monocyte_cfb", "p4ebp1_tcell_cfb",
+  "pakt_bcell_cfb", "pakt_monocyte_cfb"
+)
+endpoint_label <- c(
+  ps6rp_bcell_cfb = "pS6RP, B cells (4A)",
+  ps6rp_monocyte_cfb = "pS6RP, monocytes (4B)",
+  p4ebp1_tcell_cfb = "p4EBP1, T cells (4C)",
+  pakt_bcell_cfb = "pAKT, B cells (4D)",
+  pakt_monocyte_cfb = "pAKT, monocytes (4E)"
+)
+
+# The model has no random effects and no ODE state, so each concentration is
+# evaluated as one observation row of a single subject; time only orders the
+# rows.
+change_at <- function(conc) {
+  ev <- data.frame(
+    id = 1,
+    time = seq_along(conc) - 1,
+    evid = 0,
+    amt = 0,
+    CP_ONATASERTIB_NGML = conc
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  out[, c("CP_ONATASERTIB_NGML", outputs)]
+}
+
+# Parameter values read back from the model file, so the checks below test the
+# packaged values rather than a copy of them.
+ini <- rxode2::rxode(mod)$iniDf
+est <- stats::setNames(ini$est, ini$name)
+stems <- sub("_cfb$", "", outputs)
+pars <- data.frame(
+  output = outputs,
+  imax = exp(est[paste0("limax_", stems)]),
+  ec50 = exp(est[paste0("lec50_", stems)]),
+  row.names = NULL
+)
+knitr::kable(pars, digits = 1)
+
+# Structural check: at C = EC50 each output is exactly half its maximal
+# decrease, which ties every output to its own pair of parameters (a swapped
+# pair between endpoints would break it).
+at_ec50 <- vapply(seq_along(outputs), function(i) {
+  change_at(pars$ec50[i])[[outputs[i]]]
+}, numeric(1))
+stopifnot(max(abs(at_ec50 + pars$imax / 2)) < 1e-8)
+```
+
+# Digitisation
+
+Figure 4 is a 600 x 673 pixel raster in the published article. In each panel
+the PRED line is drawn in red over black (day -1) and open (day 15)
+observation symbols, so it was isolated by colour, with the legend swatch
+excluded. The horizontal axis was calibrated on the 0-1400 ng/mL ticks
+(200 ng/mL apart, about 30.6 pixels) and the vertical axis on its labelled
+ticks (25 or 50 percentage points apart, 22-31 pixels), so one pixel is about
+1 percentage point. One point was traced per pixel column. The line is hidden
+under the dense symbols below roughly 15-45 ng/mL, so the trace starts there.
+
+With the printed EC50 held fixed, `-imax * C / (ec50 + C)` was refit by least
+squares to the traced points at C >= 400 ng/mL, where the line is the plateau
+that `imax` sets. Moving that cut-off between 200 and 600 ng/mL changes the
+recovered `imax` by at most 0.3 percentage points (1.9 for pAKT in B cells).
+
+The table is a subsample of the traced points, kept so that the comparison
+can be re-checked without the image:
+
+```{r digitised}
+digitised <- bind_rows(
+  tibble(
+    output = "ps6rp_bcell_cfb",
+    conc = c(19, 51, 97, 201, 299, 424, 587, 802, 998, 1201),
+    traced = c(-30.7, -51.3, -65.9, -72.3, -75.2, -77.2, -78.4, -78.8, -78.8, -79.2)
+  ),
+  tibble(
+    output = "ps6rp_monocyte_cfb",
+    conc = c(14, 47, 86, 217, 302, 413, 602, 798, 1001, 1197),
+    traced = c(-14.8, -24.3, -33.9, -49.7, -55.3, -61, -67.2, -72.2, -73.9, -75.6)
+  ),
+  tibble(
+    output = "p4ebp1_tcell_cfb",
+    conc = c(25, 58, 123, 241, 267, 417, 600, 802, 998, 1201),
+    traced = c(-16.7, -28, -39.4, -45, -45.9, -51.5, -55.6, -58, -58.8, -61.2)
+  ),
+  tibble(
+    output = "pakt_bcell_cfb",
+    conc = c(40, 53, 99, 197, 302, 413, 602, 798, 1001, 1197),
+    traced = c(-26.7, -32.4, -44.8, -57.2, -62.8, -67.3, -73, -75.8, -76.4, -76.9)
+  ),
+  tibble(
+    output = "pakt_monocyte_cfb",
+    conc = c(45, 51, 97, 117, 332, 424, 606, 802, 998, 1201),
+    traced = c(-29.6, -31.1, -40.8, -42.2, -55.3, -58.7, -62.6, -64.1, -64.5, -65)
+  )
+)
+
+digitised$model <- vapply(seq_len(nrow(digitised)), function(i) {
+  change_at(digitised$conc[i])[[digitised$output[i]]]
+}, numeric(1))
+digitised$diff <- digitised$model - digitised$traced
+
+digitised |>
+  mutate(
+    endpoint = endpoint_label[output],
+    across(c(model, diff), \(x) round(x, 1))
+  ) |>
+  select(
+    "Endpoint" = endpoint,
+    "CC-223 (ng/mL)" = conc,
+    "Traced PRED (%)" = traced,
+    "Model (%)" = model,
+    "Model - traced" = diff
+  ) |>
+  knitr::kable()
+
+# Structural check on the plateau, the region imax was recovered from: at and
+# above 600 ng/mL the packaged curves sit within about one pixel of the traced
+# line in every panel. A mis-transcribed imax (or two endpoints' parameters
+# swapped) moves the plateau by several points and breaks this bound.
+plateau <- digitised$conc >= 600
+stopifnot(max(abs(digitised$diff[plateau])) < 1.5)
+```
+
+Below about 300 ng/mL the traced lines depart from the packaged curves by up to
+about 9 percentage points, in a direction that differs between panels; see
+"Assumptions and deviations".
+
+# Replicating Figure 4
+
+```{r figure4, fig.width = 7, fig.height = 7}
+grid <- change_at(seq(0, 1400, by = 5)) |>
+  pivot_longer(all_of(outputs), names_to = "output", values_to = "change")
+
+ggplot(grid, aes(CP_ONATASERTIB_NGML, change)) +
+  geom_line(colour = "red") +
+  geom_point(
+    data = digitised, aes(conc, traced),
+    shape = 1, size = 1.5, inherit.aes = FALSE
+  ) +
+  facet_wrap(~ output, ncol = 2, labeller = labeller(output = endpoint_label)) +
+  coord_cartesian(ylim = c(-100, 0)) +
+  labs(
+    x = "CC-223 (ng/mL)",
+    y = "Percentage change from baseline",
+    caption = "Red: packaged model. Open circles: points traced from the Figure 4 PRED lines."
+  ) +
+  theme_bw()
+```
+
+# Comparison with the single-dose biomarker summaries
+
+Supporting Table S2 gives the mean percent change after a single dose of 30, 45
+and 60 mg for three of the five endpoints (pS6RP in B cells, p4EBP1 in T
+cells, pAKT in monocytes) at 1.5, 3, 5 and 24 hours. Median tmax was 1.5-3
+hours (Supporting Table S1), so the 3-hour means are compared with the model
+evaluated at the geometric mean single-dose Cmax of each cohort. This is not
+the fitted dataset reproduced point by point: a model evaluated at a mean
+concentration is not the mean of the individual effects, and the cohorts are
+6-9 patients. It checks that the curves and the reported exposure agree on the
+size of the effect.
+
+```{r tables2}
+cmax_sd <- c(`30` = 188, `45` = 269, `60` = 319)
+
+obs_s2 <- tibble(
+  output = rep(c("ps6rp_bcell_cfb", "p4ebp1_tcell_cfb", "pakt_monocyte_cfb"), each = 3),
+  dose_mg = rep(c(30, 45, 60), times = 3),
+  obs_1.5h = c(-65.2, -72.1, -67.2, -40.2, -49.8, -31.6, -47.1, -55.2, -39.8),
+  obs_3h = c(-71.8, -74.8, -72.2, -45.8, -54.7, -37.2, -55.5, -57.6, -44.8),
+  obs_5h = c(-67.5, -74.5, -71.9, -37.0, -48.3, -33.3, -46.3, -56.4, -4.8)
+)
+obs_s2$cmax <- cmax_sd[as.character(obs_s2$dose_mg)]
+obs_s2$model_at_cmax <- vapply(seq_len(nrow(obs_s2)), function(i) {
+  change_at(obs_s2$cmax[i])[[obs_s2$output[i]]]
+}, numeric(1))
+obs_s2$diff_3h <- obs_s2$model_at_cmax - obs_s2$obs_3h
+
+obs_s2 |>
+  mutate(endpoint = endpoint_label[output]) |>
+  select(
+    "Endpoint" = endpoint, "Dose (mg)" = dose_mg,
+    "Cmax (ng/mL)" = cmax,
+    "Mean 1.5 h (%)" = obs_1.5h, "Mean 3 h (%)" = obs_3h, "Mean 5 h (%)" = obs_5h,
+    "Model at Cmax (%)" = model_at_cmax, "Model - 3 h" = diff_3h
+  ) |>
+  knitr::kable(digits = 1)
+
+# Centre and envelope, not extremes (the 60 mg p4EBP1 and pAKT cohorts show
+# less inhibition than the 45 mg cohorts despite a higher Cmax, which no
+# monotone curve can follow). Halving an imax moves its three rows by 20-38
+# points, which both bounds catch.
+stopifnot(
+  abs(median(obs_s2$diff_3h)) < 5,
+  max(abs(obs_s2$diff_3h)) < 15
+)
+```
+
+The 5-hour mean of -4.8% for pAKT in monocytes at 60 mg is printed as such in
+Supporting Table S2; its median is -51.0%, so the mean is likely a transcription
+error in the table and it is not used.
+
+# Inhibition at the mean steady-state concentration
+
+The paper states that the mean steady-state plasma CC-223 at 30 and 45 mg/d was
+about 60 and 87 ng/mL (AUC0-24 / 24 h), "greater than or close to the EC50 for
+pAKT, pS6RP, and p4EBP1 inhibition in stimulated B cells".
+
+```{r css}
+css <- change_at(c(60, 87))
+css$dose <- c("30 mg/d", "45 mg/d")
+css |>
+  select(dose, "Cavg (ng/mL)" = CP_ONATASERTIB_NGML, all_of(outputs)) |>
+  knitr::kable(digits = 1)
+
+# The two concentrations follow from Supporting Table S1 day-15 AUC0-24 of
+# 1443 and 2082 ng*h/mL.
+stopifnot(abs(1443 / 24 - 60) < 1, abs(2082 / 24 - 87) < 1)
+```
+
+# Assumptions and deviations
+
+* **Imax digitised.** The paper prints no maximal-inhibition estimate. Each
+  `imax` is the plateau of the Figure 4 PRED line, refit with the printed
+  EC50 held fixed; the plateau region is reproduced to within 1.5 percentage
+  points (the digitisation check above).
+* **Hyperbolic form, no baseline term.** The paper names a "direct inhibitory
+  model" without an equation. The standard hyperbolic Imax form with the change
+  equal to 0 at zero concentration is used, because the endpoint is the change
+  from each patient's own predose value. No Hill coefficient is reported.
+* **Low-concentration part of the PRED lines.** Below about 300 ng/mL the
+  traced lines are not reproduced exactly by this form with the printed EC50.
+  For pS6RP in monocytes, p4EBP1 in T cells and pAKT in monocytes the line
+  shows 3-8 points more inhibition than the model at 15-120 ng/mL; for pS6RP
+  in B cells it shows about 7 points less at 20-50 ng/mL; and for pAKT in B
+  cells it shows 4-9 points less over the whole 40-400 ng/mL range. Refitting
+  the trace with the EC50 left free gives 27, 145, 99, 91 and 66 ng/mL
+  (Figures 4A-4E) against the printed 20.3, 174, 113, 50.4 and 85.0 ng/mL,
+  and adding a Hill coefficient with the printed EC50 gives 0.73-0.92 for four
+  panels while still not fitting pAKT in B cells. Possible causes are that the
+  plotted PRED lines join predictions at the observed concentrations with
+  straight segments, that the fitted models carry a term the paper does not
+  describe, or that a printed EC50 differs from the plotted fit. The printed
+  EC50 values are the paper's stated estimates and are kept; the pAKT B-cell
+  curve in particular should be read with this discrepancy in mind.
+* **No variability.** The fits were nonlinear mixed-effects models, but no
+  inter-individual or residual variance is reported. All five residual SDs are
+  fixed at 0, so the model returns the typical curves.
+* **Five separate fits in one file.** The endpoints were fitted separately and
+  share no parameter. They are packaged as five outputs of one model because
+  they share the driving concentration; a user refitting them jointly must
+  identify the endpoint of each observation row (for example with `dvid`).
+* **PK not packaged.** The paper reports CC-223 PK only as summary parameters
+  (Supporting Table S1: CL/F 20-40 L/h, Vz/F 186-236 L, t1/2 3.4-7.7 h). Supply
+  `CP_ONATASERTIB_NGML` from observed concentrations or from an external PK
+  model.

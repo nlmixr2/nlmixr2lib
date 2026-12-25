@@ -7332,6 +7332,8 @@ navbar:
         href: articles/Soliman_2025_omeprazole.html
       - text: "Omeprazole (Zhao 2018)"
         href: articles/Zhao_2018_omeprazole.html
+      - text: "Onatasertib (Bendell 2015)"
+        href: articles/Bendell_2015_onatasertib.html
       - text: "OncolyticVirus human qsp (Yamada 2025)"
         href: articles/Yamada_2025_oncolytic_virus_pembrolizumab.html
       - text: "OncolyticVirus mouse qsp (Yamada 2025)"
@@ -11738,6 +11740,7 @@ articles:
   - articles/Belldina_2003_cysteamine
   - articles/Bellon_2020_fibrinogen
   - articles/Benavent_2025_dalbavancin
+  - articles/Bendell_2015_onatasertib
   - articles/Bender_2009_pregabalin_rat
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic
   - articles/Bender_2014_trastuzumabEmtansine_reduced
