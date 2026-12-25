@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kantae 2016 paracetamol ([doi:10.1089/zeb.2016.1313](https://doi.org/10.1089/zeb.2016.1313)) -- 3 days post-fertilization zebrafish (*Danio rerio*) larvae.
+- Add Katip 2016 vancomycin loading-dose two-compartment PK ([doi:10.2147/IDR.S121513](https://doi.org/10.2147/IDR.S121513)) -- critically ill Thai adults in the initial phase of septic shock.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
