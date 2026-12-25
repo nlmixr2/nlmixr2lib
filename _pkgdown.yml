@@ -1466,6 +1466,8 @@ navbar:
         href: articles/Dadkhah_2022_busulfan.html
       - text: "Busulfan (Du 2022)"
         href: articles/Du_2022_busulfan.html
+      - text: "Busulfan (He 2026)"
+        href: articles/He_2026_busulfan.html
       - text: "Busulfan (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan (Langenhorst 2020)"
@@ -12685,6 +12687,7 @@ articles:
   - articles/He_2022_tacrolimus_wuzhi_schizandrol_cyp3a
   - articles/He_2025_YPEGrhGH
   - articles/He_2025_lidocaine
+  - articles/He_2026_busulfan
   - articles/Healy_2025_tramadol
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
