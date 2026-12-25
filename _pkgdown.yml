@@ -5066,10 +5066,20 @@ navbar:
         href: articles/Zhu_2024_infliximab.html
       - text: "Infliximab ada (Eser 2021)"
         href: articles/Eser_2021_infliximab.html
+      - text: "Infliximab ada (Mould 2026)"
+        href: articles/Mould_2026_infliximab.html
+      - text: "Infliximab ada tte (Mould 2026)"
+        href: articles/Mould_2026_infliximab.html
       - text: "Infliximab aubourg (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
+      - text: "Infliximab composite (Mould 2026)"
+        href: articles/Mould_2026_infliximab.html
+      - text: "Infliximab crpnorm (Mould 2026)"
+        href: articles/Mould_2026_infliximab.html
       - text: "Infliximab dubinsky (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
+      - text: "Infliximab endorem (Mould 2026)"
+        href: articles/Mould_2026_infliximab.html
       - text: "Infliximab fasanmade combined (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab fasanmade pediatric (Kim 2025)"
@@ -13667,6 +13677,7 @@ articles:
   - articles/Motoki_2019_dotinurad
   - articles/Mouksassi_2015_thrombomodulinAlfa
   - articles/Mould_2007_alemtuzumab
+  - articles/Mould_2026_infliximab
   - articles/Mouton_2025_cefuroxime
   - articles/Muangkasem_2025_ertapenem
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
