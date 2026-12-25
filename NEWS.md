@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2011 darunavir population PK model (NDA 202895 ORIG-1, Pediatric Clinical Pharmacology / Pharmacometrics Review, Tibotec sponsor fit) -- HIV-1-infected pediatric (3 to <18 years) and adult patients receiving ritonavir-boosted darunavir twice daily.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
