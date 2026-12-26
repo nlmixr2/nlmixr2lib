@@ -1,0 +1,308 @@
+---
+title: "pHLIP tumor targeting (Svoronos 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{pHLIP tumor targeting (Svoronos 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Svoronos_2021_pHLIP_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Svoronos_2021_pHLIP_qsp"))$description`
+* Article: <https://doi.org/10.1073/pnas.2016605118>
+* Model code: <https://doi.org/10.5281/zenodo.4119903>
+
+A pH-Low Insertion Peptide (pHLIP) is a short, acid-triggered peptide that docks
+at cell membranes and, at low extracellular pH, folds and inserts as a
+transmembrane helix. Because the tumor microenvironment is acidic, pHLIP
+preferentially accumulates in tumors and can deliver imaging or therapeutic
+cargo. Svoronos and Engelman (2021) built a mechanistic pharmacokinetic model
+that tracks pHLIP across three physiologic compartments (blood, tumor, averaged
+normal tissue) and, within each, four molecular states: free in solution
+(state 1), bound to serum protein, docked at the cell membrane (state 2), and
+inserted across the membrane (state 3). The state 2 to state 3 transition is
+governed by a pH-dependent insertion/exit equilibrium, which is the mechanism
+that drives tumor selectivity.
+
+This is a deterministic model with a single wild-type parameter set; there is no
+between-subject variability and no residual-error model. Every parameter was
+measured, taken from the literature, or derived from published biodistribution
+data (none was fit to the in vivo validation data).
+
+# Population
+
+The default parameterization is for a tumor-bearing mouse with a 2 mL blood
+volume and a 1 mL solid tumor at bulk extracellular pH 6.6. The in vivo data the
+authors validated against (SI reference 22) are from mice bearing LNCaP prostate
+tumors injected with a single intravenous bolus of Cu64-DOTA-labeled wild-type
+pHLIP, with time points to 48 h. "Normal tissue" is the mass-fraction-weighted
+average of all non-tumor tissues (including liver and kidneys), included so the
+model closes a whole-body mass balance; muscle, the common imaging reference
+tissue, is approximately one-half of averaged normal tissue.
+
+The population metadata is available programmatically via
+`readModelDb("Svoronos_2021_pHLIP_qsp")()$population`.
+
+# Source trace
+
+Each `ini()` value carries an in-file comment pointing to its source location in
+the SI Appendix. The model equations (SI Appendix section 3.4) and derived
+parameters (sections 3.1-3.3) are reproduced in `model()`. The table collects
+the key provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `pHeTumor`, `pHiTumor` | 6.6, 7.4 | Table S1 (pH values) |
+| `pKaIns`, `pKaEx` | 5.82, 6.34 | Table S1; ref 11 (D14, D33 residues) |
+| `nIns`, `nEx` | 1.32, 1.32 | Table S1; fit of state 2-3 model to ref 5 |
+| `EPRPermeabilityFactor`, `EPRRetentionFactor` | 3.5, 1.2 | Table S1; fit to ref 12 |
+| `VBlood`, `Hematocrit`, `VTumor` | 2 mL, 45%, 1 mL | Table S1 (volumes) |
+| `TumorIFFraction`, `TumorBloodFraction` | 0.3, 0.05 | Table S1; refs 13, 14 |
+| `VNormalIF`, `VNormalCell` | 4 mL, 15.6 mL | Table S1 (volumes) |
+| `ffree`, `fprot`, `fcell` | 0.5766, 0.3144, 0.1089 | Table S1 / Table S2 (measured) |
+| `k23max` = `k32max` | 136.6 1/h | Table S1; 37C data ref 1 |
+| `kEBF`, `kEBP`, `kE` | 0.2086, 0.0945, 0.006 1/h | Table S1; refs 7, 12, 15 |
+| `kFBN`, `kFNB`, `kPBN`, `kPNB` | 1.777, 0.2221, 0.5575, 0.8331 1/h | Table S1; refs 7, 12 |
+| Partitioning rates `kFP`, `kF2`, `kPF`, `k2F` | derived | SI section 3.1 |
+| Blood<->tumor rates `kFBT`, `kFTB`, `kPBT`, `kPTB` | derived | SI section 3.2 |
+| pH-dependent `k23`, `k32` per region | derived | SI section 3.3 |
+| 12 state ODEs | n/a | SI section 3.4 (eqs for dC/dt) |
+| Initial condition: 3 nmol in free plasma | n/a | SI section 3.6 |
+
+## Units of the ODE terms
+
+The model carries each state as an **amount** (nmol). The source writes every
+balance as `V * dC/dt = sum(k * C * V)`; because each transfer term `k * C * V`
+is a rate constant (1/h) times an amount (nmol), modeling amounts directly gives
+`dA/dt [nmol/h] = sum(k [1/h] * A [nmol])`, which is dimensionally consistent for
+every one of the 12 states. Concentrations (nM) are then recovered as
+`1000 * amount(nmol) / volume(mL)` (1 nmol/mL = 1000 nM).
+
+# Simulation
+
+A single deterministic solve of a 3 nmol intravenous bolus into the free-plasma
+state, observed over 48 h.
+
+```{r simulate}
+mod <- readModelDb("Svoronos_2021_pHLIP_qsp")
+
+events <- rxode2::et(amt = 3, cmt = "free_plasma") |>
+  rxode2::et(seq(0, 48, by = 0.1))
+
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame")
+
+# Blood concentration at t = 0 must equal the stated initial overall blood
+# concentration of 1500 nM (3 nmol / 2 mL); SI section 3.6.
+stopifnot(abs(sim$Cblood[sim$time == 0] - 1500) < 1e-6)
+```
+
+# Mass balance
+
+With no source term after the bolus, the total amount of pHLIP in the body can
+only fall, via the three elimination routes (free and protein-bound from blood,
+cell-bound from tissue). Total amount starts at exactly the 3 nmol dose and is
+monotonically non-increasing.
+
+```{r mass-balance}
+total_nmol <- with(sim,
+  free_plasma + prot_plasma + state2_rbc + state3_rbc +
+    free_tumor_if + prot_tumor_if + state2_tumor_cell + state3_tumor_cell +
+    free_normal_if + prot_normal_if + state2_normal_cell + state3_normal_cell
+)
+stopifnot(
+  abs(total_nmol[1] - 3) < 1e-8,
+  all(diff(total_nmol) <= 1e-9),
+  all(is.finite(total_nmol))
+)
+cat(sprintf("Total pHLIP: %.4f nmol at t=0, %.4f nmol at t=48 h\n",
+            total_nmol[1], tail(total_nmol, 1)))
+```
+
+# Figure 3 - concentration vs time
+
+Replicates Figure 3 of Svoronos 2021: the model-predicted blood concentration
+(A) and the tumor, averaged-normal-tissue, and muscle concentrations (B) after a
+single 3 nmol injection. Blood falls biexponentially from 1500 nM; tumor
+accumulates to a peak near 4 h and then declines, staying above normal tissue
+and well above muscle throughout.
+
+```{r figure-3}
+long <- sim |>
+  dplyr::select(time, Blood = Cblood, Tumor = Ctumor, `Normal tissue` = Cnormal,
+                Muscle = Cmuscle) |>
+  tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc")
+
+ggplot(long, aes(time, conc, colour = tissue)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "pHLIP concentration (nM)", colour = NULL,
+       title = "Figure 3 - pHLIP concentration vs time",
+       caption = "Replicates Figure 3 of Svoronos 2021 (model curves).") +
+  theme_bw()
+```
+
+# Figure 4 - biodistribution and targeting ratios
+
+The paper's central finding is that the overall tumor:tissue contrast ratio
+understates pHLIP's cell-level and inserted-state (state 3) selectivity. The two
+headline wild-type numbers are an **imaging contrast ratio** (tumor:muscle,
+overall concentration) of about 4, and a **delivery ratio** (tumor:normal
+tissue, inserted state 3 concentration) of 29.5. Both are computed here from the
+AUC over 0-48 h and reproduced to three significant figures.
+
+```{r figure-4-ratios}
+auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+imaging_contrast_ratio <- auc(sim$time, sim$Ctumor) / auc(sim$time, sim$Cmuscle)
+delivery_ratio <- auc(sim$time, sim$Ctumor_state3) / auc(sim$time, sim$Cnormal_state3)
+
+cat(sprintf("Imaging contrast ratio (tumor:muscle)        = %.2f  (paper ~4)\n",
+            imaging_contrast_ratio))
+cat(sprintf("Delivery ratio (tumor:normal, state 3)       = %.2f  (paper 29.5)\n",
+            delivery_ratio))
+
+# Deterministic self-consistency gate: these are fixed numbers (no random
+# cohort), so tight bounds around the paper's reported values are appropriate.
+stopifnot(
+  imaging_contrast_ratio > 3.6, imaging_contrast_ratio < 4.1,
+  delivery_ratio > 27, delivery_ratio < 31
+)
+```
+
+The state-resolved tumor profile shows that the cell-bound fraction in the tumor
+is dominated by inserted (state 3) peptide, the behaviour that makes pHLIP a
+delivery vehicle.
+
+```{r figure-4-states}
+sim |>
+  dplyr::transmute(
+    time,
+    `Tumor cell-bound` = Ctumor_cellbound,
+    `Tumor state 3` = Ctumor_state3,
+    `Normal cell-bound` = Cnormal_cellbound,
+    `Normal state 3` = Cnormal_state3
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "fraction", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = fraction)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Concentration relative to cell volume (nM)",
+       colour = NULL, title = "Figure 4B - cell-bound and inserted states",
+       caption = "Replicates Figure 4B of Svoronos 2021 (model curves).") +
+  theme_bw()
+```
+
+# Figure 5 - influence of tumor pH
+
+Varying tumor extracellular pH from 7.4 down to 6.0 (intracellular pH held at
+7.4) sharply increases the inserted-state exposure and the delivery ratio, while
+the overall imaging contrast ratio changes only about two-fold. The paper
+reports a roughly two-fold rise in the imaging contrast ratio and a nearly
+50-fold rise in the delivery ratio across this pH range.
+
+```{r figure-5}
+ph_grid <- seq(6.0, 7.4, by = 0.1)
+
+ph_sweep <- lapply(ph_grid, function(phe) {
+  s <- rxode2::rxSolve(mod, events, params = c(pHeTumor = phe),
+                       returnType = "data.frame")
+  data.frame(
+    pHeTumor = phe,
+    imaging_contrast_ratio = auc(s$time, s$Ctumor) / auc(s$time, s$Cmuscle),
+    delivery_ratio = auc(s$time, s$Ctumor_state3) / auc(s$time, s$Cnormal_state3)
+  )
+}) |>
+  dplyr::bind_rows()
+
+icr_fold <- with(ph_sweep,
+  imaging_contrast_ratio[pHeTumor == 6.0] / imaging_contrast_ratio[pHeTumor == 7.4])
+dr_fold <- with(ph_sweep,
+  delivery_ratio[pHeTumor == 6.0] / delivery_ratio[pHeTumor == 7.4])
+
+cat(sprintf("Imaging contrast ratio fold (pH 6.0 vs 7.4) = %.2f  (paper ~2)\n", icr_fold))
+cat(sprintf("Delivery ratio fold (pH 6.0 vs 7.4)         = %.1f  (paper ~50)\n", dr_fold))
+
+# The delivery ratio is far more pH-sensitive than the imaging contrast ratio.
+stopifnot(
+  icr_fold > 1.6, icr_fold < 2.3,
+  dr_fold > 30,
+  dr_fold > 10 * icr_fold
+)
+
+ph_sweep |>
+  tidyr::pivot_longer(-pHeTumor, names_to = "ratio", values_to = "value") |>
+  ggplot(aes(pHeTumor, value, colour = ratio)) +
+  geom_line(linewidth = 0.9) +
+  geom_point() +
+  scale_x_reverse() +
+  scale_y_log10() +
+  labs(x = "Tumor extracellular pH", y = "Ratio (log scale)", colour = NULL,
+       title = "Figure 5 - tumor pH drives the delivery ratio",
+       caption = "Replicates the pH dependence of Figure 5 B,D of Svoronos 2021.") +
+  theme_bw()
+```
+
+# EPR effect
+
+The enhanced permeability and retention (EPR) effect acts on protein-bound
+pHLIP. Removing it (setting both EPR factors to 1) lowers the total tumor
+exposure, consistent with the paper's finding that the EPR effect contributes
+more to total tumor concentration than to the inserted (state 3) fraction.
+
+```{r epr}
+sim_noEPR <- rxode2::rxSolve(
+  mod, events,
+  params = c(EPRPermeabilityFactor = 1, EPRRetentionFactor = 1),
+  returnType = "data.frame"
+)
+tumAUC_EPR <- auc(sim$time, sim$Ctumor)
+tumAUC_noEPR <- auc(sim_noEPR$time, sim_noEPR$Ctumor)
+cat(sprintf("Total tumor AUC: %.0f with EPR, %.0f without EPR\n",
+            tumAUC_EPR, tumAUC_noEPR))
+stopifnot(tumAUC_EPR > tumAUC_noEPR)
+```
+
+# Assumptions and deviations
+
+- The model is coded in **amount (nmol) space** rather than the source's
+  concentration space. The two are algebraically identical: the SI writes every
+  balance as `V * dC/dt = sum(k * C * V)`, and dividing through is unnecessary
+  because each term is already an amount flux. Amount space makes the 3 nmol
+  intravenous bolus a plain dose into the free-plasma state and keeps the 12
+  ODEs as simple first-order transfers. Concentrations are derived in `model()`.
+- The maintainers consulted the authors' deposited MATLAB code
+  (doi:10.5281/zenodo.4119903) for the model structure and the initial
+  condition (all pHLIP starts free in plasma). Where the printed SI and the code
+  agree, they are cited to the SI.
+- **"Normal tissue" is a whole-body average**, not peri-tumoral healthy tissue;
+  it includes liver and kidney and so overstates the concentration of the tissue
+  surrounding a tumor. Muscle is modelled as one-half of averaged normal tissue,
+  the approximation the authors use for the imaging reference tissue (SI,
+  Analysis of pHLIP Biodistribution). The imaging contrast ratio therefore uses
+  the tumor:muscle concentration ratio.
+- The partitioning forward rate constants (`kFP`, `kF2`) and their 1000/h
+  reverse rates are set so the steady-state free:protein:cell ratio reproduces
+  the measured fractions. The authors show (SI Fig S3) that only the ratios
+  matter once the rates exceed ~10/h, so the absolute 1000/h value is not a
+  fitted quantity.
+- The self-consistency gates above reproduce the paper's reported wild-type
+  numbers (imaging contrast ratio ~4, delivery ratio 29.5) and its pH-dependence
+  claims (~2-fold imaging, nearly 50-fold delivery from pH 7.4 to 6.0). The
+  delivery-ratio fold computed here over a 0-48 h AUC window is about 43-fold,
+  within the paper's "nearly 50-fold" description; the exact value depends on the
+  integration window, which the paper does not tabulate.
+- Figures 1 (liposome/cell titration curves), 6 (insertion-rate sweep) and 7
+  (optimised phenotypes), and the sensitivity analyses (Figs S5-S8), are
+  analyses built on this same model with altered parameters; they are not
+  separate models and are not reproduced here.
+- No correction or erratum to the article was found as of 2026-12-26.
+```

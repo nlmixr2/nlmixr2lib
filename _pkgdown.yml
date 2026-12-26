@@ -7528,6 +7528,8 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PHLIP qsp (Svoronos 2021)"
+        href: articles/Svoronos_2021_pHLIP_qsp.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
       - text: "Paclitaxel (He 2022)"
@@ -14453,6 +14455,7 @@ articles:
   - articles/Svensson_2018_bedaquiline
   - articles/Svensson_2018_rifampicin
   - articles/Svensson_2020_rifampicin
+  - articles/Svoronos_2021_pHLIP_qsp
   - articles/Swart_2004_lorazepam_midazolam
   - articles/Swartling_2022_cefotaxime
   - articles/Swierczek_2021_GRMS55_mouse
