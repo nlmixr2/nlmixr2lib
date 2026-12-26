@@ -26,6 +26,8 @@ navbar:
       text: Specific drug models
       menu:
       # AUTOGEN:specific_drugs:BEGIN
+      - text: "1C1mFc (Delage 2021)"
+        href: articles/Delage_2021_1C1mFc.html
       - text: "3methoxydaidzein rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "5hydroxysaxagliptin rat (Wang 2024)"
@@ -12215,6 +12217,7 @@ articles:
   - articles/Decrane_2023_oxyfluorfen
   - articles/Deferm_2025_lactation_physiology
   - articles/DelFrari_2018_propranolol
+  - articles/Delage_2021_1C1mFc
   - articles/Delattre_2010_amikacin
   - articles/Delor_2013_alzheimer
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
