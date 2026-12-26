@@ -8560,6 +8560,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Srivastava_2016_amikacin_mtb_ph68.R`, `Srivastava_2016_amikacin_mtb_ph58.R` (day-7 *M. tuberculosis* H37Ra burden at pH 6.8 and 5.8, MIC 0.5 mg/L), `Srivastava_2016_amikacin_mrsa_ph73.R`, `Srivastava_2016_amikacin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 0.25 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain `mic`, because the source fitted against concentration as a multiple of the MIC.
 
+### CONC_BENZYLPENICILLIN_MGL (**canonical for static in-vitro benzylpenicillin concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) benzylpenicillin (penicillin G) concentration in the culture medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free controls.
+- **Source aliases:**
+  - `Penicillin concentration (mg/L)`, `C` -- Deshpande 2018 Figure 1 x-axis and sigmoid Emax equation.
+- **Example models:** `Deshpande_2018_benzylpenicillin_mtb_extracellular_avibactam.R`, `Deshpande_2018_benzylpenicillin_mtb_intracellular.R`, `Deshpande_2018_benzylpenicillin_mtb_intracellular_avibactam.R` (day-7 *M. tuberculosis* H37Ra burden, extracellular or in THP-1 monocytes, with or without 15 mg/L avibactam).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family, using the INN token that is also the registered `benzylpenicillin` compartment suffix. The founding models take the absolute concentration, because the source fitted against mg/L rather than a multiple of the MIC. A co-administered fixed beta-lactamase-inhibitor concentration (avibactam 15 mg/L) is part of the experimental design of the model, not a second column.
+
 ### CONC_STREPTOMYCIN_MGL (**canonical for static in-vitro streptomycin concentration driving an antibacterial PD model**)
 - **Description:** Static (time-invariant) streptomycin concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
 - **Units:** mg/L

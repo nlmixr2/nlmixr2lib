@@ -1160,8 +1160,20 @@ navbar:
         href: articles/Shah_2023_benzylpenicillin.html
       - text: "Benzylpenicillin (Yoo 2025)"
         href: articles/Yoo_2025_benzylpenicillin.html
+      - text: "Benzylpenicillin adult (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
       - text: "Benzylpenicillin horse (Lallemand 2023)"
         href: articles/Lallemand_2023_benzylpenicillin_horse.html
+      - text: "Benzylpenicillin mtb extracellular avibactam (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
+      - text: "Benzylpenicillin mtb intracellular (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
+      - text: "Benzylpenicillin mtb intracellular avibactam (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
+      - text: "Benzylpenicillin pregnant (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
+      - text: "Benzylpenicillin preterm (Deshpande 2018)"
+        href: articles/Deshpande_2018_benzylpenicillin.html
       - text: "Bepirovirsen (Youssef 2024)"
         href: articles/Youssef_2024_bepirovirsen.html
       - text: "Bepotastine (Yoon 2024)"
@@ -12226,6 +12238,7 @@ articles:
   - articles/Desai_2016_isavuconazole
   - articles/Desai_2016_isavuconazole_secure
   - articles/Desai_2024_crisprCas9
+  - articles/Deshpande_2018_benzylpenicillin
   - articles/Deshpande_2025_tigecycline
   - articles/Desikan_2022_covidVaccine
   - articles/Desmee_2015_PSA_mCRPC
