@@ -1,0 +1,465 @@
+---
+title: "Haloperidol (Li 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Haloperidol (Li 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2022_haloperidol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2022_haloperidol"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14030549> (open access)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics14030549/s1>
+  (File A: structural and covariate equations; File B: NONMEM control stream)
+
+Li et al. fitted a one-compartment model to 139 serum haloperidol
+concentrations from 22 critically ill adults with ICU delirium who received
+low-dose intravenous haloperidol. Of the screened covariates only C-reactive
+protein (CRP) was retained, as a power function on clearance: clearance falls
+as CRP rises, so a patient with little inflammation clears haloperidol about
+twice as fast as one with a CRP of 100 mg/L.
+
+# Population
+
+Twenty-two adults (54.5% male, all Caucasian) treated in the adult ICU of
+Erasmus University Medical Centre, Rotterdam, between October 2014 and April
+2017 (Li 2022 Table 1). Median age was 67 years (48-77), median weight 80 kg
+(52-137) and median BMI 27 (18-39). The main admission reasons were surgery
+(32%), sepsis (14%), respiratory failure (14%) and vascular aneurysm (9%).
+Admission CRP had a median of 171 mg/L (range 4.1-368). CYP2D6 phenotypes were
+54% extensive, 32% intermediate and 14% poor metabolisers; CYP3A4 phenotypes
+82% extensive and 18% intermediate. Patients received 1 mg intravenous
+haloperidol every 8 h (0.5 mg for patients aged 80 years or more, 2 mg with
+agitation), for total daily doses of 1.5-6 mg. Samples were drawn on days 2-6
+before the morning dose, with a dense profile on day 2.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Li_2022_haloperidol")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source in
+`inst/modeldb/specificDrugs/Li_2022_haloperidol.R`. The table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at CRP = 131 mg/L) | log(51.7) L/h | Table 2, final model (RSE 12%) |
+| `lvc` (Vd) | log(1490) L | Table 2, final model (RSE 31%) |
+| `e_crp_cl` | -0.23 | Table 2, final model 'CRP' (RSE 50%); THETA(4) in Supplementary File B |
+| `etalcl` | log(1 + 0.299^2) | Table 2, final model IIV-CL 29.9% |
+| `expSd` | 0.461 | Table 2, final model residual variability; THETA(1) in Supplementary File B (`W = SQRT(THETA(1)**2)`, `$SIGMA 1 FIX`) |
+| `cl = exp(lcl + etalcl) * (CRP / 131)^e_crp_cl` | n/a | Supplementary File B `$PK`: `COV = (CRP/131)**THETA(4)`, `CL = TVCL * EXP(ETA(1))`; Supplementary File A Eq. 1 |
+| `d/dt(central) <- -kel * central` | n/a | Supplementary File B `ADVAN1 TRANS2`; Results 3.2 (one-compartment model) |
+| `Cc <- central / vc * 1000` | n/a | Supplementary File B `S1 = V/1000` (mg dose, ug/L concentration) |
+| `Cc ~ lnorm(expSd)` | n/a | Supplementary File B `$ERROR` `Y = IPRED + W*ERR(1)` with `IPRED = LOG(F)` |
+
+# Clearance against CRP (Figure 3)
+
+Figure 3 of the paper plots the individual post-hoc clearances against CRP.
+The packaged typical-value relationship is drawn below; the individual
+clearances in the figure scatter around 110-150 L/h at CRP below 10 mg/L and
+around 40-60 L/h above 100 mg/L.
+
+```{r figure-3}
+crp_cl <- tibble(CRP = seq(4, 400, by = 2)) |>
+  mutate(cl = 51.7 * (CRP / 131)^-0.23)
+
+ggplot(crp_cl, aes(CRP, cl)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 200)) +
+  labs(
+    x = "CRP (mg/L)", y = "Typical clearance (L/h)",
+    caption = "Typical-value counterpart of Figure 3 of Li 2022."
+  )
+```
+
+The paper describes the relationship as disappearing above about 100 mg/L.
+That is a reading of the post-hoc scatter: the fitted power function keeps
+decreasing, from 55.0 L/h at 100 mg/L to 41.3 L/h at 400 mg/L, a 25% change
+that is within the scatter of the individual estimates.
+
+# Typical-value simulations (Figure 5)
+
+Figure 5 shows deterministic simulations of 1 mg intravenous haloperidol every
+8 h up to 72 h (ten doses at 0, 8, ..., 72 h), followed to 168 h.
+
+```{r figure-5a}
+mod <- readModelDb("Li_2022_haloperidol")
+mod_typical <- mod |> rxode2::zeroRe()
+
+dose_times <- seq(0, 72, by = 8)
+obs_times <- seq(0, 168, by = 0.5)
+
+make_fixed_crp <- function(crp, id) {
+  dplyr::bind_rows(
+    tibble(id = id, time = dose_times, evid = 1L, amt = 1, cmt = "central"),
+    tibble(id = id, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(CRP = crp) |>
+    arrange(id, time, desc(evid))
+}
+
+crp_levels <- c(5, 20, 50, 100)
+ev5a <- dplyr::bind_rows(lapply(seq_along(crp_levels), function(i) {
+  make_fixed_crp(crp_levels[i], i)
+}))
+
+sim5a <- rxode2::rxSolve(
+  mod_typical,
+  events = ev5a, keep = "CRP",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  mutate(crp_label = factor(paste0("CRP = ", CRP, " mg/L"),
+    levels = paste0("CRP = ", crp_levels, " mg/L")
+  ))
+
+ggplot(sim5a, aes(time, Cc, colour = crp_label)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Haloperidol concentration (ug/L)", colour = NULL,
+    caption = "Replicates Figure 5a of Li 2022 (1 mg IV q8h to 72 h)."
+  )
+```
+
+A one-compartment bolus model has a closed form, so the solve can be checked
+against superposition of single-dose exponentials. Both sides use the same
+typical parameters, so the difference is integration error only.
+
+```{r figure-5a-closed-form}
+closed_form <- function(time, crp) {
+  cl <- 51.7 * (crp / 131)^-0.23
+  k <- cl / 1490
+  vapply(time, function(t) {
+    td <- t - dose_times[dose_times <= t]
+    sum(1 / 1490 * 1000 * exp(-k * td))
+  }, numeric(1))
+}
+sim5a <- sim5a |>
+  group_by(CRP) |>
+  mutate(Cc_closed = closed_form(time, CRP[1])) |>
+  ungroup()
+max_rel_err <- max(abs(sim5a$Cc / sim5a$Cc_closed - 1))
+max_rel_err
+stopifnot(max_rel_err < 1e-6)
+```
+
+The paper states that the concentration rises from about 1 ug/L to about
+2 ug/L when CRP rises from 5 to 100 mg/L. The table gives the simulated
+average concentration over the last dosing interval (64-72 h) and the steady
+state average dose rate / CL; their ratio between CRP = 100 and CRP = 5 mg/L
+is `(100/5)^0.23` = 1.99 at steady state.
+
+```{r figure-5a-table}
+cavg_6472 <- sim5a |>
+  filter(time >= 64, time <= 72) |>
+  group_by(CRP) |>
+  summarise(
+    cavg_64_72 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 8,
+    # The 72 h output row follows the 72 h dose; subtracting that dose's
+    # contribution (1 mg / 1490 L) gives the pre-dose trough.
+    trough_72 = Cc[time == 72][1] - 1 / 1490 * 1000,
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl = 51.7 * (CRP / 131)^-0.23,
+    css_avg = 1 / 8 / cl * 1000
+  )
+
+cavg_6472 |>
+  dplyr::rename(
+    "CRP (mg/L)" = CRP,
+    "Cavg 64-72 h (ug/L)" = cavg_64_72,
+    "Trough at 72 h (ug/L)" = trough_72,
+    "Typical CL (L/h)" = cl,
+    "Steady-state Cavg (ug/L)" = css_avg
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value exposure at the four CRP levels of Figure 5a.")
+
+ratio <- cavg_6472$css_avg[cavg_6472$CRP == 100] / cavg_6472$css_avg[cavg_6472$CRP == 5]
+stopifnot(abs(ratio - (100 / 5)^0.23) < 1e-8)
+```
+
+Read from Figure 5a, the curves oscillate between about 1.0 and 1.3 ug/L at
+CRP = 5 mg/L and between about 1.85 and 2.3 ug/L at CRP = 100 mg/L over the
+last dosing interval, so their mid-points (about 1.15 and 2.1 ug/L) match the
+simulated 64-72 h averages of
+`r round(cavg_6472$cavg_64_72[cavg_6472$CRP == 5], 2)` and
+`r round(cavg_6472$cavg_64_72[cavg_6472$CRP == 100], 2)` ug/L. The published
+curves are drawn through a coarse time grid, so their oscillation is narrower
+than the dense simulation's, whose pre-dose troughs are listed in the table.
+
+## Time-varying CRP (Figure 5b)
+
+Figure 5b changes CRP by 20 mg/L every 12 h, from 5 to 100 mg/L in one
+simulated patient and from 100 to 5 mg/L in the other. CRP is carried as a
+time-varying covariate on every record and changes as a step at each 12 h
+boundary.
+
+```{r figure-5b}
+crp_up <- function(t) pmin(5 + 20 * floor(t / 12), 100)
+crp_down <- function(t) pmax(100 - 20 * floor(t / 12), 5)
+
+make_varying_crp <- function(fun, id, label) {
+  dplyr::bind_rows(
+    tibble(id = id, time = dose_times, evid = 1L, amt = 1, cmt = "central"),
+    tibble(id = id, time = sort(unique(c(obs_times, seq(0, 168, by = 12)))), evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(CRP = fun(time), scenario = label) |>
+    arrange(id, time, desc(evid))
+}
+
+ev5b <- dplyr::bind_rows(
+  make_varying_crp(crp_up, 1L, "CRP from 5 to 100 mg/L"),
+  make_varying_crp(crp_down, 2L, "CRP from 100 to 5 mg/L")
+)
+
+sim5b <- rxode2::rxSolve(
+  mod_typical,
+  events = ev5b, keep = c("CRP", "scenario"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+ggplot(sim5b, aes(time, Cc, colour = scenario)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Haloperidol concentration (ug/L)", colour = NULL,
+    caption = "Replicates Figure 5b of Li 2022."
+  )
+
+c168 <- sim5b |>
+  filter(time == 168) |>
+  distinct(scenario, .keep_all = TRUE) |>
+  select(scenario, Cc)
+c168
+# Rising CRP slows clearance, so that patient ends with the higher
+# concentration (Figure 5b: about 0.08 ug/L vs near zero at 168 h).
+stopifnot(
+  c168$Cc[c168$scenario == "CRP from 5 to 100 mg/L"] >
+    c168$Cc[c168$scenario == "CRP from 100 to 5 mg/L"]
+)
+```
+
+# Virtual cohort and VPC (Figure 4)
+
+Figure 4 is a visual predictive check of the natural-log concentrations
+against time after dose. The original data are not public; the virtual cohort
+below receives 1 mg every 8 h for six days with a CRP fixed per patient, drawn
+from a log-normal distribution with median 131 mg/L truncated to the observed
+4.1-368 mg/L range. Concentrations are sampled across the dosing intervals of
+days 2-6, as in the study.
+
+```{r cohort}
+set.seed(2022)
+n_sub <- 200
+
+crp_draw <- exp(rnorm(n_sub * 3, log(131), 1))
+crp_draw <- crp_draw[crp_draw >= 4.1 & crp_draw <= 368][seq_len(n_sub)]
+
+cohort <- tibble(id = seq_len(n_sub), CRP = crp_draw)
+vpc_dose_times <- seq(0, 120, by = 8)
+vpc_obs_times <- sort(unique(c(
+  seq(24, 120, by = 24) - 0.05, # morning pre-dose samples, days 2-6
+  24 + c(0.5, 2.5, 4.5, 7) # day 2 profile
+)))
+
+ev_vpc <- dplyr::bind_rows(
+  tidyr::crossing(cohort, time = vpc_dose_times) |>
+    mutate(evid = 1L, amt = 1, cmt = "central"),
+  tidyr::crossing(cohort, time = vpc_obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r simulate-vpc}
+rxode2::rxSetSeed(2022)
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = "CRP") |>
+  as.data.frame() |>
+  mutate(
+    tad = time %% 8,
+    log_sim = log(sim)
+  )
+
+vpc_summary <- sim_vpc |>
+  mutate(tad_bin = cut(tad, c(0, 1.5, 3.5, 8.01), labels = c("0-1.5 h", "1.5-3.5 h", "3.5-8 h"))) |>
+  group_by(tad_bin) |>
+  summarise(
+    P05 = quantile(log_sim, 0.05),
+    P50 = quantile(log_sim, 0.50),
+    P95 = quantile(log_sim, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(vpc_summary, digits = 2, caption = "Simulated percentiles of ln(concentration, ug/L) by time-after-dose bin.")
+
+ggplot(sim_vpc, aes(tad, log_sim)) +
+  geom_point(alpha = 0.1, size = 0.6) +
+  stat_summary_bin(fun = median, geom = "line", bins = 8, colour = "red") +
+  labs(
+    x = "Time after dose (h)", y = "ln concentration (ug/L)",
+    caption = "Simulated counterpart of the Figure 4 VPC of Li 2022."
+  )
+```
+
+In Figure 4 the observed median runs at about 0.5-0.6 (1.6-1.8 ug/L), and the
+virtual cohort's median sits at the same level. The published 5th and 95th
+percentile bands centre near -0.4 to -0.7 and near 1.8, wider than the virtual
+cohort's, because the virtual cohort is not a reconstruction of the study
+design: the study gave individual doses of 0.5-2 mg (a four-fold range that
+widens the spread on its own), reduced doses as delirium resolved, had
+time-varying CRP, and spread its samples unevenly across days 2-6. Its central
+tendency is checked loosely:
+
+```{r vpc-check}
+# Structural check on the centre of the distribution: a mis-scaled volume,
+# dose or unit moves the median by a full log unit or more.
+stopifnot(abs(median(sim_vpc$log_sim) - 0.55) < 0.7)
+```
+
+# PKNCA validation
+
+The paper reports a typical half-life of about 22 h (range 12.3-29.73 h).
+The NCA below uses a single 1 mg bolus in 200 virtual patients from the same
+CRP distribution, followed for 240 h, and a single typical patient at the
+reference CRP of 131 mg/L.
+
+```{r pknca}
+nca_times <- c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 36, 48, 72, 96, 120, 144, 168, 192, 216, 240)
+
+ev_nca <- dplyr::bind_rows(
+  cohort |> mutate(time = 0, evid = 1L, amt = 1, cmt = "central"),
+  tidyr::crossing(cohort, time = nca_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  mutate(treatment = "1 mg IV bolus, cohort") |>
+  arrange(id, time, desc(evid))
+
+ev_nca_typ <- make_fixed_crp(131, n_sub + 1L) |>
+  filter(evid == 0 | time == 0) |>
+  filter(evid == 1 | time %in% nca_times) |>
+  mutate(treatment = "1 mg IV bolus, typical (CRP 131 mg/L)")
+
+rxode2::rxSetSeed(2023)
+sim_nca <- dplyr::bind_rows(
+  rxode2::rxSolve(mod |> rxode2::zeroRe(which = "sigma"),
+    events = ev_nca, keep = "treatment", rtol = 1e-10, atol = 1e-12
+  ) |> as.data.frame(),
+  rxode2::rxSolve(mod_typical,
+    events = ev_nca_typ, keep = "treatment", rtol = 1e-10, atol = 1e-12
+  ) |> as.data.frame()
+)
+
+# Fast-clearing subjects reach integrator-noise levels by 240 h. Assert the
+# undershoot is noise relative to the peak, floor it at zero, and drop the
+# numerically-zero tail so the half-life fit does not follow the noise.
+stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+conc_df <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment) |>
+  distinct(id, treatment, time, .keep_all = TRUE)
+
+dose_df <- dplyr::bind_rows(ev_nca, ev_nca_typ) |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  c0 = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "1 mg IV bolus, cohort", 22,
+  "1 mg IV bolus, typical (CRP 131 mg/L)", 22
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published half-life. * differs from the reference by more than 20%.")
+```
+
+The typical half-life is `log(2) * 1490 / 51.7` = 20.0 h at CRP = 131 mg/L,
+within 10% of the "around 22 h" the paper quotes for an average patient. The
+paper does not say how its 22 h and its 12.3-29.73 h range were derived; they
+are consistent with summaries of the individual post-hoc half-lives, and the
+5th-95th percentiles of the virtual cohort's half-lives (printed below) span a
+similar range.
+
+```{r half-life-check}
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life")
+hl_typ <- hl$PPORRES[hl$treatment == "1 mg IV bolus, typical (CRP 131 mg/L)"]
+stopifnot(abs(hl_typ / (log(2) * 1490 / 51.7) - 1) < 0.01)
+hl_cohort <- hl$PPORRES[hl$treatment == "1 mg IV bolus, cohort"]
+# Centre of the virtual cohort's half-lives against the published 22 h.
+stopifnot(abs(median(hl_cohort) / 22 - 1) < 0.25)
+quantile(hl_cohort, c(0.05, 0.5, 0.95))
+```
+
+# Assumptions and deviations
+
+- **CRP centring value.** The control stream (Supplementary File B) divides
+  CRP by 131 mg/L; the Results describe the divisor as the median, while the
+  admission median in Table 1 is 171 mg/L. The coded 131 mg/L is used, since
+  the published estimates were made with it, and is most likely the median
+  over all records of the time-varying CRP column.
+- **Missing CRP.** The control stream sets the CRP factor to 1 for records
+  with missing CRP (coded -99). The packaged model has no missing-value
+  branch; supply CRP = 131 mg/L for such records to reproduce it.
+- **IIV percentage.** Table 2 prints the IIV on CL as 29.9% without defining
+  the percentage. It is read as a coefficient of variation of a log-normal
+  eta, so omega^2 = log(1 + 0.299^2) = 0.0855. Read as 100 x omega it would
+  be 0.0894; the two readings differ by 4% at this magnitude, and the paper
+  gives nothing (confidence interval, prose variance) that separates them.
+- **Residual error.** The control stream fits log-transformed
+  concentrations with `Y = LOG(F) + THETA(1) * ERR(1)` and `$SIGMA 1 FIX`, so
+  the Table 2 residual variability of 0.461 is the residual standard
+  deviation on the log scale and enters as `lnorm(expSd)`.
+- **Covariates screened and not retained** (Results 3.2): age, sex, height,
+  weight, BMI, BSA, CYP3A4 and CYP2D6 phenotype, creatinine, albumin,
+  bilirubin, APACHE III, SOFA, ASAT, ALAT, interacting co-medication
+  (erythromycin, amiodarone, metoprolol, metoclopramide, voriconazole,
+  fluconazole), WBC and platelet count. The ones with a canonical column are
+  listed under `covariatesDataExcluded` in the model file.
+- **Figure 5b CRP trajectory.** The paper gives the rate of change
+  (20 mg/L per 12 h) but not its shape; CRP is changed in steps at every
+  12 h boundary, starting at time 0, and held at the end value once reached.
+- **VPC cohort.** Dosing is a uniform 1 mg every 8 h with CRP fixed per
+  patient; the study's individual doses, dose reductions and time-varying CRP
+  are not available, so the virtual VPC is a plausibility check, not a
+  reproduction of Figure 4.
+- No erratum or correction notice is linked to the article in Europe PMC as
+  of 2026-12-26.
