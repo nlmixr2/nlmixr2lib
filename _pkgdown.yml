@@ -4194,6 +4194,8 @@ navbar:
         href: articles/Kumpulainen_2010_flurbiprofen.html
       - text: "Flurbiprofen (Zhang 2018)"
         href: articles/Zhang_2018_flurbiprofen.html
+      - text: "Flurbiprofen pbpk (Verscheijden 2019)"
+        href: articles/Verscheijden_2019_brain_pbpk.html
       - text: "Flurbiprofen r (Yao 2025)"
         href: articles/Yao_2025_flurbiprofen.html
       - text: "Flurbiprofen s (Yao 2025)"
@@ -4786,6 +4788,8 @@ navbar:
         href: articles/Idkaidek_2011_ibuprofen.html
       - text: "Ibuprofen normalGravity (Idkaidek 2011)"
         href: articles/Idkaidek_2011_ibuprofen.html
+      - text: "Ibuprofen pbpk (Verscheijden 2019)"
+        href: articles/Verscheijden_2019_brain_pbpk.html
       - text: "Icatibant (Wang 2021)"
         href: articles/Wang_2021_icatibant.html
       - text: "Iclaprim (Lodise 2018)"
@@ -6330,6 +6334,8 @@ navbar:
         href: articles/Soeorg_2026_meropenem_colistin_polymyxinB.html
       - text: "Meropenem elf mouse (Fratoni 2025)"
         href: articles/Fratoni_2025_humanized_exposures_mouse.html
+      - text: "Meropenem pbpk (Verscheijden 2019)"
+        href: articles/Verscheijden_2019_brain_pbpk.html
       - text: "Meropenem pbpk (Yang 2024)"
         href: articles/Yang_2024_meropenem_pbpk.html
       - text: "Meropenem plasma mouse (Fratoni 2025)"
@@ -6954,6 +6960,8 @@ navbar:
         href: articles/Boucher_2016_landmark_mbma.html
       - text: "Naproxen mbma (Boucher 2018)"
         href: articles/Boucher_2018_naproxen_mbma.html
+      - text: "Naproxen pbpk (Verscheijden 2019)"
+        href: articles/Verscheijden_2019_brain_pbpk.html
       - text: "Naproxen rat (Li 2017)"
         href: articles/Li_2017_naproxen_rat.html
       - text: "Natalizumab (vandenBerg 2025)"
@@ -7652,6 +7660,8 @@ navbar:
         href: articles/Gasthuys_2023_paracetamol.html
       - text: "Paracetamol painrelief (Zhao 2025b)"
         href: articles/Zhao_2025b_paracetamol_painrelief.html
+      - text: "Paracetamol pbpk (Verscheijden 2019)"
+        href: articles/Verscheijden_2019_brain_pbpk.html
       - text: "ParathyroidHormone (Visscher 2025)"
         href: articles/Visscher_2025_parathyroidHormone.html
       - text: "Paritaprevir (Mensing 2017)"
@@ -14677,6 +14687,7 @@ articles:
   - articles/Verner_2015_pfas_birthweight
   - articles/Verrest_2023_miltefosine_paromomycin
   - articles/Verrest_2024_leishmania
+  - articles/Verscheijden_2019_brain_pbpk
   - articles/Verscheijden_2021_morphine
   - articles/Vet_2016_midazolam
   - articles/Vet_2020_salbutamol

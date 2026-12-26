@@ -1,0 +1,475 @@
+---
+title: "Paediatric brain PBPK across five drugs (Verscheijden 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paediatric brain PBPK across five drugs (Verscheijden 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Verscheijden_2019_paracetamol_pbpk")()$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1007117> (open access)
+* Deposited code: S1 File of the article, the complete `deSolve`
+  implementation of the paediatric paracetamol model.
+* Physiology: S1 Table (paediatric and adult columns). Drug-specific
+  parameters: S2 Table.
+
+Verscheijden et al. built a generic paediatric whole-body physiologically based
+pharmacokinetic (PBPK) model to predict cerebrospinal-fluid (CSF)
+concentrations of drugs that cross the blood-brain and blood-CSF barriers by
+passive diffusion. A four-compartment brain (brain blood, brain mass, cranial
+CSF, spinal CSF) is coupled to a 13-compartment whole body. The model was built
+on paracetamol (adults then children), validated with the NSAIDs ibuprofen,
+flurbiprofen and naproxen, and extended to meningitis / sepsis by empirically
+optimising the blood-brain barrier permeability of the antibiotic meropenem.
+
+Each drug is packaged as its own model file, all sharing the physiology
+backbone:
+
+```{r model-list}
+mods <- c(
+  "Verscheijden_2019_paracetamol_pbpk", "Verscheijden_2019_ibuprofen_pbpk",
+  "Verscheijden_2019_flurbiprofen_pbpk", "Verscheijden_2019_naproxen_pbpk",
+  "Verscheijden_2019_meropenem_pbpk"
+)
+data.frame(
+  model = mods,
+  compartments = vapply(mods, function(m) length(rxode2::rxModelVars(readModelDb(m))$state), integer(1))
+) |>
+  knitr::kable(caption = "The five packaged models.")
+```
+
+# Model structure
+
+```
+  (oral: depot) --ka--> gut
+ venous blood --> lung --> arterial blood --> 10 perfused tissues --> venous blood
+      |  CL (blood)                |
+      v                            +--> brain blood <--PSb--> brain mass
+  removed by clearance                    ^   PSc        PSe  |  bulk flow
+                                          +--> cranial CSF <--+
+                                                    ^ |
+                                         spinal CSF -+ +- sink flows to blood
+```
+
+* 17 amount states (`venous`, `arterial`, `lung`, `adipose`, `bone`, `heart`,
+  `kidney`, `muscle`, `skin`, `spleen`, `other`, `gut`, `liver`,
+  `brain_vascular`, `brain`, `brain_csf_sas_cranial`, `brain_csf_sas_spinal`),
+  plus a `depot` gut-lumen compartment for the oral drugs (ibuprofen,
+  naproxen).
+* IV doses go into `venous`; oral doses into `depot`. Clearance acts on the
+  venous blood concentration.
+* Tissue partitioning uses the monoprotic-acid Rodgers and Rowland equations
+  (paracetamol, ibuprofen, flurbiprofen, naproxen) or the ampholyte /
+  zwitterion equations (meropenem).
+* Outputs: `Cc` (plasma), `Ccsf` (cranial CSF), `Ccsf_spinal` (spinal CSF, the
+  lumbar-puncture compartment the paper validates against) and `Cbrain` (brain
+  mass).
+
+# Population
+
+The paper fits no parameter to individual data (except the empirically
+optimised meningitis permeability of meropenem). Physiology comes from the
+Simcyp simulator and literature; drug inputs from literature (Table 3 lists the
+nine validation studies). 1000 virtual individuals were simulated per scenario,
+matched to each study's age range, dose and sex ratio.
+
+```{r population}
+str(readModelDb("Verscheijden_2019_paracetamol_pbpk")()$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Brain ODEs (Cbb, Cbm, Cccsf, Cscsf) | equations | Methods Eqs 2-5 |
+| Whole-body ODEs | equations | S1 File lines 76-94 |
+| Paediatric / adult organ volumes, flows, haematocrit, tissue composition | equations | S1 Table; S1 File lines 185-562 |
+| Monoprotic-acid Rodgers and Rowland Kp | equations | S1 File lines 455-472 |
+| Ampholyte (zwitterion) Kp, meropenem | equations | Verscheijden 2021 S1 File (same framework) |
+| CSF production: adult / 3m-18y / <3m | 0.021 / 0.024 / (4.007 log10(age_d) + 7.088)/1000 L/h | S1 Table |
+| Bulk / spinal-sink / outflow fractions | 0.25 / 0.38 / 0.9 | S1 Table |
+| Ketamine CSF-production doubling | x2 | S1 Table note; Methods assumption 6 |
+| Paracetamol: CL, logP, pKa, EP, fu pl/bm, PSb | 22.8 / 17.6*(WT/70)^(...), 0.46, 9.38, 1.2, 0.855 / 0.747, 1.875 | S2 Table |
+| Ibuprofen: CL, Ka, logP, pKa, fu pl/bm, PSb | 0.0738*0.965*WT, 1.08, 3.97, 4.91, 0.0082 / 0.312, 0.0947*Vbrain*1.04*1000 | S2 Table |
+| Flurbiprofen: CL, logP, pKa, fu pl/bm, PSb, Kp scalar | 0.96*(WT/70)^0.5, 4.16, 4.42, 0.005 / 0.257, 0.0567*Vbrain*1.04*1000, 0.33 | S2 Table; Results |
+| Naproxen: CL, Ka, logP, pKa, fu pl/bm, PSb | 0.62*(WT/70), 1.1, 3.18, 4.15, 0.01 / 0.497, 26.4*Vbrain/(1.36/1.04) | S2 Table |
+| Meropenem: CL adult/ped, logP, pKa, EP, fu pl/bm, PSb | 22.2 / 16.7*(WT/70), -0.6, 3.47 & 9.39, 0.3, 0.79 / 0.999, 0.003 | S2 Table |
+| PSc / PSe (all drugs) | 0.5 x PSb / 300 L/h | S2 Table |
+| IIV (SD of log-normal draws) | CL: 0.354 (para), 0.09 (ibu), 0.28 (flu), 0.49 (nap), 0.224/0.255 (mero); Ka 0.30 (ibu) / 0.77 (nap); meropenem PSb, PSc 1.5 each | S2 Table |
+| AUC o/p validation ratios (Table 1) | plasma 0.92-1.09, CSF 0.64-1.23 (1.41-1.73 for infant meropenem) | Table 1 |
+
+# Virtual cohorts
+
+Paediatric height and weight are generated with the sex-specific
+age-to-height and height-to-weight equations of the deposited code (S1 File
+lines 14-39), including their log-normal variability. The deposited code has no
+adult generator, so adult height and weight are drawn from normal / log-normal
+distributions with typical European values (see Assumptions). Each arm has 60
+subjects (50% female). All paediatric NSAID / paracetamol validation cohorts
+were spinal-anaesthesia surgery patients on ketamine, so their CSF production is
+doubled (`CONMED_KETAMINE = 1`); the meropenem cohorts were not.
+
+```{r cohort-functions}
+paed_height <- function(age, female) {
+  male_h <- 0.0000176179 * age^7 - 0.00119874 * age^6 + 0.0323848 * age^5 -
+    0.444112 * age^4 + 3.2946 * age^3 - 13.2191 * age^2 + 33.75 * age + 52.62152
+  fem_h <- -0.00000151027 * age^8 + 0.000121261 * age^7 - 0.0040023 * age^6 +
+    0.070179 * age^5 - 0.708233 * age^4 + 4.1872 * age^3 - 14.3393 * age^2 +
+    33.84778 * age + 51.535477
+  ifelse(female == 1, fem_h * exp(rnorm(length(age), 0, 0.052)), male_h * exp(rnorm(length(age), 0, 0.057)))
+}
+
+paed_weight <- function(age, height, female) {
+  male_w <- 7.826 * (1 - exp(age * -1.2)) + exp(height * 0.0209 + 0.023 * age)
+  fem_w <- 5.454 * (1 - exp(age * -1.57)) + exp(height * 0.0224 + 0.019 * age)
+  ifelse(female == 1, fem_w * exp(rnorm(length(age), 0, 0.10)), male_w * exp(rnorm(length(age), 0, 0.15)))
+}
+
+# Neonatal weight (< 3 months) from the near-birth male height polynomial.
+neo_wh <- function(age) {
+  ht <- 52.62152 + 33.75 * age
+  wt <- 7.826 * (1 - exp(age * -1.2)) + exp(ht * 0.0209 + 0.023 * age)
+  list(ht = ht, wt = wt)
+}
+
+make_cohort <- function(n, age_lo, age_hi, arm, ketamine, id0 = 0) {
+  female <- rep(c(0, 1), length.out = n)
+  age <- runif(n, age_lo, age_hi)
+  if (age_lo >= 18) {
+    ht <- ifelse(female == 1, rnorm(n, 165, 7), rnorm(n, 178, 7))
+    wt <- ifelse(female == 1, 66, 80) * exp(rnorm(n, 0, 0.15))
+  } else if (age_hi < 0.25) {
+    wh <- neo_wh(age)
+    ht <- wh$ht
+    wt <- wh$wt
+  } else {
+    ht <- paed_height(age, female)
+    wt <- paed_weight(age, ht, female)
+  }
+  data.frame(id = id0 + seq_len(n), arm = arm, AGE = age, WT = wt, HT = ht,
+             SEXF = female, CONMED_KETAMINE = ketamine)
+}
+
+cov_cols <- c("AGE", "WT", "HT", "SEXF", "CONMED_KETAMINE")
+
+# Dosing + observation records. cmt = "venous" (IV) or "depot" (oral); dur > 0
+# gives a constant-rate infusion. ii / addl add multiple doses.
+make_events <- function(cohort, dose_mg, dur, obs_times, cmt = "venous", ii = 0, addl = 0) {
+  dose <- cohort |>
+    mutate(time = 0, amt = dose_mg, rate = if (dur > 0) dose_mg / dur else 0,
+           evid = 1L, cmt = cmt, ii = ii, addl = addl)
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "venous", ii = 0, addl = 0)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+# Solve a cohort against a model, returning long median / 90% bands.
+simulate_arm <- function(model_name, events, outputs) {
+  mod <- readModelDb(model_name)
+  sim <- rxode2::rxSolve(mod, events, keep = c("arm", cov_cols), returnType = "data.frame")
+  sim |>
+    select(id, time, arm, all_of(outputs)) |>
+    pivot_longer(all_of(outputs), names_to = "output", values_to = "conc") |>
+    group_by(arm, output, time) |>
+    summarise(median = median(conc, na.rm = TRUE), lo = quantile(conc, 0.05, na.rm = TRUE),
+              hi = quantile(conc, 0.95, na.rm = TRUE), .groups = "drop")
+}
+
+plot_band <- function(d, title, ylab = "Concentration (mg/L)") {
+  ggplot(d, aes(time, median)) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+    geom_line() +
+    facet_wrap(~panel, scales = "free_y") +
+    labs(x = "Time (h)", y = ylab, title = title,
+         caption = "Line: median; band: 90% interval of the virtual cohort.")
+}
+```
+
+```{r cohorts}
+rxode2::rxSetSeed(20190611)
+set.seed(20190611)
+n_arm <- 60
+```
+
+# Replicate published figures
+
+## Figure 1 -- paracetamol, adults and children
+
+Single IV paracetamol: 1000 mg in adults, 15 mg/kg in children (3 months to
+13 years), simulated as a 10-minute infusion (deposited `tend = 0.1667`).
+
+```{r fig1, fig.height = 5}
+obs_6 <- sort(unique(c(seq(0, 0.5, 0.05), seq(0.5, 6, 0.2))))
+inf10 <- 10 / 60
+
+coh_para_adult <- make_cohort(n_arm, 19, 44, "Adults 1000 mg", ketamine = 0)
+coh_para_ped <- make_cohort(n_arm, 0.25, 13, "Children 15 mg/kg", ketamine = 1, id0 = 1000)
+
+ev_para <- bind_rows(
+  make_events(coh_para_adult, 1000, inf10, obs_6),
+  make_events(coh_para_ped, 15 * coh_para_ped$WT, inf10, obs_6)
+)
+para <- simulate_arm("Verscheijden_2019_paracetamol_pbpk", ev_para,
+                     c("Cc", "Ccsf_spinal"))
+
+out_labels <- c(Cc = "Plasma", Ccsf_spinal = "Spinal CSF")
+para |>
+  filter(time > 0) |>
+  mutate(panel = paste(out_labels[output], "|", arm)) |>
+  plot_band("Paracetamol")
+```
+
+Replicates Figure 1 of Verscheijden 2019 (adult plasma / CSF panels A-B and
+paediatric panels C-D). Lumbar-puncture CSF is compared with the spinal
+compartment.
+
+The paper states that an equivalent 15 mg/kg dose gives a CSF AUC0-6h about
+34% higher in children than in adults, a developmental effect that simple
+mg/kg scaling does not capture. The comparison is the absolute CSF AUC0-6h of a
+child and an adult each given 15 mg/kg. A single typical 4-year-old reproduces
+the direction (children higher); the exact 34% is a population median over
+3 months to 13 years, which depends on the age mix.
+
+```{r auc34}
+typ_adult <- data.frame(id = 1, arm = "adult", AGE = 40, WT = 70, HT = 176,
+                        SEXF = 0, CONMED_KETAMINE = 1)
+typ_child <- data.frame(id = 1, arm = "child", AGE = 4, WT = 16.5, HT = 103,
+                        SEXF = 0, CONMED_KETAMINE = 1)
+mod_para <- rxode2::zeroRe(readModelDb("Verscheijden_2019_paracetamol_pbpk"))
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+csf_auc <- function(cohort) {
+  s <- rxode2::rxSolve(mod_para, make_events(cohort, 15 * cohort$WT, inf10, seq(0, 6, 0.02)),
+                       returnType = "data.frame")
+  trap(s$time, s$Ccsf_spinal) # absolute CSF AUC0-6h at 15 mg/kg
+}
+ratio_csf <- csf_auc(typ_child) / csf_auc(typ_adult)
+sprintf("Child / adult absolute CSF AUC0-6h at 15 mg/kg = %.2f (paper: ~1.34)", ratio_csf)
+stopifnot(ratio_csf > 1, ratio_csf < 2)
+```
+
+## Figure 2 -- CSF-production sensitivity
+
+Doubling or halving the CSF production rate moves the paracetamol CSF profile
+markedly but leaves plasma almost unchanged (Results: plasma AUC, Cmax, Tmax
+change < 1%). The CSF-production multiplier is the `CONMED_KETAMINE` covariate
+(1 doubles it); here we scan it directly on the typical child.
+
+```{r fig2}
+scan_csf <- function(mult) {
+  m <- mod_para
+  cohort <- transform(typ_child, CONMED_KETAMINE = mult - 1) # factor = 1 + CONMED_KETAMINE
+  s <- rxode2::rxSolve(m, make_events(cohort, 15 * cohort$WT, inf10, seq(0, 6, 0.1)),
+                       returnType = "data.frame")
+  data.frame(time = s$time, plasma = s$Cc, csf = s$Ccsf_spinal, mult = paste0(mult, "x"))
+}
+scan <- bind_rows(lapply(c(0.5, 1, 2), scan_csf))
+ggplot(filter(scan, time > 0), aes(time, csf, colour = mult)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Spinal CSF paracetamol (mg/L)", colour = "CSF production",
+       title = "CSF production sensitivity (typical child, 15 mg/kg)")
+
+plasma_spread <- scan |>
+  group_by(time) |>
+  summarise(rng = (max(plasma) - min(plasma)) / median(plasma), .groups = "drop")
+sprintf("Max relative plasma spread across 0.5-2x CSF production = %.3f", max(plasma_spread$rng, na.rm = TRUE))
+stopifnot(max(plasma_spread$rng, na.rm = TRUE) < 0.02)
+```
+
+## Figure 3 -- ibuprofen, flurbiprofen, naproxen
+
+```{r fig3, fig.height = 6}
+obs_12 <- sort(unique(c(seq(0, 1, 0.1), seq(1, 12, 0.3))))
+
+coh_ibu_oral <- make_cohort(n_arm, 0.42, 15, "Ibuprofen oral 10 mg/kg", ketamine = 0)
+coh_ibu_iv <- make_cohort(n_arm, 0.25, 12, "Ibuprofen IV 10 mg/kg", ketamine = 1, id0 = 1000)
+ev_ibu <- bind_rows(
+  make_events(coh_ibu_oral, 10 * coh_ibu_oral$WT, 0, obs_12, cmt = "depot"),
+  make_events(coh_ibu_iv, 10 * coh_ibu_iv$WT, inf10, obs_12)
+)
+ibu <- simulate_arm("Verscheijden_2019_ibuprofen_pbpk", ev_ibu, c("Cc", "Ccsf_spinal"))
+
+coh_flu <- make_cohort(n_arm, 0.25, 13, "Flurbiprofen IV 0.9 mg/kg", ketamine = 1)
+ev_flu <- make_events(coh_flu, 0.9 * coh_flu$WT, inf10, obs_12)
+flu <- simulate_arm("Verscheijden_2019_flurbiprofen_pbpk", ev_flu, c("Cc", "Ccsf_spinal"))
+
+coh_nap <- make_cohort(n_arm, 0.25, 12, "Naproxen oral 10 mg/kg", ketamine = 1)
+ev_nap <- make_events(coh_nap, 10 * coh_nap$WT, 0, seq(0, 24, 0.5), cmt = "depot")
+nap <- simulate_arm("Verscheijden_2019_naproxen_pbpk", ev_nap, c("Cc", "Ccsf_spinal"))
+
+bind_rows(ibu, flu, nap) |>
+  filter(time > 0, output == "Cc") |>
+  mutate(panel = arm) |>
+  plot_band("NSAID plasma concentrations", ylab = "Plasma (mg/L)")
+
+bind_rows(ibu, flu, nap) |>
+  filter(time > 0, output == "Ccsf_spinal") |>
+  mutate(panel = arm) |>
+  plot_band("NSAID spinal CSF concentrations", ylab = "Spinal CSF (mg/L)")
+```
+
+Replicates Figure 3 of Verscheijden 2019. The NSAIDs are highly protein-bound,
+so CSF concentrations are one to three orders of magnitude below plasma.
+
+## Figures 4-5 -- meropenem in meningitis / sepsis
+
+Adults receive 1500 mg every 8 h (meningitis); neonates / young infants (< 3
+months) receive 20 mg/kg (sepsis) or 40 mg/kg (meningitis) every 8 h, each as a
+30-minute infusion. Both barrier permeabilities carry a 150% CV, so the CSF
+band is wide, as in the paper.
+
+```{r fig45, fig.height = 5}
+obs_mero <- sort(unique(c(seq(0, 1, 0.25), seq(1, 40, 0.5))))
+inf30 <- 0.5
+
+coh_mero_ad <- make_cohort(n_arm, 18, 77, "Adults 1500 mg q8h (meningitis)", ketamine = 0)
+coh_mero_sep <- make_cohort(n_arm, 0.003, 0.25, "Infants 20 mg/kg q8h (sepsis)", ketamine = 0, id0 = 1000)
+coh_mero_men <- make_cohort(n_arm, 0.003, 0.25, "Infants 40 mg/kg q8h (meningitis)", ketamine = 0, id0 = 2000)
+
+ev_mero <- bind_rows(
+  make_events(coh_mero_ad, 1500, inf30, obs_mero, ii = 8, addl = 4),
+  make_events(coh_mero_sep, 20 * coh_mero_sep$WT, inf30, obs_mero, ii = 8, addl = 4),
+  make_events(coh_mero_men, 40 * coh_mero_men$WT, inf30, obs_mero, ii = 8, addl = 4)
+)
+mero <- simulate_arm("Verscheijden_2019_meropenem_pbpk", ev_mero, c("Cc", "Ccsf_spinal"))
+
+mero |>
+  filter(time > 0, output == "Cc") |>
+  mutate(panel = arm) |>
+  plot_band("Meropenem plasma", ylab = "Plasma (mg/L)")
+
+mero |>
+  filter(time > 0, output == "Ccsf_spinal") |>
+  mutate(panel = arm) |>
+  plot_band("Meropenem spinal CSF", ylab = "Spinal CSF (mg/L)")
+```
+
+Replicates Figures 4 (adult) and 5 (paediatric) of Verscheijden 2019. The
+Discussion notes that the upper bound of the adult CSF 90% interval was around
+5 mg/L; the simulated band reaches a similar magnitude.
+
+```{r mero-upper}
+adult_csf_upper <- mero |>
+  filter(arm == "Adults 1500 mg q8h (meningitis)", output == "Ccsf_spinal", time >= 24) |>
+  summarise(hi = max(hi)) |>
+  pull(hi)
+sprintf("Adult CSF 95th-percentile peak after 24 h = %.1f mg/L (paper: ~5)", adult_csf_upper)
+stopifnot(adult_csf_upper > 2, adult_csf_upper < 9)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated plasma profiles. The paper reports
+only AUC observed/predicted ratios (Table 1), not absolute NCA parameters, so
+the table below reports the simulated single-dose metrics and confirms the dose,
+clearance and unit chain are consistent (the plasma clearance from NCA matches
+the model's blood clearance times the blood:plasma ratio, both drawn per
+subject).
+
+```{r pknca}
+nca_arm <- function(sim_df, dose_df) {
+  conc_df <- sim_df |> transmute(id, arm, time, conc = Cc) |> filter(!is.na(conc))
+  o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ time | arm + id)
+  o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                          aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE)
+  as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+}
+
+# Paracetamol single-dose arms give clean terminal phases for NCA.
+sim_para <- rxode2::rxSolve(readModelDb("Verscheijden_2019_paracetamol_pbpk"), ev_para,
+                            keep = "arm", returnType = "data.frame") |>
+  select(id, time, arm, Cc, cl, bp)
+dose_para <- ev_para[ev_para$evid == 1, c("id", "arm", "time", "amt")]
+nca_para <- nca_arm(sim_para, dose_para)
+
+nca_para |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(value = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  rename(Arm = arm, `Cmax (mg/L)` = cmax, `Tmax (h)` = tmax,
+         `AUC0-inf (h*mg/L)` = aucinf.obs, `t1/2 (h)` = half.life) |>
+  knitr::kable(caption = "Median paracetamol plasma NCA parameters.")
+
+cl_model <- sim_para |> distinct(id, cl, bp) |> transmute(id, cl_plasma = cl * bp)
+cl_chk <- nca_para |>
+  filter(PPTESTCD == "cl.obs") |>
+  select(id, cl_nca = PPORRES) |>
+  inner_join(cl_model, by = "id") |>
+  mutate(ratio = cl_nca / cl_plasma)
+summary(cl_chk$ratio)
+stopifnot(abs(median(cl_chk$ratio) - 1) < 0.05, quantile(abs(cl_chk$ratio - 1), 0.9) < 0.1)
+```
+
+The NCA plasma clearance reproduces the model's blood clearance times the
+blood:plasma ratio, confirming the dose / clearance / unit chain.
+
+# Assumptions and deviations
+
+* **Shared physiology.** All five models use the same age-, sex-, weight- and
+  height-dependent organ volumes, flows, haematocrit, albumin and tissue
+  composition from S1 Table and the deposited paracetamol code. Adult equations
+  apply from 18 y; the paracetamol and meropenem models also run for adults,
+  the NSAIDs are validated only in children.
+* **Olive oil:water partitioning.** For the four drugs where S2 Table does not
+  print Povo, it is computed from the Poulin-Theil relation
+  `10^(1.115*logP - 1.35)`, which reproduces the Simcyp paracetamol value
+  (0.1455) to four significant figures.
+* **Rest-of-body Kp.** S2 Table does not print `Kprest` for ibuprofen,
+  flurbiprofen, naproxen or meropenem. Paracetamol uses the deposited 0.7.
+  Ibuprofen, naproxen and meropenem use the mean of the ten tissue Kp values;
+  flurbiprofen uses `0.7 x 0.33 = 0.231` (the paracetamol value scaled by the
+  flurbiprofen Kp scalar). These choices reproduce the Figure 3-5 plasma and
+  CSF medians; they are flagged for author confirmation.
+* **Flurbiprofen Kp scalar.** Every tissue Kp is multiplied by 0.33, as the
+  Results describe, to correct an over-predicted volume of distribution.
+* **S2 Table typographical corrections.** Two drug-specific entries disagree
+  with the text, the `PSc = 1/2*PSb` note and the figures, and are corrected
+  here: the naproxen PSc (printed `0.5*26.4*Vbrain*(1.36/1.04)`, read as
+  `.../(1.36/1.04)`) and the meropenem paediatric PSb (printed
+  `0.5*Vbrain/(1.36/1.04)*0.003`, the spurious `0.5*` dropped). Both are flagged
+  for author confirmation.
+* **Between-subject variability.** S2 Table labels the CL / Ka / PS variability
+  values "variance", but the deposited code passes them to `rnorm` as the
+  log-normal SD (S1 File line 577). They are therefore encoded as
+  `omega = SD^2`. Meropenem's clearance SD differs by age (0.224 adult, 0.255
+  paediatric); the single eta is rescaled by age. The two meropenem barrier
+  permeabilities each carry an independent 150% CV.
+* **Clearance reference matrix.** S2 Table clearances are plasma clearances; the
+  model divides by the individual blood:plasma ratio to obtain the blood
+  clearance the venous-blood ODE requires (S1 File line 576).
+* **Ketamine / CSF production.** CSF production is doubled for the ketamine
+  spinal-anaesthesia cohorts (`CONMED_KETAMINE = 1`), matching the deposited
+  code's 0.048 L/h (= 2 x 0.024). The meropenem cohorts did not receive
+  ketamine.
+* **Neonatal CSF production.** Below 3 months the production rate follows
+  `(4.007*log10(age_in_days) + 7.088)/1000` L/h, which averages about 10 mL/h
+  over 1-90 days.
+* **Dose administration.** Single IV doses are 10-minute infusions (paracetamol,
+  NSAIDs, deposited `tend = 0.1667`) or 30-minute infusions (meropenem; the
+  source studies did not report the infusion length). Oral doses enter the
+  gut-lumen depot and are absorbed first-order; the fraction absorbed is carried
+  in clearance, as in the deposited code, so no bioavailability is applied.
+* **Adult virtual demographics.** The deposited code has no adult height / weight
+  generator; adults here have height N(178, 7) cm (men) / N(165, 7) cm (women)
+  and log-normal weight (medians 80 / 66 kg, 15% CV). Every arm is 50% female.
+* **Cohort size.** The paper simulated 1000 individuals per scenario; this
+  vignette uses 60 per arm.
+* **Observed data.** The observed verification points of Figures 1, 3, 4 and 5
+  were not digitised; the published AUC observed/predicted ratios (Table 1,
+  plasma 0.92-1.09, CSF 0.64-1.23) are the paper's validation outcome.
+* **Residual error.** None was reported. `propSd` is fixed to 0.
+```
