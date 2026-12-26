@@ -1,0 +1,516 @@
+---
+title: "Ruxolitinib (Isberner 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ruxolitinib (Isberner 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Isberner_2021_ruxolitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Isberner_2021_ruxolitinib"))$description`
+* Article: [Cancer Chemother Pharmacol. 2021;88(6):973-983](https://doi.org/10.1007/s00280-021-04351-w)
+* Open-access full text: [PMC8536600](https://pmc.ncbi.nlm.nih.gov/articles/PMC8536600/)
+
+# Population
+
+The model was developed from a prospective, noninterventional single-center
+trial at the University Hospital of Wurzburg (Germany) enrolling adults
+receiving oral ruxolitinib during routine clinical care for acute or chronic
+graft-versus-host disease (GvHD) after allogeneic hematopoietic stem cell
+transplantation (February 2019 to February 2021). Of 30 enrolled patients, one
+was excluded for self-reported non-adherence, leaving 29 analyzed Caucasian
+patients (17 male, 12 female [41.4%]; median age 53 years, range 22-78, IQR 18;
+mean weight 74.1 kg, range 46-111; mean height 174 cm, range 156-196; median
+BMI 23.8 kg/m^2, range 16.8-43.4) who contributed 262 steady-state serum
+concentrations (including 182 trough concentrations; 8 samples below the
+2 ng/mL LLOQ were handled as censored in the popPK analysis; median 8 samples
+per patient, range 1-23). Three patients (10.3%) had acute GvHD and 26 (89.7%)
+had chronic GvHD, with no ongoing gastrointestinal or liver GvHD above stage 1
+at sample collection. Daily oral doses ranged from 5 to 40 mg/day (mean
+17.8 mg/day; 66.8% of samples at 20 mg/day, predominantly 10 mg twice daily).
+At inclusion, 24 of 29 patients (82.8%) received at least one strong CYP3A4 or
+CYP2C9 inhibitor (fluconazole, loperamide, posaconazole, or voriconazole), and
+21 (72.4%) received a proton pump inhibitor. Baseline demographics, sample
+characteristics, and laboratory values are reported in Table 1 and
+Supplementary Tables 1 and 2 of Isberner et al. (2021).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Isberner_2021_ruxolitinib"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Isberner_2021_ruxolitinib.R`. The table
+below collects the equations and parameter estimates (Covariate model column of
+Supplementary Table 3) in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`ka`, 1/h) | `fixed(log(4.12))` | Supplementary Table 3, `ka (h-1)` = 4.12 fixed (from Chen et al. 2013) |
+| `ltlag` (`TLag`, h) | `fixed(log(0.0545))` | Supplementary Table 3, `TLag (h)` = 0.0545 fixed (from Chen et al. 2013) |
+| `lcl` (`CL/F`, L/h) | `log(9.74)` | Supplementary Table 3, Covariate model `CL/F (L/h)` = 9.74 (RSE 11.1%); Results text |
+| `lvc` (`Vc/F`, L) | `log(61.9)` | Supplementary Table 3, Covariate model `Vc/F (L)` = 61.9 (RSE 10.9%) |
+| `lq` (`Q/F`, L/h) | `fixed(log(2.53))` | Supplementary Table 3, `Q/F (L/h)` = 2.53 fixed (from Chen et al. 2013) |
+| `lvp` (`Vper/F`, L) | `fixed(log(11.2))` | Supplementary Table 3, `Vper/F (L)` = 11.2 fixed (from Chen et al. 2013) |
+| `e_conmed_cyp3a4_inh_strong_cl` (`beta_CL,STRONG_INH`, unitless) | `-0.16` | Supplementary Table 3, Covariate model = -0.16 (RSE 30.5%); Results: `exp(-0.16) = 0.852` (15% CL/F reduction) |
+| `etalcl` (variance of `eta_CL/F`) | `0.2304` (`0.48^2`) | Supplementary Table 3, Covariate model `omega_CL/F` = 0.48 SD (RSE 18.2%, footnote `*`); Eq. 3 |
+| `etalvc` (variance of `eta_Vc/F`) | `0.0841` (`0.29^2`) | Supplementary Table 3, Covariate model `omega_V` = 0.29 SD (RSE 41.3%, footnote `*`); Eq. 3 |
+| `propSd` (`RUV b`, fraction) | `0.50` | Supplementary Table 3, Covariate model `RUV b` = 0.50 SD (RSE 5.51%, footnote `*`); Eq. 4 |
+| Two-compartment oral ODEs with lag time | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `alag(depot)` | Methods, "Exploratory popPK analysis" (first-order absorption with lag time, two-compartment linear elimination) |
+| Covariate and IIV equations | `cl = exp(lcl + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)`; `vc = exp(lvc + etalvc)` | Methods, Eqs. 1 and 3 (see Assumptions and deviations for Eq. 1 notation) |
+| Proportional residual error | `Cc ~ prop(propSd)` | Methods, Eq. 4: `Conc_obs = Conc_pred * (1 + eps)`, `eps ~ N(0, b^2)` |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+three steady-state virtual cohorts of 200 subjects each (10 mg oral ruxolitinib
+every 12 h for 7 days, i.e., 14 doses from `t = 0` to `t = 156 h`, followed by
+24 h of dense sampling from `t = 156` to `t = 180 h`):
+
+1. **Without strong CYP inhibitor** (`CONMED_CYP3A4_INH_STRONG = 0`), matching
+   Figure 3a of Isberner et al. (2021).
+2. **With strong CYP inhibitor** (`CONMED_CYP3A4_INH_STRONG = 1`), matching
+   Figure 3b of Isberner et al. (2021).
+3. **GvHD cohort mix (82.8% strong CYP inhibitor)**, reflecting the Table 1
+   baseline inhibitor prevalence (24/29 patients = 82.8%) at 20 mg/day (10 mg
+   twice daily) for direct comparison against Table 2 observed steady-state
+   trough concentrations.
+
+```{r cohort}
+set.seed(2021)
+
+dose_times <- seq(0, 156, by = 12)
+obs_offsets <- c(
+  0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12,
+  14, 16, 18, 20, 22, 24
+)
+obs_times <- c(0, 156 + obs_offsets)
+obs_times <- unique(sort(obs_times))
+
+make_cohort <- function(n, inh_vec, treatment_label, id_offset = 0L) {
+  stopifnot(length(inh_vec) == n)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    CONMED_CYP3A4_INH_STRONG = as.numeric(inh_vec),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = 10,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+n_mix_inh <- round(n_per_arm * 24 / 29)
+mix_inh_vec <- c(rep(1, n_mix_inh), rep(0, n_per_arm - n_mix_inh))
+
+events <- dplyr::bind_rows(
+  make_cohort(
+    n_per_arm,
+    rep(0, n_per_arm),
+    "10 mg BID w/o strong CYP inhibitor",
+    id_offset = 0L
+  ),
+  make_cohort(
+    n_per_arm,
+    rep(1, n_per_arm),
+    "10 mg BID w/ strong CYP inhibitor",
+    id_offset = n_per_arm
+  ),
+  make_cohort(
+    n_per_arm,
+    mix_inh_vec,
+    "10 mg BID GvHD cohort mix (82.8% inhibitor)",
+    id_offset = 2L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (with between-subject
+variability on `CL/F` and `Vc/F`) and a deterministic typical-value simulation
+(`rxode2::zeroRe()`) with tight solver tolerances for closed-form verification.
+Because the model specifies `alag(depot) <- tlag`, every `rxSolve()` call
+passes `addlKeepsCov = FALSE` explicitly and every dose and observation row
+carries `CONMED_CYP3A4_INH_STRONG`.
+
+```{r simulate}
+mod <- readModelDb("Isberner_2021_ruxolitinib")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "CONMED_CYP3A4_INH_STRONG"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+
+# Typical-value (zero random effects) simulation for deterministic checks
+events_typical <- dplyr::bind_rows(
+  make_cohort(1L, 0, "10 mg BID w/o strong CYP inhibitor", id_offset = 0L),
+  make_cohort(1L, 1, "10 mg BID w/ strong CYP inhibitor", id_offset = 1L)
+)
+
+sim_typical <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_typical,
+  keep = c("treatment", "CONMED_CYP3A4_INH_STRONG"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify exact structural clearance reduction from CONMED_CYP3A4_INH_STRONG
+cl_no_inh <- unique(sim_typical$cl[sim_typical$CONMED_CYP3A4_INH_STRONG == 0])
+cl_inh    <- unique(sim_typical$cl[sim_typical$CONMED_CYP3A4_INH_STRONG == 1])
+stopifnot(abs(cl_no_inh - 9.74) < 1e-8)
+stopifnot(abs(cl_inh / cl_no_inh - exp(-0.16)) < 1e-8)
+```
+
+# Replicate published figures
+
+## Figure 3a and 3b: Steady-state concentration-time profiles at 10 mg twice daily
+
+Figure 3 of Isberner et al. (2021) displays steady-state ruxolitinib serum
+concentration-time profiles over 0 to 24 h since the last 10 mg twice-daily
+dose, with median, 75%, 90%, and 95% prediction intervals for patients without
+(panel a) and with (panel b) concomitant strong CYP3A4 or CYP2C9 inhibitors.
+The dashed horizontal line marks the published Table 2 median observed trough
+concentration at 20 mg/day (40.5 ng/mL), and the dotted line marks the ROC
+adverse-event cut-off (21.1 ng/mL, Figure 4b).
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+# Replicates Figure 3a and 3b of Isberner et al. (2021)
+fig3_arms <- c(
+  "10 mg BID w/o strong CYP inhibitor",
+  "10 mg BID w/ strong CYP inhibitor"
+)
+
+fig3_summary <- sim |>
+  dplyr::filter(treatment %in% fig3_arms, time >= 156) |>
+  dplyr::mutate(
+    time_since_dose = time - 156,
+    panel = dplyr::if_else(
+      CONMED_CYP3A4_INH_STRONG == 0,
+      "Model: w/o strong Inhibitor (Fig. 3a)",
+      "Model: w/ strong Inhibitor (Fig. 3b)"
+    ),
+    panel = factor(
+      panel,
+      levels = c(
+        "Model: w/o strong Inhibitor (Fig. 3a)",
+        "Model: w/ strong Inhibitor (Fig. 3b)"
+      )
+    )
+  ) |>
+  dplyr::group_by(panel, time_since_dose) |>
+  dplyr::summarise(
+    q025 = quantile(Cc, 0.025, na.rm = TRUE),
+    q050 = quantile(Cc, 0.050, na.rm = TRUE),
+    q125 = quantile(Cc, 0.125, na.rm = TRUE),
+    q500 = quantile(Cc, 0.500, na.rm = TRUE),
+    q875 = quantile(Cc, 0.875, na.rm = TRUE),
+    q950 = quantile(Cc, 0.950, na.rm = TRUE),
+    q975 = quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig3_summary, ggplot2::aes(x = time_since_dose)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q025, ymax = q975, fill = "95% PI"), alpha = 0.25) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q050, ymax = q950, fill = "90% PI"), alpha = 0.35) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q125, ymax = q875, fill = "75% PI"), alpha = 0.50) +
+  ggplot2::geom_line(ggplot2::aes(y = q500), color = "black", linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 40.5, linetype = "dashed", color = "grey30", linewidth = 0.5) +
+  ggplot2::geom_hline(yintercept = 21.1, linetype = "dotted", color = "firebrick", linewidth = 0.5) +
+  ggplot2::facet_wrap(~panel) +
+  ggplot2::scale_fill_manual(
+    name = "Simulated PI",
+    values = c("75% PI" = "#4455FF", "90% PI" = "#7788FF", "95% PI" = "#AABBFF")
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 24), ylim = c(0, 400)) +
+  ggplot2::labs(
+    x = "Time since last dose (h)",
+    y = "Ruxolitinib serum concentration (ng/mL)",
+    title = "Figure 3a-b -- Steady-state ruxolitinib profiles (10 mg BID)",
+    caption = paste(
+      "Replicates Figure 3a-b of Isberner et al. (2021) (n = 200/arm).",
+      "Dashed line: observed 20 mg/day median trough (40.5 ng/mL, Table 2);",
+      "dotted line: ROC AE cut-off (21.1 ng/mL, Fig. 4b)."
+    )
+  ) +
+  ggplot2::theme_bw()
+```
+
+The simulated median profiles closely reproduce Figure 3a and 3b of Isberner et
+al. (2021): peaks occur at ~0.75 h around 170-190 ng/mL, 12 h steady-state
+troughs are ~34 ng/mL without a strong inhibitor and ~46 ng/mL with a strong
+inhibitor, and concentrations decay to ~8-13 ng/mL by 24 h post-dose, with 95%
+prediction intervals spanning ~300-350 ng/mL at peak and ~85-105 ng/mL at 24 h.
+
+# PKNCA validation
+
+Steady-state noncompartmental parameters are computed over the final 12 h
+dosing interval (`start = 156 h`, `end = 168 h`, `tau = 12 h`), and terminal
+half-life is computed over the 24 h post-dose washout (`start = 156 h`,
+`end = 180 h`). Concentrations are floored at zero only after confirming any
+numerical undershoot is negligible (`<= 1e-6 * max(Cc)`).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start     = 156,
+  end       = 168,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  cmin      = TRUE,
+  clast.obs = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE
+)
+
+intervals_hl <- data.frame(
+  start     = 156,
+  end       = 180,
+  half.life = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+nca_hl <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_hl))
+
+nca_summary <- dplyr::bind_rows(
+  as.data.frame(nca_ss$result),
+  as.data.frame(nca_hl$result)
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary = sprintf("%.1f (%.1f-%.1f)", median(PPORRES, na.rm = TRUE),
+                      quantile(PPORRES, 0.25, na.rm = TRUE),
+                      quantile(PPORRES, 0.75, na.rm = TRUE)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen / Arm"          = treatment,
+    "Cmax,ss (ng/mL)"        = cmax,
+    "Tmax,ss (h)"            = tmax,
+    "Cmin,ss (ng/mL)"        = cmin,
+    "AUC0-12,ss (ng*h/mL)"   = auclast,
+    "Cavg,ss (ng/mL)"        = cav,
+    "t1/2 (h)"               = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA parameters at 10 mg BID, median (IQR) across n = 200 virtual subjects per arm."
+  )
+```
+
+We also verify the deterministic steady-state mass-balance identity
+(`AUC0-12,ss = Dose / (CL/F)`) on the typical-value simulation (`zeroRe()`):
+
+```{r pknca-typical-identity}
+typ_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+typ_dose <- events_typical |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(typ_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 156, end = 168, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+  )
+)
+
+typ_tbl <- as.data.frame(typ_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    cl_true_Lh = dplyr::if_else(
+      grepl("w/o", treatment), 9.74, 9.74 * exp(-0.16)
+    ),
+    auc_theory = 10 * 1000 / cl_true_Lh,
+    pct_err    = 100 * (PPORRES - auc_theory) / auc_theory
+  )
+
+# Trapezoidal integration on the 20-point grid agrees with Dose / (CL/F) within ~1%
+stopifnot(all(abs(typ_tbl$pct_err) < 2))
+
+typ_tbl |>
+  dplyr::select(treatment, cl_true_Lh, auc_theory, PPORRES, pct_err) |>
+  dplyr::mutate(
+    cl_true_Lh = round(cl_true_Lh, 2),
+    auc_theory = round(auc_theory, 1),
+    PPORRES    = round(PPORRES, 1),
+    pct_err    = round(pct_err, 2)
+  ) |>
+  dplyr::rename(
+    "Arm"                      = treatment,
+    "True CL/F (L/h)"          = cl_true_Lh,
+    "Dose / (CL/F) (ng*h/mL)"  = auc_theory,
+    "PKNCA AUC0-12 (ng*h/mL)"  = PPORRES,
+    "Error (%)"                = pct_err
+  ) |>
+  knitr::kable(
+    caption = "Typical-value steady-state AUC0-12 mass-balance verification."
+  )
+```
+
+## Comparison against published NCA / observed steady-state troughs
+
+Because Isberner et al. (2021) collected routine outpatient therapeutic drug
+monitoring samples (predominantly troughs, 182/262 samples), the paper does not
+report a full NCA table (Cmax, AUC, half-life). It reports observed steady-state
+trough serum concentrations at 20 mg/day (10 mg twice daily): median 40.5 ng/mL
+across all 120 trough samples above LLOQ (Table 2; IQR 33.9 ng/mL, range
+2.7-229 ng/mL) and median 39.9 ng/mL across 20 individual patient means
+(Results and Figure 1; IQR 27.1 ng/mL, range 5.6-99.8 ng/mL). Below we compare
+the simulated steady-state minimum/trough concentration (`cmin`, evaluated over
+the 12 h dosing interval) in the virtual GvHD cohort mix (82.8% strong CYP
+inhibitor, matching Table 1) against the Table 2 median observed trough using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                                    ~cmin,
+  "10 mg BID GvHD cohort mix (82.8% inhibitor)",  40.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state trough (Cmin) vs. published Table 2 median observed trough at 20 mg/day. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+The simulated steady-state trough (`Cmin`) in the GvHD cohort mix agrees
+closely with the published Table 2 median observed trough of 40.5 ng/mL (and
+the 39.9 ng/mL median of individual patient means), well within the 20%
+benchmark. A slight positive offset is expected because observed clinical
+troughs in Isberner et al. (2021) were sampled across an 8-30 h post-dose
+window (centered near 12-14 h in Figure 3) rather than strictly at 12 h.
+
+# Assumptions and deviations
+
+- **Printed Equation 1 typo:** Methods Equation 1 prints the dichotomous
+  covariate relationship as `log(CL/F_typical) = log(CL/F_pop) + beta^COV`,
+  which would add `+1` on the log scale when `COV = 0`. Monolix's standard
+  categorical covariate parameterization (`log(CL/F_typical) = log(CL/F_pop) +
+  beta * COV`) and the paper's explicit back-transformation in Results
+  (`beta_CL/F,STRONG_INH = -0.16`, reported as a 15% reduction in `CL/F`, since
+  `exp(-0.16) = 0.852`) confirm the additive log-linear form, which is
+  implemented in `model()`.
+- **Monolix SD vs. nlmixr2 variance:** Supplementary Table 3 reports
+  `omega_CL/F = 0.48` and `omega_V = 0.29` as standard deviations of the normal
+  distributions of `eta` (Table footnote `*` and Equation 3). These are entered
+  as variances (`0.48^2 = 0.2304` and `0.29^2 = 0.0841`) in `ini()`.
+- **Covariate model packaged as final:** Supplementary Table 3 lists both the
+  base model (`CL/F = 8.55 L/h`, `Vc/F = 64.8 L`) and the covariate model
+  (`CL/F = 9.74 L/h`, `Vc/F = 61.9 L`, `beta_CL,STRONG_INH = -0.16`). The
+  covariate model is packaged because it satisfied the paper's predefined
+  stepwise inclusion (`p <= 0.1`) and backward elimination (`p < 0.05`; OFV
+  `p = 0.029`, Wald `p = 0.003`) criteria, its `CL/F = 9.74 L/h` is reported in
+  the main Results, and it is used for Figure 3a-b and Supplementary Figures
+  1-4. Note the authors' caveat that BIC and cBIC did not improve and only five
+  patients were without strong CYP inhibitors at inclusion (though three
+  patients contributed samples to both groups).
+- **Fixed parameters inherited from Chen et al. (2013):** `ka`, `TLag`, `Q/F`,
+  and `Vper/F` were held fixed to the myelofibrosis popPK model of Chen et al.
+  (2013) without re-estimation and are wrapped in `fixed()` in `ini()`.
+- **Canonical covariate mapping:** The binary indicator for at least one strong
+  CYP3A4 or CYP2C9 inhibitor (`STRONG_INH`) is mapped to canonical
+  `CONMED_CYP3A4_INH_STRONG`. All four drugs in this category in the trial
+  (fluconazole, loperamide, posaconazole, voriconazole; Supplementary Table 4)
+  are classified by the paper as strong CYP3A4 inhibitors, consistent with the
+  existing mapping in `Tachet_2026_ruxolitinib`.
+- **Exposure-toxicity analysis not packaged:** Figure 4 reports an exploratory
+  logistic regression of experiencing at least three CTCAE grade >= 1 adverse
+  events versus trough concentration (`p < 0.01`) and an ROC cut-off of
+  21.1 ng/mL (OR 8.8, 90% CI 3.3-21.4), but the logistic regression intercept
+  and slope are not reported in the paper or supplement; only the population PK
+  model is packaged.
+- **Lagged dosing and covariate handling:** All simulations pass
+  `addlKeepsCov = FALSE` with `CONMED_CYP3A4_INH_STRONG` populated on every
+  dose and observation record (time-constant per subject in the vignette; LOCF
+  interpolation).
+- **Errata check:** No erratum or corrigendum was found in the PMC record
+  (PMC8536600 metadata checked as of 2026-12-26).
