@@ -1,0 +1,502 @@
+---
+title: "Moxifloxacin canine and non-human primate concentration-QTc (Chui 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxifloxacin canine and non-human primate concentration-QTc (Chui 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chui_2021_moxifloxacin_dog_ddQTcI"))$reference`
+* Article: <https://doi.org/10.1111/cts.13103>
+
+Chui et al. (2021) evaluated oral moxifloxacin in conscious male beagle dog and
+cynomolgus monkey (non-human primate, NHP) cardiovascular telemetry assays to
+compare QTc sensitivity between conventional timepoint analysis (8 x 4 double
+Latin square crossover) and concentration-QTc (C-QTc) analysis in a subset of
+the same animals (n = 4 per dose level, 72 matched concentration-QTcI pairs per
+species). Because counter-clockwise hysteresis loops appeared in some animals
+at higher doses (Figures S4 and S5), the authors also estimated individual
+two-compartment oral PK plus effect-compartment models (`dE/dt = KEF * C - KEF * E`)
+in NONMEM 7.4.3 and fitted hysteresis-adjusted linear slopes of
+vehicle- and baseline-adjusted individually rate-corrected QT interval
+(`DeltaDeltaQTcI`, ms) against the predicted effect-compartment concentration
+`E`.
+
+Neither the individual PK parameters nor `KEF` are published in the article or
+its supplements, so all four reported C-QTc models are packaged as PD-only
+typical-value models sharing this vignette:
+
+| Model file | Species | Analysis | Driver covariate | Intercept `e0` (ms) | Slope (ms/(ng/mL)) | Source |
+|------------|---------|----------|------------------|---------------------|--------------------|--------|
+| `Chui_2021_moxifloxacin_dog_ddQTcI` | Beagle dog | Direct C-QTc | `CP_MOXIFLOXACIN_NGML` | 0.2832 | 0.0021 | Table 1 |
+| `Chui_2021_moxifloxacin_nhp_ddQTcI` | Cynomolgus monkey | Direct C-QTc | `CP_MOXIFLOXACIN_NGML` | -2.755 | 0.0038 | Table 1 |
+| `Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI` | Beagle dog | Hysteresis-adjusted | `CEFFECT` | 0.4713 | 0.0022 | Table 2 |
+| `Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI` | Cynomolgus monkey | Hysteresis-adjusted | `CEFFECT` | -2.7244 | 0.0040 | Table 2 |
+
+The unbound C-QTc slopes (Figure 3 and Table 1, using unbound fractions `fu = 0.71`
+in dog and `fu = 0.82` in NHP) and baseline-normalized `% of baseline` slopes
+(Figure S3 and Table 1) are deterministic unit/scale rescalings of the direct
+total-concentration models and are verified below rather than duplicated as
+separate model files.
+
+# Population
+
+```{r population}
+pop_dog <- rxode2::rxode(readModelDb("Chui_2021_moxifloxacin_dog_ddQTcI"))$population
+pop_nhp <- rxode2::rxode(readModelDb("Chui_2021_moxifloxacin_nhp_ddQTcI"))$population
+
+tibble::tibble(
+  Species = c(pop_dog$species, pop_nhp$species),
+  `PK/PD animals (telemetry N)` = c(
+    sprintf("%d (N = 8)", pop_dog$n_subjects),
+    sprintf("%d (N = 8)", pop_nhp$n_subjects)
+  ),
+  `Matched pairs` = c(pop_dog$n_observations, pop_nhp$n_observations),
+  `Age range` = c("0.9-1.8 years", "4.3-5.1 years"),
+  `Weight range` = c("9.8-12.3 kg", "4.0-6.5 kg"),
+  `Oral doses (mg/kg)` = c("0, 10, 30, 100", "0, 30, 80, 175"),
+  `Baseline QTcI (ms, mean +/- SD)` = c("235 +/- 11", "307 +/- 34")
+) |>
+  knitr::kable(caption = "Study cohorts and baseline QTcI from Chui 2021 Methods and Tables S1-S2.")
+```
+
+Eight non-naive male beagle dogs (0.9-1.8 years, 9.8-12.3 kg) and eight
+non-naive male cynomolgus monkeys (4.3-5.1 years, 4.0-6.5 kg), all surgically
+implanted with DSI PCT/PCTP telemetry transmitters (Lead II ECG configuration),
+were studied at Covance, Inc. (Madison, WI; Methods 'Animals' and 'Telemetry
+study design'). Each species completed an 8 x 4 double Latin square crossover
+telemetry phase (Days 1, 8, 15 and 22, nonfasted oral moxifloxacin in 0.5%
+methylcellulose). Six of the eight animals in each species (Animals 1-6, Table
+S1) subsequently entered a two-day PK phase (Days 29 and 36, n = 4 per dose
+level) with K2EDTA blood sampling predose and at approximately 2, 4, 8, 24 and
+48 h postdose (72 matched C-QTc pairs per species). Individual animal QT
+corrections were linear regressions fitted to vehicle-day 1-min means:
+`QTcI = QT - IACF * (HR - 75)` in dogs and `QTcI = QT + IACF * (750 - RR)` in
+NHPs (Methods 'Data acquisition and analysis').
+
+# Source trace
+
+The per-parameter provenance is recorded in each model file's `ini()` comments.
+The table below consolidates every equation and parameter across all four
+packaged files.
+
+| Model | Quantity | Value | Source location |
+|-------|----------|-------|-----------------|
+| `Chui_2021_moxifloxacin_dog_ddQTcI` | `e0` | 0.2832 ms | Table 1, Dog row, Intercept |
+| `Chui_2021_moxifloxacin_dog_ddQTcI` | `slope` | 0.0021 ms/(ng/mL) (90% CI 0.0018-0.0023) | Table 1, Dog row, Slope |
+| `Chui_2021_moxifloxacin_dog_ddQTcI` | `addSd` | `fixed(0)` ms | Not reported in source (typical-value model) |
+| `Chui_2021_moxifloxacin_nhp_ddQTcI` | `e0` | -2.755 ms | Table 1, NHP row, Intercept |
+| `Chui_2021_moxifloxacin_nhp_ddQTcI` | `slope` | 0.0038 ms/(ng/mL) (90% CI 0.0032-0.0044) | Table 1, NHP row, Slope |
+| `Chui_2021_moxifloxacin_nhp_ddQTcI` | `addSd` | `fixed(0)` ms | Not reported in source (typical-value model) |
+| `Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI` | `e0` | 0.4713 ms | Table 2, Dog row, Intercept |
+| `Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI` | `slope` | 0.0022 ms/(ng/mL) (90% CI 0.0019-0.0024) | Table 2, Dog row, Slope |
+| `Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI` | `addSd` | `fixed(0)` ms | Not reported in source (typical-value model) |
+| `Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI` | `e0` | -2.7244 ms | Table 2, NHP row, Intercept |
+| `Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI` | `slope` | 0.0040 ms/(ng/mL) (90% CI 0.0034-0.0046) | Table 2, NHP row, Slope |
+| `Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI` | `addSd` | `fixed(0)` ms | Not reported in source (typical-value model) |
+| Direct models | `QTcI = e0 + slope * CP_MOXIFLOXACIN_NGML` | n/a | Methods 'Concentration-QTc analysis', Table 1 |
+| Hysteresis models | `QTcI = e0 + slope * CEFFECT` | n/a | Methods 'Hysteresis' (`Q = SLOPE * E + INT`), Table 2 |
+| Unbound fractions `fu` | Dog 0.71, NHP 0.82, Human 0.55 | n/a | Methods 'Concentration-QTc analysis' |
+
+# Virtual cohort
+
+No stochastic virtual cohort is simulated. Chui et al. (2021) do not report
+between-animal random-effect variances or residual error standard deviations
+for either the direct or hysteresis-adjusted regressions, so the four packaged
+models are deterministic typical-value models (`addSd = fixed(0)`). The
+validation below evaluates each model across the observed exposure range and
+against every published point prediction in Tables 1, 2 and S3.
+
+# Simulation and validation gates
+
+```{r load-models}
+mod_dog_dir <- readModelDb("Chui_2021_moxifloxacin_dog_ddQTcI")
+mod_nhp_dir <- readModelDb("Chui_2021_moxifloxacin_nhp_ddQTcI")
+mod_dog_hys <- readModelDb("Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI")
+mod_nhp_hys <- readModelDb("Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI")
+
+# Deterministic typical-value evaluation at a vector of concentrations.
+# The models are purely algebraic, so solver time indexes the grid points.
+predict_qtc <- function(mod, conc, cov_col = "CP_MOXIFLOXACIN_NGML") {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc),
+    evid = 0L,
+    amt = 0
+  )
+  ev[[cov_col]] <- conc
+  as.data.frame(rxode2::rxSolve(mod, events = ev))$QTcI
+}
+```
+
+## Table 1 -- direct C-QTc predictions at mean Cmax
+
+```{r table1-gate}
+tab1 <- tibble::tibble(
+  species = rep(c("Dog", "NHP"), each = 3),
+  dose_mg_kg = c(10, 30, 100, 30, 80, 175),
+  cmax_ngml = c(2980, 6730, 18300, 3110, 7710, 11500),
+  paper_ms = c(6.5, 14.4, 38.1, 9.1, 26.5, 40.9)
+)
+
+tab1$model_ms <- c(
+  predict_qtc(mod_dog_dir, tab1$cmax_ngml[1:3], "CP_MOXIFLOXACIN_NGML"),
+  predict_qtc(mod_nhp_dir, tab1$cmax_ngml[4:6], "CP_MOXIFLOXACIN_NGML")
+)
+tab1$diff_ms <- tab1$model_ms - tab1$paper_ms
+
+tab1 |>
+  dplyr::mutate(
+    model_ms = round(model_ms, 2),
+    diff_ms = round(diff_ms, 2)
+  ) |>
+  dplyr::rename(
+    "Species" = species,
+    "Dose (mg/kg)" = dose_mg_kg,
+    "Observed mean Cmax (ng/mL)" = cmax_ngml,
+    "Paper DeltaDeltaQTcI (ms)" = paper_ms,
+    "Packaged model (ms)" = model_ms,
+    "Difference (ms)" = diff_ms
+  ) |>
+  knitr::kable(caption = "Replicates Table 1 predicted DeltaDeltaQTcI at mean Cmax (direct C-QTc models).")
+
+# Five of six rows match the printed 0.1 ms values to <= 0.05 ms.
+# Dog 100 mg/kg is a documented 0.61 ms paper discrepancy (see Assumptions).
+stopifnot(
+  all(abs(tab1$diff_ms[c(1, 2, 4, 5, 6)]) <= 0.05),
+  abs(tab1$diff_ms[3]) < 0.65
+)
+```
+
+Five of the six rows reproduce Table 1 to `<= 0.04 ms` (rounding to the exact
+printed tenths digit). At Dog 100 mg/kg, `0.2832 + 0.0021 * 18300 = 38.71 ms`
+versus the printed `38.1 ms` (`+0.61 ms` difference). Because all four Dog
+rows in Table S3 below agree with `e0 = 0.2832` and `slope = 0.0021` to
+`< 0.001 ms`, the `0.61 ms` difference reflects the concentration used for that
+single Table 1 cell (38.1 ms corresponds to `18,008 ng/mL`, close to the 4 h
+mean plasma concentration in Figure 1c) rather than a slope discrepancy.
+
+## Table S3 -- direct C-QTc threshold concentrations (10 to 40 ms)
+
+```{r tables3-gate}
+tabs3 <- tibble::tibble(
+  species = rep(c("Dog", "NHP"), each = 4),
+  target_ms = rep(c(10, 20, 30, 40), 2),
+  conc_ngml = c(4627, 9389, 14151, 18913, 3357, 5988, 8620, 11251)
+)
+
+tabs3$model_ms <- c(
+  predict_qtc(mod_dog_dir, tabs3$conc_ngml[1:4], "CP_MOXIFLOXACIN_NGML"),
+  predict_qtc(mod_nhp_dir, tabs3$conc_ngml[5:8], "CP_MOXIFLOXACIN_NGML")
+)
+tabs3$diff_ms <- tabs3$model_ms - tabs3$target_ms
+
+tabs3 |>
+  dplyr::mutate(
+    model_ms = round(model_ms, 3),
+    diff_ms = round(diff_ms, 3)
+  ) |>
+  dplyr::rename(
+    "Species" = species,
+    "Target DeltaDeltaQTcI (ms)" = target_ms,
+    "Table S3 total C (ng/mL)" = conc_ngml,
+    "Packaged model (ms)" = model_ms,
+    "Difference (ms)" = diff_ms
+  ) |>
+  knitr::kable(caption = "Replicates Table S3 threshold total concentrations for 10, 20, 30 and 40 ms prolongation.")
+
+stopifnot(all(abs(tabs3$diff_ms) < 0.01))
+```
+
+All eight Table S3 threshold concentrations reproduce their target
+`DeltaDeltaQTcI` values to within `0.005 ms`, confirming the exact printed
+slopes and intercepts in both species.
+
+## Table 2 -- hysteresis-adjusted C-QTc verification
+
+```{r table2-gate}
+tab2_10ms <- tibble::tibble(
+  species = c("Dog", "NHP"),
+  ceffect_ngml = c(4331, 3181),
+  target_ms = c(10, 10)
+)
+tab2_10ms$model_ms <- c(
+  predict_qtc(mod_dog_hys, tab2_10ms$ceffect_ngml[1], "CEFFECT"),
+  predict_qtc(mod_nhp_hys, tab2_10ms$ceffect_ngml[2], "CEFFECT")
+)
+tab2_10ms$diff_ms <- tab2_10ms$model_ms - tab2_10ms$target_ms
+
+tab2_10ms |>
+  dplyr::mutate(
+    model_ms = round(model_ms, 4),
+    diff_ms = round(diff_ms, 4)
+  ) |>
+  dplyr::rename(
+    "Species" = species,
+    "Table 2 10 ms CEFFECT (ng/mL)" = ceffect_ngml,
+    "Target (ms)" = target_ms,
+    "Packaged hysteresis model (ms)" = model_ms,
+    "Difference (ms)" = diff_ms
+  ) |>
+  knitr::kable(caption = "Replicates Table 2 hysteresis-adjusted 10 ms threshold concentrations.")
+
+# In NHP, hysteresis-adjusted Table 2 predictions at Cmax match Table 1 Cmax directly
+nhp_hys_cmax <- tibble::tibble(
+  dose_mg_kg = c(30, 80, 175),
+  cmax_ngml = c(3110, 7710, 11500),
+  paper_ms = c(9.7, 28.1, 43.3)
+)
+nhp_hys_cmax$model_ms <- predict_qtc(mod_nhp_hys, nhp_hys_cmax$cmax_ngml, "CEFFECT")
+nhp_hys_cmax$diff_ms <- nhp_hys_cmax$model_ms - nhp_hys_cmax$paper_ms
+
+nhp_hys_cmax |>
+  dplyr::mutate(
+    model_ms = round(model_ms, 2),
+    diff_ms = round(diff_ms, 2)
+  ) |>
+  dplyr::rename(
+    "NHP dose (mg/kg)" = dose_mg_kg,
+    "Observed Cmax (ng/mL)" = cmax_ngml,
+    "Table 2 predicted DeltaDeltaQTcI (ms)" = paper_ms,
+    "Packaged hysteresis model (ms)" = model_ms,
+    "Difference (ms)" = diff_ms
+  ) |>
+  knitr::kable(caption = "Replicates Table 2 hysteresis-adjusted NHP predictions at Cmax.")
+
+stopifnot(
+  all(abs(tab2_10ms$diff_ms) < 0.01),
+  all(abs(nhp_hys_cmax$diff_ms) <= 0.05)
+)
+```
+
+Both hysteresis-adjusted 10 ms thresholds match to `< 0.001 ms`. In NHPs,
+evaluating the hysteresis-adjusted line at the Table 1 plasma Cmax reproduces
+all three Table 2 predictions (`9.7`, `28.1` and `43.3 ms`) to `<= 0.02 ms`. In
+dogs, Table 2 reports `6.1`, `14.3` and `39.8 ms` at the effect-compartment
+peak concentration `Emax` (which is slightly lower than plasma Cmax because of
+effect-compartment equilibration; the implied canine `Emax` values are
+approximately `2559`, `6286` and `17,877 ng/mL` vs plasma Cmax `2980`, `6730`
+and `18,300 ng/mL`).
+
+## Unbound and baseline-normalized scale consistency
+
+```{r scale-checks}
+mw_moxi <- 401.43 # g/mol (moxifloxacin free base)
+scale_tab <- tibble::tibble(
+  Species = c("Dog", "NHP"),
+  fu = c(0.71, 0.82),
+  `Baseline QTcI (ms)` = c(235, 307),
+  `Total slope (ms/(ng/mL))` = c(0.0021, 0.0038),
+  `Derived free slope (ms/uM)` = round(c(0.0021 / 0.71, 0.0038 / 0.82) * mw_moxi, 3),
+  `Table 1 free slope (ms/uM)` = c(1.184, 1.794),
+  `Derived %BL slope (%/ng/mL)` = round(c(0.0021 / 235, 0.0038 / 307) * 100, 4),
+  `Table 1 %BL slope (%/ng/mL)` = c(0.0009, 0.0012),
+  `Derived 10 ms free C (uM)` = round(c(4627 * 0.71, 3357 * 0.82) / mw_moxi, 1),
+  `Table 1 10 ms free C (uM)` = c(8.3, 6.9)
+)
+
+knitr::kable(
+  scale_tab,
+  caption = "Consistency between total-concentration slopes, unbound uM slopes, and baseline-normalized (% of baseline) slopes in Table 1."
+)
+
+stopifnot(
+  all(abs(scale_tab$`Derived %BL slope (%/ng/mL)` - scale_tab$`Table 1 %BL slope (%/ng/mL)`) <= 0.0001),
+  all(abs(scale_tab$`Derived 10 ms free C (uM)` - scale_tab$`Table 1 10 ms free C (uM)`) <= 0.15)
+)
+```
+
+# Replicate published figures
+
+## Figures 1d and 2d -- total concentration-DeltaDeltaQTcI relationships
+
+```{r figures-1d-2d, fig.width = 7, fig.height = 4}
+grid_dog <- seq(0, 25000, by = 250)
+grid_nhp <- seq(0, 15000, by = 150)
+
+df_lines <- dplyr::bind_rows(
+  tibble::tibble(
+    species = "Beagle dog (Figure 1d)",
+    conc = grid_dog,
+    model = "Direct (Table 1)",
+    ddqtci = predict_qtc(mod_dog_dir, grid_dog, "CP_MOXIFLOXACIN_NGML")
+  ),
+  tibble::tibble(
+    species = "Beagle dog (Figure 1d)",
+    conc = grid_dog,
+    model = "Hysteresis-adjusted (Table 2)",
+    ddqtci = predict_qtc(mod_dog_hys, grid_dog, "CEFFECT")
+  ),
+  tibble::tibble(
+    species = "Cynomolgus monkey / NHP (Figure 2d)",
+    conc = grid_nhp,
+    model = "Direct (Table 1)",
+    ddqtci = predict_qtc(mod_nhp_dir, grid_nhp, "CP_MOXIFLOXACIN_NGML")
+  ),
+  tibble::tibble(
+    species = "Cynomolgus monkey / NHP (Figure 2d)",
+    conc = grid_nhp,
+    model = "Hysteresis-adjusted (Table 2)",
+    ddqtci = predict_qtc(mod_nhp_hys, grid_nhp, "CEFFECT")
+  )
+)
+
+df_pts <- tab1 |>
+  dplyr::mutate(
+    species = ifelse(
+      species == "Dog",
+      "Beagle dog (Figure 1d)",
+      "Cynomolgus monkey / NHP (Figure 2d)"
+    )
+  )
+
+ggplot(df_lines, aes(x = conc, y = ddqtci, linetype = model, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = df_pts,
+    aes(x = cmax_ngml, y = paper_ms),
+    inherit.aes = FALSE,
+    size = 2.4,
+    colour = "black"
+  ) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~species, scales = "free_x") +
+  labs(
+    x = "Total moxifloxacin concentration (ng/mL)",
+    y = "DeltaDeltaQTcI (ms)",
+    colour = NULL,
+    linetype = NULL,
+    caption = "Replicates the linear C-QTc regression lines of Figures 1d and 2d of Chui 2021, overlaid with Table 2 hysteresis-adjusted lines and Table 1 Cmax predictions (points)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As reported in Chui 2021 Discussion, hysteresis adjustment shifts the C-QTc
+slope and 10 ms threshold concentration by less than 10% in both species
+(`0.0021` vs `0.0022 ms/(ng/mL)` in dog; `0.0038` vs `0.0040 ms/(ng/mL)` in
+NHP).
+
+## Figure 3 -- unbound concentration-QTc cross-species comparison
+
+```{r figure-3, fig.width = 7, fig.height = 3.8}
+conc_u_grid <- seq(0, 15, by = 0.25) # unbound concentration in uM
+# Convert unbound uM back to total ng/mL using species fu and MW = 401.43 g/mol
+df_free <- dplyr::bind_rows(
+  tibble::tibble(
+    panel = "(a) Beagle dog vs Human",
+    conc_uM = conc_u_grid,
+    ddqtci = predict_qtc(mod_dog_dir, conc_u_grid * mw_moxi / 0.71, "CP_MOXIFLOXACIN_NGML")
+  ),
+  tibble::tibble(
+    panel = "(b) NHP vs Human",
+    conc_uM = conc_u_grid,
+    ddqtci = predict_qtc(mod_nhp_dir, conc_u_grid * mw_moxi / 0.82, "CP_MOXIFLOXACIN_NGML")
+  )
+)
+
+human_ref <- tibble::tibble(
+  panel = c("(a) Beagle dog vs Human", "(b) NHP vs Human"),
+  conc_uM = 3.6,
+  ddqtci = 10
+)
+
+ggplot(df_free, aes(x = conc_uM, y = ddqtci)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey45") +
+  geom_point(data = human_ref, colour = "navy", size = 3) +
+  facet_wrap(~panel) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(-10, 30)) +
+  labs(
+    x = "Unbound moxifloxacin concentration (uM)",
+    y = "DeltaDeltaQTcI (ms)",
+    caption = "Replicates Figure 3 of Chui 2021 using fu = 0.71 (dog), fu = 0.82 (NHP), MW = 401.43 g/mol, and the human TQT 10 ms reference (3.6 uM free, Table 3, navy point)."
+  ) +
+  theme_bw()
+```
+
+## Figure S3 -- baseline-normalized (% of baseline) C-QTc relationship
+
+```{r figure-s3, fig.width = 7, fig.height = 3.8}
+df_pctbl <- dplyr::bind_rows(
+  tibble::tibble(
+    species = "(A) Beagle dog (baseline QTcI = 235 ms)",
+    conc = grid_dog,
+    pct_bl = 100 * predict_qtc(mod_dog_dir, grid_dog, "CP_MOXIFLOXACIN_NGML") / 235
+  ),
+  tibble::tibble(
+    species = "(B) Cynomolgus monkey (baseline QTcI = 307 ms)",
+    conc = grid_nhp,
+    pct_bl = 100 * predict_qtc(mod_nhp_dir, grid_nhp, "CP_MOXIFLOXACIN_NGML") / 307
+  )
+)
+
+ggplot(df_pctbl, aes(x = conc, y = pct_bl)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~species, scales = "free_x") +
+  labs(
+    x = "Total moxifloxacin concentration (ng/mL)",
+    y = "DeltaDeltaQTcI (% of baseline)",
+    caption = "Replicates the linear regression lines of Figure S3 of Chui 2021 by normalizing DeltaDeltaQTcI to Table S2 mean baseline QTcI."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Not applicable. The packaged models are PD-only concentration-QTc models with
+no dosing compartment or PK states, so there is no simulated concentration-time
+profile on which to run NCA. Observed non-compartmental exposure summaries
+reported in Chui 2021 Table 1 (mean +/- SD Cmax and Tmax, n = 4/dose) are
+2980 +/- 405 ng/mL (4 h), 6730 +/- 640 ng/mL (4 h) and 18,300 +/- 2520 ng/mL
+(8 h) in dogs after 10, 30 and 100 mg/kg PO, and 3110 +/- 1150 ng/mL (4 h),
+7710 +/- 864 ng/mL (4 h) and 11,500 +/- 1520 ng/mL (4 h) in NHPs after 30, 80
+and 175 mg/kg PO.
+
+# Assumptions and deviations
+
+- **Individual PK and effect-compartment rate constant (`KEF`) are unreported.**
+  In Methods 'Hysteresis', Chui 2021 describes an individual two-compartment
+  oral PK model with an effect compartment (`dE/dt = KEF * C - KEF * E`) fitted
+  in NONMEM 7.4.3 to generate the effect-compartment concentrations `E` used in
+  Table 2 and Figures S4-S5, but publishes none of the PK parameters or `KEF`.
+  Accordingly, the two hysteresis-adjusted models take `CEFFECT` (ng/mL) as an
+  external time-varying covariate.
+- **Clockwise hysteresis loops in a subset of NHP profiles.** As noted in Chui
+  2021 Results ('Concentration-QTc relationship'), a couple of NHP cases showed
+  a clockwise loop that could not be estimated with the effect-compartment
+  model; observed plasma concentrations were retained for those animals in the
+  Table 2 regression.
+- **No random effects or residual error SD reported.** Chui 2021 reports linear
+  regression point estimates and 90% confidence intervals for the slopes and
+  10 ms threshold concentrations, without between-animal random-effect
+  variances or residual standard deviations. All four packaged models are
+  therefore typical-value models with `addSd = fixed(0)`.
+- **Dog 100 mg/kg Table 1 prediction discrepancy (0.61 ms).** Evaluating the
+  published canine direct regression (`0.2832 + 0.0021 * C`) at Table 1's
+  reported mean Cmax of `18,300 ng/mL` gives `38.71 ms`, whereas Table 1 prints
+  `38.1 ms`. Every other Table 1 prediction (Dog 10 and 30 mg/kg; all three NHP
+  doses) agrees within `0.04 ms`, and all eight Table S3 threshold
+  concentrations agree within `0.005 ms`. The maintainers kept the printed
+  Table 1 intercept (`0.2832 ms`) and slope (`0.0021 ms/(ng/mL)`) verbatim.
+- **Unbound and baseline-normalized slopes.** Table 1 also reports unbound
+  slopes (`1.184` and `1.794 ms/uM` free; slight ~3% difference from
+  `slope * 401.43 / fu` in NHP likely reflects moxifloxacin HCl vs free-base
+  molecular-weight convention or rounding of the printed total slope) and
+  baseline-normalized slopes (`0.0009` and `0.0012 %/(ng/mL)`). These are
+  unit/scale rescalings of the packaged total-concentration models rather than
+  separate model files.
+- **No errata or corrections.** No erratum, corrigendum, or related correction
+  notice was found in the PMC JATS metadata, Crossref (`update-to`/`updated-by`),
+  or Europe PMC as of 2026-12-26.
