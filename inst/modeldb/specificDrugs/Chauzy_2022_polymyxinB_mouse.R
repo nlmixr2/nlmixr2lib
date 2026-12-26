@@ -146,9 +146,9 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     log10_cfumax <- 8.00
     label("Maximum bacterial count per thigh, Bmax (log10 CFU)") # Table 2: Bmax = 8.00 log10 CFU/thigh (RSE 2.0%)
     slope <- 1.00
-    label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh ((mg/L)^-gamma/h)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
+    label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh; the unit carries the estimated exponent gamma = 0.162 ((mg/L)^-0.162/h)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
     e_inoc_slope <- -0.194
-    label("Linear change in kslope per log10 CFU/thigh of nominal inoculum above 6 ((mg/L)^-gamma/h)") # Table 2: kinoc = -0.194 (RSE 22.3%)
+    label("Linear change in kslope per log10 CFU/thigh of nominal inoculum above 6; the unit carries the estimated exponent gamma = 0.162 ((mg/L)^-0.162/h)") # Table 2: kinoc = -0.194 (RSE 22.3%)
     lgamma <- log(0.162)
     label("Power exponent of the unbound PMB concentration in the kill rate gamma (unitless)") # Table 2: gamma = 0.162 (RSE 20.1%)
 

@@ -626,7 +626,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Total steady-state volume of distribution `Vss = Vc + Vp` in two-compartment models parameterised with NONMEM `ADVAN3`/`ADVAN4` `TRANS3` (`CL, V, Q, VSS`), where peripheral volume is derived as `vp <- vss - vc` (volume). Bare form inside `model()` is `vss`.
 - **Source aliases:**
   - `VSS`, `Vss`, `Vss/F` -- FDA NDA 022214 (2008) Table 6 / Table 4 (anastrozole Sponsor model COVMOD207, `Vss/F = 194 L`).
-- **Example models:** `FDA_2008_anastrozole_sponsor.R` (founding example; `Vss/F = 194 L` held constant across subjects while `vc` varies with BSA and IIV, so `vp <- vss - vc` varies inversely).
+- **Example models:** `FDA_2008_anastrozole_sponsor.R` (founding example; `Vss/F = 194 L` held constant across subjects while `vc` varies with BSA and IIV, so `vp <- vss - vc` varies inversely). Also `Kenmotsu_2017_docetaxel.R`, `Litjens_2023_linezolid_cns_pbpk.R` and `Matsuki_2025_vancomycin.R`, which report Vss directly rather than deriving a peripheral volume from it.
 - **Notes:** Use `lvss` only when the source estimates `Vss` directly as a primary parameter (e.g. NONMEM `TRANS3`) and `vp = vss - vc` cannot be rewritten as an independent `lvp` without altering covariate or IIV propagation. Supported by `pkTrans("vss")` (`k21 <- q / (vss - vc)`). Ratified 2026-12-25.
 
 ### lvelf (**canonical log-transformed epithelial-lining-fluid compartment volume**)
@@ -8317,12 +8317,6 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:** none.
 - **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R`, `Lu_2014_sglt_qsp.R`.
 
-### lvss (**canonical log-transformed steady-state volume of distribution**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed steady-state volume of distribution.
-- **Source aliases:** none.
-- **Example models:** `Kenmotsu_2017_docetaxel.R`, `Litjens_2023_linezolid_cns_pbpk.R`, `Matsuki_2025_vancomycin.R`.
-
 ### ml_min_per_l_h (**canonical volumetric flow-rate unit conversion factor**)
 - **Type:** paper-named-param
 - **Role:** Volumetric flow-rate unit conversion factor.
@@ -9707,7 +9701,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 
 ## Parameters shared within one model lineage
 
-### dss, lambda_p, lambda_s, mm, pss, sss, vss (**canonical parameters shared by the Gall 2023 and Pin 2026 models**)
+### dss, lambda_p, lambda_s, mm, pss, sss, n_villus_ss (**canonical parameters shared by the Gall 2023 and Pin 2026 models**)
 - **Type:** model-family-param
 - **Role:** Parameters of one mechanism that these papers reuse.
 - **Names:**
@@ -9717,7 +9711,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `mm` -- crypt-to-villus migration shape coefficient.
   - `pss` -- steady-state proliferative-progenitor cell number.
   - `sss` -- steady-state stem-cell number.
-  - `vss` -- steady-state villus-cell number in a gut crypt-villus model.
+  - `n_villus_ss` -- steady-state villus-cell number in a gut crypt-villus model. Spelled out because `vss` is the registered steady-state volume of distribution.
 - **Source aliases:** none.
 - **Example models:** `Gall_2023_doxorubicin_human.R`, `Pin_2026_abemaciclib_human.R`.
 

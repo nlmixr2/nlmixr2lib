@@ -1293,6 +1293,35 @@ covariateReferences <- function(model, covariates = NULL) {
   if (anyNA(ok)) NA else all(ok)
 }
 
+# TRUE for a `threshold` row that is a `min()` / `max()` clamp which does not
+# bind at `value`: `max(ADA_TITER, 1)` returns the titre itself at a titre of 1,
+# so the clamp cannot make the effect non-neutral there. Such a row carries no
+# target of its own, so .crRowNeutral() can only answer NA for it, which would
+# otherwise be reported as "not neutral".
+.crHingeInert <- function(rows, lstExpr, thetaVals, etaNames, cov, value) {
+  envs <- lapply(c(0.6180339887, 1.3247179572),
+                 function(o) .crExecute(lstExpr, thetaVals, etaNames, cov, value, o))
+  vapply(
+    seq_len(nrow(rows)),
+    function(i) {
+      ex <- tryCatch(str2lang(rows$expression[i]), error = function(err) NULL)
+      if (is.null(ex) || !is.call(ex) || !(as.character(ex[[1]]) %in% c("min", "max"))) {
+        return(FALSE)
+      }
+      all(vapply(
+        envs,
+        function(env) {
+          v <- tryCatch(eval(ex, env), error = function(err) NA_real_)
+          is.numeric(v) && length(v) == 1L && !is.na(v) &&
+            isTRUE(abs(v - value) <= 1e-6 * max(1, abs(value)))
+        },
+        logical(1)
+      ))
+    },
+    logical(1)
+  )
+}
+
 # .crNeutralAt() for rows of one covariate of a ui. A `proportional` effect is
 # neutral where the covariate is 1; `saturating`, `data_dependent` and
 # `structural` effects have no neutral value and are reported as not neutral.
@@ -1305,6 +1334,8 @@ covariateReferences <- function(model, covariates = NULL) {
   thetaVals <- stats::setNames(th$est, th$name)
   etaNames <- iniDf$name[is.na(iniDf$ntheta) & !is.na(iniDf$neta1) & iniDf$neta1 == iniDf$neta2]
   out <- .crNeutralAt(rows, ui$lstExpr, thetaVals, etaNames, cov, value)
+  inert <- .crHingeInert(rows, ui$lstExpr, thetaVals, etaNames, cov, value)
+  out[rows$kind == "threshold" & inert] <- TRUE
   out[rows$kind == "proportional"] <- isTRUE(all.equal(value, 1))
   out[rows$kind %in% c("saturating", "data_dependent", "structural")] <- FALSE
   if (any(!out | is.na(out))) {

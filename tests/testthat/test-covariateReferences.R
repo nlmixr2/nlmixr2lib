@@ -674,3 +674,21 @@ test_that("a mixture reads the reference out of every value branch", {
   expect_equal(sort(unique(split$reference[split$kind == "centred"])), c(43.5, 50))
 
 })
+
+test_that("a clamp that does not bind at the tested value leaves the effect neutral", {
+  # `max(ADA_TITER, 1)` guards a log against a titre coded 0; at a titre of 1 it
+  # returns the titre itself, so it cannot make the effect non-neutral there.
+  ui <- .crTestUi(
+    quote({
+      titer_use <- max(ADA_TITER, 1)
+      cl <- exp(lcl + etalcl) * (1 + e_cov * log(titer_use))
+    }),
+    thetas = c(e_cov = 0.0487)
+  )
+  rows <- covariateReferences(ui, covariates = "ADA_TITER")
+  rows <- rows[rows$kind != "unrecognised", , drop = FALSE]
+  expect_gt(nrow(rows), 0)
+  expect_true(all(.covRefNeutralAtUi(ui, rows, "ADA_TITER", 1)))
+  # At a titre of 0 the clamp does bind, so neutrality there is not claimed.
+  expect_false(isTRUE(all(.covRefNeutralAtUi(ui, rows, "ADA_TITER", 0))))
+})

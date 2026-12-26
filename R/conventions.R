@@ -1134,6 +1134,14 @@
     "lesion",
     "lesions",
     "RLU",
+    # Counted entities of a culture or assay that reports a titre rather than a
+    # colony count: colour-changing units (mycoplasma), plaque-forming-unit
+    # equivalents (viral genome copies calibrated against a plaque assay) and
+    # colony equivalents (fungal burden by qPCR).
+    "ccu",
+    "CCU",
+    "PFUe",
+    "CE",
     "count"
   )
 )

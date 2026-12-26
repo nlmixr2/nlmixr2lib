@@ -89,7 +89,7 @@ Swierczek_2020_rolipram_endotoxemia <- function() {
 
     # ADAPT weighted least squares; no residual-error magnitude reported.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma TNF-alpha (fraction; not reported in the source)")
+    label("Proportional residual error on plasma TNF-alpha, not reported in the source (fraction)")
   })
 
   model({
