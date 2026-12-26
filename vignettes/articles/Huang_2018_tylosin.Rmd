@@ -1,0 +1,699 @@
+---
+title: "Tylosin PK and ex vivo PK/PD against Streptococcus suis in pigs (Huang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tylosin PK and ex vivo PK/PD against Streptococcus suis in pigs (Huang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_healthy"))$reference`
+* Article: [BMC Vet Res 2018;14:319](https://doi.org/10.1186/s12917-018-1645-3)
+
+Huang et al. (2018) evaluated the pharmacokinetics (PK) and *ex vivo*
+pharmacodynamics (PD) of intramuscular tylosin (10 mg/kg) against
+*Streptococcus suis* CVCC606 in healthy pigs and in pigs with experimental
+porcine streptococcosis. The authors fitted each health-state cohort separately
+in WinNonlin 5.2, yielding four independent models that are packaged side by
+side in `nlmixr2lib`:
+
+| Model | Component | Cohort | Source table |
+|---|---|---|---|
+| `Huang_2018_tylosin_pk_healthy` | 1-cmt first-order IM PK | Healthy pigs (n = 8) | Table 2 (Healthy) |
+| `Huang_2018_tylosin_pk_infected` | 1-cmt first-order IM PK | *S. suis*-infected pigs (n = 8) | Table 2 (Porcine streptococcosis) |
+| `Huang_2018_tylosin_pkpd_healthy` | Ex vivo inhibitory sigmoid Emax | Healthy pig serum | Table 5 (Healthy) |
+| `Huang_2018_tylosin_pkpd_infected` | Ex vivo inhibitory sigmoid Emax | *S. suis*-infected pig serum | Table 5 (Porcine streptococcosis) |
+
+* Healthy PK description: `r rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_healthy"))$description`
+* Infected PK description: `r rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_infected"))$description`
+* Healthy PK/PD description: `r rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_healthy"))$description`
+* Infected PK/PD description: `r rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_infected"))$description`
+
+# Population
+
+Sixteen crossbred pigs (Duroc x Large White x Landrace, 6 weeks old, mean +/- SD
+body weight 16 +/- 2 kg, either sex) were acclimatized for 1 week and randomized
+equally into Group A (*S. suis*-infected, n = 8) and Group B (healthy control,
+n = 8; Methods "Animals"). Group A was inoculated subcutaneously with 1 mL of
+1.2 x 10^9 CFU/mL *Streptococcus suis* CVCC606 (serotype 2, pig isolate). Once
+porcine streptococcosis signs developed (fever 40.0-42.0 C, anorexia, lameness,
+and respiratory/CNS signs), all 16 pigs received a single 10 mg/kg intramuscular
+dose of tylosin (50 mg/mL injectable solution). Blood (2 mL, without
+anticoagulant) was collected at 0, 0.17, 0.33, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10
+and 12 h post-dose, and serum was assayed by UV-HPLC (286 nm; LOD 30 ng/mL,
+LOQ 50 ng/mL; Methods "Dose and sampling" and "HPLC analysis of tylosin in
+serum").
+
+For *in vitro* and *ex vivo* PD, *S. suis* CVCC606 exhibited a tylosin MIC of
+0.25 ug/mL and MBC of 1 ug/mL in both Mueller-Hinton broth and pig serum, with
+an MPC of 1 ug/mL (mutant selection window 0.25-1 ug/mL). For the *ex vivo*
+time-kill assay, 5 uL of stationary-phase culture was added to 0.5 mL of serum
+collected at each PK time point (final inoculum 1 x 10^6 CFU/mL) and incubated
+at 37 C with viable plate counts at 1, 2, 4, 8, 12 and 24 h (LOD 10 CFU/mL).
+
+The same metadata are accessible programmatically via
+`readModelDb("<model>")()$population`:
+
+```{r population}
+pop_h <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_healthy"))$population
+pop_i <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_infected"))$population
+shown <- c("species", "n_subjects", "n_studies", "age_median",
+           "weight_range", "sex", "disease_state", "dose_range", "regions")
+tibble::tibble(
+  Field = shown,
+  `Healthy PK` = vapply(pop_h[shown], function(x) paste(as.character(x), collapse = "; "), character(1)),
+  `Infected PK` = vapply(pop_i[shown], function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable()
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+all four model files under `inst/modeldb/specificDrugs/`. The table below
+summarizes every equation and parameter across the four models.
+
+| Model(s) | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| PK (both) | `d/dt(depot) <- -ka * depot`; `d/dt(central) <- ka * depot - kel * central` | n/a | Results "Pharmacokinetics of tylosin in pigs" and Table 2 footnote ("one-compartment model with first order input and output") |
+| PK (both) | `vc <- cl / kel`; `Cc <- central / vc` | n/a | Algebraic identity `V/F = (CL/F) / ke`; `(mg/kg) / (L/kg) = ug/mL` |
+| `pk_healthy` | `lka = log(0.521)` | 0.521 /h | Table 2, Healthy, `ka = 0.521 +/- 0.061 1/h` |
+| `pk_healthy` | `lkel = log(0.518)` | 0.518 /h | Table 2, Healthy, `ke = 0.518 +/- 0.060 1/h` |
+| `pk_healthy` | `lcl = log(15.944 * 60 / 1000)` | 0.95664 L/h/kg | Table 2, Healthy, `CL/F = 15.944 +/- 2.946 mL/min[/kg]` (see Errata) |
+| `pk_infected` | `lka = log(0.759)` | 0.759 /h | Table 2, Porcine streptococcosis, `ka = 0.759 +/- 0.372 1/h` |
+| `pk_infected` | `lkel = log(0.634)` | 0.634 /h | Table 2, Porcine streptococcosis, `ke = 0.634 +/- 0.152 1/h` |
+| `pk_infected` | `lcl = log(18.1326 * 60 / 1000)` | 1.087956 L/h/kg | Table 2, Porcine streptococcosis, `CL/F = 18.1326 +/- 7.265 mL/min[/kg]` (verified against Table 6) |
+| PK (both) | `addSd = fixed(0)` | 0 ug/mL | Not reported in Methods "PK analysis" or Table 2 |
+| PK/PD (both) | `eff_log10 <- e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)` | n/a | Methods "PK and PD integration and modeling" equation (canonical roles for Table 5 inverted labels) |
+| PK/PD (both) | `d/dt(bact) <- log(10) * (eff_log10 / 24) * bact` | n/a | Uniform 24 h rate encoding so `log10(bact)` changes by `eff_log10` over 24 h |
+| `pkpd_healthy` | `e0` | 3.230 log10 CFU/mL | Table 5, Healthy, row `E max = 3.230` (zero-exposure control growth, Table 4 at 0 h) |
+| `pkpd_healthy` | `emax` | -3.488 log10 CFU/mL | Table 5, Healthy, row `E0 = -3.488` (maximal kill, Table 4 at 2 h) |
+| `pkpd_healthy` | `lec50 = log(11.171)` | 11.171 h | Table 5, Healthy, row `EC50 = 11.171` |
+| `pkpd_healthy` | `hill` | 1.707 | Table 5, Healthy, row `N = 1.707` (natural-scale WinNonlin estimate) |
+| `pkpd_infected` | `e0` | 3.345 log10 CFU/mL | Table 5, Porcine streptococcosis, row `E max = 3.345` (zero-exposure control growth, Table 4 at 0 h) |
+| `pkpd_infected` | `emax` | -3.620 log10 CFU/mL | Table 5, Porcine streptococcosis, row `E0 = -3.620` (maximal kill, Table 4 at 1.5 h) |
+| `pkpd_infected` | `lec50 = log(12.233)` | 12.233 h | Table 5, Porcine streptococcosis, row `EC50 = 12.233` |
+| `pkpd_infected` | `hill` | 1.849 | Table 5, Porcine streptococcosis, row `N = 1.849` (natural-scale WinNonlin estimate) |
+| PK/PD (both) | `log10_cfu0 = fixed(6)` | 6 log10 CFU/mL | Methods "Ex vivo antibacterial activity of tylosin" (`1 x 10^6 cfu/mL`) |
+| PK/PD (both) | `addSd = fixed(0)` | 0 log10 CFU/mL | Not reported in Table 5 |
+| PK/PD (both) | `AUCMIC_TYLO` | covariate (h) | Table 4 and Table 5 ex vivo `AUC24h/MIC` index |
+
+## Dimensional analysis and parameter verification
+
+For the PK models, doses enter `depot` in `mg/kg`, `ka` and `kel` have units
+`1/h`, `cl` has units `L/h/kg`, and `vc = cl / kel` has units `L/kg`. Therefore
+`Cc = central / vc` has units `(mg/kg) / (L/kg) = mg/L = ug/mL`. For the PK/PD
+models, `AUCMIC_TYLO` and `ec50` share units `h`, `hill` is unitless,
+`eff_log10` is the signed change in `log10(CFU/mL)` over 24 h, and
+`log(10) * (eff_log10 / 24) * bact` has units `CFU/mL/h`, matching `d/dt(bact)`.
+
+```{r param-audit}
+pk_h_th   <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_healthy"))$theta
+pk_i_th   <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_infected"))$theta
+pkpd_h_th <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_healthy"))$theta
+pkpd_i_th <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_infected"))$theta
+
+stopifnot(
+  isTRUE(all.equal(exp(pk_h_th[["lka"]]),  0.521, tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pk_h_th[["lkel"]]), 0.518, tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pk_h_th[["lcl"]]),  15.944 * 60 / 1000, tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pk_i_th[["lka"]]),  0.759, tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pk_i_th[["lkel"]]), 0.634, tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pk_i_th[["lcl"]]),  18.1326 * 60 / 1000, tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_h_th[["e0"]],         3.230,  tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_h_th[["emax"]],      -3.488,  tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pkpd_h_th[["lec50"]]), 11.171, tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_h_th[["hill"]],       1.707,  tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_i_th[["e0"]],         3.345,  tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_i_th[["emax"]],      -3.620,  tolerance = 1e-8)),
+  isTRUE(all.equal(exp(pkpd_i_th[["lec50"]]), 12.233, tolerance = 1e-8)),
+  isTRUE(all.equal(pkpd_i_th[["hill"]],       1.849,  tolerance = 1e-8))
+)
+```
+
+# Virtual cohort and PK simulation
+
+Because Huang 2018 reported arithmetic mean +/- SD estimates from individual
+WinNonlin fits with no between-subject variance model, the PK simulation runs
+deterministic typical-value profiles for a single 10 mg/kg IM dose in healthy
+pigs (`id = 1`) and *S. suis*-infected pigs (`id = 2`) across a dense grid
+spanning 0 to 24 h that includes all 13 published sampling times (0 to 12 h).
+
+```{r pk-simulate}
+sample_times <- c(0, 0.17, 0.33, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)
+obs_times <- sort(unique(c(sample_times, seq(0, 24, by = 0.05))))
+
+make_pk_events <- function(id_val, grp_label) {
+  doses <- tibble::tibble(
+    id = id_val, time = 0, amt = 10, evid = 1L, cmt = "depot",
+    treatment = grp_label
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = obs_times, amt = 0, evid = 0L, cmt = "central",
+    treatment = grp_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_h <- make_pk_events(1L, "Healthy")
+ev_i <- make_pk_events(2L, "Infected")
+events_pk <- dplyr::bind_rows(ev_h, ev_i)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+
+mod_pk_h <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_healthy"))
+mod_pk_i <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pk_infected"))
+
+sim_h <- as.data.frame(
+  rxode2::rxSolve(mod_pk_h, events = ev_h, keep = "treatment",
+                  rtol = 1e-10, atol = 1e-12)
+)
+if (is.null(sim_h$id)) sim_h$id <- 1L
+
+sim_i <- as.data.frame(
+  rxode2::rxSolve(mod_pk_i, events = ev_i, keep = "treatment",
+                  rtol = 1e-10, atol = 1e-12)
+)
+if (is.null(sim_i$id)) sim_i$id <- 2L
+
+sim_pk <- dplyr::bind_rows(sim_h, sim_i)
+
+# Verify numeric ODE against closed-form one-compartment Bateman solution
+bateman <- function(t, dose, ka, ke, cl) {
+  v <- cl / ke
+  (dose / v) * (ka / (ka - ke)) * (exp(-ke * t) - exp(-ka * t))
+}
+cf_h <- bateman(sim_h$time, 10, 0.521, 0.518, 15.944 * 60 / 1000)
+cf_i <- bateman(sim_i$time, 10, 0.759, 0.634, 18.1326 * 60 / 1000)
+stopifnot(
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE)),
+  max(abs(sim_h$Cc - cf_h)) < 1e-6,
+  max(abs(sim_i$Cc - cf_i)) < 1e-6
+)
+```
+
+# Replicate published figures
+
+## Figure 3: Serum tylosin concentration-time profiles
+
+Figure 3 of Huang 2018 plots mean +/- SD serum tylosin concentrations on a
+semi-logarithmic scale from 0 to 12 h after a 10 mg/kg IM dose in healthy and
+*S. suis*-infected pigs. The panel below overlays the simulated typical-value
+profiles from `Huang_2018_tylosin_pk_healthy` and
+`Huang_2018_tylosin_pk_infected` together with the serum concentrations implied
+by Table 4 (`AUC24h/MIC / 24`; see *Errata*) and horizontal reference lines at
+the *S. suis* CVCC606 MIC (0.25 ug/mL) and MBC/MPC (1.0 ug/mL).
+
+```{r figure-3}
+# Table 4 ex vivo column divided by 24 h recovers the Figure 3 mean profiles
+t4_obs <- tibble::tibble(
+  time = rep(c(0.17, 0.33, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12), 2),
+  treatment = rep(c("Healthy", "Infected"), each = 12),
+  aucmic_tab4 = c(
+    10.587, 16.617, 24.177, 35.904, 46.572, 56.271,
+    49.797, 32.676, 13.854, 4.794, 2.712, 1.452,
+    11.832, 22.185, 30.768, 49.743, 62.532, 56.343,
+    40.374, 26.565, 12.162, 6.189, 3.393, 1.578
+  ),
+  E_obs = c(
+    -1.199, -1.895, -2.614, -2.932, -3.085, -3.488,
+    -3.329, -2.800, -1.462, 0.587, 1.093, 1.184,
+    -1.833, -2.633, -2.879, -3.234, -3.620, -3.431,
+    -3.091, -2.716, -1.338, -0.212, 0.319, 0.382
+  )
+) |>
+  dplyr::mutate(conc_from_tab4 = aucmic_tab4 / 24)
+
+plot_pk <- subset(sim_pk, time >= 0.1 & time <= 12 & Cc >= 0.01)
+
+ggplot(plot_pk, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = t4_obs,
+    aes(x = time, y = conc_from_tab4, colour = treatment),
+    shape = 1, size = 2.2
+  ) +
+  geom_hline(yintercept = c(0.25, 1.0), linetype = "dotted", colour = "grey45") +
+  annotate("text", x = 11.8, y = 0.28, label = "MIC (0.25 ug/mL)",
+           hjust = 1, size = 3, colour = "grey30") +
+  annotate("text", x = 11.8, y = 1.12, label = "MBC / MPC (1.0 ug/mL)",
+           hjust = 1, size = 3, colour = "grey30") +
+  scale_y_log10(limits = c(0.01, 10)) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum tylosin concentration (ug/mL)",
+    colour = "Group",
+    title = "Figure 3 -- Serum tylosin profiles after 10 mg/kg IM in pigs",
+    subtitle = "Lines: packaged 1-cmt PK models; open circles: Table 4 column divided by 24 h",
+    caption = "Replicates Figure 3 of Huang 2018."
+  ) +
+  theme_bw()
+```
+
+The infected-pig profile reaches a higher, earlier peak (`Cmax = 2.34 ug/mL` at
+`Tmax = 1.44 h`) than the healthy-pig profile (`Cmax = 2.00 ug/mL` at
+`Tmax = 1.93 h`), matching Figure 3 and Table 2 of Huang 2018.
+
+# PKNCA validation
+
+Non-compartmental parameters are computed from the simulated profiles using
+`PKNCA`, stratified by `treatment` (Healthy vs. Infected).
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+The table below compares the PKNCA estimates from the packaged healthy and
+infected PK models against Table 2 of Huang 2018.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Healthy",  2.056, 1.948, 10.804,      1.354,
+  "Infected", 2.372, 1.578, 10.297,      1.152
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "treatment",
+  units     = c(cmax = "ug/mL", aucinf.obs = "h*ug/mL",
+                tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published PK parameters (Huang 2018 Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Confirm every NCA metric agrees within 20% of Huang 2018 Table 2
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(all(!is.na(pct_vals)), max(abs(pct_vals)) < 20)
+```
+
+All eight comparisons agree within 14% of Table 2 (no starred rows). The mild
+negative offset in simulated typical-value `AUC0-inf` relative to Table 2's
+arithmetic mean (`-3.2%` healthy, `-10.7%` infected) is expected from Jensen's
+inequality when comparing `Dose / mean(CL/F)` against `mean(Dose / CL_i/F)`
+under the 40% inter-pig CV in infected `CL/F`. For healthy pigs, `ka = 0.521/h`
+and `ke = 0.518/h` are nearly equal, so the log-linear terminal slope over
+12-24 h slightly overestimates `ln(2)/ke = 1.338 h` (`1.49 h` by PKNCA,
+`+10.4%` vs Table 2's `1.354 h`).
+
+## In vivo PK/PD surrogate indices (Table 3)
+
+Integrating the simulated PK profiles with the *S. suis* CVCC606 MIC
+(0.25 ug/mL) and MBC (1.0 ug/mL) reproduces the Table 3 in vivo PK/PD indices:
+
+```{r invivo-pkpd}
+mic_val <- 0.25
+mbc_val <- 1.00
+
+invivo_sim <- sim_pk |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_auc_mic = max(
+      as.data.frame(nca_res$result)$PPORRES[
+        as.data.frame(nca_res$result)$treatment == unique(treatment) &
+          as.data.frame(nca_res$result)$PPTESTCD == "aucinf.obs"
+      ]
+    ) / mic_val,
+    sim_cmax_mic = max(Cc) / mic_val,
+    sim_t_gt_mic = {
+      idx <- which(Cc > mic_val)
+      if (length(idx) >= 2) max(time[idx]) - min(time[idx]) else 0
+    },
+    sim_t_gt_mbc = {
+      idx <- which(Cc > mbc_val)
+      if (length(idx) >= 2) max(time[idx]) - min(time[idx]) else 0
+    },
+    .groups = "drop"
+  )
+
+invivo_pub <- tibble::tribble(
+  ~treatment, ~pub_auc_mic, ~pub_cmax_mic, ~pub_t_gt_mic, ~pub_t_gt_mbc,
+  "Healthy",  43.216,       8.900,         8.863,         4.712,
+  "Infected", 41.188,       9.768,         7.568,         4.327
+)
+
+dplyr::left_join(invivo_pub, invivo_sim, by = "treatment") |>
+  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "AUC24h/MIC pub (h)" = pub_auc_mic,
+    "AUC24h/MIC sim (h)" = sim_auc_mic,
+    "Cmax/MIC pub" = pub_cmax_mic,
+    "Cmax/MIC sim" = sim_cmax_mic,
+    "T>MIC pub (h)" = pub_t_gt_mic,
+    "T>MIC sim (h)" = sim_t_gt_mic,
+    "T>MBC pub (h)" = pub_t_gt_mbc,
+    "T>MBC sim (h)" = sim_t_gt_mbc
+  ) |>
+  knitr::kable(caption = "In vivo PK/PD surrogate indices: Huang 2018 Table 3 vs. simulated PK profiles.")
+```
+
+# Ex vivo sigmoid Emax PK/PD validation
+
+## Validation of Table 5 breakpoints and Table 6 dosage regimen
+
+Inverting the packaged inhibitory sigmoid Emax curve
+`E = e0 - (e0 - emax) * Ce^hill / (Ce^hill + ec50^hill)` at `E = 0`
+(bacteriostatic) and `E = -3` (bactericidal, 99.9% reduction) gives:
+
+$$C_e = EC_{50} \left(\frac{y}{1 - y}\right)^{1/N}, \qquad y = \frac{e_0 - E}{e_0 - e_{\max}}$$
+
+Substituting the infected-pig breakpoints together with `MIC = 0.25 ug/mL`,
+`CL/F = 18.1326 mL/min/kg = 1.087956 L/h/kg` (Table 2), and `fu = 0.60`
+(40% protein binding; Methods "Dosage regimen and resistance risk assessment")
+into `Dose = (AUC24/MIC) * MIC * (CL/F) / fu` reproduces Table 6 directly.
+
+```{r pkpd-targets}
+solve_ce <- function(target, e0, emax, ec50, hill) {
+  y <- (e0 - target) / (e0 - emax)
+  ec50 * (y / (1 - y))^(1 / hill)
+}
+
+pkpd_chk <- tibble::tibble(
+  Group = c("Healthy", "Infected"),
+  e0 = c(pkpd_h_th[["e0"]], pkpd_i_th[["e0"]]),
+  emax = c(pkpd_h_th[["emax"]], pkpd_i_th[["emax"]]),
+  ec50 = c(exp(pkpd_h_th[["lec50"]]), exp(pkpd_i_th[["lec50"]])),
+  hill = c(pkpd_h_th[["hill"]], pkpd_i_th[["hill"]]),
+  pub_span = c(6.718, 6.965),
+  pub_stat = c(10.679, 11.736),
+  pub_cid  = c(49.665, 43.032)
+) |>
+  dplyr::mutate(
+    mod_span = e0 - emax,
+    mod_stat = solve_ce(0, e0, emax, ec50, hill),
+    mod_cid  = solve_ce(-3, e0, emax, ec50, hill),
+    stat_pct_diff = 100 * (mod_stat - pub_stat) / pub_stat,
+    cid_pct_diff  = 100 * (mod_cid - pub_cid) / pub_cid
+  )
+
+pkpd_chk |>
+  dplyr::select(Group, pub_span, mod_span, pub_stat, mod_stat,
+                stat_pct_diff, pub_cid, mod_cid, cid_pct_diff) |>
+  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Emax-E0 pub" = pub_span,
+    "e0-emax mod" = mod_span,
+    "Static pub (h)" = pub_stat,
+    "Static mod (h)" = mod_stat,
+    "Static % diff" = stat_pct_diff,
+    "Cidal pub (h)" = pub_cid,
+    "Cidal mod (h)" = mod_cid,
+    "Cidal % diff" = cid_pct_diff
+  ) |>
+  knitr::kable(caption = "Table 5 Emax-E0 span and bacteriostatic/bactericidal AUC24h/MIC breakpoints.")
+
+# Verify Table 6 dosage regimen calculation from infected CL/F, MIC = 0.25, fu = 0.60
+clf_inf <- exp(pk_i_th[["lcl"]])
+dose_tab <- tibble::tibble(
+  Effect = c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)"),
+  target_pub = c(11.736, 43.032),
+  dose_pub = c(5.320, 19.507),
+  dose_calc = c(11.736, 43.032) * 0.25 * clf_inf / 0.60
+) |>
+  dplyr::mutate(pct_diff = 100 * (dose_calc - dose_pub) / dose_pub)
+
+dose_tab |>
+  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "AUC24h/MIC (h)" = target_pub,
+    "Table 6 Dose (mg/kg)" = dose_pub,
+    "Calculated Dose (mg/kg)" = dose_calc,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Reproduction of Huang 2018 Table 6 recommended IM doses (every 24 h).")
+
+stopifnot(
+  max(abs(pkpd_chk$mod_span - pkpd_chk$pub_span)) < 1e-12,
+  max(abs(pkpd_chk$stat_pct_diff)) < 0.2,
+  max(abs(pkpd_chk$cid_pct_diff)) < 0.05,
+  max(abs(dose_tab$pct_diff)) < 0.05
+)
+```
+
+## Figure 4: Ex vivo sigmoid Emax curves
+
+Figure 4 of Huang 2018 plots the 24 h change in `log10(CFU/mL)` against the
+*ex vivo* `AUC24h/MIC` index for healthy pigs (Panel A) and *S. suis*-infected
+pigs (Panel B). The plot below shows the curves from the packaged Table 5
+parameters alongside the Table 4 observed data points (including the `t = 0`
+control row at `AUC24h/MIC = 0`).
+
+```{r figure-4}
+t4_all <- dplyr::bind_rows(
+  tibble::tibble(
+    time = c(0, 0),
+    treatment = c("Healthy", "Infected"),
+    aucmic_tab4 = c(0, 0),
+    E_obs = c(3.230, 3.345)
+  ),
+  t4_obs |> dplyr::select(time, treatment, aucmic_tab4, E_obs)
+)
+
+ce_grid <- seq(0, 70, length.out = 351)
+eff_curve <- function(ce, e0, emax, ec50, hill) {
+  e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)
+}
+
+curves_f4 <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "Healthy",
+    aucmic = ce_grid,
+    E_pred = eff_curve(ce_grid, pkpd_h_th[["e0"]], pkpd_h_th[["emax"]],
+                       exp(pkpd_h_th[["lec50"]]), pkpd_h_th[["hill"]])
+  ),
+  tibble::tibble(
+    treatment = "Infected",
+    aucmic = ce_grid,
+    E_pred = eff_curve(ce_grid, pkpd_i_th[["e0"]], pkpd_i_th[["emax"]],
+                       exp(pkpd_i_th[["lec50"]]), pkpd_i_th[["hill"]])
+  )
+)
+
+ggplot(curves_f4, aes(aucmic, E_pred)) +
+  geom_hline(yintercept = c(0, -3), linetype = "dotted", colour = "grey45") +
+  geom_line(linewidth = 0.9, colour = "steelblue") +
+  geom_point(data = t4_all, aes(x = aucmic_tab4, y = E_obs),
+             shape = 1, size = 2.2, colour = "firebrick") +
+  facet_wrap(~ treatment, ncol = 2) +
+  labs(
+    x = "Ex vivo AUC24h/MIC (h)",
+    y = "E, 24 h change in log10(CFU/mL)",
+    title = "Figure 4 -- Sigmoid Emax relationship for S. suis in pig serum",
+    subtitle = "Blue line: packaged Table 5 model; red circles: Table 4 observations (incl. t = 0 control)",
+    caption = "Replicates Figure 4 of Huang 2018 (see Errata regarding Figure 4 t > 0 intercept)."
+  ) +
+  theme_bw()
+```
+
+## Ex vivo 24 h time-kill ODE trajectories and encoding verification
+
+Solving `Huang_2018_tylosin_pkpd_healthy` and `Huang_2018_tylosin_pkpd_infected`
+over 24 h at fixed `AUCMIC_TYLO` exposures verifies that the ODE
+`d/dt(bact) <- log(10) * (eff_log10 / 24) * bact` moves `log10(bact)` from the
+starting inoculum (`6.0 log10 CFU/mL`) by exactly `eff_log10`.
+
+```{r pkpd-ode-check}
+mod_pd_h <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_healthy"))
+mod_pd_i <- rxode2::rxode(readModelDb("Huang_2018_tylosin_pkpd_infected"))
+
+solve_pd <- function(ui, aucmic, label, grp, t_grid = seq(0, 24, by = 0.5)) {
+  ev <- data.frame(id = 1L, time = t_grid, AUCMIC_TYLO = aucmic,
+                   amt = 0, evid = 0L, cmt = "bact")
+  out <- as.data.frame(
+    rxode2::rxSolve(ui, events = ev, keep = "AUCMIC_TYLO",
+                    rtol = 1e-10, atol = 1e-12)
+  )
+  out$scenario <- label
+  out$treatment <- grp
+  out
+}
+
+traj <- dplyr::bind_rows(
+  solve_pd(mod_pd_h, 0,      "Control (0 h)",        "Healthy"),
+  solve_pd(mod_pd_h, 10.679, "Bacteriostatic (E=0)", "Healthy"),
+  solve_pd(mod_pd_h, 49.665, "Bactericidal (E=-3)",  "Healthy"),
+  solve_pd(mod_pd_h, 200,    "High exposure (200 h)","Healthy"),
+  solve_pd(mod_pd_i, 0,      "Control (0 h)",        "Infected"),
+  solve_pd(mod_pd_i, 11.736, "Bacteriostatic (E=0)", "Infected"),
+  solve_pd(mod_pd_i, 43.032, "Bactericidal (E=-3)",  "Infected"),
+  solve_pd(mod_pd_i, 200,    "High exposure (200 h)","Infected")
+) |>
+  dplyr::mutate(
+    scenario = factor(scenario, levels = c(
+      "Control (0 h)", "Bacteriostatic (E=0)",
+      "Bactericidal (E=-3)", "High exposure (200 h)"
+    ))
+  )
+
+ggplot(traj, aes(time, log_cfu, colour = scenario)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~ treatment, ncol = 2) +
+  labs(
+    x = "Ex vivo incubation time (h)",
+    y = "log10(CFU/mL)",
+    colour = "AUCMIC_TYLO",
+    title = "Ex vivo 24 h S. suis trajectories from the packaged PK/PD ODE models",
+    subtitle = "Starting inoculum 1 x 10^6 CFU/mL (Huang 2018 Methods)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Deterministic ODE exactness checks on state `bact` (24 h change vs algebraic E)
+ode_end_change <- function(ui, ce_val) {
+  s <- solve_pd(ui, ce_val, "chk", "chk", t_grid = c(0, 24))
+  log10(s$bact[s$time == 24]) - log10(s$bact[s$time == 0])
+}
+
+err_ctrl_h <- abs(ode_end_change(mod_pd_h, 0) - pkpd_h_th[["e0"]])
+err_ctrl_i <- abs(ode_end_change(mod_pd_i, 0) - pkpd_i_th[["e0"]])
+err_cid_h  <- abs(ode_end_change(mod_pd_h, 49.665) - (-3))
+err_cid_i  <- abs(ode_end_change(mod_pd_i, 43.032) - (-3))
+err_sat_h  <- abs(ode_end_change(mod_pd_h, 1e4) - pkpd_h_th[["emax"]])
+err_sat_i  <- abs(ode_end_change(mod_pd_i, 1e4) - pkpd_i_th[["emax"]])
+
+stopifnot(
+  err_ctrl_h < 1e-6, err_ctrl_i < 1e-6,
+  err_cid_h  < 1e-3, err_cid_i  < 1e-3,
+  err_sat_h  < 1e-3, err_sat_i  < 1e-3
+)
+```
+
+# Assumptions and deviations
+
+* **No between-subject variability or residual error model.** Huang 2018 fitted
+  individual pig serum PK profiles by nonlinear least squares in WinNonlin 5.2
+  and reported arithmetic means +/- SD across n = 8 animals per group (Table 2),
+  and reported point estimates only for the ex vivo sigmoid Emax fits (Table 5).
+  Accordingly, none of the four packaged models carries `eta` parameters, and
+  `addSd` is fixed at 0 for deterministic typical-value simulation.
+* **PK parameterization directly in Table 2 parameters.** Table 2 reports `ka`,
+  `ke`, and `CL/F` without printing `V/F`. The two PK models store `lka`,
+  `lkel`, and `lcl` directly in `ini()` and derive `vc <- cl / kel` in
+  `model()` (`1.8468 L/kg` healthy; `1.7160 L/kg` infected).
+* **Natural-scale Hill coefficient.** Because Huang 2018 estimated `N` on its
+  natural scale in WinNonlin without log transformation, `hill` is encoded as
+  bare `hill` rather than `lhill`.
+* **Ratio-carrying exposure covariate `AUCMIC_TYLO`.** Although Huang 2018
+  reports `MIC = 0.25 ug/mL`, the ex vivo PK/PD models accept the already-formed
+  ratio covariate `AUCMIC_TYLO` (h) rather than absolute AUC divided by a fixed
+  `mic` parameter because Table 4's ex vivo `AUC24h/MIC` column does not match
+  `24 * C(t) / 0.25` (see Errata item 3 below).
+* **Uniform 24 h rate encoding and 1-CFU/mL observation floor.** The ex vivo
+  sigmoid Emax model was fitted only to the 0-to-24 h change in `log10(CFU/mL)`.
+  Spreading `eff_log10` uniformly over 24 h (`d/dt(bact) = ln(10) *
+  (eff_log10 / 24) * bact`) reproduces the paper's model exactly at 24 h, and
+  `log_cfu <- log10(bact + 1)` guards against non-finite logarithms at extreme
+  kill.
+* **No errata or supplementary files in the PMC record.** As of 2026-12-26, the
+  PMC XML record for PMC6201559 contains no published corrigendum or
+  supplementary data files.
+
+# Errata and internal inconsistencies in the source
+
+1. **Table 2 `CL/F` unit omits `/kg`.** Table 2 prints `CL/F` with unit
+   `mL/min` (`15.944` healthy, `18.1326` infected). Both Dose/AUC mass balance
+   after the 10 mg/kg dose (`10 / 10.804 = 0.926 L/h/kg ~= 15.4 mL/min/kg`) and
+   the Table 6 dosage formula (`11.736 * 0.25 * 1.087956 / 0.60 = 5.320 mg/kg`;
+   `43.032 * 0.25 * 1.087956 / 0.60 = 19.507 mg/kg`, matching Table 6 to 0.002%)
+   prove that `CL/F` is body-weight normalized (`mL/min/kg`, i.e., `0.95664`
+   and `1.087956 L/h/kg`).
+2. **Table 5 swaps the `Emax` and `E0` plateau labels relative to the Methods
+   equation.** Methods prints `E = E0 - (Emax - E0) * Ce^N / (EC50^N + Ce^N)`
+   and calls `E0` the control change and `Emax` the maximum effect. In Table 5,
+   however, row `E max` holds the positive control growth (`+3.230` healthy,
+   `+3.345` infected, identical to Table 4 at `t = 0`), row `E0` holds the
+   negative maximal kill (`-3.488` healthy, `-3.620` infected, identical to the
+   minimum `E` in Table 4), and row `Emax - E0` equals `3.230 - (-3.488) = 6.718`
+   and `3.345 - (-3.620) = 6.965`. The packaged models assign canonical roles
+   (`e0` = zero-exposure control growth, `emax` = maximal saturating kill)
+   without altering any numerical value, reproducing all four Table 5
+   breakpoints to within 0.13%.
+3. **Table 4 ex vivo `AUC24h/MIC` equals `24 * C(t)` without dividing by
+   `MIC = 0.25 ug/mL`.** Dividing the Table 4 `AUC24h/MIC` column by 24 h
+   recovers the serum concentration-time curves of Figure 3 directly (peak
+   `56.271 / 24 = 2.345 ug/mL` at 2 h healthy; `62.532 / 24 = 2.606 ug/mL` at
+   1.5 h infected; trapezoidal `AUC0-inf ~= 10.1 h*ug/mL` for both groups).
+   Had `24 * C(t)` been divided by `MIC = 0.25 ug/mL`, the peak ex vivo index
+   would have been `~225-250 h` rather than `56-63 h`. Because Table 5's
+   `EC50` and breakpoints were fitted directly to Table 4's printed numbers and
+   carried straight into Table 6, the packaged PK/PD models retain the ratio
+   input `AUCMIC_TYLO` verbatim so all published targets are preserved.
+4. **Figure 4 y-intercepts differ from Table 5's control `E max`.** Nonlinear
+   least-squares fitting of the 12 post-dose (`t > 0`) observations in Table 4
+   yields `EC50 = 11.15 h, N = 1.70` (healthy) and `EC50 = 12.14 h, N = 1.85`
+   (infected) -- matching Table 5's `EC50` and `N` -- with y-intercepts of
+   `+1.44` (healthy) and `+0.59` (infected), which match the plotted blue curves
+   in Figure 4A and 4B (which omit the `t = 0` point). Table 5 instead reports
+   the empirical `t = 0` control growth (`+3.230` and `+3.345`) and empirical
+   minimum `E` (`-3.488` and `-3.620`) together with those `EC50` and `N`
+   values, and derives the printed bacteriostatic/bactericidal targets and
+   Table 6 doses from that Table 5 parameter set. The packaged models encode
+   the published Table 5 parameter set verbatim.
+5. **Minor typographical discrepancies in the paper.** Table 2 reports
+   compartmental `Cmax` as `2.056` (healthy) and `2.372 ug/mL` (infected),
+   whereas Table 3 reports observed `Cmax` as `2.225` and `2.442 ug/mL`. The
+   Results text prints infected `Tmax` as `1.548 h` while Table 2 and the
+   Abstract print `1.578` / `1.58 h`. The Discussion prints `10 mg/mL` once
+   where `10 mg/kg` is intended. The Abstract refers to `plasma` whereas
+   Methods and Results confirm that `serum` was collected and assayed.
