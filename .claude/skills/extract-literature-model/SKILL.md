@@ -453,7 +453,17 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
      "<FirstAuthor>_<Year>_<drug>"
    ```
 
-   The script wraps `nlmixr2lib::checkModelConventions()` and emits PR-paste-ready output. Exit 0 = clean; exit 1 = warnings only; exit 2 = errors. Any deviations from the canonical parameter / IIV / residual-error / covariate / compartment conventions (see `references/compartment-names.md`, `references/parameter-names.md`, and `inst/references/covariate-columns.md`) should be either fixed in the model file before committing, or explicitly justified in the vignette's Assumptions and deviations section. `buildModelDb()` runs `checkModelConventions()` implicitly at package-build time, but running the lint explicitly on your new model surfaces drift before commit. Paste the lint output into the PR body so a reviewer can see what was checked.
+   The script wraps `nlmixr2lib::checkModelConventions()` and emits PR-paste-ready output. Exit 0 = clean; exit 1 = warnings only; exit 2 = errors.
+
+   **Exit 2 is a hard gate, like the render gate in step 2: STOP and fix the model file. Do not `git add` anything.** An error is not dischargeable by writing a note in the vignette's Assumptions and deviations section -- that section records a modelling judgement the paper forced, not a convention the extraction declined to follow. Exit 1 (warnings) is the level that may instead be justified there and in the PR body.
+
+   The error most often raised here is `unregistered_parameter`, on a name that is in neither the register nor the model's own declaration. Which of three resolutions applies is decided by how far the concept reaches, never by how many names are involved -- see `references/parameter-names.md` § "Paper-specific parameters":
+
+   - **This paper's own mechanism, used by no other paper** -- declare the names in `paper_specific_parameters` in the model file. This is the common case for QSP and PBPK extractions, and a model with a hundred of its own constants declares a hundred names.
+   - **A concept another paper would also need** -- sidecar to register the stem in `inst/references/parameter-names.md`.
+   - **An abbreviated place or a numbered depot** (reported as `abbreviated_parameter`) -- rename it to the spelled-out form. A declaration does not lift this one.
+
+   Any other deviation from the canonical parameter / IIV / residual-error / covariate / compartment conventions (see `references/compartment-names.md`, `references/parameter-names.md`, and `inst/references/covariate-columns.md`) is fixed in the model file before committing. `buildModelDb()` runs `checkModelConventions()` implicitly at package-build time, but running the lint explicitly on your new model surfaces drift before commit. Paste the lint output into the PR body so a reviewer can see what was checked.
 
 5. **Verify no non-ASCII characters in the new model file or vignette (mandatory pre-push gate).** R CMD check warns on non-ASCII strings in package data — the `description <-` field of every model file is reified into `data/modeldb.rda`, so a single em-dash, en-dash, multiplication sign, or Greek letter in the description triggers a `WARNING: found non-ASCII strings` on every platform. Apply the gate to both the `.R` file and the `.Rmd` vignette.
 
@@ -501,7 +511,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
    residual-error form, data origin, study counts, PKNCA sentence, or
    anything else that lives in the model file's metadata or vignette. A
    reviewer who wants those details clicks through to the model file.
-8. Commit the model file, the vignette under `vignettes/articles/`, the regenerated `modeldb.rda` / `modeldb.qs2` / `modeldb.Rd`, the `NEWS.md` entry, and any updates to `inst/references/covariate-columns.md` (if a new covariate was registered) together on the feature branch.
+8. Commit the model file, the vignette under `vignettes/articles/`, the regenerated `modeldb.rda` / `modeldb.rds` / `modeldb.Rd`, the `NEWS.md` entry, and any updates to `inst/references/covariate-columns.md` (if a new covariate was registered) together on the feature branch.
 9. Push the branch and open a PR against `main`. Use `gh pr create` with a title like `Add <Author> <Year> <drug> model`. **Before pushing, confirm steps 2 (vignette render) and 5 (non-ASCII check) were both run on the final state of the model and vignette files and both exited clean.** If either file was edited after the last gate run — even for a typo fix or a cosmetic comment change — re-run both gates; do not push on the strength of an earlier check against an older copy.
 
    The PR body MUST include the verbatim `RENDER_GATE stem=... exit=0 html_bytes=...` line printed by step 2 (and a matching line for any re-runs after edits). Reviewers use this line to confirm the gate actually ran on the file contents in the PR head — a missing or fabricated line is grounds for the reviewer to request a fresh render before merge.

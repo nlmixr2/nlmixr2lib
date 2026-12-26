@@ -2,7 +2,13 @@
 
 **Machine-readable source of truth:** `inst/references/parameter-names.md` in the `nlmixr2lib` package. That file is parsed at runtime by `R/conventions.R::.parseTypedNamesMd` and seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
 
-**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a parameter name that is NOT in this document, file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonrenal` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing. Trivial notation differences (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) translate silently and do NOT need a sidecar.
+**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting).** A name this document does not carry takes one of three routes, chosen by how far the concept reaches -- not by how many names are involved:
+
+- **A concept another paper would also need** -- file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonrenal` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing.
+- **This paper's own mechanism, which no other model will reuse** -- do NOT sidecar. Declare it in `paper_specific_parameters` in the model file; see § "Paper-specific parameters" below. A mechanistic QSP or PBPK paper contributes tens to hundreds of these, and sidecaring them one at a time is neither expected nor wanted.
+- **A trivial notation difference** (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) -- translate silently; no sidecar.
+
+Whichever route applies, the name must end up registered, declared, or renamed before the model is committed: `checkModelConventions()` reports an `ini()` name that is none of the three as an **error** (category `unregistered_parameter`), and SKILL.md Phase 6 step 4 treats that error as a hard pre-push gate.
 
 ## Spelling rule: a short stem, then whole words
 
@@ -47,6 +53,7 @@ with `_` between them: `v_blood`, `q_brain`, `cl_hepatic`, `lka_depot2`.
 | `KA2`, absorption from the second depot | `lka_depot2` |
 | `PLI`, liver:plasma ratio | `kp_liver` |
 | `KFEC`, faecal excretion | `lkfeces` |
+| `VLI/BW`, liver volume as a body-weight fraction | `fvol_liver`, never `fv_liver` |
 
 The registers hold the canonical lists: `inst/references/parameter-names.md` for
 stems and families, `inst/references/compartment-names.md` for the names of
@@ -57,6 +64,51 @@ follows the same rule and is then declared in `paper_specific_parameters`.
 error (category `abbreviated_parameter`) and gives the spelled-out form. A
 `paper_specific_parameters` declaration does not lift it, and names are not added
 to `inst/references/unregistered-parameter-names.txt`: rename the parameter.
+
+### Paper-specific parameters
+
+A mechanistic paper names constants that belong to its own model and to no other:
+Schirm 2014's `alpha_G` and `a_S_min` granulopoiesis rates, a QSP model's
+per-species binding constants, an action-potential model's channel conductances.
+Registering those would fill the register with names no other paper can match.
+Declare them instead, in a `paper_specific_parameters` metadata field at the top
+of the model function body -- the parameter-side counterpart of the
+`paper_specific_compartments` field in `compartment-names.md`:
+
+```r
+my_model <- function() {
+  description <- "..."
+  reference <- "..."
+  paper_specific_parameters <- c("alpha_G", "alpha_E", "a_S_min", "a_S_nor")
+  units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  ...
+}
+```
+
+A regex form is accepted for a family the paper indexes:
+
+```r
+  paper_specific_parameter_pattern <- "^a_S_"
+```
+
+The regex form is safe to use because a near-miss against a registered concept is
+tested first and a declaration never lowers it: a loose pattern cannot quietly
+admit a synonym of a canonical name.
+
+`checkModelConventions()` reports a declared name at `info` severity and an
+undeclared one as an **error**. Three resolutions exist, and which applies is
+decided by the concept's reach:
+
+| The name is | Resolution |
+|---|---|
+| this paper's own mechanism, used by no other paper | declare it in `paper_specific_parameters` |
+| a concept another paper would also need | sidecar to register the stem in `inst/references/parameter-names.md` |
+| an abbreviated place or a numbered depot | rename it; a declaration does not lift an `abbreviated_parameter` error |
+
+Declaring is the ordinary outcome for QSP and PBPK extractions, and it is not an
+exemption: it is the model stating, in its own file where a reviewer sees it,
+which names are its own. A model with a hundred of its own constants declares a
+hundred names. That is the expected shape, not a reason to leave them undeclared.
 
 ## Structural PK parameters
 

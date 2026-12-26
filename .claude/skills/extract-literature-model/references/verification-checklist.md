@@ -122,7 +122,8 @@ See `references/endogenous-validation.md` for full recipes.
 
 - [ ] `nlmixr2lib::buildModelDb()` runs to completion.
 - [ ] The new model appears in `modellib()`.
-- [ ] `nlmixr2lib::checkModelConventions(model = "<...>")` returns clean (or all deviations are justified in the vignette's Assumptions and deviations section and noted in the PR body).
+- [ ] `nlmixr2lib::checkModelConventions(model = "<...>")` reports no **error**. An error is blocking and is fixed in the model file; only warnings may instead be justified in the vignette's Assumptions and deviations section and noted in the PR body.
+- [ ] Every parameter the paper's own mechanism contributes is declared in `paper_specific_parameters` (or `paper_specific_parameter_pattern`) in the model file. An `ini()` name that is neither registered nor declared is an `unregistered_parameter` **error**; see `references/parameter-names.md` § "Paper-specific parameters" for which of declare / register / rename applies.
 - [ ] **No non-ASCII characters in the new model file or vignette** (mandatory pre-push gate). Run the bash gate in `SKILL.md` Phase 6 Step 5. The model file's `description <-` string is reified into `data/modeldb.rda`; a single non-ASCII character triggers `R CMD check` `WARNING: found non-ASCII strings`, breaking the R-CMD-check matrix. The vignette doesn't break R CMD check directly but can cause downstream encoding surprises (cross-platform, locale, knitr, pkgdown), so apply the gate to both. When the gate matches, substitute using this table:
 
    | Non-ASCII | ASCII replacement |
@@ -149,7 +150,7 @@ See `references/endogenous-validation.md` for full recipes.
 
 When this task runs under `claude_runner`, your `working_dir` is a fresh
 git worktree — NOT the system-installed `nlmixr2lib`. Any verification
-that uses `library(nlmixr2lib)` or `system.file("modeldb.qs2", package =
+that uses `library(nlmixr2lib)` or `system.file("modeldb.rds", package =
 "nlmixr2lib")` will read from the system-installed package, which is
 almost always **stale** (it predates your extraction and has no
 awareness of the new model). You will get a spurious `FALSE` even when
