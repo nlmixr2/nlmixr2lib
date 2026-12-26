@@ -5128,6 +5128,8 @@ navbar:
         href: articles/Chen_2025_iohexol_creatinine.html
       - text: "Iohexol dog (Baklouti 2021)"
         href: articles/Baklouti_2021_iohexol_dog.html
+      - text: "Iohexol goat pig (vanGelder 2021)"
+        href: articles/vanGelder_2021_iohexol_goat_pig.html
       - text: "IonisFxirx (Willmann 2021)"
         href: articles/Willmann_2021_fxi_aso.html
       - text: "IonizableLipid hela qsp (Wang 2024)"
@@ -15267,6 +15269,7 @@ articles:
   - articles/vanErp_2010_sunitinib
   - articles/vanErp_2016_everolimus
   - articles/vanEsdonk_2018_pregabalin_pain_models
+  - articles/vanGelder_2021_iohexol_goat_pig
   - articles/vanGroen_2019_midazolam
   - articles/vanGroen_2021_midazolam
   - articles/vanHasselt_2013_eribulin
