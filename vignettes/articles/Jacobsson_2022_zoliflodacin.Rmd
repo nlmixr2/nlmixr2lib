@@ -1,0 +1,680 @@
+---
+title: "Zoliflodacin (Jacobsson 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zoliflodacin (Jacobsson 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jacobsson_2022_zoliflodacin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jacobsson_2022_zoliflodacin"))$description`
+* Article: [Front Pharmacol 13:874176 (doi:10.3389/fphar.2022.874176)](https://doi.org/10.3389/fphar.2022.874176)
+* Full text (PMC): [PMC9046595](https://pmc.ncbi.nlm.nih.gov/articles/PMC9046595/)
+* Supplementary Material: [Frontiers Supplementary Figures 1-2](https://www.frontiersin.org/articles/10.3389/fphar.2022.874176/full#supplementary-material)
+
+Because this model defines three simultaneously fitted residual-error endpoints
+(`Cc`, `logtot`, and `logres`), observation rows in an `rxode2` event table must
+specify `dvid` (`1L` for `Cc`, `2L` for `logtot`, `3L` for `logres`) with
+`cmt = NA_character_`; `rxode2` returns all three outputs as columns on every
+observation row.
+
+# Population
+
+Jacobsson et al. (2022) evaluated zoliflodacin pharmacodynamics in a dynamic
+in vitro two-compartment cellulosic hollow fiber infection model (HFIM;
+FiberCell Systems Inc.) operated in modified Fastidious Broth (mFB) at 36 C
+and 5% CO2 over 7 days (168 h). The modeled organism is the clinical
+zoliflodacin-susceptible *Neisseria gonorrhoeae* isolate SE600/18 (Sweden, 2018;
+MLST ST7363, NG-MAST ST20643, NG-STAR ST3537; Table 1), which carries a
+pre-existing GyrB S467N amino acid substitution (zoliflodacin agar dilution MIC
+0.25 mg/L, microbroth MIC in mFB 0.5 mg/L; ceftriaxone MIC 0.032 mg/L, cefixime
+0.125 mg/L, ciprofloxacin 0.5 mg/L, azithromycin 0.125 mg/L).
+
+Each cartridge was inoculated with 10 mL of a mid-log phase suspension at
+approximately `10^6 CFU/mL`. Six HFIM arms were conducted for SE600/18: an
+untreated growth control and single oral dose equivalents of 0.5, 1, 2, 3, and
+4 g zoliflodacin. Syringe and peristaltic pumps mimicked the fasted adult human
+protein-unbound plasma concentration-time profile of zoliflodacin (17% unbound
+fraction, 6.47 h half-life, 3-h zero-order infusion; O'Donnell et al., 2019),
+linearly scaled across doses. Quantitative cultures were plated on drug-free
+GCAGP agar (total bacterial burden) and GCAGP agar containing 2x MIC
+zoliflodacin (resistant subpopulation; detection limit >= 100 CFU/cartridge).
+Resistant colonies selected during the 0.5-2 g arms carried an additional GyrB
+D429N substitution (designated SE600/18-D429N; agar MIC 2 mg/L, microbroth MIC
+4 mg/L). Broth zoliflodacin concentrations were measured by LC-MS/MS as
+described in Jacobsson et al. (2021). Separate monoculture HFIM studies of
+SE600/18-D429N (Figures 2-3) and coculture competition biofitness experiments
+(Figure 4) were reported descriptively without a separate mathematical model
+fit.
+
+The same population metadata is available programmatically from the packaged
+model (`readModelDb("Jacobsson_2022_zoliflodacin")()$population`).
+
+# Source trace
+
+Every parameter value in `inst/modeldb/specificDrugs/Jacobsson_2022_zoliflodacin.R`
+carries an inline source-trace comment. The table below gathers all structural
+parameters, inter-arm variability terms, residual-error entries, and ODE
+equations in one audit table.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`Vc`) | `log(1073)` L (median 99.03, SD 1050) | Table 2, row `Vc (L)` |
+| `lcl` (`CL`) | `log(116.3)` L/h (median 13.11, SD 107.2) | Table 2, row `CL (L/hr)` |
+| `lkg_s` (`Kg-s`) | `log(0.68)` 1/h (median 0.117, SD 0.591) | Table 2, row `Kg-s (hr-1)` |
+| `lkg_r` (`Kg-r`) | `log(0.088)` 1/h (median 0.066, SD 0.050) | Table 2, row `Kg-r (hr-1)` |
+| `lkkill_s` (`Kkill-s`) | `log(9.087)` 1/h (median 5.218, SD 4.065) | Table 2, row `Kkill-s (hr-1)` |
+| `lkkill_r` (`Kkill-r`) | `log(1.820)` 1/h (median 0.520, SD 1.759) | Table 2, row `Kkill-r (hr-1)` |
+| `lc50_s` (`C50-s`) | `log(0.724)` mg/L (median 0.134, SD 0.670) | Table 2, row `C50-s (mg/L)` |
+| `lc50_r` (`C50-r`) | `log(2.527)` mg/L (median 1.274, SD 1.802) | Table 2, row `C50-r (mg/L)` |
+| `hill_s` (`Hs`) | `4.202` unitless (median 3.191, SD 2.350) | Table 2, row `Hs` |
+| `hill_r` (`Hr`) | `13.86` unitless (median 5.663, SD 12.78) | Table 2, row `Hr` |
+| `lpopmax` (`POPMAX`) | `log(0.261e11)` CFU/mL (median `0.109e11`, SD `0.337e11`) | Table 2, row `POPMAX (CFU/ml)` |
+| `lic2` (`IC2`) | `log(8.789e5)` CFU/mL (median `1.066e5`, SD `9.209e5`) | Table 2, row `IC2 (CFU/ml)` |
+| `lic3` (`IC3`) | `log(5.012)` CFU/mL (median 3.059, SD 3.769) | Table 2, row `IC3 (CFU/ml)` |
+| `etalvc` | `0.671714` (`log(1 + (1050/1073)^2)`) | Table 2, `Vc` SD/mean |
+| `etalcl` | `0.614986` (`log(1 + (107.2/116.3)^2)`) | Table 2, `CL` SD/mean |
+| `etalkg_s` | `0.562677` (`log(1 + (0.591/0.68)^2)`) | Table 2, `Kg-s` SD/mean |
+| `etalkg_r` | `0.279774` (`log(1 + (0.050/0.088)^2)`) | Table 2, `Kg-r` SD/mean |
+| `etalkkill_s` | `0.182418` (`log(1 + (4.065/9.087)^2)`) | Table 2, `Kkill-s` SD/mean |
+| `etalkkill_r` | `0.659637` (`log(1 + (1.759/1.820)^2)`) | Table 2, `Kkill-r` SD/mean |
+| `etalc50_s` | `0.618635` (`log(1 + (0.670/0.724)^2)`) | Table 2, `C50-s` SD/mean |
+| `etalc50_r` | `0.411122` (`log(1 + (1.802/2.527)^2)`) | Table 2, `C50-r` SD/mean |
+| `etahill_s` | `0.272139` (`log(1 + (2.350/4.202)^2)`) | Table 2, `Hs` SD/mean |
+| `etahill_r` | `0.615309` (`log(1 + (12.78/13.86)^2)`) | Table 2, `Hr` SD/mean |
+| `etalpopmax` | `0.981016` (`log(1 + (0.337/0.261)^2)`) | Table 2, `POPMAX` SD/mean |
+| `etalic2` | `0.740917` (`log(1 + (9.209/8.789)^2)`) | Table 2, `IC2` SD/mean |
+| `etalic3` | `0.448203` (`log(1 + (3.769/5.012)^2)`) | Table 2, `IC3` SD/mean |
+| `propSd` | `fixed(0.028)` (2.8% LC-MS/MS CV at 0.5 mg/L) | Inherited from cited Jacobsson 2021 Methods (`Zoliflodacin Concentration Determination`) |
+| `addSd_logtot` | `fixed(0)` | Not published in Jacobsson 2022 |
+| `addSd_logres` | `fixed(0)` | Not published in Jacobsson 2022 |
+| `d/dt(central)` | `-kel * central` (3-h zero-order infusion) | Methods (`Hollow Fiber Infection Model`, `Population PK/PD Mathematical Modeling`); Brown 2015 |
+| `d/dt(bact_susceptible)` | `kg_s * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
+| `d/dt(bact_resistant)` | `kg_r * nr * (1 - (ns + nr)/popmax) - kkill_r * mr * nr` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
+| `Cc`, `logtot`, `logres` | `central / vc`, `log10(ns + nr + 1e-30)`, `log10(nr + 1e-30)` | Methods & Supplementary Figure 2A-F |
+
+# Virtual cohort
+
+Original arm-level observations and individual Bayesian posterior vectors were
+not deposited publicly. We construct:
+
+1. A **typical-value deterministic cohort** covering the six SE600/18 HFIM arms
+   (untreated growth control, 0.5, 1, 2, 3, and 4 g) plus the 2.7 g simulated
+   resistance-suppression dose reported in Results. Each active dose is infused
+   into `central` over 3 h (`dur = 3`), and observations span `0` to `168 h`
+   including every experimental PK and CFU sampling time.
+2. A **stochastic inter-arm cohort** of 100 virtual HFIM arms for the 3 g
+   clinical reference dose (within the 200-per-arm guideline) to illustrate
+   simulated inter-arm variability under the independent log-normal marginal
+   approximation.
+
+```{r cohort}
+set.seed(20220414L)
+
+obs_times_dense <- sort(unique(c(
+  seq(0, 12, by = 0.25),
+  seq(12, 48, by = 1),
+  seq(48, 168, by = 2),
+  6.5, 18.5
+)))
+
+make_arm_events <- function(dose_g, label, n = 1L, id_offset = 0L, tgrid = obs_times_dense) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = tgrid) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      treatment = label,
+      dose_g = dose_g
+    )
+  if (dose_g > 0) {
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = dose_g * 1000,
+      dur = 3,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      treatment = label,
+      dose_g = dose_g
+    )
+    out <- dplyr::bind_rows(doses, obs)
+  } else {
+    out <- obs
+  }
+  out |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+arm_specs <- tibble::tribble(
+  ~dose_g, ~label,
+  0.0,     "Control",
+  0.5,     "0.5 g",
+  1.0,     "1 g",
+  2.0,     "2 g",
+  2.7,     "2.7 g",
+  3.0,     "3 g",
+  4.0,     "4 g"
+)
+
+events_det <- dplyr::bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  make_arm_events(
+    dose_g = arm_specs$dose_g[i],
+    label = arm_specs$label[i],
+    n = 1L,
+    id_offset = as.integer(i - 1L)
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_det[, c("id", "time", "evid")])))
+
+# Stochastic cohort (100 virtual arms at 3 g; sparser grid for speed)
+obs_times_sto <- sort(unique(c(
+  0, 1, 2, 3, 4, 6.5, 12, 18.5, 24, 36, 48, 72, 96, 120, 144, 168
+)))
+events_sto <- make_arm_events(
+  dose_g = 3.0,
+  label = "3 g",
+  n = 100L,
+  id_offset = 100L,
+  tgrid = obs_times_sto
+)
+stopifnot(!anyDuplicated(unique(events_sto[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Jacobsson_2022_zoliflodacin")
+ui <- rxode2::rxode(mod)
+ui_typ <- ui |> rxode2::zeroRe()
+
+sim_det <- rxode2::rxSolve(
+  ui_typ,
+  events = events_det,
+  keep = c("treatment", "dose_g"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+sim_sto <- rxode2::rxSolve(
+  ui,
+  events = events_sto,
+  keep = c("treatment", "dose_g"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_det$Cc),
+  !anyNA(sim_det$logtot),
+  !anyNA(sim_det$logres),
+  !anyNA(sim_sto$Cc),
+  !anyNA(sim_sto$logtot),
+  !anyNA(sim_sto$logres)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- SE600/18 dose-range HFIM bacterial dynamics
+
+Figure 1 of Jacobsson et al. (2022) displays 7-day bacterial density curves
+(`log10 CFU/mL`) for the clinical SE600/18 strain across single-dose
+zoliflodacin regimens of 0.5, 1, 2, 3, and 4 g alongside the untreated growth
+control and the resistant subpopulation growing on 2x MIC agar. Because the
+continuous ODE carries no stochastic extinction floor below 1 CFU per cartridge,
+deterministic trajectories regrow from sub-single-organism residuals once drug
+washes out; eradication in the physical HFIM (10 mL inoculum volume; detection
+limit 100 CFU/cartridge = `1.0 log10 CFU/mL`, sterilization threshold
+`< 1 CFU/cartridge` = `-1.0 log10 CFU/mL`) is judged by nadir depth rather than
+the 168-h value.
+
+```{r figure-1, fig.width = 7.5, fig.height = 5.5}
+# Replicates Figure 1 of Jacobsson 2022: SE600/18 dose-range HFIM (0.5-4 g)
+# using the Table 2 mean parameter vector (typical values).
+ctrl_curve <- sim_det |>
+  dplyr::filter(treatment == "Control") |>
+  dplyr::select(time, ctrl_logtot = logtot)
+
+panel_map <- tibble::tribble(
+  ~treatment, ~panel,
+  "0.5 g",    "A: Zoliflodacin 0.5 g",
+  "1 g",      "B: Zoliflodacin 1 g",
+  "2 g",      "C: Zoliflodacin 2 g",
+  "3 g",      "D: Zoliflodacin 3 g and 4 g",
+  "4 g",      "D: Zoliflodacin 3 g and 4 g"
+)
+
+fig1_df <- sim_det |>
+  dplyr::inner_join(panel_map, by = "treatment") |>
+  dplyr::left_join(ctrl_curve, by = "time") |>
+  dplyr::mutate(
+    panel = factor(panel, levels = unique(panel_map$panel)),
+    logtot_plot = pmax(logtot, 0),
+    logres_plot = pmax(logres, 0),
+    ctrl_plot = pmax(ctrl_logtot, 0)
+  )
+
+ggplot(fig1_df, aes(x = time)) +
+  geom_line(aes(y = ctrl_plot, linetype = "Untreated control"), colour = "grey30", linewidth = 0.7) +
+  geom_line(aes(y = logtot_plot, colour = treatment, linetype = "Total burden (logtot)"), linewidth = 0.8) +
+  geom_line(aes(y = logres_plot, colour = treatment, linetype = "Resistant burden (logres)"), linewidth = 0.7) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  scale_y_continuous(limits = c(0, 12), breaks = seq(0, 12, by = 2)) +
+  scale_linetype_manual(
+    name = "Output",
+    values = c(
+      "Untreated control" = "dashed",
+      "Total burden (logtot)" = "solid",
+      "Resistant burden (logres)" = "dotted"
+    )
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Bacterial burden (log10 CFU/mL, floored at 0)",
+    colour = "Regimen",
+    title = "Figure 1 replication -- SE600/18 dose-range HFIM (Table 2 mean vector)",
+    caption = "Replicates Figure 1 of Jacobsson 2022 (deterministic typical-value trajectories)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+Let us summarize the simulated nadirs for the susceptible and resistant
+subpopulations across doses, plus a sensitivity run substituting the Table 2
+median PD parameters (`C50-r = 1.274 mg/L` vs mean `2.527 mg/L`) while keeping
+the Table 2 mean PK (`Vc = 1073 L`, `CL = 116.3 L/h`, which matches
+Supplementary Figure 2A/2D).
+
+```{r nadir-summary}
+nadir_tbl <- sim_det |>
+  dplyr::group_by(dose_g, treatment) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    min_logs = min(log10(pmax(bact_susceptible, 0) + 1e-30)),
+    min_logr = min(logres),
+    logtot_168 = logtot[which.max(time)],
+    logres_168 = logres[which.max(time)],
+    .groups = "drop"
+  )
+
+# Sensitivity check with Table 2 median PD parameters (mean PK retained):
+# illustrates why the paper's Bayesian-posterior simulation achieved resistant
+# suppression at 2.7 g (Cmax = 2.15 mg/L > median C50-r = 1.274 mg/L).
+sim_med_pd <- rxode2::rxSolve(
+  ui_typ,
+  events = events_det,
+  params = c(
+    lkg_s = log(0.117),
+    lkg_r = log(0.066),
+    lkkill_s = log(5.218),
+    lkkill_r = log(0.520),
+    lc50_s = log(0.134),
+    lc50_r = log(1.274),
+    hill_s = 3.191,
+    hill_r = 5.663,
+    lpopmax = log(0.109e11),
+    lic2 = log(1.066e5),
+    lic3 = log(3.059)
+  ),
+  keep = c("treatment", "dose_g"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+nadir_med <- sim_med_pd |>
+  dplyr::group_by(dose_g, treatment) |>
+  dplyr::summarise(
+    min_logr_medpd = min(logres),
+    .groups = "drop"
+  )
+
+nadir_tbl |>
+  dplyr::left_join(nadir_med, by = c("dose_g", "treatment")) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::select(treatment, cmax, min_logs, min_logr, min_logr_medpd, logtot_168, logres_168) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Free Cmax (mg/L)" = cmax,
+    "Min log10 Ns (mean PD)" = min_logs,
+    "Min log10 Nr (mean PD)" = min_logr,
+    "Min log10 Nr (median PD)" = min_logr_medpd,
+    "168-h log10 total" = logtot_168,
+    "168-h log10 resistant" = logres_168
+  ) |>
+  knitr::kable(
+    caption = "Typical-value bacterial nadir summary across simulated SE600/18 regimens."
+  )
+```
+
+Notice two instructive features matching Jacobsson et al. (2022):
+
+1. In the untreated control, total bacterial burden rises from `5.94 log10 CFU/mL`
+   to `POPMAX = 10.42 log10 CFU/mL` (`0.261 x 10^11 CFU/mL`) within 24 h and
+   stays there through 168 h, matching both Figure 1 (`10^10-10^11 CFU/mL`) and
+   the pre-Bayesian predicted plateau in Supplementary Figure 2B.
+2. Under the Table 2 mean parameter vector, `bact_susceptible` is eradicated
+   (`min < 0 log10 CFU/mL`) at doses `>= 2 g`, whereas `bact_resistant`
+   (`C50-r = 2.527 mg/L`) requires `4 g` (`Cmax = 3.18 mg/L`) to drop below
+   `0 log10 CFU/mL` (`-1.25 log10`). With the Table 2 median PD parameters
+   (`C50-r = 1.274 mg/L`), resistant-subpopulation suppression shifts down into
+   the `2.7-3 g` region (`Cmax = 2.15-2.39 mg/L`), consistent with the paper's
+   2.7 g Bayesian-posterior simulation result.
+
+## Free zoliflodacin PK profile and inter-arm variability
+
+Supplementary Figure 2A and 2D show observed versus predicted free zoliflodacin
+concentrations spanning `0` to `3.5 mg/L` across the 0.5-4 g arms (`r^2 = 0.983`
+pre-Bayesian from the mean parameter vector, `r^2 = 0.996` Bayesian). The plot
+below overlays the deterministic free-drug curves for 0.5-4 g alongside the
+stochastic 5th-95th percentile envelope at 3 g.
+
+```{r figure-pk, fig.width = 7, fig.height = 4.2}
+# Replicates the free-zoliflodacin PK profile targeted in Methods and checked in
+# Supplementary Figure 2A/2D (0-3.5 mg/L across 0.5-4 g).
+pk_det <- sim_det |>
+  dplyr::filter(dose_g > 0, time <= 48)
+
+pk_sto_sum <- sim_sto |>
+  dplyr::filter(time <= 48) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = pk_sto_sum,
+    aes(x = time, ymin = q05, ymax = q95),
+    fill = "steelblue",
+    alpha = 0.18
+  ) +
+  geom_line(
+    data = pk_det,
+    aes(x = time, y = Cc, colour = treatment),
+    linewidth = 0.8
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Free zoliflodacin concentration Cc (mg/L)",
+    colour = "Single dose",
+    title = "Simulated free zoliflodacin PK in the HFIM (0.5-4 g, 3-h infusion)",
+    caption = "Lines: typical values (Table 2 mean PK). Shaded band: 5th-95th percentile for 3 g (n = 100)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the deterministic typical-value free zoliflodacin profiles
+(`0.5, 1, 2, 3, and 4 g`) to verify `Cmax`, `Tmax`, `AUC0-inf`, and terminal
+half-life against the HFIM PK targets stated in Methods (`3-h infusion`,
+`t1/2 = 6.47 h` from O'Donnell et al. 2019) and the exact one-compartment
+analytic `AUC0-inf = Dose / CL` implied by Table 2 (`CL = 116.3 L/h`,
+`Vc = 1073 L`).
+
+```{r pknca}
+sim_pk <- sim_det |>
+  dplyr::filter(dose_g %in% c(0.5, 1.0, 2.0, 3.0, 4.0))
+
+# Guard against tiny negative numerical excursions past washout (Pattern 13)
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pknca-recipes.md)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_det |>
+  dplyr::filter(evid == 1L, dose_g %in% c(0.5, 1.0, 2.0, 3.0, 4.0)) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published PK targets and analytic expectations
+
+Jacobsson et al. (2022) do not publish a separate NCA summary table, but Methods
+specify the targeted human free-drug PK profile (`3-h infusion`, `t1/2 = 6.47 h`,
+linear scaling across `0.5-4 g`) and Table 2 gives the fitted apparent free-drug
+`CL = 116.3 L/h` and `Vc = 1073 L` (implying `AUC0-inf = Dose / 116.3` and
+`Cmax = (Dose / 3) / CL * (1 - exp(-CL / Vc * 3))`).
+
+```{r nca_compare}
+cl_ref <- 116.3
+vc_ref <- 1073
+kel_ref <- cl_ref / vc_ref
+
+published <- tibble::tibble(
+  treatment = c("0.5 g", "1 g", "2 g", "3 g", "4 g"),
+  dose_mg = c(500, 1000, 2000, 3000, 4000)
+) |>
+  dplyr::mutate(
+    cmax = (dose_mg / 3) / cl_ref * (1 - exp(-kel_ref * 3)),
+    tmax = 3.0,
+    aucinf.obs = dose_mg / cl_ref,
+    half.life = 6.47
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L",
+    tmax = "h",
+    aucinf.obs = "mg*h/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA metrics vs. published HFIM PK targets (Tmax = 3 h, t1/2 = 6.47 h) and Table 2 analytic Cmax and AUC0-inf. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Derived `fAUC / MIC` ratios for SE600/18 (agar dilution MIC = 0.25 mg/L,
+microbroth MIC = 0.5 mg/L; Table 1):
+
+```{r auc-mic-table}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    fauc_mic_agar = aucinf.obs / 0.25,
+    fauc_mic_broth = aucinf.obs / 0.5
+  )
+
+nca_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life, fauc_mic_agar, fauc_mic_broth) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "fAUC/MIC (agar 0.25)" = fauc_mic_agar,
+    "fAUC/MIC (microbroth 0.5)" = fauc_mic_broth
+  ) |>
+  knitr::kable(
+    caption = "Simulated free-drug PK exposure and fAUC/MIC ratios for N. gonorrhoeae SE600/18."
+  )
+```
+
+## Quantitative verification checks
+
+All assertions below test deterministic model invariants (exact PK targets,
+dose linearity, logistic carrying capacity, and subpopulation killing
+thresholds) so they are invariant to solver thread count and random seeds.
+
+```{r assertions}
+# 1. PK half-life matches both the 6.47 h Methods target (within 2%) and the
+#    exact Table 2 ratio log(2) * Vc / CL = 6.395 h (within 0.2%).
+thalf_exact <- log(2) * vc_ref / cl_ref
+stopifnot(
+  all(abs(nca_wide$half.life - 6.47) / 6.47 < 0.02),
+  all(abs(nca_wide$half.life - thalf_exact) / thalf_exact < 0.002),
+  all(abs(nca_wide$tmax - 3.0) < 1e-6)
+)
+
+# 2. PKNCA AUC0-inf agrees with analytic Dose / CL within 1% and scales linearly.
+expected_auc <- c("0.5 g" = 500, "1 g" = 1000, "2 g" = 2000, "3 g" = 3000, "4 g" = 4000) / cl_ref
+auc_matched <- expected_auc[nca_wide$treatment]
+stopifnot(
+  length(auc_matched) == 5L,
+  !anyNA(auc_matched),
+  all(abs(nca_wide$aucinf.obs - auc_matched) / auc_matched < 0.01)
+)
+
+# 3. Untreated growth control plateaus at POPMAX = 0.261e11 CFU/mL (10.42 log10).
+ctrl_168 <- nadir_tbl$logtot_168[nadir_tbl$treatment == "Control"]
+stopifnot(
+  length(ctrl_168) == 1L,
+  abs(ctrl_168 - log10(0.261e11)) < 0.01
+)
+
+# 4. Susceptible subpopulation fails to clear at 0.5 g, regrows after nadir at
+#    1 g, and is wiped out (min < 0 log10 CFU/mL) at >= 2 g.
+get_nadir <- function(tr, col) {
+  v <- nadir_tbl[[col]][nadir_tbl$treatment == tr]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  get_nadir("0.5 g", "min_logs") > 4,
+  get_nadir("1 g", "logtot_168") > 10,
+  get_nadir("2 g", "min_logs") < 0,
+  get_nadir("3 g", "min_logs") < 0,
+  get_nadir("4 g", "min_logs") < 0
+)
+
+# 5. Resistant subpopulation killing crosses below 0 log10 CFU/mL at 4 g
+#    (Cmax = 3.18 mg/L > C50-r = 2.527 mg/L), while 2 g leaves it unkilled.
+stopifnot(
+  get_nadir("2 g", "min_logr") > 0.6,
+  get_nadir("4 g", "min_logr") < 0
+)
+```
+
+# Assumptions and deviations
+
+- **NPAG nonparametric marginals mapped to log-normal random effects.**
+  Jacobsson et al. (2022) fitted the model with NPAG (Pmetrics) and reported
+  only each parameter's marginal mean, median, and SD (Table 2), without
+  support-point weights or parameter correlations. Following the library's
+  NPAG convention (as in `Le_2019_amphotericinB_deoxycholate`), Table 2 marginal
+  means are encoded as typical values -- matching Supplementary Figure 2A-C,
+  which explicitly labels the pre-Bayesian predictions as computed "from the
+  Mean Parameter Vector" -- and each marginal SD is encoded as an independent
+  log-normal variance `omega^2 = log(1 + (SD / mean)^2)`. Because `Vc` and `CL`
+  are strongly skewed/bimodal in Table 2 (mean `1073 L` vs median `99.03 L`;
+  mean `116.3 L/h` vs median `13.11 L/h`, likely driven by support points from
+  the drug-free control arm) and no `Vc`-`CL` correlation is published,
+  independent stochastic sampling produces wider PK half-life dispersion than
+  the tightly controlled HFIM pumps; deterministic (`zeroRe()`) runs reproduce
+  the mean HFIM profile (`t1/2 = 6.40 h`, `Cmax = 0.40-3.18 mg/L`).
+- **Initial condition `IC2`.** Table 2 describes `IC2` and `IC3` as the sizes of
+  the total and resistant populations at therapy initiation (`8.789 x 10^5` and
+  `5.012 CFU/mL`). In the three-compartment NPAG/ADAPT 5 state vector
+  (`X1 = drug`, `X2 = susceptible`, `X3 = resistant`), `IC2` initializes state 2
+  (`bact_susceptible(0) <- ic2`) and `IC3` initializes state 3
+  (`bact_resistant(0) <- ic3`). Because `IC3 / IC2 = 5.7e-6`, initializing
+  `bact_susceptible(0)` to `IC2` versus `IC2 - IC3` differs by 0.0006%.
+- **Unpublished residual error magnitudes.** Jacobsson et al. (2022) do not
+  report fitted residual-error parameters. For free zoliflodacin `Cc`, `propSd`
+  is set to `fixed(0.028)` using the LC-MS/MS assay imprecision (CV 2.8% at
+  0.5 mg/L) published in Jacobsson et al. (2021), which Jacobsson et al. (2022)
+  explicitly cites for the bioanalytical assay. Additive residual SDs for
+  `logtot` and `logres` are set to `fixed(0)`.
+- **Continuous ODE regrowth versus finite-volume sterilization.** The published
+  differential equations contain no extinction cutoff below 1 CFU per cartridge,
+  so deterministic integration regrows from arbitrarily small positive residuals
+  after drug washout. In the physical HFIM (10 mL inoculum volume), counts
+  driven below 1 CFU/cartridge (`-1 log10 CFU/mL`) sterilize; eradication is
+  therefore evaluated from nadir depth rather than the 168-h value.
+- **Pre-Bayesian resistant-subpopulation fit.** As noted by Jacobsson et al.
+  (2022) (Results and Supplementary Figure 2C), the pre-Bayesian mean parameter
+  vector over-predicts late amplification of the resistant mutant (`logres`
+  rising to ~7 log10 CFU/mL at 168 h under 2 g, matching Supplementary Figure
+  2C) relative to observed counts on 2x MIC plates (~1-3.5 log10 CFU/mL in
+  Figure 1), reflecting the severe biofitness cost of the GyrB S467N + D429N
+  double mutant confirmed in the coculture experiments (Figure 4).
+- **Numerical safeguards.** Non-negative state guards (`max(Cc, 0)`,
+  `max(bact_susceptible, 0)`, `max(bact_resistant, 0)`) keep the ODE solver
+  stable across >10 orders of magnitude in CFU/mL, and the sigmoidal Hill terms
+  are written in the algebraically identical log-ratio form
+  `expit(H * log(Cc / C50))` (clamped to `[-500, 500]`) so large sampled Hill
+  exponents (`Hr` mean 13.86, SD 12.78) cannot trigger floating-point overflow.
+- **Scope.** Only the SE600/18 dose-range HFIM study was fitted to a
+  mathematical model in Jacobsson et al. (2022); the descriptive monoculture
+  studies of SE600/18-D429N (Figures 2-3) and the coculture biofitness study
+  (Figure 4) have no published model fits and are not packaged.
+- **Errata check.** No erratum or corrigendum notice for
+  `doi:10.3389/fphar.2022.874176` was present in the Frontiers/PMC record as of
+  2026-12-26. Supplementary Figure 2B contains a minor plot-annotation typo
+  (`Observed = 0.684 x Observed + 3.00`, where the second `Observed` denotes
+  `Predicted`), which has no impact on any model equation or parameter value.
