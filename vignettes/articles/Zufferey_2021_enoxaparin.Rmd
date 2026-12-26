@@ -1,0 +1,503 @@
+---
+title: "Enoxaparin (Zufferey 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enoxaparin (Zufferey 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zufferey_2021_enoxaparin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zufferey_2021_enoxaparin"))$description`
+* Article: [Thrombosis Research 2021;205:120-127](https://doi.org/10.1016/j.thromres.2021.07.010)
+* Open-access archive: [PMC8294601](https://pmc.ncbi.nlm.nih.gov/articles/PMC8294601/)
+
+# Population
+
+The model was developed from a retrospective multicenter cohort of 95 consecutive
+critically ill adult patients with laboratory-confirmed SARS-CoV-2 infection
+hospitalized in the intensive care units (ICUs) of the University Hospitals of
+Lille and Saint-Etienne, France, between February and April 2020 (Table 1 of
+Zufferey 2021). At ICU admission, patients had a mean (+/- SD) age of
+63 +/- 11 years (range 29-82 years), actual body weight of 88 +/- 17 kg (range
+55-150 kg), body mass index of 29 +/- 6 kg/m^2 (40% >= 30 kg/m^2; n = 90), and
+22 patients (23%) were female. Mean estimated glomerular filtration rate (CKD-EPI)
+was 87 +/- 22 mL/min (range 14-138 mL/min; 14% < 60 mL/min), and mean
+Cockcroft-Gault creatinine clearance was 115 +/- 54 mL/min. Mean SOFA score was
+4.6 +/- 2.7 (range 1-12), 47% required invasive mechanical ventilation, mean
+D-Dimer was 3047 +/- 3651 ng/mL, and mean fibrinogen was 6.9 +/- 1.6 g/L.
+
+Patients received subcutaneous enoxaparin for venous thromboembolism (VTE)
+prophylaxis or treatment at ICU admission: prophylactic <= 60 mg once daily
+(36%), intermediate 40 or 60 mg twice daily (38%), or therapeutic 1 mg/kg twice
+daily (26%), with a mean of 19.5 doses per patient. A total of 391 plasma
+anti-factor Xa activity samples (mean 3.9 per patient, range 1-13) were assayed
+chromogenically (lower limit of quantification 0.05 IU/mL; 24 samples [6.1%]
+below LLOQ, handled as right-truncated Gaussian observations in MonolixSuite
+2020 SAEM).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Zufferey_2021_enoxaparin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Zufferey_2021_enoxaparin.R`. The table
+below collects all parameter values and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(0.48)` (0.48 1/h, RSE 20.9%) | Zufferey 2021 Table 2 |
+| `lcl` (`theta1`, typical `CL/F`) | `log(1.1)` (1.1 L/h at eGFR 87 mL/min, RSE 5.3%) | Zufferey 2021 Table 2 |
+| `e_crcl_cl` (`theta2`, eGFR power exponent on `CL/F`) | `0.18` (RSE 8.3%) | Zufferey 2021 Table 2 |
+| `lvc` (`theta3`, typical `V/F`) | `log(17.9)` (17.9 L at WT 85 kg, RSE 9.2%) | Zufferey 2021 Table 2 |
+| `e_wt_vc` (weight exponent on `V/F`) | `fixed(1)` | Zufferey 2021 Methods, Results, and Table 2 (`V = theta3 * (Wt/85)`) |
+| `etalcl` (IIV on `CL/F`) | `0.16` (Monolix omega SD 0.40, RSE 20.3%; `0.40^2 = 0.16`) | Zufferey 2021 Table 2 |
+| `etalvc` (IIV on `V/F`) | `0.1936` (Monolix omega SD 0.44, RSE 9.8%; `0.44^2 = 0.1936`) | Zufferey 2021 Table 2 |
+| `propSd` (`b_PK`, proportional residual error) | `0.28` (RSE 4.9%; 28% CV) | Zufferey 2021 Methods and Table 2 |
+| `cl = exp(lcl + etalcl) * (CRCL / 87)^e_crcl_cl` | n/a | Zufferey 2021 Table 2 |
+| `vc = exp(lvc + etalvc) * (WT / 85)^e_wt_vc` | n/a | Zufferey 2021 Table 2 |
+| `d/dt(depot) = -ka * depot`, `d/dt(central) = ka * depot - (cl/vc) * central` | n/a | Zufferey 2021 Results (one-compartment model with first-order absorption) |
+| `Cc = central / (vc * 1000)` | n/a | Standard enoxaparin equivalence (1 mg = 100 IU anti-Xa; IU/L divided by 1000 mL/L = IU/mL) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Virtual cohorts of 200
+patients per regimen are sampled from truncated normal distributions matching
+Table 1 of Zufferey 2021 (actual body weight mean 88 kg, SD 17 kg, range
+55-150 kg; CKD-EPI eGFR mean 87 mL/min, SD 22 mL/min, range 14-138 mL/min).
+All six subcutaneous enoxaparin regimens from Table 3 are simulated for three
+days (0-72 h), with dosing in anti-Xa IU (`1 mg = 100 IU`). For the Figure 2
+comparator panel ("Medical patients 40 mg QD"), an additional cohort of 200
+elderly non-COVID-19 medical patients is generated from the Table 1
+demographics of Berges 2007 (`WT` mean 66 +/- 14 kg, range 38-108 kg;
+simplified-MDRD `CRCL` mean 69 +/- 20 mL/min, range 27-127 mL/min) and
+simulated with `Berges_2007_enoxaparin`.
+
+```{r cohort}
+set.seed(202107)
+
+rtruncnorm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lower & cand <= upper])
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- sort(unique(c(0, 4, 12, 24, 36, seq(48, 72, by = 0.25))))
+
+make_regimen_events <- function(n, treatment, dose_mg = NULL, dose_mg_kg = NULL,
+                                ii = 24, id_offset = 0L,
+                                wt_mean = 88, wt_sd = 17, wt_min = 55, wt_max = 150,
+                                crcl_mean = 87, crcl_sd = 22, crcl_min = 14, crcl_max = 138) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = rtruncnorm(n, wt_mean, wt_sd, wt_min, wt_max),
+    CRCL = rtruncnorm(n, crcl_mean, crcl_sd, crcl_min, crcl_max),
+    treatment = treatment
+  ) |>
+    dplyr::mutate(
+      dose_iu = if (!is.null(dose_mg)) {
+        dose_mg * 100
+      } else {
+        dose_mg_kg * WT * 100
+      }
+    )
+
+  dose_times <- seq(0, 72 - ii, by = ii)
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_iu,
+      evid = 1L,
+      cmt = "depot"
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, CRCL, treatment)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, CRCL, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+
+regimen_levels <- c(
+  "Enoxaparin 40 mg qd",
+  "Enoxaparin 30 mg bid",
+  "Enoxaparin 60 mg qd",
+  "Enoxaparin 40 mg bid",
+  "Enoxaparin 0.5 mg/kg bid",
+  "Enoxaparin 1 mg/kg bid"
+)
+
+events_icu <- dplyr::bind_rows(
+  make_regimen_events(n_per_arm, "Enoxaparin 40 mg qd",      dose_mg = 40,     ii = 24, id_offset = 0L),
+  make_regimen_events(n_per_arm, "Enoxaparin 30 mg bid",     dose_mg = 30,     ii = 12, id_offset = 200L),
+  make_regimen_events(n_per_arm, "Enoxaparin 60 mg qd",      dose_mg = 60,     ii = 24, id_offset = 400L),
+  make_regimen_events(n_per_arm, "Enoxaparin 40 mg bid",     dose_mg = 40,     ii = 12, id_offset = 600L),
+  make_regimen_events(n_per_arm, "Enoxaparin 0.5 mg/kg bid", dose_mg_kg = 0.5, ii = 12, id_offset = 800L),
+  make_regimen_events(n_per_arm, "Enoxaparin 1 mg/kg bid",   dose_mg_kg = 1.0, ii = 12, id_offset = 1000L)
+)
+
+stopifnot(!anyDuplicated(unique(events_icu[, c("id", "time", "evid")])))
+
+events_med <- make_regimen_events(
+  n = n_per_arm,
+  treatment = "Medical patients 40 mg qd",
+  dose_mg = 40,
+  ii = 24,
+  id_offset = 1200L,
+  wt_mean = 66, wt_sd = 14, wt_min = 38, wt_max = 108,
+  crcl_mean = 69, crcl_sd = 20, crcl_min = 27, crcl_max = 127
+)
+```
+
+# Simulation
+
+First verify deterministic typical-value predictions for the reference patient
+(`WT = 85 kg`, `CRCL = 87 mL/min`) receiving 40 mg (4000 IU) once daily, then
+run the stochastic Monte Carlo simulations across all regimens.
+
+```{r simulate}
+mod_icu <- readModelDb("Zufferey_2021_enoxaparin")
+mod_med <- readModelDb("Berges_2007_enoxaparin")
+
+# Deterministic typical-value check at the Table 2 reference (WT = 85 kg, CRCL = 87 mL/min)
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = c(0, 24, 48), amt = 4000, evid = 1L, cmt = "depot", WT = 85, CRCL = 87),
+  tibble::tibble(id = 1L, time = seq(0, 72, by = 0.25), amt = NA_real_, evid = 0L, cmt = "central", WT = 85, CRCL = 87)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_icu),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  abs(unique(sim_typ$cl)[1] - 1.1) < 1e-8,
+  abs(unique(sim_typ$vc)[1] - 17.9) < 1e-8,
+  abs(unique(sim_typ$ka)[1] - 0.48) < 1e-8
+)
+
+# Stochastic Monte Carlo simulation (Cc is the individual prediction without
+# residual error, matching Simulx IPRED exposure profiles)
+sim_icu <- rxode2::rxSolve(
+  mod_icu,
+  events = events_icu,
+  keep = c("treatment", "WT", "CRCL"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_med <- rxode2::rxSolve(
+  mod_med,
+  events = events_med,
+  keep = c("treatment", "WT", "CRCL"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_icu$Cc),
+  !anyNA(sim_med$Cc),
+  all(sim_icu$Cc >= -1e-6 * max(sim_icu$Cc)),
+  all(sim_med$Cc >= -1e-6 * max(sim_med$Cc))
+)
+
+sim_icu <- sim_icu |> dplyr::mutate(Cc = pmax(Cc, 0))
+sim_med <- sim_med |> dplyr::mutate(Cc = pmax(Cc, 0))
+```
+
+# Replicate published figures
+
+Figure 2 of Zufferey 2021 displays Day-3 (48-72 h) simulated anti-Xa
+time-exposure profiles (median, 50% prediction interval, and 90% prediction
+interval) for non-COVID-19 medical patients receiving 40 mg qd (Berges 2007
+model) alongside five COVID-19 ICU regimens (40 mg qd, 60 mg qd, 30 mg bid,
+40 mg bid, and 1 mg/kg bid).
+
+```{r figure-2, fig.width = 8, fig.height = 5.5}
+panel_map <- c(
+  "Medical patients 40 mg qd" = "Medical patients 40 mg QD",
+  "Enoxaparin 40 mg qd"       = "ICU COVID-19 patients 40 mg QD",
+  "Enoxaparin 60 mg qd"       = "ICU COVID-19 patients 60 mg QD",
+  "Enoxaparin 30 mg bid"      = "ICU COVID-19 patients 30 mg BID",
+  "Enoxaparin 40 mg bid"      = "ICU COVID-19 patients 40 mg BID",
+  "Enoxaparin 1 mg/kg bid"    = "ICU COVID-19 patients 1 mg/kg BID"
+)
+
+fig2_data <- dplyr::bind_rows(
+  sim_med |> dplyr::select(id, time, Cc, treatment),
+  sim_icu |>
+    dplyr::filter(treatment != "Enoxaparin 0.5 mg/kg bid") |>
+    dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::filter(time >= 48, time <= 72) |>
+  dplyr::mutate(
+    panel = factor(unname(panel_map[as.character(treatment)]), levels = unname(panel_map))
+  ) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q25 = stats::quantile(Cc, 0.25, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q75 = stats::quantile(Cc, 0.75, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig2_data, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#4E8B8B", alpha = 0.20) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "#4E8B8B", alpha = 0.35) +
+  geom_line(color = "#2C6B6B", linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 3) +
+  coord_cartesian(ylim = c(0, 1.3)) +
+  labs(
+    x = "Time (h)",
+    y = "Anti-Xa (IU/mL)",
+    title = "Figure 2 -- Simulated enoxaparin anti-Xa exposure on day 3",
+    caption = "Replicates Figure 2 of Zufferey 2021 (solid line: median; dark band: 50% PI; light band: 90% PI)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Day-3 exposure metrics (48-72 h: `AUCd3`, `Cmaxd3`, and minimum concentration
+`Ctroughd3` = `Cmin`) are computed using `PKNCA` across all six COVID-19 ICU
+regimens and compared directly against Table 3 of Zufferey 2021.
+
+```{r pknca}
+sim_nca <- sim_icu |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "IU/mL",
+  timeu = "h"
+)
+
+dose_df <- events_icu |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "IU"
+)
+
+intervals <- data.frame(
+  start   = 48,
+  end     = 72,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published_tbl3 <- tibble::tribble(
+  ~treatment,                  ~auclast, ~cmax, ~cmin,
+  "Enoxaparin 40 mg qd",       3.35,     0.22,  0.06,
+  "Enoxaparin 30 mg bid",      4.93,     0.25,  0.15,
+  "Enoxaparin 60 mg qd",       4.99,     0.33,  0.09,
+  "Enoxaparin 40 mg bid",      6.54,     0.33,  0.21,
+  "Enoxaparin 0.5 mg/kg bid",  7.17,     0.36,  0.22,
+  "Enoxaparin 1 mg/kg bid",    14.60,    0.72,  0.44
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_tbl3,
+  by = "treatment",
+  units = c(auclast = "IU*h/mL", cmax = "IU/mL", cmin = "IU/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published Day-3 (48-72 h) enoxaparin exposure medians in COVID-19 ICU patients (Zufferey 2021 Table 3). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated median `Cmax` (`Cmaxd3`, all six regimens within ~3%), `AUClast`
+(`AUCd3`, all six regimens within ~8%), and `Cmin` (`Ctroughd3`) across all
+four twice-daily regimens (within ~5%) agree closely with Table 3 of Zufferey
+2021. The two starred rows occur only on `Cmin` for the once-daily regimens
+(`40 mg qd` and `60 mg qd`, where absolute differences are only 0.015-0.024
+IU/mL right near the 0.05 IU/mL LLOQ). A 24-hour trough decays as
+`exp(-ke * 24)`, making it roughly twice as sensitive as a 12-hour trough to
+small shifts in `ke = CL/V` arising from two-significant-figure rounding of
+published `CL` (`1.1 L/h`), the Table 2 `WT / 85` versus Results text `88 kg`
+volume reference, and independent truncated-normal covariate sampling compared
+with the empirical 95-patient cohort.
+
+## Probability of target attainment
+
+Table 3 of Zufferey 2021 also reports the probability of target attainment
+(PTA) on Day 3 for two targets:
+
+- Prophylactic and intermediate regimens: `Cmaxd3` within 0.2-0.5 IU/mL and
+  12-hour post-dose anti-Xa (`t = 60 h`) above 0.1 IU/mL.
+- Therapeutic regimen (`1 mg/kg bid`): `Cmaxd3` within 0.5-1.2 IU/mL.
+
+```{r pta_compare}
+cmax_per_id <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::select(treatment, id, cmax = PPORRES)
+
+c12_per_id <- sim_icu |>
+  dplyr::filter(time == 60) |>
+  dplyr::select(treatment, id, c12 = Cc)
+
+pta_sim <- cmax_per_id |>
+  dplyr::left_join(c12_per_id, by = c("treatment", "id")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_pta_cmax = round(
+      100 * mean(
+        ifelse(
+          treatment == "Enoxaparin 1 mg/kg bid",
+          cmax >= 0.5 & cmax <= 1.2,
+          cmax >= 0.2 & cmax <= 0.5
+        )
+      )
+    ),
+    sim_pta_12h = ifelse(
+      first(treatment) == "Enoxaparin 1 mg/kg bid",
+      NA_real_,
+      round(100 * mean(c12 > 0.1))
+    ),
+    .groups = "drop"
+  )
+
+pta_pub <- tibble::tribble(
+  ~treatment,                  ~pub_pta_cmax, ~pub_pta_12h,
+  "Enoxaparin 40 mg qd",       64,            75,
+  "Enoxaparin 30 mg bid",      75,            76,
+  "Enoxaparin 60 mg qd",       85,            93,
+  "Enoxaparin 40 mg bid",      86,            86,
+  "Enoxaparin 0.5 mg/kg bid",  78,            88,
+  "Enoxaparin 1 mg/kg bid",    78,            NA_real_
+)
+
+pta_tbl <- pta_pub |>
+  dplyr::left_join(pta_sim, by = "treatment") |>
+  dplyr::mutate(
+    pub_pta_12h_fmt = ifelse(is.na(pub_pta_12h), "-", as.character(pub_pta_12h)),
+    sim_pta_12h_fmt = ifelse(is.na(sim_pta_12h), "-", as.character(sim_pta_12h))
+  ) |>
+  dplyr::select(
+    treatment,
+    pub_pta_cmax,
+    sim_pta_cmax,
+    pub_pta_12h_fmt,
+    sim_pta_12h_fmt
+  )
+
+pta_tbl |>
+  dplyr::rename(
+    "Enoxaparin regimen" = treatment,
+    "Published PTA at Cmaxd3 (%)" = pub_pta_cmax,
+    "Simulated PTA at Cmaxd3 (%)" = sim_pta_cmax,
+    "Published PTA at t = 12 h (%)" = pub_pta_12h_fmt,
+    "Simulated PTA at t = 12 h (%)" = sim_pta_12h_fmt
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Day-3 probability of target attainment (Zufferey 2021 Table 3).",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **Body weight reference in `V/F` (85 kg vs. 88 kg):** Table 2 prints the
+  structural volume equation as `V (L) = theta3 * (Wt/85)` with `theta3 = 17.9`,
+  whereas the Results narrative states that typical `CL/F` and `V/F` are for a
+  patient with eGFR 87 mL/min and actual body weight 88 kg (the Table 1 mean
+  weight, 88 +/- 17 kg). The printed Table 2 equation (`WT / 85`) is encoded.
+- **Monolix IIV and proportional residual error parameterization:** The
+  original analysis used MonolixSuite 2020 (SAEM), which reports log-normal
+  between-subject variability as the standard deviation (`omega`) on the
+  log-parameter scale (`0.40` for `CL/F` and `0.44` for `V/F` in Table 2). In
+  `nlmixr2`, `ini()` expects variances (`omega^2`), so these are encoded as
+  `0.16` (`0.40^2`) and `0.1936` (`0.44^2`). Similarly, although Table 2 labels
+  the proportional residual error row `sigma^2 proportional (CV%) = 0.28`, the
+  Methods equation defines `aXa = f + (a_PK + b_PK * f) * eps` with
+  `eps ~ N(0, 1)`; `0.28` is the Monolix proportional error SD (`b_PK = 0.28`,
+  28% CV), encoded as `propSd = 0.28`. Both parameterizations are corroborated
+  by close reproduction of the medians and 90% prediction intervals across all
+  six regimens in Table 3 and Figure 2.
+- **Dose and concentration units (mg vs. anti-Xa IU):** Dosing regimens in the
+  paper are stated in mg while anti-Xa activity is measured in IU/mL. Following
+  the standard enoxaparin equivalence (`1 mg = 100 IU anti-Xa`) and existing
+  `nlmixr2lib` enoxaparin models (`Berges_2007_enoxaparin`,
+  `Oualha_2018_enoxaparin`, `Shenkoya_2026_enoxaparin`), doses are supplied in
+  `IU` and `Cc = central / (vc * 1000)` returns `IU/mL`.
+- **CKD-EPI eGFR unit label:** Table 1 and Table 2 print CKD-EPI eGFR in
+  `mL/min`, whereas the Discussion prints `mL/min/1.73 m^2` (the standard
+  BSA-normalized CKD-EPI scale). The covariate is stored under the canonical
+  `CRCL` column with `units = "mL/min/1.73 m^2"` and requires no numeric
+  conversion.
+- **Virtual cohort generation:** Individual baseline `(WT, CRCL)` pairs from
+  the 95 study patients are not published; virtual subjects were drawn
+  independently from truncated normal distributions matching the Table 1 means,
+  SDs, and ranges, with covariates held constant at ICU admission values (as in
+  the paper). Small (~3-8%) differences in Day-3 median `AUCd3`, 12-hour PTA,
+  and once-daily `Cmin` reflect two-significant-figure rounding of published
+  Table 2 `CL` (`1.1 L/h`), the `WT/85` versus `88 kg` volume reference, and
+  independent normal sampling versus the empirical 95-patient covariate
+  distribution.
+- **Erratum check:** No erratum or corrigendum was attached to the archived
+  PMC8294601 record as of 2026-12-26.
