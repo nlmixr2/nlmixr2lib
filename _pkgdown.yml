@@ -4848,6 +4848,8 @@ navbar:
         href: articles/Pei_2016_iloperidone.html
       - text: "Im depot (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
+      - text: "Imaradenant mouse qsp (Voronova 2021)"
+        href: articles/Voronova_2021_imaradenant_mouse_qsp.html
       - text: "Imatinib (Chien 2022)"
         href: articles/Chien_2022_imatinib.html
       - text: "Imatinib (Demetri 2009)"
@@ -14695,6 +14697,7 @@ articles:
   - articles/Vollmer_2023_cefepime_enmetazobactam
   - articles/Vong_2021_tofacitinib
   - articles/Vonk_2025_tezacaftor_ivacaftor
+  - articles/Voronova_2021_imaradenant_mouse_qsp
   - articles/Vorontsova_2022_misoprostol
   - articles/Vos_2025_iminobiotin
   - articles/Vos_2025_nortriptyline

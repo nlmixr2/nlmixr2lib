@@ -15602,6 +15602,28 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Cheng_2021_avadomide.R` (brain cancer other than GBM and PCNSL; fractional effect `V2/F x (1 + 0.415)` relative to healthy subjects, the CL/F effect held at zero by the authors; n = 6 of 298).
 - **Notes:** Follows the `TUMTP_<type>` pattern. Distinct from `TUMTP_CNS_PRIM`, which is an explicit umbrella for primary CNS tumours including glioma, and from `TUMTP_GLIO` (glioma). Whether the category includes brain metastases is not stated in the founding paper; record what the source says in `covariateData[[TUMTP_BRAIN]]$notes`.
 
+### TUMTP_MC38 (**canonical for murine MC38 syngeneic colorectal-adenocarcinoma tumor-model indicator**)
+- **Description:** 1 = subcutaneous murine MC38 syngeneic tumor model, 0 = other syngeneic tumor model. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (CT26 syngeneic tumor model in `Voronova_2021_imaradenant_mouse_qsp.R`, when both `TUMTP_MC38` and `TUMTP_MCA205` are 0).
+- **Source aliases:**
+  - `Model` (`Model == "MC38"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran` and Table S2 (`beta_MC38`). Decompose into `TUMTP_MC38 = as.integer(Model == "MC38")`.
+- **Example models:** `Voronova_2021_imaradenant_mouse_qsp.R` (scales maximal intratumoral adenosine concentration `vado` by `exp(-0.5)` and immunosuppressive cell sensitivity `sr` by `exp(-0.1555)` relative to CT26).
+- **Notes:** Auto-approved member of the `TUMTP_<type>` family for preclinical syngeneic tumor lines. Distinct from clinical human `TUMTP_CRC`.
+
+### TUMTP_MCA205 (**canonical for murine MCA205 syngeneic fibrosarcoma tumor-model indicator**)
+- **Description:** 1 = subcutaneous murine MCA205 syngeneic fibrosarcoma tumor model, 0 = other syngeneic tumor model. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (CT26 syngeneic tumor model in `Voronova_2021_imaradenant_mouse_qsp.R`, when both `TUMTP_MC38` and `TUMTP_MCA205` are 0).
+- **Source aliases:**
+  - `Model` (`Model == "MCA205"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran` and Table S2 (`beta_MCA205`). Decompose into `TUMTP_MCA205 = as.integer(Model == "MCA205")`.
+- **Example models:** `Voronova_2021_imaradenant_mouse_qsp.R` (scales initial tumor volume `rbase_tumor` by `exp(0.69)`, maximal intratumoral adenosine concentration `vado` by `exp(-3)`, and immunosuppressive cell sensitivity `sr` by `exp(0.5308)` relative to CT26).
+- **Notes:** Auto-approved member of the `TUMTP_<type>` family for preclinical syngeneic tumor lines.
+
 ### LINE_1L (**canonical for first-line-therapy indicator**)
 - **Description:** 1 = first-line therapy (1L) / treatment-naive, 0 = second-line or greater (2L+) / relapsed-or-refractory.
 - **Units:** (binary)
@@ -32404,3 +32426,36 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_CIV226 (**canonical for the CT26 syngeneic mouse efficacy study CIV226 indicator**)
+- **Description:** 1 = animal from preclinical CT26 syngeneic mouse efficacy study CIV226 (n = 40; vehicle, AZD4635 50 mg/kg BID, anti-PD-L1 mAb 5 mg/kg BIW, and combination), 0 = other study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (MCA205 efficacy study CIV151 when `STUDY_CIV226 = STUDY_CIV227 = STUDY_CIV258 = 0`).
+- **Source aliases:**
+  - `Study` (`Study == "CIV226"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran` and Table S2 (`beta_CIV226(S_L)`). Decompose into `STUDY_CIV226 = as.integer(Study == "CIV226")`.
+- **Example models:** `Voronova_2021_imaradenant_mouse_qsp.R` (multiplies naive effector T-cell tumor-infiltration antigen sensitivity `sl` by `exp(-0.7375)` relative to study CIV151).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family.
+
+### STUDY_CIV227 (**canonical for the MC38 syngeneic mouse efficacy study CIV227 indicator**)
+- **Description:** 1 = animal from preclinical MC38 syngeneic mouse efficacy study CIV227 (n = 36; vehicle, AZD4635 50 mg/kg BID, anti-PD-L1 mAb 5 mg/kg BIW, and combination), 0 = other study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (MCA205 efficacy study CIV151 when `STUDY_CIV226 = STUDY_CIV227 = STUDY_CIV258 = 0`).
+- **Source aliases:**
+  - `Study` (`Study == "CIV227"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran` and Table S2 (`beta_CIV227(S_L)`). Decompose into `STUDY_CIV227 = as.integer(Study == "CIV227")`.
+- **Example models:** `Voronova_2021_imaradenant_mouse_qsp.R` (multiplies naive effector T-cell tumor-infiltration antigen sensitivity `sl` by `exp(-0.7470)` relative to study CIV151).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family.
+
+### STUDY_CIV258 (**canonical for the MCA205 syngeneic mouse dose-finding study CIV258 indicator**)
+- **Description:** 1 = animal from preclinical MCA205 syngeneic mouse dose-finding study CIV258 (n = 40; vehicle, anti-PD-L1 mAb 5 mg/kg BIW, and combinations with AZD4635 10, 25, or 50 mg/kg BID), 0 = other study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (MCA205 efficacy study CIV151 when `STUDY_CIV226 = STUDY_CIV227 = STUDY_CIV258 = 0`).
+- **Source aliases:**
+  - `Study` (`Study == "CIV258"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran` and Table S2 (`beta_CIV258(S_L)`). Decompose into `STUDY_CIV258 = as.integer(Study == "CIV258")`.
+- **Example models:** `Voronova_2021_imaradenant_mouse_qsp.R` (multiplies naive effector T-cell tumor-infiltration antigen sensitivity `sl` by `exp(0.2613)` relative to study CIV151).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family.

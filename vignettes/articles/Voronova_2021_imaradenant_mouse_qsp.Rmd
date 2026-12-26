@@ -1,0 +1,934 @@
+---
+title: "Imaradenant (AZD4635) and anti-PD-L1 tumor microenvironment QSP (Voronova 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imaradenant (AZD4635) and anti-PD-L1 tumor microenvironment QSP (Voronova 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model, include = FALSE}
+mod <- readModelDb("Voronova_2021_imaradenant_mouse_qsp")
+rxmod <- rxode2::rxode2(mod)
+mod_meta <- rxmod$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article: [Front Immunol 2021;12:617316](https://doi.org/10.3389/fimmu.2021.617316) (open-access full text: [PMC7962275](https://pmc.ncbi.nlm.nih.gov/articles/PMC7962275/))
+* Authors' deposited model code and parameter files: [github.com/VeronikaVor2/IO-QSP-model-adenosine-](https://github.com/VeronikaVor2/IO-QSP-model-adenosine-) (`A2A_clean_tv_sim.txt`, `run01_finalref.mlxtran`, `populationParameters.txt`, `AZD4635_github.R`)
+
+# Population
+
+The model integrates preclinical data across four syngeneic mouse tumor studies,
+a single-dose mouse pharmacokinetic study, and in vitro functional cAMP A2AR
+binding assays (Voronova et al. 2021, Materials and Methods, *Experimental Data*):
+
+* **Tumor growth dynamics (n = 156 mice across 4 studies):** Pooled individual
+  tumor-volume measurements from Balb/c mice inoculated subcutaneously with
+  `1e6` CT26 cells (study CIV226, n = 40), `1e6` MC38 cells (study CIV227,
+  n = 36), or `5e5` MCA205 cells (efficacy study CIV151, n = 40; dose-finding
+  study CIV258, n = 40). In the three efficacy studies, mice received control
+  isotype mAb, anti-PD-L1 mAb 5 mg/kg intraperitoneally twice weekly (BIW),
+  imaradenant (AZD4635) 50 mg/kg orally twice daily (BID), or their combination
+  for 2 weeks starting once tumors reached ~50-90 mm^2 (day 7 in the model). In
+  the MCA205 dose-finding study (CIV258), mice received vehicle, anti-PD-L1 mAb
+  5 mg/kg BIW alone, or anti-PD-L1 mAb combined with 10, 25, or 50 mg/kg BID
+  AZD4635 (8 mice per arm).
+* **AZD4635 pharmacokinetics (n = 9 Balb/c mice):** Single oral doses of 10, 25,
+  or 50 mg/kg used to estimate the two-compartment PK sub-model with saturable
+  Michaelis-Menten oral absorption (Supplementary Figure S4A).
+* **A2AR binding affinities:** Estimated from in vitro functional cAMP assays
+  across adenosine (0.1-100 uM) and AZD4635 concentration matrices
+  (Supplementary Figure S4B).
+
+The same information is available programmatically via `readModelDb("Voronova_2021_imaradenant_mouse_qsp")()$population`:
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Voronova_2021_imaradenant_mouse_qsp.R` carries a
+trailing comment citing its origin. Where the authors' deposited Monolix model
+code (`A2A_clean_tv_sim.txt`, `run01_finalref.mlxtran`,
+`populationParameters.txt`) and the printed Supplementary Material (Section 2
+and Table S2) differ, the deposited code that generated the fit and figures is
+followed and every difference is noted below and in *Assumptions and deviations*.
+
+| Equation / parameter | Value | Status | Source location |
+|---|---|---|---|
+| `d/dt(depot_mab)`, `d/dt(central_mab)` | n/a | ODE | Supplement Eqs 1-2; `A2A_clean_tv_sim.txt` `absorption(adm=1, cmt=1, ka=kainput1, p=convF1)` |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | ODE | Supplement Eqs 3-5; `A2A_clean_tv_sim.txt` `ddt_Ad2`, `ddt_Ac2`, `ddt_Ap2` |
+| `d/dt(tumor)`, `tcd` | n/a | ODE | Supplement Eqs 6-7; `A2A_clean_tv_sim.txt` `ddt_Tum`, `xf` growth-arrest switch |
+| `ag`, `d/dt(tcell_naive)`, `d/dt(tcell_ctl)`, `iar` | n/a | ODE | Supplement Eqs 8-11; `A2A_clean_tv_sim.txt` `ddt_TN`, `ddt_CTL` |
+| `d/dt(pdl1)`, `pdl1free` | n/a | ODE | Supplement Eqs 12-13; `A2A_clean_tv_sim.txt` `ddt_PDL1`, `PDL1free` |
+| `d/dt(adenosine)`, `a2ar_occup`, `ado_suppr`, `isc` | n/a | ODE | Supplement Eqs 14-17; `A2A_clean_tv_sim.txt` `ddt_Ado`, `A2ARoccup`, `Ado_suppr`, `ISC` |
+| `lvmax_abs` | `log(12.6)` mg/day | fixed (stage-1 PK MLE, RSE 10.6%) | Table S2 `Vmaxabs_AZD4635`; `A2A_clean_tv_sim.txt` `Vmaxabs_azd` |
+| `lec50_abs` | `log(0.178)` mg | fixed (stage-1 PK MLE, RSE 21.9%) | Table S2 `EC50abs_AZD4635`; `A2A_clean_tv_sim.txt` `EC50abs_azd` |
+| `lkel` | `log(320)` 1/day | fixed | Table S2 `kel_AZD4635`; `A2A_clean_tv_sim.txt` `kel_azd` |
+| `lq` | `log(9.58)` L/day | fixed (stage-1 PK MLE, RSE 18.5%) | Table S2 `Q_AZD4635`; `A2A_clean_tv_sim.txt` `Q_azd` |
+| `lvc` | `log(0.0476)` L | fixed (stage-1 PK MLE, RSE 34.4%) | Table S2 `Vc_AZD4635`; `A2A_clean_tv_sim.txt` `Vc_azd` |
+| `lvp` | `log(1.43)` L | fixed (stage-1 PK MLE, RSE 14.4%) | Table S2 `Vp_AZD4635`; `A2A_clean_tv_sim.txt` `Vp_azd` |
+| `mw_azd` | `315.73` g/mol | fixed | Table S2 `MW_AZD4635` (PubChem CID 86676119); `A2A_clean_tv_sim.txt` |
+| `kd_azd` | `13.43` nM | fixed (in vitro MLE) | `A2A_clean_tv_sim.txt` `Kd_azd = 13.43` (Table S2 misprints `0.013 nM`, i.e. 0.013 uM) |
+| `ka_mab` | `8.0` 1/day | fixed (Kosinsky 2018) | Table S2 `ka`; `A2A_clean_tv_sim.txt` `kainput1` |
+| `convf_mab` | `6.66` nmol/mg | fixed | `A2A_clean_tv_sim.txt` `convF1 = 6.66` (10/1.5, MW ~150 kDa) |
+| `vc_mab` | `0.003` L | fixed (Kosinsky 2018) | Table S2 `Vd`; `A2A_clean_tv_sim.txt` `Vc` |
+| `kel_mab` | `0.1` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `kelmab = 0.1` (Table S2 prints `0.15`) |
+| `kd_mab` | `30` nM | fixed (Kosinsky 2018) | Table S2 `KD`; `A2A_clean_tv_sim.txt` `Kd1` |
+| `lrbase_tumor` | `log(2.0545)` uL | estimated (RSE 31.7%) | `populationParameters.txt` `TVin_pop`; Table S2 `2.05` |
+| `e_tumtp_mca205_rbase_tumor` | `0.69` | fixed | `populationParameters.txt` `beta_TVin_Model_MCA205`; Table S2 `0.69` |
+| `tvmax_tumor` | `3500` uL | fixed (assumed) | `populationParameters.txt` `TVmax_pop`; Table S2 `TVmax` |
+| `kdeath_spont` | `0.01` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `d`; Table S2 `d0` |
+| `lr_tumor` | `log(0.5217)` 1/day | estimated (RSE 10.0%) | `populationParameters.txt` `r_pop`; Table S2 `0.522` |
+| `kpro_tn`, `kdif_tn`, `kel_tn`, `kapo_ctl` | `3.0`, `3.2`, `0.2`, `2.0` 1/day | fixed (Kosinsky 2018) | Table S2; `A2A_clean_tv_sim.txt` `kpro`, `kdif`, `kel`, `kapo` |
+| `beff` | `0.001` 1/(day*cell) | fixed (Kosinsky 2018) | `populationParameters.txt` `beff_pop`; Table S2 `bef` |
+| `lkln` | `log(209.674)` cells/day | estimated (RSE 5.47%) | `populationParameters.txt` `kLn_pop`; Table S2 `210` |
+| `lsl` | `log(4.5558)` uL/day | estimated (RSE 24.3%) | `populationParameters.txt` `sL_pop`; Table S2 `4.56` (CIV151 ref) |
+| `e_study_civ226_sl`, `e_study_civ227_sl`, `e_study_civ258_sl` | `-0.7375`, `-0.7470`, `0.2613` | estimated (RSE 15.8%, 15.2%, 31.5%) | `populationParameters.txt` `beta_sL_Study_*`; Table S2 |
+| `ag_norm` | `1` | fixed | `A2A_clean_tv_sim.txt` `Ag_fl = 1`; Table S2 `Ag_norm = 1` |
+| `kpdl1` | `1.0` 1/day | fixed (Kosinsky 2018) | Table S2 `kpdl`; implicit unit rate in `A2A_clean_tv_sim.txt` |
+| `lkp_pdl1` | `log(1279.917)` cells | estimated (RSE 32.5%) | `populationParameters.txt` `Kp_pop` (Table S2 prints initial value `478`) |
+| `kto_ado` | `1.0` 1/day | fixed (assumed) | Table S2 `kado`; `A2A_clean_tv_sim.txt` `km_to` |
+| `lvado` | `log(100000)` nM | fixed | `populationParameters.txt` `Vado_pop` (= `100 uM`, Table S2) |
+| `e_tumtp_mc38_vado`, `e_tumtp_mca205_vado` | `-0.5`, `-3` | fixed | `populationParameters.txt` `beta_Vado_Model_*`; Table S2 |
+| `kado_tumor` | `80` uL | fixed | `populationParameters.txt` `Kado_pop` (omitted from Table S2) |
+| `scf_ado` | `1` | fixed | `populationParameters.txt` `sCf_pop`; Table S2 `scF_Ado` |
+| `kd_ado` | `1182` nM | fixed (in vitro MLE) | `A2A_clean_tv_sim.txt` `Kd_ado` (= `1.182 uM`, Table S2) |
+| `vmax_supr` | `0.7` | fixed | `A2A_clean_tv_sim.txt` `Vmax_supr = 0.7` (Table S2 prints `Fmax_A2Rs = 1`) |
+| `lic50_a2ar` | `log(1.8232)` | estimated (RSE 39.3%) | `populationParameters.txt` `IC50_pop` (omitted from Table S2) |
+| `lsr` | `log(57.052)` uL/day | estimated (RSE 38.5%) | `populationParameters.txt` `sR_pop`; Table S2 `57.1` (CT26 ref) |
+| `e_tumtp_mc38_sr`, `e_tumtp_mca205_sr` | `-0.1555`, `0.5308` | estimated (RSE 53.8%, 15.6%) | `populationParameters.txt` `beta_sR_Model_*`; Table S2 |
+| `cd73_block`, `isc_block`, `vacc_boost`, `act_boost` | `0`, `0`, `0`, `0` | fixed (switches) | `A2A_clean_tv_sim.txt` `cd73`, `cytost`, `vacc`, `act` (Figure 4C scenarios) |
+| `etalsl`, `etalsr` | `0.10383`, `0.01872` (var) | estimated (SD RSE 7.47%, 29.4%) | `populationParameters.txt` `omega_sL = 0.3222`, `omega_sR = 0.1368` squared |
+| `propSd_tumor` | `0.2709` | estimated (RSE 3.02%) | `populationParameters.txt` `b1`; Table S2 `b = 0.271` |
+
+## Units and dimensional analysis
+
+| ODE | Left-hand side | Right-hand side terms | Balance |
+|---|---|---|---|
+| `d/dt(depot)` | mg/day | `(mg/day) * mg / (mg + mg)` | mg/day |
+| `d/dt(central)` | mg/day | `mg/day - (1/day)*mg - (L/day / L)*mg + (L/day / L)*mg` | mg/day |
+| `d/dt(peripheral1)` | mg/day | `(L/day / L)*mg - (L/day / L)*mg` | mg/day |
+| `d/dt(depot_mab)` | mg/day | `-(1/day) * mg` | mg/day |
+| `d/dt(central_mab)` | nmol/day | `(1/day)*mg*(nmol/mg) - (1/day)*nmol` | nmol/day |
+| `d/dt(tumor)` | uL/day | `uL*(1/day)*(1 - uL/uL) - (1/(day*cell)*cells + 1/day)*uL` | uL/day |
+| `d/dt(tcell_naive)` | cells/day | `(cells/day)*(uL/day)/(uL/day) + (1/day)*cells - (1/day)*cells` | cells/day |
+| `d/dt(tcell_ctl)` | cells/day | `(1/day)*cells - (1/day)*cells` | cells/day |
+| `d/dt(pdl1)` | 1/day | `(1/day) * (cells/(cells + cells) - unitless)` | 1/day |
+| `d/dt(adenosine)` | nM/day | `(1/day) * (nM * uL/(uL + uL) - nM)` | nM/day |
+
+Unit conversions:
+
+* `Cc <- central / vc / mw_azd * 1e6`: `(mg/L) / (g/mol) = 1e-3 mol/L = 1e6 nM`,
+  yielding imaradenant plasma concentration in nM.
+* `Cc_mab <- central_mab / vc_mab`: `nmol / L = nM`.
+* Tumor volume is tracked in uL, which equals mm^3 (the axis unit of Figures 1B-C,
+  S5, and S6).
+
+# Virtual cohort and simulation helpers
+
+All dosing amounts follow the 0.025 kg mouse scaling in `AZD4635_github.R`:
+50 mg/kg AZD4635 = 1.25 mg (25 mg/kg = 0.625 mg; 10 mg/kg = 0.25 mg) oral BID
+into `depot`, and 5 mg/kg anti-PD-L1 mAb = 0.125 mg intraperitoneal BIW into
+`depot_mab`, delivered from day 7 through day 22. Observation rows point to the
+actual ODE state `cmt = "tumor"` (or `cmt = "central"` for PK NCA) so rxode2
+never renumbers state slots.
+
+```{r cohort-helpers}
+mouse_bw_kg <- 0.025
+dose_mab_mg <- 5 * mouse_bw_kg       # 0.125 mg BIW (days 7 to 22)
+dose_azd50_mg <- 50 * mouse_bw_kg    # 1.25 mg BID (days 7 to 22)
+
+study_grid <- tibble::tribble(
+  ~study_label,        ~TUMTP_MC38, ~TUMTP_MCA205, ~STUDY_CIV226, ~STUDY_CIV227, ~STUDY_CIV258,
+  "CT26 (CIV226)",     0,           0,             1,             0,             0,
+  "MC38 (CIV227)",     1,           0,             0,             1,             0,
+  "MCA205-1 (CIV258)", 0,           1,             0,             0,             1,
+  "MCA205-2 (CIV151)", 0,           1,             0,             0,             0
+)
+
+make_arm_events <- function(n, study_row, treatment, azd_mg = 0, mab_mg = 0,
+                            obs_times = seq(0, 30, by = 0.2), id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "tumor")
+
+  doses <- list()
+  if (azd_mg > 0) {
+    doses[[length(doses) + 1L]] <- tidyr::crossing(
+      id = ids, time = seq(7, 22, by = 0.5)
+    ) |>
+      dplyr::mutate(amt = azd_mg, evid = 1L, cmt = "depot")
+  }
+  if (mab_mg > 0) {
+    doses[[length(doses) + 1L]] <- tidyr::crossing(
+      id = ids, time = seq(7, 22, by = 3.5)
+    ) |>
+      dplyr::mutate(amt = mab_mg, evid = 1L, cmt = "depot_mab")
+  }
+
+  dplyr::bind_rows(obs, dplyr::bind_rows(doses)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      study_label  = study_row$study_label,
+      treatment    = treatment,
+      TUMTP_MC38   = study_row$TUMTP_MC38,
+      TUMTP_MCA205 = study_row$TUMTP_MCA205,
+      STUDY_CIV226 = study_row$STUDY_CIV226,
+      STUDY_CIV227 = study_row$STUDY_CIV227,
+      STUDY_CIV258 = study_row$STUDY_CIV258
+    )
+}
+```
+
+# Replicate published figures
+
+## Figure 2: TME and tumor dynamics across syngeneic studies
+
+We simulate 40 virtual animals per study and treatment arm (16 arms total; well
+below the 200/arm cap) with the model's between-animal variability (`etalsl`,
+`etalsr`) active and `propSd_tumor` not applied to the noiseless state summary,
+mirroring the `simulx` simulations in `AZD4635_github.R`.
+
+```{r figure-2-sim}
+set.seed(20210302)
+n_per_arm <- 40L
+arm_specs <- tibble::tribble(
+  ~treatment,        ~azd_mg,       ~mab_mg,
+  "Vehicle",         0,             0,
+  "AZD4635",         dose_azd50_mg, 0,
+  "anti-PD-L1 mAb",  0,             dose_mab_mg,
+  "Combination",     dose_azd50_mg, dose_mab_mg
+)
+
+ev_list <- list()
+offset <- 0L
+for (si in seq_len(nrow(study_grid))) {
+  for (ai in seq_len(nrow(arm_specs))) {
+    ev_list[[length(ev_list) + 1L]] <- make_arm_events(
+      n         = n_per_arm,
+      study_row = study_grid[si, ],
+      treatment = arm_specs$treatment[ai],
+      azd_mg    = arm_specs$azd_mg[ai],
+      mab_mg    = arm_specs$mab_mg[ai],
+      obs_times = seq(0, 30, by = 0.25),
+      id_offset = offset
+    )
+    offset <- offset + n_per_arm
+  }
+}
+events_fig2 <- dplyr::bind_rows(ev_list)
+stopifnot(!anyDuplicated(events_fig2[, c("id", "time", "evid", "cmt")]))
+
+sim_fig2 <- rxode2::rxSolve(
+  rxmod,
+  events = events_fig2,
+  keep = c("study_label", "treatment"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_fig2$tumor), !anyNA(sim_fig2$tcell_ctl))
+
+fig2_sum <- sim_fig2 |>
+  dplyr::mutate(
+    study_label = factor(study_label, levels = study_grid$study_label),
+    treatment   = factor(treatment, levels = arm_specs$treatment)
+  ) |>
+  dplyr::group_by(study_label, treatment, time) |>
+  dplyr::summarise(
+    tumor_q05 = quantile(tumor, 0.05),
+    tumor_q50 = quantile(tumor, 0.50),
+    tumor_q95 = quantile(tumor, 0.95),
+    ctl_q05   = quantile(tcell_ctl, 0.05),
+    ctl_q50   = quantile(tcell_ctl, 0.50),
+    ctl_q95   = quantile(tcell_ctl, 0.95),
+    ado_q50   = quantile(ado_suppr, 0.50),
+    isc_q50   = quantile(isc, 0.50),
+    pdl1_q50  = quantile(pdl1free, 0.50),
+    .groups   = "drop"
+  )
+```
+
+```{r figure-2-plot-tumor, fig.cap = "Replicates Figure 2C of Voronova 2021: simulated median and 90% prediction interval of tumor volume across the four syngeneic mouse studies and four treatment arms. Shaded region indicates the day 7-22 treatment window."}
+arm_cols <- c(
+  "Vehicle" = "black",
+  "AZD4635" = "forestgreen",
+  "anti-PD-L1 mAb" = "blue",
+  "Combination" = "firebrick"
+)
+
+ggplot(fig2_sum, aes(x = time, y = tumor_q50, colour = treatment, fill = treatment)) +
+  annotate("rect", xmin = 7, xmax = 22, ymin = 0, ymax = Inf, fill = "grey85", alpha = 0.4) +
+  geom_ribbon(aes(ymin = tumor_q05, ymax = tumor_q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~study_label, nrow = 1) +
+  scale_colour_manual(values = arm_cols) +
+  scale_fill_manual(values = arm_cols) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (uL)",
+    colour = "Regimen",
+    fill = "Regimen",
+    title = "Figure 2C -- Tumor volume dynamics across syngeneic studies"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2-plot-tme, fig.cap = "Replicates Figure 2A and 2B of Voronova 2021: median trajectories of cytotoxic effector T cells (dTeff) and key immunosuppressive TME components (adenosine suppression, ISC, and free PD-L1) across studies."}
+fig2_tme_long <- fig2_sum |>
+  dplyr::select(study_label, treatment, time,
+                `dTeff (cells)` = ctl_q50,
+                `Adenosine suppression` = ado_q50,
+                `ISC` = isc_q50,
+                `Free PD-L1` = pdl1_q50) |>
+  tidyr::pivot_longer(
+    cols = c(`dTeff (cells)`, `Adenosine suppression`, `ISC`, `Free PD-L1`),
+    names_to = "component",
+    values_to = "median_value"
+  ) |>
+  dplyr::mutate(
+    component = factor(
+      component,
+      levels = c("dTeff (cells)", "Adenosine suppression", "ISC", "Free PD-L1")
+    )
+  )
+
+ggplot(fig2_tme_long, aes(x = time, y = median_value, colour = treatment)) +
+  annotate("rect", xmin = 7, xmax = 22, ymin = 0, ymax = Inf, fill = "grey85", alpha = 0.4) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(component ~ study_label, scales = "free_y") +
+  scale_colour_manual(values = arm_cols) +
+  labs(
+    x = "Time (days)",
+    y = "Median model prediction",
+    colour = "Regimen",
+    title = "Figures 2A-B -- Effector T-cell and immunosuppressive TME dynamics"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+We verify the deterministic (typical-value, `zeroRe()`) day-30 landmarks across
+all four studies and confirm both the efficacy hierarchy (Combination <
+anti-PD-L1 mAb < AZD4635 < Vehicle in every study) and the across-study adenosine
+sensitivity ordering (MCA205 exhibits deeper A2AR suppression blockade than CT26
+and MC38 because its intratumoral adenosine is 12- to 20-fold lower).
+
+```{r figure-2-deterministic-checks}
+rxmod0 <- rxmod |> rxode2::zeroRe()
+ev_det_list <- list()
+id_det <- 0L
+for (si in seq_len(nrow(study_grid))) {
+  for (ai in seq_len(nrow(arm_specs))) {
+    id_det <- id_det + 1L
+    ev_det_list[[id_det]] <- make_arm_events(
+      n         = 1L,
+      study_row = study_grid[si, ],
+      treatment = arm_specs$treatment[ai],
+      azd_mg    = arm_specs$azd_mg[ai],
+      mab_mg    = arm_specs$mab_mg[ai],
+      obs_times = c(0, 7, 14, 15.05, 22, 28, 30),
+      id_offset = id_det - 1L
+    )
+  }
+}
+sim_det <- rxode2::rxSolve(
+  rxmod0,
+  events = dplyr::bind_rows(ev_det_list),
+  keep = c("study_label", "treatment"),
+  returnType = "data.frame"
+)
+
+det_d30 <- sim_det |>
+  dplyr::filter(abs(time - 30) < 1e-8) |>
+  dplyr::select(study_label, treatment, tumor) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = tumor) |>
+  dplyr::mutate(
+    across(c(Vehicle, AZD4635, `anti-PD-L1 mAb`, Combination), ~ round(.x, 1))
+  )
+
+det_d30 |>
+  dplyr::rename(
+    "Study" = study_label,
+    "Vehicle (uL)" = Vehicle,
+    "AZD4635 (uL)" = AZD4635,
+    "anti-PD-L1 mAb (uL)" = `anti-PD-L1 mAb`,
+    "Combination (uL)" = Combination
+  ) |>
+  knitr::kable(caption = "Deterministic day-30 tumor volume (uL) across studies and treatment arms.")
+
+# Deterministic efficacy ordering holds in every study.
+stopifnot(
+  all(det_d30$Combination < det_d30$`anti-PD-L1 mAb`),
+  all(det_d30$`anti-PD-L1 mAb` < det_d30$AZD4635),
+  all(det_d30$AZD4635 < det_d30$Vehicle)
+)
+# Published Figure 2C / S5 landmarks: untreated day-30 volumes lie in 1500-2250 uL,
+# and MCA205-2 (CIV151) achieves the strongest combination regression (< 250 uL).
+stopifnot(
+  all(det_d30$Vehicle > 1500 & det_d30$Vehicle < 2250),
+  det_d30$Combination[det_d30$study_label == "MCA205-2 (CIV151)"] < 250
+)
+```
+
+## Figure S6 / Figure 1C: MCA205 dose-finding study (CIV258)
+
+In study CIV258, MCA205 mice received vehicle, anti-PD-L1 mAb 5 mg/kg BIW, or
+anti-PD-L1 mAb combined with AZD4635 at 10, 25, or 50 mg/kg BID (`0.25`, `0.625`,
+or `1.25` mg per 25 g mouse).
+
+```{r figure-s6-dose-finding, fig.cap = "Replicates Figure S6 (and Figure 1C) of Voronova 2021: dose-dependent tumor growth inhibition for AZD4635 (10, 25, 50 mg/kg BID) combined with anti-PD-L1 mAb in MCA205 study CIV258 (typical-value curves with deterministic landmarks)."}
+df_specs <- tibble::tribble(
+  ~treatment,           ~azd_mg,
+  "Vehicle",            0,
+  "anti-PD-L1 mAb",     0,
+  "Combo 10 mg/kg",     10 * mouse_bw_kg,
+  "Combo 25 mg/kg",     25 * mouse_bw_kg,
+  "Combo 50 mg/kg",     50 * mouse_bw_kg
+) |>
+  dplyr::mutate(mab_mg = ifelse(treatment == "Vehicle", 0, dose_mab_mg))
+
+civ258_row <- study_grid |> dplyr::filter(study_label == "MCA205-1 (CIV258)")
+ev_df_list <- lapply(seq_len(nrow(df_specs)), function(i) {
+  make_arm_events(
+    n         = 1L,
+    study_row = civ258_row,
+    treatment = df_specs$treatment[i],
+    azd_mg    = df_specs$azd_mg[i],
+    mab_mg    = df_specs$mab_mg[i],
+    obs_times = seq(7, 28, by = 0.25),
+    id_offset = i - 1L
+  )
+})
+sim_s6 <- rxode2::rxSolve(
+  rxmod0,
+  events = dplyr::bind_rows(ev_df_list),
+  keep = c("treatment"),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = df_specs$treatment))
+
+ggplot(sim_s6, aes(x = time, y = tumor, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (uL)",
+    colour = "Treatment",
+    title = "Figure S6 -- MCA205 (CIV258) AZD4635 dose-response"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+
+s6_d28 <- sim_s6 |>
+  dplyr::filter(abs(time - 28) < 1e-8) |>
+  dplyr::arrange(treatment)
+
+s6_d28 |>
+  dplyr::select(treatment, tumor) |>
+  dplyr::mutate(tumor = round(tumor, 1)) |>
+  dplyr::rename("Treatment" = treatment, "Day-28 tumor volume (uL)" = tumor) |>
+  knitr::kable(caption = "Deterministic day-28 tumor volume in MCA205 dose-finding study CIV258 (published Figure S6 medians: PD-L1 ~1040, Combo 10 ~840, Combo 25 ~700, Combo 50 ~615 mm^3).")
+
+# Monotone dose-response across the five deterministic arms at day 28.
+stopifnot(all(diff(s6_d28$tumor) < 0))
+```
+
+## Figure 3: Progressors versus non-progressors in MCA205 (CIV258)
+
+Following Voronova et al. (Results, *Mechanisms of Resistance*, and
+`AZD4635_github.R`), we simulate 100 virtual mice in MCA205 study CIV258 under
+combination therapy and stratify them by whether day-30 tumor volume is smaller
+than day-7 baseline (`Non-progressors`) or larger (`Progressors`), alongside a
+reference vehicle cohort (`n = 50`).
+
+```{r figure-3, fig.cap = "Replicates Figure 3A and 3C of Voronova 2021: tumor volume and TME biomarker trajectories for non-progressors, progressors, and vehicle-treated mice in MCA205 study CIV258."}
+set.seed(20210303)
+ev_f3_combo <- make_arm_events(
+  n = 100L, study_row = civ258_row, treatment = "Combination",
+  azd_mg = dose_azd50_mg, mab_mg = dose_mab_mg,
+  obs_times = seq(0, 30, by = 0.5), id_offset = 0L
+)
+ev_f3_veh <- make_arm_events(
+  n = 50L, study_row = civ258_row, treatment = "Vehicle",
+  azd_mg = 0, mab_mg = 0,
+  obs_times = seq(0, 30, by = 0.5), id_offset = 100L
+)
+ev_f3 <- dplyr::bind_rows(ev_f3_combo, ev_f3_veh)
+stopifnot(!anyDuplicated(ev_f3[, c("id", "time", "evid", "cmt")]))
+
+sim_f3 <- rxode2::rxSolve(
+  rxmod, events = ev_f3, keep = c("treatment"), returnType = "data.frame"
+)
+
+resp_status <- sim_f3 |>
+  dplyr::filter(treatment == "Combination", time %in% c(7, 30)) |>
+  dplyr::select(id, time, tumor) |>
+  tidyr::pivot_wider(names_from = time, values_from = tumor, names_prefix = "t") |>
+  dplyr::mutate(group = ifelse(t30 < t7, "Non-progressors", "Progressors")) |>
+  dplyr::select(id, group)
+
+sim_f3_grp <- sim_f3 |>
+  dplyr::left_join(resp_status, by = "id") |>
+  dplyr::mutate(
+    group = ifelse(treatment == "Vehicle", "Vehicle", group),
+    group = factor(group, levels = c("Vehicle", "Progressors", "Non-progressors"))
+  )
+
+f3_sum <- sim_f3_grp |>
+  tidyr::pivot_longer(
+    cols = c(tumor, cd8_tot, tcell_ctl, isc, pdl1),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("tumor", "cd8_tot", "tcell_ctl", "isc", "pdl1"),
+      labels = c("Tumor volume (uL)", "Total CD8 (cells)", "dTeff (cells)", "ISC", "Total PD-L1")
+    )
+  ) |>
+  dplyr::group_by(group, metric, time) |>
+  dplyr::summarise(
+    q05 = quantile(value, 0.05),
+    q50 = quantile(value, 0.50),
+    q95 = quantile(value, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(f3_sum, aes(x = time, y = q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~metric, scales = "free_y", nrow = 2) +
+  scale_colour_manual(values = c("Vehicle" = "steelblue", "Progressors" = "firebrick", "Non-progressors" = "forestgreen")) +
+  scale_fill_manual(values = c("Vehicle" = "steelblue", "Progressors" = "firebrick", "Non-progressors" = "forestgreen")) +
+  labs(
+    x = "Time (days)",
+    y = "Median (90% PI)",
+    colour = "Group",
+    fill = "Group",
+    title = "Figure 3 -- Responder vs. progressor TME dynamics in MCA205 (CIV258)"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4A and 4C: Sensitivity analysis and virtual combination strategies (MC38)
+
+We reproduce the local sensitivity analysis of Figure 4A in the most resistant
+model (MC38, study CIV227) by perturbing each parameter 2-fold (`0.5x` and `2x`,
+matching `scF = 2` in `AZD4635_github.R`) and computing the percent change in
+day-30 tumor volume relative to the baseline population prediction. We then
+evaluate the five virtual combination additions of Figure 4C at day 28 using the
+model's post-day-7 modulation switches (`vacc_boost`, `cd73_block`, `isc_block`,
+`act_boost`).
+
+```{r figure-4a, fig.cap = "Replicates Figure 4A of Voronova 2021: sensitivity of day-30 tumor volume in MC38 (CIV227) to 2-fold parameter perturbations under AZD4635 monotherapy and AZD4635 + anti-PD-L1 mAb combination."}
+mc38_row <- study_grid |> dplyr::filter(study_label == "MC38 (CIV227)")
+
+ev_mc38_mono <- make_arm_events(
+  n = 1L, study_row = mc38_row, treatment = "AZD4635 alone",
+  azd_mg = dose_azd50_mg, mab_mg = 0, obs_times = c(0, 30), id_offset = 0L
+)
+ev_mc38_combo <- make_arm_events(
+  n = 1L, study_row = mc38_row, treatment = "AZD4635 + anti-PD-L1 mAb",
+  azd_mg = dose_azd50_mg, mab_mg = dose_mab_mg, obs_times = c(0, 30), id_offset = 1L
+)
+
+base_mono <- rxode2::rxSolve(rxmod0, ev_mc38_mono, returnType = "data.frame")$tumor[2]
+base_combo <- rxode2::rxSolve(rxmod0, ev_mc38_combo, returnType = "data.frame")$tumor[2]
+
+base_pars <- rxmod0$theta
+sens_params <- tibble::tribble(
+  ~param,      ~label,    ~is_log,
+  "lkln",      "kLn",     TRUE,
+  "beff",      "beff",    FALSE,
+  "lr_tumor",  "r",       TRUE,
+  "lsr",       "sR",      TRUE,
+  "lsl",       "sL",      TRUE,
+  "ag_norm",   "Agnorm",  FALSE,
+  "lvado",     "VmaxAdo", TRUE,
+  "lkp_pdl1",  "Kp",      TRUE
+)
+
+sens_rows <- list()
+for (i in seq_len(nrow(sens_params))) {
+  pnm <- sens_params$param[i]
+  is_lg <- sens_params$is_log[i]
+  val0 <- unname(base_pars[pnm])
+  for (dir_lbl in c("-50% (0.5x)", "+100% (2x)")) {
+    mult <- if (dir_lbl == "-50% (0.5x)") 0.5 else 2.0
+    p_new <- if (is_lg) val0 + log(mult) else val0 * mult
+    pv <- setNames(p_new, pnm)
+    t_m <- rxode2::rxSolve(rxmod0, ev_mc38_mono, params = pv, returnType = "data.frame")$tumor[2]
+    t_c <- rxode2::rxSolve(rxmod0, ev_mc38_combo, params = pv, returnType = "data.frame")$tumor[2]
+    sens_rows[[length(sens_rows) + 1L]] <- tibble::tibble(
+      parameter = sens_params$label[i],
+      direction = dir_lbl,
+      `AZD4635 alone` = 100 * (t_m - base_mono) / base_mono,
+      `AZD4635 + anti-PD-L1 mAb` = 100 * (t_c - base_combo) / base_combo
+    )
+  }
+}
+
+sens_df <- dplyr::bind_rows(sens_rows) |>
+  tidyr::pivot_longer(
+    cols = c(`AZD4635 alone`, `AZD4635 + anti-PD-L1 mAb`),
+    names_to = "regimen",
+    values_to = "pct_change"
+  ) |>
+  dplyr::mutate(
+    parameter = factor(parameter, levels = rev(sens_params$label)),
+    regimen = factor(regimen, levels = c("AZD4635 alone", "AZD4635 + anti-PD-L1 mAb"))
+  )
+
+ggplot(sens_df, aes(x = parameter, y = pct_change, fill = direction)) +
+  geom_col(position = "identity", alpha = 0.65, colour = "black", linewidth = 0.3) +
+  coord_flip() +
+  facet_wrap(~regimen) +
+  scale_fill_manual(values = c("-50% (0.5x)" = "firebrick", "+100% (2x)" = "steelblue")) +
+  labs(
+    x = "Parameter",
+    y = "Day-30 tumor volume change from baseline (%)",
+    fill = "Perturbation",
+    title = "Figure 4A -- Local sensitivity analysis in MC38 (CIV227)"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4c}
+combo_switches <- tibble::tribble(
+  ~addition,      ~cd73_block, ~isc_block, ~vacc_boost, ~act_boost,
+  "+ vehicle",    0,           0,          0,           0,
+  "+ vaccine",    0,           0,          1,           0,
+  "+ CD73 mAb",   1,           0,          0,           0,
+  "+ ISC block",  0,           1,          0,           0,
+  "+ ACT",        0,           0,          0,           1
+)
+
+ev_mc38_d28 <- function(azd_mg, mab_mg) {
+  make_arm_events(
+    n = 1L, study_row = mc38_row, treatment = "arm",
+    azd_mg = azd_mg, mab_mg = mab_mg, obs_times = c(0, 28), id_offset = 0L
+  )
+}
+ev_p <- ev_mc38_d28(0, 0)
+ev_m <- ev_mc38_d28(dose_azd50_mg, 0)
+ev_c <- ev_mc38_d28(dose_azd50_mg, dose_mab_mg)
+
+tgi_tbl <- lapply(seq_len(nrow(combo_switches)), function(i) {
+  sw <- c(
+    cd73_block = combo_switches$cd73_block[i],
+    isc_block  = combo_switches$isc_block[i],
+    vacc_boost = combo_switches$vacc_boost[i],
+    act_boost  = combo_switches$act_boost[i]
+  )
+  tv_p <- rxode2::rxSolve(rxmod0, ev_p, params = sw, returnType = "data.frame")$tumor[2]
+  tv_m <- rxode2::rxSolve(rxmod0, ev_m, params = sw, returnType = "data.frame")$tumor[2]
+  tv_c <- rxode2::rxSolve(rxmod0, ev_c, params = sw, returnType = "data.frame")$tumor[2]
+  tibble::tibble(
+    addition = combo_switches$addition[i],
+    tgi_mono = round(100 * (1 - tv_m / tv_p), 1),
+    tgi_combo = round(100 * (1 - tv_c / tv_p), 1)
+  )
+}) |>
+  dplyr::bind_rows()
+
+tgi_tbl |>
+  dplyr::rename(
+    "Added strategy (t > 7 d)" = addition,
+    "AZD4635 alone TGI (%)" = tgi_mono,
+    "AZD4635 + anti-PD-L1 TGI (%)" = tgi_combo
+  ) |>
+  knitr::kable(caption = "Deterministic day-28 TGI (%) across Figure 4C virtual combination strategies in MC38 (CIV227).")
+
+# Reproduces Figure 4C qualitative ranking: ISC blockade and ACT strongly enhance
+# both monotherapy and combination efficacy; CD73 mAb enhances the combination;
+# vaccine alone fails to improve over + vehicle due to co-induction of ISC.
+get_tgi <- function(add, col) tgi_tbl[[col]][tgi_tbl$addition == add]
+stopifnot(
+  get_tgi("+ ACT", "tgi_mono") > get_tgi("+ ISC block", "tgi_mono"),
+  get_tgi("+ ISC block", "tgi_mono") > get_tgi("+ vehicle", "tgi_mono"),
+  get_tgi("+ vaccine", "tgi_combo") < get_tgi("+ vehicle", "tgi_combo"),
+  get_tgi("+ CD73 mAb", "tgi_combo") > get_tgi("+ vehicle", "tgi_combo"),
+  get_tgi("+ ISC block", "tgi_combo") > 95,
+  get_tgi("+ ACT", "tgi_combo") > 90
+)
+```
+
+# PKNCA validation of the AZD4635 PK sub-model (Figure S4A)
+
+We validate the two-compartment saturable-absorption oral PK sub-model for
+imaradenant (AZD4635) after single oral doses of 10, 25, and 50 mg/kg (`0.25`,
+`0.625`, and `1.25` mg in a 0.025 kg mouse; Supplementary Figure S4A). Because
+elimination from the central compartment is strictly linear (`CL = kel * vc`),
+every oral dose with complete absorption has an exact closed-form `AUC0-inf`:
+
+$$\mathrm{AUC}_{0-\infty,\text{analytic}} = \frac{\text{Dose}}{\mathrm{kel} \cdot V_c \cdot \mathrm{MW}} \times 10^6 \quad (\mathrm{nM \cdot day}).$$
+
+```{r pknca-azd4635, fig.cap = "Replicates Figure S4A of Voronova 2021: single-dose oral AZD4635 plasma concentration-time profiles in Balb/c mice at 10, 25, and 50 mg/kg."}
+pk_doses <- tibble::tribble(
+  ~id, ~treatment,   ~amt,
+  1L,  "10 mg/kg",   10 * mouse_bw_kg,
+  2L,  "25 mg/kg",   25 * mouse_bw_kg,
+  3L,  "50 mg/kg",   50 * mouse_bw_kg
+)
+
+pk_grid <- unique(c(0, seq(0.002, 0.25, by = 0.002), seq(0.26, 2.0, by = 0.02)))
+pk_obs <- tidyr::crossing(pk_doses[, c("id", "treatment")], time = pk_grid) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+pk_dos <- pk_doses |>
+  dplyr::mutate(time = 0, evid = 1L, cmt = "depot")
+
+pk_events <- dplyr::bind_rows(pk_dos, pk_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(
+    TUMTP_MC38 = 0, TUMTP_MCA205 = 0,
+    STUDY_CIV226 = 1, STUDY_CIV227 = 0, STUDY_CIV258 = 0
+  )
+stopifnot(!anyDuplicated(pk_events[, c("id", "time", "evid", "cmt")]))
+
+sim_pk <- rxode2::rxSolve(
+  rxmod0,
+  events = pk_events,
+  keep = c("treatment"),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_pk$Cc))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+ggplot(sim_pk |> dplyr::filter(time <= 1), aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "AZD4635 plasma concentration (nM)",
+    colour = "Dose",
+    title = "Figure S4A -- Single-dose oral AZD4635 PK in Balb/c mice"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+
+# PKNCA input: keep !is.na(Cc) only and guarantee time = 0 with Cc = 0.
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "nM", timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  pk_doses |> dplyr::mutate(time = 0),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(pk_doses[, c("treatment", "amt")], by = "treatment") |>
+  dplyr::mutate(
+    aucinf_analytic = amt / (320 * 0.0476 * 315.73) * 1e6,
+    auc_rel_err_pct = 100 * (aucinf.obs / aucinf_analytic - 1)
+  )
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, aucinf_analytic, auc_rel_err_pct, half.life) |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax * 24, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    aucinf_analytic = round(aucinf_analytic, 2),
+    auc_rel_err_pct = round(auc_rel_err_pct, 3),
+    half.life = round(half.life * 24, 2)
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf PKNCA (nM*day)" = aucinf.obs,
+    "AUC0-inf analytic (nM*day)" = aucinf_analytic,
+    "AUC err (%)" = auc_rel_err_pct,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "PKNCA single-dose AZD4635 PK summary versus exact linear-elimination mass-balance AUC0-inf.")
+
+# Mass-balance check: PKNCA AUC0-inf agrees with Dose / (kel * Vc * MW) * 1e6
+# within 0.5% across all three doses, and 50 mg/kg Cmax matches Figure S4A (~1450 nM).
+stopifnot(
+  all(abs(nca_wide$auc_rel_err_pct) < 0.5),
+  abs(nca_wide$cmax[nca_wide$treatment == "50 mg/kg"] - 1446) < 25,
+  nca_wide$cmax[3] / nca_wide$cmax[1] < 2.0  # strongly sub-proportional Cmax due to saturable absorption
+)
+```
+
+# Structural and mechanistic checks
+
+## Zero-dose check
+
+Dosing 0 mg into both `depot` and `depot_mab` must reproduce the untreated
+vehicle trajectory.
+
+```{r check-zero-dose}
+ct26_row <- study_grid |> dplyr::filter(study_label == "CT26 (CIV226)")
+ev_untr <- make_arm_events(1L, ct26_row, "Untreated", 0, 0, seq(0, 30, by = 0.5))
+ev_z <- dplyr::bind_rows(
+  ev_untr,
+  tibble::tibble(
+    id = 1L, time = c(7, 7), amt = c(0, 0), evid = 1L, cmt = c("depot", "depot_mab"),
+    study_label = ct26_row$study_label, treatment = "ZeroDose",
+    TUMTP_MC38 = 0, TUMTP_MCA205 = 0, STUDY_CIV226 = 1, STUDY_CIV227 = 0, STUDY_CIV258 = 0
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+s_untr <- rxode2::rxSolve(rxmod0, ev_untr, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+s_zero <- rxode2::rxSolve(rxmod0, ev_z, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+max_rel_diff <- max(abs(s_zero$tumor / s_untr$tumor - 1))
+max_rel_diff
+stopifnot(max_rel_diff < 1e-6)
+```
+
+## Adenosine and PD-L1 quasi-steady-state relaxation
+
+With `kto_ado = 1/day` and `kpdl1 = 1/day`, `adenosine` and `pdl1` relax toward
+their algebraic targets `vado * tumor / (tumor + kado_tumor)` and
+`tcell_ctl / (tcell_ctl + kp_pdl1)`.
+
+```{r check-qss}
+last_row <- s_untr[nrow(s_untr), ]
+ado_target <- 1e5 * last_row$tumor / (last_row$tumor + 80)
+pdl1_target <- last_row$tcell_ctl / (last_row$tcell_ctl + 1279.91714283438)
+qss_df <- tibble::tibble(
+  state = c("adenosine (nM)", "pdl1 (unitless)"),
+  simulated = c(last_row$adenosine, last_row$pdl1),
+  algebraic_target = c(ado_target, pdl1_target),
+  rel_diff = c(last_row$adenosine / ado_target - 1, last_row$pdl1 / pdl1_target - 1)
+)
+qss_df |>
+  dplyr::rename(
+    "State" = state,
+    "Simulated (day 30)" = simulated,
+    "Algebraic target" = algebraic_target,
+    "Relative difference" = rel_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Quasi-steady-state check at day 30 in untreated CT26.")
+
+stopifnot(abs(qss_df$rel_diff[1]) < 0.02, abs(qss_df$rel_diff[2]) < 0.05)
+```
+
+## Growth-arrest switch (`xf`)
+
+When `time > 7` and `tumor < 10 uL`, logistic tumor growth switches off (`xf = 0`)
+and the tumor decays monotonically by spontaneous death and T-cell kill. Seeding
+a small 0.2 uL tumor verifies both sides of the condition: growth is active
+through day 7 and stops immediately after day 7.
+
+```{r check-growth-switch}
+s_tiny <- rxode2::rxSolve(
+  rxmod0,
+  ev_untr,
+  params = c(lrbase_tumor = log(0.2)),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+pre7 <- s_tiny |> dplyr::filter(time <= 7)
+post7 <- s_tiny |> dplyr::filter(time > 7.1)
+stopifnot(
+  max(s_tiny$tumor) < 10,
+  all(diff(pre7$tumor) > 0),
+  all(diff(post7$tumor) < 0)
+)
+c(day0 = round(s_tiny$tumor[1], 3),
+  day7 = round(pre7$tumor[nrow(pre7)], 3),
+  day30 = round(s_tiny$tumor[nrow(s_tiny)], 3))
+```
+
+# Assumptions and deviations
+
+* **Differences between the paper / Supplementary Table S2 and the authors'
+  deposited Monolix code (`VeronikaVor2/IO-QSP-model-adenosine-`):** The
+  deposited files (`A2A_clean_tv_sim.txt`, `run01_finalref.mlxtran`,
+  `populationParameters.txt`) govern implementation details because they
+  produced the published fit and figures:
+  * `kd_azd`: Table S2 prints `0.013 nM` (evidently a unit misprint for `0.013 uM`);
+    `A2A_clean_tv_sim.txt` uses `Kd_azd = 13.43` nM, which is implemented here.
+  * `kel_mab`: Table S2 prints `0.15 d-1`; `A2A_clean_tv_sim.txt` uses
+    `kelmab = 0.1` 1/day, which is implemented here.
+  * `lkp_pdl1` (`Kp`): Table S2 prints `478 cells` (the initial estimate from
+    Kosinsky 2018 in `run01_finalref.mlxtran`); `run01_finalref.mlxtran`
+    estimates `Kp_pop` by MLE and `populationParameters.txt` reports the final
+    estimate `1279.917` cells (RSE 32.5%), which is implemented here.
+  * `kado_tumor` (`Kado = 80 uL`, fixed) and `lic50_a2ar` (`IC50_pop = 1.8232`,
+    MLE, RSE 39.3%): both appear in Supplement Equations 14 and 16 (`EC50_Ado`
+    and `EC50_A2Rs`) but were omitted from Table S2; both are taken from
+    `populationParameters.txt` and `run01_finalref.mlxtran`.
+  * `vmax_supr`: Table S2 prints `Fmax_A2Rs = 1`; `A2A_clean_tv_sim.txt` sets
+    `Vmax_supr = 0.7`, which is implemented here.
+  * `convf_mab`: `A2A_clean_tv_sim.txt` applies `convF1 = 6.66 nmol/mg`
+    (MW ~150 kDa) on mAb absorption into `central_mab`; this conversion is not
+    tabulated in Table S2.
+  * Growth-arrest switch `xf`: `A2A_clean_tv_sim.txt` sets `xf = 0` when
+    `time > 7 & tumor < 10`, preventing regrowth of near-eradicated tumors; this
+    switch is not written in Supplement Equation 6.
+* **Monolix random-effect parameterization:** Monolix reports `omega_sL = 0.3222`
+  and `omega_sR = 0.1368` as standard deviations; in `ini()`, they are encoded
+  as variances (`0.10383` and `0.01872`).
+* **Study labels for the two MCA205 experiments:** Individual parameter records
+  in `estimatedIndividualParameters.txt` confirm that `CIV151` is the 4-arm
+  efficacy study (n = 40; reference for `sl`) and `CIV258` is the 5-arm
+  dose-finding study (n = 40; Vehicle, PD-L1 mAb, and Combo 10/25/50 mg/kg). In
+  `AZD4635_github.R`, the figure-facet labels swap `"MCA205: 1"` / `"MCA205: 2"`
+  between Figure 2 and Figure S5; this vignette labels each panel with its
+  unambiguous study ID (`CIV258` and `CIV151`).
+* **Mouse body weight and mg dosing:** Both drugs are dosed in mg into `depot`
+  and `depot_mab`. Converting from the published mg/kg regimens uses the 0.025 kg
+  mouse body weight present in `AZD4635_github.R` (`50 mg/kg = 1.25 mg`,
+  `5 mg/kg = 0.125 mg`).
+* **Parameter renamings:** To conform to nlmixr2lib naming conventions and avoid
+  reserved-symbol collisions, `TVin` is named `lrbase_tumor`, naive T-cell loss
+  `kel` is `kel_tn` (distinct from drug `lkel`), and spontaneous tumor death `d`
+  is `kdeath_spont`. Numerical values are unchanged.
+* **Post-day-7 combination switches:** The four optional switches from
+  `A2A_clean_tv_sim.txt` (`cd73_block`, `isc_block`, `vacc_boost`, `act_boost`)
+  are held fixed at `0` in the default model so that baseline behavior matches
+  the fitted AZD4635 + anti-PD-L1 mAb model identically; overriding them via
+  `rxSolve(..., params = ...)` reproduces the Figure 4C virtual combinations.
+* **Errata check:** PubMed and CrossRef records for `doi:10.3389/fimmu.2021.617316`
+  (PMID 33737925) were checked on 2026-12-26; no published erratum or corrigendum
+  was found.
