@@ -12660,6 +12660,10 @@ Analyte suffixes for hypothalamic releasing hormones that a model carries alongs
 
 ---
 
+## Ex vivo cytokine-stimulated phospho-STAT readouts (JAK inhibition)
+
+Whole-blood flow-cytometry readouts in which blood drawn from a dosed subject is stimulated ex vivo with a cytokine and the phosphorylated STAT protein is stained and measured. The stimulus selects the JAK pair being read out, so the output name carries both the phospho-protein and the cytokine: `phospho_<stat>_<cytokine>`. Values are in arbitrary fluorescence units (AU) and are not comparable across assays or laboratories.
+
 ## JAK-inhibitor comparator sibling-drug suffixes
 
 ### tofacitinib (**canonical tofacitinib sibling-drug suffix**)
@@ -12668,10 +12672,6 @@ Analyte suffixes for hypothalamic releasing hormones that a model carries alongs
 - **Source aliases:** none.
 - **Example models:** `Mohamed_2020_upadacitinib_pstat3.R`, `Mohamed_2020_upadacitinib_pstat5.R`.
 - **Notes:** Full INN rather than an abbreviation (`tofa`), matching the recent sibling-drug entries. The drug a model is named for keeps the bare names. A model of tofacitinib alone uses the bare names, never this suffix.
-
-## Ex vivo cytokine-stimulated phospho-STAT readouts (JAK inhibition)
-
-Whole-blood flow-cytometry readouts in which blood drawn from a dosed subject is stimulated ex vivo with a cytokine and the phosphorylated STAT protein is stained and measured. The stimulus selects the JAK pair being read out, so the output name carries both the phospho-protein and the cytokine: `phospho_<stat>_<cytokine>`. Values are in arbitrary fluorescence units (AU) and are not comparable across assays or laboratories.
 
 ### phospho_stat3_il6 (**canonical ex vivo IL-6-induced STAT3 phosphorylation output**)
 - **Type:** compartment
