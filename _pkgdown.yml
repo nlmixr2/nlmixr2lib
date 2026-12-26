@@ -1968,6 +1968,8 @@ navbar:
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
       - text: "Ceftibuten avibactam crcl (Sahasrabudhe 2026)"
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
+      - text: "Ceftiofur (Luo 2021)"
+        href: articles/Luo_2021_ceftiofur.html
       - text: "Ceftiofur dog (Wang 2019)"
         href: articles/Wang_2019_ceftiofur_dog.html
       - text: "Ceftiofur pkpd balf (Mi 2022)"
@@ -13458,6 +13460,7 @@ articles:
   - articles/Lu_2024_desflurane
   - articles/Luo_2016_efavirenz
   - articles/Luo_2017_pertuzumab_glycoengineering
+  - articles/Luo_2021_ceftiofur
   - articles/Luo_2021_daratumumab
   - articles/Luo_2023_tigecycline
   - articles/Luo_2024_CES1_cirrhosis
