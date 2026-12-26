@@ -1454,6 +1454,8 @@ navbar:
         href: articles/Zhang_2016_burosumab.html
       - text: "Burosumab fracture (Mehta 2025)"
         href: articles/Mehta_2025_burosumab.html
+      - text: "Busulfan (Alsultan 2022)"
+        href: articles/Alsultan_2022_busulfan.html
       - text: "Busulfan (Bae 2026)"
         href: articles/Bae_2026_busulfan.html
       - text: "Busulfan (Balis 2025)"
@@ -11618,6 +11620,7 @@ articles:
   - articles/Alqurain_2024_vancomycin
   - articles/Alshehri_2023_ivermectin
   - articles/Alsultan_2017_pyrazinamide
+  - articles/Alsultan_2022_busulfan
   - articles/Alsultan_2023_vancomycin
   - articles/Altcheh_2023_benznidazole
   - articles/AlvarezJimenez_2016_scopolamine
