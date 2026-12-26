@@ -5056,6 +5056,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### protective_antigen (**canonical Bacillus anthracis protective antigen plasma concentration output**)
+- **Type:** compartment
+- **Role:** Plasma or serum concentration of Bacillus anthracis protective antigen (PA, the 83 kDa cell-binding subunit of anthrax toxin), in ng/mL (or molar equivalents via 83 kDa), tracked as a single-output pathogen-toxin concentration rather than a dosed drug concentration.
+- **Source aliases:**
+  - `PA` -- Rubinson 2017 Table A3 and Figures 2, 3, A2; Corey 2013 Equations 7-10 and Tables 2-4.
+- **Example models:** `Rubinson_2017_anthrax_protective_antigen.R` (founding example; composite modified-Gompertz plus second exponential growth curve with optional post-antibiotic monoexponential elimination in human inhalational anthrax).
+- **Notes:** Spelled out as `protective_antigen` rather than `pa` or `pa_toxin` (ratified 2026-12-25) to avoid ambiguity in the shared register. Distinct from `Cc`, which is reserved for dosed drug concentrations. Residual error follows the standard per-output rule (`propSd_protective_antigen` or bare `propSd` for a single-output model).
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)

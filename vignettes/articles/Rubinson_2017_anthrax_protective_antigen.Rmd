@@ -1,0 +1,404 @@
+---
+title: "Bacillus anthracis protective antigen kinetics in human inhalational anthrax (Rubinson 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bacillus anthracis protective antigen kinetics in human inhalational anthrax (Rubinson 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+mod <- readModelDb("Rubinson_2017_anthrax_protective_antigen")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$meta$reference`
+* Description: `r ui$meta$description`
+* Lead article: [Rubinson et al. (2017), PLoS Currents Outbreaks](https://doi.org/10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d) (PMID: 28856066; PMCID: PMC5555766)
+* Structural PA model and rabbit variability source: [Corey et al. (2013), Toxins (Basel) 5(1):120-138](https://doi.org/10.3390/toxins5010120) (PMID: 23344456; PMCID: PMC3564073)
+
+# Population
+
+Human clinical observations of serum or plasma *Bacillus anthracis* protective
+antigen (PA) kinetics during inhalational anthrax are not available. Rubinson
+et al. (2017) extrapolated a human PA kinetic model from individual animal PA
+parameters compiled across eight prior inhalational spore-challenge studies
+(targeted 200 x LD50 Ames strain): 219 New Zealand White rabbits
+(*Oryctolagus cuniculus*, 5 studies) and 32 cynomolgus macaques
+(*Macaca fascicularis*, 3 studies; Rubinson 2017 Appendix Table A1).
+
+Linear regressions against time to first bacteremia (for first-phase lag time
+`lambda`) and survival time (for `mu_m`, `A`, and `lambda_2`; Table A2 and
+Figure A1) were combined with monkey medians (for `N0` and `mu_m,2`) and the
+rabbit post-treatment PA elimination rate constant (`k_elm,PA`) to produce the
+extrapolated human parameter set in Rubinson 2017 Table A3. Inter-individual
+variability (on `A` and `mu_m,2`) and proportional residual variability were
+inherited from the large untreated rabbit cohort (`n = 104`) fitted by Corey et
+al. (2013, Table 2).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Rubinson_2017_anthrax_protective_antigen"))$meta$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on every `ini()`
+entry in
+`inst/modeldb/therapeuticArea/Rubinson_2017_anthrax_protective_antigen.R`. The
+tables below consolidate every parameter, equation, and dimensional check.
+
+## Parameters and structural equations
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ln0` (`N0`) | `fixed(log(1.20))` ng/mL | Rubinson 2017 Table A3, Human Median (range 0.98-1.59 ng/mL; carried from monkey) |
+| `llam` (`lambda`) | `fixed(log(112))` h | Rubinson 2017 Table A3, Human Median (range 89-136 h; Table A2 regression on time to 1st bacteremia) |
+| `lmum` (`mu_m`) | `fixed(log(0.332))` 1/h | Rubinson 2017 Table A3, Human Median (range 0.198-0.465 1/h; Table A2 regression on survival time) |
+| `lpa_plateau` (`A`) | `fixed(log(12.81))` (unitless) | Rubinson 2017 Table A3, Human Median (range 11.65-13.98) |
+| `llam2` (`lambda_2`) | `fixed(log(244))` h | Rubinson 2017 Table A3, Human Median (range 202-287 h; Table A2 regression on survival time) |
+| `lmum2` (`mu_m,2`) | `fixed(log(0.48))` 1/h | Rubinson 2017 Table A3, Human Median (range 0.14-1.09 1/h; carried from monkey) |
+| `lkel` (`k_elm,PA`) | `fixed(log(0.0368))` 1/h | Rubinson 2017 Table A3, Human Median (carried from rabbit; Corey 2013 Table 3 levofloxacin + raxibacumab, `0.067 * 0.547 = 0.0367 1/h`) |
+| `ttx` (`t_tx`) | `fixed(1e6)` h (untreated default) | Corey 2013 Eq. 10; Rubinson 2017 Methods (set to intervention time in hours for treated scenarios) |
+| `etalpa_plateau` (IIV on `A`) | `fixed(0.058290)` (`omega^2`) | Corey 2013 Table 2 (`A` CV = 24.5%, RSE 29.9%, `log(0.245^2 + 1) = 0.058290`); inherited per Rubinson 2017 Methods |
+| `etalmum2` (IIV on `mu_m,2`) | `fixed(0.088396)` (`omega^2`) | Corey 2013 Table 2 (`mu_m,2` CV = 30.4%, RSE 21.1%, `log(0.304^2 + 1) = 0.088396`); inherited per Rubinson 2017 Methods |
+| `propSd_protective_antigen` | `fixed(0.612)` (fraction) | Corey 2013 Table 2 (Residual variability CV = 61.2%, RSE 7.4%); inherited per Rubinson 2017 Methods |
+| First phase `alpha(t_eff)` | `log(n0) + A * exp(-exp((mu_m * e / A) * (lambda - t_eff) + 1))` | Corey 2013 Eq. 8 (p. 125; Zwietering modified Gompertz) |
+| Second phase `beta(t_eff)` | `exp(mu_m,2 * (t_eff - lambda_2) - 1)` for `t_eff >= lambda_2`, else `0` | Corey 2013 Eq. 9 (p. 125) |
+| Composite PA `y(t)` | `exp(alpha(t_eff)) + beta(t_eff)` for `t <= t_tx`; `y(t_tx) * exp(-k_elm,PA * (t - t_tx))` for `t > t_tx` | Corey 2013 Eqs. 7 and 10 (pp. 125-126) |
+| Molar conversion | `PA (nM) = PA (ng/mL) / 83` | Corey 2013 Section 2.5 (p. 124; recombinant PA molecular weight 83 kDa) |
+
+## Dimensional analysis
+
+Because this is a non-dosed mechanistic pathogen-toxin model rather than a
+compartmental drug PK model, non-compartmental analysis (PKNCA) does not apply.
+Instead, we verify every term's units and validate the model analytically and
+against Rubinson 2017 Figure A2.
+
+| Expression | Constituent units | Resulting units | Consistency check |
+|------------|-------------------|-----------------|-------------------|
+| `t_eff = min(t, ttx)` | `h`, `h` | `h` | Consistent |
+| `(mum * e_const / pa_plateau) * (lam - t_eff) + 1` | `(1/h * 1 / 1) * h + 1` | `unitless` | Valid argument to `exp(-exp(.))` |
+| `alpha = log(n0) + pa_plateau * exp(-exp(.))` | `log(ng/mL) + 1 * 1` | `log(ng/mL)` | `exp(alpha) = n0 * exp(unitless)` has units `ng/mL` |
+| `mum2 * (t_eff - lam2) - 1` | `(1/h) * h - 1` | `unitless` | Valid argument to `exp(.)` |
+| `beta = exp(mum2 * (t_eff - lam2) - 1)` | Implicit `1 ng/mL * exp(unitless)` | `ng/mL` | Matches Corey 2013 Eqs. 7 and 9 directly |
+| `pa_pre = exp(alpha) + beta` | `ng/mL + ng/mL` | `ng/mL` | Consistent |
+| `kel * max(t - ttx, 0)` | `(1/h) * h` | `unitless` | Valid argument to `exp(-.)` |
+| `protective_antigen = pa_pre * exp(-kel * t_post)` | `ng/mL * 1` | `ng/mL` | Matches `units$concentration = "ng/mL"` |
+| `PA_nM = protective_antigen / 83` | `(ng/mL) / ((83,000 ng/nmol) * (1e-3 L/mL))` | `nmol/L = nM` | Exact for 83 kDa PA (`1 nM = 83 ng/mL`) |
+
+# Analytical and mechanistic checks
+
+The checks below run the typical-value model (`zeroRe()`) to confirm exact
+agreement with the closed-form equations across all four regimes: initial lag
+baseline, Gompertz plateau, second exponential growth slope, and
+post-antibiotic monoexponential clearance.
+
+```{r analytical-checks}
+mod_typ <- ui |> rxode2::zeroRe()
+ev_grid <- rxode2::et(seq(0, 336, by = 1))
+
+sim_untreated <- rxode2::rxSolve(mod_typ, events = ev_grid) |>
+  as.data.frame()
+
+# 1. Initial baseline hold (t = 0 to 72 h): Gompertz exponent is ~0, so PA = N0 = 1.20 ng/mL
+pa_0_72 <- sim_untreated |> dplyr::filter(time <= 72)
+max_base_rel_err <- max(abs(pa_0_72$protective_antigen / 1.20 - 1))
+stopifnot(max_base_rel_err < 1e-4)
+
+# 2. First-phase plateau (t = 240 h): approaches N0 * exp(A) = 1.20 * exp(12.81)
+pa_plateau_theory <- 1.20 * exp(12.81)
+pa_240 <- sim_untreated$protective_antigen[sim_untreated$time == 240]
+plateau_rel_diff <- abs(pa_240 / pa_plateau_theory - 1)
+stopifnot(plateau_rel_diff < 0.01)
+
+# 3. Second exponential growth slope (t = 288 to 336 h): d(ln PA)/dt = mu_m,2 = 0.48 1/h
+pa_288 <- sim_untreated$protective_antigen[sim_untreated$time == 288]
+pa_336 <- sim_untreated$protective_antigen[sim_untreated$time == 336]
+slope_second_phase <- (log(pa_336) - log(pa_288)) / (336 - 288)
+stopifnot(abs(slope_second_phase - 0.48) < 1e-3)
+
+# 4. Post-antibiotic monoexponential elimination (ttx = 168 h, Day 7)
+sim_tx168 <- rxode2::rxSolve(mod_typ, events = ev_grid, params = c(ttx = 168)) |>
+  as.data.frame()
+pa_at_168_untx <- sim_untreated$protective_antigen[sim_untreated$time == 168]
+pa_at_168_tx <- sim_tx168$protective_antigen[sim_tx168$time == 168]
+pa_at_336_tx <- sim_tx168$protective_antigen[sim_tx168$time == 336]
+kel_recovered <- -(log(pa_at_336_tx) - log(pa_at_168_tx)) / (336 - 168)
+t_half_recovered <- log(2) / kel_recovered
+stopifnot(abs(pa_at_168_tx / pa_at_168_untx - 1) < 1e-10)
+stopifnot(abs(kel_recovered - 0.0368) < 1e-10)
+
+check_summary <- tibble::tibble(
+  check = c(
+    "Baseline lag hold (0-72 h)",
+    "First-phase plateau (240 h)",
+    "Second-phase slope (288-336 h)",
+    "Post-antibiotic k_elm,PA (168-336 h)",
+    "Post-antibiotic PA half-life"
+  ),
+  expected = c(
+    "1.20 ng/mL",
+    sprintf("%.3e ng/mL (N0 * exp(12.81))", pa_plateau_theory),
+    "0.4800 1/h",
+    "0.0368 1/h",
+    sprintf("%.2f h", log(2) / 0.0368)
+  ),
+  simulated = c(
+    sprintf("%.4f ng/mL (max rel err %.2e)", mean(pa_0_72$protective_antigen), max_base_rel_err),
+    sprintf("%.3e ng/mL (rel diff %.2f%%)", pa_240, 100 * plateau_rel_diff),
+    sprintf("%.4f 1/h", slope_second_phase),
+    sprintf("%.4f 1/h", kel_recovered),
+    sprintf("%.2f h", t_half_recovered)
+  )
+)
+
+check_summary |>
+  dplyr::rename(
+    "Mechanistic check" = check,
+    "Theoretical value" = expected,
+    "Simulated value" = simulated
+  ) |>
+  knitr::kable(caption = "Deterministic verification of the four model regimes.")
+```
+
+# Virtual cohort and simulation
+
+Following Rubinson 2017 (Figure 1 caption: 200 replicate simulations), we
+simulate `n = 200` virtual humans over `0` to `336` hours (0 to 14 days) after
+inhaled spore exposure with the inherited rabbit inter-individual variability on
+`A` and `mu_m,2` (Corey 2013 Table 2).
+
+```{r simulate-population}
+set.seed(201708)
+n_subj <- 200L
+times_h <- seq(0, 336, by = 6)
+
+ev_pop <- rxode2::et(times_h, id = seq_len(n_subj))
+
+# Untreated human PA cohort (default ttx = 1e6 h)
+sim_pop_untx <- rxode2::rxSolve(ui, events = ev_pop) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_pop_untx$protective_antigen))
+stopifnot(all(sim_pop_untx$protective_antigen > 0))
+```
+
+# Replicate published Figure A2
+
+Figure A2 of Rubinson 2017 displays the predicted human serum/plasma PA
+concentration-time profile (`ng/mL`, `0` to `336` h, untreated) as median and
+90% prediction interval (5th to 95th percentiles) on a `log10` axis spanning
+`10^0` to `10^20` ng/mL.
+
+```{r figure-a2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure A2 of Rubinson 2017 (human untreated PA profile)
+sum_a2 <- sim_pop_untx |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(protective_antigen, 0.05),
+    Q50 = stats::quantile(protective_antigen, 0.50),
+    Q95 = stats::quantile(protective_antigen, 0.95),
+    .groups = "drop"
+  )
+
+# Reference human median and 95th-percentile points read from Rubinson 2017 Figure A2
+ref_a2 <- tibble::tibble(
+  time = c(168, 192, 240, 264, 288, 312, 336),
+  ref_log10_q50 = c(5.26, 5.45, 5.51, 5.82, 9.06, 13.78, 18.58),
+  ref_log10_q95 = c(6.93, 7.87, 8.30, 8.55, 14.69, NA_real_, NA_real_)
+)
+
+ggplot2::ggplot(sum_a2, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = Q05, ymax = Q95),
+    fill = "#d95f02",
+    alpha = 0.20
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), color = "#d95f02", linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), color = "#d95f02", linetype = "dashed") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), color = "#d95f02", linetype = "dashed") +
+  ggplot2::geom_point(
+    data = ref_a2,
+    ggplot2::aes(x = time, y = 10^ref_log10_q50),
+    shape = 16,
+    size = 2.2,
+    color = "black"
+  ) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 336, by = 24)) +
+  ggplot2::scale_y_log10(
+    breaks = 10^seq(0, 20, by = 5),
+    labels = scales::trans_format("log10", scales::math_format(10^.x))
+  ) +
+  ggplot2::coord_cartesian(ylim = c(1, 1e20)) +
+  ggplot2::labs(
+    x = "Time Post Spore Challenge (h)",
+    y = "Serum or Plasma PA Concentration (ng/mL)",
+    title = "Figure A2 -- Predicted untreated human PA profile (median and 90% PI)",
+    caption = "Replicates Figure A2 of Rubinson 2017 (human red curves). Black points: human median read from Figure A2."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r compare-figure-a2}
+cmp_a2 <- ref_a2 |>
+  dplyr::left_join(sum_a2, by = "time") |>
+  dplyr::mutate(
+    sim_log10_q50 = round(log10(Q50), 2),
+    diff_log10_q50 = round(sim_log10_q50 - ref_log10_q50, 2),
+    sim_log10_q95 = round(log10(Q95), 2),
+    diff_log10_q95 = round(sim_log10_q95 - ref_log10_q95, 2)
+  ) |>
+  dplyr::select(time, ref_log10_q50, sim_log10_q50, diff_log10_q50, ref_log10_q95, sim_log10_q95, diff_log10_q95)
+
+# Thread-count-robust bounds on simulated log10(PA) median and 95th percentile.
+# Across 200-subject cohorts the median tracks Figure A2 within ~0.3-0.5 log10 units
+# and Q95 tracks within ~1.2 log10 units even on the steep second exponential phase.
+stopifnot(max(abs(cmp_a2$diff_log10_q50)) < 1.0)
+stopifnot(max(abs(cmp_a2$diff_log10_q95), na.rm = TRUE) < 2.0)
+
+cmp_a2 |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Fig. A2 median (log10 ng/mL)" = ref_log10_q50,
+    "Simulated median (log10 ng/mL)" = sim_log10_q50,
+    "Median diff (log10)" = diff_log10_q50,
+    "Fig. A2 Q95 (log10 ng/mL)" = ref_log10_q95,
+    "Simulated Q95 (log10 ng/mL)" = sim_log10_q95,
+    "Q95 diff (log10)" = diff_log10_q95
+  ) |>
+  knitr::kable(caption = "Simulated vs. Figure A2 untreated human PA concentrations (log10 ng/mL).")
+```
+
+# Simulated PA profiles under antibiotic intervention (Figure 2 PA panels)
+
+Rubinson 2017 Figures 2A-2F simulate serum PA in molar units (`nM`, using the
+83 kDa molecular weight of PA: `PA_nM = PA_ng_mL / 83`) when antimicrobial
+therapy is initiated at days 1, 4, 5, 6, 7, and 9 (`24, 96, 120, 144, 168, 216`
+h) post spore exposure, halting further PA production and triggering
+monoexponential PA clearance (`k_elm,PA = 0.0368 1/h`, half-life 18.8 h). The
+panels below show the simulated PA trajectories across those six intervention
+times. Because the companion raxibacumab human popPK model cited by Rubinson
+2017 (a 2009 conference abstract, ref. 25) is not published in the article, the
+raxibacumab overlay is omitted here.
+
+```{r figure-2-pa, fig.width = 7.5, fig.height = 5.5}
+# Replicates the PA trajectories across panels A-F of Figure 2 of Rubinson 2017
+tx_days <- c(1, 4, 5, 6, 7, 9)
+panel_labels <- sprintf("Panel %s: treatment at day %d (%d h)", LETTERS[seq_along(tx_days)], tx_days, tx_days * 24)
+
+sim_tx_list <- lapply(seq_along(tx_days), function(i) {
+  d <- tx_days[i]
+  s <- rxode2::rxSolve(ui, events = ev_pop, params = c(ttx = d * 24)) |>
+    as.data.frame()
+  s$panel <- factor(panel_labels[i], levels = panel_labels)
+  s$tx_day <- d
+  s
+})
+
+sim_tx_all <- dplyr::bind_rows(sim_tx_list) |>
+  dplyr::mutate(
+    time_days = time / 24,
+    pa_nM = protective_antigen / 83
+  )
+
+sum_tx <- sim_tx_all |>
+  dplyr::group_by(panel, tx_day, time_days) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(pa_nM, 0.05),
+    Q50 = stats::quantile(pa_nM, 0.50),
+    Q95 = stats::quantile(pa_nM, 0.95),
+    .groups = "drop"
+  )
+
+# Confirm Rubinson 2017 main finding: antibiotic initiation at <= 4 days holds peak
+# median PA near baseline (< 0.1 nM), whereas delay to day 7-9 yields > 1000 nM peaks.
+peak_day4 <- max(sum_tx$Q50[sum_tx$tx_day == 4])
+peak_day7 <- max(sum_tx$Q50[sum_tx$tx_day == 7])
+peak_day9 <- max(sum_tx$Q50[sum_tx$tx_day == 9])
+stopifnot(peak_day4 < 0.1)
+stopifnot(peak_day7 > 1000)
+stopifnot(peak_day9 > peak_day7)
+
+ggplot2::ggplot(sum_tx, ggplot2::aes(x = time_days)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#cb181d", alpha = 0.20) +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), color = "#cb181d", linewidth = 0.8) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), color = "#cb181d", linetype = "dashed") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), color = "#cb181d", linetype = "dashed") +
+  ggplot2::geom_vline(ggplot2::aes(xintercept = tx_day), linetype = "dotted", color = "grey30") +
+  ggplot2::facet_wrap(~panel, ncol = 2) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 14, by = 2)) +
+  ggplot2::scale_y_log10(
+    breaks = 10^seq(-2, 6, by = 2),
+    labels = scales::trans_format("log10", scales::math_format(10^.x))
+  ) +
+  ggplot2::coord_cartesian(ylim = c(1e-2, 1e6)) +
+  ggplot2::labs(
+    x = "Time Post Spore Exposure (days)",
+    y = "Serum PA Concentration (nM)",
+    title = "Simulated human PA profiles with antibiotic initiation at days 1-9",
+    caption = "Replicates PA trajectories of Figure 2A-2F of Rubinson 2017 (83 kDa conversion: nM = ng/mL / 83). Vertical dotted line: antibiotic start."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Raxibacumab popPK omitted (missing upstream abstract):** Rubinson 2017
+  simulated the 40 mg/kg IV raxibacumab antitoxin profile (Figure 1, and green
+  overlays in Figures 2 and 3) using an external healthy-human population PK
+  model cited only to an AAPS conference abstract (Corey, Upole, and Lo, 2009,
+  abstract T2080, ref. 25) with clearance increased by 170%. No raxibacumab PK
+  parameter values appear in Rubinson 2017, and abstract T2080 is not
+  publicly available. Consequently, this package encodes the fully sourced
+  human PA toxin-kinetic model and does not simulate raxibacumab concentrations
+  or the Table 1 molar-protection percentages.
+- **Structural equations and variability sourced from Corey 2013:** Rubinson
+  2017 cites Corey et al. (2013, *Toxins* 5(1):120-138, ref. 21) for both the
+  PA kinetic equations and the rabbit inter-individual and residual
+  variability. Equations 7-10 and Table 2 (`n = 104` untreated rabbits: IIV on
+  `A` = 24.5% CV, IIV on `mu_m,2` = 30.4% CV, proportional residual error =
+  61.2% CV) were transcribed directly from that open-access primary article.
+- **Second-phase exponent (`-1` inside the exponent):** Corey 2013 Equation 9
+  prints `beta = exp(mu_m,2 * (t - lambda_2) - 1)` for `beta >= 0`, else `0`.
+  Keeping `-1` inside the exponent and activating `beta` for `t_eff >= lambda_2`
+  reproduces Rubinson 2017 Figure A2 at `t = 288, 312, 336` h within ~0.1
+  `log10` units, whereas interpreting `-1` outside the exponent overshoots
+  Figure A2 by 0.34-0.52 `log10` units. At `t = lambda_2 = 244` h, `exp(-1) =
+  0.368` ng/mL is less than 1 part per million of the concurrent Gompertz
+  plateau (`4.39e5` ng/mL), so the curve is numerically smooth.
+- **Plateau parameter `A` in Table A2 vs. Table A3:** Rubinson 2017 Table A2
+  and Figure A1 fit a negative slope for `A` vs. survival time across rabbits
+  and monkeys (`A = 6.98 - 0.0243 * SurvivalTime`), whereas Table A3 lists the
+  extrapolated human median as `A = 12.81` (range `11.65-13.98`, matching
+  `6.98 + 0.0243 * 240`). The packaged model uses Table A3's published value
+  (`12.81`) verbatim, which reproduces the ~`10^5.6` ng/mL human plateau in
+  Figure A2.
+- **Treated PA onset timing in Figure 2 vs. Figure 3:** In Rubinson 2017, the
+  untreated PA curves in Figure A2 and the pre-treatment rise in Figure 3
+  (monotherapy) match Table A3 (`N0 = 1.20`, `lambda = 112`, `mu_m = 0.332`,
+  `A = 12.81`) directly (`~2740` nM at day 7 and `~5170` nM at day 9), whereas
+  the Figure 2 panels display a slightly lower PA level at days 6-7 (~200 nM at
+  day 7, ~5000 nM at day 9). The packaged model implements Table A3 verbatim
+  with no parameter tuning.
+- **Prediction intervals shown on IPRED:** The figures plot 90% prediction
+  intervals of individual predicted PA (`protective_antigen`, IPRED) across 200
+  virtual subjects. With the inherited 61.2% CV normal proportional residual
+  error (`propSd_protective_antigen = 0.612`), ~5% of observation-level draws
+  (`1 + eps`) fall near or below zero, which accounts for the irregular dip in
+  the lower 90% PI dashed curve around `t = 192` h in Rubinson 2017 Figure A2.
+- **Canonical output name:** The maintainers ratified `protective_antigen` in
+  `inst/references/compartment-names.md` (2026-12-25) as the spelled-out
+  canonical output for plasma *B. anthracis* PA concentration rather than `Cc`
+  (reserved for dosed drugs) or the ambiguous abbreviation `pa`.
+- **Errata check:** PubMed was searched for PMID 28856066 and for errata or
+  corrigenda to Rubinson 2017 on 2026-12-26; no correction notices were found.

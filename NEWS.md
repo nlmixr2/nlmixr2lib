@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Rubinson 2017 Bacillus anthracis protective antigen toxin-kinetic model ([doi:10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d](https://doi.org/10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d)) -- human inhalational anthrax extrapolated from rabbit and cynomolgus macaque spore-challenge studies (structure and variability from Corey 2013; registers the canonical output `protective_antigen`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
