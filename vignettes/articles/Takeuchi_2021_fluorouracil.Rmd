@@ -1,0 +1,392 @@
+---
+title: "Fluorouracil from S-1 (Takeuchi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorouracil from S-1 (Takeuchi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Takeuchi et al. (2021) prospectively tested an S-1 dosage formula based on
+renal function in 30 Japanese cancer patients, then refitted the population
+PK model of 5-fluorouracil (5-FU) to the pooled data of those 30 patients and
+the 16 patients of the earlier formula-development study (Booka 2016,
+packaged as `Booka_2016_fluorouracil`). The refit added sex to the apparent
+clearance, which gives the refined dosage formula
+`recommended daily dose = target AUC x (14.5 + 0.301 x CLcr + 8.23 x SEX) x BSA`.
+
+* Model: `Takeuchi_2021_fluorouracil` -- `r rxode2::rxode(readModelDb("Takeuchi_2021_fluorouracil"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Takeuchi_2021_fluorouracil"))$reference`
+* Article: <https://doi.org/10.1111/cas.14758> (open access, PMC7894007)
+
+```{r model}
+mod <- readModelDb("Takeuchi_2021_fluorouracil")
+typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+The analysis pooled 46 Japanese adults with solid tumours, 34 men and 12
+women (Table 1 of the paper):
+
+* **Prospective cohort (this study, n = 30)** -- enrolled March 2017 to
+  February 2018 at seven institutions (UMIN000023880). Cockcroft-Gault
+  creatinine clearance (CLcr) was 23.8-96.4 mL/min (median 51.4): 2 normal
+  (>= 80 mL/min), 9 mild (60-79), 16 moderate (30-59) and 3 severe (< 30).
+  Body surface area (BSA) was 1.14-1.84 m^2 (median 1.52) and age 52-92 years
+  (median 74.5). Daily S-1 doses of 50-140 mg (as tegafur) came from the
+  Booka 2016 nomogram.
+* **Booka 2016 cohort (n = 16)** -- CLcr 15.9-108.8 mL/min (median 63.0), BSA
+  1.18-2.02 m^2 (median 1.66), age 45-78 years (median 65.5).
+
+The cancers were mostly gastric (22), pancreatic (9) and oesophageal or
+oesophagogastric (9). On day 1 each patient took a single morning dose: half
+the daily dose when the daily dose was 80 mg or more, the full daily dose when
+it was 50 or 60 mg. Plasma 5-FU was sampled before and 2, 4, 7, 12 and 24 h
+after that dose (and also at 1 h in the Booka 2016 cohort).
+
+The same information is available as
+`readModelDb("Takeuchi_2021_fluorouracil")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment model, first-order absorption, absorption lag time (ADVAN2 TRANS2), FO method in Phoenix NLME 7.0 | n/a | Methods, 'Population pharmacokinetic analysis' |
+| `theta_j = theta x exp(eta_j)` | n/a | Methods, first equation |
+| `C = Cpred x (1 + eps)` -> `Cc ~ prop(propSd)` | n/a | Methods, second equation |
+| `cl = (14.5 + 0.301 x CRCL + 8.23 x (1 - SEXF)) x BSA` | n/a | Table 3; Eq. 1 (SEX = 0 female, 1 male) |
+| `vc = 290 x BSA` | n/a | Table 3 |
+| `lka` | log(0.548) 1/h | Table 3 |
+| `lcl_nonren` | log(14.5) L/h/m^2 | Table 3 / Eq. 1 |
+| `e_crcl_cl_renal` | 0.301 L/h/m^2 per mL/min | Table 3 / Eq. 1 |
+| `e_sex_cl` | 8.23 L/h/m^2 | Table 3 / Eq. 1 |
+| `lvc` (x BSA) | log(290) L/m^2 | Table 3 |
+| `ltlag` | log(0.489) h | Table 3 |
+| `etalka`, `etalvc`, `etalcl`, `etaltlag` | 1.42, 0.638, 0.0714, 2.94 | Table 3, 'Interindividual variability (as variance omega^2)' |
+| `propSd` | 0.373 | Table 3, residual variability 37.3% |
+| Covariates screened and not retained (age, albumin, AST, ALT, total bilirubin, chemotherapy setting, gastrectomy) | n/a | Table S1 |
+
+# Clearance and the refined dosage formula (Eq. 1-4, Figure 3)
+
+The model's apparent clearance is Eq. 1 of the paper. Because AUC = dose /
+(CL/F), the dose that reaches a target daily AUC is the target AUC times
+CL/F (Eq. 4); with AUC in ng*h/mL and CL/F in L/h, the dose in mg is
+`AUC x CL/F / 1000`. The check below solves the typical model over a grid of
+CLcr, BSA and sex and compares its `cl` with Eq. 1 written out by hand.
+
+```{r eq1}
+grid <- expand.grid(CRCL = seq(15, 120, by = 15), BSA = seq(1.0, 2.5, by = 0.25), SEXF = 0:1)
+grid$id <- seq_len(nrow(grid))
+ev_grid <- grid |>
+  mutate(time = 0, evid = 0L, amt = 0, cmt = "central")
+cl_model <- as.data.frame(rxode2::rxSolve(typ, events = ev_grid, keep = c("CRCL", "BSA", "SEXF")))
+cl_check <- cl_model |>
+  mutate(cl_eq1 = (14.5 + 0.301 * CRCL + 8.23 * (1 - SEXF)) * BSA)
+stopifnot(max(abs(cl_check$cl - cl_check$cl_eq1)) < 1e-8)
+```
+
+The nomograms of Figure 3 follow from Eq. 4. They are redrawn here as
+continuous contours of the recommended daily dose for the Asian target AUC
+(1447.8 ng*h/mL, panels A and B) and the European target AUC (1177.2
+ng*h/mL, panels C and D). The published panels place their lines at the
+approved dosage strengths; the contours below are drawn at the same dose
+labels.
+
+```{r fig3, fig.height = 7}
+nomo <- expand.grid(
+  CRCL = seq(15, 120, length.out = 106),
+  BSA = seq(1.0, 2.5, length.out = 151),
+  SEXF = 0:1,
+  region = c("Asia", "Europe")
+) |>
+  filter(region == "Europe" | BSA <= 2.0) |>
+  mutate(
+    target = ifelse(region == "Asia", 1447.8, 1177.2),
+    dose = target * (14.5 + 0.301 * CRCL + 8.23 * (1 - SEXF)) * BSA / 1000,
+    panel = paste(region, ifelse(SEXF == 1, "female", "male"))
+  )
+ggplot(nomo, aes(BSA, CRCL, z = dose)) +
+  geom_contour(breaks = c(30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 140, 150, 160), colour = "black") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "BSA (m^2)", y = "CLcr (mL/min)",
+    title = "Recommended daily S-1 dose (mg tegafur) from Eq. 4",
+    caption = "Replicates Figure 3 of Takeuchi 2021 (contour labels omitted; lines at 30-160 mg)."
+  )
+```
+
+```{r fig3-points}
+# Spot values for reading the redrawn nomogram against Figure 3A/3B
+# (Asian target): a 1.5 m^2 patient with CLcr 60 mL/min.
+spot <- tibble(SEXF = c(0, 1), CRCL = 60, BSA = 1.5) |>
+  mutate(dose_mg = 1447.8 * (14.5 + 0.301 * CRCL + 8.23 * (1 - SEXF)) * BSA / 1000)
+knitr::kable(spot, digits = 1)
+```
+
+The man falls between the 80 and 100 mg lines of Figure 3A and the woman
+between the 60 and 80 mg lines of Figure 3B, as in the published panels.
+
+# Daily AUC of the 30 prospective patients (Figure 2)
+
+Figure 2 prints the BSA, CLcr, daily dose and sex of each of the 30 assessable
+prospective patients beneath a bar of the observed daily 5-FU AUC. The bar
+heights were digitised by the maintainers and calibrated to the two values the
+text prints, the lowest (712.6 ng*h/mL) and the highest (2868.7 ng*h/mL); they
+are accurate to about +/-20 ng*h/mL. The paper's observed daily AUC is the
+linear-trapezoidal AUC over 0-24 h after the day-1 dose, doubled when that
+dose was half the daily dose. The same quantity is computed below for each
+patient's typical (no between-subject variability) profile.
+
+```{r fig2-data}
+pts <- tibble(
+  id = 1:30,
+  BSA = c(
+    1.45, 1.59, 1.33, 1.71, 1.41, 1.74, 1.46, 1.43, 1.70, 1.51, 1.65, 1.77, 1.49, 1.58, 1.28,
+    1.39, 1.41, 1.63, 1.84, 1.68, 1.19, 1.52, 1.74, 1.52, 1.59, 1.48, 1.14, 1.35, 1.48, 1.60
+  ),
+  CRCL = c(
+    46.3, 63.7, 23.8, 64.2, 44.8, 74.7, 60.7, 66.2, 59.5, 48.9, 48.0, 86.2, 41.1, 38.0, 50.7,
+    52.7, 67.9, 67.8, 52.5, 96.4, 51.4, 44.1, 75.4, 43.6, 39.8, 31.2, 27.7, 29.8, 69.2, 51.4
+  ),
+  daily_dose = c(
+    80, 100, 60, 120, 80, 120, 100, 100, 100, 80, 100, 140, 80, 80, 80,
+    80, 100, 120, 120, 140, 80, 80, 120, 80, 80, 80, 50, 60, 100, 100
+  ),
+  # Orange bars in Figure 2 are women.
+  SEXF = as.integer(id %in% c(8, 15, 16, 21, 27, 28, 29)),
+  # Digitised Figure 2 bar heights (ng*h/mL), rounded to 10.
+  auc_obs = c(
+    710, 960, 1010, 1040, 1100, 1120, 1140, 1250, 1290, 1310, 1330, 1400, 1470, 1620, 1680,
+    1840, 1870, 1930, 1930, 1990, 2050, 2070, 2250, 2280, 2400, 2440, 2500, 2720, 2870, 2870
+  )
+) |>
+  mutate(
+    day1_dose = ifelse(daily_dose >= 80, daily_dose / 2, daily_dose),
+    treatment = ifelse(daily_dose >= 80, "Half daily dose (>= 80 mg/day)", "Full daily dose (<= 60 mg/day)")
+  )
+# Table 1 / text consistency: 23 men and 7 women; dose counts as in the text.
+stopifnot(sum(pts$SEXF) == 7L, sum(pts$daily_dose == 80) == 12L, sum(pts$daily_dose == 100) == 8L)
+```
+
+```{r fig2-typical}
+obs_times <- c(0, seq(0.25, 24, by = 0.25))
+make_events <- function(p, id_offset = 0L) {
+  bind_rows(
+    tibble(id = p$id + id_offset, time = 0, evid = 1L, amt = p$day1_dose, cmt = "depot"),
+    tibble(id = p$id + id_offset, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(BSA = p$BSA, CRCL = p$CRCL, SEXF = p$SEXF)
+}
+ev_typ <- bind_rows(lapply(split(pts, pts$id), make_events))
+sim_typ <- as.data.frame(rxode2::rxSolve(typ, events = ev_typ))
+auc_typ <- sim_typ |>
+  group_by(id) |>
+  summarise(auc24 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), cl = cl[1])
+pts_typ <- pts |>
+  left_join(auc_typ, by = "id") |>
+  mutate(
+    auc_typ = auc24 * daily_dose / day1_dose,
+    ratio = auc_obs / auc_typ
+  )
+pts_typ |>
+  select(id, SEXF, BSA, CRCL, daily_dose, cl, auc_typ, auc_obs, ratio) |>
+  rename(
+    "Patient" = id, "SEXF" = SEXF, "BSA (m^2)" = BSA, "CLcr (mL/min)" = CRCL,
+    "Daily dose (mg)" = daily_dose, "Typical CL/F (L/h)" = cl,
+    "Typical daily AUC" = auc_typ, "Observed daily AUC (Fig. 2)" = auc_obs,
+    "Observed / typical" = ratio
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 1, 0, 1, 0, 0, 2))
+```
+
+```{r fig2-plot}
+pts_typ |>
+  select(id, SEXF, auc_obs, auc_typ) |>
+  pivot_longer(c(auc_obs, auc_typ), names_to = "source", values_to = "auc") |>
+  mutate(source = ifelse(source == "auc_obs", "Observed (digitised Fig. 2)", "Model, typical patient")) |>
+  ggplot(aes(factor(id), auc, colour = source, shape = factor(SEXF, labels = c("male", "female")))) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1447.8 - 545.4, ymax = 1447.8 + 545.4, alpha = 0.15) +
+  geom_point(size = 2) +
+  labs(
+    x = "Patient (Figure 2 order)", y = "Daily 5-FU AUC (ng*h/mL)", colour = NULL, shape = NULL,
+    caption = "Replicates Figure 2 of Takeuchi 2021; grey band = target AUC 1447.8 +/- 545.4 ng*h/mL."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The typical model sits at the centre of the observed spread: across the 30
+patients the median of observed / typical is
+`r signif(median(pts_typ$ratio), 3)`. The spread around it is the
+between-subject variability the model carries (CL/F CV about 27%, and large
+variability on Ka and the lag time that changes the 0-24 h fraction of the
+AUC). The check is on the centre of the distribution only.
+
+```{r fig2-check}
+stopifnot(abs(log(median(pts_typ$ratio))) < log(1.15))
+```
+
+# Stochastic simulation of the day-1 profiles (Figure 1)
+
+Each of the 30 prospective patients is replicated six times (180 virtual
+patients: 162 on half the daily dose and 18 on the full daily dose) with
+between-subject variability drawn from Table 3. The 5th, 50th and 95th
+percentiles of the individual predictions are compared with Figure 1, whose
+observed peaks lie between about 40 and 250 ng/mL at 2-7 h with
+concentrations near zero (at most about 10 ng/mL) by 24 h.
+
+```{r fig1-sim}
+rxode2::rxSetSeed(20210201)
+n_rep <- 6L
+ev_vpc <- bind_rows(lapply(seq_len(n_rep), function(r) {
+  bind_rows(lapply(split(pts, pts$id), make_events, id_offset = (r - 1L) * 30L))
+}))
+sim <- as.data.frame(rxode2::rxSolve(mod, events = ev_vpc)) |>
+  mutate(pid = (id - 1L) %% 30L + 1L) |>
+  left_join(select(pts, pid = id, treatment, daily_dose, day1_dose), by = "pid")
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~treatment) +
+  scale_x_continuous(breaks = c(0, 6, 12, 18, 24)) +
+  labs(
+    x = "Time after the day-1 dose (h)", y = "Plasma 5-FU (ng/mL)",
+    caption = "Simulated median and 90% interval; compare with Figure 1 of Takeuchi 2021."
+  )
+```
+
+The steps in the percentile bands come from the lag-time variance of Table 3
+(omega^2 = 2.94, a 5th-95th percentile range of about 0.03-8 h). A few
+virtual patients start absorbing several hours after the dose. The
+full-dose panel holds only 18 virtual patients (three patients, each
+replicated six times), so its band is noisier than the other panel's.
+
+# NCA of the simulated day-1 profiles (PKNCA)
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose <- sim |>
+  distinct(id, treatment, day1_dose) |>
+  mutate(time = 0) |>
+  rename(amt = day1_dose)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+summary(nca)
+```
+
+The paper's observed daily AUC doubles the 0-24 h AUC of patients who took
+half their daily dose on day 1. The same scaling is applied to the simulated
+`auclast` before comparing with the median of the digitised Figure 2 bars.
+
+```{r nca-compare}
+sim_daily <- nca_res |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(distinct(sim, id, daily_dose, day1_dose), by = "id") |>
+  mutate(PPORRES = PPORRES * daily_dose / day1_dose) |>
+  select(PPTESTCD, PPORRES)
+ref_daily <- data.frame(auclast = median(pts$auc_obs))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_daily,
+  reference = ref_daily,
+  units = c(auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Median daily 5-FU AUC: simulated (180 virtual patients) vs. the median of the 30 digitised Figure 2 bars.")
+```
+
+The simulated median 0-24 h daily AUC falls about 20% below the observed
+median. The shortfall comes from the absorption variability of Table 3, not
+from clearance. Ka has a variance of 1.42, which puts its 10th percentile
+near 0.14 1/h, and the lag time has a variance of 2.94. A virtual patient
+who absorbs slowly still has a sizeable part of the dose to clear after
+24 h, so the 0-24 h AUC misses that part. The same daily AUC computed as
+daily dose / (CL/F), which counts the whole dose, sits close to the observed
+median:
+
+```{r nca-check}
+indiv <- sim |>
+  distinct(id, cl, daily_dose) |>
+  mutate(auc_dose_cl = daily_dose / cl * 1000)
+auc_check <- tibble(
+  Quantity = c(
+    "Observed daily AUC, median of digitised Figure 2",
+    "Simulated daily AUC over 0-24 h (PKNCA auclast, scaled to the daily dose)",
+    "Simulated daily dose / (CL/F)"
+  ),
+  `Median (ng*h/mL)` = c(median(pts$auc_obs), median(sim_daily$PPORRES), median(indiv$auc_dose_cl))
+)
+knitr::kable(auc_check, digits = 0)
+stopifnot(
+  # Clearance-driven exposure: CL/F, the dose and the units set this one.
+  abs(log(median(indiv$auc_dose_cl) / median(pts$auc_obs))) < log(1.15),
+  # Concentrations at 24 h are near zero in Figure 1.
+  median(sim$Cc[sim$time == 24]) < 10
+)
+```
+
+The observed daily AUC ranged from 712.6 to 2868.7 ng*h/mL in the 30
+patients. The simulated 0-24 h daily AUC has a 2.5th-97.5th percentile
+interval of
+`r paste(round(quantile(sim_daily$PPORRES, c(0.025, 0.975))), collapse = "-")`
+ng*h/mL. Table 3 was estimated with the first-order (FO) method, which
+tends to overstate large variances, so a wider simulated spread than the
+observed one is expected.
+
+# Assumptions and deviations
+
+* **Dose input.** The model takes the S-1 dose expressed as tegafur (mg),
+  dosed into `depot`, and returns 5-FU concentrations in ng/mL. CL/F and V/F
+  are therefore apparent values per mg of tegafur, which is how Eq. 2-4 use
+  them ("recommended daily dose as tegafur"). This is the convention of the
+  companion `Booka_2016_fluorouracil` model.
+* **Sex coding.** The paper codes SEX = 1 for men; the model uses the
+  canonical `SEXF` (1 = female) and applies the male increase as
+  `8.23 x (1 - SEXF)`, which keeps the published sign.
+* **Between-subject variability on CL/F** is applied as `exp(eta)` on the
+  whole covariate expression, following the stated
+  `theta_j = theta x exp(eta_j)` form.
+* **Residual error.** Table 3 gives 37.3%; it is taken as the SD of the
+  proportional error `eps`, the same reading the Booka 2016 model of this
+  group uses.
+* **Covariate definitions.** CLcr is the Cockcroft-Gault creatinine clearance
+  in raw mL/min; neither the body weight used in the Cockcroft-Gault equation
+  nor the BSA formula is stated in the paper.
+* **Figure 2 values** (observed daily AUC per patient) were digitised by the
+  maintainers; the per-patient covariates and doses are printed under the
+  bars and were transcribed directly. The individual concentration-time data
+  of Figure 1 were not digitised; the simulated percentiles are compared with
+  the range visible in the figure.
+* **Stochastic exposure.** With the Table 3 variances on Ka (1.42) and on
+  the lag time (2.94), the simulated median 0-24 h AUC is about 20% below the
+  observed median, while the typical-patient AUCs and the dose / (CL/F) AUCs
+  are centred on the observed values. The variances are used as published.
+* **Figure 4** (AUCs re-estimated at nomogram doses) depends on the observed
+  per-patient AUCs and on how the nomogram rounds to the approved tablet
+  strengths, and is not reproduced.
+* **Screened covariates** (Table S1) are listed in the model's
+  `covariatesDataExcluded`, except chemotherapy setting (adjuvant vs
+  advanced), for which there is no general canonical covariate column.
+* **Errata.** No erratum or correction was found for this article (checked
+  2026-12-26).
