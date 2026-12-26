@@ -166,6 +166,8 @@ navbar:
         href: articles/Westerhout_2012_acetaminophen_rat_pbpk.html
       - text: "Acetaminophen rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Acetylcysteine (Teder 2021)"
+        href: articles/Teder_2021_acetylcysteine.html
       - text: "Aciclovir (DAgate 2024)"
         href: articles/DAgate_2024_aciclovir.html
       - text: "Acotiamide rat pbpk (Yoshii 2016)"
@@ -14518,6 +14520,7 @@ articles:
   - articles/Taylor_2020_methotrexate
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
+  - articles/Teder_2021_acetylcysteine
   - articles/Teixeira_2026_meloxicam_dog
   - articles/TeixeiradaSilva_2022_valproic_acid
   - articles/Temmerman_2021_enrofloxacin_chicken
