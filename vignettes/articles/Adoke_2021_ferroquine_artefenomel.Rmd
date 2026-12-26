@@ -1,0 +1,462 @@
+---
+title: "Ferroquine + artefenomel PK and ACPR28 exposure-response (Adoke 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ferroquine + artefenomel PK and ACPR28 exposure-response (Adoke 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Adoke 2021 report a randomized, double-blind phase 2b trial of a single
+oral dose of artefenomel 800 mg combined with ferroquine 400, 600, 900 or
+1200 mg in adults and children with uncomplicated *Plasmodium falciparum*
+malaria. The paper contributes two models:
+
+* `Adoke_2021_ferroquine` -- the joint population PK model of ferroquine
+  and its active metabolite SSR97213 in whole blood. It is the historical
+  Sanofi model (Boulu 2016, an unpublished internal report) whose patient
+  parameter values are printed for the first time in Additional file 3,
+  Table 1. Adoke 2021 applied it with every structural and variability
+  parameter fixed and re-estimated only the residual errors.
+* `Adoke_2021_ferroquine_artefenomel_acpr28` -- the logistic regression of
+  PCR-adjusted adequate clinical and parasitological response at day 28
+  (ACPR28) on the day 7 concentrations of both drugs, baseline
+  parasitaemia and study-site group (Additional file 4, Table 3).
+
+* Citation: `r rxode2::rxode2(readModelDb("Adoke_2021_ferroquine"))$reference`
+* Article: <https://doi.org/10.1186/s12936-021-03749-4> (open access,
+  with Additional files 1-5)
+
+The artefenomel population PK model that produced the artefenomel day 7
+concentrations (Additional file 3, Table 2) is reprinted from Macintyre
+2017 (<https://doi.org/10.1186/s12916-017-0940-3>), where it was
+developed and published together with a piperaquine model and its own
+exposure-response analysis. It is not packaged here; it belongs with an
+extraction of that paper.
+
+# Population
+
+The ferroquine PK model was developed on 541 subjects from eight phase I
+and II studies: healthy volunteers, asymptomatic adults and symptomatic
+adult and paediatric (over 2 years) patients. The parameter values are
+those for symptomatic patients. Adoke 2021 applied it to 367 patients
+(2345 ferroquine and 2348 SSR97213 dried-blood-spot samples), most of
+them African children aged 2-5 years weighing 10-15 kg.
+
+The exposure-response data set had 298 patients with a PCR-adjusted
+ACPR28 and estimated exposures to both drugs: 77.5% aged 5 years or less
+(age range 0.64-61.9 years), 48.3% female, 94% from African sites
+(Benin, Burkina Faso, Gabon, Kenya, Mozambique, Uganda) and 6% from two
+Vietnamese sites, with 19.8% at three African sites flagged for
+microscopy quality issues (Additional file 4, Tables 1-2). Observed cure
+rates were 73.1%, 83.1%, 86.8% and 87.2% in the 400, 600, 900 and 1200 mg
+ferroquine arms.
+
+Patients under 35 kg received weight-band doses (Additional file 1,
+Table S1):
+
+```{r dose-table}
+dose_bands <- tibble::tribble(
+  ~band,         ~wt_lo, ~wt_hi, ~fq400, ~fq600, ~fq900, ~fq1200, ~artefenomel,
+  "7-9.9 kg",    7,      10,     100,    150,    225,    300,     200,
+  "10-14.9 kg",  10,     15,     150,    225,    335,    450,     300,
+  "15-23.9 kg",  15,     24,     200,    300,    450,    600,     400,
+  "24-34.9 kg",  24,     35,     300,    450,    675,    900,     600,
+  ">= 35 kg",    35,     70,     400,    600,    900,    1200,    800
+)
+knitr::kable(dose_bands |> dplyr::select(-wt_lo, -wt_hi),
+             caption = "Ferroquine and artefenomel doses (mg) by weight band and arm (Additional file 1, Table S1).")
+```
+
+# Source trace
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| PK | `lfdepot` (F) | 1 (fixed) | Add. file 3, Table 1 |
+| PK | `ltlag` | 0.45 h | Add. file 3, Table 1 |
+| PK | `lka` | 0.71 1/h | Add. file 3, Table 1 |
+| PK | `lcl` | 13.5 L/h at 65 kg, (BW/65)^0.75 | Add. file 3, Table 1 |
+| PK | `lvc` | 2590 L at 65 kg, (BW/65)^1 | Add. file 3, Table 1 |
+| PK | `lq` | 141 L/h at 65 kg, (BW/65)^0.75 | Add. file 3, Table 1 |
+| PK | `lvp` | 3540 L at 65 kg, (BW/65)^1 | Add. file 3, Table 1 |
+| PK | `lq2` | 19.5 L/h at 65 kg, (BW/65)^0.75 | Add. file 3, Table 1 |
+| PK | `lvp2` | 12400 L, no BW term | Add. file 3, Table 1 |
+| PK | `lcl_form_ssr97213` (Clpm) | 0.25 L/h | Add. file 3, Table 1 |
+| PK | `lcl_ssr97213` | 0.20 L/h | Add. file 3, Table 1 |
+| PK | `lvc_ssr97213` | 1 L (fixed) | Add. file 3, Table 1 |
+| PK | `lq_ssr97213` | 0.72 L/h | Add. file 3, Table 1 |
+| PK | `lvp_ssr97213` | 43 L | Add. file 3, Table 1 |
+| PK | BSV ka / CL / V1 / Q / V2 / Q2 | 110 / 46 / 56 / 90 / 37 / 98 % | Add. file 3, Table 1 |
+| PK | BSV Clpm / CL / Q / V2 (SSR97213) | 19 / 16 / 42 / 47 % | Add. file 3, Table 1 |
+| PK | `propSd`, `propSd_ssr97213` | 0.30, 0.31 (re-estimated) | Add. file 3, 'Estimation of PK parameters' |
+| PK | 3-cmt parent + 2-cmt metabolite, lag + first-order absorption | n/a | Add. file 3, 'Historical Population PK models' |
+| ER | `logit_ref` | 3.21 | Add. file 4, Table 3 |
+| ER | `e_conc_ferroquine_168h_logit` | 0.3388 per 10 ng/mL, centred 60 | Add. file 4, Table 3 and centring text |
+| ER | `e_conc_artefenomel_168h_logit` | 0.1494 per ng/mL, centred 6 | Add. file 4, Table 3 and centring text |
+| ER | `e_para_logit` | -1.04 per log10, centred 4 | Add. file 4, Table 3 and centring text |
+| ER | `e_site_microscopy_flagged_logit` | -1.228 | Add. file 4, Table 3 |
+| ER | `e_region_asia_logit` | -3.918 | Add. file 4, Table 3 |
+| ER | logit link, reference site group Africa | n/a | Add. file 4, model formula and glm() call |
+
+# Ferroquine and SSR97213 pharmacokinetics
+
+## Virtual cohort
+
+Each arm is a virtual cohort of 200 patients whose weight-band mix
+follows the PK Set (Additional file 3, Table 4 body-weight-band counts,
+pooled over arms), with weight uniform within a band and 35-70 kg in the
+adult band. Each patient receives the band dose of Table S1. No patient
+vomits: the ferroquine model carries no vomiting effect, so the
+comparison below uses the published non-vomiter rows.
+
+```{r pk-cohort}
+set.seed(20210519)
+band_n <- c(29, 171, 91, 10, 63) # Add. file 3 Table 4, pooled over arms
+arms <- c(400, 600, 900, 1200)
+n_per_arm <- 200
+
+cohort <- lapply(seq_along(arms), function(i) {
+  band_idx <- sample(seq_along(band_n), n_per_arm, replace = TRUE, prob = band_n)
+  b <- dose_bands[band_idx, ]
+  tibble::tibble(
+    id = (i - 1) * n_per_arm + seq_len(n_per_arm),
+    arm = paste0(arms[i], " mg FQ"),
+    band = b$band,
+    WT = stats::runif(n_per_arm, b$wt_lo, b$wt_hi - 0.1),
+    dose = b[[paste0("fq", arms[i])]]
+  )
+}) |> dplyr::bind_rows()
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(30, 672, by = 6), 168)))
+
+# A two-endpoint model: observation rows name the ODE state AND the dvid.
+events <- dplyr::bind_rows(
+  cohort |> dplyr::mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  cohort |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, WT, arm, band, dose)
+```
+
+## Simulation
+
+```{r pk-sim}
+mod_pk <- readModelDb("Adoke_2021_ferroquine")
+sim_pk <- rxode2::rxSolve(mod_pk, events, keep = c("arm", "band", "dose"),
+                          returnType = "data.frame")
+```
+
+## Day 7 concentrations by arm (Figure 7)
+
+```{r fig7, fig.width = 7, fig.height = 4}
+# Replicates the ferroquine panel of Figure 7 of Adoke 2021 (Cday7 by arm).
+d7 <- sim_pk |> dplyr::filter(time == 168)
+ggplot(d7, aes(arm, Cc)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = 55, colour = "steelblue") +
+  scale_y_log10() +
+  labs(x = NULL, y = "Ferroquine Cday7 (ng/mL)",
+       caption = "Replicates Figure 7b of Adoke 2021; blue line = 55 ng/mL, the E-R data set median.")
+```
+
+## Typical profiles by weight band
+
+```{r typical, fig.width = 7, fig.height = 4}
+typ_cohort <- dose_bands |>
+  dplyr::mutate(id = dplyr::row_number(), WT = (wt_lo + wt_hi) / 2, dose = fq1200)
+typ_ev <- dplyr::bind_rows(
+  typ_cohort |> dplyr::mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  typ_cohort |> tidyr::crossing(time = obs_times[-1]) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, WT, band)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), typ_ev, keep = "band",
+                       returnType = "data.frame")
+typ |>
+  tidyr::pivot_longer(c(Cc, Cc_ssr97213), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = ifelse(analyte == "Cc", "ferroquine", "SSR97213")) |>
+  ggplot(aes(time / 24, conc, colour = band)) +
+  geom_line() +
+  facet_wrap(~analyte) +
+  scale_y_log10() +
+  labs(x = "Time after dose (day)", y = "Blood concentration (ng/mL)",
+       colour = "Weight band",
+       caption = "Typical patient at the band midpoint, 1200 mg adult-equivalent arm.")
+```
+
+## PKNCA: Cmax and AUC(0-day 28)
+
+```{r pknca}
+nca_one <- function(sim, conc_col) {
+  conc_df <- sim |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::transmute(id, time, conc = .data[[conc_col]], arm)
+  dose_df <- cohort |> dplyr::transmute(id, time = 0, dose, arm)
+  conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | arm + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | arm + id)
+  intervals <- data.frame(start = 0, end = 672, cmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+gmean <- function(x) exp(mean(log(x)))
+
+nca_fq <- nca_one(sim_pk, "Cc")
+nca_ssr <- nca_one(sim_pk, "Cc_ssr97213")
+```
+
+Published values are the geometric means of the non-vomiters' individual
+estimates (Additional file 3, Tables 4 and 5); AUC is in ug*h/mL.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~analyte,     ~arm,            ~Cmax, ~Cday7, ~AUC,
+  "ferroquine", "400 mg FQ",     157.2, 28.95,  15.67,
+  "ferroquine", "600 mg FQ",     246.9, 46.6,   24.87,
+  "ferroquine", "900 mg FQ",     398.5, 72.82,  37.99,
+  "ferroquine", "1200 mg FQ",    509.3, 95.72,  50.63,
+  "SSR97213",   "400 mg FQ",     38.6,  28.79,  14.76,
+  "SSR97213",   "600 mg FQ",     69.75, 49.62,  25.55,
+  "SSR97213",   "900 mg FQ",     115.9, 81.95,  41.88,
+  "SSR97213",   "1200 mg FQ",    160.3, 109.8,  56.98
+)
+
+summ_nca <- function(nca, analyte) {
+  nca |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+    dplyr::group_by(arm, PPTESTCD) |>
+    dplyr::summarise(gm = gmean(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = gm) |>
+    dplyr::mutate(analyte = analyte, auclast = auclast / 1000)
+}
+simulated <- dplyr::bind_rows(summ_nca(nca_fq, "ferroquine"), summ_nca(nca_ssr, "SSR97213")) |>
+  dplyr::left_join(
+    dplyr::bind_rows(
+      d7 |> dplyr::group_by(arm) |> dplyr::summarise(c7 = gmean(Cc)) |> dplyr::mutate(analyte = "ferroquine"),
+      d7 |> dplyr::group_by(arm) |> dplyr::summarise(c7 = gmean(Cc_ssr97213)) |> dplyr::mutate(analyte = "SSR97213")
+    ),
+    by = c("arm", "analyte")
+  )
+
+cmp <- published |>
+  dplyr::left_join(simulated, by = c("analyte", "arm")) |>
+  dplyr::mutate(
+    arm = factor(arm, levels = paste0(arms, " mg FQ")),
+    ratio_cmax = cmax / Cmax,
+    ratio_c7 = c7 / Cday7,
+    ratio_auc = auclast / AUC
+  ) |>
+  dplyr::arrange(analyte, arm)
+
+cmp |>
+  dplyr::transmute(
+    analyte, arm,
+    "Cmax sim" = signif(cmax, 3), "Cmax pub" = Cmax,
+    "Cday7 sim" = signif(c7, 3), "Cday7 pub" = Cday7,
+    "AUC0-28d sim" = signif(auclast, 3), "AUC0-28d pub" = AUC
+  ) |>
+  knitr::kable(caption = "Geometric means: simulated virtual cohort versus Adoke 2021 Additional file 3 Tables 4-5 (non-vomiters).")
+```
+
+```{r nca-assert}
+log_ratios <- log(c(cmp$ratio_cmax, cmp$ratio_c7, cmp$ratio_auc))
+stopifnot(
+  # Structural: a mis-transcribed clearance, volume or unit shifts every
+  # geometric mean by tens of percent.
+  abs(median(log_ratios)) < log(1.15),
+  # Envelope over the 24 arm x analyte x metric cells, robust to the one
+  # cell discussed below.
+  quantile(abs(log_ratios), 0.9) < log(1.3),
+  # A gross error (a volume off by 10, a mg/ng slip) fails here.
+  max(abs(log_ratios)) < log(1.6)
+)
+```
+
+The simulated geometric means agree with the published empirical Bayes
+summaries across all four arms for both analytes; the median ratio is
+close to 1 and 90% of the 24 cells lie within 30%. The published values
+are post-hoc estimates of the study's own patients, whose weight-band
+mix and adult weights differ in detail from the virtual cohort.
+
+One cell stands out: SSR97213 Cmax in the 400 mg arm is simulated about
+40% above the published 38.6 ng/mL. The published SSR97213 values are
+not dose-proportional across arms (Cmax rises 4.2-fold and Cday7
+3.8-fold for a 3-fold dose increase), whereas the model is linear, so
+the packaged model cannot match the low and high arms at once; it sits
+between them. The ferroquine values, which are close to
+dose-proportional in the source, agree within about 20% in every arm.
+
+# ACPR28 exposure-response
+
+## Odds ratios (Figure 10)
+
+```{r er-or}
+mod_er <- readModelDb("Adoke_2021_ferroquine_artefenomel_acpr28")
+p_er <- rxode2::rxode2(mod_er)$theta
+or_tab <- tibble::tibble(
+  Factor = c("Ferroquine Cday7 (per 10 ng/mL)", "Artefenomel Cday7 (per ng/mL)",
+             "Baseline parasitaemia (per log10)", "Africa Flagged vs Africa", "Asia vs Africa"),
+  Packaged = signif(exp(unname(p_er[c("e_conc_ferroquine_168h_logit", "e_conc_artefenomel_168h_logit",
+                                      "e_para_logit", "e_site_microscopy_flagged_logit",
+                                      "e_region_asia_logit")])), 3),
+  Published = c(1.4, 1.2, 0.35, 0.29, 0.02)
+)
+knitr::kable(or_tab, caption = "Odds ratios: packaged model versus Figure 10 of Adoke 2021.")
+stopifnot(all(abs(or_tab$Packaged - or_tab$Published) <= 0.05 + 0.05 * or_tab$Published))
+```
+
+## Isobolograms (Figure 11)
+
+```{r fig11, fig.width = 6, fig.height = 4.5}
+# Replicates Figure 11 of Adoke 2021: isoboles of the ACPR28 probability
+# for an African patient (non-flagged site) at 30,000 parasites/uL.
+grid <- tidyr::crossing(
+  CONC_FERROQUINE_168H = seq(0, 150, by = 1),
+  CONC_ARTEFENOMEL_168H = seq(0, 35, by = 0.25)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, PARA = 30000,
+                SITE_MICROSCOPY_FLAGGED = 0, REGION_ASIA = 0)
+iso <- rxode2::rxSolve(mod_er, grid,
+                       keep = c("CONC_FERROQUINE_168H", "CONC_ARTEFENOMEL_168H"),
+                       returnType = "data.frame")
+ggplot(iso, aes(CONC_FERROQUINE_168H, CONC_ARTEFENOMEL_168H, z = prob_acpr28)) +
+  geom_contour(breaks = c(0.7, 0.85, 0.9, 0.95, 0.99), colour = "black") +
+  labs(x = "Ferroquine Cday7 (ng/mL)", y = "Artefenomel Cday7 (ng/mL)",
+       caption = "Isoboles at P = 0.7, 0.85, 0.9, 0.95, 0.99. Replicates Figure 11 of Adoke 2021.")
+```
+
+Read off Figure 11, the 0.7 isobole meets the axes at about 7 ng/mL
+artefenomel and 31 ng/mL ferroquine, and the 0.99 isobole at about 32 and
+141 ng/mL. The packaged model gives the axis intercepts in closed form:
+
+```{r fig11-check}
+logit <- function(p) log(p / (1 - p))
+base <- p_er[["logit_ref"]] - 6 * p_er[["e_conc_ferroquine_168h_logit"]] -
+  6 * p_er[["e_conc_artefenomel_168h_logit"]] +
+  p_er[["e_para_logit"]] * (log10(30000) - 4)
+intercepts <- tibble::tibble(
+  P = c(0.7, 0.99),
+  artefenomel = (logit(P) - base) / p_er[["e_conc_artefenomel_168h_logit"]],
+  ferroquine = 10 * (logit(P) - base) / p_er[["e_conc_ferroquine_168h_logit"]],
+  artefenomel_fig = c(7.1, 32.2),
+  ferroquine_fig = c(31, 141)
+)
+knitr::kable(intercepts, digits = c(2, 1, 1, 1, 1),
+             caption = "Isobole axis intercepts (ng/mL): packaged model versus values read off Figure 11.")
+stopifnot(
+  all(abs(intercepts$artefenomel / intercepts$artefenomel_fig - 1) < 0.05),
+  all(abs(intercepts$ferroquine / intercepts$ferroquine_fig - 1) < 0.05)
+)
+```
+
+## Predicted versus observed cure by arm
+
+A virtual exposure-response data set of 200 patients per arm draws each
+day 7 concentration from a log-normal distribution matched to the arm's
+mean and SD, log10 parasitaemia from a normal distribution with the arm's
+mean and SD (Additional file 4, Table 2), and the site group from the
+arm's proportions (Table 1). The concentrations are drawn independently,
+which ignores their modest correlation.
+
+```{r er-arm}
+er_inputs <- tibble::tribble(
+  ~arm,         ~fq_m, ~fq_sd, ~oz_m, ~oz_sd, ~lp_m, ~lp_sd, ~p_flag, ~p_asia, ~obs,
+  "400 mg FQ",  31.8,  16.3,   7.35,  6.06,   4.17,  0.73,   0.209,   0.0597,  0.731,
+  "600 mg FQ",  49.1,  24.7,   6.72,  5.21,   4.36,  0.626,  0.208,   0.0519,  0.831,
+  "900 mg FQ",  70.3,  37.1,   4.94,  5.03,   4.30,  0.58,   0.145,   0.0658,  0.868,
+  "1200 mg FQ", 106,   57.1,   5.17,  4.51,   4.18,  0.625,  0.231,   0.0641,  0.872
+)
+rlnorm_ms <- function(n, m, s) {
+  sig2 <- log(1 + (s / m)^2)
+  stats::rlnorm(n, log(m) - sig2 / 2, sqrt(sig2))
+}
+set.seed(298)
+er_cohort <- lapply(seq_len(nrow(er_inputs)), function(i) {
+  r <- er_inputs[i, ]
+  grp <- sample(c("africa", "flag", "asia"), n_per_arm, replace = TRUE,
+                prob = c(1 - r$p_flag - r$p_asia, r$p_flag, r$p_asia))
+  tibble::tibble(
+    id = (i - 1) * n_per_arm + seq_len(n_per_arm), time = 0, arm = r$arm,
+    CONC_FERROQUINE_168H = rlnorm_ms(n_per_arm, r$fq_m, r$fq_sd),
+    CONC_ARTEFENOMEL_168H = rlnorm_ms(n_per_arm, r$oz_m, r$oz_sd),
+    PARA = 10^stats::rnorm(n_per_arm, r$lp_m, r$lp_sd),
+    SITE_MICROSCOPY_FLAGGED = as.integer(grp == "flag"),
+    REGION_ASIA = as.integer(grp == "asia")
+  )
+}) |> dplyr::bind_rows()
+
+er_sim <- rxode2::rxSolve(mod_er, er_cohort, keep = "arm", returnType = "data.frame")
+er_cmp <- er_sim |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(predicted = mean(prob_acpr28)) |>
+  dplyr::left_join(er_inputs |> dplyr::select(arm, observed = obs), by = "arm") |>
+  dplyr::mutate(arm = factor(arm, levels = paste0(arms, " mg FQ"))) |>
+  dplyr::arrange(arm)
+er_cmp |>
+  dplyr::mutate(dplyr::across(c(predicted, observed), ~ round(100 * .x, 1))) |>
+  dplyr::rename("Arm" = arm, "Predicted ACPR28 (%)" = predicted, "Observed ACPR28 (%)" = observed) |>
+  knitr::kable(caption = "Mean predicted cure probability versus observed PCR-adjusted ACPR28 (Additional file 4 Table 1).")
+stopifnot(
+  # Pooled over arms: the intercept and slopes are fitted to these data,
+  # so the mean prediction lands close to the observed 82.9%.
+  abs(mean(er_cmp$predicted) - mean(er_cmp$observed)) < 0.05,
+  all(abs(er_cmp$predicted - er_cmp$observed) < 0.10),
+  # The dose-response rises from the lowest to the highest ferroquine arm.
+  er_cmp$predicted[4] - er_cmp$predicted[1] > 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Between-subject variability scale.** Additional file 3 Table 1 prints
+  'BSV (%)' without a definition. It is converted with the exact
+  log-normal relation omega^2 = log(1 + CV^2). Read as 100 x omega
+  instead, the wide ka and Q2 variances (110% and 98%) would be about 50%
+  larger; the geometric-mean comparison above does not depend on it.
+* **Residual error.** The packaged proportional errors are the values
+  Adoke 2021 re-estimated on this study (0.30 ferroquine, 0.31
+  SSR97213), not the historical 0.22 and 0.26 of Table 1, because the
+  re-estimated values are the only parameters of the model fitted to the
+  phase 2b data.
+* **Formation clearance and mass balance.** The source names Clpm the
+  'Transformation FQ to SSR' but does not print the equations. It is
+  coded as a transfer that leaves the parent in addition to CL/F and
+  enters the metabolite central compartment, without a molecular-weight
+  conversion. Because the metabolite central volume is fixed to 1 L, the
+  metabolite parameters are apparent values; leaving the transfer out of
+  the parent's loss would change parent exposure by under 2% (0.25 of
+  13.75 L/h).
+* **Weight scaling.** V3/F and every SSR97213 parameter are printed
+  without a body-weight term and are left unscaled, although the text
+  says the model was allometrically scaled. Disease status was a
+  covariate of the historical model, but only the patient values are
+  printed, so the packaged model is the patient model.
+* **Virtual PK cohort.** Weight is uniform within each band and 35-70 kg
+  in the adult band; the source gives band counts and medians but not
+  the weight distribution within bands. Vomiting is not simulated.
+* **Exposure-response.** The model is fitted to model-derived day 7
+  concentrations (post-hoc estimates), not measured ones. The source
+  likelihood is Bernoulli, so the probability output carries a fixed
+  placeholder additive residual (0.001) that is not from the source.
+  The virtual exposure-response data set ignores the correlation of the
+  two drugs' concentrations and of parasitaemia with age.
+* **Not packaged.** The artefenomel population PK model (reprinted from
+  Macintyre 2017) and the ECG exposure-response analysis of Additional
+  file 5, which reports only predicted QTcB changes and an Emax estimate
+  with no EC50, baseline or slope estimates and so cannot be rebuilt.
+* **Literature check.** No erratum or correction for Adoke 2021 was found
+  in Europe PMC on 2026-12-26.

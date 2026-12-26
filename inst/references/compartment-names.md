@@ -2860,6 +2860,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
 - **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
 
+### prob_acpr28 (**probability of a PCR-adjusted adequate clinical and parasitological response at day 28**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a malaria patient achieves a PCR-adjusted adequate clinical and parasitological response at day 28 (ACPR28) by the WHO definition: no parasitaemia on day 28, irrespective of temperature, without earlier treatment failure, where recurrent parasitaemia that PCR genotyping (MSP1, MSP2, GluRP) identifies as a new infection does not count as failure.
+- **Source aliases:** `ACPR28`, `PCR-adjusted ACPR at Day 28` (Adoke 2021).
+- **Example models:** `Adoke_2021_ferroquine_artefenomel_acpr28.R` (founding example; logistic regression on the day 7 ferroquine and artefenomel concentrations, baseline parasitaemia and study-site group).
+- **Notes:** An efficacy (cure) probability, so a higher value is better. Distinct from the crude (PCR-unadjusted) ACPR, in which any recurrence counts as failure, and from ACPR at other days (day 42, day 63), which take their own endpoint tokens.
+
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
 - **Role:** ADAS-cog cognitive PD endpoint.
@@ -7742,6 +7749,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** none (the papers, control streams and assays use the bare compound code `AC886`).
 - **Example models:** `Vaddady_2024_quizartinib.R` (doi:10.1111/cts.70074); compartments `central_ac886` / `peripheral1_ac886`, observation `Cc_ac886`, parameters `lcl_ac886` / `lvc_ac886` / `lvp_ac886` / `lq_ac886` / `etalvc_ac886` / `propSd_ac886`. `Kang_2020_quizartinib.R` (doi:10.1002/jcph.1680); same compartments and observation, residual SD `expSd_ac886` (log-scale additive error).
 - **Notes:** Suffix starts with a letter but contains digits; the convention check matches on `endsWith(name, "_<metab>")` so the mixed alphanumeric form is fine.
+
+### ssr97213 (**canonical SSR97213 ferroquine-metabolite suffix**)
+- **Type:** metabolite-suffix
+- **Role:** SSR97213, the active mono-N-desmethyl metabolite of the ferrocene-containing antimalarial ferroquine (SSR97193). It has antimalarial potency and blood exposure similar to the parent and a comparably long half-life, so it is followed as a second whole-blood analyte in joint parent + metabolite popPK models.
+- **Source aliases:** none (the papers and assays use the bare compound code `SSR97213`, abbreviated `SSR`).
+- **Example models:** `Adoke_2021_ferroquine.R` (doi:10.1186/s12936-021-03749-4); compartments `central_ssr97213` / `peripheral1_ssr97213`, observation `Cc_ssr97213`, parameters `lcl_form_ssr97213` / `lcl_ssr97213` / `lvc_ssr97213` / `lq_ssr97213` / `lvp_ssr97213`, residual `propSd_ssr97213`.
+- **Notes:** Alphanumeric compound-code suffix on the `ac886` precedent.
 
 ### acinh (**canonical acetylisoniazid suffix**)
 - **Type:** metabolite-suffix

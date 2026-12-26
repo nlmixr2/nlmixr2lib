@@ -4020,6 +4020,10 @@ navbar:
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
       - text: "FerricPyrophosphateCitrate predialyzer (Zhang 2022)"
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
+      - text: "Ferroquine (Adoke 2021)"
+        href: articles/Adoke_2021_ferroquine_artefenomel.html
+      - text: "Ferroquine artefenomel acpr28 (Adoke 2021)"
+        href: articles/Adoke_2021_ferroquine_artefenomel.html
       - text: "Ferumoxytol (Plock 2014)"
         href: articles/Plock_2014_ferumoxytol.html
       - text: "Fesoterodine (Oishi 2014)"
@@ -11559,6 +11563,7 @@ articles:
   - articles/Adiwijaya_2017_irinotecan_liposomal
   - articles/Admiraal_2019_alemtuzumab
   - articles/Admiraal_2023_iminobiotin
+  - articles/Adoke_2021_ferroquine_artefenomel
   - articles/Agarwal_2011_sorafenib_transporters
   - articles/Agbo_2021_apomorphine
   - articles/Agema_2021_oxycodone
