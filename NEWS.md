@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Schirm 2020 pneumococcal lung infection immune-response QSP model ([doi:10.1371/journal.pone.0243147](https://doi.org/10.1371/journal.pone.0243147)) -- mice with *Streptococcus pneumoniae* lung infection, with ampicillin and NOX-D19 therapy.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
