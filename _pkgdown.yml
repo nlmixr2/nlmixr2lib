@@ -10172,6 +10172,12 @@ navbar:
         href: articles/Qian_2025_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Storgaard 2026)"
         href: articles/Storgaard_2026_tetrahydrocannabinol.html
+      - text: "Tetrodotoxin human pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
+      - text: "Tetrodotoxin mouse pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
+      - text: "Tetrodotoxin rat pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
       - text: "Tezacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Tezacaftor (Vonk 2025)"
@@ -13778,6 +13784,7 @@ articles:
   - articles/Noe_1996_factor_viii
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
+  - articles/Noorlander_2022_tetrodotoxin
   - articles/Novakovic_2017_cladribine
   - articles/Nyangwa_2026_pretomanid
   - articles/Nyman_2020_dexamethasone
