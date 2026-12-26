@@ -1,0 +1,620 @@
+---
+title: "Cephalothin and cefazolin in horses (Kuroda 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cephalothin and cefazolin in horses (Kuroda 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kuroda_2021_cephalothin_horse"))$reference`
+* Cephalothin model (`Kuroda_2021_cephalothin_horse`): `r rxode2::rxode(readModelDb("Kuroda_2021_cephalothin_horse"))$description`
+* Cefazolin model (`Kuroda_2021_cefazolin_horse`): `r rxode2::rxode(readModelDb("Kuroda_2021_cefazolin_horse"))$description`
+* Article: [Equine Vet J 53(6):1239-1249](https://doi.org/10.1111/evj.13406) (open access: [PMC8518962](https://pmc.ncbi.nlm.nih.gov/articles/PMC8518962/))
+
+Cephalothin (CET) and cefazolin (CEZ) are first-generation cephalosporins widely
+used to treat gram-positive equine infections. Kuroda and colleagues fitted two
+independent three-compartment nonlinear mixed-effects (NLME) population
+pharmacokinetic models in Phoenix WinNonlin v6.4 to rich plasma profiles from
+healthy Thoroughbred horses following single intravenous bolus doses of CET
+(22 mg/kg) and CEZ (10 mg/kg). Combining those models with measured equine
+serum protein binding and minimum inhibitory concentrations (MICs) against
+Japanese equine clinical isolates, the authors evaluated steady-state Day-3
+probability of target attainment (PTA >= 90% for 40% fT > MIC) to propose
+rational dosage regimens for *Streptococcus equi* subsp. *zooepidemicus* and
+*Staphylococcus aureus*.
+
+Because Kuroda 2021 fitted CET and CEZ independently with no shared parameters,
+the library packages them as two separate model files
+(`Kuroda_2021_cephalothin_horse` and `Kuroda_2021_cefazolin_horse`) linked to
+this single validation vignette.
+
+# Population
+
+For the CET study, 12 healthy experimental Thoroughbred horses (6 stallions and
+6 mares; age 3-5 years; body weight 410-530 kg) received a single intravenous
+bolus (< 30 s into the right jugular vein) of 22 mg/kg CET (Coaxin injection
+1 g dissolved in 50 mL sterile physiological saline). For the CEZ study, 6 of
+the same Thoroughbred horses (4 stallions and 2 mares; age 3-5 years; body
+weight 425-530 kg) received a single intravenous bolus (< 30 s) of 10 mg/kg CEZ
+(Cefazolin sodium injection 1 g dissolved in 30 mL sterile physiological saline)
+in a randomised 2 x 2 crossover with a 2-week washout period (Materials and
+Methods).
+
+Heparinised blood samples were collected from the left jugular vein at 0
+(pre-dose), 5, 10, 20, 30 and 45 min and 1, 2, 3, 4, 6, 8 and 12 h post-dose,
+and plasma concentrations of CET, its active metabolite deacetylcephalothin
+(DCET), and CEZ were quantified by LC-MS/MS (LOQ 0.1 ug/mL for CET and DCET;
+0.03 ug/mL for CEZ). Serum protein binding measured by ultrafiltration on 1, 2
+and 3 h samples was 19.9% +/- 8.4% for CET (free fraction 0.801), 7.1% +/- 3.9%
+for DCET, and 15.2% +/- 8.5% for CEZ (free fraction 0.848). Equine clinical
+isolates from Ritto and Miho training centres yielded MIC90 values of 0.12 mg/L
+against *S. zooepidemicus* (n = 98) and 0.5 mg/L against methicillin-susceptible
+*S. aureus* (n = 51) for both CET and CEZ (Table 2).
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("Kuroda_2021_cephalothin_horse")()$population` and
+`readModelDb("Kuroda_2021_cefazolin_horse")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kuroda_2021_cephalothin_horse.R` and
+`inst/modeldb/specificDrugs/Kuroda_2021_cefazolin_horse.R`. Table 1 of Kuroda
+2021 reports every primary structural volume and clearance per kilogram of body
+weight (bootstrap medians, n = 50 replicates), so `model()` multiplies each
+per-kilogram value by `WT` (exponent 1).
+
+| Model | Equation / parameter | Value as published | Value in `ini()` | Source location |
+|---|---|---|---|---|
+| CET | `lvc` | `tvV` = 0.103 L/kg (bootstrap CV% 7.01) | `log(0.103)` L/kg | Table 1, CET Primary structural Parameters |
+| CET | `lvp` | `tvV2` = 0.043 L/kg (bootstrap CV% 14.31) | `log(0.043)` L/kg | Table 1, CET |
+| CET | `lvp2` | `tvV3` = 0.045 L/kg (bootstrap CV% 122.74) | `log(0.045)` L/kg | Table 1, CET |
+| CET | `lcl` | `tvCL` = 0.551 L/kg/h (bootstrap CV% 3.64) | `log(0.551)` L/kg/h | Table 1, CET |
+| CET | `lq` | `tvCL2` = 0.110 L/kg/h (bootstrap CV% 16.94) | `log(0.110)` L/kg/h | Table 1, CET |
+| CET | `lq2` | `tvCL3` = 0.020 L/kg/h (bootstrap CV% 23.30) | `log(0.020)` L/kg/h | Table 1, CET |
+| CET | `fu` | protein binding 19.9% +/- 8.4% | `fixed(0.801)` | Results (1 - 0.199); Methods 'Protein binding' |
+| CET | `etalvc`, `etalvp`, `etalcl` | random component on V, CL, V2 (omega^2 not reported) | `fixed(0)` | Methods 'Pharmacokinetic data analysis' Eq. 1 |
+| CET | `propSd` | `tvCMultStdev` = 0.126 Scalar (bootstrap CV% 10.63) | `0.126` | Table 1, CET; Methods Eq. 4 |
+| CET | `addSd` | `stdev0` = 0.000017 (Table 1 prints ug/L; Methods states ug/mL) | `0.000017` ug/mL | Table 1, CET; Methods 'Pharmacokinetic data analysis' |
+| CEZ | `lvc` | `tvV` = 0.094 L/kg (bootstrap CV% 4.41) | `log(0.094)` L/kg | Table 1, CEZ Primary structural Parameters |
+| CEZ | `lvp` | `tvV2` = 0.034 L/kg (bootstrap CV% 9.38) | `log(0.034)` L/kg | Table 1, CEZ |
+| CEZ | `lvp2` | `tvV3` = 0.040 L/kg (bootstrap CV% 8.35) | `log(0.040)` L/kg | Table 1, CEZ |
+| CEZ | `lcl` | `tvCL` = 0.195 L/kg/h (bootstrap CV% 4.25) | `log(0.195)` L/kg/h | Table 1, CEZ |
+| CEZ | `lq` | `tvCL2` = 0.067 L/kg/h (bootstrap CV% 21.99) | `log(0.067)` L/kg/h | Table 1, CEZ |
+| CEZ | `lq2` | `tvCL3` = 0.012 L/kg/h (bootstrap CV% 7.43) | `log(0.012)` L/kg/h | Table 1, CEZ |
+| CEZ | `fu` | protein binding 15.2% +/- 8.5% | `fixed(0.848)` | Results (1 - 0.152); Methods 'Protein binding' |
+| CEZ | `etalvc`, `etalvp2`, `etalcl` | random component on V, CL, V3 (omega^2 not reported) | `fixed(0)` | Methods 'Pharmacokinetic data analysis' Eq. 1 |
+| CEZ | `propSd` | `tvCMultStdev` = 0.088 Scalar (bootstrap CV% 9.21) | `0.088` | Table 1, CEZ; Methods Eq. 4 |
+| CEZ | `addSd` | `stdev0` = 0.0000012 (Table 1 prints ug/L; Methods states ug/mL) | `0.0000012` ug/mL | Table 1, CEZ; Methods 'Pharmacokinetic data analysis' |
+| Both | `d/dt(central)`, `peripheral1`, `peripheral2` | 3-compartment mammillary IV model (V1, V2, V3, CL, CL2, CL3) | n/a | Methods 'Pharmacokinetic data analysis' |
+| Both | `Cu <- fu * Cc` | free plasma concentration driving 40% fT > MIC | n/a | Methods 'Protein binding' and 'Pharmacokinetic data analysis' |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. The
+cohorts below reproduce the two experimental designs: 12 horses spanning the
+reported 410-530 kg range dosed at 22 mg/kg IV CET, and 6 horses spanning the
+reported 425-530 kg range dosed at 10 mg/kg IV CEZ. Because every structural
+volume and clearance is normalized per kilogram of body weight and doses are
+administered per kilogram, plasma concentration is identical across weights by
+construction; the cohorts span each study's reported weight range to verify
+this weight-invariance property.
+
+```{r cohort}
+obs_times <- sort(unique(c(
+  seq(0, 12, by = 0.05),
+  c(5, 10, 20, 30, 45) / 60,
+  c(1, 2, 3, 4, 6, 8, 12)
+)))
+
+make_cohort <- function(n, wt_min, wt_max, dose_per_kg, treatment, id_offset = 0L) {
+  horses <- tibble(
+    id = id_offset + seq_len(n),
+    WT = round(seq(wt_min, wt_max, length.out = n)),
+    treatment = treatment
+  )
+  bind_rows(
+    horses |>
+      mutate(time = 0, amt = dose_per_kg * WT, evid = 1L, cmt = "central"),
+    horses |>
+      crossing(time = obs_times) |>
+      mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    arrange(id, time, desc(evid))
+}
+
+events_cet <- make_cohort(12L, 410, 530, 22, "CET 22 mg/kg IV", id_offset = 0L)
+events_cez <- make_cohort(6L, 425, 530, 10, "CEZ 10 mg/kg IV", id_offset = 100L)
+
+stopifnot(!anyDuplicated(events_cet[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(events_cez[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+All simulations use `rxode2::zeroRe()`. Kuroda 2021 reports no between-subject
+variance estimates (see Assumptions and deviations), so the packaged etas are
+fixed at zero and `zeroRe()` additionally removes residual error to yield exact
+typical-value profiles.
+
+```{r simulate}
+mod_cet <- readModelDb("Kuroda_2021_cephalothin_horse")
+mod_cez <- readModelDb("Kuroda_2021_cefazolin_horse")
+
+mod_cet_typ <- rxode2::zeroRe(mod_cet)
+mod_cez_typ <- rxode2::zeroRe(mod_cez)
+
+sim_cet <- rxode2::rxSolve(
+  mod_cet, events = events_cet, sigma = NULL, keep = c("treatment", "WT"),
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+) |>
+  filter(!is.na(Cc))
+
+sim_cez <- rxode2::rxSolve(
+  mod_cez, events = events_cez, sigma = NULL, keep = c("treatment", "WT"),
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+) |>
+  filter(!is.na(Cc))
+
+# Under per-kg parameters and mg/kg dosing, Cc is invariant across WT.
+stopifnot(diff(range(sim_cet$Cc[sim_cet$time == 1])) < 1e-6)
+stopifnot(diff(range(sim_cez$Cc[sim_cez$time == 1])) < 1e-6)
+```
+
+# Replicate published figures
+
+## Replicates Figures 1 and 4 of Kuroda 2021
+
+Figure 1 (spaghetti plots of observed plasma profiles) and Figure 4 (Visual
+Predictive Check) of Kuroda 2021 display plasma concentrations over 0-12 h on a
+0.01-1000 ug/mL logarithmic axis after a single 22 mg/kg IV bolus of CET and a
+single 10 mg/kg IV bolus of CEZ. Because no omega variances were published, the
+typical-value trajectories below represent the predicted population medians
+(dashed black curves in Figure 4); the assay LOQs (0.1 ug/mL for CET and
+0.03 ug/mL for CEZ) are shown for reference and match the times at which
+published observations terminate (~3-5 h for CET; 12 h for CEZ).
+
+```{r figure-1-4, fig.cap = "Replicates the population-median disposition curves of Figures 1 and 4 of Kuroda 2021 for cephalothin (22 mg/kg IV) and cefazolin (10 mg/kg IV) over 0-12 h."}
+loq_df <- tibble(
+  treatment = c("CET 22 mg/kg IV", "CEZ 10 mg/kg IV"),
+  loq = c(0.1, 0.03),
+  label = c("LOQ 0.1 ug/mL", "LOQ 0.03 ug/mL")
+)
+
+sim_both <- bind_rows(sim_cet, sim_cez) |>
+  filter(time >= 5 / 60, Cc >= 0.01)
+
+ggplot(sim_both, aes(time, Cc, group = id)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(
+    data = loq_df, aes(yintercept = loq),
+    linetype = "dashed", colour = "grey40"
+  ) +
+  geom_text(
+    data = loq_df, aes(x = 11.8, y = loq * 1.35, label = label),
+    inherit.aes = FALSE, hjust = 1, size = 3, colour = "grey30"
+  ) +
+  facet_wrap(~treatment) +
+  scale_y_log10(
+    limits = c(0.01, 1000),
+    breaks = c(0.01, 0.1, 1, 10, 100, 1000),
+    labels = c("0.01", "0.1", "1", "10", "100", "1000")
+  ) +
+  scale_x_continuous(limits = c(0, 12), breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (ug/mL)",
+    title = "Figures 1 and 4 -- Typical-value disposition curves",
+    caption = "Replicates Figures 1 and 4 of Kuroda 2021 (population median; BSV variances not published)."
+  ) +
+  theme_bw()
+```
+
+At key sampling times, the typical-value curves match the median curves in
+Figure 4: CET falls from ~123 ug/mL at 5 min to 3.89 ug/mL at 1 h, 0.78 ug/mL at
+2 h, 0.27 ug/mL at 3 h, and 0.091 ug/mL (just below the 0.1 ug/mL LOQ) at 5 h;
+CEZ falls from ~83.5 ug/mL at 5 min to 12.6 ug/mL at 1 h, 3.79 ug/mL at 2 h,
+1.47 ug/mL at 3 h, 0.39 ug/mL at 5 h, 0.18 ug/mL at 7 h, 0.10 ug/mL at 9 h, and
+0.043 ug/mL at 12 h.
+
+## Replicates Figures 5 and 6 of Kuroda 2021 (Day-3 steady-state fT > MIC)
+
+Figures 5 and 6 of Kuroda 2021 present Monte Carlo PTA (%) curves against MIC
+for 5,000 simulated horses at Day 3 (steady state) for 40% fT > MIC across two
+dose levels (22 and 44 mg/kg for CET; 10 and 20 mg/kg for CEZ) and five dosing
+intervals (q4h, q4.8h, q6h, q8h, q12h). Without published omega variances the
+population collapses to the typical horse, so the figures below plot the
+underlying deterministic Day-3 steady-state fT > MIC (%) against the 40% target
+line. Because the typical horse corresponds to the 50th percentile of the
+published PTA distribution, the MIC where typical-horse fT > MIC crosses 40%
+corresponds to ~50% PTA and therefore sits at or slightly above the published
+90%-PTA breakpoint.
+
+```{r fig5-6-calc}
+wt_typ <- 470
+
+calc_ss_ft_mic <- function(mod_typ, dose_per_kg, taus, mic_grid) {
+  dt <- 0.005
+  lapply(taus, function(tau) {
+    n_doses <- ceiling(72 / tau)
+    # Evaluate one full dosing interval on Day 3 (48 h to 48 + tau h).
+    grid_ss <- seq(48, 48 + tau, by = dt)
+    ev <- bind_rows(
+      tibble(
+        id = 1L, WT = wt_typ, time = 0, amt = dose_per_kg * wt_typ,
+        evid = 1L, cmt = "central", ii = tau, addl = as.integer(n_doses)
+      ),
+      tibble(
+        id = 1L, WT = wt_typ, time = grid_ss, amt = NA_real_,
+        evid = 0L, cmt = "central", ii = 0, addl = 0L
+      )
+    ) |>
+      arrange(time, desc(evid))
+    s <- rxode2::rxSolve(
+      mod_typ, events = ev, returnType = "data.frame",
+      rtol = 1e-9, atol = 1e-11
+    ) |>
+      filter(!is.na(Cu))
+    tibble(
+      dose_label = paste0(dose_per_kg, " mg/kg"),
+      tau = tau,
+      regimen = paste0("q", tau, "h"),
+      mic = mic_grid,
+      ft_pct = vapply(mic_grid, function(m) 100 * mean(s$Cu > m), numeric(1))
+    )
+  }) |>
+    bind_rows()
+}
+
+taus <- c(4, 4.8, 6, 8, 12)
+tau_levels <- paste0("q", taus, "h")
+
+cet_ft <- bind_rows(
+  calc_ss_ft_mic(mod_cet_typ, 22, taus, c(0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4)),
+  calc_ss_ft_mic(mod_cet_typ, 44, taus, c(0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8))
+) |>
+  mutate(
+    regimen = factor(regimen, levels = tau_levels),
+    dose_label = factor(dose_label, levels = c("22 mg/kg", "44 mg/kg"))
+  )
+
+cez_ft <- bind_rows(
+  calc_ss_ft_mic(mod_cez_typ, 10, taus, c(0.12, 0.25, 0.5, 1, 2, 4, 8)),
+  calc_ss_ft_mic(mod_cez_typ, 20, taus, c(0.25, 0.5, 1, 2, 4, 8, 16))
+) |>
+  mutate(
+    regimen = factor(regimen, levels = tau_levels),
+    dose_label = factor(dose_label, levels = c("10 mg/kg", "20 mg/kg"))
+  )
+```
+
+```{r figure-5, fig.cap = "Replicates the structure of Figure 5 of Kuroda 2021: deterministic (typical-horse) Day-3 steady-state fT > MIC (%) for cephalothin 22 and 44 mg/kg IV q4h-q12h against the 40% PK/PD target."}
+ggplot(cet_ft, aes(mic, ft_pct, colour = regimen, shape = regimen)) +
+  geom_line() +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 40, linewidth = 0.8, colour = "steelblue") +
+  geom_vline(xintercept = c(0.12, 0.5), linetype = "dotted", colour = "grey40") +
+  facet_wrap(~dose_label, scales = "free_x") +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Day-3 steady-state fT > MIC (%)",
+    colour = "Interval", shape = "Interval",
+    title = "Figure 5 -- Cephalothin steady-state fT > MIC (typical horse)",
+    caption = "Replicates Figure 5 of Kuroda 2021. Dotted lines mark MIC90 for S. zooepidemicus (0.12 mg/L) and S. aureus (0.5 mg/L)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-6, fig.cap = "Replicates the structure of Figure 6 of Kuroda 2021: deterministic (typical-horse) Day-3 steady-state fT > MIC (%) for cefazolin 10 and 20 mg/kg IV q4h-q12h against the 40% PK/PD target."}
+ggplot(cez_ft, aes(mic, ft_pct, colour = regimen, shape = regimen)) +
+  geom_line() +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 40, linewidth = 0.8, colour = "steelblue") +
+  geom_vline(xintercept = c(0.12, 0.5, 2.0), linetype = "dotted", colour = "grey40") +
+  facet_wrap(~dose_label, scales = "free_x") +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Day-3 steady-state fT > MIC (%)",
+    colour = "Interval", shape = "Interval",
+    title = "Figure 6 -- Cefazolin steady-state fT > MIC (typical horse)",
+    caption = "Replicates Figure 6 of Kuroda 2021. Dotted lines mark MIC90 for S. zooepidemicus (0.12), S. aureus (0.5) and E. coli (2.0 mg/L)."
+  ) +
+  theme_bw()
+```
+
+The typical-horse steady-state target attainment confirms every dosing
+recommendation reported by Kuroda 2021:
+
+* CET 22 mg/kg IV q8h achieves 50% fT > MIC at 0.12 mg/L (*S. zooepidemicus*
+  MIC90), and CET 22 mg/kg IV q4h achieves 57% fT > MIC at 0.5 mg/L (*S. aureus*
+  MIC90). At q6h and 0.5 mg/L, typical-horse fT > MIC is 37%, matching the
+  paper's Discussion note that q6h falls short of the 40% bactericidal target
+  (PTA ~26% in Figure 5) while reaching 87.4% PTA for a 30% bacteriostatic
+  target.
+* CEZ 10 mg/kg IV q12h achieves 66% fT > MIC at 0.12 mg/L (*S. zooepidemicus*
+  MIC90) and 48% at 0.25 mg/L (matching the ~90% PTA crossing at 0.25 mg/L in
+  Figure 6), while CEZ 10 mg/kg IV q8h achieves 55% fT > MIC at 0.5 mg/L
+  (*S. aureus* MIC90) and 42% at 1.0 mg/L (matching the ~47% PTA at 1.0 mg/L in
+  Figure 6).
+
+In addition, the Discussion reports that after a single 22 mg/kg IV dose of CET,
+the raw observed time that free CET exceeded the *S. zooepidemicus* MIC90
+(0.12 mg/L) was 3.7 +/- 0.9 h across the 12 horses. The typical-value model
+gives `r round(sum(sim_cet$Cu[sim_cet$id == 1] > 0.12) * 0.05, 2)` h on the
+coarse grid (3.97 h on a 0.005 h grid), well within one standard deviation of
+the reported mean.
+
+# PKNCA validation
+
+Kuroda 2021 does not report a separate non-compartmental analysis table, but
+Table 1 reports model-derived secondary parameters for both CET and CEZ:
+tri-exponential phase half-lives (`Half_life_alpha`, `Half_life_Beta`,
+`Half_life_Gamma`), steady-state volume of distribution (`Vss`), and
+intravenous mean residence time (`MRT`), alongside primary `CL`. Running PKNCA
+on dense single-dose intravenous profiles for a typical 470 kg horse recovers
+`cl.obs`, `vss.iv.obs`, `mrt.iv.obs`, and terminal `half.life` directly from
+the simulated curves.
+
+```{r pknca}
+nca_times <- seq(0, 36, by = 0.005)
+
+solve_nca_profile <- function(mod_typ, dose_per_kg, treatment, id_val) {
+  ev <- bind_rows(
+    tibble(
+      id = id_val, WT = wt_typ, time = 0, amt = dose_per_kg * wt_typ,
+      evid = 1L, cmt = "central", treatment = treatment
+    ),
+    tibble(
+      id = id_val, WT = wt_typ, time = nca_times, amt = NA_real_,
+      evid = 0L, cmt = "central", treatment = treatment
+    )
+  ) |>
+    arrange(time, desc(evid))
+  sim <- rxode2::rxSolve(
+    mod_typ, events = ev, keep = c("treatment"),
+    returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+  ) |>
+    filter(!is.na(Cc)) |>
+    transmute(id = id_val, time, Cc, treatment)
+  dose <- ev |>
+    filter(evid == 1L) |>
+    select(id, time, amt, treatment)
+  list(conc = sim, dose = dose)
+}
+
+cet_prof <- solve_nca_profile(mod_cet_typ, 22, "CET 22 mg/kg IV", 1L)
+cez_prof <- solve_nca_profile(mod_cez_typ, 10, "CEZ 10 mg/kg IV", 2L)
+
+sim_nca <- bind_rows(cet_prof$conc, cez_prof$conc)
+dose_nca <- bind_rows(cet_prof$dose, cez_prof$dose)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca, amt ~ time | treatment + id,
+  doseu = "mg", route = "intravascular"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  aumcinf.obs = TRUE,
+  cl.obs = TRUE,
+  vss.iv.obs = TRUE,
+  mrt.iv.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+```
+
+## Comparison against published secondary parameters
+
+Simulated `cl.obs` and `vss.iv.obs` are divided by `WT` (470 kg) to match Table
+1's per-kilogram units (`L/kg/h` and `L/kg`), and compared side by side against
+the published Table 1 bootstrap medians for `tvCL`, `Vss`, `MRT`, and terminal
+`Half_life_Gamma`.
+
+```{r nca-compare}
+sim_for_cmp <- nca_df |>
+  filter(PPTESTCD %in% c("cl.obs", "vss.iv.obs", "mrt.iv.obs", "half.life")) |>
+  mutate(
+    PPORRES = if_else(
+      PPTESTCD %in% c("cl.obs", "vss.iv.obs"),
+      PPORRES / wt_typ,
+      PPORRES
+    )
+  )
+
+published_ref <- tibble::tribble(
+  ~treatment,        ~cl.obs, ~vss.iv.obs, ~mrt.iv.obs, ~half.life,
+  "CET 22 mg/kg IV", 0.551,   0.191,       0.348,       1.656,
+  "CEZ 10 mg/kg IV", 0.195,   0.169,       0.855,       2.567
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_for_cmp,
+  reference = published_ref,
+  by = "treatment",
+  units = c(
+    cl.obs = "L/kg/h",
+    vss.iv.obs = "L/kg",
+    mrt.iv.obs = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. published Table 1 secondary parameters. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r"),
+  digits = 3
+)
+```
+
+```{r nca-compare-footnote, echo = FALSE, results = "asis"}
+fn <- attr(cmp, "footnote")
+if (!is.null(fn)) cat("\n", fn, "\n", sep = "")
+```
+
+Every NCA metric matches the published Table 1 value within 3.6% (zero starred
+rows). The small differences in `Vss`, `MRT` and `Half_life_Gamma` (0.0% to
+3.6%) arise because Table 1 reports the bootstrap median of each primary and
+secondary parameter independently, and the median of a nonlinear function of
+parameters differs slightly from the function evaluated at the parameter
+medians.
+
+## Analytical verification of all three exponential phases
+
+For completeness, the eigenvalues of each three-compartment rate matrix also
+reproduce the alpha and beta distribution half-lives in Table 1:
+
+```{r phase-half-lives}
+phase_t12 <- function(mod_fn, drug_label, ref_vals) {
+  th <- exp(rxode2::rxode(mod_fn)$theta[c("lvc", "lvp", "lvp2", "lcl", "lq", "lq2")])
+  k10 <- th[["lcl"]] / th[["lvc"]]
+  k12 <- th[["lq"]] / th[["lvc"]]
+  k21 <- th[["lq"]] / th[["lvp"]]
+  k13 <- th[["lq2"]] / th[["lvc"]]
+  k31 <- th[["lq2"]] / th[["lvp2"]]
+  A <- matrix(c(
+    -(k10 + k12 + k13), k21, k31,
+    k12, -k21, 0,
+    k13, 0, -k31
+  ), nrow = 3, byrow = TRUE)
+  eigs <- sort(-eigen(A)$values, decreasing = TRUE)
+  t12 <- log(2) / eigs
+  tibble(
+    Drug = drug_label,
+    Phase = c("Half_life_alpha (h)", "Half_life_Beta (h)", "Half_life_Gamma (h)"),
+    Published = ref_vals,
+    Model = t12,
+    pct_diff = 100 * (t12 - ref_vals) / ref_vals
+  )
+}
+
+bind_rows(
+  phase_t12(mod_cet, "CET", c(0.097, 0.352, 1.656)),
+  phase_t12(mod_cez, "CEZ", c(0.183, 0.579, 2.567))
+) |>
+  rename("% diff" = pct_diff) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Analytical three-compartment phase half-lives vs. Kuroda 2021 Table 1."
+  )
+```
+
+## Reference descriptive NCA (typical horse)
+
+```{r nca-descriptive}
+nca_df |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "mrt.iv.obs")) |>
+  transmute(
+    treatment,
+    Parameter = nlmixr2lib::ncaParamLabel(
+      PPTESTCD,
+      units = c(
+        cmax = "ug/mL",
+        aucinf.obs = "h*ug/mL",
+        half.life = "h",
+        mrt.iv.obs = "h"
+      )
+    ),
+    Value = PPORRES
+  ) |>
+  pivot_wider(names_from = treatment, values_from = Value) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated typical-horse IV NCA parameters (WT = 470 kg)."
+  )
+```
+
+# Assumptions and deviations
+
+## Errata and source inconsistencies
+
+1. **Between-subject variability variances are not reported.** Kuroda 2021
+   Methods ('Pharmacokinetic data analysis') describes an exponential BSV model
+   (Equation 1) and explicitly specifies that a random component was retained on
+   `V`, `CL` and `V2` for CET and on `V`, `CL` and `V3` for CEZ (after removing
+   components with eta-shrinkage > 0.3 or non-identifiability). However, no
+   numerical omega^2 variance, SD or BSV CV% appears anywhere in the main text,
+   tables or figures, and the article has no supplementary material or published
+   erratum (verified against Crossref and EuropePMC on 2026-12-26). The `CV%`
+   column in Table 1 is the 50-replicate bootstrap precision of each typical
+   value, as stated in the Table 1 title and footnote, not BSV. Following the
+   maintainers' policy for unreported IIV when structural parameters are
+   present, the three declared etas in each model (`etalvc`, `etalvp`, `etalcl`
+   for CET; `etalvc`, `etalvp2`, `etalcl` for CEZ) are encoded as `fixed(0)`
+   rather than invented. Consequently, both models simulate typical-value
+   profiles unless user-supplied variances are provided, the observed spread in
+   Figures 1 and 4 cannot be reproduced, and Figures 5 and 6 are validated via
+   deterministic typical-horse steady-state fT > MIC.
+2. **Residual additive-error units in Table 1.** Table 1 prints `ug/L` in the
+   Units column for `stdev0` (`0.000017` for CET; `0.0000012` for CEZ), whereas
+   Methods ('Pharmacokinetic data analysis') explicitly states that the additive
+   sigma was reported "with the same units as plasma concentration (ug/mL)",
+   matching the LC-MS/MS assay (LOQ 0.1 ug/mL for CET; 0.03 ug/mL for CEZ) and
+   Phoenix WinNonlin's concentration scale. Both `addSd` values are therefore
+   carried in `ug/mL` (= `mg/L`), matching the resolution of the same group's
+   identical Table 1 label typo in `Kuroda_2023_cephalothin` and
+   `Kuroda_2024_quinidine_horse`. Under either unit reading the additive term is
+   negligible compared with `propSd * Cc` even at the assay LOQ.
+3. **Other Table 1 typographical anomalies.** Three further copy-editing
+   anomalies appear in Table 1 and do not affect the packaged parameter values:
+   (a) the `2.50%` and `97.50%` bootstrap percentile columns for `tvCMultStdev`
+   are swapped for both drugs (CET: 0.146 and 0.099; CEZ: 0.102 and 0.073);
+   (b) CET `Vss` prints a median of 0.191 L/kg alongside a 2.50%-97.50% range
+   of 1.512-4.224 L/kg (likely an order-of-magnitude / unit slip); and (c) CEZ
+   secondary time parameters print uppercase `H` instead of `h`.
+4. **Active metabolite DCET excluded from the PK model.** Although plasma
+   concentrations and MICs of deacetylcephalothin (DCET) were measured and
+   plotted in Figure 1, Kuroda 2021 did not include DCET in the NLME model or
+   Monte Carlo PTA simulations (Discussion: "DCET, which is an active metabolite
+   of CET, was not taken into account"). Accordingly,
+   `Kuroda_2021_cephalothin_horse` models parent CET only.
+
+## Modelling assumptions
+
+* **Linear body-weight scaling.** Table 1 reports all six structural disposition
+  parameters per kilogram (`L/kg`, `L/kg/h`). Each model multiplies these by
+  `WT` with exponent 1 so that doses are supplied in `mg` and plasma
+  concentrations are returned in `ug/mL` (= `mg/L`). This restates the
+  published per-kilogram normalization rather than adding an external
+  allometric covariate.
+* **Unbound fraction (`fu`).** Measured average serum free fractions
+  (`fu = 1 - 0.199 = 0.801` for CET; `fu = 1 - 0.152 = 0.848` for CEZ) are
+  encoded as `fixed()` parameters in `ini()` and applied deterministically as
+  `Cu <- fu * Cc` in `model()`, reproducing the paper's constant-free-fraction
+  simulation design (Methods 'Protein binding').
+* **Intravenous bolus input.** Both drugs were infused intravenously in < 30 s
+  and modelled as intravenous boluses directly into `central`.
+* **Cohort size.** Virtual cohorts use the study sample sizes (12 horses for
+  CET, 6 horses for CEZ) for the disposition plots and a single typical 470 kg
+  horse for the PKNCA and steady-state fT > MIC calculations, well below the
+  200-per-arm vignette ceiling.
