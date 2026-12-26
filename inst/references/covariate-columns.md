@@ -5297,6 +5297,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Tran_2020_acetaminophen.R` (linear effects increasing acetaminophen V/F and fast absorption rate and decreasing the slow absorption rate).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Distinct from [[TRT_EPHEDRINE]], a binary treatment indicator; use this column when the model's effect scales with the ephedrine amount.
 
+### DOSE_PYRIDOXINE_MG (**canonical for the daily prophylactic pyridoxine dose co-administered with the modelled drug, in milligrams**)
+- **Description:** Daily dose of pyridoxine (vitamin B6) given as prophylaxis alongside the modelled drug, typically to prevent the pyridoxine-antagonist neuropathy of cycloserine / terizidone or isoniazid in tuberculosis treatment.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 150 mg daily in `Court_2021_cycloserine_neuropathy.R`. Values observed: 150 and 200 mg daily (Court 2021 Table 1).
+- **Source aliases:**
+  - `Pyridoxine dose` -- Court 2021 Tables 1 and 3, a categorical 150 / 200 mg / unknown variable.
+- **Example models:** `Court_2021_cycloserine_neuropathy.R` (the Cox model applies the 200-vs-150 mg adjusted hazard ratio 2.79 to doses >= 200 mg; pairs with `DOSE_PYRIDOXINE_MISSING` for the unknown-dose category).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Pyridoxine is the co-administered prophylactic, not the modelled drug; the column carries its magnitude because the source contrasts two dose levels rather than presence versus absence.
+
+### DOSE_PYRIDOXINE_MISSING (**canonical for pyridoxine-dose-not-recorded indicator**)
+- **Description:** 1 = the daily pyridoxine prophylaxis dose was not recorded for this subject; 0 = dose recorded in `DOSE_PYRIDOXINE_MG`. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (dose recorded).
+- **Source aliases:**
+  - `Pyridoxine dose: Unknown` -- Court 2021 Table 3 category (11 of 144 participants, Table 1).
+- **Example models:** `Court_2021_cycloserine_neuropathy.R` (adjusted hazard ratio 1.92 versus 150 mg daily on incident or worsening peripheral neuropathy).
+- **Notes:** Member of the established `<COV>_MISSING` missing-indicator family (`AAG_MISSING`, `ADA_MISSING`, `FED_MISSING`). Shifts the typical log hazard, as `ADA_MISSING` shifts a typical value; set to 0 when simulating patients with a known dose.
+
 ### DOSE_CEFTIBUTEN_MG (**canonical for the ceftibuten dose of the current administration in milligrams**)
 - **Description:** Milligram ceftibuten dose of the current administration, carried as a covariate so that relative bioavailability can depend on dose. Time-varying across administrations of different size.
 - **Units:** mg
@@ -7416,7 +7438,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Scope:** specific
 - **Reference category:** n/a -- used directly inside `model` as `CL_INDIV` in place of an estimated `cl <- exp(lcl + etalcl)`.
 - **Source aliases:** `CLI` -- used in `Friberg_2002_paclitaxel.R` (NM-TRAN data column for per-subject paclitaxel CL).
-- **Example models:** `Friberg_2002_paclitaxel.R`, `Wahlby_2004_paclitaxel_myelosuppression.R` (per-subject paclitaxel CL EBE supplied as a covariate column following the Friberg 2002 convention; the Wahlby 2004 PD model layers BIL and DBIL covariate effects on top of the Friberg-Karlsson chain), `Yarur_2025_ustekinumab_clinbiorem_cl.R` and `Yarur_2025_ustekinumab_ehi50_cl.R` (L/day; per-dose-cycle empirical-Bayes ustekinumab clearance from `modellib('Yarur_2025_ustekinumab')` with every parameter fixed as the Bayesian prior; enters mixed-effects logistic regressions for clinical-and-biochemical remission and for an endoscopic healing index above 50 points LINEARLY and UNCENTRED, slopes `-13.5` and `+18.0` per L/day; Yarur 2025 Table S1), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (L/day; per-subject apparent amcenestrant CL/F from the authors' unpublished population PK model, fed in as a Monolix regressor driving a joint tumor-size and PFS model), `Du_2026_cendakimab.R` (L/h; per-subject cendakimab clearance from the authors' unpublished population PK model drives an exposure-response model of dysphagia days), `Eser_2021_infliximab_ada.R` (L/day; the individual initial infliximab clearance from `modellib('Eser_2021_infliximab')` enters a logistic model of anti-drug-antibody formation linearly and uncentred, log-odds `log(1.78)/0.1` per L/day).
+- **Example models:** `Friberg_2002_paclitaxel.R`, `Wahlby_2004_paclitaxel_myelosuppression.R` (per-subject paclitaxel CL EBE supplied as a covariate column following the Friberg 2002 convention; the Wahlby 2004 PD model layers BIL and DBIL covariate effects on top of the Friberg-Karlsson chain), `Yarur_2025_ustekinumab_clinbiorem_cl.R` and `Yarur_2025_ustekinumab_ehi50_cl.R` (L/day; per-dose-cycle empirical-Bayes ustekinumab clearance from `modellib('Yarur_2025_ustekinumab')` with every parameter fixed as the Bayesian prior; enters mixed-effects logistic regressions for clinical-and-biochemical remission and for an endoscopic healing index above 50 points LINEARLY and UNCENTRED, slopes `-13.5` and `+18.0` per L/day; Yarur 2025 Table S1), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (L/day; per-subject apparent amcenestrant CL/F from the authors' unpublished population PK model, fed in as a Monolix regressor driving a joint tumor-size and PFS model), `Du_2026_cendakimab.R` (L/h; per-subject cendakimab clearance from the authors' unpublished population PK model drives an exposure-response model of dysphagia days), `Eser_2021_infliximab_ada.R` (L/day; the individual initial infliximab clearance from `modellib('Eser_2021_infliximab')` enters a logistic model of anti-drug-antibody formation linearly and uncentred, log-odds `log(1.78)/0.1` per L/day), `Court_2021_cycloserine_neuropathy.R` (L/h; the individual steady-state cycloserine clearance from the authors' population PK model of the same terizidone-treated cohort (Chirehwa 2020) enters a Cox model for incident or worsening peripheral neuropathy linearly and uncentred, log hazard ratio `log(0.31)` per L/h; Court 2021 Table 3).
 - **Notes:** Specific scope because the value is intrinsically tied to the modelled drug -- there is no shared meaning across drugs. Each model's `covariateData[[CL_INDIV]]$notes` should state which upstream popPK source the EBE values come from (e.g., Henningsson 2001 paclitaxel popPK, fixed in the DDMORE encoding) and whether placebo periods are present. Companion volumes are registered as `VC_INDIV` and `VP_INDIV`.
 
 ### CMAX_M1 (**canonical for maximum drug plasma concentration during month 1**)

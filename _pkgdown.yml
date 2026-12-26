@@ -2408,6 +2408,8 @@ navbar:
         href: articles/ResendizGalvan_2025_cycloserine.html
       - text: "Cycloserine (Upton 2025)"
         href: articles/Upton_2025_cycloserine_clofazimine.html
+      - text: "Cycloserine neuropathy (Court 2021)"
+        href: articles/Court_2021_cycloserine_neuropathy.html
       - text: "Cyclosporin (Debord 2001)"
         href: articles/Debord_2001_cyclosporin.html
       - text: "Cyclosporin (Wang 2019)"
@@ -12168,6 +12170,7 @@ articles:
   - articles/Courlet_2022_salbutamol_mbma
   - articles/Courlet_2023_cabamiquine
   - articles/Courlet_2023_melanoma_ici_tgi
+  - articles/Court_2021_cycloserine_neuropathy
   - articles/Crass_2024_pegcetacoplan
   - articles/Crass_2025_pegcetacoplan_geographic_atrophy
   - articles/Crass_2025_pegcetacoplan_intravitreal

@@ -1,0 +1,299 @@
+---
+title: "Cycloserine peripheral neuropathy (Court 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cycloserine peripheral neuropathy (Court 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Court R, Centner CM, Chirehwa M, Wiesner L, Denti P, de Vries N, Harding J,
+Gumbo T, Maartens G, McIlleron H. Neuropsychiatric toxicity and cycloserine
+concentrations during treatment for multidrug-resistant tuberculosis. Int J
+Infect Dis. 2021;105:688-694.
+[doi:10.1016/j.ijid.2021.03.001](https://doi.org/10.1016/j.ijid.2021.03.001)
+
+Adults with multidrug-resistant tuberculosis treated with terizidone (two
+molecules of cycloserine joined by a linker, so cycloserine is the measured
+analyte) were screened monthly for 12 weeks for peripheral neuropathy, depression
+and psychosis. Incident or worsening neuropathy, defined as a rise of at least 2
+points in a Brief Peripheral Neuropathy Screen symptom score, was analysed with
+a Cox proportional-hazards model. The final multivariable model (Table 3,
+adjusted hazard ratios) contains the individual cycloserine clearance, age, HIV
+status and the daily pyridoxine dose. Higher clearance (lower cycloserine
+exposure) lowers the hazard.
+
+The packaged model `Court_2021_cycloserine_neuropathy` returns the relative
+hazard `hr` (and its log, `lhr`) against a hypothetical HIV-negative patient of
+age 0 with zero clearance on 150 mg pyridoxine daily, because the Cox covariates
+enter uncentred. A Cox fit leaves the baseline hazard unspecified and the paper
+does not print it, so the model gives relative, not absolute, risk. Ratios of
+`hr` between two patients are the clinically meaningful quantity.
+
+The individual clearance comes from the population PK model of the same cohort
+(Chirehwa et al., Antimicrob Agents Chemother 2020;64(11):e01381-20): one
+compartment, transit-compartment absorption, and renal (creatinine clearance)
+plus non-renal (fat-free mass, smoking) clearance. The neuropathy model has no
+PK layer; the clearance is supplied as the `CL_INDIV` column.
+
+Depression and psychosis (Table 5) had no covariate associated with them in the
+univariate screen and no multivariable model was fitted, so they are not
+packaged.
+
+```{r model}
+mod <- readModelDb("Court_2021_cycloserine_neuropathy")
+mod_ui <- rxode2::rxode2(mod)
+mod_ui
+```
+
+# Population
+
+`r mod_ui$population$n_subjects` participants were recruited at two Cape Town
+tuberculosis hospitals between July 2015 and September 2017 (Table 1): 58
+(40.3%) women, median age 35.7 years (IQR 29.7-43.8), median BMI 17.2 kg/m^2,
+63.2% HIV-positive, 6.9% diabetic and median creatinine clearance 99.2 mL/min.
+Most took 750 mg terizidone daily (81.8%); 121 received 150 mg and 12 received
+200 mg pyridoxine daily, and the dose was not recorded for 11. Cycloserine PK
+was available for 132 participants, whose median steady-state clearance was 0.8
+L/h (IQR 0.6-1.1). Fourteen participants with only the recruitment neuropathy
+assessment were excluded from the neuropathy analysis; 50 developed incident or
+worsening neuropathy within 12 weeks.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+data.frame(
+  Element = c(
+    "Cox linear predictor (no baseline hazard)",
+    "e_cl_indiv_haz = log(0.31)",
+    "e_age_haz = log(1.03)",
+    "e_hiv_pos_haz = log(1.67)",
+    "e_dose_pyridoxine_200mg_haz = log(2.79)",
+    "e_dose_pyridoxine_missing_haz = log(1.92)",
+    "Covariates retained (P < 0.2 univariate; strongest PK measure only)",
+    "CL_INDIV from the cohort's population PK model",
+    "Population metadata"
+  ),
+  Source = c(
+    "Methods, Statistical analyses (Cox proportional hazards regression)",
+    "Table 3, 'Clearance, l/h', aHR 0.31 (0.11-0.87)",
+    "Table 3, 'Age (per 1-year increase)', aHR 1.03 (1.00-1.07)",
+    "Table 3, 'HIV', aHR 1.67 (0.81-3.44)",
+    "Table 3, 'Pyridoxine dose 200 mg' (150 mg = Ref.), aHR 2.79 (1.26-6.20)",
+    "Table 3, 'Pyridoxine dose Unknown', aHR 1.92 (0.54-6.86)",
+    "Methods, Statistical analyses; Results",
+    "Methods, Pharmacokinetics; Results (Chirehwa et al. 2020)",
+    "Table 1; Methods; Results"
+  )
+) |>
+  knitr::kable(caption = "Where each element of the packaged model comes from.")
+```
+
+# Deterministic checks of the model file
+
+The model has no ODE and no dose: each row of a covariate table is one
+evaluation point, supplied as an observation row carrying its covariate values.
+
+```{r hr-eval}
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+
+# Reference patient of the fit (all covariates at their zero / reference level).
+ref <- data.frame(
+  CL_INDIV = 0, AGE = 0, HIV_POS = 0,
+  DOSE_PYRIDOXINE_MG = 150, DOSE_PYRIDOXINE_MISSING = 0
+)
+```
+
+## Adjusted hazard ratios of Table 3
+
+Each adjusted hazard ratio is `exp(beta)` for a one-unit change of its
+covariate with the others held fixed. Evaluating the packaged model at those
+contrasts reproduces the column exactly.
+
+```{r table3}
+contrast <- function(...) {
+  x <- ref
+  args <- list(...)
+  x[names(args)] <- args
+  x
+}
+covs <- dplyr::bind_rows(
+  contrast(CL_INDIV = 1),
+  contrast(AGE = 1),
+  contrast(HIV_POS = 1),
+  contrast(DOSE_PYRIDOXINE_MG = 200),
+  contrast(DOSE_PYRIDOXINE_MISSING = 1)
+)
+t3 <- data.frame(
+  covariate = c(
+    "Clearance (per L/h)", "Age (per year)", "HIV-positive",
+    "Pyridoxine 200 vs 150 mg", "Pyridoxine dose unknown"
+  ),
+  published = c(0.31, 1.03, 1.67, 2.79, 1.92),
+  packaged = hr_eval(mod, covs) / hr_eval(mod, ref)
+) |>
+  dplyr::mutate(pct_diff = 100 * (packaged / published - 1))
+t3 |>
+  dplyr::mutate(packaged = signif(packaged, 4), pct_diff = round(pct_diff, 4)) |>
+  dplyr::rename(
+    "Covariate" = covariate, "Published aHR" = published,
+    "Packaged HR" = packaged, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Adjusted hazard ratios of Table 3 versus the packaged model.")
+
+# Deterministic: the coefficients are log(aHR) as printed.
+stopifnot(max(abs(t3$pct_diff)) < 1e-6)
+```
+
+## Pyridoxine coding
+
+The unknown-dose category takes precedence over the dose column, so a patient
+flagged as unknown does not also receive the 200 mg effect.
+
+```{r pyridoxine-coding}
+pyr <- dplyr::bind_rows(
+  contrast(DOSE_PYRIDOXINE_MG = 200, DOSE_PYRIDOXINE_MISSING = 1),
+  contrast(DOSE_PYRIDOXINE_MG = 0, DOSE_PYRIDOXINE_MISSING = 1)
+)
+hr_pyr <- hr_eval(mod, pyr) / hr_eval(mod, ref)
+stopifnot(abs(hr_pyr - 1.92) < 1e-9)
+hr_pyr
+```
+
+# Clinical interpretation
+
+## Hazard ratio across cycloserine clearance
+
+Figure: relative hazard of neuropathy over the clearance range observed in the
+cohort, relative to a typical patient (clearance 0.8 L/h, age 35.7 years,
+HIV-negative, 150 mg pyridoxine daily).
+
+```{r hr-vs-cl}
+grid <- expand.grid(
+  CL_INDIV = seq(0.3, 1.6, by = 0.05),
+  HIV_POS = c(0, 1),
+  DOSE_PYRIDOXINE_MG = c(150, 200)
+)
+grid$AGE <- 35.7
+grid$DOSE_PYRIDOXINE_MISSING <- 0
+typical <- contrast(CL_INDIV = 0.8, AGE = 35.7)
+grid$hr_rel <- hr_eval(mod, grid[, names(ref)]) / hr_eval(mod, typical)
+
+ggplot(grid, aes(CL_INDIV, hr_rel,
+  colour = factor(HIV_POS, labels = c("HIV-negative", "HIV-positive")),
+  linetype = factor(DOSE_PYRIDOXINE_MG, labels = c("150 mg", "200 mg"))
+)) +
+  geom_line() +
+  geom_vline(xintercept = c(0.6, 0.8, 1.1), colour = "grey60", linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Individual cycloserine clearance (L/h)",
+    y = "Hazard ratio vs typical patient",
+    colour = NULL, linetype = "Pyridoxine daily",
+    caption = "Dotted lines: median and IQR of clearance (Table 1). Age 35.7 years."
+  ) +
+  theme_bw()
+```
+
+Moving from the 25th to the 75th percentile of clearance (0.6 to 1.1 L/h)
+multiplies the hazard by 0.31^0.5 = `r signif(0.31^0.5, 3)`. The medians of
+clearance in participants with and without neuropathy (0.7 and 0.9 L/h, Table 4)
+differ by a factor of 0.31^-0.2 = `r signif(0.31^-0.2, 3)` in hazard.
+
+## Relative hazard over a virtual cohort
+
+A virtual cohort of 144 patients is drawn from the Table 1 summaries: clearance
+and age log-normal with the published medians and interquartile ranges, 63.2%
+HIV-positive, and pyridoxine 200 mg in 8.3% and unknown in 7.6%. The relative
+hazard is expressed against the typical patient above.
+
+```{r cohort}
+set.seed(20210301)
+n <- 144
+cohort <- data.frame(
+  CL_INDIV = exp(rnorm(n, log(0.8), log(1.1 / 0.6) / (2 * qnorm(0.75)))),
+  AGE = exp(rnorm(n, log(35.7), log(43.8 / 29.7) / (2 * qnorm(0.75)))),
+  HIV_POS = rbinom(n, 1, 0.632)
+)
+pyr_cat <- sample(c("150", "200", "unknown"), n, replace = TRUE, prob = c(0.840, 0.083, 0.076))
+cohort$DOSE_PYRIDOXINE_MG <- ifelse(pyr_cat == "200", 200, 150)
+cohort$DOSE_PYRIDOXINE_MISSING <- as.integer(pyr_cat == "unknown")
+cohort$hr_rel <- hr_eval(mod, cohort[, names(ref)]) / hr_eval(mod, typical)
+
+cohort |>
+  dplyr::mutate(group = factor(HIV_POS, labels = c("HIV-negative", "HIV-positive"))) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_cl = round(median(CL_INDIV), 2),
+    median_hr = round(median(hr_rel), 2),
+    q25 = round(quantile(hr_rel, 0.25), 2),
+    q75 = round(quantile(hr_rel, 0.75), 2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Group" = group, "Virtual patients" = n, "Median CL (L/h)" = median_cl,
+    "Median HR" = median_hr, "HR 25th pct" = q25, "HR 75th pct" = q75
+  ) |>
+  knitr::kable(caption = "Relative hazard of neuropathy versus the typical patient in the virtual cohort.")
+
+# The cohort median clearance tracks Table 1 (0.8 L/h); centre only, the
+# tails depend on the draw.
+stopifnot(abs(median(cohort$CL_INDIV) / 0.8 - 1) < 0.15)
+```
+
+# PKNCA
+
+Not applicable. The packaged model has no PK layer and no concentrations; the
+cycloserine exposure enters through the individual clearance, which comes from
+the separate population PK model of this cohort (Chirehwa et al. 2020). The
+paper's NCA-like summaries (steady-state AUC0-24, Cmax and C24 in Tables 1 and
+4) were derived from that PK model's empirical-Bayes estimates and belong to
+its validation.
+
+# Assumptions and deviations
+
+- **No baseline hazard.** The paper does not print the Cox baseline hazard (it
+  reports only Kaplan-Meier curves, a median time to neuropathy of 42.5 days and
+  a crude rate of 25 cases per 100 person-months), so the model returns relative
+  hazards only.
+- **Uncentred covariates.** Clearance and age enter per unit from zero, as in
+  Table 3; compare patients through ratios of `hr`.
+- **Coefficients from rounded hazard ratios.** Table 3 prints the adjusted
+  hazard ratios to two decimal places and no coefficients, so the model uses
+  `log(aHR)`. The abstract quotes an aHR of 0.34 for clearance and the Discussion
+  2.78 for pyridoxine; the model follows Table 3 and the Results text (0.31 and
+  2.79).
+- **Pyridoxine coding.** The fit contrasts 200 mg with 150 mg daily; the model
+  applies the 200 mg effect to any dose of at least 200 mg and none below it, so
+  other doses are extrapolation. The unknown-dose category is carried as a
+  separate indicator, `DOSE_PYRIDOXINE_MISSING`, which overrides the dose column.
+- **HIV unknown.** One participant had unknown HIV status (Table 1); how that
+  participant was coded in the fit is not reported.
+- **Screened covariates.** Sex, diabetes, height, previous TB treatment,
+  alcohol and recreational-drug history, ethionamide and isoniazid use, and the
+  other cycloserine exposure measures (AUC0-24, Cmax, Cmax > 35 ug/mL, C24) were
+  screened univariately (Table 3). Exposure measures other than clearance were
+  dropped because only the strongest PK measure entered the multivariable model.
+  Sex, diabetes and height are listed in `covariatesDataExcluded`.
+- **Virtual cohort.** Clearance and age are drawn log-normal from the Table 1
+  medians and IQRs, independently of each other and of HIV status; the
+  published covariate correlations are not available.
+- **Errata.** No correction was listed for the article in Europe PMC on
+  2026-12-26.
