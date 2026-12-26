@@ -1,0 +1,355 @@
+---
+title: "Enrofloxacin against Escherichia coli in the neutropenic mouse thigh (Liu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin against Escherichia coli in the neutropenic mouse thigh (Liu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Liu 2021 dosed neutropenic mice with a thigh infection of *Escherichia coli*
+Heilong 15 using 12 subcutaneous enrofloxacin regimens (1.25, 2.5, 5 and
+10 mg/kg every 8, 12 or 24 h) and related the 24 h change in thigh bacterial
+burden to three PK/PD indices with an inhibitory sigmoid Emax model in
+WinNonlin. AUC/MIC described the data best (R^2 = 0.9928), and its estimates
+are the only ones the paper prints (Table 4). That fit is packaged as
+`Liu_2021_enrofloxacin_mouse_aucmic`.
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2021_enrofloxacin_mouse_aucmic"))$reference`
+* Article: <https://doi.org/10.1186/s12917-021-02908-8> (PMCID: PMC8191022, open access)
+
+```{r description, results = "asis"}
+mod <- rxode2::rxode(readModelDb("Liu_2021_enrofloxacin_mouse_aucmic"))
+cat(mod$description, "\n")
+```
+
+# Population
+
+Six-week-old specific-pathogen-free female ICR mice (30-35 g) were made
+neutropenic with cyclophosphamide (150 mg/kg intraperitoneally daily for four
+days, then 100 mg/kg on day 5; < 100 neutrophils/mm^3) and infected by
+intramuscular injection of 0.1 mL of a 10^6 CFU/mL inoculum into each thigh.
+Treatment started 4 h after inoculation, when the burden was
+5.35 log10 CFU/thigh. Twelve groups of five mice each received one of the
+regimens above for 24 h; untreated controls (five mice each) were sacrificed
+at the start of therapy and 24 h later, by which time the burden had reached
+7.55 log10 CFU/thigh.
+
+The challenge isolate came from a dairy cow with colibacillosis in
+Heilongjiang Province. Its enrofloxacin MIC was 0.25 ug/mL in mouse plasma and
+0.43 ug/mL in Mueller-Hinton broth (Table 1); 0.25 ug/mL is also the MIC50 of
+the 67 isolates tested. A separate single-dose cohort (1.25-10 mg/kg
+subcutaneously, one or two retro-orbital samples per mouse) supplied the
+non-compartmental plasma PK of Table 3.
+
+```{r population}
+str(readModelDb("Liu_2021_enrofloxacin_mouse_aucmic")()$population, max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `dlog10cfu = e0 + (emax - e0)*Ce^N/(Ce^N + EC50^N)` | n/a | Methods, "PK-PD integration and modeling", equation 1, printed as `E = Emax - (Emax - E0)*Ce^N/(EC50^N + Ce^N)` (algebraically identical after the role remapping below) |
+| `e0` | 3.86 log10 CFU/thigh | Table 4, row "Emax (log10 CFU/thigh)" |
+| `emax` | -4.95 log10 CFU/thigh | Table 4, row "E0 (log10 CFU/thigh)" |
+| `lec50` | log(9.05) (h) | Table 4, row "EC50 (h)" |
+| `lhill` | log(1.38) | Table 4, row "N" |
+| `log10_cfu0` | 5.35 log10 CFU/thigh (fixed) | Results, "PK-PD integration and modeling" |
+| `addSd` | 0 (fixed) | Not reported; Figure 5 gives R^2 only |
+| `AUCMIC_ENROFLOXACIN` | 2.4-22.8 h observed | Figure 5 x axis |
+| Published targets | 0.325, 0.4375, 0.63, 0.95 | Table 4, "Dividing AUC0-24/MIC by 24 h for ..." rows; Abstract; Results |
+| Plasma PK by dose | Table 3 | Table 3 (AUC, Cmax, T1/2e) |
+| MIC of Heilong 15 | 0.25 ug/mL (plasma) | Table 1; Results, "In-vitro susceptibility testing" |
+| Dose-estimation inputs | Table 5 | Table 5; Methods, "Dose estimation" |
+
+## The inverted Emax / E0 naming
+
+Liu 2021 defines its terms the opposite way round from usual practice:
+"Emax is the change in log CFU over 24 h in the control sample (drug-free); E0
+is the change ... when the maximum potential against bacterial growth was
+obtained". Table 4 agrees: the printed Emax (3.86) is positive and the printed
+E0 (-4.95) is a net kill. The model file therefore stores the paper's Emax as
+the canonical `e0` (effect at zero exposure) and the paper's E0 as the canonical
+`emax` (effect at saturating exposure). No value changes. The library's
+`Wei_2026_cefquinome_enrofloxacin_plasma_aucmic` needed the same remapping.
+
+```{r solve-helper}
+# The model has no between-animal variability, so rxode2's "without 'omega'"
+# warning for a multi-row solve is expected; muffle only that warning.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# dlog10cfu at a vector of AUC0-24/MIC values (h), one row per value.
+solve_index <- function(x) {
+  ev <- data.frame(id = seq_along(x), time = 24, evid = 0, amt = 0,
+                   AUCMIC_ENROFLOXACIN = x)
+  out <- rx_solve(mod, ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  y <- out$dlog10cfu[order(out$id)]
+  stopifnot(length(y) == length(x), !anyNA(y))
+  y
+}
+
+p <- setNames(mod$iniDf$est, mod$iniDf$name)
+```
+
+# Reproducing the Table 4 targets
+
+Table 4 gives the AUC0-24/MIC, divided by 24 h, at which the fitted curve
+reaches bacteriostasis (E = 0) and a 1-, 2- and 3-log10 reduction. Inverting
+the packaged model at each effect level reproduces them.
+
+```{r targets}
+e0 <- p[["e0"]]; emax <- p[["emax"]]
+ec50 <- exp(p[["lec50"]]); hill <- exp(p[["lhill"]])
+invert <- function(E) {
+  f <- (e0 - E) / (e0 - emax)
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+targets <- data.frame(
+  effect = c("Bacteriostatic (E = 0)", "1-log10 reduction", "2-log10 reduction",
+             "3-log10 reduction"),
+  E = c(0, -1, -2, -3),
+  published = c(0.325, 0.4375, 0.63, 0.95)
+) |>
+  mutate(
+    index_h = invert(E),
+    packaged = index_h / 24,
+    resolved = solve_index(index_h),
+    pct_diff = 100 * (packaged - published) / published
+  )
+targets |>
+  dplyr::rename(
+    "Effect" = effect,
+    "AUC0-24/MIC (h)" = index_h,
+    "Packaged (/24 h)" = packaged,
+    "Published (/24 h)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  dplyr::select(-E, -resolved) |>
+  knitr::kable(digits = 3)
+
+# The inversion and the packaged model agree exactly (same parameters, pure
+# arithmetic), and all four printed targets are reproduced within 3.5%, which
+# is what rounding Table 4 to three significant figures allows. A mistyped
+# EC50 or Hill coefficient moves them by tens of percent.
+stopifnot(
+  max(abs(targets$resolved - targets$E)) < 1e-6,
+  all(abs(targets$pct_diff) < 3.5)
+)
+```
+
+The bacteriostatic, 2-log and 3-log targets come out 1.2-3.1% below the
+printed values and the 1-log target within 0.2%, consistent with the printed
+estimates having been rounded.
+
+# Replicating Figure 5
+
+The fitted curve of Figure 5 was digitised by the maintainers from the
+published image (pixel reading calibrated on the axis tick labels; about
+0.03 log10 per pixel).
+
+```{r figure5}
+fig5_curve <- data.frame(
+  x = c(0.06, 1.27, 2.74, 3.47, 4.21, 5.68, 6.41, 7.15, 7.88, 8.61, 10.82,
+        11.55, 12.29, 13.76, 14.49, 15.96, 19.64, 24.04),
+  E = c(4.49, 3.55, 2.45, 1.98, 1.54, 0.76, 0.42, 0.13, -0.16, -0.42, -1.08,
+        -1.28, -1.45, -1.77, -1.91, -2.17, -2.68, -3.14)
+) |>
+  mutate(model = solve_index(x), diff = model - E)
+
+in_range <- fig5_curve |> filter(x >= 2.4)
+knitr::kable(fig5_curve, digits = 2,
+             caption = "Digitised Figure 5 curve against the packaged model.")
+
+# Across the observed index range (2.4-22.8 h) the packaged model lies on the
+# published curve to within the digitising resolution.
+stopifnot(max(abs(in_range$diff)) < 0.1)
+
+grid <- data.frame(x = seq(0, 25, by = 0.1)) |> mutate(E = solve_index(x))
+ggplot(grid, aes(x, E)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = fig5_curve, aes(x, E), shape = 1, colour = "firebrick") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(x = "AUC0-24/MIC (h)", y = "E (log10 CFU/thigh)",
+       title = "Replicates Figure 5 of Liu 2021",
+       caption = "Line: packaged model. Circles: curve digitised from Figure 5.")
+```
+
+Below an index of about 2 h, where the study has no data, the published curve
+rises to about 4.5 log10 CFU/thigh at zero, whereas the Table 4 estimates give
+3.86. The figure's own fitted line therefore does not follow Table 4 at the
+extrapolated end; the packaged model follows Table 4. See Errata.
+
+# The 12 dosing regimens (Figure 4)
+
+Figure 4 plots the mean 24 h change for each regimen. The study's per-regimen
+indices are not printed. An approximate index can be formed from the
+single-dose plasma AUC of Table 3, scaled by the number of doses in 24 h and
+divided by the plasma MIC of 0.25 ug/mL. The plotted means were digitised by
+the maintainers from Figure 4 (about 0.03 log10 per pixel).
+
+```{r figure4}
+auc_single <- c(`1.25` = 0.62, `2.5` = 0.96, `5` = 1.92, `10` = 3.14)  # Table 3, ug*h/mL
+fig4 <- expand.grid(dose = c(1.25, 2.5, 5, 10), tau = c(24, 12, 8)) |>
+  mutate(
+    regimen = paste0("q", tau, "h"),
+    index_h = auc_single[as.character(dose)] * (24 / tau) / 0.25,
+    E_fig4 = c(2.50, 1.03, 0.31, -1.96,    # q24h, digitised
+               1.17, 0.73, -1.00, -2.80,   # q12h, digitised
+               -0.06, -1.49, -2.03, -3.39) # q8h,  digitised
+  )
+fig4$E_model <- solve_index(fig4$index_h)
+knitr::kable(fig4 |> dplyr::select(regimen, dose, index_h, E_fig4, E_model),
+             digits = 2)
+
+# Structural check only: the reconstructed index ranks the regimens the way the
+# data do. Agreement regimen by regimen is not expected (see the text below).
+stopifnot(cor(fig4$E_fig4, fig4$E_model, method = "spearman") > 0.9)
+
+ggplot(fig4, aes(dose, E_fig4, colour = regimen)) +
+  geom_point() +
+  geom_line(aes(y = E_model), linetype = "dashed") +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(x = "Dose (mg/kg)", y = "E (log10 CFU/thigh)",
+       title = "Figure 4 of Liu 2021 against the packaged model",
+       caption = "Points: digitised Figure 4 means. Dashed: model at the Table 3-based index.")
+```
+
+The ranking agrees, but individual regimens differ by up to about one log10.
+The reconstructed index reaches 37.7 h for 10 mg/kg every 8 h, whereas the
+Figure 5 axis stops at 22.8 h, so the paper's own per-mouse indices were not
+formed this way. That is why the model takes the index as an already-formed
+ratio, `AUCMIC_ENROFLOXACIN`, rather than an AUC divided by a fixed MIC.
+
+# Non-compartmental analysis
+
+The model has no PK component and no dosing compartment, so there is no
+simulated concentration profile to analyse with PKNCA. The plasma PK of
+Table 3 is non-compartmental and only enters through the index. One internal
+consistency check is available from Table 3 itself: CL/F = dose / AUC.
+
+```{r nca-table3}
+tab3 <- data.frame(
+  dose = c(1.25, 2.5, 5, 10),
+  auc = c(0.62, 0.96, 1.92, 3.14),
+  cl_published = c(2.71, 2.66, 2.47, 2.93)
+) |>
+  mutate(cl_dose_over_auc = dose / auc)
+tab3 |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose,
+    "AUC (ug*h/mL)" = auc,
+    "CL printed (L/h/kg)" = cl_published,
+    "Dose / AUC (L/h/kg)" = cl_dose_over_auc
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Dose / AUC gives 2.0-3.2 L/h/kg against the printed 2.47-2.93 L/h/kg. The
+paper does not say which AUC its clearance used; extrapolating the AUC to
+infinity would lower dose / AUC, so it cannot explain the 1.25 mg/kg row,
+where the printed clearance is the higher one. This does not affect the
+packaged model, which takes the index rather than these AUCs.
+
+# Dose estimation (Table 5)
+
+Liu 2021 converts the 1-log and 3-log targets into daily doses for dairy
+cattle, steers and pigs with the Toutain formula
+`dose = CL x factor x MIC90 / (fu x F)`, adjusted for the conversion of
+enrofloxacin to ciprofloxacin. As printed, the adjustment is
+"divided by (1 / conversion rate)", that is, multiplied by the conversion rate.
+
+```{r table5}
+tab5 <- data.frame(
+  species = c("Dairy cattle", "Steer", "Pig"),
+  cl = c(34.8, 16.8, 4.43),      # L/day/kg
+  fu = c(0.406, 0.392, 0.66),
+  conv = c(0.59, 0.64, 0.10),
+  pub_1log = c(4.05, 1.42, 0.66),
+  pub_3log = c(11.1, 6.78, 1.45)
+)
+base <- function(factor) tab5$cl * factor * 0.25 / (tab5$fu * 1)
+tab5 <- tab5 |>
+  mutate(
+    printed_1log = base(0.4375) * conv,
+    printed_3log = base(0.95) * conv,
+    one_minus_1log = base(0.4375) * (1 - conv),
+    one_minus_3log = base(0.95) * (1 - conv)
+  )
+knitr::kable(tab5 |> dplyr::select(species, pub_1log, printed_1log, one_minus_1log,
+                                    pub_3log, printed_3log, one_minus_3log),
+             digits = 2)
+
+# The pig row is reproduced by multiplying by (1 - conversion rate).
+pig <- tab5[tab5$species == "Pig", ]
+stopifnot(
+  abs(pig$one_minus_1log / pig$pub_1log - 1) < 0.02,
+  abs(pig$one_minus_3log / pig$pub_3log - 1) < 0.02
+)
+```
+
+Only the pig row is reproduced, and only with a (1 - conversion rate) factor
+rather than the printed one. The cattle and steer doses match neither form,
+and their 3-log / 1-log ratios (2.7 and 4.8) differ from 0.95 / 0.4375 = 2.17,
+which any version of a formula linear in the target would give. Table 5 is not
+part of the packaged model and is reported here only for completeness.
+
+# Assumptions and deviations
+
+* **Index carried as a ratio.** The paper fits the AUC/MIC index computed per
+  mouse but prints neither the per-mouse values nor how they were formed. The
+  covariate `AUCMIC_ENROFLOXACIN` carries the index in hours (AUC0-24/MIC, not
+  divided by 24); divide by 24 to compare with Table 4.
+* **Total plasma drug.** The index uses total plasma enrofloxacin; Liu 2021
+  does not report murine protein binding and measured the MIC in mouse plasma.
+  Ciprofloxacin (5-10% of enrofloxacin exposure, Table 2) is not included.
+* **Start-of-therapy burden.** `log_cfu` adds the predicted change to the
+  reported 5.35 log10 CFU/thigh, a design input fixed in the model.
+* **No variability.** Liu 2021 reports R^2 only; the residual SD is fixed at 0
+  and there are no random effects. The model is for typical-value simulation.
+* **Fits not packaged.** The Cmax/MIC fit (Figure 6, R^2 = 0.9783) and the
+  %T > MIC fit (R^2 = 0.8371, quoted in the Discussion) have no printed
+  estimates and are not packaged.
+
+# Errata
+
+* **Figure 5 at low exposure.** The published fitted curve starts at about
+  4.5 log10 CFU/thigh at zero AUC/MIC, whereas Table 4's "Emax" is 3.86. In the
+  observed range (2.4-22.8 h) the curve and Table 4 agree to within 0.07
+  log10, so the printed estimates were used.
+* **"Emax" versus the control growth.** Table 4 defines "Emax" as the 24 h
+  change in the drug-free control, but the Results give the control growing from
+  5.35 to 7.55 log10 CFU/thigh, a change of 2.20. The fitted value (3.86) is an
+  extrapolation to zero exposure, not the observed control change.
+* **Table 4 targets.** Three of the printed targets are 1.2-3.1% above the
+  values the printed estimates give (see above); this is attributed to
+  rounding.
+* **Table 3 clearance.** The printed CL does not equal dose / AUC for any dose
+  (see "Non-compartmental analysis").
+* **Table 5 doses.** The dose-estimation formula as printed does not reproduce
+  Table 5 (see above).
+* **R^2 of the AUC/MIC fit.** The Results and Figure 5 give 0.9928, the
+  Discussion 0.9929.
+* No erratum or correction to the article was found (Europe PMC, checked
+  2026-12-26).

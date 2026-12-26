@@ -3498,6 +3498,8 @@ navbar:
         href: articles/Xu_2025_enrofloxacin_largemouthBass.html
       - text: "Enrofloxacin largemouthBass oral (Xu 2025)"
         href: articles/Xu_2025_enrofloxacin_largemouthBass.html
+      - text: "Enrofloxacin mouse aucmic (Liu 2021)"
+        href: articles/Liu_2021_enrofloxacin_mouse.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021a)"
         href: articles/Zhou_2021a_enrofloxacin_pig_pbpk.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021b)"
@@ -13399,6 +13401,7 @@ articles:
   - articles/Liu_2019b_deuterium
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
+  - articles/Liu_2021_enrofloxacin_mouse
   - articles/Liu_2022_dabigatran
   - articles/Liu_2022_dioxin_mixture_pbpk
   - articles/Liu_2022_escitalopram
