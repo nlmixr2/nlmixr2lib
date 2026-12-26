@@ -214,6 +214,8 @@ navbar:
         href: articles/Cao_2013_adecatumumab.html
       - text: "Adefovir (Dong 2024)"
         href: articles/Dong_2024_adefovir.html
+      - text: "AdenovirusVaccine mouse qsp (Wang 2015)"
+        href: articles/Wang_2015_adenovirusVaccine_mouse_qsp.html
       - text: "Aditoprim pbpk (Mi 2024)"
         href: articles/Mi_2024_aditoprim.html
       - text: "Aditoprim pbpkpd (Mi 2024)"
@@ -14722,6 +14724,7 @@ articles:
   - articles/Wang_2012_propofol
   - articles/Wang_2013_morphine
   - articles/Wang_2014_vatalanib
+  - articles/Wang_2015_adenovirusVaccine_mouse_qsp
   - articles/Wang_2015_rucaparib
   - articles/Wang_2017_benralizumab
   - articles/Wang_2018_daclatasvir_asunaprevir

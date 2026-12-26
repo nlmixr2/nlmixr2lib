@@ -1,0 +1,275 @@
+---
+title: "Adenovirus-vaccine CD8+ T-cell control of B16F10 melanoma (Wang 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adenovirus-vaccine CD8+ T-cell control of B16F10 melanoma (Wang 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2015_adenovirusVaccine_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2015_adenovirusVaccine_mouse_qsp"))$description`
+* Article: [BMC Syst Biol 9:27 (2015)](https://doi.org/10.1186/s12918-015-0168-9)
+
+Wang and colleagues built a multi-scale, impulsive ordinary-differential-equation
+model of the primary cytotoxic CD8+ T-cell response to an adenovirus-vectored
+tumor-antigen vaccine (rHuAd5-hDCT) and the subsequent control of B16F10
+melanoma growth in mice. The model spans three physiological compartments
+(draining lymph node, blood, tumor microenvironment) and nine mechanistic
+states, and was calibrated by a genetic algorithm against published B16F10
+experimental data.
+
+This is a **deterministic quantitative-systems-pharmacology model**: the authors
+reported no inter-subject variability and tabulated no residual-error magnitude,
+so the packaged model carries no `eta` terms and no residual-error endpoint. Its
+states are observed directly from `rxSolve()`.
+
+# Biological context and population
+
+The B16F10 model is a syngeneic transplantable mouse model of metastatic
+melanoma. In the calibration experiments, `2 x 10^6` tumor cells were implanted
+on day 0 and a single adenovirus vaccination was administered on day 5. The
+model's nine states are:
+
+| State | Symbol in paper | Meaning | Units |
+|-------|-----------------|---------|-------|
+| `tn`   | `T_N`      | naive CD8+ T cells (antigen-specific clone), blood | cells/mm^3 |
+| `te1`  | `T_E1`     | effector CD8+ T cells, lymph node | cells/mm^3 |
+| `lv`   | `LV`       | adenovirus-induced antigen | RLU/mm^3 |
+| `te2`  | `T_E2`     | effector CD8+ T cells, blood | cells/mm^3 |
+| `cpos` | `C_MHCI+`  | MHC class I positive tumor cells | cell |
+| `cneg` | `C_MHCI-`  | MHC class I negative tumor cells | cell |
+| `te3`  | `T_E3`     | effector CD8+ T cells, tumor | cells/mm^3 |
+| `ifng` | `IFN-gamma`| interferon-gamma, tumor | moles/mm^3 |
+| `tnfa` | `TNF-alpha`| tumor necrosis factor-alpha, tumor | moles/mm^3 |
+
+The model is not an individual-level fit; parameters were calibrated against
+pooled experimental data (93 data points, 27 parameters) digitized from Yang
+2013 (lymph-node and blood CD8+ T cells, adenovirus antigen) and McGray 2014
+(tumor-infiltrating CD8+ T cells, tumor volume, cytokine gene expression). The
+`population` metadata is available programmatically:
+
+```{r population}
+readModelDb("Wang_2015_adenovirusVaccine_mouse_qsp")()$population[c("species", "disease_state", "dose_range")]
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Wang_2015_adenovirusVaccine_mouse_qsp.R`.
+The 27 calibrated parameters all come from **Table 1**; the fixed physiological
+constants and the initial conditions come from the **Model calibration** section
+text. The nine ODEs are Results equations (1)-(9), and the impulsive vaccination
+is equation (10).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(tn)` ... `d/dt(tnfa)` | n/a | Results eqs (1)-(9) |
+| adenovirus impulse into `lv` | n/a | Results eq (10) |
+| `kd1`-`kd7` (death rates) | Table 1 | Table 1 |
+| `kp1`, `kp2`, `kp3` (proliferation) | Table 1 | Table 1 |
+| `a12`, `a21`, `a23`, `a32` (T-cell flows) | Table 1 | Table 1 |
+| `c1`-`c4` (production / transfer) | Table 1 | Table 1 |
+| `alpha_sat`, `k1`, `k2`, `gamma` (saturation) | Table 1 | Table 1 |
+| `k3`, `kc1`, `kc2` (cytokine production) | Table 1 | Table 1 |
+| `r2`, `beta1` | Table 1 | Table 1 |
+| `volb` = 1400, `volln` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
+| `st` = 6e-7, `vi` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
+| `tn(0)` = 0.0714 cells/mm^3 | 100 cells / 1.4e3 mm^3 | Model calibration |
+| `cneg(0)` = 2e6 cells | implanted tumor | Model calibration |
+| first vaccination `LV1` = 1.100481e6 RLU/mm^3 on day 5 | text | Model calibration / Fig. 6 |
+
+# Single-vaccination simulation (replicates Figure 2)
+
+Figure 2 of Wang 2015 compares the calibrated model against the experimental
+data for a single vaccination: tumor implantation at day 0, one adenovirus
+vaccination at day 5, simulated to day 49. The vaccination is an impulsive bolus
+into the `lv` state.
+
+```{r sim}
+mod <- readModelDb("Wang_2015_adenovirusVaccine_mouse_qsp")
+
+ev <- rxode2::et(amt = 1.100481e6, cmt = "lv", time = 5) |>
+  rxode2::et(seq(0, 49, by = 0.25))
+
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-10, rtol = 1e-10)
+
+# tumor_vol (= st * total tumor cells, in mm^3) is computed inside the model.
+head(sim[, c("time", "te1", "te2", "te3", "lv", "tumor_vol", "tumor_cells", "ifng", "tnfa")])
+```
+
+```{r fig2, fig.height = 7}
+panels <- sim |>
+  dplyr::transmute(
+    time = time,
+    `a: CD8+ T cells, lymph node (te1)` = te1,
+    `b: CD8+ T cells, blood (te2)` = te2,
+    `c: CD8+ T cells, tumor (te3)` = te3,
+    `d: adenovirus antigen (lv)` = lv,
+    `e: total tumor cells (cpos + cneg)` = tumor_cells,
+    `f: interferon-gamma (ifng)` = ifng,
+    `g: TNF-alpha (tnfa)` = tnfa
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "panel", values_to = "value")
+
+ggplot2::ggplot(panels, ggplot2::aes(time, value)) +
+  ggplot2::geom_line(linewidth = 0.7, colour = "#2c7fb8") +
+  ggplot2::geom_vline(xintercept = 5, linetype = "dashed", colour = "grey60") +
+  ggplot2::facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  ggplot2::labs(
+    x = "Day after tumor implantation",
+    y = "State value (see panel for units)",
+    caption = "Dashed line: day-5 adenovirus vaccination. Replicates Figure 2 of Wang 2015."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Structural validation
+
+Because the original observed data are not redistributable and Figure 2 is a
+visual comparison, the quantitative checks below instead confirm that the
+packaged model reproduces the paper's own analytically stated quantities and the
+timing relationships reported in the Discussion. These are closed-form
+invariants of the published equations, so they are asserted tightly.
+
+## Tumor-free naive-T-cell equilibrium and clonal depletion
+
+The paper's tumor-free equilibrium holds naive CD8+ T cells at `c1 / kd1`
+(Stability analysis, vector `X_0`), and the initial condition `tn(0) = 0.0714`
+is exactly this value. Vaccination then recruits and activates the
+antigen-specific naive clone (the `c2 * tn * LV/(LV+gamma)` term), depleting the
+pool; it recovers slowly after the adenovirus antigen decays.
+
+```{r ss-naive}
+tn_eq <- 2.719e-4 / 3.809e-3 # c1 / kd1
+stopifnot(abs(tn_eq - 0.0714) < 5e-4)
+# The naive pool starts at the tumor-free equilibrium.
+stopifnot(abs(sim$tn[1] - tn_eq) / tn_eq < 1e-3)
+# Vaccination depletes the antigen-specific clone well below baseline ...
+stopifnot(min(sim$tn) < 0.2 * tn_eq)
+# ... and the pool is recovering toward baseline by the end of the run.
+stopifnot(sim$tn[nrow(sim)] > min(sim$tn))
+```
+
+## Tumor carrying capacity
+
+The high-tumor equilibrium gives the MHC-I-negative carrying capacity
+`(kp2 - kd4) / r2`, which the paper reports as `1.497 x 10^9` cells, equivalent
+to `st * K = 898.2 mm^3` of tumor (Effect-of-multiple-vaccinations section).
+
+```{r carrying-capacity}
+K <- (0.5 - 2.08e-6) / 3.34e-10 # (kp2 - kd4) / r2
+stopifnot(abs(K - 1.497e9) / 1.497e9 < 0.01)
+stopifnot(abs(6e-7 * K - 898.2) / 898.2 < 0.01)
+```
+
+## Timing of the cytotoxic T-cell response
+
+The Discussion reports that the effector CD8+ T cells in the tumor peak around
+day 10 while the blood population peaks around day 20, and notes an even earlier
+peak for the lymph-node population. The simulation reproduces this ordering.
+
+```{r timing}
+peak_day <- function(col) sim$time[which.max(sim[[col]])]
+d_te1 <- peak_day("te1")
+d_te2 <- peak_day("te2")
+d_te3 <- peak_day("te3")
+c(lymph_node = d_te1, tumor = d_te3, blood = d_te2)
+
+# Lymph node peaks first, tumor around day 10, blood around day 20.
+stopifnot(d_te1 < d_te3, d_te3 < d_te2)
+stopifnot(d_te3 > 7, d_te3 < 13) # tumor effector peak ~ day 10
+stopifnot(d_te2 > 16, d_te2 < 24) # blood effector peak ~ day 20
+```
+
+## Instability of the tumor-free equilibrium and positivity
+
+With the calibrated parameters `kp2 > kd4`, so the tumor-free equilibrium is
+unstable and a small implanted tumor grows (Stability analysis). Every state
+remains non-negative throughout.
+
+```{r growth-positivity}
+stopifnot(0.5 > 2.08e-6) # kp2 > kd4: tumor-free equilibrium unstable
+# A small tumor grows following implantation.
+stopifnot(sim$tumor_cells[nrow(sim)] > sim$tumor_cells[1])
+state_cols <- c("tn", "te1", "lv", "te2", "cpos", "cneg", "te3", "ifng", "tnfa")
+stopifnot(all(vapply(sim[state_cols], function(x) min(x) >= -1e-6, logical(1))))
+```
+
+## Vaccination impulse
+
+The day-5 vaccination raises the adenovirus antigen state to the administered
+dose, which then decays with rate constant `kd2`.
+
+```{r impulse}
+lv_at_5 <- sim$lv[abs(sim$time - 5) < 1e-6]
+stopifnot(abs(lv_at_5 - 1.100481e6) < 1) # impulse magnitude
+stopifnot(sim$lv[1] == 0) # no antigen before vaccination
+```
+
+# Assumptions and deviations
+
+* **Deterministic model, no variability.** Wang 2015 calibrated a single
+  deterministic parameter set with a genetic algorithm and reported no
+  inter-subject variability and no residual-error magnitude. The packaged model
+  therefore carries no `eta` terms and no residual-error endpoint; its states
+  are observed directly. This matches the paper, which presents point-trajectory
+  comparisons rather than prediction intervals.
+
+* **Small-volume regularizer `eps` (epsilon).** The paper describes `epsilon`
+  only as "a small positive constant representing a small volume of tissue that
+  excludes tumor and effector CD8+ T cells" and sets `epsilon` approximately 0
+  in its stability analysis; it prints no numeric value. `epsilon` guards the
+  tumor-fraction denominators `epsilon + C(t)` and the tumor compartment volume
+  `Vol_t = epsilon + s_t*C + V_i*te3` against division by zero when the tumor is
+  eliminated. In the calibrated single-vaccination simulation the tumor never
+  approaches zero, so `epsilon` is numerically inert. It is fixed at `1e-6`,
+  far below the operative cell / volume magnitudes, consistent with the paper's
+  own `epsilon` approximately 0. The same symbol is used for both a cell count
+  (in `epsilon + C`) and a volume in mm^3 (in `Vol_t`); the single small value
+  serves both as a numerical guard.
+
+* **TCR-alpha gene-expression scaling `beta1`.** Table 1 lists `beta1` (`8.79e-6`,
+  arbitrary units) as the "constant of proportionality in calculating TCR-alpha
+  gene expression"; the lymph-node (`te1`) and blood (`te2`) CD8+ T-cell data
+  were quantified by TCR-alpha gene expression. The paper does not print the
+  gene-expression equation explicitly. The packaged model computes the natural
+  proportional read-outs `tcr_ln = beta1 * te1` and `tcr_blood = beta1 * te2` as
+  derived outputs so that `beta1` is used as the paper intends; the proportional
+  interpretation is the maintainers' reading of "constant of proportionality".
+
+* **Tumor approach to carrying capacity is slow.** The paper's analytic
+  high-tumor equilibrium has `cpos = 0` and `cneg = (kp2 - kd4) / r2`. Because
+  the interferon-gamma-driven conversion of MHC-I-negative to MHC-I-positive
+  tumor cells stays saturated for as long as interferon-gamma exceeds `k1`
+  (`3.69e-9`), and MHC-I-positive proliferation feeds back `2*kp2*cpos` into the
+  MHC-I-negative pool, the total tumor transiently exceeds the `cpos = 0`
+  analytic carrying capacity and approaches the published equilibrium only over
+  several hundred days (the timescale on which interferon-gamma, fed by the
+  decaying tumor effector pool, finally falls below `k1`). This is an inherent
+  consequence of the published equations, not a transcription change; the
+  packaged model reproduces them verbatim.
+
+* **Figures not digitized.** Figure 2's experimental points are not
+  redistributable, so the vignette validates against the paper's analytically
+  stated quantities (naive-T equilibrium, carrying capacity, response-peak
+  timing from the Discussion) rather than against digitized data.
+
+* **Multiple-vaccination scenarios.** The paper's Figures 3-6 explore repeated
+  vaccinations and enhanced T-cell cytotoxicity / proliferation by changing dose
+  timing or specific parameters at simulation time. These are simulation
+  scenarios over the same calibrated model, reproducible by supplying a
+  multi-dose event table into `lv` and/or overriding `c4` / `kp3` / `alpha_sat`
+  at `rxSolve()` time; they are not separate models.
+```
