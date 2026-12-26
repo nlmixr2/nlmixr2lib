@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Morse 2020 dexmedetomidine ([doi:10.3390/jcm9113480](https://doi.org/10.3390/jcm9113480)) -- a universal three-compartment model for neonates through obese adults.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

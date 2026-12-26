@@ -2782,6 +2782,8 @@ navbar:
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
+      - text: "Dexmedetomidine (Morse 2020)"
+        href: articles/Morse_2020_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
         href: articles/PerezGuille_2018_dexmedetomidine.html
       - text: "Dexmedetomidine (Smuszkiewicz 2017)"
@@ -13662,6 +13664,7 @@ articles:
   - articles/Morris_2011_telapristone
   - articles/Morschhauser_2018_ibritumomabTiuxetan
   - articles/Morse_2012_ghb_rbc_invitro
+  - articles/Morse_2020_dexmedetomidine
   - articles/Morse_2022_acetaminophen_ibuprofen
   - articles/Mosha_2014_artemether_lumefantrine
   - articles/Motoki_2019_dotinurad
