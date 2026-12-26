@@ -140,7 +140,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Tumor plasma flow per tumor plasma volume Fpv (1/h)") # Fpv = w0/BV = (108 mL/100 mL/min)/0.06678 = 16.17 1/min * 60 = 970.4 1/h
     kp <- fixed(33.84)
     label("Transfer rate constant systemic plasma to lumped tissue (1/h)") # SI table kp = 9.4e-3 s^-1 * 3600 = 33.84 1/h
-    kt <- fixed(0.2539)
+    k_tissue_central <- fixed(0.2539)
     label("Transfer rate constant lumped tissue to systemic plasma (1/h)") # SI table kt = 7.052e-5 s^-1 * 3600 = 0.2539 1/h
     ke_cl <- fixed(7.56)
     label("Systemic clearance rate constant for free DOX (1/h)") # SI table ke = 2.1e-3 s^-1 * 3600 = 7.56 1/h
@@ -232,9 +232,9 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # clearance, exchange with lumped tissue, release at body temperature.
     d/dt(central) <-
       (vpt / vpb) * fpv_t * (tumor_plasma - central) -
-      ke_cl * central - kp * central + kt * tissue + lipo_central * rrel_sys
+      ke_cl * central - kp * central + k_tissue_central * tissue + lipo_central * rrel_sys
     # Lumped body tissue (Eq 10).
-    d/dt(tissue) <- kp * central - kt * tissue
+    d/dt(tissue) <- kp * central - k_tissue_central * tissue
     # Heart tissue (Eq 11), the cardiac-toxicity marker.
     d/dt(heart) <- kph * central - khp * heart
 

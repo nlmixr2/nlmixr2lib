@@ -467,15 +467,15 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     # ==================================================================
     bw <- fixed(70.0)
     label("Body weight (kg)") # Appendix 1 Part B BW = 70 (Table 1 lists 60; BE scenario uses 55 kg female)
-    vlc <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver volume, fraction of body weight (L/kg)") # Table 1 VLC
-    v_brain <- fixed(0.02)
+    fvol_brain <- fixed(0.02)
     label("Brain volume, fraction of body weight (L/kg)") # Table 1 VBRC
     vpitc <- fixed(8.2e-06)
     label("Pituitary volume, fraction of body weight (L/kg)") # Table 1 VPITC (rat uses human value, Appendix 1 Part C)
     vhtlc <- fixed(1.45e-05)
     label("Hypothalamus volume, fraction of body weight (L/kg)") # Appendix 1 Parts B/C VHTLC (Table 1 lists 1.04e-5 rat / 1.4e-5 human)
-    v_fat <- fixed(0.21)
+    fvol_fat <- fixed(0.21)
     label("Fat volume, fraction of body weight (L/kg)") # Table 1 VFC
     vmac <- fixed(0.00034)
     label("Mammary volume, fraction of body weight (L/kg)") # Table 1 VMAC
@@ -491,15 +491,15 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     label("Blood volume, fraction of body weight (L/kg)") # Table 1 VBLC
     qcc <- fixed(15.6)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1 QCC
-    qlc <- fixed(0.25)
+    fq_liver <- fixed(0.25)
     label("Liver blood flow, fraction of cardiac output (unitless)") # Table 1 QLC
-    q_brain <- fixed(0.114)
+    fq_brain <- fixed(0.114)
     label("Brain blood flow, fraction of cardiac output (unitless)") # Table 1 QBRC
     qpitc <- fixed(4.67e-05)
     label("Pituitary blood flow, fraction of cardiac output (unitless)") # Table 1 QPITC
     qhtlc <- fixed(8.27e-05)
     label("Hypothalamus blood flow, fraction of cardiac output (unitless)") # Table 1 QHTLC
-    q_fat <- fixed(0.05)
+    fq_fat <- fixed(0.05)
     label("Fat blood flow, fraction of cardiac output (unitless)") # Table 1 QFC
     qmac <- fixed(0.0002)
     label("Mammary blood flow, fraction of cardiac output (unitless)") # Table 1 QMAC = 0.0002
@@ -589,11 +589,11 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     # Allometric scaling (ACSL INITIAL block). Volumes in L, flows in
     # L/h. Rapidly/slowly perfused are the lumped remainders.
     # ---------------------------------------------------------------
-    vl <- vlc * bw
-    vbr <- v_brain * bw
+    vl <- fvol_liver * bw
+    vbr <- fvol_brain * bw
     vpit <- vpitc * bw
     vhtl <- vhtlc * bw
-    vf <- v_fat * bw
+    vf <- fvol_fat * bw
     vma <- vmac * bw
     vro <- vroc * bw
     vad <- vadc * bw
@@ -602,11 +602,11 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     vbl <- vblc * bw
 
     qc <- qcc * bw^0.75
-    ql <- qlc * qc
-    qbr <- q_brain * qc
+    ql <- fq_liver * qc
+    qbr <- fq_brain * qc
     qpit <- qpitc * qc
     qhtl <- qhtlc * qc
-    qf <- q_fat * qc
+    qf <- fq_fat * qc
     qma <- qmac * qc
     qro <- qroc * qc
     qad <- qadc * qc

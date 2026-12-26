@@ -81,9 +81,9 @@ Uno_2018_talaporfin_dog <- function() {
     lvp2 <- fixed(log(970)); label("Cell compartment volume V3 (mL)")  # Section 3.1 & Fig. 4: V3 = 970 mL (V2 + V3 = 1221 mL)
 
     # Myocardial fluorescence histological volume ratios (Sections 2.2 & 3.1, Eq. 6, Fig. 4)
-    r1   <- fixed(0.08);  label("Plasma volume ratio in myocardial fluorescence R1 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R1 = 0.08
-    r2   <- fixed(0.189); label("Interstitial space volume ratio in myocardial fluorescence R2 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R2 = 0.189
-    r3   <- fixed(0.731); label("Cell volume ratio in myocardial fluorescence R3 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R3 = 0.731 (R1 + R2 + R3 = 1)
+    fvol_plasma_myocardium   <- fixed(0.08);  label("Plasma volume ratio in myocardial fluorescence R1 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R1 = 0.08
+    fvol_interstitial_myocardium   <- fixed(0.189); label("Interstitial space volume ratio in myocardial fluorescence R2 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R2 = 0.189
+    fvol_cell_myocardium   <- fixed(0.731); label("Cell volume ratio in myocardial fluorescence R3 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R3 = 0.731 (R1 + R2 + R3 = 1)
 
     # Myocardial surface fluorescence conversion constant (Sections 2.1, 2.4, 3.1, Eq. 7, Appendix A, Fig. 4)
     rmyo <- fixed(189);   label("Myocardial fluorescence-to-concentration conversion constant Rmyo (ug/(mL*count))")  # Section 3.1, Eq. 7, Appendix A & Fig. 4: Rmyo = 189 ug/(mL*counts)
@@ -110,7 +110,7 @@ Uno_2018_talaporfin_dog <- function() {
     Cc    <- central / vc
     Cisf  <- peripheral1 / vp
     Ccell <- peripheral2 / vp2
-    Cmyo  <- r1 * Cc + r2 * Cisf + r3 * Ccell
+    Cmyo  <- fvol_plasma_myocardium * Cc + fvol_interstitial_myocardium * Cisf + fvol_cell_myocardium * Ccell
     Mmyo  <- Cmyo / rmyo
   })
 }

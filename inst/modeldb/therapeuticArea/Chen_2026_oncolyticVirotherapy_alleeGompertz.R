@@ -72,7 +72,7 @@ Chen_2026_oncolyticVirotherapy_alleeGompertz <- function() {
   )
 
   ini({
-    K <- fixed(100); label("Microenvironmental carrying capacity of the tumour, scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 (K = 100)
+    tsmax <- fixed(100); label("Microenvironmental carrying capacity of the tumour, scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 (K = 100)
     allee <- fixed(10); label("Allee threshold theta; positive = strong, negative = weak Allee effect; scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 lists theta as '--' (scenario parameter); 10 = Section 4 'therapeutically critical strong Allee case theta = 10, gamma = 0.06' and Fig. 4
     m <- fixed(0.01); label("Gompertz growth-rate coefficient m = mbar/K (1/day)") # Table 1 (m = 0.01); Section 4 'we take m = 0.01'
     klysis <- fixed(0.01); label("Reduced infected-cell lysis rate xi (1/day)") # Table 1 (xi = 0.01)
@@ -94,7 +94,7 @@ Chen_2026_oncolyticVirotherapy_alleeGompertz <- function() {
     # absorbed into m = mbar/K: m * U * (U - theta) * ln(K/U).
     growth <- 0
     if (tumor > 0) {
-      growth <- m * tumor * (tumor - allee) * log(K / tumor)
+      growth <- m * tumor * (tumor - allee) * log(tsmax / tumor)
     }
 
     d/dt(tumor) <- growth - infection

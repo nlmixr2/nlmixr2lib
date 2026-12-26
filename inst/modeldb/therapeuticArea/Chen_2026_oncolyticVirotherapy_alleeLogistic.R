@@ -73,9 +73,9 @@ Chen_2026_oncolyticVirotherapy_alleeLogistic <- function() {
   )
 
   ini({
-    K <- fixed(100); label("Microenvironmental carrying capacity of the tumour, scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 (K = 100)
+    tsmax <- fixed(100); label("Microenvironmental carrying capacity of the tumour, scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 (K = 100)
     allee <- fixed(10); label("Allee threshold theta; positive = strong, negative = weak Allee effect; scaled cell density with 1 = 1e6 cells/mm^3 (unitless)") # Table 1 lists theta as '--' (scenario parameter); 10 = Fig. 7a strong Allee case, matching the Gompertz sibling
-    a <- fixed(0.0001); label("Logistic growth-rate coefficient a (1/day)") # Table 1 (a = 0.0001); Section 4 'a approx m/K = 0.0001'
+    kgrow_logistic <- fixed(0.0001); label("Logistic growth-rate coefficient a (1/day)") # Table 1 (a = 0.0001); Section 4 'a approx m/K = 0.0001'
     klysis <- fixed(0.01); label("Reduced infected-cell lysis rate b (1/day)") # Table 1 (b = 0.01)
     kvclear <- fixed(0.06); label("Extracellular viral clearance rate c (1/day)") # Table 1 (c = 0.06)
   })
@@ -91,7 +91,7 @@ Chen_2026_oncolyticVirotherapy_alleeLogistic <- function() {
       infection <- tumor * virus / cells
     }
 
-    d/dt(tumor) <- a * tumor * (K - tumor) * (tumor - allee) - infection
+    d/dt(tumor) <- kgrow_logistic * tumor * (tsmax - tumor) * (tumor - allee) - infection
     d/dt(infected) <- infection - klysis * infected
     d/dt(virus) <- klysis * infected - kvclear * virus
 

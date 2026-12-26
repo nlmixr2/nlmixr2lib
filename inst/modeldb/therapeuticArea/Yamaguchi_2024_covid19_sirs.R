@@ -640,7 +640,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
 
   ini({
     # All values are published scenario inputs (Table S3), so all are fixed().
-    R0 <- fixed(5.5)
+    reproduction_basic <- fixed(5.5)
     label("Baseline reproduction number R0 (unitless)") # Table S3: R0 = 5.5 [22]
     gamma <- fixed(64.7163)
     label("Recovery rate gamma = 1 / (5.64 d) (1/year)") # Table S3: average duration of infection 1/gamma = 5.64 d -> 365/5.64 /year
@@ -675,7 +675,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     prop15 <- 0.07216614
     prop16 <- 0.0558053
 
-    beta0 <- R0 * gamma
+    beta0 <- reproduction_basic * gamma
     effmit <- 1 - sir * trt    # (1-trt) + (1-sir)*trt = 1 - sir*trt
 
     # Age-specific force of infection: foi_i = sum_j W[i,j]*(Ip_j + Inp_j),

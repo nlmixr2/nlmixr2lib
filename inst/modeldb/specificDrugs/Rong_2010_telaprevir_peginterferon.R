@@ -104,7 +104,7 @@ Rong_2010_telaprevir_peginterferon <- function() {
     label("Virion clearance rate constant c (1/day)") # Methods, Data fitting (combination): 'c = 6.28 day-1'
     ld <- fixed(log(0.01))
     label("Death rate of uninfected target hepatocytes d (1/day)") # Methods, Data fitting (combination): 'd = 0.01 day-1'
-    lTmax <- fixed(log(1.3e7))
+    ltsmax_hepatocyte <- fixed(log(1.3e7))
     label("Hepatocyte carrying capacity of the liver Tmax (cells/mL)") # Methods, Data fitting (combination): 'Tmax = 1.3x10^7 cells/mL'
     n_nontarget <- fixed(6.5e6)
     label("Constant pool of hepatocytes that are not HCV targets N (cells/mL)") # Methods, Data fitting (combination): 'N = 6.5x10^6 cells/mL'
@@ -121,12 +121,12 @@ Rong_2010_telaprevir_peginterferon <- function() {
     pr <- r_fit * ps
     c <- exp(lc)
     d <- exp(ld)
-    Tmax <- exp(lTmax)
+    tsmax_hepatocyte <- exp(ltsmax_hepatocyte)
 
     # Untreated coexistence steady state (supplement, 'Steady states of Eq. (1)')
     t_ss <- c * delta / ((1 - mu) * betainf * ps)
-    vs_ss <- (s_target + rho_t * t_ss * (1 - (t_ss + n_nontarget) / Tmax) - d * t_ss) /
-      (betainf * t_ss * (1 - r_fit) / (1 - mu - r_fit) * (1 + rho_t * t_ss / (delta * Tmax)))
+    vs_ss <- (s_target + rho_t * t_ss * (1 - (t_ss + n_nontarget) / tsmax_hepatocyte) - d * t_ss) /
+      (betainf * t_ss * (1 - r_fit) / (1 - mu - r_fit) * (1 + rho_t * t_ss / (delta * tsmax_hepatocyte)))
     vr_ss <- mu / (1 - mu - r_fit) * vs_ss
     target(0) <- t_ss
     infected(0) <- betainf / delta * vs_ss * t_ss
@@ -137,7 +137,7 @@ Rong_2010_telaprevir_peginterferon <- function() {
     # Eq. (S1); interferon is folded into the constant total efficacies, so the
     # equations are identical to Eq. (1) with eps_s, eps_r read as totals.
     total_hep <- target + infected + infected_resistant + n_nontarget
-    d/dt(target) <- s_target + rho_t * target * (1 - total_hep / Tmax) - d * target -
+    d/dt(target) <- s_target + rho_t * target * (1 - total_hep / tsmax_hepatocyte) - d * target -
       betainf * virus * target - betainf * virus_resistant * target
     d/dt(infected) <- betainf * virus * target - delta * infected
     d/dt(infected_resistant) <- betainf * virus_resistant * target - delta * infected_resistant

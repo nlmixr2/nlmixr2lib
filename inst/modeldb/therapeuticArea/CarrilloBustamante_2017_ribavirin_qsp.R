@@ -158,7 +158,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # r.s.e. (%) from the same column is noted for reference; it is the
     # uncertainty of the population estimate, not between-subject variability.
     # =========================================================================
-    lR0 <- log(4.96)
+    lreproduction_basic <- log(4.96)
     label("Basic reproductive number R0 (unitless)") # Table 1 Model C: R0 = 4.96 (r.s.e 13%)
     ldelta <- log(0.60)
     label("Infected-cell death rate delta (1/day)") # Table 1 Model C: delta_I = 0.60 /day (16%)
@@ -214,7 +214,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # fitted log-normal IIV in MONOLIX but does not tabulate the omega
     # values, so the typical-value form is encoded (see vignette Errata).
     # =========================================================================
-    R0 <- exp(lR0)
+    reproduction_basic <- exp(lreproduction_basic)
     delta <- exp(ldelta)
     p <- exp(lp)
     alpha <- exp(lalpha)
@@ -231,7 +231,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # / (p * T0)). Only the product p * T0 is identifiable, so beta uses the
     # baseline (untreated) p and delta.
     # =========================================================================
-    beta <- R0 * c * delta / (p * target0)
+    beta <- reproduction_basic * c * delta / (p * target0)
 
     # =========================================================================
     # 3. Dose-dependent Emax (Hill = 1) drug effectiveness, gated to the

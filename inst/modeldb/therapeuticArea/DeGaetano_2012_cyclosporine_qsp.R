@@ -220,7 +220,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
 
     # --- Clonal expansion and drug effect (Eq 11, 16) ---
     kcacF <- fixed(2.92) ; label("Maximal T-cell clonal-expansion rate, MLR-derived (L/ug/year)") # Table 2 kcacF = 2.92; Results: kmax 0.08/day / 10^-5 g/l * 365
-    lambda <- fixed(0.01) ; label("Drug-effect coefficient on clonal expansion (mL/ng)")   # Table 2 lambda = 0.01
+    slope_clonal_expansion <- fixed(0.01) ; label("Drug-effect coefficient on clonal expansion (mL/ng)")   # Table 2 lambda = 0.01
     kxf <- fixed(365) ; label("Immunosuppressant first-order elimination rate (1/year)")   # Table 2 kxf = 365
 
     # --- Pre-transplant initial conditions (Table 2). Antigen states S, L, U,
@@ -239,7 +239,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # Before transplant cya = 0 so kcac = kcacF; during therapy increasing
     # drug concentration exponentially shrinks it.
     # ===================================================================
-    kcac <- kcacF * exp(-lambda * cya)
+    kcac <- kcacF * exp(-slope_clonal_expansion * cya)
 
     # ===================================================================
     # Environmental antigen subsystem (Eq 1, 2).

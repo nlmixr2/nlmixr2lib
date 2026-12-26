@@ -66,7 +66,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
 
   ini({
     # --- Bacterial replication and death (Table 1, athymic nude; equation 1) ---
-    kg <- 1.14
+    kgrow_bacteria <- 1.14
     label("Bacterial replication rate constant Kg (1/day)") # Table 1 (nude): Kg = 1.14 (RSE 5%)
     kd <- fixed(0.41)
     label("Bacterial natural death rate constant Kd (1/day)") # Table 1: Kd fixed to literature 0.41 1/day (ref 29)
@@ -101,7 +101,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     imm_time <- imax_t * t^hill_t / (kgrow_t50^hill_t + t^hill_t)
 
     bact(0) <- 10^binoc
-    d/dt(bact) <- kg * bact * (1 - imm_cfu) * (1 - imm_time) - kd * bact
+    d/dt(bact) <- kgrow_bacteria * bact * (1 - imm_cfu) * (1 - imm_time) - kd * bact
 
     log_cfu <- log10(bact)
   })

@@ -97,7 +97,7 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
   )
 
   ini({
-    A <- fixed(100); label("Mucosal cross-sectional / net surface area (cm^2)") # Methods 'a net surface area of 100 cm2' [35,36]
+    sa_mucosa <- fixed(100); label("Mucosal cross-sectional / net surface area (cm^2)") # Methods 'a net surface area of 100 cm2' [35,36]
     hG <- fixed(0.04); label("Gel half-layer thickness (cm)") # Table 1 hG = 0.04 cm; 400 um half-gel, symmetric about the centreline (4 mL over 100 cm2)
     hE <- fixed(0.02); label("Epithelium thickness (cm)") # Table 1 hE = 0.02 cm (200 um)
     hS <- fixed(0.28); label("Stroma thickness (cm)") # Table 1 hS = 0.28 cm (2800 um)
@@ -105,7 +105,7 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     DE <- fixed(5e-8); label("Epithelium diffusion coefficient (cm^2/s)") # Table 1 DE = 5e-8 cm2/s
     DS <- fixed(5e-8); label("Stroma diffusion coefficient (cm^2/s)") # Table 1 DS = 5e-8 cm2/s
     k_gel_dilution <- fixed(0.551); label("Gel dilution/leakage loss rate (1/h)") # Table 1 kD = 0.551 1/hr (fitted, Nelder-Mead to Schwartz 2011 PK)
-    kB <- fixed(0.122); label("Stroma-to-blood/lymphatic transfer rate (1/h)") # Table 1 kB = 0.122 1/hr (fitted)
+    k_stroma_central <- fixed(0.122); label("Stroma-to-blood/lymphatic transfer rate (1/h)") # Table 1 kB = 0.122 1/hr (fitted)
     kL <- fixed(1.19); label("Blood first-order loss rate (1/h)") # Table 1 kL = 1.19 1/hr (fitted)
     conc_gel_loaded <- fixed(1e7); label("Loaded gel concentration (ng/mL)") # Table 1 C0 = 1e7 ng/mL (1% gel = 10 mg/mL; table image shows 10^7, trimmed text mangled the exponent to '107')
     vc <- fixed(75); label("Blood compartment volume of distribution (L)") # Table 1 VB = 75 L [17]
@@ -123,19 +123,19 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     dxE <- hE / 5
     dxS <- hS / 25
     # Cell volumes (cm^3 = mL): cross-sectional area A times cell width.
-    vG <- A * dxG
-    vE <- A * dxE
-    vS <- A * dxS
+    vG <- sa_mucosa * dxG
+    vE <- sa_mucosa * dxE
+    vS <- sa_mucosa * dxS
     # Face conductances D*A/dx (mL/hr); interface faces use the series
     # resistance of the two half-cells. Both interface partition coefficients
     # are unity (Table 1 phiGE = 1; text takes the partition 'of unity'), so
     # concentration is continuous across the gel-epithelium and
     # epithelium-stroma faces (Eq. 2b, 2c with phi = 1).
-    condG <- A * DGh / dxG
-    condE <- A * DEh / dxE
-    condS <- A * DSh / dxS
-    condGE <- A / (dxG / (2 * DGh) + dxE / (2 * DEh))
-    condES <- A / (dxE / (2 * DEh) + dxS / (2 * DSh))
+    condG <- sa_mucosa * DGh / dxG
+    condE <- sa_mucosa * DEh / dxE
+    condS <- sa_mucosa * DSh / dxS
+    condGE <- sa_mucosa / (dxG / (2 * DGh) + dxE / (2 * DEh))
+    condES <- sa_mucosa / (dxE / (2 * DEh) + dxS / (2 * DSh))
     
     # Local concentrations (ng/mL) = slab amount / slab volume
     cg1 <- gel_slab1 / vG
@@ -213,7 +213,7 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     
     # Blood input rate = integral of the stromal loss term kB*CS over the
     # stromal volume (Eq. 3a MdotSB); each slab contributes kB * amount.
-    MdotSB <- kB * (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25)
+    MdotSB <- k_stroma_central * (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25)
     
     # Gel layer (Eq. 1a): diffusion + first-order dilution/leakage loss kD.
     # Cell 1 is at the gel centreline with a zero-flux (reflecting) outer face.
@@ -230,50 +230,50 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     d/dt(epithelium_slab5) <- Je4 - Jes
     # Stroma (Eq. 1c): diffusion + first-order loss kB to blood/lymphatics.
     # The deepest cell has a zero-flux (reflecting) far face (Eq. 2d).
-    d/dt(stroma_slab1) <- Jes - Js1 - kB * stroma_slab1
-    d/dt(stroma_slab2) <- Js1 - Js2 - kB * stroma_slab2
-    d/dt(stroma_slab3) <- Js2 - Js3 - kB * stroma_slab3
-    d/dt(stroma_slab4) <- Js3 - Js4 - kB * stroma_slab4
-    d/dt(stroma_slab5) <- Js4 - Js5 - kB * stroma_slab5
-    d/dt(stroma_slab6) <- Js5 - Js6 - kB * stroma_slab6
-    d/dt(stroma_slab7) <- Js6 - Js7 - kB * stroma_slab7
-    d/dt(stroma_slab8) <- Js7 - Js8 - kB * stroma_slab8
-    d/dt(stroma_slab9) <- Js8 - Js9 - kB * stroma_slab9
-    d/dt(stroma_slab10) <- Js9 - Js10 - kB * stroma_slab10
-    d/dt(stroma_slab11) <- Js10 - Js11 - kB * stroma_slab11
-    d/dt(stroma_slab12) <- Js11 - Js12 - kB * stroma_slab12
-    d/dt(stroma_slab13) <- Js12 - Js13 - kB * stroma_slab13
-    d/dt(stroma_slab14) <- Js13 - Js14 - kB * stroma_slab14
-    d/dt(stroma_slab15) <- Js14 - Js15 - kB * stroma_slab15
-    d/dt(stroma_slab16) <- Js15 - Js16 - kB * stroma_slab16
-    d/dt(stroma_slab17) <- Js16 - Js17 - kB * stroma_slab17
-    d/dt(stroma_slab18) <- Js17 - Js18 - kB * stroma_slab18
-    d/dt(stroma_slab19) <- Js18 - Js19 - kB * stroma_slab19
-    d/dt(stroma_slab20) <- Js19 - Js20 - kB * stroma_slab20
-    d/dt(stroma_slab21) <- Js20 - Js21 - kB * stroma_slab21
-    d/dt(stroma_slab22) <- Js21 - Js22 - kB * stroma_slab22
-    d/dt(stroma_slab23) <- Js22 - Js23 - kB * stroma_slab23
-    d/dt(stroma_slab24) <- Js23 - Js24 - kB * stroma_slab24
-    d/dt(stroma_slab25) <- Js24 - kB * stroma_slab25
+    d/dt(stroma_slab1) <- Jes - Js1 - k_stroma_central * stroma_slab1
+    d/dt(stroma_slab2) <- Js1 - Js2 - k_stroma_central * stroma_slab2
+    d/dt(stroma_slab3) <- Js2 - Js3 - k_stroma_central * stroma_slab3
+    d/dt(stroma_slab4) <- Js3 - Js4 - k_stroma_central * stroma_slab4
+    d/dt(stroma_slab5) <- Js4 - Js5 - k_stroma_central * stroma_slab5
+    d/dt(stroma_slab6) <- Js5 - Js6 - k_stroma_central * stroma_slab6
+    d/dt(stroma_slab7) <- Js6 - Js7 - k_stroma_central * stroma_slab7
+    d/dt(stroma_slab8) <- Js7 - Js8 - k_stroma_central * stroma_slab8
+    d/dt(stroma_slab9) <- Js8 - Js9 - k_stroma_central * stroma_slab9
+    d/dt(stroma_slab10) <- Js9 - Js10 - k_stroma_central * stroma_slab10
+    d/dt(stroma_slab11) <- Js10 - Js11 - k_stroma_central * stroma_slab11
+    d/dt(stroma_slab12) <- Js11 - Js12 - k_stroma_central * stroma_slab12
+    d/dt(stroma_slab13) <- Js12 - Js13 - k_stroma_central * stroma_slab13
+    d/dt(stroma_slab14) <- Js13 - Js14 - k_stroma_central * stroma_slab14
+    d/dt(stroma_slab15) <- Js14 - Js15 - k_stroma_central * stroma_slab15
+    d/dt(stroma_slab16) <- Js15 - Js16 - k_stroma_central * stroma_slab16
+    d/dt(stroma_slab17) <- Js16 - Js17 - k_stroma_central * stroma_slab17
+    d/dt(stroma_slab18) <- Js17 - Js18 - k_stroma_central * stroma_slab18
+    d/dt(stroma_slab19) <- Js18 - Js19 - k_stroma_central * stroma_slab19
+    d/dt(stroma_slab20) <- Js19 - Js20 - k_stroma_central * stroma_slab20
+    d/dt(stroma_slab21) <- Js20 - Js21 - k_stroma_central * stroma_slab21
+    d/dt(stroma_slab22) <- Js21 - Js22 - k_stroma_central * stroma_slab22
+    d/dt(stroma_slab23) <- Js22 - Js23 - k_stroma_central * stroma_slab23
+    d/dt(stroma_slab24) <- Js23 - Js24 - k_stroma_central * stroma_slab24
+    d/dt(stroma_slab25) <- Js24 - k_stroma_central * stroma_slab25
     # Blood plasma (Eq. 3a): input from stroma, first-order loss kL.
     d/dt(central) <- MdotSB - kL * central
     
     # Depth-averaged (volume-averaged) concentrations per compartment (ng/mL).
-    Cgel <- (gel_slab1 + gel_slab2 + gel_slab3 + gel_slab4 + gel_slab5) / (A * hG)
-    Cepi <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5) / (A * hE)
-    Cstroma <- (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (A * hS)
+    Cgel <- (gel_slab1 + gel_slab2 + gel_slab3 + gel_slab4 + gel_slab5) / (sa_mucosa * hG)
+    Cepi <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5) / (sa_mucosa * hE)
+    Cstroma <- (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * hS)
     # Simulated biopsy = epithelium + full stroma averaged over their combined
     # depth (standard 3 mm punch = 0.02 cm epithelium + 0.28 cm stroma).
-    Cbiopsy <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5 + stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (A * (hE + hS))
+    Cbiopsy <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5 + stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * (hE + hS))
     # Plasma concentration (ng/mL): blood amount / VB, VB in L -> mL.
     Cc <- central / (vc * 1000)
     
     # Initial condition: the gel is loaded uniformly at C0 (Eq. 2e); the
     # epithelium, stroma and blood start drug-free (Eq. 2f, 2g).
-    gel_slab1(0) <- conc_gel_loaded * A * hG / 5
-    gel_slab2(0) <- conc_gel_loaded * A * hG / 5
-    gel_slab3(0) <- conc_gel_loaded * A * hG / 5
-    gel_slab4(0) <- conc_gel_loaded * A * hG / 5
-    gel_slab5(0) <- conc_gel_loaded * A * hG / 5
+    gel_slab1(0) <- conc_gel_loaded * sa_mucosa * hG / 5
+    gel_slab2(0) <- conc_gel_loaded * sa_mucosa * hG / 5
+    gel_slab3(0) <- conc_gel_loaded * sa_mucosa * hG / 5
+    gel_slab4(0) <- conc_gel_loaded * sa_mucosa * hG / 5
+    gel_slab5(0) <- conc_gel_loaded * sa_mucosa * hG / 5
   })
 }

@@ -221,7 +221,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Virus-driven increase in bacterial carrying capacity phi ((TCID50/mL)^-1)") # Table 1: phi = 1.2e-8
     lpsi <- fixed(log(0.87))
     label("Maximal virus-driven decrease in phagocytosis rate psi (unitless)") # Table 1: psi = 0.87
-    la <- fixed(log(1.2e-3))
+    lfeedback_bacteria_virus <- fixed(log(1.2e-3))
     label("Positive bacterial feedback on viral replication a ((CFU/mL)^-0.5)") # Table 1: a = 1.2e-3 (unit CFU mL^-z, z = 0.5)
     lm <- fixed(log(27))
     label("Bacterial logistic growth rate m (1/day)") # Table 1: m = 27
@@ -266,7 +266,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     mu <- exp(lmu)
     phi <- exp(lphi)
     psi <- exp(lpsi)
-    a <- exp(la)
+    feedback_bacteria_virus <- exp(lfeedback_bacteria_virus)
     m <- exp(lm)
     kb <- exp(lkb)
     kpv <- exp(lkpv)
@@ -290,7 +290,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
 
     # Total free virus; bacterial feedback on viral replication (1 + a*B^z).
     vtot <- virus + virus_resistant
-    repl_feedback <- 1 + a * bacteria^z
+    repl_feedback <- 1 + feedback_bacteria_virus * bacteria^z
 
     # ------------------------------------------------------------------
     # IAV-Sp coinfection dynamics (Equations 5-12). U = target,

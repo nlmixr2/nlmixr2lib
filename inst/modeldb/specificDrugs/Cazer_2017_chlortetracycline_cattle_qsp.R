@@ -220,8 +220,8 @@ Cazer_2017_chlortetracycline_cattle_qsp <- function() {
     fbile_max        <- fixed(0.64)   ; label("Upper bound of plasma CTC fraction eliminated via bile (fraction)")          # Table 2A, Eb ~ Uniform(0.39, 0.64)
     fads_li_min      <- fixed(0.69)   ; label("Lower bound of CTC fraction adsorbed to large-intestine digesta (fraction)") # Table 2A, eta ~ Uniform(0.69, 0.89); MATLAB eta_li
     fads_li_max      <- fixed(0.89)   ; label("Upper bound of CTC fraction adsorbed to large-intestine digesta (fraction)") # Table 2A, eta ~ Uniform(0.69, 0.89); MATLAB eta_li
-    vli_min          <- fixed(6)      ; label("Lower bound of large-intestine contents volume (L)")                         # Table 2A, Vli ~ Uniform(6, 22) L (Volkova et al. 2017)
-    vli_max          <- fixed(22)     ; label("Upper bound of large-intestine contents volume (L)")                         # Table 2A, Vli ~ Uniform(6, 22) L (Volkova et al. 2017)
+    v_large_intestine_min          <- fixed(6)      ; label("Lower bound of large-intestine contents volume (L)")                         # Table 2A, Vli ~ Uniform(6, 22) L (Volkova et al. 2017)
+    v_large_intestine_max          <- fixed(22)     ; label("Upper bound of large-intestine contents volume (L)")                         # Table 2A, Vli ~ Uniform(6, 22) L (Volkova et al. 2017)
 
     # ------------------------------------------------------------------
     # E. coli population dynamics distribution hyperparameters (Table 2B)
@@ -338,7 +338,7 @@ Cazer_2017_chlortetracycline_cattle_qsp <- function() {
     fbile        <- fbile_min + (fbile_max - fbile_min) * u_fbile
     furine       <- 1 - fbile
     fads_li      <- fads_li_min + (fads_li_max - fads_li_min) * u_fads_li
-    vli          <- vli_min + (vli_max - vli_min) * u_vli
+    vli          <- v_large_intestine_min + (v_large_intestine_max - v_large_intestine_min) * u_vli
 
     # ==================================================================
     # 2. Individual E. coli population parameters (Table 2B)

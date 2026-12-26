@@ -194,7 +194,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     lvegfHostBl <- fixed(log(80)); label("Host (healthy-volunteer) baseline VEGF VEGF_HOST_BL (pg/mL)") # Methods: baseline VEGF in healthy subjects = 80 pg/ml (fixed)
     lvegfTotalBl <- log(270); label("Baseline total plasma VEGF VEGF_TOTAL_BL (pg/mL)") # Clinical code default 270 pg/ml (mRCC); scenario input (SD 290, PD 270, etc.)
     lwtBl <- fixed(log(1)); label("Baseline (normalized) tumour volume WT_BL (unitless)") # Clinical code: WT_BL = 1 (normalized)
-    kg <- 0; label("First-order tumour growth rate Kg (1/day)") # Methods: SD Kg=0, PR Kg=-0.012, PD Kg=0.006 1/day; scenario input
+    kge <- 0; label("First-order tumour growth rate Kg (1/day)") # Methods: SD Kg=0, PR Kg=-0.012, PD Kg=0.006 1/day; scenario input
   })
 
   model({
@@ -270,7 +270,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     fb <- (ang0 - ang) / ang0
 
     # Simple first-order clinical tumour growth (Eq. 26).
-    d/dt(tumor) <- kg * tumor
+    d/dt(tumor) <- kge * tumor
     tumor(0) <- wtBl
 
     # Host and tumour VEGF production (Eq. 8, 13, 23-25).

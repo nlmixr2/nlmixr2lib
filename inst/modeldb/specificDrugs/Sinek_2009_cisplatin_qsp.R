@@ -90,7 +90,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     label("Drug-DNA repair rate k3 (1/min)")
     vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
-    A <- fixed(7.75) # Table 1 'Phenomenological PD parameter' A Cis = 7.75 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
+    hill_scale <- fixed(7.75) # Table 1 'Phenomenological PD parameter' A Cis = 7.75 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
     label("Hill PD scale parameter A (unitless)")
     m <- fixed(1.58) # Table 1 'Phenomenological PD parameter' m Cis = 1.58 (Eq. 4 Hill exponent)
     label("Hill PD exponent m (unitless)")
@@ -132,6 +132,6 @@ Sinek_2009_cisplatin_qsp <- function() {
     # fraction. Printed as E = N / (1 + A^-1 * x^-m); rewritten algebraically
     # as A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). Cisplatin has no nutrient effect (p = 0, Table 1), so N = 1.
-    E <- A * auc_dnabound^m / (1 + A * auc_dnabound^m)
+    E <- hill_scale * auc_dnabound^m / (1 + hill_scale * auc_dnabound^m)
   })
 }
