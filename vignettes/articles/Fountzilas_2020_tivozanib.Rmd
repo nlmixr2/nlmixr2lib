@@ -1,0 +1,478 @@
+---
+title: "Tivozanib (Fountzilas 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tivozanib (Fountzilas 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fountzilas_2020_tivozanib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fountzilas_2020_tivozanib"))$description`
+* Article: <https://doi.org/10.1038/s41416-020-0737-6> (open access; PMC7109127)
+
+The population PK model is reported in the "PK and PD analyses" Methods
+section and the "Pharmacokinetics" Results section; the parameter estimates are
+in Supplementary Table 3, the empirical Bayes individual parameters in
+Supplementary Table 4, and the individual model-predicted exposures in
+Supplementary Table 5.
+
+# Population
+
+Fountzilas et al. ran a multicentre phase 1b/2 trial (NCT01835223) of oral
+tivozanib, a VEGFR-1/2/3 inhibitor, in adults with advanced inoperable
+hepatocellular carcinoma (Child-Pugh A, ECOG 0-2, no prior systemic therapy).
+Tivozanib was given once daily for 21 days followed by 7 days off (28-day
+cycles), starting at 1 mg (DL1); two patients started at 1.5 mg (DL2), both had
+dose-limiting toxicity and continued at 1 mg, which became the recommended
+phase 2 dose. All 27 treated patients contributed to the PK analysis, with
+plasma sampled pre-dose and 2 and 4 h post-dose on cycle 1 days 1 and 15.
+Table 1 describes the 19-patient efficacy population: median age 67.5 years
+(range 23.3-81.8), all male, median baseline albumin 4.0 g/dL and bilirubin
+0.9 mg/dL. Body weight and race were not reported, and no covariates were
+tested in the PK model.
+
+The same information is available programmatically via
+`readModelDb("Fountzilas_2020_tivozanib")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption and elimination | n/a | Methods "PK and PD analyses"; Results "Pharmacokinetics" |
+| `lka` (ka) | log(0.239) 1/h | Supplementary Table 3 (row labelled 'ka/F') |
+| `lcl` (CL/F) | log(0.803) L/h | Supplementary Table 3 |
+| `lvc` (V/F) | log(105) L | Supplementary Table 3 |
+| `etalka` | 0.2857 = log(1 + 0.575^2) | Supplementary Table 3, IIV ka 57.5 %CV |
+| `etalcl` | 0.1653 = log(1 + 0.424^2) | Supplementary Table 3, IIV CL/F 42.4 %CV |
+| `etalvc` | 0.1904 = log(1 + 0.458^2) | Supplementary Table 3, IIV V/F 45.8 %CV |
+| `propSd` | 0.3038 = sqrt(0.0923) | Supplementary Table 3, proportional residual variability 0.0923 (see Assumptions) |
+| `d/dt(depot) = -ka * depot` | n/a | Methods "PK and PD analyses" (first-order absorption) |
+| `d/dt(central) = ka * depot - CL/V * central` | n/a | Methods "PK and PD analyses" (one disposition compartment) |
+| `Cc = 1000 * central / V` (ng/mL) | n/a | Unit conversion: mg dose / L volume to the ng/mL of the assay |
+| `Cc ~ prop(propSd)` | n/a | Results "Pharmacokinetics" ("A proportional error model best characterised the residual unexplained variability") |
+
+# Reproducing the individual model predictions
+
+Supplementary Table 4 lists every patient's empirical Bayes estimates of CL/F,
+V/F and ka, and Supplementary Table 5 the exposures the authors derived from
+each individual's model-predicted profile. Solving the packaged model with each
+patient's parameters (by setting the patient's random effects to
+`log(individual / typical)`) and a 1 mg once-daily dose is a deterministic check
+of the structure, the units and the parameterisation.
+
+```{r supp-tables}
+supp4 <- tibble::tribble(
+  ~sid,       ~cl,  ~v,  ~ka,
+  "010101RP", 0.81, 114, 0.181,
+  "010202RP", 0.80, 159, 0.127,
+  "010304RP", 1.00,  83, 0.342,
+  "010203RP", 1.59,  78, 0.267,
+  "020105RP", 0.80,  87, 0.294,
+  "020206RP", 0.56,  67, 0.268,
+  "020107RP", 0.28,  49, 0.285,
+  "010410RP", 0.48,  71, 0.347,
+  "010511RP", 0.80, 159, 0.137,
+  "010612RP", 0.75, 123, 0.223,
+  "01P213RP", 0.81, 150, 0.164,
+  "01P214RP", 1.04, 100, 0.256,
+  "01P215RP", 0.81,  70, 0.374,
+  "01P216RP", 1.39,  90, 0.264,
+  "01P217RP", 1.37,  95, 0.284,
+  "01P218RP", 0.62, 107, 0.180,
+  "01P219RP", 0.84, 124, 0.177,
+  "01P220RP", 0.99,  96, 0.256,
+  "01P221RP", 1.22, 113, 0.272,
+  "01P222RP", 1.12, 154, 0.160,
+  "01P223RP", 0.99, 108, 0.287,
+  "01P224RP", 0.67,  90, 0.223,
+  "2291CC01", 0.81, 206, 0.097,
+  "2291UH02", 0.72, 198, 0.086,
+  "2291UH03", 0.82, 190, 0.105,
+  "01P225RP", 1.07,  90, 0.347,
+  "01P226RP", 0.95,  93, 0.278
+)
+
+# Supplementary Table 5, 'Model Prediction' columns (NA = no day-15 profile).
+supp5 <- tibble::tribble(
+  ~sid,       ~cmax1, ~tmax1, ~auc4_1, ~auc24_1, ~cmax15, ~tmax15,
+  "010101RP",  7.66, 18.65, 10.0, 150.8,  48.48,  8.53,
+  "010202RP",  5.48, 23.97,  5.4,  98.6,     NA,    NA,
+  "010304RP", 10.68, 10.15, 21.6, 222.6,  44.11,  5.97,
+  "010203RP", 10.37, 10.45, 19.2, 211.2,  29.49,  6.52,
+  "020105RP", 10.28, 12.17, 18.8, 214.4,     NA,    NA,
+  "020206RP", 13.30, 13.33, 22.6, 271.4,  73.71,  6.97,
+  "020107RP", 18.93, 14.05, 32.8, 395.1, 134.40,  7.17,
+  "010410RP", 12.95, 11.63, 25.3, 274.4,  82.90,  6.27,
+  "010511RP",  5.55, 23.95,  5.8, 101.5,     NA,    NA,
+  "010612RP",  7.36, 16.63, 10.8, 148.3,  50.43,  8.00,
+  "01P213RP",  5.93, 21.53,  7.0, 113.5,     NA,    NA,
+  "01P214RP",  8.73, 13.03, 14.6, 179.3,  41.44,  6.97,
+  "01P215RP", 12.73,  9.63, 26.7, 267.7,  48.61, 17.93,
+  "01P216RP",  9.34, 11.43, 16.6, 192.5,  32.60,  6.68,
+  "01P217RP",  8.99, 11.03, 16.5, 185.8,  32.48,  6.52,
+  "01P218RP",  8.36, 19.63, 10.6, 163.3,  60.01,  8.80,
+  "01P219RP",  7.06, 19.20,  9.0, 138.7,  46.41,  8.67,
+  "01P220RP",  9.11, 13.07, 15.5, 188.3,  43.28,  7.00,
+  "01P221RP",  7.74, 12.33, 13.5, 160.5,  34.79,  6.83,
+  "01P222RP",  5.60, 20.18,  6.7, 107.0,  35.12,  8.88,
+  "01P223RP",  8.27, 12.43, 14.7, 172.4,  42.35,  6.75,
+  "01P224RP",  9.87, 15.78, 14.8, 199.9,  59.89,  7.73,
+  "2291CC01",  4.08, 22.75,  3.3,  63.8,     NA,    NA,
+  "2291UH02",  3.99, 20.33,  3.1,  52.8,  42.23, 13.92,
+  "2291UH03",  4.50, 23.92,  3.9,  76.6,  40.34, 11.98,
+  "01P225RP",  9.84, 10.10, 20.0, 206.0,  40.91,  5.98,
+  "01P226RP",  9.50, 12.30, 16.9, 194.9,     NA,    NA
+)
+```
+
+```{r individual-solve}
+mod <- readModelDb("Fountzilas_2020_tivozanib")
+ui <- rxode2::rxode(mod)
+theta <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+ind <- supp4 |>
+  mutate(
+    id = row_number(),
+    etalcl = log(cl / exp(theta[["lcl"]])),
+    etalvc = log(v / exp(theta[["lvc"]])),
+    etalka = log(ka / exp(theta[["lka"]]))
+  )
+
+# For two patients the authors' day-1 prediction window ends before 24 h:
+# their Supplementary Table 5 day-1 tmax (20.33 h and 22.75 h) is the end of
+# the window, and Cmax and AUC0-24 equal the packaged model's concentration and
+# AUC at that time. The window evidently closed at the patient's next dose.
+ind <- ind |>
+  mutate(end1 = case_when(sid == "2291UH02" ~ 20.33, sid == "2291CC01" ~ 22.75, TRUE ~ 24))
+
+# Fine grid over the day-1 (0-24 h) and day-15 (336-360 h) dosing intervals;
+# 1 mg once daily on days 1-15.
+obs_times <- sort(unique(c(seq(0, 24, by = 0.05), 20.33, 22.75, seq(336, 360, by = 0.05))))
+ev_ind <- bind_rows(
+  ind |>
+    select(id, etalcl, etalvc, etalka) |>
+    tidyr::crossing(time = seq(0, 336, by = 24)) |>
+    mutate(evid = 1L, amt = 1, cmt = "depot"),
+  ind |>
+    select(id, etalcl, etalvc, etalka) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_ind <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_ind,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+ind_exp <- sim_ind |>
+  left_join(ind |> select(id, end1), by = "id") |>
+  mutate(day = ifelse(time <= 24, 1L, 15L), tad = time - ifelse(day == 1L, 0, 336)) |>
+  filter(day == 15L | tad <= end1) |>
+  group_by(id, day) |>
+  summarise(
+    cmax = max(Cc),
+    tmax = tad[which.max(Cc)],
+    auc4 = trap(tad[tad <= 4], Cc[tad <= 4]),
+    auc24 = trap(tad, Cc),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = day, values_from = c(cmax, tmax, auc4, auc24), names_sep = "") |>
+  left_join(ind |> select(id, sid), by = "id")
+
+cmp_ind <- supp5 |>
+  left_join(ind_exp, by = "sid", suffix = c("_pub", "_sim"))
+
+pct <- function(sim, pub) 100 * (sim - pub) / pub
+ind_diff <- cmp_ind |>
+  transmute(
+    sid,
+    `Cmax day 1` = pct(cmax1_sim, cmax1_pub),
+    `tmax day 1` = pct(tmax1_sim, tmax1_pub),
+    `AUC0-4 day 1` = pct(auc41, auc4_1),
+    `AUC0-24 day 1` = pct(auc241, auc24_1),
+    `Cmax day 15` = pct(cmax15_sim, cmax15_pub),
+    `tmax day 15` = pct(tmax15_sim, tmax15_pub)
+  )
+
+ind_diff |>
+  tidyr::pivot_longer(-sid, names_to = "Quantity", values_to = "pct_diff") |>
+  filter(!is.na(pct_diff)) |>
+  group_by(Quantity) |>
+  summarise(
+    n = n(),
+    `Median % diff` = median(pct_diff),
+    `Median |% diff|` = median(abs(pct_diff)),
+    `Max |% diff|` = max(abs(pct_diff)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "Packaged model with the Supplementary Table 4 individual parameters vs. the Supplementary Table 5 model predictions (all 27 patients on day 1; 21 with a day-15 profile).")
+```
+
+The individual parameters are printed to two or three significant figures, so
+a difference of a few percent is rounding. The outliers all belong to patient
+01P215RP on day 15, whose row in Supplementary Table 5 is internally
+inconsistent: a tmax of 17.93 h where every patient with a similar ka has 6-7 h
+(the packaged model gives
+`r round(cmp_ind$tmax15_sim[cmp_ind$sid == "01P215RP"], 2)` h), and an AUC0-4
+(1374.9 h*ng/mL) nearly equal to its AUC0-24 (1537.1 h*ng/mL). The patient's
+day-15 dosing evidently differed from once-daily 1 mg in a way the paper does
+not record, so the day-15 values of this patient are excluded from the check
+below.
+
+```{r individual-gate}
+gate <- ind_diff |>
+  mutate(across(c(`Cmax day 15`, `tmax day 15`), \(x) ifelse(sid == "01P215RP", NA, x))) |>
+  tidyr::pivot_longer(-sid, names_to = "Quantity", values_to = "pct_diff") |>
+  filter(!is.na(pct_diff))
+# Deterministic solve against the authors' own predictions: the only
+# difference is the rounding of the printed individual parameters (largest
+# relative rounding: CL/F = 0.28 L/h, +/-1.8%).
+stopifnot(
+  abs(median(gate$pct_diff)) < 1,
+  quantile(abs(gate$pct_diff), 0.9) < 2,
+  max(abs(gate$pct_diff)) < 4
+)
+```
+
+```{r individual-means}
+# Table 3 'Model prediction' rows are the means (SD) of these individual
+# predictions; compare the means of the re-derived values.
+d15 <- !is.na(cmp_ind$cmax15_pub)
+table3_ind <- tibble::tribble(
+  ~Quantity, ~Published, ~Reproduced,
+  "Day 1 AUC0-4 (h*ng/mL)", 14.28, mean(cmp_ind$auc41),
+  "Day 1 AUC0-24 (h*ng/mL)", 175.98, mean(cmp_ind$auc241),
+  "Day 1 Cmax (ng/mL)", 8.75, mean(cmp_ind$cmax1_sim),
+  "Day 1 tmax, median (h)", 13.33, median(cmp_ind$tmax1_sim),
+  "Day 15 AUC0-4 (h*ng/mL)", 190.06, mean(cmp_ind$auc415[d15]),
+  "Day 15 AUC0-24 (h*ng/mL)", 1104.89, mean(cmp_ind$auc2415[d15]),
+  "Day 15 Cmax (ng/mL)", 50.67, mean(cmp_ind$cmax15_sim[d15]),
+  "Day 15 tmax, median (h)", 7.00, median(cmp_ind$tmax15_sim[d15])
+) |>
+  mutate(`% diff` = pct(Reproduced, Published))
+knitr::kable(table3_ind, digits = 2, caption = "Table 3 'Model prediction' means vs. the means of the individual predictions re-derived with the packaged model (day 15: the 21 patients with a day-15 profile).")
+stopifnot(all(abs(table3_ind$`% diff`) < 7))
+```
+
+The day-15 AUC0-24 mean is 6% above Table 3. The re-derived values assume
+uninterrupted 1 mg dosing on days 1-15; a dose interruption or the 1.5 mg
+starting dose of the two DL2 patients would move the day-15 accumulation but is
+not recorded per patient in the paper.
+
+# Virtual cohort
+
+The paper published no concentration-time figure, so the stochastic check is
+against the Table 3 exposure summary. The cohort is 200 virtual patients on the
+recommended regimen: 1 mg once daily on days 1-21 of a 28-day cycle. No
+covariates enter the model, so the cohort needs only IDs.
+
+```{r cohort}
+n_sub <- 200L
+dose_times <- seq(0, 20 * 24, by = 24)
+obs_grid <- sort(unique(c(
+  seq(0, 24, by = 0.5), # day 1 interval
+  seq(336, 360, by = 0.5), # day 15 interval
+  seq(24, 28 * 24, by = 4) # rest of cycle 1
+)))
+
+events <- bind_rows(
+  tidyr::crossing(id = seq_len(n_sub), time = dose_times) |>
+    mutate(evid = 1L, amt = 1, cmt = "depot"),
+  tidyr::crossing(id = seq_len(n_sub), time = obs_grid) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  mutate(treatment = "1 mg QD 21/7") |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20200210)
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment", returnType = "data.frame")
+if (is.null(sim$id)) sim$id <- 1L
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events |> filter(id == 1L),
+  returnType = "data.frame"
+)
+```
+
+```{r profile, fig.cap = "Simulated tivozanib plasma concentrations over cycle 1 (1 mg once daily, 21 days on / 7 days off): median and 5th-95th percentile of individual predictions (200 virtual patients) with the typical-value profile (dashed). The paper shows no PK figure; the points are the Table 3 observed mean Cmax on days 1 and 15 at the observed median tmax."}
+obs_pts <- tibble::tibble(time = c(4.067, 336 + 2.05), Cc = c(6.54, 58.67))
+sim |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(data = sim_typ, aes(time / 24, Cc), linetype = 2) +
+  geom_point(data = obs_pts, aes(time / 24, Cc), colour = "firebrick", size = 2) +
+  labs(x = "Time (day)", y = "Tivozanib Cc (ng/mL)")
+```
+
+# PKNCA validation
+
+PKNCA computes Cmax, tmax, AUC0-4 and AUC0-24 on the day-1 (0-24 h) and day-15
+(336-360 h) intervals from the individual predictions (`Cc`, without
+residual error), matching how the paper derived its model-predicted exposures.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = c(0, 0, 336, 336),
+  end = c(4, 24, 340, 360),
+  auclast = TRUE,
+  cmax = c(FALSE, TRUE, FALSE, TRUE),
+  tmax = c(FALSE, TRUE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "tmax")) |>
+  mutate(
+    day = ifelse(start == 0, "Day 1", "Day 15"),
+    PPTESTCD = case_when(
+      PPTESTCD == "auclast" & end - start == 4 ~ "auc0_4",
+      PPTESTCD == "auclast" ~ "auc0_24",
+      TRUE ~ PPTESTCD
+    )
+  )
+```
+
+## Comparison against published NCA
+
+Table 3 reports means (tmax: median) of the authors' individual model
+predictions. The simulated summaries below use the same statistics.
+
+```{r nca_compare}
+sim_summary <- nca_ind |>
+  group_by(day, PPTESTCD) |>
+  summarise(
+    PPORRES = if (first(PPTESTCD) == "tmax") median(PPORRES) else mean(PPORRES),
+    .groups = "drop"
+  )
+
+published <- tibble::tribble(
+  ~day,     ~auc0_4, ~auc0_24, ~cmax, ~tmax,
+  "Day 1",   14.28,   175.98,  8.75, 13.33,
+  "Day 15", 190.06,  1104.89, 50.67,  7.00
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = published,
+  by = "day",
+  params = c("cmax", "tmax", "auc0_4", "auc0_24"),
+  units = c(cmax = "ng/mL", tmax = "h", auc0_4 = "h*ng/mL", auc0_24 = "h*ng/mL"),
+  tolerance_pct = 20
+)
+cmp[[1]] <- sub("^auc0_24", "AUC0-24", sub("^auc0_4", "AUC0-4", cmp[[1]]))
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (200 virtual patients) vs. Table 3 model-predicted exposures (mean; tmax median).",
+    if (!is.null(attr(cmp, "footnote"))) attr(cmp, "footnote") else ""
+  )
+)
+
+sim_means <- sim_summary |> filter(PPTESTCD != "tmax")
+pub_long <- published |>
+  select(-tmax) |>
+  tidyr::pivot_longer(-day, names_to = "PPTESTCD", values_to = "ref")
+gate_nca <- left_join(sim_means, pub_long, by = c("day", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+# Means of a 200-subject cohort against means of 27 shrunken empirical Bayes
+# predictions: structural errors (dose, unit, CL) move these by > 50%.
+stopifnot(all(abs(gate_nca$pct_diff) < 30))
+```
+
+The simulated means and medians agree with Table 3 to within a few percent;
+the day-1 tmax differs most, because the simulated median lies near the
+typical-value tmax (about 14.9 h, from ka, CL/F and V/F) while the 27 patients'
+predictions had a median of 13.33 h, and the day-1 profile is flat around its
+peak (0.5 h simulation grid). Table 3 summarises 27 empirical Bayes
+predictions, which shrink toward the typical value, whereas the simulation
+samples the full log-normal IIV, so the simulated spread is wider than the
+Table 3 standard deviations. The observed NCA in Table 3 (day 1 AUC0-4 14.22,
+day 15 AUC0-4 184.33 h*ng/mL) agrees with the model rows, as the paper notes.
+
+# Assumptions and deviations
+
+- **Residual error.** Supplementary Table 3 prints the proportional residual
+  variability as 0.0923 in a column labelled '%CV'. Read literally (0.09%), it
+  would be far below the 3.86% assay precision reported in the Methods. The
+  maintainers read 0.0923 as the NONMEM `$SIGMA` variance, so
+  `propSd = sqrt(0.0923) = 0.304` (30.4% CV). The individual observations in
+  Supplementary Table 5 support this: day-1 observed AUC0-4 differs from the
+  individual model prediction with a relative SD of about 24%, and day-15
+  observed Cmax exceeds the prediction by up to 38% at DL1.
+- **IIV.** The %CV values for the exponential random effects are converted to
+  log-scale variances with omega^2 = log(1 + CV^2). The paper does not say
+  whether its %CV is this exact form or 100 * sqrt(omega^2); the alternative
+  would give variances of 0.180 (CL/F), 0.210 (V/F) and 0.331 (ka). No
+  correlation between random effects was reported, so the IIV is diagonal.
+- **ka label.** Supplementary Table 3 labels the absorption rate constant
+  'ka/F'; bioavailability does not scale a rate constant, so it is packaged as
+  ka (1/h).
+- **Supplementary Table 5 day-15 model AUCs.** The day-15 'Model Prediction'
+  AUC0-4 and AUC0-24 columns of Supplementary Table 5 are inconsistent with
+  Table 3 and with Supplementary Table 4: their means (about 511 and 1720
+  h*ng/mL) are far above Table 3 (190.06 and 1104.89), and for patient 01P215RP
+  the AUC0-4 (1374.9) nearly equals the AUC0-24 (1537.1). The day-15 Cmax and
+  tmax columns are consistent. The comparison above therefore uses Table 3 for
+  the day-15 AUCs and Supplementary Table 5 only for day-15 Cmax and tmax. The
+  day-15 row of patient 01P215RP is excluded from the individual check, as
+  discussed above.
+- **Day-1 prediction window.** For patients 2291UH02 and 2291CC01 the
+  Supplementary Table 5 day-1 model predictions end at 20.33 h and 22.75 h, not
+  24 h (their tmax equals the window end, and their Cmax and AUC0-24 equal the
+  packaged model's concentration and AUC at that time to within 0.3%). The
+  individual check uses those windows for these two patients.
+- **Dosing in the reproduction.** Dose history per patient is not reported;
+  the individual reproduction and the virtual cohort assume uninterrupted 1 mg
+  once daily. The 1.5 mg starting dose of the two DL2 patients and any
+  interruptions or reductions are not modelled.
+- **Population.** The 27-patient PK population's demographics are not
+  reported; the `population` metadata gives the 19-patient efficacy population
+  of Table 1. No covariate model was reported.
+- **Errata.** No correction notice was found for this article on Europe PMC as
+  of 2026-12-26 (two editorial comments in Ann Transl Med, 2020, carry no
+  corrections to the model).

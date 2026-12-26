@@ -10276,6 +10276,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "TisotumabVedotin wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "Tivozanib (Fountzilas 2020)"
+        href: articles/Fountzilas_2020_tivozanib.html
       - text: "Tixagevimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
       - text: "Tixagevimab cilgavimab (Clegg 2024)"
@@ -12418,6 +12420,7 @@ articles:
   - articles/Fouad_2021_diacerein
   - articles/Fouad_2024_cefiderocol
   - articles/Fouad_2025_cefepime_taniborbactam_crrt
+  - articles/Fountzilas_2020_tivozanib
   - articles/Fournier_2018_amoxicillin
   - articles/Frade_2022_benznidazole
   - articles/Francis_2019_rifapentine
