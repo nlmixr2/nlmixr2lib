@@ -2798,6 +2798,8 @@ navbar:
         href: articles/Wiczling_2016_dexmedetomidine.html
       - text: "Dexmedetomidine piglet (Ezzati 2014)"
         href: articles/Ezzati_2014_dexmedetomidine_piglet.html
+      - text: "Dexmedetomidine sufentanil (Su 2022)"
+        href: articles/Su_2022_dexmedetomidine_sufentanil.html
       - text: "Dextroamphetamine (Castelli 2022)"
         href: articles/Castelli_2022_dextroamphetamine.html
       - text: "Dextromethorphan (Rezaee 2025)"
@@ -14412,6 +14414,7 @@ articles:
   - articles/Struemper_2025_tumorsize_OS_nsclc
   - articles/Sturm_2017_sembragiline
   - articles/Su_2016_dexmedetomidine
+  - articles/Su_2022_dexmedetomidine_sufentanil
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
   - articles/Subrtova_2026_daptomycin

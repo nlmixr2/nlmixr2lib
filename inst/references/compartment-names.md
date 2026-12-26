@@ -3405,6 +3405,12 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Shin_2014_sevoflurane.R`.
 
+### prob_no_response (**canonical probability of no haemodynamic response to a noxious stimulus**)
+- **Type:** compartment
+- **Role:** Probability output of a landmark logit response-surface model for whether a patient has NO haemodynamic response (change in MAP and HR within 15% of pre-stimulation values at every post-stimulus time point) to endotracheal intubation. Not a concentration: it is a unitless probability in [0, 1] driven by the two administered drug doses, so `Cc` would falsify `units$concentration`. The event is the GOOD outcome (response successfully attenuated); `1 - prob_no_response` is the probability of a haemodynamic response.
+- **Source aliases:** none.
+- **Example models:** `Su_2022_dexmedetomidine_sufentanil.R`.
+
 ### prob_acr20 (**canonical longitudinal ACR20 responder probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 20% improvement criteria (ACR20) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.

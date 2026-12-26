@@ -1,0 +1,355 @@
+---
+title: "Dexmedetomidine + sufentanil response surface for intubation (Su 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine + sufentanil response surface for intubation (Su 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Su P, Zhang Y, Yu Z, Yan L, Gao Z, Yin Y, Guo X. A Response
+  Surface Analysis of the Combination of Dexmedetomidine and Sufentanil for
+  Attenuating the Haemodynamic Response to Endotracheal Intubation. *Dose
+  Response*. 2022;20(2):15593258221092367. doi:10.1177/15593258221092367.
+  PMCID: PMC9005746.
+* Article: <https://doi.org/10.1177/15593258221092367>
+
+This is a logit response-surface pharmacodynamic model for the probability of
+**no haemodynamic response** to endotracheal intubation as a function of the
+intravenous doses of two drugs given during propofol anaesthesia induction:
+sufentanil (`DOSE_SUFENTANIL_UGKG`, ug/kg) and dexmedetomidine
+(`DOSE_DEXMEDETOMIDINE_UGKG`, ug/kg). The model has no pharmacokinetic
+component (no concentration, no ODE, no time dimension) -- the two per-kg doses
+are supplied as data columns, exactly as in the naive-pooled MATLAB fit of Su
+2022. A patient's binary outcome was scored 1 (no response) when the change in
+mean arterial pressure and heart rate stayed within 15% of the pre-stimulation
+value at every post-intubation time point, and 0 otherwise.
+
+The source fitted the three-dimensional surface (Su 2022 Eq. 1)
+
+$$
+P = \frac{1}{1 + e^{\left(\beta_0 - \beta_1 D_{suf} - \beta_2 D_{dex} - \beta_3 D_{suf} D_{dex}\right)}}
+$$
+
+which is algebraically a logistic regression,
+$P = \mathrm{expit}(-\beta_0 + \beta_1 D_{suf} + \beta_2 D_{dex} + \beta_3 D_{suf} D_{dex})$.
+The interaction coefficient `beta3` was tested and found non-significant (the
+objective function fell only from 82.66 to 80.62, below the chi-square 1-df
+0.05 threshold of 3.84), so the final model is **additive** with `beta3` fixed
+at 0 (Su 2022 Results, Table 2).
+
+# Population
+
+* **112 female patients** (ASA physical status I) undergoing scheduled
+  gynaecological surgery at Tongji Hospital, Wuhan, China
+  (ChiCTR1800015273). 120 were enrolled; 8 were excluded for hypotension (3)
+  or bradycardia (5) during induction.
+* Age: mean 32 +/- 7 years (eligibility 18-60 years).
+* Weight: mean 54 +/- 6 kg (within 25% of ideal body weight); height 159 +/- 5 cm.
+* Anaesthesia: dexmedetomidine infused over 15 min and completed 10 min before
+  intubation; propofol target-controlled infusion (target 4 ug/mL) for at
+  least 12 min; sufentanil given 5 min before intubation; rocuronium 0.6 mg/kg.
+* Design: 24 drug pairs of 5 patients each (Su 2022 Table 1), dexmedetomidine
+  0 to 1.1 ug/kg crossed with sufentanil 0.1 to 0.5 ug/kg.
+
+The same metadata is available programmatically:
+
+```{r population-meta}
+mod_fn <- readModelDb("Su_2022_dexmedetomidine_sufentanil")
+str(formals(mod_fn))
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Su_2022_dexmedetomidine_sufentanil.R`. The
+table below collects them in one place for review.
+
+| nlmixr2 parameter | Source value | Source location |
+|---|---|---|
+| `logite0` = -beta0 | -8.57 | Table 2: beta0 = 8.57 (bootstrap CV 21%); logit intercept is -beta0 |
+| `e_dose_sufentanil_logit` = beta1 | 22.86 | Table 2: beta1 = 22.86 (bootstrap CV 22%) |
+| `e_dose_dexmedetomidine_logit` = beta2 | 5.21 | Table 2: beta2 = 5.21 (bootstrap CV 22%) |
+| `e_dose_sufentanil_dexmedetomidine_logit` = beta3 | fixed(0) | Table 2: additive model, beta3 not significant (OFV 82.66 -> 80.62) |
+| `addSd_prob_no_response` (placeholder) | fixed(0.001) | not from source; see "Assumptions and deviations" |
+| Surface equation | `P = 1 / (1 + exp(beta0 - beta1*Dsuf - beta2*Ddex - beta3*Dsuf*Ddex))` | Methods "Response Surface Model", Eq. 1 |
+| ED50 definitions | `ED50suf = beta0/beta1`, `ED50dex = beta0/beta2` | Eq. 2 |
+| Objective function | -2LL over the binary response R = 0/1 | Eq. 3 |
+| Bootstrap CV | `CV = sigma/mu` over 1000 resamples | Eq. 4 |
+| ED50suf, ED50dex | 0.37, 1.64 ug/kg | Table 2 |
+| ED50suf / ED95suf vs dexmedetomidine dose | Table 3 | Table 3 |
+
+# Mechanistic structure
+
+At the typical value the probability of no haemodynamic response at doses
+`DOSE_SUFENTANIL_UGKG = Dsuf` and `DOSE_DEXMEDETOMIDINE_UGKG = Ddex` is
+
+$$
+P = \mathrm{expit}\!\left(-\beta_0 + \beta_1 D_{suf} + \beta_2 D_{dex}\right),
+\qquad \beta_0 = 8.57,\ \beta_1 = 22.86,\ \beta_2 = 5.21
+$$
+
+(the `beta3` interaction term is zero). Sanity-check limits and anchors:
+
+- `Dsuf = Ddex = 0` -> `P = expit(-8.57) = 0.00019` (essentially certain
+  haemodynamic response with no drug).
+- `ED50suf = beta0/beta1 = 8.57/22.86 = 0.37` ug/kg: at `(Dsuf = 0.37,
+  Ddex = 0)`, `P = 0.5`.
+- `ED50dex = beta0/beta2 = 8.57/5.21 = 1.64` ug/kg: at `(Dsuf = 0,
+  Ddex = 1.64)`, `P = 0.5`.
+- Because the surface is additive and linear on the logit, the 50% and 95%
+  iso-effect contours (isoboles) are straight lines in the dose plane.
+
+The model's own ED50 values, computed from the packaged coefficients, reproduce
+Table 2:
+
+```{r ed50-structure}
+mod <- rxode2::rxode2(mod_fn)
+th <- mod$theta
+beta0 <- -th[["logite0"]]
+beta1 <- th[["e_dose_sufentanil_logit"]]
+beta2 <- th[["e_dose_dexmedetomidine_logit"]]
+
+ed50_structure <- tibble::tibble(
+  quantity = c("ED50suf (Ddex = 0)", "ED50dex (Dsuf = 0)"),
+  model    = c(beta0 / beta1, beta0 / beta2),
+  paper    = c(0.37, 1.64)
+)
+knitr::kable(ed50_structure, digits = 4,
+             caption = "Model-derived ED50 values vs Su 2022 Table 2.")
+
+stopifnot(
+  abs(beta0 / beta1 - 0.37) < 0.005,
+  abs(beta0 / beta2 - 1.64) < 0.005
+)
+```
+
+# Virtual cohort
+
+We evaluate the typical-value surface on a grid of dose pairs covering the
+studied ranges (sufentanil 0 to 0.5 ug/kg, dexmedetomidine 0 to 1.1 ug/kg).
+Time is unused by the model; every record is set to `time = 0`, `evid = 0`.
+
+```{r cohort}
+suf_grid <- seq(0, 0.5, by = 0.02)
+dex_grid <- seq(0, 1.1, by = 0.05)
+
+events <- expand.grid(
+  DOSE_SUFENTANIL_UGKG      = suf_grid,
+  DOSE_DEXMEDETOMIDINE_UGKG = dex_grid
+) |>
+  dplyr::arrange(DOSE_DEXMEDETOMIDINE_UGKG, DOSE_SUFENTANIL_UGKG) |>
+  dplyr::mutate(
+    id   = dplyr::row_number(),
+    time = 0,
+    evid = 0
+  )
+
+nrow(events)
+head(events)
+```
+
+# Simulation (typical-value response surface)
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events)
+
+sim_df <- as.data.frame(sim) |>
+  dplyr::select(
+    DOSE_SUFENTANIL_UGKG, DOSE_DEXMEDETOMIDINE_UGKG, prob_no_response
+  )
+
+head(sim_df)
+```
+
+## Figure 1 -- response surface
+
+```{r figure-1}
+# Replicates Figure 1 of Su 2022: the probability of no haemodynamic response
+# to endotracheal intubation over the dexmedetomidine x sufentanil dose plane.
+ggplot(sim_df, aes(DOSE_DEXMEDETOMIDINE_UGKG, DOSE_SUFENTANIL_UGKG,
+                   fill = prob_no_response)) +
+  geom_raster(interpolate = TRUE) +
+  geom_contour(aes(z = prob_no_response),
+               breaks = c(0.5, 0.95), colour = "white", linewidth = 0.6) +
+  scale_fill_viridis_c(limits = c(0, 1), name = "P(no response)") +
+  labs(
+    x = "Dexmedetomidine dose (ug/kg)",
+    y = "Sufentanil dose (ug/kg)",
+    title = "Figure 1 -- P(no haemodynamic response) surface (typical value)",
+    caption = "Replicates Figure 1 of Su 2022. White contours are the 50% and 95% isoboles."
+  )
+```
+
+## Figure 2 -- 50% and 95% isoboles
+
+Because the final surface is additive (`beta3 = 0`), the iso-effect contours
+are straight lines: for a target probability `P*` with logit `L*`,
+`Dsuf = (beta0 + L* - beta2 * Ddex) / beta1`.
+
+```{r figure-2}
+isobole <- function(p_target) {
+  Lstar <- qlogis(p_target)
+  tibble::tibble(
+    DOSE_DEXMEDETOMIDINE_UGKG = dex_grid,
+    DOSE_SUFENTANIL_UGKG = (beta0 + Lstar - beta2 * dex_grid) / beta1,
+    level = paste0(round(100 * p_target), "% isobole")
+  )
+}
+
+iso_df <- dplyr::bind_rows(isobole(0.5), isobole(0.95)) |>
+  dplyr::filter(DOSE_SUFENTANIL_UGKG >= 0, DOSE_SUFENTANIL_UGKG <= 0.5)
+
+ggplot(iso_df, aes(DOSE_DEXMEDETOMIDINE_UGKG, DOSE_SUFENTANIL_UGKG,
+                   colour = level)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("50% isobole" = "steelblue",
+                                 "95% isobole" = "firebrick")) +
+  coord_cartesian(xlim = c(0, 1.1), ylim = c(0, 0.5)) +
+  labs(
+    x = "Dexmedetomidine dose (ug/kg)",
+    y = "Sufentanil dose (ug/kg)",
+    colour = NULL,
+    title = "Figure 2 -- 50% and 95% isoboles",
+    caption = "Replicates Figure 2 of Su 2022 (additive, linear isoboles)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Numerical check against Table 2 / Table 3
+
+Table 3 of Su 2022 reports, for each dexmedetomidine dose, the sufentanil dose
+that gives a 50% (ED50suf) and 95% (ED95suf) probability of no haemodynamic
+response. Because the additive logit is linear in the doses, the model inverts
+in closed form: for a target probability `P*`,
+`Dsuf = (beta0 + logit(P*) - beta2 * Ddex) / beta1`. We compute the model's own
+ED50suf and ED95suf and compare them, **on the dose scale**, to the published
+table.
+
+```{r table-3-check}
+table3 <- tibble::tribble(
+  ~DOSE_DEXMEDETOMIDINE_UGKG, ~ed50suf_paper, ~ed95suf_paper,
+  0.0, 0.37, 0.50,
+  0.1, 0.35, 0.48,
+  0.2, 0.33, 0.46,
+  0.3, 0.30, 0.44,
+  0.4, 0.28, 0.41,
+  0.5, 0.26, 0.39,
+  0.6, 0.24, 0.37,
+  0.7, 0.22, 0.34,
+  0.8, 0.19, 0.32,
+  0.9, 0.17, 0.30,
+  1.0, 0.15, 0.28
+)
+
+model_ed_suf <- function(dex, p_target) {
+  (beta0 + qlogis(p_target) - beta2 * dex) / beta1
+}
+
+table3_chk <- table3 |>
+  dplyr::mutate(
+    ed50suf_model = model_ed_suf(DOSE_DEXMEDETOMIDINE_UGKG, 0.50),
+    ed95suf_model = model_ed_suf(DOSE_DEXMEDETOMIDINE_UGKG, 0.95),
+    diff50 = ed50suf_model - ed50suf_paper,
+    diff95 = ed95suf_model - ed95suf_paper
+  )
+
+knitr::kable(table3_chk, digits = 4,
+             caption = "Model ED50suf / ED95suf vs Su 2022 Table 3 (ug/kg).")
+```
+
+Both the published effective doses and the model coefficients are rounded to
+two decimals, so the model reproduces Table 3 to within about 0.01 ug/kg across
+all eleven dexmedetomidine doses. These are deterministic closed-form
+evaluations, so a tight bound is appropriate:
+
+```{r table-3-assert}
+stopifnot(
+  max(abs(table3_chk$diff50)) < 0.01,
+  max(abs(table3_chk$diff95)) < 0.01
+)
+```
+
+# Comparison against published anchors
+
+Su 2022 does not report an NCA / PKNCA-style table: there is no concentration
+and no continuous PK quantity, only the binary per-patient response. The
+figure-replication and the Table 2 / Table 3 numerical checks above are the
+validation anchors the source supports. The reported bootstrap coefficients of
+variation (Table 2) are parameter uncertainties, not between-subject
+variability, and are reproduced here for reference:
+
+```{r bootstrap-anchors}
+bootstrap <- tibble::tibble(
+  parameter = c("beta0", "beta1 (sufentanil)", "beta2 (dexmedetomidine)"),
+  estimate  = c(8.57, 22.86, 5.21),
+  bootstrap_cv_pct = c(21, 22, 22)
+)
+knitr::kable(bootstrap, digits = 2,
+             caption = "Su 2022 Table 2 point estimates and bootstrap CV% (1000 resamples).")
+```
+
+# Assumptions and deviations
+
+- **Likelihood simplification.** Su 2022's source likelihood is Bernoulli over
+  the binary per-patient response, fit by minimising -2LL (Eq. 3). rxode2 /
+  nlmixr2 do not natively express a Bernoulli observation for a probability
+  output within the `ini()` / `model()` syntax, so the packaged model declares
+  the observation as `prob_no_response ~ add(addSd_prob_no_response)` with a
+  small fixed placeholder additive residual (0.001). This preserves the
+  typical-value surface that drives the figures and the Table 2 / Table 3
+  checks, but the Bernoulli residual structure is dropped. The same pattern is
+  used by `inst/modeldb/specificDrugs/AlHuniti_2017_naloxegol.R` and
+  `inst/modeldb/specificDrugs/Shin_2014_sevoflurane.R`. A downstream user
+  fitting against binary data can swap the residual line for the appropriate
+  Bernoulli expression once supported; the structural coefficients are
+  unaffected.
+- **No between-subject variability.** The source is a naive-pooled fit (Su
+  2022 Statistical Analysis: "data were combined to build a three-dimensional
+  response surface using a naive-pooled technique"), so there is no IIV and the
+  model carries no `eta`. The CV% beside each Table 2 estimate is the bootstrap
+  coefficient of variation of the parameter (Eq. 4), i.e. parameter
+  uncertainty, and is not encoded as variability.
+- **Additive interaction (`beta3 = 0`).** The interaction term is retained in
+  `model()` as `e_dose_sufentanil_dexmedetomidine_logit` but fixed at 0, which
+  is the paper's final-model finding. This makes the additive conclusion
+  visible in the model file; the term contributes nothing while fixed.
+- **No PK component.** This is a static dose-response model: each record is one
+  drug pair plus one binary outcome. The packaged model has no ODE state, no
+  dosing event, and no time evolution; `time` in any event table may be set to
+  0 (it does not matter). The two per-kg doses are supplied via the
+  `DOSE_SUFENTANIL_UGKG` and `DOSE_DEXMEDETOMIDINE_UGKG` covariate columns, new
+  members of the auto-approved `DOSE_<DRUG>_<UNITS>` family registered in
+  `inst/references/covariate-columns.md` alongside this model.
+- **`prob_no_response` observation name (vs `Cc` convention).** The naming
+  conventions reserve `Cc` for concentration outputs; this is a unitless
+  probability, so `prob_no_response` is used (registered in
+  `inst/references/compartment-names.md`). `checkModelConventions()` accepts the
+  shape-validated `prob_<endpoint>` family.
+- **Transposed main-text dose labels.** Su 2022's sentence defining the symbols
+  reads "Dsuf and Ddex are the doses of dexmedetomidine and sufentanil,
+  respectively", which transposes the two labels. The ED50 definitions
+  `ED50suf = beta0/beta1` and `ED50dex = beta0/beta2` (Eq. 2) and the numeric
+  ED50 values (0.37 and 1.64 ug/kg) unambiguously fix `Dsuf` as the sufentanil
+  dose (coefficient `beta1`) and `Ddex` as the dexmedetomidine dose
+  (coefficient `beta2`); the model follows the equations.
+- **No supplements or errata.** Su 2022 reports all coefficients, ED50 / ED95
+  values and the governing equations in the main text (Tables 2-3, Eqs. 1-4);
+  no separate supplement was referenced, and no errata or corrigenda were
+  located by a 2026-12 search of the Dose-Response article landing page and
+  PubMed.
+```
