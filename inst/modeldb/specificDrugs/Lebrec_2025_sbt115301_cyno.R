@@ -19,6 +19,7 @@ Lebrec_2025_sbt115301_cyno <- function() {
   )
   vignette <- "Lebrec_2025_sbt115301"
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # States hold absolute drug amounts in ug for a 2.5-kg reference cynomolgus
   # monkey (Supplement Table S5 volumes in mL; ug / mL = ug/mL).

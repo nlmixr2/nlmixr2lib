@@ -30,6 +30,7 @@ Elbadawy_2015_sulfamonomethoxine_goat <- function() {
   # central/vc is then mg/L = ug/mL, the unit of the HPLC-UV assay and of
   # Figure 2.
   units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(

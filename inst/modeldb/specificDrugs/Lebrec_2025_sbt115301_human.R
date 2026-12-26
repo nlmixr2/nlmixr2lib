@@ -20,6 +20,7 @@ Lebrec_2025_sbt115301_human <- function() {
   )
   vignette <- "Lebrec_2025_sbt115301"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # States hold absolute drug amounts in mg for a 75-kg reference adult
   # (volumes in L; mg / L = ug/mL).

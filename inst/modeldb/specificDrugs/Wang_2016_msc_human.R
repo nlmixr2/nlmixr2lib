@@ -44,7 +44,7 @@ Wang_2016_msc_human <- function() {
   # The intravenous bolus enters the venous blood pool; declare it explicitly.
   # The paper's alternative intra-hepatic arterial route is a dosing-event
   # change (dose into vp_liver), shown in the vignette, not a structural change.
-  dosing <- "venous"
+  dosing <- c("venous", "vp_liver")
 
   paper_specific_parameters <- c(
     "fart",

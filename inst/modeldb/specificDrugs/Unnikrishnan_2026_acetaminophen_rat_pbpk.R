@@ -35,6 +35,7 @@ Unnikrishnan_2026_acetaminophen_rat_pbpk <- function() {
   )
   vignette <- "Unnikrishnan_2026_httk_brain_adipose"
   units <- list(time = "day", dosing = "umol", concentration = "uM")
+  dosing <- "venous"
 
   # No covariates: a single 0.25 kg reference rat carrying acetaminophen's
   # httk-resolved physicochemical parameters. Body weight is the fixed system
