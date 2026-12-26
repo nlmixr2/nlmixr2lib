@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jang 2021 propofol pediatric University of Michigan Sedation Scale (UMSS) exposure-response model ([doi:10.1186/s12871-021-01446-y](https://doi.org/10.1186/s12871-021-01446-y)) -- children aged 3-6 years undergoing general anesthesia (extends the `prob_umss*` documentation in `compartment-names.md` to include `prob_umss4` and `prob_umss_ge4`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

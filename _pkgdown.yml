@@ -8320,6 +8320,8 @@ navbar:
         href: articles/Chi_2018_propofol.html
       - text: "Propofol (Diepstraten 2013)"
         href: articles/Diepstraten_2013_propofol.html
+      - text: "Propofol (Jang 2021)"
+        href: articles/Jang_2021_propofol.html
       - text: "Propofol (Koo 2012)"
         href: articles/Koo_2012_propofol.html
       - text: "Propofol (Przybylowski 2015)"
@@ -12858,6 +12860,7 @@ articles:
   - articles/Jamsen_2011_dihydroartemisinin
   - articles/Jang_2019_cefprozil
   - articles/Jang_2021_oxcarbazepine
+  - articles/Jang_2021_propofol
   - articles/Jang_2023_zaltoprofen
   - articles/Jang_2025_lacosamide
   - articles/Jansen_2023_itraconazole
