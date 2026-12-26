@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bartelink 2017 translational tuberculosis mouse PK/PD: rifampicin, rifapentine and the bacterial-growth / adaptive-immune sub-model ([doi:10.1111/cts.12472](https://doi.org/10.1111/cts.12472)) -- BALB/c and nude mice infected with *Mycobacterium tuberculosis* H37Rv.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

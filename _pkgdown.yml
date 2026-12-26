@@ -8754,6 +8754,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Rifampicin invivo (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
+      - text: "Rifampicin mouse (Bartelink 2017)"
+        href: articles/Bartelink_2017_tuberculosis.html
       - text: "Rifampicin mouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Rifampicin pbpk (Ramachandran 2023)"
@@ -8772,6 +8774,8 @@ navbar:
         href: articles/Savic_2017_rifapentine.html
       - text: "Rifapentine (Zvada 2010)"
         href: articles/Zvada_2010_rifapentine.html
+      - text: "Rifapentine mouse (Bartelink 2017)"
+        href: articles/Bartelink_2017_tuberculosis.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
       - text: "Rilotumumab (Zhang 2016)"
@@ -10572,6 +10576,8 @@ navbar:
         href: articles/Darwish_2025b_trofinetide.html
       - text: "Trontinemab (Grimm 2023)"
         href: articles/Grimm_2023.html
+      - text: "Tuberculosis mouse (Bartelink 2017)"
+        href: articles/Bartelink_2017_tuberculosis.html
       - text: "Tubocurarine (Sheiner 1979)"
         href: articles/Sheiner_1979_tubocurarine.html
       - text: "Tucatinib (Zhang 2024)"
@@ -11718,6 +11724,7 @@ articles:
   - articles/Baron_2016_empagliflozin
   - articles/Barras_2009_enoxaparin
   - articles/Barrett_2015_nitroprusside
+  - articles/Bartelink_2017_tuberculosis
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
