@@ -618,6 +618,8 @@ navbar:
         href: articles/Cirincione_2018_apixaban.html
       - text: "Apixaban pbpk (Tsuchitani 2026)"
         href: articles/Tsuchitani_2026_apixaban_pbpk.html
+      - text: "Apocynin mouse (Liu 2020)"
+        href: articles/Liu_2020_apocynin.html
       - text: "Apomine (Bonate 2004)"
         href: articles/Bonate_2004_apomine.html
       - text: "Apomorphine (Agbo 2021)"
@@ -13397,6 +13399,7 @@ articles:
   - articles/Liu_2019_cyclosporine
   - articles/Liu_2019_deuterium
   - articles/Liu_2019b_deuterium
+  - articles/Liu_2020_apocynin
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
   - articles/Liu_2022_dabigatran
