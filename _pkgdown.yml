@@ -1798,6 +1798,8 @@ navbar:
         href: articles/Seo_2023_cefepime.html
       - text: "Cefepime (Shoji 2016)"
         href: articles/Shoji_2016_cefepime.html
+      - text: "Cefepime (Suttels 2022)"
+        href: articles/Suttels_2022_cefepime.html
       - text: "Cefepime (Valadez 2025)"
         href: articles/Valadez_2025_cefepime.html
       - text: "Cefepime (Zhao 2020)"
@@ -14438,6 +14440,7 @@ articles:
   - articles/Sunnaker_2026_mitiperstat
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
+  - articles/Suttels_2022_cefepime
   - articles/Suyagh_2011_metronidazole
   - articles/Suyagh_2012_canrenone
   - articles/Suzuki_2020_tofacitinib
