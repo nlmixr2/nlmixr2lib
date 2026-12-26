@@ -4094,6 +4094,30 @@ navbar:
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Florfenicol duck 0825Y1 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0825Y1 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0825Y1 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck pooled liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck pooled liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck pooled lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
       - text: "Florfenicol pkpd index (Lei 2018)"
         href: articles/Lei_2018_florfenicol.html
       - text: "Florfenicol swine pbpk (Chou 2022)"
@@ -14913,6 +14937,7 @@ articles:
   - articles/Xiang_2025_tacrolimus
   - articles/Xiao_2016_ceftolozane_tazobactam
   - articles/Xiao_2018_danofloxacin_rabbit
+  - articles/Xiao_2020_florfenicol_duck
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2019_agomelatine
   - articles/Xie_2019_tofacitinib

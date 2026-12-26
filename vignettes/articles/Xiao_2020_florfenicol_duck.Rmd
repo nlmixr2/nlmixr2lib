@@ -1,0 +1,457 @@
+---
+title: "Florfenicol against Pasteurella multocida in ducks (Xiao 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florfenicol against Pasteurella multocida in ducks (Xiao 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Xiao 2020 fitted the same inhibitory sigmoid Emax relationship (Eq. 1) between
+the florfenicol AUC0-24h/MIC index and the change in *Pasteurella multocida*
+load for three challenge strains, separately in the liver, in the lung and in
+both organs pooled, and once more with the two florfenicol-susceptible strains
+pooled. Table 3 reports the twelve parameter sets side by side; they are
+packaged as twelve model files that share this vignette.
+
+| Model file | Strain(s) | Organ | Source |
+|---|---|---|---|
+| `Xiao_2020_florfenicol_duck_0825Y1_liver`       | 0825Y1           | Liver          | Table 3 |
+| `Xiao_2020_florfenicol_duck_0825Y1_lung`        | 0825Y1           | Lung           | Table 3 |
+| `Xiao_2020_florfenicol_duck_0825Y1_liverlung`   | 0825Y1           | Liver and lung | Table 3 |
+| `Xiao_2020_florfenicol_duck_0901J1_liver`       | 0901J1           | Liver          | Table 3 |
+| `Xiao_2020_florfenicol_duck_0901J1_lung`        | 0901J1           | Lung           | Table 3 |
+| `Xiao_2020_florfenicol_duck_0901J1_liverlung`   | 0901J1           | Liver and lung | Table 3 |
+| `Xiao_2020_florfenicol_duck_pooled_liver`       | 0825Y1 and 0901J1 | Liver         | Table 3 |
+| `Xiao_2020_florfenicol_duck_pooled_lung`        | 0825Y1 and 0901J1 | Lung          | Table 3 |
+| `Xiao_2020_florfenicol_duck_pooled_liverlung`   | 0825Y1 and 0901J1 | Liver and lung | Table 3 |
+| `Xiao_2020_florfenicol_duck_JY160110_liver`     | JY160110         | Liver          | Table 3 |
+| `Xiao_2020_florfenicol_duck_JY160110_lung`      | JY160110         | Lung           | Table 3 |
+| `Xiao_2020_florfenicol_duck_JY160110_liverlung` | JY160110         | Liver and lung | Table 3 |
+
+* Citation: `r rxode2::rxode(readModelDb("Xiao_2020_florfenicol_duck_0825Y1_liver"))$reference`
+* Article: <https://doi.org/10.3389/fmicb.2020.616685> (PMCID: PMC7829356, open access)
+
+None of the models has a PK component. Xiao 2020 analysed serum florfenicol
+non-compartmentally (Table 2) and published no structural PK model, so
+exposure enters through the covariate `AUC_FLOR` (serum AUC0-24h of the
+twice-daily regimen), which each model divides by its `mic` parameter to form
+the AUC0-24h/MIC index.
+
+```{r descriptions, results = "asis"}
+fits <- expand.grid(organ = c("liver", "lung", "liverlung"),
+                    strain = c("0825Y1", "0901J1", "pooled", "JY160110"),
+                    stringsAsFactors = FALSE)[, c("strain", "organ")]
+fits$model <- paste0("Xiao_2020_florfenicol_duck_", fits$strain, "_", fits$organ)
+cat("**`", fits$model[1], "`** -- ",
+    rxode2::rxode(readModelDb(fits$model[1]))$description, "\n\n", sep = "")
+```
+
+# Population
+
+Gaoyou ducks aged 6 weeks and weighing 0.7 +/- 0.1 kg were used at Yangzhou
+University, China. Infection was induced by tracheal instillation of 0.2 mL of
+a ~10^2 CFU/mL suspension of one of three duck isolates; 12 h later the
+burden was 6.0-7.4 log10 CFU in the liver and lung (Table 1).
+
+* **Pharmacokinetics:** 48 infected ducks, a single intragastric dose of 1,
+  15, 30 or 60 mg/kg (n = 12 per dose, equal numbers of males and females),
+  serum sampled at 0-24 h and analysed by HPLC-UV (LoQ 0.05 ug/mL),
+  non-compartmental analysis in WinNonlin 6.1 (Table 2, Figure 2).
+* **Efficacy:** 135 infected ducks, 45 per strain, given 0 (saline), 1, 2, 5,
+  8, 10, 15, 20 or 30 mg/kg orally twice daily for three days (n = 5 per
+  group); one side of the liver and lung cultured after the final dose. These
+  are the animals the twelve models were fitted to.
+* **Susceptibility (Supplementary Table S1):** florfenicol MIC 0.25 ug/mL in
+  broth and 0.5 ug/mL in duck serum for 0825Y1 and 0901J1; 32 ug/mL in both
+  for JY160110. The broth MIC is the index denominator (Gate 2).
+
+```{r population}
+p <- readModelDb("Xiao_2020_florfenicol_duck_0825Y1_liver")()$population
+str(p[c("species", "n_subjects", "age_range", "weight_range", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. The
+table collects them, plus the model equations, in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cc = e0 - imax * aucmic^hill / (ec50^hill + aucmic^hill)` | n/a | Materials and Methods, 'PK and PD Analyses', Eq. 1 |
+| `aucmic = AUC_FLOR / mic` | n/a | Materials and Methods, 'PK and PD Analyses' (AUC0-24h/MIC from the PK and the in vitro MIC) |
+| `e0` (E0) | per fit, Gate 1 table | Table 3, row E0 |
+| `limax` (Emax) | per fit, Gate 1 table | Table 3, row Emax |
+| `lec50` (EC50) | per fit, Gate 1 table | Table 3, row EC50 |
+| `lhill` (N) | per fit, Gate 1 table | Table 3, row Slope (N) |
+| `mic` | 0.25 ug/mL (0825Y1, 0901J1, pooled); 32 ug/mL (JY160110); FIXED | Supplementary Table S1, 'MIC in broth', Florfenicol |
+| `addSd` | 0 (FIXED) | Not reported; Figure 3 gives only R^2 |
+| `AUC_FLOR` | covariate | Results, 'Pharmacokinetics' (AUC0-24h at 2, 5, 8, 10 and 20 mg/kg); Table 2 (AUC0-12h at 1, 15, 30 and 60 mg/kg) |
+
+# Gate 1 -- the packaged parameters reproduce the Table 3 targets
+
+Table 3 also prints, for every fit, the AUC0-24h/MIC giving a bacteriostatic
+effect (E = 0) and a bactericidal effect (E = -3; for the resistant strain
+JY160110, a 1 log10 reduction, E = -1). These targets are derived from the
+fitted curve, so inverting the packaged curve must return them. That checks
+the sign of Eq. 1, the transcription of all four parameters and the reading of
+the targets as absolute values of E.
+
+```{r gate1}
+tab3 <- tibble::tribble(
+  ~strain,    ~organ,      ~imax, ~e0,  ~ec50, ~hill, ~stat,  ~cid,   ~r2,
+  "0825Y1",   "liver",     8.30,  4.40, 36.70, 1.81,  39.23,  117.54, 0.9460,
+  "0825Y1",   "lung",      8.04,  3.80, 42.47, 1.82,  39.99,  108.19, 0.9412,
+  "0825Y1",   "liverlung", 8.21,  4.12, 39.57, 1.78,  39.73,  113.57, 0.9425,
+  "0901J1",   "liver",     8.23,  4.33, 37.94, 2.89,  39.34,  78.39,  0.9367,
+  "0901J1",   "lung",      6.80,  2.50, 33.63, 3.01,  28.09,  54.30,  0.9127,
+  "0901J1",   "liverlung", 7.57,  3.42, 35.94, 2.95,  33.66,  64.38,  0.8918,
+  "pooled",   "liver",     8.12,  4.31, 37.17, 2.37,  39.16,  94.04,  0.9378,
+  "pooled",   "lung",      7.31,  3.14, 37.32, 2.31,  33.01,  76.49,  0.8967,
+  "pooled",   "liverlung", 7.69,  3.71, 37.27, 2.37,  36.18,  83.92,  0.9909,
+  "JY160110", "liver",     6.43,  3.98, 1.23,  2.46,  1.50,   2.03,   0.9251,
+  "JY160110", "lung",      5.11,  3.68, 1.00,  3.31,  1.33,   2.06,   0.9096,
+  "JY160110", "liverlung", 5.57,  3.83, 1.08,  2.90,  1.42,   2.06,   0.9118
+) |>
+  mutate(model = paste0("Xiao_2020_florfenicol_duck_", strain, "_", organ),
+         E_cid = ifelse(strain == "JY160110", -1, -3))
+
+# The transcription above must equal what the packaged models carry.
+packaged <- bind_rows(lapply(tab3$model, function(m) {
+  ini <- rxode2::rxode(readModelDb(m))$iniDf
+  v <- setNames(ini$est, ini$name)
+  tibble(model = m, e0 = v[["e0"]], imax = exp(v[["limax"]]),
+         ec50 = exp(v[["lec50"]]), hill = exp(v[["lhill"]]), mic = v[["mic"]])
+}))
+stopifnot(
+  identical(packaged$model, tab3$model),
+  isTRUE(all.equal(packaged$e0, tab3$e0)),
+  isTRUE(all.equal(packaged$imax, tab3$imax)),
+  isTRUE(all.equal(packaged$ec50, tab3$ec50)),
+  isTRUE(all.equal(packaged$hill, tab3$hill)),
+  all(packaged$mic == ifelse(tab3$strain == "JY160110", 32, 0.25))
+)
+
+# Index giving effect E on the curve E = e0 - imax * x^n / (x^n + ec50^n).
+invert <- function(E, e0, imax, ec50, n) {
+  f <- (e0 - E) / imax
+  ec50 * (f / (1 - f))^(1 / n)
+}
+gate1 <- tab3 |>
+  mutate(stat_model = invert(0, e0, imax, ec50, hill),
+         cid_model = invert(E_cid, e0, imax, ec50, hill),
+         pct_stat = 100 * (stat_model / stat - 1),
+         pct_cid = 100 * (cid_model / cid - 1))
+gate1 |>
+  select(strain, organ, e0, imax, ec50, hill, stat, stat_model, cid, cid_model) |>
+  dplyr::rename("Strain" = strain, "Organ" = organ, "E0" = e0, "Emax" = imax,
+                "EC50" = ec50, "N" = hill,
+                "Bacteriostatic, Table 3" = stat, "Bacteriostatic, model" = stat_model,
+                "Bactericidal / 1-log, Table 3" = cid,
+                "Bactericidal / 1-log, model" = cid_model) |>
+  knitr::kable(digits = 2)
+
+# GATE 1: all 24 targets are returned to within 0.5%. The parameters are
+# printed to 3-4 significant figures; the largest miss is 0.16%.
+stopifnot(all(abs(gate1$pct_stat) < 0.5), all(abs(gate1$pct_cid) < 0.5))
+```
+
+# Gate 2 -- the exposure behind the index
+
+Table 2 reports the serum AUC0-12h after single doses of 1, 15, 30 and
+60 mg/kg; concentrations were below the LoQ at 24 h. The Results state that
+AUC was linear in dose (r^2 = 0.9734) and list the deduced AUC0-24h at 2, 5,
+8, 10 and 20 mg/kg (4.58, 11.93, 18.19, 22.73 and 45.41 ug*h/mL), without the
+regression coefficients. Refitting Table 2 shows that the r^2 comes from the
+four-point line but the listed values are twice the line through the 1, 15
+and 30 mg/kg rows: the 24 h exposure of two doses given 12 h apart, which is
+the efficacy-study regimen.
+
+```{r gate2}
+tab2 <- tibble::tribble(
+  ~dose, ~cmax,  ~tmax, ~auc12, ~auc12_sd, ~thalf,
+  1,     0.51,   0.54,  1.66,   0.18,      1.83,
+  15,    6.52,   0.67,  16.05,  6.38,      1.83,
+  30,    13.88,  0.67,  34.52,  8.29,      1.62,
+  60,    22.35,  0.97,  97.24,  37.95,     1.61
+)
+fit4 <- lm(auc12 ~ dose, data = tab2)
+fit3 <- lm(auc12 ~ dose, data = tab2[tab2$dose <= 30, ])
+c(r2_four_point = summary(fit4)$r.squared)
+coef(fit3)
+
+# GATE 2a: the published r^2 is the four-point fit's, to four decimals.
+stopifnot(abs(summary(fit4)$r.squared - 0.9734) < 1e-4)
+
+listed <- tibble::tribble(
+  ~dose, ~auc24_published,
+  2,     4.58,
+  5,     11.93,
+  8,     18.19,
+  10,    22.73,
+  20,    45.41
+) |>
+  mutate(twice_three_point = 2 * predict(fit3, data.frame(dose = dose)),
+         four_point = predict(fit4, data.frame(dose = dose)))
+listed |>
+  dplyr::rename("Dose (mg/kg)" = dose, "Published AUC0-24h" = auc24_published,
+                "2 x (1-30 mg/kg line)" = twice_three_point,
+                "4-point line" = four_point) |>
+  knitr::kable(digits = 2)
+
+# GATE 2b: twice the three-point line reproduces 4 of the 5 listed values to
+# the printed 0.01; the 5 mg/kg entry (11.93 vs 11.38) is a source
+# inconsistency (see Errata). The four-point line misses all of them.
+ok <- listed$dose != 5
+stopifnot(all(abs(listed$twice_three_point[ok] - listed$auc24_published[ok]) < 0.01))
+stopifnot(all(abs(listed$four_point - listed$auc24_published) > 1))
+
+auc24 <- function(dose) 2 * predict(fit3, data.frame(dose = dose))
+doses <- c(1, 2, 5, 8, 10, 15, 20, 30)
+index_x <- tibble(dose = doses, auc24 = auc24(doses),
+                  index_susceptible = auc24 / 0.25, index_JY160110 = auc24 / 32)
+index_x |>
+  dplyr::rename("Dose (mg/kg)" = dose, "AUC0-24h (ug*h/mL)" = auc24,
+                "AUC0-24h/MIC, MIC 0.25" = index_susceptible,
+                "AUC0-24h/MIC, MIC 32" = index_JY160110) |>
+  knitr::kable(digits = 2)
+
+# GATE 2c: at 30 mg/kg the index is 272 for the susceptible strains and 2.13
+# for JY160110, the right-most data columns of the Figure 3 panels (about 272
+# on the 0-300 axes and about 2.1 on the 0-2.4 axes). With the serum MIC
+# (0.5 ug/mL) the susceptible panels would end at 136.
+stopifnot(abs(index_x$index_susceptible[index_x$dose == 30] - 272) < 3,
+          abs(index_x$index_JY160110[index_x$dose == 30] - 2.13) < 0.03)
+```
+
+# Replicating Figure 3 -- the fitted sigmoids
+
+```{r solve-helper}
+# Solve one static exposure per row and key the result by an explicit index
+# column, so comparisons join by value rather than trusting row order.
+solve_static <- function(model, auc) {
+  mod <- readModelDb(model)
+  ev <- data.frame(id = seq_along(auc), time = 72, evid = 0, amt = NA_real_,
+                   AUC_FLOR = auc, key = seq_along(auc))
+  out <- rxode2::rxSolve(mod, ev, keep = "key", returnType = "data.frame")
+  stopifnot(nrow(out) == length(auc), !anyNA(out$Cc))
+  out$Cc[order(out$key)]
+}
+
+sweep <- bind_rows(lapply(seq_len(nrow(tab3)), function(i) {
+  r <- tab3[i, ]
+  mic <- if (r$strain == "JY160110") 32 else 0.25
+  aucmic <- if (r$strain == "JY160110") seq(0, 2.4, by = 0.02) else seq(0, 300, by = 2.5)
+  tibble(strain = r$strain, organ = r$organ, aucmic = aucmic,
+         E = solve_static(r$model, aucmic * mic))
+}))
+```
+
+```{r figure-3, fig.height = 8, fig.cap = "Replicates the fitted curves of Figure 3 of Xiao 2020. Dashed lines mark E = 0 (bacteriostasis) and the 3 log10 (susceptible strains) or 1 log10 (JY160110) reduction; axis ranges follow the published panels."}
+sweep <- sweep |>
+  mutate(panel = factor(paste(strain, organ),
+                        levels = paste(tab3$strain, tab3$organ)))
+ref <- tab3 |>
+  mutate(panel = factor(paste(strain, organ), levels = levels(sweep$panel)))
+ggplot(sweep, aes(aucmic, E)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_hline(data = ref, aes(yintercept = E_cid), linetype = "dashed",
+             colour = "grey50") +
+  facet_wrap(~panel, ncol = 3, scales = "free_x") +
+  labs(x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU per organ") +
+  theme_bw()
+```
+
+```{r figure-3-check}
+# The control (index 0) returns E0 exactly, and the curves are monotone
+# decreasing toward e0 - imax.
+stopifnot(all(abs(sweep$E[sweep$aucmic == 0] - tab3$e0) < 1e-12))
+stopifnot(all(tapply(sweep$E, sweep$panel, function(e) all(diff(e) <= 0))))
+```
+
+# Gate 3 -- Table 4 target attainment from the packaged pieces
+
+Xiao 2020 ran a 10,000-subject Crystal Ball simulation of AUC0-24h/MIC under
+the literature florfenicol MIC distributions of Supplementary Table S2 and
+report the target attainment rate (TAR) at a daily dose of 60 mg/kg in
+Table 4. The AUC was "assumed to have a log-normal distribution in the form of
+mean values and confidence intervals" without the values. Taking 60 mg/kg/day
+as 30 mg/kg twice daily, the Gate 2 regression AUC0-24h at 30 mg/kg as the
+mean and the coefficient of variation of the 30 mg/kg AUC0-12h in Table 2
+(8.29 / 34.52 = 24%), the closed-form TAR, the share of the MIC distribution
+times the probability that AUC/MIC reaches the target, can be computed
+exactly. The targets are the Table 3 bactericidal values for mainland China
+and worldwide and the 1 log10 values of JY160110 for Taiwan, as the paper
+states.
+
+```{r gate3}
+mic_grid <- c(0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048)
+mic_counts <- list(
+  # Supplementary Table S2 rows 'Mainland', 'Globe' and 'Taiwan';
+  # the '>1024' column is placed at 2048.
+  china  = c(8, 48, 107, 54, 9, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+  globe  = c(22, 81, 925, 2576, 203, 35, 44, 256, 90, 42, 20, 12, 2, 0, 1, 5),
+  taiwan = c(0, 0, 5, 0, 0, 0, 0, 3, 3, 14, 18, 11, 2, 0, 1, 5)
+)
+stopifnot(sum(mic_counts$china) == 233, sum(mic_counts$globe) == 4314,
+          sum(mic_counts$taiwan) == 62)
+auc_mean <- auc24(30)
+auc_cv <- 8.29 / 34.52
+tar <- function(region, target) {
+  s <- sqrt(log(1 + auc_cv^2))
+  p_hit <- 1 - plnorm(target * mic_grid, log(auc_mean) - s^2 / 2, s)
+  100 * sum(mic_counts[[region]] * p_hit) / sum(mic_counts[[region]])
+}
+tab4 <- tibble::tribble(
+  ~strain,    ~organ,      ~region,  ~tar_published,
+  "0825Y1",   "liver",     "china",  85.98,
+  "0825Y1",   "lung",      "china",  88.52,
+  "0825Y1",   "liverlung", "china",  87.00,
+  "0901J1",   "liver",     "china",  93.49,
+  "0901J1",   "lung",      "china",  96.29,
+  "0901J1",   "liverlung", "china",  95.33,
+  "pooled",   "liver",     "china",  91.23,
+  "pooled",   "lung",      "china",  93.88,
+  "pooled",   "liverlung", "china",  92.79,
+  "0825Y1",   "liver",     "globe",  66.84,
+  "0825Y1",   "lung",      "globe",  72.94,
+  "0825Y1",   "liverlung", "globe",  68.86,
+  "0901J1",   "liver",     "globe",  82.58,
+  "0901J1",   "lung",      "globe",  86.59,
+  "0901J1",   "liverlung", "globe",  84.81,
+  "pooled",   "liver",     "globe",  77.61,
+  "pooled",   "lung",      "globe",  83.05,
+  "pooled",   "liverlung", "globe",  81.44,
+  "JY160110", "liver",     "taiwan", 31.78,
+  "JY160110", "lung",      "taiwan", 30.09,
+  "JY160110", "liverlung", "taiwan", 30.86
+) |>
+  left_join(gate1 |> select(strain, organ, cid_model), by = c("strain", "organ"))
+stopifnot(!anyNA(tab4$cid_model))
+tab4$tar_closed_form <- mapply(tar, tab4$region, tab4$cid_model)
+tab4 <- tab4 |> mutate(diff_pp = tar_closed_form - tar_published)
+tab4 |>
+  select(strain, organ, region, cid_model, tar_published, tar_closed_form, diff_pp) |>
+  dplyr::rename("Strain" = strain, "Organ" = organ, "MIC distribution" = region,
+                "Target AUC0-24h/MIC" = cid_model, "TAR, Table 4 (%)" = tar_published,
+                "TAR, closed form (%)" = tar_closed_form,
+                "Difference (points)" = diff_pp) |>
+  knitr::kable(digits = 2)
+
+# GATE 3: every Table 4 cell is reproduced to within 3 percentage points and
+# the median absolute difference is under 1 point. The AUC spread the authors
+# used is not printed, and their own Monte Carlo error at n = 10,000 is about
+# 0.4 points, so a tighter bound would be tuning to an unstated input.
+stopifnot(all(abs(tab4$diff_pp) < 3), median(abs(tab4$diff_pp)) < 1)
+```
+
+The 21 attainment rates follow from the packaged targets, the twice-daily
+reading of AUC0-24h and the broth MIC distributions, which ties the twelve
+models to the paper's dose-justification analysis.
+
+# Dose-response in each fit
+
+The predicted change in load at each efficacy-study dose (twice daily), with
+exposure from the Gate 2 regression (control = 0).
+
+```{r dose-response}
+grid <- bind_rows(lapply(seq_len(nrow(tab3)), function(i) {
+  r <- tab3[i, ]
+  auc <- c(0, auc24(doses))
+  tibble(strain = r$strain, organ = r$organ, dose = c(0, doses),
+         E = solve_static(r$model, auc))
+}))
+grid |>
+  mutate(fit = paste(strain, organ)) |>
+  select(fit, dose, E) |>
+  tidyr::pivot_wider(names_from = dose, values_from = E) |>
+  dplyr::rename("Fit (strain, organ)" = fit) |>
+  knitr::kable(digits = 2)
+
+# The resistant strain never reaches a 3 log10 reduction (Results: florfenicol
+# 'could not attain a bactericidal effect at the highest dose'); the
+# susceptible strains do from 20 mg/kg twice daily.
+stopifnot(all(grid$E[grid$strain == "JY160110"] > -3),
+          all(grid$E[grid$strain != "JY160110" & grid$dose == 20] < -3))
+```
+
+# Why there is no PKNCA section
+
+PKNCA validation does not apply. The twelve models are pharmacodynamic only:
+Xiao 2020 published non-compartmental serum PK (Table 2) and no structural PK
+model, so there is no simulated concentration-time profile to integrate. The
+Table 2 exposures are used instead as *inputs*, and Gate 2 checks them: the
+dose-exposure regression refitted from Table 2 reproduces the published r^2,
+four of the five listed AUC0-24h values and the Figure 3 index range. The
+Table 2 means also do not support rebuilding a compartmental model: no
+volume, clearance or absorption rate is reported, and AUC0-12h is not
+proportional to dose (97.24 ug*h/mL at 60 mg/kg against 34.52 at 30 mg/kg).
+
+# Assumptions, deviations and errata
+
+**Adjudicated readings**
+
+- **AUC0-24h is the exposure of two doses 12 h apart.** The listed AUC0-24h
+  values equal twice the AUC0-12h-on-dose line through the 1, 15 and 30 mg/kg
+  rows of Table 2 (Gate 2b), and the right-most Figure 3 data columns sit at
+  that value divided by the MIC (Gate 2c). The covariate `AUC_FLOR` therefore
+  carries the 24 h exposure of the twice-daily regimen.
+- **The broth MIC is the denominator.** With the broth MIC of 0.25 ug/mL the
+  susceptible-strain panels end at an index of 272, as published; the
+  twofold-higher serum MIC would halve that. For JY160110 the two MICs are
+  equal (32 ug/mL).
+- **Target effects are absolute values of E.** 'Bacteriostatic' is E = 0,
+  'bactericidal' is E = -3 and the JY160110 target is E = -1 (a 1 log10
+  reduction), not reductions from E0; Gate 1 reproduces all 24 targets on
+  that reading.
+- **Daily dose in Table 4.** The 60 mg/kg/day of Table 4 is taken as
+  30 mg/kg twice daily, the efficacy-study regimen, with a log-normal AUC
+  whose spread is the 30 mg/kg Table 2 coefficient of variation. The paper
+  does not print the mean and interval it used; Gate 3 reproduces Table 4 to
+  within 3 percentage points under this reading.
+
+**Source inconsistencies (not resolved, no value adjusted)**
+
+- **The 5 mg/kg AUC0-24h.** The Results list 11.93 ug*h/mL; the regression
+  that reproduces the other four listed values gives 11.38. The packaged
+  models take exposure as a covariate, so a user supplies whichever value
+  they prefer; this vignette uses the regression.
+- **r^2 and the regression line.** The quoted r^2 (0.9734) belongs to the
+  line through all four Table 2 doses, but the listed AUC values follow the
+  line through 1-30 mg/kg only. The 60 mg/kg AUC0-12h (97.24 ug*h/mL) lies
+  above the 1-30 mg/kg line, and the 60 mg/kg group also has the largest
+  spread (CV 39%), so the regression should not be extrapolated beyond
+  30 mg/kg per administration.
+- **The E0 reference is not stated.** E0 is "the change in log10 CFU/organ in
+  the control sample", but the paper does not say which count the change is
+  taken from. The pre-treatment burden 12 h after inoculation (Table 1, 6.0-7.4
+  log10 CFU) is the natural reference; the packaged models predict the change
+  as published, whatever its reference.
+- **Pooled liver and lung R^2.** Figure 3 prints R^2 = 0.9909 for the pooled
+  strains, pooled organs fit, higher than either of its component fits
+  (0.9378 and 0.8967). The parameters are packaged as printed.
+
+**Not reported by the paper**
+
+- **No residual error and no variability.** Only R^2 is given for each fit, so
+  `addSd` is FIXED at 0 and no eta parameters are present. The models are for
+  deterministic typical-value simulation and cannot produce a VPC.
+- **No structural PK model and no time course of bacterial load.** The
+  readout is a cross-sectional count per dose group after the last dose, so
+  the models predict the change directly rather than integrating a bacterial
+  density.
+- **The in vitro time-kill curves (Figure 1) are descriptive,** with no model
+  form or parameters, so there is no time-kill model to package.
+- No erratum or correction was found on Europe PMC (checked 2026-12-26).
