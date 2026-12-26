@@ -15602,6 +15602,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Cheng_2021_avadomide.R` (brain cancer other than GBM and PCNSL; fractional effect `V2/F x (1 + 0.415)` relative to healthy subjects, the CL/F effect held at zero by the authors; n = 6 of 298).
 - **Notes:** Follows the `TUMTP_<type>` pattern. Distinct from `TUMTP_CNS_PRIM`, which is an explicit umbrella for primary CNS tumours including glioma, and from `TUMTP_GLIO` (glioma). Whether the category includes brain metastases is not stated in the founding paper; record what the source says in `covariateData[[TUMTP_BRAIN]]$notes`.
 
+### TUMTP_CERVICAL (**canonical for uterine cervical carcinoma tumor-type indicator**)
+- **Description:** 1 = uterine cervical carcinoma (cervix cancer; in tissue-level imaging models, a cervical carcinoma lesion region of interest), 0 = normal cervix tissue or other tumor types / healthy subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (in Wang 2019, normal cervical tissue ROI, drawn from healthy subjects or uninvolved cervix of patients with small lesions).
+- **Source aliases:**
+  - `cervix cancer` / `AATH-cervix cancer` / `SC-cervix cancer` / `DP-cervix cancer` -- Wang 2019 Table 3 rows distinguishing cervical carcinoma lesion ROIs (n = 107 ROIs from 36 patients) from normal cervix tissue ROIs (n = 103 ROIs from 17 healthy subjects and 24 patients with smaller masses).
+- **Example models:** `Wang_2019_gadopentetate_sc.R`, `Wang_2019_gadopentetate_aath.R`, `Wang_2019_gadopentetate_dp.R` (selects the cervical carcinoma lesion vs normal cervix tissue DCE-MRI tracer-kinetic parameter set from Wang 2019 Table 3).
+- **Notes:** Follows the `TUMTP_<type>` family. In the founding Wang 2019 DCE-MRI models, this is an ROI-level indicator rather than purely a patient-level flag, because 24 of the 36 cervical cancer patients contributed both lesion ROIs (`TUMTP_CERVICAL = 1`) and normal cervical tissue ROIs (`TUMTP_CERVICAL = 0`).
+
 ### LINE_1L (**canonical for first-line-therapy indicator**)
 - **Description:** 1 = first-line therapy (1L) / treatment-naive, 0 = second-line or greater (2L+) / relapsed-or-refractory.
 - **Units:** (binary)
@@ -30554,6 +30565,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `Ca(t)` -- Jiang 2019 Methods (iodine concentration in inflow blood from the abdominal aorta).
 - **Example models:** `Jiang_2019_iopamidol.R` (founding example; converted to the plasma input `Cp(t) = Ca(t) / (1 - Hct)` with an assumed haematocrit of 0.45 and fed, after the aorta-to-kidney transit delay, into the renal vascular compartment).
 - **Notes:** Specific scope; iopamidol-specific. Follows the `CP_<DRUG>_<UNITS>` precedent, extended to a CT-number unit for an imaging contrast agent. **The matrix is arterial whole blood, not plasma**, as for `CP_ERLOTINIB_KBQML`: the `CP_` stem is kept for the input-function family, and the founding model performs the blood-to-plasma conversion itself, so supply the raw aortic enhancement, not a haematocrit-corrected value. Subtract the pre-contrast baseline of the same region of interest; raw CT numbers on scanners that store an offset (for example +1024) must not be supplied directly.
+
+### CP_GADOPENTETATE_MM (**canonical for instantaneous arterial plasma gadopentetate concentration as the arterial input function of a DCE-MRI tracer-kinetic model**)
+- **Description:** Instantaneous arterial plasma concentration of gadopentetate dimeglumine (Gd-DTPA, Magnevist) sampled from an artery (e.g. iliac artery) during dynamic contrast-enhanced magnetic resonance imaging (DCE-MRI), supplied directly as a time-varying covariate column (the measured or assumed arterial input function, AIF) rather than computed from a coupled systemic PK model. Units: mmol/L (mM).
+- **Units:** mmol/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- used as a time-varying regressor declared `linear(CP_GADOPENTETATE_MM)` so rxode2 interpolates linearly between DCE-MRI acquisition times; 0 before contrast arrival.
+- **Source aliases:**
+  - `AIF` -- Wang 2019 Eqs. 1a, 2, 3 and Section 2.4 (arterial input function sampled from an iliac-artery voxel at 2 s temporal resolution after an IV bolus of 0.1 mmol/kg gadopentetate dimeglumine at 2 mL/s).
+- **Example models:** `Wang_2019_gadopentetate_sc.R`, `Wang_2019_gadopentetate_aath.R`, `Wang_2019_gadopentetate_dp.R` (founding examples; drives the Standard two-Compartment, AATH, and Distributed Parameter two-compartment exchange models of uterine cervical tissue).
+- **Notes:** Specific scope; gadopentetate-specific. Follows the `CP_<DRUG>_<UNITS>` input-function family (`CP_ERLOTINIB_KBQML`, `CP_IOPAMIDOL_HU`, `CP_ABEMACICLIB_UM`). Because all three two-compartment exchange models are linear and homogeneous in concentration, any self-consistent concentration unit may be used provided the supplied AIF and the interpreted tissue concentration `Cc` share it; mmol/L (mM) is the standard DCE-MRI gadolinium concentration unit following a 0.1 mmol/kg IV bolus. Supply plasma AIF (i.e. already converted from arterial whole blood by 1 / (1 - Hct) if measured in blood, as expected by the operational equations in Wang 2019 Eqs. 1-3).
 
 ### CPAPILLA_TUBULAR_IOPAMIDOL_HU (**canonical for the tubular-transit (filtration) component of the renal-papilla CT enhancement after an iopamidol bolus**)
 - **Description:** Tubular-transit component of the CT enhancement in a renal-papilla region of interest (the strip of parenchyma where filtrate outflow converges) during dynamic contrast-enhanced CT after an iopamidol bolus: the papilla enhancement above baseline minus its vascular (perfusion) component. Supplied as a time-varying covariate column; it is the measured contrast output function that drives tubular outflow in a renal tracer-kinetic model. Units: Hounsfield units above the pre-contrast baseline.

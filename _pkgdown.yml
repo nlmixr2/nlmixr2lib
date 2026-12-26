@@ -4320,6 +4320,12 @@ navbar:
         href: articles/Silvola_2025_gabapentin.html
       - text: "Gabapentin mpr (Silvola 2025)"
         href: articles/Silvola_2025_gabapentin.html
+      - text: "Gadopentetate aath (Wang 2019)"
+        href: articles/Wang_2019_gadopentetate.html
+      - text: "Gadopentetate dp (Wang 2019)"
+        href: articles/Wang_2019_gadopentetate.html
+      - text: "Gadopentetate sc (Wang 2019)"
+        href: articles/Wang_2019_gadopentetate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -14729,6 +14735,7 @@ articles:
   - articles/Wang_2019_cpx351
   - articles/Wang_2019_cyclosporin
   - articles/Wang_2019_dexmedetomidine
+  - articles/Wang_2019_gadopentetate
   - articles/Wang_2019_lamotrigine
   - articles/Wang_2019_linezolid
   - articles/Wang_2019_methotrexate

@@ -229,10 +229,10 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 
 ### cervix (**canonical cervical mucosal-tissue compartment**)
 - **Type:** compartment
-- **Role:** Cervical (ectocervical) mucosal tissue as a sampled drug-distribution compartment (biopsy homogenate). Holds parent drug; the anabolite in the same tissue is `cervix_<metab>`. The observation is `Ccervix` (`Ccervix_<metab>`).
+- **Role:** Cervical (ectocervical) mucosal tissue as a sampled drug-distribution compartment (biopsy homogenate). Holds parent drug; the anabolite in the same tissue is `cervix_<metab>`, and the intravascular plasma space of cervical tissue is `cervix_plasma`. The observation is `Ccervix` (`Ccervix_<metab>`), or `Cc` when cervical tissue concentration is the single observed output.
 - **Source aliases:**
   - `Ve` (parent) / `Vetp` (metabolite) -- Leung 2023 Figure 1 and control-stream compartments 5 and 8.
-- **Example models:** `Leung_2023_tenofovir.R`, `Leung_2023_emtricitabine.R` (founding examples).
+- **Example models:** `Leung_2023_tenofovir.R`, `Leung_2023_emtricitabine.R` (founding examples); `Wang_2019_gadopentetate_sc.R` (`cervix_plasma` intravascular space of cervical tissue in a DCE-MRI two-compartment exchange model).
 - **Notes:** See `vagina`.
 
 ### rectum (**canonical rectal mucosal-tissue compartment**)
@@ -266,9 +266,9 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 
 ### isf (**canonical interstitial-fluid compartment**)
 - **Type:** compartment
-- **Role:** Interstitial-fluid physiologic compartment used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes.
+- **Role:** Interstitial-fluid (extravascular extracellular space, EES) physiologic compartment used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes and by two-compartment exchange DCE-MRI tracer-kinetic models.
 - **Source aliases:** none.
-- **Example models:** `PerezRuixo_2025_posdinemab.R`.
+- **Example models:** `PerezRuixo_2025_posdinemab.R`, `Wang_2019_gadopentetate_sc.R`, `Wang_2019_gadopentetate_aath.R`.
 
 ### ecf (**canonical brain / tumor extracellular-fluid compartment**)
 - **Type:** compartment
