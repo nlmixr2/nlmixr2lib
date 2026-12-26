@@ -1,0 +1,434 @@
+---
+title: "Glucose minimal model in type 2 diabetes (Hu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glucose minimal model in type 2 diabetes (Hu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Hu S, Lu Y, Tura A, Pacini G, D'Argenio DZ. An Analysis of Glucose
+  Effectiveness in Subjects With or Without Type 2 Diabetes via Hierarchical
+  Modeling. *Front Endocrinol (Lausanne)*. 2021;12:641713.
+  doi:[10.3389/fendo.2021.641713](https://doi.org/10.3389/fendo.2021.641713)
+* Model file: `inst/modeldb/endogenous/Hu_2021_glucoseMinimal.R`
+
+Hu 2021 fitted the Bergman glucose minimal model to intravenous glucose
+tolerance test (IVGTT) and insulin-modified IVGTT (IM-IVGTT) data pooled from
+44 study groups (497 subjects, 154 with type 2 diabetes) by a hierarchical
+maximum-likelihood analysis (EM algorithm, MLEM in ADAPT 5). The paper's
+parameterisation (Eqs. 1-2) uses glucose effectiveness at zero insulin, GEZI,
+and the *total* remote insulin action `X(t)`:
+
+* `dG/dt = -(GEZI + X) * G + (GEZI + Xbasal) * Gbasal`, `G(0) = Gbasal + Dose / V`
+* `dX/dt = -p2 * X + p2 * SI * I(t)`, `X(0) = SI * Ibasal`
+
+where `I(t)` is the measured plasma insulin, linearly interpolated, and
+`Gbasal` / `Ibasal` are the glucose and insulin measured at the end of the
+test. In the package model the glucose state carries an amount (mmol), so the
+IVGTT bolus is an ordinary dose into `central` and `Cc = central / V` is the
+plasma glucose concentration (mmol/L). Insulin is the time-varying regressor
+`INS` (pmol/L); `Gbasal` and `Ibasal` are the per-subject columns `FPG` and
+`INS_BL`.
+
+The final covariate model (Table 3, Results and Discussion equations):
+
+* `GEZI = 0.0210 * (1 - 0.473 * T2D)`
+* `SI = 6.26e-5 * (1 - 0.479 * T2D) * (1 - 0.345 * IM) * (BMI / 25.3)^-2.14`
+* `V = 12.0 * (WT / 75)^0.865`
+* `p2 = 0.0420`
+
+with log-normal inter-individual variability on all four parameters (full
+covariance) and a proportional residual error.
+
+# Population
+
+497 subjects from 44 study groups (Hu 2021 Tables 1 and 2): 343 non-diabetic
+(ND) and 154 with type 2 diabetes (T2D), obese and non-obese, with no other
+condition altering glucose regulation. Age 9.7-86 years (mean 41.4, median
+40.0), weight 40-157 kg (median 75.0), height 130-196 cm, BMI 15.9-53.9
+kg/m^2 (median 25.3); 239 female, 217 male, 41 sex not recorded. 268 subjects
+had a standard IVGTT (glucose 0.3 g/kg at time 0) and 229 an IM-IVGTT (the same
+bolus plus 0.03-0.05 U/kg insulin at 20 min), sampled for 180-360 min. By
+Figure 4, the groups were ND IVGTT 238, ND IM-IVGTT 105, T2D IVGTT 30 and T2D
+IM-IVGTT 123. The same information is in the model's `population` metadata.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure, glucose ODE and `G(0)` | Eq. 1 | Methods, "Minimal Model", Eq. 1 |
+| Structure, remote insulin action ODE and `X(0)` | Eq. 2 | Methods, "Minimal Model", Eq. 2 |
+| Insulin as linearly interpolated input | `linear(INS)` | Methods, text after Eq. 2 |
+| `Gbasal`, `Ibasal` = end-of-test samples | `FPG`, `INS_BL` | Methods, text after Eq. 2 |
+| `lgezi` | log(0.0210) 1/min | Table 3, with covariates |
+| `lsi` | log(6.26e-5) L/(pmol*min) | Table 3, with covariates |
+| `lp2` | log(0.0420) 1/min | Table 3, with covariates |
+| `lvc` | log(12.0) L | Table 3, with covariates |
+| `e_diab_gezi` | -0.473 | Table 3 'T2D on GEZI'; form from Results GEZI equation |
+| `e_diab_si` | -0.479 | Table 3 'T2D on SI'; form from Results SI equation |
+| `e_ivgttim_si` | -0.345 | Table 3 'IM-IVGTT on SI'; Results SI equation |
+| `e_bmi_si` | -2.14 (reference BMI 25.3) | Table 3 'BMI on SI'; Results SI equation |
+| `e_wt_vc` | 0.865 (reference 75 kg) | Table 3 'weight on V'; Discussion V equation |
+| IIV variances | CV% 46.1 / 83.8 / 44.9 / 26.8 | Table 3; IIV = 100 * sqrt(Sigma_ii) (Results) |
+| IIV correlations | -0.14, 0.77, -0.07, -0.05, 0.14, -0.31 | Table 3 footnote |
+| `propSd` | 0.0706 | Table 3 'Proportional error' |
+
+# Model checks
+
+```{r mod}
+mod <- rxode2::rxode2(readModelDb("Hu_2021_glucoseMinimal"))
+mod_typ <- rxode2::zeroRe(mod)
+ini_df <- as.data.frame(mod$iniDf)
+theta <- setNames(ini_df$est, ini_df$name)
+```
+
+## Typical values quoted in the text
+
+The Results and Discussion quote the typical GEZI of each cohort and its
+inter-individual spread (typical value times the IIV CV). These follow
+directly from the packaged parameters, with no simulation.
+
+```{r tv}
+cv <- function(v) sqrt(v)
+gezi_nd <- exp(theta[["lgezi"]])
+gezi_t2d <- exp(theta[["lgezi"]]) * (1 + theta[["e_diab_gezi"]])
+sd_gezi <- cv(theta[["etalgezi"]])
+tv_tab <- data.frame(
+  quantity = c(
+    "GEZI, ND (1/min)", "GEZI, T2D (1/min)",
+    "IIV of GEZI, ND (1/min)", "IIV of GEZI, T2D (1/min)",
+    "V at 75 kg (L)", "Reduction of GEZI in T2D (%)"
+  ),
+  model = c(
+    gezi_nd, gezi_t2d, gezi_nd * sd_gezi, gezi_t2d * sd_gezi,
+    exp(theta[["lvc"]]), -100 * theta[["e_diab_gezi"]]
+  ),
+  paper = c(0.021, 0.011, 0.0097, 0.0051, 12.0, 47)
+)
+tv_tab$model <- signif(tv_tab$model, 3)
+knitr::kable(tv_tab)
+stopifnot(
+  abs(gezi_nd - 0.021) < 5e-4,
+  abs(gezi_t2d - 0.011) < 5e-4,
+  abs(gezi_nd * sd_gezi - 0.0097) < 1e-4,
+  abs(gezi_t2d * sd_gezi - 0.0051) < 1e-4
+)
+```
+
+## Figure 4: typical insulin sensitivity versus BMI
+
+Hu 2021 Figure 4 plots the typical SI against BMI (15-55 kg/m^2) for the four
+groups. The curves below come from the model's own `si` output of a
+typical-value solve. The values read from Figure 4 by the maintainers at
+BMI 15 (the left end of each curve) are compared against the model.
+
+```{r fig4}
+grid <- expand.grid(
+  BMI = seq(15, 55, by = 1),
+  DIS_DIAB = c(0, 1),
+  IVGTT_INSULIN_MODIFIED = c(0, 1)
+)
+grid$id <- seq_len(nrow(grid))
+fig4_ev <- data.frame(
+  id = grid$id, time = 0, evid = 0, amt = 0, cmt = "central",
+  BMI = grid$BMI, DIS_DIAB = grid$DIS_DIAB,
+  IVGTT_INSULIN_MODIFIED = grid$IVGTT_INSULIN_MODIFIED,
+  WT = 75, FPG = 5, INS_BL = 40, INS = 40
+)
+fig4 <- as.data.frame(rxode2::rxSolve(mod_typ, fig4_ev, keep = c("BMI", "DIS_DIAB", "IVGTT_INSULIN_MODIFIED")))
+fig4$group <- paste(
+  ifelse(fig4$DIS_DIAB == 1, "T2D", "ND"),
+  ifelse(fig4$IVGTT_INSULIN_MODIFIED == 1, "IM-IVGTT", "IVGTT"),
+  sep = ", "
+)
+ggplot(fig4, aes(BMI, si, colour = factor(DIS_DIAB), linetype = factor(IVGTT_INSULIN_MODIFIED))) +
+  geom_line() +
+  scale_colour_manual(values = c("0" = "black", "1" = "red"), labels = c("ND", "T2D"), name = NULL) +
+  scale_linetype_manual(values = c("0" = "solid", "1" = "dashed"), labels = c("IVGTT", "IM-IVGTT"), name = NULL) +
+  labs(x = "BMI (kg/m^2)", y = "SI (L/(pmol*min))", caption = "Replicates Figure 4 of Hu 2021.")
+
+fig4_read <- data.frame(
+  group = c("ND, IVGTT", "ND, IM-IVGTT", "T2D, IVGTT", "T2D, IM-IVGTT"),
+  figure = c(1.91e-4, 1.25e-4, 1.00e-4, 0.65e-4)
+)
+fig4_cmp <- fig4 |>
+  filter(BMI == 15) |>
+  select(group, model = si) |>
+  inner_join(fig4_read, by = "group") |>
+  mutate(pct_diff = 100 * (model - figure) / figure)
+knitr::kable(fig4_cmp, digits = c(0, 7, 7, 1))
+stopifnot(all(abs(fig4_cmp$pct_diff) < 5))
+```
+
+## Steady state at basal insulin
+
+With no glucose bolus and insulin held at `INS_BL`, glucose must stay at
+`FPG` and the remote insulin action at `SI * INS_BL`.
+
+```{r ss}
+ss_ev <- data.frame(
+  id = 1L, time = seq(0, 240, by = 10), evid = 0L, amt = 0, cmt = "central",
+  DIS_DIAB = 0, IVGTT_INSULIN_MODIFIED = 0, BMI = 25.3, WT = 75,
+  FPG = 5, INS_BL = 40, INS = 40
+)
+ss <- as.data.frame(rxode2::rxSolve(mod_typ, ss_ev))
+stopifnot(
+  max(abs(ss$Cc - 5)) < 1e-6,
+  max(abs(ss$insulin_action - exp(theta[["lsi"]]) * 40)) < 1e-10
+)
+range(ss$Cc)
+```
+
+## Closed form at constant insulin
+
+If insulin stays at its basal value after the bolus, `X` stays at `Xbasal` and
+Eq. 1 is linear: `G(t) = Gbasal + (Dose / V) * exp(-(GEZI + SI * Ibasal) * t)`.
+The solver must reproduce it to numerical precision; this pins the dose
+route, the initial conditions and the glucose-disposal term together.
+
+```{r closed-form}
+dose_mmol <- function(wt) 0.3 * wt / 180.16 * 1000
+cf_ev <- rbind(
+  data.frame(
+    id = 1L, time = 0, evid = 1L, amt = dose_mmol(75), cmt = "central",
+    DIS_DIAB = 1, IVGTT_INSULIN_MODIFIED = 0, BMI = 30, WT = 75,
+    FPG = 8, INS_BL = 60, INS = 60
+  ),
+  data.frame(
+    id = 1L, time = seq(5, 240, by = 5), evid = 0L, amt = 0, cmt = "central",
+    DIS_DIAB = 1, IVGTT_INSULIN_MODIFIED = 0, BMI = 30, WT = 75,
+    FPG = 8, INS_BL = 60, INS = 60
+  )
+)
+cf <- as.data.frame(rxode2::rxSolve(mod_typ, cf_ev))
+k <- cf$gezi[1] + cf$si[1] * 60
+cf_exact <- 8 + dose_mmol(75) / cf$vc[1] * exp(-k * cf$time)
+max_rel <- max(abs(cf$Cc - cf_exact) / cf_exact)
+max_rel
+stopifnot(max_rel < 1e-5)
+```
+
+# Typical IVGTT in ND and T2D
+
+The paper does not tabulate the insulin profiles or the basal values, so the
+simulations below use an **assumed** standard-IVGTT insulin profile for each
+cohort: a brisk first-phase insulin peak in ND, and in T2D no first-phase peak
+but a delayed second-phase rise to about 280 pmol/L at 60 min, with basal glucose 5 mmol/L (ND) and 8 mmol/L (T2D) and basal insulin
+40 and 60 pmol/L. These are illustrative choices, not values from the paper,
+and the glucose curves depend on them.
+
+```{r ivgtt-helpers}
+ins_profile <- function(time, cohort) {
+  if (cohort == "ND") {
+    knots <- data.frame(
+      t = c(0, 2, 4, 6, 10, 15, 20, 30, 40, 60, 90, 120, 180, 240),
+      i = c(40, 450, 600, 500, 350, 250, 200, 160, 140, 110, 80, 60, 45, 40)
+    )
+  } else {
+    knots <- data.frame(
+      t = c(0, 2, 4, 6, 10, 15, 20, 30, 40, 60, 90, 120, 180, 240),
+      i = c(60, 110, 140, 150, 150, 160, 180, 220, 250, 280, 260, 220, 140, 90)
+    )
+  }
+  stats::approx(knots$t, knots$i, xout = time, rule = 2)$y
+}
+
+ivgtt_events <- function(id, cohort, wt, bmi, im = 0, tobs = seq(0, 240, by = 1)) {
+  fpg <- if (cohort == "ND") 5 else 8
+  ins_bl <- if (cohort == "ND") 40 else 60
+  diab <- as.numeric(cohort == "T2D")
+  dose <- data.frame(
+    id = id, time = 0, evid = 1L, amt = dose_mmol(wt), cmt = "central",
+    DIS_DIAB = diab, IVGTT_INSULIN_MODIFIED = im, BMI = bmi, WT = wt,
+    FPG = fpg, INS_BL = ins_bl, INS = ins_profile(0, cohort)
+  )
+  obs <- data.frame(
+    id = id, time = tobs, evid = 0L, amt = 0, cmt = "central",
+    DIS_DIAB = diab, IVGTT_INSULIN_MODIFIED = im, BMI = bmi, WT = wt,
+    FPG = fpg, INS_BL = ins_bl, INS = ins_profile(tobs, cohort)
+  )
+  rbind(dose, obs)
+}
+```
+
+```{r ivgtt-typical}
+typ_ev <- rbind(
+  ivgtt_events(1L, "ND", wt = 75, bmi = 25.3),
+  ivgtt_events(2L, "T2D", wt = 75, bmi = 25.3)
+)
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, typ_ev, keep = "DIS_DIAB"))
+typ$cohort <- ifelse(typ$DIS_DIAB == 1, "T2D", "ND")
+
+# Cc(0+) = Gbasal + Dose / V
+c0 <- typ |>
+  group_by(cohort) |>
+  slice(1) |>
+  ungroup()
+stopifnot(all(abs(c0$Cc - (c0$FPG + dose_mmol(75) / c0$vc)) < 1e-6))
+
+ggplot(typ, aes(time, Cc, colour = cohort)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Plasma glucose (mmol/L)",
+    caption = "Typical subject, 75 kg, BMI 25.3, standard IVGTT; assumed insulin profiles."
+  )
+```
+
+## Insulin-independent share of glucose disposal
+
+Hu 2021 split net glucose disposal into an insulin-independent part,
+`GD-NID = integral of GEZI * G(t)`, and an insulin-dependent part,
+`GD-ID = integral of X(t) * G(t)`, over the test. Across individual subjects
+they report the insulin-independent fraction as 72.8% +/- 12.0% in 238 ND and
+48.8% +/- 16.9% in 30 T2D subjects with a standard IVGTT (Figure 5). Under
+basal conditions the fraction is `GEZI / (GEZI + SI * Ibasal)`: 88.5% (ND) and
+89.0% (T2D) across individual subjects. For the typical subjects and assumed
+insulin profiles above:
+
+```{r gd-fraction}
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+gd <- typ |>
+  filter(time <= 180) |>
+  group_by(cohort) |>
+  summarise(
+    gd_nid = trap(time, gezi * Cc),
+    gd_id = trap(time, insulin_action * Cc),
+    basal_fraction = 100 * first(gezi) / (first(gezi) + first(si) * first(INS_BL)),
+    .groups = "drop"
+  ) |>
+  mutate(ivgtt_fraction = 100 * gd_nid / (gd_nid + gd_id))
+knitr::kable(gd, digits = c(0, 1, 1, 1, 1))
+# Direction stated in the text below: the T2D share is the smaller one.
+stopifnot(gd$ivgtt_fraction[gd$cohort == "T2D"] < gd$ivgtt_fraction[gd$cohort == "ND"])
+```
+
+During the test the insulin-independent share is smaller in the typical T2D
+subject than in the typical ND subject, the direction Hu 2021 report. The
+fractions themselves are illustrative only: the paper's figures are averages
+of individual estimates with each subject's measured insulin, and the
+IVGTT-phase fraction moves with the assumed insulin profile.
+
+## Variability across a virtual cohort
+
+200 virtual subjects per cohort with a standard IVGTT. Body weight and BMI
+are drawn from log-normal distributions matching the pooled Table 2 summary
+(weight 79.7 +/- 19.9 kg, BMI 28.0 +/- 6.76 kg/m^2), redrawn until inside the
+observed ranges (40-157 kg, 15.9-53.9 kg/m^2). The same assumed insulin
+profiles are used for everyone, so the spread reflects parameter variability
+only.
+
+```{r cohort}
+set.seed(2021)
+draw_lognormal <- function(n, mean, sd, lo, hi) {
+  s2 <- log(1 + (sd / mean)^2)
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(mean) - s2 / 2, sqrt(s2)))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+n_per <- 200
+cohort_ev <- do.call(rbind, lapply(seq_len(2 * n_per), function(i) {
+  cohort <- if (i <= n_per) "ND" else "T2D"
+  wt <- draw_lognormal(1, 79.7, 19.9, 40, 157)
+  bmi <- draw_lognormal(1, 28.0, 6.76, 15.9, 53.9)
+  ivgtt_events(i, cohort, wt = wt, bmi = bmi, tobs = c(seq(5, 60, by = 5), seq(70, 180, by = 10)))
+}))
+rxode2::rxSetSeed(2021)
+sim <- as.data.frame(rxode2::rxSolve(mod, cohort_ev, keep = "DIS_DIAB"))
+sim$cohort <- ifelse(sim$DIS_DIAB == 1, "T2D", "ND")
+stopifnot(!anyNA(sim$Cc))
+
+vpc <- sim |>
+  group_by(cohort, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50, colour = cohort, fill = cohort)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Plasma glucose (mmol/L)",
+    caption = "Median and 90% interval of simulated observations; assumed insulin profiles."
+  )
+```
+
+The distribution of individual GEZI by cohort is the counterpart of
+Hu 2021 Figure 3, which shows the individual conditional-mean estimates.
+
+```{r fig3}
+gezi_ind <- sim |>
+  group_by(id, cohort) |>
+  slice(1) |>
+  ungroup()
+ggplot(gezi_ind, aes(cohort, gezi)) +
+  geom_violin() +
+  geom_boxplot(width = 0.15, outlier.size = 0.5) +
+  labs(x = "Cohort", y = "GEZI (1/min)", caption = "Simulated counterpart of Figure 3 of Hu 2021.")
+gezi_med <- gezi_ind |>
+  group_by(cohort) |>
+  summarise(median_gezi = median(gezi), .groups = "drop")
+knitr::kable(gezi_med, digits = 4)
+stopifnot(
+  abs(gezi_med$median_gezi[gezi_med$cohort == "ND"] / gezi_nd - 1) < 0.2,
+  abs(gezi_med$median_gezi[gezi_med$cohort == "T2D"] / gezi_t2d - 1) < 0.2
+)
+```
+
+The simulated medians sit at the typical values (0.021 and 0.011 1/min). The
+medians of the individual conditional means in Figure 3 are higher (about
+0.025 and 0.014 1/min, read from the figure), as expected for summaries of
+individual estimates rather than of the population distribution.
+
+# NCA
+
+Not applicable: this is an endogenous glucose-insulin model, and the paper
+reports no non-compartmental exposure metrics. The checks above (steady state,
+closed form, text identities and Figure 4) replace the PKNCA comparison.
+
+# Assumptions and deviations
+
+* **Basal glucose and insulin columns.** The paper's `Gbasal` and `Ibasal`
+  are the glucose and insulin measured at the *end* of each test, not predose
+  samples. They are carried in the canonical columns `FPG` and `INS_BL`; users
+  should supply the values the same way to reproduce the paper's fits.
+* **Correlation footnote.** The Table 3 footnote lists "GEZI and p2" twice
+  (0.77 and -0.07) and never lists GEZI and V. By elimination of the six pairs,
+  -0.07 is the GEZI-V correlation; the Discussion confirms 0.77 is GEZI-p2.
+  The footnote does not say which model it belongs to; it is applied to the
+  final (with covariates) model, the one the Discussion refers to.
+* **IIV scale.** The paper defines IIV as `100 * sqrt(Sigma_ii)` on the log
+  scale, so the variances are `(CV / 100)^2`. This reproduces the quoted
+  spreads of GEZI (0.0097 1/min in ND, 0.0051 1/min in T2D, Discussion).
+  The Results quote 0.0055 1/min for T2D, which the printed CV does not
+  reproduce; the Discussion value is the consistent one.
+* **Residual error.** Table 3 labels the error parameter "Proportional error"
+  (0.0706); the Methods describe the variance as proportional to the predicted
+  glucose. The parameter is encoded as a proportional SD (`prop(0.0706)`, a
+  7.06% CV), the usual meaning of ADAPT's proportional error model.
+* **Test-type covariate.** The IM-IVGTT indicator is the new canonical
+  column `IVGTT_INSULIN_MODIFIED`. The insulin infusion of an IM-IVGTT is not
+  modelled separately: as in the paper, it enters through the measured insulin
+  profile.
+* **Base model.** The paper's base model without covariates (Table 3, second
+  column) is not packaged; only the final model is.
+* **Simulation inputs.** The insulin profiles, basal glucose and basal insulin
+  values used for the illustrative IVGTT simulations are assumed (the paper
+  does not tabulate them), and the virtual cohort's weight and BMI come from
+  the pooled Table 2 summary rather than cohort-specific distributions.
+* **Errata.** Europe PMC lists no erratum or correction for this article
+  (checked 2026-12-26).
