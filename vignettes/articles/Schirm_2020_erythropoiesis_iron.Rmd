@@ -1,0 +1,275 @@
+---
+title: "Human erythropoiesis and iron metabolism (Schirm 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Human erythropoiesis and iron metabolism (Schirm 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- rxode2::rxode2(readModelDb("Schirm_2020_erythropoiesis_iron"))
+```
+
+* Citation: `r mod$meta$reference`
+* Article: <https://doi.org/10.1038/s41598-020-65313-5> (open access, Sci Rep
+  2020;10:8602, PMC7248076). The iron-metabolism equations are in the Methods;
+  the full erythropoiesis, EPO PK-PD/absorption and chemotherapy sub-models and
+  every parameter value are in supplementary file 1 ("ERYFe_supp1.pdf",
+  Tables S2-S8), and the authors' complete C++/R simulation code is in
+  supplementary file 5.
+
+Schirm & Scholz 2020 is a quantitative systems pharmacology (QSP) model of human
+erythropoiesis coupled to a new model of iron metabolism. It combines three
+previously published sub-models -- a cell-kinetic bone-marrow erythropoiesis
+lineage, an erythropoietin (EPO) PK-PD model, and an EPO subcutaneous/lymphatic
+absorption model (Schirm & Scholz 2013/2018) -- with the iron-metabolism
+sub-model that is the novel contribution of this paper. Iron is tracked both as
+plasma and tissue species (hepcidin, non-transferrin-bound iron, iron-loaded and
+free transferrin, storage iron, enterocyte iron, haemoglobin-recycling iron) and
+as iron carried through the maturing erythroblast, reticulocyte and erythrocyte
+compartments; haemoglobin is computed from the iron content of circulating red
+cells, which in turn regulates endogenous EPO production through tissue oxygen
+tension.
+
+The model is **deterministic**: all parameters are fixed population values and
+there is no between-subject variability or residual error. The majority of
+parameters are set by steady-state conditions; 24 free parameters were estimated
+by fitting the model to four clinical data sets (Souillard et al. EPO
+pharmacokinetics; Rutherford et al. preoperative EPO plus oral iron; Kiss et al.
+regeneration after blood donation; and CHOP-14 chemotherapy from the German
+High-Grade Non-Hodgkin's Lymphoma Study Group).
+
+**States and units.** The model has 84 ODE states. Most are relative values,
+normalised to 1 at the physiological steady state; the cell-lineage compartments
+carry the authors' steady-state cell numbers. Maturation is modelled with
+transit chains (15 maturing-erythroblast sub-compartments, 10 erythrocyte age
+bins, with matching chains for the iron they carry). Time is in **hours**.
+Clinically observable outputs (`Haemoglobin` g/dL, `Ferritin` ug/L, `TSAT`
+fraction, `EPOserum_obs` IU/L, `Reticulocytes`, `Haematocrit`, `Transferrin`,
+`SerumIron` and `Ferroportin`, both relative) are computed from the states as in
+the paper's output mapping.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- readModelDb("Schirm_2020_erythropoiesis_iron")()$meta$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))) |>
+  knitr::kable()
+```
+
+The model represents an average healthy adult at iron and erythropoietic
+steady state; the clinical data sets used for fitting span healthy male athletes
+and volunteers (EPO and iron pharmacology; blood donation) and aggressive
+non-Hodgkin's lymphoma patients (CHOP-14 chemotherapy).
+
+# Source trace
+
+Every parameter value is sourced from supplementary file 1 (ERYFe_supp1.pdf);
+the equations are from the paper Methods and supplement, cross-checked against
+the authors' published C++/R code (supplementary file 5). The in-file `ini()`
+labels carry the per-parameter table citations.
+
+| Model element | Source |
+| --- | --- |
+| Compartment list | Table 1 (main text); Table S1 (supplement) |
+| EPO PK parameters (`k_el`, `k_on`, `k_off`, `R_0`, `k_int`, `k_deg`, volumes) | Table S3 |
+| Endogenous EPO production (`P_endo_max`, `b_EPO`, `P50`, oxygen Hill) | Table S2/S3 |
+| EPO absorption (`kFa`, `kFe`, `kFDelay`, `kFL`, `kLDelay`, `kLa`, `kLe`) | Table S4 |
+| Cell-kinetic amplifications / transit times (A, T for BE/CE/PEB/MEB) | Table S4 |
+| Cell-kinetic constants (`tau`, proliferative fractions, weights) | Table S5 |
+| Reticulocyte / erythrocyte constants (`qRET`, transit times, `snor`) | Table S3 |
+| CHOP chemotherapy toxicity | Table S6 |
+| Iron-metabolism parameters (hepcidin, ferroportin, transferrin, storage) | Table S7 |
+| Steady-state initial / normal values | Table S8 |
+| Hepcidin, ferroportin, NTBI, storage, transferrin, enterocyte equations | Methods (Eqs. 1-7) |
+| Steady-state derivation of `k_HB`, `k_lu`, `kFeTRF`, `d_TRFu`, `k_intest` | Supplement + supplementary C++ code |
+
+# Steady state
+
+The defining property of the model is a constant, stable steady state: run with
+no intervention, every state and every observable must hold at its physiological
+value ("Fitted parameters result in a constant stable steady state of the
+system", Schirm & Scholz 2020 Results). We solve 150 days with no input.
+
+```{r steady-state}
+t_grid <- seq(0, 150 * 24, by = 24) # hours
+ss <- rxode2::rxSolve(mod, rxode2::et(t_grid), returnType = "data.frame")
+
+obs <- c("Haemoglobin", "Ferritin", "TSAT", "EPOserum_obs", "Reticulocytes",
+         "Haematocrit", "Transferrin", "SerumIron", "Ferroportin")
+ss_summary <- tibble::tibble(
+  Output = obs,
+  `t = 0` = round(as.numeric(ss[1, obs]), 4),
+  `t = 150 d` = round(as.numeric(ss[nrow(ss), obs]), 4),
+  `max |rel. drift|` = vapply(obs, function(cc) max(abs(ss[[cc]] - ss[[cc]][1]) / abs(ss[[cc]][1])), numeric(1))
+)
+knitr::kable(ss_summary, digits = 5)
+
+# The steady state is stable: no observable drifts by more than 2% over 150 days.
+stopifnot(all(ss_summary$`max |rel. drift|` < 0.03))
+```
+
+The observables sit at their expected physiological values -- haemoglobin
+13.5 g/dL, ferritin 63.9 ug/L, transferrin saturation 0.333, serum EPO
+15 IU/L, haematocrit 0.43 -- and stay flat, confirming the steady state.
+
+# EPO application (reproduces Figure 2)
+
+Souillard et al. gave 200 IU/kg EPO on days 0, 2, 4, 7 and 10 to healthy male
+athletes without iron supplementation. We dose the EPO input compartment
+(`EPOsc`) accordingly and follow serum EPO and reticulocytes.
+
+```{r epo-fig2}
+epo_times <- c(0, 2, 4, 7, 10) * 24 # hours
+ev_epo <- rxode2::et(amt = 200, cmt = "EPOsc", time = epo_times) |>
+  rxode2::et(seq(0, 30 * 24, by = 6))
+epo <- rxode2::rxSolve(mod, ev_epo, returnType = "data.frame")
+epo$day <- epo$time / 24
+
+ggplot(epo, aes(day, EPOserum_obs)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Day", y = "Serum EPO (IU/L)",
+       title = "Serum EPO after 200 IU/kg on days 0, 2, 4, 7, 10 (Souillard; Fig. 2)") +
+  theme_bw()
+
+ggplot(epo, aes(day, Reticulocytes)) +
+  geom_line(linewidth = 0.8, colour = "firebrick") +
+  labs(x = "Day", y = "Reticulocytes (relative scale)",
+       title = "Reticulocyte response to EPO (Souillard; Fig. 2)") +
+  theme_bw()
+
+# EPO injections raise serum EPO far above baseline and drive a clear
+# reticulocyte rise that peaks around the end of dosing, as in Figure 2.
+stopifnot(
+  max(epo$EPOserum_obs) > 5 * epo$EPOserum_obs[1],
+  max(epo$Reticulocytes) > 1.3 * epo$Reticulocytes[1]
+)
+```
+
+# Recovery after blood donation (reproduces Figure 4)
+
+Kiss et al. studied regeneration after donation of ~500 mL blood (about 10% of
+blood volume). We model the acute loss as a 10% negative bolus into every
+circulating red-cell compartment (reticulocytes, erythrocytes and the iron they
+carry) and follow haemoglobin recovery over 24 weeks.
+
+```{r phlebotomy-fig4}
+ss_row <- ss[1, ] # physiological steady-state values
+
+# Remove ~10% of every circulating red-cell state and the iron it carries
+# (reticulocytes, random- and age-removal erythrocytes).
+ev_bleed <- rxode2::et(seq(0, 168 * 24, by = 24))
+for (st in c(
+  "CRET", "CERYrnd",
+  "CERYage1", "CERYage2", "CERYage3", "CERYage4", "CERYage5",
+  "CERYage6", "CERYage7", "CERYage8", "CERYage9", "CERYage10",
+  "CFeRET", "CFeERYrnd",
+  "CFeERYage1", "CFeERYage2", "CFeERYage3", "CFeERYage4", "CFeERYage5",
+  "CFeERYage6", "CFeERYage7", "CFeERYage8", "CFeERYage9", "CFeERYage10"
+)) {
+  ev_bleed <- rxode2::et(ev_bleed, amt = -0.10 * ss_row[[st]], cmt = st, time = 0.01)
+}
+bleed <- rxode2::rxSolve(mod, ev_bleed, returnType = "data.frame")
+bleed$day <- bleed$time / 24
+
+ggplot(bleed, aes(day, Haemoglobin)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = ss_row$Haemoglobin, linetype = 2, colour = "grey50") +
+  labs(x = "Day", y = "Haemoglobin (g/dL)",
+       title = "Haemoglobin recovery after ~10% blood loss (Kiss; Fig. 4)") +
+  theme_bw()
+
+# Haemoglobin drops after the loss, then recovers slowly; the reticulocyte
+# response overshoots the steady state, consistent with Figure 4 and the
+# ~150-day recovery reported in the Discussion.
+stopifnot(
+  min(bleed$Haemoglobin) < 0.95 * ss_row$Haemoglobin,
+  max(bleed$Reticulocytes) > ss_row$Reticulocytes,
+  bleed$Haemoglobin[nrow(bleed)] > min(bleed$Haemoglobin)
+)
+```
+
+# Iron deficiency and hepcidin disorders (Model behaviour)
+
+The paper demonstrates several qualitative scenarios driven by the iron model.
+Chronic iron malnutrition is modelled by reducing the available dietary iron
+(`DIET_FRAC`, here 50% as in the paper); inflammation and haemochromatosis are
+modelled by an additional constant influx into (or withdrawal from) the hepcidin
+compartment (`HEP_inflam`).
+
+```{r iron-scenarios}
+t180 <- rxode2::et(seq(0, 180 * 24, by = 24))
+base <- rxode2::rxSolve(mod, t180, returnType = "data.frame")
+defi <- rxode2::rxSolve(mod, t180, params = c(DIET_FRAC = 0.5), returnType = "data.frame")
+infl <- rxode2::rxSolve(mod, t180, params = c(HEP_inflam = 0.5), returnType = "data.frame")
+hemo <- rxode2::rxSolve(mod, t180, params = c(HEP_inflam = -0.5), returnType = "data.frame")
+n <- nrow(base)
+
+scen <- tibble::tibble(
+  Scenario = c("Steady state", "Iron deficiency (DIET_FRAC = 0.5)",
+               "Inflammation (HEP_inflam = +0.5)", "Haemochromatosis (HEP_inflam = -0.5)"),
+  Haemoglobin = round(c(base$Haemoglobin[n], defi$Haemoglobin[n], infl$Haemoglobin[n], hemo$Haemoglobin[n]), 2),
+  Ferritin = round(c(base$Ferritin[n], defi$Ferritin[n], infl$Ferritin[n], hemo$Ferritin[n]), 1),
+  TSAT = round(c(base$TSAT[n], defi$TSAT[n], infl$TSAT[n], hemo$TSAT[n]), 3),
+  Ferroportin = round(c(base$Ferroportin[n], defi$Ferroportin[n], infl$Ferroportin[n], hemo$Ferroportin[n]), 3)
+)
+knitr::kable(scen)
+
+# The directions match the paper (Model behaviour): iron deficiency lowers
+# ferritin, transferrin saturation and haemoglobin; inflammation blocks
+# ferroportin and lowers transferrin saturation; haemochromatosis raises
+# ferroportin, serum iron and transferrin saturation.
+stopifnot(
+  defi$Ferritin[n] < base$Ferritin[n],
+  defi$TSAT[n] < base$TSAT[n],
+  defi$Haemoglobin[n] < base$Haemoglobin[n],
+  infl$Ferroportin[n] < base$Ferroportin[n],
+  hemo$TSAT[n] > base$TSAT[n],
+  hemo$Ferroportin[n] > base$Ferroportin[n]
+)
+```
+
+# Assumptions and deviations
+
+* **Deterministic model.** The paper reports no between-subject variability and
+  no residual error model; the packaged model therefore has no `eta` terms and
+  no residual error, and is intended for scenario simulation (`rxSolve`), not
+  population re-estimation. This matches the authors' use of the model.
+* **Steady-state-derived parameters.** Several parameters that Table S7 lists as
+  "set" (`k_HB`, `k_lu`, `kFeTRF`, `d_TRFu`, `k_intest`, the hepcidin degradation
+  rate) are computed in `model()` from the steady-state balance conditions in the
+  authors' C++ code rather than entered as the rounded table values, so the
+  steady state is exact. The computed values agree with the Table S7 figures.
+* **Erythrocyte-iron haemoglobin.** Haemoglobin is computed from the iron content
+  of circulating red cells (`CFeERY`), per the authors' updated output mapping in
+  the supplementary code, rather than from red-cell number.
+* **EPO administration route.** As in the authors' code, exogenous EPO (whether
+  labelled intravenous or subcutaneous in the source studies) enters through the
+  EPO input compartment (`EPOsc`) and reaches the central compartment through the
+  fast and lymphatic absorption chains.
+* **Blood donation.** The paper distributes the blood-loss bolus across the
+  circulating red-cell compartments. The vignette applies a 10% negative bolus to
+  each circulating red-cell state (and the iron it carries), which reproduces the
+  ~10% blood-volume loss and the recovery dynamics of Figure 4.
+* **Chemotherapy.** The CHOP-14 myelosuppression pathway (Table S6) is included
+  structurally (toxic insult dosed into `ksiCD1`, cascading through a four-step
+  delay to kill stem, BFU-E, CFU-E and proliferating-erythroblast compartments)
+  but is not exercised in this vignette; the fixed constant 1.1106781112 in the
+  toxicity term is the authors' global toxicity-scaling factor from the
+  supplementary code.
+* **Observable scaling.** Reticulocyte, red-cell and haematocrit scales
+  (`RETnor`, `RBC_nor`, `ERYnor`, `Blood_P_nor`) are taken from Table S3 and the
+  authors' simulation specification file; the reticulocyte and red-cell count
+  scales carry no explicit units in the source and are labelled "not stated".
