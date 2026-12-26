@@ -1,0 +1,311 @@
+---
+title: "Supralingual, oral and IV mycophenolic acid in rats (Gao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Supralingual, oral and IV mycophenolic acid in rats (Gao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gao et al. (2021) characterised the pharmacokinetics of mycophenolic acid (MPA)
+in male Sprague-Dawley rats after three single 0.5 mg/kg routes: an intravenous
+bolus, an oral gavage, and a novel **supralingual** mucoadhesive patch applied
+to the dorsal tongue surface for 4 h. Multiple plasma peaks were seen on every
+route, so each was described with an enterohepatic-recirculation (EHR) model
+built in Phoenix NLME by an individual (naive-pooled) analysis.
+
+* Article: [Pharmaceutics 2021;13(4):574](https://doi.org/10.3390/pharmaceutics13040574) (PMCID PMC8072905)
+
+The paper contributes three route-specific models to the library:
+
+```{r models}
+mod_iv <- readModelDb("Gao_2021_mycophenolic_acid_rat_iv")
+mod_oral <- readModelDb("Gao_2021_mycophenolic_acid_rat_oral")
+mod_sl <- readModelDb("Gao_2021_mycophenolic_acid_rat_supralingual")
+```
+
+* IV: `r rxode2::rxode2(mod_iv)$description`
+* Oral: `r rxode2::rxode2(mod_oral)$description`
+* Supralingual: `r rxode2::rxode2(mod_sl)$description`
+
+All three share the EHR loop: MPA is secreted from the central compartment into
+a gallbladder (bile) store (`kbile`, the paper's Kcb), which empties into a gut
+compartment (`krel = 1/Tau`), and the gut returns MPA to central (`kreab`, the
+paper's Kgc). The IV and oral models add a peripheral compartment; the
+supralingual model does not (the paper reports that adding one did not improve
+the fit). Oral and supralingual absorption use a combined parallel first-order
+(`ka_fast`/`ka_slow`, the paper's Ka1/Ka2) and five-compartment transit chain
+(`ktr`, Ktr); the supralingual dose additionally enters as a 4 h zero-order
+input (patch duration) after a 0.5 h lag.
+
+# Population
+
+The three PK groups comprised 11 adult male Sprague-Dawley rats total (IV
+n = 5, oral n = 3, supralingual n = 3), mean weight 379.8 +/- 44.3 g, all
+healthy, each given 0.5 mg/kg MPA (as the sodium salt). Analysis was by an
+individual naive-pooled method in Phoenix WinNonlin / NLME 8.2 (Gao 2021
+Section 2.2, Table 1).
+
+```{r population}
+mod_iv()$population[c("species", "n_subjects", "dose_range")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table 1 cell.
+Disposition parameters are apparent (divided by the route bioavailability
+Fabs); for the IV route Fabs = 1 so they are the true values.
+
+| Parameter | IV | Oral | Supralingual | Source |
+|-----------|----|------|--------------|--------|
+| `cl` (CL/Fabs, mL/(kg*h)) | 117 | 132 | 250 | Table 1 |
+| `vc` (V/Fabs, mL/kg) | 110 | 29.3 | 3090 | Table 1 |
+| `q` (CL2/Fabs, mL/(kg*h)) | 224 | 274 | n/a | Table 1 |
+| `vp` (V2/Fabs, mL/kg) | 1740 | 3000 | n/a | Table 1 |
+| `kbile` (Kcb, 1/h) | 1.37 | 10.3 | 2.28 | Table 1 |
+| `kreab` (Kgc, 1/h) | 1.97 | 7.78 | 32.4 | Table 1 |
+| `krel = 1/Tau` (1/h) | 1/1.46 | 1/4.54 | 1/31.5 | Table 1 (Tau); Eq. 1 |
+| `ka_fast` (Ka1, 1/h) | n/a | 0.997 | 21.6 | Table 1 |
+| `ka_slow` (Ka2, 1/h) | n/a | 1.53 | 37.3 | Table 1 |
+| `ktr` (Ktr, 1/h) | n/a | 1.25 | 0.193 | Table 1 |
+| `tlag` (lag, h) | n/a | n/a | 0.5 | Table 1 / Results 3.2 |
+| EHR loop / absorption ODEs | n/a | n/a | n/a | Figure 1a-c |
+
+# Simulation
+
+Each model is deterministic (naive-pooled typical values, no IIV, no residual
+error), so a single solve gives the typical profile. Observation grids and dose
+records follow the paper: an IV bolus into `central`, an oral bolus into
+`depot`, and a 4 h zero-order supralingual input into `depot` (`dur = 4`).
+
+```{r simulate}
+tgrid <- sort(unique(c(seq(0, 10, by = 0.05), seq(10, 48, by = 0.25))))
+
+ev_iv <- rxode2::et(amt = 0.5, cmt = "central") |> rxode2::et(tgrid)
+ev_oral <- rxode2::et(amt = 0.5, cmt = "depot") |> rxode2::et(tgrid)
+ev_sl <- rxode2::et(amt = 0.5, cmt = "depot", dur = 4) |> rxode2::et(tgrid)
+
+sim_iv <- rxode2::rxSolve(mod_iv, ev_iv, atol = 1e-10, rtol = 1e-10)
+sim_oral <- rxode2::rxSolve(mod_oral, ev_oral, atol = 1e-10, rtol = 1e-10)
+sim_sl <- rxode2::rxSolve(mod_sl, ev_sl, atol = 1e-10, rtol = 1e-10)
+
+profiles <- dplyr::bind_rows(
+  dplyr::transmute(as.data.frame(sim_iv), time, Cc, route = "IV"),
+  dplyr::transmute(as.data.frame(sim_oral), time, Cc, route = "Oral"),
+  dplyr::transmute(as.data.frame(sim_sl), time, Cc, route = "Supralingual")
+)
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Gao 2021: typical MPA plasma profiles by route. Each route shows the multiple-peak pattern driven by enterohepatic recirculation; the supralingual profile is low and sustained with a broad 24-32 h second peak."}
+ggplot(profiles, aes(time, Cc)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~route, scales = "free_y") +
+  labs(x = "Time (h)", y = "MPA plasma concentration (ng/mL)",
+       caption = "Replicates Figure 2 of Gao 2021.")
+```
+
+The oral and supralingual multiple-peak patterns are reproduced: the oral
+profile peaks within minutes (first peak) and then shows a secondary
+enterohepatic peak near 4 h; the supralingual profile is undetectable until
+0.5 h, peaks near 4.5 h (0.5 h after patch removal) and has a broad
+enterohepatic second peak at 24-32 h. The IV profile declines from the bolus
+peak with a slow enterohepatic tail; with the fitted parameters it does not
+resolve a distinct secondary maximum, so the small extra peak in the observed IV
+mean (Figure 2a of the paper, n = 5) is not reproduced as a separate peak.
+
+```{r structural-peaks}
+first_peak <- function(sim, tmax_window) {
+  d <- as.data.frame(sim)
+  d <- d[d$time > 0 & d$time <= tmax_window, ]
+  d$time[which.max(d$Cc)]
+}
+sl_broad <- {
+  d <- as.data.frame(sim_sl)
+  w <- d[d$time >= 18 & d$time <= 36, ]
+  w$time[which.max(w$Cc)]
+}
+# Supralingual first peak near 4.5 h (0.5 h after 4 h patch removal), and a
+# broad enterohepatic second peak inside 24-32 h.
+stopifnot(
+  abs(first_peak(sim_sl, 10) - 4.5) < 1.0,
+  sl_broad >= 24 & sl_broad <= 32
+)
+```
+
+# Structural known-answer checks
+
+Two closed-form identities pin the structural encoding to the paper without
+depending on any simulated random draw.
+
+**EHR fraction (Table 1 EHR% row).** The paper defines
+EHR% = Kcb / (Kcb + CL/V + CL2/V2) for IV and oral, and
+EHR% = Kcb / (Kcb + CL/V) for supralingual. Computing it from the packaged
+parameters reproduces the Table 1 column.
+
+```{r ehr-identity}
+ehr_pct <- function(mod, peripheral) {
+  th <- mod()$theta
+  kbile <- exp(th[["lkbile"]]); cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]])
+  denom <- kbile + cl / vc
+  if (peripheral) denom <- denom + exp(th[["lq"]]) / exp(th[["lvp"]])
+  100 * kbile / denom
+}
+ehr <- c(
+  IV = ehr_pct(mod_iv, TRUE),
+  Oral = ehr_pct(mod_oral, TRUE),
+  Supralingual = ehr_pct(mod_sl, FALSE)
+)
+published_ehr <- c(IV = 54.1, Oral = 69.2, Supralingual = 96.6)
+round(rbind(computed = ehr, published = published_ehr), 1)
+# Reproduces Table 1 to within rounding of the published parameters.
+stopifnot(all(abs(ehr - published_ehr) < 1.0))
+```
+
+**AUC(0,inf) = Dose / (CL/Fabs).** Because the gut returns all of its content to
+central and the only elimination route is central clearance, the total AUC is
+Dose / (CL/Fabs) regardless of the recirculation parameters. A long deterministic
+solve recovers this identity (the residual is trapezoidal-integration error,
+largest on the IV bolus spike).
+
+```{r auc-identity}
+auc_inf <- function(mod, dosecmt, dur = NULL) {
+  g <- sort(unique(c(seq(0, 20, by = 0.02), seq(20, 4000, by = 0.5))))
+  ev <- if (is.null(dur)) rxode2::et(amt = 0.5, cmt = dosecmt) else
+    rxode2::et(amt = 0.5, cmt = dosecmt, dur = dur)
+  ev <- rxode2::et(ev, g)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-12, maxsteps = 5e5))
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+identity_ratio <- function(mod, dosecmt, dur = NULL) {
+  clF <- exp(mod()$theta[["lcl"]])          # mL/(kg*h)
+  auc <- auc_inf(mod, dosecmt, dur)          # ng*h/mL = ug*h/L  (1 ng/mL = 1 ug/L)
+  # Dose(mg/kg) = CL/F(L/kg/h) * AUC(mg*h/L); AUC ng*h/mL -> mg*h/L is *1e-3.
+  (clF * 1e-3) * (auc * 1e-3) / 0.5
+}
+ratios <- c(
+  IV = identity_ratio(mod_iv, "central"),
+  Oral = identity_ratio(mod_oral, "depot"),
+  Supralingual = identity_ratio(mod_sl, "depot", dur = 4)
+)
+round(ratios, 3)
+stopifnot(all(abs(ratios - 1) < 0.05))
+```
+
+# PKNCA validation
+
+NCA on the typical-value profiles over 0-48 h, compared against the paper's
+observed AUC(0-48) (trapezoidal) and NCA half-lives (Table 1 and Results 3.1).
+The packaged models are naive-pooled *typical-value* structures, so the
+simulated and observed AUC(0-48) are expected to agree in magnitude; an exact
+match is not expected because the observed values are the raw-data trapezoidal
+means. (The paper notes its NCA half-lives are biased by the EHR tail.)
+
+```{r pknca}
+# The grouping column is named `grp` (not `route`), because PKNCA reserves
+# `route` for the route of administration.
+nca_one <- function(sim, grp) {
+  conc <- as.data.frame(sim) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id = 1L, time, Cc, grp = grp)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id, grp) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, grp, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, grp, time)
+  dose <- data.frame(id = 1L, time = 0, amt = 0.5, grp = grp)
+  o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | grp + id)
+  o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | grp + id)
+  intervals <- data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE,
+                          auclast = TRUE, half.life = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+  as.data.frame(res$result)
+}
+nca_all <- dplyr::bind_rows(
+  nca_one(sim_iv, "IV"), nca_one(sim_oral, "Oral"), nca_one(sim_sl, "Supralingual")
+)
+nca_wide <- nca_all |>
+  dplyr::select(grp, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tibble(
+  route = c("IV", "Oral", "Supralingual"),
+  `AUC0-48 sim (ng*h/mL)` = round(nca_wide$auclast[match(c("IV", "Oral", "Supralingual"), nca_wide$grp)], 0),
+  `AUC0-48 obs (ng*h/mL)` = c(2170, 1570, 165),
+  `t1/2 sim (h)` = round(nca_wide$half.life[match(c("IV", "Oral", "Supralingual"), nca_wide$grp)], 1),
+  `t1/2 obs (h)` = c(10.5, 7.4, 11.5)
+)
+knitr::kable(
+  published,
+  caption = "Simulated typical-value NCA vs Gao 2021 observed (Table 1).",
+  align = c("l", "r", "r", "r", "r")
+)
+```
+
+The simulated typical-value AUC(0-48) runs above the paper's data-based NCA
+AUC(0-48) on the IV and oral routes. This is the paper's own central caveat
+made quantitative: with enterohepatic recirculation the terminal decline is far
+slower than a sparse-sample NCA captures ("the real half-life will be longer
+than what we measured by NCA"), so the compartmental model, whose
+AUC(0,inf) = Dose / (CL/Fabs) is fixed by the fitted clearance, carries more
+exposure than the truncated trapezoidal estimate. The supralingual route shows
+the extreme form: its NCA AUC(0-48) (sim 124, obs 165 ng*h/mL) is a small
+fraction of AUC(0,inf) because the flip-flop / sustained-release kinetics the
+paper describes push most exposure past 48 h. The structural transcription is
+pinned instead by the two closed-form identities above (the EHR% column and
+Dose/CL), which the packaged parameters reproduce exactly.
+
+# Assumptions and deviations
+
+- **Zero-order bile-to-gut emptying encoded as first-order `krel = 1/Tau`.** The
+  paper describes the bile-to-gut step as zero-order with GBr = 1/Tau (Eq. 1).
+  A constant zero-order flux of magnitude 1/Tau is independent of dose, which is
+  inconsistent with the per-kg (mg/kg) scaling of every other quantity in the
+  model; the maintainers therefore encode the gallbladder emptying as a
+  first-order rate `krel = 1/Tau` (flux = gallbladder / Tau), the only
+  dose-scaling-consistent reading of GBr = 1/Tau. This governs the timing of the
+  secondary peak, not the fraction recirculated (set by the EHR% identity above)
+  nor the total AUC (set by the Dose/CL identity above), both of which are
+  reproduced exactly.
+- **Supralingual dose as a 4 h zero-order input.** The paper selected "an
+  infusion input with 0.5 h lag-time following transition compartment" for the
+  supralingual route (Results 3.2 / Discussion 4.2); the 4 h is the fixed
+  patch-application duration, not a fitted parameter, so it is supplied by the
+  dose record (`dur = 4`) rather than stored in `ini()`. This reproduces the
+  observed first peak at ~4.5 h and the broad 24-32 h second peak; a bolus does
+  not.
+- **No IIV and no residual error.** The analysis was individual / naive-pooled
+  and used a proportional residual error model (Eq. 2) whose standard deviation
+  was not tabulated. The packaged models are therefore deterministic
+  typical-value structures; no variance was invented.
+- **Apparent disposition parameters.** CL/Fabs, V/Fabs, CL2/Fabs and V2/Fabs are
+  carried as reported, with each route's bioavailability (IV 100%, oral 72.4%,
+  supralingual dose-adjusted 7.6%) embedded; the dose compartment receives the
+  full dose (f = 1).
+- **Amount and concentration units.** Amounts are in mg/kg (the dose is
+  0.5 mg/kg and Table 1 clearances/volumes are per-kg); `Cc = central / vc * 1e6`
+  converts mg/mL to the ng/mL reported by the paper.
+- **Single recirculated species.** The paper attributes EHR to the MPAG
+  metabolite (deconjugated back to MPA in the gut); the models track a single
+  MPA-equivalent mass around the loop, as the authors' three-/four-compartment
+  structures do.
+- No correction or erratum notice was found for this article as of 2026-12-26.

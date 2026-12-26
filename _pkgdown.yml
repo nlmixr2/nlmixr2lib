@@ -6878,6 +6878,12 @@ navbar:
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "Mycophenolic acid active sle ctrough (Chen 2020)"
         href: articles/Chen_2020_mycophenolic_acid.html
+      - text: "Mycophenolic acid rat iv (Gao 2021)"
+        href: articles/Gao_2021_mycophenolic_acid_supralingual.html
+      - text: "Mycophenolic acid rat oral (Gao 2021)"
+        href: articles/Gao_2021_mycophenolic_acid_supralingual.html
+      - text: "Mycophenolic acid rat supralingual (Gao 2021)"
+        href: articles/Gao_2021_mycophenolic_acid_supralingual.html
       - text: "Mycophenolic acid sledai auc (Chen 2020)"
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "Mycophenolic acid sledai ctrough (Chen 2020)"
@@ -12477,6 +12483,7 @@ articles:
   - articles/Ganesan_2023_tebipenem
   - articles/Gao_2012_exenatide
   - articles/Gao_2020_teicoplanin
+  - articles/Gao_2021_mycophenolic_acid_supralingual
   - articles/Gao_2021_ramucirumab
   - articles/Gao_2022_cyclosporine
   - articles/Gao_2025_cefquinome
