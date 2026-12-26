@@ -1,0 +1,647 @@
+---
+title: "HIV primary infection viral dynamics (Reeves 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV primary infection viral dynamics (Reeves 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Reeves_2021_hiv"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Reeves_2021_hiv"))$description`
+* Article: [J R Soc Interface 2021;18(179):20210314](https://doi.org/10.1098/rsif.2021.0314)
+* Electronic Supplementary Material: [FigShare (Tables S1-S4, Figures S1-S8)](https://doi.org/10.6084/m9.figshare.14793954.v1)
+
+Reeves et al. (2021) developed a population nonlinear mixed-effects (pNLME)
+within-host viral dynamics model of acute primary HIV-1 infection to estimate
+infection timing (eclipse duration) in HIV prevention trials. Out of 30
+candidate models spanning four mechanistic structures (Supplementary Table S1),
+the lowest AIC (1311) and BIC (1405) selected the Holte/Cardozo nonlinear
+infected-cell death model (Model 2h, Methods Section 4.3, Equation 4.1):
+
+$$
+\frac{dS}{dt} = \alpha_S - \delta_S S - \beta S V, \qquad
+\frac{dI}{dt} = \beta S V - \kappa I^{h + 1}, \qquad
+\frac{dV}{dt} = \pi I - \gamma V - \beta S V,
+$$
+
+where $S$ (`target`, cells/uL) is the concentration of HIV-susceptible CD4+
+target cells, $I$ (`infected`, cells/uL) is the concentration of productively
+infected cells, and $V$ (`virus`, copies/uL in the ODE system; observed as
+$1000\,V$ copies/mL) is plasma HIV-1 RNA. The density-dependent infected-cell
+death term $\kappa I^{h + 1}$ coarsely captures escalating innate and adaptive
+immune killing without an explicit immune-effector compartment.
+
+Model time $t = 0$ marks the start of the deterministic phase (time $-t_{\text{det}}$
+relative to the first positive viral load), initialized at the virus-free
+target-cell equilibrium $S(0) = \alpha_S / \delta_S$, fixed threshold plasma
+viral load $V_0 = 0.01$ copies/mL ($10^{-5}$ copies/uL), and quasi-steady
+infected-cell density $I(0) = \gamma V(0) / \pi$. The derived output
+`t_rel_first_pos = t - tdet` gives days relative to the first positive viral
+load, and `log10_viral_load = log10(1000 * virus)` is the $\log_{10}$ plasma
+viral load in copies/mL.
+
+# Population
+
+The model was fitted to longitudinal plasma HIV-1 RNA viral loads from 46
+untreated acute HIV-1 study participants in the RV217 prospective cohort
+(drawn from 155 diagnosed acute HIV-1 infections among 3173 enrolled high-risk
+individuals across Kenya, Tanzania, Thailand, and Uganda; Robb et al. 2016).
+The 46 modelled participants were Thai and Ugandan men, women, and transgender
+individuals who did not initiate antiretroviral treatment during the modelled
+acute-infection window and had more than three detectable longitudinal viral
+load observations. Participants underwent twice-weekly fingerstick screening
+with the Aptima HIV-1 RNA Qualitative Assay (Hologic) prior to diagnosis, and
+twice-weekly quantitative PCR (limit of detection 20 copies/mL; roughly 10
+visits in the first month) after diagnosis. Early viral load at Aptima
+diagnosis was imputed by linear regression on raw Aptima signal (upper bound
+34) for 28 of the 46 participants, and last negative visits were retained as
+left-censored observations in Monolix SAEM estimation.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Reeves_2021_hiv"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/therapeuticArea/Reeves_2021_hiv.R` and consolidated below.
+
+| Element | Packaged value | Source location |
+|---|---|---|
+| ODEs (`target`, `infected`, `virus`) | Equation 4.1 (Model 2h) | Methods Section 4.3, Eq. 4.1; Table S1 row 2h |
+| `ltdet` ($t_{\text{det}}$) | `log(10.52)` day | Table S2 (`tdet_pop = 10.52`, RSE 5.69%) |
+| `lalphaS` ($\alpha_S$) | `log(42.7)` cells/uL/day | Table S2 (`alphaS_pop = 42.7`, RSE 49.78%; no IIV in Model 2h) |
+| `ldeltaS` ($\delta_S$) | `log(0.001)` 1/day | Table S2 (`deltaS_pop = 0.001`, RSE 28.17%) |
+| `lbeta` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
+| `lrho` ($\pi$, coded as `rho`) | `1.33 * log(10)` (`21.38` virions/cell/day) | Table S2 (`log10(pi)_pop = 1.33`, RSE 16.51%) |
+| `lkappa` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
+| `lh` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
+| `lgamma` ($\gamma$) | `fixed(log(23))` 1/day | Methods Section 4.2 & Table S3 caption (Ramratnam et al. 1999) |
+| `lV0` ($V_0$) | `fixed(log(0.01))` copies/mL | Methods Section 4.2 & Table S3 caption (`V(-tdet) = 0.01 copies/mL`) |
+| `etaltdet` | `0.2704` (`0.52^2`) | Table S2 (`omega_tdet = 0.52`, RSE 11.46%) |
+| `etalh` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
+| `etaldeltaS` | `2.0164` (`1.42^2`) | Table S2 (`omega_deltaS = 1.42`, RSE 16.48%) |
+| `etalbeta` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
+| `etalrho` | `1.325475` (`(0.50 * log(10))^2`) | Table S2 (`omega_log10pi = 0.50`, RSE 16.43%) |
+| `etalkappa` | `0.2500` (`0.50^2`) | Table S2 (`omega_deltaI = 0.50`, RSE 40.67%; Model 2h `sigma_kappa` in Table S1) |
+| 4x4 block correlations | Higham nearest-PD repair of `(0.67, 0.51, 0.60, -0.21, 0.58, 0.47)` | Table S2 (max shift `0.00179`, exact 2-decimal round-trip) |
+| `addSd` ($\sigma_V$) | `0.45` log10 copies/mL | Table S2 (`sigma_V = 0.45`, RSE 3.25%) |
+
+## Dimensional analysis
+
+Every state inside the ODE system is expressed on a consistent per-microlitre
+basis (`cells/uL` for `target` and `infected`, `copies/uL` = `virions/uL` for
+`virus`), and observed plasma viral load multiplies `virus` by `1000 uL/mL` to
+report `copies/mL`:
+
+| ODE / algebraic expression | Term-by-term units | Resulting units |
+|---|---|---|
+| `d/dt(target)` | `alphaS` (`cells/uL/day`), `deltaS * target` (`1/day * cells/uL`), `beta * target * virus` (`uL/virion/day * cells/uL * virions/uL`) | `cells/uL/day` |
+| `d/dt(infected)` | `beta * target * virus` (`cells/uL/day`), `kappa * infected^(h+1)` (`(cells/uL)^-h/day * (cells/uL)^(h+1)`) | `cells/uL/day` |
+| `d/dt(virus)` | `rho * infected` (`virions/cell/day * cells/uL`), `gamma * virus` (`1/day * virions/uL`), `beta * target * virus` (1:1 virion entry per cell) | `virions/uL/day` |
+| `target(0) = alphaS / deltaS` | `(cells/uL/day) / (1/day)` | `cells/uL` |
+| `virus(0) = V0 / 1000` | `(copies/mL) / (1000 uL/mL)` | `copies/uL` |
+| `infected(0) = gamma * virus(0) / rho` | `(1/day * virions/uL) / (virions/cell/day)` | `cells/uL` |
+| `viral_load_mL = 1000 * virus` | `(1000 uL/mL) * (copies/uL)` | `copies/mL` |
+
+# Structural and mechanistic checks
+
+Because this is an untreated natural-history viral dynamics model (no drug
+dosing), structural validation replaces PK NCA with virus-free steady-state
+hold, perturbation recovery, flux balance, and omega-block verification.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Reeves_2021_hiv"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+## Virus-free steady-state hold and mass-balance flux check
+
+In the absence of virus (`V0 = 0`, `infected(0) = 0`), the equilibrium target
+cell concentration is $S_0 = \alpha_S / \delta_S = 42.7 / 0.001 = 42{,}700$
+cells/uL, where production ($\alpha_S = 42.7$ cells/uL/day) exactly balances
+natural death ($\delta_S S_0 = 0.001 \times 42{,}700 = 42.7$ cells/uL/day).
+
+```{r steady-state-check}
+ev_ss <- rxode2::et(seq(0, 100, by = 1)) |>
+  as.data.frame() |>
+  mutate(evid = 0L, amt = 0, cmt = "virus")
+
+# Evaluate virus-free equilibrium by zeroing the viral inoculum (exp(-1000) == 0
+# in IEEE-754 double precision, so V(0) = 0 and I(0) = 0 while S(0) = alphaS/deltaS).
+s_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  params = c(lV0 = -1000),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+flux_prod <- exp(mod$theta[["lalphaS"]])
+flux_loss <- exp(mod$theta[["ldeltaS"]]) * (flux_prod / exp(mod$theta[["ldeltaS"]]))
+cat(sprintf(
+  "Virus-free flux balance: prod = %.4f, loss = %.4f, net = %.2e cells/uL/day\n",
+  flux_prod, flux_loss, flux_prod - flux_loss
+))
+cat(sprintf(
+  "Target range over 100 days: [%.6f, %.6f] cells/uL\n",
+  min(s_ss$target), max(s_ss$target)
+))
+
+stopifnot(
+  abs(flux_prod - flux_loss) < 1e-12,
+  max(abs(s_ss$target - 42700)) < 1e-6,
+  max(abs(s_ss$infected)) < 1e-12,
+  max(abs(s_ss$virus)) < 1e-12
+)
+```
+
+## Virus-free perturbation recovery
+
+Displacing the uninfected target-cell pool to $0.5\,S_0$ and $2.0\,S_0$ in the
+absence of infection relaxes monotonically back toward $S_0 = 42{,}700$ cells/uL
+with time constant $1 / \delta_S = 1000$ days:
+
+```{r perturbation-recovery, fig.cap = "Virus-free target-cell perturbation recovery from 0.5x and 2.0x baseline toward S0 = 42,700 cells/uL."}
+obs_pert <- data.frame(time = seq(0, 4000, by = 50), evid = 0L, amt = 0, cmt = "virus")
+
+ev_low <- rbind(
+  data.frame(time = 0, evid = 1L, amt = -0.5 * 42700, cmt = "target"),
+  obs_pert
+)
+ev_high <- rbind(
+  data.frame(time = 0, evid = 1L, amt = 1.0 * 42700, cmt = "target"),
+  obs_pert
+)
+
+s_low <- rxode2::rxSolve(
+  mod_typ, events = ev_low,
+  params = c(lV0 = -1000),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(scenario = "0.5 * S0")
+
+s_high <- rxode2::rxSolve(
+  mod_typ, events = ev_high,
+  params = c(lV0 = -1000),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(scenario = "2.0 * S0")
+
+# Exact analytic trajectory: S(t) = S0 + (S(0) - S0) * exp(-deltaS * t)
+err_low <- max(abs(s_low$target - (42700 + (0.5 * 42700 - 42700) * exp(-0.001 * s_low$time))))
+err_high <- max(abs(s_high$target - (42700 + (2.0 * 42700 - 42700) * exp(-0.001 * s_high$time))))
+stopifnot(
+  err_low < 1e-4,
+  err_high < 1e-4,
+  all(diff(s_low$target) > 0),
+  all(diff(s_high$target) < 0)
+)
+
+bind_rows(s_low, s_high) |>
+  ggplot(aes(time, target, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 42700, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Susceptible target cells S (cells/uL)",
+    colour = "Initial condition"
+  ) +
+  theme_bw()
+```
+
+## Random-effects covariance block verification
+
+Supplementary Table S2 reports the four-parameter correlated random-effects
+block (`deltaS`, `log10(beta)`, `log10(pi)`, `kappa`) to two decimal places.
+When assembled directly from the rounded correlations, the smallest eigenvalue
+is `-0.00368`, so Cholesky decomposition fails. The packaged block uses the
+nearest positive-definite correlation matrix (Higham projection), shifting no
+entry by more than `0.00179` (well inside the +/-0.005 two-decimal rounding
+interval) and rounding back to every published two-decimal correlation:
+
+```{r omega-check}
+om <- mod$omega
+blk_names <- c("etaldeltaS", "etalbeta", "etalrho", "etalkappa")
+om_blk <- om[blk_names, blk_names]
+eig_vals <- eigen(om_blk, symmetric = TRUE)$values
+cor_blk <- cov2cor(om_blk)
+
+pub_cor <- matrix(
+  c(
+     1.00,  0.67,  0.51,  0.60,
+     0.67,  1.00, -0.21,  0.58,
+     0.51, -0.21,  1.00,  0.47,
+     0.60,  0.58,  0.47,  1.00
+  ),
+  nrow = 4, byrow = TRUE,
+  dimnames = list(blk_names, blk_names)
+)
+
+cat("Packaged 4x4 block eigenvalues:", format(eig_vals, digits = 4), "\n")
+cat("Max abs correlation shift from Table S2:", round(max(abs(cor_blk - pub_cor)), 6), "\n")
+
+stopifnot(
+  all(eig_vals > 0),
+  is.matrix(chol(om_blk)),
+  all(round(cor_blk, 2) == pub_cor),
+  max(abs(cor_blk - pub_cor)) < 0.005
+)
+```
+
+# Reproduction of the 46 RV217 individual fits (Figure 3b and Supplementary Figure 2a)
+
+Supplementary Table S3 (CC BY 4.0) tabulates the individual empirical Bayes
+estimates (EBEs) for all 46 RV217 participants (`alphaS = 42.7 cells/uL/day`,
+`gamma = 23 /day`, `V0 = 0.01 copies/mL`). Converting each EBE into its exact
+random effect (`log(param_i) - theta_pop`) and solving through
+`Reeves_2021_hiv` reproduces the individual viral trajectories in Figure 3b and
+the three-compartment dynamics in Supplementary Figure 2a.
+
+```{r s3-load}
+s3 <- tibble::tribble(
+  ~participant, ~tdet, ~deltaS, ~log10beta, ~log10pi, ~kappa, ~h,
+  10066L,  9.62324, 0.00015132, -4.65193, 0.909672, 0.277224, 0.123357,
+  10203L,  8.54516, 0.00204632, -3.26718, 0.817297, 0.527654, 0.127292,
+  10220L,  6.65122, 0.00313841, -3.08099, 0.620871, 0.401491, 0.114859,
+  10428L, 11.10770, 0.00073429, -4.59846, 1.544290, 0.368804, 0.111938,
+  10435L, 19.09190, 0.00027166, -4.47328, 0.904101, 0.264548, 0.110447,
+  10463L,  6.84935, 0.00026507, -4.38649, 0.889934, 0.301887, 0.131843,
+  10723L,  9.97963, 0.00146281, -3.99989, 1.374320, 0.498574, 0.141124,
+  10739L,  9.41100, 0.00019097, -4.95646, 1.243870, 0.261739, 0.127887,
+  10742L, 10.38690, 0.00082387, -5.04620, 2.024910, 0.378250, 0.127800,
+  40007L,  6.24852, 0.00018223, -5.21088, 1.540450, 0.294554, 0.163842,
+  40061L,  5.39621, 0.00314832, -3.31239, 0.903244, 0.445166, 0.141676,
+  40094L, 12.63780, 0.00199422, -4.13477, 1.327970, 0.309711, 0.135990,
+  40100L, 11.29240, 0.00025118, -5.36688, 1.822830, 0.308901, 0.140513,
+  40123L,  7.57667, 0.00329133, -3.84293, 1.309790, 0.365231, 0.121762,
+  40168L, 13.91360, 0.00060717, -4.75154, 1.436150, 0.265229, 0.168813,
+  40231L,  9.42558, 0.00076336, -4.20229, 1.122470, 0.335064, 0.127668,
+  40250L,  7.36099, 0.00109501, -4.47884, 1.528320, 0.348449, 0.147586,
+  40257L,  6.78964, 0.00011896, -5.14310, 1.425380, 0.343796, 0.168909,
+  40265L,  6.95792, 0.00136279, -4.28370, 1.428530, 0.357415, 0.156733,
+  40353L,  6.31939, 0.00143253, -3.29510, 0.661891, 0.472080, 0.115288,
+  40363L,  6.62144, 0.00146629, -4.34715, 1.556720, 0.385113, 0.139406,
+  40511L,  5.98824, 0.00059542, -4.18057, 1.391290, 0.633979, 0.165386,
+  40512L,  7.61647, 0.00135145, -4.56775, 1.710630, 0.365675, 0.151776,
+  40577L,  9.63581, 0.00013342, -5.38839, 1.541980, 0.263169, 0.151545,
+  10753L,  6.92639, 0.00026048, -4.84951, 1.300140, 0.288365, 0.179543,
+  40032L,  9.56705, 0.00444984, -4.01053, 1.998930, 0.763984, 0.143641,
+  40211L, 13.68170, 0.00058183, -4.29235, 1.307000, 0.462561, 0.173981,
+  40503L,  6.45906, 0.00070623, -4.67312, 1.574850, 0.351490, 0.156667,
+  40646L,  5.37830, 0.00013301, -4.82366, 1.067410, 0.294896, 0.131254,
+  10204L, 17.01220, 0.00036347, -4.53213, 1.089320, 0.280075, 0.116799,
+  10374L, 10.59160, 0.00273136, -3.58615, 1.493380, 0.847886, 0.211210,
+  40067L, 16.40390, 0.00214128, -4.33294, 1.954010, 0.629711, 0.160700,
+  40096L, 11.62240, 0.00035585, -4.74625, 1.358420, 0.316595, 0.145131,
+  40134L, 13.94720, 0.00026626, -4.17889, 0.794832, 0.359614, 0.143679,
+  40139L, 22.40290, 0.00150565, -3.88411, 1.719410, 1.072980, 0.103824,
+  40242L, 20.74670, 0.00125992, -3.90151, 1.037660, 0.357604, 0.126244,
+  40283L, 13.84110, 0.00096300, -4.25141, 1.623020, 0.640396, 0.106864,
+  40195L, 19.22630, 0.00180051, -4.28104, 1.768860, 0.550271, 0.169485,
+  40435L, 18.01270, 0.00076233, -4.39397, 1.535450, 0.497526, 0.190491,
+  40492L, 12.28560, 0.00071631, -4.55015, 1.370540, 0.300422, 0.199821,
+  40528L,  2.51471, 0.01188900, -3.04860, 2.295110, 3.538150, 0.213035,
+  40652L, 15.38360, 0.00036841, -3.87475, 0.703953, 0.421935, 0.173104,
+  40700L, 24.93630, 0.00383498, -4.09306, 1.662940, 0.407487, 0.160303,
+  40436L, 10.86770, 0.00066651, -4.11294, 0.839844, 0.257823, 0.173444,
+  40491L, 13.30180, 0.00023218, -4.43882, 0.892541, 0.299901, 0.142118,
+  40737L, 32.63520, 0.00028113, -4.51066, 0.978777, 0.277420, 0.128034
+) |>
+  mutate(id = seq_len(n()))
+
+th <- mod$theta
+indiv_params <- s3 |>
+  transmute(
+    id = id,
+    etaltdet = log(tdet) - th[["ltdet"]],
+    etaldeltaS = log(deltaS) - th[["ldeltaS"]],
+    etalbeta = log10beta * log(10) - th[["lbeta"]],
+    etalrho = log10pi * log(10) - th[["lrho"]],
+    etalkappa = log(kappa) - th[["lkappa"]],
+    etalh = log(h) - th[["lh"]]
+  )
+
+ev_s3 <- expand.grid(id = s3$id, time = seq(0, 105, by = 0.25)) |>
+  mutate(evid = 0L, amt = 0, cmt = "virus") |>
+  arrange(id, time)
+
+sim_s3 <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod,
+    events = ev_s3,
+    params = indiv_params,
+    omega = NA,
+    sigma = NA,
+    rtol = 1e-9,
+    atol = 1e-11,
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  left_join(s3 |> select(id, participant, tdet_pub = tdet), by = "id") |>
+  mutate(
+    weeks_rel = t_rel_first_pos / 7,
+    s0 = exp(th[["lalphaS"]]) / (exp(th[["ldeltaS"]]) * exp(indiv_params$etaldeltaS[id])),
+    pct_dev_S = 100 * (target - s0) / s0
+  )
+
+s3_summary <- sim_s3 |>
+  group_by(id, participant) |>
+  summarise(
+    tdet = first(tdet_pub),
+    peak_log10_vl = max(log10_viral_load),
+    peak_week_rel = weeks_rel[which.max(log10_viral_load)],
+    setpoint_log10_vl = log10_viral_load[which.min(abs(weeks_rel - 9))],
+    max_s_depletion_pct = -min(pct_dev_S),
+    peak_infected = max(infected),
+    .groups = "drop"
+  )
+
+cat(sprintf(
+  "46 RV217 fits: median tdet = %.2f d (range %.2f-%.2f d); median peak log10 VL = %.2f (range %.2f-%.2f); median wk-9 setpoint = %.2f (range %.2f-%.2f); median S depletion = %.1f%% (IQR %.1f%%-%.1f%%)\n",
+  median(s3_summary$tdet), min(s3_summary$tdet), max(s3_summary$tdet),
+  median(s3_summary$peak_log10_vl), min(s3_summary$peak_log10_vl), max(s3_summary$peak_log10_vl),
+  median(s3_summary$setpoint_log10_vl), min(s3_summary$setpoint_log10_vl), max(s3_summary$setpoint_log10_vl),
+  median(s3_summary$max_s_depletion_pct),
+  quantile(s3_summary$max_s_depletion_pct, 0.25),
+  quantile(s3_summary$max_s_depletion_pct, 0.75)
+))
+
+# Deterministic assertions matching Results & Supplementary Figure 2a
+stopifnot(
+  nrow(s3_summary) == 46L,
+  !anyNA(sim_s3$log10_viral_load),
+  abs(median(s3_summary$tdet) - 10.18) < 0.05,
+  min(s3_summary$peak_log10_vl) > 5.0 && max(s3_summary$peak_log10_vl) < 8.5,
+  min(s3_summary$setpoint_log10_vl) > 2.0 && max(s3_summary$setpoint_log10_vl) < 6.5,
+  median(s3_summary$max_s_depletion_pct) > 40 && median(s3_summary$max_s_depletion_pct) < 85
+)
+```
+
+```{r figure-3b, fig.height = 7, fig.width = 8, fig.cap = "Replicates Figure 3b of Reeves et al. (2021): individual best-fit HIV-1 viral load trajectories for 16 representative RV217 participants (including missing-upslope cases 40139 and 40700) relative to first positive viral load. Dashed grey line marks the 20 copies/mL limit of detection."}
+show_ids <- c(
+  10066L, 10203L, 10220L, 10428L,
+  10435L, 10742L, 40007L, 40100L,
+  40139L, 40242L, 40283L, 40528L,
+  40652L, 40700L, 40491L, 40737L
+)
+
+sim_s3 |>
+  filter(participant %in% show_ids, weeks_rel >= -3.5, weeks_rel <= 10.5) |>
+  mutate(participant = factor(participant, levels = show_ids)) |>
+  ggplot(aes(weeks_rel, log10_viral_load)) +
+  geom_hline(yintercept = log10(20), linetype = "dashed", colour = "grey55") +
+  geom_vline(xintercept = 0, linetype = "dotted", colour = "grey70") +
+  geom_line(colour = "black", linewidth = 0.7) +
+  facet_wrap(~participant, ncol = 4) +
+  coord_cartesian(xlim = c(-3, 10), ylim = c(0, 8.2)) +
+  labs(
+    x = "Time (weeks relative to first positive)",
+    y = "Viral load (log10 copies/mL)",
+    title = "Individual RV217 viral load fits (subset of Figure 3b)"
+  ) +
+  theme_bw()
+```
+
+```{r supp-figure-2a, fig.height = 5.5, fig.cap = "Replicates Supplementary Figure 2a of Reeves et al. (2021): all 46 RV217 individual best-fit trajectories (grey) and the typical-value trajectory (black) for susceptible-cell percent deviation, productively infected cells, and plasma viral load."}
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = rxode2::et(seq(0, 105, by = 0.25)) |>
+    as.data.frame() |>
+    mutate(evid = 0L, amt = 0, cmt = "virus"),
+  rtol = 1e-9,
+  atol = 1e-11,
+  returnType = "data.frame"
+) |>
+  mutate(
+    weeks_rel = t_rel_first_pos / 7,
+    s0 = exp(th[["lalphaS"]]) / exp(th[["ldeltaS"]]),
+    pct_dev_S = 100 * (target - s0) / s0
+  )
+
+comp_indiv <- sim_s3 |>
+  filter(weeks_rel >= -3, weeks_rel <= 10) |>
+  select(id, weeks_rel, pct_dev_S, infected, log10_viral_load) |>
+  pivot_longer(
+    c(pct_dev_S, infected, log10_viral_load),
+    names_to = "metric",
+    values_to = "value"
+  )
+
+comp_typ <- sim_typ |>
+  filter(weeks_rel >= -3, weeks_rel <= 10) |>
+  select(weeks_rel, pct_dev_S, infected, log10_viral_load) |>
+  pivot_longer(
+    c(pct_dev_S, infected, log10_viral_load),
+    names_to = "metric",
+    values_to = "value"
+  )
+
+metric_labels <- c(
+  pct_dev_S = "Susceptible cells S (% deviation from S0)",
+  infected = "Infected cells I (cells/uL)",
+  log10_viral_load = "Plasma viral load (log10 copies/mL)"
+)
+
+ggplot() +
+  geom_line(
+    data = comp_indiv |> mutate(metric = factor(metric, levels = names(metric_labels), labels = metric_labels)),
+    aes(weeks_rel, value, group = id),
+    colour = "grey65", alpha = 0.45, linewidth = 0.4
+  ) +
+  geom_line(
+    data = comp_typ |> mutate(metric = factor(metric, levels = names(metric_labels), labels = metric_labels)),
+    aes(weeks_rel, value),
+    colour = "black", linewidth = 1.0
+  ) +
+  facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (weeks relative to first positive)",
+    y = NULL,
+    title = "Three-compartment acute HIV-1 dynamics across 46 RV217 fits"
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort simulation and VPC
+
+A stochastic cohort of 200 virtual participants (within the 200-participant cap)
+is simulated directly from the packaged `Reeves_2021_hiv` population model
+using the full correlated random-effects block.
+
+```{r vpc-simulation, fig.cap = "Visual predictive check of 200 simulated participants from Reeves_2021_hiv (blue 5th-95th percentile ribbon and median line) overlaid with the 46 RV217 individual EBE curves (grey) and the typical-value trajectory (dashed black)."}
+rxode2::rxSetSeed(20210314)
+
+ev_vpc <- expand.grid(id = seq_len(200L), time = seq(0, 90, by = 0.5)) |>
+  mutate(evid = 0L, amt = 0, cmt = "virus") |>
+  arrange(id, time)
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_vpc$log10_viral_load),
+  !anyNA(sim_vpc$sim)
+)
+
+vpc_peak <- sim_vpc |>
+  group_by(id) |>
+  summarise(
+    peak_vl = max(log10_viral_load),
+    end_vl = last(log10_viral_load),
+    .groups = "drop"
+  )
+
+# Cohort-level sanity bounds (wide enough to hold across all rxode2 solver thread counts;
+# typical median peak ~6.1-6.3 log10 copies/mL and day-90 setpoint ~4.3-4.7)
+stopifnot(
+  median(vpc_peak$peak_vl) > 5.5 && median(vpc_peak$peak_vl) < 7.0,
+  median(vpc_peak$end_vl) > 3.5 && median(vpc_peak$end_vl) < 5.5
+)
+
+vpc_ribbon <- sim_vpc |>
+  group_by(time) |>
+  summarise(
+    q05 = quantile(log10_viral_load, 0.05),
+    q50 = median(log10_viral_load),
+    q95 = quantile(log10_viral_load, 0.95),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_line(
+    data = sim_s3 |> filter(time <= 90),
+    aes(time, log10_viral_load, group = id),
+    colour = "grey70", alpha = 0.45, linewidth = 0.4
+  ) +
+  geom_ribbon(
+    data = vpc_ribbon,
+    aes(time, ymin = q05, ymax = q95),
+    fill = "steelblue", alpha = 0.25
+  ) +
+  geom_line(
+    data = vpc_ribbon,
+    aes(time, q50),
+    colour = "steelblue", linewidth = 1.0
+  ) +
+  geom_line(
+    data = sim_typ |> filter(time <= 90),
+    aes(time, log10_viral_load),
+    colour = "black", linetype = "dashed", linewidth = 0.8
+  ) +
+  geom_hline(yintercept = log10(20), linetype = "dotted", colour = "grey45") +
+  coord_cartesian(ylim = c(-2, 8.5)) +
+  labs(
+    x = "Time since deterministic threshold V0 = 0.01 copies/mL (days)",
+    y = "Plasma viral load (log10 copies/mL)",
+    title = "Population simulation (200 virtual subjects) vs. 46 RV217 individual fits"
+  ) +
+  theme_bw()
+```
+
+# Summary of population vs. individual EBE statistics
+
+Comparing the Table S2 population parameters against the 46 Table S3 individual
+EBEs confirms positive shrinkage on every random effect and verifies that Table
+S2's `omega_deltaI = 0.50` and `corr(deltaS, deltaI) = 0.60` correspond to
+Model 2h's `kappa`:
+
+```{r ebe-summary}
+ebe_tab <- tibble::tibble(
+  Parameter = c("tdet (day)", "deltaS (1/day)", "log10(beta)", "log10(pi)", "kappa ((cells/uL)^-h/day)", "h (unitless)"),
+  Pop_typical = c(10.52, 0.001, -4.31, 1.33, 0.42, 0.15),
+  EBE_center = c(
+    exp(mean(log(s3$tdet))),
+    exp(mean(log(s3$deltaS))),
+    mean(s3$log10beta),
+    mean(s3$log10pi),
+    exp(mean(log(s3$kappa))),
+    exp(mean(log(s3$h)))
+  ),
+  Pop_omega = c(0.52, 1.42, 0.61, 0.50, 0.50, 0.22),
+  EBE_sd = c(
+    sd(log(s3$tdet)),
+    sd(log(s3$deltaS)),
+    sd(s3$log10beta),
+    sd(s3$log10pi),
+    sd(log(s3$kappa)),
+    sd(log(s3$h))
+  )
+)
+
+ebe_tab |>
+  dplyr::rename(
+    "Table S2 typical" = Pop_typical,
+    "Table S3 EBE center" = EBE_center,
+    "Table S2 omega (SD)" = Pop_omega,
+    "Table S3 EBE SD" = EBE_sd
+  ) |>
+  knitr::kable(digits = 4, caption = "Population estimates (Table S2) versus empirical Bayes estimates across 46 RV217 participants (Table S3). Center is geometric mean for log-normal parameters and arithmetic mean for log10(beta) and log10(pi).")
+
+stopifnot(all(ebe_tab$EBE_sd < ebe_tab$Pop_omega))
+```
+
+# Assumptions and deviations
+
+* **Consistent per-uL internal ODE scaling.** Methods Section 4.3 introduces
+  $S$ and $I$ in prose as `cells ml^-1` while immediately listing $\alpha_S$ in
+  `cells uL^-1 d^-1`, $\beta$ in `uL virus^-1 d^-1`, and $S(t_{\text{det}}) = \alpha_S / \delta_S$
+  in `cells uL^-1`. Solving Equation 4.1 with $S$, $I$, and $V$ all on a
+  per-microlitre basis (`V(0) = V0 / 1000 = 1e-5 copies/uL`) and reporting
+  `viral_load_mL = 1000 * virus` is strictly dimensionally consistent and
+  reproduces the 46 RV217 trajectories in Figure 3b (week-0 crossing, peak
+  height/timing, and week-9 setpoint).
+* **Natural-log encoding of $\beta$ and $\pi$ (coded as `rho`).** Methods
+  Section 4.2 models $\log_{10}\beta_i = \theta_\beta + \eta_{\beta,i}$ and
+  $\log_{10}\pi_i = \theta_\pi + \eta_{\pi,i}$ as normal on the base-10 log
+  scale. The packaged model encodes the mathematically identical distribution
+  on the natural-log scale (`lbeta = -4.31 * log(10)`, `lrho = 1.33 * log(10)`,
+  with SDs multiplied by `log(10)` and correlations unchanged) and names $\pi$
+  as `rho` to avoid shadowing the mathematical constant `pi` in R and C.
+* **Table S2 notation typo (`omega_deltaI` / `corr(deltaS, deltaI)`).**
+  Supplementary Table S2 prints `omega_deltaI = 0.50` and
+  `corr(deltaS, deltaI) = 0.60`, a notation carryover from Model 1 (which had
+  linear death rate $\delta_I$) in place of Model 2h's $\kappa$. Supplementary
+  Table S1 row 2h (`sigma_kappa` and `Omega(deltaS, kappa)`) and the Table S3
+  EBEs confirm both entries belong to `kappa`.
+* **Positive-definiteness repair of the 4x4 correlation block.** Rounded to two
+  decimal places in Table S2, the six printed correlations yield a mildly
+  indefinite matrix (smallest eigenvalue `-0.00368`). The packaged `ini()`
+  uses the Higham nearest positive-definite correlation matrix
+  (`Matrix::nearPD(..., corr = TRUE, keepDiag = TRUE, posd.tol = 1e-4)`),
+  perturbing no correlation by more than `0.00179` (inside the +/-0.005
+  rounding half-width) so every entry rounds back to Table S2 identically.
+* **Deterministic phase only.** Reeves et al. combine this deterministic ODE
+  model (`tdet`) with a separate discrete-state Python tau-leap stochastic
+  simulation (`tsto`, from a single infected cell `I(0) = 1` in volume
+  $v = 10^8$ uL up to `V0 = 0.01 copies/mL`, adding a median ~5 days). Only the
+  fitted continuous-time pNLME ODE model (Model 2h) is packaged here.
+* **Numerical safety guards.** `max(infected, 0)^(h + 1)` prevents `NaN` from
+  non-integer exponentiation if the ODE integrator makes a tiny negative trial
+  step, and `max(virus, 1e-15)` prevents `log10(0)` at extreme negative random
+  effects.
+* **Erratum check.** PubMed (PMID 34186015) and CrossRef
+  (`10.1098/rsif.2021.0314`) were checked on 2026-12-26; no erratum or
+  corrigendum has been published.
