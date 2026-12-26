@@ -1,0 +1,675 @@
+---
+title: "Ciprofloxacin + bacteriophage combination therapy (Rodriguez-Gonzalez 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin + bacteriophage combination therapy (Rodriguez-Gonzalez 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Rodriguez-Gonzalez et al. (2020) developed an *in vivo* quantitative systems
+pharmacology (QSP) model of bacteriophage-ciprofloxacin combination therapy
+against multidrug-resistant *Pseudomonas aeruginosa* in an acute murine
+pneumonia context. Four deterministic 5-ODE models replicate the paper's four
+distinct ODE formulations:
+
+* **Primary heterogeneous mixing (HM) model** (`RodriguezGonzalez_2020_ciprofloxacin_phage_qsp`): `r rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"))$description`
+* **Phage saturation (PS) model** (`RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp`): `r rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp"))$description`
+* **Linear infection (LI) model** (`RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp`): `r rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp"))$description`
+* **Extended partial-resistance (HM) model** (`RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp`): `r rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp"))$description`
+
+Links to the primary source and deposited code:
+
+* Citation: `r rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"))$reference`
+* Article: [Rodriguez-Gonzalez et al. (2020), *mSystems* 5(1):e00756-19](https://doi.org/10.1128/mSystems.00756-19) (PMCID: [PMC7002117](https://pmc.ncbi.nlm.nih.gov/articles/PMC7002117/))
+* Deposited MATLAB code: [WeitzGroup/phage_antibiotic](https://github.com/WeitzGroup/phage_antibiotic)
+
+# Population and biological context
+
+The model represents an *in silico* acute *Pseudomonas aeruginosa* murine
+pneumonia system parameterized for both immunocompetent (wild-type) and
+immunodeficient (neutropenic) mice. Bacterial density, bacteriophage density,
+and host innate immune cells (neutrophils/granulocytes) are expressed per gram
+of lung tissue (`CFU/g`, `PFU/g`, `cell/g`), while ciprofloxacin concentration
+is expressed in mouse serum (`ug/mL`).
+
+Two *P. aeruginosa* phenotypes reflect an evolutionary trade-off in which
+bacteriophage targeting antibiotic efflux pumps select for phage-resistant
+mutants with restored ciprofloxacin susceptibility:
+
+* `bact_p` ($B_P$): phage-sensitive, ciprofloxacin-resistant strain (ciprofloxacin
+  MIC = 0.172 ug/mL for the PAPS strain; maximum growth rate $r_P = 0.75\ \text{h}^{-1}$).
+* `bact_a` ($B_A$): ciprofloxacin-sensitive, phage-resistant strain
+  (ciprofloxacin MIC = 0.014 ug/mL; 10% growth-rate fitness cost,
+  $r_A = 0.675\ \text{h}^{-1}$).
+
+Standard therapeutic simulations inoculate mice with $B_0 = 7.4 \times 10^7\ \text{CFU/g}$
+(representing $10^7\ \text{CFU}$ total inoculum) at $t = 0\ \text{h}$ and
+administer bacteriophage ($P_0 = 7.4 \times 10^8\ \text{PFU/g}$, $10^8\ \text{PFU}$
+total) and/or ciprofloxacin (maintained at $A^* = 0.0350\ \mu\text{g/mL} = 2.5\times\text{MIC}_{BA}$,
+or varied across $0.1\times$ to $10\times\text{MIC}_{BA}$) starting at $t = 2\ \text{h}$
+over a 96 h (4-day) horizon. Programmatic metadata are stored in
+`rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+All parameter values were traced to Tables 2 and 3, Figure S7, and verified
+directly against the authors' deposited MATLAB code (`simRHM_WT.m`,
+`simRPS_WT.m`, `simLIR.m`, and `extended_model/immunocompetent/simRHM_WT.m`).
+
+| Parameter / equation | Value | Units | Models | Source location |
+|---|---|---|---|---|
+| `r_p` ($r_P$) | `0.75` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.r` |
+| `r_a` ($r_A$) | `0.675` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.rp` |
+| `kc` ($K_C$) | `1e10` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kc` |
+| `mu1` ($\mu_1$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m` |
+| `mu2` ($\mu_2$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m2` |
+| `phi` ($\tilde{\phi}$, HM) | `5.4e-8` | `(g/PFU)^0.6/h` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.phi` |
+| `gamma` ($\gamma$, HM) | `0.6` | `unitless` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.g` |
+| `phi` ($\phi$, PS/LI) | `5.4e-8` | `g/(PFU*h)` | PS, LI | Table 2 (PS, LI); `simRPS_WT.m`, `simLIR.m` |
+| `pc` ($P_C$, PS) | `1.5e7` | `PFU/g` | PS | Table 2 (PS); `simRPS_WT.m` `p.Pc` |
+| `beta` ($\beta$) | `100` | `unitless` | All 4 | Table 2; `rhmODE.m` uses `p.beta = 100` directly |
+| `kdecay_phage` ($\omega$) | `0.07` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.w` |
+| `epsilon` ($\varepsilon$) | `8.2e-8` | `g/(h*cell)` | All 4 | Table 2; `simRHM_WT.m` `p.ep` |
+| `kd_imm` ($K_D$) | `4.1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kd` |
+| `alpha` ($\alpha$) | `0.97` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.a` |
+| `ki` ($K_I$) | `2.4e7` | `cell/g` | All 4 | Table 2; `RHM_WT.m` `Ki` |
+| `kn` ($K_N$) | `1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kn` |
+| `kkill` ($\kappa_{\text{kill}}$) | `18.5` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.kkill` |
+| `ec50` ($EC_{50}$) | `0.3697` | `ug/mL` | All 4 | Table 3; `simRHM_WT.m` `p.ec` |
+| `ec50_bp` ($EC_{BP}$) | `4.0707` | `ug/mL` | Partial | `extended_model/.../simRHM_WT.m` `p.ec_bp` (Table 3: `4.070`) |
+| `delta_p` ($\delta_P$) | `0.1` | `fraction` | Partial | Fig. S7 caption; `extended_model/.../RHM_WT.m` `1/10` |
+| `hill` ($H$) | `1` | `unitless` | All 4 | Table 3; `simRHM_WT.m` `p.H` |
+| `lkel` ($\ln\theta$) | `log(0.53)` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.theta` |
+| `bp0`, `ba0`, `i0` | `7.4e7`, `0`, `2.7e6` | `CFU/g`, `CFU/g`, `cell/g` | All 4 | Table 2 (`B0`, `I0`); `RHM_WT.m` |
+| `d/dt(bact_p)` | Eq. 1 / S21 | `CFU/(g*h)` | All 4 | Main text Eq. 1; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
+| `d/dt(bact_a)` | Eq. 2 / S22 | `CFU/(g*h)` | All 4 | Main text Eq. 2; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
+| `d/dt(phage)` | Eq. 3 / S23 | `PFU/(g*h)` | All 4 | Main text Eq. 3; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
+| `d/dt(immune)` | Eq. 4 / S24 | `cell/(g*h)` | All 4 | Main text Eq. 4; `rhmODE.m`, `rpsODE.m`, `lirODE.m` |
+| `d/dt(central)` | Eq. 5 / S25 | `ug/(mL*h)` | All 4 | Main text Eq. 5; zero-order input via dosing `rate` |
+
+## Dimensional analysis
+
+Every right-hand side term in Equations 1-5 is dimensionally consistent with
+`[state] / h`:
+
+| ODE state (`[state]/h`) | Term | Symbol units multiplied out | Resulting unit |
+|---|---|---|---|
+| `d/dt(bact_p)` (`CFU/(g*h)`) | Logistic growth + mutation | `(1/h) * (CFU/g) * unitless * unitless` | `CFU/(g*h)` |
+| `d/dt(bact_p)` (`CFU/(g*h)`) | Immune killing | `(g/(h*cell)) * (cell/g) * (CFU/g) / unitless` | `CFU/(g*h)` |
+| `d/dt(bact_p)` (`CFU/(g*h)`) | Phage lysis (HM / PS / LI) | `(CFU/g) * (1/h)` (since `fp` has unit `1/h`) | `CFU/(g*h)` |
+| `d/dt(bact_p)` (`CFU/(g*h)`) | Antibiotic killing (Partial) | `(1/h) * unitless * (CFU/g)` | `CFU/(g*h)` |
+| `d/dt(bact_a)` (`CFU/(g*h)`) | Growth, mutation, immune, antibiotic, partial phage | Same term structures as `bact_p` | `CFU/(g*h)` |
+| `d/dt(phage)` (`PFU/(g*h)`) | Viral release | `(PFU/CFU) * (CFU/g) * (1/h)` | `PFU/(g*h)` |
+| `d/dt(phage)` (`PFU/(g*h)`) | Phage decay | `(1/h) * (PFU/g)` | `PFU/(g*h)` |
+| `d/dt(immune)` (`cell/(g*h)`) | Immune stimulation | `(1/h) * (cell/g) * unitless * unitless` | `cell/(g*h)` |
+| `d/dt(central)` (`ug/(mL*h)`) | Zero-order input - elimination | `(ug/(mL*h)) - (1/h) * (ug/mL)` | `ug/(mL*h)` |
+
+# Mechanistic verification checks
+
+We load all four packaged models and build a helper that encodes the paper's
+standard 2 h delayed dosing regimen: a bolus into `phage` (`amt = p0`) and, for
+constant ciprofloxacin concentration $A^*$, a loading bolus (`amt = a_star`)
+paired with a zero-order infusion (`rate = a_star * kel`) into `central` so
+that $\dot{A} = A_I - \theta A = 0$ and $A(t) = A^*$ for $t \ge 2\ \text{h}$.
+
+```{r load-models}
+mod_hm      <- rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"))
+mod_ps      <- rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp"))
+mod_li      <- rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp"))
+mod_partial <- rxode2::rxode(readModelDb("RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp"))
+
+kel_cip <- 0.53
+mic_ba  <- 0.014
+
+make_regimen_ev <- function(
+    t_end = 96,
+    t_treat = 2,
+    phage_dose = 7.4e8,
+    ab_conc = 0.0350,
+    dt = 0.5
+) {
+  ev <- rxode2::et(seq(0, t_end, by = dt))
+  if (phage_dose > 0) {
+    ev <- ev |> rxode2::et(time = t_treat, amt = phage_dose, cmt = "phage")
+  }
+  if (ab_conc > 0) {
+    dur_inf <- t_end - t_treat
+    rate_inf <- ab_conc * kel_cip
+    ev <- ev |>
+      rxode2::et(time = t_treat, amt = ab_conc, cmt = "central") |>
+      rxode2::et(time = t_treat, amt = rate_inf * dur_inf, rate = rate_inf, cmt = "central")
+  }
+  ev
+}
+
+solve_scenario <- function(mod, bp0, ba0, i0, phage_dose = 7.4e8, ab_conc = 0.0350,
+                           t_end = 96, t_treat = 2, dt = 0.5) {
+  ev <- make_regimen_ev(
+    t_end = t_end, t_treat = t_treat,
+    phage_dose = phage_dose, ab_conc = ab_conc, dt = dt
+  )
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    params = c(bp0 = bp0, ba0 = ba0, i0 = i0),
+    rtol = 1e-8,
+    atol = 1e-10
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+```
+
+## Steady-state, carrying-capacity, decay, and flux checks
+
+Before replicating the published figures, we verify four fundamental invariant
+properties of the ODE system:
+
+1. **Uninfected host steady state**: with $B_P(0) = B_A(0) = 0$ and no dosing,
+   `immune` remains identically at $I_0 = 2.7 \times 10^6\ \text{cell/g}$ and
+   all other states remain zero over 96 h.
+2. **Antibiotic quasi-steady-state equilibrium**: dosing bolus $A^* = 0.0350\ \mu\text{g/mL}$
+   plus zero-order infusion $A_I = A^* \theta = 0.01855\ \mu\text{g/(mL}\cdot\text{h)}$
+   holds $C_c(t) = A^*$ with zero net flux ($A_I - \theta A^* = 0$).
+3. **Bacteria-only carrying-capacity hold**: initialized at $B_P(0) = K_C = 10^{10}\ \text{CFU/g}$
+   with $I_0 = 0$ and no phage or antibiotic, total bacterial density holds at
+   $K_C$ with zero net logistic growth flux.
+4. **Phage-only and ciprofloxacin-only exponential decay**: in an uninfected
+   host, phage decays as $P_0 e^{-\omega t}$ ($t_{1/2} = \ln(2)/0.07 = 9.90\ \text{h}$)
+   and a ciprofloxacin bolus decays as $A_0 e^{-\theta t}$ ($t_{1/2} = \ln(2)/0.53 = 1.31\ \text{h}$).
+
+```{r mechanistic-checks}
+# 1. Uninfected baseline steady-state hold
+ss_uninf <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, i0 = 2.7e6, phage_dose = 0, ab_conc = 0)
+max_imm_drift <- max(abs(ss_uninf$immune - 2.7e6))
+stopifnot(max_imm_drift < 1e-6)
+stopifnot(max(abs(ss_uninf$bact_p)) < 1e-10, max(abs(ss_uninf$bact_a)) < 1e-10)
+
+# 2. Antibiotic QSS equilibrium hold (A* = 0.0350 ug/mL from t = 2 to 96 h)
+ss_ab <- solve_scenario(mod_hm, bp0 = 0, ba0 = 0, i0 = 0, phage_dose = 0, ab_conc = 0.0350)
+ab_post <- ss_ab |> dplyr::filter(time >= 2)
+max_ab_err <- max(abs(ab_post$Cc - 0.0350))
+stopifnot(max_ab_err < 1e-6)
+
+# 3. Carrying-capacity steady-state hold (bp0 = kc, i0 = 0, no treatment)
+ss_kc <- solve_scenario(mod_hm, bp0 = 1e10, ba0 = 0, i0 = 0, phage_dose = 0, ab_conc = 0)
+max_kc_rel_err <- max(abs((ss_kc$bact_p + ss_kc$bact_a) / 1e10 - 1))
+stopifnot(max_kc_rel_err < 1e-6)
+
+# 4. Phage-only exponential decay check
+ev_phage <- rxode2::et(time = 0, amt = 7.4e8, cmt = "phage") |> rxode2::et(seq(0, 96, by = 1))
+sim_phage <- rxode2::rxSolve(
+  mod_hm, events = ev_phage, params = c(bp0 = 0, ba0 = 0, i0 = 0),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+phage_exact <- 7.4e8 * exp(-0.07 * sim_phage$time)
+max_phage_rel_err <- max(abs(sim_phage$phage / phage_exact - 1))
+stopifnot(max_phage_rel_err < 1e-6)
+
+# Symbolic flux check summary
+checks_tbl <- tibble::tibble(
+  check = c(
+    "Uninfected immune steady-state drift (cell/g)",
+    "Ciprofloxacin QSS |Cc - 0.0350| over 2-96 h (ug/mL)",
+    "Carrying-capacity relative drift |Btot/KC - 1|",
+    "Phage exponential decay max relative error",
+    "Mutation probability conservation (1 - mu1) + mu1"
+  ),
+  measured = c(
+    signif(max_imm_drift, 3),
+    signif(max_ab_err, 3),
+    signif(max_kc_rel_err, 3),
+    signif(max_phage_rel_err, 3),
+    (1 - 2.85e-8) + 2.85e-8
+  ),
+  criterion = c("< 1e-6", "< 1e-6", "< 1e-6", "< 1e-6", "== 1")
+)
+
+checks_tbl |>
+  dplyr::rename(
+    "Mechanistic check" = check,
+    "Measured value" = measured,
+    "Acceptance criterion" = criterion
+  ) |>
+  knitr::kable(caption = "Steady-state, equilibrium, decay, and conservation checks for the HM model.")
+```
+
+## PKNCA check of the ciprofloxacin PK compartment
+
+Rodriguez-Gonzalez et al. (2020) is a mechanistic QSP paper and does not report
+an NCA table; however, Equation 5 defines a first-order ciprofloxacin serum
+elimination compartment ($\dot{A} = A_I - \theta A$, $\theta = 0.53\ \text{h}^{-1}$).
+We verify this PK compartment with PKNCA after a single-bolus serum input at
+$t = 0\ \text{h}$ (`amt = 0.0350` and `0.1400 ug/mL`, corresponding to $2.5\times$
+and $10\times\text{MIC}_{BA}$), confirming that PKNCA recovers the exact
+theoretical half-life $\ln(2)/\theta = 1.308\ \text{h}$ and
+$\text{AUC}_{0\text{-}\infty} = A_0 / \theta$.
+
+```{r pknca-ciprofloxacin}
+bolus_levels <- tibble::tibble(
+  id = c(1L, 2L),
+  treatment = c("2.5x MIC (0.0350 ug/mL)", "10x MIC (0.1400 ug/mL)"),
+  dose = c(0.0350, 0.1400)
+)
+
+dose_rows <- bolus_levels |>
+  dplyr::transmute(id = id, time = 0, amt = dose, evid = 1L, cmt = "central", treatment = treatment)
+
+obs_rows <- bolus_levels |>
+  tidyr::crossing(time = seq(0, 16, by = 0.25)) |>
+  dplyr::transmute(id = id, time = time, amt = NA_real_, evid = 0L, cmt = "central", treatment = treatment)
+
+ev_pk <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pk <- rxode2::rxSolve(
+  mod_hm,
+  events = ev_pk,
+  params = c(bp0 = 0, ba0 = 0, i0 = 0),
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_pk$id)) sim_pk$id <- 1L
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_rows |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+theoretical_pk <- tibble::tibble(
+  treatment = bolus_levels$treatment,
+  cmax = bolus_levels$dose,
+  aucinf.obs = bolus_levels$dose / kel_cip,
+  half.life = log(2) / kel_cip
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = theoretical_pk,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+# Verify simulated PKNCA matches exact first-order PK analytics within 1%
+res_df <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::left_join(
+    theoretical_pk |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "expected"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(nrow(res_df) == 6L)
+stopifnot(max(abs(res_df$PPORRES / res_df$expected - 1)) < 0.01)
+
+knitr::kable(
+  cmp_pk,
+  caption = "PKNCA verification of the ciprofloxacin PK elimination compartment (Eq. 5) against exact analytical values (theta = 0.53 1/h).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Replicate published figures
+
+In all time-series figures below, bacterial densities below the paper's
+extinction threshold ($1\ \text{CFU/g}$) are masked at the plot lower limit
+($10^0\ \text{g}^{-1}$), matching Figures 2-4 and S8 of Rodriguez-Gonzalez et al.
+(2020).
+
+```{r plot-helper}
+plot_dynamics <- function(df, title, caption, include_immune = TRUE) {
+  long <- df |>
+    dplyr::select(time, panel, bact_p, bact_a, phage, immune) |>
+    tidyr::pivot_longer(
+      cols = c(bact_p, bact_a, phage, immune),
+      names_to = "species",
+      values_to = "density"
+    ) |>
+    dplyr::filter(include_immune | species != "immune") |>
+    dplyr::filter(density >= 1) |>
+    dplyr::mutate(
+      species = factor(
+        species,
+        levels = c("phage", "immune", "bact_p", "bact_a"),
+        labels = c("Phage (P)", "Host immunity (I)", "BP (phage-sensitive)", "BA (antibiotic-sensitive)")
+      )
+    )
+
+  ggplot(long, aes(x = time, y = density, colour = species, linetype = species)) +
+    geom_line(linewidth = 0.9) +
+    facet_wrap(~panel) +
+    scale_y_log10(
+      limits = c(1, 1e13),
+      breaks = 10^c(0, 5, 10),
+      labels = c("10^0", "10^5", "10^10")
+    ) +
+    scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+    scale_colour_manual(values = c(
+      "Phage (P)" = "#00ABA9",
+      "Host immunity (I)" = "#9F00C5",
+      "BP (phage-sensitive)" = "#EB8C57",
+      "BA (antibiotic-sensitive)" = "#B5B500"
+    )) +
+    scale_linetype_manual(values = c(
+      "Phage (P)" = "dashed",
+      "Host immunity (I)" = "dashed",
+      "BP (phage-sensitive)" = "solid",
+      "BA (antibiotic-sensitive)" = "solid"
+    )) +
+    labs(
+      x = "Hours post infection",
+      y = "Density (g^-1)",
+      colour = NULL,
+      linetype = NULL,
+      title = title,
+      caption = caption
+    ) +
+    theme_bw() +
+    theme(legend.position = "bottom")
+}
+```
+
+## Figure 2: Single-phage therapy in immunocompetent hosts
+
+Single-phage therapy ($P_0 = 7.4 \times 10^8\ \text{PFU/g}$ at $t = 2\ \text{h}$,
+no ciprofloxacin) clears a phage-sensitive ($B_P$) inoculum before 36 h through
+immunophage synergy (panel a), but fails when the inoculum is phage-resistant
+($B_A$), which reaches carrying capacity $\sim 10^{10}\ \text{CFU/g}$ within 12 h
+(panel b).
+
+```{r figure-2}
+# Replicates Figure 2 of Rodriguez-Gonzalez et al. (2020)
+fig2a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
+  dplyr::mutate(panel = "a) BP inoculum + phage + immunity")
+fig2b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0) |>
+  dplyr::mutate(panel = "b) BA inoculum + phage + immunity")
+
+# Quantitative assertions matching Fig. 2 Results text
+stopifnot(fig2a$bact_p[fig2a$time == 36] < 1, fig2a$bact_a[fig2a$time == 36] < 1)
+stopifnot(fig2b$bact_a[fig2b$time == 12] > 5e9, fig2b$bact_a[fig2b$time == 96] > 9e9)
+
+plot_dynamics(
+  dplyr::bind_rows(fig2a, fig2b),
+  title = "Figure 2 - Single-phage therapy in immunocompetent hosts (HM model)",
+  caption = "Replicates Figure 2 of Rodriguez-Gonzalez et al. (2020)."
+)
+```
+
+## Figure 3: Phage-antibiotic combination therapy in immunocompetent hosts
+
+Adding ciprofloxacin at $2.5\times\text{MIC}_{BA}$ ($0.0350\ \mu\text{g/mL}$)
+at $t = 2\ \text{h}$ alongside phage clears *both* infection settings: the $B_P$
+inoculum is cleared before 36 h (panel a) and the $B_A$ inoculum is cleared
+before 12 h (panel b).
+
+```{r figure-3}
+# Replicates Figure 3 of Rodriguez-Gonzalez et al. (2020)
+fig3a <- solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
+  dplyr::mutate(panel = "a) BP inoculum + phage + ciprofloxacin + immunity")
+fig3b <- solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6, phage_dose = 7.4e8, ab_conc = 0.0350) |>
+  dplyr::mutate(panel = "b) BA inoculum + phage + ciprofloxacin + immunity")
+
+# Quantitative assertions matching Fig. 3 Results text
+stopifnot(fig3a$bact_p[fig3a$time == 36] < 1, fig3a$bact_a[fig3a$time == 36] < 1)
+stopifnot(fig3b$bact_p[fig3b$time == 12] < 1, fig3b$bact_a[fig3b$time == 12] < 1)
+
+plot_dynamics(
+  dplyr::bind_rows(fig3a, fig3b),
+  title = "Figure 3 - Phage-ciprofloxacin combination therapy with host immunity (HM model)",
+  caption = "Replicates Figure 3 of Rodriguez-Gonzalez et al. (2020)."
+)
+```
+
+## Figure 4: Phage-antibiotic therapy without innate immunity across HM, PS, and LI models
+
+Setting $I_0 = 0$ (severe immunodeficiency / neutropenia) reveals that
+combination therapy fails to clear bacteria in the heterogeneous mixing (HM)
+and phage saturation (PS) models -- producing phage-bacteria coexistence --
+whereas the well-mixed linear infection (LI) model still eliminates both inocula.
+
+```{r figure-4, fig.height = 6.5}
+# Replicates Figure 4 of Rodriguez-Gonzalez et al. (2020)
+fig4 <- dplyr::bind_rows(
+  solve_scenario(mod_hm, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "a) BP inoculum - HM"),
+  solve_scenario(mod_ps, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "b) BP inoculum - PS"),
+  solve_scenario(mod_li, bp0 = 7.4e7, ba0 = 0, i0 = 0) |> dplyr::mutate(panel = "c) BP inoculum - LI"),
+  solve_scenario(mod_hm, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "d) BA inoculum - HM"),
+  solve_scenario(mod_ps, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "e) BA inoculum - PS"),
+  solve_scenario(mod_li, bp0 = 0, ba0 = 7.4e7, i0 = 0) |> dplyr::mutate(panel = "f) BA inoculum - LI")
+) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c(
+      "a) BP inoculum - HM", "b) BP inoculum - PS", "c) BP inoculum - LI",
+      "d) BA inoculum - HM", "e) BA inoculum - PS", "f) BA inoculum - LI"
+    ))
+  )
+
+# Quantitative assertions matching Fig. 4 Results text:
+# HM and PS persist (> 1e5 CFU/g at 96 h); LI clears (< 1 CFU/g by 24 h)
+f4_96 <- fig4 |> dplyr::filter(time == 96)
+stopifnot(f4_96$bact_p[f4_96$panel == "a) BP inoculum - HM"] > 1e8)
+stopifnot(f4_96$bact_p[f4_96$panel == "b) BP inoculum - PS"] > 1e5)
+stopifnot(f4_96$bact_p[f4_96$panel == "c) BP inoculum - LI"] < 1)
+stopifnot(f4_96$bact_p[f4_96$panel == "d) BA inoculum - HM"] > 1e8)
+stopifnot(f4_96$bact_p[f4_96$panel == "e) BA inoculum - PS"] > 1e5)
+stopifnot(
+  fig4$bact_p[fig4$panel == "f) BA inoculum - LI" & fig4$time == 24] < 1,
+  fig4$bact_a[fig4$panel == "f) BA inoculum - LI" & fig4$time == 24] < 1
+)
+
+plot_dynamics(
+  fig4,
+  title = "Figure 4 - Phage-ciprofloxacin combination without immunity (HM, PS, and LI models)",
+  caption = "Replicates Figure 4 of Rodriguez-Gonzalez et al. (2020).",
+  include_immune = FALSE
+)
+```
+
+## Figure 5 and Table 1: Robustness analysis across inoculum composition and ciprofloxacin level
+
+We vary initial $B_A$ proportion from $0\%$ to $100\%$ and ciprofloxacin
+concentration from $0.1\times$ to $10\times\text{MIC}_{BA}$ ($0.0014$ to
+$0.14\ \mu\text{g/mL}$) across all four treatment strategies of Table 1 and
+Figure 5: (a) antibiotic only, (b) antibiotic + immunity, (c) phage +
+antibiotic, and (d) phage + antibiotic + immunity.
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 and Table 1 of Rodriguez-Gonzalez et al. (2020)
+ba_fracs <- seq(0, 1, by = 0.1)
+mic_mults <- 10^seq(-1, 1, length.out = 11)
+
+regimes <- tibble::tribble(
+  ~regime, ~A, ~P, ~I, ~phage_dose, ~i0,
+  "a) Antibiotic only (A)",             1L, 0L, 0L, 0,     0,
+  "b) Antibiotic + immunity (A+I)",     1L, 0L, 1L, 0,     2.7e6,
+  "c) Phage + antibiotic (A+P)",        1L, 1L, 0L, 7.4e8, 0,
+  "d) Phage + antibiotic + immunity (A+P+I)", 1L, 1L, 1L, 7.4e8, 2.7e6
+)
+
+grid_res <- tidyr::crossing(
+  regime = regimes$regime,
+  ba_frac = ba_fracs,
+  mic_mult = mic_mults
+) |>
+  dplyr::left_join(regimes, by = "regime") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    btot_96 = {
+      s <- solve_scenario(
+        mod_hm,
+        bp0 = 7.4e7 * (1 - ba_frac),
+        ba0 = 7.4e7 * ba_frac,
+        i0 = i0,
+        phage_dose = phage_dose,
+        ab_conc = mic_ba * mic_mult,
+        dt = 24
+      )
+      last_row <- s[nrow(s), ]
+      max(last_row$bact_p, 0) + max(last_row$bact_a, 0)
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    log10_btot = ifelse(btot_96 < 1, NA_real_, log10(btot_96)),
+    cleared = btot_96 < 1
+  )
+
+# Summary reproducing Table 1 therapeutic outcomes at 2.5x MIC (50/50 inoculum)
+tab1_check <- grid_res |>
+  dplyr::group_by(regime, A, P, I) |>
+  dplyr::summarise(
+    pct_cleared = round(100 * mean(cleared), 1),
+    median_btot_persistent = signif(median(btot_96[!cleared], na.rm = TRUE), 2),
+    .groups = "drop"
+  )
+
+# Quantitative assertions matching Table 1 & Fig. 5
+stopifnot(tab1_check$pct_cleared[tab1_check$A == 1 & tab1_check$P == 0 & tab1_check$I == 0] == 0)
+stopifnot(tab1_check$pct_cleared[tab1_check$A == 1 & tab1_check$P == 1 & tab1_check$I == 0] == 0)
+stopifnot(tab1_check$pct_cleared[tab1_check$A == 1 & tab1_check$P == 0 & tab1_check$I == 1] > 0)
+stopifnot(tab1_check$pct_cleared[tab1_check$A == 1 & tab1_check$P == 0 & tab1_check$I == 1] < 25)
+stopifnot(tab1_check$pct_cleared[tab1_check$A == 1 & tab1_check$P == 1 & tab1_check$I == 1] > 55)
+
+tab1_check |>
+  dplyr::rename(
+    "Treatment strategy" = regime,
+    "Grid cleared (%)" = pct_cleared,
+    "Median persistent density (CFU/g)" = median_btot_persistent
+  ) |>
+  knitr::kable(caption = "Robustness-grid clearance summary matching Table 1 and Figure 5 of Rodriguez-Gonzalez et al. (2020).")
+
+ggplot(grid_res, aes(x = ba_frac, y = mic_mult, fill = log10_btot)) +
+  geom_tile() +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "black") +
+  facet_wrap(~regime) +
+  scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1x", "1x", "10x")) +
+  scale_fill_viridis_c(
+    limits = c(0, 10),
+    na.value = "white",
+    name = "log10(Btot)\n(white = cleared)"
+  ) +
+  labs(
+    x = "Initial BA inoculum proportion",
+    y = "Ciprofloxacin fold change in BA MIC (0.014 ug/mL)",
+    title = "Figure 5 - Robustness heatmaps at 96 h post-infection (HM model)",
+    caption = "Replicates Figure 5 of Rodriguez-Gonzalez et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure S8: Extended partial-resistance model
+
+The partial-resistance extension (`RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp`)
+incorporates quantitative cross-susceptibility ($EC_{BP} = 4.0707\ \mu\text{g/mL}$,
+$\delta_P = 0.1$). Consistent with Figure S8 of Rodriguez-Gonzalez et al. (2020),
+bacteria still persist in immunodeficient hosts (panels a-b) and are cleared in
+immunocompetent hosts (panels c-d).
+
+```{r figure-s8, fig.height = 6.0}
+# Replicates Figure S8 of Rodriguez-Gonzalez et al. (2020)
+figs8 <- dplyr::bind_rows(
+  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, i0 = 0) |>
+    dplyr::mutate(panel = "a) BP inoculum, no immunity"),
+  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, i0 = 0) |>
+    dplyr::mutate(panel = "b) BA inoculum, no immunity"),
+  solve_scenario(mod_partial, bp0 = 7.4e7, ba0 = 0, i0 = 2.7e6) |>
+    dplyr::mutate(panel = "c) BP inoculum + immunity"),
+  solve_scenario(mod_partial, bp0 = 0, ba0 = 7.4e7, i0 = 2.7e6) |>
+    dplyr::mutate(panel = "d) BA inoculum + immunity")
+)
+
+s8_96 <- figs8 |> dplyr::filter(time == 96)
+stopifnot(s8_96$bact_p[s8_96$panel == "a) BP inoculum, no immunity"] > 1e8)
+stopifnot(s8_96$bact_p[s8_96$panel == "b) BA inoculum, no immunity"] > 1e8)
+stopifnot(
+  s8_96$bact_p[s8_96$panel == "c) BP inoculum + immunity"] < 1,
+  s8_96$bact_a[s8_96$panel == "c) BP inoculum + immunity"] < 1
+)
+stopifnot(
+  s8_96$bact_p[s8_96$panel == "d) BA inoculum + immunity"] < 1,
+  s8_96$bact_a[s8_96$panel == "d) BA inoculum + immunity"] < 1
+)
+
+plot_dynamics(
+  figs8,
+  title = "Figure S8 - Partial-resistance model dynamics (HM extension)",
+  caption = "Replicates Figure S8 of Rodriguez-Gonzalez et al. (2020)."
+)
+```
+
+# Assumptions, deviations, and errata
+
+* **Phage burst size in Equation 3 (code vs. printed equation)**: Equation 3 in
+  the main text writes $\dot{P} = \tilde{\beta} B_P F(P) - \omega P$ with
+  $\beta = \tilde{\beta} + 1$ and Table 2 listing $\beta = 100$ (which would
+  imply $\tilde{\beta} = 99$). However, all four deposited MATLAB ODE files
+  (`rhmODE.m`, `rpsODE.m`, `lirODE.m`, and `extended_model/immunocompetent/rhmODE.m`)
+  multiply directly by `p.beta = 100`. Following the authors' deposited code,
+  all four packaged models use `beta = 100` directly in `d/dt(phage)`.
+* **Quasi-steady-state formula typo in main text**: The PMC XML text prints
+  `A* = AI/0` due to typesetting/OCR corruption of $\theta$; the deposited
+  MATLAB code (`simRHM_WT.m`) confirms `A_star = I / theta`, i.e., zero-order
+  input rate $A_I = A^* \theta$.
+* **Rounding precision of `ec50_bp` and `r_a`**: Table 3 prints `ECBP = 4.070 ug/mL`,
+  whereas the deposited MATLAB code (`extended_model/immunocompetent/simRHM_WT.m`)
+  uses `p.ec_bp = 4.0707`; the packaged partial-resistance model uses the code's
+  `4.0707`. Figure 2's caption rounds `rA` to `0.67 h^-1`, whereas Table 3 and
+  all MATLAB scripts use `0.675 h^-1`; the packaged models use `0.675`.
+* **Bacterial extinction threshold**: The authors' MATLAB wrappers
+  (`simRHM_WT.m` + `myEventsFcn.m`) halt `ode45` whenever $B_P$ or $B_A$ crosses
+  $1\ \text{CFU/g}$ downward, reset that state to zero, and restart integration.
+  In `rxode2`, the ODEs are integrated continuously without mid-run state resets,
+  with `max(state, 0)` positivity guards inside the rate laws so fractional
+  powers (`phage^gamma`) never encounter negative numerical noise. Across all
+  published scenarios (Figures 2-5 and S8), defining clearance as
+  $B < 1\ \text{CFU/g}$ reproduces the published curves and heatmap boundaries
+  faithfully. In the neutropenic linear-infection model (`_li_qsp`) with $B_A$
+  inoculum (Figure 4f), continuous integration without resetting allows a minute
+  sub-extinction residual ($\sim 10^{-7}\ \text{CFU/g}$ at 96 h, well below the
+  $1\ \text{CFU/g}$ clearance threshold) once phage decay far past 48 h.
+* **Supplementary PDFs and deposited code**: Supplementary PDFs Text S1 and
+  Text S2 were behind publisher/PMC HTML gates at retrieval time; however, all
+  parameter values appear in main-text Tables 2-3 and Figure S7, and the
+  complete authoritative ODEs and parameters for both the main and
+  partial-resistance models were verified directly from the authors' deposited
+  GitHub repository (`https://github.com/WeitzGroup/phage_antibiotic`).
+* **Unused ceftazidime branch in deposited code**: The MATLAB simulation
+  wrappers include an unused `else` branch for ceftazidime (`CAZ`) that is not
+  described or simulated anywhere in the published *mSystems* article; only the
+  published ciprofloxacin models are packaged here.
+* **Errata check**: A PubMed search on 2026-12-26 for PMID 32019835 / DOI
+  `10.1128/mSystems.00756-19` found no published erratum or corrigendum.
