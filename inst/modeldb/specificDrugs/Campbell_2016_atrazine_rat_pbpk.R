@@ -349,11 +349,85 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "clr_dactc", "clr_deac", "clr_diac", "kalbc", "kaor2_atrac", "kaor2_dactc", "kaor2_deac",
-    "kaor2_diac", "kdaalbc", "kelim_atrac", "kelim_dactc", "kelim_deac", "kelim_diac", "kor1_or2c",
-    "qadc", "qbrc", "qfc", "qhtlc", "qlc", "qmac", "qpitc", "qroc", "qrpc", "qspc", "vadc", "vblc",
-    "vbrc", "vfc", "vhtlc", "vlc", "vmac", "vmaxc_atra_dea", "vmaxc_atra_dia", "vmaxc_dea",
-    "vmaxc_dia", "vpitc", "vroc", "vrpc", "vspc"
+
+    "clr_dactc",
+
+    "clr_deac",
+
+    "clr_diac",
+
+    "kalbc",
+
+    "kaor2_atrac",
+
+    "kaor2_dactc",
+
+    "kaor2_deac",
+
+    "kaor2_diac",
+
+    "kdaalbc",
+
+    "kelim_atrac",
+
+    "kelim_dactc",
+
+    "kelim_deac",
+
+    "kelim_diac",
+
+    "kor1_or2c",
+
+    "q_brain",
+
+    "q_fat",
+
+    "qadc",
+
+    "qhtlc",
+
+    "qlc",
+
+    "qmac",
+
+    "qpitc",
+
+    "qroc",
+
+    "qrpc",
+
+    "qspc",
+
+    "v_brain",
+
+    "v_fat",
+
+    "vadc",
+
+    "vblc",
+
+    "vhtlc",
+
+    "vlc",
+
+    "vmac",
+
+    "vmaxc_atra_dea",
+
+    "vmaxc_atra_dia",
+
+    "vmaxc_dea",
+
+    "vmaxc_dia",
+
+    "vpitc",
+
+    "vroc",
+
+    "vrpc",
+
+    "vspc"
+
   )
   units <- list(
     time = "h",
@@ -396,13 +470,13 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
     label("Body weight (kg)") # Appendix 1 Part C / Table 1 rat BW = 0.25
     vlc <- fixed(0.034)
     label("Liver volume, fraction of body weight (L/kg)") # Table 1 VLC
-    vbrc <- fixed(0.006)
+    v_brain <- fixed(0.006)
     label("Brain volume, fraction of body weight (L/kg)") # Table 1 VBRC
     vpitc <- fixed(8.2e-06)
     label("Pituitary volume, fraction of body weight (L/kg)") # Table 1 VPITC (rat uses human value, Appendix 1 Part C)
     vhtlc <- fixed(1.45e-05)
     label("Hypothalamus volume, fraction of body weight (L/kg)") # Appendix 1 Parts B/C VHTLC (Table 1 lists 1.04e-5 rat / 1.4e-5 human)
-    vfc <- fixed(0.07)
+    v_fat <- fixed(0.07)
     label("Fat volume, fraction of body weight (L/kg)") # Table 1 VFC
     vmac <- fixed(0.01)
     label("Mammary volume, fraction of body weight (L/kg)") # Table 1 VMAC
@@ -420,13 +494,13 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1 QCC
     qlc <- fixed(0.174)
     label("Liver blood flow, fraction of cardiac output (unitless)") # Table 1 QLC
-    qbrc <- fixed(0.02)
+    q_brain <- fixed(0.02)
     label("Brain blood flow, fraction of cardiac output (unitless)") # Table 1 QBRC
     qpitc <- fixed(2.73e-05)
     label("Pituitary blood flow, fraction of cardiac output (unitless)") # Table 1 QPITC
     qhtlc <- fixed(4.83e-05)
     label("Hypothalamus blood flow, fraction of cardiac output (unitless)") # Table 1 QHTLC
-    qfc <- fixed(0.07)
+    q_fat <- fixed(0.07)
     label("Fat blood flow, fraction of cardiac output (unitless)") # Table 1 QFC
     qmac <- fixed(0.002)
     label("Mammary blood flow, fraction of cardiac output (unitless)") # Appendix 1 Part C QMAC = 0.002 (Table 1 lists 0.0002; code value used)
@@ -517,10 +591,10 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
     # L/h. Rapidly/slowly perfused are the lumped remainders.
     # ---------------------------------------------------------------
     vl <- vlc * bw
-    vbr <- vbrc * bw
+    vbr <- v_brain * bw
     vpit <- vpitc * bw
     vhtl <- vhtlc * bw
-    vf <- vfc * bw
+    vf <- v_fat * bw
     vma <- vmac * bw
     vro <- vroc * bw
     vad <- vadc * bw
@@ -530,10 +604,10 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
 
     qc <- qcc * bw^0.75
     ql <- qlc * qc
-    qbr <- qbrc * qc
+    qbr <- q_brain * qc
     qpit <- qpitc * qc
     qhtl <- qhtlc * qc
-    qf <- qfc * qc
+    qf <- q_fat * qc
     qma <- qmac * qc
     qro <- qroc * qc
     qad <- qadc * qc

@@ -22,7 +22,13 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     "doi:10.1128/AAC.00090-17"
   )
   vignette <- "Lestner_2017_amphotericinB_liposomal"
-  paper_specific_parameters <- c("lc50g", "lfungus0", "lkcb", "lkgmax", "lvbrain")
+  paper_specific_parameters <- c(
+    "lc50g",
+    "lfungus0",
+    "lkcb",
+    "lkgmax",
+    "lv_brain"
+  )
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Lestner 2017 Equations 1-4: X1, X2, X3 are amounts of amphotericin B (mg)
@@ -134,7 +140,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     label("Cerebral amphotericin B at half-maximal growth suppression C50g (mg/L)") # Table 1 'C50 g (mg/liter)' median = 0.056 (mean 0.088)
     lpopmax <- log(57435030)
     label("Maximum (carrying-capacity) fungal density Popmax (CFU/g)") # Table 1 'Popmax (CFU/g)' median = 57,435,030 (mean 23,785,100)
-    lvbrain <- log(0.94)
+    lv_brain <- log(0.94)
     label("Scaling volume Vm in the growth-suppression term (L)") # Table 1 'Vm (liters)' median = 0.94 (mean 0.72)
     lfungus0 <- log(207)
     label("Initial fungal density at inoculation (CFU/g)") # Table 1 'Initial condition (CFU/g)' median = 207 (mean 186)
@@ -179,7 +185,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     hilli <- hill * exp(etahill)
     c50g <- exp(lc50g + etalc50g)
     popmax <- exp(lpopmax + etalpopmax)
-    vbrain <- exp(lvbrain)
+    v_brain <- exp(lv_brain)
     fungus0 <- exp(lfungus0 + etalfungus0)
 
     kel <- cl / vc
@@ -198,7 +204,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     # divided by the scaling volume Vm).
     d/dt(fungus) <-
       kgmax *
-      (1 - (cerebrum^hilli / vbrain) / (cerebrum^hilli / vbrain + c50g^hilli)) *
+      (1 - (cerebrum^hilli / v_brain) / (cerebrum^hilli / v_brain + c50g^hilli)) *
       (1 - fungus / popmax) * fungus
 
     fungus(0) <- fungus0

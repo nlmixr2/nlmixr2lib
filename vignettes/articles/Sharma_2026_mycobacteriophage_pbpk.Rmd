@@ -163,7 +163,7 @@ term entered as a gain).
 mod_closed <- rxode2::ini(
   mod,
   clp = 0, kdegr = 0, kdegr_lung = 0,
-  qlun = 8.18 + 10.3 + 353 # impose exact cardiac-output closure
+  q_lung = 8.18 + 10.3 + 353 # impose exact cardiac-output closure
 )
 mb <- simPhage(mod_closed, 4e12 * wt, 0, seq(0, 96, by = 1))
 dose0 <- 4e12 * wt

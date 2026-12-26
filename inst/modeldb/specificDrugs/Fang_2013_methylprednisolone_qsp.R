@@ -69,12 +69,109 @@ Fang_2013_methylprednisolone_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "camp0", "food0", "foodmax", "g0", "grm0_adi", "grm0_liv", "grm0_mus", "i0", "ic50c",
-    "ic50rm_adi", "ic50rm_liv", "ic50rm_mus", "kdr_adi", "kdr_liv", "kdr_mus", "kdrm_adi",
-    "kdrm_mus", "ke_il6", "kfb", "kfi", "kre_adi", "kre_liv", "kre_mus", "ksrm_liv", "kt_adi",
-    "kt_liv", "kt_mus", "lambda_amp", "lep0", "lepm0", "pepck0", "pepckm0", "r0_adi", "r0_liv",
-    "r0_mus", "rf_adi", "rf_liv", "rf_mus", "s_lepm", "sc50_camp_g", "sc50_f", "sc50_il6",
-    "sc50_p", "sd_pm", "sfi", "sfood", "sgi", "sif", "sig", "spepck", "ss_pm"
+
+    "camp0",
+
+    "food0",
+
+    "foodmax",
+
+    "g0",
+
+    "grm0_adi",
+
+    "grm0_liv",
+
+    "grm0_mus",
+
+    "i0",
+
+    "ic50c",
+
+    "ic50rm_adi",
+
+    "ic50rm_liv",
+
+    "ic50rm_mus",
+
+    "kdr_adi",
+
+    "kdr_liv",
+
+    "kdr_mus",
+
+    "kdrm_adi",
+
+    "kdrm_mus",
+
+    "ke_il6",
+
+    "kfb",
+
+    "kfi",
+
+    "kre_adi",
+
+    "kre_liv",
+
+    "kre_mus",
+
+    "ksrm_liv",
+
+    "kt_adipose",
+
+    "kt_liver",
+
+    "kt_muscle",
+
+    "lambda_amp",
+
+    "lep0",
+
+    "lepm0",
+
+    "pepck0",
+
+    "pepckm0",
+
+    "r0_adi",
+
+    "r0_liv",
+
+    "r0_mus",
+
+    "rf_adi",
+
+    "rf_liv",
+
+    "rf_mus",
+
+    "s_lepm",
+
+    "sc50_camp_g",
+
+    "sc50_f",
+
+    "sc50_il6",
+
+    "sc50_p",
+
+    "sd_pm",
+
+    "sfi",
+
+    "sfood",
+
+    "sgi",
+
+    "sif",
+
+    "sig",
+
+    "spepck",
+
+    "ss_pm"
+
   )
   units <- list(
     time = "h",
@@ -281,7 +378,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kon_liv <- fixed(0.0033) ; label("Liver drug-receptor association (1/(nM*h))")  # Table 3 kon = 0.0033 (liver)
     kre_liv <- fixed(0.57) ; label("Liver DRn loss / recycling rate constant (1/h)")  # Table 3 kre = 0.57 (liver)
     rf_liv <- fixed(0.49) ; label("Liver receptor recycling fraction (fraction)")  # Table 3 Rf = 0.49 (liver)
-    kt_liv <- fixed(58.2) ; label("Liver DR nuclear translocation rate constant (1/h)")  # text: kT fixed to 58.2 /h (Table 3 prints 0.63 for liver; see Errata)
+    kt_liver <- fixed(58.2) ; label("Liver DR nuclear translocation rate constant (1/h)")  # text: kT fixed to 58.2 /h (Table 3 prints 0.63 for liver; see Errata)
     ic50rm_liv <- fixed(26.2) ; label("Liver DRn for 50% inhibition of GR mRNA, fmol/mg protein (fmol/mg)")  # Table 3 IC50_Rm = 26.2 (liver)
     ksrm_liv <- fixed(2.90) ; label("Liver GR mRNA synthesis rate constant (fmol/g/h)")  # Table 3 ks_Rm = 2.90 (liver)
     kdr_liv <- fixed(0.05) ; label("Liver free-receptor degradation rate constant (1/h)")  # Table 3 kd_R = 0.05 (liver)
@@ -292,7 +389,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kon_mus <- fixed(0.0027) ; label("Muscle drug-receptor association (1/(nM*h))")  # Table 3 kon = 0.0027 (muscle)
     kre_mus <- fixed(0.618) ; label("Muscle DRn loss / recycling rate constant (1/h)")  # Table 3 kre = 0.618 (muscle)
     rf_mus <- fixed(0.72) ; label("Muscle receptor recycling fraction (fraction)")  # Table 3 Rf = 0.72 (muscle)
-    kt_mus <- fixed(58.2) ; label("Muscle DR nuclear translocation rate constant (1/h)")  # Table 3 kT = 58.2 (muscle)
+    kt_muscle <- fixed(58.2) ; label("Muscle DR nuclear translocation rate constant (1/h)")  # Table 3 kT = 58.2 (muscle)
     ic50rm_mus <- fixed(0.911) ; label("Muscle DRn for 50% inhibition of GR mRNA, fmol/mg protein (fmol/mg)")  # Table 3 IC50_Rm = 0.911 (muscle)
     kdrm_mus <- fixed(0.139) ; label("Muscle GR mRNA degradation rate constant (1/h)")  # Table 3 kd_Rm = 0.139 (muscle)
     kdr_mus <- fixed(0.035) ; label("Muscle free-receptor degradation rate constant (1/h)")  # Table 3 kd_R = 0.035 (muscle)
@@ -303,7 +400,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kon_adi <- fixed(0.016) ; label("Adipose drug-receptor association (1/(nM*h))")  # Table 3 kon = 0.016 (adipose)
     kre_adi <- fixed(1.31) ; label("Adipose DRn loss / recycling rate constant (1/h)")  # Table 3 kre = 1.31 (adipose)
     rf_adi <- fixed(0.93) ; label("Adipose receptor recycling fraction (fraction)")  # Table 3 Rf = 0.93 (adipose)
-    kt_adi <- fixed(58.2) ; label("Adipose DR nuclear translocation rate constant (1/h)")  # Table 3 kT = 58.2 (adipose)
+    kt_adipose <- fixed(58.2) ; label("Adipose DR nuclear translocation rate constant (1/h)")  # Table 3 kT = 58.2 (adipose)
     ic50rm_adi <- fixed(15.6) ; label("Adipose DRn for 50% inhibition of GR mRNA, fmol/mg protein (fmol/mg)")  # Table 3 IC50_Rm = 15.6 (adipose)
     kdrm_adi <- fixed(0.427) ; label("Adipose GR mRNA degradation rate constant (1/h)")  # Table 3 kd_Rm = 0.427 (adipose)
     kdr_adi <- fixed(0.05) ; label("Adipose free-receptor degradation rate constant (1/h)")  # Table 3 kd_R = 0.05 (adipose)
@@ -439,18 +536,18 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # ===================================================================
     d/dt(grm_liv) <- ksrm_liv * (1 - drn_liv / (ic50rm_liv + drn_liv)) - kdrm_liv * grm_liv
     d/dt(r_liv) <- ksr_liv * grm_liv - kdr_liv * r_liv - kon_liv * cmpl * r_liv + kre_liv * rf_liv * drn_liv
-    d/dt(dr_liv) <- kon_liv * cmpl * r_liv - kt_liv * dr_liv
-    d/dt(drn_liv) <- kt_liv * dr_liv - kre_liv * drn_liv
+    d/dt(dr_liv) <- kon_liv * cmpl * r_liv - kt_liver * dr_liv
+    d/dt(drn_liv) <- kt_liver * dr_liv - kre_liv * drn_liv
 
     d/dt(grm_mus) <- ksrm_mus * (1 - drn_mus / (ic50rm_mus + drn_mus)) - kdrm_mus * grm_mus
     d/dt(r_mus) <- ksr_mus * grm_mus - kdr_mus * r_mus - kon_mus * cmpl * r_mus + kre_mus * rf_mus * drn_mus
-    d/dt(dr_mus) <- kon_mus * cmpl * r_mus - kt_mus * dr_mus
-    d/dt(drn_mus) <- kt_mus * dr_mus - kre_mus * drn_mus
+    d/dt(dr_mus) <- kon_mus * cmpl * r_mus - kt_muscle * dr_mus
+    d/dt(drn_mus) <- kt_muscle * dr_mus - kre_mus * drn_mus
 
     d/dt(grm_adi) <- ksrm_adi * (1 - drn_adi / (ic50rm_adi + drn_adi)) - kdrm_adi * grm_adi
     d/dt(r_adi) <- ksr_adi * grm_adi - kdr_adi * r_adi - kon_adi * cmpl * r_adi + kre_adi * rf_adi * drn_adi
-    d/dt(dr_adi) <- kon_adi * cmpl * r_adi - kt_adi * dr_adi
-    d/dt(drn_adi) <- kt_adi * dr_adi - kre_adi * drn_adi
+    d/dt(dr_adi) <- kon_adi * cmpl * r_adi - kt_adipose * dr_adi
+    d/dt(drn_adi) <- kt_adipose * dr_adi - kre_adi * drn_adi
 
     # ===================================================================
     # Liver: cAMP, biosignal TC, PEPCK mRNA and PEPCK activity (Eq 10-13).

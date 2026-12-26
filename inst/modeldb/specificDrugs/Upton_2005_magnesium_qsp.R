@@ -16,11 +16,49 @@ Upton_2005_magnesium_qsp <- function() {
 
   paper_specific_parameters <- c(
 
-    "CL", "CNT", "CPLratio", "HRgain", "MAPset", "PS", "S1", "S2", "Vblood", "Vbody", "Vdeep",
+    "CL",
 
-    "Vlung", "carte", "cplv_hi", "cplv_lo", "cplv_thr", "dose", "svr_base", "svr_int",
+    "CNT",
 
-    "svr_slope", "svr_thr", "tdose"
+    "CPLratio",
+
+    "HRgain",
+
+    "MAPset",
+
+    "PS",
+
+    "S1",
+
+    "S2",
+
+    "Vbody",
+
+    "Vdeep",
+
+    "carte",
+
+    "cplv_hi",
+
+    "cplv_lo",
+
+    "cplv_thr",
+
+    "dose",
+
+    "svr_base",
+
+    "svr_int",
+
+    "svr_slope",
+
+    "svr_thr",
+
+    "tdose",
+
+    "v_blood",
+
+    "v_lung"
 
   )
   units <- list(
@@ -75,7 +113,7 @@ Upton_2005_magnesium_qsp <- function() {
     # --- Recirculatory pharmacokinetic parameters (Upton 2005 Table 4; the
     #     full-precision values are from the Scientist model code, Additional
     #     File 4 (AF4)). Deterministic average-sheep fit, so every value is fixed().
-    Vlung <- fixed(0.887882700)
+    v_lung <- fixed(0.887882700)
     label("Lung (arterial) apparent distribution volume (L)") # Table 4 Vlung = 0.887 (0.221) L; AF4 0.887882700
     Vbody <- fixed(4.02320383)
     label("Body (venous/extracellular) apparent distribution volume (L)") # Table 4 Vbody = 4.023 (0.486) L; AF4 4.02320383
@@ -91,7 +129,7 @@ Upton_2005_magnesium_qsp <- function() {
     # --- Baseline cardiovascular parameters (Upton 2005 Table 2; S1/S2 from AF4)
     CPLratio <- fixed(20)
     label("Ratio of venous to arterial compliance (unitless)") # Table 2 CPLratio = 20 (CV 17.7%)
-    Vblood <- fixed(3.5)
+    v_blood <- fixed(3.5)
     label("Total blood volume (L)") # Table 2 Vblood = 3.5 L (CV 17.9%)
     MAPset <- fixed(100)
     label("Baroreceptor mean-arterial-pressure set point (mmHg)") # Table 2 MAPset = 100 mmHg (CV 4.2%)
@@ -164,16 +202,16 @@ Upton_2005_magnesium_qsp <- function() {
     # ---- Constrained Frank-Starling-baroreceptor cardiovascular model (AF4) ----
     # Compliances and unstressed (heart-not-pumping) volumes / mean circulatory pressure.
     CPLa <- CPLv / CPLratio
-    Va0 <- Vblood / (CPLratio + 1)
-    Vv0 <- Vblood - Va0
+    Va0 <- v_blood / (CPLratio + 1)
+    Vv0 <- v_blood - Va0
     MCP <- Va0 / CPLa
 
     # Desired stressed volumes/pressures: ~1/3 of blood arterial when stressed.
     # xa (3 L) and xv (0.06 L) are the stressed-pressure scaling factors (AF4).
     PaS <- 3 / CPLa
-    VaS <- Vblood / 3
+    VaS <- v_blood / 3
     PvS <- 0.06 / CPLv
-    VvS <- Vblood * 2 / 3
+    VvS <- v_blood * 2 / 3
 
     # Venous pressure (CVP): linear in venous volume through (Vv0, MCP),
     # constrained to be non-negative (AF4 IFLTZERO(CVPtemp, 0, CVPtemp)).
@@ -223,7 +261,7 @@ Upton_2005_magnesium_qsp <- function() {
     #      with the volume divided through. CO is the common cardiac-output term
     #      shared with the cardiovascular model, so magnesium alters its own
     #      kinetics through its effect on cardiac output. ----
-    d/dt(cartx) <- (R0 + CO * (cvenx - cartx)) / Vlung
+    d/dt(cartx) <- (R0 + CO * (cvenx - cartx)) / v_lung
     d/dt(cvenx) <- (CO * (cartx - cvenx) + PS * (cdeepx - cvenx) - CL * cartx) / Vbody
     d/dt(cdeepx) <- PS * (cvenx - cdeepx) / Vdeep
 
@@ -232,8 +270,8 @@ Upton_2005_magnesium_qsp <- function() {
     #      reach the pumping baseline during a pre-dose equilibration period. ----
     d/dt(vv) <- COr - CO
     d/dt(va) <- CO - COr
-    va(0) <- Vblood / (CPLratio + 1)
-    vv(0) <- Vblood - Vblood / (CPLratio + 1)
+    va(0) <- v_blood / (CPLratio + 1)
+    vv(0) <- v_blood - v_blood / (CPLratio + 1)
 
     # ---- Outputs. Cc is the total arterial magnesium concentration; CO and
     #      MAP are the validated cardiovascular endpoints (Figure 13). The

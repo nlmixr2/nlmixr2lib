@@ -34,12 +34,53 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
   )
   vignette <- "Wang_2020_daidzein_equol_rat"
   paper_specific_parameters <- c(
-    "BW", "Ka", "Kb", "Kll", "KmLDAI4iG", "KmLDAI7G", "KmLEQUG1", "KmLEQUG2", "KmLIDHD", "KmLIEQU",
-    "KmLIODMA", "KmSIDAI4iG", "KmSIDAI7G", "Ksl", "PFDAI", "PFEQU", "PIDAI", "PLDAI", "PLEQU",
-    "PRDAI", "PREQU", "PSDAI", "PSEQU", "QC", "QFc", "QLc", "QRc", "QSIc", "QSc", "S9SI", "VBc",
-    "VFc", "VLS9", "VLc", "VMB", "VRc", "VSIc", "VSc", "VmaxLDAI4iGc", "VmaxLDAI7Gc",
-    "VmaxLEQUG1c", "VmaxLEQUG2c", "VmaxLIDHDc", "VmaxLIEQUc", "VmaxLIODMAc", "VmaxSIDAI4iGc",
-    "VmaxSIDAI7Gc"
+    "BW",
+    "Ka",
+    "Kb",
+    "Kll",
+    "KmLDAI4iG",
+    "KmLDAI7G",
+    "KmLEQUG1",
+    "KmLEQUG2",
+    "KmLIDHD",
+    "KmLIEQU",
+    "KmLIODMA",
+    "KmSIDAI4iG",
+    "KmSIDAI7G",
+    "Ksl",
+    "PFDAI",
+    "PFEQU",
+    "PIDAI",
+    "PLDAI",
+    "PLEQU",
+    "PRDAI",
+    "PREQU",
+    "PSDAI",
+    "PSEQU",
+    "QC",
+    "QLc",
+    "QRc",
+    "QSc",
+    "S9SI",
+    "VBc",
+    "VLS9",
+    "VLc",
+    "VMB",
+    "VRc",
+    "VSc",
+    "VmaxLDAI4iGc",
+    "VmaxLDAI7Gc",
+    "VmaxLEQUG1c",
+    "VmaxLEQUG2c",
+    "VmaxLIDHDc",
+    "VmaxLIEQUc",
+    "VmaxLIODMAc",
+    "VmaxSIDAI4iGc",
+    "VmaxSIDAI7Gc",
+    "q_fat",
+    "q_small_intestine",
+    "v_fat",
+    "v_small_intestine"
   )
   units <- list(
     time = "h",
@@ -277,7 +318,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # =====================================================================
     BW <- fixed(0.25)
     label("Body weight (kg)") # SI1, BW = 0.250 {Kg}; Table 1 body weight 0.25
-    VSIc <- fixed(0.014)
+    v_small_intestine <- fixed(0.014)
     label("Small-intestine tissue volume as fraction of body weight (unitless)") # SI1, VSIc; Table 1 small intestine 1.4%
     VLc <- fixed(0.034)
     label("Liver tissue volume as fraction of body weight (unitless)") # SI1, VLc; Table 1 liver 3.4%
@@ -285,7 +326,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # SI1, VRc; Table 1 rapidly perfused 6.8%
     VSc <- fixed(0.667)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # SI1, VSc; Table 1 slowly perfused 66.7%
-    VFc <- fixed(0.070)
+    v_fat <- fixed(0.070)
     label("Fat tissue volume as fraction of body weight (unitless)") # SI1, VFc; Table 1 fat 7.0%
     VBc <- fixed(0.074)
     label("Blood volume as fraction of body weight (unitless)") # SI1, VBc; Table 1 blood 7.4%
@@ -295,7 +336,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # ---- blood flows (SI1 'Blood flow rates', Brown et al. 1997) ---------
     QC <- fixed(5.38)
     label("Cardiac output (L/h)") # SI1, QC = 5.38 {L/h} (= 15 * BW^0.74); Table 1
-    QSIc <- fixed(0.151)
+    q_small_intestine <- fixed(0.151)
     label("Fraction of cardiac output to small intestine (unitless)") # SI1, QSIc; Table 1 intestine 15.1%
     QLc <- fixed(0.099)
     label("Fraction of cardiac output to liver (unitless)") # SI1, QLc; Table 1 liver 9.9%
@@ -303,7 +344,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI1, QRc; Table 1 rapidly perfused 51.0%
     QSc <- fixed(0.17)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI1, QSc; Table 1 slowly perfused 17.0%
-    QFc <- fixed(0.07)
+    q_fat <- fixed(0.07)
     label("Fraction of cardiac output to fat (unitless)") # SI1, QFc; Table 1 fat 7.0%
 
     # =====================================================================
@@ -411,21 +452,21 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # Scaling calculations (SI1)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VSI <- VSIc * BW
+    VSI <- v_small_intestine * BW
     VL <- VLc * BW
     VR <- VRc * BW
     VS <- VSc * BW
-    VF <- VFc * BW
+    VF <- v_fat * BW
     VB <- VBc * BW
     # ---- gram-of-tissue-per-kg factors used in the S9 Vmax scaling ------
-    SI <- VSIc * 1000
+    SI <- v_small_intestine * 1000
     L <- VLc * 1000
     # ---- blood flows (L/h) ----------------------------------------------
-    QSI <- QSIc * QC
+    QSI <- q_small_intestine * QC
     QL <- QLc * QC
     QR <- QRc * QC
     QS <- QSc * QC
-    QF <- QFc * QC
+    QF <- q_fat * QC
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.

@@ -25,7 +25,11 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     sep = " "
   )
   vignette <- "Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"
-  paper_specific_parameters <- c("llymphflow", "lvlymph", "lvtumor")
+  paper_specific_parameters <- c(
+    "llymphflow",
+    "lv_tumor",
+    "lvlymph"
+  )
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- "plasma"
 
@@ -106,7 +110,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     llymphflow <- fixed(log(0.12)); label("Total lymph flow rate L, from Cao 2013 (mL/h)") # Table 3: L = 0.12 mL/h (ref [12])
     lvisf <- fixed(log(4.35)); label("Total interstitial fluid volume ISF, from Cao 2013 (mL)") # Table 3: ISF = 4.35 mL (ref [12])
     lvlymph <- fixed(log(1.7)); label("Lymphatic volume Vlymph, from Cao 2013 (mL)") # Table 3: Vlymph = 1.7 mL (ref [12])
-    lvtumor <- fixed(log(0.5)); label("Tumor volume Vtumor, experimental mean (mL)") # Table 3: Vtumor = 0.5 mL (Experimental data)
+    lv_tumor <- fixed(log(0.5)); label("Tumor volume Vtumor, experimental mean (mL)") # Table 3: Vtumor = 0.5 mL (Experimental data)
     kp <- fixed(0.156); label("Tissue-to-plasma concentration ratio Kp, experimental (unitless)") # Table 3: Kp = 0.156 (Experimental data)
     sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues S1, from Cao 2013 (unitless)") # Table 3: S1 = 0.950 (ref [12])
     sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient SL, from Garg and Balthasar 2007 (unitless)") # Table 3: SL = 0.2 (ref [25])
@@ -121,7 +125,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     lymphflow <- exp(llymphflow)
     visf <- exp(lvisf)
     vlymph <- exp(lvlymph)
-    vtumor <- exp(lvtumor)
+    v_tumor <- exp(lv_tumor)
 
     # 2. Tissue volumes and lymph flows (Section 3.7, Equations FD8-FD9)
     vtight <- 0.65 * visf * kp
@@ -134,7 +138,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     ctight <- tight / vtight
     cleaky <- leaky / vleaky
     clymph <- lymph / vlymph
-    ct <- tumor / vtumor
+    ct <- tumor / v_tumor
 
     # 4. ODE system in amounts (ug; Section 3.7, Equations FD1/FD2-FD6)
     d/dt(plasma) <- -cl * cp -

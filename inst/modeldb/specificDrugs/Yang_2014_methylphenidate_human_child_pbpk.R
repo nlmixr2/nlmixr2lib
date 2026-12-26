@@ -32,16 +32,73 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
   )
   vignette <- "Yang_2014_methylphenidate_pbpk"
   paper_specific_parameters <- c(
-    "a_brain_f", "a_brain_m", "a_gonad_f", "a_gonad_m", "a_heart_f", "a_heart_m", "a_liver_f",
-    "a_liver_m", "a_qbrain_f", "a_qbrain_m", "a_qc_f", "a_qc_m", "a_vplasma_f", "a_vplasma_m",
-    "b_brain_f", "b_brain_m", "b_gonad_f", "b_gonad_m", "b_heart_f", "b_heart_m", "b_liver_f",
-    "b_liver_m", "b_qbrain_f", "b_qbrain_m", "b_qc_f", "b_qc_m", "b_vplasma_f", "b_vplasma_m",
-    "c_brain_f", "c_brain_m", "c_gonad_f", "c_gonad_m", "c_heart_f", "c_heart_m", "c_liver_f",
-    "c_liver_m", "c_qbrain_f", "c_qbrain_m", "c_qc_f", "c_qc_m", "d_brain_f", "d_brain_m",
-    "d_gonad_m", "d_heart_f", "d_heart_m", "d_liver_f", "d_liver_m", "ge_dc", "ge_lc", "k3_dc",
-    "k3_lc", "qliver_age13_15", "qliver_age4_8", "qliver_age9_12", "vfat_age10", "vfat_age14",
-    "vfat_age6", "y0_gonad_f", "y0_gonad_m", "y0_heart_f", "y0_heart_m", "y0_liver_f",
-    "y0_liver_m", "y0_qbrain_f", "y0_qbrain_m", "y0_qc_f", "y0_qc_m"
+    "a_brain_f",
+    "a_brain_m",
+    "a_gonad_f",
+    "a_gonad_m",
+    "a_heart_f",
+    "a_heart_m",
+    "a_liver_f",
+    "a_liver_m",
+    "a_qbrain_f",
+    "a_qbrain_m",
+    "a_qc_f",
+    "a_qc_m",
+    "a_vplasma_f",
+    "a_vplasma_m",
+    "b_brain_f",
+    "b_brain_m",
+    "b_gonad_f",
+    "b_gonad_m",
+    "b_heart_f",
+    "b_heart_m",
+    "b_liver_f",
+    "b_liver_m",
+    "b_qbrain_f",
+    "b_qbrain_m",
+    "b_qc_f",
+    "b_qc_m",
+    "b_vplasma_f",
+    "b_vplasma_m",
+    "c_brain_f",
+    "c_brain_m",
+    "c_gonad_f",
+    "c_gonad_m",
+    "c_heart_f",
+    "c_heart_m",
+    "c_liver_f",
+    "c_liver_m",
+    "c_qbrain_f",
+    "c_qbrain_m",
+    "c_qc_f",
+    "c_qc_m",
+    "d_brain_f",
+    "d_brain_m",
+    "d_gonad_m",
+    "d_heart_f",
+    "d_heart_m",
+    "d_liver_f",
+    "d_liver_m",
+    "ge_dc",
+    "ge_lc",
+    "k3_dc",
+    "k3_lc",
+    "q_liver_age13_15",
+    "q_liver_age4_8",
+    "q_liver_age9_12",
+    "v_fat_age10",
+    "v_fat_age14",
+    "v_fat_age6",
+    "y0_gonad_f",
+    "y0_gonad_m",
+    "y0_heart_f",
+    "y0_heart_m",
+    "y0_liver_f",
+    "y0_liver_m",
+    "y0_qbrain_f",
+    "y0_qbrain_m",
+    "y0_qc_f",
+    "y0_qc_m"
   )
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
@@ -180,9 +237,9 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # Table 2 QGC = 0.00054/0.00022 (footnote b: adult human)
     fq_heart <- fixed(0.038); label("Heart blood flow, male; fraction of QC (fraction)") # Table 2 QHC = 0.038/0.047; Text S3 QHeartC = 0.038
     fq_heart_f <- fixed(0.047); label("Heart blood flow, female; fraction of QC (fraction)") # Table 2 QHC = 0.038/0.047 (footnote b: adult human)
-    qliver_age4_8 <- fixed(19.5); label("Pediatric liver blood flow, ages 4-8 yr (L/h)") # Text S3 TABLE QliverC = 19.5; Methods 325 mL/min
-    qliver_age9_12 <- fixed(39.9); label("Pediatric liver blood flow, ages 9-12 yr (L/h)") # Text S3 TABLE QliverC = 39.9; Methods 665 mL/min
-    qliver_age13_15 <- fixed(54.9); label("Pediatric liver blood flow, ages 13-15 yr (L/h)") # Text S3 TABLE QliverC = 54.9; Methods 915 mL/min
+    q_liver_age4_8 <- fixed(19.5); label("Pediatric liver blood flow, ages 4-8 yr (L/h)") # Text S3 TABLE QliverC = 19.5; Methods 325 mL/min
+    q_liver_age9_12 <- fixed(39.9); label("Pediatric liver blood flow, ages 9-12 yr (L/h)") # Text S3 TABLE QliverC = 39.9; Methods 665 mL/min
+    q_liver_age13_15 <- fixed(54.9); label("Pediatric liver blood flow, ages 13-15 yr (L/h)") # Text S3 TABLE QliverC = 54.9; Methods 915 mL/min
     fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S3 QS = 0.24*QC - QFat - Qheart
     fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S3 QR = 0.76*QC - QLiver - Qgonad - Qbrain
 
@@ -191,9 +248,9 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     b_vplasma_m <- fixed(1.9224); label("Pediatric male log10 plasma volume intercept (log10 mL)") # Text S3 b_VPlasma_M = 1.9224
     a_vplasma_f <- fixed(0.7988); label("Pediatric female log10 plasma volume slope on log10(BW) (unitless)") # Text S3 a_Vplasma_F = 0.7988
     b_vplasma_f <- fixed(1.9314); label("Pediatric female log10 plasma volume intercept (log10 mL)") # Text S3 b_VPlasma_F = 1.9314
-    vfat_age6 <- fixed(3.68); label("Pediatric adipose volume at age 6 yr (L)") # Text S3 TABLE VfatC 6 -> 3.68; Methods 3.68 L
-    vfat_age10 <- fixed(6.25); label("Pediatric adipose volume at age 10 yr (L)") # Text S3 TABLE VfatC 10 -> 6.25; Methods 6.25 L
-    vfat_age14 <- fixed(11.49); label("Pediatric adipose volume at age 14 yr (L)") # Text S3 TABLE VfatC 14 -> 11.49; Methods 11.49 L
+    v_fat_age6 <- fixed(3.68); label("Pediatric adipose volume at age 6 yr (L)") # Text S3 TABLE VfatC 6 -> 3.68; Methods 3.68 L
+    v_fat_age10 <- fixed(6.25); label("Pediatric adipose volume at age 10 yr (L)") # Text S3 TABLE VfatC 10 -> 6.25; Methods 6.25 L
+    v_fat_age14 <- fixed(11.49); label("Pediatric adipose volume at age 14 yr (L)") # Text S3 TABLE VfatC 14 -> 11.49; Methods 11.49 L
 
     y0_liver_m <- fixed(157.52); label("Pediatric male liver volume intercept (mL)") # Text S3 y0_Liver_M = 157.52
     a_liver_m <- fixed(262.02); label("Pediatric male liver volume age^1 coefficient (mL/year)") # Text S3 a_Liver_M = 262.02
@@ -319,26 +376,26 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
 
     # Text S3 acslX TABLE QliverC (piecewise linear, clamped outside 4-15 yr)
     if (AGE <= 8) {
-      qliver <- qliver_age4_8
+      qliver <- q_liver_age4_8
     } else if (AGE < 9) {
-      qliver <- qliver_age4_8 + (qliver_age9_12 - qliver_age4_8) * (AGE - 8)
+      qliver <- q_liver_age4_8 + (q_liver_age9_12 - q_liver_age4_8) * (AGE - 8)
     } else if (AGE <= 12) {
-      qliver <- qliver_age9_12
+      qliver <- q_liver_age9_12
     } else if (AGE < 13) {
-      qliver <- qliver_age9_12 + (qliver_age13_15 - qliver_age9_12) * (AGE - 12)
+      qliver <- q_liver_age9_12 + (q_liver_age13_15 - q_liver_age9_12) * (AGE - 12)
     } else {
-      qliver <- qliver_age13_15
+      qliver <- q_liver_age13_15
     }
 
     # Text S3 acslX TABLE VfatC (piecewise linear across 6, 10, 14 yr, clamped outside)
     if (AGE <= 6) {
-      vfat <- vfat_age6
+      vfat <- v_fat_age6
     } else if (AGE <= 10) {
-      vfat <- vfat_age6 + (vfat_age10 - vfat_age6) * (AGE - 6) / 4
+      vfat <- v_fat_age6 + (v_fat_age10 - v_fat_age6) * (AGE - 6) / 4
     } else if (AGE <= 14) {
-      vfat <- vfat_age10 + (vfat_age14 - vfat_age10) * (AGE - 10) / 4
+      vfat <- v_fat_age10 + (v_fat_age14 - v_fat_age10) * (AGE - 10) / 4
     } else {
-      vfat <- vfat_age14
+      vfat <- v_fat_age14
     }
 
     qfat <- (fq_fat * (1 - SEXF) + fq_fat_f * SEXF) * qc
