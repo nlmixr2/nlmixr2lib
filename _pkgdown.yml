@@ -1874,6 +1874,18 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
+      - text: "Cefquinome 2014rqg cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome 2014rqg cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome atcc29213 cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome atcc29213 cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome b4048rh cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome b4048rh cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -12903,6 +12915,7 @@ articles:
   - articles/Jiang_2016_harmaline_meodmt_mouse
   - articles/Jiang_2019_iopamidol
   - articles/Jiang_2021_ivosidenib
+  - articles/Jiang_2022_cefquinome
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
   - articles/Jiang_2024_empagliflozin
