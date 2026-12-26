@@ -1,0 +1,390 @@
+---
+title: "Atrasentan PK, UACR and BNP exposure-response (Koomen 2021, SONAR enrichment)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atrasentan PK, UACR and BNP exposure-response (Koomen 2021, SONAR enrichment)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Koomen 2021 analysed the 6-week open-label enrichment period of the SONAR
+trial, in which 4775 adults with type 2 diabetes and chronic kidney disease
+received atrasentan 0.75 mg once daily. A population PK model gave each
+patient's steady-state AUC (dose / individual CL/F), and two Emax
+exposure-response curves related that AUC to the week-6 percent change in the
+urine albumin-to-creatinine ratio (UACR, a kidney-protection surrogate) and in
+B-type natriuretic peptide (BNP, a fluid-retention surrogate). The three are
+packaged as three model files:
+
+* `Koomen_2021b_atrasentan` -- population PK (Table 2; structure in Appendix S1).
+* `Koomen_2021b_atrasentan_uacr` -- UACR percent change (Table S1, Figure 1).
+* `Koomen_2021b_atrasentan_bnp` -- BNP percent change (Table S1, Figure 1).
+
+The `2021b` stem distinguishes this paper from the later Koomen 2021 analysis of
+SONAR kidney and heart-failure outcomes.
+
+* Citation: `r rxode2::rxode(readModelDb("Koomen_2021b_atrasentan"))$reference`
+* Article: <https://doi.org/10.1111/dom.14252> (open access)
+
+```{r models}
+mod_pk <- rxode2::rxode2(readModelDb("Koomen_2021b_atrasentan"))
+mod_uacr <- rxode2::rxode2(readModelDb("Koomen_2021b_atrasentan_uacr"))
+mod_bnp <- rxode2::rxode2(readModelDb("Koomen_2021b_atrasentan_bnp"))
+```
+
+# Population
+
+The enrichment cohort (Table 1) was 64.3 years old on average (SD 8.8), 26.9%
+female, 58.1% Caucasian, 31.5% Asian, 6.7% Black and 3.6% other race, with
+23.5% Hispanic or Latino ethnicity. Mean body weight was 85.8 kg (SD 19.7), mean
+eGFR 41.75 mL/min/1.73 m^2 (SD 12.6), median UACR 829 mg/g (IQR 459-1556) and
+median BNP 48.0 pg/mL (IQR 26.0-86.5). The PK model was fitted to 19720
+concentrations, mainly troughs, from 4775 patients across the enrichment and
+double-blind periods.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption, linear elimination | Appendix S1 'Results of the population pharmacokinetic model' |
+| `lka` | log(0.4) 1/h, fixed | Table 2; Appendix S1 (fixed from phase 1 data) |
+| `lcl` | log(16.3) L/h | Table 2 |
+| `lvc` | log(1670) L | Table 2 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Appendix S1 'fixed allometric scaling components' (values not printed; standard) |
+| WT reference | 84 kg | Not printed; cohort median implied by Table 1 (see below) |
+| `e_creat_cl` | 0.11 (power, median-normalised) | Table 2; Appendix S1 |
+| CREAT reference | 1.6 mg/dL | Not printed; derived from the Table 1 eGFR (see Assumptions) |
+| `e_sexf_cl` | -0.07 (proportional) | Table 2 |
+| `e_race_asian_vc` | 0.37 (proportional) | Table 2 |
+| `e_race_white_vc` | 0.23 (proportional) | Table 2 'Caucasian race on V/F' |
+| IIV CL/F, V/F | 50.8%, 100.4% CV; r = 0.23 | Table 2 |
+| IOV CL/F | 42.9% CV | Table 2 |
+| `propSd` | 0.081 | Table 2 'Proportional (%)' = 8.1 |
+| UACR `emax`, `lauc50` | -45.7%, log(11.0) ng*h/mL | Table S1; Figure 1 |
+| BNP `emax`, `lauc50` | 22.4%, log(73.7) ng*h/mL | Table S1; Figure 1 |
+| E-R form | `E = Emax * AUC / (AUC50 + AUC)`, no baseline | Results ('maximum effect model'); Figure 1 curves pass through 0 |
+
+# Virtual cohort
+
+```{r cohort}
+n_sub <- 200L
+rxode2::rxSetSeed(20210201)
+
+wt_sdlog <- sqrt(log(1 + (19.7 / 85.8)^2))
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = rlnorm(n_sub, log(85.8) - wt_sdlog^2 / 2, wt_sdlog),
+  CREAT = rlnorm(n_sub, log(1.6), 0.3),
+  SEXF = rbinom(n_sub, 1, 0.269),
+  race = sample(
+    c("Asian", "Black", "Caucasian", "Other"), n_sub,
+    replace = TRUE, prob = c(0.315, 0.067, 0.581, 0.036)
+  )
+) |>
+  mutate(
+    RACE_ASIAN = as.integer(race == "Asian"),
+    RACE_WHITE = as.integer(race == "Caucasian"),
+    treatment = "atrasentan 0.75 mg QD"
+  )
+summary(cohort[, c("WT", "CREAT", "SEXF", "RACE_ASIAN", "RACE_WHITE")])
+```
+
+Each patient takes 0.75 mg once daily for 6 weeks (42 doses). The occasion for
+the inter-occasion variability on CL/F is the study week (`OCC` = 1-6), and the
+last dosing interval (984-1008 h) is sampled hourly.
+
+```{r events}
+tau <- 24
+t_last <- 41 * tau
+dose_times <- seq(0, t_last, by = tau)
+obs_times <- t_last + 0:24
+
+events <- bind_rows(
+  tidyr::crossing(id = cohort$id, time = dose_times) |>
+    mutate(evid = 1L, amt = 0.75, cmt = "depot"),
+  tidyr::crossing(id = cohort$id, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  mutate(OCC = pmin(floor(time / 168) + 1, 6)) |>
+  left_join(
+    select(cohort, id, WT, CREAT, SEXF, RACE_ASIAN, RACE_WHITE),
+    by = "id"
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+stopifnot(all(events$OCC[events$time >= t_last] == 6))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  omega = mod_pk$omega,
+  addDosing = FALSE
+) |>
+  as.data.frame() |>
+  mutate(treatment = "atrasentan 0.75 mg QD")
+
+# Between-patient variability must actually have been drawn (passing
+# `omega = mod_pk$omega` guards against a solve that collapses the cohort).
+stopifnot(dplyr::n_distinct(round(sim$cl, 8)) > 100L)
+```
+
+# Exposure: reference weight and the reported AUC and V/F distributions
+
+The paper prints neither the allometric reference weight nor the exponents. The
+reported median individual V/F (2051 L) decides the reference: V/F carries no
+IOV, so its median is the typical V/F at the cohort's covariates whatever the
+shrinkage of the post hoc estimates. The table compares the packaged 84 kg
+reference (the cohort median weight) with the conventional 70 kg, computed from
+the same simulated patients.
+
+```{r exposure}
+indiv <- sim |>
+  filter(time == max(time)) |>
+  distinct(id, .keep_all = TRUE) |>
+  left_join(select(cohort, id, race), by = "id") |>
+  mutate(
+    auc = 1000 * 0.75 / cl,
+    # the same patients under a 70 kg reference
+    vc70 = vc * (84 / 70),
+    auc70 = auc * (70 / 84)^0.75
+  )
+
+q <- function(x) {
+  sprintf(
+    "%.1f (%.1f-%.1f)", median(x),
+    quantile(x, 0.25), quantile(x, 0.75)
+  )
+}
+exposure_tbl <- tibble::tibble(
+  Quantity = c("AUC0-24 (ng*h/mL)", "V/F (L)"),
+  Reported = c("43.8 (28.8-69.6)", "2051.1 (1152.0-3497.3)"),
+  `Packaged (84 kg reference)` = c(q(indiv$auc), q(indiv$vc)),
+  `Alternative (70 kg reference)` = c(q(indiv$auc70), q(indiv$vc70))
+)
+knitr::kable(
+  exposure_tbl,
+  caption = "Median (IQR) individual exposure, simulated (200 patients) vs Koomen 2021 Results."
+)
+```
+
+```{r exposure-gate}
+# Centre-of-distribution checks only (200 patients, V/F CV ~100%): a wrong
+# reference weight, a dropped race effect or a mis-scaled CL moves these
+# medians by 15-20%, beyond the Monte Carlo error of the median (~8%).
+stopifnot(
+  abs(log(median(indiv$vc) / 2051.1)) < log(1.25),
+  abs(log(median(indiv$auc) / 43.8)) < log(1.25)
+)
+```
+
+The packaged model reproduces the median and IQR of V/F. The simulated median
+AUC sits a few percent above the reported 43.8 ng*h/mL, within the sampling
+error of a 200-patient cohort; with 70 kg the V/F median is about 20% too high.
+
+# Replicate published figures
+
+```{r figure-s1, fig.height = 4.5}
+# Replicates the shape of Figure S1 of Koomen 2021 (VPC of trough concentrations
+# 13-32 h after the dose): 10th, 50th and 90th percentiles of the simulated
+# week-6 concentrations with residual error.
+vpc <- sim |>
+  mutate(tad = time - t_last) |>
+  filter(tad >= 13) |>
+  group_by(tad) |>
+  summarise(
+    p10 = quantile(sim, 0.1), p50 = quantile(sim, 0.5),
+    p90 = quantile(sim, 0.9), .groups = "drop"
+  )
+ggplot(vpc, aes(tad * 60)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p10), linetype = 2) +
+  geom_line(aes(y = p90), linetype = 2) +
+  scale_y_log10(limits = c(0.3, 10)) +
+  labs(
+    x = "Time after dose (min)", y = "Atrasentan (ng/mL)",
+    caption = "Replicates Figure S1 of Koomen 2021 (observed P10/P50/P90 about 0.7, 1.6 and 4 ng/mL)."
+  )
+```
+
+```{r figure-1, fig.height = 4}
+# Replicates Figure 1 of Koomen 2021: the two Emax curves over AUC0-24 0-120.
+grid <- data.frame(
+  id = 1:121, time = 0, evid = 0L,
+  AUC_ATRASENTAN = 0:120
+)
+# The E-R models carry no IIV and a fixed-zero residual, so the solve warns
+# that there is no omega; the warnings are expected.
+er_uacr <- suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod_uacr), events = grid)) |>
+  as.data.frame()
+er_bnp <- suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod_bnp), events = grid)) |>
+  as.data.frame()
+er <- bind_rows(
+  transmute(er_uacr, AUC = AUC_ATRASENTAN, change = uacrcfb, endpoint = "UACR"),
+  transmute(er_bnp, AUC = AUC_ATRASENTAN, change = bnpcfb, endpoint = "BNP")
+)
+ggplot(er, aes(AUC, change)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "AUC0-24 (ng*h/mL)", y = "Change from baseline (%)",
+    caption = "Replicates Figure 1 of Koomen 2021 (model mean curves)."
+  )
+```
+
+The solved curves equal the closed form `Emax * AUC / (AUC50 + AUC)` exactly,
+and at AUC = 120 ng*h/mL give the right-hand ends of the Figure 1 curves.
+
+```{r figure-1-gate}
+stopifnot(
+  isTRUE(all.equal(er_uacr$uacrcfb, -45.7 * (0:120) / (11.0 + 0:120), tolerance = 1e-8)),
+  isTRUE(all.equal(er_bnp$bnpcfb, 22.4 * (0:120) / (73.7 + 0:120), tolerance = 1e-8)),
+  abs(er_uacr$uacrcfb[121] - (-41.9)) < 0.1,
+  abs(er_bnp$bnpcfb[121] - 13.9) < 0.1
+)
+```
+
+## Exposure-response at the cohort level
+
+Feeding each simulated patient's AUC through the two curves gives the
+predicted week-6 changes. The Emax models have no between-patient variability,
+so they reproduce the centre of the response distribution, not its spread.
+
+```{r er-cohort}
+er_in <- data.frame(
+  id = indiv$id, time = 0, evid = 0L,
+  AUC_ATRASENTAN = indiv$auc
+)
+pred_uacr <- suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod_uacr), events = er_in)) |>
+  as.data.frame()
+pred_bnp <- suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod_bnp), events = er_in)) |>
+  as.data.frame()
+er_tbl <- tibble::tibble(
+  Endpoint = c("UACR change (%)", "BNP change (%)"),
+  `Reported median (observed)` = c(-36.0, 8.7),
+  `Predicted median (simulated cohort)` = c(median(pred_uacr$uacrcfb), median(pred_bnp$bnpcfb))
+)
+knitr::kable(er_tbl, digits = 1)
+stopifnot(
+  abs(median(pred_uacr$uacrcfb) - (-36.0)) < 5,
+  abs(median(pred_bnp$bnpcfb) - 8.7) < 3
+)
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+# The interval opens at a dose time that is also an observation time, so every
+# patient has a record at the interval start (a steady-state pre-dose value,
+# not zero).
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == t_last))
+
+dose_df <- events |>
+  filter(evid == 1, time == t_last) |>
+  select(id, time, amt) |>
+  mutate(treatment = "atrasentan 0.75 mg QD")
+
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca), Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_df), amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published values
+
+The paper reports the median trough concentration (1.68 ng/mL, IQR 1.11-2.66)
+and the median AUC (43.8 ng*h/mL, dose / CL/F). The simulated side is the
+median over patients of the week-6 dosing interval.
+
+```{r nca-compare}
+reference <- data.frame(treatment = "atrasentan 0.75 mg QD", cmin = 1.68, auclast = 43.8)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmin", "auclast"),
+  units = c(cmin = "ng/mL", auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated (median, 200 patients) vs Koomen 2021 Results. * differs by more than 20%.")
+```
+
+```{r nca-gate}
+pct <- abs(as.numeric(gsub("[^0-9.eE+-]", "", cmp[["% diff"]])))
+stopifnot(!anyNA(pct), length(pct) == 2L, all(pct < 25))
+```
+
+Week 6 is not quite at steady state for every patient (half-life about 70 h at
+the typical CL/F and V/F, and CL/F changes from week to week through the IOV),
+so the interval AUC differs slightly from dose / CL/F patient by patient; the
+medians agree.
+
+# Assumptions and deviations
+
+* **Allometric exponents and reference weight.** Appendix S1 states only that
+  body weight entered "using allometric scaling with fixed allometric scaling
+  components" and that continuous covariates were median-normalised. The
+  exponents are taken as the standard 0.75 (CL/F) and 1 (V/F). The reference
+  weight is taken as 84 kg, the median of a log-normal weight distribution with
+  the Table 1 mean and SD (85.8, 19.7 kg). The exposure table above shows this
+  reproduces the reported median and IQR of individual V/F, whereas 70 kg
+  overpredicts them by about 20%.
+* **Serum creatinine reference and unit.** Neither is printed. The reference is
+  1.6 mg/dL, the serum creatinine that the CKD-EPI 2009 equation inverts to at
+  the cohort mean eGFR (41.75 mL/min/1.73 m^2) and mean age (64 years),
+  weighted by sex (1.70 mg/dL men, 1.34 mg/dL women). With the exponent of
+  0.11, a 10% error in this reference moves CL/F by about 1%. The virtual cohort
+  draws serum creatinine log-normally around 1.6 mg/dL with a log-SD of 0.3,
+  an assumption.
+* **IIV and IOV conversion.** The CV% values of Table 2 are converted with
+  omega^2 = log(CV^2 + 1); the IIV covariance is r = 0.23 times the product of
+  the two SDs.
+* **Occasions.** The paper does not define an occasion or the number of
+  occasions. The model provides six slots; this article uses the study week of
+  the enrichment period.
+* **Sex effect.** Table 2 prints -0.07 for female sex on CL/F, so women have a
+  7.5% higher AUC; the Results quote 6.7% (95% CI 3.5-10.4%). The table value is
+  used.
+* **Race reference group.** Black and Other race share the reference V/F; the
+  Asian and Caucasian effects are applied additively, which is the same as
+  multiplicatively because the indicators are mutually exclusive.
+* **Exposure-response models.** Table S1 reports only Emax and AUC50 with no
+  baseline, between-patient or residual variability; Figure 1 shows the curves
+  passing through 0. The residual SD is `fixed(0)`. The Methods state that the
+  change from baseline was log-transformed for the analysis, but Figure 1 and
+  Table S1 give the curves on the percent scale, which is what is packaged.
+* **Linear regressions not packaged.** The univariable and multivariable linear
+  regressions of Tables 3 and 4 report slopes per covariate but no intercept,
+  so they cannot reproduce a predicted response and are not packaged; the
+  retained covariates are listed under `covariatesDataExcluded` in the two
+  exposure-response models.
+* **Virtual cohort.** Weight, race and sex follow Table 1; weight is drawn
+  independently of race, so the lighter weight of Asian patients is not
+  reproduced.

@@ -1392,6 +1392,22 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Saito_2019_ipragliflozin_uge.R` (direct Emax of the ipragliflozin 24 h AUC, `ugecfb = Emax * AUC_IPRA / (EC50 + AUC_IPRA)`, with Emax a power function of fasting plasma glucose and absolute GFR up to a filtered-glucose threshold `FPG x GFR = 18000`; combined additive 0.352 g/24 h and proportional 19.8% residual).
 - **Notes:** The `cfb` suffix follows the `ppsvcfb` / `crcfb` / `das28cfb` precedent. A model of the ABSOLUTE 24 h urinary glucose excretion (baseline plus drug effect, as in `Riggs_2014_empagliflozin.R`, whose output is `uge`) should use a sibling `uge` rather than overload this name. Units are g/24 h; papers that report mg or mmol per 24 h must be converted (glucose 180.16 g/mol).
 
+### uacrcfb (**canonical percentage change from baseline in urine albumin-to-creatinine ratio output**)
+- **Type:** compartment
+- **Role:** Percentage change in the urine albumin-to-creatinine ratio from the patient's own pre-treatment value, `100 * (UACR(t) - UACR(0)) / UACR(0)`, used as the albuminuria (kidney-protection surrogate) endpoint of exposure-response models that target the change score directly. **Sign convention: NEGATIVE for an albuminuria reduction**, i.e. for the intended drug effect. Algebraic output in the founding model (no ODE state). The landmark of the change (for example the end of a 6-week run-in) must be stated in each model's `description`.
+- **Source aliases:**
+  - `UACR change (%)` -- Koomen 2021 (doi:10.1111/dom.14252) Figure 1 and Table S1.
+- **Example models:** `Koomen_2021b_atrasentan_uacr.R` (founding example; Emax with no baseline in the individual steady-state atrasentan AUC0-24, `uacrcfb = -45.7 * AUC_ATRASENTAN / (11.0 + AUC_ATRASENTAN)`, week-6 change in the SONAR enrichment period).
+- **Notes:** Formed by the library-wide `<state>cfb` convention (see `bcvacfb`) on the registered `uacr` state. Distinct from `uacr` / `uacrObs` (the absolute UACR in mg/g) and from relative-change INPUT covariate columns that a user supplies to a downstream outcome model. This is a PERCENT; a model fitting the change on the log scale or as a fraction should register a sibling rather than overload this name.
+
+### bnpcfb (**canonical percentage change from baseline in plasma B-type natriuretic peptide output**)
+- **Type:** compartment
+- **Role:** Percentage change in plasma B-type natriuretic peptide (BNP) from the patient's own pre-treatment value, `100 * (BNP(t) - BNP(0)) / BNP(0)`, used as a fluid-retention / cardiac-stress safety endpoint of exposure-response models. **Sign convention: POSITIVE for a BNP increase** (more fluid retention). Algebraic output in the founding model (no ODE state). The landmark of the change must be stated in each model's `description`.
+- **Source aliases:**
+  - `BNP change (%)` -- Koomen 2021 (doi:10.1111/dom.14252) Figure 1 and Table S1.
+- **Example models:** `Koomen_2021b_atrasentan_bnp.R` (founding example; Emax with no baseline in the individual steady-state atrasentan AUC0-24, `bnpcfb = 22.4 * AUC_ATRASENTAN / (73.7 + AUC_ATRASENTAN)`, week-6 change in the SONAR enrichment period).
+- **Notes:** `<state>cfb` convention (see `bcvacfb`), with the lowercase standard clinical abbreviation as the state token. Distinct from NT-proBNP, the inactive N-terminal fragment measured by a different assay: a percent change in NT-proBNP should register a sibling `ntprobnpcfb` rather than reuse this name. Distinct from any covariate column carrying an observed BNP value as an input.
+
 ### lnalt (**canonical natural-logarithm serum alanine aminotransferase output**)
 - **Type:** compartment
 - **Role:** Natural logarithm of serum alanine aminotransferase activity (ALT in U/L), used as a continuous hepatic-safety PD endpoint fitted on the log scale with an additive residual. Algebraic output in the founding model (no ODE state).

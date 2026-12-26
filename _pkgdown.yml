@@ -860,6 +860,12 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Atrasentan (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
+      - text: "Atrasentan bnp (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
+      - text: "Atrasentan uacr (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -13122,6 +13128,7 @@ articles:
   - articles/Konofal_2014_mazindol
   - articles/Koo_2012_propofol
   - articles/Koolen_2010_docetaxel
+  - articles/Koomen_2021b_atrasentan
   - articles/Koomen_2023_tacrolimus
   - articles/Koopman_2023_factorix
   - articles/Koshimichi_2020_baloxavir
