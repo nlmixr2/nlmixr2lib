@@ -4628,6 +4628,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "Glycopyrronium anticholinergic ae (Pariser 2021)"
+        href: articles/Pariser_2021_glycopyrronium.html
+      - text: "Glycopyrronium anticholinergic ae grade (Pariser 2021)"
+        href: articles/Pariser_2021_glycopyrronium.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -13873,6 +13877,7 @@ articles:
   - articles/Pardridge_2023_brain_plasma_protein_binding
   - articles/Parhiz_2024_mRNALNP
   - articles/Paris_2023_nusinersen_qsp
+  - articles/Pariser_2021_glycopyrronium
   - articles/Park_2001_ketoprofen
   - articles/Park_2014_SKL10406
   - articles/Park_2014_triflusal

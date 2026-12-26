@@ -4058,6 +4058,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_fatigue`.
 
+### prob_anticholinergic_ae (**canonical any-severity anticholinergic adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient experiences at least one adverse event attributable to anticholinergic (antimuscarinic) activity, of any severity, over the observation period of a static landmark exposure-safety model. The event set is a composite of preferred terms such as dry mouth, blurred vision, mydriasis, dry eye, urinary retention or hesitation, constipation and nasal dryness; the exact list is stated per model.
+- **Source aliases:** `anticholinergic AEs`, `anticholinergic-related adverse events`, `probability of anticholinergic adverse events (frequency)`.
+- **Example models:** `Pariser_2021_glycopyrronium_anticholinergic_ae.R` (binomial logit linear in the peak plasma glycopyrronium concentration after topical glycopyrronium for primary axillary hyperhidrosis, coefficients digitised from Pariser 2021 Figure 2) and `Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R` (the mild-or-worse threshold of the companion proportional-odds severity model, Figure 3).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A composite across preferred terms, so it overlaps with (is not a competing risk against) any single-term output such as a dry-mouth probability. In an ordered-categorical model it is the lowest cumulative threshold (any severity), with `prob_anticholinergic_ae_grade2` nested inside it.
+
+### prob_anticholinergic_ae_grade2 (**canonical moderate-or-worse anticholinergic adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's most severe anticholinergic adverse event (same composite as `prob_anticholinergic_ae`) is of severity 2 or worse.
+- **Source aliases:** `probability of moderate or severe event`.
+- **Example models:** `Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R` (ordered-categorical logistic model, cumulative logits sharing one slope in the peak plasma glycopyrronium concentration; coefficients digitised from Pariser 2021 Figure 3).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; in the founding model `_grade2` means the investigator's severity scale (1 mild, 2 moderate, 3 severe), not CTCAE, with moderate and severe pooled because severe events were few. P(grade2) <= P(any) at every exposure, and the probability that the worst event is mild is `prob_anticholinergic_ae - prob_anticholinergic_ae_grade2`.
+
 ### prob_nausea_grade2 (**canonical grade >= 2 nausea probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 2 or worse.
