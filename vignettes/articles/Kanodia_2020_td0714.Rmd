@@ -1,0 +1,278 @@
+---
+title: "TD-0714 plasma cGMP dose-response (Kanodia 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TD-0714 plasma cGMP dose-response (Kanodia 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kanodia_2020_td0714"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kanodia_2020_td0714"))$description`
+* Article (open access): <https://doi.org/10.1111/cts.12831>
+
+TD-0714 is an oral, selective neprilysin (NEP) inhibitor that was developed for
+chronic heart failure. Inhibiting NEP slows the breakdown of natriuretic
+peptides, whose receptor signalling raises cyclic guanosine monophosphate
+(cGMP); plasma cGMP is therefore the target-engagement biomarker. Kanodia et
+al. report the first-in-human single- and multiple-ascending-dose studies. The
+human pharmacokinetics are summarised by noncompartmental analysis only; the
+one human model is an Emax model relating the once-daily dose to the day-14
+plasma cGMP response, which this vignette reproduces.
+
+The paper also fits a rat PK-PD model (oral TD-0714, effect compartment driving
+a hyperbolic Emax on plasma cGMP). It is not packaged: neither the rat PK model
+nor its baseline and maximal effect are printed, so it cannot be rebuilt from
+the article (see "Assumptions and deviations").
+
+# Population
+
+The model comes from the multiple-ascending-dose (MAD) study: 50 healthy
+subjects in five cohorts of 10, randomised 4:1 to TD-0714 or placebo (40
+active, 10 placebo). The active doses were 10, 50, 100 and 200 mg once daily
+for 14 days in non-elderly adults (19-54 years) and 100 mg in an elderly
+cohort (66-80 years). Overall 28% were female; 66% were White, 26% Black or
+African American, 2% American Indian or Alaska Native and 6% of more than one
+race; 8% were Hispanic or Latino; baseline BMI ranged from 19.3 to 31.9
+kg/m^2 (Supplementary Table S2).
+
+Plasma cGMP was measured on day -1 (baseline), day 1 and day 14 at 0, 2, 4, 8,
+12 and 24 h after dosing. Each post-dose value was expressed as the change from
+the time-matched day -1 value, and the change was integrated over 0-24 h to an
+area under the effect curve (AUEC0-24) per subject. Figure 3c plots the 24 h
+time average of that change (AUEC0-24 / 24) against dose on day 14, with the
+Emax fit.
+
+The same information is available from the model's `population` metadata
+(`readModelDb("Kanodia_2020_td0714")()$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `cgmpavgcfb = E0 + Emax * DOSE / (ED50 + DOSE)` | -- | Results "Plasma and urine cGMP concentrations" ("An Emax model to evaluate the relationship between dose and plasma cGMP AUEC0-24 response"); Supplementary "PK-PD Analysis in the SAD and MAD Studies"; Figure 3c |
+| `led50` (ED50) | 6.7 mg (95% CI 1.17-22.7 mg) | Results "Plasma and urine cGMP concentrations" |
+| `e0` (E0) | -0.46 | Not printed; back-solved from the model-predicted points of Figure 3c with ED50 fixed at 6.7 mg (below) |
+| `lemax` (Emax) | 4.47 | Not printed; back-solved jointly with E0 from Figure 3c (below) |
+| `addSd` | 0, fixed | Not reported |
+| Covariate `DOSE_TD0714_MG` | 0 (placebo), 10, 50, 100, 200 mg | Methods "MAD study design" |
+
+## Recovering E0 and Emax from Figure 3c
+
+Figure 3c overlays the observed cohort means (blue) and the model-predicted
+values (red, "Predicted Fit") at each dose. The red points were digitised by
+the maintainers from the published figure (axis calibration from the tick
+marks; one pixel is about 0.06 on the response axis). The dose-0 red marker
+is hidden under the blue one, so its value is read from the shared marker. The
+table below carries those readings.
+
+```{r fig3c-digitised}
+fig3c <- tibble::tribble(
+  ~dose, ~pred_digitised, ~obs_mean_digitised,
+      0,           -0.45,               -0.45,
+     10,            2.18,                1.96,
+     50,            3.49,                2.88,
+    100,            3.76,                3.46,
+    200,            3.85,                3.24
+)
+```
+
+With ED50 fixed at the printed 6.7 mg, a hyperbolic Emax is linear in E0 and
+Emax, so the two are an ordinary least-squares fit to five points. Five points
+for two unknowns over-determine the fit: if the printed ED50 and the plotted
+curve did not belong to the same hyperbolic model, the residuals would show
+it.
+
+```{r back-solve}
+bs <- lm(pred_digitised ~ I(dose / (dose + 6.7)), data = fig3c)
+bs_coef <- unname(coef(bs))
+round(c(E0 = bs_coef[1], Emax = bs_coef[2]), 3)
+round(resid(bs), 3)
+stopifnot(
+  abs(bs_coef[1] - (-0.46)) < 0.01,
+  abs(bs_coef[2] - 4.47) < 0.01,
+  # every point lies within about one pixel of the fitted curve
+  max(abs(resid(bs))) < 0.06
+)
+```
+
+As an independent check, fitting all three parameters to the same points
+returns an ED50 close to the printed 6.7 mg, well inside the printed 95%
+confidence interval. The plotted curve is therefore the hyperbolic (Hill = 1)
+model the paper describes, with the printed ED50.
+
+```{r free-fit}
+free <- nls(
+  pred_digitised ~ e0 + emax * dose / (dose + ed50),
+  data = fig3c,
+  start = list(e0 = -0.5, emax = 4.5, ed50 = 6.7)
+)
+free_coef <- coef(free)
+round(free_coef, 2)
+stopifnot(
+  free_coef[["ed50"]] > 1.17, free_coef[["ed50"]] < 22.7,
+  abs(free_coef[["ed50"]] - 6.7) / 6.7 < 0.1
+)
+```
+
+# Virtual cohort
+
+The model has no between-subject or residual variability, so every subject of
+a dose group has the same response. The model also has no time dependence, so
+the dose grid (placebo, the four MAD doses and a fine grid for the curve) is
+laid out as successive records of a single subject, with the dose carried as a
+time-varying covariate; each record is an independent evaluation of the
+dose-response.
+
+```{r cohort}
+mod <- readModelDb("Kanodia_2020_td0714")
+
+dose_levels <- c(0, 10, 50, 100, 200)
+dose_grid <- sort(unique(c(dose_levels, seq(0, 200, by = 1), 6.7)))
+events <- data.frame(
+  id = 1L,
+  time = seq_along(dose_grid),
+  evid = 0,
+  amt = 0,
+  DOSE_TD0714_MG = dose_grid
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = "DOSE_TD0714_MG", returnType = "data.frame")
+sim <- sim |>
+  dplyr::select(DOSE_TD0714_MG, cgmpavgcfb) |>
+  dplyr::distinct()
+stopifnot(!anyNA(sim$cgmpavgcfb), nrow(sim) == length(dose_grid))
+```
+
+# Replicate published figures
+
+```{r fig3c, fig.width = 6, fig.height = 4}
+ggplot(sim, aes(DOSE_TD0714_MG, cgmpavgcfb)) +
+  geom_line(colour = "red") +
+  geom_point(
+    data = fig3c, aes(dose, pred_digitised, shape = "Predicted fit (Figure 3c)"),
+    colour = "red", size = 2.5
+  ) +
+  geom_point(
+    data = fig3c, aes(dose, obs_mean_digitised, shape = "Observed mean (Figure 3c)"),
+    colour = "blue", size = 2.5
+  ) +
+  scale_shape_manual(values = c(17, 16), name = NULL) +
+  labs(
+    x = "TD-0714 dose (mg, once daily)",
+    y = "Plasma cGMP time average\n(change from baseline, day 14)",
+    caption = "Replicates Figure 3c of Kanodia 2020. Line: packaged model."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Model checks
+
+PKNCA does not apply: the model has no pharmacokinetic component and no time
+course. The checks below compare the packaged model against what the paper
+states.
+
+```{r checks}
+at <- function(d) sim$cgmpavgcfb[match(d, sim$DOSE_TD0714_MG)]
+e0 <- -0.46
+emax <- 4.47
+
+check <- fig3c |>
+  dplyr::mutate(
+    model = vapply(dose, at, numeric(1)),
+    diff = model - pred_digitised
+  )
+knitr::kable(
+  check |>
+    dplyr::select(dose, model, pred_digitised, diff) |>
+    dplyr::rename(
+      "Dose (mg)" = dose,
+      "Packaged model" = model,
+      "Figure 3c predicted (digitised)" = pred_digitised,
+      "Difference" = diff
+    ),
+  digits = 2
+)
+
+# Fraction of the dose-driven maximum reached at each dose
+frac_max <- (vapply(dose_levels, at, numeric(1)) - e0) / emax
+names(frac_max) <- dose_levels
+round(frac_max, 3)
+
+stopifnot(
+  # Deterministic model against the figure it was read from: within
+  # about one pixel of the digitised predicted points.
+  max(abs(check$diff)) < 0.06,
+  # Half of the dose-driven effect at the printed ED50.
+  abs(at(6.7) - (e0 + emax / 2)) < 1e-6,
+  # Results: maximal steady-state cGMP response at doses >= 50 mg;
+  # 50 mg reaches 50 / (50 + 6.7) = 88% of Emax.
+  frac_max[["50"]] > 0.85,
+  # The 10 mg dose gives a clear but submaximal response (Discussion:
+  # 'a measurable submaximal response was observed at steady-state').
+  frac_max[["10"]] > 0.5, frac_max[["10"]] < 0.7
+)
+```
+
+The packaged model reproduces the Figure 3c fitted points to within the
+digitisation resolution, and its half-maximal dose is the printed 6.7 mg. At
+50 mg the response is 88% of the dose-driven maximum, in line with the paper's
+statement that the steady-state response is maximal from 50 mg upward; the 10
+mg response is about 60% of the maximum.
+
+# Assumptions and deviations
+
+* **E0 and Emax are not printed.** The paper prints only ED50 (6.7 mg). E0 and
+  Emax were back-solved from the model-predicted points of Figure 3c, digitised
+  by the maintainers, with ED50 fixed at 6.7 mg. The fit leaves residuals of at
+  most 0.04 on five points for two unknowns, and a free three-parameter fit to
+  the same points returns ED50 = `r round(free_coef[["ed50"]], 2)` mg, so the
+  printed ED50 and the plotted curve are mutually consistent. E0 is negative
+  (the placebo group's time-matched change averaged below zero), so it is
+  carried on the linear scale as `e0`.
+* **Hyperbolic form.** The paper says "Emax model" without a Hill coefficient;
+  the free fit to Figure 3c is consistent with Hill = 1, which is what is
+  encoded.
+* **No variability.** The paper fitted the model by nonlinear mixed-effects
+  methods but prints no between-subject or residual variance. The model is
+  typical-value only; `addSd` is fixed to 0.
+* **Units of the output.** The Figure 3c axis carries no unit. The human
+  plasma cGMP assay reports ng/mL (Supplementary "Bioanalytical methods"), so
+  ng/mL is the likely unit, but the article does not say so; the model keeps
+  the values as plotted.
+* **Scope.** The model describes the day-14 (steady-state) response of the MAD
+  study only. The paper states the day-1 response was weaker at low doses (the
+  10 mg dose gave little response on day 1), so it does not describe single
+  doses. The cGMP response in the elderly 100 mg cohort was similar to the
+  non-elderly 100 mg cohort, and the paper does not distinguish them.
+* **Rat PK-PD model not packaged.** The supplement describes a NONMEM effect
+  compartment model (ke0 = 0.308 /h) driving `cGMP = E0 + Emax * Ce / (Ce +
+  EC50)` with EC50 = 93.7 ng/mL. The rat PK model it was built on, and its E0
+  and Emax, are not printed. The fitted curve of Figure 1c is not a usable
+  substitute: digitised by the maintainers, it is a hyperbolic Emax with E0
+  about 61 nM, Emax about 479 nM and EC50 about 166 ng/mL (Hill 1.00). That
+  EC50 sits at the geometric centre of the 90% interval the supplement quotes
+  for Figure 1c (86-345 ng/mL, midpoint 172 ng/mL), whereas the printed 93.7
+  ng/mL sits near its lower end, so Figure 1c appears to be a separate
+  regression on the estimated effect-compartment concentrations rather than
+  the NONMEM fit. Figure 1a also labels rat plasma TD-0714 in ng/mL on an axis
+  topping out at 10, whereas the effect-compartment concentrations of Figure
+  1c reach 600 ng/mL and the rat assay range is 0.0005-5 ug/mL, which suggests
+  the Figure 1a axis is in ug/mL.
+* **Human pharmacokinetics.** The human PK is reported by noncompartmental
+  analysis only (Tables 1 and 2), so no PK model is packaged.

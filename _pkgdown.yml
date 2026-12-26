@@ -9992,6 +9992,8 @@ navbar:
         href: articles/Dobrev_2002_tce_perc_mc.html
       - text: "Tcell mouse (Khot 2019)"
         href: articles/Khot_2019_tcell_mouse.html
+      - text: "Td0714 (Kanodia 2020)"
+        href: articles/Kanodia_2020_td0714.html
       - text: "Tebipenem (Ebihara 2025)"
         href: articles/Ebihara_2025_tebipenem.html
       - text: "Tebipenem (Ganesan 2023)"
@@ -12972,6 +12974,7 @@ articles:
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
+  - articles/Kanodia_2020_td0714
   - articles/Kanodia_2021_ampreloxetine
   - articles/Kapitanov_2025_dupilumab
   - articles/Kappelhoff_2005_indinavir

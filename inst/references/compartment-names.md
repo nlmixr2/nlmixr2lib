@@ -1392,6 +1392,14 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Saito_2019_ipragliflozin_uge.R` (direct Emax of the ipragliflozin 24 h AUC, `ugecfb = Emax * AUC_IPRA / (EC50 + AUC_IPRA)`, with Emax a power function of fasting plasma glucose and absolute GFR up to a filtered-glucose threshold `FPG x GFR = 18000`; combined additive 0.352 g/24 h and proportional 19.8% residual).
 - **Notes:** The `cfb` suffix follows the `ppsvcfb` / `crcfb` / `das28cfb` precedent. A model of the ABSOLUTE 24 h urinary glucose excretion (baseline plus drug effect, as in `Riggs_2014_empagliflozin.R`, whose output is `uge`) should use a sibling `uge` rather than overload this name. Units are g/24 h; papers that report mg or mmol per 24 h must be converted (glucose 180.16 g/mol).
 
+### cgmpavgcfb (**canonical 24 h time-averaged change from baseline in plasma cGMP output**)
+- **Type:** compartment
+- **Role:** Change from the time-matched pre-treatment value in plasma cyclic guanosine monophosphate (cGMP), averaged over the 24 h dosing interval (AUEC0-24 / 24), in plasma cGMP concentration units. A pharmacodynamic readout of natriuretic-peptide signalling, used for neprilysin inhibitors. **Sign convention: POSITIVE for drug effect**, because neprilysin inhibition raises plasma cGMP. Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `Plasma cGMP time average (change from baseline)` -- Kanodia 2020 Figure 3c axis; the paper's AUEC0-24 divided by 24 h.
+- **Example models:** `Kanodia_2020_td0714.R` (hyperbolic Emax on the once-daily TD-0714 dose, `cgmpavgcfb = E0 + Emax * DOSE_TD0714_MG / (ED50 + DOSE_TD0714_MG)`, day 14 of a multiple-ascending-dose study; ED50 6.7 mg).
+- **Notes:** The `cfb` suffix follows the `ugecfb` / `crcfb` / `das28cfb` precedent; `avg` marks the 24 h time average, so a model of the instantaneous change from baseline at each sampling time should use a sibling `cgmpcfb` rather than overload this name. The founding source plots the quantity without a unit; its plasma cGMP assay reports ng/mL (cGMP 345.2 g/mol, 1 ng/mL = 2.90 nM).
+
 ### lnalt (**canonical natural-logarithm serum alanine aminotransferase output**)
 - **Type:** compartment
 - **Role:** Natural logarithm of serum alanine aminotransferase activity (ALT in U/L), used as a continuous hepatic-safety PD endpoint fitted on the log scale with an additive residual. Algebraic output in the founding model (no ODE state).

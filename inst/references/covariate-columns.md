@@ -4823,6 +4823,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
+### DOSE_TD0714_MG (**canonical for the once-daily TD-0714 dose of the treatment cohort, in mg**)
+- **Description:** The once-daily oral dose of the neprilysin inhibitor TD-0714 received by the subject's treatment cohort, in mg. Per-subject covariate, constant over the treatment period. 0 for placebo subjects.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- 0 = placebo; enters a hyperbolic dose-response `E0 + Emax * DOSE_TD0714_MG / (ED50 + DOSE_TD0714_MG)` for the day-14 time-averaged change from baseline in plasma cGMP (Kanodia 2020 Figure 3c, ED50 = 6.7 mg).
+- **Source aliases:**
+  - TD-0714 dose (mg) -- Kanodia 2020 multiple-ascending-dose cohorts (10, 50, 100, 200 mg once daily for 14 days).
+- **Example models:** `Kanodia_2020_td0714.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Carried as a covariate because the model is algebraic in dose and consumes no dose events. TD-0714 has no INN; the development code is spelled without its hyphen.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
