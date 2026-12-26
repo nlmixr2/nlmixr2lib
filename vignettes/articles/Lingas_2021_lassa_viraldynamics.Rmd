@@ -1,0 +1,483 @@
+---
+title: "Lassa viral dynamics with favipiravir or ribavirin (Lingas 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lassa viral dynamics with favipiravir or ribavirin (Lingas 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lingas_2021_lassa_viraldynamics"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lingas_2021_lassa_viraldynamics"))$description`
+* Article: [PLoS Comput Biol 2021;17(1):e1008535](https://doi.org/10.1371/journal.pcbi.1008535)
+  (open access, PMC7817048). The structural equations are Eqs 1-10 of the
+  Materials and methods; the parameter estimates are Table 2.
+
+Lingas et al. built the first within-host model of Lassa virus (LASV) dynamics
+and antiviral treatment, fitted by SAEM in Monolix to RNA viral load and
+infectious-titer kinetics in 24 cynomolgus macaques (controls, favipiravir or
+ribavirin). The structure is a target-cell-limited model with an eclipse phase
+and an innate-immune "refractory" mechanism. The key pharmacological finding is
+that both drugs act by reducing the proportion of newly produced virus that is
+infectious (a mutagenesis-consistent "make virus non-infectious" effect,
+Eq 10b), rather than by blocking viral production. The in-vivo favipiravir EC50
+was 2.89 ug/mL, much lower than the value reported against Ebola virus.
+
+```{r model}
+mod <- readModelDb("Lingas_2021_lassa_viraldynamics")
+```
+
+The model has six ODE states (`target`, `eclipse`, `infected`, `virus_inf`,
+`virus_non`, `immune`) and two algebraic observation outputs on the log10 scale:
+`log10_rna` (RNA viral load `= log10(virus_inf + virus_non)`) and `log10_titer`
+(infectious titer `= log10(virus_inf)`). The two antiviral drugs enter through
+the plasma-concentration covariates `CP_FPV_UGML` and `CP_RBV_UGML`
+(ug/mL), which default to 0 (untreated). Time is in days since infection.
+
+Because the model defines two `~` error-model endpoints that are algebraic
+outputs rather than ODE states, each observation row in an event table carries
+an ODE-state `cmt` together with a `dvid`; the solve then returns all algebraic
+columns (`log10_rna`, `log10_titer`) at those rows.
+
+# Population
+
+The data were reanalysed from Rosenke et al.: N = 24 female cynomolgus macaques
+(*Macaca fascicularis*), each injected intramuscularly with a lethal dose
+(10^4 TCID50) of LASV strain Josiah. Eight animals were left untreated
+(controls), eight received ribavirin (loading 30 mg/kg then 10 mg/kg TID
+[N = 4] or 30 mg/kg QD [N = 4]), and eight received favipiravir (loading
+300 mg/kg IV then 50 mg/kg SC every 8 h, i.e. 150 mg/kg/day TID [N = 4], or
+300 mg/kg QD [N = 4]). Treatment started at day 4 post-infection and continued
+for 14 days. RNA viral load (copies/mL) and TCID50 titers were sampled at days
+0, 3, 6, 9, 12, 15, 18, 24, 31, 42, 49, 56 and at death; the qPCR limit of
+quantification was 2.75 or 3.26 log10 RNA copies/mL and the titer limit of
+detection was 2 log10 TCID50/mL. Only the 300 mg/kg/day favipiravir arm
+achieved 100% survival (Table 1 / Fig 1).
+
+The same information is available programmatically via the model's `population`
+metadata:
+
+```{r population}
+str(mod()$population[c("species", "n_subjects", "sex_female_pct", "disease_state")])
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Lingas_2021_lassa_viraldynamics.R`. The
+tables below collect the equations and parameters in one place.
+
+| Equation | Source location |
+|----------|-----------------|
+| `d/dt(target) = -beta*virus_inf*target - phi*target*immune/(immune+theta)` | Eq 1 |
+| `d/dt(eclipse) = beta*virus_inf*target - k*eclipse` | Eq 2 |
+| `d/dt(infected) = k*eclipse - delta*infected` | Eq 3 |
+| `d/dt(virus_inf) = (a/vol)*D*exp(-(a+ct)*t) + p*mu*(1-eps)*infected - c*virus_inf` | Eqs 4, 9 |
+| `d/dt(virus_non) = p*(1-mu*(1-eps))*infected - c*virus_non` | Eqs 5, 10b |
+| `d/dt(immune) = infected - dF*immune` | Eq 6 |
+| `R0 = beta*mu*p*T0/(c*delta)` (inverted for `beta`) | Eq after Eq 6 |
+| `eps_FPV = CP_FPV_UGML^kappa / (CP_FPV_UGML^kappa + EC50FPV^kappa)` | Eq 7 |
+| `eps_RBV = CP_RBV_UGML / (CP_RBV_UGML + EC50RBV)` | Eq 8 |
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `R0` | 38.6 | Table 2 |
+| `phi` (1/day) | 0.43 | Table 2 |
+| `delta` (1/day) | 0.11 | Table 2 (1.1 x 10^-1) |
+| `p` (copies/cell/day) | 58600 | Table 2 (5.86 x 10^4) |
+| `theta` | 121.8 | Table 2 |
+| `mu` | 0.005 | Table 2 |
+| `EC50FPV` (ug/mL) | 2.89 | Table 2 |
+| `EC50RBV` (ug/mL) | 2.97 | Table 2 |
+| `kappa` (Hill, FPV) | 5 (fixed) | Table 2 / Fig 3 (best single model) |
+| `a` (1/day) | 0.05 (fixed) | Table 2 |
+| `k` (1/day) | 4 (fixed) | Table 2 |
+| `c` (1/day) | 20 (fixed) | Table 2 |
+| `ct` (1/day) | 20 (fixed) | Methods (set equal to `c`) |
+| `vol` (mL) | 300 (fixed) | Table 2 |
+| `T0` (cells/mL) | 1e7 (fixed) | Table 2 (only `p*T0` identifiable) |
+| `dF` (1/day) | 0.4 (fixed) | Table 2 |
+| `D` (TCID50) | 1e4 (fixed) | Methods (inoculum) |
+| IIV SD on `delta`, `p`, `EC50FPV` | 0.13, 0.33, 0.95 | Table 2 (random-effect SD) |
+| Residual SD `log10_rna` | 0.642 | Table 2 (sigma_RNA) |
+| Residual SD `log10_titer` | 0.571 | Table 2 (sigma_TCID50) |
+
+Units table for `d/dt(virus_inf)` (TCID50 mL^-1 day^-1), the term most prone to
+a transcription error: `a` [1/day] `/ vol` [mL] `* D` [TCID50] gives the
+inoculum source in TCID50 mL^-1 day^-1; `p` [copies cell^-1 day^-1] `* mu`
+[fraction] `* infected` [cells/mL] gives production in TCID50 mL^-1 day^-1
+(1 TCID50 == 1 infectious virus by assumption); `c` [1/day] `* virus_inf`
+[TCID50/mL] gives clearance in the same units.
+
+# Deterministic checks
+
+## R0 and the derived infection rate
+
+The model is parameterised by the published basic reproduction number
+`R0 = 38.6`. The infection rate `beta` is solved from
+`R0 = beta*mu*p*T0/(c*delta)`. Recomputing `R0` from the solved `beta` must
+return the Table 2 value exactly (`delta` and `p` carry IIV, so with the random
+effects zeroed this is an algebraic identity).
+
+```{r r0-check}
+tgrid <- seq(0, 56, by = 0.25)
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = data.frame(
+    id = 1L, time = tgrid, amt = NA_real_, evid = 0L,
+    cmt = "virus_inf", dvid = 1L, CP_FPV_UGML = 0, CP_RBV_UGML = 0
+  ),
+  returnType = "data.frame"
+)
+r0_back <- with(typ[1, ], beta * mu * p * T0 / (`c` * delta))
+c(beta = typ$beta[1], R0_back = r0_back)
+stopifnot(abs(r0_back / 38.6 - 1) < 1e-8)
+```
+
+## Untreated typical trajectory
+
+The untreated typical-value trajectory grows to a peak and the RNA viral load
+exceeds the infectious titer by about `log10(mu)` (the infectious fraction),
+reproducing the central observation that titers run roughly two logs below RNA.
+
+```{r untreated}
+peak_rna <- max(typ$log10_rna, na.rm = TRUE)
+peak_titer <- max(typ$log10_titer, na.rm = TRUE)
+t_peak <- typ$time[which.max(typ$log10_rna)]
+# At peak the infectious : total ratio is approximately mu (the infectious
+# fraction of newly produced virus), so log10(titer/RNA) ~ log10(mu) = -2.3.
+ratio_at_peak <- typ$log10_titer[which.max(typ$log10_rna)] -
+  typ$log10_rna[which.max(typ$log10_rna)]
+tibble::tibble(
+  quantity = c(
+    "peak log10 RNA (copies/mL)", "peak log10 titer (TCID50/mL)",
+    "time to peak (days)", "log10(titer/RNA) at peak", "log10(mu)"
+  ),
+  value = c(peak_rna, peak_titer, t_peak, ratio_at_peak, log10(0.005))
+) |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Structural: a mis-transcribed R0, p, delta or mu moves the peak by
+  # several logs. The typical-value peak runs about 0.6 log10 above the
+  # death-censored observed control median of 7.96 (range 7.47-8.07, Table 1);
+  # the window brackets both the observed data and the uncensored model peak.
+  peak_rna > 7 && peak_rna < 10,
+  peak_titer > 5 && peak_titer < 8,
+  # The infectious fraction at peak equals mu to within rounding.
+  abs(ratio_at_peak - log10(0.005)) < 0.1
+)
+```
+
+The typical-value peak (about `r round(peak_rna, 1)` log10 RNA copies/mL) runs
+somewhat above the observed control median of 7.96 (Table 1). Two effects
+account for this: the control animals were euthanised at a median of 10 days
+post-infection, so the observed peak at day 9 is censored before the model's
+uncensored peak near day `r round(t_peak)`, and a typical-value (population-
+median-parameter) trajectory is not the median of the individual peaks in a
+non-linear model. The individual fits (Fig 3 of the paper) track each animal's
+data.
+
+```{r untreated-plot, fig.width = 7, fig.height = 4}
+typ |>
+  select(time, `RNA viral load` = log10_rna, `Infectious titer` = log10_titer) |>
+  tidyr::pivot_longer(-time, names_to = "measure", values_to = "log10") |>
+  ggplot(aes(time, log10, colour = measure)) +
+  geom_line() +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time since infection (days)", y = "log10 (per mL)", colour = NULL,
+    caption = "Untreated typical trajectory; dashed line = titer limit of detection (2 log10 TCID50/mL)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Drug concentration-effect relationship
+
+Both drugs act through an Emax reduction of the infectious fraction (Eq 10b):
+the efficacy `eps` is sigmoid in favipiravir concentration (Hill `kappa = 5`)
+and hyperbolic in ribavirin concentration (`kappa = 1`). At the constant
+plasma concentrations the paper used for its human-dosing projections, the
+efficacies the model produces match the published values. This is a
+deterministic self-consistency gate (no between-subject variability), so the
+bounds are tight.
+
+```{r efficacy}
+# EC50 values are the Table 2 medians (favipiravir 2.89, ribavirin 2.97 ug/mL).
+eps_fpv <- function(conc, kappa) conc^kappa / (conc^kappa + 2.89^kappa)
+eps_rbv <- function(conc) conc / (conc + 2.97)
+eff <- tibble::tribble(
+  ~scenario, ~simulated, ~published,
+  "FPV 25.9 ug/mL, kappa = 5", eps_fpv(25.9, 5), 0.99,
+  "FPV 25.9 ug/mL, kappa = 1", eps_fpv(25.9, 1), 0.90,
+  "FPV 46.1 ug/mL, kappa = 5", eps_fpv(46.1, 5), 0.99,
+  "FPV 80 ug/mL, kappa = 5", eps_fpv(80, 5), 0.99,
+  "RBV 15 ug/mL", eps_rbv(15), 0.83
+)
+eff |>
+  mutate(across(c(simulated, published), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Scenario" = scenario, "Simulated efficacy" = simulated,
+    "Published (approx.)" = published
+  ) |>
+  knitr::kable()
+stopifnot(
+  # Favipiravir at clinically relevant residual concentrations is essentially
+  # fully efficacious with the sigmoid; even kappa = 1 clears 90% (Results).
+  eps_fpv(25.9, 5) > 0.99,
+  eps_fpv(46.1, 5) > 0.99,
+  abs(eps_fpv(25.9, 1) - 0.90) < 0.01,
+  # Ribavirin at 15 ug/mL gives 83% (Results / Discussion).
+  abs(eps_rbv(15) - 0.83) < 0.01
+)
+```
+
+# Mechanism of action: the titer-to-RNA ratio falls under treatment
+
+The paper's central pharmacological finding (Fig 2) is that treatment reduces
+the proportion of infectious virus, measured as the ratio of titer to RNA
+viral load, whereas a production-blocking mechanism would leave that ratio
+unchanged. Under the model, during treatment the infectious fraction of newly
+produced virus becomes `mu*(1-eps)`, so `log10(titer/RNA)` drops by about
+`log10(1-eps)` below the untreated `log10(mu)`.
+
+```{r ratio}
+ratio_scen <- function(cf, kappa = 5) {
+  tg <- sort(unique(c(seq(0, 30, by = 0.5), 4, 18)))
+  ev <- data.frame(
+    id = 1L, time = tg, amt = NA_real_, evid = 0L, cmt = "virus_inf", dvid = 1L,
+    CP_FPV_UGML = ifelse(tg >= 4 & tg <= 18, cf, 0), CP_RBV_UGML = 0
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+    covsInterpolation = "locf", returnType = "data.frame"
+  )
+  # ratio at the untreated-peak time, during treatment
+  idx <- which.min(abs(s$time - 9))
+  s$log10_titer[idx] - s$log10_rna[idx]
+}
+ratios <- tibble::tibble(
+  scenario = c("untreated", "FPV 25.9 ug/mL", "FPV 80 ug/mL"),
+  log10_ratio = c(ratio_scen(0), ratio_scen(25.9), ratio_scen(80))
+)
+ratios |>
+  dplyr::rename("Scenario" = scenario, "log10(titer / RNA) at day 9" = log10_ratio) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Treatment lowers the infectious : total ratio (Fig 2); higher favipiravir
+  # concentration lowers it further.
+  ratio_scen(25.9) < ratio_scen(0),
+  ratio_scen(80) < ratio_scen(25.9)
+)
+```
+
+# Figure 4: human-dosing simulations
+
+The paper projects the effect of clinically relevant constant plasma
+concentrations: favipiravir 25.9, 46.1 or 80 ug/mL (the JIKI-trial residual
+concentrations and the Ebola-NHP efficacy level) and ribavirin 15 ug/mL (the
+WHO regimen), each over a 14-day treatment window starting at day 4, 6 or 8
+post-infection (Fig 4). An animal is "cured" once the infectious virus falls
+below one copy in the 300 mL plasmatic volume, i.e. `virus_inf < 0.003`
+TCID50/mL.
+
+```{r fig4-sim}
+cure_boundary <- 1 / 300
+scen <- tidyr::expand_grid(
+  cf = c(25.9, 46.1, 80),
+  t_start = c(4, 6, 8)
+) |>
+  mutate(scenario = dplyr::row_number())
+tg <- sort(unique(c(seq(0, 45, by = 0.5), c(4, 6, 8), c(4, 6, 8) + 14)))
+make_fpv <- function(cf, t_start, scenario) {
+  data.frame(
+    id = scenario, time = tg, amt = NA_real_, evid = 0L,
+    cmt = "virus_inf", dvid = 1L,
+    CP_FPV_UGML = ifelse(tg >= t_start & tg <= t_start + 14, cf, 0),
+    CP_RBV_UGML = 0, cf = cf, t_start = t_start
+  )
+}
+ev4 <- lapply(seq_len(nrow(scen)), function(i) {
+  make_fpv(scen$cf[i], scen$t_start[i], scen$scenario[i])
+}) |>
+  dplyr::bind_rows()
+stopifnot(!anyDuplicated(ev4[, c("id", "time")]))
+sim4 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev4,
+  covsInterpolation = "locf", keep = c("cf", "t_start"), returnType = "data.frame"
+)
+```
+
+```{r fig4-plot, fig.width = 8, fig.height = 5}
+sim4 |>
+  mutate(
+    concentration = paste0("FPV ", cf, " ug/mL"),
+    start = paste("start day", t_start)
+  ) |>
+  ggplot(aes(time, log10_titer, colour = start)) +
+  geom_line() +
+  geom_hline(yintercept = log10(cure_boundary), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~concentration) +
+  coord_cartesian(ylim = c(-6, 7)) +
+  labs(
+    x = "Time since infection (days)", y = "log10 infectious titer (TCID50/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 4a-c of Lingas 2021; dashed line = cure boundary (1 virus in 300 mL)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4-gate}
+cured <- sim4 |>
+  group_by(cf, t_start) |>
+  summarise(
+    min_titer = min(virus_inf[time > t_start], na.rm = TRUE),
+    cured = min(virus_inf[time > t_start], na.rm = TRUE) < cure_boundary,
+    .groups = "drop"
+  )
+cured |>
+  dplyr::rename(
+    "FPV (ug/mL)" = cf, "Start (day)" = t_start,
+    "Min infectious virus (TCID50/mL)" = min_titer, "Reaches cure boundary" = cured
+  ) |>
+  knitr::kable(digits = 6)
+stopifnot(
+  # Treatment started at day 4 cures at every favipiravir concentration
+  # considered (Results: "cure within a day with all concentrations").
+  all(cured$cured[cured$t_start == 4]),
+  # The highest concentration (80 ug/mL) reaches the cure boundary even when
+  # started later (Results: treatment initiated at D6 or after may need the
+  # full 2 weeks to drive the virus to the cure boundary).
+  all(cured$cured[cured$cf == 80])
+)
+```
+
+As the paper reports, earlier treatment and higher exposure drive the
+infectious virus to extinction fastest: initiation at day 4 clears the virus at
+every favipiravir concentration, whereas later initiation requires the higher
+concentrations.
+
+```{r rbv-sim, fig.width = 6, fig.height = 4}
+# Ribavirin 15 ug/mL (Figure 4d). Its 83% efficacy bends the course of the
+# infection but does not drive the virus to extinction (Results / Fig 4d).
+tg_r <- sort(unique(c(seq(0, 45, by = 0.5), 4, 18)))
+ev_rbv <- bind_rows(
+  data.frame(
+    id = 1L, time = tg_r, amt = NA_real_, evid = 0L, cmt = "virus_inf", dvid = 1L,
+    CP_FPV_UGML = 0, CP_RBV_UGML = ifelse(tg_r >= 4 & tg_r <= 18, 15, 0), arm = "RBV 15 ug/mL"
+  ),
+  data.frame(
+    id = 2L, time = tg_r, amt = NA_real_, evid = 0L, cmt = "virus_inf", dvid = 1L,
+    CP_FPV_UGML = 0, CP_RBV_UGML = 0, arm = "untreated"
+  )
+)
+sim_rbv <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_rbv,
+  covsInterpolation = "locf", keep = "arm", returnType = "data.frame"
+)
+ggplot(sim_rbv, aes(time, log10_rna, colour = arm)) +
+  geom_line() +
+  labs(
+    x = "Time since infection (days)", y = "log10 RNA viral load (copies/mL)",
+    colour = NULL, caption = "Replicates Figure 4d of Lingas 2021 (ribavirin)."
+  ) +
+  theme(legend.position = "bottom")
+rbv_cured <- min(sim_rbv$virus_inf[sim_rbv$arm == "RBV 15 ug/mL" & sim_rbv$time > 4])
+stopifnot(rbv_cured >= cure_boundary) # RBV does not reach extinction
+```
+
+# Stochastic cohort
+
+The model retains between-subject variability on `delta`, `p` and `EC50FPV`
+(Table 2). A small untreated cohort illustrates the spread of the peak viral
+load.
+
+```{r cohort}
+obs <- data.frame(
+  time = seq(0, 20, by = 0.5), amt = NA_real_, evid = 0L,
+  cmt = "virus_inf", dvid = 1L, CP_FPV_UGML = 0, CP_RBV_UGML = 0
+)
+rxode2::rxSetSeed(20210101)
+coh <- rxode2::rxSolve(mod, obs, nSub = 100L, returnType = "data.frame")
+peaks <- coh |>
+  group_by(sim.id) |>
+  summarise(peak = max(log10_rna, na.rm = TRUE), .groups = "drop")
+summary(peaks$peak)
+stopifnot(
+  # Peak RNA viral loads are physically plausible for every subject the model
+  # can draw; the window is wide of the observed control range (7.47-8.07,
+  # Table 1) because the typical trajectory peaks above it (see above) and the
+  # cohort is thread-count dependent.
+  all(peaks$peak > 6 & peaks$peak < 11)
+)
+```
+
+# Why there is no PKNCA section
+
+PKNCA is the right validation for a PK model with dosing events to integrate.
+This is a within-host viral-dynamics (QSP) model: there are no drug-dosing
+events to analyse. The drug pharmacokinetics were fixed to published
+literature models (favipiravir with enzyme-dependent elimination, ribavirin
+one-compartment) and supplied to the viral-dynamics model as the
+concentration covariates `CP_FPV_UGML` and `CP_RBV_UGML` rather than solved
+here. The validation above therefore replicates the paper's structural and
+pharmacological results directly.
+
+# Assumptions and deviations
+
+* **Drug pharmacokinetics are inputs, not states.** Lingas et al. fixed all
+  favipiravir and ribavirin PK parameters to published literature means
+  (S1 Text, S1 Table) and supplied the predicted plasma concentrations to the
+  viral-dynamics model. The packaged model follows this exactly: the drug
+  concentrations enter through the time-varying covariates `CP_FPV_UGML` and
+  `CP_RBV_UGML`, which default to 0 (untreated). The vignette's human-dosing
+  simulations use the constant residual concentrations the paper specifies
+  (favipiravir 25.9, 46.1, 80 ug/mL; ribavirin 15 ug/mL).
+* **Both-drug generalisation.** Each animal received at most one drug, so the
+  paper's Eq 10b carries a single `eps_drug`. The packaged model combines the
+  two efficacies multiplicatively,
+  `infFrac = mu*(1-eps_FPV)*(1-eps_RBV)`, which reduces to the published
+  single-drug form whenever the other concentration is 0 (the only case the
+  paper fits). The combined form is a maintainer generalisation for users who
+  wish to explore co-administration; it is not a claim of the paper.
+* **Mode of action.** Both drugs are encoded with the paper's best-fitting
+  mechanism (Eq 10b, reducing the infectious fraction), not the alternative
+  production-blocking mechanism (Eq 10a), which the authors rejected by BIC.
+* **Hill coefficient.** `kappa` is fixed to 5, the best single model (Fig 3).
+  The paper's reported estimates come from model averaging over `kappa = 1..5`;
+  the point estimates it tabulates (Table 2) are those medians, which are used
+  here. The `kappa = 1` efficacy is shown in the concentration-effect table as
+  the paper's conservative scenario.
+* **Fixed parameters.** `a`, `k`, `c`, `ct` (set equal to `c`), `vol`, `T0`,
+  `dF`, `D` and `kappa` were fixed for identifiability (Table 2 and Methods
+  "Assumptions on fixed parameter values"); only the product `p*T0` is
+  identifiable, so `T0` was fixed at 1e7 cells/mL (a liver-size proxy).
+* **Refractory cells.** The paper names four cell populations (target,
+  refractory, eclipse, productive), but the published ODE system (Eqs 1-6) does
+  not track the refractory pool as a state; refractory cells simply leave the
+  target pool through the `-phi*target*immune/(immune+theta)` term. The model
+  has six ODE states accordingly.
+* **Cure boundary.** The "cure if `virus_inf < 1/300` TCID50/mL" rule is a
+  post-hoc interpretation the authors apply to the output, not a model equation;
+  it is computed in this vignette, not encoded in the ODEs.
+* **Typical-value vs observed peak.** The untreated typical-value peak runs
+  about 0.6 log10 above the observed control median (Table 1), explained by the
+  death-censoring of the controls (euthanised near day 10, before the model's
+  uncensored peak near day 14) and by the typical trajectory not equalling the
+  median of individual peaks in a non-linear model. No parameter was tuned to
+  close this gap.
+* **NHP average efficacies.** The paper's per-arm average efficacies (59% for
+  favipiravir 150 mg/kg/day, 91% for 300 mg/kg/day, 40% for ribavirin) are
+  time-averages over the fixed literature PK profiles (S1 Fig), which are not
+  reproduced here; the vignette validates the concentration-effect relationship
+  at the constant concentrations the paper tabulates instead.
+* No correction notice for this article was found in PubMed (checked
+  2026-12-26).

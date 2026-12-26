@@ -7823,6 +7823,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Rao_2023_covid19_qsp.R` (Imax inhibition of viable-virus production from infected cells in the COVID-19 QSP model; the digitized 0-12 h profiles for the 50, 100, 200, 300, 400, 600 and 800 mg single doses ship with the authors' code release as `data/molnupiravir_PK.csv`).
 - **Notes:** Specific scope; bound to EIDD-1931 and to the plasma (rather than intracellular) compartment. Rao 2023 states explicitly that the intracellular active triphosphate was not modelled and that the IC50 was optimized against the reported *plasma* EIDD-1931 concentration, so this canonical must not be reused for an intracellular-metabolite driver. Named for the active metabolite rather than the prodrug because that is the moiety whose concentration drives the effect; a future model that drives an effect from molnupiravir parent concentrations should register a separate `CP_MOLNUPIRAVIR_NGML`. Follows the drug-specific `CP_<DRUG>_NGML` precedent established with Aksenov 2018 (`CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`) and Valitalo 2017 (`CP_MORPH_NGML`).
 
+### CP_FPV_UGML (**canonical for instantaneous favipiravir plasma concentration as a time-varying antiviral PD driver**)
+- **Description:** Instantaneous plasma concentration of favipiravir (FPV, T-705) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in within-host viral-dynamics / QSP models that consume an external favipiravir exposure profile as the driver of an Emax concentration-effect on viral infectivity.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a sigmoid Emax efficacy term `eps = CP_FPV_UGML^kappa / (CP_FPV_UGML^kappa + EC50^kappa)` (Lingas 2021 Eq 7); set to 0 for untreated / control arms and for any time before treatment initiation, which returns the efficacy to 0. Reference values observed: Lingas 2021 fixed the favipiravir PK to literature means and used residual concentrations of 25.9-80 ug/mL for the human-dosing simulations (Fig 4), with an in-vivo EC50 of 2.89 ug/mL.
+- **Source aliases:**
+  - `CFPV` (Lingas 2021 Eqs 7, 9, 10 and Materials and methods 'Favipiravir and ribavirin modes of action'; favipiravir plasma concentration in ug/mL) -- used in `Lingas_2021_lassa_viraldynamics.R`.
+- **Example models:** `Lingas_2021_lassa_viraldynamics.R` (sigmoid Emax inhibition of the infectious fraction of newly produced Lassa virus; in-vivo EC50 2.89 ug/mL, Hill kappa 5).
+- **Notes:** Specific scope; bound to favipiravir and to plasma. Follows the drug-specific `CP_<DRUG>_<UNITS>` precedent (`CP_EIDD_NGML`, `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_RIF_UM`). The favipiravir PK is itself nonlinear (enzyme-dependent elimination) but Lingas 2021 fixed all PK parameters to published means and supplied the predicted concentration as an input, which is the matrix this covariate represents.
+
+### CP_RBV_UGML (**canonical for instantaneous ribavirin plasma concentration as a time-varying antiviral PD driver**)
+- **Description:** Instantaneous plasma concentration of ribavirin (RBV) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in within-host viral-dynamics / QSP models that consume an external ribavirin exposure profile as the driver of an Emax concentration-effect on viral infectivity.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters an Emax efficacy term `eps = CP_RBV_UGML / (CP_RBV_UGML + EC50)` (Lingas 2021 Eq 8, Hill = 1); set to 0 for untreated / control arms and before treatment initiation. Reference values observed: Lingas 2021 fixed the ribavirin PK to a literature one-compartment model (average predicted 3.6 ug/mL in the NHP experiment) and used a constant 15 ug/mL for the human-dosing simulation (Fig 4D); in-vivo EC50 2.97 ug/mL.
+- **Source aliases:**
+  - `CRBV` (Lingas 2021 Eq 8 and Materials and methods 'Favipiravir and ribavirin modes of action'; ribavirin plasma concentration in ug/mL) -- used in `Lingas_2021_lassa_viraldynamics.R`.
+- **Example models:** `Lingas_2021_lassa_viraldynamics.R` (Emax inhibition of the infectious fraction of newly produced Lassa virus; in-vivo EC50 2.97 ug/mL, Hill 1).
+- **Notes:** Specific scope; bound to ribavirin and to plasma. Follows the drug-specific `CP_<DRUG>_<UNITS>` precedent (`CP_FPV_UGML`, `CP_EIDD_NGML`, `CP_RIF_UM`).
+
 ### CP_ERLOTINIB_KBQML (**canonical for instantaneous arterial whole-blood [11C]erlotinib radioactivity concentration as a PET input-function forcing function**)
 - **Description:** Instantaneous radioactivity concentration of the PET tracer [11C]erlotinib in ARTERIAL WHOLE BLOOD, supplied directly as a time-varying covariate column (the measured arterial input function of a PET tissue-kinetics model) rather than computed from a coupled PK model. The model reads it as the tracer concentration presented to the tissue, both as the driver of tissue uptake and as the fixed blood-volume contribution to the observed tissue region-of-interest signal. Units: decay-corrected radioactivity concentration, as reported by the PET analysis.
 - **Units:** kBq/mL
