@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Vanhove 2021 THR-149 intravitreal-to-systemic PK models in rabbit and human projection ([doi:10.1007/s10928-021-09773-w](https://doi.org/10.1007/s10928-021-09773-w)) -- New Zealand White rabbits (IVT vitreous, IV plasma, and bilateral IVT-to-plasma PK) and 70 kg adult human projection.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
