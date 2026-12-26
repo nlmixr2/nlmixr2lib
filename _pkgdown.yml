@@ -5960,6 +5960,14 @@ navbar:
         href: articles/Yoneyama_2020_luvadaxistat.html
       - text: "Luvometinib (Tan 2023)"
         href: articles/Tan_2023_luvometinib.html
+      - text: "Ly3045697 (SloanLancaster 2017)"
+        href: articles/SloanLancaster_2017_ly3045697.html
+      - text: "Ly3045697 basal multiple (SloanLancaster 2017)"
+        href: articles/SloanLancaster_2017_ly3045697.html
+      - text: "Ly3045697 basal single (SloanLancaster 2017)"
+        href: articles/SloanLancaster_2017_ly3045697.html
+      - text: "Ly3045697 stimulated (SloanLancaster 2017)"
+        href: articles/SloanLancaster_2017_ly3045697.html
       - text: "Lysergide (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide (Holze 2021)"
@@ -14311,6 +14319,7 @@ articles:
   - articles/Sinnollareddy_2026_epcoritamab
   - articles/Sjogren_2021_malnutrition_physiology
   - articles/Skip_2014_metal_toxicokinetics
+  - articles/SloanLancaster_2017_ly3045697
   - articles/Sloan_2017_rifampicin
   - articles/Sluka_2016_acetaminophen
   - articles/Smania_2016_topiramate

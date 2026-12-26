@@ -8004,6 +8004,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gupta_2020_brigatinib_QTcF.R`, `Gupta_2020_brigatinib_PR.R`, `Gupta_2020_brigatinib_HR.R` (linear change-from-baseline QTcF, PR interval and heart rate in the phase I/II brigatinib trial).
 - **Notes:** Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_IPTACOPAN_NGML]], [[CP_PERAMPANEL_NGML]]). Distinct from the brigatinib AUC metrics (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`, `AUC_BRIG_DAY`), which are daily exposures in `ug*h/mL/day`, not concentrations.
 
+### CP_LY3045697_NGML (**canonical for instantaneous LY3045697 plasma concentration as a time-varying concentration-response driver**)
+- **Description:** Instantaneous plasma concentration of LY3045697 (a selective aldosterone synthase / CYP11B2 inhibitor; no INN assigned, so the development code is the only name) supplied per record as a time-varying covariate -- the time-matched observed concentration, or a value imputed from an upstream population PK model -- driving the direct-effect (hyperbolic Imax / Emax) concentration-response models for plasma aldosterone concentration (PAC) and serum potassium.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a hyperbolic term, `CP_LY3045697_NGML / (CP_LY3045697_NGML + C50)`, inhibitory for PAC and stimulatory for serum K+. Set to 0 for placebo and spironolactone (active comparator) records so the drug term vanishes and the prediction reduces to the placebo (plus comparator) baseline. Reference values: single-dose peak plasma concentrations rose roughly dose-proportionally from about 0.32 ng/mL at 0.1 mg to 951 ng/mL at 300 mg; the fitted PAC IC50 was 0.60 ng/mL after a single dose and 28 ng/mL after multiple dosing (Sloan-Lancaster 2017 Table 1 and Table 2).
+- **Source aliases:**
+  - `C_ij` -- Sloan-Lancaster 2017 Supplementary Material, "Concentration Response Modeling Methods" (the time-matched LY3045697 plasma concentration in the hyperbolic Imax / Emax equations).
+- **Example models:** `SloanLancaster_2017_ly3045697_basal_single.R`, `SloanLancaster_2017_ly3045697_basal_multiple.R`, `SloanLancaster_2017_ly3045697_stimulated.R` (direct-effect PAC + serum-K+ concentration-response models; the upstream two-compartment PK model is `SloanLancaster_2017_ly3045697.R`).
+- **Notes:** Specific scope; LY3045697-specific, named by the development code because the compound has no INN. Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_SEMBRAGILINE_NGML]], [[CP_TUVUSERTIB_NGML]], [[CP_BRIGATINIB_NGML]]). The source imputed unmeasured concentrations (e.g. aldosterone was measured on Day 7 of study ASEB when no concentration was drawn, so the Day 8 time-matched concentration was used at steady state), and values below the 0.05 ng/mL quantitation limit were set to 0.01 ng/mL.
+
 ### STIM_QUININE_MM (**canonical for applied quinine HCl dihydrate stimulus concentration in a brief-access taste aversion experiment**)
 - **Description:** Applied sipper-tube concentration of quinine HCl dihydrate (mM) directly presented to the rat during an 8-second brief-access taste aversion (BATA) trial. This is the experimental stimulus level that contacts the taste receptors in solution -- not a systemic plasma concentration of an absorbed drug. Drives the sigmoid-Emax effect on the logistic mixing probability in Sheng 2016's two-generalized-Poisson mixture model for bimodal lick-count data.
 - **Units:** mM
@@ -28759,6 +28770,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `TRT` -- Chigutsa 2026 Data S1 control stream (arm-specific half-life of the waning tumor drug effect).
 - **Example models:** `Chigutsa_2026_abemaciclib.R` (selects the half-life of the waning tumor drug effect, 8.44 weeks in the abemaciclib arm vs 2.51 weeks in the control arm, Table 1). Abemaciclib exposure itself comes from the dosing records.
 - **Notes:** Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`). The indicator is needed because a structural parameter differs by arm rather than by concentration.
+
+### TRT_SPIRONOLACTONE (**canonical for the spironolactone randomised active-comparator-arm indicator**)
+- **Description:** Binary randomised treatment-arm indicator: 1 = the subject was in the spironolactone active-comparator arm (25 mg/day spironolactone), 0 = the placebo or LY3045697 arm. A per-subject property of the randomisation. Used to switch on the estimated additive spironolactone shift (`Delta_SPN`) in the aldosterone and potassium concentration-response models.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (placebo or LY3045697). Mutually exclusive with the active drug; a spironolactone-arm record also carries `CP_LY3045697_NGML = 0`.
+- **Source aliases:**
+  - `Delta_SPN` indicator -- Sloan-Lancaster 2017 Supplementary Material, "Concentration Response Modeling Methods" ("Delta_SPN is set to zero when treatment is placebo or LY3045697", i.e. it is non-zero only in the spironolactone arm).
+- **Example models:** `SloanLancaster_2017_ly3045697_basal_multiple.R` (additive shift of +49 pg/mL on the basal PAC baseline and +0.02 mmol/L on the basal serum-K+ baseline in study ASEB) and `SloanLancaster_2017_ly3045697_stimulated.R` (additive shift of +18 pg/mL on the post-ACTH PAC baseline and +0.09 mmol/L on the post-K+-challenge serum-K+ baseline).
+- **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`, `TRT_ABEMACICLIB`): the drug is a randomised study treatment / comparator under investigation. Distinct from `CONMED_SPIRON`, which is a concomitant-medication indicator for spironolactone coadministered ALONGSIDE another study drug (e.g. a diuretic given with CHF therapy); here spironolactone is a mutually exclusive randomised comparator arm, not background co-medication. The study's Table 2 labels the comparator "Spironolactone (50 mg)" while the Methods, Supplementary Material and most of the Discussion give 25 mg/day; the indicator is dose-agnostic and the labelling discrepancy is noted in the model files.
 
 ### READ_SITE (**canonical for the clinical-site-read vs central-read measurement-reading indicator**)
 - **Description:** 1 = the measurement was read (interpreted) at the clinical site by the local investigator or site staff; 0 = the same kind of measurement read by a central, independent reader (core laboratory or blinded central review). Per-observation (per-row) indicator for endpoints whose raw acquisition (an echocardiogram, a scan, an image) is read twice, once locally and once centrally, so the two reads of one acquisition share the subject's random effects but differ systematically.

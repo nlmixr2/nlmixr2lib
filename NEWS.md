@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sloan-Lancaster 2017 LY3045697 aldosterone synthase inhibitor population PK and basal / stimulated aldosterone + serum potassium concentration-response models ([doi:10.1177/1470320317717883](https://doi.org/10.1177/1470320317717883)) -- healthy volunteers (registers the covariates `CP_LY3045697_NGML` and `TRT_SPIRONOLACTONE`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
