@@ -1,0 +1,485 @@
+---
+title: "Benzathine benzylpenicillin G, intramuscular in Ethiopian patients (Ketema 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzathine benzylpenicillin G, intramuscular in Ethiopian patients (Ketema 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ketema_2021_benzathine_benzylpenicillin_g"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ketema_2021_benzathine_benzylpenicillin_g"))$description`
+* Article: <https://doi.org/10.1371/journal.pntd.0009399>
+
+Ketema 2021 measured serum benzylpenicillin across one 4-weekly cycle of
+intramuscular benzathine benzylpenicillin G (BPG) in Ethiopian children and
+adults receiving secondary prophylaxis for rheumatic heart disease. The
+sampling was sparse (Days 7, 14, 21 and 28 after the injection, with Day 7
+added part-way through the study), so the authors did not build a model from
+scratch: they took the structure of the Hand 2019 model in Indigenous
+Australian children (`modellib("Hand_2019_benzathine_benzylpenicillin_g")`)
+and re-estimated it.
+
+* One compartment with a **fixed**, allometrically scaled elimination rate
+  constant (1.32 h^-1 per 70 kg fat-free mass).
+* **Two sequential first-order absorption stages** parameterised by their
+  half-lives. With no data before Day 7, the fast stage `t1/2,abs-1` was
+  **fixed** at the Hand 2019 value of 0.455 day; the slow stage
+  `t1/2,abs-2` was estimated at 12.0 days, longer than the 8.88 days in Hand
+  2019. Elimination is far faster than either absorption stage, so the
+  observed terminal half-life is `t1/2,abs-2` (flip-flop kinetics).
+* Fat-free mass scales the apparent volume (estimated 54.8 L per 70 kg, lower
+  than 72.2 L in Hand 2019). The Hand 2019 effect of BMI >= 25 kg/m^2 on
+  `t1/2,abs-2` was re-tested and not retained.
+
+The clinical question is how long concentrations stay above 20 ng/mL (and,
+exploratorily, 10 ng/mL) in each 28-day cycle; the paper's answer is a median
+of 42.5% and 73% of the cycle respectively.
+
+# Population
+
+Of 106 patients enrolled at Ayder Comprehensive Specialized Hospital, Mekelle,
+Ethiopia (February-October 2018), 74 contributed 190 serum concentrations to
+the model; 32 were excluded, mainly because BMI or sex -- needed to compute
+fat-free mass -- was missing. Fifty (67.6%) were female. Median (IQR) age was
+21 (17-30) years, weight 47 (37.5-53) kg and BMI 18 (16-20) kg/m^2; only three
+had a BMI above 25 kg/m^2. Patients weighing more than 27 kg received 900 mg
+(1.2 MU) of a powdered generic BPG and those below 27 kg 450 mg (0.6 MU); nine
+received the lower dose. All had received BPG for at least 3 months (median 2
+years), so each sampled cycle followed a long series of earlier injections.
+Serum benzylpenicillin was measured by LC-MS (LOQ 1 ng/mL). Estimation used
+NONMEM 7.2.0 with FOCE-INTER on natural-log concentrations.
+
+The same information is available programmatically via the model's
+`population` metadata.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (fixed) | 1.32 h^-1 per 70 kg = 31.68 day^-1 | Table 1, "kel (h-1.70kg-1)" = 1.32 [FIX]; Methods, sensitivity-analysis sentence |
+| `lvc` | 54.8 L per 70 kg | Table 1, "V/F (l.70kg-1)"; bootstrap 53.8 (43.9-66.3) |
+| `e_ffm_vc` (fixed) | 1 | Structural model of Hand 2019 (reference 16), "allometric scaling (to standard weight of 70kg)" |
+| `e_ffm_kel` (fixed) | -0.25 | Structural model of Hand 2019: kel scaled with exponent -1/4 (equivalent to 3/4 on CL) |
+| `lthalf_abs1` (fixed) | 0.455 day | Table 1, "t1/2, abs-1 (days)" = 0.455 [FIX]; Methods: fixed to the prior-model value |
+| `lthalf_abs2` | 12.0 day | Table 1, "t1/2, abs-2 (days)"; bootstrap 11.7 (8.75-17.7) |
+| `etalvc` | omega^2 = 0.48^2 = 0.2304 | Table 1, "IIV in V/F" = 48 |
+| `etalthalf_abs1` | omega^2 = 1.05^2 = 1.1025 | Table 1, "IIV in t1/2, abs-1" = 105 |
+| `etalthalf_abs2` | omega^2 = 0.73^2 = 0.5329 | Table 1, "IIV in t1/2, abs-2" = 73 |
+| corr(`t1/2,abs-1`, `t1/2,abs-2`) | -1, fixed -> encoded as -0.99 | Table 1, "r(t1/2, abs-1, t1/2, abs-2)" = -1 [FIX] |
+| corr(`t1/2,abs-2`, `V/F`) | -0.18 -> -0.1782 | Table 1, "r(t1/2, abs-2, V/F)"; bootstrap -0.105 (-0.65 to 0.466) |
+| corr(`t1/2,abs-1`, `V/F`) | +0.18 -> +0.1782 (derived) | Forced by the fixed r = -1 above |
+| `propSd` | 0.37 | Table 1, "RV (%)" = 37; bootstrap 36 (28-42); additive on the log scale = proportional |
+| `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)` | n/a | Methods: "a single compartment ... with first order elimination ... and two sequential phases of absorption" (Hand 2019 Figure 1) |
+| `FFM` as size descriptor | reference 70 kg | Results: "Gender and BMI are required to estimate individual fat free mass, a key component of the PK model"; Table 1 units "per 70 kg" |
+| `Cc = 1000 * central / vc` | ng/mL | Dose in mg, V in L; Figure 2 axis in ng/mL |
+
+```{r load-model}
+mod <- readModelDb("Ketema_2021_benzathine_benzylpenicillin_g")
+mod
+```
+
+# Structural checks against the typical-value model
+
+Two properties follow deterministically from the published parameters: the
+terminal half-life of a single dose equals `t1/2,abs-2` (flip-flop), and the
+total exposure equals `Dose / (kel . V/F)`. Both are checked on a typical-value
+solve, so the tolerances are tight.
+
+```{r typical-solve}
+dose_mg <- 900 # Methods: 900 mg (1.2 MU) for patients over 27 kg
+ffm_ref <- 70 # Table 1: kel and V/F per 70 kg
+ffm_typ <- 35 # kg; close to the virtual cohort's median fat-free mass below
+
+mod_typ <- rxode2::zeroRe(mod)
+
+ev_typ <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(seq(0, 250, by = 0.05), cmt = "central") |>
+  as.data.frame()
+ev_typ$FFM <- ffm_typ
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame",
+  atol = 1e-10, rtol = 1e-10))
+
+tail_dat <- typ[typ$time > 150, ]
+thalf_term <- log(2) / -stats::coef(stats::lm(log(Cc) ~ time, data = tail_dat))[["time"]]
+auc_obs <- sum(diff(typ$time) * (utils::head(typ$Cc, -1) + utils::tail(typ$Cc, -1)) / 2)
+kel_typ <- 1.32 * 24 * (ffm_typ / ffm_ref)^-0.25
+vc_typ <- 54.8 * (ffm_typ / ffm_ref)
+auc_expected <- 1000 * dose_mg / (kel_typ * vc_typ) # ng/mL * day
+
+structural <- data.frame(
+  check = c("Terminal t1/2 (day)", "AUC0-inf (ng/mL*day)"),
+  expected = c(12.0, auc_expected),
+  observed = c(thalf_term, auc_obs)
+)
+structural$pct_diff <- 100 * (structural$observed - structural$expected) /
+  structural$expected
+knitr::kable(structural, digits = 3)
+```
+
+```{r structural-gate}
+stopifnot(
+  # Same drawn (typical) parameters on both sides: numerical error only.
+  all(abs(structural$pct_diff) < 0.5)
+)
+```
+
+# Virtual cohort
+
+The observed data are not public. The cohort reproduces the reported summary
+statistics: 67.6% female, weight median 47 kg (IQR 37.5-53) with a lower tail
+below 27 kg (the 450 mg group, 9 of 74 patients in the paper), and BMI median
+18 kg/m^2 (IQR 16-20). Fat-free
+mass is computed from weight, BMI and sex with the Anderson-Holford
+reparameterisation of the Janmahasatian equation used by the Hand 2019 model
+the paper adapted: `FFM = WHSmax . WT / (WHS50 + BMI)` with WHSmax = 42.92 and
+WHS50 = 30.93 for males, and 37.99 and 35.98 for females.
+
+```{r cohort}
+rxode2::rxSetSeed(20210611)
+set.seed(20210611)
+
+n_sub <- 200 # repository cap per arm
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- stats::rnorm(n, mean, sd)
+  while (any(bad <- out < lo | out > hi)) {
+    out[bad] <- stats::rnorm(sum(bad), mean, sd)
+  }
+  out
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  SEXF = stats::rbinom(n_sub, 1, 0.676),
+  WT = rtrunc_norm(n_sub, 45, 13, 15, 90),
+  BMI = rtrunc_norm(n_sub, 18.2, 3, 12, 29.9)
+) |>
+  mutate(
+    WHSMAX = ifelse(SEXF == 1, 37.99, 42.92),
+    WHS50 = ifelse(SEXF == 1, 35.98, 30.93),
+    FFM = WHSMAX * WT / (WHS50 + BMI),
+    # Methods: 900 mg if > 27 kg, 450 mg if < 27 kg
+    dose_mg = ifelse(WT > 27, 900, 450),
+    dose_group = paste(dose_mg, "mg")
+  ) |>
+  select(id, SEXF, WT, BMI, FFM, dose_mg, dose_group)
+
+cohort |>
+  summarise(
+    "N" = n(),
+    "Female (%)" = 100 * mean(SEXF),
+    "Weight median (kg)" = median(WT),
+    "Weight IQR (kg)" = paste(round(quantile(WT, c(0.25, 0.75)), 1), collapse = "-"),
+    "BMI median (kg/m^2)" = median(BMI),
+    "FFM median (kg)" = median(FFM),
+    "450 mg group (%)" = 100 * mean(dose_mg == 450)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Simulation
+
+Every participant had been on 4-weekly BPG for at least 3 months, and the
+paper notes the Day 28 sample is "also the day 0 time point at steady state".
+With `t1/2,abs-2` of 12 days (and much longer in some individuals), about 20%
+of a typical dose is still unabsorbed at the next injection, so a single-dose
+simulation would under-predict the sampled cycle. The simulation therefore
+gives 13 monthly injections and reports the last cycle (days 336-364), and
+also keeps the first cycle to show the size of the accumulation.
+
+```{r simulate}
+tau <- 28
+n_dose <- 13
+t_last <- tau * (n_dose - 1)
+grid_first <- seq(0, tau, by = 0.25)
+grid_last <- t_last + round(seq(0, tau, by = 0.1), 1)
+
+dose_rows <- cohort |>
+  select(id, dose_mg) |>
+  tidyr::crossing(time = tau * (seq_len(n_dose) - 1)) |>
+  mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+obs_rows <- cohort |>
+  select(id) |>
+  tidyr::crossing(time = c(grid_first, grid_last)) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  select(id, time, amt, evid, cmt) |>
+  left_join(cohort |> select(id, FFM), by = "id") |>
+  arrange(id, time, desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events, returnType = "data.frame")) |>
+  left_join(cohort |> select(id, dose_group, dose_mg), by = "id") |>
+  mutate(
+    cycle = ifelse(time >= t_last, "Steady state (13th injection)", "First injection"),
+    tad = round(ifelse(time >= t_last, time - t_last, time), 2)
+  )
+```
+
+# Replicating the published figures
+
+## Figure 2 -- visual predictive check
+
+Figure 2 shows the observed 10th, 50th and 90th percentiles at Days 7, 14, 21
+and 28 with their simulated 95% confidence bands. The observed percentiles
+below were read from the figure by the maintainers (approximate; Day 7 rests on
+only six samples). The simulated percentiles include the residual error
+(`sim` column), as a VPC does.
+
+```{r fig2}
+fig2_obs <- tribble(
+  ~tad, ~p10, ~p50, ~p90,
+  7, 13.5, 33, 80,
+  14, 11.2, 23.5, 50,
+  21, 6.8, 16.5, 48,
+  28, 3.8, 9.7, 27
+) |>
+  pivot_longer(-tad, names_to = "pctl", values_to = "conc")
+
+vpc <- sim |>
+  filter(tad %in% c(7, 14, 21, 28)) |>
+  group_by(cycle, tad) |>
+  summarise(
+    p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  pivot_longer(c(p10, p50, p90), names_to = "pctl", values_to = "conc")
+
+ggplot(vpc, aes(tad, conc, linetype = pctl, colour = cycle)) +
+  geom_line() +
+  geom_point(data = fig2_obs, aes(tad, conc, shape = pctl), inherit.aes = FALSE,
+    size = 2.5) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28), limits = c(0, 28)) +
+  labs(
+    x = "Time after injection (day)", y = "Benzylpenicillin (ng/mL)",
+    colour = NULL, linetype = "Simulated", shape = "Observed (Fig 2)",
+    caption = "Replicates Figure 2 of Ketema 2021."
+  ) +
+  theme_bw()
+```
+
+```{r fig2-table}
+fig2_cmp <- vpc |>
+  filter(cycle == "Steady state (13th injection)") |>
+  inner_join(fig2_obs, by = c("tad", "pctl"), suffix = c("_sim", "_fig2")) |>
+  mutate(pct_diff = 100 * (conc_sim - conc_fig2) / conc_fig2)
+fig2_cmp |>
+  dplyr::rename(
+    "Day" = tad, "Percentile" = pctl, "Simulated (ng/mL)" = conc_sim,
+    "Figure 2 observed (ng/mL)" = conc_fig2, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The steady-state medians on Days 14-28, where the data are densest, sit within
+about 10% of the observed medians; the first-injection medians fall about 30%
+below them by Days 21-28, the accumulation from earlier injections.
+
+```{r fig2-gate}
+med_cmp <- fig2_cmp |> filter(pctl == "p50", tad >= 14)
+stopifnot(
+  # Centre of the distribution: a mis-transcribed V/F or t1/2,abs-2, or a unit
+  # error, moves every median by far more than this.
+  abs(median(med_cmp$pct_diff)) < 25
+)
+```
+
+## Figure 3 -- time above 20 and 10 ng/mL
+
+The paper estimated, from each participant's individual profile, the
+proportion of the 28-day cycle with concentrations above 20 ng/mL (median
+42.5%, IQR 27.5-60) and above 10 ng/mL (median 73%, IQR 58.5-99). The same
+quantities are computed here from the individual predictions (`Cc`, without
+residual error) over two cycles: the first injection given alone, and the
+13th injection, which carries the residue of the earlier ones.
+
+```{r fig3}
+tat <- sim |>
+  filter(tad < tau) |>
+  group_by(cycle, id, dose_group) |>
+  summarise(
+    t_above_20 = 100 * mean(Cc > 20),
+    t_above_10 = 100 * mean(Cc > 10),
+    .groups = "drop"
+  )
+
+tat_long <- tat |>
+  pivot_longer(c(t_above_20, t_above_10), names_to = "threshold",
+    values_to = "pct_time") |>
+  mutate(threshold = ifelse(threshold == "t_above_20", "> 20 ng/mL", "> 10 ng/mL"))
+
+ggplot(tat_long |> filter(cycle == "First injection"), aes(pct_time)) +
+  geom_histogram(breaks = seq(-5, 105, by = 10), fill = "grey80", colour = "grey30") +
+  facet_wrap(~threshold, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Proportion of the 28-day cycle above the threshold (%)",
+    y = "Number of simulated patients",
+    caption = "Replicates Figure 3 of Ketema 2021 (simulated cohort, single injection)."
+  ) +
+  theme_bw()
+
+fmt_iqr <- function(x) {
+  sprintf("%.1f (%.1f-%.1f)", median(x), quantile(x, 0.25), quantile(x, 0.75))
+}
+tat_cmp <- tat |>
+  group_by(cycle) |>
+  summarise(
+    above_20 = fmt_iqr(t_above_20),
+    above_10 = fmt_iqr(t_above_10),
+    .groups = "drop"
+  ) |>
+  bind_rows(data.frame(
+    cycle = "Published (Figure 3, Results)",
+    above_20 = "42.5 (27.5-60)",
+    above_10 = "73 (58.5-99)"
+  ))
+tat_cmp |>
+  dplyr::rename(
+    "Basis" = cycle,
+    "Time > 20 ng/mL, median (IQR) %" = above_20,
+    "Time > 10 ng/mL, median (IQR) %" = above_10
+  ) |>
+  knitr::kable()
+```
+
+The published values agree with the **single-injection** calculation, not the
+steady-state one: the published 75th percentile of 99% for the 10 ng/mL
+threshold (rather than 100%) is the signature of a profile that starts from
+zero, and at steady state most simulated patients never fall below 10 ng/mL.
+The concentrations themselves (Figure 2) match steady state. The paper's
+time-above-threshold figures therefore appear to describe one injection given
+without the residue of earlier ones, which understates the time above
+threshold for patients on uninterrupted 4-weekly dosing; see Assumptions and
+deviations. The residual gap on the 10 ng/mL threshold is consistent with the
+published values being individual (post hoc) estimates for 74 patients with
+no data before Day 7, against population draws here.
+
+```{r fig3-gate}
+tat_first <- tat |> filter(cycle == "First injection")
+stopifnot(
+  # Published median 42.5% for the paper's primary 20 ng/mL outcome; centre
+  # only, robust to which simulated subjects draw extreme half-lives.
+  abs(median(tat_first$t_above_20) - 42.5) < 15,
+  # Exploratory 10 ng/mL outcome, published median 73%; looser, see text.
+  abs(median(tat_first$t_above_10) - 73) < 25
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the steady-state cycle, by dose group. The
+paper reports no NCA parameters, so the check is internal: at steady state the
+AUC over one dosing interval equals `Dose / (kel . V/F)` for each simulated
+individual, which uses the same drawn parameters on both sides.
+
+```{r pknca}
+conc_nca <- sim |>
+  filter(cycle == "Steady state (13th injection)", !is.na(Cc)) |>
+  select(id, time, Cc, dose_group)
+dose_nca <- sim |>
+  distinct(id, dose_group, dose_mg) |>
+  mutate(time = t_last)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | dose_group + id,
+  concu = "ng/mL", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, dose_mg ~ time | dose_group + id,
+  doseu = "mg")
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-gate}
+ind_par <- sim |>
+  filter(time == t_last + 1) |>
+  select(id, kel, vc, thalf_abs2, dose_mg)
+auc_cmp <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auclast = PPORRES) |>
+  inner_join(ind_par, by = "id") |>
+  mutate(
+    auc_ss = 1000 * dose_mg / (kel * vc),
+    pct_diff = 100 * (auclast - auc_ss) / auc_ss
+  )
+
+auc_cmp |>
+  summarise(
+    "Median % difference" = median(pct_diff),
+    "90th percentile |% difference|" = quantile(abs(pct_diff), 0.9),
+    "Max t1/2,abs-2 in cohort (day)" = max(thalf_abs2)
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Same drawn parameters on both sides; residual differences come only from
+  # the few individuals with a very long t1/2,abs-2 who are not yet at steady
+  # state after 12 earlier injections, so assert on the centre and the 90th
+  # percentile.
+  abs(median(auc_cmp$pct_diff)) < 2,
+  quantile(abs(auc_cmp$pct_diff), 0.9) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **IIV convention.** Table 1 prints IIV as a bare percentage with no
+  footnote. The same modelling group's tables for this structural model (Hand
+  2019 Table 3, Kado 2023 Table 2) state that IIV is "100% x sqrt(variability
+  estimate)", so the variances are `(percentage / 100)^2`. The alternative
+  reading `log(1 + CV^2)` gives VPC percentiles within a few percent of these
+  in the Day 7-28 window, so Figure 2 cannot distinguish the two.
+* **Perfect correlation.** The fixed correlation of -1 between the two
+  absorption half-lives makes the IIV block singular. As for Hand 2019, every
+  off-diagonal is multiplied by 0.99, leaving the published variances
+  unchanged; the third correlation, r(`t1/2,abs-1`, V/F) = +0.18, is implied by
+  the other two and is not printed in the paper.
+* **Inherited structure.** The paper prints only the Table 1 estimates. The
+  allometric exponents (1 on V/F, -1/4 on kel, both on fat-free mass), the
+  sequential-absorption structure and the fat-free-mass equation come from the
+  Hand 2019 model the authors state they reused; Ketema 2021 itself prints none
+  of them. Sex and BMI were required to compute fat-free mass, consistent with
+  the Anderson-Holford form used by Hand 2019.
+* **No IOV.** Hand 2019 had IOV on `t1/2,abs-2`; with one sampled cycle per
+  participant Table 1 lists it as not applicable, so none is included.
+* **Steady state.** The paper does not state how earlier injections were
+  represented in the NONMEM dataset. All participants had at least 3 months of
+  prophylaxis and the paper calls the Day 28 sample the steady-state pre-dose
+  time point, so the Figure 2 replication uses the 13th monthly injection; its
+  medians on Days 21 and 28 then agree with the observed medians within a few
+  percent, while a single-injection simulation falls about 30% below them.
+  The published time-above-threshold summaries (Figure 3) instead agree with a
+  single-injection calculation, so both are shown; the model parameters are
+  the same in either case.
+* **Virtual cohort.** Weight and BMI were drawn from truncated normal
+  distributions matching the reported medians and IQRs, and sex from the
+  reported 67.6% female; the share given 450 mg follows from the drawn weights
+  (below the 9 of 74 in the paper) rather than being fixed. No adherence gaps
+  or 21-day intervals were simulated.
+* **Figure 2 values** were read from the published figure by the maintainers
+  and are approximate.
+* **Reporting inconsistencies.** The abstract gives V/F as "54.8 [43.9-66.3]"
+  and the Results text as "54.8 [CI95 53.8-66.3]"; Table 1 shows 54.8 as the
+  final estimate and 53.8 (43.9-66.3) as the bootstrap median and 95% CI, which
+  is the reading used here. The Discussion's "V/F was 31% lower" than in
+  Indigenous Australians does not follow from 54.8 vs 72.2 L per 70 kg (24%
+  lower); the model uses the Table 1 value.
+* **Dose units.** Doses are milligrams of the BPG salt, as in the paper; V/F
+  absorbs the salt-to-benzylpenicillin mass ratio and the bioavailable
+  fraction.
