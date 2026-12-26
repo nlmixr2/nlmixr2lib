@@ -3232,6 +3232,10 @@ navbar:
         href: articles/Keizer_2011_E7820.html
       - text: "E7820 mouse (Keizer 2011)"
         href: articles/Keizer_2011_E7820.html
+      - text: "ECD4Ig aav (Goyal 2022)"
+        href: articles/Goyal_2022_eCD4Ig_shiv_remission.html
+      - text: "ECD4Ig pkada (Goyal 2022)"
+        href: articles/Goyal_2022_eCD4Ig_shiv_remission.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
       - text: "Ec human pbpk (Law 2017)"
@@ -12559,6 +12563,7 @@ articles:
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
   - articles/Goulooze_2022_finerenone_uacr_egfr
+  - articles/Goyal_2022_eCD4Ig_shiv_remission
   - articles/Goyal_2022_vancomycin
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Granda_2024_kidney_pbpk
