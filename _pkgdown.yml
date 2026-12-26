@@ -2078,6 +2078,12 @@ navbar:
         href: articles/Dirks_2008_cetuximab.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
+      - text: "Chikungunya HFF1 (Franco 2021)"
+        href: articles/Franco_2021_chikungunya.html
+      - text: "Chikungunya HT1080 (Franco 2021)"
+        href: articles/Franco_2021_chikungunya.html
+      - text: "Chikungunya SKNMC (Franco 2021)"
+        href: articles/Franco_2021_chikungunya.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
         href: articles/Shuai_2026_chikusetsusaponinIVa_rat.html
       - text: "ChlorogenicAcid rat (Chen 2024)"
@@ -12424,6 +12430,7 @@ articles:
   - articles/Francis_2020_lumefantrine
   - articles/Franck_2021_amoxicillin_mpla_pneumonia
   - articles/Francke_2025_tacrolimus
+  - articles/Franco_2021_chikungunya
   - articles/Franke_2015_oxycodone_acetaminophen
   - articles/Franken_2015_morphine
   - articles/Franken_2017_haloperidol
