@@ -1,0 +1,283 @@
+---
+title: "Tildipirosin PK/PD against Pasteurella multocida in mice (Zeng 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tildipirosin PK/PD against Pasteurella multocida in mice (Zeng 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Zeng D, Sun M, Lin Z, Li M, Gehring R, Zeng Z. (2018).
+  Pharmacokinetics and Pharmacodynamics of Tildipirosin Against *Pasteurella
+  multocida* in a Murine Lung Infection Model. Frontiers in Microbiology
+  9:1038.
+* Article: <https://doi.org/10.3389/fmicb.2018.01038>
+
+Zeng 2018 treated neutropenic mice with a *P. multocida* lung infection with
+20 subcutaneous tildipirosin regimens over 24 h (1, 2, 4, 6 or 8 mg/kg every 6,
+8, 12 or 24 h) and related the 24 h change in lung bacterial burden to three
+PK/PD indices with an **inhibitory Imax model** (Methods, "Data Analysis"):
+
+$$E = E_0 - \frac{I_{max} \cdot X}{IC_{50} + X}, \qquad X = \frac{fAUC_{0-24h}}{MIC}$$
+
+where `E` is the change in log10 CFU/lung over 24 h of treatment relative to
+the burden at the start of treatment, `E0` is that change in untreated controls
+(net growth) and `Imax` the maximal drug-induced reduction. The index
+fAUC0-24h/MIC described the data best (R^2 = 0.911) and is the only one whose
+parameters the paper prints (Table 2), so it is the packaged model.
+
+* **There is no PK model to package.** Zeng 2018 analysed the plasma
+  concentrations non-compartmentally in Phoenix WinNonlin 7.0 (Table 1) and
+  predicted the exposure of the fractionated regimens by non-parametric
+  superposition. Drug exposure therefore enters as the externally supplied
+  covariate `AUCU_TILDIPIROSIN`, the **unbound** plasma AUC over the 24 h
+  treatment window (h*ug/mL), which the model divides by the fixed serum MIC
+  of the challenge strain (`mic = 0.25` ug/mL). Because there is no simulated
+  concentration-time profile there is no PKNCA section; the validations below
+  are the checks appropriate to a PD-only model.
+* **Unbound, not total, exposure.** The paper's index uses unbound drug, from a
+  fixed 17% plasma protein binding (fu = 0.83). The library's
+  `AUC_TILDIPIROSIN` column is total serum exposure (Lei 2018, pigs) and must
+  not be supplied to this model.
+
+# Population
+
+Six-week-old specific-pathogen-free female ICR mice (22-24 g) were made
+neutropenic with cyclophosphamide and infected intratracheally with
+*P. multocida* CVCC1669 (type B, serotype 2); treatment began 2 h after
+inoculation, when the lung burden was 5.91 +/- 0.56 log10 CFU/lung (Methods,
+"Animals" and "Murine Lung Infection Model"). The tildipirosin MIC against
+CVCC1669 measured in serum was 0.25 ug/mL. Two mice were treated per regimen
+and the lungs were harvested after 24 h of therapy; untreated controls grew by
+3.79 +/- 0.07 log10 CFU/lung over the same 24 h.
+
+```{r population}
+mod_fn <- readModelDb("Zeng_2018_tildipirosin_mouse")
+pop <- mod_fn()$population
+shown <- c("species", "n_studies", "age_range", "weight_range",
+           "disease_state", "dose_range", "regions", "organism")
+data.frame(
+  Field = shown,
+  Value = vapply(pop[shown], function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+# Source trace
+
+| Quantity | Symbol in file | Source location |
+|---|---|---|
+| Inhibitory Imax equation | `Cc <- e0 - imax * fauc_mic / (ic50 + fauc_mic)` | Methods, "Data Analysis" |
+| PK/PD index | `fauc_mic <- AUCU_TILDIPIROSIN / mic` | Methods, "Data Analysis" (X expressed as fAUC0-24 h/MIC); Table 2 |
+| Zero-exposure 24 h change | `e0 = 4.16` | Table 2, row `E0 (log10CFU/lung)` (4.16 +/- 0.43) |
+| Maximal reduction | `limax = log(8.66)` | Table 2, row `Imax (log10CFU/lung)` (8.66 +/- 1.10) |
+| Half-maximal index | `lic50 = log(21.57)` | Table 2, row `IC50` (21.57 +/- 8.38 h) |
+| Serum MIC of CVCC1669 | `mic = fixed(0.25)` | Results, "In Vitro Susceptibility Testing" |
+| Residual SD | `addSd = fixed(0)` | Not reported; only R^2 = 0.911 (Results) |
+| Unbound exposure covariate | `AUCU_TILDIPIROSIN` | Table 1, row `fAUC0-24 h`; Methods, "Pharmacokinetics of Tildipirosin in Neutropenic Infected Mice" |
+
+## Parameter table (paper versus file)
+
+```{r params}
+ini_df <- as.data.frame(rxode2::rxode(mod_fn)$iniDf)
+val <- setNames(ini_df$est, ini_df$name)
+pars <- list(
+  e0   = val[["e0"]],
+  imax = exp(val[["limax"]]),
+  ic50 = exp(val[["lic50"]]),
+  mic  = val[["mic"]]
+)
+paper <- c(e0 = 4.16, imax = 8.66, ic50 = 21.57, mic = 0.25)
+stopifnot(max(abs(unlist(pars[names(paper)]) - paper)) < 1e-12)
+data.frame(
+  Parameter = c("E0 (log10 CFU/lung)", "Imax (log10 CFU/lung)", "IC50 (h)", "MIC (ug/mL)"),
+  `Zeng 2018` = c("4.16", "8.66", "21.57", "0.25"),
+  `Model file` = signif(unlist(pars), 4),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+# Simulation helper
+
+The model is solved at a single observation time per scenario, with the
+unbound 24 h exposure carried as a covariate column. The model has no ODE
+state, so the observation rows carry no compartment.
+
+```{r helper}
+mod <- rxode2::rxode(mod_fn)
+predict_change <- function(fauc) {
+  ev <- data.frame(id = seq_along(fauc), time = 24, evid = 0, amt = 0,
+                   AUCU_TILDIPIROSIN = fauc)
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(fauc), !anyNA(out$Cc))
+  out$Cc
+}
+effect_of <- function(x, p = pars) p$e0 - p$imax * x / (p$ic50 + x)
+```
+
+# Validation 1: efficacy targets (Table 2)
+
+Table 2 gives the fAUC0-24h/MIC needed for bacteriostatic action (E = 0), a
+1-log10 kill (E = -1) and a 2-log10 kill (E = -2). The Imax equation inverts in
+closed form, `X = IC50 (E0 - E) / (Imax - E0 + E)`, and the packaged model,
+solved at the exposure that gives each target index, must return the target
+effect.
+
+```{r targets}
+tgt <- data.frame(
+  Activity = c("Bacteriostatic", "1-log10 kill", "2-log10 kill"),
+  E = c(0, -1, -2),
+  published = c(19.93, 31.89, 53.27)
+)
+tgt$model <- with(pars, ic50 * (e0 - tgt$E) / (imax - e0 + tgt$E))
+tgt$pct_diff <- 100 * (tgt$model - tgt$published) / tgt$published
+tgt$solved_E <- predict_change(tgt$model * pars$mic)
+stopifnot(
+  all(abs(tgt$pct_diff) < 0.5),
+  all(abs(tgt$solved_E - tgt$E) < 1e-8)
+)
+tgt |>
+  mutate(model = round(model, 2), pct_diff = round(pct_diff, 2),
+         solved_E = round(solved_E, 6)) |>
+  dplyr::rename(
+    "Target E (log10 CFU/lung)" = E,
+    "Zeng 2018 fAUC0-24h/MIC (h)" = published,
+    "Model fAUC0-24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff,
+    "rxSolve E at model index" = solved_E
+  ) |>
+  knitr::kable()
+```
+
+All three targets are reproduced to within 0.3% with no Hill coefficient. The
+residual gaps (0.05%, 0.28%, 0.22%) are consistent with the rounding of the
+Table 2 parameters to two decimals; no parameter was tuned.
+
+# Validation 2: once-daily regimens from Table 1
+
+For a once-daily (q24 h) regimen the 24 h unbound exposure is the single-dose
+fAUC0-24h of Table 1 itself, so these five regimens can be predicted from
+printed values alone. The zero-exposure row is the untreated control.
+
+```{r q24}
+q24 <- data.frame(
+  dose = c(0, 1, 2, 4, 6, 8),
+  fauc = c(0, 0.49, 1.00, 1.71, 2.54, 4.14)
+)
+q24$index <- q24$fauc / pars$mic
+q24$E <- predict_change(q24$fauc)
+stopifnot(
+  abs(q24$E[1] - pars$e0) < 1e-12,
+  all(abs(q24$E - effect_of(q24$index)) < 1e-10),
+  all(diff(q24$E) < 0)
+)
+q24 |>
+  mutate(index = round(index, 2), E = round(E, 2)) |>
+  dplyr::rename(
+    "Dose every 24 h (mg/kg)" = dose,
+    "Table 1 fAUC0-24h (h*ug/mL)" = fauc,
+    "fAUC0-24h/MIC (h)" = index,
+    "Predicted 24 h change (log10 CFU/lung)" = E
+  ) |>
+  knitr::kable()
+```
+
+Every once-daily regimen stays bacteriostatic or worse (the highest,
+8 mg/kg q24 h, reaches fAUC0-24h/MIC = 16.6 h, below the 19.93 h stasis
+target): in this model kill requires the fractionated, higher total daily
+doses.
+
+# Validation 3: the strongest regimens
+
+The Results report that the most effective regimens reduced the burden by
+2.24 +/- 0.21 log10 CFU/lung from the start of treatment. The largest index on
+the x-axis of Figure 2A is about 60 h (8 mg/kg every 6 h). Superposition cannot
+exceed four times the single-dose fAUC0-24h (4 x 4.14 / 0.25 = 66 h, an upper
+bound because the later doses contribute only a truncated part of their AUC
+before 24 h), so an index of about 60 h is consistent with Table 1. The model at
+that index predicts close to the reported maximal reduction.
+
+```{r max-effect}
+e60 <- predict_change(60 * pars$mic)
+stopifnot(abs(e60 - (-2.24)) < 0.21)
+data.frame(
+  Quantity = c("Model E at fAUC0-24h/MIC = 60 h", "Reported maximal change (Results)",
+               "Model asymptote e0 - imax"),
+  `log10 CFU/lung` = round(c(e60, -2.24, pars$e0 - pars$imax), 2),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+# Replicate Figure 2A: the Imax curve
+
+```{r figure-2a}
+grid <- data.frame(index = seq(0, 60, length.out = 241))
+grid$E <- predict_change(grid$index * pars$mic)
+ggplot(grid, aes(index, E)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dotted", colour = "grey40") +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  geom_point(data = tgt, aes(published, E), shape = 21, colour = "firebrick", size = 2.5) +
+  scale_y_continuous(limits = c(-4, 4)) +
+  labs(
+    x = "fAUC0-24h/MIC (h)",
+    y = "24 h change, log10 CFU/lung",
+    title = "Replicates Figure 2A of Zeng 2018",
+    subtitle = "Line: packaged model. Points: Table 2 efficacy targets.\nDotted lines: E = 0, -1 and -2"
+  ) +
+  theme_bw()
+```
+
+The packaged curve starts at 4.16 at zero exposure and falls to about -2.2 at
+60 h, as the fitted line of Figure 2A does.
+
+# Assumptions and deviations
+
+* **No PK model.** Zeng 2018 reports only non-compartmental PK, so exposure is
+  a covariate. `AUCU_TILDIPIROSIN` is the unbound plasma AUC over the 24 h
+  treatment window; set it to 0 for untreated controls. For fractionated
+  regimens the paper obtained it by non-parametric superposition of the
+  single-dose profiles, which are shown only graphically (Figure 1), so the
+  fractionated-regimen exposures are not reproduced here.
+* **Serum MIC.** The MIC measured in serum (0.25 ug/mL) is the denominator of
+  the paper's index. Change `mic` to apply the model to another isolate; the
+  supplied exposure must still be unbound.
+* **Only the fAUC0-24h/MIC fit is packaged.** The paper also fitted the same
+  model against fCmax/MIC (R^2 = 0.824) and f%T>MIC (R^2 = 0.894) but prints
+  parameters only for fAUC0-24h/MIC, the index it selected.
+* **No variability.** Table 2 gives estimates +/- SD from a single least-squares
+  fit to pooled single-lung data, with no between-animal variance model or
+  residual SD, so there are no etas and `addSd` is fixed at 0. The model is for
+  typical-value simulation.
+* **Observation name.** The 24 h change in log10 CFU/lung is carried in `Cc`,
+  as in the library's other PK/PD-index models without a PK component
+  (`Wei_2026_cefquinome_enrofloxacin_plasma_aucmic`,
+  `Dorey_2017_florfenicol_Pmultocida_serum`); it is not a concentration.
+
+# Errata and internal inconsistencies in the source
+
+* The y-axis of Figure 2 is labelled "log10CFU/mL difference", while the
+  Methods and Table 2 express the effect per lung (log10 CFU/lung). The Table 2
+  unit is used.
+* The fitted `E0` (4.16) is larger than the observed control growth reported in
+  the Results (3.79 +/- 0.07 log10 CFU/lung over 24 h). The fitted value is
+  used, since it is what the targets in Table 2 were computed from.
+* Table 2 prints `IC50` without a unit; it is in hours, the unit of the index
+  and of the target rows.
+* The single-dose half-lives in Table 1 vary non-monotonically with dose
+  (23.03, 38.25, 26.40, 13.67, 32.56 h), whereas the Discussion describes the
+  exposure as dose-proportional; this affects only the unbound PK summary, not
+  the packaged PD model.
+* The literature was checked on 2026-12-26 for errata and corrections to
+  Zeng 2018 (Europe PMC); none were found.

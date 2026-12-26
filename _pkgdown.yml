@@ -10236,6 +10236,8 @@ navbar:
         href: articles/Park_2026_tigecycline.html
       - text: "Tildipirosin (Lei 2018)"
         href: articles/Lei_2018_tildipirosin.html
+      - text: "Tildipirosin mouse (Zeng 2018)"
+        href: articles/Zeng_2018_tildipirosin_mouse.html
       - text: "Tilmicosin (Chen 2023)"
         href: articles/Chen_2023_tilmicosin.html
       - text: "Tilmicosin aucmic (Huang 2019)"
@@ -15085,6 +15087,7 @@ articles:
   - articles/Zeigler_2021_cardiacFibroblast_qsp
   - articles/Zeng_2009_acyclovir
   - articles/Zeng_2010_mycophenolic_acid
+  - articles/Zeng_2018_tildipirosin_mouse
   - articles/Zeng_2026_atezolizumab
   - articles/Zhang_2011_nutlin3a
   - articles/Zhang_2012_bivalirudin
