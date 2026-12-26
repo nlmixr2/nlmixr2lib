@@ -8788,6 +8788,8 @@ navbar:
         href: articles/Yan_2026_rilzabrutinib.html
       - text: "Rimegepant (Comisar 2025)"
         href: articles/Comisar_2025_rimegepant.html
+      - text: "RingerLactate (Hahn 2020)"
+        href: articles/Hahn_2020_ringerLactate.html
       - text: "Riociguat (Michalickova 2020)"
         href: articles/Michalickova_2020_riociguat.html
       - text: "Risankizumab (Marcantonio 2022)"
@@ -12606,6 +12608,7 @@ articles:
   - articles/Gwee_2020_ivermectin
   - articles/Hadigol_2026_talazoparib_enzalutamide
   - articles/Hahn_2019_sufentanil
+  - articles/Hahn_2020_ringerLactate
   - articles/Hahn_2021_piperacillin_tazobactam
   - articles/Hajjar_2018_DMD_6MWT
   - articles/Hajjar_2018_pompe_disease

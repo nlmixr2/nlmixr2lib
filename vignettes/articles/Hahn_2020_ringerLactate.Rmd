@@ -1,0 +1,401 @@
+---
+title: "Lactated Ringer's volume kinetics after induction of anaesthesia (Hahn 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lactated Ringer's volume kinetics after induction of anaesthesia (Hahn 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hahn_2020_ringerLactate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hahn_2020_ringerLactate"))$description`
+* Article: <https://doi.org/10.1186/s12871-020-01001-1> (open access)
+
+This is a **population volume kinetic** model, not a drug pharmacokinetic
+model. The "drug" is intravenous lactated Ringer's solution; the model describes
+how an infused fluid volume distributes between the plasma and the interstitial
+fluid and how it is eliminated. There is no drug concentration to integrate, so
+NCA (Cmax / AUC / half-life of a drug) is not the right validation target.
+Instead this vignette reproduces the paper's simulated volume-expansion and
+urine curves (Fig. 2b and 2c), its statements about the first 20 min of the
+infusion, and the mean observed plasma dilution and urine volume in the
+authors' individual data (Additional file 1), and it checks mass balance.
+
+## Structure
+
+Fluid is infused into an expandable central space `Vc` (the plasma). It
+distributes to the peripheral (interstitial) space `Vt` with rate constant
+`k12` and returns with `k21`. It leaves `Vc` by two routes in proportion to the
+central volume expansion: `k10`, the fluid collected as urine, and `kb`, fluid
+that leaves `Vc` but does not equilibrate with `Vc` or `Vt` during the study
+(Fig. 1a; Equations 1-2). The model states are volume expansions in mL above
+baseline:
+
+```
+d/dt(central)     = -k12*central + k21*peripheral1 - k10*central - kb*central
+d/dt(peripheral1) =  k12*central - k21*peripheral1
+d/dt(urine)       =  k10*central
+Cc (dilution)     =  central / vc
+```
+
+`Cc` is the Hb-derived fractional **plasma dilution** `(vc - Vc)/Vc`
+(Equation 3), not a mass concentration; `urine_vol` is the cumulative urine
+volume.
+
+## Covariate model
+
+From Table 3 (the three "Time" covariates are exponential models, the others
+power models), with `early = 1` during the first 20 min of the infusion and 0
+afterwards:
+
+```
+Vc  = 3205   * exp(-0.35 * early) * (WT / 74.8)^1.49
+k12 = 0.0690 * exp(-16.5 * early)
+kb  = 0.0158 * exp(-16.5 * early)
+k21 = 0.0935 * (MAP / 85)^-1.47
+k10 = 0.00086 * (BNP / 20.9)^0.37
+```
+
+`exp(-16.5)` is about 7e-8, so distribution and the non-urinary elimination are
+practically switched off for the first 20 min, and `Vc` is 30% smaller. MAP and
+BNP are time-varying covariates.
+
+# Population
+
+25 women aged 25-55 years (mean 47, SD 5; mean body weight 75 kg, SD 14) free
+from cardiopulmonary or renal disease, scheduled for elective open abdominal
+hysterectomy in Riga, Latvia (Methods; Table 1). Anaesthesia was induced with
+propofol and maintained with sevoflurane (N = 13) or a propofol infusion
+(N = 12). At the start of surgery, 25 mL/kg of Ringer's lactate (mean 1869 mL,
+SD 336) was infused over 30 min; no other fluid and no vasopressor was given.
+Mean arterial pressure fell from 100 mmHg before induction to 80 mmHg after
+induction (mean 85 mmHg during surgery). The analysis used 298 time points
+(Hb-derived plasma dilution every 10 min during the infusion and every 15 min
+afterwards, plus urine collected every 30 min). The same information is in the
+model's `population` metadata.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Hahn_2020_ringerLactate.R`.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| Model structure (two volumes, `k10` + `kb` elimination) | -- | Fig. 1a; Equations 1-2; Results ("Two routes of elimination were optimal") |
+| `Cc = central / vc` (plasma dilution) | -- | Equation 3 |
+| `lvc` | log(3205 mL) | Table 3 `tvVc` |
+| `lk12` | log(0.0690 /min) | Table 3 `tvk12` 69.0 x 10^-3 /min |
+| `lk21` | log(0.0935 /min) | Table 3 `tvk21` 93.5 x 10^-3 /min |
+| `lkel_renal` (`k10`) | log(0.00086 /min) | Table 3 `tvk10` 0.86 x 10^-3 /min |
+| `lkel_nonren` (`kb`) | log(0.0158 /min) | Table 3 `tvkb` 15.8 x 10^-3 /min |
+| `e_early_k12` | -16.5 | Table 3 k12 / Time <= 20 min |
+| `e_early_kel_nonren` | -16.5 | Table 3 kb / Time <= 20 min |
+| `e_early_vc` | -0.35 | Table 3 Vc / Time <= 20 min |
+| `e_wt_vc` (reference 74.8 kg) | 1.49 | Table 3 Vc / Body weight; reference from Results |
+| `e_b_type_natriuretic_peptide_kel_renal` (reference 20.9 ng/L) | 0.37 | Table 3 k10 / BNP; reference from Results and Table 1 |
+| `e_mean_arterial_pressure_k21` (reference 85 mmHg) | -1.47 | Table 3 k21 / MAP; reference from Results and Table 1 |
+| IIV (`etalvc`, `etalk12`, `etalk21`, `etalkel_renal`, `etalkel_nonren`) | fixed(0) | not reported (see Assumptions) |
+| `addSd`, `addSd_urine_vol` | fixed(0) | not reported (see Assumptions) |
+
+## Units of every ODE term
+
+Rate constants are in 1/min, states and `vc` in mL. Each `k * volume` term is
+`(1/min) * mL = mL/min`, matching `d/dt(state)`. `Cc = central / vc` is
+dimensionless, as a fractional dilution must be. The dose is the infused volume
+in mL with a 30-min duration.
+
+# Typical-value simulation
+
+The model has no reported random effects, so every simulation below is a
+typical-value solve. The reference patient weighs 74.8 kg and receives
+25 mL/kg (1870 mL) over 30 min, with MAP 85 mmHg and BNP 20.9 ng/L. The model
+is a multi-endpoint model (`Cc` and `urine_vol`), so observation records carry
+`cmt = "central"` together with `dvid = 1`; rxode2 returns every output as a
+column.
+
+```{r helper}
+mod <- readModelDb("Hahn_2020_ringerLactate")
+
+make_ev <- function(wt = 74.8, map = 85, bnp = 20.9, ml_per_kg = 25,
+                    tinf = 30, times = seq(0, 120, by = 1)) {
+  volume <- ml_per_kg * wt
+  dose <- data.frame(
+    time = 0, amt = volume, dur = tinf, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    time = times, amt = NA_real_, dur = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L
+  )
+  ev <- dplyr::bind_rows(dose, obs)
+  ev$id <- 1L
+  ev$WT <- wt
+  ev$MEAN_ARTERIAL_PRESSURE <- map
+  ev$B_TYPE_NATRIURETIC_PEPTIDE <- bnp
+  ev
+}
+
+solve_tv <- function(ev) {
+  as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+}
+
+ref <- solve_tv(make_ev())
+```
+
+## The first 20 minutes of the infusion
+
+The paper reports that during the first 20 min, when 16.6 mL/kg (mean
+1245 mL) had been infused, "virtually all remained in the circulating blood",
+and that the plasma volume expansion peaked at 20 min instead of at the end of
+the infusion at 30 min (Results; Fig. 2b).
+
+```{r first20}
+infused_20 <- 1870 * 20 / 30
+at <- ref |>
+  filter(time %in% c(10, 20, 25, 30)) |>
+  select(time, central, peripheral1, urine, Cc)
+knitr::kable(at, digits = c(0, 0, 1, 1, 3))
+
+c20 <- ref$central[ref$time == 20]
+tmax_central <- ref$time[which.max(ref$central)]
+stopifnot(
+  # deterministic: almost nothing leaves Vc before 20 min except urine
+  abs(c20 - infused_20) / infused_20 < 0.01,
+  tmax_central == 20
+)
+```
+
+At 20 min the central volume expansion is `r round(c20)` mL against
+`r round(infused_20)` mL infused; the only loss is the
+`r round(ref$urine[ref$time == 20], 1)` mL of urine. The central expansion
+peaks at `r tmax_central` min.
+
+## Replicates Figure 2b: volume expansion of Vc at three MAP levels
+
+```{r fig2b}
+fig2b <- bind_rows(lapply(c(65, 85, 120), function(m) {
+  solve_tv(make_ev(map = m)) |> mutate(MAP = paste(m, "mmHg"))
+}))
+ggplot(fig2b, aes(time, central, colour = MAP)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Volume expansion of Vc (mL)", colour = "MAP",
+    caption = "Replicates Figure 2b of Hahn 2020 (74.8 kg, 25 mL/kg over 30 min)."
+  ) +
+  theme_bw()
+```
+
+The maintainers read the MAP 85 mmHg curve of Fig. 2b at about 1240 mL at
+20 min, 1150 mL at 30 min, 700 mL at 60 min, 530 mL at 90 min and 400 mL at
+120 min.
+
+```{r fig2b-check}
+fig2b_ref <- data.frame(
+  time = c(20, 30, 60, 90, 120),
+  digitised = c(1240, 1150, 700, 530, 400)
+)
+fig2b_cmp <- fig2b |>
+  filter(MAP == "85 mmHg", time %in% fig2b_ref$time) |>
+  select(time, simulated = central) |>
+  left_join(fig2b_ref, by = "time") |>
+  mutate(pct_diff = 100 * (simulated - digitised) / digitised)
+knitr::kable(fig2b_cmp, digits = c(0, 0, 0, 1))
+stopifnot(all(abs(fig2b_cmp$pct_diff) < 5))
+```
+
+A lower MAP slows the return of fluid from the interstitium (`k21`), so after
+20 min more of the infused volume stays in the plasma, as in the figure.
+
+## Replicates Figure 2c: urinary excretion at three BNP levels
+
+```{r fig2c}
+fig2c <- bind_rows(lapply(c(10, 20, 50), function(b) {
+  solve_tv(make_ev(bnp = b)) |> mutate(BNP = paste(b, "ng/L"))
+}))
+ggplot(fig2c, aes(time, urine_vol, colour = BNP)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)", y = "Urinary excretion (mL)", colour = "BNP",
+    caption = "Replicates Figure 2c of Hahn 2020 (74.8 kg, MAP 85 mmHg)."
+  ) +
+  theme_bw()
+```
+
+The maintainers read Fig. 2c at 120 min as about 48, 62 and 85 mL for BNP 10,
+20 and 50 ng/L. The BNP effect itself is reproduced: the ratio between the
+50 and 10 ng/L curves is set by the power exponent, `(50/10)^0.37 = 1.81`,
+against about 85/48 = 1.77 in the figure.
+
+```{r fig2c-check}
+fig2c_cmp <- fig2c |>
+  filter(time == 120) |>
+  select(BNP, simulated = urine_vol) |>
+  mutate(digitised = c(48, 62, 85)[match(BNP, c("10 ng/L", "20 ng/L", "50 ng/L"))])
+knitr::kable(fig2c_cmp, digits = 1)
+ratio_sim <- fig2c_cmp$simulated[fig2c_cmp$BNP == "50 ng/L"] /
+  fig2c_cmp$simulated[fig2c_cmp$BNP == "10 ng/L"]
+stopifnot(abs(ratio_sim / (85 / 48) - 1) < 0.05)
+```
+
+The simulated urine volumes at 120 min are 10-13% above the curves as read
+from the figure, while early in the infusion they are slightly below them
+(about 20 mL against 23 mL at 30 min for 20 ng/L). The paper does not state the
+body weight, MAP or infused volume used for Fig. 2c; see Assumptions and
+deviations.
+
+## Comparison with the authors' individual data
+
+Additional file 1 of the paper holds the individual data. The maintainers
+computed the mean observed plasma dilution and cumulative urine volume at each
+nominal time with at least 20 patients; they are compared below with the
+typical-value prediction for the reference patient (cohort-mean weight,
+infused volume, MAP and BNP).
+
+```{r obs-data}
+obs_dil <- data.frame(
+  time = c(10, 20, 30, 35, 40, 45, 50, 60, 70, 80, 90),
+  n = c(24, 24, 25, 25, 24, 24, 24, 25, 23, 22, 21),
+  observed = c(
+    0.2835, 0.3998, 0.3606, 0.3040, 0.2662, 0.2519, 0.2378,
+    0.2167, 0.1976, 0.1787, 0.1532
+  )
+)
+obs_urine <- data.frame(
+  time = c(30, 60, 90),
+  n = c(25, 24, 21),
+  observed = c(21.0, 45.0, 62.9)
+)
+
+dil_cmp <- obs_dil |>
+  left_join(ref |> select(time, predicted = Cc), by = "time") |>
+  mutate(difference = predicted - observed)
+urine_cmp <- obs_urine |>
+  left_join(ref |> select(time, predicted = urine_vol), by = "time") |>
+  mutate(pct_diff = 100 * (predicted - observed) / observed)
+
+knitr::kable(dil_cmp, digits = c(0, 0, 3, 3, 3), caption = "Plasma dilution")
+knitr::kable(urine_cmp, digits = c(0, 0, 1, 1, 1), caption = "Cumulative urine volume (mL)")
+
+stopifnot(
+  # deterministic typical-value solve against fixed published data
+  all(abs(dil_cmp$difference) < 0.03),
+  all(abs(urine_cmp$pct_diff) < 15)
+)
+```
+
+```{r obs-plot}
+ggplot() +
+  geom_line(data = ref, aes(time, Cc), colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = obs_dil, aes(time, observed), colour = "firebrick", size = 2) +
+  labs(
+    x = "Time of surgery (min)", y = "Plasma dilution (unitless)",
+    caption = paste(
+      "Line: typical-value prediction. Points: mean observed dilution",
+      "(Additional file 1). Compare Figures 1g and 2a of Hahn 2020."
+    )
+  ) +
+  theme_bw()
+```
+
+The dilution falls from about 0.55 to 0.39 as `Vc` returns to its full size at
+20 min, a discontinuity that the model inherits from the authors' step
+covariate. The prediction at 20 min uses the restored `Vc`, which is how the
+authors' predictive check behaves (Fig. 2a predicted median of about 0.39 at
+20 min).
+
+## Mass balance
+
+The fluid that leaves through `kb` is not a model state, so it is integrated
+here from the solved central expansion. Everything infused must then be in
+`Vc`, `Vt`, the urine or the `kb` loss.
+
+```{r mass-balance}
+fine <- solve_tv(make_ev(times = seq(0, 120, by = 0.1)))
+fine <- fine |>
+  mutate(kb = 0.0158 * exp(-16.5 * (time < 20)))
+kb_loss <- cumsum(c(0, diff(fine$time) *
+  head(fine$kb * fine$central, -1)))
+total <- fine$central + fine$peripheral1 + fine$urine + kb_loss
+infused <- pmin(fine$time, 30) / 30 * 1870
+max_err <- max(abs(total - infused))
+max_err
+stopifnot(max_err < 5)
+```
+
+The largest discrepancy, `r round(max_err, 1)` mL out of 1870 mL, is the error
+of the left-Riemann sum used for the `kb` loss.
+
+## Half-life of the urinary route
+
+The Discussion notes that `k10` corresponds to a half-life of 13 h, against
+25-50 min in conscious volunteers.
+
+```{r halflife}
+log(2) / 0.00086 / 60
+```
+
+# PKNCA
+
+Not applicable. The model describes infused fluid volumes, not drug
+concentrations, so the deterministic checks above (volume expansion, urine,
+mass balance and the authors' observed data) replace NCA.
+
+# Assumptions and deviations
+
+* **No random effects or residual error are reported.** Phoenix NLME estimated
+  inter-individual variability (the covariate criteria use its CV%), but the
+  paper reports no variances. The Table 3 column headed "CV%" and footnoted
+  "inter-individual" is the relative standard error of each estimate: for
+  every row it equals the half-width of the 95% confidence interval divided by
+  1.96 and by the estimate (for example `tvVc`: (3504 - 3205) / 1.96 / 3205 =
+  4.8%). The five structural etas and both residual SDs are therefore carried
+  as `fixed(0)`, and the model supports typical-value simulation only. The
+  residual-error model is not described; additive error on both outputs
+  follows the Phoenix code of the same group's later volume kinetic analyses.
+* **The 20-minute switch.** The "Time <= 20 min" covariate (Additional file 1
+  column `Time 20`, 1 at the 0, 10 and 20 min samples and 0 from 30 min) is
+  computed inside the model from the time after the start of the infusion
+  (`tafd()`), so no data column is needed. The switch is placed at 20 min:
+  the ODEs run with the early values until 20 min, and the 20-min observation
+  uses the restored `Vc`. An inclusive switch (still "early" at the 20-min
+  observation) would predict a dilution of about 0.55 at 20 min, against the
+  observed mean of 0.40 and the predicted median of about 0.39 in the paper's
+  predictive check (Fig. 2a), while leaving the volume expansion unchanged.
+  The switch is tied to the time after the start of a single infusion; for
+  other infusion rates the paper attributes the switch to the infused volume
+  (16.6 mL/kg) but estimated it as a time.
+* **Table 3 kb row.** The 95% CI printed for the kb time effect
+  (-7.9 to -19.0) repeats the CV% value in the lower bound; the point estimate
+  -16.5 and the CV% 7.9 are consistent with an interval of about -14.0 to
+  -19.0, as in the k12 row. Either way `exp(-16.5)` is effectively zero.
+* **Covariate references.** Body weight is normalised to 74.8 kg (Results; the
+  cohort mean in Additional file 1 is 74.8 kg, Table 1 prints 75), MAP to
+  85 mmHg (overall intraoperative mean; Results, Table 1) and BNP to
+  20.9 ng/L (Results, Table 1). BNP in ng/L equals pg/mL. BNP values below the
+  10 ng/L detection limit were set to 10 by the authors.
+* **Figure 2c level.** The simulated urine curves reproduce the ratio between
+  BNP levels but sit about 10% above the figure at 120 min. The figure's
+  simulation settings (weight, MAP, infused volume) are not stated; the
+  observed urine volumes in Additional file 1 (21, 45 and 63 mL at 30, 60 and
+  90 min) are reproduced within 15%.
+* **Hemorrhage correction.** The authors made "a minor correction" to the
+  plasma dilution for surgical haemorrhage and blood sampling. This
+  correction is a data-preparation step and is not part of the model.
+* **Additional file 2** lists the base-model individual parameter estimates
+  against each screened covariate; it contains no final-model values.
