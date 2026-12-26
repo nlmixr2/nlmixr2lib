@@ -958,6 +958,8 @@ navbar:
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
+      - text: "Azithromycin (Hughes 2020)"
+        href: articles/Hughes_2020_azithromycin.html
       - text: "Azithromycin (Merchan 2015)"
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
@@ -12788,6 +12790,7 @@ articles:
   - articles/Huang_2026_tiapride
   - articles/Huber_2024_ivivc_tumor_stasis
   - articles/Huestis_2025_midomafetamine
+  - articles/Hughes_2020_azithromycin
   - articles/Hughes_2021_vancomycin
   - articles/Hughes_2022_brepocitinib
   - articles/Hughes_2023_chemotherapy_gcsf_anc

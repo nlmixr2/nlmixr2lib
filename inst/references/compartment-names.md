@@ -5950,6 +5950,13 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Source aliases:** none.
 - **Example models:** `Sampson_2014_azithromycin.R`.
 
+### alveolar_macrophage (**canonical alveolar-macrophage intracellular drug compartment**)
+- **Type:** compartment
+- **Role:** Drug accumulated inside pulmonary alveolar macrophages, the long-lived phagocytes resident in the alveolar space, carried as an ODE state (an amount in the semi-mechanistic tissue-distribution form, where the observed cytosolic concentration is recovered as `alveolar_macrophage * kout * df / (kin * Vc)`). A recurring site-of-action compartment in pulmonary anti-infective PK: macrolides, fluoroquinolones, and anti-TB agents concentrate heavily in these cells. In the founding model it is fed from the unionized fraction of the lung-tissue drug rather than directly from plasma (drug reaches the macrophage through the lung), and carries its own `alveolar_macrophage_deep` nonspecific-binding pool via the registered `deep` suffix. Distinct from `lung` (the parent lung-tissue compartment feeding it), from `elf` (the acellular epithelial lining fluid), from `pmn` (circulating polymorphonuclear leukocytes), and from `lesion` (the cellular rim of a tuberculosis granuloma).
+- **Source aliases:**
+  - `ALMA` / `A_AM` -- alveolar-macrophage cytosol state in `Hughes_2020_azithromycin.R` (Hughes 2020 equation 4 and the authors' mrgsolve code mod25.R, $INIT compartment `ALMA`); the bound pool is `ALMAB` / `A_AM,deep`.
+- **Example models:** `Hughes_2020_azithromycin.R` (founding example; intracellular azithromycin predicted across COVID-19 dosing regimens, fed from the unionized lung drug and partitioned into cytosol and lysosome via shared cell cytosol:total and lysosome:total ratios).
+
 ### erythrocytes (**canonical erythrocyte pool**)
 - **Type:** compartment
 - **Role:** Red blood cell pool.
