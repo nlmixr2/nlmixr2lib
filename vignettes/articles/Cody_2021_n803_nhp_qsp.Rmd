@@ -1,0 +1,716 @@
+---
+title: "N-803 in SIV-infected rhesus macaques (Cody 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{N-803 in SIV-infected rhesus macaques (Cody 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cody et al. (2021) developed a mechanistic quantitative systems pharmacology (QSP)
+PK-PD and viral-dynamics model of the interleukin-15 (IL-15) superagonist N-803
+in chronically SIVmac239-infected rhesus macaques. The paper evaluates three
+mechanisms that attenuate N-803 antiviral efficacy over repeated treatment
+cycles -- drug tolerance, immune regulation, and CD8+ T-cell viral escape --
+and carries forward three models that are packaged in `nlmixr2lib`:
+
+- `Cody_2021_n803_nhp_qsp` (Full / control model): includes all three mechanisms
+  (drug tolerance, immune regulation, and viral escape; 14 ODE states, 27
+  parameters; Figure 3 and global sensitivity analysis).
+- `Cody_2021_n803_nhp_escape_qsp` (Minimal Model #1): immune regulation and
+  viral escape without drug tolerance (8 ODE states, 23 parameters; Figures 4A,
+  5, 6, and 8).
+- `Cody_2021_n803_nhp_tolerance_qsp` (Minimal Model #3): immune regulation and
+  drug tolerance without viral escape (13 ODE states, 25 parameters; lowest
+  AICc across all compared models; Figures 4C, 5, 7, and 8).
+
+```{r metadata, echo = FALSE}
+ui_full <- rxode2::rxode(readModelDb("Cody_2021_n803_nhp_qsp"))
+ui_m1   <- rxode2::rxode(readModelDb("Cody_2021_n803_nhp_escape_qsp"))
+ui_m3   <- rxode2::rxode(readModelDb("Cody_2021_n803_nhp_tolerance_qsp"))
+```
+
+* Citation: `r ui_full$reference`
+* Full model description: `r ui_full$description`
+* Model #1 description: `r ui_m1$description`
+* Model #3 description: `r ui_m3$description`
+* Article: [PLoS Comput Biol 2021;17(7):e1009204](https://doi.org/10.1371/journal.pcbi.1009204)
+* PMC full text and supporting information (S1 Appendix, S1 Fig, S1 Data): [PMC8351941](https://pmc.ncbi.nlm.nih.gov/articles/PMC8351941/)
+
+# Population
+
+The models were calibrated jointly to longitudinal data from three rhesus
+macaques (`r08016`, `r09089`, `r11021`) chronically infected with SIVmac239 for
+at least 1.5 years after prior SIV epitope vaccination (Ellis-Connell et al.,
+2018; two animals carried the Mamu-B*08 MHC class I allele). Each animal
+received weekly subcutaneous doses of 0.1 mg/kg N-803 (880 pmol/kg at a
+molecular weight of 114 kDa) across three 4-dose cycles:
+
+- Cycle 1: weeks 0, 1, 2, 3 (days 0, 7, 14, 21),
+- Cycle 2: weeks 5, 6, 7, 8 (days 35, 42, 49, 56; after a 2-week break),
+- Cycle 3: weeks 37, 38, 39, 40 (days 259, 266, 273, 280; after a 29-week break).
+
+Calibration used 280 uncensored observations across the three animals (plasma
+SIVmac239 gag copy equivalents/mL, peripheral blood CD8+ T cells, and peripheral
+blood NK cells, each normalized to animal pre-treatment baseline; 9 viral-load
+measurements at the 100 CEQ/mL assay limit of detection were omitted). The
+pre-treatment pooled means were 3.83 log10(CEQ/mL) for viral load, 520 cells/uL
+for CD8+ T cells, and 231 cells/uL for NK cells (Table 3). The same summary is
+stored programmatically in `readModelDb("Cody_2021_n803_nhp_qsp")()$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries an inline source-trace comment in its model
+file. Because Table 3 of the main article lists fixed values and prior bounds
+while the posterior samples are published in S1 Data (`FigS1` and `Fig4G-K`
+sheets, with units given in S1 Fig), the packaged models use the minimum
+negative log-likelihood (MAP) posterior draw for each model: row 1708 for the
+Full model (NLL = 16.95, AICc = 123.74), row 1381 for Model #1 (NLL = 27.46,
+AICc = 128.09), and row 1970 for Model #3 (NLL = 18.40, AICc = 118.04).
+
+```{r source-trace-table, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~item, ~full_val, ~m1_val, ~m3_val, ~units, ~source_loc,
+  "lka (ka, fixed)", "0.80", "0.80", "0.80", "1/day", "Table 3; S1 Appendix (human SC PK [18])",
+  "lkel (ke, fixed)", "2.1", "2.1", "2.1", "1/day", "Table 3; S1 Appendix (cyno IV t1/2 = 7.97 h [14])",
+  "lvc (vd/F, fixed)", "1.3", "1.3", "1.3", "L/kg", "Table 3; S1 Appendix (Vd 37.56 mL/kg / F 0.0299 [14,18])",
+  "lrbase_virus (V0+W0, fixed)", "6760.8 (10^3.83)", "6760.8 (10^3.83)", "6760.8 (10^3.83)", "copies/mL", "Table 3 (mean pre-treatment SIV [16])",
+  "lrbase_cd8 (E0, fixed)", "520", "520", "520", "cells/uL", "Table 3 (mean pre-treatment CD8+ [16])",
+  "lrbase_nk (K0, fixed)", "231", "231", "231", "cells/uL", "Table 3 (mean pre-treatment NK [16])",
+  "lec50 (C50)", "3.849", "2.037", "2.367", "pM", "S1 Data FigS1 (nM x 1000 per S1 Fig); Table 3",
+  "lf_esc (f)", "0.6166", "0.1246", "--", "fraction", "S1 Data FigS1; Table 3",
+  "lchi (chi)", "0.002233", "0.02111", "--", "unitless", "S1 Data FigS1; Table 3",
+  "lge (gE)", "0.001779", "0.0007352", "0.0002080", "uL/(cell*day)", "S1 Data FigS1 (nL/(cell*day) / 1000 per S1 Fig); Table 3",
+  "lgk_ratio (gK/gE)", "0.4299", "0.2432", "0.1188", "unitless", "S1 Data FigS1; Table 3",
+  "lde (dE)", "0.1357", "0.1571", "0.1949", "1/day", "S1 Data FigS1; Table 3",
+  "ldk (dK)", "0.5788", "0.3650", "0.2366", "1/day", "S1 Data FigS1; Table 3",
+  "lh_prol (h)", "835.7", "119.6", "42.32", "cells/uL", "S1 Data FigS1 (cells/nL x 1000 per S1 Fig); Table 3",
+  "lgam_e (gammaE)", "16.63", "0.6592", "17.63", "unitless", "S1 Data FigS1; Table 3",
+  "lgam_k (gammaK)", "0.02631", "0.06989", "0.1944", "unitless", "S1 Data FigS1; Table 3",
+  "lmaxexp_e (rhoE*dE)", "0.7657", "0.9902", "1.646", "1/day", "S1 Data FigS1; Table 3",
+  "lmaxexp_k (rhoK*dK)", "1.863", "1.864", "1.912", "1/day", "S1 Data FigS1; Table 3",
+  "ltol_eff (eta)", "12.75", "--", "8.921", "unitless", "S1 Data FigS1; Table 3",
+  "llambda_reg (lambda)", "1.999", "2.530", "8.949", "unitless", "S1 Data FigS1; Table 3",
+  "lphi_reg (phi)", "0.08200", "2.804", "0.03699", "unitless", "S1 Data FigS1; Table 3",
+  "ldelta_tol (deltaTOL)", "0.7232", "--", "0.6437", "1/day", "S1 Data FigS1; Table 3",
+  "ldelta_reg (deltaREG)", "0.7590", "0.3340", "3.957", "1/day", "S1 Data FigS1; Table 3",
+  "ltau_tol (tau)", "0.003140", "--", "0.005237", "unitless", "S1 Data FigS1; Table 3",
+  "ODEs: infected_wt / infected_esc", "Eqs. 1-2, 15-16", "Eqs. 1-2, 15-16", "Eqs. 1, 15 (infected)", "copies/(mL*day)", "Methods: Viral infection",
+  "ODEs: cd8_tcell / nk_cell", "Eqs. 3-4, 17-18", "Eqs. 3-4, 17-18", "Eqs. 3-4, 17-18", "cells/(uL*day)", "Methods: Viral infection",
+  "ODEs: depot / central (Cc)", "Eqs. 5-6", "Eqs. 5-6", "Eqs. 5-6", "pmol/(kg*day)", "Methods: N-803 treatment",
+  "ODEs: moderator1..6 (TOL1..6)", "Eqs. 9-12 (N=6)", "omitted", "Eqs. 9-12 (N=6)", "1/day", "Methods: N-803 treatment",
+  "ODEs: reg1..2 (REG1..2)", "Eqs. 13-14 (M=2)", "Eqs. 13-14 (M=2)", "Eqs. 13-14 (M=2)", "1/day", "Methods: N-803 treatment",
+  "Observables: PCK & fitness", "Eqs. 22-28", "Eqs. 22-25, 27-28", "Eqs. 22-26", "uL/(cell*day) / unitless", "Methods: Per-cell killing"
+)
+
+trace_tbl |>
+  dplyr::rename(
+    "Parameter / Equation" = item,
+    "Full model" = full_val,
+    "Model #1 (Escape)" = m1_val,
+    "Model #3 (Tolerance)" = m3_val,
+    "Units" = units,
+    "Source location" = source_loc
+  ) |>
+  knitr::kable(caption = "Source trace for all fixed, fitted, and structural components of the Cody (2021) models.")
+```
+
+## Dimensional analysis
+
+Every ODE right-hand side is verified term-by-term below:
+
+```{r dimensional-analysis, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~state, ~state_units, ~rhs_expression, ~rhs_units, ~status,
+  "depot", "pmol/kg", "-ka * depot", "(1/day) * (pmol/kg) = pmol/(kg*day)", "Consistent",
+  "central", "pmol/kg", "ka * depot - kel * central", "(1/day)*(pmol/kg) - (1/day)*(pmol/kg) = pmol/(kg*day)", "Consistent",
+  "Cc (observable)", "pM (= pmol/L)", "central / vc", "(pmol/kg) / (L/kg) = pmol/L = pM", "Consistent",
+  "infected_wt", "copies/mL", "(q_v - ge_eff*cd8_tcell - gk_eff*nk_cell) * infected_wt", "(1/day - [uL/(cell*day)]*[cells/uL]) * (copies/mL) = copies/(mL*day)", "Consistent",
+  "infected_esc", "copies/mL", "(q_w - chi*ge_eff*cd8_tcell - gk_eff*nk_cell) * infected_esc", "(1/day - [uL/(cell*day)]*[cells/uL]) * (copies/mL) = copies/(mL*day)", "Consistent",
+  "cd8_tcell", "cells/uL", "r_e_eff * (h_prol/(h_prol+cd8_tcell)) * cd8_tcell - de * cd8_tcell", "(1/day)*unitless*(cells/uL) - (1/day)*(cells/uL) = cells/(uL*day)", "Consistent",
+  "nk_cell", "cells/uL", "r_k_eff * (h_prol/(h_prol+nk_cell)) * nk_cell - dk * nk_cell", "(1/day)*unitless*(cells/uL) - (1/day)*(cells/uL) = cells/(uL*day)", "Consistent",
+  "moderator1..6", "unitless", "delta_tol * (in - out)", "(1/day) * unitless = 1/day", "Consistent",
+  "reg1..2", "unitless", "delta_reg * (in - out)", "(1/day) * unitless = 1/day", "Consistent"
+)
+
+dim_tbl |>
+  dplyr::rename(
+    "State / Observable" = state,
+    "Units" = state_units,
+    "Expression" = rhs_expression,
+    "Dimensional check" = rhs_units,
+    "Check" = status
+  ) |>
+  knitr::kable(caption = "Term-by-term dimensional analysis of all ODE states and plasma concentration Cc.")
+```
+
+Note that `central` carries `pmol/kg` so that `Cc = central / vc` with `vc = vd/F = 1.3 L/kg`
+directly yields `pmol/L = pM`, identically matching Equations 5-6 (`C' = ka*(F/vd)*X - ke*C`).
+Likewise, under the quasi-steady-state proportionality `V = k * IV` (S1 Appendix),
+Equations 1-2 are linear in `IV` and `IW`, so `d_viral_load = log10((IV + IW)/(V0 + W0))`
+is invariant to the proportionality factor `k`.
+
+# Steady-state hold, perturbation recovery, and flux balance
+
+Without N-803 dosing (`Cc = 0`), the derived baseline parameters (Equations 15-18)
+guarantee exact steady-state balance across all states:
+
+- `q_v - (gE * E0 + gK * K0) = 0` and `q_w - (chi * gE * E0 + gK * K0) = 0`
+  (zero net viral growth at pre-treatment baseline),
+- `r_e * (h / (h + E0)) * E0 - dE * E0 = dE * E0 - dE * E0 = 0`,
+- `r_k * (h / (h + K0)) * K0 - dK * K0 = dK * K0 - dK * K0 = 0`.
+
+Below we verify (1) 350-day untreated steady-state hold for all three models and
+(2) monotonic return of CD8+ T cells and NK cells to `E0 = 520` and `K0 = 231`
+cells/uL after 0.5x and 2x perturbations.
+
+```{r ss-and-perturbation}
+ev_untreated <- et(amt = 0, time = 0, cmt = "depot") |> et(seq(0, 350, by = 1))
+
+ss_results <- lapply(
+  list(
+    list(name = "Full model", ui = ui_full),
+    list(name = "Model #1 (Escape)", ui = ui_m1),
+    list(name = "Model #3 (Tolerance)", ui = ui_m3)
+  ),
+  function(m) {
+    s <- rxode2::rxSolve(m$ui, ev_untreated, rtol = 1e-10, atol = 1e-12)
+    tibble::tibble(
+      model = m$name,
+      max_abs_dV = max(abs(s$d_viral_load)),
+      max_abs_fE = max(abs(s$fold_cd8 - 1)),
+      max_abs_fK = max(abs(s$fold_nk - 1))
+    )
+  }
+) |>
+  dplyr::bind_rows()
+
+stopifnot(
+  all(ss_results$max_abs_dV < 1e-10),
+  all(ss_results$max_abs_fE < 1e-10),
+  all(ss_results$max_abs_fK < 1e-10)
+)
+
+ss_results |>
+  dplyr::rename(
+    "Model" = model,
+    "Max |log10(V/V0)|" = max_abs_dV,
+    "Max |E/E0 - 1|" = max_abs_fE,
+    "Max |K/K0 - 1|" = max_abs_fK
+  ) |>
+  knitr::kable(digits = 12, caption = "Untreated 350-day steady-state hold across all three packaged models.")
+
+# Perturbation recovery for CD8+ T cells and NK cells (Full model, untreated)
+ev_pert <- et(amt = 0, time = 0, cmt = "depot") |> et(seq(0, 120, by = 1))
+s_low <- rxode2::rxSolve(
+  ui_full, ev_pert,
+  inits = c(cd8_tcell = 0.5 * 520, nk_cell = 0.5 * 231),
+  rtol = 1e-10, atol = 1e-12
+)
+s_high <- rxode2::rxSolve(
+  ui_full, ev_pert,
+  inits = c(cd8_tcell = 2.0 * 520, nk_cell = 2.0 * 231),
+  rtol = 1e-10, atol = 1e-12
+)
+
+stopifnot(
+  abs(tail(s_low$cd8_tcell, 1) - 520) < 0.1,
+  abs(tail(s_high$cd8_tcell, 1) - 520) < 0.1,
+  abs(tail(s_low$nk_cell, 1) - 231) < 0.01,
+  abs(tail(s_high$nk_cell, 1) - 231) < 0.01
+)
+
+pert_df <- dplyr::bind_rows(
+  tibble::tibble(time = s_low$time, cd8 = s_low$cd8_tcell, nk = s_low$nk_cell, init = "0.5x baseline"),
+  tibble::tibble(time = s_high$time, cd8 = s_high$cd8_tcell, nk = s_high$nk_cell, init = "2.0x baseline")
+) |>
+  tidyr::pivot_longer(cols = c(cd8, nk), names_to = "cell", values_to = "count") |>
+  dplyr::mutate(
+    cell = ifelse(cell == "cd8", "CD8+ T cells (E0 = 520 cells/uL)", "NK cells (K0 = 231 cells/uL)")
+  )
+
+ggplot(pert_df, aes(time, count, color = init)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~cell, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Peripheral blood count (cells/uL)",
+    color = "Perturbation",
+    title = "Perturbation-recovery check of cytotoxic cell homeostasis (Full model)"
+  ) +
+  theme_bw()
+```
+
+# N-803 PK profile and PKNCA verification
+
+All three models share the identical fixed one-compartment extravascular PK
+layer for N-803 (`ka = 0.80 1/day`, `kel = 2.1 1/day`, `vd/F = 1.3 L/kg`, dose
+`880 pmol/kg` = `0.1 mg/kg` at 114 kDa). Because `ka < kel`, subcutaneous N-803
+exhibits flip-flop pharmacokinetics: the apparent terminal half-life after SC
+dosing is governed by absorption (`log(2)/ka = 0.866 day` = 20.8 h), whereas
+the intrinsic systemic elimination half-life is `log(2)/kel = 0.330 day`
+(7.92 h, matching the cynomolgus IV half-life of 7.97 h cited in S1 Appendix).
+We check the simulated PK layer against the exact closed-form Bateman equation
+using `PKNCA` and `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-check}
+pk_times <- sort(unique(c(
+  seq(0, 1.5, by = 0.01),
+  seq(1.5, 10, by = 0.05)
+)))
+ev_pk <- et(amt = 880, time = 0, cmt = "depot") |> et(pk_times)
+sim_pk <- rxode2::rxSolve(ui_full, ev_pk, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_pk$id)) sim_pk$id <- 1L
+sim_pk$treatment <- "0.1 mg/kg SC (880 pmol/kg)"
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE)))
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure time = 0 anchor row is present
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  amt = 880,
+  treatment = "0.1 mg/kg SC (880 pmol/kg)"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Exact closed-form Bateman reference for ka = 0.80, ke = 2.1, vd/F = 1.3, D = 880
+ka_val <- 0.80
+ke_val <- 2.1
+vdf_val <- 1.3
+dose_val <- 880
+tmax_ref <- log(ke_val / ka_val) / (ke_val - ka_val)
+cmax_ref <- (dose_val / vdf_val) * (ka_val / (ke_val - ka_val)) *
+  (exp(-ka_val * tmax_ref) - exp(-ke_val * tmax_ref))
+aucinf_ref <- dose_val / (ke_val * vdf_val)
+thalf_ref <- log(2) / ka_val  # flip-flop terminal phase (ka < ke)
+
+ref_pk <- tibble::tibble(
+  treatment = "0.1 mg/kg SC (880 pmol/kg)",
+  cmax = cmax_ref,
+  tmax = tmax_ref,
+  aucinf.obs = aucinf_ref,
+  half.life = thalf_ref
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_pk,
+  by = "treatment",
+  units = c(cmax = "pM", tmax = "day", aucinf.obs = "pM*day", half.life = "day"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. exact Bateman closed-form NCA for a single 0.1 mg/kg (880 pmol/kg) SC N-803 dose.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify simulated NCA agrees with analytical Bateman values within 1%
+sim_vals <- nca_res$result
+get_pk <- function(p) sim_vals$PPORRES[sim_vals$PPTESTCD == p][1]
+stopifnot(
+  abs(get_pk("cmax") / cmax_ref - 1) < 0.01,
+  abs(get_pk("tmax") / tmax_ref - 1) < 0.02,
+  abs(get_pk("aucinf.obs") / aucinf_ref - 1) < 0.01,
+  abs(get_pk("half.life") / thalf_ref - 1) < 0.01
+)
+```
+
+# Replication of published figures
+
+All three models are simulated under the exact three-cycle N-803 dosing
+schedule of Figure 2 (`880 pmol/kg` SC at days 0, 7, 14, 21; 35, 42, 49, 56;
+259, 266, 273, 280) over 350 days (50 weeks).
+
+```{r sim-3cycles}
+dose_days <- c(0, 7, 14, 21, 35, 42, 49, 56, 259, 266, 273, 280)
+obs_days <- seq(0, 350, by = 0.5)
+ev_3cyc <- et(amt = 880, time = dose_days, cmt = "depot") |> et(obs_days)
+
+sim_full <- rxode2::rxSolve(ui_full, ev_3cyc, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, model = "Full model")
+sim_m1 <- rxode2::rxSolve(ui_m1, ev_3cyc, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, model = "Model #1 (Escape)")
+sim_m3 <- rxode2::rxSolve(ui_m3, ev_3cyc, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(week = time / 7, model = "Model #3 (Tolerance)")
+```
+
+## Figures 3, 4, and 5: Viral load, CD8+ T cells, and NK cells
+
+```{r figure-3-4-5, fig.height = 7}
+sim_all <- dplyr::bind_rows(sim_full, sim_m1, sim_m3) |>
+  dplyr::mutate(
+    panel_window = ifelse(week <= 16, "Cycles 1-2 (weeks 0-16)", "Cycle 3 (weeks 32-50)")
+  ) |>
+  dplyr::filter(week <= 16 | week >= 32)
+
+plot_df <- sim_all |>
+  dplyr::select(week, model, panel_window, d_viral_load, fold_cd8, fold_nk) |>
+  tidyr::pivot_longer(
+    cols = c(d_viral_load, fold_cd8, fold_nk),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("d_viral_load", "fold_cd8", "fold_nk"),
+      labels = c("Virus log10 fold change", "CD8+ T-cell fold change", "NK-cell fold change")
+    )
+  )
+
+ggplot(plot_df, aes(week, value, color = model)) +
+  geom_line(linewidth = 0.85) +
+  facet_grid(endpoint ~ panel_window, scales = "free") +
+  scale_color_manual(values = c(
+    "Full model" = "#333333",
+    "Model #1 (Escape)" = "#009999",
+    "Model #3 (Tolerance)" = "#AA00AA"
+  )) +
+  labs(
+    x = "Weeks post-treatment",
+    y = NULL,
+    color = NULL,
+    title = "Figures 3, 4A/C, and 5 -- Viral load, CD8+ T-cell, and NK-cell dynamics",
+    caption = "Replicates Figures 3, 4A, 4C, and 5 of Cody et al. (2021) across the three N-803 cycles."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+We verify every quantitative hallmark of the published S1 Data best-fit lines
+(Cycle 1 viral drop and within-cycle rebound, Cycle 2 drop, post-Cycle-2
+set-point before Cycle 3, Cycle 3 drop, and peak CD8+ T-cell and NK-cell
+expansions):
+
+```{r compare-figs-3-5}
+extract_metrics <- function(df) {
+  c1_min <- min(df$d_viral_load[df$time >= 0 & df$time <= 28])
+  c1_end <- df$d_viral_load[df$time == 28]
+  c2_start <- df$d_viral_load[df$time == 35]
+  c2_min <- min(df$d_viral_load[df$time >= 35 & df$time <= 63])
+  pre_c3 <- df$d_viral_load[df$time == 259]
+  c3_min <- min(df$d_viral_load[df$time >= 259 & df$time <= 287])
+  tibble::tibble(
+    c1_drop = -c1_min,
+    c1_rebound = c1_end - c1_min,
+    c2_drop = c2_start - c2_min,
+    pre_c3_logv = pre_c3,
+    c3_drop = pre_c3 - c3_min,
+    peak_cd8 = max(df$fold_cd8),
+    peak_nk = max(df$fold_nk)
+  )
+}
+
+sim_metrics <- dplyr::bind_rows(
+  extract_metrics(sim_full) |> dplyr::mutate(model = "Full model"),
+  extract_metrics(sim_m1) |> dplyr::mutate(model = "Model #1 (Escape)"),
+  extract_metrics(sim_m3) |> dplyr::mutate(model = "Model #3 (Tolerance)")
+)
+
+# Published S1 Data (Fig3, Fig4A-D, Fig5 sheets) best-fit Line summaries
+pub_metrics <- tibble::tribble(
+  ~model, ~pub_c1_drop, ~pub_c1_reb, ~pub_c2_drop, ~pub_pre_c3, ~pub_c3_drop, ~pub_cd8, ~pub_nk,
+  "Full model",           1.2784, 0.2813, 0.0492, -0.6354, 0.4472, 3.6295, 7.6609,
+  "Model #1 (Escape)",    1.0911, 0.0693, 0.0364, -0.6160, 0.2282, 3.1433, 4.2479,
+  "Model #3 (Tolerance)", 1.2609, 0.2632, 0.0260, -0.6165, 0.4873, 4.6263, 5.1773
+)
+
+cmp_35 <- dplyr::left_join(sim_metrics, pub_metrics, by = "model")
+
+# Every simulated metric agrees with the published S1 Data best-fit curve to < 0.01
+stopifnot(
+  max(abs(cmp_35$c1_drop - cmp_35$pub_c1_drop)) < 0.01,
+  max(abs(cmp_35$c1_rebound - cmp_35$pub_c1_reb)) < 0.01,
+  max(abs(cmp_35$c2_drop - cmp_35$pub_c2_drop)) < 0.01,
+  max(abs(cmp_35$pre_c3_logv - cmp_35$pub_pre_c3)) < 0.01,
+  max(abs(cmp_35$c3_drop - cmp_35$pub_c3_drop)) < 0.01,
+  max(abs(cmp_35$peak_cd8 - cmp_35$pub_cd8)) < 0.01,
+  max(abs(cmp_35$peak_nk - cmp_35$pub_nk)) < 0.01
+)
+
+# Verify qualitative model-selection criteria (Fig 4F, I-K):
+# 1) positive Cycle 1 rebound, 2) Cycle 3 drop > Cycle 2 drop, 3) Cycle 1 drop > Cycle 3 drop
+stopifnot(
+  all(cmp_35$c1_rebound > 0.05),
+  all(cmp_35$c3_drop > cmp_35$c2_drop),
+  all(cmp_35$c1_drop > cmp_35$c3_drop)
+)
+
+cmp_35 |>
+  dplyr::transmute(
+    model,
+    c1_drop_cmp = sprintf("%.3f (%.3f)", c1_drop, pub_c1_drop),
+    c1_reb_cmp = sprintf("%.3f (%.3f)", c1_rebound, pub_c1_reb),
+    c2_drop_cmp = sprintf("%.3f (%.3f)", c2_drop, pub_c2_drop),
+    c3_drop_cmp = sprintf("%.3f (%.3f)", c3_drop, pub_c3_drop),
+    cd8_cmp = sprintf("%.2f (%.2f)", peak_cd8, pub_cd8),
+    nk_cmp = sprintf("%.2f (%.2f)", peak_nk, pub_nk)
+  ) |>
+  dplyr::rename(
+    "Model" = model,
+    "Cycle 1 drop, sim (pub)" = c1_drop_cmp,
+    "Cycle 1 rebound, sim (pub)" = c1_reb_cmp,
+    "Cycle 2 drop, sim (pub)" = c2_drop_cmp,
+    "Cycle 3 drop, sim (pub)" = c3_drop_cmp,
+    "Peak CD8+ fold, sim (pub)" = cd8_cmp,
+    "Peak NK fold, sim (pub)" = nk_cmp
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published S1 Data best-fit viral and lymphocyte summary metrics (log10 units for viral drops/rebound)."
+  )
+```
+
+## Figures 6 and 7: Mechanistic per-cell killing (PCK) decomposition
+
+```{r figure-6-7, fig.height = 6.5}
+pck_m1 <- sim_m1 |>
+  dplyr::filter(week <= 16 | (week >= 34 & week <= 48)) |>
+  dplyr::mutate(panel_window = ifelse(week <= 16, "Cycles 1-2 (weeks 0-16)", "Cycle 3 (weeks 34-48)")) |>
+  dplyr::select(week, panel_window, pck_fold, pck_reg_fold, pck_esc_fold, viral_fitness_fold) |>
+  tidyr::pivot_longer(
+    cols = c(pck_fold, pck_reg_fold, pck_esc_fold, viral_fitness_fold),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("pck_fold", "pck_reg_fold", "pck_esc_fold", "viral_fitness_fold"),
+      labels = c("6A: PCK fold change", "6B: PCK due to regulation", "6C: PCK due to escape", "6D: Viral fitness fold")
+    )
+  )
+
+ggplot(pck_m1, aes(week, value)) +
+  geom_line(color = "#009999", linewidth = 0.85) +
+  scale_y_log10() +
+  facet_grid(metric ~ panel_window, scales = "free_x") +
+  labs(
+    x = "Weeks post-treatment",
+    y = "Fold change (log scale)",
+    title = "Figure 6 -- Per-cell killing and viral fitness decomposition (Model #1)",
+    caption = "Replicates Figure 6 of Cody et al. (2021) for Model #1 (immune regulation + viral escape)."
+  ) +
+  theme_bw()
+
+pck_m3 <- sim_m3 |>
+  dplyr::filter(week <= 16 | (week >= 34 & week <= 48)) |>
+  dplyr::mutate(panel_window = ifelse(week <= 16, "Cycles 1-2 (weeks 0-16)", "Cycle 3 (weeks 34-48)")) |>
+  dplyr::select(week, panel_window, pck_fold, pck_reg_fold, pck_tol_fold, drug_efficacy_tol) |>
+  tidyr::pivot_longer(
+    cols = c(pck_fold, pck_reg_fold, pck_tol_fold, drug_efficacy_tol),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("pck_fold", "pck_reg_fold", "pck_tol_fold", "drug_efficacy_tol"),
+      labels = c("7A: PCK fold change", "7B: PCK due to regulation", "7C: PCK due to tolerance", "7D: Drug efficacy (omega)")
+    )
+  )
+
+ggplot(pck_m3, aes(week, value)) +
+  geom_line(color = "#AA00AA", linewidth = 0.85) +
+  scale_y_log10() +
+  facet_grid(metric ~ panel_window, scales = "free_x") +
+  labs(
+    x = "Weeks post-treatment",
+    y = "Fold change (log scale)",
+    title = "Figure 7 -- Per-cell killing and drug tolerance decomposition (Model #3)",
+    caption = "Replicates Figure 7 of Cody et al. (2021) for Model #3 (immune regulation + drug tolerance)."
+  ) +
+  theme_bw()
+
+# Verify persistent tolerance at Cycle 3 onset (week 37 = day 259) in Model #3:
+# paper reports 34-68% loss of first-dose efficacy (omega in 0.32-0.66)
+omega_wk37 <- sim_m3$drug_efficacy_tol[sim_m3$time == 259]
+stopifnot(omega_wk37 > 0.32 && omega_wk37 < 0.66)
+```
+
+## Figure 8: Alternative dosing intervals and immune regulation blockade
+
+Finally, we reproduce the regimen-optimization explorations of Figure 8 for
+Model #1 and Model #3: (A) widening the dosing spacing within the 9-week
+treatment window to 2-week (weeks 0, 2, 4, 6, 8), 3-week (weeks 0, 3, 6, 9),
+and 4-week (weeks 0, 4, 8) intervals, and (B) combining weekly N-803 dosing
+with 40%, 70%, or 90% blockade of killing regulation (`lambda_reg`). Outcomes
+are evaluated as the log10 viral load difference at week 15 (day 105) relative
+to the control regimen (cycles 1-2: weeks 0, 1, 2, 3, 5, 6, 7, 8).
+
+```{r figure-8}
+ev_ctrl <- et(amt = 880, time = c(0, 7, 14, 21, 35, 42, 49, 56), cmt = "depot") |>
+  et(c(0, 105))
+
+v1_ctrl <- tail(rxode2::rxSolve(ui_m1, ev_ctrl, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1)
+v3_ctrl <- tail(rxode2::rxSolve(ui_m3, ev_ctrl, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1)
+
+# Panel A: dose spacing
+spacing_defs <- list(
+  "2-week" = c(0, 2, 4, 6, 8) * 7,
+  "3-week" = c(0, 3, 6, 9) * 7,
+  "4-week" = c(0, 4, 8) * 7
+)
+
+fig8a <- lapply(names(spacing_defs), function(lbl) {
+  ev <- et(amt = 880, time = spacing_defs[[lbl]], cmt = "depot") |> et(c(0, 105))
+  tibble::tibble(
+    panel = "A: Dose spacing",
+    scenario = lbl,
+    m1_sim = tail(rxode2::rxSolve(ui_m1, ev, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1) - v1_ctrl,
+    m3_sim = tail(rxode2::rxSolve(ui_m3, ev, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1) - v3_ctrl
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Panel B: regulatory blockade (% reduction in lambda_reg)
+lam1 <- exp(ui_m1$theta[["llambda_reg"]])
+lam3 <- exp(ui_m3$theta[["llambda_reg"]])
+fig8b <- lapply(c(0.4, 0.7, 0.9), function(frac) {
+  m1_b <- ui_m1 |> rxode2::ini(llambda_reg = log(lam1 * (1 - frac)))
+  m3_b <- ui_m3 |> rxode2::ini(llambda_reg = log(lam3 * (1 - frac)))
+  tibble::tibble(
+    panel = "B: Regulation blockade",
+    scenario = sprintf("%d%% blockade", round(frac * 100)),
+    m1_sim = tail(rxode2::rxSolve(m1_b, ev_ctrl, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1) - v1_ctrl,
+    m3_sim = tail(rxode2::rxSolve(m3_b, ev_ctrl, rtol = 1e-10, atol = 1e-12)$d_viral_load, 1) - v3_ctrl
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Published S1 Data Fig8 values for the corresponding MAP draws (row 1381 M1, row 1970 M3)
+pub_fig8 <- tibble::tribble(
+  ~scenario, ~m1_pub, ~m3_pub,
+  "2-week", -0.2315, -1.4087,
+  "3-week", -0.3861, -3.4979,
+  "4-week", -0.3844, -3.3881,
+  "40% blockade", -0.4495, -1.8499,
+  "70% blockade", -1.0172, -5.3689,
+  "90% blockade", -1.6765, -12.6095
+)
+
+fig8_cmp <- dplyr::bind_rows(fig8a, fig8b) |>
+  dplyr::left_join(pub_fig8, by = "scenario")
+
+stopifnot(
+  max(abs(fig8_cmp$m1_sim - fig8_cmp$m1_pub)) < 0.01,
+  max(abs(fig8_cmp$m3_sim - fig8_cmp$m3_pub)) < 0.02
+)
+
+fig8_cmp |>
+  dplyr::rename(
+    "Exploration" = panel,
+    "Regimen" = scenario,
+    "Model #1 sim (log10 V)" = m1_sim,
+    "Model #1 pub (S1 Data)" = m1_pub,
+    "Model #3 sim (log10 V)" = m3_sim,
+    "Model #3 pub (S1 Data)" = m3_pub
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Week-15 log10 viral load change relative to control regimen (Replicates Figure 8 of Cody 2021)."
+  )
+```
+
+```{r figure-8-plot}
+fig8_plot <- fig8_cmp |>
+  dplyr::select(panel, scenario, m1_sim, m3_sim) |>
+  tidyr::pivot_longer(cols = c(m1_sim, m3_sim), names_to = "model", values_to = "delta_logv") |>
+  dplyr::mutate(
+    model = ifelse(model == "m1_sim", "Model #1 (Escape)", "Model #3 (Tolerance)"),
+    scenario = factor(scenario, levels = c("2-week", "3-week", "4-week", "40% blockade", "70% blockade", "90% blockade"))
+  )
+
+ggplot(fig8_plot, aes(scenario, delta_logv, fill = model)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  facet_wrap(~panel, scales = "free") +
+  scale_fill_manual(values = c("Model #1 (Escape)" = "#009999", "Model #3 (Tolerance)" = "#AA00AA")) +
+  labs(
+    x = NULL,
+    y = "Week-15 log10 virus difference vs. control",
+    fill = NULL,
+    title = "Figure 8 -- Predicted viral reduction from wider dose spacing or regulatory blockade",
+    caption = "Replicates Figure 8 of Cody et al. (2021) at the MAP parameter sets for Models #1 and #3."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# Assumptions and deviations
+
+- **Point estimates from Bayesian MCMC archive**: Table 3 of the main article
+  reports fixed constants and uniform prior bounds rather than a summary table
+  of fitted point estimates. The maintainers extracted the minimum negative
+  log-likelihood (MAP) parameter vector from the 4,000-draw posterior archive
+  in S1 Data (`FigS1` paired with `Fig4G-K`: row 1708 for the Full model, row
+  1381 for Model #1, and row 1970 for Model #3). As verified above, these MAP
+  draws reproduce every published best-fit trajectory in Figures 3-8 to within
+  0.001-0.02 log10 units, whereas taking componentwise posterior medians breaks
+  the strong nonlinear parameter correlations and deviates by up to 0.42 log10
+  viral units and 1.49-fold NK expansion.
+- **S1 Fig unit conversions**: As noted in the S1 Fig caption, three fitted
+  parameters are stored in S1 Data on rescaled units relative to Table 3:
+  `C_50` in nM (converted by `x 1000` to pM), `g_E` in `nL/(cell*day)`
+  (converted by `/ 1000` to `uL/(cell*day)`), and `h` in `cells/nL` (converted
+  by `x 1000` to `cells/uL`). All packaged models store parameters on the
+  Table 3 units so that every ODE term is directly dimensionally consistent.
+- **Excluded rejected ablation models**: Table 4 of Cody et al. (2021) also
+  evaluates Model #2 (no immune regulation) and Model #4 (immune regulation
+  only), which failed the authors' qualitative viral-dynamics criteria and were
+  not carried forward to mechanistic PCK or regimen-optimization analyses. Only
+  the Full model and the two minimal models (Model #1 and Model #3) are
+  packaged.
+- **Deterministic structure (no IIV or residual error)**: Cody et al. fitted
+  pooled trajectories across all three animals using a concentrated Gaussian
+  likelihood (Equations 19-20) and did not report numerical residual-error SDs
+  or random-effect variances. The packaged models are therefore deterministic
+  mechanistic QSP models without `eta` terms or residual-error parameters.
+- **Errata check**: The PMC XML record (publication update 2021-08-09,
+  `vor-update-to-uncorrected-proof`) and peer-review history (S1 Appendix and
+  published reviewer responses) were inspected; no post-publication errata or
+  corrigenda were identified in the available source archive as of 2026-12-26.

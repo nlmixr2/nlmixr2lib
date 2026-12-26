@@ -6882,6 +6882,12 @@ navbar:
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "Mycophenolic acid sledai ctrough (Chen 2020)"
         href: articles/Chen_2020_mycophenolic_acid.html
+      - text: "N803 nhp escape qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
+      - text: "N803 nhp qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
+      - text: "N803 nhp tolerance qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
       - text: "NAcetylglutamine rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Nab paclitaxel (Chen 2014)"
@@ -12129,6 +12135,7 @@ articles:
   - articles/Clinckers_2008_MHD_rat
   - articles/Cloesmeijer_2020_clonidine
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
+  - articles/Cody_2021_n803_nhp_qsp
   - articles/CohenWolkowiez_2012_metronidazole
   - articles/CohenWolkowiez_2014_piperacillin_tazobactam
   - articles/Cojutti_2020_darunavir
