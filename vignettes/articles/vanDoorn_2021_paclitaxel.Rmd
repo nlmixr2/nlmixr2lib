@@ -1,0 +1,387 @@
+---
+title: "Paclitaxel (van Doorn 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel (van Doorn 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanDoorn_2021_paclitaxel"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanDoorn_2021_paclitaxel"))$description`
+* Article: <https://doi.org/10.3390/ph14010047> (open access; PMC7827486)
+
+van Doorn et al. asked whether CT-derived body-composition measures (skeletal
+muscle index SMI, visceral adipose tissue VAT, skeletal muscle density SMD)
+predict paclitaxel exposure better than body surface area (BSA). They re-fitted a
+previously published three-compartment paclitaxel model with nonlinear
+elimination and nonlinear distribution (Crombag et al. 2019) to 184 patients with
+esophageal cancer, then swapped BSA for each body-composition measure in the VMEL
+covariate model (Equation 1). None of the body-composition measures improved the
+fit (dOFV +25 to +34 when replacing BSA; -0.1 to +3.4 when added to BSA), so the
+**BSA model is the final model** and is the one packaged here. The SMI, VAT and
+SMD columns of Table 2 are recorded in the model's `covariatesDataExcluded`
+metadata.
+
+# Population
+
+The cohort is 184 adults with esophageal cancer treated at the Erasmus MC Cancer
+Institute (Rotterdam, the Netherlands) between May 2004 and January 2014 (Table 1
+and Methods 4.1): 147 men (80%) and 37 women, median age 64 years (range 40-83),
+median BSA 1.98 m^2 (range 1.42-2.76) and median total bilirubin 7 umol/L
+(IQR 5-9). 132 patients (72%) received 50 mg/m^2 weekly in neoadjuvant
+chemoradiotherapy, 45 (24%) 100 mg/m^2 weekly and 7 (4%) 175 mg/m^2 every
+3 weeks as induction or palliative treatment. Infusions lasted 0.3-1.5 h (median
+0.9 h). A limited sampling strategy gave 550 plasma concentrations (median 3 per
+patient) up to about 5 h after the infusion.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("vanDoorn_2021_paclitaxel")()$population)
+```
+
+# Source trace
+
+Every `ini()` value comes from the 'Covariate model BSA' column of Table 2. The
+structure is defined by the Table 2 footnote and Methods 4.4.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvmax` (VMEL, women at the median covariates) | log(31.6) umol/h | Table 2 |
+| `lkm` (KMEL) | log(0.40) umol/L | Table 2 |
+| `lvc` (V1) | log(24.0) L | Table 2 |
+| `lvp2` (V3) | fixed(log(267)) L | Table 2 (CI 'NA'); Results: fixed to the previously reported value |
+| `lvmtr` (VMTR) | log(179) umol/h | Table 2 |
+| `lkmtr` (KMTR) | log(1.91) umol/L | Table 2 |
+| `lk21` (K21) | log(2.34) 1/h | Table 2 |
+| `lq2` (Q) | log(20.7) L/h | Table 2 |
+| `e_bsa_vmax` | 1.25 | Table 2 'Body composition on VMEL' |
+| `e_age_vmax` | -0.30 | Table 2 'Age on VMEL' |
+| `e_sexm_vmax` | 1.07 | Table 2 'Gender on VMEL' |
+| `e_tbili_vmax` | fixed(-0.17) | Table 2 'Bilirubin on VMEL' (CI 'NA'); Results: fixed |
+| `etalvmax`, `etalvc`, `etalq2` | log(1 + CV^2) with CV 24.3%, 39.1%, 62.0% | Table 2 'Interindividual variability' |
+| `propSd` | 0.225 | Table 2 'sigma prop' |
+| VMEL covariate model | `VMEL = TV * (BSA/1.98)^e_bsa * e_sexm^GENDER * (AGE/64)^e_age * (TBILI/7)^e_tbili` | Equation 1; medians from Table 1 (Methods 4.4: centred on population medians) |
+| Saturable elimination `VMEL * C / (KMEL + C)` | n/a | Methods 4.4 ('nonlinear elimination'); Table 2 footnote (VMEL, KMEL) |
+| Saturable transport central -> first peripheral `VMTR * C / (KMTR + C)`, return `K21 * A2` | n/a | Table 2 footnote (VMTR, KMTR, K21) |
+| Linear exchange with the second peripheral (Q, V3) | n/a | Table 2 footnote (Q, V3) |
+
+# Virtual cohort
+
+The observed data are not public. The cohort below matches the Table 1 dose
+split (132 / 45 / 7 patients at 50 / 100 / 175 mg/m^2) and covariate medians and
+ranges. One dose is simulated per patient, with sampling over 24 h.
+
+```{r cohort}
+set.seed(20210112)
+rxode2::rxSetSeed(20210112)
+
+mw_paclitaxel <- 853.9 # g/mol; doses in mg are converted to umol
+
+rtrunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- exp(log(median) + stats::rnorm(n, 0, sdlog))
+  pmin(pmax(x, lo), hi)
+}
+
+make_cohort <- function(n, dose_mgm2, id_offset) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    regimen = sprintf("%g mg/m^2", dose_mgm2),
+    BSA = rtrunc_lnorm(n, 1.98, 0.12, 1.42, 2.76),
+    AGE = rtrunc_lnorm(n, 64, 0.13, 40, 83),
+    TBILI = rtrunc_lnorm(n, 7, 0.4, 2, 30),
+    SEXF = stats::rbinom(n, 1, 37 / 184),
+    amt = dose_mgm2 * BSA * 1000 / mw_paclitaxel
+  )
+}
+
+subjects <- dplyr::bind_rows(
+  make_cohort(132, 50, 0L),
+  make_cohort(45, 100, 132L),
+  make_cohort(7, 175, 177L)
+)
+stopifnot(!anyDuplicated(subjects$id))
+
+tinf <- 0.9 # h, Table 1 median infusion time
+obs_times <- sort(unique(c(seq(0, 2, 0.1), seq(2.25, 8, 0.25), seq(9, 24, 1))))
+
+events <- dplyr::bind_rows(
+  subjects |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "central", rate = amt / tinf),
+  subjects |>
+    dplyr::select(-amt) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("vanDoorn_2021_paclitaxel")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "BSA", "SEXF", "AGE", "TBILI")
+) |>
+  as.data.frame()
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events,
+  keep = c("regimen")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2: visual predictive check
+
+Figure 2 of the paper is a VPC of the log-transformed paclitaxel concentration
+(umol/L) for the whole cohort, with all three dose levels pooled. The observed
+median and 5th / 95th percentile lines were digitised by the maintainers from the
+published figure (axis calibrated on the tick marks). The observations lie
+between 0.5 and 2.5 h and between 4 and 6 h, so the observed lines are only
+meaningful in those windows.
+
+```{r figure-2}
+observed_fig2 <- tibble::tribble(
+  ~time, ~q05, ~q50, ~q95,
+  0.5, -0.30, 0.27, 0.95,
+  1.5, -0.40, 0.54, 1.20,
+  2.3, -0.40, 0.25, 1.50,
+  3.7, -3.10, -2.50, -1.10
+)
+
+# The pre-dose record (Cc = 0) has no logarithm; drop that time point.
+vpc <- sim[sim$time > 0, ] |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(log(Cc), 0.05),
+    q50 = stats::quantile(log(Cc), 0.50),
+    q95 = stats::quantile(log(Cc), 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc |> dplyr::filter(time <= 22), aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "lightblue", alpha = 0.5) +
+  geom_line(aes(y = q50)) +
+  geom_point(data = observed_fig2, aes(y = q50), shape = 21, size = 2.5) +
+  geom_point(data = observed_fig2, aes(y = q05), shape = 2) +
+  geom_point(data = observed_fig2, aes(y = q95), shape = 6) +
+  labs(
+    x = "Time (h)",
+    y = "log paclitaxel concentration (log umol/L)",
+    caption = paste(
+      "Replicates Figure 2 of van Doorn 2021. Line and band: simulated median",
+      "and 5th-95th percentiles.\nPoints: observed median (circles) and 5th / 95th",
+      "percentiles (triangles) digitised from Figure 2."
+    )
+  )
+```
+
+The simulated median should track the observed median in the two sampling
+windows: at the peak (about 0.5 log units) and in the 4-6 h window (about -2.5
+log units). The peak is compared as the highest median over the first 2.5 h,
+not at a fixed time: the infusions lasted 0.3-1.5 h, so the observed early bins
+mix samples taken during and just after infusions of different lengths, while
+the simulation uses a single 0.9-h infusion.
+
+```{r figure-2-check}
+sim_med <- function(t) vpc$q50[which.min(abs(vpc$time - t))]
+fig2_check <- tibble::tibble(
+  window = c("peak (highest median, 0-2.5 h)", "post-distribution, 5 h"),
+  observed_median = c(max(observed_fig2$q50), -2.55),
+  simulated_median = c(max(vpc$q50[vpc$time <= 2.5]), sim_med(5))
+) |>
+  dplyr::mutate(difference = simulated_median - observed_median)
+knitr::kable(fig2_check, digits = 2,
+             caption = "Median log concentration: digitised Figure 2 vs simulation.")
+
+# A difference of 0.4 log units is a factor of 1.5 in concentration. The
+# median of 184 subjects varies by about 0.05 log units between cohorts, so the
+# bound admits cohort noise and the digitising error. A decimal slip (x10 or
+# /10) in V1, VMEL or KMEL moves at least one window by 0.45 to 5.5 log units.
+# Realised differences with this cohort: +0.23 (peak) and +0.05 (5 h).
+stopifnot(all(abs(fig2_check$difference) < 0.4))
+```
+
+## Figure 3: VMEL against BSA
+
+Figure 3 (first panel) plots individual VMEL against BSA with a linear fit. The
+maintainers digitised the end points of that line: about 28 umol/h at
+BSA 1.41 m^2 and 56 umol/h at 2.74 m^2, or about 40 umol/h at the median
+BSA of 1.98 m^2.
+
+```{r figure-3}
+vmel <- sim |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::select(id, BSA, vmax)
+
+fig3_line <- tibble::tibble(BSA = c(1.41, 2.74), vmax = c(28.2, 56.0))
+
+ggplot(vmel, aes(BSA, vmax)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  geom_line(data = fig3_line, linetype = "dashed", colour = "blue") +
+  labs(
+    x = "BSA (m^2)", y = "Maximal elimination capacity VMEL (umol/h)",
+    caption = paste(
+      "Replicates the BSA panel of Figure 3 of van Doorn 2021 with simulated",
+      "individual VMEL.\nSolid: linear fit to the simulation; dashed: the",
+      "published fit line, digitised."
+    )
+  )
+
+typical_vmel <- 31.6 * 1.07 # Table 2: man at the median covariates
+typical_vmel
+```
+
+The slope of the simulated relationship matches Figure 3, but its level is about
+15-20% lower: the model's typical VMEL for a man at the median covariates is
+`r round(typical_vmel, 1)` umol/h, against about 40 umol/h on the published fit
+line. The figure is described only as a 'data simulation' and its source is not
+stated (individual empirical Bayes estimates from the fit are the likeliest).
+The packaged values are those of Table 2 and were not adjusted; see
+Assumptions and deviations.
+
+# PKNCA validation
+
+The paper reports no NCA results. The block below computes Cmax, AUC and the
+terminal half-life per regimen, to document the exposure the packaged model
+implies.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = tinf) |>
+  dplyr::select(id, time, amt, duration, regimen)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | regimen + id,
+  route = "intravascular", duration = "duration"
+)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(median = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (umol*h/L)" = auclast,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated NCA parameters by regimen (single dose).")
+```
+
+Saturable elimination and distribution make exposure rise more than
+proportionally with dose. The check below guards that mechanism: the median
+AUC per mg/m^2 must be higher at 175 than at 50 mg/m^2.
+
+```{r nonlinearity-check}
+auc_per_dose <- nca_summary |>
+  dplyr::mutate(dose = as.numeric(sub(" mg/m\\^2", "", regimen)), ratio = auclast / dose)
+auc_per_dose |> dplyr::select(regimen, ratio) |> knitr::kable(digits = 4)
+# Realised ratio with this cohort is about 1.9 (a linear model gives 1); the
+# 175 mg/m^2 arm has only 7 subjects, so the bound is set well below it.
+stopifnot(
+  auc_per_dose$ratio[auc_per_dose$dose == 175] /
+    auc_per_dose$ratio[auc_per_dose$dose == 50] > 1.2
+)
+```
+
+# Assumptions and deviations
+
+- **Structure.** The paper does not print the model equations; it reuses the
+  model of Crombag et al. 2019 (Pharm Res 36:33). The packaged structure follows
+  the Table 2 footnote, which defines every parameter: Michaelis-Menten
+  elimination (VMEL, KMEL) from the central compartment, saturable transport to
+  the first peripheral compartment (VMTR, KMTR) with first-order return K21 on
+  the peripheral amount, and linear exchange (Q) with the second peripheral
+  volume V3. This is the same structure as the Joerger et al. 2006 paclitaxel
+  model used in `Salem_2023_paclitaxel`.
+- **Gender coding.** Equation 1 applies `Theta3^GENDER` without stating which
+  sex is 1. The maintainers took GENDER = 1 for male (applied as
+  `1.07^(1 - SEXF)`, so the printed VMEL of 31.6 umol/h is the value for women).
+  Two observations support this: the Joerger 2006 lineage codes male = 1 with a
+  male factor above 1, and in Table 2 the gender factor rises from 1.07 to
+  1.20-1.30 when the sex-dependent BSA is replaced by SMI, VAT or SMD, which is
+  the expected direction only if the factor belongs to men. The effect is small
+  (95% CI 0.96-1.19).
+- **Covariate centring.** Methods 4.4 state that continuous covariates were
+  centred on the population medians; the Table 1 medians (BSA 1.98 m^2,
+  age 64 years, total bilirubin 7 umol/L) are used.
+- **Fixed values.** V3 (267 L) and the bilirubin exponent (-0.17) could not be
+  estimated and were fixed to previously reported values (Results); both are
+  encoded with `fixed()`.
+- **IIV scale.** Table 2 reports IIV as a percentage without a definition;
+  the variances use `omega^2 = log(1 + CV^2)`.
+- **Units.** Concentrations are in umol/L and amounts in umol, as the paper
+  reports VMEL and VMTR in umol/h. Doses in mg are divided by the paclitaxel
+  molecular weight, 853.9 g/mol.
+- **Virtual cohort.** BSA, age and bilirubin were drawn log-normally around the
+  Table 1 medians and truncated to the reported ranges; 20% of patients are
+  women. Every infusion lasts the Table 1 median of 0.9 h; the actual range was
+  0.3-1.5 h.
+- **Table 1 dose row.** Table 1 lists the paclitaxel dose as median 70 mg/m^2
+  (range 62-252), which does not match the 50 / 100 / 175 mg/m^2 regimens in
+  the same table and in Methods 4.1. The simulation uses the regimens.
+- **Figure 2 upper tail.** The simulated median matches Figure 2 in both
+  sampling windows, but the simulated 95th percentile at 4-6 h (about -0.4 log
+  umol/L) lies above the observed one (about -1.1). The excess comes from the
+  100 and 175 mg/m^2 arms: with saturable elimination and distribution,
+  doubling the dose from 50 to 100 mg/m^2 raises the simulated median 5-h
+  concentration about fourfold. The doses actually given at the sampled
+  occasions are uncertain (some patients were sampled in later cycles, and the
+  Table 1 dose row is inconsistent with the regimens), and 175 mg/m^2 is often
+  given over 3 h in practice, whereas the simulation gives every infusion over
+  0.9 h. The model was not adjusted.
+- **Figure 3 level.** The simulated VMEL-BSA slope matches Figure 3, but the
+  published fit line lies about 15-20% above the model's typical VMEL at the
+  median covariates. The figure's source is not stated; the Table 2 values are
+  packaged unchanged.
+- **Rejected covariate models.** The SMI, VAT and SMD columns of Table 2 are
+  candidate models that the authors rejected. They are documented in
+  `covariatesDataExcluded` rather than packaged. The SMD column also leaves V3
+  blank.
+- **Errata.** No correction notice is linked to this article in PubMed or
+  Europe PMC as of 2026-12-26.

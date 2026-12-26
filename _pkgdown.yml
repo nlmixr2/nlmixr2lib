@@ -7540,6 +7540,8 @@ navbar:
         href: articles/Sun_2025_paclitaxel.html
       - text: "Paclitaxel (deJonge 2005)"
         href: articles/deJonge_2005_paclitaxel.html
+      - text: "Paclitaxel (vanDoorn 2021)"
+        href: articles/vanDoorn_2021_paclitaxel.html
       - text: "Paclitaxel (vanEijk 2022)"
         href: articles/vanEijk_2022_paclitaxel.html
       - text: "Paclitaxel human pbpk (Fu 2019)"
@@ -15262,6 +15264,7 @@ articles:
   - articles/oncology_sdm_lobo_2002
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
+  - articles/vanDoorn_2021_paclitaxel
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib
