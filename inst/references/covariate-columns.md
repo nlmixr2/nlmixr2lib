@@ -4823,6 +4823,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
+### DOSE_LIPOPOLYSACCHARIDE_MGKG (**canonical for the administered lipopolysaccharide (endotoxin) challenge dose, in mg/kg**)
+- **Description:** The weight-normalised dose of bacterial lipopolysaccharide (LPS, endotoxin) administered to an animal to induce systemic inflammation (e.g., intraperitoneal injection prior to PK sampling), expressed in mg/kg. Time-fixed per animal within an experiment; 0 indicates a saline-injected unchallenged control animal.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 mg/kg (saline control). In `Zheng_2021_midazolam_mouse.R`, the studied levels (0, 2, and 5 mg/kg IP given 20-23 h before midazolam) enter apparent clearance as categorical multiplicative factors (`F_LPS = 1` at 0 mg/kg, `0.991` at 2 mg/kg, and `0.859` at 5 mg/kg; Zheng 2021 Table 3).
+- **Source aliases:**
+  - `LPS` -- Zheng 2021 Table 1, Table 2, and Table 3 ("LPS dose", 0, 2, or 5 mg/kg). Same units, no value transformation.
+- **Example models:** `Zheng_2021_midazolam_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family with the agent spelled out to match `LIPOPOLYSACCHARIDE_CHALLENGE` and `STIM_LIPOPOLYSACCHARIDE_NGML` (`LPS` is the source alias). Distinct from `LIPOPOLYSACCHARIDE_CHALLENGE`, which is a binary indicator for challenged vs. unchallenged animals when only one LPS dose level is studied, and from `STIM_LIPOPOLYSACCHARIDE_NGML`, which is an in-vitro/ex-vivo applied LPS concentration in ng/mL.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
