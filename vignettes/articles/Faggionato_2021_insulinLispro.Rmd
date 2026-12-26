@@ -1,0 +1,480 @@
+---
+title: "Insulin lispro (Faggionato 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin lispro (Faggionato 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Faggionato_2021_insulinLispro"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Faggionato_2021_insulinLispro"))$description`
+* Article: <https://doi.org/10.3390/metabo11040235> (open access)
+
+Faggionato 2021 placed a nonlinear mixed-effects variability model on the
+linear three-compartment subcutaneous-absorption model of Schiavon 2018
+(doi:10.1109/TBME.2017.2784101) and fitted 14 candidate variability models in
+Monolix 2020R1. The packaged model is the selected Model 11: log-normal
+between-subject variability on all six structural parameters, correlated
+random effects on the distribution volume, the monomeric absorption rate and
+the elimination rate, and body mass index as a covariate on the monomeric
+absorption rate.
+
+The structure (Equation 3, Figure 3) is
+
+* `depot` (paper `Isc1`, non-monomeric subcutaneous insulin) receives the dose
+  after a lag `tlag` (paper `tau`) and empties either directly into plasma
+  (`ka`, paper `ka1`) or into the monomeric pool (`ktr`, paper `kd`);
+* `depot2` (paper `Isc2`, monomeric insulin) is absorbed into plasma at
+  `ka_depot2` (paper `ka2`);
+* `central` (paper `Ip`) is eliminated at `kel` (paper `ke`) and observed as
+  `Cc = Ip / VI`, with `VI` estimated per kg of body weight.
+
+Because `kd` and `ka2` are interchangeable, the authors estimated
+`alpha = kd - ka2` (log-normal, so `kd >= ka2`); the model carries it as
+`ktr_excess` and computes `ktr <- ka_depot2 + ktr_excess`.
+
+# Population
+
+116 adults with type 1 diabetes from three single-dose studies at the Profil
+Institute for Metabolic Research, Neuss, Germany (Section 2.1):
+
+| Study | n | Protocol | Dose | Age (y) | Weight (kg) | Height (cm) |
+|-------|---|----------|------|---------|-------------|-------------|
+| 1 | 42 | euglycaemic clamp | 12 U | 42 +/- 11 | 74 +/- 10 | 175 +/- 8 |
+| 2 | 37 | euglycaemic clamp | 0.2 U/kg | 47 +/- 12 | 80 +/- 8 | 180 +/- 5 |
+| 3 | 37 | standardised meal | 0.2 U/kg | 44 +/- 13 | 81 +/- 10 | 180 +/- 8 |
+
+Plasma insulin lispro was measured by radioimmunoassay (BQL 5, 5.5 and
+5.6 uU/mL in Studies 1-3); BQL samples were discarded. Sex distribution was
+not reported.
+
+The same information is available programmatically via
+`readModelDb("Faggionato_2021_insulinLispro")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Faggionato_2021_insulinLispro.R`; they are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` (tau) | log(5.62) min | Table 2, tau_pop |
+| `lvc` (VI) | log(0.135) L/kg | Table 2, VI_pop |
+| `lktr_excess` (alpha) | log(0.0155) 1/min | Table 2, alpha_pop; Section 2.3 |
+| `lka` (ka1) | log(0.000134) 1/min | Table 2, ka1_pop |
+| `lka_depot2` (ka2) | log(0.0128) 1/min | Table 2, ka2_pop |
+| `lkel` (ke) | log(0.113) 1/min | Table 2, ke_pop |
+| `e_bmi_ka_depot2` | -0.0865 per kg/m^2 | Table 2, beta_BMI,ka2; Equation 12 |
+| `etaltlag` | 0.731^2 | Table 2, omega_tau |
+| `etalktr_excess` | 1.02^2 | Table 2, omega_alpha |
+| `etalka` | 1.86^2 | Table 2, omega_ka1 |
+| `etalvc`, `etalka_depot2`, `etalkel` block | omegas 0.319 / 0.322 / 0.303; rho 0.681 / -0.579 / -0.506 | Table 2; Equation 13 |
+| `addSd_Cc_study1..3` | 1.96 / 2.33 / 2.77 uU/mL | Table 2, a1-a3 |
+| `propSd_Cc_study1..3` | 0.0773 / 0.0516 / 0.0559 | Table 2, b1-b3 |
+| `d/dt(depot)`, `d/dt(depot2)`, `d/dt(central)`, `alag(depot)` | -- | Equation 3; Figure 3 |
+| `ktr <- ka_depot2 + ktr_excess` | -- | Section 2.3; Figure 3 |
+| `Cc <- 1000 * central / vc` | -- | Equation 3 (`y = Ip / VI`); U/L to uU/mL |
+| Combined error `sqrt(a^2 + b^2 y^2)` (`combined2`) | -- | Equation 7 |
+| BMI centre 24.6 kg/m^2 | -- | Section 2.2.2 ('mean value of our database'); derived, see Assumptions |
+
+# Typical-value profiles by study
+
+```{r typical}
+mod <- readModelDb("Faggionato_2021_insulinLispro")
+mod_typ <- rxode2::zeroRe(mod)
+
+bmi_ref <- c(74 / 1.75^2, 80 / 1.80^2, 81 / 1.80^2)
+typ_design <- tibble(
+  id = 1:3,
+  study = c("Study 1", "Study 2", "Study 3"),
+  WT = c(74, 80, 81),
+  BMI = bmi_ref,
+  STUDY_SCHIAVON2018_CLAMP = c(0, 1, 0),
+  STUDY_SCHIAVON2018_MEAL = c(0, 0, 1),
+  dose = c(12, 0.2 * 80, 0.2 * 81)
+)
+
+t_fine <- seq(0, 3000, by = 1)
+typ_events <- typ_design |>
+  rowwise() |>
+  reframe(
+    id = id, study = study, WT = WT, BMI = BMI,
+    STUDY_SCHIAVON2018_CLAMP = STUDY_SCHIAVON2018_CLAMP,
+    STUDY_SCHIAVON2018_MEAL = STUDY_SCHIAVON2018_MEAL,
+    time = c(0, t_fine),
+    evid = c(1L, rep(0L, length(t_fine))),
+    amt = c(dose, rep(0, length(t_fine))),
+    cmt = "depot"
+  ) |>
+  mutate(cmt = ifelse(evid == 0L, "central", cmt)) |>
+  as.data.frame()
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = typ_events, keep = "study") |>
+  as.data.frame()
+
+ggplot(filter(sim_typ, time <= 480), aes(time, Cc, colour = study)) +
+  geom_line() +
+  labs(
+    x = "Time after injection (min)", y = "Plasma insulin lispro (uU/mL)",
+    colour = NULL,
+    title = "Typical-value plasma insulin lispro by study design",
+    caption = "Compare with the mean profiles (black lines) of Figure 1 of Faggionato 2021."
+  )
+```
+
+Figure 1 of the paper shows the observed mean profiles peaking at roughly
+70, 80 and 100 uU/mL (Studies 1-3) about 50-60 min after injection. The
+typical-value prediction peaks are:
+
+```{r typical-peaks}
+typ_peaks <- sim_typ |>
+  group_by(study) |>
+  summarise(cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop") |>
+  mutate(fig1_mean_peak = c(68, 82, 100))
+typ_peaks |>
+  dplyr::rename(
+    "Study" = study,
+    "Typical Cmax (uU/mL)" = cmax,
+    "Typical tmax (min)" = tmax,
+    "Figure 1 mean-profile peak, digitised (uU/mL)" = fig1_mean_peak
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Units and structure: a wrong unit conversion or a per-kg/total-dose mix-up
+  # moves Cmax by orders of magnitude.
+  all(typ_peaks$cmax > 50 & typ_peaks$cmax < 120),
+  all(typ_peaks$tmax > 40 & typ_peaks$tmax < 80)
+)
+```
+
+Studies 2 and 3 share the same structural parameters and dose per kg, so the
+model predicts nearly identical typical profiles for them; the higher observed
+mean in Study 3 (Figure 1C) is between-subject variability that the fitted
+model attributes to random effects, not to the protocol.
+
+# Closed-form check: AUC
+
+All of the dose reaches plasma (every subcutaneous route ends in `central`),
+so the area under the plasma curve is `AUCinf = 1000 * Dose / (VI * WT * ke)`.
+This compares the ODE solution against its own closed form, so the tolerance
+is numerical.
+
+```{r auc-closed-form}
+auc_check <- sim_typ |>
+  group_by(id, study) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    auc_ode = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  left_join(typ_design, by = c("id", "study")) |>
+  mutate(
+    auc_closed = 1000 * dose / (0.135 * WT * 0.113),
+    pct_diff = 100 * (auc_ode / auc_closed - 1)
+  )
+auc_check |>
+  select(study, auc_ode, auc_closed, pct_diff) |>
+  dplyr::rename(
+    "Study" = study,
+    "AUC, ODE trapezoid (uU*min/mL)" = auc_ode,
+    "AUC, closed form (uU*min/mL)" = auc_closed,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(auc_check$pct_diff) < 0.5))
+```
+
+# Virtual cohort
+
+Observed data are not public. The cohort reproduces the three study designs at
+three times their published size (126 / 111 / 111 subjects), with weight and
+height drawn from normal distributions at each study's printed mean and SD
+(redrawn outside mean +/- 2.5 SD) and BMI computed from them.
+
+```{r cohort}
+set.seed(20210423)
+rxode2::rxSetSeed(20210423)
+
+draw_trunc <- function(n, mu, sd) {
+  x <- rnorm(n, mu, sd)
+  bad <- abs(x - mu) > 2.5 * sd
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mu, sd)
+    bad <- abs(x - mu) > 2.5 * sd
+  }
+  x
+}
+
+study_design <- tibble(
+  study = c("Study 1", "Study 2", "Study 3"),
+  n = c(126L, 111L, 111L),
+  wt_mu = c(74, 80, 81), wt_sd = c(10, 8, 10),
+  ht_mu = c(175, 180, 180), ht_sd = c(8, 5, 8),
+  clamp = c(0, 1, 0), meal = c(0, 0, 1),
+  dose_fixed = c(12, NA, NA), dose_per_kg = c(NA, 0.2, 0.2)
+)
+
+subjects <- study_design |>
+  mutate(id_offset = cumsum(lag(n, default = 0L))) |>
+  rowwise() |>
+  reframe(
+    id = id_offset + seq_len(n),
+    study = study,
+    WT = draw_trunc(n, wt_mu, wt_sd),
+    HT = draw_trunc(n, ht_mu, ht_sd),
+    STUDY_SCHIAVON2018_CLAMP = clamp,
+    STUDY_SCHIAVON2018_MEAL = meal,
+    dose_fixed = dose_fixed, dose_per_kg = dose_per_kg
+  ) |>
+  mutate(
+    BMI = WT / (HT / 100)^2,
+    amt = ifelse(is.na(dose_fixed), dose_per_kg * WT, dose_fixed)
+  )
+stopifnot(!anyDuplicated(subjects$id))
+
+# Observation times: the Figure 6 VPC bin positions plus a dense early grid
+# for NCA, out to 720 min.
+obs_times <- sort(unique(c(
+  seq(0, 120, by = 5), seq(130, 300, by = 10), seq(330, 720, by = 30),
+  15, 50, 80, 285, 400
+)))
+
+events <- bind_rows(
+  subjects |> mutate(time = 0, evid = 1L, cmt = "depot"),
+  subjects |>
+    select(-amt) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, study, WT, BMI,
+         STUDY_SCHIAVON2018_CLAMP, STUDY_SCHIAVON2018_MEAL) |>
+  as.data.frame()
+
+subjects |>
+  group_by(study) |>
+  summarise(
+    n = n(), dose_U = mean(amt), WT = mean(WT), BMI = mean(BMI),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "study") |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate Figure 6 (visual predictive check)
+
+Figure 6 pools all three studies. The black points below are the observed
+10th, 50th and 90th percentiles digitised by the maintainers from Figure 6
+(approximate, +/- 3 uU/mL); the shaded bands are the 10th-90th and the median
+of the simulated observations including residual error.
+
+```{r figure-6}
+fig6_obs <- tibble::tribble(
+  ~time, ~p10, ~p50, ~p90,
+  15,     5,    15,   48,
+  30,    21,    58,  104,
+  50,    43,    82,  122,
+  80,    48,    75,  119,
+  120,   35,    59,   89,
+  150,   20,    38,   57,
+  180,   14,    28,   49,
+  210,    8,    19,   36,
+  240,    6,    15,   28,
+  285,    4,    10,   22,
+  400,    1.5,   6.5, 15
+)
+
+vpc_sim <- sim |>
+  group_by(time) |>
+  summarise(
+    p10 = quantile(sim, 0.10), p50 = quantile(sim, 0.50),
+    p90 = quantile(sim, 0.90), .groups = "drop"
+  )
+
+ggplot(filter(vpc_sim, time <= 600), aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  geom_point(data = fig6_obs, aes(y = p50), shape = 16) +
+  geom_point(data = fig6_obs, aes(y = p10), shape = 1) +
+  geom_point(data = fig6_obs, aes(y = p90), shape = 1) +
+  labs(
+    x = "Time (min)", y = "Plasma insulin lispro (uU/mL)",
+    title = "VPC of the pooled three-study design",
+    caption = paste(
+      "Replicates Figure 6 of Faggionato 2021. Points: digitised observed",
+      "10th / 50th / 90th percentiles. Band and line: simulated 10th-90th and median."
+    )
+  )
+```
+
+```{r figure-6-check}
+vpc_cmp <- fig6_obs |>
+  inner_join(vpc_sim, by = "time", suffix = c("_obs", "_sim"))
+vpc_cmp |>
+  dplyr::rename(
+    "Time (min)" = time,
+    "Obs p10" = p10_obs, "Obs p50" = p50_obs, "Obs p90" = p90_obs,
+    "Sim p10" = p10_sim, "Sim p50" = p50_sim, "Sim p90" = p90_sim
+  ) |>
+  knitr::kable(digits = 1)
+
+peak <- filter(vpc_cmp, time %in% c(50, 80))
+stopifnot(
+  # Around the peak, where BQL censoring does not bias the observed
+  # percentiles, the simulated median and 90th percentile sit near the data.
+  all(abs(peak$p50_sim / peak$p50_obs - 1) < 0.25),
+  all(abs(peak$p90_sim / peak$p90_obs - 1) < 0.25)
+)
+```
+
+The simulated median and 90th percentile follow the observed ones closely from
+30 to 285 min. The simulated percentiles fall below the observed ones where
+concentrations approach the 5-5.6 uU/mL quantification limits: the 10th
+percentile at 15 min and all three percentiles at 400 min. The paper attributes
+the same pattern in its own VPC to the discarded BQL samples, which bias the
+empirical percentiles upwards there (Section 3.3).
+
+# PKNCA by study
+
+The paper reports no NCA table; the per-study NCA below summarises the
+simulated cohort for reference.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, study)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, study) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, study, time, .keep_all = TRUE) |>
+  arrange(id, study, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, study)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | study + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | study + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-check}
+nca_df <- as.data.frame(nca_res)
+auc_ind <- nca_df |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, study, aucinf = PPORRES) |>
+  left_join(
+    sim |>
+      group_by(id) |>
+      summarise(vc = first(vc), kel = first(kel), .groups = "drop"),
+    by = "id"
+  ) |>
+  left_join(select(subjects, id, amt), by = "id") |>
+  mutate(pct_diff = 100 * (aucinf / (1000 * amt / (vc * kel)) - 1))
+stopifnot(
+  # Individual AUCinf against Dose / (V * ke) with each subject's own
+  # parameters; the residual is trapezoid and extrapolation error.
+  abs(median(auc_ind$pct_diff, na.rm = TRUE)) < 3,
+  quantile(abs(auc_ind$pct_diff), 0.9, na.rm = TRUE) < 10
+)
+```
+
+# Individual parameter distributions (Table 3)
+
+Table 3 reports quantiles of the empirical Bayes estimates of the 116
+subjects. The simulated quantiles are drawn from the full population
+distribution, so their medians sit at the typical values of Table 2; the
+Table 3 medians lie within about 15% of them (above them for `tau`, `VI`,
+`alpha` and `ka2`). The comparison is descriptive and carries no assertion.
+
+```{r table-3}
+par_sim <- sim |>
+  group_by(id) |>
+  summarise(
+    tau = first(tlag), VI = first(vc) / first(WT), alpha = first(ktr_excess),
+    ka1 = first(ka), ka2 = first(ka_depot2), ke = first(kel),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-id, names_to = "parameter") |>
+  group_by(parameter) |>
+  summarise(
+    sim_Q1 = quantile(value, 0.25), sim_median = median(value),
+    sim_Q3 = quantile(value, 0.75), .groups = "drop"
+  )
+table3 <- tibble::tribble(
+  ~parameter, ~paper_Q1, ~paper_median, ~paper_Q3,
+  "tau",   4.03,     5.98,     10.5,
+  "VI",    0.121,    0.146,    0.17,
+  "alpha", 0.00968,  0.0192,   0.0334,
+  "ka1",   0.000118, 0.000132, 0.000166,
+  "ka2",   0.0107,   0.0136,   0.0169,
+  "ke",    0.0974,   0.112,    0.13
+)
+left_join(table3, par_sim, by = "parameter") |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 3 Q1" = paper_Q1, "Table 3 median" = paper_median,
+    "Table 3 Q3" = paper_Q3,
+    "Simulated Q1" = sim_Q1, "Simulated median" = sim_median,
+    "Simulated Q3" = sim_Q3
+  ) |>
+  knitr::kable(digits = 5)
+```
+
+The EBE interquartile range of `ka1` is very narrow compared with its
+population SD (omega = 1.86): the data carry little information on that
+minor direct route, so its EBEs collapse onto the typical value.
+
+# Assumptions and deviations
+
+- **BMI centring value.** Equation 12 centres BMI at "the mean value of our
+  database", which the paper does not print. The model uses 24.6 kg/m^2, the
+  subject-weighted mean of the BMI computed from each study's printed mean
+  weight and height (24.2, 24.7 and 25.0 kg/m^2 for 42, 37 and 37 subjects).
+  The mean of individual BMIs exceeds the BMI computed at the mean weight and
+  height (the virtual cohort, with weight and height drawn independently,
+  averages 24.7-24.9 kg/m^2), so the true centre may be a few tenths higher;
+  each 1 kg/m^2 of error shifts the typical `ka_depot2` by 9%.
+- **Per-kg volume.** `VI` is estimated in L/kg (Table 2), so `vc = VI * WT`
+  with the dose in units; this is equivalent to the paper's per-kg input.
+- **Study indicators.** The three studies differ only in their residual-error
+  pairs. `STUDY_SCHIAVON2018_CLAMP = 1` selects Study 2 and
+  `STUDY_SCHIAVON2018_MEAL = 1` selects Study 3; both 0 is Study 1. The meal in
+  Study 3 does not enter the PK model.
+- **Typographical points in the paper.** Equation 3 prints `ka1(t)` in the
+  plasma equation; `ka1` is a constant (Section 2.2.1, Table 2). The sentence
+  after Equation 13 lists the correlations as rho_VI,ka2, rho_ka2,ke and
+  rho_ka2,ke; Equation 13 and Table 2 show the second is rho_VI,ke.
+- **Estimation prior.** The authors added prior information on `VI` during
+  estimation (Section 2.3). The prior influences the estimate only; the
+  packaged model uses the final Table 2 value.
+- **Virtual cohort.** Weight and height are normal at each study's printed
+  mean and SD; age is not a model covariate. Sex was not reported.
+- **Literature check.** No erratum or correction notice for this article was
+  found as of 2026-12-26.

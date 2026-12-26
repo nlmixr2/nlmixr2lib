@@ -5114,6 +5114,8 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin typical rat (Miyazaki 2020)"
         href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "InsulinLispro (Faggionato 2021)"
+        href: articles/Faggionato_2021_insulinLispro.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
@@ -12352,6 +12354,7 @@ articles:
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
+  - articles/Faggionato_2021_insulinLispro
   - articles/Faisal_2019_enalapril
   - articles/Falkenhagen_2023_warfarin_qsp
   - articles/Fan_2024_sirolimus

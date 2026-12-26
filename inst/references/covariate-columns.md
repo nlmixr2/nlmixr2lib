@@ -23153,6 +23153,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Baranda_2024_sar439459_mouse.R` (selects the study-4 baseline intratumoral active TGF-beta, E0 = 61.4 pg/mg protein; Emax and EC50 are shared across studies).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; siblings `STUDY_MC38_2`, `STUDY_MC38_3` and `STUDY_MC38_4`, with study 1 the reference. The source gives the studies numbers only, so the id combines the tumour model and the study number. At most one of the three indicators may be 1 for an animal. Between-study baseline differences are nuisance offsets, so a simulation of a new study uses the study-1 baseline (all three indicators 0) or picks one study explicitly.
 
+### STUDY_SCHIAVON2018_CLAMP (**canonical for the Faggionato 2021 / Schiavon 2018 insulin lispro euglycaemic-clamp study (Study 2) indicator**)
+- **Description:** 1 = subject from Study 2 of the three pooled insulin lispro studies in Faggionato 2021: the euglycaemic-clamp study with a single 0.2 U/kg subcutaneous dose first reported in Schiavon 2018 (doi:10.1109/TBME.2017.2784101), radioimmunoassay BQL 5.5 uU/mL; 0 = any other study of the three. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study 1, the 12 U euglycaemic-clamp study, when `STUDY_SCHIAVON2018_MEAL` is also 0).
+- **Source aliases:**
+  - `Study 2` -- Faggionato 2021 Section 2.1.2 and the Table 2 subscript of `a2` / `b2`.
+- **Example models:** `Faggionato_2021_insulinLispro.R` (selects the Study 2 combined residual-error pair a2 = 2.33 uU/mL, b2 = 0.0516; structural parameters are shared across studies).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; sibling `STUDY_SCHIAVON2018_MEAL`, with Study 1 the reference. The source numbers its studies only, so the id names the first publication of the data and the protocol that distinguishes the two Schiavon 2018 studies. At most one of the two indicators may be 1. The residual-error parameters it selects carry the paper-local stratum level `study2`.
+
+### STUDY_SCHIAVON2018_MEAL (**canonical for the Faggionato 2021 / Schiavon 2018 insulin lispro standardised-meal study (Study 3) indicator**)
+- **Description:** 1 = subject from Study 3 of the three pooled insulin lispro studies in Faggionato 2021: the standardised-meal study with a single 0.2 U/kg subcutaneous dose first reported in Schiavon 2018 (doi:10.1109/TBME.2017.2784101), radioimmunoassay BQL 5.6 uU/mL; 0 = any other study of the three. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study 1, the 12 U euglycaemic-clamp study, when `STUDY_SCHIAVON2018_CLAMP` is also 0).
+- **Source aliases:**
+  - `Study 3` -- Faggionato 2021 Section 2.1.3 and the Table 2 subscript of `a3` / `b3`.
+- **Example models:** `Faggionato_2021_insulinLispro.R` (selects the Study 3 combined residual-error pair a3 = 2.77 uU/mL, b3 = 0.0559; structural parameters are shared across studies).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; sibling `STUDY_SCHIAVON2018_CLAMP`, with Study 1 the reference. At most one of the two indicators may be 1. The residual-error parameters it selects carry the paper-local stratum level `study3`.
+
 ### STUDY_IRIDIUM (**canonical for the IRIDIUM Phase III asthma study indicator**)
 - **Description:** 1 = subject enrolled in IRIDIUM (NCT02571777), the 52-week Phase III study of the indacaterol/glycopyrronium/mometasone furoate (IND/GLY/MF) and indacaterol/mometasone furoate (IND/MF) Breezhaler fixed-dose combinations in inadequately controlled asthma; 0 = subject enrolled in any other study of the pooled analysis (PALLADIUM, NCT02554786, or the E2201 device-bridging study, NCT01555151).
 - **Units:** (binary)
