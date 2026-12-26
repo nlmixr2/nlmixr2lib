@@ -7284,6 +7284,30 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Mim_2026_mefloquine_artesunate_mouse.R` (P. berghei-infected mice; two-compartment oral PK of the parent ester, measured by derivatisation HPLC, driving the second arm of the parasite-production inhibition).
 - **Notes:** Full INN name (lowercase); see the `mefloquine` entry for why both arms are suffixed. The suffix names the parent ester artesunate. Its active metabolite dihydroartemisinin keeps the separate `dihydroart` suffix, so a future model that carries both artesunate and dihydroartemisinin alongside a partner drug composes `central_artesunate` with `central_dihydroart`. The standalone artesunate models (`Guidi_2019_artesunate.R`, `Hendriksen_2013_artesunate.R`, and others) use bare canonical names and must not be retrofitted.
 
+### aflibercept (**canonical aflibercept sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Aflibercept drug-name suffix for comparative models of several intravitreal anti-VEGF agents in which no agent can claim the bare names, covering its vitreous state (`vitreous_aflibercept`), its parameters (`lkel_aflibercept`, `mw_aflibercept`, `kd_aflibercept`, `lcthres_aflibercept`) and outputs (`C_vitreous_aflibercept`, `vegf_supp_aflibercept`).
+- **Source aliases:**
+  - `IVT-AFL` -- Eissing 2021 abbreviation for intravitreal aflibercept.
+- **Example models:** `Eissing_2021_aflibercept_brolucizumab_ranibizumab.R` (one-compartment vitreous elimination, half-life 9.1 days, 2 mg labelled dose; VEGF-suppression threshold read at the 71-day aqueous suppression duration).
+- **Notes:** Full INN name (lowercase). The standalone aflibercept models (`Thai_2011_aflibercept.R`, `Bihorel_2026_aflibercept.R`) use bare canonical names and must not be retrofitted.
+
+### brolucizumab (**canonical brolucizumab sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Brolucizumab drug-name suffix for comparative models of several intravitreal anti-VEGF agents, covering its vitreous state (`vitreous_brolucizumab`), its parameters (`lkel_brolucizumab`, `mw_brolucizumab`, `kd_brolucizumab`) and its derived threshold and outputs (`cthres_brolucizumab`, `C_vitreous_brolucizumab`, `vegf_supp_brolucizumab`).
+- **Source aliases:**
+  - `IVT-BRO` -- Eissing 2021 abbreviation for intravitreal brolucizumab.
+- **Example models:** `Eissing_2021_aflibercept_brolucizumab_ranibizumab.R` (one-compartment vitreous elimination, half-life 5.1 days, 6 mg labelled dose; VEGF-suppression threshold interpolated between the aflibercept and ranibizumab thresholds by VEGF165 KD).
+- **Notes:** Full INN name (lowercase); see the `aflibercept` entry. A standalone brolucizumab model would use bare canonical names.
+
+### ranibizumab (**canonical ranibizumab sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ranibizumab drug-name suffix for comparative models of several intravitreal anti-VEGF agents, covering its vitreous state (`vitreous_ranibizumab`), its parameters (`lkel_ranibizumab`, `mw_ranibizumab`, `kd_ranibizumab`, `lcthres_ranibizumab`) and outputs (`C_vitreous_ranibizumab`, `vegf_supp_ranibizumab`).
+- **Source aliases:**
+  - `IVT-RAN` -- Eissing 2021 abbreviation for intravitreal ranibizumab.
+- **Example models:** `Eissing_2021_aflibercept_brolucizumab_ranibizumab.R` (one-compartment vitreous elimination, half-life 7.2 days, 0.5 mg labelled dose; VEGF-suppression threshold read at the 36-day aqueous suppression duration).
+- **Notes:** Full INN name (lowercase); see the `aflibercept` entry. The standalone ranibizumab models (`Mulyukov_2018_ranibizumab.R`, `Fidler_2020_ranibizumab.R`, `HuttonSmith_2018_ranibizumab.R`) use bare canonical names and must not be retrofitted.
+
 ---
 
 ## In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

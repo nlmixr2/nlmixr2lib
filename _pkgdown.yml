@@ -252,6 +252,8 @@ navbar:
         href: articles/Bihorel_2026_aflibercept.html
       - text: "Aflibercept (Thai 2011)"
         href: articles/Thai_2011_aflibercept.html
+      - text: "Aflibercept brolucizumab ranibizumab (Eissing 2021)"
+        href: articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab.html
       - text: "Agomelatine (Xie 2019)"
         href: articles/Xie_2019_agomelatine.html
       - text: "Ainuovirine (Han 2024)"
@@ -12328,6 +12330,7 @@ articles:
   - articles/Edwards_2016_obeticholicAcid
   - articles/Edwina_2023_fosfomycin
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
+  - articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
