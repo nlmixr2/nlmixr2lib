@@ -646,3 +646,31 @@ test_that("a physiological polynomial and a base-10 sigmoid are read", {
   )
   expect_equal(sig$kind, "saturating")
 })
+
+test_that("a mixture reads the reference out of every value branch", {
+  # Both branches of the mixture carry the same allometric term, so the
+  # reference is 43.5 whichever subpopulation a subject belongs to.
+  mixed <- .crOne(
+    quote({
+      allm_cl <- (FFM / 43.5)^e_ffm_cl
+      cl <- mix(exp(lcl + etalcl) * allm_cl, p_cohort1, exp(lcl_mix2 + etalcl) * allm_cl)
+    }),
+    "FFM",
+    thetas = c(e_ffm_cl = 0.75, p_cohort1 = 0.3, lcl_mix2 = 2)
+  )
+  expect_equal(unique(mixed$reference[mixed$kind == "centred"]), 43.5)
+  expect_false(any(mixed$kind == "unrecognised"))
+
+  # The branches may differ: each is read on its own.
+  split <- .crOne(
+    quote({
+      cl <- mix(exp(lcl + etalcl) * (FFM / 43.5)^e_ffm_cl,
+                p_cohort1,
+                exp(lcl_mix2 + etalcl) * (FFM / 50)^e_ffm_cl2)
+    }),
+    "FFM",
+    thetas = c(e_ffm_cl = 0.75, e_ffm_cl2 = 0.6, p_cohort1 = 0.3, lcl_mix2 = 2)
+  )
+  expect_equal(sort(unique(split$reference[split$kind == "centred"])), c(43.5, 50))
+
+})
