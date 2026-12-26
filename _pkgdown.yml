@@ -4328,6 +4328,8 @@ navbar:
         href: articles/Kielbasa_2020_galcanezumab.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Gamithromycin pkpd serum (Zhou 2020)"
+        href: articles/Zhou_2020_gamithromycin.html
       - text: "Ganciclovir (Acosta 2007)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Caldes 2009)"
@@ -15182,6 +15184,7 @@ articles:
   - articles/Zhou_2018_remimazolam
   - articles/Zhou_2019_acalabrutinib
   - articles/Zhou_2019_vancomycin
+  - articles/Zhou_2020_gamithromycin
   - articles/Zhou_2020_paclitaxel_liposomal
   - articles/Zhou_2021_belimumab
   - articles/Zhou_2021_remimazolam
