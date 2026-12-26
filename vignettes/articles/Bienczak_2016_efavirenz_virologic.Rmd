@@ -1,0 +1,503 @@
+---
+title: "Efavirenz exposure and virological nonsuppression in African children (Bienczak 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efavirenz exposure and virological nonsuppression in African children (Bienczak 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bienczak 2016 related efavirenz exposure to virological nonsuppression (plasma
+HIV-1 RNA > 100 copies/mL) in treatment-naive African children of the CHAPAS-3
+trial, using repeated-measures Cox proportional-hazards regression
+(Andersen-Gill framework). The exposures were predicted from the individual
+empirical Bayes parameters of the companion population PK model, packaged as
+`modellib("Bienczak_2016_efavirenz")`. Four models from the paper are packaged:
+
+* `Bienczak_2016_efavirenz_virologic` -- the Table 3 final multivariate model:
+  steady-state mid-dose concentration C12h on the log2 scale, a sex-by-age
+  interaction (age split at 8 years) and clinical site.
+* `Bienczak_2016_efavirenz_virologic_c12h_cutoff`,
+  `Bienczak_2016_efavirenz_virologic_c24h_cutoff` and
+  `Bienczak_2016_efavirenz_virologic_auc_cutoff` -- the three univariable
+  models of Table 2 that dichotomise C12h, the trough C24h and AUC0-24 at their
+  profile-likelihood thresholds (1.12 mg/L, 0.65 mg/L and 28 mg*h/L).
+
+* Citation: `r rxode2::rxode(readModelDb("Bienczak_2016_efavirenz_virologic"))$reference`
+* Article: <https://doi.org/10.1097/QAI.0000000000001032> (open access)
+
+All four are semiparametric Cox models. The baseline hazard `h0(t)` is left
+unspecified by the method and is not reported, so each model returns the
+relative hazard `hr` against its reference subject and offers no survivor
+function. Multiply `hr` by a user-supplied baseline hazard to obtain a
+subject's hazard.
+
+# Population
+
+CHAPAS-3 enrolled HIV-infected children aged 13 years or younger at four sites
+in Uganda and Zambia; 128 received efavirenz with lamivudine plus abacavir,
+stavudine or zidovudine. The exposure-response analysis used 345 paired PK and
+viral-load samples from week 36 onward in 106 children who were
+treatment-naive at enrolment (Results). Baseline median ages across the four
+suppression groups were 3.5-4.3 years and median weights 12.3-14.5 kg; 58 of
+the 109 treatment-naive children in Table 1 were girls. In total 38 samples
+were nonsuppressed (Table 5). The same information is available
+programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Bienczak_2016_efavirenz_virologic"))$population)
+```
+
+# Source trace
+
+| Model / parameter | Value | Source location |
+|---|---|---|
+| Cox model form, Andersen-Gill, Efron ties; exposure at the current viral load applied to the whole interval | n/a | Methods, 'Statistical Analysis' paragraph 3 |
+| Exposures from the empirical Bayes estimates of the POP-PK model | n/a | Methods, 'Statistical Analysis' paragraph 1 |
+| `e_cmid_interval_haz` (C12h per doubling, final model) | log(0.61) | Table 3, Final Multivariate Model |
+| `age_cut` | 8 years (fixed) | Results, 'Multivariate Analysis'; Table 3 footnote |
+| `e_male_age_lt8_haz` | log(5.31) | Table 3, Final Multivariate Model, Boy <8 yr |
+| `e_female_age_ge8_haz` | log(15.82) | Table 3, Final Multivariate Model, Girl >8 yr |
+| `e_male_age_ge8_haz` | log(12.47) | Table 3, Final Multivariate Model, Boy >8 yr |
+| `e_study_chapas3_site2_haz` / `_site3_` / `_site4_` | log(0.73) / log(1.04) / log(4.96) | Table 3, Final Multivariate Model, Site (reference S1) |
+| `cmid_interval_cut`, `e_cmid_interval_cut_haz` | 1.12 mg/L (fixed), log(6.14) | Results, 'Hazard of Virological Nonsuppression'; Table 2; Table 5 |
+| `ctrough_cut`, `e_ctrough_cut_haz` | 0.65 mg/L (fixed), log(6.57) | Results; Table 2; Table 5 |
+| `auc_cut`, `e_auc_efavirenz_cut_haz` | 28 mg*h/L (fixed), log(5.77) | Results; Table 2; Table 5 |
+
+# Validation
+
+## A. The published hazard ratios are reproduced exactly
+
+The models are algebraic and deterministic, so their output is checked
+against the printed hazard ratios. The helper solves a model at one row per
+covariate combination.
+
+```{r hr-eval}
+erEval <- function(model, covs) {
+  ev <- data.frame(id = seq_len(nrow(covs)), time = 0, amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev,
+                                     returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s$hr
+}
+
+modFinal <- readModelDb("Bienczak_2016_efavirenz_virologic")
+modC12 <- readModelDb("Bienczak_2016_efavirenz_virologic_c12h_cutoff")
+modC24 <- readModelDb("Bienczak_2016_efavirenz_virologic_c24h_cutoff")
+modAuc <- readModelDb("Bienczak_2016_efavirenz_virologic_auc_cutoff")
+
+# Reference: girl < 8 years, site S1, C12h = 1 mg/L. Each later row changes
+# one factor.
+covFinal <- data.frame(
+  CMID_INTERVAL = c(1, 2, 1, 1, 1, 1, 1, 1),
+  SEXF = c(1, 1, 0, 1, 0, 1, 1, 1),
+  AGE = c(5, 5, 5, 9, 9, 5, 5, 5),
+  STUDY_CHAPAS3_SITE2 = c(0, 0, 0, 0, 0, 1, 0, 0),
+  STUDY_CHAPAS3_SITE3 = c(0, 0, 0, 0, 0, 0, 1, 0),
+  STUDY_CHAPAS3_SITE4 = c(0, 0, 0, 0, 0, 0, 0, 1)
+)
+hrFinal <- erEval(modFinal, covFinal)
+
+hrTab <- data.frame(
+  Contrast = c("C12h doubled (2 vs 1 mg/L)", "Boy <8 yr vs girl <8 yr",
+               "Girl >8 yr vs girl <8 yr", "Boy >8 yr vs girl <8 yr",
+               "Site S2 vs S1", "Site S3 vs S1", "Site S4 vs S1"),
+  Packaged = hrFinal[-1] / hrFinal[1],
+  Published = c(0.61, 5.31, 15.82, 12.47, 0.73, 1.04, 4.96)
+)
+
+hrCut <- c(
+  erEval(modC12, data.frame(CMID_INTERVAL = c(1.12, 1.13))),
+  erEval(modC24, data.frame(CTROUGH = c(0.65, 0.66))),
+  erEval(modAuc, data.frame(AUC_EFAVIRENZ = c(28, 28.01)))
+)
+hrTab <- rbind(
+  hrTab,
+  data.frame(
+    Contrast = c("C12h <= 1.12 vs > 1.12 mg/L", "C24h <= 0.65 vs > 0.65 mg/L",
+                 "AUC0-24 <= 28 vs > 28 mg*h/L"),
+    Packaged = hrCut[c(1, 3, 5)] / hrCut[c(2, 4, 6)],
+    Published = c(6.14, 6.57, 5.77)
+  )
+)
+knitr::kable(hrTab, digits = 3,
+             caption = "Hazard ratios from the packaged models versus Bienczak 2016 Tables 2 and 3.")
+
+stopifnot(
+  # Same printed numbers encoded as log(HR), so agreement is exact.
+  max(abs(hrTab$Packaged - hrTab$Published)) < 1e-10,
+  # The reference subject has hr = 1 in every model.
+  abs(hrFinal[1] - 1) < 1e-12,
+  abs(hrCut[2] - 1) < 1e-12, abs(hrCut[4] - 1) < 1e-12, abs(hrCut[6] - 1) < 1e-12
+)
+```
+
+The Conclusions state that "every 2-fold increase in efavirenz concentration"
+reduces the hazard of nonsuppression "by about 40%": the final-model hazard
+ratio 0.61 per doubling is a `r round(100 * (1 - hrTab$Packaged[1]))`%
+reduction.
+
+## B. Relative hazard against C12h by sex and age
+
+The figure shows the final model's relative hazard over the C12h range seen in
+Table 1, for the four sex-by-age cells at site S1, with the 1 mg/L adult
+mid-dose target and the 1.12 mg/L threshold of the univariable cutoff model
+marked. It illustrates the paper's central finding (Results and Table 3); the
+paper itself presents these results as tables, not as a figure.
+
+```{r hr-curve}
+grid <- exp(seq(log(0.3), log(10), length.out = 60))
+cells <- tidyr::expand_grid(
+  CMID_INTERVAL = grid,
+  cell = c("Girl <8 yr", "Boy <8 yr", "Girl >=8 yr", "Boy >=8 yr")
+) |>
+  dplyr::mutate(
+    SEXF = as.numeric(grepl("Girl", cell)),
+    AGE = ifelse(grepl(">=8", cell), 9, 5),
+    STUDY_CHAPAS3_SITE2 = 0, STUDY_CHAPAS3_SITE3 = 0, STUDY_CHAPAS3_SITE4 = 0
+  )
+cells$hr <- erEval(modFinal, as.data.frame(dplyr::select(cells, -cell)))
+
+ggplot(cells, aes(CMID_INTERVAL, hr, colour = cell)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(1, 1.12), linetype = c("dashed", "dotted")) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Steady-state efavirenz C12h (mg/L, log scale)",
+       y = "Hazard of nonsuppression relative to\ngirl <8 yr, site S1, C12h = 1 mg/L",
+       colour = NULL,
+       caption = "Final multivariate model (Bienczak 2016 Table 3). Dashed: 1 mg/L; dotted: 1.12 mg/L.") +
+  theme_bw()
+```
+
+## C. Exposures from the upstream PK model
+
+The exposure-response models consume exposures that the paper predicted from
+the population PK model. A virtual cohort of treatment-naive CHAPAS-3 children
+is simulated through `modellib("Bienczak_2016_efavirenz")` to steady state, the
+exposures are computed with PKNCA, and they are compared with the Table 1
+medians. This checks that the packaged PK model generates exposures on the
+scale the hazard models were fitted on.
+
+```{r cohort}
+set.seed(20161)
+rxode2::rxSetSeed(20161)
+nSub <- 200L
+
+# Metabolizer groups of the 109 treatment-naive children in Table 1
+# (EM 34, IM 45, SM 29, USM 1). Within IM and SM, the split between the two
+# genotypes uses the counts of the PK paper (516GT|983TT 59 vs 516GG|983TC 10;
+# 516TT|983TT 31 vs 516GT|983TC 12).
+geno <- tibble::tribble(
+  ~genotype, ~t516, ~c983, ~n,
+  "516GG|983TT", 0, 0, 34,
+  "516GT|983TT", 1, 0, 45 * 59 / 69,
+  "516GG|983TC", 0, 1, 45 * 10 / 69,
+  "516TT|983TT", 2, 0, 29 * 31 / 43,
+  "516GT|983TC", 1, 1, 29 * 12 / 43,
+  "516GG|983CC", 0, 2, 1
+)
+gi <- sample(seq_len(nrow(geno)), nSub, replace = TRUE, prob = geno$n)
+
+# Current age at a week-60 visit: baseline age log-normal around the Table 1
+# medians (about 4 years) plus 60 weeks; weight tied to age.
+age0 <- pmin(pmax(exp(rnorm(nSub, log(4.1), 0.40)), 1), 12.5)
+age <- age0 + 60 / 52
+wt <- pmin(pmax((6 + 2 * age) * exp(rnorm(nSub, 0, 0.12)), 7.8), 30)
+
+# CHAPAS-3 weight-band dose, as in the Bienczak_2016_efavirenz vignette.
+doseBand <- function(w) {
+  dplyr::case_when(w < 14 ~ 200, w < 20 ~ 300, TRUE ~ 400)
+}
+
+subj <- data.frame(
+  id = seq_len(nSub),
+  genotype = geno$genotype[gi],
+  SNP_CYP2B6_RS3745274_T_COUNT = geno$t516[gi],
+  SNP_CYP2B6_RS28399499_C_COUNT = geno$c983[gi],
+  AGE = age,
+  WT = wt,
+  SEXF = rbinom(nSub, 1, 58 / 109),
+  site = sample(c("S1", "S2", "S3", "S4"), nSub, replace = TRUE,
+                prob = c(101 / 3, 101 / 3, 101 / 3, 5))
+) |>
+  dplyr::mutate(
+    dose = doseBand(WT),
+    doseGroup = paste(dose, "mg"),
+    STUDY_CHAPAS3_SITE2 = as.numeric(site == "S2"),
+    STUDY_CHAPAS3_SITE3 = as.numeric(site == "S3"),
+    STUDY_CHAPAS3_SITE4 = as.numeric(site == "S4")
+  )
+
+nDose <- 30L
+tauStart <- (nDose - 1) * 24
+obsTimes <- tauStart + seq(0, 24, by = 0.5)
+
+dosing <- subj |>
+  dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot",
+                   ii = 24, addl = nDose - 1L)
+obs <- subj |>
+  dplyr::select(id) |>
+  tidyr::crossing(time = obsTimes) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+events <- dplyr::bind_rows(dosing, obs) |>
+  dplyr::left_join(
+    dplyr::select(subj, id, WT, SNP_CYP2B6_RS3745274_T_COUNT,
+                  SNP_CYP2B6_RS28399499_C_COUNT, doseGroup),
+    by = "id"
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(
+  nSub <= 200L,
+  !anyDuplicated(events[events$evid == 0L, c("id", "time")])
+)
+```
+
+```{r simulate-pk}
+modPk <- readModelDb("Bienczak_2016_efavirenz")
+simPk <- as.data.frame(rxode2::rxSolve(modPk, events = events,
+                                       keep = "doseGroup",
+                                       returnType = "data.frame")) |>
+  dplyr::mutate(tad = time - tauStart)
+```
+
+The steady-state interval is the last 24 h after the 30th daily dose. PKNCA
+computes AUC0-24 and Cmax over 0-24 h, the trough C24h as the concentration at
+the end of that interval (`ctrough`), and C12h as `ctrough` of the 0-12 h
+interval. The predicted (`Cc`, no residual error) profile is used, matching
+the paper's use of empirical Bayes predictions.
+
+```{r pknca}
+concDf <- simPk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, doseGroup, time = tad, Cc)
+doseDf <- subj |>
+  dplyr::transmute(id, doseGroup, time = 0, amt = dose)
+
+concObj <- PKNCA::PKNCAconc(concDf, Cc ~ time | doseGroup + id)
+doseObj <- PKNCA::PKNCAdose(doseDf, amt ~ time | doseGroup + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(24, 12),
+  auclast = c(TRUE, FALSE),
+  cmax = c(TRUE, FALSE),
+  ctrough = c(TRUE, TRUE)
+)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj,
+                                         intervals = intervals))
+ncaLong <- as.data.frame(ncaRes$result)
+
+expo <- ncaLong |>
+  dplyr::mutate(param = dplyr::case_when(
+    PPTESTCD == "auclast" ~ "AUC_EFAVIRENZ",
+    PPTESTCD == "cmax" ~ "cmax",
+    PPTESTCD == "ctrough" & end == 24 ~ "CTROUGH",
+    PPTESTCD == "ctrough" & end == 12 ~ "CMID_INTERVAL"
+  )) |>
+  dplyr::filter(!is.na(param)) |>
+  dplyr::select(id, param, PPORRES) |>
+  tidyr::pivot_wider(names_from = param, values_from = PPORRES) |>
+  dplyr::left_join(subj, by = "id")
+stopifnot(nrow(expo) == nSub, !anyNA(expo$CMID_INTERVAL))
+```
+
+Table 1 reports exposures only by virological-response group. The comparison
+below uses the largest group, the 73 children who achieved and maintained
+suppression (67% of the treatment-naive children); the simulated cohort
+includes children of all response groups, whose medians in Table 1 are lower
+(for example AUC0-24 36.8-57.8 mg*h/L across groups).
+
+```{r nca-compare}
+simWide <- data.frame(
+  auclast = median(expo$AUC_EFAVIRENZ),
+  cmax = median(expo$cmax),
+  ctrough = median(expo$CTROUGH)
+)
+refWide <- data.frame(auclast = 57.1, cmax = 4.20, ctrough = 1.54)
+cmp <- ncaComparisonTable(
+  simWide, refWide,
+  units = c(auclast = "mg*h/L", cmax = "mg/L", ctrough = "mg/L")
+)
+cmp <- rbind(
+  cmp,
+  data.frame(
+    `NCA parameter` = "C12h (mg/L)",
+    Reference = 2.25,
+    Simulated = round(median(expo$CMID_INTERVAL), 3),
+    `% diff` = {
+      d <- 100 * (median(expo$CMID_INTERVAL) / 2.25 - 1)
+      paste0(sprintf("%+.1f%%", d), ifelse(abs(d) > 20, "*", ""))
+    },
+    check.names = FALSE
+  )
+)
+knitr::kable(cmp, caption = "Simulated steady-state medians versus Bienczak 2016 Table 1 (suppressed group).")
+```
+
+Cmax agrees closely, while AUC0-24, C12h and the trough C24h are about 20-35%
+above the suppressed-group medians (starred rows). The difference was not
+tuned away. The age, weight and dose-band distribution of the virtual cohort
+is assumed rather than taken from the trial, and so is the genotype split
+within the metabolizer groups, which drives clearance and therefore the
+later-interval exposures (C12h, C24h) more than Cmax. The paper's values are
+steady-state predictions from each child's empirical Bayes estimates, so
+non-adherence in the trial would appear as low individual bioavailability
+estimates, which a random draw from the population distribution does not
+reproduce. Against the whole treatment-naive cohort the gap would be somewhat
+larger, because the suppressed group has the highest Table 1 medians. Section D checks the quantity the cutoff
+models actually depend on, the share of exposures below each threshold.
+
+```{r nca-check}
+ratios <- c(
+  auc = median(expo$AUC_EFAVIRENZ) / 57.1,
+  c12 = median(expo$CMID_INTERVAL) / 2.25,
+  c24 = median(expo$CTROUGH) / 1.54
+)
+stopifnot(
+  # Structural: a dose, unit or clearance error moves the median by far more
+  # than the spread between Table 1 response groups (about 0.65-1.0 of the
+  # suppressed-group value).
+  all(ratios > 0.5 & ratios < 1.5),
+  # Internal consistency of the PKNCA read-outs: C24h < C12h < Cmax.
+  all(expo$CTROUGH < expo$CMID_INTERVAL),
+  all(expo$CMID_INTERVAL < expo$cmax)
+)
+```
+
+## D. Share of exposures below the thresholds
+
+Table 5 counts the paired samples on either side of each threshold: 53 of
+346 below 1.12 mg/L for C12h (15%), 51 of 346 below 0.65 mg/L for C24h (15%)
+and 50 of 346 below 28 mg*h/L for AUC0-24 (14%). The simulated cohort gives
+the following shares. The simulated cohort has no non-adherence, which in the
+trial pulled some exposures lower, so the simulated shares are expected to be
+of the same order rather than equal.
+
+```{r below-threshold}
+below <- data.frame(
+  Exposure = c("C12h <= 1.12 mg/L", "C24h <= 0.65 mg/L", "AUC0-24 <= 28 mg*h/L"),
+  Simulated = 100 * c(mean(expo$CMID_INTERVAL <= 1.12),
+                      mean(expo$CTROUGH <= 0.65),
+                      mean(expo$AUC_EFAVIRENZ <= 28)),
+  Published = 100 * c(53, 51, 50) / 346
+)
+knitr::kable(below, digits = 1,
+             caption = "Percentage of exposures at or below each threshold (Bienczak 2016 Table 5).")
+stopifnot(all(below$Simulated > 3 & below$Simulated < 40))
+```
+
+## E. Relative hazards in the virtual cohort
+
+The four hazard models are applied to the simulated exposures. The relative
+hazards are against each model's own reference subject, so only their
+ordering and spread are comparable across models.
+
+```{r er-cohort}
+expo$hrFinal <- erEval(modFinal, as.data.frame(dplyr::select(
+  expo, CMID_INTERVAL, SEXF, AGE,
+  STUDY_CHAPAS3_SITE2, STUDY_CHAPAS3_SITE3, STUDY_CHAPAS3_SITE4
+)))
+expo$hrC12 <- erEval(modC12, as.data.frame(dplyr::select(expo, CMID_INTERVAL)))
+expo$hrC24 <- erEval(modC24, as.data.frame(dplyr::select(expo, CTROUGH)))
+expo$hrAuc <- erEval(modAuc, as.data.frame(dplyr::select(expo, AUC_EFAVIRENZ)))
+
+ggplot(expo, aes(CMID_INTERVAL, hrFinal, colour = genotype)) +
+  geom_point(alpha = 0.7) +
+  geom_vline(xintercept = 1.12, linetype = "dotted") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Simulated steady-state C12h (mg/L, log scale)",
+       y = "Relative hazard (final model)",
+       colour = "CYP2B6 genotype") +
+  theme_bw()
+
+cohortTab <- expo |>
+  dplyr::mutate(belowC12 = CMID_INTERVAL <= 1.12) |>
+  dplyr::group_by(belowC12) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    medianHrFinal = median(hrFinal),
+    hrC12 = unique(hrC12),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "C12h <= 1.12 mg/L" = belowC12,
+    "Children" = n,
+    "Median hr, final model" = medianHrFinal,
+    "hr, C12h cutoff model" = hrC12
+  )
+knitr::kable(cohortTab, digits = 2)
+
+stopifnot(
+  # The cutoff models take only two values, exactly 1 and the published HR.
+  all(expo$hrC12 %in% c(1, 6.14) | abs(expo$hrC12 - 6.14) < 1e-10),
+  # Within the same sex-age-site cell, lower C12h always means higher hazard.
+  with(expo[expo$SEXF == 1 & expo$AGE < 8 & expo$site == "S1", ],
+       all(diff(hrFinal[order(CMID_INTERVAL)]) <= 1e-12))
+)
+```
+
+# Assumptions and deviations
+
+* **No baseline hazard.** The Cox fits leave `h0(t)` unspecified and the paper
+  does not report a Breslow estimate, so the packaged models return relative
+  hazards only.
+* **C12h centring.** The final model enters `log2(CMID_INTERVAL)`, so the
+  reference subject has C12h = 1 mg/L. The paper does not state a centring
+  value; the choice changes which subject has `hr = 1`, not any hazard ratio.
+* **Age boundary.** Table 3 labels the groups "<8 yr" and ">8 yr". A child
+  aged exactly 8 years is put in the older group. The interaction was
+  selected on continuous age and dichotomised at 8 years for presentation;
+  the dichotomised hazard ratios are the ones the paper prints and are
+  encoded.
+* **Thresholds held fixed.** The age split and the three exposure thresholds
+  were chosen by profile likelihood and then held while the hazard ratios
+  were estimated, so they are `fixed()`. The 95% CIs of the exposure
+  thresholds from 500 resimulations (C12h 0.47-1.56, C24h 0.25-1.27,
+  AUC0-24 20.47-32.22) are in the label comments.
+* **Boundary direction of the cutoff models.** Table 2 prints each hazard
+  ratio "vs" the above-threshold group, so the at-risk indicator is
+  `exposure <= threshold`.
+* **Site labels.** The four sites are anonymised as S1-S4 in the paper and
+  are not linked to hospital names; the indicators follow the paper's labels.
+* **Within-child correlation.** The Andersen-Gill fit treats repeated
+  intervals as independent given the covariates (no frailty variance is
+  reported), so there is no random effect to encode.
+* **Covariates screened but not retained** (weight-for-age Z-score, MEMS
+  adherence, CYP2B6 metabolizer status) are recorded in
+  `covariatesDataExcluded` of the final model. The marginal adherence effect
+  (P = 0.065) has no printed estimate.
+* **Virtual cohort.** The CHAPAS-3 data are not public. The cohort uses the
+  Table 1 metabolizer proportions with the PK paper's within-group genotype
+  split, an assumed age distribution around the Table 1 medians, weight tied
+  to age, the CHAPAS-3 weight-band dose schedule used in the
+  `Bienczak_2016_efavirenz` vignette, and full adherence. Site S4 holds about
+  5 of 106 children as reported; the other sites are assumed equal in size.
+  The cohort serves only to show the exposure range the hazard models are
+  applied to; its AUC0-24, C12h and C24h medians are 20-35% above the Table 1
+  suppressed-group medians (section C).
+* **Supplement.** The supplemental digital content
+  (<http://links.lww.com/QAI/A819>) shows the profile-likelihood curves used to
+  choose the thresholds. The thresholds and hazard ratios the models need are
+  printed in Tables 2, 3 and 5, so nothing is taken from it.
+* **Errata.** No erratum or correction was found on EuropePMC or Crossref
+  (checked December 2026).
