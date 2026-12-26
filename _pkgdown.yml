@@ -5462,6 +5462,8 @@ navbar:
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
       - text: "Lascufloxacin plasma mouse (Hosoi 2026)"
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
+      - text: "Lasmiditan (Tsai 2021)"
+        href: articles/Tsai_2021_lasmiditan.html
       - text: "Latamoxef (Wang 2022)"
         href: articles/Wang_2022_latamoxef.html
       - text: "Latamoxef r (Wang 2022)"
@@ -14602,6 +14604,7 @@ articles:
   - articles/Troy_2020_arylsulfataseA
   - articles/Trujillo_2025_proinsulin_qsp
   - articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor
+  - articles/Tsai_2021_lasmiditan
   - articles/Tsai_2022_cart_local_delivery
   - articles/Tsai_2023_ceftriaxone
   - articles/Tsai_2024_vancomycin

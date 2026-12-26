@@ -1,0 +1,505 @@
+---
+title: "Lasmiditan (Tsai 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lasmiditan (Tsai 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Tsai_2021_lasmiditan")()$reference`
+* Description: `r readModelDb("Tsai_2021_lasmiditan")()$description`
+* Article (open access): <https://doi.org/10.1007/s40262-020-00966-z>
+
+Lasmiditan is a selective 5-HT1F receptor agonist for the acute treatment of
+migraine. This phase I study (NCT03988088) gave single oral doses to children
+and adolescents with migraine in two weight bands and fitted the adult
+lasmiditan structural model -- two compartments with a chain of absorption
+transit compartments -- to the pediatric data, with body weight included a
+priori on the apparent clearance and volume parameters. The model was then
+used to confirm the 40 kg weight cut-off for tiered dosing.
+
+No correction notice for the article was found as of 2026-12-26.
+
+# Population
+
+Eighteen patients aged 6-17 years (mean 11) with migraine with or without aura
+were dosed at five sites in the US and Japan (Table 1): Cohort 1 (15 to
+<= 40 kg, n = 11) received 100 mg and Cohort 2 (> 40 to <= 55 kg, n = 7)
+received 200 mg. Observed weights were 19.7-54.1 kg; 66.7% were female; 44.4%
+were Asian, 33.3% Black or African American and 22.2% White. Plasma was sampled
+pre-dose and 0.5, 1, 1.5, 2, 3, 4, 8, 12 and 24 h after dosing. One Cohort 2
+patient discontinued 4 h after the dose.
+
+The same information is available programmatically via
+`readModelDb("Tsai_2021_lasmiditan")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | 0.295 1/h | Table 3 |
+| `lcl` (CL/F at 70 kg) | 107 L/h | Table 3 |
+| `lvc` (V2/F at 70 kg) | 127 L | Table 3 |
+| `lq` (Q/F at 70 kg) | 21.2 L/h | Table 3 |
+| `lvp` (V3/F at 70 kg) | 172 L | Table 3 |
+| `lnn` (Ntr) | 25.3 | Table 3 |
+| `lmtt` (MTT) | 0.436 h | Table 3 |
+| `e_wt_cl` (CL/F and Q/F) | 0.877 | Table 3, footnote b (reference weight 70 kg) |
+| `e_wt_vc` (V2/F and V3/F) | 1.15 | Table 3, footnote c (reference weight 70 kg) |
+| `etalcl` | 22.7 %CV -> 0.05024 | Table 3 IIV column; footnote a: %CV = sqrt(exp(omega) - 1) |
+| `etalvc` | 89.2 %CV -> 0.58456 | Table 3 IIV column |
+| `etalmtt` | 36.3 %CV -> 0.12395 | Table 3 IIV column |
+| IIV on Ka, Q/F, V3/F, Ntr | 0 FIX (omitted) | Table 3 |
+| `propSd` | 0.254 | Table 3 'Proportional error'; additive error 0 FIX |
+| Two-compartment disposition, first-order absorption, transit chain | -- | Results, 'Pharmacokinetic Modeling' |
+| `CL/F = theta (WT/70)^theta_WT`, same form for V2/F | -- | Table 3 footnotes b, c |
+| Same exponents on Q/F and V3/F | -- | Methods ('body weight included a priori on apparent clearance and volume of distribution'); see 'Weight scaling of Q/F and V3/F' below |
+
+# Transit chain: exact integration
+
+With Ntr = 25.3 and MTT = 0.436 h the Savic transit input rate,
+`podo * ktr^(Ntr+1) * t^Ntr * exp(-ktr t) / Gamma(Ntr+1)` with
+`ktr = (Ntr+1)/MTT`, is a pulse only about 0.09 h wide. An adaptive ODE solver
+given a sparse observation grid (the study's 0.5 h spacing) can step straight
+over it and deliver none of the dose. The packaged model therefore integrates
+the chain exactly: the `depot` state holds all unabsorbed drug, the amount still
+in the chain is `podo * (1 - P(Ntr+1, ktr * tad))` (`gammap()`, the regularised
+lower incomplete gamma function), and only the remainder is absorbed at Ka.
+
+The check below solves the Savic density form with a very small maximum step
+and compares it to the packaged model at typical values.
+
+```{r transit-equivalence}
+mod <- rxode2::rxode2(readModelDb("Tsai_2021_lasmiditan"))
+mod_typ <- rxode2::zeroRe(mod)
+p <- with(
+  as.list(setNames(mod$iniDf$est, mod$iniDf$name)),
+  c(
+    ka = exp(lka), cl = exp(lcl), vc = exp(lvc), q = exp(lq), vp = exp(lvp),
+    nn = exp(lnn), mtt = exp(lmtt), e_wt_cl = e_wt_cl, e_wt_vc = e_wt_vc
+  )
+)
+
+savic_density <- rxode2::rxode2({
+  cli <- cl * (WT / 70)^e_wt_cl
+  vci <- vc * (WT / 70)^e_wt_vc
+  qi <- q * (WT / 70)^e_wt_cl
+  vpi <- vp * (WT / 70)^e_wt_vc
+  ktr <- (nn + 1) / mtt
+  tdose <- tad(depot)
+  transit_in <- exp(log(podo(depot) * ktr + 1e-12) - lgamma(nn + 1) +
+    nn * log(ktr * tdose) - ktr * tdose)
+  d/dt(depot) <- transit_in - ka * depot
+  d/dt(central) <- ka * depot - cli / vci * central - qi / vci * central +
+    qi / vpi * peripheral1
+  d/dt(peripheral1) <- qi / vci * central - qi / vpi * peripheral1
+  f(depot) <- 0
+  Cc <- 1000 * central / vci
+})
+
+ev_typ <- data.frame(
+  id = 1, time = c(0, 0.5, 1, 1.5, 2, 3, 4, 8, 12, 24),
+  evid = c(1, rep(0, 9)), amt = c(100, rep(0, 9)), cmt = "depot", WT = 30
+)
+c_pkg <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")$Cc
+c_ref <- rxode2::rxSolve(savic_density, ev_typ, params = p, hmax = 0.001,
+  maxsteps = 1e6, returnType = "data.frame")$Cc
+# The same density solved with the default step size on this sparse grid,
+# to show the failure the exact form avoids.
+c_default <- rxode2::rxSolve(savic_density, ev_typ, params = p,
+  returnType = "data.frame")$Cc
+
+# rxSolve returns the observation rows only (times 0.5-24 h).
+data.frame(
+  time = ev_typ$time[ev_typ$evid == 0], packaged = c_pkg,
+  savic_small_step = c_ref, savic_default_step = c_default
+) |>
+  knitr::kable(digits = 3, caption = "Typical 30 kg patient, 100 mg (ng/mL).")
+
+# Same parameters on both sides: the difference is integration error only.
+stopifnot(max(abs(c_pkg / c_ref - 1)) < 1e-3)
+```
+
+# Virtual cohort
+
+Each of the 18 patients in Table 1 is replicated (Cohort 1: 11 x 18 = 198;
+Cohort 2: 7 x 28 = 196) with their own weight and dose, and sampled at the
+study's nominal times.
+
+```{r cohort}
+tab1 <- data.frame(
+  cohort = c(rep("Cohort 1: 100 mg", 11), rep("Cohort 2: 200 mg", 7)),
+  amt = c(rep(100, 11), rep(200, 7)),
+  WT = c(
+    32.4, 37.2, 25.7, 25.2, 35.2, 36.0, 23.2, 30.2, 19.7, 27.9, 33.2,
+    41.8, 49.1, 41.3, 46.7, 54.1, 50.9, 52.7
+  )
+)
+reps <- ifelse(tab1$amt == 100, 18L, 28L)
+subj <- tab1[rep(seq_len(nrow(tab1)), reps), ]
+subj$id <- seq_len(nrow(subj))
+obs_times <- c(0.5, 1, 1.5, 2, 3, 4, 8, 12, 24)
+
+events <- dplyr::bind_rows(
+  subj |> dplyr::mutate(time = 0, evid = 1L, cmt = "depot"),
+  subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "depot")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+table(subj$cohort)
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20210210)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("cohort"),
+  returnType = "data.frame")
+
+# Undelivered-dose guard: a subject whose Cmax is ~0 lost the dose.
+stopifnot(all(tapply(sim$ipredSim, sim$id, max) > 1))
+```
+
+# Replicate published figures
+
+## Figure 1: mean concentration-time profiles
+
+```{r figure-1}
+sim |>
+  dplyr::group_by(cohort, time) |>
+  dplyr::summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean, colour = cohort)) +
+  geom_errorbar(aes(ymin = mean, ymax = mean + sd), width = 0.4) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time (h)", y = "Lasmiditan plasma concentration (ng/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 1a of Tsai 2021 (arithmetic mean + 1 SD)."
+  )
+```
+
+The published means peak at about 360 ng/mL (100 mg) and 415 ng/mL (200 mg)
+between 1.5 and 2 h, fall to about 105 and 135 ng/mL at 8 h, and are below
+10 ng/mL at 24 h.
+
+## Figure 3: prediction-corrected VPC
+
+Figure 3 is a prediction-corrected VPC of the 18 patients. The simulated
+5th/50th/95th percentiles at 2, 4, 8 and 12 h were digitised by the maintainers
+from the published figure. The packaged model (proportional residual SD 0.254)
+is compared with the alternative reading of Table 3 in which 0.254 is the
+residual variance (SD 0.504); see Assumptions and deviations.
+
+```{r figure-3}
+pred_typ <- rxode2::rxSolve(mod_typ, events, keep = c("cohort"),
+  returnType = "data.frame") |>
+  dplyr::select(id, time, PRED = Cc)
+
+pc_quant <- function(d) {
+  d |>
+    dplyr::left_join(pred_typ, by = c("id", "time")) |>
+    dplyr::group_by(time) |>
+    dplyr::mutate(pcY = sim * median(PRED) / PRED) |>
+    dplyr::summarise(
+      q05 = quantile(pcY, 0.05), q50 = median(pcY), q95 = quantile(pcY, 0.95),
+      .groups = "drop"
+    )
+}
+
+rxode2::rxSetSeed(20210211)
+sim_var <- rxode2::rxSolve(mod, events = events, params = c(propSd = sqrt(0.254)),
+  returnType = "data.frame")
+
+pc <- dplyr::bind_rows(
+  pc_quant(sim) |> dplyr::mutate(source = "Packaged (SD 0.254)"),
+  pc_quant(sim_var) |> dplyr::mutate(source = "Alternative (SD 0.504)")
+)
+fig3_digitised <- data.frame(
+  time = c(2, 4, 8, 12),
+  q05 = c(119, 114, 44, 18), q50 = c(324, 249, 101, 46), q95 = c(615, 455, 218, 111),
+  source = "Published Figure 3 (digitised)"
+)
+
+ggplot(pc, aes(time, q50, colour = source, fill = source)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_pointrange(data = fig3_digitised, aes(ymin = q05, ymax = q95),
+    colour = "black", fill = "black") +
+  labs(
+    x = "Time after dose (h)", y = "Prediction-corrected concentration (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = paste(
+      "Replicates Figure 3 of Tsai 2021. Black: simulated 5th, 50th and 95th",
+      "percentiles digitised from the figure."
+    )
+  ) +
+  theme(legend.position = "bottom")
+
+pc |>
+  dplyr::filter(time %in% fig3_digitised$time) |>
+  dplyr::bind_rows(fig3_digitised) |>
+  dplyr::mutate(log_spread = log(q95 / q05)) |>
+  dplyr::arrange(time, source) |>
+  knitr::kable(digits = 2, caption = paste(
+    "pcVPC percentiles (ng/mL) and the log 95th/5th spread."
+  ))
+
+# The median is set by the structural model, not by the residual reading.
+pc_pkg <- pc |> dplyr::filter(source == "Packaged (SD 0.254)", time %in% c(2, 4, 8, 12))
+stopifnot(all(abs(pc_pkg$q50 / fig3_digitised$q50 - 1) < 0.2))
+```
+
+The simulated median follows the published one at every time digitised
+(within about 10%). The published simulated 5th-95th spread is slightly wider
+than the packaged model's (log spread larger by 0.1-0.3) and far narrower than
+the alternative reading's (smaller by 0.6-1.0).
+
+## Figure 4: weight-tiered pediatric dosing
+
+Figure 4 simulated 1000 pediatric patients per weight band, with weights
+uniform on 15-40 kg (25, 50 or 100 mg) and 40-100 kg (50, 100 or 200 mg). Here
+200 patients per band receive the high dose; the model is linear in dose, so the
+low and mid panels are the high-dose concentrations scaled by 1/4 and 1/2. The
+adult reference profiles in the figure come from the separate adult model and
+are not reproduced.
+
+```{r figure-4}
+set.seed(4)
+n_band <- 200
+fig4_subj <- data.frame(
+  id = seq_len(2 * n_band),
+  WT = c(runif(n_band, 15, 40), runif(n_band, 40, 100)),
+  amt = rep(c(100, 200), each = n_band)
+)
+t_grid <- c(seq(0.25, 4, by = 0.25), 5:24)
+ev4 <- dplyr::bind_rows(
+  fig4_subj |> dplyr::mutate(time = 0, evid = 1L, cmt = "depot"),
+  fig4_subj |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "depot")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20210212)
+sim4 <- rxode2::rxSolve(mod, events = ev4, returnType = "data.frame")
+stopifnot(all(tapply(sim4$ipredSim, sim4$id, max) > 1))
+
+fig4 <- dplyr::bind_rows(lapply(
+  c(`low dose` = 0.25, `mid dose` = 0.5, `high dose` = 1),
+  function(s) dplyr::mutate(sim4, Cc_scaled = ipredSim * s)
+), .id = "panel") |>
+  dplyr::mutate(panel = factor(panel, c("low dose", "mid dose", "high dose"))) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc_scaled, 0.05), q50 = median(Cc_scaled),
+    q95 = quantile(Cc_scaled, 0.95), .groups = "drop"
+  )
+
+ggplot(fig4, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.3) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (h)", y = "Concentration (ng/mL)",
+    caption = "Replicates the pediatric median and 90% PI of Figure 4 of Tsai 2021."
+  )
+
+fig4_peak <- fig4 |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(sim_median_peak = max(q50), sim_q95_peak = max(q95)) |>
+  dplyr::mutate(
+    published_median_peak = c(61, 126, 272),
+    published_q95_peak = c(104, 227, 493)
+  )
+knitr::kable(fig4_peak, digits = 0, caption = paste(
+  "Peak of the pediatric median and 95th percentile (ng/mL); published values",
+  "digitised by the maintainers from Figure 4 (black median line and top of",
+  "the pediatric band)."
+))
+
+# The high-dose panel is the one the low and mid panels scale from. The
+# simulated median peak runs about 10% above the digitised value (301 vs 272
+# ng/mL when written); the bound leaves room for cohort-to-cohort variation.
+hi <- fig4_peak[fig4_peak$panel == "high dose", ]
+stopifnot(abs(hi$sim_median_peak / hi$published_median_peak - 1) < 0.2)
+```
+
+The simulated pediatric median and 95th percentile peaks run about 10% above
+the values digitised from Figure 4. The 90% band above uses individual
+predictions without residual error; the figure caption does not say whether
+residual error was included, and the published band is no wider than this.
+
+# PKNCA validation
+
+```{r pknca}
+# Dose in ug so that CL/F = ug / (ng*h/mL) is in L/h and Vz/F in L.
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt_ug = amt * 1000, cohort)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE, auclast = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE
+)
+gm <- function(x) exp(mean(log(x[is.finite(x) & x > 0])))
+
+# Table 2 reports geometric means (median for tmax), so the simulated
+# per-subject results are summarised the same way.
+nca_summary <- function(sim_df) {
+  conc <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, cohort)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id, cohort) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, cohort, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, cohort, time)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | cohort + id),
+    PKNCA::PKNCAdose(dose_df, amt_ug ~ time | cohort + id),
+    intervals = intervals
+  ))
+  as.data.frame(res$result) |>
+    dplyr::group_by(cohort, PPTESTCD) |>
+    dplyr::summarise(
+      PPORRES = if (PPTESTCD[1] == "tmax") median(PPORRES) else gm(PPORRES),
+      .groups = "drop"
+    )
+}
+sim_summary <- nca_summary(sim)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~cohort, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs, ~vz.obs,
+  "Cohort 1: 100 mg", 362, 2.00, 2020, 2050, 3.7, 48.9, 261,
+  "Cohort 2: 200 mg", 426, 1.55, 2220, 2590, 4.1, 77.1, 456
+)
+nca_units <- c(
+  cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL",
+  half.life = "h", cl.obs = "L/h", vz.obs = "L"
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary, reference = published, by = "cohort",
+  units = nca_units, tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs. published (Table 2) NCA, geometric means (tmax: median).",
+  "* differs from the published value by >20%."
+))
+
+pub_long <- tidyr::pivot_longer(published, -cohort,
+  names_to = "PPTESTCD", values_to = "ref")
+gate <- sim_summary |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "half.life")) |>
+  dplyr::left_join(pub_long, by = c("cohort", "PPTESTCD"))
+# Geometric means over ~200 subjects per cohort: robust centre statistics.
+stopifnot(all(abs(gate$PPORRES / gate$ref - 1) < 0.2))
+```
+
+AUC, CL/F and the terminal half-life reproduce the published geometric means
+in both cohorts. Cmax and tmax depend on which of the 0.5-1 h spaced samples
+fall near the peak of only 11 and 7 real patients, and the Cohort 2
+AUC-infinity, CL/F and Vz/F are from n = 6.
+
+## Weight scaling of Q/F and V3/F
+
+Table 3 prints the weight formulas for CL/F and V2/F only (footnotes b and c),
+while the Methods state that body weight was included 'on apparent clearance
+and volume of distribution' and the Results 'on apparent clearance and volume
+of distribution parameters'. The packaged model applies the CL/F exponent to
+Q/F and the V2/F exponent to V3/F. The alternative reading -- Q/F and V3/F not
+weight-scaled -- is simulated below for the same virtual patients and draws.
+
+```{r weight-scaling}
+mod_unscaled <- mod |>
+  rxode2::model(q <- exp(lq)) |>
+  rxode2::model(vp <- exp(lvp))
+rxode2::rxSetSeed(20210210)
+sim_unscaled <- rxode2::rxSolve(mod_unscaled, events = events,
+  keep = c("cohort"), returnType = "data.frame")
+
+scaling_cmp <- dplyr::bind_rows(
+  sim_summary |> dplyr::mutate(reading = "Q/F, V3/F weight-scaled (packaged)"),
+  nca_summary(sim_unscaled) |> dplyr::mutate(reading = "Q/F, V3/F not scaled")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life", "vz.obs")) |>
+  dplyr::left_join(pub_long, by = c("cohort", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1)) |>
+  dplyr::arrange(PPTESTCD, cohort, reading)
+scaling_cmp |>
+  dplyr::rename(
+    "NCA parameter" = PPTESTCD, "Simulated" = PPORRES, "Published" = ref,
+    "% diff" = pct_diff, "Reading" = reading, "Cohort" = cohort
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Geometric-mean Cmax (ng/mL), terminal half-life (h) and Vz/F (L) under",
+    "the two readings of the weight model."
+  ))
+```
+
+Without weight scaling of the peripheral parameters the simulated terminal
+half-life and Vz/F of the lighter Cohort 1 are far above the published values,
+and Vz/F hardly increases with weight -- whereas the paper reports that CL/F
+and Vz/F roughly doubled with a doubling of body weight. With shared exponents
+both cohorts are reproduced.
+
+# Assumptions and deviations
+
+- **Residual error scale.** Table 3 reports 'Proportional error 0.254' without
+  saying whether this is the NONMEM variance or the SD, while the IIV column
+  is explicitly converted to %CV. The packaged model reads it as the SD
+  (25.4%). The simulated 5th-95th percentile spread of the published
+  prediction-corrected VPC (Figure 3) is close to the SD reading and far
+  narrower than the variance reading (section 'Figure 3'), and the
+  objective-function-mapping 95% CI (0.221-0.295, relative width 0.29) is
+  closer to the width expected for an SD estimated from about 160
+  observations (about 0.22) than for a variance (about 0.44). Users wanting
+  the alternative can set `propSd = sqrt(0.254)`.
+- **Transit chain encoding.** The transit chain is integrated exactly through
+  the regularised incomplete gamma function rather than through the Savic
+  density input rate, to avoid losing the dose on sparse grids (see above).
+  Like the Savic closed form, it follows the most recent dose only; it is not
+  suited to doses spaced closer than the absorption time (about 1 h).
+- **Transit rate convention.** `ktr = (Ntr + 1) / MTT` (the Savic 2007
+  parameterisation) is used. The paper does not state it; with Ntr = 25.3 the
+  alternative `Ntr / MTT` changes the effective transit time by 4% and the
+  typical tmax by less than 0.05 h.
+- **Weight scaling of Q/F and V3/F.** Table 3 prints weight formulas for CL/F
+  and V2/F only. The maintainers apply the CL/F exponent (0.877) to Q/F and the
+  V2/F exponent (1.15) to V3/F, following the Methods wording ('body weight
+  included a priori on apparent clearance and volume of distribution') and
+  because only this reading reproduces the published terminal half-life and
+  Vz/F (section 'Weight scaling of Q/F and V3/F'). Q/F = 21.2 L/h and
+  V3/F = 172 L are therefore 70 kg values.
+- **No bioavailability parameter.** All clearances and volumes are apparent
+  (divided by F); the dose enters the chain in full.
+- **Covariates screened but not retained** (age, sex, race, ethnicity, albumin,
+  bilirubin, total protein, AST, ALT, eGFR) are recorded in
+  `covariatesDataExcluded`; eGFR is listed under the canonical renal-function
+  name `CRCL`.
+- **Virtual cohorts.** The NCA and pcVPC cohorts replicate the 18 Table 1
+  patients; the Figure 4 cohort samples weight uniformly as the paper did. The
+  pcVPC uses nominal sampling times and bins at each nominal time.
+- **Digitised values.** The Figure 3 and Figure 4 reference percentiles were
+  digitised by the maintainers from the published figures (about +/- 5 ng/mL
+  for Figure 3 and +/- 5 ng/mL for Figure 4, plus the drawn line width).
