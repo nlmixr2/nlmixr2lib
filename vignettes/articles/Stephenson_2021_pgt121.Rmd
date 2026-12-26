@@ -1,0 +1,443 @@
+---
+title: "PGT121 (Stephenson 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PGT121 (Stephenson 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Stephenson_2021_pgt121")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Nature Medicine 27:1718-1724 (2021)](https://doi.org/10.1038/s41591-021-01509-0)
+* Open-access full text: [PMC8516645](https://pmc.ncbi.nlm.nih.gov/articles/PMC8516645/)
+
+# Population
+
+The packaged model describes the population pharmacokinetics of PGT121, a
+recombinant fully human IgG1 broadly neutralizing monoclonal antibody targeting
+the HIV-1 Env V3-glycan site, in HIV-uninfected healthy adults from Part 1
+(Group 1) of the phase 1 clinical trial IAVI T001 (NCT02960581), conducted at
+Beth Israel Deaconess Medical Center (Boston, MA, USA).
+
+Twenty HIV-uninfected adults were randomized 4:1 across four subgroups
+(Groups 1A-1D) to receive a single dose of PGT121 (n = 16 active; n = 4 per
+subgroup) or saline placebo (n = 4): 3, 10, or 30 mg/kg as an approximately
+60-minute intravenous (IV) infusion, or 3 mg/kg as a 1-5 minute abdominal
+subcutaneous (SC) injection. Baseline demographics for the 16 active
+HIV-uninfected PGT121 recipients (Table 1 and Supplemental Table 2) were:
+mean age 27.7 years (range 19-48 years), 62.5% female (10/16), mean body weight
+71.3 kg (range 58.4-92.7 kg), mean height 168.1 cm (range 153.7-183.9 cm),
+mean BMI 25.1 kg/m^2 (range 21.4-30.4 kg/m^2), race 68.8% White, 12.5% Asian,
+6.3% Black, 6.3% White/American Indian, and 6.3% Unknown/Other, and 12.5%
+Hispanic or Latino. Serum PGT121 concentrations were quantified through Day 168
+using a standardized binding antibody multiplex assay (LLoQ 0.5 ug/mL in
+HIV-uninfected participants) and showed high concordance with a TZM-bl
+neutralization assay.
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Stephenson_2021_pgt121"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation in
+`inst/modeldb/specificDrugs/Stephenson_2021_pgt121.R` carries an inline
+provenance comment. The table below collects them in one place; all parameter
+estimates come from the Monolix v.2019R1 SAEM fit reported in Supplemental
+Table 7 of Stephenson et al. (2021).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lfdepot` (`F`) | `log(0.366)` (95% CI 0.283-0.449; RSE 11.552%) | Supplemental Table 7 |
+| `lka` (`ka`) | `log(0.371)` 1/day (95% CI 0.303-0.44; RSE 9.415%) | Supplemental Table 7 |
+| `lcl` (`CL`) | `log(0.272)` L/day (95% CI 0.236-0.307; RSE 6.682%) | Supplemental Table 7 |
+| `lvc` (`Vc`) | `log(3.351)` L (95% CI 2.93-3.773; RSE 6.418%) | Supplemental Table 7 |
+| `lq` (`Q`) | `log(1.037)` L/day (95% CI 0.821-1.253; RSE 10.616%) | Supplemental Table 7 |
+| `lvp` (`Vp`) | `log(4.526)` L (95% CI 4.126-4.926; RSE 4.507%) | Supplemental Table 7 |
+| `e_wt_vp` (`beta_Vp_wt`) | `0.519` (95% CI 0.105-0.933; RSE 40.671%) | Supplemental Table 7; Methods (Sample size and statistical analyses) |
+| `etalcl` (`omega_CL^2`) | `0.227^2` (`omega_CL` = 0.227; RSE 19.300%) | Supplemental Table 7 (SD of random effects) |
+| `etalvc` (`omega_Vc^2`) | `0.221^2` (`omega_Vc` = 0.221; RSE 19.234%) | Supplemental Table 7 (SD of random effects) |
+| `cov(etalcl, etalvc)` | `0.795 * 0.227 * 0.221` (`rho_VcCL` = 0.795; RSE 13.572%) | Supplemental Table 7 (Correlations); Methods |
+| `etalq` (`omega_Q^2`) | `0.302^2` (`omega_Q` = 0.302; RSE 28.238%) | Supplemental Table 7 (SD of random effects) |
+| `etalvp` (`omega_Vp^2`) | `0.064^2` (`omega_Vp` = 0.064; RSE 45.469%) | Supplemental Table 7 (SD of random effects) |
+| `addSd` (`sigma` constant) | `0.245` ug/mL (95% CI 0.188-0.301; RSE 11.752%) | Supplemental Table 7 (Error model parameters) |
+| `propSd` (`sigma` proportional) | `0.086` (95% CI 0.075-0.096; RSE 6.312%) | Supplemental Table 7 (Error model parameters) |
+| `vp <- exp(lvp + e_wt_vp * log10(WT / 70) + etalvp)` | n/a | Methods: median-adjusted log10-transformed weight on `Vp`; 70 kg standard reference (cohort mean 71.3 kg in Supplemental Table 2) |
+| Two-compartment ODEs (`depot`, `central`, `peripheral1`) | n/a | Methods (Sample size and statistical analyses); Supplemental Table 9 |
+| `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Methods: additive plus proportional error in Monolix v.2019R1 |
+
+# Virtual cohort
+
+Individual participant data from IAVI T001 are not publicly available. Below we
+simulate a virtual cohort of 100 HIV-uninfected adults per dose/route arm
+(400 virtual participants total, matching the four Group 1 active subgroups:
+3 mg/kg IV, 10 mg/kg IV, 30 mg/kg IV, and 3 mg/kg SC). Body weights are drawn
+from a truncated normal distribution centered at the Group 1 active mean of
+71.3 kg and bounded to the observed range of 58.4-92.7 kg (Supplemental
+Table 2). Each IV dose is administered as a 60-minute (1/24 day) infusion into
+`central`; each SC dose is administered into `depot`.
+
+```{r cohort}
+set.seed(2021121)
+
+n_per_arm <- 100L
+
+# Sampling schedule covering pre-dose, end of 1 h infusion, intensive Day 0-1
+# draws, SC Tmax window, and follow-up through Day 168 (per protocol schedule)
+obs_times <- sort(unique(c(
+  0, 1 / 24, 1.5 / 24, 4 / 24, 6 / 24, 9 / 24, 12 / 24,
+  1, 2, 3, 4, 5, 7, 10, 14, 21, 28, 42, 56, 70, 84, 112, 140, 168
+)))
+
+sample_weights <- function(n) {
+  w <- rnorm(n, mean = 71.3, sd = 9.0)
+  pmin(pmax(w, 58.4), 92.7)
+}
+
+make_cohort <- function(n, dose_mg_kg, route, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  wt  <- sample_weights(n)
+  amt <- dose_mg_kg * wt
+
+  dose_rows <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt,
+    evid      = 1L,
+    cmt       = if (route == "IV") "central" else "depot",
+    dur       = if (route == "IV") 1 / 24 else 0,
+    WT        = wt,
+    treatment = label
+  )
+
+  obs_rows <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt, treatment = label),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central",
+      dur  = 0
+    )
+
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+arm_levels <- c(
+  "3 mg/kg IV",
+  "10 mg/kg IV",
+  "30 mg/kg IV",
+  "3 mg/kg SC"
+)
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm,  3, "IV", "3 mg/kg IV",  id_offset =   0L),
+  make_cohort(n_per_arm, 10, "IV", "10 mg/kg IV", id_offset = 100L),
+  make_cohort(n_per_arm, 30, "IV", "30 mg/kg IV", id_offset = 200L),
+  make_cohort(n_per_arm,  3, "SC", "3 mg/kg SC",  id_offset = 300L)
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels))
+
+# Confirm disjoint subject IDs across arms (no silent ID collisions)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve both the stochastic population model (carrying between-subject
+variability from `ini()`) and a typical-value (`zeroRe()`) reference run for a
+71.3 kg adult to compute exact two-compartment macro-rate half-lives.
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels))
+
+# Numeric-integrator non-negativity guard (allow solver atol undershoot only)
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Exact analytic two-compartment distribution and elimination half-lives at
+# typical parameters and cohort mean weight (71.3 kg)
+theta <- ui$theta
+cl_typ <- exp(theta[["lcl"]])
+vc_typ <- exp(theta[["lvc"]])
+q_typ  <- exp(theta[["lq"]])
+vp_typ <- exp(theta[["lvp"]] + theta[["e_wt_vp"]] * log10(71.3 / 70))
+
+kel_typ <- cl_typ / vc_typ
+k12_typ <- q_typ  / vc_typ
+k21_typ <- q_typ  / vp_typ
+ksum    <- kel_typ + k12_typ + k21_typ
+disc    <- sqrt(ksum^2 - 4 * kel_typ * k21_typ)
+alpha_r <- (ksum + disc) / 2
+beta_r  <- (ksum - disc) / 2
+
+hl_dist_typ <- log(2) / alpha_r
+hl_elim_typ <- log(2) / beta_r
+```
+
+At typical population parameters (WT = 71.3 kg), the model yields a
+distribution half-life of `r sprintf("%.2f", hl_dist_typ)` days and an
+elimination half-life of `r sprintf("%.2f", hl_elim_typ)` days, closely
+matching the Supplemental Table 8 HIV-uninfected medians of 1.1 days
+(min-max 0.8-1.5 days) and 22.0 days (min-max 15.5-28.8 days).
+
+# Replicate published figures
+
+Figure 2a of Stephenson et al. (2021) displays serum PGT121 concentration-time
+profiles over 0-168 days in HIV-uninfected participants across the four
+dose/route groups (3, 10, and 30 mg/kg IV and 3 mg/kg SC), with a lower limit
+of quantification of 0.5 ug/mL.
+
+```{r figure-2a}
+# Replicates Figure 2a of Stephenson et al. (2021): serum PGT121 PK profiles
+# in HIV-uninfected adults by dose and route.
+vpc_df <- subset(sim, time > 0 & !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0.5)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+arm_cols <- c(
+  "3 mg/kg IV"  = "#2166AC",
+  "10 mg/kg IV" = "#D6604D",
+  "30 mg/kg IV" = "#1B9E77",
+  "3 mg/kg SC"  = "#E66101"
+)
+
+ggplot(vpc_df, aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey40") +
+  scale_color_manual(values = arm_cols, name = "Dose / route") +
+  scale_fill_manual(values = arm_cols, name = "Dose / route") +
+  scale_y_log10(
+    breaks = c(0.5, 1, 10, 50, 100, 1000),
+    labels = c("0.5", "1", "10", "50", "100", "1,000")
+  ) +
+  scale_x_continuous(breaks = seq(0, 150, by = 50), limits = c(0, 175)) +
+  coord_cartesian(ylim = c(0.45, 1500)) +
+  labs(
+    x = "Time (days)",
+    y = "PGT121 serum concentration (ug/mL)",
+    title = "Figure 2a -- Simulated PGT121 PK in HIV-uninfected adults",
+    subtitle = "Median and 90% prediction interval (N = 100 virtual subjects per arm); dashed line = 0.5 ug/mL LLoQ",
+    caption = "Replicates Figure 2a of Stephenson et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Non-compartmental parameters (`Cmax`, `AUC0-inf (obs)`, `t1/2`, `CL/F`, and
+`Vz/F`) are computed per virtual subject using `PKNCA`, grouped by `treatment`
+so each dose/route arm can be compared directly against Supplemental Table 9
+of Stephenson et al. (2021).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 pre-dose record exists for every (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vz.obs     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Supplemental Table 9 of Stephenson et al. (2021) reports mean (SD) `Cmax`,
+`AUC`, distribution half-life, elimination half-life, `CL/F`, and `Vz/F` by
+dose cohort (n = 4 active participants per HIV-uninfected subgroup). Below we
+compare our simulated per-arm PKNCA medians against the published cohort means
+in a single side-by-side table.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,    ~cmax, ~aucinf.obs, ~half.life, ~cl.obs, ~vz.obs,
+  "3 mg/kg IV",     52,         642,       19.7,    0.34,    9.36,
+  "10 mg/kg IV",   254,        2899,       22.8,    0.24,    7.84,
+  "30 mg/kg IV",   759,        9003,       23.9,    0.24,    8.20,
+  "3 mg/kg SC",     10,         326,       22.3,    0.73,   23.06
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "treatment",
+  units     = c(
+    cmax       = "ug/mL",
+    aucinf.obs = "ug*day/mL",
+    half.life  = "day",
+    cl.obs     = "L/day",
+    vz.obs     = "L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA median, N = 100/arm) vs. published (Supplemental Table 9",
+    "mean, n = 4/arm) PK parameters for HIV-uninfected adults.",
+    "* indicates >20% difference from published mean."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pooled-halflife}
+hl_all <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life", !is.na(PPORRES))
+
+hl_summary <- tibble::tibble(
+  Metric = c("Distribution half-life (typical)", "Elimination half-life (pooled cohort)"),
+  Published_Supp_Table_8 = c("1.1 days (range 0.8-1.5)", "22.0 days (range 15.5-28.8)"),
+  Simulated = c(
+    sprintf("%.2f days (analytic typical)", hl_dist_typ),
+    sprintf(
+      "%.1f days (5th-95th pct %.1f-%.1f)",
+      stats::median(hl_all$PPORRES),
+      stats::quantile(hl_all$PPORRES, 0.05),
+      stats::quantile(hl_all$PPORRES, 0.95)
+    )
+  )
+)
+
+hl_summary |>
+  dplyr::rename(
+    "Half-life metric" = Metric,
+    "Published (Supplemental Table 8)" = Published_Supp_Table_8,
+    "Simulated" = Simulated
+  ) |>
+  knitr::kable(caption = "Pooled HIV-uninfected half-life comparison against Supplemental Table 8.")
+
+# Cohort-robust sanity assertions (well outside cross-thread Monte Carlo noise)
+sim_med_hl <- stats::median(hl_all$PPORRES)
+stopifnot(sim_med_hl > 18 && sim_med_hl < 26)
+stopifnot(abs(hl_elim_typ - 22.0) / 22.0 < 0.05)
+stopifnot(abs(hl_dist_typ - 1.1) / 1.1 < 0.15)
+```
+
+Across all four HIV-uninfected regimens, the pooled elimination half-life
+(`r sprintf("%.1f", sim_med_hl)` days simulated vs. 22.0 days in Supplemental
+Table 8), typical distribution half-life (`r sprintf("%.2f", hl_dist_typ)` days
+vs. 1.1 days), and subcutaneous `Cmax`, `AUC0-inf`, `CL/F`, and `Vz/F` match
+the published values closely. In the 3 mg/kg IV subgroup (which had only n = 4
+trial participants), the observed subgroup mean clearance (0.34 +/- 0.08 L/day)
+happened to be 25% higher than the population estimate (0.272 L/day), while the
+10 and 30 mg/kg IV subgroups (n = 4 each) had slightly lower mean clearances
+(0.24 L/day); consequently, the 3 mg/kg IV arm can show a >20% (`*`)
+difference in `Cmax`, `AUC0-inf`, or `CL/F` relative to the small-sample
+subgroup mean, which is expected small-sample variability around the shared
+linear population model rather than a structural discrepancy.
+
+# Assumptions and deviations
+
+- **Reference body weight for `Vp` centering**: Methods state that
+  median-adjusted, log10-transformed body weight was included on `Vp`, but
+  Supplemental Table 2 reports only the Group 1 active mean body weight
+  (71.3 kg, range 58.4-92.7 kg) and not the cohort median. The model centers
+  body weight at the standard 70 kg adult reference weight
+  (`vp <- exp(lvp + e_wt_vp * log10(WT / 70) + etalvp)`). Because 70 kg is
+  within 1.8% of the cohort mean (71.3 kg), the centering difference changes
+  `Vp` by only 0.4% (`exp(0.519 * log10(71.3 / 70)) = 1.004`).
+- **Combined residual error structure**: Methods specify "an additive plus
+  proportional error model" fit in Monolix v.2019R1, and Supplemental Table 7
+  tabulates `sigma (constant) = 0.245` ug/mL and `sigma (proportional) = 0.086`
+  without distinguishing Monolix `combined1` from `combined2`. The packaged
+  model uses Monolix's default `combined1` formulation
+  (`Cc ~ add(addSd) + prop(propSd) + combined1()`).
+- **Other models mentioned in Stephenson et al. (2021) not extractable**:
+  Methods describe a separate two-compartment Monolix popPK fit to
+  HIV-infected participants (Groups 2 and 3, n = 25 active) and Supplemental
+  Methods / Extended Data Fig. 8 describe a participant-specific HIV-1 viral
+  kinetic ODE model, but neither the HIV-infected popPK parameter table nor the
+  fitted viral kinetic parameters (`rho`, `p`, `alpha_s`, `alpha_r`, `tau`,
+  `omega`, `a*L0`) were published in the article or its supplementary files.
+  Only the HIV-uninfected popPK model (Supplemental Table 7) can be
+  reconstructed from published sources.
+- **Virtual cohort and route approximation**: Individual participant weights
+  were not published, so virtual weights were sampled from a truncated normal
+  distribution matching Supplemental Table 2 (mean 71.3 kg, range
+  58.4-92.7 kg). IV administrations were simulated as 60-minute (1/24 day)
+  infusions per protocol; 1-5 minute SC injections were simulated as bolus
+  inputs into `depot`.
+- **Errata check**: No correction or erratum notice was present in the PMC
+  full-text XML or publisher supplementary files as of 2026-12-26. The
+  published Methods text contains a copy-editing typo ("confidence interval
+  (Cl)" instead of "clearance (CL)" in the `Cl`-`Vc` correlation sentence),
+  confirmed as "Cl and Vc" in the accompanying Nature Portfolio Reporting
+  Summary.
