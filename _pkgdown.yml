@@ -10230,10 +10230,16 @@ navbar:
         href: articles/Su_2024_tigecycline.html
       - text: "Tigecycline (Yang 2021)"
         href: articles/Yang_2021_tigecycline.html
+      - text: "Tigecycline childpugh (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
+      - text: "Tigecycline egfr bilirubin (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
       - text: "Tigecycline invitro (Park 2026)"
         href: articles/Park_2026_tigecycline.html
       - text: "Tigecycline invitro media (Park 2026)"
         href: articles/Park_2026_tigecycline.html
+      - text: "Tigecycline meld (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
       - text: "Tildipirosin (Lei 2018)"
         href: articles/Lei_2018_tildipirosin.html
       - text: "Tilmicosin (Chen 2023)"
@@ -11625,6 +11631,7 @@ articles:
   - articles/Alvarez_2021_lopinavir
   - articles/Alvarez_2022_hydroxychloroquine
   - articles/Amajor_2026_cefepime
+  - articles/Amann_2022_tigecycline
   - articles/Ambery_2015_batefenterol
   - articles/Amice_2021_nicotine_pbpk
   - articles/An_2012_mitoxantrone_pbpk

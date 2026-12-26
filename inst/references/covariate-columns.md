@@ -3848,6 +3848,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (baseline score; additive linear term on the change from baseline in the same score).
 - **Notes:** Raw total, not a percent of maximum. Baseline-only in the founding model; following the `SCORE_MGADL` / `SCORE_EASI` convention the canonical carries no `BL` marker. The paired change-from-baseline OUTPUT is the `qmftcfb` compartment in `compartment-names.md`.
 
+### SCORE_MELD (**canonical for Model for End-Stage Liver Disease (MELD) score**)
+- **Description:** Model for End-Stage Liver Disease (MELD) score, a composite severity index of liver and renal dysfunction derived from total serum bilirubin, international normalized ratio (INR), and serum creatinine (original UNOS MELD formula: `3.78 * ln(bilirubin [mg/dL]) + 11.2 * ln(INR) + 9.57 * ln(creatinine [mg/dL]) + 6.43`; integer score typically 6-40, higher values = worse hepatic/renal function and higher short-term mortality risk).
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous; covariate effects typically normalised to a cohort median (e.g., Amann 2022 centres on MELD = 18 via `(SCORE_MELD / 18)^e_score_meld_cl`).
+- **Source aliases:**
+  - `MELD` -- used in `Amann_2022_tigecycline_meld.R` (cohort median 18, range 9-37; power effect on tigecycline clearance with exponent `-0.453`).
+  - `MELD-score` -- hyphenated form printed in Amann 2022 Table S2 and Eq. 3.
+- **Example models:** `Amann_2022_tigecycline_meld.R` (founding example; power effect `(SCORE_MELD / 18)^e_score_meld_cl` with `e_score_meld_cl = -0.453` on tigecycline clearance in critically ill liver-impaired ICU adults).
+- **Notes:** Member of the `SCORE_<INSTRUMENT>` family (`SCORE_MMSE`, `SCORE_EASI`, `SCORE_MGADL`, `SCORE_GCS`, `SCORE_NIHSS`, ...). Stores the original UNOS MELD score; if a future paper uses the sodium-adjusted MELD-Na score, record the variant in `covariateData[[SCORE_MELD]]$notes` or propose a sibling canonical if both enter one model. Baseline-versus-time-varying status is documented per model in `covariateData[[SCORE_MELD]]$notes`.
+
 ## Critical-illness severity
 
 ### DIS_CRITILL (**canonical for binary critical-illness / ICU-admission indicator**)
