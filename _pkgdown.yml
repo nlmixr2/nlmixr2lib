@@ -8120,6 +8120,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "PolatuzumabVedotin wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "Polyarginine (Holt 2022)"
+        href: articles/Holt_2022_bacterial_prodrug.html
       - text: "Polymyxin AB3070294 (Cheah 2016)"
         href: articles/Cheah_2016_polymyxin_Abaumannii_dynamics.html
       - text: "Polymyxin ATCC19606 (Cheah 2016)"
@@ -10558,6 +10560,8 @@ navbar:
         href: articles/Lee_2022_triheptanoin.html
       - text: "Trimethoprim (Chen 2025)"
         href: articles/Chen_2025_cotrimoxazole.html
+      - text: "Trimethoprim (Holt 2022)"
+        href: articles/Holt_2022_bacterial_prodrug.html
       - text: "Trimethoprim (Leegwater 2025)"
         href: articles/Leegwater_2025_cotrimoxazole.html
       - text: "Trimethoprim sulfonamides pig (Boulanger 2025)"
@@ -12737,6 +12741,7 @@ articles:
   - articles/Hoglund_2017_piperaquine
   - articles/Hoglund_2018_mefloquine
   - articles/Holford_1992_tacrine
+  - articles/Holt_2022_bacterial_prodrug
   - articles/Holze_2021_lysergide
   - articles/Homkham_2019_efavirenz
   - articles/Honda_2005_carvedilol

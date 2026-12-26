@@ -1,0 +1,369 @@
+---
+title: "Bacterial prodrug success and the Bacterial Advantage Heuristic (Holt 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bacterial prodrug success and the Bacterial Advantage Heuristic (Holt 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This vignette validates two sibling models extracted from a single paper:
+
+* `Holt_2022_polyarginine` -- Escherichia coli DH5-alpha dosed with an
+  OmpT-activated antimicrobial-peptide (AMP) prodrug (a polyarginine R9 AMP
+  locked by a polyglutamate E13 lock through a protease-cleavable linker).
+* `Holt_2022_trimethoprim` -- Escherichia coli UTI89 dosed with the
+  thiomaltose-conjugated trimethoprim prodrug TM-TMP.
+
+Both share the same three-state ordinary differential equation (ODE) structure;
+they differ only in their measured parameter values, the bacterial strain, the
+prodrug, and the working units (per-microlitre for the AMP system,
+per-millilitre for the TM-TMP system).
+
+* Citation: `r rxode2::rxode(readModelDb("Holt_2022_polyarginine"))$reference`
+* Article: [Mol Syst Biol 2022;18(1):e10495](https://doi.org/10.15252/msb.202110495)
+* Authors' MATLAB code: <https://github.com/brandon-holt/bacterial-advantage-heuristic>
+
+```{r load-models}
+amp <- rxode2::rxode2(readModelDb("Holt_2022_polyarginine"))
+tmtmp <- rxode2::rxode2(readModelDb("Holt_2022_trimethoprim"))
+```
+
+# Population
+
+The models are mechanistic and were parameterised from controlled in vitro
+experiments, not from a patient population. Each parameter was measured in an
+isolated subsystem (bacteria alone, enzyme alone, bacteria plus a fluorogenic
+activity probe) rather than fitted to the combined bacteria-plus-prodrug data,
+which lets the model make genuine out-of-sample predictions.
+
+* **AMP system** (`Holt_2022_polyarginine`): E. coli DH5-alpha grown in LB broth
+  (Lennox) at 30 or 37 C. Nine environmental conditions (A1-A3, B1-B3, C1-C3)
+  were produced by varying temperature and broth concentration, which jointly
+  set the growth rate `r` and the effective activation rate `kcat`
+  (Table EV3). The carrying capacity `Bmax = 5e5 CFU/uL` was confirmed across
+  all conditions (Figure EV3).
+* **TM-TMP system** (`Holt_2022_trimethoprim`): E. coli UTI89 (a uropathogenic
+  strain) grown in LB broth or PBS at 37 C. The growth rate was controlled by
+  broth concentration: `r` = 1.7 /h (75% broth, high growth) versus
+  `r` = 0.1 /h (0% broth / PBS, low growth).
+
+The full metadata is available programmatically, e.g.
+`readModelDb("Holt_2022_polyarginine")()$population`.
+
+# Model structure and the Bacterial Advantage Heuristic
+
+Three populations evolve over time (Holt 2022, Equations 1.1-1.3): the bacteria
+`B`, the locked prodrug `L`, and the unlocked parent drug `U`.
+
+$$\frac{dB}{dt} = r\,B\left(1 - \frac{B}{B_{max}}\right) - a\,B\,U$$
+$$\frac{dL}{dt} = -\,\frac{k_{cat}\,B\,L}{K_M + L}$$
+$$\frac{dU}{dt} = \frac{k_{cat}\,B\,L}{K_M + L} - b\,B\,U$$
+
+Bacteria grow logistically to the carrying capacity `Bmax` and are killed in
+proportion to the unlocked drug (rate constant `a`). The bacteria act as the
+enzymatic unit that converts locked prodrug to unlocked drug by
+Michaelis-Menten kinetics (`kcat`, `Km`); the unlocked drug both kills bacteria
+and decays (rate constant `b`).
+
+The paper's central quantity is the dimensionless **Bacterial Advantage
+Heuristic**, the ratio of bacterial growth to prodrug activation (Equation 2.1):
+
+$$\mathrm{BAH} = \log_{10}\!\left(\frac{r}{k_{cat}}\right)$$
+
+Above a critical value `BAHcrit` the bacteria outpace activation and *escape*
+treatment (grow to `Bmax`); below it the prodrug *succeeds* (bacteria die). The
+paper reports `BAHcrit` is approximately `-11.37` for the AMP system and
+`-11.3` (range `-11.5` to `-11.1`) for the TM-TMP system, and depends only on
+the ratio `a/b`, not on `r`, `kcat`, `Km` or `Bmax` (Figure EV9).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source; they are
+collected here for review. Values are in the authors' per-microlitre (AMP) or
+per-millilitre (TM-TMP) working units, following the published MATLAB code.
+
+| Parameter | AMP value | TM-TMP value | Source |
+|-----------|-----------|--------------|--------|
+| `r` (growth rate, 1/h) | 0.1 (A1; range 0.1-3) | 1.7 (75% broth; 0.1 at 0%) | Table EV3 / Results |
+| `kcat` (activation, 1/h) | 2.5e11 (A1; range 0.7e10-25e10) | 1e11 | Table EV3 / Table EV4 |
+| `km` / `Km` | 9e12 copies/uL (~15 uM) | 1e16 copies/mL (16 uM) | code (Table EV2: 10 uM; Table EV4: 16 uM) |
+| `bmax` / `Bmax` | 5e5 CFU/uL | 1.5e9 CFU/mL | Table EV2 / code Fig5.m |
+| `a` (death rate const.) | 1e-13 uL/h | 3e-16 mL/h | Table EV2 / Table EV4 |
+| `b` (decay rate const.) | 2e-2 uL/h | 1e-5 mL/h | Table EV2 / Table EV4 |
+| `binit` (inoculum) | 500 CFU/uL | 4000 CFU/mL | code init vector |
+| `L(0)` (dosed prodrug) | 4.8e14 copies/uL (800 uM) | 7.525e15 copies/mL (12.5 uM) | code init vector |
+| Equations 1.1-1.3 | n/a | n/a | Results, "A computational model..." |
+
+**Dimensional note.** The three ODEs mix units (`kcat` in 1/h multiplies a
+bacterial concentration, and `a`/`b` carry volume-per-time units) because the
+authors treat the bacteria as a lumped enzymatic unit and fit effective,
+system-specific rate constants rather than physically separable ones; the same
+lumping underlies the effective `kcat` for TM-TMP, which absorbs both
+transporter uptake and thiol-mediated cleavage. The model is reproduced exactly
+as published and run in the authors' own units, so the simulated trajectories
+match the paper's figures.
+
+```{r dosing-helpers}
+# Dose the locked prodrug into the system at t=0 and observe over a window.
+events <- function(amt, times = seq(0, 24, by = 0.5)) {
+  rxode2::et(amt = amt, cmt = "locked", time = 0) |> rxode2::et(times)
+}
+
+# Solve one (r, kcat) condition of a model; returns the time course.
+solve_condition <- function(mod, amt, r, kcat, times = seq(0, 24, by = 0.5)) {
+  s <- rxode2::rxSolve(
+    mod, events(amt, times = times),
+    params = c(r = r, kcat = kcat),
+    addlKeepsCov = FALSE
+  )
+  as.data.frame(s)[, c("time", "cfu", "bacteria", "locked", "unlocked", "act")]
+}
+
+bah <- function(r, kcat) log10(r / kcat)
+
+amp_bmax <- 5e5
+amp_dose <- 4.8e14 # 800 uM prodrug in copies/uL
+bahcrit_amp <- -11.37 # Holt 2022, Results (Figure 2F-H)
+```
+
+# Figure 4: nine conditions of the AMP prodrug system
+
+The nine conditions span the critical threshold. Conditions with
+`BAH < BAHcrit` are predicted to succeed (bacteria die); those with
+`BAH > BAHcrit` are predicted to let the bacteria escape (grow to `Bmax`).
+
+```{r amp-nine}
+conds <- tibble::tibble(
+  label = c("A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"),
+  r = c(0.1, 0.14, 0.3, 0.5, 0.85, 2.2, 1.4, 1.6, 3),
+  kcat = c(25, 13.6, 22, 15, 13.6, 1, 5.2, 4, 6) * 1e10
+) |>
+  mutate(BAH = bah(r, kcat))
+
+amp_tc <- conds |>
+  rowwise() |>
+  reframe(solve_condition(amp, amp_dose, r, kcat), label = label, BAH = BAH) |>
+  mutate(norm = bacteria / amp_bmax)
+
+ggplot(amp_tc, aes(time, norm, colour = reorder(label, BAH))) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = expression("Bacteria / " * B[max]),
+    colour = "Condition",
+    title = "AMP prodrug: nine conditions (replicates Figure 4b of Holt 2022)"
+  ) +
+  theme_bw()
+```
+
+Classified at `t = 24 h`:
+
+```{r amp-outcome}
+amp_final <- amp_tc |>
+  group_by(label, BAH) |>
+  summarise(final_norm = last(norm), .groups = "drop") |>
+  mutate(
+    predicted = ifelse(BAH < bahcrit_amp, "success", "escape"),
+    observed = ifelse(final_norm > 0.5, "escape", "success")
+  ) |>
+  arrange(BAH)
+knitr::kable(amp_final, digits = c(0, 2, 3, 0, 0))
+
+ggplot(amp_final, aes(BAH, final_norm)) +
+  geom_vline(xintercept = bahcrit_amp, linetype = 2) +
+  geom_point(aes(colour = observed), size = 3) +
+  annotate("text", x = bahcrit_amp, y = 0.5, label = "BAHcrit", hjust = -0.1) +
+  labs(
+    x = "BAH", y = expression("Final bacteria / " * B[max]),
+    colour = "Outcome",
+    title = "AMP prodrug: BAH predicts outcome (replicates Figure 4d of Holt 2022)"
+  ) +
+  theme_bw()
+```
+
+The BAH perfectly separates the nine conditions at `BAHcrit = -11.37`
+(AUROC = 1.00, as the paper reports): the transition falls between B1
+(`BAH = -11.48`, success) and B2 (`BAH = -11.20`, escape).
+
+```{r amp-assert}
+stopifnot(
+  # Every condition's observed outcome matches the BAH prediction.
+  all(amp_final$predicted == amp_final$observed),
+  # Four successes and five escapes among the nine conditions.
+  sum(amp_final$observed == "success") == 4L,
+  sum(amp_final$observed == "escape") == 5L,
+  # Successes collapse to essentially zero; escapes saturate at Bmax.
+  all(amp_final$final_norm[amp_final$observed == "success"] < 0.01),
+  all(amp_final$final_norm[amp_final$observed == "escape"] > 0.99)
+)
+```
+
+# Deriving BAHcrit by simulation (Figure 2 / Figure EV7)
+
+Sweeping `r` and `kcat` over the studied ranges and plotting the steady-state
+outcome against the BAH reproduces the sharp transition the paper derives from
+more than 2,500 simulations.
+
+```{r amp-sweep}
+grid <- expand.grid(
+  r = 10^seq(-1, log10(3), length.out = 14),
+  kcat = 10^seq(10.0, 11.5, length.out = 14)
+) |>
+  mutate(id = row_number(), BAH = bah(r, kcat))
+
+pars <- grid[, c("id", "r", "kcat")]
+evg <- do.call(rbind, lapply(grid$id, function(i) {
+  d <- as.data.frame(events(amp_dose, times = c(0, 48)))
+  d$id <- i
+  d
+}))
+sweep <- rxode2::rxSolve(amp, evg, pars, addlKeepsCov = FALSE) |>
+  as.data.frame() |>
+  group_by(id) |>
+  summarise(final_norm = last(cfu) / amp_bmax, .groups = "drop") |>
+  left_join(grid, by = "id")
+
+bahcrit_sim <- mean(c(
+  max(sweep$BAH[sweep$final_norm < 0.1]),
+  min(sweep$BAH[sweep$final_norm > 0.9])
+))
+
+ggplot(sweep, aes(BAH, final_norm)) +
+  geom_point(alpha = 0.5, colour = "steelblue") +
+  geom_vline(xintercept = bahcrit_sim, linetype = 2) +
+  labs(
+    x = "BAH", y = expression("Final bacteria / " * B[max]),
+    title = sprintf("Simulated BAHcrit = %.2f (Holt 2022 reports ~ -11.37)", bahcrit_sim)
+  ) +
+  theme_bw()
+
+# The simulation-derived critical value lands close to the published -11.37.
+stopifnot(abs(bahcrit_sim - bahcrit_amp) < 0.5)
+```
+
+# Figure 5: the TM-TMP prodrug system
+
+For the UTI89 + TM-TMP system the growth rate is the lever: at high growth
+(75% broth, `r` = 1.7) the BAH sits above threshold and the bacteria escape;
+reducing growth (0% broth, `r` = 0.1) drops the BAH below threshold and the
+prodrug succeeds.
+
+```{r tmtmp}
+tm_bmax <- 1.5e9
+tm_dose <- 7.525e15 # 12.5 uM prodrug in copies/mL
+tm_kcat <- 1e11
+
+tm_tc <- bind_rows(
+  solve_condition(tmtmp, tm_dose, r = 1.7, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
+    mutate(scenario = "high growth (75% broth)"),
+  solve_condition(tmtmp, tm_dose, r = 0.1, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
+    mutate(scenario = "low growth (0% broth)")
+) |>
+  mutate(norm = bacteria / tm_bmax)
+
+ggplot(tm_tc, aes(time, norm, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)", y = expression("Bacteria / " * B[max]),
+    colour = NULL,
+    title = "TM-TMP prodrug: growth rate controls escape (replicates Figure 5e of Holt 2022)"
+  ) +
+  theme_bw()
+
+tm_final <- tm_tc |>
+  group_by(scenario) |>
+  summarise(final_norm = last(norm), .groups = "drop")
+knitr::kable(tm_final, digits = 3)
+
+stopifnot(
+  # BAH75% = -10.8 (> threshold) -> escape; BAH0% = -12.0 (< threshold) -> success.
+  abs(bah(1.7, tm_kcat) - (-10.77)) < 0.05,
+  abs(bah(0.1, tm_kcat) - (-12.0)) < 0.05,
+  tm_final$final_norm[tm_final$scenario == "high growth (75% broth)"] > 0.99,
+  tm_final$final_norm[tm_final$scenario == "low growth (0% broth)"] < 0.01
+)
+```
+
+# Mechanistic checks
+
+**Steady states.** The linear stability analysis (Holt 2022, Supplementary
+analysis) shows the system has two steady states: `B = Bmax` (stable) and
+`B = 0` (unstable). A prodrug-escape trajectory therefore settles at `Bmax` and
+a prodrug-success trajectory drives `B` to extinction, exactly the two
+end-states seen above.
+
+```{r steady-state}
+escape <- solve_condition(amp, amp_dose, r = 3, kcat = 6e10, times = seq(0, 72, 1))
+success <- solve_condition(amp, amp_dose, r = 0.1, kcat = 2.5e11, times = seq(0, 72, 1))
+stopifnot(
+  abs(last(escape$bacteria) - amp_bmax) / amp_bmax < 1e-3, # escape -> Bmax
+  last(success$bacteria) < 1 # success -> extinction
+)
+```
+
+**Drug mass balance.** The activation flux conserves drug (what leaves `L`
+enters `U`); the only drug lost from the `L + U` pool is the unlocked-drug
+decay term `b * B * U`. Integrating that loss over a success trajectory must
+account for the entire drop in total drug.
+
+```{r mass-balance}
+mb <- solve_condition(amp, amp_dose, r = 0.1, kcat = 2.5e11, times = seq(0, 24, 0.25))
+total0 <- amp_dose
+total_end <- last(mb$locked) + last(mb$unlocked)
+# cumulative decay loss, trapezoidal integral of b * B * U
+b_amp <- 2e-2
+loss <- sum(diff(mb$time) *
+  (head(b_amp * mb$bacteria * mb$unlocked, -1) +
+    tail(b_amp * mb$bacteria * mb$unlocked, -1)) / 2)
+rel_err <- abs((total0 - total_end) - loss) / total0
+stopifnot(rel_err < 0.02)
+sprintf("drug lost = %.3g, integrated decay = %.3g, rel. error = %.2g%%",
+  total0 - total_end, loss, 100 * rel_err)
+```
+
+# Assumptions and deviations
+
+* **Working units follow the published code, not the tables.** The paper's
+  parameter tables report `Km` in micromolar and `a`/`b` in volume-per-time,
+  but the authors' MATLAB code runs the drug states in copies-per-volume
+  (`L(0) = 4.8e14` copies/uL for 800 uM). The models are encoded in the code's
+  working units so the simulated trajectories match the published figures. The
+  AMP `Km = 9e12` copies/uL used by the code corresponds to ~15 uM (the table
+  rounds to 10 uM); the TM-TMP `Km = 1e16` copies/mL matches the table's 16 uM.
+* **TM-TMP decay constant `b`.** `Holt_2022_trimethoprim` uses the Table EV4
+  value `b = 1e-5 mL/h`, which reproduces the paper's reported ratio
+  `a/b = 3e-11` and matches the Figure EV7 sweep script. The Figure 5
+  time-course script in the code deposit carried an alternate `b = 0.33e-6`;
+  the tabulated value is used here as the paper's stated model parameter.
+* **`a` and `b` held constant within each system.** The authors measured the
+  bacterial death rate `a` and the drug decay rate `b` once per system and held
+  them fixed across the environmental conditions (Discussion; Tables EV2 and
+  EV4). Only `r` and `kcat` vary across conditions.
+* **Deterministic model: no IIV or residual error.** Parameters were measured
+  independently in isolated subsystems rather than estimated by nonlinear
+  mixed-effects fitting, so the paper reports no between-subject variability or
+  residual-error model. `addSd` is fixed at 0; the simulations are typical-value
+  trajectories.
+* **`bmax` is not log-transformed.** The convention check suggests the carrying
+  capacity be carried as `lbmax`. It is kept on the natural scale here because
+  it is a fixed, independently-measured mechanistic constant (like `km`, `kcat`,
+  `a` and `b` in the same tables), not an estimated PK parameter; log-transform
+  is reserved for estimated positive-constrained parameters.
+* **`BAHcrit` is data-derived, not a model constant.** The critical value
+  (`~ -11.37` for the AMP system) emerges from where the steady-state outcome
+  switches across a parameter sweep; it is not a parameter of the ODE system
+  and depends on the ratio `a/b` (Figure EV9).
+* **Default conditions.** `Holt_2022_polyarginine` defaults to condition A1 and
+  `Holt_2022_trimethoprim` to the 75% broth (high-growth) condition. Override
+  `r` and `kcat` via `rxSolve(params = ...)` to reproduce any other condition.

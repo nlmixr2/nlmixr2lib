@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Holt 2022 bacterial prodrug Bacterial Advantage Heuristic QSP models ([doi:10.15252/msb.202110495](https://doi.org/10.15252/msb.202110495)) -- in vitro Escherichia coli DH5-alpha with an OmpT-activated antimicrobial-peptide prodrug and E. coli UTI89 with the thiomaltose-trimethoprim prodrug TM-TMP.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
