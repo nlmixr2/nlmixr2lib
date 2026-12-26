@@ -10884,6 +10884,8 @@ navbar:
         href: articles/Li_2021_vancomycin.html
       - text: "Vancomycin (Lin 2021)"
         href: articles/Lin_2021_vancomycin.html
+      - text: "Vancomycin (Liu 2020)"
+        href: articles/Liu_2020_vancomycin.html
       - text: "Vancomycin (Ma 2020)"
         href: articles/Ma_2020_vancomycin.html
       - text: "Vancomycin (Ma 2024)"
@@ -13399,6 +13401,7 @@ articles:
   - articles/Liu_2019b_deuterium
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
+  - articles/Liu_2020_vancomycin
   - articles/Liu_2022_dabigatran
   - articles/Liu_2022_dioxin_mixture_pbpk
   - articles/Liu_2022_escitalopram
