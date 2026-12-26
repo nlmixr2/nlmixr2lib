@@ -368,7 +368,7 @@ rather than names awaiting a ruling.
 - **Source aliases:** `monotherapy` / `combination therapy`.
 - **Example models:** `Hwang_2022_tremelimumab.R` (`cl_time_max_mono` / `cl_time_max_combo`, `cl_time_hill_mono` / `cl_time_hill_combo`, selected by `COMBO_DURVA`).
 
-### iv, sc, im, oral, intranasal, rectal, intrajejunal (**route stratum levels**)
+### iv, sc, im, oral, intranasal, rectal, intrajejunal, td (**route stratum levels**)
 - **Type:** stratum-level (route)
 - **Role:** Subgroup of a parameter or residual error estimated separately for intravenous, subcutaneous, intramuscular, oral, intranasal, rectal or intrajejunal (jejunal infusion through a percutaneous gastrostomy with jejunal extension tube) administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>` without an entry here.
 - **Source aliases:** `IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).
@@ -1684,13 +1684,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` (`rbase_exp_max = fixed(0)` with additive IIV SD 16.28 ms -- the selected QTcTBT model has individual but no systematic shift), `Vongjarudech_2025_bedaquiline_QTcF.R` (`rbase_exp_max = 6.65` ms, a systematic QTcF shift needed because QTcF does not remove the heart-rate secular trend).
 - **Notes:** Maintainers' ruling 2026-12-24. Named parameter-first / role-token-last on the baseline parameter `rbase`. Distinct from [[cl_time_max]] (sigmoidal-in-time, on clearance) and from the `_exp_famp` fractional families, which carry a dimensionless fraction rather than an absolute signed shift in the state's units. The stem transposes to another baseline parameter by the same rule.
 
-### lrbase_exp_thalf (**canonical log-transformed approach half-life of a mono-exponential time-on-treatment baseline shift**)
-- **Type:** paper-named-param
-- **Role:** Log of the half-life (time on treatment) with which the time-on-treatment shift [[rbase_exp_max]] approaches its asymptote, in `TEt <- rbase_exp_max * (1 - exp(-log(2) / rbase_exp_thalf * t))` with `rbase_exp_thalf <- exp(lrbase_exp_thalf)`. The baseline-shift analogue of [[lcl_exp_thalf]].
+### lrbase_exp_emax, lrbase_exp_thalf (**canonical log-transformed asymptote and half-life of an additive exponential time trend on a PD baseline**)
+- **Type:** log-transformed-pk
+- **Role:** An additive exponential drift of a PD baseline toward a plateau over time on treatment, `baseline(t) = baseline + rbase_exp_emax * (1 - exp(-log(2) / rbase_exp_thalf * t))`, where `rbase_exp_emax = exp(lrbase_exp_emax)` is the ADDITIVE asymptotic increase in the baseline's own units and `rbase_exp_thalf = exp(lrbase_exp_thalf)` is the half-life of the approach (time). A source that carries the asymptote signed and bare names it [[rbase_exp_max]] instead, with `lrbase_exp_thalf` unchanged as its half-life. The `_exp_` member of the time-drift family carried on a baseline rather than a clearance, and using the `_emax` magnitude token (as `lcl_time_emax` does) because the plateau is an additive amount, not the asymptote-to-baseline ratio that `_finf` / `_famp` name. The baseline-shift analogue of [[lcl_exp_thalf]].
 - **Source aliases:**
+  - `QTcss`, `T1/2` -- Abdelwahab 2026 Table 2 'Time effect model parameters' (6.33 ms, 1.04 weeks); the paper's local symbols for the secular-trend plateau and its half-life.
   - `t1/2` / `Half-life QTmax` -- Vongjarudech 2025 Equation 1, Table 2 and Supplement S1 (`THETA(5)`, `HLT`, weeks).
-- **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` (`lrbase_exp_thalf = log(18)` weeks), `Vongjarudech_2025_bedaquiline_QTcF.R` (`lrbase_exp_thalf = log(7.35)` weeks), `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; secular trend adding up to 6.33 ms to baseline QTcF with a 1.04-week half-life over the treatment course, log-normal IIV `etalrbase_exp_emax` on the plateau).
-- **Notes:** Maintainers' ruling 2026-12-24. Log-transformed because the half-life is strictly positive; carried bare (`rbase_exp_thalf`) only if a future source estimates it untransformed. Mirrors [[lcl_exp_thalf]]; the `_exp_kdes` rate form (`rbase_exp_kdes = log(2) / rbase_exp_thalf`) is the alternative when a source estimated the rate instead of the half-life.
+- **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; secular trend adding up to 6.33 ms to baseline QTcF with a 1.04-week half-life over the treatment course, log-normal IIV `etalrbase_exp_emax` on the plateau), `Vongjarudech_2025_bedaquiline_QTcTBT.R` (`lrbase_exp_thalf = log(18)` weeks), `Vongjarudech_2025_bedaquiline_QTcF.R` (`lrbase_exp_thalf = log(7.35)` weeks).
+- **Notes:** Maintainers' ruling 2026-12-24. Chosen over the paper-local `lqtcss` / `lthalf_qtcss` so the name generalises to any additive baseline drift rather than being QTc-specific. Distinct from [[lcl_exp_finf]] / [[lcl_exp_thalf]], which describe a MULTIPLICATIVE change of a clearance toward a ratio of its starting value; here the drift is an additive amount on a baseline level and the asymptote has the baseline's units. Log-transformed because both quantities are strictly positive; the half-life is carried bare (`rbase_exp_thalf`) only if a future source estimates it untransformed, and the `_exp_kdes` rate form (`rbase_exp_kdes = log(2) / rbase_exp_thalf`) is the alternative when a source estimated the rate instead of the half-life. The half-life is carried on whatever time unit the source estimated (weeks in Abdelwahab 2026); convert the model clock to that unit inside `model()`.
 
 ### lvc_pna_kdes (**canonical log-transformed postnatal-age decay-rate constant of a birth excess in volume**)
 - **Type:** log-transformed-pk
@@ -3329,7 +3330,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Kent_2014_famotidine.R`, `Kent_2014_famotidine_ibuprofen.R` (`rmax_gastric_ph` = 7.11 against a baseline `e0` of 2.13).
 - **Notes:** Do not encode a pH ceiling as `lemax`, which is an increment: reading 7.11 as a rise above a 2.13 baseline would predict a pH near 9. The Kent 2014 concentration thresholds for pH 3, 3.5 and 4 (26.2, 27.7 and 29.1 ng/mL) are reproduced only by the level form. `Jeong_2023_rabeprazole.R` estimates an increment and correctly uses `lemax` on the same output.
 
-### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
+### lrmin_alt, lrmin_ast, lrmin_egfr, lrmin_cst, lrmin_hr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed level that a DECLINING PD endpoint approaches as time goes to infinity, in the endpoint's own clinical units -- the floor counterpart of the `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value: in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1` and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()` the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one output); the per-output suffix follows the `lrmax_<output>` precedent.
 - **Source aliases:**
@@ -9544,6 +9545,20 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Notes:** Extends canonical `lkst` (constant first-order gastric emptying rate constant) using the register's `amp` and `<stem>_period` naming conventions (`lwamp_alt`, `lamp_decline_egfr`, `e0_glucose_fourier_period`). Distinct from circadian baseline oscillation parameters (`lamp`, `ltacro`, `lfcirc`), which oscillate a PD baseline rather than a pyloric emptying rate.
 
 ## Parameters shared within one model lineage
+
+### dss, lambda_p, lambda_s, mm, pss, sss, vss (**canonical parameters shared by the Gall 2023 and Pin 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `dss` -- steady-state non-proliferative crypt-cell number in a gut crypt-villus model.
+  - `lambda_p` -- proliferative-cell proliferation rate constant.
+  - `lambda_s` -- stem-cell proliferation rate constant.
+  - `mm` -- crypt-to-villus migration shape coefficient.
+  - `pss` -- steady-state proliferative-progenitor cell number.
+  - `sss` -- steady-state stem-cell number.
+  - `vss` -- steady-state villus-cell number in a gut crypt-villus model.
+- **Source aliases:** none.
+- **Example models:** `Gall_2023_doxorubicin_human.R`, `Pin_2026_abemaciclib_human.R`.
 
 ### k_naive_t0_lymph_node_in, k_naive_t0_lymph_node_out, k_naive_t1_lymph_node_in, k_naive_t1_lymph_node_out, k_t0_lymph_node_out, k_t1_lymph_node_out (**canonical first-order T-cell trafficking rate constants of the tumour-immunity quantitative systems pharmacology models**)
 - **Type:** model-family-param
