@@ -302,6 +302,8 @@ navbar:
         href: articles/Kovalenko_2025_alirocumab.html
       - text: "Alirocumab pediatric (Kovalenko 2025)"
         href: articles/Kovalenko_2025_alirocumab.html
+      - text: "Alirocumab qsp (Ming 2017)"
+        href: articles/Ming_2017_alirocumab_qsp.html
       - text: "Alisertib (Zhou 2018)"
         href: articles/Zhou_2018_alisertib.html
       - text: "Alisertib (Zhou 2022)"
@@ -13604,6 +13606,7 @@ articles:
   - articles/Milosheska_2016_lamotrigine
   - articles/Mim_2026_mefloquine_artesunate
   - articles/Mimram_2022_clindamycin
+  - articles/Ming_2017_alirocumab_qsp
   - articles/Minichmayr_2021_irinotecan
   - articles/Minichmayr_2024_ceftaroline
   - articles/Minichmayr_2025_nafld_histology

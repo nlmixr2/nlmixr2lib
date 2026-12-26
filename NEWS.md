@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ming 2017 alirocumab, statin, ezetimibe and fibrate whole-body cholesterol metabolism QSP model (52-ODE lipid and PK/PD module; [doi:10.1177/1177625017710941](https://doi.org/10.1177/1177625017710941)) -- virtual patients with non-familial hypercholesterolemia (VP0 baseline and VP1-VP4 phenotypes).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

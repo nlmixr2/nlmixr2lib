@@ -1,0 +1,805 @@
+---
+title: "Alirocumab and lipid-lowering therapies QSP (Ming 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alirocumab and lipid-lowering therapies QSP (Ming 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Ming_2017_alirocumab_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1177/1177625017710941>
+* Open-access full text and supplements (PMC5484552): <https://pmc.ncbi.nlm.nih.gov/articles/PMC5484552/>
+
+`r ui$description`
+
+This is a deterministic quantitative systems pharmacology (QSP) platform with an
+endogenous whole-body cholesterol metabolism core driven by four lipid-lowering
+therapies (alirocumab, atorvastatin, ezetimibe, and fibrate). PKNCA is not the
+appropriate validation target because the source reports no NCA metrics and its
+published validation targets are steady-state lipid/PCSK9 panels (Table 2) and
+longitudinal LDL-C percentage-change trajectories across five virtual patient
+phenotypes (Figures 4 and 5). The vignette therefore follows the mechanistic
+validation framework -- steady-state hold, perturbation recovery, steady-state
+mass balance, and dimensional analysis -- followed by exact replication of
+Table 2 (all 35 plasma lipid and PCSK9 entries across VP0-VP4), Figure 4A-D,
+Figure 5A-B, and multi-drug pharmacological response checks.
+
+Because the platform was calibrated deterministically without between-subject
+variability or residual error, every simulation below is fully deterministic
+and independent of solver thread count.
+
+# Population
+
+```{r population}
+pop <- ui$population
+str(pop)
+```
+
+The baseline virtual patient parameterization (`VP0`, stored in `ini()`)
+represents a statin-naive adult patient with non-familial hypercholesterolemia
+(non-FH), calibrated to the phase 3 trial of Roth et al. (2012). Four
+additional virtual patient parameterizations (`VP1`-`VP4`, Table 1 of Ming
+2017) vary 14 physiological parameters (bile-acid secretion, hepatic
+cholesterol synthesis, LDLR synthesis and degradation, PCSK9 synthesis,
+clearance and LDLR binding affinity, HDL-to-VLDL/LDL CETP exchange, and
+SREBP-2 Hill exponents) to represent high and low responders to statin (`VP1`,
+`VP2`) and alirocumab (`VP3`, `VP4`) therapy. Clinical drug calibration used
+multiple-dose alirocumab trials with and without background atorvastatin
+(Stein et al. 2012) and published clinical response data for statins,
+ezetimibe, and fibrates. Baseline characteristics of all five virtual patients
+are tabulated in Table 2 of the source paper.
+
+# Source trace
+
+Every ODE and calculated readout comes from Supplementary Material 1
+(`Equations_v2.pdf`) and Figure 2A, and every parameter value comes from
+Supplementary Material 2 (`SuppTable_Params.pdf`, Supplementary Table 1) and
+main-text Table 1, with one unreported scalar (`CETP_pl = 100 nmol`)
+back-solved as documented in the Errata section.
+
+## Equations
+
+| Model block | States / outputs | Source location |
+|---|---|---|
+| Hepatocyte LDLR and PCSK9 trafficking | `LDLR_ic_H`, `LDLR_cs_H`, `LDL_LDLR_cs_H`, `LDL_LDLR_en_H`, `LDLR_en_H`, `PC9_LDLR_cs_H`, `PC9_LDLR_en_H`, `LDL_en_H`, `PCSK9_en_H`, `PCSK9_ic_H` | `Equations_v2.pdf`, pp. 1-3 (see Errata for typesetting fixes) |
+| Peripheral LDLR and PCSK9 trafficking | `LDLR_ic_P`, `LDLR_cs_P`, `LDL_LDLR_cs_P`, `LDL_LDLR_en_P`, `LDLR_en_P`, `PC9_LDLR_cs_P`, `PC9_LDLR_en_P`, `LDL_en_P`, `PCSK9_en_P` | `Equations_v2.pdf`, pp. 11-12 (see Errata for typesetting fixes) |
+| SREBP-2 transcriptional regulation | `SREBP_ic_H`, `SREBP_nu_H`, `SREBP_ic_P`, `SREBP_nu_P` | `Equations_v2.pdf`, pp. 4, 12-13 |
+| Intracellular cholesterol, GI tract and lymph | `Chol_ic_H`, `Chol_ic_P`, `Food_gi`, `Chol_gi`, `Chyl_gi`, `Chyl_ly` | `Equations_v2.pdf`, pp. 3-5, 14 |
+| Plasma lipoproteins, ApoA1, ApoB and PCSK9 | `VLDL_pl`, `LDL_pl`, `HDL_pl`, `ApoA1_ic_H`, `ApoA1_pl`, `ApoB_ic_H`, `ApoB_pl`, `PCSK9_pl` | `Equations_v2.pdf`, pp. 2-6, 15 (plaque exchange terms omitted) |
+| Alirocumab bivalent TMDD PK | `MAb_sc`, `MAb_pl`, `MAb_PCSK9_pl`, `MAb_PC9_2_pl` | `Equations_v2.pdf`, pp. 2-3, 14 |
+| Atorvastatin PK (parent, peripheral, metabolite) | `Statin_gi`, `Statin_pl`, `StatinM_pl`, `Statin_pc` | `Equations_v2.pdf`, pp. 1, 3, 15 |
+| Ezetimibe PK (parent, glucuronide, EHC) | `Ezet_gi`, `Ezet_pl`, `Ezet_gluc_pl`, `Ezet_ehc` | `Equations_v2.pdf`, pp. 13, 15 |
+| Fibrate PK (2-compartment oral) | `Fibrate_gi`, `Fibrate_pl`, `Fibrate_pc` | `Equations_v2.pdf`, pp. 13, 15 |
+| ER cholesterol amplification | `Chol_er_H`, `Chol_er_P` | `Equations_v2.pdf`, p. 17; Figure 3A (**corrected**, see Errata) |
+| Calculated lipid, PCSK9 and drug concentrations | `Conc_LDL`, `Conc_HDL`, `Conc_VLDL`, `Conc_Chol_Tot`, `Conc_NonHDL`, `Conc_ApoB`, `Conc_ApoA1`, `Conc_PCSK9`, `Conc_PC9_Tot`, `Conc_MAb_Free`, `Conc_MAb_Tot`, `Conc_Statin`, `Conc_Ezet`, `Conc_Fibrate` | `Equations_v2.pdf`, p. 16; Figure 2A (`Conc_Chol_Tot` includes `VLDL_pl`) |
+
+## Parameters
+
+```{r param-table}
+iniDf <- ui$iniDf[!is.na(ui$iniDf$ntheta), c("name", "est", "fix", "label")]
+knitr::kable(
+  iniDf |>
+    dplyr::rename(
+      "Parameter" = name,
+      "VP0 value" = est,
+      "Fixed" = fix,
+      "Description" = label
+    ),
+  digits = 6,
+  caption = "All 178 calibrated parameters of the 52-ODE lipid metabolism and drug PK/PD module (VP0 baseline). Per-parameter references and Table 1 provenance are recorded inline in `inst/modeldb/specificDrugs/Ming_2017_alirocumab_qsp.R`."
+)
+```
+
+## Dimensional analysis
+
+Every ODE state is tracked as a molar amount in **nmol** and time is in **h**.
+The table below verifies dimensional consistency across each kinetic class and
+concentration readout.
+
+| Expression | Units multiplied out | Target unit |
+|---|---|---|
+| `LDL_pl * LDLR_cs_H * LDL_LDLR_pl_association_rate_k / volume_pl` | `nmol * nmol * L/(nmol*h) / L` | `nmol/h` |
+| `LDL_LDLR_cs_H * LDL_LDLR_pl_Kd * LDL_LDLR_pl_association_rate_k` | `nmol * (nmol/L) * L/(nmol*h)` | `nmol/h` |
+| `LDLR_cs_H * LDLR_internalization_fraction_H * VLDL_pl * VLDL_pl_H_LDLRuptake_rate_k` | `nmol * 1 * nmol * 1/(nmol*h)` | `nmol/h` |
+| `MAb_pl * MAb_PCSK9_association_rate_k * PCSK9_pl / MAb_Vd` | `nmol * L/(nmol*h) * nmol / L` | `nmol/h` |
+| `Chol_ic_H * VLDL_pl_production_rate_k * apob_vldl / chol_per_VLDL_particle` | `nmol * (1/h) * 1 / (nmol/nmol)` | `nmol/h` (VLDL particles) |
+| `mealdaily_chol_amount * 1e6 / (Chol_MW * mealdaily_duration)` | `mg * (1e6 nmol/mmol) / (g/mol * h)` | `nmol/h` |
+| `f(MAb_sc) = 1e6 / MAb_MW` applied to `mg` dose | `mg * 1e6 / (g/mol)` | `nmol` |
+| `Conc_LDL = 1e-6 * Chol_MW * chol_per_LDL_particle * LDL_pl / (volume_pl * 10)` | `(mmol/nmol) * (mg/mmol) * 1 * nmol / (L * dL/L)` | `mg/dL` |
+| `Conc_ApoB = ApoB_MW * ApoB_pl * 1e-9 / volume_pl` | `(g/mol) * nmol * (mol/nmol) / L` | `g/L` |
+| `Conc_PCSK9 = PCSK9_pl / volume_pl` | `nmol / L` | `nmol/L` |
+| `Conc_MAb_Free = MAb_MW * 1e-6 * MAb_pl / MAb_Vd` | `(ng/nmol) * (mg/ng) * nmol / L` | `mg/L` (`ug/mL`) |
+| `Conc_Statin = 0.001 * (Statin_pl / Statin_Vd + StatinM_pl / StatinM_Vd)` | `(uM/nM) * (nmol / L)` | `umol/L` |
+
+One printed-unit anomaly in Supplementary Table 1 was identified by this check:
+`ApoA1_ic_H_production_rate_k = 372` is printed with unit `1/hour`, whereas it
+enters `d(ApoA1_ic_H)/dt` as a zero-order synthesis term and is therefore
+dimensionally `nmol/h`.
+
+# Virtual patient parameterizations and helper
+
+Table 1 of Ming (2017) defines four virtual patient parameterizations (`VP1`-
+`VP4`) relative to the `VP0` baseline stored in `ini()`.
+
+```{r vp-defs}
+vp_overrides <- list(
+  VP0 = numeric(0),
+  VP1 = c(
+    bileacid_chol_secretion_rate_k = 0.01235,
+    Chol_ic_H_production_rate_k = 100000,
+    LDLR_ic_H_production_rate_k = 2.9,
+    LDLR_ic_P_production_rate_k = 0.9,
+    HDL_to_VLDL_exchange_rate_k = 0.0238,
+    HDL_to_LDL_exchange_rate_k = 0.0026,
+    SREBP_PCSK9_nh = 2
+  ),
+  VP2 = c(
+    bileacid_chol_secretion_rate_k = 0.0135,
+    Chol_ic_H_production_rate_k = 40000,
+    LDLR_ic_H_production_rate_k = 1.8,
+    LDLR_ic_P_production_rate_k = 0.6,
+    HDL_to_VLDL_exchange_rate_k = 0.0238,
+    HDL_to_LDL_exchange_rate_k = 0.0026,
+    SREBP_LDLR_nh = 3
+  ),
+  VP3 = c(
+    bileacid_chol_secretion_rate_k = 0.011,
+    Chol_ic_H_production_rate_k = 70000,
+    LDLR_en_H_degradation_rate_k = 0.02,
+    LDLR_en_P_degradation_rate_k = 0.02,
+    LDLR_ic_H_production_rate_k = 2.4,
+    LDLR_ic_P_production_rate_k = 0.8,
+    PCSK9_ic_H_production_rate_k = 3.1,
+    PCSK9_LDLR_en_Kd = 5,
+    PCSK9_LDLR_pl_Kd = 175,
+    PCSK9_pl_clearance_rate_k = 0.05,
+    HDL_to_VLDL_exchange_rate_k = 0.0238,
+    HDL_to_LDL_exchange_rate_k = 0.0026
+  ),
+  VP4 = c(
+    bileacid_chol_secretion_rate_k = 0.017,
+    Chol_ic_H_production_rate_k = 40000,
+    LDLR_en_H_degradation_rate_k = 0.08,
+    LDLR_en_P_degradation_rate_k = 0.08,
+    LDLR_ic_H_production_rate_k = 1.56,
+    LDLR_ic_P_production_rate_k = 0.5,
+    PCSK9_ic_H_production_rate_k = 5,
+    PCSK9_LDLR_en_Kd = 20,
+    PCSK9_LDLR_pl_Kd = 700,
+    PCSK9_pl_clearance_rate_k = 0.3,
+    HDL_to_VLDL_exchange_rate_k = 0.0238,
+    HDL_to_LDL_exchange_rate_k = 0.0026
+  )
+)
+
+solve_vp <- function(ev, vp = "VP0", inits = NULL, rtol = 1e-8, atol = 1e-10) {
+  args <- list(
+    ui, ev,
+    returnType = "data.frame",
+    useLinCmt = FALSE,
+    rtol = rtol,
+    atol = atol,
+    maxsteps = 1e6
+  )
+  pars <- vp_overrides[[vp]]
+  if (length(pars) > 0L) args$params <- pars
+  if (!is.null(inits)) args$inits <- inits
+  out <- do.call(rxode2::rxSolve, args)
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+```
+
+# Validation 1 -- steady-state hold
+
+Without drug administration, all 37 endogenous states and all lipid/PCSK9
+readouts must hold at the `VP0` baseline indefinitely.
+
+```{r steady-state}
+ev_ss <- rxode2::et(seq(0, 4000, by = 100), cmt = "LDL_pl")
+ss <- solve_vp(ev_ss, vp = "VP0", rtol = 1e-9, atol = 1e-10)
+
+ss_drift <- c(
+  LDL = max(abs(ss$Conc_LDL / ss$Conc_LDL[1] - 1)),
+  HDL = max(abs(ss$Conc_HDL / ss$Conc_HDL[1] - 1)),
+  VLDL = max(abs(ss$Conc_VLDL / ss$Conc_VLDL[1] - 1)),
+  Total_Chol = max(abs(ss$Conc_Chol_Tot / ss$Conc_Chol_Tot[1] - 1)),
+  ApoB = max(abs(ss$Conc_ApoB / ss$Conc_ApoB[1] - 1)),
+  PCSK9 = max(abs(ss$Conc_PCSK9 / ss$Conc_PCSK9[1] - 1))
+)
+signif(ss_drift, 3)
+
+# Deterministic steady-state hold: realised drift ~2e-12; 1e-6 gives ample solver headroom.
+stopifnot(all(ss_drift < 1e-6))
+```
+
+# Validation 2 -- perturbation recovery
+
+Displacing plasma `LDL_pl` by a factor of 0.5 or 2.0 from its `VP0` baseline
+and solving without treatment confirms that the baseline is an asymptotically
+stable attractor of the feedback-regulated ODE system.
+
+```{r perturbation}
+ev_pert <- rxode2::et(seq(0, 10000, by = 48), cmt = "LDL_pl")
+ldl0 <- ss$LDL_pl[1]
+base_conc_ldl <- ss$Conc_LDL[1]
+
+pert <- dplyr::bind_rows(
+  solve_vp(ev_pert, vp = "VP0", inits = c(LDL_pl = 0.5 * ldl0)) |>
+    dplyr::mutate(mult = "0.5x baseline"),
+  solve_vp(ev_pert, vp = "VP0", inits = c(LDL_pl = 2.0 * ldl0)) |>
+    dplyr::mutate(mult = "2.0x baseline")
+)
+
+ggplot(pert, aes(time / 24, Conc_LDL, colour = mult)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = base_conc_ldl, linetype = "dashed") +
+  labs(
+    x = "Time (days)",
+    y = "Plasma LDL-C (mg/dL)",
+    colour = "Initial LDL_pl",
+    title = "Perturbation recovery: plasma LDL-C returns to VP0 baseline"
+  ) +
+  theme_bw()
+
+rec_err <- pert |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::summarise(max_rel_err = max(abs(Conc_LDL / base_conc_ldl - 1))) |>
+  dplyr::pull(max_rel_err)
+signif(rec_err, 3)
+# Deterministic recovery over 10,000 h: realised max_rel_err ~2.0e-5.
+stopifnot(rec_err < 1e-4)
+```
+
+# Validation 3 -- steady-state mass balance
+
+At the untreated `VP0` steady state, synthesis and elimination fluxes must
+cancel identically across closed and open subsystems. We check four core
+pathways directly from the final state vector: plasma ApoA1 turnover, plasma
+PCSK9 turnover, dietary GI cholesterol balance, and hepatocyte nuclear SREBP-2
+balance.
+
+```{r mass-balance}
+th <- as.list(ui$theta)
+s1 <- ss[nrow(ss), ]
+
+# 1. Plasma ApoA1 synthesis (= release from hepatocytes) vs clearance (nmol/h)
+apoa1_in <- s1$ApoA1_ic_H * th$ApoA1_ic_H_to_pl_release_rate_k
+apoa1_out <- s1$ApoA1_pl * th$ApoA1_pl_clearance_rate_k
+
+# 2. Dietary cholesterol intake vs absorption + faecal excretion (nmol/h)
+food_in <- th$mealdaily_chol_amount * 1e6 / (th$Chol_MW * th$mealdaily_duration)
+food_out <- s1$Food_gi * (th$Food_to_Chyl_gi_absorption_rate_k + th$Food_gi_excretion_rate_k)
+
+# 3. Plasma PCSK9 release vs clearance + net receptor-mediated internalization (nmol/h)
+pcsk9_in <- s1$PCSK9_ic_H * th$PCSK9_ic_H_to_pl_release_rate_k
+pcsk9_clear <- s1$PCSK9_pl * th$PCSK9_pl_clearance_rate_k
+pcsk9_net_H <- s1$LDLR_cs_H * s1$PCSK9_pl * th$PCSK9_LDLR_pl_association_rate_k / th$volume_pl -
+  s1$PC9_LDLR_cs_H * th$PCSK9_LDLR_pl_Kd * th$PCSK9_LDLR_pl_association_rate_k
+pcsk9_net_P <- s1$LDLR_cs_P * s1$PCSK9_pl * th$PCSK9_LDLR_pl_association_rate_k / th$volume_pl -
+  s1$PC9_LDLR_cs_P * th$PCSK9_LDLR_pl_Kd * th$PCSK9_LDLR_pl_association_rate_k
+pcsk9_out <- pcsk9_clear + pcsk9_net_H + pcsk9_net_P
+
+# 4. Hepatic nuclear SREBP-2 activation vs degradation (nmol/h)
+chol_er_H <- th$Chol_er_H_base * exp(th$Chol_er_exp * (s1$Chol_ic_H - th$Chol_ic_H_base) / th$Chol_ic_H_base)
+srebp_in <- s1$SREBP_ic_H * th$SREBP_ic_to_nu_H_activation_rate_k *
+  (1 - th$Chol_SREBP_Imax * chol_er_H^th$Chol_SREBP_nh / (chol_er_H^th$Chol_SREBP_nh + th$Chol_er_H_base^th$Chol_SREBP_nh))
+srebp_out <- s1$SREBP_nu_H * th$SREBP_nu_H_degradation_rate_k
+
+mb <- tibble::tibble(
+  Pathway = c("Plasma ApoA1", "GI dietary cholesterol", "Plasma PCSK9", "Hepatic nuclear SREBP-2"),
+  Influx_nmol_h = c(apoa1_in, food_in, pcsk9_in, srebp_in),
+  Efflux_nmol_h = c(apoa1_out, food_out, pcsk9_out, srebp_out)
+) |>
+  dplyr::mutate(Rel_imbalance = abs(Influx_nmol_h - Efflux_nmol_h) / Influx_nmol_h)
+
+knitr::kable(
+  mb |>
+    dplyr::rename(
+      "Pathway" = Pathway,
+      "Influx (nmol/h)" = Influx_nmol_h,
+      "Efflux (nmol/h)" = Efflux_nmol_h,
+      "Relative imbalance" = Rel_imbalance
+    ),
+  digits = 6,
+  caption = "Steady-state flux balance across four endogenous pathways at VP0 baseline."
+)
+
+stopifnot(all(mb$Rel_imbalance < 1e-6))
+```
+
+# Validation 4 -- Table 2 baseline replication (VP0-VP4)
+
+Table 2 of Ming (2017) reports seven plasma biomarkers (LDL-C, total
+cholesterol, ApoB-100, HDL-C, VLDL-C, non-HDL-C, and free PCSK9) for each of
+the five virtual patients (`VP0`-`VP4`), providing 35 published numerical
+targets. Note that Table 2's title mentions statin background therapy, whereas
+its footnote and numerical values confirm that all five columns represent the
+**untreated** baseline before therapy (`VP0` is statin-naive non-FH, LDL-C =
+145 mg/dL; `VP1`-`VP4` have untreated baseline LDL-C = 168-170 mg/dL matching
+the day-0 starting points of Figure 5B).
+
+```{r table2}
+ev_t2 <- rxode2::et(seq(0, 12000, by = 2000), cmt = "LDL_pl")
+
+sim_t2 <- dplyr::bind_rows(lapply(names(vp_overrides), function(vp) {
+  s <- solve_vp(ev_t2, vp = vp, rtol = 1e-9, atol = 1e-10)
+  last <- s[nrow(s), ]
+  tibble::tibble(
+    VP = vp,
+    Metric = c("LDL (mg/dL)", "Total cholesterol (mg/dL)", "ApoB-100 (g/L)",
+               "HDL (mg/dL)", "VLDL (mg/dL)", "Non-HDL-C (mg/dL)", "Free PCSK9 (nM)"),
+    Simulated = c(last$Conc_LDL, last$Conc_Chol_Tot, last$Conc_ApoB,
+                  last$Conc_HDL, last$Conc_VLDL, last$Conc_NonHDL, last$Conc_PCSK9)
+  )
+}))
+
+pub_t2 <- tibble::tribble(
+  ~VP,  ~Metric,                     ~Published,
+  "VP0", "LDL (mg/dL)",               145,
+  "VP0", "Total cholesterol (mg/dL)", 223,
+  "VP0", "ApoB-100 (g/L)",            1.15,
+  "VP0", "HDL (mg/dL)",               55.0,
+  "VP0", "VLDL (mg/dL)",              23.7,
+  "VP0", "Non-HDL-C (mg/dL)",         168,
+  "VP0", "Free PCSK9 (nM)",           3.3,
+  "VP1", "LDL (mg/dL)",               169,
+  "VP1", "Total cholesterol (mg/dL)", 241,
+  "VP1", "ApoB-100 (g/L)",            1.25,
+  "VP1", "HDL (mg/dL)",               46.3,
+  "VP1", "VLDL (mg/dL)",              25.5,
+  "VP1", "Non-HDL-C (mg/dL)",         195,
+  "VP1", "Free PCSK9 (nM)",           3.0,
+  "VP2", "LDL (mg/dL)",               168,
+  "VP2", "Total cholesterol (mg/dL)", 239,
+  "VP2", "ApoB-100 (g/L)",            1.25,
+  "VP2", "HDL (mg/dL)",               46.2,
+  "VP2", "VLDL (mg/dL)",              25.1,
+  "VP2", "Non-HDL-C (mg/dL)",         193,
+  "VP2", "Free PCSK9 (nM)",           4.5,
+  "VP3", "LDL (mg/dL)",               170,
+  "VP3", "Total cholesterol (mg/dL)", 242,
+  "VP3", "ApoB-100 (g/L)",            1.25,
+  "VP3", "HDL (mg/dL)",               46.3,
+  "VP3", "VLDL (mg/dL)",              25.6,
+  "VP3", "Non-HDL-C (mg/dL)",         196,
+  "VP3", "Free PCSK9 (nM)",           1.8,
+  "VP4", "LDL (mg/dL)",               169,
+  "VP4", "Total cholesterol (mg/dL)", 239,
+  "VP4", "ApoB-100 (g/L)",            1.28,
+  "VP4", "HDL (mg/dL)",               46.0,
+  "VP4", "VLDL (mg/dL)",              24.6,
+  "VP4", "Non-HDL-C (mg/dL)",         193,
+  "VP4", "Free PCSK9 (nM)",           4.7
+)
+
+cmp_t2 <- pub_t2 |>
+  dplyr::left_join(sim_t2, by = c("VP", "Metric")) |>
+  dplyr::mutate(Pct_diff = 100 * (Simulated - Published) / Published)
+
+knitr::kable(
+  cmp_t2 |>
+    dplyr::rename(
+      "Virtual patient" = VP,
+      "Biomarker" = Metric,
+      "Published (Table 2)" = Published,
+      "Simulated" = Simulated,
+      "Difference (%)" = Pct_diff
+    ),
+  digits = 2,
+  caption = "Comparison of simulated untreated steady-state baselines against all 35 plasma entries of Table 2 (Ming 2017)."
+)
+
+max_t2_pct <- max(abs(cmp_t2$Pct_diff))
+c(n_entries = nrow(cmp_t2), max_abs_pct_diff = round(max_t2_pct, 3))
+
+# Deterministic: realised max discrepancy is < 0.7% across all 35 entries
+# (within last-digit rounding of Table 2). A 2% gate detects any mis-transcribed
+# rate constant or CETP_pl shift while accommodating printed rounding.
+stopifnot(max_t2_pct < 2)
+```
+
+All 35 published plasma lipid and PCSK9 baselines across `VP0`-`VP4` agree
+within `r sprintf("%.2f%%", max_t2_pct)` -- matching Table 2 to its last
+printed digit without the plaque module.
+
+# Validation 5 -- Figure 4 replication (Stein et al. 2012 calibration)
+
+Figure 4 of Ming (2017) simulates `VP2` receiving three subcutaneous doses of
+alirocumab on days 1, 29, and 43: 50 mg (panel A), 100 mg (panel B), and
+150 mg (panel C) after a 4,000-hour run-in on 10 mg daily atorvastatin, and
+150 mg on diet alone without statin background (panel D).
+
+```{r figure4, fig.height = 5.5}
+t0 <- 4000
+fig4_specs <- tibble::tribble(
+  ~panel, ~ali_mg, ~statin_mg,
+  "A: Alirocumab 50 mg + 10 mg atorvastatin",  50,  10,
+  "B: Alirocumab 100 mg + 10 mg atorvastatin", 100, 10,
+  "C: Alirocumab 150 mg + 10 mg atorvastatin", 150, 10,
+  "D: Alirocumab 150 mg (diet alone)",         150, 0
+)
+
+fig4_sim <- dplyr::bind_rows(lapply(seq_len(nrow(fig4_specs)), function(i) {
+  sp <- fig4_specs[i, ]
+  ev <- rxode2::et(amt = sp$ali_mg, cmt = "MAb_sc", time = c(t0, t0 + 28 * 24, t0 + 42 * 24)) |>
+    rxode2::et(seq(t0, t0 + 150 * 24, by = 12), cmt = "LDL_pl")
+  if (sp$statin_mg > 0) {
+    ev <- ev |> rxode2::et(amt = sp$statin_mg, cmt = "Statin_gi", time = 0, ii = 24, addl = 350)
+  }
+  s <- solve_vp(ev, vp = "VP2")
+  bl <- s$Conc_LDL[s$time == t0][1]
+  tibble::tibble(
+    panel = sp$panel,
+    day = (s$time - t0) / 24,
+    pct_chg = 100 * (s$Conc_LDL - bl) / bl
+  )
+})) |>
+  dplyr::mutate(panel = factor(panel, levels = fig4_specs$panel))
+
+ggplot(fig4_sim, aes(day, pct_chg)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.8, colour = "black") +
+  geom_vline(xintercept = c(0, 28, 42), linetype = "dashed", colour = "darkorange", alpha = 0.7) +
+  facet_wrap(~panel, ncol = 2) +
+  coord_cartesian(ylim = c(-80, 20)) +
+  labs(
+    x = "Time from dosing start (days)",
+    y = "Percent change in LDL-C (%)",
+    title = "Figure 4 -- Alirocumab multiple-dose LDL-C calibration in VP2",
+    caption = "Replicates Figure 4A-D of Ming 2017 (Stein et al. 2012 dosing days 1, 29, 43 marked in orange)."
+  ) +
+  theme_bw()
+
+fig4_nadirs <- fig4_sim |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(
+    Nadir_pct = min(pct_chg),
+    Day_of_nadir = day[which.min(pct_chg)],
+    .groups = "drop"
+  )
+knitr::kable(
+  fig4_nadirs |>
+    dplyr::rename(
+      "Panel" = panel,
+      "LDL-C nadir (%)" = Nadir_pct,
+      "Day of nadir" = Day_of_nadir
+    ),
+  digits = 1,
+  caption = "Simulated LDL-C nadirs for Figure 4A-D (VP2)."
+)
+
+# Dose-monotonic deepening of nadir across 50, 100, 150 mg with atorvastatin
+nadir_vec <- fig4_nadirs$Nadir_pct
+stopifnot(
+  nadir_vec[1] > nadir_vec[2],
+  nadir_vec[2] > nadir_vec[3],
+  nadir_vec[1] < -45, nadir_vec[1] > -65,
+  nadir_vec[3] < -65, nadir_vec[3] > -78,
+  nadir_vec[4] < -60, nadir_vec[4] > -75
+)
+```
+
+# Validation 6 -- Figure 5 replication (VP0-VP4 response range and combination therapy)
+
+Figure 5A simulates all five virtual patients (`VP0`-`VP4`) under the Stein et
+al. (2012) protocol (10 mg QD atorvastatin run-in for 4,000 h, then 150 mg
+alirocumab SC on days 1, 29, and 43). The main text reports specific
+quantitative benchmarks from this simulation:
+
+* Maximum LDL-C reduction across `VP0`-`VP3` falls between **56% and 73%**.
+* `VP3` (alirocumab high responder) retains reduced LDL-C (within 5% of
+  baseline) until approximately **146 days from baseline** (103 days after the
+  last dose on study day 43).
+* `VP4` (alirocumab low responder) reaches a maximum reduction of **31%** and
+  returns within 5% of baseline at **67 days from baseline** (24 days after
+  the last dose).
+
+Figure 5B compares 75 mg alirocumab Q2W given alone (left) versus combined with
+40 mg daily atorvastatin (right) across all five virtual patients.
+
+```{r figure5a}
+ev5a <- rxode2::et(amt = 10, cmt = "Statin_gi", time = 0, ii = 24, addl = 350) |>
+  rxode2::et(amt = 150, cmt = "MAb_sc", time = c(t0, t0 + 28 * 24, t0 + 42 * 24)) |>
+  rxode2::et(seq(t0, t0 + 150 * 24, by = 12), cmt = "LDL_pl")
+
+fig5a_sim <- dplyr::bind_rows(lapply(names(vp_overrides), function(vp) {
+  s <- solve_vp(ev5a, vp = vp)
+  bl <- s$Conc_LDL[s$time == t0][1]
+  tibble::tibble(
+    VP = vp,
+    day = (s$time - t0) / 24,
+    pct_chg = 100 * (s$Conc_LDL - bl) / bl
+  )
+})) |>
+  dplyr::mutate(VP = factor(VP, levels = names(vp_overrides)))
+
+vp_cols <- c(VP0 = "#1b3a8a", VP1 = "#c0392b", VP2 = "#27ae60", VP3 = "#111111", VP4 = "#00bcd4")
+
+ggplot(fig5a_sim, aes(day, pct_chg, colour = VP)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.85) +
+  geom_vline(xintercept = c(0, 28, 42), linetype = "dashed", colour = "darkorange", alpha = 0.6) +
+  scale_colour_manual(values = vp_cols) +
+  coord_cartesian(ylim = c(-80, 10)) +
+  labs(
+    x = "Time from dosing start (days)",
+    y = "Percent change in LDL-C (%)",
+    colour = "Virtual patient",
+    title = "Figure 5A -- Range of alirocumab 150 mg responses across VP0-VP4",
+    caption = "Replicates Figure 5A of Ming 2017 (10 mg QD atorvastatin run-in + 150 mg alirocumab days 1, 29, 43)."
+  ) +
+  theme_bw()
+
+fig5a_summary <- fig5a_sim |>
+  dplyr::group_by(VP) |>
+  dplyr::summarise(
+    Max_reduction_pct = -min(pct_chg),
+    Day_of_nadir = day[which.min(pct_chg)] + 1,
+    Study_day_within_5pct = {
+      d_min <- day[which.min(pct_chg)]
+      after <- day[day > d_min & pct_chg >= -5]
+      if (length(after) > 0L) after[1] + 1 else NA_real_
+    },
+    .groups = "drop"
+  )
+
+knitr::kable(
+  fig5a_summary |>
+    dplyr::rename(
+      "Virtual patient" = VP,
+      "Max LDL-C reduction (%)" = Max_reduction_pct,
+      "Study day of nadir" = Day_of_nadir,
+      "Study day returning within 5% of baseline" = Study_day_within_5pct
+    ),
+  digits = 1,
+  caption = "Quantitative benchmarks for Figure 5A (1-indexed study days, matching Ming 2017 prose)."
+)
+
+vp03_max <- fig5a_summary$Max_reduction_pct[fig5a_summary$VP %in% c("VP0", "VP1", "VP2", "VP3")]
+vp3_ret <- fig5a_summary$Study_day_within_5pct[fig5a_summary$VP == "VP3"]
+vp4_max <- fig5a_summary$Max_reduction_pct[fig5a_summary$VP == "VP4"]
+vp4_ret <- fig5a_summary$Study_day_within_5pct[fig5a_summary$VP == "VP4"]
+
+# Paper prose: VP0-VP3 max reduction 56-73%, VP4 max reduction 31% returning at day 67,
+# VP3 returning at day 146.
+stopifnot(
+  min(vp03_max) >= 55, max(vp03_max) <= 75,
+  abs(vp4_max - 31) < 2,
+  abs(vp4_ret - 67) <= 3,
+  abs(vp3_ret - 146) <= 3
+)
+```
+
+```{r figure5b, fig.height = 4.2}
+# Figure 5B: 75 mg alirocumab Q2W for 185 days, alone vs + 40 mg QD atorvastatin
+# First run each VP to untreated baseline (10,000 h) so day 0 starts at Table 2 baseline.
+t_start <- 10000
+ev5b_alone <- rxode2::et(amt = 75, cmt = "MAb_sc", time = t_start, ii = 14 * 24, addl = 13) |>
+  rxode2::et(seq(t_start, t_start + 185 * 24, by = 24), cmt = "LDL_pl")
+ev5b_combo <- rxode2::et(amt = 75, cmt = "MAb_sc", time = t_start, ii = 14 * 24, addl = 13) |>
+  rxode2::et(amt = 40, cmt = "Statin_gi", time = t_start, ii = 24, addl = 185) |>
+  rxode2::et(seq(t_start, t_start + 185 * 24, by = 24), cmt = "LDL_pl")
+
+fig5b_sim <- dplyr::bind_rows(lapply(names(vp_overrides), function(vp) {
+  s_a <- solve_vp(ev5b_alone, vp = vp)
+  s_c <- solve_vp(ev5b_combo, vp = vp)
+  dplyr::bind_rows(
+    tibble::tibble(VP = vp, Regimen = "Alirocumab 75 mg Q2W alone",
+                   day = (s_a$time - t_start) / 24, LDL = s_a$Conc_LDL),
+    tibble::tibble(VP = vp, Regimen = "Alirocumab 75 mg Q2W + atorvastatin 40 mg QD",
+                   day = (s_c$time - t_start) / 24, LDL = s_c$Conc_LDL)
+  )
+})) |>
+  dplyr::mutate(VP = factor(VP, levels = names(vp_overrides)))
+
+ggplot(fig5b_sim, aes(day, LDL, colour = VP)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~Regimen, ncol = 2) +
+  scale_colour_manual(values = vp_cols) +
+  coord_cartesian(ylim = c(20, 180)) +
+  labs(
+    x = "Time from dosing start (days)",
+    y = "LDL-C concentration (mg/dL)",
+    colour = "Virtual patient",
+    title = "Figure 5B -- Alirocumab 75 mg Q2W alone vs with 40 mg QD atorvastatin",
+    caption = "Replicates Figure 5B of Ming 2017 across VP0-VP4."
+  ) +
+  theme_bw()
+
+# Verify combination therapy yields lower final-interval mean LDL-C than monotherapy for every VP
+fig5b_cmp <- fig5b_sim |>
+  dplyr::filter(day >= 170) |>
+  dplyr::group_by(VP, Regimen) |>
+  dplyr::summarise(mean_LDL = mean(LDL), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = Regimen, values_from = mean_LDL)
+stopifnot(all(
+  fig5b_cmp$`Alirocumab 75 mg Q2W + atorvastatin 40 mg QD` <
+    fig5b_cmp$`Alirocumab 75 mg Q2W alone`
+))
+```
+
+# Validation 7 -- Multi-drug pharmacology (statin, ezetimibe, fibrate)
+
+In addition to alirocumab, the packaged 52-ODE module carries complete PK/PD
+chains for atorvastatin, ezetimibe, and fibrate. Below we verify directional
+and quantitative lipid responses in `VP0` over 60 days of daily oral
+monotherapy.
+
+```{r other-drugs}
+run_mono <- function(label, cmt, dose_mg) {
+  ev <- rxode2::et(amt = dose_mg, cmt = cmt, time = 0, ii = 24, addl = 60) |>
+    rxode2::et(seq(0, 60 * 24, by = 24), cmt = "LDL_pl")
+  s <- solve_vp(ev, vp = "VP0")
+  b <- s[1, ]
+  e <- s[nrow(s), ]
+  tibble::tibble(
+    Regimen = label,
+    LDL_pct = 100 * (e$Conc_LDL / b$Conc_LDL - 1),
+    HDL_pct = 100 * (e$Conc_HDL / b$Conc_HDL - 1),
+    VLDL_pct = 100 * (e$Conc_VLDL / b$Conc_VLDL - 1),
+    ApoB_pct = 100 * (e$Conc_ApoB / b$Conc_ApoB - 1),
+    PCSK9_pct = 100 * (e$Conc_PCSK9 / b$Conc_PCSK9 - 1)
+  )
+}
+
+mono_tbl <- dplyr::bind_rows(
+  run_mono("Atorvastatin 10 mg QD", "Statin_gi", 10),
+  run_mono("Atorvastatin 40 mg QD", "Statin_gi", 40),
+  run_mono("Atorvastatin 80 mg QD", "Statin_gi", 80),
+  run_mono("Ezetimibe 10 mg QD", "Ezet_gi", 10),
+  run_mono("Fibrate 145 mg QD", "Fibrate_gi", 145)
+)
+
+knitr::kable(
+  mono_tbl |>
+    dplyr::rename(
+      "Monotherapy (VP0, day 60)" = Regimen,
+      "LDL-C (%)" = LDL_pct,
+      "HDL-C (%)" = HDL_pct,
+      "VLDL-C (%)" = VLDL_pct,
+      "ApoB (%)" = ApoB_pct,
+      "Free PCSK9 (%)" = PCSK9_pct
+    ),
+  digits = 1,
+  caption = "Day-60 lipid and PCSK9 percentage changes from VP0 baseline under monotherapy with the three oral drug modules."
+)
+
+# Mechanistic direction checks:
+# - Statin lowers LDL-C dose-dependently and raises PCSK9 via SREBP-2 feedback
+# - Ezetimibe lowers LDL-C by blocking dietary/biliary cholesterol absorption
+# - Fibrate lowers VLDL-C and raises HDL-C via LPL activation, ApoA1 induction, and CETP inhibition
+stopifnot(
+  mono_tbl$LDL_pct[1] < -10,
+  mono_tbl$LDL_pct[2] < mono_tbl$LDL_pct[1],
+  mono_tbl$LDL_pct[3] < mono_tbl$LDL_pct[2],
+  mono_tbl$PCSK9_pct[3] > 0,
+  mono_tbl$LDL_pct[4] < -10,
+  mono_tbl$VLDL_pct[5] < -20,
+  mono_tbl$HDL_pct[5] > 3
+)
+```
+
+# Assumptions, deviations and errata
+
+## Omission of the 22-ODE exploratory plaque dynamics module
+
+The full Ming (2017) platform consists of 74 ODEs: a 52-ODE whole-body
+cholesterol metabolism and lipid-lowering therapy module plus an exploratory
+22-ODE coronary plaque dynamics module (Figures 6 and 7, Table 3). The
+maintainers omitted the 22-ODE plaque module from this model file and opened an
+author correspondence query for the MATLAB SimBiology project because the
+published supplement omits essential pieces required to reproduce the plaque
+dynamics:
+
+1. **Four plaque ODEs omit their regulatory Hill-function terms**, leaving 33
+   parameters tabulated in Supplementary Table 1 unused even though Figure 2A
+   depicts those regulatory interactions:
+   * `d(Inflamm_plq)/dt = Inflamm_plq_increase_rate_k - Inflamm_plq * Inflamm_plq_decrease_rate_k`
+     (`Equations_v2.pdf`, p. 8) omits all five inflammatory drivers
+     (`Endo_Act_plq`, `Mac_Act_plq`, `SMC_Act_plq`, `OxLDL_plq`, `DeadCell_plq`;
+     15 unused parameters).
+   * `d(Apoptosis_plq)/dt = Apoptosis_plq_increase_rate_k - Apoptosis_plq * Apoptosis_plq_decrease_rate_k`
+     (`Equations_v2.pdf`, p. 9) omits `Inflamm_plq` and `OxLDL_plq` modulation
+     (6 unused parameters).
+   * `d(Mac_plq)/dt`, `d(Mac_Act_plq)/dt`, `d(SMC_plq)/dt`, and
+     `d(SMC_Act_plq)/dt` (`Equations_v2.pdf`, pp. 6-8) omit `Inflamm_plq` and
+     internalized-LDL modulation of cell activation (12 unused parameters).
+2. **Unreported conserved endothelial cell pool**: `Endo_plq` and
+   `Endo_Act_plq` form a strictly conserved pool
+   (`d(Endo_plq)/dt = -d(Endo_Act_plq)/dt`, p. 7) whose total cell count is
+   never reported anywhere in the article or supplements, yet `Endo_Act_plq`
+   gates all LDL entry into the plaque (`Endo_Act_LDL_EC50 = 10000` cells).
+3. **Undefined output intermediate**: `Cap_Core_Ratio` (used in
+   `Plaque_Stability`, p. 16) is not defined in `Equations_v2.pdf`.
+4. **No impact on plasma lipid/PCSK9 fidelity**: The plaque flux back onto
+   plasma `LDL_pl` and `HDL_pl` is negligible, as demonstrated by Validation 4
+   reproducing all 35 plasma entries of Table 2 to their last printed digit
+   without the plaque module.
+
+## Values not printed in the source
+
+* **`CETP_pl = 100 nmol`**: Plasma CETP amount enters the HDL-to-LDL and
+  HDL-to-VLDL exchange fluxes via
+  `CETP_pl^nh / (CETP_pl^nh + CETP_HDL_*_EC50^nh)` (`Equations_v2.pdf`, pp. 3,
+  4, 15) but is omitted from Supplementary Table 1. Supplementary Table 1 sets
+  `CETP_HDL_LDL_EC50 = CETP_HDL_VLDL_EC50 = 100 nmol` with the note "CETP is
+  not varied in the current model version", paralleling `ApoB_HDL_LDL_EC50` and
+  `ApoA1_RCT_EC50`, both of which are set equal to their baseline circulating
+  levels (so the Hill factor equals 0.5 at baseline). Setting
+  `CETP_pl = fixed(100)` nmol reproduces all 35 entries of Table 2 across
+  `VP0`-`VP4` and Figures 4-5 verbatim.
+* **Initial conditions**: Neither `Equations_v2.pdf` nor `SuppTable_Params.pdf`
+  tabulates species initial values. All 37 endogenous states are initialized to
+  the exact untreated `VP0` steady state (relative drift `< 2e-12` over 4,000 h)
+  so simulations begin at equilibrium without burn-in drift or division by zero
+  in `ApoB_pl`.
+
+## Corrections to printed equations and units in Supplements 1 and 2
+
+1. **Shifted `+ 1` / `- 1` inside fraction denominators**: In
+   `Equations_v2.pdf` (pp. 1, 3-5, 11), Word's equation editor placed `+ 1` or
+   `- 1` inside the denominator of several Hill modifiers (fibrate on LDL-LDLR
+   dissociation, bile excretion, LPL, and CETP; statin on cholesterol synthesis
+   and ApoA1; ER cholesterol on SREBP-2 activation). In each case, the sibling
+   equations on pp. 4-5 and 11-13 show the uncorrupted `(1 +/- Emax/Imax * Hill)`
+   form, which is implemented here.
+2. **Duplicated `Fibrate_LDL_Imax` in `d(LDLR_cs_P)/dt`** (`Equations_v2.pdf`,
+   p. 11): Printed with two nested `Fibrate_LDL_Imax` factors; restored to match
+   `d(LDL_LDLR_cs_P)/dt` directly below it on p. 11 and hepatic
+   `d(LDLR_cs_H)/dt` on p. 1.
+3. **Parenthesis and missing `=` in peripheral endosomal ODEs**
+   (`Equations_v2.pdf`, p. 12): `d(LDLR_en_P)/dt` has a misplaced parenthesis
+   inverting the sign of endosomal PCSK9-LDLR association (restored to match
+   mass balance with `d(PC9_LDLR_en_P)/dt` and symmetry with `d(LDLR_en_H)/dt`);
+   `d(PCSK9_en_P)/dt` omits the `=` sign before the leading minus.
+4. **`Chol_er_H` and `Chol_er_P` exponent placement** (`Equations_v2.pdf`,
+   p. 17): Printed as `base * e^((Chol_ic - base)/base)^Chol_er_exp`, missing
+   parentheses around `e^(...)`. Confirmed against Figure 3A to be the
+   exponential fit `base * exp(Chol_er_exp * (Chol_ic - base) / base)`.
+5. **Truncated `Conc_Chol_Tot` formula** (`Equations_v2.pdf`, p. 16): The
+   printed numerator stops after `HDL_pl` at the page margin; Figure 2A and
+   Table 2 confirm total cholesterol is the sum of LDL-C, HDL-C, and VLDL-C.
+6. **`LDLR_H_internalization_rate_k` in `d(LDLR_cs_H)/dt`**
+   (`Equations_v2.pdf`, p. 1): Printed as `LDL_LDLR_H_internalization_rate_k`,
+   whereas `d(LDLR_en_H)/dt` uses `LDLR_H_internalization_rate_k`. Both equal
+   `8.3 1/h` in Supplementary Table 1; using `LDLR_H_internalization_rate_k` in
+   both preserves exact receptor mass balance under parameter perturbation.
+7. **`ApoA1_ic_H_production_rate_k` printed unit**: Supplementary Table 1 prints
+   `1/hour`, whereas the ODE uses it as a zero-order synthesis rate (`nmol/h`).
+8. **Non-negative Hill-base guards**: Inside `model()`, Hill-function bases are
+   guarded with `max(..., 0)` so the fractional Hill exponent
+   `Statin_Chol_nh = 0.5` cannot evaluate to `NaN` under sub-tolerance negative
+   numerical undershoot at zero drug concentration in `rxode2`'s `liblsoda`
+   solver.
+9. **Continuous dietary cholesterol**: Implemented using the model's default
+   `switch_indiv_meals_on = 0` (`mealdaily_chol_amount = 300 mg` over
+   `mealdaily_duration = 24 h`). The discontinuous 3-meal schedule
+   (`meal1_*`-`meal3_*`) and SimBiology built-in dosing-scheduler placeholders
+   (`*_dose_amount`, `*_dose_cycles`, etc.) are omitted because `rxode2` handles
+   dosing via event tables.
+10. **Published errata check**: No published erratum or corrigendum was found
+    for Ming et al. (2017) (DOI `10.1177/1177625017710941`, PMID 28804243) as of
+    2026-12-25.
+
+# Session
+
+```{r session}
+sessionInfo()
+```
