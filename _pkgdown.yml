@@ -4840,6 +4840,8 @@ navbar:
         href: articles/DeBonis_2025_il12_qsp.html
       - text: "Il12 qsp (DeBonis 2025)"
         href: articles/DeBonis_2025_il12_qsp.html
+      - text: "Il2 mouse qsp (Momin 2022)"
+        href: articles/Momin_2022_il2_mouse_qsp.html
       - text: "Ilaprazole (Yu 2024)"
         href: articles/Yu_2024_ilaprazole.html
       - text: "IlofotaseAlfa (Peters 2016)"
@@ -13644,6 +13646,7 @@ articles:
   - articles/Mohanan_2017_fludarabine
   - articles/Mohlmann_2026_prednisolone
   - articles/Molto_2016_atazanavir_ritonavir
+  - articles/Momin_2022_il2_mouse_qsp
   - articles/Momper_2016_fluconazole
   - articles/Mondick_2006_dactinomycin
   - articles/Mondick_2018_empagliflozin

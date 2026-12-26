@@ -1,0 +1,653 @@
+---
+title: "Intratumoral collagen-binding IL-2 fusion proteins (Momin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intratumoral collagen-binding IL-2 fusion proteins (Momin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Momin_2022_il2_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Momin_2022_il2_mouse_qsp"))$description`
+* Article: [Momin et al., Nat Commun 2022;13:109](https://doi.org/10.1038/s41467-021-27390-6)
+* Published MATLAB implementation (v1.0): [Zenodo 10.5281/zenodo.5546653](https://doi.org/10.5281/zenodo.5546653)
+* Vascular transport sub-model: [Schmidt & Wittrup, Mol Cancer Ther 2009;8:2861-2871](https://doi.org/10.1158/1535-7163.MCT-09-0195)
+
+# Population and experimental system
+
+The mechanistic model represents intratumoral administration of collagen-binding
+interleukin-2 (IL-2) fusion proteins into established subcutaneous B16F10
+melanoma flank tumors in female C57BL/6NTac mice (6-8 weeks of age at arrival).
+In the in vivo efficacy and biodistribution studies, mice were inoculated with
+`1 x 10^6` B16F10 cells subcutaneously on day 0 and received intratumoral
+injections of `0.1 nmol` fusion protein in `20 uL` sterile PBS starting on
+day 6 (tumor area ~25 mm^2; model nominal tumor volume `50 mm^3`, with
+`100 mm^3` used in the blood-exchange mass balance in the published MATLAB
+code).
+
+Because the intratumoral injection volume (`20 uL`) exceeds the tumor's initial
+hold-up capacity (~10 uL at void fraction ~0.2 in a `50 mm^3` tumor), half of
+the dose is retained initially in the tumor (`[L]0 = 1e-6 M`) while the
+remainder disseminates immediately into the `2 mL` mouse blood volume
+(`[Lblood]0 = 2.5e-8 M`; Supplementary Table 2). Baseline intratumoral collagen
+binding-site density (`[C]0 = 2e-7 M`) was derived from B16F10 tumor
+hydroxyproline quantification (Supplementary Fig. 11 and Supplementary Table 2),
+and baseline IL-2 receptor density (`[R]0 = 2.49e-13 M`, printed as
+`2.5e-13 M`) was derived from flow cytometry of day-6 B16F10 tumors
+(`150 x 10^3` T and NK cells per g tumor at `1000` receptors/cell;
+Supplementary Fig. 6 and Supplementary Table 2).
+
+The same population metadata are available programmatically via
+`readModelDb("Momin_2022_il2_mouse_qsp")()$population`:
+
+```{r population-meta}
+mod <- readModelDb("Momin_2022_il2_mouse_qsp")
+ui <- rxode2::rxode(mod)
+str(ui$population)
+```
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is recorded as an in-file trailing comment on
+every `ini()` entry in `inst/modeldb/specificDrugs/Momin_2022_il2_mouse_qsp.R`.
+The table below collects all model parameters, sub-model equations, and ODEs
+with their source locations across Momin et al. (2022) and its published
+MATLAB code (`Inputs.m`, `Momin2021.m`, `SchmidtPerm.m`, `SchmidtVoid.m`).
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `lmw` (`Mw`) | `log(137)` | kDa | Fig. 1e; `Momin2021.m` line 111 (lead construct `LAIR-LAIR-MSAH464Q-IL2`) |
+| `lkd_col` (`Kd,col`) | `log(14e-9)` | M | `Momin2021.m` line 111 (`14e-9 M`; Fig. 1e reports `13 nM`, Fig. 2c scatter `13.8e-9 M`) |
+| `lrcap` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
+| `lrkrogh` (`RKrogh`) | `log(75e-6)` | m | Supplementary Table 1 (`75 um`); `Inputs.m` line 57 (`75E-6`) |
+| `lvtumor` (`Vtumor`) | `log(100e-6)` | L | `Momin2021.m` line 619 (`100E-6` L = `100 mm^3`; Supp. Table 1 prints `50 mm^3`) |
+| `lvblood` (`Vblood`) | `log(2e-3)` | L | Supplementary Table 1 (`~2 mL`); `Momin2021.m` line 619 (`2E-3` L) |
+| `lkon_col` (`kon,col`) | `log(1e5)` | 1/(M*s) | Supplementary Table 1; `Inputs.m` line 40 (`1E5`) |
+| `lkdeg` (`kdeg`) | `log(0.01 / 3600)` | 1/s | Supplementary Table 1 (`0.01 hr^-1`); `Inputs.m` line 48 (`0.01/(60*60)`) |
+| `lthalf_col` (`Th_C`) | `log(30 * 86400)` | s | Supplementary Fig. 10 caption (`30 days`); `Momin2021.m` line 20 (`Th_C = 30`) |
+| `col_turn_on` (`A`) | `0` | unitless | `Momin2021.m` lines 61 & 111 (`A = 0` primary model; `A = 1` in Supp. Fig. 10) |
+| `lkon_il2r` (`kon,IL2R`) | `log(1.26e6)` | 1/(M*s) | Supplementary Table 1; `Momin2021.m` line 42 (Charych et al. 2017) |
+| `lkoff_il2r` (`koff,IL2R`) | `log(0.301)` | 1/s | Supplementary Table 1; `Momin2021.m` line 43 (Charych et al. 2017) |
+| `lkint_il2r` (`kint,IL2R`) | `log(0.04 / 60)` | 1/s | `Momin2021.m` line 44 (`4E-2/60` = `2.4 h^-1`; Supp. Table 1 prints `0.4 h^-1`) |
+| `lkprolif_il2r` (`kprolif,IL2R`) | `log(1 / 86400)` | 1/s | Supplementary Table 1 (`1 day^-1`); `Inputs.m` line 47 (Kosmrlj et al. 2010) |
+| `lconc_col0` (`[C]0`) | `log(2e-7)` | M | Supplementary Table 2; `Momin2021.m` line 28 (`2E-7`) |
+| `lconc_tumor0` (`[L]0`) | `log(1e-6)` | M | Supplementary Table 2; `Momin2021.m` line 26 (`1E-6`) |
+| `lconc_blood0` (`[Lblood]0`) | `log(2.5e-8)` | M | Supplementary Table 2; `Inputs.m` line 28 (`2.5E-8`) |
+| `lcells_il2r` (`cells`) | `log(150e3)` | cells/mL | Supplementary Table 2 (`150 x 10^3` cells/g); `Momin2021.m` line 35 (`150E3`) |
+| `lrec_per_cell` (`NR`) | `log(1000)` | receptors/cell | Supplementary Table 2; `Momin2021.m` line 37 (`1000`) |
+| `il2r_on` (`receptor`) | `1` | unitless | `Momin2021.m` line 33 (`receptor = 1`) |
+| `mol_r` | `10^(-0.31 + 0.43 * log10(mw))` | nm | Supplementary Table 1; `Inputs.m` line 53 (Smilgies & Folta-Stogniew 2015) |
+| `perm_cap` (`P`) | Two-pore model (`Rsmall = 4.5 nm`, `Rlarge = 500 nm`) | m/s | `SchmidtPerm.m`; `Inputs.m` line 54 (Schmidt & Wittrup 2009; Paine & Scherr 1975) |
+| `eps_void` (`e`) | Two-pore void fraction (`Vi = 0.5`, `13.8 nm` / `1000 nm`) | unitless | `SchmidtVoid.m`; `Inputs.m` line 55 (Schmidt & Wittrup 2009) |
+| `kesc` (`k3`) | `2 * P * Rcap / (RKrogh^2 * e)` | 1/s | `Inputs.m` line 58 (Krogh cylinder; Supp. Table 1 omits `1/e`) |
+| `kclear` (`k4`) | `exp(-3.3 + 4.9 / (1 + exp((log(mol_r) - 1.4) / 0.25))) / 3600` | 1/s | `Inputs.m` line 63 (Schmidt & Wittrup 2009) |
+| ODEs (`d/dt(...)`) | 8 concentration states (`M`) | M/s | Supplementary Table 3; `Momin2021.m` lines 615-627 |
+| `frac_activity` | `1 / (1 + (koff_il2r / kon_il2r) / Ctumor)` | fraction | Main text Eq. 2; `Momin2021.m` lines 154-159, 574-579 |
+
+## Dimensional analysis of derived quantities and ODE terms
+
+Every state in the ODE system carries units of molar concentration (`M = mol/L`)
+and time is in seconds (`s`), so every ODE right-hand side must have units of
+`M/s`:
+
+| Quantity / ODE term | Expression | Dimensional check | Result |
+|---|---|---|---|
+| `mol_r` | `10^(-0.31 + 0.43 * log10(mw))` | Empirical scaling from `mw` (kDa) | `nm` |
+| `dfree` | `3e-6 / mol_r` | `(cm^2 * nm / s) / nm` | `cm^2/s` |
+| `perm_cap` | `dfree * (dpdf * sig * fa) * 1e-2` | `(cm^2/s) * (1/cm) * (m/cm)` | `m/s` |
+| `kesc` | `2 * perm_cap * rcap / (rkrogh^2 * eps_void)` | `(m/s) * m / (m^2 * 1)` | `1/s` |
+| `bind_col_free` | `kon_col * collagen * tumor_free / eps_void - koff_col * complex_col` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
+| `bind_il2r_free` | `kon_il2r * il2r * tumor_free / eps_void - koff_il2r * complex_il2r` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
+| Tumor exchange term | `kesc * eps_void * (central - tumor_free) / eps_void` | `(1/s) * 1 * M / 1` | `M/s` |
+| Blood exchange term | `kesc * eps_void * (tumor_free / eps_void - central) * (vtumor * eps_void / vblood)` | `(1/s) * 1 * M * (L / L)` | `M/s` |
+| `prolif_il2r` | `kprolif_il2r * r_total * (1 - r_total / r_cap)` | `(1/s) * M * (1 - M/M)` | `M/s` |
+| `conc_il2r0` | `il2r_on * cells_il2r * rec_per_cell * 1000 / 6.022e23` | `(cells/mL) * (rec/cell) * (mL/L) / (rec/mol)` | `M` |
+
+# Mechanistic verification checks
+
+Before replicating the published figures, we verify internal consistency of the
+packaged ODE system: (1) exact conservation of total intratumoral collagen
+binding sites (`collagen + complex_col + complex_col_il2r == conc_col0`),
+(2) drug-free baseline steady-state hold for collagen and zero drug states when
+`conc_tumor0 = 0` and `conc_blood0 = 0`, and (3) non-negativity of all states
+for the default lead construct over the 72 h (`259200 s`) simulation window.
+
+```{r mechanistic-checks}
+ev_72h <- rxode2::et(seq(0, 259200, by = 60))
+
+# 1. Default lead construct (LAIR-LAIR-MSAH464Q-IL2) with tight tolerances
+sim_default <- rxode2::rxSolve(ui, ev_72h, rtol = 1e-12, atol = 1e-18) |>
+  as.data.frame()
+
+col_total <- sim_default$collagen + sim_default$complex_col + sim_default$complex_col_il2r
+col_rel_err <- max(abs(col_total / 2e-7 - 1))
+stopifnot(!anyNA(sim_default))
+stopifnot(col_rel_err < 1e-10)
+stopifnot(all(sim_default$Ctumor >= 0))
+stopifnot(all(sim_default$Cc >= 0))
+
+# 2. Collagen conservation also holds with collagen turnover enabled (col_turn_on = 1)
+sim_turn <- rxode2::rxSolve(
+  ui,
+  ev_72h,
+  params = c(col_turn_on = 1),
+  rtol = 1e-12,
+  atol = 1e-18
+) |>
+  as.data.frame()
+col_turn_err <- max(abs(
+  (sim_turn$collagen + sim_turn$complex_col + sim_turn$complex_col_il2r) / 2e-7 - 1
+))
+stopifnot(col_turn_err < 1e-10)
+
+# 3. Drug-free baseline check (no drug injected, no IL-2R proliferation)
+sim_zero <- rxode2::rxSolve(
+  ui,
+  ev_72h,
+  params = c(
+    lconc_tumor0 = -Inf,
+    lconc_blood0 = -Inf,
+    lkprolif_il2r = -Inf
+  ),
+  rtol = 1e-12,
+  atol = 1e-18
+) |>
+  as.data.frame()
+zero_col_err <- max(abs(sim_zero$collagen / 2e-7 - 1))
+zero_il2r_err <- max(abs(sim_zero$il2r / (150e3 * 1000 * 1000 / 6.022e23) - 1))
+stopifnot(zero_col_err < 1e-10)
+stopifnot(zero_il2r_err < 1e-10)
+stopifnot(max(abs(sim_zero$Ctumor)) == 0)
+stopifnot(max(abs(sim_zero$Cc)) == 0)
+
+check_tbl <- tibble::tibble(
+  check = c(
+    "Total collagen conservation (col_turn_on = 0)",
+    "Total collagen conservation (col_turn_on = 1)",
+    "Drug-free baseline collagen hold",
+    "Drug-free baseline IL-2R hold (kprolif = 0)"
+  ),
+  max_rel_error = c(col_rel_err, col_turn_err, zero_col_err, zero_il2r_err),
+  status = "Pass"
+)
+
+check_tbl |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Max relative error" = max_rel_error,
+    "Status" = status
+  ) |>
+  knitr::kable(digits = 12, caption = "Mechanistic mass-balance and steady-state checks over 72 h.")
+```
+
+# Replicate published figures
+
+## Five IL-2 fusion proteins (Supplementary Figs. 8a-b and 9a-b)
+
+We simulate the five engineered IL-2 fusion proteins from `Momin2021.m`
+(lines 111-125): `LAIR-LAIR-MSAH464Q-IL2` (`137 kDa`, `14 nM`),
+`LAIR-LAIRx-MSAH464Q-IL2` (`137 kDa`, `130 nM`), `LAIRx-LAIRx-MSAH464Q-IL2`
+(`137 kDa`, `5 uM`), `LAIR-IL2` (`32 kDa`, `221 nM`), and `LAIRx-IL2`
+(`32 kDa`, `5 uM`). We also compute the 72 h activity duration with
+`kdeg = 0` alongside the published v1.0 code value (`kdeg = 0.01 h^-1`) to
+illustrate the minor revision shift described in Assumptions and deviations.
+
+```{r supp-fig-8-and-9}
+il2_constructs <- tibble::tribble(
+  ~construct,                 ~mw_kda, ~kd_col_m, ~pub_act_days,
+  "LAIR-LAIR-MSAH464Q-IL2",   137,     14e-9,     1.33,
+  "LAIR-LAIRx-MSAH464Q-IL2",  137,     130e-9,    0.99,
+  "LAIRx-LAIRx-MSAH464Q-IL2", 137,     5e-6,      0.44,
+  "LAIR-IL2",                 32,      221e-9,    0.24,
+  "LAIRx-IL2",                32,      5e-6,      0.13
+)
+
+trapz_days <- function(time_s, y) {
+  sum(0.5 * (y[-1] + y[-length(y)]) * diff(time_s)) / 86400
+}
+
+sim_il2_list <- lapply(seq_len(nrow(il2_constructs)), function(i) {
+  row <- il2_constructs[i, ]
+  s <- rxode2::rxSolve(
+    ui,
+    ev_72h,
+    params = c(lmw = log(row$mw_kda), lkd_col = log(row$kd_col_m)),
+    rtol = 1e-12,
+    atol = 1e-18
+  ) |>
+    as.data.frame()
+  s$construct <- row$construct
+  s$time_h <- s$time / 3600
+  s$pct_id_heldup <- s$Ctumor / 1e-6 * 100
+  s$pct_il2r_consumed <- s$il2r_internalized / 1e-6 * 100
+  s$pct_id_blood <- s$Cc / 5e-8 * 100
+  s
+})
+sim_il2 <- dplyr::bind_rows(sim_il2_list) |>
+  dplyr::mutate(construct = factor(construct, levels = il2_constructs$construct))
+
+# Activity duration with kdeg = 0 (pre-revision check)
+act_kdeg0 <- vapply(seq_len(nrow(il2_constructs)), function(i) {
+  row <- il2_constructs[i, ]
+  s0 <- rxode2::rxSolve(
+    ui,
+    ev_72h,
+    params = c(lmw = log(row$mw_kda), lkd_col = log(row$kd_col_m), lkdeg = -Inf),
+    rtol = 1e-12,
+    atol = 1e-18
+  ) |>
+    as.data.frame()
+  trapz_days(s0$time, s0$frac_activity)
+}, numeric(1))
+
+act_summary <- sim_il2 |>
+  dplyr::group_by(construct) |>
+  dplyr::summarise(
+    sim_act_days = trapz_days(time, frac_activity),
+    sim_blood_act_days = trapz_days(time, frac_activity_blood),
+    max_il2r_consumed_pct = max(pct_il2r_consumed),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(il2_constructs, by = "construct") |>
+  dplyr::mutate(sim_act_kdeg0_days = act_kdeg0)
+
+# Assert exact rank-order preservation across all five IL-2 fusion proteins
+stopifnot(all(diff(act_summary$sim_act_days) < 0))
+# Assert IL-2R consumption stays a minor sink (< 1.5% of held-up dose; Supp. Fig. 9a)
+stopifnot(all(act_summary$max_il2r_consumed_pct < 1.5))
+
+act_summary |>
+  dplyr::select(
+    construct, mw_kda, kd_col_m, pub_act_days,
+    sim_act_days, sim_act_kdeg0_days, sim_blood_act_days, max_il2r_consumed_pct
+  ) |>
+  dplyr::mutate(kd_nm = kd_col_m * 1e9) |>
+  dplyr::select(
+    construct, mw_kda, kd_nm, pub_act_days,
+    sim_act_days, sim_act_kdeg0_days, sim_blood_act_days, max_il2r_consumed_pct
+  ) |>
+  dplyr::rename(
+    "Construct" = construct,
+    "Mw (kDa)" = mw_kda,
+    "Kd,col (nM)" = kd_nm,
+    "Published activity (days)" = pub_act_days,
+    "Simulated v1.0 code (days)" = sim_act_days,
+    "Simulated kdeg = 0 (days)" = sim_act_kdeg0_days,
+    "Blood activity (days)" = sim_blood_act_days,
+    "IL-2R consumed (% held-up)" = max_il2r_consumed_pct
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Predicted 72 h intratumoral activity duration, blood activity duration, and cumulative IL-2R internalization for the five IL-2 fusion proteins."
+  )
+```
+
+```{r plot-supp-fig-8a}
+# Replicates Supplementary Fig. 8a of Momin et al. (2022)
+ggplot(sim_il2, aes(x = time_h, y = pct_id_heldup, color = construct)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~construct, ncol = 1) +
+  coord_cartesian(ylim = c(0, 100)) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  labs(
+    x = "Hours Post-Injection",
+    y = "Tumor (% I.D. held-up)",
+    title = "Supplementary Fig. 8a - Intratumoral retention of IL-2 fusion proteins",
+    caption = "Replicates Supplementary Fig. 8a of Momin et al. (2022)."
+  )
+```
+
+```{r plot-supp-fig-8b}
+# Replicates Supplementary Fig. 8b of Momin et al. (2022)
+ggplot(sim_il2, aes(x = time_h, y = frac_activity, color = construct)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~construct, ncol = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  labs(
+    x = "Hours Post-Injection",
+    y = "Tumor Fractional Activity",
+    title = "Supplementary Fig. 8b - Intratumoral fractional activity over time",
+    caption = "Replicates Supplementary Fig. 8b of Momin et al. (2022)."
+  )
+```
+
+```{r plot-supp-fig-9ab}
+# Replicates Supplementary Fig. 9a and 9b of Momin et al. (2022)
+sim_9ab <- sim_il2 |>
+  dplyr::select(construct, time_h, pct_il2r_consumed, pct_id_blood) |>
+  tidyr::pivot_longer(
+    cols = c(pct_il2r_consumed, pct_id_blood),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      metric,
+      pct_il2r_consumed = "IL-2R consumed (% I.D. held-up)",
+      pct_id_blood = "Blood (% I.D.)"
+    )
+  )
+
+ggplot(sim_9ab, aes(x = time_h, y = value, color = construct)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~metric, scales = "free_y") +
+  theme_bw() +
+  labs(
+    x = "Hours Post-Injection",
+    y = "Percentage",
+    color = "Construct",
+    title = "Supplementary Fig. 9a-b - IL-2R consumption and systemic blood exposure",
+    caption = "Replicates Supplementary Fig. 9a-b of Momin et al. (2022)."
+  )
+```
+
+## Molecular weight and collagen affinity heatmaps (Fig. 2c and Supplementary Fig. 9c)
+
+We sweep the `10 x 10` log-spaced parameter grid of `Momin2021.m` lines 63-78
+(`Mw` from `1` to `1000 kDa`, `Kd,col` from `1e-10` to `1e-5 M`) to reproduce
+the tumor activity duration map (Fig. 2c) and blood activity duration map
+(Supplementary Fig. 9c).
+
+```{r fig-2c-and-supp-9c}
+ev_grid <- rxode2::et(seq(0, 259200, by = 300))
+mw_seq <- 10^seq(0, 3, length.out = 10)
+kd_seq <- 10^seq(-10, -5, length.out = 10)
+grid_df <- tidyr::crossing(mw_kda = mw_seq, kd_col_m = kd_seq)
+
+grid_res <- lapply(seq_len(nrow(grid_df)), function(i) {
+  s <- rxode2::rxSolve(
+    ui,
+    ev_grid,
+    params = c(
+      lmw = log(grid_df$mw_kda[i]),
+      lkd_col = log(grid_df$kd_col_m[i])
+    ),
+    rtol = 1e-11,
+    atol = 1e-17
+  ) |>
+    as.data.frame()
+  tibble::tibble(
+    mw_kda = grid_df$mw_kda[i],
+    kd_col_m = grid_df$kd_col_m[i],
+    tumor_act_days = trapz_days(s$time, s$frac_activity),
+    blood_act_days = trapz_days(s$time, s$frac_activity_blood)
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Blood activity stays << tumor activity across the entire design space (Supp. Fig. 9c < 0.08 days)
+stopifnot(max(grid_res$blood_act_days) < 0.09)
+stopifnot(max(grid_res$tumor_act_days) > 1.2)
+stopifnot(min(grid_res$tumor_act_days) < 0.05)
+
+ggplot(grid_res, aes(x = kd_col_m, y = mw_kda, z = tumor_act_days)) +
+  geom_contour_filled(bins = 10) +
+  geom_point(
+    data = il2_constructs,
+    aes(x = kd_col_m, y = mw_kda),
+    inherit.aes = FALSE,
+    shape = 21,
+    fill = "white",
+    color = "black",
+    size = 3
+  ) +
+  scale_x_log10() +
+  scale_y_log10() +
+  theme_bw() +
+  labs(
+    x = "Collagen Affinity Kd (M)",
+    y = "Molecular Weight (kDa)",
+    fill = "Activity (days)",
+    title = "Figure 2c - Intratumoral activity duration across Mw and collagen affinity",
+    caption = "Replicates Figure 2c of Momin et al. (2022); open circles mark the five IL-2 fusion proteins."
+  )
+```
+
+```{r plot-supp-fig-9c}
+# Replicates Supplementary Fig. 9c of Momin et al. (2022)
+ggplot(grid_res, aes(x = kd_col_m, y = mw_kda, z = blood_act_days)) +
+  geom_contour_filled(bins = 8) +
+  scale_x_log10() +
+  scale_y_log10() +
+  theme_bw() +
+  labs(
+    x = "Collagen Affinity Kd (M)",
+    y = "Molecular Weight (kDa)",
+    fill = "Blood activity (days)",
+    title = "Supplementary Fig. 9c - Systemic blood activity duration across Mw and Kd",
+    caption = "Replicates Supplementary Fig. 9c of Momin et al. (2022)."
+  )
+```
+
+## Sensitivity analysis baseline verification (Supplementary Fig. 10)
+
+In Supplementary Fig. 10 (`Momin2021.m` lines 253-433), collagen turnover is
+switched on (`col_turn_on = 1`, `Th_C = 30 days`) and nine theoretical proteins
+(`Mw = 500, 100, 10 kDa` crossed with `Kd,col = 1 nM, 100 nM, 5 uM`) are
+evaluated at baseline (`n = 1`) and across a 6-order-of-magnitude sweep. We
+verify that all nine baseline cells reproduce the published heatmap values to
+the printed single-decimal precision.
+
+```{r supp-fig-10-check}
+supp10_ref <- tibble::tribble(
+  ~mw_kda, ~kd_col_m, ~pub_days,
+  500,     1e-9,      1.4,
+  500,     100e-9,    0.9,
+  500,     5e-6,      0.4,
+  100,     1e-9,      1.4,
+  100,     100e-9,    0.8,
+  100,     5e-6,      0.4,
+  10,      1e-9,      0.9,
+  10,      100e-9,    0.1,
+  10,      5e-6,      0.0
+)
+
+supp10_sim <- supp10_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_days = {
+      s <- rxode2::rxSolve(
+        ui,
+        ev_72h,
+        params = c(lmw = log(mw_kda), lkd_col = log(kd_col_m), col_turn_on = 1),
+        rtol = 1e-12,
+        atol = 1e-18
+      ) |>
+        as.data.frame()
+      trapz_days(s$time, s$frac_activity)
+    },
+    rounded_sim = round(sim_days, 1),
+    abs_diff = abs(sim_days - pub_days)
+  ) |>
+  dplyr::ungroup()
+
+# Every cell matches the printed Supplementary Fig. 10 value to 1 decimal place
+stopifnot(all(supp10_sim$rounded_sim == supp10_sim$pub_days))
+
+supp10_sim |>
+  dplyr::mutate(kd_nm = kd_col_m * 1e9) |>
+  dplyr::select(mw_kda, kd_nm, pub_days, sim_days, rounded_sim) |>
+  dplyr::rename(
+    "Mw (kDa)" = mw_kda,
+    "Kd,col (nM)" = kd_nm,
+    "Published Supp. Fig. 10 (days)" = pub_days,
+    "Simulated (days)" = sim_days,
+    "Rounded (1 dp)" = rounded_sim
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Verification of all nine baseline cells (n = 1, col_turn_on = 1) in Supplementary Fig. 10."
+  )
+```
+
+## PET-imaged fusion proteins and PKNCA exposure check (Fig. 3d and Supplementary Fig. 15)
+
+To validate tumor disposition without IL-2R internalization artifacts, Momin
+et al. (2022) imaged five `89Zr`-labeled IL-2-free fusion proteins (`95 kDa`
+and `15 kDa`) over 72 h (Fig. 3c-d and Supplementary Fig. 15; `Momin2021.m`
+lines 483-502). We simulate all five proteins, compute 24 h tumor exposure
+(`AUC0-1d` in `%ID*days`) via **PKNCA**, and compare against both the
+paper's published modeled AUC (Fig. 3d Source Data) and measured PET AUC
+(mean +/- s.d., n = 4-5 mice/group).
+
+```{r pet-pknca-validation}
+pet_constructs <- tibble::tribble(
+  ~construct,             ~mw_kda, ~kd_col_m, ~pub_modeled_auc1d, ~pub_measured_auc1d,
+  "LAIR-LAIR-MSAH464Q",   95,      20e-9,     44.32,              65.53,
+  "LAIR-LAIRx-MSAH464Q",  95,      158e-9,    28.09,              49.53,
+  "LAIRx-LAIRx-MSAH464Q", 95,      5e-6,      22.53,              35.89,
+  "LAIR",                 15,      102e-9,    6.73,               18.19,
+  "LAIRx",                15,      5e-6,      2.72,               14.17
+)
+
+sim_pet <- lapply(seq_len(nrow(pet_constructs)), function(i) {
+  row <- pet_constructs[i, ]
+  s <- rxode2::rxSolve(
+    ui,
+    ev_72h,
+    params = c(lmw = log(row$mw_kda), lkd_col = log(row$kd_col_m)),
+    rtol = 1e-12,
+    atol = 1e-18
+  ) |>
+    as.data.frame()
+  s$id <- i
+  s$construct <- row$construct
+  s$time_day <- s$time / 86400
+  s$pct_id <- s$Ctumor / 1e-6 * 100
+  s
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(construct = factor(construct, levels = pet_constructs$construct))
+
+# Compute 24 h (0-1 day) tumor exposure AUC via PKNCA (time-zero row present by design)
+nca_conc_df <- sim_pet |>
+  dplyr::filter(!is.na(pct_id)) |>
+  dplyr::select(id, construct, time_day, pct_id)
+
+nca_dose_df <- pet_constructs |>
+  dplyr::mutate(id = dplyr::row_number(), time_day = 0, amt = 100) |>
+  dplyr::select(id, construct, time_day, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc_df, pct_id ~ time_day | construct + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose_df, amt ~ time_day | construct + id)
+intervals <- data.frame(start = 0, end = 1, auclast = TRUE, cmax = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(construct, sim_auc1d = PPORRES)
+
+pet_cmp <- pet_constructs |>
+  dplyr::left_join(nca_auc, by = "construct") |>
+  dplyr::mutate(
+    diff_vs_pub_model_pct = (sim_auc1d - pub_modeled_auc1d) / pub_modeled_auc1d * 100
+  )
+
+# Strict rank order matches both the paper's model and the in vivo PET measurements
+stopifnot(all(diff(pet_cmp$sim_auc1d) < 0))
+# Model consistently underestimates measured PET AUC due to unmodeled viscous matrix entrapment (Fig. 3d)
+stopifnot(all(pet_cmp$sim_auc1d < pet_cmp$pub_measured_auc1d))
+
+pet_cmp |>
+  dplyr::mutate(kd_nm = kd_col_m * 1e9) |>
+  dplyr::select(
+    construct, mw_kda, kd_nm, sim_auc1d, pub_modeled_auc1d,
+    diff_vs_pub_model_pct, pub_measured_auc1d
+  ) |>
+  dplyr::rename(
+    "PET construct" = construct,
+    "Mw (kDa)" = mw_kda,
+    "Kd,col (nM)" = kd_nm,
+    "Simulated AUC0-1d (%ID*days)" = sim_auc1d,
+    "Published modeled AUC0-1d (%ID*days)" = pub_modeled_auc1d,
+    "Diff vs published model (%)" = diff_vs_pub_model_pct,
+    "Measured PET AUC0-1d (%ID*days)" = pub_measured_auc1d
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA 24 h tumor exposure (AUC0-1d) for the five PET-imaged fusion proteins compared against Fig. 3d Source Data."
+  )
+```
+
+```{r plot-supp-fig-15a}
+# Replicates Supplementary Fig. 15a of Momin et al. (2022)
+ggplot(sim_pet, aes(x = time / 3600, y = pct_id, color = construct)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~construct, ncol = 1) +
+  coord_cartesian(ylim = c(0, 100)) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  labs(
+    x = "Hours Post-Injection",
+    y = "Tumor (% I.D. held-up)",
+    title = "Supplementary Fig. 15a - Simulated tumor escape of PET-imaged fusion proteins",
+    caption = "Replicates Supplementary Fig. 15a of Momin et al. (2022)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Published code vs. printed Supplementary Tables 1-3.** Where the authors'
+  published MATLAB implementation (`doi:10.5281/zenodo.5546653`,
+  `noormomin/Intratumoral-Immunotherapy-PK` v1.0) differs from the printed
+  Supplementary Tables, this packaged model follows the published code:
+  1. *Tumor volume in the blood-exchange mass balance (`lvtumor`).*
+     `Momin2021.m` line 619 uses `100E-6 L` (`100 mm^3`), whereas
+     Supplementary Table 1 prints `50 mm^3`. The code value (`100e-6 L`) is
+     used.
+  2. *IL-2R complex internalization rate (`lkint_il2r`).* `Momin2021.m` line 44
+     sets `kendo_R = 4E-2 / 60` s^-1 (`2.4 h^-1`), whereas Supplementary
+     Table 1 prints `0.4 h^-1`. The code value (`0.04 / 60` s^-1) is used;
+     because total IL-2R-mediated consumption is `< 1.5%` of held-up dose,
+     the effect on tumor activity duration is negligible (`< 0.015` days).
+  3. *Void-fraction scaling of tumor-state ODEs and `kesc`.* `Inputs.m`
+     line 58 defines `k3 = 2 * P * Rcap / (Rk^2) * (1 / e)` (omitting `1/e`
+     in Supplementary Table 1), and `Momin2021.m` line 627 multiplies every
+     tumor-state derivative by `1 / e` (omitted in Supplementary Table 3).
+     The code's scaling is implemented verbatim so that all 9 baseline cells
+     of Supplementary Fig. 10 match the printed figure to 1 decimal place.
+  4. *Printed typo in `d[LCR]/dt` (Supplementary Table 3).* Supplementary
+     Table 3 prints `+ k_on,IL2R * [C] * [LR] / e` as the last term of
+     `d[LCR]/dt` (duplicating the second term). `Momin2021.m` line 621 uses
+     the mass-balanced term `+ k12 * LC * R / k5`, which is implemented here.
+  5. *Serum proteolysis `kdeg` revision difference.* The published v1.0 code
+     (revised August 2021) includes `kdeg = 0.01 h^-1` (`Inputs.m` line 48;
+     Supplementary Table 1), which reproduces all 9 baseline cells of
+     Supplementary Fig. 10 exactly and yields tumor activity durations of
+     `1.27, 0.83, 0.37, 0.23, 0.12` days for the five IL-2 fusion proteins.
+     Setting `kdeg = 0` yields `1.33, 0.95, 0.45, 0.24, 0.13` days, closely
+     matching the pre-revision printed labels in Fig. 2c and Supplementary
+     Fig. 8b (`1.33, 0.99, 0.44, 0.24, 0.13` days). Similarly, the Fig. 3d
+     published modeled AUC0-1d values reflect the same minor revision shift
+     and the unmodeled matrix-entrapment plateau discussed by the authors
+     (Fig. 3d).
+  6. *Supplementary Fig. 10 molecular-weight row label.* The bottom row of
+     Supplementary Fig. 10 is labeled `1 kD` in the figure caption/margin,
+     whereas `Momin2021.m` lines 386, 406, and 426 pass `MW = 10` kDa, which
+     reproduces the printed `0.9, 0.1, 0.0` days exactly.
+- **Deterministic model.** The paper does not include inter-individual
+  variability or a residual error model; accordingly, `ini()` contains only
+  `fixed()` parameters and `model()` has no `eta` or residual-error block.
+- **Literature correction check.** No erratum or correction notice for
+  `doi:10.1038/s41467-021-27390-6` was found on PubMed or CrossRef as of
+  2026-12-26.
