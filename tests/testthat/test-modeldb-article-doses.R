@@ -100,6 +100,16 @@ articleStateDoses <- rbind(
       "pseudo-equilibrium amount for the central dose it follows, so the record",
       "sets an initial condition rather than administering a dose"
     )
+  ),
+  data.frame(
+    model = "Yarnvitayalert_2025_andrographolide_adaptive_qsp",
+    state = c("eclipse", "infected", "immune"),
+    reason = paste(
+      "the steady-state check seeds each state with its analytic equilibrium",
+      "(`scale * c(I1_star, I2_star, F_star)`) at t = 0, because the model's own",
+      "initial conditions set all three to zero; the boluses establish an initial",
+      "condition rather than administering anything"
+    )
   )
 )
 
@@ -169,6 +179,132 @@ articleMiscreditedDoses <- rbind(
       "`ev_pac` (Figure 7) and the pknca chunk's `rxode2::et(amt = 30, time = 0, cmt =",
       "\"central\")` are paclitaxel IV doses solved with `pac <- ui$Mo_2014_paclitaxel_mouse`;",
       "the reader credits them through `ui`, which holds every Mo 2014 model"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Arikci_2025_lysergide_base_solution",
+      "Arikci_2025_lysergide_tartrate_solution",
+      "Arikci_2025_lysergide_base_rdt"
+    ),
+    state = "central",
+    reason = paste(
+      "`make_events()` doses `central` only in its `i == 4` branch, which is the",
+      "`Arikci_2025_lysergide_tartrate_iv` formulation; the three oral models take",
+      "the `else` branch and are dosed into `depot`"
+    )
+  ),
+  data.frame(
+    model = "Camargo_2025_linalool_oral",
+    state = "central",
+    reason = paste(
+      "`solve_typical(mod_iv, 50, \"central\", ...)` doses `Camargo_2025_linalool_iv`;",
+      "the oral model is dosed by `solve_typical(mod_po, 100, \"depot\", ...)`"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Choi_2020_ck41016_rat_eyedrop_low",
+      "Choi_2020_ck41016_rat_eyedrop_high",
+      "Choi_2020_ck41016_rabbit_eyedrop"
+    ),
+    state = "central",
+    reason = paste(
+      "the dose compartment is `cmt0 <- if (row$route == \"IV\") \"central\" else",
+      "\"depot\"`, so the eyedrop rows are dosed into `depot` and `central` carries",
+      "only their observation grid"
+    )
+  ),
+  data.frame(
+    model = "Dean_2025_pfhxs_human",
+    state = "central",
+    reason = paste(
+      "`sim_iv_one()` doses `central` for the three cyno models and",
+      "`run_podhed_sim()` for the PFOS and PFOA human models; the PFHxS human model",
+      "appears only in the NCA chunk, which doses `depot`. The reader credits the IV",
+      "dose through `ui_list`, which holds every Dean 2025 model"
+    )
+  ),
+  data.frame(
+    model = "Diez_2024_menbutone_cattle_im",
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `mod_iv`",
+      "(`Diez_2024_menbutone_cattle_iv`); `ev_im` doses `depot` and carries",
+      "`central` only as its observation grid"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Gutierrez_2012_doxycycline_dog_oral",
+      "Gutierrez_2012_doxycycline_dog_sc"
+    ),
+    state = "central",
+    reason = paste(
+      "`sim_route(mod_iv, \"central\", \"IV\")` doses",
+      "`Gutierrez_2012_doxycycline_dog_iv`; the oral and SC models are dosed by",
+      "`sim_route(mod_po, \"depot\", \"PO\")` and `sim_route(mod_sc, \"depot\", \"SC\")`"
+    )
+  ),
+  data.frame(
+    model = "Lee_2020_cefquinome_foal_im",
+    state = "central",
+    reason = paste(
+      "`iv_events` doses `central` and is solved with `iv_mod`",
+      "(`Lee_2020_cefquinome_foal_iv`); `im_events` doses `depot` and observes",
+      "`central`"
+    )
+  ),
+  data.frame(
+    model = "Rossouw_2026_pyrazinamide",
+    state = "depot",
+    reason = paste(
+      "`depot` is only the `dose_cmt` default of `typical_last_interval()` and",
+      "`solve_drug()`; every pyrazinamide call overrides it with",
+      "`dose_cmt = \"transit1\"`, which the model declares"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Schertz_2018_fumonisinB1_pig_oral",
+      "Schertz_2018_fumonisinB1_pig_oral_total"
+    ),
+    state = "central",
+    reason = paste(
+      "`ev_iv <- make_ev(dose_iv, \"central\", grid_iv, 1L)` is solved with the four",
+      "`_iv` models; both oral models are solved with `ev_po`, which doses `depot`.",
+      "The reader credits the IV dose through `mods`, which holds every Schertz 2018",
+      "model"
+    )
+  ),
+  data.frame(
+    model = "Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse",
+    state = c("central_bevacizumab", "central_cisplatin", "central_pemetrexed"),
+    reason = paste(
+      "the mouse and human PK loops build their dose row with the same",
+      "`data.frame(..., cmt = d$cmt)` expression; the `central_<drug>` values come",
+      "from `human_pk_specs` and are solved with `ui_human`, while the mouse loop",
+      "doses the `depot_<drug>` states of `mouse_pk_specs`"
+    )
+  ),
+  data.frame(
+    model = "Stevens_2009_acetaminophen_rat_intranasal",
+    state = "central",
+    reason = paste(
+      "`make_events(n, \"central\", 0.5 / 60)` builds `ev_iv1` and `ev_iv100`, both",
+      "solved with `mod_iv`; the intranasal model is solved with `ev_in1` and",
+      "`ev_in100`, which dose `depot`"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Zhao_2017_interferonAlfa_chicken_im",
+      "Zhao_2017_interferonAlfa_chicken_sc"
+    ),
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `mod_iv`; `ev_im` and `ev_sc`",
+      "dose `depot` and carry `central` only as their observation grid"
     )
   )
 )
