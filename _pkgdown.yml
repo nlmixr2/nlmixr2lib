@@ -7152,6 +7152,8 @@ navbar:
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
       - text: "Nisin linezolid (Landersdorfer 2013)"
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
+      - text: "Nitazoxanide (Walker 2022)"
+        href: articles/Walker_2022_nitazoxanide.html
       - text: "Nitrofurantoin human pbpk (Sharma 2023)"
         href: articles/Sharma_2023_nitrofurantoin.html
       - text: "Nitrofurantoin rabbit pbpk (Sharma 2023)"
@@ -14711,6 +14713,7 @@ articles:
   - articles/Wahlby_2004_time_varying_covariates
   - articles/Wahlquist_2024_propofol
   - articles/Wald_2022_brexanolone
+  - articles/Walker_2022_nitazoxanide
   - articles/Walker_2023_efzofitimod
   - articles/Wallender_2021_piperaquine
   - articles/Walsh_2024_buprenorphine_opioidBlockade
