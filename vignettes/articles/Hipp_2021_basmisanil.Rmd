@@ -1,0 +1,359 @@
+---
+title: "Basmisanil GABAA-alpha5 receptor occupancy (Hipp 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Basmisanil GABAA-alpha5 receptor occupancy (Hipp 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Hipp_2021_basmisanil_human"))$reference`
+* Article: <https://doi.org/10.1038/s41598-021-87307-7>
+
+Basmisanil (RO5186582) is a highly selective negative allosteric modulator
+(NAM) of the GABAA receptor alpha5 subtype, developed for cognitive
+dysfunction. Hipp 2021 reports the preclinical and early-clinical pharmacology
+of basmisanil, and its central result is the relationship between basmisanil
+plasma exposure and GABAA-alpha5 receptor occupancy, established in rats (ex
+vivo autoradiography) and confirmed in healthy volunteers (PET). The package
+carries three concentration-effect models from the paper, each a simple
+Emax / Hill curve with no PK component:
+
+```{r model-list}
+models <- tibble::tribble(
+  ~model,                        ~layer,     ~readout,
+  "Hipp_2021_basmisanil_invitro", "in vitro", "Functional alpha5 current inhibition (Fig 2b)",
+  "Hipp_2021_basmisanil_rat",     "rat",      "Ex vivo [3H]-Ro 15-4513 occupancy (Fig 3b)",
+  "Hipp_2021_basmisanil_human",   "human",    "[11C]-Ro 15-4513 PET occupancy (Fig 5b)"
+)
+uis <- lapply(models$model, function(nm) rxode2::rxode2(readModelDb(nm)))
+names(uis) <- models$model
+
+get_theta <- function(u, nm) if (nm %in% names(u$theta)) exp(u$theta[[nm]]) else NA_real_
+models$emax_imax <- vapply(uis, get_theta, numeric(1), nm = "lemax")
+models$imax2 <- vapply(uis, get_theta, numeric(1), nm = "limax")
+models$emax_imax <- ifelse(is.na(models$emax_imax), models$imax2, models$emax_imax)
+models$ec50 <- vapply(uis, get_theta, numeric(1), nm = "lec50")
+models$hill <- vapply(uis, get_theta, numeric(1), nm = "lhill")
+models$imax2 <- NULL
+
+models |>
+  dplyr::select(model, layer, readout, emax_imax, ec50, hill) |>
+  dplyr::rename(
+    "Model" = model, "Layer" = layer, "Readout" = readout,
+    "Emax / Imax (%)" = emax_imax, "EC50 / IC50" = ec50, "Hill" = hill
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The in vitro IC50 is in nM (driving covariate `CP_BASMISANIL_NM`); the rat and
+human EC50 are in total plasma ng/mL (driving covariate
+`CP_BASMISANIL_NGML`). The models are PD-only: the paper publishes no basmisanil
+population PK model, so the concentration is supplied externally.
+
+# Population
+
+* **In vitro (Fig 2b):** Xenopus oocytes expressing human recombinant GABAA
+  alpha5-beta3-gamma2, two-electrode voltage clamp, GABA applied at EC10 (5 uM);
+  n = 7 concentration-response curves. Basmisanil was >200-fold selective for
+  alpha5 over other subtypes (<10% inhibition at 3000 nM elsewhere).
+* **Rat (Fig 3b):** 18 female Sprague-Dawley rats (~180 g), basmisanil 3-100
+  mg/kg orally 60 min before brain collection, with vehicle and a 10 mg/kg i.p.
+  L-655,708 blockade cohort anchoring 0% and 100%. Female rats were used
+  because they show 5- to 11-fold higher exposure than males.
+* **Human (Fig 5b, Supplementary Table S5):** 9 healthy volunteers (7 M / 2 F,
+  21-39 years, 60-91 kg), single oral basmisanil 20-1000 mg, [11C]-Ro 15-4513
+  PET baseline and post-dose scans (Protocol BP25611, NCT01667367).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| In vitro Hill equation `inhibition = imax * C^h / (ec50^h + C^h)` | Imax 42%, IC50 8 nM, h 0.9 | Results "functional selectivity"; Fig 2b |
+| Rat Hill equation (Eq. 1, D = 1) `occupancy = emax * C / (C + ec50)` | Emax 77%, EC50 544 ng/mL | Results "occupancy ... in rat brain"; Discussion; Fig 3b |
+| Rat EC50 (total / free) | 544 +/- 125 ng/mL / 171 +/- 16 nM | Results |
+| Rat max occupancy (asymptote) | 77% | Discussion |
+| Human Emax equation `occupancy = Emax * C / (EC50 + C)` | EC50 ~541 ng/mL; Emax not printed | Results "Pharmacokinetic-target occupancy analysis" / Discussion |
+| Human EC50 (total / free) | ~541 ng/mL / 67 nM | Results / Discussion |
+| Human per-subject occupancy by region | 27-95% | Supplementary Table S5 |
+| Residual error, between-subject variability | not reported; `addSd` fixed to 0 | -- |
+| Human demographics | -- | Supplementary Table S6 |
+
+# Simulation
+
+Each model has no states, so a "simulation" is the curve evaluated on a grid of
+concentrations, one record per concentration.
+
+```{r simulate-plasma}
+# Rat and human share the total-plasma covariate (ng/mL).
+conc_ngml <- c(0, exp(seq(log(1), log(1e4), length.out = 200)))
+ev_ngml <- data.frame(
+  id = 1L, time = seq_along(conc_ngml) - 1, evid = 0L, amt = 0,
+  CP_BASMISANIL_NGML = conc_ngml
+)
+sim_plasma <- dplyr::bind_rows(lapply(c("Hipp_2021_basmisanil_rat", "Hipp_2021_basmisanil_human"), function(nm) {
+  out <- as.data.frame(rxode2::rxSolve(uis[[nm]], events = ev_ngml, keep = "CP_BASMISANIL_NGML"))
+  out$model <- nm
+  out
+}))
+
+# In vitro curve (nM).
+conc_nm <- c(0, exp(seq(log(0.1), log(1e4), length.out = 200)))
+ev_nm <- data.frame(
+  id = 1L, time = seq_along(conc_nm) - 1, evid = 0L, amt = 0,
+  CP_BASMISANIL_NM = conc_nm
+)
+sim_invitro <- as.data.frame(rxode2::rxSolve(uis[["Hipp_2021_basmisanil_invitro"]], events = ev_nm, keep = "CP_BASMISANIL_NM"))
+```
+
+## Closed-form agreement
+
+Every quantity is deterministic, so the solver output must equal the closed
+form to numerical precision.
+
+```{r closed-form}
+emax_r <- exp(uis[["Hipp_2021_basmisanil_rat"]]$theta[["lemax"]])
+ec50_r <- exp(uis[["Hipp_2021_basmisanil_rat"]]$theta[["lec50"]])
+emax_h <- exp(uis[["Hipp_2021_basmisanil_human"]]$theta[["lemax"]])
+ec50_h <- exp(uis[["Hipp_2021_basmisanil_human"]]$theta[["lec50"]])
+imax_v <- exp(uis[["Hipp_2021_basmisanil_invitro"]]$theta[["limax"]])
+ec50_v <- exp(uis[["Hipp_2021_basmisanil_invitro"]]$theta[["lec50"]])
+hill_v <- exp(uis[["Hipp_2021_basmisanil_invitro"]]$theta[["lhill"]])
+
+rat <- dplyr::filter(sim_plasma, model == "Hipp_2021_basmisanil_rat")
+hum <- dplyr::filter(sim_plasma, model == "Hipp_2021_basmisanil_human")
+cf_rat <- emax_r * rat$CP_BASMISANIL_NGML / (rat$CP_BASMISANIL_NGML + ec50_r)
+cf_hum <- emax_h * hum$CP_BASMISANIL_NGML / (hum$CP_BASMISANIL_NGML + ec50_h)
+cf_v <- imax_v * sim_invitro$CP_BASMISANIL_NM^hill_v / (ec50_v^hill_v + sim_invitro$CP_BASMISANIL_NM^hill_v)
+
+stopifnot(
+  max(abs(rat$occupancy - cf_rat)) < 1e-8,
+  max(abs(hum$occupancy - cf_hum)) < 1e-8,
+  max(abs(sim_invitro$inhibition - cf_v)) < 1e-8,
+  rat$occupancy[rat$CP_BASMISANIL_NGML == 0] == 0,
+  hum$occupancy[hum$CP_BASMISANIL_NGML == 0] == 0,
+  sim_invitro$inhibition[sim_invitro$CP_BASMISANIL_NM == 0] == 0
+)
+```
+
+# Replicate published figures
+
+## Figure 2b -- in vitro functional alpha5 inhibition
+
+```{r figure-2b}
+# Replicates the alpha5 concentration-response curve of Figure 2b of Hipp 2021.
+sim_invitro |>
+  dplyr::filter(CP_BASMISANIL_NM > 0) |>
+  ggplot(aes(CP_BASMISANIL_NM, inhibition)) +
+  geom_line(linewidth = 1, colour = "#28418c") +
+  geom_hline(yintercept = imax_v, linetype = "dashed", colour = "grey50") +
+  scale_x_log10(breaks = c(0.1, 1, 10, 100, 1000, 10000)) +
+  coord_cartesian(ylim = c(0, 60)) +
+  labs(
+    x = "Basmisanil concentration (nM, log scale)",
+    y = "Inhibition of GABA-evoked alpha5 current (%)",
+    title = "Figure 2b -- in vitro NAM curve (IC50 8 nM, Imax 42%)"
+  )
+```
+
+## Figure 3b -- rat ex vivo occupancy
+
+Figure 3b plots occupancy against *free* plasma concentration (nM, rat free
+fraction 14%); the packaged EC50 is on the total-plasma basis (544 ng/mL), so
+the x-axis below is rescaled to free nM for comparison with the published
+figure. Occupancy is invariant to the basis.
+
+```{r figure-3b}
+MW <- 443.5 # basmisanil molar mass (g/mol); total ng/mL * fu / MW * 1000 = free nM
+fu_rat <- 0.14
+rat_plot <- rat |>
+  dplyr::mutate(free_nM = CP_BASMISANIL_NGML * fu_rat / MW * 1000)
+rat_plot |>
+  dplyr::filter(free_nM <= 2500) |>
+  ggplot(aes(free_nM, occupancy)) +
+  geom_line(linewidth = 1, colour = "#c0392b") +
+  geom_hline(yintercept = emax_r, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(xlim = c(0, 2500), ylim = c(0, 80)) +
+  labs(
+    x = "Free plasma concentration (nM)",
+    y = "GABAA-alpha5 receptor occupancy (%)",
+    title = "Figure 3b -- rat occupancy (EC50 171 nM free / 544 ng/mL total, Emax 77%)"
+  )
+```
+
+## Figure 5b -- human PET occupancy
+
+```{r figure-5b}
+# Replicates Figure 5b (hippocampus, n = 9) of Hipp 2021: the Emax fit plus the
+# per-subject occupancy values from Supplementary Table S5.
+tableS5 <- tibble::tribble(
+  ~cp,  ~hippo, ~mean,
+  111,  26.8,   28.04,
+  398,  35.8,   33.14,
+  422,  41.3,   36.66,
+  592,  48.4,   48.68,
+  1000, 63.0,   60.86,
+  2280, 87.2,   83.20,
+  2550, 85.9,   82.38,
+  2200, 94.2,   87.16,
+  3350, 94.9,   90.06
+)
+hum |>
+  dplyr::filter(CP_BASMISANIL_NGML <= 3500) |>
+  ggplot(aes(CP_BASMISANIL_NGML, occupancy)) +
+  geom_line(linewidth = 1, colour = "#28418c") +
+  geom_point(data = tableS5, aes(cp, hippo), inherit.aes = FALSE, size = 2) +
+  coord_cartesian(xlim = c(0, 3500), ylim = c(0, 100)) +
+  labs(
+    x = "Basmisanil concentration in plasma (ng/mL)",
+    y = "GABAA-alpha5 receptor occupancy (%)",
+    title = "Figure 5b -- human PET occupancy (points = Table S5 hippocampus)"
+  )
+```
+
+# PD checks (no PKNCA)
+
+The packaged models are PD-only and take the concentration as an input, so
+there is no model-predicted concentration-time profile to integrate and the
+PKNCA validation used elsewhere in the package does not apply. The checks below
+take its place.
+
+## Human occupancy against Supplementary Table S5
+
+The human model uses the paper's reported EC50 (541 ng/mL) with Emax fixed at
+the physical maximum of 100%. This pair reproduces the paper's reported EC50
+and the regional-*mean* occupancy well; the hippocampus-specific occupancy runs
+a little higher than the regional mean, so the two highest-exposure hippocampus
+points sit above the curve. The check compares against both columns.
+
+```{r human-knownanswer}
+# Evaluate a PD-only model at a single covariate value and return the named
+# output (not the first column, which is time).
+pred_at <- function(ui, cov, outname, cp) {
+  ev <- data.frame(id = 1L, time = 0, evid = 0L, amt = 0)
+  ev[[cov]] <- cp
+  as.data.frame(rxode2::rxSolve(ui, events = ev))[[outname]][1]
+}
+tableS5$predicted <- vapply(tableS5$cp, function(cp) {
+  pred_at(uis[["Hipp_2021_basmisanil_human"]], "CP_BASMISANIL_NGML", "occupancy", cp)
+}, numeric(1))
+tableS5$dev_mean <- tableS5$predicted - tableS5$mean
+tableS5$dev_hippo <- tableS5$predicted - tableS5$hippo
+
+tableS5 |>
+  dplyr::rename(
+    "Cp (ng/mL)" = cp, "Hippocampus (%)" = hippo, "Regional mean (%)" = mean,
+    "Predicted (%)" = predicted,
+    "Pred - mean" = dev_mean, "Pred - hippo" = dev_hippo
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Structural: a mis-transcribed EC50 or a dropped Emax shifts the whole
+  # curve. Against the regional mean the model tracks the centre of the data.
+  abs(median(tableS5$dev_mean)) < 6,
+  # Half-maximal occupancy occurs at the reported EC50.
+  abs(pred_at(uis[["Hipp_2021_basmisanil_human"]], "CP_BASMISANIL_NGML", "occupancy", ec50_h) - 50) < 1e-6,
+  # The asymptote is complete occupancy.
+  abs(emax_h - 100) < 1e-6
+)
+```
+
+## Rat occupancy anchors
+
+```{r rat-anchors}
+rat_pred <- function(cp) pred_at(uis[["Hipp_2021_basmisanil_rat"]], "CP_BASMISANIL_NGML", "occupancy", cp)
+anchors <- tibble::tibble(
+  description = c(
+    "Half-maximal occupancy at EC50 (544 ng/mL)",
+    "Water-maze exposure, 10 mg/kg (903 ng/mL total)",
+    "Asymptote (saturating exposure)"
+  ),
+  cp = c(ec50_r, 903, 1e5),
+  predicted = vapply(c(ec50_r, 903, 1e5), rat_pred, numeric(1))
+)
+anchors |>
+  dplyr::rename("Anchor" = description, "Cp (ng/mL)" = cp, "Occupancy (%)" = predicted) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  abs(rat_pred(ec50_r) - emax_r / 2) < 1e-6, # half-max at EC50
+  # The 10 mg/kg water-maze exposure gives ~48%, inside the paper's reported
+  # 45-65% occupancy range for that experiment.
+  rat_pred(903) > 45 && rat_pred(903) < 65,
+  abs(rat_pred(1e5) - emax_r) < 0.5 # approaches Emax = 77%
+)
+```
+
+## In vitro potency anchors
+
+```{r invitro-anchors}
+inv_pred <- function(cp) pred_at(uis[["Hipp_2021_basmisanil_invitro"]], "CP_BASMISANIL_NM", "inhibition", cp)
+stopifnot(
+  abs(inv_pred(ec50_v) - imax_v / 2) < 1e-6,     # half-max inhibition at IC50 = 8 nM
+  abs(inv_pred(1000) - imax_v) < imax_v * 0.03,  # >= 97% of Imax at 1 uM
+  inv_pred(8) > 20 && inv_pred(8) < 22           # ~21% inhibition at 8 nM
+)
+cat(sprintf(
+  "IC50 = %.0f nM; inhibition at 8 nM = %.1f%%; plateau = %.1f%%\n",
+  ec50_v, inv_pred(8), imax_v
+))
+```
+
+# Assumptions and deviations
+
+* **Three independent fits, three files.** The in vitro functional curve, the
+  rat ex vivo occupancy curve and the human PET occupancy curve are separate
+  experiments (different species / systems, readouts and concentration bases),
+  so each is its own model file. There is one vignette for the paper.
+* **Human Emax fixed at 100%.** Hipp 2021 reports a simple Emax fit of the human
+  PET occupancy and prints only EC50 (~541 ng/mL total plasma; 67 nM free). The
+  PET occupancy is a fraction of the alpha5-specific baseline binding potential,
+  so its asymptote is complete (100%) occupancy, and `lemax` is fixed there. An
+  unconstrained refit of the Supplementary Table S5 hippocampus data gives
+  Emax ~118% / EC50 ~785 ng/mL; with Emax fixed at 100% the hippocampus EC50 is
+  ~504 and the regional-mean EC50 ~579, bracketing the reported ~541. The
+  packaged pair (Emax 100%, EC50 541) therefore honours the paper's reported
+  EC50 and tracks the regional-mean occupancy; it underpredicts the two
+  highest-exposure hippocampus points by ~10 points, which is a property of the
+  rounded reported EC50, not a transcription error. Values were not tuned.
+* **Rat Emax is method-limited.** The rat fit's 77% asymptote is not incomplete
+  alpha5 occupancy: [3H]-Ro 15-4513 also binds non-alpha5 subtypes that
+  basmisanil (>200-fold alpha5-selective) cannot displace, and the 10 mg/kg
+  L-655,708 cohort used to define 100% blockade occupies some of those
+  subtypes. `emax` is carried as reported (77%).
+* **Concentration bases differ between figures.** Figure 3b (rat) plots free
+  plasma (nM); Figure 5b (human) and Supplementary Table S5 use total plasma
+  (ng/mL). Both occupancy models are written on the total-plasma basis the text
+  reports first (EC50 544 and 541 ng/mL). The rat figure is reproduced here by
+  rescaling the total-plasma grid to free nM with the rat free fraction (14%)
+  and basmisanil molar mass (~443.5 g/mol); occupancy itself is invariant to
+  the basis. The in vitro model uses the nominal bath concentration (nM), a
+  distinct quantity carried in `CP_BASMISANIL_NM`.
+* **No variability terms.** All three fits are naive-pooled nonlinear
+  regressions (GraphPad Prism for the human fit) with no reported residual error
+  or between-subject / between-animal variance, so `addSd` is fixed to 0 and the
+  models give typical values only.
+* **No PK model.** Hipp 2021 publishes no basmisanil population PK model, so
+  users must supply `CP_BASMISANIL_NGML` / `CP_BASMISANIL_NM` from observed data
+  or their own PK model.
+* **Output names.** The observations `occupancy` (receptor occupancy, %) and
+  `inhibition` (functional current inhibition, %) are descriptive paper-named PD
+  outputs that are not yet registered canonical names, so
+  `checkModelConventions()` reports one warning per file, as for the analogous
+  `maob_inhibition` output of `Sturm_2017_sembragiline_*`. A second receptor-
+  occupancy model would be the trigger to register `occupancy`.
+* **EEG not modelled.** The paper's exploratory EEG study reports descriptive
+  spectral-power changes with no concentration-effect parameters, so it is not
+  extractable as a model.

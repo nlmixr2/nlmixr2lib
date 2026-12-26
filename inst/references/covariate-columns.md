@@ -8981,6 +8981,29 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Sturm_2017_sembragiline_hippocampus_ec.R`, `Sturm_2017_sembragiline_striatum_ec.R`, `Sturm_2017_sembragiline_frontalcortex_ec.R`, `Sturm_2017_sembragiline_hippocampus_ad.R`, `Sturm_2017_sembragiline_striatum_ad.R`, `Sturm_2017_sembragiline_frontalcortex_ad.R` (PD-only Emax models of regional brain MAO-B inhibition measured by [11C]-L-deprenyl-D2 PET, one per population and region).
 - **Notes:** Specific scope; sembragiline-specific. Follows the `CP_<drug>_<units>` precedent (`CP_MGL` Notes: register a drug-specific canonical for a new drug rather than overloading the generic name). In the founding models the concentration is the steady-state trough measured just before the post-dose PET scan, so the relationship was characterised at steady state only; using a time-varying concentration with these models assumes the inhibition follows plasma concentration without delay, which Sturm 2017 did not test. The sembragiline population PK model the paper mentions is Roche data on file and is not published there, so no sembragiline PK model exists in the nlmixr2lib registry; users must supply the concentration externally.
 
+### CP_BASMISANIL_NGML (**canonical for total basmisanil plasma concentration as a PD driver**)
+- **Description:** Total plasma concentration of basmisanil (RO5186582; highly selective GABAA-alpha5 subunit negative allosteric modulator) supplied directly as a covariate column rather than computed from a coupled PK model. Used in PD-only concentration-occupancy (Emax) models of in vivo GABAA-alpha5 receptor occupancy.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the driving concentration of the direct Emax expression `occupancy = emax * CP_BASMISANIL_NGML / (CP_BASMISANIL_NGML + ec50)` (Hipp 2021; EC50 544 ng/mL total plasma in rat, 541 ng/mL total plasma in human). Set to 0 for drug-free / baseline records (occupancy is then 0). Reference values observed (Hipp 2021 Supplementary Table S5, human PET): total plasma 111-3350 ng/mL across single oral doses of 20-1000 mg, with hippocampal occupancy 27-95%.
+- **Source aliases:**
+  - `basmisanil in plasma (ng/mL)` -- Hipp 2021 Supplementary Table S5 column and Figure 5b x-axis (human); total plasma basis.
+  - `individual plasma concentration` -- Hipp 2021 Figure 3b (rat); the figure plots free plasma (nM) but the text reports the EC50 on the total-plasma basis (544 ng/mL) carried here. Total plasma ng/mL = free nM * MW / (1000 * fu), MW approximately 443.5 g/mol, fu 0.14 (rat) or 0.055 (human); occupancy is invariant to the basis because EC50 and concentration share it.
+- **Example models:** `Hipp_2021_basmisanil_rat.R` (rat ex vivo [3H]-Ro 15-4513 autoradiography occupancy, Emax 77%), `Hipp_2021_basmisanil_human.R` (human [11C]-Ro 15-4513 PET occupancy, Emax fixed 100%).
+- **Notes:** Specific scope; basmisanil-specific, total-plasma basis. Follows the `CP_<drug>_<units>` precedent (`CP_SEMBRAGILINE_NGML`, `CP_MORPH_NGML`, `CP_FBX_NGML`). A separate covariate `CP_BASMISANIL_NM` carries the nominal in vitro incubation concentration (nM) for the functional sibling model `Hipp_2021_basmisanil_invitro.R` and must not be conflated with this plasma concentration. No basmisanil population PK model exists in the nlmixr2lib registry; users must supply the concentration externally.
+
+### CP_BASMISANIL_NM (**canonical for the in vitro basmisanil incubation concentration as a functional-inhibition driver**)
+- **Description:** Nominal basmisanil (RO5186582) concentration in an in vitro two-electrode voltage-clamp incubation, supplied as a covariate; the independent variable of the in vitro GABAA-alpha5 concentration-inhibition curve. Not a plasma concentration.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the driving concentration of the sigmoidal Emax expression `inhibition = imax * CP_BASMISANIL_NM^hill / (ec50^hill + CP_BASMISANIL_NM^hill)` (Hipp 2021; IC50 8 nM, Hill 0.9, Imax 42%). Set to 0 for the GABA-only control (inhibition is then 0). Reference values: basmisanil applied up to 1000 nM (1 uM) against an EC10 GABA stimulus; binding Ki 5-7.6 nM.
+- **Source aliases:**
+  - `basmisanil concentration` -- Hipp 2021 Figure 2b x-axis (concentration-response of current inhibition at human recombinant alpha5-beta3-gamma2).
+- **Example models:** `Hipp_2021_basmisanil_invitro.R` (sigmoidal Emax of fractional GABA-evoked current inhibition in Xenopus oocytes expressing human alpha5-beta3-gamma2).
+- **Notes:** Specific scope; basmisanil-specific, in vitro molar basis. Kept distinct from the total-plasma covariate `CP_BASMISANIL_NGML` used by the in vivo occupancy sibling models, because the in vitro bath concentration and the plasma concentration are different quantities on different bases. Follows the `CP_<drug>_<units>` precedent.
+
 ### CP_SAR439459_MGL (**canonical for instantaneous SAR439459 plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous plasma concentration of SAR439459 (anti-TGF-beta human IgG4 monoclonal antibody neutralising all three TGF-beta isoforms; no INN) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only concentration-effect models that take the measured or simulated SAR439459 exposure as an external input. Units: equivalent to ug/mL; the source reports the concentration and the EC50 in ug/mL.
 - **Units:** mg/L

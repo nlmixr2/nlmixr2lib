@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hipp 2021 basmisanil GABAA-alpha5 receptor occupancy ([doi:10.1038/s41598-021-87307-7](https://doi.org/10.1038/s41598-021-87307-7)) -- in vitro human recombinant alpha5-beta3-gamma2 receptors, female Sprague-Dawley rats, and healthy human volunteers.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
