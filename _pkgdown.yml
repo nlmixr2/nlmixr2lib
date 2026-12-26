@@ -4150,6 +4150,8 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Flunixin cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Flunixin goat (Graves 2020)"
+        href: articles/Graves_2020_flunixin_goat.html
       - text: "Flunixin swine pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
       - text: "Fluorouracil (Arshad 2020)"
@@ -12563,6 +12565,7 @@ articles:
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Granda_2024_kidney_pbpk
   - articles/Grasela_1985_phenobarbital
+  - articles/Graves_2020_flunixin_goat
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
   - articles/Grevel_2019_sorafenib
