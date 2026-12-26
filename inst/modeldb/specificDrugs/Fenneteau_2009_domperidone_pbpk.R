@@ -264,7 +264,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Domperidone molecular weight (g/mol)") # Table 4 molecular weight 426
     fup <- fixed(0.08)
     label("Fraction unbound in plasma (unitless)") # Table 4 fup 0.08
-    bp <- fixed(0.92)
+    bpr <- fixed(0.92)
     label("Blood:plasma concentration ratio (unitless)") # Table 4 BP 0.92
     logp <- fixed(3.35)
     label("Octanol:water log partition coefficient LogP (unitless)") # Table 4 LogP 3.35
@@ -380,36 +380,36 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # concentrations; plasma = blood / BP.
     # ==================================================================
     c_adipose <- adipose / v_adipose
-    cv_adipose <- c_adipose * bp / ptp_adipose
+    cv_adipose <- c_adipose * bpr / ptp_adipose
     c_bone <- bone / v_bone
-    cv_bone <- c_bone * bp / ptp_bone
+    cv_bone <- c_bone * bpr / ptp_bone
     c_gut <- gut / v_gut
-    cv_gut <- c_gut * bp / ptp_gut
+    cv_gut <- c_gut * bpr / ptp_gut
     c_kidney <- kidney / v_kidney
-    cv_kidney <- c_kidney * bp / ptp_kidney
+    cv_kidney <- c_kidney * bpr / ptp_kidney
     c_liver <- liver / v_liver
-    cv_liver <- c_liver * bp / ptp_liver
+    cv_liver <- c_liver * bpr / ptp_liver
     c_muscle <- muscle / v_muscle
-    cv_muscle <- c_muscle * bp / ptp_muscle
+    cv_muscle <- c_muscle * bpr / ptp_muscle
     c_skin <- skin / v_skin
-    cv_skin <- c_skin * bp / ptp_skin
+    cv_skin <- c_skin * bpr / ptp_skin
     c_spleen <- spleen / v_spleen
-    cv_spleen <- c_spleen * bp / ptp_spleen
+    cv_spleen <- c_spleen * bpr / ptp_spleen
 
     cab <- arterial / v_arterial
     cvb <- venous / v_venous
     c_lung <- lung / v_lung
-    cv_lung <- c_lung * bp / ptp_lung
+    cv_lung <- c_lung * bpr / ptp_lung
 
     # MTB brain and heart: extravascular tissue concentration, vascular
     # blood concentration, and the vascular plasma concentration (Cv/BP)
     # used at the membrane.
     c_brain_ev <- brain_tissue / v_brain_ev
     cv_brain <- brain_blood / vbl_brain
-    cp_brain <- cv_brain / bp
+    cp_brain <- cv_brain / bpr
     c_heart_ev <- heart_tissue / v_heart_ev
     cv_heart <- heart_blood / vbl_heart
-    cp_heart <- cv_heart / bp
+    cp_heart <- cv_heart / bpr
 
     # ==================================================================
     # Well-stirred non-eliminating tissues (Eq. 4) and liver (Eq. 5).
@@ -467,7 +467,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # blood) are the amount-weighted average over the whole tissue volume;
     # the extravascular concentrations are also exposed.
     # ==================================================================
-    c_plasma <- cvb / bp
+    c_plasma <- cvb / bpr
     c_plasma_uM <- 1000 * c_plasma / mw # mg/L -> umol/L via molecular weight
     c_blood_venous <- cvb
     c_blood_arterial <- cab

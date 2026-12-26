@@ -298,7 +298,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     V_e <- fixed(9.00000e-14); label("Mean corpuscular volume (L)") # S2 Appendix row 3 (Physiological value)
     N_h_e <- fixed(2.70000e+08); label("Number of hemoglobin molecules per erythrocyte (molecules/cell)") # S2 Appendix row 4 (Physiological value)
     MW_h <- fixed(6.45000e+04); label("Molecular weight of hemoglobin (Da)") # S2 Appendix row 5 (Physiological value)
-    Avogadro <- fixed(6.02000e+23); label("Avogadro constant (1/mol)") # S2 Appendix row 6 (Physical constant)
+    avogadro <- fixed(6.02000e+23); label("Avogadro constant (1/mol)") # S2 Appendix row 6 (Physical constant)
     LDHmax <- 1.49500e+03; label("Maximal LDH level (U/L)") # S2 Appendix row 7 (S1 Figure)
     H_LDH50 <- 7.94000e+00; label("Hemoglobin level at half-maximal LDH levels (g/dL)") # S2 Appendix row 8 (S1 Figure)
     LDH0 <- 2.96000e+02; label("Baseline LDH level (U/L)") # S2 Appendix row 9 (S1 Figure)
@@ -372,7 +372,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     k_m_C3bBbDAF <- fixed(1.20000e-03); label("Dissociation of DAF complexes on cell (1/s)") # S2 Appendix row 79 ([18])
     k_m_C3bBbC3bP <- fixed(5.70000e-04); label("Decay of C3bBbC3bP on cell (1/s)") # S2 Appendix row 80 ([17])
     k_pr_surface <- fixed(1.61000e-12); label("Production of erythrocytes surface due to physiological turnover; S2 Appendix prints M-1 s-1 typo for M/s (M/s)") # S2 Appendix row 81 (Assumption of steady-state in vivo)
-    k_S <- fixed(1.34000e-07); label("Physiological turnover of erythrocytes (1/s)") # S2 Appendix row 82 (Physiological half- live of 60 days)
+    kdeath_erythrocyte <- fixed(1.34000e-07); label("Physiological turnover of erythrocytes (1/s)") # S2 Appendix row 82 (Physiological half- live of 60 days)
     tau <- 1.33060e+06; label("Hemolysis scaling coefficient (s)") # S2 Appendix row 83 (Derived from PNH patients)
     k_el_C3 <- fixed(4.61000e-06); label("Elimination of C3 (1/s)") # S2 Appendix row 84 (Calculated from MW (S4 Appendix, S4 Table))
     k_el_C5 <- fixed(4.48000e-06); label("Elimination of C5 (1/s)") # S2 Appendix row 85 (Calculated from MW (S4 Appendix, S4 Table))
@@ -464,14 +464,14 @@ Caruso_2020_eculizumab_qsp <- function() {
     surface_pos <- max(Surface_host, 1e-30)
     ce_curr <- use_turnover * (C_e * surface_pos / (Surface_init * 1e-6)) + (1 - use_turnover) * ce_assay
     mac_pos <- max(MAC_host, 0)
-    MAC_per_cell <- mac_pos * Avogadro / max(ce_curr, 1)
+    MAC_per_cell <- mac_pos * avogadro / max(ce_curr, 1)
 
     # Eq 1: MAC-mediated percent hemolysis (Hill function)
     H_pct <- ifelse(MAC_per_cell > 0, 100 / (1 + (MAC50 / MAC_per_cell)^hill), 0)
 
     # Eqs 2-3: Hemolysis-driven erythrocyte & surface-complex elimination rate
     k_H <- -log(max(1 - H_pct / 100, 1e-15)) / tau
-    k_el_S <- k_S + k_H
+    k_el_S <- kdeath_erythrocyte + k_H
 
     # =========================================================================
     # 2. Biochemical reaction rates (S1 Appendix, 221 active of 226 reactions)
@@ -833,7 +833,7 @@ Caruso_2020_eculizumab_qsp <- function() {
     Cc_uM <- eculizumab * 1e6                             # free eculizumab concentration (uM)
     C5_free_nM <- C5 * 1e9                                # free C5 concentration (nM)
     Hct <- ce_curr * V_e * 100                            # Eq 4: hematocrit (%)
-    Ch <- ce_curr * N_h_e * MW_h / Avogadro / 10          # Eq 5: hemoglobin (g/dL; /10 converts g/L to g/dL)
+    Ch <- ce_curr * N_h_e * MW_h / avogadro / 10          # Eq 5: hemoglobin (g/dL; /10 converts g/L to g/dL)
     CLDH <- LDHmax / (1 + exp(Ch - H_LDH50)) + LDH0       # Eq 6: lactate dehydrogenase (U/L)
   })
 }

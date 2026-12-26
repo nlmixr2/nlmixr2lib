@@ -113,7 +113,7 @@ Spalding_2018_meropenem_elimination_qsp <- function() {
     # --- Morphological transition and reversion (Table 3) ---
     gamma_trans <- 5.4e-3; label("Maximum transition rate constant from rod-shaped to spherical cells (1/min)") # Table 3: gamma = 5.4e-3 min^-1
     delta_rev <- 1.8e-3; label("Reversion rate constant from spherical to rod-shaped cells (1/min)") # Table 3: delta = 1.8e-3 min^-1
-    t50 <- 0.47; label("Meropenem concentration for half-maximal rod-to-spherical transition rate (ug/mL)") # Table 3 and Eqs 2-3: T50 = 0.47 ug mL^-1 (note: Table 2 prose swaps T50/A50 descriptions; Eqs 2-4 and Methods text govern)
+    ec50_transition <- 0.47; label("Meropenem concentration for half-maximal rod-to-spherical transition rate (ug/mL)") # Table 3 and Eqs 2-3: T50 = 0.47 ug mL^-1 (note: Table 2 prose swaps T50/A50 descriptions; Eqs 2-4 and Methods text govern)
 
     # --- Spherical-cell natural death and antibiotic-induced rod killing (Table 3) ---
     psi_sph <- 1.2e-5; label("Natural death rate constant of spherical bacteria (1/min)") # Table 3: psi = 1.2e-5 min^-1
@@ -134,7 +134,7 @@ Spalding_2018_meropenem_elimination_qsp <- function() {
 
     # Saturable meropenem-driven rates (Eqs 2-4)
     # T50 governs rod-to-spherical transition (Eqs 2-3); A50 governs killing and binding (Eqs 2, 4).
-    k_rod_to_sph <- gamma_trans * abx_pos / (t50 + abx_pos)
+    k_rod_to_sph <- gamma_trans * abx_pos / (ec50_transition + abx_pos)
     k_abx_kill <- rho_kill * abx_pos / (a50 + abx_pos)
     k_abx_bind <- rho_bind * abx_pos / (a50 + abx_pos)
 

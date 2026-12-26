@@ -148,7 +148,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # Deterministic average-patient fit: every parameter is held fixed.
     # ---------------------------------------------------------------------
     lka <- fixed(log(4.8))  ; label("6-MP absorption rate from gut (1/day)")  # Table 1 ka = 4.8
-    ke <- fixed(5.0)        ; label("6-MP elimination rate from plasma (1/day)")  # Table 1 ke = 5.0
+    kel <- fixed(5.0)        ; label("6-MP elimination rate from plasma (1/day)")  # Table 1 ke = 5.0
     kpt <- fixed(29.8)      ; label("6-MP to 6-TGN maximum conversion rate (pmol/day)")  # Table 1 kpt = 29.8 (pmol 6-MP converted per day)
     km_tgn <- fixed(4.04e5) ; label("Michaelis-Menten constant for the 6-TGN pathway (pmol)")  # Table 1 Kt = 4.04e5
     kpm <- fixed(655.8)     ; label("6-MP to MeMP maximum conversion rate (pmol/day)")  # Table 1 kpm = 655.8 (pmol 6-MP converted per day)
@@ -218,7 +218,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # first-pass routes, and converted intracellularly (Michaelis-Menten) into
     # active 6-TGN and inactive MeMP, which are eliminated from RBCs.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ke * central -
+    d/dt(central) <- ka * depot - kel * central -
       kpt * (1 - erel) * central / (km_tgn + central) -
       kpm * erel * central / (km_memp + central)
     d/dt(rbc_tgn) <- vpt * kpt * (1 - erel) * central / (km_tgn + central) - kte * rbc_tgn

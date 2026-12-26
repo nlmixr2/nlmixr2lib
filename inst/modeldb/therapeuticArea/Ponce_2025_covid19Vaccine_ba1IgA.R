@@ -134,7 +134,7 @@ Ponce_2025_covid19Vaccine_ba1IgA <- function() {
     label("Antibody growth rate after breakthrough infection, paper k3 (1/day)") # Table S4 k3 = 0.07 (SE 9.18e-4); deposit k3_pop
     lkwane_inf <- log(0.00406526848992906)
     label("Antibody decay rate after breakthrough infection, paper k4 (1/day)") # Table S4 k4 = 4.07e-3 (SE 6.16e-4); deposit k4_pop
-    tpeak <- fixed(21)
+    tpeak_rise <- fixed(21)
     label("Time from booster or infection to peak antibody response, paper phi (day)") # Methods 'phi, was fixed at 21 days'
 
     # Covariate effects: additive on the log scale (Table S4 footnote c).
@@ -191,13 +191,13 @@ Ponce_2025_covid19Vaccine_ba1IgA <- function() {
     # growth for tpeak days after the booster, decay until infection, growth
     # for tpeak days after infection, then decay.
     if (SARS_UNINFECTED == 1 || t <= T_INFECTION) {
-      if (t <= tpeak) {
+      if (t <= tpeak_rise) {
         krate <- kgrow_vacc
       } else {
         krate <- -kwane_vacc
       }
     } else {
-      if (t <= T_INFECTION + tpeak) {
+      if (t <= T_INFECTION + tpeak_rise) {
         krate <- kgrow_inf
       } else {
         krate <- -kwane_inf

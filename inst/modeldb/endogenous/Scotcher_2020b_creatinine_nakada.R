@@ -173,7 +173,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     # the three Nakada studies where multiple values were reported).
     lvc_creatinine <- fixed(log(30.87)); label("Creatinine volume of distribution, 70 kg reference (L)") # Table S-5 V1 30.87 (footnote a: 0.441 L/kg * 70 kg)
     rsyn <- fixed(53.2); label("Endogenous creatinine synthesis rate, 70 kg reference (mg/h)") # Table S-5 Rsyn 53.2 (footnote b: mean of 0.665, 0.696, 0.919 mg/h/kg * 70 kg)
-    f_reab <- fixed(0.339); label("Fraction of filtered and secreted creatinine reabsorbed (unitless)") # Table S-5 F_Reab 0.339 (footnote c: mean of 0.387, 0.386, 0.244)
+    freab <- fixed(0.339); label("Fraction of filtered and secreted creatinine reabsorbed (unitless)") # Table S-5 F_Reab 0.339 (footnote c: mean of 0.387, 0.386, 0.244)
     gfr <- fixed(5.803); label("Glomerular filtration rate, 70 kg reference (L/h)") # Table S-5 GFR 5.803 (footnote d: 0.0829 L/h/kg * 70 kg)
     q_rp <- fixed(30.1); label("Renal plasma flow rate, 70 kg reference (L/h)") # Table S-5 Q_R,p 30.1 (footnote e: 0.43 L/h/kg * 70 kg)
     fu_creatinine <- fixed(1); label("Unbound fraction of creatinine in plasma (fraction)") # Table S-5 fu,p 1
@@ -375,7 +375,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     clint_sec_ss <- clint_rs * (ft_oat2 + ft_oct2) * (ft_mate1 + ft_mate2k)
     cl_sec_ss <- q_rp * fu_creatinine * clint_sec_ss /
       (q_rp + fu_creatinine * clint_sec_ss)
-    cl_ss <- (1 - f_reab) * (fu_creatinine * gfr + cl_sec_ss)
+    cl_ss <- (1 - freab) * (fu_creatinine * gfr + cl_sec_ss)
     css_creatinine <- rsyn / cl_ss
 
     # --- Total perpetrator plasma concentrations (mg/L) ---
@@ -446,7 +446,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     clint_sec_eff <- clint_rs * (r_oat2 + r_oct2) * (r_mate1 + r_mate2k)
     cl_sec <- q_rp * fu_creatinine * clint_sec_eff /
       (q_rp + fu_creatinine * clint_sec_eff)
-    clr_creatinine <- (1 - f_reab) * (fu_creatinine * gfr + cl_sec)
+    clr_creatinine <- (1 - freab) * (fu_creatinine * gfr + cl_sec)
 
     # --- Creatinine ODE (Eq S1, written in amount state mg) ---
     Cc_creatinine <- central_creatinine / vc_creatinine

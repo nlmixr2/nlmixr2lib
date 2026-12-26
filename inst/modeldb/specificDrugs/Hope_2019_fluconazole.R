@@ -94,9 +94,9 @@ Hope_2019_fluconazole <- function() {
     label("Clearance of fluconazole from the central compartment (L/h)") # Table 3, SCL mean = 0.794 (median 0.624, SD 0.303)
     lvc <- log(18.136)
     label("Volume of the central compartment (L)") # Table 3, V mean = 18.136 (median 10.464, SD 11.302)
-    lkcp <- log(10.341)
+    lk12 <- log(10.341)
     label("Central-to-peripheral first-order rate constant Kcp (1/h)") # Table 3, Kcp mean = 10.341 (median 0.260, SD 12.674)
-    lkpc <- log(15.603)
+    lk21 <- log(15.603)
     label("Peripheral-to-central first-order rate constant Kpc (1/h)") # Table 3, Kpc mean = 15.603 (median 14.915, SD 7.905)
     lkcs <- log(27.805)
     label("Central-to-CSF first-order rate constant Kcs (1/h)") # Table 3, Kcs mean = 27.805 (median 27.189, SD 13.131)
@@ -142,8 +142,8 @@ Hope_2019_fluconazole <- function() {
     etalka ~ 1.159333 # Table 3, Ka: log(1 + (6.483/4.383)^2)
     etalcl ~ 0.135953 # Table 3, SCL: log(1 + (0.303/0.794)^2)
     etalvc ~ 0.328119 # Table 3, V: log(1 + (11.302/18.136)^2)
-    etalkcp ~ 0.917135 # Table 3, Kcp: log(1 + (12.674/10.341)^2)
-    etalkpc ~ 0.228471 # Table 3, Kpc: log(1 + (7.905/15.603)^2)
+    etalk12 ~ 0.917135 # Table 3, Kcp: log(1 + (12.674/10.341)^2)
+    etalk21 ~ 0.228471 # Table 3, Kpc: log(1 + (7.905/15.603)^2)
     etalkcs ~ 0.201326 # Table 3, Kcs: log(1 + (13.131/27.805)^2)
     etalksc ~ 0.086937 # Table 3, Ksc: log(1 + (10.776/35.756)^2)
     etalv_csf ~ 0.575360 # Table 3, Vcsf: log(1 + (14.369/16.293)^2)
@@ -180,8 +180,8 @@ Hope_2019_fluconazole <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc + etalkpc)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21 + etalk21)
     kcs <- exp(lkcs + etalkcs)
     ksc <- exp(lksc + etalksc)
     v_csf <- exp(lv_csf + etalv_csf)
@@ -209,9 +209,9 @@ Hope_2019_fluconazole <- function() {
     # which is the only mass-balanced reading and the form used here.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central -
-      kcp * central + kpc * peripheral1 -
+      k12 * central + k21 * peripheral1 -
       kcs * central + ksc * csf
-    d/dt(peripheral1) <- kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(csf) <- kcs * central - ksc * csf
 
     # Plasma and CSF concentrations (Eqs 5-6).

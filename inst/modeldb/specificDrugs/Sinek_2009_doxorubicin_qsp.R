@@ -103,7 +103,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Lysosomal release rate k42 (1/min)")
     sm <- fixed(1.00) # Table 1 'Drug-DNA capacity' sm Dox = 1.00 fmole/cell (Tarasiuk 1989 factor-corrected binding sites)
     label("DNA saturation capacity sm (fmol/cell)")
-    Vc <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
+    vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
     A <- fixed(0.188) # Table 1 'Phenomenological PD parameter' A Dox = 0.188 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
     label("Hill PD scale parameter A (unitless)")
@@ -134,7 +134,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # requires 1e-6 * Vc (Vc in fL); the 1e-6*Vc form reproduces the paper's
     # reported monolayer references (doxorubicin DNA-bound:lysosomal ratio ~3
     # and IC50,mono ~0.175 uM) - see the validation vignette.
-    uptake <- k12 * (Vc * 1e-6) * s1
+    uptake <- k12 * (vcell * 1e-6) * s1
 
     # Cellular pharmacokinetics (Sinek 2009 Eq. 2, doxorubicin: all four
     # compartments). s2 = cytosolic, s3 = DNA-bound (saturable, capacity sm),

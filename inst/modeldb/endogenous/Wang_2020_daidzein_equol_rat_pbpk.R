@@ -316,7 +316,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # Physiological parameters -- SI1 code block 'Physiological parameters'
     # (Brown et al. 1997, reference 1 in SI1; also Table 1)
     # =====================================================================
-    BW <- fixed(0.25)
+    bw <- fixed(0.25)
     label("Body weight (kg)") # SI1, BW = 0.250 {Kg}; Table 1 body weight 0.25
     v_small_intestine <- fixed(0.014)
     label("Small-intestine tissue volume as fraction of body weight (unitless)") # SI1, VSIc; Table 1 small intestine 1.4%
@@ -334,7 +334,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     label("Feces (gut-microbiota compartment) mass as fraction of body weight (unitless)") # SI1, VMB (fecal fraction of bw, reference 7)
 
     # ---- blood flows (SI1 'Blood flow rates', Brown et al. 1997) ---------
-    QC <- fixed(5.38)
+    qc <- fixed(5.38)
     label("Cardiac output (L/h)") # SI1, QC = 5.38 {L/h} (= 15 * BW^0.74); Table 1
     q_small_intestine <- fixed(0.151)
     label("Fraction of cardiac output to small intestine (unitless)") # SI1, QSIc; Table 1 intestine 15.1%
@@ -373,7 +373,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # =====================================================================
     # Absorption/transfer rate constants -- SI1 'absorption/transfer rates'
     # =====================================================================
-    Ka <- fixed(3.43)
+    ka <- fixed(3.43)
     label("Absorption rate of daidzein from small-intestine lumen to tissue (1/h)") # SI1, Ka (reference 3: Steensma et al. 2004)
     Kb <- fixed(3.43)
     label("Transfer rate of daidzein from large-intestine lumen to liver (1/h)") # SI1, Kb (reference 3)
@@ -452,35 +452,35 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # Scaling calculations (SI1)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VSI <- v_small_intestine * BW
-    VL <- VLc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
-    VF <- v_fat * BW
-    VB <- VBc * BW
+    VSI <- v_small_intestine * bw
+    VL <- VLc * bw
+    VR <- VRc * bw
+    VS <- VSc * bw
+    VF <- v_fat * bw
+    VB <- VBc * bw
     # ---- gram-of-tissue-per-kg factors used in the S9 Vmax scaling ------
     SI <- v_small_intestine * 1000
     L <- VLc * 1000
     # ---- blood flows (L/h) ----------------------------------------------
-    QSI <- q_small_intestine * QC
-    QL <- QLc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
-    QF <- q_fat * QC
+    QSI <- q_small_intestine * qc
+    QL <- QLc * qc
+    QR <- QRc * qc
+    QS <- QSc * qc
+    QF <- q_fat * qc
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.
-    VmaxSIDAI7G <- VmaxSIDAI7Gc / 1000 * 60 * S9SI * SI * BW
-    VmaxSIDAI4iG <- VmaxSIDAI4iGc / 1000 * 60 * S9SI * SI * BW
+    VmaxSIDAI7G <- VmaxSIDAI7Gc / 1000 * 60 * S9SI * SI * bw
+    VmaxSIDAI4iG <- VmaxSIDAI4iGc / 1000 * 60 * S9SI * SI * bw
     # Large-intestine microbiota: umol/h/g feces -> umol/h over fecal mass.
-    VmaxLIDHD <- VmaxLIDHDc * 1000 * VMB * BW
-    VmaxLIEQU <- VmaxLIEQUc * 1000 * VMB * BW
-    VmaxLIODMA <- VmaxLIODMAc * 1000 * VMB * BW
+    VmaxLIDHD <- VmaxLIDHDc * 1000 * VMB * bw
+    VmaxLIEQU <- VmaxLIEQUc * 1000 * VMB * bw
+    VmaxLIODMA <- VmaxLIODMAc * 1000 * VMB * bw
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxLDAI7G <- VmaxLDAI7Gc / 1000 * 60 * VLS9 * L * BW
-    VmaxLDAI4iG <- VmaxLDAI4iGc / 1000 * 60 * VLS9 * L * BW
-    VmaxLEQUG1 <- VmaxLEQUG1c / 1000 * 60 * VLS9 * L * BW
-    VmaxLEQUG2 <- VmaxLEQUG2c / 1000 * 60 * VLS9 * L * BW
+    VmaxLDAI7G <- VmaxLDAI7Gc / 1000 * 60 * VLS9 * L * bw
+    VmaxLDAI4iG <- VmaxLDAI4iGc / 1000 * 60 * VLS9 * L * bw
+    VmaxLEQUG1 <- VmaxLEQUG1c / 1000 * 60 * VLS9 * L * bw
+    VmaxLEQUG2 <- VmaxLEQUG2c / 1000 * 60 * VLS9 * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
@@ -491,7 +491,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # =====================================================================
     CSIDAI <- si_tissue / VSI
     CVSIDAI <- CSIDAI / PIDAI
-    CLIDAI <- li_lumen / (VMB * BW)
+    CLIDAI <- li_lumen / (VMB * bw)
     CVLIDAI <- CLIDAI / PIDAI
     CLDAI <- liver / VL
     CVLDAI <- CLDAI / PLDAI
@@ -529,8 +529,8 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     # =====================================================================
     # Daidzein main-model ODEs (SI1 'Main model calculations/dynamics')
     # =====================================================================
-    d/dt(si_lumen) <- -Ka * si_lumen - Ksl * si_lumen
-    d/dt(si_tissue) <- Ka * si_lumen + QSI * (CB - CVSIDAI) - rSI7G - rSI4iG
+    d/dt(si_lumen) <- -ka * si_lumen - Ksl * si_lumen
+    d/dt(si_tissue) <- ka * si_lumen + QSI * (CB - CVSIDAI) - rSI7G - rSI4iG
     d/dt(a_si_dai7g) <- rSI7G
     d/dt(a_si_dai4ig) <- rSI4iG
     d/dt(li_lumen) <- Ksl * si_lumen - rLIDHD - rLIEQU - rLIODMA - Kb * li_lumen
@@ -544,7 +544,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     d/dt(fat) <- QF * (CB - CVF)
     d/dt(rapid) <- QR * (CB - CVR)
     d/dt(slow) <- QS * (CB - CVS)
-    d/dt(blood) <- (QL + QSI) * CVLDAI + QF * CVF + QS * CVS + QR * CVR - QC * CB
+    d/dt(blood) <- (QL + QSI) * CVLDAI + QF * CVF + QS * CVS + QR * CVR - qc * CB
     d/dt(auc_dai) <- blood
 
     # =====================================================================
@@ -559,7 +559,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     d/dt(rapid_equol) <- QR * (CBEQU - CVREQU)
     d/dt(slow_equol) <- QS * (CBEQU - CVSEQU)
     d/dt(blood_equol) <- (QL + QSI) * CVLEQU + QF * CVFEQU +
-      QR * CVREQU + QS * CVSEQU - QC * CBEQU
+      QR * CVREQU + QS * CVSEQU - qc * CBEQU
     d/dt(auc_equol) <- blood_equol
 
     # =====================================================================

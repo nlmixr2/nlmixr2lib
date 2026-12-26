@@ -88,7 +88,7 @@ Demin_2014_tofogliflozin <- function() {
     lq <- log(112); label("Plasma-peripheral exchange flow Qprf (L/h)") # Suppl. Table 1: Qprf = 112 L/h, fitted
     lvp <- log(237); label("Peripheral distribution volume Vdprf (L)") # Suppl. Table 1: Vdprf = 237 L, fitted
     ksec <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
-    kreab <- fixed(0); label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 0 1/h, fixed (estimated to zero)
+    kreab_renal <- fixed(0); label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 0 1/h, fixed (estimated to zero)
 
     # ---- Tofogliflozin PD: SGLT1-6 inhibition IC50 (fixed in vitro values,
     # Demin 2014 Supplementary Table 1) ----
@@ -123,7 +123,7 @@ Demin_2014_tofogliflozin <- function() {
     rpls_to_prf <- q * (fu * cp - cprf)
     rgfr <- gfr * fu * cp
     rsec <- ksec * fu * central
-    rreab <- kreab * kidney_lumen
+    rreab <- kreab_renal * kidney_lumen
     rurine <- q_urine * clum
 
     # Differential equations (Demin 2014 Table 2, D1-D5).

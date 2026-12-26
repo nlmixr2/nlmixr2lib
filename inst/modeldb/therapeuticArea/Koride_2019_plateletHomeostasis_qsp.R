@@ -236,11 +236,11 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
     AMK <- 0.03 ; label("TPO concentration for half-maximal (anti)proliferation of megakaryocytes (ng/mL)") # Table S1 AMK = 0.03
     delta <- 2 ; label("Hill coefficient for megakaryocyte proliferation (unitless)") # Table S1 delta = 2 (Fixed)
     dMK <- 0.1325 ; label("Megakaryocyte decay rate constant (1/day)") # Table S1 dMK = 0.1325 (Fit)
-    Emax <- 1 ; label("Rate constant of megakaryocyte differentiation under the influence of TPO (1/day)") # Table S1 Emax = 1 (Fixed)
+    emax_megakaryocyte_differentiation <- 1 ; label("Rate constant of megakaryocyte differentiation under the influence of TPO (1/day)") # Table S1 Emax = 1 (Fixed)
     kMK <- 0.5 ; label("Megakaryocyte transit rate constant (1/day)") # Table S1 kMK = 0.5
     kd <- 2 ; label("Megakaryocyte differentiation rate constant (1/day)") # Table S1 kd = 2
-    KBM <- 0.09 ; label("TPO concentration for half-maximal megakaryocyte differentiation (ng/mL)") # Table S1 KBM = 0.09
-    eps <- 2 ; label("Hill coefficient for megakaryocyte differentiation (unitless)") # Table S1 epsilon = 2 (Fixed)
+    km_tpo_megakaryocyte_differentiation <- 0.09 ; label("TPO concentration for half-maximal megakaryocyte differentiation (ng/mL)") # Table S1 KBM = 0.09
+    hill_megakaryocyte_differentiation <- 2 ; label("Hill coefficient for megakaryocyte differentiation (unitless)") # Table S1 epsilon = 2 (Fixed)
     PMK <- 350 ; label("Platelets produced per megakaryocyte per day, corrected for volume (unitless)") # Table S1 PMK = 350
 
     # ---- Platelet aging / clearance (Table S1) ---------------------------
@@ -295,7 +295,7 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
 
     # Megakaryocyte differentiation flux (TPO-stimulated), shared by the
     # late-megakaryocyte loss and new-platelet production terms.
-    mkDiffFlux <- kd * MK2 * (1 + Emax * TBMdiff^eps / (KBM^eps + TBMdiff^eps))
+    mkDiffFlux <- kd * MK2 * (1 + emax_megakaryocyte_differentiation * TBMdiff^hill_megakaryocyte_differentiation / (km_tpo_megakaryocyte_differentiation^hill_megakaryocyte_differentiation + TBMdiff^hill_megakaryocyte_differentiation))
 
     # ---- Megakaryoblast maturation chain (Suppl. eqns; Eq. 1) ------------
     d/dt(MB) <- basalMB +

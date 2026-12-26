@@ -86,7 +86,7 @@ Demin_2014_dapagliflozin <- function() {
     lq <- log(175); label("Plasma-peripheral exchange flow Qprf (L/h)") # Suppl. Table 1: Qprf = 175 L/h, fitted (DBSolve code 175.2201)
     lvp <- log(2050); label("Peripheral distribution volume Vdprf (L)") # Suppl. Table 1: Vdprf = 2050 L, fitted (DBSolve code 2045.249)
     ksec <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
-    kreab <- 2.8; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 2.8 1/h, fitted (DBSolve code 2.836986)
+    kreab_renal <- 2.8; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 2.8 1/h, fitted (DBSolve code 2.836986)
 
     # ---- Dapagliflozin PD: SGLT1-6 inhibition IC50 (fixed in vitro values,
     # Demin 2014 Supplementary Table 1) ----
@@ -121,7 +121,7 @@ Demin_2014_dapagliflozin <- function() {
     rpls_to_prf <- q * (fu * cp - cprf)
     rgfr <- gfr * fu * cp
     rsec <- ksec * fu * central
-    rreab <- kreab * kidney_lumen
+    rreab <- kreab_renal * kidney_lumen
     rurine <- q_urine * clum
 
     # Differential equations (Demin 2014 Table 2, D1-D5).

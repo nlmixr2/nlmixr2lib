@@ -216,7 +216,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     n2 <- fixed(1.83);      label("Hill coefficient of MADG methylation (unitless)")                 # Table 1 #35 n2 = 1.83
     Kd2 <- fixed(2.33);     label("Dissociation constant for sigmoidal Vmaxd (uM)")           # Table 1 #36 Kd2 = 2.33
     Kid <- fixed(1);        label("Uncompetitive inhibition constant of MADG methylation (uM)") # Table 1 #32 Kid = 1
-    fA <- fixed(50);        label("Coefficient of second-methylation inactivation by S (unitless)")  # Table 1 #38 fA = 50
+    f_inact_second_methylation <- fixed(50);        label("Coefficient of second-methylation inactivation by S (unitless)")  # Table 1 #38 fA = 50
 
     # ---- Switch-like hydrolysis inhibition of MADG and DMAG (eqs 9-10) ----
     fGSHm <- fixed(0.992);  label("Coefficient of inhibition of MADG hydrolysis (unitless)")   # Table 1 #10 fGSHm = 0.992
@@ -237,10 +237,10 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     fd <- fixed(3);           label("Coefficient of DMA efflux modulation by S (unitless)")   # Table 1 #26 fd = 3
 
     # ---- Antioxidant / indirect-response regulation (eqs 3-6) ------------
-    kTR <- fixed(0.99);         label("First-order rate constant for TR signalling (1/min)")      # Table 1 #39 kTR = 0.99
+    k_thioredoxin_reductase <- fixed(0.99);         label("First-order rate constant for TR signalling (1/min)")      # Table 1 #39 kTR = 0.99
     kTRinact <- fixed(987.13);  label("First-order rate constant for TR inactivation (1/min)")    # Table 1 #40 kTRinact = 987.13
     TRC <- fixed(15);           label("Dimensionless TR-inactivation constant (eqs 3a/3b) (unitless)")   # Table 1 #41 TRC = 15
-    nTR <- fixed(1.75);         label("Hill coefficient of TR inactivation by MMAIII (unitless)")        # Table 1 #42 N = 1.75
+    hill_thioredoxin_reductase <- fixed(1.75);         label("Hill coefficient of TR inactivation by MMAIII (unitless)")        # Table 1 #42 N = 1.75
     TR0 <- fixed(9.27);         label("Baseline (steady-state) TR activity (1/min)")              # Table 1 #43 TR0 = 9.27
     kgin <- fixed(704.96);      label("Rate constant of GSH-production up-regulation (1/min)")     # Table 1 #11 kgin = 704.96
     kmin <- fixed(512.27);      label("Rate constant of MRP up-regulation (1/min)")               # Table 1 #16 kmin = 512.27
@@ -281,7 +281,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
 
     # ---- Second methylation rate DMAGui (eqs 8a-8b) ----------------------
     # The AS3MT inactivation signal fA*tanh(S) attenuates only this reaction.
-    MT2 <- AS3MT / (fA * tanhS + 1) * (ATGtot^n2) / (Kd2^n2 + ATGtot^n2) * Vmaxd / Kmd
+    MT2 <- AS3MT / (f_inact_second_methylation * tanhS + 1) * (ATGtot^n2) / (Kd2^n2 + ATGtot^n2) * Vmaxd / Kmd
     DMAGui <- MT2 * MADGint / (1 + (MADGint / Kmd) * (1 + ATGint / Kid))
 
     # ---- Switch-like hydrolysis of MADG and DMAG (eqs 9-10) --------------
@@ -308,8 +308,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     # ---- Antioxidant-response regulators (eqs 3-6) -----------------------
     # Indirect-response inactivation of TR by MMAIII, gated by the dose
     # signal S; TR then drives GSH, MRP and AS3MT.
-    HTR <- (MMAIIIint^nTR) / (TRC^nTR + MMAIIIint^nTR)
-    d/dt(TR) <- kTR * (TR0 - TR) - (S / TRC) * kTRinact * HTR
+    HTR <- (MMAIIIint^hill_thioredoxin_reductase) / (TRC^hill_thioredoxin_reductase + MMAIIIint^hill_thioredoxin_reductase)
+    d/dt(TR) <- k_thioredoxin_reductase * (TR0 - TR) - (S / TRC) * kTRinact * HTR
     d/dt(GSH) <- kgin * (1 / TR) - kgdeg * GSH
     d/dt(MRP) <- kmin * (1 / TR) - kmdeg * MRP
     d/dt(AS3MT) <- kain * TR - kadec * AS3MT

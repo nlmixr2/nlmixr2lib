@@ -185,7 +185,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # =====================================================================
 
     # --- Environmental antigen E (Eq 1) ---
-    ke <- fixed(1) ; label("Constant environmental antigen entry rate (ug/L/year)")        # Table 2 ke = 1
+    kin_antigen <- fixed(1) ; label("Constant environmental antigen entry rate (ug/L/year)")        # Table 2 ke = 1
     kxec <- fixed(1.5) ; label("E elimination by Ce, second order (10^-3 uL/cell/year)")   # Table 2 kxec = 1.5 (x10^-3)
     kxe <- fixed(1) ; label("E first-order elimination rate (1/year)")                     # Table 2 kxe = 1
 
@@ -226,7 +226,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # --- Pre-transplant initial conditions (Table 2). Antigen states S, L, U,
     #     Y, Z and the drug start at 0 (rxode2 default); the nonzero
     #     equilibrium states are set explicitly below in model(). ---
-    E0 <- fixed(1.38) ; label("E initial condition (ug/L)")                                # Table 2 E0 = 1.38
+    conc_antigen_initial <- fixed(1.38) ; label("E initial condition (ug/L)")                                # Table 2 E0 = 1.38
     Ce0 <- fixed(1.1) ; label("Ce initial condition (10^3 cell/uL)")                       # Table 2 Ce0 = 1.1
     Cl0 <- fixed(0.3) ; label("Cl initial condition (10^3 cell/uL)")                       # Table 2 Cl0 = 0.3
     Cu0 <- fixed(0.3) ; label("Cu initial condition (10^3 cell/uL)")                       # Table 2 Cu0 = 0.3
@@ -244,7 +244,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # ===================================================================
     # Environmental antigen subsystem (Eq 1, 2).
     # ===================================================================
-    d/dt(E) <- ke - kxec * Ce * E - kxe * E                                         # Eq 1
+    d/dt(E) <- kin_antigen - kxec * Ce * E - kxe * E                                         # Eq 1
     d/dt(Ce) <- kc + kcac * Ce * E - kxce * E * Ce - kxc * Ce                       # Eq 2
 
     # ===================================================================
@@ -287,7 +287,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # at the basal equilibrium kc/kxc = 0.3; E and Ce start at the tabulated
     # values and relax to the environmental equilibrium before t_tau.
     # ===================================================================
-    E(0) <- E0
+    E(0) <- conc_antigen_initial
     Ce(0) <- Ce0
     Cl(0) <- Cl0
     Cu(0) <- Cu0

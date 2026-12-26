@@ -99,8 +99,8 @@ Rees_2019_tobramycin_ciprofloxacin_CW44 <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 2, CW44 column; Section 2.4.1) ---
-    log10cfu0   <- 7.26; label("Initial inoculum (log10 CFU/mL)")                                # Table 2 CW44: Log10 CFU0 = 7.26 (SE 1.39%)
-    log10cfumax <- 8.94; label("Maximum population size (log10 CFU/mL)")                         # Table 2 CW44: Log10 CFUmax = 8.94 (SE 1.01%)
+    log10_cfu0   <- 7.26; label("Initial inoculum (log10 CFU/mL)")                                # Table 2 CW44: Log10 CFU0 = 7.26 (SE 1.39%)
+    log10_cfumax <- 8.94; label("Maximum population size (log10 CFU/mL)")                         # Table 2 CW44: Log10 CFUmax = 8.94 (SE 1.01%)
     lk21        <- fixed(log(50)); label("Log replication rate constant k21 (1/h)")              # Section 2.4.1: k21 set to 50 h-1 (rapid replication)
 
     # Mean generation time (min); growth rate k12 = 60/MGT (1/h).
@@ -137,8 +137,8 @@ Rees_2019_tobramycin_ciprofloxacin_CW44 <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants (1/h) from mean generation time (min): k12 = 60/MGT
     #    TOB-I/CIP-R shares mgt_ss with TOB-S/CIP-S per Table 2 footnote 1.

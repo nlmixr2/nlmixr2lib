@@ -162,12 +162,12 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     e_wt_vcSun <- fixed(0.459); label("Power exponent of WT/77.2 on sunitinib Vc/F (unitless)") # Clinical code: Vd ~ (weight/77.2)^0.459
 
     # ---- SU12662 metabolite PK (Houk 2009, fixed) --------------------------
-    lclMet <- fixed(log(29.6)); label("SU12662 apparent clearance CLm/F at reference covariates (L/h)") # Clinical code: CLm = 29.6 L/h
+    lcl_su12662 <- fixed(log(29.6)); label("SU12662 apparent clearance CLm/F at reference covariates (L/h)") # Clinical code: CLm = 29.6 L/h
     lvcMet <- fixed(log(3080)); label("SU12662 apparent central volume Vcm/F at WT 77.2 kg (L)") # Clinical code: Vdm = 3080 L
     lqMet <- fixed(log(23.3)); label("SU12662 apparent intercompartmental clearance Qm/F (L/h)") # Clinical code: CLdm = 23.3 L/h
     lvpMet <- fixed(log(289)); label("SU12662 apparent peripheral volume Vpm/F (L)") # Clinical code: Vpm = 289 L
     lkaMet <- fixed(log(0.290)); label("SU12662 absorption rate constant kam (1/h)") # Clinical code: Kam = 0.290 1/h
-    e_wt_clMet <- fixed(0.296); label("Power exponent of WT/77.2 on SU12662 CLm/F (unitless)") # Clinical code: CLm ~ (weight/77.2)^0.296
+    e_wt_cl_su12662 <- fixed(0.296); label("Power exponent of WT/77.2 on SU12662 CLm/F (unitless)") # Clinical code: CLm ~ (weight/77.2)^0.296
     e_wt_vcMet <- fixed(0.510); label("Power exponent of WT/77.2 on SU12662 Vcm/F (unitless)") # Clinical code: Vdm ~ (weight/77.2)^0.510
 
     # ---- Unbound active fractions (Methods) --------------------------------
@@ -206,7 +206,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     vpSun <- exp(lvpSun)
     kaSun <- exp(lkaSun) * 24
 
-    clMet <- exp(lclMet) * 24 * (WT / 77.2)^e_wt_clMet *
+    cl_su12662 <- exp(lcl_su12662) * 24 * (WT / 77.2)^e_wt_cl_su12662 *
       (1 - 0.274 * SEXF) * (1 - 0.123 * RACE_ASIAN) * (1 - 0.0652 * ECOG_GE1) *
       (1 - 0.224 * TUMTP_GIST) * (1 - 0.287 * TUMTP_OTHER) * (1 - 0.257 * TUMTP_RCC)
     vcMet <- exp(lvcMet) * (WT / 77.2)^e_wt_vcMet * (1 - 0.241 * SEXF)
@@ -238,7 +238,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     csun <- central / vcSun * 1000
 
     # SU12662 two-compartment PK (same dose into its own depot).
-    kelMet <- clMet / vcMet
+    kelMet <- cl_su12662 / vcMet
     k12Met <- qMet / vcMet
     k21Met <- qMet / vpMet
     d/dt(depot_su12662) <- -kaMet * depot_su12662

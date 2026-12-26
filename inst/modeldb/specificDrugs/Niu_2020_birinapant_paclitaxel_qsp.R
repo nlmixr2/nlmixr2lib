@@ -289,7 +289,7 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     label("Spontaneous apoptosis and apoptotic clearance rate constant, kap (1/h)") # Table 1: kap = 2.18e-3 h-1 (CV 15.6%)
     lkpl <- log(1.97e-2)
     label("Transition rate constant from mitotically arrested to polyploid and polyploid turnover, kpl (1/h)") # Table 1: kpl = 1.97e-2 h-1 (CV 0.938%)
-    lnmax <- log(7.43)
+    lfold_cell_capacity <- log(7.43)
     label("Gompertz cell density capacity fold-increase in 6-well plates, Nmax (unitless)") # Table 1: Nmax = 7.43 (CV 14.6%); Table S6: 30 for 96-well plates
     live0 <- fixed(2.0e5)
     label("Initial cell number at study start in 6-well plates, live0 (cells)") # Table 1: live0 = 2.0e5 (fixed), seeding density in 6-well plates
@@ -341,7 +341,7 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     k31 <- exp(lk31)
     kap <- exp(lkap)
     kpl <- exp(lkpl)
-    nmax <- exp(lnmax)
+    fold_cell_capacity <- exp(lfold_cell_capacity)
     kma0 <- exp(lkma0)
     kapm0 <- exp(lkapm0)
 
@@ -411,7 +411,7 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     apo(0) <- live0 * f_apo_0
 
     live <- g0g1 + s_phase + g2m + ma + pl
-    i0 <- log(nmax * live_init) - log(live)
+    i0 <- log(fold_cell_capacity * live_init) - log(live)
 
     kma <- 0
     if (elys > 1) {

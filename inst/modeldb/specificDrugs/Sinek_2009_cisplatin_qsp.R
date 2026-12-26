@@ -88,7 +88,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     label("Drug-DNA binding rate k23 (1/min)")
     k3 <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
     label("Drug-DNA repair rate k3 (1/min)")
-    Vc <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
+    vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
     A <- fixed(7.75) # Table 1 'Phenomenological PD parameter' A Cis = 7.75 (Eq. 4, fit to Levasseur 1998 A2780 data); units (fmole*min)^-m
     label("Hill PD scale parameter A (unitless)")
@@ -115,7 +115,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     # requires 1e-6 * Vc (Vc in fL); the 1e-6*Vc form reproduces the paper's
     # reported monolayer reference (cisplatin IC50,mono = 7.05 uM) - see the
     # validation vignette.
-    uptake <- k12 * (Vc * 1e-6) * s1
+    uptake <- k12 * (vcell * 1e-6) * s1
 
     # Cellular pharmacokinetics (Sinek 2009 Eq. 2, cisplatin: three
     # compartments; k32 = k24 = k42 = 0 and sm -> infinity, so DNA binding is

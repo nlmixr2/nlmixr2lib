@@ -83,7 +83,7 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     lratio_cap0 <- log(1.14); label("Initial ratio of carrying capacity to tumour volume K = V0/T0 (unitless)") # Table 1 K = 1.14, 'Initial ratio of V/T' (RSE 15%)
     ltnorm_start <- log(53.4); label("Start time of the normalisation window tnorm1 (day)") # Table 1 tnorm1 = 53.4 days (RSE 4%)
     ltnorm_end <- log(59.2); label("End time of the normalisation window tnorm2 (day)") # Table 1 tnorm2 = 59.2 days (RSE 3%)
-    lnmax <- log(6.7); label("Factor multiplying the carrying capacity during the normalisation window Nmax (unitless)") # Table 1 Nmax = 6.7 (RSE 27%)
+    lfactor_capacity_normalization <- log(6.7); label("Factor multiplying the carrying capacity during the normalisation window Nmax (unitless)") # Table 1 Nmax = 6.7 (RSE 27%)
     lk_aa_bevacizumab <- log(0.113); label("Vessel kill rate on bevacizumab delta_V(bev) (1/day)") # Table 1 delta_V (bev) = 0.113 day^-1 (RSE 11%)
     lk_aa_vanucizumab <- log(0.115); label("Vessel kill rate on vanucizumab delta_V(van) (1/day)") # Table 1 delta_V (van) = 0.115 day^-1 (RSE 12%)
 
@@ -105,7 +105,7 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     etalratio_cap0 ~ 0.505521 # Table 1 K omega = 0.711 (RSE 15%); 0.711^2
     etaltnorm_start ~ fixed(0.01) # Table 1 tnorm1 omega = 0.1 FIX; 0.1^2
     etaltnorm_end ~ fixed(0.01) # Table 1 tnorm2 omega = 0.1 FIX; 0.1^2
-    etalnmax ~ 0.3025 # Table 1 Nmax omega = 0.55 (RSE 41%); 0.55^2
+    etalfactor_capacity_normalization ~ 0.3025 # Table 1 Nmax omega = 0.55 (RSE 41%); 0.55^2
     etalk_aa_bevacizumab ~ 0.043264 # Table 1 delta_V (bev) omega = 0.208 (RSE 47%); 0.208^2
     etalk_aa_vanucizumab ~ 0.085849 # Table 1 delta_V (van) omega = 0.293 (RSE 33%); 0.293^2
 
@@ -119,7 +119,7 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     ratio_cap0 <- exp(lratio_cap0 + etalratio_cap0)
     tnorm_start <- exp(ltnorm_start + etaltnorm_start)
     tnorm_end <- exp(ltnorm_end + etaltnorm_end)
-    nmax <- exp(lnmax + etalnmax)
+    factor_capacity_normalization <- exp(lfactor_capacity_normalization + etalfactor_capacity_normalization)
     k_aa_bevacizumab <- exp(lk_aa_bevacizumab + etalk_aa_bevacizumab)
     k_aa_vanucizumab <- exp(lk_aa_vanucizumab + etalk_aa_vanucizumab)
 
@@ -136,7 +136,7 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     # otherwise. Untreated tumours follow Eqs. 1-2, so N = 1 without drug.
     # t is days after tumour-cell inoculation.
     nfac <- 1
-    if (on_treatment == 1 & t > tnorm_start & t < tnorm_end) nfac <- nmax
+    if (on_treatment == 1 & t > tnorm_start & t < tnorm_end) nfac <- factor_capacity_normalization
 
     # Drug-specific first-order vessel regression (delta_V * V in Eq. 4).
     k_aa <- k_aa_bevacizumab * on_bevacizumab + k_aa_vanucizumab * on_vanucizumab

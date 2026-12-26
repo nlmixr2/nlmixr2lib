@@ -83,7 +83,7 @@ Demin_2014_canagliflozin <- function() {
     lagabs <- 0.453; label("Absorption lag (delay) lagabs (h)") # Suppl. Table 1: lagabs = 0.453 h, fitted
     lkdeg <- log(170); label("Plasma degradation rate constant kdeg (1/h)") # Suppl. Table 1: kdeg = 170 1/h, fitted
     ksec <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
-    kreab <- 2.44; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 2.44 1/h, fitted
+    kreab_renal <- 2.44; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 2.44 1/h, fitted
 
     # ---- Canagliflozin PD: SGLT1-6 inhibition IC50 (fixed in vitro values,
     # Demin 2014 Supplementary Table 1) ----
@@ -114,7 +114,7 @@ Demin_2014_canagliflozin <- function() {
     rdeg <- kdeg * fu * central
     rgfr <- gfr * fu * cp
     rsec <- ksec * fu * central
-    rreab <- kreab * kidney_lumen
+    rreab <- kreab_renal * kidney_lumen
     rurine <- q_urine * clum
 
     # Differential equations (Demin 2014 Table 2, D1-D5; one-compartment plasma,

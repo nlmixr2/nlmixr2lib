@@ -124,7 +124,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     her2_exp <- fixed(1.94e6)
     label("Average HER2 receptor expression per BT474 cell (receptors/cell)") # Table 2 (assigned) & rhsinvitro.m ExpressionPerCell
 
-    r_cell <- fixed(0.00125)
+    rcell <- fixed(0.00125)
     label("Average BT474 cell radius (cm)") # Methods (1.25 x 10^-3 cm) & rhsinvitro.m cellradius
 
     area_well <- fixed(0.32)
@@ -151,7 +151,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
 
   model({
     # Confluence-to-cell-number conversion (Methods & rhsinvitro.m lines 73-77)
-    area_cell <- 3.141592653589793 * r_cell * r_cell
+    area_cell <- 3.141592653589793 * rcell * rcell
     cell_num_convert <- area_well / area_cell
 
     # 24-hour drug exposure windows; free drug removed after 1 day via media wash

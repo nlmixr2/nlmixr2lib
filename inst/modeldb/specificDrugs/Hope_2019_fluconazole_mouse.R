@@ -92,9 +92,9 @@ Hope_2019_fluconazole_mouse <- function() {
     label("Apparent clearance of fluconazole from the central compartment, SCL/F (L/h)") # Table 1, SCL/F mean = 0.006 (median 0.006, SD 0.000)
     lvc <- log(0.008)
     label("Apparent volume of the central compartment, V/F (L)") # Table 1, V/F mean = 0.008 (median 0.008, SD 0.001)
-    lkcp <- log(2.391)
+    lk12 <- log(2.391)
     label("Central-to-peripheral first-order rate constant Kcp (1/h)") # Table 1, Kcp mean = 2.391 (median 2.391, SD 0.026)
-    lkpc <- log(15.667)
+    lk21 <- log(15.667)
     label("Peripheral-to-central first-order rate constant Kpc (1/h)") # Table 1, Kpc mean = 15.667 (median 15.667, SD 4.741)
     lkcs <- log(18.853)
     label("Central-to-cerebrum first-order rate constant Kcs (1/h)") # Table 1, Kcs mean = 18.853 (median 18.853, SD 5.959)
@@ -135,8 +135,8 @@ Hope_2019_fluconazole_mouse <- function() {
     # Le_2019). SCL/F has SD 0.000 in Table 1, so it carries no IIV.
     etalka ~ 0.002846 # Table 1, Ka: log(1 + (0.052/0.974)^2)
     etalvc ~ 0.015504 # Table 1, V/F: log(1 + (0.001/0.008)^2)
-    etalkcp ~ 0.000118 # Table 1, Kcp: log(1 + (0.026/2.391)^2)
-    etalkpc ~ 0.087620 # Table 1, Kpc: log(1 + (4.741/15.667)^2)
+    etalk12 ~ 0.000118 # Table 1, Kcp: log(1 + (0.026/2.391)^2)
+    etalk21 ~ 0.087620 # Table 1, Kpc: log(1 + (4.741/15.667)^2)
     etalkcs ~ 0.095224 # Table 1, Kcs: log(1 + (5.959/18.853)^2)
     etalksc ~ 0.021157 # Table 1, Ksc: log(1 + (1.736/11.872)^2)
     etalvcns ~ 0.131576 # Table 1, Vcns/f: log(1 + (0.009/0.024)^2)
@@ -170,8 +170,8 @@ Hope_2019_fluconazole_mouse <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl)
     vc <- exp(lvc + etalvc)
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc + etalkpc)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21 + etalk21)
     kcs <- exp(lkcs + etalkcs)
     ksc <- exp(lksc + etalksc)
     vcns <- exp(lvcns + etalvcns)
@@ -194,9 +194,9 @@ Hope_2019_fluconazole_mouse <- function() {
     # central and peripheral; Kcs/Ksc connect central and cerebrum.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central -
-      kcp * central + kpc * peripheral1 -
+      k12 * central + k21 * peripheral1 -
       kcs * central + ksc * cerebrum
-    d/dt(peripheral1) <- kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(cerebrum) <- kcs * central - ksc * cerebrum
 
     Cc <- central / vc

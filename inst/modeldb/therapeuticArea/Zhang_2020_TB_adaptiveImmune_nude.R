@@ -82,7 +82,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     # --- Time-dependent adaptive immune effect (sigmoid of incubation time) ---
     imax_t <- 0.462
     label("Maximal time-dependent adaptive immune inhibition KT (fraction)") # Table 1 (nude): KT = 46.2% (RSE 11%)
-    t50 <- 19.2
+    kgrow_t50 <- 19.2
     label("Time to half-maximal time-dependent immune effect T50 (day)") # Table 1 (nude): T50 = 19.2 days (RSE 15%)
     hill_t <- 4.78
     label("Steepness of the time-dependent immune sigmoid gammaT (unitless)") # Table 1 (nude): gammaT = 4.78 (RSE 28%)
@@ -98,7 +98,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     cfu50 <- 10^b50
     bpos <- max(bact, 1e-6)
     imm_cfu <- imax_b * bpos^hill_b / (cfu50^hill_b + bpos^hill_b)
-    imm_time <- imax_t * t^hill_t / (t50^hill_t + t^hill_t)
+    imm_time <- imax_t * t^hill_t / (kgrow_t50^hill_t + t^hill_t)
 
     bact(0) <- 10^binoc
     d/dt(bact) <- kg * bact * (1 - imm_cfu) * (1 - imm_time) - kd * bact

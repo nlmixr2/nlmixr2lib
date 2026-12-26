@@ -421,7 +421,7 @@ Levitt_2006_ramipril_pbpk <- function() {
     label("Fraction of liver ramipril metabolism converted to systemic ramiprilat (fraction)") # Table 3 Ave
     Aabs <- fixed(1745)
     label("Oral ramipril major-component absorbed amount for the 2.5 mg dose (nmol)") # Table 4 Ave A; eq.10
-    Tabs <- fixed(55.1)
+    t_gamma_absorption <- fixed(55.1)
     label("Oral absorption gamma time constant T (min)") # Table 4 Ave; eq.10
     aabs <- fixed(4.4)
     label("Oral absorption gamma shape a (unitless)") # Table 4 Ave; eq.10
@@ -567,7 +567,7 @@ Levitt_2006_ramipril_pbpk <- function() {
     cRp_adipose <- Dt_adipose / Veff_adipose # free ramipril conc (nM)
 
     # ===== Oral ramipril absorption: 3-parameter gamma (eq.10) =====
-    bgam <- aabs / Tabs # b = a/T
+    bgam <- aabs / t_gamma_absorption # b = a/T
     # tad()/podo() are NA until the oral marker is dosed; make IV-only
     # arms (no oral dose) contribute exactly zero rather than NaN.
     tadRaw <- tad(oral)

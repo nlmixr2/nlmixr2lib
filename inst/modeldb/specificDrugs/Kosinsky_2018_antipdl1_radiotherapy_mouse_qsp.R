@@ -163,7 +163,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
 
     # ---- Radiotherapy linear-quadratic and DSB repair parameters (Table 1, Eq 8) ----
     alpha_rt <- 0.146; label("Linear component of radiation cell kill alpha (1/Gy)") # Table 1, alpha = 0.146 Gy^-1 (RSE 9%, estimated)
-    ab_ratio <- fixed(10); label("Linear-quadratic alpha/beta ratio for tumor cells (Gy)") # Supplement Section S2 Eq 7-8, alpha/beta = 10 (ref 21)
+    abratio <- fixed(10); label("Linear-quadratic alpha/beta ratio for tumor cells (Gy)") # Supplement Section S2 Eq 7-8, alpha/beta = 10 (ref 21)
     delta_dsb <- fixed(19); label("DNA double-strand breaks formed per cell per Gy delta (count/Gy)") # Table 1, delta = 19 Gy^-1 (taken from ref 45)
     tau_dsb <- fixed(0.02); label("DNA double-strand break repair time constant tau (day)") # Table 1, tau = 0.02 day (taken from ref 46)
     mu_dam <- fixed(0.1725); label("Elimination rate constant of radiation-damaged tumor cells mu (1/day)") # Table 1, mu = 0.1725 d^-1 (calculated from 4-day half-life, ref 47)
@@ -172,7 +172,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     lvc <- fixed(log(0.003)); label("Anti-PD-(L)1 mAb volume of distribution Vd (L)") # Table 1, Vd = 0.003 L (estimated from ref 48)
     lka <- fixed(log(8.0)); label("Anti-PD-(L)1 mAb IP absorption rate constant ka (1/day)") # Table 1, ka = 8.0 d^-1 (estimated from ref 48)
     lkel <- fixed(log(0.15)); label("Anti-PD-(L)1 mAb plasma elimination rate constant kelmAB (1/day)") # Table 1, kelmAB = 0.15 d^-1 (estimated from ref 48)
-    KD <- fixed(30); label("Anti-PD-(L)1 mAb binding affinity KD (nM)") # Table 1, KD = 30 nM (internal data)
+    kd <- fixed(30); label("Anti-PD-(L)1 mAb binding affinity KD (nM)") # Table 1, KD = 30 nM (internal data)
 
     # ---- Inter-animal variability on SL (Table 1, Supplement Eq 21) ----
     # Monolix reports Omega_SL = 0.696 (RSE 10%) as the SD of eta_i on log(SL);
@@ -194,7 +194,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     kel <- exp(lkel)
 
     # Quadratic DSB-interaction kill coefficient (Supplement Eqs 7-8)
-    kappa <- 2 * (alpha_rt / ab_ratio) / (delta_dsb^2 * tau_dsb)
+    kappa <- 2 * (alpha_rt / abratio) / (delta_dsb^2 * tau_dsb)
 
     # Fast beam-delivery rate constant (5000 /day, time constant 0.29 min << tau = 28.8 min)
     # so dosing amt = D Gy into rtBeam (either as bolus or as zero-order infusion at
@@ -210,7 +210,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     DCm <- TCD^2 / (TCD^2 + K_tcd^2) # Eq 11 [fraction, 0-1]
     Agsys <- DCm * tumor_vol # Eq 12 [uL]
     Cc <- central / vc # Plasma anti-PD-(L)1 mAb concentration [nM = nmol/L]
-    PDL1_free <- pdl1 / (1 + Cc / KD) # Eq 17 [fraction]
+    PDL1_free <- pdl1 / (1 + Cc / kd) # Eq 17 [fraction]
     ISC <- Agsys / (Agsys + SR) # Eq 20 [fraction, 0-1]
     IAR <- (1 - PDL1_free) * (1 - ISC) # Eq 18 [fraction, 0-1]
     PDL1_mfi <- pdl1 / max(1 - pdl1, 1e-6) # Eq 19: relative PD-L1 MFI observable

@@ -85,7 +85,7 @@ Demin_2014_ipragliflozin <- function() {
     lq <- log(413); label("Plasma-peripheral exchange flow Qprf (L/h)") # Suppl. Table 1: Qprf = 413 L/h, fitted
     lvp <- log(2610); label("Peripheral distribution volume Vdprf (L)") # Suppl. Table 1: Vdprf = 2610 L, fitted
     ksec <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
-    kreab <- 3.36; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 3.36 1/h, fitted
+    kreab_renal <- 3.36; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 3.36 1/h, fitted
 
     # ---- Ipragliflozin PD: SGLT1-6 inhibition IC50 (fixed in vitro values,
     # Demin 2014 Supplementary Table 1) ----
@@ -120,7 +120,7 @@ Demin_2014_ipragliflozin <- function() {
     rpls_to_prf <- q * (fu * cp - cprf)
     rgfr <- gfr * fu * cp
     rsec <- ksec * fu * central
-    rreab <- kreab * kidney_lumen
+    rreab <- kreab_renal * kidney_lumen
     rurine <- q_urine * clum
 
     # Differential equations (Demin 2014 Table 2, D1-D5).

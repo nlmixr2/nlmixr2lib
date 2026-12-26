@@ -117,7 +117,7 @@ Upton_2005_magnesium_qsp <- function() {
     label("Lung (arterial) apparent distribution volume (L)") # Table 4 Vlung = 0.887 (0.221) L; AF4 0.887882700
     Vbody <- fixed(4.02320383)
     label("Body (venous/extracellular) apparent distribution volume (L)") # Table 4 Vbody = 4.023 (0.486) L; AF4 4.02320383
-    CL <- fixed(0.00207346389)
+    cl <- fixed(0.00207346389)
     label("Renal clearance (L/min)") # Table 4 CL = 0.0021 (0.1286) L/min (sd > estimate: non-identifiable, low renal clearance); AF4 0.00207346389
     PS <- fixed(0.589345819)
     label("Permeability-surface area product into the deep compartment (L/min)") # Table 4 PS = 0.589 (0.227) L/min; AF4 0.589345819
@@ -262,7 +262,7 @@ Upton_2005_magnesium_qsp <- function() {
     #      shared with the cardiovascular model, so magnesium alters its own
     #      kinetics through its effect on cardiac output. ----
     d/dt(cartx) <- (R0 + CO * (cvenx - cartx)) / v_lung
-    d/dt(cvenx) <- (CO * (cartx - cvenx) + PS * (cdeepx - cvenx) - CL * cartx) / Vbody
+    d/dt(cvenx) <- (CO * (cartx - cvenx) + PS * (cdeepx - cvenx) - cl * cartx) / Vbody
     d/dt(cdeepx) <- PS * (cvenx - cdeepx) / Vdeep
 
     # ---- Blood-volume dynamics (AF4 Vv' = COr - CO, Va' = CO - COr). The

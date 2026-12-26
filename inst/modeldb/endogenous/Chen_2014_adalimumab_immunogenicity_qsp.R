@@ -147,7 +147,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     label("SC absorption rate, injection site -> plasma (1/day)") # Parameters.m kaAg
     kel <- fixed(0.11370)
     label("Adalimumab plasma elimination rate (1/day)") # Parameters.m kel
-    Vp <- fixed(2.75)
+    v_plasma <- fixed(2.75)
     label("Plasma volume (L)") # Parameters.m Vp
     k21 <- fixed(10000)
     label("Extra-central -> plasma distribution rate (1/day)") # Parameters.m k21
@@ -287,7 +287,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     # supplement solves the Ag/ADA/BCR binding equilibrium for free Ag each
     # step with fzero; rxode2 cannot embed an implicit solve, so this inherits
     # Part 1's free ~ total reduction). See vignette 'Assumptions and deviations'.
-    AgConc <- Ag / Vp
+    AgConc <- Ag / v_plasma
 
     # ADA-mediated antigen sink: BCR internalization + immune-complex clearance
     # (supplement f.m dydt(2): -kin*ro*BCR - BetaC*2*ro*A).
@@ -303,7 +303,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     f(AgIS) <- fdepot
 
     # --- 1) Maturation signal & DC dynamics (supplement f.m dydt 5-7) ---
-    MSconc <- MS / Vp
+    MSconc <- MS / v_plasma
     actFrac <- MSconc / (MSconc + KMS + 1e-12)
     d/dt(MS) <- -betaMS * MS
     d/dt(iDC) <- betaID * (iDC0 - iDC) - deltaID * iDC * actFrac

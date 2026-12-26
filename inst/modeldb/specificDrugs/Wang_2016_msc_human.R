@@ -143,7 +143,7 @@ Wang_2016_msc_human <- function() {
     label("Blood volume as a fraction of body weight (unitless)") # Table S1 human
 
     # Volume fraction of blood within each organ (vascular space).
-    fb_lung <- fixed(0.30)
+    fvasc_lung <- fixed(0.30)
     label("Vascular blood fraction of lung volume (unitless)") # Table S1 human
     fb_liver <- fixed(0.11)
     label("Vascular blood fraction of liver volume (unitless)") # Table S1 human
@@ -254,7 +254,7 @@ Wang_2016_msc_human <- function() {
     vbl <- fvol_blood * bw
     vrest <- bw * (1 - fvol_lung - fvol_liver - fvol_spleen - fvol_kidney - fvol_heart - fvol_blood)
 
-    vvlu <- vlu * fb_lung
+    vvlu <- vlu * fvasc_lung
     vvli <- vli * fb_liver
     vvsp <- vsp * fb_spleen
     vvki <- vki * fb_kidney

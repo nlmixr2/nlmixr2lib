@@ -369,7 +369,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     k_sc_P      <- 0.1071  ; label("Pegfilgrastim subcutaneous absorption rate constant (1/h)")                # Supp Table A.4, p. 19 (fitted)
     k_m_P       <- 5.456   ; label("Pegfilgrastim Michaelis-Menten constant of SC elimination (ug)")           # Supp Table A.4, p. 19 (fitted)
     v_max_P     <- 16.50   ; label("Pegfilgrastim maximum rate of SC elimination (ug/h)")                      # Supp Table A.4, p. 19 (fitted)
-    k_u_P       <- 0.0874  ; label("Pegfilgrastim unspecific elimination rate constant (1/h)")                 # Supp Table A.4, p. 19 (fitted)
+    kel_pegfilgrastim       <- 0.0874  ; label("Pegfilgrastim unspecific elimination rate constant (1/h)")                 # Supp Table A.4, p. 19 (fitted)
     v_max_GRA_P <- 5.159   ; label("Pegfilgrastim maximum rate of GRA-mediated elimination (ug/h)")            # Supp Table A.4, p. 19 (fitted)
     k_m_GRA_P   <- 30.82   ; label("Pegfilgrastim Michaelis-Menten constant of GRA elimination (ug)")          # Supp Table A.4, p. 19 (fitted)
     VD_P        <- 4.091   ; label("Pegfilgrastim central volume of distribution (L)")                         # Supp Table A.4, p. 19 (fitted)
@@ -508,7 +508,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     k_e_F     <- 0.2713    ; label("EPO SC injection-site elimination rate constant; Alfa abdomen/upper arm (1/h)")   # Supp Table A.7, p. 24 (fitted)
     k_Delay_L <- 0.0390    ; label("EPO lymphatic delay rate constant; Alfa abdomen/upper arm (1/h)")                 # Supp Table A.7, p. 24 (fitted)
     k_a_L     <- 0.1172    ; label("EPO lymphatic-to-central absorption rate constant; Alfa abdomen/upper arm (1/h)") # Supp Table A.7, p. 24 (fitted)
-    k_e_L     <- 0.4334    ; label("EPO lymphatic elimination rate constant; Alfa abdomen/upper arm (1/h)")           # Supp Table A.7, p. 24 (fitted)
+    kel_lymph     <- 0.4334    ; label("EPO lymphatic elimination rate constant; Alfa abdomen/upper arm (1/h)")           # Supp Table A.7, p. 24 (fitted)
     k_Delay_F <- 0.3275    ; label("EPO direct SC delay rate constant; Alfa abdomen/upper arm (1/h)")                 # Supp Table A.7, p. 24 (fitted)
     k_FL      <- 1.0074    ; label("EPO SC-to-lymphatic transfer rate constant; Alfa abdomen/upper arm (1/h)")        # Supp Table A.7, p. 24 (fitted)
 
@@ -518,7 +518,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # ffc = 1.038 is applied via Cycle 1 infusion amt = 24 * 1.038, dur = 24 h)
     # =========================================================================
     k_Delay_bm <- 0.061 ; label("Chemotherapy bone-marrow toxicity delay rate constant; CHOP age >= 60 (1/h)") # Supp Table A.8, p. 25 (fitted)
-    k_S        <- 0.023 ; label("Chemotherapy toxicity parameter for stem cells S; CHOP age >= 60 (1/h)")      # Supp Table A.8, p. 25 (fitted)
+    kkill_stem_cell        <- 0.023 ; label("Chemotherapy toxicity parameter for stem cells S; CHOP age >= 60 (1/h)")      # Supp Table A.8, p. 25 (fitted)
     k_CG       <- 0.915 ; label("Chemotherapy toxicity parameter for CG; CHOP age >= 60 (1/h)")                # Supp Table A.8, p. 25 (fitted)
     k_PGB      <- 0.334 ; label("Chemotherapy toxicity parameter for PGB; CHOP age >= 60 (1/h)")               # Supp Table A.8, p. 25 (fitted)
     k_MGB      <- 0.040 ; label("Chemotherapy toxicity parameter for MGB; CHOP age >= 60 (1/h)")               # Supp Table A.8, p. 25 (fitted)
@@ -720,7 +720,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     ) * x_bm + 0.5 * log((a_CG_nor - a_CG_max) / (a_CG_min - a_CG_nor))
     a_CG <- a_CG_min + (a_CG_max - a_CG_min) / (1 + exp(min(max(2 * y_CG, -50), 50)))
 
-    d/dt(S) <- (2 * p_self - 1) * S * a_S / tau_S - k_S * Psi_bm * S
+    d/dt(S) <- (2 * p_self - 1) * S * a_S / tau_S - kkill_stem_cell * Psi_bm * S
     S_out   <- 2 * (1 - p_self) * S * a_S / tau_S
 
     # =========================================================================
@@ -854,7 +854,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     d/dt(EPO_L2)    <- k_Delay_L * (EPO_L1 - EPO_L2)
     d/dt(EPO_L3)    <- k_Delay_L * (EPO_L2 - EPO_L3)
     d/dt(EPO_L4)    <- k_Delay_L * (EPO_L3 - EPO_L4)
-    d/dt(EPO_lymph) <- k_Delay_L * EPO_L4 - (k_a_L + k_e_L) * EPO_lymph
+    d/dt(EPO_lymph) <- k_Delay_L * EPO_L4 - (k_a_L + kel_lymph) * EPO_lymph
 
     EPO_exogen_sc <- k_a_L * EPO_lymph + k_Delay_F * EPO_F4
     R_rel <- (w_RET * RET + w_MEB * MEB_tot + w_PEB * PEB + w_CE * CE + w_BE * BE) /
@@ -1022,7 +1022,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     d/dt(GCSF_peg_sc1)  <- -k_sc_P * GCSF_peg_sc1 - v_max_P * GCSF_peg_sc1 / (k_m_P + GCSF_peg_sc1)
     d/dt(GCSF_peg_sc2)  <-  k_sc_P * (GCSF_peg_sc1 - GCSF_peg_sc2)
     d/dt(GCSF_peg_cent) <-  k_sc_P * GCSF_peg_sc2 -
-                            k_u_P * GCSF_peg_cent - k_12_P * GCSF_peg_cent + k_21_P * GCSF_peg_peri -
+                            kel_pegfilgrastim * GCSF_peg_cent - k_12_P * GCSF_peg_cent + k_21_P * GCSF_peg_peri -
                             (v_max_GRA_P * GCSF_peg_cent / (k_m_GRA_P + GCSF_peg_cent)) * (GRA / GRA_nor)
     d/dt(GCSF_peg_peri) <-  k_12_P * GCSF_peg_cent - k_21_P * GCSF_peg_peri
     d/dt(GCSF_peg_del1) <-  C_GCSF_peg_rel - D_GCSF_P * GCSF_peg_del1

@@ -260,7 +260,7 @@ Palmer_2014_anakinra_qsp <- function() {
     il1b_healthy <- fixed(0.05);              label("Non-diseased local islet IL-1beta concentration IL1bH (ng/mL)") # Supplement 4 p. 6 (50 pg/mL); Supplement 5 il1bH -> 0.0005*100
     bl_il1b      <- fixed(4.834255667607401); label("Baseline diseased local IL-1beta concentration il1b0 (ng/mL)")  # Table S1 ~5 ng/mL; Supplement 5 il1b0 -> 4.834255667607401
     bl_il1ra     <- fixed(40);                label("Baseline diseased local IL-1Ra concentration il1ra0; healthy is 25 (ng/mL)") # Table S1 40 ng/mL; Supplement 5 dState 0.25*100*1.6
-    k_placebo    <- fixed(0.00137);           label("Zero-order placebo local IL-1beta progression rate kplacebo (ng/mL/day)") # Table S2 kplacebo = 0.00137 ng/mL/day; Supplement 5
+    slope_placebo    <- fixed(0.00137);           label("Zero-order placebo local IL-1beta progression rate kplacebo (ng/mL/day)") # Table S2 kplacebo = 0.00137 ng/mL/day; Supplement 5
     k1_il1b      <- fixed(0.2);               label("First-order IL-1beta suppression rate during anakinra treatment k1 (1/day)") # Table S2 k1 = 0.2 day^-1 (Lachmann 2009); Supplement 5
     k2_il1b      <- fixed(0.0025);            label("First-order IL-1beta rebound rate after treatment cessation k2 (1/day)") # Table S2 k2 = 0.0025 day^-1 (Larsen 2007, 2009); Supplement 5
 
@@ -385,12 +385,12 @@ Palmer_2014_anakinra_qsp <- function() {
     )
 
     # 8. Local IL-1beta and IL-1Ra ODEs (Supplement 4 Eqs 12-14, Supplement 5)
-    d_il1b <- k_placebo
+    d_il1b <- slope_placebo
     if (PLACEBO == 0) {
       if (TRT_PHASE == 1) {
         d_il1b <- k1_il1b * (il1b_healthy - il1b)
       } else {
-        d_il1b <- k2_il1b * ((bl_il1b + k_placebo * t) - il1b)
+        d_il1b <- k2_il1b * ((bl_il1b + slope_placebo * t) - il1b)
       }
     }
     d/dt(il1b)  <- d_il1b

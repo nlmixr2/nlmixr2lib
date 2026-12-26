@@ -168,7 +168,7 @@ Katz_2015_xenon_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Table 1 Body Weight Human = 70
-    co <- fixed(6.0)
+    qc <- fixed(6.0)
     label("Cardiac output (L/min)") # Table 1 Cardiac Output Human = 6.0
     av <- fixed(4.875)
     label("Alveolar ventilation (L/min)") # Table 1 Alveolar Ventilation Human = 4.875
@@ -242,13 +242,13 @@ Katz_2015_xenon_pbpk <- function() {
     v_poor_perf <- vf_poor_perf * bw
     v_muscle <- vf_muscle * bw
     v_brain <- vf_brain * bw
-    q_fat_rich <- frac_fat_rich * co
-    q_fat_poor <- frac_fat_poor * co
-    q_liver <- frac_liver * co
-    q_rich_perf <- frac_rich_perf * co
-    q_poor_perf <- frac_poor_perf * co
-    q_muscle <- frac_muscle * co
-    q_brain <- frac_brain * co
+    q_fat_rich <- frac_fat_rich * qc
+    q_fat_poor <- frac_fat_poor * qc
+    q_liver <- frac_liver * qc
+    q_rich_perf <- frac_rich_perf * qc
+    q_poor_perf <- frac_poor_perf * qc
+    q_muscle <- frac_muscle * qc
+    q_brain <- frac_brain * qc
 
     # ==================================================================
     # Mixed-venous concentration returning to the lung: the flow-weighted
@@ -262,7 +262,7 @@ Katz_2015_xenon_pbpk <- function() {
       q_rich_perf * rich_perf / pc_rich_perf +
       q_poor_perf * poor_perf / pc_poor_perf +
       q_muscle * muscle / pc_muscle +
-      q_brain * brain / pc_brain) / co
+      q_brain * brain / pc_brain) / qc
 
     # ==================================================================
     # Arterial blood leaving the lung (Eq. 1). The 0.9 / 0.1 constants are
@@ -270,8 +270,8 @@ Katz_2015_xenon_pbpk <- function() {
     # 90/10 exhaled-gas mixing (0.9 on the alveolar inflow); both are stated
     # in Methods, not fitted.
     # ==================================================================
-    carterial <- 0.9 * ((0.9 * av * cinhaled) + (co * cvenous)) /
-      (co + 0.9 * av / pc_blood_gas) + 0.1 * cvenous # Eq. 1
+    carterial <- 0.9 * ((0.9 * av * cinhaled) + (qc * cvenous)) /
+      (qc + 0.9 * av / pc_blood_gas) + 0.1 * cvenous # Eq. 1
 
     # ==================================================================
     # Perfusion-limited tissue ODEs (Eq. 4). States hold concentration.

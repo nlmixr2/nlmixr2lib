@@ -104,11 +104,11 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     DG <- fixed(6e-6); label("Gel diffusion coefficient (cm^2/s)") # Table 1 DG = 6e-6 cm2/s
     DE <- fixed(5e-8); label("Epithelium diffusion coefficient (cm^2/s)") # Table 1 DE = 5e-8 cm2/s
     DS <- fixed(5e-8); label("Stroma diffusion coefficient (cm^2/s)") # Table 1 DS = 5e-8 cm2/s
-    kD <- fixed(0.551); label("Gel dilution/leakage loss rate (1/h)") # Table 1 kD = 0.551 1/hr (fitted, Nelder-Mead to Schwartz 2011 PK)
+    k_gel_dilution <- fixed(0.551); label("Gel dilution/leakage loss rate (1/h)") # Table 1 kD = 0.551 1/hr (fitted, Nelder-Mead to Schwartz 2011 PK)
     kB <- fixed(0.122); label("Stroma-to-blood/lymphatic transfer rate (1/h)") # Table 1 kB = 0.122 1/hr (fitted)
     kL <- fixed(1.19); label("Blood first-order loss rate (1/h)") # Table 1 kL = 1.19 1/hr (fitted)
-    C0 <- fixed(1e7); label("Loaded gel concentration (ng/mL)") # Table 1 C0 = 1e7 ng/mL (1% gel = 10 mg/mL; table image shows 10^7, trimmed text mangled the exponent to '107')
-    VB <- fixed(75); label("Blood compartment volume of distribution (L)") # Table 1 VB = 75 L [17]
+    conc_gel_loaded <- fixed(1e7); label("Loaded gel concentration (ng/mL)") # Table 1 C0 = 1e7 ng/mL (1% gel = 10 mg/mL; table image shows 10^7, trimmed text mangled the exponent to '107')
+    vc <- fixed(75); label("Blood compartment volume of distribution (L)") # Table 1 VB = 75 L [17]
   })
 
   model({
@@ -217,11 +217,11 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     
     # Gel layer (Eq. 1a): diffusion + first-order dilution/leakage loss kD.
     # Cell 1 is at the gel centreline with a zero-flux (reflecting) outer face.
-    d/dt(gel_slab1) <- -Jg1 - kD * gel_slab1
-    d/dt(gel_slab2) <- Jg1 - Jg2 - kD * gel_slab2
-    d/dt(gel_slab3) <- Jg2 - Jg3 - kD * gel_slab3
-    d/dt(gel_slab4) <- Jg3 - Jg4 - kD * gel_slab4
-    d/dt(gel_slab5) <- Jg4 - Jge - kD * gel_slab5
+    d/dt(gel_slab1) <- -Jg1 - k_gel_dilution * gel_slab1
+    d/dt(gel_slab2) <- Jg1 - Jg2 - k_gel_dilution * gel_slab2
+    d/dt(gel_slab3) <- Jg2 - Jg3 - k_gel_dilution * gel_slab3
+    d/dt(gel_slab4) <- Jg3 - Jg4 - k_gel_dilution * gel_slab4
+    d/dt(gel_slab5) <- Jg4 - Jge - k_gel_dilution * gel_slab5
     # Epithelium (Eq. 1b): pure diffusion, no loss term.
     d/dt(epithelium_slab1) <- Jge - Je1
     d/dt(epithelium_slab2) <- Je1 - Je2
@@ -266,14 +266,14 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     # depth (standard 3 mm punch = 0.02 cm epithelium + 0.28 cm stroma).
     Cbiopsy <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5 + stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (A * (hE + hS))
     # Plasma concentration (ng/mL): blood amount / VB, VB in L -> mL.
-    Cc <- central / (VB * 1000)
+    Cc <- central / (vc * 1000)
     
     # Initial condition: the gel is loaded uniformly at C0 (Eq. 2e); the
     # epithelium, stroma and blood start drug-free (Eq. 2f, 2g).
-    gel_slab1(0) <- C0 * A * hG / 5
-    gel_slab2(0) <- C0 * A * hG / 5
-    gel_slab3(0) <- C0 * A * hG / 5
-    gel_slab4(0) <- C0 * A * hG / 5
-    gel_slab5(0) <- C0 * A * hG / 5
+    gel_slab1(0) <- conc_gel_loaded * A * hG / 5
+    gel_slab2(0) <- conc_gel_loaded * A * hG / 5
+    gel_slab3(0) <- conc_gel_loaded * A * hG / 5
+    gel_slab4(0) <- conc_gel_loaded * A * hG / 5
+    gel_slab5(0) <- conc_gel_loaded * A * hG / 5
   })
 }

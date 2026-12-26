@@ -112,7 +112,7 @@ FDA_2006_modafinil <- function() {
     label("Apparent inter-compartmental clearance Q/F (L/h)") # FDA review p. 9 table 'Q/F (L/hr)' = 0.448 (SEM 24.3%)
     lvp <- log(16.3)
     label("Apparent peripheral volume Vp/F (L)") # FDA review p. 9 table 'Vp/F (L)' = 16.3 (SEM 65.6%)
-    llag <- log(0.401)
+    ltlag <- log(0.401)
     label("Absorption lag time (h)") # FDA review p. 9 table 'Lag Time (hr)' = 0.401 (SEM 9.3%)
 
     # Body-weight covariate effects
@@ -149,7 +149,7 @@ FDA_2006_modafinil <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    alag(depot) <- exp(llag)
+    alag(depot) <- exp(ltlag)
 
     # Observation and error model
     Cc <- central / vc
