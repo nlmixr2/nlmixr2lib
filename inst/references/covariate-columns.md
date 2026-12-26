@@ -10398,6 +10398,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Ji_2020_benapenem.R` (two-compartment popPK in healthy volunteers after 250, 500 or 1,000 mg 30-min infusions, with a two-site plasma protein-binding model for the unbound concentration).
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. [[DOSE_CEFOTIAM_MG]], [[DOSE_ELA_MG]]). A dedicated column rather than a `podo()`-derived amount because `podo()` inside the ODE system returns the infusion rate, not the amount, for infused doses. The mouse sibling model takes the mg/kg dose in [[DOSE_BENAPENEM_MGKG]].
 
+### CP_APROCITENTAN_NGML (**canonical for instantaneous aprocitentan plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of aprocitentan (ACT-132577; an oral dual endothelin ETA/ETB receptor antagonist and the active metabolite of macitentan), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc model of Sidharta 2019, which takes aprocitentan exposure as an external input to a concentration-DeltaDeltaQTcF equation.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_APROCITENTAN_NGML` (Sidharta 2019 reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set to 0 for placebo. The paper tabulates concentrations in ug/mL; multiply by 1000. Reference values observed: day-10 geometric-mean Cmax 0.83, 3.57 and 13.41 ug/mL after 5, 25 and 100 mg once daily (Sidharta 2019 Table 3).
+- **Source aliases:**
+  - `aprocitentan plasma concentration` / `Aprocitentan concentration (ug/mL)` (Sidharta 2019 Methods 'Statistical analysis' and Figure 1 x-axis; observed LC-MS/MS plasma concentration time-matched to Holter ECG replicates, multiply by 1000 to convert ug/mL to ng/mL) -- used in `Sidharta_2019_aprocitentan_ddQTcF.R`.
+- **Example models:** `Sidharta_2019_aprocitentan_ddQTcF.R` (PD-only concentration-DeltaDeltaQTcF model in healthy adults).
+- **Notes:** Specific scope; plasma matrix; aprocitentan only. Macitentan is metabolised to aprocitentan, so a macitentan model would need its own `CP_MACITENTAN_NGML`; supplying a macitentan concentration here is a category error. Drug-specific naming follows the `CP_<drug>_<units>` family (`CP_E52862_NGML`, `CP_SERTRALINE_NGML`). Sidharta 2019 develops no population PK model (NCA only), and no aprocitentan popPK model exists in the registry, so a user must supply the concentration trajectory.
+
 ### CP_SERTRALINE_NGML (**canonical for instantaneous sertraline plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous **total** plasma concentration of sertraline (parent; a selective serotonin reuptake inhibitor), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc models of Abbas 2020, which take sertraline exposure as an external input to a concentration-DeltaDeltaQTcF or concentration-DeltaQTcF equation.
 - **Units:** ng/mL

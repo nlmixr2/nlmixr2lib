@@ -642,6 +642,8 @@ navbar:
         href: articles/Kastrissios_2006_apricoxib.html
       - text: "Apricoxib (Rohatagi 2008)"
         href: articles/Rohatagi_2008_apricoxib.html
+      - text: "Aprocitentan ddQTcF (Sidharta 2019)"
+        href: articles/Sidharta_2019_aprocitentan.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
       - text: "Arginine (Brussee 2016)"
@@ -14273,6 +14275,7 @@ articles:
   - articles/Shulgin_2020_ici_adverse_events_mbma
   - articles/Siccardi_2012_efavirenz
   - articles/Sidamo_2022_fluoroquinolones_mdr_tb
+  - articles/Sidharta_2019_aprocitentan
   - articles/Sidhu_1998_artemisinin
   - articles/Siebel_2022_pegasparaginase
   - articles/Siebinga_2023_hadotatate

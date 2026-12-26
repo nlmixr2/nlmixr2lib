@@ -1,0 +1,218 @@
+---
+title: "Aprocitentan concentration-QTc (Sidharta 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aprocitentan concentration-QTc (Sidharta 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Sidharta_2019_aprocitentan_ddQTcF")()$reference`
+* Article: <https://doi.org/10.2147/DDDT.S199051>
+
+Sidharta et al. (2019) report the first-in-human study (AC-080-101) of
+aprocitentan, an oral dual endothelin receptor antagonist developed for
+resistant hypertension and the active metabolite of macitentan. The study had
+three parts: an open-label 5 mg pilot (Part A), a single-ascending-dose part
+with 25-600 mg and a food-effect arm (Part B), and a multiple-ascending-dose
+part with 5, 25 and 100 mg once daily for 10 days in healthy adults plus a
+100 mg elderly cohort (Part C).
+
+The pharmacokinetics were characterised by non-compartmental analysis only
+(WinNonlin; Table 3). The one model the paper fits is the cardiodynamic
+concentration-QTc analysis of Part C: a linear mixed-effects model with the
+time-matched change from baseline in QTcF (DeltaQTcF) as dependent variable,
+aprocitentan plasma concentration as a continuous covariate, treatment (active
+or placebo) and time point as categorical factors, and a random intercept per
+subject. The placebo-adjusted effect (DeltaDeltaQTcF) is
+
+DeltaDeltaQTcF = e0 + slope * C
+
+where `e0` is the treatment effect (active minus placebo) and `C` is the
+covariate `CP_APROCITENTAN_NGML` in ng/mL. The packaged model
+`Sidharta_2019_aprocitentan_ddQTcF` is PD-only: the user supplies the
+concentration.
+
+The plasma endothelin-1 and body-weight results are reported descriptively
+(Figures 2 and 5), with no fitted model, so they are not packaged.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Sidharta_2019_aprocitentan_ddQTcF")()$population
+str(pop[c("n_subjects", "age_range", "sex_female_pct", "disease_state")])
+```
+
+Part C enrolled 24 healthy adults aged 18-45 years (1:1 male:female; group mean
+ages 25.1-29.3 years) in three dose groups of six active and two placebo
+subjects, with replacements for early discontinuations, plus eight elderly
+subjects. Twenty-two healthy adults were evaluable for PD; the elderly were
+not included in the cardiodynamic analysis. Ten ECG replicates were extracted
+from 24-hour Holter recordings on day -1 and day 10 in a 5-minute window around
+each PK sample.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Model equation | DeltaQTcF ~ C + treatment + time point, random intercept | Methods 'Statistical analysis' |
+| `slope` | 4.17e-4 ms per ng/mL (90% CI -1.03e-4, 9.36e-4) | Results, exposure-response paragraph |
+| `e0` (treatment effect, active - placebo) | -0.0040 ms | Results, exposure-response paragraph |
+| Predicted DeltaDeltaQTcF at geometric-mean Cmax | 0.34, 1.48, 5.53 ms (5, 25, 100 mg) | Results, same paragraph; Figure 1C |
+| Day-10 geometric-mean Cmax | 0.83, 3.57, 13.41 ug/mL | Table 3 |
+| Random intercept variance, residual error | not reported | typical-value model, `addSd = fixed(0)` |
+
+```{r load-model}
+mod <- readModelDb("Sidharta_2019_aprocitentan_ddQTcF")
+
+# Typical-value prediction at a vector of concentrations. All rows sit in one
+# subject at successive solver times; the model is algebraic, so solver time
+# plays no role.
+predict_ddqtcf <- function(conc) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc),
+    evid = 0L,
+    amt = 0,
+    CP_APROCITENTAN_NGML = conc
+  )
+  as.data.frame(rxode2::rxSolve(mod, events = ev))$QTcF
+}
+```
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither the random-intercept
+variance nor the residual error, so the packaged model is a typical-value model
+and a stochastic cohort would add no information. The validation below
+evaluates the model at the concentrations the paper reports.
+
+# Simulation and validation gate: predicted DeltaDeltaQTcF at Cmax
+
+The paper prints the model-predicted DeltaDeltaQTcF at the geometric-mean peak
+concentration of each dose group. This is a deterministic, zero-parameter gate:
+the admissible difference is the rounding of the printed slope (half a unit in
+its third significant digit, 5e-7 ms per ng/mL, times the concentration) plus
+the rounding of the printed prediction (0.005 ms).
+
+```{r cmax-gate}
+gate <- data.frame(
+  dose = c("5 mg", "25 mg", "100 mg"),
+  cmax_ngml = c(0.83, 3.57, 13.41) * 1000,
+  paper = c(0.34, 1.48, 5.53)
+)
+gate$model <- predict_ddqtcf(gate$cmax_ngml)
+gate$diff <- gate$model - gate$paper
+gate$tolerance <- 5e-7 * gate$cmax_ngml + 0.005
+# Concentration at which the packaged line returns the printed prediction.
+gate$implied_cmax_ngml <- (gate$paper + 0.0040) / 4.17e-4
+
+gate |>
+  dplyr::mutate(
+    model = round(model, 3), diff = round(diff, 3), tolerance = round(tolerance, 3),
+    implied_cmax_ngml = round(implied_cmax_ngml)
+  ) |>
+  dplyr::rename(
+    "Dose (once daily)" = dose, "Table 3 Cmax (ng/mL)" = cmax_ngml,
+    "Paper (ms)" = paper, "Packaged model (ms)" = model,
+    "Difference (ms)" = diff, "Rounding tolerance (ms)" = tolerance,
+    "Cmax implied by the paper's prediction (ng/mL)" = implied_cmax_ngml
+  ) |>
+  knitr::kable(caption = "Replicates the predicted DeltaDeltaQTcF values of Sidharta 2019 (Results and Figure 1C).")
+
+stopifnot(
+  # 5 and 25 mg: exact within rounding at the Table 3 geometric-mean Cmax.
+  all(abs(gate$diff[1:2]) <= gate$tolerance[1:2]),
+  # 100 mg: the prediction was made at a geometric-mean Cmax within 1.5% of
+  # the Table 3 value (see the note below).
+  abs(gate$implied_cmax_ngml[3] / gate$cmax_ngml[3] - 1) < 0.015
+)
+```
+
+The 5 mg and 25 mg predictions are reproduced to their printed digits. At
+100 mg the packaged line gives 5.59 ms at the Table 3 Cmax of 13.41 ug/mL,
+0.06 ms above the printed 5.53 ms; the printed value corresponds to a
+concentration of about 13.27 ug/mL, which is where the 100 mg marker sits in
+Figure 1C. Table 3 summarises the five 100 mg subjects evaluable for PK, while
+the cardiodynamic analysis used its own geometric-mean Cmax; a 1% difference in
+that concentration explains the discrepancy. No single slope reproduces all
+three printed predictions at the Table 3 concentrations (the 25 mg row needs
+4.143e-4 to 4.171e-4 ms per ng/mL, the 100 mg row 4.123e-4 to 4.130e-4), so
+the difference lies in the concentration, not in the slope.
+
+# Replicate published figures
+
+## Figure 1C -- predicted DeltaDeltaQTcF against concentration
+
+```{r figure1c, fig.width = 6, fig.height = 4}
+conc_grid <- seq(0, 15500, by = 100)
+fig1 <- data.frame(conc = conc_grid, value = predict_ddqtcf(conc_grid))
+pts <- data.frame(conc = gate$cmax_ngml, value = gate$paper, dose = gate$dose)
+
+ggplot(fig1, aes(conc / 1000, value)) +
+  geom_line() +
+  geom_point(data = pts, aes(shape = dose), size = 2.5) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(-10, 20)) +
+  labs(
+    x = "Aprocitentan concentration (ug/mL)", y = "DeltaDeltaQTcF (ms)",
+    shape = "Printed prediction at Cmax",
+    caption = "Replicates the regression line of Figure 1A-C of Sidharta 2019 (typical value)."
+  ) +
+  theme_bw()
+
+stopifnot(abs(predict_ddqtcf(15400) - 6.42) < 0.01)
+```
+
+The line rises to about 6.4 ms at the highest observed concentration
+(~15.4 ug/mL), matching Figure 1. The paper's 90% confidence band cannot be
+reproduced because the parameter covariance is not reported; its upper bound
+reaches the 10 ms threshold of regulatory concern only above about
+10 ug/mL, which is the basis of the authors' conclusion that aprocitentan does
+not cause clinically relevant QTc prolongation below that level.
+
+# PKNCA validation
+
+Not applicable. The packaged model is a PD-only concentration-effect model with
+no dosing compartment or PK states, so there is no simulated concentration-time
+profile on which to run NCA, and the registry holds no aprocitentan population
+PK model that could supply one. The paper's own NCA results (Table 3; for
+example day-10 geometric-mean Cmax 0.83, 3.57 and 13.41 ug/mL and AUCtau
+15.66, 69.48 and 265.48 ug.h/mL after 5, 25 and 100 mg once daily, terminal
+half-life 41.6-48.8 h) describe the observed concentrations that drove the fit
+and are recorded in the covariate notes.
+
+# Assumptions and deviations
+
+- **Units of the slope's confidence interval.** The paper prints the slope as
+  "4.17x10-4 ms/ng/mL (90% CI: -1.03, 9.36)"; the bounds are read on the same
+  1e-4 scale as the estimate. Only the point estimate enters the model.
+- **Concentration units.** The slope is reported per ng/mL while Table 3 and
+  Figure 1 report concentrations in ug/mL; the covariate is in ng/mL, so
+  ug/mL values must be multiplied by 1000.
+- **Time-point effects omitted.** The fitted model includes time point as a
+  categorical factor, but its estimates are not reported. They cancel in the
+  placebo-adjusted contrast, so the packaged model returns DeltaDeltaQTcF only,
+  not DeltaQTcF.
+- **No random effects or residual error.** The random intercept per subject and
+  the residual variance are not reported, so the model is a typical-value model
+  with `addSd = fixed(0)`.
+- **100 mg geometric-mean Cmax.** The printed 100 mg prediction (5.53 ms) was
+  evaluated at about 13.27 ug/mL rather than the Table 3 value of 13.41 ug/mL;
+  see the validation gate above.
+- **Placebo.** `CP_APROCITENTAN_NGML = 0` returns the treatment effect `e0`
+  (-0.004 ms); for placebo subjects the placebo-adjusted effect is zero by
+  definition.
+- **Slope significance.** The slope's 90% confidence interval includes zero;
+  the authors conclude that aprocitentan has no concentration-dependent effect
+  on QTcF at plasma concentrations up to about 10 ug/mL.
