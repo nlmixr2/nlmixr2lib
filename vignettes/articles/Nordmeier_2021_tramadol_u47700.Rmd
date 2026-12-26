@@ -1,0 +1,780 @@
+---
+title: "Tramadol and U-47700 (Nordmeier 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tramadol and U-47700 (Nordmeier 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nordmeier et al. (2021) developed independent three-compartment population
+toxicokinetic (popTK) models for intravenous tramadol and the new synthetic
+opioid U-47700 in pig serum, and then projected both models to humans using
+single-species allometric scaling (body-weight exponent 1.0 on all six
+structural parameters plus a liver blood flow ratio on central clearance).
+Four self-contained models are packaged in `nlmixr2lib`:
+
+* Citation: `r rxode2::rxode(readModelDb("Nordmeier_2021_tramadol_pig"))$reference`
+* Article: [Arch Toxicol 2021;95(12):3681-3693](https://doi.org/10.1007/s00204-021-03169-y) ([PMC8536616](https://pmc.ncbi.nlm.nih.gov/articles/PMC8536616/))
+* Pig tramadol (`Nordmeier_2021_tramadol_pig`): `r rxode2::rxode(readModelDb("Nordmeier_2021_tramadol_pig"))$description`
+* Pig U-47700 (`Nordmeier_2021_u47700_pig`): `r rxode2::rxode(readModelDb("Nordmeier_2021_u47700_pig"))$description`
+* Human tramadol projection (`Nordmeier_2021_tramadol_human`): `r rxode2::rxode(readModelDb("Nordmeier_2021_tramadol_human"))$description`
+* Human U-47700 projection (`Nordmeier_2021_u47700_human`): `r rxode2::rxode(readModelDb("Nordmeier_2021_u47700_human"))$description`
+
+# Population
+
+Twelve healthy male domestic pigs (Swabian Hall strain; overall mean +/- SD
+body weight 42.8 +/- 1.9 kg; exact reference mean 42.83 kg used in allometric
+scaling) were studied under ketamine/xylazine induction and isoflurane
+maintenance anesthesia (Methods "Animals", "Surgical procedure", and "Study
+design"). Animals were divided into two independent cohorts of six pigs each:
+
+* **Tramadol pig cohort (n = 6):** single intravenous dose of 1000 ug/kg
+  tramadol-HCl administered over 30 s into the jugular vein (total dose
+  42.8 +/- 2.1 mg; Discussion "Dosage").
+* **U-47700 pig cohort (n = 6):** single intravenous dose of 100 ug/kg U-47700
+  administered over 30 s into the jugular vein (total dose 4.2 +/- 0.1 mg;
+  Discussion "Dosage").
+
+Venous blood samples were collected via a spatially separated lumen of a
+triple-lumen central venous catheter pre-dose and at 1, 2, 5, 10, 15, 30, 45,
+60, 90, 120, 180, 240, 300, 360, 420, and 480 min (0-8 h) post-dose. Parent
+drug serum concentrations were quantified by validated LC-MS/MS and fitted in
+NONMEM 7.4.3 (FOCE-I). Main metabolites (O-desmethyltramadol and
+N-desmethyl-U-47700) and whole-blood profiles were analyzed non-compartmentally
+only and were not included in the popTK models.
+
+For human extrapolation, the authors externally evaluated the scaled tramadol
+model against five digitized published human IV tramadol plasma profiles
+(Supplement Table S5; total n = 64 healthy or postoperative adult volunteers
+across 25 mg, 50 mg, and 100 mg regimens; reported mean body weights 65 kg and
+71.2 +/- 2.5 kg, or 70 kg assumed when unstated) and simulated a 70 kg adult
+given 100 ug/kg (7000 ug) IV bolus U-47700 (Figure 4).
+
+The structured population metadata are stored on each model object, e.g.:
+
+```{r population-meta}
+rxode2::rxode(readModelDb("Nordmeier_2021_tramadol_pig"))$population
+```
+
+# Source trace
+
+Every structural equation and parameter in all four model files carries an
+inline provenance comment. The tables below consolidate the complete audit
+trail.
+
+## Structural and scaling equations
+
+| Equation / expression | Form | Source location |
+|---|---|---|
+| Three-compartment ODEs (`central`, `peripheral1`, `peripheral2`) | Linear mammillary `ADVAN11 TRANS4` with `CL`, `V1`, `Q2`, `V2`, `Q3`, `V3` | Supplement S4 (p. 7), Results "PopTK model development" |
+| Single-species allometric scaling (`Vc`, `V2`, `Q2`, `V3`, `Q3`) | `P_human = P_pig * (WT / 42.83)^1.0` | Equation 3 (Methods), Supplement S4 `$PK` |
+| Single-species clearance scaling (`CL`) | `CL_human = CL_pig * (WT / 42.83)^1.0 * ((364 / 73) / (517.3 / 25.5))` | Equation 4 (Methods), Supplement S4 `$PK` (LBF values from Hall et al. 2012: 4.986 vs 20.286 mL/min/kg) |
+| Observation & residual error | `Cc = central / vc`, proportional error `Cc ~ prop(propSd)` | Table 1, Supplement S4 `$ERROR` |
+
+## Pig popTK parameters (`Nordmeier_2021_tramadol_pig`, `Nordmeier_2021_u47700_pig`)
+
+| Parameter | Tramadol pig | U-47700 pig | Source location |
+|---|---|---|---|
+| `lvc` (L/kg) | `log(1.25)` (RSE 17.8%) | `log(0.94)` (RSE 15.5%) | Abstract (2 decimals); Table 1 rounded to 1.3 and 0.9 L/kg |
+| `lcl` (L/h/kg) | `log(1.85)` (RSE 7.6%) | `log(1.57)` (RSE 7.9%) | Abstract (2 decimals); Table 1 rounded to 1.9 and 1.6 L/h/kg |
+| `lvp` (V2, L/kg) | `log(1.7)` (RSE 17.3%) | `log(1.5)` (RSE 19.7%) | Table 1 |
+| `lq` (Q2, L/h/kg) | `log(0.7)` (RSE 13.9%) | `log(0.4)` (RSE 18.0%) | Table 1 |
+| `lvp2` (V3, L/kg) | `log(0.7)` (RSE 18.9%) | `log(0.6)` (RSE 19.0%) | Table 1 |
+| `lq2` (Q3, L/h/kg) | `log(3.4)` (RSE 51.6%) | `log(5.2)` (RSE 44.7%) | Table 1 |
+| `etalvc` (variance) | `0.074957` (27.9% CV, RSE 33.8%) | `0.059687` (24.8% CV, RSE 9.5%) | Table 1; `log(1 + CV^2)` |
+| `etalcl` (variance) | `0.027183` (16.6% CV, RSE 31.9%) | `0.036199` (19.2% CV, RSE 15.5%) | Table 1; `log(1 + CV^2)` |
+| `etalvp` (variance) | `0.088949` (30.5% CV, RSE 49.6%) | `0.255880` (54.0% CV, RSE 33.9%) | Table 1; `log(1 + CV^2)` |
+| `etalq` (variance) | `0.094605` (31.5% CV, RSE 32.0%) | `0.076521` (28.2% CV, RSE 13.9%) | Table 1; `log(1 + CV^2)` |
+| `etalvp2` (variance) | not estimated (`n.a.`) | `0.205000` (47.7% CV, RSE 25.4%) | Table 1; `log(1 + CV^2)` |
+| `etalq2` (variance) | not estimated (`n.a.`) | not estimated (`n.a.`) | Table 1 |
+| `propSd` (fraction) | `0.150` (15.0%, RSE 17.8%) | `0.085` (8.5%, RSE 8.1%) | Table 1 |
+
+## Human-scaled projection parameters (`Nordmeier_2021_tramadol_human`, `Nordmeier_2021_u47700_human`)
+
+| Parameter | Tramadol human (all `fixed()`) | U-47700 human (all `fixed()`) | Source location |
+|---|---|---|---|
+| `lcl` | `fixed(log(78.9))` L/h (at 42.83 kg) | `fixed(log(1.57))` L/h/kg (x 42.83 kg) | Supplement S4 `$THETA(1)` FIX / Abstract & Table 1 |
+| `lvc` | `fixed(log(53.6))` L (at 42.83 kg) | `fixed(log(0.94))` L/kg (x 42.83 kg) | Supplement S4 `$THETA(2)` FIX / Abstract & Table 1 |
+| `lq` | `fixed(log(30.8))` L/h (at 42.83 kg) | `fixed(log(0.4))` L/h/kg (x 42.83 kg) | Supplement S4 `$THETA(3)` FIX / Table 1 |
+| `lvp` | `fixed(log(74.7))` L (at 42.83 kg) | `fixed(log(1.5))` L/kg (x 42.83 kg) | Supplement S4 `$THETA(4)` FIX / Table 1 |
+| `lq2` | `fixed(log(147))` L/h (at 42.83 kg) | `fixed(log(5.2))` L/h/kg (x 42.83 kg) | Supplement S4 `$THETA(5)` FIX / Table 1 |
+| `lvp2` | `fixed(log(28.4))` L (at 42.83 kg) | `fixed(log(0.6))` L/kg (x 42.83 kg) | Supplement S4 `$THETA(6)` FIX / Table 1 |
+| `e_wt_*` (6 exponents) | `fixed(1)` each | `fixed(1)` each | Supplement S4 `$THETA(7)-(12)` FIX; Equations 3-4 |
+| `etalcl` | `fixed(0.0394)` (20.0% CV) | `fixed(0.036199)` (19.2% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
+| `etalvc` | `fixed(0.0745)` (27.8% CV) | `fixed(0.059687)` (24.8% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
+| `etalq` | `fixed(0.133)` (37.7% CV) | `fixed(0.076521)` (28.2% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
+| `etalvp` | `fixed(0.102)` (32.8% CV) | `fixed(0.255880)` (54.0% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
+| `etalvp2` | 0 (not included) | `fixed(0.205000)` (47.7% CV) | Supplement S4 `$OMEGA` 0 FIX / Table 1 |
+| `propSd` | `fixed(0.150333)` (`sqrt(0.0226)`) | `fixed(0.085)` | Supplement S4 `$SIGMA` / Table 1 |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Virtual
+cohorts of `n = 200` subjects per arm are constructed to match the published
+pig dosing regimens (Methods "Study design") and the five human tramadol
+regimens plus the 70 kg adult U-47700 simulation (Supplement Table S5 and
+Figure 4). Every observation record targets the ODE state `cmt = "central"`,
+and subject IDs are strictly disjoint across cohorts via `id_offset`.
+
+```{r cohort}
+set.seed(20210853)
+
+n_arm <- 200L
+
+# Pig sampling schedule: exact paper times (0 to 480 min converted to h)
+pig_obs_times <- c(0, 1, 2, 5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480) / 60
+
+make_pig_cohort <- function(n, dose_ugkg, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = dose_ugkg,
+    dur = 0.5 / 60, # 30 s IV administration into jugular vein
+    cmt = "central",
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = pig_obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central",
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pig_tramadol <- make_pig_cohort(n_arm, dose_ugkg = 1000, treatment = "Tramadol 1000 ug/kg (pig)", id_offset = 0L)
+ev_pig_u47700   <- make_pig_cohort(n_arm, dose_ugkg = 100,  treatment = "U-47700 100 ug/kg (pig)",   id_offset = 200L)
+
+stopifnot(!anyDuplicated(unique(ev_pig_tramadol[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_pig_u47700[, c("id", "time", "evid")])))
+
+# Human tramadol cohorts matching Supplement Table S5 and Figure 3
+make_human_single_inf <- function(n, dose_ug, dur_h, wt_kg, obs_times, study, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = dose_ug,
+    dur = dur_h,
+    cmt = "central",
+    WT = wt_kg,
+    study = study
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central",
+      WT = wt_kg,
+      study = study
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_human_multi_bolus <- function(n, dose_ug, dose_times, wt_kg, obs_times, study, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = dose_ug,
+      dur = 0,
+      cmt = "central",
+      WT = wt_kg,
+      study = study
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central",
+      WT = wt_kg,
+      study = study
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+us_patent_doses <- c(0, 2, 4, seq(8, 44, by = 4))
+# Sample pre-dose troughs slightly before dose times and post-dose peaks matching Table S5
+us_patent_obs <- sort(unique(c(
+  0, 0.15, 0.25, 0.5, 0.75, 1, 1.5, 1.99,
+  2.15, 2.25, 2.5, 3, 3.99,
+  4.15, 4.25, 4.5, 5, 6, 7.99,
+  11.99, 15.99, 19.99, 23.99, 31.99, 39.99, 43.99,
+  44.15, 44.3, 44.5, 44.8, 45, 45.5, 46, 47, 48
+)))
+
+ev_human_tramadol <- dplyr::bind_rows(
+  make_human_single_inf(
+    n = n_arm, dose_ug = 100000, dur_h = 2 / 60, wt_kg = 71.2,
+    obs_times = c(0, 0.1, 0.25, 0.5, 0.75, 1, 2, 4, 6, 8, 12, 16, 20, 24),
+    study = "Yilmaz and Erdem 2015", id_offset = 0L
+  ),
+  make_human_single_inf(
+    n = n_arm, dose_ug = 100000, dur_h = 10 / 60, wt_kg = 65.0,
+    obs_times = c(0, 10 / 60 + c(0.25, 0.5, 0.75, 1, 2, 4, 6, 8, 12, 24)),
+    study = "Quetglas et al. 2007", id_offset = 200L
+  ),
+  make_human_single_inf(
+    n = n_arm, dose_ug = 100000, dur_h = 10 / 60, wt_kg = 70.0,
+    obs_times = c(0, 10 / 60, 25 / 60, 40 / 60, 55 / 60, 1, 2, 4, 6, 8, 12, 24),
+    study = "Campanero et al. 1999", id_offset = 400L
+  ),
+  make_human_multi_bolus(
+    n = n_arm, dose_ug = 25000, dose_times = us_patent_doses, wt_kg = 70.0,
+    obs_times = us_patent_obs,
+    study = "US Patent 2018 (25 mg)", id_offset = 600L
+  ),
+  make_human_multi_bolus(
+    n = n_arm, dose_ug = 50000, dose_times = us_patent_doses, wt_kg = 70.0,
+    obs_times = us_patent_obs,
+    study = "US Patent 2018 (50 mg)", id_offset = 800L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(ev_human_tramadol[, c("id", "time", "evid")])))
+
+# Human U-47700 cohort matching Figure 4 (70 kg adult, 100 ug/kg = 7000 ug IV bolus)
+u47700_human_obs <- sort(unique(c(pig_obs_times, 12, 16, 24)))
+ev_human_u47700 <- make_human_multi_bolus(
+  n = n_arm, dose_ug = 7000, dose_times = 0, wt_kg = 70.0,
+  obs_times = u47700_human_obs,
+  study = "U-47700 100 ug/kg (human, 70 kg)", id_offset = 0L
+)
+stopifnot(!anyDuplicated(unique(ev_human_u47700[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All four models are solved with between-subject variability (for VPCs and
+stochastic PKNCA) and in typical-value mode via `rxode2::zeroRe()` (for
+deterministic mass-balance checks and the pig-vs-human comparison line in
+Figure 4).
+
+```{r simulate}
+mod_tram_pig <- readModelDb("Nordmeier_2021_tramadol_pig")
+mod_u47_pig  <- readModelDb("Nordmeier_2021_u47700_pig")
+mod_tram_hum <- readModelDb("Nordmeier_2021_tramadol_human")
+mod_u47_hum  <- readModelDb("Nordmeier_2021_u47700_human")
+
+# Stochastic VPC simulations (carrying grouping columns via keep = )
+sim_tram_pig <- rxode2::rxSolve(mod_tram_pig, events = ev_pig_tramadol, keep = c("treatment")) |>
+  as.data.frame()
+sim_u47_pig  <- rxode2::rxSolve(mod_u47_pig,  events = ev_pig_u47700,   keep = c("treatment")) |>
+  as.data.frame()
+sim_tram_hum <- rxode2::rxSolve(mod_tram_hum, events = ev_human_tramadol, keep = c("study", "WT")) |>
+  as.data.frame()
+sim_u47_hum  <- rxode2::rxSolve(mod_u47_hum,  events = ev_human_u47700,   keep = c("study", "WT")) |>
+  as.data.frame()
+
+# Non-negativity sanity checks under the numeric ODE solver (relative floor)
+for (df in list(sim_tram_pig, sim_u47_pig, sim_tram_hum, sim_u47_hum)) {
+  stopifnot(all(!is.na(df$Cc)))
+  stopifnot(all(df$Cc >= -1e-6 * max(df$Cc)))
+}
+
+# Typical-value simulations (zeroRe) on a fine grid resolving the rapid alpha
+# distribution phase (t1/2,alpha ~ 3-5 min) for closed-form AUCinf = Dose / CL checks
+fine_grid_pig <- sort(unique(c(
+  0, 0.5 / 60,
+  seq(0, 0.05, by = 0.002),
+  seq(0.05, 1, by = 0.01),
+  seq(1, 10, by = 0.05),
+  seq(10, 72, by = 0.25)
+)))
+fine_grid_hum <- sort(unique(c(
+  seq(0, 0.05, by = 0.002),
+  seq(0.05, 1, by = 0.01),
+  seq(1, 10, by = 0.05),
+  seq(10, 120, by = 0.25)
+)))
+
+make_typ_ev <- function(dose, dur, grid, wt = NULL) {
+  d <- tibble::tibble(id = 1L, time = 0, evid = 1L, amt = dose, dur = dur, cmt = "central")
+  o <- tibble::tibble(id = 1L, time = grid, evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+  ev <- dplyr::bind_rows(d, o) |> dplyr::arrange(time, dplyr::desc(evid))
+  if (!is.null(wt)) ev$WT <- wt
+  ev
+}
+
+ev_typ_pig_tram <- make_typ_ev(dose = 1000,   dur = 0.5 / 60, grid = fine_grid_pig)
+ev_typ_pig_u47  <- make_typ_ev(dose = 100,    dur = 0.5 / 60, grid = fine_grid_pig)
+ev_typ_hum_tram <- make_typ_ev(dose = 100000, dur = 0,        grid = fine_grid_hum, wt = 70)
+ev_typ_hum_u47  <- make_typ_ev(dose = 7000,   dur = 0,        grid = fine_grid_hum, wt = 70)
+
+typ_tram_pig <- rxode2::rxSolve(rxode2::zeroRe(mod_tram_pig), ev_typ_pig_tram, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+typ_u47_pig  <- rxode2::rxSolve(rxode2::zeroRe(mod_u47_pig),  ev_typ_pig_u47,  rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+typ_tram_hum <- rxode2::rxSolve(rxode2::zeroRe(mod_tram_hum), ev_typ_hum_tram, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+typ_u47_hum  <- rxode2::rxSolve(rxode2::zeroRe(mod_u47_hum),  ev_typ_hum_u47,  rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2: Pig serum VPCs for tramadol and U-47700
+
+Replicates Figure 2 of Nordmeier et al. (2021): visual predictive checks
+(median and 90% prediction interval over 0-8 h) for pig serum tramadol
+(1000 ug/kg IV) and U-47700 (100 ug/kg IV) on semi-logarithmic scale.
+Published observed mean +/- SD anchor points reported in Results
+"Concentration-time profiles" (t = 1 min, 60 min, and 8 h) are overlaid as
+open circles with error bars.
+
+```{r figure-2}
+vpc_pig <- dplyr::bind_rows(
+  sim_tram_pig |> dplyr::mutate(drug = "Tramadol (1000 ug/kg)"),
+  sim_u47_pig  |> dplyr::mutate(drug = "U-47700 (100 ug/kg)")
+) |>
+  dplyr::filter(time >= 1 / 60) |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Published observed mean +/- SD anchor points (Results 'Concentration-time profiles')
+obs_pig_anchors <- tibble::tribble(
+  ~drug,                   ~time,  ~mean_cc, ~sd_cc,
+  "Tramadol (1000 ug/kg)", 1 / 60, 802,      329,
+  "Tramadol (1000 ug/kg)", 1,      141,      34,
+  "Tramadol (1000 ug/kg)", 8,      6.6,      2.3,
+  "U-47700 (100 ug/kg)",   1 / 60, 103,      26,
+  "U-47700 (100 ug/kg)",   1,      17,       5,
+  "U-47700 (100 ug/kg)",   8,      0.8,      0.3
+)
+
+ggplot(vpc_pig, aes(x = time, y = Q50, color = drug, fill = drug)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = obs_pig_anchors,
+    aes(x = time, y = mean_cc),
+    inherit.aes = FALSE, shape = 21, fill = "white", size = 2.2
+  ) +
+  geom_errorbar(
+    data = obs_pig_anchors,
+    aes(x = time, ymin = pmax(mean_cc - sd_cc, 0.05), ymax = mean_cc + sd_cc),
+    inherit.aes = FALSE, width = 0.15, linewidth = 0.4
+  ) +
+  facet_wrap(~drug, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  scale_color_manual(values = c("Tramadol (1000 ug/kg)" = "#1B4F72", "U-47700 (100 ug/kg)" = "#8E1B62")) +
+  scale_fill_manual(values = c("Tramadol (1000 ug/kg)" = "#1B4F72", "U-47700 (100 ug/kg)" = "#8E1B62")) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Serum concentration (ng/mL, log scale)",
+    title = "Figure 2B -- Pig serum VPCs for tramadol and U-47700",
+    caption = "Replicates Figure 2B of Nordmeier et al. (2021); open points show published observed mean +/- SD at 1 min, 1 h, and 8 h."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 3: Predicted human tramadol concentration-time profiles
+
+Replicates Figure 3 of Nordmeier et al. (2021): single-species pig-to-human
+scaled predictions (median and 90% prediction interval) across the five human
+IV tramadol regimens from Supplement Table S5.
+
+```{r figure-3, fig.width = 8, fig.height = 5}
+study_levels <- c(
+  "Yilmaz and Erdem 2015",
+  "Quetglas et al. 2007",
+  "Campanero et al. 1999",
+  "US Patent 2018 (25 mg)",
+  "US Patent 2018 (50 mg)"
+)
+
+vpc_hum_tram <- sim_tram_hum |>
+  dplyr::filter(time >= 0.05) |>
+  dplyr::mutate(study = factor(study, levels = study_levels)) |>
+  dplyr::group_by(study, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_hum_tram, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#1B4F72", alpha = 0.25) +
+  geom_line(color = "#1B4F72", linewidth = 0.7) +
+  facet_wrap(~study, scales = "free", ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Predicted concentration (ng/mL, log scale)",
+    title = "Figure 3B -- Predicted human tramadol profiles (single-species LBF scaling)",
+    caption = "Replicates Figure 3B of Nordmeier et al. (2021) across the five literature IV regimens (Table S5)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Predicted human U-47700 profile versus pig median
+
+Replicates Figure 4 of Nordmeier et al. (2021): simulated serum concentration-time
+profile of U-47700 in a 70 kg adult human after a 100 ug/kg (7000 ug) single IV
+bolus (median and 90% prediction interval), overlaid with the pig median profile
+(dotted line) at the same 100 ug/kg dose. Because hepatic blood flow per kg is
+roughly 4.1-fold lower in humans than in pigs (`4.986 / 20.286 = 0.246`), human
+concentrations decline much more slowly after the initial distribution phase
+(around 8.8 ng/mL vs 0.7 ng/mL at 8 h).
+
+```{r figure-4}
+vpc_hum_u47 <- sim_u47_hum |>
+  dplyr::filter(time >= 1 / 60, time <= 8) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pig_u47_med <- sim_u47_pig |>
+  dplyr::filter(time >= 1 / 60, time <= 8) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Q50_pig = quantile(Cc, 0.50, na.rm = TRUE), .groups = "drop")
+
+ggplot(vpc_hum_u47, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#8E1B62", alpha = 0.25) +
+  geom_line(color = "#8E1B62", linewidth = 0.9) +
+  geom_line(
+    data = pig_u47_med,
+    aes(x = time, y = Q50_pig),
+    color = "black", linetype = "dotted", linewidth = 0.9
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration in serum (ng/mL, log scale)",
+    title = "Figure 4B -- Simulated human U-47700 profile (100 ug/kg IV, 70 kg) vs pig",
+    caption = "Replicates Figure 4B of Nordmeier et al. (2021). Solid line and ribbon: human median and 90% PI; dotted line: pig median."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Pig models: simulated NCA versus published serum observations
+
+Because both pig administrations were 30 s intravenous infusions starting at
+`t = 0`, the pre-dose observation at `t = 0` is `Cc = 0`, providing the
+time-zero anchor required by PKNCA without dropping any rows. The comparison
+below evaluates simulated pig NCA over the exact 0-8 h experimental sampling
+schedule against the published observed serum `Cmax` (at 1 min), `Clast` (at
+8 h), and 0-8 h gamma-phase `t1/2` (Results "Concentration-time profiles").
+
+```{r pknca-pig}
+sim_nca_pig <- dplyr::bind_rows(sim_tram_pig, sim_u47_pig) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure time = 0 anchor exists for every (id, treatment)
+sim_nca_pig <- dplyr::bind_rows(
+  sim_nca_pig,
+  sim_nca_pig |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pig <- dplyr::bind_rows(ev_pig_tramadol, ev_pig_u47700) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pig_obj <- PKNCA::PKNCAconc(
+  sim_nca_pig,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_pig_obj <- PKNCA::PKNCAdose(
+  dose_pig,
+  amt ~ time | treatment + id,
+  doseu = "ug/kg"
+)
+
+intervals_pig <- data.frame(
+  start      = 0,
+  end        = 8,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  clast.obs  = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_pig_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pig_obj, dose_pig_obj, intervals = intervals_pig)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# Published pig serum observations (Results 'Concentration-time profiles'):
+# Tramadol: Cmax = 802 +/- 329 ng/mL (1 min), Clast = 6.6 +/- 2.3 ng/mL (8 h), t1/2,gamma = 115.7 min (1.93 h)
+# U-47700:  Cmax = 103 +/- 26 ng/mL (1 min),  Clast = 0.8 +/- 0.3 ng/mL (8 h), t1/2,gamma = 136.7 min (2.28 h)
+published_pig <- tibble::tribble(
+  ~treatment,                  ~cmax, ~clast.obs, ~half.life,
+  "Tramadol 1000 ug/kg (pig)", 802,   6.6,        115.7 / 60,
+  "U-47700 100 ug/kg (pig)",   103,   0.8,        136.7 / 60
+)
+
+cmp_pig <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_pig_res,
+  reference     = published_pig,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", clast.obs = "ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pig,
+  caption = "Simulated (median of n = 200 virtual pigs, 0-8 h sampling grid) vs. published observed pig serum NCA. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated `Cmax` and 8 h `Clast` agree closely with the published observed pig
+serum means (all within 20% for both drugs). The two starred (`*`) rows are the
+0-8 h terminal half-lives: PKNCA on the final three-compartment model yields
+~2.6 h for tramadol and ~3.0 h for U-47700 (approaching the analytical
+three-compartment asymptotic gamma half-lives of 2.58 h and 3.43 h), whereas
+the paper's piece-wise log-linear Excel regression over 0-8 h reported 1.93 h
+and 2.28 h, consistent with the authors' own note (Discussion "Tramadol and
+ODT") that an 8 h sampling window underestimates the true terminal half-life.
+
+## Human-scaled models: PKNCA summary and clearance mass-balance check
+
+We run PKNCA on the single-dose human simulations (Campanero 1999 100 mg IV
+tramadol over 10 min in a 70 kg adult, and the Figure 4 100 ug/kg = 7000 ug IV
+bolus U-47700 in a 70 kg adult over 0-24 h) and verify the deterministic
+three-compartment mass-balance identity `AUC0-inf = Dose / CL` across all four
+models.
+
+```{r pknca-human}
+sim_nca_hum <- dplyr::bind_rows(
+  sim_tram_hum |>
+    dplyr::filter(study == "Campanero et al. 1999") |>
+    dplyr::mutate(treatment = "Tramadol 100 mg IV (human, 70 kg)"),
+  sim_u47_hum |>
+    dplyr::mutate(
+      id = id + 1000L,
+      treatment = "U-47700 7 mg IV (human, 70 kg)"
+    )
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure time = 0 exists for every subject
+sim_nca_hum <- dplyr::bind_rows(
+  sim_nca_hum,
+  sim_nca_hum |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_hum <- dplyr::bind_rows(
+  ev_human_tramadol |>
+    dplyr::filter(evid == 1L, study == "Campanero et al. 1999") |>
+    dplyr::mutate(treatment = "Tramadol 100 mg IV (human, 70 kg)"),
+  ev_human_u47700 |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(
+      id = id + 1000L,
+      treatment = "U-47700 7 mg IV (human, 70 kg)"
+    )
+) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_hum_obj <- PKNCA::PKNCAconc(
+  sim_nca_hum,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_hum_obj <- PKNCA::PKNCAdose(
+  dose_hum,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_hum <- data.frame(
+  start      = 0,
+  end        = 24,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_hum_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_hum_obj, dose_hum_obj, intervals = intervals_hum)
+)
+
+hum_summary <- as.data.frame(nca_hum_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life)
+
+hum_summary |>
+  dplyr::rename(
+    "Human regimen"      = treatment,
+    "Cmax (ng/mL)"       = cmax,
+    "AUC0-24 (ng*h/mL)"  = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)"           = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated human-scaled NCA median (5th-95th percentile, n = 200 per arm, 0-24 h)."
+  )
+```
+
+For tramadol in a 70 kg adult, the simulated human terminal half-life (~6.5-6.7 h;
+analytical gamma half-life 6.54 h) is close to the published human literature
+range of 5-6 h cited in the Discussion (Murthy et al. 2000; Grond and
+Sablotzki 2004; WHO 2014).
+
+```{r mass-balance-check}
+# Deterministic clearance mass-balance check: AUC0-inf (trapezoid + tail) == Dose / CL
+trap_auc_inf <- function(df, dose, cl_val) {
+  df <- df |> dplyr::arrange(time)
+  dt <- diff(df$time)
+  auc_num <- sum(0.5 * (df$Cc[-1] + df$Cc[-nrow(df)]) * dt)
+  # Add exact analytical exponential tail using last two points
+  n <- nrow(df)
+  lz <- (log(df$Cc[n - 1]) - log(df$Cc[n])) / (df$time[n] - df$time[n - 1])
+  auc_inf <- auc_num + df$Cc[n] / lz
+  expected <- dose / cl_val
+  tibble::tibble(
+    expected_auc = expected,
+    numeric_auc  = auc_inf,
+    rel_err_pct  = 100 * abs(auc_inf - expected) / expected
+  )
+}
+
+lbf_ratio <- (364 / 73) / (517.3 / 25.5)
+
+mb_tbl <- dplyr::bind_rows(
+  trap_auc_inf(typ_tram_pig, dose = 1000,   cl_val = 1.85) |>
+    dplyr::mutate(model = "Nordmeier_2021_tramadol_pig"),
+  trap_auc_inf(typ_u47_pig,  dose = 100,    cl_val = 1.57) |>
+    dplyr::mutate(model = "Nordmeier_2021_u47700_pig"),
+  trap_auc_inf(typ_tram_hum, dose = 100000, cl_val = 78.9 * (70 / 42.83) * lbf_ratio) |>
+    dplyr::mutate(model = "Nordmeier_2021_tramadol_human"),
+  trap_auc_inf(typ_u47_hum,  dose = 7000,   cl_val = 1.57 * 70 * lbf_ratio) |>
+    dplyr::mutate(model = "Nordmeier_2021_u47700_human")
+) |>
+  dplyr::select(model, expected_auc, numeric_auc, rel_err_pct)
+
+# Deterministic mass-balance check (measured 0.004-0.012% under numeric ODE solver)
+stopifnot(all(mb_tbl$rel_err_pct < 0.1))
+
+mb_tbl |>
+  dplyr::mutate(
+    expected_auc = round(expected_auc, 2),
+    numeric_auc  = round(numeric_auc, 2),
+    rel_err_pct  = round(rel_err_pct, 3)
+  ) |>
+  dplyr::rename(
+    "Model"                 = model,
+    "Dose / CL (ng*h/mL)"   = expected_auc,
+    "Numeric AUC (ng*h/mL)" = numeric_auc,
+    "Rel. error (%)"        = rel_err_pct
+  ) |>
+  knitr::kable(
+    caption = "Deterministic typical-value mass-balance check (Dose / CL vs. integrated AUC0-inf)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Abstract two-decimal precision vs. Table 1 rounding:** For both pig models
+  (`Nordmeier_2021_tramadol_pig` and `Nordmeier_2021_u47700_pig`), Table 1
+  rounds all structural parameters to one decimal place (`Vcentral = 1.3`,
+  `CL = 1.9` for tramadol; `Vcentral = 0.9`, `CL = 1.6` for U-47700), whereas
+  the Abstract reports two-decimal precision (`1.25 L/kg` and `1.85 L/h/kg` for
+  tramadol; `0.94 L/kg` and `1.57 L/h/kg` for U-47700; Discussion also cites
+  `~1.25 L/kg` for tramadol). The more precise published Abstract values are
+  used for `lvc` and `lcl` in the per-kg pig models (and in
+  `Nordmeier_2021_u47700_human`), while Table 1 values are used for `lvp`, `lq`,
+  `lvp2`, `lq2`, IIVs, and `propSd`.
+* **Supplement S4 NONMEM control stream vs. Table 1 (tramadol):** Supplement S4
+  provides the authors' exact NONMEM control stream for the single-species
+  pig-to-human tramadol scaling (`Nordmeier_2021_tramadol_human`). It carries
+  three-significant-digit total-body pig parameters at `BW_pig = 42.83 kg`
+  (`CL = 78.9 L/h`, `V1 = 53.6 L`, `Q2 = 30.8 L/h`, `V2 = 74.7 L`, `Q3 = 147 L/h`,
+  `V3 = 28.4 L`, corresponding to `1.84, 1.25, 0.72, 1.74, 3.43, 0.66` per kg),
+  all marked `FIX`, and fixed `$OMEGA` variances (`0.0394, 0.0745, 0.133, 0.102`,
+  i.e., `20.0%, 27.8%, 37.7%, 32.8%` CV) that are slightly larger than the
+  per-kg pig IIVs in Table 1 (`16.6%, 27.9%, 31.5%, 30.5%` CV). Supplement S4
+  omits the `FIX` keyword on `$SIGMA 0.0226` (`SD = 0.1503`, matching Table 1's
+  `15.0%` pig residual error); because no human parameters were re-estimated in
+  the scaling projection, `propSd` is wrapped in `fixed(0.150333)` in
+  `Nordmeier_2021_tramadol_human`. `Nordmeier_2021_tramadol_pig` retains the
+  per-kg Table 1 / Abstract estimates so both pig models share the same per-kg
+  parameterisation; `Nordmeier_2021_tramadol_human` reproduces the published
+  Supplement S4 control stream verbatim.
+* **Liver blood flow (LBF) ratio:** Both human-scaled models use the exact
+  fractional ratio `(364 / 73) / (517.3 / 25.5) = 0.24580` from Supplement S4
+  `$PK` (Hall et al. 2012), matching the text's rounded ratio
+  `4.986 / 20.286 = 0.24579` to four significant digits.
+* **Scope of popTK models:** The paper measured parent compounds and main
+  metabolites (O-desmethyltramadol and N-desmethyl-U-47700) in both serum and
+  whole blood, but developed popTK models exclusively for parent tramadol and
+  parent U-47700 in serum (Methods "PopTK model development"). Metabolites and
+  whole-blood profiles are therefore outside these model files.
+* **Human evaluation matrix and body weights:** The five external human
+  tramadol studies in Table S5 assayed plasma rather than serum; three of five
+  arms did not report body weight and were simulated at 70 kg per Methods. The
+  human U-47700 projection has no human observed verification data.
+* **Errata check:** No erratum, corrigendum, or correction notice was listed in
+  the EuropePMC / Springer full-text XML record for `doi:10.1007/s00204-021-03169-y`
+  as of December 2026.

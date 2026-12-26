@@ -10424,6 +10424,10 @@ navbar:
         href: articles/Lee_2019_tramadol.html
       - text: "Tramadol (SoriaChacartegui 2026)"
         href: articles/SoriaChacartegui_2026_tramadol.html
+      - text: "Tramadol human (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
+      - text: "Tramadol pig (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "Tramadol rr (Chun 2025)"
         href: articles/Chun_2025_tramadol.html
       - text: "Tramadol ss (Chun 2025)"
@@ -10622,6 +10626,10 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
+      - text: "U47700 human (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
+      - text: "U47700 pig (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
       - text: "Udenafil (Kim 2016)"
@@ -13778,6 +13786,7 @@ articles:
   - articles/Noe_1996_factor_viii
   - articles/Nolain_2022_alirocumab
   - articles/Nonoshita_2020_doripenem
+  - articles/Nordmeier_2021_tramadol_u47700
   - articles/Novakovic_2017_cladribine
   - articles/Nyangwa_2026_pretomanid
   - articles/Nyman_2020_dexamethasone
