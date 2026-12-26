@@ -1150,6 +1150,8 @@ navbar:
         href: articles/Assmus_2025_benznidazole_mouse.html
       - text: "Benznidazole qpcr (Assmus 2025)"
         href: articles/Assmus_2025_benznidazole.html
+      - text: "Benzoapyrene rat pbpk (Wang 2021)"
+        href: articles/Wang_2021_benzoapyrene.html
       - text: "Benzopyrene (HerediaOrtiz 2014)"
         href: articles/HerediaOrtiz_2014_benzopyrene.html
       - text: "Benzylpenicillin (Nielsen 2011)"
@@ -14746,6 +14748,7 @@ articles:
   - articles/Wang_2020_sunitinib
   - articles/Wang_2020_vitacoxib_cat
   - articles/Wang_2021_atezolizumab_nabpaclitaxel_qsp
+  - articles/Wang_2021_benzoapyrene
   - articles/Wang_2021_icatibant
   - articles/Wang_2021_kukoamineB
   - articles/Wang_2021_mycophenolic_acid
