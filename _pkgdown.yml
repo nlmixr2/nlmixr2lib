@@ -3232,6 +3232,8 @@ navbar:
         href: articles/Keizer_2011_E7820.html
       - text: "E7820 mouse (Keizer 2011)"
         href: articles/Keizer_2011_E7820.html
+      - text: "E7peptide polyic antipd1 mouse qsp (SanchoAraiz 2021)"
+        href: articles/SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
       - text: "Ec human pbpk (Law 2017)"
@@ -14135,6 +14137,7 @@ articles:
   - articles/SanchezVidaurre_2025_denosumab
   - articles/Sanchez_2011_efavirenz
   - articles/Sanchez_2023_ro7122290_cibisatamab
+  - articles/SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp
   - articles/Sandra_2024_siRNA_hbsag_mouse_mbma
   - articles/Sang_2021_doxorubicin_cardiotoxicity
   - articles/Sanghavi_2020_ipilimumab
