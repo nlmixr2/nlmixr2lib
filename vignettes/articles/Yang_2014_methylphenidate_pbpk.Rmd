@@ -168,8 +168,8 @@ cmp_tbl <- bind_rows(
 
 shared_params <- c(
   "qcc", "fq_fat", "fq_fat_f", "fq_brain", "fq_heart", "fq_heart_f", "fq_liver",
-  "fv_plasma", "fv_fat", "fv_fat_f", "fv_brain", "fv_heart", "fv_heart_f", "fv_liver",
-  "fv_body", "ge_dc", "ge_lc", "k3_dc", "k3_lc", "k5_dc", "k5_lc", "f_hydrol_gut",
+  "fvol_plasma", "fvol_fat", "fvol_fat_f", "fvol_brain", "fvol_heart", "fvol_heart_f", "fvol_liver",
+  "fvol_body", "ge_dc", "ge_lc", "k3_dc", "k3_lc", "k5_dc", "k5_lc", "f_hydrol_gut",
   "vmax_liver_dc", "vmax_liver_lc", "kmet_dc", "kmet_lc"
 )
 

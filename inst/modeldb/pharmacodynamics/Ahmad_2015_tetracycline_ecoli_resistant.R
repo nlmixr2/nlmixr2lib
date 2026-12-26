@@ -43,6 +43,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
   )
   vignette <- "Ahmad_2015_tetracycline_ecoli"
 
+  paper_specific_parameters <- c("cfu0", "lkgrowth", "micref")
   units <- list(
     time = "h",
     dosing = "not applicable (static in-vitro concentration supplied as the CONC_TETRACYCLINE_MGL covariate)",

@@ -46,6 +46,13 @@ Wang_2016_msc_mouse <- function() {
   # dosing compartment; declare it explicitly.
   dosing <- "venous"
 
+  paper_specific_parameters <- c(
+    "fart", "fb_heart", "fb_kidney", "fb_liver", "fb_lung", "fb_rest", "fb_spleen",
+    "karrest_heart", "karrest_kidney", "karrest_liver", "karrest_lung", "karrest_rest",
+    "karrest_spleen", "kdep_blood", "kdep_heart", "kdep_kidney", "kdep_liver", "kdep_lung",
+    "kdep_rest", "kdep_spleen", "krelease_heart", "krelease_kidney", "krelease_liver",
+    "krelease_lung", "krelease_rest", "krelease_spleen"
+  )
   units <- list(
     time = "h",
     dosing = "cells",
@@ -121,17 +128,17 @@ Wang_2016_msc_mouse <- function() {
     label("Fraction of cardiac output to heart (unitless)") # Table S1 mouse
 
     # Organ volumes as fraction of body weight (rest-of-body is the balance).
-    fv_lung <- fixed(0.007)
+    fvol_lung <- fixed(0.007)
     label("Lung volume as a fraction of body weight (unitless)") # Table S1 mouse
-    fv_liver <- fixed(0.055)
+    fvol_liver <- fixed(0.055)
     label("Liver volume as a fraction of body weight (unitless)") # Table S1 mouse
-    fv_spleen <- fixed(0.005)
+    fvol_spleen <- fixed(0.005)
     label("Spleen volume as a fraction of body weight (unitless)") # Table S1 mouse
-    fv_kidney <- fixed(0.0017)
+    fvol_kidney <- fixed(0.0017)
     label("Kidney volume as a fraction of body weight (unitless)") # Table S1 mouse
-    fv_heart <- fixed(0.004)
+    fvol_heart <- fixed(0.004)
     label("Heart volume as a fraction of body weight (unitless)") # Table S1 mouse
-    fv_blood <- fixed(0.0085)
+    fvol_blood <- fixed(0.0085)
     label("Blood volume as a fraction of body weight (unitless)") # Table S1 mouse
 
     # Volume fraction of blood within each organ (its vascular space).
@@ -242,13 +249,13 @@ Wang_2016_msc_mouse <- function() {
     qrest <- co * (1 - fq_liver - fq_spleen - fq_kidney - fq_heart)
 
     # ---- Compartment volumes (L) ----
-    vlu <- fv_lung * bw
-    vli <- fv_liver * bw
-    vsp <- fv_spleen * bw
-    vki <- fv_kidney * bw
-    vhe <- fv_heart * bw
-    vbl <- fv_blood * bw
-    vrest <- bw * (1 - fv_lung - fv_liver - fv_spleen - fv_kidney - fv_heart - fv_blood)
+    vlu <- fvol_lung * bw
+    vli <- fvol_liver * bw
+    vsp <- fvol_spleen * bw
+    vki <- fvol_kidney * bw
+    vhe <- fvol_heart * bw
+    vbl <- fvol_blood * bw
+    vrest <- bw * (1 - fvol_lung - fvol_liver - fvol_spleen - fvol_kidney - fvol_heart - fvol_blood)
 
     # Vascular sub-volumes (blood within each organ) and arterial/venous blood.
     vvlu <- vlu * fb_lung

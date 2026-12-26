@@ -23,6 +23,9 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
   )
   vignette <- "Rhodes_2018_h56ic31_qsp"
 
+  paper_specific_parameters <- c(
+    "la_rec", "lb_rec", "lc_rec", "lmu_tem", "lr_cm", "t_revacc", "tem1_0"
+  )
   units <- list(
     time = "day",
     dosing = "ug",

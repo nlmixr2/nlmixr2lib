@@ -56,6 +56,9 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
   # are canonical PK IIVs.
   paper_specific_etas <- c("etaltinf", "etalp", "etalimmpow", "etalEmax")
 
+  paper_specific_parameters <- c(
+    "ldF", "limmpow", "limmpow_vaccinated", "lkia", "ltinf", "ltinf_vaccinated", "teff"
+  )
   units <- list(
     time = "day",
     dosing = "mg (oral ensitrelvir fumaric acid)",
@@ -258,7 +261,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table S1: k = 3 /day (fixed)
     ldF <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table S1: df = 0.4 /day (fixed)
-    lT0 <- fixed(log(1.33e5))
+    ltarget0 <- fixed(log(1.33e5))
     label("Target cells at infection T(0) (cells/mL)") # Ref 17 Methods: T0 = 1.33e5 cells/mL (fixed initial condition)
 
     # ---- Drug effect (Table 2, low-EC50 model) ----
@@ -329,7 +332,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     c <- exp(lc)
     k <- exp(lk)
     dF <- exp(ldF)
-    T0 <- exp(lT0)
+    target0 <- exp(ltarget0)
     ec50 <- exp(lec50)
     fu <- exp(lfu)
     emaxi <- emax * exp(etalEmax)
@@ -351,7 +354,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     d/dt(virus_noninf) <- kia * virus_inf - ceff * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune
 
-    target(0) <- T0
+    target(0) <- target0
     eclipse(0) <- 0
     infected(0) <- 1 / 30
     virus_inf(0) <- 0

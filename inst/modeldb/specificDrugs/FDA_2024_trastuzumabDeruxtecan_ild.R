@@ -26,6 +26,7 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
     "URL: https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/761139Orig1s028.pdf"
   )
   vignette <- "FDA_2024_trastuzumabDeruxtecan"
+  paper_specific_parameters <- c("logit_int")
   units <- list(
     time = "n/a (static landmark model; no time dimension)",
     dosing = "n/a (no dose events; exposure enters as the AUC_TRASTUZUMAB_DERUXTECAN_SS covariate column)",

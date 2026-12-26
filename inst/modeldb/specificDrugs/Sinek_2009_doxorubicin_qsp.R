@@ -25,6 +25,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
+  paper_specific_parameters <- c("Vc", "k24", "nutrient", "sm", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC

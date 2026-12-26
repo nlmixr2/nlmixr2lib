@@ -41,6 +41,7 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     "tumor_neg"
   )
 
+  paper_specific_parameters <- c("beta_agpos", "c_growth", "theta_delay", "tumor_max")
   units <- list(
     time = "day",
     dosing = "nM (initial intracellular payload concentration c0 in cint_p at t = 0; set c0 = 0 for untreated control or to dose via event table)",

@@ -129,15 +129,15 @@ Suparmi_2020_crocetin_pbpk <- function() {
     label("Allometric exponent on cardiac output (unitless)") # Table S1 kg0.74; SI3 QC = 15*BW^0.74
 
     # Tissue volumes as fractions of body weight (Table S1 % BW; SI3 V*c)
-    fv_fat <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat tissue volume; fraction of body weight (fraction)") # Table S1 VFc = 21.4%; SI3 VFc = 0.214
-    fv_liver <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver tissue volume; fraction of body weight (fraction)") # Table S1 VLc = 2.6%; SI3 VLc = 0.026
-    fv_blood <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume; fraction of body weight (fraction)") # Table S1 VBc = 7.9%; SI3 VBc = 0.079
-    fv_rapidly_perfused <- fixed(0.05)
+    fvol_rapidly_perfused <- fixed(0.05)
     label("Rapidly perfused tissue volume; fraction of body weight (fraction)") # Table S1 VRc = 5.0%; SI3 VRc = 0.05
-    fv_slowly_perfused <- fixed(0.596)
+    fvol_slowly_perfused <- fixed(0.596)
     label("Slowly perfused tissue volume; fraction of body weight (fraction)") # Table S1 VSc = 59.6%; SI3 VSc = 0.596
 
     # Tissue blood flows as fractions of cardiac output (Table S1 %; SI3 Q*c)
@@ -177,11 +177,11 @@ Suparmi_2020_crocetin_pbpk <- function() {
     # ---------------------------------------------------------------------
     # 1. Tissue volumes (L) and blood flows (L/h) -- SI3
     # ---------------------------------------------------------------------
-    v_fat <- fv_fat * WT
-    v_liver <- fv_liver * WT
-    v_blood <- fv_blood * WT
-    v_rapidly_perfused <- fv_rapidly_perfused * WT
-    v_slowly_perfused <- fv_slowly_perfused * WT
+    v_fat <- fvol_fat * WT
+    v_liver <- fvol_liver * WT
+    v_blood <- fvol_blood * WT
+    v_rapidly_perfused <- fvol_rapidly_perfused * WT
+    v_slowly_perfused <- fvol_slowly_perfused * WT
 
     qc <- qcc * WT^e_wt_qc
     q_fat <- fq_fat * qc

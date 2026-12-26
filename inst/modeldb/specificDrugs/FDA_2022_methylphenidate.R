@@ -26,6 +26,7 @@ FDA_2022_methylphenidate <- function() {
     "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf"
   )
   vignette <- "FDA_2022_methylphenidate"
+  paper_specific_parameters <- c("logitfcentral")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   dosing <- "central"

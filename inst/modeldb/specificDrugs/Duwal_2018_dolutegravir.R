@@ -36,6 +36,7 @@ Duwal_2018_dolutegravir <- function() {
   # Dose in mg and volumes in L, so Cc is in mg/L (matching addSd = 0.0019 mg/L
   # in Table 2). Viral states are counts (virions, cells); an inoculum is dosed
   # into `virus` as a number of virions.
+  paper_specific_parameters <- c("delta_t")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   dosing <- c("depot", "central", "virus")

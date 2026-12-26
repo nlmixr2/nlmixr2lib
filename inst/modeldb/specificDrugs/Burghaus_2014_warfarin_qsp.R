@@ -45,6 +45,7 @@ Burghaus_2014_warfarin_qsp <- function() {
   # (Table 1B). The two warfarin enantiomer states carry EFFECTIVE concentrations
   # in arbitrary units of unknown proportionality to the in vivo warfarin
   # concentration (Table 1B footnote); they are not a dose-driven PK compartment.
+  paper_specific_parameters <- c("bl_ix", "bl_pc", "bl_ps", "s_potency", "warfarin0")
   units <- list(time = "h", dosing = "mg", concentration = "mol/L")
 
   compartmentData <- list(

@@ -33,6 +33,10 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     sep = " "
   )
   vignette <- "Yang_2019_silverNanoparticles"
+  paper_specific_parameters <- c(
+    "breath_rate", "conc_agnp", "dp_um", "exp_dur_min", "k_clear", "k_interstitium", "k_lnode",
+    "k_phag"
+  )
   units <- list(
     time = "day",
     dosing = "mg/day (continuous alveolar inhalation deposition)",

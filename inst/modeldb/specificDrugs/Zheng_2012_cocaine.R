@@ -20,6 +20,7 @@ Zheng_2012_cocaine <- function() {
   # starts at 0). This is how the paper parameterises every simulation
   # (Table 1 uses x1(0) = 1, 5, 50, 100, 200 uM; the base-case fit uses
   # x1(0) = 3.1e-3 uM from ~11 ug [11C]cocaine divided by Vp).
+  paper_specific_parameters <- c("conc_enz", "lkbp", "lkpb")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Cocaine enters the plasma (central) compartment as an initial concentration.

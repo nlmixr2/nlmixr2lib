@@ -2,6 +2,12 @@ Baston_2016_basalGanglia <- function() {
   description <- "QSP. Neurocomputational firing-rate model of action selection in the basal ganglia (Baston and Ursino 2015 network, two action channels as used for the alternate finger tapping task in Baston 2016). Each neuron integrates its weighted inputs with a first-order membrane time constant (24 ms; 120 ms for cortical lateral inhibition) and fires through a logistic sigmoid with slope 4 and centre 1. Layers: motor cortex with lateral inhibition, striatal Go (D1) and NoGo (D2) neurons, globus pallidus externa (GPe), globus pallidus interna / substantia nigra reticulata (GPi), subthalamic nucleus (STN, driven by a cortical conflict energy), thalamus and a single cholinergic interneuron (ChI). The dopaminergic input D excites active Go neurons and inhibits weakly active ones (contrast enhancement), inhibits NoGo neurons and inhibits the cholinergic interneuron, which in turn inhibits Go and excites NoGo. The sensory stimulus (stim1, stim2) selects the action; an action is taken when its cortical neuron approaches full activity. D, stim1 and stim2 are parameters so that a simulation can hold or switch them; in Baston 2016 D comes from the levodopa pharmacokinetic-pharmacodynamic models (modellib('Baston_2016_levodopa_stable1') and siblings). The paper's simulations start from the resting state reached with no stimulus; the model's zero initial state is not that rest state (see the vignette). Time is in ms; all activities are dimensionless (0 to 1). Deterministic: no between-subject variability and no residual error."
   reference <- "Baston C, Contin M, Calandra Buonaura G, Cortelli P, Ursino M. A Mathematical Model of Levodopa Medication Effect on Basal Ganglia in Parkinson's Disease: An Application to the Alternate Finger Tapping Task. Front Hum Neurosci. 2016;10:280. doi:10.3389/fnhum.2016.00280"
   vignette <- "Baston_2016_levodopa"
+  paper_specific_parameters <- c(
+    "alpha_go", "beta_nogo", "d_input", "gamma_chi", "i_chi", "i_gpe", "i_gpi", "k_energy",
+    "sig_slope", "sig_u0", "stim1", "stim2", "theta_go", "w_cs_other", "w_cs_same", "w_ct", "w_en",
+    "w_estn", "w_gc", "w_gh", "w_gs_other", "w_gs_same", "w_ie", "w_ig", "w_istn", "w_lat", "w_nc",
+    "w_nh", "w_ns_other", "w_ns_same", "w_stne", "w_tc", "w_ti"
+  )
   units <- list(time = "ms", dosing = "not applicable", concentration = "unitless")
 
   covariateData <- list()

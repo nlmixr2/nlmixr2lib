@@ -42,6 +42,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
   vignette <- "Yamashita_2013_rifampicin_cyp3a4_ddi"
 
+  paper_specific_parameters <- c("lclr", "lf_ind", "lfup")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -153,10 +154,10 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     lfup <- fixed(log(0.2))
     label("Log fraction unbound in plasma (fraction)") # Methods: 'fup ... 0.2 [47]'
 
-    lqh <- fixed(log(96.6))
+    lq_liver <- fixed(log(96.6))
     label("Log hepatic plasma flow rate (L/h)") # Methods: 'Qh ... assumed to be 96.6 L/h ... [7]'
 
-    lvh <- fixed(log(1.4))
+    lv_liver <- fixed(log(1.4))
     label("Log volume of the liver compartment (L)") # Methods: 'Vh ... 1.4 L ... [7]'
 
     fafg <- fixed(1)
@@ -185,12 +186,12 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     f_ind <- exp(lf_ind)
     clr <- exp(lclr)
     fup <- exp(lfup)
-    qh <- exp(lqh)
-    vh <- exp(lvh)
+    q_liver <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
 
     # Concentrations derived from compartment amounts.
     cb <- central / vc # blood concentration (mg/L)
-    ch <- liver / vh # liver concentration (mg/L)
+    ch <- liver / v_liver # liver concentration (mg/L)
     # Unbound liver concentration (mg/L); this is the quantity (Eq. 22) that
     # drives both the auto-induction of Vmax and, in the companion induction
     # model, CYP3A4 induction. Exposed so the vignette can couple the models.
@@ -204,12 +205,12 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
     # Systemic blood compartment (Eq. 15): recirculation with liver plus
     # renal clearance. No absorption term enters blood directly.
-    d/dt(central) <- -qh * cb + qh * ch * rb / kp_h - clr * cb
+    d/dt(central) <- -q_liver * cb + q_liver * ch * rb / kp_h - clr * cb
 
     # Liver compartment (Eq. 16): recirculation with blood, saturable
     # (Michaelis-Menten) hepatic elimination on the unbound liver
     # concentration, and first-order absorption of oral drug.
-    d/dt(liver) <- qh * cb - qh * ch * rb / kp_h -
+    d/dt(liver) <- q_liver * cb - q_liver * ch * rb / kp_h -
       vmax_hep * cuh / (km + cuh) + ka * depot
 
     # Auto-induction of hepatic elimination capacity (Eq. 17): a turnover of

@@ -36,6 +36,7 @@ Li_2026_cilazapril_pbpk <- function() {
     sep = " "
   )
   vignette <- "Li_2026_CES1_prodrugs_age"
+  paper_specific_parameters <- c("lfup_met", "lfup_pro")
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
   dosing <- "stomach"
 

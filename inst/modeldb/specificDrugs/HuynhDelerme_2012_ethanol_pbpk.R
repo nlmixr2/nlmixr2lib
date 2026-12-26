@@ -33,6 +33,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     "from Pastino et al. (1997), all tabulated in Table 1."
   )
   vignette <- "HuynhDelerme_2012_ethanol"
+  paper_specific_parameters <- c("f_abs")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -116,11 +117,11 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     fq_brain <- fixed(0.12); label("Brain blood flow, fraction of cardiac output (fraction)") # Table 1, 'Brain' = 0.12
 
     # Fractions of body volume (sum = 0.91) -- Table 1
-    fv_fat <- fixed(0.213); label("Fat volume, fraction of body weight (fraction)") # Table 1, 'Fat' = 0.213
-    fv_liver <- fixed(0.0257); label("Liver volume, fraction of body weight (fraction)") # Table 1, 'Liver' = 0.0257
-    fv_rapidly_perfused <- fixed(0.0443); label("Rapidly perfused tissue volume, fraction of body weight (fraction)") # Table 1, 'Rapidly perfused' = 0.0443
-    fv_slowly_perfused <- fixed(0.607); label("Slowly perfused tissue volume, fraction of body weight (fraction)") # Table 1, 'Slowly perfused' = 0.607
-    fv_brain <- fixed(0.02); label("Brain volume, fraction of body weight (fraction)") # Table 1, 'Brain' = 0.02
+    fvol_fat <- fixed(0.213); label("Fat volume, fraction of body weight (fraction)") # Table 1, 'Fat' = 0.213
+    fvol_liver <- fixed(0.0257); label("Liver volume, fraction of body weight (fraction)") # Table 1, 'Liver' = 0.0257
+    fvol_rapidly_perfused <- fixed(0.0443); label("Rapidly perfused tissue volume, fraction of body weight (fraction)") # Table 1, 'Rapidly perfused' = 0.0443
+    fvol_slowly_perfused <- fixed(0.607); label("Slowly perfused tissue volume, fraction of body weight (fraction)") # Table 1, 'Slowly perfused' = 0.607
+    fvol_brain <- fixed(0.02); label("Brain volume, fraction of body weight (fraction)") # Table 1, 'Brain' = 0.02
 
     # =====================================================================
     # Physicochemical and metabolic parameters -- Table 1.
@@ -162,11 +163,11 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     q_slowly_perfused <- fq_slowly_perfused * qc
     q_brain <- fq_brain * qc
 
-    v_fat <- fv_fat * WT
-    v_liver <- fv_liver * WT
-    v_rapidly_perfused <- fv_rapidly_perfused * WT
-    v_slowly_perfused <- fv_slowly_perfused * WT
-    v_brain <- fv_brain * WT
+    v_fat <- fvol_fat * WT
+    v_liver <- fvol_liver * WT
+    v_rapidly_perfused <- fvol_rapidly_perfused * WT
+    v_slowly_perfused <- fvol_slowly_perfused * WT
+    v_brain <- fvol_brain * WT
 
     vmax <- vmax_per_kg * WT^e_wt_flow
 

@@ -27,6 +27,7 @@ Kim_2012_clevudine <- function() {
 
   paper_specific_compartments <- c("immune")
 
+  paper_specific_parameters <- c("f_cure", "lkprol_immune", "lkprol_infected")
   units <- list(
     time = "day",
     dosing = "no dosing (clevudine acts through the constant efficacies eps and eta from time zero)",

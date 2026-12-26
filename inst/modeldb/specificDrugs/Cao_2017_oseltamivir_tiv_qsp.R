@@ -38,6 +38,7 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
 
   dosing <- "depot"
 
+  paper_specific_parameters <- c("beta_v", "delta_v", "g_t", "omega_oc")
   units <- list(
     time = "day",
     dosing = "mg",

@@ -9,6 +9,9 @@ Markovetz_2014_mucociliaryClearance <- function() {
     sep = " "
   )
   vignette <- "Markovetz_2014_mucociliaryClearance"
+  paper_specific_parameters <- c(
+    "dep_central", "dep_peripheral", "dep_trachea", "ffca", "kdb", "klb", "klt"
+  )
   units <- list(time = "min", dosing = "normalised counts", concentration = "% of initial lung counts")
 
   # Genuinely paper-mechanistic lung-region compartments; declared so

@@ -55,6 +55,11 @@ Zekavat_2017_retinal_cholesterol_qsp <- function() {
     "drusen_height"
   )
 
+  paper_specific_parameters <- c(
+    "c_apoa1_brm", "c_ldl_cc", "c_retina_mac", "f_apob_dep", "f_ch_pl", "f_pl_rhod", "f_recycling",
+    "la_disc", "lf_apical_basal", "ln_discs_cmt", "lrho_ce", "lrho_ch", "lsigma_rhod",
+    "lsigma_ros", "scale_vmax_mac"
+  )
   units <- list(
     time = "day",
     dosing = "pg",

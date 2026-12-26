@@ -30,6 +30,7 @@ Brenner_2017_glucose_insulin_mouse_lean <- function() {
   )
   vignette <- "Brenner_2017_glucose_insulin"
 
+  paper_specific_parameters <- c("lipi")
   units <- list(
     time = "min",
     dosing = "mg",

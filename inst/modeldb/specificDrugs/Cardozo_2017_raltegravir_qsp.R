@@ -39,6 +39,9 @@ Cardozo_2017_raltegravir_qsp <- function() {
   # Eq. S.2 and Eq. S.13: i1_hat = p * I1, m1_hat = p1 * M1). `virus` is canonical.
   paper_specific_compartments <- c("i1_hat", "m1_hat")
 
+  paper_specific_parameters <- c(
+    "eff_insti", "eff_pi", "eff_rti", "f_short", "ldelta1", "lk_int_fast", "lk_int_slow"
+  )
   units <- list(
     time = "day",
     dosing = "n/a (no dosing events; constant antiretroviral efficacies from time 0, the start of treatment)",

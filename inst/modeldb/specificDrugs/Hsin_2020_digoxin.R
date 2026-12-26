@@ -101,7 +101,7 @@ Hsin_2020_digoxin <- function() {
 
   ini({
     # Structural PK parameters -- Hsin 2020 Table 3 (Final model, Model 4; NONMEM 7.4.2 FOCE+I).
-    lcl_nonren <- log(0.254);  label("Non-renal clearance CLNR at 70 kg (L/h)")                                 # Table 3 'CLNR' = 0.254 L/h (bootstrap median 0.251, 95% CI 0.0232 to 0.257)
+    lcl_nonrenal <- log(0.254);  label("Non-renal clearance CLNR at 70 kg (L/h)")                                 # Table 3 'CLNR' = 0.254 L/h (bootstrap median 0.251, 95% CI 0.0232 to 0.257)
     lcl_renal  <- log(8.08);   label("Renal clearance CLR at 70 kg (L/h)")                                      # Table 3 'CLR' = 8.08 L/h (bootstrap median 8.00, 95% CI 7.17 to 8.91)
     lvc        <- log(109);    label("Apparent central volume of distribution V2/F at 70 kg (L)")               # Table 3 'V2/F' = 109 L (bootstrap median 107, 95% CI 92.1 to 121)
     lq         <- log(61.1);   label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)")                # Table 3 'Q/F' = 61.1 L/h (bootstrap median 60.1, 95% CI 54.1 to 67.8)
@@ -170,7 +170,7 @@ Hsin_2020_digoxin <- function() {
       (SNP_ABCB1_RS1045642_T_COUNT == 2)
 
     # 2. Individual PK parameters (Table 3, Model 4).
-    cl_nonren <- exp(lcl_nonren) * wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal) * wt_cl
     cl_renal  <- exp(lcl_renal + etalcl_renal) * wt_cl
     vc        <- exp(lvc + etalvc) * wt_v
     q         <- exp(lq + etalq) * wt_cl
@@ -190,7 +190,7 @@ Hsin_2020_digoxin <- function() {
 
     # 3. Micro-constants.
     kel_r  <- cl_renal / vc
-    kel_nr <- cl_nonren / vc
+    kel_nr <- cl_nonrenal / vc
     k12    <- q / vc
     k21    <- q / vp
 

@@ -59,6 +59,13 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     "ICB"
   )
 
+  paper_specific_parameters <- c(
+    "aCI", "aDC", "aDR", "aDfDr", "aDrR", "aIC", "aIN", "aIR", "aVD", "aXD", "aXM", "aXR", "dICB",
+    "kCX", "kMC", "kMN", "kNX", "kRC", "kRN", "kXN", "kantiII", "kantiMM", "kantiRR", "lamA",
+    "lamAI", "lamAM", "lamAR", "lamICB", "lamV", "mC", "mD", "mR", "mu1", "mu2", "muC", "muD",
+    "muI", "muM", "muN", "muR", "pC", "pD", "pR", "rM", "rhoM", "rhoN", "rp1", "rp2", "sI", "sM",
+    "sN"
+  )
   units <- list(
     time = "day",
     dosing = paste(

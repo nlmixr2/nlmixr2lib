@@ -30,6 +30,7 @@ Bardol_2025_clonidine_midazolam_comfortb <- function() {
     sep = " "
   )
   vignette <- "Bardol_2025_clonidine_midazolam_sedation"
+  paper_specific_parameters <- c("pma_tm50", "pma_tm50_midazolam")
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
   # Dosing compartments: clonidine into central, midazolam into

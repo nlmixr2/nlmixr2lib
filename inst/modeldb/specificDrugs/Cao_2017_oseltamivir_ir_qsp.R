@@ -57,6 +57,11 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     "ab_long"
   )
 
+  paper_specific_parameters <- c(
+    "bcell_naive0", "beta_bn", "beta_cn", "beta_v", "cd8_naive0", "delta_e", "delta_f", "delta_l",
+    "delta_s", "delta_v", "g_t", "kappa_e", "kappa_l", "kappa_n", "kappa_s", "omega_oc", "phi_r",
+    "rho_r"
+  )
   units <- list(
     time = "day",
     dosing = "mg",

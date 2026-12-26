@@ -32,6 +32,7 @@ Jonsdottir_2025_diclofenac <- function() {
     sep = " "
   )
   vignette <- "Jonsdottir_2025_diclofenac"
+  paper_specific_parameters <- c("area_exp", "d_rs", "ld_sc", "lp1")
   units <- list(
     time = "h",
     dosing = "mg",

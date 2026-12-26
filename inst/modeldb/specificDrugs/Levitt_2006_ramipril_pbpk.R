@@ -38,6 +38,10 @@ Levitt_2006_ramipril_pbpk <- function() {
     sep = " "
   )
   vignette <- "Levitt_2006_ramipril"
+  paper_specific_parameters <- c(
+    "ACEplasma", "ARabs", "Aabs", "Aslow", "Clint_K", "Clint_L", "Clu", "FrL", "KC", "KN", "PsRtK",
+    "PsRtL", "RENAL", "Tabs", "aabs", "aceScale", "fwp", "kmC", "kmN"
+  )
   units <- list(
     time = "min",
     dosing = "nmol (IV ramiprilat/ramipril into blood; oral ramipril into the oral timing marker; 2.5 mg ramipril = 6010 nmol)",

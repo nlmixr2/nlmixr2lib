@@ -35,6 +35,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
+  paper_specific_parameters <- c("lbrr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external moxifloxacin plasma-concentration covariate)",

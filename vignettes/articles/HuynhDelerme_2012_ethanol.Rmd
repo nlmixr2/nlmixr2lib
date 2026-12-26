@@ -437,7 +437,7 @@ sim_zero <- solve_pbpk(ev_zero)
 # Flow and volume balance from ini()
 theta <- ui$theta
 fq_sum <- sum(theta[c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused", "fq_brain")])
-fv_sum <- sum(theta[c("fv_fat", "fv_liver", "fv_rapidly_perfused", "fv_slowly_perfused", "fv_brain")])
+fv_sum <- sum(theta[c("fvol_fat", "fvol_liver", "fvol_rapidly_perfused", "fvol_slowly_perfused", "fvol_brain")])
 
 tibble::tibble(
   Check = c(

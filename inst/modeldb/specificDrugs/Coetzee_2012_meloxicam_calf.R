@@ -30,6 +30,7 @@ Coetzee_2012_meloxicam_calf <- function() {
   # Table 1 reports volumes in mL/kg and clearances in mL/h/kg, so the dose is
   # carried per kg in ug/kg (0.5 mg/kg = 500 ug/kg). central/vc is then ug/mL,
   # the unit of the LC-MS/MS assay and of Figure 1.
+  paper_specific_parameters <- c("sp_int", "sp_slope")
   units <- list(time = "h", dosing = "ug/kg", concentration = "ug/mL")
 
   compartmentData <- list(

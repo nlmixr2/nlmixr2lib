@@ -25,6 +25,7 @@ Chen_2026_oncolyticVirotherapy_alleeGompertz <- function() {
   )
   vignette <- "Chen_2026_oncolytic_virotherapy_allee"
 
+  paper_specific_parameters <- c("K", "allee", "klysis", "kvclear")
   units <- list(
     time = "day",
     dosing = "none (no viral injections; initial densities are set with rxSolve(inits = ))",

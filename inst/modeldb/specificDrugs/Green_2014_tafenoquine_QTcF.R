@@ -25,6 +25,7 @@ Green_2014_tafenoquine_QTcF <- function() {
     sep = " "
   )
   vignette <- "Green_2014_tafenoquine_QTcF"
+  paper_specific_parameters <- c("acrophase_8h")
   units <- list(
     time = "h",
     dosing = "n/a (no dose events; drug exposure enters as covariate concentrations)",

@@ -33,6 +33,14 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     sep = " "
   )
   vignette <- "Wang_2020_daidzein_equol_rat"
+  paper_specific_parameters <- c(
+    "BW", "Ka", "Kb", "Kll", "KmLDAI4iG", "KmLDAI7G", "KmLEQUG1", "KmLEQUG2", "KmLIDHD", "KmLIEQU",
+    "KmLIODMA", "KmSIDAI4iG", "KmSIDAI7G", "Ksl", "PFDAI", "PFEQU", "PIDAI", "PLDAI", "PLEQU",
+    "PRDAI", "PREQU", "PSDAI", "PSEQU", "QC", "QFc", "QLc", "QRc", "QSIc", "QSc", "S9SI", "VBc",
+    "VFc", "VLS9", "VLc", "VMB", "VRc", "VSIc", "VSc", "VmaxLDAI4iGc", "VmaxLDAI7Gc",
+    "VmaxLEQUG1c", "VmaxLEQUG2c", "VmaxLIDHDc", "VmaxLIEQUc", "VmaxLIODMAc", "VmaxSIDAI4iGc",
+    "VmaxSIDAI7Gc"
+  )
   units <- list(
     time = "h",
     dosing = paste(

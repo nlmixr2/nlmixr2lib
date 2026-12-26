@@ -62,6 +62,12 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
     "IL6"
   )
 
+  paper_specific_parameters <- c(
+    "AMK", "Emax", "KAMR", "KBJ1", "KBJ2", "KBM", "KJ1", "KTM", "KTp", "PMK", "basalIL6",
+    "basalMB", "basalT", "dAMR", "dIL6", "dMK", "dPaging", "dPimmune", "dT", "dTB", "dTBM",
+    "fConsume", "gJ1", "gJ2", "gMK", "ic50MBil6", "ic50MBtpo", "ic50MKdiff", "ic50MKprolif",
+    "ic50TPOil6", "ic50TPOplt", "kMB", "kMK", "kPJ1", "kPJ2", "kT1", "kT2", "kTc", "kTcM", "wT"
+  )
   units <- list(
     time = "day",
     dosing = "none (drug enters as the CP_NGML forcing function, ng/mL)",

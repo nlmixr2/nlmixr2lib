@@ -27,6 +27,7 @@ Fung_2016_J591_zr89_mouse <- function() {
   # is a genuinely paper-mechanistic second complex state with no canonical role.
   paper_specific_compartments <- c("complex_internalized")
 
+  paper_specific_parameters <- c("agtot", "fvb", "kefflux")
   units <- list(
     time = "h",
     dosing = "n/a (no exogenous dosing event; tumor uptake is driven by the plasma forcing function CP_J591_M)",

@@ -33,6 +33,17 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
   )
   vignette <- "LopezPalau_2020_glucose_t2dm_qsp"
 
+  paper_specific_parameters <- c(
+    "f_kic", "f_lic", "f_pic", "g_pv_b", "i_pv_b", "m_hgp_g_a", "m_hgp_g_b", "m_hgp_g_c",
+    "m_hgp_g_d", "m_hgp_gam_a", "m_hgp_gam_b", "m_hgp_gam_c", "m_hgp_gam_d", "m_hgp_i_a",
+    "m_hgp_i_b", "m_hgp_i_c", "m_hgp_i_d", "m_hgu_g_a", "m_hgu_g_b", "m_hgu_g_c", "m_hgu_g_d",
+    "m_hgu_i_b", "m_hgu_i_c", "m_pgr_g_a", "m_pgr_g_b", "m_pgr_g_c", "m_pgr_g_d", "m_pgr_i_a",
+    "m_pgr_i_b", "m_pgr_i_c", "m_pgr_i_d", "m_pgu_i_a", "m_pgu_i_b", "m_pgu_i_c", "m_pgu_i_d",
+    "ogc0", "om_gut_gain", "om_p_eff", "om_s_eff", "pir_alpha", "pir_beta", "pir_beta1",
+    "pir_beta2", "pir_beta3", "pir_c1", "pir_c2", "pir_gamma", "pir_k", "pir_m1", "pir_m2",
+    "pir_q0", "r_bgu", "r_ggu", "r_hgp_b", "r_hgu_b", "r_mgamc", "r_momc", "r_pgu_b", "r_rbcu",
+    "t_a", "t_b_g", "t_ge", "t_ogc_dur", "t_ogc_start", "t_om", "t_p_g", "t_p_i"
+  )
   units <- list(
     time = "min",
     dosing = "mg",

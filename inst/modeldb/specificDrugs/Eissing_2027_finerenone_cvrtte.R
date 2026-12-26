@@ -31,6 +31,7 @@ Eissing_2027_finerenone_cvrtte <- function() {
     sep = " "
   )
   vignette <- "Eissing_2027_finerenone"
+  paper_specific_parameters <- c("gam_haz", "gam_haz_hf270", "lhaz_postev")
   units <- list(
     time = "day",
     dosing = "(oral finerenone average daily dose, mg)",

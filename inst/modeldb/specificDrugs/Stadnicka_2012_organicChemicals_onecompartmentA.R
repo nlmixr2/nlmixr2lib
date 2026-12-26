@@ -32,6 +32,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
   # Time in days: kin, kout and kG are all per-day. The exposure is a constant
   # waterborne concentration (no discrete dose), so there is no dosing
   # compartment; central(0) = 0 (clean fish at the start of exposure).
+  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow")
   units <- list(
     time = "day",
     dosing = "none (constant waterborne exposure via the Cw input)",

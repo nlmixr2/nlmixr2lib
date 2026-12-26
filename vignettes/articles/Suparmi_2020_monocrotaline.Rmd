@@ -216,11 +216,11 @@ efficiencies reproduce Table 2 of Suparmi et al. (2020) (`kcat = 1.9` and
 
 ```{r metabolic-scaling-check}
 th <- mod_ui$theta
-liver_wt_g <- th[["fv_liver"]] * wt_ref * 1000
-si_wt_g    <- th[["fv_intestine"]] * wt_ref * 1000
+liver_wt_g <- th[["fvol_liver"]] * wt_ref * 1000
+si_wt_g    <- th[["fvol_intestine"]] * wt_ref * 1000
 
 # Scaled Vmax (nmol/min/g tissue) and kcat (mL/min/tissue)
-vmax_liv_g <- th[["vmax_liver_c"]] * th[["mpl"]]
+vmax_liv_g <- th[["vmax_liver_c"]] * th[["mppgl"]]
 vmax_si_g  <- th[["vmax_intestine_c"]] * th[["mpsi"]]
 kcat_liv_tissue <- (vmax_liv_g / th[["km_liver"]]) * liver_wt_g
 kcat_si_tissue  <- (vmax_si_g / th[["km_intestine"]]) * si_wt_g
@@ -337,10 +337,10 @@ concentration (`Cliver = AL / VL`) and liver venous blood concentration
 
 ```{r figure-5, fig.width = 6.5, fig.height = 4.2}
 sens_params <- c(
-  "qc_per_kg", "fv_fat", "fv_liver", "fv_intestine", "fv_blood",
+  "qc_per_kg", "fvol_fat", "fvol_liver", "fvol_intestine", "fvol_blood",
   "fq_fat", "lkp_liver", "lkp_fat", "lkp_rapidly_perfused",
   "lkp_slowly_perfused", "lkp_intestine", "lka",
-  "mpl", "vmax_liver_c", "km_liver",
+  "mppgl", "vmax_liver_c", "km_liver",
   "mpsi", "vmax_intestine_c", "km_intestine"
 )
 
@@ -350,11 +350,11 @@ log_scaled <- c(
 )
 
 label_map <- c(
-  fv_liver            = "VLc",
+  fvol_liver            = "VLc",
   lkp_liver           = "PL",
   lkp_slowly_perfused = "PS",
   lka                 = "Ka",
-  mpl                 = "MPL",
+  mppgl                 = "MPL",
   vmax_liver_c        = "VmaxL",
   km_liver            = "KmL"
 )
@@ -403,7 +403,7 @@ fig5_df <- sens_df |>
   )
 
 si_max <- sens_df |>
-  dplyr::filter(param %in% c("fv_intestine", "lkp_intestine", "mpsi", "vmax_intestine_c", "km_intestine")) |>
+  dplyr::filter(param %in% c("fvol_intestine", "lkp_intestine", "mpsi", "vmax_intestine_c", "km_intestine")) |>
   dplyr::summarise(max_abs = max(abs(SC_Cliver))) |>
   dplyr::pull(max_abs)
 

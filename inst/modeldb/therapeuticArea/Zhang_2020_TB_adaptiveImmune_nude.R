@@ -22,6 +22,7 @@ Zhang_2020_TB_adaptiveImmune_nude <- function() {
     "doi:10.1128/AAC.01727-19."
   )
   vignette <- "Zhang_2020_TB_adaptiveImmune"
+  paper_specific_parameters <- c("b50", "binoc")
   units <- list(
     time = "day",
     dosing = "n/a (the aerosol inoculum is set as the bact initial condition, not a dose)",

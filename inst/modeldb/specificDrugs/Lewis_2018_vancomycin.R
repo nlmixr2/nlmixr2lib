@@ -158,11 +158,11 @@ Lewis_2018_vancomycin <- function() {
     # log-normal assumption. The typical (median) value is therefore
     # mean / sqrt(1 + CV^2) and the log-scale variance is log(1 + CV^2).
     lvc <- log(0.5471529); label("Median volume of distribution per kg of body weight (L/kg)") # Table 1 'Volume of distribution (L/kg)' 0.6 +/- 0.27 (0.27-1.4); median = 0.6 / sqrt(1 + 0.45^2)
-    lcl_nonren <- log(14.48337); label("Median non-renal clearance (mL/min)") # Table 1 'Non-renal clearance (mL/min)' 17.9 +/- 13 (0-61); median = 17.9 / sqrt(1 + 0.7263^2)
+    lcl_nonrenal <- log(14.48337); label("Median non-renal clearance (mL/min)") # Table 1 'Non-renal clearance (mL/min)' 17.9 +/- 13 (0-61); median = 17.9 / sqrt(1 + 0.7263^2)
     lsc_crrt <- log(0.7354355); label("Median sieving (hemofiltration) or saturation (hemodialysis) coefficient (unitless)") # Table 1 'Saturation/sieving coefficient' 0.75 +/- 0.15 (0-1); median = 0.75 / sqrt(1 + 0.2^2)
 
     etalvc ~ 0.1844027 # Table 1 Vd 0.6 +/- 0.27 L/kg, CV 45%; log(1 + 0.45^2)
-    etalcl_nonren ~ 0.4235992 # Table 1 CLNR 17.9 +/- 13 mL/min, CV 72.6%; log(1 + 0.7263^2)
+    etalcl_nonrenal ~ 0.4235992 # Table 1 CLNR 17.9 +/- 13 mL/min, CV 72.6%; log(1 + 0.7263^2)
     etalsc_crrt ~ 0.03922071 # Table 1 SC/SA 0.75 +/- 0.15, CV 20%; log(1 + 0.2^2)
 
     # The simulated 'virtual assay' was taken to be exact (Methods, Part 2), so
@@ -187,11 +187,11 @@ Lewis_2018_vancomycin <- function() {
     sc_crrt <- exp(lsc_crrt + etalsc_crrt)
     cl_crrt <- sc_crrt * (q_uf * f_predilution + q_dialysate)
 
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # Total clearance in L/h, the PIRRT arm gated by the session indicator
     # (Methods equations 4-6: Kel_on vs Kel_off).
-    cl <- (cl_nonren + RRT_CRRT_ACTIVE * cl_crrt) * 60 / 1000
+    cl <- (cl_nonrenal + RRT_CRRT_ACTIVE * cl_crrt) * 60 / 1000
     vc <- exp(lvc + etalvc) * WT
 
     kel <- cl / vc

@@ -26,6 +26,7 @@ Lues_2015_varoglutamstat_csf_projection <- function() {
     sep = " "
   )
   vignette <- "Lues_2015_varoglutamstat"
+  paper_specific_parameters <- c("f_csf_max", "f_csf_min")
   units <- list(
     time = "h (only the 12-h twice-daily dosing interval enters, as a constant)",
     dosing = "n/a (no dose events; exposure enters as the AUC_VAROGLUTAMSTAT covariate column)",

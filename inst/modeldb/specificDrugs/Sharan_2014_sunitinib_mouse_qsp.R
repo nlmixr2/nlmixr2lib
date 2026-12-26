@@ -22,6 +22,11 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     "svegfr2_host"
   )
 
+  paper_specific_parameters <- c(
+    "lalpha50", "lbeta50", "lemaxVegf", "lgamma50", "lkdVegf", "lkoutPlgf", "lkoutSvegfr2",
+    "lkoutVegf", "ln3", "lplgf0", "lplgfTmTlast", "lsvegfr20", "lsvegfr2TmTlast", "lvegf0",
+    "lvegfTmTlast", "lvf", "lw1", "lwTlast", "lwt0", "tumorOn"
+  )
   units <- list(
     time = "day",
     dosing = "mg/kg",

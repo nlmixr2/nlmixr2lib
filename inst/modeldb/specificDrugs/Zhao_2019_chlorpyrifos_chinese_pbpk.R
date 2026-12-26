@@ -57,6 +57,9 @@ Zhao_2019_chlorpyrifos_chinese_pbpk <- function() {
     "dap_urine"
   )
 
+  paper_specific_parameters <- c(
+    "ke_dap", "ke_tcpy", "pf_cpf", "pf_cpo", "pl_cpf", "pl_cpo", "pr_cpf", "pr_cpo", "vmax4c"
+  )
   units <- list(
     time = "h",
     dosing = "umol",
@@ -154,15 +157,15 @@ Zhao_2019_chlorpyrifos_chinese_pbpk <- function() {
     label("Cardiac output (L/h)") # Table 1, Cardiac output, Chinese = 327 l/h
 
     # ---- tissue volumes, fraction of body weight (Table 1) --------------
-    fv_liver <- fixed(0.023)
+    fvol_liver <- fixed(0.023)
     label("Liver volume, fraction of body weight (fraction)") # Table 1, Liver, Chinese = 2.3%
-    fv_fat <- fixed(0.184)
+    fvol_fat <- fixed(0.184)
     label("Fat volume, fraction of body weight (fraction)") # Table 1, Fat, Chinese = 18.4%
-    fv_rich <- fixed(0.069)
+    fvol_rich <- fixed(0.069)
     label("Richly perfused volume, fraction of body weight (fraction)") # Table 1, Rapidly perfused, Chinese = 6.9%
-    fv_slow <- fixed(0.573)
+    fvol_slow <- fixed(0.573)
     label("Slowly perfused volume, fraction of body weight (fraction)") # Table 1, Slowly perfused, Chinese = 57.3%
-    fv_blood <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume, fraction of body weight (fraction)") # Table 1, Blood, Chinese = 7.9%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 1) -------
@@ -237,11 +240,11 @@ Zhao_2019_chlorpyrifos_chinese_pbpk <- function() {
     # -------------------------------------------------------------------
     # Scaled tissue volumes (L) and blood flows (L/h); density 1 kg/L.
     # -------------------------------------------------------------------
-    vl <- fv_liver * bw
-    vf <- fv_fat * bw
-    vr <- fv_rich * bw
-    vs <- fv_slow * bw
-    vb <- fv_blood * bw
+    vl <- fvol_liver * bw
+    vf <- fvol_fat * bw
+    vr <- fvol_rich * bw
+    vs <- fvol_slow * bw
+    vb <- fvol_blood * bw
 
     ql <- fq_liver * qc
     qf <- fq_fat * qc

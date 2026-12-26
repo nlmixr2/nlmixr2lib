@@ -2,6 +2,7 @@ Hopkins_2016_dasotraline <- function() {
   description <- "One-compartment population PK model for oral dasotraline in healthy adults and adults with ADHD (sequential zero-order then first-order absorption; parallel Michaelis-Menten and time-dependent linear elimination; weight on CL/F and V/F), with the sequentially fitted exposure-response models for plasma DHPG (power function of time-matched concentration) and the ADHD RS-IV total score (sigmoid Emax time course whose Emax is linear in average concentration)."
   reference <- "Hopkins SC, Sunkaraneni S, Skende E, Hing J, Passarell JA, Loebel A, Koblan KS. Pharmacokinetics and Exposure-Response Relationships of Dasotraline in the Treatment of Attention-Deficit/Hyperactivity Disorder in Adults. Clin Drug Investig. 2016;36(2):137-146. doi:10.1007/s40261-015-0358-7"
   vignette <- "Hopkins_2016_dasotraline"
+  paper_specific_parameters <- c("pow_dhpg")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(

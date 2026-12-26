@@ -267,9 +267,9 @@ fig5_params <- c("bw", "VLc", "VRc", "VSc", "PL", "PR", "PS", "ka", "CLint_invit
 
 sc_bix <- c(
   bw = sc_one(c0_bix, calc_cmax_bixin(wt = 70 * 1.05)),
-  VLc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_liver = 0.026 * 1.05))),
-  VRc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_rapidly_perfused = 0.05 * 1.05))),
-  VSc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_slowly_perfused = 0.596 * 1.05))),
+  VLc = sc_one(c0_bix, calc_cmax_bixin(params = list(fvol_liver = 0.026 * 1.05))),
+  VRc = sc_one(c0_bix, calc_cmax_bixin(params = list(fvol_rapidly_perfused = 0.05 * 1.05))),
+  VSc = sc_one(c0_bix, calc_cmax_bixin(params = list(fvol_slowly_perfused = 0.596 * 1.05))),
   PL = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_liver = log(9 * 1.05)))),
   PR = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_rapidly_perfused = log(9 * 1.05)))),
   PS = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_slowly_perfused = log(5.5 * 1.05)))),
@@ -280,9 +280,9 @@ sc_bix <- c(
 
 sc_cro <- c(
   bw = sc_one(c0_cro, calc_cmax_crocetin(wt = 70 * 1.05)),
-  VLc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_liver = 0.026 * 1.05))),
-  VRc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_rapidly_perfused = 0.05 * 1.05))),
-  VSc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_slowly_perfused = 0.596 * 1.05))),
+  VLc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fvol_liver = 0.026 * 1.05))),
+  VRc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fvol_rapidly_perfused = 0.05 * 1.05))),
+  VSc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fvol_slowly_perfused = 0.596 * 1.05))),
   PL = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_liver = log(10 * 1.05)))),
   PR = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_rapidly_perfused = log(10 * 1.05)))),
   PS = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_slowly_perfused = log(6.1 * 1.05)))),

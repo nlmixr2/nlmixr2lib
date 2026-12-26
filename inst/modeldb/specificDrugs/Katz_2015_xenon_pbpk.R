@@ -33,6 +33,10 @@ Katz_2015_xenon_pbpk <- function() {
     sep = " "
   )
   vignette <- "Katz_2015_inert_gas_pbpk"
+  paper_specific_parameters <- c(
+    "av", "co", "pct_dose", "ptotal", "rgas", "t_exp", "temp", "vf_brain", "vf_fat_poor",
+    "vf_fat_rich", "vf_liver", "vf_muscle", "vf_poor_perf", "vf_rich_perf"
+  )
   units <- list(
     time = "min",
     dosing = paste(

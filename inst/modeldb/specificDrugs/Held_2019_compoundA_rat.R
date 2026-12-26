@@ -33,6 +33,7 @@ Held_2019_compoundA_rat <- function() {
     "tnfa",
     "tnfa_periph"
   )
+  paper_specific_parameters <- c("lklps")
   units <- list(
     time = "h",
     dosing = "umol/kg (test-compound A into depot); ug/kg (LPS into lps)",

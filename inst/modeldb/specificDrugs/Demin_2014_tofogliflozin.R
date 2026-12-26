@@ -22,6 +22,7 @@ Demin_2014_tofogliflozin <- function() {
     sep = " "
   )
   vignette <- "Demin_2014_sglt2_inhibitors"
+  paper_specific_parameters <- c("kreab", "ksec", "lagabs")
   units <- list(
     time = "h",
     dosing = "mg",

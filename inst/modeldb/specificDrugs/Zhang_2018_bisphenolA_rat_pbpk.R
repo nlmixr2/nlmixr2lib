@@ -33,6 +33,7 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
     sep = " "
   )
   vignette <- "Zhang_2018_estradiol_bisphenolA_rat_pbpk"
+  paper_specific_parameters <- c("s9p", "sa_int_sub")
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
   dosing <- c("transit1", "a_blood")
 
@@ -118,11 +119,11 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
 
   ini({
     # Physiological tissue volume fractions -- Brown et al. (1997); Supp 1 Table 1; Supp 2.2
-    fv_fat           <- fixed(0.07)   ; label("Fat tissue volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VFc = 0.07
-    fv_liver         <- fixed(0.034)  ; label("Liver tissue volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VLc = 0.034
-    fv_blood         <- fixed(0.074)  ; label("Blood volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VBc = 0.074
-    fv_rapidly_total <- fixed(0.09)   ; label("Combined liver plus rapidly perfused volume fraction (fraction)") # Supp 2.2, VRc = 0.09 - VLc (0.056 in Supp 1 Table 1)
-    fv_slowly_total  <- fixed(0.746)  ; label("Combined fat plus slowly perfused volume fraction (fraction)") # Supp 2.2, VSc = 0.746 - VFc (0.676; Supp 1 Table 1 prints 67.6)
+    fvol_fat           <- fixed(0.07)   ; label("Fat tissue volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VFc = 0.07
+    fvol_liver         <- fixed(0.034)  ; label("Liver tissue volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VLc = 0.034
+    fvol_blood         <- fixed(0.074)  ; label("Blood volume fraction of body weight (fraction)") # Supp 1 Table 1; Supp 2.2, VBc = 0.074
+    fvol_rapidly_total <- fixed(0.09)   ; label("Combined liver plus rapidly perfused volume fraction (fraction)") # Supp 2.2, VRc = 0.09 - VLc (0.056 in Supp 1 Table 1)
+    fvol_slowly_total  <- fixed(0.746)  ; label("Combined fat plus slowly perfused volume fraction (fraction)") # Supp 2.2, VSc = 0.746 - VFc (0.676; Supp 1 Table 1 prints 67.6)
 
     # Cardiac output and regional blood flow fractions -- Brown et al. (1997); Supp 1 Table 1; Supp 2.2
     qc_coef          <- fixed(15)     ; label("Cardiac output allometric coefficient (L/h/kg^0.74)") # Supp 1 Table 1; Supp 2.2, QC = 15*BW^0.74
@@ -139,7 +140,7 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
     v_int_sub  <- fixed(0.0012)  ; label("Volume of each intestinal lumen sub-compartment (L)") # Supp 2.2, Vin = 0.0012 L
     sa_int_sub <- fixed(0.134)   ; label("Surface area of each intestinal lumen sub-compartment (dm^2)") # Supp 2.2, SAin = 0.134 dm^2
     lktr       <- fixed(log(4.17))   ; label("Intestinal inter-compartmental transit rate constant (1/h)") # Supp 2.2, kin = 4.17 /h
-    lkfec      <- fixed(log(0.0198)) ; label("Colon-to-faeces excretion rate constant (1/h)") # Supp 2.2, kfe = 0.0198 /h
+    lkfeces      <- fixed(log(0.0198)) ; label("Colon-to-faeces excretion rate constant (1/h)") # Supp 2.2, kfe = 0.0198 /h
 
     # Tissue:blood partition coefficients -- DeJongh et al. (1997) QPPR; Supp 1 Table 2; Supp 2.2
     lkp_fat              <- fixed(log(91.7956))  ; label("Fat-to-blood partition coefficient (unitless)") # Supp 2.2, PF = 91.7956 (Supp 1 Table 2 rounds to 92)
@@ -158,11 +159,11 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
 
   model({
     # 1. Tissue volumes (L, assuming tissue density 1 kg/L per Supplement 2.2)
-    fv_rapidly_perfused <- fv_rapidly_total - fv_liver
-    fv_slowly_perfused  <- fv_slowly_total - fv_fat
-    v_fat               <- fv_fat * WT
-    v_liver             <- fv_liver * WT
-    v_blood             <- fv_blood * WT
+    fv_rapidly_perfused <- fvol_rapidly_total - fvol_liver
+    fv_slowly_perfused  <- fvol_slowly_total - fvol_fat
+    v_fat               <- fvol_fat * WT
+    v_liver             <- fvol_liver * WT
+    v_blood             <- fvol_blood * WT
     v_rapidly_perfused  <- fv_rapidly_perfused * WT
     v_slowly_perfused   <- fv_slowly_perfused * WT
 
@@ -181,7 +182,7 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
     papp_invivo <- 10^(papp_slope * log10(papp_caco2) + papp_int) * 3600 / 10
     kab_int     <- papp_invivo * sa_int_sub
     ktr         <- exp(lktr)
-    kfec        <- exp(lkfec)
+    kfeces        <- exp(lkfeces)
 
     # 4. Partition coefficients and sex-specific hepatic intrinsic clearance (L/h)
     kp_fat              <- exp(lkp_fat)
@@ -219,8 +220,8 @@ Zhang_2018_bisphenolA_rat_pbpk <- function() {
     d/dt(transit5) <- ktr * transit4 - ktr * transit5 - kab_int * c_int5
     d/dt(transit6) <- ktr * transit5 - ktr * transit6 - kab_int * c_int6
     d/dt(transit7) <- ktr * transit6 - ktr * transit7 - kab_int * c_int7
-    d/dt(colon)    <- ktr * transit7 - kfec * colon
-    d/dt(a_feces)  <- kfec * colon
+    d/dt(colon)    <- ktr * transit7 - kfeces * colon
+    d/dt(a_feces)  <- kfeces * colon
 
     d/dt(a_liver) <- q_liver * (c_blood - cv_liver) +
       kab_int * (c_int2 + c_int3 + c_int4 + c_int5 + c_int6 + c_int7) - r_metab

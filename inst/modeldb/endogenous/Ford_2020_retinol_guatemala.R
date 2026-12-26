@@ -51,6 +51,11 @@ Ford_2020_retinol_guatemala <- function() {
   # The oral tracer dose enters the first absorption-delay sub-element.
   dosing <- "absorb1"
 
+  paper_specific_parameters <- c(
+    "fabs", "lk_absorb", "lk_hepato_plasma", "lk_plasma_loss", "lk_plasma_store_large",
+    "lk_plasma_store_small", "lk_store_large_loss", "lk_store_large_plasma",
+    "lk_store_small_plasma"
+  )
   units <- list(
     time = "day",
     dosing = "fraction of oral dose (the [13C10]retinyl acetate tracer dose is set to 1 so every state is a fraction of dose)",

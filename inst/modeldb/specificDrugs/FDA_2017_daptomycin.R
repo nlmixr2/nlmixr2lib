@@ -26,6 +26,7 @@ FDA_2017_daptomycin <- function() {
     sep = " "
   )
   vignette <- "FDA_2017_daptomycin"
+  paper_specific_parameters <- c("tm50_cl", "tm50_vc")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(

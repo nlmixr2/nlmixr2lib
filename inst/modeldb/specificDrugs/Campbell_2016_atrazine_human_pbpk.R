@@ -347,6 +347,13 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "clr_dactc", "clr_deac", "clr_diac", "kalbc", "kaor2_atrac", "kaor2_dactc", "kaor2_deac",
+    "kaor2_diac", "kdaalbc", "kelim_atrac", "kelim_dactc", "kelim_deac", "kelim_diac", "kor1_or2c",
+    "qadc", "qbrc", "qfc", "qhtlc", "qlc", "qmac", "qpitc", "qroc", "qrpc", "qspc", "vadc", "vblc",
+    "vbrc", "vfc", "vhtlc", "vlc", "vmac", "vmaxc_atra_dea", "vmaxc_atra_dia", "vmaxc_dea",
+    "vmaxc_dia", "vpitc", "vroc", "vrpc", "vspc"
+  )
   units <- list(
     time = "h",
     dosing = "umol",

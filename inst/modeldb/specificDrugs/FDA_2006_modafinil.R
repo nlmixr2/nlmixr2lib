@@ -28,6 +28,7 @@ FDA_2006_modafinil <- function() {
     sep = " "
   )
   vignette <- "FDA_2006_modafinil"
+  paper_specific_parameters <- c("llag")
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   covariateData <- list(

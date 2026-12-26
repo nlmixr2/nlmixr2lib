@@ -35,6 +35,7 @@ Hansen_2017_LY3015014_cyno <- function() {
   # and converted to nmol of antibody binding sites per kg (2 binding sites
   # per 150 kDa IgG). Antibody and PCSK9 concentrations are molar (nM);
   # LDL-C is in mg/dL.
+  paper_specific_parameters <- c("f_clc", "kcl", "lkfl", "ratio_kn218", "ratio_knf")
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
 
   compartmentData <- list(

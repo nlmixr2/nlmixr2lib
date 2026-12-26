@@ -31,6 +31,18 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     "specific parameters from Table 3 (Children)."
   )
   vignette <- "Yang_2014_methylphenidate_pbpk"
+  paper_specific_parameters <- c(
+    "a_brain_f", "a_brain_m", "a_gonad_f", "a_gonad_m", "a_heart_f", "a_heart_m", "a_liver_f",
+    "a_liver_m", "a_qbrain_f", "a_qbrain_m", "a_qc_f", "a_qc_m", "a_vplasma_f", "a_vplasma_m",
+    "b_brain_f", "b_brain_m", "b_gonad_f", "b_gonad_m", "b_heart_f", "b_heart_m", "b_liver_f",
+    "b_liver_m", "b_qbrain_f", "b_qbrain_m", "b_qc_f", "b_qc_m", "b_vplasma_f", "b_vplasma_m",
+    "c_brain_f", "c_brain_m", "c_gonad_f", "c_gonad_m", "c_heart_f", "c_heart_m", "c_liver_f",
+    "c_liver_m", "c_qbrain_f", "c_qbrain_m", "c_qc_f", "c_qc_m", "d_brain_f", "d_brain_m",
+    "d_gonad_m", "d_heart_f", "d_heart_m", "d_liver_f", "d_liver_m", "ge_dc", "ge_lc", "k3_dc",
+    "k3_lc", "qliver_age13_15", "qliver_age4_8", "qliver_age9_12", "vfat_age10", "vfat_age14",
+    "vfat_age6", "y0_gonad_f", "y0_gonad_m", "y0_heart_f", "y0_heart_m", "y0_liver_f",
+    "y0_liver_m", "y0_qbrain_f", "y0_qbrain_m", "y0_qc_f", "y0_qc_m"
+  )
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
   # Calibrated for oral dosing into stomach_d and stomach_l (free-base ug,
@@ -227,9 +239,9 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     b_gonad_f <- fixed(0.0412); label("Pediatric female gonads volume age^2 coefficient (mL/year^2)") # Text S3 b_Gonads_F = 0.0412
     c_gonad_f <- fixed(0.0044); label("Pediatric female gonads volume age^3 coefficient (mL/year^3)") # Text S3 c_Gonads_F = 0.0044
 
-    fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S3 VS = 0.60*BW - VFat - Vheart
-    fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S3 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
-    fv_body <- fixed(0.572); label("Ritalinic acid volume of distribution; pediatric body water (L/kg)") # Table 3 VbodyC = 0.572 L/kg (Children)
+    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S3 VS = 0.60*BW - VFat - Vheart
+    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S3 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
+    fvol_body <- fixed(0.572); label("Ritalinic acid volume of distribution; pediatric body water (L/kg)") # Table 3 VbodyC = 0.572 L/kg (Children)
 
     # ---- Partition coefficients (Table 1; Text S2) ----
     p_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
@@ -335,9 +347,9 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     qslow <- fq_slow_tot * qc - qfat - qheart
     qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
 
-    vslow <- fv_slow_tot * WT - vfat - vheart
-    vrich <- fv_rich_tot * WT - vliver - vplasma - vgonad - vbrain
-    vbody <- fv_body * WT
+    vslow <- fvol_slow_tot * WT - vfat - vheart
+    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain
+    vbody <- fvol_body * WT
 
     # ---- Scaled kinetic parameters (Text S2 DERIVATIVE block) ----
     ge_d <- ge_dc / bw025

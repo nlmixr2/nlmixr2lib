@@ -61,6 +61,11 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     "auc_metab_ic"
   )
 
+  paper_specific_parameters <- c(
+    "auc10_pr104a", "kinstab_pr104a", "kinstab_pr104h", "kinstab_pr104m", "kmemin_pr104a",
+    "kmemin_pr104h", "kmemin_pr104m", "kmemout_pr104a", "kmemout_pr104h", "kmemout_pr104m",
+    "kmetamax", "kmetamin", "kmeth", "kmetm"
+  )
   units <- list(
     time = "h",
     dosing = paste(

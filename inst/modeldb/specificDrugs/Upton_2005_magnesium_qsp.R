@@ -14,6 +14,11 @@ Upton_2005_magnesium_qsp <- function() {
     "va"
   )
 
+  paper_specific_parameters <- c(
+    "CL", "CNT", "CPLratio", "HRgain", "MAPset", "PS", "S1", "S2", "Vblood", "Vbody", "Vdeep",
+    "Vlung", "carte", "cplv_hi", "cplv_lo", "cplv_thr", "svr_base", "svr_int", "svr_slope",
+    "svr_thr", "tdose"
+  )
   units <- list(
     time = "min",
     dosing = "mmol",

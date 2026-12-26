@@ -135,6 +135,11 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     "dummy"
   )
 
+  paper_specific_parameters <- c(
+    "Gag0", "GagPol0", "Ika", "Ikd", "KM1", "KM10", "KM11", "KM12", "KM13", "KM2", "KM3", "KM4",
+    "KM5", "KM6", "KM7", "KM8", "KM9", "RTka", "RTkd", "dimIka", "inhib_auto0", "inhib_automono0",
+    "inhib_mono0", "k11", "k7", "k9", "ka1", "ka2", "ka3", "ko", "onIka", "ondimIka"
+  )
   units <- list(
     time = "s",
     dosing = "none (no drug is administered; the virion starts pre-loaded with Gag and Gag-Pol, and darunavir enters as an initial concentration dar0)",

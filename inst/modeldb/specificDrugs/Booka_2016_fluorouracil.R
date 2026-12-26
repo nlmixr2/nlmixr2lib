@@ -62,7 +62,7 @@ Booka_2016_fluorouracil <- function() {
     # Supplementary Table S1 gives CL/F (L/h/m^2) = THETA(1) + THETA(2) x CLcr;
     # Table 2 and Eq. 1 multiply it by BSA to give CL/F in L/h.
     lka <- log(0.551); label("First-order absorption rate constant Ka (1/h)") # Table 2 / Table S1: Ka 0.551 1/h (SE 0.0499)
-    lcl_nonren <- log(21.9); label("CLcr-independent (intercept) arm of CL/F per m^2 BSA (L/h/m^2)") # Table S1: THETA(1) 21.9 (SE 3.28); Table 2 / Eq. 1 intercept 21.9
+    lcl_nonrenal <- log(21.9); label("CLcr-independent (intercept) arm of CL/F per m^2 BSA (L/h/m^2)") # Table S1: THETA(1) 21.9 (SE 3.28); Table 2 / Eq. 1 intercept 21.9
     e_crcl_cl_renal <- 0.375; label("Slope of CL/F per m^2 BSA on Cockcroft-Gault CLcr (L/h/m^2/(mL/min))") # Table S1: THETA(2) 0.375 (SE 0.0775); Table 2 / Eq. 1 slope 0.375
     lvc <- log(362); label("Apparent volume of distribution V/F per m^2 BSA (L/m^2)") # Table 2 / Table S1: V/F 362 x BSA L (SE 45.5)
 
@@ -80,7 +80,7 @@ Booka_2016_fluorouracil <- function() {
   model({
     # 1. Individual parameters (apparent, per mg of tegafur dosed)
     ka <- exp(lka + etalka)
-    cl <- (exp(lcl_nonren) + e_crcl_cl_renal * CRCL) * BSA * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + e_crcl_cl_renal * CRCL) * BSA * exp(etalcl)
     vc <- exp(lvc + etalvc) * BSA
 
     # 2. Micro-constant

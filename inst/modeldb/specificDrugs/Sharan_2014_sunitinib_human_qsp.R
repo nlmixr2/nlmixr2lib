@@ -18,6 +18,11 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     "vegf_host"
   )
 
+  paper_specific_parameters <- c(
+    "fuMet", "fuSun", "lalpha50", "lclMet", "lclSun", "lemaxVegf", "lkaMet", "lkaSun", "lkdVegf",
+    "lkoutVegf", "lqMet", "lqSun", "lvcMet", "lvcSun", "lvegfHostBl", "lvegfTotalBl", "lvpMet",
+    "lvpSun", "lwtBl"
+  )
   units <- list(
     time = "day",
     dosing = "mg",

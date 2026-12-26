@@ -39,6 +39,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
   # formation (SI1 AMAFQ1 and AMAFBO); all other 16 states are canonical.
   paper_specific_compartments <- c("a_afq1", "a_afbo")
 
+  paper_specific_parameters <- c("fub_blood", "s50_afbo", "s50_afq1")
   units <- list(
     time = "h",
     dosing = "umol",
@@ -128,12 +129,12 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     # code value 0.005 is retained verbatim because it reproduces Figure 3B
     # and Table S7 reverse-dosimetry doses (see vignette Errata).
     # =====================================================================
-    fv_liver            <- fixed(0.026)   ; label("Liver volume, fraction of body weight (fraction)")                 # Table S1 (2.6%) / SI1 'VLc = 0.026'
-    fv_fat              <- fixed(0.214)   ; label("Fat volume, fraction of body weight (fraction)")                   # Table S1 (21.4%) / SI1 'VFc = 0.214'
-    fv_kidney           <- fixed(0.004)   ; label("Kidney volume, fraction of body weight (fraction)")                # Table S1 (0.4%) / SI1 'VKc = 0.004'
-    fv_rapidly_perfused <- fixed(0.005)   ; label("Rapidly perfused tissue volume, fraction of body weight; SI1 code (fraction)") # SI1 'VRc = 0.005' (Table S1 prints 5.0%; see vignette Errata)
-    fv_slowly_perfused  <- fixed(0.627)   ; label("Slowly perfused tissue volume, fraction of body weight (fraction)")  # Table S1 (62.7%) / SI1 'VSc = 0.627'
-    fv_blood            <- fixed(0.079)   ; label("Blood volume, fraction of body weight (fraction)")                 # Table S1 (7.9%) / SI1 'VBc = 0.079'
+    fvol_liver            <- fixed(0.026)   ; label("Liver volume, fraction of body weight (fraction)")                 # Table S1 (2.6%) / SI1 'VLc = 0.026'
+    fvol_fat              <- fixed(0.214)   ; label("Fat volume, fraction of body weight (fraction)")                   # Table S1 (21.4%) / SI1 'VFc = 0.214'
+    fvol_kidney           <- fixed(0.004)   ; label("Kidney volume, fraction of body weight (fraction)")                # Table S1 (0.4%) / SI1 'VKc = 0.004'
+    fvol_rapidly_perfused <- fixed(0.005)   ; label("Rapidly perfused tissue volume, fraction of body weight; SI1 code (fraction)") # SI1 'VRc = 0.005' (Table S1 prints 5.0%; see vignette Errata)
+    fvol_slowly_perfused  <- fixed(0.627)   ; label("Slowly perfused tissue volume, fraction of body weight (fraction)")  # Table S1 (62.7%) / SI1 'VSc = 0.627'
+    fvol_blood            <- fixed(0.079)   ; label("Blood volume, fraction of body weight (fraction)")                 # Table S1 (7.9%) / SI1 'VBc = 0.079'
 
     qc_per_kg           <- fixed(15)      ; label("Cardiac output allometric coefficient (L/h/kg^0.74)")              # Table S1 (15) / SI1 'QC = 15*BW^0.74'
     e_wt_flow           <- fixed(0.74)    ; label("Allometric exponent on cardiac output (unitless)")                 # Table S1 / SI1 'BW^0.74'
@@ -149,7 +150,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     lkst                <- fixed(log(2.8))  ; label("Stomach emptying rate constant (1/h)")                           # SI1 'ksto = 2.8 {/hr}' (Louisse et al. 2015)
     lktr                <- fixed(log(2.19)) ; label("Small-intestine subcompartment transit rate constant (1/h)")     # SI1 'kin = 2.19 {/hr}' (Louisse et al. 2015)
     lka                 <- fixed(log(5.05)) ; label("Small-intestine first-order absorption rate constant (1/h)")     # Methods p. 2 / SI1 'ka = 5.05 {/hr}' (Jubert et al. 2009)
-    lkfec               <- fixed(log(0.02)) ; label("Colon-to-faeces transfer rate constant (1/h)")                   # SI1 'kfe = 0.02 {/hr}' (Louisse et al. 2015)
+    lkfeces               <- fixed(log(0.02)) ; label("Colon-to-faeces transfer rate constant (1/h)")                   # SI1 'kfe = 0.02 {/hr}' (Louisse et al. 2015)
     v_intestine_sub     <- fixed(1.29)      ; label("Volume of each small-intestine lumen subcompartment (L)")        # SI1 'Vdd = 1.29 {L}' (Louisse et al. 2015)
 
     # =====================================================================
@@ -166,7 +167,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     # Hepatic metabolism (Hill sigmoidal kinetics, human liver microsomes)
     # Table 1 and SI1 (geometric mean of 13 donors, Kamdem et al. 2006)
     # =====================================================================
-    mpl           <- fixed(39.46)     ; label("Liver microsomal protein yield per gram liver tissue (mg/g)")          # Methods / SI1 'MPL = 39.46*1000 {mg/kg liver}' (Zhang et al. 2015)
+    mppgl           <- fixed(39.46)     ; label("Liver microsomal protein yield per gram liver tissue (mg/g)")          # Methods / SI1 'MPL = 39.46*1000 {mg/kg liver}' (Zhang et al. 2015)
     vmax_afq1_mic <- fixed(0.003469)  ; label("In vitro microsomal Vmax for AFQ1 formation (umol/min/mg)")            # Table 1 / SI1 'VmaxAFQ1c = 0.003469' (Kamdem et al. 2006)
     s50_afq1      <- fixed(427)       ; label("Half-saturation concentration S50 for AFQ1 formation (umol/L)")        # Table 1 / SI1 'S50AFQ1 = 427 {umol/L}'
     hill_afq1     <- fixed(1.2)       ; label("Hill coefficient for AFQ1 formation (unitless)")                       # Table 1 / SI1 'nAFQ1 = 1.2'
@@ -188,12 +189,12 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Tissue volumes (L, assuming 1 kg = 1 L) and blood flows (L/h)
     # -------------------------------------------------------------------
-    v_liver            <- fv_liver            * WT
-    v_fat              <- fv_fat              * WT
-    v_kidney           <- fv_kidney           * WT
-    v_rapidly_perfused <- fv_rapidly_perfused * WT
-    v_slowly_perfused  <- fv_slowly_perfused  * WT
-    v_blood            <- fv_blood            * WT
+    v_liver            <- fvol_liver            * WT
+    v_fat              <- fvol_fat              * WT
+    v_kidney           <- fvol_kidney           * WT
+    v_rapidly_perfused <- fvol_rapidly_perfused * WT
+    v_slowly_perfused  <- fvol_slowly_perfused  * WT
+    v_blood            <- fvol_blood            * WT
 
     qc                 <- qc_per_kg * WT^e_wt_flow
     q_liver            <- fq_liver            * qc
@@ -208,7 +209,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     kst                <- exp(lkst)
     ktr                <- exp(lktr)
     ka                 <- exp(lka)
-    kfec               <- exp(lkfec)
+    kfeces               <- exp(lkfeces)
     kabin              <- ka * v_intestine_sub   # L/h; SI1 'kabin1..7 = ka*vdd'
 
     kp_liver            <- exp(lkp_liver)
@@ -219,8 +220,8 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
 
     # Scaled whole-liver Vmax (umol/h): Vmax*c [umol/min/mg microsomal] *
     # 60 [min/h] * (mpl * 1000) [mg/kg liver] * v_liver [kg liver]
-    vmax_afq1          <- vmax_afq1_mic * 60 * (mpl * 1000) * v_liver
-    vmax_afbo          <- vmax_afbo_mic * 60 * (mpl * 1000) * v_liver
+    vmax_afq1          <- vmax_afq1_mic * 60 * (mppgl * 1000) * v_liver
+    vmax_afbo          <- vmax_afbo_mic * 60 * (mppgl * 1000) * v_liver
 
     # -------------------------------------------------------------------
     # 3. Concentrations (umol/L = uM)
@@ -268,8 +269,8 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     d/dt(transit5)           <- ktr * transit4 - ktr * transit5 - kabin * c_in5
     d/dt(transit6)           <- ktr * transit5 - ktr * transit6 - kabin * c_in6
     d/dt(transit7)           <- ktr * transit6 - ktr * transit7 - kabin * c_in7
-    d/dt(colon)              <- ktr * transit7 - kfec * colon
-    d/dt(a_feces)            <- kfec * colon
+    d/dt(colon)              <- ktr * transit7 - kfeces * colon
+    d/dt(a_feces)            <- kfeces * colon
 
     d/dt(a_liver)            <- q_liver * (c_blood - cv_liver) +
                                 kabin * (c_in1 + c_in2 + c_in3 + c_in4 + c_in5 + c_in6 + c_in7) -

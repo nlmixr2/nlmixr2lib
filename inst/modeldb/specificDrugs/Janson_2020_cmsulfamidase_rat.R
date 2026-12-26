@@ -43,7 +43,7 @@ Janson_2020_cmsulfamidase_rat <- function() {
     # as the canonical directional rate-constant pair k_central_csf / k_csf_central
     # (= clearance / source-compartment volume), the register's encoding for an
     # asymmetric plasma<->CSF partition.
-    lvcsf <- log(0.001); label("CSF volume of distribution (L/kg)") # Table 2: CSF V 1.0 mL/kg
+    lv_csf <- log(0.001); label("CSF volume of distribution (L/kg)") # Table 2: CSF V 1.0 mL/kg
     lk_central_csf <- log(1.2e-3 / 53); label("Serum-to-CSF transfer rate constant (1/h)") # Table 2: CL to CSF 1.2e-3 mL/(kg*h) / Vc 53 mL/kg
     lk_csf_central <- log(0.36 / 1.0); label("CSF-to-serum transfer rate constant (1/h)") # Table 2: CL from CSF 0.36 mL/(kg*h) / Vcsf 1.0 mL/kg
 
@@ -77,7 +77,7 @@ Janson_2020_cmsulfamidase_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
     visf <- exp(lvisf)
     k_central_csf <- exp(lk_central_csf)
     k_csf_central <- exp(lk_csf_central)
@@ -90,7 +90,7 @@ Janson_2020_cmsulfamidase_rat <- function() {
     Cc <- central / vc
     Cp1 <- peripheral1 / vp
     Cp2 <- peripheral2 / vp2
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     Cisf <- isf / visf
 
     # Serum three-compartment disposition plus the CSF and brain-ISF exchanges.

@@ -23,6 +23,7 @@ Avedissian_2019_cefepime_rat <- function() {
     sep = " "
   )
   vignette <- "Avedissian_2019_cefepime_rat"
+  paper_specific_parameters <- c("lk_lat1_csf")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list()
@@ -80,7 +81,7 @@ Avedissian_2019_cefepime_rat <- function() {
     # ------------------------------------------------------------------------
     lkel <- log(3.15); label("Elimination rate constant from central compartment, kel (1/h)") # Table 2 & Results: kel median 3.15 1/h (CV 7.52%, Table 2 rounded 7.5%, var 0.059)
     lvc <- log(0.11); label("Central (plasma) volume of distribution, Vc (L)") # Table 2 & Results: Vc median 0.11 L (CV 22.9%, var 0.001)
-    lvcsf <- log(0.14); label("CSF compartment volume of distribution, VCSF (L)") # Table 2 & Results: VCSF median 0.14 L (CV 64.4%, var 0.014)
+    lv_csf <- log(0.14); label("CSF compartment volume of distribution, VCSF (L)") # Table 2 & Results: VCSF median 0.14 L (CV 64.4%, var 0.014)
     lk12 <- log(18.20); label("Transfer rate constant central to peripheral1, K12 (1/h)") # Table 2 & Results: K12 median 18.20 1/h (CV 40.17%, Table 2 rounded 40.2%, var 45.55)
     lk21 <- log(41.98); label("Transfer rate constant peripheral1 to central, K21 (1/h)") # Table 2 & Results: K21 median 41.98 1/h (CV 10%, var 16.668)
     lk_central_lat1 <- log(0.13); label("Transfer rate constant central to CSF lag compartment, K13 (1/h)") # Table 2 & Results: K13 median 0.13 1/h (CV 23.42%, Table 2 rounded 23.4%, var 0.001)
@@ -97,7 +98,7 @@ Avedissian_2019_cefepime_rat <- function() {
     # ------------------------------------------------------------------------
     etalkel ~ 0.005639 # Results: kel CV 7.52% (Table 2: 7.5%) -> log(1 + 0.0752^2)
     etalvc ~ 0.051112 # Results & Table 2: Vc CV 22.9% -> log(1 + 0.229^2)
-    etalvcsf ~ 0.346943 # Results & Table 2: VCSF CV 64.4% -> log(1 + 0.644^2)
+    etalv_csf ~ 0.346943 # Results & Table 2: VCSF CV 64.4% -> log(1 + 0.644^2)
     etalk12 ~ 0.149594 # Results: K12 CV 40.17% (Table 2: 40.2%) -> log(1 + 0.4017^2)
     etalk21 ~ 0.009950 # Results & Table 2: K21 CV 10% -> log(1 + 0.10^2)
     etalk_central_lat1 ~ 0.053398 # Results: K13 CV 23.42% (Table 2: 23.4%) -> log(1 + 0.2342^2)
@@ -128,7 +129,7 @@ Avedissian_2019_cefepime_rat <- function() {
     # 1. Individual PK parameters (no covariates in the final model).
     kel <- exp(lkel + etalkel)
     vc <- exp(lvc + etalvc)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     k_central_lat1 <- exp(lk_central_lat1 + etalk_central_lat1)
@@ -151,7 +152,7 @@ Avedissian_2019_cefepime_rat <- function() {
     #    total cefepime concentrations in mg/L (= ug/mL). combined1() matches
     #    the linear Pmetrics assay-error sum SD = C0 + C1*Y.
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf) + combined1()

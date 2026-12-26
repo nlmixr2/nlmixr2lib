@@ -43,6 +43,11 @@ Verner_2013_pcb153_pregnancy <- function() {
   )
   vignette <- "Verner_2013_pcb153_pregnancy"
 
+  paper_specific_parameters <- c(
+    "age_delivery", "birthweight", "cord_plasma_lipids", "gestational_age", "half_life_yr",
+    "lipid_gain", "mult_fetal_lipids", "mult_maternal_lipids", "mult_plasma_lipids",
+    "prepregnancy_bw"
+  )
   units <- list(
     time = "h",
     dosing = "ug",

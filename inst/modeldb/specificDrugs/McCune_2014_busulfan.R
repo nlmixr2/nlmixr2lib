@@ -8,6 +8,7 @@ McCune_2014_busulfan <- function() {
     "doi:10.1158/1078-0432.CCR-13-1960."
   )
   vignette <- "McCune_2014_busulfan"
+  paper_specific_parameters <- c("tm50_mat")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(

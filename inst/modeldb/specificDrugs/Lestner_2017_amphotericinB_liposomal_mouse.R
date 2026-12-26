@@ -22,6 +22,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     "doi:10.1128/AAC.00090-17"
   )
   vignette <- "Lestner_2017_amphotericinB_liposomal"
+  paper_specific_parameters <- c("lc50g", "lfungus0", "lkcb", "lkgmax", "lvbrain")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Lestner 2017 Equations 1-4: X1, X2, X3 are amounts of amphotericin B (mg)

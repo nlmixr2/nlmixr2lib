@@ -36,6 +36,7 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
 
   # Time in hours: cardiac output and blood flows are in L/h. Constant
   # waterborne exposure (no discrete dose); all tissue amounts start at 0.
+  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow", "o2_k", "o2_m", "o2_n")
   units <- list(
     time = "h",
     dosing = "none (constant waterborne exposure via the Cw input)",

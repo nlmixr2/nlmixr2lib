@@ -30,6 +30,7 @@ Yang_2014_methylphenidate_human_adult_pbpk <- function() {
     "(Adult Humans)."
   )
   vignette <- "Yang_2014_methylphenidate_pbpk"
+  paper_specific_parameters <- c("ge_dc", "ge_lc", "k3_dc", "k3_lc")
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
   # Oral doses enter stomach_d and stomach_l; IV doses enter central_d and
@@ -142,18 +143,18 @@ Yang_2014_methylphenidate_human_adult_pbpk <- function() {
     fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S2 QR = 0.76*QC - QLiver - Qgonad - Qbrain
 
     # ---- Tissue volumes (Table 2, Adult Humans; Text S2) ----
-    fv_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # Table 2 VPC = 0.0435; Text S2 VplasmaC = 0.0435
-    fv_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # Table 2 VFC = 0.213/0.327; Text S2 VFatC = 0.213
-    fv_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # Table 2 VFC = 0.213/0.327 (footnote a: male/female)
-    fv_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # Table 2 VBC = 0.02; Text S2 VbrainC = 0.02
-    fv_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027; Text S2 VgonadC = 0.0007
-    fv_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027 (footnote a: male/female)
-    fv_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # Table 2 VHC = 0.0045/0.0042; Text S2 VHeartC = 0.0045
-    fv_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # Table 2 VHC = 0.0045/0.0042 (footnote a: male/female)
-    fv_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # Table 2 VLC = 0.026; Text S2 VLiverC = 0.026
-    fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2 VS = 0.60*BW - VFat - Vheart
-    fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
-    fv_body <- fixed(0.600); label("Ritalinic acid volume of distribution; total body water (L/kg)") # Table 3 VbodyC = 0.600 L/kg (Adult Humans)
+    fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # Table 2 VPC = 0.0435; Text S2 VplasmaC = 0.0435
+    fvol_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # Table 2 VFC = 0.213/0.327; Text S2 VFatC = 0.213
+    fvol_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # Table 2 VFC = 0.213/0.327 (footnote a: male/female)
+    fvol_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # Table 2 VBC = 0.02; Text S2 VbrainC = 0.02
+    fvol_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027; Text S2 VgonadC = 0.0007
+    fvol_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027 (footnote a: male/female)
+    fvol_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # Table 2 VHC = 0.0045/0.0042; Text S2 VHeartC = 0.0045
+    fvol_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # Table 2 VHC = 0.0045/0.0042 (footnote a: male/female)
+    fvol_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # Table 2 VLC = 0.026; Text S2 VLiverC = 0.026
+    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2 VS = 0.60*BW - VFat - Vheart
+    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
+    fvol_body <- fixed(0.600); label("Ritalinic acid volume of distribution; total body water (L/kg)") # Table 3 VbodyC = 0.600 L/kg (Adult Humans)
 
     # ---- Partition coefficients (Table 1; Text S2) ----
     p_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
@@ -205,15 +206,15 @@ Yang_2014_methylphenidate_human_adult_pbpk <- function() {
     qslow <- fq_slow_tot * qc - qfat - qheart
     qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
 
-    vliver <- fv_liver * WT
-    vfat <- (fv_fat * (1 - SEXF) + fv_fat_f * SEXF) * WT
-    vgonad <- (fv_gonad * (1 - SEXF) + fv_gonad_f * SEXF) * WT
-    vplasma <- fv_plasma * WT
-    vbrain <- fv_brain * WT
-    vheart <- (fv_heart * (1 - SEXF) + fv_heart_f * SEXF) * WT
-    vslow <- fv_slow_tot * WT - vfat - vheart
-    vrich <- fv_rich_tot * WT - vliver - vplasma - vgonad - vbrain
-    vbody <- fv_body * WT
+    vliver <- fvol_liver * WT
+    vfat <- (fvol_fat * (1 - SEXF) + fvol_fat_f * SEXF) * WT
+    vgonad <- (fvol_gonad * (1 - SEXF) + fvol_gonad_f * SEXF) * WT
+    vplasma <- fvol_plasma * WT
+    vbrain <- fvol_brain * WT
+    vheart <- (fvol_heart * (1 - SEXF) + fvol_heart_f * SEXF) * WT
+    vslow <- fvol_slow_tot * WT - vfat - vheart
+    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain
+    vbody <- fvol_body * WT
 
     # ---- Scaled kinetic parameters (Text S2 DERIVATIVE block) ----
     ge_d <- ge_dc / bw025

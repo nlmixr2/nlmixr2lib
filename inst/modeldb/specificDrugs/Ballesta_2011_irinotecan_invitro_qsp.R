@@ -32,6 +32,12 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     sep = " "
   )
   vignette <- "Ballesta_2011_irinotecan_circadian"
+  paper_specific_parameters <- c(
+    "Kces", "KeffCPT", "KeffSN", "Kugt", "Mprot", "Tper", "Vces", "VeffCPT", "VeffCPTvera",
+    "VeffSN", "Vin", "Vout", "Vugt", "ampABCcpt", "ampABCsn", "ampCES", "ampUGT", "kIrr", "kdprot",
+    "kdtop", "kentry", "kf1", "kf2", "kftop", "kr1", "kr2", "kupCPT", "kupSN", "phiABCcpt",
+    "phiABCsn", "phiCES", "phiUGT"
+  )
   units <- list(
     time = "h",
     dosing = "uM (initial extracellular CPT11 exposure concentration, added to the cpt11_out state)",

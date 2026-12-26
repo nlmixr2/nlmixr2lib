@@ -609,6 +609,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("R0", "omega", "sir", "trt")
   units <- list(
     time = "year",
     dosing = "no dosing events (population-level transmission model)",

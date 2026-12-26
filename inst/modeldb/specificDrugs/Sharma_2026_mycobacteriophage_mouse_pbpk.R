@@ -53,6 +53,14 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
   # buildModelDb()'s two-name heuristic cannot infer them.
   dosing <- c("plasma", "is_lung")
 
+  paper_specific_parameters <- c(
+    "clex", "clex_lung", "clp", "clph_liver", "clph_lung", "clph_spleen", "clup", "kdegr",
+    "kdegr_lung", "lliv", "llun", "llym", "lrem", "lspl", "nliv", "nlun", "nspl", "qliv", "qlun",
+    "qrem", "qspl", "scalar_clp_it", "scalar_kdegr_it", "scalar_kdegr_lung_it", "sigma_lym",
+    "sigma_vas", "vliv", "vlivc", "vlive", "vlivi", "vlivv", "vlun", "vlunc", "vlune", "vluni",
+    "vlunv", "vlym", "vplas", "vremc", "vreme", "vremi", "vremv", "vspl", "vsplc", "vsple",
+    "vspli", "vsplv"
+  )
   units <- list(
     time = "h",
     dosing = "PFU",

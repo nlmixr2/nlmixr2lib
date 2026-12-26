@@ -32,6 +32,9 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
   vignette <- "Cuello_2012_bromochloromethane"
   dosing <- "a_chamber"
 
+  paper_specific_parameters <- c(
+    "f_met_kidney", "f_met_liver", "k_gst", "k_loss", "n_rats", "qv_qc_ratio"
+  )
   units <- list(
     time = "h",
     dosing = "mg",
@@ -176,15 +179,15 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
 
     # Tissue volumes, fraction of body weight (Table 1; [11]).
     # Rapidly perfused volume is 0.91 - sum(Vi) = 0.0725 (blood is 9% of BW).
-    fv_slowly_perfused <- fixed(0.674)
+    fvol_slowly_perfused <- fixed(0.674)
     label("Slowly perfused tissue volume, fraction of body weight (fraction)") # Table 1, 'Vslow' = 0.674 [11]
-    fv_liver <- fixed(0.044)
+    fvol_liver <- fixed(0.044)
     label("Liver volume, fraction of body weight (fraction)") # Table 1, 'Vliv' = 0.044 [11]
-    fv_kidney <- fixed(0.0075)
+    fvol_kidney <- fixed(0.0075)
     label("Kidney volume, fraction of body weight (fraction)") # Table 1, 'Vkidney' = 0.0075 [11]
-    fv_fat <- fixed(0.112)
+    fvol_fat <- fixed(0.112)
     label("Adipose volume, fraction of body weight (fraction)") # Table 1, 'Vadi' = 0.112 [11]
-    fv_tissue_total <- fixed(0.91)
+    fvol_tissue_total <- fixed(0.91)
     label("Total perfused tissue volume excluding 9% blood, fraction of body weight (fraction)") # Table 1, 'Vrap = 0.91 - sum(Vi); Blood is 9% of BW'
 
     # Partition coefficients (Table 1; [9]).
@@ -244,11 +247,11 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
     q_liver <- fq_liver * qc
     q_rapidly_perfused <- qc - (q_fat + q_slowly_perfused + q_kidney + q_liver)
 
-    v_slowly_perfused <- fv_slowly_perfused * WT
-    v_liver <- fv_liver * WT
-    v_kidney <- fv_kidney * WT
-    v_fat <- fv_fat * WT
-    v_rapidly_perfused <- (fv_tissue_total - (fv_slowly_perfused + fv_liver + fv_kidney + fv_fat)) * WT
+    v_slowly_perfused <- fvol_slowly_perfused * WT
+    v_liver <- fvol_liver * WT
+    v_kidney <- fvol_kidney * WT
+    v_fat <- fvol_fat * WT
+    v_rapidly_perfused <- (fvol_tissue_total - (fvol_slowly_perfused + fvol_liver + fvol_kidney + fvol_fat)) * WT
 
     # 2. Venous-effluent concentrations leaving each tissue (mg/L, Appendix)
     #    and chamber air concentration (mg/L).

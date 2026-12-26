@@ -2,6 +2,7 @@ Sarem_2014_cyclosporine_base_additive <- function() {
   description <- "Two-compartment population PK structural model (no covariates) for cyclosporine in pediatric hematopoietic stem cell transplantation recipients given intravenous (2-h infusion) and oral cyclosporine twice daily, with additive residual error (Sarem 2014 Model 6). First-order absorption with a lag time and estimated oral bioavailability; the Vc random effect is the CL random effect scaled by a factor; correlated CL and Q random effects. The authors selected this model as the best for Bayesian limited-sampling AUC prediction of oral profiles."
   reference <- "Sarem S, Li J, Barriere O, Litalien C, Theoret Y, Lapeyraque AL, Nekka F. Bayesian approach for the estimation of cyclosporine area under the curve using limited sampling strategies in pediatric hematopoietic stem cell transplantation. Theor Biol Med Model. 2014;11:39. doi:10.1186/1742-4682-11-39"
   vignette <- "Sarem_2014_cyclosporine"
+  paper_specific_parameters <- c("sd_ratio_vc")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot", "central")
 

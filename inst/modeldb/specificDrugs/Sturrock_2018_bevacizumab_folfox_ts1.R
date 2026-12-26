@@ -12,6 +12,10 @@ Sturrock_2018_bevacizumab_folfox_ts1 <- function() {
     "doi:10.1186/s13062-016-0114-9."
   )
   vignette <- "Sturrock_2018_bevacizumab_folfox"
+  paper_specific_parameters <- c(
+    "alpha_stim", "beta_vasc", "cap50_folfox", "k0_ratio", "kinh_cap", "kloss_cap", "kstim_cap",
+    "pow_vasc", "tumor_prevasc"
+  )
   units <- list(
     time = "day",
     dosing = "mg (dose per animal = dose in mg/kg x 0.025 kg mouse weight; Sturrock 2018 Table 1 gives 10 mg/kg bevacizumab and 56 mg/kg FOLFOX, so 0.25 mg and 1.4 mg; each dose is a 30-minute infusion, dur = 1/48 day, into central_bevacizumab or central_folfox)",

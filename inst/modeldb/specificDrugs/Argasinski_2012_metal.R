@@ -47,6 +47,9 @@ Argasinski_2012_metal <- function() {
     "nclass5"
   )
 
+  paper_specific_parameters <- c(
+    "brate", "dc", "ddeath1", "ddeath2", "ddeath3", "ddeath4", "ddeath5"
+  )
   units <- list(
     time = "time_unit",
     dosing = "none (no drug is administered; metal exposure enters through the constant dc parameter, the number of toxic particles presented to the gut per time unit)",

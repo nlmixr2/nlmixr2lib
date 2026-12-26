@@ -25,6 +25,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     sep = " "
   )
   vignette <- "Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"
+  paper_specific_parameters <- c("llymphflow", "lvlymph", "lvtumor")
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- "plasma"
 

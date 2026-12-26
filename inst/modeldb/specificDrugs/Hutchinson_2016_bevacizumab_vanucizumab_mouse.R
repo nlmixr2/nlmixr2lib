@@ -8,6 +8,9 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     "2016;5(11):636-645. doi:10.1002/psp4.12142."
   )
   vignette <- "Hutchinson_2016_bevacizumab_vanucizumab_mouse"
+  paper_specific_parameters <- c(
+    "lk_aa_bevacizumab", "lk_aa_vanucizumab", "lratio_cap0", "ltnorm_end", "ltnorm_start", "tinit"
+  )
   units <- list(
     time = "day (after tumour-cell inoculation)",
     dosing = "n/a (no dose records; treatment enters as the DOSE_BEVACIZUMAB_MGKG / DOSE_VANUCIZUMAB_MGKG on/off covariates, not via a PK ODE)",

@@ -225,10 +225,10 @@ Jiang_2016_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # PHYSIOLOGICAL AND BIOAVAILABILITY CONSTANTS (FIXED FROM LITERATURE)
     # ------------------------------------------------------------------
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Hepatic plasma flow QH; literature value (L/h)")                    # Jiang 2016 Table 2: QH = 50 L/h, SE 0 (fixed), citing Harrison & Gibaldi 1977
 
-    lvh <- fixed(log(1.5))
+    lv_liver <- fixed(log(1.5))
     label("Hepatic compartment volume VH; literature value (L)")               # Jiang 2016 Table 2: VH = 1.5 L, SE 0 (fixed), citing Harrison & Gibaldi 1977
 
     lfdepot <- fixed(log(0.50))
@@ -331,8 +331,8 @@ Jiang_2016_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # 2. Individual PK and PD parameters (Eqs. 19, 22, 23)
     # ------------------------------------------------------------------
-    qh       <- exp(lqh)
-    vh       <- exp(lvh)
+    q_liver       <- exp(lq_liver)
+    v_liver       <- exp(lv_liver)
     fdepot   <- exp(lfdepot + etalfdepot)
     ktr      <- exp(lktr)
     vc       <- exp(lvc)
@@ -356,14 +356,14 @@ Jiang_2016_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # 3. Well-stirred hepatic clearance and extraction ratios (Eqs. 5-9, 12-14)
     # ------------------------------------------------------------------
-    c_clop_h   <- max(liver, 0) / vh
+    c_clop_h   <- max(liver, 0) / v_liver
     clint_cyp  <- vmax / (km + fu * c_clop_h)
-    denom_clop <- qh + fu * clint + fu * clint_cyp
+    denom_clop <- q_liver + fu * clint + fu * clint_cyp
     eh_ces1    <- fu * clint / denom_clop
     eh_cyp     <- fu * clint_cyp / denom_clop
     fh_clop    <- 1 - (eh_ces1 + eh_cyp)
 
-    eh_h4      <- fu_h4 * clint_h4 / (qh + fu_h4 * clint_h4)
+    eh_h4      <- fu_h4 * clint_h4 / (q_liver + fu_h4 * clint_h4)
     fh_h4      <- 1 - eh_h4
 
     # ------------------------------------------------------------------
@@ -374,11 +374,11 @@ Jiang_2016_clopidogrel <- function() {
     d/dt(transit2)   <-  ktr * transit1 - ktr * transit2
     d/dt(transit3)   <-  ktr * transit2 - ktr * transit3
 
-    d/dt(liver)      <-  ktr * transit3 - (liver / vh) * qh + (central / vc) * qh
-    d/dt(central)    <-  fh_clop * (liver / vh) * qh - (central / vc) * qh
+    d/dt(liver)      <-  ktr * transit3 - (liver / v_liver) * q_liver + (central / vc) * q_liver
+    d/dt(central)    <-  fh_clop * (liver / v_liver) * q_liver - (central / vc) * q_liver
 
-    d/dt(liver_h4)   <-  eh_cyp * (liver / vh) * qh - (liver_h4 / vh) * qh + (central_h4 / vc_h4) * qh
-    d/dt(central_h4) <-  fh_h4 * (liver_h4 / vh) * qh - (central_h4 / vc_h4) * qh
+    d/dt(liver_h4)   <-  eh_cyp * (liver / v_liver) * q_liver - (liver_h4 / v_liver) * q_liver + (central_h4 / vc_h4) * q_liver
+    d/dt(central_h4) <-  fh_h4 * (liver_h4 / v_liver) * q_liver - (central_h4 / vc_h4) * q_liver
 
     c_h4_uM          <- max(central_h4, 0) / vc_h4
     d/dt(effect)     <-  kin - kout * effect - kirrev * effect * fu_h4 * c_h4_uM

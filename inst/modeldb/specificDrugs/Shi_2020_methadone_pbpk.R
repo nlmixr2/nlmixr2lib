@@ -128,15 +128,15 @@ Shi_2020_methadone_pbpk <- function() {
     # top-level group fractions in the Berkeley Madonna code from which the
     # explicit organs are subtracted: VRc = 0.09 - VLc - VLuc - VKc - VHc
     # (= 0.0480) and VSc = 0.746 - VFc (= 0.5318). Total = 0.9151.
-    fv_liver            <- fixed(0.0257) ; label("Liver volume fraction of body weight (fraction)")                             # Table 1 & Supplementary materials 2, VLc = 0.0257
-    fv_fat              <- fixed(0.2142) ; label("Fat volume fraction of body weight (fraction)")                               # Table 1 & Supplementary materials 2, VFc = 0.2142
-    fv_lung             <- fixed(0.0076) ; label("Lung volume fraction of body weight (fraction)")                              # Table 1 & Supplementary materials 2, VLuc = 0.0076
-    fv_arterial         <- fixed(0.0198) ; label("Arterial blood volume fraction of body weight (fraction)")                    # Table 1 & Supplementary materials 2, VAc = 0.0198
-    fv_venous           <- fixed(0.0593) ; label("Venous blood volume fraction of body weight (fraction)")                      # Table 1 & Supplementary materials 2, VVc = 0.0593
-    fv_kidney           <- fixed(0.004)  ; label("Kidney volume fraction of body weight (fraction)")                            # Table 1 & Supplementary materials 2, VKc = 0.004
-    fv_heart            <- fixed(0.0047) ; label("Heart volume fraction of body weight (fraction)")                             # Table 1 & Supplementary materials 2, VHc = 0.0047
-    fv_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume fraction before organ carve-out (fraction)")    # Supplementary materials 2, VRc = 0.09 - VLc - VLuc - VKc - VHc (= 0.048; Table 1 lists 0.052)
-    fv_slowly_perfused  <- fixed(0.746)  ; label("Slowly-perfused group volume fraction before fat carve-out (fraction)")       # Supplementary materials 2, VSc = 0.746 - VFc (= 0.5318; matches Table 1)
+    fvol_liver            <- fixed(0.0257) ; label("Liver volume fraction of body weight (fraction)")                             # Table 1 & Supplementary materials 2, VLc = 0.0257
+    fvol_fat              <- fixed(0.2142) ; label("Fat volume fraction of body weight (fraction)")                               # Table 1 & Supplementary materials 2, VFc = 0.2142
+    fvol_lung             <- fixed(0.0076) ; label("Lung volume fraction of body weight (fraction)")                              # Table 1 & Supplementary materials 2, VLuc = 0.0076
+    fvol_arterial         <- fixed(0.0198) ; label("Arterial blood volume fraction of body weight (fraction)")                    # Table 1 & Supplementary materials 2, VAc = 0.0198
+    fvol_venous           <- fixed(0.0593) ; label("Venous blood volume fraction of body weight (fraction)")                      # Table 1 & Supplementary materials 2, VVc = 0.0593
+    fvol_kidney           <- fixed(0.004)  ; label("Kidney volume fraction of body weight (fraction)")                            # Table 1 & Supplementary materials 2, VKc = 0.004
+    fvol_heart            <- fixed(0.0047) ; label("Heart volume fraction of body weight (fraction)")                             # Table 1 & Supplementary materials 2, VHc = 0.0047
+    fvol_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume fraction before organ carve-out (fraction)")    # Supplementary materials 2, VRc = 0.09 - VLc - VLuc - VKc - VHc (= 0.048; Table 1 lists 0.052)
+    fvol_slowly_perfused  <- fixed(0.746)  ; label("Slowly-perfused group volume fraction before fat carve-out (fraction)")       # Supplementary materials 2, VSc = 0.746 - VFc (= 0.5318; matches Table 1)
 
     # Blood flow fractions of cardiac output (unitless; sum = 1). As with
     # volumes, fq_rapidly_perfused (0.76) and fq_slowly_perfused (0.24) are
@@ -235,15 +235,15 @@ Shi_2020_methadone_pbpk <- function() {
     # 2. Physiological volumes (L), blood flows (L/h), and scaled Vmax
     #    (umol/h) -- Supplementary materials 2.
     # -------------------------------------------------------------------
-    v_liver                  <- fv_liver * WT
-    v_fat                    <- fv_fat * WT
-    v_lung                   <- fv_lung * WT
-    v_kidney                 <- fv_kidney * WT
-    v_heart                  <- fv_heart * WT
-    v_rapidly_perfused       <- (fv_rapidly_perfused - fv_liver - fv_lung - fv_kidney - fv_heart) * WT
-    v_slowly_perfused        <- (fv_slowly_perfused - fv_fat) * WT
-    v_arterial               <- fv_arterial * WT
-    v_venous                 <- fv_venous * WT
+    v_liver                  <- fvol_liver * WT
+    v_fat                    <- fvol_fat * WT
+    v_lung                   <- fvol_lung * WT
+    v_kidney                 <- fvol_kidney * WT
+    v_heart                  <- fvol_heart * WT
+    v_rapidly_perfused       <- (fvol_rapidly_perfused - fvol_liver - fvol_lung - fvol_kidney - fvol_heart) * WT
+    v_slowly_perfused        <- (fvol_slowly_perfused - fvol_fat) * WT
+    v_arterial               <- fvol_arterial * WT
+    v_venous                 <- fvol_venous * WT
 
     qc                       <- qc_per_kg * WT^e_wt_flow
     q_liver                  <- fq_liver * qc
@@ -255,7 +255,7 @@ Shi_2020_methadone_pbpk <- function() {
 
     # Scaled whole-liver Vmax (umol/h):
     # (nmol/min/mg) / 1000 * 60 [umol/h/mg] * MPL [mg/g] * (VLc * 1000) [g/kg] * WT [kg]
-    liver_g_per_kg           <- fv_liver * 1000
+    liver_g_per_kg           <- fvol_liver * 1000
     vmax                     <- vmax_invitro / 1000 * 60 * mppgl * liver_g_per_kg * WT
 
     # -------------------------------------------------------------------

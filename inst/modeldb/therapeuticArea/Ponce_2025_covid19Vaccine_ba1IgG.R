@@ -30,6 +30,7 @@ Ponce_2025_covid19Vaccine_ba1IgG <- function() {
     sep = " "
   )
   vignette <- "Ponce_2025_covid19Vaccine"
+  paper_specific_parameters <- c("lkwane_inf", "lkwane_vacc", "tpeak")
   units <- list(
     time = "day",
     dosing = "none (the booster dose at time 0 is implicit; the antibody state starts at A0)",

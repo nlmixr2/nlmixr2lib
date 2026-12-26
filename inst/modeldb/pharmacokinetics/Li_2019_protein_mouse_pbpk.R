@@ -8,6 +8,9 @@ Li_2019_protein_mouse_pbpk <- function() {
     sep = " "
   )
   vignette <- "Li_2019_protein_mouse_pbpk"
+  paper_specific_parameters <- c(
+    "alpha_large", "lclup", "lr_large", "lr_small", "lxp", "sigis", "xj"
+  )
   units <- list(
     time = "h",
     dosing = "ug",

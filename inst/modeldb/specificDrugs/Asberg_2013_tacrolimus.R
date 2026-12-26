@@ -2,6 +2,7 @@ Asberg_2013_tacrolimus <- function() {
   description <- "Nonparametric (Pmetrics NPAG) two-compartment population pharmacokinetic model for oral tacrolimus in adult renal-transplant recipients (Asberg 2013, full model with CYP3A5 genotype): first-order absorption with a post-transplant-time-windowed lag time, apparent plasma disposition (CL/F, Q/F, V/F, Vp/F) allometrically scaled on fat-free mass (clearances) and body mass index (central volume), a CYP3A5-expresser effect raising apparent clearance ~26% and lowering relative bioavailability to 63%, and a screened-but-unprinted hematocrit effect on the disposition parameters carried as a documented placeholder. Whole-blood tacrolimus concentration in ug/L."
   reference <- "Asberg A, Midtvedt K, van Guilder M, Storset E, Bremer S, Bergan S, Jelliffe R, Hartmann A, Neely MN. Inclusion of CYP3A5 genotyping in a nonparametric population model improves dosing of tacrolimus early after transplantation. Transpl Int. 2013;26(12):1198-1207. doi:10.1111/tri.12194"
   vignette <- "Asberg_2013_tacrolimus"
+  paper_specific_parameters <- c("ltlag1")
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
   # Issue #482: what each ODE state holds, in what amount units, in what

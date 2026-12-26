@@ -35,6 +35,7 @@ Krzyzanski_2017_polymyxinB_KP619 <- function() {
     "Figure 2 (lower panel)."
   )
   vignette <- "Krzyzanski_2017_polymyxinB"
+  paper_specific_parameters <- c("lgam_occ", "lwshape_kd")
   units <- list(
     time = "h",
     dosing = "mg/L",

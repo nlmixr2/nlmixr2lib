@@ -18,6 +18,7 @@ Lestner_2017_amphotericinB_liposomal_rabbit <- function() {
     "doi:10.1128/AAC.00090-17"
   )
   vignette <- "Lestner_2017_amphotericinB_liposomal"
+  paper_specific_parameters <- c("lkvol", "lvfin", "lvini")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Lestner 2017 Equations 5-8: X1, X2 are amounts of liposomal amphotericin B

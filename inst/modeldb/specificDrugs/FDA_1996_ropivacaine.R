@@ -2,6 +2,7 @@ FDA_1996_ropivacaine <- function() {
   description <- "One-compartment population PK model of unbound ropivacaine after a single epidural injection for elective caesarean section, with two parallel first-order absorption routes from the epidural space (fast 20%, slow 80%) and saturable binding to plasma alpha-1-acid glycoprotein that converts the unbound concentration to the total plasma concentration (FDA NDA 020533 clinical pharmacology review of sponsor study 90R033, 1996). Typical values only: the review prints no IIV or residual error."
   reference <- "U.S. Food and Drug Administration. NDA 020533 (Naropin, ropivacaine HCl injection; Astra USA), original application (ORIG-1), Clinical Pharmacology and Biopharmaceutics Review, review of Study I18 (sponsor study 90R033) 'A double-blind comparative study between ropivacaine and bupivacaine in epidural anesthesia for Caesarean section', section 'NONMEM ANALYSIS' (review pages 67-69; PDF pages 216-218) and the summary NONMEM paragraph in section 3.4.2 (review page 11; PDF page 159); approval date September 24, 1996. https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020533Orig1s000rev.pdf"
   vignette <- "FDA_1996_ropivacaine_bupivacaine"
+  paper_specific_parameters <- c("lbs_aag")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # The dose record goes into BOTH depots with the full nominal amount;

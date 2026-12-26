@@ -37,6 +37,7 @@ Dubois_2016_NCE05_monkey <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
+  paper_specific_parameters <- c("lbrr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external NCE05 plasma-concentration covariate)",

@@ -28,6 +28,10 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     "mcv"
   )
 
+  paper_specific_parameters <- c(
+    "ECL50", "ECR50", "ELmax", "ERmax", "M0", "conv_wbc", "e", "gammal", "gammar", "kdr",
+    "kpl_max", "kpm", "kpr_max", "kpt", "kte", "ktl", "vpm"
+  )
   units <- list(time = "day", dosing = "pmol", concentration = "pmol/8e8 cells")
   dosing <- "depot"
 

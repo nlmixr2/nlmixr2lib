@@ -27,6 +27,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
   )
   vignette <- "Yoneyama_2019_irinotecan"
 
+  paper_specific_parameters <- c("cv_ratio", "lk_ent", "lk_ppc", "lk_sc")
   units <- list(
     time = "day",
     dosing = "umol",

@@ -211,7 +211,7 @@ Blassmann_2016_meropenem <- function() {
     label("Transfer rate constant central to CSF, paper's Kcb (1/h)") # Table 4: Kcb mean 0.052 (median 0.026, SD 0.049); unit printed as 'L-1', read as 1/h
     lk_csf_central <- log(0.092)
     label("Transfer rate constant CSF to central, paper's Kbc (1/h)") # Table 4: Kbc mean 0.092 (median 0.054, SD 0.097); unit printed as 'L-1', read as 1/h
-    lvcsf <- log(82.932)
+    lv_csf <- log(82.932)
     label("Apparent CSF compartment volume, VCSF (L)") # Table 4: VCSF mean 82.932 L (median 93.902, SD 18.802)
 
     # Log-normal approximation of the NPAG marginals: omega^2 = log(1 + (SD/mean)^2).
@@ -222,7 +222,7 @@ Blassmann_2016_meropenem <- function() {
     etalk21 ~ 0.41321 # Table 4 Kpc: SD 1.206 / mean 1.686 -> CV 71.5%
     etalk_central_csf ~ 0.63549 # Table 4 Kcb: SD 0.049 / mean 0.052 -> CV 94.2%
     etalk_csf_central ~ 0.74747 # Table 4 Kbc: SD 0.097 / mean 0.092 -> CV 105.4%
-    etalvcsf ~ 0.05012 # Table 4 VCSF: SD 18.802 / mean 82.932 -> CV 22.7%
+    etalv_csf ~ 0.05012 # Table 4 VCSF: SD 18.802 / mean 82.932 -> CV 22.7%
 
     # Methods: observations were weighted by the inverse of the estimated assay
     # variance (polynomial not printed) plus a fixed additive lambda (value not
@@ -243,7 +243,7 @@ Blassmann_2016_meropenem <- function() {
     k21 <- exp(lk21 + etalk21)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
     k_csf_central <- exp(lk_csf_central + etalk_csf_central)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
     kel <- cl / vc
 
     # Equations 1-3 (X1 central, X2 peripheral, X3 CSF; amounts in mg). Eq. 1
@@ -256,7 +256,7 @@ Blassmann_2016_meropenem <- function() {
     d/dt(csf) <- k_central_csf * central - k_csf_central * csf # Eq. 3: kcb*X(1) - kbc*X3
 
     Cc <- central / vc # serum concentration, X1 / Vc
-    Ccsf <- csf / vcsf # CSF concentration, X3 / VCSF
+    Ccsf <- csf / v_csf # CSF concentration, X3 / VCSF
 
     Cc ~ add(addSd) + prop(propSd)
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf)

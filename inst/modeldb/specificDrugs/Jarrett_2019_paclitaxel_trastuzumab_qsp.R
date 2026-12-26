@@ -32,6 +32,10 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "internalized_paclitaxel"
   )
 
+  paper_specific_parameters <- c(
+    "af_free", "alpha_p", "area_well", "beta_a", "eta_a", "gamma_p", "her2_exp", "pf_free",
+    "r_cell", "syn", "t0_cells", "t_delay_a", "t_delay_p", "t_start_a", "t_start_p", "theta_cc"
+  )
   units <- list(
     time = "day",
     dosing = "dimensionless",

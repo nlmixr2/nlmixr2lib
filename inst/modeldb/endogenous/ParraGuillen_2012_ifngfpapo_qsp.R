@@ -47,6 +47,10 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     "oas_brain"
   )
 
+  paper_specific_parameters <- c(
+    "lifn50_isg15", "lifn50_oas", "lkb0", "lkls", "lknunc", "lkps", "lks1", "lks2", "lksb", "lksl",
+    "lktran"
+  )
   units <- list(
     time = "h",
     dosing = "none (plasmid is not an estimable dose; the active-DNA state starts at the arbitrary value 1 fixed in model())",

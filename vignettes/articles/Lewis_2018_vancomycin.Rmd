@@ -111,12 +111,12 @@ drawCohort <- function(n, theta, omega) {
   data.frame(
     WT = 86.6 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * z[, 1]),
     etalvc = sqrt(omega["etalvc", "etalvc"]) * z[, 2],
-    etalcl_nonren = sqrt(omega["etalcl_nonren", "etalcl_nonren"]) * z[, 3],
+    etalcl_nonrenal = sqrt(omega["etalcl_nonrenal", "etalcl_nonrenal"]) * z[, 3],
     etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * z[, 4]
   ) |>
     mutate(
       v_kg = exp(theta[["lvc"]] + etalvc),
-      clnr = exp(theta[["lcl_nonren"]] + etalcl_nonren),
+      clnr = exp(theta[["lcl_nonrenal"]] + etalcl_nonrenal),
       sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
     )
 }
@@ -195,7 +195,7 @@ buildEvents <- function(cohort, dose_mgkg, dose_fixed, times, timing, setting,
   ev$BFR <- 300
   ev$HCT <- 30
   ev |>
-    left_join(cohort |> select(id, WT, etalvc, etalcl_nonren, etalsc_crrt), by = "id") |>
+    left_join(cohort |> select(id, WT, etalvc, etalcl_nonrenal, etalsc_crrt), by = "id") |>
     arrange(id, time, desc(evid))
 }
 

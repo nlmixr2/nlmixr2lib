@@ -38,6 +38,12 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     sep = " "
   )
   vignette <- "Fenneteau_2009_domperidone_pbpk"
+  paper_specific_parameters <- c(
+    "bp", "clout_ot_brain", "clout_ot_heart", "clpgp_brain", "clpgp_heart", "fup", "fut_brain",
+    "fut_heart", "ncyp", "psa_brain", "psa_heart", "ptp_adipose", "ptp_bone", "ptp_gut",
+    "ptp_kidney", "ptp_liver", "ptp_lung", "ptp_muscle", "ptp_skin", "ptp_spleen", "qco_coef",
+    "qco_exp", "vblfrac_brain", "vblfrac_heart"
+  )
   units <- list(
     time = "min",
     dosing = paste(
@@ -198,31 +204,31 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Fraction of Qc to spleen (unitless)") # Table 1 spleen 0.002
 
     # Tissue-volume fractions (fraction of body weight) -- Table 1.
-    fv_adipose <- fixed(0.0700)
+    fvol_adipose <- fixed(0.0700)
     label("Adipose volume fraction of body weight (unitless)") # Table 1 adipose volume 0.0700
-    fv_bone <- fixed(0.0799)
+    fvol_bone <- fixed(0.0799)
     label("Bone + rest-of-body volume fraction of body weight (unitless)") # Table 1 'Bone + ROB' 0.0799
-    fv_brain <- fixed(0.0165)
+    fvol_brain <- fixed(0.0165)
     label("Brain volume fraction of body weight (unitless)") # Table 1 brain 0.0165
-    fv_gut <- fixed(0.0253)
+    fvol_gut <- fixed(0.0253)
     label("Gut volume fraction of body weight (unitless)") # Table 1 gut 0.0253
-    fv_heart <- fixed(0.0038)
+    fvol_heart <- fixed(0.0038)
     label("Heart volume fraction of body weight (unitless)") # Table 1 heart 0.0038
-    fv_kidney <- fixed(0.0135)
+    fvol_kidney <- fixed(0.0135)
     label("Kidney volume fraction of body weight (unitless)") # Table 1 kidney 0.0135
-    fv_liver <- fixed(0.042)
+    fvol_liver <- fixed(0.042)
     label("Liver volume fraction of body weight (unitless)") # Table 1 liver 0.042
-    fv_lung <- fixed(0.0073)
+    fvol_lung <- fixed(0.0073)
     label("Lung volume fraction of body weight (unitless)") # Table 1 lung 0.0073
-    fv_muscle <- fixed(0.384)
+    fvol_muscle <- fixed(0.384)
     label("Muscle volume fraction of body weight (unitless)") # Table 1 muscle 0.384
-    fv_skin <- fixed(0.1653)
+    fvol_skin <- fixed(0.1653)
     label("Skin volume fraction of body weight (unitless)") # Table 1 skin 0.1653
-    fv_spleen <- fixed(0.0035)
+    fvol_spleen <- fixed(0.0035)
     label("Spleen volume fraction of body weight (unitless)") # Table 1 spleen 0.0035
-    fv_arterial <- fixed(0.0272)
+    fvol_arterial <- fixed(0.0272)
     label("Arterial blood volume fraction of body weight (unitless)") # Table 1 arterial blood 0.0272
-    fv_venous <- fixed(0.0544)
+    fvol_venous <- fixed(0.0544)
     label("Venous blood volume fraction of body weight (unitless)") # Table 1 venous blood 0.0544
 
     # Tissue:plasma partition coefficients Ptp -- Table 1 (Rodgers & Rowland).
@@ -311,19 +317,19 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # ==================================================================
     qco <- qco_coef * bw_kg^qco_exp # Table 1 footnote a
 
-    v_adipose <- fv_adipose * bw_kg
-    v_bone <- fv_bone * bw_kg
-    v_brain <- fv_brain * bw_kg
-    v_gut <- fv_gut * bw_kg
-    v_heart <- fv_heart * bw_kg
-    v_kidney <- fv_kidney * bw_kg
-    v_liver <- fv_liver * bw_kg
-    v_lung <- fv_lung * bw_kg
-    v_muscle <- fv_muscle * bw_kg
-    v_skin <- fv_skin * bw_kg
-    v_spleen <- fv_spleen * bw_kg
-    v_arterial <- fv_arterial * bw_kg
-    v_venous <- fv_venous * bw_kg
+    v_adipose <- fvol_adipose * bw_kg
+    v_bone <- fvol_bone * bw_kg
+    v_brain <- fvol_brain * bw_kg
+    v_gut <- fvol_gut * bw_kg
+    v_heart <- fvol_heart * bw_kg
+    v_kidney <- fvol_kidney * bw_kg
+    v_liver <- fvol_liver * bw_kg
+    v_lung <- fvol_lung * bw_kg
+    v_muscle <- fvol_muscle * bw_kg
+    v_skin <- fvol_skin * bw_kg
+    v_spleen <- fvol_spleen * bw_kg
+    v_arterial <- fvol_arterial * bw_kg
+    v_venous <- fvol_venous * bw_kg
 
     # Brain and heart split into a vascular-blood and an extravascular-tissue
     # sub-compartment; the per-100 g blood volume is a fraction of the tissue

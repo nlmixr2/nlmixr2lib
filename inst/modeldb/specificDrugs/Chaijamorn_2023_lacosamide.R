@@ -150,11 +150,11 @@ Chaijamorn_2023_lacosamide <- function() {
     # vignette), so the typical (median) value is mean / sqrt(1 + CV^2) and
     # the log-scale variance is log(1 + CV^2).
     lvc <- log(0.5985286); label("Median volume of distribution per kg of body weight (L/kg)") # Table 1 'Vd (L/kg)' 0.61 +/- 0.12 [0.40-1.00]; median = 0.61 / sqrt(1 + (0.12/0.61)^2)
-    lcl_nonren <- log(15.58434); label("Median non-renal clearance (mL/min)") # Table 1 'CLNR (mL/min)' 16.60 +/- 6.09 [3.33-26.67]; median = 16.60 / sqrt(1 + (6.09/16.60)^2)
+    lcl_nonrenal <- log(15.58434); label("Median non-renal clearance (mL/min)") # Table 1 'CLNR (mL/min)' 16.60 +/- 6.09 [3.33-26.67]; median = 16.60 / sqrt(1 + (6.09/16.60)^2)
     lsc_crrt <- log(0.7759295); label("Median sieving (CVVH) or saturation (CVVHD) coefficient (unitless)") # Table 1 'SC/SA' 0.78 +/- 0.08 [0-1]; median = 0.78 / sqrt(1 + (0.08/0.78)^2)
 
     etalvc ~ 0.03796923 # Table 1 Vd 0.61 +/- 0.12 L/kg, CV 19.7%; log(1 + (0.12/0.61)^2)
-    etalcl_nonren ~ 0.1262729 # Table 1 CLNR 16.60 +/- 6.09 mL/min, CV 36.7%; log(1 + (6.09/16.60)^2)
+    etalcl_nonrenal ~ 0.1262729 # Table 1 CLNR 16.60 +/- 6.09 mL/min, CV 36.7%; log(1 + (6.09/16.60)^2)
     etalsc_crrt ~ 0.01046445 # Table 1 SC/SA 0.78 +/- 0.08, CV 10.3%; log(1 + (0.08/0.78)^2)
 
     # A Monte Carlo of predicted concentrations; the source has no residual
@@ -180,10 +180,10 @@ Chaijamorn_2023_lacosamide <- function() {
     sc_crrt <- exp(lsc_crrt + etalsc_crrt)
     cl_crrt <- sc_crrt * (q_uf * f_predilution + q_dialysate)
 
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # Total clearance in L/h; k = (CLNR + CLHF or CLHD) / Vd (Methods).
-    cl <- (cl_nonren + RRT_CRRT_ACTIVE * cl_crrt) * 60 / 1000
+    cl <- (cl_nonrenal + RRT_CRRT_ACTIVE * cl_crrt) * 60 / 1000
     vc <- exp(lvc + etalvc) * WT
 
     kel <- cl / vc

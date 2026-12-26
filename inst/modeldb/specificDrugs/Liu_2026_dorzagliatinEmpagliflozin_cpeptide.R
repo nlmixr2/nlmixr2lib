@@ -22,6 +22,7 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
 
   paper_specific_compartments <- c("provision")
 
+  paper_specific_parameters <- c("lkdyn")
   units <- list(
     time = "min",
     dosing = "n/a (no exogenous C-peptide; the OGTT acts through the glucose forcing functions)",

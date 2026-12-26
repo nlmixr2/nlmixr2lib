@@ -26,6 +26,7 @@ FDA_2006_celecoxib_er_auc <- function() {
     sep = " "
   )
   vignette <- "FDA_2006_celecoxib"
+  paper_specific_parameters <- c("logite_inf")
   units <- list(
     time = "week",
     dosing = "mg",

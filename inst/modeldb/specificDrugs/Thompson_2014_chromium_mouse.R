@@ -26,6 +26,7 @@ Thompson_2014_chromium_mouse <- function() {
     sep = " "
   )
   vignette <- "Thompson_2014_chromium"
+  paper_specific_parameters <- c("lec05_adenoma", "lec05_carcinoma", "lec05_hyperplasia")
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
     dosing = "n/a (no dose events; the internal-dose flux enters as the DOSE_CRVI_MGKGSID covariate column)",

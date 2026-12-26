@@ -158,7 +158,7 @@ mod_med <- suppressMessages(
   mod_typ |>
     rxode2::ini(
       lcl = log(15.025), lvc = log(13.736), lk12 = log(1.248), lk21 = log(1.898),
-      lk_central_csf = log(0.026), lk_csf_central = log(0.054), lvcsf = log(93.902)
+      lk_central_csf = log(0.026), lk_csf_central = log(0.054), lv_csf = log(93.902)
     )
 )
 sim_med <- rxode2::rxSolve(mod_med, events = ev_typ, rtol = 1e-10, atol = 1e-12) |>
@@ -237,7 +237,7 @@ th <- rxode2::rxode(mod)$theta
 cl_t <- exp(th[["lcl"]])
 vc_t <- exp(th[["lvc"]])
 ratio_closed <- exp(th[["lk_central_csf"]]) * vc_t /
-  (exp(th[["lk_csf_central"]]) * exp(th[["lvcsf"]]))
+  (exp(th[["lk_csf_central"]]) * exp(th[["lv_csf"]]))
 
 trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
 ss_auc <- sim_typ |>

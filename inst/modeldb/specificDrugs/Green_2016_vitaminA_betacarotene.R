@@ -7,6 +7,11 @@ Green_2016_vitaminA_betacarotene <- function() {
     "J Nutr 146(10):2129-2136. doi:10.3945/jn.116.233486"
   )
   vignette <- "Green_2016_vitaminA_betacarotene"
+  paper_specific_parameters <- c(
+    "ldt_chylo_pfa", "ldt_chylo_pro", "lk_ent_plasma_pfa", "lk_ent_plasma_pro",
+    "lk_gut_enterocyte", "lk_liver_plasma_pfa", "lk_liver_plasma_pro", "lk_plasma_store",
+    "lk_store_loss", "lk_store_plasma"
+  )
   units <- list(time = "day", dosing = "fraction of dose")
 
   # The dose is administered as a unit fraction into each gut lumen compartment;

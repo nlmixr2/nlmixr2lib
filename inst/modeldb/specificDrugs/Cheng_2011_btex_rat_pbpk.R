@@ -47,6 +47,11 @@ Cheng_2011_btex_rat_pbpk <- function() {
   )
   vignette <- "Cheng_2011_btex"
 
+  paper_specific_parameters <- c(
+    "bodyv", "cinh_benzene", "cinh_ethylbenzene", "cinh_mxylene", "cinh_toluene", "cyp2e1_total",
+    "exp_dur", "exp_start", "flow_alv", "flow_tot", "k3_benzene", "k3_ethylbenzene", "k3_mxylene",
+    "k3_toluene", "pct_flow_fat", "pct_flow_liver", "pct_flow_pp"
+  )
   units <- list(
     time = "min",
     dosing = "ppm (inhaled air concentration; exposure is a forcing input, not a dose record)",

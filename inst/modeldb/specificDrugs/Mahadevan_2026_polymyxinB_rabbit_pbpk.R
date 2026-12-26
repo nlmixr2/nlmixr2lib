@@ -39,8 +39,8 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     "clp",
     "clreab",
     "deb",
-    "fv_kidney_vascular",
-    "fv_tubule",
+    "fvol_kidney_vascular",
+    "fvol_tubule",
     "kasc",
     "kbind",
     "kunbind",
@@ -149,8 +149,8 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     fvol_gut <- fixed(0.027); label("Gut volume as a fraction of body weight (unitless)")                  # Table S1 FV GI = 0.027
     fvol_spleen <- fixed(0.0004); label("Spleen volume as a fraction of body weight (unitless)")           # Table S1 FV spleen = 0.0004
     fvol_kidney <- fixed(0.0052); label("Kidney volume as a fraction of body weight (unitless)")           # Table S1 FV kidney = 0.0052
-    fv_kidney_vascular <- fixed(0.142); label("Vascular fraction of kidney volume (unitless)")           # Table S1 FV kidney,vascular = 0.142
-    fv_tubule <- fixed(0.2); label("Tubular fraction of kidney volume (unitless)")                       # Table S1 FV kidney_tubular = 0.2
+    fvol_kidney_vascular <- fixed(0.142); label("Vascular fraction of kidney volume (unitless)")           # Table S1 FV kidney,vascular = 0.142
+    fvol_tubule <- fixed(0.2); label("Tubular fraction of kidney volume (unitless)")                       # Table S1 FV kidney_tubular = 0.2
     v_elf <- fixed(0.00122); label("Epithelial lining fluid volume (L)")                                 # Table S1 V ELF = 0.00122 L
     sa_kid <- fixed(133200); label("Surface area of kidney proximal tubular cells (cm^2)")               # Table 1 SAkidney,PTC = 133200 cm^2; $PK uses 133200
 
@@ -254,8 +254,8 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     v_gut <- fvol_gut * wt
     v_spleen <- fvol_spleen * wt
     v_kidney <- fvol_kidney * wt
-    v_kidney_vascular <- fv_kidney_vascular * v_kidney
-    v_tubule <- fv_tubule * v_kidney
+    v_kidney_vascular <- fvol_kidney_vascular * v_kidney
+    v_tubule <- fvol_tubule * v_kidney
     v_kidney_ev <- v_kidney - (v_kidney_vascular + v_tubule)
     v_rest <- wt - (v_arterial + v_venous + v_lung + v_brain + v_heart +
       v_skin + v_muscle + v_adipose + v_gut + v_liver + v_kidney + v_spleen)

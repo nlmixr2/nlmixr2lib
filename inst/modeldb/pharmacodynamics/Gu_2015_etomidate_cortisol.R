@@ -31,6 +31,7 @@ Gu_2015_etomidate_cortisol <- function() {
 
   vignette <- "Gu_2015_etomidate_dexmedetomidine"
 
+  paper_specific_parameters <- c("dex_on_e0")
   units <- list(
     time = "(none -- static concentration-response, no time evolution)",
     dosing = "nM (applied ETO and DEX concentrations in the well; not PK doses)",

@@ -24,6 +24,9 @@ Rong_2010_telaprevir_peginterferon <- function() {
     "2010;2(30):30ra32. doi:10.1126/scitranslmed.3000544"
   )
   vignette <- "Rong_2010_telaprevir"
+  paper_specific_parameters <- c(
+    "eps_r", "eps_s", "lTmax", "lbetainf", "lrho_t", "r_fit", "s_target"
+  )
   units <- list(
     time = "day",
     dosing = "not applicable",

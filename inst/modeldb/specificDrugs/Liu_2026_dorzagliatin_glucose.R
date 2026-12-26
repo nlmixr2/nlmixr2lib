@@ -21,6 +21,7 @@ Liu_2026_dorzagliatin_glucose <- function() {
 
   paper_specific_compartments <- c("insulin_action")
 
+  paper_specific_parameters <- c("lfvg")
   units <- list(
     time = "min",
     dosing = "mg (oral glucose; the 75-g OGTT load is fixed inside the model)",

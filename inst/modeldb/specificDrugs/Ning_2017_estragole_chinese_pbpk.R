@@ -203,17 +203,17 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     # materials 6 (Berkeley Madonna code PBK model estragole Chinese).
     # All parameters are fixed constants (deterministic PBK model).
     # =====================================================================
-    fv_liver <- fixed(0.023)
+    fvol_liver <- fixed(0.023)
     label("Liver volume, fraction of body weight (fraction)") # Table 1 (2.3%) and Supp 6, VLc = 0.023
-    fv_fat <- fixed(0.187)
+    fvol_fat <- fixed(0.187)
     label("Fat volume, fraction of body weight (fraction)") # Table 1 (18.7%) and Supp 6, VFc = 0.187
-    fv_arterial <- fixed(0.02)
+    fvol_arterial <- fixed(0.02)
     label("Arterial blood volume, fraction of body weight (fraction)") # Supp 6, VAc = 0.02 (0.079 * 1/4)
-    fv_venous <- fixed(0.059)
+    fvol_venous <- fixed(0.059)
     label("Venous blood volume, fraction of body weight (fraction)") # Supp 6, VVc = 0.059 (0.079 * 3/4; VAc + VVc = 0.079 = Table 1 blood 7.9%)
-    fv_rapidly_perfused_total <- fixed(0.076)
+    fvol_rapidly_perfused_total <- fixed(0.076)
     label("Combined rapidly perfused tissue and liver volume, fraction of body weight (fraction)") # Supp 6, VRc = 0.076 - VLc (= 0.053, matching Table 1 5.3%)
-    fv_slowly_perfused_total <- fixed(0.81)
+    fvol_slowly_perfused_total <- fixed(0.81)
     label("Combined slowly perfused tissue, fat, and blood volume, fraction of body weight (fraction)") # Supp 6, VSc = 0.81 - VFc - VAc - VVc (= 0.544; Table 1 prints 54.3%)
 
     qc_per_kg <- fixed(15)
@@ -250,7 +250,7 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     # =====================================================================
     lka <- fixed(log(1))
     label("First-order GI tract absorption rate constant (1/h)") # Methods p.3096 (Ka = 1.0 h^-1) and Supp 6, Ka = 1
-    mpl <- fixed(35)
+    mppgl <- fixed(35)
     label("Liver microsomal protein yield (mg/g)") # Methods, Table 3 footnote a, and Supp 6, MPL = 35 mg/g liver
     s9pl <- fixed(143)
     label("Liver S9 protein yield (mg/g)") # Methods, Table 3 footnote a, and Supp 6, S9PL = 143 mg/g liver
@@ -319,14 +319,14 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     #    volume (0.886 * WT) and cardiac output fractions (1.0) remain
     #    conserved under single-parameter sensitivity perturbations.
     # -------------------------------------------------------------------
-    fv_rapidly_perfused <- fv_rapidly_perfused_total - fv_liver
-    fv_slowly_perfused <- fv_slowly_perfused_total - fv_fat - fv_arterial - fv_venous
+    fv_rapidly_perfused <- fvol_rapidly_perfused_total - fvol_liver
+    fv_slowly_perfused <- fvol_slowly_perfused_total - fvol_fat - fvol_arterial - fvol_venous
 
-    v_liver <- fv_liver * WT
-    v_fat <- fv_fat * WT
+    v_liver <- fvol_liver * WT
+    v_fat <- fvol_fat * WT
     v_rapidly_perfused <- fv_rapidly_perfused * WT
     v_slowly_perfused <- fv_slowly_perfused * WT
-    v_venous <- fv_venous * WT
+    v_venous <- fvol_venous * WT
 
     qc <- qc_per_kg * WT^e_wt_flow
     fq_rapidly_perfused <- fq_rapidly_perfused_total - fq_liver
@@ -342,8 +342,8 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     #    L = fv_liver * 1000 (g liver / kg bw).
     #    Vmax_scaled = (Vmax_c / 1000) * 60 * protein_yield * L * WT.
     # -------------------------------------------------------------------
-    liver_g_per_kg <- fv_liver * 1000
-    scale_microsomal <- (60 / 1000) * mpl * liver_g_per_kg * WT
+    liver_g_per_kg <- fvol_liver * 1000
+    scale_microsomal <- (60 / 1000) * mppgl * liver_g_per_kg * WT
     scale_s9 <- (60 / 1000) * s9pl * liver_g_per_kg * WT
 
     vmax_l_he <- vmax_l_he_c * scale_microsomal

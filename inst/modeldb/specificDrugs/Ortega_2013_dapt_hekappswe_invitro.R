@@ -38,6 +38,7 @@ Ortega_2013_dapt_hekappswe_invitro <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta", "p3")
 
+  paper_specific_parameters <- c("k99", "kiu1", "kiu2", "km2", "vmax2", "vmax3", "vmax4", "vmax5")
   units <- list(
     time = "h",
     dosing = "(no dosing; CONC_DAPT_NM is the applied in-vitro DAPT concentration in nM)",

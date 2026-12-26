@@ -11,6 +11,7 @@ Li_2019_enasidenib <- function() {
     sep = " "
   )
   vignette <- "Li_2019_enasidenib"
+  paper_specific_parameters <- c("lkform_ratio_4bhc_chol")
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
   dosing <- "depot"
 

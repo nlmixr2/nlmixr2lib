@@ -390,7 +390,7 @@ run_sensitivity <- function(ui, mw, dose_mg_kg, compound_label) {
   # Map each Figure 4 parameter to its ini() parameter and scale
   param_spec <- tibble::tribble(
     ~fig4_label,    ~ini_name,             ~is_log,
-    "VLc",          "fv_liver",            FALSE,
+    "VLc",          "fvol_liver",            FALSE,
     "QFc",          "fq_fat",              FALSE,
     "QLc",          "fq_liver",            FALSE,
     "Papp, Caco-2", "papp_caco2",          FALSE,

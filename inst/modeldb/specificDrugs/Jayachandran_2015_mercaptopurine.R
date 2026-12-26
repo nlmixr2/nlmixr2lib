@@ -22,6 +22,7 @@ Jayachandran_2015_mercaptopurine <- function() {
   )
   vignette <- "Jayachandran_2015_mercaptopurine"
 
+  paper_specific_parameters <- c("vcm")
   units <- list(time = "day", dosing = "pmol", concentration = "pmol/8e8 RBCs")
   dosing <- "depot"
 

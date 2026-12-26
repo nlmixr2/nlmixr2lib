@@ -24,6 +24,10 @@ Hope_2019_fluconazole <- function() {
     sep = " "
   )
   vignette <- "Hope_2019_fluconazole"
+  paper_specific_parameters <- c(
+    "lc50k_r", "lc50k_s", "lhk_r", "lhk_s", "lic_r", "lic_s", "lkcp", "lkgmax_r", "lkkmax_r",
+    "lkkmax_s", "lkpc", "lksc"
+  )
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_compartments <- c("fungal_s", "fungal_r")
@@ -98,7 +102,7 @@ Hope_2019_fluconazole <- function() {
     label("Central-to-CSF first-order rate constant Kcs (1/h)") # Table 3, Kcs mean = 27.805 (median 27.189, SD 13.131)
     lksc <- log(35.756)
     label("CSF-to-central first-order rate constant Ksc (1/h)") # Table 3, Ksc mean = 35.756 (median 39.671, SD 10.776)
-    lvcsf <- log(16.293)
+    lv_csf <- log(16.293)
     label("Volume of the CSF compartment (L)") # Table 3, Vcsf mean = 16.293 (median 13.425, SD 14.369)
     lfdepot <- log(0.903)
     label("Oral bioavailability of fluconazole (fraction)") # Table 3, F mean = 0.903 (median 1.000, SD 0.152)
@@ -142,7 +146,7 @@ Hope_2019_fluconazole <- function() {
     etalkpc ~ 0.228471 # Table 3, Kpc: log(1 + (7.905/15.603)^2)
     etalkcs ~ 0.201326 # Table 3, Kcs: log(1 + (13.131/27.805)^2)
     etalksc ~ 0.086937 # Table 3, Ksc: log(1 + (10.776/35.756)^2)
-    etalvcsf ~ 0.575360 # Table 3, Vcsf: log(1 + (14.369/16.293)^2)
+    etalv_csf ~ 0.575360 # Table 3, Vcsf: log(1 + (14.369/16.293)^2)
     etalfdepot ~ 0.027940 # Table 3, F: log(1 + (0.152/0.903)^2)
     etalpopmax ~ 0.087765 # Table 5, popmax: log(1 + (2745844.217/9066008.322)^2)
     etalkkmax_s ~ 0.821537 # Table 5, kkmax_s: log(1 + (0.114/0.101)^2)
@@ -180,7 +184,7 @@ Hope_2019_fluconazole <- function() {
     kpc <- exp(lkpc + etalkpc)
     kcs <- exp(lkcs + etalkcs)
     ksc <- exp(lksc + etalksc)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
     fdepot <- exp(lfdepot + etalfdepot)
     kel <- cl / vc
 
@@ -212,7 +216,7 @@ Hope_2019_fluconazole <- function() {
 
     # Plasma and CSF concentrations (Eqs 5-6).
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     # CSF fluconazole drives killing of both subpopulations (Eqs 7-8). Guard
     # the concentration non-negative so the non-integer Hill power is defined

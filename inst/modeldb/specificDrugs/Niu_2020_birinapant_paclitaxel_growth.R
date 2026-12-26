@@ -30,6 +30,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     sep = " "
   )
   vignette <- "Niu_2020_birinapant_paclitaxel"
+  paper_specific_parameters <- c("lkmax_brp", "lkmax_ptx")
   units <- list(
     time = "h",
     dosing = "nmol/L",

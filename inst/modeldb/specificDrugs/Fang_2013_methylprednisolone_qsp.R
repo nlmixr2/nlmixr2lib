@@ -68,6 +68,14 @@ Fang_2013_methylprednisolone_qsp <- function() {
     "ffa"
   )
 
+  paper_specific_parameters <- c(
+    "camp0", "food0", "foodmax", "g0", "grm0_adi", "grm0_liv", "grm0_mus", "i0", "ic50c",
+    "ic50rm_adi", "ic50rm_liv", "ic50rm_mus", "kdr_adi", "kdr_liv", "kdr_mus", "kdrm_adi",
+    "kdrm_mus", "ke_il6", "kfb", "kfi", "kre_adi", "kre_liv", "kre_mus", "ksrm_liv", "kt_adi",
+    "kt_liv", "kt_mus", "lambda_amp", "lep0", "lepm0", "pepck0", "pepckm0", "r0_adi", "r0_liv",
+    "r0_mus", "rf_adi", "rf_liv", "rf_mus", "s_lepm", "sc50_camp_g", "sc50_f", "sc50_il6",
+    "sc50_p", "sd_pm", "sfi", "sfood", "sgi", "sif", "sig", "spepck", "ss_pm"
+  )
   units <- list(
     time = "h",
     dosing = "mg/kg (MPL dose per body weight; IV bolus or infusion into central)",

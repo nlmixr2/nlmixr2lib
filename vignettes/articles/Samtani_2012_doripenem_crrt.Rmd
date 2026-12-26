@@ -95,7 +95,7 @@ solve_arms <- function(model, rows) {
     dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, cmt = "central", amt = 0)
   rxode2::rxSolve(rxode2::zeroRe(model), events = ev, returnType = "data.frame",
     keep = c("modality", "CRCL", "DIS_ARF")) |>
-    dplyr::select(modality, CRCL, DIS_ARF, cl_nonren, cl_renal, cl_crrt, cl)
+    dplyr::select(modality, CRCL, DIS_ARF, cl_nonrenal, cl_renal, cl_crrt, cl)
 }
 
 arms <- dplyr::bind_rows(
@@ -110,8 +110,8 @@ stopifnot(
   all(abs(arms$cl_renal[arms$CRCL == 30] - 2.5) < 0.05),
   all(arms$cl_renal[arms$CRCL == 0] == 0),
   # Section 2.6 (1): doubled CLNR of 7.4 L/h (CVVH) and 9.4 L/h (CVVHDF).
-  all(abs(arms$cl_nonren[arms$DIS_ARF == 1 & arms$modality == "CVVH"] - 7.4) < 1e-6),
-  all(abs(arms$cl_nonren[arms$DIS_ARF == 1 & arms$modality == "CVVHDF"] - 9.4) < 1e-6),
+  all(abs(arms$cl_nonrenal[arms$DIS_ARF == 1 & arms$modality == "CVVH"] - 7.4) < 1e-6),
+  all(abs(arms$cl_nonrenal[arms$DIS_ARF == 1 & arms$modality == "CVVHDF"] - 9.4) < 1e-6),
   # QCRRT x Sc at 2 L/h.
   all(abs(arms$cl_crrt[arms$modality == "CVVH"] - 1.34) < 1e-6),
   all(abs(arms$cl_crrt[arms$modality == "CVVHDF"] - 1.40) < 1e-6)
@@ -262,7 +262,7 @@ n_pta <- 200
 om <- sqrt(log(0.4^2 + 1))
 etas <- tibble::tibble(
   id = seq_len(n_pta),
-  etalcl_nonren = rnorm(n_pta, 0, om),
+  etalcl_nonrenal = rnorm(n_pta, 0, om),
   etalvc = rnorm(n_pta, 0, om),
   etalq = rnorm(n_pta, 0, om),
   etalvp = rnorm(n_pta, 0, om)

@@ -26,6 +26,10 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
   )
   vignette <- "Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp"
 
+  paper_specific_parameters <- c(
+    "KD", "K_pdl", "K_tcd", "SR", "TVmax", "ab_ratio", "alpha_rt", "delta_dsb", "e_kill", "kLN",
+    "mu_dam", "r_tum", "tv0"
+  )
   units <- list(
     time = "day",
     dosing = "nmol (anti-PD-L1 mAb into depot); Gy (radiotherapy into rtBeam)",

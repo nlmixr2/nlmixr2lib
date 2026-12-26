@@ -37,6 +37,10 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77s3_qsp <- function() {
     sep = " "
   )
   vignette <- "Benzine_2017_hcv_replicase_complex"
+  paper_specific_parameters <- c(
+    "lk_er_mw", "lk_export", "lk_gluc_deg", "lk_gluc_syn", "lk_ld_er", "lk_mw_er", "lk_mw_ld",
+    "lk_rc_deg", "lk_rc_form", "lk_rna_deg", "lk_rna_syn", "rc_max"
+  )
   units <- list(time = "h", dosing = "nmol/L", concentration = "nmol/L")
 
   # Static in vitro bath concentrations are placed directly into the three

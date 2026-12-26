@@ -110,12 +110,12 @@ drawCohort <- function(n, theta, omega) {
   data.frame(
     WT = 75.4 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * stats::rnorm(n)),
     etalvc = sqrt(omega["etalvc", "etalvc"]) * stats::rnorm(n),
-    etalcl_nonren = sqrt(omega["etalcl_nonren", "etalcl_nonren"]) * stats::rnorm(n),
+    etalcl_nonrenal = sqrt(omega["etalcl_nonrenal", "etalcl_nonrenal"]) * stats::rnorm(n),
     etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * stats::rnorm(n)
   ) |>
     mutate(
       v_kg = exp(theta[["lvc"]] + etalvc),
-      clnr = exp(theta[["lcl_nonren"]] + etalcl_nonren),
+      clnr = exp(theta[["lcl_nonrenal"]] + etalcl_nonrenal),
       sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
     )
 }
@@ -173,7 +173,7 @@ t_inf <- 0.5
 # One id per (patient, setting); every record carries the patient's
 # covariates and etas.
 subjectCovariates <- function(cohort, settings) {
-  tidyr::expand_grid(cohort |> select(pid = id, WT, etalvc, etalcl_nonren, etalsc_crrt), settings) |>
+  tidyr::expand_grid(cohort |> select(pid = id, WT, etalvc, etalcl_nonrenal, etalsc_crrt), settings) |>
     mutate(
       id = row_number(),
       RRT_CRRT_ACTIVE = 1L,

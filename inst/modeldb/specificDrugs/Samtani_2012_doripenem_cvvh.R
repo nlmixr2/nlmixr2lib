@@ -69,7 +69,7 @@ Samtani_2012_doripenem_cvvh <- function() {
   ini({
     # Structural parameters: Samtani 2012 Supplementary Table 1, CVVH 'Mean'
     # row (mean of 6 individual two-compartment fits; SD in the comment).
-    lcl_nonren <- log(3.7); label("Non-renal clearance CLNR (L/h)") # Supplementary Table 1, CVVH: CLNR mean 3.7 (SD 2.4) L/h; Results 3.2.1: 3.7 L/h
+    lcl_nonrenal <- log(3.7); label("Non-renal clearance CLNR (L/h)") # Supplementary Table 1, CVVH: CLNR mean 3.7 (SD 2.4) L/h; Results 3.2.1: 3.7 L/h
     lvc <- log(13.2); label("Central volume of distribution V1 (L)") # Supplementary Table 1, CVVH: V1 mean 13.2 (SD 9.3) L
     lq <- log(23.3); label("Intercompartmental clearance Q (L/h)") # Supplementary Table 1, CVVH: Q mean 23.3 (SD 15.3) L/h
     lvp <- log(15.8); label("Peripheral volume of distribution V2 (L)") # Supplementary Table 1, CVVH: V2 mean 15.8 (SD 5.5) L
@@ -86,7 +86,7 @@ Samtani_2012_doripenem_cvvh <- function() {
     cl_nonren_healthy <- fixed(3.7); label("Healthy-subject non-renal clearance subtracted to give renal clearance (L/h)") # Section 2.5 and Results 3.2.1: CLNR of 3.7 L/h in healthy subjects (Cirillo [5])
 
     # Acute kidney injury scenario: non-renal clearance doubled.
-    e_dis_arf_cl_nonren <- fixed(2); label("Multiplier on non-renal clearance for acute kidney injury (unitless)") # Section 2.5: 'CLNR for doripenem that was twice the value'; Section 2.6 (1): doubled to 7.4 L/h for CVVH
+    e_dis_arf_cl_nonrenal <- fixed(2); label("Multiplier on non-renal clearance for acute kidney injury (unitless)") # Section 2.5: 'CLNR for doripenem that was twice the value'; Section 2.6 (1): doubled to 7.4 L/h for CVVH
 
     # Plasma protein binding of 8.5% (Section 2.2.2), applied to obtain the
     # free concentration used for the fT > MIC target.
@@ -94,7 +94,7 @@ Samtani_2012_doripenem_cvvh <- function() {
 
     # Between-subject variability: the inflated 40% CV used for all
     # simulations (Section 2.5), log-normal, omega^2 = log(0.4^2 + 1).
-    etalcl_nonren ~ 0.14842 # Section 2.5: 'inflated between-subject variability of 40% CV for all parameters'; log(0.4^2 + 1)
+    etalcl_nonrenal ~ 0.14842 # Section 2.5: 'inflated between-subject variability of 40% CV for all parameters'; log(0.4^2 + 1)
     etalvc ~ 0.14842 # Section 2.5: 40% CV; log(0.4^2 + 1)
     etalq ~ 0.14842 # Section 2.5: 40% CV; log(0.4^2 + 1)
     etalvp ~ 0.14842 # Section 2.5: 40% CV; log(0.4^2 + 1)
@@ -105,10 +105,10 @@ Samtani_2012_doripenem_cvvh <- function() {
   })
 
   model({
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * e_dis_arf_cl_nonren^DIS_ARF
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * e_dis_arf_cl_nonrenal^DIS_ARF
     cl_renal <- max(0, exp(lcl_crcl98) * (CRCL / 98)^e_crcl_cl - cl_nonren_healthy)
     cl_crrt <- sc_crrt * RRT_CRRT_EFFLUENT_FLOW / 1000
-    cl <- cl_nonren + cl_renal + cl_crrt
+    cl <- cl_nonrenal + cl_renal + cl_crrt
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

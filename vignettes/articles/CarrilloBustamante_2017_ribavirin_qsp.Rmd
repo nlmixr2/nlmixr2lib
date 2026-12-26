@@ -161,9 +161,9 @@ infected_half_life <- log(2) / delta
 infected_half_life # ~1.16 days; Methods reports ~1.3 days
 
 # beta recovered from R0 and vice versa (Methods: beta = R0 c delta / (p T0)).
-p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); T0 <- exp(th[["lT0"]])
-beta <- R0 * cc * delta / (p * T0)
-R0_check <- beta * p * T0 / (cc * delta)
+p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); target0 <- exp(th[["ltarget0"]])
+beta <- R0 * cc * delta / (p * target0)
+R0_check <- beta * p * target0 / (cc * delta)
 stopifnot(isTRUE(all.equal(R0_check, R0, tolerance = 1e-8)))
 
 c(R0 = R0, delta = delta, infected_half_life = infected_half_life, beta = beta)

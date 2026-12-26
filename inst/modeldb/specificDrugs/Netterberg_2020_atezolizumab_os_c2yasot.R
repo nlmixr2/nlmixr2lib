@@ -34,6 +34,7 @@ Netterberg_2020_atezolizumab_os_c2yasot <- function() {
   )
   vignette <- "Netterberg_2020_atezolizumab_os"
 
+  paper_specific_parameters <- c("lbl_il18_pool")
   units <- list(
     time = "day",
     dosing = "mg",

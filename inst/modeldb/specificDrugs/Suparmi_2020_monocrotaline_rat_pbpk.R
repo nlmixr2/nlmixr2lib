@@ -35,6 +35,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
   )
   vignette <- "Suparmi_2020_monocrotaline"
 
+  paper_specific_parameters <- c("mpsi")
   units <- list(
     time = "h",
     dosing = "umol",
@@ -160,12 +161,12 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     # Richly and slowly perfused tissue fractions are derived in model() via
     # the Supplement 1 carve-outs: VRc = 0.09 - VLc - VSic (= 0.042) and
     # VSc = 0.82 - VFc (= 0.75).
-    fv_fat <- fixed(0.07) ; label("Fat tissue volume, fraction of body weight (fraction)") # Table 1 VFc; Supplement 1 VFc = 0.07
-    fv_liver <- fixed(0.034) ; label("Liver tissue volume, fraction of body weight (fraction)") # Table 1 VLc; Supplement 1 VLc = 0.034
-    fv_intestine <- fixed(0.014) ; label("Small-intestine tissue volume, fraction of body weight (fraction)") # Table 1 VSic; Supplement 1 VSic = 0.014
-    fv_blood <- fixed(0.074) ; label("Total blood volume, fraction of body weight (fraction)") # Table 1 VBc; Supplement 1 VBc = 0.074
-    fv_rapidly_perfused_total <- fixed(0.09) ; label("Total richly perfused group volume including liver and small intestine, fraction of body weight (fraction)") # Supplement 1 VRc = 0.09 - VLc - VSic
-    fv_slowly_perfused_total <- fixed(0.82) ; label("Total slowly perfused group volume including fat, fraction of body weight (fraction)") # Supplement 1 VSc = 0.82 - VFc
+    fvol_fat <- fixed(0.07) ; label("Fat tissue volume, fraction of body weight (fraction)") # Table 1 VFc; Supplement 1 VFc = 0.07
+    fvol_liver <- fixed(0.034) ; label("Liver tissue volume, fraction of body weight (fraction)") # Table 1 VLc; Supplement 1 VLc = 0.034
+    fvol_intestine <- fixed(0.014) ; label("Small-intestine tissue volume, fraction of body weight (fraction)") # Table 1 VSic; Supplement 1 VSic = 0.014
+    fvol_blood <- fixed(0.074) ; label("Total blood volume, fraction of body weight (fraction)") # Table 1 VBc; Supplement 1 VBc = 0.074
+    fvol_rapidly_perfused_total <- fixed(0.09) ; label("Total richly perfused group volume including liver and small intestine, fraction of body weight (fraction)") # Supplement 1 VRc = 0.09 - VLc - VSic
+    fvol_slowly_perfused_total <- fixed(0.82) ; label("Total slowly perfused group volume including fat, fraction of body weight (fraction)") # Supplement 1 VSc = 0.82 - VFc
 
     # Blood flow fractions of cardiac output (Brown et al. 1997).
     # Supplement 1 defines: QSic = 0.76 * 0.014 / 0.09 (= 0.11822; Table 1 rounds to 0.118),
@@ -192,7 +193,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     # =========================================================================
     lka <- fixed(log(1.16)) ; label("First-order GI absorption rate constant, passive plus OCT1 active uptake (1/h)") # Methods p. 3285; Supplement 1 Ka = 1.16 (0.58 * 2)
 
-    mpl <- fixed(35) ; label("Rat liver microsomal protein yield (mg/g)") # Methods, Table 2 footnote a, Supplement 1 MPL = 35
+    mppgl <- fixed(35) ; label("Rat liver microsomal protein yield (mg/g)") # Methods, Table 2 footnote a, Supplement 1 MPL = 35
     vmax_liver_c <- fixed(0.06) ; label("Unscaled liver microsomal Vmax for monocrotaline depletion (nmol/min/mg)") # Table 2 Liver Vmax; Supplement 1 VmaxLM1c = 0.06
     km_liver <- fixed(9.22) ; label("Liver microsomal Km for monocrotaline depletion (umol/L)") # Supplement 1 KmLM1 = 9.22 (Table 2 rounds to 9.2)
 
@@ -212,18 +213,18 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     # 1. Tissue volumes (L; tissue density assumed 1 kg/L) and blood flows (L/h)
     #    Supplement 1 lines 40-98.
     # -------------------------------------------------------------------------
-    fv_rapidly_perfused <- fv_rapidly_perfused_total - fv_liver - fv_intestine
-    fv_slowly_perfused <- fv_slowly_perfused_total - fv_fat
+    fv_rapidly_perfused <- fvol_rapidly_perfused_total - fvol_liver - fvol_intestine
+    fv_slowly_perfused <- fvol_slowly_perfused_total - fvol_fat
 
-    v_fat <- fv_fat * WT
-    v_liver <- fv_liver * WT
-    v_intestine <- fv_intestine * WT
+    v_fat <- fvol_fat * WT
+    v_liver <- fvol_liver * WT
+    v_intestine <- fvol_intestine * WT
     v_rapidly_perfused <- fv_rapidly_perfused * WT
     v_slowly_perfused <- fv_slowly_perfused * WT
-    v_blood <- fv_blood * WT
+    v_blood <- fvol_blood * WT
 
     qc <- qc_per_kg * WT^e_wt_qc
-    fq_intestine <- fq_rapidly_perfused_total * fv_intestine / fv_rapidly_perfused_total
+    fq_intestine <- fq_rapidly_perfused_total * fvol_intestine / fvol_rapidly_perfused_total
     fq_liver <- fq_splanchnic_total - fq_intestine
     fq_rapidly_perfused <- fq_rapidly_perfused_total - fq_liver - fq_intestine
     fq_slowly_perfused <- fq_slowly_perfused_total - fq_fat
@@ -247,9 +248,9 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     kp_slowly_perfused <- exp(lkp_slowly_perfused)
     kp_intestine <- exp(lkp_intestine)
 
-    liver_g_per_kg <- fv_liver * 1000
-    intestine_g_per_kg <- fv_intestine * 1000
-    vmax_liver <- vmax_liver_c / 1000 * 60 * mpl * liver_g_per_kg * WT
+    liver_g_per_kg <- fvol_liver * 1000
+    intestine_g_per_kg <- fvol_intestine * 1000
+    vmax_liver <- vmax_liver_c / 1000 * 60 * mppgl * liver_g_per_kg * WT
     vmax_intestine <- vmax_intestine_c / 1000 * 60 * mpsi * intestine_g_per_kg * WT
 
     # -------------------------------------------------------------------------

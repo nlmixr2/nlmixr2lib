@@ -61,6 +61,10 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     "virus_resistant"
   )
 
+  paper_specific_parameters <- c(
+    "ec50r_ratio", "lec50s", "leta", "lgammaM", "lkpv", "lm", "ma_star", "n_phago", "u0",
+    "z_feedback"
+  )
   units <- list(
     time = "day",
     dosing = paste(

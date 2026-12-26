@@ -127,9 +127,9 @@ Mezochow_2019_rifampicin <- function() {
     label("Half-life of the autoinduction of CLint,max (h)") # Table 2 'Half-life of the rifampicin clearance induction process (t1/2, days)' = 4.5 days = 108 h
     lkm <- fixed(log(3.35))
     label("Michaelis-Menten constant for saturation of the intrinsic hepatic clearance by the liver concentration (mg/L)") # Table 2 'Michaelis-Menten constant ... (Km, mg/l)' = 3.35
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Hepatic blood flow QH for a 55 kg adult (L/h)") # Table 2 'Hepatic flow rate (QH, liters/hour)' = 50, footnote b
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver compartment volume VH for a 55 kg adult (L)") # Table 2 'Volume of hepatic compartment (VH, liters)' = 1, footnote a
     lka <- fixed(log(1.15))
     label("First-order absorption rate constant from the gut into the liver (1/h)") # Table 2 'Absorption rate constant (Ka, hour-1)' = 1.15
@@ -141,11 +141,11 @@ Mezochow_2019_rifampicin <- function() {
     # ----- Allometric exponents (Table 2 footnotes a and b) ----------------
     e_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 2 footnote a 'Allometrically scaled according to (weight/55 kg)'
-    e_wt_vh <- fixed(1)
+    e_wt_v_liver <- fixed(1)
     label("Allometric exponent of body weight on VH (unitless)") # Table 2 footnote a on VH
     e_wt_clint_max <- fixed(0.75)
     label("Allometric exponent of body weight on CLint,max0 and CLint,maxss (unitless)") # Table 2 footnote b 'Allometrically scaled according to (weight/55 kg)0.75'
-    e_wt_qh <- fixed(0.75)
+    e_wt_q_liver <- fixed(0.75)
     label("Allometric exponent of body weight on QH (unitless)") # Table 2 footnote b on QH
 
     # ----- Between-subject variability --------------------------------------
@@ -171,13 +171,13 @@ Mezochow_2019_rifampicin <- function() {
   model({
     # Allometric scaling to a 55 kg adult (Table 2 footnotes a and b).
     allm_v <- (WT / 55)^e_wt_vc
-    allm_vh <- (WT / 55)^e_wt_vh
+    allm_vh <- (WT / 55)^e_wt_v_liver
     allm_cl <- (WT / 55)^e_wt_clint_max
-    allm_qh <- (WT / 55)^e_wt_qh
+    allm_qh <- (WT / 55)^e_wt_q_liver
 
     vc <- exp(lvc + etalvc) * allm_v
-    vh <- exp(lvh) * allm_vh
-    qh <- exp(lqh) * allm_qh
+    v_liver <- exp(lv_liver) * allm_vh
+    q_liver <- exp(lq_liver) * allm_qh
     ka <- exp(lka)
     km <- exp(lkm)
     ke0 <- exp(lke0)
@@ -198,15 +198,15 @@ Mezochow_2019_rifampicin <- function() {
     #   EH    = CLint * fu / (CLint * fu + QH)
     #   CLH   = QH * EH
     # with CH the liver-compartment concentration (Figure 1).
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint <- clint_max * km / (c_liver + km)
-    eh <- clint * fu / (clint * fu + qh)
+    eh <- clint * fu / (clint * fu + q_liver)
 
     # Figure 1 rate constants: liver -> eliminated CLH/VH, liver -> central
     # QH*(1-EH)/VH, central -> liver QH/V.
     d/dt(depot) <- -ka * depot
-    d/dt(liver) <- ka * depot - qh * eh / vh * liver - qh * (1 - eh) / vh * liver + qh / vc * central
-    d/dt(central) <- qh * (1 - eh) / vh * liver - qh / vc * central
+    d/dt(liver) <- ka * depot - q_liver * eh / v_liver * liver - q_liver * (1 - eh) / v_liver * liver + q_liver / vc * central
+    d/dt(central) <- q_liver * (1 - eh) / v_liver * liver - q_liver / vc * central
     f(depot) <- exp(lfdepot)
 
     Cc <- central / vc

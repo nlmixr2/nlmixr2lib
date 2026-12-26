@@ -11,6 +11,18 @@ LHostis_2023_gefitinib_qsp <- function() {
     "TumorGrowth.ant, Clinical.ant) and Supplementary Information A."
   )
   vignette <- "LHostis_2023_gefitinib_qsp"
+  paper_specific_parameters <- c(
+    "ddeath", "depthum", "dprolif", "e_braf", "e_kras", "e_metamp", "e_metmut", "e_metmutamp",
+    "e_pik3ca", "gcd", "gcp", "lagpref", "lakttot", "legfrtot", "lerktot", "lfunbtt_h",
+    "lfunbtt_x", "lhgf", "lk0e_h", "lk0e_x", "lkab_h", "lkab_x", "lkakt", "lkdakt", "lkderk",
+    "lkdmek", "lkdmet", "lkdnecr", "lkdp3", "lkdpip3", "lkdraf", "lkdras", "lkerk", "lki_del19",
+    "lki_del19t", "lki_ex20r", "lki_ex20s", "lki_l858r", "lki_l858rt", "lki_wt", "lkmek",
+    "lkmis_h", "lkmis_x", "lkp3eg", "lkp3met", "lkp3ras", "lkpipd", "lkpipp", "lkraf", "lkraseg",
+    "lkrasmet", "lmaxvolhuman", "lmaxvolinvitro", "lmektot", "lmettot", "logangio", "logkdis_h",
+    "logkdis_x", "logkibar_h", "logkibar_x", "lpi3ktot", "lpiptot", "lpp2a", "lprolivfrac",
+    "lpten", "lraftot", "lrastot", "lrefbw_is", "lrefbw_mouse", "lrefbw_pk", "lresinit", "lvtis",
+    "maxdeathinhib"
+  )
   units <- list(
     time = "day",
     dosing = "mg (gefitinib, oral)",

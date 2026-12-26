@@ -46,6 +46,13 @@ Wang_2016_msc_human <- function() {
   # change (dose into vp_liver), shown in the vignette, not a structural change.
   dosing <- "venous"
 
+  paper_specific_parameters <- c(
+    "fart", "fb_heart", "fb_kidney", "fb_liver", "fb_lung", "fb_rest", "fb_spleen",
+    "karrest_heart", "karrest_kidney", "karrest_liver", "karrest_lung", "karrest_rest",
+    "karrest_spleen", "kdep_blood", "kdep_heart", "kdep_kidney", "kdep_liver", "kdep_lung",
+    "kdep_rest", "kdep_spleen", "krelease_heart", "krelease_kidney", "krelease_liver",
+    "krelease_lung", "krelease_rest", "krelease_spleen"
+  )
   units <- list(
     time = "h",
     dosing = "cells",
@@ -122,17 +129,17 @@ Wang_2016_msc_human <- function() {
     label("Fraction of cardiac output to heart (unitless)") # Table S1 human
 
     # Organ volumes as fraction of body weight (rest-of-body is the balance).
-    fv_lung <- fixed(0.014)
+    fvol_lung <- fixed(0.014)
     label("Lung volume as a fraction of body weight (unitless)") # Table S1 human
-    fv_liver <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver volume as a fraction of body weight (unitless)") # Table S1 human
-    fv_spleen <- fixed(0.0026)
+    fvol_spleen <- fixed(0.0026)
     label("Spleen volume as a fraction of body weight (unitless)") # Table S1 human
-    fv_kidney <- fixed(0.00448)
+    fvol_kidney <- fixed(0.00448)
     label("Kidney volume as a fraction of body weight (unitless)") # Table S1 human
-    fv_heart <- fixed(0.0048)
+    fvol_heart <- fixed(0.0048)
     label("Heart volume as a fraction of body weight (unitless)") # Table S1 human
-    fv_blood <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume as a fraction of body weight (unitless)") # Table S1 human
 
     # Volume fraction of blood within each organ (vascular space).
@@ -239,13 +246,13 @@ Wang_2016_msc_human <- function() {
     qrest <- co * (1 - fq_liver - fq_spleen - fq_kidney - fq_heart)
 
     # ---- Compartment volumes (L) ----
-    vlu <- fv_lung * bw
-    vli <- fv_liver * bw
-    vsp <- fv_spleen * bw
-    vki <- fv_kidney * bw
-    vhe <- fv_heart * bw
-    vbl <- fv_blood * bw
-    vrest <- bw * (1 - fv_lung - fv_liver - fv_spleen - fv_kidney - fv_heart - fv_blood)
+    vlu <- fvol_lung * bw
+    vli <- fvol_liver * bw
+    vsp <- fvol_spleen * bw
+    vki <- fvol_kidney * bw
+    vhe <- fvol_heart * bw
+    vbl <- fvol_blood * bw
+    vrest <- bw * (1 - fvol_lung - fvol_liver - fvol_spleen - fvol_kidney - fvol_heart - fvol_blood)
 
     vvlu <- vlu * fb_lung
     vvli <- vli * fb_liver

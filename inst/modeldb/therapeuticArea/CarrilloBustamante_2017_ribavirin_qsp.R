@@ -45,6 +45,9 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
 
   paper_specific_compartments <- c("ast")
 
+  paper_specific_parameters <- c(
+    "lED50F", "lED50R", "lR0", "lcA", "lsx", "t_treat_end", "t_treat_start"
+  )
   units <- list(
     time = "day",
     dosing = paste(
@@ -179,9 +182,9 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     label("Free-virion clearance rate c (1/day)") # Methods: c fixed to 20 /day
     lcA <- fixed(log(1))
     label("AST clearance rate cA (1/day)") # Methods: cA fixed to 1 /day
-    lT0 <- fixed(log(1e6))
+    ltarget0 <- fixed(log(1e6))
     label("Initial target-cell density T0 (cells/mL)") # Methods/Table 1: T0 = 1e6 cells/ml
-    lV0 <- fixed(log(10))
+    lvirus0 <- fixed(log(10))
     label("Initial virion concentration V0 (FFU/mL)") # Methods/Table 1: V0 = 10 FFU/ml
 
     # =========================================================================
@@ -220,15 +223,15 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     ED50R <- exp(lED50R)
     c <- exp(lc)
     cA <- exp(lcA)
-    T0 <- exp(lT0)
-    V0 <- exp(lV0)
+    target0 <- exp(ltarget0)
+    virus0 <- exp(lvirus0)
 
     # =========================================================================
     # 2. Infection-rate constant beta from R0 (Methods: beta = R0 * c * delta
     # / (p * T0)). Only the product p * T0 is identifiable, so beta uses the
     # baseline (untreated) p and delta.
     # =========================================================================
-    beta <- R0 * c * delta / (p * T0)
+    beta <- R0 * c * delta / (p * target0)
 
     # =========================================================================
     # 3. Dose-dependent Emax (Hill = 1) drug effectiveness, gated to the
@@ -263,9 +266,9 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # infected cells; V0 inoculum seeds the infection; AST at its infection-
     # free steady state sx / cA.
     # =========================================================================
-    target(0) <- T0
+    target(0) <- target0
     infected(0) <- 0
-    virus(0) <- V0
+    virus(0) <- virus0
     ast(0) <- sx / cA
 
     # =========================================================================

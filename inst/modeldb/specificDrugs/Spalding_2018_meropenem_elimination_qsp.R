@@ -25,6 +25,10 @@ Spalding_2018_meropenem_elimination_qsp <- function() {
     sep = " "
   )
   vignette <- "Spalding_2018_meropenem_qsp"
+  paper_specific_parameters <- c(
+    "alpha_abx", "delta_rev", "gamma_trans", "h0", "phi_rod", "r_growth", "r_nutrient", "rho_bind",
+    "rho_kill"
+  )
   units <- list(time = "min", dosing = "ug/mL", concentration = "ug/mL")
 
   # Declared explicitly because the initial meropenem concentration A0 (ug/mL)

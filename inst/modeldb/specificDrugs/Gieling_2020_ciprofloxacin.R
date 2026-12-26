@@ -125,7 +125,7 @@ Gieling_2020_ciprofloxacin <- function() {
     # (17.394 L/h), so exp(lcl_renal) * (CRCL / 78) equals 0.223 * CRCL
     # identically (matching the base-model CL of 20.3 L/h, Figure S1, and
     # Figure 1 PTA curves).
-    lcl_nonren <- log(3.77);       label("Non-renal clearance at FFM 58.2 kg (L/h)")                       # Table S1 'theta CLnon-renal (L/h)' = 3.77 (RSE 0.8%)
+    lcl_nonrenal <- log(3.77);       label("Non-renal clearance at FFM 58.2 kg (L/h)")                       # Table S1 'theta CLnon-renal (L/h)' = 3.77 (RSE 0.8%)
     lcl_renal  <- log(0.223 * 78); label("Renal clearance at absolute MDRD eGFR 78 mL/min (L/h)")          # Table S1 'theta CLrenal (L/h/mL/min)' = 0.223 (RSE 0.4%) * median MDRD 78 mL/min
     lvc        <- log(65.8);       label("Central volume of distribution V1 at FFM 58.2 kg (L)")           # Table S1 'V1 (L)' = 65.8 (RSE 1.3%)
     lq         <- log(58.2);       label("Intercompartmental clearance Q at FFM 58.2 kg (L/h)")            # Table S1 'Q (L/h)' = 58.2 (RSE 2.7%)
@@ -163,9 +163,9 @@ Gieling_2020_ciprofloxacin <- function() {
     # 2. Individual PK parameters
     # Total clearance = FFM-scaled non-renal CL + absolute-MDRD-scaled renal CL,
     # with log-normal IIV and IOV applied to total CL.
-    cl_nonren <- exp(lcl_nonren) * (FFM / 58.2)^e_ffm_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal) * (FFM / 58.2)^e_ffm_cl_q
     cl_renal  <- exp(lcl_renal)  * (CRCL / 78)
-    cl        <- (cl_nonren + cl_renal) * exp(etalcl + iov_cl)
+    cl        <- (cl_nonrenal + cl_renal) * exp(etalcl + iov_cl)
 
     vc <- exp(lvc + etalvc) * (FFM / 58.2)^e_ffm_vc_vp
     q  <- exp(lq)           * (FFM / 58.2)^e_ffm_cl_q

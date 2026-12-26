@@ -21,6 +21,7 @@ Miller_2016_terbutaline <- function() {
     "doi:10.1016/j.scitotenv.2015.12.145."
   )
   vignette <- "Miller_2016_gammarus_bioconcentration"
+  paper_specific_parameters <- c("cwater_depur", "cwater_uptake")
   units <- list(
     time = "day",
     dosing = "none (exposure enters through the water-concentration inputs)",

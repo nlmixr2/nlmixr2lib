@@ -32,6 +32,10 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     sep = " "
   )
   vignette <- "Brown_2017_sofosbuvir_ledipasvir"
+  paper_specific_parameters <- c(
+    "alphad1r", "alphas", "fracres0", "lec50d1r", "lec50d1s", "lec50d2s", "lh1r", "lh1s", "lh2s",
+    "lklossr1", "lklosss", "lkturnr1", "lkturns"
+  )
   units <- list(
     time = "day",
     dosing = "pg/mL or ng/mL (constant drug concentration covariate)",

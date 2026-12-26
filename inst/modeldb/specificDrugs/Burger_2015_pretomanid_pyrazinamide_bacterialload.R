@@ -10,6 +10,7 @@ Burger_2015_pretomanid_pyrazinamide_bacterialload <- function() {
     sep = " "
   )
   vignette <- "Burger_2015_tb_eba"
+  paper_specific_parameters <- c("node_time", "node_width")
   units <- list(
     time = "day",
     dosing = "mg",

@@ -36,6 +36,12 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     sep = " "
   )
   vignette <- "Niu_2020_birinapant_paclitaxel"
+  paper_specific_parameters <- c(
+    "f_apo_0", "f_g0g1_0", "f_s_0", "gam_bax_apm", "gam_bax_bax", "gam_bax_pp65", "gam_bcl2_pp65",
+    "gam_bcl2_pstat3", "gam_bcl2_vdac1", "gam_ciap1_ap", "gam_ciap1_apm", "gam_elys_elys",
+    "gam_elys_ma", "gam_linear_prot", "gam_pp65_ciap1", "gam_pstat3_pjnk", "live0", "lkap",
+    "lkapm0", "lkma0", "lkpl", "sti_irak4"
+  )
   units <- list(
     time = "h",
     dosing = "nmol/L",

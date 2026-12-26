@@ -42,6 +42,7 @@ Li_2014_clozapine_rat <- function() {
     sep = " "
   )
   vignette <- "Li_2014_clozapine_rat"
+  paper_specific_parameters <- c("lvecf", "lvecf_norcloz")
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
   # Clearances are reported in L/min and rate constants in 1/min
   # (Table 1 and Figure 1), so time is minutes. Doses are 10 mg/kg

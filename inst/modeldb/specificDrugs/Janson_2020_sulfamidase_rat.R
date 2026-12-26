@@ -2,6 +2,10 @@ Janson_2020_sulfamidase_rat <- function() {
   description <- "Preclinical (rat). Serum / CSF / brain-interstitial-fluid distribution model for recombinant human sulfamidase (rhSulfamidase) after a single 30 mg/kg IV dose in awake, freely-moving male Sprague Dawley rats (Janson 2020): three-compartment serum disposition, an asymmetric central<->CSF exchange with an added deep-CSF distribution compartment, and a transit-delayed central->brain-interstitial-fluid distribution with direct ISF-to-serum return and an added deep-ISF distribution compartment. Enzyme-replacement candidate for mucopolysaccharidosis IIIA; the unmodified comparator to CM-rhSulfamidase."
   reference <- "Janson J, Andersson G, Bergquist L, Eriksson M, Folgering JHA. Impact of chemical modification of sulfamidase on distribution to brain interstitial fluid and to CSF after an intravenous administration in awake, freely-moving rats. Mol Genet Metab Rep. 2020;22:100554. doi:10.1016/j.ymgmr.2019.100554"
   vignette <- "Janson_2020_sulfamidase_brain_distribution"
+  paper_specific_parameters <- c(
+    "lk_csf_csfdeep", "lk_csfdeep_csf", "lk_isf_isfdeep", "lk_isfdeep_isf", "lvcsfdeep",
+    "lvisfdeep"
+  )
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
   # `csfdeep` and `isfdeep` are the paper's second distribution compartments
@@ -45,7 +49,7 @@ Janson_2020_sulfamidase_rat <- function() {
     # ----- CSF: asymmetric central<->CSF exchange plus a deep-CSF distribution
     # compartment. Directional clearances encoded as the canonical rate-constant
     # pair (= clearance / source-compartment volume).
-    lvcsf <- log(0.00056); label("CSF volume of distribution (L/kg)") # Table 2: CSF V 0.56 mL/kg
+    lv_csf <- log(0.00056); label("CSF volume of distribution (L/kg)") # Table 2: CSF V 0.56 mL/kg
     lk_central_csf <- log(1.8e-3 / 21); label("Serum-to-CSF transfer rate constant (1/h)") # Table 2: CL to CSF 1.8e-3 mL/(kg*h) / Vc 21 mL/kg
     lk_csf_central <- log(0.43 / 0.56); label("CSF-to-serum transfer rate constant (1/h)") # Table 2: CL from CSF 0.43 mL/(kg*h) / Vcsf 0.56 mL/kg
     lvcsfdeep <- log(0.016); label("Deep-CSF (second distribution) volume (L/kg)") # Table 2: CSF V4 16 mL/kg
@@ -82,7 +86,7 @@ Janson_2020_sulfamidase_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
     vcsfdeep <- exp(lvcsfdeep)
     visf <- exp(lvisf)
     visfdeep <- exp(lvisfdeep)
@@ -100,7 +104,7 @@ Janson_2020_sulfamidase_rat <- function() {
     Cc <- central / vc
     Cp1 <- peripheral1 / vp
     Cp2 <- peripheral2 / vp2
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     Cisf <- isf / visf
 
     # Serum three-compartment disposition plus CSF and brain-ISF exchanges.

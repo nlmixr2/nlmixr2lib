@@ -103,7 +103,7 @@ paper <- list(
   kpc = c(mean = 15.603, median = 14.915), # 1/h
   kcs = c(mean = 27.805, median = 27.189), # 1/h
   ksc = c(mean = 35.756, median = 39.671), # 1/h
-  vcsf = c(mean = 16.293, median = 13.425), # L
+  v_csf = c(mean = 16.293, median = 13.425), # L
   fdepot = c(mean = 0.903, median = 1.000),
   # Human PD, Table 5
   popmax = c(mean = 9066008.322, median = 9986903.386), # CFU/mL
@@ -167,7 +167,7 @@ dose and clearance. This is a direct algebraic consequence of Eqs 2-6 and a
 strong check on the four rate constants and two volumes at once.
 
 ```{r partition}
-part_closed <- with(paper, (kcs[["mean"]] / ksc[["mean"]]) * (vc[["mean"]] / vcsf[["mean"]]))
+part_closed <- with(paper, (kcs[["mean"]] / ksc[["mean"]]) * (vc[["mean"]] / v_csf[["mean"]]))
 
 # Trough-to-trough on the last full day, where the system is at steady state.
 ss <- sim_typ |> filter(time >= 24 * (paper$ndays - 1), time <= 24 * paper$ndays)

@@ -21,6 +21,7 @@ FDA_1995_saquinavir <- function() {
     sep = " "
   )
   vignette <- "FDA_1995_saquinavir"
+  paper_specific_parameters <- c("int_max", "lkslope_drug")
   units <- list(
     time = "day",
     dosing = "(none; saquinavir exposure enters through the AUC_SAQUINAVIR covariate)",

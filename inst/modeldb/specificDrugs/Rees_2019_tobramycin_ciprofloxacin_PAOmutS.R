@@ -19,6 +19,10 @@ Rees_2019_tobramycin_ciprofloxacin_PAOmutS <- function() {
     sep = " "
   )
   vignette <- "Rees_2019_tobramycin_ciprofloxacin"
+  paper_specific_parameters <- c(
+    "kc50_cip", "kmax_cip_ir", "kmax_cip_ri", "kmax_cip_ss", "kmax_tob_ir", "kmax_tob_ri",
+    "kmax_tob_ss", "log10cfu0", "log10cfumax", "log10mf_tob"
+  )
   units <- list(time = "h", dosing = "mg/L", concentration = "log10 CFU/mL")
   dosing <- c("ctob", "ccip")
 

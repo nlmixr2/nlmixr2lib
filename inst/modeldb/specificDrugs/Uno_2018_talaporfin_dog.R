@@ -19,6 +19,7 @@ Uno_2018_talaporfin_dog <- function() {
     "PMCID:PMC6466385."
   )
   vignette <- "Uno_2018_talaporfin_dog"
+  paper_specific_parameters <- c("lk32", "r1", "r2", "r3", "rmyo")
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   covariateData <- list()

@@ -24,6 +24,10 @@ Parkinson_2013_MRK560 <- function() {
   )
   vignette <- "Parkinson_2013_MRK560"
 
+  paper_specific_parameters <- c(
+    "f_dose_exp", "f_dose_int", "f_dose_slope", "leci_insol", "leci_sol", "lpslope_insol",
+    "lpslope_sol"
+  )
   units <- list(time = "h", dosing = "umol/kg", concentration = "umol/L")
 
   # Soluble and insoluble brain Abeta40 are turnover states measured as

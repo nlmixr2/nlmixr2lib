@@ -10,6 +10,7 @@ Vongjarudech_2025_bedaquiline_QTcTBT <- function() {
   vignette <- "Vongjarudech_2025_bedaquiline_QTc"
   paper_specific_etas <- c("eta_rbase_exp_max", "eta_re_add", "eta_re_repl")
   paper_specific_residual_sds <- c("addSdRepl")
+  paper_specific_parameters <- c("addSdRepl")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model driven by time after the start of treatment, clock time, and a per-record M2 concentration covariate)",

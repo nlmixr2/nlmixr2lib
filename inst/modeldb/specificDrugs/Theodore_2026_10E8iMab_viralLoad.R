@@ -2,6 +2,7 @@ Theodore_2026_10E8iMab_viralLoad <- function() {
   description <- "Closed-form biphasic HIV-1 viral-load decay curve applied to viremic adults living with HIV-1 after a single 10 mg/kg IV infusion of the bispecific broadly neutralizing antibody 10E8.4/iMab: the combination-ART decay model V(t) = V0 * (A1 exp(-delta t) + A2 exp(-mu_m t) + (1 - A1 - A2) exp(-c t)) started after a 2-day lag, with first- and second-phase half-lives fixed to ART values (0.69 and 25 days), free-virus clearance fixed at 23/day, and only the composite infection parameter K fitted per participant. Not exposure-driven: it assumes full antiviral effect and describes the decline up to rebound only (Theodore 2026, group H)."
   reference <- "Theodore DA, Huang Y, Mayer BT, et al. Bispecific 10E8.4/iMab broadly neutralizing antibody in people with or without HIV-1: a partially randomized phase 1 trial. Nat Med. 2026;32(7):2533-2545. doi:10.1038/s41591-026-04472-w"
   vignette <- "Theodore_2026_10E8iMab"
+  paper_specific_parameters <- c("k_vl", "log10_vl0", "mu_m")
   units <- list(time = "day", dosing = "mg", concentration = "log10 copies/mL")
 
   covariateData <- list()

@@ -348,7 +348,7 @@ theta_base <- ui$theta
 sens_spec <- tibble::tribble(
   ~paper_symbol, ~param_name,            ~is_log, ~is_wt,
   "BW",          "WT",                   FALSE,   TRUE,
-  "VLc",         "fv_liver",             FALSE,   FALSE,
+  "VLc",         "fvol_liver",             FALSE,   FALSE,
   "PRmet",       "lkp_rapidly_perfused", TRUE,    FALSE,
   "ka",          "lka",                  TRUE,    FALSE,
   "Fa",          "lfdepot",              TRUE,    FALSE,

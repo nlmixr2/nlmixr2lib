@@ -41,6 +41,12 @@ Besbassi_2026_blinatumomab_qsp <- function() {
   )
   vignette <- "Besbassi_2026_cytokine_release_syndrome"
 
+  paper_specific_parameters <- c(
+    "bl_tnf", "kmacrecruit", "lec50act", "lec50mac", "lic50il10", "lkdeathact", "lkdeathcyt",
+    "lkdeathexh", "lkdegifng", "lkdegil10", "lkdegil1b", "lkdegil6", "lkdegtnf", "lkdiff",
+    "lkexhaust", "lkmfb", "lkmrecruit", "lkprodifng", "lkprodil10mac", "lkprodil1bmac",
+    "lkprodil6mac", "lkprodtnf", "lkprolif", "lkturn", "lmacpool", "ltactmax", "ltrestss", "phiT"
+  )
   units <- list(
     time = "h",
     dosing = "mg",

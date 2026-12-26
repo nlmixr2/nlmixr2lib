@@ -29,6 +29,10 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     "virus_s2"
   )
 
+  paper_specific_parameters <- c(
+    "d_target", "delta_inf", "drug_on", "lkcure", "lksuper", "log10_i0_s2", "log10_phi_s1",
+    "lr_s2", "rho_t", "t_treat", "tmax_hep", "w_drug"
+  )
   units <- list(
     time = "day",
     dosing = "no dosing events (exposure enters via constant D/EC50 on days 0-7 followed by exponential washout at rate w = 0.49 /day; Subject 5 received grazoprevir 800 mg orally once daily for 7 days)",

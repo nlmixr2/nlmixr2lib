@@ -31,6 +31,7 @@ Sedaghat_2011_antiretroviral_viralcycle <- function() {
     sep = " "
   )
   vignette <- "Sedaghat_2011_antiretroviral_viralcycle"
+  paper_specific_parameters <- c("delta_inhib", "delta_pre", "kHIV", "lkdrug")
   units <- list(time = "day", dosing = "umol/L", concentration = "umol/L")
 
   # xpre / xpost / xinhib are the three infected-cell stages of the viral

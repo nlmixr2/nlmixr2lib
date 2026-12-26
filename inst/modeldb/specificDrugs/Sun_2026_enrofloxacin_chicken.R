@@ -26,6 +26,7 @@ Sun_2026_enrofloxacin_chicken <- function() {
     sep = " "
   )
   vignette <- "Sun_2026_enrofloxacin_chicken"
+  paper_specific_parameters <- c("lk_cipro_form")
   units <- list(
     time = "h",
     dosing = "mg/kg",

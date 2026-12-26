@@ -32,6 +32,30 @@ Caruso_2020_eculizumab_qsp <- function() {
   )
   vignette <- "Caruso_2020_eculizumab_qsp"
   dosing <- "eculizumab"
+  paper_specific_parameters <- c(
+    "Avogadro", "B_init", "C3_init", "C5_init", "C6_init", "C7_init", "C8_init", "C9_init",
+    "CD59_init", "CR1_init", "C_e", "Cn_init", "DAF_init", "D_init", "H_LDH50", "H_init", "I_init",
+    "K_C3_m_C3_H2OBb", "K_C3_m_C3bBb", "K_C3_m_C3bBbP", "K_C5_m_C3bBbC3b", "K_D_m_C3_H2OB",
+    "K_D_m_C3bB", "K_FI_m_C3bH", "LDH0", "LDHmax", "MAC50", "MW_ecu", "MW_h", "N_h_e", "P_init",
+    "Surface_init", "V_e", "Vn_init", "ce_assay", "invivo_c3_scale", "invivo_surf_scale",
+    "k_C3_cat_C3_H2OBb", "k_C3_cat_C3bBb", "k_C3_cat_C3bBbP", "k_C5_cat_C3bBbC3b",
+    "k_D_cat_C3_H2OB", "k_D_cat_C3bB", "k_FI_cat_C3bH", "k_el_B", "k_el_Ba", "k_el_Bb", "k_el_C3",
+    "k_el_C3a", "k_el_C3dg", "k_el_C5", "k_el_C5a", "k_el_C6", "k_el_C7", "k_el_C8", "k_el_C9",
+    "k_el_Cn", "k_el_D", "k_el_H", "k_el_I", "k_el_P", "k_el_Vn", "k_el_ecu", "k_el_iC3b",
+    "k_m_C3_H20B", "k_m_C3_H2OBb", "k_m_C3bB", "k_m_C3bBb", "k_m_C3bBbC3b", "k_m_C3bBbC3bC5bC6",
+    "k_m_C3bBbC3bP", "k_m_C3bBbCR1_decay", "k_m_C3bBbDAF", "k_m_C3bBbDAF_decay",
+    "k_m_C3bBbH_decay", "k_m_C3bBbP", "k_m_C3bCR1", "k_m_C3bH", "k_m_C3bP", "k_m_C5b", "k_m_C5b8",
+    "k_m_C5b9", "k_m_CD59C5b9", "k_m_CnC5b7", "k_m_CnC5b8", "k_m_CnC5b9", "k_m_VnC5b7",
+    "k_m_VnC5b8", "k_m_VnC5b9", "k_m_iC3bCR1", "k_m_iC3bP", "k_p_C3_H20", "k_p_C3_H20B",
+    "k_p_C3bB", "k_p_C3bBbC3b", "k_p_C3bBbC3bC5bC6", "k_p_C3bBbDAF", "k_p_C3bCR1", "k_p_C3bH",
+    "k_p_C3bH_surf", "k_p_C3bP", "k_p_C3b_surface", "k_p_C5b7", "k_p_C5b7_micelle",
+    "k_p_C5b7_surface", "k_p_C5b8", "k_p_C5b9", "k_p_CD59C5b9", "k_p_CnC5b7", "k_p_CnC5b8",
+    "k_p_CnC5b9", "k_p_VnC5b7", "k_p_VnC5b8", "k_p_VnC5b9", "k_p_fC3b", "k_p_hC3b", "k_p_iC3bCR1",
+    "k_p_iC3bP", "k_pr_B", "k_pr_C3", "k_pr_C5", "k_pr_C6", "k_pr_C7", "k_pr_C8", "k_pr_C9",
+    "k_pr_CD59", "k_pr_CR1", "k_pr_Cn", "k_pr_D", "k_pr_DAF", "k_pr_H", "k_pr_I", "k_pr_P",
+    "k_pr_Vn", "k_pr_surface", "koff_ecu", "scale_cd59", "scale_cr1", "scale_daf", "serum_frac",
+    "use_ecu", "use_surface", "use_turnover"
+  )
   units <- list(time = "s", dosing = "mg", concentration = "M")
 
   # All 95 active biochemical species of the alternative complement pathway

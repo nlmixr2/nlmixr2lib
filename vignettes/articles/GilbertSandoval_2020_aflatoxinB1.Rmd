@@ -367,16 +367,16 @@ run_sa <- function(ui, wt0, doses, dose_labels, labels_map, log_params,
 }
 
 rat_map <- c(
-  fv_liver = "VLc", fv_fat = "VFc", fv_kidney = "VKc",
-  fv_rapidly_perfused = "VRc", fv_slowly_perfused = "VSc", fv_blood = "VBc",
+  fvol_liver = "VLc", fvol_fat = "VFc", fvol_kidney = "VKc",
+  fvol_rapidly_perfused = "VRc", fvol_slowly_perfused = "VSc", fvol_blood = "VBc",
   fq_liver = "QLc", fq_fat = "QFc", fq_kidney = "QKc",
   fq_rapidly_perfused = "QRc", fq_slowly_perfused = "QSc",
-  lkst = "ksto", lktr = "kin", lka = "ka", lkfec = "kfe",
+  lkst = "ksto", lktr = "kin", lka = "ka", lkfeces = "kfe",
   lkp_liver = "PL", lkp_fat = "PF", lkp_kidney = "PK",
   lkp_rapidly_perfused = "PR", lkp_slowly_perfused = "PS",
   s9pl = "S9PL", vmax_afb1_s9 = "VmaxAFB1c", lkm = "KmAFB1"
 )
-rat_log <- c("lkst", "lktr", "lka", "lkfec", "lkp_liver", "lkp_fat",
+rat_log <- c("lkst", "lktr", "lka", "lkfeces", "lkp_liver", "lkp_fat",
              "lkp_kidney", "lkp_rapidly_perfused", "lkp_slowly_perfused", "lkm")
 flow_nms <- c("fq_liver", "fq_fat", "fq_kidney", "fq_rapidly_perfused", "fq_slowly_perfused")
 
@@ -392,17 +392,17 @@ sa_rat <- run_sa(
   dplyr::mutate(panel = "A) Rat (0.4 ug/kg vs 5 mg/kg)")
 
 hum_map <- c(
-  fv_liver = "VLc", fv_fat = "VFc", fv_kidney = "VKc",
-  fv_rapidly_perfused = "VRc", fv_slowly_perfused = "VSc", fv_blood = "VBc",
+  fvol_liver = "VLc", fvol_fat = "VFc", fvol_kidney = "VKc",
+  fvol_rapidly_perfused = "VRc", fvol_slowly_perfused = "VSc", fvol_blood = "VBc",
   fq_liver = "QLc", fq_fat = "QFc", fq_kidney = "QKc",
   fq_rapidly_perfused = "QRc", fq_slowly_perfused = "QSc",
-  lkst = "ksto", lktr = "kin", lka = "ka", lkfec = "kfe",
+  lkst = "ksto", lktr = "kin", lka = "ka", lkfeces = "kfe",
   lkp_liver = "PL", lkp_fat = "PF", lkp_kidney = "PK",
   lkp_rapidly_perfused = "PR", lkp_slowly_perfused = "PS",
-  mpl = "MPL", vmax_afq1_mic = "VmaxAFQ1", s50_afq1 = "S50AFQ1", hill_afq1 = "nAFQ1",
+  mppgl = "MPL", vmax_afq1_mic = "VmaxAFQ1", s50_afq1 = "S50AFQ1", hill_afq1 = "nAFQ1",
   vmax_afbo_mic = "VmaxAFBO", s50_afbo = "S50AFBO", hill_afbo = "nAFBO"
 )
-hum_log <- c("lkst", "lktr", "lka", "lkfec", "lkp_liver", "lkp_fat",
+hum_log <- c("lkst", "lktr", "lka", "lkfeces", "lkp_liver", "lkp_fat",
              "lkp_kidney", "lkp_rapidly_perfused", "lkp_slowly_perfused")
 
 sa_hum <- run_sa(
@@ -500,7 +500,7 @@ s7_hum$pred_uM <- eval_s7(mod_hum, wt_kg = 70, s7_hum$dose_mgkg)
 s7_hum$pct_diff <- 100 * (s7_hum$pred_uM - s7_hum$c_invitro_uM) / s7_hum$c_invitro_uM
 
 p_hum_vrc05 <- mod_hum$theta
-p_hum_vrc05["fv_rapidly_perfused"] <- 0.050
+p_hum_vrc05["fvol_rapidly_perfused"] <- 0.050
 s7_hum_vrc05 <- eval_s7(mod_hum, wt_kg = 70, s7_hum$dose_mgkg, params = p_hum_vrc05)
 
 stopifnot(max(abs(s7_rat$pct_diff)) < 2, max(abs(s7_hum$pct_diff)) < 2)

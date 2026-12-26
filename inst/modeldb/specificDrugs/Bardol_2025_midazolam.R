@@ -27,6 +27,7 @@ Bardol_2025_midazolam <- function() {
     sep = " "
   )
   vignette <- "Bardol_2025_clonidine_midazolam_sedation"
+  paper_specific_parameters <- c("pma_tm50")
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
   compartmentData <- list(

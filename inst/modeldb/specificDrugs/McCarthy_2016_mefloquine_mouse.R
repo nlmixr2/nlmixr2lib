@@ -27,6 +27,7 @@ McCarthy_2016_mefloquine_mouse <- function() {
 
   # Doses in mg/kg and volumes in L/kg (the paper's mL/kg / 1000), so
   # amount / volume is mg/L = ug/mL, the unit of the Table 2 IC50.
+  paper_specific_parameters <- c("lklag")
   units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
   dosing <- c("depot")
 

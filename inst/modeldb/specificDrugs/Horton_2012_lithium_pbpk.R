@@ -26,6 +26,7 @@ Horton_2012_lithium_pbpk <- function() {
   )
   vignette <- "Horton_2012_lithium_pbpk"
 
+  paper_specific_parameters <- c("conv_li")
   units <- list(
     time = "min",
     dosing = "mg",

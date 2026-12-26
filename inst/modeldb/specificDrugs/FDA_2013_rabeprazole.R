@@ -30,6 +30,7 @@ FDA_2013_rabeprazole <- function() {
     "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/20973_clinpharm_review.pdf"
   )
   vignette <- "FDA_2013_rabeprazole"
+  paper_specific_parameters <- c("ltm50_cl")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   dosing <- c("depot", "central")

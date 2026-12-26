@@ -30,6 +30,7 @@ Greene_2019_tumor_resistance_qsp <- function() {
   # No dosing compartment: effective applied drug dose u(t) enters via CEFFECT.
   dosing <- character(0)
 
+  paper_specific_parameters <- c("krev", "lpr")
   units <- list(
     time = "dimensionless (rescaled by sensitive-cell growth rate r)",
     dosing = "none (effective drug dose u(t) supplied via covariate CEFFECT)",

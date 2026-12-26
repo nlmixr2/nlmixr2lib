@@ -36,6 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
+  paper_specific_parameters <- c("fold_delta", "lI10", "lI20")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",
@@ -105,13 +106,13 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     # Initial conditions. T(0) and V(0) are stated in Methods; I1(0) = 0.5 and
     # I2(0) = 2 are printed in every subplot parameter header of Figures 1, 2
     # and S1-S4.
-    lT0 <- fixed(log(4e8))
+    ltarget0 <- fixed(log(4e8))
     label("Initial uninfected nasopharyngeal target cells T(0) (cells)")  # Methods 'A Mathematical Model for Viral Dynamics': T = 4e8; Figs 1-2 headers: T=400000000.0
     lI10 <- fixed(log(0.5))
     label("Initial eclipse-phase infected cells I1(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I1=0.5 (not stated in prose)
     lI20 <- fixed(log(2))
     label("Initial productively infected cells I2(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I2=2 (not stated in prose)
-    lV0 <- fixed(log(1))
+    lvirus0 <- fixed(log(1))
     label("Initial viral inoculum V(0); paper also simulates 1e3 and 1e6 (copies/mL)")  # Methods: V0 at {1^1, 10^3, 10^6} copies/mL; Figs 1-2 headers: V=1, 1000, 1000000
 
     # Structural viral-dynamics rate constants (Methods + Figs 1-2 headers).
@@ -137,10 +138,10 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   model({
     # Back-transform structural parameters
-    T0 <- exp(lT0)
+    target0 <- exp(ltarget0)
     I10 <- exp(lI10)
     I20 <- exp(lI20)
-    V0 <- exp(lV0)
+    virus0 <- exp(lvirus0)
     beta <- exp(lbeta)
     k <- exp(lk)
     delta <- exp(ldelta) * fold_delta
@@ -156,14 +157,14 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     d/dt(virus) <- (1 - eps / 2) * p * infected - c * virus
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)
-    target(0) <- T0
+    target(0) <- target0
     eclipse(0) <- I10
     infected(0) <- I20
-    virus(0) <- V0
+    virus(0) <- virus0
 
     # Derived observables: log10 viral load (with 1e-12 floor) and fraction of
     # target cells remaining uninfected.
     log10_viral_load <- log10(virus + 1e-12)
-    frac_target <- target / T0
+    frac_target <- target / target0
   })
 }

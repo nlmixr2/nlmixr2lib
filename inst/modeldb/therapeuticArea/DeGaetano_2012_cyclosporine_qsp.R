@@ -54,6 +54,11 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     "cya"
   )
 
+  paper_specific_parameters <- c(
+    "Ce0", "Cl0", "Cu0", "Cz0", "E0", "Sstar", "kc", "kcacF", "kls", "kxc", "kxce", "kxcl", "kxcs",
+    "kxcu", "kxcy", "kxcz", "kxe", "kxec", "kxf", "kxl", "kxlc", "kxsc", "kxu", "kxuc", "kxy",
+    "kxyc", "kxz", "kxzc", "kzy", "lambda"
+  )
   units <- list(
     time = "year",
     dosing = paste(
