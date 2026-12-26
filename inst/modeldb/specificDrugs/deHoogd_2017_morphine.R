@@ -153,7 +153,7 @@ deHoogd_2017_morphine <- function() {
     # paper reports no TBW effect on morphine CL, so this constant is
     # used unchanged for every subject.
     lcl_nongluc <- fixed(log(0.4805))
-    label("Morphine non-glucuronide elimination clearance (L/min, structural)")  # Methods 2.4: 35% of CL_total(70 kg)
+    label("Morphine non-glucuronide elimination clearance; structural (L/min)")  # Methods 2.4: 35% of CL_total(70 kg)
 
     # ============================================================
     # M3G formation-delay transit chain
@@ -173,7 +173,7 @@ deHoogd_2017_morphine <- function() {
     # Metabolite elimination
     # ============================================================
     lvc_m3g <- log(5.29)
-    label("M3G central volume = M6G central volume (L; VM3G = VM6G structural equality)") # Table 2 Final: VM3G = VM6G = 5.29 L
+    label("M3G central volume = M6G central volume; VM3G = VM6G structural equality (L)") # Table 2 Final: VM3G = VM6G = 5.29 L
     lcl_m3g <- log(0.134)
     label("M3G elimination clearance at TBW = 98.5 kg (L/min)")        # Table 2 Final: CLE M3G_98.5kg = 0.134 L/min
     e_wt_cl_m3g <- -1.08

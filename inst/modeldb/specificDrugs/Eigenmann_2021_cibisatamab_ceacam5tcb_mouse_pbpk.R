@@ -173,9 +173,9 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
 
     # Residual error: the model was fitted by unweighted least squares to mean
     # profiles (lsqnonlin, Section 2.8); no residual-error model is reported.
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; not reported)") # not reported; deterministic least-squares fit
-    propSd_Ctumor <- fixed(0); label("Proportional residual error, total tumour concentration (fraction; not reported)") # not reported; deterministic least-squares fit
-    propSd_Cisf_tumor <- fixed(0); label("Proportional residual error, free tumour interstitial concentration (fraction; not reported)") # not reported; deterministic least-squares fit
+    propSd <- fixed(0); label("Proportional residual error, plasma; not reported (fraction)") # not reported; deterministic least-squares fit
+    propSd_Ctumor <- fixed(0); label("Proportional residual error, total tumour concentration; not reported (fraction)") # not reported; deterministic least-squares fit
+    propSd_Cisf_tumor <- fixed(0); label("Proportional residual error, free tumour interstitial concentration; not reported (fraction)") # not reported; deterministic least-squares fit
   })
 
   model({

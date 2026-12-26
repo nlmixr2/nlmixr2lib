@@ -106,24 +106,24 @@ Gomeni_2019_methylphenidate_ivivc <- function() {
     lgam1_slow <- fixed(log(1.7)); label("Slow formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 1: SS = 1.7 (Table S2 slow: ss = 1.70)
     lra2_slow <- fixed(log(1 / 9.91)); label("Slow formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 1: TD1 = 9.91 h (Table S2 slow: td1 = 9.91 h)
     lgam2_slow <- fixed(log(3.59)); label("Slow formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 1: SS1 = 3.59 (Table S2 slow: ss1 = 3.59)
-    logitfrel_slow <- fixed(log(0.5 / (1 - 0.5))); label("Slow formulation: fraction of the dose in the first release process ff (logit of fraction)") # Control stream ID 1: FF = 0.5 (Table S2 slow: ff = 0.50)
+    logitfrel_slow <- fixed(log(0.5 / (1 - 0.5))); label("Slow formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 1: FF = 0.5 (Table S2 slow: ff = 0.50)
     lra_medium <- fixed(log(1 / 0.159)); label("Medium formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 2: TD = 0.159 h (Table S2 medium: td = 0.16 h)
     lgam1_medium <- fixed(log(6.55)); label("Medium formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 2: SS = 6.55 (Table S2 medium: ss = 6.55)
     lra2_medium <- fixed(log(1 / 7.55)); label("Medium formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 2: TD1 = 7.55 h (Table S2 medium: td1 = 7.55 h)
     lgam2_medium <- fixed(log(2.63)); label("Medium formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 2: SS1 = 2.63 (Table S2 medium: ss1 = 2.63)
-    logitfrel_medium <- fixed(log(0.502 / (1 - 0.502))); label("Medium formulation: fraction of the dose in the first release process ff (logit of fraction)") # Control stream ID 2: FF = 0.502 (Table S2 medium: ff = 0.50)
+    logitfrel_medium <- fixed(log(0.502 / (1 - 0.502))); label("Medium formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 2: FF = 0.502 (Table S2 medium: ff = 0.50)
     lra_fast <- fixed(log(1 / 0.17)); label("Fast formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 3: TD = 0.17 h (Table S2 fast: td = 0.17 h)
     lgam1_fast <- fixed(log(1.79)); label("Fast formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 3: SS = 1.79 (Table S2 fast: ss = 1.79)
     lra2_fast <- fixed(log(1 / 5.42)); label("Fast formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 3: TD1 = 5.42 h (Table S2 fast: td1 = 5.42 h)
     lgam2_fast <- fixed(log(1.75)); label("Fast formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 3: SS1 = 1.75 (Table S2 fast: ss1 = 1.75)
-    logitfrel_fast <- fixed(log(0.471 / (1 - 0.471))); label("Fast formulation: fraction of the dose in the first release process ff (logit of fraction)") # Control stream ID 3: FF = 0.471 (Table S2 fast: ff = 0.47)
+    logitfrel_fast <- fixed(log(0.471 / (1 - 0.471))); label("Fast formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 3: FF = 0.471 (Table S2 fast: ff = 0.47)
 
     # IVIVC time scaling, Eq. 3 / Eq. 10: rvivo(t) = a1 + a2 * rvitro(tt),
     # tt = b1 + b2 * t^b3. a1, a2 and b1 are fixed at the identity.
     ivivc_int <- fixed(0); label("IVIVC linear intercept a1 (fraction)") # Table S3 Scenario 2: A1 = 0 FIX
     ivivc_slope <- fixed(1); label("IVIVC linear slope a2 (unitless)") # Table S3 Scenario 2: A2 = 1 FIX
-    ivivc_tshift <- fixed(0); label("IVIVC time shift b1 (h of in vitro time)") # Table S3 Scenario 2: B1 = 0 FIX
-    livivc_tscale <- log(0.19); label("IVIVC time-scaling factor b2 (in vitro h per in vivo h^b3)") # Table S3 Scenario 2: B2 = 0.19 (SE 0.002, RSE 1.2%)
+    ivivc_tshift <- fixed(0); label("IVIVC time shift b1 of in vitro time (h)") # Table S3 Scenario 2: B1 = 0 FIX
+    livivc_tscale <- log(0.19); label("IVIVC time-scaling factor b2; in vitro h per in vivo h^b3 (not stated)") # Table S3 Scenario 2: B2 = 0.19 (SE 0.002, RSE 1.2%)
     livivc_tshape <- log(2.24); label("IVIVC time-shaping exponent b3 (unitless)") # Table S3 Scenario 2: B3 = 2.24 (SE 0.053, RSE 2.4%)
     lfdepot <- log(0.94); label("Bioavailability of Ritalin LA relative to Ritalin IR, common to the three formulations (fraction)") # Table S3 Scenario 2: F = 0.94 (SE 0.018, RSE 1.9%)
 

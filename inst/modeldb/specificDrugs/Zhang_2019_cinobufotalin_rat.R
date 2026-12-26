@@ -85,7 +85,7 @@ Zhang_2019_cinobufotalin_rat <- function() {
     lcl_den <- fixed(log(2.4)); label("Elimination clearance CL, DEN-injured rats (L/h/kg)")  # Table 4, CL, DEN-injured = 2.4 +/- 0.6
     lq_den <- fixed(log(8.1)); label("Intercompartmental clearance CL2, DEN-injured rats (L/h/kg)")  # Table 4, CL2, DEN-injured = 8.1 +/- 1.7
 
-    propSd <- fixed(0); label("Proportional residual SD on cinobufotalin plasma concentration (not reported)")  # Zhang 2019 reports no residual-error model (two-stage individual fits)
+    propSd <- fixed(0); label("Proportional residual SD on cinobufotalin plasma concentration; not reported (fraction)")  # Zhang 2019 reports no residual-error model (two-stage individual fits)
   })
 
   model({

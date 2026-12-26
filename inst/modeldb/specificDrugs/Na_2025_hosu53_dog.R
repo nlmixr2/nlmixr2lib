@@ -112,7 +112,7 @@ Na_2025_hosu53_dog <- function() {
     # terminal half-life is log(2) / beta = 7.1 h, matching the 6-8 h mean
     # NCA half-life reported for dogs in Section 3.2.
     # ------------------------------------------------------------------
-    logitfdepot <- log(0.67 / (1 - 0.67)); label("Logit of oral bioavailability F (unitless; F = 0.67)")  # Table 3 (F = 0.67, RSE 2.8%); logit scale per Section 2.5
+    logitfdepot <- log(0.67 / (1 - 0.67)); label("Logit of oral bioavailability F; F = 0.67 (unitless)")  # Table 3 (F = 0.67, RSE 2.8%); logit scale per Section 2.5
     lka         <- log(1.53);              label("First-order absorption rate constant (1/h)")        # Table 3 (Ka = 1.53 /h, RSE 12.6%)
     lcl         <- fixed(log(150));        label("Clearance (mL/h)")                                  # Table 3 (CL = 150 mL/h, from the IV-only fit)
     lvc         <- fixed(log(980));        label("Central volume of distribution (mL)")               # Table 3 (V1 = 980 mL, from the IV-only fit)

@@ -158,7 +158,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     # al. (ref 23), so they are fixed() here.
     lka <- log(5.54); label("First-order absorption rate from the s.c. depot ka (1/h)") # Table 2: ka = 5.54 (RSE 16%)
     ldelta_pump <- log(62.4); label("Lumped catheter diffusion parameter delta of the pump erf input (min^0.5/h)") # Table 2: delta = 62.4 (RSE 17%)
-    tidle_pump <- fixed(10080); label("Pump inactivation time t0 before infusion start (7 days, entered in minutes)") # Eq. 5 text: t0 = 7 days; minutes per Fig. 7a, see vignette
+    tidle_pump <- fixed(10080); label("Pump inactivation time t0 before infusion start; 7 days, entered in minutes (min)") # Eq. 5 text: t0 = 7 days; minutes per Fig. 7a, see vignette
     lvmax <- log(164); label("Maximal elimination rate Vmax1 (umol/kg/h)") # Table 2: Vmax1 = 164 (RSE 5.1%)
     lkm <- fixed(log(18.9)); label("Michaelis constant Km1 (umol/L)") # Table 2: Km1 = 18.9 (literature)
     lvc <- fixed(log(0.323)); label("Plasma volume of distribution Vp (L/kg)") # Table 2: Vp = 0.323 (literature)

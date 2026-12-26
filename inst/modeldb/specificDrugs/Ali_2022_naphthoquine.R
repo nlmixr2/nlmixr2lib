@@ -114,7 +114,7 @@ Ali_2022_naphthoquine <- function() {
     lmtt <- log(1.23)
     label("Absorption mean transit time (h)") # Table 2 'MTT (h)' = 1.23 (0.91-1.723)
     lnn <- log(5.42)
-    label("Number of absorption transit compartments (unitless, non-integer)") # Table 2 'NN' = 5.42 (3.56-8.01)
+    label("Number of absorption transit compartments; non-integer (unitless)") # Table 2 'NN' = 5.42 (3.56-8.01)
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (unitless)") # Table 2 'F' = 1.00 fixed; Methods 'Relative bioavailability (F) was fixed to 1'
 

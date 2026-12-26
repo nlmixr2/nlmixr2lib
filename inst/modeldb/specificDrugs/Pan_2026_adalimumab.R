@@ -395,7 +395,7 @@ Pan_2026_adalimumab <- function() {
     # Data S1 Code S2 $PK / $DES.
     # ================================================================
     lrbase <- log(14.3)
-    label("Baseline PASI score on the log scale (points)")
+    label("Baseline PASI score on the log scale (unitless)")
     # Table 3 "Baseline PASI" = 14.3 (RSE 4.6%). Code S2 BSL = THETA(1),
     # used both as the PASI initial condition A_0(3) and to pin
     # KIN = BSL*KOUT so the drug-free system sits exactly at baseline.
@@ -440,7 +440,7 @@ Pan_2026_adalimumab <- function() {
     # Code S2 $ERROR: Y = IPRED + EPS(1), additive only, on the PASI
     # score itself (IPRED = A(3), the PASI compartment).
     addSd_pasi <- 3.2
-    label("Additive residual error SD for PASI score (points)")
+    label("Additive residual error SD for PASI score (unitless)")
     # Table 3 "Additive error (SD)" = 3.2 (RSE 7.8%), reported as an SD.
   })
 

@@ -72,26 +72,26 @@ Bursi_2017_lidocaine <- function() {
   covariateData <- list(
     DLVL = list(
       description = "Number of lidocaine 5% medicated plasters applied simultaneously (Bursi 2017 Fig. 1 legend: 'DLVL dose level, i.e., number of plasters applied simultaneously'). Binarised in the model as DLVL > 2, which switches BOTH the typical-value GX elimination rate constant (Table 3: 1.44 -> 2.07 /h) and the lidocaine apparent central volume (Table 3: 1320 -> 1810 L).",
-      units = "(count of plasters; 1, 2 or 3)",
+      units = "(count)",
       type = "count",
       reference_category = "DLVL <= 2 (one or two plasters; Table 3 rows 'k 30 for DLVL B2' and 'V 1 for DLVL B2').",
-      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold.",
+      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold. Units: count of plasters; 1, 2 or 3.",
       source_name = "DLVL"
     ),
     TBILI = list(
       description = "Total serum bilirubin. Binarised as TBILI > 0.53, which adds an additive modifier of -0.526 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of BIL [0.53 on k 30').",
-      units = "mg/dL (see notes - the paper's own footnote says umol/L)",
+      units = "mg/dL",
       type = "continuous",
       reference_category = "TBILI <= 0.53 (additive modifier off).",
-      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`.",
+      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`. Units: the paper's own footnote says umol/L.",
       source_name = "BIL"
     ),
     CRCL = list(
       description = "Creatinine clearance. Binarised as CRCL <= 52.7, which adds an additive modifier of -0.32 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of CL CR B52.7 on k 30').",
-      units = "mL/min (not stated to be BSA-normalised)",
+      units = "mL/min",
       type = "continuous",
       reference_category = "CRCL > 52.7 (additive modifier off).",
-      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`.",
+      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`. Units: not stated to be BSA-normalised.",
       source_name = "CLCR"
     ),
     S1A2 = list(
@@ -252,14 +252,14 @@ Bursi_2017_lidocaine <- function() {
     # would give an apparent clearance of 13.2 L/h, not 48.8. Table 3's 0.03 is
     # therefore the correct value and is what is encoded. See vignette Errata.
     lk_megx_form <- fixed(log(0.03))
-    label("Lidocaine to MEGX formation rate constant (k12, 1/h)") # Table 3 row 'k 12 (h - 1 )': Fixed to 0.03, SEE 'Not applicable', 'Not estimated'
+    label("Lidocaine to MEGX formation rate constant; k12 (1/h)") # Table 3 row 'k 12 (h - 1 )': Fixed to 0.03, SEE 'Not applicable', 'Not estimated'
     lk_xyl_form <- fixed(log(0.007))
-    label("Lidocaine to 2,6-xylidine formation rate constant (k14, 1/h)") # Table 3 row 'k 14 (h - 1 )': Fixed to 0.007, SEE 'Not applicable', 'Not estimated'
+    label("Lidocaine to 2,6-xylidine formation rate constant; k14 (1/h)") # Table 3 row 'k 14 (h - 1 )': Fixed to 0.007, SEE 'Not applicable', 'Not estimated'
 
     # ---- MEGX to GX formation rate constant (Table 3) ----
     # Estimated; no covariate effects and no IIV in the final model.
     lk_gx_form <- log(1.93)
-    label("MEGX to GX formation rate constant (k23, 1/h)") # Table 3 row 'k 23 (h - 1 )': 1.93, SEE 0.175, 95% CI (1.59; 2.27)
+    label("MEGX to GX formation rate constant; k23 (1/h)") # Table 3 row 'k 23 (h - 1 )': 1.93, SEE 0.175, 95% CI (1.59; 2.27)
 
     # ---- GX elimination rate constant, DLVL strata (Table 3) ----
     # Table 3 prints two parallel baselines rather than a reference plus an
@@ -267,9 +267,9 @@ Bursi_2017_lidocaine <- function() {
     # 2.7.4 eq. (3) gives the switch form directly: hTV = h1 * COV + h2 *
     # (1 - COV).
     lkel_gx_dlvlle2 <- log(1.44)
-    label("GX elimination rate constant for <= 2 plasters (k30, 1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL B 2': 1.44, SEE 0.169, 95% CI (1.11; 1.77)
+    label("GX elimination rate constant for <= 2 plasters; k30 (1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL B 2': 1.44, SEE 0.169, 95% CI (1.11; 1.77)
     lkel_gx_dlvlgt2 <- log(2.07)
-    label("GX elimination rate constant for 3 plasters (k30, 1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL [ 2': 2.07, SEE 0.278, 95% CI (1.53; 2.61)
+    label("GX elimination rate constant for 3 plasters; k30 (1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL [ 2': 2.07, SEE 0.278, 95% CI (1.53; 2.61)
 
     # ---- Additive covariate modifiers on the GX elimination rate constant ----
     # These are ADDITIVE on the linear 1/h scale, not multiplicative: Table 3
@@ -290,9 +290,9 @@ Bursi_2017_lidocaine <- function() {
 
     # ---- 2,6-xylidine elimination rate constant, LDH strata (Table 3) ----
     lkel_xyl_ldhle195 <- log(0.667)
-    label("2,6-xylidine elimination rate constant for LDH <= 195 U/L (k40, 1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH B 195': 0.667, SEE 0.0383, 95% CI (0.592; 0.742)
+    label("2,6-xylidine elimination rate constant for LDH <= 195 U/L; k40 (1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH B 195': 0.667, SEE 0.0383, 95% CI (0.592; 0.742)
     lkel_xyl_ldhgt195 <- log(0.41)
-    label("2,6-xylidine elimination rate constant for LDH > 195 U/L (k40, 1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH [ 195': 0.41, SEE 0.0614, 95% CI (0.29; 0.53)
+    label("2,6-xylidine elimination rate constant for LDH > 195 U/L; k40 (1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH [ 195': 0.41, SEE 0.0614, 95% CI (0.29; 0.53)
 
     e_alt_kel_xyl <- 0.229
     label("Additive change in k40 when ALT > 11 U/L (1/h)") # Table 3 row 'Effect of ALT [11 on k 40 (h - 1 )': 0.229, SEE 0.0975, 95% CI (0.038; 0.420)
@@ -303,9 +303,9 @@ Bursi_2017_lidocaine <- function() {
     # 25.9, reported as 'about 19 and 26 L/kg (assuming a typical subject of
     # 70 kg)'.
     lvc_dlvlle2 <- log(1320)
-    label("Lidocaine apparent central volume for <= 2 plasters (V1/F, L)") # Table 3 row 'V 1 (L) for DLVL B 2': 1320, SEE 99.5, 95% CI (1124; 1515)
+    label("Lidocaine apparent central volume for <= 2 plasters; V1/F (L)") # Table 3 row 'V 1 (L) for DLVL B 2': 1320, SEE 99.5, 95% CI (1124; 1515)
     lvc_dlvlgt2 <- log(1810)
-    label("Lidocaine apparent central volume for 3 plasters (V1/F, L)") # Table 3 row 'V 1 (L) for DLVL [ 2': 1810, SEE 184, 95% CI (1449; 2170)
+    label("Lidocaine apparent central volume for 3 plasters; V1/F (L)") # Table 3 row 'V 1 (L) for DLVL [ 2': 1810, SEE 184, 95% CI (1449; 2170)
 
     # ---- Metabolite apparent volumes (Table 3) ----
     # Sect. 3: 'Since lidocaine metabolites were not administered alone and the

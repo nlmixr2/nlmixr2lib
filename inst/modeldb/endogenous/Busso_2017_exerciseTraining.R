@@ -70,7 +70,7 @@ Busso_2017_exerciseTraining <- function() {
     lkout <- log(0.03055); label("First-order rate constant for loss of performance koff (1/day)") # Table 2 column 'koff', median of 0.0194, 0.0267, 0.0285, 0.0326, 0.0328, 0.0341 = (0.0285 + 0.0326) / 2; Results text 0.0305
     lkon_signal <- log(0.00739); label("Rate constant for transformation of the secondary signal into performance kon_s (1/day)") # Table 2 column 2 (kon_s), median of 0.00071, 0.00462, 0.00695, 0.00783, 0.00845, 0.03751 = (0.00695 + 0.00783) / 2; Results text 0.0074
     lkout_signal <- log(0.2915); label("First-order rate constant for dissipation of the secondary signal kout_s (1/day)") # Table 2 column 3 (kout_s), median of 0.053, 0.189, 0.286, 0.297, 0.405, 1.066 = (0.286 + 0.297) / 2; Results text 0.292
-    lkinhib <- log(0.00206); label("Inhibition of performance production per unit of same-day training kin_i (1/tu)") # Table 2 column 4 (kin_i), median of 0.00148, 0.00199, 0.00201, 0.00211, 0.00213, 0.00246 = (0.00201 + 0.00211) / 2; Results text 0.0021
+    lkinhib <- log(0.00206); label("Inhibition of performance production per unit of same-day training kin_i; 1/tu (unitless)") # Table 2 column 4 (kin_i), median of 0.00148, 0.00199, 0.00201, 0.00211, 0.00213, 0.00246 = (0.00201 + 0.00211) / 2; Results text 0.0021
 
     # The paper maximises a Gaussian likelihood with the residual variance
     # profiled out (Methods, Equation 18), so sigma = sqrt(RSS / n) for each

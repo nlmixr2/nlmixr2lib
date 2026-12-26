@@ -83,14 +83,15 @@ PonceBobadilla_2023_upadacitinib_induction_endorem <- function() {
     ),
     SCORE_AMAYO = list(
       description = "Baseline Adapted Mayo score for ulcerative colitis (stool-frequency + rectal-bleeding + endoscopic subscores, 0-9).",
-      units = "(score, 0-9)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Enters only through the stratification indicator (SCORE_AMAYO > 7), ",
         "computed in model(); reference category is a score <= 7. Log-odds ",
         "shift -0.133 for a baseline score > 7 (OSM Table 7, row 'Baseline ",
-        "Adapted Mayo Score (>7 versus <=7)')."
+        "Adapted Mayo Score (>7 versus <=7)').",
+        " Units: 0-9."
       ),
       source_name = "Baseline Adapted Mayo Score"
     ),

@@ -124,12 +124,10 @@ OBS_TIMES <- sort(unique(c(seq(0, 12, by = 0.25), seq(13, 24, by = 1),
                            seq(30, 240, by = 6))))
 
 # Helper: build one cohort's event table at fixed covariate values.
-# Multi-output PK models require observation rows with `cmt = "Cc"` (the
-# parent observation name) so rxode2 can map DVID -> compartment; the
-# metabolite output Cc_enaat lands in the same rxSolve result regardless
-# (rxode2 evaluates every LHS assignment at every observation time). See
-# vignettes/articles/Standing_2012_oseltamivir.Rmd for the same pattern
-# on a parent+metabolite model.
+# Observation rows sit on the parent's central ODE state with dvid = 1 (Cc),
+# the first of the model's two endpoints; the metabolite output Cc_enaat lands
+# in the same rxSolve result regardless (rxode2 evaluates every LHS assignment
+# at every observation time).
 make_cohort <- function(n, wt, age, creat, ross, cohort_label,
                         id_offset = 0L, dose_ug = DOSE_UG) {
   ids <- id_offset + seq_len(n)
@@ -141,7 +139,7 @@ make_cohort <- function(n, wt, age, creat, ross, cohort_label,
     cmt  = "depot"
   )
   obs <- tidyr::expand_grid(id = ids, time = OBS_TIMES) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::mutate(
       WT         = wt,

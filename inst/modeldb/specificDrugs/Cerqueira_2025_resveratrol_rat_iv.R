@@ -80,10 +80,10 @@ Cerqueira_2025_resveratrol_rat_iv <- function() {
     # column. Monolix micro-constant parameterisation (V, k10, k12, k21).
     # The paper's k10 is the canonical kel.
     # ------------------------------------------------------------------
-    lvc  <- log(3.60) ; label("Central volume of distribution V (log L/kg)")                  # Table 1, Mean i.v.: V = 3.60 L/kg (RSE 19.9%)
-    lkel <- log(0.17) ; label("Elimination rate constant from central k10 (log 1/h)")         # Table 1, Mean i.v.: k10 = 0.17 /h (RSE 23.1%)
-    lk12 <- log(1.20) ; label("Rate constant central -> peripheral1 k12 (log 1/h)")           # Table 1, Mean i.v.: k12 = 1.20 /h (RSE 17.4%)
-    lk21 <- log(0.26) ; label("Rate constant peripheral1 -> central k21 (log 1/h)")           # Table 1, Mean i.v.: k21 = 0.26 /h (RSE 29.7%)
+    lvc  <- log(3.60) ; label("Central volume of distribution V (L/kg)")                  # Table 1, Mean i.v.: V = 3.60 L/kg (RSE 19.9%)
+    lkel <- log(0.17) ; label("Elimination rate constant from central k10 (1/h)")         # Table 1, Mean i.v.: k10 = 0.17 /h (RSE 23.1%)
+    lk12 <- log(1.20) ; label("Rate constant central -> peripheral1 k12 (1/h)")           # Table 1, Mean i.v.: k12 = 1.20 /h (RSE 17.4%)
+    lk21 <- log(0.26) ; label("Rate constant peripheral1 -> central k21 (1/h)")           # Table 1, Mean i.v.: k21 = 0.26 /h (RSE 29.7%)
 
     # ------------------------------------------------------------------
     # IIV -- Cerqueira 2025 Table 1, "BSV i.v. (%RSE)" column. Methods 2.5

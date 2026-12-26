@@ -376,7 +376,7 @@ Trang_2019_plazomicin <- function() {
     e_bsa_vp <- 1.17
     label("Body-surface-area power on the first peripheral volume (unitless)") # Table 2, 'Vp1-BSA power' = 1.17 (%SEE 22.2)
     e_age_vp <- 0.00954
-    label("Linear age slope on the first peripheral volume (fraction per year)") # Table 2, 'Vp1-age slope' = 0.00954 (%SEE 11.1)
+    label("Linear age slope on the first peripheral volume (1/year)") # Table 2, 'Vp1-age slope' = 0.00954 (%SEE 11.1)
     e_cutiap_vp <- -0.437
     label("Proportional change in the first peripheral volume for cUTI and AP patients (fraction)") # Table 2, Vp1 'Proportional increase for cUTI and AP patients' = -0.437 (%SEE 14.6)
 

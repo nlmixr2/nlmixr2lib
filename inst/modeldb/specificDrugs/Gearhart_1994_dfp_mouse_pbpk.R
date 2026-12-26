@@ -165,39 +165,39 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
     fv_brain <- fixed(0.0147)
-    label("Brain volume, fraction of body weight") # Table 4, Brain, mouse = 1.47%
+    label("Brain volume, fraction of body weight (fraction)") # Table 4, Brain, mouse = 1.47%
     fv_liver <- fixed(0.0617)
-    label("Liver volume, fraction of body weight") # Table 4, Liver, mouse = 6.17%
+    label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, mouse = 6.17%
     fv_kidney <- fixed(0.0173)
-    label("Kidney volume, fraction of body weight") # Table 4, Kidney, mouse = 1.73%
+    label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, mouse = 1.73%
     fv_rich <- fixed(0.0200)
-    label("Richly perfused volume, fraction of body weight") # Table 4, Richly perfused, mouse = 2.00%
+    label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, mouse = 2.00%
     fv_fat <- fixed(0.0800)
-    label("Fat volume, fraction of body weight") # Table 4, Fat, mouse = 8.00%
+    label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, mouse = 8.00%
     fv_slow <- fixed(0.6574)
-    label("Slowly perfused volume, fraction of body weight") # Table 4, Slowly perfused, mouse = 65.74%
+    label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, mouse = 65.74%
     fv_diaphragm <- fixed(0.0030)
-    label("Diaphragm volume, fraction of body weight") # Table 4, Diaphragm, mouse = 0.30%
+    label("Diaphragm volume, fraction of body weight (fraction)") # Table 4, Diaphragm, mouse = 0.30%
     fv_venous <- fixed(0.0500)
-    label("Venous blood volume, fraction of body weight") # Table 4, Venous blood, mouse = 5.00%
+    label("Venous blood volume, fraction of body weight (fraction)") # Table 4, Venous blood, mouse = 5.00%
     fv_arterial <- fixed(0.0250)
-    label("Arterial blood volume, fraction of body weight") # Table 4, Arterial blood, mouse = 2.50%
+    label("Arterial blood volume, fraction of body weight (fraction)") # Table 4, Arterial blood, mouse = 2.50%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 4) -------
     fq_brain <- fixed(0.0300)
-    label("Brain blood flow, fraction of cardiac output") # Table 4, Brain, mouse = 3.00%
+    label("Brain blood flow, fraction of cardiac output (fraction)") # Table 4, Brain, mouse = 3.00%
     fq_liver <- fixed(0.2500)
-    label("Liver blood flow, fraction of cardiac output") # Table 4, Liver, mouse = 25.00%
+    label("Liver blood flow, fraction of cardiac output (fraction)") # Table 4, Liver, mouse = 25.00%
     fq_kidney <- fixed(0.2000)
-    label("Kidney blood flow, fraction of cardiac output") # Table 4, Kidney, mouse = 20.00%
+    label("Kidney blood flow, fraction of cardiac output (fraction)") # Table 4, Kidney, mouse = 20.00%
     fq_rich <- fixed(0.2800)
-    label("Richly perfused blood flow, fraction of cardiac output") # Table 4, Richly perfused, mouse = 28.00%
+    label("Richly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Richly perfused, mouse = 28.00%
     fq_fat <- fixed(0.0900)
-    label("Fat blood flow, fraction of cardiac output") # Table 4, Fat, mouse = 9.00%
+    label("Fat blood flow, fraction of cardiac output (fraction)") # Table 4, Fat, mouse = 9.00%
     fq_slow <- fixed(0.1440)
-    label("Slowly perfused blood flow, fraction of cardiac output") # Table 4, Slowly perfused, mouse = 14.40%
+    label("Slowly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Slowly perfused, mouse = 14.40%
     fq_diaphragm <- fixed(0.0060)
-    label("Diaphragm blood flow, fraction of cardiac output") # Table 4, Diaphragm, mouse = 0.60%
+    label("Diaphragm blood flow, fraction of cardiac output (fraction)") # Table 4, Diaphragm, mouse = 0.60%
 
     # =====================================================================
     # Partition coefficients -- Table 5, DFP column (species-independent).
@@ -274,7 +274,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     # structure matches its rat and human siblings. See vignette Errata.
     # =====================================================================
     lka <- fixed(0.0)
-    label("First-order sc/im absorption rate constant, log (log 1/h) -- NOT REPORTED") # Methods: sc/im absorption visually optimised, not tabulated; placeholder ka = 1/h, unused for iv dosing
+    label("First-order sc/im absorption rate constant, log; NOT REPORTED (1/h)") # Methods: sc/im absorption visually optimised, not tabulated; placeholder ka = 1/h, unused for iv dosing
   })
 
   model({

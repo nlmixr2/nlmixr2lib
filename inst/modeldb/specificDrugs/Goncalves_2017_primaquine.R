@@ -86,7 +86,7 @@ Goncalves_2017_primaquine <- function() {
     lclint_mao <- log(7.35); label("Monoamine-oxidase intrinsic hepatic clearance CLint,MAO at 70 kg (L/h)") # Table 2 'CLint,MAO (70 kg)' = 7.35 L/h (RSE 41%)
     lclint_cyp2d6 <- log(6.70); label("Population CYP2D6 intrinsic hepatic clearance per unit activity score CLint,CYP2D6,pop at 70 kg (L/h)") # Table 2 'CLint,CYP2D6,pop (70 kg)' = 6.70 L/h (RSE 69%)
     lcl_cpq <- log(1.50); label("Carboxyprimaquine clearance CLCPQ at 70 kg (L/h)") # Table 2 'CLCPQ (70 kg)' = 1.50 L/h (RSE 35%)
-    age50_fdepot <- 4.27; label("Age at which relative bioavailability is 50% of the mature value F50 (years)") # Table 2 'F50 (yrs)' = 4.27 (RSE 44%); Results F = age/(age + F50)
+    age50_fdepot <- 4.27; label("Age at which relative bioavailability is 50% of the mature value F50 (year)") # Table 2 'F50 (yrs)' = 4.27 (RSE 44%); Results F = age/(age + F50)
 
     # Liver plasma flow: adult liver blood flow 90 L/h times plasma
     # fraction 0.55 (haematocrit 45%), scaled allometrically like the
@@ -94,8 +94,8 @@ Goncalves_2017_primaquine <- function() {
     lqh <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
 
     # Allometric exponents fixed (Methods; Table 2 footnote).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances (QH, CLint,MAO, CLint,CYP2D6, CLCPQ)") # Methods 'fixed at 0.75 ... for flow'
-    e_wt_vc <- fixed(1); label("Allometric exponent on all volumes (VPQ, VCPQ)") # Methods 'fixed at ... 1 for ... volume parameters'
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances; QH, CLint,MAO, CLint,CYP2D6, CLCPQ (unitless)") # Methods 'fixed at 0.75 ... for flow'
+    e_wt_vc <- fixed(1); label("Allometric exponent on all volumes; VPQ, VCPQ (unitless)") # Methods 'fixed at ... 1 for ... volume parameters'
 
     # Inter-individual variability, exponential model (Methods). Table 2
     # prints each as '%'; read as the log-normal CV and converted with

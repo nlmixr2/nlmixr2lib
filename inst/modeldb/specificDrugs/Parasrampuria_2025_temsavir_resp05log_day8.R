@@ -71,7 +71,7 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
     ),
     HIV_VLOAD = list(
       description = "Baseline (Day 1) plasma HIV-1 RNA concentration.",
-      units = "copies/mL (c/mL)",
+      units = "copies/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -88,7 +88,8 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
         "coefficient means a higher baseline viral load raises the",
         "probability of clearing the 0.5 log10 bar, consistent with the",
         "continuous model, where higher baseline load gives a larger",
-        "decline."
+        "decline.",
+        "Units: c/mL."
       ),
       source_name = "BHIVRNA"
     ),
@@ -180,13 +181,13 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
     # ----- Emax linear predictor -----
     # E0 and Emax are both negative and so are NOT log-transformed;
     # EC50 is positive and is.
-    e0    <- -1.07    ; label("Logit intercept E0 at zero temsavir exposure, median baseline plasma HIV-1 RNA and a baseline CD4+ count of at least 20 cells/mm3 (unitless logit)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, E0 = -1.07 (RSE 33.3%), bootstrap 95% CI -1.78 to -0.491
-    emax  <- -2.92    ; label("Maximal exposure contribution Emax entering the logit as -(Emax * Ctau)/(EC50 + Ctau); negative, so the net effect raises the logit (unitless logit)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, Emax = -2.92 (RSE 18.0%), bootstrap 95% CI -4.11 to -2.22
+    e0    <- -1.07    ; label("Logit intercept E0 at zero temsavir exposure, median baseline plasma HIV-1 RNA and a baseline CD4+ count of at least 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, E0 = -1.07 (RSE 33.3%), bootstrap 95% CI -1.78 to -0.491
+    emax  <- -2.92    ; label("Maximal exposure contribution Emax entering the logit as -(Emax * Ctau)/(EC50 + Ctau); negative, so the net effect raises the logit (unitless)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, Emax = -2.92 (RSE 18.0%), bootstrap 95% CI -4.11 to -2.22
     lec50 <- log(88)  ; label("Steady-state temsavir Ctau producing half of the maximal logit shift, EC50 (ng/mL)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, EC50 = 88 ng/mL (RSE 71.2%), bootstrap 95% CI 17.2-289
 
     # ----- Covariate effects on the logit -----
-    e_hiv_vload_logit <- 0.836 ; label("Change in the logit per 1 log10 c/mL increase in baseline plasma HIV-1 RNA above 4.65 log10 c/mL (unitless logit)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, "Effect of Baseline Plasma HIV-1 RNA" = 0.836 (RSE 21.4%), bootstrap 95% CI 0.576-1.19
-    e_cd4_abs_logit   <- -1.27 ; label("Change in the logit for a baseline CD4+ count below 20 cells/mm3 (unitless logit)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, "Effect of Baseline CD4 +" = -1.27 (RSE 29.1%), bootstrap 95% CI -1.96 to -0.672
+    e_hiv_vload_logit <- 0.836 ; label("Change in the logit per 1 log10 c/mL increase in baseline plasma HIV-1 RNA above 4.65 log10 c/mL (unitless)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, "Effect of Baseline Plasma HIV-1 RNA" = 0.836 (RSE 21.4%), bootstrap 95% CI 0.576-1.19
+    e_cd4_abs_logit   <- -1.27 ; label("Change in the logit for a baseline CD4+ count below 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 4, > 0.5 log10 column, "Effect of Baseline CD4 +" = -1.27 (RSE 29.1%), bootstrap 95% CI -1.96 to -0.672
 
     # ----- No between-subject variability, no residual error -----
     # The source is a logistic regression fitted to binary Day 8
@@ -195,7 +196,7 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
     # exists only so rxode2 has an error model to attach to the
     # typical-value probability; it is NOT a published quantity. See the
     # vignette's Assumptions and deviations.
-    addSd_prob_hivrna_decr05log <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_hivrna_decr05log <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

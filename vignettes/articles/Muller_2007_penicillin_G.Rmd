@@ -169,7 +169,7 @@ make_cohort <- function(stratum_label, wt_kg, dose_mg, dose_label, id_offset) {
   # IV bolus into central at t = 0; observation grid at the paper's
   # sampling points plus a few interpolating times.
   one_subject <- rxode2::et(amt = dose_mg, time = 0, cmt = "central")
-  one_subject <- rxode2::et(one_subject, obs_times_h, cmt = "Cc")
+  one_subject <- rxode2::et(one_subject, obs_times_h, cmt = "central")
   one_df      <- as.data.frame(one_subject)
 
   ev <- do.call(rbind, lapply(ids, function(i) {

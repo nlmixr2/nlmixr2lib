@@ -169,39 +169,39 @@ Gearhart_1994_dfp_human_pbpk <- function() {
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
     fv_brain <- fixed(0.0214)
-    label("Brain volume, fraction of body weight") # Table 4, Brain, human = 2.14%
+    label("Brain volume, fraction of body weight (fraction)") # Table 4, Brain, human = 2.14%
     fv_liver <- fixed(0.0400)
-    label("Liver volume, fraction of body weight") # Table 4, Liver, human = 4.00%
+    label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, human = 4.00%
     fv_kidney <- fixed(0.0043)
-    label("Kidney volume, fraction of body weight") # Table 4, Kidney, human = 0.43%
+    label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, human = 0.43%
     fv_rich <- fixed(0.0343)
-    label("Richly perfused volume, fraction of body weight") # Table 4, Richly perfused, human = 3.43%
+    label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, human = 3.43%
     fv_fat <- fixed(0.1700)
-    label("Fat volume, fraction of body weight") # Table 4, Fat, human = 17.00%
+    label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, human = 17.00%
     fv_slow <- fixed(0.5514)
-    label("Slowly perfused volume, fraction of body weight") # Table 4, Slowly perfused, human = 55.14%
+    label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, human = 55.14%
     fv_diaphragm <- fixed(0.0030)
-    label("Diaphragm volume, fraction of body weight") # Table 4, Diaphragm, human = 0.3%
+    label("Diaphragm volume, fraction of body weight (fraction)") # Table 4, Diaphragm, human = 0.3%
     fv_venous <- fixed(0.0570)
-    label("Venous blood volume, fraction of body weight") # Table 4, Venous blood, human = 5.70%
+    label("Venous blood volume, fraction of body weight (fraction)") # Table 4, Venous blood, human = 5.70%
     fv_arterial <- fixed(0.0200)
-    label("Arterial blood volume, fraction of body weight") # Table 4, Arterial blood, human = 2.00%
+    label("Arterial blood volume, fraction of body weight (fraction)") # Table 4, Arterial blood, human = 2.00%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 4) -------
     fq_brain <- fixed(0.1340)
-    label("Brain blood flow, fraction of cardiac output") # Table 4, Brain, human = 13.40%
+    label("Brain blood flow, fraction of cardiac output (fraction)") # Table 4, Brain, human = 13.40%
     fq_liver <- fixed(0.2700)
-    label("Liver blood flow, fraction of cardiac output") # Table 4, Liver, human = 27.00%
+    label("Liver blood flow, fraction of cardiac output (fraction)") # Table 4, Liver, human = 27.00%
     fq_kidney <- fixed(0.2230)
-    label("Kidney blood flow, fraction of cardiac output") # Table 4, Kidney, human = 22.30%
+    label("Kidney blood flow, fraction of cardiac output (fraction)") # Table 4, Kidney, human = 22.30%
     fq_rich <- fixed(0.2000)
-    label("Richly perfused blood flow, fraction of cardiac output") # Table 4, Richly perfused, human = 20.00%
+    label("Richly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Richly perfused, human = 20.00%
     fq_fat <- fixed(0.0360)
-    label("Fat blood flow, fraction of cardiac output") # Table 4, Fat, human = 3.60%
+    label("Fat blood flow, fraction of cardiac output (fraction)") # Table 4, Fat, human = 3.60%
     fq_slow <- fixed(0.1310)
-    label("Slowly perfused blood flow, fraction of cardiac output") # Table 4, Slowly perfused, human = 13.10%
+    label("Slowly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Slowly perfused, human = 13.10%
     fq_diaphragm <- fixed(0.0060)
-    label("Diaphragm blood flow, fraction of cardiac output") # Table 4, Diaphragm, human = 0.60%
+    label("Diaphragm blood flow, fraction of cardiac output (fraction)") # Table 4, Diaphragm, human = 0.60%
 
     # =====================================================================
     # Partition coefficients -- Table 5, DFP column (species-independent).
@@ -276,7 +276,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     # protocol. See vignette Errata.
     # =====================================================================
     lka <- fixed(0.0)
-    label("First-order sc/im absorption rate constant, log (log 1/h) -- NOT REPORTED") # Methods: im/sc absorption visually optimised, not tabulated; placeholder ka = 1/h
+    label("First-order sc/im absorption rate constant, log; NOT REPORTED (1/h)") # Methods: im/sc absorption visually optimised, not tabulated; placeholder ka = 1/h
   })
 
   model({

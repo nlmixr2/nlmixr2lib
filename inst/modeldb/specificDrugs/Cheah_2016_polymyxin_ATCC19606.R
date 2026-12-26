@@ -56,49 +56,49 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # converts MGT (min) into growth rate kg (1/h) via kg = ln(2) * 60
     # / MGT_min.  MGT is treated as a typical-value structural fit.
     mgt_s <- 75.2
-    label("Mean generation time of polymyxin-susceptible bacteria (min; MGT_S)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Mean generation time of polymyxin-susceptible bacteria; MGT_S (min)")  # Cheah 2016 Table 1, ATCC 19606
     mgt_r <- 71.4
-    label("Mean generation time of constitutively polymyxin-resistant bacteria (min; MGT_R)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Mean generation time of constitutively polymyxin-resistant bacteria; MGT_R (min)")  # Cheah 2016 Table 1, ATCC 19606
 
     # log10 of the logistic carrying capacity (CFU_max in the paper);
     # the model() block exponentiates this to plain CFU/mL.
     log10_cfumax <- 7.35
-    label("log10 maximal bacterial population (log10 CFU/mL; CFU_max)")  # Cheah 2016 Table 1, ATCC 19606
+    label("log10 maximal bacterial population; CFU_max (log10 CFU/mL)")  # Cheah 2016 Table 1, ATCC 19606
 
     # Initial inoculum -- log10 of total CFU/mL and log10 of CFU_R/mL.
     # The model() block back-computes log10 CFU_S,0 = log10(CFU_total,0
     # - CFU_R,0) (CFU_R,0 << CFU_total,0 so the floor never bites).
     log10_cfu0_total <- 6.34
-    label("log10 initial inoculum total viable count (log10 CFU/mL; CFU_total,0)")  # Cheah 2016 Table 1, ATCC 19606
+    label("log10 initial inoculum total viable count; CFU_total,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, ATCC 19606
     log10_cfu0_r <- -0.249
-    label("log10 initial constitutively-resistant inoculum (log10 CFU/mL; CFU_R,0)")  # Cheah 2016 Table 1, ATCC 19606
+    label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, ATCC 19606
 
     # Susceptible<->dormant transition rate constants (1/h).
     k_sd <- 0.00635
-    label("Transition rate constant from susceptible into dormant state (1/h; k_SD)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, ATCC 19606
     k_ds <- 3.19
-    label("Transition rate constant from dormant back into susceptible state (1/h; k_DS)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
     # IVM pharmacokinetics (per-strain Table 1; one-compartment,
     # first-order elimination CL_IVM / V_IVM giving t1/2 = 11.6 h)
     # ===============================================================
     cl_ivm <- 0.00434
-    label("IVM flow rate / clearance from central reservoir (L/h; CL)")  # Cheah 2016 Table 1, ATCC 19606
+    label("IVM flow rate / clearance from central reservoir; CL (L/h)")  # Cheah 2016 Table 1, ATCC 19606
     v_ivm <- 0.111
-    label("IVM central reservoir volume (L; V)")  # Cheah 2016 Table 1, ATCC 19606
+    label("IVM central reservoir volume; V (L)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
     # Polymyxin target-site (lipid-A LPS) binding (Eqs 4-5)
     # ===============================================================
     hill_binding <- 3.06
-    label("Hill coefficient for polymyxin binding to lipid-A LPS receptor (Hill_binding)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Hill coefficient for polymyxin binding to lipid-A LPS receptor; Hill_binding (unitless)")  # Cheah 2016 Table 1, ATCC 19606
     # EC50 here is unitless: fraction of receptors NOT occupied by
     # Mg2+/Ca2+ at which F_polymyxin_eff = 0.5 (per Bulitta 2010 ref 30
     # model). Linear-space numbers in Table 1 are 0.0173-0.0989, all <<
     # 1, confirming the unitless / fractional interpretation.
     ec50 <- 0.0483
-    label("Fraction of receptors not occupied by Mg2+/Ca2+ at 50% F_polymyxin_eff (unitless; EC50)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Fraction of receptors not occupied by Mg2+/Ca2+ at 50% F_polymyxin_eff; EC50 (unitless)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
     # Bacterial killing by polymyxin (Eq 7)
@@ -107,11 +107,11 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # maximal bacterial killing rate (Kill_max) was fixed to 100 h-1
     # (equivalent to 11 log10 killing in 15 min)") and Table 1.
     kill_max <- fixed(100)
-    label("Maximal polymyxin-induced killing rate constant (1/h; Kill_max; per Cheah 2016 Results / Table 1)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal polymyxin-induced killing rate constant; Kill_max; per Cheah 2016 Results / Table 1 (1/h)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     hill_killing <- 3.85
-    label("Hill coefficient for polymyxin-induced killing (Hill_killing)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Hill coefficient for polymyxin-induced killing; Hill_killing (unitless)")  # Cheah 2016 Table 1, ATCC 19606
     killc50 <- 0.521
-    label("EC50 of effective polymyxin concentration for killing (mg/L; KillC50)")  # Cheah 2016 Table 1, ATCC 19606
+    label("EC50 of effective polymyxin concentration for killing; KillC50 (mg/L)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
     # Adaptive resistance turnover (Eqs 8-9)
@@ -120,7 +120,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # maximal attenuation in killing (i.e., extent of adaptive
     # resistance; S_max) [was fixed] to 300") and Table 1.
     s_max <- fixed(300)
-    label("Maximal fold reduction in effective polymyxin concentration via adaptive resistance (S_max; per Cheah 2016 Results / Table 1)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal fold reduction in effective polymyxin concentration via adaptive resistance; S_max; per Cheah 2016 Results / Table 1 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     # SC50 is the half-saturation polymyxin concentration in the Stim
     # equation. Cheah 2016 does NOT report SC50 anywhere; Table 1 lists
     # only k_adapt and the fixed S_max. The closest source for SC50 is
@@ -133,9 +133,9 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # FIXED here; the chosen fixed-from-class proxy (see vignette
     # Errata).
     sc50 <- fixed(36.5)
-    label("Adaptive-resistance half-saturation polymyxin concentration (mg/L; SC50;, inherited from Bulitta 2015 ref 31 framework -- not reported in Cheah 2016)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers)
+    label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 ref 31 framework -- not reported in Cheah 2016 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers)
     k_adapt <- 7.20
-    label("Adaptation rate constant for R_adaptive turnover (1/h; k_adapt)")  # Cheah 2016 Table 1, ATCC 19606
+    label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
     # Fitness cost (Eq 10) -- NOT estimated for ATCC 19606 (Table 1 NE)
@@ -144,7 +144,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # Eq 1. The chosen policy for unreported / not-estimated
     # structural shifts is fixed(0) with a clear inline note.
     g_inhib_max <- fixed(0)
-    label("Maximal fitness cost associated with adaptive resistance (G_inhib,max; 0 -- Cheah 2016 Table 1 reports NE for ATCC 19606)")  # Cheah 2016 Table 1, ATCC 19606 (NE, not estimated)
+    label("Maximal fitness cost associated with adaptive resistance; G_inhib,max; 0 -- Cheah 2016 Table 1 reports NE for ATCC 19606 (unitless)")  # Cheah 2016 Table 1, ATCC 19606 (NE, not estimated)
 
     # ===============================================================
     # Medium / physical constants (NOT in Cheah 2016; the chosen
@@ -155,23 +155,23 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # Methods Receptor-occupancy paragraph (citing Schindler & Osborn
     # 1979) and the same paper's Table 1 footnote (g).
     kd_cations <- fixed(200)
-    label("Receptor dissociation constant for Mg2+/Ca2+ on lipid-A LPS (umol/L; Kd_cations; per Bulitta 2010 Table 1 footnote g)")  # Bulitta JB et al. 2010 AAC 54:2051-2062 (ref 30 in Cheah 2016), Table 1 footnote (g)
+    label("Receptor dissociation constant for Mg2+/Ca2+ on lipid-A LPS; Kd_cations; per Bulitta 2010 Table 1 footnote g (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062 (ref 30 in Cheah 2016), Table 1 footnote (g)
     kd_polymyxin <- fixed(0.3)
-    label("Receptor dissociation constant for polymyxin on lipid-A LPS (umol/L; Kd_polymyxin; per Bulitta 2010 Table 1 footnote g)")  # Bulitta JB et al. 2010 AAC 54:2051-2062 (ref 30 in Cheah 2016), Table 1 footnote (g)
+    label("Receptor dissociation constant for polymyxin on lipid-A LPS; Kd_polymyxin; per Bulitta 2010 Table 1 footnote g (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062 (ref 30 in Cheah 2016), Table 1 footnote (g)
     # Polymyxin molecular mass: polymyxin B (B1+B2 mix, ~1203 g/mol)
     # and colistin (E1+E2 mix, ~1163 g/mol) are within 3%. Inherited as
     # 1163 g/mol = 1.163 mg/umol from Bulitta 2010 (colistin reference)
     # because Cheah 2016 uses identical structural binding parameters
     # for both polymyxins per strain.
     mw_polymyxin <- fixed(1.163)
-    label("Mean polymyxin molar mass (mg/umol = g/mmol; MW_polymyxin; 1163 g/mol per Bulitta 2010 colistin reference; polymyxin B and colistin within 3%)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Methods paragraph after Eq. 1 + Table 1 footnote
+    label("Mean polymyxin molar mass; MW_polymyxin; 1163 g/mol per Bulitta 2010 colistin reference; polymyxin B and colistin within 3% (mg/umol)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Methods paragraph after Eq. 1 + Table 1 footnote
     # Sum of Mg2+ and Ca2+ molar concentration in CAMHB: 0.514 mmol/L
     # Mg2+ + 0.624 mmol/L Ca2+ = 1.138 mmol/L = 1138 umol/L, per
     # Bulitta 2010 Table 1 footnote (f), which describes the same
     # CAMHB used by Cheah 2016 (Methods: "cation-adjusted Mueller-
     # Hinton broth").
     c_cations <- fixed(1138)
-    label("Sum of Mg2+ and Ca2+ molar concentration in CAMHB (umol/L; C_cations; per Bulitta 2010 Table 1 footnote f)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (f)
+    label("Sum of Mg2+ and Ca2+ molar concentration in CAMHB; C_cations; per Bulitta 2010 Table 1 footnote f (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (f)
 
     # ===============================================================
     # Residual error (NOT reported in Cheah 2016)
@@ -181,7 +181,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # rxode2 simulation (the vignette uses zeroRe() to suppress
     # residual noise entirely). See vignette Errata.
     addSd <- fixed(0.01)
-    label("Additive residual SD on log10 CFU/mL (tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe)")  # Cheah 2016 does NOT report residual error SD (typical-value fit per strain)
+    label("Additive residual SD on log10 CFU/mL; tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe (log10 CFU/mL)")  # Cheah 2016 does NOT report residual error SD (typical-value fit per strain)
   })
 
   model({
@@ -231,7 +231,11 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     #   C_polymyxin,eff = F_polymyxin,eff * C_polymyxin / (1 + R_adaptive)
     # ---------------------------------------------------------------
     not_occ          <- 1 - f_bound_cations
-    not_occ_h        <- not_occ ^ hill_binding
+    # max(x, 0): past washout, integration noise can take Cc slightly
+    # negative, which carries these bases below zero, where the non-integer
+    # Hill power is NaN.
+    not_occ_pos      <- max(not_occ, 0)
+    not_occ_h        <- not_occ_pos ^ hill_binding
     ec50_h           <- ec50 ^ hill_binding
     f_polymyxin_eff  <- not_occ_h / ((ec50_h) + (not_occ_h))
     c_polymyxin_eff  <- f_polymyxin_eff * Cc / (1 + r_adapt)
@@ -240,7 +244,8 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # Bacterial killing (Eq 7):
     #   Kill = Kill_max * C_eff^Hk / (KillC50^Hk + C_eff^Hk)
     # ---------------------------------------------------------------
-    c_eff_hk  <- c_polymyxin_eff ^ hill_killing
+    c_eff_pos <- max(c_polymyxin_eff, 0)
+    c_eff_hk  <- c_eff_pos ^ hill_killing
     killc50_hk <- killc50 ^ hill_killing
     kill      <- kill_max * c_eff_hk / ((killc50_hk) + (c_eff_hk))
 

@@ -489,23 +489,53 @@ mismatch is structural rather than a mis-transcription can be checked
 mechanically: the simulated fasted and fed AUCs must coincide at each dose.
 
 ```{r food-auc-identity-gate}
+# Typical-value fasted and fed profiles at each dose, identical except for
+# FED_HIGHFAT, over 240 h so that the untruncated tail is negligible.
+food_typ <- rxode2::rxSolve(
+  mod,
+  dplyr::bind_rows(
+    make_typical("20 mg fasting", 20, 0, 60, seq(0, 240, by = 0.05), 1L),
+    make_typical("20 mg fed",     20, 1, 60, seq(0, 240, by = 0.05), 2L),
+    make_typical("80 mg fasting", 80, 0, 60, seq(0, 240, by = 0.05), 3L),
+    make_typical("80 mg fed",     80, 1, 60, seq(0, 240, by = 0.05), 4L)
+  ),
+  omega = NA, keep = "treatment"
+) |>
+  as.data.frame() |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc_typical = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+
 auc_food <- simulated |>
+  dplyr::left_join(food_typ, by = "treatment") |>
   dplyr::mutate(dose = sub(" (fasting|fed)$", "", treatment),
                 state = ifelse(grepl("fasting$", treatment), "fasted", "fed")) |>
-  dplyr::select(dose, state, aucinf.obs) |>
-  tidyr::pivot_wider(names_from = state, values_from = aucinf.obs) |>
-  dplyr::mutate(
-    simulated_fed_fasted_ratio = fed / fasted,
+  dplyr::select(dose, state, aucinf.obs, auc_typical) |>
+  tidyr::pivot_wider(names_from = state, values_from = c(aucinf.obs, auc_typical)) |>
+  dplyr::transmute(
+    dose,
+    typical_fed_fasted_ratio = auc_typical_fed / auc_typical_fasted,
+    simulated_fed_fasted_ratio = aucinf.obs_fed / aucinf.obs_fasted,
     published_fed_fasted_ratio = c(2984.70 / 3552.00, 14086.00 / 15549.11)
   )
 auc_food
 
-# The model carries no food effect on exposure, so the simulated ratio is 1.
-stopifnot(all(abs(auc_food$simulated_fed_fasted_ratio - 1) < 0.02))
+stopifnot(
+  # The model carries no food effect on exposure, so for any one subject the
+  # fed and fasted AUCs are equal; the typical-value pair shows it exactly.
+  all(abs(auc_food$typical_fed_fasted_ratio - 1) < 1e-3),
+  # The four cohort arms are different virtual subjects, so their ratio also
+  # carries between-arm sampling noise: over 20 cohort seeds it ranged
+  # 0.93-1.07. That still separates it from the published 0.84 at 20 mg.
+  all(abs(auc_food$simulated_fed_fasted_ratio - 1) < 0.10)
+)
 ```
 
-The simulated fed/fasted AUC ratio is 1 at both doses, while the published
-observed ratio is 0.84 at 20 mg and 0.91 at 80 mg. The 20 mg fed shortfall in
+The typical-value fed/fasted AUC ratio is 1 at both doses, and the cohort
+ratio differs from 1 only by the sampling noise between independent arms,
+while the published observed ratio is 0.84 at 20 mg and 0.91 at 80 mg. The 20 mg fed shortfall in
 the comparison table is exactly that missing 16%; the 80 mg gap is smaller and
 the paper itself reports the 80 mg AUC food effect as non-significant
 (p = 0.14).

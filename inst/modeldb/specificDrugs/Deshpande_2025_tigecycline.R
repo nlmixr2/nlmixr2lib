@@ -80,8 +80,8 @@ Deshpande_2025_tigecycline <- function() {
     etalvc ~ 0.0606246 # Table 5: Systemic volume IIV 25.0 %
 
     # Residual error -- not reported; the source performs simulation only.
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; ZERO - not reported in source)") # not reported: simulation-only model
-    propSd_Celf <- fixed(0); label("Proportional residual error, ELF (fraction; ZERO - not reported in source)") # not reported: simulation-only model
+    propSd <- fixed(0); label("Proportional residual error, plasma; ZERO - not reported in source (fraction)") # not reported: simulation-only model
+    propSd_Celf <- fixed(0); label("Proportional residual error, ELF; ZERO - not reported in source (fraction)") # not reported: simulation-only model
   })
   model({
     cl_elf_total <- exp(lcl_elf_total + etalcl_elf_total)

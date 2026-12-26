@@ -170,15 +170,15 @@ make_doses <- function(id) {
 }
 
 make_obs <- function(id) {
-  # Multi-output: one observation row per analyte. rxode2 maps the
-  # observable name to its DVID slot (Cc -> dvid 1, Cc_bibf -> dvid 2);
-  # both outputs are computed simultaneously at every solve step so the
+  # Multi-output: one observation row per analyte, on the analyte's ODE
+  # state with its endpoint index (Cc: central, dvid 1; Cc_bibf:
+  # central_bibf, dvid 2); both outputs are computed simultaneously at every solve step so the
   # rxSolve output frame carries Cc and Cc_bibf as separate columns.
   bind_rows(
     tibble(id = id, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc"),
+           amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L),
     tibble(id = id, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc_bibf")
+           amt = NA_real_, evid = 0L, cmt = "central_bibf", dvid = 2L)
   )
 }
 
@@ -406,7 +406,7 @@ make_typical_events <- function(cov_overrides = list()) {
     tibble(id = 1L, time = seq(0, by = dose_int, length.out = n_doses),
            amt = dose_amt, evid = 1L, cmt = "depot_bibf"),
     tibble(id = 1L, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc")
+           amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   ) |>
     arrange(time, evid) |>
     bind_cols(c1[rep(1L, length.out = NULL), setdiff(names(c1), c("id", "time", "amt", "evid", "cmt"))])

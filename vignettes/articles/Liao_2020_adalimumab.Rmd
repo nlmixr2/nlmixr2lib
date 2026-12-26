@@ -1,0 +1,572 @@
+---
+title: "Adalimumab (Liao 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab (Liao 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20200511)
+set.seed(20200511)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liao_2020_adalimumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Liao_2020_adalimumab"))$description`
+* Article: <https://doi.org/10.1111/bcp.14312> (open access, PMC7576624)
+
+Liao et al. modelled adalimumab concentrations and anti-drug antibody (ADA)
+titres from the two Humira arms of a three-arm PK similarity study in healthy
+volunteers, then used the model to estimate how often an imbalance in
+immunogenicity between arms makes a bioequivalence (BE) study fail. The model
+couples a one-compartment drug disposition with a mechanistic ADA layer: ADA
+appears after a chain of three transit compartments, binds adalimumab
+reversibly (rapid equilibrium, Kd = 3 nM), and the drug-ADA complex is cleared
+much faster than unbound drug. A second component (Supplemental Methods,
+Equation S6) converts the assay titre into an ADA concentration expressed as nM
+of the assay's monoclonal positive control, so the measured titre informs the
+ADA state directly.
+
+# Population
+
+133 healthy adults (132 male) received a single 40 mg subcutaneous dose of
+Humira sourced from the EU (n = 66) or the US (n = 67) in study NCT01870986.
+Mean (SD) body weight was 82.3 (11.6) and 80.2 (10.4) kg and mean age 35.1
+(9.1) and 35.3 (9.3) years in the two arms (Results, first paragraph).
+Adalimumab was sampled 17 times up to 1008 h plus once at 1680 h; ADA at 0,
+336, 672, 1008 and 1680 h. 82 subjects (61.7%) tested ADA-positive at least
+once (Table 1 titre-quartile counts 39 + 43). The model was fitted to 2255
+adalimumab concentrations and 529 ADA titres with NONMEM 7.1.2 (FOCE-I).
+
+The same information is available programmatically via
+`readModelDb("Liao_2020_adalimumab")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Liao_2020_adalimumab.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL_D, unbound drug clearance) | 0.0124 L/h | Table 3; Supplemental Table S1 theta1 |
+| `e_wt_cl` (WT exponent on CL_D and CL_C) | 0.701 | Table 3; S1 theta12 |
+| `e_ada_cl` (CL_D ratio ADA+ / ADA-) | 1.38 | Table 3; S1 theta15^ADA |
+| `lvc` (V_D, unbound drug volume) | 10.3 L | Table 3; S1 theta2 |
+| `e_wt_vc` | 1 (fixed) | Table 3 |
+| `lcl_complex` (CL_C, complex clearance) | 0.111 L/h | Table 3; S1 theta3 |
+| `lvc_ada` (V_A = V_C) | 1.86 L | Table 3; S1 theta5 |
+| `e_wt_vc_ada` | 1 (fixed) | Table 3 |
+| `lkel_ada` (CL_A / V_A) | 0.00138 1/h (fixed) | Table 3 |
+| `kd` (K_d) | 3 nM (fixed) | Table 3 |
+| `lka` (K_a) | 0.0221 1/h | Table 3; S1 theta6 |
+| `lktr` (K_tr) | 0.000644 1/h | Table 3; S1 theta8 |
+| `lkin_ada` (K_INP) | 0.132 nmol/h | Table 3; S1 theta9 |
+| `e_ada_kin_ada` (K_INP ratio ADA+ / ADA-) | 9.45 | Table 3; S1 theta14^ADA |
+| IIV CL_D, V_D, corr | 33.2%, 23.4%, 0.236 | Table 3 |
+| IIV K_a | 45.9% | Table 3 |
+| IIV K_tr, K_INP, corr | 56.7%, 24.7%, -0.149 | Table 3 |
+| `propSd` (drug) | 0.123 | Table 3 |
+| `propSd_log10_ada_titer` | 0.291 | Table 3 |
+| Drug ODE `d/dt(central)`, `d/dt(depot)` | n/a | Supplemental Table S1, Adalimumab Disposition |
+| ADA ODEs `d/dt(ada)`, transit chain, `ada_transit1(0) = 1` | n/a | Supplemental Table S1, ADA Kinetics |
+| Complex amount (quadratic), unbound / total concentrations | n/a | Supplemental Table S1, Additional Relationships |
+| Covariate model (WT/81 power, theta^ADA) | n/a | Supplemental Table S1, Covariate and Random Effects |
+| Titre equation `titer = C_TA / C_PC,ACP - C_TD / (C_PC,ACP + K_d)` | n/a | Supplemental Methods, Equation S6 |
+| `C_PC,ACP` = 251 ng/mL of positive control | 1.673 nM | Methods (assay sensitivity); Supplemental Methods Eq S2 |
+| Residual model `Y = F exp(eps)` | n/a | Methods, Stochastic model components |
+
+# Virtual cohort
+
+The paper's trial simulation drew subjects from two pools, ADA-negative and
+ADA-positive, simulated with covariates resampled from the study. Here each
+pool has 200 subjects. Body weight is drawn from a normal distribution with
+the pooled study mean and SD (81 kg, 11 kg) truncated to 55-120 kg; the
+individual weights were not published. Sampling follows the study's PK and
+ADA schedule.
+
+```{r cohort}
+pk_times <- c(0, 8, 12, 24, 48, 72, 96, 120, 144, 168, 192, 264, 336, 504,
+              672, 840, 1008, 1680)
+n_pool <- 200L
+
+draw_wt <- function(n) {
+  wt <- rnorm(n * 3, 81, 11)
+  wt <- wt[wt >= 55 & wt <= 120]
+  wt[seq_len(n)]
+}
+
+make_pool <- function(n, ada_pos, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_wt(n),
+    ADA_POS = ada_pos,
+    pool = if (ada_pos == 1) "ADA-positive" else "ADA-negative"
+  )
+  dose <- subj |>
+    mutate(time = 0, evid = 1L, amt = 40, cmt = "depot", dvid = NA_integer_)
+  obs <- subj |>
+    tidyr::crossing(time = pk_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_pool(n_pool, 0L, id_offset = 0L),
+  make_pool(n_pool, 1L, id_offset = n_pool)
+)
+stopifnot(
+  !anyDuplicated(events[, c("id", "time", "evid")]),
+  length(unique(events$id)) == 2 * n_pool
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Liao_2020_adalimumab")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("pool", "WT", "ADA_POS"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), length(unique(sim$id)) == 2 * n_pool)
+```
+
+# Replicate published figures
+
+## Figure 2: adalimumab profiles by ADA status
+
+```{r figure-2}
+lloq <- 0.25 # ug/mL, ELISA lower limit of quantitation (Methods)
+# Concentrations are floored at 1 ng/mL for the log axis: once ADA clears the
+# drug, the solver returns values at or a hair below zero.
+vpc <- sim |>
+  filter(between(time, 8, 1008)) |>
+  group_by(pool, time) |>
+  summarise(
+    Q05 = quantile(pmax(Cc * 1000, 1), 0.05),
+    Q50 = quantile(pmax(Cc * 1000, 1), 0.50),
+    Q95 = quantile(pmax(Cc * 1000, 1), 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time / 24, Q50, colour = pool, fill = pool)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = lloq * 1000, linetype = "dotted") +
+  scale_y_log10(limits = c(100, 10000), oob = scales::squish) +
+  scale_x_continuous(breaks = seq(0, 42, 7)) +
+  scale_colour_manual(values = c("ADA-negative" = "red", "ADA-positive" = "blue")) +
+  scale_fill_manual(values = c("ADA-negative" = "red", "ADA-positive" = "blue")) +
+  labs(
+    x = "Time (day)", y = "Adalimumab concentration (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = paste(
+      "Replicates Figure 2 of Liao 2020: simulated median and 5th-95th",
+      "percentiles (with residual error); dotted line = LLOQ."
+    )
+  )
+```
+
+The paper's Figure 2A medians (read by the maintainers from the figure) peak
+near 3400 ng/mL (ADA-negative) and 2900-3000 ng/mL (ADA-positive) at about day
+7, and at day 42 are about 1100 and 370 ng/mL. The simulated medians are:
+
+```{r figure-2-check}
+fig2_check <- sim |>
+  filter(time %in% c(168, 1008)) |>
+  group_by(pool, time) |>
+  summarise(median_ngmL = median(Cc * 1000), .groups = "drop") |>
+  mutate(
+    digitised_ngmL = case_when(
+      pool == "ADA-negative" & time == 168 ~ 3400,
+      pool == "ADA-positive" & time == 168 ~ 2950,
+      pool == "ADA-negative" & time == 1008 ~ 1100,
+      pool == "ADA-positive" & time == 1008 ~ 370
+    ),
+    pct_diff = 100 * (median_ngmL / digitised_ngmL - 1)
+  )
+fig2_check |>
+  mutate(day = time / 24) |>
+  select(pool, day, median_ngmL, digitised_ngmL, pct_diff) |>
+  dplyr::rename(
+    "Pool" = pool, "Day" = day, "Simulated median (ng/mL)" = median_ngmL,
+    "Figure 2A median (ng/mL)" = digitised_ngmL, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 0)
+
+med <- function(p, t) fig2_check$median_ngmL[fig2_check$pool == p & fig2_check$time == t]
+stopifnot(
+  nrow(fig2_check) == 4L,
+  # Peak and ADA-negative tail: set by K_a, CL_D, V_D, the dose and the unit
+  # conversion; a transcription error moves them by tens of percent.
+  all(abs(fig2_check$pct_diff[!(fig2_check$pool == "ADA-positive" & fig2_check$time == 1008)]) < 25),
+  # The ADA-driven loss by day 42: Figure 2A shows a ~3-fold gap between the
+  # medians (1100 vs 370 ng/mL); without the ADA layer the two would be
+  # within the 1.38 CL_D ratio of each other.
+  med("ADA-negative", 1008) / med("ADA-positive", 1008) > 2
+)
+```
+
+The ADA-positive day-42 median (287 ng/mL in the run that produced this
+article) lies below the figure's ~370 ng/mL; at this point roughly half the
+ADA-positive subjects are clearing drug through the complex, so the median
+sits on the steep part of the curve and is sensitive to the timing of ADA
+onset.
+
+## Figure 3: drug and ADA titre in typical subjects
+
+Figure 3 shows individual predictions for representative subjects. The typical
+81 kg subject is shown here for each ADA status: in the ADA-positive subject the
+titre emerges after about five weeks and the drug is cleared within days of it,
+as in subjects 26, 43 and 70 of the paper.
+
+```{r figure-3}
+typ_times <- seq(0, 1680, by = 6)
+typ_events <- bind_rows(
+  tibble(id = 1:2, ADA_POS = 0:1, time = 0, evid = 1L, amt = 40,
+         cmt = "depot", dvid = NA_integer_),
+  tidyr::crossing(tibble(id = 1:2, ADA_POS = 0:1), time = typ_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  mutate(WT = 81) |>
+  arrange(id, time, desc(evid))
+typ <- rxode2::rxSolve(mod, typ_events, omega = NA, sigma = NA,
+                       keep = "ADA_POS", returnType = "data.frame")
+
+typ |>
+  transmute(
+    day = time / 24,
+    subject = ifelse(ADA_POS == 1, "Typical ADA-positive", "Typical ADA-negative"),
+    `Adalimumab (ug/mL)` = Cc,
+    `log10 ADA titre` = log10_ada_titer
+  ) |>
+  pivot_longer(-c(day, subject)) |>
+  # Drop non-positive values (no titre yet; drug fully cleared) for the log axis.
+  filter(value > 0) |>
+  ggplot(aes(day, value, colour = name)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~subject) +
+  scale_y_log10(limits = c(0.1, 10), oob = scales::squish) +
+  scale_colour_manual(values = c("red", "blue")) +
+  scale_x_continuous(breaks = seq(0, 70, 14)) +
+  labs(x = "Time (day)", y = "Concentration (ug/mL) or log10(titre)",
+       colour = NULL,
+       caption = "Typical-value analogue of Figure 3 of Liao 2020.")
+```
+
+## Table 1: ADA incidence over time
+
+A sample is ADA-positive when Equation S6 gives a titre of at least 1 (the
+undiluted sample reaches the assay cut point), that is when the simulated
+log10 titre is above 0. Weighting the two pools by the study's split (51
+ADA-negative, 82 ADA-positive subjects) gives the cohort incidence, which
+Table 1 reports as 0/133, 2/133, 24/133 and 81/133 at days 14, 28, 42 and 70.
+
+```{r table-1}
+w_pos <- 82 / 133
+incidence <- sim |>
+  filter(time %in% c(336, 672, 1008, 1680)) |>
+  group_by(pool, time) |>
+  summarise(p = mean(log10_ada_titer > 0), .groups = "drop") |>
+  pivot_wider(names_from = pool, values_from = p) |>
+  mutate(
+    simulated_pct = 100 * ((1 - w_pos) * `ADA-negative` + w_pos * `ADA-positive`),
+    observed_pct = 100 * c(0, 2, 24, 81) / 133,
+    day = time / 24
+  )
+incidence |>
+  select(day, `ADA-negative`, `ADA-positive`, simulated_pct, observed_pct) |>
+  mutate(across(c(`ADA-negative`, `ADA-positive`), ~ 100 * .x)) |>
+  dplyr::rename(
+    "Day" = day,
+    "ADA-negative pool (%)" = `ADA-negative`,
+    "ADA-positive pool (%)" = `ADA-positive`,
+    "Simulated cohort (%)" = simulated_pct,
+    "Table 1, both arms (%)" = observed_pct
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r table-1-check}
+stopifnot(
+  nrow(incidence) == 4L,
+  # By the end of the study the model must turn most subjects ADA-positive,
+  # close to the observed 61%; a mis-scaled K_INP, K_tr or titre conversion
+  # shifts this by tens of percentage points.
+  abs(incidence$simulated_pct[incidence$day == 70] - 60.9) < 15
+)
+```
+
+The model reaches the observed end-of-study incidence but turns subjects
+positive earlier than observed (days 28 and 42). The positivity rule used here,
+a titre of at least 1, is the most permissive reading of the assay: the paper
+does not report the minimum dilution, and any required dilution above 1 would
+delay simulated positivity. Table 1 counts 81 subjects positive by day 70 plus
+one with a post-study positive sample.
+
+# PKNCA validation
+
+NCA follows the paper's Methods: actual sampling times, AUC over the first two
+weeks (AUC2wk), AUC to the last measurable concentration (AUCT) and to
+infinity, Cmax, tmax and terminal half-life. Simulated concentrations below the
+250 ng/mL LLOQ are set to zero, as an observed below-LLOQ sample would be.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = ifelse(Cc < lloq, 0, Cc), treatment = pool) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  transmute(id, time, amt, treatment = pool)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(336, Inf),
+  auclast = c(TRUE, TRUE),
+  cmax = c(FALSE, TRUE),
+  tmax = c(FALSE, TRUE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE),
+  cl.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_long <- as.data.frame(nca_res$result) |>
+  mutate(interval = ifelse(end == 336, "0-336 h (AUC2wk)", "0-Inf"))
+```
+
+## Comparison against published NCA
+
+Supplemental Table S2 reports arithmetic means for the EU and US arms (tmax as
+median). The reference below is their n-weighted average. The simulated value
+is the mean over subjects (median for tmax) with the two pools weighted by the
+study's 51 / 82 ADA-negative / ADA-positive split. AUClast over 0-Inf is the
+paper's AUCT; CL/F is reported in mL/h.
+
+```{r nca_compare}
+simulated <- nca_long |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "cl.obs")) |>
+  group_by(interval, treatment, PPTESTCD) |>
+  summarise(
+    value = if (PPTESTCD[1] == "tmax") median(PPORRES, na.rm = TRUE) else mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  group_by(interval, PPTESTCD) |>
+  summarise(
+    PPORRES = (1 - w_pos) * value[treatment == "ADA-negative"] +
+      w_pos * value[treatment == "ADA-positive"],
+    .groups = "drop"
+  ) |>
+  mutate(PPORRES = ifelse(PPTESTCD == "cl.obs", PPORRES * 1000, PPORRES))
+
+wmean <- function(eu, us) (66 * eu + 67 * us) / 133
+published <- tibble::tribble(
+  ~interval, ~PPTESTCD, ~PPORRES,
+  "0-336 h (AUC2wk)", "auclast", wmean(904, 928),
+  "0-Inf", "cmax", wmean(3.37, 3.41),
+  "0-Inf", "tmax", 168,
+  "0-Inf", "auclast", wmean(1958, 1869),
+  "0-Inf", "aucinf.obs", wmean(2587, 2357),
+  "0-Inf", "half.life", wmean(403, 367),
+  "0-Inf", "cl.obs", wmean(18.3, 20.0)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = published,
+  by = "interval",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL",
+            aucinf.obs = "ug*h/mL", half.life = "h", cl.obs = "mL/h"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Interval" = interval) |>
+  knitr::kable(caption = "Simulated vs. published NCA (Supplemental Table S2). * differs by >20%.")
+```
+
+```{r nca-gate}
+nca_gate <- merge(simulated, published, by = c("interval", "PPTESTCD"),
+                  suffixes = c("_sim", "_ref")) |>
+  mutate(pct_diff = 100 * (PPORRES_sim / PPORRES_ref - 1))
+stopifnot(
+  nrow(nca_gate) == 7L,
+  # Cmax, AUC2wk, AUCT, AUC-infinity and CL/F are set by K_a, CL_D, V_D, the
+  # dose and the mg-to-nM conversion; a transcription error in any of them
+  # moves these by tens of percent. Simulated -10% to +4% in the run that
+  # produced this article.
+  all(abs(nca_gate$pct_diff[nca_gate$PPTESTCD != "tmax"]) < 20)
+)
+```
+
+No row differs by more than 20%. tmax falls on the 144 h or 168 h sample in
+most subjects, so the median moves between neighbouring sampling times.
+
+# Trial simulation (Table 4)
+
+Table 4 reports the probability that a three-arm parallel PK similarity study
+(Reference-1 n = 66, Test n = 66, Reference-2 n = 67) fails, meaning one or
+more of the three pairwise 90% CIs of the AUC-infinity ratio falls outside
+80-125%. Groups are drawn from the ADA-negative and ADA-positive pools with
+the case-specified number of ADA-positive subjects; a 5% higher drug content
+in Test is applied as a 1.05 multiplier on Test AUC-infinity. Here 1000 trials
+per scenario are drawn with replacement from the 200-subject pools (the paper
+drew from pools of 7650 and 12300 simulated subjects).
+
+```{r table-4}
+auc <- nca_long |>
+  filter(PPTESTCD == "aucinf.obs", !is.na(PPORRES), PPORRES > 0) |>
+  select(id, treatment, aucinf = PPORRES)
+auc_neg <- log(auc$aucinf[auc$treatment == "ADA-negative"])
+auc_pos <- log(auc$aucinf[auc$treatment == "ADA-positive"])
+
+draw_group <- function(n, n_pos) {
+  c(sample(auc_neg, n - n_pos, replace = TRUE), sample(auc_pos, n_pos, replace = TRUE))
+}
+ci_ok <- function(x, y) {
+  nx <- length(x)
+  ny <- length(y)
+  sp2 <- ((nx - 1) * var(x) + (ny - 1) * var(y)) / (nx + ny - 2)
+  half <- qt(0.95, nx + ny - 2) * sqrt(sp2 * (1 / nx + 1 / ny))
+  d <- mean(x) - mean(y)
+  exp(d - half) >= 0.8 && exp(d + half) <= 1.25
+}
+one_trial <- function(k_r1, k_t, k_r2, content) {
+  r1 <- draw_group(66, k_r1)
+  tt <- draw_group(66, k_t) + log(content)
+  r2 <- draw_group(67, k_r2)
+  !(ci_ok(tt, r1) && ci_ok(tt, r2) && ci_ok(r1, r2))
+}
+scenarios <- tibble::tribble(
+  ~case, ~k_r1, ~k_t, ~k_r2,
+  "Case 1", 0, 0, 0,
+  "Case 2", 39, 39, 39,
+  "Case 3", 39, 35, 43
+)
+n_trials <- 1000
+tab4 <- scenarios |>
+  rowwise() |>
+  mutate(
+    sim_same = 100 * mean(replicate(n_trials, one_trial(k_r1, k_t, k_r2, 1.00))),
+    sim_5pct = 100 * mean(replicate(n_trials, one_trial(k_r1, k_t, k_r2, 1.05)))
+  ) |>
+  ungroup() |>
+  mutate(
+    pub_same = c(4.8, 10.8, 20.5),
+    pub_5pct = c(13.8, 22.7, 51.9)
+  )
+tab4 |>
+  select(case, k_r1, k_t, k_r2, sim_same, pub_same, sim_5pct, pub_5pct) |>
+  dplyr::rename(
+    "Case" = case, "ADA+ in Reference-1" = k_r1, "ADA+ in Test" = k_t,
+    "ADA+ in Reference-2" = k_r2,
+    "Fail %, no difference (simulated)" = sim_same,
+    "Fail %, no difference (Table 4)" = pub_same,
+    "Fail %, Test +5% (simulated)" = sim_5pct,
+    "Fail %, Test +5% (Table 4)" = pub_5pct
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r table-4-check}
+stopifnot(
+  nrow(tab4) == 3L,
+  # Balanced ADA-negative groups with identical content rarely fail
+  # (Table 4: 4.8%); the model gave 2-4% in pools of 200 and 2000.
+  tab4$sim_same[1] < 10,
+  # An imbalanced ADA response with a 5% content difference fails often
+  # (Table 4: 51.9%); the model gave 40-42%. The gap to Case 1 is the
+  # paper's central finding and is about 30 percentage points here.
+  tab4$sim_5pct[3] > 25,
+  tab4$sim_5pct[3] - tab4$sim_5pct[1] > 15
+)
+```
+
+The packaged model reproduces the pattern of Table 4: failure rates rise with
+an ADA response, more with an imbalanced one, and most when the imbalance
+combines with a 5% content difference. The simulated rates are lower than the
+published ones by 2-11 percentage points. The same comparison with pools of
+2000 subjects per ADA status gave 3.4 / 10.3% (Case 1), 5.2 / 15.2% (Case 2)
+and 11.7 / 41.5% (Case 3), and reading the IIV percentages as omega = CV/100
+instead of omega^2 = log(1 + CV^2) changed these by at most 3.5 points, so
+neither the pool size nor the IIV scale accounts for the gap. The paper's
+simulated profiles came from replicating the 133 study subjects with their
+observed covariates 150 times (19 950 = 133 x 150; 12 300 = 82 x 150), and
+its NCA and BE-test details (terminal-phase selection, ANOVA model) are not
+reported; either may widen the AUC-infinity distribution relative to this
+reconstruction.
+
+# Assumptions and deviations
+
+- **Molecular weights.** The paper does not state the molecular weights it
+  used to put the dose, the drug concentrations and the 251 ng/mL assay
+  sensitivity on the nM scale of K_d and of the ADA state. The model uses
+  148 kDa for adalimumab (Humira prescribing information) and 150 kDa for the
+  monoclonal positive control (a nominal IgG). The dose is given in mg into
+  `depot` and converted to nmol on absorption; `Cc` is reported in ug/mL.
+- **Drug observation.** `Cc` is the total (unbound + ADA-bound) adalimumab
+  concentration, C_TD, the drug concentration that enters the titre relation
+  (Equation S6). The paper does not say whether the ELISA measured total or
+  unbound drug; the unbound concentration is available as `c_unbound` (nM).
+- **ADA effect on K_tr.** Supplemental Table S1 writes
+  `K_tr = theta8 * theta13^ADA * exp(eta8)`, but Table 3 reports no K_tr
+  ratio and the Results state that ADA status was a covariate on CL_D and
+  K_INP only. The ADA effect on K_tr is therefore omitted (theta13 = 1).
+- **Titre floor.** Equation S6 gives a titre below 1 (or negative) when the
+  sample cannot reach the assay cut point. `log10_ada_titer` is floored at 0
+  (titre 1) there; how the authors handled ADA-negative samples in the fit is
+  not reported.
+- **IIV scale.** Table 3 reports IIV in percent without a definition. It is
+  read as the CV of a log-normal parameter, omega^2 = log(1 + CV^2); the
+  bootstrap CIs cannot distinguish this from omega = CV/100. Correlations
+  are converted to covariances with the corresponding variances.
+- **Residual error.** The paper writes `Y = F exp(eps)` for both measurement
+  types. With FOCE-I on untransformed data this is a proportional error, and
+  it is encoded as `prop()`. The ADA endpoint is the log10 titre, with the
+  29.1% proportional error applied on that scale (Table 3 row 'Residual
+  variability for log10(ADAtiter)').
+- **Units of K_INP.** Table 3 lists K_INP in 1/h. Because the first transit
+  compartment starts at the dimensionless value 1, the product K_INP * A_3 is
+  the ADA input into the total-ADA amount, so K_INP acts in nmol (of
+  positive-control equivalent) per hour.
+- **ADA formation stimulus.** As in Supplemental Table S1, the first transit
+  compartment starts at 1 at time 0 of the solve, independent of dose. The
+  model therefore describes a single dose given at time 0; the paper notes
+  that the dosing and ADA input functions are study-specific.
+- **ADA status covariate.** `ADA_POS` is subject-level and time-fixed (ever
+  positive during the study, Supplemental Methods), not the status at a given
+  sample time.
+- **Virtual cohort.** Body weight is a truncated normal distribution built
+  from the published means and SDs; the paper resampled the observed
+  covariates. The Table 4 trials draw with replacement from 200-subject pools
+  rather than the paper's 19 950 simulated profiles, so the failure rates
+  carry more Monte Carlo error than the paper's.
+- **Known deviation: Table 4 failure rates.** The simulated BE failure rates
+  are 2-11 percentage points below Table 4 in every scenario, with the
+  published ordering preserved (see the Table 4 section for the checks that
+  ruled out pool size and the IIV scale).
+- **Errata.** The article carries a correction dated 16 May 2020 that moved
+  Supporting Information Figures S1 and S2 into the main text as Figure 3; no
+  parameter value is affected. No other correction was found (checked
+  2026-11-30).

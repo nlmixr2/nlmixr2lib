@@ -57,7 +57,7 @@ Carrot_2025_ovarianCancer_tgi <- function() {
 
   ini({
     lkel <- log(0.33); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, TGI model, K = 0.33 (RSE 31.83%)
-    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (a.u.)") # Table 2, TGI model, EC50 = 0.29 AU (RSE 81.12%)
+    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (unitless)") # Table 2, TGI model, EC50 = 0.29 AU (RSE 81.12%)
     lrbase_tumor_size <- log(58.1); label("Baseline tumour size TS0 (mm)") # Table 2, TGI model, TS0 = 58.10 (RSE 11.24%)
     lkreduc <- log(0.02); label("First-order tumour reduction rate constant KREDUC (1/day)") # Table 2, TGI model, KREDUC = 0.02 (RSE 102.25%)
     lkprol <- log(3.67); label("Zero-order tumour proliferation rate KPROL (mm/day)") # Table 2, TGI model, KPROL = 3.67 (RSE 27.25%)
@@ -70,7 +70,7 @@ Carrot_2025_ovarianCancer_tgi <- function() {
     etalkprol ~ 1.73 # Table 2, TGI model, KPROL IIV = 1.73 (shrinkage 81.27%)
 
     # Tumour size was log-transformed and W is an additive error on the log scale.
-    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W (log mm)") # Table 2, TGI model, W = 0.084 (RSE 19.65%)
+    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W; log mm (unitless)") # Table 2, TGI model, W = 0.084 (RSE 19.65%)
   })
 
   model({

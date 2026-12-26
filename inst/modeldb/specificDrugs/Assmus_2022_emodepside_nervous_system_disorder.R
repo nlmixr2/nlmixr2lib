@@ -78,15 +78,15 @@ Assmus_2022_emodepside_nervous_system_disorder <- function() {
     # regression of the event on the individual Cmax, logit(p) = b0 + b1 * Cmax.
     # Check: Results: an increase in Cmax from 300 to 400 ng/mL raises the probability from 21.1% to 33.3%, and 500 ng/mL gives 48%.
     logit_ref <- -3.2
-    label("Logit of the probability of drug-related treatment-emergent nervous system disorder at a Cmax of 0 ng/mL (unitless logit)") # S6 Table 'Intercept (StError)' -3.20 (0.45)
+    label("Logit of the probability of drug-related treatment-emergent nervous system disorder at a Cmax of 0 ng/mL (unitless)") # S6 Table 'Intercept (StError)' -3.20 (0.45)
     e_cmax_nervous_system_disorder <- 0.0063
-    label("Log-odds of drug-related treatment-emergent nervous system disorder per 1 ng/mL increase in Cmax (unitless logit per ng/mL)") # S6 Table 'LogOdds (StError)' 0.0063 (0.0014); odds increase 0.63 (95% CI 0.35-0.91)% per ng/mL
+    label("Log-odds of drug-related treatment-emergent nervous system disorder per 1 ng/mL increase in Cmax (1/(ng/mL))") # S6 Table 'LogOdds (StError)' 0.0063 (0.0014); odds increase 0.63 (95% CI 0.35-0.91)% per ng/mL
 
     # No random effect and no residual error: Bernoulli likelihood. The tiny
     # fixed additive residual below exists only so rxode2 has an error model
     # to attach to the probability; it is not a published quantity.
     addSd_prob_nervous_system_disorder <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

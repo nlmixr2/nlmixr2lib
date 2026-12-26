@@ -131,7 +131,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     lvp   <- fixed(log(136));    label("Apparent peripheral volume of distribution (L)")      # Table 1: VP/F = 136 L
     ltlag <- fixed(log(0.369));  label("Absorption lag time (h)")                            # Table 1: ALAG1 = 0.369 h
     lkcl  <- fixed(log(0.0878)); label("Clearance-compartment turnover rate constant (1/h)")   # Table 1: KCL = 0.0878 1/h
-    slp   <- fixed(0.303);       label("Tuvusertib effect on clearance-compartment loss (SLP, %/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL)
+    slp   <- fixed(0.303);       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL)
 
     # ---------------------------------------------------------------------
     # PK/PD system parameters -- Mukker 2026 Table 2 (final POPPK/PD model).
@@ -143,7 +143,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     lktr1  <- log(3.85);   label("Progenitor transit / proliferation rate constant (1/day)") # Table 2: KTR1 = 3.85 1/day (1.51, 67.6)
     lktr2  <- log(3.33);   label("Reticulocyte transit rate constant (1/day)")             # Table 2: KTR2 = 3.33 1/day (2.58, 4.17)
     lkcir  <- log(0.0557); label("Red-blood-cell circulation rate constant (1/day)")       # Table 2: KCIR = 0.0557 1/day (0.0463, 0.0670)
-    lshb   <- log(29.4);   label("Hemoglobin proportionality factor (SHB, (g/L)/(10^9/mL))")     # Table 2: SHB = 29.4 (g/L)/(10^9/mL) (28.9, 30.0)
+    lshb   <- log(29.4);   label("Hemoglobin proportionality factor; SHB ((g/L)/(10^9/mL))")     # Table 2: SHB = 29.4 (g/L)/(10^9/mL) (28.9, 30.0)
 
     # Feedback exponents. Table 2 reports GAM1 / GAM2 not as the exponent but
     # as the percent change in progenitor production for a 10% increase in the
@@ -176,7 +176,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # ---------------------------------------------------------------------
     # Residual unexplained variability -- all three PD endpoints additive.
     # ---------------------------------------------------------------------
-    expSd     <- fixed(0.714); label("Residual SD on the natural-log tuvusertib concentration scale (log ng/mL)") # Table 1: SD of RUV = 0.714 log ng/mL; carried fixed with the rest of the PK model
+    expSd     <- fixed(0.714); label("Residual SD on the natural-log tuvusertib concentration scale; log ng/mL (unitless)") # Table 1: SD of RUV = 0.714 log ng/mL; carried fixed with the rest of the PK model
     addSd_RET <- 0.0190; label("Additive residual SD on reticulocyte count (10^9/mL)")   # Table 2: Add. RUV RET = 0.0190 10^9/mL (0.0111, 0.0241)
     addSd_RBC <- 0.221;  label("Additive residual SD on red-blood-cell count (10^9/mL)") # Table 2: Add. RUV RBC = 0.221 10^9/mL (0.183, 0.256)
     addSd_hb  <- 6.86;   label("Additive residual SD on hemoglobin (g/L)")               # Table 2: Add. RUV HGB = 6.86 g/L (5.22, 8.13)

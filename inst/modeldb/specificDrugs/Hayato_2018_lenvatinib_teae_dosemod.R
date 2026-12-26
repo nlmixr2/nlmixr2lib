@@ -83,7 +83,7 @@ Hayato_2018_lenvatinib_teae_dosemod <- function() {
     # opposite sign to the P(Y <= m) convention of the logitstep family).
     logite0 <- -5.64; label("Logit of the weekly probability of a dose-altering adverse event (grade >= 1) at zero exposure, B1 (unitless)") # Hayato 2018 Table 2: B1 = -5.64 (%RSE 5.14)
     logitstep1 <- -0.830; label("Increment from logit P(grade >= 1) to logit P(grade >= 2), B2 - B1 (unitless)") # Hayato 2018 Table 2: B2-B1 = -0.830 (%RSE 6.07)
-    emax <- 6.55; label("Maximum lenvatinib effect on both cumulative logits, Emax (unitless logit)") # Hayato 2018 Table 2: Emax = 6.55 (%RSE 11.4)
+    emax <- 6.55; label("Maximum lenvatinib effect on both cumulative logits, Emax (unitless)") # Hayato 2018 Table 2: Emax = 6.55 (%RSE 11.4)
     lec50 <- log(2950); label("Lenvatinib daily AUC giving half of Emax, EC50 (ng*h/mL)") # Hayato 2018 Table 2: EC50 = 2.95 ug*h/mL (%RSE 26.3), x 1000 to ng*h/mL
 
     # The subject-specific sensitivity eta enters EFF additively and so

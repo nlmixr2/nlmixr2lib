@@ -82,7 +82,7 @@ Chae_2025_beeVenomPLA2_human_simple <- function() {
     e_wt_q <- fixed(0.971); label("Allometric weight exponent on Q/F (unitless)") # Results: Q/F exponent 0.971
 
     # No variability or residual error is reported for the human projection.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported for the human projection
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the human projection
   })
 
   model({

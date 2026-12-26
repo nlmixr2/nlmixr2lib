@@ -92,25 +92,25 @@ Rosenborg_2025_fluticasone_750ug <- function() {
 
     # ---------------- Structural (typical-value) parameters ----------------
     lcl <- log(618.4)
-    label("Log apparent elimination clearance CL/F (log(L/h))")                       # Rosenborg 2025 Table 2, Model 2: CL/F = 618.4 L/h (RSE 0.04010)
+    label("Log apparent elimination clearance CL/F (L/h)")                       # Rosenborg 2025 Table 2, Model 2: CL/F = 618.4 L/h (RSE 0.04010)
     lq <- log(1419)
-    label("Log apparent distribution clearance Q2/F to peripheral1 (log(L/h))")       # Rosenborg 2025 Table 2, Model 2: Q2/F = 1419 L/h (RSE 0.1496)
+    label("Log apparent distribution clearance Q2/F to peripheral1 (L/h)")       # Rosenborg 2025 Table 2, Model 2: Q2/F = 1419 L/h (RSE 0.1496)
     lq2 <- log(355.7)
-    label("Log apparent distribution clearance Q3/F to peripheral2 (log(L/h))")       # Rosenborg 2025 Table 2, Model 2: Q3/F = 355.7 L/h (RSE 0.04612)
+    label("Log apparent distribution clearance Q3/F to peripheral2 (L/h)")       # Rosenborg 2025 Table 2, Model 2: Q3/F = 355.7 L/h (RSE 0.04612)
     lvc <- log(255.3)
-    label("Log apparent central volume of distribution V1/F (log(L))")                # Rosenborg 2025 Table 2, Model 2: V1/F = 255.3 L (RSE 0.1079)
+    label("Log apparent central volume of distribution V1/F (L)")                # Rosenborg 2025 Table 2, Model 2: V1/F = 255.3 L (RSE 0.1079)
     lvp <- log(47.14)
-    label("Log apparent first peripheral volume of distribution V2/F (log(L))")       # Rosenborg 2025 Table 2, Model 2: V2/F = 47.14 L (RSE 0.3307); the least precisely estimated parameter of the model, flagged in Results
+    label("Log apparent first peripheral volume of distribution V2/F (L)")       # Rosenborg 2025 Table 2, Model 2: V2/F = 47.14 L (RSE 0.3307); the least precisely estimated parameter of the model, flagged in Results
     lvp2 <- log(4720)
-    label("Log apparent second peripheral volume of distribution V3/F (log(L))")      # Rosenborg 2025 Table 2, Model 2: V3/F = 4720 L (RSE 0.05164)
+    label("Log apparent second peripheral volume of distribution V3/F (L)")      # Rosenborg 2025 Table 2, Model 2: V3/F = 4720 L (RSE 0.05164)
 
     # Monophasic absorption rate constant, one typical value per product
     # (supplement Fig. 1: K41 = EXP(TREA1*MU_7 + TREA2*MU_10 + ETA(7))).
     # Both strata carry an explicit suffix; neither keeps the bare lka.
     lka_test <- log(0.2307)
-    label("Log monophasic absorption rate constant k41 for the Wixela Inhub test product (log(1/h))")  # Rosenborg 2025 Table 2, Model 2: k41(test) = 0.2307 1/h (RSE 0.04234)
+    label("Log monophasic absorption rate constant k41 for the Wixela Inhub test product (1/h)")  # Rosenborg 2025 Table 2, Model 2: k41(test) = 0.2307 1/h (RSE 0.04234)
     lka_ref <- log(0.2525)
-    label("Log monophasic absorption rate constant k41 for the Advair Diskus reference product (log(1/h))")  # Rosenborg 2025 Table 2, Model 2: k41(ref) = 0.2525 1/h (RSE 0.01656)
+    label("Log monophasic absorption rate constant k41 for the Advair Diskus reference product (1/h)")  # Rosenborg 2025 Table 2, Model 2: k41(ref) = 0.2525 1/h (RSE 0.01656)
 
     lfdepot <- log(1.056)
     label("Log relative extent of bioavailability F4_rel, test versus reference (unitless)")  # Rosenborg 2025 Table 2, Model 2: F4_rel = 1.056 (RSE 0.04050)

@@ -23,10 +23,10 @@ Narwal_2013_sifalimumab <- function() {
     ),
     BGENE21 = list(
       description = "Baseline type I interferon gene signature from 21 IFN-inducible genes",
-      units = "(gene-signature score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on CL with reference value 32 and exponent 0.0558 (Narwal 2013 Eq. 3). Population median was 33 (range 0.63-87; Narwal 2013 Table 1).",
+      notes = "Power scaling on CL with reference value 32 and exponent 0.0558 (Narwal 2013 Eq. 3). Population median was 33 (range 0.63-87; Narwal 2013 Table 1). Units: gene-signature score.",
       source_name = "BGENE21"
     ),
     COHDOSE = list(

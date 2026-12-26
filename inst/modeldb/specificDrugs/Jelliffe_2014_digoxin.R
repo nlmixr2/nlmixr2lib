@@ -58,7 +58,7 @@ Jelliffe_2014_digoxin <- function() {
     lka  <- log(0.6093);   label("First-order oral absorption rate (1/h)")                                      # Table 2: Ka mean = 0.6093 (Table 1 support points 0.4874 and 0.7312)
     lvc  <- log(1.5714);   label("Central (serum) volume per kg body weight (L/kg)")                              # Table 2: Vc mean = 1.5714 L/kg (Methods p3: Vc = 110 L for a 70 kg adult)
     lknr <- log(0.0288);   label("Nonrenal first-order elimination rate constant (1/h)")                         # Table 2: Knr mean = 0.0288 (Methods p3: 39% of overall 0.0747 1/h)
-    lkr  <- log(0.000451); label("Renal first-order elimination rate constant per CRCL unit (1/h per mL/min/1.73 m^2)") # Table 2: Kr mean = 0.000451 (Methods p3: 0.0451 1/h at CRCL = 100)
+    lkr  <- log(0.000451); label("Renal first-order elimination rate constant per CRCL unit (1/h/(mL/min/1.73 m^2))") # Table 2: Kr mean = 0.000451 (Methods p3: 0.0451 1/h at CRCL = 100)
     lkcp <- log(0.56);     label("Central-to-peripheral first-order rate constant (1/h)")                        # Table 2: Kcp mean = 0.56 (Methods p3, from Reuning 1973)
     lkpc <- log(0.15);     label("Peripheral-to-central first-order rate constant (1/h)")                        # Table 2: Kpc mean = 0.15 (Methods p3, from Reuning 1973)
     lfdepot <- fixed(log(0.65)); label("Oral bioavailability (fraction)")                                          # Methods p2: oral bioavailability assumed 0.65
@@ -75,7 +75,7 @@ Jelliffe_2014_digoxin <- function() {
     # Residual error not reported by Jelliffe 2014; a small fixed proportional term is supplied
     # so the observation Cc has a valid residual model in nlmixr2 syntax. Set to 1% to keep
     # typical-value simulations effectively deterministic.
-    propSd <- fixed(0.01); label("Proportional residual error (placeholder; not reported in source)")  # not in source -- see vignette Assumptions and deviations
+    propSd <- fixed(0.01); label("Proportional residual error; placeholder; not reported in source (fraction)")  # not in source -- see vignette Assumptions and deviations
   })
 
   model({

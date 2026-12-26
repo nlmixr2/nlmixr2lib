@@ -160,47 +160,47 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
 
     # [11C]erlotinib + erlotinib study, baseline scan
     kinf_liver_erlbl <- fixed(4.208)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 4.208 +/- 0.567 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 4.208 +/- 0.567 1/min
     keff_liver_erlbl <- fixed(0.012)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 0.012 +/- 0.012 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.012 +/- 0.012 1/min
     kbile_erlbl <- fixed(0.007)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 0.007 +/- 0.003 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.007 +/- 0.003 1/min
     beta_pv_erlbl <- fixed(1.283)
-    label("Portal-vein impulse-response parameter beta (min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 1.283 +/- 0.490 min
+    label("Portal-vein impulse-response parameter beta; erlotinib-study baseline scan (min)") # Table I 'Baseline scan' Mean +/- SD = 1.283 +/- 0.490 min
 
     # [11C]erlotinib + erlotinib study, second scan 3 h after 300 mg oral erlotinib
     kinf_liver_erlpost <- fixed(3.805)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 3.805 +/- 0.668 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 3.805 +/- 0.668 1/min
     keff_liver_erlpost <- fixed(0.107)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.107 +/- 0.038 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.107 +/- 0.038 1/min
     kbile_erlpost <- fixed(0.003)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.003 +/- 0.002 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.003 +/- 0.002 1/min
     beta_pv_erlpost <- fixed(1.311)
-    label("Portal-vein impulse-response parameter beta (min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 1.311 +/- 0.561 min
+    label("Portal-vein impulse-response parameter beta; scan after oral erlotinib (min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 1.311 +/- 0.561 min
 
     # [11C]erlotinib + rifampicin study, baseline scan
     kinf_liver_rifbl <- fixed(3.943)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 3.943 +/- 0.697 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 3.943 +/- 0.697 1/min
     keff_liver_rifbl <- fixed(0.007)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 0.007 +/- 0.009 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.007 +/- 0.009 1/min
     kbile_rifbl <- fixed(0.010)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 0.010 +/- 0.004 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.010 +/- 0.004 1/min
     beta_pv_rifbl <- fixed(1.080)
-    label("Portal-vein impulse-response parameter beta (min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 1.080 +/- 0.590 min
+    label("Portal-vein impulse-response parameter beta; rifampicin-study baseline scan (min)") # Table III 'Baseline scan' Mean +/- SD = 1.080 +/- 0.590 min
 
     # [11C]erlotinib + rifampicin study, second scan after 600 mg i.v. rifampicin
     kinf_liver_rifpost <- fixed(3.212)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 3.212 +/- 1.091 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 3.212 +/- 1.091 1/min
     keff_liver_rifpost <- fixed(0.009)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.005 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.005 1/min
     kbile_rifpost <- fixed(0.009)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.004 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.004 1/min
     beta_pv_rifpost <- fixed(0.971)
-    label("Portal-vein impulse-response parameter beta (min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.971 +/- 0.569 min
+    label("Portal-vein impulse-response parameter beta; scan after i.v. rifampicin (min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.971 +/- 0.569 min
 
     # Fixed physiological constants (not estimated)
     fvasc_liver <- fixed(0.25)
-    label("Blood volume fraction of the liver, Vb (mL blood / mL liver)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
+    label("Blood volume fraction of the liver, Vb; mL blood / mL liver (fraction)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
     fha <- fixed(0.25)
     label("Hepatic-artery fraction of liver blood supply, fHA (fraction)") # Methods Eq. 3: fHA fixed at 0.25
     fpv <- fixed(0.75)
@@ -209,9 +209,9 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     # No residual-error model is reported (weighted least squares with frame-length and
     # decay-based weights, Eq. 23); zero residual SDs keep the model a typical-value predictor.
     propSd_Cliver <- fixed(0)
-    label("Proportional residual SD of the liver ROI concentration (fraction); not reported") # not reported (Eqs. 21-23 WLS)
+    label("Proportional residual SD of the liver ROI concentration; not reported (fraction)") # not reported (Eqs. 21-23 WLS)
     propSd_Cgallbladder <- fixed(0)
-    label("Proportional residual SD of the eBD/GB ROI concentration (fraction); not reported") # not reported (Eqs. 21-23 WLS)
+    label("Proportional residual SD of the eBD/GB ROI concentration; not reported (fraction)") # not reported (Eqs. 21-23 WLS)
   })
 
   model({

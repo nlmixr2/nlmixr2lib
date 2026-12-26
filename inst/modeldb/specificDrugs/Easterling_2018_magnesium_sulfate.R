@@ -80,7 +80,7 @@ Easterling_2018_magnesium_sulfate <- function() {
     # $SIGMA variance estimate (asymptotic SE/var ~= sqrt(2/N) for N ~= 1331
     # observations gives ~3.9%, in good agreement). Treated here as a
     # proportional residual variance: SD = sqrt(0.0387) = 0.197 (~ 19.7% CV).
-    propSd <- 0.197; label("Proportional residual error (fraction of Cc)") # Easterling 2018 Table 4 (variance 0.0387)
+    propSd <- 0.197; label("Proportional residual error; fraction of Cc (fraction)") # Easterling 2018 Table 4 (variance 0.0387)
   })
   model({
     # Individual PK parameters. Reference subject: WT = 90.54 kg, CREAT = 66.3 umol/L.

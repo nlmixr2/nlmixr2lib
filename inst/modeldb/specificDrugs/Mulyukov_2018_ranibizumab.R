@@ -29,10 +29,10 @@ Mulyukov_2018_ranibizumab <- function() {
     ),
     SCORE_BCVA = list(
       description = "Observed baseline best-corrected visual acuity",
-      units = "ETDRS letters (0-100)",
+      units = "ETDRS letters",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Used as the per-subject center for the baseline SCORE_BCVA initial condition g0_i = BVA_i + eta_{1,i} (Mulyukov 2018 Methods, paragraph above Eq. 3: 'We modeled baseline VA as normally distributed around observed value BVA'). Canonical register alias: source column 'BVA' in Mulyukov 2018. Study-population baseline mean (SD) = 54 (13) letters across the four development datasets.",
+      notes = "Time-fixed per subject. Used as the per-subject center for the baseline SCORE_BCVA initial condition g0_i = BVA_i + eta_{1,i} (Mulyukov 2018 Methods, paragraph above Eq. 3: 'We modeled baseline VA as normally distributed around observed value BVA'). Canonical register alias: source column 'BVA' in Mulyukov 2018. Study-population baseline mean (SD) = 54 (13) letters across the four development datasets. Units: 0-100.",
       source_name = "BVA"
     )
   )
@@ -74,12 +74,12 @@ Mulyukov_2018_ranibizumab <- function() {
     # after Eq. 1). With no treatment, the SCORE_BCVA state decays from the observed
     # baseline g0 toward g_ss at rate kout.
     # ------------------------------------------------------------------------
-    lgss       <- log(11);          label("Equilibrium SCORE_BCVA under natural disease progression g_ss (ETDRS letters)")  # Mulyukov 2018 Table 2: g_ss 11 letters (RSE 5%)
+    lgss       <- log(11);          label("Equilibrium SCORE_BCVA under natural disease progression g_ss; ETDRS letters (unitless)")  # Mulyukov 2018 Table 2: g_ss 11 letters (RSE 5%)
     lkout      <- log(0.19 / 365.25); label("SCORE_BCVA deterioration rate constant kout (1/day)")                          # Mulyukov 2018 Table 2: k_out 0.19/year (t1/2 = 3.6 years); converted to 1/day by /365.25
     lemaxss    <- log(6.1);         label("Steady-state maximum drug effect emax_ss on SCORE_BCVA kin (unitless)")          # Mulyukov 2018 Table 2: emax_ss 6.1 (RSE 7%)
     ldemax0    <- log(41);          label("Additional drug effect at treatment onset demax_0 (unitless)")             # Mulyukov 2018 Table 2: demax_0 41 (RSE 12%)
     lkemax     <- fixed(log(0.046));label("Rate of emax decay kemax (1/day)")                                         # Mulyukov 2018 Table 2: k_emax 0.046/day (t1/2 = 15 days), fixed
-    lec50      <- log(2.1);         label("Drug concentration at half-maximum effect ec50 (mg/L = ug/mL)")            # Mulyukov 2018 Table 2: ec50 2.1 ug/mL (= mg/L) (RSE 35%)
+    lec50      <- log(2.1);         label("Drug concentration at half-maximum effect ec50 (mg/L)")            # Mulyukov 2018 Table 2: ec50 2.1 ug/mL (= mg/L) (RSE 35%)
 
     # ------------------------------------------------------------------------
     # Covariate effect (Mulyukov 2018 Table 2 / Eq. 3).
@@ -95,7 +95,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # parameter). g0res is a fixed(0) theta kept only to pair naming-wise with
     # etag0res per the nlmixr2lib convention (eta<x> must pair with theta <x>).
     # ------------------------------------------------------------------------
-    g0res <- fixed(0); label("Typical additive residual on baseline SCORE_BCVA around the observed value (ETDRS letters); paper Eq. g_{i,0} = BVA_i + eta_{1,i}, so typical value is 0")  # Mulyukov 2018 Methods (paragraph above Eq. 3): baseline modelled as normally distributed around observed value with additive random effect
+    g0res <- fixed(0); label("Typical additive residual on baseline SCORE_BCVA around the observed value (ETDRS letters); paper Eq. g_{i,0} = BVA_i + eta_{1,i}, so typical value is 0 (unitless)")  # Mulyukov 2018 Methods (paragraph above Eq. 3): baseline modelled as normally distributed around observed value with additive random effect
 
     # ------------------------------------------------------------------------
     # Inter-individual variability: full 4x4 covariance (Mulyukov 2018 Table 2
@@ -155,7 +155,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # ranibizumab simulation); the sham-arm value is documented in the
     # vignette's Assumptions and deviations.
     # ------------------------------------------------------------------------
-    addSd_bcva  <- 5; label("Additive residual error on SCORE_BCVA for treated subjects (ETDRS letters)")  # Mulyukov 2018 Table 2: sigma_treatment 5 letters (RSE 0.5%)
+    addSd_bcva  <- 5; label("Additive residual error on SCORE_BCVA for treated subjects; ETDRS letters (unitless)")  # Mulyukov 2018 Table 2: sigma_treatment 5 letters (RSE 0.5%)
   })
 
   model({

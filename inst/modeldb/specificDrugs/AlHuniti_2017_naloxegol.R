@@ -42,11 +42,11 @@ AlHuniti_2017_naloxegol <- function() {
   ini({
     # Table 2 'Final model parameter estimates' (joint NONMEM 7.2 Laplace fit).
     logite0 <- -0.51
-    label("Logit of the weekly SBM-response probability on placebo, E0 (unitless logit)") # Table 2: E0 = -0.51 (RSE 34%); Results: placebo weekly response probability 0.38
+    label("Logit of the weekly SBM-response probability on placebo, E0 (unitless)") # Table 2: E0 = -0.51 (RSE 34%); Results: placebo weekly response probability 0.38
     e_dose_logit <- 0.061
     label("Increase in the logit of the weekly SBM-response probability per mg of daily naloxegol dose, alpha (1/mg)") # Table 2: alpha = 0.061 (RSE 15%); Results: odds ratio about 1.8 per 10 mg
     ltmed_drop <- log(110)
-    label("Log of the median time to study discontinuation on placebo, B (log day)") # Table 2: B = 110 days (RSE 28%)
+    label("Log of the median time to study discontinuation on placebo, B (day)") # Table 2: B = 110 days (RSE 28%)
     e_dose_tmed_drop <- -1.2
     label("Change in the median time to study discontinuation per mg of daily naloxegol dose, beta (day/mg)") # Table 2: beta = -1.2 (RSE 57%); Results: median falls about 12 days per 10 mg
     lalfa_drop <- log(1.4)

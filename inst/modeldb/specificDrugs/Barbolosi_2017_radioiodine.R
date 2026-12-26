@@ -96,9 +96,9 @@ Barbolosi_2017_radioiodine <- function() {
     # Barbolosi 2017 Results: 'parameters {rho, a, lambda} had weak
     # variability ... These parameters were subsequently fixed'; Table 1
     # lists them without S.E. and with IIV 0 for rho and a.
-    lkdecay <- fixed(log(0.0169)); label("Delayed effectiveness rate a of radioiodine (1/month); effective activity decays at a*ln(2)") # Barbolosi 2017 Table 1 'a' = 0.0169 (fixed); Fusella Giuntini 2026 Appendix A Table 1 'a' = 0.0169
+    lkdecay <- fixed(log(0.0169)); label("Delayed effectiveness rate a of radioiodine; effective activity decays at a*ln(2) (1/month)") # Barbolosi 2017 Table 1 'a' = 0.0169 (fixed); Fusella Giuntini 2026 Appendix A Table 1 'a' = 0.0169
     lkkill <- fixed(log(0.00407)); label("Efficiency rate rho of iodine on tumor cells (1/(GBq*month))") # Barbolosi 2017 Table 1 'rho' = 0.00407 (fixed); Fusella Giuntini 2026 Table 1 = 0.00407
-    lksyn <- fixed(log(3.86e-9)); label("Thyroglobulin production rate lambda per tumor cell (ng/mL/month per cell)") # Barbolosi 2017 Table 1 'lambda' = 3.86e-009 (fixed); Fusella Giuntini 2026 Table 1 = 3.86e-9
+    lksyn <- fixed(log(3.86e-9)); label("Thyroglobulin production rate lambda per tumor cell (ng/mL/month/cell)") # Barbolosi 2017 Table 1 'lambda' = 3.86e-009 (fixed); Fusella Giuntini 2026 Table 1 = 3.86e-9
 
     lkdeg <- log(0.319); label("Thyroglobulin elimination rate constant ke (1/month)") # Barbolosi 2017 Table 1 'ke' = 0.319 (S.E. 0.068, R.S.E. 21%)
     lrbase_tumor <- log(1.12e9); label("Initial tumor cell count N0 at the first RAI course (cells)") # Barbolosi 2017 Table 1 'N0' = 1.12e+009 (S.E. 1.2e+003)

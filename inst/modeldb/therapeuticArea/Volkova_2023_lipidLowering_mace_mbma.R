@@ -108,10 +108,10 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     ),
     LOGRR_TARGET = list(
       description = "The log risk ratio the planned trial must show to be statistically significant; input to the sample-size calculator only.",
-      units = "(unitless log ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Sample-size calculator input (symbol theta_i, equivalently u_i, in Volkova 2023 Supplementary File 2). Supply EITHER one of this model's own logrr_* outputs, for sizing a single endpoint, OR the Supplementary File 3 composite aggregate theta_sum = log(sum(k_i * exp(theta_i)) / sum(k_i)) when sizing a composite MACE endpoint. Must be strictly negative for a finite, meaningful n_required: the formula divides by LOGRR_TARGET^2 and the paper states that as the effect size approaches zero the required sample size tends to infinity. Because the effect size is itself a model output, reproducing the paper's sample-size figures is a deliberate two-pass exercise (solve for logrr_*, then re-solve supplying it here) -- the same two-stage structure the paper uses.",
+      notes = "Sample-size calculator input (symbol theta_i, equivalently u_i, in Volkova 2023 Supplementary File 2). Supply EITHER one of this model's own logrr_* outputs, for sizing a single endpoint, OR the Supplementary File 3 composite aggregate theta_sum = log(sum(k_i * exp(theta_i)) / sum(k_i)) when sizing a composite MACE endpoint. Must be strictly negative for a finite, meaningful n_required: the formula divides by LOGRR_TARGET^2 and the paper states that as the effect size approaches zero the required sample size tends to infinity. Because the effect size is itself a model output, reproducing the paper's sample-size figures is a deliberate two-pass exercise (solve for logrr_*, then re-solve supplying it here) -- the same two-stage structure the paper uses. Units: log ratio.",
       source_name = "theta_i / u_i (Volkova 2023 Section 2.4 and Supplementary File 2)"
     ),
     K_CTRL = list(

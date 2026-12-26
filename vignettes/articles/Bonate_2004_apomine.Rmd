@@ -65,9 +65,9 @@ by `readModelDb()` and then inspect `$population`).
 | `e_cancer_cl` = log(10.2 / 40.7) | -1.384 | Table 3 (CL0 cancer = 10.2 mL/h) |
 | `e_cancer_vc` = log(7.11 / 12.3) | -0.548 | Table 3 (TVV2 cancer = 7.11 L) |
 | Auto-induction: CL(t) = CL0 + CLmax x t^n / (t50^n + t^n) | structural | Table 3 "CL = CL0 + CLmax * Time^n / (t50^n + Time^n)" |
-| `lcl_time_max` (CLmax) | 320 mL/h = 0.320 L/h | Table 3 |
+| `cl_time_max` (CLmax) | 320 mL/h = 0.320 L/h | Table 3 |
 | `lcl_t50` (t50) | 46.4 h | Table 3 |
-| `lcl_time_hill` (induction shape parameter n) | 6.40 | Table 3 |
+| `cl_time_hill` (induction shape parameter n) | 6.40 | Table 3 |
 | `lq` (intercompartmental clearance Q) | 198 mL/h = 0.198 L/h | Table 3 |
 | `lvp` (peripheral volume V3, typical-Vp subgroup) | 1.83 L | Table 3 |
 | `e_wt_vc` (allometric exponent on Vc, fixed) | 1.0 | Table 3 "Power term for weight on central compartment volume = 1.00 Fixed" |

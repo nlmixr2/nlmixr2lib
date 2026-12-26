@@ -263,7 +263,14 @@ n_sub <- 200L
 ev_vpc <- rxode2::et(amt = 450e6, cmt = "carte_pb")
 ev_vpc <- rxode2::et(ev_vpc, seq(0, 180, by = 2))
 ev_vpc <- rxode2::et(ev_vpc, id = seq_len(n_sub))
-sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc))
+# In complete responders the tumour falls to ~1e-17 cells/L, far below the
+# default absolute tolerance (1e-8). The model floors the tumour at 0 where it
+# enters a power or a ratio, so every subject also solves at the default
+# tolerances, but there the integrator steps the tumour below zero (to about
+# -1e-8 cells/L); rtol = 1e-10, atol = 1e-12 keep it non-negative. Over 2000
+# simulated patients the two settings differ by at most 0.011 percentage
+# points in M-protein change and 0.24% in transgene, with the same median nadir.
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, rtol = 1e-10, atol = 1e-12))
 
 sim_vpc |>
   dplyr::group_by(time) |>
@@ -314,6 +321,14 @@ stopifnot(med_nadir < -40)
   deviations; the model encodes their squares as variances. The paper describes
   omega = 0.62 as "~60% IIV", so the Supporting Information's "50% IIV" on the
   four disposition constants is encoded as omega = 0.5 (variance 0.25), fixed.
+- **Tumour floored at 0 in the biomarker powers and the complexes-per-cell
+  ratio.** A complete responder's tumour decays to about 1e-17 cells/L, and
+  the ODE solver can step it to or just below 0, where `(Tumor / Tumor0)^gamma`
+  (SI Eqs. 19-20) is not a real number and the complexes per tumour cell
+  (SI Eq. 15) are not finite. The model uses `max(Tumor, 0)` in the powers and
+  sets the complexes per tumour cell (and so the kill rate) to 0 when there are
+  no tumour cells. For a positive tumour the equations are exactly those
+  published.
 - **No residual-error model** is reported; the model is intended for
   typical-value and IIV simulation. Use `rxode2::zeroRe()` for deterministic
   typical-value trajectories, as done above.

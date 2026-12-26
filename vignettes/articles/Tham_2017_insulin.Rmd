@@ -146,7 +146,7 @@ make_events <- function(injections, obs_times, wt, id = 1L) {
   doses <- comp |>
     dplyr::inner_join(component_records, by = "component", relationship = "many-to-many") |>
     dplyr::transmute(time, amt = units, evid = 1L, cmt, rate)
-  obs <- data.frame(time = obs_times, amt = 0, evid = 0L, cmt = "Cc_lis", rate = 0)
+  obs <- data.frame(time = obs_times, amt = 0, evid = 0L, cmt = "central_lis", dvid = 3L, rate = 0)
   dplyr::bind_rows(doses, obs) |>
     dplyr::left_join(covs, by = "time") |>
     dplyr::arrange(time, dplyr::desc(evid)) |>
@@ -157,7 +157,7 @@ make_events <- function(injections, obs_times, wt, id = 1L) {
       DOSE_REGULARU100_U = dplyr::coalesce(r, 0),
       DOSE_HUMANINSULIN_U = dplyr::coalesce(h, 0)
     ) |>
-    dplyr::select(id, time, amt, evid, cmt, rate, WT,
+    dplyr::select(id, time, amt, evid, cmt, dvid, rate, WT,
                   DOSE_GLARGINE_U, DOSE_REGULARU100_U, DOSE_HUMANINSULIN_U)
 }
 
@@ -172,11 +172,11 @@ solve_typ <- function(events, model = mod_typ) {
 }
 ```
 
-Observation rows name the declared endpoint `Cc_lis`. With three declared
-endpoints (`Cc_glar`, `Cc_hum`, `Cc_lis`), rxode2 requires an observation row
-to nominate one of them; each endpoint already owns its slot, so no
-compartment is injected or renumbered, and all three concentrations come back
-as columns on every row. The guard below confirms that a dose into
+Observation rows sit on the ODE state `central_lis` with `dvid = 3`, which
+selects `Cc_lis`, the third of the three declared endpoints (`Cc_glar`,
+`Cc_hum`, `Cc_lis`). The observation row only sets the sampling time: all
+three concentrations come back as columns on every row, and no compartment is
+injected or renumbered. The guard below confirms that a dose into
 `depot_lis` stays in `depot_lis`.
 
 ```{r cmt-guard}

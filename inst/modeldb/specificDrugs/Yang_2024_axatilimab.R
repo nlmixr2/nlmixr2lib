@@ -96,8 +96,8 @@ Yang_2024_axatilimab <- function() {
     # === Structural PK parameters (all on log scale) ===
     # Yang 2024 Table 1 - reference covariate values: WT 73.6 kg, baseline CSF-1 549 pg/mL,
     # baseline CPK 63 U/L, ADA-negative, cGVHD population (DIS_CANCER = DIS_HEALTHY = 0).
-    lvc       <- log(3.48);   label("Central volume of distribution Vd (L) for a typical 73.6 kg cGVHD patient")                                              # Yang 2024 Table 1 row 'Volume of distribution (Vd)' = 3.48 L
-    lcl       <- log(0.007);  label("Linear clearance CL (L/h) for a typical ADA-negative cGVHD patient at median CSF-1")                                       # Yang 2024 Table 1 row 'Clearance (CL)' = 0.007 L/h
+    lvc       <- log(3.48);   label("Central volume of distribution Vd for a typical 73.6 kg cGVHD patient (L)")                                              # Yang 2024 Table 1 row 'Volume of distribution (Vd)' = 3.48 L
+    lcl       <- log(0.007);  label("Linear clearance CL for a typical ADA-negative cGVHD patient at median CSF-1 (L/h)")                                       # Yang 2024 Table 1 row 'Clearance (CL)' = 0.007 L/h
     lq        <- log(0.015);  label("Inter-compartmental clearance Q (L/h)")                                                                                    # Yang 2024 Table 1 row 'Intercompartmental CL (Q)' = 0.015 L/h
     lvp       <- log(2.64);   label("Peripheral volume of distribution Vp (L)")                                                                                 # Yang 2024 Table 1 row 'Volume of distribution in the peripheral compartment (Vp)' = 2.64 L
 
@@ -107,11 +107,11 @@ Yang_2024_axatilimab <- function() {
     lnh       <- log(2.5);    label("Hill coefficient for axatilimab cooperativity binding to CSF-1R (unitless)")                                           # Yang 2024 Table 1 row 'Hill coefficient (Nh)' = 2.5
 
     # === CSF-1 turnover ===
-    lbl_csf1  <- log(0.01);   label("Baseline CSF-1 plasma concentration BL_CSF1 (nM) for typical median-CSF-1 patient")                                        # Yang 2024 Table 1 row 'Baseline CSF-1 concentration (BLCSF1)' = 0.01 nM
+    lbl_csf1  <- log(0.01);   label("Baseline CSF-1 plasma concentration BL_CSF1 for typical median-CSF-1 patient (nM)")                                        # Yang 2024 Table 1 row 'Baseline CSF-1 concentration (BLCSF1)' = 0.01 nM
     lkdeg_csf1 <- log(0.002); label("CSF-1R-independent CSF-1 elimination rate kdeg_CSF1 (1/h)")                                                                 # Yang 2024 Table 1 row 'CSF-1R-independent CSF-1 elimination rate (kdegCSF1)' = 0.002 1/h
 
     # === NCMC (nonclassical CD14+/CD16++ monocytic cell) turnover ===
-    lbl_ncmc  <- log(16);     label("Baseline NCMC concentration BL_NCMC (cells/uL) for typical cGVHD patient at median CPK")                                   # Yang 2024 Table 1 row 'Baseline NCMC concentration (BLNCMC)' = 16 cells/uL
+    lbl_ncmc  <- log(16);     label("Baseline NCMC concentration BL_NCMC for typical cGVHD patient at median CPK (cells/uL)")                                   # Yang 2024 Table 1 row 'Baseline NCMC concentration (BLNCMC)' = 16 cells/uL
     lkdeg_ncmc <- log(0.021); label("NCMC elimination rate kdeg_NCMC (1/h)")                                                                                    # Yang 2024 Table 1 row 'NCMC elimination rate (kdegNCMC)' = 0.021 1/h
 
     # === ADA effect coefficient (kada) ===
@@ -131,7 +131,7 @@ Yang_2024_axatilimab <- function() {
     lec50_ast_ncmc     <- log(11.8);  label("NCMC concentration giving 50% of max NCMC-dependent AST elimination EC50_AST_NCMC (cells/uL)")                     # Yang 2024 Table 1 row 'NCMC concentration resulting in 50% of maximum rate of NCMC-dependent elimination of AST (EC50AST_NCMC)' = 11.8 cells/uL
 
     # === CPK (creatine phosphokinase) - NCMC-driven indirect response ===
-    lbl_cpk            <- log(101);   label("Baseline CPK concentration BL_CPK (U/L) for typical median-CPK patient")                                           # Yang 2024 Table 1 row 'Baseline CPK concentration (BLCPK)' = 101 U/L
+    lbl_cpk            <- log(101);   label("Baseline CPK concentration BL_CPK for typical median-CPK patient (U/L)")                                           # Yang 2024 Table 1 row 'Baseline CPK concentration (BLCPK)' = 101 U/L
     lvmax_cpk_ncmc     <- log(0.02);  label("Max rate of NCMC-dependent CPK elimination Vmax_CPK_NCMC (1/h)")                                                   # Yang 2024 Table 1 row 'Maximum rate of NCMC-dependent elimination of CPK (VmaxCPK_NCMC)' = 0.02 1/h
     lkdeg_cpk          <- log(0.001); label("NCMC-independent CPK elimination rate kdeg_CPK (1/h)")                                                             # Yang 2024 Table 1 row 'CPK elimination rate (kdegCPK)' = 0.001 1/h
     lec50_cpk_ncmc     <- log(19.2);  label("NCMC concentration giving 50% of max NCMC-dependent CPK elimination EC50_CPK_NCMC (cells/uL)")                     # Yang 2024 Table 1 row 'NCMC concentration resulting in 50% of maximum rate of NCMC-dependent elimination of CPK (EC50CPK_NCMC)' = 19.2 cells/uL
@@ -140,8 +140,8 @@ Yang_2024_axatilimab <- function() {
     e_wt_vc           <- 0.7;    label("Power exponent of (WT/73.6) on Vd (unitless)")                                                                          # Yang 2024 Table 1 row 'Bodyweight on Vd' = 0.7
     e_csf1_cl         <- 0.912;  label("Power exponent of (CSF1/549 pg/mL) on linear CL (unitless)")                                                            # Yang 2024 Table 1 row 'CSF-1 on CL' = 0.912
     e_csf1_blcsf1     <- 0.656;  label("Power exponent of (CSF1/549 pg/mL) on BL_CSF1 (unitless)")                                                              # Yang 2024 Table 1 row 'CSF-1 on BLCSF1' = 0.656
-    e_cancer_blncmc   <- 1.22;   label("Exponential coefficient on DIS_CANCER for BL_NCMC (unitless; cGVHD reference)")                                         # Yang 2024 Table 1 row 'Population with cancer on BLNCMC' = 1.22
-    e_healthy_blncmc       <- 0.618;  label("Exponential coefficient on DIS_HEALTHY for BL_NCMC (unitless; cGVHD reference)")                                             # Yang 2024 Table 1 row 'Healthy population on BLNCMC' = 0.618
+    e_cancer_blncmc   <- 1.22;   label("Exponential coefficient on DIS_CANCER for BL_NCMC; cGVHD reference (unitless)")                                         # Yang 2024 Table 1 row 'Population with cancer on BLNCMC' = 1.22
+    e_healthy_blncmc       <- 0.618;  label("Exponential coefficient on DIS_HEALTHY for BL_NCMC; cGVHD reference (unitless)")                                             # Yang 2024 Table 1 row 'Healthy population on BLNCMC' = 0.618
     e_cpk_blncmc      <- 0.376;  label("Power exponent of (CPK/63 U/L) on BL_NCMC (unitless)")                                                                  # Yang 2024 Table 1 row 'BLCPK on BLNCMC' = 0.376
 
     # === Inter-individual variability (BSV; Monolix omega = SD on log-scale; ===

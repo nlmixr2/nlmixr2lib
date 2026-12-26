@@ -310,10 +310,9 @@ pk <- rxode2::rxode2(readModelDb("Yang_2024_axatilimab")) |>
 pk_omega <- diag(rxode2::rxode2(readModelDb("Yang_2024_axatilimab"))$omega)
 pk_covs <- c("WT", "CSF1", "CPK", "ADA_POS", "DIS_CANCER", "DIS_HEALTHY", names(pk_omega))
 
-# Yang 2024 is a five-endpoint model, so observation rows must name the
-# endpoint they belong to; cmt = "Cc" here selects the axatilimab-concentration
-# endpoint (it is declared by the model's error lines, so no compartment slot
-# is added). Doses go to the ODE state `central`.
+# Yang 2024 is a five-endpoint model, so observation rows carry a dvid: they
+# sit on the ODE state `central` with dvid = 1, the axatilimab-concentration
+# endpoint Cc (the first of the model's `~` lines). Doses also go to `central`.
 # One dose list per subject; AUCSDINF = auc_c at 5 years after one dose,
 # AUCSS = auc_c over the last 28 days of 104 weeks of dosing.
 pk_events <- function(subj, single) {
@@ -330,7 +329,8 @@ pk_events <- function(subj, single) {
     ev <- data.frame(
       id = s$id, time = c(d_t, o_t), amt = c(rep(dose, length(d_t)), rep(0, length(o_t))),
       evid = c(rep(1L, length(d_t)), rep(0L, length(o_t))),
-      cmt = c(rep("central", length(d_t)), rep("Cc", length(o_t)))
+      cmt = "central",
+      dvid = c(rep(NA_integer_, length(d_t)), rep(1L, length(o_t)))
     )
     cbind(ev, s[rep(1, nrow(ev)), pk_covs, drop = FALSE])
   })) |>
@@ -398,7 +398,8 @@ nca_ev <- bind_rows(lapply(seq_len(nrow(nca_subj)), function(i) {
   s <- nca_subj[i, ]
   ev <- data.frame(
     id = s$id, time = c(0, grid_h), amt = c(s$mgkg * s$WT, rep(0, length(grid_h))),
-    evid = c(1L, rep(0L, length(grid_h))), cmt = c("central", rep("Cc", length(grid_h)))
+    evid = c(1L, rep(0L, length(grid_h))), cmt = "central",
+    dvid = c(NA_integer_, rep(1L, length(grid_h)))
   )
   cbind(ev, s[rep(1, nrow(ev)), pk_covs, drop = FALSE])
 }))

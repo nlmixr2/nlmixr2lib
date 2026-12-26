@@ -105,7 +105,7 @@ Lee_2013_fingolimod_lymphocytes <- function() {
     e_trt_ifnb1a_rbase <- 0.04
     label("Fractional reduction of the lymphocyte count on interferon beta-1a (unitless)") # Table 2 Model 1: 'Mean lymphocyte counts for interferon beta-1a (beta1)' = 0.04 (SE 0.01); enters as f = beta1 in the Model 1 equations
     logitimax <- 1.38
-    label("Logit of the maximum fractional lymphocyte reduction by fingolimod-phosphate (logit)") # Table 2 Model 1: 'Emax' = 1.38 (SE 0.14), the logit-scale ltImax of the supplement code
+    label("Logit of the maximum fractional lymphocyte reduction by fingolimod-phosphate (unitless)") # Table 2 Model 1: 'Emax' = 1.38 (SE 0.14), the logit-scale ltImax of the supplement code
     lic50 <- log(0.28)
     label("Fingolimod-phosphate concentration at half-maximal lymphocyte reduction (ng/mL)") # Table 2 Model 1: 'EC50' = 0.28 (SE 0.17)
     lhill <- log(1.64)

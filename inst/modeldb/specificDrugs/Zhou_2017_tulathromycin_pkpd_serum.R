@@ -107,7 +107,7 @@ Zhou_2017_tulathromycin_pkpd_serum <- function() {
     e0 <- 1.60
     label("Change in P. multocida count over 24 h in drug-free serum (log10 CFU/mL)") # Zhou 2017 Table 6, Serum, 'Emax(log10 CFU/mL)' = 1.60 (defined in Methods as the drug-free control growth)
     emax <- -4.91
-    label("Maximal change in P. multocida count over 24 h (log10 CFU/mL; negative = reduction)") # Zhou 2017 Table 6, Serum, 'E0 (log10 CFU/mL)' = -4.91 (defined in Methods as the maximum growth inhibition)
+    label("Maximal change in P. multocida count over 24 h; negative = reduction (log10 CFU/mL)") # Zhou 2017 Table 6, Serum, 'E0 (log10 CFU/mL)' = -4.91 (defined in Methods as the maximum growth inhibition)
     lec50 <- log(58.80)
     label("AUC(0-24 h)/MIC producing 50% of the maximal effect EC50 (h)") # Zhou 2017 Table 6, Serum, 'EC50 (h)' = 58.80
     lhill <- log(4.03)
@@ -141,7 +141,7 @@ Zhou_2017_tulathromycin_pkpd_serum <- function() {
     # Zhou 2017 reports only the coefficient of determination of the
     # sigmoid fit (R2 = 0.9969, Figure 4) and no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhou 2017)") # Zhou 2017 reports R2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhou 2017 (unitless)") # Zhou 2017 reports R2 only, no residual SD
   })
 
   model({

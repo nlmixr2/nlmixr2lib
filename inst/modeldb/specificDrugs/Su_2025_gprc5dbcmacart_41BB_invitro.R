@@ -103,13 +103,13 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     ldt_cart <- fixed(log(1.4))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset DT = 1.4 (Table 1 MM: DTCAR-T = 1)
     dens_bcma_car <- fixed(15000)
-    label("Anti-BCMA CAR density on CAR T cells (CARs/cell)") # Table 1 MM: DensityBCMACAR = 15,000 (assumed)
+    label("Anti-BCMA CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 MM: DensityBCMACAR = 15,000 (assumed)
     dens_gprc5d_car <- fixed(15000)
-    label("Anti-GPRC5D CAR density on CAR T cells (CARs/cell)") # Table 1 MM: DensityGPRC5DCAR = 15,000 (assumed)
+    label("Anti-GPRC5D CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 MM: DensityGPRC5DCAR = 15,000 (assumed)
     dens_bcma_tumor <- fixed(12590)
-    label("BCMA tumour-antigen density (antigens/cell); cell-line regressor, default RPMI8226") # Table 1 MM: AgBCMATumor RPMI8226 = 12,590
+    label("BCMA tumour-antigen density; cell-line regressor, default RPMI8226 (antigens/cell)") # Table 1 MM: AgBCMATumor RPMI8226 = 12,590
     dens_gprc5d_tumor <- fixed(1184)
-    label("GPRC5D tumour-antigen density (antigens/cell); cell-line regressor, default RPMI8226") # Table 1 MM: AgGPRC5DTumor RPMI8226 = 1184
+    label("GPRC5D tumour-antigen density; cell-line regressor, default RPMI8226 (antigens/cell)") # Table 1 MM: AgGPRC5DTumor RPMI8226 = 1184
     koff_orig_bcma <- fixed(2.39e-3)
     label("Anti-BCMA CAR dissociation rate constant, koffBCMACAR (1/s)") # Table 1 MM: koffBCMACAR = 2.39e-3
     kd_bcma <- fixed(8.1)
@@ -130,7 +130,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     # No residual-error magnitude is reported (Table 1 carries no sigma row);
     # encoded as fixed(0). See the vignette Errata.
     addSd_viability <- fixed(0)
-    label("Additive residual error on tumour-cell viability (percent)") # not reported in the paper or its supplement
+    label("Additive residual error on tumour-cell viability (%)") # not reported in the paper or its supplement
   })
 
   model({

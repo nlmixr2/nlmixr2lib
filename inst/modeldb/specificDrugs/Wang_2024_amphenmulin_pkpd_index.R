@@ -73,7 +73,7 @@ Wang_2024_amphenmulin_pkpd_index <- function() {
     e0 <- -0.3845
     label("Change in mycoplasma count in the untreated control over 24 h E0 (log10 CFU/mL)")  # Wang 2024 Table 3, AUC24h/MIC column, E0 = -0.3845 Log10 CFU/mL
     emax <- -2.4214
-    label("Maximal change in mycoplasma count over 24 h Emax (log10 CFU/mL; negative = reduction)")  # Wang 2024 Table 3, AUC24h/MIC column, Emax = -2.4214 Log10 CFU/mL
+    label("Maximal change in mycoplasma count over 24 h Emax; negative = reduction (log10 CFU/mL)")  # Wang 2024 Table 3, AUC24h/MIC column, Emax = -2.4214 Log10 CFU/mL
     lec50 <- log(1199.4720)
     label("AUC24h/MIC producing 50% of the maximal effect EC50 (h)")  # Wang 2024 Table 3, AUC24h/MIC column, EC50 = 1,199.4720
     lhill <- log(3.1997)
@@ -87,7 +87,7 @@ Wang_2024_amphenmulin_pkpd_index <- function() {
     # the challenge strain, not an estimated parameter. Change it to
     # apply the model to an isolate with a different susceptibility.
     mic <- fixed(0.0039)
-    label("Amphenmulin MIC against M. gallisepticum S6 (ug/mL; measured by broth microdilution)")  # Wang 2024 Results, Susceptibility assay: MIC = 0.0039 ug/mL by broth microdilution at a 10^7 CFU/mL inoculum
+    label("Amphenmulin MIC against M. gallisepticum S6; measured by broth microdilution (ug/mL)")  # Wang 2024 Results, Susceptibility assay: MIC = 0.0039 ug/mL by broth microdilution at a 10^7 CFU/mL inoculum
 
     # =================================================================
     # Starting bacterial density
@@ -104,7 +104,7 @@ Wang_2024_amphenmulin_pkpd_index <- function() {
     # residual standard deviation, so the residual SD is held at zero
     # for deterministic typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Wang 2024)")  # Wang 2024 reports R only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Wang 2024 (unitless)")  # Wang 2024 reports R only, no residual SD
   })
 
   model({

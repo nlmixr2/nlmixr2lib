@@ -127,7 +127,7 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     # F1 is the fraction absorbed at the FIRST site. Eq. 13 puts it on the
     # logit scale -- logit(F1) = logit(F1pop) + eta_F1 -- which is exactly the
     # registered logitfrel encoding, so the tabulated 0.270 is converted here.
-    logitfrel <- log(0.270 / (1 - 0.270)) ; label("Logit of the fast-site absorbed fraction F1 (logit units)")  # Table 4: F1 = 0.270 (RSE 9.4%) -> logit = -0.9948
+    logitfrel <- log(0.270 / (1 - 0.270)) ; label("Logit of the fast-site absorbed fraction F1 (unitless)")  # Table 4: F1 = 0.270 (RSE 9.4%) -> logit = -0.9948
 
     # ----------------------------------------------------------------------
     # Disposition -- micro-constant parameterisation, as for the parent model.
@@ -147,11 +147,11 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     # so all five betas below are additive on the LOG scale -- Eqs. 11, 12,
     # 15, 17 and 18. No beta was estimated on k, F1 or Tlag2.
     # ----------------------------------------------------------------------
-    e_form_rutin_extract_ka_fast <- -0.949 ; label("Extract-matrix shift on log(ka1) (log units)")       # Table 4: beta_ka1 = -0.949 (RSE 18.1%)
-    e_form_rutin_extract_ka_slow <-  3.528 ; label("Extract-matrix shift on log(ka2) (log units)")       # Table 4: beta_ka2 = 3.528 (RSE 6.7%)
-    e_form_rutin_extract_vc      <- -1.910 ; label("Extract-matrix shift on log(V) (log units)")         # Table 4: beta_V = -1.910 (RSE 8.0%)
-    e_form_rutin_extract_k12     <-  1.076 ; label("Extract-matrix shift on log(k12) (log units)")       # Table 4: beta_k12 = 1.076 (RSE 33.5%)
-    e_form_rutin_extract_k21     <-  2.067 ; label("Extract-matrix shift on log(k21) (log units)")       # Table 4: beta_k21 = 2.067 (RSE 16.0%)
+    e_form_rutin_extract_ka_fast <- -0.949 ; label("Extract-matrix shift on log(ka1) (unitless)")       # Table 4: beta_ka1 = -0.949 (RSE 18.1%)
+    e_form_rutin_extract_ka_slow <-  3.528 ; label("Extract-matrix shift on log(ka2) (unitless)")       # Table 4: beta_ka2 = 3.528 (RSE 6.7%)
+    e_form_rutin_extract_vc      <- -1.910 ; label("Extract-matrix shift on log(V) (unitless)")         # Table 4: beta_V = -1.910 (RSE 8.0%)
+    e_form_rutin_extract_k12     <-  1.076 ; label("Extract-matrix shift on log(k12) (unitless)")       # Table 4: beta_k12 = 1.076 (RSE 33.5%)
+    e_form_rutin_extract_k21     <-  2.067 ; label("Extract-matrix shift on log(k21) (unitless)")       # Table 4: beta_k21 = 2.067 (RSE 16.0%)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability. Table 4's sub-heading is "Standard

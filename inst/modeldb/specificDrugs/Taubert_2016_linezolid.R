@@ -162,8 +162,8 @@ Taubert_2016_linezolid <- function() {
     e_wt_vc      <- 1.31;  label("Exponent of WT/76 on Vc (unitless)")             # Suppl Table S3 (Weight on Vc median 1.31; 95 % CI 0.70-2.35)
     e_fib_cl     <- 0.04;  label("Exponent of FIB/13.0 on CL (unitless)")          # Suppl Table S3 (Fibrinogen on CL median 0.04; 95 % CI 0-0.08)
     e_lact_cl    <- -0.21; label("Exponent of LACT/1.91 on CL (unitless)")         # Suppl Table S3 (Lactate on CL median -0.21; 95 % CI -0.30 to -0.11)
-    e_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
-    e_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
+    e_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1 (unitless)")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
+    e_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1 (unitless)")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
 
     # Inter-individual variability. Taubert 2016 page 5256 reports
     # "Interindividual variability terms were kept for Vc (37%) and CL

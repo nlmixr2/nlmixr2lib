@@ -158,7 +158,7 @@ Qian_2025_tetrahydrocannabinol <- function() {
     # observations'.
 
     lemax <- log(105)
-    label("Maximum increase in heart rate from baseline Emax (% of baseline)")
+    label("Maximum increase in heart rate from baseline Emax; % of baseline (%)")
     # Table 1, 'Emax (%)' = 105 (11-OH-THC: Optimized; THC: 'Same as
     # 11-OH-THC'); Lua 'Emax' = 105, divided by 100 in the heart-rate line
 
@@ -176,7 +176,7 @@ Qian_2025_tetrahydrocannabinol <- function() {
     etalec50 ~ fixed(0.484954)
 
     addSd <- fixed(0)
-    label("Additive residual SD on heart rate (beats/min; zero - no residual-error model is reported)")
+    label("Additive residual SD on heart rate; zero - no residual-error model is reported (beats/min)")
   })
 
   model({

@@ -69,7 +69,7 @@ Li_2017_pomalidomide_crcl <- function() {
     # contributed roughly 70% of the total body clearance'.
     # ------------------------------------------------------------------
     lcl_nonren <- log(3.71); label("Non-renal apparent clearance, the intercept of the CL/F vs CrCl relationship (L/h)") # Table 5 CrCl column: Intercept = 3.71 L/h (bootstrap CI 2.321-4.796)
-    e_crcl_cl_renal <- 0.0469; label("Slope of the renal clearance arm with respect to CrCl (L/h per mL/min)") # Table 5 CrCl column: Slope = 0.0469 (bootstrap CI 0.013-0.095)
+    e_crcl_cl_renal <- 0.0469; label("Slope of the renal clearance arm with respect to CrCl (L/h/(mL/min))") # Table 5 CrCl column: Slope = 0.0469 (bootstrap CI 0.013-0.095)
     lcrcl_hinge <- log(37.7); label("Breakpoint above which the CL/F vs CrCl relationship is flat (mL/min)") # Table 5 CrCl column: CrCl0 = 37.7 mL/min (bootstrap CI 35.027-50.343)
 
     # ------------------------------------------------------------------
@@ -94,7 +94,7 @@ Li_2017_pomalidomide_crcl <- function() {
     # Table 5 reports the variance delta^2 = 0.351, so the log-scale SD is
     # sqrt(0.351) = 0.5925.
     # ------------------------------------------------------------------
-    expSd <- 0.5925; label("Log-scale residual standard deviation (log ng/mL)") # Table 5 CrCl column: delta^2 = 0.351 (bootstrap CI 0.217-0.471); sqrt(0.351) = 0.5925
+    expSd <- 0.5925; label("Log-scale residual standard deviation; log ng/mL (unitless)") # Table 5 CrCl column: delta^2 = 0.351 (bootstrap CI 0.217-0.471); sqrt(0.351) = 0.5925
   })
 
   model({

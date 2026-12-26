@@ -118,8 +118,8 @@ Gotta_2014_imatinib <- function() {
     e_sexf_cl <- -0.152; label("Fractional change in CL/F for female sex (unitless)")  # Yang 2025 Table 1: (1 + (-0.152 if Female))
 
     # Hinged linear age effect: two slopes about a knot at 40 years.
-    e_age_lt40_cl <- 0.00475; label("Slope of (AGE - 40) on CL/F below age 40 (per year)")  # Yang 2025 Table 1 footnote e: When Age < 40 the theta_Age = 0.00475
-    e_age_ge40_cl <- -0.00566; label("Slope of (AGE - 40) on CL/F at or above age 40 (per year)")  # Yang 2025 Table 1 footnote e: else theta_Age = -0.00566 when Age > 40
+    e_age_lt40_cl <- 0.00475; label("Slope of (AGE - 40) on CL/F below age 40 (1/year)")  # Yang 2025 Table 1 footnote e: When Age < 40 the theta_Age = 0.00475
+    e_age_ge40_cl <- -0.00566; label("Slope of (AGE - 40) on CL/F at or above age 40 (1/year)")  # Yang 2025 Table 1 footnote e: else theta_Age = -0.00566 when Age > 40
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports 'CV%(CL): 37.6%', 'CV%(Vc): 50.4%' and,

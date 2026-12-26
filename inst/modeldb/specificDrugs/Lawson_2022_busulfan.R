@@ -85,7 +85,7 @@ Lawson_2022_busulfan <- function() {
 
     # Maturation parameters fixed a priori (Lawson 2022 Methods + Table 3).
     hill_mat <- fixed(2.3);   label("Hill coefficient for the CL maturation function (unitless)")   # Lawson 2022 Table 3 + Methods
-    tm50_mat <- fixed(45.6);  label("Postmenstrual age at 50% of adult CL via maturation (weeks)")  # Lawson 2022 Table 3 + Methods
+    tm50_mat <- fixed(45.6);  label("Postmenstrual age at 50% of adult CL via maturation (week)")  # Lawson 2022 Table 3 + Methods
 
     # Inter-individual variability on CL and V1 (block).
     # Per Lawson 2022 Table 3 footnote: 'CV% are calculated as the Square root of variance

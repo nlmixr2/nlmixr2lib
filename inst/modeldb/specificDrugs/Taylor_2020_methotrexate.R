@@ -66,12 +66,12 @@ Taylor_2020_methotrexate <- function() {
     # Table 3 "Final model parameter estimates" / column "Mean". The model is
     # parameterized on the absolute scale per 1.73 m^2 (L/h or L); individual
     # parameters scale linearly with BSA inside model().
-    lcl  <- log(11)    ; label("Clearance (L/h, normalized to 1.73 m^2)")            # Taylor 2020 Table 3: CL 11 L/h/1.73 m^2 (RSE 0.7%)
-    lvc  <- log(16.5)  ; label("Central volume (L, normalized to 1.73 m^2)")     # Taylor 2020 Table 3: V1 16.5 L/1.73 m^2 (RSE 5.2%)
-    lq   <- log(0.602) ; label("Intercompartmental clearance to vascular peripheral (L/h, normalized to 1.73 m^2)")   # Taylor 2020 Table 3: Q2 0.602 L/h/1.73 m^2 (RSE 4.1%)
-    lvp  <- log(4.55)  ; label("Vascular peripheral volume (L, normalized to 1.73 m^2)")                                # Taylor 2020 Table 3: V2 4.55 L/1.73 m^2 (RSE 3.4%)
-    lq2  <- log(0.111) ; label("Intercompartmental clearance to non-vascular peripheral (L/h, normalized to 1.73 m^2)") # Taylor 2020 Table 3: Q3 0.111 L/h/1.73 m^2 (RSE 2%)
-    lvp2 <- log(13.1)  ; label("Non-vascular peripheral volume (L, normalized to 1.73 m^2)")                            # Taylor 2020 Table 3: V3 13.1 L/1.73 m^2 (RSE 5%)
+    lcl  <- log(11)    ; label("Clearance; normalized to 1.73 m^2 (L/h)")            # Taylor 2020 Table 3: CL 11 L/h/1.73 m^2 (RSE 0.7%)
+    lvc  <- log(16.5)  ; label("Central volume; normalized to 1.73 m^2 (L)")     # Taylor 2020 Table 3: V1 16.5 L/1.73 m^2 (RSE 5.2%)
+    lq   <- log(0.602) ; label("Intercompartmental clearance to vascular peripheral; normalized to 1.73 m^2 (L/h)")   # Taylor 2020 Table 3: Q2 0.602 L/h/1.73 m^2 (RSE 4.1%)
+    lvp  <- log(4.55)  ; label("Vascular peripheral volume; normalized to 1.73 m^2 (L)")                                # Taylor 2020 Table 3: V2 4.55 L/1.73 m^2 (RSE 3.4%)
+    lq2  <- log(0.111) ; label("Intercompartmental clearance to non-vascular peripheral; normalized to 1.73 m^2 (L/h)") # Taylor 2020 Table 3: Q3 0.111 L/h/1.73 m^2 (RSE 2%)
+    lvp2 <- log(13.1)  ; label("Non-vascular peripheral volume; normalized to 1.73 m^2 (L)")                            # Taylor 2020 Table 3: V3 13.1 L/1.73 m^2 (RSE 5%)
 
     # Covariate effect: power exponent of SCr / 29 on CL only.
     e_creat_cl <- -0.247; label("Power exponent of serum creatinine (SCr / 29) on CL (unitless)")   # Taylor 2020 Table 3: SCr -0.247 (RSE 5.7%); covariate equation on page 638
@@ -97,7 +97,7 @@ Taylor_2020_methotrexate <- function() {
     # who need a realistic stochastic prediction interval should substitute
     # a paper-class typical value (e.g. 20-30% CV) and document the choice.
     # Precedent: Jelliffe_2014_digoxin.R applies the same placeholder pattern.
-    propSd <- fixed(0.01); label("Proportional residual error (placeholder; not reported in source)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
+    propSd <- fixed(0.01); label("Proportional residual error; placeholder; not reported in source (fraction)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
   })
 
   model({

@@ -67,12 +67,12 @@ Sinnollareddy_2026_epcoritamab_fl_neutropenia_grade3 <- function() {
     # supplementary Figure S6 (Neutropenia grade >=3) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CAV.
     # Rounded to four significant figures.
-    logit_ref <- -1.523; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless logit)") # supplementary Figure S6 (Neutropenia grade >=3) fitted curve, digitised; intercept not printed
-    e_cav_logit <- 0.07519; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (unitless logit per ug/mL)") # supplementary Figure S6 (Neutropenia grade >=3) fitted curve, digitised; slope not printed (p = 0.249 printed in the panel)
+    logit_ref <- -1.523; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless)") # supplementary Figure S6 (Neutropenia grade >=3) fitted curve, digitised; intercept not printed
+    e_cav_logit <- 0.07519; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # supplementary Figure S6 (Neutropenia grade >=3) fitted curve, digitised; slope not printed (p = 0.249 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

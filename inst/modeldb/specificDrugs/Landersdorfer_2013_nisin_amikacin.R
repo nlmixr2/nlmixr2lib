@@ -143,7 +143,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # Replication rate constant k21 (state 2 -> 2*state 1 doubling step),
     # shared across subpopulations and fixed per Table 1.
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; state 2 -> 2*state 1 doubling)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
+    label("Replication rate constant k21; state 2 -> 2*state 1 doubling (1/h)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
 
     # Mean generation time for the slow state 1 -> state 2 transition.
     # Table 1 row "Nis_s/Ami_s and Nis_i/Ami_s = 57.3 min" (the two
@@ -167,15 +167,15 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # and mutation frequency seeds each less-susceptible population at
     # t = 0; the Nis-S/Ami-S population is the remainder.
     log10mf_is <- -4.25
-    label("log10 mutation frequency for Nis-I/Ami-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Ami-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_rs <- -3.25
-    label("log10 mutation frequency for Nis-R/Ami-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Ami-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_sr <- -2.57
-    label("log10 mutation frequency for Nis-S/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-S/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_ir <- -4.37
-    label("log10 mutation frequency for Nis-I/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_rr <- -7.42
-    label("log10 mutation frequency for Nis-R/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
 
     # =============================================================
     # Biofitness reduction factors (multiply k12_base)

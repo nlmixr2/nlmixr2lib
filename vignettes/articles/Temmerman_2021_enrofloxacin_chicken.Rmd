@@ -1,0 +1,557 @@
+---
+title: "Enrofloxacin in broiler chickens, drinking-behaviour PK (Temmerman 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin in broiler chickens, drinking-behaviour PK (Temmerman 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Temmerman_2021_enrofloxacin_chicken"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Temmerman_2021_enrofloxacin_chicken"))$description`
+* Article: <https://doi.org/10.3390/antibiotics10050604> (open access; PMC8161238)
+* Supplement: <https://www.mdpi.com/article/10.3390/antibiotics10050604/s1>
+
+Temmerman 2021 fitted a one-compartment model to enrofloxacin plasma
+concentrations in broiler chickens in two steps. First, intravenous (IV) and
+oral-gavage data were fitted together: the IV dose enters `central` as a
+zero-order infusion over an estimated "IV delay" of about 3 minutes, and the
+gavage dose is absorbed first-order from `depot` after a lag of about 2.4
+minutes with a logit-scale bioavailability `F` of 0.788. These parameters and
+their OMEGA block were then fixed, and the drinking-water data were added with
+three changes that make up the paper's "drinking behaviour PK" (DBPK) model:
+
+1. the medicated water is drunk as two zero-order inputs per day, 89.5% of the
+   daily water during the 16 h photoperiod (7 a.m. to 11 p.m.) and 10.5% during
+   the 8 h scotoperiod;
+2. the drinking-water bioavailability is `F x Drink` (Eq. 5), where `Drink` is
+   the bird's daily water uptake in mL/kg/24h (`water_intake`, typical value
+   193.9) with additive between-bird variability (variance 1542.23);
+3. `Drink` falls linearly with the drinking-water dose level,
+   `Drink = 193.9 + (DOSE - 10.5) x (-1.849) + eta` (Eq. 6), which captures the
+   less-than-dose-proportional exposure seen across the five dose groups.
+
+Because `F x Drink` has units of mL/kg, a drinking-water dose record carries
+the enrofloxacin **concentration of the medicated water** (mg/mL) times the
+fraction of the day's water drunk in that period, as the Phoenix ADDL
+infusions did. The concentration follows the paper's Eq. 1: the target dose
+divided by the expected daily water uptake of the flock. In this article it is
+`DOSE / 193.9` mg/mL, so the typical bird at the mean dose level drinks almost
+exactly its nominal dose.
+
+```{r model}
+mod <- readModelDb("Temmerman_2021_enrofloxacin_chicken")
+mod_ui <- rxode2::rxode(mod)
+ini_df <- mod_ui$iniDf
+theta <- setNames(ini_df$est, ini_df$name)
+```
+
+# Population
+
+The model was fitted to `r mod()$population$n_subjects` healthy broiler
+chickens from four trials at Ghent University (Methods 4.1): 8 birds given
+10 mg/kg IV (wing vein) and 8 given 10 mg/kg by oral gavage, both richly
+sampled from 5 min to 24 h at 4 weeks of age; 120 birds given 10 mg/kg by
+gavage at 27-36 days of age and sampled sparsely (5 samples per bird between
+5 min and 32 h, Supplementary S6); and 75 birds (five dose groups of three pens
+of five) medicated through the drinking water at 2.5, 5, 10, 15 or
+20 mg/kg/24h for three days from 9 a.m., sampled at 7, 23, 31, 46, 55 and
+79 h. The drinking-water birds weighed 1.63 kg on average and were housed at
+20 C under a 16 h photoperiod. Sex was recorded post mortem but not reported.
+Plasma enrofloxacin was measured by LC-MS/MS (LOQ 50 ng/mL; BLQ data excluded).
+
+The same information is available programmatically via
+`readModelDb("Temmerman_2021_enrofloxacin_chicken")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | log(458.1) mL/kg/h | Table 1, step 1, tvCl |
+| `lvc` (V) | log(4671.9) mL/kg | Table 1, step 1, tvV |
+| `lka` (ka) | log(0.685) 1/h | Table 1, step 1, tvKa |
+| `ltlag` (Tlag) | log(0.041) h | Table 1, step 1, tvTlag |
+| `ld1` (IV delay, zero-order IV input duration) | log(0.054) h | Table 1, step 1, tvIV_delay; Results ("zero-order IV infusion") |
+| `logitfdepot` (logit F) | 1.313 | Table 1, step 1, logit(tvF); footnote F = 0.788 |
+| `water_intake` (Drink) | 193.9 mL/kg/24h | Table 1, step 2, tvDrink |
+| `e_dose_water_intake` (dVddose) | -1.849 | Table 1, step 2, dVddose |
+| `etalcl`, `etalvc`, `etalka` block | 0.012; 0.008, 0.048; -0.023, 0.150, 0.694 | Table 2 (variance-covariance matrix) |
+| `etawater_intake` | 1542.23 (additive) | Table 2 footnote, variance of nDrink |
+| `propSd` | 0.096 | Table 1, step 2, tvCMultStdev |
+| `addSd` | 116.8 ng/mL | Table 1, step 2, stdev0 |
+| One-compartment ODE, combined error | n/a | Eq. 2 and Methods 4.3 |
+| `fdepot = F` (gavage), `F x Drink` (drinking water) | n/a | Eq. 2 and Eq. 5 |
+| `Drink = tvDrink + (DOSE - 10.5) x dVddose + eta` | n/a | Eq. 6 and the sentence after it (mean dose 10.5 mg/kg/24h) |
+| 89.5% / 10.5% day / night split of the daily water | n/a | Methods 4.3 (video analysis of 15 birds) |
+| `Cc = 1e6 * central / vc` (ng/mL) | n/a | units of Table 1 (mL/kg) and of the data (ng/mL) |
+
+The OMEGA block is positive definite as printed; the correlations it implies
+reproduce the correlation matrix of Table 2 to rounding:
+
+```{r omega-check}
+om <- matrix(
+  c(0.012, 0.008, -0.023,
+    0.008, 0.048, 0.150,
+    -0.023, 0.150, 0.694),
+  3, 3
+)
+corr <- stats::cov2cor(om)
+round(corr, 3)
+stopifnot(
+  min(eigen(om)$values) > 0,
+  abs(corr[2, 1] - 0.348) < 0.02,
+  abs(corr[3, 1] - (-0.247)) < 0.01,
+  abs(corr[3, 2] - 0.823) < 0.01,
+  # Table 2 caption: BSV 10.9, 22.1 and 100.1% by Eq. 3
+  abs(100 * sqrt(exp(diag(om)) - 1) - c(10.9, 22.1, 100.1)) < 0.3
+)
+```
+
+# Typical-value check against the secondary parameters (Supplementary S1)
+
+Supplementary S1 lists the secondary parameters of the step-1 model. They
+match a 10 mg/kg dose with CL, V and ka of Table 1 **without** the
+bioavailability: `AUC(0-inf) = Dose / CL` and `Cmax` is the one-compartment
+first-order-absorption peak at `F = 1`, both without the lag. They are
+therefore a check on CL, V and ka, computed here from the packaged
+parameters in closed form.
+
+```{r s1-closed-form}
+cl <- exp(theta[["lcl"]])
+vc <- exp(theta[["lvc"]])
+ka <- exp(theta[["lka"]])
+ke <- cl / vc
+dose <- 10
+tmax <- log(ka / ke) / (ka - ke)
+cmax <- 1e6 * dose / vc * ka / (ka - ke) * (exp(-ke * tmax) - exp(-ka * tmax))
+s1 <- tibble(
+  Parameter = c("Ke (1/h)", "Tmax (h)", "AUC(0-inf) (h*ng/mL)", "Cmax (ng/mL)",
+                "T1/2 absorption (h)", "T1/2 elimination (h)"),
+  Packaged = c(ke, tmax, 1e6 * dose / cl, cmax, log(2) / ka, log(2) / ke),
+  Published = c(0.098, 3.312, 21830.100, 1546.870, 1.012, 7.069)
+) |>
+  mutate(`% diff` = 100 * (Packaged - Published) / Published)
+knitr::kable(s1, digits = 3, caption = "Packaged model vs Supplementary S1 secondary parameters.")
+stopifnot(all(abs(s1$`% diff`) < 1))
+```
+
+# Virtual cohorts
+
+The observed data are not public. The simulations below use the paper's
+designs: 10 mg/kg IV, 10 mg/kg by gavage, and the five drinking-water dose
+groups plus the four extra doses of the paper's probability-of-target-attainment
+(PTA) analysis; 150 birds per single-dose arm and 200 per drinking-water dose.
+
+`make_water_events()` builds the drinking-water input. Medication starts at
+9 a.m. (`time = 0`) and stops at 9 a.m. on day 4 (72 h); the lights are on from
+7 a.m. to 11 p.m. Each light or dark period is one zero-order infusion whose
+amount is the water concentration times the share of the daily water drunk in
+it (`0.895 x hours / 16` by day, `0.105 x hours / 8` by night). Durations are
+given in the `dur` column, so `f(depot)` scales the infusion rate and the
+period stays the same length.
+
+```{r design}
+tv_drink <- theta[["water_intake"]]
+
+# Light/dark periods from 9 a.m. on day 1 to 9 a.m. on day 4.
+water_periods <- tibble(
+  start = c(0, 14, 22, 38, 46, 62, 70),
+  end = c(14, 22, 38, 46, 62, 70, 72),
+  light = c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE)
+) |>
+  mutate(
+    hours = end - start,
+    share = ifelse(light, 0.895 * hours / 16, 0.105 * hours / 8)
+  )
+stopifnot(abs(sum(water_periods$share) - 3) < 1e-12)
+
+make_water_events <- function(n, dose_level, id_offset, obs_times) {
+  conc_mg_ml <- dose_level / tv_drink
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, water_periods) |>
+    transmute(
+      id, time = start, evid = 1L, cmt = "depot",
+      amt = conc_mg_ml * share, dur = hours
+    )
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = NA_real_)
+  bind_rows(doses, obs) |>
+    mutate(
+      FORM_ENROFLOXACIN_WATER = 1L,
+      DOSE_ENROFLOXACIN_MGKG = dose_level,
+      treatment = sprintf("Drinking water %g mg/kg/24h", dose_level)
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+make_single_events <- function(n, route, id_offset, obs_times) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble(id = ids, time = 0, evid = 1L, amt = 10, dur = NA_real_)
+  doses <- if (route == "IV") {
+    mutate(doses, cmt = "central", rate = -2)
+  } else {
+    mutate(doses, cmt = "depot", rate = 0)
+  }
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = NA_real_, rate = 0)
+  bind_rows(doses, obs) |>
+    mutate(
+      FORM_ENROFLOXACIN_WATER = 0L,
+      DOSE_ENROFLOXACIN_MGKG = 0,
+      treatment = sprintf("%s 10 mg/kg", route)
+    ) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Single IV and gavage doses (Figure 2a-c)
+
+```{r single-dose}
+n_arm <- 150
+single_times <- sort(unique(c(seq(0, 1, by = 1 / 12), seq(1.25, 32, by = 0.25))))
+ev_single <- bind_rows(
+  make_single_events(n_arm, "IV", 0L, single_times),
+  make_single_events(n_arm, "Gavage", n_arm, single_times)
+)
+rxode2::rxSetSeed(20210525)
+sim_single <- rxode2::rxSolve(
+  mod, events = ev_single, keep = "treatment",
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_single$Cc))
+
+sim_single |>
+  group_by(treatment, time) |>
+  summarise(
+    p10 = quantile(Cc, 0.10), p50 = quantile(Cc, 0.50), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose (h)", y = "Enrofloxacin (ng/mL)",
+    caption = "Simulated 10th, 50th and 90th percentiles; compare with Figure 2a-c of Temmerman 2021."
+  )
+```
+
+## PKNCA: typical gavage profile
+
+A typical-value (`zeroRe()`) gavage profile gives the bioavailability-scaled
+counterpart of Supplementary S1. The published `Cmax` and `AUC(0-inf)`
+omit `F` (see above), so the reference values below are the S1 values times
+`F = 0.788`; the published `Tmax` gains the 0.041 h lag.
+
+```{r pknca-typical}
+f_po <- 1 / (1 + exp(-theta[["logitfdepot"]]))
+ev_typ <- make_single_events(1, "Gavage", 0L, sort(unique(c(seq(0, 6, by = 0.01), seq(6.25, 96, by = 0.25)))))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_typ, keep = "treatment",
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)
+# A single-subject solve returns no `id` column.
+conc_typ <- sim_typ |>
+  mutate(id = 1L) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_typ <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+))
+ref_typ <- tibble(
+  treatment = "Gavage 10 mg/kg",
+  cmax = 1546.870 * f_po,
+  tmax = 3.312 + exp(theta[["ltlag"]]),
+  aucinf.obs = 21830.100 * f_po,
+  half.life = 7.069
+)
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = ref_typ,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life"),
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_typ, caption = "Typical gavage profile (PKNCA) vs Supplementary S1 (Cmax and AUC scaled by F = 0.788).")
+# Numeric gate (the comparison table's `% diff` column is formatted text).
+gate_typ <- as.data.frame(nca_typ) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  inner_join(
+    tidyr::pivot_longer(ref_typ, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (PPORRES - ref) / ref)
+stopifnot(nrow(gate_typ) == 4L, all(abs(gate_typ$pct) < 2))
+```
+
+# Drinking-water administration (Figures 2d-h and 5)
+
+```{r water-sim}
+water_doses <- c(2.5, 5, 7.5, 10, 12.5, 15, 20, 30, 50)
+water_times <- seq(0, 80, by = 0.5)
+n_water <- 200
+ev_water <- bind_rows(lapply(seq_along(water_doses), function(i) {
+  make_water_events(n_water, water_doses[i], 2L * n_arm + (i - 1L) * n_water, water_times)
+}))
+rxode2::rxSetSeed(20210526)
+sim_water <- rxode2::rxSolve(
+  mod, events = ev_water, keep = c("treatment", "DOSE_ENROFLOXACIN_MGKG"),
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_water$Cc))
+```
+
+```{r figure-5}
+ev_rep <- make_water_events(1, 10, 0L, water_times)
+sim_rep <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_rep, keep = "treatment",
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)
+dark <- water_periods |>
+  filter(!light) |>
+  bind_rows(tibble(start = 78, end = 80, light = FALSE))
+ggplot(sim_rep, aes(time, Cc)) +
+  geom_rect(
+    data = dark, inherit.aes = FALSE,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf), fill = "grey85"
+  ) +
+  geom_line() +
+  geom_vline(xintercept = c(7, 23, 31, 46, 55, 79), linetype = "dotted", colour = "blue") +
+  labs(
+    x = "Time after first medication (h)", y = "Enrofloxacin (ng/mL)",
+    caption = "Typical bird, 10 mg/kg/24h in drinking water; grey = lights off, dotted = sampling times. Replicates Figure 5 of Temmerman 2021."
+  )
+```
+
+```{r figure-2-water}
+sim_water |>
+  filter(DOSE_ENROFLOXACIN_MGKG %in% c(2.5, 5, 10, 15, 20)) |>
+  group_by(treatment, DOSE_ENROFLOXACIN_MGKG, time) |>
+  summarise(
+    p10 = quantile(Cc, 0.10), p50 = quantile(Cc, 0.50), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = reorder(treatment, DOSE_ENROFLOXACIN_MGKG)) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after first medication (h)", y = "Enrofloxacin (ng/mL)",
+    caption = "Simulated 10th, 50th and 90th percentiles; compare with Figure 2d-h of Temmerman 2021."
+  )
+```
+
+## PKNCA: AUC(48-72 h) against Supplementary S5
+
+Supplementary S5 tabulates quantiles of `fAUC(48-72 h)/MIC` for each dose
+(free fraction 0.8). Multiplying back by the MIC and dividing by 0.8 gives the
+total AUC(48-72 h) in ug*h/mL. The table reads the MIC = 0.25 ug/mL rows; the
+MIC = 0.064 rows of the 10 and 15 mg/kg/24h doses are misprinted (larger than
+the 0.032 rows) and are not used. S5's "quantile q" is the value reached by
+q% of birds, i.e. the (100 - q)th percentile of the AUC distribution.
+
+```{r pknca-water}
+conc_water <- sim_water |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_water <- ev_water |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+nca_water <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_water, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_water, amt ~ time | treatment + id),
+  intervals = data.frame(start = 48, end = 72, auclast = TRUE)
+))
+auc_water <- as.data.frame(nca_water) |>
+  filter(PPTESTCD == "auclast") |>
+  # ng*h/mL -> ug*h/mL
+  mutate(auc = PPORRES / 1000) |>
+  left_join(distinct(ev_water, id, DOSE_ENROFLOXACIN_MGKG), by = "id")
+
+# Supplementary S5, MIC = 0.25 ug/mL rows; columns are the 25/50/75/90/95%
+# "quantiles" of fAUC(48-72 h)/MIC.
+s5 <- tribble(
+  ~dose, ~q25, ~q50, ~q75, ~q90, ~q95,
+  2.5, 16.739, 14.937, 12.773, 10.978, 9.805,
+  5, 32.803, 28.810, 25.169, 21.645, 19.743,
+  7.5, 48.388, 42.686, 36.793, 32.430, 29.318,
+  10, 64.186, 56.139, 46.829, 39.799, 35.616,
+  12.5, 77.638, 66.721, 59.057, 50.583, 45.296,
+  15, 91.328, 79.946, 69.773, 59.518, 55.284,
+  20, 117.498, 102.368, 87.166, 73.557, 66.529,
+  30, 161.329, 137.939, 113.458, 95.158, 80.956,
+  50, 213.772, 173.836, 133.382, 102.379, 86.093
+) |>
+  mutate(across(q25:q95, ~ .x * 0.25 / 0.8))
+
+sim_q <- auc_water |>
+  group_by(DOSE_ENROFLOXACIN_MGKG) |>
+  summarise(
+    sim_q50 = median(auc),
+    sim_q90 = quantile(auc, 0.10),
+    .groups = "drop"
+  ) |>
+  rename(dose = DOSE_ENROFLOXACIN_MGKG)
+stopifnot(setequal(sim_q$dose, s5$dose))
+
+cmp_water <- nlmixr2lib::ncaComparisonTable(
+  simulated = transmute(sim_q, treatment = sprintf("Drinking water %g mg/kg/24h", dose), auclast = sim_q50 * 1000),
+  reference = transmute(s5, treatment = sprintf("Drinking water %g mg/kg/24h", dose), auclast = q50 * 1000),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_water, caption = "Median AUC(48-72 h), simulated (PKNCA, 200 birds per dose) vs Supplementary S5.")
+
+tab_q90 <- left_join(sim_q, s5, by = "dose") |>
+  transmute(
+    `Dose (mg/kg/24h)` = dose,
+    `Simulated 10th percentile` = sim_q90,
+    `S5 '90% quantile'` = q90,
+    `% diff` = 100 * (sim_q90 - q90) / q90
+  )
+knitr::kable(tab_q90, digits = 2, caption = "AUC(48-72 h) (ug*h/mL) reached by 90% of birds, simulated vs Supplementary S5.")
+
+stopifnot(
+  # Centre: a mis-transcribed CL, F, Drink or dVddose moves every dose by
+  # tens of percent.
+  nrow(sim_q) == 9L,
+  all(abs(100 * (sim_q$sim_q50 - s5$q50[match(sim_q$dose, s5$dose)]) /
+    s5$q50[match(sim_q$dose, s5$dose)]) < 10),
+  # Lower tail: robust quantile, wider envelope for Monte-Carlo noise.
+  abs(median(tab_q90$`% diff`)) < 10,
+  all(abs(tab_q90$`% diff`) < 25)
+)
+```
+
+# Probability of target attainment (Figure 4)
+
+The paper's target is `fAUC(48-72 h)/MIC >= 100 h` (the AUC/MIC of 125 h
+times the free fraction 0.8). It reports a PTA of 66% at the ECOFF
+(MIC = 0.125 ug/mL) for the registered 10 mg/kg/24h, and at least 90% at
+the ECOFF for 12.5 mg/kg/24h and above.
+
+```{r pta}
+mics <- c(0.008, 0.016, 0.032, 0.064, 0.125, 0.25, 0.5, 1, 2)
+pta <- tidyr::expand_grid(auc_water, mic = mics) |>
+  group_by(dose = DOSE_ENROFLOXACIN_MGKG, mic) |>
+  summarise(pta = 100 * mean(0.8 * auc / mic >= 100), .groups = "drop")
+
+pta |>
+  filter(dose %in% c(10, 12.5, 20, 50)) |>
+  ggplot(aes(factor(mic), pta, group = factor(dose), colour = factor(dose))) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  labs(
+    x = "MIC (ug/mL)", y = "PTA (%)", colour = "Dose (mg/kg/24h)",
+    caption = "Simulated PTA for fAUC(48-72 h)/MIC >= 100 h. Replicates Figure 4 of Temmerman 2021."
+  )
+
+pta_at <- function(d, m) {
+  v <- pta$pta[pta$dose == d & pta$mic == m]
+  if (length(v) != 1L) stop("no unique PTA row for dose ", d, " at MIC ", m)
+  v
+}
+pta_tab <- tibble(
+  `Dose and MIC` = c(
+    "10 mg/kg/24h, MIC 0.064",
+    "10 mg/kg/24h, MIC 0.125 (ECOFF)",
+    "12.5 mg/kg/24h, MIC 0.125",
+    "50 mg/kg/24h, MIC 0.25"
+  ),
+  Published = c("100%", "66%", ">= 90%", "90%"),
+  Simulated = c(pta_at(10, 0.064), pta_at(10, 0.125), pta_at(12.5, 0.125), pta_at(50, 0.25))
+)
+knitr::kable(pta_tab, digits = 1, caption = "Simulated PTA (%, 200 birds per dose) at the paper's headline points.")
+# Realised 58.7 / 82.7 / 87.3 (150 birds) and 67.5 / 89.0 / 87.5 (200 birds)
+# for the last three rows. The bounds sit at least 3 binomial SEs (about 3.5
+# points at a PTA of 60% with 200 birds) outside that range and still fail if
+# a dose, unit or clearance is mis-transcribed, which moves these PTAs by tens
+# of points.
+stopifnot(
+  pta_at(10, 0.064) > 95,
+  abs(pta_at(10, 0.125) - 66) < 20,
+  pta_at(12.5, 0.125) > 70,
+  abs(pta_at(50, 0.25) - 90) < 12
+)
+```
+
+The simulated median AUC(48-72 h) agrees with Supplementary S5 to within a few
+percent at every dose, and is slightly lower at most of them. Both PTAs at the
+ECOFF sit on the steep part of the curve, where the target AUC(48-72 h) of
+15.6 ug*h/mL is close to the median exposure, so they move by several points
+between cohorts of 200 birds and with a few percent change in exposure. This
+simulation gives `r round(pta_at(10, 0.125))`% for 10 mg/kg/24h (published
+66%) and `r round(pta_at(12.5, 0.125))`% for 12.5 mg/kg/24h (published 90%;
+S5's 90% quantile for that dose, 101.2, only just clears the target of 100).
+Part of any remaining gap may come from the water concentration assumed here:
+the paper made up each group's water from the flock's measured uptake, which
+is not reported. The parameters were not adjusted to match.
+
+
+# Assumptions and deviations
+
+* **Drinking-water dose records.** Eq. 5 multiplies `F` by the water uptake in
+  mL/kg/24h, so the drinking-water dose amount is the enrofloxacin
+  concentration of the medicated water (mg/mL), as in the paper's Phoenix
+  ADDL infusions. The concentration of each dose group's water was set in the
+  study from the flock's measured uptake (Eq. 1), which is not reported; this
+  article makes up the water at `DOSE / 193.9` mg/mL, i.e. assumes the flock
+  drinks the typical `Drink`. The Supplementary S5 AUC distributions are
+  reproduced to within a few percent on that assumption (table above), which
+  suggests the paper's simulations did much the same.
+* **Day and night inputs.** The paper states the 89.5% / 10.5% split and that
+  the inputs followed the light schedule, but not how the first and last
+  partial photoperiods (medication from 9 a.m., lights on from 7 a.m.) were
+  coded. Here the input runs at the photoperiod rate (`0.895 / 16` of the daily
+  water per hour) or the scotoperiod rate (`0.105 / 8` per hour) for whatever
+  part of each period falls inside the 72 h medication window, so three full
+  days of water are drunk in total.
+* **Infusion durations, not rates.** Drinking-water records carry `dur`, so
+  `F x Drink` scales the infusion rate. Giving a fixed `rate` instead would
+  stretch each infusion by `F x Drink` (a factor of about 150).
+* **Lag on the drinking-water input.** The oral lag time was estimated from
+  gavage data; it is applied to every dose into `depot`, drinking water
+  included, as a Phoenix lag on the absorption dose point would be. At
+  0.041 h it has no visible effect on the drinking-water profiles.
+* **Route indicator.** The paper names no column for the drinking-water trial.
+  `FORM_ENROFLOXACIN_WATER` selects `F x Drink` for drinking-water doses and
+  `F` for gavage doses; `DOSE_ENROFLOXACIN_MGKG` only enters through `Drink`.
+* **Additive variability on `Drink`.** Eq. 6 adds `eta` on the mL/kg/24h scale,
+  variance 1542.23 (SD 39.3, about 20% of the typical value; the paper quotes
+  24%). A bird far in the lower tail at a high dose could in principle have a
+  negative uptake (about 0.1% of birds at 50 mg/kg/24h); the model does not
+  truncate it, as the paper does not.
+* **Fixed versus estimated.** All step-1 parameters were estimated in step 1
+  and then held fixed while the drinking-water parameters were estimated
+  (sequential fit). They are encoded as estimates, not `fixed()`, because they
+  were estimated from this paper's data.
+* **Secondary parameters.** Supplementary S1's `Cmax` and `AUC(0-inf)` are
+  computed with `F = 1` and without the lag; the comparison above accounts for
+  this.
+* **Literature check.** No erratum or correction was found on Europe PMC
+  (checked 2026-12-02).

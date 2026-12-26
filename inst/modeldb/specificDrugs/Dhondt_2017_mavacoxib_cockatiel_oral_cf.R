@@ -121,9 +121,9 @@ Dhondt_2017_mavacoxib_cockatiel_oral_cf <- function() {
     # Cmax = 584 ng/mL (Table 2 reports 584.66) and AUC(0-inf) =
     # D/(Cl/F) = 4000/0.033 = 121212 ng.h/mL (Table 2 reports 122962).
     # ------------------------------------------------------------------
-    lka <- log(0.28); label("First-order absorption rate constant Ka (log 1/h)") # Table 2, PO CF: Ka = 0.28 /h (RSE 9.97%)
-    lvc <- log(6.35); label("Apparent volume of distribution Vd/F (log L/kg)") # Table 2, PO CF: Vd/F = 6.35 L/kg (RSE 0.19%)
-    lcl <- log(0.033); label("Apparent total body clearance Cl/F (log L/h/kg)") # Table 2, PO CF: Cl/F = 0.033 L/h.kg (RSE 1.35%)
+    lka <- log(0.28); label("First-order absorption rate constant Ka (1/h)") # Table 2, PO CF: Ka = 0.28 /h (RSE 9.97%)
+    lvc <- log(6.35); label("Apparent volume of distribution Vd/F (L/kg)") # Table 2, PO CF: Vd/F = 6.35 L/kg (RSE 0.19%)
+    lcl <- log(0.033); label("Apparent total body clearance Cl/F (L/h/kg)") # Table 2, PO CF: Cl/F = 0.033 L/h.kg (RSE 1.35%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 2, 'omega' column, read as the SD of eta on

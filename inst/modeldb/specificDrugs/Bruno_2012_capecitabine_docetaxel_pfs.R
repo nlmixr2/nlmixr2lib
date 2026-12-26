@@ -47,18 +47,18 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     ),
     RCFB6_SLD = list(
       description = "Relative (fractional) change from baseline in tumor size at week 6, i.e. at the end of treatment cycle 2, computed from the individual predictions of the companion tumor-growth-inhibition model as (SLD(week 6) - SLD(0)) / SLD(0). Negative values are tumor shrinkage.",
-      units = "unitless (fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to PFS. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected PFS varying from 3.8 months (95% CI 3.2-4.5) at RCFB6_SLD = +0.30 to 7.7 months (7.1-8.5) at RCFB6_SLD = -0.30.",
+      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to PFS. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected PFS varying from 3.8 months (95% CI 3.2-4.5) at RCFB6_SLD = +0.30 to 7.7 months (7.1-8.5) at RCFB6_SLD = -0.30. Units: fraction of baseline.",
       source_name = "Fractional change in tumor size at week 6"
     ),
     WHO_PS = list(
       description = "Eastern Cooperative Oncology Group (ECOG) performance-status integer at baseline, identical by construction with the WHO performance status.",
-      units = "(integer score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0. The reference patient therefore has WHO_PS = 0. Unlike the study term, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-PFS values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient.",
+      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0. The reference patient therefore has WHO_PS = 0. Unlike the study term, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-PFS values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient. Units: integer score.",
       source_name = "ECOG performance status"
     ),
     STUDY_NO16853 = list(
@@ -108,22 +108,22 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # the linear predictor below is log(median PFS time in months). Bruno 2012
     # Results: "The log-normal distribution best described the PFS time."
     ltmed0 <- 1.38
-    label("Intercept beta_0: log median PFS (log-months) at the reference covariate values")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
+    label("Intercept beta_0: log median PFS at the reference covariate values (month)")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
 
     e_tumsld_tmed <- -0.00165
-    label("Effect of baseline tumor size on log median PFS (per mm)")                         # Bruno 2012 Table 2: beta_1 = -0.00165 (RSE 26%, 95% CI -0.00248 to -0.00082, P < 0.001, delta-2LL +14.89)
+    label("Effect of baseline tumor size on log median PFS (1/mm)")                         # Bruno 2012 Table 2: beta_1 = -0.00165 (RSE 26%, 95% CI -0.00248 to -0.00082, P < 0.001, delta-2LL +14.89)
 
     e_rcfb6sld_tmed <- -1.18
-    label("Effect of the week-6 relative change from baseline in tumor size on log median PFS (per unit fraction)") # Bruno 2012 Table 2: beta_2 = -1.18 (RSE 11%, 95% CI -1.43 to -0.92, P < 0.001, delta-2LL +77.66)
+    label("Effect of the week-6 relative change from baseline in tumor size on log median PFS; per unit fraction (unitless)") # Bruno 2012 Table 2: beta_2 = -1.18 (RSE 11%, 95% CI -1.43 to -0.92, P < 0.001, delta-2LL +77.66)
 
     e_whops_tmed <- -0.195
-    label("Effect of ECOG performance status on log median PFS (per unit score)")             # Bruno 2012 Table 2: beta_3 = -0.195 (RSE 29%, P < 0.001, delta-2LL +11.61). The printed 95% CI "(-0.306; 0.083)" does not bracket the estimate; the RSE implies (-0.306; -0.084), i.e. the upper limit lost its minus sign in typesetting. See the vignette Errata.
+    label("Effect of ECOG performance status on log median PFS; per unit score (unitless)")             # Bruno 2012 Table 2: beta_3 = -0.195 (RSE 29%, P < 0.001, delta-2LL +11.61). The printed 95% CI "(-0.306; 0.083)" does not bracket the estimate; the RSE implies (-0.306; -0.084), i.e. the upper limit lost its minus sign in typesetting. See the vignette Errata.
 
     e_studyno16853_tmed <- 0.216
-    label("Effect of the 1/2-coded study indicator on log median PFS")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
+    label("Effect of the 1/2-coded study indicator on log median PFS (unitless)")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
 
     sdlogt <- 0.799
-    label("Scale sigma of the log-normal PFS distribution (SD of log PFS time)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
+    label("Scale sigma of the log-normal PFS distribution; SD of log PFS time (unitless)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
   })
   model({
     # Log-normal accelerated-failure-time model. Supplementary Information:

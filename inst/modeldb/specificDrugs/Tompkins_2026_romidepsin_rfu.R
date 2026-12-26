@@ -93,15 +93,15 @@ Tompkins_2026_romidepsin_rfu <- function() {
     label("Log Hill coefficient of the RFU inhibitory sigmoid (unitless)")
 
     le0 <- log(1.4e7)
-    label("Log viable-cell fluorescence at zero romidepsin (RFU)") # Results 'E0 = 1.4e7 RFU (0.8%)'
+    label("Log viable-cell fluorescence at zero romidepsin; RFU (unitless)") # Results 'E0 = 1.4e7 RFU (0.8%)'
 
     limax <- log(6e6)
-    label("Log maximal RFU loss below baseline (RFU)") # Results 'Imax = 6e6 RFU (2.0%)'
+    label("Log maximal RFU loss below baseline; RFU (unitless)") # Results 'Imax = 6e6 RFU (2.0%)'
 
     # Not reported: single curve through the well readings, no
     # residual-error estimate in the source.
     addSd <- fixed(0)
-    label("Additive residual error on RFU (zero; not reported in the source)")
+    label("Additive residual error on RFU; zero; not reported in the source (unitless)")
   })
 
   model({

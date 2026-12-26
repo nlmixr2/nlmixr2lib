@@ -70,11 +70,11 @@ Cho_2026_alverine_mouse <- function() {
 
     # Residual error: forms from Methods (combined additive + proportional for
     # the parent, proportional for each metabolite); magnitudes not reported.
-    propSd <- fixed(0); label("Proportional residual error on alverine (fraction; not reported in source)") # Methods, Parameter Estimation: combined error for parent, no value reported
-    addSd <- fixed(0); label("Additive residual error on alverine (umol/L; not reported in source)") # Methods, Parameter Estimation: combined error for parent, no value reported
-    propSd_m1 <- fixed(0); label("Proportional residual error on M1 (fraction; not reported in source)") # Methods, Parameter Estimation: proportional error, no value reported
-    propSd_m2 <- fixed(0); label("Proportional residual error on M2 (fraction; not reported in source)") # Methods, Parameter Estimation: proportional error, no value reported
-    propSd_m3 <- fixed(0); label("Proportional residual error on M3 (fraction; not reported in source)") # Methods, Parameter Estimation: proportional error, no value reported
+    propSd <- fixed(0); label("Proportional residual error on alverine; not reported in source (fraction)") # Methods, Parameter Estimation: combined error for parent, no value reported
+    addSd <- fixed(0); label("Additive residual error on alverine; not reported in source (umol/L)") # Methods, Parameter Estimation: combined error for parent, no value reported
+    propSd_m1 <- fixed(0); label("Proportional residual error on M1; not reported in source (fraction)") # Methods, Parameter Estimation: proportional error, no value reported
+    propSd_m2 <- fixed(0); label("Proportional residual error on M2; not reported in source (fraction)") # Methods, Parameter Estimation: proportional error, no value reported
+    propSd_m3 <- fixed(0); label("Proportional residual error on M3; not reported in source (fraction)") # Methods, Parameter Estimation: proportional error, no value reported
   })
   model({
     cl <- exp(lcl)

@@ -188,73 +188,73 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # note a: TVF1 = exp(FDOS1) / (1 + exp(FDOS1)) so for TH1 = 0.704
     # this gives 0.669). For the capsule the logit-scale value is
     # 0.704 * 3.23 = 2.274, corresponding to 0.907 on natural scale.
-    fdos1_logit    <- fixed(0.704);    label("Logit-scale fast-fraction of dose (tablet baseline); F1 = expit(fdos1_logit)")   # TH(1); Table 1
-    lka1_150       <- fixed(log(0.670));   label("Uprifosbuvir absorption rate KA1 at 150 mg (log 1/h)")                      # TH(2); Table 1
-    lka2_150       <- fixed(log(0.497));   label("Uprifosbuvir absorption rate KA2 at 150 mg (log 1/h)")                      # TH(3); Table 1
-    e_dose_ka2     <- fixed(-0.00178); label("Dose slope on KA2 (linear on log-KA2, 1/mg)")                                   # TH(4); Table 1
-    ltlag_fast     <- fixed(log(0.125));   label("Lag time for the fast absorption peak (log h)")                             # TH(38); Table 1
-    ltlag_slow     <- fixed(log(1.87));    label("Lag time for the slow absorption peak (log h)")                             # TH(5); Table 1
-    lktr1          <- fixed(log(0.0598));  label("Rate constant into transit gut parent (log 1/h)")                           # TH(6); Table 1
+    fdos1_logit    <- fixed(0.704);    label("Logit-scale fast-fraction of dose (tablet baseline); F1 = expit(fdos1_logit) (unitless)")   # TH(1); Table 1
+    lka1_150       <- fixed(log(0.670));   label("Uprifosbuvir absorption rate KA1 at 150 mg (1/h)")                      # TH(2); Table 1
+    lka2_150       <- fixed(log(0.497));   label("Uprifosbuvir absorption rate KA2 at 150 mg (1/h)")                      # TH(3); Table 1
+    e_dose_ka2     <- fixed(-0.00178); label("Dose slope on KA2; linear on log-KA2 (1/mg)")                                   # TH(4); Table 1
+    ltlag_fast     <- fixed(log(0.125));   label("Lag time for the fast absorption peak (h)")                             # TH(38); Table 1
+    ltlag_slow     <- fixed(log(1.87));    label("Lag time for the slow absorption peak (h)")                             # TH(5); Table 1
+    lktr1          <- fixed(log(0.0598));  label("Rate constant into transit gut parent (1/h)")                           # TH(6); Table 1
 
     # ---------- Gut wall metabolism ----------
-    lcl_int_g      <- fixed(log(15.5));   label("Uprifosbuvir intrinsic gut wall clearance (log L/h, unbound-blood basis)")   # TH(8); Table 1
-    frm5_logit     <- fixed(-1.56);   label("Pre-logit for gut fraction to M5 (tablet baseline); F_M5 = exp(x)/SUM")          # TH(9); Table 1 (natural scale 0.110)
-    frm4_logit     <- fixed(-0.345);  label("Pre-logit for gut fraction to pseudo-M4 (tablet baseline); F_M4 = exp(x)/SUM")   # TH(39); Table 1 (natural scale 0.369)
+    lcl_int_g      <- fixed(log(15.5));   label("Uprifosbuvir intrinsic gut wall clearance; unbound-blood basis (L/h)")   # TH(8); Table 1
+    frm5_logit     <- fixed(-1.56);   label("Pre-logit for gut fraction to M5 (tablet baseline); F_M5 = exp(x)/SUM (unitless)")          # TH(9); Table 1 (natural scale 0.110)
+    frm4_logit     <- fixed(-0.345);  label("Pre-logit for gut fraction to pseudo-M4 (tablet baseline); F_M4 = exp(x)/SUM (unitless)")   # TH(39); Table 1 (natural scale 0.369)
     # FrM6g = 1 - FrM5g - FrM4g = 0.521 (Table 1 note f).
-    lkm4g          <- fixed(log(0.119));  label("Pseudo-M4 gut absorption rate (log 1/h)")                                    # TH(40); Table 1
-    lkm6g          <- fixed(log(0.106));  label("Gut M6 absorption rate constant (log 1/h)")                                  # TH(10); Table 1
-    lk2m5g         <- fixed(log(0.402));  label("Rate gut M5 -> M5 transit chain (log 1/h; K3M5g = K2M5g)")             # TH(12); Table 1
-    lkelm6g_50000  <- fixed(log(6.10));   label("Conc-dep gut M6 elimination rate at 50,000 nmol gut M6 (log 1/h; tablet)")   # TH(11); Table 1
-    e_pow_kelm6g   <- fixed(1.39);        label("Power exponent on the conc-dep gut M6 elimination (tablet)")                 # TH(41); Table 1
+    lkm4g          <- fixed(log(0.119));  label("Pseudo-M4 gut absorption rate (1/h)")                                    # TH(40); Table 1
+    lkm6g          <- fixed(log(0.106));  label("Gut M6 absorption rate constant (1/h)")                                  # TH(10); Table 1
+    lk2m5g         <- fixed(log(0.402));  label("Rate gut M5 -> M5 transit chain; K3M5g = K2M5g (1/h)")             # TH(12); Table 1
+    lkelm6g_50000  <- fixed(log(6.10));   label("Conc-dep gut M6 elimination rate at 50,000 nmol gut M6; tablet (1/h)")   # TH(11); Table 1
+    e_pow_kelm6g   <- fixed(1.39);        label("Power exponent on the conc-dep gut M6 elimination; tablet (unitless)")                 # TH(41); Table 1
 
     # ---------- Systemic (parent) ----------
-    lcl_int_h      <- fixed(log(82.6));   label("Uprifosbuvir intrinsic hepatic clearance (log L/h, unbound-blood basis)")    # TH(14); Table 1
-    lvc            <- fixed(log(3.92));   label("Uprifosbuvir central volume of distribution (log L)")                        # TH(15); Table 1
-    lvp            <- fixed(log(7.19));   label("Uprifosbuvir first peripheral volume of distribution (log L; V_pp2 = V_pp)") # TH(16); Table 1
-    lq             <- fixed(log(17.3));   label("Uprifosbuvir first inter-compartmental clearance (log L/h)")                 # TH(17); Table 1
-    lq2            <- fixed(log(1.11));   label("Uprifosbuvir second inter-compartmental clearance (log L/h)")                # TH(19); Table 1
+    lcl_int_h      <- fixed(log(82.6));   label("Uprifosbuvir intrinsic hepatic clearance; unbound-blood basis (L/h)")    # TH(14); Table 1
+    lvc            <- fixed(log(3.92));   label("Uprifosbuvir central volume of distribution (L)")                        # TH(15); Table 1
+    lvp            <- fixed(log(7.19));   label("Uprifosbuvir first peripheral volume of distribution; V_pp2 = V_pp (L)") # TH(16); Table 1
+    lq             <- fixed(log(17.3));   label("Uprifosbuvir first inter-compartmental clearance (L/h)")                 # TH(17); Table 1
+    lq2            <- fixed(log(1.11));   label("Uprifosbuvir second inter-compartmental clearance (L/h)")                # TH(19); Table 1
 
     # ---------- UXP - CXP intrahepatic cycle ----------
-    lkunuc1        <- fixed(log(13.3));   label("Rate constant UXP -> M6 (log; NONMEM parameterises as THETA/1000)")          # TH(20); Table 1 note i (natural 0.0133 1/h)
-    lkucxp         <- fixed(log(0.785));  label("Rate constant UXP -> CXP (log 1/h; kCUXP = kUCXP)")                    # TH(21); Table 1
-    lkeluxp_50000  <- fixed(log(0.481));  label("Conc-dep UXP -> CXP additional rate at 50,000 nmol UXP (log 1/h)")           # TH(43); Table 1
-    e_pow_keluxp   <- fixed(1.34);        label("Power exponent on the conc-dep UXP -> CXP rate")                             # TH(44); Table 1
-    lkcnuc         <- fixed(log(33.8));   label("Rate constant CXP -> M5 transit (log; NONMEM parameterises as THETA/1000)")  # TH(23); Table 1 note k (natural 0.0338 1/h)
-    lkcnuc2        <- fixed(log(0.122));  label("Rate constant transit CXP-M5 -> central M5 (log 1/h)")                       # TH(37); Table 1
+    lkunuc1        <- fixed(log(13.3));   label("Rate constant UXP -> M6; NONMEM parameterises as THETA/1000 (1/h)")          # TH(20); Table 1 note i (natural 0.0133 1/h)
+    lkucxp         <- fixed(log(0.785));  label("Rate constant UXP -> CXP; kCUXP = kUCXP (1/h)")                    # TH(21); Table 1
+    lkeluxp_50000  <- fixed(log(0.481));  label("Conc-dep UXP -> CXP additional rate at 50,000 nmol UXP (1/h)")           # TH(43); Table 1
+    e_pow_keluxp   <- fixed(1.34);        label("Power exponent on the conc-dep UXP -> CXP rate (unitless)")                             # TH(44); Table 1
+    lkcnuc         <- fixed(log(33.8));   label("Rate constant CXP -> M5 transit; NONMEM parameterises as THETA/1000 (1/h)")  # TH(23); Table 1 note k (natural 0.0338 1/h)
+    lkcnuc2        <- fixed(log(0.122));  label("Rate constant transit CXP-M5 -> central M5 (1/h)")                       # TH(37); Table 1
 
     # ---------- M5 and M6 systemic clearance ----------
-    lcl_m6         <- fixed(log(2.60));   label("M6 systemic clearance (log L/h; V_M6 = V_c)")                          # TH(24); Table 1
-    lcl_m5         <- fixed(log(79.5));   label("M5 systemic clearance in HV (log L/h; V_M5 = V_c)")                    # TH(26); Table 1
+    lcl_m6         <- fixed(log(2.60));   label("M6 systemic clearance; V_M6 = V_c (L/h)")                          # TH(24); Table 1
+    lcl_m5         <- fixed(log(79.5));   label("M5 systemic clearance in HV; V_M5 = V_c (L/h)")                    # TH(26); Table 1
 
     # ---------- HCV covariate on CL_M5 ----------
-    e_hcv_cl_m5    <- fixed(0.716);       label("HCV factor on CL_M5 (multiplicative; 28.4% lower in HCV patients)")          # TH(53); Table 3
+    e_hcv_cl_m5    <- fixed(0.716);       label("HCV factor on CL_M5; 28.4% lower in HCV patients (unitless)")          # TH(53); Table 3
 
     # ---------- Capsule formulation covariates ----------
-    e_capsule_ka1     <- fixed(2.02);     label("Capsule factor on KA1 (multiplicative; tablet reference)")                   # TH(45); Table 3
-    e_capsule_fdos1   <- fixed(3.23);     label("Capsule factor on FDOS1 (logit scale; corresponds to F1 = 0.91 for capsule)")# TH(46); Table 3
-    e_capsule_bioav   <- fixed(1.17);     label("Capsule factor on bioavailability (multiplicative on F1 and F2)")            # TH(54); Table 3
-    lkelm6g_50000_cap <- fixed(log(5.76));    label("Capsule conc-dep gut M6 elim at 50,000 nmol gut M6 (log 1/h)")           # TH(63); Table 3
-    e_dose_kelm6g_cap <- fixed(-0.00420); label("Capsule dose slope on KelM6g (linear on log; 1/mg)")                         # TH(64); Table 3
-    e_dose_ka1_cap    <- fixed(-0.00189); label("Capsule dose slope on KA1 (linear on log; 1/mg)")                            # TH(65); Table 3
-    e_capsule_tlag_fast <- fixed(1.65);   label("Capsule factor on ALAG1 (multiplicative)")                                   # TH(66); Table 3
+    e_capsule_ka1     <- fixed(2.02);     label("Capsule factor on KA1; tablet reference (unitless)")                   # TH(45); Table 3
+    e_capsule_fdos1   <- fixed(3.23);     label("Capsule factor on FDOS1; logit scale; corresponds to F1 = 0.91 for capsule (unitless)")# TH(46); Table 3
+    e_capsule_bioav   <- fixed(1.17);     label("Capsule factor on bioavailability; multiplicative on F1 and F2 (unitless)")            # TH(54); Table 3
+    lkelm6g_50000_cap <- fixed(log(5.76));    label("Capsule conc-dep gut M6 elim at 50,000 nmol gut M6 (1/h)")           # TH(63); Table 3
+    e_dose_kelm6g_cap <- fixed(-0.00420); label("Capsule dose slope on KelM6g; linear on log (1/mg)")                         # TH(64); Table 3
+    e_dose_ka1_cap    <- fixed(-0.00189); label("Capsule dose slope on KA1; linear on log (1/mg)")                            # TH(65); Table 3
+    e_capsule_tlag_fast <- fixed(1.65);   label("Capsule factor on ALAG1 (unitless)")                                   # TH(66); Table 3
 
     # ---------- Itraconazole DDI covariates ----------
-    e_itra_cl_int_g <- fixed(0.444);      label("Itraconazole factor on CL_int,G (multiplicative)")                           # TH(55); Table 3
-    e_itra_cl_int_h <- fixed(0.797);      label("Itraconazole factor on CL_int,H (multiplicative)")                           # TH(56); Table 3
-    e_itra_tlag_slow <- fixed(0.145);     label("Itraconazole factor on ALAG2 (multiplicative)")                              # TH(57); Table 3
-    e_itra_ka2      <- fixed(0.499);      label("Itraconazole factor on KA2 (multiplicative)")                                # TH(58); Table 3
-    e_itra_ktr1     <- fixed(0.166);      label("Itraconazole factor on Ktr1 (multiplicative)")                               # TH(59); Table 3
-    e_itra_km6g     <- fixed(0.294);      label("Itraconazole factor on KM6g (multiplicative)")                               # TH(60); Table 3
-    e_itra_frm6g    <- fixed(0.174);      label("Itraconazole factor on FrM6g (multiplicative)")                              # TH(61); Table 3
-    e_itra_kelm6g   <- fixed(0.0290);     label("Itraconazole factor on KelM6g (multiplicative)")                             # TH(62); Table 3
+    e_itra_cl_int_g <- fixed(0.444);      label("Itraconazole factor on CL_int,G (unitless)")                           # TH(55); Table 3
+    e_itra_cl_int_h <- fixed(0.797);      label("Itraconazole factor on CL_int,H (unitless)")                           # TH(56); Table 3
+    e_itra_tlag_slow <- fixed(0.145);     label("Itraconazole factor on ALAG2 (unitless)")                              # TH(57); Table 3
+    e_itra_ka2      <- fixed(0.499);      label("Itraconazole factor on KA2 (unitless)")                                # TH(58); Table 3
+    e_itra_ktr1     <- fixed(0.166);      label("Itraconazole factor on Ktr1 (unitless)")                               # TH(59); Table 3
+    e_itra_km6g     <- fixed(0.294);      label("Itraconazole factor on KM6g (unitless)")                               # TH(60); Table 3
+    e_itra_frm6g    <- fixed(0.174);      label("Itraconazole factor on FrM6g (unitless)")                              # TH(61); Table 3
+    e_itra_kelm6g   <- fixed(0.0290);     label("Itraconazole factor on KelM6g (unitless)")                             # TH(62); Table 3
 
     # ---------- PBPK-PD viral inhibition (Table 6) ----------
     # UXP -> viral inhibition: EFFW = 1 + Emax * UXP^Hill / (EC50^Hill + UXP^Hill)
     # NONMEM: EC50 = exp(THETA(68) + ETA(1)) so typical EC50 in UXP units is
     # ~exp(9.77) = 17500 nmol/L (Table 6 note a).
-    lec50          <- fixed(9.77);        label("Log EC50 for viral inhibition (log nmol/L UXP; typical EC50 = 17,500)")      # TH(68); Table 6 note a
+    lec50          <- fixed(9.77);        label("Log EC50 for viral inhibition; UXP; typical EC50 = 17,500 (nmol/L)")      # TH(68); Table 6 note a
     lhill          <- fixed(log(2.80));   label("Log Hill coefficient for viral inhibition (unitless)")                       # Table 6
-    lemax          <- fixed(log(1.0));    label("Log Emax for viral inhibition (unitless multiplier)")            # Table 6
+    lemax          <- fixed(log(1.0));    label("Log Emax for viral inhibition (unitless)")            # Table 6
 
     # ==================== IIV (Table 4) ====================
     # Full 15-eta variance-covariance matrix (with the kCnuc/CLM5 block) is
@@ -489,7 +489,10 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     ec50   <- exp(lec50)
     hill   <- exp(lhill)
     emax   <- exp(lemax)
-    eff    <- 1 + emax * (uxp^hill) / ((ec50^hill) + (uxp^hill))
+    # max(uxp, 0): past washout, integration noise can take uxp slightly
+    # negative, where the non-integer Hill power is NaN.
+    uxp_pos <- max(uxp, 0)
+    eff    <- 1 + emax * (uxp_pos^hill) / ((ec50^hill) + (uxp_pos^hill))
 
     # Multi-output residual error. rxode2 auto-injects DVID slots for the
     # three algebraic observables (Cc, Cc_m5, Cc_m6) AFTER the 21 ODE-state

@@ -50,7 +50,7 @@ Sheng_2026_sugemalimab_os <- function() {
 
   ini({
     lhaz_base <- log(0.137); label("Baseline hazard of death at zero exposure (1/month)") # Table S3 OS Baseline hazard (BL) = 0.137 (95% CI 0.071-0.261)
-    e_ctrough_haz <- log(0.798); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab (HR 0.798)") # Table S3 OS Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.798 (95% CI 0.728-0.875)
+    e_ctrough_haz <- log(0.798); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab; HR 0.798 (1/(10 ug/mL))") # Table S3 OS Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.798 (95% CI 0.728-0.875)
   })
   model({
     # Control stream $DES: DADT(1) = EXP(LBASE)*EXP(CMINC1/10*B1) for T > 0.

@@ -88,9 +88,9 @@ table below collects them in one place.
 | `etalcl`-`etalvc` covariance | 0.129 | Table 2, `Covariance (CL/F, Vc/F)` |
 | `etalq`, `etalvp`, `etald1` | 1.02^2, 0.864^2, 0.623^2 | Table 2, IIV Q/F 102%, Vp/F 86.4%, D1 62.3% |
 | `etaiov_cl_*`, `etaiov_vc_*`, `etaiov_d1_*` | 0.286^2, 0.675^2, 0.623^2 | Table 2, IOV CL/F 28.6%, Vc/F 67.5%, D1 62.3% |
-| `addSd_early` | 8.69 ng/mL | Table 2, `theta9`, additive error for TFDS < 5 h |
-| `addSd_late` | 0.633 ng/mL | Table 2, `theta7`, additive error for TFDS >= 5 h |
-| `propSd_late` | 0.449 | Table 2, `theta8`, proportional error 44.9% |
+| `addSd_Cc_early` | 8.69 ng/mL | Table 2, `theta9`, additive error for TFDS < 5 h |
+| `addSd_Cc_late` | 0.633 ng/mL | Table 2, `theta7`, additive error for TFDS >= 5 h |
+| `propSd_Cc_late` | 0.449 | Table 2, `theta8`, proportional error 44.9% |
 | Two-compartment model, zero-order input into depot then first-order absorption | n/a | Figure 1 (equations and diagram); Results, Base model development |
 | Covariate form on CL/F | n/a | Eq. 5 |
 | IOV occasions (< 7 days and >= 7 days) | n/a | Results, Base model development |

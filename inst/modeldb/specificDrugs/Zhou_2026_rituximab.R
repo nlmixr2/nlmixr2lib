@@ -13,7 +13,7 @@ Zhou_2026_rituximab <- function() {
   covariateData <- list(
     ALB_GLOB_RATIO = list(
       description = "Serum albumin-to-globulin ratio (A/G ratio)",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

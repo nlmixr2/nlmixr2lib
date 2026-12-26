@@ -124,7 +124,7 @@ THETA index.
 trace <- tibble::tribble(
   ~Model, ~Quantity, ~Source,
   "Ervogastat PK", "Structure: 2-compartment, parallel first-order (amount-capped) and lagged zero-order absorption", "Results; Supplement Equation S1; Code S1 $PK (ADVAN4, RATE = -1)",
-  "Ervogastat PK", "ka, k0 (r1), Ak1 (amt_fo), LAG2, CL/F, Vc/F, Q/F, Vp/F", "Code S1 THETA(1)-THETA(8); Table S3",
+  "Ervogastat PK", "ka, k0 (r_central), Ak1 (amt_fo), LAG2, CL/F, Vc/F, Q/F, Vp/F", "Code S1 THETA(1)-THETA(8); Table S3",
   "Ervogastat PK", "Allometric exponents 0.75 and 1 (fixed), reference 70 kg", "Code S1 THETA(12), THETA(13); Table S3",
   "Ervogastat PK", "Effective-daily-dose power on CL/F (-0.156, reference 300 mg)", "Code S1 THETA(14), EFFDOST; Table S3",
   "Ervogastat PK", "Suspension effects on Ak1 (+2.34) and Frel (-0.0655)", "Code S1 THETA(15), THETA(16); Table S3",
@@ -170,7 +170,7 @@ truncated to the observed range).
 
 Each ervogastat administration is two dose records with the same amount: one
 into `depot` (first-order part) and one into `central` with `rate = -1`, so the
-zero-order rate is the modelled `r1` and the split between the two parts comes
+zero-order rate is the modelled `r_central` and the split between the two parts comes
 from `f(depot)` and `f(central)`. This reproduces the NONMEM data layout of
 Code S1.
 

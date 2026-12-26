@@ -148,7 +148,7 @@ DAgate_2024_aciclovir <- function() {
     # Table 2 prints the final-model equation with this term collapsed to
     # (PMA / (theta3 + PMA)), i.e. HILL = 1; the paper reports no estimate,
     # standard error or bootstrap interval for HILL anywhere.
-    pma_tm50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (weeks)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
+    pma_tm50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (week)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
     pma_hill <- fixed(1);  label("Hill coefficient of the post-menstrual-age maturation function (unitless)")  # D'Agate 2024 Table 2 final-model CL equation is printed as (PMA/(theta3 + PMA)), i.e. the Methods Eq. 3 sigmoid with HILL = 1; no HILL estimate is reported
 
     # Creatinine clearance enters total clearance additively at UNIT slope:
@@ -157,7 +157,7 @@ DAgate_2024_aciclovir <- function() {
     # coefficient is therefore purely the mL/min -> L/h unit conversion
     # (60 min/h / 1000 mL/L = 0.06) applied to the CRCL column, not an
     # estimated covariate effect.
-    e_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h per mL/min)")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
+    e_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h/(mL/min))")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
 
     # Systemic infection on V. Table 2 prints 'V (L) = theta2*(WT/1.37)*DIS*theta4',
     # which taken literally would set V to zero for a non-infected subject.

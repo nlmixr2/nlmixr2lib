@@ -290,7 +290,7 @@ Cao_2026_lecanemab <- function() {
         "system').",
         sep = " "
       ),
-      units = "ug/mL (micrograms per millilitre; DELECAF and DELECAP carry the reciprocal units mL/ug per Supplementary Table S13)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -309,7 +309,8 @@ Cao_2026_lecanemab <- function() {
         "same column drives donanemab, aducanumab and gantenerumab in the",
         "paper's cross-antibody simulations via drug-specific exposure",
         "multipliers, which the paper does not tabulate.",
-        sep = " "
+        sep = " ",
+        "Units: micrograms per millilitre; DELECAF and DELECAP carry the reciprocal units mL/ug per Supplementary Table S13."
       ),
       source_name = "CSSAV01 / CSSAV02 (per-window steady-state average concentration in the paper's Methods pseudocode)"
     )
@@ -420,25 +421,25 @@ Cao_2026_lecanemab <- function() {
     # Monolix estimated these on the log scale with log-normal IIV, so the
     # log transform below reproduces the published distribution exactly.
     # =====================================================================
-    lA0       <- fixed(log(1700))   ; label("Initial CSF A-beta 42 monomer concentration A0 (log-pg/mL)")                  # Table S3 A0 = 1700 (Fixed); Note 2: matches CSF Ab(1-42) 1678 +/- 436 pg/mL in healthy controls (Andreasen 1999)
-    lpNA      <- log(0.054)         ; label("A-beta monomer production rate per neuron pNA (log-pg/neuron/year)")          # Table S3 pNA = 0.054 (RSE 0.482%)
-    lkAggAO   <- log(20.11)         ; label("A-beta monomer -> oligomer aggregation rate kAggAO (log-1/year)")             # Table S3 kAggAO = 20.11 (RSE 1.00%)
-    lkDeAggOA <- log(693.62)        ; label("A-beta oligomer -> monomer deaggregation rate kDeAggOA (log-1/year)")         # Table S3 kDeAggOA = 693.62 (RSE 0.124%)
-    lkAggOF   <- fixed(log(283.98)) ; label("A-beta oligomer -> protofibril aggregation rate kAggOF (log-1/year)")         # Table S3 kAggOF = 283.98 (Fixed); Note 2 fixes it at 284/year from Michaels 2020 (9E-6 /s)
-    lkDeAggFO <- fixed(log(10))     ; label("A-beta protofibril -> oligomer deaggregation rate kDeAggFO (log-1/year)")     # Table S3 kDeAggFO = 10 (Fixed); Table S2 "Assumed"
-    lkAggFP   <- log(0.34)          ; label("A-beta protofibril -> plaque aggregation rate kAggFP (log-1/year)")           # Table S3 kAggFP = 0.34 (RSE 4.50%)
-    lkDeAggPF <- fixed(log(0.025))  ; label("A-beta plaque -> protofibril deaggregation rate kDeAggPF (log-1/year)")       # Table S3 kDeAggPF = 0.025 (Fixed fixed-effect, but IIV estimated); Table S2 "Assumed"
-    lsA       <- log(1.4e-5)        ; label("Cooperative effect of F and P on monomer aggregation sA (log-mL/pg)")         # Table S3 sA = 1.4E-05 (RSE 0.0501%)
-    lsO       <- log(3.4e-4)        ; label("Cooperative effect of F and P on oligomer aggregation sO (log-mL/pg)")        # Table S3 sO = 3.4E-04 (RSE 0.0262%)
-    lsF       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (log-mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
-    lsP       <- log(5.6e-8)        ; label("Scaling factor of plaque to amyloid PET SUVR sP (log-SUVR*mL/pg)")            # Table S3 sP = 5.6E-08 (RSE 0.0636%)
-    lcA       <- fixed(log(1500))   ; label("A-beta monomer clearance rate cA (log-1/year)")                               # Table S3 cA = 1500 (Fixed); Note 2: 3-h monomer half-life implies cA + kAggAO ~ 2024/year (May 2015, Ovod 2017)
-    lcO       <- fixed(log(0.5))    ; label("A-beta oligomer clearance rate cO (log-1/year)")                              # Table S3 cO = 0.5 (Fixed); Note 2 derives a near-zero value from Michaels 2020 and fixes it at 0.5
-    lcF       <- log(0.12)          ; label("A-beta protofibril clearance rate cF (log-1/year)")                           # Table S3 cF = 0.12 (RSE 0.0941%)
-    lcP       <- log(0.26)          ; label("A-beta plaque clearance rate cP (log-1/year)")                                # Table S3 cP = 0.26 (RSE 0.0316%)
-    lsC2PAb   <- log(9.9e-6)        ; label("Scaling from CSF A-beta 42 to plasma A-beta 42/40 ratio sC2PAb (log-mL/pg)")  # Table S3 sC2PAb = 9.9E-06 (RSE 2.10%)
-    lPABFLOOR <- log(0.091)         ; label("Plasma A-beta 42/40 ratio floor PABFLOOR (log-ratio)")                        # Table S3 PABFLOOR = 0.091 (RSE 1.74%)
-    lABSUVR0  <- log(1.06)          ; label("Amyloid PET SUVR floor ABSUVR0 (log-SUVR)")                                   # Table S3 ABSUVR0 = 1.06 (RSE 0.260%); Note 2 quotes 1.05, corresponding to 1.5 Centiloid
+    lA0       <- fixed(log(1700))   ; label("Initial CSF A-beta 42 monomer concentration A0; log-pg/mL (pg/mL)")                  # Table S3 A0 = 1700 (Fixed); Note 2: matches CSF Ab(1-42) 1678 +/- 436 pg/mL in healthy controls (Andreasen 1999)
+    lpNA      <- log(0.054)         ; label("A-beta monomer production rate per neuron pNA (pg/cell/year)")          # Table S3 pNA = 0.054 (RSE 0.482%)
+    lkAggAO   <- log(20.11)         ; label("A-beta monomer -> oligomer aggregation rate kAggAO (1/year)")             # Table S3 kAggAO = 20.11 (RSE 1.00%)
+    lkDeAggOA <- log(693.62)        ; label("A-beta oligomer -> monomer deaggregation rate kDeAggOA (1/year)")         # Table S3 kDeAggOA = 693.62 (RSE 0.124%)
+    lkAggOF   <- fixed(log(283.98)) ; label("A-beta oligomer -> protofibril aggregation rate kAggOF (1/year)")         # Table S3 kAggOF = 283.98 (Fixed); Note 2 fixes it at 284/year from Michaels 2020 (9E-6 /s)
+    lkDeAggFO <- fixed(log(10))     ; label("A-beta protofibril -> oligomer deaggregation rate kDeAggFO (1/year)")     # Table S3 kDeAggFO = 10 (Fixed); Table S2 "Assumed"
+    lkAggFP   <- log(0.34)          ; label("A-beta protofibril -> plaque aggregation rate kAggFP (1/year)")           # Table S3 kAggFP = 0.34 (RSE 4.50%)
+    lkDeAggPF <- fixed(log(0.025))  ; label("A-beta plaque -> protofibril deaggregation rate kDeAggPF (1/year)")       # Table S3 kDeAggPF = 0.025 (Fixed fixed-effect, but IIV estimated); Table S2 "Assumed"
+    lsA       <- log(1.4e-5)        ; label("Cooperative effect of F and P on monomer aggregation sA (mL/pg)")         # Table S3 sA = 1.4E-05 (RSE 0.0501%)
+    lsO       <- log(3.4e-4)        ; label("Cooperative effect of F and P on oligomer aggregation sO (mL/pg)")        # Table S3 sO = 3.4E-04 (RSE 0.0262%)
+    lsF       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
+    lsP       <- log(5.6e-8)        ; label("Scaling factor of plaque to amyloid PET SUVR sP (mL/pg)")            # Table S3 sP = 5.6E-08 (RSE 0.0636%)
+    lcA       <- fixed(log(1500))   ; label("A-beta monomer clearance rate cA (1/year)")                               # Table S3 cA = 1500 (Fixed); Note 2: 3-h monomer half-life implies cA + kAggAO ~ 2024/year (May 2015, Ovod 2017)
+    lcO       <- fixed(log(0.5))    ; label("A-beta oligomer clearance rate cO (1/year)")                              # Table S3 cO = 0.5 (Fixed); Note 2 derives a near-zero value from Michaels 2020 and fixes it at 0.5
+    lcF       <- log(0.12)          ; label("A-beta protofibril clearance rate cF (1/year)")                           # Table S3 cF = 0.12 (RSE 0.0941%)
+    lcP       <- log(0.26)          ; label("A-beta plaque clearance rate cP (1/year)")                                # Table S3 cP = 0.26 (RSE 0.0316%)
+    lsC2PAb   <- log(9.9e-6)        ; label("Scaling from CSF A-beta 42 to plasma A-beta 42/40 ratio sC2PAb (mL/pg)")  # Table S3 sC2PAb = 9.9E-06 (RSE 2.10%)
+    lPABFLOOR <- log(0.091)         ; label("Plasma A-beta 42/40 ratio floor PABFLOOR; log-ratio (unitless)")                        # Table S3 PABFLOOR = 0.091 (RSE 1.74%)
+    lABSUVR0  <- log(1.06)          ; label("Amyloid PET SUVR floor ABSUVR0; log-SUVR (unitless)")                                   # Table S3 ABSUVR0 = 1.06 (RSE 0.260%); Note 2 quotes 1.05, corresponding to 1.5 Centiloid
 
     # =====================================================================
     # TAU PATHOLOGY PATHWAY MODULE
@@ -450,39 +451,39 @@ Cao_2026_lecanemab <- function() {
     # beta -> betaTS (renamed to avoid colliding with the "beta_" prefix
     # Monolix uses for covariate coefficients).
     # =====================================================================
-    ltN         <- fixed(log(1e-5))    ; label("Spontaneous transition rate N -> I0, tN (log-1/year)")                          # Table S6 tN = 1.0E-05 (Fixed); Table S5 "Calibrated"
-    lbetaTS     <- fixed(log(10))      ; label("Tau-seed transmission rate beta (log-mL/pg/year)")                              # Table S6 beta = 10 (Fixed); Table S5 "Calibrated"
-    lsN1        <- fixed(log(5e-5))    ; label("Acceleration by F and P of spontaneous tau generation sN1 (log-mL/pg)")         # Table S6 sN1 = 5.0E-05 (Fixed); Table S5 "Calibrated"
-    lsN2        <- fixed(log(2e-7))    ; label("Acceleration by F and P of tau-seed transmission sN2 (log-mL/pg)")              # Table S6 sN2 = 2.0E-07 (Fixed); Table S5 "Calibrated"
-    lrI0        <- fixed(log(82.95))   ; label("Recovery rate I0 -> N, rI0 (log-1/year)")                                       # Table S6 rI0 = 82.95 (Calibrated)
-    lrI1        <- fixed(log(0.23))    ; label("Recovery rate I1 -> I0, rI1 (log-1/year)")                                      # Table S6 rI1 = 0.23 (Calibrated)
-    lrI2        <- fixed(log(0.00037)) ; label("Recovery rate I2 -> I1, rI2 (log-1/year)")                                      # Table S6 rI2 = 0.00037 (Calibrated); Note 3 quotes rI2 = 0.00037/year
-    ltI01       <- log(0.0051)         ; label("Transition rate I0 -> I1, tI01 (log-1/year)")                                   # Table S6 tI01 = 0.0051 (RSE 0.531%)
-    ltI12       <- log(0.01)           ; label("Transition rate I1 -> I2, tI12 (log-1/year)")                                   # Table S6 tI12 = 0.01 (RSE 0.0614%); Note 3 quotes tI12 = 0.01/year
-    leFT01      <- fixed(log(1.0e-7))  ; label("Effect of F and P on the I0 -> I1 transition, eta01 (log-mL/pg)")               # Table S6 eta01 = 1.00E-07 (Calibrated)
-    leFT12      <- fixed(log(1.2e-8))  ; label("Effect of F and P on the I1 -> I2 transition, eta12 (log-mL/pg)")               # Table S6 eta12 = 1.2E-08 (Calibrated)
-    leFT2d      <- fixed(log(8.8e-10)) ; label("Effect of F and P on the I2 -> DN transition, eta2d (log-mL/pg)")               # Table S6 eta2d = 8.8E-10 (Calibrated)
-    lrho01      <- fixed(log(7.3e-6))  ; label("Effect of tau seeds on the I0 -> I1 transition, rho01 (log-mL/pg)")             # Table S6 rho01 = 7.3E-06 (Calibrated); Note 3 gives 7.26E-06 and rho01*TS = 58% at a baseline TS of 8E+04 pg/mL
-    lrho12      <- fixed(log(1e-14))   ; label("Effect of tau seeds on the I1 -> I2 transition, rho12 (log-mL/pg)")             # Note 3: "the estimated tau seeding effect on transition rates from I1->I2 and I2->neurodegeneration stage is negligible; therefore, they were fixed to rho12 = rho2d = 1E-14"
-    lrho2d      <- fixed(log(1e-14))   ; label("Effect of tau seeds on the I2 -> DN transition, rho2d (log-mL/pg)")             # Note 3, same sentence as rho12
-    ldI2        <- fixed(log(0.012))   ; label("Neurodegeneration rate I2 -> DN, dI2 (log-1/year)")                             # Table S6 dI2 = 0.012 (Calibrated); Note 3: corresponds to a 5.8-year I2 half-life
-    lpSI0       <- log(2.0e-6)         ; label("Tau-seed production rate from I0 neurons pSI0 (log-pg/neuron/year)")            # Table S6 pSI0 = 2.0E-06 (RSE 0.279%); Note 3 quotes 2.04E-06
-    lpSI1       <- log(8.2e-5)         ; label("Tau-seed production rate from I1 neurons pSI1 (log-pg/neuron/year)")            # Table S6 pSI1 = 8.2E-05 (RSE 0.111%)
-    lpSI2       <- fixed(log(1.65))    ; label("Tau-seed production rate from I2 neurons pSI2 (log-pg/neuron/year)")            # Table S6 pSI2 = 1.65 (Calibrated); Note 3 quotes pSI2 = 1.65 pg/neuron/year
-    lpPI0       <- log(1.8e-6)         ; label("p-tau181 production rate from I0 neurons pPI0 (log-pg/neuron/year)")            # Table S6 pPI0 = 1.8E-06 (RSE 4.87%)
-    lpPI1       <- log(4.9e-5)         ; label("p-tau181 production rate from I1 neurons pPI1 (log-pg/neuron/year)")            # Table S6 pPI1 = 4.9E-05 (RSE 4.11%)
-    lpPI2       <- fixed(log(4.0e-5))  ; label("p-tau181 production rate from I2 neurons pPI2 (log-pg/neuron/year)")            # Table S6 pPI2 = 4.0E-05 (Calibrated)
-    lpPN        <- fixed(log(1.0e-6))  ; label("p-tau181 production rate from healthy neurons pPN (log-pg/neuron/year)")        # Table S6 pPN = 1.0E-06 (Calibrated)
-    lcTS        <- fixed(log(8.6))     ; label("Tau-seed clearance rate cTS (log-1/year)")                                      # Table S6 cTS = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"
-    lcTP        <- fixed(log(8.6))     ; label("CSF p-tau181 clearance rate cTP (log-1/year)")                                  # Table S6 cTP = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"; Note 3 quotes a 30.7-day tau half-life
-    lsTauS      <- log(8.8e-8)         ; label("Acceleration by F and P of tau-seed production sTauS (log-mL/pg)")              # Table S6 sTauS = 8.8E-08 (RSE 0.0821%)
-    lsTauP      <- log(8.2e-8)         ; label("Acceleration by F and P of p-tau181 production sTauP (log-mL/pg)")              # Table S6 sTauP = 8.2E-08 (RSE 0.410%)
-    lsC2PPtau   <- log(0.078)          ; label("Scaling from CSF to plasma p-tau181 sC2PPtau (log-dimensionless)")              # Table S6 sC2PPtau = 0.078 (RSE 3.88%)
-    lPPTAUFLOOR <- log(0.32)           ; label("Plasma p-tau181 floor PPTAUFLOOR (log-pg/mL)")                                  # Table S6 PPTAUFLOOR = 0.32 (RSE 3.25%)
-    lTAUSUVR0   <- log(0.69)           ; label("Medial-temporal tau PET SUVR floor TAUSUVR0 (log-SUVR)")                        # Table S6 TAUSUVR0 = 0.69 (RSE 0.232%)
-    lsI2TAUPET  <- log(6.0e-7)         ; label("Scaling from I1 and I2 neurons to tau PET SUVR sI2TAUPET (log-SUVR*mL/neuron)") # Table S6 sI2TAUPET = 6.0E-07 (RSE 1.96%)
-    lfI1T       <- fixed(log(0.47))    ; label("Relative contribution of I1 neurons to tau PET SUVR fI1T (log-dimensionless)")  # Table S6 fI1T = 0.47 (Calibrated)
-    lShapeTau   <- fixed(log(1.5))     ; label("Shape (power) parameter for tau PET SUVR, ShapeTau (log-dimensionless)")        # Table S6 ShapeTau = 1.5 (Calibrated)
+    ltN         <- fixed(log(1e-5))    ; label("Spontaneous transition rate N -> I0, tN (1/year)")                          # Table S6 tN = 1.0E-05 (Fixed); Table S5 "Calibrated"
+    lbetaTS     <- fixed(log(10))      ; label("Tau-seed transmission rate beta (mL/pg/year)")                              # Table S6 beta = 10 (Fixed); Table S5 "Calibrated"
+    lsN1        <- fixed(log(5e-5))    ; label("Acceleration by F and P of spontaneous tau generation sN1 (mL/pg)")         # Table S6 sN1 = 5.0E-05 (Fixed); Table S5 "Calibrated"
+    lsN2        <- fixed(log(2e-7))    ; label("Acceleration by F and P of tau-seed transmission sN2 (mL/pg)")              # Table S6 sN2 = 2.0E-07 (Fixed); Table S5 "Calibrated"
+    lrI0        <- fixed(log(82.95))   ; label("Recovery rate I0 -> N, rI0 (1/year)")                                       # Table S6 rI0 = 82.95 (Calibrated)
+    lrI1        <- fixed(log(0.23))    ; label("Recovery rate I1 -> I0, rI1 (1/year)")                                      # Table S6 rI1 = 0.23 (Calibrated)
+    lrI2        <- fixed(log(0.00037)) ; label("Recovery rate I2 -> I1, rI2 (1/year)")                                      # Table S6 rI2 = 0.00037 (Calibrated); Note 3 quotes rI2 = 0.00037/year
+    ltI01       <- log(0.0051)         ; label("Transition rate I0 -> I1, tI01 (1/year)")                                   # Table S6 tI01 = 0.0051 (RSE 0.531%)
+    ltI12       <- log(0.01)           ; label("Transition rate I1 -> I2, tI12 (1/year)")                                   # Table S6 tI12 = 0.01 (RSE 0.0614%); Note 3 quotes tI12 = 0.01/year
+    leFT01      <- fixed(log(1.0e-7))  ; label("Effect of F and P on the I0 -> I1 transition, eta01 (mL/pg)")               # Table S6 eta01 = 1.00E-07 (Calibrated)
+    leFT12      <- fixed(log(1.2e-8))  ; label("Effect of F and P on the I1 -> I2 transition, eta12 (mL/pg)")               # Table S6 eta12 = 1.2E-08 (Calibrated)
+    leFT2d      <- fixed(log(8.8e-10)) ; label("Effect of F and P on the I2 -> DN transition, eta2d (mL/pg)")               # Table S6 eta2d = 8.8E-10 (Calibrated)
+    lrho01      <- fixed(log(7.3e-6))  ; label("Effect of tau seeds on the I0 -> I1 transition, rho01 (mL/pg)")             # Table S6 rho01 = 7.3E-06 (Calibrated); Note 3 gives 7.26E-06 and rho01*TS = 58% at a baseline TS of 8E+04 pg/mL
+    lrho12      <- fixed(log(1e-14))   ; label("Effect of tau seeds on the I1 -> I2 transition, rho12 (mL/pg)")             # Note 3: "the estimated tau seeding effect on transition rates from I1->I2 and I2->neurodegeneration stage is negligible; therefore, they were fixed to rho12 = rho2d = 1E-14"
+    lrho2d      <- fixed(log(1e-14))   ; label("Effect of tau seeds on the I2 -> DN transition, rho2d (mL/pg)")             # Note 3, same sentence as rho12
+    ldI2        <- fixed(log(0.012))   ; label("Neurodegeneration rate I2 -> DN, dI2 (1/year)")                             # Table S6 dI2 = 0.012 (Calibrated); Note 3: corresponds to a 5.8-year I2 half-life
+    lpSI0       <- log(2.0e-6)         ; label("Tau-seed production rate from I0 neurons pSI0 (pg/cell/year)")            # Table S6 pSI0 = 2.0E-06 (RSE 0.279%); Note 3 quotes 2.04E-06
+    lpSI1       <- log(8.2e-5)         ; label("Tau-seed production rate from I1 neurons pSI1 (pg/cell/year)")            # Table S6 pSI1 = 8.2E-05 (RSE 0.111%)
+    lpSI2       <- fixed(log(1.65))    ; label("Tau-seed production rate from I2 neurons pSI2 (pg/cell/year)")            # Table S6 pSI2 = 1.65 (Calibrated); Note 3 quotes pSI2 = 1.65 pg/neuron/year
+    lpPI0       <- log(1.8e-6)         ; label("p-tau181 production rate from I0 neurons pPI0 (pg/cell/year)")            # Table S6 pPI0 = 1.8E-06 (RSE 4.87%)
+    lpPI1       <- log(4.9e-5)         ; label("p-tau181 production rate from I1 neurons pPI1 (pg/cell/year)")            # Table S6 pPI1 = 4.9E-05 (RSE 4.11%)
+    lpPI2       <- fixed(log(4.0e-5))  ; label("p-tau181 production rate from I2 neurons pPI2 (pg/cell/year)")            # Table S6 pPI2 = 4.0E-05 (Calibrated)
+    lpPN        <- fixed(log(1.0e-6))  ; label("p-tau181 production rate from healthy neurons pPN (pg/cell/year)")        # Table S6 pPN = 1.0E-06 (Calibrated)
+    lcTS        <- fixed(log(8.6))     ; label("Tau-seed clearance rate cTS (1/year)")                                      # Table S6 cTS = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"
+    lcTP        <- fixed(log(8.6))     ; label("CSF p-tau181 clearance rate cTP (1/year)")                                  # Table S6 cTP = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"; Note 3 quotes a 30.7-day tau half-life
+    lsTauS      <- log(8.8e-8)         ; label("Acceleration by F and P of tau-seed production sTauS (mL/pg)")              # Table S6 sTauS = 8.8E-08 (RSE 0.0821%)
+    lsTauP      <- log(8.2e-8)         ; label("Acceleration by F and P of p-tau181 production sTauP (mL/pg)")              # Table S6 sTauP = 8.2E-08 (RSE 0.410%)
+    lsC2PPtau   <- log(0.078)          ; label("Scaling from CSF to plasma p-tau181 sC2PPtau (unitless)")              # Table S6 sC2PPtau = 0.078 (RSE 3.88%)
+    lPPTAUFLOOR <- log(0.32)           ; label("Plasma p-tau181 floor PPTAUFLOOR; log-pg/mL (pg/mL)")                                  # Table S6 PPTAUFLOOR = 0.32 (RSE 3.25%)
+    lTAUSUVR0   <- log(0.69)           ; label("Medial-temporal tau PET SUVR floor TAUSUVR0; log-SUVR (unitless)")                        # Table S6 TAUSUVR0 = 0.69 (RSE 0.232%)
+    lsI2TAUPET  <- log(6.0e-7)         ; label("Scaling from I1 and I2 neurons to tau PET SUVR sI2TAUPET (mL/cell)") # Table S6 sI2TAUPET = 6.0E-07 (RSE 1.96%)
+    lfI1T       <- fixed(log(0.47))    ; label("Relative contribution of I1 neurons to tau PET SUVR fI1T (unitless)")  # Table S6 fI1T = 0.47 (Calibrated)
+    lShapeTau   <- fixed(log(1.5))     ; label("Shape (power) parameter for tau PET SUVR, ShapeTau; log-dimensionless (unitless)")        # Table S6 ShapeTau = 1.5 (Calibrated)
 
     # =====================================================================
     # COGNITIVE FUNCTION MODULE
@@ -491,21 +492,21 @@ Cao_2026_lecanemab <- function() {
     # (fixed parameters) and Supplementary Note 4. N0 comes from
     # Supplementary Note 2.
     # =====================================================================
-    lN0        <- fixed(log(6.14e7)) ; label("Initial healthy-neuron density N0 (log-neurons/mL)")                        # Note 2: 86 billion neurons / 1400 mL brain volume (Herculano-Houzel 2009) = 6.14E+07 neurons/mL
-    lCDR0      <- log(0.69)          ; label("CDR-SB floor effect CDR0 (log-CDR-SB points)")                              # Table S9 CDR0 = 0.69 (RSE 2.12%)
-    lalphaCdr  <- log(3.58)          ; label("Scaling from pathological neurons to CDR-SB, alpha_cdr (log-points*mL/neuron)")   # Table S9 alpha_cdr = 3.58 (RSE 1.97%)
-    lehcCdr    <- log(2.4e-8)        ; label("Direct effect of A-beta plaque on CDR-SB, ehc_cdr (log-mL/pg)")             # Table S9 ehc_cdr = 2.4E-08 (RSE 1.47%)
-    lshapeCdr  <- log(2.92)          ; label("CDR-SB shape (power) parameter shape_cdr (log-dimensionless)")              # Table S9 shape_cdr = 2.92 (RSE 3.77%)
-    ldcdnCdr   <- log(1075.4)        ; label("Contribution of degenerated neurons to CDR-SB, dcdn_cdr (log-mL/neuron)")   # Table S9 dcdn_cdr = 1075.4 (RSE 0.295%)
-    ldc2Cdr    <- fixed(log(20))     ; label("Contribution of I2 neurons to CDR-SB, dc2_cdr (log-mL/neuron)")             # Table S9 dc2_cdr = 20 (Fixed); Table S8 "Calibrated and fixed"
-    ldc1Cdr    <- fixed(log(2.5))    ; label("Contribution of I1 neurons to CDR-SB, dc1_cdr (log-mL/neuron)")             # Table S9 dc1_cdr = 2.5 (Fixed); Table S8 "Calibrated and fixed"
-    lADAS0     <- log(7.54)          ; label("ADAS-Cog floor effect ADAS0 (log-ADAS-Cog points)")                         # Table S9 ADAS0 = 7.54 (RSE 1.30%)
-    lalphaAdas <- log(16.9)          ; label("Scaling from pathological neurons to ADAS-Cog, alpha_adas (log-points*mL/neuron)") # Table S9 alpha_adas = 16.9 (RSE 2.78%)
-    lehcAdas   <- log(2.0e-8)        ; label("Direct effect of A-beta plaque on ADAS-Cog, ehc_adas (log-mL/pg)")          # Table S9 ehc_adas = 2.0E-08 (RSE 0.594%)
-    lshapeAdas <- log(6.23)          ; label("ADAS-Cog shape (power) parameter shape_adas (log-dimensionless)")           # Table S9 shape_adas = 6.23 (RSE 13.3%)
-    ldcdnAdas  <- log(1323.24)       ; label("Contribution of degenerated neurons to ADAS-Cog, dcdn_adas (log-mL/neuron)")# Table S9 dcdn_adas = 1323.24 (RSE 0.325%)
-    ldc2Adas   <- fixed(log(2.5))    ; label("Contribution of I2 neurons to ADAS-Cog, dc2_adas (log-mL/neuron)")          # Table S9 dc2_adas = 2.5 (Fixed); Table S8 "Calibrated and fixed"
-    ldc1Adas   <- fixed(log(1.6))    ; label("Contribution of I1 neurons to ADAS-Cog, dc1_adas (log-mL/neuron)")          # Table S9 dc1_adas = 1.6 (Fixed); Table S8 "Calibrated and fixed"
+    lN0        <- fixed(log(6.14e7)) ; label("Initial healthy-neuron density N0; log-neurons/mL (cells/mL)")                        # Note 2: 86 billion neurons / 1400 mL brain volume (Herculano-Houzel 2009) = 6.14E+07 neurons/mL
+    lCDR0      <- log(0.69)          ; label("CDR-SB floor effect CDR0; log-CDR-SB points (unitless)")                              # Table S9 CDR0 = 0.69 (RSE 2.12%)
+    lalphaCdr  <- log(3.58)          ; label("Scaling from pathological neurons to CDR-SB, alpha_cdr (mL/cell)")   # Table S9 alpha_cdr = 3.58 (RSE 1.97%)
+    lehcCdr    <- log(2.4e-8)        ; label("Direct effect of A-beta plaque on CDR-SB, ehc_cdr (mL/pg)")             # Table S9 ehc_cdr = 2.4E-08 (RSE 1.47%)
+    lshapeCdr  <- log(2.92)          ; label("CDR-SB shape (power) parameter shape_cdr (unitless)")              # Table S9 shape_cdr = 2.92 (RSE 3.77%)
+    ldcdnCdr   <- log(1075.4)        ; label("Contribution of degenerated neurons to CDR-SB, dcdn_cdr (mL/cell)")   # Table S9 dcdn_cdr = 1075.4 (RSE 0.295%)
+    ldc2Cdr    <- fixed(log(20))     ; label("Contribution of I2 neurons to CDR-SB, dc2_cdr (mL/cell)")             # Table S9 dc2_cdr = 20 (Fixed); Table S8 "Calibrated and fixed"
+    ldc1Cdr    <- fixed(log(2.5))    ; label("Contribution of I1 neurons to CDR-SB, dc1_cdr (mL/cell)")             # Table S9 dc1_cdr = 2.5 (Fixed); Table S8 "Calibrated and fixed"
+    lADAS0     <- log(7.54)          ; label("ADAS-Cog floor effect ADAS0; log-ADAS-Cog points (unitless)")                         # Table S9 ADAS0 = 7.54 (RSE 1.30%)
+    lalphaAdas <- log(16.9)          ; label("Scaling from pathological neurons to ADAS-Cog, alpha_adas (mL/cell)") # Table S9 alpha_adas = 16.9 (RSE 2.78%)
+    lehcAdas   <- log(2.0e-8)        ; label("Direct effect of A-beta plaque on ADAS-Cog, ehc_adas (mL/pg)")          # Table S9 ehc_adas = 2.0E-08 (RSE 0.594%)
+    lshapeAdas <- log(6.23)          ; label("ADAS-Cog shape (power) parameter shape_adas (unitless)")           # Table S9 shape_adas = 6.23 (RSE 13.3%)
+    ldcdnAdas  <- log(1323.24)       ; label("Contribution of degenerated neurons to ADAS-Cog, dcdn_adas (mL/cell)")# Table S9 dcdn_adas = 1323.24 (RSE 0.325%)
+    ldc2Adas   <- fixed(log(2.5))    ; label("Contribution of I2 neurons to ADAS-Cog, dc2_adas (mL/cell)")          # Table S9 dc2_adas = 2.5 (Fixed); Table S8 "Calibrated and fixed"
+    ldc1Adas   <- fixed(log(1.6))    ; label("Contribution of I1 neurons to ADAS-Cog, dc1_adas (mL/cell)")          # Table S9 dc1_adas = 1.6 (Fixed); Table S8 "Calibrated and fixed"
 
     # =====================================================================
     # INTER-MODULE CONTRIBUTION FACTORS (protofibril vs plaque potency)
@@ -514,19 +515,19 @@ Cao_2026_lecanemab <- function() {
     # fPPT = 0.39 is the paper's headline finding: for the same mass,
     # plaque exerts only about 39% of the protofibril effect on tau.
     # =====================================================================
-    lfPFA <- fixed(log(1))      ; label("Relative contribution of protofibril to amyloid aggregation fPFA (log-dimensionless)") # Table S12 fPFA = 1 (Fixed)
-    lfPFT <- fixed(log(1))      ; label("Relative contribution of protofibril to the tau pathway fPFT (log-dimensionless)")     # Table S12 fPFT = 1 (Fixed)
-    lfPPT <- log(0.39)          ; label("Relative contribution of plaque to the tau pathway fPPT (log-dimensionless)")          # Table S12 fPPT = 0.39 (RSE 0.193%)
-    lfPFP <- fixed(log(0.0001)) ; label("Relative contribution of protofibril to amyloid PET SUVR fPFP (log-dimensionless)")    # Table S12 fPFP = 0.0001 (Fixed)
-    lfPFC <- fixed(log(0.001))  ; label("Relative contribution of protofibril to the direct cognitive effect fPFC (log-dimensionless)") # Table S12 fPFC = 0.001 (Calibrated)
+    lfPFA <- fixed(log(1))      ; label("Relative contribution of protofibril to amyloid aggregation fPFA (unitless)") # Table S12 fPFA = 1 (Fixed)
+    lfPFT <- fixed(log(1))      ; label("Relative contribution of protofibril to the tau pathway fPFT (unitless)")     # Table S12 fPFT = 1 (Fixed)
+    lfPPT <- log(0.39)          ; label("Relative contribution of plaque to the tau pathway fPPT (unitless)")          # Table S12 fPPT = 0.39 (RSE 0.193%)
+    lfPFP <- fixed(log(0.0001)) ; label("Relative contribution of protofibril to amyloid PET SUVR fPFP (unitless)")    # Table S12 fPFP = 0.0001 (Fixed)
+    lfPFC <- fixed(log(0.001))  ; label("Relative contribution of protofibril to the direct cognitive effect fPFC (unitless)") # Table S12 fPFC = 0.001 (Calibrated)
 
     # =====================================================================
     # LECANEMAB DRUG EFFECT
     # Source: Supplementary Table S13 ("Parameters of Drug Effect Model").
     # Both act as additive clearance enhancement driven by CSS_LEC.
     # =====================================================================
-    lDELECAF <- log(0.068)  ; label("Lecanemab drug effect on protofibril clearance DELECAF (log-mL/ug)") # Table S13 DELECAF = 0.068 (RSE 10.1%)
-    lDELECAP <- log(0.0015) ; label("Lecanemab drug effect on plaque clearance DELECAP (log-mL/ug)")      # Table S13 DELECAP = 0.0015 (RSE 24.7%); this is the value at AGE = 0 -- see e_AGE_DELECAP
+    lDELECAF <- log(0.068)  ; label("Lecanemab drug effect on protofibril clearance DELECAF; log-mL/ug (mL/ug)") # Table S13 DELECAF = 0.068 (RSE 10.1%)
+    lDELECAP <- log(0.0015) ; label("Lecanemab drug effect on plaque clearance DELECAP; log-mL/ug (mL/ug)")      # Table S13 DELECAP = 0.0015 (RSE 24.7%); this is the value at AGE = 0 -- see e_AGE_DELECAP
 
     # =====================================================================
     # COVARIATE EFFECTS -- Supplementary Table S14 ("Final QSP Model
@@ -537,23 +538,23 @@ Cao_2026_lecanemab <- function() {
     # three back-calculations against Supplementary Table S15 that
     # establish this).
     # =====================================================================
-    e_APOE4HET_kAggAO   <- 0.15    ; label("Effect of APOE-e4 heterozygosity on kAggAO (log-scale)")            # Table S14 beta_kAggAO_APOEGEN_Hetero = 0.15 (RSE 5.22%)
-    e_APOE4HOM_kAggAO   <- 0.18    ; label("Effect of APOE-e4 homozygosity on kAggAO (log-scale)")              # Table S14 beta_kAggAO_APOEGEN_Homo = 0.18 (RSE 6.93%)
-    e_MCI_kAggAO        <- 0.12    ; label("Effect of baseline MCI diagnosis on kAggAO (log-scale)")            # Table S14 beta_kAggAO_DIAG_MCI = 0.12 (RSE 9.14%)
-    e_MILD_kAggAO       <- 0.032   ; label("Effect of baseline mild-AD-dementia diagnosis on kAggAO (log-scale)") # Table S14 beta_kAggAO_DIAG_Mild_AD = 0.032 (RSE 34.4%)
-    e_AGE_PABFLOOR      <- -0.0019 ; label("Effect of age on PABFLOOR (log-scale per year, uncentred)")         # Table S14 beta_PABFLOOR_AGE = -0.0019 (RSE 13.0%)
-    e_ASIAN_PABFLOOR    <- 0.038   ; label("Effect of Asian race on PABFLOOR (log-scale)")                      # Table S14 beta_PABFLOOR_RACE_Asian = 0.038 (RSE 13.4%)
-    e_APOE4CAR_alphaCdr <- -0.21   ; label("Effect of APOE-e4 carriage on alpha_cdr (log-scale)")               # Table S14 beta_alpha_tAPOECarrier = -0.21 (RSE 9.00%)
-    e_DEM_alphaCdr      <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_cdr (log-scale)") # Table S14 beta_alpha_bDIAG_AD = 0.39 (RSE 7.37%)
-    e_MILD_alphaCdr     <- 0.18    ; label("Effect of mild dementia due to AD on alpha_cdr (log-scale)")        # Table S14 beta_alpha_bDIAG_Mild_AD = 0.18 (RSE 10.8%)
-    e_APOE4CAR_alphaAdas<- -0.097  ; label("Effect of APOE-e4 carriage on alpha_adas (log-scale)")              # Table S14 beta_alpha_adas_tAPOECarrier = -0.097 (RSE 12.1%)
-    e_ASIAN_alphaAdas   <- 0.14    ; label("Effect of Asian race on alpha_adas (log-scale)")                    # Table S14 beta_alpha_adas_RACE_Asian = 0.14 (RSE 11.2%)
-    e_DEM_alphaAdas     <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_adas (log-scale)")# Table S14 beta_alpha_adas_bDIAG_AD = 0.39 (RSE 8.11%)
-    e_LMCI_alphaAdas    <- 0.13    ; label("Effect of baseline LMCI diagnosis on alpha_adas (log-scale)")       # Table S14 beta_alpha_adas_bDIAG_LMCI = 0.13 (RSE 22.4%)
-    e_MCI_alphaAdas     <- 0.14    ; label("Effect of baseline MCI diagnosis on alpha_adas (log-scale)")        # Table S14 beta_alpha_adas_bDIAG_MCI = 0.14 (RSE 20.0%)
-    e_MILD_alphaAdas    <- 0.16    ; label("Effect of mild dementia due to AD on alpha_adas (log-scale)")       # Table S14 beta_alpha_adas_bDIAG_Mild_AD = 0.16 (RSE 17.8%)
-    e_AGE_shapeAdas     <- -0.021  ; label("Effect of age on shape_adas (log-scale per year, uncentred)")       # Table S14 beta_shape_adas_AGE = -0.021 (RSE 8.66%)
-    e_AGE_DELECAP       <- 0.041   ; label("Effect of age on DELECAP (log-scale per year, uncentred)")          # Table S14 beta_DELECAP_AGE = 0.041 (RSE 8.14%)
+    e_APOE4HET_kAggAO   <- 0.15    ; label("Effect of APOE-e4 heterozygosity on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_APOEGEN_Hetero = 0.15 (RSE 5.22%)
+    e_APOE4HOM_kAggAO   <- 0.18    ; label("Effect of APOE-e4 homozygosity on kAggAO; log-scale (unitless)")              # Table S14 beta_kAggAO_APOEGEN_Homo = 0.18 (RSE 6.93%)
+    e_MCI_kAggAO        <- 0.12    ; label("Effect of baseline MCI diagnosis on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_DIAG_MCI = 0.12 (RSE 9.14%)
+    e_MILD_kAggAO       <- 0.032   ; label("Effect of baseline mild-AD-dementia diagnosis on kAggAO; log-scale (unitless)") # Table S14 beta_kAggAO_DIAG_Mild_AD = 0.032 (RSE 34.4%)
+    e_AGE_PABFLOOR      <- -0.0019 ; label("Effect of age on PABFLOOR; uncentred; log-scale per year, uncentred (1/year)")         # Table S14 beta_PABFLOOR_AGE = -0.0019 (RSE 13.0%)
+    e_ASIAN_PABFLOOR    <- 0.038   ; label("Effect of Asian race on PABFLOOR; log-scale (unitless)")                      # Table S14 beta_PABFLOOR_RACE_Asian = 0.038 (RSE 13.4%)
+    e_APOE4CAR_alphaCdr <- -0.21   ; label("Effect of APOE-e4 carriage on alpha_cdr; log-scale (unitless)")               # Table S14 beta_alpha_tAPOECarrier = -0.21 (RSE 9.00%)
+    e_DEM_alphaCdr      <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_cdr; log-scale (unitless)") # Table S14 beta_alpha_bDIAG_AD = 0.39 (RSE 7.37%)
+    e_MILD_alphaCdr     <- 0.18    ; label("Effect of mild dementia due to AD on alpha_cdr; log-scale (unitless)")        # Table S14 beta_alpha_bDIAG_Mild_AD = 0.18 (RSE 10.8%)
+    e_APOE4CAR_alphaAdas<- -0.097  ; label("Effect of APOE-e4 carriage on alpha_adas; log-scale (unitless)")              # Table S14 beta_alpha_adas_tAPOECarrier = -0.097 (RSE 12.1%)
+    e_ASIAN_alphaAdas   <- 0.14    ; label("Effect of Asian race on alpha_adas; log-scale (unitless)")                    # Table S14 beta_alpha_adas_RACE_Asian = 0.14 (RSE 11.2%)
+    e_DEM_alphaAdas     <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_adas; log-scale (unitless)")# Table S14 beta_alpha_adas_bDIAG_AD = 0.39 (RSE 8.11%)
+    e_LMCI_alphaAdas    <- 0.13    ; label("Effect of baseline LMCI diagnosis on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_LMCI = 0.13 (RSE 22.4%)
+    e_MCI_alphaAdas     <- 0.14    ; label("Effect of baseline MCI diagnosis on alpha_adas; log-scale (unitless)")        # Table S14 beta_alpha_adas_bDIAG_MCI = 0.14 (RSE 20.0%)
+    e_MILD_alphaAdas    <- 0.16    ; label("Effect of mild dementia due to AD on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_Mild_AD = 0.16 (RSE 17.8%)
+    e_AGE_shapeAdas     <- -0.021  ; label("Effect of age on shape_adas; uncentred; log-scale per year, uncentred (1/year)")       # Table S14 beta_shape_adas_AGE = -0.021 (RSE 8.66%)
+    e_AGE_DELECAP       <- 0.041   ; label("Effect of age on DELECAP; uncentred; log-scale per year, uncentred (1/year)")          # Table S14 beta_DELECAP_AGE = 0.041 (RSE 8.14%)
 
     # =====================================================================
     # INTER-INDIVIDUAL VARIABILITY -- 32 parameters, matching the paper's
@@ -611,15 +612,15 @@ Cao_2026_lecanemab <- function() {
     # combined2 (sd = sqrt(a^2 + (b*f)^2)) form; nlmixr2's add() + prop()
     # is combined2. See the vignette Errata.
     # =====================================================================
-    propSd_PAB       <- 0.081 ; label("Proportional residual SD, plasma A-beta 42/40 ratio")  # Table S14 "Plasma Ab42/40 Ratio Proportional (bpabr)" = 0.081 (RSE 0.716%)
-    addSd_CENTILOID  <- 4.47  ; label("Additive residual SD, amyloid PET (Centiloid)")        # Table S14 "Amyloid Centiloid Additive (acent)" = 4.47 (RSE 2.69%)
-    propSd_CENTILOID <- 0.091 ; label("Proportional residual SD, amyloid PET (Centiloid)")    # Table S14 "Amyloid Centiloid Proportional (bcent)" = 0.091 (RSE 3.03%)
-    propSd_PPTAU     <- 0.19  ; label("Proportional residual SD, plasma p-tau181")           # Table S14 "Plasma pTau181 Proportional (bpptau)" = 0.19 (RSE 0.920%)
-    propSd_TAUSUVR   <- 0.064 ; label("Proportional residual SD, medial-temporal tau PET SUVR") # Table S14 "Tau PET Proportional (b10)" = 0.064 (RSE 3.11%)
-    addSd_CDRSB      <- 0.52  ; label("Additive residual SD, CDR-SB (points)")                # Table S14 "CDR-SB Additive (acdr)" = 0.52 (RSE 1.08%)
-    propSd_CDRSB     <- 0.16  ; label("Proportional residual SD, CDR-SB")                     # Table S14 "CDR-SB Proportional (bcdr)" = 0.16 (RSE 1.09%)
-    addSd_ADASCOG    <- 2.98  ; label("Additive residual SD, ADAS-Cog (points)")              # Table S14 "ADAS-Cog Additive (aadas)" = 2.98 (RSE 0.923%)
-    propSd_ADASCOG   <- 0.07  ; label("Proportional residual SD, ADAS-Cog")                   # Table S14 "ADAS-Cog Proportional (badas)" = 0.07 (RSE 2.46%)
+    propSd_PAB       <- 0.081 ; label("Proportional residual SD, plasma A-beta 42/40 ratio (fraction)")  # Table S14 "Plasma Ab42/40 Ratio Proportional (bpabr)" = 0.081 (RSE 0.716%)
+    addSd_CENTILOID  <- 4.47  ; label("Additive residual SD, amyloid PET; Centiloid (unitless)")        # Table S14 "Amyloid Centiloid Additive (acent)" = 4.47 (RSE 2.69%)
+    propSd_CENTILOID <- 0.091 ; label("Proportional residual SD, amyloid PET; Centiloid (fraction)")    # Table S14 "Amyloid Centiloid Proportional (bcent)" = 0.091 (RSE 3.03%)
+    propSd_PPTAU     <- 0.19  ; label("Proportional residual SD, plasma p-tau181 (fraction)")           # Table S14 "Plasma pTau181 Proportional (bpptau)" = 0.19 (RSE 0.920%)
+    propSd_TAUSUVR   <- 0.064 ; label("Proportional residual SD, medial-temporal tau PET SUVR (fraction)") # Table S14 "Tau PET Proportional (b10)" = 0.064 (RSE 3.11%)
+    addSd_CDRSB      <- 0.52  ; label("Additive residual SD, CDR-SB (unitless)")                # Table S14 "CDR-SB Additive (acdr)" = 0.52 (RSE 1.08%)
+    propSd_CDRSB     <- 0.16  ; label("Proportional residual SD, CDR-SB (fraction)")                     # Table S14 "CDR-SB Proportional (bcdr)" = 0.16 (RSE 1.09%)
+    addSd_ADASCOG    <- 2.98  ; label("Additive residual SD, ADAS-Cog (unitless)")              # Table S14 "ADAS-Cog Additive (aadas)" = 2.98 (RSE 0.923%)
+    propSd_ADASCOG   <- 0.07  ; label("Proportional residual SD, ADAS-Cog (fraction)")                   # Table S14 "ADAS-Cog Proportional (badas)" = 0.07 (RSE 2.46%)
   })
 
   model({

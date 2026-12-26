@@ -141,7 +141,7 @@ Yamaguchi_2026_s531011_human <- function() {
     etalvtumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Vtum
 
     # --- Residual error: none in the source (mean-data fit, simulation model) ---
-    propSd <- fixed(0); label("Proportional residual error on serum S-531011 (fraction; not reported in the source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error on serum S-531011; not reported in the source (fraction)") # not reported
   })
   model({
     # Data S1 parameters 21 (Avogadro constant) and 69 (ln2 = 0.693, used for

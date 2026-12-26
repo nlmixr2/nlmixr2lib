@@ -122,8 +122,8 @@ Mao_2012_vernakalant <- function() {
         "patient EM/UM subjects -- so the CYP2D6 effect on clearance is",
         "an INTERACTION with subject status, not a main effect. (3) It",
         "stratifies the proportional residual error: healthy volunteers",
-        "use propSd_hv = sqrt(0.056) = 0.237 and patients use",
-        "propSd_pt = sqrt(0.079) = 0.281 (Mao 2012 Table II, sigma^2",
+        "use propSd_Cc_hv = sqrt(0.056) = 0.237 and patients use",
+        "propSd_Cc_patient = sqrt(0.079) = 0.281 (Mao 2012 Table II, sigma^2",
         "Volunteer and sigma^2 Patient rows, reported as 24% and 28%).",
         "Cohort split: 8 healthy volunteers (1.3%) from the phase 1",
         "study and 597 AF/AFL patients (98.7%) from Scene 2 and ACT",
@@ -279,10 +279,10 @@ Mao_2012_vernakalant <- function() {
     # collected, age 60 y, serum creatinine 100 umol/L) reproduce Mao 2012
     # Table III exactly: exp(-1.050) = 0.350 L/h/kg, exp(-0.670) = 0.512
     # L/kg, exp(0.038) = 1.039 L/kg, exp(0.291) = 1.338 L/h/kg.
-    lcl <- -1.050; label("Clearance intercept, log(L/h/kg); patient, CYP2D6 not genotyped, age 60 y, serum creatinine 100 umol/L")  # Mao 2012 Table II theta1 (CL intercept) = -1.050 +/- 0.036; Table III CL = 0.35 L/h/kg
-    lvc <- -0.670; label("Central volume Vc, log(L/kg)")                                                                            # Mao 2012 Table II theta2 (Vc) = -0.670 +/- 0.044; Table III Vc = 0.51 L/kg
-    lvp <-  0.038; label("Peripheral volume Vp, log(L/kg)")                                                                         # Mao 2012 Table II theta3 (Vp) = 0.038 +/- 0.027; Table III Vp = 1.04 L/kg
-    lq  <-  0.291; label("Intercompartmental clearance Q intercept, log(L/h/kg); patient reference")                                # Mao 2012 Table II theta4 (Q intercept) = 0.291 +/- 0.098; Table III Q = 1.34 L/h/kg in patients
+    lcl <- -1.050; label("Clearance intercept; patient, CYP2D6 not genotyped, age 60 y, serum creatinine 100 umol/L (L/h/kg)")  # Mao 2012 Table II theta1 (CL intercept) = -1.050 +/- 0.036; Table III CL = 0.35 L/h/kg
+    lvc <- -0.670; label("Central volume Vc (L/kg)")                                                                            # Mao 2012 Table II theta2 (Vc) = -0.670 +/- 0.044; Table III Vc = 0.51 L/kg
+    lvp <-  0.038; label("Peripheral volume Vp (L/kg)")                                                                         # Mao 2012 Table II theta3 (Vp) = 0.038 +/- 0.027; Table III Vp = 1.04 L/kg
+    lq  <-  0.291; label("Intercompartmental clearance Q intercept; patient reference (L/h/kg)")                                # Mao 2012 Table II theta4 (Q intercept) = 0.291 +/- 0.098; Table III Q = 1.34 L/h/kg in patients
 
     # Covariate effects on clearance. The CYP2D6 extensive-metabolizer
     # effect is an INTERACTION with subject status: theta5 applies to
@@ -323,8 +323,8 @@ Mao_2012_vernakalant <- function() {
     # reports sigma^2 as a variance with the corresponding CV in the
     # "Variability, %" column (24% and 28%), so the proportional SD is
     # the square root: sqrt(0.056) = 0.237 and sqrt(0.079) = 0.281.
-    propSd_hv <- sqrt(0.056); label("Proportional residual SD for healthy volunteers (fraction)")  # Mao 2012 Table II sigma^2 Volunteer = 0.056 +/- 0.009 (24%)
-    propSd_pt <- sqrt(0.079); label("Proportional residual SD for patients (fraction)")            # Mao 2012 Table II sigma^2 Patient = 0.079 +/- 0.009 (28%)
+    propSd_Cc_hv <- sqrt(0.056); label("Proportional residual SD for healthy volunteers (fraction)")  # Mao 2012 Table II sigma^2 Volunteer = 0.056 +/- 0.009 (24%)
+    propSd_Cc_patient <- sqrt(0.079); label("Proportional residual SD for patients (fraction)")            # Mao 2012 Table II sigma^2 Patient = 0.079 +/- 0.009 (28%)
   })
 
   model({
@@ -377,7 +377,7 @@ Mao_2012_vernakalant <- function() {
     Cc <- 1000 * central / vc
 
     # 6. Subject-status-stratified proportional residual error.
-    propSdEff <- propSd_hv * DIS_HEALTHY + propSd_pt * (1 - DIS_HEALTHY)
+    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ prop(propSdEff)
   })
 }

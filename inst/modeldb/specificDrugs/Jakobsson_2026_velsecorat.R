@@ -87,9 +87,9 @@ Jakobsson_2026_velsecorat <- function() {
     # Dose-response terms (Table S4; forms from Section 2.3 Eqs. 'Constant' and 'Emax')
     e_active_logitd <- 0.212; label("Constant shift on logit(d) for any active velsecorat dose (unitless)") # Table S4 beta2 = 0.212
     emax_lvar <- -0.447; label("Emax of the dose effect on log(sigma^2) (unitless)") # Table S4 Emax,3 = -0.447
-    led50_lvar <- 5.039; label("Log ED50 of the dose effect on log(sigma^2) (log ug)") # Table S4 log(ED50,3) = 5.039
+    led50_lvar <- 5.039; label("Log ED50 of the dose effect on log(sigma^2) (ug)") # Table S4 log(ED50,3) = 5.039
     emax_logit2p_lh <- 0.705; label("Emax of the dose effect on logit(2 p10) (unitless)") # Table S4 Emax,5 = 0.705
-    led50_logit2p_lh <- 3.811; label("Log ED50 of the dose effect on logit(2 p10) (log ug)") # Table S4 log(ED50,5) = 3.811
+    led50_logit2p_lh <- 3.811; label("Log ED50 of the dose effect on logit(2 p10) (ug)") # Table S4 log(ED50,5) = 3.811
 
     # IIV: diagonal Omega, variances on the transformed scale (Table S4)
     etalpef_high ~ 0.129 # Table S4 omega1^2 = 0.129

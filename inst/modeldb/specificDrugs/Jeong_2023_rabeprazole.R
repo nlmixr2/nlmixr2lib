@@ -199,8 +199,8 @@ Jeong_2023_rabeprazole <- function() {
     # (Discussion: the PD model "does not reflect the separate covariates in
     # the drug efficacy variability between individuals").
     # ========================================================================
-    le0   <- log(2.50);  label("Baseline intragastric pH without rabeprazole E0 (pH units)")                    # Jeong 2023 Table 6: E0 = 2.50 (SE 0.29, RSE 11.60%, 95% CI 1.94-3.07)
-    lemax <- log(4.72);  label("Maximal rabeprazole-induced increase in intragastric pH Emax (pH units)")       # Jeong 2023 Table 6: Emax = 4.72 (SE 0.88, RSE 18.64%, 95% CI 2.98-6.46)
+    le0   <- log(2.50);  label("Baseline intragastric pH without rabeprazole E0 (unitless)")                    # Jeong 2023 Table 6: E0 = 2.50 (SE 0.29, RSE 11.60%, 95% CI 1.94-3.07)
+    lemax <- log(4.72);  label("Maximal rabeprazole-induced increase in intragastric pH Emax (unitless)")       # Jeong 2023 Table 6: Emax = 4.72 (SE 0.88, RSE 18.64%, 95% CI 2.98-6.46)
     lec50 <- log(51.58); label("Plasma rabeprazole concentration giving half of Emax, EC50 (ng/mL)")            # Jeong 2023 Table 6: EC50 = 51.58 (SE 5.20, RSE 10.08%, 95% CI 41.29-61.87)
     lhill <- log(5.04);  label("Sigmoidicity (Hill) exponent gamma of the pH response (unitless)")              # Jeong 2023 Table 6: gamma = 5.04 (SE 2.14, RSE 42.46%, 95% CI 0.81-9.27)
 
@@ -231,8 +231,8 @@ Jeong_2023_rabeprazole <- function() {
     # only E0, Emax, gamma and EC50), so it is carried as fixed(0). See the
     # vignette Assumptions and deviations section.
     # ========================================================================
-    expSd            <- 0.37;     label("Log-scale residual SD on rabeprazole Cc (log-additive error)")  # Jeong 2023 Table 5: epsilon = 0.37 (SE 0.10, CV 26.38%; bootstrap median 0.35, 95% CI 0.24-0.58)
-    addSd_gastric_ph <- fixed(0); label("Additive residual SD on intragastric pH (pH units)")            # Jeong 2023 Table 6 reports no residual-error term for the pharmacodynamic model
+    expSd            <- 0.37;     label("Log-scale residual SD on rabeprazole Cc; log-additive error (unitless)")  # Jeong 2023 Table 5: epsilon = 0.37 (SE 0.10, CV 26.38%; bootstrap median 0.35, 95% CI 0.24-0.58)
+    addSd_gastric_ph <- fixed(0); label("Additive residual SD on intragastric pH (unitless)")            # Jeong 2023 Table 6 reports no residual-error term for the pharmacodynamic model
   })
 
   model({
@@ -281,7 +281,10 @@ Jeong_2023_rabeprazole <- function() {
     # Jeong 2023 Table 6: E = E0 + (Emax * C^gamma) / (EC50^gamma + C^gamma),
     # with C the plasma rabeprazole concentration. With Cc = 0 this returns the
     # unstimulated baseline pH of E0 = 2.50.
-    gastric_ph <- e0 + emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    gastric_ph <- e0 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # ---- 7. Residual error -------------------------------------------------
     Cc         ~ lnorm(expSd)

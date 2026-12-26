@@ -102,10 +102,10 @@ Gibiansky_2014_obinutuzumab <- function() {
     # theta8 on V1); fixed allometric exponents on the peripheral parameters per Methods
     # ('allometric scaling with fixed power coefficients on clearances and volumes of 0.75
     # and 1, respectively').
-    e_wt_cl  <-  0.615;         label("Power exponent of (WT/75) on CL_T and CL_inf (shared; unitless)")    # Gibiansky 2014 Table 3 theta7 = 0.615
+    e_wt_cl  <-  0.615;         label("Power exponent of (WT/75) on CL_T and CL_inf; shared (unitless)")    # Gibiansky 2014 Table 3 theta7 = 0.615
     e_wt_vc  <-  0.383;         label("Power exponent of (WT/75) on V1 (unitless)")                          # Gibiansky 2014 Table 3 theta8 = 0.383
-    e_wt_q   <- fixed(0.75);    label("Power exponent of (WT/75) on Q (unitless; allometric)")        # Gibiansky 2014 Methods (allometric exponent 0.75 on clearances, fixed)
-    e_wt_vp  <- fixed(1.0);     label("Power exponent of (WT/75) on V2 (unitless; allometric)")       # Gibiansky 2014 Methods (allometric exponent 1.0 on volumes, fixed)
+    e_wt_q   <- fixed(0.75);    label("Power exponent of (WT/75) on Q; allometric (unitless)")        # Gibiansky 2014 Methods (allometric exponent 0.75 on clearances, fixed)
+    e_wt_vp  <- fixed(1.0);     label("Power exponent of (WT/75) on V2; allometric (unitless)")       # Gibiansky 2014 Methods (allometric exponent 1.0 on volumes, fixed)
 
     # ---- Sex effects (paper-reported values for SEX = 1 male; applied via (1 - SEXF)) ----
     e_sex_cl_exp_component <- log(1.49); label("log ratio of CL_T for males vs females, applied via 1 - SEXF (unitless)")     # Gibiansky 2014 Table 3 exp(theta9) = 1.49
@@ -142,8 +142,8 @@ Gibiansky_2014_obinutuzumab <- function() {
     # `add() + prop()` form and is therefore omitted. The model retains the typical-value
     # proportional and additive SDs from the paper. See the vignette's Assumptions and
     # deviations section for the rationale.
-    propSd <- 0.1783;     label("Proportional residual error (fraction; sqrt(sigma^2_prop = 0.0318))")      # Gibiansky 2014 Table 3 Sigma(1,1) = 0.0318
-    addSd  <- 0.1646;     label("Additive residual error (ug/mL; sqrt(sigma^2_add = 0.0271))")              # Gibiansky 2014 Table 3 Sigma(2,2) = 0.0271 (ug/mL)^2
+    propSd <- 0.1783;     label("Proportional residual error; sqrt(sigma^2_prop = 0.0318) (fraction)")      # Gibiansky 2014 Table 3 Sigma(1,1) = 0.0318
+    addSd  <- 0.1646;     label("Additive residual error; sqrt(sigma^2_add = 0.0271) (ug/mL)")              # Gibiansky 2014 Table 3 Sigma(2,2) = 0.0271 (ug/mL)^2
   })
 
   model({

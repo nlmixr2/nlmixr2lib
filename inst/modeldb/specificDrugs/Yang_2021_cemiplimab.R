@@ -88,7 +88,7 @@ Yang_2021_cemiplimab <- function() {
     # (Yang 2021 Base model section). Emax can be negative, so it is not log-
     # transformed in the model file; T50 is positive and is log-transformed.
     cl_time_max  <- -0.410;     label("Maximal log-fold change in CL EMAX_REF (unitless)")                         # Yang 2021 Table 3: Emax = -0.410
-    lcl_t50  <- log(28.9);  label("Time at which the change in CL is 50%% of EMAX, T50_REF (days)")            # Yang 2021 Table 3: T50  = 28.9 days
+    lcl_t50  <- log(28.9);  label("Time at which the change in CL is 50%% of EMAX, T50_REF (day)")            # Yang 2021 Table 3: T50  = 28.9 days
     cl_time_hill  <- 2.79;       label("Hill / sigmoidicity exponent of time on CL (unitless)")                     # Yang 2021 Table 3: HILL = 2.79
 
     # Covariate effects on shared CL/Q (Yang 2021 Final PopPK model

@@ -19,10 +19,10 @@ Ruppel_2017_insulin_doseGIRAUC_TIRHI <- function() {
   covariateData <- list(
     DOSE = list(
       description = "Single insulin dose: inhaled Technosphere insulin in labelled TI units (U) or subcutaneous regular human insulin in international units (IU)",
-      units = "U (TI) or IU (RHI)",
+      units = "U",
       type = "continuous",
       reference_category = NULL,
-      notes = "The model has no time dimension: each record is one dose level, and GIRAUC is the 0-20 h integral of the insulin-induced GIR for that dose (Equation 3). Simulated doses in the source ranged up to 240 U TI and 80 IU RHI.",
+      notes = "The model has no time dimension: each record is one dose level, and GIRAUC is the 0-20 h integral of the insulin-induced GIR for that dose (Equation 3). Simulated doses in the source ranged up to 240 U TI and 80 IU RHI. Units: U (TI) or IU (RHI).",
       source_name = "DOSE"
     ),
     FORM_INSULIN_TI = list(

@@ -166,7 +166,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ---- Drug-specific disposition parameters ----------------------------
     bp     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
     fu     <- fixed(0.15);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were ... 0.15 (human)'
-    vmax   <- fixed(0.24);   label("Microsomal Vmax of M-I formation (nmol/min/mg protein)") # Results 'Vmax,M-I ... 0.24 nmol/min/mg protein' (human)
+    vmax   <- fixed(0.24);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I ... 0.24 nmol/min/mg protein' (human)
     km     <- fixed(13.60);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I ... 13.60 (human) uM'
     pbsf   <- fixed(82472);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF ... 82,472 (human) mg protein/body'
     cl_other <- fixed(616);  label("Other (extrahepatic + non-M-I) clearance from venous blood (mL/min)") # Results 'CLother, was estimated to be 616 mL/min'; Eq 5 from dog 150 mL/min
@@ -188,13 +188,13 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ---- PD: H+/K+-ATPase inhibition (Eqs 21-22) --------------------------
     kd       <- fixed(0.00246); label("Dissociation rate constant of vonoprazan from H+/K+-ATPase (1/min)") # Methods 'kd was estimated to be 0.00246 min-1' (t1/2 4.7 h)
     ki       <- fixed(0.035);   label("Unbound concentration at 50% maximal inhibition KI (uM)")           # Methods 'KI value was set to 35 nM'
-    imax     <- fixed(5.0);     label("Maximal increase in intragastric pH Imax (pH units)")              # Results 'I max was set to 5.0' (human)
-    ph_basal <- fixed(2.0);     label("Basal (predose) intragastric pH (pH units)")                       # Results 'basal pH (predose) was assumed to be 2.0'
+    imax     <- fixed(5.0);     label("Maximal increase in intragastric pH Imax (unitless)")              # Results 'I max was set to 5.0' (human)
+    ph_basal <- fixed(2.0);     label("Basal (predose) intragastric pH (unitless)")                       # Results 'basal pH (predose) was assumed to be 2.0'
 
     # ---- Residual error --------------------------------------------------
     # Deterministic prediction model; the paper reports no residual-error
     # estimate, so it is fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported)") # not reported (VPC variances unpublished)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported (fraction)") # not reported (VPC variances unpublished)
   })
 
   model({

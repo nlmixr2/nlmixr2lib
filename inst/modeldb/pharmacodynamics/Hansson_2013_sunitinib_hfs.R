@@ -114,27 +114,27 @@ Hansson_2013_sunitinib_hfs <- function() {
 
     # --- PX0 cumulative baseline logits (drug-free, IIV-free typical values) ---
     # Table 3 HFS: B1|0 = -10.4; B2|0 = -0.974; B>=3|0 = -1.59
-    clge1_px0 <- -10.4;   label("PX0 typical cumulative logit for HFS grade>=1 given previous = 0 (= Table 3 HFS B1|0)")           # Table 3 HFS B1|0 = -10.4 (RSE 11%)
-    clge2_px0 <- -11.374; label("PX0 typical cumulative logit for HFS grade>=2 (= B1|0 + B2|0 = -10.4 + -0.974)")                 # Table 3 HFS B1|0 + B2|0 = -10.4 + -0.974 (RSE 13%)
-    clge3_px0 <- -12.964; label("PX0 typical cumulative logit for HFS grade>=3+ (= B1|0 + B2|0 + B>=3|0 = -10.4 + -0.974 + -1.59)") # Table 3 HFS B>=3|0 = -1.59 (RSE 19%)
+    clge1_px0 <- -10.4;   label("PX0 typical cumulative logit for HFS grade>=1 given previous = 0; = Table 3 HFS B1|0 (unitless)")           # Table 3 HFS B1|0 = -10.4 (RSE 11%)
+    clge2_px0 <- -11.374; label("PX0 typical cumulative logit for HFS grade>=2; = B1|0 + B2|0 = -10.4 + -0.974 (unitless)")                 # Table 3 HFS B1|0 + B2|0 = -10.4 + -0.974 (RSE 13%)
+    clge3_px0 <- -12.964; label("PX0 typical cumulative logit for HFS grade>=3+; = B1|0 + B2|0 + B>=3|0 = -10.4 + -0.974 + -1.59 (unitless)") # Table 3 HFS B>=3|0 = -1.59 (RSE 19%)
 
     # --- PX1 cumulative baseline logits ---
     # Table 3 HFS: B1|1 = 2.29; B2|1 = -9.53; B>=3|1 = -1.33
-    clge1_px1 <-  2.29;   label("PX1 typical cumulative logit for HFS grade>=1 given previous = 1 (= Table 3 HFS B1|1)")           # Table 3 HFS B1|1 = 2.29 (RSE 14%)
-    clge2_px1 <- -7.24;   label("PX1 typical cumulative logit for HFS grade>=2 (= B1|1 + B2|1 = 2.29 + -9.53)")                    # Table 3 HFS B2|1 = -9.53 (RSE 5.0%)
-    clge3_px1 <- -8.57;   label("PX1 typical cumulative logit for HFS grade>=3+ (= B1|1 + B2|1 + B>=3|1 = 2.29 + -9.53 + -1.33)")  # Table 3 HFS B>=3|1 = -1.33 (RSE 24%)
+    clge1_px1 <-  2.29;   label("PX1 typical cumulative logit for HFS grade>=1 given previous = 1; = Table 3 HFS B1|1 (unitless)")           # Table 3 HFS B1|1 = 2.29 (RSE 14%)
+    clge2_px1 <- -7.24;   label("PX1 typical cumulative logit for HFS grade>=2; = B1|1 + B2|1 = 2.29 + -9.53 (unitless)")                    # Table 3 HFS B2|1 = -9.53 (RSE 5.0%)
+    clge3_px1 <- -8.57;   label("PX1 typical cumulative logit for HFS grade>=3+; = B1|1 + B2|1 + B>=3|1 = 2.29 + -9.53 + -1.33 (unitless)")  # Table 3 HFS B>=3|1 = -1.33 (RSE 24%)
 
     # --- PX2 cumulative baseline logits ---
     # Table 3 HFS: B1|2 = 3.04; B2|2 = -0.747; B>=3|2 = -9.09
-    clge1_px2 <-  3.04;   label("PX2 typical cumulative logit for HFS grade>=1 given previous = 2 (= Table 3 HFS B1|2)")            # Table 3 HFS B1|2 = 3.04 (RSE 15%)
-    clge2_px2 <-  2.293;  label("PX2 typical cumulative logit for HFS grade>=2 (= B1|2 + B2|2 = 3.04 + -0.747)")                    # Table 3 HFS B2|2 = -0.747 (RSE 14%)
-    clge3_px2 <- -6.797;  label("PX2 typical cumulative logit for HFS grade>=3+ (= B1|2 + B2|2 + B>=3|2 = 3.04 + -0.747 + -9.09)")  # Table 3 HFS B>=3|2 = -9.09 (RSE 5.1%)
+    clge1_px2 <-  3.04;   label("PX2 typical cumulative logit for HFS grade>=1 given previous = 2; = Table 3 HFS B1|2 (unitless)")            # Table 3 HFS B1|2 = 3.04 (RSE 15%)
+    clge2_px2 <-  2.293;  label("PX2 typical cumulative logit for HFS grade>=2; = B1|2 + B2|2 = 3.04 + -0.747 (unitless)")                    # Table 3 HFS B2|2 = -0.747 (RSE 14%)
+    clge3_px2 <- -6.797;  label("PX2 typical cumulative logit for HFS grade>=3+; = B1|2 + B2|2 + B>=3|2 = 3.04 + -0.747 + -9.09 (unitless)")  # Table 3 HFS B>=3|2 = -9.09 (RSE 5.1%)
 
     # --- PX3+ cumulative baseline logits ---
     # Table 3 HFS: B1|>3 = 3.4; B2|>3 = -1.65; B>=3|>=3 = -0.453
-    clge1_px3 <-  3.4;    label("PX3+ typical cumulative logit for HFS grade>=1 given previous >= 3+ (= Table 3 HFS B1|>3)")        # Table 3 HFS B1|>3 = 3.4 (RSE 21%)
-    clge2_px3 <-  1.75;   label("PX3+ typical cumulative logit for HFS grade>=2 (= B1|>3 + B2|>3 = 3.4 + -1.65)")                   # Table 3 HFS B2|>3 = -1.65 (RSE 23%)
-    clge3_px3 <-  1.297;  label("PX3+ typical cumulative logit for HFS grade>=3+ (= B1|>3 + B2|>3 + B>=3|>=3 = 3.4 + -1.65 + -0.453)") # Table 3 HFS B>=3|>=3 = -0.453 (RSE 37%)
+    clge1_px3 <-  3.4;    label("PX3+ typical cumulative logit for HFS grade>=1 given previous >= 3+; = Table 3 HFS B1|>3 (unitless)")        # Table 3 HFS B1|>3 = 3.4 (RSE 21%)
+    clge2_px3 <-  1.75;   label("PX3+ typical cumulative logit for HFS grade>=2; = B1|>3 + B2|>3 = 3.4 + -1.65 (unitless)")                   # Table 3 HFS B2|>3 = -1.65 (RSE 23%)
+    clge3_px3 <-  1.297;  label("PX3+ typical cumulative logit for HFS grade>=3+; = B1|>3 + B2|>3 + B>=3|>=3 = 3.4 + -1.65 + -0.453 (unitless)") # Table 3 HFS B>=3|>=3 = -0.453 (RSE 37%)
 
     # --- Placebo (sVEGFR-3 relative-change) slope coefficients on the four baseline logits ---
     # Table 3 HFS Slope x|<i> values. Negative coefficients with negative bm
@@ -142,10 +142,10 @@ Hansson_2013_sunitinib_hfs <- function() {
     # -> higher HFS probability under drug. See vignette for sign-convention
     # mapping to the Methods text 'Increasing sVEGFR-3 REL ... associated
     # with increased probability and severity of HFS'.
-    e_bm_px0 <- -8.00; label("Slope of effect-compartment sVEGFR-3 relative-change (bm) on PX0 HFS baseline logit (log-odds units per unit bm; Table 3 HFS row 'Slope x|0')") # Table 3 HFS Slope x|0 (RSE 14%)
-    e_bm_px1 <- -6.00; label("Slope of bm on PX1 HFS baseline logit (Table 3 HFS row 'Slope x|1')") # Table 3 HFS Slope x|1 (RSE 18%)
-    e_bm_px2 <- -3.23; label("Slope of bm on PX2 HFS baseline logit (Table 3 HFS row 'Slope x|2')") # Table 3 HFS Slope x|2 (RSE 43%)
-    e_bm_px3 <- -4.75; label("Slope of bm on PX3+ HFS baseline logit (Table 3 HFS row 'Slope x|>=3')") # Table 3 HFS Slope x|>=3 (RSE 32%)
+    e_bm_px0 <- -8.00; label("Slope of effect-compartment sVEGFR-3 relative-change (bm) on PX0 HFS baseline logit; log-odds units per unit bm; Table 3 HFS row 'Slope x|0' (unitless)") # Table 3 HFS Slope x|0 (RSE 14%)
+    e_bm_px1 <- -6.00; label("Slope of bm on PX1 HFS baseline logit; Table 3 HFS row 'Slope x|1' (unitless)") # Table 3 HFS Slope x|1 (RSE 18%)
+    e_bm_px2 <- -3.23; label("Slope of bm on PX2 HFS baseline logit; Table 3 HFS row 'Slope x|2' (unitless)") # Table 3 HFS Slope x|2 (RSE 43%)
+    e_bm_px3 <- -4.75; label("Slope of bm on PX3+ HFS baseline logit; Table 3 HFS row 'Slope x|>=3' (unitless)") # Table 3 HFS Slope x|>=3 (RSE 32%)
 
     # --- Effect-compartment rate constant (fixed in source per Methods text) ---
     # Hansson 2013 e85 Results: 'Incorporation of an effect compartment
@@ -153,7 +153,7 @@ Hansson_2013_sunitinib_hfs <- function() {
     # significantly improved both the fatigue and HFS models'. The value
     # is reported point-estimated to three significant figures with no
     # uncertainty -> wrap in fixed().
-    lke0 <- fixed(log(0.347)); label("Effect-compartment first-order rate constant ke0 (1/h; Hansson 2013 e85 Results for HFS effect compartment)") # Hansson 2013 e85 Results: ke0 = 0.347/h fixed
+    lke0 <- fixed(log(0.347)); label("Effect-compartment first-order rate constant ke0; Hansson 2013 e85 Results for HFS effect compartment (1/h)") # Hansson 2013 e85 Results: ke0 = 0.347/h fixed
 
     # ----------------------------------------------------------------------
     # IIV on the per-state baseline logits. Table 3 HFS reports omega values
@@ -180,7 +180,7 @@ Hansson_2013_sunitinib_hfs <- function() {
     # Hansson_2013c_sunitinib (fatigue) deviation exactly.
     # ----------------------------------------------------------------------
     addSd_hfs_grade <- 0.5
-    label("Placeholder additive residual error on the typical-value expected-HFS-grade output (units: ordinal grade); not from the source -- see vignette Assumptions")
+    label("Placeholder additive residual error on the typical-value expected-HFS-grade output; units: ordinal grade; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

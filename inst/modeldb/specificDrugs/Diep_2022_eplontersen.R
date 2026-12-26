@@ -68,8 +68,8 @@ Diep_2022_eplontersen <- function() {
     # log(ka) for abdomen; e_injsite_arm_ka is an additive log-shift covariate
     # effect that recovers the arm typical value (ka_arm = 0.217 1/h) when
     # INJSITE_ARM = 1.
-    lka              <- log(0.282); label("First-order SC absorption rate constant for abdomen injection (1/h; INJSITE_ARM = 0 reference)") # Diep 2022 Table 2 final-model ka_ab = 0.282 1/h
-    e_injsite_arm_ka <- log(0.217 / 0.282); label("Additive log-shift covariate effect of INJSITE_ARM on lka (log(ka_arm / ka_ab), unitless)") # Diep 2022 Table 2 final-model: ka_arm / ka_ab = 0.217 / 0.282
+    lka              <- log(0.282); label("First-order SC absorption rate constant for abdomen injection; INJSITE_ARM = 0 reference (1/h)") # Diep 2022 Table 2 final-model ka_ab = 0.282 1/h
+    e_injsite_arm_ka <- log(0.217 / 0.282); label("Additive log-shift covariate effect of INJSITE_ARM on lka; log(ka_arm / ka_ab) (unitless)") # Diep 2022 Table 2 final-model: ka_arm / ka_ab = 0.217 / 0.282
     lcl              <- log(24.1);  label("Linear plasma clearance at reference LBM (L/h)")                          # Diep 2022 Table 2 final-model CL = 24.1 L/h
     lvc              <- log(50.4);  label("Central volume of distribution at reference WT (L)")                      # Diep 2022 Table 2 final-model Vc = 50.4 L
     lq               <- log(3.64);  label("Intercompartmental clearance at reference WT (L/h)")                       # Diep 2022 Table 2 final-model Q = 3.64 L/h

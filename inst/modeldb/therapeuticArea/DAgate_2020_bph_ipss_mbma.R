@@ -50,7 +50,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
   covariateData <- list(
     IPSS_BL = list(
       description = "Observed International Prostate Symptom Score at the baseline (randomisation) visit.",
-      units = "IPSS points (0-35)",
+      units = "(score)",
       type = "continuous",
       reference_category = "16 points (centring value of the covariate effect on DISP)",
       notes = paste(
@@ -59,7 +59,8 @@ DAgate_2020_bph_ipss_mbma <- function() {
         "disease progression rate, DISP * (1 + 0.027 * (IPSS_BL - 16)).",
         "Screening IPSS is a different quantity and was excluded from the",
         "analysis (Discussion 4.1). The control stream imputes a missing",
-        "baseline (-99) as 16, the median."
+        "baseline (-99) as 16, the median.",
+        "Units: IPSS points (0-35)."
       ),
       source_name = "IPSS0"
     ),
@@ -176,7 +177,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # per 30-day month, which is the time unit used here.
     # ================================================================
     ldisp <- fixed(log(0.347))
-    label("Disease (symptom) progression rate DISP at IPSS_BL = 16 (IPSS points/month)")
+    label("Disease (symptom) progression rate DISP at IPSS_BL = 16; IPSS points (1/month)")
     # Table 2 'DISP, disease progression rate' 0.347 (printed 'months-1'); control stream THETA(1) 0.0116 /day x 30 = 0.348.
 
     ldelta_pbo <- fixed(log(0.061))
@@ -192,7 +193,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # Table 2 'BPHDUR on magnitude of placebo effect' -0.025; control stream THETA(4) -0.0245, centred at 4.00.
 
     e_ipss_bl_disp <- fixed(0.027)
-    label("Linear effect of baseline IPSS on DISP (1/IPSS point)")
+    label("Linear effect of baseline IPSS on DISP (unitless)")
     # Table 2 'IPSSb on disease progression rate' 0.027; control stream THETA(6) 0.0267, centred at 16.00.
 
     e_alcohol_use_thalf_pbo <- fixed(-0.135)
@@ -246,23 +247,23 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # reported as SD; control stream $SIGMA carries variances).
     # ================================================================
     addSd_pbo <- fixed(3.224)
-    label("Additive residual SD, placebo arm (IPSS points)")
+    label("Additive residual SD, placebo arm; IPSS points (unitless)")
     # Table 2 'Additive RUV' 3.224; control stream SIGMA(1,1) 10.3 FIX = 3.21^2.
 
     addSd_tamsulosin <- 3.613
-    label("Additive residual SD, tamsulosin arm (IPSS points)")
+    label("Additive residual SD, tamsulosin arm; IPSS points (unitless)")
     # Table 3 tamsulosin 'Additive RUV' 3.613.
 
     addSd_dutasteride <- 3.506
-    label("Additive residual SD, dutasteride arm (IPSS points)")
+    label("Additive residual SD, dutasteride arm; IPSS points (unitless)")
     # Table 3 dutasteride 'Additive RUV' 3.506.
 
     addSd_ww <- 2.778
-    label("Additive residual SD, watchful-waiting arm (IPSS points)")
+    label("Additive residual SD, watchful-waiting arm; IPSS points (unitless)")
     # Table 3 watchful waiting 'Additive RUV' 2.778.
 
     addSd_fdc <- 3.141
-    label("Additive residual SD, combination-therapy arm (IPSS points)")
+    label("Additive residual SD, combination-therapy arm; IPSS points (unitless)")
     # Table 3 combination therapy 'Additive RUV' 3.141.
   })
   model({

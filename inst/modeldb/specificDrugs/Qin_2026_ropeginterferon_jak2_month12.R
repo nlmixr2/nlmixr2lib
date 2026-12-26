@@ -48,10 +48,10 @@ Qin_2026_ropeginterferon_jak2_month12 <- function() {
     ),
     TUM_JAK2_V617F_VAF = list(
       description = "Baseline JAK2 V617F variant allele frequency (allele burden).",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Uncentred linear covariate, beta2 = -0.103 per percentage point (Qin 2026 Table 4). Figure 3d draws the fitted lines at 19.55, 31.3 and 46.5%, the quartiles in the regression population.",
+      notes = "Uncentred linear covariate, beta2 = -0.103 per percentage point (Qin 2026 Table 4). Figure 3d draws the fitted lines at 19.55, 31.3 and 46.5%, the quartiles in the regression population. Units: 0-100.",
       source_name = "baseline JAK2V617F allele burden"
     )
   )
@@ -76,14 +76,14 @@ Qin_2026_ropeginterferon_jak2_month12 <- function() {
     # Both regressors uncentred: Figure 3d's line for a 46.5% baseline
     # burden starts at 1.94 - 0.103*46.5 = -2.85 at CAV = 0, and the
     # figure reads about -3.
-    intercept <- 1.94; label("Predicted month 12/13 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0% (percentage points)") # Qin 2026 Table 4: Intercept beta0 1.94 (SE 3.807), P = .610909
-    e_cav_jak2 <- -0.147; label("Change in the month 12/13 allele-burden response per 1 ng/mL of CAV (percentage points per ng/mL)") # Qin 2026 Table 4: Exposure effect beta1 -0.147 (SE 0.082), P = .077276
+    intercept <- 1.94; label("Predicted month 12/13 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0%; percentage points (%)") # Qin 2026 Table 4: Intercept beta0 1.94 (SE 3.807), P = .610909
+    e_cav_jak2 <- -0.147; label("Change in the month 12/13 allele-burden response per 1 ng/mL of CAV (%/(ng/mL))") # Qin 2026 Table 4: Exposure effect beta1 -0.147 (SE 0.082), P = .077276
     e_jak2vaf_jak2 <- -0.103; label("Change in the month 12/13 allele-burden response per percentage point of baseline JAK2 V617F burden (unitless)") # Qin 2026 Table 4: Baseline JAK2 effect beta2 -0.103 (SE 0.058), P = .082337
 
     # The residual standard deviation of the regression is not reported;
     # this fixed placeholder only gives rxode2 an error model for the
     # typical-value prediction.
-    addSd_djak2v617f <- fixed(0.001); label("Placeholder additive residual SD on the typical-value predicted change; not published by the source") # not from source; see vignette Assumptions and deviations
+    addSd_djak2v617f <- fixed(0.001); label("Placeholder additive residual SD on the typical-value predicted change; not published by the source (%)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

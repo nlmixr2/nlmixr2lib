@@ -129,6 +129,15 @@ mod <- readModelDb("Valenzuela_2025_nipocalimab")
 mod_typical <- rxode2::zeroRe(mod)
 
 # ---- Scenario 1: 15 mg/kg Q2W maintenance, no loading dose, gMG participant ----
+# Observation rows sit on the ODE state each endpoint is computed from; dvid
+# selects the endpoint by its position in the ~ lines (Cc, pctUnoccupiedFcRn,
+# IgG_obs, dMGADL). Dose rows get NA.
+obs_states <- c("central", "total_target", "total_igg", "effect")
+set_dvid <- function(ev) {
+  ev$dvid <- ifelse(ev$evid == 0L, match(ev$cmt, obs_states), NA_integer_)
+  ev
+}
+
 q2w_times <- seq(0, 112, by = 14)  # dose every 14 days for 16 weeks
 obs_times <- sort(unique(c(seq(0, 112, by = 0.5), q2w_times + 0.001)))
 
@@ -136,10 +145,11 @@ ev_q2w <- et(id = 1)
 for (td in q2w_times) {
   ev_q2w <- et(ev_q2w, amt = dose_mg, cmt = "central", time = td, id = 1)
 }
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "Cc",                id = 1)
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "pctUnoccupiedFcRn", id = 1)
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "IgG_obs",           id = 1)
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "dMGADL",            id = 1)
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "central",      id = 1)  # Cc
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "total_target", id = 1)  # pctUnoccupiedFcRn
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "total_igg",    id = 1)  # IgG_obs
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "effect",       id = 1)  # dMGADL
+ev_q2w <- set_dvid(ev_q2w)
 
 icov_gmg <- data.frame(
   id = 1, WT = wt_kg, ELISA = 0, STUDY_NIPOCALIMAB_PHASE1 = 0,
@@ -157,10 +167,11 @@ ev_load <- et(ev_load, amt = load_mg, cmt = "central", time = 0, id = 1)
 for (td in load_times[-1]) {
   ev_load <- et(ev_load, amt = dose_mg, cmt = "central", time = td, id = 1)
 }
-ev_load <- et(ev_load, time = obs_times, cmt = "Cc",                id = 1)
-ev_load <- et(ev_load, time = obs_times, cmt = "pctUnoccupiedFcRn", id = 1)
-ev_load <- et(ev_load, time = obs_times, cmt = "IgG_obs",           id = 1)
-ev_load <- et(ev_load, time = obs_times, cmt = "dMGADL",            id = 1)
+ev_load <- et(ev_load, time = obs_times, cmt = "central",      id = 1)  # Cc
+ev_load <- et(ev_load, time = obs_times, cmt = "total_target", id = 1)  # pctUnoccupiedFcRn
+ev_load <- et(ev_load, time = obs_times, cmt = "total_igg",    id = 1)  # IgG_obs
+ev_load <- et(ev_load, time = obs_times, cmt = "effect",       id = 1)  # dMGADL
+ev_load <- set_dvid(ev_load)
 
 sim_load <- rxode2::rxSolve(mod_typical, ev_load, iCov = icov_gmg,
                              returnType = "data.frame")
@@ -253,7 +264,8 @@ nca_times <- sort(unique(c(0, 0.04, 0.083, 0.25, 1, 2, 4, 8,
                            seq(0.5, 28, by = 0.5))))
 ev_sd <- et(id = 1) |>
   et(amt = dose_mg, cmt = "central", time = 0, id = 1) |>
-  et(time = nca_times, cmt = "Cc", id = 1)
+  et(time = nca_times, cmt = "central", id = 1) |>
+  set_dvid()
 
 icov_hv <- data.frame(
   id = 1, WT = wt_kg, ELISA = 1, STUDY_NIPOCALIMAB_PHASE1 = 1,

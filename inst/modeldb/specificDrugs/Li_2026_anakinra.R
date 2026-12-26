@@ -87,7 +87,7 @@ Li_2026_anakinra <- function() {
     # <param>_pna_famp form as 1 + cl_pna_famp * exp(-cl_pna_kdes * PNA_days)
     # with cl_pna_famp = -FCL and cl_pna_kdes = ln2 / PNAT50.
     cl_pna_famp <- -0.554; label("Signed fractional difference of CL from its mature value at birth, -FCL (fraction)") # Table 2 'FCL' = 0.55 (RSE 13.4%); ctl THETA(4) PNAMAX = 0.554; Eq. 6 '1-0.554'
-    lcl_pna_kdes <- log(log(2) / 1.8); label("Rate constant of postnatal CL maturation (1/day of PNA)") # Table 2 'PNAT50, day' = 1.80 (RSE 24.3%); ctl THETA(5) = 1.8; rate = ln(2) / 1.8
+    lcl_pna_kdes <- log(log(2) / 1.8); label("Rate constant of postnatal CL maturation; of PNA (1/day)") # Table 2 'PNAT50, day' = 1.80 (RSE 24.3%); ctl THETA(5) = 1.8; rate = ln(2) / 1.8
 
     # Assumed direct-effect IL-1 inhibition model used for the dose-finding
     # simulations (Eq. 5); not estimated from data in this study.

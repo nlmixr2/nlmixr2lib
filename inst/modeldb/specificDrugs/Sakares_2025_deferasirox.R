@@ -192,7 +192,7 @@ Sakares_2025_deferasirox <- function() {
     hep_c <- fixed(0.135)
     label("Exponent of the hepcidin factor on efflux (unitless)") # Table 1 'c' = 0.135 (Chung)
     sfe_per_lic <- fixed(2886.2)
-    label("Storage iron per unit liver iron concentration (umol/L per mg/g)") # Eq. 1-4 constant 2886.2 = 2828.48 / 0.98
+    label("Storage iron per unit liver iron concentration (umol/L/(mg/g))") # Eq. 1-4 constant 2886.2 = 2828.48 / 0.98
 
     # Deferasirox-iron binding (Table 1; Eq. 3, 6)
     kon <- 200
@@ -211,7 +211,7 @@ Sakares_2025_deferasirox <- function() {
     label("Initial chelatable iron concentration (umol/L)") # derived: steady state of Eq. 1-2, Table 1 healthy inputs
 
     addSd <- fixed(0)
-    label("Additive residual error on LIC (mg/g; zero, not reported)") # not reported
+    label("Additive residual error on LIC; zero, not reported (mg/g)") # not reported
   })
 
   model({

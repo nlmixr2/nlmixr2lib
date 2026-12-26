@@ -319,7 +319,7 @@ Wang_2019_cytarabine_cpx351 <- function() {
     # that data from different individuals may have different information
     # content, considering the very wide range of dose and concentrations
     # observed in the current analysis.'
-    expSd <- 0.187; label("Log-additive residual error SD, typical subject (log-scale SD)") # Table S2 row 'LogErr' = 0.187 (SE 0.0141, RSE 7.6%, 95% CI 0.159-0.215); Table 2 'Error model' 18.7%
+    expSd <- 0.187; label("Log-additive residual error SD, typical subject (unitless)") # Table S2 row 'LogErr' = 0.187 (SE 0.0141, RSE 7.6%, 95% CI 0.159-0.215); Table 2 'Error model' 18.7%
   })
 
   model({

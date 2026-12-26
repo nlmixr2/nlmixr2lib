@@ -506,10 +506,10 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # are used as the bare numbers against the ug/mL lumen concentration,
     # with no molar<->mass conversion. This dimensionally inconsistent form
     # is the one that reproduces Table S4 and the knock-outs; see Errata.
-    vmax_oct3 <- fixed(0.01208); label("OCT3 maximum velocity, as-run (Vmax 12.08 nmol/mg/min / 1000)") # Methods 'Vmax,OCT3 12.08 nmol/mg/min'
-    km_oct3   <- fixed(2.46);    label("OCT3 Michaelis constant, as-run (Km 2.46 mM used unconverted)")  # Methods 'Km,OCT3 2.46 mM'
-    vmax_pmat <- fixed(0.01528); label("PMAT maximum velocity, as-run (Vmax 15.28 nmol/mg/min / 1000)")  # Methods 'Vmax,PMAT 15.28 nmol/mg/min'
-    km_pmat   <- fixed(1.68);    label("PMAT Michaelis constant, as-run (Km 1.68 mM used unconverted)")   # Methods 'Km,PMAT 1.68 mM'
+    vmax_oct3 <- fixed(0.01208); label("OCT3 maximum velocity, as-run; Vmax 12.08 nmol/mg/min / 1000 (umol/mg/min)") # Methods 'Vmax,OCT3 12.08 nmol/mg/min'
+    km_oct3   <- fixed(2.46);    label("OCT3 Michaelis constant, as-run; Km 2.46 mM used unconverted (mM)")  # Methods 'Km,OCT3 2.46 mM'
+    vmax_pmat <- fixed(0.01528); label("PMAT maximum velocity, as-run; Vmax 15.28 nmol/mg/min / 1000 (umol/mg/min)")  # Methods 'Vmax,PMAT 15.28 nmol/mg/min'
+    km_pmat   <- fixed(1.68);    label("PMAT Michaelis constant, as-run; Km 1.68 mM used unconverted (mM)")   # Methods 'Km,PMAT 1.68 mM'
     # Regional OCT3 expression scaling Tsf,ex,i (jejunum = 1).
     tex_duodenum <- fixed(1.19);  label("OCT3 expression scaling, duodenum (unitless)") # Methods 'Tsf,ex 1.19:1:1.155'
     tex_jejunum  <- fixed(1.0);   label("OCT3 expression scaling, jejunum (unitless)")  # Methods Tsf,ex jejunum = 1
@@ -555,7 +555,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # tr = 1 selects the transporter-resolved liver/kidney structure
     # (cimetidine); tr = 0 selects well-stirred liver and kidney (the five
     # other perpetrators). Load another drug from the drugLibrary metadata.
-    p_tr <- fixed(1); label("Perpetrator structure switch: 1 = transporter, 0 = well-stirred") # cimetidine uses transporter
+    p_tr <- fixed(1); label("Perpetrator structure switch: 1 = transporter, 0 = well-stirred (unitless)") # cimetidine uses transporter
     p_fub <- fixed(0.82); label("Perpetrator unbound fraction in blood (fraction)") # Table 1 Cim fub
     p_rbp <- fixed(0.97); label("Perpetrator blood-to-plasma ratio Rb (unitless)")  # Table 1 Cim Rb
     p_clmet <- fixed(188.3); label("Perpetrator hepatic metabolic clearance (mL/min)") # Table 1 Cim CLint,met,h
@@ -585,8 +585,8 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # Inhibitor-concentration selectors for the well-stirred perpetrator
     # arm (unused when tr = 1): 1 = use the well-stirred tissue
     # concentration A/V; 0 = use the blood-equilibrium A/V/Kp.
-    tissopt <- fixed(1); label("Well-stirred liver inhibitor-concentration selector (1 = tissue)") # fub*A/V form
-    cellopt <- fixed(1); label("Well-stirred tubule inhibitor-concentration selector (1 = tissue)") # fub*A/V form
+    tissopt <- fixed(1); label("Well-stirred liver inhibitor-concentration selector; 1 = tissue (unitless)") # fub*A/V form
+    cellopt <- fixed(1); label("Well-stirred tubule inhibitor-concentration selector; 1 = tissue (unitless)") # fub*A/V form
 
     # Perpetrator tissue:blood ratios = Table S2 Cim column / Rb.
     kgb_p  <- fixed(1.216495); label("Perpetrator gut-wall:blood ratio (unitless)")  # Table S2 Cim intestine 1.18 / Rb 0.97
@@ -605,7 +605,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # ================= Residual error ===================================
     # Deterministic prediction model; the paper reports no residual-error
     # estimate, so it is fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported)") # not reported (VPC variances unpublished)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported (fraction)") # not reported (VPC variances unpublished)
   })
 
   model({

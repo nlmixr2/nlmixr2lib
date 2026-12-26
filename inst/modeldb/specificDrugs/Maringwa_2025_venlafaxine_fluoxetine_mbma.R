@@ -46,10 +46,10 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     ),
     SCORE_HAMD = list(
       description = "Per-arm mean baseline (pre-randomization) total score on the Hamilton Depression Rating scale.",
-      units = "(SCORE_HAMD units, 17-item score 0-52)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Study-ARM-level mean, not an individual-patient value: each row of Maringwa 2025 Table S1 carries one `baseline` value per arm, and placebo and active arms of the same trial can differ (e.g. trial 211 has 25.0 on placebo and 26.0 on the fluoxetine arm). Range across the 43 arms is 14.1 to 29.7; the unweighted mean across arms is 23.3, which the paper's own script rounds to 23 and uses as the reference baseline for every published prediction. CENTRING: the fitted model centres this covariate at 25, NOT at the 23 printed in the paper's displayed final equation -- the supplement's ModelFuncx() hard-codes `eff.bas = (1 + bbas * (baseline - 25))`. The 23/25 distinction is load-bearing: predictions AT baseline 23 carry the factor 1 + 0.0986 * (23 - 25) = 0.8028, which is exactly what reproduces the paper's published predicted differences from placebo. The effect is MULTIPLICATIVE on the whole drug effect and does not act on the placebo response, so it cancels from a placebo arm entirely. Because the multiplier 1 + 0.0986 * (SCORE_HAMD - 25) crosses zero at SCORE_HAMD = 14.9, arms with a mean baseline below about 15 have a drug effect of essentially zero or of reversed sign; the lowest arm in the dataset (14.1, Devanand 2005 placebo) sits just below that root, so extrapolation below a mean baseline of about 15 is outside the calibrated range and should be avoided.",
+      notes = "Study-ARM-level mean, not an individual-patient value: each row of Maringwa 2025 Table S1 carries one `baseline` value per arm, and placebo and active arms of the same trial can differ (e.g. trial 211 has 25.0 on placebo and 26.0 on the fluoxetine arm). Range across the 43 arms is 14.1 to 29.7; the unweighted mean across arms is 23.3, which the paper's own script rounds to 23 and uses as the reference baseline for every published prediction. CENTRING: the fitted model centres this covariate at 25, NOT at the 23 printed in the paper's displayed final equation -- the supplement's ModelFuncx() hard-codes `eff.bas = (1 + bbas * (baseline - 25))`. The 23/25 distinction is load-bearing: predictions AT baseline 23 carry the factor 1 + 0.0986 * (23 - 25) = 0.8028, which is exactly what reproduces the paper's published predicted differences from placebo. The effect is MULTIPLICATIVE on the whole drug effect and does not act on the placebo response, so it cancels from a placebo arm entirely. Because the multiplier 1 + 0.0986 * (SCORE_HAMD - 25) crosses zero at SCORE_HAMD = 14.9, arms with a mean baseline below about 15 have a drug effect of essentially zero or of reversed sign; the lowest arm in the dataset (14.1, Devanand 2005 placebo) sits just below that root, so extrapolation below a mean baseline of about 15 is outside the calibrated range and should be avoided. Units: SCORE_HAMD units, 17-item score 0-52.",
       source_name = "baseline (Maringwa 2025 Table S1); B_ij in Equations 2 and the displayed final equation"
     )
   )
@@ -140,7 +140,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # ========================================================================
 
     e0 <- -8
-    label("Typical placebo response: arm-mean change from baseline in HAMD on placebo (HAMD points)")  # Maringwa 2025 Table 2 caption ("The overall placebo response was -8") and every figure caption. The placebo response is UNSTRUCTURED -- one fixed effect per trial, mean -8.0 and range -12.0 to -3.0 (Results) -- and this is the typical value the paper used for all published predictions. The paper's own script forms it as round(mean(trial-specific eo)); the unrounded re-fit mean is -7.7.
+    label("Typical placebo response: arm-mean change from baseline in HAMD on placebo; HAMD points (unitless)")  # Maringwa 2025 Table 2 caption ("The overall placebo response was -8") and every figure caption. The placebo response is UNSTRUCTURED -- one fixed effect per trial, mean -8.0 and range -12.0 to -3.0 (Results) -- and this is the typical value the paper used for all published predictions. The paper's own script forms it as round(mean(trial-specific eo)); the unrounded re-fit mean is -7.7.
 
     # ------------------------------------------------------------------------
     # Venlafaxine: Emax in total daily dose. ED50 was estimated on the
@@ -148,10 +148,10 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # rather than log(untransformed).
     # ------------------------------------------------------------------------
     emax_venlafaxine <- -4.41
-    label("Venlafaxine maximal effect on the change from baseline in HAMD, at the centring baseline (HAMD points, signed; at infinite dose)")  # Maringwa 2025 Table 2, value -4.41 (SE 0.648, 15% RSE) -- printed on the row LABELLED "Constant shift fluoxetine"; see the erratum block above. Confirmed as emven by re-fitting the supplement's gnls script (-4.4057, SE 0.6477).
+    label("Venlafaxine maximal effect on the change from baseline in HAMD, at the centring baseline; HAMD points, signed; at infinite dose (unitless)")  # Maringwa 2025 Table 2, value -4.41 (SE 0.648, 15% RSE) -- printed on the row LABELLED "Constant shift fluoxetine"; see the erratum block above. Confirmed as emven by re-fitting the supplement's gnls script (-4.4057, SE 0.6477).
 
     led50_venlafaxine <- 3.37
-    label("Venlafaxine log ED50 (log mg/day)")  # Maringwa 2025 Table 2, "Log ED50 venlafaxine" = 3.37 (SE 0.915, 27% RSE); the Results text gives the untransformed value as 29.1 mg/day and exp(3.37) = 29.08. Correctly labelled in Table 2.
+    label("Venlafaxine log ED50 (mg/day)")  # Maringwa 2025 Table 2, "Log ED50 venlafaxine" = 3.37 (SE 0.915, 27% RSE); the Results text gives the untransformed value as 29.1 mg/day and exp(3.37) = 29.08. Correctly labelled in Table 2.
 
     # ------------------------------------------------------------------------
     # Fluoxetine: no identifiable dose-response over the studied 20-60 mg/day
@@ -162,7 +162,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # default, giving exactly that limit.
     # ------------------------------------------------------------------------
     shift_fluoxetine <- -1.75
-    label("Fluoxetine constant shift versus placebo on the change from baseline in HAMD, at the centring baseline (HAMD points, signed; applied to every active fluoxetine arm regardless of dose)")  # Maringwa 2025 Table 2, value -1.75 (SE 0.588, 34% RSE) -- printed on the row LABELLED "Emax venlafaxine"; see the erratum block above. Confirmed as emflu by re-fitting the supplement's gnls script (-1.7535, SE 0.5884).
+    label("Fluoxetine constant shift versus placebo on the change from baseline in HAMD, at the centring baseline; HAMD points, signed; applied to every active fluoxetine arm regardless of dose (unitless)")  # Maringwa 2025 Table 2, value -1.75 (SE 0.588, 34% RSE) -- printed on the row LABELLED "Emax venlafaxine"; see the erratum block above. Confirmed as emflu by re-fitting the supplement's gnls script (-1.7535, SE 0.5884).
 
     # ------------------------------------------------------------------------
     # Shared multiplicative baseline-severity effect on the drug effect. A
@@ -171,7 +171,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # the larger the negative changes (improvement in HAMD scores)".
     # ------------------------------------------------------------------------
     e_score_hamd_drug <- 0.0986
-    label("Multiplicative effect of the arm-mean baseline HAMD score, centred at 25, on both drug effects (1/HAMD point)")  # Maringwa 2025 Table 2, "Multiplicative effect of baseline HAMD score on Emax/Constant shift" = 0.0986 (SE 0.0366, 37% RSE); likelihood-ratio test P = 0.0122 (Results). Centring constant 25 from the supplement's ModelFuncx(), NOT the 23 printed in the displayed final equation; see the erratum block above.
+    label("Multiplicative effect of the arm-mean baseline HAMD score, centred at 25, on both drug effects; 1/HAMD point (unitless)")  # Maringwa 2025 Table 2, "Multiplicative effect of baseline HAMD score on Emax/Constant shift" = 0.0986 (SE 0.0366, 37% RSE); likelihood-ratio test P = 0.0122 (Results). Centring constant 25 from the supplement's ModelFuncx(), NOT the 23 printed in the displayed final equation; see the erratum block above.
 
     # ========================================================================
     # Residual error and random effects.
@@ -198,7 +198,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # component, and the paper reports no omega.
     # ========================================================================
     addSd <- fixed(1)
-    label("Residual SD on the arm-mean change from baseline in HAMD (HAMD points); the estimation-scale sigma of 1, so the per-arm SD is sqrt(change.var) from Table S1 and that weighting is applied downstream")  # Maringwa 2025 Methods (sigma technically set to 1; reported per-arm SEs used as fixed weights) and the supplement's gnls control = list(sigma = 1) with weights = varFixed(~change.var).
+    label("Residual SD on the arm-mean change from baseline in HAMD; HAMD points; the estimation-scale sigma of 1, so the per-arm SD is sqrt(change.var) from Table S1 and that weighting is applied downstream (unitless)")  # Maringwa 2025 Methods (sigma technically set to 1; reported per-arm SEs used as fixed weights) and the supplement's gnls control = list(sigma = 1) with weights = varFixed(~change.var).
   })
 
   model({

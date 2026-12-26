@@ -76,7 +76,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     qc <- fixed(2.69)
     label("Plasma cardiac output Qco (L/h)") # Methods 'Nonparticulate PBPK model': Qco = 2.69 L/h; Table 1 row 'Lung' = 2.6900
     q_liver <- fixed(0.492)
-    label("Liver plasma flow (L/h); used for both Qha and Qli of Eqs 17 and 19") # Table 1 row 'Liver' = 0.4920; single printed value used for both symbols (see vignette)
+    label("Liver plasma flow; used for both Qha and Qli of Eqs 17 and 19 (L/h)") # Table 1 row 'Liver' = 0.4920; single printed value used for both symbols (see vignette)
     q_kidney <- fixed(0.379)
     label("Kidney plasma flow (L/h)") # Table 1 row 'Kidney' = 0.3790
     q_spleen <- fixed(0.0269)
@@ -139,7 +139,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     label("Log first-order in vivo release rate constant of dissolved drug from nanocrystals Krel (1/h)") # Table 4 row 'Krel' = 0.0257 1/h (%CV 24.0)
 
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")
   })
 
   model({

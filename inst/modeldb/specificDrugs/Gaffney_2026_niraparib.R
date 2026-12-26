@@ -70,7 +70,7 @@ Gaffney_2026_niraparib <- function() {
     ),
     CRCL = list(
       description = "Baseline creatinine clearance",
-      units = "mL/min (not BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Gaffney_2026_niraparib <- function() {
         "1.37; (298.6/82.37)^-0.287 = 0.691 vs 0.69. Analysis-population",
         "range 27.6 to 298.6 mL/min; 333 patients (19.7%) had moderate renal",
         "impairment (30 to 59 mL/min) and only 4 (0.2%) were below",
-        "30 mL/min."
+        "30 mL/min.",
+        "Units: not BSA-normalized."
       ),
       source_name = "CrCLBL"
     ),

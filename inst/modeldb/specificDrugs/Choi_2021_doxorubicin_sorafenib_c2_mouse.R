@@ -102,9 +102,9 @@ Choi_2021_doxorubicin_sorafenib_c2_mouse <- function() {
     # sqrt(MSE). The two concentration SDs come from the monotherapy PK fits
     # and are held fixed; the tumor-volume SD is from the model C2 fit
     # (Table 3 MSE = SSE / (n - p): 2.64 / 0.120 = 22 = 25 - 3).
-    expSd_dox          <- fixed(sqrt(0.290)); label("Exponential residual error on doxorubicin concentration (SD, log scale)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
-    expSd_sorafenib <- fixed(sqrt(0.337)); label("Exponential residual error on sorafenib concentration (SD, log scale)")    # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
-    expSd_tumor_vol    <- sqrt(0.120);        label("Exponential residual error on tumor volume (SD, log scale)")              # derived: sqrt(Table 3 Model C2 MSE = 0.120)
+    expSd_dox          <- fixed(sqrt(0.290)); label("Exponential residual error on doxorubicin concentration; SD, log scale (unitless)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
+    expSd_sorafenib <- fixed(sqrt(0.337)); label("Exponential residual error on sorafenib concentration; SD, log scale (unitless)")    # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
+    expSd_tumor_vol    <- sqrt(0.120);        label("Exponential residual error on tumor volume; SD, log scale (unitless)")              # derived: sqrt(Table 3 Model C2 MSE = 0.120)
   })
 
   model({

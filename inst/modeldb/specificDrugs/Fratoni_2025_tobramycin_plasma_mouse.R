@@ -34,7 +34,7 @@ Fratoni_2025_tobramycin_plasma_mouse <- function() {
     lvc <- log(0.37); label("Apparent plasma volume of distribution V/F (L/kg)") # Table 2, Tobramycin: V plasma = 0.37 L/kg
     fu <- fixed(0.776); label("Fraction of tobramycin unbound in mouse plasma (unitless)") # Results, ex vivo protein binding: mean 22.4% bound, '77.6% unbound'
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

@@ -202,7 +202,11 @@ build_arm <- function(dose_mg, id,
                        cmt = paste0("glucose_gut_", m), time = MEAL_TIMES[[m]] + 24 * d)
     }
   }
-  rxode2::et(ev, id = id, obs, cmt = "Cglc")
+  # Observation rows name the ODE state behind Cglc (`glucose`) and select the
+  # Cglc endpoint (4th `~` line of the model) by dvid.
+  ev <- as.data.frame(rxode2::et(ev, id = id, obs, cmt = "glucose"))
+  ev$dvid <- ifelse(ev$evid == 0L, 4L, NA_integer_)
+  ev
 }
 
 events <- dplyr::bind_rows(lapply(seq_along(ARMS), function(i) {
@@ -235,14 +239,12 @@ sim <- rxode2::rxSolve(
 
 stopifnot(nrow(sim) > 0, !anyNA(sim$Cglc), !anyNA(sim$Cglp), !anyNA(sim$Cins))
 
-# Guard for the `cmt = "Cglc"` observation records above. Naming an ALGEBRAIC
-# observable as a compartment is the classic slot-renumbering bug; naming a
-# DECLARED ENDPOINT is not, because the endpoint slots already exist after the
-# 13 ODE states. This model has five endpoints, so rxode2 rejects both
-# `cmt = "central"` and an absent cmt on observation rows -- an endpoint must
-# be selected. These assertions prove no renumbering occurred: all thirteen
-# ODE states come back, all five observables come back, and the 100 mg dose
-# lands in `depot` at exactly amt * F * 1e6 / MW nmol.
+# Guard for the observation records above. This model has five endpoints, so
+# rxode2 rejects an observation row that names an ODE state without a dvid;
+# the rows therefore carry `cmt = "glucose"` plus `dvid = 4` (Cglc). These
+# assertions prove no compartment renumbering occurred: all thirteen ODE
+# states come back, all five observables come back, and the 100 mg dose lands
+# in `depot` at exactly amt * F * 1e6 / MW nmol.
 ode_states <- c("depot", "transit1", "central", "peripheral1", "complex",
                 "complex_peripheral", "glucose_gut_breakfast", "glucose_gut_lunch",
                 "glucose_gut_dinner", "glucose_gut_snack", "glp1", "glucose", "insulin")
@@ -250,9 +252,12 @@ stopifnot(
   all(ode_states %in% names(sim)),
   all(c("Cc", "DPP4", "Cglp", "Cglc", "Cins") %in% names(sim))
 )
+dose_check_ev <- as.data.frame(
+  rxode2::et(rxode2::et(amt = 100, cmt = "depot", time = 0), 1e-6, cmt = "glucose")
+)
+dose_check_ev$dvid <- ifelse(dose_check_ev$evid == 0L, 4L, NA_integer_)
 dose_check <- rxode2::rxSolve(
-  rxode2::zeroRe(mod),
-  rxode2::et(rxode2::et(amt = 100, cmt = "depot", time = 0), 1e-6, cmt = "Cglc"),
+  rxode2::zeroRe(mod), dose_check_ev,
   returnType = "data.frame", useLinCmt = FALSE
 )
 stopifnot(abs(max(dose_check$depot) - 100 * 0.772 * 1e6 / 303.40) < 1)

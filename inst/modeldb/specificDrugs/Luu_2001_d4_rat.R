@@ -125,8 +125,8 @@ Luu_2001_d4_rat <- function() {
     lVweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
     lVstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
 
-    lQf2Qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow (Qf2/Qf1)") # Table 3 'Qf2/Qf1' = 0.059
-    lVf2Vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume (Vf2/Vf1)") # Table 3 'Vf2/Vf1' = 0.73
+    lQf2Qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
+    lVf2Vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
     fwb0 <- fixed(0.05); label("Fraction of IV dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: weak-bound D4 initialised to 5% of IV dose
 

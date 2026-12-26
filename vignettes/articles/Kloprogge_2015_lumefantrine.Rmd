@@ -113,7 +113,7 @@ make_events <- function(cohort, regimen) {
                cmt = "depot", GA = GA, PARA = PARA, WT = WT,
                regimen = regimen),
         tibble(id = id, time = obs_times,  evid = 0L, amt = NA_real_,
-               cmt = "Cc", GA = GA, PARA = PARA, WT = WT,
+               cmt = "central", dvid = 1L, GA = GA, PARA = PARA, WT = WT,
                regimen = regimen)
       )
     )

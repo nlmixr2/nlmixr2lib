@@ -151,23 +151,23 @@ Colin_2025_remimazolam_umss <- function() {
     # model can be simulated end to end; see that file for Table 4 traces.
     # ---------------------------------------------------------------------
     lvc <- fixed(0.223)
-    label("Remimazolam central volume V1 for 70 kg (log L)") # SDC1 UMSS stream THETA(1) = 0.223 FIX; Table 4 V1 = 1.25 L/70 kg
+    label("Remimazolam central volume V1 for 70 kg (L)") # SDC1 UMSS stream THETA(1) = 0.223 FIX; Table 4 V1 = 1.25 L/70 kg
     lvp <- fixed(2.38)
-    label("Remimazolam fast peripheral volume V2 for 70 kg (log L)") # SDC1 UMSS stream THETA(2) = 2.38 FIX; Table 4 V2 = 10.8 L/70 kg
+    label("Remimazolam fast peripheral volume V2 for 70 kg (L)") # SDC1 UMSS stream THETA(2) = 2.38 FIX; Table 4 V2 = 10.8 L/70 kg
     lvp2 <- fixed(2.51)
-    label("Remimazolam slow peripheral volume V3 for 70 kg (log L)") # SDC1 UMSS stream THETA(3) = 2.51 FIX; Table 4 V3 = 12.3 L/70 kg
+    label("Remimazolam slow peripheral volume V3 for 70 kg (L)") # SDC1 UMSS stream THETA(3) = 2.51 FIX; Table 4 V3 = 12.3 L/70 kg
     lcl <- fixed(-0.359)
-    label("Remimazolam elimination clearance CL for 70 kg (log L/min)") # SDC1 UMSS stream THETA(4) = -0.359 FIX; Table 4 CL = 0.70 L/min/70 kg
+    label("Remimazolam elimination clearance CL for 70 kg (L/min)") # SDC1 UMSS stream THETA(4) = -0.359 FIX; Table 4 CL = 0.70 L/min/70 kg
     lq <- fixed(0.519)
-    label("Remimazolam fast distributional clearance Q2 for 70 kg (log L/min)") # SDC1 UMSS stream THETA(5) = 0.519 FIX; Table 4 Q2 = 1.68 L/min/70 kg
+    label("Remimazolam fast distributional clearance Q2 for 70 kg (L/min)") # SDC1 UMSS stream THETA(5) = 0.519 FIX; Table 4 Q2 = 1.68 L/min/70 kg
     lq2 <- fixed(-1.47)
-    label("Remimazolam slow distributional clearance Q3 for 70 kg (log L/min)") # SDC1 UMSS stream THETA(6) = -1.47 FIX; Table 4 Q3 = 0.23 L/min/70 kg
+    label("Remimazolam slow distributional clearance Q3 for 70 kg (L/min)") # SDC1 UMSS stream THETA(6) = -1.47 FIX; Table 4 Q3 = 0.23 L/min/70 kg
     lvc_cns7054 <- fixed(2.5)
-    label("CNS 7054 volume of distribution Vm for 70 kg (log L)") # SDC1 UMSS stream THETA(7) = 2.5 FIX; Table 4 Vm = 12.2 L/70 kg
+    label("CNS 7054 volume of distribution Vm for 70 kg (L)") # SDC1 UMSS stream THETA(7) = 2.5 FIX; Table 4 Vm = 12.2 L/70 kg
     lcl_cns7054 <- fixed(-2.69)
-    label("CNS 7054 elimination clearance CLm for 70 kg (log L/min)") # SDC1 UMSS stream THETA(8) = -2.69 FIX; Table 4 CLm = 4.07 L/h/70 kg
+    label("CNS 7054 elimination clearance CLm for 70 kg (L/min)") # SDC1 UMSS stream THETA(8) = -2.69 FIX; Table 4 CLm = 4.07 L/h/70 kg
     lmtt <- fixed(1.38)
-    label("Mean transit time of CNS 7054 formation (log min)") # SDC1 UMSS stream THETA(9) = 1.38 FIX; Table 4 MTT = 3.97 min
+    label("Mean transit time of CNS 7054 formation (min)") # SDC1 UMSS stream THETA(9) = 1.38 FIX; Table 4 MTT = 3.97 min
 
     # ---------------------------------------------------------------------
     # Fentanyl, Ginsberg 1996 two-compartment paediatric model, coded in the
@@ -177,13 +177,13 @@ Colin_2025_remimazolam_umss <- function() {
     # constants, held fixed.
     # ---------------------------------------------------------------------
     lcl_fentanyl <- fixed(log(0.019))
-    label("Fentanyl elimination clearance per kg body weight (log L/min/kg)") # SDC1 UMSS stream 'CL_FENT = 0.019*WEIGHT' (Ginsberg 1996)
+    label("Fentanyl elimination clearance per kg body weight (L/min/kg)") # SDC1 UMSS stream 'CL_FENT = 0.019*WEIGHT' (Ginsberg 1996)
     lvc_fentanyl <- fixed(log(0.32))
-    label("Fentanyl central volume per kg body weight (log L/kg)") # SDC1 UMSS stream 'V10 = 0.32*WEIGHT'
+    label("Fentanyl central volume per kg body weight (L/kg)") # SDC1 UMSS stream 'V10 = 0.32*WEIGHT'
     lvp_fentanyl <- fixed(log(1.49))
-    label("Fentanyl peripheral volume per kg body weight (log L/kg)") # SDC1 UMSS stream 'V11 = 1.49*WEIGHT'
+    label("Fentanyl peripheral volume per kg body weight (L/kg)") # SDC1 UMSS stream 'V11 = 1.49*WEIGHT'
     lq_fentanyl <- fixed(log(0.036))
-    label("Fentanyl intercompartmental clearance per kg body weight (log L/min/kg)") # SDC1 UMSS stream 'Q11 = 0.036*WEIGHT'
+    label("Fentanyl intercompartmental clearance per kg body weight (L/min/kg)") # SDC1 UMSS stream 'Q11 = 0.036*WEIGHT'
 
     # ---------------------------------------------------------------------
     # UMSS pharmacodynamics, Table 5. Every parameter is estimated on the

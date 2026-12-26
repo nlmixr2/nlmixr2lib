@@ -104,7 +104,7 @@ Axelsen_2024_selexipag_pediatric <- function() {
     # back-transforms to Tlag1Half = 0.334 h (Table 1) and hence a typical lag
     # of 0.668 h. The value was not updated by the pediatric fit; it stays
     # fixed at the adult value.
-    logittlag <- fixed(-0.69); label("Logit-scale absorption lag time; tlag = 2 * expit(logittlag), bounded on (0, 2) h")  # Supplementary Table S3 control stream $THETA 11: "-0.69 FIX ; 11 log(Tlag1Half/(1-Tlag1Half)) (0.334)"; Table 1 pediatric column: Tlag1Half = 0.334 h (FIX)
+    logittlag <- fixed(-0.69); label("Logit-scale absorption lag time; tlag = 2 * expit(logittlag), bounded on (0, 2) h (unitless)")  # Supplementary Table S3 control stream $THETA 11: "-0.69 FIX ; 11 log(Tlag1Half/(1-Tlag1Half)) (0.334)"; Table 1 pediatric column: Tlag1Half = 0.334 h (FIX)
 
     # ---------------- Metabolite (JNJ-68006861 / ACT-333679) ------------------
     # kmet is the first-order rate constant carrying selexipag out of the
@@ -131,9 +131,9 @@ Axelsen_2024_selexipag_pediatric <- function() {
     e_wt_vc        <-  0.805;  label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 pediatric column: beta_Vp(WEIGHTBL) = 0.805, RSE 11.3%
     e_wt_vc_act    <-  0.542;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 pediatric column: beta_Vm(WEIGHTBL) = 0.542, RSE 11.4%; Results note this is ~30% smaller than the adult value of 0.803
     e_sexf_km_act  <-  0.145;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 pediatric column: beta_km(SEXN_0) = 0.145, RSE 29.1%; carried on the male indicator (1 - SEXF) because females are the reference
-    e_era_km_act   <-  0.186;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km")            # Table 1 pediatric column: beta_km(COPAH1_1) = 0.186, RSE 34.8%
-    e_pde5_km_act  <-  0.0495; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km")          # Table 1 pediatric column: beta_km(COPAH2_1) = 0.0495, RSE 116% (imprecise but retained to keep the four-level categorical intact)
-    e_combo_km_act <-  0.368;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km")         # Table 1 pediatric column: beta_km(COPAH3_1) = 0.368, RSE 15.3%
+    e_era_km_act   <-  0.186;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 pediatric column: beta_km(COPAH1_1) = 0.186, RSE 34.8%
+    e_pde5_km_act  <-  0.0495; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 pediatric column: beta_km(COPAH2_1) = 0.0495, RSE 116% (imprecise but retained to keep the four-level categorical intact)
+    e_combo_km_act <-  0.368;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 pediatric column: beta_km(COPAH3_1) = 0.368, RSE 15.3%
 
     # ---------------- IIV (variances on the log / logit scale) ----------------
     # Table 1's note states "omega values reported as standard deviation", and

@@ -114,8 +114,8 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 rat blood to plasma ratio = 1.0
     fu_plasma <- fixed(7.2e-4) ; label("Fraction unbound in plasma fupls (unitless)")            # Table S4 rat fupls = 7.2E-4
-    fu_ew     <- fixed(1.1e-3) ; label("Fraction unbound in lung extracellular water fuEW")      # Table S4 rat fuEW = 1.1E-3
-    fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW")      # Supporting Information: "a fixed value of 1 was used for fuIW"
+    fu_ew     <- fixed(1.1e-3) ; label("Fraction unbound in lung extracellular water fuEW (fraction)")      # Table S4 rat fuEW = 1.1E-3
+    fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW (fraction)")      # Supporting Information: "a fixed value of 1 was used for fuIW"
 
     # =====================================================================
     # 5. Lung parameters carried over from the mouse fit (Table S8).
@@ -127,8 +127,8 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     #    Because rat pH_IW (7.36) equals mouse pH_IW, the rat value recovers
     #    the mouse estimate 3.48e6 exactly.
     # =====================================================================
-    lperm_cells   <- fixed(log(55.7))       ; label("Permeability of lung cells PermCells (cm/h, log scale)")  # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
-    lfulys_fnilys <- fixed(log(1.9411e-8))  ; label("Product fuLYS*fniLYS in lysosomes (unitless, log scale)") # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9)
+    lperm_cells   <- fixed(log(55.7))       ; label("Permeability of lung cells PermCells (cm/h)")  # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
+    lfulys_fnilys <- fixed(log(1.9411e-8))  ; label("Product fuLYS*fniLYS in lysosomes (unitless)") # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9)
 
     # =====================================================================
     # 6. Random effects (Table S6).

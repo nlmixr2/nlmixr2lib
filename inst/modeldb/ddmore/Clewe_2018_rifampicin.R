@@ -107,7 +107,7 @@ Clewe_2018_rifampicin <- function() {
     # estimated upstream on the single-drug data and held fixed when the
     # GPDI interaction parameters were fit on the combination data.
     kg      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
-    kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN (1/day^2; KFS = kfslin * t)")                   # .mod $THETA(2)/100 FIX
+    kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
     kfn     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
     ksn     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
@@ -116,60 +116,60 @@ Clewe_2018_rifampicin <- function() {
     s0      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
 
     # ---- CONMED_INH_CC (H) exposure-response (FIXED from mono-data fit) ----
-    hfdemax <- fixed(22.2209)      ; label("CONMED_INH_CC Emax on Fbugs (FD; 1/h-equivalent killing-rate scalar inside the Bliss combination)")        # .mod $THETA(9) FIX
-    hfdec50 <- fixed(0.168431)     ; label("CONMED_INH_CC EC50 on Fbugs (FD; mg/L) - reference, modulated by adaptive resistance")                     # .mod $THETA(10) FIX
-    hfdgam  <- fixed(1.90157)      ; label("CONMED_INH_CC Hill exponent on Fbugs (FD)")                                                                # .mod $THETA(11) FIX
-    hsdemax <- fixed(8.55316)      ; label("CONMED_INH_CC Emax on Sbugs (SD; 1/h)")                                                                    # .mod $THETA(12) FIX
-    hsdec50 <- fixed(0.0328672)    ; label("CONMED_INH_CC EC50 on Sbugs (SD; mg/L) - reference, modulated by adaptive resistance")                     # .mod $THETA(13) FIX
-    hsdgam  <- fixed(1.74098)      ; label("CONMED_INH_CC Hill exponent on Sbugs (SD)")                                                                # .mod $THETA(14) FIX
+    hfdemax <- fixed(22.2209)      ; label("CONMED_INH_CC Emax on Fbugs; FD; 1/h-equivalent killing-rate scalar inside the Bliss combination (1/h)")        # .mod $THETA(9) FIX
+    hfdec50 <- fixed(0.168431)     ; label("CONMED_INH_CC EC50 on Fbugs; reference, modulated by adaptive resistance (mg/L)")                     # .mod $THETA(10) FIX
+    hfdgam  <- fixed(1.90157)      ; label("CONMED_INH_CC Hill exponent on Fbugs; FD (unitless)")                                                                # .mod $THETA(11) FIX
+    hsdemax <- fixed(8.55316)      ; label("CONMED_INH_CC Emax on Sbugs; SD (1/h)")                                                                    # .mod $THETA(12) FIX
+    hsdec50 <- fixed(0.0328672)    ; label("CONMED_INH_CC EC50 on Sbugs; reference, modulated by adaptive resistance (mg/L)")                     # .mod $THETA(13) FIX
+    hsdgam  <- fixed(1.74098)      ; label("CONMED_INH_CC Hill exponent on Sbugs; SD (unitless)")                                                                # .mod $THETA(14) FIX
 
     # ---- CONMED_INH_CC adaptive resistance (FIXED) ----
-    kon      <- fixed(0.0205994)   ; label("CONMED_INH_CC adaptive-resistance kON: rate of AROFF -> ARON conversion ((mg/L)^-1 day^-1, multiplied by CONMED_INH_CC)") # .mod $THETA(15) FIX
+    kon      <- fixed(0.0205994)   ; label("CONMED_INH_CC adaptive-resistance kON: rate of AROFF -> ARON conversion; multiplied by CONMED_INH_CC ((mg/L)^-1*day^-1)") # .mod $THETA(15) FIX
     koff     <- fixed(0)           ; label("CONMED_INH_CC adaptive-resistance kOFF: rate of ARON -> AROFF reversion (1/day)")                            # .mod $THETA(16) FIX (= 0)
     arlinfd  <- fixed(522.42)      ; label("Linear-resistance slope on the CONMED_INH_CC EC50 for Fbugs ARLINFD (unitless)")                            # .mod $THETA(17) FIX
     arlinsd  <- fixed(2352.28)     ; label("Linear-resistance slope on the CONMED_INH_CC EC50 for Sbugs ARLINSD (unitless)")                            # .mod $THETA(18) FIX
 
     # ---- CONMED_RIF_CC (R) exposure-response (FIXED from mono-data fit) ----
-    rfdemax <- fixed(1.96922)      ; label("CONMED_RIF_CC Emax on Fbugs (FD; ratio relative to hfdemax: the Bliss equation pre-multiplies by hfdemax)") # .mod $THETA(19) FIX
-    rfdec50 <- fixed(0.0030258)    ; label("CONMED_RIF_CC EC50 on Fbugs (FD; mg/L)")                                                                   # .mod $THETA(20) FIX
-    rfgemax <- fixed(1)            ; label("CONMED_RIF_CC growth-inhibition Emax on Fbugs growth-rate (FG; unitless 1 - sigmoid)")                     # .mod $THETA(21) FIX
-    rfgec50 <- fixed(0.388407)     ; label("CONMED_RIF_CC growth-inhibition EC50 on Fbugs growth-rate (FG; mg/L)")                                     # .mod $THETA(22) FIX
-    rfggam  <- fixed(2.80234)      ; label("CONMED_RIF_CC growth-inhibition Hill exponent on Fbugs growth-rate (FG)")                                  # .mod $THETA(23) FIX
-    rsdemax <- fixed(1.79211)      ; label("CONMED_RIF_CC Emax on Sbugs (SD; 1/h)")                                                                    # .mod $THETA(24) FIX
-    rsdec50 <- fixed(0.0112798)    ; label("CONMED_RIF_CC EC50 on Sbugs (SD; mg/L)")                                                                   # .mod $THETA(25) FIX
-    rndk    <- fixed(3.28587)      ; label("CONMED_RIF_CC first-order kill-rate constant on Nbugs ((mg/L)^-1 day^-1)")                                   # .mod $THETA(26) FIX
+    rfdemax <- fixed(1.96922)      ; label("CONMED_RIF_CC Emax on Fbugs; FD; ratio relative to hfdemax: the Bliss equation pre-multiplies by hfdemax (unitless)") # .mod $THETA(19) FIX
+    rfdec50 <- fixed(0.0030258)    ; label("CONMED_RIF_CC EC50 on Fbugs; FD (mg/L)")                                                                   # .mod $THETA(20) FIX
+    rfgemax <- fixed(1)            ; label("CONMED_RIF_CC growth-inhibition Emax on Fbugs growth-rate; FG; 1 - sigmoid (unitless)")                     # .mod $THETA(21) FIX
+    rfgec50 <- fixed(0.388407)     ; label("CONMED_RIF_CC growth-inhibition EC50 on Fbugs growth-rate; FG (mg/L)")                                     # .mod $THETA(22) FIX
+    rfggam  <- fixed(2.80234)      ; label("CONMED_RIF_CC growth-inhibition Hill exponent on Fbugs growth-rate; FG (unitless)")                                  # .mod $THETA(23) FIX
+    rsdemax <- fixed(1.79211)      ; label("CONMED_RIF_CC Emax on Sbugs; SD (1/h)")                                                                    # .mod $THETA(24) FIX
+    rsdec50 <- fixed(0.0112798)    ; label("CONMED_RIF_CC EC50 on Sbugs; SD (mg/L)")                                                                   # .mod $THETA(25) FIX
+    rndk    <- fixed(3.28587)      ; label("CONMED_RIF_CC first-order kill-rate constant on Nbugs ((mg/L)^-1*day^-1)")                                   # .mod $THETA(26) FIX
 
     # ---- CONMED_EMB_CC (E) exposure-response (FIXED from mono-data fit) ----
-    efdemax <- fixed(2.2073)       ; label("CONMED_EMB_CC Emax on Fbugs (FD; ratio relative to hfdemax)")                                              # .mod $THETA(27) FIX
-    efdec50 <- fixed(0.860332)     ; label("CONMED_EMB_CC EC50 on Fbugs (FD; mg/L)")                                                                   # .mod $THETA(28) FIX
-    efdgam  <- fixed(2.45751)      ; label("CONMED_EMB_CC Hill exponent on Fbugs (FD)")                                                                # .mod $THETA(29) FIX
-    esdk    <- fixed(4.38781)      ; label("CONMED_EMB_CC first-order kill-rate constant on Sbugs ((mg/L)^-1 day^-1, scaled by interaction terms)")      # .mod $THETA(30) FIX
+    efdemax <- fixed(2.2073)       ; label("CONMED_EMB_CC Emax on Fbugs; FD; ratio relative to hfdemax (unitless)")                                              # .mod $THETA(27) FIX
+    efdec50 <- fixed(0.860332)     ; label("CONMED_EMB_CC EC50 on Fbugs; FD (mg/L)")                                                                   # .mod $THETA(28) FIX
+    efdgam  <- fixed(2.45751)      ; label("CONMED_EMB_CC Hill exponent on Fbugs; FD (unitless)")                                                                # .mod $THETA(29) FIX
+    esdk    <- fixed(4.38781)      ; label("CONMED_EMB_CC first-order kill-rate constant on Sbugs; scaled by interaction terms ((mg/L)^-1*day^-1)")      # .mod $THETA(30) FIX
 
     # ---- GPDI: CONMED_INH_CC(H) - CONMED_RIF_CC(R) PD interaction ----
-    fdirh   <- -0.683351           ; label("GPDI: CONMED_RIF_CC -> CONMED_INH_CC-FD interaction shift on EC50_H_FD (unitless; lower bound -1)")                  # .mod $THETA(31) (estimable, lower bound -1)
-    fdihr   <- fixed(0)            ; label("GPDI: CONMED_INH_CC -> CONMED_RIF_CC-FD interaction shift on EC50_R_FD (unitless; FIX = 0)")                         # .mod $THETA(32) FIX (= 0)
+    fdirh   <- -0.683351           ; label("GPDI: CONMED_RIF_CC -> CONMED_INH_CC-FD interaction shift on EC50_H_FD; lower bound -1 (unitless)")                  # .mod $THETA(31) (estimable, lower bound -1)
+    fdihr   <- fixed(0)            ; label("GPDI: CONMED_INH_CC -> CONMED_RIF_CC-FD interaction shift on EC50_R_FD; FIX = 0 (unitless)")                         # .mod $THETA(32) FIX (= 0)
     sdirh   <- 1.52908             ; label("GPDI: CONMED_RIF_CC -> CONMED_INH_CC-SD interaction shift on EC50_H_SD (unitless)")                                  # .mod $THETA(33) (estimable)
     sdihr   <- 10.7494             ; label("GPDI: CONMED_INH_CC -> CONMED_RIF_CC-SD interaction shift on EC50_R_SD (unitless)")                                  # .mod $THETA(34) (estimable)
 
     # ---- GPDI: CONMED_INH_CC(H) - CONMED_EMB_CC(E) PD interaction ----
     fdieh   <- 1.80936             ; label("GPDI: CONMED_EMB_CC -> CONMED_INH_CC-FD interaction shift on EC50_H_FD (unitless)")                                  # .mod $THETA(35) (estimable)
-    fdihe   <- fixed(0)            ; label("GPDI: CONMED_INH_CC -> CONMED_EMB_CC-FD interaction shift on EC50_E_FD (unitless; FIX = 0)")                         # .mod $THETA(36) FIX (= 0)
-    sdieh   <- 0.0854746           ; label("GPDI: CONMED_EMB_CC -> CONMED_INH_CC-SD interaction shift on EC50_H_SD (unitless; conditional on CONMED_EMB_CC > 0)")          # .mod $THETA(37) (estimable, IF CONMED_EMB_CC > 0)
-    sdihe   <- 91.4222             ; label("GPDI: CONMED_INH_CC -> CONMED_EMB_CC-SD interaction shift on CONMED_EMB_CC-SD term (unitless; conditional on CONMED_INH_CC > 0)")        # .mod $THETA(38) (estimable, IF CONMED_INH_CC > 0)
+    fdihe   <- fixed(0)            ; label("GPDI: CONMED_INH_CC -> CONMED_EMB_CC-FD interaction shift on EC50_E_FD; FIX = 0 (unitless)")                         # .mod $THETA(36) FIX (= 0)
+    sdieh   <- 0.0854746           ; label("GPDI: CONMED_EMB_CC -> CONMED_INH_CC-SD interaction shift on EC50_H_SD; conditional on CONMED_EMB_CC > 0 (unitless)")          # .mod $THETA(37) (estimable, IF CONMED_EMB_CC > 0)
+    sdihe   <- 91.4222             ; label("GPDI: CONMED_INH_CC -> CONMED_EMB_CC-SD interaction shift on CONMED_EMB_CC-SD term; conditional on CONMED_INH_CC > 0 (unitless)")        # .mod $THETA(38) (estimable, IF CONMED_INH_CC > 0)
 
     # ---- GPDI: CONMED_RIF_CC(R) - CONMED_EMB_CC(E) PD interaction ----
-    fdier   <- -0.662812           ; label("GPDI: CONMED_EMB_CC -> CONMED_RIF_CC-FD interaction shift on EC50_R_FD (unitless; conditional on CONMED_EMB_CC > 0)")          # .mod $THETA(39) (estimable, IF CONMED_EMB_CC > 0)
-    fdire   <- fixed(-0.99999)     ; label("GPDI: CONMED_RIF_CC -> CONMED_EMB_CC-FD interaction shift on EC50_E_FD (unitless; FIX at -0.99999, near-floor)")     # .mod $THETA(40) FIX
-    sdier   <- 1.70602             ; label("GPDI: CONMED_EMB_CC -> CONMED_RIF_CC-SD interaction shift on EC50_R_SD (unitless; conditional on CONMED_EMB_CC > 0)")          # .mod $THETA(41) (estimable, IF CONMED_EMB_CC > 0)
+    fdier   <- -0.662812           ; label("GPDI: CONMED_EMB_CC -> CONMED_RIF_CC-FD interaction shift on EC50_R_FD; conditional on CONMED_EMB_CC > 0 (unitless)")          # .mod $THETA(39) (estimable, IF CONMED_EMB_CC > 0)
+    fdire   <- fixed(-0.99999)     ; label("GPDI: CONMED_RIF_CC -> CONMED_EMB_CC-FD interaction shift on EC50_E_FD; FIX at -0.99999, near-floor (unitless)")     # .mod $THETA(40) FIX
+    sdier   <- 1.70602             ; label("GPDI: CONMED_EMB_CC -> CONMED_RIF_CC-SD interaction shift on EC50_R_SD; conditional on CONMED_EMB_CC > 0 (unitless)")          # .mod $THETA(41) (estimable, IF CONMED_EMB_CC > 0)
     sdire   <- 479.458             ; label("GPDI: CONMED_RIF_CC -> CONMED_EMB_CC-SD interaction shift on CONMED_EMB_CC-SD term (unitless)")                                # .mod $THETA(42) (estimable)
 
     # ---- GPDI: CONMED_EMB_CC(E) modulating the CONMED_RIF_CC-CONMED_INH_CC interaction ----
-    sdierh  <- -0.677036           ; label("GPDI: CONMED_EMB_CC -> (CONMED_RIF_CC-CONMED_INH_CC SDIRH) interaction shift on EC50_H_SD (unitless; conditional on CONMED_EMB_CC > 0)") # .mod $THETA(43) (estimable, IF CONMED_EMB_CC > 0)
+    sdierh  <- -0.677036           ; label("GPDI: CONMED_EMB_CC -> (CONMED_RIF_CC-CONMED_INH_CC SDIRH) interaction shift on EC50_H_SD; conditional on CONMED_EMB_CC > 0 (unitless)") # .mod $THETA(43) (estimable, IF CONMED_EMB_CC > 0)
 
     # ---- Residual error: additive on the natural-log bacterial-density scale (M3 method
     # in the source .mod for below-LOQ data; the censoring is handled at fit time via
     # the data's `cens` column rather than inside the model file). ----
-    addSd   <- fixed(sqrt(0.936573))  ; label("Additive residual SD on log(Fbugs + Sbugs); SD = sqrt(SIGMA(1)) on the natural-log scale") # .mod $SIGMA(1) FIX = 0.936573 (variance)
+    addSd   <- fixed(sqrt(0.936573))  ; label("Additive residual SD on log(Fbugs + Sbugs); SD = sqrt(SIGMA(1)) on the natural-log scale (unitless)") # .mod $SIGMA(1) FIX = 0.936573 (variance)
   })
 
   model({

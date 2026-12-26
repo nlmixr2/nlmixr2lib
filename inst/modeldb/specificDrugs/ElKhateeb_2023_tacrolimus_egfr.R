@@ -110,7 +110,7 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     # fall per halving of eGFR, and on the authors' dataset (Supplementary
     # File 1) a -2LL drop of 55 from the base model against the published 50;
     # the centred power form drops it by 2.
-    e_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (per L/h/1.73 m^2)") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
+    e_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (1/(L/h/1.73 m^2))") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
 
     fa <- fixed(1); label("Fraction of the oral dose absorbed (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fa = 1, held constant; Monolix script fa = 1
     egut <- fixed(0.86); label("Gut-wall extraction ratio, 1 - fg (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fg = 0.14, held constant; Monolix script fg = 0.14; egut = 1 - 0.14

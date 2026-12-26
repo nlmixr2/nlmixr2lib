@@ -31,10 +31,10 @@ Jeong_2026_sirolimus <- function() {
     ),
     PAGE = list(
       description = "Postmenstrual age.",
-      units = "weeks (this model; canonical PAGE is months)",
+      units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "Drives the sigmoid maturation of CL/F, MF = PAGE^Hill / (TM50^Hill + PAGE^Hill), with TM50 = 62.9 weeks and Hill = 2.94 (both fixed). The paper had no gestational-age data and derived PMA from chronological age assuming a gestational age of 40 weeks (Results), i.e. PAGE = 40 + postnatal age in weeks. Supply PAGE in WEEKS.",
+      notes = "Drives the sigmoid maturation of CL/F, MF = PAGE^Hill / (TM50^Hill + PAGE^Hill), with TM50 = 62.9 weeks and Hill = 2.94 (both fixed). The paper had no gestational-age data and derived PMA from chronological age assuming a gestational age of 40 weeks (Results), i.e. PAGE = 40 + postnatal age in weeks. Supply PAGE in WEEKS. Units: this model; canonical PAGE is months.",
       source_name = "PMA"
     ),
     HGB = list(
@@ -106,7 +106,7 @@ Jeong_2026_sirolimus <- function() {
     e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc/F and Vp/F (unitless)") # Results equation and Figure S1: (Weight/70) on Vc and Vp
 
     # Sigmoid postmenstrual-age maturation of CL (fixed to literature values).
-    ltm50_cl <- fixed(log(62.9)); label("Postmenstrual age at 50% CL maturation, TM50 (weeks)") # Table 2 TM50 = 62.9 weeks, fixed
+    ltm50_cl <- fixed(log(62.9)); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 TM50 = 62.9 weeks, fixed
     lhill_cl <- fixed(log(2.94)); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 Hill = 2.94, fixed
 
     # Linear haemoglobin effect on CL: CL * (1 - 0.155 * (Hgb - 12.6)).
@@ -121,7 +121,7 @@ Jeong_2026_sirolimus <- function() {
     # so the 'proportional' residual is additive on the log scale. Table 2
     # SIGMA 'RV (proportional)' = 0.13 is read as the NONMEM variance, so the
     # log-scale SD is sqrt(0.13) = 0.3606.
-    expSd <- sqrt(0.13); label("Residual error SD on the natural-log concentration scale") # Table 2 SIGMA 'RV (proportional)' = 0.13 (variance; RSE 19.5%)
+    expSd <- sqrt(0.13); label("Residual error SD on the natural-log concentration scale (unitless)") # Table 2 SIGMA 'RV (proportional)' = 0.13 (variance; RSE 19.5%)
   })
 
   model({

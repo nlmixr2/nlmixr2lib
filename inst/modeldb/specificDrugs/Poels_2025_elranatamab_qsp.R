@@ -187,7 +187,7 @@ Poels_2025_elranatamab_qsp <- function() {
     lvc      <- fixed(log(4.25));      label("Central volume of distribution (L)")                  # Suppl Table 3 Sect 1.1: Vc [V1], preliminary popPK
     lvp      <- fixed(log(7.8));       label("Peripheral volume of distribution (L)")               # Suppl Table 3 Sect 1.1: Vp [V2], preliminary popPK
     lq       <- fixed(log(0.008416));  label("Inter-compartmental clearance (L/h)")                 # Suppl Table 3 Sect 1.1: Q, preliminary popPK
-    lcl      <- fixed(log(0.0139583)); label("Elimination clearance (L/h; reported as 13.9583 mL/h)")  # Suppl Table 3 Sect 1.1: CL, preliminary popPK; kel = CL/Vc
+    lcl      <- fixed(log(0.0139583)); label("Elimination clearance; reported as 13.9583 mL/h (L/h)")  # Suppl Table 3 Sect 1.1: CL, preliminary popPK; kel = CL/Vc
 
     # --- T cells and cytokines in the central compartment ---------------
     lktc_c_bm <- log(0.2);        label("T-cell transport rate, central to bone marrow (1/h)")      # Suppl Table 3 Sect 1.2: k_TC_c_BM, estimated with clinical data and literature
@@ -207,7 +207,7 @@ Poels_2025_elranatamab_qsp <- function() {
     lkg1        <- log(1500);         label("Linear-phase myeloma growth rate (cells/uL/h)")        # Suppl Table 3 Sect 2.2: kg1, calibrated with clinical data and literature
     psi_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
     lalpha_kill <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
-    lkm_kill    <- log(4.25e-4);      label("Trimer:myeloma-cell ratio at half-maximum kill (pM per cells/uL)")  # Suppl Table 3 Sect 2.2: km, estimated with clinical data and literature
+    lkm_kill    <- log(4.25e-4);      label("Trimer:myeloma-cell ratio at half-maximum kill (pM/(cells/uL))")  # Suppl Table 3 Sect 2.2: km, estimated with clinical data and literature
     ln_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
     ltau_mm     <- log(24);           label("Transit time through the myeloma-cell death chain (h)")  # Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with clinical data and literature
     lmm_max     <- log(3e6);          label("Maximum myeloma-cell burden in bone marrow (cells/uL)")  # Suppl Table 3 Sect 2.2: MM_max, estimated with clinical data
@@ -252,20 +252,20 @@ Poels_2025_elranatamab_qsp <- function() {
     # in Figure 2b are strongly right-skewed, which rules out the arithmetic
     # midpoint), and every one is flagged in the vignette Assumptions and
     # deviations. Vary them to reproduce the paper's virtual populations.
-    lsbcma0_central   <- log(5329);   label("Baseline free soluble BCMA in central (pM; published range 185-153520 = 1-830 ng/mL)")   # Suppl Table 2: sBCMA_c range; default = geometric midpoint, no point estimate published
-    ltcell0_central   <- log(203);    label("Baseline CD3+ T cells in central (cells/uL; published range 16-2580)")                   # Suppl Table 2: Tc_c range; default = geometric midpoint, no point estimate published
-    lmm0              <- log(2.25e5); label("Baseline myeloma-cell burden in bone marrow (cells/uL; published range 0-450000)")       # Suppl Table 2: MM range; default = arithmetic midpoint (range starts at 0, so no geometric midpoint exists)
-    lmprotein0        <- log(18.7);   label("Baseline serum M-protein (g/L; published range 0-70)")                                   # Suppl Table 2: M_P range; default = geometric midpoint of 5-70 g/L, 5 g/L being the IMWG measurability floor the paper cites
-    lflc0             <- log(400.9);  label("Baseline involved serum free light chain (mg/L; published range 0.92-174680)")           # Suppl Table 2: FLC range; default = geometric midpoint, no point estimate published
+    lsbcma0_central   <- log(5329);   label("Baseline free soluble BCMA in central; published range 185-153520 = 1-830 ng/mL (pM)")   # Suppl Table 2: sBCMA_c range; default = geometric midpoint, no point estimate published
+    ltcell0_central   <- log(203);    label("Baseline CD3+ T cells in central; published range 16-2580 (cells/uL)")                   # Suppl Table 2: Tc_c range; default = geometric midpoint, no point estimate published
+    lmm0              <- log(2.25e5); label("Baseline myeloma-cell burden in bone marrow; published range 0-450000 (cells/uL)")       # Suppl Table 2: MM range; default = arithmetic midpoint (range starts at 0, so no geometric midpoint exists)
+    lmprotein0        <- log(18.7);   label("Baseline serum M-protein; published range 0-70 (g/L)")                                   # Suppl Table 2: M_P range; default = geometric midpoint of 5-70 g/L, 5 g/L being the IMWG measurability floor the paper cites
+    lflc0             <- log(400.9);  label("Baseline involved serum free light chain; published range 0.92-174680 (mg/L)")           # Suppl Table 2: FLC range; default = geometric midpoint, no point estimate published
     cytokine0_central <- fixed(2.857); label("Baseline cytokine (IL-6) concentration in central (pg/mL)")                             # Suppl Table 2: C_c initial value, reported explicitly
 
     # --- Unit conversion --------------------------------------------------
     # Supplementary Eqs 8, 10, 20 and 21 convert (receptors/cell x cells/uL)
     # to pM as `L_to_uL / av_num * 1e12`, i.e. 1e6 uL/L / Avogadro x 1e12.
-    sbcma_pm_per_ngml <- fixed(185); label("Soluble BCMA conversion scale (pM per ng/mL)")  # derived from the paper's own two scales: Suppl Table 2 range 185-153520 pM equals the 1-830 ng/mL plausible-patient range of Figure 2b
+    sbcma_pm_per_ngml <- fixed(185); label("Soluble BCMA conversion scale (pM/(ng/mL))")  # derived from the paper's own two scales: Suppl Table 2 range 185-153520 pM equals the 1-830 ng/mL plausible-patient range of Figure 2b
 
     # --- Residual error ---------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # the source is a simulation-only QSP model and reports no residual-error model
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # the source is a simulation-only QSP model and reports no residual-error model
   })
 
   model({

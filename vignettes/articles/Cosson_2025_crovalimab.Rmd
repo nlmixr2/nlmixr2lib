@@ -76,7 +76,7 @@ The same information is available programmatically via
 | `e_age_ka` | -0.459 | Table S3 'Age on Ka'; Supplemental Results equation |
 | IIV CL, V2, Ka, F, V3, Q | 0.206, 0.224, 0.383, 1.16, 0.706, 0.584 (SD) | Table S3; variance = SD^2 |
 | `propSd` | 0.113 | Table S3 'Proportional RUV' |
-| `addSdIntensive` / `addSdSparse` | 1.01 / 14.4 ug/mL | Table S3 'Additive RUV rich / sparse sampling' |
+| `addSd_Cc_intensive` / `addSd_Cc_sparse` | 1.01 / 14.4 ug/mL | Table S3 'Additive RUV rich / sparse sampling' |
 | `etaaddSd` | 0.787 (SD) | Table S3 'IIV additive RUV'; control stream `THETA(9)*EXP(ETA(8))` |
 | `cl = cl_exp_inf + cl_exp_component * exp(-cl_exp_kdes * t)` | n/a | Control stream `$DES` `(CLN + CLS*EXP(-KD*T))/V2` |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Control stream `$DES` (ADVAN6, 3 compartments) |

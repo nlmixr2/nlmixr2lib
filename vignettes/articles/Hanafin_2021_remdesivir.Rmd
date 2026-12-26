@@ -1,0 +1,653 @@
+---
+title: "Remdesivir mouse-to-human mechanism-based PK (Hanafin 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remdesivir mouse-to-human mechanism-based PK (Hanafin 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hanafin et al. fitted a mechanism-based model of remdesivir, its plasma
+nucleoside metabolite GS-441524 ("Nuc") and the total phosphorylated nucleoside
+in lung ("TNuc") to mouse data, scaled it allometrically to a 70 kg human, and
+separately fitted a reduced human model to digitized single-ascending-dose data.
+The three parameter sets are packaged as three models that share this article:
+
+* `Hanafin_2021_remdesivir_mouse` -- the mouse fit (Table 1, Equations 1-5).
+* `Hanafin_2021_remdesivir_human_allometric` -- the allometric human projection
+  (Table 2, Equation 6), used for the paper's clinical simulations (Figure 3,
+  Table 3).
+* `Hanafin_2021_remdesivir_human_digitized` -- the human fit to digitized
+  healthy-volunteer data (Supplementary Methods Equations 6-9, Table S1,
+  Figures S1-S2).
+
+* Citation: `r rxode2::rxode(readModelDb("Hanafin_2021_remdesivir_mouse"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12584> (open access,
+  [PMC7894405](https://pmc.ncbi.nlm.nih.gov/articles/PMC7894405/))
+
+```{r descriptions, echo = FALSE, results = "asis"}
+for (m in c("Hanafin_2021_remdesivir_mouse",
+            "Hanafin_2021_remdesivir_human_allometric",
+            "Hanafin_2021_remdesivir_human_digitized")) {
+  cat("* **", m, "**: ", rxode2::rxode(readModelDb(m))$description, "\n", sep = "")
+}
+```
+
+# Population
+
+**Mouse model.** Female carboxylesterase-1c knockout (Ces1c -/-) mice on a
+C57BL/6J background (Methods, "Pharmacokinetic data"; data from Sheahan 2017).
+Plasma remdesivir and GS-441524 were measured in 3 mice per timepoint at 0.25,
+0.5, 1, 2, 4, 6, 8 and 12 h after a single 25 mg/kg subcutaneous (SC) dose. Lung
+total nucleoside phosphates were measured in terminal samples at 1, 2, 6, 12 and
+24 h after 25 mg/kg SC twice daily or 50 mg/kg SC once daily. The Ces1c knockout
+removes a plasma esterase that mice carry and humans do not. Fitting was
+naive-pooled (Phoenix WinNonlin 8.2), so the model has no between-animal
+variability.
+
+**Human projection.** No human data were fitted. Parameters are the mouse
+estimates scaled to 70 kg (Table 2). The projection was compared with
+healthy-volunteer Cmax, AUC and half-life after 200 mg IV over 30 min on day 1
+and 100 mg daily thereafter (EMA compassionate-use summary; day 1 N = 8, day 5
+N = 7; Table 3).
+
+**Human fit to digitized data.** Mean remdesivir and GS-441524 plasma
+concentrations from the single-ascending-dose study of Humeniuk 2020 (3 to
+225 mg, 2 h IV infusion, sampling to 144 h) were digitized and fitted by naive
+pooling (Supplementary Methods).
+
+The same information is available programmatically, e.g.
+`readModelDb("Hanafin_2021_remdesivir_mouse")()$population`.
+
+# Source trace
+
+Each `ini()` value also carries an in-file comment pointing to its source.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| mouse | `d/dt(depot)`, `d/dt(central)` | n/a | Equations 1-2 |
+| mouse | `d/dt(central_gs441524)`, `d/dt(peripheral1_gs441524)` | n/a | Equations 3-4 |
+| mouse | `d/dt(lung_gs443902)` | n/a | Equation 5 |
+| mouse | `lka` | log(3.31 1/h) | Table 1, ka |
+| mouse | `lvc` | log(2.05 L/kg) | Table 1, VRem |
+| mouse | `lkmet` | log(1.95 1/h) | Table 1, kmet |
+| mouse | `lvc_gs441524` | log(5.35 L/kg) | Table 1, VNuc,Plasma |
+| mouse | `lvp_gs441524` | log(11.7 L/kg) | Table 1, VNuc,Tissue |
+| mouse | `lq_gs441524` | log(1.15 L/h/kg) | Table 1, QNuc |
+| mouse | `lkmet_gs443902` | log(0.217 1/h) | Table 1, kLung |
+| mouse | `lv_lung_gs443902` | log(1.69 L/kg) | Table 1, VNTP,Lung |
+| mouse | `lcl_lung_gs443902` | log(2.26 L/h/kg) | Table 1, CLNTP,Lung |
+| mouse | `addSd` | 0.412 uM | Table 1, ErrorRem,Plasma (additive) |
+| mouse | `propSd_gs441524` | 0.278 | Table 1, ErrorNuc,Plasma 27.8% |
+| mouse | `propSd_Clung_gs443902` | 0.489 | Table 1, ErrorNTP,Lung 48.9% |
+| mouse, allometric | `mw_remdesivir` | 602.6 g/mol | Methods, "Pharmacokinetic data" |
+| allometric | scaling | 70 kg / 0.025 kg; exponents 1, 0.75, -0.25 | Equation 6, Methods "Allometric scaling" |
+| allometric | `lvc` | log(2.05 L/kg) | Table 2, VRem |
+| allometric | `lkmet` | log(0.268 1/h) | Table 2, kmet |
+| allometric | `lvc_gs441524` | log(5.35 L/kg) | Table 2, VNuc,Plasma |
+| allometric | `lvp_gs441524` | log(11.7 L/kg) | Table 2, VNuc,Tissue |
+| allometric | `lq_gs441524` | log(0.158 L/h/kg) | Table 2, QNuc |
+| allometric | `lkmet_gs443902` | log(0.030 1/h) | Table 2, kLung |
+| allometric | `lv_lung_gs443902` | log(1.69 L/kg) | Table 2, VNTP,Lung |
+| allometric | `lcl_lung_gs443902` | log(0.311 L/h/kg) | Table 2, CLNTP,Lung |
+| digitized | `d/dt(central)` ... `d/dt(peripheral1_gs441524)` | n/a | Supplementary Methods Equations 6-9 |
+| digitized | `lvc` | log(0.034 L/kg) | Table S1, VRem,Plasma |
+| digitized | `lvp` | log(0.029 L/kg) | Table S1, VRem,Tissue |
+| digitized | `lq` | log(0.019 L/h/kg) | Table S1, QRem |
+| digitized | `lkmet` | log(10.5 1/h) | Table S1, kmet |
+| digitized | `lvc_gs441524` | log(3.45 L/kg) | Table S1, VNuc,Plasma |
+| digitized | `lvp_gs441524` | log(4.28 L/kg) | Table S1, VNuc,Tissue |
+| digitized | `lq_gs441524` | log(0.229 L/h/kg) | Table S1, QNuc |
+| digitized | `lcl_gs441524` | log(0.269 L/h/kg) | Table S1, CLNuc (unit printed L/hr; see below) |
+| digitized | `propSd` | 0.174 | Table S1, ErrorRem,Plasma 17.4% |
+| digitized | `propSd_gs441524` | 0.125 | Table S1, ErrorNuc,Plasma 12.5% |
+| allometric, digitized | `wt_human` | 70 kg | Methods "Allometric scaling"; Results "Simulations" |
+
+The Table 1 and Table S1 "%CV" columns are the precision (relative standard
+error) of each estimate, not between-subject variability; both fits were
+naive-pooled.
+
+```{r helpers}
+mw_remdesivir <- 602.6 # g/mol, Methods
+mw_gs441524 <- 291.26 # g/mol, Methods
+
+# Dose and observation records for one subject. `doses` is a data.frame with
+# columns time, amt and (optionally) dur. Every algebraic output is returned
+# on every observation row. Models that declare residual-error endpoints need
+# the observation rows on an endpoint name (`obs_cmt = "Cc"`), which owns its
+# own slot after the ODE states, so the dosing states are not renumbered; the
+# allometric projection declares no endpoints and observes `central`.
+make_events <- function(id, doses, obs_times, dose_cmt, obs_cmt = "central") {
+  if (is.null(doses$dur)) doses$dur <- 0
+  dose_rows <- data.frame(
+    id = id, time = doses$time, amt = doses$amt,
+    rate = ifelse(doses$dur > 0, doses$amt / doses$dur, 0),
+    evid = 1L, cmt = dose_cmt
+  )
+  obs_rows <- data.frame(
+    id = id, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = obs_cmt
+  )
+  dplyr::arrange(rbind(dose_rows, obs_rows), id, time, dplyr::desc(evid))
+}
+```
+
+# Mouse model (Table 1, Figure 2)
+
+```{r mouse-sim}
+mod_mouse <- rxode2::zeroRe(rxode2::rxode(readModelDb("Hanafin_2021_remdesivir_mouse")))
+obs_mouse <- sort(unique(c(seq(0, 24, by = 0.05), 0.25, 0.5, 1, 2, 4, 6, 8, 12)))
+ev_mouse <- dplyr::bind_rows(
+  make_events(1L, data.frame(time = 0, amt = 25), obs_mouse, "depot", obs_cmt = "Cc") |>
+    dplyr::mutate(regimen = "25 mg/kg single dose"),
+  make_events(2L, data.frame(time = c(0, 12), amt = 25), obs_mouse, "depot", obs_cmt = "Cc") |>
+    dplyr::mutate(regimen = "25 mg/kg twice daily"),
+  make_events(3L, data.frame(time = 0, amt = 50), obs_mouse, "depot", obs_cmt = "Cc") |>
+    dplyr::mutate(regimen = "50 mg/kg once daily")
+)
+sim_mouse <- as.data.frame(rxode2::rxSolve(mod_mouse, ev_mouse, keep = "regimen"))
+```
+
+```{r mouse-fig, fig.width = 9, fig.height = 3.5}
+mouse_long <- dplyr::bind_rows(
+  sim_mouse |> dplyr::filter(regimen == "25 mg/kg single dose", time <= 6) |>
+    dplyr::transmute(time, regimen, panel = "(a) Remdesivir, plasma", conc = Cc),
+  sim_mouse |> dplyr::filter(regimen == "25 mg/kg single dose", time <= 12) |>
+    dplyr::transmute(time, regimen, panel = "(b) GS-441524, plasma", conc = Cc_gs441524),
+  sim_mouse |> dplyr::filter(regimen != "25 mg/kg single dose") |>
+    dplyr::transmute(time, regimen, panel = "(c) TNuc, lung", conc = Clung_gs443902)
+) |>
+  dplyr::filter(time > 0)
+ggplot(mouse_long, aes(time, conc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(0.01, 10)) +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = NULL,
+       title = "Replicates Figure 2 of Hanafin 2021 (model lines)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The model lines match the published fits: remdesivir peaks near 9 uM at
+0.5 h and falls to about 0.02 uM by 4 h; GS-441524 plateaus near 4.5 uM at
+1-2 h and is about 0.6 uM at 12 h; lung TNuc peaks near 2 uM (25 mg/kg) and
+4 uM (50 mg/kg) at 2 h, and the second 25 mg/kg dose at 12 h raises the 24 h
+value above that of the single 50 mg/kg dose. The checks below compare the
+model with those levels, read from Figure 2.
+
+```{r mouse-check}
+at <- function(df, reg, t, col) {
+  v <- df[[col]][df$regimen == reg & abs(df$time - t) < 1e-8]
+  if (length(v) != 1L) stop("no unique row for ", reg, " at t = ", t)
+  v
+}
+mouse_check <- data.frame(
+  quantity = c("Remdesivir at 0.5 h", "Remdesivir at 4 h",
+               "GS-441524 at 2 h", "GS-441524 at 12 h",
+               "TNuc at 2 h, 25 mg/kg x2", "TNuc at 2 h, 50 mg/kg",
+               "TNuc at 24 h, 25 mg/kg x2", "TNuc at 24 h, 50 mg/kg"),
+  figure2_uM = c(9, 0.02, 4.5, 0.6, 2, 4, 0.5, 0.35),
+  model_uM = c(
+    at(sim_mouse, "25 mg/kg single dose", 0.5, "Cc"),
+    at(sim_mouse, "25 mg/kg single dose", 4, "Cc"),
+    at(sim_mouse, "25 mg/kg single dose", 2, "Cc_gs441524"),
+    at(sim_mouse, "25 mg/kg single dose", 12, "Cc_gs441524"),
+    at(sim_mouse, "25 mg/kg twice daily", 2, "Clung_gs443902"),
+    at(sim_mouse, "50 mg/kg once daily", 2, "Clung_gs443902"),
+    at(sim_mouse, "25 mg/kg twice daily", 24, "Clung_gs443902"),
+    at(sim_mouse, "50 mg/kg once daily", 24, "Clung_gs443902")
+  )
+) |>
+  dplyr::mutate(ratio = model_uM / figure2_uM)
+mouse_check |>
+  dplyr::rename("Quantity" = quantity, "Figure 2 (uM, read)" = figure2_uM,
+                "Model (uM)" = model_uM, "Model / Figure" = ratio) |>
+  knitr::kable(digits = 3)
+# Figure readings are approximate (log axes); a transcription or unit error
+# (molar vs mass, per-kg vs absolute) moves these by 2-fold or more.
+stopifnot(all(mouse_check$ratio > 0.7 & mouse_check$ratio < 1.4))
+```
+
+## Allometric derivation of Table 2
+
+Equation 6 scales each mouse parameter by (70 / 0.025)^b with b = 1 for
+volumes, 0.75 for clearances and -0.25 for rate constants. Table 2 reports
+volumes and clearances per kg of the 70 kg human, so a per-kg clearance scales
+by (70 / 0.025)^0.75 x 0.025 / 70 = (70 / 0.025)^-0.25 as well. Recomputing
+Table 2 from the packaged mouse estimates reproduces the packaged human values
+to the rounding of the printed table.
+
+```{r allometry-check}
+ini_of <- function(name) {
+  d <- rxode2::rxode(readModelDb(name))$iniDf
+  stats::setNames(exp(d$est), d$name)
+}
+p_mouse <- ini_of("Hanafin_2021_remdesivir_mouse")
+p_human <- ini_of("Hanafin_2021_remdesivir_human_allometric")
+ratio_bw <- 70 / 0.025
+exponent_per_kg <- c(
+  lvc = 0, lkmet = -0.25, lvc_gs441524 = 0, lvp_gs441524 = 0,
+  lq_gs441524 = -0.25, lkmet_gs443902 = -0.25, lv_lung_gs443902 = 0,
+  lcl_lung_gs443902 = -0.25
+)
+allo <- data.frame(
+  parameter = names(exponent_per_kg),
+  mouse = p_mouse[names(exponent_per_kg)],
+  scaled = p_mouse[names(exponent_per_kg)] * ratio_bw^exponent_per_kg,
+  table2 = p_human[names(exponent_per_kg)]
+) |>
+  dplyr::mutate(rel_diff = scaled / table2 - 1)
+allo |>
+  dplyr::rename("Parameter" = parameter, "Mouse (Table 1)" = mouse,
+                "Scaled by Equation 6" = scaled, "Packaged (Table 2)" = table2,
+                "Relative difference" = rel_diff) |>
+  knitr::kable(digits = 4, row.names = FALSE)
+# Table 2 prints 2-3 significant figures; kLung (0.030 vs 0.0298) is the
+# largest rounding step at 0.6%.
+stopifnot(nrow(allo) == 8L, all(abs(allo$rel_diff) < 0.01))
+```
+
+# Human projection (Table 2, Figure 3, Table 3)
+
+The paper simulated the approved regimen for a 70 kg adult: 200 mg IV over
+30 min on day 1, then 100 mg IV over 30 min once daily on days 2-5.
+
+```{r human-sim}
+mod_allo <- rxode2::rxode(readModelDb("Hanafin_2021_remdesivir_human_allometric"))
+regimen <- data.frame(time = c(0, 24, 48, 72, 96), amt = c(200, 100, 100, 100, 100),
+                      dur = 0.5)
+obs_human <- seq(0, 120, by = 0.05)
+ev_allo <- make_events(1L, regimen, obs_human, "central") |>
+  dplyr::mutate(treatment = "200 mg then 100 mg daily")
+sim_allo <- as.data.frame(rxode2::rxSolve(mod_allo, ev_allo, keep = "treatment"))
+```
+
+Figure 3 shows unbound concentrations: remdesivir with a free fraction of
+12.1%, GS-441524 taken as 100% unbound and TNuc as intracellular (unbound).
+
+```{r human-fig3, fig.width = 9, fig.height = 3.5}
+fu_remdesivir <- 0.121 # Results, "Simulations"
+fig3 <- sim_allo |>
+  dplyr::filter(time > 0) |>
+  dplyr::transmute(
+    time,
+    `(a) Remdesivir, plasma` = Cc * fu_remdesivir,
+    `(b) GS-441524, plasma` = Cc_gs441524,
+    `(c) TNuc, lung` = Clung_gs443902
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "panel", values_to = "free_uM")
+ic_lines <- data.frame(
+  panel = rep(c("(a) Remdesivir, plasma", "(b) GS-441524, plasma"), each = 2),
+  ic = c(0.28, 2.48, 0.62, 1.34),
+  type = rep(c("IC50", "IC90"), 2)
+)
+ggplot(fig3, aes(time, free_uM)) +
+  geom_line(colour = "darkgreen") +
+  geom_hline(data = ic_lines, aes(yintercept = ic, linetype = type)) +
+  facet_wrap(~panel) +
+  scale_y_log10(limits = c(1e-4, 10)) +
+  scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  labs(x = "Time (h)", y = "Free concentration (uM)", linetype = NULL,
+       title = "Replicates Figure 3 of Hanafin 2021") +
+  theme_bw()
+```
+
+## NCA against Table 3
+
+Table 3 reports the paper's simulated Cmax, AUC (day 1 AUC0-24, day 5 AUCtau)
+and half-life of total remdesivir and GS-441524, beside the observed
+healthy-volunteer values. The simulated concentrations below are converted to
+ng/mL with each compound's molecular weight.
+
+```{r human-nca}
+conc_allo <- dplyr::bind_rows(
+  sim_allo |> dplyr::transmute(id = 1L, time, treatment, analyte = "Remdesivir",
+                               conc = Cc * mw_remdesivir),
+  sim_allo |> dplyr::transmute(id = 1L, time, treatment, analyte = "GS-441524",
+                               conc = Cc_gs441524 * mw_gs441524)
+) |>
+  dplyr::filter(!is.na(conc))
+dose_allo <- tidyr::crossing(
+  ev_allo |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  analyte = c("Remdesivir", "GS-441524")
+)
+o_conc <- PKNCA::PKNCAconc(conc_allo, conc ~ time | treatment + analyte + id)
+o_dose <- PKNCA::PKNCAdose(dose_allo, amt ~ time | treatment + analyte + id)
+intervals_allo <- data.frame(start = c(0, 96), end = c(24, 120), cmax = TRUE,
+                             auclast = TRUE, half.life = TRUE)
+nca_allo <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals_allo))
+nca_sim <- as.data.frame(nca_allo) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  dplyr::mutate(day = ifelse(start == 0, "Day 1", "Day 5")) |>
+  dplyr::select(analyte, day, PPTESTCD, PPORRES)
+
+# Table 3 'Simulated' column (the paper's own simulation of this model).
+table3_sim <- data.frame(
+  analyte = c("Remdesivir", "Remdesivir", "GS-441524", "GS-441524"),
+  day = c("Day 1", "Day 5", "Day 1", "Day 5"),
+  cmax = c(1300, 653, 169, 162),
+  auclast = c(3064, 2600, 3060, 3230),
+  half.life = c(2.6, 2.6, 23.1, 23.1)
+)
+# Table 3 'Observed' column (EMA compassionate-use summary; mean or median).
+table3_obs <- data.frame(
+  analyte = c("Remdesivir", "Remdesivir", "GS-441524", "GS-441524"),
+  day = c("Day 1", "Day 5", "Day 1", "Day 5"),
+  cmax = c(5440, 2610, 152, 142),
+  auclast = c(2920, 1560, 2240, 2230),
+  half.life = c(0.98, 0.89, NA, 25.3)
+)
+nca_units <- c(cmax = "ng/mL", auclast = "h*ng/mL", half.life = "h")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_sim, table3_sim, by = c("analyte", "day"),
+  units = nca_units, tolerance_pct = 20
+)
+obs_col <- table3_obs |>
+  tidyr::pivot_longer(c(cmax, auclast, half.life), names_to = "code",
+                      values_to = "Observed (Table 3)") |>
+  dplyr::mutate(`NCA parameter` = nlmixr2lib::ncaParamLabel(code, units = nca_units)) |>
+  dplyr::select(-code)
+cmp |>
+  dplyr::left_join(obs_col, by = c("NCA parameter", "analyte", "day")) |>
+  dplyr::rename("Analyte" = analyte, "Day" = day,
+                "Paper simulation (Table 3)" = Reference,
+                "This model (PKNCA)" = Simulated) |>
+  knitr::kable(digits = 1)
+```
+
+`r attr(cmp, "footnote")`
+
+The packaged model reproduces the paper's simulated Cmax and AUC to within
+about 1% with two documented exceptions:
+
+* **Remdesivir day 1 AUC.** Table 3 prints 3064 h*ng/mL. The projected
+  remdesivir has a 2.6 h half-life, so it is fully eliminated within each
+  24 h interval and its AUC is exactly Dose / (kmet * VRem): 200 mg gives
+  5200 and 100 mg gives 2600 h*ng/mL. The day 5 value (2600) matches, and day 1
+  must be exactly twice it, since the Cmax values (1300 vs 653) are. The printed
+  3064 is almost the GS-441524 day 1 AUC printed two rows below (3060) and is
+  most likely a transcription slip. The fold-change column (1.1) and the
+  Results text inherit it.
+* **GS-441524 day 1 half-life.** Table 3 gives 23.1 h on both days, which is
+  ln(2)/kLung, the rate constant of the only GS-441524 elimination route. PKNCA
+  estimates the half-life from the log-linear tail of each 24 h interval. On
+  day 5 that tail gives 23.1 h as well; on day 1, when GS-441524 is still
+  distributing into its tissue compartment, the tail is steeper and PKNCA
+  returns a shorter value. The difference is in how the half-life is computed,
+  not in the model.
+
+```{r human-nca-check}
+cell <- function(a, d, code) {
+  v <- nca_sim$PPORRES[nca_sim$analyte == a & nca_sim$day == d & nca_sim$PPTESTCD == code]
+  if (length(v) != 1L) stop("no unique NCA value for ", a, " ", d, " ", code)
+  v
+}
+rel <- function(x, ref) abs(x / ref - 1)
+stopifnot(
+  # Remdesivir Cmax and day-5 AUC against Table 3's simulated values.
+  rel(cell("Remdesivir", "Day 1", "cmax"), 1300) < 0.02,
+  rel(cell("Remdesivir", "Day 5", "cmax"), 653) < 0.02,
+  rel(cell("Remdesivir", "Day 5", "auclast"), 2600) < 0.02,
+  # Day-1 AUC is twice day 5, not Table 3's 3064.
+  rel(cell("Remdesivir", "Day 1", "auclast"), 2 * cell("Remdesivir", "Day 5", "auclast")) < 0.01,
+  rel(cell("Remdesivir", "Day 1", "half.life"), log(2) / 0.268) < 0.02,
+  # GS-441524: molar conversion from remdesivir; a mass-based conversion
+  # would double these.
+  rel(cell("GS-441524", "Day 1", "cmax"), 169) < 0.03,
+  rel(cell("GS-441524", "Day 5", "cmax"), 162) < 0.03,
+  rel(cell("GS-441524", "Day 1", "auclast"), 3060) < 0.03,
+  rel(cell("GS-441524", "Day 5", "auclast"), 3230) < 0.03
+)
+```
+
+## Lung TNuc
+
+The Results text gives a simulated lung TNuc Cmax of 0.027 uM and AUCtau of
+0.523 (day 1) and 0.679 uM*h (day 5). Figure 3c of the same paper, and this
+model, put TNuc near 0.25 uM, about ten times higher. The text AUCs equal the
+model's AUCs multiplied by 0.121, the remdesivir free fraction, which suggests
+the text values were scaled by the wrong unbound fraction (TNuc is described
+as intracellular and taken as unbound). The packaged model follows the
+published equations and parameters, and so agrees with Figure 3c.
+
+```{r tnuc-check}
+tnuc <- sim_allo |>
+  dplyr::mutate(day = dplyr::case_when(time <= 24 ~ "Day 1",
+                                       time >= 96 & time <= 120 ~ "Day 5")) |>
+  dplyr::filter(!is.na(day))
+tnuc_auc <- function(d) {
+  x <- tnuc[tnuc$day == d, ]
+  sum(diff(x$time) * (head(x$Clung_gs443902, -1) + tail(x$Clung_gs443902, -1)) / 2)
+}
+tnuc_tab <- data.frame(
+  day = c("Day 1", "Day 5"),
+  cmax_model = c(max(tnuc$Clung_gs443902[tnuc$day == "Day 1"]),
+                 max(tnuc$Clung_gs443902[tnuc$day == "Day 5"])),
+  auc_model = c(tnuc_auc("Day 1"), tnuc_auc("Day 5")),
+  auc_text = c(0.523, 0.679)
+) |>
+  dplyr::mutate(auc_model_x_0.121 = auc_model * fu_remdesivir)
+tnuc_tab |>
+  dplyr::rename("Day" = day, "Model Cmax (uM)" = cmax_model,
+                "Model AUCtau (uM*h)" = auc_model, "Text AUCtau (uM*h)" = auc_text,
+                "Model AUCtau x 0.121" = auc_model_x_0.121) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(tnuc_tab$cmax_model > 0.2 & tnuc_tab$cmax_model < 0.3),
+  all(rel(tnuc_tab$auc_model_x_0.121, tnuc_tab$auc_text) < 0.02)
+)
+```
+
+The simulated TNuc half-life quoted in the Results (23.1 h) is again
+ln(2)/kLung = `r signif(log(2) / 0.030, 3)` h: TNuc elimination is
+formation-rate limited.
+
+# Human fit to digitized data (Table S1, Figure S2)
+
+```{r digitized-sim}
+mod_dig <- rxode2::zeroRe(rxode2::rxode(readModelDb("Hanafin_2021_remdesivir_human_digitized")))
+sad_doses <- c(3, 10, 30, 150, 225)
+obs_sad <- sort(unique(c(seq(0, 8, by = 0.05), seq(8, 144, by = 1))))
+ev_sad <- dplyr::bind_rows(lapply(seq_along(sad_doses), function(i) {
+  make_events(i, data.frame(time = 0, amt = sad_doses[i], dur = 2), obs_sad, "central",
+              obs_cmt = "Cc") |>
+    dplyr::mutate(dose = paste(sad_doses[i], "mg"))
+}))
+sim_sad <- as.data.frame(rxode2::rxSolve(mod_dig, ev_sad, keep = "dose")) |>
+  dplyr::mutate(dose = factor(dose, levels = paste(sad_doses, "mg")))
+```
+
+```{r digitized-fig, fig.width = 9, fig.height = 3.5}
+dplyr::bind_rows(
+  sim_sad |> dplyr::filter(time >= 2, time <= 8) |>
+    dplyr::transmute(time, dose, panel = "(A) Remdesivir", conc = Cc),
+  sim_sad |> dplyr::filter(time >= 12) |>
+    dplyr::transmute(time, dose, panel = "(B) GS-441524", conc = Cc_gs441524)
+) |>
+  ggplot(aes(time, conc, colour = dose)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(1, 10000)) +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)", colour = "Dose",
+       title = "Replicates Figure S2 of Hanafin 2021 (model lines)") +
+  theme_bw()
+```
+
+Two readings of Table S1 had to be settled against Figure S2.
+
+* **CLNuc units.** Table S1 prints CLNuc = 0.269 "L/hr" while every other
+  volume and clearance is per kg. Read literally (0.269 L/h for the whole body,
+  against a GS-441524 plasma volume of 3.45 L/kg x 70 kg), GS-441524 would
+  barely decline between 24 and 144 h. Figure S2B shows a 20-fold decline over
+  that window (225 mg: about 120 ng/mL at 24 h, about 5.5 ng/mL at 144 h),
+  which the per-kg reading (0.269 L/h/kg) reproduces.
+* **Mass, not molar, conversion.** Unlike the mouse model, the human fit
+  converted remdesivir to GS-441524 one-to-one by mass: with a molar
+  conversion (factor 291.26 / 602.6) the predicted GS-441524 at 24 h is half
+  the plotted value. The packaged model therefore reports GS-441524 in ng/mL
+  directly, with apparent GS-441524 volumes.
+
+```{r digitized-check}
+at_dose <- function(df, d, t, col) {
+  v <- df[[col]][df$dose == d & abs(df$time - t) < 1e-8]
+  if (length(v) != 1L) stop("no unique row for ", d, " at t = ", t)
+  v
+}
+# Literal 'L/hr' reading: whole-body CLNuc of 0.269 L/h.
+sim_literal <- as.data.frame(rxode2::rxSolve(
+  mod_dig, ev_sad, keep = "dose",
+  params = c(lcl_gs441524 = log(0.269 / 70))
+)) |>
+  dplyr::mutate(dose = factor(dose, levels = paste(sad_doses, "mg")))
+dig_check <- data.frame(
+  reading = c("per kg (packaged)", "literal L/hr"),
+  nuc_24h = c(at_dose(sim_sad, "225 mg", 24, "Cc_gs441524"),
+              at_dose(sim_literal, "225 mg", 24, "Cc_gs441524")),
+  nuc_144h = c(at_dose(sim_sad, "225 mg", 144, "Cc_gs441524"),
+               at_dose(sim_literal, "225 mg", 144, "Cc_gs441524"))
+) |>
+  dplyr::mutate(ratio_144_24 = nuc_144h / nuc_24h,
+                molar_nuc_24h = nuc_24h * mw_gs441524 / mw_remdesivir)
+dig_check |>
+  dplyr::rename("CLNuc reading" = reading, "GS-441524 24 h (ng/mL)" = nuc_24h,
+                "GS-441524 144 h (ng/mL)" = nuc_144h,
+                "144 h / 24 h" = ratio_144_24,
+                "24 h if molar (ng/mL)" = molar_nuc_24h) |>
+  knitr::kable(digits = 3)
+rem_eoi <- at_dose(sim_sad, "225 mg", 2, "Cc")
+stopifnot(
+  # Figure S2A: 225 mg end-of-infusion remdesivir about 4000 ng/mL.
+  rem_eoi > 3000, rem_eoi < 6000,
+  # Figure S2B: 225 mg GS-441524 about 120 ng/mL at 24 h, 144/24 h ratio
+  # about 0.05; the literal reading leaves the ratio near 1, and a molar
+  # conversion halves the 24 h level.
+  dig_check$nuc_24h[1] > 90, dig_check$nuc_24h[1] < 160,
+  dig_check$ratio_144_24[1] < 0.1, dig_check$ratio_144_24[2] > 0.5,
+  dig_check$molar_nuc_24h[1] < 70
+)
+```
+
+## GS-441524 under the clinical regimen (Figure 3b band)
+
+The Supplementary Methods describe simulating GS-441524 for the clinical
+regimen with this model and a 30% proportional error, and the Supplementary
+Results state that the allometric projection lies inside the resulting 95%
+band throughout the dosing interval. The band is not distinguishable in the
+published Figure 3b, so it cannot be read off. Below, the band is the typical
+profile of the packaged model times (1 +/- 1.96 x 0.30).
+
+```{r band-fig, fig.width = 6, fig.height = 3.5}
+ev_dig_reg <- make_events(1L, regimen, obs_human, "central", obs_cmt = "Cc")
+sim_dig_reg <- as.data.frame(rxode2::rxSolve(mod_dig, ev_dig_reg))
+band <- sim_dig_reg |>
+  dplyr::filter(time > 0) |>
+  dplyr::transmute(time, typical = Cc_gs441524 / mw_gs441524,
+                   lower = typical * (1 - 1.96 * 0.3),
+                   upper = typical * (1 + 1.96 * 0.3)) |>
+  dplyr::left_join(
+    sim_allo |> dplyr::transmute(time, allometric = Cc_gs441524), by = "time"
+  )
+ggplot(band, aes(time)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "lightblue") +
+  geom_line(aes(y = allometric), colour = "blue") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  labs(x = "Time (h)", y = "Free GS-441524 (uM)",
+       title = "Figure 3b band: digitized-data model (band), allometric (line)") +
+  theme_bw()
+```
+
+The allometric projection lies inside the band only late in each dosing
+interval. After each 30 min infusion the packaged digitized-data model
+predicts a GS-441524 peak several-fold higher than both the allometric
+projection and the observed Cmax of Table 3, because its fast distribution
+phase of GS-441524 is not constrained by the data the model was fitted to:
+Figure S2B plots GS-441524 only from about 13 h after the start of infusion,
+and the model matches the data from there on. The supplementary claim
+therefore holds for the troughs but not for the peaks; the model is
+reproduced as printed (Table S1, Equations 6-9).
+
+```{r band-check}
+trough_times <- c(23.95, 47.95, 71.95, 95.95, 120)
+troughs <- band[vapply(trough_times, function(t) which.min(abs(band$time - t)), integer(1)), ]
+dig_cmax_day1 <- max(sim_dig_reg$Cc_gs441524[sim_dig_reg$time <= 24])
+data.frame(
+  quantity = c("Allometric inside band at the 5 troughs",
+               "Digitized-data model GS-441524 day 1 Cmax (ng/mL)",
+               "Observed GS-441524 day 1 Cmax, Table 3 (ng/mL)"),
+  value = c(sprintf("%d of %d", sum(troughs$allometric >= troughs$lower &
+                                      troughs$allometric <= troughs$upper),
+                    nrow(troughs)),
+            sprintf("%.0f", dig_cmax_day1), "152")
+) |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable()
+stopifnot(
+  nrow(troughs) == 5L,
+  all(troughs$allometric >= troughs$lower & troughs$allometric <= troughs$upper),
+  # The early peak of the digitized-data model exceeds the observed Cmax
+  # (152 ng/mL) several-fold; a value near it would mean the early phase
+  # had become constrained and this section's text no longer applies.
+  dig_cmax_day1 > 3 * 152
+)
+```
+
+# Assumptions and deviations
+
+* **Model code not used.** The two supplementary Phoenix WinNonlin project
+  files (`.phxproj`) are password-protected archives and could not be read;
+  the models are built from the printed equations (main text Equations 1-5;
+  Supplementary Methods Equations 6-9) and the printed final estimates
+  (Tables 1, 2 and S1). The reproductions above of Figures 2, 3 and S2 and of
+  Table 3 confirm that reading.
+* **Units of the mouse and allometric models.** The paper fitted molar
+  concentrations (uM) with one-to-one stoichiometry from remdesivir to
+  GS-441524 to TNuc. The packaged models dose remdesivir in mg/kg (mouse) or
+  mg (human), carry all states as remdesivir-mass equivalents and convert each
+  output to uM with the remdesivir molecular weight (602.6 g/mol), which is
+  equivalent.
+* **TNuc as GS-443902.** TNuc is the measured sum of nucleoside mono-, di- and
+  triphosphate in lung homogenate. The authors treat it as the active
+  triphosphate (NTP, GS-443902; Discussion: NTP is about 80% of the total),
+  and the state, volume and clearance carry the `gs443902` suffix
+  accordingly (`lung_gs443902`, `lv_lung_gs443902`, `lcl_lung_gs443902`).
+* **Bioavailability.** Mouse volumes and clearances are apparent (conditioned
+  on the unknown SC bioavailability), and the human projection assumes they
+  apply to IV dosing (complete bioavailability), as the paper states.
+* **Fixed 70 kg.** The human models carry the per-kg values of Tables 2 and S1
+  multiplied by 70 kg inside `model()`. The allometric projection is specific to
+  70 kg (a different weight would need Equation 6 re-applied, not a per-kg
+  rescaling), and the digitized fit assumed the same weight; neither model
+  takes body weight as a covariate.
+* **Projected parameters are fixed.** The allometric human parameters are
+  wrapped in `fixed()` because they were derived by Equation 6, not estimated
+  against human data. The paper simulated them without residual error or
+  between-subject variability, and the model has none.
+* **Table S1 CLNuc unit.** Read as L/h/kg rather than the printed L/hr; see the
+  Figure S2 check above.
+* **Table 3 remdesivir day 1 AUC** (printed 3064 h*ng/mL) is inconsistent with
+  the rest of Table 3; the model gives 5200 h*ng/mL. See the NCA section.
+* **Lung TNuc Cmax / AUC in the Results text** are about 0.12 times the values
+  of Figure 3c and of the model. See the lung TNuc section.
+* **Digitized-data model early phase.** The model reproduces Figure S2 over
+  its plotted window (GS-441524 from about 13 h after the start of infusion)
+  but predicts a GS-441524 peak after a 30 min infusion several-fold above the
+  observed Cmax, and the Supplementary Results claim that the allometric
+  projection lies inside its 95% band throughout the dosing interval holds
+  only at the troughs. See the Figure 3b band section.
+* **Supplementary Results comparison.** The Supplementary Results state that
+  VRem,Plasma of the digitized fit is within 3-fold of the allometric
+  prediction; the printed values (0.034 vs 2.05 L/kg) differ about 60-fold. The
+  packaged values are as printed, and Figure S2A confirms the 0.034 L/kg value.
+* No erratum was found for this article (Europe PMC search, 2026-12-02).

@@ -61,10 +61,10 @@ Khan_2015_ciprofloxacin <- function() {
   covariateData <- list(
     CONMED_STR_CC = list(
       description = "Bacterial strain identifier (E. coli K-12 derivative). Values 347, 202, 378, 534, 625, 693, 707 select the matching strain-specific EC50 in `model()`. Strain LM202 is the wild-type reference (estimated EC50); the other six are quinolone-resistant single-step mutants with fixed published EC50s.",
-      units = "(integer code)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "202",
-      notes = "Per-tube fixed covariate. The DDMORE bundle's cipro_simulated.csv ships only CONMED_STR_CC=202; cipro202.csv and cipro378.csv carry the real-data fits for those two strains. Any CONMED_STR_CC value outside {347, 202, 378, 534, 625, 693, 707} drives the strain cascade in `model()` to ec50 = 0, which is intentionally unsafe (drug effect would diverge); guard the input data accordingly. In vitro experimental-design column, not a population-PK covariate; not added to the canonical inst/references/covariate-columns.md register.",
+      notes = "Per-tube fixed covariate. The DDMORE bundle's cipro_simulated.csv ships only CONMED_STR_CC=202; cipro202.csv and cipro378.csv carry the real-data fits for those two strains. Any CONMED_STR_CC value outside {347, 202, 378, 534, 625, 693, 707} drives the strain cascade in `model()` to ec50 = 0, which is intentionally unsafe (drug effect would diverge); guard the input data accordingly. In vitro experimental-design column, not a population-PK covariate; not added to the canonical inst/references/covariate-columns.md register. Units: integer code.",
       source_name = "CONMED_STR_CC"
     ),
     CONMED_CAB_CC = list(
@@ -127,19 +127,19 @@ Khan_2015_ciprofloxacin <- function() {
     # Density-dependent active -> resting transition (proportionality
     # constant). PC is the .mod's THETA(11) raw value; the .mod multiplies
     # by 1e-7 inside $PK before use.
-    lpc_raw    <- log(0.0186)            ; label("Raw active->resting proportionality constant PC (multiplied by 1e-7 in model() to give 1/CFU)") # .mod $THETA(11) = (0, 0.0186); init 0.0186
+    lpc_raw    <- log(0.0186)            ; label("Raw active->resting proportionality constant PC; multiplied by 1e-7 in model() to give 1/CFU (1e-7/CFU)") # .mod $THETA(11) = (0, 0.0186); init 0.0186
 
     # Pre-existing resistant subpopulation (subpop 2): independent growth
     # rate kgs2 and EC50 ec502; seeded at MUT * 1e-6 of the baseline.
     lkgs2      <- log(0.344)             ; label("Growth rate of pre-existing resistant subpopulation kgs2 (1/h)")                              # .mod $THETA(12) = (0.18, 0.344); init 0.344
     lec502     <- log(1.25)              ; label("EC50 of pre-existing resistant subpopulation EC502 (mg/L)")                                   # .mod $THETA(13) = (0, 1.25); init 1.25
-    lmut_raw   <- log(0.81)              ; label("Raw pre-existing resistant fraction MUT (multiplied by 1e-6 in model() to give a unitless seed fraction)") # .mod $THETA(14) = (0, 0.81); init 0.81
+    lmut_raw   <- log(0.81)              ; label("Raw pre-existing resistant fraction MUT; multiplied by 1e-6 in model() to give a unitless seed fraction (unitless)") # .mod $THETA(14) = (0, 0.81); init 0.81
 
     # Active <-> non-colony-forming (NC) transition (drug-driven).
     # ksnc_max gates active -> NC; knc_factor gates NC -> active back to
     # the active pool when drug pressure relaxes.
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
-    lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS (unitless; multiplies EC50/CONMED_CAB_CC to give 1/h)")        # .mod $THETA(16) = (0, 0.17); init 0.17
+    lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
     lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
     ltr50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 
@@ -152,7 +152,7 @@ Khan_2015_ciprofloxacin <- function() {
     # slots gated on FLG2 (sample position 1..4); those per-position
     # random effects are documented in the vignette Errata and not
     # encoded here.
-    addSd <- 1.5544                      ; label("Additive residual SD on log-bacterial-count scale (log CFU/mL); = sqrt(.mod $SIGMA(1) = 2.41597)") # .mod $SIGMA  2.41597
+    addSd <- 1.5544                      ; label("Additive residual SD on log-bacterial-count scale; = sqrt(.mod $SIGMA(1) = 2.41597) (unitless)") # .mod $SIGMA  2.41597
   })
   model({
     # Bacterial death rate is a hardcoded constant in the .mod $PK

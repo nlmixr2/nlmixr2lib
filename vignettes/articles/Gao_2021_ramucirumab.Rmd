@@ -1,0 +1,533 @@
+---
+title: "Ramucirumab (Gao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ramucirumab (Gao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gao_2021_ramucirumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gao_2021_ramucirumab"))$description`
+* Article: <https://doi.org/10.1007/s00280-020-04223-9> (open access; the
+  parameter table is Table S1 of Supplementary file 1)
+
+Gao et al. updated the O'Brien 2017 ramucirumab population PK model (packaged
+as `OBrien_2017_ramucirumab`) with data from 17 studies and added a sigmoid
+time-varying clearance,
+
+$$CL = CL_0 \cdot \exp\left(\frac{E_{max} \cdot Time^{\gamma}}{T_{50}^{\gamma} + Time^{\gamma}}\right),$$
+
+where `Time` is the time since the first dose. With $E_{max} = -0.418$,
+clearance falls by up to $1 - e^{-0.418} = 34\%$ over the first months of
+treatment. The paper used the model to show that a 30 min infusion gives the
+same exposure as the labelled 60 min infusion. Its second analysis, a logistic
+regression of immediate infusion-related reactions (IRRs) on infusion rate, is
+not packaged: Table 4 reports odds ratios only, with no intercept, so it cannot
+predict an incidence.
+
+# Population
+
+The model was fit to 2522 patients with advanced solid tumours from 17 Phase
+1-3 studies (Supplementary Table S2): gastric or gastro-oesophageal junction
+adenocarcinoma, hepatocellular carcinoma, non-small-cell lung cancer, colorectal
+carcinoma, urothelial carcinoma, breast cancer and other solid tumours. Dosing
+was 8 mg/kg Q2W, 12 mg/kg Q2W, 6 mg/kg QW, 8 mg/kg on days 1 and 8 Q3W or
+10 mg/kg Q3W, each as an approximately 60 min infusion. Baseline demographics
+are not tabulated; the covariate-model reference weight is the 68 kg median
+baseline weight (Table S1 footnotes), and the 500 weights the authors resampled
+for their simulations had mean 70 kg and range 37-137 kg (Table S3 footnote b).
+Body weight was the only covariate retained.
+
+The same information is available programmatically via
+`readModelDb("Gao_2021_ramucirumab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL0 at 68 kg) | log(0.0205 L/h) | Table S1, 'Parameter for CL (L/hr)' |
+| `lvc` (V1 at 68 kg) | log(3.31 L) | Table S1, 'Parameter for V1 (L)' |
+| `lq` | log(0.0269 L/h) | Table S1, 'Inter-compartmental clearance (L/hr)' |
+| `lvp` | log(1.23 L) | Table S1, 'Peripheral volume of distribution; V2 (L)' |
+| `e_wt_cl` | 0.487 | Table S1 and footnote a |
+| `e_wt_vc` | 0.572 | Table S1 and footnote b |
+| `cl_time_max` (Emax) | -0.418 | Table S1, 'Maximum change in CL; Emax' |
+| `lcl_t50` (T50) | log(647 h) | Table S1, 'Time to half-maximal change in CL; T50 (hr)' |
+| `lcl_time_hill` | log(1.67) | Table S1, 'Hill coefficient' |
+| `etalcl` | 0.366^2 | Table S1, CL interpatient variability 36.6% |
+| `etalvc` | 0.230^2 | Table S1, V1 interpatient variability 23.0% |
+| `etalvp` | 0.885^2 | Table S1, V2 interpatient variability 88.5% |
+| `etacl_time_max` (additive) | (0.676 x 0.418)^2 | Table S1, Emax interpatient variability 67.6%; see below |
+| cov(`etalcl`, `etalvc`) | 0.567 x 0.366 x 0.230 | Table S1, correlation CL and V1 |
+| cov(`etalcl`, `etacl_time_max`) | -0.474 x 0.366 x 0.2826 | Table S1, correlation 'CL and Tmax' (Emax) |
+| `propSd` | 0.211 | Table S1, 'Proportional' 21.1% |
+| `addSd` | 2.34 ug/mL | Table S1, 'Additive (ug/mL)' |
+| CL equation | n/a | Methods, 'PopPK model development and simulation' |
+| Two-compartment structure, IIV and error structure | n/a | Results, 'Pharmacokinetic model development and simulation result' |
+
+# Typical-value check against Table S3
+
+Table S3 lists the typical-value Cmin and Cmax after the first dose and at
+steady state for the mean (70 kg), minimum (37 kg) and maximum (137 kg) weights
+of the simulation set, for 8 mg/kg Q2W and 10 mg/kg Q3W given over 60 or 30 min.
+Cmin1 is the concentration at the end of the first interval (336 h or 504 h),
+Cmax is the end-of-infusion concentration, and steady state is week 18
+(3024 h) after nine Q2W or six Q3W doses. These 48 numbers are a deterministic
+check of every structural parameter, the time-varying clearance included.
+
+```{r regimens}
+regimens <- tibble::tribble(
+  ~regimen,       ~mgkg, ~tau, ~ndose,
+  "8 mg/kg Q2W",      8,  336,      9,
+  "10 mg/kg Q3W",    10,  504,      6
+)
+durations <- c("60 min" = 1, "30 min" = 0.5)
+t_ss <- 3024
+
+# One subject's dose records: ndose infusions every tau hours.
+make_doses <- function(id, wt, mgkg, tau, ndose, dur) {
+  tibble(
+    id = id, time = (seq_len(ndose) - 1) * tau, evid = 1L, cmt = "central",
+    amt = mgkg * wt, rate = mgkg * wt / dur
+  )
+}
+```
+
+```{r typical}
+mod <- readModelDb("Gao_2021_ramucirumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_grid <- tidyr::expand_grid(
+  regimens,
+  duration = names(durations),
+  WT = c(70, 37, 137)
+) |>
+  mutate(id = row_number(), dur = durations[duration])
+
+typ_events <- bind_rows(lapply(seq_len(nrow(typ_grid)), function(i) {
+  g <- typ_grid[i, ]
+  last_dose <- (g$ndose - 1) * g$tau
+  obs_t <- c(g$dur, g$tau, last_dose + g$dur, t_ss)
+  bind_rows(
+    make_doses(g$id, g$WT, g$mgkg, g$tau, g$ndose, g$dur),
+    tibble(id = g$id, time = obs_t, evid = 0L, cmt = "central", amt = 0, rate = 0)
+  )
+})) |>
+  left_join(typ_grid |> select(id, WT, regimen, duration), by = "id") |>
+  arrange(id, time, desc(evid))
+
+typ_sim <- rxode2::rxSolve(mod_typ, typ_events, keep = c("regimen", "duration", "WT")) |>
+  as.data.frame()
+
+typ_tab <- typ_sim |>
+  left_join(typ_grid |> select(id, tau, ndose, dur), by = "id") |>
+  mutate(
+    parameter = case_when(
+      time == dur ~ "Cmax1",
+      time == tau ~ "Cmin1",
+      time == t_ss ~ "Cmin,ss",
+      TRUE ~ "Cmax,ss"
+    )
+  ) |>
+  select(regimen, duration, WT, parameter, simulated = Cc)
+
+# Table S3, 'Typical value for mean (minimum-maximum) weight', ug/mL.
+published_typ <- tibble::tribble(
+  ~regimen,       ~duration, ~parameter, ~w70, ~w37, ~w137,
+  "8 mg/kg Q2W",  "60 min",  "Cmin1",    27.3, 19.8,  38.3,
+  "8 mg/kg Q2W",  "60 min",  "Cmax1",     165,  125,   221,
+  "8 mg/kg Q2W",  "60 min",  "Cmin,ss",  65.4, 48.2,  91.1,
+  "8 mg/kg Q2W",  "60 min",  "Cmax,ss",   230,  172,   310,
+  "8 mg/kg Q2W",  "30 min",  "Cmin1",    27.2, 19.7,  38.3,
+  "8 mg/kg Q2W",  "30 min",  "Cmax1",     166,  125,   221,
+  "8 mg/kg Q2W",  "30 min",  "Cmin,ss",  65.4, 48.1,  91.0,
+  "8 mg/kg Q2W",  "30 min",  "Cmax,ss",   230,  173,   311,
+  "10 mg/kg Q3W", "60 min",  "Cmin1",    18.3, 13.8,  24.9,
+  "10 mg/kg Q3W", "60 min",  "Cmax1",     207,  156,   276,
+  "10 mg/kg Q3W", "60 min",  "Cmin,ss",  40.3, 30.4,  55.3,
+  "10 mg/kg Q3W", "60 min",  "Cmax,ss",   246,  186,   330,
+  "10 mg/kg Q3W", "30 min",  "Cmin1",    18.2, 13.8,  24.9,
+  "10 mg/kg Q3W", "30 min",  "Cmax1",     207,  157,   277,
+  "10 mg/kg Q3W", "30 min",  "Cmin,ss",  40.3, 30.3,  55.3,
+  "10 mg/kg Q3W", "30 min",  "Cmax,ss",   246,  186,   330
+) |>
+  tidyr::pivot_longer(c(w70, w37, w137), names_to = "WT", values_to = "published") |>
+  mutate(WT = as.numeric(sub("w", "", WT)))
+
+typ_cmp <- published_typ |>
+  left_join(typ_tab, by = c("regimen", "duration", "parameter", "WT")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+typ_cmp |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Infusion" = duration, "Parameter" = parameter,
+    "Weight (kg)" = WT, "Table S3 (ug/mL)" = published,
+    "Simulated (ug/mL)" = simulated, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value exposures versus Table S3.")
+```
+
+```{r typical-assert}
+# A deterministic solve against the paper's own typical-value solve: the only
+# difference is the 3-significant-figure rounding of Table S3 (worst case is
+# 48.5 vs 48.2, 0.6%), so a tight bound on every row is correct.
+stopifnot(
+  nrow(typ_cmp) == 48,
+  !anyNA(typ_cmp$simulated),
+  max(abs(typ_cmp$pct_diff)) < 1
+)
+```
+
+All 48 typical values agree with Table S3 to within its rounding. A missing or
+mis-signed time-varying clearance would move the steady-state troughs by tens
+of percent: without it, the 70 kg Q2W Cmin,ss would be well below 65.4 ug/mL.
+
+```{r no-time-effect}
+typ_no_tv <- rxode2::rxSolve(
+  mod_typ |> rxode2::ini(cl_time_max = 0),
+  typ_events |> filter(id == typ_grid$id[typ_grid$regimen == "8 mg/kg Q2W" &
+    typ_grid$duration == "60 min" & typ_grid$WT == 70])
+) |>
+  as.data.frame()
+cmin_ss_no_tv <- typ_no_tv$Cc[typ_no_tv$time == t_ss]
+cmin_ss_no_tv
+stopifnot(cmin_ss_no_tv < 0.8 * 65.4)
+```
+
+# Reading the Emax interpatient variability
+
+Table S1 prints all interpatient variabilities as percentages. For the
+exponential etas on CL, V1 and V2 the percentage is read as 100 times the eta
+standard deviation, as in the same group's O'Brien 2017 table. The eta on Emax
+is additive (Results: 'An additive inter-patient variability term was included
+on Emax'), so a percentage there needs a reading: either the eta SD is 0.676
+itself, or 67.6% is a coefficient of variation relative to |Emax|, giving an SD
+of 0.676 x 0.418 = 0.283. Table S3's population 90% prediction intervals settle
+it. At week 18 the time effect is 93% complete, so the spread of log CL there is
+set by var(CL), var(Emax) and their covariance, and the two readings give very
+different trough intervals. The packaged model uses SD = 0.283; the cohort
+below reproduces Table S3's intervals with it, while an SD of 0.676 widens the
+Q2W Cmin,ss interval to roughly 10-210 ug/mL (published 27.9-146).
+
+```{r emax-scale}
+f_ss <- (t_ss / 647)^1.67 / (1 + (t_ss / 647)^1.67)
+sd_logcl_ss <- function(sd_emax) {
+  sqrt(0.366^2 + f_ss^2 * sd_emax^2 + 2 * f_ss * (-0.474) * 0.366 * sd_emax)
+}
+c(cv_reading = sd_logcl_ss(0.676 * 0.418), sd_reading = sd_logcl_ss(0.676))
+```
+
+# Virtual cohort
+
+The authors resampled 500 baseline weights from the analysis population; those
+weights are not published. The cohort here draws log-normal weights centred on
+the 68 kg median and keeps draws inside the published 37-137 kg range by
+redrawing, not clamping. 200 virtual patients per regimen and infusion duration.
+
+```{r cohort}
+set.seed(20210203)
+rxode2::rxSetSeed(20210203)
+n_per_arm <- 200
+
+draw_weights <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(68), 0.22))
+    out <- c(out, w[w >= 37 & w <= 137])
+  }
+  out[seq_len(n)]
+}
+wts <- draw_weights(n_per_arm)
+
+arms <- tidyr::expand_grid(regimens, duration = names(durations)) |>
+  mutate(
+    arm = row_number(),
+    treatment = paste(regimen, duration, sep = ", "),
+    dur = durations[duration]
+  )
+
+obs_times <- sort(unique(c(seq(0, 6, by = 0.25), seq(0, t_ss, by = 12))))
+
+events <- bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  g <- arms[a, ]
+  ids <- (a - 1) * n_per_arm + seq_len(n_per_arm)
+  bind_rows(lapply(seq_along(ids), function(i) {
+    doses <- make_doses(ids[i], wts[i], g$mgkg, g$tau, g$ndose, g$dur)
+    eoi <- doses$time + g$dur
+    bind_rows(
+      doses,
+      tibble(
+        id = ids[i], time = sort(unique(c(obs_times, eoi))), evid = 0L,
+        cmt = "central", amt = 0, rate = 0
+      )
+    ) |>
+      mutate(WT = wts[i], treatment = g$treatment, regimen = g$regimen, duration = g$duration)
+  }))
+})) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+stopifnot(length(unique(events$id)) == 4 * n_per_arm)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("treatment", "regimen", "duration", "WT")
+) |>
+  as.data.frame()
+```
+
+## Population prediction intervals (Table S3)
+
+Table S3's 'Population prediction median (90% PI)' column is reproduced with
+residual error included (the `sim` column), which is what the width of the
+published Cmax intervals requires.
+
+```{r table-s3-pi}
+pi_tab <- sim |>
+  left_join(arms |> select(treatment, tau, ndose, dur), by = "treatment") |>
+  mutate(
+    parameter = case_when(
+      time == dur ~ "Cmax1",
+      time == tau ~ "Cmin1",
+      time == (ndose - 1) * tau + dur ~ "Cmax,ss",
+      time == t_ss ~ "Cmin,ss",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  filter(!is.na(parameter)) |>
+  group_by(regimen, duration, parameter) |>
+  summarise(
+    sim_p05 = quantile(sim, 0.05), sim_p50 = median(sim), sim_p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+# Table S3, 'Population prediction median (90% PI)', ug/mL.
+published_pi <- tibble::tribble(
+  ~regimen,       ~duration, ~parameter, ~pub_p50, ~pub_p05, ~pub_p95,
+  "8 mg/kg Q2W",  "60 min",  "Cmin1",       23.9,     8.72,     54.4,
+  "8 mg/kg Q2W",  "60 min",  "Cmax1",        159,     93.0,      265,
+  "8 mg/kg Q2W",  "60 min",  "Cmin,ss",     61.6,     27.9,      146,
+  "8 mg/kg Q2W",  "60 min",  "Cmax,ss",      229,      132,      406,
+  "8 mg/kg Q2W",  "30 min",  "Cmin1",       25.2,     8.80,     52.0,
+  "8 mg/kg Q2W",  "30 min",  "Cmax1",        158,     88.0,      276,
+  "8 mg/kg Q2W",  "30 min",  "Cmin,ss",     62.1,     23.4,      140,
+  "8 mg/kg Q2W",  "30 min",  "Cmax,ss",      229,      116,      402,
+  "10 mg/kg Q3W", "60 min",  "Cmin1",       17.4,     4.05,     42.4,
+  "10 mg/kg Q3W", "60 min",  "Cmax1",        199,      117,      342,
+  "10 mg/kg Q3W", "60 min",  "Cmin,ss",     38.5,     13.3,      104,
+  "10 mg/kg Q3W", "60 min",  "Cmax,ss",      243,      129,      402,
+  "10 mg/kg Q3W", "30 min",  "Cmin1",       16.7,     4.45,     43.9,
+  "10 mg/kg Q3W", "30 min",  "Cmax1",        202,      113,      330,
+  "10 mg/kg Q3W", "30 min",  "Cmin,ss",     38.1,     11.3,     97.2,
+  "10 mg/kg Q3W", "30 min",  "Cmax,ss",      241,      139,      423
+)
+
+pi_cmp <- published_pi |>
+  left_join(pi_tab, by = c("regimen", "duration", "parameter")) |>
+  mutate(
+    pct_diff_median = 100 * (sim_p50 - pub_p50) / pub_p50,
+    width_ratio = (sim_p95 / sim_p05) / (pub_p95 / pub_p05)
+  )
+
+pi_cmp |>
+  mutate(
+    Published = sprintf("%.3g (%.3g-%.3g)", pub_p50, pub_p05, pub_p95),
+    Simulated = sprintf("%.3g (%.3g-%.3g)", sim_p50, sim_p05, sim_p95),
+    pct_diff_median = round(pct_diff_median, 1),
+    width_ratio = round(width_ratio, 2)
+  ) |>
+  select(regimen, duration, parameter, Published, Simulated, pct_diff_median, width_ratio) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Infusion" = duration, "Parameter" = parameter,
+    "Table S3 median (90% PI)" = Published, "Simulated median (90% PI)" = Simulated,
+    "Median % diff" = pct_diff_median, "P95/P05 ratio, sim / published" = width_ratio
+  ) |>
+  knitr::kable(caption = "Population prediction intervals versus Table S3 (ug/mL).")
+```
+
+```{r table-s3-pi-assert}
+# Cohort-derived, so centre and robust-quantile bounds only (rxSetSeed does not
+# fix the draw across thread counts, and a 200-subject 5th percentile is noisy).
+# Medians: a mis-transcribed CL, V1 or dose moves every row by tens of percent.
+# Widths: the Cmin,ss P95/P05 ratio-of-ratios is about 1 under the packaged
+# Emax IIV and about 4-5 under the rejected SD = 0.676 reading; rows observed
+# while authoring ranged 0.87-1.45.
+stopifnot(
+  nrow(pi_cmp) == 16, !anyNA(pi_cmp$sim_p50),
+  abs(median(pi_cmp$pct_diff_median)) < 7,
+  quantile(abs(pi_cmp$pct_diff_median), 0.75) < 12,
+  median(pi_cmp$width_ratio[pi_cmp$parameter == "Cmin,ss"]) < 2,
+  median(pi_cmp$width_ratio) > 0.7
+)
+```
+
+# Replicate published figures
+
+## Figure 1 - 30 min versus 60 min infusion
+
+Replicates Figure 1 of Gao 2021: median and 5th-95th percentile concentrations
+(without residual error) after the first dose (0-6 h and the whole first
+interval) and over the steady-state interval, for 60 min and 30 min infusions.
+
+```{r figure-1, fig.width = 8, fig.height = 9}
+ss_start <- arms |> mutate(ss_start = (ndose - 1) * tau) |> select(treatment, tau, ss_start)
+
+fig1 <- sim |>
+  left_join(ss_start, by = "treatment") |>
+  mutate(
+    panel = case_when(
+      time <= 6 ~ "1st dose, 0-6 h",
+      time <= tau ~ "1st dose profile",
+      time >= ss_start & time <= t_ss ~ "Steady-state profile",
+      TRUE ~ NA_character_
+    ),
+    tplot = ifelse(panel == "Steady-state profile", time - ss_start, time)
+  )
+fig1 <- bind_rows(
+  fig1 |> filter(!is.na(panel)),
+  fig1 |> filter(time <= 6) |> mutate(panel = "1st dose profile")
+) |>
+  filter(!is.na(panel)) |>
+  group_by(regimen, duration, panel, tplot) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    panel = factor(panel, c("1st dose, 0-6 h", "1st dose profile", "Steady-state profile")),
+    regimen = factor(regimen, regimens$regimen)
+  )
+
+ggplot(fig1, aes(tplot, p50, colour = duration, fill = duration)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_grid(panel ~ regimen, scales = "free_x") +
+  labs(
+    x = "Time (h; time after the last dose for the steady-state panels)",
+    y = "Ramucirumab concentration (ug/mL)", colour = "Infusion", fill = "Infusion",
+    caption = "Replicates Figure 1 of Gao 2021."
+  )
+```
+
+# PKNCA validation
+
+Cmax and the end-of-interval trough over the first dosing interval and over the steady-state interval
+ending at week 18, per regimen and infusion duration, compared with the Table S3
+population medians.
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+stopifnot(all(tapply(conc_df$time, conc_df$id, min) == 0))
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  left_join(arms |> select(treatment, dur), by = "treatment") |>
+  select(id, time, amt, dur, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular", duration = "dur"
+)
+
+# The trough is the end-of-interval concentration (Table S3 footnote a), so it
+# is taken as clast.obs; cmin over the first interval would return the
+# pre-dose zero.
+intervals <- bind_rows(
+  arms |> transmute(treatment, start = 0, end = tau),
+  arms |> transmute(treatment, start = (ndose - 1) * tau, end = t_ss)
+) |>
+  mutate(cmax = TRUE, clast.obs = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_sim <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "clast.obs")) |>
+  mutate(
+    interval = ifelse(start == 0, "first dose", "steady state"),
+    PPTESTCD = ifelse(PPTESTCD == "clast.obs", "ctrough", PPTESTCD)
+  ) |>
+  select(treatment, interval, PPTESTCD, PPORRES)
+
+stopifnot(
+  all(!is.na(nca_sim$PPORRES)),
+  nrow(nca_sim) == 4 * n_per_arm * 2 * 2
+)
+
+nca_ref <- published_pi |>
+  mutate(
+    treatment = paste(regimen, duration, sep = ", "),
+    interval = ifelse(grepl("ss", parameter), "steady state", "first dose"),
+    code = ifelse(grepl("max", parameter), "cmax", "ctrough")
+  ) |>
+  select(treatment, interval, code, pub_p50) |>
+  tidyr::pivot_wider(names_from = code, values_from = pub_p50)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = nca_ref,
+  by = c("treatment", "interval"),
+  units = c(cmax = "ug/mL", ctrough = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (PKNCA, median) versus Table S3 population medians.")
+```
+
+```{r pknca-assert}
+pct <- as.numeric(gsub("[^0-9.eE+-]", "", cmp[["% diff"]]))
+# Cohort medians against published medians: centre and robust quantile only.
+stopifnot(length(pct) == 16, !anyNA(pct), abs(median(pct)) < 7, quantile(abs(pct), 0.75) < 12)
+```
+
+All rows agree within 20%, most within 5%. The 30 min and 60 min arms give the same
+troughs and essentially the same end-of-infusion peaks, the paper's conclusion.
+
+# Assumptions and deviations
+
+- **Emax interpatient variability.** The 67.6% printed for the additive eta on
+  Emax is read as a coefficient of variation relative to |Emax| (SD 0.283,
+  variance 0.0798). Reading it as the SD itself (0.676) is rejected because it
+  makes the simulated steady-state trough intervals about twice as wide as
+  Table S3's (section 'Reading the Emax interpatient variability').
+- **Lognormal interpatient variability.** The CL, V1 and V2 percentages are
+  read as 100 times the eta SD, the reading the same group's O'Brien 2017 table
+  requires; the Table S3 intervals are reproduced under it.
+- **Label in Table S1.** Table S1 names the second correlation 'CL and Tmax'
+  and a shrinkage 'Tmax'; the Results text says the covariance is between CL
+  and Emax, and the model has no Tmax parameter. It is implemented as the
+  CL-Emax correlation. V1 and Emax are uncorrelated.
+- **Emax on the linear scale.** `cl_time_max` is negative and carries an
+  additive eta, so it is kept on the linear scale, as in `Bajaj_2017_nivolumab`;
+  that is the convention's bare form (its log-scale form is `lcl_time_emax`).
+- **Time.** `Time` in the clearance equation is the time since the first dose,
+  in hours (T50 = 647 h, the 27-day split used for the VPC in Figure S1). The
+  model uses rxode2's `t`, so event tables must start at the first dose.
+- **Simulation weights.** The authors resampled 500 weights from the 2522
+  analysis patients; those weights are not published. A log-normal distribution
+  centred on 68 kg within 37-137 kg is used instead.
+- **Prediction intervals.** The Table S3 intervals are reproduced with residual
+  error included, which the published Cmax interval widths require.
+- **Not packaged.** The multivariate logistic regression of immediate IRRs on
+  infusion rate (Table 4) reports odds ratios without an intercept and so
+  cannot be used to predict incidence. No correction notice for the article was
+  found in Europe PMC as of 2026-12-02.

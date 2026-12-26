@@ -88,34 +88,34 @@ Yu_2024_cotadutide <- function() {
     lvc <- fixed(log(20.0)); label("Cotadutide apparent volume of distribution V/F (L)") # Methods 'PK model': V/F = 20.0 L
 
     # Initial (pre-treatment) state, Table 3; Appendix S1 A00 / A01.
-    bl_pre0 <- 2.66; label("Logit of state 0 on the first day (unitless logit)") # Table 3 BL0|-1 = 2.66
-    bl_pre1 <- 1.22; label("Logit of state 1 among non-0 first-day states (unitless logit)") # Table 3 BL1|-1 = 1.22
+    bl_pre0 <- 2.66; label("Logit of state 0 on the first day (unitless)") # Table 3 BL0|-1 = 2.66
+    bl_pre1 <- 1.22; label("Logit of state 1 among non-0 first-day states (unitless)") # Table 3 BL1|-1 = 1.22
 
     # Transition baselines, Table 3. bl_<from><to>: the second-listed move
     # from each state is an offset on the first (Appendix S1 LP02 = A2 + LP01).
-    bl_01 <- -3.79; label("Baseline logit of moving from state 0 to 1 (unitless logit)") # Table 3 BL1|0 = -3.79
-    bl_02 <- -0.80; label("Offset of the 0 -> 2 logit on the 0 -> 1 logit (unitless logit)") # Table 3 BL2|0 = -0.80
-    bl_10 <- -2.53; label("Baseline logit of moving from state 1 to 0 (unitless logit)") # Table 3 BL0|1 = -2.53
-    bl_12 <- -4.23; label("Offset of the 1 -> 2 logit on the 1 -> 0 logit (unitless logit)") # Table 3 BL2|1 = -4.23
-    bl_20 <- -2.47; label("Baseline logit of moving from state 2 to 0 (unitless logit)") # Table 3 BL0|2 = -2.47
-    bl_21 <- -3.56; label("Offset of the 2 -> 1 logit on the 2 -> 0 logit (unitless logit)") # Table 3 BL1|2 = -3.56
+    bl_01 <- -3.79; label("Baseline logit of moving from state 0 to 1 (unitless)") # Table 3 BL1|0 = -3.79
+    bl_02 <- -0.80; label("Offset of the 0 -> 2 logit on the 0 -> 1 logit (unitless)") # Table 3 BL2|0 = -0.80
+    bl_10 <- -2.53; label("Baseline logit of moving from state 1 to 0 (unitless)") # Table 3 BL0|1 = -2.53
+    bl_12 <- -4.23; label("Offset of the 1 -> 2 logit on the 1 -> 0 logit (unitless)") # Table 3 BL2|1 = -4.23
+    bl_20 <- -2.47; label("Baseline logit of moving from state 2 to 0 (unitless)") # Table 3 BL0|2 = -2.47
+    bl_21 <- -3.56; label("Offset of the 2 -> 1 logit on the 2 -> 0 logit (unitless)") # Table 3 BL1|2 = -3.56
 
     # Exposure slopes (alpha), per ug*h/L of daily AUC = DOSE / CL.
-    slp_auc_0 <- 0.00091; label("AUC slope on the logits out of state 0 (per ug*h/L)") # Table 3 alpha 1,2|0 = 0.00091
-    slp_auc_1 <- -0.00091; label("AUC slope on the logits out of state 1 (per ug*h/L)") # Table 3 alpha 0,2|1 = -0.00091
-    slp_auc_2 <- -0.0031; label("AUC slope on the logits out of state 2 (per ug*h/L)") # Table 3 alpha 0,1|2 = -0.0031
+    slp_auc_0 <- 0.00091; label("AUC slope on the logits out of state 0 (1/(ug*h/L))") # Table 3 alpha 1,2|0 = 0.00091
+    slp_auc_1 <- -0.00091; label("AUC slope on the logits out of state 1 (1/(ug*h/L))") # Table 3 alpha 0,2|1 = -0.00091
+    slp_auc_2 <- -0.0031; label("AUC slope on the logits out of state 2 (1/(ug*h/L))") # Table 3 alpha 0,1|2 = -0.0031
 
     # Tolerance slopes (beta), per day since the last dose-level change.
-    slp_t_0 <- -0.34; label("Tolerance slope on the logits out of state 0 (per day)") # Table 3 beta 1,2|0 = -0.34
-    slp_t_1 <- -0.0089; label("Tolerance slope on the logits out of state 1 (per day)") # Table 3 beta 0,2|1 = -0.0089
-    slp_t_2 <- -0.014; label("Tolerance slope on the logits out of state 2 (per day)") # Table 3 beta 0,1|2 = -0.014
+    slp_t_0 <- -0.34; label("Tolerance slope on the logits out of state 0 (1/day)") # Table 3 beta 1,2|0 = -0.34
+    slp_t_1 <- -0.0089; label("Tolerance slope on the logits out of state 1 (1/day)") # Table 3 beta 0,2|1 = -0.0089
+    slp_t_2 <- -0.014; label("Tolerance slope on the logits out of state 2 (1/day)") # Table 3 beta 0,1|2 = -0.014
 
     # Covariate effects, Table 3. Baseline effects are additive on the logit;
     # the indication effects on beta 1,2|0 are exponential (see the vignette).
-    e_male_bl_01 <- -0.39; label("Additive shift of the 0 -> {1,2} logit for males (unitless logit)") # Table 3 'Effect of sex on BL1,2|0' = -0.39
-    e_obese_bl_10 <- 1.99; label("Additive shift of the 1 -> {0,2} logit for obesity participants (unitless logit)") # Table 3 'Effect of Obesity on BL0,2|1' = 1.99
-    e_nash_bl_20 <- 1.44; label("Additive shift of the 2 -> {0,1} logit for NASH participants (unitless logit)") # Table 3 'Effect of NASH on BL0,1|2' = 1.44
-    e_obese_bl_20 <- 1.53; label("Additive shift of the 2 -> {0,1} logit for obesity participants (unitless logit)") # Table 3 'Effect of Obesity on BL0,1|2' = 1.53
+    e_male_bl_01 <- -0.39; label("Additive shift of the 0 -> {1,2} logit for males (unitless)") # Table 3 'Effect of sex on BL1,2|0' = -0.39
+    e_obese_bl_10 <- 1.99; label("Additive shift of the 1 -> {0,2} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,2|1' = 1.99
+    e_nash_bl_20 <- 1.44; label("Additive shift of the 2 -> {0,1} logit for NASH participants (unitless)") # Table 3 'Effect of NASH on BL0,1|2' = 1.44
+    e_obese_bl_20 <- 1.53; label("Additive shift of the 2 -> {0,1} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,1|2' = 1.53
     e_nash_slp_t_0 <- -0.58; label("Log-scale effect of NASH on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of NASH on beta1,2|0' = -0.58
     e_obese_slp_t_0 <- -0.75; label("Log-scale effect of obesity on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of Obesity on beta1,2|0' = -0.75
 

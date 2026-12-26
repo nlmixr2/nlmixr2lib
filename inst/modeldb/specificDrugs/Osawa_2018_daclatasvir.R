@@ -130,7 +130,7 @@ Osawa_2018_daclatasvir <- function() {
     # confirming they are separately estimated parameters rather than one value
     # printed twice.
     # =========================================================================
-    expSd <- 0.375; label("Residual error SD, additive on the natural-log scale (log-scale SD)") # Table 2 daclatasvir theta4 = 0.375 (RSE 2.72%, bootstrap 95% CI 0.358-0.408)
+    expSd <- 0.375; label("Residual error SD, additive on the natural-log scale (unitless)") # Table 2 daclatasvir theta4 = 0.375 (RSE 2.72%, bootstrap 95% CI 0.358-0.408)
     etaexpSd ~ 0.107 # Table 2 daclatasvir omega4,4 = 0.107 (SD 0.327), listed under 'Random effects' with the symbol sigma; IIV on the residual-error magnitude
   })
 

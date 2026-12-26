@@ -74,9 +74,9 @@ Huh_2025_ritlecitinib_herpes_zoster <- function() {
   )
 
   ini({
-    lbase <- -11.3; label("Log baseline herpes zoster rate at CAV = 0 for a 34-year-old subject (log events/day)") # Table 2 Herpes Zoster ER model: Intercept (theta 0) = -11.3 (95% CI -12.2, -10.5)
+    lbase <- -11.3; label("Log baseline herpes zoster rate at CAV = 0 for a 34-year-old subject (events/day)") # Table 2 Herpes Zoster ER model: Intercept (theta 0) = -11.3 (95% CI -12.2, -10.5)
     e_age_lbase <- 0.0396; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = 0.0396 (95% CI 0.0106, 0.0686)
-    slope <- 0.0873; label("Slope of the log rate on the square root of CAV (per sqrt(ng/mL))") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.0873 (95% CI -0.014, 0.189); acts on sqrt(CAV), see vignette
+    slope <- 0.0873; label("Slope of the log rate on the square root of CAV (1/(ng/mL)^0.5)") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.0873 (95% CI -0.014, 0.189); acts on sqrt(CAV), see vignette
   })
   model({
     # Huh 2025 Equation 3: log(lambda) = theta0 + log(t) + theta_Cave * f(Cave)

@@ -84,8 +84,8 @@ Shortal_2018_propofol_mouse <- function() {
 
     # Unweighted least-squares fit (Methods 'Fitting procedure'); no residual
     # variance was estimated or reported.
-    addSd <- fixed(0); label("Additive residual error, blood (mg/L); not estimated")
-    addSd_Cbrain <- fixed(0); label("Additive residual error, brain (mg/L, i.e. ug/g); not estimated")
+    addSd <- fixed(0); label("Additive residual error, blood; not estimated (mg/L)")
+    addSd_Cbrain <- fixed(0); label("Additive residual error, brain; i.e. ug/g; not estimated (mg/L)")
   })
 
   model({

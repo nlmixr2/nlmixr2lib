@@ -216,9 +216,9 @@ Johnson_2025_osimertinib <- function() {
     # published molecular formulae (see the mw_parent / mw_az5104
     # constants in model()).
     propSd        <- 0.205;      label("Proportional residual error on osimertinib (fraction)")                                          # Johnson 2025 Table 2: proportional error osimertinib = 0.205 (RSE 0.424%)
-    addSd         <- 0.0150386;  label("Additive residual error on osimertinib (mg/L) = 30.1 nmol/L * 499.62 g/mol / 1e6")               # Johnson 2025 Table 2: additive error osimertinib = 30.1 nmol/L (RSE 1.00%)
+    addSd         <- 0.0150386;  label("Additive residual error on osimertinib; = 30.1 nmol/L * 499.62 g/mol / 1e6 (mg/L)")               # Johnson 2025 Table 2: additive error osimertinib = 30.1 nmol/L (RSE 1.00%)
     propSd_az5104 <- 0.215;      label("Proportional residual error on AZ5104 (fraction)")                                               # Johnson 2025 Table 2: proportional error AZ5104 = 0.215 (RSE 0.357%)
-    addSd_az5104  <- 2.5056e-4;  label("Additive residual error on AZ5104 (mg/L) = 0.516 nmol/L * 485.59 g/mol / 1e6")                   # Johnson 2025 Table 2: additive error AZ5104 = 0.516 nmol/L (RSE 2.48%)
+    addSd_az5104  <- 2.5056e-4;  label("Additive residual error on AZ5104; = 0.516 nmol/L * 485.59 g/mol / 1e6 (mg/L)")                   # Johnson 2025 Table 2: additive error AZ5104 = 0.516 nmol/L (RSE 2.48%)
   })
 
   model({

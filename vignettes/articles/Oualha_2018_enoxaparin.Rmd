@@ -108,7 +108,7 @@ make_cohort <- function(n, bw_kg, pfa_ml, dose_iu_per_kg, regimen,
   ev_obs <- expand.grid(id = ids, time = times_grid) |>
     dplyr::mutate(
       evid = 0L,
-      cmt  = "Cc",
+      cmt  = "central",
       amt  = 0,
       WT   = bw_kg,
       PFA  = pfa_ml,

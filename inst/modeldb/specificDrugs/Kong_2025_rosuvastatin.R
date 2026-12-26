@@ -95,7 +95,7 @@ Kong_2025_rosuvastatin <- function() {
     etalcl ~ log(1 + 0.508^2) # Table 3 RSV CL/F IIV 50.8% (RSE 30.4%); omega^2 = log(1 + CV^2)
     etalvc ~ log(1 + 0.224^2) # Table 3 RSV Vc/F IIV 22.4% (RSE 59.4%); omega^2 = log(1 + CV^2)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported in the source") # residual error model and magnitude not reported in Kong 2025
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)") # residual error model and magnitude not reported in Kong 2025
   })
   model({
     # Eq. 4: CL/F = TVCL x e^eta x (e^Clos / 1.08)^theta_Clos

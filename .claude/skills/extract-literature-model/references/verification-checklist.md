@@ -28,6 +28,13 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
       `h` (not hour/hr), `min` (not minute), `ug` (not microgram/mcg), `day` (not days).
       `checkModelConventions()` errors and `buildModelDb()` aborts otherwise. Spelling
       only — keep the paper's actual unit; never convert min to h or vice versa.
+- [ ] **Every label ends in its unit alone in parentheses** -- `label("Clearance (L/h)")`,
+      with notes before the slot, `unitless` / `fraction` / `%` for dimensionless values and
+      `not stated` when the source gives no unit; a log-scale parameter takes the
+      back-transformed unit. `checkModelConventions()` errors otherwise (category
+      `parameter_units`; grammar in `inst/references/parameter-names.md` § "Parameter label
+      units"). For a value converted from the source table's unit, the label states the unit
+      of the stored value, not the table's.
 - [ ] **No label repeats `fixed()`.** If the value is wrapped in `fixed(...)`, the label must
       not also say "fixed" / "FIXED" — `checkModelConventions()` errors on it. Keep any
       provenance around the word (`from Rizk 2015`, `per SPR-Biacore measurement`,

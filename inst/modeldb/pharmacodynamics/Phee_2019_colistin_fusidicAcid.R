@@ -22,7 +22,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
       notes = "Colistin sulphate (Alfa Aesar). Held constant over the 24-h experiment: colistin degradation in broth (0.0175 1/h) did not improve the description of the CFU data and was not included in the final model (Results, Drug degradation experiments). Concentrations are in mg/L; Table 2 prints the EC50 units as ng/mL, which the vignette shows is inconsistent with the rest of the model.",
       source_name = "colistin concentration"
     ),
-    CONC_FUS_MGL = list(
+    CONC_FUSIDIC_MGL = list(
       description = "Static (time-invariant) fusidic acid concentration in the time-kill tube. Drives the sigmoidal Emax kill by fusidic acid and its contribution to the time-dependent loss of effect; any fusidic acid above zero also switches on the fusidic-acid-on-colistin EC50 interaction.",
       units = "mg/L",
       type = "continuous",
@@ -124,7 +124,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
     on_col <- 0
     if (CONC_COLISTIN_MGL > 0) on_col <- 1
     on_fus <- 0
-    if (CONC_FUS_MGL > 0) on_fus <- 1
+    if (CONC_FUSIDIC_MGL > 0) on_fus <- 1
     on_comb <- on_col * on_fus
 
     # Growth rate with lag (Eq 4): -theta_net at t = 0, rising steeply through
@@ -147,11 +147,11 @@ Phee_2019_colistin_fusidicAcid <- function() {
 
     # Sigmoidal Emax kill per drug (Eq 5), additive in combination.
     eff_col <- emax_col * CONC_COLISTIN_MGL^hill_col / (ec50_col_i^hill_col + CONC_COLISTIN_MGL^hill_col)
-    eff_fus <- emax_fus_i * CONC_FUS_MGL^hill_fus / (ec50_fus^hill_fus + CONC_FUS_MGL^hill_fus)
+    eff_fus <- emax_fus_i * CONC_FUSIDIC_MGL^hill_fus / (ec50_fus^hill_fus + CONC_FUSIDIC_MGL^hill_fus)
 
     # Time- and concentration-dependent loss of effect (Eq 8; reduces to the
     # Eq 5 factor for either drug alone).
-    tde <- 1 - beta_i * (1 - exp(-t * (tau_col * CONC_COLISTIN_MGL + tau_fus_i * CONC_FUS_MGL + tau_comb * CONC_COLISTIN_MGL * CONC_FUS_MGL)))
+    tde <- 1 - beta_i * (1 - exp(-t * (tau_col * CONC_COLISTIN_MGL + tau_fus_i * CONC_FUSIDIC_MGL + tau_comb * CONC_COLISTIN_MGL * CONC_FUSIDIC_MGL)))
     kill <- (eff_col + eff_fus) * tde
 
     # Logistic growth and kill on the linear CFU scale (Eq 6).

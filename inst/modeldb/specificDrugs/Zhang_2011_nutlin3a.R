@@ -67,7 +67,7 @@ Zhang_2011_nutlin3a <- function() {
     # paper's description of "very rapid" clearance at low concentration. See
     # the vignette Assumptions and deviations section for the unit decision.
     lka      <- log(0.409)   ; label("First-order oral absorption rate (1/h)")             # Table 2 (ka = 0.409)
-    lkel      <- log(0.0160)  ; label("Hepatic linear elimination clearance kel (L/h), acts on arterial concentration per liver ODE") # Table 2 (Ke = 0.0160)
+    lkel      <- log(0.0160)  ; label("Hepatic linear elimination clearance kel; acts on arterial concentration per liver ODE (L/h)") # Table 2 (Ke = 0.0160)
     lvmax    <- log(0.0287)  ; label("Saturable elimination Vmax in arterial blood (mg/h)") # Table 2 (Vmax = 0.0287)
     lkm      <- log(0.050)   ; label("Michaelis constant for arterial saturable elimination (mg/L)") # Table 2 (Km = 0.050)
 
@@ -84,7 +84,7 @@ Zhang_2011_nutlin3a <- function() {
     lk_ret   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
     lk_spl   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
     lk_vit   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
-    lk_mrw   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient (unitless); not reported in Table 2") # see vignette Errata
+    lk_mrw   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
     lk_res   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
 
     # Permeability-surface area products for diffusion-limited compartments

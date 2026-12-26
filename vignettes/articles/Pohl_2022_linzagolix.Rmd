@@ -119,8 +119,8 @@ Supporting Information and its values from Table 5.
 | `lkp_e2` | 0.231 /week (fixed) | Table 5, "Placebo effect rate constant", FIXED; Supporting Information section 3.2 |
 | `e_abt_e2` | 1.58 pg/mL/week | Table 5, "E2 increase rate on add-back therapy", 95% CI 0.990-2.16; **functional form not printed by the source** |
 | `etalbl_e2` | 0.310 | Table 5, "IIV-baseline E2", shrinkage 11.9% |
-| `expSdPatient` | sqrt(0.610) = 0.78102 | Table 5, "Patients", 95% CI 0.571-0.649 |
-| `expSdHealthy` | sqrt(0.241) = 0.49092 | Table 5, "Healthy", 95% CI 0.179-0.303 |
+| `expSd_e2_patient` | sqrt(0.610) = 0.78102 | Table 5, "Patients", 95% CI 0.571-0.649 |
+| `expSd_e2_hv` | sqrt(0.241) = 0.49092 | Table 5, "Healthy", 95% CI 0.179-0.303 |
 | Normalisation constants 52 pg/mL, 58 kg, 35 y | n/a | Supporting Information section 3.2 equations (the 52 pg/mL constant appears **only** inside the equation, in no table) |
 | Validation target: week-24 E2 target window by dose | 20-50 pg/mL at 75-150 mg | Results section 3.3 |
 

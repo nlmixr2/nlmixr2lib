@@ -146,25 +146,25 @@ Luo_2024_perindopril_pbpk <- function() {
   ini({
     # ================= PERINDOPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(1.01115));      label("perindopril hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 1011.15 mL/min [ref 68] (CES1-mediated)
-    lcl_int_k            <- fixed(log(0.1302));       label("perindopril renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 130.2 mL/min [ref 71]
-    lvc                  <- fixed(log(13.119));       label("perindopril systemic apparent volume of distribution (log L)")  # Table 2: Vsys 13.119 L [ref 70] (footnote g)
-    lk12                 <- fixed(log(0.0028));       label("perindopril central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.0028 1/min [ref 70] (footnote g)
-    lk21                 <- fixed(log(0.0024));       label("perindopril peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.0024 1/min [ref 70] (footnote g)
-    lpeff                <- fixed(log(0.000134));     label("perindopril effective permeability Peff,A-B (log cm/s)")  # Table 2: Peff,A-B 1.34e-4 cm/s [ref 43]
+    lcl_int_h            <- fixed(log(1.01115));      label("perindopril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 1011.15 mL/min [ref 68] (CES1-mediated)
+    lcl_int_k            <- fixed(log(0.1302));       label("perindopril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 130.2 mL/min [ref 71]
+    lvc                  <- fixed(log(13.119));       label("perindopril systemic apparent volume of distribution (L)")  # Table 2: Vsys 13.119 L [ref 70] (footnote g)
+    lk12                 <- fixed(log(0.0028));       label("perindopril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0028 1/min [ref 70] (footnote g)
+    lk21                 <- fixed(log(0.0024));       label("perindopril peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0024 1/min [ref 70] (footnote g)
+    lpeff                <- fixed(log(0.000134));     label("perindopril effective permeability Peff,A-B (cm/s)")  # Table 2: Peff,A-B 1.34e-4 cm/s [ref 43]
     kp_liver             <- fixed(0.665);             label("perindopril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(0.633);             label("perindopril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(0.742);             label("perindopril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("perindopril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
     fu_p                 <- fixed(0.4);               label("perindopril fraction unbound in plasma (unitless)")  # Section 3.1.4 percent binding 60% -> fu,p 0.40 [ref 72]; Table 2 fu,b 0.4 with Rb 1 via Eq S8
-    lcl_int_ugt          <- fixed(log(0.15647));      label("perindopril hepatic UGT intrinsic clearance (log L/min)")  # Table 2: 156.47 mL/min (footnotes c and j, UGT intrinsic clearance of perindopril) [ref 69]
+    lcl_int_ugt          <- fixed(log(0.15647));      label("perindopril hepatic UGT intrinsic clearance (L/min)")  # Table 2: 156.47 mL/min (footnotes c and j, UGT intrinsic clearance of perindopril) [ref 69]
 
     # ================= PERINDOPRILAT (active metabolite) =================
     # Luo 2024 Table 2, perindoprilat row.
-    lcl_int_k_perat      <- fixed(log(0.23178));      label("perindoprilat renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 231.78 mL/min [ref 74]
-    lvc_perat            <- fixed(log(53.44));        label("perindoprilat systemic apparent volume of distribution (log L)")  # Table 2: Vsys 53.44 L [ref 73] (footnote f)
-    lk12_perat           <- fixed(log(0.271));        label("perindoprilat central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.271 1/min [ref 73] (footnote f)
-    lk21_perat           <- fixed(log(0.0996));       label("perindoprilat peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.0996 1/min [ref 73] (footnote f)
+    lcl_int_k_perat      <- fixed(log(0.23178));      label("perindoprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 231.78 mL/min [ref 74]
+    lvc_perat            <- fixed(log(53.44));        label("perindoprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 53.44 L [ref 73] (footnote f)
+    lk12_perat           <- fixed(log(0.271));        label("perindoprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.271 1/min [ref 73] (footnote f)
+    lk21_perat           <- fixed(log(0.0996));       label("perindoprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0996 1/min [ref 73] (footnote f)
     kp_liver_perat       <- fixed(1.45);              label("perindoprilat liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut_perat         <- fixed(1.38);              label("perindoprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_perat      <- fixed(1.61);              label("perindoprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)

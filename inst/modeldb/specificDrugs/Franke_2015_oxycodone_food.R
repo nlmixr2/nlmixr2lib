@@ -123,8 +123,8 @@ Franke_2015_oxycodone_food <- function() {
     # column, not in the final model column, and not in the equations. The
     # structure is therefore declared with both magnitudes held at zero rather
     # than carrying over the unrelated 151-subject pooled-fasted estimates.
-    addSd  <- fixed(0); label("Additive residual error (ng/mL); magnitude not reported for the food-effect analysis")
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported for the food-effect analysis")
+    addSd  <- fixed(0); label("Additive residual error; magnitude not reported for the food-effect analysis (ng/mL)")
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported for the food-effect analysis (fraction)")
   })
 
   model({

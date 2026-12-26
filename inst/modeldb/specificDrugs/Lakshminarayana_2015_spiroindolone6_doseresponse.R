@@ -81,11 +81,11 @@ Lakshminarayana_2015_spiroindolone6_doseresponse <- function() {
     led90 <- log(17.3)
     label("Dose giving 90% of the maximal log10-parasitemia reduction ED90 (mg/kg)") # Table 3, (+)-6 row, ED90 = 17.3 mg/kg
     hill <- -2.03
-    label("Hill slope s on the log10 dose scale (unitless; negative = parasitemia falls with dose)") # Table 3, (+)-6 row, Hill slope = -2.03
+    label("Hill slope s on the log10 dose scale; negative = parasitemia falls with dose (unitless)") # Table 3, (+)-6 row, Hill slope = -2.03
 
     # Table 3 reports no residual error magnitude for the NONMEM fit.
     expSd <- fixed(0)
-    label("Log-normal residual SD on parasitemia (natural-log scale; not reported, held at 0)")
+    label("Log-normal residual SD on parasitemia; natural-log scale; not reported, held at 0 (unitless)")
   })
 
   model({

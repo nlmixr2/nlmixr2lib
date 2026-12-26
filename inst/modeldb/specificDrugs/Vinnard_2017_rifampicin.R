@@ -58,8 +58,8 @@ Vinnard_2017_rifampicin <- function() {
     lcl  <- log(16.36); label("Apparent oral clearance CL/F (L/h)")                                       # Vinnard 2017 Table 1: oral apparent clearance (CL/F) = 16.36 L/h (RSE 6.27%)
     lvc  <- log(52.90); label("Apparent oral central volume of distribution V/F (L)")                     # Vinnard 2017 Table 1: oral apparent volume of distribution (V/F) = 52.90 L (RSE 5.10%)
     lmtt <- log(0.97);  label("Mean absorption transit time MTT (h)")                                     # Vinnard 2017 Table 1: mean transit time within compartments = 0.97 h (RSE 6.80%)
-    lnn  <- log(4.36);  label("Number of absorption transit compartments NN, estimated on a continuous scale (dimensionless)") # Vinnard 2017 Table 1: number of absorption transit compartments = 4.36 (RSE 9.01%)
-    lfdepot <- fixed(log(1)); label("Oral bioavailability F")                                # Vinnard 2017 Table 1: oral bioavailability (F) = 1 (fixed)
+    lnn  <- log(4.36);  label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)") # Vinnard 2017 Table 1: number of absorption transit compartments = 4.36 (RSE 9.01%)
+    lfdepot <- fixed(log(1)); label("Oral bioavailability F (fraction)")                                # Vinnard 2017 Table 1: oral bioavailability (F) = 1 (fixed)
 
     # Inter-individual variability (between-subject). Source reports BSV as CV%
     # in Table 1; converted to log-normal variance via omega^2 = log(1 + CV^2).
@@ -80,7 +80,7 @@ Vinnard_2017_rifampicin <- function() {
     # Combined additive + proportional residual error (Vinnard 2017 Table 1).
     # Concentrations are in mg/L (= ug/mL).
     addSd  <- 0.16; label("Additive residual error (mg/L)")              # Vinnard 2017 Table 1: additive error (SD, mg/L) = 0.16 (RSE 0.05%)
-    propSd <- 0.37; label("Proportional residual error (fraction, CV)")  # Vinnard 2017 Table 1: proportional error (% CV) = 0.37 (RSE 11.6%)
+    propSd <- 0.37; label("Proportional residual error; CV (fraction)")  # Vinnard 2017 Table 1: proportional error (% CV) = 0.37 (RSE 11.6%)
   })
 
   model({

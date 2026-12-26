@@ -197,17 +197,17 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # ---------------------------------------------------------------------
 
     lkg <- fixed(log(8.37e-6))
-    label("Glycation rate constant kg (log dL/mg/day)")
+    label("Glycation rate constant kg (dL/mg/day)")
     # Bosch 2025 Table 2: kg = 8.37e-6 dL/mg/day (FIXED, no RSE reported).
     # Supplement S2 NONMEM $THETA(1): (0, 0.008370, 1) FIX; KG = THETA(1)/1000.
 
     llsp <- fixed(log(8.2))
-    label("RBC precursor pool life span LSP (log days)")
+    label("RBC precursor pool life span LSP (day)")
     # Bosch 2025 Table 2: TVLSP = 8.2 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(4): (0, 8.2) FIX.
 
     lls <- fixed(log(91.7))
-    label("RBC life span LS at reference glucose (log days)")
+    label("RBC life span LS at reference glucose (day)")
     # Bosch 2025 Table 2: TVLS = 91.7 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(3): (0, 91.7) FIX.
 

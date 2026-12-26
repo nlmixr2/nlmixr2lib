@@ -119,7 +119,7 @@ build_events <- function(cohort_df, total_days = 60, obs_step_h = 0.5) {
 
   build_one <- function(row) {
     ev <- rxode2::et(amt = row$dose_level, time = dose_times, cmt = "depot") |>
-      rxode2::et(obs_times, cmt = "Cc")                                 # observation grid
+      rxode2::et(obs_times, cmt = "central")                               # observation grid
     ev_df <- as.data.frame(ev)
     ev_df$id        <- row$id
     ev_df$WT        <- row$WT

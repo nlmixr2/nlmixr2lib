@@ -25,10 +25,10 @@ Zuo_2020_zanamivir <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance: Cockcroft-Gault in mL/min for subjects aged 13 years or older, bedside Schwartz in mL/min/1.73 m^2 for subjects younger than 13 years; for subjects on renal replacement therapy, computed from ultrafiltration rate and blood flow",
-      units = "mL/min (>= 13 years) or mL/min/1.73 m^2 (< 13 years)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Piecewise-linear (hinge) effect on CL: factor = 1 for CRCL >= 97 mL/min and 1 + 0.00929 x (CRCL - 97) below it (Zuo 2020 PopPK analysis Results paragraph and Table 2 rows 'CL ~ CrCL (inflection point)' = 97.0 and 'CL ~ CrCL (slope)' = 0.00929). The Methods state CrCL was derived by Cockcroft-Gault for adults and by the Schwartz equation for infants and children under 13 years; Supplementary Tables S4-S6 footnotes give the units as mL/min for >= 13 years and mL/min/1.73 m^2 for < 13 years, and footnote a of Table S6 states that CrCL for subjects on renal replacement therapy was calculated from ultrafiltration rate and blood flow. The single column therefore mixes two estimating equations on two scales, exactly as the source dataset did.",
+      notes = "Piecewise-linear (hinge) effect on CL: factor = 1 for CRCL >= 97 mL/min and 1 + 0.00929 x (CRCL - 97) below it (Zuo 2020 PopPK analysis Results paragraph and Table 2 rows 'CL ~ CrCL (inflection point)' = 97.0 and 'CL ~ CrCL (slope)' = 0.00929). The Methods state CrCL was derived by Cockcroft-Gault for adults and by the Schwartz equation for infants and children under 13 years; Supplementary Tables S4-S6 footnotes give the units as mL/min for >= 13 years and mL/min/1.73 m^2 for < 13 years, and footnote a of Table S6 states that CrCL for subjects on renal replacement therapy was calculated from ultrafiltration rate and blood flow. The single column therefore mixes two estimating equations on two scales, exactly as the source dataset did. Units: mL/min (>= 13 years) or mL/min/1.73 m^2 (< 13 years).",
       source_name = "CrCL"
     ),
     DIS_HEALTHY = list(

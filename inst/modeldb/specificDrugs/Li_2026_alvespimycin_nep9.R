@@ -114,7 +114,7 @@ Li_2026_alvespimycin_nep9 <- function() {
     # (Li 2024 Supplementary Material 2): `IOBS = F*EXP(EPS(1))`, a log-normal
     # (exponential) residual that maps to `lnorm(expSd)`. The tabulated 0.034
     # is the NONMEM $SIGMA variance, so expSd = sqrt(0.034).
-    expSd <- 0.184391 ; label("Exponential (log-normal) residual error SD")  # Li 2026 Table S2 Model b: proportional error 0.034 (RSE 6); SD = sqrt(0.034)
+    expSd <- 0.184391 ; label("Exponential (log-normal) residual error SD (unitless)")  # Li 2026 Table S2 Model b: proportional error 0.034 (RSE 6); SD = sqrt(0.034)
   })
 
   model({

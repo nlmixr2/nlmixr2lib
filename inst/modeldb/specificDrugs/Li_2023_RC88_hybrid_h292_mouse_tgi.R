@@ -72,7 +72,7 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     lvc <- fixed(log(67.1)); label("Central volume of distribution V1 (mL/kg)") # Table 2: V1 = 67.1 mL/kg
     lvp <- fixed(log(49.1)); label("Peripheral volume of distribution V2 (mL/kg)") # Table 2: V2 = 49.1 mL/kg
     lkm <- fixed(log(5.02)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 5.02 ug/mL
-    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73
+    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Hybrid model, Table S4 column 'H292-MSLN-9C8'.
     ltumorLinGrowth <- log(7.17); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 7.17 mm^3/h (-)
@@ -90,7 +90,7 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
 
     # Residual and interindividual variability are not reported. Carried as
     # fixed(0) so the model simulates the typical-value trajectory.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)

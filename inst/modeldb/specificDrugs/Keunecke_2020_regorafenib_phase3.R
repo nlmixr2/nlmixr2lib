@@ -222,9 +222,9 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     lkbm  <- fixed(log(0.141)); label("Central-to-gallbladder transfer rate constant k_CG (1/h)")  # Keunecke 2020 Table 3: k_CG = 0.141 1/h, Fixed
     lkehc <- fixed(log(100));   label("Gallbladder emptying rate constant k_GE (1/h)")             # Keunecke 2020 Table 3: k_GE = 100 1/h, Fixed
 
-    tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger (h since midnight)")  # Keunecke 2020 Table 3: Breakfast = 08:00, Fixed
-    tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger (h since midnight)")     # Keunecke 2020 Table 3: Lunch = 12:00, Fixed
-    tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger (h since midnight)")     # Keunecke 2020 Table 3: Dinner = 18:00, Fixed
+    tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger; since midnight (h)")  # Keunecke 2020 Table 3: Breakfast = 08:00, Fixed
+    tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger; since midnight (h)")     # Keunecke 2020 Table 3: Lunch = 12:00, Fixed
+    tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger; since midnight (h)")     # Keunecke 2020 Table 3: Dinner = 18:00, Fixed
     dge    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 3: DGE = 0.5 h, Fixed
 
     # ---------------------------------------------------------------------

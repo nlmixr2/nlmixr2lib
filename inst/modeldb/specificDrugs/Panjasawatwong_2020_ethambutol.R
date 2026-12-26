@@ -66,7 +66,7 @@ Panjasawatwong_2020_ethambutol <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 5 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(3.99); label("Postmenstrual age at 50% maturation of clearance MAT50 (months)") # Table 5 MAT50 = 3.99 months (RSE 36.0%)
+    ltm50_cl <- log(3.99); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 5 MAT50 = 3.99 months (RSE 36.0%)
     lhill_cl <- fixed(log(1)); label("Hill coefficient of the clearance maturation function (unitless)") # Table 5 HILL = 1 (fixed); Results: estimate 76.1 was implausible
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: 'exponent fixed to 0.75'

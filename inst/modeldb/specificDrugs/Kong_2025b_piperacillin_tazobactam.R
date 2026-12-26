@@ -195,20 +195,20 @@ Kong_2025b_piperacillin_tazobactam <- function() {
 
     # Maturation and decline of elimination clearance (shared shape
     # factors; drug-specific decline half-age).
-    lhill_mat <- log(3.35); label("Hill shape factor gamma1 for clearance maturation (log unitless)")              # Table 3 gamma1 = 3.35; ESM3 TH9 1.21
-    ltmat50 <- log(54.2 / 52); label("Postmenstrual age at 50% clearance maturation MAT50 (log years)")            # Table 3 MAT50 = 54.2 weeks; /52 weeks per year as in ESM3 'RPMA = 35+(40/52)'; ESM3 TH10 0.0359 (exp = 1.037 y)
-    lhill_dec <- log(1.92); label("Hill shape factor gamma2 for clearance decline (log unitless)")                 # Table 3 gamma2 = 1.92; ESM3 TH11 0.653
-    ltdec50 <- log(89.1); label("Postmenstrual age at 50% decline of piperacillin clearance DEC50 (log years)")     # Table 3 DEC50 PIP = 89.1 years; ESM3 TH12 4.49
-    ltdec50_taz <- log(61.6); label("Postmenstrual age at 50% decline of tazobactam clearance DEC50 (log years)")  # Table 3 DEC50 TAZ = 61.6 years; ESM3 TH13 4.12
+    lhill_mat <- log(3.35); label("Hill shape factor gamma1 for clearance maturation (unitless)")              # Table 3 gamma1 = 3.35; ESM3 TH9 1.21
+    ltmat50 <- log(54.2 / 52); label("Postmenstrual age at 50% clearance maturation MAT50 (year)")            # Table 3 MAT50 = 54.2 weeks; /52 weeks per year as in ESM3 'RPMA = 35+(40/52)'; ESM3 TH10 0.0359 (exp = 1.037 y)
+    lhill_dec <- log(1.92); label("Hill shape factor gamma2 for clearance decline (unitless)")                 # Table 3 gamma2 = 1.92; ESM3 TH11 0.653
+    ltdec50 <- log(89.1); label("Postmenstrual age at 50% decline of piperacillin clearance DEC50 (year)")     # Table 3 DEC50 PIP = 89.1 years; ESM3 TH12 4.49
+    ltdec50_taz <- log(61.6); label("Postmenstrual age at 50% decline of tazobactam clearance DEC50 (year)")  # Table 3 DEC50 TAZ = 61.6 years; ESM3 TH13 4.12
 
     # Serum creatinine effect, shared between the two drugs.
     e_creat_cl <- 0.346; label("Exponential serum-creatinine coefficient on elimination clearance (dL/mg)")       # Table 3 theta_SCR = 0.346 dL/mg; ESM3 TH14 -1.06 (exp = 0.3465)
 
     # Piperacillin fraction unbound and dried-blood-spot ratios.
-    lfu <- log(0.645); label("Piperacillin fraction unbound in plasma (log fraction)")                             # Table 3 fUNB = 0.645; ESM3 TH15 -0.439
-    lfu_sukarnjanaset <- fixed(log(1)); label("Piperacillin fraction unbound in the Sukarnjanaset 2019 study (log fraction)") # Table 3 fUNB_Sukarnjanaset = 1 FIX; ESM3 TH16 '0 FIX'
-    lfdbs <- log(0.368); label("Ratio of piperacillin dried-blood-spot to plasma concentration (log fraction)")    # Table 3 fDBS PIP = 0.368; ESM3 TH17 -1.00
-    lfdbs_taz <- log(0.448); label("Ratio of tazobactam dried-blood-spot to plasma concentration (log fraction)")  # Table 3 fDBS TAZ = 0.448; ESM3 TH18 -0.802
+    lfu <- log(0.645); label("Piperacillin fraction unbound in plasma (fraction)")                             # Table 3 fUNB = 0.645; ESM3 TH15 -0.439
+    lfu_sukarnjanaset <- fixed(log(1)); label("Piperacillin fraction unbound in the Sukarnjanaset 2019 study (fraction)") # Table 3 fUNB_Sukarnjanaset = 1 FIX; ESM3 TH16 '0 FIX'
+    lfdbs <- log(0.368); label("Ratio of piperacillin dried-blood-spot to plasma concentration (fraction)")    # Table 3 fDBS PIP = 0.368; ESM3 TH17 -1.00
+    lfdbs_taz <- log(0.448); label("Ratio of tazobactam dried-blood-spot to plasma concentration (fraction)")  # Table 3 fDBS TAZ = 0.448; ESM3 TH18 -0.802
 
     # Sime 2014 study effects on piperacillin (Eqs. 21-22).
     e_sime2014_cl <- 1.73; label("Multiplicative piperacillin clearance factor in the Sime 2014 study (unitless)")  # Table 3 theta_CL_Sime = 1.73; ESM3 TH19 0.548

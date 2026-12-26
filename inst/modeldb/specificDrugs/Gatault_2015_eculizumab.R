@@ -60,7 +60,7 @@ Gatault_2015_eculizumab <- function() {
     # units) versus free eculizumab concentration, fitted in vitro on spiked
     # sera: A = beta0 * exp(beta1 * C) with A = 20.6 * exp(-0.084 * C)
     # (Methods, 'Measurement of eculizumab trough levels'; Figure 5).
-    lrbase_tca <- log(20.6); label("Terminal complement activity at zero free eculizumab, beta0 (arbitrary units)") # Methods: beta0 = 20.6
+    lrbase_tca <- log(20.6); label("Terminal complement activity at zero free eculizumab, beta0 (unitless)") # Methods: beta0 = 20.6
     lslope_tca <- log(0.084); label("Exponential decline rate of terminal complement activity with free eculizumab, -beta1 (mL/ug)") # Methods: beta1 = -0.084
   })
 

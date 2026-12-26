@@ -122,15 +122,15 @@ Bulitta_2011_cefpirome <- function() {
     # the DIS_CF canonical convention registered alongside this model file.
     # CF values are recovered at DIS_CF = 1 via the e_cf_* covariate effects.
     # ------------------------------------------------------------------------
-    lcl_renal  <- log(5.78);  label("Renal CL at DIS_CF = 0 (HV typical, L/h)")
+    lcl_renal  <- log(5.78);  label("Renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_R = 5.78 L/h
-    lcl_nonren <- log(1.17);  label("Non-renal CL at DIS_CF = 0 (HV typical, L/h)")
+    lcl_nonren <- log(1.17);  label("Non-renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_NR = 1.17 L/h
-    lvc        <- log(7.44);  label("Central volume V1 at DIS_CF = 0 (HV typical, L)")
+    lvc        <- log(7.44);  label("Central volume V1 at DIS_CF = 0; HV typical (L)")
     # Bulitta 2011 Table 3 NONMEM HV column: V1 = 7.44 L
-    lvp        <- log(2.67);  label("Shallow peripheral volume V2 at DIS_CF = 0 (HV typical, L)")
+    lvp        <- log(2.67);  label("Shallow peripheral volume V2 at DIS_CF = 0; HV typical (L)")
     # Bulitta 2011 Table 3 NONMEM HV column: V2 = 2.67 L
-    lvp2       <- log(4.63);  label("Deep peripheral volume V3 at DIS_CF = 0 (HV typical, L)")
+    lvp2       <- log(4.63);  label("Deep peripheral volume V3 at DIS_CF = 0; HV typical (L)")
     # Bulitta 2011 Table 3 NONMEM HV column: V3 = 4.63 L
     lq         <- log(25.6);  label("Inter-compartmental CL central <-> shallow peripheral, Q12 (L/h)")
     # Bulitta 2011 Table 3 NONMEM (single value, no CF/HV split): CLic_shallow = 25.6 L/h

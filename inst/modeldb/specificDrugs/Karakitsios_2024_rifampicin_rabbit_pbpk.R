@@ -97,19 +97,19 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.66178) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 RIF blood to plasma ratio = 0.66178
     fu_plasma <- fixed(0.0605)  ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 RIF fu plasma = 0.0605 (Sarathy 2016)
-    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW")   # Table S7 RIF fu EW = 1; Table 3 footnote d: assumed 1 for moderate-to-strong bases
+    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 RIF fu EW = 1; Table 3 footnote d: assumed 1 for moderate-to-strong bases
 
     # =====================================================================
     # 5. Lung, lesion and caseum parameters estimated in rabbits (Table 3).
     #    Table 3 prints the two rates in L/h; equations (10) and (11) need
     #    them in 1/h, which is how they are used here (see vignette).
     # =====================================================================
-    lperm_cells   <- log(3216.69 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S7 RIF 3216.69 dm/h = 3.22E+4 cm/h (Table 3, RSE 31.1%)
-    lfu_iw        <- log(0.015)        ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 RIF rabbits fuIW = 0.015 (RSE 8.6%)
-    lrate_lesion  <- log(1.58e7)       ; label("Rate of distribution into the cellular lesion (1/h, log scale)") # Table 3 RIF rabbits = 1.58E+7 (RSE 15.0%)
-    lfnifu_lesion <- log(1.6e-8)       ; label("Product fni x fu in the cellular lesion (unitless, log scale)")   # Table 3 RIF rabbits = 1.6E-8 (RSE 12.2%)
-    lrate_caseum  <- log(0.22)         ; label("Rate of distribution into the caseum (1/h, log scale)")          # Table 3 RIF rabbits = 0.22 (RSE 23.8%)
-    lpc_caseum    <- log(1.5)          ; label("Caseum-to-lesion partition ratio PC (unitless, log scale)")      # Table 3 RIF rabbits ratio of distribution in caseum = 1.5 (RSE 32.9%)
+    lperm_cells   <- log(3216.69 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S7 RIF 3216.69 dm/h = 3.22E+4 cm/h (Table 3, RSE 31.1%)
+    lfu_iw        <- log(0.015)        ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 RIF rabbits fuIW = 0.015 (RSE 8.6%)
+    lrate_lesion  <- log(1.58e7)       ; label("Rate of distribution into the cellular lesion (1/h)") # Table 3 RIF rabbits = 1.58E+7 (RSE 15.0%)
+    lfnifu_lesion <- log(1.6e-8)       ; label("Product fni x fu in the cellular lesion (unitless)")   # Table 3 RIF rabbits = 1.6E-8 (RSE 12.2%)
+    lrate_caseum  <- log(0.22)         ; label("Rate of distribution into the caseum (1/h)")          # Table 3 RIF rabbits = 0.22 (RSE 23.8%)
+    lpc_caseum    <- log(1.5)          ; label("Caseum-to-lesion partition ratio PC (unitless)")      # Table 3 RIF rabbits ratio of distribution in caseum = 1.5 (RSE 32.9%)
   })
 
   model({

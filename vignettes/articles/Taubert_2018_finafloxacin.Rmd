@@ -153,7 +153,8 @@ obs_rows <- cohorts |>
   mutate(
     evid = 0,
     amt  = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     rate = 0,
     dv   = NA_real_
   )

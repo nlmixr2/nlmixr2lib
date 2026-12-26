@@ -95,7 +95,7 @@ S5 and agree with them to the printed precision.
 | `e_sc_inj_group3_lfdepot` | 0.692 | same | Table S1 theta17 |
 | `sdL`, `sdH`, `sd50` | 0.999, 0.117, 2.19 ug/mL | same | Table S1 theta18-20 |
 | `e_age_cl`, `thalf_age_cl`, `age50_fdepot` | 0.262, 2.44 y, 12.0 y | same | Table S1 theta21-23 |
-| `lrbase` | 29.4 ng/mL | 47.6 ng/mL | Table S5 / Table S1 theta24 |
+| `lrbase_target` | 29.4 ng/mL | 47.6 ng/mL | Table S5 / Table S1 theta24 |
 | `lkint`, `lkdeg`, `lkss` | 0.0731, 1.34 1/day, 0.241 ug/mL | same | Table S1 theta25-27 |
 | `e_base_kint`, `e_base_kdeg`, `e_wt_kdeg` | 0.193, -0.528, -0.0781 | same | Table S1 theta28-30 |
 | `e_crs_grade_ge2_cl` | log(1.60) | -- | Table S5 theta31 |

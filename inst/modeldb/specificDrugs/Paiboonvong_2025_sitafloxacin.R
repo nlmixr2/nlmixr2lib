@@ -222,8 +222,8 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # (exponential) residual on the linear concentration scale -> lnorm().
     # Table 2's sigma rows are that log-scale variance re-expressed as %CV:
     # sqrt(exp(0.122)-1) = 36.0% and sqrt(exp(0.249)-1) = 53.2%.
-    expSd      <- sqrt(0.122); label("Log-scale residual SD for plasma concentrations (natural-log units)")      # Run59 $SIGMA 1 = 0.122; Table 2: sigma plasma 36.0, RSE 10.5%, SIR 95% CI 29.4-44.6
-    expSd_Celf <- sqrt(0.249); label("Log-scale residual SD for ELF concentrations (natural-log units)")         # Run59 $SIGMA 2 = 0.249; Table 2: sigma ELF 53.2, RSE 14.4%, SIR 95% CI 36.3-70.8
+    expSd      <- sqrt(0.122); label("Log-scale residual SD for plasma concentrations; natural-log units (unitless)")      # Run59 $SIGMA 1 = 0.122; Table 2: sigma plasma 36.0, RSE 10.5%, SIR 95% CI 29.4-44.6
+    expSd_Celf <- sqrt(0.249); label("Log-scale residual SD for ELF concentrations; natural-log units (unitless)")         # Run59 $SIGMA 2 = 0.249; Table 2: sigma ELF 53.2, RSE 14.4%, SIR 95% CI 36.3-70.8
   })
 
   model({

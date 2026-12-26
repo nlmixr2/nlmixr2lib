@@ -142,10 +142,10 @@ Sima_2022_ciprofloxacin <- function() {
     lkmet_desethylenecip <- log(0.017); label("Ciprofloxacin-to-desethylene ciprofloxacin transfer rate constant Kpm at CLCR 0 (1/h)") # Table 4, Kpm_pop = 0.017 1/h (R.S.E. 30.1%)
 
     # Covariate effects -- exponential in the raw covariate.
-    e_age_vc <- -0.022; label("Exponential age effect on Vd (per year)") # Table 4, beta_Vd_age = -0.022 (R.S.E. 20.5%)
-    e_age_kel_desethylenecip <- -0.035; label("Exponential age effect on Km (per year)") # Table 4, beta_Km_age = -0.035 (R.S.E. 18.3%)
+    e_age_vc <- -0.022; label("Exponential age effect on Vd (1/year)") # Table 4, beta_Vd_age = -0.022 (R.S.E. 20.5%)
+    e_age_kel_desethylenecip <- -0.035; label("Exponential age effect on Km (1/year)") # Table 4, beta_Km_age = -0.035 (R.S.E. 18.3%)
     e_cyp1a2_kel_desethylenecip <- 0.6; label("Log-scale shift in Km for CYP1A2 rs762551 variant-allele carriers (unitless)") # Table 4, beta_Km_CYP1A2_v = 0.6 (R.S.E. 34.5%)
-    e_crcl_kmet_desethylenecip <- 0.81; label("Exponential creatinine-clearance effect on Kpm (per mL/s)") # Table 4, beta_Kpm_CLCR = 0.81 (R.S.E. 19.2%)
+    e_crcl_kmet_desethylenecip <- 0.81; label("Exponential creatinine-clearance effect on Kpm (1/(mL/s))") # Table 4, beta_Kpm_CLCR = 0.81 (R.S.E. 19.2%)
 
     # IIV. Table 4 reports these under 'Standard deviation of the random
     # effects', so each published value is an SD on the log scale and is

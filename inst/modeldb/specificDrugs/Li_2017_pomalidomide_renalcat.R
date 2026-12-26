@@ -112,7 +112,7 @@ Li_2017_pomalidomide_renalcat <- function() {
     # lnorm() error model (not prop()). Table 3 reports the variance
     # delta^2 = 0.341, so the log-scale SD is sqrt(0.341) = 0.5840.
     # ------------------------------------------------------------------
-    expSd <- 0.584; label("Log-scale residual standard deviation (log ng/mL)") # Table 3: delta^2 = 0.341 (90% bootstrap CI 0.194-0.459); sqrt(0.341) = 0.5840
+    expSd <- 0.584; label("Log-scale residual standard deviation; log ng/mL (unitless)") # Table 3: delta^2 = 0.341 (90% bootstrap CI 0.194-0.459); sqrt(0.341) = 0.5840
   })
 
   model({

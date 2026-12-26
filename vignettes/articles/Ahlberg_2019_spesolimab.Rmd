@@ -279,7 +279,7 @@ human_events <- bind_rows(lapply(seq_along(human_doses), function(i) {
 }))
 
 mod_h <- uis[["Ahlberg_2019_spesolimab"]]
-mod_h_equal <- mod_h |> rxode2::ini(lrbase = log(0.794))
+mod_h_equal <- mod_h |> rxode2::ini(lrbase_target = log(0.794))
 
 sim_human <- bind_rows(
   as.data.frame(rxSolve(mod_h, human_events, keep = "dose_mgkg")) |>

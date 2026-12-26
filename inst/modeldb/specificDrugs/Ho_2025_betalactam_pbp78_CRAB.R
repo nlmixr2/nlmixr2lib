@@ -119,7 +119,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     # ---- Bacterial growth and subpopulation structure (Table 1) ------------
     log10cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)
     log10inoc <- 6.71; label("Starting inoculum (log10 CFU/mL)")                                          # Table 1: LOGINOC = 6.71 (0.38%)
-    log10mutr <- 5.03; label("Negative log10 population mutation frequency (unitless); MUTR = 10^-log10mutr") # Table 1: LOGMUTR = 5.03 (0.21%); eq S5-5: MUTR = 10^(-1*LOGMUTR)
+    log10mutr <- 5.03; label("Negative log10 population mutation frequency; MUTR = 10^-log10mutr (unitless)") # Table 1: LOGMUTR = 5.03 (0.21%); eq S5-5: MUTR = 10^(-1*LOGMUTR)
     mgts <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
     mgtr <- 46.4; label("Mean generation time of the resistant (R) subpopulation (min)")                  # Table 1: MGTR = 46.4 (1.06%)
 
@@ -130,7 +130,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     # convention is used by Bulitta_2009_ceftazidime.R and the Mahadevan_2026
     # siblings in this package. Dynamics are governed by the slow generation
     # step (60/MGT), so the model is insensitive to the exact KDiv value.
-    lkdiv <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv (1/h; not rate-limiting)") # Bulitta 2009 (ref 29), not reported in Ho 2025
+    lkdiv <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv; not rate-limiting (1/h)") # Bulitta 2009 (ref 29), not reported in Ho 2025
 
     # ---- Maximal killing rate constants, susceptible subpopulation (Table 1) ----
     kmax_mer_s <- 2.09; label("Maximal killing rate of the S subpopulation by meropenem (1/h)")           # Table 1: Kmax,S,MER = 2.09 (2.96%)
@@ -173,7 +173,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     # ---- Residual variability ----------------------------------------------
     # Additive on the log10 scale (= proportional on the natural scale); the
     # paper states the error model but does not report its magnitude in Table 1.
-    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count (log10 CFU/mL); magnitude not reported") # Methods: additive residual on log10 data; value not in Table 1
+    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; magnitude not reported (log10 CFU/mL)") # Methods: additive residual on log10 data; value not in Table 1
   })
 
   model({

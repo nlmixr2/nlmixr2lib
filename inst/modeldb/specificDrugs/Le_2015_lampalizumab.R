@@ -60,19 +60,19 @@ Le_2015_lampalizumab <- function() {
     # Ocular structural parameters (typical values for 80-yr-old male).
     # Le 2015 Table 1.
     # ------------------------------------------------------------------
-    lkout  <- log(0.117);          label("Ocular elimination rate constant of unbound drug kout (1/day; 80-yr-old male reference)")    # Le 2015 Table 1, row 1
+    lkout  <- log(0.117);          label("Ocular elimination rate constant of unbound drug kout; 80-yr-old male reference (1/day)")    # Le 2015 Table 1, row 1
     lkoutC <- log(0.135);          label("Ocular elimination rate constant of drug-target complex koutC (1/day)")                       # Le 2015 Table 1, row 2
-    lkinT  <- log(0.364);          label("Ocular target influx/synthesis rate kinT (mg/L/day, equivalent to ug/mL/day)")                # Le 2015 Table 1, row 3 (paper Discussion p.600 also cites 0.32 ug/mL/day; table point estimate 0.364 used)
+    lkinT  <- log(0.364);          label("Ocular target influx/synthesis rate kinT; equivalent to ug/mL/day (mg/L/day)")                # Le 2015 Table 1, row 3 (paper Discussion p.600 also cites 0.32 ug/mL/day; table point estimate 0.364 used)
     lkA    <- log(2.23);           label("Correction factor kA for drug:target molar weight and assay differences (unitless)")          # Le 2015 Table 1, row 4
-    lVVITR <- log(0.00309);        label("Vitreous humor volume of distribution VVITR (L; equivalent to 3.09 mL)")                       # Le 2015 Table 1, row 5 (3.09 mL)
+    lVVITR <- log(0.00309);        label("Vitreous humor volume of distribution VVITR; equivalent to 3.09 mL (L)")                       # Le 2015 Table 1, row 5 (3.09 mL)
     lkoutT <- log(0.27);           label("Ocular degradation/elimination rate constant of target koutT (1/day)")                         # Le 2015 Table 1, row 6
     lkAQ   <- log(13.0);           label("Vitreous-to-aqueous partition coefficient of drug kAQ (unitless)")                             # Le 2015 Table 1, row 7
 
     # ------------------------------------------------------------------
     # Systemic structural parameters.
     # ------------------------------------------------------------------
-    lVc    <- log(2.41);           label("Serum (central) volume of distribution Vc (L; equivalent to 2410 mL)")                          # Le 2015 Table 1, row 8 (2410 mL)
-    lk     <- log(1.89);           label("Systemic first-order elimination rate constant k (1/day; 80-yr-old male reference)")            # Le 2015 Table 1, row 9
+    lVc    <- log(2.41);           label("Serum (central) volume of distribution Vc; equivalent to 2410 mL (L)")                          # Le 2015 Table 1, row 8 (2410 mL)
+    lk     <- log(1.89);           label("Systemic first-order elimination rate constant k; 80-yr-old male reference (1/day)")            # Le 2015 Table 1, row 9
 
     # ------------------------------------------------------------------
     # Quasi-steady-state binding constant. Fixed in the source paper at
@@ -83,7 +83,7 @@ Le_2015_lampalizumab <- function() {
     # than dissociation rate of the drug-target complex." log() goes
     # inside fixed() per the library's convention.
     # ------------------------------------------------------------------
-    lkss   <- fixed(log(0.96e-3)); label("Quasi-steady-state binding constant Kss (mg/L = ug/mL); ~20 pM ~ in-vitro KD")        # Le 2015 Table 1, row 10 (FIXED)
+    lkss   <- fixed(log(0.96e-3)); label("Quasi-steady-state binding constant Kss; ~20 pM ~ in-vitro KD (mg/L)")        # Le 2015 Table 1, row 10 (FIXED)
 
     # ------------------------------------------------------------------
     # Covariate effects on elimination rates (Le 2015 Table 1, covariates
@@ -92,7 +92,7 @@ Le_2015_lampalizumab <- function() {
     # ------------------------------------------------------------------
     e_age_kout <- -0.770;          label("Power exponent for (AGE/80) on log-kout (unitless)")                                            # Le 2015 Table 1, row 'Power for age effect on kout'
     e_age_k    <- -1.63;           label("Power exponent for (AGE/80) on log-k (unitless)")                                              # Le 2015 Table 1, row 'Power for age effect on k'
-    e_sexf_k   <-  0.739;          label("Multiplicative effect on k for female sex (unitless; reference = male)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
+    e_sexf_k   <-  0.739;          label("Multiplicative effect on k for female sex; reference = male (unitless)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
 
     # ------------------------------------------------------------------
     # Inter-subject variability (log-normal). Paper reports CV% for the
@@ -119,8 +119,8 @@ Le_2015_lampalizumab <- function() {
     # deviations.
     # ------------------------------------------------------------------
     propSd     <- 0.329;           label("Proportional residual SD for serum lampalizumab Cc (fraction)")                                  # Le 2015 Table 1, row 'Residual error for serum measurement' (32.9%)
-    propSd_CAQ <- 0.258;           label("Proportional residual SD for aqueous humor lampalizumab (fraction; shared with RAQ in source)")  # Le 2015 Table 1, row 'Residual error for aqueous measurements' (25.8%; one residual for both aqueous outputs)
-    propSd_RAQ <- 0.258;           label("Proportional residual SD for aqueous humor total CFD (fraction; shared with CAQ in source)")     # Le 2015 Table 1, row 'Residual error for aqueous measurements' (25.8%; one residual for both aqueous outputs)
+    propSd_CAQ <- 0.258;           label("Proportional residual SD for aqueous humor lampalizumab; shared with RAQ in source (fraction)")  # Le 2015 Table 1, row 'Residual error for aqueous measurements' (25.8%; one residual for both aqueous outputs)
+    propSd_RAQ <- 0.258;           label("Proportional residual SD for aqueous humor total CFD; shared with CAQ in source (fraction)")     # Le 2015 Table 1, row 'Residual error for aqueous measurements' (25.8%; one residual for both aqueous outputs)
   })
 
   model({

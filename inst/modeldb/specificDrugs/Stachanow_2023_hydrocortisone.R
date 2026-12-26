@@ -99,8 +99,8 @@ Stachanow_2023_hydrocortisone <- function() {
     etalrbase ~ fixed(0.145161) # Stachanow 2023 Supplementary 'OHPBASE = BASEDV*EXP(ETA(3)*THETA(3))' with omega 1 and THETA(3) = RUV SD 0.381; 0.381^2
 
     # ---- Residual error (additive on the log scale) ----
-    expSd <- 0.144; label("Log-scale residual SD of total plasma cortisol (SD)") # Stachanow 2022 Table 1 'sigma exp [CV%]' = 14.4
-    expSd_ohp17_dbs <- 0.381; label("Log-scale residual SD of DBS 17-OHP (SD)") # Stachanow 2023 Table 1 'RUV [%CV]' = 38.1
+    expSd <- 0.144; label("Log-scale residual SD of total plasma cortisol; SD (unitless)") # Stachanow 2022 Table 1 'sigma exp [CV%]' = 14.4
+    expSd_ohp17_dbs <- 0.381; label("Log-scale residual SD of DBS 17-OHP; SD (unitless)") # Stachanow 2023 Table 1 'RUV [%CV]' = 38.1
   })
 
   model({

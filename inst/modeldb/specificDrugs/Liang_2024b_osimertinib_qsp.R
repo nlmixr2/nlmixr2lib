@@ -193,7 +193,7 @@ Liang_2024b_osimertinib_qsp <- function() {
     # Table 1 kdeg EGFR = 0.025 h-1 (half-life 27.5 h in cell experiments).
 
     # ---- Baseline EGFR concentration -------------------------------------
-    lrbase <- fixed(log(0.299))
+    lrbase_target <- fixed(log(0.299))
     label("Log baseline (initial) EGFR concentration EGFR0 (umol/L)")
     # Table 1 EGFR T0 = 0.299 uM.
   })
@@ -206,7 +206,7 @@ Liang_2024b_osimertinib_qsp <- function() {
     kon_c797s <- exp(lkon_c797s)
     koff <- exp(lkoff)
     kdeg <- exp(lkdeg)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
 
     # 2. Liang 2024 Eqs 3-4, transcribed as printed, one pair per variant:
     #      dEO/dt       = kon * C_OSI,BRT * EGFRfree - koff * EO
@@ -215,39 +215,39 @@ Liang_2024b_osimertinib_qsp <- function() {
     #    CEFFECT is C_OSI,BRT, already the free concentration. The complex
     #    has no degradation term in the paper, so total EGFR (free + complex)
     #    rises above EGFR0 under exposure; that is the printed structure.
-    d/dt(target_wt) <- (rbase - target_wt) * kdeg -
+    d/dt(target_wt) <- (rbase_target - target_wt) * kdeg -
       kon_wt * CEFFECT * target_wt + koff * complex_wt
     d/dt(complex_wt) <- kon_wt * CEFFECT * target_wt - koff * complex_wt
 
-    d/dt(target_l858r_t790m) <- (rbase - target_l858r_t790m) * kdeg -
+    d/dt(target_l858r_t790m) <- (rbase_target - target_l858r_t790m) * kdeg -
       kon_l858r_t790m * CEFFECT * target_l858r_t790m +
       koff * complex_l858r_t790m
     d/dt(complex_l858r_t790m) <- kon_l858r_t790m * CEFFECT * target_l858r_t790m -
       koff * complex_l858r_t790m
 
-    d/dt(target_l858r) <- (rbase - target_l858r) * kdeg -
+    d/dt(target_l858r) <- (rbase_target - target_l858r) * kdeg -
       kon_l858r * CEFFECT * target_l858r + koff * complex_l858r
     d/dt(complex_l858r) <- kon_l858r * CEFFECT * target_l858r -
       koff * complex_l858r
 
-    d/dt(target_c797s) <- (rbase - target_c797s) * kdeg -
+    d/dt(target_c797s) <- (rbase_target - target_c797s) * kdeg -
       kon_c797s * CEFFECT * target_c797s + koff * complex_c797s
     d/dt(complex_c797s) <- kon_c797s * CEFFECT * target_c797s -
       koff * complex_c797s
 
     # 3. Drug-free start: all EGFR free at EGFR0, no complex.
-    target_wt(0) <- rbase
-    target_l858r_t790m(0) <- rbase
-    target_l858r(0) <- rbase
-    target_c797s(0) <- rbase
+    target_wt(0) <- rbase_target
+    target_l858r_t790m(0) <- rbase_target
+    target_l858r(0) <- rbase_target
+    target_c797s(0) <- rbase_target
 
     # 4. EGFR occupancy (%), Liang 2024 Eq 5:
     #      occupancy = (EGFR0 - EGFRfree) / EGFR0 * 100
     #    i.e. depletion of free EGFR relative to baseline, not the bound
     #    fraction of total EGFR.
-    ro_wt <- (rbase - target_wt) / rbase * 100
-    ro_l858r_t790m <- (rbase - target_l858r_t790m) / rbase * 100
-    ro_l858r <- (rbase - target_l858r) / rbase * 100
-    ro_c797s <- (rbase - target_c797s) / rbase * 100
+    ro_wt <- (rbase_target - target_wt) / rbase_target * 100
+    ro_l858r_t790m <- (rbase_target - target_l858r_t790m) / rbase_target * 100
+    ro_l858r <- (rbase_target - target_l858r) / rbase_target * 100
+    ro_c797s <- (rbase_target - target_c797s) / rbase_target * 100
   })
 }

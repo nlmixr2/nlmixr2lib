@@ -51,7 +51,7 @@ deRouw_2024_pemetrexed_egfrpenkcr <- function() {
     # The intercept is the clearance at zero eGFR, hence lcl_nonren; the
     # slope is the renal arm per mL/min of eGFR.
     lcl_nonren <- log(1.82); label("Clearance intercept at zero eGFR (L/h)") # Table 2 eGFRPENK-CR row: intercept 1.82
-    e_crcl_cl_renal <- 0.0295; label("Slope of clearance on eGFR-PENK-creatinine (L/h per mL/min)") # Table 2 eGFRPENK-CR row: slope 0.0295
+    e_crcl_cl_renal <- 0.0295; label("Slope of clearance on eGFR-PENK-creatinine (L/h/(mL/min))") # Table 2 eGFRPENK-CR row: slope 0.0295
 
     # Volumes and intercompartmental clearances: de Rouw 2021 supplement
     # Table S1, 'Base' column, the model the 2024 analysis refitted

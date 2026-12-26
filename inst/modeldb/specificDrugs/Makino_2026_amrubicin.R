@@ -105,7 +105,7 @@ Makino_2026_amrubicin <- function() {
     lgamma <- log(0.4); label("gamma: feedback exponent of (Circ0 / Circ) on proliferation (unitless)") # Table 1B 'tvGamma, gamma' = 0.4 (bootstrap CV 17.9%)
     lgamma_mtt <- log(0.2); label("gamma_m: feedback exponent of (Circ0 / Circ) on the maturation rate 1 / MMT (unitless)") # Table 1B 'tvGamma-m, gamma_m' = 0.2 (bootstrap CV 28.2%)
     lslope <- log(45.9); label("Slope: linear amrubicinol effect on proliferation (L/umol)") # Table 1B 'tvSlope' = 45.9 (bootstrap CV 13.1%)
-    e_ecog_ge1_mtt <- -0.2; label("Exponential effect of ECOG PS >= 1 on MMT (log-scale shift, unitless)") # Table 1B 'CovPS (MMT)' = -0.2 (bootstrap CV 42.0%)
+    e_ecog_ge1_mtt <- -0.2; label("Exponential effect of ECOG PS >= 1 on MMT; log-scale shift (unitless)") # Table 1B 'CovPS (MMT)' = -0.2 (bootstrap CV 42.0%)
     # ---- Inter-individual variability ----
     # Log-normal IIV; Table 1C gives CV% = 100 * sqrt(exp(omega^2) - 1), so
     # omega^2 = log(CV^2 + 1). No covariances are reported for the 2026 model.
@@ -127,9 +127,9 @@ Makino_2026_amrubicin <- function() {
     # Error model forms from Makino 2019 Section 2.5 (proportional for PK;
     # additive on the Box-Cox scale with lambda 0.2 for ANC). Neither paper
     # reports the residual magnitudes, so they are held at zero.
-    propSd <- fixed(0); label("Proportional residual error on amrubicin (fraction); magnitude not reported") # Makino 2019 Section 2.5 proportional error model; value not reported
-    propSd_amroh <- fixed(0); label("Proportional residual error on amrubicinol (fraction); magnitude not reported") # Makino 2019 Section 2.5 proportional error model; value not reported
-    addSd_ANC <- fixed(0); label("Additive residual error on Box-Cox-transformed ANC (transformed units); magnitude not reported") # Makino 2019 Section 2.5 additive error on the Box-Cox scale; value not reported
+    propSd <- fixed(0); label("Proportional residual error on amrubicin; magnitude not reported (fraction)") # Makino 2019 Section 2.5 proportional error model; value not reported
+    propSd_amroh <- fixed(0); label("Proportional residual error on amrubicinol; magnitude not reported (fraction)") # Makino 2019 Section 2.5 proportional error model; value not reported
+    addSd_ANC <- fixed(0); label("Additive residual error on Box-Cox-transformed ANC; magnitude not reported (unitless)") # Makino 2019 Section 2.5 additive error on the Box-Cox scale; value not reported
     lambda_ANC <- fixed(0.2); label("Box-Cox transformation factor for ANC (unitless)") # Makino 2019 Section 2.5 and Makino 2026 Figure 2 caption: Box-Cox factor 0.2
   })
   model({

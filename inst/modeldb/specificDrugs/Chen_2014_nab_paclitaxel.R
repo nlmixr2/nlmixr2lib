@@ -110,7 +110,7 @@ Chen_2014_nab_paclitaxel <- function() {
     # mixture to a single lognormal residual using a variance-weighted SD:
     #   var = 0.341 * 0.380^2 + 0.659 * 0.179^2 = 0.0703 -> SD ~= 0.265
     # See vignette Assumptions and deviations.
-    expSd <- 0.265; label("Lognormal residual SD on plasma paclitaxel concentration (mixture-collapsed)") # Table 2: subpop1 = 38.0% CV (95% CI 31.8-46.9; RSE 17.1%); subpop2 = 17.9% CV (95% CI 15.1-19.7; RSE 17.8%)
+    expSd <- 0.265; label("Lognormal residual SD on plasma paclitaxel concentration; mixture-collapsed (unitless)") # Table 2: subpop1 = 38.0% CV (95% CI 31.8-46.9; RSE 17.1%); subpop2 = 17.9% CV (95% CI 15.1-19.7; RSE 17.8%)
 
     # ---- Population PD structural parameters (Chen 2014 Table 2 'PD parameter' block) ----
     # Friberg 2002 myelosuppression structure: proliferating pool (Prol), three transit
@@ -146,7 +146,7 @@ Chen_2014_nab_paclitaxel <- function() {
     # ---- PD residual error (Chen 2014 Table 2 'Residual variability' PD row) ----
     # ANC values were Ln-transformed; proportional error on log-transformed ANC = lognormal
     # residual in nlmixr2. CV% maps to log-scale SD as expSd ~= CV/100 in the small-CV regime.
-    expSd_ANC <- 0.291; label("Lognormal residual SD on absolute neutrophil count")                # Table 2: PD residual variability = 29.1% CV (95% CI 24.0-33.3; RSE 16.1%)
+    expSd_ANC <- 0.291; label("Lognormal residual SD on absolute neutrophil count (unitless)")                # Table 2: PD residual variability = 29.1% CV (95% CI 24.0-33.3; RSE 16.1%)
   })
 
   model({

@@ -68,10 +68,10 @@ Girard_2012_pimasertib <- function() {
     ),
     PREV_AE_SCORE = list(
       description = "Previous-observation ocular-AE CTCAE grade (Markov-state covariate; integer 0-3)",
-      units = "(CTCAE ocular-toxicity grade, 0..3)",
+      units = "(score)",
       type = "count",
       reference_category = NULL,
-      notes = "Source column PREVSCOR -- the lagged-DV column carried via NONMEM's IF (TIME.EQ.0) PREVSCOR=0 / PREVSCOR=DV idiom in $PK / $ERROR. Set to 0 at the first observation per subject; updated each subsequent observation to the previous-step sampled CTCAE grade. The cumulative-logit thresholds (b01/b11/b21 for AE >= 1, b02/b12/b22 for AE >= 2) and the Emax term are conditioned on the FPS group: FPS0 = (PREV == 0), FPS1 = (PREV in {1,2}), FPS2 = (PREV >= 3). Values 1 and 2 collapse into the FPS1 stratum per the source Markov grouping; in the simulated dataset shipped with DDMODEL00000215 the observed DVID == 2 values are 0/1/2/3.",
+      notes = "Source column PREVSCOR -- the lagged-DV column carried via NONMEM's IF (TIME.EQ.0) PREVSCOR=0 / PREVSCOR=DV idiom in $PK / $ERROR. Set to 0 at the first observation per subject; updated each subsequent observation to the previous-step sampled CTCAE grade. The cumulative-logit thresholds (b01/b11/b21 for AE >= 1, b02/b12/b22 for AE >= 2) and the Emax term are conditioned on the FPS group: FPS0 = (PREV == 0), FPS1 = (PREV in {1,2}), FPS2 = (PREV >= 3). Values 1 and 2 collapse into the FPS1 stratum per the source Markov grouping; in the simulated dataset shipped with DDMODEL00000215 the observed DVID == 2 values are 0/1/2/3. Units: CTCAE ocular-toxicity grade, 0..3.",
       source_name = "PREVSCOR"
     )
   )
@@ -99,29 +99,29 @@ Girard_2012_pimasertib <- function() {
     # previous score grouping FPS0/FPS1/FPS2 = (PREV == 0) / (PREV in {1,2}) /
     # (PREV >= 3)).
     b01 <- -6.12
-    label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0")
+    label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 1 = -6.12E+00 (B01).
 
     b11 <- 1.67
-    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2}")
+    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 2 = 1.67E+00 (B11).
 
     b21 <- 1.59
-    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3")
+    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 3 = 1.59E+00 (B21).
 
     # Cumulative-logit increment from logit(P(AE >= 1)) to logit(P(AE >= 2))
     # (also Markov-conditioned). Negative values keep PC2 < PC1 (monotone CDF).
     b02 <- -3.20
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 4 = -3.20E+00 (B02).
 
     b12 <- -7.65
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2}")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 5 = -7.65E+00 (B12).
 
     b22 <- -0.214
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 6 = -2.14E-01 (B22).
 
     lkel <- log(2.33)
@@ -129,11 +129,11 @@ Girard_2012_pimasertib <- function() {
     # .lst TH 7 = 2.33E+00 (TVK).
 
     emax0 <- 4.04
-    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0")
+    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 8 = 4.04E+00 (EMAX0).
 
     emax1 <- -0.483
-    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1")
+    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1 (unitless)")
     # .lst TH 9 = -4.83E-01 (EMAX1).
 
     # emax2 -- .lst TH10 = 0 FIX (EMAX2) -- is intentionally omitted from
@@ -145,25 +145,25 @@ Girard_2012_pimasertib <- function() {
     # the .lst -> model parameter mapping stays exhaustive.
 
     led50 <- 7.69
-    label("Log of ED50 for the sigmoidal Emax effect (units of K-PD exposure proxy)")
+    label("Log of ED50 for the sigmoidal Emax effect; units of K-PD exposure proxy (not stated)")
     # .lst TH11 = 7.69E+00 (LNED50). Source: ED50 = EXP(THETA(11)) * (CL_IND / 39.4)^THETA(12),
     # but THETA(12) is fixed at 0 (.lst TH12 = 0 FIX), so the CL_IND term collapses to 1
     # and ED50 reduces to exp(led50).
 
     e_hypert_logit <- 0.539
-    label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (logit units)")
+    label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (unitless)")
     # .lst TH13 = 5.39E-01 (Cov11_MHHY). Source: ALL2 += COV11 * TCOV11 with COV11 = MHHY.
 
     e_regi_bid_logit <- -0.399
-    label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (logit units)")
+    label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (unitless)")
     # .lst TH14 = -3.99E-01 (Cov13_BID). Source: ALL2 += COV13 * TCOV13 with COV13 = BID.
 
     e_cmax_m1_logit <- 0.000902
-    label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (logit units / (ng/mL))")
+    label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (1/(ng/mL))")
     # .lst TH15 = 9.02E-04 (COV17_CMAXM1). Source: ALL1 = (COV17 - MED17) * TCOV17 with COV17 = CMAXM1, MED17 = 0.
 
     llambda <- -3.32
-    label("Log of Weibull baseline-hazard scale parameter (1/week^alpha at TIME = 1)")
+    label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
     lalpha <- 0.232

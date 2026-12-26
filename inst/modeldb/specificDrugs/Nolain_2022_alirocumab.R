@@ -87,7 +87,7 @@ Nolain_2022_alirocumab <- function() {
     lq <- log(0.557); label("Inter-compartmental clearance of free alirocumab Q (L/day)") # Table 4 'theta Q' 0.557 L/day
     lvp <- fixed(log(2.61)); label("Peripheral volume of free alirocumab Vp (L)") # Table 4 'theta VP' 2.61 L, no RSE; Sect. 3.2.1 'set at 2.61 L'
     lka <- log(0.346); label("First-order SC absorption rate constant ka (1/day)") # Table 4 'theta ka' 0.346 /day
-    logitfdepot <- logit(0.681); label("Logit of absolute SC bioavailability F (F = 0.681)") # Table 4 'theta F' 68.1%; logit-normal (Sect. 3.2.1)
+    logitfdepot <- logit(0.681); label("Logit of absolute SC bioavailability F; F = 0.681 (unitless)") # Table 4 'theta F' 68.1%; logit-normal (Sect. 3.2.1)
     ltlag <- log(0.0283); label("SC absorption lag time LAG (day)") # Table 4 'theta LAG' 0.0283 day
 
     # ---- TMDD-QSS binding and PCSK9 turnover (Table 3, Table 4) ----
@@ -98,7 +98,7 @@ Nolain_2022_alirocumab <- function() {
 
     # ---- LDL-C indirect response (Table 3, Table 4) ----
     lkout <- log(0.260); label("First-order LDL-C degradation rate constant during treatment kout (1/day)") # Table 4 'theta kout' 0.260 /day
-    logitimax <- logit(0.741); label("Logit of maximal inhibition of LDL-C degradation by free PCSK9 without statin (Imax = 0.741)") # Table 4 'theta Imax' 74.1%; logit-normal (Sect. 3.2.1)
+    logitimax <- logit(0.741); label("Logit of maximal inhibition of LDL-C degradation by free PCSK9 without statin; Imax = 0.741 (unitless)") # Table 4 'theta Imax' 74.1%; logit-normal (Sect. 3.2.1)
     lki50 <- log(6.03); label("Free PCSK9 concentration giving half of Imax at the median baseline total PCSK9, IC50 (nM)") # Table 4 'theta IC50' 6.03 nM
     lhill <- log(11.6); label("Hill coefficient gamma of the free-PCSK9 Imax function (unitless)") # Table 4 'theta gamma' 11.6
 

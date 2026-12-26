@@ -134,10 +134,10 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     etalauc50_ep ~ fixed(0.004972) # Table 1 AUC50_EP CV 7.06% -> log(1 + 0.0706^2)
 
     # No residual error was used or reported for the human simulations.
-    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF (percent; not reported)") # simulation-only model, no residual error reported
-    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV (fraction; not reported)") # simulation-only model, no residual error reported
-    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV (fraction; not reported)") # simulation-only model, no residual error reported
-    addSd_MAP <- fixed(0); label("Additive residual SD on MAP (mmHg; not reported)") # simulation-only model, no residual error reported
+    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF; not reported (%)") # simulation-only model, no residual error reported
+    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV; not reported (fraction)") # simulation-only model, no residual error reported
+    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV; not reported (fraction)") # simulation-only model, no residual error reported
+    addSd_MAP <- fixed(0); label("Additive residual SD on MAP; not reported (mmHg)") # simulation-only model, no residual error reported
   })
 
   model({

@@ -33,18 +33,18 @@ Darwish_2012_armodafinil <- function() {
     ),
     TCLOCK = list(
       description = "Wall-clock time of day of the MSLT session, in decimal hours on a 0-24 scale.",
-      units = "hour of day (0-24)",
+      units = "hour",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per record. This is the argument `t` of the cubic baseline-hazard polynomial of Darwish 2012 Eq. 5, where t is clock time within the MSLT testing interval, 'usually from 0000 to 0800 h'. In the armodafinil efficacy trial the MSLT was run as five 20-minute sessions every 2 hours from 0000 to 0800 h, so the polynomial is supported on TCLOCK = 0, 2, 4, 6, 8. Darwish 2012 Discussion states that 'Extrapolation to times later than 0800 h was not considered appropriate'; do not evaluate the hazard outside 0-8 h. Distinct from the model's integration-time axis, which carries time after dose (dosing was around 2200 h, i.e. 2 hours before TCLOCK = 0).",
+      notes = "Time-varying per record. This is the argument `t` of the cubic baseline-hazard polynomial of Darwish 2012 Eq. 5, where t is clock time within the MSLT testing interval, 'usually from 0000 to 0800 h'. In the armodafinil efficacy trial the MSLT was run as five 20-minute sessions every 2 hours from 0000 to 0800 h, so the polynomial is supported on TCLOCK = 0, 2, 4, 6, 8. Darwish 2012 Discussion states that 'Extrapolation to times later than 0800 h was not considered appropriate'; do not evaluate the hazard outside 0-8 h. Distinct from the model's integration-time axis, which carries time after dose (dosing was around 2200 h, i.e. 2 hours before TCLOCK = 0). Units: hour of day (0-24).",
       source_name = "t (clock time in Darwish 2012 Eq. 5)"
     ),
     STUDY_MODAF = list(
       description = "Integer study identifier of the Darwish 2012 pooled analysis; the levels armodafinil was administered in are 1, 2, 6 (pharmacokinetic studies) and 7 (the MSLT efficacy trial).",
-      units = "(integer 1-8)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "6 for the pharmacokinetic sub-model (SWD-patient study); 7 for the MSLT hazard sub-model (the armodafinil efficacy trial, which is the baseline-hazard reference)",
-      notes = "Time-fixed per subject. Selects the study-specific absorption rate constant of Darwish 2012 Table II ('the population pharmacokinetic model detected no difference in ka between armodafinil and modafinil, [but] ka differed across studies'). Armodafinil was dosed in Study 1 (ka 2.04 1/h), Study 2 (ka 0.41 1/h) and Study 6 (ka 0.79 1/h); Study 1 additionally carries a +0.13 L/kg apparent-volume offset (Table II footnote a, 'Difference from population average'). Study 7 is the armodafinil MSLT efficacy trial, which contributed no plasma concentrations -- its patients' concentrations were predicted with the SWD-patient (Study 6) absorption rate, so levels 6, 7 and 8 all select ka = 0.79 1/h. Use STUDY_MODAF = 7 when simulating the pharmacodynamic layer, and set it to 7 for the sister modafinil model too when reproducing the paper's like-for-like drug comparison (Darwish 2012 Figure 8) under a common baseline hazard.",
+      notes = "Time-fixed per subject. Selects the study-specific absorption rate constant of Darwish 2012 Table II ('the population pharmacokinetic model detected no difference in ka between armodafinil and modafinil, [but] ka differed across studies'). Armodafinil was dosed in Study 1 (ka 2.04 1/h), Study 2 (ka 0.41 1/h) and Study 6 (ka 0.79 1/h); Study 1 additionally carries a +0.13 L/kg apparent-volume offset (Table II footnote a, 'Difference from population average'). Study 7 is the armodafinil MSLT efficacy trial, which contributed no plasma concentrations -- its patients' concentrations were predicted with the SWD-patient (Study 6) absorption rate, so levels 6, 7 and 8 all select ka = 0.79 1/h. Use STUDY_MODAF = 7 when simulating the pharmacodynamic layer, and set it to 7 for the sister modafinil model too when reproducing the paper's like-for-like drug comparison (Darwish 2012 Figure 8) under a common baseline hazard. Units: integer 1-8.",
       source_name = "Study no. (Darwish 2012 Table I; Studies 7 and 8 per the paper's Methods text)"
     )
   )
@@ -174,7 +174,7 @@ Darwish_2012_armodafinil <- function() {
     lcl <- log(0.054 * 0.47); label("Apparent clearance CL/F per kg of body weight (L/h/kg)")                    # Darwish 2012 Table II 'ke Armodafinil' = 0.054 1/h x 'Vd/F Armodafinil' = 0.47 L/kg; reproduces the Table II footnote 'Armodafinil CL = 0.025 L/h/kg'
 
     # ---- Covariate effects on the apparent volume (Table II) ----
-    e_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg per kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
+    e_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg/kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
     e_study1_vc <-  0.13;  label("Study-1 offset on Vd/F per kg (L/kg)")                                         # Darwish 2012 Table II 'Vd/F Armodafinil (Study 1)' = 0.13 (SE 0.025, 19% CV), footnote a 'Difference from population average'
 
     # ---- Inter-individual variability (exponential, Darwish 2012 Eq. 2) ----
@@ -189,15 +189,15 @@ Darwish_2012_armodafinil <- function() {
     # ---- MSLT baseline (placebo) hazard: cubic polynomial in clock time ----
     # Darwish 2012 Eq. 5: h_p,i(t) = exp(b0 + b1 t + b2 t^2 + b3 t^3 + eta_i),
     # with t the clock time of the MSLT session within the 0000-0800 h window.
-    b0 <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (log 1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
-    b1 <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (log 1/min per h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
-    b2 <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (log 1/min per h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
-    b3 <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (log 1/min per h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
+    b0 <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
+    b1 <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (1/min/h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
+    b2 <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (1/min/h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
+    b3 <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (1/min/h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
 
-    e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (log 1/min per kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
+    e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (1/min/kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
 
     # ---- MSLT drug effect (Darwish 2012 Eq. 6) ----
-    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (log ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
+    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
 
     # ---- Inter-individual variability in the baseline hazard ----
     etab0 ~ 0.77  # Darwish 2012 Table III 'sigma_eta^2 log, min-2' = 0.77 (SE 0.083, 11% CV), reported as a VARIANCE

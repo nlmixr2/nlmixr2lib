@@ -50,14 +50,15 @@ Almond_2016_phenytoin_invitro <- function() {
   covariateData <- list(
     CP_PHENYTOIN_UM = list(
       description = "Nominal phenytoin concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: phenytoin was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 1, 3, 10, 30, 100, 300 and 1000 uM.",
         "Phenytoin MW = 252.28 g/mol (Supplemental Table 2), so 1 uM = 0.2523 mg/L. The clinical DDI study of Table 4 adjusted the phenytoin dose to maintain plasma concentrations of 10-20 ug/mL, i.e. roughly 40-79 uM, which straddles the fitted activity IndC50 of 51.3 uM.",
         "The mRNA IndC50 of 123 uM carries a donor-level S.D. of 120 uM (CV about 98 percent), the largest relative between-donor spread of any parameter in Table 2; simulated mRNA potency for phenytoin is correspondingly wide.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )
@@ -94,7 +95,7 @@ Almond_2016_phenytoin_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(12.6)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 13.6 fold, so emax = 13.6 - 1 = 12.6.
     # The paper defines Indmax as the maximum fold induction, "equal to
     # Emax + 1" (Materials and Methods, 'In Vitro Data Analysis').
@@ -110,7 +111,7 @@ Almond_2016_phenytoin_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(23.5)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 24.5 fold, so emax = 24.5 - 1 = 23.5.
     # Narrative check (Results, 'Induction Parameters Determined In Vitro'):
     # mRNA efficacy was 1.3- to 2.0-fold higher than activity efficacy; here
@@ -161,9 +162,9 @@ Almond_2016_phenytoin_invitro <- function() {
     # fixed at 0 so the model returns the deterministic curve per donor.
     # =====================================================================
     addSd_foldActivity <- fixed(0)
-    label("Additive residual error on fold CYP3A4 activity induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 activity induction; ZERO - not reported in source (unitless)")
     addSd_foldMrna <- fixed(0)
-    label("Additive residual error on fold CYP3A4 mRNA induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 mRNA induction; ZERO - not reported in source (unitless)")
   })
 
   model({

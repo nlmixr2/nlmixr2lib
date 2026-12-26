@@ -45,7 +45,7 @@ Bram_2026_biexponential <- function() {
     lkel <- log(0.12); label("First-order elimination rate constant (1/h)")  # Table S2, row `k`
     lkdist <- log(0.46); label("Decay rate constant of the transient distribution flux (1/h)")  # Table S2, row `p`
     lwdist <- log(0.1716832); label("Amplitude of the transient distribution flux, per unit dose (1/h)")  # back-solved from Table S2 A' = 5.1, B' = 5.0
-    lvc <- log(0.0990099); label("Central volume of distribution (dose_unit per conc_unit)")  # = 1 / (A' + B') = 1 / 10.1, at a nominal unit dose
+    lvc <- log(0.0990099); label("Central volume of distribution (dose_unit/conc_unit)")  # = 1 / (A' + B') = 1 / 10.1, at a nominal unit dose
 
     # Braem 2026 states that model parameters were assumed log-normally
     # distributed but reports no omega and no residual-error estimate

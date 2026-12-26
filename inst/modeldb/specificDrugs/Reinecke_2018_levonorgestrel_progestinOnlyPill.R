@@ -141,8 +141,8 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     # applies only to, SBL_IUS, so it is absent here.
     # ------------------------------------------------------------------
     lfdepot     <- log(0.751)  ; label("Absolute oral bioavailability F_oral at 66 kg (fraction)")                  # Table S2, final comprehensive model, F_oral = 0.751 (0.699-0.803)
-    e_wt_fdepot <- -1.09       ; label("Body-weight power exponent on oral bioavailability, (WT/66)^e_wt_fdepot")   # Table S2, final comprehensive model, C_WGHT,Foral = -1.09 (-1.47 to -0.714)
-    e_wt_cl     <-  0.823      ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl")                  # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
+    e_wt_fdepot <- -1.09       ; label("Body-weight power exponent on oral bioavailability, (WT/66)^e_wt_fdepot (unitless)")   # Table S2, final comprehensive model, C_WGHT,Foral = -1.09 (-1.47 to -0.714)
+    e_wt_cl     <-  0.823      ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl (unitless)")                  # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
 
     # ------------------------------------------------------------------
     # Inter-individual variability; diagonals inverted from the reported

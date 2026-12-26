@@ -108,7 +108,7 @@ Obert_2026_fentanyl_rat <- function() {
 
     # Norfentanyl formation (Michaelis-Menten) and disposition
     lkm_norfentanyl <- log(2.89); label("Michaelis constant of norfentanyl formation, on the fentanyl central concentration (ng/mL)") # Table 3 'Km (ng/mL)' = 2.89 (17% RSE)
-    lvmax_norfentanyl <- log(78.8); label("Maximum rate of norfentanyl formation, Vmax (ng fentanyl-equivalents/h)") # Table 3 'Vmax' = 78.8 (12% RSE); printed as ng/mL per h but the control stream adds it to dA3/dt, an amount rate
+    lvmax_norfentanyl <- log(78.8); label("Maximum rate of norfentanyl formation, Vmax; ng fentanyl-equivalents/h (ng/h)") # Table 3 'Vmax' = 78.8 (12% RSE); printed as ng/mL per h but the control stream adds it to dA3/dt, an amount rate
     lcl_norfentanyl <- log(23.6); label("Norfentanyl clearance, CLNor (mL/h)") # Table 3 'CLNor (mL/h)' = 23.6 (11% RSE)
     lvc_norfentanyl <- log(10.4); label("Norfentanyl volume, VNor (mL)") # Table 3 'VNor (mL)' = 10.4 (18% RSE)
 

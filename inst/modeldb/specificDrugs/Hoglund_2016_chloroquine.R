@@ -287,7 +287,7 @@ Hoglund_2016_chloroquine <- function() {
     # volumes above are true (not fm-scaled) apparent volumes.
 
     lfdepot <- fixed(log(1))
-    label("Relative oral bioavailability F (unitless, reference value 1)")
+    label("Relative oral bioavailability F; reference value 1 (unitless)")
     # Hoglund 2016 Methods, Population pharmacokinetics: "Relative
     # bioavailability was added with a typical value of 100% with an
     # estimate of between-subject variability." The typical value is
@@ -347,12 +347,12 @@ Hoglund_2016_chloroquine <- function() {
     # ---------------------------------------------------------------
 
     propSd <- 0.401
-    label("Proportional residual SD for chloroquine whole-blood concentration (SD on log scale)")
+    label("Proportional residual SD for chloroquine whole-blood concentration; SD on log scale (unitless)")
     # Hoglund 2016 Table 1: Proportional error CQ = 0.401 (RSE 5.34%;
     # bootstrap 95% CI 0.360-0.444)
 
     propSd_dcq <- 0.431
-    label("Proportional residual SD for desethylchloroquine whole-blood concentration (SD on log scale)")
+    label("Proportional residual SD for desethylchloroquine whole-blood concentration; SD on log scale (unitless)")
     # Hoglund 2016 Table 1: 'Proporional error DCQ' = 0.431 (RSE 4.97%;
     # bootstrap 95% CI 0.393-0.479). Row label misspelled in the source.
   })

@@ -14,16 +14,16 @@ tgi_sat_genLogistic <- function() {
   )
 
   ini({
-    lrbase <- 0.3; label("Initial tumor size (TS0)") 
-    ltsmax <- 0.9; label("Maximum tumor size at saturation (TSmax)")
+    lrbase <- 0.3; label("Initial tumor size; TS0 (not stated)") 
+    ltsmax <- 0.9; label("Maximum tumor size at saturation; TSmax (not stated)")
     lka <- 0.45 ; label("Absorption rate (1/time_unit)")
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3.45 ; label("Central volume of distribution (V)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3.45 ; label("Central volume of distribution (vol_unit)")
     lkge <- 0.7; label("First-order exponential growth rate (1/time_unit)")
     lgamma <- 0.95; label("Generalized logistic shape exponent on TS/TSmax (unitless)")
     propSd <- 0.5 ; label("PK proportional residual error (fraction)")
     propSd_tumor_size <- 0.5 ; label("Tumor size proportional residual error (fraction)")
-    addSd_tumor_size <- 30 ; label("Tumor size additive residual error (tumor volume)")
+    addSd_tumor_size <- 30 ; label("Tumor size additive residual error; tumor volume (not stated)")
   })
   model({
     rbase <- exp(lrbase)

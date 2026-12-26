@@ -147,7 +147,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # printed. With CLint_ATS in uL/min/mg protein and kidney weight in kg,
     # CLint_ATS * PTCPGK * KW is in mL/min, which reproduces Table S2.
     ptcpgk <- fixed(99.4)
-    label("Proximal tubule cells per gram kidney, PTCPGK (as printed; see the vignette)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
+    label("Proximal tubule cells per gram kidney, PTCPGK; as printed; see the vignette (cells/g)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
     hr <- fixed(80)
     label("Heart rate (beats/min)") # Berton 2022 Table 1: HR truncated normal, mu = 80 (min 60, max 100); heart rate does not change with obesity
     bmi_nw <- fixed(20)
@@ -161,7 +161,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     kp_rbc <- fixed(1)
     label("Red blood cell to plasma partition coefficient, Kp (unitless)") # Methods: Kp 0.35, 1, 2, 3, 4, 5, 10, 20, 30 or 40; Figs. 3 and 4 use Kp = 1
     clint_ats <- fixed(50)
-    label("Intrinsic active tubular secretion clearance, CLint_ATS (uL/min/mg protein)") # Methods: 2 to 500 uL/min/mg protein, 32 equidistant values; 50 is the Fig. 3 intermediate value
+    label("Intrinsic active tubular secretion clearance, CLint_ATS; per mg protein (uL/min/mg)") # Methods: 2 to 500 uL/min/mg protein, 32 equidistant values; 50 is the Fig. 3 intermediate value
     bind_aag <- fixed(0)
     label("Binding protein: 0 = human serum albumin, 1 = alpha-1 acid glycoprotein (unitless)") # Methods: drugs bind exclusively to either HSA or AAG
     rta <- fixed(1)

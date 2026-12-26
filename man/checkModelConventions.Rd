@@ -27,7 +27,10 @@ documented in `vignettes/create-model-library.Rmd` and the
 `inst/references/covariate-columns.md`). The checker inspects:
 file-level metadata (description, reference, units, covariateData);
 parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-residual error); parameter labels; covariates (canonical register, units,
+residual error); parameter labels, each of which must end in a readable
+unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
+units" section of `inst/references/parameter-names.md`); covariates
+(canonical register, units,
 declared aliases); in a template, any symbol read but never defined;
 compartment names; the observation variable (`Cc`); a syntactic
 dosing-vs-concentration unit cross-check; that every dose-history call

@@ -118,7 +118,7 @@ make_sc_cohort <- function(n, dose_ug, regimen_label, id_offset = 0L,
                                      cmt = "depot")
   doses_depot2 <- doses_depot |> dplyr::mutate(cmt = "depot2")
   obs <- tidyr::expand_grid(id = ids, time = obs_grid) |>
-    dplyr::mutate(evid = 0, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0, amt = 0, cmt = "central", dvid = 1L)
   events <- dplyr::bind_rows(doses_depot, doses_depot2, obs) |>
     dplyr::arrange(id, time, evid) |>
     dplyr::mutate(WT = 0.1, cohort = regimen_label)
@@ -133,7 +133,7 @@ make_iv_cohort <- function(n, dose_ug, regimen_label, id_offset = 0L,
                               evid = 1, amt = dose_ug,
                               cmt = "central")
   obs <- tidyr::expand_grid(id = ids, time = obs_grid) |>
-    dplyr::mutate(evid = 0, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0, amt = 0, cmt = "central", dvid = 1L)
   events <- dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, evid) |>
     dplyr::mutate(WT = 0.1, cohort = regimen_label)

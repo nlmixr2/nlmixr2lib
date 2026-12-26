@@ -83,7 +83,7 @@ Jacobs_2016_colistin <- function() {
     #   113 mL/min  = 6.78  L/h    (CL_NRCMS)
     #    33.3 mL/min = 1.998 L/h   (CL_col/f_m)
     lvc      <- log(21);    label("CMS systemic distribution volume V_CMS (L)")                                  # Table 2: 21 L (13% RSE)
-    lcl      <- log(6.78);  label("CMS nonrenal clearance CL_NRCMS (L/h); CL_RCMS structurally fixed at 0")     # Table 2: 113 mL/min (14% RSE); CL_RCMS = 0 fixed
+    lcl      <- log(6.78);  label("CMS nonrenal clearance CL_NRCMS; CL_RCMS structurally fixed at 0 (L/h)")     # Table 2: 113 mL/min (14% RSE); CL_RCMS = 0 fixed
     lvc_col  <- log(28.3);  label("Colistin apparent distribution volume V_col/f_m (L)")                         # Table 2: 28.3 L (18% RSE)
     lcl_col  <- log(1.998); label("Colistin apparent clearance CL_col/f_m (L/h)")                                # Table 2: 33.3 mL/min (16% RSE)
 

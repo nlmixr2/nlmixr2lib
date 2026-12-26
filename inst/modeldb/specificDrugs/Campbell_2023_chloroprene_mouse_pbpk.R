@@ -193,19 +193,19 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     e_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
     e_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
 
-    qlc <- fixed(0.161); label("Flow to liver, fraction of cardiac output") # Table S2, QLC
-    qfc <- fixed(0.07); label("Flow to fat, fraction of cardiac output") # Table S2, QFC
-    qsc <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output") # Table S2, QSC
-    qkc <- fixed(0.09); label("Flow to kidney, fraction of cardiac output") # Table S2, QKC
-    qrc <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output") # supplement code, QRC
+    qlc <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
+    qfc <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
+    qsc <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output (fraction)") # Table S2, QSC
+    qkc <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
+    qrc <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
 
-    vlc <- fixed(0.0549); label("Liver volume, fraction of body weight") # Table S2, VLC
-    vluc <- fixed(0.0073); label("Lung volume, fraction of body weight") # Table S2, VLUC
-    vfc <- fixed(0.1); label("Fat volume, fraction of body weight") # Table S2, VFC
-    vrc <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight") # Table S2, VRC
-    vsc <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight") # Table S2, VSC
-    vkc <- fixed(0.0167); label("Kidney volume, fraction of body weight") # Table S2, VKC
-    vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes") # supplement code, VTOT_B
+    vlc <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
+    vluc <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
+    vfc <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
+    vrc <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
+    vsc <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
+    vkc <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
+    vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
 
     # --- Partition coefficients, parent CP, mouse (Table S3) -----------------
     pb <- fixed(7.83); label("CP blood:air partition coefficient (unitless)") # Table S3, Himmelstein et al. 2004
@@ -236,13 +236,13 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     kmlu <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
 
     # --- Split of CP oxidation to 1-CEO vs 2-CEO (Table 1, mouse) ------------
-    alphal <- fixed(0.02); label("Fraction of liver CP oxidation to 1-CEO (remainder to 2-CEO)") # Table 1, ALPHAL
-    alphalu <- fixed(0.03); label("Fraction of lung CP oxidation to 1-CEO (remainder to 2-CEO)") # Table 1, ALPHALU
+    alphal <- fixed(0.02); label("Fraction of liver CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHAL
+    alphalu <- fixed(0.03); label("Fraction of lung CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHALU
     # BETA is the fraction of formed 1-CEO that escapes intracellular first-pass
     # hydration to the diol and is available for distribution / metabolism.
     # Table 1 reports 0.33; equivalently 1 - 0.67, the 67% of butadiene-derived
     # epoxybutene further metabolised by co-localised EH (Campbell et al. 2015).
-    beta <- fixed(0.33); label("Fraction of 1-CEO production available, not first-pass diol") # Table 1, BETA
+    beta <- fixed(0.33); label("Fraction of 1-CEO production available, not first-pass diol (fraction)") # Table 1, BETA
 
     # --- 1-CEO metabolism, mouse (Table 1) ----------------------------------
     vmaxc1 <- fixed(10.65); label("1-CEO hydrolysis Vmax, liver (mg/h/kg^0.75)") # Table 1, VMAXC1
@@ -252,7 +252,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
     km1o <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
     lloxact <- fixed(0.42); label("Lung:liver ratio for 1-CEO oxidation (unitless)") # Table 1, LLOXACT
-    pa1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient (fraction of blood flow)") # supplement code, PA1
+    pa1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
 
     # --- Reactive product (RP) pool and GSH, mouse (Table 1) ----------------
     kgshlc <- fixed(0.13); label("2nd-order rate of RP reaction with GSH, liver (L/umol/h)") # Table 1, KGSHLC
@@ -263,14 +263,14 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # value 35 is applied as 1/h. See vignette Errata.
     kfeec <- fixed(35); label("First-order RP disposal by non-GSH constituents, liver (1/h)") # Table 1, KFEEC
     lleeact <- fixed(0.14); label("Lung:liver ratio for RP disposal by non-GSH (unitless)") # Table 1, LLEEACT
-    kpc <- fixed(0.06); label("GSH turnover rate constant (/h/kg^-0.3)") # Table 1, KPC
+    kpc <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
     gso <- fixed(7000); label("Initial / steady-state liver GSH concentration (uM)") # Table 1, GSO
     gsolu <- fixed(1500); label("Initial / steady-state lung GSH concentration (uM)") # Table 1, GSOLU
 
     # --- Exposure schedule (overridden per scenario via rxSolve(params=)) ----
     conc_air_ppm <- fixed(0); label("Inhaled chloroprene air concentration during an exposure window (ppm)") # supplement code, CONC
     exp_hours_per_day <- fixed(6); label("Duration of each daily exposure window (h)") # Methods, 6 h/day
-    exp_days_per_week <- fixed(5); label("Exposure days per 7-day week") # Methods, 5 days/week
+    exp_days_per_week <- fixed(5); label("Exposure days per 7-day week (day/week)") # Methods, 5 days/week
 
     # No IIV and no residual error: deterministic recoded literature PBPK model
     # evaluated against in vitro kinetics and bioassay dose-response, not fitted.

@@ -114,7 +114,7 @@ Juul_2019_somapacitan <- function() {
     # with adult GHD. All apparent (/F) quantities; dose in mg.
     # -------------------------------------------------------------------
     lka <- log(0.0253); label("First-order absorption rate constant Ka, 85 kg (1/h)")              # Table 3 'Ka (1/h)' = 0.0253 [0.0223-0.0284]
-    lr1 <- log(0.211); label("Zero-order absorption rate K0/F from depot to transit, 85 kg (mg/h)") # Table 3 'K0/F (mg/h)' = 0.211 [0.189-0.233]
+    lr_transit1 <- log(0.211); label("Zero-order absorption rate K0/F from depot to transit, 85 kg (mg/h)") # Table 3 'K0/F (mg/h)' = 0.211 [0.189-0.233]
     lktr <- log(0.0102); label("Transit rate constant Ktr, 85 kg (1/h)")                             # Table 3 'Ktr (1/h)' = 0.0102 [0.00932-0.0111]
     lvc <- log(12.5); label("Apparent volume of distribution V1/F, 85 kg (L)")                      # Table 3 'V1/F (L)' = 12.5 [11.0-13.9]
     lvmax <- log(0.268); label("Apparent maximum elimination rate Vmax/F, 85 kg (mg/h)")            # Table 3 'Vmax/F (mg/h)' = 0.268 [0.238-0.298]
@@ -160,8 +160,8 @@ Juul_2019_somapacitan <- function() {
     # as Table 4 prints its IGF-I errors as SDs (ng/mL, %).
     # IGF-I: combined additive and proportional.
     # -------------------------------------------------------------------
-    expSd_adult <- 0.377; label("Log-scale residual SD of somapacitan, adults")                  # Table 3 'Experimental error adults' = 0.377
-    expSd_ped <- 0.425; label("Log-scale residual SD of somapacitan, children")                  # Table 3 'Experimental error children' = 0.425
+    expSd_adult <- 0.377; label("Log-scale residual SD of somapacitan, adults (unitless)")                  # Table 3 'Experimental error adults' = 0.377
+    expSd_ped <- 0.425; label("Log-scale residual SD of somapacitan, children (unitless)")                  # Table 3 'Experimental error children' = 0.425
     addSd_IGF1 <- 7.32; label("Additive residual SD of IGF-I (ng/mL)")                           # Table 4 'Additive error (ng/mL)' = 7.32
     propSd_IGF1 <- 0.143; label("Proportional residual SD of IGF-I (fraction)")                  # Table 4 'Proportional error (%)' = 14.3
   })
@@ -170,7 +170,7 @@ Juul_2019_somapacitan <- function() {
     # Individual PK parameters (Methods, equation 1, reference weight 85 kg).
     ka <- exp(lka + etalka) * (WT / 85)^e_wt_ka
     ktr <- exp(lktr + etalktr) * (WT / 85)^e_wt_ka
-    r1 <- exp(lr1 + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
+    r_transit1 <- exp(lr_transit1 + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
     vc <- exp(lvc + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
     vmax <- exp(lvmax + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
     km <- exp(lkm)
@@ -179,11 +179,11 @@ Juul_2019_somapacitan <- function() {
     Cc <- 1000 * central / vc
 
     # Zero-order K0/F transfer from depot to transit1 (Figure 1), which runs
-    # at the constant rate r1 while drug remains in the depot and must stop
+    # at the constant rate r_transit1 while drug remains in the depot and must stop
     # when it is exhausted. The gate depot / (depot + 1e-5 mg) is 1 to within
     # 1e-5 / depot and closes smoothly once the depot holds less than about
     # 10 ng, so the depot cannot be driven negative.
-    zo_flux <- r1 * depot / (depot + 1e-5)
+    zo_flux <- r_transit1 * depot / (depot + 1e-5)
 
     d/dt(depot) <- -ka * depot - zo_flux
     d/dt(transit1) <- zo_flux - ktr * transit1

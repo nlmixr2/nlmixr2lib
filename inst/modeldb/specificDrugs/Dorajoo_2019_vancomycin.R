@@ -137,7 +137,7 @@ Dorajoo_2019_vancomycin <- function() {
     # stays strictly positive (0.223 at CrCl = 0; 1.603 at CrCl = 60), so no
     # lower guard is required.
     e_crcl_cl <- 0.023
-    label("Linear coefficient of creatinine clearance on CL (fractional change per mL/min)") # Dorajoo 2019 Table 2: theta CrCl = 0.023 (RSE 24.2%, bootstrap 0.023, 95% CI 0.011-0.033)
+    label("Linear coefficient of creatinine clearance on CL (1/(mL/min))") # Dorajoo 2019 Table 2: theta CrCl = 0.023 (RSE 24.2%, bootstrap 0.023, 95% CI 0.011-0.033)
 
     # Inter-individual variability. Methods: 'The interindividual variability
     # (IIV) in the model was determined by exponential random effects.' Table 2

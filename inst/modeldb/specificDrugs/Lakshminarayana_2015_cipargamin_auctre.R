@@ -84,7 +84,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     lec50 <- log(52.72)
     label("AUC0-48/TRE index producing half the maximal log10-parasitemia reduction EC50 (h)") # Table 5, AUC0-48/TRE column, EC50 = 52.72 (44.16 to 62.95)
     hill <- -1.63
-    label("Hill slope s on the log10 index scale (unitless; negative = parasitemia falls with exposure)") # Table 5, AUC0-48/TRE column, Hill slope = -1.63 (-2.04 to -1.22)
+    label("Hill slope s on the log10 index scale; negative = parasitemia falls with exposure (unitless)") # Table 5, AUC0-48/TRE column, Hill slope = -1.63 (-2.04 to -1.22)
 
     tre <- fixed(0.048)
     label("PK-PD threshold TRE = 2 x P. berghei IC99 (ug/mL)") # Results: IC99 = 61.6 nM; 2 x IC99 = 123 nM or 48 ng/ml used as TRE
@@ -92,7 +92,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     # Results: standard deviation of the regression Sy.x = 0.22 (log10
     # parasitemia units); converted to the natural-log scale for lnorm().
     expSd <- 0.22 * log(10)
-    label("Log-normal residual SD on parasitemia (natural-log scale)")
+    label("Log-normal residual SD on parasitemia; natural-log scale (unitless)")
   })
 
   model({

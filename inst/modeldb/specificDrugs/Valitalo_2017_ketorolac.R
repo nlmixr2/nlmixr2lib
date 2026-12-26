@@ -109,13 +109,13 @@ Valitalo_2017_ketorolac <- function() {
     lvp2_s_enant <- log(3.3)   ; label("S-ketorolac deep peripheral volume for a 71-kg nonpregnant female (L)")  # Valitalo 2017 Table 2 final, V3_S = 3.3 (RSE 9.71%)
 
     # Allometric weight exponents (estimated; identical for both enantiomers).
-    e_wt_cl    <- 0.536  ; label("Body-weight allometric exponent on CL (shared between R- and S-enantiomers)")  # Valitalo 2017 Table 2 final, WT_CL = 0.536 (RSE 36.5%)
-    e_wt_vc_vp <- 0.807  ; label("Body-weight allometric exponent shared across V1, V2, V3 of both enantiomers")  # Valitalo 2017 Table 2 final, WT_V = 0.807 (RSE 20.1%); applied to vc, vp, vp2 of both enantiomers in model() per Table 2 footnotes b and d.
+    e_wt_cl    <- 0.536  ; label("Body-weight allometric exponent on CL; shared between R- and S-enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_CL = 0.536 (RSE 36.5%)
+    e_wt_vc_vp <- 0.807  ; label("Body-weight allometric exponent shared across V1, V2, V3 of both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_V = 0.807 (RSE 20.1%); applied to vc, vp, vp2 of both enantiomers in model() per Table 2 footnotes b and d.
 
     # Categorical covariate effects (proportional, applied identically to both enantiomers).
-    e_preg_cl    <- 0.554 ; label("Proportional CL increase for woman at delivery (vs nonpregnant); applied to both enantiomers")    # Valitalo 2017 Table 2 final, WAD_CL = 0.554 (RSE 20.4%)
-    e_sexf_cl    <- 0.363 ; label("Proportional CL increase for males vs nonpregnant females of the same body weight; applied via (1 - SEXF) and shared between enantiomers")  # Valitalo 2017 Table 2 final, MS_CL = 0.363 (RSE 30.5%); source MS = 1 - SEXF.
-    e_preg_vc_vp <- 0.273 ; label("Proportional volume increase (V1, V2, V3) for woman at delivery (vs nonpregnant); applied to both enantiomers")  # Valitalo 2017 Table 2 final, WAD_V = 0.273 (RSE 35.6%); applied uniformly to vc, vp, vp2 of both enantiomers in model().
+    e_preg_cl    <- 0.554 ; label("Proportional CL increase for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")    # Valitalo 2017 Table 2 final, WAD_CL = 0.554 (RSE 20.4%)
+    e_sexf_cl    <- 0.363 ; label("Proportional CL increase for males vs nonpregnant females of the same body weight; applied via (1 - SEXF) and shared between enantiomers (unitless)")  # Valitalo 2017 Table 2 final, MS_CL = 0.363 (RSE 30.5%); source MS = 1 - SEXF.
+    e_preg_vc_vp <- 0.273 ; label("Proportional volume increase (V1, V2, V3) for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WAD_V = 0.273 (RSE 35.6%); applied uniformly to vc, vp, vp2 of both enantiomers in model().
 
     # IIV variances (omega^2; the paper reports omega = SD in Valitalo 2017 Table 2).
     # Independent etas per parameter; the V eta is shared across V1, V2, V3 of the

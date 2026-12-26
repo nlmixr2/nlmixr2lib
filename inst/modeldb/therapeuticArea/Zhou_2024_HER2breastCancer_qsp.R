@@ -448,101 +448,101 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     # Hill functions: HER3 negative feedback and TKI actions
     # -----------------------------------------------------------------
-    kE3  <- fixed(1)      ; label("Hill coefficient for the HER3 negative feedback")                 # Parameters: kE3, fitted
-    kmE3 <- fixed(10)     ; label("Hill constant for the HER3 negative feedback")                    # Parameters: kmE3, fitted
-    km1  <- fixed(1000)   ; label("Hill constant, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation")   # Parameters: km1, fitted
-    km2  <- fixed(1000)   ; label("Hill constant, lapatinib-induced degradation of EGF:EGFR/HER2")   # Parameters: km2, fitted
-    km3  <- fixed(5000)   ; label("Hill constant, lapatinib inhibition of HER2/HER2 phosphorylation")# Parameters: km3, fitted
-    km4  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER2")       # Parameters: km4, fitted
-    km5  <- fixed(2500)   ; label("Hill constant, lapatinib inhibition of HER2/HER3 phosphorylation")# Parameters: km5, fitted
-    km6  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER3")       # Parameters: km6, fitted
-    km7  <- fixed(150000) ; label("Hill constant, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation")  # Parameters: km7, fitted
-    km8  <- fixed(100000) ; label("Hill constant, lapatinib-induced degradation of NRG1:HER3/HER2")  # Parameters: km8, fitted
-    km9  <- fixed(0.5)    ; label("Hill constant, phospho-Raf activation of ERK")                    # Parameters: km9, fitted
-    km10 <- fixed(40000)  ; label("Hill constant, 5-FU stimulation of tumour cell death")            # Parameters: km10 = 40000 (SKBR3 and in vivo); NCI-N87 1000, ZR-75-1 127090
-    km11 <- fixed(10)     ; label("Hill constant, phospho-PI3K activation of AKT")                   # Parameters: km11, fitted
-    km12 <- fixed(1)      ; label("Hill constant, PTEN inhibition of AKT activation")                # Parameters: km12, fitted
-    km13 <- fixed(1)      ; label("Hill constant, phospho-ERK / AKT / BTK stimulation of tumour growth")  # Parameters: km13 = 1 (SKBR3 in vivo); BT-474 1.3, NCI-N87 0.0741, ZR-75-1 0.0675
-    km14 <- fixed(0.07)   ; label("Hill constant, payload stimulation of tumour cell death")         # Parameters: km14 = 0.07 in vivo/in vitro (T-DM1, SKBR3); T-DXd 0.066; in vivo BT-474 CDX 0.35; in vitro T-DM1 BT-474 0.04, NCI-N87 0.6279, ZR-75-1 5.0835
-    km15 <- fixed(11)     ; label("Hill constant, pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation")   # Parameters: km15, fitted
-    km16 <- fixed(217)    ; label("Hill constant, pyrotinib inhibition of HER2/HER2 phosphorylation")# Parameters: km16, fitted
-    km17 <- fixed(1)      ; label("Hill constant, pyrotinib inhibition of HER2/HER3 phosphorylation")# Parameters: km17, fitted
-    km18 <- fixed(2)      ; label("Hill constant, pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation")  # Parameters: km18, fitted
-    km19 <- fixed(19)     ; label("Hill constant, pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation")  # Parameters: km19, fitted
-    km20 <- fixed(2272)   ; label("Hill constant, pyrotinib-induced degradation of NRG1:HER4/HER2")  # Parameters: km20, fitted
-    km21 <- fixed(80)     ; label("Hill constant, phospho-NRG1 dimer activation of BTK")             # Parameters: km21, fitted
-    km22 <- fixed(20000)  ; label("Hill constant, pyrotinib-induced degradation of EGF:EGFR/HER2")   # Parameters: km22, fitted
-    km23 <- fixed(430)    ; label("Hill constant, pyrotinib-induced degradation of HER2/HER2")       # Parameters: km23, fitted
-    km24 <- fixed(24)     ; label("Hill constant, pyrotinib-induced degradation of HER2/HER3")       # Parameters: km24, fitted
-    km25 <- fixed(61986)  ; label("Hill constant, pyrotinib-induced degradation of NRG1:HER3/HER2")  # Parameters: km25, fitted
+    kE3  <- fixed(1)      ; label("Hill coefficient for the HER3 negative feedback (unitless)")                 # Parameters: kE3, fitted
+    kmE3 <- fixed(10)     ; label("Hill constant for the HER3 negative feedback (unitless)")                    # Parameters: kmE3, fitted
+    km1  <- fixed(1000)   ; label("Hill constant, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")   # Parameters: km1, fitted
+    km2  <- fixed(1000)   ; label("Hill constant, lapatinib-induced degradation of EGF:EGFR/HER2 (unitless)")   # Parameters: km2, fitted
+    km3  <- fixed(5000)   ; label("Hill constant, lapatinib inhibition of HER2/HER2 phosphorylation (unitless)")# Parameters: km3, fitted
+    km4  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER2 (unitless)")       # Parameters: km4, fitted
+    km5  <- fixed(2500)   ; label("Hill constant, lapatinib inhibition of HER2/HER3 phosphorylation (unitless)")# Parameters: km5, fitted
+    km6  <- fixed(500)    ; label("Hill constant, lapatinib-induced degradation of HER2/HER3 (unitless)")       # Parameters: km6, fitted
+    km7  <- fixed(150000) ; label("Hill constant, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")  # Parameters: km7, fitted
+    km8  <- fixed(100000) ; label("Hill constant, lapatinib-induced degradation of NRG1:HER3/HER2 (unitless)")  # Parameters: km8, fitted
+    km9  <- fixed(0.5)    ; label("Hill constant, phospho-Raf activation of ERK (unitless)")                    # Parameters: km9, fitted
+    km10 <- fixed(40000)  ; label("Hill constant, 5-FU stimulation of tumour cell death (unitless)")            # Parameters: km10 = 40000 (SKBR3 and in vivo); NCI-N87 1000, ZR-75-1 127090
+    km11 <- fixed(10)     ; label("Hill constant, phospho-PI3K activation of AKT (unitless)")                   # Parameters: km11, fitted
+    km12 <- fixed(1)      ; label("Hill constant, PTEN inhibition of AKT activation (unitless)")                # Parameters: km12, fitted
+    km13 <- fixed(1)      ; label("Hill constant, phospho-ERK / AKT / BTK stimulation of tumour growth (unitless)")  # Parameters: km13 = 1 (SKBR3 in vivo); BT-474 1.3, NCI-N87 0.0741, ZR-75-1 0.0675
+    km14 <- fixed(0.07)   ; label("Hill constant, payload stimulation of tumour cell death (unitless)")         # Parameters: km14 = 0.07 in vivo/in vitro (T-DM1, SKBR3); T-DXd 0.066; in vivo BT-474 CDX 0.35; in vitro T-DM1 BT-474 0.04, NCI-N87 0.6279, ZR-75-1 5.0835
+    km15 <- fixed(11)     ; label("Hill constant, pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")   # Parameters: km15, fitted
+    km16 <- fixed(217)    ; label("Hill constant, pyrotinib inhibition of HER2/HER2 phosphorylation (unitless)")# Parameters: km16, fitted
+    km17 <- fixed(1)      ; label("Hill constant, pyrotinib inhibition of HER2/HER3 phosphorylation (unitless)")# Parameters: km17, fitted
+    km18 <- fixed(2)      ; label("Hill constant, pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")  # Parameters: km18, fitted
+    km19 <- fixed(19)     ; label("Hill constant, pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation (unitless)")  # Parameters: km19, fitted
+    km20 <- fixed(2272)   ; label("Hill constant, pyrotinib-induced degradation of NRG1:HER4/HER2 (unitless)")  # Parameters: km20, fitted
+    km21 <- fixed(80)     ; label("Hill constant, phospho-NRG1 dimer activation of BTK (unitless)")             # Parameters: km21, fitted
+    km22 <- fixed(20000)  ; label("Hill constant, pyrotinib-induced degradation of EGF:EGFR/HER2 (unitless)")   # Parameters: km22, fitted
+    km23 <- fixed(430)    ; label("Hill constant, pyrotinib-induced degradation of HER2/HER2 (unitless)")       # Parameters: km23, fitted
+    km24 <- fixed(24)     ; label("Hill constant, pyrotinib-induced degradation of HER2/HER3 (unitless)")       # Parameters: km24, fitted
+    km25 <- fixed(61986)  ; label("Hill constant, pyrotinib-induced degradation of NRG1:HER3/HER2 (unitless)")  # Parameters: km25, fitted
 
-    n1  <- fixed(1)   ; label("Hill coefficient, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation")    # Parameters: n1, fitted
-    n2  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of EGF:EGFR/HER2")     # Parameters: n2, fitted
-    n3  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of HER2/HER2 phosphorylation")  # Parameters: n3, fitted
-    n4  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of HER2/HER2")         # Parameters: n4, fitted
-    n5  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of HER2/HER3 phosphorylation")  # Parameters: n5, fitted
-    n6  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of HER2/HER3")         # Parameters: n6, fitted
-    n7  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation")   # Parameters: n7, fitted
-    n8  <- fixed(2)   ; label("Hill coefficient, lapatinib-induced degradation of NRG1:HER3/HER2")    # Parameters: n8, fitted
-    n9  <- fixed(2)   ; label("Hill coefficient, phospho-Raf activation of ERK")                      # Parameters: n9, fitted
-    n10 <- fixed(1)   ; label("Hill coefficient, 5-FU stimulation of tumour cell death")              # Parameters: n10 = 1 in every calibrated scenario
-    n11 <- fixed(3)   ; label("Hill coefficient, phospho-PI3K activation of AKT")                     # Parameters: n11, fitted
-    n12 <- fixed(3)   ; label("Hill coefficient, PTEN inhibition of AKT activation")                  # Parameters: n12, fitted
-    n13 <- fixed(0.1) ; label("Hill coefficient, phospho-ERK / AKT / BTK stimulation of tumour growth")     # Parameters: n13 = 0.1 (SKBR3 in vivo); BT-474 0.3, NCI-N87 0.1658, ZR-75-1 0.1025
-    n14 <- fixed(2)   ; label("Hill coefficient, payload stimulation of tumour cell death")           # Parameters: n14 = 2 (T-DM1, in vivo and in vitro SKBR3); T-DXd 1; in vivo BT-474 CDX 0.8; in vitro T-DM1 BT-474 2.7, NCI-N87 1, ZR-75-1 1
-    n15 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation")    # Parameters: n15, fitted
-    n16 <- fixed(3)   ; label("Hill coefficient, pyrotinib inhibition of HER2/HER2 phosphorylation")  # Parameters: n16, fitted
-    n17 <- fixed(3)   ; label("Hill coefficient, pyrotinib inhibition of HER2/HER3 phosphorylation")  # Parameters: n17, fitted
-    n18 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation")   # Parameters: n18, fitted
-    n19 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation")   # Parameters: n19, fitted
-    n20 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of NRG1:HER4/HER2")    # Parameters: n20, fitted
-    n21 <- fixed(3)   ; label("Hill coefficient, phospho-NRG1 dimer activation of BTK")               # Parameters: n21, fitted
-    n22 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of EGF:EGFR/HER2")     # Parameters: n22, fitted
-    n23 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of HER2/HER2")         # Parameters: n23, fitted
-    n24 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of HER2/HER3")         # Parameters: n24, fitted
-    n25 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of NRG1:HER3/HER2")    # Parameters: n25, fitted
+    n1  <- fixed(1)   ; label("Hill coefficient, lapatinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")    # Parameters: n1, fitted
+    n2  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of EGF:EGFR/HER2 (unitless)")     # Parameters: n2, fitted
+    n3  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of HER2/HER2 phosphorylation (unitless)")  # Parameters: n3, fitted
+    n4  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of HER2/HER2 (unitless)")         # Parameters: n4, fitted
+    n5  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of HER2/HER3 phosphorylation (unitless)")  # Parameters: n5, fitted
+    n6  <- fixed(1)   ; label("Hill coefficient, lapatinib-induced degradation of HER2/HER3 (unitless)")         # Parameters: n6, fitted
+    n7  <- fixed(2)   ; label("Hill coefficient, lapatinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")   # Parameters: n7, fitted
+    n8  <- fixed(2)   ; label("Hill coefficient, lapatinib-induced degradation of NRG1:HER3/HER2 (unitless)")    # Parameters: n8, fitted
+    n9  <- fixed(2)   ; label("Hill coefficient, phospho-Raf activation of ERK (unitless)")                      # Parameters: n9, fitted
+    n10 <- fixed(1)   ; label("Hill coefficient, 5-FU stimulation of tumour cell death (unitless)")              # Parameters: n10 = 1 in every calibrated scenario
+    n11 <- fixed(3)   ; label("Hill coefficient, phospho-PI3K activation of AKT (unitless)")                     # Parameters: n11, fitted
+    n12 <- fixed(3)   ; label("Hill coefficient, PTEN inhibition of AKT activation (unitless)")                  # Parameters: n12, fitted
+    n13 <- fixed(0.1) ; label("Hill coefficient, phospho-ERK / AKT / BTK stimulation of tumour growth (unitless)")     # Parameters: n13 = 0.1 (SKBR3 in vivo); BT-474 0.3, NCI-N87 0.1658, ZR-75-1 0.1025
+    n14 <- fixed(2)   ; label("Hill coefficient, payload stimulation of tumour cell death (unitless)")           # Parameters: n14 = 2 (T-DM1, in vivo and in vitro SKBR3); T-DXd 1; in vivo BT-474 CDX 0.8; in vitro T-DM1 BT-474 2.7, NCI-N87 1, ZR-75-1 1
+    n15 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation (unitless)")    # Parameters: n15, fitted
+    n16 <- fixed(3)   ; label("Hill coefficient, pyrotinib inhibition of HER2/HER2 phosphorylation (unitless)")  # Parameters: n16, fitted
+    n17 <- fixed(3)   ; label("Hill coefficient, pyrotinib inhibition of HER2/HER3 phosphorylation (unitless)")  # Parameters: n17, fitted
+    n18 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation (unitless)")   # Parameters: n18, fitted
+    n19 <- fixed(1)   ; label("Hill coefficient, pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation (unitless)")   # Parameters: n19, fitted
+    n20 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of NRG1:HER4/HER2 (unitless)")    # Parameters: n20, fitted
+    n21 <- fixed(3)   ; label("Hill coefficient, phospho-NRG1 dimer activation of BTK (unitless)")               # Parameters: n21, fitted
+    n22 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of EGF:EGFR/HER2 (unitless)")     # Parameters: n22, fitted
+    n23 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of HER2/HER2 (unitless)")         # Parameters: n23, fitted
+    n24 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of HER2/HER3 (unitless)")         # Parameters: n24, fitted
+    n25 <- fixed(1)   ; label("Hill coefficient, pyrotinib-induced degradation of NRG1:HER3/HER2 (unitless)")    # Parameters: n25, fitted
 
     # -----------------------------------------------------------------
     # Pathway weights
     # -----------------------------------------------------------------
-    w1  <- fixed(30)    ; label("Weight, phospho-EGF:EGFR/HER2 activation of PI3K")                   # Parameters: w1, fitted
-    w2  <- fixed(0.01)  ; label("Weight, phospho-HER2/HER2 activation of PI3K")                       # Parameters: w2, fitted
-    w3  <- fixed(1)     ; label("Weight, phospho-HER2/HER3 activation of PI3K")                       # Parameters: w3, fitted
-    w4  <- fixed(8)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of PI3K")                  # Parameters: w4, fitted
-    w5  <- fixed(100)   ; label("Weight, phospho-NRG1:HER4/HER2 activation of PI3K")                  # Parameters: w5, fitted
-    w6  <- fixed(30)    ; label("Weight, phospho-EGF:EGFR/HER2 activation of Raf")                    # Parameters: w6, fitted
-    w7  <- fixed(0.01)  ; label("Weight, phospho-HER2/HER2 activation of Raf")                        # Parameters: w7, fitted
-    w8  <- fixed(0.3)   ; label("Weight, phospho-HER2/HER3 activation of Raf")                        # Parameters: w8, fitted
-    w9  <- fixed(2)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of Raf")                   # Parameters: w9, fitted
-    w10 <- fixed(40)    ; label("Weight, phospho-NRG1:HER4/HER2 activation of Raf")                   # Parameters: w10, fitted
-    w11 <- fixed(0.5)   ; label("Weight, phospho-ERK stimulation of tumour growth")                   # Parameters: w11, fitted
-    w12 <- fixed(8)     ; label("Weight, phospho-AKT stimulation of tumour growth")                   # Parameters: w12, fitted
-    w13 <- fixed(1)     ; label("Weight, phospho-BTK stimulation of tumour growth")                   # Parameters: w13, fitted
-    w14 <- fixed(50)    ; label("Maximum payload stimulation of tumour cell death")                   # Parameters: w14 = 50 (T-DM1 in vivo); T-DXd 35; in vivo BT-474 CDX 500; in vitro T-DM1 SKBR3 3.2, T-DXd SKBR3 2.66, BT-474 1.2, NCI-N87 3.7855, ZR-75-1 7.5476
-    w15 <- fixed(120)   ; label("Maximum 5-FU stimulation of tumour cell death")                      # Parameters: w15 = 120 in vivo; in vitro 2.3 (SKBR3 and BT-474), NCI-N87 5.7615, ZR-75-1 9.8864
-    w16 <- fixed(9)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of BTK")                   # Parameters: w16, fitted
-    w17 <- fixed(0.001) ; label("Weight, phospho-NRG1:HER4/HER2 activation of BTK")                   # Parameters: w17, fitted
+    w1  <- fixed(30)    ; label("Weight, phospho-EGF:EGFR/HER2 activation of PI3K (unitless)")                   # Parameters: w1, fitted
+    w2  <- fixed(0.01)  ; label("Weight, phospho-HER2/HER2 activation of PI3K (unitless)")                       # Parameters: w2, fitted
+    w3  <- fixed(1)     ; label("Weight, phospho-HER2/HER3 activation of PI3K (unitless)")                       # Parameters: w3, fitted
+    w4  <- fixed(8)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of PI3K (unitless)")                  # Parameters: w4, fitted
+    w5  <- fixed(100)   ; label("Weight, phospho-NRG1:HER4/HER2 activation of PI3K (unitless)")                  # Parameters: w5, fitted
+    w6  <- fixed(30)    ; label("Weight, phospho-EGF:EGFR/HER2 activation of Raf (unitless)")                    # Parameters: w6, fitted
+    w7  <- fixed(0.01)  ; label("Weight, phospho-HER2/HER2 activation of Raf (unitless)")                        # Parameters: w7, fitted
+    w8  <- fixed(0.3)   ; label("Weight, phospho-HER2/HER3 activation of Raf (unitless)")                        # Parameters: w8, fitted
+    w9  <- fixed(2)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of Raf (unitless)")                   # Parameters: w9, fitted
+    w10 <- fixed(40)    ; label("Weight, phospho-NRG1:HER4/HER2 activation of Raf (unitless)")                   # Parameters: w10, fitted
+    w11 <- fixed(0.5)   ; label("Weight, phospho-ERK stimulation of tumour growth (unitless)")                   # Parameters: w11, fitted
+    w12 <- fixed(8)     ; label("Weight, phospho-AKT stimulation of tumour growth (unitless)")                   # Parameters: w12, fitted
+    w13 <- fixed(1)     ; label("Weight, phospho-BTK stimulation of tumour growth (unitless)")                   # Parameters: w13, fitted
+    w14 <- fixed(50)    ; label("Maximum payload stimulation of tumour cell death (not stated)")                   # Parameters: w14 = 50 (T-DM1 in vivo); T-DXd 35; in vivo BT-474 CDX 500; in vitro T-DM1 SKBR3 3.2, T-DXd SKBR3 2.66, BT-474 1.2, NCI-N87 3.7855, ZR-75-1 7.5476
+    w15 <- fixed(120)   ; label("Maximum 5-FU stimulation of tumour cell death (not stated)")                      # Parameters: w15 = 120 in vivo; in vitro 2.3 (SKBR3 and BT-474), NCI-N87 5.7615, ZR-75-1 9.8864
+    w16 <- fixed(9)     ; label("Weight, phospho-NRG1:HER3/HER2 activation of BTK (unitless)")                   # Parameters: w16, fitted
+    w17 <- fixed(0.001) ; label("Weight, phospho-NRG1:HER4/HER2 activation of BTK (unitless)")                   # Parameters: w17, fitted
 
     # -----------------------------------------------------------------
     # Tumour partition coefficients, switches and growth parameters
     # -----------------------------------------------------------------
-    p1 <- fixed(0.04)    ; label("Lapatinib tumour partition coefficient")                            # Parameters: p1, fitted
-    p2 <- fixed(0.5)     ; label("Pyrotinib tumour partition coefficient")                            # Parameters: p2, fitted
+    p1 <- fixed(0.04)    ; label("Lapatinib tumour partition coefficient (unitless)")                            # Parameters: p1, fitted
+    p2 <- fixed(0.5)     ; label("Pyrotinib tumour partition coefficient (unitless)")                            # Parameters: p2, fitted
     p3 <- fixed(3.5e-13) ; label("Rate of ADC entering the tumour microenvironment (1/day)")          # Parameters: p3 = 3.5e-13 (T-DM1); T-DXd 1e-14
-    p4 <- fixed(35)      ; label("5-FU tumour partition coefficient")                                 # Parameters: p4, fitted
+    p4 <- fixed(35)      ; label("5-FU tumour partition coefficient (unitless)")                                 # Parameters: p4, fitted
     s0 <- fixed(1)       ; label("Dimensionalising divisor for Hill-function arguments (nmol/L)")     # Parameters: s0
-    Rx <- fixed(1)       ; label("Tumour-present switch, 1 when a tumour exists and 0 otherwise")     # Parameters: Rx
-    PTEN <- fixed(1)     ; label("PTEN level (nmol/L), constant")                                     # Species: Cell.PTEN initial amount 1 nM, no ODE
+    Rx <- fixed(1)       ; label("Tumour-present switch, 1 when a tumour exists and 0 otherwise (unitless)")     # Parameters: Rx
+    PTEN <- fixed(1)     ; label("PTEN level; constant (nmol/L)")                                     # Species: Cell.PTEN initial amount 1 nM, no ODE
 
     umax     <- fixed(0.015 * 24)  ; label("Maximum tumour proliferation rate (1/day)")               # Parameters: umax = 0.015 /h in vivo; BT-474 CDX 0.014 /h; in vitro 0.1 /h
     dmax     <- fixed(0.0005 * 24) ; label("Basal tumour death rate (1/day)")                         # Parameters: dmax = 0.0005 /h in vivo; BT-474 CDX 0.0001 /h; in vitro 0.01 /h
-    Cellsmax <- fixed(2000)        ; label("Carrying capacity of the tumour (mm3)")                   # Parameters: Vmax = 2000 mm3 in vivo; 12 relative cells in vitro
+    Cellsmax <- fixed(2000)        ; label("Carrying capacity of the tumour (mm^3)")                   # Parameters: Vmax = 2000 mm3 in vivo; 12 relative cells in vitro
 
     # -----------------------------------------------------------------
     # Initial conditions that a user is expected to vary
     # -----------------------------------------------------------------
-    dar0    <- fixed(3.5) ; label("Drug-antibody ratio at dosing (molecules per antibody)")           # Species: DAR.DAR = 3.5 (T-DM1); 8 (T-DXd)
-    cells0  <- fixed(80)  ; label("Tumour volume at the start of treatment (mm3)")                    # Species: Cells is unfixed in vivo; 80 mm3 in the authors in-house SKBR3 experiment
+    dar0    <- fixed(3.5) ; label("Drug-antibody ratio at dosing; molecules per antibody (unitless)")           # Species: DAR.DAR = 3.5 (T-DM1); 8 (T-DXd)
+    cells0  <- fixed(80)  ; label("Tumour volume at the start of treatment (mm^3)")                    # Species: Cells is unfixed in vivo; 80 mm3 in the authors in-house SKBR3 experiment
     E1_0    <- fixed(249)   ; label("Steady-state free EGFR (nmol/L)")                                # Species: Cell.E1 = 249 nM (150000 receptors per SKBR3 cell)
     E2_0    <- fixed(500.4) ; label("Steady-state free HER2 (nmol/L)")                                # Species: Cell.E2 = 500.4 nM (SKBR3 and BT-474); NCI-N87 264.8; ZR-75-1 92.8
     E3_0    <- fixed(44.83) ; label("Steady-state free HER3 (nmol/L)")                                # Species: Cell.E3 = 44.83 nM (SKBR3 and BT-474); NCI-N87 52.85; ZR-75-1 60.72

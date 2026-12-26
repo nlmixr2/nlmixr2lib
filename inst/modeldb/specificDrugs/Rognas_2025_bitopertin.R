@@ -36,7 +36,7 @@ Rognas_2025_bitopertin <- function() {
   covariateData <- list(
     SEXF = list(
       description = "Sex indicator, 1 = female, 0 = male. Shifts the baseline erythrocyte count only.",
-      units = NA_character_,
+      units = "(binary)",
       type = "binary",
       reference_category = "male (SEXF = 0)",
       notes = paste(
@@ -212,10 +212,10 @@ Rognas_2025_bitopertin <- function() {
     lrbase_irf <- log(0.0471)     ; label("Baseline immature reticulocyte fraction IRF0 (fraction)")         # Table 2: 4.71% (RSE 4.31%); $THETA(14) init 0.045, bounded (0, 0.5)
 
     # ---- Covariate effect --------------------------------------------------
-    e_sexf_rbase_rbc <- 0.59      ; label("Female minus male shift in baseline erythrocyte count (10^12/L, subtracted)")  # Table 2 RBCdiff,female row prints THETA(10) = 1.59 (RSE 3.18%); $PK TVRBC0 = (THETA(3) - THETA(10)**SEXF) * 1000 so the actual difference is THETA(10) - 1 = 0.59 (Table 2 footnote a definition)
+    e_sexf_rbase_rbc <- 0.59      ; label("Female minus male shift in baseline erythrocyte count; subtracted (10^12/L)")  # Table 2 RBCdiff,female row prints THETA(10) = 1.59 (RSE 3.18%); $PK TVRBC0 = (THETA(3) - THETA(10)**SEXF) * 1000 so the actual difference is THETA(10) - 1 = 0.59 (Table 2 footnote a definition)
 
     # ---- Homeostatic feedback and empirical tolerance ----------------------
-    lfb   <- log(2.42)            ; label("Hemoglobin feedback amplification factor (unitless exponent multiplier)")  # Table 2 Feedback: 2.42 (RSE 8.84%); functional form in Table 2 footnote b / $DES HB_STIM
+    lfb   <- log(2.42)            ; label("Hemoglobin feedback amplification factor; unitless exponent multiplier (unitless)")  # Table 2 Feedback: 2.42 (RSE 8.84%); functional form in Table 2 footnote b / $DES HB_STIM
     lktol <- log(0.022)           ; label("Moderator (tolerance) chain turnover rate constant kTOL (1/day)")          # Table 2: 0.022 /day (RSE 12.86%); $THETA(17) init 0.0234
 
     # ---- Bitopertin exposure-response -------------------------------------
@@ -233,10 +233,10 @@ Rognas_2025_bitopertin <- function() {
     #   Mechanism B:              mech_kinpre 1, others 0                  -- inhibition of reticulocyte precursor recruitment Rin,PRE
     #   Mechanism C:              mech_ktrpre 1, others 0                  -- inhibition of precursor-to-reticulocyte differentiation kPRE
     #   Mechanism D:              mech_mch 1 and mech_fb 1                 -- D2 inhibition of Rin,MCH plus D1 full inhibition of the Hbtot-driven feedback
-    mech_mch    <- fixed(1)       ; label("Switch: place the inhibition on the hemoglobin input rate Rin,MCH (Mechanism A / D2; 1 = on)")   # Methods 'Simulations' Mechanism A, 'resembling the effect observed for bitopertin'; $DES applies INH_BTP to DADT(10) only
-    mech_kinpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor recruitment rate Rin,PRE (Mechanism B; 1 = on)")   # Methods 'Simulations' Mechanism B
-    mech_ktrpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor differentiation rate kPRE (Mechanism C; 1 = on)")  # Methods 'Simulations' Mechanism C
-    mech_fb     <- fixed(0)       ; label("Switch: fully inhibit the hemoglobin-driven feedback while on treatment (Mechanism D1; 1 = on)") # Methods 'Simulations' Mechanism D, 'full inhibition of Hbtot-driven feedback'
+    mech_mch    <- fixed(1)       ; label("Switch: place the inhibition on the hemoglobin input rate Rin,MCH; Mechanism A / D2; 1 = on (unitless)")   # Methods 'Simulations' Mechanism A, 'resembling the effect observed for bitopertin'; $DES applies INH_BTP to DADT(10) only
+    mech_kinpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor recruitment rate Rin,PRE; Mechanism B; 1 = on (unitless)")   # Methods 'Simulations' Mechanism B
+    mech_ktrpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor differentiation rate kPRE; Mechanism C; 1 = on (unitless)")  # Methods 'Simulations' Mechanism C
+    mech_fb     <- fixed(0)       ; label("Switch: fully inhibit the hemoglobin-driven feedback while on treatment; Mechanism D1; 1 = on (unitless)") # Methods 'Simulations' Mechanism D, 'full inhibition of Hbtot-driven feedback'
 
     # ---- Between-subject variability ---------------------------------------
     # Table 2 reports IIV as %CV; converted to log-normal variance as

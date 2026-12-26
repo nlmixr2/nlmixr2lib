@@ -71,7 +71,7 @@ Li_2022_paroxetine <- function() {
     #   V/F  = 8850 * (1 - 0.666 * formulation)
     #   F1   = 1 + 0.475 * SEX
     e_dose_cl <- -1.03
-    label("Power exponent of daily dose on CL/F (reference 40 mg/day; unitless)") # Li 2022 Table 2 'theta CL-dosage -1.03', RSE 5.7%
+    label("Power exponent of daily dose on CL/F; reference 40 mg/day (unitless)") # Li 2022 Table 2 'theta CL-dosage -1.03', RSE 5.7%
     e_form_ir_vc <- 0.666
     label("Fractional decrease in V/F for the immediate-release tablet (unitless)") # Li 2022 Table 2 'theta V-formulation 0.666', RSE 9.7%
     e_sexf_fdepot <- 0.475

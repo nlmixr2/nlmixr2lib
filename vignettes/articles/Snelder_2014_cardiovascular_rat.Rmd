@@ -279,7 +279,8 @@ CP_COLS <- c("CP_AMILORIDE_NGML", "CP_AMLODIPINE_NGML", "CP_ATROPINE_NGML",
 ```
 
 The model is a multi-endpoint model with three observed readouts, so observation
-records name the endpoint in `cmt` (`"HR"`, `"MAP"`, `"CO"`); the solver returns
+records pick the endpoint with `dvid` (1 = `HR`, 2 = `MAP`, 3 = `CO`) and sit on
+an ODE state each is computed from (`hr`, `tpr`, `svt`); the solver returns
 every derived quantity, including the unobserved `SV` and `TPR`, as columns
 alongside them. Handling events are dose records into the `handling` state.
 
@@ -289,12 +290,13 @@ alongside them. Handling events are dose records into the `handling` state.
 cvs_events <- function(tmax, by = 0.05, strain = 1, handling_times = numeric(0),
                        exposure = list()) {
   tt  <- seq(0, tmax, by = by)
-  obs <- do.call(rbind, lapply(c("HR", "MAP", "CO"), function(e) {
-    data.frame(time = tt, amt = NA_real_, evid = 0L, cmt = e)
+  obs_state <- c("hr", "tpr", "svt")
+  obs <- do.call(rbind, lapply(seq_along(obs_state), function(k) {
+    data.frame(time = tt, amt = NA_real_, evid = 0L, cmt = obs_state[k], dvid = k)
   }))
   if (length(handling_times) > 0) {
     obs <- rbind(obs, data.frame(time = handling_times, amt = 1,
-                                 evid = 1L, cmt = "handling"))
+                                 evid = 1L, cmt = "handling", dvid = NA_integer_))
   }
   obs$id <- 1L
   obs$STRAIN_SHR <- strain
@@ -965,7 +967,7 @@ on the ODE state itself.
 perturb <- function(state, amount) {
   ev <- cvs_events(72, by = 0.05)
   ev <- rbind(ev, data.frame(
-    time = 0, amt = amount, evid = 1L, cmt = state, id = 1L, STRAIN_SHR = 1,
+    time = 0, amt = amount, evid = 1L, cmt = state, dvid = NA_integer_, id = 1L, STRAIN_SHR = 1,
     CP_AMILORIDE_NGML = 0, CP_AMLODIPINE_NGML = 0, CP_ATROPINE_NGML = 0,
     CP_ENALAPRIL_NGML = 0, CP_FASUDIL_NGML = 0, CP_HCTZ_NGML = 0,
     CP_PRAZOSIN_NGML = 0

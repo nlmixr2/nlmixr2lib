@@ -75,7 +75,7 @@ Chen_2023_tilmicosin <- function() {
     e0 <- 0.003
     label("Change in bacterial count in the untreated control over a 24 h interval E0 (log10 CFU/mL)")  # Chen 2023 Table 2, E0 = 0.003; kept on the natural scale because E0 is a near-zero net change that is not sign-constrained
     lemax <- log(1.09)
-    label("Maximum antibacterial effect over a 24 h interval Emax (log10 CFU/mL reduction)")  # Chen 2023 Table 2, Emax = 1.09
+    label("Maximum antibacterial effect over a 24 h interval Emax; reduction (log10 CFU/mL)")  # Chen 2023 Table 2, Emax = 1.09
     lec50 <- log(26.66)
     label("AUC24h/MIC producing 50% of the maximal effect EC50 (h)")  # Chen 2023 Table 2, EC50 = 26.66 h
     lhill <- log(2.69)
@@ -89,7 +89,7 @@ Chen_2023_tilmicosin <- function() {
     # the challenge strain, not an estimated parameter. Change it to
     # apply the model to an isolate with a different susceptibility.
     mic <- fixed(0.25)
-    label("Tilmicosin MIC against P. multocida D:7 (ug/mL;, measured)")  # Chen 2023 Section 3.1: MIC = 0.25 ug/mL in both TCF and TSB broth
+    label("Tilmicosin MIC against P. multocida D:7; measured (ug/mL)")  # Chen 2023 Section 3.1: MIC = 0.25 ug/mL in both TCF and TSB broth
 
     # =============================================================
     # Starting bacterial density
@@ -107,7 +107,7 @@ Chen_2023_tilmicosin <- function() {
     # held at zero for deterministic typical-value simulation. See the
     # vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Chen 2023)")  # Chen 2023 reported R^2 only, no residual SD
+    label("Additive residual SD; 0; not reported in Chen 2023 (log10 CFU/mL)")  # Chen 2023 reported R^2 only, no residual SD
   })
 
   model({

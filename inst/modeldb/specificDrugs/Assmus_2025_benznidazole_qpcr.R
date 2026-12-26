@@ -74,7 +74,7 @@ Assmus_2025_benznidazole_qpcr <- function() {
     ),
     CT_TCRUZI_BASE = list(
       description = "Baseline Trypanosoma cruzi qPCR cycle threshold (Ct)",
-      units = "(cycles)",
+      units = "cycles",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -226,7 +226,7 @@ Assmus_2025_benznidazole_qpcr <- function() {
     etalcl     ~ log(1 + 0.189^2)  # Assmus 2025 Table 2: IIV CL/F 18.9% CV (RSE 16.8%; bootstrap 95% CI 12.6-25.3)
     etalfdepot ~ log(1 + 0.102^2)  # Assmus 2025 Table 2: IIV F 10.2% CV (RSE 31.9%; bootstrap 95% CI 2.97-15.5)
 
-    expSd <- sqrt(0.076); label("Residual error SD on the log-transformed concentration scale (log-normal)")  # Assmus 2025 Table 2: "Variance of residual error, sigma 0.076" (RSE 9.3%; bootstrap 95% CI 0.051-0.106)
+    expSd <- sqrt(0.076); label("Residual error SD on the log-transformed concentration scale; log-normal (unitless)")  # Assmus 2025 Table 2: "Variance of residual error, sigma 0.076" (RSE 9.3%; bootstrap 95% CI 0.051-0.106)
 
     # ---- Exposure-response layer -----------------------------------
     # Assmus 2025 Equation 2: logit(p) = b0 + b1 * x + b2 * Ct, fitted by
@@ -234,11 +234,11 @@ Assmus_2025_benznidazole_qpcr <- function() {
     # included) with x = AUCinf. Table 3 reports the two slopes as odds
     # ratios per unit predictor, so they enter as their natural logs.
     e_auc_logit <- log(0.9995)
-    label("Additive shift on the qPCR-positivity logit per mg*h/L of cumulative AUCinf (logit units / (mg*h/L))")
+    label("Additive shift on the qPCR-positivity logit per cumulative AUCinf; logit units (1/(mg*h/L))")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR 0.9995 [0.9994, 0.9997], p < 0.001.
 
     e_ct_tcruzi_base_logit <- log(0.9021)
-    label("Additive shift on the qPCR-positivity logit per baseline Ct cycle (logit units / cycle)")
+    label("Additive shift on the qPCR-positivity logit per baseline Ct cycle; logit units (unitless)")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR for the Ct value 0.9021 [0.8024, 1.0142], p = 0.085.
 
     # FIGURE-DERIVED (not reported in the paper's text or tables). Assmus
@@ -261,7 +261,7 @@ Assmus_2025_benznidazole_qpcr <- function() {
     # Assmus 2025 Methods, which states that predictions "utilis[e] the
     # median Ct value at baseline".
     b0_qpcr <- -0.388 - log(0.9021) * 37.7
-    label("Logit intercept for qPCR positivity at zero benznidazole exposure and Ct = 0 (logit units)")
+    label("Logit intercept for qPCR positivity at zero benznidazole exposure and Ct = 0 (unitless)")
   })
 
   model({

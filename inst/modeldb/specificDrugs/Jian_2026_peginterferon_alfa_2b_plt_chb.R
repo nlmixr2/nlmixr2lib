@@ -91,12 +91,12 @@ Jian_2026_peginterferon_alfa_2b_plt_chb <- function() {
     lcl <- fixed(log(0.136)); label("Apparent linear clearance of free drug CL/F at CrCL 110.38 mL/min (L/h)") # Jian 2025 Table 2 final model CL/F = 0.136 L/h
     lvc <- fixed(log(2.95)); label("Apparent central volume of distribution V/F (L)") # Jian 2025 Table 2 final model V/F = 2.95 L
     lka <- fixed(log(0.0101)); label("First-order SC absorption rate constant, healthy-subject reference (1/h)") # Jian 2025 Table 2 final model ka = 0.0101 /h
-    lrbase_target <- fixed(log(0.328)); label("Baseline total IFN-receptor level R0 (ug/L, drug-equivalent)") # Jian 2025 Table 2 final model R0 = 0.328 ug/L
+    lrbase_target <- fixed(log(0.328)); label("Baseline total IFN-receptor level R0; drug-equivalent (ug/L)") # Jian 2025 Table 2 final model R0 = 0.328 ug/L
     lkint <- fixed(log(0.0827)); label("Internalization rate constant of the drug-receptor complex (1/h)") # Jian 2025 Table 2 final model kint = 0.0827 /h
     lkdeg <- fixed(log(0.544)); label("First-order IFN-receptor degradation rate constant (1/h)") # Jian 2025 Table 2 final model kdeg = 0.544 /h (fixed there too)
     lkd <- fixed(log(0.0493)); label("Quasi-equilibrium dissociation constant KD (ug/L)") # Jian 2025 Table 2 final model KD = 0.0493 ug/L (fixed there too)
     lkdes <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
-    e_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (per mL/min)") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
+    e_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
     e_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
 
     etalcl ~ fixed(0.118) # Jian 2025 Data S2 OMEGA 1 = 0.118 (Table 2 IIV CL/F 34.4%)

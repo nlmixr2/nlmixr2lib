@@ -160,7 +160,7 @@ Wu_2026_linezolid <- function() {
     # exponential model chosen over additive and combined forms. That is
     # nlmixr2's lnorm() residual, so 21.7% is the SD on the log-concentration
     # scale, read on the same sqrt(variance) x 100 scale as the IIV rows.
-    expSd <- 0.217; label("Residual SD on the log-concentration scale (log-normal)") # Wu 2026 Table 2 epsilon = 21.7% (RSE 13.4%; shrinkage 10.1%; bootstrap median 21.79, 95% CI 19.71-23.77)
+    expSd <- 0.217; label("Residual SD on the log-concentration scale; log-normal (unitless)") # Wu 2026 Table 2 epsilon = 21.7% (RSE 13.4%; shrinkage 10.1%; bootstrap median 21.79, 95% CI 19.71-23.77)
   })
 
   model({

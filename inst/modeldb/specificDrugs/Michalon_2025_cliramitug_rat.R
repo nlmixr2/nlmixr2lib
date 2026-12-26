@@ -48,7 +48,7 @@ Michalon_2025_cliramitug_rat <- function() {
 
     # The residual-error model and its estimate are not reported anywhere in
     # the paper or supplement; held at zero (see the vignette's Assumptions).
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported") # Not reported in Table 1 or Data S1
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # Not reported in Table 1 or Data S1
   })
 
   model({

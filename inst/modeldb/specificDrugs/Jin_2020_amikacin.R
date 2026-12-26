@@ -132,7 +132,7 @@ Jin_2020_amikacin <- function() {
     # a scale; it is read as a standard deviation because it reproduces the
     # interquartile ranges of Figure 4 (a variance reading, SD 0.547, overshoots
     # the published upper quartiles by 10-20 mg/L). See the vignette.
-    expSd <- 0.299; label("Additive residual SD on log-transformed concentration") # Table 2 final model: additive residual error = 0.299 (RSE 8%)
+    expSd <- 0.299; label("Additive residual SD on log-transformed concentration (unitless)") # Table 2 final model: additive residual error = 0.299 (RSE 8%)
   })
 
   model({

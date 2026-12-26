@@ -153,8 +153,8 @@ Lindauer_2025_risperidone_oral <- function() {
     etaiov_ka ~ fixed(log(1 + 1.08^2)) | OCC # Appendix S2 'KA' IOV 108% CV
 
     # Residual error is not reported (the source simulations exclude it)
-    propSd <- fixed(0); label("Proportional residual error on risperidone (fraction; not reported)") # not reported in Appendix S2
-    propSd_9oh <- fixed(0); label("Proportional residual error on 9-hydroxyrisperidone (fraction; not reported)") # not reported in Appendix S2
+    propSd <- fixed(0); label("Proportional residual error on risperidone; not reported (fraction)") # not reported in Appendix S2
+    propSd_9oh <- fixed(0); label("Proportional residual error on 9-hydroxyrisperidone; not reported (fraction)") # not reported in Appendix S2
   })
 
   model({

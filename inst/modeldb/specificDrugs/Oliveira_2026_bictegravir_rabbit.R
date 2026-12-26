@@ -88,7 +88,7 @@ Oliveira_2026_bictegravir_rabbit <- function() {
     etalbeta ~ fixed(0) # Results: random effect on Beta, variance not reported
 
     # Results: 'log-additive error'; magnitude not reported.
-    expSd <- fixed(0); label("Log-scale residual error SD (not reported)") # Results: log-additive error, value not reported
+    expSd <- fixed(0); label("Log-scale residual error SD; not reported (unitless)") # Results: log-additive error, value not reported
   })
 
   model({

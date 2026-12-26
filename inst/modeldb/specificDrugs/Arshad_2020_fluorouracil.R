@@ -69,7 +69,7 @@ Arshad_2020_fluorouracil <- function() {
     lvc <- log(5.56); label("5-FU central volume VC,5FU (L)") # Table 3 'VC,5FU (L)' bootstrap 5.56 (NONMEM 5.85)
     lvp <- log(28.5); label("5-FU peripheral volume VP,5FU (L)") # Table 3 'VP,5FU (L)' bootstrap 28.5 (NONMEM 24.0)
     lq <- log(14.8); label("5-FU intercompartmental clearance Q (L/h)") # Table 3 'Q (L/h)' bootstrap 14.8 (NONMEM 17.3)
-    e_bsa_cl <- 0.77; label("Linear BSA effect shared by CL5FU and CL5FUH2 (fractional change per m^2 from 1.95 m^2)") # Table 3 'BSA effect (m-2)' bootstrap 0.77 (NONMEM 0.71); Abstract '77%/m2'
+    e_bsa_cl <- 0.77; label("Linear BSA effect shared by CL5FU and CL5FUH2; fractional change per m^2 from 1.95 m^2 (1/m^2)") # Table 3 'BSA effect (m-2)' bootstrap 0.77 (NONMEM 0.71); Abstract '77%/m2'
 
     fm <- fixed(0.85); label("Fraction of 5-FU clearance forming 5FUH2 (unitless)") # Table 3 'Fm (%)' 85, Fixed; Methods 'fixed a priori to 0.85'
     lcl_5fuh2 <- log(121); label("5FUH2 clearance CL5FUH2 at BSA 1.95 m^2 (L/h)") # Table 3 'CL5FUH2 (L/h)' bootstrap 121 (NONMEM 124)

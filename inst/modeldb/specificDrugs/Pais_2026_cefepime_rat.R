@@ -102,12 +102,12 @@ Pais_2026_cefepime_rat <- function() {
 
     # Residual error: neither the error model nor its magnitudes are reported.
     # Both a proportional and an additive term are carried per output at zero.
-    propSd <- fixed(0); label("Proportional residual SD, plasma (fraction; not reported)") # not reported in the source
-    addSd <- fixed(0); label("Additive residual SD, plasma (mg/L; not reported)") # not reported in the source
-    propSd_Cbrain_cortex <- fixed(0); label("Proportional residual SD, cortex (fraction; not reported)") # not reported in the source
-    addSd_Cbrain_cortex <- fixed(0); label("Additive residual SD, cortex (mg/L; not reported)") # not reported in the source
-    propSd_Cbrain_hippocampus <- fixed(0); label("Proportional residual SD, hippocampus (fraction; not reported)") # not reported in the source
-    addSd_Cbrain_hippocampus <- fixed(0); label("Additive residual SD, hippocampus (mg/L; not reported)") # not reported in the source
+    propSd <- fixed(0); label("Proportional residual SD, plasma; not reported (fraction)") # not reported in the source
+    addSd <- fixed(0); label("Additive residual SD, plasma; not reported (mg/L)") # not reported in the source
+    propSd_Cbrain_cortex <- fixed(0); label("Proportional residual SD, cortex; not reported (fraction)") # not reported in the source
+    addSd_Cbrain_cortex <- fixed(0); label("Additive residual SD, cortex; not reported (mg/L)") # not reported in the source
+    propSd_Cbrain_hippocampus <- fixed(0); label("Proportional residual SD, hippocampus; not reported (fraction)") # not reported in the source
+    addSd_Cbrain_hippocampus <- fixed(0); label("Additive residual SD, hippocampus; not reported (mg/L)") # not reported in the source
   })
 
   model({

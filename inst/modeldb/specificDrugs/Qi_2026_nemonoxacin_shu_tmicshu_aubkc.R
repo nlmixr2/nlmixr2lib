@@ -33,10 +33,10 @@ Qi_2026_nemonoxacin_shu_tmicshu_aubkc <- function() {
   covariateData <- list(
     FTMIC_SYNTHETIC_URINE_NEMONOXACIN = list(
       description = "Percentage of the 24 h interval during which the nemonoxacin concentration in the medium exceeds the MIC of the isolate measured in synthetic human urine at pH 6.5 (%T>MICSHU)",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Qi 2026 fits this index on the 0-1 fraction scale (Figure 6(b) x-axes run 0-1); the packaged EC50 is the Table 2 value multiplied by 100 so this column is supplied in percent, matching the FTMIC_<DRUG> family convention. The threshold is MIC_SYNTHETIC_URINE, not the CAMHB MIC (that index is FTMIC_NEMONOXACIN). Set to 0 for drug-free growth controls.",
+      notes = "Qi 2026 fits this index on the 0-1 fraction scale (Figure 6(b) x-axes run 0-1); the packaged EC50 is the Table 2 value multiplied by 100 so this column is supplied in percent, matching the FTMIC_<DRUG> family convention. The threshold is MIC_SYNTHETIC_URINE, not the CAMHB MIC (that index is FTMIC_NEMONOXACIN). Set to 0 for drug-free growth controls. Units: 0-100.",
       source_name = "%T > MICSHU (Qi 2026 Methods, PK/PD index and targets; Table 2; Figure 6(b))"
     )
   )
@@ -66,7 +66,7 @@ Qi_2026_nemonoxacin_shu_tmicshu_aubkc <- function() {
     label("Maximum drug effect Emax, the largest attainable reduction of AUBKC (log10 CFU/mL*h)") # Qi 2026 Table 2, SHU, %T > MICSHU, AUBKC, Emax = 254
 
     lec50 <- log(109)
-    label("%T>MICSHU producing half the maximum effect EC50 (percent)") # Qi 2026 Table 2, SHU, %T > MICSHU, AUBKC, EC50 = 1.09 on the 0-1 fraction scale, x 100 = 109 percent
+    label("%T>MICSHU producing half the maximum effect EC50 (%)") # Qi 2026 Table 2, SHU, %T > MICSHU, AUBKC, EC50 = 1.09 on the 0-1 fraction scale, x 100 = 109 percent
 
     lhill <- log(1.48)
     label("Hill coefficient H of the index-effect curve (unitless)") # Qi 2026 Table 2, SHU, %T > MICSHU, AUBKC, gamma = 1.48

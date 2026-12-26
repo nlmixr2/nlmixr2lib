@@ -136,7 +136,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # poor renal function to estimate it (Discussion); Table 3 prints its
     # SD as 0, so it carries no between-subject variability.
     lcl_nonren <- fixed(log(0.2765))
-    label("Metabolic clearance CLm at 70 kg total body weight (L/h/70 kg)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
+    label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance:
     # the slope of the renal clearance arm on CLcr (both in L/h). Carried on
@@ -148,7 +148,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # Volume coefficient per kg of fat-corrected lean body mass; the
     # absolute volume vc = vd * LBMc is derived in model().
     lvd <- log(0.3115)
-    label("Volume of distribution per kg fat-corrected lean body mass (L/kg LBMc)") # Table 3 'Endocarditis model' Vd mean 0.312 (95% CI 0.292-0.331) L/kgLBMc; S2 Data V 0.3115
+    label("Volume of distribution per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 3 'Endocarditis model' Vd mean 0.312 (95% CI 0.292-0.331) L/kgLBMc; S2 Data V 0.3115
 
     # MWPharm fat-distribution fraction in LBMc = LBM + fd * (WT - LBM).
     # Not printed in the paper; back-solved from the S1 Data LBM and LBMc

@@ -68,16 +68,16 @@ Lu_2015_tacrolimus <- function() {
     #   e_dis_healthy_cl = 1 / theta7         = 1.78; healthy/patient CL ratio.
     #   e_alt_cl         = theta8             = -0.0237; gated on (1 - DIS_HEALTHY).
     # This is mathematically equivalent to the paper's Eq. 10.
-    lcl   <- log(32.8 * 0.562)  ; label("Apparent CL/F (L/h); typical liver-transplant patient at ALT = 0")  # Lu 2015 Table 2 final: CL/F_healthy = 32.8 L/h x SubPop multiplier theta7 = 0.562 -> 18.4 L/h
+    lcl   <- log(32.8 * 0.562)  ; label("Apparent CL/F; typical liver-transplant patient at ALT = 0 (L/h)")  # Lu 2015 Table 2 final: CL/F_healthy = 32.8 L/h x SubPop multiplier theta7 = 0.562 -> 18.4 L/h
     lvc   <- log(22.7)          ; label("Apparent central volume V2/F (L)")                                  # Lu 2015 Table 2 final: V2/F = 22.7 L
     lq    <- log(76.3)          ; label("Apparent inter-compartmental clearance Q/F (L/h)")                  # Lu 2015 Table 2 final: Q/F = 76.3 L/h
-    lvp   <- fixed(log(916))    ; label("Apparent peripheral volume V3/F (L); from healthy-only fit")  # Lu 2015 Table 2 final: V3/F = 916 L (fixed per Methods "Population pharmacokinetic model development")
+    lvp   <- fixed(log(916))    ; label("Apparent peripheral volume V3/F; from healthy-only fit (L)")  # Lu 2015 Table 2 final: V3/F = 916 L (fixed per Methods "Population pharmacokinetic model development")
     lka   <- log(0.419)         ; label("Absorption rate constant ka (1/h)")                                 # Lu 2015 Table 2 final: ka = 0.419 1/h
     ltlag <- log(0.404)         ; label("Absorption lag time ALAG1 (h)")                                     # Lu 2015 Table 2 final: ALAG1 = 0.404 h
 
     # Covariate effects on CL/F (Lu 2015 Eq. 10).
-    e_dis_healthy_cl <- 1 / 0.562  ; label("Multiplicative factor on CL/F for DIS_HEALTHY = 1 (healthy vs patient at ALT = 0)")  # Lu 2015 Table 2 final: CL_SubPop = theta7 = 0.562; re-expressed as 1/theta7 for the DIS_HEALTHY = 1 -> healthy direction
-    e_alt_cl         <- -0.0237    ; label("Exponent in exp(e_alt_cl * ALT / 40) on CL/F for DIS_HEALTHY = 0 (liver-transplant patient)")  # Lu 2015 Table 2 final: CL_ALT = theta8 = -0.0237 (gated on SubPop = 1 = 1 - DIS_HEALTHY per Eq. 10)
+    e_dis_healthy_cl <- 1 / 0.562  ; label("Multiplicative factor on CL/F for DIS_HEALTHY = 1; healthy vs patient at ALT = 0 (unitless)")  # Lu 2015 Table 2 final: CL_SubPop = theta7 = 0.562; re-expressed as 1/theta7 for the DIS_HEALTHY = 1 -> healthy direction
+    e_alt_cl         <- -0.0237    ; label("Exponent in exp(e_alt_cl * ALT / 40) on CL/F for DIS_HEALTHY = 0; liver-transplant patient (unitless)")  # Lu 2015 Table 2 final: CL_ALT = theta8 = -0.0237 (gated on SubPop = 1 = 1 - DIS_HEALTHY per Eq. 10)
 
     # Inter-individual variability -- Lu 2015 reports IIV as %CV with an
     # exponential / log-normal eta model (Eqs. 4 - 9); omega^2 = log(CV^2 + 1).

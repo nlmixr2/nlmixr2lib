@@ -125,71 +125,71 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # compartment fractions sum to exactly 1.000000; fvol_plasma and
     # fvol_erythrocytes are the composition of blood and are therefore
     # NOT part of that sum.
-    fvol_adipose      <- fixed(0.213);    label("Fractional volume, adipose (L/kg body weight)")        # suppl `FVad = 0.213 ; adipose`
-    fvol_bone         <- fixed(0.085629); label("Fractional volume, bone (L/kg body weight)")           # suppl `FVbo = 0.085629 ; bone`
-    fvol_brain        <- fixed(0.02);     label("Fractional volume, brain (L/kg body weight)")          # suppl `FVbr = 0.02 ; brain`
-    fvol_gut          <- fixed(0.0171);   label("Fractional volume, gut (L/kg body weight)")            # suppl `FVgu = 0.0171 ; gut`
-    fvol_heart        <- fixed(0.0047);   label("Fractional volume, heart (L/kg body weight)")          # suppl `FVhe = 0.0047 ; heart`
-    fvol_kidney       <- fixed(0.0044);   label("Fractional volume, kidney (L/kg body weight)")         # suppl `FVki = 0.0044 ; kidney`
-    fvol_liver        <- fixed(0.021);    label("Fractional volume, liver (L/kg body weight)")          # suppl `FVli = 0.021 ; liver`
-    fvol_lung         <- fixed(0.0076);   label("Fractional volume, lung (L/kg body weight)")           # suppl `FVlu = 0.0076 ; lung`
-    fvol_muscle       <- fixed(0.4);      label("Fractional volume, muscle (L/kg body weight)")         # suppl `FVmu = 0.4 ; muscle`
-    fvol_skin         <- fixed(0.0371);   label("Fractional volume, skin (L/kg body weight)")           # suppl `FVsk = 0.0371 ; skin`
-    fvol_spleen       <- fixed(0.0026);   label("Fractional volume, spleen (L/kg body weight)")         # suppl `FVsp = 0.0026 ; spleen`
-    fvol_testes       <- fixed(0.01);     label("Fractional volume, testes (L/kg body weight)")         # suppl `FVte = 0.01 ; testes`
-    fvol_venous       <- fixed(0.0514);   label("Fractional volume, venous blood (L/kg body weight)")   # suppl `FVve = 0.0514 ; venous`
-    fvol_arterial     <- fixed(0.0257);   label("Fractional volume, arterial blood (L/kg body weight)") # suppl `FVar = 0.0257 ; arterial`
-    fvol_other        <- fixed(0.099771); label("Fractional volume, rest of body (L/kg body weight)")   # suppl `FVre = 0.099771 ; rest of body`
-    fvol_plasma       <- fixed(0.0424);   label("Fractional volume, plasma (L/kg body weight)")         # suppl `FVpl = 0.0424 ; plasma`
-    fvol_erythrocytes <- fixed(0.0347);   label("Fractional volume, erythrocytes (L/kg body weight)")   # suppl `FVrb = 0.0347 ; erythrocytes`
+    fvol_adipose      <- fixed(0.213);    label("Fractional volume, adipose; per kg body weight (L/kg)")        # suppl `FVad = 0.213 ; adipose`
+    fvol_bone         <- fixed(0.085629); label("Fractional volume, bone; per kg body weight (L/kg)")           # suppl `FVbo = 0.085629 ; bone`
+    fvol_brain        <- fixed(0.02);     label("Fractional volume, brain; per kg body weight (L/kg)")          # suppl `FVbr = 0.02 ; brain`
+    fvol_gut          <- fixed(0.0171);   label("Fractional volume, gut; per kg body weight (L/kg)")            # suppl `FVgu = 0.0171 ; gut`
+    fvol_heart        <- fixed(0.0047);   label("Fractional volume, heart; per kg body weight (L/kg)")          # suppl `FVhe = 0.0047 ; heart`
+    fvol_kidney       <- fixed(0.0044);   label("Fractional volume, kidney; per kg body weight (L/kg)")         # suppl `FVki = 0.0044 ; kidney`
+    fvol_liver        <- fixed(0.021);    label("Fractional volume, liver; per kg body weight (L/kg)")          # suppl `FVli = 0.021 ; liver`
+    fvol_lung         <- fixed(0.0076);   label("Fractional volume, lung; per kg body weight (L/kg)")           # suppl `FVlu = 0.0076 ; lung`
+    fvol_muscle       <- fixed(0.4);      label("Fractional volume, muscle; per kg body weight (L/kg)")         # suppl `FVmu = 0.4 ; muscle`
+    fvol_skin         <- fixed(0.0371);   label("Fractional volume, skin; per kg body weight (L/kg)")           # suppl `FVsk = 0.0371 ; skin`
+    fvol_spleen       <- fixed(0.0026);   label("Fractional volume, spleen; per kg body weight (L/kg)")         # suppl `FVsp = 0.0026 ; spleen`
+    fvol_testes       <- fixed(0.01);     label("Fractional volume, testes; per kg body weight (L/kg)")         # suppl `FVte = 0.01 ; testes`
+    fvol_venous       <- fixed(0.0514);   label("Fractional volume, venous blood; per kg body weight (L/kg)")   # suppl `FVve = 0.0514 ; venous`
+    fvol_arterial     <- fixed(0.0257);   label("Fractional volume, arterial blood; per kg body weight (L/kg)") # suppl `FVar = 0.0257 ; arterial`
+    fvol_other        <- fixed(0.099771); label("Fractional volume, rest of body; per kg body weight (L/kg)")   # suppl `FVre = 0.099771 ; rest of body`
+    fvol_plasma       <- fixed(0.0424);   label("Fractional volume, plasma; per kg body weight (L/kg)")         # suppl `FVpl = 0.0424 ; plasma`
+    fvol_erythrocytes <- fixed(0.0347);   label("Fractional volume, erythrocytes; per kg body weight (L/kg)")   # suppl `FVrb = 0.0347 ; erythrocytes`
 
     # Fractional tissue blood flows (fraction of cardiac output). The
     # arterial-side shares sum to exactly 1.000000 once the hepatic
     # artery is resolved as fq_hepatic - fq_gut - fq_spleen, because
     # fq_hepatic is the venous-side (total hepatic outflow) share.
-    fq_adipose <- fixed(0.05);     label("Fractional blood flow, adipose (fraction of cardiac output)")            # suppl `FQad = 0.05 ; adipose`
-    fq_bone    <- fixed(0.05);     label("Fractional blood flow, bone (fraction of cardiac output)")               # suppl `FQbo = 0.05 ; bone`
-    fq_brain   <- fixed(0.12);     label("Fractional blood flow, brain (fraction of cardiac output)")              # suppl `FQbr = 0.12 ; brain`
-    fq_gut     <- fixed(0.146462); label("Fractional blood flow, gut (fraction of cardiac output)")                # suppl `FQgu = 0.146462 ; gut`
-    fq_heart   <- fixed(0.04);     label("Fractional blood flow, heart (fraction of cardiac output)")              # suppl `FQhe = 0.04 ; heart`
-    fq_kidney  <- fixed(0.19);     label("Fractional blood flow, kidney (fraction of cardiac output)")             # suppl `FQki = 0.19 ; kidney`
-    fq_hepatic <- fixed(0.215385); label("Fractional blood flow, total hepatic outflow (fraction of cardiac output)")  # suppl `FQh = 0.215385 ; hepatic (venous side)`
-    fq_lung    <- fixed(1);        label("Fractional blood flow, lung (fraction of cardiac output)")               # suppl `FQlu = 1 ; lung`
-    fq_muscle  <- fixed(0.17);     label("Fractional blood flow, muscle (fraction of cardiac output)")             # suppl `FQmu = 0.17 ; muscle`
-    fq_skin    <- fixed(0.05);     label("Fractional blood flow, skin (fraction of cardiac output)")               # suppl `FQsk = 0.05 ; skin`
-    fq_spleen  <- fixed(0.017231); label("Fractional blood flow, spleen (fraction of cardiac output)")             # suppl `FQsp = 0.017231 ; spleen`
-    fq_testes  <- fixed(0.01076);  label("Fractional blood flow, testes (fraction of cardiac output)")             # suppl `FQte = 0.01076 ; testes`
-    fq_other   <- fixed(0.103855); label("Fractional blood flow, rest of body (fraction of cardiac output)")       # suppl `FQre = 0.103855 ; rest of body`
+    fq_adipose <- fixed(0.05);     label("Fractional blood flow, adipose; fraction of cardiac output (fraction)")            # suppl `FQad = 0.05 ; adipose`
+    fq_bone    <- fixed(0.05);     label("Fractional blood flow, bone; fraction of cardiac output (fraction)")               # suppl `FQbo = 0.05 ; bone`
+    fq_brain   <- fixed(0.12);     label("Fractional blood flow, brain; fraction of cardiac output (fraction)")              # suppl `FQbr = 0.12 ; brain`
+    fq_gut     <- fixed(0.146462); label("Fractional blood flow, gut; fraction of cardiac output (fraction)")                # suppl `FQgu = 0.146462 ; gut`
+    fq_heart   <- fixed(0.04);     label("Fractional blood flow, heart; fraction of cardiac output (fraction)")              # suppl `FQhe = 0.04 ; heart`
+    fq_kidney  <- fixed(0.19);     label("Fractional blood flow, kidney; fraction of cardiac output (fraction)")             # suppl `FQki = 0.19 ; kidney`
+    fq_hepatic <- fixed(0.215385); label("Fractional blood flow, total hepatic outflow; fraction of cardiac output (fraction)")  # suppl `FQh = 0.215385 ; hepatic (venous side)`
+    fq_lung    <- fixed(1);        label("Fractional blood flow, lung; fraction of cardiac output (fraction)")               # suppl `FQlu = 1 ; lung`
+    fq_muscle  <- fixed(0.17);     label("Fractional blood flow, muscle; fraction of cardiac output (fraction)")             # suppl `FQmu = 0.17 ; muscle`
+    fq_skin    <- fixed(0.05);     label("Fractional blood flow, skin; fraction of cardiac output (fraction)")               # suppl `FQsk = 0.05 ; skin`
+    fq_spleen  <- fixed(0.017231); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)")             # suppl `FQsp = 0.017231 ; spleen`
+    fq_testes  <- fixed(0.01076);  label("Fractional blood flow, testes; fraction of cardiac output (fraction)")             # suppl `FQte = 0.01076 ; testes`
+    fq_other   <- fixed(0.103855); label("Fractional blood flow, rest of body; fraction of cardiac output (fraction)")       # suppl `FQre = 0.103855 ; rest of body`
 
     # ============ Compound-specific parameters ============
     # Supplementary Data {COMPOUND SPECIFIC PARAMETERS}. Every value here
     # is a neutral placeholder chosen by the authors so that the template
     # runs; they are not estimates of anything and are the values a user
     # replaces with a real compound's data.
-    kp_adipose <- fixed(1); label("Tissue-to-plasma partition coefficient, adipose")        # suppl `Kpad = 1 ; adipose`
-    kp_bone    <- fixed(1); label("Tissue-to-plasma partition coefficient, bone")           # suppl `Kpbo = 1 ; bone`
-    kp_brain   <- fixed(1); label("Tissue-to-plasma partition coefficient, brain")          # suppl `Kpbr = 1 ; brain`
-    kp_gut     <- fixed(1); label("Tissue-to-plasma partition coefficient, gut")            # suppl `Kpgu = 1 ; gut`
-    kp_heart   <- fixed(1); label("Tissue-to-plasma partition coefficient, heart")          # suppl `Kphe = 1 ; heart`
-    kp_kidney  <- fixed(1); label("Tissue-to-plasma partition coefficient, kidney")         # suppl `Kpki = 1 ; kidney`
-    kp_liver   <- fixed(1); label("Tissue-to-plasma partition coefficient, liver")          # suppl `Kpli = 1 ; liver`
-    kp_lung    <- fixed(1); label("Tissue-to-plasma partition coefficient, lung")           # suppl `Kplu = 1 ; lung`
-    kp_muscle  <- fixed(1); label("Tissue-to-plasma partition coefficient, muscle")         # suppl `Kpmu = 1 ; muscle`
-    kp_skin    <- fixed(1); label("Tissue-to-plasma partition coefficient, skin")           # suppl `Kpsk = 1 ; skin`
-    kp_spleen  <- fixed(1); label("Tissue-to-plasma partition coefficient, spleen")         # suppl `Kpsp = 1 ; spleen`
-    kp_testes  <- fixed(1); label("Tissue-to-plasma partition coefficient, testes")         # suppl `Kpte = 1 ; testes`
-    kp_other   <- fixed(1); label("Tissue-to-plasma partition coefficient, rest of body")   # suppl `Kpre = 1 ; rest of body`
+    kp_adipose <- fixed(1); label("Tissue-to-plasma partition coefficient, adipose (unitless)")        # suppl `Kpad = 1 ; adipose`
+    kp_bone    <- fixed(1); label("Tissue-to-plasma partition coefficient, bone (unitless)")           # suppl `Kpbo = 1 ; bone`
+    kp_brain   <- fixed(1); label("Tissue-to-plasma partition coefficient, brain (unitless)")          # suppl `Kpbr = 1 ; brain`
+    kp_gut     <- fixed(1); label("Tissue-to-plasma partition coefficient, gut (unitless)")            # suppl `Kpgu = 1 ; gut`
+    kp_heart   <- fixed(1); label("Tissue-to-plasma partition coefficient, heart (unitless)")          # suppl `Kphe = 1 ; heart`
+    kp_kidney  <- fixed(1); label("Tissue-to-plasma partition coefficient, kidney (unitless)")         # suppl `Kpki = 1 ; kidney`
+    kp_liver   <- fixed(1); label("Tissue-to-plasma partition coefficient, liver (unitless)")          # suppl `Kpli = 1 ; liver`
+    kp_lung    <- fixed(1); label("Tissue-to-plasma partition coefficient, lung (unitless)")           # suppl `Kplu = 1 ; lung`
+    kp_muscle  <- fixed(1); label("Tissue-to-plasma partition coefficient, muscle (unitless)")         # suppl `Kpmu = 1 ; muscle`
+    kp_skin    <- fixed(1); label("Tissue-to-plasma partition coefficient, skin (unitless)")           # suppl `Kpsk = 1 ; skin`
+    kp_spleen  <- fixed(1); label("Tissue-to-plasma partition coefficient, spleen (unitless)")         # suppl `Kpsp = 1 ; spleen`
+    kp_testes  <- fixed(1); label("Tissue-to-plasma partition coefficient, testes (unitless)")         # suppl `Kpte = 1 ; testes`
+    kp_other   <- fixed(1); label("Tissue-to-plasma partition coefficient, rest of body (unitless)")   # suppl `Kpre = 1 ; rest of body`
 
-    fup   <- fixed(1); label("Fraction unbound in plasma")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
-    bp    <- fixed(1); label("Blood-to-plasma concentration ratio")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
-    fumic <- fixed(1); label("Fraction unbound in liver microsomes")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
+    fup   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
+    bp    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
+    fumic <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
 
     mppgl    <- fixed(45); label("Microsomal protein per gram of liver (mg/g)")              # suppl {Clearance calculations} `MPPGL = 45 ; mg microsomal protein per g liver`
-    clint    <- fixed(10); label("Apparent human liver microsomal intrinsic clearance (uL/min/mg protein)")  # suppl {Clearances} `HLM_CLint = 10 ; HLM CLint apparent (ul/min/mg)`
+    clint    <- fixed(10); label("Apparent human liver microsomal intrinsic clearance; per mg protein (uL/min/mg)")  # suppl {Clearances} `HLM_CLint = 10 ; HLM CLint apparent (ul/min/mg)`
     cl_renal <- fixed(0);  label("Renal clearance acting on unbound kidney concentration (L/h)")             # suppl {Clearances} `CLrenal = 0 ; CLint renal (L/hr)`
 
     ka      <- fixed(1); label("First-order absorption rate constant (1/h)")                 # suppl {Absorption} `Ka = 1 ; Ka (hr-1)`
-    fdepot  <- fixed(1); label("Fraction of the depot dose absorbed")                        # suppl {Absorption} `F  = 1 ; fraction absorbed`
+    fdepot  <- fixed(1); label("Fraction of the depot dose absorbed (fraction)")                        # suppl {Absorption} `F  = 1 ; fraction absorbed`
   })
 
   model({

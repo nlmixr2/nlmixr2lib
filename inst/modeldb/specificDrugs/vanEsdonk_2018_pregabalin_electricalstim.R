@@ -103,7 +103,7 @@ vanEsdonk_2018_pregabalin_electricalstim <- function() {
     # Turnover model population parameters (RSE)' column.
     # ==================================================================
     lrbase <- log(19.1)
-    label("Log of baseline electrical stimulation pain tolerance threshold (mA)")
+    label("Log of baseline electrical stimulation pain tolerance threshold; mA (not stated)")
     # Table 3 electrical stimulation: 'Baseline' = 19.1 mA [RSE 7%]
 
     lkout <- log(0.494)

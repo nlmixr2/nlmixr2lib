@@ -423,7 +423,7 @@ Li_2023_TQB3203 <- function() {
     # Consistency check: Results 3.3 quotes the base-model log-additive error
     # as 22.4% and 21.4% with IOV, bracketing the final 0.200 = 20.0%.
     # ------------------------------------------------------------------------
-    expSd <- 0.200;  label("Log-additive (log-normal) residual SD on the log-concentration scale")
+    expSd <- 0.200;  label("Log-additive (log-normal) residual SD on the log-concentration scale (unitless)")
     # Li 2023 Table 4: sigma stdev0 = 0.200 (RSE 10.30%, bootstrap 95% CI 0.159-0.240)
   })
 

@@ -84,13 +84,13 @@ Karakitsios_2024_rifampicin_mouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.58)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 RIF blood to plasma ratio = 0.58
     fu_plasma <- fixed(0.029) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 RIF fu plasma = 0.029
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S6 RIF fu EW = 1; Table 3 footnote d
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S6 RIF fu EW = 1; Table 3 footnote d
 
     # =====================================================================
     # 5. Lung parameters estimated in mice (Table 3).
     # =====================================================================
-    lperm_cells <- log(144942.33 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S6 RIF 144942.33 dm/h = 1.45E+6 cm/h (Table 3, RSE 61.0%)
-    lfu_iw      <- log(0.0084)         ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 RIF mice fuIW = 8.4E-3 (RSE 9.7%)
+    lperm_cells <- log(144942.33 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S6 RIF 144942.33 dm/h = 1.45E+6 cm/h (Table 3, RSE 61.0%)
+    lfu_iw      <- log(0.0084)         ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 RIF mice fuIW = 8.4E-3 (RSE 9.7%)
   })
 
   model({

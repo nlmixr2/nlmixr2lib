@@ -148,7 +148,7 @@ Izat_2025_ziprasidone <- function() {
     #   1.01 L/kg * 70 kg = 70.7 L
     # There is no Vsac to subtract for this compound.
     lvc <- fixed(log(70.7))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
     # Derived from Izat 2025 Table 1 (Vss 1.01 L/kg, recovered by the
     # optimized global Kp scalar of 0.56).
 
@@ -169,7 +169,7 @@ Izat_2025_ziprasidone <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

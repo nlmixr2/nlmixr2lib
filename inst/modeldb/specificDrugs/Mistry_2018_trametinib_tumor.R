@@ -66,7 +66,7 @@ Mistry_2018_trametinib_tumor <- function() {
   ini({
     # Supplementary Table S4, trametinib row. log(BSL) mean on the natural-log
     # scale; d and g on the linear scale (mm/day).
-    lrbase <- 3.22; label("Mean log baseline lesion longest diameter log(BSL) (log mm)") # Table S4 trametinib: log(BSL) mean 3.22 (95% CI 3.16-3.29)
+    lrbase <- 3.22; label("Mean log baseline lesion longest diameter log(BSL) (mm)") # Table S4 trametinib: log(BSL) mean 3.22 (95% CI 3.16-3.29)
     slope_shrink <- -0.13; label("Mean lesion shrinkage slope d (mm/day)") # Table S4 trametinib: d mean -0.13 (95% CI -0.15 to -0.11)
     slope_regrow <- 0.05; label("Mean lesion regrowth slope g (mm/day)") # Table S4 trametinib: g mean 0.05 (95% CI 0.03-0.07)
     tregrow <- fixed(63); label("Switch time from shrinkage to regrowth sp (day)") # Table S4 SP = 63 days; chosen from the grid 63/116/179 by log-likelihood (Methods; Table S3 log-likelihoods at SP 63/116/179), not estimated
@@ -84,7 +84,7 @@ Mistry_2018_trametinib_tumor <- function() {
 
     # Residual error: Mistry 2018 states an additive residual e_ijk but does
     # not report its magnitude anywhere in the article or supplement.
-    addSd <- fixed(0); label("Additive residual error SD (mm); magnitude not reported in the source")
+    addSd <- fixed(0); label("Additive residual error SD; magnitude not reported in the source (mm)")
   })
 
   model({

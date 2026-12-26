@@ -217,7 +217,7 @@ Jeong_2021_fexuprazan_pbpk <- function() {
     # invented; see the vignette Assumptions and deviations.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - not reported in source)")
+    label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

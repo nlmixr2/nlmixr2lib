@@ -51,7 +51,7 @@ Balis_2025_busulfan <- function() {
     etalvc ~ 0.0279  # Balis 2025 Supplemental Table 6 caption: Omega matrix variance for hV = 0.0279 (CV 16.8%; the earlier supplement revision reports the same quantity as 16.6%)
 
     # Residual error
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")  # Balis 2025 Methods states only "A multiplicative random error model ... was used"; no sigma value appears in the paper or either supplement revision. See vignette Errata.
+    propSd <- fixed(0); label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")  # Balis 2025 Methods states only "A multiplicative random error model ... was used"; no sigma value appears in the paper or either supplement revision. See vignette Errata.
   })
 
   model({

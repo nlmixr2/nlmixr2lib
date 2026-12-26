@@ -121,16 +121,16 @@ Lee_2011_parkinson_progression <- function() {
     # are signed linear parameters, not log-transformed positive
     # parameters.
 
-    beta0  <- 0.73       ; label("Placebo natural disease-progression slope (UPDRS units / month)")
+    beta0  <- 0.73       ; label("Placebo natural disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_0 (placebo effect on slope)' = 0.73 (posterior SD 0.09). Source column header '/week' is a typo for '/month'; see header note.
 
-    beta1  <- -0.30      ; label("Active-drug additional effect on disease-progression slope (UPDRS units / month)")
+    beta1  <- -0.30      ; label("Active-drug additional effect on disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_1 (drug effect on slope)' = -0.30 (posterior SD 0.11). Negative -> active drug slows progression.
 
-    gamma0 <- 1.12       ; label("Placebo asymptotic short-term symptomatic dip (UPDRS units)")
+    gamma0 <- 1.12       ; label("Placebo asymptotic short-term symptomatic dip; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'gamma_0 (placebo on symptomatic effect)' = 1.12 (posterior SD 0.48). Positive -> placebo arm exhibits early-on symptomatic benefit that decays toward the long-run disease-progression slope.
 
-    gamma1 <- 1.61       ; label("Active-drug additional asymptotic short-term symptomatic dip (UPDRS units)")
+    gamma1 <- 1.61       ; label("Active-drug additional asymptotic short-term symptomatic dip; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'gamma_1 (drug on symptomatic effect)' = 1.61 (posterior SD 0.60). Positive -> active drug adds an extra symptomatic benefit on top of placebo.
 
     lke0   <- log(1.46)  ; label("Log first-order rate constant for approach to asymptotic symptomatic effect (1/month)")
@@ -157,7 +157,7 @@ Lee_2011_parkinson_progression <- function() {
     # reports sigma^2 (paper Table II 'sigma^2 (residual error)' = 8.53
     # for the TEMPO non-informative fit), which is a variance; the
     # additive SD for nlmixr2 is the square root.
-    addSd <- sqrt(8.53) ; label("Additive residual error standard deviation on UPDRS scale (UPDRS units)")
+    addSd <- sqrt(8.53) ; label("Additive residual error standard deviation on UPDRS scale; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'sigma^2 (residual error, variance)' = 8.53 (posterior SD on the variance 0.31). addSd = sqrt(8.53) ~ 2.921.
   })
 

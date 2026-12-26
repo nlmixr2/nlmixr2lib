@@ -93,7 +93,7 @@ Ruppel_2017_insulin <- function() {
     # PK-GIR model (Table 1, Fit119360)
     le0 <- log(2.7); label("Baseline glucose infusion rate GIR0 (mg/kg/min)") # Table 1: GIR0 = 2.7 (2.3-3.1) mg/kg/min
     lemax <- fixed(log(11.9059)); label("Maximum insulin-induced GIR increase GIRmax (mg/kg/min)") # Table 1: GIRmax = 11.9 (-); PK-GIR control stream $THETA (11.905900 11.905900 11.905900), fixed by profiling (Supplementary Figure S2)
-    lec50 <- log(152); label("Effect-compartment insulin amount producing half-maximal GIR increase, EC50 (mU, nominal 1 L effect compartment)") # Table 1: EC50 = 152 (130-174), labelled mU/L
+    lec50 <- log(152); label("Effect-compartment insulin amount producing half-maximal GIR increase, EC50; nominal 1 L effect compartment (mU)") # Table 1: EC50 = 152 (130-174), labelled mU/L
     lhill <- log(1.8); label("Hill coefficient of the GIR Emax function, gamma (unitless)") # Table 1: gamma = 1.8 (1.5-2.1)
     lke0 <- log(1.24); label("Effect-compartment equilibration rate constant, kin = kout (1/h)") # Table 1: Kin = Kout = 1.24 (1.08-1.39) 1/h; one parameter KEFF in the PK-GIR control stream
 
@@ -176,7 +176,10 @@ Ruppel_2017_insulin <- function() {
     Cc <- central / vc
     Cc ~ prop(propSd)
 
-    GIR <- e0 + emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    GIR <- e0 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
     GIR ~ add(addSd_GIR)
   })
 }

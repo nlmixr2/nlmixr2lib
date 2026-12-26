@@ -56,7 +56,7 @@ Purohit_2026_linezolid <- function() {
         "through the indicator DOSE_RIFAMPICIN_MG >= 1650, which selects the",
         "34.2% higher linezolid clearance."
       ),
-      units = "mg (per day)",
+      units = "mg",
       type = "continuous",
       reference_category = paste(
         "Daily rifampicin doses of 300, 450, 600 or 1200 mg (the reference",
@@ -74,7 +74,8 @@ Purohit_2026_linezolid <- function() {
         "reproduces it for the studied doses. Doses of 750 and 2550 mg were",
         "not observed (all participants weighed 34-69 kg) and are assigned",
         "to the reference and high categories respectively by the >= 1650 mg",
-        "threshold, which is an extrapolation."
+        "threshold, which is an extrapolation.",
+        "Units: per day."
       ),
       source_name = "absolute dose of rifampicin"
     )

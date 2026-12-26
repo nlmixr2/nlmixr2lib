@@ -130,8 +130,8 @@ Hennig_2007_itraconazole <- function() {
     # Relative oral bioavailability of the capsule vs. oral solution
     # (F_solution fixed to 1) and a single absorption lag-time shared
     # across both formulations.
-    lfdepot <- log(0.817)     ; label("Relative bioavailability F_rel of capsule (oral solution F = 1 fixed)")  # Hennig 2007 Table 3, F_rel = 0.817 (RSE 23.5%)
-    ltlag    <- log(19.3 / 60) ; label("Absorption lag time (h; converted from t_lag = 19.3 min)")               # Hennig 2007 Table 3, t_lag = 19.3 min (RSE 1.68%)
+    lfdepot <- log(0.817)     ; label("Relative bioavailability F_rel of capsule; oral solution F = 1 fixed (unitless)")  # Hennig 2007 Table 3, F_rel = 0.817 (RSE 23.5%)
+    ltlag    <- log(19.3 / 60) ; label("Absorption lag time; converted from t_lag = 19.3 min (h)")               # Hennig 2007 Table 3, t_lag = 19.3 min (RSE 1.68%)
 
     # Inter-individual variability. Final-model BSV CV% values from
     # Hennig 2007 Table 3 converted to log-normal omega^2 via

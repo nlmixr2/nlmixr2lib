@@ -242,29 +242,31 @@ mod_oxa <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_oxaliplatin")))
 mod_iri <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_irinotecan")))
 
 # Oxaliplatin: 2 h infusion; irinotecan: 90 min infusion (standard practice).
-# `Zhu_2023_oxaliplatin` has a single endpoint so observations can sit on an
-# ODE state; `Zhu_2023_irinotecan` declares two endpoints, so its observation
-# rows must name the endpoint.
-ev_pk <- function(amt, dur, obs_cmt, tmax = 168) {
-  rxode2::et(amt = amt, dur = dur, cmt = "central") |>
-    rxode2::et(seq(0, tmax, by = 0.25), cmt = obs_cmt)
+# Observation rows sit on the parent `central` ODE state with dvid = 1 (Cc,
+# the first `~` line). `Zhu_2023_irinotecan` declares two endpoints, so it
+# needs the dvid; for single-endpoint `Zhu_2023_oxaliplatin` it is harmless.
+ev_pk <- function(amt, dur, tmax = 168) {
+  ev <- rxode2::et(amt = amt, dur = dur, cmt = "central") |>
+    rxode2::et(seq(0, tmax, by = 0.25), cmt = "central")
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
 }
 
 sim_oxa <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(
-    mod_oxa, ev_pk(umol_from_mgm2(130, MW_OXA), 2, "central"))) |>
+    mod_oxa, ev_pk(umol_from_mgm2(130, MW_OXA), 2))) |>
     dplyr::mutate(treatment = "Oxaliplatin 130 mg/m2 q3w"),
   as.data.frame(rxode2::rxSolve(
-    mod_oxa, ev_pk(umol_from_mgm2(85, MW_OXA), 2, "central"))) |>
+    mod_oxa, ev_pk(umol_from_mgm2(85, MW_OXA), 2))) |>
     dplyr::mutate(treatment = "Oxaliplatin 85 mg/m2 q2w")
 )
 
 sim_iri <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(
-    mod_iri, ev_pk(umol_from_mgm2(350, MW_IRI), 1.5, "Cc"))) |>
+    mod_iri, ev_pk(umol_from_mgm2(350, MW_IRI), 1.5))) |>
     dplyr::mutate(treatment = "Irinotecan 350 mg/m2 q3w"),
   as.data.frame(rxode2::rxSolve(
-    mod_iri, ev_pk(umol_from_mgm2(125, MW_IRI), 1.5, "Cc"))) |>
+    mod_iri, ev_pk(umol_from_mgm2(125, MW_IRI), 1.5))) |>
     dplyr::mutate(treatment = "Irinotecan 125 mg/m2 weekly")
 )
 ```
@@ -424,7 +426,8 @@ mod_mouse <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_irinotecan_mous
 # 10 mg/kg IV bolus in a 20 g mouse.
 dose_mouse <- 10 * 0.02 / MW_IRI * 1e3   # umol
 ev_mouse <- rxode2::et(amt = dose_mouse, cmt = "central") |>
-  rxode2::et(seq(0, 24, by = 0.1), cmt = "Cc")
+  rxode2::et(seq(0, 24, by = 0.1), cmt = "central")
+ev_mouse$dvid <- ifelse(ev_mouse$evid == 0L, 1L, NA_integer_)  # dvid 1 = Cc
 
 as.data.frame(rxode2::rxSolve(mod_mouse, ev_mouse)) |>
   dplyr::transmute(

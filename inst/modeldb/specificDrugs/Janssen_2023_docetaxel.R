@@ -85,7 +85,7 @@ Janssen_2023_docetaxel <- function() {
     etalq2 ~ fixed(log(1 + 0.203^2))  # Table 1: Q2  IIV 20.3% CV
 
     # --- Residual error -----------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")  # Janssen 2023 reports predictions, never a residual-error model
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")  # Janssen 2023 reports predictions, never a residual-error model
   })
 
   model({

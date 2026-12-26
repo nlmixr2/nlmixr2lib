@@ -128,7 +128,7 @@ Liu_2024_saf189s_dor <- function() {
     # no observation endpoint is declared.
     # ==================================================================
 
-    e_ctrough_haz <- 0.0059 ; label("Log hazard ratio for loss of response per 1 ng/mL increase in SAF-189s steady-state trough concentration (log scale; HR 1.006)")  # Liu 2024 Table 4, DOR row: Estimate 0.0059, SE 0.0052, HR 1.006 (95% CI 0.996-1.016), p = 0.251
+    e_ctrough_haz <- 0.0059 ; label("Log hazard ratio for loss of response per 1 ng/mL increase in SAF-189s steady-state trough concentration; HR 1.006 (1/(ng/mL))")  # Liu 2024 Table 4, DOR row: Estimate 0.0059, SE 0.0052, HR 1.006 (95% CI 0.996-1.016), p = 0.251
   })
 
   model({

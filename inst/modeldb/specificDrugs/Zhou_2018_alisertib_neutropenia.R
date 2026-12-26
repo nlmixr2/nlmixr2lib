@@ -113,14 +113,14 @@ Zhou_2018_alisertib_neutropenia <- function() {
     # published point estimates.
     # ================================================================
 
-    logit_ref <- -2.316; label("Logit of the grade 3 or higher neutropenia probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless logit)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
-    e_auc_logit <- 0.675; label("Change in the log-odds of grade 3 or higher neutropenia per unit increase in the natural log of the time-averaged alisertib AUC (unitless logit)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
+    logit_ref <- -2.316; label("Logit of the grade 3 or higher neutropenia probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
+    e_auc_logit <- 0.675; label("Change in the log-odds of grade 3 or higher neutropenia per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
 
     # The source likelihood is Bernoulli, so it estimates neither a
     # random effect nor a residual variance. The small additive term
     # below exists only so rxode2 has an error model to attach to the
     # typical-value probability; it is NOT a published quantity.
-    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

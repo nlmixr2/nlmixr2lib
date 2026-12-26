@@ -266,13 +266,13 @@ make_regimen <- function(regimen_label, dosing_interval_h, n_doses, id_offset) {
     ) |>
     dplyr::select(-dose_idx)
 
-  # Weekly observation grid from t = 0 to t = 24 weeks. Set `cmt = "pkk"`
-  # so rxode2 emits the observable `pkk` at each observation row (the
-  # observable convention Diep_2026_donidalorsen exposes; the Cc plasma
-  # donidalorsen output is emitted alongside on the same row).
+  # Weekly observation grid from t = 0 to t = 24 weeks. Observation rows
+  # sit on the `effect` ODE state with dvid = 2, the `pkk` endpoint of
+  # Diep_2026_donidalorsen (pkk <- effect); the Cc plasma donidalorsen
+  # output is returned alongside on the same row.
   obs_times <- seq(0, 24 * 7 * 24, by = 24 * 7)   # every 7 days, 24 weeks
   obs_rows <- expand.grid(id = ids, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "pkk")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "effect", dvid = 2L)
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::mutate(

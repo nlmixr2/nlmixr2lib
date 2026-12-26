@@ -112,7 +112,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
   covariateData <- list(
     CAR_OPIOID = list(
       description = "Time-varying fraction of mu-opioid receptors bound by an opioid agonist (RL_op output of Mann_2022_mu_receptor_binding); drives the ventilatory-depression reductions of wakefulness and chemoreflex drives. The binding / pharmacodynamic relationship is unchanged from the adult Mann 2022 model (Chakravartula 2024 assumes the same CAR-to-drive mapping in children).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -206,7 +206,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     p3_chronic  <- fixed(1.323)
     label("Wakefulness-drive sensitivity exponent P3 in chronic opioid users (unitless)")    # Mann 2022 / FDA: 0.9 * 1.47 = 1.323
     p2          <- fixed(0.06319)
-    label("Metabolism scaling exponent P2 (unitless,, both patient types)")                   # Mann 2022 / FDA: 0.06319
+    label("Metabolism scaling exponent P2; both patient types (unitless)")                   # Mann 2022 / FDA: 0.06319
 
     # ===== Wakefulness drive (age-varying W; paper Table S4) =====
     wmax_drive  <- fixed(6.142)
@@ -218,11 +218,11 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     v_a         <- fixed(1.691)
     label("Alveolar / lung volume V_A (L)")                                                  # Table S1 age 10: lung volume = 1.691 L (adult 3.28)
     p_i_co2     <- fixed(0.0)
-    label("Inspired CO2 partial pressure P_I_co2 (mm Hg, room-air = 0)")                     # Mann 2022 / FDA delaypars.R: P_I_co2 = 0
+    label("Inspired CO2 partial pressure P_I_co2; room-air = 0 (mmHg)")                     # Mann 2022 / FDA delaypars.R: P_I_co2 = 0
     p_i_o2_init <- fixed(149.0)
-    label("Inspired O2 partial pressure P_I_o2 (mm Hg, room-air sea-level)")                 # Mann 2022 / FDA delaystates.R: P_I_o2 = 149
+    label("Inspired O2 partial pressure P_I_o2; room-air sea-level (mmHg)")                 # Mann 2022 / FDA delaystates.R: P_I_o2 = 149
     lumbda      <- fixed(863.0)
-    label("Blood-to-gas partition coefficient lambda (unitless,, Henry's law family)")        # Mann 2022 / FDA delaypars.R: lumbda = 863
+    label("Blood-to-gas partition coefficient lambda; Henry's law family (unitless)")        # Mann 2022 / FDA delaypars.R: lumbda = 863
     s1_shunt    <- fixed(0.024)
     label("Pulmonary venous-admixture shunt fraction s1 (unitless)")                        # Mann 2022 / FDA delaypars.R: s1 = 0.024
     b_max       <- fixed(0.66)
@@ -230,35 +230,35 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
 
     # ===== Blood-gas (Spencer) dissociation curve constants (unchanged) =====
     alpha_co2   <- fixed(6.67e-4)
-    label("CO2 plasma solubility coefficient alpha_co2 (Spencer)")                          # Mann 2022 / FDA delaypars.R: alpha_co2 = 6.67e-4
+    label("CO2 plasma solubility coefficient alpha_co2; Spencer (not stated)")                          # Mann 2022 / FDA delaypars.R: alpha_co2 = 6.67e-4
     alpha_o2    <- fixed(3.17e-5)
-    label("O2 plasma solubility coefficient alpha_o2 (Spencer)")                            # Mann 2022 / FDA delaypars.R: alpha_o2 = 3.17e-5
+    label("O2 plasma solubility coefficient alpha_o2; Spencer (not stated)")                            # Mann 2022 / FDA delaypars.R: alpha_o2 = 3.17e-5
     c_b_hco3    <- fixed(0.5824)
-    label("Brain bicarbonate buffer concentration C_B_hco3 (Spencer)")                      # Mann 2022 / FDA delaypars.R: C_B_hco3 = 0.5824
+    label("Brain bicarbonate buffer concentration C_B_hco3; Spencer (not stated)")                      # Mann 2022 / FDA delaypars.R: C_B_hco3 = 0.5824
     c_t_hco3    <- fixed(0.5824)
-    label("Tissue bicarbonate buffer concentration C_T_hco3 (Spencer)")                     # Mann 2022 / FDA delaypars.R: C_T_hco3 = 0.5824
+    label("Tissue bicarbonate buffer concentration C_T_hco3; Spencer (not stated)")                     # Mann 2022 / FDA delaypars.R: C_T_hco3 = 0.5824
     k1_spencer  <- fixed(14.99)
-    label("Spencer constant K1 for O2 dissociation")                                       # Mann 2022 / FDA delaypars.R: K1 = 14.99
+    label("Spencer constant K1 for O2 dissociation (mmHg)")                                       # Mann 2022 / FDA delaypars.R: K1 = 14.99
     k2_spencer  <- fixed(194.4)
-    label("Spencer constant K2 for CO2 dissociation")                                      # Mann 2022 / FDA delaypars.R: K2 = 194.4
+    label("Spencer constant K2 for CO2 dissociation (mmHg)")                                      # Mann 2022 / FDA delaypars.R: K2 = 194.4
     a1_spencer  <- fixed(0.3836)
-    label("Spencer exponent a1 for O2 dissociation")                                       # Mann 2022 / FDA delaypars.R: a1 = 0.3836
+    label("Spencer exponent a1 for O2 dissociation (unitless)")                                       # Mann 2022 / FDA delaypars.R: a1 = 0.3836
     a2_spencer  <- fixed(1.819)
-    label("Spencer exponent a2 for CO2 dissociation")                                      # Mann 2022 / FDA delaypars.R: a2 = 1.819
+    label("Spencer exponent a2 for CO2 dissociation (unitless)")                                      # Mann 2022 / FDA delaypars.R: a2 = 1.819
     alpha1_sp   <- fixed(0.03198)
-    label("Spencer cross-term alpha1 (CO2 effect on O2 binding)")                           # Mann 2022 / FDA delaypars.R: alpha1 = 0.03198
+    label("Spencer cross-term alpha1 (CO2 effect on O2 binding) (1/mmHg)")                           # Mann 2022 / FDA delaypars.R: alpha1 = 0.03198
     beta1_sp    <- fixed(0.008275)
-    label("Spencer cross-term beta1 (CO2 effect on O2 binding)")                            # Mann 2022 / FDA delaypars.R: beta1 = 0.008275
+    label("Spencer cross-term beta1 (CO2 effect on O2 binding) (1/mmHg)")                            # Mann 2022 / FDA delaypars.R: beta1 = 0.008275
     alpha2_sp   <- fixed(0.05591)
-    label("Spencer cross-term alpha2 (O2 effect on CO2 binding)")                           # Mann 2022 / FDA delaypars.R: alpha2 = 0.05591
+    label("Spencer cross-term alpha2 (O2 effect on CO2 binding) (1/mmHg)")                           # Mann 2022 / FDA delaypars.R: alpha2 = 0.05591
     beta2_sp    <- fixed(0.03255)
-    label("Spencer cross-term beta2 (O2 effect on CO2 binding)")                            # Mann 2022 / FDA delaypars.R: beta2 = 0.03255
+    label("Spencer cross-term beta2 (O2 effect on CO2 binding) (1/mmHg)")                            # Mann 2022 / FDA delaypars.R: beta2 = 0.03255
     z_sp        <- fixed(0.02272)
-    label("Spencer scale Z")                                                                # Mann 2022 / FDA delaypars.R: Z = 0.02272
+    label("Spencer scale Z (not stated)")                                                                # Mann 2022 / FDA delaypars.R: Z = 0.02272
     c1_spencer  <- fixed(9.0)
-    label("Spencer O2-asymptote C1Spencer")                                                # Mann 2022 / FDA delaypars.R: C1Spencer = 9
+    label("Spencer O2-asymptote C1Spencer (not stated)")                                                # Mann 2022 / FDA delaypars.R: C1Spencer = 9
     c2_spencer  <- fixed(86.11)
-    label("Spencer CO2-asymptote C2Spencer")                                               # Mann 2022 / FDA delaypars.R: C2Spencer = 86.11
+    label("Spencer CO2-asymptote C2Spencer (not stated)")                                               # Mann 2022 / FDA delaypars.R: C2Spencer = 86.11
 
     # ===== Brain and tissue physiology (age-varying; Tables S1, S2) =====
     qb0_lmin    <- fixed(0.900)
@@ -274,97 +274,97 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     m_b_co2_lmin <- fixed(0.065)
     label("Brain CO2 metabolic production rate M_B_co2 at baseline (L/min)")                # Table S2 age 10: M_B_co2 = 0.065 (adult 0.040)
     m_b_o2_0_lmin <- fixed(-0.081)
-    label("Brain O2 metabolic consumption rate M_B_o2_0 at baseline (L/min,, negative = consumption)") # Table S2 age 10: M_B_o2_0 = 0.081 consumption (adult 0.050)
+    label("Brain O2 metabolic consumption rate M_B_o2_0 at baseline; negative = consumption (L/min)") # Table S2 age 10: M_B_o2_0 = 0.081 consumption (adult 0.050)
     m_t_co2_lmin <- fixed(0.107)
     label("Tissue CO2 metabolic production rate M_T_co2 at baseline (L/min)")               # Table S2 age 10: M_T_co2 = 0.107 (adult 0.160)
     m_t_o2_0_lmin <- fixed(-0.134)
-    label("Tissue O2 metabolic consumption rate M_T_o2_0 at baseline (L/min,, negative)")    # Table S2 age 10: M_T_o2_0 = 0.134 consumption (adult 0.200)
+    label("Tissue O2 metabolic consumption rate M_T_o2_0 at baseline; negative (L/min)")    # Table S2 age 10: M_T_o2_0 = 0.134 consumption (adult 0.200)
     fl_minfrac  <- fixed(0.87)
-    label("Minimum metabolic fraction fL during chronic suppression")                      # Mann 2022 / FDA delaypars.R: fL = 0.87
+    label("Minimum metabolic fraction fL during chronic suppression (fraction)")                      # Mann 2022 / FDA delaypars.R: fL = 0.87
     fn_maxfrac  <- fixed(0.93)
-    label("Maximum metabolic fraction fN during compensation")                             # Mann 2022 / FDA delaypars.R: fN = 0.93
+    label("Maximum metabolic fraction fN during compensation (fraction)")                             # Mann 2022 / FDA delaypars.R: fN = 0.93
     brain_weight_g <- fixed(1318)
     label("Brain weight scaling the CBF-CO2 response amplitude (g)")                        # Table S1 age 10: brain weight = 1318 g (adult 1500); Mann hardcodes 1500
 
     # ===== Chemoreflex drives (CO2 CBF-reactivity age-varying; Table S3) =====
     aco2_drive  <- fixed(-46.3)
-    label("CO2 chemoreflex / CBF sigmoid asymptote A_co2 (ml/min/100ml)")                   # Table S3 ages 2-12: A_CO2 = -46.3 (adult -30.0)
+    label("CO2 chemoreflex / CBF sigmoid asymptote A_co2 (mL/min/(100 mL))")                   # Table S3 ages 2-12: A_CO2 = -46.3 (adult -30.0)
     bco2_drive  <- fixed(92.6)
-    label("CO2 chemoreflex / CBF sigmoid amplitude B_co2 (ml/min/100ml)")                   # Table S3 ages 2-12: B_CO2 = 92.6 (adult 60.0)
+    label("CO2 chemoreflex / CBF sigmoid amplitude B_co2 (mL/min/(100 mL))")                   # Table S3 ages 2-12: B_CO2 = 92.6 (adult 60.0)
     cco2_drive  <- fixed(40.0)
-    label("CO2 chemoreflex sigmoid midpoint C_co2 (mm Hg)")                                 # Mann 2022 / FDA delaypars.R: Cco2 = 40 (paper C_CO2 unchanged by age)
+    label("CO2 chemoreflex sigmoid midpoint C_co2 (mmHg)")                                 # Mann 2022 / FDA delaypars.R: Cco2 = 40 (paper C_CO2 unchanged by age)
     dco2_drive  <- fixed(4.5)
-    label("CO2 chemoreflex sigmoid steepness D_co2 (mm Hg)")                                # Mann 2022 / FDA delaypars.R: Dco2 = 4.5 (paper D_CO2 unchanged by age)
+    label("CO2 chemoreflex sigmoid steepness D_co2 (mmHg)")                                # Mann 2022 / FDA delaypars.R: Dco2 = 4.5 (paper D_CO2 unchanged by age)
     tau_co2_min <- fixed(0.75833)
-    label("CO2 CBF-response time constant tau_co2 (min,, = 45.5 s)")                         # Table S3 ages 2-12: tau_CO2 = 45.5 s (adult 20 s)
+    label("CO2 CBF-response time constant tau_co2; = 45.5 s (min)")                         # Table S3 ages 2-12: tau_CO2 = 45.5 s (adult 20 s)
     c1o2_drive  <- fixed(17.0)
-    label("Tissue O2 CBF exponential prefactor c1o2 (adult, shared)")                       # Mann 2022 / FDA delaypars.R: c1o2 = 17 (tissue uses adult params at all ages)
+    label("Tissue O2 CBF exponential prefactor c1o2 (adult, shared) (not stated)")                       # Mann 2022 / FDA delaypars.R: c1o2 = 17 (tissue uses adult params at all ages)
     c2o2_drive  <- fixed(11.0)
-    label("O2 CBF exponential length scale c2o2 (mm Hg, shared)")                            # Mann 2022 / FDA delaypars.R: c2o2 = 11
+    label("O2 CBF exponential length scale c2o2; shared (mmHg)")                            # Mann 2022 / FDA delaypars.R: c2o2 = 11
     p_a_o2_0    <- fixed(95.0)
-    label("Baseline arterial O2 partial pressure P_a_o2_0 (mm Hg)")                         # Mann 2022 / FDA delaypars.R: P_a_o2_0 = 95
+    label("Baseline arterial O2 partial pressure P_a_o2_0 (mmHg)")                         # Mann 2022 / FDA delaypars.R: P_a_o2_0 = 95
     tau_o2_min  <- fixed(0.1667)
-    label("Tissue O2 CBF-response time constant tau_o2 (min,, = 10 s, adult)")               # Mann 2022 / FDA delaypars.R: tau_o2 = 10 s (tissue uses adult params)
+    label("Tissue O2 CBF-response time constant tau_o2; = 10 s, adult (min)")               # Mann 2022 / FDA delaypars.R: tau_o2 = 10 s (tissue uses adult params)
 
     # ===== Brain O2 CBF response, child-specific (paper Supplement eqs 3-4) =====
     c1o2_child  <- fixed(15.32)
-    label("Brain O2 CBF exponential prefactor c1,child (ml/min/100ml family)")              # Table S3 ages 2-12: c1,child = 15.32 (adult brain uses tissue c1 = 17)
+    label("Brain O2 CBF exponential prefactor c1,child; family (mL/min/(100 mL))")              # Table S3 ages 2-12: c1,child = 15.32 (adult brain uses tissue c1 = 17)
     tau_child_o2_min <- fixed(2.3983)
-    label("Brain O2 CBF-response time constant tau,child,O2 (min,, = 143.9 s)")              # Table S3 ages 2-12: tau,child,O2 = 143.9 s (adult brain uses tissue tau = 10 s)
+    label("Brain O2 CBF-response time constant tau,child,O2; = 143.9 s (min)")              # Table S3 ages 2-12: tau,child,O2 = 143.9 s (adult brain uses tissue tau = 10 s)
 
     # ===== Peripheral and central chemoreflex drive parameters =====
     bp_log      <- fixed(18.0)
-    label("Peripheral-drive CO2 reference Bp (mm Hg)")                                      # Mann 2022 / FDA delaypars.R: Bp = 18
+    label("Peripheral-drive CO2 reference Bp (mmHg)")                                      # Mann 2022 / FDA delaypars.R: Bp = 18
     k_fpc       <- fixed(1.738)
-    label("Peripheral-drive scale K_fpc")                                                  # Mann 2022 / FDA delaypars.R: K_fpc = 1.738
+    label("Peripheral-drive scale K_fpc (not stated)")                                                  # Mann 2022 / FDA delaypars.R: K_fpc = 1.738
     f_pc_max    <- fixed(12.3)
-    label("Peripheral-drive O2-modulation upper f_pc_max")                                 # Mann 2022 / FDA delaypars.R: f_pc_max = 12.3
+    label("Peripheral-drive O2-modulation upper f_pc_max (not stated)")                                 # Mann 2022 / FDA delaypars.R: f_pc_max = 12.3
     f_pc_min    <- fixed(0.8352)
-    label("Peripheral-drive O2-modulation lower f_pc_min")                                 # Mann 2022 / FDA delaypars.R: f_pc_min = 0.8352
+    label("Peripheral-drive O2-modulation lower f_pc_min (not stated)")                                 # Mann 2022 / FDA delaypars.R: f_pc_min = 0.8352
     f_pc_0      <- fixed(3.246)
-    label("Peripheral-drive baseline f_pc_0 (age-varying)")                                 # Table S4 age 10: f_pc_0 = 3.246 (adult 3.670)
+    label("Peripheral-drive baseline f_pc_0 (age-varying) (not stated)")                                 # Table S4 age 10: f_pc_0 = 3.246 (adult 3.670)
     p_a_o2_c    <- fixed(45.0)
-    label("Peripheral-drive O2-modulation midpoint P_a_o2_c (mm Hg)")                       # Mann 2022 / FDA delaypars.R: P_a_o2_c = 45
+    label("Peripheral-drive O2-modulation midpoint P_a_o2_c (mmHg)")                       # Mann 2022 / FDA delaypars.R: P_a_o2_c = 45
     k_pc_steep  <- fixed(29.27)
-    label("Peripheral-drive O2-modulation steepness K_pc (mm Hg)")                          # Mann 2022 / FDA delaypars.R: K_pc = 29.27
+    label("Peripheral-drive O2-modulation steepness K_pc (mmHg)")                          # Mann 2022 / FDA delaypars.R: K_pc = 29.27
     tau_dp_min  <- fixed(0.1167)
-    label("Peripheral-drive filtering time-constant tau_Dp (min,, = 7 s)")                  # Mann 2022 / FDA delaypars.R: tau_Dp = 7 s
+    label("Peripheral-drive filtering time-constant tau_Dp; = 7 s (min)")                  # Mann 2022 / FDA delaypars.R: tau_Dp = 7 s
     tau_dc_min  <- fixed(1.0)
-    label("Central-drive filtering time-constant tau_Dc (min,, = 60 s)")                    # Mann 2022 / FDA delaypars.R: tau_Dc = 60 s
+    label("Central-drive filtering time-constant tau_Dc; = 60 s (min)")                    # Mann 2022 / FDA delaypars.R: tau_Dc = 60 s
     g_dp        <- fixed(2.5)
-    label("Peripheral-drive gain G_Dp")                                                    # Mann 2022 / FDA delaypars.R: G_Dp = 2.5
+    label("Peripheral-drive gain G_Dp (not stated)")                                                    # Mann 2022 / FDA delaypars.R: G_Dp = 2.5
     g_dc        <- fixed(2.0)
-    label("Central-drive gain G_Dc")                                                       # Mann 2022 / FDA delaypars.R: G_Dc = 2
+    label("Central-drive gain G_Dc (not stated)")                                                       # Mann 2022 / FDA delaypars.R: G_Dc = 2
 
     # ===== Chemoreflex transport-delay durations (unchanged from Mann 2022) =====
     peripheral_delay_min <- fixed(7 / 60)
-    label("Peripheral chemoreflex transport delay (min,, = 7 s / 60)")                       # Mann 2022 / FDA: K_Dp = 0.588, Q_baseline => 7 s
+    label("Peripheral chemoreflex transport delay; = 7 s / 60 (min)")                       # Mann 2022 / FDA: K_Dp = 0.588, Q_baseline => 7 s
     central_delay_min    <- fixed(11 / 60)
-    label("Central chemoreflex transport delay (min,, = 11 s / 60)")                         # Mann 2022 / FDA: K_Dc = 0.9239, Q_baseline => 11 s
+    label("Central chemoreflex transport delay; = 11 s / 60 (min)")                         # Mann 2022 / FDA: K_Dc = 0.9239, Q_baseline => 11 s
 
     # ===== Brain CO2 / O2 baselines for central-drive feedback (p_b_co2_0 age-varying) =====
     p_b_co2_0   <- fixed(44.37)
-    label("Baseline brain CO2 partial pressure P_B_co2_0 (mm Hg, age-varying)")             # Table S4 age 10: P_B_co2_0 = 44.37 (adult 45.27)
+    label("Baseline brain CO2 partial pressure P_B_co2_0; age-varying (mmHg)")             # Table S4 age 10: P_B_co2_0 = 44.37 (adult 45.27)
     p_b_o2_0    <- fixed(32.0)
-    label("Baseline brain O2 partial pressure P_B_o2_0 (mm Hg)")                            # Mann 2022 / FDA delaypars.R: P_B_o2_0 = 32 (reference set-point, not age-tabulated)
+    label("Baseline brain O2 partial pressure P_B_o2_0 (mmHg)")                            # Mann 2022 / FDA delaypars.R: P_B_o2_0 = 32 (reference set-point, not age-tabulated)
 
     # ===== Central ventilatory depression factor alphaH (unchanged from Mann 2022) =====
     gh          <- fixed(10.0)
     label("Hypoxic ventilatory depression slope G_H (unitless)")                            # Mann 2022 / FDA delaypars.R: Gh = 10
     theta_hmin  <- fixed(29.8)
-    label("alphaH lower-saturation brain O2 threshold theta_Hmin (mm Hg)")                  # Mann 2022 / FDA delaypars.R: theta_Hmin = 29.8
+    label("alphaH lower-saturation brain O2 threshold theta_Hmin (mmHg)")                  # Mann 2022 / FDA delaypars.R: theta_Hmin = 29.8
     theta_hmax  <- fixed(37.0)
-    label("alphaH upper-saturation brain O2 threshold theta_Hmax (mm Hg)")                  # Mann 2022 / FDA delaypars.R: theta_Hmax = 37
+    label("alphaH upper-saturation brain O2 threshold theta_Hmax (mmHg)")                  # Mann 2022 / FDA delaypars.R: theta_Hmax = 37
     tau_h_min   <- fixed(5.0)
-    label("alphaH filtering time-constant tau_h (min,, = 300 s)")                            # Mann 2022 / FDA delaypars.R: tau_h = 300 s
+    label("alphaH filtering time-constant tau_h; = 300 s (min)")                            # Mann 2022 / FDA delaypars.R: tau_h = 300 s
 
     # ===== Cardiac arrest event parameters (unchanged from Mann 2022) =====
     ca_pao2_threshold <- fixed(15.0)
-    label("PaO2 threshold for cardiac-arrest trigger (mm Hg)")                              # Mann 2022 Supplement 1 'Cardiovascular Collapse': PaO2 < 15 mm Hg
+    label("PaO2 threshold for cardiac-arrest trigger (mmHg)")                              # Mann 2022 Supplement 1 'Cardiovascular Collapse': PaO2 < 15 mm Hg
     ca_sustain_min    <- fixed(3.6667)
-    label("Sustained-below-threshold time before collapse-decay activates (min,, = 220 s)")   # Mann 2022 Supplement 1: 220 s sustained delay
+    label("Sustained-below-threshold time before collapse-decay activates; = 220 s (min)")   # Mann 2022 Supplement 1: 220 s sustained delay
     ca_decay_rate     <- fixed(0.004 * 6 * 60)
-    label("Cardiovascular-collapse decay rate Cim25 (1/min after trigger)")                  # Mann 2022 / FDA delaypars.R: Cim25 = 0.024 /s * 60 = 1.44 /min
+    label("Cardiovascular-collapse decay rate Cim25; after trigger (1/min)")                  # Mann 2022 / FDA delaypars.R: Cim25 = 0.024 /s * 60 = 1.44 /min
   })
 
   model({

@@ -140,10 +140,10 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # Myeloid dendritic cells (mDC) - Table S1
     # ==========================================================================
-    mdc0        <- fixed(4.2881e3); label("Initial number of mature mDC at IS (#cells)")                    # Table S1, ref [2]
+    mdc0        <- fixed(4.2881e3); label("Initial number of mature mDC at IS; #cells (unitless)")                    # Table S1, ref [2]
     k_dt_mdc    <- fixed(0.02310);  label("Death rate of mature mDC (1/day)")                               # Table S1, ref [1]
-    k_rc_mdc    <- fixed(3.4865e-12); label("Recruitment rate of mDC as function of LNP (1/(day*#LNP))")    # Table S1, fitted
-    k_up_mdc    <- fixed(3.0466e-17); label("mDC LNP uptake rate (1/(day*#LNP))")                           # Table S1, fitted
+    k_rc_mdc    <- fixed(3.4865e-12); label("Recruitment rate of mDC as function of LNP; 1/(day*#LNP) (1/(day*particle))")    # Table S1, fitted
+    k_up_mdc    <- fixed(3.0466e-17); label("mDC LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                           # Table S1, fitted
     k_exp_mdc   <- fixed(16.0766);  label("mDC antigen expression rate (1/day)")                            # Table S1, fitted
     k_is2ln_mdc_lnp <- fixed(3.1487);  label("Migration rate IS to LN, mDC with LNP (1/day)")               # Table S1, fitted
     k_is2ln_mdc_ag  <- fixed(0.1754);  label("Migration rate IS to LN, mDC with Ag (1/day)")                # Table S1, fitted
@@ -157,8 +157,8 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # since a zero-value ini() parameter would break the log/exp workflow
     # used for structural rates.
     k_dt_pdc    <- fixed(0.02310);  label("Death rate of mature pDC (1/day)")                               # Table S1, ref [1]
-    k_rc_pdc    <- fixed(7.4591e-14); label("Recruitment rate of pDC as function of LNP (1/(day*#LNP))")    # Table S1, fitted
-    k_up_pdc    <- fixed(7.9513e-18); label("pDC LNP uptake rate (1/(day*#LNP))")                           # Table S1, fitted
+    k_rc_pdc    <- fixed(7.4591e-14); label("Recruitment rate of pDC as function of LNP; 1/(day*#LNP) (1/(day*particle))")    # Table S1, fitted
+    k_up_pdc    <- fixed(7.9513e-18); label("pDC LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                           # Table S1, fitted
     k_exp_pdc   <- fixed(5.0280);   label("pDC antigen expression rate (1/day)")                            # Table S1, fitted
     k_is2ln_pdc_lnp <- fixed(1.4633);  label("Migration rate IS to LN, pDC with LNP (1/day)")               # Table S1, fitted
     k_is2ln_pdc_ag  <- fixed(0.3504);  label("Migration rate IS to LN, pDC with Ag (1/day)")                # Table S1, fitted
@@ -168,16 +168,16 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # DC MHC and antigen-transport constants - Table S1
     # ==========================================================================
-    mhc0     <- fixed(95.1e3);      label("Number of MHC molecules per mature DC (#molecules)")             # Table S1, ref [1]
+    mhc0     <- fixed(95.1e3);      label("Number of MHC molecules per mature DC; #molecules (molecules)")             # Table S1, ref [1]
     k_tr     <- fixed(28.8);        label("Antigen+MHC transport rate cytoplasm to membrane (1/day)")       # Table S1, ref [1]
 
     # ==========================================================================
     # Monocytes (MC) - Table S1
     # ==========================================================================
-    mc0         <- fixed(297.9);    label("Initial number of monocytes at IS (#cells)")                     # Table S1, ref [2]
+    mc0         <- fixed(297.9);    label("Initial number of monocytes at IS; #cells (unitless)")                     # Table S1, ref [2]
     k_dt_mc     <- fixed(0.6931);   label("Death rate of monocytes (1/day)")                                # Table S1, ref [1]
-    k_rc_mc     <- fixed(3.6350e-11); label("Recruitment rate of MC as function of LNP (1/(day*#LNP))")     # Table S1, fitted
-    k_up_mc     <- fixed(2.9225e-17); label("MC LNP uptake rate (1/(day*#LNP))")                            # Table S1, fitted
+    k_rc_mc     <- fixed(3.6350e-11); label("Recruitment rate of MC as function of LNP; 1/(day*#LNP) (1/(day*particle))")     # Table S1, fitted
+    k_up_mc     <- fixed(2.9225e-17); label("MC LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                            # Table S1, fitted
     k_exp_mc    <- fixed(6.8631);   label("MC antigen expression rate (1/day)")                             # Table S1, fitted
     k_is2ln_mc_lnp <- fixed(1.4867);  label("Migration rate IS to LN, MC with LNP (1/day)")                 # Table S1, fitted
     k_is2ln_mc_ag  <- fixed(0.9636);  label("Migration rate IS to LN, MC with Ag (1/day)")                  # Table S1, fitted
@@ -189,8 +189,8 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # NP baseline initial number is zero (Table S1); hard-coded in model().
     k_dt_np     <- fixed(2.3765);   label("Death rate of neutrophils (1/day)")                              # Table S1, ref [1]
-    k_rc_np     <- fixed(8.2702e-11); label("Recruitment rate of NP as function of LNP (1/(day*#LNP))")     # Table S1, fitted
-    k_up_np     <- fixed(1.5771e-17); label("NP LNP uptake rate (1/(day*#LNP))")                            # Table S1, fitted
+    k_rc_np     <- fixed(8.2702e-11); label("Recruitment rate of NP as function of LNP; 1/(day*#LNP) (1/(day*particle))")     # Table S1, fitted
+    k_up_np     <- fixed(1.5771e-17); label("NP LNP uptake rate; 1/(day*#LNP) (1/(day*particle))")                            # Table S1, fitted
     k_exp_np    <- fixed(2.1845);   label("NP antigen expression rate (1/day)")                             # Table S1, fitted
     k_is2ln_np_lnp <- fixed(25.0563); label("Migration rate IS to LN, NP with LNP (1/day)")                 # Table S1, fitted
     k_is2ln_np_ag  <- fixed(0.0277);  label("Migration rate IS to LN, NP with Ag (1/day)")                  # Table S1, fitted
@@ -200,7 +200,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # T cells - Table S1
     # ==========================================================================
-    nt0        <- fixed(1.445e3);   label("Initial number of naive T cells in LN (#cells)")                 # Table S1, ref [1]
+    nt0        <- fixed(1.445e3);   label("Initial number of naive T cells in LN; #cells (unitless)")                 # Table S1, ref [1]
     k_dt_nt    <- fixed(0.0029);    label("Death rate of naive T cells (1/day)")                            # Table S1, ref [1]
     k_dt_at    <- fixed(0.18);      label("Death rate of active T cells (1/day)")                           # Table S1, ref [1]
     k_dt_mt    <- fixed(2.7937e-4); label("Death rate of memory T cells (1/day)")                           # Table S1, ref [1]
@@ -221,8 +221,8 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # competition equation Ag = Ag_f * [1 + 2 * sum(K_a_i * Ab_i / (1 +
     # K_a_i * Ag_f)) + sum(K_a_i * BCR_i / (1 + K_a_i * Ag_f))], which is
     # not natively expressible in rxode2). See vignette Assumptions.
-    nb0        <- fixed(5200);      label("Initial number of naive B cells (single subgroup, #cells)")      # Table S1, ref [1]; per-subgroup value used for the single-subgroup extraction
-    brn        <- fixed(75e3);      label("Number of BCR per B cell (#molecules/cell)")                     # Table S1, ref [1]
+    nb0        <- fixed(5200);      label("Initial number of naive B cells; single subgroup, #cells (unitless)")      # Table S1, ref [1]; per-subgroup value used for the single-subgroup extraction
+    brn        <- fixed(75e3);      label("Number of BCR per B cell; #molecules/cell (molecules/cell)")                     # Table S1, ref [1]
     ka_mean    <- fixed(0.010005);  label("Geometric-mean association rate constant across 17 Chen 2014 B-cell subclones (1/pM)")  # sqrt(3.91e-1 * 2.56e-4) = 0.010005; Table S1 Ka_j range 3.91e-1 to 2.56e-4
     kr_bcr     <- fixed(1);         label("Occupied BCR number at 50% naive-B activation (unitless)")       # Table S1 K_R, ref [1]
     cc_n       <- fixed(10);        label("Carrying capacity for FT to activate a naive B target (unitless)")  # Table S1 CC_N, ref [1]
@@ -241,7 +241,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # ==========================================================================
     # Antibody - Table S1
     # ==========================================================================
-    k_prod_ab <- fixed(8.64e8);    label("Antibody secretion rate per plasma cell (#molecules/(cell*day))") # Table S1, ref [1]
+    k_prod_ab <- fixed(8.64e8);    label("Antibody secretion rate per plasma cell; #molecules/(cell*day) (molecules/(cell*day))") # Table S1, ref [1]
     k_deg_ab  <- fixed(0.030130435); label("Antibody degradation rate (1/day)")                             # Table S1, ref [1]
 
     # Lymph node volume (fixed literature default; needed to convert BCR/Ab
@@ -249,7 +249,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # closure). Not tabulated in Selvaggio 2021 or Chen 2014; a canonical
     # lymph-node reference volume of 0.5 mL is used here to complete the
     # closure. See vignette Assumptions.
-    v_ln    <- fixed(5e-4);        label("Lymph node volume (L; literature default)")                 # Assumption
+    v_ln    <- fixed(5e-4);        label("Lymph node volume; literature default (L)")                 # Assumption
 
     # Nominal residual placeholder. The paper is a deterministic mechanistic
     # QSP and does not report a residual-error model; this small additive SD
@@ -257,7 +257,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # requirement (an estimable parameter is needed to bind the mu-reference
     # parser). Users can suppress residual noise via rxode2::zeroRe() in
     # typical-value simulations. See vignette Assumptions.
-    addSd_Ab <- 0.01;              label("Nominal additive residual SD on Ab (pmole)")                       # placeholder
+    addSd_Ab <- 0.01;              label("Nominal additive residual SD on Ab (pmol)")                       # placeholder
   })
 
   model({

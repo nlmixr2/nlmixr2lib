@@ -86,7 +86,7 @@ Majid_2016_carbamazepine <- function() {
   ini({
     # Majid 2016 Supplemental Table S1 (carbamazepine final model).
     lcl <- log(0.375); label("Dose-independent part of carbamazepine CL/F (L/h)") # Table S1 'Carbamazepine basal clearance (L/h)' 0.375
-    e_dose_cbz_cl <- 0.00347; label("Additive increase in CL/F per mg/day of carbamazepine (L/h per mg/day)") # Table S1 'Carbamazepine dose effect' 0.00347
+    e_dose_cbz_cl <- 0.00347; label("Additive increase in CL/F per mg/day of carbamazepine (L/h/(mg/day))") # Table S1 'Carbamazepine dose effect' 0.00347
     e_conmed_vpa_cl <- 0.125; label("Relative change in CL/F with concomitant valproic acid (unitless)") # Table S1 'Valproic acid effect' 0.125
     e_dose_perampanel_cl <- 0.00357; label("Relative change in CL/F per mg/day of perampanel (1/(mg/day))") # Table S1 'Perampanel dose effect' 0.00357
 

@@ -1,0 +1,462 @@
+---
+title: "Natalizumab alpha-4 integrin saturation and MS disease activity (Chang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Natalizumab alpha-4 integrin saturation and MS disease activity (Chang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+```{r models, include = FALSE}
+mod_cel <- readModelDb("Chang_2021_natalizumab_cel")
+mod_cnt <- readModelDb("Chang_2021_natalizumab_cel_count")
+mod_rel <- readModelDb("Chang_2021_natalizumab_relapse")
+meta <- rxode2::rxode2(mod_cel)$meta
+```
+
+* Citation: `r meta$reference`
+* Article (open access): <https://doi.org/10.1002/jcph.1737>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7891569/>
+* Supporting Information: Supplemental Table S1 (simulated trough alpha-4
+  integrin saturation by dosing interval and body weight), distributed with
+  the open-access article.
+
+Natalizumab, an anti-alpha-4 integrin antibody, is given at 300 mg IV every 4
+weeks for relapsing-remitting multiple sclerosis (MS). Extending the dosing
+interval lowers the risk of progressive multifocal leukoencephalopathy, but
+how far it can be extended without losing efficacy is not settled. Chang 2021
+relates MS disease activity directly to target engagement, the trough
+saturation of alpha-4 integrin on circulating mononuclear cells. The data are
+from RESTORE, in which patients stable on every-4-week dosing for at least a
+year had natalizumab continued, interrupted or replaced for 24 weeks, so that
+saturation fell over a wide range. Three generalized estimating equation
+(GEE) models were fitted, one per endpoint, and nlmixr2lib packages each as
+its own model:
+
+| Model | Endpoint | Link and distribution |
+|---|---|---|
+| `Chang_2021_natalizumab_cel` | at least one Gd+ lesion at a visit (`prob_cel`) | logit, binomial |
+| `Chang_2021_natalizumab_cel_count` | number of Gd+ lesions at a visit (`cel_count`) | log, negative binomial |
+| `Chang_2021_natalizumab_relapse` | relapse within a 4-week period (`prob_relapse`) | logit, binomial |
+
+All three are static: they have no PK layer and no dose events. The user
+supplies the saturation in percent as the `ROTROUGH` column. The paper
+simulated it from the Muralidharan 2017 natalizumab PK/PD model, which is not
+in nlmixr2lib; this article rebuilds the paper's saturation distributions from
+Supplemental Table S1 instead (see below).
+
+# Population
+
+RESTORE (NCT01071083) enrolled 175 adults with relapsing-remitting MS who had
+been relapse-free on natalizumab 300 mg IV every 4 weeks for at least 1 year.
+They were randomised 1:1:2 to continue natalizumab (n = 45), switch to placebo
+(n = 42), or switch to an alternate therapy (intramuscular interferon
+beta-1a, glatiramer acetate or methylprednisolone; n = 88) for 24 weeks, and
+resumed natalizumab at week 28. The models use the visits at weeks 4, 8, 12
+and 16; later visits were dropped because many interrupted patients had
+restarted natalizumab by then (Chang 2021 Methods). In the interrupted
+patients, mean saturation fell from 89.4% at week 4 to 31.3% at week 12 and
+levelled off at about 10-15% from week 16. Chang 2021 does not report age,
+sex or body weight for RESTORE.
+
+The models were validated externally against REFINE (NCT01405820), in which
+the 300 mg IV every-4-week (n = 51) and every-12-week (n = 45) arms are
+compared through week 24 (Chang 2021 Table 1).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Gd+ lesion model, intercept `logit_cel_ro0` | -0.59 (SE 0.28) | Results, Modeling Results, para. 1 |
+| Gd+ lesion model, slope `e_ro_cel` | -0.09 (SE 0.01) per % | same |
+| Gd+ lesion count model, intercept `lcel_ro0` | 1.22 (SE 0.36) | Results, Modeling Results, para. 2 |
+| Gd+ lesion count model, slope `e_ro_cel_count` | -0.13 (SE 0.02) per % | same |
+| Relapse model, intercept `logit_relapse_ro0` | -2.18 (SE 0.31) | Results, Modeling Results, para. 3 |
+| Relapse model, slope `e_ro_relapse` | -0.02 (SE 0.01) per % | same |
+| Model form `g(mu_ij) = beta0 + x_ij * beta1` | logit or log link | Methods, Model Building |
+| Saturation distributions used to check the simulations | mean (95% PI) | Supplemental Table S1 |
+| Simulated outcomes at 48 weeks | bar labels | Figures 4, 5, 6 |
+| REFINE validation | means | Table 1 |
+| Residual placeholders `addSd_prob_cel`, `addSd_prob_relapse` | 0.001, fixed | not from the source (Bernoulli likelihood) |
+
+# Model structure
+
+With `x` the trough alpha-4 integrin saturation in percent:
+
+* `prob_cel = expit(-0.59 - 0.09 * x)`
+* `cel_count` has mean `exp(1.22 - 0.13 * x)`
+* `prob_relapse = expit(-2.18 - 0.02 * x)`
+
+A GEE estimates marginal (population-average) effects, so none of the models
+has a between-subject random effect. The fits used an exchangeable working
+correlation between visits, but the paper does not report it.
+
+# Replicating Figures 1-3: the fitted curves
+
+```{r curves}
+grid <- data.frame(id = 1L, time = seq(0, 100, by = 1), evid = 0L, amt = 0)
+grid$ROTROUGH <- grid$time
+
+solve_static <- function(model, events) {
+  as.data.frame(rxode2::rxSolve(model, events = events, returnType = "data.frame",
+                                covsInterpolation = "locf"))
+}
+
+curves <- data.frame(
+  saturation = grid$ROTROUGH,
+  prob_cel = solve_static(mod_cel, grid)$prob_cel,
+  cel_count = solve_static(mod_cnt, grid)$cel_count,
+  prob_relapse = solve_static(mod_rel, grid)$prob_relapse
+)
+
+curves |>
+  tidyr::pivot_longer(-saturation, names_to = "output", values_to = "value") |>
+  ggplot(aes(saturation, value)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Trough alpha-4 integrin saturation (%)", y = NULL,
+       caption = "Replicates the fitted curves of Figures 1, 2 and 3 of Chang 2021.")
+```
+
+The maintainers read the fitted curves off Figures 1-3 at a few
+saturations. The packaged models reproduce them within the precision of
+reading a curve off a figure:
+
+```{r curves-check}
+at <- function(x, col) curves[[col]][curves$saturation == x]
+fig_reads <- data.frame(
+  figure = c("Figure 1", "Figure 1", "Figure 2", "Figure 2", "Figure 3", "Figure 3"),
+  output = c("prob_cel", "prob_cel", "cel_count", "cel_count", "prob_relapse", "prob_relapse"),
+  saturation = c(3, 20, 3, 10, 3, 100),
+  read_from_figure = c(0.30, 0.08, 2.3, 1.0, 0.097, 0.017)
+)
+fig_reads$model <- mapply(at, fig_reads$saturation, fig_reads$output)
+fig_reads$pct_diff <- round(100 * (fig_reads$model / fig_reads$read_from_figure - 1), 1)
+knitr::kable(fig_reads, digits = 3)
+
+# These compare a deterministic curve with values read off a figure, so the
+# tolerance is the figure-reading precision, not numerical error.
+stopifnot(all(abs(fig_reads$pct_diff) < 15))
+```
+
+# The saturation distributions from Supplemental Table S1
+
+The paper's simulations (Figures 4-6, Table 1) draw each virtual patient's
+trough saturation from the Muralidharan 2017 PK/PD model. Supplemental Table
+S1 reports only the mean and 95% prediction interval of that saturation for
+each dosing interval and weight band. For each cell this article fits a
+logit-normal distribution, `x = 100 * expit(N(m, s^2))`, that matches the
+reported mean and the lower PI bound. The lower bound is matched because
+every outcome here is driven by the low-saturation tail. The distribution is
+represented by 200 equally spaced quantiles, which makes every comparison
+below deterministic.
+
+```{r table-s1}
+s1 <- read.csv(text = "
+regimen,weight,mean,lo,hi
+Q4W,40-59,85.1,65.3,100
+Q4W,60-79,83.3,62.1,100
+Q4W,80-99,81.8,59.4,100
+Q4W,100-120,80.3,53.6,100
+Q5W,40-59,82.5,60.2,100
+Q5W,60-79,78.8,53.0,100
+Q5W,80-99,76.0,47.5,100
+Q5W,100-120,72.0,38.6,99.1
+Q6W,40-59,77.6,49.0,100
+Q6W,60-79,71.2,34.4,100
+Q6W,80-99,65.6,23.6,96.7
+Q6W,100-120,58.1,15.5,94.5
+Q7W,40-59,67.9,29.1,98.0
+Q7W,60-79,59.7,16.4,94.8
+Q7W,80-99,50.5,9.0,88.6
+Q7W,100-120,42.2,7.5,81.5
+Q8W,40-59,55.0,12.9,91.7
+Q8W,60-79,43.9,7.5,85.1
+Q8W,80-99,35.6,5.6,77.6
+Q8W,100-120,29.8,3.9,76.4
+Q10W,40-59,27.2,4.1,66.6
+Q10W,60-79,20.6,3.1,55.4
+Q10W,80-99,16.7,2.4,46.1
+Q10W,100-120,14.5,2.3,40.1
+Q12W,40-59,13.5,2.0,39.4
+Q12W,60-79,11.4,2.0,31.0
+Q12W,80-99,10.2,1.4,27.0
+Q12W,100-120,9.6,1.9,24.8
+")
+s1$regimen <- factor(s1$regimen, levels = c("Q4W", "Q5W", "Q6W", "Q7W", "Q8W", "Q10W", "Q12W"))
+s1$weight <- factor(s1$weight, levels = c("40-59", "60-79", "80-99", "100-120"))
+
+n_nodes <- 200
+z_nodes <- qnorm((seq_len(n_nodes) - 0.5) / n_nodes)
+
+fit_logitnormal <- function(mean_pct, lo_pct) {
+  loss <- function(p) {
+    s <- exp(p[2])
+    (mean(100 * plogis(p[1] + s * z_nodes)) - mean_pct)^2 +
+      (100 * plogis(p[1] - qnorm(0.975) * s) - lo_pct)^2
+  }
+  par <- optim(c(qlogis(mean_pct / 100), 0), loss, control = list(reltol = 1e-12))$par
+  c(m = par[1], s = exp(par[2]))
+}
+
+fits <- t(mapply(fit_logitnormal, s1$mean, s1$lo))
+s1$m <- fits[, 1]
+s1$s <- fits[, 2]
+s1$hi_fit <- 100 * plogis(s1$m + qnorm(0.975) * s1$s)
+s1$mean_fit <- sapply(seq_len(nrow(s1)), function(i) mean(100 * plogis(s1$m[i] + s1$s[i] * z_nodes)))
+
+s1 |>
+  dplyr::select(regimen, weight, mean, mean_fit, lo, hi, hi_fit) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Weight (kg)" = weight, "Mean (Table S1)" = mean,
+    "Mean (fit)" = mean_fit, "2.5th pct (Table S1, matched)" = lo,
+    "97.5th pct (Table S1)" = hi, "97.5th pct (fit)" = hi_fit
+  ) |>
+  knitr::kable(digits = 1)
+
+# The two matched moments are matched; the unmatched upper bound is the check
+# that a logit-normal is a fair shape. Table S1's upper bounds of 100 are
+# rounded saturations that a logit-normal cannot reach exactly.
+stopifnot(
+  max(abs(s1$mean_fit - s1$mean)) < 0.1,
+  all(abs(s1$hi_fit - s1$hi) < 10)
+)
+```
+
+Each cell becomes one subject, and each of its 200 saturation quantiles is
+one record. Because the models are static, `time` here only indexes the
+records.
+
+```{r cohort}
+cohort <- s1 |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id, regimen = regimen, weight = weight,
+    time = seq_len(n_nodes), evid = 0L, amt = 0,
+    ROTROUGH = 100 * plogis(m + s * z_nodes)
+  )
+
+pred <- cohort |>
+  dplyr::mutate(
+    prob_cel = solve_static(mod_cel, cohort)$prob_cel,
+    cel_count = solve_static(mod_cnt, cohort)$cel_count,
+    prob_relapse = solve_static(mod_rel, cohort)$prob_relapse
+  )
+stopifnot(nrow(pred) == nrow(s1) * n_nodes, !anyNA(pred$prob_cel))
+```
+
+# Replicating Figure 4: proportion of patients with Gd+ lesions
+
+Figure 4 is the proportion of patients with a Gd+ lesion at the 48-week scan.
+That is a single-visit prevalence, the mean of `prob_cel` over each cell's
+saturation distribution. The published values are the bar labels of Figure 4.
+
+```{r fig4}
+published <- s1 |>
+  dplyr::select(regimen, weight) |>
+  dplyr::mutate(
+    fig4 = c(0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.4, 0.2, 0.5, 1.0, 1.8,
+             0.7, 1.6, 2.8, 3.8, 2.1, 4.2, 6.9, 9.9, 10.1, 13.2, 15.2, 16.6,
+             17.4, 19.0, 20.1, 20.7),
+    fig5 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.03, 0.06,
+             0.01, 0.06, 0.11, 0.15, 0.08, 0.20, 0.39, 0.65, 0.63, 0.86, 1.00, 1.09,
+             1.18, 1.26, 1.33, 1.38),
+    fig6 = c(7.3, 7.5, 7.7, 8.0, 7.6, 8.2, 8.6, 9.4, 8.4, 9.6, 10.7, 12.2,
+             10.2, 11.9, 13.8, 15.7, 12.8, 15.5, 17.8, 19.5, 20.2, 22.2, 23.6, 24.4,
+             24.8, 25.7, 26.2, 26.5)
+  )
+
+by_cell <- pred |>
+  dplyr::group_by(regimen, weight) |>
+  dplyr::summarise(
+    cel_pct = 100 * mean(prob_cel),
+    count = mean(cel_count),
+    relapse_one_pct = 100 * mean(prob_relapse),
+    relapse_four_indep_pct = 100 * mean(1 - (1 - prob_relapse)^4),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(published, by = c("regimen", "weight"))
+
+by_cell |>
+  dplyr::select(regimen, weight, cel_pct, fig4) |>
+  dplyr::rename("Regimen" = regimen, "Weight (kg)" = weight,
+                "Model (%)" = cel_pct, "Figure 4 (%)" = fig4) |>
+  knitr::kable(digits = 1)
+
+ggplot(by_cell, aes(regimen, cel_pct, fill = weight)) +
+  geom_col(position = position_dodge(0.9)) +
+  geom_point(aes(y = fig4), position = position_dodge(0.9), shape = 4, size = 2) +
+  labs(x = "Dosing regimen", y = "Patients with Gd+ lesions (%)", fill = "Weight (kg)",
+       caption = "Bars: packaged model. Crosses: Figure 4 of Chang 2021.")
+
+# Deterministic quadrature: the residual gap is the logit-normal stand-in for
+# the Muralidharan 2017 saturation distribution, not random noise.
+stopifnot(
+  max(abs(by_cell$cel_pct - by_cell$fig4)) < 2.5,
+  abs(median(by_cell$cel_pct[by_cell$fig4 >= 1] / by_cell$fig4[by_cell$fig4 >= 1] - 1)) < 0.15
+)
+```
+
+A units check shows the gate above has teeth. If the saturation were
+supplied as a fraction (0-1) instead of a percent, every cell would sit
+near `expit(-0.59)` = 36%, far from Figure 4.
+
+```{r fig4-mutation}
+wrong_units <- cohort |> dplyr::mutate(ROTROUGH = ROTROUGH / 100)
+wrong_cel <- 100 * tapply(solve_static(mod_cel, wrong_units)$prob_cel, wrong_units$id, mean)
+stopifnot(max(abs(wrong_cel - published$fig4)) > 10)
+```
+
+# Replicating Figure 5: mean number of Gd+ lesions
+
+```{r fig5}
+by_cell |>
+  dplyr::select(regimen, weight, count, fig5) |>
+  dplyr::rename("Regimen" = regimen, "Weight (kg)" = weight,
+                "Model" = count, "Figure 5" = fig5) |>
+  knitr::kable(digits = 2)
+
+big <- by_cell$fig5 >= 0.5
+ratio5 <- by_cell$count[big] / by_cell$fig5[big]
+stopifnot(
+  max(abs(by_cell$count - by_cell$fig5)) < 0.3,
+  median(ratio5) > 0.7, median(ratio5) < 1.05
+)
+```
+
+The mean count is reproduced less closely than the prevalence: it is 20-40%
+low in the every-8-week cells, 17-35% low in the every-10-week cells and 3-16%
+low in the every-12-week cells.
+The count model's slope (-0.13 per percentage point) weights the
+lowest-saturation patients exponentially, so the mean count depends on the
+far lower tail of the saturation distribution. Table S1 does not describe that
+tail; the logit-normal reconstruction only matches its 2.5th percentile.
+
+# Replicating Figure 6: cumulative probability of relapse
+
+Figure 6 gives the cumulative probability of relapse by 48 weeks. Combining
+periods needs the within-subject correlation of the fit, which the paper does
+not report. Two bounds can be computed without it:
+
+* one period: the mean of `prob_relapse` (lower bound);
+* four independent periods, `1 - (1 - p)^4` (upper bound when periods are
+  positively correlated, as the exchangeable GEE correlation implies).
+
+The paper's every-4-week values (7.3-8.0%) match four independent periods
+(7.9-8.8%) closely. With 12 four-week periods the result would be about 22%,
+so the paper's 48-week simulation evidently evaluated four assessments. The
+published values fall inside the two bounds in every cell:
+
+```{r fig6}
+by_cell |>
+  dplyr::select(regimen, weight, relapse_one_pct, fig6, relapse_four_indep_pct) |>
+  dplyr::rename("Regimen" = regimen, "Weight (kg)" = weight,
+                "One period (%)" = relapse_one_pct, "Figure 6 (%)" = fig6,
+                "Four independent periods (%)" = relapse_four_indep_pct) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  all(by_cell$fig6 > by_cell$relapse_one_pct),
+  all(by_cell$fig6 < by_cell$relapse_four_indep_pct),
+  max(by_cell$relapse_four_indep_pct / by_cell$fig6) < 1.25
+)
+```
+
+# Replicating Table 1: REFINE validation at 24 weeks
+
+The paper's REFINE simulation weights the four weight bands by the REFINE
+arms' body-weight distribution (Table 1). This check reuses the Table S1
+saturation distributions, which are 52-week steady-state values; the paper
+simulated saturation over the first 24 weeks after the switch. The relapse
+bounds use two 12-week assessments (weeks 12 and 24).
+
+```{r table1}
+refine_w <- data.frame(
+  regimen = factor(rep(c("Q4W", "Q12W"), each = 4), levels = levels(s1$regimen)),
+  weight = factor(rep(levels(s1$weight), 2), levels = levels(s1$weight)),
+  w = c(15, 25, 10, 1, 11, 24, 9, 1)
+)
+refine <- pred |>
+  dplyr::inner_join(refine_w, by = c("regimen", "weight")) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    cel_pct = 100 * weighted.mean(prob_cel, w),
+    count = weighted.mean(cel_count, w),
+    relapse_one_pct = 100 * weighted.mean(prob_relapse, w),
+    relapse_two_indep_pct = 100 * weighted.mean(1 - (1 - prob_relapse)^2, w),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    table1_cel = c(0.1, 18.9), table1_count = c(0, 1.3), table1_relapse = c(3.7, 12.7)
+  )
+
+refine |>
+  dplyr::rename(
+    "Regimen" = regimen, "Gd+ lesions, model (%)" = cel_pct,
+    "Gd+ lesions, Table 1 (%)" = table1_cel, "Lesion count, model" = count,
+    "Lesion count, Table 1" = table1_count, "Relapse, one period (%)" = relapse_one_pct,
+    "Relapse, Table 1 (%)" = table1_relapse,
+    "Relapse, two independent periods (%)" = relapse_two_indep_pct
+  ) |>
+  knitr::kable(digits = 2)
+
+q12 <- refine[refine$regimen == "Q12W", ]
+stopifnot(
+  abs(q12$cel_pct - q12$table1_cel) < 2,
+  all(refine$table1_relapse > refine$relapse_one_pct),
+  all(refine$table1_relapse < refine$relapse_two_indep_pct)
+)
+```
+
+# Why there is no PKNCA section
+
+None of the three models has a concentration-time profile: natalizumab enters
+only through the user-supplied trough saturation, and the outputs are
+per-visit probabilities and counts. There is nothing for a non-compartmental
+analysis to measure. The checks above replace it. Each one compares the
+packaged models with a published figure or table through a deterministic
+quadrature over the saturation distribution.
+
+# Assumptions and deviations
+
+* **Driver supplied as data.** The models do not contain the Muralidharan 2017
+  natalizumab PK/PD model that generated the paper's saturations; the user
+  supplies `ROTROUGH` in percent. A downstream user needs an upstream
+  saturation prediction (or measured saturation) to use them for dosing
+  questions.
+* **Saturation distributions reconstructed.** The comparisons with Figures
+  4-6 and Table 1 use logit-normal distributions fitted to the Table S1 mean
+  and 2.5th percentile, not the paper's own PK/PD simulation. Table S1
+  reports saturation at 52 weeks; Figures 4-6 are at 48 weeks.
+* **Negative-binomial dispersion not reported.** `cel_count` is declared
+  Poisson with the published mean. The mean is exact. The variance is too
+  small by the unreported overdispersion, so a simulated lesion count is less
+  dispersed than the source model's.
+* **Within-subject correlation not reported.** All three are marginal GEE
+  models. The exchangeable working correlation was not reported, so a
+  cumulative probability over several visits can only be bounded, not
+  reproduced (Figure 6).
+* **Rounded slopes.** The paper prints each slope to one or two significant
+  figures (-0.09, -0.13, -0.02). The relapse slope's printed SE (0.01) gives a
+  z-value of 2, which cannot give the printed P < .0001, so the printed values
+  are rounded. They are used as printed, and they reproduce the fitted curves
+  of Figures 1-3.
+* **Relapse period.** The relapse model was fitted to 4-week periods. The
+  paper's 48-week cumulative values are consistent with four assessments
+  rather than twelve 4-week periods, so the article's bounds use four.
+* **Residual placeholders.** `addSd_prob_cel` and `addSd_prob_relapse`
+  (0.001, fixed) exist only because rxode2 needs an observation declaration.
+  The source likelihood is Bernoulli. Sample binary outcomes with
+  `rbinom(n, 1, prob_cel)` on the `rxSolve()` output.

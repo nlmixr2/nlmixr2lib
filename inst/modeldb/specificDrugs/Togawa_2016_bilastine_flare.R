@@ -88,11 +88,11 @@ Togawa_2016_bilastine_flare <- function() {
     # model file Togawa_2016_bilastine.R for the PK-only form and for
     # the source trace of each of these values.
     # ---------------------------------------------------------------
-    lka <- fixed(log(1.7)); label("First-order absorption rate constant ka (1/h); from the PK model") # Togawa 2016 Table 5: ka = 1.7 1/h
-    lcl <- fixed(log(14.4)); label("Apparent oral clearance CL/F (L/h); from the PK model") # Togawa 2016 Table 5: CL = 14.4 L/h
-    lvc <- fixed(log(51.2)); label("Apparent central volume Vc/F (L); from the PK model") # Togawa 2016 Table 5: Vc = 51.2 L
-    lq <- fixed(log(1.55)); label("Apparent intercompartmental clearance Q/F (L/h); from the PK model") # Togawa 2016 Table 5: Q = 1.55 L/h
-    lvp <- fixed(log(20.2)); label("Apparent peripheral volume Vp/F (L); from the PK model") # Togawa 2016 Table 5: Vp = 20.2 L
+    lka <- fixed(log(1.7)); label("First-order absorption rate constant ka; from the PK model (1/h)") # Togawa 2016 Table 5: ka = 1.7 1/h
+    lcl <- fixed(log(14.4)); label("Apparent oral clearance CL/F; from the PK model (L/h)") # Togawa 2016 Table 5: CL = 14.4 L/h
+    lvc <- fixed(log(51.2)); label("Apparent central volume Vc/F; from the PK model (L)") # Togawa 2016 Table 5: Vc = 51.2 L
+    lq <- fixed(log(1.55)); label("Apparent intercompartmental clearance Q/F; from the PK model (L/h)") # Togawa 2016 Table 5: Q = 1.55 L/h
+    lvp <- fixed(log(20.2)); label("Apparent peripheral volume Vp/F; from the PK model (L)") # Togawa 2016 Table 5: Vp = 20.2 L
 
     # ---------------------------------------------------------------
     # Pharmacodynamic layer (Togawa 2016 Table 6, 'Flare' block,
@@ -136,8 +136,8 @@ Togawa_2016_bilastine_flare <- function() {
     # and the fit was a naive pooling, so the additive SD is encoded as
     # fixed(0) rather than invented (vignette Errata).
     # ---------------------------------------------------------------
-    propSd <- fixed(0.21); label("Proportional residual error on plasma bilastine (fraction); from the PK model") # Togawa 2016 Table 5: sigma = 21%
-    addSd_flare <- fixed(0); label("Additive residual SD on the flare response (cm^2); ZERO - not reported in the source") # Togawa 2016 Table 6 reports no residual error for the naive-pooled flare fit
+    propSd <- fixed(0.21); label("Proportional residual error on plasma bilastine; from the PK model (fraction)") # Togawa 2016 Table 5: sigma = 21%
+    addSd_flare <- fixed(0); label("Additive residual SD on the flare response; ZERO - not reported in the source (cm^2)") # Togawa 2016 Table 6 reports no residual error for the naive-pooled flare fit
   })
 
   model({

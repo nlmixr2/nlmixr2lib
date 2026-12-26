@@ -113,10 +113,10 @@ Tong_2026_vancomycin_carreno <- function() {
     # carries its own eta, exactly as in the control stream.
     lcl_nonren <- fixed(log(0.18));  label("Non-renal clearance intercept (L/h)")
     # $THETA(5) 0.18 FIX (TVSCLINTER); Table S2 intercept in "CL = 0.18 + 0.036 * CRCL"
-    lcl_renal  <- fixed(log(0.036)); label("Renal clearance slope per mL/min of CRCL (L/h per mL/min)")
+    lcl_renal  <- fixed(log(0.036)); label("Renal clearance slope per mL/min of CRCL (L/h/(mL/min))")
     # $THETA(2) 0.036 FIX (TVSCLSLOPE); Table S2 slope in "CL = 0.18 + 0.036 * CRCL"
 
-    lvc <- fixed(log(25.76)); label("Central volume (L; not scaled by body size)")
+    lvc <- fixed(log(25.76)); label("Central volume; not scaled by body size (L)")
     # $THETA(1) 25.76 FIX (TVV); Table S2 "V = 25.76"
 
     # The intercompartmental exchange is parameterised directly as first-order
@@ -154,9 +154,9 @@ Tong_2026_vancomycin_carreno <- function() {
     # Carreno 2017 estimates: the original model was fit non-parametrically and
     # Tong 2026 Discussion states the parametric translation "required
     # assumptions about residual variability".
-    addSd  <- fixed(0.1); label("Additive residual error (mg/L; assumed by the Tong 2026 implementation)")
+    addSd  <- fixed(0.1); label("Additive residual error; assumed by the Tong 2026 implementation (mg/L)")
     # $ERROR ADD = 0.1; Table S2 "Additive error (mg/L) 0.1"
-    propSd <- fixed(0.1); label("Proportional residual error (fraction; assumed by the Tong 2026 implementation)")
+    propSd <- fixed(0.1); label("Proportional residual error; assumed by the Tong 2026 implementation (fraction)")
     # $ERROR PROP = 0.1; Table S2 "Proportional error (%) 10"
   })
   model({

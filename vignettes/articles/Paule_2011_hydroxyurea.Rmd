@@ -135,11 +135,13 @@ sim_one <- function(sub, seed_offset = 0L) {
             seq(1.5, 365, by = 0.5))                 # trough/peak grid thereafter
   t_pd <- seq(0, 365, by = 7)                        # weekly
   ev <- rxode2::et(amt = 1000, ii = 1, until = 365, cmt = "depot") |>
-    rxode2::et(t_pk, cmt = "Cc")                     |>
-    rxode2::et(t_pd, cmt = "HBF")                    |>
-    rxode2::et(t_pd, cmt = "MCV")
+    rxode2::et(t_pk, cmt = "central")                |>
+    rxode2::et(t_pd, cmt = "effect1")                |>
+    rxode2::et(t_pd, cmt = "effect2")
   ev_df <- as.data.frame(ev)
   ev_df <- ev_df[!is.na(ev_df$cmt) | !is.na(ev_df$amt), ]
+  # Endpoint by tilde order: Cc (central) 1, HBF (effect1) 2, MCV (effect2) 3
+  ev_df$dvid <- match(ev_df$cmt, c("central", "effect1", "effect2"))
   ev_df$id <- sub$id
   ev_df$WT <- sub$WT
   set.seed(2011L + sub$id + seed_offset)
@@ -168,11 +170,13 @@ typ_one <- function(sub) {
             seq(1.5, 365, by = 0.5))
   t_pd <- seq(0, 365, by = 1)
   ev <- rxode2::et(amt = 1000, ii = 1, until = 365, cmt = "depot") |>
-    rxode2::et(t_pk, cmt = "Cc")                     |>
-    rxode2::et(t_pd, cmt = "HBF")                    |>
-    rxode2::et(t_pd, cmt = "MCV")
+    rxode2::et(t_pk, cmt = "central")                |>
+    rxode2::et(t_pd, cmt = "effect1")                |>
+    rxode2::et(t_pd, cmt = "effect2")
   ev_df <- as.data.frame(ev)
   ev_df <- ev_df[!is.na(ev_df$cmt) | !is.na(ev_df$amt), ]
+  # Endpoint by tilde order: Cc (central) 1, HBF (effect1) 2, MCV (effect2) 3
+  ev_df$dvid <- match(ev_df$cmt, c("central", "effect1", "effect2"))
   ev_df$id <- sub$id
   ev_df$WT <- sub$WT
   out <- rxode2::rxSolve(mod_typ, ev_df, returnType = "data.frame")
@@ -292,9 +296,10 @@ CL/F = 278.4 L/day, which sets Cavg at 1000 mg/day to ~3.59 mg/L).
 ```{r pknca-singledose}
 sd_template <- tibble(id = 1L, WT = 70)
 sd_ev <- rxode2::et(amt = 1000, cmt = "depot") |>
-  rxode2::et(seq(0, 5, by = 1 / 96), cmt = "Cc")
+  rxode2::et(seq(0, 5, by = 1 / 96), cmt = "central")
 sd_ev <- as.data.frame(sd_ev)
 sd_ev <- sd_ev[!is.na(sd_ev$cmt) | !is.na(sd_ev$amt), ]
+sd_ev$dvid <- ifelse(sd_ev$evid == 0L, 1L, NA_integer_)
 sd_ev$id <- 1L
 sd_ev$WT <- 70
 sd_sim <- rxode2::rxSolve(mod_typ, sd_ev, returnType = "data.frame")

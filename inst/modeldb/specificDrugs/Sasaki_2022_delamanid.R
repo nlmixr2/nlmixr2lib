@@ -41,10 +41,10 @@ Sasaki_2022_delamanid <- function() {
     ),
     DOSE_DELAMANID_MG = list(
       description = "Amount of delamanid, in mg, given on this dose record",
-      units = "mg (per dose)",
+      units = "mg",
       type = "continuous",
       reference_category = "doses above 50 mg (F1 multiplier 1)",
-      notes = "Per dose record. Doses of 50 mg or less have their bioavailability multiplied by (1 + 0.580); the coefficient was fixed from the adult population PK model over a 50-400 mg dose range (Sasaki 2022 Table 2 row 'Dose on F1: increase dose = 50 mg and lower' and footnote b). Must be set on the dose records, where f(depot) is evaluated.",
+      notes = "Per dose record. Doses of 50 mg or less have their bioavailability multiplied by (1 + 0.580); the coefficient was fixed from the adult population PK model over a 50-400 mg dose range (Sasaki 2022 Table 2 row 'Dose on F1: increase dose = 50 mg and lower' and footnote b). Must be set on the dose records, where f(depot) is evaluated. Units: per dose.",
       source_name = "Dose"
     ),
     OCC = list(
@@ -139,7 +139,7 @@ Sasaki_2022_delamanid <- function() {
     lmtt <- log(2.73)
     label("Mean absorption time through the depot and three transit compartments, film-coated tablet (h)") # Table 2 'MAT (h)' = 2.73 (RSE 7.41%)
     lfdepot <- fixed(log(1))
-    label("Typical relative bioavailability F1 (reference: > 2 years, film-coated tablet, dose > 50 mg)") # Table 2 footnote c 'F1 = 1.0{...}'
+    label("Typical relative bioavailability F1; reference: > 2 years, film-coated tablet, dose > 50 mg (unitless)") # Table 2 footnote c 'F1 = 1.0{...}'
 
     # Structural parameters of DM-6705, apparent with respect to the
     # delamanid bioavailability and fraction metabolised; the model was
@@ -153,7 +153,7 @@ Sasaki_2022_delamanid <- function() {
     lvp_dm6705 <- log(13150)
     label("Apparent peripheral volume of DM-6705 VpM/F (L)") # Table 2 'VpM/F (L)' = 13,150 (RSE 4.27%)
     lfm <- fixed(log(1))
-    label("Typical fraction of delamanid clearance forming DM-6705 (reference >= 6 years)") # Results: 'FM was fixed to 1.0 (estimation would render the model structurally unidentifiable)'
+    label("Typical fraction of delamanid clearance forming DM-6705; reference >= 6 years (fraction)") # Results: 'FM was fixed to 1.0 (estimation would render the model structurally unidentifiable)'
 
     # Covariate effects (Sasaki 2022 Table 2 and footnote c).
     e_wt_cl <- fixed(0.75)

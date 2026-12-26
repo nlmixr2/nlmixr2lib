@@ -151,10 +151,10 @@ Bustinduy_2020_praziquantel <- function() {
     # reports only weighted-residual diagnostics (Fig. 4). Carried as fixed(0)
     # for both outputs rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD, plasma (fraction; 0 -- not reported in the source)")
-    addSd <- fixed(0); label("Additive residual SD, plasma (mg/L; 0 -- not reported in the source)")
-    propSd_Cmilk <- fixed(0); label("Proportional residual SD, breast milk (fraction; 0 -- not reported in the source)")
-    addSd_Cmilk <- fixed(0); label("Additive residual SD, breast milk (mg/L; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD, plasma; 0 -- not reported in the source (fraction)")
+    addSd <- fixed(0); label("Additive residual SD, plasma; 0 -- not reported in the source (mg/L)")
+    propSd_Cmilk <- fixed(0); label("Proportional residual SD, breast milk; 0 -- not reported in the source (fraction)")
+    addSd_Cmilk <- fixed(0); label("Additive residual SD, breast milk; 0 -- not reported in the source (mg/L)")
   })
 
   model({

@@ -140,8 +140,8 @@ Zhu_2026_ciprofol <- function() {
 
     # Final PD model estimates (Zhu 2026 Table 3).
     lke0   <- log(1.09);   label("Effect-compartment equilibration rate constant, ke0 (1/min)")           # Zhu 2026 Table 3: Ke0 = 1.09 1/min (RSE 25.20%)
-    lrbase <- log(93.40);  label("Baseline BIS before ciprofol, E0 (BIS units)")                           # Zhu 2026 Table 3: E0 = 93.40 (RSE 0.71%)
-    limax  <- log(45.77);  label("Maximum reduction in BIS attributable to ciprofol, Imax (BIS units)")    # Zhu 2026 Table 3: Imax = 45.77 (RSE 3.83%)
+    lrbase <- log(93.40);  label("Baseline BIS before ciprofol, E0; BIS units (unitless)")                           # Zhu 2026 Table 3: E0 = 93.40 (RSE 0.71%)
+    limax  <- log(45.77);  label("Maximum reduction in BIS attributable to ciprofol, Imax; BIS units (unitless)")    # Zhu 2026 Table 3: Imax = 45.77 (RSE 3.83%)
     lec50  <- log(233.91); label("Effect-site concentration producing half of Imax, IC50 (ng/mL)")         # Zhu 2026 Table 3: IC50 = 233.91 ng/mL (RSE 8.06%)
     lhill  <- log(3.00);   label("Hill coefficient of the sigmoid Imax model, gamma (unitless)")           # Zhu 2026 Table 3: gamma = 3.00 (RSE 12.92%)
 
@@ -173,7 +173,7 @@ Zhu_2026_ciprofol <- function() {
     # Supplementary Table S2). PD: Table 3 prints sigma = 7.70 without naming
     # the error model; a value in BIS units can only be an additive SD.
     propSd    <- 0.26; label("Proportional residual error on ciprofol concentration (fraction)") # Zhu 2026 Table 2: sigma = 0.26 (RSE 4.41%)
-    addSd_BIS <- 7.70; label("Additive residual error on BIS (BIS units)")                       # Zhu 2026 Table 3: sigma = 7.70 (RSE 4.81%)
+    addSd_BIS <- 7.70; label("Additive residual error on BIS; BIS units (unitless)")                       # Zhu 2026 Table 3: sigma = 7.70 (RSE 4.81%)
   })
 
   model({
@@ -222,7 +222,10 @@ Zhu_2026_ciprofol <- function() {
     # Inhibitory sigmoid Imax model, E = E0 - Emax * Ce^gamma /
     # (EC50^gamma + Ce^gamma) (Zhu 2026 Methods; Table 3 reports the same
     # parameters as Imax and IC50).
-    BIS <- rbase - imax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    BIS <- rbase - imax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc  ~ prop(propSd)
     BIS ~ add(addSd_BIS)

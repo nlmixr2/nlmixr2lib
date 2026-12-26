@@ -141,7 +141,7 @@ Zhang_2024_clofazimine <- function() {
     # is the additive SD, in the mg/L units of Figure 2. The proportional SD is
     # not reported and is fixed to 0.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction); not reported") # Equation 1 term Cpred x eps1; no value in Table 3
+    label("Proportional residual error; not reported (fraction)") # Equation 1 term Cpred x eps1; no value in Table 3
     addSd <- 0.00268
     label("Additive residual error (mg/L)") # Table 3 final 'sigma' = 0.00268 (RSE 42.0%)
   })

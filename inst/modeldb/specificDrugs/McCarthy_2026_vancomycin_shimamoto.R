@@ -147,7 +147,7 @@ McCarthy_2026_vancomycin_shimamoto <- function() {
     # Table 6 refit thetaCRCL 0.63 (SE 0.07); control stream $THETA(5) 0.630524
     hill_mat <- fixed(1.73); label("Hill coefficient of clearance maturation (unitless)")
     # Table 6 thetaHILL 1.73 (refit blank = fixed to published); control stream $THETA(6) 1.73 FIX
-    tmat50 <- fixed(36.9); label("Postmenstrual age at 50% clearance maturation (weeks)")
+    tmat50 <- fixed(36.9); label("Postmenstrual age at 50% clearance maturation (week)")
     # Table 6 thetaT50 36.90 (refit blank = fixed to published); control stream $THETA(7) 36.9 FIX
 
     # IIV: $OMEGA variances; Table 6 prints their square roots (omega). No IIV

@@ -160,11 +160,11 @@ build_events <- function(pop, mgkg, dose_times, regimen_label) {
                   treatment = regimen_label)
   d_obs_cc <- pop |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc", dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_,
                   treatment = regimen_label)
   d_obs_cv <- pop |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cv", dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_,
                   treatment = regimen_label)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::rename(id = ID) |>
@@ -184,7 +184,8 @@ sim <- rxode2::rxSolve(mod, events = events,
                        keep = c("treatment"),
                        returnType = "data.frame")
 
-# Endpoint compartments: Cc -> CMT 4, Cv -> CMT 5 (after 3 ODE states)
+# Output CMT is the endpoint slot: Cc (dvid 1) -> 4, Cv (dvid 2) -> 5,
+# after the 3 ODE states
 sim_cc <- sim |> dplyr::filter(CMT == 4)
 sim_cv <- sim |> dplyr::filter(CMT == 5)
 ```
@@ -270,10 +271,10 @@ build_typ_events <- function(typ_grid, mgkg, dose_times) {
     dplyr::mutate(evid = 1L, cmt = "central", dur = inf_dur)
   d_obs_cc <- typ_grid |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc", dur = NA_real_)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_)
   d_obs_cv <- typ_grid |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cv", dur = NA_real_)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     as.data.frame()
@@ -350,7 +351,7 @@ knitr::kable(last_obs_predose,
 
 For completeness, the same single-dose NCA recipe used for the
 descriptive PK model can be applied to the QSS-model bevacizumab
-output. The two output streams are unified using `cmt` markers in the
+output. The two output streams are unified using `dvid` markers in the
 event table; the dose-mass conservation differs slightly from the
 descriptive PK model because total drug here includes the bound
 complex.

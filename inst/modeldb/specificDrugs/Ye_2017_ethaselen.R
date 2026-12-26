@@ -104,7 +104,7 @@ Ye_2017_ethaselen <- function() {
     # the value is reproduced exactly as published. See vignette
     # Errata for the unit reconciliation.
     lgamma  <- log(0.021)
-    label("Linear correction factor on Kin from natural tumor growth rate gamma1 (d/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
+    label("Linear correction factor on Kin from natural tumor growth rate gamma1 (day/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
 
     # ---- Sigmoidal Emax effect of dose on Kout (TrxR degradation) --------
     # Table 1: Smax = 5.95 (RSE 31.9%), SC50 = 136 mg/kg (RSE 25.2%),
@@ -146,7 +146,7 @@ Ye_2017_ethaselen <- function() {
     lemax  <- log(130)
     label("Maximal tumor eradication rate Emax (mm^3/day)")               # Ye 2017 Table 1, Emax = 130 (RSE 4.8%)
     lec50  <- log(0.0676)
-    label("TrxR-inhibition ratio P at half-maximal tumor eradication EC50 (ratio)")  # Ye 2017 Table 1, EC50 = 0.0676 (RSE 23.1%)
+    label("TrxR-inhibition ratio P at half-maximal tumor eradication EC50 (unitless)")  # Ye 2017 Table 1, EC50 = 0.0676 (RSE 23.1%)
 
     # ---- Inter-individual variability ------------------------------------
     # Table 1 reports IIV as CV%. Variances on the log scale are

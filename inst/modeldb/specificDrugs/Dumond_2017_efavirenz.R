@@ -15,7 +15,7 @@ Dumond_2017_efavirenz <- function() {
   covariateData <- list(
     OCC = list(
       description = "Sampling-occasion index used for the between-occasion random effect on unbound clearance",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -25,7 +25,8 @@ Dumond_2017_efavirenz <- function() {
         "Sparse-sampling participants contributed one to three occasions in",
         "the study; the final control stream allocates two IOV etas. For a",
         "single-occasion simulation set OCC = 1 throughout.",
-        sep = " "
+        sep = " ",
+        "Units: index."
       ),
       source_name = "OCC"
     )

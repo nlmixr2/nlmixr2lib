@@ -53,7 +53,7 @@ Back_2019_phenobarbital <- function() {
     lka <- fixed(log(50)); label("First-order absorption rate constant (1/h)") # Back 2019 Table 3 PHB: ka = 50 hr-1, footnote '*: Fixed parameter'
     lfdepot <- log(0.724); label("Oral bioavailability (fraction)") # Back 2019 Table 3 PHB: Bioavailability = 0.724 (RSE 7.2%)
 
-    ltmat50 <- log(48.2); label("Postmenstrual age at half-maximal CL maturation (weeks)") # Back 2019 Table 3 PHB: TM50 = 48.2 week (RSE 2.1%)
+    ltmat50 <- log(48.2); label("Postmenstrual age at half-maximal CL maturation (week)") # Back 2019 Table 3 PHB: TM50 = 48.2 week (RSE 2.1%)
     lhill_mat <- log(5.99); label("Hill coefficient of the CL maturation function (unitless)") # Back 2019 Table 3 PHB: Hill coefficient = 5.99 (RSE 1.2%)
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75

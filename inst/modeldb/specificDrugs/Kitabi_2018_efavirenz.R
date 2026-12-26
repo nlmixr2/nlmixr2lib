@@ -30,10 +30,10 @@ Kitabi_2018_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, CYP2B6*6) T-alleles per subject (0/1/2). 0 = CYP2B6*1/*1, 1 = CYP2B6*1/*6, 2 = CYP2B6*6/*6.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "count",
       reference_category = "0 (CYP2B6*1/*1)",
-      notes = "Kitabi 2018 genotypes 'CYP2B6 c.516 G > T(*6)' (Table 1) and codes it CP2B = 1/2/3 for *1/*1, *1/*6, *6/*6 in the control stream; decomposed in model() into the B1/B2/B3 indicators of Methods equation (3). Genotype was missing for 19 of 56 subjects; the authors imputed it with a NONMEM $MIX mixture model (P(*1/*1) = THETA(16) = 0.784, P(*1/*6) = (1 - P(*1/*1)) * THETA(17) with THETA(17) fixed to 0, P(*6/*6) = 0.216; Table 2 rows 'pi *1/*1' 0.784 and 'delta *1/*6' 0 fixed). That imputation is not encoded here: supply a genotype for every subject, or draw a missing one from those probabilities. Cohort (Table 1): *1/*1 18, *1/*6 13, *6/*6 6, missing 19.",
+      notes = "Kitabi 2018 genotypes 'CYP2B6 c.516 G > T(*6)' (Table 1) and codes it CP2B = 1/2/3 for *1/*1, *1/*6, *6/*6 in the control stream; decomposed in model() into the B1/B2/B3 indicators of Methods equation (3). Genotype was missing for 19 of 56 subjects; the authors imputed it with a NONMEM $MIX mixture model (P(*1/*1) = THETA(16) = 0.784, P(*1/*6) = (1 - P(*1/*1)) * THETA(17) with THETA(17) fixed to 0, P(*6/*6) = 0.216; Table 2 rows 'pi *1/*1' 0.784 and 'delta *1/*6' 0 fixed). That imputation is not encoded here: supply a genotype for every subject, or draw a missing one from those probabilities. Cohort (Table 1): *1/*1 18, *1/*6 13, *6/*6 6, missing 19. Units: 0/1/2 alleles per subject.",
       source_name = "CP2B"
     ),
     TB_POS = list(

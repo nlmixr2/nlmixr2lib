@@ -73,15 +73,15 @@ Yadav_2017_imipenem_amikacin_PA001 <- function() {
 
   ini({
     log10cfu0   <- 7.78;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote b: Log CFU0 = 7.78 (SE 1.8%)
-    log10cfumax <- 9.23;  label("Maximum population size (log10 CFU/mL); PLAT half-saturation")        # Table 3: CFUmax = 9.23 (SE 0.7%) [strain-shared]
+    log10cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%) [strain-shared]
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 45.3; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 45.3 (SE 10.9%) [strain-shared]
     mgt_ri <- 481;  label("Mean generation time, IPM-resistant/AGS-intermediate (min)")                # Table 3: k12,RI row = 481 (SE 15.2%) [strain-shared]
     mgt_ir <- 45.3; label("Mean generation time, IPM-intermediate/AGS-resistant (min)")                # Table 3: k12,IR row = 45.3 (SE 10.9%) [strain-shared]
 
-    log10mf_ipm <- -4.99; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -4.99 (SE 4.0%) [strain-shared]
-    log10mf_ags <- -6.66; label("Log10 amikacin mutation frequency (seeds IR subpopulation)")          # Table 3 footnote b: Log MUT,AGS = -6.66 (SE 4.0%)
+    log10mf_ipm <- -4.99; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -4.99 (SE 4.0%) [strain-shared]
+    log10mf_ags <- -6.66; label("Log10 amikacin mutation frequency; seeds IR subpopulation (unitless)")          # Table 3 footnote b: Log MUT,AGS = -6.66 (SE 4.0%)
 
     kmax_ipm    <- 3.21;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.21 (SE 18.5%) [strain-shared]
     kc50_ss_ipm <- 33.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 33.2 (SE 11.1%) [strain-shared]

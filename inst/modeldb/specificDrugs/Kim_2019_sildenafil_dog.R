@@ -170,7 +170,7 @@ Kim_2019_sildenafil_dog <- function() {
     etalvmax_srslow ~ 0.065025 # Table 4 Vmax,in vivo,SRslow BSV 0.255 -> 0.255^2
 
     # ---- Residual error -------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)") # not reported: Table 4 and Methods 2.6.3 give no residual-error model or estimate
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)") # not reported: Table 4 and Methods 2.6.3 give no residual-error model or estimate
   })
 
   model({

@@ -59,15 +59,15 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
     # 2020 Supplementary Table S4. Time-axis is in MONTHS (28-day periods)
     # to match the paper's data aggregation.
     # ----------------------------------------------------------------------
-    bl_cm        <- 10.2;                  label("Typical baseline M/S headache days/month at acute-med use <= 5 d/mo")  # Fiedler-Kelly 2020 Table S4
-    slope_AM     <- 0.460;                 label("Slope on baseline acute-med days >5 d/mo (M/S days / day acute)")       # Fiedler-Kelly 2020 Table S4
-    maxPLC_cm    <- fixed(-6.24);          label("Maximum placebo response in M/S headache days (negative; days/month)")  # Fiedler-Kelly 2020 Table S4 (FIXED)
-    T50_PLC      <- fixed(1.76);           label("Time to half-maximum placebo response (months)")                 # Fiedler-Kelly 2020 Table S4 (FIXED, NE)
+    bl_cm        <- 10.2;                  label("Typical baseline M/S headache days/month at acute-med use <= 5 d/mo (day/month)")  # Fiedler-Kelly 2020 Table S4
+    slope_AM     <- 0.460;                 label("Slope on baseline acute-med days >5 d/mo; M/S days / day acute (unitless)")       # Fiedler-Kelly 2020 Table S4
+    maxPLC_cm    <- fixed(-6.24);          label("Maximum placebo response in M/S headache days; negative (day/month)")  # Fiedler-Kelly 2020 Table S4 (FIXED)
+    T50_PLC      <- fixed(1.76);           label("Time to half-maximum placebo response (month)")                 # Fiedler-Kelly 2020 Table S4 (FIXED, NE)
     lhill_PLC    <- fixed(log(0.486));     label("Log Hill coefficient for placebo time-course (unitless)")               # Fiedler-Kelly 2020 Table S4 (FIXED)
     # Logit transform of typical drug-effect intercept (typical 0.157):
     # logit(0.157) = log(0.157 / (1 - 0.157)) = -1.6816. IIV is logit-normal
     # so that the individual fractional reduction stays in (0, 1).
-    logitDrugInt <- log(0.157 / (1 - 0.157)); label("Logit of drug-effect intercept (logit-transformed fraction, unitless): fractional reduction from baseline at median Cav") # Fiedler-Kelly 2020 Table S4 (typical 0.157)
+    logitDrugInt <- log(0.157 / (1 - 0.157)); label("Logit of drug-effect intercept (logit-transformed fraction, unitless): fractional reduction from baseline at median Cav (unitless)") # Fiedler-Kelly 2020 Table S4 (typical 0.157)
     ldrugExp     <- log(0.328);            label("Log exponent for fremanezumab Cav effect (unitless)")                   # Fiedler-Kelly 2020 Table S4
 
     # ----------------------------------------------------------------------
@@ -91,7 +91,7 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
     # Source reports variance 7.09 with SD column 2.66 (sqrt(7.09) = 2.663).
     # The output-prefixed name follows the multi-output residual-error
     # convention (`addSd_<output>`).
-    addSd_ms_headache_days <- 2.66; label("Additive residual error on monthly M/S headache days")  # Fiedler-Kelly 2020 Table S4 (SD of variance 7.09)
+    addSd_ms_headache_days <- 2.66; label("Additive residual error on monthly M/S headache days (day/month)")  # Fiedler-Kelly 2020 Table S4 (SD of variance 7.09)
   })
 
   model({

@@ -69,7 +69,7 @@ Lee_2026_np011_human_simple <- function() {
 
     # SIM_SA.mod carries the monkey log-scale residual SD; the paper's
     # prediction intervals were built from the error-free prediction.
-    expSd <- fixed(0.457); label("Residual error SD on the log-concentration scale") # SIM_SA.mod THETA(5) = 0.457 (Table 1 Monkeys proportional error)
+    expSd <- fixed(0.457); label("Residual error SD on the log-concentration scale (unitless)") # SIM_SA.mod THETA(5) = 0.457 (Table 1 Monkeys proportional error)
   })
 
   model({

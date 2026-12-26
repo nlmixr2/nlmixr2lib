@@ -224,15 +224,15 @@ Syvanen_2011_verapamil_rat <- function() {
     # significant covariates).
     # ------------------------------------------------------------------
     e_conmed_tariquidar_vp   <- log(1.20)
-    label("Log fractional change in Vp1 with tariquidar (paper theta = 1.20, ratio form)")  # Syvanen 2011 Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119)
+    label("Log fractional change in Vp1 with tariquidar; paper theta = 1.20, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119)
     e_conmed_tariquidar_vbr1 <- log(2.41)
-    label("Log fractional change in Vbr1 with tariquidar (paper theta = 2.41, ratio form)") # Syvanen 2011 Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)
+    label("Log fractional change in Vbr1 with tariquidar; paper theta = 2.41, ratio form (unitless)") # Syvanen 2011 Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)
     e_conmed_tariquidar_qin  <- log(12.0)
-    label("Log fractional change in Qin with tariquidar (paper theta = 12.0, ratio form)")  # Syvanen 2011 Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)
+    label("Log fractional change in Qin with tariquidar; paper theta = 12.0, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)
     e_dis_postse_kainate_vbr1 <- log(1.32)
-    label("Log fractional change in Vbr1 with kainate post-SE state (paper theta = 1.32, ratio form)") # Syvanen 2011 Table 3: kainate covariate on Vbr1 = 1.32 (SE 0.416)
+    label("Log fractional change in Vbr1 with kainate post-SE state; paper theta = 1.32, ratio form (unitless)") # Syvanen 2011 Table 3: kainate covariate on Vbr1 = 1.32 (SE 0.416)
     e_wt_cl <- 1.98
-    label("Allometric body-weight exponent on plasma CL (unitless, paper Equation 4)")       # Syvanen 2011 Table 3: weight covariate on CL = 1.98 (SE 0.362), reference weight 0.3084 kg
+    label("Allometric body-weight exponent on plasma CL; paper Equation 4 (unitless)")       # Syvanen 2011 Table 3: weight covariate on CL = 1.98 (SE 0.362), reference weight 0.3084 kg
 
     # ------------------------------------------------------------------
     # Inter-animal variability (paper "Inter-individual variability"

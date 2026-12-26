@@ -124,7 +124,7 @@ Karakitsios_2024_gevokizumab <- function() {
     # an estimated parameter. It is carried in ini() rather than as a
     # model() local because it is the anchor for the shared volume random
     # effect etalvc below.
-    lvc <- fixed(log(2.6)); label("Plasma volume (L; physiologic constant for a 70 kg person)")   # Supplementary Material, text following equation (S8): Vplasma = 2.6 L (Cao et al. 2013)
+    lvc <- fixed(log(2.6)); label("Plasma volume; physiologic constant for a 70 kg person (L)")   # Supplementary Material, text following equation (S8): Vplasma = 2.6 L (Cao et al. 2013)
 
     # IIV. Both terms are the SD of a lognormal distribution (Section 2.2),
     # so omega = SD on the log scale and the variance entered here is that

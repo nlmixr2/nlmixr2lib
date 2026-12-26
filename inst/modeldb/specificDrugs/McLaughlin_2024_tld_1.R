@@ -264,8 +264,8 @@ McLaughlin_2024_tld_1 <- function() {
     # (paper text following Table 2). BSA effect on V1 (entrapped)
     # was tested but not retained.
     # ---------------------------------------------------------------
-    e_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2 (free doxorubicin central volume; reference BSA 1.75 m^2)")      # Table 2 row V2_BSA, RSE 19%
-    e_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3 (free doxorubicin peripheral volume; reference BSA 1.75 m^2)")   # Table 2 row V3_BSA, RSE 18%
+    e_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2; free doxorubicin central volume; reference BSA 1.75 m^2 (unitless)")      # Table 2 row V2_BSA, RSE 19%
+    e_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3; free doxorubicin peripheral volume; reference BSA 1.75 m^2 (unitless)")   # Table 2 row V3_BSA, RSE 18%
 
     # ---------------------------------------------------------------
     # Inter-individual variability. CV% from Mc Laughlin 2024 Table 2

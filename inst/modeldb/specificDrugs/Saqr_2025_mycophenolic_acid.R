@@ -198,29 +198,29 @@ Saqr_2025_mycophenolic_acid <- function() {
 
   ini({
     # MPA (reference 70 kg)
-    lcl <- log(35.19); label("MPA metabolic clearance CL_MPA (L/h/70 kg)") # Table 3 'CL MPA' = 35.19
-    lvc <- log(26.88); label("MPA central volume Vc_MPA (L/70 kg)") # Table 3 'Vc MPA' = 26.88
+    lcl <- log(35.19); label("MPA metabolic clearance CL_MPA; for a 70 kg reference (L/h)") # Table 3 'CL MPA' = 35.19
+    lvc <- log(26.88); label("MPA central volume Vc_MPA; for a 70 kg reference (L)") # Table 3 'Vc MPA' = 26.88
 
     # MPAG
-    lcl_mpag <- log(3.69); label("MPAG systemic clearance CL_MPAG (L/h/70 kg)") # Table 3 'CL MPAG' = 3.69
-    lvc_mpag <- log(18.83); label("MPAG central volume Vc_MPAG (L/70 kg)") # Table 3 'Vc MPAG' = 18.83
+    lcl_mpag <- log(3.69); label("MPAG systemic clearance CL_MPAG; for a 70 kg reference (L/h)") # Table 3 'CL MPAG' = 3.69
+    lvc_mpag <- log(18.83); label("MPAG central volume Vc_MPAG; for a 70 kg reference (L)") # Table 3 'Vc MPAG' = 18.83
 
     # AcMPAG
-    lcl_acmpag <- log(73.78); label("AcMPAG systemic clearance CL_AcMPAG (L/h/70 kg)") # Table 3 'CL AcMPAG' = 73.78
-    lvc_acmpag <- log(19.2); label("AcMPAG central volume Vc_AcMPAG (L/70 kg)") # Table 3 'Vc AcMPAG' = 19.2
-    lq_acmpag <- log(37.11); label("AcMPAG inter-compartmental clearance Q (L/h/70 kg)") # Table 3 'Q AcMPAG' = 37.11
-    lvp_acmpag <- log(77.26); label("AcMPAG peripheral volume Vp_AcMPAG (L/70 kg)") # Table 3 'Vp AcMPAG' = 77.26
+    lcl_acmpag <- log(73.78); label("AcMPAG systemic clearance CL_AcMPAG; for a 70 kg reference (L/h)") # Table 3 'CL AcMPAG' = 73.78
+    lvc_acmpag <- log(19.2); label("AcMPAG central volume Vc_AcMPAG; for a 70 kg reference (L)") # Table 3 'Vc AcMPAG' = 19.2
+    lq_acmpag <- log(37.11); label("AcMPAG inter-compartmental clearance Q; for a 70 kg reference (L/h)") # Table 3 'Q AcMPAG' = 37.11
+    lvp_acmpag <- log(77.26); label("AcMPAG peripheral volume Vp_AcMPAG; for a 70 kg reference (L)") # Table 3 'Vp AcMPAG' = 77.26
 
     # Fractions of MPA metabolic clearance forming each glucuronide
-    fm_mpag <- fixed(0.87); label("Fraction of MPA metabolised to MPAG (molar)") # Suppl. File 3 Structural Model 'fraction of metabolism of 0.87'; Figure 1a
-    fm_acmpag <- fixed(0.13); label("Fraction of MPA metabolised to AcMPAG (molar)") # Suppl. File 3 Structural Model '0.13'; Figure 1a
+    fm_mpag <- fixed(0.87); label("Fraction of MPA metabolised to MPAG; molar (fraction)") # Suppl. File 3 Structural Model 'fraction of metabolism of 0.87'; Figure 1a
+    fm_acmpag <- fixed(0.13); label("Fraction of MPA metabolised to AcMPAG; molar (fraction)") # Suppl. File 3 Structural Model '0.13'; Figure 1a
 
     # Enterohepatic circulation
-    logitfrehc <- qlogis(0.39); label("Fraction of MPAG recirculated to MPA, FrEHC, at median community abundances (logit scale)") # Table 3 'FrEHC' = 0.39; main text Eq.1-2
+    logitfrehc <- qlogis(0.39); label("Fraction of MPAG recirculated to MPA, FrEHC, at median community abundances; logit scale (unitless)") # Table 3 'FrEHC' = 0.39; main text Eq.1-2
     lmtime1 <- log(4.35); label("Gallbladder emptying start time after each dose, MTIME(1) (h)") # Table 3 'Gallbladder emptying time (h)' = 4.35
     dge <- fixed(0.5); label("Duration of gallbladder emptying (h)") # Suppl. File 3: MTIME(2) is 30 minutes after MTIME(1); Figure 1a
-    lkehc <- fixed(log(3.71)); label("Gallbladder-to-gut emptying rate constant KGG (1/h, 70 kg)") # Table 3 'K45 (h-1) [fixed]' = 3.71; Figure 1 legend 'KGG ... fixed at 3.71 h-1'
-    lkicv <- log(0.18); label("Gut MPAG-to-MPA central reactivation rate constant K51 (1/h, 70 kg)") # Table 3 'K51 (h-1)' = 0.18
+    lkehc <- fixed(log(3.71)); label("Gallbladder-to-gut emptying rate constant KGG; 70 kg (1/h)") # Table 3 'K45 (h-1) [fixed]' = 3.71; Figure 1 legend 'KGG ... fixed at 3.71 h-1'
+    lkicv <- log(0.18); label("Gut MPAG-to-MPA central reactivation rate constant K51; 70 kg (1/h)") # Table 3 'K51 (h-1)' = 0.18
 
     # Microbiome community effects on logit(FrEHC)
     e_stool_community_bacteroides_uniformis_pct_frehc <- 0.19; label("Community 1 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 1' = 0.19

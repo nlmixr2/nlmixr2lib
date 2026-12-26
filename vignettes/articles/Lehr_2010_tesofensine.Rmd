@@ -139,7 +139,8 @@ build_events <- function(dose_mg, id) {
     ii   = NA_real_,
     addl = NA_integer_,
     evid = 0L,
-    cmt  = "Cc"
+    cmt  = "central",
+    dvid = 1L
   )
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::mutate(dose_mg = dose_mg)

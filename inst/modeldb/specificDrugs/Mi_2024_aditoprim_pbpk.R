@@ -188,10 +188,10 @@ Mi_2024_aditoprim_pbpk <- function() {
     # clearances and are multiplied by WT in model().
     # ---------------------------------------------------------------
     lcl_renal <- log(0.1)
-    label("Renal clearance KurineC (L/h/kg), applied to kidney venous concentration")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg); Suppl 3.1 has the pre-optimisation `KurineC =0.11`
+    label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg); Suppl 3.1 has the pre-optimisation `KurineC =0.11`
 
     lcl_nonren <- log(0.01)
-    label("Hepatic metabolic clearance KML (L/h/kg), applied to liver venous concentration") # Mi 2024 Table 2 (KML = 0.01 L/h/kg); Suppl 3.1 `KML=0.01`
+    label("Hepatic metabolic clearance KML; applied to liver venous concentration (L/h/kg)") # Mi 2024 Table 2 (KML = 0.01 L/h/kg); Suppl 3.1 `KML=0.01`
 
     # ---------------------------------------------------------------
     # Cardiac output. Fixed swine physiology (Upton 2008), but kept in

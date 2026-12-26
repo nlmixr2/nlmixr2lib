@@ -71,7 +71,7 @@ Kamath_2012_antiOxLDL_cyno_total <- function() {
 
     # Each animal was fitted separately in WinNonlin; the weighting scheme
     # and residual error are not reported.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported in Kamath 2012
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in Kamath 2012
   })
   model({
     cl <- exp(lcl)

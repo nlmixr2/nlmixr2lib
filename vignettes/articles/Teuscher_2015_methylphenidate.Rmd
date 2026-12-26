@@ -157,7 +157,7 @@ make_obs_rows <- function(design) {
     dplyr::left_join(design |>
                        dplyr::select(id, treatment, WT),
                      by = "id") |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
 }
 
 events_typical <- dplyr::bind_rows(

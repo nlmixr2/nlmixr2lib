@@ -56,7 +56,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     # exp(1.40)), which fixes the scale unambiguously. Because the reported
     # value is already a log, the canonical `l<name> <- log(<value>)` form
     # collapses to a bare assignment here.
-    b1 <- 1.40; label("Log baseline expected thrombocytopenia count per period at zero ADAMTS13 activity (log counts)")  # Table S5, Thrombocytopenia counts: B1 = 1.40 (RSE 35.1%), untransformed 4.05
+    b1 <- 1.40; label("Log baseline expected thrombocytopenia count per period at zero ADAMTS13 activity (count)")  # Table S5, Thrombocytopenia counts: B1 = 1.40 (RSE 35.1%), untransformed 4.05
 
     # ---- Sigmoid Emax drug effect ----
     emax_count <- 0.918;  label("Maximum fractional reduction in the expected thrombocytopenia count (fraction)")  # Table S5: Emax = 0.918 (RSE 4.25%). Quoted in Results as "Emax: 91.8% reduction in thrombocytopenia event counts"

@@ -115,7 +115,7 @@ Mehta_2025_burosumab_fracture <- function() {
     e_trt_time_base <- -0.0058
     label("Additional log-scale time effect in patients randomised to burosumab (1/week)") # Table 4: tv-beta 'Treatment effect over each unit of time (week)' = -0.0058 (RSE 16.57%)
     e_cavphos_base <- -0.26
-    label("Log-scale effect of cycle-average serum phosphorus on the mean count (per mg/dL)") # Table 4: tvdPhos 'Serum phosphate Cavg effect (mg/dL)' = -0.26 (RSE 40.21%)
+    label("Log-scale effect of cycle-average serum phosphorus on the mean count (1/(mg/dL))") # Table 4: tvdPhos 'Serum phosphate Cavg effect (mg/dL)' = -0.26 (RSE 40.21%)
 
     # ---- IIV ----
     etalbase ~ log(1 + 0.4515^2) # Table 4: IIV-base = 45.15%

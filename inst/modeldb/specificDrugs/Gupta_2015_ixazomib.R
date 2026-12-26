@@ -130,7 +130,7 @@ Gupta_2015_ixazomib <- function() {
     lq       <- log(9.7)   ; label("Inter-compartmental clearance Q3 (L/h)")                # Gupta 2015 Table 3: Q3 = 9.7 (RSE 15.3%)
     lvp      <- log(412.0) ; label("Volume of first peripheral compartment V3 (L)")         # Gupta 2015 Table 3: V3 = 412.0 (RSE 7.0%)
     lq2      <- log(22.3)  ; label("Inter-compartmental clearance Q4 (L/h)")                # Gupta 2015 Table 3: Q4 = 22.3 (RSE 5.7%)
-    lvp2     <- log(83.4)  ; label("Reference volume of second peripheral compartment V4 (L) at BSA = 1.90 m^2") # Gupta 2015 Table 3: V4 = 83.4 (RSE 17.7%)
+    lvp2     <- log(83.4)  ; label("Reference volume of second peripheral compartment V4 at BSA = 1.90 m^2 (L)") # Gupta 2015 Table 3: V4 = 83.4 (RSE 17.7%)
     lfdepot  <- log(0.6)   ; label("Absolute oral bioavailability F (fraction)")            # Gupta 2015 Table 3: F = 0.6 (RSE 6.0%)
 
     # ------------------------------------------------------------------
@@ -167,7 +167,7 @@ Gupta_2015_ixazomib <- function() {
     # proportional in linear space; see the Assumptions section of the
     # validation vignette for the variance-vs-SD reading).
     # ------------------------------------------------------------------
-    propSd     <- sqrt(0.3); label("Proportional residual error SD (additive on log-concentration; ~CV in linear space)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
+    propSd     <- sqrt(0.3); label("Proportional residual error SD; additive on log-concentration; ~CV in linear space (fraction)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
   })
 
   model({

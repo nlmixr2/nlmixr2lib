@@ -63,7 +63,7 @@ Jeong_2021_methotrexate_nanoemulsion_rat <- function() {
 
     # Residual error -- log-additive (Jeong 2021 Table 7 model 02-04); Phoenix
     # reports sigma as the standard deviation on the log scale.
-    expSd <- 0.552; label("Log-additive residual error SD (log scale)") # Table 9 sigma = 0.552
+    expSd <- 0.552; label("Log-additive residual error SD; log scale (unitless)") # Table 9 sigma = 0.552
   })
 
   model({

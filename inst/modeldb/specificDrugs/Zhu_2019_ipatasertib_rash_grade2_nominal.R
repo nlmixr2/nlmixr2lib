@@ -86,14 +86,14 @@ Zhu_2019_ipatasertib_rash_grade2_nominal <- function() {
     # Methods, E-R analysis). The exposure unit, ng*h/mL, is the x-axis
     # label of Supporting Figure S3.
     # ==================================================================
-    logit_ref <- -5.73; label("Logit of the probability of grade >= 2 rash at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless logit)") # Zhu 2019 Table S2, 'Rash grade >= 2, AUC ss as exposure metrics', alpha = -5.73 (SE 0.932)
-    e_auc_logit <- 0.00107; label("Change in the log-odds of grade >= 2 rash per 1 ng*h/mL increase in AUC_IPAT_SS (unitless logit)") # Zhu 2019 Table S2, 'Rash grade >= 2, AUC ss as exposure metrics', beta = 0.00107 (SE 0.000251, P < 0.001)
+    logit_ref <- -5.73; label("Logit of the probability of grade >= 2 rash at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless)") # Zhu 2019 Table S2, 'Rash grade >= 2, AUC ss as exposure metrics', alpha = -5.73 (SE 0.932)
+    e_auc_logit <- 0.00107; label("Change in the log-odds of grade >= 2 rash per 1 ng*h/mL increase in AUC_IPAT_SS (unitless)") # Zhu 2019 Table S2, 'Rash grade >= 2, AUC ss as exposure metrics', beta = 0.00107 (SE 0.000251, P < 0.001)
 
     # The source likelihood is Bernoulli, so it estimates neither a random
     # effect nor a residual variance. The small additive term below exists
     # only so rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity.
-    addSd_prob_rash_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_rash_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

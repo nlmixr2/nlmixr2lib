@@ -372,8 +372,8 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     # Both are quoted at the analysis-set median of 34% HBV positivity with
     # no prior systemic therapy, no concomitant locoregional therapy and no
     # concomitant chemotherapy.
-    lmos_aat <- log(8.49)  ; label("Typical median overall survival on antiangiogenic therapy (mOS, months)")  # Zierhut 2016 Table 3, exp(theta_AAT) = 8.49 mo (95% CI 7.72-9.36)
-    lmos_pbo <- log(7.06)  ; label("Typical median overall survival on placebo (mOS, months)")                  # Zierhut 2016 Table 3, exp(theta_PBO) = 7.06 mo (95% CI 6.28-7.86)
+    lmos_aat <- log(8.49)  ; label("Typical median overall survival on antiangiogenic therapy; mOS (month)")  # Zierhut 2016 Table 3, exp(theta_AAT) = 8.49 mo (95% CI 7.72-9.36)
+    lmos_pbo <- log(7.06)  ; label("Typical median overall survival on placebo; mOS (month)")                  # Zierhut 2016 Table 3, exp(theta_PBO) = 7.06 mo (95% CI 6.28-7.86)
 
     # -------- Additive covariate effects on ln(mOS) ------------------------
     # Because the response is log-transformed, an additive shift here is a
@@ -412,7 +412,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     # residual is additive on ln(mOS), which is exactly a log-normal residual
     # on mOS itself, and observing mos rather than lnmos keeps the model's
     # output on the months scale the paper reports.
-    expSd <- fixed(1)  ; label("Residual SD of ln(mOS) at unit study weight (dimensionless); the source scales it per record by that arm's own standard error of ln(mOS)")  # Zierhut 2016 Table 3, sigma = 1 (fixed), shrinkage 41.5%; fixing it changed no fixed effect by more than 10% and reduced xi by about 20% relative to estimating sigma = 0.568
+    expSd <- fixed(1)  ; label("Residual SD of ln(mOS) at unit study weight; the source scales it per record by that arm's own standard error of ln(mOS) (unitless)")  # Zierhut 2016 Table 3, sigma = 1 (fixed), shrinkage 41.5%; fixing it changed no fixed effect by more than 10% and reduced xi by about 20% relative to estimating sigma = 0.568
   })
 
   model({

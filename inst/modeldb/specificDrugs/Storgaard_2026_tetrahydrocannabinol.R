@@ -381,10 +381,10 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
     # following the idiom of Wu_2024_gfr_maturation.R.
     # ------------------------------------------------------------------
     expSd <- sqrt(0.447)
-    label("Log-normal (exponential) residual error for THC, SD on the log scale")     # Table 2: ERRTHC 0.447 (bootstrap mean 0.431, 95% CI 0.333-0.509); sqrt(0.447) = 0.6686, i.e. 75.1% CV by the paper's equation (3)
+    label("Log-normal (exponential) residual error for THC, SD on the log scale (unitless)")     # Table 2: ERRTHC 0.447 (bootstrap mean 0.431, 95% CI 0.333-0.509); sqrt(0.447) = 0.6686, i.e. 75.1% CV by the paper's equation (3)
 
     expSd_11oh <- sqrt(0.315)
-    label("Log-normal (exponential) residual error for 11-OH-THC, SD on the log scale") # Table 2: ERRTHC-OH 0.315 (bootstrap mean 0.299, 95% CI 0.224-0.355); sqrt(0.315) = 0.5612, i.e. 60.8% CV by the paper's equation (3)
+    label("Log-normal (exponential) residual error for 11-OH-THC, SD on the log scale (unitless)") # Table 2: ERRTHC-OH 0.315 (bootstrap mean 0.299, 95% CI 0.224-0.355); sqrt(0.315) = 0.5612, i.e. 60.8% CV by the paper's equation (3)
   })
 
   model({

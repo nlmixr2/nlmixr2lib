@@ -177,20 +177,20 @@ Daskapan_2019_darunavir <- function() {
     # intake' (Discussion), so it was held at the Arab-Alameddine 2014
     # literature value carried in as the ITSB prior.
     lka <- fixed(log(1.04))
-    label("Absorption rate constant (1/h; literature value, Arab-Alameddine 2014)") # Table 2 Ka = 1.04, footnotes + and ++ 'literature value' / 'set on fixed value'; Supplement 1 one-compartment prior Ka 1.04 (0.35)
+    label("Absorption rate constant; literature value, Arab-Alameddine 2014 (1/h)") # Table 2 Ka = 1.04, footnotes + and ++ 'literature value' / 'set on fixed value'; Supplement 1 one-compartment prior Ka 1.04 (0.35)
 
     # Metabolic (non-renal) clearance arm, per 70 kg total body weight.
     # Named cl_nonren because the published equation adds a renal arm
     # fr * CLcr on top of it; total cl is their sum inside model().
     lcl_nonren <- log(9.47)
-    label("Metabolic clearance CLm at 70 kg total body weight (L/h/70 kg)") # Table 2, Model 2, CLm = 9.47 (95% CI 8.24-10.65) L/h/70kgBW
+    label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 2, Model 2, CLm = 9.47 (95% CI 8.24-10.65) L/h/70kgBW
 
     # Volume coefficient, per kg of fat-corrected lean body mass. Kept as
     # the paper-named canonical 'vd' rather than 'lvc' because the estimate
     # is a per-kg coefficient (L/kgLBMc), not an absolute central volume;
     # the absolute volume vc = vd * LBMc is derived inside model().
     lvd <- log(2.13)
-    label("Volume of distribution per kg fat-corrected lean body mass (L/kg LBMc)") # Table 2, Model 2, Vd = 2.13 (95% CI 1.39-3.26) L/kgLBMc
+    label("Volume of distribution per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 2, Model 2, Vd = 2.13 (95% CI 1.39-3.26) L/kgLBMc
 
     # Bioavailability. 'Because of the absence of data on drug
     # concentrations after parenteral darunavir administration as a
@@ -198,7 +198,7 @@ Daskapan_2019_darunavir <- function() {
     # bioavailability was fixed in all parameterizations at the literature
     # value of 0.82' (Results, Population Pharmacokinetic Model).
     lfdepot <- fixed(log(0.82))
-    label("Oral bioavailability (fraction; literature value, darunavir SPC)") # Table 2 F = 0.82, footnote section-sign 'literature value from SPC'
+    label("Oral bioavailability; literature value, darunavir SPC (fraction)") # Table 2 F = 0.82, footnote section-sign 'literature value from SPC'
 
     # fd, the MWPharm 'fat distribution' factor weighting body weight in
     # excess of lean body mass inside LBMc = LBM + (WT - LBM) * fd. This is
@@ -210,14 +210,14 @@ Daskapan_2019_darunavir <- function() {
     # threshold. See the vignette Errata for the negative-LBMc domain bound
     # this value creates.
     e_wt_vd <- fixed(5)
-    label("Fat-distribution factor fd weighting (WT - LBM) inside LBMc (unitless interpolation coefficient, not an exponent)") # Table 2 'Fat distribution' = 5; Supplement 4 AIC grid 1:1 3743.29, 1:2 3676.84, 1:5 3603.29, 1:10 3630.27, 1:20 3602.20; Discussion 'a ratio of fat distribution (fd) of 5 ... provided better AIC scores'
+    label("Fat-distribution factor fd weighting (WT - LBM) inside LBMc; unitless interpolation coefficient, not an exponent (unitless)") # Table 2 'Fat distribution' = 5; Supplement 4 AIC grid 1:1 3743.29, 1:2 3676.84, 1:5 3603.29, 1:10 3630.27, 1:20 3602.20; Discussion 'a ratio of fat distribution (fd) of 5 ... provided better AIC scores'
 
     # fr, the ratio of darunavir renal clearance to creatinine clearance,
     # i.e. the slope of the renal clearance arm on CLcr. Fixed at zero in
     # the final model, so the CRCL covariate is inert; see
     # covariateData$CRCL$notes.
     e_crcl_cl_renal <- fixed(0)
-    label("Ratio fr of darunavir renal clearance to creatinine clearance (unitless slope of the renal CL arm on CLcr in L/h)") # Table 2, Model 2, fr = 0; Supplement 4 renal-fraction grid fr = 0.12 AIC 1611.08 vs fr = 0 AIC 1584.89
+    label("Ratio fr of darunavir renal clearance to creatinine clearance; slope of the renal CL arm on CLcr in L/h (unitless)") # Table 2, Model 2, fr = 0; Supplement 4 renal-fraction grid fr = 0.12 AIC 1611.08 vs fr = 0 AIC 1584.89
 
     # IIV. Log-scale variances from the Table 2 natural-scale
     # interindividual SD column via omega^2 = log(1 + (SD / mean)^2):
@@ -237,9 +237,9 @@ Daskapan_2019_darunavir <- function() {
     # quantities, so both are fixed. The additive term equals the reported
     # 0.2 mg/L lower limit of quantification.
     addSd <- fixed(0.2)
-    label("Additive residual SD (mg/L; assay SD intercept, not estimated)") # Methods 'the SD of the assay, which was estimated as 0.2 + 0.05 * C'
+    label("Additive residual SD; assay SD intercept, not estimated (mg/L)") # Methods 'the SD of the assay, which was estimated as 0.2 + 0.05 * C'
     propSd <- fixed(0.05)
-    label("Proportional residual SD (fraction; assay SD slope, not estimated)") # Methods 'the SD of the assay, which was estimated as 0.2 + 0.05 * C'
+    label("Proportional residual SD; assay SD slope, not estimated (fraction)") # Methods 'the SD of the assay, which was estimated as 0.2 + 0.05 * C'
   })
 
   model({

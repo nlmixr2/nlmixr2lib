@@ -314,10 +314,10 @@ Chotsiri_2019_lumefantrine <- function() {
     # typical individual with a body weight of 9.62 kg (Table 2 footnote
     # a). CL/F is the FULLY MATURE apparent clearance: the maturation
     # factor MF multiplies it un-normalised (see model()).
-    lcl  <- log(2.34)  ; label("Apparent elimination clearance CL/F (L/h, fully mature, typical 9.62-kg child)")  # Chotsiri 2019 Table 2: CL/F = 2.34 L/h (RSE 6.25%; bootstrap median 2.34, 95% CI 2.20-2.81)
-    lvc  <- log(110)   ; label("Apparent central volume of distribution Vc/F (L, typical 9.62-kg child)")          # Chotsiri 2019 Table 2: VC/F = 110 L (RSE 4.46%; bootstrap median 110, 95% CI 101-123)
-    lq   <- log(1.10)  ; label("Apparent intercompartmental clearance Q/F (L/h, typical 9.62-kg child)")           # Chotsiri 2019 Table 2: QP/F = 1.10 L/h (RSE 8.10%; bootstrap median 1.10, 95% CI 0.942-1.33)
-    lvp  <- log(872)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical 9.62-kg child)")       # Chotsiri 2019 Table 2: VP/F = 872 L (RSE 13.9%; bootstrap median 872, 95% CI 635-1,200)
+    lcl  <- log(2.34)  ; label("Apparent elimination clearance CL/F; fully mature, typical 9.62-kg child (L/h)")  # Chotsiri 2019 Table 2: CL/F = 2.34 L/h (RSE 6.25%; bootstrap median 2.34, 95% CI 2.20-2.81)
+    lvc  <- log(110)   ; label("Apparent central volume of distribution Vc/F; typical 9.62-kg child (L)")          # Chotsiri 2019 Table 2: VC/F = 110 L (RSE 4.46%; bootstrap median 110, 95% CI 101-123)
+    lq   <- log(1.10)  ; label("Apparent intercompartmental clearance Q/F; typical 9.62-kg child (L/h)")           # Chotsiri 2019 Table 2: QP/F = 1.10 L/h (RSE 8.10%; bootstrap median 1.10, 95% CI 0.942-1.33)
+    lvp  <- log(872)   ; label("Apparent peripheral volume of distribution Vp/F; typical 9.62-kg child (L)")       # Chotsiri 2019 Table 2: VP/F = 872 L (RSE 13.9%; bootstrap median 872, 95% CI 635-1,200)
 
     # Relative bioavailability, fixed to unity for the population
     # (supplementary methods: 'Relative bioavailability was fixed to unity
@@ -348,7 +348,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # (supplementary methods; Anderson & Holford 2009 form). alpha is
     # fixed at 1 by the source paper, reducing MF to the hyperbolic form
     # PNA / (TM50 + PNA).
-    tm50_cl <- 2.91     ; label("Maturation half-life TM50 for CL/F (months); postnatal age at 50% mature CL/F") # Chotsiri 2019 Table 2: TM50 = 2.91 months (RSE 31.5%; bootstrap median 2.91, 95% CI 2.86-5.98)
+    tm50_cl <- 2.91     ; label("Maturation half-life TM50 for CL/F; postnatal age at 50% mature CL/F (month)") # Chotsiri 2019 Table 2: TM50 = 2.91 months (RSE 31.5%; bootstrap median 2.91, 95% CI 2.86-5.98)
     hill_cl <- fixed(1) ; label("Shape factor alpha for the enzyme-maturation effect on CL/F (unitless)")         # Chotsiri 2019 Table 2: alpha = 1 (fixed)
 
     # ---- MUAC effect on relative bioavailability --------------------
@@ -371,7 +371,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # covariate in this model family. A linear form gives numerically
     # similar predictions over the observed range and is not excluded by
     # any published quantity.
-    e_muac_f <- -log(1 - 0.254) ; label("Exponential effect of MUAC on relative bioavailability (per cm; F falls 25.4% per 1 cm reduction)") # Chotsiri 2019 Table 2: MUAC on F = 25.4% per 1 cm (RSE 5.24%; bootstrap median 25.4%, 95% CI 21.3-27.1%)
+    e_muac_f <- -log(1 - 0.254) ; label("Exponential effect of MUAC on relative bioavailability; F falls 25.4% per 1 cm reduction (1/cm)") # Chotsiri 2019 Table 2: MUAC on F = 25.4% per 1 cm (RSE 5.24%; bootstrap median 25.4%, 95% CI 21.3-27.1%)
 
     # Centering value for the MUAC effect. NOT REPORTED ANYWHERE in
     # Chotsiri 2019 or its supplement, and load-bearing: because theta_F
@@ -394,7 +394,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # centering-value convention. At this value the model reproduces every
     # published Table 3 secondary parameter except the terminal half-life
     # to within 8% -- see the vignette source-trace and Errata.
-    muac_ref <- fixed(13.0) ; label("Centering value for the MUAC effect on F (cm); not reported by the source -- derived, see vignette Errata")
+    muac_ref <- fixed(13.0) ; label("Centering value for the MUAC effect on F; not reported by the source -- derived, see vignette Errata (cm)")
 
     # ---- Dose-saturable absorption ----------------------------------
     # Lumefantrine absorption saturates with increasing dose. Chotsiri
@@ -471,7 +471,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # sibling Kloprogge 2018 reports a numerically similar sigma = 0.323
     # that its own footnote calls an 'additive residual error on log
     # scale' (i.e. an SD), so the two papers' conventions differ.
-    propSd <- 0.582237 ; label("Proportional residual SD on the linear concentration scale (= additive SD on the log scale)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
+    propSd <- 0.582237 ; label("Proportional residual SD on the linear concentration scale; = additive SD on the log scale (fraction)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
 
     # Placeholder additive residual on the survivor-function output. The
     # source model is an interval-censored time-to-event likelihood, not
@@ -480,7 +480,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # vignette can be run, and this residual exists only so the nlmixr2
     # likelihood machinery accepts a second endpoint. Same convention as
     # Lindauer_2017_lacosamide_seizure.R.
-    addSd <- 0.001 ; label("Placeholder additive residual error on the reinfection-free survival output `sur` (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001 ; label("Placeholder additive residual error on the reinfection-free survival output `sur`; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

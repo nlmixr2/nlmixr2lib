@@ -398,11 +398,11 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # the all-adult ESKD cohort. The shape factors are shared between the
     # two drugs; the decline half-age is drug-specific.
     # =====================================================================
-    lhill_mat <- fixed(1.21);   label("Log maturation Hill / shape factor for endogenous clearance (log unitless)")         # ESM $THETA(9) 1.21 FIX -> exp = 3.353; Table 3 gamma_1 = 3.35 FIX
-    ltmat50   <- fixed(0.0358); label("Log postmenstrual age at 50% of mature endogenous clearance (log years)") # ESM $THETA(10) 0.0358 FIX -> exp = 1.0364 years = 54.1 weeks; Table 3 MAT50 = 54.2 weeks FIX (the ESM code value is used because it is the implemented one; the 0.2% difference is a weeks-per-year rounding and is immaterial in an all-adult cohort)
-    lhill_dec <- fixed(0.653);  label("Log decline Hill / shape factor for endogenous clearance (log unitless)")            # ESM $THETA(11) 0.653 FIX -> exp = 1.921; Table 3 gamma_2 = 1.92 FIX
-    ltdec50     <- fixed(4.49); label("Log postmenstrual age at 50% decline of piperacillin clearance (log years)") # ESM $THETA(12) 4.49 FIX -> exp = 89.12 years; Table 3 DEC50 piperacillin = 89.1 years FIX
-    ltdec50_taz <- fixed(4.12); label("Log postmenstrual age at 50% decline of tazobactam clearance (log years)")   # ESM $THETA(13) 4.12 FIX -> exp = 61.56 years; Table 3 DEC50 tazobactam = 61.6 years FIX
+    lhill_mat <- fixed(1.21);   label("Log maturation Hill / shape factor for endogenous clearance (unitless)")         # ESM $THETA(9) 1.21 FIX -> exp = 3.353; Table 3 gamma_1 = 3.35 FIX
+    ltmat50   <- fixed(0.0358); label("Log postmenstrual age at 50% of mature endogenous clearance (year)") # ESM $THETA(10) 0.0358 FIX -> exp = 1.0364 years = 54.1 weeks; Table 3 MAT50 = 54.2 weeks FIX (the ESM code value is used because it is the implemented one; the 0.2% difference is a weeks-per-year rounding and is immaterial in an all-adult cohort)
+    lhill_dec <- fixed(0.653);  label("Log decline Hill / shape factor for endogenous clearance (unitless)")            # ESM $THETA(11) 0.653 FIX -> exp = 1.921; Table 3 gamma_2 = 1.92 FIX
+    ltdec50     <- fixed(4.49); label("Log postmenstrual age at 50% decline of piperacillin clearance (year)") # ESM $THETA(12) 4.49 FIX -> exp = 89.12 years; Table 3 DEC50 piperacillin = 89.1 years FIX
+    ltdec50_taz <- fixed(4.12); label("Log postmenstrual age at 50% decline of tazobactam clearance (year)")   # ESM $THETA(13) 4.12 FIX -> exp = 61.56 years; Table 3 DEC50 tazobactam = 61.6 years FIX
 
     # =====================================================================
     # Serum-creatinine effect on endogenous clearance -- FIXED to the
@@ -412,7 +412,7 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # Applies only when the patient is NOT on intermittent haemodialysis
     # (Eq. 2).
     # =====================================================================
-    le_creat_cl <- fixed(-1.06); label("Log serum-creatinine effect coefficient on endogenous clearance (log dL/mg)") # ESM $THETA(14) -1.06 FIX -> exp = 0.3465 dL/mg; Table 3 theta_SCR = 0.346 dL/mg FIX
+    le_creat_cl <- fixed(-1.06); label("Log serum-creatinine effect coefficient on endogenous clearance (dL/mg)") # ESM $THETA(14) -1.06 FIX -> exp = 0.3465 dL/mg; Table 3 theta_SCR = 0.346 dL/mg FIX
 
     # =====================================================================
     # ESTIMATED from the ESKD data: residual endogenous clearance fraction
@@ -421,8 +421,8 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # (Table 2 model 10, dOFV +0.92, p = 0.343). Residual diuresis
     # selects between the two values.
     # =====================================================================
-    lf_eskd      <- log(0.214); label("Log residual endogenous clearance fraction in ESKD without residual diuresis (fraction of normal-kidney-function CL)") # ESM $THETA(15) estimated; Table 3 theta_ESKD without residual diuresis = 0.214 (95% CI 0.136-0.337) -> log(0.214) = -1.542
-    lf_eskd_diur <- log(0.370); label("Log residual endogenous clearance fraction in ESKD with residual diuresis (fraction of normal-kidney-function CL)")    # ESM $THETA(16) estimated; Table 3 theta_ESKD with residual diuresis = 0.370 (95% CI 0.270-0.505) -> log(0.370) = -0.994
+    lf_eskd      <- log(0.214); label("Log residual endogenous clearance fraction in ESKD without residual diuresis; fraction of normal-kidney-function CL (fraction)") # ESM $THETA(15) estimated; Table 3 theta_ESKD without residual diuresis = 0.214 (95% CI 0.136-0.337) -> log(0.214) = -1.542
+    lf_eskd_diur <- log(0.370); label("Log residual endogenous clearance fraction in ESKD with residual diuresis; fraction of normal-kidney-function CL (fraction)")    # ESM $THETA(16) estimated; Table 3 theta_ESKD with residual diuresis = 0.370 (95% CI 0.270-0.505) -> log(0.370) = -0.994
 
     # =====================================================================
     # ESTIMATED from the ESKD data: dialyser extraction ratios, on the
@@ -430,10 +430,10 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # a single ER; the tazobactam ER is a three-level function of vascular
     # access type with tunnelled dialysis catheter as the reference.
     # =====================================================================
-    logitedia <- log(0.640 / (1 - 0.640)); label("Logit piperacillin dialyser extraction ratio (logit fraction)")                              # ESM $THETA(17) estimated; Table 3 ER piperacillin = 64.0% (95% CI 57.3-70.2) -> logit = 0.575
-    logitedia_taz       <- log(0.801 / (1 - 0.801)); label("Logit tazobactam dialyser extraction ratio, tunnelled dialysis catheter (reference)") # ESM $THETA(18) estimated; Table 3 ER of TDC tazobactam = 80.1% (95% CI 75.4-84.1) -> logit = 1.393
-    logitedia_taz_avf1n <- log(0.739 / (1 - 0.739)); label("Logit tazobactam dialyser extraction ratio, single-needle arteriovenous fistula (logit fraction)")     # ESM $THETA(19) estimated; Table 3 ER of AVF 1N tazobactam = 73.9% (95% CI 65.3-81.0) -> logit = 1.041
-    logitedia_taz_avf2n <- log(0.735 / (1 - 0.735)); label("Logit tazobactam dialyser extraction ratio, double-needle arteriovenous fistula (logit fraction)")     # ESM $THETA(20) estimated; Table 3 ER of AVF 2N tazobactam = 73.5% (95% CI 65.0-80.5) -> logit = 1.020
+    logitedia <- log(0.640 / (1 - 0.640)); label("Logit piperacillin dialyser extraction ratio; logit fraction (unitless)")                              # ESM $THETA(17) estimated; Table 3 ER piperacillin = 64.0% (95% CI 57.3-70.2) -> logit = 0.575
+    logitedia_taz       <- log(0.801 / (1 - 0.801)); label("Logit tazobactam dialyser extraction ratio, tunnelled dialysis catheter; reference (unitless)") # ESM $THETA(18) estimated; Table 3 ER of TDC tazobactam = 80.1% (95% CI 75.4-84.1) -> logit = 1.393
+    logitedia_taz_avf1n <- log(0.739 / (1 - 0.739)); label("Logit tazobactam dialyser extraction ratio, single-needle arteriovenous fistula; logit fraction (unitless)")     # ESM $THETA(19) estimated; Table 3 ER of AVF 1N tazobactam = 73.9% (95% CI 65.3-81.0) -> logit = 1.041
+    logitedia_taz_avf2n <- log(0.735 / (1 - 0.735)); label("Logit tazobactam dialyser extraction ratio, double-needle arteriovenous fistula; logit fraction (unitless)")     # ESM $THETA(20) estimated; Table 3 ER of AVF 2N tazobactam = 73.5% (95% CI 65.0-80.5) -> logit = 1.020
 
     # =====================================================================
     # Inter-individual variability -- ALL FIXED to the general-purpose

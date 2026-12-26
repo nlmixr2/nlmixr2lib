@@ -78,14 +78,14 @@ Yang_2025_axatilimab_liver_enzyme_increase <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: liver enzyme elevation (grouped adverse event terms, any grade).
 
-    logit_ref <- -0.985 ; label("Logit of the event probability at zero axatilimab exposure (unitless logit)")  # Yang 2025 Table S7, Intercept -0.985 (95% CI -1.32 to -0.66), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.0021 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless logit)")  # Yang 2025 Table S7, AUCSS estimate 0.0021 (95% CI 0.00137-0.00295), P < 0.001; Table 2 OR per 50 ug*day/mL 1.109 = exp(50 * 0.0021)
+    logit_ref <- -0.985 ; label("Logit of the event probability at zero axatilimab exposure (unitless)")  # Yang 2025 Table S7, Intercept -0.985 (95% CI -1.32 to -0.66), P < 0.001
+    e_auc_axatilimab_ss_logit <- 0.0021 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0021 (95% CI 0.00137-0.00295), P < 0.001; Table 2 OR per 50 ug*day/mL 1.109 = exp(50 * 0.0021)
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_liver_enzyme_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_liver_enzyme_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -43,7 +43,7 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
   )
 
   covariateData <- list(
-    CONC_CAZ_MGL = list(
+    CONC_CEFTAZIDIME_MGL = list(
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
@@ -152,13 +152,13 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
 
     # Adaptation develops only while the drug is present (Code S1 $DES:
     # ADAPT_CZA = 0; IF(A(1).GT.0) ADAPT_CZA = KON_CZA, and likewise for colistin).
-    kon_caz_i <- kon_caz * (CONC_CAZ_MGL > 0)
+    kon_caz_i <- kon_caz * (CONC_CEFTAZIDIME_MGL > 0)
     kon_col_i <- kon_col * (CONC_COLISTIN_MGL > 0)
 
     # Sigmoidal Emax kill, Emax reduced in proportion to the adapted fraction;
     # the colistin EC50 carries the inoculum effect.
-    kill_caz <- emax_caz_i * (1 - armax_caz * aron_caz) * CONC_CAZ_MGL^hill_caz /
-      (ec50_caz^hill_caz + CONC_CAZ_MGL^hill_caz)
+    kill_caz <- emax_caz_i * (1 - armax_caz * aron_caz) * CONC_CEFTAZIDIME_MGL^hill_caz /
+      (ec50_caz^hill_caz + CONC_CEFTAZIDIME_MGL^hill_caz)
     kill_col <- emax_col * (1 - armax_col * aron_col) * CONC_COLISTIN_MGL^hill_col /
       (ec50_col_ie^hill_col + CONC_COLISTIN_MGL^hill_col)
 

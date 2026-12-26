@@ -32,7 +32,7 @@ Cao_2013_mepolizumab <- function() {
   )
 
   ini({
-    sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues (unitless; from Cao 2013)")  # Cao 2013 Table 2 (Model A): 0.950, fixed (footnote c "Not applicable")
+    sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues; from Cao 2013 (unitless)")  # Cao 2013 Table 2 (Model A): 0.950, fixed (footnote c "Not applicable")
     sigma_leaky <- 0.750; label("Vascular reflection coefficient for leaky tissues (unitless)")                                # Cao 2013 Table 2 (Model A): 0.750 (CV 1.48%)
     lcl   <- log(0.20424); label("Plasma clearance (L/day)")                                                        # Cao 2013 Table 2 (Model A): CLp = 0.00851 L/h (CV 1.50%) = 0.20424 L/day
   })
@@ -48,7 +48,12 @@ Cao_2013_mepolizumab <- function() {
     vleaky  <- 0.35 * visf * kp
     l1      <- 0.33 * lymphflow
     l2      <- 0.67 * lymphflow
-    vlymph  <- vplasma
+    # Cao 2013 p. 3 (below Eqs 1-4): "The Vlymph is lymph volume, assumed
+    # equal to blood volume [21]"; no number is printed. 5.2 L is the 70 kg
+    # blood volume and the lymph volume VL that Mavroudis, Ayyar & Jusko 2019
+    # (CPT Pharmacometrics Syst Pharmacol 8:557, Table 1, p. 560) list for
+    # this model.
+    vlymph  <- 5.2
 
     cl <- exp(lcl)
 

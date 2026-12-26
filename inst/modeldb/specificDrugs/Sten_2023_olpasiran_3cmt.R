@@ -54,7 +54,7 @@ Sten_2023_olpasiran_3cmt <- function() {
     lvp <- log(1470); label("Apparent first peripheral volume V2/F (L)") # Table 3, column 'Model fitted to olpasiran data only': V2/F = 1470 (SE 370) L
     lq2 <- log(914); label("Apparent intercompartmental clearance to the second peripheral compartment CL3/F (L/h)") # Table 3, column 'Model fitted to olpasiran data only': CL3/F = 914 (SE 560) L/h
     lvp2 <- log(296); label("Apparent second peripheral volume V3/F (L)") # Table 3, column 'Model fitted to olpasiran data only': V3/F = 296 (SE 39) L
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by Sten 2023")
+    propSd <- fixed(0); label("Proportional residual error; not reported by Sten 2023 (fraction)")
   })
 
   model({

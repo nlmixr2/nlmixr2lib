@@ -178,21 +178,21 @@ PillaReddy_2013_haloperidol_panss_subscales <- function() {
     # footnote indicates BASL is estimated per-drug per-subscale).
 
     # PANSS positive subscale placebo
-    basl_pos <- 23.3; label("Baseline PANSS positive subscale (units)")                                       # Part II Table 2 (haloperidol): BASL PANSS positive = 23.3 (95% CI 22.9-23.6)
+    basl_pos <- 23.3; label("Baseline PANSS positive subscale (unitless)")                                       # Part II Table 2 (haloperidol): BASL PANSS positive = 23.3 (95% CI 22.9-23.6)
     pmax_pos <- 0.094; label("Maximum placebo improvement fraction for PANSS positive (unitless)")            # Part II Table 1: Pmax positive = 0.094 (95% CI 0.058-0.125)
-    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (days)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
+    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (day)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
     pow_pos  <- 1.26; label("Weibull shape parameter for PANSS positive placebo (unitless)")                  # Part II Table 1: POW positive = 1.26 (95% CI 1.06-1.53)
 
     # PANSS negative subscale placebo
-    basl_neg <- 24.1; label("Baseline PANSS negative subscale (units)")                                       # Part II Table 2 (haloperidol): BASL PANSS negative = 24.1 (95% CI 23.7-24.4)
+    basl_neg <- 24.1; label("Baseline PANSS negative subscale (unitless)")                                       # Part II Table 2 (haloperidol): BASL PANSS negative = 24.1 (95% CI 23.7-24.4)
     pmax_neg <- 0.052; label("Maximum placebo improvement fraction for PANSS negative (unitless)")            # Part II Table 1: Pmax negative = 0.052 (95% CI 0.032-0.076)
-    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (days)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
+    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (day)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
     pow_neg  <- 1.39; label("Weibull shape parameter for PANSS negative placebo (unitless)")                  # Part II Table 1: POW negative = 1.39 (95% CI 1.51-1.99)
 
     # PANSS general subscale placebo
-    basl_gen <- 45.1; label("Baseline PANSS general subscale (units)")                                        # Part II Table 2 (haloperidol): BASL PANSS general = 45.1 (95% CI 44.6-45.6)
+    basl_gen <- 45.1; label("Baseline PANSS general subscale (unitless)")                                        # Part II Table 2 (haloperidol): BASL PANSS general = 45.1 (95% CI 44.6-45.6)
     pmax_gen <- 0.048; label("Maximum placebo improvement fraction for PANSS general (unitless)")             # Part II Table 1: Pmax general = 0.048 (95% CI 0.028-0.066)
-    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (days)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
+    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (day)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
     pow_gen  <- 1.32; label("Weibull shape parameter for PANSS general placebo (unitless)")                   # Part II Table 1: POW general = 1.32 (95% CI 1.13-1.54)
 
     # =============== Drug effect (haloperidol-specific, per subscale) ========
@@ -241,9 +241,9 @@ PillaReddy_2013_haloperidol_panss_subscales <- function() {
     # also reports a placebo-arm-only RUV (1.94 / 1.75 / 2.9) but the joint
     # PKPD model values take precedence here because the model body includes
     # the drug-effect term.
-    addSd_PANSS_pos <- 2.2; label("Additive residual error on PANSS positive (PANSS units)")                  # Part II Table 2 (haloperidol): RUV PANSS positive SD = 2.2 (95% CI 2.0-2.3)
-    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (PANSS units)")                  # Part II Table 2 (haloperidol): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.5)
-    addSd_PANSS_gen <- 3.8; label("Additive residual error on PANSS general (PANSS units)")                   # Part II Table 2 (haloperidol): RUV PANSS general  SD = 3.8 (95% CI 3.6-4.0)
+    addSd_PANSS_pos <- 2.2; label("Additive residual error on PANSS positive; PANSS units (unitless)")                  # Part II Table 2 (haloperidol): RUV PANSS positive SD = 2.2 (95% CI 2.0-2.3)
+    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative; PANSS units (unitless)")                  # Part II Table 2 (haloperidol): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.5)
+    addSd_PANSS_gen <- 3.8; label("Additive residual error on PANSS general; PANSS units (unitless)")                   # Part II Table 2 (haloperidol): RUV PANSS general  SD = 3.8 (95% CI 3.6-4.0)
   })
 
   model({

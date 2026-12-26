@@ -124,15 +124,15 @@ Guo_2016_taurocholate_schh <- function() {
     # preparations fitted separately, in the presence of 4 percent BSA. The
     # accompanying SD (used for the Monte Carlo in the vignette) is recorded in
     # the trailing comment; the paper reports no hierarchical random effects.
-    lcluptake <- log(0.63);  label("Total uptake clearance of taurocholate (mL/min/g liver)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
-    lclbl <- log(0.034);     label("Total basolateral efflux clearance of taurocholate (mL/min/g liver)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
-    lclbile <- log(0.074);   label("Total biliary clearance of taurocholate (mL/min/g liver)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
+    lcluptake <- log(0.63);  label("Total uptake clearance of taurocholate; per g liver (mL/min/g)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
+    lclbl <- log(0.034);     label("Total basolateral efflux clearance of taurocholate; per g liver (mL/min/g)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
+    lclbile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
     lkflux <- log(0.018);    label("First-order rate constant of flux from the bile networks into the medium (1/min)")  # Table 2: KFlux 0.018, SD 0.0015, CV 8%
 
     # ---- Fixed system constants ------------------------------------------
-    vcellsPerProtein <- fixed(7.4);  label("Cellular volume per unit cellular protein (uL/mg protein)")             # Methods: VCells calculated from protein content and 7.4 uL/mg protein
+    vcellsPerProtein <- fixed(7.4);  label("Cellular volume per unit cellular protein; per mg protein (uL/mg)")             # Methods: VCells calculated from protein content and 7.4 uL/mg protein
     vbuffer <- fixed(300);           label("Incubation buffer volume per well (uL)")                                # Methods: VBuffer set as a constant, 0.3 mL
-    proteinPerLiver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion (mg protein/g liver)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
+    proteinPerLiver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion; mg protein/g liver (mg/g)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
     kwash <- fixed(10000);           label("First-order rate constant of the buffer wash step (1/min)")             # Methods: KWash fixed at 1e4 /min
     f_ntcp <- fixed(0.7);            label("Fraction of uptake clearance mediated by NTCP (unitless)")              # Methods: NTCP contributes 70% and OATPs 30% to CLUptake
 
@@ -152,7 +152,7 @@ Guo_2016_taurocholate_schh <- function() {
     ic50Mrp3Bos <- fixed(42);      label("Bosentan inhibitory potency against MRP3 (umol/L)")                       # Table 1: 42 (IC50), Morgan 2013
 
     # ---- Residual error ---------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD on the cellular total concentration (fraction); magnitude not reported")  # Methods: a power residual-error model was used in Phoenix WinNonlin, but neither its coefficient nor its exponent is reported
+    propSd <- fixed(0); label("Proportional residual SD on the cellular total concentration; magnitude not reported (fraction)")  # Methods: a power residual-error model was used in Phoenix WinNonlin, but neither its coefficient nor its exponent is reported
   })
 
   model({

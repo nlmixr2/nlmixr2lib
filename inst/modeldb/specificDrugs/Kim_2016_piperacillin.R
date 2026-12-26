@@ -225,7 +225,7 @@ Kim_2016_piperacillin <- function() {
     crcl_ref <- 47
     label("Reference creatinine clearance in the CL equation (mL/min)")
     wt_ref <- 60
-    label("Reference body weight in the V1 equation (kg; stated cohort median)")
+    label("Reference body weight in the V1 equation; stated cohort median (kg)")
 
     # ===== IIV (Kim 2016 Table 2, 'Random variability (CV,%)') =====
     # Kim 2016 Methods section 4: 'The inter-individual variability of each

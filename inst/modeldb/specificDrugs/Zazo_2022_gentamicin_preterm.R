@@ -120,7 +120,7 @@ Zazo_2022_gentamicin_preterm <- function() {
     # Not reported anywhere in the source paper (a PhysPK built-in). Assumed by
     # the maintainers; the vignette quantifies the sensitivity (C2h moves by
     # under 5 percent across 0.5-50 mL).
-    lv_heart_chamber <- fixed(log(5)); label("Heart chamber volume Vh (mL); maintainer assumption, not in the source") # NOT FROM THE PAPER: maintainer assumption, see vignette Errata
+    lv_heart_chamber <- fixed(log(5)); label("Heart chamber volume Vh; maintainer assumption, not in the source (mL)") # NOT FROM THE PAPER: maintainer assumption, see vignette Errata
 
     # Monte Carlo variability (section 2.1.3 and Table 2), log-normal
     etalvc ~ fixed(0.0904571) # Table 2 preterm Vd SD 0.16 / mean 0.52 = CV 30.8 percent; log(1 + CV^2)
@@ -129,7 +129,7 @@ Zazo_2022_gentamicin_preterm <- function() {
     etalqc ~ fixed(0.0830033) # Table 2 CO SD 50.6 / mean 172 = CV 29.4 percent (section 2.1.3 text says 24 percent; see vignette Errata); log(1 + CV^2)
 
     # No residual error model: the paper's Monte Carlo varied physiology only
-    propSd <- fixed(0); label("Proportional residual error (fraction); not part of the source model") # Not reported: the validation Monte Carlo had no residual error
+    propSd <- fixed(0); label("Proportional residual error; not part of the source model (fraction)") # Not reported: the validation Monte Carlo had no residual error
   })
   model({
     # Individual physiology. Flows mL/min/kg -> L/h (x WT x 60 / 1000);

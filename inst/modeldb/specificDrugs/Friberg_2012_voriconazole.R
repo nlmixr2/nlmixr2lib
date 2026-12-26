@@ -58,10 +58,10 @@ Friberg_2012_voriconazole <- function() {
     ),
     STUDY_VORI = list(
       description = "Friberg 2012 voriconazole study indicator (integer 1-5)",
-      units = "(integer 1-5)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "5 (healthy adult study)",
-      notes = "Subject-level integer identifying which of the five pooled PK studies a subject belongs to: 1 / 2 / 3 = immunocompromised children (2 to <12 y), 4 = immunocompromised adolescents (12 to <17 y), 5 = healthy adults (22-55 y). Drives (i) the Study 1 pediatric typical-value modifier on Km and Vmax,1 (-0.382), (ii) the population-specific ka and Alag, (iii) the non-adult uplift on Q (+0.637), (iv) the F1 IIV magnitude (paper estimates separate omegas for adult vs non-adult), (v) the residual-error magnitude per study (with studies 3 and 4 sharing one magnitude), and (vi) the CL IIV scaling multiplier in non-adult studies (1 + 1.70). Each subject is assigned exactly one study; the value is fixed per subject. Population strata (child / adolescent / adult) are aligned with study membership (no crossovers between populations). Renamed from canonical STDY_VORI to STUDY_VORI on 2026-06-19 per the canonical-register standardization audit (typo correction: STDY was a missing-vowel abbreviation of STUDY).",
+      notes = "Subject-level integer identifying which of the five pooled PK studies a subject belongs to: 1 / 2 / 3 = immunocompromised children (2 to <12 y), 4 = immunocompromised adolescents (12 to <17 y), 5 = healthy adults (22-55 y). Drives (i) the Study 1 pediatric typical-value modifier on Km and Vmax,1 (-0.382), (ii) the population-specific ka and Alag, (iii) the non-adult uplift on Q (+0.637), (iv) the F1 IIV magnitude (paper estimates separate omegas for adult vs non-adult), (v) the residual-error magnitude per study (with studies 3 and 4 sharing one magnitude), and (vi) the CL IIV scaling multiplier in non-adult studies (1 + 1.70). Each subject is assigned exactly one study; the value is fixed per subject. Population strata (child / adolescent / adult) are aligned with study membership (no crossovers between populations). Renamed from canonical STDY_VORI to STUDY_VORI on 2026-06-19 per the canonical-register standardization audit (typo correction: STDY was a missing-vowel abbreviation of STUDY). Units: integer 1-5.",
       source_name = "Study"
     ),
     ORAL_VORI = list(
@@ -100,7 +100,7 @@ Friberg_2012_voriconazole <- function() {
     e_stdy1_ped_km            <- -0.382      ; label("Additive-fractional modifier on Km and Vmax,1 for Study 1 pediatric (unitless)")  # Table 3: thetaSTDY1,ped = -0.382 (shared between Km and Vmax,1)
 
     # Vmax at 1 h (peak nonlinear elimination rate per 70 kg)
-    lvmax1                    <- log(114)    ; label("Maximum nonlinear elimination rate Vmax at 1 h (mg/h per 70 kg)")    # Table 3: thetaVmax,1 = 114
+    lvmax1                    <- log(114)    ; label("Maximum nonlinear elimination rate Vmax at 1 h; for a 70 kg reference (mg/h)")    # Table 3: thetaVmax,1 = 114
     e_wt_vmax1                <- fixed(0.75) ; label("Allometric exponent on Vmax,1 (unitless)")                            # Methods 'Structural-model description': fixed at 0.75
 
     # Vmax,inh (maximum fractional inhibition of Vmax over time; logit-scale)
@@ -111,19 +111,19 @@ Friberg_2012_voriconazole <- function() {
     lt50                      <- log(2.41)   ; label("T50 of the time-dependent Vmax inhibition (h)")                       # Table 3: thetaT50 = 2.41
 
     # CL (linear clearance per 70 kg)
-    lcl                       <- log(6.16)   ; label("Linear clearance CL (L/h per 70 kg)")                                 # Table 3: thetaCL = 6.16
+    lcl                       <- log(6.16)   ; label("Linear clearance CL; for a 70 kg reference (L/h)")                                 # Table 3: thetaCL = 6.16
     e_wt_cl                   <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")                                 # Methods 'Structural-model description': fixed at 0.75
 
     # V2 (central volume per 70 kg)
-    lvc                       <- log(79.0)   ; label("Central volume of distribution V2 (L per 70 kg)")                     # Table 3: thetaV2 = 79.0
+    lvc                       <- log(79.0)   ; label("Central volume of distribution V2; for a 70 kg reference (L)")                     # Table 3: thetaV2 = 79.0
     e_wt_vc                   <- fixed(1.0)  ; label("Allometric exponent on V2 (unitless)")                                 # Methods 'Structural-model description': fixed at 1.0
 
     # V3 (peripheral volume per 70 kg)
-    lvp                       <- log(103)    ; label("Peripheral volume of distribution V3 (L per 70 kg)")                  # Table 3: thetaV3 = 103
+    lvp                       <- log(103)    ; label("Peripheral volume of distribution V3; for a 70 kg reference (L)")                  # Table 3: thetaV3 = 103
     e_wt_vp                   <- fixed(1.0)  ; label("Allometric exponent on V3 (unitless)")                                 # Methods 'Structural-model description': fixed at 1.0
 
     # Q (intercompartmental clearance per 70 kg, adult reference)
-    lq                        <- log(15.5)   ; label("Intercompartmental clearance Q in adults (L/h per 70 kg)")            # Table 3: thetaQ = 15.5
+    lq                        <- log(15.5)   ; label("Intercompartmental clearance Q in adults; for a 70 kg reference (L/h)")            # Table 3: thetaQ = 15.5
     e_wt_q                    <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")                                  # Methods 'Structural-model description': fixed at 0.75
     e_notstdy5_q              <- 0.637       ; label("Additive-fractional uplift on Q for non-adult studies (unitless)")     # Table 3: thetaQ,notSTDY5,adult = 0.637 -> Q in non-adult studies = Q * 1.637
 
@@ -133,7 +133,7 @@ Friberg_2012_voriconazole <- function() {
     # ka (absorption rate constant)
     lka_ped                   <- log(1.19)   ; label("Absorption rate ka in pediatric studies (1/h)")                        # Table 3: thetaka = 1.19 (children studies 1-3)
     e_stdy4_adol_ka           <- -0.615      ; label("Additive-fractional shift on ka for Study 4 (adolescent) (unitless)")  # Table 3: thetaSTDY4,adol = -0.615 -> ka in adolescents = 1.19 * (1 - 0.615) = 0.458
-    ka_adult                  <- fixed(100)  ; label("Absorption rate ka in adults (1/h) -- structurally a high value because Alag absorbs the lag")  # Table 3: thetaSTDY5,adult ka = 100 (fixed; oral bioavailability and Alag are estimated against this high ka)
+    ka_adult                  <- fixed(100)  ; label("Absorption rate ka in adults; structurally a high value because Alag absorbs the lag (1/h)")  # Table 3: thetaSTDY5,adult ka = 100 (fixed; oral bioavailability and Alag are estimated against this high ka)
 
     # Alag (absorption lag time)
     lalag_adult               <- log(0.949)  ; label("Absorption lag time Alag in adults (h)")                               # Table 3: thetaAlag = 0.949
@@ -180,11 +180,11 @@ Friberg_2012_voriconazole <- function() {
     etalka_nonadult ~ 0.898 * 0.898                                                                                           # Table 3: omega_ka = 0.898
 
     # (6) Residual error: study-specific log-scale SDs.
-    expSdStdy1                <- 0.593       ; label("Log-scale residual SD in Study 1 (pediatric)")                          # Table 3: thetaSTDY1,ped = 0.593
-    expSdStdy2                <- 0.425       ; label("Log-scale residual SD in Study 2 (pediatric)")                          # Table 3: thetaSTDY2,ped = 0.425
-    expSdStdy34               <- 0.365       ; label("Log-scale residual SD in Studies 3 and 4 (pediatric / adolescent)")    # Table 3: thetaSTDY3,4,ped,adol = 0.365
-    expSdStdy5Iv              <- 0.0912      ; label("Log-scale residual SD in Study 5 (adult) IV phase")                    # Table 3: thetaSTDY5,adult = 0.0912
-    expSdStdy5Oral            <- 0.132       ; label("Additional log-scale residual SD term for Study 5 (adult) oral phase") # Table 3: thetaSTDY5,adult,oral = 0.132 (combined adult oral SD = sqrt(0.0912^2 + 0.132^2) = 0.160)
+    expSdStdy1                <- 0.593       ; label("Log-scale residual SD in Study 1; pediatric (unitless)")                          # Table 3: thetaSTDY1,ped = 0.593
+    expSdStdy2                <- 0.425       ; label("Log-scale residual SD in Study 2; pediatric (unitless)")                          # Table 3: thetaSTDY2,ped = 0.425
+    expSdStdy34               <- 0.365       ; label("Log-scale residual SD in Studies 3 and 4; pediatric / adolescent (unitless)")    # Table 3: thetaSTDY3,4,ped,adol = 0.365
+    expSdStdy5Iv              <- 0.0912      ; label("Log-scale residual SD in Study 5 (adult) IV phase (unitless)")                    # Table 3: thetaSTDY5,adult = 0.0912
+    expSdStdy5Oral            <- 0.132       ; label("Additional log-scale residual SD term for Study 5 (adult) oral phase (unitless)") # Table 3: thetaSTDY5,adult,oral = 0.132 (combined adult oral SD = sqrt(0.0912^2 + 0.132^2) = 0.160)
 
     # (7) Individual residual-error eta, active only in non-adult studies.
     eta_re_nonadult ~ 0.456 * 0.456                                                                                            # Table 3: omega_RE = 0.456

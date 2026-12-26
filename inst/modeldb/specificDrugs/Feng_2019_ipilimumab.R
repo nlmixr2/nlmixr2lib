@@ -30,7 +30,7 @@ Feng_2019_ipilimumab <- function() {
     ),
     LDHR = list(
       description = "Baseline serum lactate dehydrogenase normalized to the reporting laboratory's upper limit of normal (unitless ratio). Enters both baseline tumor burden and the linear tumor-growth rate through the log-linear form (1 + log(LDHR) * coefficient), which is centered at exactly the ULN: a patient at LDHR = 1 gets a multiplier of exactly 1.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed baseline. Feng 2019 Table 1: median 1.0, range 0.4-40.5 across the whole 688-patient analysis population (3 mg/kg 1.0, range 0.4-29.4; 10 mg/kg 1.0, range 0.5-40.5). Table 1 footnote a: 'LDH ratio indicates patient's actual value divided by the upper limit of normal. Log-transformed LDH ratio was used in tumor growth dynamics and overall survival model development due to skewed distribution.' Note this is the ULN-normalized ratio (canonical LDHR), NOT the absolute U/L activity (canonical LDH) used by the companion ipilimumab popPK models Feng_2014_ipilimumab.R and Sanghavi_2020_ipilimumab.R -- feeding a U/L value here would be off by roughly two orders of magnitude.",
@@ -104,8 +104,8 @@ Feng_2019_ipilimumab <- function() {
     # parameters of the published model and are carried here so a user can
     # draw the latent class. model() exposes them as p_fast / p_nogrow /
     # p_inter.
-    tp1 <- 1.20  ; label("Mixture proportion parameter TP1 (fast-growth class weight, unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
-    tp2 <- 0.878 ; label("Mixture proportion parameter TP2 (intermediate class weight, unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
+    tp1 <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
+    tp2 <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
 
     # ---------------------------------------------------------------------
     # Covariate effects, Feng 2019 Table 2 footnote f:
@@ -124,9 +124,9 @@ Feng_2019_ipilimumab <- function() {
     # higher baseline tumor size"). The TB0 equation therefore uses the TB0
     # coefficient. See the vignette Errata.
     # ---------------------------------------------------------------------
-    e_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0 (linear multiplier coefficient)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
-    e_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG (linear multiplier coefficient)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
-    e_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG (linear multiplier coefficient, per ug/mL)")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
+    e_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0; linear multiplier coefficient (unitless)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
+    e_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG; linear multiplier coefficient (unitless)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
+    e_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG; linear multiplier coefficient (1/(ug/mL))")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Feng 2019 Methods: P_i = P_TV * exp(eta),

@@ -147,11 +147,12 @@ make_study1_cohort <- function(dose_mg, n_sub, id_offset) {
     amt           = dose_mg,
     evid          = 1L,
     cmt           = "depot",
+    dvid          = NA_integer_,
     FORM_SOLUTION = 1L,
     treatment     = sprintf("%d mg", dose_mg)
   )
   obs_rows <- expand.grid(id = ids, time = times_pk) |>
-    transform(amt = 0, evid = 0L, cmt = "BT_oral",
+    transform(amt = 0, evid = 0L, cmt = "central", dvid = 1L,
               FORM_SOLUTION = 1L,
               treatment = sprintf("%d mg", dose_mg))
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
@@ -290,11 +291,12 @@ make_study1_bt_cohort <- function(dose_mg, n_sub, id_offset) {
     amt           = dose_mg,
     evid          = 1L,
     cmt           = "depot",
+    dvid          = NA_integer_,
     FORM_SOLUTION = 1L,
     treatment     = sprintf("%d mg", dose_mg)
   )
   obs_rows <- expand.grid(id = ids, time = times_bt) |>
-    transform(amt = 0, evid = 0L, cmt = "BT_oral",
+    transform(amt = 0, evid = 0L, cmt = "central", dvid = 1L,
               FORM_SOLUTION = 1L,
               treatment = sprintf("%d mg", dose_mg))
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
@@ -350,11 +352,11 @@ mod_typ <- rxode2::zeroRe(mod)
 make_typical_de <- function(dose_mg, t_end = 72, FORM_SOLUTION = 1L) {
   obs_rows <- data.frame(
     id = 1L, time = seq(0, t_end, by = 0.1),
-    amt = 0, evid = 0L, cmt = "BT_oral",
+    amt = 0, evid = 0L, cmt = "central", dvid = 1L,
     FORM_SOLUTION = FORM_SOLUTION
   )
   dose_row <- data.frame(
-    id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = "depot",
+    id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_,
     FORM_SOLUTION = FORM_SOLUTION
   )
   rbind(dose_row, obs_rows[order(obs_rows$time), ])
@@ -417,7 +419,7 @@ ev_study3 <- bind_rows(
              FORM_SOLUTION = 0L),
   data.frame(id = 1L,
              time = seq(0, 9 * 24, by = 0.5),
-             amt = 0, evid = 0L, cmt = "BT_core",
+             amt = 0, evid = 0L, cmt = "central", dvid = 2L,
              FORM_SOLUTION = 0L)
 ) |>
   arrange(time, desc(evid))
@@ -484,7 +486,7 @@ The paper notes the circadian-rhythm peak falls at approximately 15:36 in clock 
 ```{r circadian-peak}
 # Drug-free simulation: dose = 0 so de(t) = 0.
 ev_circ <- data.frame(id = 1L, time = seq(0, 24, by = 0.1),
-                      amt = 0, evid = 0L, cmt = "BT_oral",
+                      amt = 0, evid = 0L, cmt = "central", dvid = 1L,
                       FORM_SOLUTION = 1L)
 sim_circ <- rxode2::rxSolve(mod_typ, events = ev_circ,
                             returnType = "data.frame")

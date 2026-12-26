@@ -43,17 +43,24 @@ mod
 ```
 
 The model declares four endpoints, so rxode2 places their slots *after* the five
-ODE states. Observation records in every event table below therefore use
-`cmt = "Cc"` and not `cmt = "central"`: with more than one declared endpoint,
-`cmt = "central"` is rejected with `'dvid'->'cmt' or 'cmt' on observation
-record`. Because `Cc` already has an endpoint slot from the model definition,
-naming it on an observation row injects nothing and renumbers nothing, and
-`rxSolve()` returns every model variable as an output column regardless of which
-endpoint is named.
+ODE states. Observation records in every event table below sit on the ODE state
+`central`, from which `Cc` is computed, and carry `dvid = 1` to select `Cc`, the
+first endpoint. With more than one declared endpoint an observation row needs
+the `dvid`: `cmt = "central"` alone is rejected with `'dvid'->'cmt' or 'cmt' on
+observation record`. The observation row only sets the sampling time;
+`rxSolve()` returns every model variable as an output column whichever endpoint
+it selects.
 
 ```{r endpoint-map}
 mod$predDf[, c("var", "cond", "cmt", "dvid")]
 mod$state
+
+# Observation rows (evid 0) get dvid = 1, which selects Cc; dose rows get NA.
+with_cc_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
 ```
 
 # Population and biological context
@@ -172,7 +179,7 @@ With no perpetrator on board the model must sit at the analytic baseline
 `ksyn / (CLh + CLR)` indefinitely.
 
 ```{r steady-state}
-ev_ss <- rxode2::et(seq(0, 168, by = 0.5), cmt = "Cc") |> as.data.frame()
+ev_ss <- rxode2::et(seq(0, 168, by = 0.5), cmt = "central") |> with_cc_dvid()
 ev_ss$CONMED_PROBENECID <- 0
 
 ss <- rxode2::rxSolve(mod0, ev_ss, returnType = "data.frame")
@@ -197,7 +204,7 @@ it. Both must return to the same attractor.
 c0 <- css_analytic * vc
 
 perturb <- function(ev, label) {
-  ev <- as.data.frame(ev)
+  ev <- with_cc_dvid(ev)
   ev$CONMED_PROBENECID <- 0
   out <- rxode2::rxSolve(mod0, ev, returnType = "data.frame")
   out$arm <- label
@@ -206,12 +213,12 @@ perturb <- function(ev, label) {
 
 up <- perturb(
   rxode2::et(amt = c0, cmt = "central", time = 0) |>
-    rxode2::et(seq(0, 6, by = 0.02), cmt = "Cc"),
+    rxode2::et(seq(0, 6, by = 0.02), cmt = "central"),
   "2x baseline (bolus)"
 )
 dn <- perturb(
   rxode2::et(amt = 0.5, cmt = "central", time = 0, evid = 6) |>
-    rxode2::et(seq(0, 6, by = 0.02), cmt = "Cc"),
+    rxode2::et(seq(0, 6, by = 0.02), cmt = "central"),
   "0.5x baseline (multiply)"
 )
 
@@ -267,7 +274,7 @@ A second, sharper identity: with no inhibitor present, the operational renal
 clearance `Ae(0-24) / AUC(0-24)` must recover the `CLR` parameter exactly.
 
 ```{r clr-identity}
-ev_24 <- rxode2::et(seq(0, 24, by = 0.02), cmt = "Cc") |> as.data.frame()
+ev_24 <- rxode2::et(seq(0, 24, by = 0.02), cmt = "central") |> with_cc_dvid()
 ev_24$CONMED_PROBENECID <- 0
 s24 <- rxode2::rxSolve(mod0, ev_24, returnType = "data.frame")
 
@@ -289,13 +296,13 @@ verification"; Table S4 lists the 600 mg value as 13).
 ```{r rif-sim}
 sim_rif <- function(mg, label) {
   ev <- if (is.na(mg)) {
-    rxode2::et(seq(0, 24, by = 0.02), cmt = "Cc")
+    rxode2::et(seq(0, 24, by = 0.02), cmt = "central")
   } else {
     rxode2::et(amt = dose_umol(mg, MW_RIF), cmt = "central_rif",
                rate = -2, time = 0) |>
-      rxode2::et(seq(0, 24, by = 0.02), cmt = "Cc")
+      rxode2::et(seq(0, 24, by = 0.02), cmt = "central")
   }
-  ev <- as.data.frame(ev)
+  ev <- with_cc_dvid(ev)
   ev$CONMED_PROBENECID <- 0
   out <- rxode2::rxSolve(mod0, ev, returnType = "data.frame")
   out$treatment <- label
@@ -407,11 +414,11 @@ sim_prob <- function(on) {
   ev <- if (on) {
     rxode2::et(amt = dose_umol(500, MW_PROB), cmt = "depot_prob",
                time = dose_times) |>
-      rxode2::et(grid, cmt = "Cc")
+      rxode2::et(grid, cmt = "central")
   } else {
-    rxode2::et(grid, cmt = "Cc")
+    rxode2::et(grid, cmt = "central")
   }
-  ev <- as.data.frame(ev)
+  ev <- with_cc_dvid(ev)
   ev$CONMED_PROBENECID <- as.integer(on)
   rxode2::rxSolve(mod0, ev, returnType = "data.frame")
 }
@@ -486,7 +493,7 @@ means, not medians.
 
 ```{r cohort}
 set.seed(20250101)
-ev_cohort <- rxode2::et(seq(0, 24, by = 1), cmt = "Cc") |> as.data.frame()
+ev_cohort <- rxode2::et(seq(0, 24, by = 1), cmt = "central") |> with_cc_dvid()
 ev_cohort$CONMED_PROBENECID <- 0
 
 cohort <- rxode2::rxSolve(mod, ev_cohort, nSub = 200, returnType = "data.frame")

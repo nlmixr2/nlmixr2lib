@@ -235,13 +235,13 @@ Kozielska_2012_risperidone_rat <- function() {
     # Plasma and brain concentrations were fitted log-transformed, so the
     # tabulated proportional errors are SDs on the log scale (lnorm).
     expSd <- 0.233
-    label("Plasma risperidone residual SD (log scale)") # Table II: proportional residual error, risperidone 0.233
+    label("Plasma risperidone residual SD; log scale (unitless)") # Table II: proportional residual error, risperidone 0.233
     expSd_9oh <- 0.186
-    label("Plasma paliperidone residual SD (log scale)") # Table II: proportional residual error, paliperidone 0.186
+    label("Plasma paliperidone residual SD; log scale (unitless)") # Table II: proportional residual error, paliperidone 0.186
     expSd_Cbrain <- 0.362
-    label("Brain risperidone residual SD (log scale)") # Table III: proportional BC RIS 0.362
+    label("Brain risperidone residual SD; log scale (unitless)") # Table III: proportional BC RIS 0.362
     expSd_Cbrain_9oh <- 0.424
-    label("Brain paliperidone residual SD (log scale)") # Table III: proportional BC PALI 0.424
+    label("Brain paliperidone residual SD; log scale (unitless)") # Table III: proportional BC PALI 0.424
     addSd_D2RO <- 0.177
     label("D2 receptor occupancy additive residual SD (fraction)") # Table III: additive % D2 RO 17.7 (percentage points)
     addSd_RO_5HT2A <- 0.182

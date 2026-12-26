@@ -203,8 +203,8 @@ JacoboCabral_2015_tacrolimus <- function() {
     # *1/*3) or 1 + theta9 (if *1/*1) or 1 (if *3/*3 reference). Both
     # indicators are 0 for the *3/*3 reference; the paired indicators are
     # mutually exclusive so at most one contributes a nonzero deviation.
-    e_cyp3a5_het_cl <- 0.50; label("CL/F linear-deviation effect of CYP3A5*1/*3 heterozygote (+50%; unitless)")  # Jacobo-Cabral 2015 Table 2, theta8 = 0.50 (RSE 38%)
-    e_cyp3a5_hom_cl <- 0.93; label("CL/F linear-deviation effect of CYP3A5*1/*1 homozygote (+93%; unitless)")    # Jacobo-Cabral 2015 Table 2, theta9 = 0.93 (RSE 33%)
+    e_cyp3a5_het_cl <- 0.50; label("CL/F linear-deviation effect of CYP3A5*1/*3 heterozygote; +50% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta8 = 0.50 (RSE 38%)
+    e_cyp3a5_hom_cl <- 0.93; label("CL/F linear-deviation effect of CYP3A5*1/*1 homozygote; +93% (unitless)")    # Jacobo-Cabral 2015 Table 2, theta9 = 0.93 (RSE 33%)
 
     # Formulation effects on Ka -- Jacobo-Cabral 2015 Table 2 covariate
     # equation 'Ka (h^-1) = theta1 * Ka_FOR' with Ka_FOR = 1 + theta13
@@ -212,16 +212,16 @@ JacoboCabral_2015_tacrolimus <- function() {
     # indicators are mutually exclusive (a subject is either in the
     # documented-non-Limustin reference pool, the Limustin stratum, or the
     # unknown stratum).
-    e_form_limustin_ka <- -0.76; label("Ka linear-deviation effect of Limustin formulation (-76%; unitless)")  # Jacobo-Cabral 2015 Table 2, theta13 = -0.76 (RSE 6%)
-    e_form_unk_ka      <- -0.51; label("Ka linear-deviation effect of unknown formulation (-51%; unitless)")   # Jacobo-Cabral 2015 Table 2, theta14 = -0.51 (RSE 23%)
+    e_form_limustin_ka <- -0.76; label("Ka linear-deviation effect of Limustin formulation; 76% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta13 = -0.76 (RSE 6%)
+    e_form_unk_ka      <- -0.51; label("Ka linear-deviation effect of unknown formulation; 51% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta14 = -0.51 (RSE 23%)
 
     # Formulation effects on relative bioavailability F -- Jacobo-Cabral
     # 2015 Table 2 covariate equation 'F = 100 * F_DTOT * F_FOR' with
     # F_FOR = 1 + theta11 (Limustin) or 1 + theta12 (Unknown) or 1
     # (reference pool). The reference subject's F is anchored at 100% so
     # the relative-bioavailability multipliers are unitless.
-    e_form_limustin_fdepot <- -0.53; label("F linear-deviation effect of Limustin formulation (-53%; unitless)")  # Jacobo-Cabral 2015 Table 2, theta11 = -0.53 (RSE 22%)
-    e_form_unk_fdepot      <- -0.53; label("F linear-deviation effect of unknown formulation (-53%; unitless)")   # Jacobo-Cabral 2015 Table 2, theta12 = -0.53 (RSE 16%)
+    e_form_limustin_fdepot <- -0.53; label("F linear-deviation effect of Limustin formulation; 53% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta11 = -0.53 (RSE 22%)
+    e_form_unk_fdepot      <- -0.53; label("F linear-deviation effect of unknown formulation; 53% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta12 = -0.53 (RSE 16%)
 
     # Per-dose-amount effect on F -- Jacobo-Cabral 2015 Table 2 covariate
     # equation 'F_DTOT = exp(theta10 * (Dose - 2))', where Dose is the
@@ -255,7 +255,7 @@ JacoboCabral_2015_tacrolimus <- function() {
     # other tacrolimus models in nlmixr2lib (Storset 2014 propSd = 0.149;
     # Bergmann 2014 propSd = 0.183) and reproduces the observed-vs-
     # predicted spread in Jacobo-Cabral 2015 Figure 2.
-    propSd <- 0.12; label("Proportional residual error (fraction; encoded from the paper's additive-on-log SD = 0.12)")  # Jacobo-Cabral 2015 Table 2, residual SD = 0.12 on ln scale
+    propSd <- 0.12; label("Proportional residual error; encoded from the paper's additive-on-log SD = 0.12 (fraction)")  # Jacobo-Cabral 2015 Table 2, residual SD = 0.12 on ln scale
   })
 
   model({

@@ -78,7 +78,7 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
     lkg_res <- log(0.0556)
     label("Proliferation rate constant of resistant cells lambda_R (1/day)") # Table 2 Hypothesis 1: lambda_R = 0.0556 (RSE 49.1%)
     lkkill <- log(0.0139)
-    label("Cell-kill rate constant of sensitive cells per unit daily dose kD (1/day per mg/kg)") # Table 2 Hypothesis 1: kD = 0.0139 (RSE 11.7%); multiplies D in Eq 2, Fig 5 confirms 0.21 1/day at 15 mg/kg
+    label("Cell-kill rate constant of sensitive cells per unit daily dose kD (1/day/(mg/kg))") # Table 2 Hypothesis 1: kD = 0.0139 (RSE 11.7%); multiplies D in Eq 2, Fig 5 confirms 0.21 1/day at 15 mg/kg
     lrbase <- log(137)
     label("Total tumour bioluminescence at randomisation (1e6 photons/s)") # Table 2 Hypothesis 1: Baseline = 137 x 10^6 p/s (RSE 19.6%)
     logitfsens <- logit(0.987)

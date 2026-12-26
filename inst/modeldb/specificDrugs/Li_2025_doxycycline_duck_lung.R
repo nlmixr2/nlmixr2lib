@@ -86,7 +86,7 @@ Li_2025_doxycycline_duck_lung <- function() {
     # variability and no residual standard deviation, so the residual SD is held
     # at zero for deterministic typical-value simulation.
     propSd <- fixed(0)
-    label("Proportional residual error on lung doxycycline concentration (0; not reported in Li 2025)")  # Li 2025 reported no residual error model
+    label("Proportional residual error on lung doxycycline concentration; 0; not reported in Li 2025 (fraction)")  # Li 2025 reported no residual error model
   })
 
   model({

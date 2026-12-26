@@ -78,7 +78,7 @@ TerHeine_2018_everolimus <- function() {
         "liver model and the whole-blood-to-plasma back-conversion in the",
         "vignette."
       ),
-      units = "fraction (0 - 1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -90,7 +90,8 @@ TerHeine_2018_everolimus <- function() {
         "assayed whole-blood concentrations (Methods 'Structural model",
         "development', binding equation; Bmax = 0.964 mg/L, Kd = 0.0920",
         "mg/L, Kns = 0.153). Cohort range 0.28 - 0.50 (Table 1; transplant",
-        "median 0.36, cancer median 0.38)."
+        "median 0.36, cancer median 0.38).",
+        "Units: 0 - 1."
       ),
       source_name = "Ht (fraction)"
     ),

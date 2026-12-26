@@ -30,10 +30,10 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
     ),
     FF_VL_BL = list(
       description = "Subject's own baseline vastus lateralis fat fraction (MR spectroscopy)",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_VL_BL / 0.04)^beta for boys younger than 7 years at baseline and (FF_VL_BL / 0.17)^beta for older boys (Supplement 2: 'logtBSFFVLYOUNG = log(BSFFVLYOUNG/0.04)', 'logtBSFFVLOLD = log(BSFFVLOLD/0.17)'). Effects on the 6MWD intercept (old -0.04), the age at half-maximal 6MWD decrease (old -0.05, young -0.14), the 6MWD Hill coefficient (old 0.28), the age at half-maximal FFVL increase (old -0.12, young -0.17) and the FFVL Hill coefficient (young -0.32).",
+      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_VL_BL / 0.04)^beta for boys younger than 7 years at baseline and (FF_VL_BL / 0.17)^beta for older boys (Supplement 2: 'logtBSFFVLYOUNG = log(BSFFVLYOUNG/0.04)', 'logtBSFFVLOLD = log(BSFFVLOLD/0.17)'). Effects on the 6MWD intercept (old -0.04), the age at half-maximal 6MWD decrease (old -0.05, young -0.14), the 6MWD Hill coefficient (old 0.28), the age at half-maximal FFVL increase (old -0.12, young -0.17) and the FFVL Hill coefficient (young -0.32). Units: 0-1.",
       source_name = "BSFFVL, split into BSFFVLYOUNG / BSFFVLOLD"
     ),
     AGE_BASE = list(
@@ -76,13 +76,13 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
     # 6MWD sigmoid Imax (Kim 2023 Equation 4)
     le0_walk_dist <- log(354.02); label("6MWD extrapolated to age 0, S0_6MWD (m)") # Table 1 TV_S0,6MWD = 354.02 (RSE 0.955%)
     limax_walk_dist <- fixed(log(1)); label("Maximum fractional decrease in 6MWD, DPmax_6MWD (unitless)") # Table 1 TV_DPmax,6MWD = 1 (Fixed); Supplement 2 'Imax_pop = {value=1, method=FIXED}'
-    lt50max_walk_dist <- log(11.73); label("Age at half of the maximum 6MWD decrease, DPT50_6MWD (years)") # Table 1 TV_DPT50,6MWD = 11.73 (RSE 4.35%)
+    lt50max_walk_dist <- log(11.73); label("Age at half of the maximum 6MWD decrease, DPT50_6MWD (year)") # Table 1 TV_DPT50,6MWD = 11.73 (RSE 4.35%)
     lhill_walk_dist <- log(53.7); label("Hill coefficient of the 6MWD age sigmoid, gamma_6MWD (unitless)") # Table 1 TV_gamma,6MWD = 53.7 (RSE 10.5%)
 
     # FFVL sigmoid Emax (Kim 2023 Equation 5)
     le0_ff_vl <- log(0.032); label("FFVL extrapolated to age 0, S0_FF (fraction)") # Table 1 TV_S0,FF = 0.032 (RSE 9.04%)
     logitemax_ff_vl <- qlogis(0.72); label("Maximum increase in FFVL, DPmax_FF, on the logit scale (fraction)") # Table 1 TV_DPmax,FF = 0.72 (RSE 4.62%); Supplement 2 'Emax = {distribution=logitNormal}' on (0, 1)
-    lt50max_ff_vl <- log(11.59); label("Age at half of the maximum FFVL increase, DPT50_FF (years)") # Table 1 TV_DPT50,FF = 11.59 (RSE 2.29%)
+    lt50max_ff_vl <- log(11.59); label("Age at half of the maximum FFVL increase, DPT50_FF (year)") # Table 1 TV_DPT50,FF = 11.59 (RSE 2.29%)
     lhill_ff_vl <- log(7.62); label("Hill coefficient of the FFVL age sigmoid, gamma_FF (unitless)") # Table 1 TV_gamma,FF = 7.62 (RSE 6.72%)
 
     # Covariate effects (Kim 2023 Equation 3): power terms of baseline
@@ -116,7 +116,7 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
     # Residual error: proportional for 6MWD, Monolix combined1 for FFVL
     # (Supplement 2 'errorModel=proportional(b1)', 'combined1(a2, b2)').
     propSd_walk_dist <- 0.11; label("Proportional residual SD, 6MWD (fraction)") # Table 1 Prop_6MWD = 0.11 (RSE 4.77%)
-    addSd_ff_vl <- 0.01; label("Additive residual SD, FFVL (fraction units)") # Table 1 Add_FF = 0.01 (RSE 26.3%)
+    addSd_ff_vl <- 0.01; label("Additive residual SD, FFVL (fraction)") # Table 1 Add_FF = 0.01 (RSE 26.3%)
     propSd_ff_vl <- 0.12; label("Proportional residual SD, FFVL (fraction)") # Table 1 Prop_FF = 0.12 (RSE 9.53%)
   })
   model({

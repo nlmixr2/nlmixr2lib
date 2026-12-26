@@ -91,7 +91,7 @@ Srivastava_2016_amikacin_hfs_aucmic <- function() {
     # No residual error was reported (only r^2, plus AIC for the HFS fits), so the model is for
     # typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Figure 5 reports r^2 only; no residual SD or standard errors
+    label("Additive residual SD; not reported (log10 CFU/mL)") # Figure 5 reports r^2 only; no residual SD or standard errors
   })
 
   model({

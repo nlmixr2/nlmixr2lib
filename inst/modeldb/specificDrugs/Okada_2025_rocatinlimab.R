@@ -82,12 +82,12 @@ Okada_2025_rocatinlimab <- function() {
     lfdepot <- log(0.855);   label("Subcutaneous bioavailability (fraction)")
 
     # Power exponents and disease shifts (Table S3)
-    e_wt_cl        <-  0.923; label("Body-weight power exponent on CL (unitless; reference 70 kg)")
-    e_wt_vc        <-  0.828; label("Body-weight power exponent on V1 (unitless; reference 70 kg)")
-    e_wt_vmax      <-  0.494; label("Body-weight power exponent on Vmax (unitless; reference 70 kg)")
-    e_alb_cl       <- -1.30;  label("Serum-albumin power exponent on CL (unitless; reference 44 g/L)")
-    e_psoriasis_cl <- -0.372; label("Multiplicative shift on CL for psoriasis vs non-psoriasis (fractional)")
-    e_healthy_vmax      <- -0.532; label("Multiplicative shift on Vmax for healthy volunteers vs patients (fractional)")
+    e_wt_cl        <-  0.923; label("Body-weight power exponent on CL; reference 70 kg (unitless)")
+    e_wt_vc        <-  0.828; label("Body-weight power exponent on V1; reference 70 kg (unitless)")
+    e_wt_vmax      <-  0.494; label("Body-weight power exponent on Vmax; reference 70 kg (unitless)")
+    e_alb_cl       <- -1.30;  label("Serum-albumin power exponent on CL; reference 44 g/L (unitless)")
+    e_psoriasis_cl <- -0.372; label("Multiplicative shift on CL for psoriasis vs non-psoriasis (fraction)")
+    e_healthy_vmax      <- -0.532; label("Multiplicative shift on Vmax for healthy volunteers vs patients (fraction)")
 
     # Inter-individual variability (BSV); omega^2 = log(CV^2 + 1)
     etalcl   ~ 0.04600  # 21.7% CV (Table S3)
@@ -101,7 +101,7 @@ Okada_2025_rocatinlimab <- function() {
     # Table S3 reports two additive-on-log-scale SDs (SIGMA fixed at 1; SD switched by patient/healthy):
     #   ADD ERR1 = 9.3 %CV (healthy), ADD ERR2 = 16.4 %CV (patients).
     # Population PK target is the AD patient cohort, so the patient SD is used as the single propSd.
-    propSd <- 0.164; label("Proportional residual error for patients (fraction; ADD ERR2 from Table S3 = 16.4% CV)")
+    propSd <- 0.164; label("Proportional residual error for patients; ADD ERR2 from Table S3 = 16.4% CV (fraction)")
   })
 
   model({

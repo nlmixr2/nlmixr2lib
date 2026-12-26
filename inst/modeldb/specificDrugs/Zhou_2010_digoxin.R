@@ -69,9 +69,9 @@ Zhou_2010_digoxin <- function() {
     # paper's reported (1 - theta * cov) multiplicative linear-deviation form, so the
     # coefficients are stored with their paper-reported positive sign and the minus
     # sign appears explicitly in model() below.
-    e_conmed_spiron_cl <- 0.412;  label("Multiplicative linear-deviation effect of spironolactone on Cl/F (unitless; applied as (1 - e * CONMED_SPIRON))") # Table 7: theta_SPI-Cl = 0.412 (RSE 26.5%, 95% CI 0.198-0.626)
-    e_wt_cl <- 0.0101;            label("Multiplicative linear-deviation slope of WT on Cl/F (1/kg; applied as (1 - e * (WT - 62.9)))")                # Table 7: theta_WT-Cl = 0.0101 (RSE 120%, 95% CI -0.0136 to 0.0338)
-    e_creat_cl <- 0.00120;        label("Multiplicative linear-deviation slope of CREAT on Cl/F (L/umol; applied as (1 - e * (CREAT - 126.8)))")       # Table 7: theta_Cr-Cl = 0.00120 (RSE 45.8%, 95% CI 0.000122-0.00228)
+    e_conmed_spiron_cl <- 0.412;  label("Multiplicative linear-deviation effect of spironolactone on Cl/F; applied as (1 - e * CONMED_SPIRON) (unitless)") # Table 7: theta_SPI-Cl = 0.412 (RSE 26.5%, 95% CI 0.198-0.626)
+    e_wt_cl <- 0.0101;            label("Multiplicative linear-deviation slope of WT on Cl/F; applied as (1 - e * (WT - 62.9)) (1/kg)")                # Table 7: theta_WT-Cl = 0.0101 (RSE 120%, 95% CI -0.0136 to 0.0338)
+    e_creat_cl <- 0.00120;        label("Multiplicative linear-deviation slope of CREAT on Cl/F; applied as (1 - e * (CREAT - 126.8)) (L/umol)")       # Table 7: theta_Cr-Cl = 0.00120 (RSE 45.8%, 95% CI 0.000122-0.00228)
 
     # Inter-individual variability (Zhou 2010 Table 7 final model). Reported as CV%
     # on the linear scale; converted to log-normal variance via omega^2 = log(CV^2 + 1).

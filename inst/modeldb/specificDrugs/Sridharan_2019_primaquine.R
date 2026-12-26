@@ -147,7 +147,7 @@ Sridharan_2019_primaquine <- function() {
     # matches NONMEM's Y = F * (1 + EPS_prop) + EPS_add.
     # ------------------------------------------------------------------
     propSd <- 0.3206
-    label("Proportional residual error (fraction of the predicted concentration)") # Table 2 'Proportional (per cent CV) 32.06', RSE 12.526; bootstrap median 31.9786
+    label("Proportional residual error; fraction of the predicted concentration (fraction)") # Table 2 'Proportional (per cent CV) 32.06', RSE 12.526; bootstrap median 31.9786
     addSd <- 1.5
     label("Additive residual error standard deviation (ng/mL)") # Table 2 'Additive (ng/ml) 1.5', RSE 102.5 (Results text says 116%); bootstrap median 1.4913, 95% CI 0.015-2.88
   })

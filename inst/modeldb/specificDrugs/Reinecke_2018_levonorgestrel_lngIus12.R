@@ -113,12 +113,12 @@ Reinecke_2018_levonorgestrel_lngIus12 <- function() {
     # carries the tabulated number. C13 is dimensionless.
     # ------------------------------------------------------------------
     lc12 <- log(298)     ; label("Zero-order release rate C12 (ng/h)")                          # Table S2, final comprehensive model, C12 LNG-IUS 12 = 298 (291-305) ng/h
-    lc13 <- log(0.139)   ; label("Second release process coefficient C13 (dimensionless)")      # Table S2, final comprehensive model, C13 LNG-IUS 12 = 0.139 (0.101-0.177)
+    lc13 <- log(0.139)   ; label("Second release process coefficient C13 (unitless)")      # Table S2, final comprehensive model, C13 LNG-IUS 12 = 0.139 (0.101-0.177)
     lt1  <- log(9100)    ; label("Time parameter T1 for the drop in release process 2 (h)")     # Table S2, final comprehensive model, T1 LNG-IUS 12 = 9100 (5470-12 700)
 
     # Absolute bioavailability on the logit scale: TF = 5.09 gives
     # F = 0.994, matching the value Table S2 prints in parentheses.
-    logitfdepot <- 5.09  ; label("Logit-transformed absolute bioavailability of the LNG-IUS 12 reservoir (logit units)")  # Table S2, final comprehensive model, F LNG-IUS 12 = 5.09 (4.20-5.98), i.e. 0.994 (0.985-0.997)
+    logitfdepot <- 5.09  ; label("Logit-transformed absolute bioavailability of the LNG-IUS 12 reservoir (unitless)")  # Table S2, final comprehensive model, F LNG-IUS 12 = 5.09 (4.20-5.98), i.e. 0.994 (0.985-0.997)
 
     # Levonorgestrel disposition, shared across all arms of the
     # comprehensive fit. cl and q are clearances of UNBOUND drug.
@@ -135,8 +135,8 @@ Reinecke_2018_levonorgestrel_lngIus12 <- function() {
     lri         <- fixed(log(0.232))     ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
 
     # Body-weight power exponents.
-    e_wt_cl         <-  0.823  ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl")                 # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
-    e_wt_rbase_shbg <- -0.950  ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg") # Table S2, final comprehensive model, C_WGHT,SBL = -0.950 (-1.04 to -0.863)
+    e_wt_cl         <-  0.823  ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl (unitless)")                 # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
+    e_wt_rbase_shbg <- -0.950  ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg (unitless)") # Table S2, final comprehensive model, C_WGHT,SBL = -0.950 (-1.04 to -0.863)
 
     # Inter-individual variability; diagonals inverted from the reported
     # CV(%) via log(1 + CV^2) per Table S2 footnote d, off-diagonal

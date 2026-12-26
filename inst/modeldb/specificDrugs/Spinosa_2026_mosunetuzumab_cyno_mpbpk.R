@@ -141,7 +141,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     thalf_cd20 <- fixed(1.0); label("CD20 turnover half-life (day)") # Table S2 T1/2,CD20 = 1.0 day; workbook Thalf_mR1 = 1
     thalf_cd3 <- fixed(0.7083); label("CD3 turnover half-life (day)") # workbook Thalf_mR2 = 0.7083 day; Table S2 T1/2,CD3 = 0.7 day
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not estimated in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not estimated in the source (fraction)")
   })
 
   model({

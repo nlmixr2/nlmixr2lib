@@ -104,9 +104,9 @@ Emoto_2016_sirolimus <- function() {
     # Figure 1 legend). The deposited control stream (Supplement 2) carries
     # only the initial estimates (17, 60, 3).
     lcl <- log(18.1)
-    label("Fully matured size-normalised apparent clearance CLmatured (L/h/70kg)") # Table 2 CLmatured = 18.1 L/h/70kg (RSE 4.7%)
+    label("Fully matured size-normalised apparent clearance CLmatured; for a 70 kg reference (L/h)") # Table 2 CLmatured = 18.1 L/h/70kg (RSE 4.7%)
     ltm50_cl <- log(62.9)
-    label("Postmenstrual age at half of CLmatured, TM50 (weeks)") # Table 2 TM50 = 62.9 weeks (RSE 8.4%)
+    label("Postmenstrual age at half of CLmatured, TM50 (week)") # Table 2 TM50 = 62.9 weeks (RSE 8.4%)
     lhill <- log(2.94)
     label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 Hill = 2.94 (RSE 16.4%)
 

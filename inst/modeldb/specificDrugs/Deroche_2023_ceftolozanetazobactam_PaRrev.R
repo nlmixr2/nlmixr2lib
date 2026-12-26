@@ -77,14 +77,14 @@ Deroche_2023_ceftolozanetazobactam_PaRrev <- function() {
     tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S3, PaR-AmpCPaS/AmpDPaS column: Tlag2 = 0 (fixed)
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S3) ------
-    emax        <- 3.09; label("Maximum effect rate constant E_max (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
+    emax        <- 3.09; label("Maximum effect rate constant E_max; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
     ec50off     <- 6.77; label("C/T concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S3, PaR-AmpCPaS/AmpDPaS column: EC50,off = 6.77 mg/L
     ec50on      <- 269; label("C/T concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S3, PaR-AmpCPaS/AmpDPaS column: EC50,on = 269 mg/L
-    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
+    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S3, PaR-AmpCPaS/AmpDPaS column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 0.9813; label("Additive residual SD on log10 CFU/mL scale")                      # Table S3, PaR-AmpCPaS/AmpDPaS column: sigma^2 = 0.963 (variance); SD = sqrt(sigma^2) = 0.9813
+    addSd       <- 0.9813; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S3, PaR-AmpCPaS/AmpDPaS column: sigma^2 = 0.963 (variance); SD = sqrt(sigma^2) = 0.9813
   })
 
   model({

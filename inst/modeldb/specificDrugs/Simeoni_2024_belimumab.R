@@ -77,8 +77,8 @@ Simeoni_2024_belimumab <- function() {
     e_ffm_cl <- 0.624; label("Power exponent of baseline FFM on CL and Q (unitless)") # Online Resource 7: x (FFMBL/38.4)^theta on CL = 0.624; Q row 'See FFMBL on CL'
     e_ffm_vc <- 0.723; label("Power exponent of baseline FFM on V1 and V2 (unitless)") # Online Resource 7: x (FFMBL/38.4)^theta on V1 = 0.723; V2 row 'See FFMBL on V1'
     e_alb_cl <- -1.74; label("Power exponent of serum albumin on CL at zero proteinuria (unitless)") # Online Resource 7: theta1 = -1.74 in (ALB/42)^(theta1/(1+theta2*PROT))
-    e_upcr_alb_cl <- 0.0832; label("Attenuation of the albumin exponent on CL per unit uPCR (g/g)^-1") # Online Resource 7: theta2 = 0.0832 in (ALB/42)^(theta1/(1+theta2*PROT))
-    e_upcr_cl <- 0.0663; label("Linear increase in CL per unit uPCR (g/g)^-1") # Online Resource 7: x (1 + theta*PROT) = 0.0663
+    e_upcr_alb_cl <- 0.0832; label("Attenuation of the albumin exponent on CL per unit uPCR (1/(g/g))") # Online Resource 7: theta2 = 0.0832 in (ALB/42)^(theta1/(1+theta2*PROT))
+    e_upcr_cl <- 0.0663; label("Linear increase in CL per unit uPCR (1/(g/g))") # Online Resource 7: x (1 + theta*PROT) = 0.0663
 
     # IIV -- log-scale variances, Simeoni 2024 Online Resource 7 (no
     # covariances reported; none on Q)

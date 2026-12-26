@@ -92,23 +92,23 @@ Ooi_2023_bevurogant_pasi <- function() {
 
   ini({
     # Baseline on the logit scale, with a Box-Cox transformed random effect
-    logitrbase <- -0.780; label("Logit of the baseline disease state, sPGA 3 (logit)") # Table 3 'Baseline' = -0.780
-    e_spga_rbase <- 0.154; label("Additive shift of baseline sPGA 4 on the logit baseline (logit)") # Table 3 'Baseline sPGA effect on baseline' = 0.154
+    logitrbase <- -0.780; label("Logit of the baseline disease state, sPGA 3 (unitless)") # Table 3 'Baseline' = -0.780
+    e_spga_rbase <- 0.154; label("Additive shift of baseline sPGA 4 on the logit baseline (unitless)") # Table 3 'Baseline sPGA effect on baseline' = 0.154
     boxcox_rbase <- 3.03; label("Box-Cox shape parameter of the baseline random effect (unitless)") # Table 3 'Box-Cox coefficient for baseline' = 3.03
 
     # Placebo effect: typical value 0, individual values only
-    pmax <- fixed(0); label("Typical maximum placebo response on the latent scale (probit units)") # Table 3 'Maximum placebo response' = 0
+    pmax <- fixed(0); label("Typical maximum placebo response on the latent scale; probit scale (unitless)") # Table 3 'Maximum placebo response' = 0
 
     # Drug effect: Imax per prior-biologic category (probability scale -> logit)
-    logitimax_bionaive <- logit(0.411); label("Logit of Imax, no prior biologic use (logit)") # Table 3 'I max for no prior biologic use' = 0.411
-    logitimax_nonil17 <- logit(0.284); label("Logit of Imax, prior non-IL-17-inhibitor biologic use (logit)") # Table 3 'I max for prior non-IL-17 inhibitor use' = 0.284
-    logitimax_il17 <- logit(0.186); label("Logit of Imax, prior IL-17 inhibitor use (logit)") # Table 3 'I max for prior IL-17 inhibitor use' = 0.186
+    logitimax_bionaive <- logit(0.411); label("Logit of Imax, no prior biologic use (unitless)") # Table 3 'I max for no prior biologic use' = 0.411
+    logitimax_nonil17 <- logit(0.284); label("Logit of Imax, prior non-IL-17-inhibitor biologic use (unitless)") # Table 3 'I max for prior non-IL-17 inhibitor use' = 0.284
+    logitimax_il17 <- logit(0.186); label("Logit of Imax, prior IL-17 inhibitor use (unitless)") # Table 3 'I max for prior IL-17 inhibitor use' = 0.186
     lic50 <- log(490); label("CAV at half-maximal inhibition (nmol/L)") # Table 3 'IC50 (nmol/L)' = 490
     lhill <- fixed(log(1)); label("Sigmoidicity of the Imax function (unitless)") # Table 3 'gamma' = 1.00
     lthalfrec <- log(33.8); label("Half-life of the disease-state turnover (day)") # Table 3 'Half-life to reach I max (days)' = 33.8
 
     # Scaling of the bounded-integer model (SD of the latent value)
-    addSd_pasiprobit <- 0.0981; label("Scaling parameter g, SD on the probit scale of the PASI categories (probit units)") # Table 3 'Scaling parameter' = 0.0981
+    addSd_pasiprobit <- 0.0981; label("Scaling parameter g, SD on the probit scale of the PASI categories (unitless)") # Table 3 'Scaling parameter' = 0.0981
 
     # IIV (Table 3 SDs; control stream $OMEGA variances). The scaling and Imax
     # random effects are correlated (r = 0.709).

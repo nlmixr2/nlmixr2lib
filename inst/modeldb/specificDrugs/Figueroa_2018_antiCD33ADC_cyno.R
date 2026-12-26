@@ -45,8 +45,8 @@ Figueroa_2018_antiCD33ADC_cyno <- function() {
 
     # Residual-error magnitudes were not reported (proportional weighting for
     # PK and constant weighting for RO, Materials and methods 'PKPD modeling').
-    propSd <- fixed(0); label("Proportional residual error on Cc (fraction); not reported")
-    addSd_RO <- fixed(0); label("Additive residual error on RO (%); not reported")
+    propSd <- fixed(0); label("Proportional residual error on Cc; not reported (fraction)")
+    addSd_RO <- fixed(0); label("Additive residual error on RO; not reported (%)")
   })
   model({
     cl <- exp(lcl)

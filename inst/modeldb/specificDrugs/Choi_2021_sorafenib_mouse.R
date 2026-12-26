@@ -85,8 +85,8 @@ Choi_2021_sorafenib_mouse <- function() {
     # magnitude is not printed and is derived as sqrt(MSE) of the reported
     # fit. The oral-arm MSE is used for the concentration because the
     # tumor-growth study dosed orally (the IV-arm MSE is 0.0741).
-    expSd           <- sqrt(0.337); label("Exponential residual error on sorafenib plasma concentration (SD, log scale)")  # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
-    expSd_tumor_vol <- sqrt(0.149); label("Exponential residual error on tumor volume (SD, log scale)")                    # derived: sqrt(Table 2 Sor MSE = 0.149)
+    expSd           <- sqrt(0.337); label("Exponential residual error on sorafenib plasma concentration; SD, log scale (unitless)")  # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
+    expSd_tumor_vol <- sqrt(0.149); label("Exponential residual error on tumor volume; SD, log scale (unitless)")                    # derived: sqrt(Table 2 Sor MSE = 0.149)
   })
 
   model({

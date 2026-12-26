@@ -175,7 +175,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     # Residual error. The PK model's proportional error (additive on the log
     # scale) is named in Methods but its magnitude is not reported, so it is
     # carried as fixed(0). The tumor-volume error is the xenograft fit's.
-    propSd <- fixed(0); label("Proportional residual error on PAA (fraction; ZERO -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error on PAA; ZERO -- not reported in the source (fraction)")
     addSd_tumor_vol <- fixed(0.827); label("Additive residual error on tumor volume (mm^3)") # Table 1 Mice PKPD TGI: RUV1 SD additive component = 0.827
     propSd_tumor_vol <- fixed(0.437); label("Proportional residual error on tumor volume (fraction)") # Table 1 Mice PKPD TGI: RUV2 SD proportional component = 0.437
   })

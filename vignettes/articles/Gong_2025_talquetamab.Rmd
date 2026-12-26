@@ -64,7 +64,7 @@ population PK model") and its footnotes; the structure is **Figure S5**.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL0) | 2.08 L/day | Table S5, RSE 6.58% |
-| `cl_exp_famp` (CLPCT - 1) | 0.512 - 1 | Table S5 CLPCT = 0.512, RSE 4.32% |
+| `lcl_exp_finf` (CLPCT) | 0.512 | Table S5 CLPCT = 0.512, RSE 4.32% |
 | `lcl_exp_kdes` (KDES) | 0.0229 1/day | Table S5, RSE 7.21% |
 | `lvc` (V1) | 4.30 L | Table S5, RSE 2.54% |
 | `lq` (Q) | 1.01 L/day | Table S5, RSE 6.10% |
@@ -76,7 +76,7 @@ population PK model") and its footnotes; the structure is **Figure S5**.
 | `e_wt_vc` | 0.670 | Table S5 "BWT on V1", footnote b |
 | `e_mm_nigg_cl` | -0.547 | Table S5 "IgG or non-IgG on CL0"; footnote a factor 0.453 |
 | `e_iss_ii_iii_cl` | 0.318 | Table S5 "ISS II or III on CL0"; footnote a factor 1.318 |
-| `etalcl`, `etacl_exp_famp`, `etalvc`, `etalcl_exp_kdes`, `etalq`, `etalvp`, `etalka`, `etalfdepot`, `etald1` | log(1 + CV^2) with CV 51.7, 59.7, 22.3, 67.4, 39.4, 82.8, 65.9, 80.8, 145.3% | Table S5 IIV column |
+| `etalcl`, `etalcl_exp_finf`, `etalvc`, `etalcl_exp_kdes`, `etalq`, `etalvp`, `etalka`, `etalfdepot`, `etald1` | log(1 + CV^2) with CV 51.7, 59.7, 22.3, 67.4, 39.4, 82.8, 65.9, 80.8, 145.3% | Table S5 IIV column |
 | `propSd` | 0.220 | Table S5 "Proportional error (CV%)" |
 | `CL0 = 2.08 (BWT/74.8)^0.672 0.453^{non-IgG} 1.318^{ISS II/III}` | n/a | Table S5 footnote a |
 | `CL = CL0 CLPCT + CL0 (1 - CLPCT) exp(-0.0229 t)` | n/a | Table S5 footnote a; Figure S5 |
@@ -335,7 +335,7 @@ hl <- sim |>
   slice(1) |>
   ungroup() |>
   mutate(
-    clpct_i = 1 + cl_exp_famp_i,
+    clpct_i = cl_exp_finf,
     thalf_start = beta_half_life(cl0, vc, q, vp),
     thalf_ss = beta_half_life(cl0 * clpct_i, vc, q, vp)
   )
@@ -495,10 +495,10 @@ stopifnot(
 * **CV to variance.** The paper does not state its CV definition; the exact
   log-normal relation `omega^2 = log(1 + CV^2)` is used for every eta. No
   covariances are reported, so the etas are independent.
-* **CLPCT parameterisation.** The model stores CLPCT as the registered signed
-  amplitude `cl_exp_famp = CLPCT - 1`, so `cl = CL0 * (1 + cl_exp_famp * (1 -
-  exp(-KDES t)))`; this is algebraically identical to Table S5 footnote a. The
-  CLPCT eta multiplies CLPCT itself.
+* **CLPCT parameterisation.** The model stores CLPCT as the registered
+  steady-state-to-baseline ratio `lcl_exp_finf = log(CLPCT)`, so
+  `cl = CL0 * (cl_exp_finf + (1 - cl_exp_finf) * exp(-KDES t))`, which is
+  Table S5 footnote a as printed. The CLPCT eta is log-normal on CLPCT itself.
 * **Pooled ISS effect.** Gong 2025 estimates one factor (1.318) for ISS stage II
   or III; the model applies it as `(1 + 0.318 * (ISS_II + ISS_III))`. Figure 4's
   separate 0.77 and 0.71 ratios come from post hoc exposures, not from separate

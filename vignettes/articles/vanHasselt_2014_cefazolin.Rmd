@@ -300,16 +300,18 @@ n_doses <- 8L # enough to reach steady state
 ```
 
 ```{r solve-helper}
-# Both PK models declare TWO endpoints (Cc and Cunbound). Observation rows must
-# therefore name a declared endpoint, and rxSolve needs useLinCmt = FALSE --
+# Both PK models declare TWO endpoints (Cc and Cunbound). Observation rows sit on
+# the ODE state `central` with dvid = 1 (Cc, the first endpoint), and rxSolve
+# needs useLinCmt = FALSE --
 # its default ODE->linCmt conversion corrupts the dvid->cmt mapping for this
 # model shape.
 solve_profile <- function(ui, ega, ii, typical = TRUE, n = 1L, id_offset = 0L) {
   last_dose <- ii * (n_doses - 1L)
   grid <- seq(last_dose, last_dose + ii, by = 1)
   ev <- rxode2::et(amt = 2000, dur = 30, ii = ii, addl = n_doses - 1L, cmt = "central") |>
-    rxode2::et(grid, cmt = "Cc")
+    rxode2::et(grid, cmt = "central")
   d <- as.data.frame(ev)
+  d$dvid <- ifelse(d$evid == 0L, 1L, NA_integer_)
   d <- d[rep(seq_len(nrow(d)), times = n), ]
   d$id <- id_offset + rep(seq_len(n), each = nrow(d) / n)
   d$EGA <- ega

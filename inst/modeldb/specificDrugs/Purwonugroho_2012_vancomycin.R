@@ -83,7 +83,7 @@ Purwonugroho_2012_vancomycin <- function() {
     # Purwonugroho 2012 Table 2 (final model). Both covariate relationships are
     # through-origin linear terms, so lcl and lvc are the log of the slope:
     #   CL (L/h) = theta1 * CLCr (mL/min);  V1 (L) = theta2 * Age (years).
-    lcl <- log(0.044); label("Clearance per unit Cockcroft-Gault CRCL (L/h per mL/min)") # Table 2 theta1 = 0.044 (estimation error 22.34%)
+    lcl <- log(0.044); label("Clearance per unit Cockcroft-Gault CRCL (L/h/(mL/min))") # Table 2 theta1 = 0.044 (estimation error 22.34%)
     lvc <- log(0.542); label("Central volume per year of age (L/year)") # Table 2 theta2 = 0.542 (estimation error 16.00%)
     lq <- log(6.95); label("Intercompartmental clearance Q (L/h)") # Table 2 theta3 = 6.950 L/h (estimation error 45.17%)
     lvp <- log(44.2); label("Peripheral volume V2 (L)") # Table 2 theta4 = 44.200 L (estimation error 19.58%)

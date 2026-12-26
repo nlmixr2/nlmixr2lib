@@ -151,13 +151,13 @@ make_events <- function(cov_row) {
     13 * 24 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 23.5)
   )))
   obs_times <- obs_times[obs_times <= 14 * 24]
-  # Single observation set with cmt="Cc"; rxSolve emits all model outputs
+  # Single observation set on the ODE state `central`, dvid = 1 (Cc); rxSolve emits all model outputs
   # (Cc and Dpp4Act) at each observation time point.
   dose_rows <- tibble(
     id   = cov_row$id, time = dose_times, evid = 1L, amt = cov_row$DOSE, cmt = "depot"
   )
   obs_rows <- tibble(
-    id   = cov_row$id, time = obs_times, evid = 0L, amt = 0, cmt = "Cc"
+    id   = cov_row$id, time = obs_times, evid = 0L, amt = 0, cmt = "central", dvid = 1L
   )
   bind_rows(dose_rows, obs_rows) |>
     bind_cols(cov_row[, setdiff(names(cov_row), "id"), drop = FALSE]) |>
@@ -318,7 +318,7 @@ fig4_events <- fig4_cov |>
   lapply(function(row) {
     bind_rows(
       tibble(id = row$id, time = 0,                   evid = 1L, amt = row$DOSE, cmt = "depot"),
-      tibble(id = row$id, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,         cmt = "Cc")
+      tibble(id = row$id, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,         cmt = "central", dvid = 1L)
     ) |>
       bind_cols(row[, setdiff(names(row), "id"), drop = FALSE]) |>
       relocate(id, time, evid, amt, cmt)

@@ -140,7 +140,7 @@ Liu_2022_dabigatran <- function() {
     lrbase_aPTT <- log(32)
     label("Baseline aPTT E0 at AGE 22 y and CRCL 120.18 mL/min (s)") # Table 2 APTT E0 = 32 (RSE 1.7%)
     lslope_aPTT <- log(0.0643)
-    label("Linear aPTT slope K1 (s per ng/mL)") # Table 2 K1 = 0.0643 (RSE 17%)
+    label("Linear aPTT slope K1 (s/(ng/mL))") # Table 2 K1 = 0.0643 (RSE 17%)
     e_age_rbase_aPTT <- 0.0381
     label("Power exponent of (22 / AGE) on the aPTT baseline (unitless)") # Table 2 'Impact of AGE on E0' = 0.0381 (RSE 27%)
     e_crcl_rbase_aPTT <- 0.252
@@ -150,7 +150,7 @@ Liu_2022_dabigatran <- function() {
     lrbase_PT <- log(11.8)
     label("Baseline PT E1 (s)") # Table 2 PT E1 = 11.8 (RSE 0.6%)
     lslope_PT <- log(0.006)
-    label("Linear PT slope K2 at CRCL 120.18 mL/min (s per ng/mL)") # Table 2 K2 = 0.006 (RSE 16.2%)
+    label("Linear PT slope K2 at CRCL 120.18 mL/min (s/(ng/mL))") # Table 2 K2 = 0.006 (RSE 16.2%)
     e_crcl_slope_PT <- 2.02
     label("Power exponent of (120.18 / CRCL) on the PT slope (unitless)") # Table 2 'Impact of CRCL on K2' = 2.02 (RSE 8.8%)
 
@@ -158,7 +158,7 @@ Liu_2022_dabigatran <- function() {
     lrbase_antiFIIa <- log(20.5)
     label("Baseline anti-factor IIa activity E2 (ng/mL)") # Table 2 Anti-IIa E2 = 20.5 (RSE 9.3%)
     lslope_antiFIIa <- log(0.562)
-    label("Linear anti-factor IIa slope K3 at CRCL 120.18 mL/min (ng/mL per ng/mL)") # Table 2 K3 = 0.562 (RSE 11.7%)
+    label("Linear anti-factor IIa slope K3 at CRCL 120.18 mL/min (ng/mL/(ng/mL))") # Table 2 K3 = 0.562 (RSE 11.7%)
     e_crcl_slope_antiFIIa <- 1.35
     label("Power exponent of (120.18 / CRCL) on the anti-factor IIa slope (unitless)") # Table 2 'Impact of CRCL on K3' = 1.35 (RSE 13.8%)
 

@@ -94,10 +94,10 @@ Marier_2002_tobramycin_rat_conventional <- function() {
     # k_20 translate to canonical k12 / k21 / kel.
     # ------------------------------------------------------------------
     lka     <- log(4.68)  ; label("Absorption rate constant ka into lung tissue (1/h)")                       # Marier 2002 Table 1: k_a = 4.68 /h (CV 38.7%)
-    lfdepot <- log(0.77)  ; label("Lung bioavailability F_L (fraction of intratracheal dose reaching lung)")  # Marier 2002 Table 1: F_L = 0.77 (CV 17.2%)
-    lk12    <- log(5.58)  ; label("Rate constant central -> peripheral (paper's k_23, 1/h)")                  # Marier 2002 Table 1: k_23 = 5.58 /h (CV 43.9%)
-    lk21    <- log(0.330) ; label("Rate constant peripheral -> central (paper's k_32, 1/h)")                  # Marier 2002 Table 1: k_32 = 0.330 /h (CV 37.8%)
-    lkel    <- log(1.10)  ; label("Elimination rate from lung tissue (paper's k_20, 1/h)")                    # Marier 2002 Table 1: k_20 = 1.10 /h (CV 19.8%)
+    lfdepot <- log(0.77)  ; label("Lung bioavailability F_L; fraction of intratracheal dose reaching lung (fraction)")  # Marier 2002 Table 1: F_L = 0.77 (CV 17.2%)
+    lk12    <- log(5.58)  ; label("Rate constant central -> peripheral; paper's k_23 (1/h)")                  # Marier 2002 Table 1: k_23 = 5.58 /h (CV 43.9%)
+    lk21    <- log(0.330) ; label("Rate constant peripheral -> central; paper's k_32 (1/h)")                  # Marier 2002 Table 1: k_32 = 0.330 /h (CV 37.8%)
+    lkel    <- log(1.10)  ; label("Elimination rate from lung tissue; paper's k_20 (1/h)")                    # Marier 2002 Table 1: k_20 = 1.10 /h (CV 19.8%)
 
     # ------------------------------------------------------------------
     # IIV (BSV in paper) -- omega^2 = log(CV^2 + 1) conversion of the

@@ -72,9 +72,9 @@ Barnett_2018_coproporphyrin_I <- function() {
     # of CPI; Vcpi is the apparent volume of distribution; CLb,CPI and
     # CLr,CPI are the biliary and renal clearance components.
     lksyn   <- log(12.7);  label("CPI synthesis rate ksyn (nmol/h)")                       # Table 1, CPI row 'k syn' = 12.7 (SE 6%). The unit is reported in the paper as 'nM/h' but the steady-state baseline = ksyn / (CLb + CLr) only resolves dimensionally with ksyn in nmol/h (amount/time); see vignette Errata for the unit discussion.
-    lclb    <- log(12.3);  label("CPI biliary clearance CLb,CPI (L/h, baseline)")          # Table 1, CPI row 'CL b,CPI' = 12.3 (SE 10%)
+    lclb    <- log(12.3);  label("CPI biliary clearance CLb,CPI; baseline (L/h)")          # Table 1, CPI row 'CL b,CPI' = 12.3 (SE 10%)
     lclr    <- log(1.64);  label("CPI renal clearance CLr,CPI (L/h)")                      # Table 1, CPI row 'CL R,CPI' = 1.64 (SE 6%)
-    lvc     <- log(6.59);  label("CPI volume of distribution Vcpi (L, baseline phase)")    # Table 1, CPI row 'V CPI (L)' = 6.59 (SE 12%)
+    lvc     <- log(6.59);  label("CPI volume of distribution Vcpi; baseline phase (L)")    # Table 1, CPI row 'V CPI (L)' = 6.59 (SE 12%)
     lki     <- log(1.15);  label("Total rifampicin OATP1B inhibition constant KiCPI (umol/L)")  # Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (SE 9%); footnote c notes the unbound Ki = 0.13 umol/L after correction by RIF fu = 0.11.
 
     # Binary RIF-coadministration covariate effect on Vcpi: the paper

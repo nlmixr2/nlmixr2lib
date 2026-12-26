@@ -96,7 +96,7 @@ Ollier_2015_ropivacaine <- function() {
     # Cl/F, respectively').
     lka   <- log(3.58);  label("Absorption rate ka (1/h)")                                # Table 2 ka = 3.58 1/h (%RSE 33)
     lvc   <- log(103);   label("Apparent central volume of distribution V/F (L)")         # Table 2 V  = 103  L   (%RSE 12), reference weight 70 kg
-    lcl   <- log(1310);  label("Apparent free-ropivacaine clearance Cl/F (L/h), reference LIVER_RESECT_MAJOR = 0")  # Table 2 Cl NSH=0 = 1310 L/h (%RSE 16)
+    lcl   <- log(1310);  label("Apparent free-ropivacaine clearance Cl/F; reference LIVER_RESECT_MAJOR = 0 (L/h)")  # Table 2 Cl NSH=0 = 1310 L/h (%RSE 16)
 
     # Binding kinetics. kbind (paper kb) is fixed at 100 uM^-1 h^-1 -- the
     # paper reports the value 10^12 but explicitly notes 'different values
@@ -115,7 +115,7 @@ Ollier_2015_ropivacaine <- function() {
     # without %RSE, indicating a prior-pinned quantity. Encoded as fixed()
     # per the parameter-names 'Fixed parameters' rule.
     lkbind <- fixed(log(100));    label("Free-to-bound ropivacaine binding rate constant kbind (1/(h*uM))")  # Methods 'Base model' (paper-authorised kb range 100 - 10^15 uM^-1 h^-1)
-    lkdiss <- fixed(log(0.557));  label("Ropivacaine-AAG dissociation constant Kd (uM) (prior-pinned)")     # Table 2 Kd = 0.557 uM (no RSE, prior-informed)
+    lkdiss <- fixed(log(0.557));  label("Ropivacaine-AAG dissociation constant Kd; (prior-pinned) (uM)")     # Table 2 Kd = 0.557 uM (no RSE, prior-informed)
 
     # Binding-site pool (latent variable BS approximating unbound AAG).
     # kin is the zero-order production rate of unbinding sites in uM/h.
@@ -126,21 +126,21 @@ Ollier_2015_ropivacaine <- function() {
     # (with %RSE 12) matches the physiological range for AAG acute-phase
     # increases.
     #
-    # rbase is the initial binding-site concentration BS_12 = 71.2 uM per
+    # rbase_target is the initial binding-site concentration BS_12 = 71.2 uM per
     # Table 2. The paper's approximation that BS is constant from t=0 to
     # t=t_2 = 12 h (Methods 'Base model': 'We made the approximation that
     # binding site concentrations do not change between the first two
-    # doses') is implemented by setting target(0) = rbase * V and
+    # doses') is implemented by setting target(0) = rbase_target * V and
     # activating the kin production term only for t >= t_kin_start = 12 h.
-    lkin   <- log(1.57);   label("Binding-site production rate kin (uM/h), active for t >= 12 h post-incision")    # Table 2 kin = 1.57 uM/h (%RSE 12); units corrected from Table 2 label '1/h'
-    lrbase <- log(71.2);   label("Binding-site pool baseline concentration BS_12 (uM) during 0-12 h")             # Table 2 BS_12 = 71.2 uM (%RSE 12)
+    lkin   <- log(1.57);   label("Binding-site production rate kin; active for t >= 12 h post-incision (uM/h)")    # Table 2 kin = 1.57 uM/h (%RSE 12); units corrected from Table 2 label '1/h'
+    lrbase_target <- log(71.2);   label("Binding-site pool baseline concentration BS_12 during 0-12 h (uM)")             # Table 2 BS_12 = 71.2 uM (%RSE 12)
 
     # Covariate effects
     # WT on Vc: allometric power form, reference 70 kg, exponent 1.28 per
     # Table 2 Weight on V = 1.28 (%RSE 37). Paper equation: `ln(theta_ij) =
     # ln(theta_pop_j) + beta_W * (ln(W_i) - ln(70)) + eta_ij`, which is
     # algebraically `theta_i = theta_pop * (W_i / 70)^beta_W * exp(eta)`.
-    e_wt_vc <- 1.28;                          label("Allometric exponent of WT on Vc (unitless; reference 70 kg)")  # Table 2 Weight on V = 1.28 (%RSE 37)
+    e_wt_vc <- 1.28;                          label("Allometric exponent of WT on Vc; reference 70 kg (unitless)")  # Table 2 Weight on V = 1.28 (%RSE 37)
 
     # LIVER_RESECT_MAJOR on Cl: multiplicative exponential form. Paper
     # equation: `ln(theta_ij) = ln(theta_pop_j) + beta_NSH * NSH_i +
@@ -161,7 +161,7 @@ Ollier_2015_ropivacaine <- function() {
     etalvc    ~ 0.204                                                                                              # Table 2 IIV SD V   = 0.452 (%RSE 19) -> 0.452^2
     etalcl    ~ 0.168                                                                                              # Table 2 IIV SD Cl  = 0.410 (%RSE 22) -> 0.410^2
     etalkin   ~ 0.0225                                                                                             # Table 2 IIV SD kin = 0.150 (%RSE 94) -> 0.150^2 (%RSE flagged as poorly estimated in the source)
-    etalrbase ~ 0.196                                                                                              # Table 2 IIV SD BS_12 = 0.443 (%RSE 19) -> 0.443^2
+    etalrbase_target ~ 0.196                                                                                              # Table 2 IIV SD BS_12 = 0.443 (%RSE 19) -> 0.443^2
 
     # Residual variability. Table 2 reports separate additive-plus-
     # proportional residuals for free ropivacaine (Cc) and total
@@ -184,7 +184,7 @@ Ollier_2015_ropivacaine <- function() {
     vc     <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc
     cl     <- exp(lcl + etalcl) * exp(e_liverresectmajor_cl * LIVER_RESECT_MAJOR)
     kin    <- exp(lkin + etalkin)
-    rbase  <- exp(lrbase + etalrbase)
+    rbase_target  <- exp(lrbase_target + etalrbase_target)
     kbind  <- exp(lkbind)
     kdiss  <- exp(lkdiss)
     kunbind <- kbind * kdiss
@@ -243,7 +243,7 @@ Ollier_2015_ropivacaine <- function() {
     # h, so the value fitted for BS during the first dosing interval,
     # 71.2 uM, is used as the t=0 amount).
     # ------------------------------------------------------------------
-    target(0) <- rbase * vc
+    target(0) <- rbase_target * vc
 
     # ------------------------------------------------------------------
     # Observations. Cc = free ropivacaine (uM), the paper's primary

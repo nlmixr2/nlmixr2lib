@@ -91,16 +91,16 @@ Karakitsios_2024_pyrazinamide_mouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.79)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 PZA blood to plasma ratio = 0.79
     fu_plasma <- fixed(0.591) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 PZA fu plasma = 0.591
-    fu_iw     <- fixed(0.95)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table 3 / Table S6 PZA mice fuIW = 0.95 (predicted)
+    fu_iw     <- fixed(0.95)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table 3 / Table S6 PZA mice fuIW = 0.95 (predicted)
 
     # =====================================================================
     # 5. Lung and lesion parameters estimated in BALB/c mice (Table 3).
     #    The lesion rate is printed in L/h but enters equation (10) as 1/h.
     # =====================================================================
-    lperm_cells   <- log(0.000021 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S6 PZA 0.000021 dm/h = 2.1E-4 cm/h (Table 3, RSE 63.9%)
-    lfu_ew        <- log(0.25)          ; label("Fraction unbound in lung extracellular water fuEW (log scale)")  # Table 3 PZA mice fuEW = 0.25 (RSE 6.78%)
-    lrate_lesion  <- log(72.5)          ; label("Rate of distribution into the cellular lesion (1/h, log scale)") # Table 3 PZA mice = 72.5 (RSE 54.4%)
-    lfnifu_lesion <- log(0.53)          ; label("Product fni x fu in the cellular lesion (unitless, log scale)")   # Table 3 PZA mice = 0.53 (RSE 3.04%)
+    lperm_cells   <- log(0.000021 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S6 PZA 0.000021 dm/h = 2.1E-4 cm/h (Table 3, RSE 63.9%)
+    lfu_ew        <- log(0.25)          ; label("Fraction unbound in lung extracellular water fuEW; log scale (fraction)")  # Table 3 PZA mice fuEW = 0.25 (RSE 6.78%)
+    lrate_lesion  <- log(72.5)          ; label("Rate of distribution into the cellular lesion (1/h)") # Table 3 PZA mice = 72.5 (RSE 54.4%)
+    lfnifu_lesion <- log(0.53)          ; label("Product fni x fu in the cellular lesion (unitless)")   # Table 3 PZA mice = 0.53 (RSE 3.04%)
   })
 
   model({

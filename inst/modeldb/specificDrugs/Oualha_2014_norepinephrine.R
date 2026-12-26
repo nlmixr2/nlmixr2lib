@@ -136,7 +136,7 @@ Oualha_2014_norepinephrine <- function() {
     # Methods/PK section. Encoded as FIXED log(Vc/kg) plus a FIXED linear
     # weight exponent so the parameter is provenance-traceable. V (10 kg)
     # = 0.8 L is the paper's worked example (Table 2 footnote).
-    lvc     <- fixed(log(0.08)) ; label("Central volume per kg (Vc / WT, L/kg, circulating volume)") # Methods: V_Circ = 0.08 * BW; Table 2 footnote
+    lvc     <- fixed(log(0.08)) ; label("Central volume per kg; Vc / WT, circulating volume (L/kg)") # Methods: V_Circ = 0.08 * BW; Table 2 footnote
     e_wt_vc <- fixed(1)         ; label("Body weight allometric exponent on Vc (unitless)")      # Same V_Circ rule
 
     # IIV on log(CL) and log(q0). Paper reports eta_CL = 0.6 and eta_q0 =

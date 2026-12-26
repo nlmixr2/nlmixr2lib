@@ -36,7 +36,7 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     ),
     FU = list(
       description = "Measured unbound fraction of docetaxel in serum",
-      units = "unitless fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject value measured by equilibrium dialysis of a serum sample drawn 10-60 min after the end of the infusion (Methods). Supplied as a unitless FRACTION (the paper reports percent: median 8.1%, range 3.1-15.6%, Figure 3A; mean 7.8 +/- 2.7% for age < 75 and 8.9 +/- 2.1% for age >= 75 years, Table 3). The paper does not model fu from AAG or albumin (fu correlated only weakly with AAG, R^2 = 0.149, Figure 3C), so it must be supplied as data.",

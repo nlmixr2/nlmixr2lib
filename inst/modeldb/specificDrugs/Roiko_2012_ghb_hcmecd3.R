@@ -76,7 +76,7 @@ Roiko_2012_ghb_hcmecd3 <- function() {
     lkm_uptake <- log(18.1)
     label("Log Michaelis constant for GHB uptake into hCMEC/D3 cells (mM)")                 # Results, 'GHB Uptake in Brain Endothelial Cells': Km = 18.1 +/- 3 mM for hCMEC/D3 cells; also the Abstract
     lvmax_uptake <- log(248)
-    label("Log maximum velocity of GHB uptake into hCMEC/D3 cells (pmol/mg protein/min)")   # Results, 'GHB Uptake in Brain Endothelial Cells': Vmax = 248 +/- 34 pmol/mg/min for hCMEC/D3 cells; also the Abstract
+    label("Log maximum velocity of GHB uptake into hCMEC/D3 cells; per mg protein (pmol/mg/min)")   # Results, 'GHB Uptake in Brain Endothelial Cells': Vmax = 248 +/- 34 pmol/mg/min for hCMEC/D3 cells; also the Abstract
 
     # --- Residual error ---
     # The source reports no residual-error model and no assay coefficient of
@@ -87,7 +87,7 @@ Roiko_2012_ghb_hcmecd3 <- function() {
     # typical-value model; see the vignette's Assumptions and deviations
     # section.
     propSd <- fixed(0)
-    label("Proportional residual SD of the GHB uptake velocity (fraction); magnitude not reported")  # Materials and Methods, 'Data and Statistical Analysis': "weighted nonlinear regression analysis" with no weighting scheme or residual model stated
+    label("Proportional residual SD of the GHB uptake velocity; magnitude not reported (fraction)")  # Materials and Methods, 'Data and Statistical Analysis': "weighted nonlinear regression analysis" with no weighting scheme or residual model stated
   })
 
   model({

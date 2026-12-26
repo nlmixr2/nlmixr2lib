@@ -205,9 +205,9 @@ Hanley_2017_bortezomib <- function() {
     # log-normal relation used for the IIV above: sd = sqrt(log(CV^2 + 1)).
     # --------------------------------------------------------------------
     expSdAall07p1 <- sqrt(log(1 + 0.468^2))
-    label("Log-scale residual SD, study AALL07P1 (relapsed ALL)") # Table 2: 'Residual error for study AALL07P1,%CV' 46.8% (95%CI 37.5-57.7)
+    label("Log-scale residual SD, study AALL07P1; relapsed ALL (unitless)") # Table 2: 'Residual error for study AALL07P1,%CV' 46.8% (95%CI 37.5-57.7)
     expSdAaml1031 <- sqrt(log(1 + 0.219^2))
-    label("Log-scale residual SD, study AAML1031 (de novo AML)") # Table 2: 'Residual error for study AAML1031,%CV' 21.9% (95%CI 16.0-29.1)
+    label("Log-scale residual SD, study AAML1031; de novo AML (unitless)") # Table 2: 'Residual error for study AAML1031,%CV' 21.9% (95%CI 16.0-29.1)
   })
 
   model({

@@ -95,7 +95,7 @@ Faraj_2022_marzeptacogAlfa <- function() {
     lq <- log(0.213); label("Inter-compartmental clearance at 70 kg (L/h)") # Table S1: Q = 213 mL/h (RSE 39%)
     lrbase <- log(0.96); label("Endogenous baseline FVIIa activity (ng/mL)") # Table S1: BASE = 0.96 ng/mL (RSE 12%)
     lka <- log(0.05); label("First-order absorption rate constant from the depot (1/h)") # Table S1: ka = 0.05 1/h (RSE 15%)
-    logitfdepot <- log(0.26 / (1 - 0.26)); label("Logit of subcutaneous bioavailability (logit fraction)") # Table S1: F = 0.26 (RSE 16%); Data S1 PHI = LOG(TVF1/(1-TVF1))
+    logitfdepot <- log(0.26 / (1 - 0.26)); label("Logit of subcutaneous bioavailability; logit fraction (unitless)") # Table S1: F = 0.26 (RSE 16%); Data S1 PHI = LOG(TVF1/(1-TVF1))
     ld1 <- log(0.875); label("Duration of zero-order input into the depot (h)") # Table S1: D1 = 0.875 h (RSE 24%)
 
     # Allometric exponents fixed (Methods 'Model building'; Data S1 $PK).

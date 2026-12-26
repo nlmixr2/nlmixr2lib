@@ -107,10 +107,10 @@ Jin_2024_parkinson_progression <- function() {
     # Table 2 except gomp_beta_asyn (Table 2 -7.72e-5) and the third digits
     # of gomp_gamma_scopaaut / gomp_gamma_asyn and e_snp_lrrk2_rs34637584_ftdis;
     # see the vignette Assumptions and deviations section.
-    gomp_alpha_updrs <- fixed(-2.4517); label("Gompertz alpha, MDS-UPDRS total: log-standardized level at disease time 0 (the value that puts the score at 10 at onset)") # Data S1 THETA(1) -2.4517 FIXED; Table 2 alpha MDS-UPDRS -2.45 (fixed)
-    gomp_alpha_scopaaut <- -1.6802; label("Gompertz alpha, SCOPA-AUT: log-standardized level at disease time 0") # Data S1 THETA(2); Table 2 -1.68
-    gomp_alpha_datscan <- 1.5773; label("Gompertz alpha, DaTSCAN SBR: log-standardized level at disease time 0") # Data S1 THETA(3); Table 2 1.58
-    gomp_alpha_asyn <- 0.015194; label("Gompertz alpha, CSF alpha-synuclein: log-standardized level at disease time 0") # Data S1 THETA(4); Table 2 0.0153
+    gomp_alpha_updrs <- fixed(-2.4517); label("Gompertz alpha, MDS-UPDRS total: log-standardized level at disease time 0; the value that puts the score at 10 at onset (unitless)") # Data S1 THETA(1) -2.4517 FIXED; Table 2 alpha MDS-UPDRS -2.45 (fixed)
+    gomp_alpha_scopaaut <- -1.6802; label("Gompertz alpha, SCOPA-AUT: log-standardized level at disease time 0 (unitless)") # Data S1 THETA(2); Table 2 -1.68
+    gomp_alpha_datscan <- 1.5773; label("Gompertz alpha, DaTSCAN SBR: log-standardized level at disease time 0 (unitless)") # Data S1 THETA(3); Table 2 1.58
+    gomp_alpha_asyn <- 0.015194; label("Gompertz alpha, CSF alpha-synuclein: log-standardized level at disease time 0 (unitless)") # Data S1 THETA(4); Table 2 0.0153
 
     gomp_beta_updrs <- 0.21741; label("Gompertz beta, MDS-UPDRS total: initial slope (1/year)") # Data S1 THETA(5); Table 2 0.217
     gomp_beta_scopaaut <- 0.16796; label("Gompertz beta, SCOPA-AUT: initial slope (1/year)") # Data S1 THETA(6); Table 2 0.168
@@ -129,10 +129,10 @@ Jin_2024_parkinson_progression <- function() {
     # Residual error: $SIGMA holds variances on the log-standardized scale
     # (Data S1 0.29943 0.2489 0.13736 0.21598; Table 2 'Residuals' 0.299,
     # 0.249, 0.137, 0.216). Converted to SD.
-    addSd_updrs_z <- sqrt(0.29943); label("Additive residual SD, log-standardized MDS-UPDRS total") # Data S1 SIGMA(1) variance 0.29943
-    addSd_scopaaut_z <- sqrt(0.2489); label("Additive residual SD, log-standardized SCOPA-AUT") # Data S1 SIGMA(2) variance 0.2489
-    addSd_datscan_z <- sqrt(0.13736); label("Additive residual SD, log-standardized DaTSCAN SBR") # Data S1 SIGMA(3) variance 0.13736
-    addSd_asyn_z <- sqrt(0.21598); label("Additive residual SD, log-standardized CSF alpha-synuclein") # Data S1 SIGMA(4) variance 0.21598
+    addSd_updrs_z <- sqrt(0.29943); label("Additive residual SD, log-standardized MDS-UPDRS total (unitless)") # Data S1 SIGMA(1) variance 0.29943
+    addSd_scopaaut_z <- sqrt(0.2489); label("Additive residual SD, log-standardized SCOPA-AUT (unitless)") # Data S1 SIGMA(2) variance 0.2489
+    addSd_datscan_z <- sqrt(0.13736); label("Additive residual SD, log-standardized DaTSCAN SBR (unitless)") # Data S1 SIGMA(3) variance 0.13736
+    addSd_asyn_z <- sqrt(0.21598); label("Additive residual SD, log-standardized CSF alpha-synuclein (unitless)") # Data S1 SIGMA(4) variance 0.21598
 
     # IIV (additive, variances). alpha_updrs, gamma_updrs and the beta of the
     # other three biomarkers carry no eta (0 FIXED in Data S1 $OMEGA).

@@ -193,11 +193,11 @@ Yang_2024_naloxone_buprenorphine <- function() {
     lkoff <- fixed(log(0.0172))
     label("Buprenorphine receptor dissociation rate constant (1/min)")   # (A) THETA 16 = 0.0172; Table S5
     lec50_naloxone <- fixed(log(1.87))
-    label("Naloxone equilibrium dissociation constant (KD = koff/kon, ng/mL)") # (A) THETA 17 = 1.87; Table S5
+    label("Naloxone equilibrium dissociation constant; KD = koff/kon (ng/mL)") # (A) THETA 17 = 1.87; Table S5
 
     # --- Linear transduction function (equation 7)
     lalpha <- fixed(log(0.67))
-    label("Buprenorphine intrinsic activity (unitless 0-1)")            # (A) THETA 18 = 0.67; Table S5
+    label("Buprenorphine intrinsic activity; 0-1 (unitless)")            # (A) THETA 18 = 0.67; Table S5
     le0 <- fixed(log(24.0))
     label("Baseline minute ventilation (L/min)")                           # Table S5: V0 24.0 L/min (carried as the E0 data column in control stream (A))
 

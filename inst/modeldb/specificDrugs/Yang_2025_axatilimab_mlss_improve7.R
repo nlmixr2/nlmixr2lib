@@ -91,15 +91,15 @@ Yang_2025_axatilimab_mlss_improve7 <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: clinically meaningful symptom improvement, a >= 7-point reduction from baseline in the modified Lee Symptom Scale (mLSS) summary score within the first 6 cycles.
 
-    logit_ref <- -0.114 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless logit)")  # Yang 2025 Table S5, Intercept -0.114 (95% CI -0.491-0.26), P 0.55
-    e_auc_axatilimab_sd_logit <- -0.00118 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSDINF (unitless logit)")  # Yang 2025 Table S5, AUCSDINF estimate -0.00118 (95% CI -0.00228 to -0.000133), P 0.0304; Table 1 OR per 50 ug*day/mL 0.942 = exp(50 * -0.00118)
-    e_cgvhd_organs_gt4_logit <- 0.77 ; label("Log-odds for CGVHD_ORGANS_GT4 = 1 versus 0 (unitless logit)")  # Yang 2025 Table S5, estimate 0.77 (95% CI 0.214-1.34), P 0.0071, OR 2.16
+    logit_ref <- -0.114 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S5, Intercept -0.114 (95% CI -0.491-0.26), P 0.55
+    e_auc_axatilimab_sd_logit <- -0.00118 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSDINF (unitless)")  # Yang 2025 Table S5, AUCSDINF estimate -0.00118 (95% CI -0.00228 to -0.000133), P 0.0304; Table 1 OR per 50 ug*day/mL 0.942 = exp(50 * -0.00118)
+    e_cgvhd_organs_gt4_logit <- 0.77 ; label("Log-odds for CGVHD_ORGANS_GT4 = 1 versus 0 (unitless)")  # Yang 2025 Table S5, estimate 0.77 (95% CI 0.214-1.34), P 0.0071, OR 2.16
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_mlss_improve7 <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_mlss_improve7 <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

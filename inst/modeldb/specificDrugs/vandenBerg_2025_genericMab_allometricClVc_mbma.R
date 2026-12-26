@@ -110,7 +110,7 @@ vandenBerg_2025_genericMab_allometricClVc_mbma <- function() {
     # structural zero so the model has a well-formed endpoint; it is not an
     # estimate and must be re-specified before fitting data.
     # =====================================================================
-    propSd <- fixed(0); label("Proportional residual error SD (fraction; structural zero, no residual variability was modelled)")  # van den Berg 2025 Suppl. Figure S7 caption: "without inter-individual variability or residual variability"
+    propSd <- fixed(0); label("Proportional residual error SD; structural zero, no residual variability was modelled (fraction)")  # van den Berg 2025 Suppl. Figure S7 caption: "without inter-individual variability or residual variability"
   })
 
   model({

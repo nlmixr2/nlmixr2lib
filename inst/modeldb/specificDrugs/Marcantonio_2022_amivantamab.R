@@ -84,8 +84,8 @@ Marcantonio_2022_amivantamab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant (1/day; unused for IV dosing)")     # Assess default
-    lkclearAb <- fixed(log(log(2) / 11));          label("First-order amivantamab elimination rate constant (1/day; from t1/2 = 11 days)")        # Marcantonio 2022 Table 4 Amivantamab Half-Life (Rybrevant USPI)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
+    lkclearAb <- fixed(log(log(2) / 11));          label("First-order amivantamab elimination rate constant; from t1/2 = 11 days (1/day)")        # Marcantonio 2022 Table 4 Amivantamab Half-Life (Rybrevant USPI)
     kd_t1     <- fixed(1.4);                       label("Amivantamab-EGFR equilibrium dissociation constant (nM)")                                # Marcantonio 2022 Table 4 Amivantamab KD for EGFR (Jarantow 2015)
     kd_t2     <- fixed(0.04);                      label("Amivantamab-cMet equilibrium dissociation constant (nM)")                                # Marcantonio 2022 Table 4 Amivantamab KD for c-Met (Jarantow 2015)
 
@@ -96,19 +96,19 @@ Marcantonio_2022_amivantamab <- function() {
     S2_conc_c <- fixed(5.9);                       label("Soluble c-Met concentration in central compartment (nM)")                                # Marcantonio 2022 Table 3 soluble Met concentration (Rosen 2017, Gao 2016)
     S2_conc_p <- fixed(5.9);                       label("Soluble c-Met concentration in peripheral compartment (nM)")                             # Marcantonio 2022 Table 3 (assumed equal to central)
 
-    lkclearR1 <- fixed(log(log(2) / (5 / 24)));    label("First-order EGFR membrane elimination rate constant (1/day; from t1/2 = 5 hr)")          # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
-    lkclearR2 <- fixed(log(log(2) / (4 / 24)));    label("First-order c-Met membrane elimination rate constant (1/day; from t1/2 = 4 hr)")        # Marcantonio 2022 Table 3 Met receptor half-life (Li 2008, DaSilva 2020)
-    lkclearS2 <- fixed(log(log(2) / (48 / 24)));   label("First-order soluble c-Met elimination rate constant (1/day; from t1/2 = 48 hr)")         # Marcantonio 2022 Table 3 soluble Met half-life (Li 2017 protein MW estimate)
+    lkclearR1 <- fixed(log(log(2) / (5 / 24)));    label("First-order EGFR membrane elimination rate constant; from t1/2 = 5 hr (1/day)")          # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
+    lkclearR2 <- fixed(log(log(2) / (4 / 24)));    label("First-order c-Met membrane elimination rate constant; from t1/2 = 4 hr (1/day)")        # Marcantonio 2022 Table 3 Met receptor half-life (Li 2008, DaSilva 2020)
+    lkclearS2 <- fixed(log(log(2) / (48 / 24)));   label("First-order soluble c-Met elimination rate constant; from t1/2 = 48 hr (1/day)")         # Marcantonio 2022 Table 3 soluble Met half-life (Li 2017 protein MW estimate)
 
     Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                          # Marcantonio 2022 Table 3
     Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                       # Marcantonio 2022 Table 3
-    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (hr)")                                          # Marcantonio 2022 Table 4 (Betts 2018)
+    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (h)")                                          # Marcantonio 2022 Table 4 (Betts 2018)
     Pdist_Ab    <- fixed(0.190625);                label("Drug partition coefficient (unitless)")                                                    # Marcantonio 2022 Table 4 (Betts 2018)
-    Tdist_S2_hr <- fixed(30);                      label("Soluble c-Met distribution half-life to peripheral (hr)")                                  # Marcantonio 2022 JSON default
+    Tdist_S2_hr <- fixed(30);                      label("Soluble c-Met distribution half-life to peripheral (h)")                                  # Marcantonio 2022 JSON default
 
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                      # Assess default
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                      # Placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                      # Placeholder
   })
 
   model({

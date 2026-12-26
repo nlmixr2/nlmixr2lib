@@ -134,7 +134,7 @@ Sinha_2026_oxcarbazepine <- function() {
     # metabolite-suffix entry in inst/references/compartment-names.md;
     # founding example Rodrigues_2017_oxcarbazepine.R).
     lcl_mhd      <- log(3.05);      label("MHD elimination clearance at 50 kg PKWT (L/h)")                          # Sinha 2026 Table 4: CL_MHD = 3.05 L/h, RSE 7%; ESM2 $THETA(5)
-    lvc_mhd      <- fixed(log(50)); label("MHD central volume of distribution at 50 kg PKWT (L), literature value") # Sinha 2026 Table 4: V_MHD = 50 L (fixed); ESM2 $THETA(3) "50 FIX". Fixed to the healthy-adult NCA estimate of reference [5] because the joint parent-metabolite framework leaves it structurally unidentifiable (Results 3.2.1 model M5, Discussion).
+    lvc_mhd      <- fixed(log(50)); label("MHD central volume of distribution at 50 kg PKWT; literature value (L)") # Sinha 2026 Table 4: V_MHD = 50 L (fixed); ESM2 $THETA(3) "50 FIX". Fixed to the healthy-adult NCA estimate of reference [5] because the joint parent-metabolite framework leaves it structurally unidentifiable (Results 3.2.1 model M5, Discussion).
 
     # Back-transformation of MHD to OXZ (metabolite-to-parent conversion).
     lkbt         <- log(0.0433);    label("MHD -> OXZ back-transformation rate constant (1/h)")                     # Sinha 2026 Table 4: Kbt = 0.0433 1/h, RSE 22%; ESM2 $THETA(9)

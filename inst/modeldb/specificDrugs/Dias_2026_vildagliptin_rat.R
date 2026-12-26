@@ -115,9 +115,9 @@ Dias_2026_vildagliptin_rat <- function() {
 
     # Residual error: log-additive, separate for plasma, muscle and liver
     # (Methods 'Model Building'); encoded as SDs on the log scale.
-    expSd <- 0.213; label("Log-additive residual SD, plasma (log scale)") # Table 1: residual error plasma = 0.213 (RSE 21%)
-    expSd_Cmuscle <- 0.217; label("Log-additive residual SD, muscle microdialysate (log scale)") # Table 1: residual error muscle = 0.217 (RSE 10%)
-    expSd_Cliver <- 0.159; label("Log-additive residual SD, liver microdialysate (log scale)") # Table 1: residual error liver = 0.159 (RSE 15%)
+    expSd <- 0.213; label("Log-additive residual SD, plasma; log scale (unitless)") # Table 1: residual error plasma = 0.213 (RSE 21%)
+    expSd_Cmuscle <- 0.217; label("Log-additive residual SD, muscle microdialysate; log scale (unitless)") # Table 1: residual error muscle = 0.217 (RSE 10%)
+    expSd_Cliver <- 0.159; label("Log-additive residual SD, liver microdialysate; log scale (unitless)") # Table 1: residual error liver = 0.159 (RSE 15%)
   })
 
   model({

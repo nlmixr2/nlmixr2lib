@@ -112,14 +112,14 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     # endpoint itself.
     logitbor <- -7.3978; label("Logit of the probability of best overall response at Cavg = 0 and zero time on treatment (unitless)")  # Table S4, row "Intercept" (SE 0.9854; Z -7.508; p < 0.001)
 
-    e_css_nemta_logitbor <- 0.0019; label("Effect of average on-treatment nemtabrutinib concentration on logit(BOR), per ng/mL")       # Table S4, row "Cavg" (SE 0.0005; Z 3.636; p < 0.001)
-    e_ttrt_logitbor      <- 8.7637; label("Maximum effect of time on treatment on logit(BOR), approached as time on treatment >> ET50") # Table S4, row "follow up time / (ET50 + follow up time)" (SE 1.1822; Z 7.413; p < 0.001)
+    e_css_nemta_logitbor <- 0.0019; label("Effect of average on-treatment nemtabrutinib concentration on logit(BOR) (1/(ng/mL))")       # Table S4, row "Cavg" (SE 0.0005; Z 3.636; p < 0.001)
+    e_ttrt_logitbor      <- 8.7637; label("Maximum effect of time on treatment on logit(BOR), approached as time on treatment >> ET50 (unitless)") # Table S4, row "follow up time / (ET50 + follow up time)" (SE 1.1822; Z 7.413; p < 0.001)
 
     # ET50 is a grid-searched constant, not a jointly estimated
     # parameter: the Table S4 footnote reports that AIC was minimised
     # (262.34) at 200 days, and that this value "was used in the
     # exposure-efficacy analysis". No SE is reported for it.
-    et50 <- fixed(200); label("Time on treatment giving half the maximal time effect, ET50 (days)")                                     # Table S4 footnote (AIC-optimised, held fixed)
+    et50 <- fixed(200); label("Time on treatment giving half the maximal time effect, ET50 (day)")                                     # Table S4 footnote (AIC-optimised, held fixed)
   })
 
   model({

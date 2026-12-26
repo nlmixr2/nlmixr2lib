@@ -169,18 +169,21 @@ The per-parameter origin is recorded as an in-file comment next to each
 # Event-table helpers
 
 The packaged models have three observation outputs (`Cc`, `LH`, `Te`),
-so each event table must mark every observation row with the
-corresponding `cmt` value. The helpers below assemble events for the
+so each event table carries one set of observation rows per output. Each
+row sits on the ODE state its output is computed from (`central`, `lh`,
+`testosterone`) and selects the output with `dvid` (1, 2, 3 in the order
+of the `~` lines). The helpers below assemble events for the
 single-dose triptorelin and degarelix scenarios used throughout the
 vignette.
 
 ```{r helpers}
-outputs <- c("Cc", "LH", "Te")
+# Output -> ODE state it is computed from; the position is the dvid.
+outputs <- c(Cc = "central", LH = "lh", Te = "testosterone")
 
 make_obs_rows <- function(times, id = 1L) {
-  do.call(rbind, lapply(outputs, function(o) {
+  do.call(rbind, lapply(seq_along(outputs), function(k) {
     data.frame(id = id, time = times, evid = 0L,
-               amt = 0, rate = NA_real_, cmt = o)
+               amt = 0, rate = NA_real_, cmt = unname(outputs[k]), dvid = k)
   }))
 }
 
@@ -190,10 +193,10 @@ make_obs_rows <- function(times, id = 1L) {
 make_trip_events <- function(dose_mg, times, id = 1L) {
   dose_central <- data.frame(id = id, time = 0, evid = 1L,
                              amt = dose_mg, rate = -2,
-                             cmt = "central")
+                             cmt = "central", dvid = NA_integer_)
   dose_depot   <- data.frame(id = id, time = 0, evid = 1L,
                              amt = dose_mg, rate = NA_real_,
-                             cmt = "depot")
+                             cmt = "depot", dvid = NA_integer_)
   rbind(dose_central, dose_depot, make_obs_rows(times, id = id))
 }
 
@@ -203,10 +206,10 @@ make_trip_events <- function(dose_mg, times, id = 1L) {
 make_deg_events <- function(dose_mg, times, id = 1L) {
   dose_fast <- data.frame(id = id, time = 0, evid = 1L,
                           amt = dose_mg, rate = NA_real_,
-                          cmt = "depot")
+                          cmt = "depot", dvid = NA_integer_)
   dose_slow <- data.frame(id = id, time = 0, evid = 1L,
                           amt = dose_mg, rate = NA_real_,
-                          cmt = "depot2")
+                          cmt = "depot2", dvid = NA_integer_)
   rbind(dose_fast, dose_slow, make_obs_rows(times, id = id))
 }
 ```
@@ -455,8 +458,8 @@ simulating.
   encoded as diagonal log-normal IIV variances. The paper does not
   report a full OMEGA correlation matrix, so off-diagonal correlations
   are assumed zero.
-- Event tables must include explicit observation rows with `cmt`
-  matching each output (`Cc`, `LH`, `Te`), as shown in the
-  `make_obs_rows()` / `make_trip_events()` / `make_deg_events()`
+- Event tables must include explicit observation rows for each output
+  (`Cc`, `LH`, `Te`), on the output's ODE state with its `dvid`, as
+  shown in the `make_obs_rows()` / `make_trip_events()` / `make_deg_events()`
   helpers. The `rxode2::et()` shortcut does not auto-generate
   observation rows for multi-output models.

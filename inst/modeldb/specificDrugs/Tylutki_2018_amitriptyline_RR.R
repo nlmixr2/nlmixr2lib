@@ -234,7 +234,7 @@ Tylutki_2018_amitriptyline_RR <- function() {
     # therapeutic exposure.
 
     lhill <- log(1.5)
-    label("Sigmoidicity (Hill) exponent n")
+    label("Sigmoidicity (Hill) exponent n (unitless)")
     # Tylutki 2018 Results 'Emax model': n = 1.5. The paper calls this
     # 'the sigmoidicity factor' (Methods, Eq. 4 glossary); canonical
     # name lhill per the register's Hill-coefficient convention.

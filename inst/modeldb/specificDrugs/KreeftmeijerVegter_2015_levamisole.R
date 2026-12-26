@@ -114,7 +114,7 @@ KreeftmeijerVegter_2015_levamisole <- function() {
     # the population median age of 6.28 years. From Table 2 of the
     # source.
     lka <- fixed(log(1.2))
-    label("Absorption rate constant ka (1/h; from final model)")  # Table 2: ka = 1.2 1/h fixed; pre-covariate point estimate carried into the final model per Results paragraph 3
+    label("Absorption rate constant ka; from final model (1/h)")  # Table 2: ka = 1.2 1/h fixed; pre-covariate point estimate carried into the final model per Results paragraph 3
     lcl <- log(44)
     label("Apparent clearance CL/F at 70 kg, age 6.28 y (L/h)")        # Table 2: CL/F = 44 L/h/70 kg (RSE 8.5%)
     lvc <- log(236)
@@ -140,9 +140,9 @@ KreeftmeijerVegter_2015_levamisole <- function() {
     # with increasing age in addition to the allometrically scaled
     # effect of body weight").
     e_age_cl <- -0.101
-    label("Linear-deviation slope of AGE on CL/F (per year)")          # Table 2: -10.1% per life year (RSE 25%)
+    label("Linear-deviation slope of AGE on CL/F (1/year)")          # Table 2: -10.1% per life year (RSE 25%)
     age_ref  <- fixed(6.28)
-    label("Reference age for CL/F centring (years)")                   # Table 2 caption: population median age 6.28 y
+    label("Reference age for CL/F centring (year)")                   # Table 2 caption: population median age 6.28 y
 
     # Inter-individual variability. The paper reports IIV as %CV; the
     # internal omega^2 = log(1 + CV^2) under a log-normal IIV model.

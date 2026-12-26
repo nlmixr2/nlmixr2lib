@@ -122,7 +122,7 @@ Riglet_2020_mycophenolic_acid <- function() {
     e_crcl_cl <- 0.38; label("Power exponent of CrCL on CLu/F, reference 54.81 mL/min (unitless)") # Table 3 beta CLu/F,CrCL = 0.38 (RSE 19%)
     e_crcl_vp <- -1.03; label("Power exponent of CrCL on Vpu/F, reference 54.81 mL/min (unitless)") # Table 3 beta Vpu/F,CrCL = -1.03 (RSE 40%)
     e_alb_kns <- 1.46; label("Power exponent of baseline albumin on theta_pb, reference 37 g/L (unitless)") # Table 3 beta theta_pb,HSA = 1.46 (RSE 15%)
-    e_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F (unitless; exp(-0.64) = 0.527)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
+    e_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
 
     # Inter-individual variability. Table 3 prints IIV as CV%; converted to
     # log-normal variances with omega^2 = log(CV^2 + 1). Vcu/F, Qu/F, CLin/F

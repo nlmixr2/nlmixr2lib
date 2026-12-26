@@ -124,12 +124,12 @@ Luo_2024_remimazolam_pbpk <- function() {
   ini({
     # ================= REMIMAZOLAM =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(79.21296));     label("remimazolam hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 79,212.96 mL/min (footnote c, recalculated from CL_L,b); CLb 1180 mL/min [ref 75]
-    lvc                  <- fixed(log(15.0768));      label("remimazolam systemic apparent volume of distribution (log L)")  # Table 2: Vsys 15.0768 L [ref 76] (footnote f)
-    lk12                 <- fixed(log(0.01638));      label("remimazolam central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.01638 1/min [ref 76] (footnote f)
-    lk21                 <- fixed(log(0.000476));     label("remimazolam peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.000476 1/min [ref 76] (footnote f)
-    lk13                 <- fixed(log(0.3117));       label("remimazolam central -> peripheral2 rate K13 (log 1/min)")  # Table 2: K13 0.3117 1/min [ref 76] (footnote f)
-    lk31                 <- fixed(log(0.5057));       label("remimazolam peripheral2 -> central rate K31 (log 1/min)")  # Table 2: K31 0.5057 1/min [ref 76] (footnote f)
+    lcl_int_h            <- fixed(log(79.21296));     label("remimazolam hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 79,212.96 mL/min (footnote c, recalculated from CL_L,b); CLb 1180 mL/min [ref 75]
+    lvc                  <- fixed(log(15.0768));      label("remimazolam systemic apparent volume of distribution (L)")  # Table 2: Vsys 15.0768 L [ref 76] (footnote f)
+    lk12                 <- fixed(log(0.01638));      label("remimazolam central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.01638 1/min [ref 76] (footnote f)
+    lk21                 <- fixed(log(0.000476));     label("remimazolam peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.000476 1/min [ref 76] (footnote f)
+    lk13                 <- fixed(log(0.3117));       label("remimazolam central -> peripheral2 rate K13 (1/min)")  # Table 2: K13 0.3117 1/min [ref 76] (footnote f)
+    lk31                 <- fixed(log(0.5057));       label("remimazolam peripheral2 -> central rate K31 (1/min)")  # Table 2: K31 0.5057 1/min [ref 76] (footnote f)
     kp_liver             <- fixed(36.34);             label("remimazolam liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(63.19);             label("remimazolam gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(31.2);              label("remimazolam kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)

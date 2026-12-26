@@ -225,7 +225,7 @@ Royston_2025_letermovir <- function() {
     # Cyclosporine effect on log CL/F. Multiplicative on the log scale:
     # exp(-0.38) = 0.684, i.e. the 32% reduction quoted in the Results text.
     e_csa_cl <- -0.38
-    label("Effect of concomitant cyclosporine on log CL/F")  # Table 1, fCSA row: -0.38 (RSE 69.5%)
+    label("Effect of concomitant cyclosporine on log CL/F (unitless)")  # Table 1, fCSA row: -0.38 (RSE 69.5%)
 
     # IIV. Table 1 footnote a: variability is "presented as standard deviation
     # of log-transformed parameters", so each variance below is that SD squared.

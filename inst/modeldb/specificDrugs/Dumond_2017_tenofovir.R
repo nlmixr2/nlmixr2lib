@@ -63,7 +63,7 @@ Dumond_2017_tenofovir <- function() {
     ),
     P16INK4A_TCELL = list(
       description = "Relative p16INK4a mRNA expression in peripheral blood CD3+ T cells (linear scale)",
-      units = "(relative expression, linear scale)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -78,7 +78,8 @@ Dumond_2017_tenofovir <- function() {
         "is the dataset median (Table 2 footnote a). In the control stream a",
         "missing value (LTSI = -99, all intensively sampled subjects) set the",
         "covariate factor to 1, i.e. the median; supply 2^2.04 for such",
-        "subjects."
+        "subjects.",
+        "Units: relative expression, linear scale."
       ),
       source_name = "LTSI"
     )
@@ -150,8 +151,8 @@ Dumond_2017_tenofovir <- function() {
     lq <- log(176); label("Apparent intercompartmental clearance CLd/F (L/h)") # Table 2 'CLd (L/hr)' = 176 (RSE 20%)
     lvp <- log(800); label("Apparent peripheral volume Vp/F (L)") # Table 2 'Vp (L)' = 800 (RSE 17%)
     ltlag <- log(0.472); label("Absorption lag time (h)") # Table 2 'Lag time (hr)' = 0.472 (RSE 2%)
-    lkinf_pbmc <- log(2.27e-3); label("Plasma-to-PBMC TFV-dp formation CLpbi / Vpbmc (1/h; L/h with Vpbmc = 1 L)") # Table 2 'CLpbi (L/hr)' = 2.27*10^-3 (RSE 116%)
-    lkeff_pbmc <- log(2.20e-3); label("PBMC TFV-dp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04 (1/h; L/h with Vpbmc = 1 L)") # Table 2 'CLpbmc (L/hr)' = 2.20*10^-3 (RSE 116%)
+    lkinf_pbmc <- log(2.27e-3); label("Plasma-to-PBMC TFV-dp formation CLpbi / Vpbmc; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbi (L/hr)' = 2.27*10^-3 (RSE 116%)
+    lkeff_pbmc <- log(2.20e-3); label("PBMC TFV-dp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbmc (L/hr)' = 2.20*10^-3 (RSE 116%)
 
     e_crcl_cl <- 0.698; label("Power exponent of CRCL/107.24 on CLp (unitless)") # Table 2 'CrCL on CLp' = 0.698 (RSE 20%), footnote b
     e_p16ink4a_tcell_keff_pbmc <- 0.460; label("Exponential coefficient of (log2 p16INK4a - 2.04) on CLpbmc (unitless)") # Table 2 'p16INK4a on CLpmbc' = 0.460 (RSE 23%), footnote a

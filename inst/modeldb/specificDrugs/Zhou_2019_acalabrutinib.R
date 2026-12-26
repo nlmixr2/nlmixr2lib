@@ -239,14 +239,14 @@ Zhou_2019_acalabrutinib <- function() {
     # records that the alternative single-Q reading was tested and
     # reproduces the paper's predicted Cmax substantially worse.
     lk12 <- fixed(log(1.06))
-    label("Systemic-to-SAC transfer rate constant k12 (Simcyp kin, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; Simcyp kin (1/h)")
     # Zhou 2019 Table 2, row 'k in (1/hour)' = 1.06, estimated with the
     # Simcyp parameter estimation module from the six ACE-HV-001 cohort 6
     # subjects who received 100 mg. Deposited compound file field
     # <idSACKin> = 1.06.
 
     lk21 <- fixed(log(0.45))
-    label("SAC-to-systemic transfer rate constant k21 (Simcyp kout, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; Simcyp kout (1/h)")
     # Zhou 2019 Table 2, row 'k out (1/hour)' = 0.45, estimated in the
     # same step. Deposited compound file field <idSACKout> = 0.45.
 
@@ -299,7 +299,7 @@ Zhou_2019_acalabrutinib <- function() {
     # invent a variance, the residual error is fixed at zero, which
     # makes this a deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

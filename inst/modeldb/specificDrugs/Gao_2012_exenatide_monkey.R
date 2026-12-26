@@ -91,7 +91,7 @@ Gao_2012_exenatide_monkey <- function() {
     lk12  <- log(0.0143)   ; label("Transfer rate constant central -> peripheral1 (1/min)")                      # Table 3 Monkeys: kpt = 0.0143 (CV 17%)
     lk21  <- log(0.00593)  ; label("Transfer rate constant peripheral1 -> central (1/min)")                      # Table 3 Monkeys: ktp = 0.00593 (CV 17%)
     lvc   <- log(0.0693)   ; label("Central volume of distribution per kilogram (L/kg)")                          # Table 3 Monkeys: Vc = 69.3 mL/kg = 0.0693 L/kg (CV 12%); CLc = kel * Vc = 2.39 mL/min/kg per Results 'Monkey PK'
-    lkon  <- log(0.272)    ; label("Second-order association rate constant of exendin-4 with GLP-1R (kon, 1/(pM*min))") # Table 3 Monkeys: kon = 0.272 (CV 607%)
+    lkon  <- log(0.272)    ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(pM*min))") # Table 3 Monkeys: kon = 0.272 (CV 607%)
     lkoff <- log(0.0326)   ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 3 Monkeys: koff = 0.0326 (CV 2990%)
     lkint <- log(0.00211)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 3 Monkeys: kint = 0.00211 (CV 179%)
     lrtot <- log(60.6)     ; label("Total GLP-1R concentration, held constant (pmol/L)")                        # Table 3 Monkeys: Rtot = 60.6 pM (CV 33%)
@@ -119,8 +119,8 @@ Gao_2012_exenatide_monkey <- function() {
     # proportional standard deviation -- but neither sigma1 nor sigma2 is
     # reported. Both are encoded at zero rather than invented.
     # ------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual SD (pmol/L; ZERO - sigma1 not reported in the source)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd <- fixed(0) ; label("Proportional residual SD (fraction; ZERO - sigma2 not reported in the source)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd  <- fixed(0) ; label("Additive residual SD; ZERO - sigma1 not reported in the source (pmol/L)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd <- fixed(0) ; label("Proportional residual SD; ZERO - sigma2 not reported in the source (fraction)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
 
     # No inter-individual variability: naive-pooled fit to mean profiles.
   })

@@ -84,11 +84,11 @@ Li_2010_taranabant <- function() {
 
     # Covariate effects (Li 2010 Table III, final estimates)
     e_bmi_cl  <- -1.11;   label("BMI power exponent on CL/F (unitless)")                # Table III; reference BMI 31.5 kg/m^2
-    e_crcl_cl <-  0.0668; label("Linear CrCL slope on CL/F (L/h per mL/min)")           # Table III; centered at 80.6 mL/min
+    e_crcl_cl <-  0.0668; label("Linear CrCL slope on CL/F (L/h/(mL/min))")           # Table III; centered at 80.6 mL/min
     e_bmi_vp2 <-  1.38;   label("BMI power exponent on V4/F base term (unitless)")      # Table III; reference BMI 31.5 kg/m^2
     e_age_vp2 <-  2.10;   label("AGE power exponent on V4/F age term (unitless)")       # Table III; reference age 39 years
     e_sexf_vp2 <- 643;    label("Additive shift on V4/F for female subjects (L)")       # Table III; SEXF = 1 for females
-    e_crcl_vp2 <- 12.5;   label("Linear CrCL slope on V4/F (L per mL/min)")             # Table III; centered at 80.6 mL/min
+    e_crcl_vp2 <- 12.5;   label("Linear CrCL slope on V4/F (L/(mL/min))")             # Table III; centered at 80.6 mL/min
     e_age_q2  <-  0.357;  label("AGE power exponent on Q4/F (unitless)")                # Table III; reference age 39 years
 
     # IIV: omega^2 = log(CV^2 + 1) where CV is reported in Table III as %CV.
@@ -111,7 +111,7 @@ Li_2010_taranabant <- function() {
     # 0.00385 was reported in nM (per LLOQ of 0.1 nM giving 71.5% CV).
     # The additive component is dropped because the model concentration
     # unit is ug/mL (= mg/L) rather than nM; see vignette Errata.
-    propSd <- 0.355; label("Proportional residual error (Phase 2 fraction; sqrt(0.126))")  # Table III; Phase 2 prop variance 0.126
+    propSd <- 0.355; label("Proportional residual error; Phase 2 fraction; sqrt(0.126) (fraction)")  # Table III; Phase 2 prop variance 0.126
   })
   model({
     # Typical clearance with BMI power effect + linear CrCL deviation (Li 2010 Eq. 1)
