@@ -8286,6 +8286,12 @@ navbar:
         href: articles/Salinger_2019_pretomanid.html
       - text: "Pretomanid (Zou 2022)"
         href: articles/Zou_2022_pretomanid.html
+      - text: "Pretomanid QTcB (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
+      - text: "Pretomanid QTcF (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
+      - text: "Pretomanid QTcN (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Prexasertib mouse pbpk (Saleh 2023)"

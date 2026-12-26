@@ -1,0 +1,367 @@
+---
+title: "Pretomanid concentration-QTc in tuberculosis (Li 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pretomanid concentration-QTc in tuberculosis (Li 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20191128)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Li_2019_pretomanid_QTcN")()$reference`
+* Article: <https://doi.org/10.1128/AAC.00445-19> (open access, PMC6761551).
+
+Li et al. (2019) report a concentration-QTc analysis of pretomanid (PA-824),
+a nitroimidazooxazine antituberculosis drug, pooled from eight phase 2/3
+studies: 4,652 post-dose ECGs with concurrent plasma PK from 830 patients
+with tuberculosis. The final model is a linear mixed-effects
+concentration-QTc model, additive in three simultaneous drug slopes --
+pretomanid, the bedaquiline M2 metabolite, and moxifloxacin -- on a
+time-varying intercept. Linezolid and pyrazinamide were tested and not
+retained, and drug-drug interaction terms were not significant and were
+dropped.
+
+Three heart-rate corrections are reported, and this package carries one file
+for each:
+
+| Model file | Observation | Correction | Median baseline |
+|---|---|---|---|
+| `Li_2019_pretomanid_QTcN` | `QTcP` | Population-specific, QT / RR^0.42 (primary) | 405 ms |
+| `Li_2019_pretomanid_QTcF` | `QTcF` | Fridericia, QT / RR^(1/3) | 390 ms |
+| `Li_2019_pretomanid_QTcB` | `QTc` | Bazett, QT / RR^(1/2) | 415 ms |
+
+The population-specific correction QTcN (exponent r = 0.42, estimated from
+pre-treatment QT-RR regression and lying between Fridericia's 0.33 and
+Bazett's 0.50) is the paper's primary correction because it alone shows no
+residual correlation with heart rate -- important in a TB cohort whose
+elevated heart rate normalizes on treatment. The observation of the primary
+file is named `QTcP` (the population-based-correction canonical); the Bazett
+file uses the generic `QTc` per the QTcB alias rule.
+
+All three are PD-only: the three plasma concentrations enter as observed,
+time-matched covariate columns (`CP_PRETOMANID_UGML`,
+`CP_BEDAQUILINE_M2_UGML`, `CP_MOXIFLOXACIN_UGML`, all in ug/mL). There is no
+pretomanid popPK model in the registry (the source analysis used an
+unpublished popPK model to generate its simulation concentrations), so a
+consumer supplies the driving concentrations from an external source.
+
+## Model structure
+
+For the ith subject at week `w` of treatment:
+
+```
+DeltaQTc = intercept
+         + slope_pretomanid     * CP_PRETOMANID_UGML
+         + slope_bedaquiline_m2 * CP_BEDAQUILINE_M2_UGML
+         + slope_moxifloxacin   * CP_MOXIFLOXACIN_UGML + eps
+intercept = secular_trend + e_qtc_bl_e0 * (QTC_BL - median) + eta
+secular_trend = pmax_secular * (1 - exp(-k_secular * w))
+```
+
+The published two-stage fit estimated a nonparametric intercept separately
+for each study, visit and time-postdose, then (stage 2) summarised how those
+intercepts rise with week of treatment as an asymptotic-exponential "secular
+trend" (the placebo-response analogue in a study with no placebo arms). The
+packaged model replaces the nonparametric intercept by that stage-2 secular
+trend so it is self-contained and simulatable. Model time `t` is the week of
+treatment `w`.
+
+# Population
+
+The analysis pooled 830 subjects from eight studies (CL-007, CL-010, NC-001,
+NC-002, NC-003, NC-005, STAND, Nix-TB). Patients had drug-susceptible (656),
+multidrug-resistant (123) or extensively drug-resistant (51) pulmonary
+tuberculosis. Median age 31 years (range 18-77), median weight 53 kg (range
+30-137.2), 345/830 (41.6%) female; median baseline QTcF 391.5 ms and median
+baseline heart rate 88.5 bpm (Table S1). TB patients tend to have elevated
+heart rates that normalize on treatment, motivating the QTcN correction.
+
+```{r population}
+pop <- readModelDb("Li_2019_pretomanid_QTcN")()$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1))) |>
+  knitr::kable(caption = "Population metadata (Li 2019 Table S1).")
+```
+
+# Source trace
+
+Every `ini()` value, for all three corrections, comes from Li 2019 Table 1
+(final concentration-QTc model) and Table 2 (secular trend). The chunk below
+transcribes the published estimates and checks each packaged model against
+the transcription.
+
+```{r source-trace}
+published <- tibble::tribble(
+  ~correction, ~parameter,             ~value,    ~source,
+  "QTcN", "slope_pretomanid",           1.61,     "Table 1",
+  "QTcN", "slope_bedaquiline_m2",      19.3,      "Table 1",
+  "QTcN", "slope_moxifloxacin",         2.60,     "Table 1",
+  "QTcN", "e_qtc_bl_e0",               -0.305,    "Table 1",
+  "QTcN", "pmax_secular",               3.99,     "Table 2",
+  "QTcN", "addSd",                      10.2,      "Table 1",
+  "QTcF", "slope_pretomanid",           1.54,     "Table 1",
+  "QTcF", "slope_bedaquiline_m2",      18.3,      "Table 1",
+  "QTcF", "slope_moxifloxacin",         2.47,     "Table 1",
+  "QTcF", "e_qtc_bl_e0",               -0.362,    "Table 1",
+  "QTcF", "pmax_secular",               9.36,     "Table 2",
+  "QTcF", "addSd",                      10.4,      "Table 1",
+  "QTcB", "slope_pretomanid",           1.53,     "Table 1",
+  "QTcB", "slope_bedaquiline_m2",      19.6,      "Table 1",
+  "QTcB", "slope_moxifloxacin",         2.77,     "Table 1",
+  "QTcB", "e_qtc_bl_e0",               -0.251,    "Table 1",
+  "QTcB", "pmax_secular",               1.29,     "Table 2",
+  "QTcB", "addSd",                      10.8,      "Table 1"
+)
+files <- c(QTcN = "Li_2019_pretomanid_QTcN",
+           QTcF = "Li_2019_pretomanid_QTcF",
+           QTcB = "Li_2019_pretomanid_QTcB")
+packaged <- bind_rows(lapply(names(files), function(cx) {
+  th <- rxode2::rxode2(readModelDb(files[[cx]]))$theta
+  # lk_secular is log(lambda); report k_secular = exp() alongside the thetas
+  data.frame(correction = cx, parameter = names(th), packaged = unname(th))
+}))
+trace <- left_join(published, packaged, by = c("correction", "parameter"))
+stopifnot(
+  !anyNA(trace$packaged),
+  all(abs(trace$packaged - trace$value) < 1e-9)
+)
+# lambda (onset rate) is carried as lk_secular = log(lambda); check it too
+lambda_pub <- c(QTcN = 2.3, QTcF = 1.03, QTcB = 4.64)
+lambda_pkg <- vapply(names(files), function(cx) {
+  th <- rxode2::rxode2(readModelDb(files[[cx]]))$theta
+  exp(unname(th["lk_secular"]))
+}, numeric(1))
+stopifnot(all(abs(lambda_pkg - lambda_pub) < 1e-9))
+# between-subject intercept SD (Table 1) carried as the etae0 variance
+omega_pub_sd <- c(QTcN = 9.58, QTcF = 9.39, QTcB = 10.5)
+omega_pkg_sd <- vapply(names(files), function(cx) {
+  sqrt(rxode2::rxode2(readModelDb(files[[cx]]))$omega["etae0", "etae0"])
+}, numeric(1))
+stopifnot(all(abs(omega_pkg_sd - omega_pub_sd) < 1e-6))
+knitr::kable(
+  trace |> rename("Correction" = correction, "Parameter" = parameter,
+                  "Estimate" = value, "Source" = source) |>
+    select(-packaged),
+  caption = "Concentration-QTc and secular-trend parameters (Li 2019 Tables 1-2); slopes in ms per ug/mL, Pmax in ms, e_qtc_bl_e0 in ms/ms, addSd in ms."
+)
+```
+
+# Reproduction of the published predicted exposure-response
+
+The paper reports model-predicted responses in Tables 3-5. Because the
+packaged model carries the point estimates (Table 1) and the asymptotic
+secular trend (Table 2) but not the parameter-uncertainty covariance matrix,
+these checks reproduce the **mean** (point-estimate) columns -- the
+secular-trend-corrected change `DeltaDeltaQTcN = sum(slope * concentration)`
+and the total change `DeltaQTcN = DeltaDeltaQTcN + Pmax` at the asymptotic
+secular trend. The 90% CI columns of the paper depend on the slope
+standard errors / covariance, which are not packaged.
+
+```{r typical-models}
+mod_n <- rxode2::zeroRe(readModelDb("Li_2019_pretomanid_QTcN"))
+# A helper: typical-value DeltaQTcN at a given set of concentrations and week.
+qtcn_typ <- function(cp = 0, m2 = 0, mox = 0, week = 0) {
+  ev <- data.frame(
+    id = 1, time = week,
+    CP_PRETOMANID_UGML = cp, CP_BEDAQUILINE_M2_UGML = m2,
+    CP_MOXIFLOXACIN_UGML = mox, QTC_BL = 405,
+    evid = 0, amt = 0, cmt = NA_character_
+  )
+  as.data.frame(rxode2::rxSolve(mod_n, events = ev, omega = NA))$QTcP
+}
+```
+
+## Table 3 -- pretomanid alone
+
+At each daily dose, the typical steady-state maximum pretomanid concentration
+(Table 3) drives the secular-trend-corrected `DeltaDeltaQTcN` (week 0, no
+secular contribution) and the total `DeltaQTcN` once the secular trend has
+reached its 4.0 ms plateau.
+
+```{r table3}
+tab3 <- tibble::tibble(
+  dose = c(100, 200, 400),
+  cmax = c(1.6, 3.2, 6.2),                 # Table 3 Cmax,ss (ug/mL)
+  ddqtcn_pub = c(2.6, 5.1, 9.9),           # Table 3 DeltaDeltaQTcN mean
+  qtcn_pub = c(6.6, 9.1, 13.9)             # Table 3 DeltaQTcN mean
+) |>
+  mutate(
+    ddqtcn_sim = vapply(cmax, function(c) qtcn_typ(cp = c, week = 0), numeric(1)),
+    qtcn_sim   = vapply(cmax, function(c) qtcn_typ(cp = c, week = 100), numeric(1))
+  )
+knitr::kable(
+  tab3 |> rename("Dose (mg)" = dose, "Cmax,ss (ug/mL)" = cmax,
+                 "ddQTcN pub" = ddqtcn_pub, "ddQTcN sim" = ddqtcn_sim,
+                 "QTcN pub" = qtcn_pub, "QTcN sim" = qtcn_sim),
+  digits = 2,
+  caption = "Pretomanid alone: packaged typical-value predictions vs Li 2019 Table 3 mean columns."
+)
+stopifnot(
+  # DeltaDeltaQTcN = slope_pretomanid * Cmax exactly (point estimate);
+  # agrees with the paper's rounded means to within rounding.
+  all(abs(tab3$ddqtcn_sim - tab3$ddqtcn_pub) < 0.11),
+  # Total QTcN adds the 3.99 ms secular plateau; agrees within rounding.
+  all(abs(tab3$qtcn_sim - tab3$qtcn_pub) < 0.11)
+)
+```
+
+## Table 4 -- BPaL regimen
+
+For the BPaL regimen (bedaquiline-pretomanid-linezolid) the active components
+are pretomanid and the bedaquiline M2 metabolite; the Nix-TB mean M2
+concentration of 0.25 ug/mL was assumed. The packaged point-estimate M2
+contribution (`19.3 * 0.25 = 4.83 ms`) is about 0.3 ms above the paper's
+printed mean (4.5 ms at zero pretomanid), a small rounding/reporting
+discrepancy in the source simulation that is documented below; the
+pretomanid-driven increments match tightly.
+
+```{r table4}
+tab4 <- tibble::tibble(
+  dose = c(0, 100, 200, 400),
+  cmax = c(0, 1.6, 3.2, 6.2),
+  ddqtcn_pub = c(4.5, 7.1, 9.6, 14.4)      # Table 4 DeltaDeltaQTcN mean
+) |>
+  mutate(ddqtcn_sim = vapply(cmax, function(c) qtcn_typ(cp = c, m2 = 0.25, week = 0), numeric(1)),
+         increment_vs_zero_pub = ddqtcn_pub - ddqtcn_pub[1],
+         increment_vs_zero_sim = ddqtcn_sim - ddqtcn_sim[1])
+knitr::kable(
+  tab4 |> rename("Pretomanid dose (mg)" = dose, "Cmax,ss (ug/mL)" = cmax,
+                 "ddQTcN pub" = ddqtcn_pub, "ddQTcN sim" = ddqtcn_sim,
+                 "pretomanid increment pub" = increment_vs_zero_pub,
+                 "pretomanid increment sim" = increment_vs_zero_sim),
+  digits = 2,
+  caption = "BPaL regimen (M2 = 0.25 ug/mL): packaged predictions vs Li 2019 Table 4 mean column."
+)
+stopifnot(
+  # The M2-alone (zero pretomanid) term is within ~0.35 ms of the paper.
+  abs(tab4$ddqtcn_sim[1] - tab4$ddqtcn_pub[1]) < 0.4,
+  # The pretomanid-driven increments over the M2-only baseline match tightly.
+  all(abs(tab4$increment_vs_zero_sim - tab4$increment_vs_zero_pub) < 0.11)
+)
+```
+
+# Exposure-response curves (Figures 4 and 5)
+
+Figures 4 and 5 show the model-predicted `DeltaDeltaQTcN` versus pretomanid
+concentration for pretomanid alone (Fig. 4) and within the BPaL regimen
+(Fig. 5, where zero pretomanid is the M2-alone effect). The lines below
+reproduce the red mean curves; the blue arrows of the source mark the typical
+steady-state Cmax at 100, 200 and 400 mg.
+
+```{r figs45, fig.height = 4}
+conc_grid <- seq(0, 8, by = 0.1)
+curves <- bind_rows(
+  tibble(conc = conc_grid,
+         ddqtcn = vapply(conc_grid, function(c) qtcn_typ(cp = c, week = 0), numeric(1)),
+         panel = "Pretomanid alone (Fig. 4)"),
+  tibble(conc = conc_grid,
+         ddqtcn = vapply(conc_grid, function(c) qtcn_typ(cp = c, m2 = 0.25, week = 0), numeric(1)),
+         panel = "BPaL regimen, M2 = 0.25 ug/mL (Fig. 5)")
+)
+cmax_arrows <- tibble(cmax = c(1.6, 3.2, 6.2), dose = c("100 mg", "200 mg", "400 mg"))
+ggplot(curves, aes(conc, ddqtcn)) +
+  geom_line(colour = "red") +
+  geom_vline(data = cmax_arrows, aes(xintercept = cmax), linetype = "dashed", colour = "blue") +
+  facet_wrap(~panel) +
+  labs(x = "Pretomanid concentration (ug/mL)",
+       y = "Secular-trend-corrected DeltaDeltaQTcN (ms)",
+       caption = "Red: model-predicted mean. Blue dashed: typical steady-state Cmax at 100/200/400 mg QD. Replicates Li 2019 Figures 4-5 (mean curves).")
+```
+
+# Virtual cohort with between-subject variability
+
+The only subject-level random effect in the model is the additive intercept
+`eta` (Table 1 SD 9.58 ms for QTcN), alongside the additive residual error
+(SD 10.2 ms). The cohort below simulates 200 patients at the recommended
+pretomanid dose (200 mg QD, typical steady-state Cmax 3.2 ug/mL) at the
+asymptotic secular trend, drawing a per-subject baseline QTcN from the
+cohort distribution, and shows the resulting `DeltaQTcN` spread. This
+exercises the between-subject and residual paths.
+
+```{r cohort, fig.height = 3.8}
+mod_n_full <- readModelDb("Li_2019_pretomanid_QTcN")
+n_sub <- 200
+set.seed(20191128)
+cohort <- tibble(
+  id = seq_len(n_sub),
+  # Baseline QTcN around the 405 ms median; SD chosen to span the reported
+  # QTcF baseline range loosely (documented in Assumptions).
+  QTC_BL = rnorm(n_sub, 405, 18),
+  CP_PRETOMANID_UGML = 3.2,
+  CP_BEDAQUILINE_M2_UGML = 0,
+  CP_MOXIFLOXACIN_UGML = 0,
+  time = 100,          # weeks: secular trend at plateau
+  evid = 0, amt = 0, cmt = NA_character_
+)
+sim <- rxode2::rxSolve(mod_n_full, events = cohort, keep = "QTC_BL") |>
+  as.data.frame()
+ggplot(sim, aes(QTcP)) +
+  geom_histogram(bins = 30, fill = "grey70", colour = "white") +
+  geom_vline(xintercept = 9.1, colour = "red") +
+  labs(x = "DeltaQTcN at 200 mg QD, steady state (ms)", y = "Subjects",
+       caption = "200 simulated patients (between-subject + residual variability). Red line: typical-value mean 9.1 ms (Li 2019 Table 3).")
+# The cohort mean DeltaQTcN should sit near the 9.1 ms typical value.
+stopifnot(abs(mean(sim$QTcP) - 9.1) < 2.5)
+```
+
+# Assumptions and deviations
+
+* **Nonparametric intercept replaced by the secular trend.** The published
+  model estimated a nonparametric intercept separately for each study, visit
+  and time-postdose (stage 1), then modelled how those intercepts rise with
+  week of treatment as an asymptotic-exponential secular trend (stage 2,
+  Table 2). The packaged model uses the stage-2 secular trend as the
+  intercept so it is self-contained; this reproduces the mean structure the
+  paper uses for its own simulations (Tables 3-5) but not the
+  between-study/visit scatter of the stage-1 intercepts.
+* **Secular-trend residual not included.** Table 2 reports an SD of the
+  secular-trend residual `delta` (3.19 ms for QTcN, 4.47 for QTcF, 2.87 for
+  QTcB). This is the scatter of the stage-1 per-study/visit/time intercepts
+  about the stage-2 trend line, not a subject-level random effect, so it is
+  documented but not added to the simulation. The subject-level
+  between-subject variability is carried by `etae0` (Table 1).
+* **Constant intercept offset `e0` held at 0.** The intercept at week 0,
+  median baseline and zero concentrations is 0 by construction (change from
+  baseline is 0 at treatment start). `e0` is kept as a `fixed(0)` anchor so
+  the between-subject random intercept `etae0` has a named parameter.
+* **Parameter-uncertainty covariance not packaged.** The paper's 90% CI
+  columns in Tables 3-5 and the BPaL simulation (which samples
+  `(slope_pretomanid, slope_M2)` from a bivariate normal) use the slope
+  standard errors and covariance, which are not reported numerically and are
+  not packaged. Only the mean (point-estimate) predictions are reproduced
+  here.
+* **BPaL M2 contribution.** At the Nix-TB mean M2 concentration of 0.25 ug/mL
+  the packaged point-estimate M2 effect is `19.3 * 0.25 = 4.83 ms`, about
+  0.3 ms above the paper's printed mean of 4.5 ms (Table 4, zero-pretomanid
+  column; Results). The discrepancy is a rounding/reporting difference in the
+  source simulation (consistent with an effective slope near 18 ms per ug/mL
+  or an M2 concentration near 0.23 ug/mL); the packaged value follows Table 1
+  (slope 19.3) and Table 4 (M2 0.25) as printed and is not tuned. The
+  pretomanid-driven increments over the M2-only baseline match the paper to
+  within rounding.
+* **Driving concentrations.** The three `CP_*_UGML` covariates are observed,
+  time-matched plasma concentrations in the source. No pretomanid, bedaquiline
+  or moxifloxacin popPK model is in the registry, so a consumer supplies the
+  concentration trajectories (for example, the typical steady-state Cmax
+  values in Tables 3-4, or a simulated PK profile). Set a covariate to 0 to
+  drop that drug's contribution.
+* **Baseline QTcN distribution of the virtual cohort.** The cohort draws
+  baseline QTcN from `N(405, 18)` ms; the paper reports a median baseline
+  QTcN of 405 ms but not its full distribution, so the SD is an illustrative
+  choice loosely spanning the reported QTcF baseline range (317-469 ms). It
+  affects only the baseline-centred intercept term and the figure spread, not
+  the drug slopes.
+* **Model time is the week of treatment.** The secular trend uses model time
+  `t` as the week of treatment `w`; the fine within-day time grid that drives
+  the concentration terms in the real data is not represented, because the
+  packaged model consumes the concentrations directly as covariates.

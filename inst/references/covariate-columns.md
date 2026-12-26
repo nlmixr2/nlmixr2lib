@@ -9157,6 +9157,39 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Sasaki_2022_delamanid_QTc_dm6705.R` (pediatric concentration-DeltaQTcB model; slope 0.0613 ms per ng/mL, the significant relationship of that analysis).
 - **Notes:** Follows the `CP_<drug>_<units>` precedent. The metabolite token matches the registered `dm6705` metabolite suffix. Can be fed from the `Cc_dm6705` output of `Sasaki_2022_delamanid.R`. DM-6705 is the most potent hERG inhibitor among delamanid and its metabolites (IC50 0.04 ug/mL; Sasaki 2022 Discussion).
 
+### CP_PRETOMANID_UGML (**canonical for instantaneous pretomanid plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of pretomanid (PA-824), the nitroimidazooxazine antituberculosis drug, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc models.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear-slope term `DeltaQTc = intercept + slope_pretomanid * CP_PRETOMANID_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover the drug-free prediction. Reference values observed: typical steady-state maximum concentrations of a drug-susceptible-TB subject in the fed state were 1.6, 3.2 and 6.2 ug/mL at 100, 200 and 400 mg QD (Li 2019 Table 3).
+- **Source aliases:**
+  - `concentration_pretomanid` -- Li 2019 final-model equation for DeltaQTc.
+- **Example models:** `Li_2019_pretomanid_QTcN.R`, `Li_2019_pretomanid_QTcF.R`, `Li_2019_pretomanid_QTcB.R` (concentration-QTc models in patients with tuberculosis; pretomanid slope 1.61 / 1.54 / 1.53 ms per ug/mL for QTcN / QTcF / QTcB).
+- **Notes:** Follows the `CP_<drug>_<units>` precedent (`CP_DELAMANID_NGML`, `CP_RIF_UM`). Concentration reported in ug/mL in the source, so the covariate carries ug/mL (not ng/mL). Can be fed from a simulated pretomanid PK profile (no pretomanid popPK model is in the nlmixr2lib registry; the source analysis used an unpublished popPK model to derive the simulation concentrations).
+
+### CP_BEDAQUILINE_M2_UGML (**canonical for instantaneous bedaquiline M2 metabolite plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of M2 (N-desmethyl-bedaquiline), the bedaquiline metabolite responsible for QTc prolongation, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc models.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear-slope term `DeltaQTc = intercept + slope_bedaquiline_m2 * CP_BEDAQUILINE_M2_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover the metabolite-free prediction. Reference values observed: the mean M2 concentration in the Nix-TB BPaL study was 0.25 ug/mL (Li 2019 Table 4).
+- **Source aliases:**
+  - `concentration_M2` -- Li 2019 final-model equation for DeltaQTc.
+- **Example models:** `Li_2019_pretomanid_QTcN.R`, `Li_2019_pretomanid_QTcF.R`, `Li_2019_pretomanid_QTcB.R` (M2 slope 19.3 / 18.3 / 19.6 ms per ug/mL for QTcN / QTcF / QTcB -- the steepest of the three drug slopes, because the M2 metabolite rather than the bedaquiline parent is the active QTc component).
+- **Notes:** Follows the `CP_<drug>[_<metabolite>]_<units>` precedent. The drug and metabolite are spelled out in full (`BEDAQUILINE_M2`) rather than using the bare positional `M2` token, to stay unambiguous against the abemaciclib M2 metabolite register entry (`CP_M2_NGML`) and to match the registered `AUC_BEDAQUILINE_M2` covariate in `Koele_2025_bedaquiline_QTcTBT.R`. Distinct from `CP_M2_NGML` (abemaciclib M2). Can be fed from a simulated bedaquiline/M2 PK profile.
+
+### CP_MOXIFLOXACIN_UGML (**canonical for instantaneous moxifloxacin plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous plasma concentration of moxifloxacin, the fluoroquinolone antibiotic, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc models.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear-slope term `DeltaQTc = intercept + slope_moxifloxacin * CP_MOXIFLOXACIN_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover the drug-free prediction.
+- **Source aliases:**
+  - `concentration_moxifloxacin` -- Li 2019 final-model equation for DeltaQTc.
+- **Example models:** `Li_2019_pretomanid_QTcN.R`, `Li_2019_pretomanid_QTcF.R`, `Li_2019_pretomanid_QTcB.R` (moxifloxacin slope 2.60 / 2.47 / 2.77 ms per ug/mL for QTcN / QTcF / QTcB). Moxifloxacin is a recognised QTc-prolonging agent and is a standard positive control in thorough-QT studies.
+- **Notes:** Follows the `CP_<drug>_<units>` precedent. Concentration reported in ug/mL in the source. Can be fed from a simulated moxifloxacin PK profile.
+
 ### CP_ABE_NGML (**canonical for instantaneous abemaciclib plasma concentration as a time-varying target-engagement driver**)
 - **Description:** Instantaneous **total** (not free) plasma concentration of abemaciclib (ABE), the CDK4/6 inhibitor, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in QSP target-engagement models that consume an external abemaciclib exposure profile as the driver of reversible drug-CDK4 / drug-CDK6 complex formation. The free concentration that actually drives binding is computed inside `model` as `CP_ABE_NGML * fu_abe`, where `fu_abe` is the albumin-scaled fraction unbound.
 - **Units:** ng/mL
