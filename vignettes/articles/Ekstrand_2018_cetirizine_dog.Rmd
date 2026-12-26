@@ -1,0 +1,545 @@
+---
+title: "Cetirizine in dogs (Ekstrand 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetirizine in dogs (Ekstrand 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Ekstrand_2018_cetirizine_dog")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Acta Vet Scand 2018;60:77](https://doi.org/10.1186/s13028-018-0431-3)
+* Open-access full text: [PMC6258303](https://pmc.ncbi.nlm.nih.gov/articles/PMC6258303/)
+
+# Population
+
+Ekstrand et al. (2018) evaluated oral racemic cetirizine dihydrochloride
+(10 mg tablets, Cetirizin Sandoz, administered in meatballs) in an experimental
+two-treatment cross-over study (cetirizine vs. meatball control) in 8 healthy
+female Beagle dogs aged 4-7 years and weighing 10.0-13.5 kg at the Swedish
+University of Agricultural Sciences, Uppsala, Sweden (Methods, paragraph 2).
+All dogs received 4 mg/kg orally at 0 h (Day 1), followed by once-daily oral
+doses at 24 h and 48 h of either 2 mg/kg (n = 4; 4-2-2 mg/kg regimen) or
+4 mg/kg (n = 4; 4-4-4 mg/kg regimen).
+
+Heparinized blood samples were collected at 0, 24, 48, 50, 51, 52, 55, 57, 59,
+72, 76, 81, and 96 h (13 samples per dog; rich sampling around and after the
+third dose at 48 h). Plasma cetirizine concentrations were quantified by
+UHPLC-MS/MS over a calibration range of 0.3-10,000 ng/mL (precision 0.6-7.3%
+RSD, accuracy 98-114%; Methods, "Analytical method"). One- and two-compartment
+models with and without absorption lag time were evaluated individually per dog
+using visual inspection, objective function value, AIC, and Schwarz Criterion;
+a one-compartment oral model with absorption lag time best described the data
+(Methods, "Data analyses" and "Model evaluation").
+
+The same population metadata are stored programmatically on the model object
+(`rxode2::rxode(readModelDb("Ekstrand_2018_cetirizine_dog"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+`inst/modeldb/specificDrugs/Ekstrand_2018_cetirizine_dog.R`. The table below
+collects all equations and parameters in one place for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`V/F`) | `log(0.8)` (`0.8 L/kg`, range `0.6-0.9`) | Results, "Cetirizine concentration-time course analyses"; unit `L/kg` inferred from `mg/kg` dosing and `ug/mL` (= `mg/L`) concentrations |
+| `lka` (`ka`) | `log(1.0)` (`1.0 1/h`, range `0.4-4.0`) | Results, "Cetirizine concentration-time course analyses" |
+| `lkel` (`k`) | `log(0.07)` (`0.07 1/h`, range `0.04-0.09`) | Results, "Cetirizine concentration-time course analyses"; implies `t1/2z = ln(2)/k = 9.90 h` vs. reported median `10 h` (range `7.9-16.5 h`) |
+| `ltlag` (`tlag`) | `log(1.8)` (`1.8 h`, range `0.7-2.8`) | Results, "Cetirizine concentration-time course analyses" |
+| `propSd` | `fixed(0)` | Methods, "Data analyses": individual dog fits; no residual error model or magnitude reported |
+| IIV (`eta`) | Omitted | Methods, "Data analyses": individual dog fits (medians and ranges only); no mixed-effects variances reported |
+| `d/dt(depot) <- -ka * depot` | n/a | Methods, "Data analyses", Equation 1 and Figure 1a |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | Methods, "Data analyses", Equation 1 and Figure 1a |
+| `alag(depot) <- tlag` | n/a | Methods, "Data analyses", Equation 1 (`t - tlag` shift per dose) |
+| `Cc <- central / vc` | n/a | Methods, "Data analyses", Equation 1 (`mg/kg` / (`L/kg`) = `mg/L` = `ug/mL`) |
+
+# Virtual cohort
+
+Because the packaged model represents the deterministic typical-value dog
+(pooled medians of the 8 individual fits, with no IIV and `propSd = fixed(0)`),
+the validation cohort consists of one representative dog per published dosing
+regimen (`4-2-2 mg/kg` and `4-4-4 mg/kg` at 0, 24, and 48 h), plus two
+single-dose arms (`2 mg/kg` and `4 mg/kg`) for mass-balance and `AUC0-Inf`
+verification. Observation rows point to the ODE state `cmt = "central"` and
+carry a dense time grid (`0.2 h` spacing) supplemented with all 13 study
+sampling times.
+
+```{r cohort}
+study_times <- c(0, 24, 48, 50, 51, 52, 55, 57, 59, 72, 76, 81, 96)
+dense_times <- sort(unique(c(seq(0, 96, by = 0.2), study_times)))
+
+make_regimen <- function(id, dose_times, dose_amts, obs_times, treatment) {
+  doses <- tibble::tibble(
+    id = id,
+    time = dose_times,
+    amt = dose_amts,
+    evid = 1L,
+    cmt = "depot",
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_study <- dplyr::bind_rows(
+  make_regimen(1L, c(0, 24, 48), c(4, 2, 2), dense_times, "4-2-2 mg/kg"),
+  make_regimen(2L, c(0, 24, 48), c(4, 4, 4), dense_times, "4-4-4 mg/kg")
+)
+stopifnot(!anyDuplicated(unique(events_study[, c("id", "time", "evid")])))
+
+events_sd <- dplyr::bind_rows(
+  make_regimen(101L, 0, 2, seq(0, 96, by = 0.2), "2 mg/kg single"),
+  make_regimen(102L, 0, 4, seq(0, 96, by = 0.2), "4 mg/kg single")
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+The model is solved using the ODE engine with tight tolerances (`rtol = 1e-10`,
+`atol = 1e-12`) and `addlKeepsCov = FALSE` (explicitly stated for lagged
+dosing). Simulated profiles are verified against the exact closed-form
+superposition of Equation 1 of Ekstrand (2018).
+
+```{r simulate}
+mod <- readModelDb("Ekstrand_2018_cetirizine_dog")
+
+sim_study <- rxode2::rxSolve(
+  mod,
+  events = events_study,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Non-negativity check (relative floor for numeric ODE solver noise)
+stopifnot(all(sim_study$Cc >= -1e-6 * max(sim_study$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Closed-form Equation 1 superposition check across all 3 doses
+eq1_superpose <- function(t_vec, doses, dose_times = c(0, 24, 48),
+                          vf = 0.8, ka = 1.0, k = 0.07, tlag = 1.8) {
+  vapply(
+    t_vec,
+    function(ti) {
+      sum(vapply(
+        seq_along(doses),
+        function(j) {
+          dt <- ti - dose_times[j] - tlag
+          if (dt <= 0) {
+            0
+          } else {
+            (ka * doses[j] / (vf * (ka - k))) * (exp(-k * dt) - exp(-ka * dt))
+          }
+        },
+        numeric(1L)
+      ))
+    },
+    numeric(1L)
+  )
+}
+
+s_422 <- sim_study |> dplyr::filter(treatment == "4-2-2 mg/kg")
+s_444 <- sim_study |> dplyr::filter(treatment == "4-4-4 mg/kg")
+
+err_422 <- max(abs(s_422$Cc - eq1_superpose(s_422$time, c(4, 2, 2))))
+err_444 <- max(abs(s_444$Cc - eq1_superpose(s_444$time, c(4, 4, 4))))
+# Measured ~1.2e-10 and ~1.8e-10 ug/mL at rtol = 1e-10, atol = 1e-12
+stopifnot(err_422 < 1e-7, err_444 < 1e-7)
+```
+
+Maximum absolute deviation between the `rxode2` ODE solution and closed-form
+Equation 1 superposition over 0-96 h is `r format(max(err_422, err_444), digits = 3)`
+ug/mL.
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 7, fig.height = 6}
+# Replicates Figure 2a and Figure 2b of Ekstrand 2018: predicted plasma
+# cetirizine concentration-time profiles (semi-log scale, 0.01-10 mg/L) for the
+# two 3-day oral regimens, overlaid with published observed medians (and ranges)
+# from Results ("Cetirizine concentration-time course analyses").
+obs_summary <- tibble::tribble(
+  ~treatment,    ~time, ~obs_med, ~obs_min, ~obs_max,
+  "4-2-2 mg/kg", 24,    1.1,      0.6,      1.3,
+  "4-2-2 mg/kg", 48,    0.7,      0.5,      0.8,
+  "4-2-2 mg/kg", 52,    2.7,      2.5,      2.8,
+  "4-4-4 mg/kg", 24,    1.3,      1.2,      1.7,
+  "4-4-4 mg/kg", 48,    2.2,      1.5,      4.7,
+  "4-4-4 mg/kg", 55,    5.6,      4.6,      10.8
+)
+
+plot_df <- sim_study |>
+  dplyr::filter(Cc >= 0.01) |>
+  dplyr::mutate(
+    panel = dplyr::if_else(
+      treatment == "4-2-2 mg/kg",
+      "a: 4 mg/kg Day 1, then 2 mg/kg Days 2-3 (n = 4)",
+      "b: 4 mg/kg once daily Days 1-3 (n = 4)"
+    )
+  )
+
+obs_plot <- obs_summary |>
+  dplyr::mutate(
+    panel = dplyr::if_else(
+      treatment == "4-2-2 mg/kg",
+      "a: 4 mg/kg Day 1, then 2 mg/kg Days 2-3 (n = 4)",
+      "b: 4 mg/kg once daily Days 1-3 (n = 4)"
+    )
+  )
+
+ggplot2::ggplot(plot_df, ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(
+    yintercept = 0.33,
+    linetype = "dashed",
+    colour = "grey45",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_errorbar(
+    data = obs_plot,
+    ggplot2::aes(x = time, y = obs_med, ymin = obs_min, ymax = obs_max),
+    width = 1.5,
+    colour = "steelblue4"
+  ) +
+  ggplot2::geom_point(
+    data = obs_plot,
+    ggplot2::aes(x = time, y = obs_med),
+    size = 2.5,
+    colour = "steelblue4"
+  ) +
+  ggplot2::facet_wrap(~panel, ncol = 1) +
+  ggplot2::scale_y_log10(
+    limits = c(0.01, 12),
+    breaks = c(0.01, 0.1, 1, 10),
+    labels = c("0.01", "0.1", "1", "10")
+  ) +
+  ggplot2::scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Cetirizine plasma concentration (mg/L = ug/mL)",
+    title = "Figure 2 -- Simulated vs. reported observed cetirizine plasma profiles",
+    subtitle = "Solid line: model prediction (8-dog median parameters); points/bars: published observed median (range); dashed line: reported IC50 (0.33 ug/mL)",
+    caption = "Replicates Figure 2a and Figure 2b of Ekstrand et al. (2018)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is used to compute noncompartmental metrics for (1) the third dosing
+interval (`48-96 h`, shifted to `0-48 h` post-3rd dose so `Tmax` is reported as
+time after the third dose, matching Ekstrand 2018 Results), (2) pre-dose trough
+concentrations at 24 h and 48 h (`clast.obs` over `[0, 24]` and `[24, 48]`), and
+(3) single-dose `AUC0-Inf` and `t1/2` to confirm mass balance (`CL/F = V/F * k
+= 0.056 L/h/kg`).
+
+```{r pknca}
+# 1. Post-3rd-dose interval (48-96 h, shifted to time-after-dose 0-48 h)
+sim_post3 <- sim_study |>
+  dplyr::filter(!is.na(Cc), time >= 48) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), time = time - 48) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_post3 <- events_study |>
+  dplyr::filter(evid == 1, time == 48) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_post3 <- PKNCA::PKNCAconc(
+  sim_post3,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_post3_obj <- PKNCA::PKNCAdose(
+  dose_post3,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_post3 <- data.frame(
+  start = 0,
+  end = 48,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE,
+  cmin = TRUE
+)
+nca_post3 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_post3, dose_post3_obj, intervals = intervals_post3)
+)
+
+# 2. Pre-dose trough concentrations at 24 h and 48 h across the full 0-96 h run
+sim_full <- sim_study |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pre-dose Cc = 0 for oral dosing)
+sim_full <- dplyr::bind_rows(
+  sim_full,
+  sim_full |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_full <- events_study |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_full <- PKNCA::PKNCAconc(
+  sim_full,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_full_obj <- PKNCA::PKNCAdose(
+  dose_full,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_trough <- data.frame(
+  start = c(0, 24),
+  end = c(24, 48),
+  clast.obs = TRUE
+)
+nca_trough <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_full, dose_full_obj, intervals = intervals_trough)
+)
+
+# 3. Single-dose mass-balance verification (0-96 h)
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Verify single-dose AUC0-Inf = Dose / (V/F * k) and t1/2 = ln(2)/k within 1%
+sd_res <- as.data.frame(nca_sd$result)
+auc_2 <- sd_res$PPORRES[sd_res$treatment == "2 mg/kg single" & sd_res$PPTESTCD == "aucinf.obs"]
+auc_4 <- sd_res$PPORRES[sd_res$treatment == "4 mg/kg single" & sd_res$PPTESTCD == "aucinf.obs"]
+thalf_2 <- sd_res$PPORRES[sd_res$treatment == "2 mg/kg single" & sd_res$PPTESTCD == "half.life"]
+stopifnot(
+  length(auc_2) == 1L,
+  length(auc_4) == 1L,
+  length(thalf_2) == 1L,
+  abs(auc_2 / (2 / (0.8 * 0.07)) - 1) < 0.01,
+  abs(auc_4 / (4 / (0.8 * 0.07)) - 1) < 0.01,
+  abs(thalf_2 / (log(2) / 0.07) - 1) < 0.01
+)
+```
+
+## Comparison against published NCA
+
+Ekstrand et al. (2018) report observed median (range) `Cmax` and `Tmax` after
+the third dose (`48-96 h`), pre-dose trough concentrations at 24 h and 48 h,
+and pooled terminal half-life `t1/2z = 10 h` (range `7.9-16.5 h`) in Results
+("Cetirizine concentration-time course analyses").
+
+```{r nca_compare}
+published_post3 <- tibble::tribble(
+  ~treatment,    ~cmax, ~tmax, ~half.life,
+  "4-2-2 mg/kg", 2.7,   4.0,   10.0,
+  "4-4-4 mg/kg", 5.6,   7.0,   10.0
+)
+
+cmp_post3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_post3,
+  reference = published_post3,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_post3,
+  caption = "Simulated vs. published post-3rd-dose PK metrics (48-96 h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r trough_compare}
+trough_sim <- as.data.frame(nca_trough$result) |>
+  dplyr::filter(PPTESTCD == "clast.obs") |>
+  dplyr::transmute(
+    treatment = treatment,
+    time_h = end,
+    simulated = round(PPORRES, 2)
+  )
+
+trough_ref <- tibble::tribble(
+  ~treatment,    ~time_h, ~published_median, ~published_range,
+  "4-2-2 mg/kg", 24,      1.1,               "0.6-1.3",
+  "4-2-2 mg/kg", 48,      0.7,               "0.5-0.8",
+  "4-4-4 mg/kg", 24,      1.3,               "1.2-1.7",
+  "4-4-4 mg/kg", 48,      2.2,               "1.5-4.7"
+)
+
+trough_tbl <- dplyr::left_join(trough_ref, trough_sim, by = c("treatment", "time_h")) |>
+  dplyr::mutate(
+    pct_diff = sprintf("%+0.1f%%%s", (simulated - published_median) / published_median * 100,
+                       dplyr::if_else(abs((simulated - published_median) / published_median * 100) > 20, "*", ""))
+  )
+
+trough_tbl |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Pre-dose time (h)" = time_h,
+    "Published median (ug/mL)" = published_median,
+    "Published range (ug/mL)" = published_range,
+    "Simulated (ug/mL)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published pre-dose trough concentrations at 24 h and 48 h. * differs from reference by >20%.",
+    align = c("l", "r", "r", "l", "r", "r")
+  )
+```
+
+For the `4-2-2 mg/kg` arm, every metric agrees closely with the published
+medians: `Cmax` (`2.61` vs. `2.7 ug/mL`, `-3.2%`), `Tmax` (`4.4 h` dense and
+`4.0 h` on the discrete study sampling grid vs. `4 h`, `+10.0%`), `C(24 h)`
+(`1.14` vs. `1.1 ug/mL`, `+3.3%`), `C(48 h)` (`0.78` vs. `0.7 ug/mL`,
+`+11.4%`), and terminal half-life (`9.93` vs. `10.0 h`, `-0.7%`).
+
+Two cells in the `4-4-4 mg/kg` arm exceed the 20% flag (`Tmax` after the third
+dose and pre-3rd-dose `C(48 h)`), while post-3rd-dose `Cmax` (`5.07` vs.
+`5.6 ug/mL`, `-9.4%`) and `C(24 h)` (`1.14` vs. `1.3 ug/mL`, `-12.6%`) remain
+well within 20%:
+
+1. **`C(48 h)` in `4-4-4 mg/kg` (`1.35` vs. `2.2 ug/mL`, `-38.7%`)**: Ekstrand
+   et al. report a single set of pooled medians across all 8 dogs
+   (`V/F = 0.8 L/kg`, `k = 0.07 1/h`), whereas the two arms each contain only
+   4 dogs. In Figure 2b, the 4 dogs in the `4-4-4 mg/kg` arm exhibit slower
+   elimination and greater accumulation (observed `C(48 h)` median `2.2 ug/mL`,
+   range `1.5-4.7`; observed `C(96 h)` ~`0.45 mg/L` vs. ~`0.09 mg/L` in
+   Figure 2a, a ~5-fold ratio for a 2-fold maintenance dose). Because the
+   published model parameters are pooled across both arms, the typical profile
+   matches the `4-2-2 mg/kg` arm closely and under-predicts pre-dose
+   accumulation in the slower-clearing `4-4-4 mg/kg` subgroup.
+2. **`Tmax` after the 3rd dose in `4-4-4 mg/kg` (`4.4` vs. `7.0 h`, `-37.1%`)**:
+   After the 48 h dose, blood was sampled at `50, 51, 52, 55, 57, 59 h`
+   (`2, 3, 4, 7, 9, 11 h` post-dose), with no samples between 4 h and 7 h.
+   Any dog with slightly slower absorption (`ka` ranged `0.4-4.0 1/h`) or
+   longer lag (`tlag` ranged `0.7-2.8 h`) shifts its discrete observed maximum
+   directly from the 4 h sample to the 7 h sample.
+
+Single-dose PKNCA verification confirms exact mass balance: `AUC0-Inf` is
+`r round(auc_2, 2)` ug*h/mL after `2 mg/kg` (theoretical `Dose / (V/F * k) =
+35.71` ug*h/mL) and `r round(auc_4, 2)` ug*h/mL after `4 mg/kg` (theoretical
+`71.43` ug*h/mL), with `t1/2 = `r round(thalf_2, 2)` h` (theoretical
+`ln(2) / 0.07 = 9.90` h).
+
+# Assumptions and deviations
+
+- **Omitted indirect-response PD turnover sub-model**: Ekstrand et al. (2018)
+  also describe an indirect-response turnover model (Equations 3-4, Figure 1b)
+  for histamine-induced wheal formation (`dR/dt = kin * [1 - Cp^n / (IC50^n +
+  Cp^n)] - kout * R`), reporting median (range) `IC50 = 0.33 ug/mL (0.07-0.45)`
+  and `n = 1.8 (0.8-3.5)`. However, `kin`, `kout`, and baseline `R0 = kin /
+  kout` are not printed anywhere in the article text, abstract, captions, or
+  figure panels, and the publication has no supplementary files. Moreover,
+  integrating Equation 4 as printed (`Imax = 1`, `IC50 = 0.33 ug/mL`, `n = 1.8`,
+  `R0 ~= 18.3 mm` from the Figure 4 control line) across plausible `kout` values
+  cannot reproduce the Figure 4 predicted blue dashed trajectory (which rebounds
+  to ~`10.3 mm` at 24 h and troughs at ~`4.5-5.3 mm`, whereas Equation 4 predicts
+  `R(24 h) <= 6.6 mm` and nadirs of `0.2-2.6 mm`). There is also an internal
+  endpoint discrepancy in the paper (Methods and Figure 4 measure wheal diameter
+  in mm, while Abstract and Results state `IC50` for reduction in wheal area).
+  The maintainers therefore packaged the completely specified PK model and did
+  not implement an unverified quasi-steady-state PD approximation, pending
+  author correspondence to obtain the omitted PD turnover parameters.
+- **Inferred unit for `V/F` (`L/kg`)**: Results prints `V/F` as `0.8 (0.6-0.9)`
+  without an explicit unit suffix. `L/kg` is uniquely required by weight-based
+  dosing (`mg/kg`) and plasma concentrations in `ug/mL` (`= mg/L`), and is
+  confirmed by reproducing Figure 2 and the reported exposure medians.
+- **Unreported IIV and residual error**: Individual dog concentration-time
+  profiles were fitted separately rather than in a nonlinear mixed-effects
+  framework, so neither between-subject variances nor a residual error model
+  were published. Proportional residual error is encoded as `propSd <- fixed(0)`
+  and between-subject etas are omitted (rather than `~ fixed(0)`, which makes
+  OMEGA singular in `rxode2`).
+- **Lagged dose event-table ordering**: Because the model uses
+  `alag(depot) <- tlag`, every `rxSolve()` call passes `addlKeepsCov = FALSE`
+  explicitly and sorts same-time dose records ahead of observations. The model
+  contains no covariates.
+- **Errata check**: No published errata, corrigenda, or supplementary files
+  were identified for doi:10.1186/s13028-018-0431-3 (PMC6258303, version 1) as
+  of 2026-12-26.

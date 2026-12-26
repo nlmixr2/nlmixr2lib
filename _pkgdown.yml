@@ -2074,6 +2074,8 @@ navbar:
         href: articles/Liu_2024_cetirizine.html
       - text: "Cetirizine (Melander 2025)"
         href: articles/Melander_2025_cetirizine.html
+      - text: "Cetirizine dog (Ekstrand 2018)"
+        href: articles/Ekstrand_2018_cetirizine_dog.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
@@ -12331,6 +12333,7 @@ articles:
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
+  - articles/Ekstrand_2018_cetirizine_dog
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
