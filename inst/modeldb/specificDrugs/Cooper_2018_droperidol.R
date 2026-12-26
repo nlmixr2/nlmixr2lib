@@ -23,11 +23,11 @@ Cooper_2018_droperidol <- function() {
   )
   vignette <- "Cooper_2018_droperidol"
   units <- list(
-  dosing <- c("depot", "central")
     time = "h",
     dosing = "mg",
     concentration = "ug/L"
   )
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot       = list(analyte = "droperidol", units = "mg", specimen = "administration site", verified = TRUE),

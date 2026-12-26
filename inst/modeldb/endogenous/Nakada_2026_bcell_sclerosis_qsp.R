@@ -32,11 +32,11 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
   )
   vignette <- "Nakada_2026_bcell_sclerosis_qsp"
   units <- list(
-  dosing <- c("A_INEB_s", "A_RTX_s")
     time = "h",
     dosing = "nmol",
     concentration = "nmol/L"
   )
+  dosing <- c("A_INEB_s", "A_RTX_s")
   covariateData <- list(
     WT = list(
       description = "Body weight",

@@ -45,11 +45,11 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     "t_a", "t_b_g", "t_ge", "t_ogc_dur", "t_ogc_start", "t_om", "t_p_g", "t_p_i"
   )
   units <- list(
-  dosing <- c("g_h", "i_h")
     time = "min",
     dosing = "mg",
     concentration = "mg/dL (glucose); mU/L (insulin); pmol/L (incretins)"
   )
+  dosing <- c("g_h", "i_h")
 
   paper_specific_compartments <- c(
     "g_bv",

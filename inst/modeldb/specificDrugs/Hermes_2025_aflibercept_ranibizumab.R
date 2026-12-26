@@ -3,12 +3,12 @@ Hermes_2025_aflibercept_ranibizumab <- function() {
   reference <- "Hermes J, Steiert B. Optimizing Early Ophthalmology Clinical Trials: Home OCT and Modeling Can Reduce Sample Size by 20% to 40%. Transl Vis Sci Technol. 2025;14(9):2. doi:10.1167/tvst.14.9.2. PMCID: PMC12410251."
   vignette <- "Hermes_2025_aflibercept_ranibizumab"
   units <- list(
-  dosing <- "vitreous"
     time = "day",
     dosing = "mg (intravitreal injection into the vitreous compartment)",
     concentration = "vitreous drug amount in mg (the model has no vitreous volume; EC50 is an amount in mg)",
     response = "central subfield thickness, um (output cst)"
   )
+  dosing <- "vitreous"
 
   compartmentData <- list(
     vitreous = list(
