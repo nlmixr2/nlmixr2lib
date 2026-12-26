@@ -17,113 +17,113 @@ Mulla_2005_vancomycin <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Linear weight scaling without an intercept on CL, Q, Vc, and Vp",
         "(Mulla 2005 Results p. 268 and Table 2). Cohort mean 36.0 kg",
         "(overall range 2.5-116 kg; children subgroup range 2.4-57 kg)."
       ),
-      source_name        = "Weight"
+      source_name = "Weight"
     ),
     AGE = list(
-      description        = "Subject postnatal age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject postnatal age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Mulla 2005 Table 3 specifies age in days with breakpoints at 1000 days",
         "(CL linear rise up to 1000 days, plateau above 1000 days) and 4000 days",
         "(dichotomous Vc step). Converted internally via age_days = AGE * 365.25.",
         "Cohort mean 13.2 years (range 0 days to 61.5 years)."
       ),
-      source_name        = "Age (days)"
+      source_name = "Age (days)"
     ),
     CREAT = list(
-      description        = "Serum creatinine",
-      units              = "umol/L",
-      type               = "continuous",
+      description = "Serum creatinine",
+      units = "umol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Enters clearance inversely (1/CREAT) after a power exponent was",
         "estimated at -0.9 and simplified to -1 without a significant change",
         "in OFV (Mulla 2005 Results p. 268, Tables 2-3). Cohort mean",
         "97.3 umol/L (range 26.5-224.5 umol/L; 88 umol/L = 1 mg/dL)."
       ),
-      source_name        = "Cr"
+      source_name = "Cr"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
-      description        = "Female sex indicator; screened and not retained",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator; screened and not retained",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Mulla 2005 Methods p. 266 and Table 1 (29 male, 16 female). Not retained in final model."
+      notes = "Mulla 2005 Methods p. 266 and Table 1 (29 male, 16 female). Not retained in final model."
     ),
     GA = list(
-      description        = "Gestational age at birth (neonates); documented and not retained",
-      units              = "weeks",
-      type               = "continuous",
+      description = "Gestational age at birth (neonates); documented and not retained",
+      units = "weeks",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Mulla 2005 Methods p. 266 and Results p. 268 (neonates median 40.4 weeks, range 34.3-42 weeks). Not retained in final model."
+      notes = "Mulla 2005 Methods p. 266 and Results p. 268 (neonates median 40.4 weeks, range 34.3-42 weeks). Not retained in final model."
     ),
     PAGE = list(
-      description        = "Postconceptional / postmenstrual age (neonates); documented and not retained",
-      units              = "weeks",
-      type               = "continuous",
+      description = "Postconceptional / postmenstrual age (neonates); documented and not retained",
+      units = "weeks",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Mulla 2005 Methods p. 266. Documented for neonates where available; postnatal age was retained instead."
+      notes = "Mulla 2005 Methods p. 266. Documented for neonates where available; postnatal age was retained instead."
     ),
     BUN = list(
-      description        = "Serum urea; documented and not retained",
-      units              = "mmol/L",
-      type               = "continuous",
+      description = "Serum urea; documented and not retained",
+      units = "mmol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Mulla 2005 Methods p. 266 ('urea'). Not retained in final model."
+      notes = "Mulla 2005 Methods p. 266 ('urea'). Not retained in final model."
     ),
     ECMO_VA_STATUS = list(
-      description        = "Veno-arterial (VA) vs veno-venous (VV) ECMO cannulation mode; documented and not retained",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Veno-arterial (VA) vs veno-venous (VV) ECMO cannulation mode; documented and not retained",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (veno-venous ECMO)",
-      notes              = "Mulla 2005 Methods p. 266 and Table 1 (33 VV, 6 VA, 6 undetermined; VA < 20% of population). Not retained in final model."
+      notes = "Mulla 2005 Methods p. 266 and Table 1 (33 VV, 6 VA, 6 undetermined; VA < 20% of population). Not retained in final model."
     ),
     RRT_CRRT_STATUS = list(
-      description        = "Continuous veno-venous haemofiltration (CVVH) status; tested and not retained",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Continuous veno-venous haemofiltration (CVVH) status; tested and not retained",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (off CVVH)",
-      notes              = "Mulla 2005 Results p. 268 and Table 1 (13/45 patients on CVVH). No significant difference in CL on vs off CVVH (P = 0.183)."
+      notes = "Mulla 2005 Results p. 268 and Table 1 (13/45 patients on CVVH). No significant difference in CL on vs off CVVH (P = 0.183)."
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species               = "human",
-    n_subjects            = 45L,
-    n_studies             = 1L,
-    age_range             = "0 days to 61.5 years (neonates 0-28 days, children 62 days-15.0 years, adults 16.7-61.5 years)",
-    age_mean              = "13.2 years (neonates 8.2 days, children 3.7 years, adults 31.4 years)",
-    weight_range          = "2.5-116 kg (overall Table 1; children subgroup 2.4-57 kg)",
-    weight_mean           = "36.0 kg (neonates 3.5 kg, children 14.3 kg, adults 78.8 kg)",
-    sex_female_pct        = 35.6,
-    race_ethnicity        = "Not reported (single-center UK cohort)",
-    disease_state         = "Critically ill term/near-term neonates, children, and adults receiving extracorporeal membrane oxygenation (ECMO) for severe respiratory or cardiorespiratory failure",
-    dose_range            = "Prophylactic: 15 mg/kg in neonates and children, 1000 mg in adults; infection treatment: 10-15 mg/kg every 6-24 h in children, 750-1000 mg every 12-24 h in adults; 1 h IV infusion",
-    regions               = "United Kingdom (Glenfield Hospital, University Hospitals of Leicester NHS Trust)",
+    species = "human",
+    n_subjects = 45L,
+    n_studies = 1L,
+    age_range = "0 days to 61.5 years (neonates 0-28 days, children 62 days-15.0 years, adults 16.7-61.5 years)",
+    age_mean = "13.2 years (neonates 8.2 days, children 3.7 years, adults 31.4 years)",
+    weight_range = "2.5-116 kg (overall Table 1; children subgroup 2.4-57 kg)",
+    weight_mean = "36.0 kg (neonates 3.5 kg, children 14.3 kg, adults 78.8 kg)",
+    sex_female_pct = 35.6,
+    race_ethnicity = "Not reported (single-center UK cohort)",
+    disease_state = "Critically ill term/near-term neonates, children, and adults receiving extracorporeal membrane oxygenation (ECMO) for severe respiratory or cardiorespiratory failure",
+    dose_range = "Prophylactic: 15 mg/kg in neonates and children, 1000 mg in adults; infection treatment: 10-15 mg/kg every 6-24 h in children, 750-1000 mg every 12-24 h in adults; 1 h IV infusion",
+    regions = "United Kingdom (Glenfield Hospital, University Hospitals of Leicester NHS Trust)",
     gestational_age_range = "34.3-42 weeks (median 40.4 weeks in neonates)",
-    renal_function        = "Serum creatinine mean 97.3 umol/L (range 26.5-224.5 umol/L; medians: neonates 64.3, children 68.8, adults 142.8 umol/L); 13/45 (29%) received CVVH",
-    ecmo_details          = "Cannulation: 33 VV, 6 VA, 6 undetermined; ECMO duration mean 264.4 h (range 50-907 h); outcome: 27 survived, 18 deceased",
-    n_concentrations      = 366L,
-    notes                 = paste(
+    renal_function = "Serum creatinine mean 97.3 umol/L (range 26.5-224.5 umol/L; medians: neonates 64.3, children 68.8, adults 142.8 umol/L); 13/45 (29%) received CVVH",
+    ecmo_details = "Cannulation: 33 VV, 6 VA, 6 undetermined; ECMO duration mean 264.4 h (range 50-907 h); outcome: 27 survived, 18 deceased",
+    n_concentrations = 366L,
+    notes = paste(
       "Demographics from Mulla 2005 Table 1 (p. 267) and Results (p. 267-268).",
       "Pooled prospective rich sampling (n = 26, 227 observations) and",
       "retrospective sparse routine TDM (n = 19, 139 observations) analysed",

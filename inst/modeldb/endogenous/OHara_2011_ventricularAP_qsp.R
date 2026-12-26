@@ -216,40 +216,155 @@ OHara_2011_ventricularAP_qsp <- function() {
     kss = list(analyte = "subspace potassium ion (K+)", units = "mM", specimen = "tissue", verified = TRUE),
     cai = list(analyte = "myoplasmic free calcium ion (Ca2+)", units = "mM", specimen = "tissue", verified = TRUE),
     cass = list(analyte = "subspace free calcium ion (Ca2+)", units = "mM", specimen = "tissue", verified = TRUE),
-    cansr = list(analyte = "network sarcoplasmic reticulum calcium ion (Ca2+)", units = "mM", specimen = "tissue", verified = TRUE),
-    cajsr = list(analyte = "junctional sarcoplasmic reticulum free calcium ion (Ca2+)", units = "mM", specimen = "tissue", verified = TRUE),
+    cansr = list(
+      analyte = "network sarcoplasmic reticulum calcium ion (Ca2+)",
+      units = "mM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    cajsr = list(
+      analyte = "junctional sarcoplasmic reticulum free calcium ion (Ca2+)",
+      units = "mM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     m = list(analyte = "fast INa activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    hf = list(analyte = "fast INa fast inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    hs = list(analyte = "fast INa slow inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    j = list(analyte = "fast INa recovery from inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    hsp = list(analyte = "CaMK-phosphorylated fast INa slow inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    jp = list(analyte = "CaMK-phosphorylated fast INa recovery gate", units = "fraction", specimen = "not applicable", verified = TRUE),
+    hf = list(
+      analyte = "fast INa fast inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    hs = list(
+      analyte = "fast INa slow inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    j = list(
+      analyte = "fast INa recovery from inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    hsp = list(
+      analyte = "CaMK-phosphorylated fast INa slow inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    jp = list(
+      analyte = "CaMK-phosphorylated fast INa recovery gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     mL = list(analyte = "late INa activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     hL = list(analyte = "late INa inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    hLp = list(analyte = "CaMK-phosphorylated late INa inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
+    hLp = list(
+      analyte = "CaMK-phosphorylated late INa inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a = list(analyte = "Ito activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     iF = list(analyte = "Ito fast inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     iS = list(analyte = "Ito slow inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    ap = list(analyte = "CaMK-phosphorylated Ito activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    iFp = list(analyte = "CaMK-phosphorylated Ito fast inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    iSp = list(analyte = "CaMK-phosphorylated Ito slow inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
+    ap = list(
+      analyte = "CaMK-phosphorylated Ito activation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iFp = list(
+      analyte = "CaMK-phosphorylated Ito fast inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iSp = list(
+      analyte = "CaMK-phosphorylated Ito slow inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     d = list(analyte = "ICaL activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    ff = list(analyte = "ICaL fast voltage-dependent inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    fs = list(analyte = "ICaL slow voltage-dependent inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    fcaf = list(analyte = "ICaL fast Ca2+-dependent inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    fcas = list(analyte = "ICaL slow Ca2+-dependent inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    jca = list(analyte = "ICaL Ca2+-dependent inactivation recovery gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    nca = list(analyte = "ICaL Ca2+/calmodulin-bound fraction controlling CDI", units = "fraction", specimen = "not applicable", verified = TRUE),
-    ffp = list(analyte = "CaMK-phosphorylated ICaL fast voltage inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    fcafp = list(analyte = "CaMK-phosphorylated ICaL fast Ca2+ inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
+    ff = list(
+      analyte = "ICaL fast voltage-dependent inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    fs = list(
+      analyte = "ICaL slow voltage-dependent inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    fcaf = list(
+      analyte = "ICaL fast Ca2+-dependent inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    fcas = list(
+      analyte = "ICaL slow Ca2+-dependent inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    jca = list(
+      analyte = "ICaL Ca2+-dependent inactivation recovery gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    nca = list(
+      analyte = "ICaL Ca2+/calmodulin-bound fraction controlling CDI",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ffp = list(
+      analyte = "CaMK-phosphorylated ICaL fast voltage inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    fcafp = list(
+      analyte = "CaMK-phosphorylated ICaL fast Ca2+ inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     xrf = list(analyte = "IKr fast activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     xrs = list(analyte = "IKr slow activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     xs1 = list(analyte = "IKs activation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
     xs2 = list(analyte = "IKs deactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    xk1 = list(analyte = "IK1 time-dependent inactivation gate", units = "fraction", specimen = "not applicable", verified = TRUE),
-    Jrelnp = list(analyte = "non-phosphorylated RyR SR Ca2+ release flux", units = "mM/ms", specimen = "not applicable", verified = TRUE),
-    Jrelp = list(analyte = "CaMK-phosphorylated RyR SR Ca2+ release flux", units = "mM/ms", specimen = "not applicable", verified = TRUE),
-    CaMKt = list(analyte = "autophosphorylated (trapped) active CaMKII fraction", units = "fraction", specimen = "not applicable", verified = TRUE)
+    xk1 = list(
+      analyte = "IK1 time-dependent inactivation gate",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    Jrelnp = list(
+      analyte = "non-phosphorylated RyR SR Ca2+ release flux",
+      units = "mM/ms",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    Jrelp = list(
+      analyte = "CaMK-phosphorylated RyR SR Ca2+ release flux",
+      units = "mM/ms",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    CaMKt = list(
+      analyte = "autophosphorylated (trapped) active CaMKII fraction",
+      units = "fraction",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

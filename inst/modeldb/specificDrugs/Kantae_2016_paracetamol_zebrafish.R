@@ -26,29 +26,29 @@ Kantae_2016_paracetamol_zebrafish <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "paracetamol",
-      units    = "pmol",
+      analyte = "paracetamol",
+      units = "pmol",
       specimen = "tissue",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "zebrafish (Danio rerio) larvae, 3 dpf (AB/TL wild-type)",
-    n_subjects     = 210L,
-    n_studies      = 2L,
-    age_range      = "3 days post-fertilization (dpf)",
-    weight_mean    = "0.291 mg wet weight per larva (derived volume 0.290 uL assuming 0.997 g/mL water density)",
-    disease_state  = "healthy wild-type zebrafish larvae (AB/TL strain)",
-    dose_range     = paste(
+    species = "zebrafish (Danio rerio) larvae, 3 dpf (AB/TL wild-type)",
+    n_subjects = 210L,
+    n_studies = 2L,
+    age_range = "3 days post-fertilization (dpf)",
+    weight_mean = "0.291 mg wet weight per larva (derived volume 0.290 uL assuming 0.997 g/mL water density)",
+    disease_state = "healthy wild-type zebrafish larvae (AB/TL strain)",
+    dose_range = paste(
       "1 mM paracetamol in 2 mL embryo medium (pH 7.9, 28 degC): continuous",
       "exposure for 10-180 min (Experiment 1) or 60 min exposure followed by",
       "transfer to drug-free medium for 0-240 min (Experiment 2). To simulate",
       "an exposure of duration T_exp (min) via rate(central), pass rate = -1",
       "and amt = 0.289 * T_exp pmol into central."
     ),
-    regions        = "Netherlands (Leiden University, laboratory study)",
-    notes          = paste(
+    regions = "Netherlands (Leiden University, laboratory study)",
+    notes = paste(
       "Materials and Methods (Study design, Experiment 1, Experiment 2):",
       "150 larvae in Experiment 1 (10 time points x 3 replicates x 5 larvae",
       "per pooled sample) and 60 larvae reported for Experiment 2 (4 time",

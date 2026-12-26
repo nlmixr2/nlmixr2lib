@@ -1,54 +1,54 @@
 Hahn_2024_crystalloid_1000_2000mL <- function() {
   description <- "Three-compartment catenary population volume kinetic model for intravenous crystalloid fluid (1,000-2,000 mL over 30 min) in awake healthy human volunteers"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power covariate on central plasma volume vc centred on the subgroup mean body weight of 73 kg (Supplement Section 4 worked example and Section 7).",
-      source_name        = "Bodyweight"
+      notes = "Power covariate on central plasma volume vc centred on the subgroup mean body weight of 73 kg (Supplement Section 4 worked example and Section 7).",
+      source_name = "Bodyweight"
     ),
     FORM_CRYSTALLOID_SALINE = list(
-      description        = "0.9% isotonic saline versus buffered Ringer's crystalloid solution indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "0.9% isotonic saline versus buffered Ringer's crystalloid solution indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "1 = 0.9% isotonic saline (NaCl); 0 = Ringer's acetate or Ringer's lactate (reference). Exponential covariate on urinary elimination rate constant kel.",
-      source_name        = "NacL11"
+      notes = "1 = 0.9% isotonic saline (NaCl); 0 = Ringer's acetate or Ringer's lactate (reference). Exponential covariate on urinary elimination rate constant kel.",
+      source_name = "NacL11"
     ),
     TINF = list(
-      description        = "Duration of the intravenous crystalloid infusion",
-      units              = "h",
-      type               = "continuous",
+      description = "Duration of the intravenous crystalloid infusion",
+      units = "h",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion and post-infusion rate-constant windows against tad(central); 0.5 h (30 min) in this subgroup.",
-      source_name        = "Timecov1 / TimeCov3"
+      notes = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion and post-infusion rate-constant windows against tad(central); 0.5 h (30 min) in this subgroup.",
+      source_name = "Timecov1 / TimeCov3"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
     peripheral2 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species             = "human",
-    n_subjects          = 67L,
-    age_mean_sd         = "30 (7) years",
-    weight_mean_sd      = "73 (9) kg",
-    sex_female_pct      = 25,
+    species = "human",
+    n_subjects = 67L,
+    age_mean_sd = "30 (7) years",
+    weight_mean_sd = "73 (9) kg",
+    sex_female_pct = 25,
     baseline_hb_mean_sd = "133 (13) g/L",
-    disease_state       = "healthy volunteers (awake)",
-    dose_range          = "1,000-2,000 mL IV over 30 min (mean 1,762 +/- 248 mL; rate 59 +/- 8 mL/min)",
-    regions             = "Sweden",
-    notes               = "Table 1 and Supplementary Material Section 7: 67 infusions (30-min infusions only), 1,952 plasma dilution observations, 81 urine collections (mean total urine volume 922 +/- 370 mL). Includes Ringer's acetate/lactate and 0.9% saline (adjusted via FORM_CRYSTALLOID_SALINE)."
+    disease_state = "healthy volunteers (awake)",
+    dose_range = "1,000-2,000 mL IV over 30 min (mean 1,762 +/- 248 mL; rate 59 +/- 8 mL/min)",
+    regions = "Sweden",
+    notes = "Table 1 and Supplementary Material Section 7: 67 infusions (30-min infusions only), 1,952 plasma dilution observations, 81 urine collections (mean total urine volume 922 +/- 370 mL). Includes Ringer's acetate/lactate and 0.9% saline (adjusted via FORM_CRYSTALLOID_SALINE)."
   )
 
   ini({

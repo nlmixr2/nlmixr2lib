@@ -24,116 +24,116 @@ Lv_2017_warfarin_r <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot   = list(analyte = "R-warfarin", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "R-warfarin", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "R-warfarin", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     SNP_PROC_RS5936_HET = list(
-      description        = "PROC rs5936 (G>T) heterozygous T/G genotype indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "PROC rs5936 (G>T) heterozygous T/G genotype indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (PROC rs5936 G/G homozygote when paired with SNP_PROC_RS5936_HOM = 0)",
-      notes              = "Time-fixed germline genotype. Multiplicative factor on R-warfarin Ka (4.52) relative to G/G = 1 (Lv 2017 Table 4). Cohort distribution (Table 1, n = 59): G/G 18.64% (11/59), T/G 59.32% (35/59), T/T 22.03% (13/59).",
-      source_name        = "PROC (T/G)"
+      notes = "Time-fixed germline genotype. Multiplicative factor on R-warfarin Ka (4.52) relative to G/G = 1 (Lv 2017 Table 4). Cohort distribution (Table 1, n = 59): G/G 18.64% (11/59), T/G 59.32% (35/59), T/T 22.03% (13/59).",
+      source_name = "PROC (T/G)"
     ),
     SNP_PROC_RS5936_HOM = list(
-      description        = "PROC rs5936 (G>T) homozygous T/T genotype indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "PROC rs5936 (G>T) homozygous T/T genotype indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (PROC rs5936 G/G homozygote when paired with SNP_PROC_RS5936_HET = 0)",
-      notes              = "Time-fixed germline genotype. Multiplicative factor on R-warfarin Ka (0.055) relative to G/G = 1 (Lv 2017 Table 4). Paired with SNP_PROC_RS5936_HET; see that entry for cohort frequencies.",
-      source_name        = "PROC (T/T)"
+      notes = "Time-fixed germline genotype. Multiplicative factor on R-warfarin Ka (0.055) relative to G/G = 1 (Lv 2017 Table 4). Paired with SNP_PROC_RS5936_HET; see that entry for cohort frequencies.",
+      source_name = "PROC (T/T)"
     )
   )
 
   covariatesDataExcluded <- list(
     WT = list(
       description = "Body weight",
-      units       = "kg",
-      type        = "continuous",
-      notes       = "Tested via allometric scaling on CL/F and V/F (Methods Eq. 3; Results 'Covariate Models for PK Models'); OFV drop was < 3.84 (-898.783 on CL, -897.335 on V vs base -897.240) so not retained. Cohort mean (range): 73 (50-99) kg (Table 1)."
+      units = "kg",
+      type = "continuous",
+      notes = "Tested via allometric scaling on CL/F and V/F (Methods Eq. 3; Results 'Covariate Models for PK Models'); OFV drop was < 3.84 (-898.783 on CL, -897.335 on V vs base -897.240) so not retained. Cohort mean (range): 73 (50-99) kg (Table 1)."
     ),
     AGE = list(
       description = "Age at baseline",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort mean (range): 63 (49-79) years (Table 1)."
+      units = "years",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Cohort mean (range): 63 (49-79) years (Table 1)."
     ),
     BMI = list(
       description = "Body mass index",
-      units       = "kg/m^2",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort mean (range): 25.70 (16.03-34.48) kg/m^2 (Table 1)."
+      units = "kg/m^2",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Cohort mean (range): 25.70 (16.03-34.48) kg/m^2 (Table 1)."
     ),
     SEXF = list(
       description = "Sex indicator (1 = female, 0 = male)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort: 38 male / 21 female (35.6% female; Table 1)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened in stepwise covariate search and not retained. Cohort: 38 male / 21 female (35.6% female; Table 1)."
     ),
     ALT = list(
       description = "Alanine aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort mean (range): 28.7 (10-137) U/L (Table 1)."
+      units = "U/L",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Cohort mean (range): 28.7 (10-137) U/L (Table 1)."
     ),
     AST = list(
       description = "Aspartate aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search for R-warfarin PK and not retained. Cohort mean (range): 22.9 (8-80) U/L (Table 1)."
+      units = "U/L",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search for R-warfarin PK and not retained. Cohort mean (range): 22.9 (8-80) U/L (Table 1)."
     ),
     BUN = list(
       description = "Blood urea nitrogen",
-      units       = "mmol/L",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort mean (range): 5.45 (2.30-13.70) mmol/L (Table 1)."
+      units = "mmol/L",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Cohort mean (range): 5.45 (2.30-13.70) mmol/L (Table 1)."
     ),
     CREAT = list(
       description = "Serum creatinine",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Table 1 prints units as mmol/L (likely typo for umol/L given mean 81.64, range 48-278)."
+      units = "umol/L",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Table 1 prints units as mmol/L (likely typo for umol/L given mean 81.64, range 48-278)."
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = "Screened in stepwise covariate search and not retained. Cohort mean (range): 85.39 (19.15-158.7) mL/min (Table 1)."
+      units = "mL/min",
+      type = "continuous",
+      notes = "Screened in stepwise covariate search and not retained. Cohort mean (range): 85.39 (19.15-158.7) mL/min (Table 1)."
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 (rs1057910, 1075 A>C) alleles",
-      units       = "(count)",
-      type        = "continuous",
-      notes       = "Screened for R-warfarin PK and not retained. Cohort (Table 1): A/A 51 (86.44%), A/C 8 (13.56%)."
+      units = "(count)",
+      type = "continuous",
+      notes = "Screened for R-warfarin PK and not retained. Cohort (Table 1): A/A 51 (86.44%), A/C 8 (13.56%)."
     ),
     CONMED_CDDP = list(
       description = "Concomitant Compound Danshen dripping pill (CDDP) indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Tested as a period-level covariate (0 = warfarin alone, 1 = warfarin + CDDP 10 pills TID) and not retained in R-warfarin PK."
+      units = "(binary)",
+      type = "binary",
+      notes = "Tested as a period-level covariate (0 = warfarin alone, 1 = warfarin + CDDP 10 pills TID) and not retained in R-warfarin PK."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 59L,
-    n_studies      = 1L,
-    age_range      = "49-79 years",
-    age_mean       = "63 years",
-    weight_range   = "50-99 kg",
-    weight_mean    = "73 kg",
-    bmi_range      = "16.03-34.48 kg/m^2 (mean 25.70 kg/m^2)",
+    species = "human",
+    n_subjects = 59L,
+    n_studies = 1L,
+    age_range = "49-79 years",
+    age_mean = "63 years",
+    weight_range = "50-99 kg",
+    weight_mean = "73 kg",
+    bmi_range = "16.03-34.48 kg/m^2 (mean 25.70 kg/m^2)",
     sex_female_pct = 35.6,
     race_ethnicity = "Chinese (four hospitals in Tianjin, China)",
-    disease_state  = "Coronary heart disease (CHD) with atrial fibrillation (AF) on long-term warfarin anticoagulation",
-    dose_range     = "0.75-7.50 mg/day racemic warfarin orally (mean 3.41 mg/day; Period 1 fixed dose 3.39 +/- 1.04 mg, Period 2 with CDDP 3.36 +/- 0.92 mg); dose input is racemic warfarin mg",
-    regions        = "China (four hospitals in Tianjin, Nov 2013 - Jan 2016)",
-    n_pk_records   = 404L,
-    genotypes      = "VKORC1 rs9923231: T/T 91.53%, C/T 8.47%; CYP2C9*3 rs1057910: A/A 86.44%, A/C 13.56%; CYP4F2 rs2108622: C/C 59.32%, C/T 32.20%, T/T 8.47%; EPHX1 rs2292566: A/A 3.39%, A/G 55.93%, G/G 40.68%; PROC rs5936: G/G 18.64%, T/T 22.03%, T/G 59.32% (Table 1)",
-    co_medication  = "Self-controlled two-period design: Period 1 warfarin alone, Period 2 warfarin + Compound Danshen dripping pill (CDDP, 10 pills orally TID for >= 4 weeks). Other concomitant medications held constant.",
-    notes          = "Baseline demographics from Lv 2017 Table 1 (64 enrolled, 59 completed). PROC on CL entered forward inclusion but was removed on backward elimination. Doses are racemic warfarin (mg), so apparent CL/F and V/F absorb the 0.5 enantiomer fraction into F."
+    disease_state = "Coronary heart disease (CHD) with atrial fibrillation (AF) on long-term warfarin anticoagulation",
+    dose_range = "0.75-7.50 mg/day racemic warfarin orally (mean 3.41 mg/day; Period 1 fixed dose 3.39 +/- 1.04 mg, Period 2 with CDDP 3.36 +/- 0.92 mg); dose input is racemic warfarin mg",
+    regions = "China (four hospitals in Tianjin, Nov 2013 - Jan 2016)",
+    n_pk_records = 404L,
+    genotypes = "VKORC1 rs9923231: T/T 91.53%, C/T 8.47%; CYP2C9*3 rs1057910: A/A 86.44%, A/C 13.56%; CYP4F2 rs2108622: C/C 59.32%, C/T 32.20%, T/T 8.47%; EPHX1 rs2292566: A/A 3.39%, A/G 55.93%, G/G 40.68%; PROC rs5936: G/G 18.64%, T/T 22.03%, T/G 59.32% (Table 1)",
+    co_medication = "Self-controlled two-period design: Period 1 warfarin alone, Period 2 warfarin + Compound Danshen dripping pill (CDDP, 10 pills orally TID for >= 4 weeks). Other concomitant medications held constant.",
+    notes = "Baseline demographics from Lv 2017 Table 1 (64 enrolled, 59 completed). PROC on CL entered forward inclusion but was removed on backward elimination. Doses are racemic warfarin (mg), so apparent CL/F and V/F absorb the 0.5 enantiomer fraction into F."
   )
 
   ini({

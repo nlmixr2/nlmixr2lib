@@ -23,24 +23,24 @@ Lebrec_2025_sbt115301_cyno <- function() {
   # States hold absolute drug amounts in ug for a 2.5-kg reference cynomolgus
   # monkey (Supplement Table S5 volumes in mL; ug / mL = ug/mL).
   compartmentData <- list(
-    depot       = list(analyte = "SBT115301", units = "ug", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "SBT115301", units = "ug", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "SBT115301", units = "ug", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "SBT115301", units = "ug", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "SBT115301", units = "ug", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species        = "cynomolgus monkey (Mauritian Macaca fascicularis)",
-    n_subjects     = 46L,
-    n_studies      = 2L,
-    age_range      = "26-36 months (males 27-36 months, females 26-34 months)",
-    weight_range   = "1.8-5 kg (males 1.8-5 kg, females 1.8-4 kg); 2.5 kg reference weight in Supplement Table S5",
+    species = "cynomolgus monkey (Mauritian Macaca fascicularis)",
+    n_subjects = 46L,
+    n_studies = 2L,
+    age_range = "26-36 months (males 27-36 months, females 26-34 months)",
+    weight_range = "1.8-5 kg (males 1.8-5 kg, females 1.8-4 kg); 2.5 kg reference weight in Supplement Table S5",
     sex_female_pct = 50,
-    disease_state  = "Healthy Mauritian cynomolgus macaques",
-    dose_range     = "Single IV bolus 0.3, 1, 3, or 10 mg/kg (n = 16, 2/sex/group); weekly IM x 5 on Days 1, 8, 15, 22, 29 at 3, 10, or 30 mg/kg (n = 30 active, 5/sex/group; plus 10 vehicle controls)",
-    regions        = "Charles River Nevada (USA)",
-    notes          = paste(
+    disease_state = "Healthy Mauritian cynomolgus macaques",
+    dose_range = "Single IV bolus 0.3, 1, 3, or 10 mg/kg (n = 16, 2/sex/group); weekly IM x 5 on Days 1, 8, 15, 22, 29 at 3, 10, or 30 mg/kg (n = 30 active, 5/sex/group; plus 10 vehicle controls)",
+    regions = "Charles River Nevada (USA)",
+    notes = paste(
       "NONMEM v7.5.1 population PK fit pooling the 10-day single-dose IV PK/PD",
       "study (Table S3) and the 5-week weekly IM GLP toxicology study (Table S4).",
       "Table S5 reports typical structural parameters at WTm = 2.5 kg with",

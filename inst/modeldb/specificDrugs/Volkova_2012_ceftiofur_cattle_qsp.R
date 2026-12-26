@@ -41,7 +41,13 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
   )
   vignette <- "Volkova_2012_ceftiofur_cattle_qsp"
   paper_specific_parameters <- c(
-    "alpha_fit", "f_init_nmax", "f_res_inflow", "k_flow", "k_plasmid", "log10_nmax", "pamr_init"
+    "alpha_fit",
+    "f_init_nmax",
+    "f_res_inflow",
+    "k_flow",
+    "k_plasmid",
+    "log10_nmax",
+    "pamr_init"
   )
   units <- list(
     time = "h",

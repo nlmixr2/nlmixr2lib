@@ -16,15 +16,39 @@ Demin_2013_celiacDisease_qsp <- function() {
   dosing <- c("ggut")
 
   paper_specific_parameters <- c(
+    "EC50_deam",
+    "EC50_muc",
+    "EC50_tg",
+    "IEC0",
+    "Ka_iel",
+    "Kab",
+    "Kab_ta",
+    "Kact_iec",
+    "Kd_ab",
 
-    "EC50_deam", "EC50_muc", "EC50_tg", "IEC0", "Ka_iel", "Kab", "Kab_ta", "Kact_iec", "Kd_ab",
+    "Kd_iel",
+    "Kd_if21",
+    "Ke_ab",
+    "Kinh_iec",
+    "Kinh_il15",
+    "Km_tg",
+    "Kstim_apc",
+    "Kstim_t",
 
-    "Kd_iel", "Kd_if21", "Ke_ab", "Kinh_iec", "Kinh_il15", "Km_tg", "Kstim_apc", "Kstim_t",
+    "Kzln",
+    "Vlam",
+    "Vlum",
+    "k_ia",
+    "kab_ta",
+    "kdab",
+    "kinflux",
+    "kperm",
+    "kr_apc",
+    "ks1_if21",
 
-    "Kzln", "Vlam", "Vlum", "k_ia", "kab_ta", "kdab", "kinflux", "kperm", "kr_apc", "ks1_if21",
-
-    "ks2_if21", "kt_g", "kva"
-
+    "ks2_if21",
+    "kt_g",
+    "kva"
   )
   units <- list(
     time = "h",

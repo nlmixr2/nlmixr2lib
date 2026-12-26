@@ -349,7 +349,6 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "clr_dactc",
 
     "clr_deac",
@@ -415,7 +414,6 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
     "vrpc",
 
     "vspc"
-
   )
   units <- list(
     time = "h",

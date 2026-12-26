@@ -24,17 +24,17 @@ Parsley_2019_voriconazole_penguin_mm <- function() {
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   compartmentData <- list(
-    depot   = list(analyte = "voriconazole", units = "ug", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "voriconazole", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "voriconazole", units = "ug", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Total body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Total body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Centered at the study cohort mean body weight of 4.69 kg (Methods,",
         "Animals: mean 4.69 +/- 0.71 kg, range 3.70-6.69 kg). Enters V/F via",
         "the Phoenix NLME power form Vd_i = tvVd * (WT / 4.69)^dVdweight *",
@@ -43,33 +43,33 @@ Parsley_2019_voriconazole_penguin_mm <- function() {
         "with tvVd). Time-varying in the clinical aspergillosis validation case",
         "(Table 1, 3.55-4.20 kg)."
       ),
-      source_name        = "Body weight"
+      source_name = "Body weight"
     )
   )
 
   population <- list(
-    species        = "Magellanic penguin (Spheniscus magellanicus)",
-    n_subjects     = 15L,
-    n_studies      = 3L,
-    age_range      = "2-11 years (adult captive penguins)",
-    weight_range   = "3.70-6.69 kg",
-    weight_mean    = "4.69 +/- 0.71 kg (mean +/- SD)",
+    species = "Magellanic penguin (Spheniscus magellanicus)",
+    n_subjects = 15L,
+    n_studies = 3L,
+    age_range = "2-11 years (adult captive penguins)",
+    weight_range = "3.70-6.69 kg",
+    weight_mean = "4.69 +/- 0.71 kg (mean +/- SD)",
     sex_female_pct = 46.7,
-    disease_state  = paste(
+    disease_state = paste(
       "Healthy adult captive penguins (7 females, 8 males) for model",
       "development (Studies 1-3); externally evaluated against 1 adult male",
       "Magellanic penguin (8.5 years, 3.33 kg on presentation, 3.55-4.20 kg",
       "during treatment) with clinical Aspergillus fumigatus aspergillosis",
       "(Table 1)."
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Single oral dose of 2.5 mg/kg (Study 1) or 5 mg/kg (Studies 2-3)",
       "voriconazole 40 mg/mL oral suspension injected into a herring; 7-12",
       "months washout between periods. Sparse sampling: 5 penguins per time",
       "point (0.5-24 h in Studies 1-2; 0.5-96 h in Study 3)."
     ),
-    regions        = "USA (San Francisco Zoo, California; UC Davis IACUC)",
-    notes          = paste(
+    regions = "USA (San Francisco Zoo, California; UC Davis IACUC)",
+    notes = paste(
       "Methods (Animals, Treatment and sampling protocols) and Table 1.",
       "Bioanalytical assay: UPLC-UV at 263 nm, calibration 0.02-2.0 ug/mL,",
       "LOD 0.07 ug/mL, LOQ 0.18 ug/mL, interassay RSD 14.9%, intra-assay",

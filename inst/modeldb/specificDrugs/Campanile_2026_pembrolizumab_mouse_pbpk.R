@@ -26,7 +26,18 @@ Campanile_2026_pembrolizumab_mouse_pbpk <- function() {
   # vascular/interstitial/endosomal subcompartments of the lymph node
   # (*_lnode), and Campanile 2026 adds a phenomenological LNP circulation
   # chain (lnp_blood, lnp_other2..Nc) not in the canonical compartment list.
-  paper_specific_compartments <- c("vp_gut", "vp_lnode", "is_lnode", "eu_lnode", "eb_lnode", "fr_lnode", "lnp_blood", "lnp_other2", "lnp_other3", "lnp_other4")
+  paper_specific_compartments <- c(
+    "vp_gut",
+    "vp_lnode",
+    "is_lnode",
+    "eu_lnode",
+    "eb_lnode",
+    "fr_lnode",
+    "lnp_blood",
+    "lnp_other2",
+    "lnp_other3",
+    "lnp_other4"
+  )
   paper_specific_parameters <- c(
     "iadj",
     "lkchain",

@@ -1,28 +1,28 @@
 Hahn_2024_crystalloid_extended <- function() {
   description <- "Two-compartment population volume kinetic model for extended 45-80 min intravenous crystalloid infusions in awake healthy human volunteers"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list()
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species             = "human",
-    n_subjects          = 17L,
-    age_mean_sd         = "33 (7) years",
-    weight_mean_sd      = "70 (12) kg",
-    sex_female_pct      = 53,
+    species = "human",
+    n_subjects = 17L,
+    age_mean_sd = "33 (7) years",
+    weight_mean_sd = "70 (12) kg",
+    sex_female_pct = 53,
     baseline_hb_mean_sd = "131 (9) g/L",
-    disease_state       = "healthy volunteers (awake)",
-    dose_range          = "Mean 1,321 +/- 355 mL IV over 45-80 min (mean 51 +/- 14 min; rate 26 +/- 7 mL/min)",
-    regions             = "Sweden",
-    notes               = "Table 1 and Supplementary Material Section 11: 17 extended infusions, 384 plasma dilution observations, 17 urine collections (mean total urine volume 764 +/- 424 mL). Three-volume model did not converge."
+    disease_state = "healthy volunteers (awake)",
+    dose_range = "Mean 1,321 +/- 355 mL IV over 45-80 min (mean 51 +/- 14 min; rate 26 +/- 7 mL/min)",
+    regions = "Sweden",
+    notes = "Table 1 and Supplementary Material Section 11: 17 extended infusions, 384 plasma dilution observations, 17 urine collections (mean total urine volume 764 +/- 424 mL). Three-volume model did not converge."
   )
 
   ini({

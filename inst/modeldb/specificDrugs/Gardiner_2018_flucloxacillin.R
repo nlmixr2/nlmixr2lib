@@ -6,48 +6,48 @@ Gardiner_2018_flucloxacillin <- function() {
 
   covariateData <- list(
     FED_HIGHFAT = list(
-      description        = "High-fat high-calorie meal at dosing indicator (1 = FDA-standard high-fat breakfast, 0 = fasting)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "High-fat high-calorie meal at dosing indicator (1 = FDA-standard high-fat breakfast, 0 = fasting)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (fasting; >=8 h overnight fast, water only until 2 h post-dose)",
-      notes              = "Standardized FDA-compliant high-fat high-calorie breakfast (~968 kcal: croissants 75 g, streaky bacon 50 g, cheddar cheese 50 g; 38 g protein, 65 g fat, 58 g carbohydrate) ingested within 30 min prior to dosing (Methods; S5 Study protocol). Shifts all four structural parameters log-additively in the simultaneous fed/fasting Monolix model (Table 2: Tlag 0.19 -> 0.35 h, ka 3.6 -> 0.74 1/h, V/F 670 -> 822 L, kel 0.53 -> 0.55 1/h).",
-      source_name        = "Fed/Fasting"
+      notes = "Standardized FDA-compliant high-fat high-calorie breakfast (~968 kcal: croissants 75 g, streaky bacon 50 g, cheddar cheese 50 g; 38 g protein, 65 g fat, 58 g carbohydrate) ingested within 30 min prior to dosing (Methods; S5 Study protocol). Shifts all four structural parameters log-additively in the simultaneous fed/fasting Monolix model (Table 2: Tlag 0.19 -> 0.35 h, ka 3.6 -> 0.74 1/h, V/F 670 -> 822 L, kel 0.53 -> 0.55 1/h).",
+      source_name = "Fed/Fasting"
     )
   )
 
   compartmentData <- list(
     depot = list(
-      analyte  = "flucloxacillin",
-      units    = "mg",
+      analyte = "flucloxacillin",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE,
-      notes    = "Oral dosing compartment (2 x 500 mg capsules = 1000 mg flucloxacillin administered with 240 mL tap water); first-order absorption with lag time Tlag."
+      notes = "Oral dosing compartment (2 x 500 mg capsules = 1000 mg flucloxacillin administered with 240 mL tap water); first-order absorption with lag time Tlag."
     ),
     central = list(
-      analyte  = "flucloxacillin (unbound)",
-      units    = "mg",
+      analyte = "flucloxacillin (unbound)",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE,
-      notes    = "Apparent oral amount scaled by apparent unbound volume of distribution V/F (670 L fasting, 822 L fed) so Cc = central / vc equals unbound (free) plasma flucloxacillin concentration in mg/L (Methods; Table 2). Measured mean plasma protein binding was 96.3% (95% CI 95.5-97.0%), unchanged between fed and fasting states (Results)."
+      notes = "Apparent oral amount scaled by apparent unbound volume of distribution V/F (670 L fasting, 822 L fed) so Cc = central / vc equals unbound (free) plasma flucloxacillin concentration in mg/L (Methods; Table 2). Measured mean plasma protein binding was 96.3% (95% CI 95.5-97.0%), unchanged between fed and fasting states (Results)."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 12L,
-    n_studies      = 1L,
-    age_mean       = "26 years",
-    age_range      = "21-38 years",
-    weight_mean    = "74 kg",
-    weight_range   = "54-96 kg",
-    height_mean    = "176 cm",
-    height_range   = "155-193 cm",
+    species = "human",
+    n_subjects = 12L,
+    n_studies = 1L,
+    age_mean = "26 years",
+    age_range = "21-38 years",
+    weight_mean = "74 kg",
+    weight_range = "54-96 kg",
+    height_mean = "176 cm",
+    height_range = "155-193 cm",
     sex_female_pct = 41.7,
-    disease_state  = "healthy non-smoking adult volunteers",
+    disease_state = "healthy non-smoking adult volunteers",
     renal_function = "normal renal function (eGFR >= 80 mL/min/1.73 m^2 at screening)",
-    dose_range     = "1000 mg oral single dose (2 x 500 mg Staphlex capsules), two-way crossover (fed vs fasting, 7-day washout)",
-    regions        = "New Zealand (Christchurch Hospital, Christchurch)",
-    notes          = "Prospective, open-label, randomized two-way crossover trial (ACTRN12617001046392); 5 female and 7 male volunteers; all 12 completed both fed and fasting occasions (Results, Fig 1). Race/ethnicity not reported. Plasma sampled at 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, and 12 h post-dose (S1 Dataset and S5 Study protocol; Methods prose omits 2.5 and 10 h)."
+    dose_range = "1000 mg oral single dose (2 x 500 mg Staphlex capsules), two-way crossover (fed vs fasting, 7-day washout)",
+    regions = "New Zealand (Christchurch Hospital, Christchurch)",
+    notes = "Prospective, open-label, randomized two-way crossover trial (ACTRN12617001046392); 5 female and 7 male volunteers; all 12 completed both fed and fasting occasions (Results, Fig 1). Race/ethnicity not reported. Plasma sampled at 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, and 12 h post-dose (S1 Dataset and S5 Study protocol; Methods prose omits 2.5 and 10 h)."
   )
 
   ini({

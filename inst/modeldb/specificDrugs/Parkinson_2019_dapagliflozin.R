@@ -23,9 +23,20 @@ Parkinson_2019_dapagliflozin <- function() {
   )
   vignette <- "Parkinson_2019_dapagliflozin"
   paper_specific_parameters <- c(
-    "e10_wk12", "e10_wk18", "e10_wk24", "e10_wk4", "e10_wk8", "placebo_wk12_depict1",
-    "placebo_wk12_depict2", "placebo_wk18_depict1", "placebo_wk18_depict2", "placebo_wk24_depict1",
-    "placebo_wk24_depict2", "placebo_wk4_depict1", "placebo_wk4_depict2", "placebo_wk8_depict1",
+    "e10_wk12",
+    "e10_wk18",
+    "e10_wk24",
+    "e10_wk4",
+    "e10_wk8",
+    "placebo_wk12_depict1",
+    "placebo_wk12_depict2",
+    "placebo_wk18_depict1",
+    "placebo_wk18_depict2",
+    "placebo_wk24_depict1",
+    "placebo_wk24_depict2",
+    "placebo_wk4_depict1",
+    "placebo_wk4_depict2",
+    "placebo_wk8_depict1",
     "placebo_wk8_depict2"
   )
   units <- list(

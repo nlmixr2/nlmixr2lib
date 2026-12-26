@@ -33,7 +33,10 @@ Nagase_2020_gefitinib_nsclc_tgi <- function() {
   vignette <- "Nagase_2020_gefitinib_nsclc_tgi"
 
   paper_specific_parameters <- c(
-    "lres_chemo_egfr_neg", "lres_chemo_egfr_pos", "lres_gefi_egfr_neg", "lres_gefi_egfr_pos"
+    "lres_chemo_egfr_neg",
+    "lres_chemo_egfr_pos",
+    "lres_gefi_egfr_neg",
+    "lres_gefi_egfr_pos"
   )
   units <- list(
     time = "week",

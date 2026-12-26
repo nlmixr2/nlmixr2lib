@@ -17,75 +17,75 @@ FDA_2023_avapritinib <- function() {
 
   covariateData <- list(
     LBM = list(
-      description        = "Lean body mass (lean body weight)",
-      units              = "kg",
-      type               = "continuous",
+      description = "Lean body mass (lean body weight)",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed baseline lean body weight; body-composition formula not",
         "stated in the FDA review (Table 54 overall dataset median 54 kg,",
         "mean 53.3 kg, range 28-85.5 kg; Figure 23 ISM reference median 47.6 kg).",
         "Enters Vc/F as (LBM / 54)^e_lbm_vc."
       ),
-      source_name        = "LBW"
+      source_name = "LBW"
     ),
     TUMTP_SM_ADVANCED = list(
-      description        = "Advanced systemic mastocytosis (AdvSM) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Advanced systemic mastocytosis (AdvSM) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = advanced systemic mastocytosis (ASM, SM-AHN, or MCL; Studies",
         "BLU-285-2101 and BLU-285-2202, n = 144), 0 = ISM, GIST, or healthy",
         "volunteer. Modifies CL/F (x1.3), activates hyperbolic time-dependent",
         "CL/F decrease (cl_time_max = -0.394, T50 = 190 h), KTR (x1.19), and",
         "relative bioavailability F (x0.667)."
       ),
-      source_name        = "AdvSM"
+      source_name = "AdvSM"
     ),
     TUMTP_GIST = list(
-      description        = "Gastrointestinal stromal tumor (GIST) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Gastrointestinal stromal tumor (GIST) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = GIST or other relapsed/refractory solid tumor (Study BLU-285-1101,",
         "n = 221), 0 = ISM, AdvSM, or healthy volunteer. Modifies relative",
         "bioavailability F (x0.856)."
       ),
-      source_name        = "GIST"
+      source_name = "GIST"
     ),
     CONMED_PPI = list(
-      description        = "Concomitant proton-pump inhibitor (PPI) use indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Concomitant proton-pump inhibitor (PPI) use indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = concomitant PPI used (>5 consecutive days; Table 53 footnote:",
         "'Not Used' defined as 0 to 5 days of consecutive use; n = 192 [29.3%]),",
         "0 = not used (n = 464 [70.7%]). Modifies KTR (x0.869) and relative",
         "bioavailability F (x0.833)."
       ),
-      source_name        = "PPI"
+      source_name = "PPI"
     ),
     FORM_CAPSULE = list(
-      description        = "Capsule formulation indicator (vs tablet reference)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Capsule formulation indicator (vs tablet reference)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = oral capsule (n = 169 [25.8%]; 5 transit + 1 input stage in series,",
         "KTR_C = 3.78 1/h), 0 = oral tablet (n = 487 [74.2%]; 4 transit + 1",
         "input stage in series, KTR_T = 3.41 1/h; Figure 20 and Table 55)."
       ),
-      source_name        = "Form"
+      source_name = "Form"
     ),
     OCC = list(
-      description        = "Dosing occasion index for between-occasion variability (BOV)",
-      units              = "(categorical)",
-      type               = "categorical",
+      description = "Dosing occasion index for between-occasion variability (BOV)",
+      units = "(categorical)",
+      type = "categorical",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "Occasion index for BOV on bioavailability F (25.3% CV) and transit rate",
         "constant KTR (32.9% CV). Coded as 1 = Cycle 1 Day 1 (or Period 1),",
         "2 = Cycle 1 Day 15 (or Period 2), 3 = other occasion; set OCC = 0 to",
@@ -93,158 +93,158 @@ FDA_2023_avapritinib <- function() {
         "in the sponsor NONMEM run; 3-occasion equal-variance coding matches the",
         "sibling 2021 NDA review convention."
       ),
-      source_name        = "OCC"
+      source_name = "OCC"
     ),
     STUDY_BLU285_0101_0102 = list(
-      description        = "Healthy-volunteer studies BLU-285-0101 and BLU-285-0102 indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Healthy-volunteer studies BLU-285-0101 and BLU-285-0102 indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = Study BLU-285-0101 or BLU-285-0102 (fasted observations only;",
         "n = 60 healthy adult males), 0 = other study. Selects proportional",
         "residual error SD = 0.172 (17.2% CV; Table 55)."
       ),
-      source_name        = "Study BLU-285-0101/BLU-285-0102"
+      source_name = "Study BLU-285-0101/BLU-285-0102"
     ),
     STUDY_BLU285_0105 = list(
-      description        = "Healthy-volunteer bioequivalence study BLU-285-0105 indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Healthy-volunteer bioequivalence study BLU-285-0105 indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = Study BLU-285-0105 (n = 62 healthy adults), 0 = other study.",
         "Selects proportional residual error SD = 0.183 (18.3% CV; Table 55)."
       ),
-      source_name        = "Study BLU-285-0105"
+      source_name = "Study BLU-285-0105"
     ),
     STUDY_BLU285_2101_2202 = list(
-      description        = "AdvSM studies BLU-285-2101 (EXPLORER) and BLU-285-2202 (PATHFINDER) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "AdvSM studies BLU-285-2101 (EXPLORER) and BLU-285-2202 (PATHFINDER) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = Study BLU-285-2101 (n = 86) or BLU-285-2202 (n = 58), 0 = other",
         "study. Selects proportional residual error SD = 0.233 (23.3% CV;",
         "Table 55)."
       ),
-      source_name        = "Study BLU-285-2101/BLU-285-2202"
+      source_name = "Study BLU-285-2101/BLU-285-2202"
     ),
     STUDY_BLU285_1101 = list(
-      description        = "GIST/solid-tumor study BLU-285-1101 (NAVIGATOR) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "GIST/solid-tumor study BLU-285-1101 (NAVIGATOR) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0",
-      notes              = paste(
+      notes = paste(
         "1 = Study BLU-285-1101 (n = 221), 0 = other study. Selects proportional",
         "residual error SD = 0.266 (26.6% CV; Table 55). When all four STUDY_*",
         "indicators are 0, reference Study BLU-285-2203 (ISM, PIONEER) applies",
         "with proportional residual error SD = 0.27 (27% CV)."
       ),
-      source_name        = "Study BLU-285-1101"
+      source_name = "Study BLU-285-1101"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 54, range 18-90 years; Table 54); no statistically significant impact (p. 119-120)."
+      units = "years",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 54, range 18-90 years; Table 54); no statistically significant impact (p. 119-120)."
     ),
     WT = list(
       description = "Total body weight",
-      units       = "kg",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 76.8, range 39.5-156 kg; Table 54); no statistically significant impact (p. 119-120)."
+      units = "kg",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 76.8, range 39.5-156 kg; Table 54); no statistically significant impact (p. 119-120)."
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 104, range 27.6-329 mL/min; Table 54); no statistically significant impact (p. 119-120)."
+      units = "mL/min",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 104, range 27.6-329 mL/min; Table 54); no statistically significant impact (p. 119-120)."
     ),
     EGFR = list(
       description = "Estimated glomerular filtration rate",
-      units       = "mL/min/1.73m^2",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 88.2, range 33.2-273 mL/min/1.73m^2; Table 54); no statistically significant impact (p. 119-120)."
+      units = "mL/min/1.73m^2",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 88.2, range 33.2-273 mL/min/1.73m^2; Table 54); no statistically significant impact (p. 119-120)."
     ),
     ALT = list(
       description = "Alanine aminotransferase",
-      units       = "IU/L",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 20, range 3-215 IU/L; Table 54); no statistically significant impact (p. 119-120)."
+      units = "IU/L",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 20, range 3-215 IU/L; Table 54); no statistically significant impact (p. 119-120)."
     ),
     AST = list(
       description = "Aspartate aminotransferase",
-      units       = "IU/L",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 21, range 5-182 IU/L; Table 54); no statistically significant impact (p. 119-120)."
+      units = "IU/L",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 21, range 5-182 IU/L; Table 54); no statistically significant impact (p. 119-120)."
     ),
     BILI = list(
       description = "Total bilirubin",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 8.55, range 1.71-52 umol/L; Table 54); no statistically significant impact (p. 119-120)."
+      units = "umol/L",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 8.55, range 1.71-52 umol/L; Table 54); no statistically significant impact (p. 119-120)."
     ),
     ALB = list(
       description = "Serum albumin",
-      units       = "g/L",
-      type        = "continuous",
-      notes       = "Screened in PopPK update (median 42, range 12.7-55 g/L; Table 54); no statistically significant impact (p. 119-120)."
+      units = "g/L",
+      type = "continuous",
+      notes = "Screened in PopPK update (median 42, range 12.7-55 g/L; Table 54); no statistically significant impact (p. 119-120)."
     ),
     SEXF = list(
       description = "Female sex indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened in PopPK update (43.4% female; Table 53); no statistically significant impact (p. 119-120)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened in PopPK update (43.4% female; Table 53); no statistically significant impact (p. 119-120)."
     ),
     CONMED_H2RA = list(
       description = "Concomitant H2-receptor antagonist use indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened in PopPK update (33.8% used; Table 53); no statistically significant impact (p. 119-120)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened in PopPK update (33.8% used; Table 53); no statistically significant impact (p. 119-120)."
     )
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit1    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit2    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit3    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit4    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit5    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit1 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit2 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit3 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit4 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit5 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 656L,
-    n_studies      = 7L,
-    age_range      = "18-90 years",
-    age_median     = "54 years",
-    weight_range   = "39.5-156 kg",
-    weight_median  = "76.8 kg",
-    lbm_range      = "28-85.5 kg",
-    lbm_median     = "54 kg",
+    species = "human",
+    n_subjects = 656L,
+    n_studies = 7L,
+    age_range = "18-90 years",
+    age_median = "54 years",
+    weight_range = "39.5-156 kg",
+    weight_median = "76.8 kg",
+    lbm_range = "28-85.5 kg",
+    lbm_median = "54 kg",
     sex_female_pct = 43.4,
     race_ethnicity = c(White = 78.5, Black = 4.1, Asian = 4.0, Other = 9.0, Unknown = 4.4),
-    disease_state  = paste(
+    disease_state = paste(
       "healthy volunteers (18.6%, n = 122), gastrointestinal stromal tumor",
       "(GIST, 33.7%, n = 221), advanced systemic mastocytosis (AdvSM, 22.0%,",
       "n = 144), and indolent systemic mastocytosis (ISM, 25.8%, n = 169)"
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "25-600 mg oral QD (patients) and 200-400 mg oral single dose (healthy",
       "volunteers); tablet (74.2%, n = 487) and capsule (25.8%, n = 169)"
     ),
-    co_medication  = paste(
+    co_medication = paste(
       "concomitant PPI use 29.3% (n = 192), H2RA use 33.8% (n = 222),",
       "CYP3A4 inhibitor use 6.1% (n = 40), CYP3A4 inducer use 13.6% (n = 89)"
     ),
-    notes          = paste(
+    notes = paste(
       "Sponsor (Blueprint Medicines) updated PopPK analysis (NONMEM v7.4.4,",
       "FOCEI; 9,705 evaluable plasma concentrations from 656 subjects across",
       "7 studies: BLU-285-0101, -0102 [fasted only], -0105, -1101, -2101,",

@@ -11,12 +11,12 @@ Rowland_2026_favipiravir <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight used for allometric scaling referenced to 70 kg with fixed exponents 0.75 on CL and 1 on Vc (Methods, Pharmacokinetic modeling). Evaluable favipiravir cohort (N = 16, Table 1): median 78.6 kg (IQR 60.5-93.9, range 52.1-125.0 kg; mean 79.8 kg per Data S3 header).",
-      source_name        = "BW"
+      notes = "Baseline body weight used for allometric scaling referenced to 70 kg with fixed exponents 0.75 on CL and 1 on Vc (Methods, Pharmacokinetic modeling). Evaluable favipiravir cohort (N = 16, Table 1): median 78.6 kg (IQR 60.5-93.9, range 52.1-125.0 kg; mean 79.8 kg per Data S3 header).",
+      source_name = "BW"
     )
   )
 
@@ -25,20 +25,20 @@ Rowland_2026_favipiravir <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 16L,
-    n_studies      = 1L,
-    age_range      = "52-93 years",
-    age_median     = "76.5 years (IQR 70.5-86.0)",
-    weight_range   = "52.1-125.0 kg",
-    weight_median  = "78.6 kg (IQR 60.5-93.9; mean 79.8 kg per Data S3)",
-    bmi_range      = "19.1-43.4 kg/m^2 (median 27.8, IQR 24.5-30.2)",
+    species = "human",
+    n_subjects = 16L,
+    n_studies = 1L,
+    age_range = "52-93 years",
+    age_median = "76.5 years (IQR 70.5-86.0)",
+    weight_range = "52.1-125.0 kg",
+    weight_median = "78.6 kg (IQR 60.5-93.9; mean 79.8 kg per Data S3)",
+    bmi_range = "19.1-43.4 kg/m^2 (median 27.8, IQR 24.5-30.2)",
     sex_female_pct = 43.8,
     race_ethnicity = c("White - British/Irish" = 93.8, "White - other" = 6.3),
-    disease_state  = "Hospitalized adults with PCR-confirmed SARS-CoV-2 infection (COVID-19), WHO Clinical Progression Scale grades 4-5 (median 5.0), median 11 listed comorbidities (range 5-19)",
-    dose_range     = "600, 1200, 1800, or 2400 mg IV over 1 h twice daily for 7 days (n = 4 per cohort)",
-    regions        = "UK (NIHR Liverpool Clinical Research Facility, Liverpool University Hospitals Foundation Trust)",
-    notes          = "AGILE Phase Ib Candidate Specific Trial 6 (CST-6; NCT04746183; EudraCT 2020-001860-27). Baseline demographics from Table 1 (evaluable favipiravir population, N = 16 of 24 randomized; 8 received standard of care; 13 of 16 favipiravir participants completed the full 7-day course and 3 were discharged early). Plasma sampled on days 1, 3, and 5; BLQ (<1 ug/mL) imputed as 500 ng/mL except day 1 pre-dose (0); one day 3 sample in the 600 mg cohort excluded due to sampling error. Fitted in nlmixr2 v3.0.2."
+    disease_state = "Hospitalized adults with PCR-confirmed SARS-CoV-2 infection (COVID-19), WHO Clinical Progression Scale grades 4-5 (median 5.0), median 11 listed comorbidities (range 5-19)",
+    dose_range = "600, 1200, 1800, or 2400 mg IV over 1 h twice daily for 7 days (n = 4 per cohort)",
+    regions = "UK (NIHR Liverpool Clinical Research Facility, Liverpool University Hospitals Foundation Trust)",
+    notes = "AGILE Phase Ib Candidate Specific Trial 6 (CST-6; NCT04746183; EudraCT 2020-001860-27). Baseline demographics from Table 1 (evaluable favipiravir population, N = 16 of 24 randomized; 8 received standard of care; 13 of 16 favipiravir participants completed the full 7-day course and 3 were discharged early). Plasma sampled on days 1, 3, and 5; BLQ (<1 ug/mL) imputed as 500 ng/mL except day 1 pre-dose (0); one day 3 sample in the 600 mg cohort excluded due to sampling error. Fitted in nlmixr2 v3.0.2."
   )
 
   ini({

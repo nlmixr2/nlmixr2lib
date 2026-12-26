@@ -14,49 +14,49 @@ FDA_2022_dupilumab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot       = list(analyte = "dupilumab", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "dupilumab", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "dupilumab", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "dupilumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "dupilumab", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power covariate effects on Vc, Vmax, and Kel centered at the pooled 22-study median of 76 kg (Table 42 and Table 45, review pp. 125 and 127).",
-      source_name        = "WT"
+      notes = "Power covariate effects on Vc, Vmax, and Kel centered at the pooled 22-study median of 76 kg (Table 42 and Table 45, review pp. 125 and 127).",
+      source_name = "WT"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Subject age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Evaluated in the EoE population (range 12-68 years; 12-88 years across all 22 studies). No significant effect on dupilumab clearance after accounting for body weight (Section 6.3.2 Figure 5 and Section 15.3.1, review pp. 43 and 128-129)."
+      units = "years",
+      type = "continuous",
+      notes = "Evaluated in the EoE population (range 12-68 years; 12-88 years across all 22 studies). No significant effect on dupilumab clearance after accounting for body weight (Section 6.3.2 Figure 5 and Section 15.3.1, review pp. 43 and 128-129)."
     ),
     ADA_POS = list(
       description = "Anti-drug antibody (ADA) status",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Summarized across all 22 studies (Table 41; 86.1% negative overall, 96.0% negative in EoE). Not included in the updated global PopPK model (Table 45); incidence of treatment-emergent ADA in EoE was low (~0.7% on 300 mg QW, ~2.6% on 300 mg Q2W)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Summarized across all 22 studies (Table 41; 86.1% negative overall, 96.0% negative in EoE). Not included in the updated global PopPK model (Table 45); incidence of treatment-emergent ADA in EoE was low (~0.7% on 300 mg QW, ~2.6% on 300 mg Q2W)."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 4307L,
-    n_studies      = 22L,
-    age_range      = "12-88 years (EoE subset: 12-68 years)",
-    age_median     = "42 years (mean 42.0, SD 15.2; EoE subset median 28, mean 29.8, SD 13.4)",
-    weight_range   = "32.0-185.6 kg (EoE subset: 40.0-171.1 kg)",
-    weight_median  = "76.0 kg (mean 78.1, SD 18.9; EoE subset median 75.0, mean 76.4, SD 21.3)",
-    disease_state  = "Pooled cohort of healthy subjects (N = 202) and adult/adolescent patients with asthma (N = 2015), atopic dermatitis (N = 1839), or eosinophilic esophagitis (EoE, N = 251).",
-    dose_range     = "IV 1-12 mg/kg single dose and SC 75-600 mg single or repeated doses (QW, Q2W, or Q4W); EoE studies R668-EE-1324 and R668-EE-1774 evaluated 300 mg SC QW and 300 mg SC Q2W.",
-    regions        = "Multi-regional Phase 1-3 clinical development program (22 pooled studies).",
-    notes          = paste(
+    species = "human",
+    n_subjects = 4307L,
+    n_studies = 22L,
+    age_range = "12-88 years (EoE subset: 12-68 years)",
+    age_median = "42 years (mean 42.0, SD 15.2; EoE subset median 28, mean 29.8, SD 13.4)",
+    weight_range = "32.0-185.6 kg (EoE subset: 40.0-171.1 kg)",
+    weight_median = "76.0 kg (mean 78.1, SD 18.9; EoE subset median 75.0, mean 76.4, SD 21.3)",
+    disease_state = "Pooled cohort of healthy subjects (N = 202) and adult/adolescent patients with asthma (N = 2015), atopic dermatitis (N = 1839), or eosinophilic esophagitis (EoE, N = 251).",
+    dose_range = "IV 1-12 mg/kg single dose and SC 75-600 mg single or repeated doses (QW, Q2W, or Q4W); EoE studies R668-EE-1324 and R668-EE-1774 evaluated 300 mg SC QW and 300 mg SC Q2W.",
+    regions = "Multi-regional Phase 1-3 clinical development program (22 pooled studies).",
+    notes = paste(
       "Baseline demographics from FDA Multi-Disciplinary Review BLA 761055/S-040 Tables 41-44 (review pp. 124-126,",
       "sourced from Regeneron PopPK Report R668-PK-21229-SR-01V1 Tables 4-7). Total N = 4307 (4170 adults >= 18 yr",
       "[96.8%], 137 adolescents 12 to < 18 yr [3.2%]). EoE subset N = 251 (Study R668-EE-1324 N = 23 adults; Study",

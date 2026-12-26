@@ -15,7 +15,6 @@ Upton_2005_magnesium_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "CNT",
 
     "CPLratio",
@@ -57,7 +56,6 @@ Upton_2005_magnesium_qsp <- function() {
     "v_blood",
 
     "v_lung"
-
   )
   units <- list(
     time = "min",

@@ -25,18 +25,18 @@ Reeves_2016_amisulpride_healthy <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot       = list(analyte = "amisulpride", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "amisulpride", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed baseline body weight entered with fixed allometric",
         "exponents referenced to 70 kg: 0.75 on CL/F and Q/F and 1.0 on V1/F",
         "and V2/F (Reeves 2016 Methods 'Covariate model' and Table 3 Group 1",
@@ -44,14 +44,14 @@ Reeves_2016_amisulpride_healthy <- function() {
         "'beta-V2,weight'). Group 1 mean +/- SD: 66.6 +/- 9.1 kg overall",
         "(73.7 +/- 5.3 kg in men, 59.5 +/- 6.1 kg in women; Table 1)."
       ),
-      source_name        = "weight"
+      source_name = "weight"
     ),
     SEXF = list(
-      description        = "Female sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male; V1/F = 668 L at 70 kg)",
-      notes              = paste(
+      notes = paste(
         "Retained as the only non-weight covariate in the Group 1 single-dose",
         "model (Reeves 2016 Results 'Group 1' and Table 3 row",
         "'beta-V1,Gender'): beta = -0.52 (RSE 25%, p = 6.6e-5) applied",
@@ -61,16 +61,16 @@ Reeves_2016_amisulpride_healthy <- function() {
         "No sign flip relative to canonical SEXF (men are the reference",
         "category)."
       ),
-      source_name        = "Gender"
+      source_name = "Gender"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Subject age",
-      units       = "years",
-      type        = "continuous",
-      notes       = paste(
+      units = "years",
+      type = "continuous",
+      notes = paste(
         "Screened in Group 1 (mean 68.7 +/- 4.1 years, range 65-79; Table 1)",
         "and not retained over this narrow age range. Retained on CL/F once",
         "Group 2 AD patients (69-92 years) were added (see",
@@ -79,9 +79,9 @@ Reeves_2016_amisulpride_healthy <- function() {
     ),
     HT = list(
       description = "Body height",
-      units       = "m",
-      type        = "continuous",
-      notes       = paste(
+      units = "m",
+      type = "continuous",
+      notes = paste(
         "Screened against gender in Group 1 (Reeves 2016 Methods 'Covariate",
         "model' and Discussion) and not retained. Mean +/- SD: 1.7 +/- 0.1 m",
         "(Table 1)."
@@ -89,18 +89,18 @@ Reeves_2016_amisulpride_healthy <- function() {
     ),
     CREAT = list(
       description = "Serum creatinine",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "umol/L",
+      type = "continuous",
+      notes = paste(
         "Screened in Group 1 (Reeves 2016 Methods 'Covariate model') and not",
         "retained. Mean +/- SD: 56 +/- 10.2 umol/L (Table 1)."
       )
     ),
     CRCL = list(
       description = "Estimated creatinine clearance (Cockcroft-Gault)",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = paste(
+      units = "mL/min",
+      type = "continuous",
+      notes = paste(
         "Estimated by Cockcroft-Gault and converted to L/h for screening in",
         "Group 1 (Reeves 2016 Methods 'Covariate model', Table 1); not",
         "retained. Mean +/- SD: 80.5 +/- 17.5 mL/min."
@@ -109,19 +109,19 @@ Reeves_2016_amisulpride_healthy <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 20L,
-    n_studies      = 1L,
-    age_range      = "65-79 years (mean 68.7 +/- 4.1; men 70.4 +/- 5.1, women 67.0 +/- 1.3; Table 1)",
-    weight_range   = "mean 66.6 +/- 9.1 kg (men 73.7 +/- 5.3 kg, women 59.5 +/- 6.1 kg; Table 1; min/max not reported)",
+    species = "human",
+    n_subjects = 20L,
+    n_studies = 1L,
+    age_range = "65-79 years (mean 68.7 +/- 4.1; men 70.4 +/- 5.1, women 67.0 +/- 1.3; Table 1)",
+    weight_range = "mean 66.6 +/- 9.1 kg (men 73.7 +/- 5.3 kg, women 59.5 +/- 6.1 kg; Table 1; min/max not reported)",
     sex_female_pct = 50.0,
-    disease_state  = "Healthy older adults with no haematological or biochemical abnormalities and no concomitant medication (two-centre open phase 1 study, Pitie-Salpetriere Hospital, Paris; Hamon-Vilcot et al. 1998).",
-    dose_range     = "Single 50 mg oral amisulpride tablet administered in the morning.",
-    regions        = "France (Paris)",
+    disease_state = "Healthy older adults with no haematological or biochemical abnormalities and no concomitant medication (two-centre open phase 1 study, Pitie-Salpetriere Hospital, Paris; Hamon-Vilcot et al. 1998).",
+    dose_range = "Single 50 mg oral amisulpride tablet administered in the morning.",
+    regions = "France (Paris)",
     n_observations = "280 plasma amisulpride racemate concentrations (14 samples per subject at pre-dose and 1, 2, 3, 4, 5, 6, 8, 10, 12, 24, 32, 48 and 72 h post-dose; validated HPLC with fluorescence detection, linear 0.5-640 ng/mL, LOQ 0.5 ng/mL = 5e-4 mg/L).",
     renal_function = "Estimated Cockcroft-Gault CrCL 80.5 +/- 17.5 mL/min (men 86.3 +/- 18.2, women 74.4 +/- 15.3); serum creatinine 56 +/- 10.2 umol/L (Table 1).",
-    co_medication  = "None (exclusion criterion).",
-    notes          = paste(
+    co_medication = "None (exclusion criterion).",
+    notes = paste(
       "Fitted in Monolix 4.33 using SAEM with BLQ handling via truncated",
       "Gaussian simulation in SAEM-MCMC. Baseline demographics and observed",
       "Cmax/Tmax are in Reeves 2016 Table 1; final parameter estimates are in",

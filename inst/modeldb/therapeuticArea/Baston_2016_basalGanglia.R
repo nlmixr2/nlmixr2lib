@@ -3,10 +3,39 @@ Baston_2016_basalGanglia <- function() {
   reference <- "Baston C, Contin M, Calandra Buonaura G, Cortelli P, Ursino M. A Mathematical Model of Levodopa Medication Effect on Basal Ganglia in Parkinson's Disease: An Application to the Alternate Finger Tapping Task. Front Hum Neurosci. 2016;10:280. doi:10.3389/fnhum.2016.00280"
   vignette <- "Baston_2016_levodopa"
   paper_specific_parameters <- c(
-    "alpha_go", "beta_nogo", "d_input", "gamma_chi", "i_chi", "i_gpe", "i_gpi", "k_energy",
-    "sig_slope", "sig_u0", "stim1", "stim2", "theta_go", "w_cs_other", "w_cs_same", "w_ct", "w_en",
-    "w_estn", "w_gc", "w_gh", "w_gs_other", "w_gs_same", "w_ie", "w_ig", "w_istn", "w_lat", "w_nc",
-    "w_nh", "w_ns_other", "w_ns_same", "w_stne", "w_tc", "w_ti"
+    "alpha_go",
+    "beta_nogo",
+    "d_input",
+    "gamma_chi",
+    "i_chi",
+    "i_gpe",
+    "i_gpi",
+    "k_energy",
+    "sig_slope",
+    "sig_u0",
+    "stim1",
+    "stim2",
+    "theta_go",
+    "w_cs_other",
+    "w_cs_same",
+    "w_ct",
+    "w_en",
+    "w_estn",
+    "w_gc",
+    "w_gh",
+    "w_gs_other",
+    "w_gs_same",
+    "w_ie",
+    "w_ig",
+    "w_istn",
+    "w_lat",
+    "w_nc",
+    "w_nh",
+    "w_ns_other",
+    "w_ns_same",
+    "w_stne",
+    "w_tc",
+    "w_ti"
   )
   units <- list(time = "ms", dosing = "not applicable", concentration = "unitless")
 

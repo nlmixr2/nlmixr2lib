@@ -43,7 +43,9 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
   # Schirm 2014 (Additional file 1 Sections A.4-A.7).
   paper_specific_compartments <- c(
     "S",
-    "BE", "CE", "PEB",
+    "BE",
+    "CE",
+    "PEB",
     paste0("MEB_", 1:15),
     "RET",
     paste0("ERY_age_", 1:10),
@@ -52,15 +54,25 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     paste0("EPO_F", 1:4),
     paste0("EPO_L", 1:4),
     "EPO_lymph",
-    "EPO_cent", "EPO_peri", "EPO_rb", "EPO_R",
-    "CG", "PGB",
+    "EPO_cent",
+    "EPO_peri",
+    "EPO_rb",
+    "EPO_R",
+    "CG",
+    "PGB",
     paste0("G4_", 1:5),
     paste0("G5_", 1:5),
     paste0("G6_", 1:5),
     "GRA",
-    "GCSF_fil_sc1", "GCSF_fil_sc2", "GCSF_fil_cent", "GCSF_fil_peri",
+    "GCSF_fil_sc1",
+    "GCSF_fil_sc2",
+    "GCSF_fil_cent",
+    "GCSF_fil_peri",
     paste0("GCSF_fil_del", 1:4),
-    "GCSF_peg_sc1", "GCSF_peg_sc2", "GCSF_peg_cent", "GCSF_peg_peri",
+    "GCSF_peg_sc1",
+    "GCSF_peg_sc2",
+    "GCSF_peg_cent",
+    "GCSF_peg_peri",
     paste0("GCSF_peg_del", 1:4),
     paste0("CX_bm_", 1:4),
     paste0("CX_ly_", 1:4)
@@ -71,66 +83,229 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
   # CX_bm_1 and CX_ly_1 (amt = 24 * ffc for cycle 1, amt = 24 for later cycles,
   # dur = 24 h).
   dosing <- c(
-    "EPO_sc", "EPO_cent",
-    "GCSF_fil_sc1", "GCSF_fil_cent",
-    "GCSF_peg_sc1", "GCSF_peg_cent",
-    "CX_bm_1", "CX_ly_1"
+    "EPO_sc",
+    "EPO_cent",
+    "GCSF_fil_sc1",
+    "GCSF_fil_cent",
+    "GCSF_peg_sc1",
+    "GCSF_peg_cent",
+    "CX_bm_1",
+    "CX_ly_1"
   )
 
   paper_specific_parameters <- c(
+    "A_BE_b",
+    "A_BE_max",
+    "A_BE_min",
+    "A_BE_nor",
+    "A_CE_b",
+    "A_CE_max",
+    "A_CE_min",
+    "A_CE_nor",
 
-    "A_BE_b", "A_BE_max", "A_BE_min", "A_BE_nor", "A_CE_b", "A_CE_max", "A_CE_min", "A_CE_nor",
+    "A_CG_F_b",
+    "A_CG_F_max",
+    "A_CG_F_min",
+    "A_CG_F_nor",
+    "A_CG_P_b",
+    "A_CG_P_max",
+    "A_CG_P_min",
 
-    "A_CG_F_b", "A_CG_F_max", "A_CG_F_min", "A_CG_F_nor", "A_CG_P_b", "A_CG_P_max", "A_CG_P_min",
+    "A_CG_P_nor",
+    "A_G6_F_b",
+    "A_G6_F_max",
+    "A_G6_F_min",
+    "A_G6_F_nor",
+    "A_G6_P_b",
+    "A_G6_P_max",
 
-    "A_CG_P_nor", "A_G6_F_b", "A_G6_F_max", "A_G6_F_min", "A_G6_F_nor", "A_G6_P_b", "A_G6_P_max",
+    "A_G6_P_min",
+    "A_G6_P_nor",
+    "A_PEB_b",
+    "A_PEB_max",
+    "A_PEB_min",
+    "A_PEB_nor",
+    "A_PGB_F_b",
 
-    "A_G6_P_min", "A_G6_P_nor", "A_PEB_b", "A_PEB_max", "A_PEB_min", "A_PEB_nor", "A_PGB_F_b",
+    "A_PGB_F_max",
+    "A_PGB_F_min",
+    "A_PGB_F_nor",
+    "A_PGB_P_b",
+    "A_PGB_P_max",
+    "A_PGB_P_min",
 
-    "A_PGB_F_max", "A_PGB_F_min", "A_PGB_F_nor", "A_PGB_P_b", "A_PGB_P_max", "A_PGB_P_min",
+    "A_PGB_P_nor",
+    "C_GCSF_cent_ref",
+    "D_GCSF_F",
+    "D_GCSF_P",
+    "Delta_SO2",
+    "EPO_Vc",
 
-    "A_PGB_P_nor", "C_GCSF_cent_ref", "D_GCSF_F", "D_GCSF_P", "Delta_SO2", "EPO_Vc",
+    "EPO_serum_0",
+    "HB_nor",
+    "P50_O2",
+    "P_A_O2_nor",
+    "P_endo_b_GCSF",
+    "P_endo_max_EPO",
 
-    "EPO_serum_0", "HB_nor", "P50_O2", "P_A_O2_nor", "P_endo_b_GCSF", "P_endo_max_EPO",
+    "P_endo_max_GCSF",
+    "P_endo_min_GCSF",
+    "P_endo_nor_GCSF",
+    "R_0_EPO",
+    "T_BE_b",
+    "T_BE_max",
 
-    "P_endo_max_GCSF", "P_endo_min_GCSF", "P_endo_nor_GCSF", "R_0_EPO", "T_BE_b", "T_BE_max",
+    "T_BE_min",
+    "T_BE_nor",
+    "T_CEF_b",
+    "T_CEF_max",
+    "T_CEF_min",
+    "T_CEF_nor",
+    "T_CEP_b",
 
-    "T_BE_min", "T_BE_nor", "T_CEF_b", "T_CEF_max", "T_CEF_min", "T_CEF_nor", "T_CEP_b",
+    "T_CEP_max",
+    "T_CEP_min",
+    "T_CEP_nor",
+    "T_CE_b",
+    "T_CE_max",
+    "T_CE_min",
+    "T_CE_nor",
 
-    "T_CEP_max", "T_CEP_min", "T_CEP_nor", "T_CE_b", "T_CE_max", "T_CE_min", "T_CE_nor",
+    "T_CG_F_b",
+    "T_CG_F_max",
+    "T_CG_F_min",
+    "T_CG_F_nor",
+    "T_CG_P_b",
+    "T_CG_P_max",
+    "T_CG_P_min",
 
-    "T_CG_F_b", "T_CG_F_max", "T_CG_F_min", "T_CG_F_nor", "T_CG_P_b", "T_CG_P_max", "T_CG_P_min",
+    "T_CG_P_nor",
+    "T_ERY_age",
+    "T_ERY_rnd",
+    "T_G4_F_b",
+    "T_G4_F_max",
+    "T_G4_F_min",
+    "T_G4_F_nor",
 
-    "T_CG_P_nor", "T_ERY_age", "T_ERY_rnd", "T_G4_F_b", "T_G4_F_max", "T_G4_F_min", "T_G4_F_nor",
+    "T_G4_P_b",
+    "T_G4_P_max",
+    "T_G4_P_min",
+    "T_G4_P_nor",
+    "T_G5_F_b",
+    "T_G5_F_max",
+    "T_G5_F_min",
 
-    "T_G4_P_b", "T_G4_P_max", "T_G4_P_min", "T_G4_P_nor", "T_G5_F_b", "T_G5_F_max", "T_G5_F_min",
+    "T_G5_F_nor",
+    "T_G5_P_b",
+    "T_G5_P_max",
+    "T_G5_P_min",
+    "T_G5_P_nor",
+    "T_G6_F_b",
+    "T_G6_F_max",
 
-    "T_G5_F_nor", "T_G5_P_b", "T_G5_P_max", "T_G5_P_min", "T_G5_P_nor", "T_G6_F_b", "T_G6_F_max",
+    "T_G6_F_min",
+    "T_G6_F_nor",
+    "T_G6_P_b",
+    "T_G6_P_max",
+    "T_G6_P_min",
+    "T_G6_P_nor",
+    "T_GRA_nor",
 
-    "T_G6_F_min", "T_G6_F_nor", "T_G6_P_b", "T_G6_P_max", "T_G6_P_min", "T_G6_P_nor", "T_GRA_nor",
+    "T_GRA_pred",
+    "T_MEB_b",
+    "T_MEB_max",
+    "T_MEB_min",
+    "T_MEB_nor",
+    "T_PEB_b",
+    "T_PEB_max",
 
-    "T_GRA_pred", "T_MEB_b", "T_MEB_max", "T_MEB_min", "T_MEB_nor", "T_PEB_b", "T_PEB_max",
+    "T_PEB_min",
+    "T_PEB_nor",
+    "T_PGB_F_b",
+    "T_PGB_F_max",
+    "T_PGB_F_min",
+    "T_PGB_F_nor",
 
-    "T_PEB_min", "T_PEB_nor", "T_PGB_F_b", "T_PGB_F_max", "T_PGB_F_min", "T_PGB_F_nor",
+    "T_PGB_P_b",
+    "T_PGB_P_max",
+    "T_PGB_P_min",
+    "T_PGB_P_nor",
+    "VD_F",
+    "VD_P",
+    "a_BE_int",
 
-    "T_PGB_P_b", "T_PGB_P_max", "T_PGB_P_min", "T_PGB_P_nor", "VD_F", "VD_P", "a_BE_int",
+    "a_BE_max",
+    "a_BE_min",
+    "a_BE_nor",
+    "a_CG_int",
+    "a_CG_max",
+    "a_CG_min",
+    "a_CG_nor",
+    "a_S_int",
 
-    "a_BE_max", "a_BE_min", "a_BE_nor", "a_CG_int", "a_CG_max", "a_CG_min", "a_CG_nor", "a_S_int",
+    "a_S_max",
+    "a_S_min",
+    "a_S_nor",
+    "alpha_E",
+    "alpha_G",
+    "b_EPO",
+    "gamma_O2",
+    "k_12_EPO",
 
-    "a_S_max", "a_S_min", "a_S_nor", "alpha_E", "alpha_G", "b_EPO", "gamma_O2", "k_12_EPO",
+    "k_12_F",
+    "k_12_P",
+    "k_21_EPO",
+    "k_21_F",
+    "k_21_P",
+    "k_BE",
+    "k_CE",
+    "k_CG",
+    "k_Delay_F",
 
-    "k_12_F", "k_12_P", "k_21_EPO", "k_21_F", "k_21_P", "k_BE", "k_CE", "k_CG", "k_Delay_F",
+    "k_Delay_L",
+    "k_Delay_bm",
+    "k_Delay_ly",
+    "k_FL",
+    "k_LY",
+    "k_MEB",
+    "k_MGB",
+    "k_PEB",
+    "k_PGB",
 
-    "k_Delay_L", "k_Delay_bm", "k_Delay_ly", "k_FL", "k_LY", "k_MEB", "k_MGB", "k_PEB", "k_PGB",
+    "k_RET",
+    "k_a_F",
+    "k_a_L",
+    "k_deg_EPO",
+    "k_e_F",
+    "k_el_EPO",
+    "k_int_EPO",
 
-    "k_RET", "k_a_F", "k_a_L", "k_deg_EPO", "k_e_F", "k_el_EPO", "k_int_EPO",
+    "k_m_F",
+    "k_m_GRA_F",
+    "k_m_GRA_P",
+    "k_m_P",
+    "k_off_EPO",
+    "k_on_EPO",
+    "k_sc_F",
+    "k_sc_P",
 
-    "k_m_F", "k_m_GRA_F", "k_m_GRA_P", "k_m_P", "k_off_EPO", "k_on_EPO", "k_sc_F", "k_sc_P",
+    "k_u_F",
+    "omega_P_b",
+    "omega_P_nor",
+    "s_ERY_nor",
+    "theta_E",
+    "theta_G",
+    "w_BE",
 
-    "k_u_F", "omega_P_b", "omega_P_nor", "s_ERY_nor", "theta_E", "theta_G", "w_BE",
-
-    "w_CE", "w_E", "w_G", "w_G6", "w_GRA", "w_MEB", "w_PEB", "w_RET", "w_S"
-
+    "w_CE",
+    "w_E",
+    "w_G",
+    "w_G6",
+    "w_GRA",
+    "w_MEB",
+    "w_PEB",
+    "w_RET",
+    "w_S"
   )
   units <- list(
     time = "h",
@@ -140,14 +315,34 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
 
   compartmentData <- c(
     list(
-      S   = list(analyte = "hematopoietic stem cells", units = "unitless", specimen = "blood cell", verified = TRUE),
-      BE  = list(analyte = "burst-forming units-erythroid (BFU-E)", units = "unitless", specimen = "blood cell", verified = TRUE),
-      CE  = list(analyte = "colony-forming units-erythroid (CFU-E)", units = "unitless", specimen = "blood cell", verified = TRUE),
-      PEB = list(analyte = "proliferating erythrocytic blasts", units = "unitless", specimen = "blood cell", verified = TRUE)
+      S = list(analyte = "hematopoietic stem cells", units = "unitless", specimen = "blood cell", verified = TRUE),
+      BE = list(
+        analyte = "burst-forming units-erythroid (BFU-E)",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      CE = list(
+        analyte = "colony-forming units-erythroid (CFU-E)",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      PEB = list(
+        analyte = "proliferating erythrocytic blasts",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      )
     ),
     setNames(
       lapply(1:15, function(i) {
-        list(analyte = paste0("maturing erythrocytic blasts subcompartment ", i), units = "unitless", specimen = "blood cell", verified = TRUE)
+        list(
+          analyte = paste0("maturing erythrocytic blasts subcompartment ", i),
+          units = "unitless",
+          specimen = "blood cell",
+          verified = TRUE
+        )
       }),
       paste0("MEB_", 1:15)
     ),
@@ -156,89 +351,264 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     ),
     setNames(
       lapply(1:10, function(i) {
-        list(analyte = paste0("age-structured mature erythrocytes subcompartment ", i), units = "unitless", specimen = "blood cell", verified = TRUE)
+        list(
+          analyte = paste0("age-structured mature erythrocytes subcompartment ", i),
+          units = "unitless",
+          specimen = "blood cell",
+          verified = TRUE
+        )
       }),
       paste0("ERY_age_", 1:10)
     ),
     list(
-      ERY_rnd   = list(analyte = "random-loss mature erythrocytes", units = "unitless", specimen = "blood cell", verified = TRUE),
-      EPO_sc    = list(analyte = "erythropoietin", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_F1    = list(analyte = "erythropoietin direct SC absorption delay 1", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_F2    = list(analyte = "erythropoietin direct SC absorption delay 2", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_F3    = list(analyte = "erythropoietin direct SC absorption delay 3", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_F4    = list(analyte = "erythropoietin direct SC absorption delay 4", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_L1    = list(analyte = "erythropoietin lymphatic SC delay 1", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_L2    = list(analyte = "erythropoietin lymphatic SC delay 2", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_L3    = list(analyte = "erythropoietin lymphatic SC delay 3", units = "IU/kg", specimen = "administration site", verified = TRUE),
-      EPO_L4    = list(analyte = "erythropoietin lymphatic SC delay 4", units = "IU/kg", specimen = "administration site", verified = TRUE),
+      ERY_rnd = list(
+        analyte = "random-loss mature erythrocytes",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      EPO_sc = list(analyte = "erythropoietin", units = "IU/kg", specimen = "administration site", verified = TRUE),
+      EPO_F1 = list(
+        analyte = "erythropoietin direct SC absorption delay 1",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_F2 = list(
+        analyte = "erythropoietin direct SC absorption delay 2",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_F3 = list(
+        analyte = "erythropoietin direct SC absorption delay 3",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_F4 = list(
+        analyte = "erythropoietin direct SC absorption delay 4",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_L1 = list(
+        analyte = "erythropoietin lymphatic SC delay 1",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_L2 = list(
+        analyte = "erythropoietin lymphatic SC delay 2",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_L3 = list(
+        analyte = "erythropoietin lymphatic SC delay 3",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
+      EPO_L4 = list(
+        analyte = "erythropoietin lymphatic SC delay 4",
+        units = "IU/kg",
+        specimen = "administration site",
+        verified = TRUE
+      ),
       EPO_lymph = list(analyte = "erythropoietin", units = "IU/kg", specimen = "lymph", verified = TRUE),
-      EPO_cent  = list(analyte = "erythropoietin", units = "IU/kg", specimen = "serum", verified = TRUE),
-      EPO_peri  = list(analyte = "erythropoietin", units = "IU/kg", specimen = "tissue", verified = TRUE),
-      EPO_rb    = list(analyte = "receptor-bound erythropoietin", units = "IU/kg", specimen = "blood cell", verified = TRUE),
-      EPO_R     = list(analyte = "free erythropoietin receptor", units = "IU/kg", specimen = "blood cell", verified = TRUE),
-      CG        = list(analyte = "granulopoietic progenitor cells (CFU-GM)", units = "unitless", specimen = "blood cell", verified = TRUE),
-      PGB       = list(analyte = "proliferating granulopoietic precursor cells", units = "unitless", specimen = "blood cell", verified = TRUE)
+      EPO_cent = list(analyte = "erythropoietin", units = "IU/kg", specimen = "serum", verified = TRUE),
+      EPO_peri = list(analyte = "erythropoietin", units = "IU/kg", specimen = "tissue", verified = TRUE),
+      EPO_rb = list(
+        analyte = "receptor-bound erythropoietin",
+        units = "IU/kg",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      EPO_R = list(analyte = "free erythropoietin receptor", units = "IU/kg", specimen = "blood cell", verified = TRUE),
+      CG = list(
+        analyte = "granulopoietic progenitor cells (CFU-GM)",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      PGB = list(
+        analyte = "proliferating granulopoietic precursor cells",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      )
     ),
     setNames(
       lapply(1:5, function(i) {
-        list(analyte = paste0("metamyelocytes (G4) subcompartment ", i), units = "unitless", specimen = "blood cell", verified = TRUE)
+        list(
+          analyte = paste0("metamyelocytes (G4) subcompartment ", i),
+          units = "unitless",
+          specimen = "blood cell",
+          verified = TRUE
+        )
       }),
       paste0("G4_", 1:5)
     ),
     setNames(
       lapply(1:5, function(i) {
-        list(analyte = paste0("banded granulocytes (G5) subcompartment ", i), units = "unitless", specimen = "blood cell", verified = TRUE)
+        list(
+          analyte = paste0("banded granulocytes (G5) subcompartment ", i),
+          units = "unitless",
+          specimen = "blood cell",
+          verified = TRUE
+        )
       }),
       paste0("G5_", 1:5)
     ),
     setNames(
       lapply(1:5, function(i) {
-        list(analyte = paste0("segmented bone-marrow granulocytes (G6) subcompartment ", i), units = "unitless", specimen = "blood cell", verified = TRUE)
+        list(
+          analyte = paste0("segmented bone-marrow granulocytes (G6) subcompartment ", i),
+          units = "unitless",
+          specimen = "blood cell",
+          verified = TRUE
+        )
       }),
       paste0("G6_", 1:5)
     ),
     list(
-      GRA           = list(analyte = "circulating mature granulocytes", units = "unitless", specimen = "blood cell", verified = TRUE),
-      GCSF_fil_sc1  = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
-      GCSF_fil_sc2  = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
-      GCSF_fil_cent = list(analyte = "endogenous G-CSF and filgrastim", units = "ug", specimen = "serum", verified = TRUE),
-      GCSF_fil_peri = list(analyte = "endogenous G-CSF and filgrastim", units = "ug", specimen = "tissue", verified = TRUE),
-      GCSF_fil_del1 = list(analyte = "filgrastim signal delay 1", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_fil_del2 = list(analyte = "filgrastim signal delay 2", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_fil_del3 = list(analyte = "filgrastim signal delay 3", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_fil_del4 = list(analyte = "filgrastim signal delay 4", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_peg_sc1  = list(analyte = "pegfilgrastim", units = "ug", specimen = "administration site", verified = TRUE),
-      GCSF_peg_sc2  = list(analyte = "pegfilgrastim", units = "ug", specimen = "administration site", verified = TRUE),
+      GRA = list(
+        analyte = "circulating mature granulocytes",
+        units = "unitless",
+        specimen = "blood cell",
+        verified = TRUE
+      ),
+      GCSF_fil_sc1 = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
+      GCSF_fil_sc2 = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
+      GCSF_fil_cent = list(
+        analyte = "endogenous G-CSF and filgrastim",
+        units = "ug",
+        specimen = "serum",
+        verified = TRUE
+      ),
+      GCSF_fil_peri = list(
+        analyte = "endogenous G-CSF and filgrastim",
+        units = "ug",
+        specimen = "tissue",
+        verified = TRUE
+      ),
+      GCSF_fil_del1 = list(
+        analyte = "filgrastim signal delay 1",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_fil_del2 = list(
+        analyte = "filgrastim signal delay 2",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_fil_del3 = list(
+        analyte = "filgrastim signal delay 3",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_fil_del4 = list(
+        analyte = "filgrastim signal delay 4",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_peg_sc1 = list(analyte = "pegfilgrastim", units = "ug", specimen = "administration site", verified = TRUE),
+      GCSF_peg_sc2 = list(analyte = "pegfilgrastim", units = "ug", specimen = "administration site", verified = TRUE),
       GCSF_peg_cent = list(analyte = "pegfilgrastim", units = "ug", specimen = "serum", verified = TRUE),
       GCSF_peg_peri = list(analyte = "pegfilgrastim", units = "ug", specimen = "tissue", verified = TRUE),
-      GCSF_peg_del1 = list(analyte = "pegfilgrastim signal delay 1", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_peg_del2 = list(analyte = "pegfilgrastim signal delay 2", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_peg_del3 = list(analyte = "pegfilgrastim signal delay 3", units = "h", specimen = "not applicable", verified = TRUE),
-      GCSF_peg_del4 = list(analyte = "pegfilgrastim signal delay 4", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_bm_1       = list(analyte = "chemotherapy bone-marrow toxicity delay 1", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_bm_2       = list(analyte = "chemotherapy bone-marrow toxicity delay 2", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_bm_3       = list(analyte = "chemotherapy bone-marrow toxicity delay 3", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_bm_4       = list(analyte = "chemotherapy bone-marrow toxicity delay 4", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_ly_1       = list(analyte = "chemotherapy lymphocyte toxicity delay 1", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_ly_2       = list(analyte = "chemotherapy lymphocyte toxicity delay 2", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_ly_3       = list(analyte = "chemotherapy lymphocyte toxicity delay 3", units = "h", specimen = "not applicable", verified = TRUE),
-      CX_ly_4       = list(analyte = "chemotherapy lymphocyte toxicity delay 4", units = "h", specimen = "not applicable", verified = TRUE)
+      GCSF_peg_del1 = list(
+        analyte = "pegfilgrastim signal delay 1",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_peg_del2 = list(
+        analyte = "pegfilgrastim signal delay 2",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_peg_del3 = list(
+        analyte = "pegfilgrastim signal delay 3",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      GCSF_peg_del4 = list(
+        analyte = "pegfilgrastim signal delay 4",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_bm_1 = list(
+        analyte = "chemotherapy bone-marrow toxicity delay 1",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_bm_2 = list(
+        analyte = "chemotherapy bone-marrow toxicity delay 2",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_bm_3 = list(
+        analyte = "chemotherapy bone-marrow toxicity delay 3",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_bm_4 = list(
+        analyte = "chemotherapy bone-marrow toxicity delay 4",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_ly_1 = list(
+        analyte = "chemotherapy lymphocyte toxicity delay 1",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_ly_2 = list(
+        analyte = "chemotherapy lymphocyte toxicity delay 2",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_ly_3 = list(
+        analyte = "chemotherapy lymphocyte toxicity delay 3",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      ),
+      CX_ly_4 = list(
+        analyte = "chemotherapy lymphocyte toxicity delay 4",
+        units = "h",
+        specimen = "not applicable",
+        verified = TRUE
+      )
     )
   )
 
   covariateData <- list(
     CONMED_STEROID = list(
-      description        = "Systemic prednisone administration indicator (1 during each 1-day post-prednisone window, 0 otherwise)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Systemic prednisone administration indicator (1 during each 1-day post-prednisone window, 0 otherwise)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (no prednisone active)",
-      notes              = paste(
+      notes = paste(
         "Time-varying step function equal to 1 for the duration of 1 day (24 h)",
         "after each prednisone administration (e.g., days 0-5 of CHOP cycles)",
         "and 0 otherwise (Supplement Eq. A.43). Prolongs mature granulocyte",
         "circulating transit time via T_GRA = T_GRA_nor * (1 + T_GRA_pred * CONMED_STEROID)."
       ),
-      source_name        = "Psi_Pred"
+      source_name = "Psi_Pred"
     )
   )
 

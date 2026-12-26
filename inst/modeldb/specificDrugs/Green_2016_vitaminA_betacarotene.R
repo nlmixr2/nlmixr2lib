@@ -8,9 +8,16 @@ Green_2016_vitaminA_betacarotene <- function() {
   )
   vignette <- "Green_2016_vitaminA_betacarotene"
   paper_specific_parameters <- c(
-    "ldt_chylo_pfa", "ldt_chylo_pro", "lk_ent_plasma_pfa", "lk_ent_plasma_pro",
-    "lk_gut_enterocyte", "lk_liver_plasma_pfa", "lk_liver_plasma_pro", "lk_plasma_store",
-    "lk_store_loss", "lk_store_plasma"
+    "ldt_chylo_pfa",
+    "ldt_chylo_pro",
+    "lk_ent_plasma_pfa",
+    "lk_ent_plasma_pro",
+    "lk_gut_enterocyte",
+    "lk_liver_plasma_pfa",
+    "lk_liver_plasma_pro",
+    "lk_plasma_store",
+    "lk_store_loss",
+    "lk_store_plasma"
   )
   units <- list(time = "day", dosing = "fraction of dose")
 

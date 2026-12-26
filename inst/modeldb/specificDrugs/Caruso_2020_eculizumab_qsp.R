@@ -33,28 +33,148 @@ Caruso_2020_eculizumab_qsp <- function() {
   vignette <- "Caruso_2020_eculizumab_qsp"
   dosing <- "eculizumab"
   paper_specific_parameters <- c(
-    "B_init", "C3_init", "C5_init", "C6_init", "C7_init", "C8_init", "C9_init",
-    "CD59_init", "CR1_init", "C_e", "Cn_init", "DAF_init", "D_init", "H_LDH50", "H_init", "I_init",
-    "K_C3_m_C3_H2OBb", "K_C3_m_C3bBb", "K_C3_m_C3bBbP", "K_C5_m_C3bBbC3b", "K_D_m_C3_H2OB",
-    "K_D_m_C3bB", "K_FI_m_C3bH", "LDH0", "LDHmax", "MAC50", "MW_ecu", "MW_h", "N_h_e", "P_init",
-    "Surface_init", "V_e", "Vn_init", "ce_assay", "invivo_c3_scale", "invivo_surf_scale",
-    "k_C3_cat_C3_H2OBb", "k_C3_cat_C3bBb", "k_C3_cat_C3bBbP", "k_C5_cat_C3bBbC3b",
-    "k_D_cat_C3_H2OB", "k_D_cat_C3bB", "k_FI_cat_C3bH", "k_el_B", "k_el_Ba", "k_el_Bb",
-    "k_el_C3", "k_el_C3a", "k_el_C3dg", "k_el_C5", "k_el_C5a", "k_el_C6", "k_el_C7", "k_el_C8",
-    "k_el_C9", "k_el_Cn", "k_el_D", "k_el_H", "k_el_I", "k_el_P", "k_el_Vn", "k_el_ecu",
-    "k_el_iC3b", "k_m_C3_H20B", "k_m_C3_H2OBb", "k_m_C3bB", "k_m_C3bBb", "k_m_C3bBbC3b",
-    "k_m_C3bBbC3bC5bC6", "k_m_C3bBbC3bP", "k_m_C3bBbCR1_decay", "k_m_C3bBbDAF",
-    "k_m_C3bBbDAF_decay", "k_m_C3bBbH_decay", "k_m_C3bBbP", "k_m_C3bCR1", "k_m_C3bH", "k_m_C3bP",
-    "k_m_C5b", "k_m_C5b8", "k_m_C5b9", "k_m_CD59C5b9", "k_m_CnC5b7", "k_m_CnC5b8", "k_m_CnC5b9",
-    "k_m_VnC5b7", "k_m_VnC5b8", "k_m_VnC5b9", "k_m_iC3bCR1", "k_m_iC3bP", "k_p_C3_H20",
-    "k_p_C3_H20B", "k_p_C3bB", "k_p_C3bBbC3b", "k_p_C3bBbC3bC5bC6", "k_p_C3bBbDAF", "k_p_C3bCR1",
-    "k_p_C3bH", "k_p_C3bH_surf", "k_p_C3bP", "k_p_C3b_surface", "k_p_C5b7", "k_p_C5b7_micelle",
-    "k_p_C5b7_surface", "k_p_C5b8", "k_p_C5b9", "k_p_CD59C5b9", "k_p_CnC5b7", "k_p_CnC5b8",
-    "k_p_CnC5b9", "k_p_VnC5b7", "k_p_VnC5b8", "k_p_VnC5b9", "k_p_fC3b", "k_p_hC3b", "k_p_iC3bCR1",
-    "k_p_iC3bP", "k_pr_B", "k_pr_C3", "k_pr_C5", "k_pr_C6", "k_pr_C7", "k_pr_C8", "k_pr_C9",
-    "k_pr_CD59", "k_pr_CR1", "k_pr_Cn", "k_pr_D", "k_pr_DAF", "k_pr_H", "k_pr_I", "k_pr_P",
-    "k_pr_Vn", "k_pr_surface", "koff_ecu", "scale_cd59", "scale_cr1", "scale_daf", "serum_frac",
-    "use_ecu", "use_surface", "use_turnover"
+    "B_init",
+    "C3_init",
+    "C5_init",
+    "C6_init",
+    "C7_init",
+    "C8_init",
+    "C9_init",
+    "CD59_init",
+    "CR1_init",
+    "C_e",
+    "Cn_init",
+    "DAF_init",
+    "D_init",
+    "H_LDH50",
+    "H_init",
+    "I_init",
+    "K_C3_m_C3_H2OBb",
+    "K_C3_m_C3bBb",
+    "K_C3_m_C3bBbP",
+    "K_C5_m_C3bBbC3b",
+    "K_D_m_C3_H2OB",
+    "K_D_m_C3bB",
+    "K_FI_m_C3bH",
+    "LDH0",
+    "LDHmax",
+    "MAC50",
+    "MW_ecu",
+    "MW_h",
+    "N_h_e",
+    "P_init",
+    "Surface_init",
+    "V_e",
+    "Vn_init",
+    "ce_assay",
+    "invivo_c3_scale",
+    "invivo_surf_scale",
+    "k_C3_cat_C3_H2OBb",
+    "k_C3_cat_C3bBb",
+    "k_C3_cat_C3bBbP",
+    "k_C5_cat_C3bBbC3b",
+    "k_D_cat_C3_H2OB",
+    "k_D_cat_C3bB",
+    "k_FI_cat_C3bH",
+    "k_el_B",
+    "k_el_Ba",
+    "k_el_Bb",
+    "k_el_C3",
+    "k_el_C3a",
+    "k_el_C3dg",
+    "k_el_C5",
+    "k_el_C5a",
+    "k_el_C6",
+    "k_el_C7",
+    "k_el_C8",
+    "k_el_C9",
+    "k_el_Cn",
+    "k_el_D",
+    "k_el_H",
+    "k_el_I",
+    "k_el_P",
+    "k_el_Vn",
+    "k_el_ecu",
+    "k_el_iC3b",
+    "k_m_C3_H20B",
+    "k_m_C3_H2OBb",
+    "k_m_C3bB",
+    "k_m_C3bBb",
+    "k_m_C3bBbC3b",
+    "k_m_C3bBbC3bC5bC6",
+    "k_m_C3bBbC3bP",
+    "k_m_C3bBbCR1_decay",
+    "k_m_C3bBbDAF",
+    "k_m_C3bBbDAF_decay",
+    "k_m_C3bBbH_decay",
+    "k_m_C3bBbP",
+    "k_m_C3bCR1",
+    "k_m_C3bH",
+    "k_m_C3bP",
+    "k_m_C5b",
+    "k_m_C5b8",
+    "k_m_C5b9",
+    "k_m_CD59C5b9",
+    "k_m_CnC5b7",
+    "k_m_CnC5b8",
+    "k_m_CnC5b9",
+    "k_m_VnC5b7",
+    "k_m_VnC5b8",
+    "k_m_VnC5b9",
+    "k_m_iC3bCR1",
+    "k_m_iC3bP",
+    "k_p_C3_H20",
+    "k_p_C3_H20B",
+    "k_p_C3bB",
+    "k_p_C3bBbC3b",
+    "k_p_C3bBbC3bC5bC6",
+    "k_p_C3bBbDAF",
+    "k_p_C3bCR1",
+    "k_p_C3bH",
+    "k_p_C3bH_surf",
+    "k_p_C3bP",
+    "k_p_C3b_surface",
+    "k_p_C5b7",
+    "k_p_C5b7_micelle",
+    "k_p_C5b7_surface",
+    "k_p_C5b8",
+    "k_p_C5b9",
+    "k_p_CD59C5b9",
+    "k_p_CnC5b7",
+    "k_p_CnC5b8",
+    "k_p_CnC5b9",
+    "k_p_VnC5b7",
+    "k_p_VnC5b8",
+    "k_p_VnC5b9",
+    "k_p_fC3b",
+    "k_p_hC3b",
+    "k_p_iC3bCR1",
+    "k_p_iC3bP",
+    "k_pr_B",
+    "k_pr_C3",
+    "k_pr_C5",
+    "k_pr_C6",
+    "k_pr_C7",
+    "k_pr_C8",
+    "k_pr_C9",
+    "k_pr_CD59",
+    "k_pr_CR1",
+    "k_pr_Cn",
+    "k_pr_D",
+    "k_pr_DAF",
+    "k_pr_H",
+    "k_pr_I",
+    "k_pr_P",
+    "k_pr_Vn",
+    "k_pr_surface",
+    "koff_ecu",
+    "scale_cd59",
+    "scale_cr1",
+    "scale_daf",
+    "serum_frac",
+    "use_ecu",
+    "use_surface",
+    "use_turnover"
   )
   units <- list(time = "s", dosing = "mg", concentration = "M")
 
@@ -161,7 +281,12 @@ Caruso_2020_eculizumab_qsp <- function() {
   )
 
   compartmentData <- list(
-    eculizumab = list(analyte = "eculizumab (free anti-C5 monoclonal antibody)", units = "M", specimen = "serum", verified = TRUE),
+    eculizumab = list(
+      analyte = "eculizumab (free anti-C5 monoclonal antibody)",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
     eculizumab_C5 = list(analyte = "eculizumab-C5 complex", units = "M", specimen = "serum", verified = TRUE),
     C3 = list(analyte = "fluid-phase complement C3", units = "M", specimen = "serum", verified = TRUE),
     C5 = list(analyte = "fluid-phase complement C5", units = "M", specimen = "serum", verified = TRUE),
@@ -179,7 +304,12 @@ Caruso_2020_eculizumab_qsp <- function() {
     CR1 = list(analyte = "erythrocyte membrane-bound CR1", units = "M", specimen = "blood cell", verified = TRUE),
     DAF = list(analyte = "erythrocyte membrane-bound DAF", units = "M", specimen = "blood cell", verified = TRUE),
     CD59 = list(analyte = "erythrocyte membrane-bound CD59", units = "M", specimen = "blood cell", verified = TRUE),
-    Surface_host = list(analyte = "free erythrocyte membrane C3b binding sites", units = "M", specimen = "blood cell", verified = TRUE),
+    Surface_host = list(
+      analyte = "free erythrocyte membrane C3b binding sites",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     MAC_host = list(analyte = "erythrocyte membrane-bound MAC", units = "M", specimen = "blood cell", verified = TRUE),
     Ba = list(analyte = "fluid-phase complement Ba", units = "M", specimen = "serum", verified = TRUE),
     Bb = list(analyte = "fluid-phase complement Bb", units = "M", specimen = "serum", verified = TRUE),
@@ -188,72 +318,312 @@ Caruso_2020_eculizumab_qsp <- function() {
     C5b = list(analyte = "fluid-phase complement C5b", units = "M", specimen = "serum", verified = TRUE),
     C3_H2O_fluid = list(analyte = "fluid-phase complement C3(H2O)", units = "M", specimen = "serum", verified = TRUE),
     C3_H2OB_fluid = list(analyte = "fluid-phase complement C3(H2O)B", units = "M", specimen = "serum", verified = TRUE),
-    C3_H2OBb_fluid = list(analyte = "fluid-phase complement C3(H2O)Bb", units = "M", specimen = "serum", verified = TRUE),
-    C3_H2OBbH_fluid = list(analyte = "fluid-phase complement C3(H2O)BbH", units = "M", specimen = "serum", verified = TRUE),
-    C3_H2OCR1_fluid = list(analyte = "fluid-phase complement C3(H2O)CR1", units = "M", specimen = "serum", verified = TRUE),
+    C3_H2OBb_fluid = list(
+      analyte = "fluid-phase complement C3(H2O)Bb",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
+    C3_H2OBbH_fluid = list(
+      analyte = "fluid-phase complement C3(H2O)BbH",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
+    C3_H2OCR1_fluid = list(
+      analyte = "fluid-phase complement C3(H2O)CR1",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
     C3_H2OH_fluid = list(analyte = "fluid-phase complement C3(H2O)H", units = "M", specimen = "serum", verified = TRUE),
     C3b_fluid = list(analyte = "fluid-phase complement C3b", units = "M", specimen = "serum", verified = TRUE),
     C3b_host = list(analyte = "erythrocyte membrane-bound C3b", units = "M", specimen = "blood cell", verified = TRUE),
     C3bB_fluid = list(analyte = "fluid-phase complement C3bB", units = "M", specimen = "serum", verified = TRUE),
-    C3bB_host = list(analyte = "erythrocyte membrane-bound C3bB", units = "M", specimen = "blood cell", verified = TRUE),
+    C3bB_host = list(
+      analyte = "erythrocyte membrane-bound C3bB",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C3bBb_fluid = list(analyte = "fluid-phase complement C3bBb", units = "M", specimen = "serum", verified = TRUE),
-    C3bBb_host = list(analyte = "erythrocyte membrane-bound C3bBb", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3b_host = list(analyte = "erythrocyte membrane-bound C3bBbC3b", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bC5b_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bC5b", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bC5bC6_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bC5bC6", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bCR1_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bCR1", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bDAF_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bDAF", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bH_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bH", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bP_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bP", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bPC5b_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bPC5b", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbC3bPC5bC6_host = list(analyte = "erythrocyte membrane-bound C3bBbC3bPC5bC6", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbCR1_fluid = list(analyte = "fluid-phase complement C3bBbCR1", units = "M", specimen = "serum", verified = TRUE),
-    C3bBbCR1_host = list(analyte = "erythrocyte membrane-bound C3bBbCR1", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbDAF_host = list(analyte = "erythrocyte membrane-bound C3bBbDAF", units = "M", specimen = "blood cell", verified = TRUE),
+    C3bBb_host = list(
+      analyte = "erythrocyte membrane-bound C3bBb",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3b_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3b",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bC5b_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bC5b",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bC5bC6_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bC5bC6",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bCR1_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bCR1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bDAF_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bDAF",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bH_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bH",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bP_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bP",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bPC5b_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bPC5b",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbC3bPC5bC6_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbC3bPC5bC6",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbCR1_fluid = list(
+      analyte = "fluid-phase complement C3bBbCR1",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
+    C3bBbCR1_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbCR1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbDAF_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbDAF",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C3bBbH_fluid = list(analyte = "fluid-phase complement C3bBbH", units = "M", specimen = "serum", verified = TRUE),
-    C3bBbH_host = list(analyte = "erythrocyte membrane-bound C3bBbH", units = "M", specimen = "blood cell", verified = TRUE),
-    C3bBbP_host = list(analyte = "erythrocyte membrane-bound C3bBbP", units = "M", specimen = "blood cell", verified = TRUE),
+    C3bBbH_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbH",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C3bBbP_host = list(
+      analyte = "erythrocyte membrane-bound C3bBbP",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C3bCR1_fluid = list(analyte = "fluid-phase complement C3bCR1", units = "M", specimen = "serum", verified = TRUE),
-    C3bCR1_host = list(analyte = "erythrocyte membrane-bound C3bCR1", units = "M", specimen = "blood cell", verified = TRUE),
+    C3bCR1_host = list(
+      analyte = "erythrocyte membrane-bound C3bCR1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C3bH_fluid = list(analyte = "fluid-phase complement C3bH", units = "M", specimen = "serum", verified = TRUE),
-    C3bH_host = list(analyte = "erythrocyte membrane-bound C3bH", units = "M", specimen = "blood cell", verified = TRUE),
+    C3bH_host = list(
+      analyte = "erythrocyte membrane-bound C3bH",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C3dg_fluid = list(analyte = "fluid-phase complement C3dg", units = "M", specimen = "serum", verified = TRUE),
-    C3dg_host = list(analyte = "erythrocyte membrane-bound C3dg", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b7_host = list(analyte = "erythrocyte membrane-bound C5b7", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b7_micelle = list(analyte = "fluid-phase complement C5b7 micelle", units = "M", specimen = "serum", verified = TRUE),
+    C3dg_host = list(
+      analyte = "erythrocyte membrane-bound C3dg",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b7_host = list(
+      analyte = "erythrocyte membrane-bound C5b7",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b7_micelle = list(
+      analyte = "fluid-phase complement C5b7 micelle",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
     C5b8_fluid = list(analyte = "fluid-phase complement C5b8", units = "M", specimen = "serum", verified = TRUE),
-    C5b8_host = list(analyte = "erythrocyte membrane-bound C5b8", units = "M", specimen = "blood cell", verified = TRUE),
+    C5b8_host = list(
+      analyte = "erythrocyte membrane-bound C5b8",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     C5b9_1_fluid = list(analyte = "fluid-phase complement C5b9_1", units = "M", specimen = "serum", verified = TRUE),
-    C5b9_1_host = list(analyte = "erythrocyte membrane-bound C5b9_1", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_10_host = list(analyte = "erythrocyte membrane-bound C5b9_10", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_11_host = list(analyte = "erythrocyte membrane-bound C5b9_11", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_12_host = list(analyte = "erythrocyte membrane-bound C5b9_12", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_13_host = list(analyte = "erythrocyte membrane-bound C5b9_13", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_14_host = list(analyte = "erythrocyte membrane-bound C5b9_14", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_15_host = list(analyte = "erythrocyte membrane-bound C5b9_15", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_16_host = list(analyte = "erythrocyte membrane-bound C5b9_16", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_17_host = list(analyte = "erythrocyte membrane-bound C5b9_17", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_2_host = list(analyte = "erythrocyte membrane-bound C5b9_2", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_3_host = list(analyte = "erythrocyte membrane-bound C5b9_3", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_4_host = list(analyte = "erythrocyte membrane-bound C5b9_4", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_5_host = list(analyte = "erythrocyte membrane-bound C5b9_5", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_6_host = list(analyte = "erythrocyte membrane-bound C5b9_6", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_7_host = list(analyte = "erythrocyte membrane-bound C5b9_7", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_8_host = list(analyte = "erythrocyte membrane-bound C5b9_8", units = "M", specimen = "blood cell", verified = TRUE),
-    C5b9_9_host = list(analyte = "erythrocyte membrane-bound C5b9_9", units = "M", specimen = "blood cell", verified = TRUE),
-    CD59C5b9_1_host = list(analyte = "erythrocyte membrane-bound CD59C5b9_1", units = "M", specimen = "blood cell", verified = TRUE),
+    C5b9_1_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_10_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_10",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_11_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_11",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_12_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_12",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_13_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_13",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_14_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_14",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_15_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_15",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_16_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_16",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_17_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_17",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_2_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_2",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_3_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_3",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_4_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_4",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_5_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_5",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_6_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_6",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_7_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_7",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_8_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_8",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    C5b9_9_host = list(
+      analyte = "erythrocyte membrane-bound C5b9_9",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    CD59C5b9_1_host = list(
+      analyte = "erythrocyte membrane-bound CD59C5b9_1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     CnC5b7_fluid = list(analyte = "fluid-phase complement CnC5b7", units = "M", specimen = "serum", verified = TRUE),
     CnC5b8_fluid = list(analyte = "fluid-phase complement CnC5b8", units = "M", specimen = "serum", verified = TRUE),
-    CnC5b9_1_fluid = list(analyte = "fluid-phase complement CnC5b9_1", units = "M", specimen = "serum", verified = TRUE),
+    CnC5b9_1_fluid = list(
+      analyte = "fluid-phase complement CnC5b9_1",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
     VnC5b7_fluid = list(analyte = "fluid-phase complement VnC5b7", units = "M", specimen = "serum", verified = TRUE),
     VnC5b8_fluid = list(analyte = "fluid-phase complement VnC5b8", units = "M", specimen = "serum", verified = TRUE),
-    VnC5b9_1_fluid = list(analyte = "fluid-phase complement VnC5b9_1", units = "M", specimen = "serum", verified = TRUE),
+    VnC5b9_1_fluid = list(
+      analyte = "fluid-phase complement VnC5b9_1",
+      units = "M",
+      specimen = "serum",
+      verified = TRUE
+    ),
     hC5b7_fluid = list(analyte = "fluid-phase complement hC5b7", units = "M", specimen = "serum", verified = TRUE),
     iC3b_fluid = list(analyte = "fluid-phase complement iC3b", units = "M", specimen = "serum", verified = TRUE),
-    iC3b_host = list(analyte = "erythrocyte membrane-bound iC3b", units = "M", specimen = "blood cell", verified = TRUE),
+    iC3b_host = list(
+      analyte = "erythrocyte membrane-bound iC3b",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     iC3bCR1_fluid = list(analyte = "fluid-phase complement iC3bCR1", units = "M", specimen = "serum", verified = TRUE),
-    iC3bCR1_host = list(analyte = "erythrocyte membrane-bound iC3bCR1", units = "M", specimen = "blood cell", verified = TRUE),
-    iC3bP_host = list(analyte = "erythrocyte membrane-bound iC3bP", units = "M", specimen = "blood cell", verified = TRUE),
+    iC3bCR1_host = list(
+      analyte = "erythrocyte membrane-bound iC3bCR1",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    iC3bP_host = list(
+      analyte = "erythrocyte membrane-bound iC3bP",
+      units = "M",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     nfC3b = list(analyte = "fluid-phase complement nfC3b", units = "M", specimen = "serum", verified = TRUE),
     nhC3b = list(analyte = "fluid-phase complement nhC3b", units = "M", specimen = "serum", verified = TRUE)
   )

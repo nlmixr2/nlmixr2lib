@@ -29,17 +29,17 @@ Adehin_2019_quinine <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot   = list(analyte = "quinine", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "quinine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "quinine", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed baseline body weight. Table 1 reports mean (SD) body",
         "weight of 61.63 (7.64) kg in healthy Nigerian subjects (n = 24)",
         "and 34.50 (16.27) kg in malaria-infected patients (n = 6). Power",
@@ -48,14 +48,14 @@ Adehin_2019_quinine <- function() {
         "equations and Table 3).",
         sep = " "
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     DIS_MALARIA_ACUTE = list(
-      description        = "Acute symptomatic uncomplicated malaria infection status (1 = infected, 0 = healthy/uninfected)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Acute symptomatic uncomplicated malaria infection status (1 = infected, 0 = healthy/uninfected)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (healthy / uninfected)",
-      notes              = paste(
+      notes = paste(
         "Binary indicator matching the source paper's 1_{infection status =",
         "infected} = 1 for patients with acute symptomatic uncomplicated",
         "malaria during the first 48 h of dosing and 0 for healthy",
@@ -74,50 +74,50 @@ Adehin_2019_quinine <- function() {
         "malaria cohort.",
         sep = " "
       ),
-      source_name        = "infection status"
+      source_name = "infection status"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in forward BIC / backward LRT covariate selection on CL",
         "and V (Methods) but not retained in the final model (Table 2).",
         "Table 1 reports mean (SD) age 23.95 (2.53) years in healthy",
         "subjects and 13 (4.82) years in malaria-infected patients.",
         sep = " "
       ),
-      source_name        = "age"
+      source_name = "age"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 30L,
-    n_studies      = 2L,
-    age_range      = "healthy mean 23.95 (SD 2.53) years; malaria mean 13 (SD 4.82) years (range not reported; Table 1)",
-    weight_range   = "healthy mean 61.63 (SD 7.64) kg; malaria mean 34.50 (SD 16.27) kg (range not reported; Table 1)",
-    weight_median  = "59 kg (pooled reference weight in Results equations)",
+    species = "human",
+    n_subjects = 30L,
+    n_studies = 2L,
+    age_range = "healthy mean 23.95 (SD 2.53) years; malaria mean 13 (SD 4.82) years (range not reported; Table 1)",
+    weight_range = "healthy mean 61.63 (SD 7.64) kg; malaria mean 34.50 (SD 16.27) kg (range not reported; Table 1)",
+    weight_median = "59 kg (pooled reference weight in Results equations)",
     sex_female_pct = 30,
     race_ethnicity = c(Black = 100),
-    disease_state  = paste(
+    disease_state = paste(
       "Pooled healthy Nigerian volunteers (n = 24) and Nigerian patients",
       "with acute symptomatic uncomplicated malaria (n = 6) over the",
       "first 48 h of quinine administration."
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Healthy subjects: single oral 600 mg quinine sulphate (~8 mg/kg",
       "quinine base; Methods); malaria patients: 8 mg/kg oral quinine",
       "base (as quinine dihydrochloride) every 12 h on day 1 and every",
       "8 h on day 2 (5 doses in the first 48 h). Replicating Figure 2C",
       "shows the healthy dataset was dosed at 600 mg in Monolix."
     ),
-    regions        = "Nigeria",
-    notes          = paste(
+    regions = "Nigeria",
+    notes = paste(
       "Demographics from Adehin 2019 Table 1. Pooled re-analysis of",
       "previously published plasma quinine concentration-time data from",
       "24 healthy Nigerian volunteers (18 male, 6 female; Igbinoba et al.",

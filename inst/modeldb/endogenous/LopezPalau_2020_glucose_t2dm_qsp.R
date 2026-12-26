@@ -34,15 +34,73 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
   vignette <- "LopezPalau_2020_glucose_t2dm_qsp"
 
   paper_specific_parameters <- c(
-    "f_kic", "f_lic", "f_pic", "g_pv_b", "i_pv_b", "m_hgp_g_a", "m_hgp_g_b", "m_hgp_g_c",
-    "m_hgp_g_d", "m_hgp_gam_a", "m_hgp_gam_b", "m_hgp_gam_c", "m_hgp_gam_d", "m_hgp_i_a",
-    "m_hgp_i_b", "m_hgp_i_c", "m_hgp_i_d", "m_hgu_g_a", "m_hgu_g_b", "m_hgu_g_c", "m_hgu_g_d",
-    "m_hgu_i_b", "m_hgu_i_c", "m_pgr_g_a", "m_pgr_g_b", "m_pgr_g_c", "m_pgr_g_d", "m_pgr_i_a",
-    "m_pgr_i_b", "m_pgr_i_c", "m_pgr_i_d", "m_pgu_i_a", "m_pgu_i_b", "m_pgu_i_c", "m_pgu_i_d",
-    "ogc0", "om_gut_gain", "om_p_eff", "om_s_eff", "pir_alpha", "pir_beta", "pir_beta1",
-    "pir_beta2", "pir_beta3", "pir_c1", "pir_c2", "pir_gamma", "pir_k", "pir_m1", "pir_m2",
-    "pir_q0", "r_bgu", "r_ggu", "r_hgp_b", "r_hgu_b", "r_mgamc", "r_momc", "r_pgu_b", "r_rbcu",
-    "t_a", "t_b_g", "t_ge", "t_ogc_dur", "t_ogc_start", "t_om", "t_p_g", "t_p_i"
+    "f_kic",
+    "f_lic",
+    "f_pic",
+    "g_pv_b",
+    "i_pv_b",
+    "m_hgp_g_a",
+    "m_hgp_g_b",
+    "m_hgp_g_c",
+    "m_hgp_g_d",
+    "m_hgp_gam_a",
+    "m_hgp_gam_b",
+    "m_hgp_gam_c",
+    "m_hgp_gam_d",
+    "m_hgp_i_a",
+    "m_hgp_i_b",
+    "m_hgp_i_c",
+    "m_hgp_i_d",
+    "m_hgu_g_a",
+    "m_hgu_g_b",
+    "m_hgu_g_c",
+    "m_hgu_g_d",
+    "m_hgu_i_b",
+    "m_hgu_i_c",
+    "m_pgr_g_a",
+    "m_pgr_g_b",
+    "m_pgr_g_c",
+    "m_pgr_g_d",
+    "m_pgr_i_a",
+    "m_pgr_i_b",
+    "m_pgr_i_c",
+    "m_pgr_i_d",
+    "m_pgu_i_a",
+    "m_pgu_i_b",
+    "m_pgu_i_c",
+    "m_pgu_i_d",
+    "ogc0",
+    "om_gut_gain",
+    "om_p_eff",
+    "om_s_eff",
+    "pir_alpha",
+    "pir_beta",
+    "pir_beta1",
+    "pir_beta2",
+    "pir_beta3",
+    "pir_c1",
+    "pir_c2",
+    "pir_gamma",
+    "pir_k",
+    "pir_m1",
+    "pir_m2",
+    "pir_q0",
+    "r_bgu",
+    "r_ggu",
+    "r_hgp_b",
+    "r_hgu_b",
+    "r_mgamc",
+    "r_momc",
+    "r_pgu_b",
+    "r_rbcu",
+    "t_a",
+    "t_b_g",
+    "t_ge",
+    "t_ogc_dur",
+    "t_ogc_start",
+    "t_om",
+    "t_p_g",
+    "t_p_i"
   )
   units <- list(
     time = "min",
@@ -103,14 +161,49 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     gamma_n = list(analyte = "glucagon (normalized)", units = "unitless", specimen = "plasma", verified = TRUE),
     omega = list(analyte = "incretins (above basal)", units = "pmol/L", specimen = "plasma", verified = TRUE),
     omega_g = list(analyte = "incretins in gut (above basal)", units = "pmol", specimen = "tissue", verified = TRUE),
-    m_hgp_i = list(analyte = "insulin effect on hepatic glucose production", units = "unitless", specimen = "not applicable", verified = TRUE),
-    m_hgu_i = list(analyte = "insulin effect on hepatic glucose uptake", units = "unitless", specimen = "not applicable", verified = TRUE),
-    f2_hgp = list(analyte = "glucagon counter-regulation state on hepatic glucose production", units = "unitless", specimen = "not applicable", verified = TRUE),
-    p_pir = list(analyte = "pancreatic insulin provision factor", units = "unitless", specimen = "not applicable", verified = TRUE),
-    i_pir = list(analyte = "pancreatic insulin secretion inhibitory entity", units = "unitless", specimen = "not applicable", verified = TRUE),
-    q_pir = list(analyte = "pancreatic labile insulin pool", units = "unitless", specimen = "not applicable", verified = TRUE),
+    m_hgp_i = list(
+      analyte = "insulin effect on hepatic glucose production",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    m_hgu_i = list(
+      analyte = "insulin effect on hepatic glucose uptake",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    f2_hgp = list(
+      analyte = "glucagon counter-regulation state on hepatic glucose production",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    p_pir = list(
+      analyte = "pancreatic insulin provision factor",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    i_pir = list(
+      analyte = "pancreatic insulin secretion inhibitory entity",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    q_pir = list(
+      analyte = "pancreatic labile insulin pool",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     g_s = list(analyte = "glucose in stomach", units = "mg", specimen = "administration site", verified = TRUE),
-    r_oga = list(analyte = "oral glucose intestinal absorption rate", units = "mg/min", specimen = "not applicable", verified = TRUE)
+    r_oga = list(
+      analyte = "oral glucose intestinal absorption rate",
+      units = "mg/min",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()

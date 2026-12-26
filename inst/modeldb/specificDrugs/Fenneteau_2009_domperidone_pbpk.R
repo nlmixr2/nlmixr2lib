@@ -39,10 +39,29 @@ Fenneteau_2009_domperidone_pbpk <- function() {
   )
   vignette <- "Fenneteau_2009_domperidone_pbpk"
   paper_specific_parameters <- c(
-    "clout_ot_brain", "clout_ot_heart", "clpgp_brain", "clpgp_heart", "fup", "fut_brain",
-    "fut_heart", "ncyp", "psa_brain", "psa_heart", "ptp_adipose", "ptp_bone", "ptp_gut",
-    "ptp_kidney", "ptp_liver", "ptp_lung", "ptp_muscle", "ptp_skin", "ptp_spleen", "qco_coef",
-    "qco_exp", "vblfrac_brain", "vblfrac_heart"
+    "clout_ot_brain",
+    "clout_ot_heart",
+    "clpgp_brain",
+    "clpgp_heart",
+    "fup",
+    "fut_brain",
+    "fut_heart",
+    "ncyp",
+    "psa_brain",
+    "psa_heart",
+    "ptp_adipose",
+    "ptp_bone",
+    "ptp_gut",
+    "ptp_kidney",
+    "ptp_liver",
+    "ptp_lung",
+    "ptp_muscle",
+    "ptp_skin",
+    "ptp_spleen",
+    "qco_coef",
+    "qco_exp",
+    "vblfrac_brain",
+    "vblfrac_heart"
   )
   units <- list(
     time = "min",

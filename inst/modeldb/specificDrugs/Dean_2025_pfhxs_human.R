@@ -25,38 +25,38 @@ Dean_2025_pfhxs_human <- function() {
   paper_specific_compartments <- "filtrate"
 
   compartmentData <- list(
-    depot       = list(analyte = "PFHxS", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "PFHxS", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "PFHxS", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "PFHxS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PFHxS", units = "mg", specimen = "tissue", verified = TRUE),
-    filtrate    = list(analyte = "PFHxS", units = "mg", specimen = "urine", verified = TRUE)
+    filtrate = list(analyte = "PFHxS", units = "mg", specimen = "urine", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Human adult body weight (kg). Table 3 uses a reference human body",
         "weight of 70 kg (Loccisano et al. 2011). Scales central volume",
         "(Vc = VCC * WT), filtrate volume (Vfil = VfilC * WT), maximum",
         "reabsorption rate (Tm = Tmc * WT), and filtrate flow",
         "(Qfil = QfilC * QCC * WT^0.74)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   population <- list(
-    species       = "human",
-    n_subjects    = 0L,
-    n_studies     = 0L,
-    age_range     = "adult (model excludes gestation and lactation)",
+    species = "human",
+    n_subjects = 0L,
+    n_studies = 0L,
+    age_range = "adult (model excludes gestation and lactation)",
     weight_median = "70 kg (Table 3 reference adult)",
     disease_state = "general adult human population (forward and reverse dosimetry)",
-    dose_range    = "sub-saturation dietary/water intake (<1000 mg/kg/day); reported low-dose clearance approximately 0.06 mL/kg/day (Results, Application to PFHxS)",
-    notes         = paste(
+    dose_range = "sub-saturation dietary/water intake (<1000 mg/kg/day); reported low-dose clearance approximately 0.06 mL/kg/day (Results, Application to PFHxS)",
+    notes = paste(
       "No individual human kinetic profiles were fitted directly. Physiological",
       "scaling (BW = 70 kg, QCC = 12.5 L/h/kg^0.74) was applied to the",
       "cynomolgus monkey fit (Dean_2025_pfhxs_cyno) and Tmc was optimized to",

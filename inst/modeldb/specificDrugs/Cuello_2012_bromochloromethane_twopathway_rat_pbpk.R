@@ -33,7 +33,12 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
   dosing <- "a_chamber"
 
   paper_specific_parameters <- c(
-    "f_met_kidney", "f_met_liver", "k_gst", "k_loss", "n_rats", "qv_qc_ratio"
+    "f_met_kidney",
+    "f_met_liver",
+    "k_gst",
+    "k_loss",
+    "n_rats",
+    "qv_qc_ratio"
   )
   units <- list(
     time = "h",

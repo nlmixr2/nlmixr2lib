@@ -46,7 +46,15 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lifn50_isg15", "lifn50_oas", "lkb0", "lkls", "lknunc", "lks1", "lks2", "lksb", "lksl",
+    "lifn50_isg15",
+    "lifn50_oas",
+    "lkb0",
+    "lkls",
+    "lknunc",
+    "lks1",
+    "lks2",
+    "lksb",
+    "lksl",
     "lktran"
   )
   units <- list(

@@ -57,7 +57,13 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
   paper_specific_etas <- c("etaltinf", "etalp", "etalimmpow", "etalEmax")
 
   paper_specific_parameters <- c(
-    "ldF", "limmpow", "limmpow_vaccinated", "lkia", "ltinf", "ltinf_vaccinated", "teff"
+    "ldF",
+    "limmpow",
+    "limmpow_vaccinated",
+    "lkia",
+    "ltinf",
+    "ltinf_vaccinated",
+    "teff"
   )
   units <- list(
     time = "day",

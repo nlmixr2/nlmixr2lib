@@ -29,9 +29,13 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
   vignette <- "Gao_2013_tenofovir_vaginal_gel"
 
   paper_specific_parameters <- c(
-
-    "DE", "DG", "DS", "hE", "hG", "hS", "kL"
-
+    "DE",
+    "DG",
+    "DS",
+    "hE",
+    "hG",
+    "hS",
+    "kL"
   )
   units <- list(time = "h", dosing = "ng", concentration = "ng/mL")
 

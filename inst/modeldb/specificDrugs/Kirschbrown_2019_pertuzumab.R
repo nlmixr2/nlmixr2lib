@@ -19,18 +19,18 @@ Kirschbrown_2019_pertuzumab <- function() {
   dosing <- c("depot", "central")
 
   compartmentData <- list(
-    depot       = list(analyte = "pertuzumab", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "pertuzumab", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "pertuzumab", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "pertuzumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "pertuzumab", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     ROUTE_IV = list(
-      description        = "Indicator for intravenous (IV) administration of pertuzumab",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Indicator for intravenous (IV) administration of pertuzumab",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (subcutaneous)",
-      notes              = paste(
+      notes = paste(
         "Per-subject dosing-route indicator (1 = IV pertuzumab, 0 = SC pertuzumab).",
         "Kirschbrown 2019 Methods ('PK Analyses and Clinical Trial Simulations to Select",
         "the SC Pertuzumab Dose') states: 'The proportional residual error was estimated",
@@ -40,15 +40,15 @@ Kirschbrown_2019_pertuzumab <- function() {
         "column (cmt = 'central' for IV doses, cmt = 'depot' for SC doses). No structural",
         "covariates were included in the final popPK model."
       ),
-      source_name        = "IV"
+      source_name = "IV"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 82L,
-    n_studies      = 1L,
-    study          = paste(
+    species = "human",
+    n_subjects = 82L,
+    n_studies = 1L,
+    study = paste(
       "BO30185 (NCT02738970); open-label, 2-part phase Ib dose-finding and",
       "dose-confirmation study (88 subjects enrolled overall: 48 healthy male",
       "volunteers in Part 1 across Cohorts 1-8 [n = 6 each, of whom Cohort 5",
@@ -56,8 +56,8 @@ Kirschbrown_2019_pertuzumab <- function() {
       "plus 40 female patients with early breast cancer in Part 2 Cohorts B",
       "and C [n = 20 each, all receiving pertuzumab])."
     ),
-    age_range      = "18-77 years (Part 1: 18-38 years; Part 2: 37-77 years)",
-    weight_range   = "52.5-119.5 kg (Part 1: 54-105 kg; Part 2: 52.5-119.5 kg)",
+    age_range = "18-77 years (Part 1: 18-38 years; Part 2: 37-77 years)",
+    weight_range = "52.5-119.5 kg (Part 1: 54-105 kg; Part 2: 52.5-119.5 kg)",
     sex_female_pct = 48.8,
     race_ethnicity = c(
       White = 78.0,
@@ -66,13 +66,13 @@ Kirschbrown_2019_pertuzumab <- function() {
       Multiple = 4.9,
       `American Indian or Alaska Native` = 3.7
     ),
-    disease_state  = paste(
+    disease_state = paste(
       "Healthy male volunteers (Part 1, n = 42 pertuzumab-dosed; BMI 18-32 kg/m^2,",
       "LVEF >= 55%) and female patients with HER2-positive early breast cancer",
       "who had completed standard (neo)adjuvant therapy >7 months prior",
       "(Part 2, n = 40; ECOG PS 0, LVEF >= 55%)."
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Single doses of pertuzumab: 420 mg IV (Cohort 1, n = 6); 400, 600, or",
       "1200 mg SC monotherapy (Cohorts 2-4, n = 6 each); 400 or 1200 mg SC",
       "comixed with 600 mg SC trastuzumab and 2000 or 667 U/mL rHuPH20",
@@ -80,14 +80,14 @@ Kirschbrown_2019_pertuzumab <- function() {
       "and 1000 U/mL rHuPH20 (Part 2 Cohort B, n = 20); 600 mg SC coformulated",
       "FDC with 600 mg SC trastuzumab and 2000 U/mL rHuPH20 (Part 2 Cohort C, n = 20)."
     ),
-    regions        = "New Zealand (2 clinical sites: Christchurch and Auckland)",
-    sampling       = paste(
+    regions = "New Zealand (2 clinical sites: Christchurch and Auckland)",
+    sampling = paste(
       "Rich single-dose serum sampling through Day 85 (Part 1) and Day 43 (Part 2).",
       "SC: predose, 6, 8, 12 h, Days 2, 3, 5, 8, 10, 15, 22, 43, 85.",
       "IV: predose, 1.5, 3 h, Days 2, 3, 5, 8, 15, 22, 35, 43, 85.",
       "Validated immunoaffinity LC-MS/MS assay, LLOQ 100 ng/mL."
     ),
-    notes          = paste(
+    notes = paste(
       "Baseline demographics summarized in Kirschbrown 2019 Results ('Study",
       "Population and Demographics') and Supplemental Table S1. Race percentages",
       "and sex_female_pct reflect the 82 pertuzumab-dosed subjects (excluding",

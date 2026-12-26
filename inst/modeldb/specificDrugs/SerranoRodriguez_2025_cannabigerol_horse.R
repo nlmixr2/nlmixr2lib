@@ -23,32 +23,32 @@ SerranoRodriguez_2025_cannabigerol_horse <- function() {
   vignette <- "SerranoRodriguez_2025_cannabigerol_horse"
   dosing <- c("central", "depot")
   units <- list(
-    time          = "h",
-    dosing        = "nmol/kg",
+    time = "h",
+    dosing = "nmol/kg",
     concentration = "nmol/L"
   )
 
   covariateData <- list(
     FORM_CBG_OIL = list(
-      description        = "Oral cannabigerol sesame oil formulation indicator (1 = oil, 0 = micellar reference or IV)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Oral cannabigerol sesame oil formulation indicator (1 = oil, 0 = micellar reference or IV)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (oral micellar CBG formulation; coded A in Methods)",
-      notes              = paste(
+      notes = paste(
         "Oil formulation (200 mg/mL CBG in sesame oil; coded B in Methods) vs",
         "micellar formulation (200 mg/mL micellar suspension, particle size",
         "39.8 nm; coded A, reference). Modifies the Weibull absorption",
         "rate-scaling parameter (ra) and shape parameter (gam1) exponentially",
         "(Eq. 7; Table 1; Supplementary Table 1). Set to 0 for IV dosing."
       ),
-      source_name        = "formulation"
+      source_name = "formulation"
     ),
     OCC = list(
-      description        = "Occasion (treatment period / dosing occasion) index for IOV on oral absorption parameters",
-      units              = "(count)",
-      type               = "categorical",
+      description = "Occasion (treatment period / dosing occasion) index for IOV on oral absorption parameters",
+      units = "(count)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Consumed by the ini() nesting syntax 'etaiov_* ~ ... | OCC' for IOV",
         "on oral bioavailability (logitfdepot), Weibull rate-scaling (lra), and",
         "Weibull shape (lgam1) across crossover periods / dosing occasions.",
@@ -58,46 +58,46 @@ SerranoRodriguez_2025_cannabigerol_horse <- function() {
         "parameter error (even under zeroRe()). For single-occasion",
         "simulations, include a dummy evid = 2 row with OCC = 2 on one subject."
       ),
-      source_name        = "OCC"
+      source_name = "OCC"
     )
   )
 
   covariatesDataExcluded <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened as a continuous covariate in Monolix (Methods below Eq. 6;",
         "mean +/- SD 451 +/- 49.4 kg) but not retained because doses and PK",
         "parameters (CL, Vc, Q, Vp, CLm, Vm) are already normalized per kg body",
         "weight and weight did not achieve the >= 10 BIC reduction criterion."
       ),
-      source_name        = "weight"
+      source_name = "weight"
     )
   )
 
   compartmentData <- list(
-    depot        = list(analyte = "cannabigerol",             units = "nmol/kg", specimen = "administration site", verified = TRUE),
-    central      = list(analyte = "cannabigerol",             units = "nmol/kg", specimen = "plasma",              verified = TRUE),
-    peripheral1  = list(analyte = "cannabigerol",             units = "nmol/kg", specimen = "plasma",              verified = TRUE),
-    central_gluc = list(analyte = "cannabigerol glucuronide", units = "nmol/kg", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "cannabigerol", units = "nmol/kg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "cannabigerol", units = "nmol/kg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "cannabigerol", units = "nmol/kg", specimen = "plasma", verified = TRUE),
+    central_gluc = list(analyte = "cannabigerol glucuronide", units = "nmol/kg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "horse (Andalusian and crossbreed)",
-    n_subjects     = 8L,
-    n_studies      = 1L,
-    age_mean_sd    = "16 +/- 3.7 years",
+    species = "horse (Andalusian and crossbreed)",
+    n_subjects = 8L,
+    n_studies = 1L,
+    age_mean_sd = "16 +/- 3.7 years",
     weight_mean_sd = "451 +/- 49.4 kg",
     sex_female_pct = 50,
-    breeds         = "6 Andalusian, 2 crossbreed",
-    sex_details    = "4 non-pregnant mares, 4 geldings",
-    disease_state  = "healthy adult horses",
-    dose_range     = "1.0 mg/kg IV (5-min infusion; 3159.8 nmol/kg) and 10 mg/kg oral (micellar or sesame oil; 31597.6 nmol/kg), 3-period crossover with 2-week washout",
-    regions        = "Spain (University of Cordoba Veterinary Clinical Hospital)",
-    notes          = paste(
+    breeds = "6 Andalusian, 2 crossbreed",
+    sex_details = "4 non-pregnant mares, 4 geldings",
+    disease_state = "healthy adult horses",
+    dose_range = "1.0 mg/kg IV (5-min infusion; 3159.8 nmol/kg) and 10 mg/kg oral (micellar or sesame oil; 31597.6 nmol/kg), 3-period crossover with 2-week washout",
+    regions = "Spain (University of Cordoba Veterinary Clinical Hospital)",
+    notes = paste(
       "Prospective crossover study in 8 healthy adult horses (Materials and",
       "methods: Experimental design and animals; Drug formulation preparation,",
       "administration, and blood sampling). Rich plasma sampling over 72 h",

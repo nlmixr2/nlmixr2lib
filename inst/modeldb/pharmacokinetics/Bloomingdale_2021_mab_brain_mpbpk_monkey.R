@@ -40,34 +40,34 @@ Bloomingdale_2021_mab_brain_mpbpk_monkey <- function() {
   )
 
   compartmentData <- list(
-    central        = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
-    tissue_vasc    = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
-    tissue_endo_u  = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    tissue_endo_b  = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    tissue_isf     = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = TRUE),
+    central = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
+    tissue_vasc = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
+    tissue_endo_u = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_endo_b = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_isf = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = TRUE),
     brain_vascular = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
-    bbb_endo_u     = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bbb_endo_b     = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    brain_isf      = list(analyte = "mAb", units = "nmol", specimen = "brain ISF", verified = TRUE),
-    bcsfb_endo_u   = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bcsfb_endo_b   = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    csf            = list(analyte = "mAb", units = "nmol", specimen = "CSF", verified = TRUE),
-    lymph          = list(analyte = "mAb", units = "nmol", specimen = "lymph", verified = TRUE),
-    tissue_fcrn    = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bbb_fcrn       = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bcsfb_fcrn     = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE)
+    bbb_endo_u = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_endo_b = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    brain_isf = list(analyte = "mAb", units = "nmol", specimen = "brain ISF", verified = TRUE),
+    bcsfb_endo_u = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    bcsfb_endo_b = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    csf = list(analyte = "mAb", units = "nmol", specimen = "CSF", verified = TRUE),
+    lymph = list(analyte = "mAb", units = "nmol", specimen = "lymph", verified = TRUE),
+    tissue_fcrn = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_fcrn = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    bcsfb_fcrn = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species       = "cynomolgus monkey (NHP, 6.2 kg reference physiology)",
-    n_subjects    = NA_integer_,
-    n_studies     = NA_integer_,
-    weight_range  = "6.2 kg (single reference body weight in ESM Run_Compare_mPBPKv2.m)",
+    species = "cynomolgus monkey (NHP, 6.2 kg reference physiology)",
+    n_subjects = NA_integer_,
+    n_studies = NA_integer_,
+    weight_range = "6.2 kg (single reference body weight in ESM Run_Compare_mPBPKv2.m)",
     disease_state = "Not applicable (generic platform mAb brain mPBPK model reduced from Chang 2019 full PBPK)",
-    dose_range    = "1, 3, 10, 30, and 100 mg/kg single IV bolus over 1000 h (ESM Fig. S3; 150 kDa IgG)",
-    notes         = paste(
+    dose_range = "1, 3, 10, 30, and 100 mg/kg single IV bolus over 1000 h (ESM Fig. S3; 150 kDa IgG)",
+    notes = paste(
       "Mechanistic deterministic platform model parameterized from Chang 2019 as tabulated in",
       "Bloomingdale 2021 Table 1 and implemented in MOESM1 parameters_monkey_mPBPKv2.m.",
       "Follows the published MATLAB ESM values where Table 1 prints rounded or discrepant values",

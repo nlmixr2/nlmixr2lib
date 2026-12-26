@@ -27,73 +27,73 @@ Yuan_2026_amivantamab <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(
-    central     = list(analyte = "amivantamab", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "amivantamab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "amivantamab", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Baseline body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Baseline body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight. Power scaling (WT / 60)^0.531 on linear CL and shared exponent (WT / 60)^0.468 on Vc and Vp (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 35.4-140 kg (CHRYSALIS median 60.2 kg; PAPILLON median 64.0 kg).",
-      source_name        = "WT"
+      notes = "Baseline body weight. Power scaling (WT / 60)^0.531 on linear CL and shared exponent (WT / 60)^0.468 on Vc and Vp (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 35.4-140 kg (CHRYSALIS median 60.2 kg; PAPILLON median 64.0 kg).",
+      source_name = "WT"
     ),
     SEXF = list(
-      description        = "Biological sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Biological sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "1 (female; 60.6% of pooled CHRYSALIS + PAPILLON estimation dataset)",
-      notes              = "Source NONMEM column SEX is coded 0 = male, 1 = female (identical orientation to canonical SEXF; confirmed in Supplement NONMEM $PK and R code comments). Female (SEXF = 1) is the reference category; male (SEXF = 0) applies multiplicative shifts (1 + e_sexf_cl * (1 - SEXF)) on CL (+23.6%) and (1 + e_sexf_vc * (1 - SEXF)) on Vc (+15.0%), matching NONMEM IF (SEX.EQ.0) SEXCL = 1 + THETA(9) and IF (SEX.EQ.0) SEXV1 = 1 + THETA(11).",
-      source_name        = "SEX"
+      notes = "Source NONMEM column SEX is coded 0 = male, 1 = female (identical orientation to canonical SEXF; confirmed in Supplement NONMEM $PK and R code comments). Female (SEXF = 1) is the reference category; male (SEXF = 0) applies multiplicative shifts (1 + e_sexf_cl * (1 - SEXF)) on CL (+23.6%) and (1 + e_sexf_vc * (1 - SEXF)) on Vc (+15.0%), matching NONMEM IF (SEX.EQ.0) SEXCL = 1 + THETA(9) and IF (SEX.EQ.0) SEXV1 = 1 + THETA(11).",
+      source_name = "SEX"
     ),
     AGE = list(
-      description        = "Baseline age",
-      units              = "years",
-      type               = "continuous",
+      description = "Baseline age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline age. Power scaling (AGE / 63)^(-0.241) on linear CL (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 27.0-87.0 years (CHRYSALIS median 63.0 years; PAPILLON median 62.0 years).",
-      source_name        = "AGE"
+      notes = "Baseline age. Power scaling (AGE / 63)^(-0.241) on linear CL (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 27.0-87.0 years (CHRYSALIS median 63.0 years; PAPILLON median 62.0 years).",
+      source_name = "AGE"
     ),
     ALB = list(
-      description        = "Baseline serum albumin",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Baseline serum albumin",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline serum albumin. Power scaling (ALB / 40)^(-0.489) on linear CL (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 23.0-52.8 g/L (median 40.0 g/L in both CHRYSALIS and PAPILLON).",
-      source_name        = "ALB"
+      notes = "Baseline serum albumin. Power scaling (ALB / 40)^(-0.489) on linear CL (Yuan 2026 Table S3 and Supplement NONMEM control stream). Pooled CHRYSALIS + PAPILLON range 23.0-52.8 g/L (median 40.0 g/L in both CHRYSALIS and PAPILLON).",
+      source_name = "ALB"
     )
   )
 
   covariatesDataExcluded <- list(
     RACE = list(
-      description        = "Race category",
-      units              = "(categorical)",
-      type               = "categorical",
+      description = "Race category",
+      units = "(categorical)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = "Explored in covariate analysis (Yuan 2026 Methods and Results) and excluded during backward elimination (p > 0.001); no clinically meaningful impact on amivantamab exposure (Figure 2).",
-      source_name        = "RACE"
+      notes = "Explored in covariate analysis (Yuan 2026 Methods and Results) and excluded during backward elimination (p > 0.001); no clinically meaningful impact on amivantamab exposure (Figure 2).",
+      source_name = "RACE"
     ),
     CONMED_CHEMO = list(
-      description        = "Concomitant carboplatin-pemetrexed chemotherapy indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Concomitant carboplatin-pemetrexed chemotherapy indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (amivantamab monotherapy)",
-      notes              = "Explored in covariate analysis (combination with chemotherapy yes/no; Yuan 2026 Methods and Results) and excluded during backward elimination (p > 0.001); AUC3weeks,ss GMR = 1.01 (90% CI 0.94-1.09) in Figure 2.",
-      source_name        = "REGM"
+      notes = "Explored in covariate analysis (combination with chemotherapy yes/no; Yuan 2026 Methods and Results) and excluded during backward elimination (p > 0.001); AUC3weeks,ss GMR = 1.01 (90% CI 0.94-1.09) in Figure 2.",
+      source_name = "REGM"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 639L,
-    n_studies      = 2L,
+    species = "human",
+    n_subjects = 639L,
+    n_studies = 2L,
     n_observations = 16321L,
-    age_range      = "27.0-87.0 years",
-    age_median     = "63.0 years (CHRYSALIS); 62.0 years (PAPILLON); 62.0 years (MARIPOSA-2)",
-    weight_range   = "35.4-140 kg",
-    weight_median  = "60.2 kg (CHRYSALIS); 64.0 kg (PAPILLON); 62.3 kg (MARIPOSA-2)",
+    age_range = "27.0-87.0 years",
+    age_median = "63.0 years (CHRYSALIS); 62.0 years (PAPILLON); 62.0 years (MARIPOSA-2)",
+    weight_range = "35.4-140 kg",
+    weight_median = "60.2 kg (CHRYSALIS); 64.0 kg (PAPILLON); 62.3 kg (MARIPOSA-2)",
     sex_female_pct = 60.6,
     race_ethnicity = c(
       Asian = 60.6,
@@ -102,11 +102,11 @@ Yuan_2026_amivantamab <- function() {
       AmericanIndian_AlaskanNative = 0.2,
       Other_Missing = 4.7
     ),
-    albumin_range  = "23.0-52.8 g/L (median 40.0 g/L)",
-    disease_state  = "Locally advanced or metastatic EGFR-mutated non-small cell lung cancer (NSCLC): Exon 20 insertion mutations (CHRYSALIS, PAPILLON) and Exon 19 deletion or Exon 21 L858R substitution mutations after osimertinib failure (MARIPOSA-2).",
-    dose_range     = "CHRYSALIS monotherapy: 140-1750 mg IV QW (Cycle 1) then Q2W (approved Q2W: 1050 mg for WT < 80 kg, 1400 mg for WT >= 80 kg). ACP Q3W regimen (CHRYSALIS, PAPILLON, MARIPOSA-2): 1400 mg (< 80 kg) or 1750 mg (>= 80 kg) IV QW for first 4 weeks (first dose split 350 mg C1D1 + remainder C1D2), then 1750 mg (< 80 kg) or 2100 mg (>= 80 kg) IV Q3W starting at Week 7 (Cycle 3 Day 1), infused over 2 h.",
-    regions        = "Multinational (CHRYSALIS NCT02609776, PAPILLON NCT04538664, MARIPOSA-2 NCT04988295)",
-    notes          = "Demographics from Yuan 2026 Supplement Table S2. Estimation dataset pooled CHRYSALIS (N = 433: 413 monotherapy + 20 ACP) and PAPILLON (N = 206: 151 ACP + 55 crossover monotherapy) totaling N = 639 patients and 16,321 measurable serum concentrations (0.8% post-treatment BLQ omitted via M1). External validation used MARIPOSA-2 ACP (N = 123; 1,106 observations). Reference patient: female, 60 kg, 63 years, baseline albumin 40 g/L."
+    albumin_range = "23.0-52.8 g/L (median 40.0 g/L)",
+    disease_state = "Locally advanced or metastatic EGFR-mutated non-small cell lung cancer (NSCLC): Exon 20 insertion mutations (CHRYSALIS, PAPILLON) and Exon 19 deletion or Exon 21 L858R substitution mutations after osimertinib failure (MARIPOSA-2).",
+    dose_range = "CHRYSALIS monotherapy: 140-1750 mg IV QW (Cycle 1) then Q2W (approved Q2W: 1050 mg for WT < 80 kg, 1400 mg for WT >= 80 kg). ACP Q3W regimen (CHRYSALIS, PAPILLON, MARIPOSA-2): 1400 mg (< 80 kg) or 1750 mg (>= 80 kg) IV QW for first 4 weeks (first dose split 350 mg C1D1 + remainder C1D2), then 1750 mg (< 80 kg) or 2100 mg (>= 80 kg) IV Q3W starting at Week 7 (Cycle 3 Day 1), infused over 2 h.",
+    regions = "Multinational (CHRYSALIS NCT02609776, PAPILLON NCT04538664, MARIPOSA-2 NCT04988295)",
+    notes = "Demographics from Yuan 2026 Supplement Table S2. Estimation dataset pooled CHRYSALIS (N = 433: 413 monotherapy + 20 ACP) and PAPILLON (N = 206: 151 ACP + 55 crossover monotherapy) totaling N = 639 patients and 16,321 measurable serum concentrations (0.8% post-treatment BLQ omitted via M1). External validation used MARIPOSA-2 ACP (N = 123; 1,106 observations). Reference patient: female, 60 kg, 63 years, baseline albumin 40 g/L."
   )
 
   ini({

@@ -22,8 +22,8 @@ Wang_2020_vancomycin <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "vancomycin",
-      units    = "mg",
+      analyte = "vancomycin",
+      units = "mg",
       specimen = "serum",
       verified = TRUE
     )
@@ -31,11 +31,11 @@ Wang_2020_vancomycin <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Actual body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Actual body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Wang 2020 Table 1: mean 26.4 (SD 12.6) kg, median 24.3 (range 7.0-70.0) kg.",
         "Enters CL via the body-weight-dependent exponent (BDE) model (Eq. 11 and Eq. 13):",
         "(WT / 25)^K with K = WT^hill_cl / (WT^hill_cl + k50_cl^hill_cl), where reference",
@@ -43,14 +43,14 @@ Wang_2020_vancomycin <- function() {
         "from ~0.49 in infants (7 kg) to ~0.12 in adolescents (70 kg) (Discussion, p. 1207).",
         sep = " "
       ),
-      source_name        = "BW"
+      source_name = "BW"
     ),
     CRCL = list(
-      description        = "Estimated glomerular filtration rate (eGFR) calculated by the Schwartz formula",
-      units              = "mL/min/1.73 m^2",
-      type               = "continuous",
+      description = "Estimated glomerular filtration rate (eGFR) calculated by the Schwartz formula",
+      units = "mL/min/1.73 m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Wang 2020 Table 1: mean 144.9 (SD 35.8), median 139.0 (range 58.9-247.3) mL/min/1.73 m^2.",
         "Calculated via the Schwartz formula (Eq. 1, p. 1203): eGFR = k * height (cm) / SCr (umol/L),",
         "with k = 40 (term infant < 1 year), 49 (boys 1-12 years and girls >= 1 year), and 62",
@@ -58,102 +58,102 @@ Wang_2020_vancomycin <- function() {
         "canonical CRCL per inst/references/covariate-columns.md (BSA-normalized eGFR).",
         sep = " "
       ),
-      source_name        = "eGFR"
+      source_name = "eGFR"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
-      description        = "Sex (female indicator)",
-      units              = "(unitless)",
-      type               = "binary",
+      description = "Sex (female indicator)",
+      units = "(unitless)",
+      type = "binary",
       reference_category = "male",
-      notes              = "Screened on CL via scale model (Eq. 9) and not retained (p. 1203). Cohort: 51/92 (55.4%) male, 41/92 (44.6%) female (Table 1).",
-      source_name        = "gender"
+      notes = "Screened on CL via scale model (Eq. 9) and not retained (p. 1203). Cohort: 51/92 (55.4%) male, 41/92 (44.6%) female (Table 1).",
+      source_name = "gender"
     ),
     AGE = list(
-      description        = "Chronological age",
-      units              = "years",
-      type               = "continuous",
+      description = "Chronological age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL (including maturation Eq. 10 and age-dependent exponent Eq. 12) and not retained; BW-dependent exponent Eq. 11 gave superior fit (p. 1204-1205). Table 1: mean 7.5 (SD 3.8), median 7.0 (range 0.4-17.1) years.",
-      source_name        = "age"
+      notes = "Screened on CL (including maturation Eq. 10 and age-dependent exponent Eq. 12) and not retained; BW-dependent exponent Eq. 11 gave superior fit (p. 1204-1205). Table 1: mean 7.5 (SD 3.8), median 7.0 (range 0.4-17.1) years.",
+      source_name = "age"
     ),
     HT = list(
-      description        = "Body height",
-      units              = "cm",
-      type               = "continuous",
+      description = "Body height",
+      units = "cm",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Used to compute Schwartz eGFR (Eq. 1, p. 1203); not retained directly in the final model. Table 1: mean 125.3 (SD 27.8), median 124.0 (range 62.0-180.0) cm.",
-      source_name        = "height"
+      notes = "Used to compute Schwartz eGFR (Eq. 1, p. 1203); not retained directly in the final model. Table 1: mean 125.3 (SD 27.8), median 124.0 (range 62.0-180.0) cm.",
+      source_name = "height"
     ),
     CREAT = list(
-      description        = "Serum creatinine",
-      units              = "umol/L",
-      type               = "continuous",
+      description = "Serum creatinine",
+      units = "umol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened directly on CL and used to compute Schwartz eGFR (Eq. 1); eGFR was retained instead (p. 1203, 1205). Table 1: mean 44.0 (SD 10.9), median 42.0 (range 25.0-127.0) umol/L.",
-      source_name        = "serum creatinine"
+      notes = "Screened directly on CL and used to compute Schwartz eGFR (Eq. 1); eGFR was retained instead (p. 1203, 1205). Table 1: mean 44.0 (SD 10.9), median 42.0 (range 25.0-127.0) umol/L.",
+      source_name = "serum creatinine"
     ),
     BUN = list(
-      description        = "Blood urea nitrogen",
-      units              = "mmol/L",
-      type               = "continuous",
+      description = "Blood urea nitrogen",
+      units = "mmol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL and not retained (p. 1203). Table 1: mean 3.2 (SD 1.7), median 2.8 (range 0.4-9.1) mmol/L.",
-      source_name        = "blood urea nitrogen"
+      notes = "Screened on CL and not retained (p. 1203). Table 1: mean 3.2 (SD 1.7), median 2.8 (range 0.4-9.1) mmol/L.",
+      source_name = "blood urea nitrogen"
     ),
     CYSC = list(
-      description        = "Serum cystatin C",
-      units              = "mg/L",
-      type               = "continuous",
+      description = "Serum cystatin C",
+      units = "mg/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL and not retained (p. 1203). Table 1: mean 0.8 (SD 0.3), median 0.7 (range 0.4-1.8) mg/L.",
-      source_name        = "cystatin C"
+      notes = "Screened on CL and not retained (p. 1203). Table 1: mean 0.8 (SD 0.3), median 0.7 (range 0.4-1.8) mg/L.",
+      source_name = "cystatin C"
     ),
     ALB = list(
-      description        = "Serum albumin",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Serum albumin",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL and not retained (p. 1203). Table 1: mean 36.2 (SD 5.6), median 35.9 (range 21.8-50.5) g/L.",
-      source_name        = "albumin"
+      notes = "Screened on CL and not retained (p. 1203). Table 1: mean 36.2 (SD 5.6), median 35.9 (range 21.8-50.5) g/L.",
+      source_name = "albumin"
     ),
     NEUT = list(
-      description        = "Absolute neutrophil count",
-      units              = "cell/mm^3",
-      type               = "continuous",
+      description = "Absolute neutrophil count",
+      units = "cell/mm^3",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL both continuously and categorically (< 500 cell/mm^3, 71/144 [49.3%] samples) and not retained (p. 1203, 1208). Table 1: mean 1503.0 (SD 2669.6), median 170.0 (range 0.0-17420.0) cell/mm^3.",
-      source_name        = "absolute neutrophil count"
+      notes = "Screened on CL both continuously and categorically (< 500 cell/mm^3, 71/144 [49.3%] samples) and not retained (p. 1203, 1208). Table 1: mean 1503.0 (SD 2669.6), median 170.0 (range 0.0-17420.0) cell/mm^3.",
+      source_name = "absolute neutrophil count"
     ),
     HGB = list(
-      description        = "Hemoglobin",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Hemoglobin",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL and not retained (p. 1203). Table 1: mean 84.7 (SD 14.2), median 83.0 (range 35.0-134.0) g/L.",
-      source_name        = "hemoglobin"
+      notes = "Screened on CL and not retained (p. 1203). Table 1: mean 84.7 (SD 14.2), median 83.0 (range 35.0-134.0) g/L.",
+      source_name = "hemoglobin"
     )
   )
 
   population <- list(
-    species          = "human",
-    n_subjects       = 92L,
-    n_studies        = 1L,
-    n_observations   = 144L,
-    age_range        = "0.4-17.1 years",
-    age_median       = "7.0 years (mean 7.5, SD 3.8)",
-    weight_range     = "7.0-70.0 kg",
-    weight_median    = "24.3 kg (mean 26.4, SD 12.6)",
-    sex_female_pct   = 44.6,
-    race_ethnicity   = c(Asian_Chinese = 100),
-    disease_state    = "Pediatric patients with hematological malignancies (acute leukemia 73/92 [79.3%]) receiving intravenous vancomycin for suspected or documented Gram-positive bacterial infections; 71/144 (49.3%) sampling occasions had febrile neutropenia (ANC < 500 cell/mm^3).",
-    dose_range       = "Initial dose 40-60 mg/kg/day IV intermittent infusion over 60 min, divided 2-4 times daily, adjusted by TDM; observed daily dose mean 53.5 (SD 13.5), median 52.1 (range 24.4-95.1) mg/kg/day.",
-    regions          = "China (single tertiary-care children's hospital: Children's Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang)",
-    renal_function   = "Schwartz eGFR mean 144.9 (SD 35.8), median 139.0 (range 58.9-247.3) mL/min/1.73 m^2; serum creatinine mean 44.0 (SD 10.9), median 42.0 (range 25.0-127.0) umol/L; patients on renal replacement therapy excluded.",
-    co_medication    = "Sodium bicarbonate (urine alkalinization) present in 27/144 (18.7%) samples; screened as the only comedication > 10% prevalence and not retained in final model.",
-    notes            = paste(
+    species = "human",
+    n_subjects = 92L,
+    n_studies = 1L,
+    n_observations = 144L,
+    age_range = "0.4-17.1 years",
+    age_median = "7.0 years (mean 7.5, SD 3.8)",
+    weight_range = "7.0-70.0 kg",
+    weight_median = "24.3 kg (mean 26.4, SD 12.6)",
+    sex_female_pct = 44.6,
+    race_ethnicity = c(Asian_Chinese = 100),
+    disease_state = "Pediatric patients with hematological malignancies (acute leukemia 73/92 [79.3%]) receiving intravenous vancomycin for suspected or documented Gram-positive bacterial infections; 71/144 (49.3%) sampling occasions had febrile neutropenia (ANC < 500 cell/mm^3).",
+    dose_range = "Initial dose 40-60 mg/kg/day IV intermittent infusion over 60 min, divided 2-4 times daily, adjusted by TDM; observed daily dose mean 53.5 (SD 13.5), median 52.1 (range 24.4-95.1) mg/kg/day.",
+    regions = "China (single tertiary-care children's hospital: Children's Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang)",
+    renal_function = "Schwartz eGFR mean 144.9 (SD 35.8), median 139.0 (range 58.9-247.3) mL/min/1.73 m^2; serum creatinine mean 44.0 (SD 10.9), median 42.0 (range 25.0-127.0) umol/L; patients on renal replacement therapy excluded.",
+    co_medication = "Sodium bicarbonate (urine alkalinization) present in 27/144 (18.7%) samples; screened as the only comedication > 10% prevalence and not retained in final model.",
+    notes = paste(
       "Baseline demographics from Wang 2020 Table 1 (retrospective TDM cohort, Feb 2017 - Dec 2018).",
       "144 serum vancomycin concentrations from 92 children: 141 trough samples at 8.6 +/- 1.5 h post-dose",
       "(mean 7.5 +/- 5.8 mg/L, median 5.9, range 3.0-49.1 mg/L) and 3 peak samples at 1.5 +/- 0.6 h post-dose",

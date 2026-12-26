@@ -22,11 +22,14 @@ Morse_2025_lysergide_anydrugeffect <- function() {
   )
   vignette <- "Morse_2025_lysergide"
   paper_specific_etas <- c(
-    "etaltabs", "etaRUV",
-    "etaRUV_anydrugeffectvas", "etaRUV_anydrugeffectvas_placebo"
+    "etaltabs",
+    "etaRUV",
+    "etaRUV_anydrugeffectvas",
+    "etaRUV_anydrugeffectvas_placebo"
   )
   paper_specific_residual_sds <- c(
-    "propSd_anydrugeffectvas_placebo", "addSd_anydrugeffectvas_placebo"
+    "propSd_anydrugeffectvas_placebo",
+    "addSd_anydrugeffectvas_placebo"
   )
   units <- list(
     time = "h",

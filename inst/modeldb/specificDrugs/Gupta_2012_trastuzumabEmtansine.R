@@ -5,62 +5,62 @@ Gupta_2012_trastuzumabEmtansine <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(
-    central     = list(analyte = "trastuzumab emtansine", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "trastuzumab emtansine", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "trastuzumab emtansine", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Baseline body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Baseline body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed baseline value. Power covariate on CL (exponent 0.44) and Vc (exponent 0.54), normalized to 70 kg (Gupta 2012 Results p. 697 and Table III).",
-      source_name        = "weight"
+      notes = "Time-fixed baseline value. Power covariate on CL (exponent 0.44) and Vc (exponent 0.54), normalized to 70 kg (Gupta 2012 Results p. 697 and Table III).",
+      source_name = "weight"
     ),
     ALB = list(
-      description        = "Baseline serum albumin concentration",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Baseline serum albumin concentration",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed baseline value in SI units (g/L). Power covariate on CL (exponent -0.46), normalized to 40 g/L (Gupta 2012 Results p. 697 and Table III).",
-      source_name        = "albumin"
+      notes = "Time-fixed baseline value in SI units (g/L). Power covariate on CL (exponent -0.46), normalized to 40 g/L (Gupta 2012 Results p. 697 and Table III).",
+      source_name = "albumin"
     ),
     TUM_SLD = list(
-      description        = "Baseline tumor burden (sum of longest diameters of target lesions)",
-      units              = "mm",
-      type               = "continuous",
+      description = "Baseline tumor burden (sum of longest diameters of target lesions)",
+      units = "mm",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed baseline value. Source paper reports tumor burden in cm with reference 8 cm (Gupta 2012 Table II, Results p. 697); convert values to canonical mm on ingestion (TUM_SLD_mm = tumor_burden_cm * 10) so the normalized ratio (TUM_SLD / 80)^0.06 is invariant.",
-      source_name        = "tumor burden"
+      notes = "Time-fixed baseline value. Source paper reports tumor burden in cm with reference 8 cm (Gupta 2012 Table II, Results p. 697); convert values to canonical mm on ingestion (TUM_SLD_mm = tumor_burden_cm * 10) so the normalized ratio (TUM_SLD / 80)^0.06 is invariant.",
+      source_name = "tumor burden"
     ),
     AST = list(
-      description        = "Baseline serum aspartate aminotransferase activity",
-      units              = "U/L",
-      type               = "continuous",
+      description = "Baseline serum aspartate aminotransferase activity",
+      units = "U/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed baseline value; source paper reports IU/L (numerically identical to canonical U/L). Power covariate on CL (exponent 0.10), normalized to 31 U/L (Gupta 2012 Results p. 697 and Table III).",
-      source_name        = "AST"
+      notes = "Time-fixed baseline value; source paper reports IU/L (numerically identical to canonical U/L). Power covariate on CL (exponent 0.10), normalized to 31 U/L (Gupta 2012 Results p. 697 and Table III).",
+      source_name = "AST"
     )
   )
 
   population <- list(
-    species           = "human",
-    n_subjects        = 273L,
-    n_studies         = 3L,
-    n_observations    = 5337L,
-    studies           = "TDM3569g (phase I, n = 53 enrolled / 52 PK), TDM4258g (phase II, n = 112 enrolled / 111 PK), TDM4374g (phase II, n = 110 enrolled / 110 PK)",
-    age_mean_sd       = "54 +/- 10 years",
-    weight_mean_sd    = "72.1 +/- 17.7 kg",
-    weight_p05_p95    = "48-103 kg (Figure 4)",
-    height_mean_sd    = "163 +/- 7 cm",
-    bmi_mean_sd       = "27.1 +/- 6.2 kg/m^2",
-    sex_female_pct    = NA_real_,
-    disease_state     = "HER2-positive locally advanced or metastatic breast cancer (heavily pretreated)",
-    dose_range        = "0.3-4.8 mg/kg IV q3w and 1.2-2.9 mg/kg IV q1w (90-min infusion in phase II); 237/273 patients received 3.6 mg/kg IV q3w",
-    baseline_labs     = "Albumin 39 +/- 5 g/L (5th-95th pct 31-46 g/L); AST 39 +/- 28 U/L (5th-95th pct 17-73 U/L); tumor burden SLD 93 +/- 72 mm (9.3 +/- 7.2 cm; 5th-95th pct 19-206 mm); CrCl 96 +/- 34 mL/min; ALT 31 +/- 21 U/L; total bilirubin 8.1 +/- 5.3 umol/L; serum HER2 ECD 84.4 +/- 125.8 ng/mL; baseline trastuzumab 10.7 +/- 19.7 ug/mL",
+    species = "human",
+    n_subjects = 273L,
+    n_studies = 3L,
+    n_observations = 5337L,
+    studies = "TDM3569g (phase I, n = 53 enrolled / 52 PK), TDM4258g (phase II, n = 112 enrolled / 111 PK), TDM4374g (phase II, n = 110 enrolled / 110 PK)",
+    age_mean_sd = "54 +/- 10 years",
+    weight_mean_sd = "72.1 +/- 17.7 kg",
+    weight_p05_p95 = "48-103 kg (Figure 4)",
+    height_mean_sd = "163 +/- 7 cm",
+    bmi_mean_sd = "27.1 +/- 6.2 kg/m^2",
+    sex_female_pct = NA_real_,
+    disease_state = "HER2-positive locally advanced or metastatic breast cancer (heavily pretreated)",
+    dose_range = "0.3-4.8 mg/kg IV q3w and 1.2-2.9 mg/kg IV q1w (90-min infusion in phase II); 237/273 patients received 3.6 mg/kg IV q3w",
+    baseline_labs = "Albumin 39 +/- 5 g/L (5th-95th pct 31-46 g/L); AST 39 +/- 28 U/L (5th-95th pct 17-73 U/L); tumor burden SLD 93 +/- 72 mm (9.3 +/- 7.2 cm; 5th-95th pct 19-206 mm); CrCl 96 +/- 34 mL/min; ALT 31 +/- 21 U/L; total bilirubin 8.1 +/- 5.3 umol/L; serum HER2 ECD 84.4 +/- 125.8 ng/mL; baseline trastuzumab 10.7 +/- 19.7 ug/mL",
     reference_subject = "70 kg weight, 40 g/L albumin, 31 U/L AST, 80 mm (8 cm) baseline tumor burden SLD",
-    notes             = "Baseline demographics in Gupta 2012 Table II cover n = 275 enrolled patients; 273 patients contributed 5337 serum T-DM1 observations to the final analysis (from 5587 original records). Screened covariates excluded from the final model: age, race/ethnicity, BSA, BMI, height, total protein, total bilirubin, ALT, CrCl, serum HER2 ECD, baseline trastuzumab, number of metastatic sites, and clinical lots of T-DM1."
+    notes = "Baseline demographics in Gupta 2012 Table II cover n = 275 enrolled patients; 273 patients contributed 5337 serum T-DM1 observations to the final analysis (from 5587 original records). Screened covariates excluded from the final model: age, race/ethnicity, BSA, BMI, height, total protein, total bilirubin, ALT, CrCl, serum HER2 ECD, baseline trastuzumab, number of metastatic sites, and clinical lots of T-DM1."
   )
 
   ini({

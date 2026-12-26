@@ -83,8 +83,18 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     colon = list(analyte = "Aflatoxin B1", units = "umol", specimen = "administration site", verified = TRUE),
     a_feces = list(analyte = "Aflatoxin B1", units = "umol", specimen = "faeces", verified = TRUE),
     a_liver = list(analyte = "Aflatoxin B1", units = "umol", specimen = "tissue", verified = TRUE),
-    a_afq1 = list(analyte = "Aflatoxin Q1 (cumulative hepatic formation)", units = "umol", specimen = "not applicable", verified = TRUE),
-    a_afbo = list(analyte = "Aflatoxin B1-8,9-epoxide (cumulative hepatic formation)", units = "umol", specimen = "not applicable", verified = TRUE),
+    a_afq1 = list(
+      analyte = "Aflatoxin Q1 (cumulative hepatic formation)",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    a_afbo = list(
+      analyte = "Aflatoxin B1-8,9-epoxide (cumulative hepatic formation)",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a_fat = list(analyte = "Aflatoxin B1", units = "umol", specimen = "tissue", verified = TRUE),
     a_kidney = list(analyte = "Aflatoxin B1", units = "umol", specimen = "tissue", verified = TRUE),
     a_rapidly_perfused = list(analyte = "Aflatoxin B1", units = "umol", specimen = "tissue", verified = TRUE),

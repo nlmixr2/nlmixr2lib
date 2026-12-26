@@ -17,48 +17,48 @@ Huang_2025_VRC07523LS <- function() {
   dosing <- c("depot", "central")
 
   compartmentData <- list(
-    depot       = list(analyte = "VRC07-523LS", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "VRC07-523LS", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed at baseline. Power-scaled relative to the VRC07-523LS study population median body weight of 71.0 kg on CL, Vc, and Vp: TV_theta = beta_theta * (WT / 71.0)^beta_BW (Huang 2025 Methods, Population pharmacokinetic models).",
-      source_name        = "BW"
+      notes = "Time-fixed at baseline. Power-scaled relative to the VRC07-523LS study population median body weight of 71.0 kg on CL, Vc, and Vp: TV_theta = beta_theta * (WT / 71.0)^beta_BW (Huang 2025 Methods, Population pharmacokinetic models).",
+      source_name = "BW"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
-      description        = "Female sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Screened by comparing weight-adjusted individual-level EBE distributions between females and males (Huang 2025 Methods and Supplementary Fig. S6); no statistically significant sex effect after body-weight adjustment, so excluded from the final popPK model.",
-      source_name        = "Sex"
+      notes = "Screened by comparing weight-adjusted individual-level EBE distributions between females and males (Huang 2025 Methods and Supplementary Fig. S6); no statistically significant sex effect after body-weight adjustment, so excluded from the final popPK model.",
+      source_name = "Sex"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 251L,
-    n_studies      = 5L,
-    age_range      = "18-50 years",
-    age_median     = "28 years (females); 26 years (males)",
-    weight_range   = "44-114 kg",
-    weight_median  = "71.0 kg overall (68 kg females; 75 kg males)",
+    species = "human",
+    n_subjects = 251L,
+    n_studies = 5L,
+    age_range = "18-50 years",
+    age_median = "28 years (females); 26 years (males)",
+    weight_range = "44-114 kg",
+    weight_median = "71.0 kg overall (68 kg females; 75 kg males)",
     sex_female_pct = 55.0,
-    ethnicity      = "Hispanic 8.8%, Non-Hispanic 81.3%, Unknown 10.0% (Table 1; excludes VRC 605 where ethnicity was unavailable)",
-    disease_state  = "Healthy HIV-1-uninfected adults at low risk of HIV-1 acquisition",
-    dose_range     = "1-40 mg/kg IV or 2.5-20 mg/kg SC, or 1.4 g fixed IV or SC; single or repeat administrations every 12-16 weeks across five phase 1 trials",
-    regions        = "USA (74.5%), South Africa (13.1%), Zimbabwe (6.0%), Kenya (3.6%), Switzerland (2.8%)",
-    route_counts   = "IV n = 160, SC n = 91 (VRC 605, HVTN 127/HPTN 087, HVTN 130/HPTN 089, HVTN 136/HPTN 092, HVTN 140/HPTN 101)",
-    notes          = "Baseline demographics from Huang 2025 Table 1 (n = 138 females, n = 113 males) and trial schema from Supplementary Table S1-A through S1-F. Serum concentrations quantified by ELISA (LLoQ 1.1 ug/mL) or BAMA (LLoQ 0.046 ug/mL)."
+    ethnicity = "Hispanic 8.8%, Non-Hispanic 81.3%, Unknown 10.0% (Table 1; excludes VRC 605 where ethnicity was unavailable)",
+    disease_state = "Healthy HIV-1-uninfected adults at low risk of HIV-1 acquisition",
+    dose_range = "1-40 mg/kg IV or 2.5-20 mg/kg SC, or 1.4 g fixed IV or SC; single or repeat administrations every 12-16 weeks across five phase 1 trials",
+    regions = "USA (74.5%), South Africa (13.1%), Zimbabwe (6.0%), Kenya (3.6%), Switzerland (2.8%)",
+    route_counts = "IV n = 160, SC n = 91 (VRC 605, HVTN 127/HPTN 087, HVTN 130/HPTN 089, HVTN 136/HPTN 092, HVTN 140/HPTN 101)",
+    notes = "Baseline demographics from Huang 2025 Table 1 (n = 138 females, n = 113 males) and trial schema from Supplementary Table S1-A through S1-F. Serum concentrations quantified by ELISA (LLoQ 1.1 ug/mL) or BAMA (LLoQ 0.046 ug/mL)."
   )
 
   ini({

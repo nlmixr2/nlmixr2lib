@@ -80,32 +80,162 @@ Tayi_2010_retrovirus_qsp <- function() {
   # Every ODE state checked against Tayi 2010 Nomenclature (p. 207) and
   # Model Formulation (pp. 196-199).
   compartmentData <- list(
-    medium_slab1 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab2 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab3 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab4 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab5 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab6 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab7 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab8 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab9 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab10 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab11 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab12 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab13 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab14 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab15 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab16 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab17 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab18 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab19 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    medium_slab20 = list(analyte = "active MSCV-GALV env retroviral vectors", units = "virions/cm^3", specimen = "culture medium", verified = TRUE),
-    cells_free = list(analyte = "virus-free K562 target cells (Cf)", units = "cells/cm^2", specimen = "not applicable", verified = TRUE),
-    cells_carrying = list(analyte = "unintegrated virus-carrying K562 target cells (Cc)", units = "cells/cm^2", specimen = "not applicable", verified = TRUE),
-    cells_integrated = list(analyte = "transduced K562 target cells with integrated provirus (Ci)", units = "cells/cm^2", specimen = "not applicable", verified = TRUE),
-    vec_cyto = list(analyte = "cytoplasmic retroviral vectors in all K562 cells (Vc)", units = "virions/cm^2", specimen = "not applicable", verified = TRUE),
-    vec_cyto_unint = list(analyte = "cytoplasmic non-integrated retroviral vectors in virus-carrying cells (Vf)", units = "virions/cm^2", specimen = "not applicable", verified = TRUE),
-    vec_integrated = list(analyte = "chromosomally integrated proviral genomes (Vi)", units = "virions/cm^2", specimen = "not applicable", verified = TRUE)
+    medium_slab1 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab2 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab3 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab4 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab5 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab6 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab7 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab8 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab9 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab10 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab11 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab12 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab13 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab14 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab15 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab16 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab17 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab18 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab19 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    medium_slab20 = list(
+      analyte = "active MSCV-GALV env retroviral vectors",
+      units = "virions/cm^3",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    cells_free = list(
+      analyte = "virus-free K562 target cells (Cf)",
+      units = "cells/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    cells_carrying = list(
+      analyte = "unintegrated virus-carrying K562 target cells (Cc)",
+      units = "cells/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    cells_integrated = list(
+      analyte = "transduced K562 target cells with integrated provirus (Ci)",
+      units = "cells/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    vec_cyto = list(
+      analyte = "cytoplasmic retroviral vectors in all K562 cells (Vc)",
+      units = "virions/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    vec_cyto_unint = list(
+      analyte = "cytoplasmic non-integrated retroviral vectors in virus-carrying cells (Vf)",
+      units = "virions/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    vec_integrated = list(
+      analyte = "chromosomally integrated proviral genomes (Vi)",
+      units = "virions/cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

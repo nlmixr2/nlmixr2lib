@@ -17,9 +17,30 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
   paper_specific_compartments <- c("lymphoprolif", "igg1", "igg2a")
 
   paper_specific_parameters <- c(
-    "g1", "g10", "g11", "g12", "g13", "g14", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9",
-    "gamma3", "gamma4", "gamma5", "gamma6", "gamma7", "gamma8", "igg1_0", "igg2a_0",
-    "lymphoprolif0", "parasites0"
+    "g1",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g2",
+    "g3",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "g8",
+    "g9",
+    "gamma3",
+    "gamma4",
+    "gamma5",
+    "gamma6",
+    "gamma7",
+    "gamma8",
+    "igg1_0",
+    "igg2a_0",
+    "lymphoprolif0",
+    "parasites0"
   )
   units <- list(
     time = "week",

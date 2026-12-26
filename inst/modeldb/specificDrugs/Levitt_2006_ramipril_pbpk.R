@@ -39,8 +39,24 @@ Levitt_2006_ramipril_pbpk <- function() {
   )
   vignette <- "Levitt_2006_ramipril"
   paper_specific_parameters <- c(
-    "ACEplasma", "ARabs", "Aabs", "Aslow", "Clint_K", "Clint_L", "Clu", "FrL", "KC", "KN", "PsRtK",
-    "PsRtL", "RENAL", "aabs", "aceScale", "fwp", "kmC", "kmN"
+    "ACEplasma",
+    "ARabs",
+    "Aabs",
+    "Aslow",
+    "Clint_K",
+    "Clint_L",
+    "Clu",
+    "FrL",
+    "KC",
+    "KN",
+    "PsRtK",
+    "PsRtL",
+    "RENAL",
+    "aabs",
+    "aceScale",
+    "fwp",
+    "kmC",
+    "kmN"
   )
   units <- list(
     time = "min",

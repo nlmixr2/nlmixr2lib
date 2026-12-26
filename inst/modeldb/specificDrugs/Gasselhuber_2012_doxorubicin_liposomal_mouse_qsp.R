@@ -55,13 +55,28 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+    "clip",
+    "dose_ug",
+    "is_free",
+    "k1ci",
+    "k2ci",
+    "k3ci",
+    "k5ci",
+    "ke_cl",
+    "khp",
+    "kici",
+    "kph",
 
-    "clip", "dose_ug", "is_free", "k1ci", "k2ci", "k3ci", "k5ci", "ke_cl", "khp", "kici", "kph",
+    "pls",
+    "rrel_base_sys",
+    "rrel_base_tumor",
+    "rrel_heat",
+    "rrel_heat_sys",
+    "theat_off",
 
-    "pls", "rrel_base_sys", "rrel_base_tumor", "rrel_heat", "rrel_heat_sys", "theat_off",
-
-    "theat_on", "vpb", "vpt"
-
+    "theat_on",
+    "vpb",
+    "vpt"
   )
   units <- list(
     time = "h",

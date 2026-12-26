@@ -34,11 +34,36 @@ Swierczek_2020_rolipram_endotoxemia <- function() {
   compartmentData <- list(
     central = list(analyte = "rolipram", units = "mg/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "rolipram", units = "mg/kg", specimen = "not applicable", verified = TRUE),
-    precursor1 = list(analyte = "hypothetical TNF-alpha precursor (e.g. TNF-alpha mRNA)", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit1 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit2 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit3 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit4 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
+    precursor1 = list(
+      analyte = "hypothetical TNF-alpha precursor (e.g. TNF-alpha mRNA)",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit1 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit2 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit3 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit4 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     tnf = list(analyte = "TNF-alpha", units = "pg/mL", specimen = "plasma", verified = TRUE)
   )
 

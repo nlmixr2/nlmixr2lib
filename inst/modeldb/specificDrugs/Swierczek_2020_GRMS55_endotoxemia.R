@@ -32,11 +32,36 @@ Swierczek_2020_GRMS55_endotoxemia <- function() {
 
   compartmentData <- list(
     central = list(analyte = "GRMS-55", units = "mg/kg", specimen = "plasma", verified = TRUE),
-    precursor1 = list(analyte = "hypothetical TNF-alpha precursor (e.g. TNF-alpha mRNA)", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit1 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit2 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit3 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
-    transit4 = list(analyte = "TNF-alpha signal-transduction intermediate", units = "pg/mL", specimen = "not applicable", verified = TRUE),
+    precursor1 = list(
+      analyte = "hypothetical TNF-alpha precursor (e.g. TNF-alpha mRNA)",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit1 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit2 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit3 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit4 = list(
+      analyte = "TNF-alpha signal-transduction intermediate",
+      units = "pg/mL",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     tnf = list(analyte = "TNF-alpha", units = "pg/mL", specimen = "plasma", verified = TRUE)
   )
 

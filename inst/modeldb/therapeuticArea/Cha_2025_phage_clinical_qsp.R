@@ -69,8 +69,16 @@ Cha_2025_phage_clinical_qsp <- function() {
   # Mechanistic bacterial subpopulations B<P|F>ij (P proliferating, F
   # dormant; i,j = resistance to MP-A, PP-A) and the two phage titres.
   paper_specific_compartments <- c(
-    "BP00", "BF00", "BP01", "BF01", "BP10", "BF10", "BP11", "BF11",
-    "PA", "PB"
+    "BP00",
+    "BF00",
+    "BP01",
+    "BF01",
+    "BP10",
+    "BF10",
+    "BP11",
+    "BF11",
+    "PA",
+    "PB"
   )
   paper_specific_parameters <- c(
     "burst_mpa",
@@ -112,14 +120,54 @@ Cha_2025_phage_clinical_qsp <- function() {
   )
 
   compartmentData <- list(
-    BP00 = list(analyte = "clinical P. aeruginosa isolate, genotype 00 (sensitive to both phages), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF00 = list(analyte = "clinical P. aeruginosa isolate, genotype 00 (sensitive to both phages), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP01 = list(analyte = "clinical P. aeruginosa isolate, genotype 01 (resistant to PP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF01 = list(analyte = "clinical P. aeruginosa isolate, genotype 01 (resistant to PP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP10 = list(analyte = "clinical P. aeruginosa isolate, genotype 10 (resistant to MP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF10 = list(analyte = "clinical P. aeruginosa isolate, genotype 10 (resistant to MP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP11 = list(analyte = "clinical P. aeruginosa isolate, genotype 11 (resistant to MP-A+PP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF11 = list(analyte = "clinical P. aeruginosa isolate, genotype 11 (resistant to MP-A+PP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
+    BP00 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 00 (sensitive to both phages), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF00 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 00 (sensitive to both phages), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP01 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 01 (resistant to PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF01 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 01 (resistant to PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP10 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 10 (resistant to MP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF10 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 10 (resistant to MP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP11 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 11 (resistant to MP-A+PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF11 = list(
+      analyte = "clinical P. aeruginosa isolate, genotype 11 (resistant to MP-A+PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
     PA = list(analyte = "MP-A phage titre", units = "PFU/mL", specimen = "culture medium", verified = TRUE),
     PB = list(analyte = "PP-A phage titre", units = "PFU/mL", specimen = "culture medium", verified = TRUE)
   )

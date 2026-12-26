@@ -1,37 +1,37 @@
 Hahn_2024_crystalloid_inflammation <- function() {
   description <- "Three-compartment catenary population volume kinetic model for intravenous crystalloid fluid in patients with acute inflammation (appendicitis or cholecystitis)"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
     TINF = list(
-      description        = "Duration of the intravenous crystalloid infusion",
-      units              = "h",
-      type               = "continuous",
+      description = "Duration of the intravenous crystalloid infusion",
+      units = "h",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion inhibition of k_peripheral1_peripheral2 against tad(central); 35 min (0.5833 h) in this subgroup.",
-      source_name        = "Cov11"
+      notes = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion inhibition of k_peripheral1_peripheral2 against tad(central); 35 min (0.5833 h) in this subgroup.",
+      source_name = "Cov11"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
     peripheral2 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 40L,
-    age_mean_sd    = "44 (12) years",
+    species = "human",
+    n_subjects = 40L,
+    age_mean_sd = "44 (12) years",
     weight_mean_sd = "58 (11) kg",
     sex_female_pct = 60,
-    disease_state  = "acute appendicitis or cholecystitis (awake and anaesthetised states)",
-    dose_range     = "Mean 869 +/- 168 mL IV over 35 min (rate 25 +/- 5 mL/min)",
-    regions        = "China",
-    notes          = "Table 1 (41 infusions listed) and Supplementary Material Section 15 (40 infusions listed, matching Results text N = 40): 753 plasma dilution observations, 40 urine collections (mean total urine volume 118 +/- 105 mL). Source study: Li et al. (2018) Br J Anaesth 121:574-580."
+    disease_state = "acute appendicitis or cholecystitis (awake and anaesthetised states)",
+    dose_range = "Mean 869 +/- 168 mL IV over 35 min (rate 25 +/- 5 mL/min)",
+    regions = "China",
+    notes = "Table 1 (41 infusions listed) and Supplementary Material Section 15 (40 infusions listed, matching Results text N = 40): 753 plasma dilution observations, 40 urine collections (mean total urine volume 118 +/- 105 mL). Source study: Li et al. (2018) Br J Anaesth 121:574-580."
   )
 
   ini({

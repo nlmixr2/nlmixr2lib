@@ -24,22 +24,22 @@ Lebrec_2025_sbt115301_human <- function() {
   # States hold absolute drug amounts in mg for a 75-kg reference adult
   # (volumes in L; mg / L = ug/mL).
   compartmentData <- list(
-    depot       = list(analyte = "SBT115301", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "SBT115301", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "SBT115301", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "SBT115301", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "SBT115301", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species       = "human",
-    n_subjects    = 0L,
-    n_studies     = 0L,
-    weight_range  = "75 kg reference body weight in allometric scaling (Supplement Table S5)",
+    species = "human",
+    n_subjects = 0L,
+    n_studies = 0L,
+    weight_range = "75 kg reference body weight in allometric scaling (Supplement Table S5)",
     disease_state = "Projected 75-kg healthy adult for first-in-human dose selection (in silico scaling from cynomolgus monkey; Phase 1 SAD study SBT115301-01, NCT05388981, enrolled 40 healthy adults [30 active, 10 placebo], mean age 49.8 years, mean BMI 26.4 kg/m2, 38% female, 95% White; Table S7)",
-    dose_range    = "Projected single IM and IV doses of 0.5, 1, 3, 10, 30, and 100 mg (Supplement Table S6); Phase 1 SAD tested 1, 3, 10, 30 mg IM and 3 mg IV (Table S8)",
-    regions       = "Not applicable (in silico projection); Phase 1 trial conducted at Celerion, Tempe, AZ, USA",
-    notes         = paste(
+    dose_range = "Projected single IM and IV doses of 0.5, 1, 3, 10, 30, and 100 mg (Supplement Table S6); Phase 1 SAD tested 1, 3, 10, 30 mg IM and 3 mg IV (Table S8)",
+    regions = "Not applicable (in silico projection); Phase 1 trial conducted at Celerion, Tempe, AZ, USA",
+    notes = paste(
       "IMPORTANT: this file contains no fitted human parameters. Supplement",
       "Table S5 scales monkey parameters (WTm = 2.5 kg) to a 75-kg human via",
       "Par_h = Par_m * (75 / 2.5)^alpha with alpha = 0.85 (CL), 1 (Vc, Vp),",

@@ -33,13 +33,25 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+    "af_free",
+    "alpha_p",
+    "area_well",
+    "beta_a",
+    "delta_p",
+    "eta_a",
+    "gamma_p",
+    "her2_exp",
 
-    "af_free", "alpha_p", "area_well", "beta_a", "delta_p", "eta_a", "gamma_p", "her2_exp",
+    "kgrowth",
+    "pf_free",
+    "syn",
+    "t0_cells",
+    "t_delay_a",
+    "t_delay_p",
+    "t_start_a",
 
-    "kgrowth", "pf_free", "syn", "t0_cells", "t_delay_a", "t_delay_p", "t_start_a",
-
-    "t_start_p", "theta_cc"
-
+    "t_start_p",
+    "theta_cc"
   )
   units <- list(
     time = "day",

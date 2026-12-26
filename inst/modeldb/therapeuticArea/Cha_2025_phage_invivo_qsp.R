@@ -69,9 +69,29 @@ Cha_2025_phage_invivo_qsp <- function() {
   # titres (PA, PB, PC) and their peripheral PK compartments (PA2, PB2, PC2),
   # and the innate immune state (I).
   paper_specific_compartments <- c(
-    "BP000", "BF000", "BP001", "BF001", "BP010", "BF010", "BP011", "BF011",
-    "BP100", "BF100", "BP101", "BF101", "BP110", "BF110", "BP111", "BF111",
-    "PA", "PA2", "PB", "PB2", "PC", "PC2", "I"
+    "BP000",
+    "BF000",
+    "BP001",
+    "BF001",
+    "BP010",
+    "BF010",
+    "BP011",
+    "BF011",
+    "BP100",
+    "BF100",
+    "BP101",
+    "BF101",
+    "BP110",
+    "BF110",
+    "BP111",
+    "BF111",
+    "PA",
+    "PA2",
+    "PB",
+    "PB2",
+    "PC",
+    "PC2",
+    "I"
   )
   paper_specific_parameters <- c(
     "b50",
@@ -102,28 +122,138 @@ Cha_2025_phage_invivo_qsp <- function() {
   dosing <- c("PA", "PB", "PC")
 
   compartmentData <- list(
-    BP000 = list(analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF000 = list(analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP001 = list(analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF001 = list(analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP010 = list(analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF010 = list(analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP011 = list(analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF011 = list(analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP100 = list(analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF100 = list(analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP101 = list(analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF101 = list(analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP110 = list(analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF110 = list(analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BP111 = list(analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), proliferating", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    BF111 = list(analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), dormant", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    PA = list(analyte = "MP-A phage titre, central (lung) compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
-    PA2 = list(analyte = "MP-A phage titre, peripheral compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
-    PB = list(analyte = "PP-A phage titre, central (lung) compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
-    PB2 = list(analyte = "PP-A phage titre, peripheral compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
-    PC = list(analyte = "PP-B phage titre, central (lung) compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
-    PC2 = list(analyte = "PP-B phage titre, peripheral compartment", units = "PFU/mL", specimen = "tissue", verified = TRUE),
+    BP000 = list(
+      analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF000 = list(
+      analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP001 = list(
+      analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF001 = list(
+      analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP010 = list(
+      analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF010 = list(
+      analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP011 = list(
+      analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF011 = list(
+      analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP100 = list(
+      analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF100 = list(
+      analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP101 = list(
+      analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF101 = list(
+      analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP110 = list(
+      analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF110 = list(
+      analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BP111 = list(
+      analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    BF111 = list(
+      analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PA = list(
+      analyte = "MP-A phage titre, central (lung) compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PA2 = list(
+      analyte = "MP-A phage titre, peripheral compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PB = list(
+      analyte = "PP-A phage titre, central (lung) compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PB2 = list(
+      analyte = "PP-A phage titre, peripheral compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PC = list(
+      analyte = "PP-B phage titre, central (lung) compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PC2 = list(
+      analyte = "PP-B phage titre, peripheral compartment",
+      units = "PFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     I = list(analyte = "innate immune activity state", units = "unitless", specimen = "tissue", verified = TRUE)
   )
 

@@ -69,7 +69,6 @@ Fang_2013_methylprednisolone_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "camp0",
 
     "food0",
@@ -171,7 +170,6 @@ Fang_2013_methylprednisolone_qsp <- function() {
     "spepck",
 
     "ss_pm"
-
   )
   units <- list(
     time = "h",

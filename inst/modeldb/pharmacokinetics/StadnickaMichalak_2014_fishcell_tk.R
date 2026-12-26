@@ -24,9 +24,20 @@ StadnickaMichalak_2014_fishcell_tk <- function() {
   )
   vignette <- "StadnickaMichalak_2014_fishcell_tk"
   paper_specific_parameters <- c(
-    "kincell_int", "kincell_kow", "kinplas_int", "kinplas_kow", "koutcell_int", "koutcell_kow",
-    "koutcell_kow2", "koutplas_int", "koutplas_kow", "koutplas_kow2", "logkow", "mcell",
-    "splastic", "vmedium"
+    "kincell_int",
+    "kincell_kow",
+    "kinplas_int",
+    "kinplas_kow",
+    "koutcell_int",
+    "koutcell_kow",
+    "koutcell_kow2",
+    "koutplas_int",
+    "koutplas_kow",
+    "koutplas_kow2",
+    "logkow",
+    "mcell",
+    "splastic",
+    "vmedium"
   )
   units <- list(time = "day", dosing = "ug", concentration = "ug/g")
   dosing <- "medium"

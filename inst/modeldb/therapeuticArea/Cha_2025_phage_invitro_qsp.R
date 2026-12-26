@@ -67,9 +67,25 @@ Cha_2025_phage_invitro_qsp <- function() {
   # 1 = resistant) to MP-A, PP-A and PP-B respectively. PA, PB, PC are the
   # MP-A, PP-A and PP-B phage titres.
   paper_specific_compartments <- c(
-    "BP000", "BF000", "BP001", "BF001", "BP010", "BF010", "BP011", "BF011",
-    "BP100", "BF100", "BP101", "BF101", "BP110", "BF110", "BP111", "BF111",
-    "PA", "PB", "PC"
+    "BP000",
+    "BF000",
+    "BP001",
+    "BF001",
+    "BP010",
+    "BF010",
+    "BP011",
+    "BF011",
+    "BP100",
+    "BF100",
+    "BP101",
+    "BF101",
+    "BP110",
+    "BF110",
+    "BP111",
+    "BF111",
+    "PA",
+    "PB",
+    "PC"
   )
   paper_specific_parameters <- c(
     "lbacteria_0",
@@ -100,22 +116,102 @@ Cha_2025_phage_invitro_qsp <- function() {
   dosing <- c("PA", "PB", "PC")
 
   compartmentData <- list(
-    BP000 = list(analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF000 = list(analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP001 = list(analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF001 = list(analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP010 = list(analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF010 = list(analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP011 = list(analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF011 = list(analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP100 = list(analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF100 = list(analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP101 = list(analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF101 = list(analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP110 = list(analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF110 = list(analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BP111 = list(analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), proliferating", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
-    BF111 = list(analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), dormant", units = "CFU/mL", specimen = "culture medium", verified = TRUE),
+    BP000 = list(
+      analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF000 = list(
+      analyte = "P. aeruginosa 15-4, genotype 000 (sensitive to all three phages), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP001 = list(
+      analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF001 = list(
+      analyte = "P. aeruginosa 15-4, genotype 001 (resistant to PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP010 = list(
+      analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF010 = list(
+      analyte = "P. aeruginosa 15-4, genotype 010 (resistant to PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP011 = list(
+      analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF011 = list(
+      analyte = "P. aeruginosa 15-4, genotype 011 (resistant to PP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP100 = list(
+      analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF100 = list(
+      analyte = "P. aeruginosa 15-4, genotype 100 (resistant to MP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP101 = list(
+      analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF101 = list(
+      analyte = "P. aeruginosa 15-4, genotype 101 (resistant to MP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP110 = list(
+      analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF110 = list(
+      analyte = "P. aeruginosa 15-4, genotype 110 (resistant to MP-A+PP-A), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BP111 = list(
+      analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), proliferating",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    BF111 = list(
+      analyte = "P. aeruginosa 15-4, genotype 111 (resistant to MP-A+PP-A+PP-B), dormant",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
     PA = list(analyte = "MP-A phage titre", units = "PFU/mL", specimen = "culture medium", verified = TRUE),
     PB = list(analyte = "PP-A phage titre", units = "PFU/mL", specimen = "culture medium", verified = TRUE),
     PC = list(analyte = "PP-B phage titre", units = "PFU/mL", specimen = "culture medium", verified = TRUE)

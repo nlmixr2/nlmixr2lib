@@ -11,11 +11,11 @@ Birbeck_2019_levetiracetam <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed (admission body weight). Standard allometric scaling",
         "(Holford et al. 2013, ref 16): WT^0.75 on apparent clearance (CL/F)",
         "and WT^1 on apparent volume of distribution (V/F). Unnormalized",
@@ -23,14 +23,14 @@ Birbeck_2019_levetiracetam <- function() {
         "and CL in L/h/kg^0.75). Typical 3.5-year-old child weighs 12 kg",
         "(Results 'PK')."
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     CREAT = list(
-      description        = "Admission serum creatinine",
-      units              = "mg/dL",
-      type               = "continuous",
+      description = "Admission serum creatinine",
+      units = "mg/dL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed admission serum creatinine in mg/dL (observed range",
         "0.33-1.84 mg/dL; exclusion criterion > 2.0 mg/dL). Applied as a",
         "power function (CREAT / 0.58)^e_creat_cl on CL/F with reference",
@@ -39,14 +39,14 @@ Birbeck_2019_levetiracetam <- function() {
         "0.0908 L/h/kg, and (1.84 / 0.33)^1.37 = 10.5-fold change across",
         "the observed SCr range, matching 'predicted to change 10 fold')."
       ),
-      source_name        = "SCr"
+      source_name = "SCr"
     ),
     MIX_LAGGED_ABS = list(
-      description        = "Slow-absorption dose indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Slow-absorption dose indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (normal absorption, no lag time)",
-      notes              = paste(
+      notes = paste(
         "Binary indicator (0 = normal absorption with zero lag time;",
         "1 = slow absorption with 1.96 h lag time). Methods 'PK studies'",
         "defined slow absorption as early (< 4 h post-dose) concentrations",
@@ -56,7 +56,7 @@ Birbeck_2019_levetiracetam <- function() {
         "predictions (reproducing the solid curve in Figure 1); draw",
         "Bernoulli(0.08) for cohort simulations including delayed absorption."
       ),
-      source_name        = "slow absorption"
+      source_name = "slow absorption"
     )
   )
 
@@ -67,9 +67,9 @@ Birbeck_2019_levetiracetam <- function() {
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Age",
-      units       = "months",
-      type        = "continuous",
-      notes       = paste(
+      units = "months",
+      type = "continuous",
+      notes = paste(
         "Screened in exploratory covariate analysis (Methods 'PK studies');",
         "not retained. Inclusion range 24-83 months; dose-escalation mean",
         "54.3 (median 53, range 26-81) months (Table 1); RCT eLVT arm mean",
@@ -78,9 +78,9 @@ Birbeck_2019_levetiracetam <- function() {
     ),
     AST = list(
       description = "Aspartate aminotransferase (liver function test)",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "U/L",
+      type = "continuous",
+      notes = paste(
         "Liver function tests (AST, ALT, bilirubin per Additional file 2)",
         "were screened in the exploratory covariate analysis (Methods 'PK",
         "studies') and not retained in the final model."
@@ -88,18 +88,18 @@ Birbeck_2019_levetiracetam <- function() {
     ),
     ALT = list(
       description = "Alanine aminotransferase (liver function test)",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "U/L",
+      type = "continuous",
+      notes = paste(
         "Liver function tests were screened in the exploratory covariate",
         "analysis (Methods 'PK studies') and not retained in the final model."
       )
     ),
     TBILI = list(
       description = "Total serum bilirubin (liver function test)",
-      units       = "mg/dL",
-      type        = "continuous",
-      notes       = paste(
+      units = "mg/dL",
+      type = "continuous",
+      notes = paste(
         "Liver function tests were screened in the exploratory covariate",
         "analysis (Methods 'PK studies') and not retained in the final model."
       )
@@ -107,24 +107,24 @@ Birbeck_2019_levetiracetam <- function() {
   )
 
   compartmentData <- list(
-    depot   = list(analyte = "levetiracetam", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "levetiracetam", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levetiracetam", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 30L,
-    n_studies      = 2L,
-    age_range      = "24-83 months (inclusion); dose-escalation median 53 (range 26-81) months; RCT eLVT arm mean 41.4 (SD 10.6) months",
-    weight_range   = "typical 12 kg at 3.5 years (individual cohort weight range not tabulated)",
+    species = "human",
+    n_subjects = 30L,
+    n_studies = 2L,
+    age_range = "24-83 months (inclusion); dose-escalation median 53 (range 26-81) months; RCT eLVT arm mean 41.4 (SD 10.6) months",
+    weight_range = "typical 12 kg at 3.5 years (individual cohort weight range not tabulated)",
     sex_female_pct = 46.7,
     race_ethnicity = "(not reported; Malawian pediatric cohort)",
-    disease_state  = "Acute pediatric cerebral malaria (Blantyre Coma Score <= 2, P. falciparum infection, seizures within past 24 h)",
-    dose_range     = "Enteral levetiracetam (100 mg/mL oral solution via NGT or PO): 40 mg/kg loading dose then 30 mg/kg Q12h for 72 h (4/23 RCT children escalated to 60 mg/kg load then 45 mg/kg Q12h)",
-    regions        = "Malawi (Paediatric Research Ward, Queen Elizabeth Central Hospital, Blantyre)",
+    disease_state = "Acute pediatric cerebral malaria (Blantyre Coma Score <= 2, P. falciparum infection, seizures within past 24 h)",
+    dose_range = "Enteral levetiracetam (100 mg/mL oral solution via NGT or PO): 40 mg/kg loading dose then 30 mg/kg Q12h for 72 h (4/23 RCT children escalated to 60 mg/kg load then 45 mg/kg Q12h)",
+    regions = "Malawi (Paediatric Research Ward, Queen Elizabeth Central Hospital, Blantyre)",
     renal_function = "Admission SCr range 0.33-1.84 mg/dL (exclusion > 2.0 mg/dL); typical reference 0.58 mg/dL; 5/30 eLVT children had SCr >= 0.9 mg/dL",
     n_observations = "131 plasma levetiracetam concentrations from 30 children (HPLC; dose-escalation at 0, 1.5, 4, 12, 24, 36, 40, 84 h; RCT at 0, 7, 24 h and 4-40 h post last dose)",
-    notes          = paste(
+    notes = paste(
       "Pooled PK analysis of the dose-escalation study (NCT01660672, n = 7,",
       "Table 1) and open-label RCT eLVT arm (NCT01982812, n = 23, Table 3).",
       "Table 2 caption prints 'n = 7' in error; Results 'PK' confirms 131",

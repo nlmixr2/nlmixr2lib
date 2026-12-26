@@ -47,11 +47,31 @@ Wang_2016_msc_mouse <- function() {
   dosing <- "venous"
 
   paper_specific_parameters <- c(
-    "fart", "fb_heart", "fb_kidney", "fb_liver", "fb_rest", "fb_spleen",
-    "karrest_heart", "karrest_kidney", "karrest_liver", "karrest_lung", "karrest_rest",
-    "karrest_spleen", "kdep_blood", "kdep_heart", "kdep_kidney", "kdep_liver", "kdep_lung",
-    "kdep_rest", "kdep_spleen", "krelease_heart", "krelease_kidney", "krelease_liver",
-    "krelease_lung", "krelease_rest", "krelease_spleen"
+    "fart",
+    "fb_heart",
+    "fb_kidney",
+    "fb_liver",
+    "fb_rest",
+    "fb_spleen",
+    "karrest_heart",
+    "karrest_kidney",
+    "karrest_liver",
+    "karrest_lung",
+    "karrest_rest",
+    "karrest_spleen",
+    "kdep_blood",
+    "kdep_heart",
+    "kdep_kidney",
+    "kdep_liver",
+    "kdep_lung",
+    "kdep_rest",
+    "kdep_spleen",
+    "krelease_heart",
+    "krelease_kidney",
+    "krelease_liver",
+    "krelease_lung",
+    "krelease_rest",
+    "krelease_spleen"
   )
   units <- list(
     time = "h",

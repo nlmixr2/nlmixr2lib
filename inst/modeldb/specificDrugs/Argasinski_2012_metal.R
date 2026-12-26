@@ -48,7 +48,13 @@ Argasinski_2012_metal <- function() {
   )
 
   paper_specific_parameters <- c(
-    "brate", "dc", "ddeath1", "ddeath2", "ddeath3", "ddeath4", "ddeath5"
+    "brate",
+    "dc",
+    "ddeath1",
+    "ddeath2",
+    "ddeath3",
+    "ddeath4",
+    "ddeath5"
   )
   units <- list(
     time = "time_unit",

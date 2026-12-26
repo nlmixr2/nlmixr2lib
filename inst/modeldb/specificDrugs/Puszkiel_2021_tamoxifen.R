@@ -3,7 +3,8 @@ Puszkiel_2021_tamoxifen <- function() {
   reference <- "Puszkiel A, Arellano C, Vachoux C, Evrard A, Le Morvan V, Boyer JC, Robert J, Delmas C, Dalenc F, Debled M, Venat-Bouvet L, Jacot W, Dohollou N, Bernard-Marty C, Laharie-Mineur H, Filleron T, Roche H, Chatelut E, Thomas F, White-Koning M. Model-Based Quantification of Impact of Genetic Polymorphisms and Co-Medications on Pharmacokinetics of Tamoxifen and Six Metabolites in Breast Cancer. Clin Pharmacol Ther. 2021;109(5):1244-1255. doi:10.1002/cpt.2077"
   vignette <- "Puszkiel_2021_tamoxifen"
   paper_specific_parameters <- c(
-    "e_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox", "e_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox"
+    "e_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox",
+    "e_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox"
   )
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 

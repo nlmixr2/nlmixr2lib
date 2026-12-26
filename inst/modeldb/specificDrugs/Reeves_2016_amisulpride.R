@@ -27,18 +27,18 @@ Reeves_2016_amisulpride <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot       = list(analyte = "amisulpride", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "amisulpride", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "amisulpride", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed baseline body weight entered on apparent clearance CL/F",
         "with a fixed allometric exponent of 0.75 referenced to 70 kg",
         "(Reeves 2016 Methods 'Covariate model', 'Model predictions' equation,",
@@ -48,14 +48,14 @@ Reeves_2016_amisulpride <- function() {
         "Reeves_2016_amisulpride_healthy). Observed mean +/- SD: 66.6 +/- 9.1",
         "kg in Group 1 (Table 1) and 68.0 +/- 15.2 kg in Group 2 (Table 2)."
       ),
-      source_name        = "weight"
+      source_name = "weight"
     ),
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed baseline age entered on apparent clearance CL/F as a power",
         "function centred on the combined-cohort mean age: (AGE / 75.98)^-2.9",
         "(Reeves 2016 Methods 'Model predictions' equation and Table 3 row",
@@ -70,14 +70,14 @@ Reeves_2016_amisulpride <- function() {
         "(median) CL is 85.4 and 39.2 L/h (see vignette Assumptions and",
         "deviations)."
       ),
-      source_name        = "age"
+      source_name = "age"
     ),
     DIS_AD = list(
-      description        = "Alzheimer's disease patient group indicator (1 = Group 2 AD clinical cohort, 0 = Group 1 healthy older adult cohort)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Alzheimer's disease patient group indicator (1 = Group 2 AD clinical cohort, 0 = Group 1 healthy older adult cohort)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (Group 1 healthy older adults, single 50 mg dose, rich sampling)",
-      notes              = paste(
+      notes = paste(
         "Selects the group-specific proportional residual error SD reported",
         "in Reeves 2016 Table 3: 13% for Group 1 (DIS_AD = 0; healthy older",
         "adults sampled intensively in a phase 1 single-dose study, HPLC",
@@ -86,16 +86,16 @@ Reeves_2016_amisulpride <- function() {
         "observational clinical study, LC-MS/MS assay LOQ 9 ng/mL = 9e-3",
         "mg/L). DIS_AD does not modify structural PK parameters."
       ),
-      source_name        = "group"
+      source_name = "group"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
       description = "Female sex indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = paste(
+      units = "(binary)",
+      type = "binary",
+      notes = paste(
         "Screened on CL/F in the combined dataset and not retained (Reeves",
         "2016 Results 'Combined dataset' and Discussion: no gender effect on",
         "CL/F or dose-corrected steady-state concentrations). Gender was",
@@ -108,9 +108,9 @@ Reeves_2016_amisulpride <- function() {
     ),
     HT = list(
       description = "Body height",
-      units       = "m",
-      type        = "continuous",
-      notes       = paste(
+      units = "m",
+      type = "continuous",
+      notes = paste(
         "Screened during covariate analysis (Reeves 2016 Methods 'Covariate",
         "model') and not retained. Mean +/- SD: 1.7 +/- 0.1 m in Group 1",
         "(Table 1) and 1.6 +/- 0.1 m in Group 2 (Table 2)."
@@ -118,9 +118,9 @@ Reeves_2016_amisulpride <- function() {
     ),
     CREAT = list(
       description = "Serum creatinine",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "umol/L",
+      type = "continuous",
+      notes = paste(
         "Screened separately from Cockcroft-Gault CrCL because of collinearity",
         "(Reeves 2016 Methods 'Covariate model') and not retained. Mean +/-",
         "SD: 56 +/- 10.2 umol/L in Group 1 (Table 1) and 83.1 +/- 25.7 umol/L",
@@ -129,9 +129,9 @@ Reeves_2016_amisulpride <- function() {
     ),
     CRCL = list(
       description = "Estimated creatinine clearance (Cockcroft-Gault)",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = paste(
+      units = "mL/min",
+      type = "continuous",
+      notes = paste(
         "Estimated by Cockcroft-Gault and converted to L/h for covariate",
         "screening (Reeves 2016 Methods 'Covariate model', Tables 1 and 2);",
         "not retained in the final model once age and weight were included.",
@@ -143,19 +143,19 @@ Reeves_2016_amisulpride <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 45L,
-    n_studies      = 2L,
-    age_range      = "65-92 years (Group 1: 65-79 years, mean 68.7 +/- 4.1; Group 2: 69-92 years, mean 81.8 +/- 6.6; pooled mean 75.98 years)",
-    weight_range   = "Group 1 mean 66.6 +/- 9.1 kg; Group 2 mean 68.0 +/- 15.2 kg (pooled mean 67.4 kg; min/max not reported)",
+    species = "human",
+    n_subjects = 45L,
+    n_studies = 2L,
+    age_range = "65-92 years (Group 1: 65-79 years, mean 68.7 +/- 4.1; Group 2: 69-92 years, mean 81.8 +/- 6.6; pooled mean 75.98 years)",
+    weight_range = "Group 1 mean 66.6 +/- 9.1 kg; Group 2 mean 68.0 +/- 15.2 kg (pooled mean 67.4 kg; min/max not reported)",
     sex_female_pct = 57.8,
-    disease_state  = "Pooled older adults: 20 healthy elderly volunteers (Group 1, Pitie-Salpetriere two-centre Phase 1 study; Hamon-Vilcot et al. 1998) and 25 older patients with probable Alzheimer's disease (mean MMSE 18.4 +/- 5.4) receiving off-label low-dose amisulpride for psychotic symptoms (Group 2, SLaM NHS Trust, London).",
-    dose_range     = "Group 1: single 50 mg oral tablet (morning); Group 2: 25-75 mg oral daily (mean 49.4 +/- 11.2 mg, single evening dose, sampled at steady state after 56.9 +/- 58 days).",
-    regions        = "France (Paris, Group 1) and United Kingdom (London, Group 2)",
+    disease_state = "Pooled older adults: 20 healthy elderly volunteers (Group 1, Pitie-Salpetriere two-centre Phase 1 study; Hamon-Vilcot et al. 1998) and 25 older patients with probable Alzheimer's disease (mean MMSE 18.4 +/- 5.4) receiving off-label low-dose amisulpride for psychotic symptoms (Group 2, SLaM NHS Trust, London).",
+    dose_range = "Group 1: single 50 mg oral tablet (morning); Group 2: 25-75 mg oral daily (mean 49.4 +/- 11.2 mg, single evening dose, sampled at steady state after 56.9 +/- 58 days).",
+    regions = "France (Paris, Group 1) and United Kingdom (London, Group 2)",
     n_observations = "321 total amisulpride racemate concentrations: 280 rich samples from Group 1 (14 per subject over 0-72 h; HPLC, LOQ 0.5 ng/mL = 5e-4 mg/L) and 41 sparse steady-state samples from Group 2 (mean 2 +/- 0.78 per subject at 16.2 +/- 3.1 h post-dose; LC-MS/MS, LOQ 9 ng/mL = 9e-3 mg/L).",
     renal_function = "Group 1 CrCL 80.5 +/- 17.5 mL/min, serum creatinine 56 +/- 10.2 umol/L (Table 1); Group 2 CrCL 67.7 +/- 17.3 mL/min, serum creatinine 83.1 +/- 25.7 umol/L, including 8 AD patients with moderate renal impairment (GFR 30-60 mL/min) (Table 2 and Discussion).",
-    co_medication  = "Group 1: no concomitant medication. Group 2: patients taking antipsychotics or other oral drugs interfering with brain dopamine function, or known amisulpride-interacting OCT substrates (lithium, clozapine), were excluded.",
-    notes          = paste(
+    co_medication = "Group 1: no concomitant medication. Group 2: patients taking antipsychotics or other oral drugs interfering with brain dopamine function, or known amisulpride-interacting OCT substrates (lithium, clozapine), were excluded.",
+    notes = paste(
       "Fitted in Monolix 4.33 using SAEM with BLQ handling via truncated",
       "Gaussian simulation in SAEM-MCMC. Baseline demographics are in Reeves",
       "2016 Table 1 (Group 1) and Table 2 (Group 2); final parameter estimates",

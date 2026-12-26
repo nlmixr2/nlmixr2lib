@@ -32,13 +32,11 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
   dosing <- c("central_compounda1", "central_compounda2", "central_compounda3", "rad_depot")
 
   paper_specific_parameters <- c(
-
     "lb_rad_compounda1",
 
     "lb_rad_compounda2",
 
     "lb_rad_compounda3"
-
   )
 
   compartmentData <- list(

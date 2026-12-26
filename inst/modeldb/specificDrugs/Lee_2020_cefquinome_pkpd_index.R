@@ -43,7 +43,12 @@ Lee_2020_cefquinome_pkpd_index <- function() {
   depends <- c("AUC_CEFQ")
 
   compartmentData <- list(
-    bacteria = list(analyte = "Streptococcus equi subsp. equi ATCC 39506", units = "CFU/mL", specimen = "serum", verified = TRUE)
+    bacteria = list(
+      analyte = "Streptococcus equi subsp. equi ATCC 39506",
+      units = "CFU/mL",
+      specimen = "serum",
+      verified = TRUE
+    )
   )
 
   covariateData <- list(

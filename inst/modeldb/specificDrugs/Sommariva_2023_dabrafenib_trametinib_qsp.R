@@ -30,76 +30,422 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
   units <- list(time = "s", dosing = "nM", concentration = "nM")
   dosing <- c("DBF", "TMT")
   paper_specific_compartments <- c(
-    "R", "Rl", "Rl2", "Rl2P", "PLCy", "RP_PL",
-    "RP_PLP", "PLCyP", "Grb", "RP_G", "SOS", "RP_G_S",
-    "G_S", "Shc", "RP_Sh", "RP_ShP", "ShP", "RP_ShP_G",
-    "ShP_G", "RP_ShP_G_S", "ShP_G_S", "Ras_GDP", "Ras", "Ras_GTP",
-    "RP_ShP_G_S_Ras_GDP", "RP_ShP_G_S_Ras", "RP_ShP_G_S_Ras_GTP", "RP_G_S_Ras_GDP", "RP_G_S_Ras", "RP_G_S_Ras_GTP",
-    "Raf", "Raf_Ras_GTP", "Raf_star", "Pase1", "Raf_star_Pase1", "MEK",
-    "MEK_Raf_star", "MEKP", "MEKP_Raf_star", "MEKPP", "Pase2", "MEKPP_Pase2",
-    "MEKP_Pase2", "ERK", "ERK_MEKPP", "ERKP", "ERKP_MEKPP", "ERKPP",
-    "Pase3", "ERKPP_Pase3", "ERKP_Pase3", "GAP", "RP_GAP", "RP_GAP_Ras_GTP",
-    "RP_ShP_G_S_ERKPP", "SOSP", "RP_G_S_ERKPP", "Pase5", "SOSP_Pase5", "RP_G_GAB",
-    "GAB", "RP_ShP_G_GAB", "RP_G_GABP", "RP_ShP_G_GABP", "RP_G_GABP_PK", "RP_ShP_G_GABP_PK",
-    "RP_G_GABP_PKP", "RP_ShP_G_GABP_PKP", "RP_ShP_G_GABP_GAP", "RP_G_GABP_GAP", "RP_G_GABP_GAP_Ras_GTP", "RP_ShP_G_GABP_GAP_Ras_GTP",
-    "RP_PK", "RP_PKP", "PKP", "PIP3", "PTEN", "PIP2",
-    "PKP_PIP2", "PhoA", "RP_ShP_G_GABP_PhoA", "RP_G_GABP_PhoA", "RP_G_GABP_PKP_PIP2", "RP_ShP_G_GABP_PKP_PIP2",
-    "GABP", "GABP_PhoA", "AKT", "AKT_PIP3", "GAB_PIP3", "GABP_PIP3",
-    "RP_G_GAB_PIP3", "RP_ShP_G_GAB_PIP3", "PDK1", "AKT_PIP3_PDK1", "AKTP", "TAKT",
-    "AKTP_TAKT", "GSK", "GSKP", "PhoB", "PKP_PhoB", "RP_G_GABP_PKP_PhoB",
-    "RP_ShP_G_GABP_PKP_PhoB", "RP_PKP_PIP2", "GSKP_PhoC", "PhoC", "PI3K", "Raf_star2",
-    "Raf_star_AKTP", "Raf_star2_Pase1", "AKTP_GSK", "APC", "BetaCatenin", "PhoE",
-    "R_R", "Rl_R", "RlP_RP", "RP_RP", "RP", "RP_R",
-    "PTP", "ERB", "R_ERB", "Rl_ERB", "RlP_ERBP", "RP_ERBP",
-    "ERBP", "R_ERBP", "RlP", "RP_ERB", "ERBP_ERB", "ERBP_ERBP",
-    "ERB_ERB", "PTP1E", "PTP1E_ShP", "PaseX", "PLCyP_PaseX", "ERBP_PL",
-    "ERBP_PLP", "ERBP_G", "ERBP_G_S", "ERBP_Sh", "ERBP_ShP", "ERBP_ShP_G",
-    "ERBP_ShP_G_S", "ERBP_ShP_G_S_Ras", "ERBP_ShP_G_S_Ras_GTP", "ERBP_G_S_Ras_GDP", "ERBP_G_S_Ras", "ERBP_G_S_Ras_GTP",
-    "ERBP_GAP", "ERBP_GAP_Ras_GTP", "ERBP_ShP_G_S_ERKPP", "ERBP_G_S_ERKPP", "ERBP_G_GAB", "ERBP_ShP_G_GAB",
-    "ERBP_G_GABP", "ERBP_ShP_G_GABP", "ERBP_G_GABP_PK", "ERBP_G_GABP_PKP", "ERBP_ShP_G_GABP_PK", "ERBP_ShP_G_GABP_PKP",
-    "ERBP_ShP_G_GABP_GAP", "ERBP_G_GABP_GAP", "ERBP_G_GABP_GAP_Ras_GTP", "ERBP_ShP_G_GABP_GAP_Ras_GTP", "ERBP_PK", "ERBP_PKP",
-    "ERBP_ShP_G_GABP_PhoA", "ERBP_G_GABP_PhoA", "ERBP_G_GABP_PKP_PIP2", "ERBP_ShP_G_GABP_PKP_PIP2", "ERBP_G_GABP_PKP_PIP3", "ERBP_ShP_G_GABP_PKP_PIP3",
-    "ERBP_G_GAB_PIP3", "ERBP_ShP_G_GAB_PIP3", "ERBP_G_GABP_PKP_PhoB", "ERBP_ShP_G_GABP_PKP_PhoB", "ERBP_PKP_PIP2", "ERBP_ShP_G_S_Ras_GDP",
-    "ERB3P", "ERB3P_PL", "ERB3P_PLP", "ERB3P_G", "ERB3P_G_S", "ERB3P_Sh",
-    "ERB3P_ShP", "ERB3P_ShP_G", "ERB3P_ShP_G_S", "ERB3P_Sh_G_S_Ras_GDP", "ERB3P_Sh_G_S_Ras", "ERB3P_Sh_G_S_Ras_GTP",
-    "ERB3P_G_S_Ras_GDP", "ERB3P_G_S_Ras", "ERB3P_G_S_Ras_GTP", "ERB3P_GAP", "ERB3P_GAP_Ras_GTP", "ERB3P_Sh_G_S_ERKPP",
-    "ERB3P_G_S_ERKPP", "ERB3P_G_GAB", "ERB3P_ShP_G_GAB", "ERB3P_G_GABP", "ERB3P_ShP_G_GABP", "ERB3P_G_GABP_PK",
-    "ERB3P_G_GABP_PKP", "ERB3P_ShP_G_GABP_PK", "ERB3P_ShP_G_GABP_PKP", "ERB3P_ShP_G_GABP_GAP", "ERB3P_G_GABP_GAP", "ERB3P_G_GABP_GAP_Ras_GTP",
-    "ERB3P_ShP_G_GABP_GAP_Ras_GTP", "ERB3P_PK", "ERB3P_PKP", "ERB3P_ShP_G_GABP_PhoA", "ERB3P_G_GABP_PhoA", "ERB3P_G_GABP_PKP_PIP2",
-    "ERB3P_ShP_G_GABP_PKP_PIP2", "ERB3P_G_GAB_PIP3", "ERB3P_ShP_G_GAB_PIP3", "ERB3P_G_GABP_PKP_PhoB", "ERB3P_ShP_G_GABP_PKP_PhoB", "ERB3P_PKP_PIP2",
-    "ERB3", "R_ERB3", "Rl_ERB3", "RlP_ERB3P", "RP_ERB3P", "R_ERB3P",
-    "RP_ERB3", "ERB3_ERB3", "ERB3P_ERB", "ERB3P_ERB3P", "ERB3_ERB", "EGF_ERB3_ERB",
-    "ERB3_ERBP", "ERB3P_ERBP", "EGF_ERB3", "EGF_ERB3_R", "EGF_ERB3_RP", "EGF_ERB3P_RP",
-    "EGF_ERB3P", "EGF_ERB3_ERBP", "EGF_ERB3P_ERBP", "EGF_ERB3_ERB3", "ERB3P_ERB3", "Rl_ERB3P",
-    "ERBP_PKP_PhoB", "ERB3P_PKP_PhoB", "RP_PKP_PhoB", "Cadh", "BetaCatenin_Cadh", "BetaCatenin_Cadh_PTP",
-    "Cadh_PTP", "BetaCatenin_Cadh_RP", "BetaCateninY654", "BetaCateninY654_Cadh_PTP", "BetaCatenin_Cadh_ERBP", "DIMTGF",
-    "DIMTBRII", "DIMTGF_DIMTBRII", "DIMTBRI", "DIMTGF_DIMTBRII_DIMTBRI", "DIMTGF_DIMTBRII_DIMTBRIP", "PP1C",
-    "SMADII", "DIMTGF_DIMTBRII_DIMTBRIP_SMADII", "TBRI", "TBRII", "SMADIIP", "SMADIII",
-    "DIMTGF_DIMTBRII_DIMTBRIP_SMADIII", "SMADIIIP", "TAK", "DIMTGF_DIMTBRII_DIMTBRIP_TAK", "TAKP", "NLK",
-    "NLKP", "TCFLEF", "NLKP_TCFLEF", "TCFLEFP", "Pase8", "TCFLEFP_Pase8",
-    "Pase9", "TAKP_Pase9", "NLKP_Pase10", "Pase10", "SMAD4", "SMADIIP_SMAD4",
-    "SMADIIIP_SMAD4", "PP1A", "TCFLEF_BetaCatenin", "TFBS", "SMADIIIP_PP1A", "SMADIIP_PP1A",
-    "TCFLEF_BetaCateninY654", "TCFLEF_BetaCateninY654_TFBS", "TCFLEF_BetaCatenin_TFBS", "DIMTBRIP", "DIMTBRIP_PP1C", "SMADIIP_SMAD4_TFBSI",
-    "SMADIIIP_SMAD4_TFBSI", "Ras_GTP_PK", "Ras_GTP_PKP", "Ras_GTP_PKP_PIP2", "Ras_GTP_PKP_PhoB", "AP1",
-    "ERKPP_AP1", "AP1P", "Pase12", "AP1P_Pase12", "TFBSII", "AP1_TFBSII",
-    "AP1P_TFBSII", "FRZ", "WNT_FRZ", "LRP6", "WNT_FRZ_LRP6", "DVL",
-    "WNT_FRZ_LRP6_DVL", "AXN", "AXN_GSK", "AXNP_GSK", "AXNP_GSK_APC", "AXNP_GSK_APCP",
-    "WNT_FRZ_LRP6_DVL_GSK", "WNT_FRZ_LRP6P_DVL_GSK", "WNT_FRZ_LRP6P_DVL_GSK_AXN", "AXNP_GSK_APCP_BetaCatenin", "BetaCateninP", "WNT_FRZ_LRP6P_DVL_GSK_PhoE",
-    "AXNP_GSK_PhoE", "BetaCateninP_PhoE", "AXNP", "AXNP_PhoE", "APCP", "APCP_PhoE",
-    "PIP2_PLCyP", "IP3", "DAG", "PKC", "DAG_PKC", "WNT_FRZ_LRP6_TAK",
-    "TAB", "TAKP_TAB", "TAKP_TAB_NLK", "GROUCHO", "GROUCHO_TCFLEF", "GROUCHO_TCFLEF_TFBS",
-    "APC_BetaCatenin", "TFBSI", "SMAD4_TCFLEF", "SMAD4_TCFLEF_TFBS", "DAG_PKC_Raf", "AXNP_GSK_BetaCatenin",
-    "G_S_ERKPP", "MDM2", "AKTP_MDM2", "MDM2P", "TP53", "MDM2P_TP53",
-    "TP53U", "Pho13", "TFBSIV", "TP53_TFBSIV", "RP_ShP_G_GABP_ERKPP", "RP_G_GABP_ERKPP",
-    "ERBP_ShP_G_GABP_ERKPP", "ERBP_G_GABP_ERKPP", "ERB3P_G_GABP_ERKPP", "ERB3P_ShP_G_GABP_ERKPP", "GABP_ERKPP", "GABPP",
-    "GABPP_PhoA", "MDM2P_Pho13", "ARF", "ARF_MDM2", "CYCLIND1", "CDK4",
-    "CYCLIND1_CDK4", "CYCLINE", "CDK2", "CYCLINE_CDK2", "RB", "CYCLIND1_CDK4_RB",
-    "RBP", "E2F", "DP1", "E2F_DP1", "E2F_DP1_RB", "CYCLINE_CDK2_RBP",
-    "RBPP", "Pho14", "RBPP_Pho14", "RBP_Pho14", "TFBSV", "E2F_DP1_RB_TFBSV",
-    "E2F_DP1_TFBSV", "P16", "CYCLIND1_CDK4_P16", "Pho16", "CDC25C", "CDC25C_ERKPP",
-    "CDC25CP", "CDC25CP_Pho16", "CDC25CP_ERB3P", "CDC25CP_ERB3P_ERB3P", "CDC25CP_ERBP", "CDC25CP_ERBP_ERBP",
-    "CDC25CP_RP", "CDC25CP_RP_RP", "PIP3_PTEN", "DBF", "DBF_Raf", "TMT",
-    "TMT_MEKPP", "TMT_ERK_MEKPP"
+    "R",
+    "Rl",
+    "Rl2",
+    "Rl2P",
+    "PLCy",
+    "RP_PL",
+    "RP_PLP",
+    "PLCyP",
+    "Grb",
+    "RP_G",
+    "SOS",
+    "RP_G_S",
+    "G_S",
+    "Shc",
+    "RP_Sh",
+    "RP_ShP",
+    "ShP",
+    "RP_ShP_G",
+    "ShP_G",
+    "RP_ShP_G_S",
+    "ShP_G_S",
+    "Ras_GDP",
+    "Ras",
+    "Ras_GTP",
+    "RP_ShP_G_S_Ras_GDP",
+    "RP_ShP_G_S_Ras",
+    "RP_ShP_G_S_Ras_GTP",
+    "RP_G_S_Ras_GDP",
+    "RP_G_S_Ras",
+    "RP_G_S_Ras_GTP",
+    "Raf",
+    "Raf_Ras_GTP",
+    "Raf_star",
+    "Pase1",
+    "Raf_star_Pase1",
+    "MEK",
+    "MEK_Raf_star",
+    "MEKP",
+    "MEKP_Raf_star",
+    "MEKPP",
+    "Pase2",
+    "MEKPP_Pase2",
+    "MEKP_Pase2",
+    "ERK",
+    "ERK_MEKPP",
+    "ERKP",
+    "ERKP_MEKPP",
+    "ERKPP",
+    "Pase3",
+    "ERKPP_Pase3",
+    "ERKP_Pase3",
+    "GAP",
+    "RP_GAP",
+    "RP_GAP_Ras_GTP",
+    "RP_ShP_G_S_ERKPP",
+    "SOSP",
+    "RP_G_S_ERKPP",
+    "Pase5",
+    "SOSP_Pase5",
+    "RP_G_GAB",
+    "GAB",
+    "RP_ShP_G_GAB",
+    "RP_G_GABP",
+    "RP_ShP_G_GABP",
+    "RP_G_GABP_PK",
+    "RP_ShP_G_GABP_PK",
+    "RP_G_GABP_PKP",
+    "RP_ShP_G_GABP_PKP",
+    "RP_ShP_G_GABP_GAP",
+    "RP_G_GABP_GAP",
+    "RP_G_GABP_GAP_Ras_GTP",
+    "RP_ShP_G_GABP_GAP_Ras_GTP",
+    "RP_PK",
+    "RP_PKP",
+    "PKP",
+    "PIP3",
+    "PTEN",
+    "PIP2",
+    "PKP_PIP2",
+    "PhoA",
+    "RP_ShP_G_GABP_PhoA",
+    "RP_G_GABP_PhoA",
+    "RP_G_GABP_PKP_PIP2",
+    "RP_ShP_G_GABP_PKP_PIP2",
+    "GABP",
+    "GABP_PhoA",
+    "AKT",
+    "AKT_PIP3",
+    "GAB_PIP3",
+    "GABP_PIP3",
+    "RP_G_GAB_PIP3",
+    "RP_ShP_G_GAB_PIP3",
+    "PDK1",
+    "AKT_PIP3_PDK1",
+    "AKTP",
+    "TAKT",
+    "AKTP_TAKT",
+    "GSK",
+    "GSKP",
+    "PhoB",
+    "PKP_PhoB",
+    "RP_G_GABP_PKP_PhoB",
+    "RP_ShP_G_GABP_PKP_PhoB",
+    "RP_PKP_PIP2",
+    "GSKP_PhoC",
+    "PhoC",
+    "PI3K",
+    "Raf_star2",
+    "Raf_star_AKTP",
+    "Raf_star2_Pase1",
+    "AKTP_GSK",
+    "APC",
+    "BetaCatenin",
+    "PhoE",
+    "R_R",
+    "Rl_R",
+    "RlP_RP",
+    "RP_RP",
+    "RP",
+    "RP_R",
+    "PTP",
+    "ERB",
+    "R_ERB",
+    "Rl_ERB",
+    "RlP_ERBP",
+    "RP_ERBP",
+    "ERBP",
+    "R_ERBP",
+    "RlP",
+    "RP_ERB",
+    "ERBP_ERB",
+    "ERBP_ERBP",
+    "ERB_ERB",
+    "PTP1E",
+    "PTP1E_ShP",
+    "PaseX",
+    "PLCyP_PaseX",
+    "ERBP_PL",
+    "ERBP_PLP",
+    "ERBP_G",
+    "ERBP_G_S",
+    "ERBP_Sh",
+    "ERBP_ShP",
+    "ERBP_ShP_G",
+    "ERBP_ShP_G_S",
+    "ERBP_ShP_G_S_Ras",
+    "ERBP_ShP_G_S_Ras_GTP",
+    "ERBP_G_S_Ras_GDP",
+    "ERBP_G_S_Ras",
+    "ERBP_G_S_Ras_GTP",
+    "ERBP_GAP",
+    "ERBP_GAP_Ras_GTP",
+    "ERBP_ShP_G_S_ERKPP",
+    "ERBP_G_S_ERKPP",
+    "ERBP_G_GAB",
+    "ERBP_ShP_G_GAB",
+    "ERBP_G_GABP",
+    "ERBP_ShP_G_GABP",
+    "ERBP_G_GABP_PK",
+    "ERBP_G_GABP_PKP",
+    "ERBP_ShP_G_GABP_PK",
+    "ERBP_ShP_G_GABP_PKP",
+    "ERBP_ShP_G_GABP_GAP",
+    "ERBP_G_GABP_GAP",
+    "ERBP_G_GABP_GAP_Ras_GTP",
+    "ERBP_ShP_G_GABP_GAP_Ras_GTP",
+    "ERBP_PK",
+    "ERBP_PKP",
+    "ERBP_ShP_G_GABP_PhoA",
+    "ERBP_G_GABP_PhoA",
+    "ERBP_G_GABP_PKP_PIP2",
+    "ERBP_ShP_G_GABP_PKP_PIP2",
+    "ERBP_G_GABP_PKP_PIP3",
+    "ERBP_ShP_G_GABP_PKP_PIP3",
+    "ERBP_G_GAB_PIP3",
+    "ERBP_ShP_G_GAB_PIP3",
+    "ERBP_G_GABP_PKP_PhoB",
+    "ERBP_ShP_G_GABP_PKP_PhoB",
+    "ERBP_PKP_PIP2",
+    "ERBP_ShP_G_S_Ras_GDP",
+    "ERB3P",
+    "ERB3P_PL",
+    "ERB3P_PLP",
+    "ERB3P_G",
+    "ERB3P_G_S",
+    "ERB3P_Sh",
+    "ERB3P_ShP",
+    "ERB3P_ShP_G",
+    "ERB3P_ShP_G_S",
+    "ERB3P_Sh_G_S_Ras_GDP",
+    "ERB3P_Sh_G_S_Ras",
+    "ERB3P_Sh_G_S_Ras_GTP",
+    "ERB3P_G_S_Ras_GDP",
+    "ERB3P_G_S_Ras",
+    "ERB3P_G_S_Ras_GTP",
+    "ERB3P_GAP",
+    "ERB3P_GAP_Ras_GTP",
+    "ERB3P_Sh_G_S_ERKPP",
+    "ERB3P_G_S_ERKPP",
+    "ERB3P_G_GAB",
+    "ERB3P_ShP_G_GAB",
+    "ERB3P_G_GABP",
+    "ERB3P_ShP_G_GABP",
+    "ERB3P_G_GABP_PK",
+    "ERB3P_G_GABP_PKP",
+    "ERB3P_ShP_G_GABP_PK",
+    "ERB3P_ShP_G_GABP_PKP",
+    "ERB3P_ShP_G_GABP_GAP",
+    "ERB3P_G_GABP_GAP",
+    "ERB3P_G_GABP_GAP_Ras_GTP",
+    "ERB3P_ShP_G_GABP_GAP_Ras_GTP",
+    "ERB3P_PK",
+    "ERB3P_PKP",
+    "ERB3P_ShP_G_GABP_PhoA",
+    "ERB3P_G_GABP_PhoA",
+    "ERB3P_G_GABP_PKP_PIP2",
+    "ERB3P_ShP_G_GABP_PKP_PIP2",
+    "ERB3P_G_GAB_PIP3",
+    "ERB3P_ShP_G_GAB_PIP3",
+    "ERB3P_G_GABP_PKP_PhoB",
+    "ERB3P_ShP_G_GABP_PKP_PhoB",
+    "ERB3P_PKP_PIP2",
+    "ERB3",
+    "R_ERB3",
+    "Rl_ERB3",
+    "RlP_ERB3P",
+    "RP_ERB3P",
+    "R_ERB3P",
+    "RP_ERB3",
+    "ERB3_ERB3",
+    "ERB3P_ERB",
+    "ERB3P_ERB3P",
+    "ERB3_ERB",
+    "EGF_ERB3_ERB",
+    "ERB3_ERBP",
+    "ERB3P_ERBP",
+    "EGF_ERB3",
+    "EGF_ERB3_R",
+    "EGF_ERB3_RP",
+    "EGF_ERB3P_RP",
+    "EGF_ERB3P",
+    "EGF_ERB3_ERBP",
+    "EGF_ERB3P_ERBP",
+    "EGF_ERB3_ERB3",
+    "ERB3P_ERB3",
+    "Rl_ERB3P",
+    "ERBP_PKP_PhoB",
+    "ERB3P_PKP_PhoB",
+    "RP_PKP_PhoB",
+    "Cadh",
+    "BetaCatenin_Cadh",
+    "BetaCatenin_Cadh_PTP",
+    "Cadh_PTP",
+    "BetaCatenin_Cadh_RP",
+    "BetaCateninY654",
+    "BetaCateninY654_Cadh_PTP",
+    "BetaCatenin_Cadh_ERBP",
+    "DIMTGF",
+    "DIMTBRII",
+    "DIMTGF_DIMTBRII",
+    "DIMTBRI",
+    "DIMTGF_DIMTBRII_DIMTBRI",
+    "DIMTGF_DIMTBRII_DIMTBRIP",
+    "PP1C",
+    "SMADII",
+    "DIMTGF_DIMTBRII_DIMTBRIP_SMADII",
+    "TBRI",
+    "TBRII",
+    "SMADIIP",
+    "SMADIII",
+    "DIMTGF_DIMTBRII_DIMTBRIP_SMADIII",
+    "SMADIIIP",
+    "TAK",
+    "DIMTGF_DIMTBRII_DIMTBRIP_TAK",
+    "TAKP",
+    "NLK",
+    "NLKP",
+    "TCFLEF",
+    "NLKP_TCFLEF",
+    "TCFLEFP",
+    "Pase8",
+    "TCFLEFP_Pase8",
+    "Pase9",
+    "TAKP_Pase9",
+    "NLKP_Pase10",
+    "Pase10",
+    "SMAD4",
+    "SMADIIP_SMAD4",
+    "SMADIIIP_SMAD4",
+    "PP1A",
+    "TCFLEF_BetaCatenin",
+    "TFBS",
+    "SMADIIIP_PP1A",
+    "SMADIIP_PP1A",
+    "TCFLEF_BetaCateninY654",
+    "TCFLEF_BetaCateninY654_TFBS",
+    "TCFLEF_BetaCatenin_TFBS",
+    "DIMTBRIP",
+    "DIMTBRIP_PP1C",
+    "SMADIIP_SMAD4_TFBSI",
+    "SMADIIIP_SMAD4_TFBSI",
+    "Ras_GTP_PK",
+    "Ras_GTP_PKP",
+    "Ras_GTP_PKP_PIP2",
+    "Ras_GTP_PKP_PhoB",
+    "AP1",
+    "ERKPP_AP1",
+    "AP1P",
+    "Pase12",
+    "AP1P_Pase12",
+    "TFBSII",
+    "AP1_TFBSII",
+    "AP1P_TFBSII",
+    "FRZ",
+    "WNT_FRZ",
+    "LRP6",
+    "WNT_FRZ_LRP6",
+    "DVL",
+    "WNT_FRZ_LRP6_DVL",
+    "AXN",
+    "AXN_GSK",
+    "AXNP_GSK",
+    "AXNP_GSK_APC",
+    "AXNP_GSK_APCP",
+    "WNT_FRZ_LRP6_DVL_GSK",
+    "WNT_FRZ_LRP6P_DVL_GSK",
+    "WNT_FRZ_LRP6P_DVL_GSK_AXN",
+    "AXNP_GSK_APCP_BetaCatenin",
+    "BetaCateninP",
+    "WNT_FRZ_LRP6P_DVL_GSK_PhoE",
+    "AXNP_GSK_PhoE",
+    "BetaCateninP_PhoE",
+    "AXNP",
+    "AXNP_PhoE",
+    "APCP",
+    "APCP_PhoE",
+    "PIP2_PLCyP",
+    "IP3",
+    "DAG",
+    "PKC",
+    "DAG_PKC",
+    "WNT_FRZ_LRP6_TAK",
+    "TAB",
+    "TAKP_TAB",
+    "TAKP_TAB_NLK",
+    "GROUCHO",
+    "GROUCHO_TCFLEF",
+    "GROUCHO_TCFLEF_TFBS",
+    "APC_BetaCatenin",
+    "TFBSI",
+    "SMAD4_TCFLEF",
+    "SMAD4_TCFLEF_TFBS",
+    "DAG_PKC_Raf",
+    "AXNP_GSK_BetaCatenin",
+    "G_S_ERKPP",
+    "MDM2",
+    "AKTP_MDM2",
+    "MDM2P",
+    "TP53",
+    "MDM2P_TP53",
+    "TP53U",
+    "Pho13",
+    "TFBSIV",
+    "TP53_TFBSIV",
+    "RP_ShP_G_GABP_ERKPP",
+    "RP_G_GABP_ERKPP",
+    "ERBP_ShP_G_GABP_ERKPP",
+    "ERBP_G_GABP_ERKPP",
+    "ERB3P_G_GABP_ERKPP",
+    "ERB3P_ShP_G_GABP_ERKPP",
+    "GABP_ERKPP",
+    "GABPP",
+    "GABPP_PhoA",
+    "MDM2P_Pho13",
+    "ARF",
+    "ARF_MDM2",
+    "CYCLIND1",
+    "CDK4",
+    "CYCLIND1_CDK4",
+    "CYCLINE",
+    "CDK2",
+    "CYCLINE_CDK2",
+    "RB",
+    "CYCLIND1_CDK4_RB",
+    "RBP",
+    "E2F",
+    "DP1",
+    "E2F_DP1",
+    "E2F_DP1_RB",
+    "CYCLINE_CDK2_RBP",
+    "RBPP",
+    "Pho14",
+    "RBPP_Pho14",
+    "RBP_Pho14",
+    "TFBSV",
+    "E2F_DP1_RB_TFBSV",
+    "E2F_DP1_TFBSV",
+    "P16",
+    "CYCLIND1_CDK4_P16",
+    "Pho16",
+    "CDC25C",
+    "CDC25C_ERKPP",
+    "CDC25CP",
+    "CDC25CP_Pho16",
+    "CDC25CP_ERB3P",
+    "CDC25CP_ERB3P_ERB3P",
+    "CDC25CP_ERBP",
+    "CDC25CP_ERBP_ERBP",
+    "CDC25CP_RP",
+    "CDC25CP_RP_RP",
+    "PIP3_PTEN",
+    "DBF",
+    "DBF_Raf",
+    "TMT",
+    "TMT_MEKPP",
+    "TMT_ERK_MEKPP"
   )
   paper_specific_parameters <- c(
     "c100",
@@ -1049,420 +1395,2370 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
   compartmentData <- list(
     R = list(analyte = "epidermal growth factor receptor (EGFR)", units = "nM", specimen = "tumor", verified = TRUE),
     Rl = list(analyte = "CR-CRN intracellular signaling species Rl", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl2 = list(analyte = "CR-CRN intracellular signaling species Rl2", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl2P = list(analyte = "CR-CRN intracellular signaling species Rl2P", units = "nM", specimen = "tumor", verified = TRUE),
-    PLCy = list(analyte = "CR-CRN intracellular signaling species PLCy", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PL = list(analyte = "CR-CRN intracellular signaling species RP_PL", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PLP = list(analyte = "CR-CRN intracellular signaling species RP_PLP", units = "nM", specimen = "tumor", verified = TRUE),
-    PLCyP = list(analyte = "CR-CRN intracellular signaling species PLCyP", units = "nM", specimen = "tumor", verified = TRUE),
-    Grb = list(analyte = "CR-CRN intracellular signaling species Grb", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G = list(analyte = "CR-CRN intracellular signaling species RP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    SOS = list(analyte = "CR-CRN intracellular signaling species SOS", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_S = list(analyte = "CR-CRN intracellular signaling species RP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    G_S = list(analyte = "CR-CRN intracellular signaling species G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    Shc = list(analyte = "CR-CRN intracellular signaling species Shc", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_Sh = list(analyte = "CR-CRN intracellular signaling species RP_Sh", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP = list(analyte = "CR-CRN intracellular signaling species RP_ShP", units = "nM", specimen = "tumor", verified = TRUE),
-    ShP = list(analyte = "CR-CRN intracellular signaling species ShP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    ShP_G = list(analyte = "CR-CRN intracellular signaling species ShP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_S = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    ShP_G_S = list(analyte = "CR-CRN intracellular signaling species ShP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
+    Rl2 = list(
+      analyte = "CR-CRN intracellular signaling species Rl2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Rl2P = list(
+      analyte = "CR-CRN intracellular signaling species Rl2P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PLCy = list(
+      analyte = "CR-CRN intracellular signaling species PLCy",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PL = list(
+      analyte = "CR-CRN intracellular signaling species RP_PL",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PLP = list(
+      analyte = "CR-CRN intracellular signaling species RP_PLP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PLCyP = list(
+      analyte = "CR-CRN intracellular signaling species PLCyP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Grb = list(
+      analyte = "CR-CRN intracellular signaling species Grb",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G = list(
+      analyte = "CR-CRN intracellular signaling species RP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SOS = list(
+      analyte = "CR-CRN intracellular signaling species SOS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    G_S = list(
+      analyte = "CR-CRN intracellular signaling species G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Shc = list(
+      analyte = "CR-CRN intracellular signaling species Shc",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_Sh = list(
+      analyte = "CR-CRN intracellular signaling species RP_Sh",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ShP = list(
+      analyte = "CR-CRN intracellular signaling species ShP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ShP_G = list(
+      analyte = "CR-CRN intracellular signaling species ShP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ShP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species ShP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     Ras_GDP = list(analyte = "inactive GDP-bound K-Ras", units = "nM", specimen = "tumor", verified = TRUE),
     Ras = list(analyte = "free K-Ras protein", units = "nM", specimen = "tumor", verified = TRUE),
     Ras_GTP = list(analyte = "active GTP-bound K-Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species RP_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species RP_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species RP_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
+    RP_ShP_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     Raf = list(analyte = "inactive B-Raf kinase", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species Raf_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_star = list(analyte = "active phosphorylated B-Raf (p-B-Raf; Raf* in MATLAB code)", units = "nM", specimen = "tumor", verified = TRUE),
+    Raf_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species Raf_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Raf_star = list(
+      analyte = "active phosphorylated B-Raf (p-B-Raf; Raf* in MATLAB code)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     Pase1 = list(analyte = "B-Raf phosphatase (Pase1)", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_star_Pase1 = list(analyte = "CR-CRN intracellular signaling species Raf*_Pase1", units = "nM", specimen = "tumor", verified = TRUE),
+    Raf_star_Pase1 = list(
+      analyte = "CR-CRN intracellular signaling species Raf*_Pase1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     MEK = list(analyte = "inactive MEK kinase", units = "nM", specimen = "tumor", verified = TRUE),
-    MEK_Raf_star = list(analyte = "CR-CRN intracellular signaling species MEK_Raf*", units = "nM", specimen = "tumor", verified = TRUE),
+    MEK_Raf_star = list(
+      analyte = "CR-CRN intracellular signaling species MEK_Raf*",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     MEKP = list(analyte = "singly phosphorylated MEK (p-MEK)", units = "nM", specimen = "tumor", verified = TRUE),
-    MEKP_Raf_star = list(analyte = "CR-CRN intracellular signaling species MEKP_Raf*", units = "nM", specimen = "tumor", verified = TRUE),
-    MEKPP = list(analyte = "doubly phosphorylated active MEK (p-p-MEK)", units = "nM", specimen = "tumor", verified = TRUE),
+    MEKP_Raf_star = list(
+      analyte = "CR-CRN intracellular signaling species MEKP_Raf*",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    MEKPP = list(
+      analyte = "doubly phosphorylated active MEK (p-p-MEK)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     Pase2 = list(analyte = "MEK phosphatase (Pase2)", units = "nM", specimen = "tumor", verified = TRUE),
-    MEKPP_Pase2 = list(analyte = "CR-CRN intracellular signaling species MEKPP_Pase2", units = "nM", specimen = "tumor", verified = TRUE),
-    MEKP_Pase2 = list(analyte = "CR-CRN intracellular signaling species MEKP_Pase2", units = "nM", specimen = "tumor", verified = TRUE),
+    MEKPP_Pase2 = list(
+      analyte = "CR-CRN intracellular signaling species MEKPP_Pase2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    MEKP_Pase2 = list(
+      analyte = "CR-CRN intracellular signaling species MEKP_Pase2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     ERK = list(analyte = "inactive ERK kinase", units = "nM", specimen = "tumor", verified = TRUE),
     ERK_MEKPP = list(analyte = "ERK complex with active p-p-MEK", units = "nM", specimen = "tumor", verified = TRUE),
     ERKP = list(analyte = "singly phosphorylated ERK (p-ERK)", units = "nM", specimen = "tumor", verified = TRUE),
-    ERKP_MEKPP = list(analyte = "CR-CRN intracellular signaling species ERKP_MEKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERKPP = list(analyte = "doubly phosphorylated active ERK (p-p-ERK)", units = "nM", specimen = "tumor", verified = TRUE),
+    ERKP_MEKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERKP_MEKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERKPP = list(
+      analyte = "doubly phosphorylated active ERK (p-p-ERK)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     Pase3 = list(analyte = "ERK phosphatase (Pase3)", units = "nM", specimen = "tumor", verified = TRUE),
-    ERKPP_Pase3 = list(analyte = "active p-p-ERK complex with Pase3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERKP_Pase3 = list(analyte = "CR-CRN intracellular signaling species ERKP_Pase3", units = "nM", specimen = "tumor", verified = TRUE),
-    GAP = list(analyte = "CR-CRN intracellular signaling species GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_GAP = list(analyte = "CR-CRN intracellular signaling species RP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species RP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    SOSP = list(analyte = "CR-CRN intracellular signaling species SOSP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species RP_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    Pase5 = list(analyte = "CR-CRN intracellular signaling species Pase5", units = "nM", specimen = "tumor", verified = TRUE),
-    SOSP_Pase5 = list(analyte = "CR-CRN intracellular signaling species SOSP_Pase5", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GAB = list(analyte = "CR-CRN intracellular signaling species RP_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    GAB = list(analyte = "CR-CRN intracellular signaling species GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GAB = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PK = list(analyte = "CR-CRN intracellular signaling species RP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PKP = list(analyte = "CR-CRN intracellular signaling species RP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    PKP = list(analyte = "CR-CRN intracellular signaling species PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    PIP3 = list(analyte = "CR-CRN intracellular signaling species PIP3", units = "nM", specimen = "tumor", verified = TRUE),
+    ERKPP_Pase3 = list(
+      analyte = "active p-p-ERK complex with Pase3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERKP_Pase3 = list(
+      analyte = "CR-CRN intracellular signaling species ERKP_Pase3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GAP = list(
+      analyte = "CR-CRN intracellular signaling species GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species RP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species RP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SOSP = list(
+      analyte = "CR-CRN intracellular signaling species SOSP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pase5 = list(
+      analyte = "CR-CRN intracellular signaling species Pase5",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SOSP_Pase5 = list(
+      analyte = "CR-CRN intracellular signaling species SOSP_Pase5",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GAB = list(
+      analyte = "CR-CRN intracellular signaling species GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PK = list(
+      analyte = "CR-CRN intracellular signaling species RP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species RP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PKP = list(
+      analyte = "CR-CRN intracellular signaling species PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     PTEN = list(analyte = "PTEN dual protein/lipid phosphatase", units = "nM", specimen = "tumor", verified = TRUE),
-    PIP2 = list(analyte = "CR-CRN intracellular signaling species PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    PhoA = list(analyte = "CR-CRN intracellular signaling species PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    GABP = list(analyte = "CR-CRN intracellular signaling species GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
+    PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PhoA = list(
+      analyte = "CR-CRN intracellular signaling species PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABP = list(
+      analyte = "CR-CRN intracellular signaling species GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     AKT = list(analyte = "AKT serine/threonine kinase", units = "nM", specimen = "tumor", verified = TRUE),
-    AKT_PIP3 = list(analyte = "CR-CRN intracellular signaling species AKT_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    GABP_PIP3 = list(analyte = "CR-CRN intracellular signaling species GABP_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species RP_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    PDK1 = list(analyte = "CR-CRN intracellular signaling species PDK1", units = "nM", specimen = "tumor", verified = TRUE),
-    AKT_PIP3_PDK1 = list(analyte = "CR-CRN intracellular signaling species AKT_PIP3_PDK1", units = "nM", specimen = "tumor", verified = TRUE),
-    AKTP = list(analyte = "CR-CRN intracellular signaling species AKTP", units = "nM", specimen = "tumor", verified = TRUE),
-    TAKT = list(analyte = "CR-CRN intracellular signaling species TAKT", units = "nM", specimen = "tumor", verified = TRUE),
-    AKTP_TAKT = list(analyte = "CR-CRN intracellular signaling species AKTP_TAKT", units = "nM", specimen = "tumor", verified = TRUE),
-    GSK = list(analyte = "CR-CRN intracellular signaling species GSK", units = "nM", specimen = "tumor", verified = TRUE),
-    GSKP = list(analyte = "CR-CRN intracellular signaling species GSKP", units = "nM", specimen = "tumor", verified = TRUE),
-    PhoB = list(analyte = "CR-CRN intracellular signaling species PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species RP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    GSKP_PhoC = list(analyte = "CR-CRN intracellular signaling species GSKP_PhoC", units = "nM", specimen = "tumor", verified = TRUE),
-    PhoC = list(analyte = "CR-CRN intracellular signaling species PhoC", units = "nM", specimen = "tumor", verified = TRUE),
+    AKT_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species AKT_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABP_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species GABP_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PDK1 = list(
+      analyte = "CR-CRN intracellular signaling species PDK1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AKT_PIP3_PDK1 = list(
+      analyte = "CR-CRN intracellular signaling species AKT_PIP3_PDK1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AKTP = list(
+      analyte = "CR-CRN intracellular signaling species AKTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAKT = list(
+      analyte = "CR-CRN intracellular signaling species TAKT",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AKTP_TAKT = list(
+      analyte = "CR-CRN intracellular signaling species AKTP_TAKT",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GSK = list(
+      analyte = "CR-CRN intracellular signaling species GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GSKP = list(
+      analyte = "CR-CRN intracellular signaling species GSKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PhoB = list(
+      analyte = "CR-CRN intracellular signaling species PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species RP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GSKP_PhoC = list(
+      analyte = "CR-CRN intracellular signaling species GSKP_PhoC",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PhoC = list(
+      analyte = "CR-CRN intracellular signaling species PhoC",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     PI3K = list(analyte = "phosphoinositide 3-kinase (PI3K)", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_star2 = list(analyte = "doubly modified B-Raf (Raf** in MATLAB code)", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_star_AKTP = list(analyte = "CR-CRN intracellular signaling species Raf*_AKTP", units = "nM", specimen = "tumor", verified = TRUE),
-    Raf_star2_Pase1 = list(analyte = "CR-CRN intracellular signaling species Raf**_Pase1", units = "nM", specimen = "tumor", verified = TRUE),
-    AKTP_GSK = list(analyte = "CR-CRN intracellular signaling species AKTP_GSK", units = "nM", specimen = "tumor", verified = TRUE),
+    Raf_star2 = list(
+      analyte = "doubly modified B-Raf (Raf** in MATLAB code)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Raf_star_AKTP = list(
+      analyte = "CR-CRN intracellular signaling species Raf*_AKTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Raf_star2_Pase1 = list(
+      analyte = "CR-CRN intracellular signaling species Raf**_Pase1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AKTP_GSK = list(
+      analyte = "CR-CRN intracellular signaling species AKTP_GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     APC = list(analyte = "adenomatous polyposis coli (APC) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCatenin = list(analyte = "CR-CRN intracellular signaling species BetaCatenin", units = "nM", specimen = "tumor", verified = TRUE),
-    PhoE = list(analyte = "CR-CRN intracellular signaling species PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    R_R = list(analyte = "CR-CRN intracellular signaling species R_R", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl_R = list(analyte = "CR-CRN intracellular signaling species Rl_R", units = "nM", specimen = "tumor", verified = TRUE),
-    RlP_RP = list(analyte = "CR-CRN intracellular signaling species RlP_RP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_RP = list(analyte = "CR-CRN intracellular signaling species RP_RP", units = "nM", specimen = "tumor", verified = TRUE),
+    BetaCatenin = list(
+      analyte = "CR-CRN intracellular signaling species BetaCatenin",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PhoE = list(
+      analyte = "CR-CRN intracellular signaling species PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    R_R = list(
+      analyte = "CR-CRN intracellular signaling species R_R",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Rl_R = list(
+      analyte = "CR-CRN intracellular signaling species Rl_R",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RlP_RP = list(
+      analyte = "CR-CRN intracellular signaling species RlP_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_RP = list(
+      analyte = "CR-CRN intracellular signaling species RP_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     RP = list(analyte = "CR-CRN intracellular signaling species RP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_R = list(analyte = "CR-CRN intracellular signaling species RP_R", units = "nM", specimen = "tumor", verified = TRUE),
-    PTP = list(analyte = "CR-CRN intracellular signaling species PTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB = list(analyte = "CR-CRN intracellular signaling species ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    R_ERB = list(analyte = "CR-CRN intracellular signaling species R_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl_ERB = list(analyte = "CR-CRN intracellular signaling species Rl_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    RlP_ERBP = list(analyte = "CR-CRN intracellular signaling species RlP_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ERBP = list(analyte = "CR-CRN intracellular signaling species RP_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP = list(analyte = "CR-CRN intracellular signaling species ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    R_ERBP = list(analyte = "CR-CRN intracellular signaling species R_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    RlP = list(analyte = "CR-CRN intracellular signaling species RlP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ERB = list(analyte = "CR-CRN intracellular signaling species RP_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ERB = list(analyte = "CR-CRN intracellular signaling species ERBP_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ERBP = list(analyte = "CR-CRN intracellular signaling species ERBP_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB_ERB = list(analyte = "CR-CRN intracellular signaling species ERB_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    PTP1E = list(analyte = "CR-CRN intracellular signaling species PTP1E", units = "nM", specimen = "tumor", verified = TRUE),
-    PTP1E_ShP = list(analyte = "CR-CRN intracellular signaling species PTP1E_ShP", units = "nM", specimen = "tumor", verified = TRUE),
-    PaseX = list(analyte = "CR-CRN intracellular signaling species PaseX", units = "nM", specimen = "tumor", verified = TRUE),
-    PLCyP_PaseX = list(analyte = "CR-CRN intracellular signaling species PLCyP_PaseX", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PL = list(analyte = "CR-CRN intracellular signaling species ERBP_PL", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PLP = list(analyte = "CR-CRN intracellular signaling species ERBP_PLP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G = list(analyte = "CR-CRN intracellular signaling species ERBP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_S = list(analyte = "CR-CRN intracellular signaling species ERBP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_Sh = list(analyte = "CR-CRN intracellular signaling species ERBP_Sh", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_S = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_GAP = list(analyte = "CR-CRN intracellular signaling species ERBP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERBP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GAB = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GAB = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PK = list(analyte = "CR-CRN intracellular signaling species ERBP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PKP = list(analyte = "CR-CRN intracellular signaling species ERBP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PKP_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PKP_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERBP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P = list(analyte = "CR-CRN intracellular signaling species ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PL = list(analyte = "CR-CRN intracellular signaling species ERB3P_PL", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PLP = list(analyte = "CR-CRN intracellular signaling species ERB3P_PLP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G = list(analyte = "CR-CRN intracellular signaling species ERB3P_G", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_S = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_Sh = list(analyte = "CR-CRN intracellular signaling species ERB3P_Sh", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_S = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_S", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_Sh_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_Sh_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_Sh_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_S_Ras_GDP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras_GDP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_S_Ras = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_S_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_GAP = list(analyte = "CR-CRN intracellular signaling species ERB3P_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERB3P_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_Sh_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GAB = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GAB = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GAB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_PK = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_PKP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_GAP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_GAP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_GAP_Ras_GTP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_GAP_Ras_GTP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PK = list(analyte = "CR-CRN intracellular signaling species ERB3P_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PKP = list(analyte = "CR-CRN intracellular signaling species ERB3P_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_PhoA = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GAB_PIP3 = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GAB_PIP3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species ERB3P_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3 = list(analyte = "CR-CRN intracellular signaling species ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    R_ERB3 = list(analyte = "CR-CRN intracellular signaling species R_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl_ERB3 = list(analyte = "CR-CRN intracellular signaling species Rl_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    RlP_ERB3P = list(analyte = "CR-CRN intracellular signaling species RlP_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ERB3P = list(analyte = "CR-CRN intracellular signaling species RP_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    R_ERB3P = list(analyte = "CR-CRN intracellular signaling species R_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ERB3 = list(analyte = "CR-CRN intracellular signaling species RP_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3_ERB3 = list(analyte = "CR-CRN intracellular signaling species ERB3_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ERB = list(analyte = "CR-CRN intracellular signaling species ERB3P_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ERB3P = list(analyte = "CR-CRN intracellular signaling species ERB3P_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3_ERB = list(analyte = "CR-CRN intracellular signaling species ERB3_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3_ERB = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3_ERBP = list(analyte = "CR-CRN intracellular signaling species ERB3_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ERBP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3 = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3_R = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3_R", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3_RP = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3_RP", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3P_RP = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3P_RP", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3P = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3_ERBP = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3P_ERBP = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3P_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    EGF_ERB3_ERB3 = list(analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ERB3 = list(analyte = "CR-CRN intracellular signaling species ERB3P_ERB3", units = "nM", specimen = "tumor", verified = TRUE),
-    Rl_ERB3P = list(analyte = "CR-CRN intracellular signaling species Rl_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERBP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species ERB3P_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species RP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    Cadh = list(analyte = "CR-CRN intracellular signaling species Cadh", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCatenin_Cadh = list(analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCatenin_Cadh_PTP = list(analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_PTP", units = "nM", specimen = "tumor", verified = TRUE),
-    Cadh_PTP = list(analyte = "CR-CRN intracellular signaling species Cadh_PTP", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCatenin_Cadh_RP = list(analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_RP", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCateninY654 = list(analyte = "CR-CRN intracellular signaling species BetaCateninY654", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCateninY654_Cadh_PTP = list(analyte = "CR-CRN intracellular signaling species BetaCateninY654_Cadh_PTP", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCatenin_Cadh_ERBP = list(analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF = list(analyte = "CR-CRN intracellular signaling species DIMTGF", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTBRII = list(analyte = "CR-CRN intracellular signaling species DIMTBRII", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTBRI = list(analyte = "CR-CRN intracellular signaling species DIMTBRI", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII_DIMTBRI = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRI", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII_DIMTBRIP = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP", units = "nM", specimen = "tumor", verified = TRUE),
-    PP1C = list(analyte = "CR-CRN intracellular signaling species PP1C", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADII = list(analyte = "CR-CRN intracellular signaling species SMADII", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII_DIMTBRIP_SMADII = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_SMADII", units = "nM", specimen = "tumor", verified = TRUE),
-    TBRI = list(analyte = "CR-CRN intracellular signaling species TBRI", units = "nM", specimen = "tumor", verified = TRUE),
-    TBRII = list(analyte = "CR-CRN intracellular signaling species TBRII", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIP = list(analyte = "CR-CRN intracellular signaling species SMADIIP", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIII = list(analyte = "CR-CRN intracellular signaling species SMADIII", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII_DIMTBRIP_SMADIII = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_SMADIII", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIIP = list(analyte = "CR-CRN intracellular signaling species SMADIIIP", units = "nM", specimen = "tumor", verified = TRUE),
-    TAK = list(analyte = "CR-CRN intracellular signaling species TAK", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTGF_DIMTBRII_DIMTBRIP_TAK = list(analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_TAK", units = "nM", specimen = "tumor", verified = TRUE),
-    TAKP = list(analyte = "CR-CRN intracellular signaling species TAKP", units = "nM", specimen = "tumor", verified = TRUE),
-    NLK = list(analyte = "CR-CRN intracellular signaling species NLK", units = "nM", specimen = "tumor", verified = TRUE),
-    NLKP = list(analyte = "CR-CRN intracellular signaling species NLKP", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEF = list(analyte = "CR-CRN intracellular signaling species TCFLEF", units = "nM", specimen = "tumor", verified = TRUE),
-    NLKP_TCFLEF = list(analyte = "CR-CRN intracellular signaling species NLKP_TCFLEF", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEFP = list(analyte = "CR-CRN intracellular signaling species TCFLEFP", units = "nM", specimen = "tumor", verified = TRUE),
-    Pase8 = list(analyte = "CR-CRN intracellular signaling species Pase8", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEFP_Pase8 = list(analyte = "CR-CRN intracellular signaling species TCFLEFP_Pase8", units = "nM", specimen = "tumor", verified = TRUE),
-    Pase9 = list(analyte = "CR-CRN intracellular signaling species Pase9", units = "nM", specimen = "tumor", verified = TRUE),
-    TAKP_Pase9 = list(analyte = "CR-CRN intracellular signaling species TAKP_Pase9", units = "nM", specimen = "tumor", verified = TRUE),
-    NLKP_Pase10 = list(analyte = "CR-CRN intracellular signaling species NLKP_Pase10", units = "nM", specimen = "tumor", verified = TRUE),
-    Pase10 = list(analyte = "CR-CRN intracellular signaling species Pase10", units = "nM", specimen = "tumor", verified = TRUE),
+    RP_R = list(
+      analyte = "CR-CRN intracellular signaling species RP_R",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PTP = list(
+      analyte = "CR-CRN intracellular signaling species PTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB = list(
+      analyte = "CR-CRN intracellular signaling species ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    R_ERB = list(
+      analyte = "CR-CRN intracellular signaling species R_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Rl_ERB = list(
+      analyte = "CR-CRN intracellular signaling species Rl_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RlP_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species RlP_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    R_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species R_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RlP = list(
+      analyte = "CR-CRN intracellular signaling species RlP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ERB = list(
+      analyte = "CR-CRN intracellular signaling species RP_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ERB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB_ERB = list(
+      analyte = "CR-CRN intracellular signaling species ERB_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PTP1E = list(
+      analyte = "CR-CRN intracellular signaling species PTP1E",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PTP1E_ShP = list(
+      analyte = "CR-CRN intracellular signaling species PTP1E_ShP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PaseX = list(
+      analyte = "CR-CRN intracellular signaling species PaseX",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PLCyP_PaseX = list(
+      analyte = "CR-CRN intracellular signaling species PLCyP_PaseX",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PL = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PL",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PLP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PLP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_Sh = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_Sh",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PKP_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PKP_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PL = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PL",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PLP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PLP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_S = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_Sh = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_Sh",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_S = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_S",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_Sh_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_Sh_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_Sh_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_S_Ras_GDP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras_GDP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_S_Ras = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_S_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_S_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_Sh_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_Sh_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GAB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_GAP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_GAP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_GAP_Ras_GTP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_GAP_Ras_GTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PK = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PKP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GAB_PIP3 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GAB_PIP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    R_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species R_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Rl_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species Rl_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RlP_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species RlP_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species RP_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    R_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species R_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species RP_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ERB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3_ERB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3_ERB = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3_R = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3_R",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3_RP = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3P_RP = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3P_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3P_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3P_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    EGF_ERB3_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species EGF_ERB3_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ERB3 = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ERB3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Rl_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species Rl_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species RP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Cadh = list(
+      analyte = "CR-CRN intracellular signaling species Cadh",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCatenin_Cadh = list(
+      analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCatenin_Cadh_PTP = list(
+      analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_PTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Cadh_PTP = list(
+      analyte = "CR-CRN intracellular signaling species Cadh_PTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCatenin_Cadh_RP = list(
+      analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCateninY654 = list(
+      analyte = "CR-CRN intracellular signaling species BetaCateninY654",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCateninY654_Cadh_PTP = list(
+      analyte = "CR-CRN intracellular signaling species BetaCateninY654_Cadh_PTP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCatenin_Cadh_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species BetaCatenin_Cadh_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTBRII = list(
+      analyte = "CR-CRN intracellular signaling species DIMTBRII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTBRI = list(
+      analyte = "CR-CRN intracellular signaling species DIMTBRI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII_DIMTBRI = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII_DIMTBRIP = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PP1C = list(
+      analyte = "CR-CRN intracellular signaling species PP1C",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADII = list(
+      analyte = "CR-CRN intracellular signaling species SMADII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII_DIMTBRIP_SMADII = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_SMADII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TBRI = list(
+      analyte = "CR-CRN intracellular signaling species TBRI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TBRII = list(
+      analyte = "CR-CRN intracellular signaling species TBRII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIP = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIII = list(
+      analyte = "CR-CRN intracellular signaling species SMADIII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII_DIMTBRIP_SMADIII = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_SMADIII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIIP = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIIP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAK = list(
+      analyte = "CR-CRN intracellular signaling species TAK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTGF_DIMTBRII_DIMTBRIP_TAK = list(
+      analyte = "CR-CRN intracellular signaling species DIMTGF_DIMTBRII_DIMTBRIP_TAK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAKP = list(
+      analyte = "CR-CRN intracellular signaling species TAKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    NLK = list(
+      analyte = "CR-CRN intracellular signaling species NLK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    NLKP = list(
+      analyte = "CR-CRN intracellular signaling species NLKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEF = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    NLKP_TCFLEF = list(
+      analyte = "CR-CRN intracellular signaling species NLKP_TCFLEF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEFP = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEFP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pase8 = list(
+      analyte = "CR-CRN intracellular signaling species Pase8",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEFP_Pase8 = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEFP_Pase8",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pase9 = list(
+      analyte = "CR-CRN intracellular signaling species Pase9",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAKP_Pase9 = list(
+      analyte = "CR-CRN intracellular signaling species TAKP_Pase9",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    NLKP_Pase10 = list(
+      analyte = "CR-CRN intracellular signaling species NLKP_Pase10",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pase10 = list(
+      analyte = "CR-CRN intracellular signaling species Pase10",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     SMAD4 = list(analyte = "SMAD family member 4 (SMAD4)", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIP_SMAD4 = list(analyte = "CR-CRN intracellular signaling species SMADIIP_SMAD4", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIIP_SMAD4 = list(analyte = "CR-CRN intracellular signaling species SMADIIIP_SMAD4", units = "nM", specimen = "tumor", verified = TRUE),
-    PP1A = list(analyte = "CR-CRN intracellular signaling species PP1A", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEF_BetaCatenin = list(analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCatenin", units = "nM", specimen = "tumor", verified = TRUE),
-    TFBS = list(analyte = "CR-CRN intracellular signaling species TFBS", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIIP_PP1A = list(analyte = "CR-CRN intracellular signaling species SMADIIIP_PP1A", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIP_PP1A = list(analyte = "CR-CRN intracellular signaling species SMADIIP_PP1A", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEF_BetaCateninY654 = list(analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCateninY654", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEF_BetaCateninY654_TFBS = list(analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCateninY654_TFBS", units = "nM", specimen = "tumor", verified = TRUE),
-    TCFLEF_BetaCatenin_TFBS = list(analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCatenin_TFBS", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTBRIP = list(analyte = "CR-CRN intracellular signaling species DIMTBRIP", units = "nM", specimen = "tumor", verified = TRUE),
-    DIMTBRIP_PP1C = list(analyte = "CR-CRN intracellular signaling species DIMTBRIP_PP1C", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIP_SMAD4_TFBSI = list(analyte = "CR-CRN intracellular signaling species SMADIIP_SMAD4_TFBSI", units = "nM", specimen = "tumor", verified = TRUE),
-    SMADIIIP_SMAD4_TFBSI = list(analyte = "CR-CRN intracellular signaling species SMADIIIP_SMAD4_TFBSI", units = "nM", specimen = "tumor", verified = TRUE),
-    Ras_GTP_PK = list(analyte = "CR-CRN intracellular signaling species Ras_GTP_PK", units = "nM", specimen = "tumor", verified = TRUE),
-    Ras_GTP_PKP = list(analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP", units = "nM", specimen = "tumor", verified = TRUE),
-    Ras_GTP_PKP_PIP2 = list(analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP_PIP2", units = "nM", specimen = "tumor", verified = TRUE),
-    Ras_GTP_PKP_PhoB = list(analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP_PhoB", units = "nM", specimen = "tumor", verified = TRUE),
-    AP1 = list(analyte = "CR-CRN intracellular signaling species AP1", units = "nM", specimen = "tumor", verified = TRUE),
-    ERKPP_AP1 = list(analyte = "CR-CRN intracellular signaling species ERKPP_AP1", units = "nM", specimen = "tumor", verified = TRUE),
-    AP1P = list(analyte = "CR-CRN intracellular signaling species AP1P", units = "nM", specimen = "tumor", verified = TRUE),
-    Pase12 = list(analyte = "CR-CRN intracellular signaling species Pase12", units = "nM", specimen = "tumor", verified = TRUE),
-    AP1P_Pase12 = list(analyte = "CR-CRN intracellular signaling species AP1P_Pase12", units = "nM", specimen = "tumor", verified = TRUE),
-    TFBSII = list(analyte = "CR-CRN intracellular signaling species TFBSII", units = "nM", specimen = "tumor", verified = TRUE),
-    AP1_TFBSII = list(analyte = "CR-CRN intracellular signaling species AP1_TFBSII", units = "nM", specimen = "tumor", verified = TRUE),
-    AP1P_TFBSII = list(analyte = "CR-CRN intracellular signaling species AP1P_TFBSII", units = "nM", specimen = "tumor", verified = TRUE),
-    FRZ = list(analyte = "CR-CRN intracellular signaling species FRZ", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ", units = "nM", specimen = "tumor", verified = TRUE),
-    LRP6 = list(analyte = "CR-CRN intracellular signaling species LRP6", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6 = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6", units = "nM", specimen = "tumor", verified = TRUE),
-    DVL = list(analyte = "CR-CRN intracellular signaling species DVL", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6_DVL = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_DVL", units = "nM", specimen = "tumor", verified = TRUE),
-    AXN = list(analyte = "CR-CRN intracellular signaling species AXN", units = "nM", specimen = "tumor", verified = TRUE),
-    AXN_GSK = list(analyte = "CR-CRN intracellular signaling species AXN_GSK", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK_APC = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK_APC", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK_APCP = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK_APCP", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6_DVL_GSK = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_DVL_GSK", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6P_DVL_GSK = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6P_DVL_GSK_AXN = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK_AXN", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK_APCP_BetaCatenin = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK_APCP_BetaCatenin", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCateninP = list(analyte = "CR-CRN intracellular signaling species BetaCateninP", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6P_DVL_GSK_PhoE = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK_PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK_PhoE = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK_PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    BetaCateninP_PhoE = list(analyte = "CR-CRN intracellular signaling species BetaCateninP_PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP = list(analyte = "CR-CRN intracellular signaling species AXNP", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_PhoE = list(analyte = "CR-CRN intracellular signaling species AXNP_PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    APCP = list(analyte = "CR-CRN intracellular signaling species APCP", units = "nM", specimen = "tumor", verified = TRUE),
-    APCP_PhoE = list(analyte = "CR-CRN intracellular signaling species APCP_PhoE", units = "nM", specimen = "tumor", verified = TRUE),
-    PIP2_PLCyP = list(analyte = "CR-CRN intracellular signaling species PIP2_PLCyP", units = "nM", specimen = "tumor", verified = TRUE),
-    IP3 = list(analyte = "CR-CRN intracellular signaling species IP3", units = "nM", specimen = "tumor", verified = TRUE),
-    DAG = list(analyte = "CR-CRN intracellular signaling species DAG", units = "nM", specimen = "tumor", verified = TRUE),
-    PKC = list(analyte = "CR-CRN intracellular signaling species PKC", units = "nM", specimen = "tumor", verified = TRUE),
-    DAG_PKC = list(analyte = "CR-CRN intracellular signaling species DAG_PKC", units = "nM", specimen = "tumor", verified = TRUE),
-    WNT_FRZ_LRP6_TAK = list(analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_TAK", units = "nM", specimen = "tumor", verified = TRUE),
-    TAB = list(analyte = "CR-CRN intracellular signaling species TAB", units = "nM", specimen = "tumor", verified = TRUE),
-    TAKP_TAB = list(analyte = "CR-CRN intracellular signaling species TAKP_TAB", units = "nM", specimen = "tumor", verified = TRUE),
-    TAKP_TAB_NLK = list(analyte = "CR-CRN intracellular signaling species TAKP_TAB_NLK", units = "nM", specimen = "tumor", verified = TRUE),
-    GROUCHO = list(analyte = "CR-CRN intracellular signaling species GROUCHO", units = "nM", specimen = "tumor", verified = TRUE),
-    GROUCHO_TCFLEF = list(analyte = "CR-CRN intracellular signaling species GROUCHO_TCFLEF", units = "nM", specimen = "tumor", verified = TRUE),
-    GROUCHO_TCFLEF_TFBS = list(analyte = "CR-CRN intracellular signaling species GROUCHO_TCFLEF_TFBS", units = "nM", specimen = "tumor", verified = TRUE),
-    APC_BetaCatenin = list(analyte = "CR-CRN intracellular signaling species APC_BetaCatenin", units = "nM", specimen = "tumor", verified = TRUE),
-    TFBSI = list(analyte = "CR-CRN intracellular signaling species TFBSI", units = "nM", specimen = "tumor", verified = TRUE),
-    SMAD4_TCFLEF = list(analyte = "CR-CRN intracellular signaling species SMAD4_TCFLEF", units = "nM", specimen = "tumor", verified = TRUE),
-    SMAD4_TCFLEF_TFBS = list(analyte = "CR-CRN intracellular signaling species SMAD4_TCFLEF_TFBS", units = "nM", specimen = "tumor", verified = TRUE),
-    DAG_PKC_Raf = list(analyte = "CR-CRN intracellular signaling species DAG_PKC_Raf", units = "nM", specimen = "tumor", verified = TRUE),
-    AXNP_GSK_BetaCatenin = list(analyte = "CR-CRN intracellular signaling species AXNP_GSK_BetaCatenin", units = "nM", specimen = "tumor", verified = TRUE),
-    G_S_ERKPP = list(analyte = "CR-CRN intracellular signaling species G_S_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    MDM2 = list(analyte = "CR-CRN intracellular signaling species MDM2", units = "nM", specimen = "tumor", verified = TRUE),
-    AKTP_MDM2 = list(analyte = "CR-CRN intracellular signaling species AKTP_MDM2", units = "nM", specimen = "tumor", verified = TRUE),
-    MDM2P = list(analyte = "CR-CRN intracellular signaling species MDM2P", units = "nM", specimen = "tumor", verified = TRUE),
+    SMADIIP_SMAD4 = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIP_SMAD4",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIIP_SMAD4 = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIIP_SMAD4",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PP1A = list(
+      analyte = "CR-CRN intracellular signaling species PP1A",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEF_BetaCatenin = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCatenin",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TFBS = list(
+      analyte = "CR-CRN intracellular signaling species TFBS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIIP_PP1A = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIIP_PP1A",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIP_PP1A = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIP_PP1A",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEF_BetaCateninY654 = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCateninY654",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEF_BetaCateninY654_TFBS = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCateninY654_TFBS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TCFLEF_BetaCatenin_TFBS = list(
+      analyte = "CR-CRN intracellular signaling species TCFLEF_BetaCatenin_TFBS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTBRIP = list(
+      analyte = "CR-CRN intracellular signaling species DIMTBRIP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DIMTBRIP_PP1C = list(
+      analyte = "CR-CRN intracellular signaling species DIMTBRIP_PP1C",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIP_SMAD4_TFBSI = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIP_SMAD4_TFBSI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMADIIIP_SMAD4_TFBSI = list(
+      analyte = "CR-CRN intracellular signaling species SMADIIIP_SMAD4_TFBSI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Ras_GTP_PK = list(
+      analyte = "CR-CRN intracellular signaling species Ras_GTP_PK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Ras_GTP_PKP = list(
+      analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Ras_GTP_PKP_PIP2 = list(
+      analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP_PIP2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Ras_GTP_PKP_PhoB = list(
+      analyte = "CR-CRN intracellular signaling species Ras_GTP_PKP_PhoB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AP1 = list(
+      analyte = "CR-CRN intracellular signaling species AP1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERKPP_AP1 = list(
+      analyte = "CR-CRN intracellular signaling species ERKPP_AP1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AP1P = list(
+      analyte = "CR-CRN intracellular signaling species AP1P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pase12 = list(
+      analyte = "CR-CRN intracellular signaling species Pase12",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AP1P_Pase12 = list(
+      analyte = "CR-CRN intracellular signaling species AP1P_Pase12",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TFBSII = list(
+      analyte = "CR-CRN intracellular signaling species TFBSII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AP1_TFBSII = list(
+      analyte = "CR-CRN intracellular signaling species AP1_TFBSII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AP1P_TFBSII = list(
+      analyte = "CR-CRN intracellular signaling species AP1P_TFBSII",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    FRZ = list(
+      analyte = "CR-CRN intracellular signaling species FRZ",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    LRP6 = list(
+      analyte = "CR-CRN intracellular signaling species LRP6",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6 = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DVL = list(
+      analyte = "CR-CRN intracellular signaling species DVL",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6_DVL = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_DVL",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXN = list(
+      analyte = "CR-CRN intracellular signaling species AXN",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXN_GSK = list(
+      analyte = "CR-CRN intracellular signaling species AXN_GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK_APC = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK_APC",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK_APCP = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK_APCP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6_DVL_GSK = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_DVL_GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6P_DVL_GSK = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6P_DVL_GSK_AXN = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK_AXN",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK_APCP_BetaCatenin = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK_APCP_BetaCatenin",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCateninP = list(
+      analyte = "CR-CRN intracellular signaling species BetaCateninP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6P_DVL_GSK_PhoE = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6P_DVL_GSK_PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK_PhoE = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK_PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    BetaCateninP_PhoE = list(
+      analyte = "CR-CRN intracellular signaling species BetaCateninP_PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP = list(
+      analyte = "CR-CRN intracellular signaling species AXNP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_PhoE = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    APCP = list(
+      analyte = "CR-CRN intracellular signaling species APCP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    APCP_PhoE = list(
+      analyte = "CR-CRN intracellular signaling species APCP_PhoE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PIP2_PLCyP = list(
+      analyte = "CR-CRN intracellular signaling species PIP2_PLCyP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    IP3 = list(
+      analyte = "CR-CRN intracellular signaling species IP3",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DAG = list(
+      analyte = "CR-CRN intracellular signaling species DAG",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    PKC = list(
+      analyte = "CR-CRN intracellular signaling species PKC",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DAG_PKC = list(
+      analyte = "CR-CRN intracellular signaling species DAG_PKC",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    WNT_FRZ_LRP6_TAK = list(
+      analyte = "CR-CRN intracellular signaling species WNT_FRZ_LRP6_TAK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAB = list(
+      analyte = "CR-CRN intracellular signaling species TAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAKP_TAB = list(
+      analyte = "CR-CRN intracellular signaling species TAKP_TAB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TAKP_TAB_NLK = list(
+      analyte = "CR-CRN intracellular signaling species TAKP_TAB_NLK",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GROUCHO = list(
+      analyte = "CR-CRN intracellular signaling species GROUCHO",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GROUCHO_TCFLEF = list(
+      analyte = "CR-CRN intracellular signaling species GROUCHO_TCFLEF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GROUCHO_TCFLEF_TFBS = list(
+      analyte = "CR-CRN intracellular signaling species GROUCHO_TCFLEF_TFBS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    APC_BetaCatenin = list(
+      analyte = "CR-CRN intracellular signaling species APC_BetaCatenin",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TFBSI = list(
+      analyte = "CR-CRN intracellular signaling species TFBSI",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMAD4_TCFLEF = list(
+      analyte = "CR-CRN intracellular signaling species SMAD4_TCFLEF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    SMAD4_TCFLEF_TFBS = list(
+      analyte = "CR-CRN intracellular signaling species SMAD4_TCFLEF_TFBS",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DAG_PKC_Raf = list(
+      analyte = "CR-CRN intracellular signaling species DAG_PKC_Raf",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AXNP_GSK_BetaCatenin = list(
+      analyte = "CR-CRN intracellular signaling species AXNP_GSK_BetaCatenin",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    G_S_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species G_S_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    MDM2 = list(
+      analyte = "CR-CRN intracellular signaling species MDM2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    AKTP_MDM2 = list(
+      analyte = "CR-CRN intracellular signaling species AKTP_MDM2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    MDM2P = list(
+      analyte = "CR-CRN intracellular signaling species MDM2P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     TP53 = list(analyte = "TP53 tumor suppressor protein", units = "nM", specimen = "tumor", verified = TRUE),
-    MDM2P_TP53 = list(analyte = "CR-CRN intracellular signaling species MDM2P_TP53", units = "nM", specimen = "tumor", verified = TRUE),
-    TP53U = list(analyte = "CR-CRN intracellular signaling species TP53U", units = "nM", specimen = "tumor", verified = TRUE),
-    Pho13 = list(analyte = "CR-CRN intracellular signaling species Pho13", units = "nM", specimen = "tumor", verified = TRUE),
-    TFBSIV = list(analyte = "CR-CRN intracellular signaling species TFBSIV", units = "nM", specimen = "tumor", verified = TRUE),
-    TP53_TFBSIV = list(analyte = "CR-CRN intracellular signaling species TP53_TFBSIV", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_ShP_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    RP_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species RP_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_ShP_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERBP_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    ERB3P_ShP_G_GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    GABP_ERKPP = list(analyte = "CR-CRN intracellular signaling species GABP_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    GABPP = list(analyte = "CR-CRN intracellular signaling species GABPP", units = "nM", specimen = "tumor", verified = TRUE),
-    GABPP_PhoA = list(analyte = "CR-CRN intracellular signaling species GABPP_PhoA", units = "nM", specimen = "tumor", verified = TRUE),
-    MDM2P_Pho13 = list(analyte = "CR-CRN intracellular signaling species MDM2P_Pho13", units = "nM", specimen = "tumor", verified = TRUE),
-    ARF = list(analyte = "CR-CRN intracellular signaling species ARF", units = "nM", specimen = "tumor", verified = TRUE),
-    ARF_MDM2 = list(analyte = "CR-CRN intracellular signaling species ARF_MDM2", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLIND1 = list(analyte = "CR-CRN intracellular signaling species CYCLIND1", units = "nM", specimen = "tumor", verified = TRUE),
-    CDK4 = list(analyte = "CR-CRN intracellular signaling species CDK4", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLIND1_CDK4 = list(analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLINE = list(analyte = "CR-CRN intracellular signaling species CYCLINE", units = "nM", specimen = "tumor", verified = TRUE),
-    CDK2 = list(analyte = "CR-CRN intracellular signaling species CDK2", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLINE_CDK2 = list(analyte = "CR-CRN intracellular signaling species CYCLINE_CDK2", units = "nM", specimen = "tumor", verified = TRUE),
+    MDM2P_TP53 = list(
+      analyte = "CR-CRN intracellular signaling species MDM2P_TP53",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TP53U = list(
+      analyte = "CR-CRN intracellular signaling species TP53U",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pho13 = list(
+      analyte = "CR-CRN intracellular signaling species Pho13",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TFBSIV = list(
+      analyte = "CR-CRN intracellular signaling species TFBSIV",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TP53_TFBSIV = list(
+      analyte = "CR-CRN intracellular signaling species TP53_TFBSIV",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_ShP_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species RP_ShP_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RP_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species RP_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_ShP_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_ShP_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERBP_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERBP_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ERB3P_ShP_G_GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species ERB3P_ShP_G_GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABP_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species GABP_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABPP = list(
+      analyte = "CR-CRN intracellular signaling species GABPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    GABPP_PhoA = list(
+      analyte = "CR-CRN intracellular signaling species GABPP_PhoA",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    MDM2P_Pho13 = list(
+      analyte = "CR-CRN intracellular signaling species MDM2P_Pho13",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ARF = list(
+      analyte = "CR-CRN intracellular signaling species ARF",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ARF_MDM2 = list(
+      analyte = "CR-CRN intracellular signaling species ARF_MDM2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLIND1 = list(
+      analyte = "CR-CRN intracellular signaling species CYCLIND1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDK4 = list(
+      analyte = "CR-CRN intracellular signaling species CDK4",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLIND1_CDK4 = list(
+      analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLINE = list(
+      analyte = "CR-CRN intracellular signaling species CYCLINE",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDK2 = list(
+      analyte = "CR-CRN intracellular signaling species CDK2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLINE_CDK2 = list(
+      analyte = "CR-CRN intracellular signaling species CYCLINE_CDK2",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     RB = list(analyte = "CR-CRN intracellular signaling species RB", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLIND1_CDK4_RB = list(analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4_RB", units = "nM", specimen = "tumor", verified = TRUE),
-    RBP = list(analyte = "CR-CRN intracellular signaling species RBP", units = "nM", specimen = "tumor", verified = TRUE),
-    E2F = list(analyte = "CR-CRN intracellular signaling species E2F", units = "nM", specimen = "tumor", verified = TRUE),
-    DP1 = list(analyte = "CR-CRN intracellular signaling species DP1", units = "nM", specimen = "tumor", verified = TRUE),
-    E2F_DP1 = list(analyte = "CR-CRN intracellular signaling species E2F_DP1", units = "nM", specimen = "tumor", verified = TRUE),
-    E2F_DP1_RB = list(analyte = "CR-CRN intracellular signaling species E2F_DP1_RB", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLINE_CDK2_RBP = list(analyte = "CR-CRN intracellular signaling species CYCLINE_CDK2_RBP", units = "nM", specimen = "tumor", verified = TRUE),
-    RBPP = list(analyte = "CR-CRN intracellular signaling species RBPP", units = "nM", specimen = "tumor", verified = TRUE),
-    Pho14 = list(analyte = "CR-CRN intracellular signaling species Pho14", units = "nM", specimen = "tumor", verified = TRUE),
-    RBPP_Pho14 = list(analyte = "CR-CRN intracellular signaling species RBPP_Pho14", units = "nM", specimen = "tumor", verified = TRUE),
-    RBP_Pho14 = list(analyte = "CR-CRN intracellular signaling species RBP_Pho14", units = "nM", specimen = "tumor", verified = TRUE),
-    TFBSV = list(analyte = "CR-CRN intracellular signaling species TFBSV", units = "nM", specimen = "tumor", verified = TRUE),
-    E2F_DP1_RB_TFBSV = list(analyte = "CR-CRN intracellular signaling species E2F_DP1_RB_TFBSV", units = "nM", specimen = "tumor", verified = TRUE),
-    E2F_DP1_TFBSV = list(analyte = "CR-CRN intracellular signaling species E2F_DP1_TFBSV", units = "nM", specimen = "tumor", verified = TRUE),
-    P16 = list(analyte = "CR-CRN intracellular signaling species P16", units = "nM", specimen = "tumor", verified = TRUE),
-    CYCLIND1_CDK4_P16 = list(analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4_P16", units = "nM", specimen = "tumor", verified = TRUE),
-    Pho16 = list(analyte = "CR-CRN intracellular signaling species Pho16", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25C = list(analyte = "cell division cycle 25C phosphatase (CDC25C)", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25C_ERKPP = list(analyte = "CR-CRN intracellular signaling species CDC25C_ERKPP", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP = list(analyte = "CR-CRN intracellular signaling species CDC25CP", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_Pho16 = list(analyte = "CR-CRN intracellular signaling species CDC25CP_Pho16", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_ERB3P = list(analyte = "CR-CRN intracellular signaling species CDC25CP_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_ERB3P_ERB3P = list(analyte = "CR-CRN intracellular signaling species CDC25CP_ERB3P_ERB3P", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_ERBP = list(analyte = "CR-CRN intracellular signaling species CDC25CP_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_ERBP_ERBP = list(analyte = "CR-CRN intracellular signaling species CDC25CP_ERBP_ERBP", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_RP = list(analyte = "CR-CRN intracellular signaling species CDC25CP_RP", units = "nM", specimen = "tumor", verified = TRUE),
-    CDC25CP_RP_RP = list(analyte = "CR-CRN intracellular signaling species CDC25CP_RP_RP", units = "nM", specimen = "tumor", verified = TRUE),
+    CYCLIND1_CDK4_RB = list(
+      analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4_RB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RBP = list(
+      analyte = "CR-CRN intracellular signaling species RBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    E2F = list(
+      analyte = "CR-CRN intracellular signaling species E2F",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    DP1 = list(
+      analyte = "CR-CRN intracellular signaling species DP1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    E2F_DP1 = list(
+      analyte = "CR-CRN intracellular signaling species E2F_DP1",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    E2F_DP1_RB = list(
+      analyte = "CR-CRN intracellular signaling species E2F_DP1_RB",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLINE_CDK2_RBP = list(
+      analyte = "CR-CRN intracellular signaling species CYCLINE_CDK2_RBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RBPP = list(
+      analyte = "CR-CRN intracellular signaling species RBPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pho14 = list(
+      analyte = "CR-CRN intracellular signaling species Pho14",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RBPP_Pho14 = list(
+      analyte = "CR-CRN intracellular signaling species RBPP_Pho14",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    RBP_Pho14 = list(
+      analyte = "CR-CRN intracellular signaling species RBP_Pho14",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TFBSV = list(
+      analyte = "CR-CRN intracellular signaling species TFBSV",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    E2F_DP1_RB_TFBSV = list(
+      analyte = "CR-CRN intracellular signaling species E2F_DP1_RB_TFBSV",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    E2F_DP1_TFBSV = list(
+      analyte = "CR-CRN intracellular signaling species E2F_DP1_TFBSV",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    P16 = list(
+      analyte = "CR-CRN intracellular signaling species P16",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CYCLIND1_CDK4_P16 = list(
+      analyte = "CR-CRN intracellular signaling species CYCLIND1_CDK4_P16",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    Pho16 = list(
+      analyte = "CR-CRN intracellular signaling species Pho16",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25C = list(
+      analyte = "cell division cycle 25C phosphatase (CDC25C)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25C_ERKPP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25C_ERKPP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_Pho16 = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_Pho16",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_ERB3P_ERB3P = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_ERB3P_ERB3P",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_ERBP_ERBP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_ERBP_ERBP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_RP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    CDC25CP_RP_RP = list(
+      analyte = "CR-CRN intracellular signaling species CDC25CP_RP_RP",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     PIP3_PTEN = list(analyte = "PIP3-PTEN complex", units = "nM", specimen = "tumor", verified = TRUE),
     DBF = list(analyte = "free dabrafenib", units = "nM", specimen = "tumor", verified = TRUE),
     DBF_Raf = list(analyte = "dabrafenib-B-Raf inactive complex", units = "nM", specimen = "tumor", verified = TRUE),
     TMT = list(analyte = "free trametinib", units = "nM", specimen = "tumor", verified = TRUE),
-    TMT_MEKPP = list(analyte = "trametinib-p-p-MEK allosteric complex", units = "nM", specimen = "tumor", verified = TRUE),
-    TMT_ERK_MEKPP = list(analyte = "inert ternary trametinib-ERK-p-p-MEK complex", units = "nM", specimen = "tumor", verified = TRUE)
+    TMT_MEKPP = list(
+      analyte = "trametinib-p-p-MEK allosteric complex",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    TMT_ERK_MEKPP = list(
+      analyte = "inert ternary trametinib-ERK-p-p-MEK complex",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    )
   )
   population <- list(
     species = "human (in silico colorectal cancer cell, G1-S transition phase)",

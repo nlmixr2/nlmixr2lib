@@ -35,9 +35,13 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
   dosing <- "a_chamber"
 
   paper_specific_parameters <- c(
-
-    "cl2", "f_met_kidney", "f_met_liver", "k_loss", "n_rats", "qv_qc_ratio", "vmax1"
-
+    "cl2",
+    "f_met_kidney",
+    "f_met_liver",
+    "k_loss",
+    "n_rats",
+    "qv_qc_ratio",
+    "vmax1"
   )
   units <- list(
     time = "h",

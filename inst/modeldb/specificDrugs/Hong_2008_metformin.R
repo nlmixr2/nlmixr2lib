@@ -11,9 +11,9 @@ Hong_2008_metformin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot   = list(analyte = "metformin", units = "mg",    specimen = "administration site", verified = TRUE),
-    central = list(analyte = "metformin", units = "mg",    specimen = "plasma",              verified = TRUE),
-    fpg     = list(analyte = "glucose",   units = "mg/dL", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "metformin", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "metformin", units = "mg", specimen = "plasma", verified = TRUE),
+    fpg = list(analyte = "glucose", units = "mg/dL", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
@@ -47,27 +47,27 @@ Hong_2008_metformin <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 12L,
-    n_studies      = 1L,
-    age_range      = "45-63 years",
-    age_median     = "57 years",
-    age_mean_sd    = "56 (5) years",
-    weight_range   = "70-127 kg",
-    weight_median  = "83 kg",
+    species = "human",
+    n_subjects = 12L,
+    n_studies = 1L,
+    age_range = "45-63 years",
+    age_median = "57 years",
+    age_mean_sd = "56 (5) years",
+    weight_range = "70-127 kg",
+    weight_median = "83 kg",
     weight_mean_sd = "89 (16) kg",
-    height_range   = "1.5-1.8 m",
-    bmi_range      = "26.8-39.2 kg/m^2",
+    height_range = "1.5-1.8 m",
+    bmi_range = "26.8-39.2 kg/m^2",
     sex_female_pct = 75.0,
     race_ethnicity = c(Hispanic = 83.3, Caucasian = 16.7),
-    disease_state  = "Type 2 diabetes mellitus (naive to antihyperglycemic medication or washed out 7-14 days; insulin-requiring T2DM excluded)",
-    dose_range     = "500 mg oral BID (7 AM and 10 PM) on days 1-5, escalated to 850 mg oral BID on days 6-10",
+    disease_state = "Type 2 diabetes mellitus (naive to antihyperglycemic medication or washed out 7-14 days; insulin-requiring T2DM excluded)",
+    dose_range = "500 mg oral BID (7 AM and 10 PM) on days 1-5, escalated to 850 mg oral BID on days 6-10",
     renal_function = "CLCR mean 83 (SD 23), median 78, range 52-135 mL/min (Cockcroft-Gault with lean body weight)",
-    baseline_fpg   = "Mean 244 (SD 34), median 250, range 197-290 mg/dL",
+    baseline_fpg = "Mean 244 (SD 34), median 250, range 197-290 mg/dL",
     baseline_hba1c = "Mean 9.5 (SD 1.6), median 9.2, range 7.4-12.9%",
-    baseline_fla   = "Mean 1.4 (SD 0.5), median 1.4, range 0.8-2.1 mM",
-    regions        = "USA (single center: Diabetes & Glandular Disease Clinic, San Antonio, Texas)",
-    notes          = "Per Table I of Hong et al. (2008): 12 T2DM patients (3 male, 9 female; 2 Caucasian, 10 Hispanic) contributing 480 total observations (216 metformin plasma concentrations: morning troughs on days 7-9 plus 15-point rich sampling 0-15 h on day 10; 132 daily predose FPG concentrations on days 0-10; 132 daily predose FLA concentrations on days 0-10). Baseline liver enzymes: ALT mean 18 (SD 4, range 14-27) U/L, AST mean 17 (SD 4, range 13-26) U/L, TBIL mean 0.5 (SD 0.2, range 0.3-0.9) mg/dL."
+    baseline_fla = "Mean 1.4 (SD 0.5), median 1.4, range 0.8-2.1 mM",
+    regions = "USA (single center: Diabetes & Glandular Disease Clinic, San Antonio, Texas)",
+    notes = "Per Table I of Hong et al. (2008): 12 T2DM patients (3 male, 9 female; 2 Caucasian, 10 Hispanic) contributing 480 total observations (216 metformin plasma concentrations: morning troughs on days 7-9 plus 15-point rich sampling 0-15 h on day 10; 132 daily predose FPG concentrations on days 0-10; 132 daily predose FLA concentrations on days 0-10). Baseline liver enzymes: ALT mean 18 (SD 4, range 14-27) U/L, AST mean 17 (SD 4, range 13-26) U/L, TBIL mean 0.5 (SD 0.2, range 0.3-0.9) mg/dL."
   )
 
   ini({

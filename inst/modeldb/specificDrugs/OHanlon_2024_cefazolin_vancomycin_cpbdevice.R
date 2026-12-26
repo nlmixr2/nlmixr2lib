@@ -32,122 +32,122 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
 
   covariateData <- list(
     CIRCUIT_SIZE_NEONATE = list(
-      description        = "Neonatal CPB circuit size indicator (Terumo RX05, 0.5 m^2)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Neonatal CPB circuit size indicator (Terumo RX05, 0.5 m^2)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-neonate; adult circuit when all three CIRCUIT_SIZE_* indicators are 0)",
-      notes              = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_INFANT and CIRCUIT_SIZE_CHILD. Selects neonate Bmax for cefazolin and vancomycin.",
-      source_name        = "SIZE == 1"
+      notes = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_INFANT and CIRCUIT_SIZE_CHILD. Selects neonate Bmax for cefazolin and vancomycin.",
+      source_name = "SIZE == 1"
     ),
     CIRCUIT_SIZE_INFANT = list(
-      description        = "Infant (paediatric) CPB circuit size indicator (Medos 2800 hilite, 0.8 m^2)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Infant (paediatric) CPB circuit size indicator (Medos 2800 hilite, 0.8 m^2)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-infant; adult circuit when all three CIRCUIT_SIZE_* indicators are 0)",
-      notes              = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_NEONATE and CIRCUIT_SIZE_CHILD. Selects infant Bmax for cefazolin; vancomycin was not tested in an infant circuit (Data S1 falls through to adult Bmax).",
-      source_name        = "SIZE == 2"
+      notes = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_NEONATE and CIRCUIT_SIZE_CHILD. Selects infant Bmax for cefazolin; vancomycin was not tested in an infant circuit (Data S1 falls through to adult Bmax).",
+      source_name = "SIZE == 2"
     ),
     CIRCUIT_SIZE_CHILD = list(
-      description        = "Child CPB circuit size indicator (Terumo RX15, 1.5 m^2)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Child CPB circuit size indicator (Terumo RX15, 1.5 m^2)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-child; adult circuit when all three CIRCUIT_SIZE_* indicators are 0)",
-      notes              = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_NEONATE and CIRCUIT_SIZE_INFANT. Selects child Bmax for cefazolin and vancomycin.",
-      source_name        = "SIZE == 3"
+      notes = "Time-fixed per run. Mutually exclusive with CIRCUIT_SIZE_NEONATE and CIRCUIT_SIZE_INFANT. Selects child Bmax for cefazolin and vancomycin.",
+      source_name = "SIZE == 3"
     ),
     CIRCUIT_COATING_PMEA = list(
-      description        = "Poly-2-methoxyethyl acrylate (Xcoating) CPB circuit coating indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Poly-2-methoxyethyl acrylate (Xcoating) CPB circuit coating indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-PMEA coating: Rheoparin heparin or PH.I.S.I.O phosphorylcholine)",
-      notes              = "Time-fixed per run. 1 = Xcoating PMEA (neonate and child circuits in Table 1); 0 = Rheoparin (infant) or PH.I.S.I.O (adult), pooled by the authors for cefazolin Kd and T2off.",
-      source_name        = "COAT == 1"
+      notes = "Time-fixed per run. 1 = Xcoating PMEA (neonate and child circuits in Table 1); 0 = Rheoparin (infant) or PH.I.S.I.O (adult), pooled by the authors for cefazolin Kd and T2off.",
+      source_name = "COAT == 1"
     ),
     CIRCUIT_PRIME_CRYSTALLOID_VOL = list(
-      description        = "Crystalloid priming solution volume (Plasmalyte plus other cell-free crystalloid additives)",
-      units              = "L",
-      type               = "continuous",
+      description = "Crystalloid priming solution volume (Plasmalyte plus other cell-free crystalloid additives)",
+      units = "L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed per run. Sum of Data S1 PLYT and OTHV, which enter every volume expression identically. Typical Table 2 range: 0-1.0 L.",
-      source_name        = "PLYT + OTHV"
+      notes = "Time-fixed per run. Sum of Data S1 PLYT and OTHV, which enter every volume expression identically. Typical Table 2 range: 0-1.0 L.",
+      source_name = "PLYT + OTHV"
     ),
     CIRCUIT_PRIME_WHOLEBLOOD_VOL = list(
-      description        = "Whole-blood priming volume added to the CPB circuit",
-      units              = "L",
-      type               = "continuous",
+      description = "Whole-blood priming volume added to the CPB circuit",
+      units = "L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed per run. 0 L when no whole blood is added; contributes non-cellular plasma, red-cell volume (via HCT), and 40 g/L albumin stock (Table 2 runs NWBC, IWBC, CWBV).",
-      source_name        = "WHBL"
+      notes = "Time-fixed per run. 0 L when no whole blood is added; contributes non-cellular plasma, red-cell volume (via HCT), and 40 g/L albumin stock (Table 2 runs NWBC, IWBC, CWBV).",
+      source_name = "WHBL"
     ),
     CIRCUIT_PRIME_RBC_VOL = list(
-      description        = "Washed or packed red blood cell priming volume added to the CPB circuit",
-      units              = "L",
-      type               = "continuous",
+      description = "Washed or packed red blood cell priming volume added to the CPB circuit",
+      units = "L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed per run. 0 L when no packed/washed RBCs are added; contributes cellular and non-cellular fluid (via HCT) without supplying albumin (Table 2 runs CPRC, NPRV, APRV).",
-      source_name        = "WRBC"
+      notes = "Time-fixed per run. 0 L when no packed/washed RBCs are added; contributes cellular and non-cellular fluid (via HCT) without supplying albumin (Table 2 runs CPRC, NPRV, APRV).",
+      source_name = "WRBC"
     ),
     CIRCUIT_PRIME_ALBUMIN_VOL = list(
-      description        = "Exogenous 4% albumin priming solution (40 g/L Albumex) volume added to the CPB circuit",
-      units              = "L",
-      type               = "continuous",
+      description = "Exogenous 4% albumin priming solution (40 g/L Albumex) volume added to the CPB circuit",
+      units = "L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed per run. 0 L when no albumin solution is added; 1.0 L in Table 2 run CAC. Stock albumin concentration is hard-coded at 40 g/L per Table 2 footnote and Data S1.",
-      source_name        = "ALB"
+      notes = "Time-fixed per run. 0 L when no albumin solution is added; 1.0 L in Table 2 run CAC. Stock albumin concentration is hard-coded at 40 g/L per Table 2 footnote and Data S1.",
+      source_name = "ALB"
     ),
     CIRCUIT_CARDIOPLEGIA_VOL = list(
-      description        = "Cumulative Buckberg cardioplegia solution volume added to the CPB circuit",
-      units              = "L",
-      type               = "continuous",
+      description = "Cumulative Buckberg cardioplegia solution volume added to the CPB circuit",
+      units = "L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-varying within a run (0 L initially, stepping to 0.1-0.2 L at ~20 min in Table 2 runs with cardioplegia). Build event tables for covsInterpolation = 'locf'.",
-      source_name        = "CDPLG"
+      notes = "Time-varying within a run (0 L initially, stepping to 0.1-0.2 L at ~20 min in Table 2 runs with cardioplegia). Build event tables for covsInterpolation = 'locf'.",
+      source_name = "CDPLG"
     ),
     CIRCUIT_SAMPLING_ACTIVE = list(
-      description        = "Active experimental sampling window gate (1 during each 20 s sample withdrawal, 0 otherwise)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Active experimental sampling window gate (1 during each 20 s sample withdrawal, 0 otherwise)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (between samples; no sampling withdrawal in progress)",
-      notes              = "Time-varying binary gate replacing Data S1 ISSAMPLE_C/ISSAMPLE_V. Set to 0 throughout for closed-circuit adsorption predictions without sampling loss (Table 4). Under LOCF, set to 1 at t_sample - 20/3600 h and back to 0 at t_sample.",
-      source_name        = "ISSAMPLE_C / ISSAMPLE_V"
+      notes = "Time-varying binary gate replacing Data S1 ISSAMPLE_C/ISSAMPLE_V. Set to 0 throughout for closed-circuit adsorption predictions without sampling loss (Table 4). Under LOCF, set to 1 at t_sample - 20/3600 h and back to 0 at t_sample.",
+      source_name = "ISSAMPLE_C / ISSAMPLE_V"
     ),
     HCT = list(
-      description        = "Hematocrit of the priming blood product (whole blood or washed RBCs) before mixing with crystalloid",
-      units              = "%",
-      type               = "continuous",
+      description = "Hematocrit of the priming blood product (whole blood or washed RBCs) before mixing with crystalloid",
+      units = "%",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed per run. Canonical units are percent; Data S1 carries HCT as a volume fraction, so model() divides HCT by 100. Set to 0 when priming solution contains no blood products.",
-      source_name        = "HCT"
+      notes = "Time-fixed per run. Canonical units are percent; Data S1 carries HCT as a volume fraction, so model() divides HCT by 100. Set to 0 when priming solution contains no blood products.",
+      source_name = "HCT"
     )
   )
 
   compartmentData <- list(
-    central             = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
-    bound_device        = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
-    bound_albumin       = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
-    rbc_partitioned     = list(analyte = "cefazolin", units = "mg", specimen = "blood cell", verified = TRUE),
-    sampled_unbound     = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
-    sampled_albumin     = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
-    sampled_rbc         = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
-    depot_van           = list(analyte = "vancomycin", units = "mg", specimen = "administration site", verified = TRUE),
-    central_van         = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
-    bound_device_van    = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
+    central = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
+    bound_device = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
+    bound_albumin = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
+    rbc_partitioned = list(analyte = "cefazolin", units = "mg", specimen = "blood cell", verified = TRUE),
+    sampled_unbound = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
+    sampled_albumin = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
+    sampled_rbc = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
+    depot_van = list(analyte = "vancomycin", units = "mg", specimen = "administration site", verified = TRUE),
+    central_van = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
+    bound_device_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
     rbc_partitioned_van = list(analyte = "vancomycin", units = "mg", specimen = "blood cell", verified = TRUE),
     sampled_unbound_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
-    sampled_rbc_van     = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
-    vol_removed         = list(analyte = "non-cellular fluid", units = "L", specimen = "not applicable", verified = TRUE)
+    sampled_rbc_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
+    vol_removed = list(analyte = "non-cellular fluid", units = "L", specimen = "not applicable", verified = TRUE)
   )
 
   population <- list(
-    species       = "ex vivo (cardiopulmonary bypass device)",
-    n_subjects    = 12L,
-    n_studies     = 1L,
+    species = "ex vivo (cardiopulmonary bypass device)",
+    n_subjects = 12L,
+    n_studies = 1L,
     disease_state = "Closed ex vivo cardiopulmonary bypass (CPB) circuits emulating neonatal, infant, child, and adult cardiac surgery without a patient (Sorin S5 CPB machine with Sorin T3 heat exchanger)",
-    dose_range    = "Cefazolin: 300-2500 mg across 9 runs (single bolus or 250 + 1000 + 1250 mg in CAC); Vancomycin: 50-100 mg across 4 runs (APCV dosed with both drugs; APRV 50 mg rapid + 50 mg depot)",
-    regions       = "New Zealand (Starship Children's Hospital, Auckland)",
-    n_samples     = "225 unbound cefazolin samples and 100 unbound vancomycin samples (25 serial samples per run over 1 h; ~2 mL per sample; all above LLOQ)",
-    device_sizes  = "Neonate (Terumo RX05, 0.5 m^2, Xcoating PMEA), Infant/paediatric (Medos 2800 hilite, 0.8 m^2, Rheoparin), Child (Terumo RX15, 1.5 m^2, Xcoating PMEA), Adult (LivaNova Inspire 6, 1.4 m^2, PH.I.S.I.O)",
-    notes         = "Experimental conditions and priming compositions in O'Hanlon 2024 Tables 1-2; flow rates (60-204 L/h) derived from reference cardiac index values in Supplementary Table S1. Temperature (30-37 deg C) and priming albumin were screened and not retained on device binding parameters."
+    dose_range = "Cefazolin: 300-2500 mg across 9 runs (single bolus or 250 + 1000 + 1250 mg in CAC); Vancomycin: 50-100 mg across 4 runs (APCV dosed with both drugs; APRV 50 mg rapid + 50 mg depot)",
+    regions = "New Zealand (Starship Children's Hospital, Auckland)",
+    n_samples = "225 unbound cefazolin samples and 100 unbound vancomycin samples (25 serial samples per run over 1 h; ~2 mL per sample; all above LLOQ)",
+    device_sizes = "Neonate (Terumo RX05, 0.5 m^2, Xcoating PMEA), Infant/paediatric (Medos 2800 hilite, 0.8 m^2, Rheoparin), Child (Terumo RX15, 1.5 m^2, Xcoating PMEA), Adult (LivaNova Inspire 6, 1.4 m^2, PH.I.S.I.O)",
+    notes = "Experimental conditions and priming compositions in O'Hanlon 2024 Tables 1-2; flow rates (60-204 L/h) derived from reference cardiac index values in Supplementary Table S1. Temperature (30-37 deg C) and priming albumin were screened and not retained on device binding parameters."
   )
 
   ini({

@@ -58,7 +58,15 @@ Zhao_2019_chlorpyrifos_chinese_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ke_dap", "ke_tcpy", "pf_cpf", "pf_cpo", "pl_cpf", "pl_cpo", "pr_cpf", "pr_cpo", "vmax4c"
+    "ke_dap",
+    "ke_tcpy",
+    "pf_cpf",
+    "pf_cpo",
+    "pl_cpf",
+    "pl_cpo",
+    "pr_cpf",
+    "pr_cpo",
+    "vmax4c"
   )
   units <- list(
     time = "h",

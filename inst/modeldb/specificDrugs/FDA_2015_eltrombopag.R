@@ -24,70 +24,70 @@ FDA_2015_eltrombopag <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "eltrombopag", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "eltrombopag", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "eltrombopag", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "eltrombopag", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "eltrombopag", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "FDA NDA 022291 SUPPL-15 Table 9 (p. 18): mean 42.1 kg (SD 22.3,",
         "range 11.0-135 kg). Power scaling normalized to 70 kg with estimated",
         "exponents 0.691 on CL/F and Q/F and 0.791 on Vc/F and Vp/F",
         "(Table 10, p. 20)."
       ),
-      source_name        = "BWT"
+      source_name = "BWT"
     ),
     SEXF = list(
-      description        = "Female sex indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = paste(
+      notes = paste(
         "FDA NDA 022291 SUPPL-15 Table 9 (p. 18): 86 female (51%), 82 male",
         "(49%). Multiplicative factor on CL/F: 0.796^SEXF (~20% lower CL/F in",
         "females; Table 10, p. 20)."
       ),
-      source_name        = "FEM"
+      source_name = "FEM"
     ),
     RACE_ASIAN_EAST_SE = list(
-      description        = "East/Southeast Asian ancestry indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "East/Southeast Asian ancestry indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-East/Southeast Asian; Other)",
-      notes              = paste(
+      notes = paste(
         "FDA NDA 022291 SUPPL-15 Table 9 (p. 18): 33 East/Southeast Asian",
         "(20%), 135 Other (80%). Multiplicative factor on CL/F:",
         "0.696^RACE_ASIAN_EAST_SE (~30% lower CL/F in East/Southeast Asian",
         "subjects; Table 10, p. 20)."
       ),
-      source_name        = "RACE"
+      source_name = "RACE"
     ),
     FORM_POWDER = list(
-      description        = "Powder for oral suspension (PfOS) formulation indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Powder for oral suspension (PfOS) formulation indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (tablet)",
-      notes              = paste(
+      notes = paste(
         "FDA NDA 022291 SUPPL-15 Table 10 (p. 20) and Reviewer's comments",
         "(p. 24): PfOS relative bioavailability multiplier is 0.707 (29% lower",
         "relative bioavailability than tablets). In PETIT and PETIT2, PfOS was",
         "administered only to subjects aged 1-5 years and tablets only to",
         "subjects aged 6-17 years, so formulation is confounded with age."
       ),
-      source_name        = "PfOS"
+      source_name = "PfOS"
     ),
     OCC = list(
-      description        = "Occasion index for inter-occasion variability on CL/F (1-3)",
-      units              = "(count)",
-      type               = "categorical",
+      description = "Occasion index for inter-occasion variability on CL/F (1-3)",
+      units = "(count)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "FDA NDA 022291 SUPPL-15 Table 10 (p. 20) reports omega^2_IOV-CL/F =",
         "0.0584 (24.2% CV, 14.1% RSE) with notation Omega4,5,6 indicating 3",
         "occasions sharing one variance. Occasion boundaries are not defined",
@@ -95,32 +95,32 @@ FDA_2015_eltrombopag <- function() {
         "OCC = 1 throughout for single-occasion simulation; values outside",
         "1-3 switch IOV off)."
       ),
-      source_name        = "OCC"
+      source_name = "OCC"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 168L,
-    n_studies      = 2L,
+    species = "human",
+    n_subjects = 168L,
+    n_studies = 2L,
     n_observations = 2607L,
-    age_range      = "1.0-17.0 years (mean 9.5, SD 4.3); cohorts: 12-17 y n = 62 (37%), 6-11 y n = 68 (40%), 1-5 y n = 38 (23%)",
-    weight_range   = "11.0-135 kg (mean 42.1, SD 22.3)",
+    age_range = "1.0-17.0 years (mean 9.5, SD 4.3); cohorts: 12-17 y n = 62 (37%), 6-11 y n = 68 (40%), 1-5 y n = 38 (23%)",
+    weight_range = "11.0-135 kg (mean 42.1, SD 22.3)",
     sex_female_pct = 51,
     race_ethnicity = c(EastSoutheastAsian = 20, Other = 80),
-    disease_state  = paste(
+    disease_state = paste(
       "Previously treated pediatric patients (ages 1-17 years) with chronic",
       "immune (idiopathic) thrombocytopenia (ITP); baseline platelet count",
       "mean 14 Gi/L (SD 8, range 1-38 Gi/L); 10/168 (6%) splenectomized;",
       "164/168 (98%) with prior ITP medication."
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Oral once-daily eltrombopag (tablets 12.5-75 mg for ages 6-17 years;",
       "PfOS oral suspension for ages 1-5 years) titrated to target platelets",
       ">= 50 and < 200 Gi/L (cap 75 mg/day); final dose mean 56.8 mg (SD",
       "20.8, range 7.0-75.0 mg) at median 29 weeks (range 10-69 weeks)."
     ),
-    notes          = paste(
+    notes = paste(
       "Pooled PETIT (TRA108062, Phase 2) and PETIT2 (TRA115450, Phase 3)",
       "pediatric chronic ITP trials (Table 9, p. 18). Serial PK at Week 6 in",
       "PETIT (52/168 subjects, 31%) plus sparse visit PK across both trials",

@@ -12,58 +12,58 @@ Rolan_2025_emestedastat <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot   = list(analyte = "emestedastat", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "emestedastat", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "emestedastat", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Linear power scaling on V/F with exponent 1.00 (Rolan 2025 Table 2). The paper did not state the centering weight; standard 70 kg adult reference weight is assumed.",
-      source_name        = "WT"
+      notes = "Linear power scaling on V/F with exponent 1.00 (Rolan 2025 Table 2). The paper did not state the centering weight; standard 70 kg adult reference weight is assumed.",
+      source_name = "WT"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened as a candidate covariate in the population PK analysis (Rolan 2025 Methods); not retained in the final model.",
-      source_name        = "age"
+      notes = "Screened as a candidate covariate in the population PK analysis (Rolan 2025 Methods); not retained in the final model.",
+      source_name = "age"
     ),
     SEXF = list(
-      description        = "Female sex indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "male",
-      notes              = "Screened as a candidate covariate in the population PK analysis (Rolan 2025 Methods); not retained in the final model.",
-      source_name        = "sex"
+      notes = "Screened as a candidate covariate in the population PK analysis (Rolan 2025 Methods); not retained in the final model.",
+      source_name = "sex"
     ),
     DIS_AD = list(
-      description        = "Alzheimer disease patient indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Alzheimer disease patient indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (healthy volunteers and cognitively normal older volunteers)",
-      notes              = "Screened as healthy versus Alzheimer disease in the population PK analysis (Rolan 2025 Methods); not retained in the final model (PK was consistent across all three study populations).",
-      source_name        = "healthy versus AD"
+      notes = "Screened as healthy versus Alzheimer disease in the population PK analysis (Rolan 2025 Methods); not retained in the final model (PK was consistent across all three study populations).",
+      source_name = "healthy versus AD"
     )
   )
 
   population <- list(
-    species          = "human",
-    n_subjects       = 138L,
-    n_studies        = 3L,
+    species = "human",
+    n_subjects = 138L,
+    n_studies = 3L,
     n_concentrations = 1087L,
-    age_range        = "50-75 years in XanaHES (ACW0003); not reported for the pooled PPK cohort",
-    disease_state    = "Pooled healthy volunteers (n = 18, ACW0001 MAD), cognitively normal older volunteers (n = 30, ACW0003 XanaHES), and patients with mild Alzheimer disease (n = 90, ACW0002 XanADu)",
-    dose_range       = "10 mg QD for 12 weeks (ACW0002 XanADu); 20 mg QD for 12 weeks (ACW0003 XanaHES); 10, 20, or 35 mg BID (20, 40, or 70 mg/day) for 9 days plus 1 dose on Day 10 (ACW0001 MAD)",
-    regions          = "Australia, UK, USA (sites detailed in Supplemental Table S1)",
-    notes            = "Pooled NONMEM 7.3.0 (MC-IMP-EM with M3 BLQ handling) population PK analysis across three clinical trials (ACW0001, ACW0002, ACW0003; Rolan 2025 Methods and Tables 1-2). Baseline body weight, sex, and race summaries were not tabulated in the publication."
+    age_range = "50-75 years in XanaHES (ACW0003); not reported for the pooled PPK cohort",
+    disease_state = "Pooled healthy volunteers (n = 18, ACW0001 MAD), cognitively normal older volunteers (n = 30, ACW0003 XanaHES), and patients with mild Alzheimer disease (n = 90, ACW0002 XanADu)",
+    dose_range = "10 mg QD for 12 weeks (ACW0002 XanADu); 20 mg QD for 12 weeks (ACW0003 XanaHES); 10, 20, or 35 mg BID (20, 40, or 70 mg/day) for 9 days plus 1 dose on Day 10 (ACW0001 MAD)",
+    regions = "Australia, UK, USA (sites detailed in Supplemental Table S1)",
+    notes = "Pooled NONMEM 7.3.0 (MC-IMP-EM with M3 BLQ handling) population PK analysis across three clinical trials (ACW0001, ACW0002, ACW0003; Rolan 2025 Methods and Tables 1-2). Baseline body weight, sex, and race summaries were not tabulated in the publication."
   )
 
   ini({

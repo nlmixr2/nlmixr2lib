@@ -3,7 +3,11 @@ Janson_2020_sulfamidase_rat <- function() {
   reference <- "Janson J, Andersson G, Bergquist L, Eriksson M, Folgering JHA. Impact of chemical modification of sulfamidase on distribution to brain interstitial fluid and to CSF after an intravenous administration in awake, freely-moving rats. Mol Genet Metab Rep. 2020;22:100554. doi:10.1016/j.ymgmr.2019.100554"
   vignette <- "Janson_2020_sulfamidase_brain_distribution"
   paper_specific_parameters <- c(
-    "lk_csf_csfdeep", "lk_csfdeep_csf", "lk_isf_isfdeep", "lk_isfdeep_isf", "lvcsfdeep",
+    "lk_csf_csfdeep",
+    "lk_csfdeep_csf",
+    "lk_isf_isfdeep",
+    "lk_isfdeep_isf",
+    "lvcsfdeep",
     "lvisfdeep"
   )
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")

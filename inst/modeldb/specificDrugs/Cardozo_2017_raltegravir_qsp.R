@@ -40,7 +40,13 @@ Cardozo_2017_raltegravir_qsp <- function() {
   paper_specific_compartments <- c("i1_hat", "m1_hat")
 
   paper_specific_parameters <- c(
-    "eff_insti", "eff_pi", "eff_rti", "f_short", "ldelta1", "lk_int_fast", "lk_int_slow"
+    "eff_insti",
+    "eff_pi",
+    "eff_rti",
+    "f_short",
+    "ldelta1",
+    "lk_int_fast",
+    "lk_int_slow"
   )
   units <- list(
     time = "day",

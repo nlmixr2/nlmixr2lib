@@ -3,10 +3,41 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
   reference <- "Stamatelos SK, Brinkerhoff CJ, Isukapalli SS, Georgopoulos PG. Mathematical model of uptake and metabolism of arsenic(III) in human hepatocytes - Incorporation of cellular antioxidant response and threshold-dependent behavior. BMC Syst Biol. 2011 Jan 25;5:16. doi:10.1186/1752-0509-5-16. PMID: 21266075. PMCID: PMC3302683. Optimized parameter values: Table 1. Model equations: Equations 1-23 (Model Development). Antioxidant-response threshold signal S and threshold = 0.1 uM: Model Development and Results (Figure 6). Time-course validation (0.1 uM, 48 h): Figure 4, top row, with experimental data from Styblo et al. (ref 51). Dose-response validation (0.1-10 uM, 24 h): Figure 5, with experimental data from Drobna et al. (ref 53, donor C, 63 y white female)."
   vignette <- "Stamatelos_2011_arsenic_hepatocyte"
   paper_specific_parameters <- c(
-    "Kd1", "Kd2", "Kd3", "Kid", "Kim", "Kmd", "Kmm", "Kmt1", "Kmt2", "TR0", "TRC", "Vmaxd",
-    "Vmaxm", "Vmaxt1", "Vmaxt2", "fGSHd", "fGSHm", "iAsIIIinit", "kATGint", "kDMAG",
-    "kDMAIIIint", "kDMAext", "kMADGint", "kMMAIIIint", "kMMAext", "kTRinact", "kain",
-    "kgin", "kiAsIIIint", "kinf", "kmin", "koxd", "koxm", "n2", "nTR"
+    "Kd1",
+    "Kd2",
+    "Kd3",
+    "Kid",
+    "Kim",
+    "Kmd",
+    "Kmm",
+    "Kmt1",
+    "Kmt2",
+    "TR0",
+    "TRC",
+    "Vmaxd",
+    "Vmaxm",
+    "Vmaxt1",
+    "Vmaxt2",
+    "fGSHd",
+    "fGSHm",
+    "iAsIIIinit",
+    "kATGint",
+    "kDMAG",
+    "kDMAIIIint",
+    "kDMAext",
+    "kMADGint",
+    "kMMAIIIint",
+    "kMMAext",
+    "kTRinact",
+    "kain",
+    "kgin",
+    "kiAsIIIint",
+    "kinf",
+    "kmin",
+    "koxd",
+    "koxm",
+    "n2",
+    "nTR"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")
 

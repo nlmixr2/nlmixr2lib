@@ -23,7 +23,12 @@ Rong_2010_telaprevir <- function() {
   )
   vignette <- "Rong_2010_telaprevir"
   paper_specific_parameters <- c(
-    "eps_r", "eps_s", "lbetainf", "lrho_t", "r_fit", "s_target"
+    "eps_r",
+    "eps_s",
+    "lbetainf",
+    "lrho_t",
+    "r_fit",
+    "s_target"
   )
   units <- list(
     time = "day",

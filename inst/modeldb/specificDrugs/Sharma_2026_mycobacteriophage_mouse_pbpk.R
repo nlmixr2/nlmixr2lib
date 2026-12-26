@@ -54,7 +54,6 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
   dosing <- c("plasma", "is_lung")
 
   paper_specific_parameters <- c(
-
     "clex",
 
     "clex_lung",
@@ -148,7 +147,6 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     "vspli",
 
     "vsplv"
-
   )
   units <- list(
     time = "h",

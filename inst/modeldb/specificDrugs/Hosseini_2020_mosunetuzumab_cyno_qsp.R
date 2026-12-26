@@ -124,32 +124,117 @@ Hosseini_2020_mosunetuzumab_cyno_qsp <- function() {
   units <- list(time = "day", dosing = "ug/kg", concentration = "ug/mL")
 
   compartmentData <- list(
-    central          = list(analyte = "mosunetuzumab (TDBc_ugperkg)", units = "ug/kg", specimen = "plasma", verified = TRUE),
-    peripheral1      = list(analyte = "mosunetuzumab (TDBp_ugperkg)", units = "ug/kg", specimen = "tissue", verified = TRUE),
-    central_blin     = list(analyte = "blinatumomab (Blinc_ug)", units = "ug/m^2", specimen = "plasma", verified = TRUE),
-    injection_effect = list(analyte = "injection-stress margination signal", units = "unitless", specimen = "not applicable", verified = TRUE),
-    drug_effect      = list(analyte = "drug-induced margination signal", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rest_t_pb        = list(analyte = "resting CD8+ T cells in peripheral blood", units = "cell", specimen = "whole blood", verified = TRUE),
-    act_t_pb         = list(analyte = "activated CD69+CD8+ T cells in peripheral blood", units = "cell", specimen = "whole blood", verified = TRUE),
-    postact_t_pb     = list(analyte = "post-activated CD8+ T cells in peripheral blood", units = "cell", specimen = "whole blood", verified = TRUE),
-    b_pb             = list(analyte = "CD19+CD20+ B cells in peripheral blood", units = "cell", specimen = "whole blood", verified = TRUE),
-    il6_pb           = list(analyte = "interleukin-6 in peripheral blood", units = "pg/mL", specimen = "serum", verified = TRUE),
-    rest_t_spleen    = list(analyte = "resting CD8+ T cells in spleen", units = "cell", specimen = "tissue", verified = TRUE),
-    act_t_spleen     = list(analyte = "activated CD69+CD8+ T cells in spleen", units = "cell", specimen = "tissue", verified = TRUE),
-    postact_t_spleen = list(analyte = "post-activated CD8+ T cells in spleen", units = "cell", specimen = "tissue", verified = TRUE),
-    b_spleen         = list(analyte = "CD19+CD20+ B cells in spleen", units = "cell", specimen = "tissue", verified = TRUE),
-    il6_spleen       = list(analyte = "interleukin-6 in spleen", units = "pg/mL", specimen = "tissue", verified = TRUE),
-    rest_t_ln        = list(analyte = "resting CD8+ T cells in lymph nodes", units = "cell", specimen = "lymph", verified = TRUE),
-    act_t_ln         = list(analyte = "activated CD69+CD8+ T cells in lymph nodes", units = "cell", specimen = "lymph", verified = TRUE),
-    postact_t_ln     = list(analyte = "post-activated CD8+ T cells in lymph nodes", units = "cell", specimen = "lymph", verified = TRUE),
-    b_ln             = list(analyte = "CD19+CD20+ B cells in lymph nodes", units = "cell", specimen = "lymph", verified = TRUE),
-    il6_ln           = list(analyte = "interleukin-6 in lymph nodes", units = "pg/mL", specimen = "lymph", verified = TRUE),
-    rest_t_bm        = list(analyte = "resting CD8+ T cells in bone marrow", units = "cell", specimen = "tissue", verified = TRUE),
-    act_t_bm         = list(analyte = "activated CD69+CD8+ T cells in bone marrow", units = "cell", specimen = "tissue", verified = TRUE),
-    postact_t_bm     = list(analyte = "post-activated CD8+ T cells in bone marrow", units = "cell", specimen = "tissue", verified = TRUE),
-    b1920_bm         = list(analyte = "CD19+CD20+ B cells in bone marrow", units = "cell", specimen = "tissue", verified = TRUE),
-    b19no20_bm       = list(analyte = "CD19+CD20- pro-B cells in bone marrow", units = "cell", specimen = "tissue", verified = TRUE),
-    il6_bm           = list(analyte = "interleukin-6 in bone marrow", units = "pg/mL", specimen = "tissue", verified = TRUE)
+    central = list(analyte = "mosunetuzumab (TDBc_ugperkg)", units = "ug/kg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "mosunetuzumab (TDBp_ugperkg)", units = "ug/kg", specimen = "tissue", verified = TRUE),
+    central_blin = list(analyte = "blinatumomab (Blinc_ug)", units = "ug/m^2", specimen = "plasma", verified = TRUE),
+    injection_effect = list(
+      analyte = "injection-stress margination signal",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    drug_effect = list(
+      analyte = "drug-induced margination signal",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rest_t_pb = list(
+      analyte = "resting CD8+ T cells in peripheral blood",
+      units = "cell",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    act_t_pb = list(
+      analyte = "activated CD69+CD8+ T cells in peripheral blood",
+      units = "cell",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    postact_t_pb = list(
+      analyte = "post-activated CD8+ T cells in peripheral blood",
+      units = "cell",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    b_pb = list(
+      analyte = "CD19+CD20+ B cells in peripheral blood",
+      units = "cell",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    il6_pb = list(analyte = "interleukin-6 in peripheral blood", units = "pg/mL", specimen = "serum", verified = TRUE),
+    rest_t_spleen = list(
+      analyte = "resting CD8+ T cells in spleen",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    act_t_spleen = list(
+      analyte = "activated CD69+CD8+ T cells in spleen",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    postact_t_spleen = list(
+      analyte = "post-activated CD8+ T cells in spleen",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_spleen = list(analyte = "CD19+CD20+ B cells in spleen", units = "cell", specimen = "tissue", verified = TRUE),
+    il6_spleen = list(analyte = "interleukin-6 in spleen", units = "pg/mL", specimen = "tissue", verified = TRUE),
+    rest_t_ln = list(
+      analyte = "resting CD8+ T cells in lymph nodes",
+      units = "cell",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    act_t_ln = list(
+      analyte = "activated CD69+CD8+ T cells in lymph nodes",
+      units = "cell",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    postact_t_ln = list(
+      analyte = "post-activated CD8+ T cells in lymph nodes",
+      units = "cell",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    b_ln = list(analyte = "CD19+CD20+ B cells in lymph nodes", units = "cell", specimen = "lymph", verified = TRUE),
+    il6_ln = list(analyte = "interleukin-6 in lymph nodes", units = "pg/mL", specimen = "lymph", verified = TRUE),
+    rest_t_bm = list(
+      analyte = "resting CD8+ T cells in bone marrow",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    act_t_bm = list(
+      analyte = "activated CD69+CD8+ T cells in bone marrow",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    postact_t_bm = list(
+      analyte = "post-activated CD8+ T cells in bone marrow",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b1920_bm = list(
+      analyte = "CD19+CD20+ B cells in bone marrow",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b19no20_bm = list(
+      analyte = "CD19+CD20- pro-B cells in bone marrow",
+      units = "cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    il6_bm = list(analyte = "interleukin-6 in bone marrow", units = "pg/mL", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list()

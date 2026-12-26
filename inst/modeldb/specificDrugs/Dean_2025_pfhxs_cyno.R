@@ -26,36 +26,36 @@ Dean_2025_pfhxs_cyno <- function() {
   paper_specific_compartments <- "filtrate"
 
   compartmentData <- list(
-    depot       = list(analyte = "PFHxS", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "PFHxS", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "PFHxS", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "PFHxS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PFHxS", units = "mg", specimen = "tissue", verified = TRUE),
-    filtrate    = list(analyte = "PFHxS", units = "mg", specimen = "urine", verified = TRUE)
+    filtrate = list(analyte = "PFHxS", units = "mg", specimen = "urine", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Animal body weight (kg). Table 3 reports BW = 5 kg for cynomolgus",
         "monkeys (Chang 2020d). Scales central volume (Vc = VCC * WT),",
         "filtrate volume (Vfil = VfilC * WT), maximum reabsorption rate",
         "(Tm = Tmc * WT), and filtrate flow (Qfil = QfilC * QCC * WT^0.74)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   population <- list(
-    species       = "cynomolgus monkey (Macaca fascicularis)",
-    n_subjects    = 6L,
-    n_studies     = 1L,
+    species = "cynomolgus monkey (Macaca fascicularis)",
+    n_subjects = 6L,
+    n_studies = 1L,
     weight_median = "5 kg (Table 3)",
     disease_state = "healthy cynomolgus monkeys",
-    dose_range    = "10 mg/kg single IV bolus (Figure S9; Chang 2020d; Sundstrom et al. 2012)",
-    notes         = paste(
+    dose_range = "10 mg/kg single IV bolus (Figure S9; Chang 2020d; Sundstrom et al. 2012)",
+    notes = paste(
       "Fitted to IV PFHxS cynomolgus monkey data (Chang 2020d; Sundstrom et",
       "al. 2012; 6 individual monkeys in Figure S9). Only IV data were",
       "available, so bioAv, ka, and Kt were assumed equal to the PFOS values",

@@ -112,17 +112,72 @@ Wang_2025_8mbap_rat_pbpk <- function() {
   )
 
   compartmentData <- list(
-    needle = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    trachea = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    stomach = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen1 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen2 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen3 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen4 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen5 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen6 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    int_lumen7 = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
-    colon = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "administration site", verified = TRUE),
+    needle = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    trachea = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    stomach = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen1 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen2 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen3 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen4 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen5 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen6 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    int_lumen7 = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    colon = list(
+      analyte = "8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     feces = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "faeces", verified = TRUE),
     liver = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
     fat = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
@@ -131,20 +186,90 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     lung = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
     venous = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
     arterial = list(analyte = "8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
-    met_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "not applicable", verified = TRUE),
-    met_other = list(analyte = "other 8-methyl-benzo[a]pyrene oxidative metabolites", units = "umol", specimen = "not applicable", verified = TRUE),
-    liver_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
-    fat_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
-    rapidly_perfused_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
-    slowly_perfused_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
-    lung_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "tissue", verified = TRUE),
-    venous_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
-    venous_bound_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
-    arterial_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
-    arterial_bound_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "whole blood", verified = TRUE),
-    feces_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene", units = "umol", specimen = "faeces", verified = TRUE),
-    sulf_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene sulfate", units = "umol", specimen = "not applicable", verified = TRUE),
-    gluc_3oh8mbap = list(analyte = "3-hydroxy-8-methyl-benzo[a]pyrene glucuronide", units = "umol", specimen = "not applicable", verified = TRUE)
+    met_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    met_other = list(
+      analyte = "other 8-methyl-benzo[a]pyrene oxidative metabolites",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    liver_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fat_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    rapidly_perfused_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    slowly_perfused_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    lung_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    venous_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    venous_bound_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    arterial_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    arterial_bound_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    feces_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene",
+      units = "umol",
+      specimen = "faeces",
+      verified = TRUE
+    ),
+    sulf_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene sulfate",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gluc_3oh8mbap = list(
+      analyte = "3-hydroxy-8-methyl-benzo[a]pyrene glucuronide",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

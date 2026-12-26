@@ -20,20 +20,20 @@ Cho_2021_isoniazid <- function() {
 
   compartmentData <- list(
     depot = list(
-      analyte  = "isoniazid",
-      units    = "mg",
+      analyte = "isoniazid",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "isoniazid",
-      units    = "mg",
+      analyte = "isoniazid",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     ),
     peripheral1 = list(
-      analyte  = "isoniazid",
-      units    = "mg",
+      analyte = "isoniazid",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     )
@@ -41,11 +41,11 @@ Cho_2021_isoniazid <- function() {
 
   covariateData <- list(
     LBM = list(
-      description        = "Lean body mass (lean body weight)",
-      units              = "kg",
-      type               = "continuous",
+      description = "Lean body mass (lean body weight)",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Allometric scaling applied a priori to CL/F (exponent 0.75) and",
         "Vc/F (exponent 1) using reference lean body weight 50 kg (Table 2",
         "footnote, p. 1572; Methods, p. 1569). Q/F and Vp/F are not",
@@ -55,57 +55,57 @@ Cho_2021_isoniazid <- function() {
         "(e.g., James, Boer, Hume, or Janmahasatian) was used to compute",
         "LBW from weight, height, and sex."
       ),
-      source_name        = "LBW"
+      source_name = "LBW"
     ),
     NAT2_RAPID = list(
-      description        = paste(
+      description = paste(
         "NAT2 rapid acetylator phenotype indicator (1 = rapid acetylator,",
         "0 = intermediate or slow). Paired with NAT2_SLOW; the joint state",
         "NAT2_RAPID = 0, NAT2_SLOW = 0 denotes an intermediate acetylator."
       ),
-      units              = "(binary)",
-      type               = "binary",
+      units = "(binary)",
+      type = "binary",
       reference_category = paste(
         "1 (rapid acetylator) is the reference level of the source paper's",
         "CL/F covariate model (lcl is the rapid-acetylator CL/F at 50 kg LBM)."
       ),
-      notes              = paste(
+      notes = paste(
         "NAT2 phenotype classified via NAT2PRED from six SNPs (c.191G>A,",
         "c.282C>T, c.341T>C, c.590G>A, c.803A>G, c.857G>A; Methods p. 1569).",
         "Cohort distribution (Table 1, p. 1571): 184 rapid (40.5%),",
         "212 intermediate (46.7%), 53 slow (11.7%), and 5 unknown (1.1%)."
       ),
-      source_name        = "NAT2"
+      source_name = "NAT2"
     ),
     NAT2_SLOW = list(
-      description        = paste(
+      description = paste(
         "NAT2 slow acetylator phenotype indicator (1 = slow acetylator,",
         "0 = intermediate or rapid). Paired with NAT2_RAPID; the joint",
         "state NAT2_RAPID = 0, NAT2_SLOW = 0 denotes an intermediate",
         "acetylator."
       ),
-      units              = "(binary)",
-      type               = "binary",
+      units = "(binary)",
+      type = "binary",
       reference_category = paste(
         "0; rapid acetylator (NAT2_RAPID = 1, NAT2_SLOW = 0) is the",
         "reference level of the source paper's CL/F covariate model."
       ),
-      notes              = paste(
+      notes = paste(
         "Same NAT2PRED phenotyping as NAT2_RAPID. Carries theta3 = -0.646",
         "proportional shift in CL/F relative to rapid acetylators (Table 2,",
         "p. 1572), reducing typical CL/F from 22.2 to 7.86 L/h (7.9 L/h)."
       ),
-      source_name        = "NAT2"
+      source_name = "NAT2"
     )
   )
 
   covariatesDataExcluded <- list(
     WT = list(
-      description        = "Total body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Total body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Evaluated against lean body weight for a priori allometric scaling",
         "of CL/F and Vc/F; lean body weight was selected based on OFV",
         "(Results p. 1570). Cohort median 58.8 kg (range 28.8-189.6 kg;",
@@ -113,53 +113,53 @@ Cho_2021_isoniazid <- function() {
       )
     ),
     AGE = list(
-      description        = "Patient age",
-      units              = "years",
-      type               = "continuous",
+      description = "Patient age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise covariate modeling (P < 0.01 forward,",
         "P > 0.005 backward) and not retained (Methods p. 1569, Results",
         "p. 1570). Cohort median 58 years (range 19-96; mean 55.4, SD 17.4)."
       )
     ),
     SEXF = list(
-      description        = "Biological sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Biological sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained (Methods",
         "p. 1569, Results p. 1570). Cohort: 32.8% female (149/454), 66.7%",
         "male (303/454), 0.5% unknown (2/454; Table 1 p. 1571)."
       )
     ),
     ALB = list(
-      description        = "Serum albumin",
-      units              = "g/dL",
-      type               = "continuous",
+      description = "Serum albumin",
+      units = "g/dL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained (Methods",
         "p. 1569, Results p. 1570). Cohort mean 4.1 (SD 0.6) g/dL (Table 1)."
       )
     ),
     TBILI = list(
-      description        = "Total bilirubin",
-      units              = "mg/dL",
-      type               = "continuous",
+      description = "Total bilirubin",
+      units = "mg/dL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained (Methods",
         "p. 1569, Results p. 1570). Cohort mean 0.6 (SD 0.3) mg/dL (Table 1)."
       )
     ),
     FED = list(
-      description        = "Food intake status at dosing (1 = fed, 0 = fasting)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Food intake status at dosing (1 = fed, 0 = fasting)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (fasting)",
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained (Methods",
         "p. 1569, Results p. 1570). Cohort: 86.6% fasting (393/454), 8.6%",
         "food intake (39/454), 4.8% unknown (22/454; Table 1 p. 1571)."
@@ -168,22 +168,22 @@ Cho_2021_isoniazid <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 454L,
-    n_studies      = 1L,
-    age_range      = "19-96 years",
-    age_median     = "58 years",
-    weight_range   = "28.8-189.6 kg",
-    weight_median  = "58.8 kg",
-    lbm_range      = "23.1-74.0 kg",
-    lbm_median     = "47.8 kg",
+    species = "human",
+    n_subjects = 454L,
+    n_studies = 1L,
+    age_range = "19-96 years",
+    age_median = "58 years",
+    weight_range = "28.8-189.6 kg",
+    weight_median = "58.8 kg",
+    lbm_range = "23.1-74.0 kg",
+    lbm_median = "47.8 kg",
     sex_female_pct = 32.8,
     race_ethnicity = c(Korean = 100),
-    disease_state  = "tuberculosis (active TB receiving first-line anti-TB therapy)",
-    dose_range     = "100-400 mg oral once daily (100, 200, 225, 250, 300, or 400 mg; 96.5% received 300 mg QD)",
-    regions        = "South Korea (13 clinical centers)",
+    disease_state = "tuberculosis (active TB receiving first-line anti-TB therapy)",
+    dose_range = "100-400 mg oral once daily (100, 200, 225, 250, 300, or 400 mg; 96.5% received 300 mg QD)",
+    regions = "South Korea (13 clinical centers)",
     nat2_phenotype = c(Rapid = 40.5, Intermediate = 46.7, Slow = 11.7, Unknown = 1.1),
-    notes          = paste(
+    notes = paste(
       "Multicenter prospective cohort (cPMTb) across 13 clinical centers in",
       "South Korea; 477 plasma samples from 454 TB patients randomly split",
       "4:1 into establishment/training (n = 363) and external validation/test",

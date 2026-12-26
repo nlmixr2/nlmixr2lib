@@ -1,46 +1,46 @@
 Hahn_2024_crystalloid_anaesthesia <- function() {
   description <- "Three-compartment catenary population volume kinetic model for intravenous crystalloid fluid during general anaesthesia in adult surgical patients"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
     HGB_ALB_DILUTION_DIFFERENCE = list(
-      description        = "Blood haemoglobin minus plasma albumin fractional plasma dilution difference",
-      units              = "(unitless)",
-      type               = "continuous",
+      description = "Blood haemoglobin minus plasma albumin fractional plasma dilution difference",
+      units = "(unitless)",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-varying covariate (typical range -0.15 to +0.20) correcting for interstitial albumin washdown. Linear covariate form tv * (1 + e * (HGB_ALB_DILUTION_DIFFERENCE - 0.024)) centred on the anaesthetised cohort mean of 0.024 (Hahn 2024 BMC Anesthesiol 24:119, PMC10967119).",
-      source_name        = "HbAlbdiff"
+      notes = "Time-varying covariate (typical range -0.15 to +0.20) correcting for interstitial albumin washdown. Linear covariate form tv * (1 + e * (HGB_ALB_DILUTION_DIFFERENCE - 0.024)) centred on the anaesthetised cohort mean of 0.024 (Hahn 2024 BMC Anesthesiol 24:119, PMC10967119).",
+      source_name = "HbAlbdiff"
     ),
     TINF = list(
-      description        = "Duration of the intravenous crystalloid infusion",
-      units              = "h",
-      type               = "continuous",
+      description = "Duration of the intravenous crystalloid infusion",
+      units = "h",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion windows on k12 (0 to TINF) and k_peripheral1_peripheral2 (0-15 min and 15 min to TINF) against tad(central); 0.5 h (30 min) in this subgroup.",
-      source_name        = "Cov31 / Cov32 / Underefte"
+      notes = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion windows on k12 (0 to TINF) and k_peripheral1_peripheral2 (0-15 min and 15 min to TINF) against tad(central); 0.5 h (30 min) in this subgroup.",
+      source_name = "Cov31 / Cov32 / Underefte"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
     peripheral2 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species             = "human",
-    n_subjects          = 54L,
-    age_mean_sd         = "50 (12) years",
-    weight_mean_sd      = "71 (12) kg",
-    sex_female_pct      = 92,
+    species = "human",
+    n_subjects = 54L,
+    age_mean_sd = "50 (12) years",
+    weight_mean_sd = "71 (12) kg",
+    sex_female_pct = 92,
     baseline_hb_mean_sd = "120 (13) g/L",
-    disease_state       = "open hysterectomy or thyroid resection under general anaesthesia (minimal bleeding)",
-    dose_range          = "Mean 1,779 +/- 316 mL IV over 30 min (rate 59 +/- 11 mL/min)",
-    regions             = "Sweden, Latvia",
-    notes               = "Table 1 and Supplementary Material Section 13: 54 infusions, 930 plasma dilution observations, 210 urine outputs (final sum used; median total urine 73 mL, IQR 50-181 mL). Table 1 prints Hb SD as 3 g/L while Supplement Section 13 prints 13 g/L."
+    disease_state = "open hysterectomy or thyroid resection under general anaesthesia (minimal bleeding)",
+    dose_range = "Mean 1,779 +/- 316 mL IV over 30 min (rate 59 +/- 11 mL/min)",
+    regions = "Sweden, Latvia",
+    notes = "Table 1 and Supplementary Material Section 13: 54 infusions, 930 plasma dilution observations, 210 urine outputs (final sum used; median total urine 73 mL, IQR 50-181 mL). Table 1 prints Hb SD as 3 g/L while Supplement Section 13 prints 13 g/L."
   )
 
   ini({

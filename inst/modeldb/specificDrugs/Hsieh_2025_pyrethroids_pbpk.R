@@ -45,10 +45,20 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     weight = "kg"
   )
   dosing <- c(
-    "a_lumen_dlm", "a_lumen_ccyf", "a_lumen_tcyf",
-    "a_lumen_ccpm", "a_lumen_tcpm", "a_lumen_cprm", "a_lumen_tprm",
-    "a_plasma_dlm", "a_plasma_ccyf", "a_plasma_tcyf",
-    "a_plasma_ccpm", "a_plasma_tcpm", "a_plasma_cprm", "a_plasma_tprm"
+    "a_lumen_dlm",
+    "a_lumen_ccyf",
+    "a_lumen_tcyf",
+    "a_lumen_ccpm",
+    "a_lumen_tcpm",
+    "a_lumen_cprm",
+    "a_lumen_tprm",
+    "a_plasma_dlm",
+    "a_plasma_ccyf",
+    "a_plasma_tcyf",
+    "a_plasma_ccpm",
+    "a_plasma_tcpm",
+    "a_plasma_cprm",
+    "a_plasma_tprm"
   )
 
   covariateData <- list(
@@ -205,7 +215,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     a_plasma_ccpm = list(analyte = "cis-Cypermethrin", units = "mg", specimen = "plasma", verified = TRUE),
     a_liver_ccpm = list(analyte = "cis-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
     a_gut_ccpm = list(analyte = "cis-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
-    a_lumen_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "administration site", verified = TRUE),
+    a_lumen_tcpm = list(
+      analyte = "trans-Cypermethrin",
+      units = "mg",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     a_feces_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "faeces", verified = TRUE),
     a_sc_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "administration site", verified = TRUE),
     a_ve_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
@@ -216,7 +231,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     a_slow_plasma_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
     a_slow_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
     a_rapid_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
-    a_metabolized_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "not applicable", verified = TRUE),
+    a_metabolized_tcpm = list(
+      analyte = "trans-Cypermethrin",
+      units = "mg",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a_exhaled_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "not applicable", verified = TRUE),
     a_plasma_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "plasma", verified = TRUE),
     a_liver_tcpm = list(analyte = "trans-Cypermethrin", units = "mg", specimen = "tissue", verified = TRUE),
@@ -253,16 +273,56 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     a_plasma_tprm = list(analyte = "trans-Permethrin", units = "mg", specimen = "plasma", verified = TRUE),
     a_liver_tprm = list(analyte = "trans-Permethrin", units = "mg", specimen = "tissue", verified = TRUE),
     a_gut_tprm = list(analyte = "trans-Permethrin", units = "mg", specimen = "tissue", verified = TRUE),
-    a_dbca = list(analyte = "DBCA (3-(2,2-dibromovinyl)-2,2-dimethylcyclopropane carboxylic acid)", units = "mg", specimen = "not applicable", verified = TRUE),
-    a_fpba = list(analyte = "FPBA (4-fluoro-3-phenoxybenzoic acid)", units = "mg", specimen = "not applicable", verified = TRUE),
+    a_dbca = list(
+      analyte = "DBCA (3-(2,2-dibromovinyl)-2,2-dimethylcyclopropane carboxylic acid)",
+      units = "mg",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    a_fpba = list(
+      analyte = "FPBA (4-fluoro-3-phenoxybenzoic acid)",
+      units = "mg",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a_3pba = list(analyte = "3PBA (3-phenoxybenzoic acid)", units = "mg", specimen = "not applicable", verified = TRUE),
-    a_dccac = list(analyte = "cis-DCCA (cis-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)", units = "mg", specimen = "not applicable", verified = TRUE),
-    a_dccat = list(analyte = "trans-DCCA (trans-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)", units = "mg", specimen = "not applicable", verified = TRUE),
+    a_dccac = list(
+      analyte = "cis-DCCA (cis-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)",
+      units = "mg",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    a_dccat = list(
+      analyte = "trans-DCCA (trans-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)",
+      units = "mg",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a_urine_3pba = list(analyte = "3PBA (3-phenoxybenzoic acid)", units = "mg", specimen = "urine", verified = TRUE),
-    a_urine_fpba = list(analyte = "FPBA (4-fluoro-3-phenoxybenzoic acid)", units = "mg", specimen = "urine", verified = TRUE),
-    a_urine_dbca = list(analyte = "DBCA (3-(2,2-dibromovinyl)-2,2-dimethylcyclopropane carboxylic acid)", units = "mg", specimen = "urine", verified = TRUE),
-    a_urine_dccac = list(analyte = "cis-DCCA (cis-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)", units = "mg", specimen = "urine", verified = TRUE),
-    a_urine_dccat = list(analyte = "trans-DCCA (trans-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)", units = "mg", specimen = "urine", verified = TRUE)
+    a_urine_fpba = list(
+      analyte = "FPBA (4-fluoro-3-phenoxybenzoic acid)",
+      units = "mg",
+      specimen = "urine",
+      verified = TRUE
+    ),
+    a_urine_dbca = list(
+      analyte = "DBCA (3-(2,2-dibromovinyl)-2,2-dimethylcyclopropane carboxylic acid)",
+      units = "mg",
+      specimen = "urine",
+      verified = TRUE
+    ),
+    a_urine_dccac = list(
+      analyte = "cis-DCCA (cis-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)",
+      units = "mg",
+      specimen = "urine",
+      verified = TRUE
+    ),
+    a_urine_dccat = list(
+      analyte = "trans-DCCA (trans-3-(2,2-dichlorovinyl)-2,2-dimethylcyclopropane-1-carboxylic acid)",
+      units = "mg",
+      specimen = "urine",
+      verified = TRUE
+    )
   )
 
   population <- list(

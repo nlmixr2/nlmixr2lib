@@ -30,81 +30,81 @@ FDA_2008_anastrozole_sponsor <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "anastrozole", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "anastrozole", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "anastrozole", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "anastrozole", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "anastrozole", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list(
     SEXF = list(
-      description        = "Female sex indicator (1 = girl with McCune-Albright syndrome, 0 = boy with pubertal gynecomastia)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator (1 = girl with McCune-Albright syndrome, 0 = boy with pubertal gynecomastia)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Matches source SEX coding verbatim without inversion (Table 6 footnote, p. 62: 'The covariate SEX was assigned the value of 1 for girls and 0 for boys'). Enters CL/F multiplicatively as theta(1) * (1 + theta(7) * SEXF), giving typical CL/F = 1.83 L/h in boys and 0.977 L/h in girls (Table 7, p. 63).",
-      source_name        = "SEX"
+      notes = "Matches source SEX coding verbatim without inversion (Table 6 footnote, p. 62: 'The covariate SEX was assigned the value of 1 for girls and 0 for boys'). Enters CL/F multiplicatively as theta(1) * (1 + theta(7) * SEXF), giving typical CL/F = 1.83 L/h in boys and 0.977 L/h in girls (Table 7, p. 63).",
+      source_name = "SEX"
     ),
     BSA = list(
-      description        = "Body surface area",
-      units              = "m^2",
-      type               = "continuous",
+      description = "Body surface area",
+      units = "m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body surface area centered at the pooled population median 1.58 m^2 (range 0.680-2.50 m^2, IQR 0.980-1.98 m^2; Table 8, p. 64). Enters V/F linearly as theta(2) + theta(6) * (BSA - 1.58), yielding typical V/F from 11.8 L (BSA 0.680 m^2) to 107 L (BSA 2.50 m^2).",
-      source_name        = "BSA"
+      notes = "Baseline body surface area centered at the pooled population median 1.58 m^2 (range 0.680-2.50 m^2, IQR 0.980-1.98 m^2; Table 8, p. 64). Enters V/F linearly as theta(2) + theta(6) * (BSA - 1.58), yielding typical V/F from 11.8 L (BSA 0.680 m^2) to 107 L (BSA 2.50 m^2).",
+      source_name = "BSA"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 54-57); not retained after backward elimination (p < 0.005)."
+      notes = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 54-57); not retained after backward elimination (p < 0.005)."
     ),
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 54-57); not retained in Sponsor Model COVMOD207, though subsequently adopted as the sole allometric covariate in FDA_2008_anastrozole_fda."
+      notes = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 54-57); not retained in Sponsor Model COVMOD207, though subsequently adopted as the sole allometric covariate in FDA_2008_anastrozole_fda."
     ),
     BMI = list(
-      description        = "Body mass index",
-      units              = "kg/m^2",
-      type               = "continuous",
+      description = "Body mass index",
+      units = "kg/m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in sponsor covariate analysis (Section 4.2 Methods, p. 55); not retained in final model."
+      notes = "Screened in sponsor covariate analysis (Section 4.2 Methods, p. 55); not retained in final model."
     ),
     LBM = list(
-      description        = "Lean body mass",
-      units              = "kg",
-      type               = "continuous",
+      description = "Lean body mass",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 55-57); not retained in final model."
+      notes = "Screened in sponsor covariate analysis (Section 4.2 Methods, pp. 55-57); not retained in final model."
     ),
     RACE = list(
-      description        = "Race category",
-      units              = "(categorical)",
-      type               = "categorical",
+      description = "Race category",
+      units = "(categorical)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = "Screened in sponsor covariate analysis (Caucasian, Black, Oriental, Other; Section 4.2 Methods, pp. 55-57 and Figure 3, p. 60); not retained in final model."
+      notes = "Screened in sponsor covariate analysis (Caucasian, Black, Oriental, Other; Section 4.2 Methods, pp. 55-57 and Figure 3, p. 60); not retained in final model."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 64L,
-    n_studies      = 2L,
+    species = "human",
+    n_subjects = 64L,
+    n_studies = 2L,
     n_observations = 593L,
-    age_range      = "3-18 years (28 girls <= 10 years: 19 aged 3-6 y, 9 aged 7-10 y; 36 boys 11-18 years)",
-    bsa_range      = "0.680-2.50 m^2 (25th-75th percentile 0.980-1.98 m^2; median 1.58 m^2; Table 8, p. 64)",
-    weight_range   = "approximately 15-125 kg pooled (girls ~15-55 kg, boys ~45-125 kg from Figure 6, p. 68; no numeric weight table printed)",
+    age_range = "3-18 years (28 girls <= 10 years: 19 aged 3-6 y, 9 aged 7-10 y; 36 boys 11-18 years)",
+    bsa_range = "0.680-2.50 m^2 (25th-75th percentile 0.980-1.98 m^2; median 1.58 m^2; Table 8, p. 64)",
+    weight_range = "approximately 15-125 kg pooled (girls ~15-55 kg, boys ~45-125 kg from Figure 6, p. 68; no numeric weight table printed)",
     sex_female_pct = 43.75,
-    disease_state  = "Precocious puberty in girls with McCune-Albright syndrome (Study 1033IL/0046, n = 28) and pubertal gynecomastia in boys (Study D5394C00001, n = 36)",
-    dose_range     = "Anastrozole 1 mg oral tablet once daily (up to 12 months in Study 0046; 6 months in Study 0001 with dense steady-state sampling at Day >= 14)",
-    regions        = "Multinational (Study 1033IL/0046: 14 centers in 7 countries; Study D5394C00001: 2 centers in USA)",
-    notes          = "Pooled pediatric dataset of 615 available plasma concentrations (111 sparse samples from 28 girls in Study 0046; 504 dense steady-state samples from 36 boys in Study 0001). Twenty-one records were removed prior to analysis (19 BLQ, 2 non-reported) and 1 PK outlier (|WRES| = 9.76) was excluded during modeling, leaving 593 quantifiable observations (Section 4.2, pp. 54 and 61). Fitted by AstraZeneca in NONMEM V1.1 using FOCE without eta-epsilon interaction."
+    disease_state = "Precocious puberty in girls with McCune-Albright syndrome (Study 1033IL/0046, n = 28) and pubertal gynecomastia in boys (Study D5394C00001, n = 36)",
+    dose_range = "Anastrozole 1 mg oral tablet once daily (up to 12 months in Study 0046; 6 months in Study 0001 with dense steady-state sampling at Day >= 14)",
+    regions = "Multinational (Study 1033IL/0046: 14 centers in 7 countries; Study D5394C00001: 2 centers in USA)",
+    notes = "Pooled pediatric dataset of 615 available plasma concentrations (111 sparse samples from 28 girls in Study 0046; 504 dense steady-state samples from 36 boys in Study 0001). Twenty-one records were removed prior to analysis (19 BLQ, 2 non-reported) and 1 PK outlier (|WRES| = 9.76) was excluded during modeling, leaving 593 quantifiable observations (Section 4.2, pp. 54 and 61). Fitted by AstraZeneca in NONMEM V1.1 using FOCE without eta-epsilon interaction."
   )
 
   ini({

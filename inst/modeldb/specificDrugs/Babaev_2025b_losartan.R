@@ -32,105 +32,105 @@ Babaev_2025b_losartan <- function() {
   dosing <- "stomach"
 
   units <- list(
-    time          = "h",
-    dosing        = "mg",
+    time = "h",
+    dosing = "mg",
     concentration = "nmol/L"
   )
 
   # State units are nmol (exact 1e-3 linear rescaling of the source SBML pmol
   # amounts so Cc = central / vc is directly in nmol/L = nM).
   compartmentData <- list(
-    stomach           = list(analyte = "losartan", units = "nmol", specimen = "administration site", verified = TRUE),
-    intestine         = list(analyte = "losartan", units = "nmol", specimen = "administration site", verified = TRUE),
-    enterocyte        = list(analyte = "losartan", units = "nmol", specimen = "tissue", verified = TRUE),
-    central           = list(analyte = "losartan", units = "nmol", specimen = "plasma", verified = TRUE),
-    peripheral1       = list(analyte = "losartan", units = "nmol", specimen = "plasma", verified = TRUE),
-    central_e3174     = list(analyte = "E-3174", units = "nmol", specimen = "plasma", verified = TRUE),
+    stomach = list(analyte = "losartan", units = "nmol", specimen = "administration site", verified = TRUE),
+    intestine = list(analyte = "losartan", units = "nmol", specimen = "administration site", verified = TRUE),
+    enterocyte = list(analyte = "losartan", units = "nmol", specimen = "tissue", verified = TRUE),
+    central = list(analyte = "losartan", units = "nmol", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "losartan", units = "nmol", specimen = "plasma", verified = TRUE),
+    central_e3174 = list(analyte = "E-3174", units = "nmol", specimen = "plasma", verified = TRUE),
     auc_central_e3174 = list(analyte = "E-3174", units = "nmol*h/L", specimen = "not applicable", verified = TRUE)
   )
 
   covariateData <- list(
     CYP2C9_PM = list(
-      description        = "CYP2C9 poor-metabolizer (*3/*3) genotype indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "CYP2C9 poor-metabolizer (*3/*3) genotype indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (CYP2C9*1/CYP2C9*1 wild-type)",
-      notes              = paste(
+      notes = paste(
         "1 = CYP2C9*3/CYP2C9*3 (rs1057910 homozygous), k_m = 0.039 1/h;",
         "0 = CYP2C9*1/CYP2C9*1 reference, k_m = 2.817 1/h (Section 3.3).",
         "CYP2C9*2 was excluded from the source model due to rarity in the",
         "Korean calibration cohorts."
       ),
-      source_name        = "CYP2C9 genotype"
+      source_name = "CYP2C9 genotype"
     ),
     SNP_ABCB1_RS2032582_HET = list(
-      description        = "ABCB1 2677G>T/A (rs2032582) heterozygous 2677GT indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "ABCB1 2677G>T/A (rs2032582) heterozygous 2677GT indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (2677GG wild-type when paired with SNP_ABCB1_RS2032582_HOM = 0)",
-      notes              = paste(
+      notes = paste(
         "1 = 2677GT heterozygote; 0 = otherwise. Multiplied inside model()",
         "with SNP_ABCB1_RS1045642_HET to form the joint 2677GT/3435CT",
         "(GT/CT) diplotype indicator (k_ent_int = 101.800 1/h vs 151.485 1/h",
         "for GG/CC; Section 2.2 and Section 3.3)."
       ),
-      source_name        = "ABCB1 2677/3435 genotype (GT/CT)"
+      source_name = "ABCB1 2677/3435 genotype (GT/CT)"
     ),
     SNP_ABCB1_RS2032582_HOM = list(
-      description        = "ABCB1 2677G>T/A (rs2032582) homozygous 2677TT indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "ABCB1 2677G>T/A (rs2032582) homozygous 2677TT indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-2677TT)",
-      notes              = paste(
+      notes = paste(
         "1 = 2677TT homozygote; 0 = otherwise. Multiplied inside model()",
         "with SNP_ABCB1_RS1045642_HOM to form the joint 2677TT/3435TT",
         "(TT/TT) diplotype indicator (k_ent_int = 1.431e-12 1/h vs",
         "151.485 1/h for GG/CC; Section 2.2 and Section 3.3)."
       ),
-      source_name        = "ABCB1 2677/3435 genotype (TT/TT)"
+      source_name = "ABCB1 2677/3435 genotype (TT/TT)"
     ),
     SNP_ABCB1_RS1045642_HET = list(
-      description        = "ABCB1 c.3435C>T (rs1045642) heterozygous 3435CT indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "ABCB1 c.3435C>T (rs1045642) heterozygous 3435CT indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (3435CC wild-type when paired with SNP_ABCB1_RS1045642_HOM = 0)",
-      notes              = paste(
+      notes = paste(
         "1 = 3435CT heterozygote; 0 = otherwise. Multiplied inside model()",
         "with SNP_ABCB1_RS2032582_HET to form the joint 2677GT/3435CT",
         "(GT/CT) diplotype indicator (Section 2.2 and Section 3.3)."
       ),
-      source_name        = "ABCB1 2677/3435 genotype (GT/CT)"
+      source_name = "ABCB1 2677/3435 genotype (GT/CT)"
     ),
     SNP_ABCB1_RS1045642_HOM = list(
-      description        = "ABCB1 c.3435C>T (rs1045642) homozygous 3435TT indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "ABCB1 c.3435C>T (rs1045642) homozygous 3435TT indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-3435TT)",
-      notes              = paste(
+      notes = paste(
         "1 = 3435TT homozygote; 0 = otherwise. Multiplied inside model()",
         "with SNP_ABCB1_RS2032582_HOM to form the joint 2677TT/3435TT",
         "(TT/TT) diplotype indicator (Section 2.2 and Section 3.3)."
       ),
-      source_name        = "ABCB1 2677/3435 genotype (TT/TT)"
+      source_name = "ABCB1 2677/3435 genotype (TT/TT)"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 51L,
-    n_studies      = 2L,
-    age_range      = "healthy adults; individual age/weight ranges not tabulated in Babaev 2025",
+    species = "human",
+    n_subjects = 51L,
+    n_studies = 2L,
+    age_range = "healthy adults; individual age/weight ranges not tabulated in Babaev 2025",
     race_ethnicity = c(Korean = 100),
-    disease_state  = paste(
+    disease_state = paste(
       "Healthy Korean volunteers in two digitized PK studies (Bae et al. 2011,",
       "n = 12 CYP2C9*1/*1 and n = 1 CYP2C9*3/*3; Shin et al. 2020, n = 13",
       "GG/CC, n = 12 GT/CT, n = 13 TT/TT); downstream blood-pressure",
       "simulations in Section 3.6 used 100 virtual hypertensive patients from",
       "an external cardiorenal model (Kutumova et al. 2022, MODEL2202160001)"
     ),
-    dose_range     = "50 mg single oral dose of losartan potassium for PK calibration; 25, 50, and 100 mg oral daily doses for E-max k_block calibration",
-    regions        = "South Korea (PK calibration cohorts); external BP comparison cohort from Turkey (Goktas et al. 2016)",
-    notes          = paste(
+    dose_range = "50 mg single oral dose of losartan potassium for PK calibration; 25, 50, and 100 mg oral daily doses for E-max k_block calibration",
+    regions = "South Korea (PK calibration cohorts); external BP comparison cohort from Turkey (Goktas et al. 2016)",
+    notes = paste(
       "Sample sizes from Figure 5 caption and Section 2.9; digitized",
       "mean concentration-time profiles in Supplementary Tables S6 and S7.",
       "Subjects with unknown ABCB1 genotype in Bae et al. 2011 were assumed",

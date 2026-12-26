@@ -30,11 +30,21 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+    "d_target",
+    "delta_inf",
+    "drug_on",
+    "lkcure",
+    "lksuper",
+    "log10_i0_s2",
+    "log10_phi_s1",
 
-    "d_target", "delta_inf", "drug_on", "lkcure", "lksuper", "log10_i0_s2", "log10_phi_s1",
-
-    "log10_phi_s2", "lr_s2", "r_s1", "rho_t", "t_treat", "tmax_hep", "w_drug"
-
+    "log10_phi_s2",
+    "lr_s2",
+    "r_s1",
+    "rho_t",
+    "t_treat",
+    "tmax_hep",
+    "w_drug"
   )
   units <- list(
     time = "day",

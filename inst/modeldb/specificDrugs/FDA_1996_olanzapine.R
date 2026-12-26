@@ -29,8 +29,8 @@ FDA_1996_olanzapine <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot   = list(analyte = "olanzapine", units = "mg", specimen = "administration site", verified = TRUE),
-    central = list(analyte = "olanzapine", units = "mg", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "olanzapine", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "olanzapine", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(

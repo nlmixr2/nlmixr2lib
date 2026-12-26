@@ -21,11 +21,11 @@ Shi_2026_vancomycin <- function() {
 
   covariateData <- list(
     CRCL = list(
-      description        = "Estimated creatinine clearance (raw, not BSA-normalized)",
-      units              = "mL/min",
-      type               = "continuous",
+      description = "Estimated creatinine clearance (raw, not BSA-normalized)",
+      units = "mL/min",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Shi 2026 Table 1: cohort mean 116.82 +/- 40.38 mL/min (Table 5 lists 120.32 +/- 43.72 mL/min).",
         "Reference value 111.67 mL/min in Equation 2: CL (L/h) = 6.73 * (CrCL / 111.67)^0.708.",
         "Recorded from the clinical chart on the actual test date (Methods); exact estimating equation",
@@ -33,7 +33,7 @@ Shi_2026_vancomycin <- function() {
         "Stored under canonical CRCL in raw mL/min without BSA normalization.",
         sep = " "
       ),
-      source_name        = "CrCL"
+      source_name = "CrCL"
     )
   )
 
@@ -41,56 +41,56 @@ Shi_2026_vancomycin <- function() {
   # not retained in the final model; documented here only and not referenced in model().
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened on CL and V in forward selection (Supplementary Table S2, source name AGE;",
         "cohort mean 44.04 +/- 13.94 years in Table 1, 45.03 +/- 14.28 years in Table 5).",
         "Not retained after CrCL entered on CL in Round 1.",
         sep = " "
       ),
-      source_name        = "AGE"
+      source_name = "AGE"
     ),
     SEXF = list(
-      description        = "Sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = paste(
+      notes = paste(
         "Screened as additive shift on CL and V in forward selection (Supplementary Table S2, source name GEND).",
         "Not retained. Cohort sex balance is reported as 60 male / 33 female (35.5% female) in Results and Discussion",
         "text, and as 63 male (67.74%, implying 32.26% female) in Table 1.",
         sep = " "
       ),
-      source_name        = "GEND"
+      source_name = "GEND"
     ),
     BMI = list(
-      description        = "Body mass index",
-      units              = "kg/m^2",
-      type               = "continuous",
+      description = "Body mass index",
+      units = "kg/m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened on CL and V in forward selection (Supplementary Table S2, source name BMI;",
         "cohort mean 23.54 +/- 3.28 kg/m^2 in Table 1). Entered on V (exponential form) in forward selection",
         "Round 2 (dOFV = -5.217, p < 0.05), then removed in backward elimination Round 2 (Table S3, dOFV = +5.217 < 10.83).",
         sep = " "
       ),
-      source_name        = "BMI"
+      source_name = "BMI"
     )
   )
 
   population <- list(
-    species              = "human",
-    n_subjects           = 93L,
-    n_studies            = 1L,
-    n_concentrations     = 183L,
-    age_range            = ">= 18 years (inclusion criterion; mean 44.04 +/- 13.94 years in Table 1)",
-    bmi_mean_sd          = "23.54 +/- 3.28 kg/m^2 (Table 1)",
-    sex_female_pct       = 35.5,
-    race_ethnicity       = "Not reported (single-center Chinese hospital cohort)",
-    disease_state        = "Adult hospitalized patients with burns and confirmed infection receiving IV vancomycin (excluding patients requiring renal replacement therapy or experiencing serious adverse drug reactions)",
+    species = "human",
+    n_subjects = 93L,
+    n_studies = 1L,
+    n_concentrations = 183L,
+    age_range = ">= 18 years (inclusion criterion; mean 44.04 +/- 13.94 years in Table 1)",
+    bmi_mean_sd = "23.54 +/- 3.28 kg/m^2 (Table 1)",
+    sex_female_pct = 35.5,
+    race_ethnicity = "Not reported (single-center Chinese hospital cohort)",
+    disease_state = "Adult hospitalized patients with burns and confirmed infection receiving IV vancomycin (excluding patients requiring renal replacement therapy or experiencing serious adverse drug reactions)",
     burn_characteristics = paste(
       "Burn cause (Table 1): flame 59 (63.44%), hydrothermal solution 15 (16.13%), electrical shock 8 (8.60%),",
       "heating power 7 (7.53%), chemical agents 4 (4.30%).",
@@ -100,10 +100,10 @@ Shi_2026_vancomycin <- function() {
       "Median days since injury (DSI) at vancomycin initiation: 4 days (6 patients treated within 48 h).",
       sep = " "
     ),
-    renal_function       = "Estimated CrCL mean 116.82 +/- 40.38 mL/min (Table 1; Table 5 lists 120.32 +/- 43.72 mL/min); reference 111.67 mL/min in Equation 2",
-    dose_range           = "1 g (1000 mg) IV infusion over 3 h every 12 h, no loading dose",
-    regions              = "China (single center: Department of Burns, Ruijin Hospital, Shanghai, 2017-2019)",
-    notes                = paste(
+    renal_function = "Estimated CrCL mean 116.82 +/- 40.38 mL/min (Table 1; Table 5 lists 120.32 +/- 43.72 mL/min); reference 111.67 mL/min in Equation 2",
+    dose_range = "1 g (1000 mg) IV infusion over 3 h every 12 h, no loading dose",
+    regions = "China (single center: Department of Burns, Ruijin Hospital, Shanghai, 2017-2019)",
+    notes = paste(
       "Prospective, open-label clinical PK study (Ethics approval M012017; Shi 2026 Table 1).",
       "183 steady-state trough (0.5 h pre-dose) and peak (1 h post-infusion) serum concentrations",
       "(range 0.1-46.2 mg/L; Abbott i2000 immunoassay quantification range 0.24-100 mg/L) obtained after",

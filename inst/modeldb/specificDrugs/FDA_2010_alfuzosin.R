@@ -14,23 +14,23 @@ FDA_2010_alfuzosin <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Related linearly to apparent clearance: CL/F (L/h) = 7.88 + 0.535 * WT",
         "(FDA review p. 50 / PDF p. 47; Table 5). Pediatric popPK cohort spanned",
         "approximately 10-88 kg (Figure 4, review p. 46 / PDF p. 43)."
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     FORM_SOLUTION = list(
-      description        = "Oral-solution formulation indicator (1 = 0.2 mg/mL oral solution, 0 = 1.5 mg extended-release pediatric tablet)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Oral-solution formulation indicator (1 = 0.2 mg/mL oral solution, 0 = 1.5 mg extended-release pediatric tablet)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (1.5 mg extended-release pediatric tablet; typical Ka = 0.0990 1/h)",
-      notes              = paste(
+      notes = paste(
         "The FDA review writes Ka (1/h) = TVKA + theta(6) * (1 - FORN) with",
         "FORN = 1 for tablet and FORN = 0 for solution (review pp. 50-51 / PDF",
         "pp. 47-48, Table 5 footnote a). Defining FORM_SOLUTION = 1 - FORN keeps",
@@ -39,65 +39,65 @@ FDA_2010_alfuzosin <- function() {
         "solution (typical Ka = 0.293 1/h). Children 2-7 years received oral",
         "solution TID; children/adolescents 8-16 years received ER tablets BID."
       ),
-      source_name        = "FORN (FORM_SOLUTION = 1 - FORN)"
+      source_name = "FORN (FORM_SOLUTION = 1 - FORN)"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
       description = "Sex indicator (female)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
       source_name = "Sex"
     ),
     AGE = list(
       description = "Age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened in Study POH0209 (n = 209; range 2-16 years); not statistically significant after inclusion of body weight and not retained in the final model (FDA review p. 50 / PDF p. 47).",
+      units = "years",
+      type = "continuous",
+      notes = "Screened in Study POH0209 (n = 209; range 2-16 years); not statistically significant after inclusion of body weight and not retained in the final model (FDA review p. 50 / PDF p. 47).",
       source_name = "Age"
     ),
     RACE = list(
       description = "Race",
-      units       = "(categorical)",
-      type        = "categorical",
-      notes       = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
+      units = "(categorical)",
+      type = "categorical",
+      notes = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
       source_name = "Race"
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
+      units = "mL/min",
+      type = "continuous",
+      notes = "Screened in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
       source_name = "CLCR"
     ),
     DOSE = list(
       description = "Dose group (0.1 vs 0.2 mg/kg/day)",
-      units       = "mg/kg/day",
-      type        = "binary",
-      notes       = "Screened as a binary covariate (0.1 vs 0.2 mg/kg/day) in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
+      units = "mg/kg/day",
+      type = "binary",
+      notes = "Screened as a binary covariate (0.1 vs 0.2 mg/kg/day) in Study POH0209 (n = 209); not statistically significant and not retained in the final model (FDA review p. 50 / PDF p. 47).",
       source_name = "Dose"
     )
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "alfuzosin", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "alfuzosin", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "alfuzosin", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "alfuzosin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "alfuzosin", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 209L,
+    species = "human",
+    n_subjects = 209L,
     n_observations = 841L,
-    n_studies      = 3L,
-    age_range      = "2-16 years",
-    weight_range   = "approx. 10-88 kg (read from Figure 4; text compares ~10 kg vs ~70 kg)",
-    disease_state  = "pediatric patients with elevated detrusor leak point pressure (>= 40 cm H2O) of neuropathic etiology, with or without hydronephrosis",
-    dose_range     = "0.1 or 0.2 mg/kg/day orally (0.2 mg/mL solution TID for ages 2-7 years, ceiling 7.5 mg/day; 1.5 mg ER tablet BID for ages 8-16 years, ceiling 10 mg/day)",
-    formulations   = "oral solution (n = 134, 572 samples) and extended-release tablet (n = 75, 269 samples)",
-    notes          = paste(
+    n_studies = 3L,
+    age_range = "2-16 years",
+    weight_range = "approx. 10-88 kg (read from Figure 4; text compares ~10 kg vs ~70 kg)",
+    disease_state = "pediatric patients with elevated detrusor leak point pressure (>= 40 cm H2O) of neuropathic etiology, with or without hydronephrosis",
+    dose_range = "0.1 or 0.2 mg/kg/day orally (0.2 mg/mL solution TID for ages 2-7 years, ceiling 7.5 mg/day; 1.5 mg ER tablet BID for ages 8-16 years, ceiling 10 mg/day)",
+    formulations = "oral solution (n = 134, 572 samples) and extended-release tablet (n = 75, 269 samples)",
+    notes = paste(
       "Sponsor (sanofi-aventis) pooled population PK analysis (Study POH0209)",
       "across Studies PKM6270, EFC5722, and EFC6269 (FDA review pp. 46, 50-51 /",
       "PDF pp. 43, 47-48). Baseline sex, race, and numeric weight summary",

@@ -35,36 +35,36 @@ FDA_2022_methylphenidate <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "methylphenidate",
-      units    = "mg",
+      analyte = "methylphenidate",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 37L,
-    n_studies      = 1L,
-    studies        = paste(
+    species = "human",
+    n_subjects = 37L,
+    n_studies = 1L,
+    studies = paste(
       "ANDA 206497 Pivotal Study MPTP-12012 (first reference treatment arm:",
       "Daytrana 30 mg/9 h transdermal system, NDA 021514, Lot 58415; 48",
       "enrolled and dosed, 37 completed and included in the PK analysis)."
     ),
-    age_range      = "19-45 years",
-    age_mean_sd    = "27.4 +/- 6.7 years",
-    bmi_range      = "19-30 kg/m^2",
-    bmi_mean_sd    = "24.8 +/- 3.3 kg/m^2",
+    age_range = "19-45 years",
+    age_mean_sd = "27.4 +/- 6.7 years",
+    bmi_range = "19-30 kg/m^2",
+    bmi_mean_sd = "24.8 +/- 3.3 kg/m^2",
     sex_female_pct = 40.5,
     race_ethnicity = c(Caucasian = 75.7, Black = 18.9, Hispanic = 8.1, Asian = 2.7, Other = 2.7),
-    disease_state  = "Healthy adult volunteers (fasting conditions)",
-    dose_range     = paste(
+    disease_state = "Healthy adult volunteers (fasting conditions)",
+    dose_range = paste(
       "Single 9 h transdermal application of Daytrana 30 mg/9 h (3.3 mg/h;",
       "37.5 cm^2 patch containing 82.5 mg total methylphenidate base) to",
       "intact skin of the hip"
     ),
-    regions        = "Not stated (United States ANDA submission)",
-    notes          = paste(
+    regions = "Not stated (United States ANDA submission)",
+    notes = paste(
       "Baseline demographics from Single-Dose PK Endpoint Bioequivalence Study",
       "Review Table 7 (PDF p. 384; N = 37 completing subjects, 15 female and",
       "22 male; body weight not tabulated separately from BMI; race/ethnicity",

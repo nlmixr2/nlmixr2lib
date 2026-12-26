@@ -30,35 +30,35 @@ Cooper_2018_droperidol <- function() {
   dosing <- c("depot", "central")
 
   compartmentData <- list(
-    depot       = list(analyte = "droperidol", units = "mg", specimen = "administration site", verified = TRUE),
-    transit1    = list(analyte = "droperidol", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "droperidol", units = "mg", specimen = "whole blood",         verified = TRUE),
-    peripheral1 = list(analyte = "droperidol", units = "mg", specimen = "tissue",              verified = TRUE)
+    depot = list(analyte = "droperidol", units = "mg", specimen = "administration site", verified = TRUE),
+    transit1 = list(analyte = "droperidol", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "droperidol", units = "mg", specimen = "whole blood", verified = TRUE),
+    peripheral1 = list(analyte = "droperidol", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species        = "human",
-    n_subjects     = 7L,
-    n_studies      = 1L,
-    age_range      = "20-43 years",
-    age_median     = "23 years",
-    weight_range   = "65-98 kg",
-    weight_median  = "73 kg",
-    height_range   = "170-195 cm",
-    height_median  = "180 cm",
+    species = "human",
+    n_subjects = 7L,
+    n_studies = 1L,
+    age_range = "20-43 years",
+    age_median = "23 years",
+    weight_range = "65-98 kg",
+    weight_median = "73 kg",
+    height_range = "170-195 cm",
+    height_median = "180 cm",
     sex_female_pct = 0,
-    disease_state  = "Healthy adult male volunteers (BMI < 28 kg/m^2, screening QTc <= 480 ms)",
-    dose_range     = paste(
+    disease_state = "Healthy adult male volunteers (BMI < 28 kg/m^2, screening QTc <= 480 ms)",
+    dose_range = paste(
       "Single 0.02 mg/kg intranasal dose in 12.5-kg weight bands",
       "(1.0-2.0 mg via LMA Mucosal Atomiser Device; mean 1.63 mg,",
       "95% CI 1.4-1.8 mg), followed after a 1-week washout by a",
       "single 0.02 mg/kg slow 10-min IV injection (mean 1.53 mg,",
       "95% CI 1.3-1.7 mg)."
     ),
-    regions        = "Australia (Emergency Department, Dandenong Hospital, Monash Health, Victoria)",
-    notes          = paste(
+    regions = "Australia (Emergency Department, Dandenong Hospital, Monash Health, Victoria)",
+    notes = paste(
       "Open-label crossover trial (ACTRN12614000514606; Methods 'Study",
       "design', 'Study treatment', Results paragraph 1). Blood samples",
       "drawn pre-dose and at 15, 30, 45, 60, 120 min and 4, 6, 8, 10 h",

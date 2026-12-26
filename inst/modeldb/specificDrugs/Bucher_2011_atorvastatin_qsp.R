@@ -40,10 +40,31 @@ Bucher_2011_atorvastatin_qsp <- function() {
   vignette <- "Bucher_2011_atorvastatin_qsp"
 
   paper_specific_parameters <- c(
-    "ASL_m0", "AS_m0", "cyp3a4_rel", "k_cr", "k_pon_asl", "k_pon_oh", "kex_as", "kex_asl",
-    "kex_aslooh", "kex_aslpoh", "kex_asooh", "kex_aspoh", "ki_ugt", "kim_as", "kim_asl",
-    "kim_aslooh", "kim_aslpoh", "kim_asooh", "kim_aspoh", "rmax_aslooh", "rmax_aslpoh",
-    "rmax_asooh", "rmax_aspoh", "rmax_ugt", "ugt1a3_rel"
+    "ASL_m0",
+    "AS_m0",
+    "cyp3a4_rel",
+    "k_cr",
+    "k_pon_asl",
+    "k_pon_oh",
+    "kex_as",
+    "kex_asl",
+    "kex_aslooh",
+    "kex_aslpoh",
+    "kex_asooh",
+    "kex_aspoh",
+    "ki_ugt",
+    "kim_as",
+    "kim_asl",
+    "kim_aslooh",
+    "kim_aslpoh",
+    "kim_asooh",
+    "kim_aspoh",
+    "rmax_aslooh",
+    "rmax_aslpoh",
+    "rmax_asooh",
+    "rmax_aspoh",
+    "rmax_ugt",
+    "ugt1a3_rel"
   )
   units <- list(
     time = "min",

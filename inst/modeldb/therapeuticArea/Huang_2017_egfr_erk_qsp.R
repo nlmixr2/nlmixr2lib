@@ -28,17 +28,117 @@ Huang_2017_egfr_erk_qsp <- function() {
   )
   vignette <- "Huang_2017_egfr_erk_qsp"
   paper_specific_parameters <- c(
-    "braf_0", "cdc25c_0", "drug1_0", "drug2_0", "drug3_0", "egf0", "egfr_0", "erk_0", "gap_0",
-    "grb2_0", "grb2_sos_0", "k10b", "k126", "k127", "k17", "k19", "k20", "k200", "k25", "k28",
-    "k288", "k3", "k300", "k32", "k34", "k35", "k36", "k37", "k4", "k40", "k401", "k402", "k403",
-    "k43", "k44", "k45", "k52", "k56", "k6", "k60", "k61", "k8", "kadd1", "kadd2", "kadd3",
-    "kadd4", "kd1", "kd10", "kd126", "kd127", "kd13", "kd15", "kd17", "kd18", "kd19", "kd2",
-    "kd20", "kd21", "kd214", "kd222", "kd224", "kd226", "kd23", "kd230", "kd231", "kd25", "kd28",
-    "kd288", "kd29", "kd32", "kd33", "kd34", "kd35", "kd36", "kd37", "kd4", "kd40", "kd401",
-    "kd402", "kd403", "kd41", "kd42", "kd43", "kd44", "kd45", "kd47", "kd48", "kd49", "kd5",
-    "kd50", "kd52", "kd53", "kd55", "kd56", "kd57", "kd58", "kd60", "kd61", "kd63", "kd8",
-    "kdadd1", "kdadd2", "kdadd3", "kdadd4", "phosphatase1_0", "phosphatase2_0", "phosphatase3_0",
-    "prot_0", "ras_gdp_0", "shc_0", "sos_0"
+    "braf_0",
+    "cdc25c_0",
+    "drug1_0",
+    "drug2_0",
+    "drug3_0",
+    "egf0",
+    "egfr_0",
+    "erk_0",
+    "gap_0",
+    "grb2_0",
+    "grb2_sos_0",
+    "k10b",
+    "k126",
+    "k127",
+    "k17",
+    "k19",
+    "k20",
+    "k200",
+    "k25",
+    "k28",
+    "k288",
+    "k3",
+    "k300",
+    "k32",
+    "k34",
+    "k35",
+    "k36",
+    "k37",
+    "k4",
+    "k40",
+    "k401",
+    "k402",
+    "k403",
+    "k43",
+    "k44",
+    "k45",
+    "k52",
+    "k56",
+    "k6",
+    "k60",
+    "k61",
+    "k8",
+    "kadd1",
+    "kadd2",
+    "kadd3",
+    "kadd4",
+    "kd1",
+    "kd10",
+    "kd126",
+    "kd127",
+    "kd13",
+    "kd15",
+    "kd17",
+    "kd18",
+    "kd19",
+    "kd2",
+    "kd20",
+    "kd21",
+    "kd214",
+    "kd222",
+    "kd224",
+    "kd226",
+    "kd23",
+    "kd230",
+    "kd231",
+    "kd25",
+    "kd28",
+    "kd288",
+    "kd29",
+    "kd32",
+    "kd33",
+    "kd34",
+    "kd35",
+    "kd36",
+    "kd37",
+    "kd4",
+    "kd40",
+    "kd401",
+    "kd402",
+    "kd403",
+    "kd41",
+    "kd42",
+    "kd43",
+    "kd44",
+    "kd45",
+    "kd47",
+    "kd48",
+    "kd49",
+    "kd5",
+    "kd50",
+    "kd52",
+    "kd53",
+    "kd55",
+    "kd56",
+    "kd57",
+    "kd58",
+    "kd60",
+    "kd61",
+    "kd63",
+    "kd8",
+    "kdadd1",
+    "kdadd2",
+    "kdadd3",
+    "kdadd4",
+    "phosphatase1_0",
+    "phosphatase2_0",
+    "phosphatase3_0",
+    "prot_0",
+    "ras_gdp_0",
+    "shc_0",
+    "sos_0"
   )
   units <- list(time = "s", dosing = "M", concentration = "molecules/cell")
 
@@ -187,136 +287,786 @@ Huang_2017_egfr_erk_qsp <- function() {
   )
 
   compartmentData <- list(
-    egf = list(analyte = "epidermal growth factor (extracellular ligand, clamped input)", units = "M", specimen = "not applicable", verified = TRUE),
-    egfr = list(analyte = "EGFR-ERK pathway molecular species 'EGFR'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfr = list(analyte = "EGFR-ERK pathway molecular species 'EGF-EGFR'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfr2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR)2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egfri = list(analyte = "EGFR-ERK pathway molecular species 'EGFRi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    proti = list(analyte = "EGFR-ERK pathway molecular species 'Proti'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfri = list(analyte = "EGFR-ERK pathway molecular species 'EGF-EGFRi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfri2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi)2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    prot = list(analyte = "EGFR-ERK pathway molecular species 'Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    gap = list(analyte = "EGFR-ERK pathway molecular species 'GAP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egfi = list(analyte = "EGFR-ERK pathway molecular species 'EGFi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_grb2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_grb2_sos = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_grb2_sos_ras_gdp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_grb2_sos_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    grb2 = list(analyte = "EGFR-ERK pathway molecular species 'Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    sos = list(analyte = "EGFR-ERK pathway molecular species 'Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    ras_gdp = list(analyte = "EGFR-ERK pathway molecular species 'Ras-GDP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_ras_gdp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    grb2_sos = list(analyte = "EGFR-ERK pathway molecular species 'Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    shc = list(analyte = "EGFR-ERK pathway molecular species 'Shc'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shc = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_ras_gdp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    shcp_grb2_sos = list(analyte = "EGFR-ERK pathway molecular species 'Shc*-Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    shcp_grb2 = list(analyte = "EGFR-ERK pathway molecular species 'Shc*-Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    shcp = list(analyte = "EGFR-ERK pathway molecular species 'Shc*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf = list(analyte = "EGFR-ERK pathway molecular species 'BRaf'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    ras_gtpp = list(analyte = "EGFR-ERK pathway molecular species 'Ras-GTP*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    phosphatase1 = list(analyte = "EGFR-ERK pathway molecular species 'Phosphatase1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    brafp = list(analyte = "EGFR-ERK pathway molecular species 'BRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    brafp_phosphatase1 = list(analyte = "EGFR-ERK pathway molecular species 'BRaf*-phosphatase1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek = list(analyte = "EGFR-ERK pathway molecular species 'MEK'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_brafp = list(analyte = "EGFR-ERK pathway molecular species 'MEK-BRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p_brafp = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P-BRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_pp = list(analyte = "EGFR-ERK pathway molecular species 'MEK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_pp_phosphatase2 = list(analyte = "EGFR-ERK pathway molecular species 'MEK-PP-phosphatase2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    phosphatase2 = list(analyte = "EGFR-ERK pathway molecular species 'phosphatase2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p_phosphatase2 = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P-phosphatase2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk = list(analyte = "EGFR-ERK pathway molecular species 'ERK'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_mek_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERK-MEK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_p = list(analyte = "EGFR-ERK pathway molecular species 'ERK-P'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_p_mek_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERK-P-MEK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    phosphatase3 = list(analyte = "EGFR-ERK pathway molecular species 'phosphatase3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_pp_phosphatase3 = list(analyte = "EGFR-ERK pathway molecular species 'ERK-PP-phosphatase3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erk_p_phosphatase3 = list(analyte = "EGFR-ERK pathway molecular species 'ERK-P-phosphatase3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shc = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp_grb2 = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp_grb2_sos = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp_grb2_sos_ras_gdp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp_grb2_sos_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    ras_gtpi = list(analyte = "EGFR-ERK pathway molecular species 'Ras-GTPi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_ras_gtpi = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-Ras-GTPi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    ras_gtpip = list(analyte = "EGFR-ERK pathway molecular species 'Ras-GTPi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    brafip = list(analyte = "EGFR-ERK pathway molecular species 'BRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    brafip_phosphatase1 = list(analyte = "EGFR-ERK pathway molecular species 'BRafi*-phosphatase1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_brafip = list(analyte = "EGFR-ERK pathway molecular species 'MEK-BRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    meki_p = list(analyte = "EGFR-ERK pathway molecular species 'MEKi-P'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p_brafip = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P-BRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    meki_pp = list(analyte = "EGFR-ERK pathway molecular species 'MEKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    meki_pp_phosphatase2 = list(analyte = "EGFR-ERK pathway molecular species 'MEKi-PP-phosphatase2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    meki_p_phosphatase2 = list(analyte = "EGFR-ERK pathway molecular species 'MEKi-P-phosphatase2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_meki_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-MEKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_p = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-P'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_p_meki_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-P-MEKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_pp = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_pp_phosphatase3 = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-PP-phosphatase3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    erki_p_phosphatase3 = list(analyte = "EGFR-ERK pathway molecular species 'ERKi-P-phosphatase3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_ras_gdp_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_ras_gtp_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_grb2_sos_erk_pp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-ERK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_grb2_sos_erki_pp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-ERKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_gap_shcp_grb2_sos_erk_pp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-ERK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrip2_gap_shcp_grb2_sos_erki_pp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-ERKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    sos_erk_pp = list(analyte = "EGFR-ERK pathway molecular species 'Sos-ERK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    sos_erki_pp = list(analyte = "EGFR-ERK pathway molecular species 'Sos-ERKi-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    sosi = list(analyte = "EGFR-ERK pathway molecular species 'Sosi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    gap_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    gap_ras_gtpi = list(analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTPi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    gap_ras_gtpp = list(analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTP*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    gap_ras_gtpip = list(analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTPi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    drug1 = list(analyte = "MEK inhibitor (extracellular drug concentration, clamped input)", units = "M", specimen = "not applicable", verified = TRUE),
-    drug2 = list(analyte = "EGFR inhibitor (extracellular drug concentration, clamped input)", units = "M", specimen = "not applicable", verified = TRUE),
-    drug3 = list(analyte = "BRaf inhibitor (extracellular drug concentration, clamped input)", units = "M", specimen = "not applicable", verified = TRUE),
-    mek_drug1 = list(analyte = "EGFR-ERK pathway molecular species 'MEK-Drug1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egfr_drug2 = list(analyte = "EGFR-ERK pathway molecular species 'EGFR-Drug2'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_drug3 = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    cdc25c = list(analyte = "EGFR-ERK pathway molecular species 'CDC25C'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    cdc25cp = list(analyte = "EGFR-ERK pathway molecular species 'CDC25C*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    cdc25c_erk_pp = list(analyte = "EGFR-ERK pathway molecular species 'CDC25C-ERK-PP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    egf_egfrp2_cdc25cp = list(analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-CDC25C*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    craf = list(analyte = "EGFR-ERK pathway molecular species 'CRaf'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_craf_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-CRaf-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    crafp = list(analyte = "EGFR-ERK pathway molecular species 'CRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    crafp_phosphatase1 = list(analyte = "EGFR-ERK pathway molecular species 'CRaf*-phosphatase1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_crafp = list(analyte = "EGFR-ERK pathway molecular species 'MEK-CRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p_crafp = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P-CRaf*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_craf_ras_gtpi = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-CRaf-Ras-GTPi'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    crafip = list(analyte = "EGFR-ERK pathway molecular species 'CRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    crafip_phosphatase1 = list(analyte = "EGFR-ERK pathway molecular species 'CRafi*-phosphatase1'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_crafip = list(analyte = "EGFR-ERK pathway molecular species 'MEK-CRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    mek_p_crafip = list(analyte = "EGFR-ERK pathway molecular species 'MEK-P-CRafi*'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_drug3_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    brafp_drug3 = list(analyte = "EGFR-ERK pathway molecular species 'BRaf*-Drug3'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    braf_drug3_craf_ras_gtp = list(analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3-CRaf-Ras-GTP'", units = "molecules/cell", specimen = "not applicable", verified = TRUE),
-    auc_pperk = list(analyte = "running 2-hour integral of active doubly phosphorylated ERK (ERK-PP + ERKi-PP)", units = "molecules*s/cell", specimen = "not applicable", verified = TRUE),
-    auc_egfr = list(analyte = "running 2-hour integral of free surface EGFR", units = "molecules*s/cell", specimen = "not applicable", verified = TRUE),
-    auc_braf = list(analyte = "running 2-hour integral of free BRaf", units = "molecules*s/cell", specimen = "not applicable", verified = TRUE),
-    auc_mek = list(analyte = "running 2-hour integral of free MEK", units = "molecules*s/cell", specimen = "not applicable", verified = TRUE)
+    egf = list(
+      analyte = "epidermal growth factor (extracellular ligand, clamped input)",
+      units = "M",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egfr = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGFR'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfr = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGF-EGFR'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfr2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR)2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egfri = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGFRi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    proti = list(
+      analyte = "EGFR-ERK pathway molecular species 'Proti'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfri = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGF-EGFRi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfri2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi)2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    prot = list(
+      analyte = "EGFR-ERK pathway molecular species 'Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gap = list(
+      analyte = "EGFR-ERK pathway molecular species 'GAP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egfi = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGFi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_grb2_sos_ras_gdp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GDP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_grb2_sos_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    sos = list(
+      analyte = "EGFR-ERK pathway molecular species 'Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ras_gdp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Ras-GDP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_ras_gdp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species 'Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    shc = list(
+      analyte = "EGFR-ERK pathway molecular species 'Shc'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shc = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_ras_gdp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    shcp_grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species 'Shc*-Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    shcp_grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'Shc*-Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    shcp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Shc*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ras_gtpp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Ras-GTP*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    phosphatase1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'Phosphatase1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    brafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    brafp_phosphatase1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf*-phosphatase1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_brafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-BRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p_brafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P-BRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_pp_phosphatase2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-PP-phosphatase2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    phosphatase2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'phosphatase2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p_phosphatase2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P-phosphatase2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_mek_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-MEK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_p = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-P'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_p_mek_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-P-MEK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    phosphatase3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'phosphatase3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_pp_phosphatase3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-PP-phosphatase3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erk_p_phosphatase3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERK-P-phosphatase3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shc = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp_grb2 = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp_grb2_sos = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp_grb2_sos_ras_gdp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GDP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp_grb2_sos_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ras_gtpi = list(
+      analyte = "EGFR-ERK pathway molecular species 'Ras-GTPi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_ras_gtpi = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-Ras-GTPi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ras_gtpip = list(
+      analyte = "EGFR-ERK pathway molecular species 'Ras-GTPi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    brafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    brafip_phosphatase1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRafi*-phosphatase1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_brafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-BRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    meki_p = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEKi-P'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p_brafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P-BRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    meki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    meki_pp_phosphatase2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEKi-PP-phosphatase2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    meki_p_phosphatase2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEKi-P-phosphatase2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_meki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-MEKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_p = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-P'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_p_meki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-P-MEKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_pp_phosphatase3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-PP-phosphatase3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    erki_p_phosphatase3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'ERKi-P-phosphatase3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_ras_gdp_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GDP-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_ras_gtp_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-Ras-GTP-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_ras_gdp_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GDP-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_ras_gtp_prot = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-Ras-GTP-Prot'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_grb2_sos_erk_pp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-Grb2-Sos-ERK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_grb2_sos_erki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-Grb2-Sos-ERKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_gap_shcp_grb2_sos_erk_pp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-GAP-SHC*-Grb2-Sos-ERK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrip2_gap_shcp_grb2_sos_erki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFRi*)2-GAP-SHC*-Grb2-Sos-ERKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    sos_erk_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Sos-ERK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    sos_erki_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'Sos-ERKi-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    sosi = list(
+      analyte = "EGFR-ERK pathway molecular species 'Sosi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gap_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gap_ras_gtpi = list(
+      analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTPi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gap_ras_gtpp = list(
+      analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTP*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    gap_ras_gtpip = list(
+      analyte = "EGFR-ERK pathway molecular species 'GAP-Ras-GTPi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    drug1 = list(
+      analyte = "MEK inhibitor (extracellular drug concentration, clamped input)",
+      units = "M",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    drug2 = list(
+      analyte = "EGFR inhibitor (extracellular drug concentration, clamped input)",
+      units = "M",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    drug3 = list(
+      analyte = "BRaf inhibitor (extracellular drug concentration, clamped input)",
+      units = "M",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_drug1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-Drug1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egfr_drug2 = list(
+      analyte = "EGFR-ERK pathway molecular species 'EGFR-Drug2'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_drug3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    cdc25c = list(
+      analyte = "EGFR-ERK pathway molecular species 'CDC25C'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    cdc25cp = list(
+      analyte = "EGFR-ERK pathway molecular species 'CDC25C*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    cdc25c_erk_pp = list(
+      analyte = "EGFR-ERK pathway molecular species 'CDC25C-ERK-PP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    egf_egfrp2_cdc25cp = list(
+      analyte = "EGFR-ERK pathway molecular species '(EGF-EGFR*)2-CDC25C*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    craf = list(
+      analyte = "EGFR-ERK pathway molecular species 'CRaf'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_craf_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-CRaf-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    crafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'CRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    crafp_phosphatase1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'CRaf*-phosphatase1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_crafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-CRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p_crafp = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P-CRaf*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_craf_ras_gtpi = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-CRaf-Ras-GTPi'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    crafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'CRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    crafip_phosphatase1 = list(
+      analyte = "EGFR-ERK pathway molecular species 'CRafi*-phosphatase1'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_crafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-CRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    mek_p_crafip = list(
+      analyte = "EGFR-ERK pathway molecular species 'MEK-P-CRafi*'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_drug3_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    brafp_drug3 = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf*-Drug3'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    braf_drug3_craf_ras_gtp = list(
+      analyte = "EGFR-ERK pathway molecular species 'BRaf-Drug3-CRaf-Ras-GTP'",
+      units = "molecules/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    auc_pperk = list(
+      analyte = "running 2-hour integral of active doubly phosphorylated ERK (ERK-PP + ERKi-PP)",
+      units = "molecules*s/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    auc_egfr = list(
+      analyte = "running 2-hour integral of free surface EGFR",
+      units = "molecules*s/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    auc_braf = list(
+      analyte = "running 2-hour integral of free BRaf",
+      units = "molecules*s/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    auc_mek = list(
+      analyte = "running 2-hour integral of free MEK",
+      units = "molecules*s/cell",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

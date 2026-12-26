@@ -28,81 +28,81 @@ FDA_2020_ofatumumab <- function() {
   # the ofatumumab molecular weight of 149 kDa (FDA BLA 125326 SUPPL-70
   # nonclinical review, PDF p. 260; consistent with Yu_2022_ofatumumab.R).
   compartmentData <- list(
-    depot        = list(analyte = "ofatumumab",    units = "mg",   specimen = "administration site", verified = TRUE),
-    central      = list(analyte = "ofatumumab",    units = "mg",   specimen = "plasma",              verified = TRUE),
-    peripheral1  = list(analyte = "ofatumumab",    units = "mg",   specimen = "plasma",              verified = TRUE),
-    total_target = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable",      verified = TRUE)
+    depot = list(analyte = "ofatumumab", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
+    total_target = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight (baseline; time-fixed)",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight (baseline; time-fixed)",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power effect (WT / 70)^beta on ka, CL, Q, Vc, ke(P), and ksyn0; reference body weight is 70 kg per Table 2-1 (WT70) and Reviewer's Analysis (p. 19).",
-      source_name        = "WT70"
+      notes = "Power effect (WT / 70)^beta on ka, CL, Q, Vc, ke(P), and ksyn0; reference body weight is 70 kg per Table 2-1 (WT70) and Reviewer's Analysis (p. 19).",
+      source_name = "WT70"
     ),
     SEXF = list(
-      description        = "Female sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Logit-scale shift on SC bioavailability F (beta = -0.152 in Table 2-1); females have lower steady-state AUC and Cmax than males at matched weight (Table 3-1, p. 18).",
-      source_name        = "female"
+      notes = "Logit-scale shift on SC bioavailability F (beta = -0.152 in Table 2-1); females have lower steady-state AUC and Cmax than males at matched weight (Table 3-1, p. 18).",
+      source_name = "female"
     ),
     DEVICE_AI = list(
-      description        = "Subcutaneous autoinjector device indicator (1 = autoinjector, 0 = pre-filled syringe)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Subcutaneous autoinjector device indicator (1 = autoinjector, 0 = pre-filled syringe)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (PFS)",
-      notes              = "Exponential effect exp(beta * DEVICE_AI) on complex elimination rate ke(P) per Table 2-1; set to 0 for pre-filled syringe and IV cohorts.",
-      source_name        = "auto-injector"
+      notes = "Exponential effect exp(beta * DEVICE_AI) on complex elimination rate ke(P) per Table 2-1; set to 0 for pre-filled syringe and IV cohorts.",
+      source_name = "auto-injector"
     ),
     ROUTE_IV = list(
-      description        = "Intravenous administration indicator (1 = IV, 0 = SC)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Intravenous administration indicator (1 = IV, 0 = SC)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (SC)",
-      notes              = "Exponential effect exp(beta * ROUTE_IV) on baseline target synthesis rate ksyn0 per Table 2-1; dose into 'central' for IV (ROUTE_IV = 1) and 'depot' for SC (ROUTE_IV = 0).",
-      source_name        = "IV"
+      notes = "Exponential effect exp(beta * ROUTE_IV) on baseline target synthesis rate ksyn0 per Table 2-1; dose into 'central' for IV (ROUTE_IV = 1) and 'depot' for SC (ROUTE_IV = 0).",
+      source_name = "IV"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Baseline age",
-      units              = "years",
-      type               = "continuous",
+      description = "Baseline age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Evaluated graphically by age quartiles in Study COMB157G2102 (18-55 years; Figure 3-3, p. 17) and not retained in the final population PK model; no elderly (>65 years) PK data were available.",
-      source_name        = "Age"
+      notes = "Evaluated graphically by age quartiles in Study COMB157G2102 (18-55 years; Figure 3-3, p. 17) and not retained in the final population PK model; no elderly (>65 years) PK data were available.",
+      source_name = "Age"
     ),
     BLBCELL = list(
-      description        = "Baseline CD19+ B-cell count",
-      units              = "cells/uL",
-      type               = "continuous",
+      description = "Baseline CD19+ B-cell count",
+      units = "cells/uL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Evaluated graphically by quartiles in Study COMB157G2102 (15-859 cells/uL; Figure 3-8, p. 21) and not retained in the final population PK model.",
-      source_name        = "Baseline B-cell"
+      notes = "Evaluated graphically by quartiles in Study COMB157G2102 (15-859 cells/uL; Figure 3-8, p. 21) and not retained in the final population PK model.",
+      source_name = "Baseline B-cell"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 1451L,
-    n_studies      = 5L,
-    age_range      = "18-56 years (Study 2102 quartiles 18-55 years; Phase 3 Studies 2301/2302 18-56 years)",
-    age_median     = "38 years (Phase 3 mean 38 years; Study 2102 Q2/Q3 boundary 37 years)",
-    weight_range   = "45-168 kg (Study 2102 quartiles: 45-61, 61-70, 70-85, 85-168 kg)",
-    weight_median  = "70 kg (reference weight WT70 and Study 2102 median)",
+    species = "human",
+    n_subjects = 1451L,
+    n_studies = 5L,
+    age_range = "18-56 years (Study 2102 quartiles 18-55 years; Phase 3 Studies 2301/2302 18-56 years)",
+    age_median = "38 years (Phase 3 mean 38 years; Study 2102 Q2/Q3 boundary 37 years)",
+    weight_range = "45-168 kg (Study 2102 quartiles: 45-61, 61-70, 70-85, 85-168 kg)",
+    weight_median = "70 kg (reference weight WT70 and Study 2102 median)",
     sex_female_pct = 68.0,
     race_ethnicity = c(White = 91.7, Black = 2.3, Asian = 2.3, Other = 3.7),
-    disease_state  = "Adults with relapsing forms of multiple sclerosis (RMS), including relapsing-remitting MS (RRMS), clinically isolated syndrome, and active secondary progressive disease.",
-    dose_range     = "COMB157G2301, COMB157G2302, COMB157G2102: 20 mg SC on Weeks 0, 1, 2 followed by 20 mg SC q4w from Week 4 (PFS or autoinjector). OMS112831: 3, 30, or 60 mg SC q12w or 60 mg SC q4w. OMS115102: 100, 300, or 700 mg IV.",
-    regions        = "Multi-regional (Europe, North America, South America, Asia, Africa; Clinical Review Tables 11 and 34).",
-    studies        = "COMB157G2301 (ASCLEPIOS I, n=465 ofatumumab), COMB157G2302 (ASCLEPIOS II, n=481 ofatumumab), COMB157G2102 (APLIOS, n=284: 141 AI, 143 PFS), OMS112831 (MIRROR, Phase 2 SC), OMS115102 (Phase 2 IV).",
-    notes          = "Pooled 5-study popPK analysis (N=1451: 1330 White, 34 Black, 33 Asian, 54 Other; FDA ClinPharm Review pp. 10, 20-21). Treatment-induced ADA incidence in Phase 3 was 2/923 (<1%), with no neutralizing antibodies detected."
+    disease_state = "Adults with relapsing forms of multiple sclerosis (RMS), including relapsing-remitting MS (RRMS), clinically isolated syndrome, and active secondary progressive disease.",
+    dose_range = "COMB157G2301, COMB157G2302, COMB157G2102: 20 mg SC on Weeks 0, 1, 2 followed by 20 mg SC q4w from Week 4 (PFS or autoinjector). OMS112831: 3, 30, or 60 mg SC q12w or 60 mg SC q4w. OMS115102: 100, 300, or 700 mg IV.",
+    regions = "Multi-regional (Europe, North America, South America, Asia, Africa; Clinical Review Tables 11 and 34).",
+    studies = "COMB157G2301 (ASCLEPIOS I, n=465 ofatumumab), COMB157G2302 (ASCLEPIOS II, n=481 ofatumumab), COMB157G2102 (APLIOS, n=284: 141 AI, 143 PFS), OMS112831 (MIRROR, Phase 2 SC), OMS115102 (Phase 2 IV).",
+    notes = "Pooled 5-study popPK analysis (N=1451: 1330 White, 34 Black, 33 Asian, 54 Other; FDA ClinPharm Review pp. 10, 20-21). Treatment-induced ADA incidence in Phase 3 was 2/923 (<1%), with no neutralizing antibodies detected."
   )
 
   ini({

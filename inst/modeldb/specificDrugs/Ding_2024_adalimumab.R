@@ -17,45 +17,45 @@ Ding_2024_adalimumab <- function() {
 
   covariateData <- list(
     FFM = list(
-      description        = "Fat-free mass",
-      units              = "kg",
-      type               = "continuous",
+      description = "Fat-free mass",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Theory-based allometric size metric scaled to standard adult male FFM of 56.1 kg with exponents 0.75 on CL/F and 1 on V/F (Ding 2024 Supplementary Table S4). Methods cite normal fat mass (NFM) per Xue et al. 2017 (ref 15; Holford NFM framework using Janmahasatian 2005 FFM), which reduces to FFM (Ffat = 0) in the final Table S4 equations.",
-      source_name        = "FFM"
+      notes = "Theory-based allometric size metric scaled to standard adult male FFM of 56.1 kg with exponents 0.75 on CL/F and 1 on V/F (Ding 2024 Supplementary Table S4). Methods cite normal fat mass (NFM) per Xue et al. 2017 (ref 15; Holford NFM framework using Janmahasatian 2005 FFM), which reduces to FFM (Ffat = 0) in the final Table S4 equations.",
+      source_name = "FFM"
     ),
     ADA_SIGNAL_TO_NOISE = list(
-      description        = "Anti-drug antibody immunoassay signal-to-negative-control ratio (ADA-S/N)",
-      units              = "(ratio)",
-      type               = "continuous",
+      description = "Anti-drug antibody immunoassay signal-to-negative-control ratio (ADA-S/N)",
+      units = "(ratio)",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-varying ratio of sample ECL signal to pooled drug-naive negative-control plasma signal after immunomagnetic ADA enrichment (sensitivity 0.4 ng/mL, drug tolerance 100 ug/mL). Strictly positive and measured in every sample: ~1 in ADA-negative samples (screening cut point factor S/N = 1.05), reaching >1000 in strongly positive samples. Uncalibrated and assay-specific (never pool across assays); enters CL/F as (ADA_SIGNAL_TO_NOISE / 30)^0.292 (Ding 2024 Supplementary Table S4). Use LOCF or linear interpolation on longitudinal records.",
-      source_name        = "ADA"
+      notes = "Time-varying ratio of sample ECL signal to pooled drug-naive negative-control plasma signal after immunomagnetic ADA enrichment (sensitivity 0.4 ng/mL, drug tolerance 100 ug/mL). Strictly positive and measured in every sample: ~1 in ADA-negative samples (screening cut point factor S/N = 1.05), reaching >1000 in strongly positive samples. Uncalibrated and assay-specific (never pool across assays); enters CL/F as (ADA_SIGNAL_TO_NOISE / 30)^0.292 (Ding 2024 Supplementary Table S4). Use LOCF or linear interpolation on longitudinal records.",
+      source_name = "ADA"
     )
   )
 
   compartmentData <- list(
-    depot   = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "adalimumab", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 49L, # Ding 2024 Methods & Supp Table S2: 49 ankylosing spondylitis patients in longitudinal PK cohort
+    species = "human",
+    n_subjects = 49L, # Ding 2024 Methods & Supp Table S2: 49 ankylosing spondylitis patients in longitudinal PK cohort
     n_observations = 201L, # Ding 2024 Results: 201 longitudinal plasma samples collected at baseline and pre-dose troughs
-    n_studies      = 1L, # Single-center prospective observational cohort (Sep 2021 - May 2023)
-    age_range      = "median 37 years (IQR 30-44)", # Ding 2024 Supp Table S2
-    age_median     = "37 years", # Ding 2024 Supp Table S2
-    weight_range   = "median 70 kg (IQR 60-75)", # Ding 2024 Supp Table S2
-    weight_median  = "70 kg", # Ding 2024 Supp Table S2
-    height_range   = "median 170 cm (IQR 165-172)", # Ding 2024 Supp Table S2
-    height_median  = "170 cm", # Ding 2024 Supp Table S2
+    n_studies = 1L, # Single-center prospective observational cohort (Sep 2021 - May 2023)
+    age_range = "median 37 years (IQR 30-44)", # Ding 2024 Supp Table S2
+    age_median = "37 years", # Ding 2024 Supp Table S2
+    weight_range = "median 70 kg (IQR 60-75)", # Ding 2024 Supp Table S2
+    weight_median = "70 kg", # Ding 2024 Supp Table S2
+    height_range = "median 170 cm (IQR 165-172)", # Ding 2024 Supp Table S2
+    height_median = "170 cm", # Ding 2024 Supp Table S2
     sex_female_pct = 24.5, # Ding 2024 Supp Table S2: 37/49 (75.5%) male, 12/49 (24.5%) female
     race_ethnicity = "Chinese (single-center cohort, Suzhou, China)",
-    disease_state  = "Ankylosing spondylitis (initiating or continuing adalimumab; biologically naive or prior biologic >= 6 months; no concomitant immunomodulatory drugs)",
-    dose_range     = "40 mg SC every 2 weeks (real-life clinical setting; plasma samples collected at baseline and prior to each subsequent injection)",
-    regions        = "China (Department of Rheumatology, First Affiliated Hospital of Soochow University, Suzhou)",
-    notes          = "Baseline demographics are Ding 2024 Supplementary Table S2. Plasma adalimumab concentrations were quantified by validated sandwich ELISA (LLOQ 62.5 ng/mL = 0.0625 mg/L; Supplementary Table S3); ADA-S/N was measured by immunomagnetic separation + MSD-ECL (SCPF 1.05; 44/49 = 90% developed persistent ADA within 24 weeks). A separate retrospective cross-sectional TDM cohort of 12 patients (8 Crohn's disease, 4 ankylosing spondylitis; Supplementary Table S5) was analyzed for ADA vs disease relapse and was not used in popPK estimation."
+    disease_state = "Ankylosing spondylitis (initiating or continuing adalimumab; biologically naive or prior biologic >= 6 months; no concomitant immunomodulatory drugs)",
+    dose_range = "40 mg SC every 2 weeks (real-life clinical setting; plasma samples collected at baseline and prior to each subsequent injection)",
+    regions = "China (Department of Rheumatology, First Affiliated Hospital of Soochow University, Suzhou)",
+    notes = "Baseline demographics are Ding 2024 Supplementary Table S2. Plasma adalimumab concentrations were quantified by validated sandwich ELISA (LLOQ 62.5 ng/mL = 0.0625 mg/L; Supplementary Table S3); ADA-S/N was measured by immunomagnetic separation + MSD-ECL (SCPF 1.05; 44/49 = 90% developed persistent ADA within 24 weeks). A separate retrospective cross-sectional TDM cohort of 12 patients (8 Crohn's disease, 4 ankylosing spondylitis; Supplementary Table S5) was analyzed for ADA vs disease relapse and was not used in popPK estimation."
   )
 
   ini({

@@ -1,37 +1,37 @@
 Hahn_2024_crystalloid_haemorrhage <- function() {
   description <- "Three-compartment catenary population volume kinetic model for intravenous crystalloid fluid after experimental blood withdrawal (haemorrhage) in healthy human volunteers"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
     TINF = list(
-      description        = "Duration of the intravenous crystalloid infusion",
-      units              = "h",
-      type               = "continuous",
+      description = "Duration of the intravenous crystalloid infusion",
+      units = "h",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion inhibition of k_peripheral1_peripheral2 against tad(central); 0.5 h (30 min) in this subgroup.",
-      source_name        = "Cov11"
+      notes = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion inhibition of k_peripheral1_peripheral2 against tad(central); 0.5 h (30 min) in this subgroup.",
+      source_name = "Cov11"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
     peripheral2 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 10L,
-    age_mean_sd    = "28 (12) years",
+    species = "human",
+    n_subjects = 10L,
+    age_mean_sd = "28 (12) years",
     weight_mean_sd = "75 (7) kg",
     sex_female_pct = 0,
-    disease_state  = "healthy male volunteers after 450 mL or 900 mL blood withdrawal (mean 650 mL)",
-    dose_range     = "Mean 1,841 +/- 136 mL IV over 30 min (rate 61 +/- 5 mL/min)",
-    regions        = "Sweden",
-    notes          = "Table 1 and Supplementary Material Section 14: 20 infusions in 10 healthy male volunteers (10 after 450 mL and 10 after 900 mL blood withdrawal), 463 plasma dilution observations, 20 urine collections (mean total urine volume 737 +/- 428 mL)."
+    disease_state = "healthy male volunteers after 450 mL or 900 mL blood withdrawal (mean 650 mL)",
+    dose_range = "Mean 1,841 +/- 136 mL IV over 30 min (rate 61 +/- 5 mL/min)",
+    regions = "Sweden",
+    notes = "Table 1 and Supplementary Material Section 14: 20 infusions in 10 healthy male volunteers (10 after 450 mL and 10 after 900 mL blood withdrawal), 463 plasma dilution observations, 20 urine collections (mean total urine volume 737 +/- 428 mL)."
   )
 
   ini({

@@ -25,11 +25,15 @@ Parkinson_2013_MRK560 <- function() {
   vignette <- "Parkinson_2013_MRK560"
 
   paper_specific_parameters <- c(
+    "f_dose_exp",
+    "f_dose_int",
+    "f_dose_slope",
+    "leci_insol",
+    "leci_sol",
+    "lpslope_insol",
 
-    "f_dose_exp", "f_dose_int", "f_dose_slope", "leci_insol", "leci_sol", "lpslope_insol",
-
-    "lpslope_sol", "lsl"
-
+    "lpslope_sol",
+    "lsl"
   )
   units <- list(time = "h", dosing = "umol/kg", concentration = "umol/L")
 

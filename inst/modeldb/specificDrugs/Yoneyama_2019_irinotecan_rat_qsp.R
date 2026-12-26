@@ -29,7 +29,15 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
   vignette <- "Yoneyama_2019_irinotecan"
 
   paper_specific_parameters <- c(
-    "cv_ratio", "ldmaxm", "ldmaxp", "ldmm", "ldmp", "lk_ent", "lk_ppc", "lk_sc", "ltol_coef"
+    "cv_ratio",
+    "ldmaxm",
+    "ldmaxp",
+    "ldmm",
+    "ldmp",
+    "lk_ent",
+    "lk_ppc",
+    "lk_sc",
+    "ltol_coef"
   )
   units <- list(
     time = "day",

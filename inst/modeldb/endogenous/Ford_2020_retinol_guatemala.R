@@ -52,8 +52,14 @@ Ford_2020_retinol_guatemala <- function() {
   dosing <- "absorb1"
 
   paper_specific_parameters <- c(
-    "fabs", "lk_absorb", "lk_hepato_plasma", "lk_plasma_loss", "lk_plasma_store_large",
-    "lk_plasma_store_small", "lk_store_large_loss", "lk_store_large_plasma",
+    "fabs",
+    "lk_absorb",
+    "lk_hepato_plasma",
+    "lk_plasma_loss",
+    "lk_plasma_store_large",
+    "lk_plasma_store_small",
+    "lk_store_large_loss",
+    "lk_store_large_plasma",
     "lk_store_small_plasma"
   )
   units <- list(

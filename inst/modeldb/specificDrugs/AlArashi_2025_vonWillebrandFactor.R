@@ -28,11 +28,11 @@ AlArashi_2025_vonWillebrandFactor <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight (third trimester)",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight (third trimester)",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Third-trimester body weight (except one woman measured in the second",
         "trimester; Table 2 footnote b). A priori allometric scaling at a 70 kg",
         "reference with exponents fixed to 0.75 on CL and 1 on V (Table 3",
@@ -40,7 +40,7 @@ AlArashi_2025_vonWillebrandFactor <- function() {
         "71.75-85 kg (n = 17; Table 2). Time-fixed per pregnancy.",
         sep = " "
       ),
-      source_name        = "Body weight"
+      source_name = "Body weight"
     )
   )
 
@@ -53,61 +53,61 @@ AlArashi_2025_vonWillebrandFactor <- function() {
   covariatesDataExcluded <- list(
     LBM = list(
       description = "Calculated lean body mass (Boer 1984 formula)",
-      units       = "kg",
-      type        = "continuous",
-      notes       = "Screened on CL and V via power function; did not improve model fit over body weight allometric scaling (Methods; Results)."
+      units = "kg",
+      type = "continuous",
+      notes = "Screened on CL and V via power function; did not improve model fit over body weight allometric scaling (Methods; Results)."
     ),
     AGE = list(
       description = "Maternal age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened on CL and V via power function; not significant (Results). Cohort median 28 years, IQR 24-30 years (Table 2)."
+      units = "years",
+      type = "continuous",
+      notes = "Screened on CL and V via power function; not significant (Results). Cohort median 28 years, IQR 24-30 years (Table 2)."
     ),
     BLOOD_GROUP_O = list(
       description = "ABO blood group O indicator (1 = group O, 0 = non-O)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened on CL and V as a categorical covariate; not significant (Results). 9 of 19 women (47%) had blood group O (Table 2)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened on CL and V as a categorical covariate; not significant (Results). 9 of 19 women (47%) had blood group O (Table 2)."
     ),
     VWF = list(
       description = "Endogenous VWF:Act level in the third trimester (>= 28 weeks gestational age)",
-      units       = "IU/mL",
-      type        = "continuous",
-      notes       = "Screened on CL and V; not significant (Results). Cohort median 0.26 IU/mL, IQR 0.15-0.45 IU/mL (n = 18; Table 2)."
+      units = "IU/mL",
+      type = "continuous",
+      notes = "Screened on CL and V; not significant (Results). Cohort median 0.26 IU/mL, IQR 0.15-0.45 IU/mL (n = 18; Table 2)."
     ),
     FVIII_BL = list(
       description = "Endogenous FVIII:C level in the third trimester (>= 28 weeks gestational age)",
-      units       = "IU/mL",
-      type        = "continuous",
-      notes       = "Screened on CL and V; not significant (Results). Cohort median 1.09 IU/mL, IQR 0.69-1.43 IU/mL (n = 18; Table 2)."
+      units = "IU/mL",
+      type = "continuous",
+      notes = "Screened on CL and V; not significant (Results). Cohort median 1.09 IU/mL, IQR 0.69-1.43 IU/mL (n = 18; Table 2)."
     )
   )
 
   compartmentData <- list(
     central = list(
-      analyte  = "von Willebrand factor",
-      units    = "IU",
+      analyte = "von Willebrand factor",
+      units = "IU",
       specimen = "plasma",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 19L,
-    n_studies      = 1L,
+    species = "human",
+    n_subjects = 19L,
+    n_studies = 1L,
     n_observations = 95L,
-    age_median     = "28 years (IQR 24-30 years)",
-    weight_median  = "75 kg (IQR 71.75-85 kg, n = 17; third trimester)",
+    age_median = "28 years (IQR 24-30 years)",
+    weight_median = "75 kg (IQR 71.75-85 kg, n = 17; third trimester)",
     sex_female_pct = 100,
-    disease_state  = paste(
+    disease_state = paste(
       "Pregnant women with von Willebrand disease (6 type 1, 13 type 2;",
       "historically lowest VWF:Ag/VWF:Ab/VWF:CB <= 0.30 IU/mL and/or",
       "FVIII:C <= 0.40 IU/mL) receiving prophylactic replacement therapy",
       "during delivery and postpartum (Table 2).",
       sep = " "
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Intravenous Haemate P (plasma-derived VWF/FVIII concentrate, 2.4:1",
       "VWF:FVIII ratio). Initial FVIII dosage median 32.6 IU/kg (IQR",
       "23.5-39.9, n = 12; corresponding to ~78.2 IU/kg VWF:Act) under Dutch",
@@ -116,8 +116,8 @@ AlArashi_2025_vonWillebrandFactor <- function() {
       "(target peak >= 1.50 IU/mL); median treatment duration 3 days (IQR 2-4).",
       sep = " "
     ),
-    regions        = "The Netherlands (Erasmus MC, University Medical Center Rotterdam; single center)",
-    notes          = paste(
+    regions = "The Netherlands (Erasmus MC, University Medical Center Rotterdam; single center)",
+    notes = paste(
       "Retrospective single-center cohort from the WiN and WiN-pro studies",
       "(NCT03521583), January 2008 to August 2022; PopPK developed on first",
       "documented pregnancy per woman (n = 19, 95 VWF:Act measurements, none",

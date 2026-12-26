@@ -25,19 +25,19 @@ Dean_2025_pfos_cyno <- function() {
   paper_specific_compartments <- "filtrate"
 
   compartmentData <- list(
-    depot       = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "PFOS", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "PFOS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PFOS", units = "mg", specimen = "tissue", verified = TRUE),
-    filtrate    = list(analyte = "PFOS", units = "mg", specimen = "urine", verified = TRUE)
+    filtrate = list(analyte = "PFOS", units = "mg", specimen = "urine", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Animal body weight (kg). Table 1 reports an average BW of 5 kg across",
         "the cynomolgus monkey PFOS datasets (footnote a notes the authors'",
         "fitting code used individual or group mean weights from Seacat et al.",
@@ -45,18 +45,18 @@ Dean_2025_pfos_cyno <- function() {
         "filtrate volume (Vfil = VfilC * WT), maximum reabsorption rate",
         "(Tm = Tmc * WT), and filtrate flow (Qfil = QfilC * QCC * WT^0.74)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   population <- list(
-    species       = "cynomolgus monkey (Macaca fascicularis)",
-    n_subjects    = NA_integer_,
-    n_studies     = 2L,
+    species = "cynomolgus monkey (Macaca fascicularis)",
+    n_subjects = NA_integer_,
+    n_studies = 2L,
     weight_median = "5 kg (average across specimens, Table 1)",
     disease_state = "healthy cynomolgus monkeys",
-    dose_range    = "0.03, 0.15, and 0.75 mg/kg/day daily oral for 26 weeks (Seacat et al. 2002); 2 mg/kg single IV bolus (Chang et al. 2012; n = 6 monkeys in Figure S2)",
-    notes         = paste(
+    dose_range = "0.03, 0.15, and 0.75 mg/kg/day daily oral for 26 weeks (Seacat et al. 2002); 2 mg/kg single IV bolus (Chang et al. 2012; n = 6 monkeys in Figure S2)",
+    notes = paste(
       "Fitted to raw PFOS oral and IV cynomolgus monkey data obtained from",
       "3M (Seacat et al. 2002; Chang et al. 2012; Chang 2020a, 2020b). Total",
       "animal count across both studies is not tabulated in Dean et al.",

@@ -1,46 +1,46 @@
 Hahn_2024_crystalloid_2000_2700mL <- function() {
   description <- "Three-compartment catenary population volume kinetic model for intravenous crystalloid fluid (2,000-2,700 mL over 30 min) in awake healthy human volunteers"
-  reference   <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
-  vignette    <- "Hahn_2024_crystalloid"
-  units       <- list(time = "min", dosing = "mL", concentration = "mL/mL")
+  reference <- "Hahn RG (2024) Front Physiol 15:1439035. doi:10.3389/fphys.2024.1439035"
+  vignette <- "Hahn_2024_crystalloid"
+  units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power covariate on central plasma volume vc centred on the subgroup mean body weight of 88 kg (Table 1 and Supplement Sections 4 and 9).",
-      source_name        = "Bodyweight"
+      notes = "Power covariate on central plasma volume vc centred on the subgroup mean body weight of 88 kg (Table 1 and Supplement Sections 4 and 9).",
+      source_name = "Bodyweight"
     ),
     TINF = list(
-      description        = "Duration of the intravenous crystalloid infusion",
-      units              = "h",
-      type               = "continuous",
+      description = "Duration of the intravenous crystalloid infusion",
+      units = "h",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion and post-infusion rate-constant windows against tad(central); 0.5 h (30 min) in this subgroup.",
-      source_name        = "Timecov1 / TimeCov3"
+      notes = "Converted to minutes (TINF * 60) inside model() to evaluate the during-infusion and post-infusion rate-constant windows against tad(central); 0.5 h (30 min) in this subgroup.",
+      source_name = "Timecov1 / TimeCov3"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "crystalloid fluid", units = "mL", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
     peripheral2 = list(analyte = "crystalloid fluid", units = "mL", specimen = "tissue", verified = TRUE),
-    urine       = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
+    urine = list(analyte = "crystalloid fluid", units = "mL", specimen = "urine", verified = TRUE)
   )
 
   population <- list(
-    species             = "human",
-    n_subjects          = 38L,
-    age_mean_sd         = "30 (7) years",
-    weight_mean_sd      = "88 (6) kg",
-    sex_female_pct      = 0,
+    species = "human",
+    n_subjects = 38L,
+    age_mean_sd = "30 (7) years",
+    weight_mean_sd = "88 (6) kg",
+    sex_female_pct = 0,
     baseline_hb_mean_sd = "139 (8) g/L",
-    disease_state       = "healthy volunteers (awake)",
-    dose_range          = "2,000-2,700 mL IV over 30 min (mean 2,170 +/- 143 mL; rate 72 +/- 5 mL/min)",
-    regions             = "Sweden",
-    notes               = "Table 1 and Supplementary Material Section 9: 38 infusions (30-min infusions only, 100% male), 1,153 plasma dilution observations, 81 urine collections (mean total urine volume 1,013 +/- 428 mL)."
+    disease_state = "healthy volunteers (awake)",
+    dose_range = "2,000-2,700 mL IV over 30 min (mean 2,170 +/- 143 mL; rate 72 +/- 5 mL/min)",
+    regions = "Sweden",
+    notes = "Table 1 and Supplementary Material Section 9: 38 infusions (30-min infusions only, 100% male), 1,153 plasma dilution observations, 81 urine collections (mean total urine volume 1,013 +/- 428 mL)."
   )
 
   ini({

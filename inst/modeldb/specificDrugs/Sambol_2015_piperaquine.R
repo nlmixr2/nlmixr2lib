@@ -37,8 +37,8 @@ Sambol_2015_piperaquine <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "piperaquine", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "piperaquine", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "piperaquine", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "piperaquine", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "piperaquine", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "piperaquine", units = "mg", specimen = "plasma", verified = TRUE)
   )
@@ -144,18 +144,18 @@ Sambol_2015_piperaquine <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 107L,
-    n_studies      = 1L,
-    n_occasions    = 218L,
+    species = "human",
+    n_subjects = 107L,
+    n_studies = 1L,
+    n_occasions = 218L,
     n_observations = 1282L,
-    age_range      = "206-693 days (approximately 6 months to 2 years)",
-    age_median     = "445 days (14.6 months; median of individual means across episodes)",
-    weight_range   = "5.1-12.5 kg",
-    weight_median  = "9.0 kg (median of individual means across episodes; 8.36 kg typical 1-year-old reference)",
+    age_range = "206-693 days (approximately 6 months to 2 years)",
+    age_median = "445 days (14.6 months; median of individual means across episodes)",
+    weight_range = "5.1-12.5 kg",
+    weight_median = "9.0 kg (median of individual means across episodes; 8.36 kg typical 1-year-old reference)",
     sex_female_pct = 40.2,
-    disease_state  = "Uncomplicated Plasmodium falciparum malaria in young Ugandan children (6 months to 2 years of age; NCT00527800)",
-    dose_range     = paste(
+    disease_state = "Uncomplicated Plasmodium falciparum malaria in young Ugandan children (6 months to 2 years of age; NCT00527800)",
+    dose_range = paste(
       "Oral dihydroartemisinin-piperaquine (Duo-Cotecxin) once daily for",
       "3 days: 20/160 mg DHA/piperaquine tetraphosphate salt per dose",
       "(92.32 mg piperaquine base) for WT 5.1-10.4 kg, and 30/240 mg per",

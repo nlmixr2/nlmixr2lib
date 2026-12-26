@@ -29,59 +29,59 @@ FDA_2008_anastrozole_fda <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "anastrozole", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "anastrozole", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "anastrozole", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "anastrozole", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "anastrozole", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight used for allometric power scaling (WT / 70)^exp on CL/F, V/F, and Q/F (Section 4.2, p. 73 and Table 12, p. 74). The reviewer's NONMEM control stream (pp. 73-74) is redacted under FOIA exemption (b)(4), so the exact reference weight used in fitting is not printed; 70 kg is applied as the standard reference weight and matches Study 0001 observed steady-state NCA in boys.",
-      source_name        = "WT"
+      notes = "Baseline body weight used for allometric power scaling (WT / 70)^exp on CL/F, V/F, and Q/F (Section 4.2, p. 73 and Table 12, p. 74). The reviewer's NONMEM control stream (pp. 73-74) is redacted under FOIA exemption (b)(4), so the exact reference weight used in fitting is not printed; 70 kg is applied as the standard reference weight and matches Study 0001 observed steady-state NCA in boys.",
+      source_name = "WT"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
-      description        = "Female sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); after accounting for body weight on CL/F, V/F, and Q/F, no gender effect remained."
+      notes = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); after accounting for body weight on CL/F, V/F, and Q/F, no gender effect remained."
     ),
     BSA = list(
-      description        = "Body surface area",
-      units              = "m^2",
-      type               = "continuous",
+      description = "Body surface area",
+      units = "m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); strongly correlated with body weight and showed no residual trend after weight adjustment."
+      notes = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); strongly correlated with body weight and showed no residual trend after weight adjustment."
     ),
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); correlated with body weight and showed no residual trend after weight adjustment."
+      notes = "Evaluated graphically by the FDA reviewer (Figures 5-7, pp. 66-70); correlated with body weight and showed no residual trend after weight adjustment."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 64L,
-    n_studies      = 2L,
+    species = "human",
+    n_subjects = 64L,
+    n_studies = 2L,
     n_observations = 593L,
-    age_range      = "3-18 years (28 girls <= 10 years: 19 aged 3-6 y, 9 aged 7-10 y; 36 boys 11-18 years)",
-    bsa_range      = "0.680-2.50 m^2 (25th-75th percentile 0.980-1.98 m^2; median 1.58 m^2; Table 8, p. 64)",
-    weight_range   = "approximately 15-125 kg pooled (girls ~15-55 kg, boys ~45-125 kg from Figure 6, p. 68; no numeric weight table printed)",
+    age_range = "3-18 years (28 girls <= 10 years: 19 aged 3-6 y, 9 aged 7-10 y; 36 boys 11-18 years)",
+    bsa_range = "0.680-2.50 m^2 (25th-75th percentile 0.980-1.98 m^2; median 1.58 m^2; Table 8, p. 64)",
+    weight_range = "approximately 15-125 kg pooled (girls ~15-55 kg, boys ~45-125 kg from Figure 6, p. 68; no numeric weight table printed)",
     sex_female_pct = 43.75,
-    disease_state  = "Precocious puberty in girls with McCune-Albright syndrome (Study 1033IL/0046, n = 28) and pubertal gynecomastia in boys (Study D5394C00001, n = 36)",
-    dose_range     = "Anastrozole 1 mg oral tablet once daily (up to 12 months in Study 0046; 6 months in Study 0001 with dense steady-state sampling at Day >= 14)",
-    regions        = "Multinational (Study 1033IL/0046: 14 centers in 7 countries; Study D5394C00001: 2 centers in USA)",
-    notes          = "Same sponsor-supplied pooled pediatric dataset as FDA_2008_anastrozole_sponsor (64 patients, 593 quantifiable plasma concentrations). Re-analyzed by the FDA pharmacometrics reviewer in NONMEM V1.1 using FOCE with eta-epsilon interaction and VSS = V + theta_4 parameterization (Section 4.2, pp. 65 and 73-74)."
+    disease_state = "Precocious puberty in girls with McCune-Albright syndrome (Study 1033IL/0046, n = 28) and pubertal gynecomastia in boys (Study D5394C00001, n = 36)",
+    dose_range = "Anastrozole 1 mg oral tablet once daily (up to 12 months in Study 0046; 6 months in Study 0001 with dense steady-state sampling at Day >= 14)",
+    regions = "Multinational (Study 1033IL/0046: 14 centers in 7 countries; Study D5394C00001: 2 centers in USA)",
+    notes = "Same sponsor-supplied pooled pediatric dataset as FDA_2008_anastrozole_sponsor (64 patients, 593 quantifiable plasma concentrations). Re-analyzed by the FDA pharmacometrics reviewer in NONMEM V1.1 using FOCE with eta-epsilon interaction and VSS = V + theta_4 parameterization (Section 4.2, pp. 65 and 73-74)."
   )
 
   ini({

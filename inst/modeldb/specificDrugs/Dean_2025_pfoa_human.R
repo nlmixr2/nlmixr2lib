@@ -28,39 +28,39 @@ Dean_2025_pfoa_human <- function() {
   paper_specific_compartments <- "filtrate"
 
   compartmentData <- list(
-    depot       = list(analyte = "PFOA", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "PFOA", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "PFOA", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "PFOA", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PFOA", units = "mg", specimen = "tissue", verified = TRUE),
-    filtrate    = list(analyte = "PFOA", units = "mg", specimen = "urine", verified = TRUE)
+    filtrate = list(analyte = "PFOA", units = "mg", specimen = "urine", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Human adult body weight (kg). Table 1 uses a reference human body",
         "weight of 70 kg (Loccisano et al. 2011). Scales central volume",
         "(Vc = VCC * WT), filtrate volume (Vfil = VfilC * WT), maximum",
         "reabsorption rate (Tm = Tmc * WT), and filtrate flow",
         "(Qfil = QfilC * QCC * WT^0.74)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   population <- list(
-    species       = "human",
-    n_subjects    = 0L,
-    n_studies     = 0L,
-    age_range     = "21-79 years (validation scope; model excludes gestation and lactation)",
+    species = "human",
+    n_subjects = 0L,
+    n_studies = 0L,
+    age_range = "21-79 years (validation scope; model excludes gestation and lactation)",
     weight_median = "70 kg (Table 1 reference adult)",
     disease_state = "general US adult population (NHANES biomonitoring validation)",
-    dose_range    = "environmental dietary/water intake; NHANES reverse-dosimetry 0.45 ng/kg/day (1990), 1.1 ng/kg/day (1998), 0.13 ng/kg/day (2017); PODHED range 4.15e-7 to 2.10e-2 mg/kg/day (Table 2)",
-    regions       = "United States (NHANES 1999-2000, 2003-2004, 2017-2018 validation)",
-    notes         = paste(
+    dose_range = "environmental dietary/water intake; NHANES reverse-dosimetry 0.45 ng/kg/day (1990), 1.1 ng/kg/day (1998), 0.13 ng/kg/day (2017); PODHED range 4.15e-7 to 2.10e-2 mg/kg/day (Table 2)",
+    regions = "United States (NHANES 1999-2000, 2003-2004, 2017-2018 validation)",
+    notes = paste(
       "No individual human kinetic profiles were fitted directly. Physiological",
       "scaling (BW = 70 kg, QCC = 12.5 L/h/kg^0.74) was applied to the",
       "cynomolgus monkey fit (Dean_2025_pfoa_cyno) with bioAv set to 0.9 and",

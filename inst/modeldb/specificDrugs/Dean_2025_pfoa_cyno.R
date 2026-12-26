@@ -26,19 +26,19 @@ Dean_2025_pfoa_cyno <- function() {
   paper_specific_compartments <- "filtrate"
 
   compartmentData <- list(
-    depot       = list(analyte = "PFOA", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "PFOA", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "PFOA", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "PFOA", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PFOA", units = "mg", specimen = "tissue", verified = TRUE),
-    filtrate    = list(analyte = "PFOA", units = "mg", specimen = "urine", verified = TRUE)
+    filtrate = list(analyte = "PFOA", units = "mg", specimen = "urine", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Animal body weight (kg). Table 1 reports an average BW of 4.1 kg",
         "across the cynomolgus monkey PFOA dataset (footnote a notes the",
         "authors' fitting code used individual or group mean weights from",
@@ -46,18 +46,18 @@ Dean_2025_pfoa_cyno <- function() {
         "filtrate volume (Vfil = VfilC * WT), maximum reabsorption rate",
         "(Tm = Tmc * WT), and filtrate flow (Qfil = QfilC * QCC * WT^0.74)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   population <- list(
-    species       = "cynomolgus monkey (Macaca fascicularis)",
-    n_subjects    = NA_integer_,
-    n_studies     = 1L,
+    species = "cynomolgus monkey (Macaca fascicularis)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
     weight_median = "4.1 kg (average across specimens, Table 1)",
     disease_state = "healthy cynomolgus monkeys",
-    dose_range    = "3, 10, and 20 mg/kg/day daily oral for 6 months (15 monkeys in Figure S3); 10 mg/kg single IV bolus (6 monkeys in Figure S4); Butenhoff et al. (2004)",
-    notes         = paste(
+    dose_range = "3, 10, and 20 mg/kg/day daily oral for 6 months (15 monkeys in Figure S3); 10 mg/kg single IV bolus (6 monkeys in Figure S4); Butenhoff et al. (2004)",
+    notes = paste(
       "Fitted to PFOA oral and IV cynomolgus monkey data from Butenhoff et",
       "al. (2004). Total animal count is not tabulated in Dean et al. (2025);",
       "Figures S3 and S4 show 15 oral and 6 IV individual monkey panels.",

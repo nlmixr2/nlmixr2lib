@@ -49,163 +49,948 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
   # 10 organs, blood, and 2 bilateral tumors; none maps to a canonical
   # small-molecule PK compartment role.
   compartmentData <- list(
-    dc_v_blood = list(analyte = "free circulating dendritic cells (DC) in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_v_bone = list(analyte = "dendritic cells (DC) in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_bone = list(analyte = "dendritic cells (DC) in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_heart = list(analyte = "dendritic cells (DC) in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_heart = list(analyte = "dendritic cells (DC) in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_kidney = list(analyte = "dendritic cells (DC) in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_kidney = list(analyte = "dendritic cells (DC) in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_liver = list(analyte = "dendritic cells (DC) in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_liver = list(analyte = "dendritic cells (DC) in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_lung = list(analyte = "dendritic cells (DC) in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_lung = list(analyte = "dendritic cells (DC) in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_muscle = list(analyte = "dendritic cells (DC) in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_muscle = list(analyte = "dendritic cells (DC) in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_skin = list(analyte = "dendritic cells (DC) in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_skin = list(analyte = "dendritic cells (DC) in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_spleen = list(analyte = "dendritic cells (DC) in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_spleen = list(analyte = "dendritic cells (DC) in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_gi = list(analyte = "dendritic cells (DC) in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_gi = list(analyte = "dendritic cells (DC) in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    dc_v_lnode = list(analyte = "dendritic cells (DC) in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    dc_i_lnode = list(analyte = "dendritic cells (DC) in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    apc_v_blood = list(analyte = "free circulating antigen-presenting cells (APC) in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_v_bone = list(analyte = "antigen-presenting cells (APC) in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_bone = list(analyte = "antigen-presenting cells (APC) in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_heart = list(analyte = "antigen-presenting cells (APC) in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_heart = list(analyte = "antigen-presenting cells (APC) in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_kidney = list(analyte = "antigen-presenting cells (APC) in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_kidney = list(analyte = "antigen-presenting cells (APC) in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_liver = list(analyte = "antigen-presenting cells (APC) in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_liver = list(analyte = "antigen-presenting cells (APC) in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_lung = list(analyte = "antigen-presenting cells (APC) in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_lung = list(analyte = "antigen-presenting cells (APC) in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_muscle = list(analyte = "antigen-presenting cells (APC) in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_muscle = list(analyte = "antigen-presenting cells (APC) in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_skin = list(analyte = "antigen-presenting cells (APC) in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_skin = list(analyte = "antigen-presenting cells (APC) in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_spleen = list(analyte = "antigen-presenting cells (APC) in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_spleen = list(analyte = "antigen-presenting cells (APC) in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_gi = list(analyte = "antigen-presenting cells (APC) in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_gi = list(analyte = "antigen-presenting cells (APC) in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    apc_v_lnode = list(analyte = "antigen-presenting cells (APC) in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    apc_i_lnode = list(analyte = "antigen-presenting cells (APC) in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    te1_v_blood = list(analyte = "free circulating tumor-specific effector CD8+ T cells (TE1) in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_v_bone = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_bone = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_heart = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_heart = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_kidney = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_kidney = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_liver = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_liver = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_lung = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_lung = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_muscle = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_muscle = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_skin = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_skin = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_spleen = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_spleen = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_gi = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_gi = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    te1_v_lnode = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    te1_i_lnode = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    tn_i_lnode = list(analyte = "naive CD8+ T cells (TN) in lymph node extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    m1_v_blood = list(analyte = "free circulating M1 macrophages in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_v_bone = list(analyte = "M1 macrophages in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_bone = list(analyte = "M1 macrophages in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_heart = list(analyte = "M1 macrophages in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_heart = list(analyte = "M1 macrophages in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_kidney = list(analyte = "M1 macrophages in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_kidney = list(analyte = "M1 macrophages in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_liver = list(analyte = "M1 macrophages in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_liver = list(analyte = "M1 macrophages in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_lung = list(analyte = "M1 macrophages in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_lung = list(analyte = "M1 macrophages in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_muscle = list(analyte = "M1 macrophages in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_muscle = list(analyte = "M1 macrophages in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_skin = list(analyte = "M1 macrophages in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_skin = list(analyte = "M1 macrophages in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_spleen = list(analyte = "M1 macrophages in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_spleen = list(analyte = "M1 macrophages in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_gi = list(analyte = "M1 macrophages in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_gi = list(analyte = "M1 macrophages in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m1_v_lnode = list(analyte = "M1 macrophages in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m1_i_lnode = list(analyte = "M1 macrophages in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    m2_v_blood = list(analyte = "free circulating M2 macrophages in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_v_bone = list(analyte = "M2 macrophages in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_bone = list(analyte = "M2 macrophages in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_heart = list(analyte = "M2 macrophages in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_heart = list(analyte = "M2 macrophages in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_kidney = list(analyte = "M2 macrophages in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_kidney = list(analyte = "M2 macrophages in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_liver = list(analyte = "M2 macrophages in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_liver = list(analyte = "M2 macrophages in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_lung = list(analyte = "M2 macrophages in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_lung = list(analyte = "M2 macrophages in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_muscle = list(analyte = "M2 macrophages in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_muscle = list(analyte = "M2 macrophages in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_skin = list(analyte = "M2 macrophages in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_skin = list(analyte = "M2 macrophages in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_spleen = list(analyte = "M2 macrophages in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_spleen = list(analyte = "M2 macrophages in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_gi = list(analyte = "M2 macrophages in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_gi = list(analyte = "M2 macrophages in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    m2_v_lnode = list(analyte = "M2 macrophages in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    m2_i_lnode = list(analyte = "M2 macrophages in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    treg_v_blood = list(analyte = "free circulating regulatory T cells (Treg) in blood circulation", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_v_bone = list(analyte = "regulatory T cells (Treg) in bone marrow vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_bone = list(analyte = "regulatory T cells (Treg) in bone marrow extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_heart = list(analyte = "regulatory T cells (Treg) in heart vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_heart = list(analyte = "regulatory T cells (Treg) in heart extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_kidney = list(analyte = "regulatory T cells (Treg) in kidney vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_kidney = list(analyte = "regulatory T cells (Treg) in kidney extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_liver = list(analyte = "regulatory T cells (Treg) in liver vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_liver = list(analyte = "regulatory T cells (Treg) in liver extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_lung = list(analyte = "regulatory T cells (Treg) in lung vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_lung = list(analyte = "regulatory T cells (Treg) in lung extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_muscle = list(analyte = "regulatory T cells (Treg) in muscle vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_muscle = list(analyte = "regulatory T cells (Treg) in muscle extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_skin = list(analyte = "regulatory T cells (Treg) in skin vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_skin = list(analyte = "regulatory T cells (Treg) in skin extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_spleen = list(analyte = "regulatory T cells (Treg) in spleen vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_spleen = list(analyte = "regulatory T cells (Treg) in spleen extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_gi = list(analyte = "regulatory T cells (Treg) in gastrointestinal tract vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_gi = list(analyte = "regulatory T cells (Treg) in gastrointestinal tract extravascular space", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    treg_v_lnode = list(analyte = "regulatory T cells (Treg) in lymph nodes vascular space", units = "cells/cm^3", specimen = "whole blood", verified = TRUE),
-    treg_i_lnode = list(analyte = "regulatory T cells (Treg) in lymph nodes extravascular space", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    m_i_tumor1 = list(analyte = "viable tumor cells (Tv) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_i_tumor_dead1 = list(analyte = "dead tumor cells (Td) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_dc_v_tumor1 = list(analyte = "dendritic cells (DC) in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_dc_i_tumor1 = list(analyte = "dendritic cells (DC) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_apc_v_tumor1 = list(analyte = "antigen-presenting cells (APC) in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_apc_i_tumor1 = list(analyte = "antigen-presenting cells (APC) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_te1_v_tumor1 = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_te1_i_tumor1 = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_m1_v_tumor1 = list(analyte = "M1 macrophages in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_m1_i_tumor1 = list(analyte = "M1 macrophages in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_m2_v_tumor1 = list(analyte = "M2 macrophages in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_m2_i_tumor1 = list(analyte = "M2 macrophages in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_treg_v_tumor1 = list(analyte = "regulatory T cells (Treg) in tumor 1 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_treg_i_tumor1 = list(analyte = "regulatory T cells (Treg) in tumor 1 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_i_tumor2 = list(analyte = "viable tumor cells (Tv) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_i_tumor_dead2 = list(analyte = "dead tumor cells (Td) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_dc_v_tumor2 = list(analyte = "dendritic cells (DC) in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_dc_i_tumor2 = list(analyte = "dendritic cells (DC) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_apc_v_tumor2 = list(analyte = "antigen-presenting cells (APC) in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_apc_i_tumor2 = list(analyte = "antigen-presenting cells (APC) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_te1_v_tumor2 = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_te1_i_tumor2 = list(analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_m1_v_tumor2 = list(analyte = "M1 macrophages in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_m1_i_tumor2 = list(analyte = "M1 macrophages in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_m2_v_tumor2 = list(analyte = "M2 macrophages in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_m2_i_tumor2 = list(analyte = "M2 macrophages in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    m_treg_v_tumor2 = list(analyte = "regulatory T cells (Treg) in tumor 2 vascular space", units = "cells", specimen = "whole blood", verified = TRUE),
-    m_treg_i_tumor2 = list(analyte = "regulatory T cells (Treg) in tumor 2 extravascular space", units = "cells", specimen = "tumor", verified = TRUE),
-    v_i_tumor1 = list(analyte = "tumor 1 extravascular (interstitial) volume", units = "cm^3", specimen = "tumor", verified = TRUE),
-    v_i_tumor2 = list(analyte = "tumor 2 extravascular (interstitial) volume", units = "cm^3", specimen = "tumor", verified = TRUE)
+    dc_v_blood = list(
+      analyte = "free circulating dendritic cells (DC) in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_v_bone = list(
+      analyte = "dendritic cells (DC) in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_bone = list(
+      analyte = "dendritic cells (DC) in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_heart = list(
+      analyte = "dendritic cells (DC) in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_heart = list(
+      analyte = "dendritic cells (DC) in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_kidney = list(
+      analyte = "dendritic cells (DC) in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_kidney = list(
+      analyte = "dendritic cells (DC) in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_liver = list(
+      analyte = "dendritic cells (DC) in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_liver = list(
+      analyte = "dendritic cells (DC) in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_lung = list(
+      analyte = "dendritic cells (DC) in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_lung = list(
+      analyte = "dendritic cells (DC) in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_muscle = list(
+      analyte = "dendritic cells (DC) in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_muscle = list(
+      analyte = "dendritic cells (DC) in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_skin = list(
+      analyte = "dendritic cells (DC) in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_skin = list(
+      analyte = "dendritic cells (DC) in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_spleen = list(
+      analyte = "dendritic cells (DC) in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_spleen = list(
+      analyte = "dendritic cells (DC) in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_gi = list(
+      analyte = "dendritic cells (DC) in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_gi = list(
+      analyte = "dendritic cells (DC) in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    dc_v_lnode = list(
+      analyte = "dendritic cells (DC) in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    dc_i_lnode = list(
+      analyte = "dendritic cells (DC) in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    apc_v_blood = list(
+      analyte = "free circulating antigen-presenting cells (APC) in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_v_bone = list(
+      analyte = "antigen-presenting cells (APC) in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_bone = list(
+      analyte = "antigen-presenting cells (APC) in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_heart = list(
+      analyte = "antigen-presenting cells (APC) in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_heart = list(
+      analyte = "antigen-presenting cells (APC) in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_kidney = list(
+      analyte = "antigen-presenting cells (APC) in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_kidney = list(
+      analyte = "antigen-presenting cells (APC) in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_liver = list(
+      analyte = "antigen-presenting cells (APC) in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_liver = list(
+      analyte = "antigen-presenting cells (APC) in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_lung = list(
+      analyte = "antigen-presenting cells (APC) in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_lung = list(
+      analyte = "antigen-presenting cells (APC) in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_muscle = list(
+      analyte = "antigen-presenting cells (APC) in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_muscle = list(
+      analyte = "antigen-presenting cells (APC) in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_skin = list(
+      analyte = "antigen-presenting cells (APC) in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_skin = list(
+      analyte = "antigen-presenting cells (APC) in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_spleen = list(
+      analyte = "antigen-presenting cells (APC) in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_spleen = list(
+      analyte = "antigen-presenting cells (APC) in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_gi = list(
+      analyte = "antigen-presenting cells (APC) in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_gi = list(
+      analyte = "antigen-presenting cells (APC) in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    apc_v_lnode = list(
+      analyte = "antigen-presenting cells (APC) in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    apc_i_lnode = list(
+      analyte = "antigen-presenting cells (APC) in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    te1_v_blood = list(
+      analyte = "free circulating tumor-specific effector CD8+ T cells (TE1) in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_v_bone = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_bone = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_heart = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_heart = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_kidney = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_kidney = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_liver = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_liver = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_lung = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_lung = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_muscle = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_muscle = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_skin = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_skin = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_spleen = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_spleen = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_gi = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_gi = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    te1_v_lnode = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    te1_i_lnode = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    tn_i_lnode = list(
+      analyte = "naive CD8+ T cells (TN) in lymph node extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    m1_v_blood = list(
+      analyte = "free circulating M1 macrophages in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_v_bone = list(
+      analyte = "M1 macrophages in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_bone = list(
+      analyte = "M1 macrophages in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_heart = list(
+      analyte = "M1 macrophages in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_heart = list(
+      analyte = "M1 macrophages in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_kidney = list(
+      analyte = "M1 macrophages in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_kidney = list(
+      analyte = "M1 macrophages in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_liver = list(
+      analyte = "M1 macrophages in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_liver = list(
+      analyte = "M1 macrophages in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_lung = list(
+      analyte = "M1 macrophages in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_lung = list(
+      analyte = "M1 macrophages in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_muscle = list(
+      analyte = "M1 macrophages in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_muscle = list(
+      analyte = "M1 macrophages in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_skin = list(
+      analyte = "M1 macrophages in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_skin = list(
+      analyte = "M1 macrophages in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_spleen = list(
+      analyte = "M1 macrophages in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_spleen = list(
+      analyte = "M1 macrophages in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_gi = list(
+      analyte = "M1 macrophages in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_gi = list(
+      analyte = "M1 macrophages in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m1_v_lnode = list(
+      analyte = "M1 macrophages in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m1_i_lnode = list(
+      analyte = "M1 macrophages in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    m2_v_blood = list(
+      analyte = "free circulating M2 macrophages in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_v_bone = list(
+      analyte = "M2 macrophages in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_bone = list(
+      analyte = "M2 macrophages in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_heart = list(
+      analyte = "M2 macrophages in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_heart = list(
+      analyte = "M2 macrophages in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_kidney = list(
+      analyte = "M2 macrophages in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_kidney = list(
+      analyte = "M2 macrophages in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_liver = list(
+      analyte = "M2 macrophages in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_liver = list(
+      analyte = "M2 macrophages in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_lung = list(
+      analyte = "M2 macrophages in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_lung = list(
+      analyte = "M2 macrophages in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_muscle = list(
+      analyte = "M2 macrophages in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_muscle = list(
+      analyte = "M2 macrophages in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_skin = list(
+      analyte = "M2 macrophages in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_skin = list(
+      analyte = "M2 macrophages in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_spleen = list(
+      analyte = "M2 macrophages in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_spleen = list(
+      analyte = "M2 macrophages in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_gi = list(
+      analyte = "M2 macrophages in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_gi = list(
+      analyte = "M2 macrophages in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    m2_v_lnode = list(
+      analyte = "M2 macrophages in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m2_i_lnode = list(
+      analyte = "M2 macrophages in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    treg_v_blood = list(
+      analyte = "free circulating regulatory T cells (Treg) in blood circulation",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_v_bone = list(
+      analyte = "regulatory T cells (Treg) in bone marrow vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_bone = list(
+      analyte = "regulatory T cells (Treg) in bone marrow extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_heart = list(
+      analyte = "regulatory T cells (Treg) in heart vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_heart = list(
+      analyte = "regulatory T cells (Treg) in heart extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_kidney = list(
+      analyte = "regulatory T cells (Treg) in kidney vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_kidney = list(
+      analyte = "regulatory T cells (Treg) in kidney extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_liver = list(
+      analyte = "regulatory T cells (Treg) in liver vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_liver = list(
+      analyte = "regulatory T cells (Treg) in liver extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_lung = list(
+      analyte = "regulatory T cells (Treg) in lung vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_lung = list(
+      analyte = "regulatory T cells (Treg) in lung extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_muscle = list(
+      analyte = "regulatory T cells (Treg) in muscle vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_muscle = list(
+      analyte = "regulatory T cells (Treg) in muscle extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_skin = list(
+      analyte = "regulatory T cells (Treg) in skin vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_skin = list(
+      analyte = "regulatory T cells (Treg) in skin extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_spleen = list(
+      analyte = "regulatory T cells (Treg) in spleen vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_spleen = list(
+      analyte = "regulatory T cells (Treg) in spleen extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_gi = list(
+      analyte = "regulatory T cells (Treg) in gastrointestinal tract vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_gi = list(
+      analyte = "regulatory T cells (Treg) in gastrointestinal tract extravascular space",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    treg_v_lnode = list(
+      analyte = "regulatory T cells (Treg) in lymph nodes vascular space",
+      units = "cells/cm^3",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    treg_i_lnode = list(
+      analyte = "regulatory T cells (Treg) in lymph nodes extravascular space",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    m_i_tumor1 = list(
+      analyte = "viable tumor cells (Tv) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_i_tumor_dead1 = list(
+      analyte = "dead tumor cells (Td) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_dc_v_tumor1 = list(
+      analyte = "dendritic cells (DC) in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_dc_i_tumor1 = list(
+      analyte = "dendritic cells (DC) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_apc_v_tumor1 = list(
+      analyte = "antigen-presenting cells (APC) in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_apc_i_tumor1 = list(
+      analyte = "antigen-presenting cells (APC) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_te1_v_tumor1 = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_te1_i_tumor1 = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_m1_v_tumor1 = list(
+      analyte = "M1 macrophages in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_m1_i_tumor1 = list(
+      analyte = "M1 macrophages in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_m2_v_tumor1 = list(
+      analyte = "M2 macrophages in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_m2_i_tumor1 = list(
+      analyte = "M2 macrophages in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_treg_v_tumor1 = list(
+      analyte = "regulatory T cells (Treg) in tumor 1 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_treg_i_tumor1 = list(
+      analyte = "regulatory T cells (Treg) in tumor 1 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_i_tumor2 = list(
+      analyte = "viable tumor cells (Tv) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_i_tumor_dead2 = list(
+      analyte = "dead tumor cells (Td) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_dc_v_tumor2 = list(
+      analyte = "dendritic cells (DC) in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_dc_i_tumor2 = list(
+      analyte = "dendritic cells (DC) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_apc_v_tumor2 = list(
+      analyte = "antigen-presenting cells (APC) in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_apc_i_tumor2 = list(
+      analyte = "antigen-presenting cells (APC) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_te1_v_tumor2 = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_te1_i_tumor2 = list(
+      analyte = "tumor-specific effector CD8+ T cells (TE1) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_m1_v_tumor2 = list(
+      analyte = "M1 macrophages in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_m1_i_tumor2 = list(
+      analyte = "M1 macrophages in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_m2_v_tumor2 = list(
+      analyte = "M2 macrophages in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_m2_i_tumor2 = list(
+      analyte = "M2 macrophages in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_treg_v_tumor2 = list(
+      analyte = "regulatory T cells (Treg) in tumor 2 vascular space",
+      units = "cells",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    m_treg_i_tumor2 = list(
+      analyte = "regulatory T cells (Treg) in tumor 2 extravascular space",
+      units = "cells",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    v_i_tumor1 = list(
+      analyte = "tumor 1 extravascular (interstitial) volume",
+      units = "cm^3",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    v_i_tumor2 = list(
+      analyte = "tumor 2 extravascular (interstitial) volume",
+      units = "cm^3",
+      specimen = "tumor",
+      verified = TRUE
+    )
   )
 
   paper_specific_compartments <- names(compartmentData)

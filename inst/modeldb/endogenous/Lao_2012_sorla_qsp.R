@@ -44,8 +44,24 @@ Lao_2012_sorla_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "alpha_tot", "beta_tot", "keq_b1", "keq_b2", "keq_b3", "keq_c1", "keq_c2", "keq_c3", "keq_cs1",
-    "keq_cs2", "keq_e1", "keq_e2", "keq_g1", "keq_g2", "keq_g3", "keq_s1", "keq_s2", "sorla_dim",
+    "alpha_tot",
+    "beta_tot",
+    "keq_b1",
+    "keq_b2",
+    "keq_b3",
+    "keq_c1",
+    "keq_c2",
+    "keq_c3",
+    "keq_cs1",
+    "keq_cs2",
+    "keq_e1",
+    "keq_e2",
+    "keq_g1",
+    "keq_g2",
+    "keq_g3",
+    "keq_s1",
+    "keq_s2",
+    "sorla_dim",
     "sorla_mono"
   )
   units <- list(

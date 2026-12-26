@@ -38,32 +38,32 @@ FDA_2007_oxaliplatin <- function() {
   # infusion into `central`. With volumes in L and clearances in L/h, `Cc` is
   # in mg/L (= ug/mL; multiply by 1000 for ng/mL).
   compartmentData <- list(
-    central     = list(analyte = "ultrafilterable platinum", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "ultrafilterable platinum", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ultrafilterable platinum", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "ultrafilterable platinum", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Reference body weight is 27.1 kg (ClinPharm Review Table 7 and page",
         "20). Enters the weight-scaled clearance arm as (WT / 27.1)^0.435 and",
         "the second peripheral volume V3 (vp2) linearly as",
         "41.2 + 45.6 * (WT / 27.1) L. Observed body weights in Figures 3 and 4",
         "span approximately 7 to 140 kg."
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     CRCL = list(
-      description        = "Glomerular filtration rate (un-indexed pediatric GFR in raw mL/min, NOT normalized to 1.73 m^2 BSA)",
-      units              = "mL/min",
-      type               = "continuous",
+      description = "Glomerular filtration rate (un-indexed pediatric GFR in raw mL/min, NOT normalized to 1.73 m^2 BSA)",
+      units = "mL/min",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Source column name is GFR (ClinPharm Review Table 7, page 20, and",
         "Figures 3 and 4; reference value 92.3 mL/min). Observed values in",
         "Figures 3 and 4 span approximately 18 to 235 mL/min and scale",
@@ -72,40 +72,40 @@ FDA_2007_oxaliplatin <- function() {
         "equation is not named in the review. Enters total clearance as an",
         "additive linear term + 0.873 * (CRCL / 92.3) L/h."
       ),
-      source_name        = "GFR"
+      source_name = "GFR"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "year",
-      type               = "continuous",
+      description = "Age",
+      units = "year",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Evaluated in the covariate analysis (ClinPharm Review Section D1,",
         "pages 20-22, Figures 5a and 5b). Clearance correlated with age",
         "univariately, but body size and age were highly correlated (r = 0.77)",
         "and age had no significant effect after accounting for body size."
       ),
-      source_name        = "AGE"
+      source_name = "AGE"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 105L,
-    n_studies      = 4L,
-    age_range      = "7 months to 22 years (across all 159 treated patients; 6.9% >1 mo-2 yr, 50.3% >2-12 yr, 16.4% >12-16 yr, 26.4% >16 yr)",
-    weight_median  = "27.1 kg (reference value in final model, Table 7 / page 20; Figure 4 spans ~7-140 kg)",
+    species = "human",
+    n_subjects = 105L,
+    n_studies = 4L,
+    age_range = "7 months to 22 years (across all 159 treated patients; 6.9% >1 mo-2 yr, 50.3% >2-12 yr, 16.4% >12-16 yr, 26.4% >16 yr)",
+    weight_median = "27.1 kg (reference value in final model, Table 7 / page 20; Figure 4 spans ~7-140 kg)",
     sex_female_pct = 35.2,
     race_ethnicity = c(White = 57.2, Black = 10.1, Other = 5.0, Unknown_or_NotCollected = 27.7),
-    disease_state  = paste(
+    disease_state = paste(
       "Pediatric patients with refractory or relapsed malignant solid tumors",
       "(Phase 1 studies ARD5531 and DFI7434; Phase 2 COG study ARD5530) or",
       "recurrent/refractory embryonal CNS tumors (Phase 2 study ARD5021)."
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Single-agent oxaliplatin 2-hour IV infusion: ARD5531 40-110 mg/m^2",
       "(RD 90 mg/m^2) on Days 1, 8, 15 q4w (infants <1 yr: 1.3-3.7 mg/kg);",
       "DFI7434 100-160 mg/m^2 q3w (and 160 mg/m^2 + carbamazepine) or",
@@ -113,8 +113,8 @@ FDA_2007_oxaliplatin <- function() {
       "<=12 mo: 4.3 mg/kg)."
     ),
     renal_function = "Reference GFR 92.3 mL/min (Table 7 / page 20; Figure 4 spans ~18-235 mL/min)",
-    regions        = "United States (DFI7434, ARD5021, ARD5530 via NCI/COG) and European Union (ARD5531, Institut Gustave Roussy; race not collected in EU)",
-    notes          = paste(
+    regions = "United States (DFI7434, ARD5021, ARD5530 via NCI/COG) and European Union (ARD5531, Institut Gustave Roussy; race not collected in EU)",
+    notes = paste(
       "Pooled PK analysis of 105 patients with plasma ultrafiltrate (PUF)",
       "platinum concentrations (rich sampling in Phase 1 studies ARD5531 and",
       "DFI7434; sparse sampling in Phase 2 studies ARD5021 and ARD5530) out of",

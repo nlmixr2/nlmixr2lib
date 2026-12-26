@@ -136,7 +136,6 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "Gag0",
 
     "GagPol0",
@@ -202,7 +201,6 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     "onIka",
 
     "ondimIka"
-
   )
   units <- list(
     time = "s",

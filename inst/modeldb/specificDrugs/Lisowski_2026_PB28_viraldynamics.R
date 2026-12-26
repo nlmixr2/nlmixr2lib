@@ -65,7 +65,6 @@ Lisowski_2026_PB28_viraldynamics <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "lomega0",
 
     "ltaui",
@@ -77,7 +76,6 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     "omega_d",
 
     "omega_t"
-
   )
 
   compartmentData <- list(

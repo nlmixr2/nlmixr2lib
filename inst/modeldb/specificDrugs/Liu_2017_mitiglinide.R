@@ -12,29 +12,29 @@ Liu_2017_mitiglinide <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "mitiglinide", units = "mg",    specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "mitiglinide", units = "mg",    specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "mitiglinide", units = "mg",    specimen = "plasma",              verified = TRUE),
-    effect      = list(analyte = "mitiglinide", units = "ug/mL", specimen = "not applicable",      verified = TRUE)
+    depot = list(analyte = "mitiglinide", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "mitiglinide", units = "mg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "mitiglinide", units = "mg", specimen = "plasma", verified = TRUE),
+    effect = list(analyte = "mitiglinide", units = "ug/mL", specimen = "not applicable", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species        = "human",
-    n_subjects     = 18L,
-    n_studies      = 1L,
-    age_range      = "18-40 years",
-    age_median     = "24 years (mean)",
-    weight_range   = "56-80 kg",
-    weight_median  = "67.5 kg (mean)",
+    species = "human",
+    n_subjects = 18L,
+    n_studies = 1L,
+    age_range = "18-40 years",
+    age_median = "24 years (mean)",
+    weight_range = "56-80 kg",
+    weight_median = "67.5 kg (mean)",
     sex_female_pct = 0,
     race_ethnicity = c(Asian = 100),
-    disease_state  = "Healthy adult male Chinese volunteers",
-    dose_range     = "10 mg oral single dose (tablet) with 250 mL water after a 10 h overnight fast",
-    regions        = "China (Affiliated Hospital of Nanjing University of Chinese Medicine, Nanjing)",
+    disease_state = "Healthy adult male Chinese volunteers",
+    dose_range = "10 mg oral single dose (tablet) with 250 mL water after a 10 h overnight fast",
+    regions = "China (Affiliated Hospital of Nanjing University of Chinese Medicine, Nanjing)",
     n_observations = "11 scheduled blood samples per subject at 0, 0.08, 0.17, 0.25, 0.33, 0.5, 0.75, 1, 1.5, 2, and 3 h post-dose (198 planned PK and 198 planned PD samples)",
-    notes          = paste(
+    notes = paste(
       "Single-dose fasted PK-PD study in 18 healthy Chinese male volunteers (Methods",
       "'Subjects' and 'Experimental design'). All PK clearance and volume estimates are",
       "apparent oral parameters (CL/F, V/F, CL2/F, V2/F). Plasma mitiglinide was",

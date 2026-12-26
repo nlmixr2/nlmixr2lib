@@ -19,13 +19,26 @@ Sharan_2014_sunitinib_human_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+    "fuMet",
+    "fuSun",
+    "lalpha50",
+    "lclSun",
+    "lemaxVegf",
+    "lkaMet",
+    "lkaSun",
 
-    "fuMet", "fuSun", "lalpha50", "lclSun", "lemaxVegf", "lkaMet", "lkaSun",
+    "lkdVegf",
+    "lkoutVegf",
+    "lqMet",
+    "lqSun",
+    "lvcMet",
+    "lvcSun",
+    "lvegfHostBl",
+    "lvegfTotalBl",
 
-    "lkdVegf", "lkoutVegf", "lqMet", "lqSun", "lvcMet", "lvcSun", "lvegfHostBl", "lvegfTotalBl",
-
-    "lvpMet", "lvpSun", "lwtBl"
-
+    "lvpMet",
+    "lvpSun",
+    "lwtBl"
   )
   units <- list(
     time = "day",

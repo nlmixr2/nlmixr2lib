@@ -16,11 +16,11 @@ Krohmer_2025_atorvastatin <- function() {
 
   covariateData <- list(
     CONMED_RTV = list(
-      description        = "Time-varying binary impulse indicator for ritonavir 100 mg twice-daily dosing events",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Time-varying binary impulse indicator for ritonavir 100 mg twice-daily dosing events",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (no ritonavir dosing event)",
-      notes              = paste(
+      notes = paste(
         "Time-varying binary indicator set to 1 during a 1-hour pulse [t_rtv, t_rtv + 1 h)",
         "at each ritonavir 100 mg twice-daily administration and 0 otherwise; solve with",
         "piecewise-constant interpolation (covsInterpolation = 'locf'). In Online Resource 3,",
@@ -30,60 +30,60 @@ Krohmer_2025_atorvastatin <- function() {
         "Resource Table 1) is supplied in the dosing event table by pulsing the depot state",
         "to +dose/tabs at t_dose and returning it to 0 (-dose/tabs) at t_dose + tabs."
       ),
-      source_name        = "RTV_adminis"
+      source_name = "RTV_adminis"
     )
   )
 
   compartmentData <- list(
     depot = list(
-      analyte  = "atorvastatin",
-      units    = "mg/h",
+      analyte = "atorvastatin",
+      units = "mg/h",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "atorvastatin",
-      units    = "mg",
+      analyte = "atorvastatin",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     ),
     peripheral1 = list(
-      analyte  = "atorvastatin",
-      units    = "mg",
+      analyte = "atorvastatin",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     ),
     enzyme_liver = list(
-      analyte  = "CYP3A4 (hepatic), relative to baseline",
-      units    = "(unitless)",
+      analyte = "CYP3A4 (hepatic), relative to baseline",
+      units = "(unitless)",
       specimen = "tissue",
       verified = TRUE
     ),
     enzyme_gut = list(
-      analyte  = "CYP3A4 (gut wall), relative to baseline",
-      units    = "(unitless)",
+      analyte = "CYP3A4 (gut wall), relative to baseline",
+      units = "(unitless)",
       specimen = "tissue",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 8L,
-    n_studies      = 1L,
-    age_range      = "20-58 years",
-    age_median     = "25 years",
-    bmi_mean_sd    = "24.3 +/- 2.46 kg/m^2",
+    species = "human",
+    n_subjects = 8L,
+    n_studies = 1L,
+    age_range = "20-58 years",
+    age_median = "25 years",
+    bmi_mean_sd = "24.3 +/- 2.46 kg/m^2",
     sex_female_pct = 87.5,
     race_ethnicity = c(White = 100),
-    disease_state  = "healthy volunteers",
-    dose_range     = "10 mg oral single dose alone and on day 5 of ritonavir 100 mg twice daily",
-    regions        = "Germany (Heidelberg University Hospital)",
-    co_medication  = paste(
+    disease_state = "healthy volunteers",
+    dose_range = "10 mg oral single dose alone and on day 5 of ritonavir 100 mg twice daily",
+    regions = "Germany (Heidelberg University Hospital)",
+    co_medication = paste(
       "Ritonavir 100 mg twice daily for 5 days; midazolam microdose (30 ug at baseline,",
       "10 ug on ritonavir day 5); levothyroxine (n = 1); oral contraceptives (n = 2)."
     ),
-    notes          = paste(
+    notes = paste(
       "Atorvastatin arm (n = 8 healthy White volunteers, 7 females / 1 male) of a",
       "single-center, open-label, two-arm phase I DDI trial (EudraCT 2021-006634-39,",
       "DRKS00027838; Results section Population). The parallel rosuvastatin arm (n = 8)",

@@ -36,9 +36,22 @@ Cote_2014_cypermethrin_tk <- function() {
   )
   vignette <- "Cote_2014_cypermethrin_tk"
   paper_specific_parameters <- c(
-    "fderm_cis", "fderm_trans", "kaderm_cis", "kaderm_trans", "kaoral_cis", "kaoral_trans",
-    "kbs_cis", "kbs_trans", "kelim_3pba", "kelim_cisdcca", "kelim_transdcca", "ksb_cis",
-    "ksb_trans", "w_3pba", "w_cisdcca", "w_transdcca"
+    "fderm_cis",
+    "fderm_trans",
+    "kaderm_cis",
+    "kaderm_trans",
+    "kaoral_cis",
+    "kaoral_trans",
+    "kbs_cis",
+    "kbs_trans",
+    "kelim_3pba",
+    "kelim_cisdcca",
+    "kelim_transdcca",
+    "ksb_cis",
+    "ksb_trans",
+    "w_3pba",
+    "w_cisdcca",
+    "w_transdcca"
   )
   units <- list(
     time = "h",

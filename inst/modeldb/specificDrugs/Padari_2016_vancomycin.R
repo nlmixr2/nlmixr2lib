@@ -23,18 +23,18 @@ Padari_2016_vancomycin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    central     = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Current body weight at TDM sampling",
-      units              = "kg",
-      type               = "continuous",
+      description = "Current body weight at TDM sampling",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Source column 'CW' (reported in grams in Table 2: mean +/- SD 1316.8 +/- 843.1 g for all 76 patients; 1104.2 +/- 580.8 g for the 46 patients with culture-proven sepsis). Convert grams to kg before passing to WT. Scales CL, Vc, Q and Vp linearly (exponent 1) because Results report all four parameters per kg of body weight (L/h/kg and L/kg).",
-      source_name        = "CW"
+      notes = "Source column 'CW' (reported in grams in Table 2: mean +/- SD 1316.8 +/- 843.1 g for all 76 patients; 1104.2 +/- 580.8 g for the 46 patients with culture-proven sepsis). Convert grams to kg before passing to WT. Scales CL, Vc, Q and Vp linearly (exponent 1) because Results report all four parameters per kg of body weight (L/h/kg and L/kg).",
+      source_name = "CW"
     )
   )
 
