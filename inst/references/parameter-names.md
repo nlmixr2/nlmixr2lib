@@ -236,7 +236,9 @@ also ratifies its level. The comedication stratifier was ratified 2026-12-24. A 
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02, and the CRRT circuit-state stratifier 2026-12-24. A level that names a further assay of the same kind (another
+2026-12-02, the feeding-state stratifier 2026-12-07, and the CRRT
+circuit-state, treatment-cycle and device-configuration stratifiers
+2026-12-24. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -500,7 +502,7 @@ rather than names awaiting a ruling.
 - **Type:** stratum-level (feeding)
 - **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
 - **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
-- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
+- **Example models:** `FDA_2017_amphetamine_d.R`, `FDA_2017_amphetamine_l.R` (`ld1_fasted` / `ld1_fed`, the fasted and fed zero-order input durations of the dextro- and levo-amphetamine enantiomers), `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
 - **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
 
 ---
