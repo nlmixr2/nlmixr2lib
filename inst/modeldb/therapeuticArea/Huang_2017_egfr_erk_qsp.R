@@ -30,14 +30,15 @@ Huang_2017_egfr_erk_qsp <- function() {
   paper_specific_parameters <- c(
     "braf_0", "cdc25c_0", "drug1_0", "drug2_0", "drug3_0", "egf0", "egfr_0", "erk_0", "gap_0",
     "grb2_0", "grb2_sos_0", "k10b", "k126", "k127", "k17", "k19", "k20", "k200", "k25", "k28",
-    "k288", "k300", "k34", "k35", "k36", "k37", "k40", "k401", "k402", "k403", "k43", "k44", "k45",
-    "k52", "k56", "k60", "k61", "kadd1", "kadd2", "kadd3", "kadd4", "kd10", "kd126", "kd127",
-    "kd13", "kd15", "kd17", "kd18", "kd19", "kd20", "kd21", "kd214", "kd222", "kd224", "kd226",
-    "kd23", "kd230", "kd231", "kd25", "kd28", "kd288", "kd29", "kd32", "kd33", "kd34", "kd35",
-    "kd36", "kd37", "kd4", "kd40", "kd401", "kd402", "kd403", "kd41", "kd42", "kd43", "kd44",
-    "kd45", "kd47", "kd48", "kd49", "kd5", "kd50", "kd52", "kd53", "kd55", "kd56", "kd57", "kd58",
-    "kd60", "kd61", "kd63", "kd8", "kdadd1", "kdadd2", "kdadd3", "kdadd4", "phosphatase1_0",
-    "phosphatase2_0", "phosphatase3_0", "prot_0", "ras_gdp_0", "shc_0", "sos_0"
+    "k288", "k3", "k300", "k32", "k34", "k35", "k36", "k37", "k4", "k40", "k401", "k402", "k403",
+    "k43", "k44", "k45", "k52", "k56", "k6", "k60", "k61", "k8", "kadd1", "kadd2", "kadd3",
+    "kadd4", "kd1", "kd10", "kd126", "kd127", "kd13", "kd15", "kd17", "kd18", "kd19", "kd2",
+    "kd20", "kd21", "kd214", "kd222", "kd224", "kd226", "kd23", "kd230", "kd231", "kd25", "kd28",
+    "kd288", "kd29", "kd32", "kd33", "kd34", "kd35", "kd36", "kd37", "kd4", "kd40", "kd401",
+    "kd402", "kd403", "kd41", "kd42", "kd43", "kd44", "kd45", "kd47", "kd48", "kd49", "kd5",
+    "kd50", "kd52", "kd53", "kd55", "kd56", "kd57", "kd58", "kd60", "kd61", "kd63", "kd8",
+    "kdadd1", "kdadd2", "kdadd3", "kdadd4", "phosphatase1_0", "phosphatase2_0", "phosphatase3_0",
+    "prot_0", "ras_gdp_0", "shc_0", "sos_0"
   )
   units <- list(time = "s", dosing = "M", concentration = "molecules/cell")
 

@@ -141,7 +141,7 @@ Seo_2026_efpeglenatide_nv_total <- function() {
     lq <- fixed(log(0.073)); label("Apparent inter-compartmental clearance Q/F (L/h)") # Choi 2025 Table 3 Q/F = 0.073 L/h
     logitffo <- fixed(-1.11); label("Logit of the dose fraction absorbed via the first-order bolus pathway (unitless)") # Choi 2025 Table 3 BIOF = -1.11 (BIOA1 = 0.248)
     lmtt <- fixed(log(2.680)); label("Mean transit time of the delayed-absorption transit chain (h)") # Choi 2025 Table 3 MTT = 2.680 h
-    lnn <- fixed(log(5.520)); label("Number of transit compartments N; continuous (unitless)") # Choi 2025 Table 3 N = 5.520
+    lntr <- fixed(log(5.520)); label("Number of transit compartments N; continuous (unitless)") # Choi 2025 Table 3 N = 5.520
     e_wt_ka <- fixed(-0.927); label("Power exponent of (WT / 92 kg) on ka (unitless)") # Choi 2025 Table 3 = -0.927
     e_wt_cl <- fixed(0.964); label("Power exponent of (WT / 92 kg) on CL/F (unitless)") # Choi 2025 Table 3 = 0.964
     e_diab_cl <- fixed(1.375); label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)") # Choi 2025 Table 3: CL/F 0.044 L/h in T2DM vs 0.032 L/h in obesity
@@ -174,14 +174,14 @@ Seo_2026_efpeglenatide_nv_total <- function() {
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ffo <- expit(logitffo + etalogitffo)
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
-    d/dt(depot) <- transit(nn, mtt, 1 - ffo) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, 1 - ffo) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     f(depot) <- ffo

@@ -25,7 +25,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("Vc", "sv", "texp")
+  paper_specific_parameters <- c("A", "Vc", "k3", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC

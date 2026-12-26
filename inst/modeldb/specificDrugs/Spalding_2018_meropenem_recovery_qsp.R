@@ -27,7 +27,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
   vignette <- "Spalding_2018_meropenem_qsp"
   paper_specific_parameters <- c(
     "alpha_abx", "delta_rev", "gamma_trans", "h0", "phi_rod", "r_growth", "r_nutrient", "rho_bind",
-    "rho_kill"
+    "rho_kill", "t50"
   )
   units <- list(time = "min", dosing = "ug/mL", concentration = "ug/mL")
 

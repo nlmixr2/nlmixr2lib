@@ -25,7 +25,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     "modellib('Saito_2019_ipragliflozin_uge')."
   )
   vignette <- "Saito_2020_ipragliflozin"
-  paper_specific_parameters <- c("luec50", "lumax_hifac")
+  paper_specific_parameters <- c("lkpbo", "luec50", "lumax_hifac")
   units <- list(
     time = "week",
     dosing = "n/a (no dosing events; steady-state ipragliflozin exposure enters as the AUC_IPRA covariate)",

@@ -159,7 +159,7 @@ Denti_2015_pyrazinamide <- function() {
     label("Volume of distribution at FFM 43 kg (L)") # Table 4 'Volume of distribution - Vd' = 40.1 (90% CI 38.4-42.1)
     lmtt <- log(0.84)
     label("Absorption mean transit time (h)") # Table 4 'Absorption mean transit time MTT' = 0.84 (90% CI 0.42-1.08)
-    lnn <- log(2.6)
+    lntr <- log(2.6)
     label("Number of absorption transit compartments (unitless)") # Table 4 'Number of absorption transit compartments NN' = 2.6 (90% CI 0.2-7.3)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Table 4 'Bioavailability F' = 1 FIXED
@@ -202,11 +202,11 @@ Denti_2015_pyrazinamide <- function() {
       (1 + e_t_firstdose_cl * late_tx)
     vc <- exp(lvc) * (FFM / 43)^e_ffm_vc
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # Savic transit chain with KTR = (NN + 1) / MTT; ka = ktr (Results).
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     ka <- ktr
     kel <- cl / vc
 
@@ -215,8 +215,8 @@ Denti_2015_pyrazinamide <- function() {
     tdos <- tad(depot)
     trin <- 0
     if (tdos > 0) {
-      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tdos) -
-        ktr * tdos - lgamma(nn + 1))
+      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tdos) -
+        ktr * tdos - lgamma(ntr + 1))
     }
 
     d/dt(depot) <- trin - ka * depot

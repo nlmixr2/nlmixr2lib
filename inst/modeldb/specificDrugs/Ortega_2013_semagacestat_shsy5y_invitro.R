@@ -36,7 +36,7 @@ Ortega_2013_semagacestat_shsy5y_invitro <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta", "p3")
 
-  paper_specific_parameters <- c("km2", "vmax2", "vmax3", "vmax4", "vmax5")
+  paper_specific_parameters <- c("km2", "vmax1", "vmax2", "vmax3", "vmax4", "vmax5")
   units <- list(
     time = "h",
     dosing = "(no dosing; CONC_SEMAGACESTAT_NM is the applied in-vitro semagacestat concentration in nM)",

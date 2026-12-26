@@ -164,7 +164,7 @@ Denti_2015_isoniazid <- function() {
     label("Peripheral volume of distribution at FFM 43 kg (L)") # Table 3 'Peripheral volume Vp' = 16.5 (90% CI 12.4-45.4)
     lmtt <- log(0.924)
     label("Absorption mean transit time (h)") # Table 3 'Mean transit time MTT' = 0.924 (90% CI 0.78-1.33)
-    lnn <- log(2.73)
+    lntr <- log(2.73)
     label("Number of absorption transit compartments (unitless)") # Table 3 'Number of transit compartment NN' = 2.73 (90% CI 1.15-5.49)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Table 3 'Bioavailability F' = 1 FIXED
@@ -203,12 +203,12 @@ Denti_2015_isoniazid <- function() {
     q <- exp(lq) * (FFM / 43)^e_ffm_cl
     vp <- exp(lvp) * (FFM / 43)^e_ffm_vc
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # Savic transit chain with KTR = (NN + 1) / MTT; the absorption rate
     # constant is not estimated separately (ka = ktr, Results).
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     ka <- ktr
     kel <- cl / vc
     k12 <- q / vc
@@ -220,8 +220,8 @@ Denti_2015_isoniazid <- function() {
     tdos <- tad(depot)
     trin <- 0
     if (tdos > 0) {
-      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tdos) -
-        ktr * tdos - lgamma(nn + 1))
+      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tdos) -
+        ktr * tdos - lgamma(ntr + 1))
     }
 
     d/dt(depot) <- trin - ka * depot

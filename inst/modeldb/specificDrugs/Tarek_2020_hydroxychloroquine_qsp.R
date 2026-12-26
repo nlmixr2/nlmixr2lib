@@ -36,7 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
-  paper_specific_parameters <- c("fold_delta", "lI10", "lI20")
+  paper_specific_parameters <- c("eps", "fold_delta", "lI10", "lI20")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",

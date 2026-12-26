@@ -143,7 +143,7 @@ Denti_2015_ethambutol <- function() {
     label("Peripheral volume of distribution at WT 52 kg (L)") # Table 5 'Peripheral volume of distribution - Vp' = 687 (90% CI 493-850); estimated with a Gaussian prior centred on 420.7 L, 50% uncertainty (footnote c)
     lmtt <- log(2.54)
     label("Absorption mean transit time (h)") # Table 5 'Absorption mean transit time MTT' = 2.54 (90% CI 2.32-2.78)
-    lnn <- log(11.1)
+    lntr <- log(11.1)
     label("Number of absorption transit compartments (unitless)") # Table 5 'Number of absorption transit compartments NN' = 11.1 (90% CI 6.0-30.2)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Table 5 'Bioavailability F' = 1 FIXED
@@ -178,11 +178,11 @@ Denti_2015_ethambutol <- function() {
     q <- exp(lq) * (WT / 52)^e_wt_cl
     vp <- exp(lvp) * (WT / 52)^e_wt_vc
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     # Savic transit chain with KTR = (NN + 1) / MTT; ka = ktr (Results).
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     ka <- ktr
     kel <- cl / vc
     k12 <- q / vc
@@ -193,8 +193,8 @@ Denti_2015_ethambutol <- function() {
     tdos <- tad(depot)
     trin <- 0
     if (tdos > 0) {
-      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tdos) -
-        ktr * tdos - lgamma(nn + 1))
+      trin <- exp(log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tdos) -
+        ktr * tdos - lgamma(ntr + 1))
     }
 
     d/dt(depot) <- trin - ka * depot

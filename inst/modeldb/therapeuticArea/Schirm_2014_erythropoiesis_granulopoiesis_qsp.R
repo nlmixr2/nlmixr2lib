@@ -78,32 +78,59 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "A_BE_b", "A_BE_max", "A_BE_min", "A_BE_nor", "A_CE_b", "A_CE_max", "A_CE_min", "A_CE_nor",
+
     "A_CG_F_b", "A_CG_F_max", "A_CG_F_min", "A_CG_F_nor", "A_CG_P_b", "A_CG_P_max", "A_CG_P_min",
+
     "A_CG_P_nor", "A_G6_F_b", "A_G6_F_max", "A_G6_F_min", "A_G6_F_nor", "A_G6_P_b", "A_G6_P_max",
+
     "A_G6_P_min", "A_G6_P_nor", "A_PEB_b", "A_PEB_max", "A_PEB_min", "A_PEB_nor", "A_PGB_F_b",
+
     "A_PGB_F_max", "A_PGB_F_min", "A_PGB_F_nor", "A_PGB_P_b", "A_PGB_P_max", "A_PGB_P_min",
-    "A_PGB_P_nor", "C_GCSF_cent_ref", "D_GCSF_F", "D_GCSF_P", "Delta_SO2", "EPO_Vc", "EPO_serum_0",
-    "HB_nor", "P50_O2", "P_A_O2_nor", "P_endo_b_GCSF", "P_endo_max_EPO", "P_endo_max_GCSF",
-    "P_endo_min_GCSF", "P_endo_nor_GCSF", "R_0_EPO", "T_BE_b", "T_BE_max", "T_BE_min", "T_BE_nor",
-    "T_CEF_b", "T_CEF_max", "T_CEF_min", "T_CEF_nor", "T_CEP_b", "T_CEP_max", "T_CEP_min",
-    "T_CEP_nor", "T_CE_b", "T_CE_max", "T_CE_min", "T_CE_nor", "T_CG_F_b", "T_CG_F_max",
-    "T_CG_F_min", "T_CG_F_nor", "T_CG_P_b", "T_CG_P_max", "T_CG_P_min", "T_CG_P_nor", "T_ERY_age",
-    "T_ERY_rnd", "T_G4_F_b", "T_G4_F_max", "T_G4_F_min", "T_G4_F_nor", "T_G4_P_b", "T_G4_P_max",
-    "T_G4_P_min", "T_G4_P_nor", "T_G5_F_b", "T_G5_F_max", "T_G5_F_min", "T_G5_F_nor", "T_G5_P_b",
-    "T_G5_P_max", "T_G5_P_min", "T_G5_P_nor", "T_G6_F_b", "T_G6_F_max", "T_G6_F_min", "T_G6_F_nor",
-    "T_G6_P_b", "T_G6_P_max", "T_G6_P_min", "T_G6_P_nor", "T_GRA_nor", "T_GRA_pred", "T_MEB_b",
-    "T_MEB_max", "T_MEB_min", "T_MEB_nor", "T_PEB_b", "T_PEB_max", "T_PEB_min", "T_PEB_nor",
-    "T_PGB_F_b", "T_PGB_F_max", "T_PGB_F_min", "T_PGB_F_nor", "T_PGB_P_b", "T_PGB_P_max",
-    "T_PGB_P_min", "T_PGB_P_nor", "VD_F", "VD_P", "a_BE_int", "a_BE_max", "a_BE_min", "a_BE_nor",
-    "a_CG_int", "a_CG_max", "a_CG_min", "a_CG_nor", "a_S_int", "a_S_max", "a_S_min", "a_S_nor",
-    "alpha_E", "alpha_G", "b_EPO", "gamma_O2", "k_12_EPO", "k_12_F", "k_12_P", "k_21_EPO",
-    "k_21_F", "k_21_P", "k_BE", "k_CE", "k_CG", "k_Delay_F", "k_Delay_L", "k_Delay_bm",
-    "k_Delay_ly", "k_FL", "k_LY", "k_MEB", "k_MGB", "k_PEB", "k_PGB", "k_RET", "k_a_F", "k_a_L",
-    "k_deg_EPO", "k_e_F", "k_e_L", "k_el_EPO", "k_int_EPO", "k_m_F", "k_m_GRA_F", "k_m_GRA_P",
-    "k_m_P", "k_off_EPO", "k_on_EPO", "k_sc_F", "k_sc_P", "k_u_F", "k_u_P", "omega_P_b",
-    "omega_P_nor", "s_ERY_nor", "theta_E", "theta_G", "w_BE", "w_CE", "w_E", "w_G", "w_G6",
-    "w_GRA", "w_MEB", "w_PEB", "w_RET", "w_S"
+
+    "A_PGB_P_nor", "C_GCSF_cent_ref", "D_GCSF_F", "D_GCSF_P", "Delta_SO2", "EPO_Vc",
+
+    "EPO_serum_0", "HB_nor", "P50_O2", "P_A_O2_nor", "P_endo_b_GCSF", "P_endo_max_EPO",
+
+    "P_endo_max_GCSF", "P_endo_min_GCSF", "P_endo_nor_GCSF", "R_0_EPO", "T_BE_b", "T_BE_max",
+
+    "T_BE_min", "T_BE_nor", "T_CEF_b", "T_CEF_max", "T_CEF_min", "T_CEF_nor", "T_CEP_b",
+
+    "T_CEP_max", "T_CEP_min", "T_CEP_nor", "T_CE_b", "T_CE_max", "T_CE_min", "T_CE_nor",
+
+    "T_CG_F_b", "T_CG_F_max", "T_CG_F_min", "T_CG_F_nor", "T_CG_P_b", "T_CG_P_max", "T_CG_P_min",
+
+    "T_CG_P_nor", "T_ERY_age", "T_ERY_rnd", "T_G4_F_b", "T_G4_F_max", "T_G4_F_min", "T_G4_F_nor",
+
+    "T_G4_P_b", "T_G4_P_max", "T_G4_P_min", "T_G4_P_nor", "T_G5_F_b", "T_G5_F_max", "T_G5_F_min",
+
+    "T_G5_F_nor", "T_G5_P_b", "T_G5_P_max", "T_G5_P_min", "T_G5_P_nor", "T_G6_F_b", "T_G6_F_max",
+
+    "T_G6_F_min", "T_G6_F_nor", "T_G6_P_b", "T_G6_P_max", "T_G6_P_min", "T_G6_P_nor", "T_GRA_nor",
+
+    "T_GRA_pred", "T_MEB_b", "T_MEB_max", "T_MEB_min", "T_MEB_nor", "T_PEB_b", "T_PEB_max",
+
+    "T_PEB_min", "T_PEB_nor", "T_PGB_F_b", "T_PGB_F_max", "T_PGB_F_min", "T_PGB_F_nor",
+
+    "T_PGB_P_b", "T_PGB_P_max", "T_PGB_P_min", "T_PGB_P_nor", "VD_F", "VD_P", "a_BE_int",
+
+    "a_BE_max", "a_BE_min", "a_BE_nor", "a_CG_int", "a_CG_max", "a_CG_min", "a_CG_nor", "a_S_int",
+
+    "a_S_max", "a_S_min", "a_S_nor", "alpha_E", "alpha_G", "b_EPO", "gamma_O2", "k_12_EPO",
+
+    "k_12_F", "k_12_P", "k_21_EPO", "k_21_F", "k_21_P", "k_BE", "k_CE", "k_CG", "k_Delay_F",
+
+    "k_Delay_L", "k_Delay_bm", "k_Delay_ly", "k_FL", "k_LY", "k_MEB", "k_MGB", "k_PEB", "k_PGB",
+
+    "k_RET", "k_S", "k_a_F", "k_a_L", "k_deg_EPO", "k_e_F", "k_e_L", "k_el_EPO", "k_int_EPO",
+
+    "k_m_F", "k_m_GRA_F", "k_m_GRA_P", "k_m_P", "k_off_EPO", "k_on_EPO", "k_sc_F", "k_sc_P",
+
+    "k_u_F", "k_u_P", "omega_P_b", "omega_P_nor", "s_ERY_nor", "theta_E", "theta_G", "w_BE",
+
+    "w_CE", "w_E", "w_G", "w_G6", "w_GRA", "w_MEB", "w_PEB", "w_RET", "w_S"
+
   )
   units <- list(
     time = "h",

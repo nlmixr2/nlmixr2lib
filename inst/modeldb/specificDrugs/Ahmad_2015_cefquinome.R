@@ -31,6 +31,7 @@ Ahmad_2015_cefquinome <- function() {
     sep = " "
   )
   vignette <- "Ahmad_2015_cefquinome"
+  paper_specific_parameters <- c("lkmax")
   units <- list(
     time = "h",
     dosing = "mg/kg",

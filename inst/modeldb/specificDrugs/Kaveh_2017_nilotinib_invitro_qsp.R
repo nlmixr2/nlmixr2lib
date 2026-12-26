@@ -38,8 +38,11 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
   dosing <- c("nilo_conc", "rad_depot")
 
   paper_specific_parameters <- c(
+
     "d_r1", "d_r2", "d_s1", "d_s2", "f_res0", "lcap", "ld0", "lnu_comb", "lnu_nilo", "r_r1",
-    "r_r2", "r_s2", "viab0"
+
+    "r_r2", "r_s1", "r_s2", "viab0"
+
   )
   units <- list(
     time = "day",

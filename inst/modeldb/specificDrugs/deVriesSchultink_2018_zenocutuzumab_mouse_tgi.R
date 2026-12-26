@@ -17,6 +17,7 @@ deVriesSchultink_2018_zenocutuzumab_mouse_tgi <- function() {
     "doi:10.1007/s10637-018-0593-x."
   )
   vignette <- "deVriesSchultink_2018_zenocutuzumab"
+  paper_specific_parameters <- c("lkmax")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list()
