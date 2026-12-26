@@ -307,6 +307,23 @@ covariateReferences <- function(model, covariates = NULL) {
 .crKind <- function(kind, node) {
   .crTarget("kind", kind = kind, expr = node)
 }
+# A mixture: value, probability, value, ... Every value branch is an alternative
+# form of the same parameter, so each sees the same target. A probability that
+# carries the covariate is a different effect and is not read as one; rxode2
+# accepts only a bare parameter name there, so that arm is a guard rather than a
+# shape a parsed model can reach.
+.crDescendMix <- function(node, tgt, leaf, info, acc) {
+  values <- seq(2L, length(node), by = 2L)
+  for (i in seq_along(node)[-1]) {
+    if (i %in% values) {
+      .crDescend(node[[i]], tgt, leaf, info, acc)
+    } else if (.crContains(node[[i]], leaf)) {
+      .crEmit(acc, .crKind("unrecognised", node[[i]]), node[[i]])
+    }
+  }
+  invisible(NULL)
+}
+
 
 # Walks `node` towards every occurrence of `leaf`, refining the target, and
 # records the target that reaches each occurrence.
@@ -392,19 +409,7 @@ covariateReferences <- function(model, covariates = NULL) {
     .crDescend(node[[3]], tgt, leaf, info, acc)
     .crDescend(node[[4]], tgt, leaf, info, acc)
   } else if (fn == "mix" && length(node) >= 4L) {
-    # A mixture: value, probability, value, ... Every value branch is an
-    # alternative form of the same parameter, so each sees the same target. A
-    # probability that carries the covariate is a different effect and is not
-    # read as one; rxode2 accepts only a bare parameter name there, so that
-    # arm is a guard rather than a shape a parsed model can reach.
-    values <- seq(2L, length(node), by = 2L)
-    for (i in seq_along(node)[-1]) {
-      if (i %in% values) {
-        .crDescend(node[[i]], tgt, leaf, info, acc)
-      } else if (.crContains(node[[i]], leaf)) {
-        .crEmit(acc, .crKind("unrecognised", node[[i]]), node[[i]])
-      }
-    }
+    .crDescendMix(node, tgt, leaf, info, acc)
   } else if (fn %in% c("min", "max") && length(node) > 2L) {
     # A hinge or a cap: the effect is constant on one side of the other
     # argument.

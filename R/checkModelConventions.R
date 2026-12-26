@@ -2637,7 +2637,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
         "error",
         nm,
         sprintf(
-          "Parameter '%s' is not registered: neither it nor any leading run of its `_`-separated tokens is a name in parameter-names.md.%s",
+          paste0(
+            "Parameter '%s' is not registered: neither it nor any leading run of its ",
+            "`_`-separated tokens is a name in parameter-names.md.%s"
+          ),
           nm,
           hint
         ),
@@ -2698,8 +2701,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
   list(
-    names = if (length(nameRows)) do.call(rbind, nameRows) else data.frame(model = character(0), name = character(0)),
-    patterns = if (length(patternRows)) do.call(rbind, patternRows) else data.frame(model = character(0), pattern = character(0))
+    names = if (length(nameRows)) {
+      do.call(rbind, nameRows)
+    } else {
+      data.frame(model = character(0), name = character(0))
+    },
+    patterns = if (length(patternRows)) {
+      do.call(rbind, patternRows)
+    } else {
+      data.frame(model = character(0), pattern = character(0))
+    }
   )
 }
 
