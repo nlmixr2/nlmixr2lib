@@ -44,11 +44,33 @@ Cazer_2017_chlortetracycline_cattle_qsp <- function() {
   vignette <- "Cazer_2017_chlortetracycline_cattle_qsp"
 
   paper_specific_parameters <- c(
-    "fads_li_max", "fads_li_min", "fbile_max", "fbile_min", "finit_bact_max", "finit_bact_min",
-    "fitcost_max", "fitcost_min", "kfec_max", "kfec_min", "kplasmid_scale", "kplasmid_shape",
-    "kplasmid_shift", "kt_duodenum_max", "kt_duodenum_min", "kt_ileocolic_max", "kt_ileocolic_min",
-    "nmax_log10_max", "nmax_log10_min", "nmax_scale", "nmax_shape", "nmax_shift", "pin_int_max",
-    "pin_int_min", "pin_res_max", "pin_res_min", "vli_max", "vli_min"
+    "fads_li_max",
+    "fads_li_min",
+    "fbile_max",
+    "fbile_min",
+    "finit_bact_max",
+    "finit_bact_min",
+    "fitcost_max",
+    "fitcost_min",
+    "kfec_max",
+    "kfec_min",
+    "kplasmid_scale",
+    "kplasmid_shape",
+    "kplasmid_shift",
+    "kt_duodenum_max",
+    "kt_duodenum_min",
+    "kt_ileocolic_max",
+    "kt_ileocolic_min",
+    "nmax_log10_max",
+    "nmax_log10_min",
+    "nmax_scale",
+    "nmax_shape",
+    "nmax_shift",
+    "pin_int_max",
+    "pin_int_min",
+    "pin_res_max",
+    "pin_res_min",
+    "v_large_intestine_min"
   )
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 

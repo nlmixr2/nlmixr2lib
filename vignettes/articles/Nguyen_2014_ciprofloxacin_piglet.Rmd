@@ -125,7 +125,7 @@ the typical-value (zero random effects) model:
 
 ```{r equilibrium-check}
 mod_typical <- mod |> rxode2::zeroRe()
-mod_const_typ <- mod_typical |> rxode2::ini(la = -100, lb = -100)
+mod_const_typ <- mod_typical |> rxode2::ini(lkdec_cfumax = -100, lkinc_cfumax = -100)
 
 # 1. Steady-state hold without drug (a = b = 0) over 150 days.
 # Multi-endpoint models require dvid on observation rows alongside cmt.
@@ -456,7 +456,7 @@ scenarios; `<= 200` per arm) and compute the median trajectories (`Rmed`,
 
 ```{r pred-sim}
 set.seed(20140912)
-mod_const <- mod |> rxode2::ini(la = -100, lb = -100)
+mod_const <- mod |> rxode2::ini(lkdec_cfumax = -100, lkinc_cfumax = -100)
 
 scenarios <- tidyr::crossing(
   duration = c(1L, 3L, 5L, 10L),

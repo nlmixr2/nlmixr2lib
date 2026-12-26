@@ -3242,6 +3242,7 @@ kdb_n07
 kdb_n08
 kdb_n09
 kdb_n10
+kdeath_bacteria
 kdeg2_dc
 kdegc
 kdep40

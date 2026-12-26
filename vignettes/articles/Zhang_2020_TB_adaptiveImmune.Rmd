@@ -52,7 +52,7 @@ th <- lapply(ui, \(u) u$theta)
 ```{r partab}
 tab1 <- tibble::tribble(
   ~Parameter, ~balbc_paper, ~nude_paper,
-  "kg",     1.22,   1.14,
+  "kgrow_bacteria",     1.22,   1.14,
   "kd",     0.41,   0.41,
   "imax_b", 0.203,  0.0901,   # KB 20.3% / 9.01%
   "b50",    7.86,   4.65,
@@ -221,7 +221,7 @@ i_peak <- which.max(s$log_cfu)
 Bp <- 10^s$log_cfu[i_peak]; tp <- s$time[i_peak]
 fcfu <- t[["imax_b"]] * Bp^t[["hill_b"]] / ((10^t[["b50"]])^t[["hill_b"]] + Bp^t[["hill_b"]])
 ftime <- t[["imax_t"]] * tp^t[["hill_t"]] / (t[["kgrow_t50"]]^t[["hill_t"]] + tp^t[["hill_t"]])
-net <- t[["kg"]] * (1 - fcfu) * (1 - ftime) - t[["kd"]]
+net <- t[["kgrow_bacteria"]] * (1 - fcfu) * (1 - ftime) - t[["kd"]]
 cat(sprintf("peak at %.1f d, burden %.2f log10 CFU; f_CFU %.3f, f_time %.3f; net %.4f /day\n",
             tp, log10(Bp), fcfu, ftime, net))
 stopifnot(

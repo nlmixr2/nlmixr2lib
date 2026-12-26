@@ -91,10 +91,10 @@ days). The `population` metadata of both files records this.
 
 | Parameter | Paper symbol | Value | Source |
 |---|---|---|---|
-| `K` | K | 100 | Table 1 |
+| `tsmax` | K | 100 | Table 1 |
 | `allee` | theta | 10 (default) | Table 1 lists theta as a scenario parameter ('--'); 10 is the Section 4 strong-Allee case (Figs. 4 and 7a) |
 | `m` (Gompertz) | m | 0.01 /day | Table 1; Section 4 |
-| `a` (logistic) | a | 0.0001 /day | Table 1; Section 4 ('a approx m/K') |
+| `kgrow_logistic` (logistic) | a | 0.0001 /day | Table 1; Section 4 ('a approx m/K') |
 | `klysis` | xi (Gompertz), b (logistic) | 0.01 /day | Table 1 |
 | `kvclear` | gamma (Gompertz), c (logistic) | 0.06 /day | Table 1 |
 

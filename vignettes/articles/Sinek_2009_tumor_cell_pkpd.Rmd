@@ -128,6 +128,10 @@ cisplatin columns) unless noted.
 | Hill PD | Eq. 4 | Eq. 4 | Section 2.1 |
 | IC50,mono | 0.175 uM | 7.05 uM | Table 2 |
 
+The table lists the paper's own symbols. Four of them are spelled differently in
+the models, which follow the library's naming register: `A` is `hill_scale`, `k24`
+is `k_cytosol_lysosome`, `k42` is `k_lysosome_cytosol` and `Vc` is `vcell`.
+
 **Dimensional check of the uptake term.** The influx into the cytosol converts a
 medium concentration (uM = umol/L) to an amount rate (fmole/cell):
 `k12 [1/min] * s1 [umol/L] * Vc [L/cell]`. With `Vc = 520 fL = 520e-15 L` and

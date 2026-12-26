@@ -197,16 +197,6 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
 
     "k9",
 
-    "ka_depot1",
-
-    "ka_depot2",
-
-    "ka_depot3",
-
-    "kd1",
-
-    "kd2",
-
     "ko",
 
     "onIka",

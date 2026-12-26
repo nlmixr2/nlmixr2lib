@@ -34,7 +34,6 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
   )
   vignette <- "Wang_2020_daidzein_equol_rat"
   paper_specific_parameters <- c(
-    "Kb",
     "Kll",
     "KmLDAI4iG",
     "KmLDAI7G",
@@ -55,16 +54,9 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     "PREQU",
     "PSDAI",
     "PSEQU",
-    "QLc",
-    "QRc",
-    "QSc",
     "S9SI",
-    "VBc",
     "VLS9",
-    "VLc",
     "VMB",
-    "VRc",
-    "VSc",
     "VmaxLDAI4iGc",
     "VmaxLDAI7Gc",
     "VmaxLEQUG1c",
@@ -74,10 +66,7 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     "VmaxLIODMAc",
     "VmaxSIDAI4iGc",
     "VmaxSIDAI7Gc",
-    "q_fat",
-    "q_small_intestine",
-    "v_fat",
-    "v_small_intestine"
+    "fvol_small_intestine"
   )
   units <- list(
     time = "h",

@@ -377,15 +377,9 @@ Campbell_2016_atrazine_human_pbpk <- function() {
 
     "kor1_or2c",
 
-    "q_brain",
-
-    "q_fat",
-
     "qadc",
 
     "qhtlc",
-
-    "qlc",
 
     "qmac",
 
@@ -397,17 +391,11 @@ Campbell_2016_atrazine_human_pbpk <- function() {
 
     "qspc",
 
-    "v_brain",
-
-    "v_fat",
-
     "vadc",
 
     "vblc",
 
     "vhtlc",
-
-    "vlc",
 
     "vmac",
 

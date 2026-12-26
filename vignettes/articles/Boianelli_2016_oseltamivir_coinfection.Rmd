@@ -241,11 +241,11 @@ subjects per arm for the 75 mg twice-daily curative regimen.
 set.seed(20160601)
 
 sampled <- c("lka", "lkf", "lke", "lbeta", "lk", "ldelta", "lp", "lc", "leta",
-             "lmu", "lphi", "lpsi", "la", "lm", "lkb", "lkpv", "lgammaM",
+             "lmu", "lphi", "lpsi", "lfeedback_bacteria_virus", "lm", "lkb", "lkpv", "lgammaM",
              "n_phago", "z_feedback")
 med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lke = 0.136 * 24, lbeta = 2.8e-6,
          lk = 4.0, ldelta = 0.89, lp = 25.1, lc = 28.4, leta = 5.2e-10,
-         lmu = 2e-6, lphi = 1.2e-8, lpsi = 0.87, la = 1.2e-3, lm = 27,
+         lmu = 2e-6, lphi = 1.2e-8, lpsi = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
          lkb = 2.3e8, lkpv = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
          z_feedback = 0.5)
 

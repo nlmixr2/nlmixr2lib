@@ -8901,11 +8901,11 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp.R` (0.2539 1/h).
 - **Notes:** Registered 2026-12-26, following the `k_<from>_<to>` shape. Use it only where the model really lumps the periphery into one unnamed tissue; a named organ takes `k_<organ>_central`.
 
-### k_cytosol_lysosome (**canonical cytosol-to-lysosome sequestration rate constant**)
+### k_cytosol_lysosome, k_lysosome_cytosol (**canonical cytosol-lysosome sequestration and release rate constants**)
 - **Type:** paper-named-param
-- **Role:** First-order rate constant (1 / time) sequestering drug from the cytosol into the lysosome of an intracellular distribution model; paired with the release constant in the opposite direction, the two fixing the lysosome-to-DNA or lysosome-to-cytosol partition at steady state.
-- **Source aliases:** none reserved; Sinek 2009 writes it k24, a NONMEM-style numbered micro-constant too general to reserve library-wide.
-- **Example models:** `Sinek_2009_doxorubicin_qsp.R` (10.0 1/min).
+- **Role:** First-order rate constants (1 / time) of the cytosol-lysosome exchange of an intracellular distribution model: `k_cytosol_lysosome` sequesters drug into the lysosome and `k_lysosome_cytosol` releases it back. Their ratio fixes the lysosomal-to-DNA-bound partition at steady state, so a model that reports one reports both.
+- **Source aliases:** none reserved; Sinek 2009 writes them k24 and k42, NONMEM-style numbered micro-constants too general to reserve library-wide.
+- **Example models:** `Sinek_2009_doxorubicin_qsp.R` (10.0 and 0.07 1/min, a ratio of 142.9 giving a DNA-bound-to-lysosomal ratio of about 3).
 - **Notes:** Registered 2026-12-26, following the `k_<from>_<to>` shape.
 
 ### lkdec_cfumax, lkinc_cfumax (**canonical rate constants of a time-varying maximal microbial density**)

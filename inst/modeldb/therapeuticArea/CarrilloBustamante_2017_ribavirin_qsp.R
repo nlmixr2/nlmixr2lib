@@ -46,7 +46,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
   paper_specific_compartments <- c("ast")
 
   paper_specific_parameters <- c(
-    "lED50F", "lED50R", "lR0", "lcA", "lsx", "t_treat_end", "t_treat_start"
+    "lED50F", "lED50R", "lcA", "lsx", "t_treat_end", "t_treat_start"
   )
   units <- list(
     time = "day",

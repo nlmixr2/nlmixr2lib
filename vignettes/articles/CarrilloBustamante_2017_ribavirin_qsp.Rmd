@@ -154,7 +154,7 @@ stopifnot(
 
 ```{r structural}
 th <- mod$theta
-R0 <- exp(th[["lR0"]])
+reproduction_basic <- exp(th[["lreproduction_basic"]])
 delta <- exp(th[["ldelta"]])
 # Infected-cell half-life (Methods: ln(2)/delta_I).
 infected_half_life <- log(2) / delta
@@ -162,11 +162,11 @@ infected_half_life # ~1.16 days; Methods reports ~1.3 days
 
 # beta recovered from R0 and vice versa (Methods: beta = R0 c delta / (p T0)).
 p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); target0 <- exp(th[["ltarget0"]])
-beta <- R0 * cc * delta / (p * target0)
+beta <- reproduction_basic * cc * delta / (p * target0)
 R0_check <- beta * p * target0 / (cc * delta)
-stopifnot(isTRUE(all.equal(R0_check, R0, tolerance = 1e-8)))
+stopifnot(isTRUE(all.equal(R0_check, reproduction_basic, tolerance = 1e-8)))
 
-c(R0 = R0, delta = delta, infected_half_life = infected_half_life, beta = beta)
+c(reproduction_basic = reproduction_basic, delta = delta, infected_half_life = infected_half_life, beta = beta)
 ```
 
 # Natural history and mono-therapy (Figures 1, 3, 4)

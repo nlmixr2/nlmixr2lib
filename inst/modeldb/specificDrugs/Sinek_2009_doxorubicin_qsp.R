@@ -25,7 +25,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("A", "k24", "k3", "k32", "nutrient", "sm", "sv", "texp")
+  paper_specific_parameters <- c("k3", "k32", "nutrient", "sm", "sv", "texp")
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -99,7 +99,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Drug-DNA permanent removal (repair) rate k3 (1/min)")
     k_cytosol_lysosome <- fixed(10.0) # Table 1 'Lysosomal sequestration' k24 Dox = 10.0 min^-1 (set with k42 for DNA:lyso ratio ~3, Hurwitz 1997)
     label("Lysosomal sequestration rate k24 (1/min)")
-    k42 <- fixed(0.07) # Table 1 'Lysosomal release' k42 Dox = 0.07 min^-1 (k24/k42 = 142.9 gives DNA-bound:lysosomal ~3)
+    k_lysosome_cytosol <- fixed(0.07) # Table 1 'Lysosomal release' k42 Dox = 0.07 min^-1 (k24/k42 = 142.9 gives DNA-bound:lysosomal ~3)
     label("Lysosomal release rate k42 (1/min)")
     sm <- fixed(1.00) # Table 1 'Drug-DNA capacity' sm Dox = 1.00 fmole/cell (Tarasiuk 1989 factor-corrected binding sites)
     label("DNA saturation capacity sm (fmol/cell)")
@@ -140,9 +140,9 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # compartments). s2 = cytosolic, s3 = DNA-bound (saturable, capacity sm),
     # s4 = lysosomally sequestered drug.
     d/dt(cytosol) <- uptake - k21 * cytosol + k32 * dnabound -
-      k23 * cytosol * (1 - dnabound / sm) + k42 * lysosome - k_cytosol_lysosome * cytosol
+      k23 * cytosol * (1 - dnabound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
     d/dt(dnabound) <- k23 * cytosol * (1 - dnabound / sm) - k32 * dnabound - k3 * dnabound
-    d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k42 * lysosome
+    d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k_lysosome_cytosol * lysosome
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
     # the pharmacodynamic effect.

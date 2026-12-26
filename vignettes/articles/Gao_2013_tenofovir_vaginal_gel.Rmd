@@ -79,9 +79,9 @@ integral of the stromal loss term, `MdotSB = kB * integral over stroma of CS dV`
 rxode2 integrates ODEs, so the three PDEs are written by the **method of lines**:
 each layer is divided into equal-width cells (5 gel, 5 epithelium, 25 stroma)
 and each cell is a state holding an *amount* (ng). Cell volume is
-`A * dx` (`A` = 100 cm^2 net surface area), concentration is amount / volume, and
+`sa_mucosa * dx` (`sa_mucosa` = 100 cm^2 net surface area), concentration is amount / volume, and
 the diffusive flux across a face is `conductance * (c_i - c_{i+1})` with
-`conductance = D A / dx`. Interface faces between layers of different `D` use the
+`conductance = D sa_mucosa / dx`. Interface faces between layers of different `D` use the
 series resistance of the two half-cells, which enforces flux continuity exactly.
 This finite-volume form conserves mass, so the loss summed over the stromal cells
 is exactly `MdotSB`. The grid is converged: 5/5/25 cells reproduce a 12/10/100
@@ -98,7 +98,7 @@ combined 3 mm depth) concentrations, and the plasma concentration `Cc`.
 | Gel / epithelium / stroma diffusion PDEs | -- | -- | Eq. 1a-c |
 | Interface and zero-flux boundary conditions | -- | -- | Eq. 2a-g |
 | Blood mass balance | -- | -- | Eq. 3a |
-| Net surface area | `A` | 100 cm^2 | Methods (Geometry) |
+| Net surface area | `sa_mucosa` | 100 cm^2 | Methods (Geometry) |
 | Gel half-thickness | `hG` | 0.04 cm | Table 1 |
 | Epithelium thickness | `hE` | 0.02 cm | Table 1 |
 | Stroma thickness | `hS` | 0.28 cm | Table 1 |
