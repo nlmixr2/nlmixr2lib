@@ -43,7 +43,7 @@ Srivastava_2021_cefazolin <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 1,
+      default_value = 1,
       notes = "Selects the Table 1 age group: AGE < 3 = 'Children <3 years (disseminated TB)' (the reference group), 3 <= AGE < 6 = 'Children >3-5 years', 12 <= AGE < 16 = 'Children teenagers' (12-15 years in Figure 5E). Ages 6 to < 12 and >= 16 were not simulated and give NaN.",
       source_name = "age group (Table 1 row groups)"
     )

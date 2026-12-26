@@ -57,6 +57,10 @@ Guan_2020_oxitriptan <- function() {
       description = "Wall-clock hour of day at each record, in decimal hours.",
       units = "hour",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = paste(
         "The 'Time' of Guan 2020 Equation 8: the day time of each cortisol sample, distinct from",

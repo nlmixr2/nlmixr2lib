@@ -37,13 +37,13 @@ Pertinez_2021_favipiravir_mdck <- function() {
       description = "Favipiravir concentration in the incubation medium, taken to equal the free concentration",
       units = "uM",
       type = "continuous",
-      reference_category = "n/a; kin is referenced to 1 uM (ln(1) = 0)",
       notes = paste(
         "Time-varying: the nominal medium concentration (32, 100, 320 or",
         "1000 uM in Smee et al.) from time 0 until the 24 h medium",
         "wash/replace, then 0 (blank medium). The medium concentration is",
         "treated as constant during incubation because well under 1 percent",
-        "of the favipiravir is converted (Methods)."
+        "of the favipiravir is converted (Methods).",
+        "Reference as the source reports it: n/a; kin is referenced to 1 uM (ln(1) = 0)."
       ),
       source_name = "[favipiravir]media"
     )

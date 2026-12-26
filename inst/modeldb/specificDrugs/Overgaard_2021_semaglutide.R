@@ -40,8 +40,10 @@ Overgaard_2021_semaglutide <- function() {
       description = "Post-dose fasting time: minutes from the oral dose to the first food or beverage",
       units = "min",
       type = "continuous",
-      reference_category = "30 min (recommended dosing conditions)",
-      notes = "Per-dose value. Enters ka as an exponential decay from ka at 30 min towards ka at long fasting (Eq. 1) and bioavailability as (1 - exp(-k * T)) / (1 - exp(-k * 30)) (Eq. 12). Studied values 15, 30, 60, 120, 240 and 300 min (Table 1). Must be strictly positive.",
+      notes = paste(
+        "Per-dose value. Enters ka as an exponential decay from ka at 30 min towards ka at long fasting (Eq. 1) and bioavailability as (1 - exp(-k * T)) / (1 - exp(-k * 30)) (Eq. 12). Studied values 15, 30, 60, 120, 240 and 300 min (Table 1). Must be strictly positive.",
+        "Reference as the source reports it: 30 min (recommended dosing conditions)."
+      ),
       source_name = "Tfasting"
     ),
     WATER_240ML = list(
