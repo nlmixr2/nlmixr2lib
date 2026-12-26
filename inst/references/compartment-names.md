@@ -898,17 +898,25 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 
 ## Purine metabolism (Hill-McManus 2017)
 
+### hypoxanthine (**canonical plasma/serum hypoxanthine**)
+- **Type:** compartment
+- **Role:** Plasma or serum hypoxanthine, the upstream purine substrate of the first xanthine-oxidase-catalysed oxidation step (`hypoxanthine -> xanthine -> urate`) in purine-turnover PK/PD models.
+- **Source aliases:**
+  - `A(3)` -- Chu 2022 Eqs. 1, 4 and 11 and Fig. 3 (plasma hypoxanthine concentration, mg/L).
+- **Example models:** `Chu_2022_allopurinol.R` (doi:10.1007/s40262-021-01068-0; state holds plasma hypoxanthine concentration in mg/L as the paper writes Eqs. 1-3 directly in concentration).
+- **Notes:** Upstream sibling of `xanthine` and `urate` in the xanthine-oxidase cascade. Record the state units (`mg/L` when written in concentration, or `mg` if written as an amount with a volume) in `compartmentData`.
+
 ### xanthine (**canonical serum xanthine**)
 - **Type:** compartment
-- **Role:** Serum xanthine amount (mg) in xanthine-oxidase / uric-acid turnover models.
+- **Role:** Serum or plasma xanthine in xanthine-oxidase / uric-acid turnover models (amount in mg, or concentration in mg/L when the source writes its turnover ODEs in concentration).
 - **Source aliases:** none.
-- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427).
+- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427), `Chu_2022_allopurinol.R` (doi:10.1007/s40262-021-01068-0).
 
 ### urate (**canonical serum urate**)
 - **Type:** compartment
-- **Role:** Serum urate amount (mg).
+- **Role:** Serum or plasma urate (uric acid) in xanthine-oxidase / uric-acid turnover models (amount in mg, or concentration in mg/L when the source writes its turnover ODEs in concentration).
 - **Source aliases:** none.
-- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R`.
+- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R`, `Chu_2022_allopurinol.R`.
 
 ### xanthine_urine (**canonical urinary xanthine excretion**)
 - **Type:** compartment

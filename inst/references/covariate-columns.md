@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_VANBEL_BENDERS (**canonical for the historical van Bel 1998 and Benders 2006 neonatal HIE allopurinol cohort indicator**)
+- **Description:** 1 = the subject belongs to the historical pre-hypothermia neonatal HIE cohorts of van Bel et al. 1998 (Pediatrics 101:185-193, n = 11) or Benders et al. 2006 (Pediatrics 118:1022-1030, n = 15), previously pooled by van Kesteren et al. 2006; 0 = the prospective ALBINO trial PK substudy (NCT03162653, n = 20). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (ALBINO study).
+- **Source aliases:**
+  - `historical study` -- Chu 2022 Table 3D ("Residual error in an historical study (proportional to the ALBINO study)") and PK Modelling text.
+- **Example models:** `Chu_2022_allopurinol.R` (scales allopurinol residual SD by `e_study_vanbel_benders_ruv = 1.51` and oxypurinol additive residual SD by `e_study_vanbel_benders_ruv_oxy = 4.3` when `STUDY_VANBEL_BENDERS == 1`; no structural PK or PD effect).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Reflects assay and sampling-era differences between the historical studies (LLOQ 0.4 mg/L for both analytes) and ALBINO (LLOQ 0.1 mg/L allopurinol, 0.0934 mg/L oxypurinol).

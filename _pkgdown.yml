@@ -316,6 +316,8 @@ navbar:
         href: articles/Zhou_2018_alisertib.html
       - text: "Alisertib stomatitis (Zhou 2022)"
         href: articles/Zhou_2022_alisertib.html
+      - text: "Allopurinol (Chu 2022)"
+        href: articles/Chu_2022_allopurinol.html
       - text: "Allopurinol (Chu 2024)"
         href: articles/Chu_2024_allopurinol.html
       - text: "Allopurinol (Wright 2013)"
@@ -12098,6 +12100,7 @@ articles:
   - articles/Choules_2024_vedotin_ddi
   - articles/Choy_2016_T2DM_WHIG
   - articles/Chu_2016_vegf165b
+  - articles/Chu_2022_allopurinol
   - articles/Chu_2024_allopurinol
   - articles/Chu_2026_amphotericinB_liposomal
   - articles/Chua_2023_mirikizumab
