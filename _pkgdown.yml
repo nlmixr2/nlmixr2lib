@@ -1248,6 +1248,8 @@ navbar:
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "BintrafuspAlfa tgi (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
+      - text: "Biperiden (Bakker 2021)"
+        href: articles/Bakker_2021_biperiden.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
@@ -11702,6 +11704,7 @@ articles:
   - articles/Bajaj_2017_nivolumab
   - articles/Bajaj_2017_nivolumab_ddmore
   - articles/Baker_2020_eptinezumab
+  - articles/Bakker_2021_biperiden
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
