@@ -150,6 +150,8 @@ navbar:
         href: articles/Yamamoto_2017b_cns_distribution.html
       - text: "Acetaminophen microdialysis rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
+      - text: "Acetaminophen pbpk (Navid 2013)"
+        href: articles/Navid_2013_acetaminophen_pbpk.html
       - text: "Acetaminophen pbpk (Sluka 2016)"
         href: articles/Sluka_2016_acetaminophen.html
       - text: "Acetaminophen periventricular rat pbpk (Hirasawa 2022)"
@@ -13727,6 +13729,7 @@ articles:
   - articles/Nath_2007_melphalan
   - articles/Nath_2010_melphalan
   - articles/Nava_2018_busulfan
+  - articles/Navid_2013_acetaminophen_pbpk
   - articles/Navid_2016_theophylline_pbpk
   - articles/Nayak_2021_rivipansel
   - articles/Nayak_2026_marstacimab

@@ -1,0 +1,367 @@
+---
+title: "Acetaminophen PBPK and glutathione/NAPQI hepatotoxicity (Navid 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen PBPK and glutathione/NAPQI hepatotoxicity (Navid 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Navid_2013_acetaminophen_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Navid_2013_acetaminophen_pbpk"))$description`
+* Article: <https://doi.org/10.1186/2193-9616-1-14> (open access)
+
+Navid 2013 is a deterministic whole-body physiologically based pharmacokinetic
+(PBPK) model of acetaminophen (APAP, paracetamol) coupled to a quantitative
+systems-pharmacology sub-model of the reactive oxidation product NAPQI and its
+detoxification by hepatic glutathione (GSH). A 14-compartment perfusion-limited
+body (12 tissues plus arterial and venous blood; gut and spleen drain into the
+liver through the portal route; the lung sits between venous and arterial
+blood) carries APAP (Eq 1). The liver clears APAP by three parallel
+Michaelis-Menten routes -- glucuronidation, sulfation, and CYP oxidation to
+NAPQI (Eq 5) -- and the kidney by first-order extraction (Eq 4). NAPQI stays in
+the liver, is produced by oxidation, and is consumed in a bimolecular reaction
+with GSH; GSH regenerates toward its normal pool (Eq 6).
+
+```{r model}
+mod <- readModelDb("Navid_2013_acetaminophen_pbpk")
+mw_apap <- 151.163 # g/mol; g <-> mmol conversion for the dose
+g_to_mmol <- function(g) g / mw_apap * 1000
+```
+
+# Population
+
+The model is not a population fit: it is a deterministic reference-adult PBPK.
+System parameters (tissue volumes and blood flows) are the reference-adult
+values of Luttringer et al. 2003 (Table 1); the average subject weighs 70 kg.
+Tissue:plasma partition coefficients for APAP were computed with the Poulin and
+Theil method, and the blood:plasma ratio was set to 1 (Table 1). Metabolic
+kinetics come from Reith et al. 2009 (glucuronidation and sulfation Vmax/Km) and
+Mitchell et al. 1973 (oxidation Vmax); the renal extraction fraction and oral
+bioavailability (0.79) are from Larson 2007 and Ameer et al. 1983 respectively
+(Table 2). The lifestyle/physiology scenarios -- chronic APAP use, alcohol
+consumption, and fasting/malnutrition -- are applied as metabolic- and
+GSH-multiplier parameters (below).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Navid_2013_acetaminophen_pbpk")()$population`).
+
+# Source trace
+
+Each `ini()` entry in
+`inst/modeldb/specificDrugs/Navid_2013_acetaminophen_pbpk.R` carries an in-file
+comment pointing to its source location. The main structural values:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tissue volumes `v_*`, blood flows `q_*`, partitions `kp_*` | see Table 1 | Table 1 (Luttringer et al. 2003; Poulin-Theil partitions) |
+| Blood:plasma ratio `bp` | 1 | Normal APAP metabolism section (Poulin and Theil 2002a) |
+| Glucuronidation `vmax_glu_hrkg` / `km_glu` | 0.97 mmol/h/kg / 6.89 mmol/L | Table 2 (Reith et al. 2009) |
+| Sulfation `vmax_sulf_hrkg` / `km_sulf` | 0.011 mmol/h/kg / 0.097 mmol/L | Table 2 (Reith et al. 2009) |
+| CYP oxidation `vmax_ox_hrkg` / `km_ox` | 0.035 mmol/h/kg / 0.28 mmol/L | Table 2 (Mitchell et al. 1973; Km Reith et al. 2009) |
+| Renal extraction `e_kidney` | 0.02 | Table 2 (Larson 2007); Eq 4 |
+| Oral bioavailability `f_oral` | 0.79 | Normal APAP metabolism section (Ameer et al. 1983) |
+| NAPQI-GSH constant `kii` | 1.92e6 mL/(mmol min) | Table 2 (Coles et al. 1988) |
+| GSH regeneration `f_gsh` | 0.0026 /min | Table 2 (Rumack 2002); Eq 6 |
+| Normal hepatic GSH `c_gsh0` | 5.04 mmol/L | NOT reported; back-solved (see Assumptions) |
+| PBPK mass balance | n/a | Eq 1 |
+| Hepatic Michaelis-Menten metabolism | n/a | Eq 5 |
+| NAPQI / GSH balance | n/a | Eq 6 |
+
+# Simulation setup
+
+The model is deterministic (no between-subject variability, no residual error),
+so a single `rxSolve` gives the typical-subject prediction directly. All doses
+are instantaneous inputs (Eq 2): oral doses enter the `gut` compartment and
+carry the 0.79 bioavailability; intravenous doses enter `venous` blood.
+
+```{r helpers}
+solve_apap <- function(dose_g, route = c("oral", "iv"), times, ii = 0, until = 0,
+                       cog = 1, cos = 1, co_ox = 1, fgsh_scale = 1,
+                       gsh_baseline_scale = 1) {
+  route <- match.arg(route)
+  cmt <- if (route == "oral") "gut" else "venous"
+  m <- mod |>
+    rxode2::ini(
+      cog = cog, cos = cos, co_ox = co_ox,
+      fgsh_scale = fgsh_scale, gsh_baseline_scale = gsh_baseline_scale
+    )
+  if (ii > 0) {
+    ev <- rxode2::et(amt = g_to_mmol(dose_g), cmt = cmt, ii = ii, until = until) |>
+      rxode2::et(times)
+  } else {
+    ev <- rxode2::et(amt = g_to_mmol(dose_g), cmt = cmt) |>
+      rxode2::et(times)
+  }
+  rxode2::rxSolve(m, ev, returnType = "data.frame", atol = 1e-9, rtol = 1e-9)
+}
+```
+
+# Replicate Figure 2 -- single 1 g intravenous bolus
+
+Plasma (venous) APAP after a single 1 g IV bolus, the short-term disposition
+check of Figure 2 (observed data from Rawlins et al. 1977 and Kennedy and Van
+Rij 2006).
+
+```{r figure-2}
+sim_iv <- solve_apap(1, "iv", times = seq(0, 360, by = 2))
+
+# The venous bolus produces a large instantaneous concentration at t = 0 (the
+# dose divided by the venous blood volume) that falls within the first minutes
+# as it mixes and distributes; the figure (y-axis to ~0.05 mg/mL) shows only
+# the post-distribution curve, so the plot is clipped to that scale.
+ggplot(sim_iv, aes(time, Cc_mg_l / 1000)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 0.05)) +
+  labs(
+    x = "Time (minutes)", y = "[APAP] (mg/mL)",
+    title = "Figure 2 - predicted plasma APAP, single 1 g IV bolus",
+    caption = "Replicates the model curve of Figure 2 of Navid 2013."
+  )
+
+# Structural checks at observable times (the figure shows ~0.012 mg/mL at
+# 40 min and ~0.008 mg/mL at 120 min) and a plausible terminal APAP half-life
+# (~2-3 h; 60-240 min window).
+c40 <- sim_iv$Cc_mg_l[which.min(abs(sim_iv$time - 40))]
+c120 <- sim_iv$Cc_mg_l[which.min(abs(sim_iv$time - 120))]
+c360 <- sim_iv$Cc_mg_l[which.min(abs(sim_iv$time - 360))]
+thalf_min <- log(2) / (log(c120 / c360) / (360 - 120))
+stopifnot(
+  c40 > 8 && c40 < 18,
+  c120 > 5 && c120 < 12,
+  thalf_min > 60 && thalf_min < 240
+)
+round(c(c40_mg_L = c40, c120_mg_L = c120, terminal_thalf_min = thalf_min), 2)
+```
+
+# PKNCA validation of the IV disposition
+
+Navid 2013 does not tabulate NCA parameters, so there is no published
+side-by-side table; PKNCA is used here to characterise the simulated 1 g IV
+disposition (Cmax, AUC, half-life) as an internal consistency check.
+
+```{r pknca}
+sim_nca <- sim_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc = Cc_mg_l, treatment = "1 g IV")
+# Guarantee a time-zero anchor row.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = NA_real_)
+) |>
+  dplyr::arrange(id, time) |>
+  tidyr::fill(Cc, .direction = "up") |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = g_to_mmol(1), treatment = "1 g IV")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+# Replicate Figure 3 -- chronic 1 g every 6 hours
+
+Three days of oral 1 g doses every 6 hours (the chronic-use disposition check of
+Figure 3; observed data from Gelotte et al. 2007).
+
+```{r figure-3}
+sim_q6h <- solve_apap(1, "oral", times = seq(0, 5040, by = 2), ii = 360, until = 4320)
+
+ggplot(sim_q6h, aes(time, Cc_mg_l / 1000)) +
+  geom_line(linewidth = 0.4, colour = "blue") +
+  coord_cartesian(ylim = c(0, 0.045)) +
+  labs(
+    x = "Time (minutes)", y = "[APAP] (mg/mL)",
+    title = "Figure 3 - predicted plasma APAP, 1 g orally every 6 h for 3 days",
+    caption = "Replicates the model curve of Figure 3 of Navid 2013."
+  )
+```
+
+# Replicate Figure 4 -- GSH depletion after single doses
+
+Normalized hepatic GSH after single oral doses of 4, 10, and 15 g. The 15 g
+curve is the model's calibration anchor (it is parameterized to bottom at a
+normalized 0.30, i.e. ~70% depletion, the accepted threshold for the onset of
+hepatic damage); the 4 g and 10 g curves are independent reproductions.
+
+```{r figure-4}
+single_doses <- c(`4 g` = 4, `10 g` = 10, `15 g` = 15)
+sim_single <- dplyr::bind_rows(lapply(names(single_doses), function(lbl) {
+  solve_apap(single_doses[[lbl]], "oral", times = seq(0, 3000, by = 5)) |>
+    dplyr::mutate(dose = lbl)
+}))
+sim_single$dose <- factor(sim_single$dose, levels = names(single_doses))
+
+ggplot(sim_single, aes(time, gsh_norm, colour = dose)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.30, linetype = "dashed", colour = "grey50") +
+  scale_colour_manual(values = c("4 g" = "black", "10 g" = "red", "15 g" = "blue")) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (minutes)", y = "Normalized [GSH]", colour = "Single dose",
+    title = "Figure 4 - predicted GSH depletion, single doses",
+    caption = "Replicates Figure 4 of Navid 2013; dashed line = 30% (damage threshold)."
+  )
+
+nadir <- sapply(split(sim_single$gsh_norm, sim_single$dose), min)
+round(nadir, 3)
+# 15 g is the calibration anchor (-> 0.30); 4 g and 10 g are independent checks
+# against the published ~0.72 and ~0.45 nadirs.
+stopifnot(
+  abs(nadir[["15 g"]] - 0.30) < 0.02,
+  nadir[["4 g"]] > 0.66 && nadir[["4 g"]] < 0.78,
+  nadir[["10 g"]] > 0.40 && nadir[["10 g"]] < 0.50
+)
+```
+
+# Replicate Figure 5 -- chronic GSH at therapeutic and supra-therapeutic doses
+
+Hepatic GSH during chronic dosing of 1, 2, and 5 g every 6 hours, with the
+observed shift in metabolism (increased glucuronidation, reduced sulfation;
+Gelotte et al. 2007) applied through the `cog`/`cos` multipliers. The paper
+reports that chronic 1 g/6 h reduces steady-state GSH by only ~15% and that none
+of these regimens drops GSH below 30% of normal.
+
+```{r figure-5}
+chronic <- tibble::tribble(
+  ~lbl,      ~dose, ~cog,  ~cos,
+  "1 g/6h",  1,     1.5,   0.5,
+  "2 g/6h",  2,     2.25,  0.3,
+  "5 g/6h",  5,     2.25,  0.3
+)
+sim_chronic <- dplyr::bind_rows(lapply(seq_len(nrow(chronic)), function(i) {
+  r <- chronic[i, ]
+  solve_apap(r$dose, "oral", times = seq(0, 7200, by = 10),
+             ii = 360, until = 7200, cog = r$cog, cos = r$cos) |>
+    dplyr::mutate(regimen = r$lbl)
+}))
+sim_chronic$regimen <- factor(sim_chronic$regimen, levels = chronic$lbl)
+
+ggplot(sim_chronic, aes(time, gsh_norm, colour = regimen)) +
+  geom_line(linewidth = 0.5) +
+  geom_hline(yintercept = 0.30, linetype = "dashed", colour = "grey50") +
+  scale_colour_manual(values = c("1 g/6h" = "black", "2 g/6h" = "blue", "5 g/6h" = "red")) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (minutes)", y = "Normalized [GSH]", colour = "Regimen",
+    title = "Figure 5 - predicted chronic GSH (with induction)",
+    caption = "Replicates the solid curves of Figure 5 of Navid 2013."
+  )
+
+# Steady-state GSH over the last simulated day (after the induction ramp).
+ss <- sapply(split(sim_chronic, sim_chronic$regimen), function(d) {
+  mean(d$gsh_norm[d$time >= 6000])
+})
+round(ss, 3)
+stopifnot(
+  # 1 g/6 h: ~15% reduction (paper), and no regimen below 30% of normal.
+  ss[["1 g/6h"]] > 0.80 && ss[["1 g/6h"]] < 0.88,
+  all(ss > 0.30)
+)
+```
+
+# Scenario illustration -- alcohol and fasting
+
+The lifestyle scenarios are reproduced by setting the multiplier parameters to
+their fully-developed (asymptotic) values: alcohol multiplies the CYP-oxidation
+Vmax by 2.14 (Thummel et al. 2000) and halves both the hepatic GSH baseline and
+its regeneration rate (Lauterburg and Velez 1988); fasting lowers
+glucuronidation (x0.6) and sulfation (x0.7), raises oxidation (x1.5), and
+reduces the GSH baseline (x0.75) and regeneration (x0.75) (Price and Jollow
+1989; Shi et al. 1982). Both are shown here following a single 4 g dose (the
+condition of Figure 7), with a healthy well-fed subject for reference.
+
+```{r figure-7}
+scen <- list(
+  "Healthy (well-fed)" = list(),
+  "Alcohol"            = list(co_ox = 2.14, fgsh_scale = 0.5, gsh_baseline_scale = 0.5),
+  "Fasting"            = list(cog = 0.6, cos = 0.7, co_ox = 1.5,
+                             fgsh_scale = 0.75, gsh_baseline_scale = 0.75)
+)
+sim_scen <- dplyr::bind_rows(lapply(names(scen), function(lbl) {
+  args <- c(list(dose_g = 4, route = "oral", times = seq(0, 3000, by = 5)), scen[[lbl]])
+  do.call(solve_apap, args) |> dplyr::mutate(scenario = lbl)
+}))
+sim_scen$scenario <- factor(sim_scen$scenario, levels = names(scen))
+
+ggplot(sim_scen, aes(time, gsh_norm, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.30, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (minutes)", y = "Normalized [GSH]", colour = "Scenario",
+    title = "Figure 7 - predicted GSH after 4 g APAP by lifestyle scenario",
+    caption = "Reproduces the single-4 g scenarios of Figure 7 of Navid 2013."
+  )
+
+# Fasting and alcohol both deepen the GSH nadir relative to the healthy subject,
+# the paper's central qualitative finding for a 4 g dose.
+nadir_scen <- sapply(split(sim_scen$gsh_norm, sim_scen$scenario), min)
+round(nadir_scen, 3)
+stopifnot(
+  nadir_scen[["Fasting"]] < nadir_scen[["Healthy (well-fed)"]],
+  nadir_scen[["Alcohol"]] < nadir_scen[["Healthy (well-fed)"]]
+)
+```
+
+# Assumptions and deviations
+
+- **Normal hepatic GSH concentration back-solved.** The baseline hepatic GSH
+  concentration `c_gsh0` sets the absolute scale of the entire NAPQI/GSH
+  hepatotoxicity sub-model (because the NAPQI-GSH rate constant is large, NAPQI
+  is in quasi-steady state and the fractional GSH depletion scales as the
+  oxidation flux divided by `c_gsh0`), but the paper reports no numeric value
+  for it -- every GSH figure is plotted as *Normalized* [GSH]. The maintainers
+  back-solved it from the paper's own stated calibration: with the regeneration
+  constant fixed at the reported 0.0026 /min, a single 15 g oral dose is made to
+  deplete GSH to a normalized nadir of 0.30 (Figure 4, the ~70% depletion
+  threshold), which gives `c_gsh0 = 5.04 mmol/L` (within the normal physiological
+  range for human liver). The value is a maintainer calibration, not a borrowed
+  external constant; it is reproduced here as a calibration anchor, and the 4 g
+  and 10 g single-dose nadirs (~0.71 and ~0.45) and the chronic 1 g/6 h
+  steady-state (~0.84) are independent reproductions. An author query for the
+  value they used has been filed. As of the 2026-12 literature check there is no
+  erratum or correction notice for this article.
+- **Scenario multipliers are applied as static (asymptotic) values.** The paper
+  ramps the metabolic and GSH scenario coefficients from 1 to their scenario
+  values over 1-5 days (chronic induction over 3 days, Eq 7-8; alcohol CYP
+  recovery over 5 days, Eq 9; alcohol GSH regeneration recovery over 1 day,
+  Eq 10). The packaged model exposes these coefficients as multiplier parameters
+  (`cog`, `cos`, `co_ox`, `fgsh_scale`, `gsh_baseline_scale`) that default to 1
+  and are set to their fully-developed values for the scenario simulations here;
+  the steady-state levels reproduced for Figures 4-7 are reached after the ramps
+  complete. To reproduce the exact published transients, supply the metabolic
+  multipliers as time-varying covariate columns to `rxSolve`.
+- **Partition coefficients and physiological constants are fixed, not
+  log-transformed.** The convention check flags the `kp_*` partition
+  coefficients as PK parameters that "should" be log-transformed; they are fixed
+  deterministic physiological constants (computed Poulin-Theil tissue:plasma
+  ratios), so they are left on the natural scale as reported.
+- **New mechanistic compartments.** `napqi` and `gsh` are hepatic
+  biochemical-species states of the QSP sub-model and are not among the
+  canonical PBPK compartment names; they are carried with their literal names.
+- **Total liver blood flow.** Table 1 lists the liver flow as 1625 mL/min; this
+  is taken as total hepatic outflow, so the hepatic-artery inflow is the balance
+  after the portal (gut + spleen) inflow, 1625 - 1105 - 130 = 390 mL/min. This
+  makes the cardiac output (6500 mL/min = lung flow) equal to both the sum of
+  arterial outflows and the sum of venous inflows.
+- **Oral input is an instantaneous gut bolus.** Following Eq 2, oral doses are
+  instantaneous inputs into the gut compartment (no separate absorption-rate
+  constant); the bioavailable fraction is 0.79.
