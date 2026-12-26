@@ -1,0 +1,556 @@
+---
+title: "Tylosin in broiler chickens (Huang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tylosin in broiler chickens (Huang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+
+ui_healthy <- rxode2::rxode(readModelDb("Huang_2021_tylosin_chicken_healthy"))
+ui_infected <- rxode2::rxode(readModelDb("Huang_2021_tylosin_chicken_infected"))
+```
+
+# Model and source
+
+Huang et al. (2021) evaluated the prudent use of oral tylosin against *Mycoplasma gallisepticum* (MG) in broiler chickens by establishing the epidemiological wild-type cutoff (`COWT = 2 ug/mL` from 111 Chinese field isolates), the pharmacokinetic-pharmacodynamic cutoff (`COPD = 1 ug/mL`), the clinical cutoff (`COCL = 0.5 ug/mL`), and the resulting clinical breakpoint (`CBP = 2 ug/mL`). For the PK-PD integration study, the authors fitted a two-compartment oral PK model to tylosin lung-tissue concentrations (Table 2) and an ex vivo inhibitory sigmoid Emax PD model to 24 h lung-tissue time-kill data against the virulent MIC90 challenge strain M17 (`MIC = 2 ug/mL`; Table 4) separately in healthy and MG-infected broiler chickens using WinNonlin 5.2.1.
+
+Following the authors' cohort-level fitting design, the two independent models are packaged separately:
+
+* **Healthy chickens (`Huang_2021_tylosin_chicken_healthy`)**
+  * Citation: `r ui_healthy$reference`
+  * Description: `r ui_healthy$description`
+* **Infected chickens (`Huang_2021_tylosin_chicken_infected`)**
+  * Citation: `r ui_infected$reference`
+  * Description: `r ui_infected$description`
+* Article: [Frontiers in Microbiology 12:712473](https://doi.org/10.3389/fmicb.2021.712473) ([PMC8458857](https://pmc.ncbi.nlm.nih.gov/articles/PMC8458857/))
+
+# Population
+
+The PK and ex vivo PD studies enrolled three-week-old ordinary white-feather broiler chickens, acclimated for one week prior to dosing (four weeks old at dosing; IACUC approval HZAUSW-2018-052, Huazhong Agricultural University, Wuhan, China). Birds were assigned to a healthy control cohort and an experimentally infected cohort challenged intratracheally with 1 mL of *M. gallisepticum* strain M17 (`1 x 10^9` CCU) for 7 days until clinical respiratory signs (coughing, sneezing, dull breathing, nasal discharge) and positive PCR were confirmed.
+
+All birds received a single intragastric gavage dose of `25 mg/kg` body weight tylosin tartrate raw powder (`>= 98%` purity). Using a destructive sampling design, four chickens per group were sacrificed at each of 14 nominal times (`0, 0.33, 0.67, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36` and `48 h` post-dose; 56 healthy and 56 infected birds in total). Although both plasma and lung tissue were collected, only lung-tissue concentrations were reported and modelled (Table 1, Table 2) because tylosin accumulates intracellularly in lung tissue at concentrations substantially higher than plasma. Lung-tissue tylosin was quantified by HPLC-UV at 282 nm (LOD `0.018 ug/g`, LOQ `0.061 ug/g`, linear `0.1-10 ug/g`, `R^2 = 0.9998`, recovery `85.37-92.43%`, inter-day RSD `1.85-2.98%`). Lung-tissue protein binding measured by equilibrium dialysis was `9.47%` (reported free fraction `91.5%`). Challenge strain M17 had a broth microdilution MIC of `2 ug/mL`, MBC of `4 ug/mL`, and agar-dilution MPC of `5.12 ug/mL`.
+
+The structured population metadata are accessible programmatically via `rxode2::rxode(readModelDb("Huang_2021_tylosin_chicken_healthy"))$population` and `rxode2::rxode(readModelDb("Huang_2021_tylosin_chicken_infected"))$population`.
+
+# Source trace
+
+Every structural equation and `ini()` parameter in `inst/modeldb/specificDrugs/Huang_2021_tylosin_chicken_healthy.R` and `inst/modeldb/specificDrugs/Huang_2021_tylosin_chicken_infected.R` carries an inline provenance comment; the table below summarizes the full trace for both models.
+
+```{r source-trace, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~component, ~healthy_val, ~infected_val, ~source_location,
+  "lka (K01, 1/h)", "log(0.51)", "log(0.51)", "Table 2, row K01 (Healthy 0.51 +/- 0.23; Infected 0.51 +/- 0.33 1/h)",
+  "lkel (K10, 1/h)", "log(0.46)", "log(0.26)", "Table 2, row K10 (Healthy 0.46 +/- 0.10; Infected 0.26 +/- 0.12 1/h)",
+  "lk12 (K12, 1/h)", "log(0.001)", "log(0.21)", "Table 2, row K12 (Healthy 0.001 +/- 0.00; Infected 0.21 +/- 0.11 1/h)",
+  "lk21 (K21, 1/h)", "log(0.41)", "log(0.06)", "Table 2, row K21 (Healthy 0.41 +/- 0.21; Infected 0.06 +/- 0.05 1/h)",
+  "lvc (V1/F, L/kg)", "log(1.54)", "log(1.58)", "Table 2, row Vd/F (WinNonlin Model 11 central volume V1/F; Healthy 1.54 +/- 0.58; Infected 1.58 +/- 0.36 L/kg)",
+  "e0 (log10 CCU, 24 h control growth)", "2.17", "2.20", "Table 4, row Emax (zero-exposure control growth; canonical role e0)",
+  "emax (log10 CCU, 24 h maximal kill)", "-4.59", "-4.53", "Table 4, row E0 (saturating kill; canonical role emax)",
+  "lec50 (EC50, h)", "log(27.40)", "log(27.68)", "Table 4, row EC50 (Healthy 27.40 h; Infected 27.68 h)",
+  "hill (N, unitless)", "2.04", "1.99", "Table 4, row N (Healthy 2.04; Infected 1.99; WinNonlin natural-scale fit)",
+  "mic (ug/mL)", "fixed(2)", "fixed(2)", "Results ('Selection of Strains and in vitro PD Study'): M17 MIC = 2 ug/mL",
+  "addSd (ug/g)", "fixed(0)", "fixed(0)", "Not reported in Table 2 (least-squares parameter means +/- SD only)",
+  "addSd_effect (log10 CCU)", "fixed(0)", "fixed(0)", "Not reported in Table 4 (AIC and R^2 only: 4.51 / 0.9946; 0.75 / 0.9957)",
+  "ODEs: depot, central, peripheral1", "2-cmt oral", "2-cmt oral", "Methods ('PK-PD Integration Analysis') and Results ('PK Study of Tylosin in Chickens'): first-order absorption two-compartment model in WinNonlin 5.2.1",
+  "Observation: Cc", "central / vc", "central / vc", "Dose (mg/kg) / V1/F (L/kg) = mg/L = ug/mL = ug/g at unit tissue density (Tables 1-3)",
+  "Observation: effect", "e0 - (e0 - emax) * idx^N / (idx^N + ec50^N)", "e0 - (e0 - emax) * idx^N / (idx^N + ec50^N)", "Methods ('PK-PD Integration Analysis'), inhibitory sigmoid Emax driven by idx = 24 * Cc / mic"
+)
+
+trace_tbl |>
+  dplyr::rename(
+    "Equation / parameter" = component,
+    "Healthy value" = healthy_val,
+    "Infected value" = infected_val,
+    "Source location (Huang 2021)" = source_location
+  ) |>
+  knitr::kable(caption = "Complete provenance trace for both Huang 2021 tylosin chicken models.")
+```
+
+# Virtual cohort and simulation
+
+Neither model carries inter-animal random effects (`eta`) or residual error magnitudes because Huang 2021 fitted the destructive-sampling group data by least squares in WinNonlin 5.2.1 and reported only parameter estimates (`+/- SD`) and `R^2`. Simulation is therefore deterministic typical-value simulation of a single `25 mg/kg` oral gavage dose into `depot` for each cohort.
+
+Because the infected cohort has a slow beta-phase terminal half-life (`21.74 h`), we simulate out to `168 h` (`> 7.5` terminal half-lives) for infected birds and `24 h` (`> 14` terminal half-lives, `t1/2beta = 1.70 h`) for healthy birds so that PKNCA's terminal log-linear slope (`lambda.z`) and `AUC0-inf` accurately resolve the terminal exponential phase. Because each model declares two endpoints (`Cc` and `effect`), observation rows specify `cmt = "central"` and `dvid = 1L` so `rxSolve()` evaluates both algebraic outputs on the central ODE state.
+
+```{r simulate}
+make_events <- function(id_val, t_max, treatment_label) {
+  times <- sort(unique(c(
+    0,
+    seq(0, 6, by = 0.05),
+    seq(6, 24, by = 0.25),
+    seq(24, t_max, by = 1),
+    c(0.33, 0.67, 1, 1.5, 2, 3, 4, 6, 8, 12, 24)
+  )))
+  times <- times[times <= t_max]
+  dose <- data.frame(
+    id = id_val,
+    time = 0,
+    amt = 25,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    treatment = treatment_label,
+    stringsAsFactors = FALSE
+  )
+  obs <- data.frame(
+    id = id_val,
+    time = times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L,
+    treatment = treatment_label,
+    stringsAsFactors = FALSE
+  )
+  dplyr::bind_rows(dose, obs)
+}
+
+ev_healthy <- make_events(1L, 24, "Healthy (25 mg/kg)")
+ev_infected <- make_events(2L, 168, "Infected (25 mg/kg)")
+events_all <- dplyr::bind_rows(ev_healthy, ev_infected)
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+
+sim_healthy <- rxode2::rxSolve(
+  ui_healthy,
+  events = ev_healthy,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_healthy$id)) sim_healthy$id <- 1L
+
+sim_infected <- rxode2::rxSolve(
+  ui_infected,
+  events = ev_infected,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_infected$id)) sim_infected$id <- 2L
+
+sim_all <- dplyr::bind_rows(sim_healthy, sim_infected)
+
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$effect)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 5: Lung-tissue tylosin concentration-time profile
+
+Figure 5 of Huang 2021 plots the semi-logarithmic lung-tissue concentration-time curves over `0-24 h` for healthy and infected chickens alongside the MIC (`2 ug/mL`), MBC (`4 ug/mL`), and MPC (`5.12 ug/mL`) of strain M17. Below we overlay the two packaged compartmental models on the observed Table 1 means (`+/- SD`, `n = 4` birds per time point per cohort).
+
+```{r figure-5}
+# Transcribed observed lung-tissue concentrations from Huang 2021 Table 1
+obs_tab1 <- tibble::tribble(
+  ~time, ~healthy_mean, ~healthy_sd, ~infected_mean, ~infected_sd, ~comp_mean, ~comp_sd,
+  0.33, 0.82, 0.12, 0.73, 0.11, 0.78, 0.10,
+  0.67, 3.12, 0.25, 2.83, 0.35, 2.98, 0.27,
+  1.00, 5.68, 0.52, 5.27, 0.47, 5.44, 0.32,
+  1.50, 7.55, 0.87, 7.39, 0.64, 7.47, 0.24,
+  2.00, 6.42, 0.65, 6.52, 0.52, 6.47, 0.37,
+  3.00, 5.05, 0.57, 5.33, 0.37, 5.19, 0.38,
+  4.00, 4.21, 0.52, 4.34, 0.35, 4.28, 0.25,
+  6.00, 2.87, 0.32, 3.04, 0.21, 2.96, 0.24,
+  8.00, 1.96, 0.24, 2.07, 0.12, 2.02, 0.22,
+  12.0, 0.75, 0.13, 1.05, 0.09, 0.90, 0.28,
+  24.0, 0.20, 0.04, 0.44, 0.03, 0.32, 0.22
+)
+
+obs_long <- dplyr::bind_rows(
+  obs_tab1 |>
+    dplyr::transmute(
+      time,
+      mean = healthy_mean,
+      sd = healthy_sd,
+      treatment = "Healthy (25 mg/kg)"
+    ),
+  obs_tab1 |>
+    dplyr::transmute(
+      time,
+      mean = infected_mean,
+      sd = infected_sd,
+      treatment = "Infected (25 mg/kg)"
+    )
+)
+
+pd_refs <- tibble::tibble(
+  threshold = factor(c("MIC (2 ug/g)", "MBC (4 ug/g)", "MPC (5.12 ug/g)"),
+                     levels = c("MPC (5.12 ug/g)", "MBC (4 ug/g)", "MIC (2 ug/g)")),
+  value = c(2, 4, 5.12)
+)
+
+sim_24 <- sim_all |>
+  dplyr::filter(time <= 24, Cc >= 0.01)
+
+ggplot2::ggplot() +
+  ggplot2::geom_hline(
+    data = pd_refs,
+    ggplot2::aes(yintercept = value, linetype = threshold),
+    color = "grey35",
+    linewidth = 0.6
+  ) +
+  ggplot2::geom_line(
+    data = sim_24,
+    ggplot2::aes(x = time, y = Cc, color = treatment),
+    linewidth = 1
+  ) +
+  ggplot2::geom_point(
+    data = obs_long,
+    ggplot2::aes(x = time, y = mean, color = treatment),
+    size = 2.2
+  ) +
+  ggplot2::geom_errorbar(
+    data = obs_long,
+    ggplot2::aes(
+      x = time,
+      ymin = pmax(mean - sd, 0.01),
+      ymax = mean + sd,
+      color = treatment
+    ),
+    width = 0.3,
+    alpha = 0.7
+  ) +
+  ggplot2::scale_y_log10(limits = c(0.01, 10)) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Lung-tissue tylosin concentration (ug/g)",
+    color = "Cohort",
+    linetype = "M17 threshold",
+    title = "Figure 5 -- Semi-logarithmic lung-tissue PK in healthy and infected chickens",
+    caption = "Replicates Figure 5 of Huang 2021 (lines: packaged 2-cmt models; points: Table 1 observed mean +/- SD)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+Note that the infected model (`K10 = 0.26 1/h`, `K12 = 0.21 1/h`, `K21 = 0.06 1/h`) closely tracks the biphasic observed lung concentrations across all 24 h (`0.92` vs `1.05 ug/g` at 12 h; `0.49` vs `0.44 ug/g` at 24 h), whereas the healthy model (`K12 = 0.001 1/h`, effectively mono-exponential post-peak with `t1/2beta = 1.70 h`) matches the peak and early elimination closely (`Cmax = 6.28` vs `6.28 ug/g`) while declining faster than the observed 12-24 h healthy tail (`0.30` vs `0.75 ug/g` at 12 h), consistent with Huang 2021's printed Table 2 parameters (`T1/2beta = 1.70 h` in healthy vs `21.74 h` in infected chickens).
+
+## Figure 6 diagnostic: Table 2 Comprehensive column dose-scaling anomaly
+
+Huang 2021 Table 2 also includes a pooled `Comprehensive` column (`n = 8` birds per time point) alongside Figure 6, printing `K01 = 0.53`, `K10 = 0.31`, `K12 = 0.17`, `K21 = 0.08 1/h`, `Tmax = 2.05 h`, `Cmax = 6.19 ug/g`, `AUC = 51.13 h*ug/g`, `CL/F = 0.98 L/h/kg` and `Vd/F = 3.15 L/kg`. However, for a `25 mg/kg` dose, `AUC0-inf = 51.13 h*ug/g` implies `CL/F = 25 / 51.13 = 0.489 L/h/kg` and `V1/F = (CL/F) / K10 = 1.577 L/kg` -- exactly half of the printed `0.98 L/h/kg` and `3.15 L/kg`. Entering `Dose = 50 mg/kg` (2 x 25 mg/kg) into WinNonlin leaves all rate constants, `Tmax`, `Cmax`, `AUC`, and the predicted Figure 6 curve invariant while doubling `CL/F` and `V1/F`. Because of this 2x dose-entry discrepancy and because the Comprehensive fit has no companion PD model in Table 4, the Comprehensive column is not packaged as a separate model file; the diagnostic figure below confirms the algebra against Figure 6 and Table 1.
+
+```{r figure-6-diagnostic}
+# Analytical 2-cmt oral concentration for Comprehensive micro-constants
+eval_2cmt_oral <- function(t, dose, ka, k10, k12, k21, v1) {
+  s <- k10 + k12 + k21
+  p <- k10 * k21
+  disc <- sqrt(s^2 - 4 * p)
+  aa <- (s + disc) / 2
+  bb <- (s - disc) / 2
+  c1 <- (dose * ka / v1) * (k21 - aa) / ((ka - aa) * (bb - aa))
+  c2 <- (dose * ka / v1) * (k21 - bb) / ((ka - bb) * (aa - bb))
+  c3 <- (dose * ka / v1) * (k21 - ka) / ((aa - ka) * (bb - ka))
+  c1 * exp(-aa * t) + c2 * exp(-bb * t) + c3 * exp(-ka * t)
+}
+
+t_fig6 <- seq(0, 25, by = 0.05)
+comp_curves <- dplyr::bind_rows(
+  tibble::tibble(
+    time = t_fig6,
+    Cc = eval_2cmt_oral(t_fig6, 25, 0.53, 0.31, 0.17, 0.08, 3.15 / 2),
+    curve = "V1/F = 3.15 / 2 = 1.575 L/kg (reproduces Fig 6; Cmax = 6.20)"
+  ),
+  tibble::tibble(
+    time = t_fig6,
+    Cc = eval_2cmt_oral(t_fig6, 25, 0.53, 0.31, 0.17, 0.08, 3.15),
+    curve = "Literal printed Vd/F = 3.15 L/kg at 25 mg/kg (Cmax = 3.10)"
+  )
+)
+
+stopifnot(
+  abs(max(comp_curves$Cc[comp_curves$curve == unique(comp_curves$curve)[1]]) - 6.19) < 0.02,
+  abs(max(comp_curves$Cc[comp_curves$curve == unique(comp_curves$curve)[2]]) - 3.10) < 0.02
+)
+
+ggplot2::ggplot() +
+  ggplot2::geom_line(
+    data = comp_curves,
+    ggplot2::aes(x = time, y = Cc, color = curve, linetype = curve),
+    linewidth = 0.9
+  ) +
+  ggplot2::geom_point(
+    data = obs_tab1,
+    ggplot2::aes(x = time, y = comp_mean),
+    shape = 1,
+    size = 2.6,
+    color = "firebrick"
+  ) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Lung-tissue concentration (ug/g)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 6 diagnostic -- Pooled Comprehensive fit and 2x Vd/F discrepancy",
+    caption = "Replicates Figure 6 of Huang 2021 (open circles: Table 1 Comprehensive means, n = 8)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom") +
+  ggplot2::guides(color = ggplot2::guide_legend(nrow = 2))
+```
+
+## Ex vivo PK-PD integration (Table 4 and Figure 4 verification)
+
+In Huang 2021, lung-tissue samples collected at each PK time point were incubated ex vivo for 24 h with *M. gallisepticum* strain M17 (`MIC = 2 ug/mL`), and the signed 24 h change in `log10 CCU` (`effect`) was fitted against `(AUC24h/MIC)ex = 24 * Cc / MIC` using the inhibitory sigmoid Emax model. The panels below display both (A) the fitted exposure-response curves with Table 4 targets (`E = 0, -3, -4`) and (B) the model-predicted 24 h ex vivo antibacterial effect as a function of sampling time after a single `25 mg/kg` dose.
+
+```{r figure-pkpd}
+# Panel A: Inhibitory sigmoid Emax curves from model ini() parameters
+extract_pd <- function(ui, label) {
+  th <- ui$theta
+  idx_grid <- seq(0, 120, by = 0.5)
+  e0_val <- unname(th["e0"])
+  emax_val <- unname(th["emax"])
+  ec50_val <- exp(unname(th["lec50"]))
+  hill_val <- unname(th["hill"])
+  eff <- e0_val - (e0_val - emax_val) * idx_grid^hill_val / (idx_grid^hill_val + ec50_val^hill_val)
+  tibble::tibble(aucmic = idx_grid, effect = eff, cohort = label)
+}
+
+pd_curves <- dplyr::bind_rows(
+  extract_pd(ui_healthy, "Healthy (Table 4)"),
+  extract_pd(ui_infected, "Infected (Table 4)")
+)
+
+ggplot2::ggplot(pd_curves, ggplot2::aes(x = aucmic, y = effect, color = cohort)) +
+  ggplot2::geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", color = "grey50") +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::labs(
+    x = "Ex vivo (AUC24h/MIC)ex (h)",
+    y = "24 h change in M. gallisepticum (log10 CCU)",
+    color = "Cohort",
+    title = "Ex vivo inhibitory sigmoid Emax curves (Huang 2021 Table 4)",
+    caption = "Horizontal dashed lines mark bacteriostatic (E = 0), bactericidal (E = -3) and eradication (E = -4) targets."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-effect-time}
+# Panel B: Predicted 24 h ex vivo kill of lung samples collected 0-24 h post-dose
+sim_all |>
+  dplyr::filter(time <= 24) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = effect, color = treatment)) +
+  ggplot2::geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", color = "grey50") +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  ggplot2::labs(
+    x = "Lung-tissue sampling time after 25 mg/kg oral tylosin (h)",
+    y = "Predicted 24 h ex vivo bacterial change (log10 CCU)",
+    color = "Cohort",
+    title = "Time course of ex vivo antimycoplasmal activity in chicken lung tissue",
+    caption = "Coupled PK-PD output `effect` across sampling times corresponding to Figure 4 of Huang 2021."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We validate the packaged two-compartment PK models against Table 2 of Huang 2021 using `PKNCA` (`cmax`, `tmax`, `aucinf.obs`, `half.life`). Time-zero rows (`time = 0, Cc = 0`) are preserved explicitly, and post-peak tail concentrations below `1e-6 * Cmax` are trimmed before terminal slope estimation so `lambda.z` reflects the true beta phase rather than numerical solver noise.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee per subject and treatment
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/g",
+  timeu = "h"
+)
+
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 2 of Huang 2021 prints `Cmax`, `Tmax`, `T1/2beta`, and `AUC` (labeled `AUC24h` in Table 2, but numerically equal to WinNonlin's `AUC0-inf = Dose / (CL/F)`: `25 / 0.70 = 35.71` vs `35.57` in healthy birds and `25 / 0.41 = 60.98` vs `60.95` in infected birds). All eight simulated PKNCA metrics agree with Table 2 to within `3.5%`.
+
+```{r nca-compare}
+published_pk <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Healthy (25 mg/kg)", 6.28, 2.08, 35.57, 1.70,
+  "Infected (25 mg/kg)", 6.17, 2.11, 60.95, 21.74
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(
+    cmax = "ug/g",
+    aucinf.obs = "h*ug/g",
+    tmax = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. published Table 2 lung-tissue PK parameters. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic regression guard: all 8 PK metrics within 5% of Table 2
+pct_vals <- as.numeric(gsub("[%+* ]", "", cmp[["% diff"]]))
+stopifnot(
+  nrow(cmp) == 8L,
+  all(is.finite(pct_vals)),
+  all(abs(pct_vals) < 5)
+)
+```
+
+## Verification of Table 3 PK-PD indices, Table 4 targets, and Table 5 doses
+
+We also verify that the packaged models reproduce the published ex vivo `(AUC24h/MIC)ex` targets of Table 4 (`E = 0, -3, -4`) and the resulting Table 5 dosage regimen calculations (`Dose = (CL/F) * (AUC24h/MIC)target * MIC / fu` with infected `CL/F = 0.41 L/h/kg`, `MIC = 2 ug/mL`, and the paper's stated `fu = 0.915`).
+
+```{r pd-verification}
+invert_sigmoid <- function(ui, E_target) {
+  th <- ui$theta
+  e0_val <- unname(th["e0"])
+  emax_val <- unname(th["emax"])
+  ec50_val <- exp(unname(th["lec50"]))
+  hill_val <- unname(th["hill"])
+  p <- (e0_val - E_target) / (e0_val - emax_val)
+  ec50_val * (p / (1 - p))^(1 / hill_val)
+}
+
+pd_check <- tibble::tribble(
+  ~cohort, ~endpoint, ~E_target, ~published_target,
+  "Healthy", "Bacteriostatic (E = 0)", 0, 18.98,
+  "Healthy", "Bactericidal (E = -3)", -3, 48.84,
+  "Healthy", "Eradication (E = -4)", -4, 86.59,
+  "Infected", "Bacteriostatic (E = 0)", 0, 19.25,
+  "Infected", "Bactericidal (E = -3)", -3, 51.19,
+  "Infected", "Eradication (E = -4)", -4, 95.26
+) |>
+  dplyr::mutate(
+    model_target = ifelse(
+      cohort == "Healthy",
+      invert_sigmoid(ui_healthy, E_target),
+      invert_sigmoid(ui_infected, E_target)
+    ),
+    pct_diff = 100 * (model_target - published_target) / published_target
+  )
+
+pd_check |>
+  dplyr::mutate(
+    model_target = round(model_target, 2),
+    pct_diff = round(pct_diff, 3)
+  ) |>
+  dplyr::select(cohort, endpoint, published_target, model_target, pct_diff) |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Effect target" = endpoint,
+    "Published (h)" = published_target,
+    "Model (h)" = model_target,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Model-inverted vs. published ex vivo (AUC24h/MIC)ex targets (Huang 2021 Table 4)."
+  )
+
+stopifnot(all(abs(pd_check$pct_diff) < 0.1))
+
+# Table 5 dosage formula check using Infected CL/F = 0.41 L/h/kg, MIC = 2 ug/mL, fu = 0.915
+dose_check <- pd_check |>
+  dplyr::filter(cohort == "Infected") |>
+  dplyr::mutate(
+    regimen = c("Preventive dose", "Therapeutic dose", "Eradication dose"),
+    published_dose = c(17.25, 45.88, 85.37),
+    cl_f_model = exp(unname(ui_infected$theta["lkel"])) * exp(unname(ui_infected$theta["lvc"])),
+    dose_from_printed_cl = 0.41 * model_target * 2 / 0.915,
+    dose_from_model_cl = cl_f_model * model_target * 2 / 0.915
+  )
+
+dose_check |>
+  dplyr::mutate(
+    dose_from_printed_cl = round(dose_from_printed_cl, 2),
+    dose_from_model_cl = round(dose_from_model_cl, 2)
+  ) |>
+  dplyr::select(regimen, published_dose, dose_from_printed_cl, dose_from_model_cl) |>
+  dplyr::rename(
+    "Antibacterial goal" = regimen,
+    "Published dose (mg/kg)" = published_dose,
+    "Using printed CL/F = 0.41 (mg/kg)" = dose_from_printed_cl,
+    "Using K10*V1/F = 0.411 (mg/kg)" = dose_from_model_cl
+  ) |>
+  knitr::kable(
+    caption = "Reproduction of Huang 2021 Table 5 daily doses (MIC = 2 ug/mL, fu = 0.915)."
+  )
+
+stopifnot(
+  all(abs(dose_check$dose_from_printed_cl - dose_check$published_dose) < 0.02),
+  all(abs(dose_check$dose_from_model_cl / dose_check$published_dose - 1) < 0.005)
+)
+```
+
+# Assumptions and deviations
+
+- **Table 2 `Vd/F` is central apparent volume `V1/F`**: WinNonlin 5.2.1 Model 11 (two-compartment first-order oral model in micro-constants) outputs the central volume `V1/F` (`V_F`), which Huang 2021 prints in the `Vd/F` row. This is verified across all cohorts by `CL/F = K10 * V1/F` (`0.46 * 1.54 = 0.708` vs `0.70 L/h/kg` healthy; `0.26 * 1.58 = 0.411` vs `0.41 L/h/kg` infected) and by exact reproduction of `Cmax` and `Tmax`.
+- **Table 2 `AUC24h` row represents `AUC0-inf`**: WinNonlin's `AUC` output for a single-dose compartmental model is `AUC0-inf = Dose / (CL/F)`. In Table 2, `25 / 0.70 = 35.71` matches the printed `35.57` (healthy) and `25 / 0.41 = 60.98` matches the printed `60.95` (infected), whereas the actual 0-24 h truncated integral in the infected cohort is `45.23 h*ug/g`. PKNCA validation therefore compares against `aucinf.obs`.
+- **Exclusion of Table 2 `Comprehensive` column**: As demonstrated in the Figure 6 diagnostic chunk above, Table 2's pooled `Comprehensive` column prints `CL/F = 0.98 L/h/kg` and `Vd/F = 3.15 L/kg` -- exactly double the values (`0.49 L/h/kg` and `1.58 L/kg`) compatible with the `25 mg/kg` dose and the printed `Cmax = 6.19 ug/g`, `AUC = 51.13 h*ug/g`, and Figure 6 curve (consistent with entering `50 mg/kg` when pooling the two `25 mg/kg` groups). Because the Comprehensive fit also has no corresponding PD model in Table 4 and the authors selected the infected cohort for all downstream PK-PD and dosing analyses, only the self-consistent Healthy and Infected cohort models are packaged.
+- **Canonical plateau naming for Table 4 inhibitory sigmoid Emax**: Huang 2021 prints the drug-free 24 h control growth (`+2.17` / `+2.20 log10 CCU`) as `Emax` and the saturating 24 h kill (`-4.59` / `-4.53 log10 CCU`) as `E0`. The packaged models assign canonical roles (`e0` = zero-exposure control change, `emax` = maximal drug effect) without altering any numeric value or curve shape.
+- **Direct output of 24 h change `effect` (`log10 CCU`)**: Huang 2021 does not report the exact starting inoculum of the ex vivo assay in prose (digitisation of Figure 4 places `t = 0` near `5.85 log10 CCU`). Outputting `effect` directly as the 24 h change in `log10 CCU` reproduces the fitted Table 4 model without introducing an inferred parameter into `ini()`.
+- **Unit lung-tissue density**: Dividing dose (`mg/kg`) by `V1/F` (`L/kg`) yields `mg/L = ug/mL`, which is equated to `ug/g` under unit tissue density (`1 g/mL`), matching Huang 2021 Tables 1-3 (where `Cmax [ug/g] / MIC [ug/mL]` is dimensionless).
+- **Protein binding arithmetic in Table 5**: Huang 2021 reports lung protein binding of `9.47%` and states a free drug proportion of `91.5%` (whereas `100% - 9.47% = 90.53%`). Table 5 doses (`17.25, 45.88, 85.37 mg/kg`) were computed by the authors using `fu = 0.915`.
+- **No random effects or residual error**: Because the WinNonlin least-squares fits used destructive sampling without a mixed-effects variance model and neither Table 2 nor Table 4 reports residual error SDs, both models omit `eta` terms and hold `addSd` and `addSd_effect` at `fixed(0)` for deterministic typical-value simulation.
+- **Unpackaged secondary analyses**: Figure 8 displays Mlxplore multi-dose bacterial growth-kill simulations at `17.25, 45.88` and `85.37 mg/kg`, but Huang 2021 publishes no differential equations or parameter values for that dynamic bacterial model; likewise, the empirical cubic regression and CART trees used to determine the clinical cutoff (`COCL`) are breakpoint-selection summaries rather than mechanistic PK/PD models and are not packaged.
+- **Supplements and errata**: The PMC record (`PMC8458857.1`) carries no supplementary files (`pmc-prop-has-supplement = no`) and lists no correction or retraction notice as of December 2026.
