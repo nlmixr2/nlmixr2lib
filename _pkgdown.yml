@@ -2464,6 +2464,8 @@ navbar:
         href: articles/Eaton_2025_dabigatran_sheep.html
       - text: "Dabrafenib (Balakirouchenane 2020)"
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
+      - text: "Dabrafenib qsp (Albrecht 2022)"
+        href: articles/Albrecht_2022_dabrafenib_qsp.html
       - text: "Dabrafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Dabrafenib tumor (Mistry 2018)"
@@ -11597,6 +11599,7 @@ articles:
   - articles/AlZubaydi_2024_gabapentin
   - articles/AlZubi_2020_doxorubicin_implant
   - articles/Alabdulkarim_2026_amikacin
+  - articles/Albrecht_2022_dabrafenib_qsp
   - articles/AlfoseaCuadrado_2024_reserpine_rat
   - articles/Algera_2021_fentanyl
   - articles/Alghamdi_2019_cycloserine
