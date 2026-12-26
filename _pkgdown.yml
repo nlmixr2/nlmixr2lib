@@ -978,6 +978,8 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "BAY81 8973 (Garmann 2017)"
         href: articles/Garmann_2017_BAY81_8973.html
+      - text: "BAY81 8973 (Shah 2017)"
+        href: articles/Shah_2017_BAY81_8973.html
       - text: "BAY94 9027 (Solms 2020)"
         href: articles/Solms_2020_BAY94_9027.html
       - text: "BI754111 mpbpk (Michelet 2025)"
@@ -14221,6 +14223,7 @@ articles:
   - articles/Seurat_2020_cetuximab_drugM_tgi
   - articles/Sexton_2024_lanadelumab_qsp
   - articles/Shah_2012_mAb_PBPK
+  - articles/Shah_2017_BAY81_8973
   - articles/Shah_2019_cefotiam
   - articles/Shah_2023_benzylpenicillin
   - articles/Shah_2025_clarithromycin

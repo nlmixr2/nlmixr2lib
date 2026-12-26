@@ -26372,6 +26372,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Bukkems_2022_factorviii.R`, `Bukkems_2022_factorviii_thrombinPeak.R`, `Bukkems_2022_factorviii_thrombinPotential.R`, `Bukkems_2022_factorviii_plasminPeak.R` (multiplicative `1.27^FORM_FVIII_RECOMB_FULLLENGTH` on CL and `1.17^FORM_FVIII_RECOMB_FULLLENGTH` on V1).
 - **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Not the complement of `FORM_FVIII_BDD`: that column puts full-length recombinant and plasma-derived products together in its reference group, whereas this one puts plasma-derived and B-domain-deleted products together. A model fitted with a three-level product factor needs both columns.
 
+### FORM_FVIII_RAHFPFM (**canonical for rAHF-PFM (Advate) vs BAY 81-8973 (Kovaltry) recombinant factor VIII product indicator**)
+- **Description:** 1 = antihemophilic factor (recombinant) plasma/albumin-free method (rAHF-PFM; Advate); 0 = BAY 81-8973 (Kovaltry, full-length unmodified recombinant human factor VIII). Per-record binary indicator for crossover or product-switch FVIII PK datasets.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (BAY 81-8973 / Kovaltry).
+- **Source aliases:** `ADV` (Shah 2017 Table 3 superscripts `Delta CL^ADV`, `Delta V2^ADV`; prose `rAHF-PFM`).
+- **Example models:** `Shah_2017_BAY81_8973.R` (fractional shifts on CL and peripheral volume V2: `cl = exp(lcl + etalcl) * (1 + e_form_fviii_rahfpfm_cl * exp(etae_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)` with `+47.8%` higher CL and `35% CV` IIV on the shift, and `vp = exp(lvp) * (1 + e_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)` with `+86.6%` larger V2).
+- **Notes:** Member of the `FORM_FVIII_<product>` family; uses the non-proprietary designation (`rAHF-PFM`) rather than the trade name (`Advate`). Time-varying within subject across crossover periods or simulated product switches (e.g., switching from rAHF-PFM prophylaxis to BAY 81-8973 prophylaxis). Distinct from `FORM_FVIII_RECOMB_FULLLENGTH`, as both BAY 81-8973 and rAHF-PFM are full-length recombinant FVIII concentrates that differ in glycosylation / sialic-acid capping and PK disposition.
+
 ### DILUTION (**canonical for diluted-drug-product indicator**)
 - **Description:** 1 = drug diluted (Soehoel 2022 study D2213C00001), 0 = not diluted.
 - **Units:** (binary)
