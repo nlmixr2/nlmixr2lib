@@ -1,0 +1,680 @@
+---
+title: "Dexmedetomidine (James 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (James 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("James_2022_dexmedetomidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("James_2022_dexmedetomidine"))$description`
+* Article: [Br J Clin Pharmacol 2022;88(6):2885-2898](https://doi.org/10.1111/bcp.15194)
+* Author manuscript (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC9106818/>
+
+# Population
+
+The model was developed from 354 pediatric patients admitted to the pediatric
+cardiac intensive care unit (ICU) at Vanderbilt University Medical Center
+following surgery for congenital heart disease between July 2012 and October
+2017 (James 2022 Methods and Table 1). Dosing histories were extracted from
+electronic health records (EHRs) via the `EHRtoPKPD` / `EHR` R pipeline and
+paired with 1,400 opportunistically collected remnant plasma specimens assayed
+by tandem mass spectrometry (LLOQ 0.005 ng/mL, ULOQ 5 ng/mL; 120 samples below
+LLOQ handled with the M3 interval-censoring likelihood in Monolix 2020R1).
+Patients requiring ECMO, lacking genotype data, or not surviving to hospital
+discharge were excluded.
+
+Across the 354 evaluable subjects (Table 1), median postnatal age was 15.7
+months (IQR 5.3-61.8, range 0.03-270.9 months, i.e., 0-22 years), median
+postmenstrual age (PMA) was 104.6 weeks (IQR 61.7-303.7, range 39.1-1200.0
+weeks), and median body weight was 9.4 kg (IQR 6.0-18.2, range 2.0-138.0 kg).
+Sex distribution was 183 male (52%) and 171 female (48.3%); parent-reported
+race was 83% White, 11% Black, 2% Asian, 1% American Indian or Alaska Native,
+1% Other, and 2% Unknown. Median serum creatinine was 0.49 mg/dL (IQR
+0.44-0.56), median cardiopulmonary bypass time was 1.66 h (IQR 1.2-2.4), and
+median ICU length of stay was 4 days (IQR 2-6). In total, 2,386 intravenous
+dosing events were recorded (2,351 continuous infusions at median 0.6 ug/kg/h
+[IQR 0.5-1.0] over median 2.0 h [IQR 1.0-5.1]; 35 IV boluses at median 1.00
+ug/kg [IQR 0.96-1.01]), with a median of 3 plasma concentrations per subject
+(IQR 2-5, range 1-18) collected at median 5.3 h (first) to 67.7 h (final) after
+dose start.
+
+In Stage 1 of model building, weight (fixed allometric exponents) and
+postmenstrual-age maturation (sigmoid Hill function) were retained; sex, serum
+creatinine, cardiac bypass time, STAT mortality score, and ICU length of stay
+did not improve model fit. In Stage 2, adding `UGT1A4` variants, `UGT2B10`
+variants, or predicted `CYP2A6` activity score to CL was neither statistically
+significant (alpha = 0.05) nor clinically impactful on dosing.
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("James_2022_dexmedetomidine"))$population`.
+
+# Source trace
+
+Every parameter value in
+`inst/modeldb/specificDrugs/James_2022_dexmedetomidine.R` carries an inline
+source-location comment. The table below collects all equations and parameter
+values from James 2022 (Table 2A, final weight-and-maturation model with
+simplified variance structure; Obj = -1915.1, BICc = -1835.0).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural PK model | Two-compartment IV linear disposition (`central`, `peripheral1`) | Results 'Population PK Model' and Table 2A |
+| `lcl` (theta1, CL at 70 kg, mature) | `log(27.3)` L/h | Table 2A: 27.3 (SE 1.82; 95% CI 24.0-31.1; RSE 6.64%) |
+| `lvc` (theta2, V1 at 70 kg) | `log(161)` L | Table 2A: 161 (SE 12.1; 95% CI 139-187; RSE 7.47%) |
+| `lq` (theta3, Q at 70 kg) | `log(26.0)` L/h | Table 2A: 26.0 (SE 1.90; 95% CI 22.5-30.0; RSE 7.29%) |
+| `lvp` (theta4, V2 at 70 kg) | `log(7903)` L | Table 2A: 7903 (SE 1408; 95% CI 5617-11119; RSE 17.8%) |
+| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` | Table 2A header and equations: `(WT/70)^0.75`, fixed |
+| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Table 2A header and equations: `(WT/70)^1`, fixed |
+| `ltmat50` (TM50) | `log(41.9)` weeks | Table 2A: 41.9 (SE 0.28; 95% CI 41.4-42.5; RSE 0.65%) |
+| `hill` (Hill coefficient) | `7.04` (unitless) | Table 2A: 7.04 (SE 0.022; 95% CI 6.99-7.08; RSE 0.30%) |
+| CL covariate equation | `CL = theta1 * (WT/70)^0.75 * 1/(1 + (TM50/PMA)^Hill) * exp(eta_CL)` | Results 'Population PK Model' and Table 2A |
+| V1, Q, V2 covariate equations | `V1 = theta2*(WT/70)*exp(eta_V1)`, `Q = theta3*(WT/70)^0.75*exp(eta_Q)`, `V2 = theta4*(WT/70)*exp(eta_V2)` | Results 'Population PK Model' and Table 2A |
+| `etalcl` variance (`omega_CL^2`) | `0.723143` | Table 2A: 103% CV (SE 8; RSE 7.77%); `log(1.03^2 + 1)` per Table 2 footnote |
+| `etalvc` variance (`omega_V1^2`) | `1.066227` | Table 2A: 138% CV (SE 13; RSE 9.48%); `log(1.38^2 + 1)` per Table 2 footnote |
+| `cov(etalcl, etalvc)` | `0.810473` | Table 2A: `rho_CL,V1 = 0.923` (SE 0.027; RSE 2.92%); `0.923 * sqrt(0.723143 * 1.066227)` |
+| `etalq` variance (`omega_Q^2`) | `0.514260` | Table 2A: 82% CV (SE 9; RSE 11.6%); `log(0.82^2 + 1)` per Table 2 footnote |
+| `etalvp` variance (`omega_V2^2`) | `3.687318` | Table 2A: 624% CV (SE 157; RSE 25.1%); `log(6.24^2 + 1)` per Table 2 footnote |
+| Other IIV correlations | `0` (fixed) | Table 2A: `rho_CL,V2`, `rho_CL,Q`, `rho_V1,V2`, `rho_V1,Q`, `rho_V2,Q` = `0 (fixed)` |
+| `propSd` (`sigma_prop`) | `0.505` (fraction) | Table 2A: 50.5% CV (SE 1.6; 95% CI 47.5-53.5; RSE 3.16%); `sigma_add = 0 (fixed)` |
+| Concentration observation | `Cc <- central / vc` (ug / L = ng/mL) | Methods 'Drug Concentration Measurement' (ng/mL) and Table 1 (dosing in ug/kg) |
+
+# Verification of published typical-value parameters and Figure 3
+
+James 2022 (Results, "Population PK Model") reports the typical-value PK
+parameters for a child at the cohort median weight of 9.4 kg and median
+postmenstrual age of 104.6 weeks: `CL = 6.04 L/h`, `V1 = 21.6 L`, `Q = 5.7
+L/h`, and `V2 = 1061.26 L`. We evaluate the packaged model directly with
+`rxode2::zeroRe()` to confirm exact agreement.
+
+```{r median-child-check}
+mod <- rxode2::rxode(readModelDb("James_2022_dexmedetomidine"))
+mod_typical <- mod |> rxode2::zeroRe()
+
+ev_median <- data.frame(
+  id   = 1L,
+  time = c(0, 1),
+  amt  = c(9.4, 0),
+  cmt  = "central",
+  evid = c(1L, 0L),
+  WT   = 9.4,
+  PAGE = 104.6
+)
+
+sim_median <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_median,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+median_row <- sim_median[1, , drop = FALSE]
+median_cmp <- tibble::tibble(
+  parameter = c("CL (L/h)", "V1 (L)", "Q (L/h)", "V2 (L)"),
+  published = c(6.04, 21.6, 5.7, 1061.26),
+  model     = c(median_row$cl, median_row$vc, median_row$q, median_row$vp)
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+
+# Paper prints Q = 5.7 L/h (one decimal place, vs exact 5.768 L/h = +1.2%)
+stopifnot(max(abs(median_cmp$pct_diff)) < 1.5)
+
+median_cmp |>
+  dplyr::mutate(
+    model    = round(model, 2),
+    pct_diff = sprintf("%+.2f%%", pct_diff)
+  ) |>
+  dplyr::rename(
+    "PK parameter" = parameter,
+    "Published (Results)" = published,
+    "Model (typical)" = model,
+    "Difference" = pct_diff
+  ) |>
+  knitr::kable(
+    align = "lrrr",
+    caption = "Typical-value PK parameters at the cohort median (WT = 9.4 kg, PMA = 104.6 weeks): packaged model vs. James 2022 Results."
+  )
+```
+
+## Replicate Figure 3: predicted clearance by weight and postmenstrual age
+
+James 2022 Figure 3 displays model-predicted typical clearance across plausible
+body-weight ranges for seven postmenstrual age groups: 41 weeks (2.7-5.1 kg),
+45 weeks (3.3-6.1 kg), 53 weeks (4.5-8.0 kg), 69 weeks (6.3-10.8 kg), 93 weeks
+(8.1-13.4 kg), 117 weeks (9.3-14.9 kg), and 183 weeks (11.2-18.1 kg).
+
+```{r figure-3}
+fig3_specs <- tibble::tribble(
+  ~PAGE, ~wt_min, ~wt_max,
+  41,    2.7,     5.1,
+  45,    3.3,     6.1,
+  53,    4.5,     8.0,
+  69,    6.3,     10.8,
+  93,    8.1,     13.4,
+  117,   9.3,     14.9,
+  183,   11.2,    18.1
+)
+
+fig3_grid <- fig3_specs |>
+  dplyr::rowwise() |>
+  dplyr::mutate(WT = list(seq(wt_min, wt_max, length.out = 25))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(WT) |>
+  dplyr::mutate(
+    id        = dplyr::row_number(),
+    age_label = factor(
+      paste0(PAGE, " wk"),
+      levels = paste0(fig3_specs$PAGE, " wk")
+    )
+  )
+
+fig3_events <- fig3_grid |>
+  dplyr::mutate(time = 0, amt = 0, cmt = "central", evid = 0L) |>
+  dplyr::select(id, time, amt, cmt, evid, WT, PAGE, age_label)
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_typical,
+  events = fig3_events,
+  keep = c("WT", "PAGE", "age_label"),
+  returnType = "data.frame"
+)
+
+# Confirm paper's statement that maturation is near adult level for PMA >= 93 weeks
+mat_93 <- sim_fig3 |>
+  dplyr::filter(PAGE == 93) |>
+  dplyr::pull(maturation_cl) |>
+  dplyr::first()
+stopifnot(mat_93 > 0.99)
+
+ggplot(sim_fig3, aes(x = WT, y = cl, colour = age_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Weight (kg)",
+    y = "Predicted clearance (L/h)",
+    colour = "Postmenstrual age",
+    title = "Figure 3 -- Predicted dexmedetomidine clearance by weight and PMA",
+    caption = paste(
+      "Replicates Figure 3 of James 2022 using the exact plausible weight ranges",
+      "per postmenstrual age group from the Figure 3 caption."
+    )
+  ) +
+  theme_minimal()
+```
+
+At 41 weeks PMA (just below `TM50 = 41.9 weeks`), the maturation fraction is
+`r round(100 * dplyr::first(sim_fig3$maturation_cl[sim_fig3$PAGE == 41]), 1)`%
+of mature weight-scaled clearance; by 93 weeks PMA it reaches
+`r round(100 * mat_93, 2)`%, reproducing the authors' observation that above 93
+weeks PMA clearance is determined primarily by body weight.
+
+# Virtual cohort
+
+Original patient-level EHR records are not publicly available. To demonstrate
+typical and stochastic exposure profiles across the pediatric range studied in
+James 2022, we build three virtual clinical strata (n = 80 subjects per arm,
+well under the 200-per-arm ceiling) spanning the Table 1 and Figure 3 ranges:
+
+1. **Term neonate (PMA 41 weeks)**: weight sampled uniformly over the Figure 3
+   plausible range of 2.7-5.1 kg.
+2. **Median infant/toddler (PMA 104.6 weeks)**: weight sampled around the
+   Table 1 median (9.4 kg, truncated to 6.0-14.0 kg).
+3. **Older child (PMA 304 weeks)**: Table 1 upper quartile of PMA, weight
+   sampled around the Table 1 upper quartile (18.2 kg, truncated to 13.0-26.0
+   kg).
+
+Each virtual subject receives a representative clinical ICU regimen anchored to
+Table 1 medians: a 1.0 ug/kg IV loading infusion over 10 minutes followed by a
+12-hour continuous IV infusion at 0.6 ug/kg/h, with dense sampling through 72 h
+(matching the Table 1 median final observation time of 67.7 h).
+
+```{r cohort}
+set.seed(20220601)
+
+n_per_arm <- 80L
+load_dur_h <- 10 / 60
+civi_dur_h <- 12
+obs_max_h  <- 72
+
+make_cohort <- function(n, label, pma_wk, wt_min, wt_max, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    treatment = label,
+    PAGE      = pma_wk,
+    WT        = stats::runif(n, min = wt_min, max = wt_max)
+  ) |>
+    dplyr::mutate(
+      load_ug = 1.0 * WT,
+      civi_ugh = 0.6 * WT
+    )
+
+  obs_times <- sort(unique(c(
+    seq(0, load_dur_h, length.out = 5),
+    seq(load_dur_h, civi_dur_h, by = 0.5),
+    seq(civi_dur_h, 24, by = 1),
+    seq(24, obs_max_h, by = 4)
+  )))
+
+  d_load <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = load_ug,
+      rate = load_ug / load_dur_h,
+      cmt  = "central",
+      evid = 1L
+    )
+
+  d_civi <- subj |>
+    dplyr::mutate(
+      time = load_dur_h,
+      amt  = civi_ugh * civi_dur_h,
+      rate = civi_ugh,
+      cmt  = "central",
+      evid = 1L
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, cmt = "central", evid = 0L)
+
+  dplyr::bind_rows(d_load, d_civi, obs) |>
+    dplyr::select(id, time, amt, rate, cmt, evid, WT, PAGE, treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+strata_levels <- c(
+  "Term neonate (41 wk)",
+  "Median child (104.6 wk)",
+  "Older child (304 wk)"
+)
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, strata_levels[1], pma_wk = 41.0,  wt_min = 2.7,  wt_max = 5.1,  id_offset = 0L),
+  make_cohort(n_per_arm, strata_levels[2], pma_wk = 104.6, wt_min = 6.0,  wt_max = 14.0, id_offset = n_per_arm),
+  make_cohort(n_per_arm, strata_levels[3], pma_wk = 304.0, wt_min = 13.0, wt_max = 26.0, id_offset = 2L * n_per_arm)
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = strata_levels))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because the published model carries very large between-subject variability on
+the peripheral volume (`V2` CV 624%, `omega^2 = 3.6873`) alongside high
+variability on `CL` (103% CV) and `V1` (138% CV), we pass `maxsteps = 1e6` to
+`rxSolve()` so extreme individual random-effect draws integrate cleanly.
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "PAGE"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+
+# Typical-value profiles for representative reference subjects in each stratum
+typical_subj <- tibble::tribble(
+  ~id, ~treatment,              ~PAGE,  ~WT,
+  1L,  "Term neonate (41 wk)",  41.0,   3.8,
+  2L,  "Median child (104.6 wk)", 104.6, 9.4,
+  3L,  "Older child (304 wk)",  304.0,  18.2
+) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = strata_levels),
+    load_ug   = 1.0 * WT,
+    civi_ugh  = 0.6 * WT
+  )
+
+obs_times_typ <- sort(unique(c(
+  seq(0, load_dur_h, length.out = 5),
+  seq(load_dur_h, civi_dur_h, by = 0.5),
+  seq(civi_dur_h, 24, by = 1),
+  seq(24, obs_max_h, by = 2)
+)))
+
+events_typical <- dplyr::bind_rows(
+  typical_subj |>
+    dplyr::mutate(time = 0, amt = load_ug, rate = load_ug / load_dur_h, cmt = "central", evid = 1L),
+  typical_subj |>
+    dplyr::mutate(time = load_dur_h, amt = civi_ugh * civi_dur_h, rate = civi_ugh, cmt = "central", evid = 1L),
+  typical_subj |>
+    tidyr::crossing(time = obs_times_typ) |>
+    dplyr::mutate(amt = 0, rate = 0, cmt = "central", evid = 0L)
+) |>
+  dplyr::select(id, time, amt, rate, cmt, evid, WT, PAGE, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep = c("treatment", "WT", "PAGE"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+```
+
+## Simulated concentration-time profiles across pediatric age groups
+
+```{r figure-profiles}
+vpc_df <- sim |>
+  dplyr::mutate(Cc_plot = pmax(Cc, 1e-4)) |>
+  dplyr::group_by(time, treatment) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(Cc_plot, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(Cc_plot, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(Cc_plot, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  geom_line(
+    data = sim_typical |> dplyr::mutate(Cc_plot = pmax(Cc, 1e-4)),
+    aes(x = time, y = Cc_plot),
+    linetype = "dashed",
+    colour = "firebrick",
+    linewidth = 0.7
+  ) +
+  geom_hline(yintercept = 0.005, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after loading-infusion start (h)",
+    y = "Plasma dexmedetomidine (ng/mL)",
+    title = "Simulated dexmedetomidine profiles (1.0 ug/kg load + 0.6 ug/kg/h x 12 h)",
+    caption = paste(
+      "Solid line and ribbon: simulated median and 10th-90th percentiles (n = 80/group).",
+      "Dashed red line: typical-value profile. Dotted line: assay LLOQ (0.005 ng/mL)."
+    )
+  ) +
+  theme_minimal()
+```
+
+Under identical weight-normalized dosing (`1.0 ug/kg` load plus `0.6 ug/kg/h`
+infusion), the term neonate (41 weeks PMA) attains noticeably higher plasma
+concentrations than the median infant/toddler because hepatic/maturational
+clearance is only about 47% mature at 41 weeks PMA. The wide 10th-90th
+percentile band reflects the substantial random-effect variability reported in
+Table 2A (103% CV on CL, 138% CV on V1, 624% CV on V2) from real-world ICU
+remnant specimens, and the slow post-infusion tail near and below the 0.005
+ng/mL LLOQ reflects redistribution from the large estimated peripheral volume
+(`V2 = 7903 L` at 70 kg).
+
+# PKNCA validation
+
+James 2022 analyzed sparse, opportunistic remnant plasma specimens (median 3
+per subject) and does not publish an observed NCA table. We therefore perform
+two complementary PKNCA validations:
+
+1. **Clinical 0-72 h NCA on the stochastic cohort** (`cmax`, `tmax`, `auclast`
+   over 0-72 h for the 1.0 ug/kg load + 0.6 ug/kg/h x 12 h infusion regimen).
+2. **Exact two-compartment mass-balance verification** on a single 2-hour IV
+   infusion (`0.6 ug/kg/h` x `2 h`, the Table 1 median infusion rate and
+   duration) in the three typical-value reference subjects followed over a long
+   washout (`0-2000 h`) so that the slow terminal phase (`t1/2,beta` ~ 250-314
+   h from `V2 = 7903 L/70 kg`) is fully resolved and PKNCA `aucinf.obs` and
+   `half.life` can be compared directly against their exact analytical values
+   (`Dose / CL` and `ln(2) / beta`) via `nlmixr2lib::ncaComparisonTable()`.
+
+## Clinical 0-72 h NCA summary (stochastic cohort)
+
+```{r pknca-clinical}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-72 cleanly
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_clin <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(time = min(time), amt = sum(amt), .groups = "drop")
+
+conc_clin <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_clin <- PKNCA::PKNCAdose(
+  dose_clin,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_clin <- data.frame(
+  start   = 0,
+  end     = obs_max_h,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_clin <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_clin, dose_obj_clin, intervals = intervals_clin)
+)
+
+nca_clin_tbl <- as.data.frame(nca_clin$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q10 = stats::quantile(PPORRES, 0.10, na.rm = TRUE),
+    q90 = stats::quantile(PPORRES, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.3g (%.3g-%.3g)", med, q10, q90)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+nca_clin_tbl |>
+  dplyr::rename(
+    "Age stratum"               = treatment,
+    "Cmax (ng/mL)"              = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-72h (ng*h/mL)"        = auclast
+  ) |>
+  knitr::kable(
+    caption = "Stochastic cohort NCA over 0-72 h: median (10th-90th percentile) across n = 80 virtual subjects per stratum for 1.0 ug/kg load + 0.6 ug/kg/h x 12 h IV infusion."
+  )
+```
+
+## Analytical two-compartment verification via PKNCA
+
+```{r pknca-analytical}
+inf_dur_h <- 2.0
+obs_long <- sort(unique(c(
+  seq(0, inf_dur_h, by = 0.05),
+  seq(inf_dur_h, 24, by = 0.5),
+  seq(24, 200, by = 4),
+  seq(200, 2000, by = 24)
+)))
+
+typ_inf_subj <- typical_subj |>
+  dplyr::mutate(dose_ug = 0.6 * WT * inf_dur_h)
+
+ev_long <- dplyr::bind_rows(
+  typ_inf_subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_ug,
+      rate = dose_ug / inf_dur_h,
+      cmt  = "central",
+      evid = 1L
+    ),
+  typ_inf_subj |>
+    tidyr::crossing(time = obs_long) |>
+    dplyr::mutate(amt = 0, rate = 0, cmt = "central", evid = 0L)
+) |>
+  dplyr::select(id, time, amt, rate, cmt, evid, WT, PAGE, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_long <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_long,
+  keep = c("treatment", "WT", "PAGE"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(all(sim_long$Cc >= -1e-6 * max(sim_long$Cc)))
+
+sim_long_nca <- sim_long |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_long_nca <- dplyr::bind_rows(
+  sim_long_nca,
+  sim_long_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_long <- ev_long |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_long <- PKNCA::PKNCAconc(
+  sim_long_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_long <- PKNCA::PKNCAdose(
+  dose_long,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_long <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_long <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_long, dose_obj_long, intervals = intervals_long)
+)
+
+# Exact analytical reference values for linear 2-compartment model
+ref_2cmt <- sim_long |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    WT   = dplyr::first(WT),
+    cl   = dplyr::first(cl),
+    vc   = dplyr::first(vc),
+    q    = dplyr::first(q),
+    vp   = dplyr::first(vp),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose_ug    = 0.6 * WT * inf_dur_h,
+    kel        = cl / vc,
+    k12        = q / vc,
+    k21        = q / vp,
+    k_sum      = kel + k12 + k21,
+    beta       = (k_sum - sqrt(k_sum^2 - 4 * kel * k21)) / 2,
+    aucinf.obs = dose_ug / cl,
+    half.life  = log(2) / beta
+  ) |>
+  dplyr::select(treatment, aucinf.obs, half.life)
+
+cmp_long <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_long,
+  reference     = ref_2cmt,
+  by            = "treatment",
+  units         = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+stopifnot(!any(grepl("\\*$", cmp_long[["% diff"]])))
+
+knitr::kable(
+  cmp_long,
+  caption = "Typical-value PKNCA vs. exact two-compartment analytical AUC0-inf (Dose / CL) and terminal half-life (ln(2) / beta) for a 2-h IV infusion at 0.6 ug/kg/h.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+PKNCA recovers both the exact mass-balance `AUC0-inf = Dose / CL` and the
+analytical terminal elimination half-life `ln(2) / beta` (250-314 h) to well
+within 1% across all three pediatric strata, confirming unit consistency (`ug`
+dose, `L` volume, `h` time, `ng/mL` concentration) and ODE implementation.
+
+# Assumptions and deviations
+
+- **Final non-genetic model selected (Stage 1, Table 2A).** James 2022 tested
+  `UGT1A4`, `UGT2B10`, and `CYP2A6` pharmacogenetic effects in Stage 2 (Tables
+  2B-2D) and concluded that none reached statistical significance (alpha = 0.05)
+  or produced a clinically meaningful dosing difference. Only the authors'
+  declared final model (Table 2A) is packaged.
+- **TM50 point estimate: Table 2A vs. Abstract.** Table 2A reports `TM50 = 41.9`
+  weeks (SE 0.28, 95% CI 41.4-42.5, RSE 0.65%), whereas the Abstract prints
+  `42.0` weeks (95% CI 41.5-42.5). The packaged model uses Table 2A (`41.9`
+  weeks), consistent with the full parameter table; the 0.1-week (0.24%)
+  difference has negligible impact on predicted clearance across the study age
+  range.
+- **`PAGE` covariate units declared in weeks.** Although the register default
+  unit for `PAGE` is months, James 2022 parameterizes postmenstrual-age
+  maturation in weeks (`TM50 = 41.9` weeks). `covariateData$PAGE$units` is
+  therefore set to `"weeks"` and users must supply postmenstrual age in weeks.
+- **IIV variance conversion and high `V2` variability.** Per the Table 2
+  footnote (`CV% = 100 * sqrt(exp(omega^2) - 1)`), reported CVs are converted
+  to log-scale variances via `omega^2 = log((CV%/100)^2 + 1)`, and the CL-V1
+  covariance is computed as `rho * sqrt(omega_CL^2 * omega_V1^2)`. The very
+  large `V2` estimate (7903 L at 70 kg) and `V2` IIV (624% CV, `omega^2 =
+  3.6873`) are reproduced faithfully as published; the authors note this
+  imprecision reflects sparse opportunistic sampling. In stochastic simulations,
+  pass `maxsteps = 1e6` to `rxSolve()` if extreme individual draws encounter
+  solver step limits.
+- **Supplementary material not archived.** The article references two Word
+  supplements (`Supplemental Material Tables and Figures` and `Supplemental
+  Material Diagram`) containing clinical sedation protocols, postnatal age
+  categories, concomitant medications, Hardy-Weinberg QC, intermediate
+  model-selection tables/diagnostics (Tables S1-S12, Figures S1-S27), and
+  hypothetical non-significant genotype simulations (Figures S29-S34). Those
+  supplementary files were not available alongside the PMC author manuscript;
+  however, all equations and final parameter estimates of the final model are
+  printed in the main text and Table 2A, and the paper indicates no model code
+  or additional final-model parameters reside in the supplements.
+- **Errata check.** PubMed (PMID 34957589), CrossRef (`10.1111/bcp.15194`), and
+  Europe PMC were checked on 2026-12-26; no erratum or corrigendum was found.

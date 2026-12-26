@@ -2782,6 +2782,8 @@ navbar:
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
+      - text: "Dexmedetomidine (James 2022)"
+        href: articles/James_2022_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
         href: articles/PerezGuille_2018_dexmedetomidine.html
       - text: "Dexmedetomidine (Smuszkiewicz 2017)"
@@ -12852,6 +12854,7 @@ articles:
   - articles/Jain_2011_sorafenib
   - articles/Jaiswal_2025_dordaviprone
   - articles/Jakobsson_2026_velsecorat
+  - articles/James_2022_dexmedetomidine
   - articles/James_2025_fepixnebart
   - articles/Jamois_2019_obinutuzumab
   - articles/Jamois_2025_tocilizumab
