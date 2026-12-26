@@ -23970,6 +23970,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Hughes_2025_clesacostat.R` (ka multiplied by 2.096, Table S4 'Effect of tablet formulation B on ka').
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
 
+### FORM_MMV390048_B (**canonical for the MMV390048 tablet formulation B indicator**)
+- **Description:** 1 = MMV390048 tablet formulation B, 0 = any other formulation (the reference is tartaric acid tablet formulation A).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (tablet formulation A, tartaric acid).
+- **Source aliases:**
+  - `FORM` -- McCarthy 2020 Supplementary Table S4 (1 = formulation A, 2 = formulation B, 3 = powder-in-bottle); derive `FORM_MMV390048_B = as.integer(FORM == 2)`.
+- **Example models:** `McCarthy_2020_mmv390048.R` (log-scale effect 0.449 on relative bioavailability, so F = 1.57 relative to tablet A).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Formulation B is the second tablet of the formulation optimisation study (NCT02554799); the McCarthy 2020 main text names the two tablets "tartaric acid and Syloid". Use together with `FORM_MMV390048_PIB`; both 0 is tablet A.
+
+### FORM_MMV390048_PIB (**canonical for the MMV390048 powder-in-bottle formulation indicator**)
+- **Description:** 1 = MMV390048 powder-in-bottle oral formulation, 0 = any tablet formulation (the reference is tartaric acid tablet formulation A).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (tablet formulation A, tartaric acid).
+- **Source aliases:**
+  - `FORM` -- McCarthy 2020 Supplementary Table S4 (3 = powder-in-bottle); derive `FORM_MMV390048_PIB = as.integer(FORM == 3)`.
+- **Example models:** `McCarthy_2020_mmv390048.R` (log-scale effect -0.471 on relative bioavailability, so F = 0.62 relative to tablet A).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in the first-in-human study (NCT02230579) and the 20 mg volunteer infection study (NCT02281344).
+
 ### FORM_SOLIFENACIN_B (**canonical for the solifenacin GIRAFFE single-dose-trial suspension formulation B indicator**)
 - **Description:** 1 = solifenacin succinate suspension formulation B of the GIRAFFE single-ascending-dose trial (905-CL-075), 0 = formulation A (and all other records).
 - **Units:** (binary)

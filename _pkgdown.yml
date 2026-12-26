@@ -6656,6 +6656,8 @@ navbar:
         href: articles/Bai_2021_mkAsodnLiposome_pbpk.html
       - text: "MkAsodnLiposome monkey pbpk (Bai 2021)"
         href: articles/Bai_2021_mkAsodnLiposome_pbpk.html
+      - text: "Mmv390048 (McCarthy 2020)"
+        href: articles/McCarthy_2020_mmv390048.html
       - text: "Mobocertinib (Gupta 2022)"
         href: articles/Gupta_2022_mobocertinib.html
       - text: "Mobocertinib human (Pin 2026)"
@@ -13553,6 +13555,7 @@ articles:
   - articles/McBride_2025_radamts13_qsp
   - articles/McCann_2025_midazolam
   - articles/McCarthy_2016_artefenomel
+  - articles/McCarthy_2020_mmv390048
   - articles/McCarthy_2026_vancomycin
   - articles/McKenna_2017_doxorubicin
   - articles/McKnite_2026_midazolam_crrt
