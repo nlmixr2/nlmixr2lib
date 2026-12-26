@@ -2844,6 +2844,10 @@ navbar:
         href: articles/Yau_2023_diazepam_pbpk.html
       - text: "Diazepam rat pbpk (Yau 2023)"
         href: articles/Yau_2023_middle_out_pbpk_translation.html
+      - text: "Diazinon human pbpk (Zhao 2021)"
+        href: articles/Zhao_2021_diazinon.html
+      - text: "Diazinon rat pbpk (Zhao 2021)"
+        href: articles/Zhao_2021_diazinon.html
       - text: "Diclazuril chicken pbpk (Yang 2023)"
         href: articles/Yang_2023_diclazuril.html
       - text: "Diclofenac (Henin 2012)"
@@ -15153,6 +15157,7 @@ articles:
   - articles/Zhao_2015_teicoplanin
   - articles/Zhao_2018_omeprazole
   - articles/Zhao_2018_tulathromycin
+  - articles/Zhao_2021_diazinon
   - articles/Zhao_2021_vancomycin
   - articles/Zhao_2024_ciprofloxacin_colistin
   - articles/Zhao_2024_tacrolimus
