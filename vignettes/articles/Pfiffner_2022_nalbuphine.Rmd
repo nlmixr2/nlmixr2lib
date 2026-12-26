@@ -1,0 +1,636 @@
+---
+title: "Nalbuphine (Pfiffner 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nalbuphine (Pfiffner 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_pk <- rxode2::rxode(readModelDb("Pfiffner_2022_nalbuphine"))
+ui_pd <- rxode2::rxode(readModelDb("Pfiffner_2022_nalbuphine_pain"))
+```
+
+Pfiffner et al. (2022) developed two sequential pharmacometric models for
+intravenous (IV) and intranasal nalbuphine in infants aged 1 to 3 months:
+
+1. **Population PK model** (`Pfiffner_2022_nalbuphine`): `r ui_pk$description`
+2. **Sequential exposure-pain response model** (`Pfiffner_2022_nalbuphine_pain`): `r ui_pd$description`
+
+* Citation: `r ui_pk$reference`
+* Article: [Front Pediatr 2022;10:837492](https://doi.org/10.3389/fped.2022.837492) (PMC full text: [PMC8926166](https://pmc.ncbi.nlm.nih.gov/articles/PMC8926166/))
+* Supplement: [Frontiers Supplementary Material (Monolix code and Supplementary Figures 1-3)](https://www.frontiersin.org/articles/10.3389/fped.2022.837492/full#supplementary-material)
+
+# Population
+
+Data originated from a prospective, single-center, open-label pharmacokinetic
+and safety study at the University Children's Hospital Zurich (2017-2018;
+ClinicalTrials.gov NCT03059511). Eligible participants were infants aged
+29 days to 3 months with body weight >= 3.0 kg presenting with fever without a
+source and requiring procedural pain management for diagnostic interventions
+(venous access, urinary catheterization, or lumbar puncture). Preterm infants
+and infants with renal or hepatic disease were excluded.
+
+Fifty-two infants were alternately allocated to single-dose 0.05 mg/kg IV
+(n = 26) or 0.1 mg/kg intranasal nalbuphine (n = 26, administered with a
+Mucosal Atomization Device MAD 300). Forty-eight infants had at least one
+serum concentration measured (15, 30, and 120-180 min post-dose; LC-MS/MS
+LLOQ 0.1 ug/L, ULOQ 2500 ug/L). After excluding 3 subjects with rising
+concentrations after IV dosing and 7 with implausible concentrations
+> 60 ug/L, **38 infants** (15 IV, 23 intranasal) formed the primary population
+PK and exposure-pain response analysis cohort (Pfiffner 2022 Table 1):
+
+* **Age**: IV median 56 days (IQR 37-68.5); intranasal median 55 days (IQR 39-62.5).
+* **Body weight**: IV median 4.7 kg (IQR 4.3-6.0); intranasal median 5.0 kg (IQR 4.7-5.5).
+* **Sex**: 23/38 male (60.5%: 9/15 IV, 14/23 intranasal) and 15/38 female (39.5%).
+* **Pain assessments under nalbuphine exposure**: 71 Neonatal Infant Pain Score
+  (NIPS) evaluations pooled across establishment of venous access (20 infants,
+  intranasal group only), urinary catheterization (30 infants), and lumbar
+  puncture (21 infants); severe pain was defined as NIPS > 4.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (`rxode2::rxode(readModelDb("Pfiffner_2022_nalbuphine"))$population`
+and `rxode2::rxode(readModelDb("Pfiffner_2022_nalbuphine_pain"))$population`).
+
+# Source trace
+
+Every `ini()` parameter carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Pfiffner_2022_nalbuphine.R` and
+`inst/modeldb/specificDrugs/Pfiffner_2022_nalbuphine_pain.R`. The table below
+collects all parameters and structural equations in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| PK | `lfdepot` (`F`) | `log(0.41)` (0.41; 95% CI 0.26-0.56; RSE 18.5%) | Pfiffner 2022 Table 2 (Primary analysis, n = 38) |
+| PK | `lka` (`ka`) | `log(0.81)` (0.81 1/h; 95% CI 0.53-1.09; RSE 17.6%) | Pfiffner 2022 Table 2 (Primary analysis) |
+| PK | `lcl` (`CL` at 5 kg) | `log(10.3)` (10.3 L/h; 95% CI 6.2-14.4; RSE 20.2%) | Pfiffner 2022 Table 2 (Primary analysis) |
+| PK | `lvc` (`V1` at 5 kg) | `log(12.2)` (12.2 L; 95% CI 5.8-18.6; RSE 26.7%) | Pfiffner 2022 Table 2 (Primary analysis) |
+| PK | `lvp_ratio` (`V2 / V1_TV`) | `fixed(log(2))` (ratio 2, from Jaillon 1989) | Pfiffner 2022 Table 2 (`Fixed to 2 x V1`); Supplement 1 (`V2wt = 2*V1_TV`) |
+| PK | `lq` (`Q` at 5 kg) | `fixed(log(15.4))` (15.4 L/h, fixed from IV-only fit) | Pfiffner 2022 Table 2 (`15.4 fix`); Results |
+| PK | `e_wt_cl_q` | `fixed(0.75)` | Pfiffner 2022 Methods (`Covariate Analysis`); Supplement 1 (`(WEIGHT/5)^0.75`) |
+| PK | `e_wt_vc` | `fixed(1)` | Pfiffner 2022 Methods (`Covariate Analysis`); Supplement 1 (`(WEIGHT/5)^1`) |
+| PK | `etalcl` (variance) | `0.461041` (`omega_CL = 0.679`, CV 77%, RSE 21.9%; `0.679^2`) | Pfiffner 2022 Table 2 (Primary analysis) |
+| PK | `etalvc` (variance) | `0.876096` (`omega_V1 = 0.936`, CV 118%, RSE 15.3%; `0.936^2`) | Pfiffner 2022 Table 2 (Primary analysis) |
+| PK | `propSd` | `0.353` (RSE 10.1%) | Pfiffner 2022 Table 2 (Primary analysis, `Res. Error`) |
+| PK | `cl`, `vc`, `q`, `vp` equations | `CLwt = CL_TV*(WT/5)^0.75`, `V1wt = V1_TV*(WT/5)^1`, `Qwt = Q_TV*(WT/5)^0.75`, `V2wt = 2*V1_TV` | Supplement 1 Monolix `Code Final Model` |
+| PK | 2-cmt ODEs (`depot`, `central`, `peripheral1`) | `oral(type=2, cmt=1, ka=ka, p=F1)`, `iv(type=1, cmt=1)`, `peripheral(k12, k21)` | Supplement 1 Monolix `Code Final Model` |
+| Pain PD | PK layer parameters | Carried forward unchanged and fixed from `Pfiffner_2022_nalbuphine` | Pfiffner 2022 Methods (`PMX Based Exposure-Pain Response Analyses`) |
+| Pain PD | `logit_ref` | `log(0.795 / (1 - 0.795))` = `1.3553` (79.5% at 1 ug/L; 95% CI 54-96%) | Pfiffner 2022 Results (`PMX Based Exposure-Pain Response Analyses`) |
+| Pain PD | `logit_slope` | `log(0.49)` = `-0.7133` per doubling of `Cc` (OR 0.49; 95% CI 0.21-0.86) | Pfiffner 2022 Results (`PMX Based Exposure-Pain Response Analyses`) |
+| Pain PD | `etalogit_ref` (variance) | `1.4449` (+/-1 SD around 79.5% = 53.8-92.8%; SD = 1.2020) | Pfiffner 2022 Results (`PMX Based Exposure-Pain Response Analyses`) |
+| Pain PD | `addSd_prob_severe_pain` | `fixed(0.001)` (placeholder; Bernoulli likelihood has no source residual) | Not from source; see Assumptions and deviations |
+| Pain PD | `prob_severe_pain` equation | `expit(logit_ref + etalogit_ref + logit_slope * log2(max(Cc, 1e-12)))` | Pfiffner 2022 Results and Figure 2 |
+
+# Virtual cohort
+
+Original individual patient records are not publicly available. To replicate
+Figures 1 and 2 and validate the PK/PD predictions, we construct a virtual
+cohort of 200 infants per dosing arm (6 arms: IV 0.05, 0.1, and 0.2 mg/kg;
+intranasal 0.1, 0.2, and 0.4 mg/kg) with body weights drawn around the Table 1
+distribution (median ~5.0 kg, IQR ~4.5-5.6 kg, truncated below at the 3.0 kg
+eligibility criterion). All doses are supplied in micrograms (`dose_mgkg * WT * 1000`)
+into `central` (IV) or `depot` (intranasal).
+
+```{r cohort}
+set.seed(20220302)
+
+# Time grid: dense from 0 to 4 h (Figure 1 window, 3-min steps) plus terminal
+# points to 24 h for single-dose PKNCA half-life and AUC0-inf estimation.
+obs_times <- sort(unique(c(seq(0, 4, by = 0.05), 5, 6, 8, 12, 16, 20, 24)))
+
+make_cohort <- function(n, route, dose_mgkg, id_offset = 0L) {
+  cmt_dose <- if (route == "IV") "central" else "depot"
+  wt_draw <- pmax(rnorm(n, mean = 5.0, sd = 0.75), 3.0)
+  trt_label <- sprintf("%.2g mg/kg %s", dose_mgkg, route)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_draw,
+    route = route,
+    dose_mgkg = dose_mgkg,
+    treatment = trt_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      amt = dose_mgkg * WT * 1000,
+      cmt = cmt_dose
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+arms <- tibble::tribble(
+  ~route,       ~dose_mgkg, ~fold,
+  "IV",         0.05,       "1x (studied)",
+  "IV",         0.10,       "2x simulated",
+  "IV",         0.20,       "4x simulated",
+  "Intranasal", 0.10,       "1x (studied)",
+  "Intranasal", 0.20,       "2x simulated",
+  "Intranasal", 0.40,       "4x simulated"
+)
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_cohort(
+    n = n_per_arm,
+    route = arms$route[i],
+    dose_mgkg = arms$dose_mgkg[i],
+    id_offset = (i - 1L) * n_per_arm
+  ) |>
+    dplyr::mutate(fold = arms$fold[i])
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve `Pfiffner_2022_nalbuphine` stochastically across all 6 arms (retaining
+both individual concentration predictions `Cc` and simulated observations `sim`
+carrying proportional residual error, as Pfiffner 2022 Methods specify for the
+5,000-subject Figure 1 prediction intervals). We also solve
+`Pfiffner_2022_nalbuphine_pain` for the exposure-pain response trajectories,
+and run a deterministic typical-value 5 kg infant check with `rxode2::zeroRe()`.
+
+```{r simulate}
+mod_pk <- readModelDb("Pfiffner_2022_nalbuphine")
+mod_pd <- readModelDb("Pfiffner_2022_nalbuphine_pain")
+
+# Stochastic PK simulation (IIV on CL and V1 + proportional residual error in `sim`)
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("treatment", "route", "dose_mgkg", "fold", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim_pk$Cc)))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE)))
+
+# Typical 5 kg infant (deterministic, zero random effects) for closed-form check
+events_tv_iv <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, evid = 1L, amt = 250, cmt = "central", WT = 5),
+  tibble::tibble(id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "central", WT = 5)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_pk_tv <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_pk),
+  events = events_tv_iv,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify exact 5 kg IV C0 = Dose / V1 = 250 / 12.2 = 20.4918 ug/L
+iv_c0 <- sim_pk_tv$Cc[sim_pk_tv$time == 0]
+stopifnot(length(iv_c0) == 1L, abs(iv_c0 / (250 / 12.2) - 1) < 1e-6)
+
+# Stochastic sequential PK/PD simulation (includes both PK IIV and PD random intercept)
+sim_pd <- rxode2::rxSolve(
+  mod_pd,
+  events = events,
+  keep = c("treatment", "route", "dose_mgkg", "fold", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim_pd$prob_severe_pain)))
+stopifnot(all(sim_pd$prob_severe_pain >= 0 & sim_pd$prob_severe_pain <= 1))
+
+# Also compute the population-mean PD mapping of each individual's PK profile
+# (etalogit_ref = 0), matching Pfiffner 2022 Methods for Figure 1A/1B lower
+# panels ("predicted proportions with severe pain under median drug exposure
+# and 5/95th percentiles, according to PPK model predictions").
+logit_ref_val <- log(0.795 / (1 - 0.795))
+logit_slope_val <- log(0.49)
+sim_pk <- sim_pk |>
+  dplyr::mutate(
+    Cc_obs = pmax(sim, 0.01),
+    prob_severe_pain_mean_pd = ifelse(
+      Cc > 1e-12,
+      stats::plogis(logit_ref_val + logit_slope_val * log2(pmax(Cc, 1e-12))),
+      NA_real_
+    )
+  )
+```
+
+# Replicate published figures
+
+## Figure 1A: Studied regimens (0.05 mg/kg IV and 0.1 mg/kg intranasal)
+
+```{r figure-1a, fig.height = 6.5}
+# Replicates Figure 1A of Pfiffner 2022: upper panel = nalbuphine concentration
+# (median and 5th-95th prediction interval with 12 ug/L efficacy threshold);
+# lower panel = corresponding predicted proportion with severe pain (NIPS > 4).
+fig1a_pk <- sim_pk |>
+  dplyr::filter(fold == "1x (studied)", time <= 4) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc_obs, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p1a_top <- ggplot(fig1a_pk |> dplyr::filter(Q50 >= 0.05), aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.05), ymax = Q95), alpha = 0.25, fill = "grey40") +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 12, color = "red", linewidth = 0.7) +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.05, 300), breaks = c(0.1, 1, 10, 100)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Nalbuphine (ug/L)",
+    title = "Figure 1A (upper) -- Studied regimens: PK prediction intervals",
+    caption = "Replicates Figure 1A (upper panel) of Pfiffner et al. (2022). Red line: 12 ug/L efficacy threshold."
+  ) +
+  theme_bw()
+
+fig1a_pd <- sim_pk |>
+  dplyr::filter(fold == "1x (studied)", time <= 4, !is.na(prob_severe_pain_mean_pd)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(prob_severe_pain_mean_pd, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(prob_severe_pain_mean_pd, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(prob_severe_pain_mean_pd, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p1a_bot <- ggplot(fig1a_pd, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "grey40") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Predicted proportion with severe pain (NIPS > 4)",
+    title = "Figure 1A (lower) -- Studied regimens: severe pain over time",
+    caption = "Replicates Figure 1A (lower panel) of Pfiffner et al. (2022); shaded band spans 5th-95th PK percentiles."
+  ) +
+  theme_bw()
+
+print(p1a_top)
+print(p1a_bot)
+```
+
+## Figure 1B: Studied vs. 2-fold and 4-fold simulated doses
+
+```{r figure-1b, fig.height = 6.5}
+# Replicates Figure 1B of Pfiffner 2022: median concentration-time profiles
+# (upper) and severe-pain probability trajectories (lower) for 1x, 2x, and 4x
+# studied IV and intranasal doses.
+fig1b_sum <- sim_pk |>
+  dplyr::filter(time <= 4) |>
+  dplyr::mutate(
+    fold = factor(fold, levels = c("1x (studied)", "2x simulated", "4x simulated"))
+  ) |>
+  dplyr::group_by(route, fold, dose_mgkg, time) |>
+  dplyr::summarise(
+    Cc_med = stats::median(Cc, na.rm = TRUE),
+    prob_med = stats::median(prob_severe_pain_mean_pd, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p1b_top <- ggplot(fig1b_sum |> dplyr::filter(Cc_med >= 0.1), aes(x = time, y = Cc_med, linetype = fold)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 12, color = "red", linewidth = 0.7) +
+  facet_wrap(~route) +
+  scale_y_log10(limits = c(0.1, 200), breaks = c(0.1, 1, 10, 100)) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted")) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Median nalbuphine (ug/L)",
+    linetype = "Dose multiple",
+    title = "Figure 1B (upper) -- Dose-escalation PK simulations",
+    caption = "Replicates Figure 1B (upper panel) of Pfiffner et al. (2022). Red line: 12 ug/L efficacy threshold."
+  ) +
+  theme_bw()
+
+p1b_bot <- ggplot(
+  fig1b_sum |> dplyr::filter(!is.na(prob_med)),
+  aes(x = time, y = prob_med, linetype = fold)
+) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~route) +
+  scale_y_continuous(limits = c(0, 1)) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted")) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Predicted proportion with severe pain (NIPS > 4)",
+    linetype = "Dose multiple",
+    title = "Figure 1B (lower) -- Dose-escalation severe-pain trajectories",
+    caption = "Replicates Figure 1B (lower panel) of Pfiffner et al. (2022)."
+  ) +
+  theme_bw()
+
+print(p1b_top)
+print(p1b_bot)
+
+# Summarize target-threshold duration (> 12 ug/L) and minimum severe-pain probability
+target_tbl <- fig1b_sum |>
+  dplyr::group_by(route, dose_mgkg, fold) |>
+  dplyr::summarise(
+    peak_Cc = max(Cc_med, na.rm = TRUE),
+    time_above_12_min = if (any(Cc_med > 12)) {
+      diff(range(time[Cc_med > 12])) * 60
+    } else {
+      0
+    },
+    window_above_12 = if (any(Cc_med > 12)) {
+      sprintf("%.0f-%.0f min", min(time[Cc_med > 12]) * 60, max(time[Cc_med > 12]) * 60)
+    } else {
+      "Never reached"
+    },
+    min_prob_pain_pct = 100 * min(prob_med, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    paper_window = c(
+      "0-6 min", "0-30 min", "0-80 min",
+      "Never reached", "Never reached", "30-100 min"
+    ),
+    paper_pain_pct = c(17, 9, 5, 53, 36, 22)
+  )
+
+target_tbl |>
+  dplyr::mutate(dose_mgkg = sprintf("%.2f", dose_mgkg)) |>
+  dplyr::rename(
+    "Route" = route,
+    "Dose (mg/kg)" = dose_mgkg,
+    "Multiple" = fold,
+    "Median peak Cc (ug/L)" = peak_Cc,
+    "Simulated > 12 ug/L (min)" = time_above_12_min,
+    "Simulated > 12 ug/L window" = window_above_12,
+    "Published > 12 ug/L window" = paper_window,
+    "Simulated min P(NIPS>4) (%)" = min_prob_pain_pct,
+    "Published P(NIPS>4) at Cmax (%)" = paper_pain_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated vs. published target-attainment windows (> 12 ug/L) and peak-exposure severe-pain probabilities across 1x, 2x, and 4x doses."
+  )
+```
+
+Consistent with Pfiffner 2022, intranasal 0.1 and 0.2 mg/kg never achieve median
+concentrations above 12 ug/L, whereas intranasal 0.4 mg/kg exceeds 12 ug/L from
+roughly 30 to 100 min post-dose, and IV 0.1-0.2 mg/kg maintain target exposure
+from dosing through ~30-80 min.
+
+## Figure 2: Exposure-pain response curve
+
+```{r figure-2}
+# Replicates Figure 2 of Pfiffner 2022: predicted probability of severe pain
+# (NIPS > 4) vs. serum nalbuphine concentration (0.3 to 50 ug/L), with the
+# population mean curve and +/-1 SD random-intercept envelope from
+# Pfiffner_2022_nalbuphine_pain.
+sd_pd <- sqrt(1.4449)
+conc_grid <- tibble::tibble(Cc = 10^seq(log10(0.3), log10(50), length.out = 200)) |>
+  dplyr::mutate(
+    logit_mean = logit_ref_val + logit_slope_val * log2(Cc),
+    prob_mean = stats::plogis(logit_mean),
+    prob_lo = stats::plogis(logit_mean - sd_pd),
+    prob_hi = stats::plogis(logit_mean + sd_pd)
+  )
+
+# Exact parameter self-checks at Cc = 1 ug/L and across the published Cmax values
+p_at_1 <- stats::plogis(logit_ref_val)
+p_lo_1 <- stats::plogis(logit_ref_val - sd_pd)
+p_hi_1 <- stats::plogis(logit_ref_val + sd_pd)
+stopifnot(
+  abs(p_at_1 - 0.795) < 1e-4,
+  abs(p_lo_1 - 0.538) < 0.002,
+  abs(p_hi_1 - 0.928) < 0.002
+)
+
+# Sample stochastic individual predictions from sim_pd at procedure times (0.25-1 h)
+pts_fig2 <- sim_pd |>
+  dplyr::filter(
+    fold == "1x (studied)",
+    time %in% c(0.25, 0.5, 1.0),
+    Cc >= 0.3, Cc <= 50
+  ) |>
+  dplyr::slice_head(n = 120)
+
+ggplot(conc_grid, aes(x = Cc, y = prob_mean)) +
+  geom_ribbon(aes(ymin = prob_lo, ymax = prob_hi), alpha = 0.2, fill = "steelblue") +
+  geom_point(
+    data = pts_fig2,
+    aes(x = Cc, y = prob_severe_pain),
+    alpha = 0.4, size = 1.5, color = "grey30"
+  ) +
+  geom_line(linewidth = 1.0, color = "black") +
+  scale_x_log10(breaks = c(0.3, 1, 3, 10, 30)) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Individual predicted nalbuphine concentration (ug/L)",
+    y = "Probability of severe pain (NIPS > 4)",
+    title = "Figure 2 -- Exposure-pain response relationship",
+    caption = "Replicates Figure 2 of Pfiffner et al. (2022). Solid line: population mean; shaded band: +/-1 SD random intercept (53.8-92.8% at 1 ug/L); dots: simulated individual predictions."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on the simulated individual
+concentration-time profiles (`Cc`, 0-24 h) for the two studied regimens
+(`0.05 mg/kg IV` and `0.1 mg/kg Intranasal`). As in Pfiffner 2022 Results
+("PMX Based Predictions and Simulations"), the paper's published `Cmax`,
+`tmax`, and terminal `t1/2` are summarized from individual model-predicted
+concentration-time profiles (without residual error).
+
+```{r pknca}
+sim_studied <- sim_pk |>
+  dplyr::filter(fold == "1x (studied)")
+
+# Assert no meaningful negative integration noise, floor at 0, and retain
+# post-peak points above 1e-6 * Cmax so terminal lambda.z is unaffected by
+# solver tail noise.
+stopifnot(all(sim_studied$Cc >= -1e-6 * max(sim_studied$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_studied |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive guarantee of a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(fold == "1x (studied)", evid == 1L) |>
+  dplyr::mutate(route_pknca = ifelse(route == "IV", "intravascular", "extravascular")) |>
+  dplyr::select(id, time, amt, treatment, route_pknca)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "route_pknca",
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Pfiffner 2022 Results ("PMX Based Predictions and Simulations") report median
+(IQR) individual model-predicted `Cmax = 17.9 (7.5-32.8) ug/L` at `t = 0 h`
+after 0.05 mg/kg IV, `Cmax = 3.4 (3.0-4.8) ug/L` at `tmax = 50 (39-64) min`
+(`0.833 h`) after 0.1 mg/kg intranasal, and a pooled terminal half-life of
+`3.3 h (IQR 2.1-6.1 h)`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,             ~cmax, ~tmax, ~half.life,
+  "0.05 mg/kg IV",         17.9, 0.000, 3.3,
+  "0.1 mg/kg Intranasal",   3.4, 50 / 60, 3.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published PK metrics for the studied regimens. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify simulated median PK metrics stay well within 25% of published values
+# across random thread-partitioned cohorts.
+nca_meds <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "aucinf.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+get_med <- function(trt, code) {
+  v <- nca_meds$med[nca_meds$treatment == trt & nca_meds$PPTESTCD == code]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# Bounds verified across 1, 2, 4, and default solver threads:
+# - IV Cmax at t=0 is ~20.5 ug/L for a 5 kg infant vs 17.9 ug/L in the 15-infant
+#   IV EBE subset (median weight 4.7 kg); observed relative diff ~+10%.
+# - Intranasal typical Tmax is 54.8 min (0.91 h) vs 50 min (0.833 h) in the
+#   23-infant EBE subset; observed cohort medians span 0.90-1.00 h (+8% to +20%),
+#   so 0.35 provides clear headroom while catching unit or ka errors.
+stopifnot(
+  abs(get_med("0.05 mg/kg IV", "cmax") / 17.9 - 1) < 0.35,
+  abs(get_med("0.1 mg/kg Intranasal", "cmax") / 3.4 - 1) < 0.25,
+  abs(get_med("0.1 mg/kg Intranasal", "tmax") / (50 / 60) - 1) < 0.35,
+  abs(get_med("0.05 mg/kg IV", "half.life") / 3.3 - 1) < 0.25,
+  abs(get_med("0.1 mg/kg Intranasal", "half.life") / 3.3 - 1) < 0.25
+)
+```
+
+All intranasal metrics (`Cmax`, `Tmax`, terminal `t1/2`) and the IV terminal
+`t1/2` agree closely with Pfiffner 2022. The simulated IV `Cmax` at `t = 0`
+(`~20.5 ug/L` for a 5 kg population, `0.05 * 5000 / 12.2 = 20.49 ug/L`) is
+slightly above the paper's empirical-Bayes median of `17.9 ug/L` (IQR 7.5-32.8
+ug/L) from the 15-infant IV subsample, which had a lower median body weight
+(4.7 kg) and large individual variability (`omega_V1 = 0.936`, CV 118%).
+
+# Assumptions and deviations
+
+- **Published Monolix code vs. prose for `V2`**: The main text states that the
+  peripheral compartment volume was fixed to `2 x V1` with weight-based
+  allometric scaling, whereas the authors' published Monolix `Code Final Model`
+  (Supplementary Material 1) encodes `V1wt = V1_TV * (WEIGHT / 5)^1` and
+  `V2wt = 2 * V1_TV` (inheriting `etalvc` from `V1_TV` and omitting the
+  `(WEIGHT / 5)^1` weight factor; Table 2 likewise omits "for 5 kg infant" on
+  the `V2` row). Both packaged models follow the published Monolix code because
+  that is what was fitted. At the 5 kg reference weight `V2wt = 2 * V1wt = 24.4 L`,
+  and across the narrow infant weight range (3-6 kg) the effect on predicted
+  profiles and half-lives is minor.
+- **Typographical slip in the Results text**: Results ("PMX Based Predictions
+  and Simulations") prints `17.9 (7.5-32.8) mcg/L after intranasal administration
+  (at time = 0 h)`, which is a typographical slip for *intravenous*
+  administration, as confirmed by the Discussion ("actually expected median Cmax
+  immediately after IV dosing (17.9 mcg/L)") and Figure 1A.
+- **Dose and concentration units**: Amounts are encoded in `ug` and volumes in
+  `L`, giving serum concentrations directly in `ug/L` (`= mcg/L = ng/mL`) with
+  no unit-conversion constant, matching `Cc = Ac / V1wt` in the published
+  Monolix code.
+- **Random-intercept variance in `Pfiffner_2022_nalbuphine_pain`**: Pfiffner 2022
+  reports interindividual variability of the logistic random intercept as the
+  +/-1 SD probability interval around the 79.5% baseline at 1 ug/L
+  (`53.8-92.8%`). On the logit scale, `logit(0.795) - logit(0.538) = 1.2030`
+  and `logit(0.928) - logit(0.795) = 1.2010`, giving a mean SD of `1.2020` and
+  variance `etalogit_ref = 1.4449`.
+- **Zero-concentration guard in `Pfiffner_2022_nalbuphine_pain`**: Because
+  `log(Cc)` is undefined at `Cc = 0` (such as `t = 0` before intranasal
+  absorption begins), `model()` evaluates `log(max(Cc, 1e-12)) / log(2)`. With
+  the negative slope (`-0.7133`), `prob_severe_pain` approaches `1` smoothly as
+  `Cc -> 0+` without producing `NaN` or `Inf`.
+- **Placeholder residual error on `prob_severe_pain`**: The source logistic
+  regression uses a Bernoulli likelihood and estimates no residual error.
+  `Pfiffner_2022_nalbuphine_pain` includes `addSd_prob_severe_pain = fixed(0.001)`
+  solely so `rxode2` / `nlmixr2` can expose the probability as an observation
+  endpoint; this placeholder is not from the source paper.
+- **Excluded sensitivity analyses**: Table 2 also lists two sensitivity fits
+  including previously excluded implausible concentrations (Sensitivity analysis I,
+  n = 45; Sensitivity analysis II, n = 42). Only the primary final model
+  (n = 38) is packaged.
+- **Virtual cohort body weight**: Infant body weights are sampled from a
+  truncated normal distribution (`mean = 5.0 kg`, `sd = 0.75 kg`, floor `3.0 kg`)
+  approximating Table 1 rather than the unpublished individual study weights.
+- **Errata check**: The PMC JATS XML record (PMC8926166, version 1) contains no
+  correction or erratum notice; a live online publisher erratum check was not
+  performed in this offline build environment.

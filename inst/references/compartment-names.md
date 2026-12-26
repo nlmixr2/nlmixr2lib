@@ -2860,6 +2860,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
 - **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
 
+### `prob_severe_pain` (**probability of severe procedural pain, NIPS > 4**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex` rather than by enumeration; this entry documents the clinical endpoint. The probability that an infant experiences severe pain -- defined as a Neonatal Infant Pain Score (NIPS) greater than 4, versus low-to-moderate pain (NIPS <= 4) -- during a painful diagnostic procedure (venous access, urinary catheterization, or lumbar puncture), driven by the time-matched serum analgesic concentration.
+- **Source aliases:** `probability of severe pain (NIPS > 4)`, `predicted % with severe pain` (Pfiffner 2022 Results, Figure 1 lower panels, Figure 2).
+- **Example models:** `Pfiffner_2022_nalbuphine_pain.R` (founding example; sequential PK/PD logistic random-intercept regression on `log2(Cc)` for intravenous and intranasal nalbuphine in infants aged 1-3 months).
+- **Notes:** Unlike a pain-score state (which would be ordinal or continuous on the 0-7 NIPS scale), `prob_severe_pain` is the dichotomized binary-event probability `P(NIPS > 4)`. Lower values indicate better analgesia (decreasing with exposure). Because the source likelihood is Bernoulli, the packaged model attaches a small fixed placeholder additive residual (`addSd_prob_severe_pain = 0.001`) so the typical-value and individual probabilities can be simulated directly.
+
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
 - **Role:** ADAS-cog cognitive PD endpoint.
