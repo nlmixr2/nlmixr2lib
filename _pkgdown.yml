@@ -10622,6 +10622,16 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
+      - text: "Tylosin Sdelphini timekill (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin faucmic (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin ftmic (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin mink (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin mink pkpd (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
       - text: "Udenafil (Kim 2016)"
@@ -14071,6 +14081,7 @@ articles:
   - articles/Rolsma_2026_cefepime
   - articles/RomanoAguilar_2022_meropenem
   - articles/Romano_2023_nadroparin
+  - articles/Ronaghinia_2021_tylosin
   - articles/Rosario_2008_maraviroc
   - articles/Rosario_2015_vedolizumab
   - articles/Rose_2016_follitropin_delta

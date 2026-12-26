@@ -2750,6 +2750,14 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R` and the other eight Qi 2026 `_aubkc` files.
 - **Notes:** The area under the `log_cfu` curve, not under the linear CFU curve, and not baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over 24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.
 
+### log10_auc_cfu (**canonical log10 area under the linear CFU curve output**)
+- **Type:** compartment
+- **Role:** Log10 of the area under the LINEAR total-bacteria concentration-versus-time curve over a stated window, units log10(CFU*h/mL). Used as the observation of a PK/PD-index model whose endpoint is that log-transformed area, a single value per simulated or observed experiment, so the output is algebraic rather than an ODE state.
+- **Source aliases:**
+  - `Log10AUCtotbact` -- Ronaghinia 2021 (Vet Res 52:34) Methods 'Prediction of the TYL PKPD index' and Table 3, the log10 cumulative AUC of the total bacterial concentration over 24 h.
+- **Example models:** `Ronaghinia_2021_tylosin_faucmic.R`, `Ronaghinia_2021_tylosin_ftmic.R`.
+- **Notes:** Not interchangeable with `auc_log_cfu`, which is the area under the log10 CFU curve (log10 CFU/mL*h): the log of an integral is dominated by the highest counts, the integral of a log is not. A drug-free *S. delphini* growth from 5 x 10^5 CFU/mL gives about 10.5 log10 CFU*h/mL over 24 h. Document the integration window per model.
+
 ### steady_state_lymphocyte_count (**canonical steady-state absolute lymphocyte count**)
 - **Type:** compartment
 - **Role:** Per-subject scalar endpoint: the patient's mean absolute peripheral-blood lymphocyte count once the count has reached steady state on treatment, in 10^9 cells/L. Used as the observation variable of exposure-response models that relate one steady-state exposure metric per subject to the lymphocyte sequestration produced by sphingosine-1-phosphate receptor modulators. One observation per subject and no ODE state.

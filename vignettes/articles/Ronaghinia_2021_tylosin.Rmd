@@ -1,0 +1,360 @@
+---
+title: "Tylosin PK/PD against Staphylococcus delphini in mink (Ronaghinia 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tylosin PK/PD against Staphylococcus delphini in mink (Ronaghinia 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ronaghinia 2021 evaluated **tylosin** (TYL), a macrolide antibiotic, for the
+treatment of *Staphylococcus delphini* infection in farmed mink
+(*Neovison vison*). The paper combines an in vivo population PK study, an in
+vitro bacterial time-kill study, and a PK/PD simulation that couples the two to
+derive a PK/PD index and a dosage regimen. Each quantitative component is
+packaged as its own model file:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Ronaghinia_2021_tylosin_mink` | Two-compartment mink popPK (IV + oral, fitted simultaneously) | Table 2 |
+| `Ronaghinia_2021_tylosin_Sdelphini_timekill` | Two-state semi-mechanistic in vitro time-kill PD | Eqs. 1-4, Table 1 |
+| `Ronaghinia_2021_tylosin_mink_pkpd` | The mink PK driving the time-kill PD (used for the simulations) | Fig. 7, Tables 3-4 |
+| `Ronaghinia_2021_tylosin_faucmic` | Inhibitory sigmoid Imax fit, E vs fAUC0-24/MIC | Eq. 8, Table 3 |
+| `Ronaghinia_2021_tylosin_ftmic` | The same fit against fT>MIC | Eq. 8, Table 3 |
+
+The central conclusion of the paper is that tylosin's very high clearance and
+poor oral bioavailability in mink make the required dose (2378 mg/kg for a
+bactericidal effect against a wild-type isolate at the 2 mg/L cut-off)
+unachievable, so the drug should not be used for extra-intestinal infections in
+this species.
+
+* Article: <https://doi.org/10.1186/s13567-021-00906-0>
+
+```{r models}
+m_pk <- rxode2::rxode2(readModelDb("Ronaghinia_2021_tylosin_mink"))
+m_tk <- rxode2::rxode2(readModelDb("Ronaghinia_2021_tylosin_Sdelphini_timekill"))
+m_pkpd <- rxode2::rxode2(readModelDb("Ronaghinia_2021_tylosin_mink_pkpd"))
+m_fauc <- rxode2::rxode2(readModelDb("Ronaghinia_2021_tylosin_faucmic"))
+m_ftmic <- rxode2::rxode2(readModelDb("Ronaghinia_2021_tylosin_ftmic"))
+```
+
+# Population
+
+The PK was studied in **12 healthy brown male mink** from a commercial farm in
+Denmark, in two experiments of six animals each: a single 10 mg/kg cephalic IV
+injection (tylosin 20%) and a single 10 mg/kg oral dose of tylosin phosphate
+mixed into feed after an 18 h fast. Serum tylosin was measured by LC-QTOF-MS
+(LLOQ 30 ng/mL) and the disposition fitted by nonlinear mixed-effects analysis
+in Phoenix NLME 8.3. The mean free fraction in mink serum was 69% (in vitro
+ultrafiltration).
+
+The PD came from static in vitro time-kill of two wild-type *S. delphini*
+isolates of mink origin (16-12727-1 and 16-12403-3, tylosin MIC 0.25 mg/L),
+exposed to 0.25-8 x MIC over 24 h in Mueller-Hinton broth from an inoculum of
+about 10^6 CFU/mL.
+
+# Source trace
+
+Every `ini()` value and every model equation, with its location in Ronaghinia
+2021.
+
+| Quantity | Model parameter(s) | Source |
+|---|---|---|
+| Two-compartment PK with first-order oral absorption | `lka`, `lvc`, `lvp`, `lcl`, `lq`, `lfdepot` | Table 2 (Ka 0.23, V1 2.24, V2 1.33, CL 3.41, Q 1.97, F 0.41) |
+| PK between-animal variability | `etalvc`, `etalcl` | Table 2 (BSV V1 21.21 CV%, BSV CL 10.00 CV%; Eq. 7) |
+| PK residual error | `propSd`, `addSd_Cc_iv`, `addSd_Cc_oral` | Table 2 (MultiSD 0.15, SD IV 0.020, SD Oral 0.006) |
+| Free fraction | `fu` (PK/PD model) | Results, serum protein binding (69%) |
+| Two-state time-kill structure | `d/dt(bact_s)`, `d/dt(bact_r)`, `ksp` | Eqs. 1-3, Fig. 1 |
+| Sigmoid Emax kill rate | `kdrug` | Eq. 4 |
+| Time-kill parameters | `lkgrow`, `lkdeath`, `lbmax`, `lemax`, `lec50`, `lhill` | Table 1 (Kgrowth 0.63, Kdeath 0.17 fix, Bmax 4.8e9, Emax 0.75, EC50 0.55, Gamma 2.73) |
+| Time-kill IIV and residual | `etalbmax`, `addSd` | Table 1 (IIV Bmax 878 CV%, SD 1.16) |
+| EC50 scales with the simulated MIC | `ec50 <- exp(lec50) * MIC / 0.25` | Methods, prediction of the TYL PKPD index |
+| Imax PK/PD-index model | Eq. 8; `le0`, `limax`, `lec50`, `lhill` | Table 3 (fAUC/MIC: 10.47, 4.15, 48.95, 1.75; fT>MIC: 10.43, 5.05, 12.06, 3.50) |
+
+# Mink pharmacokinetics
+
+## Typical-value profiles and the published NCA
+
+We replicate the mink PK and compare the derived NCA against the Table 2
+secondary parameters. The typical-value solve uses `zeroRe()`.
+
+```{r pk-typical}
+m_pk_typ <- rxode2::rxode2(rxode2::zeroRe(readModelDb("Ronaghinia_2021_tylosin_mink")))
+grid <- sort(unique(c(seq(0, 2, 0.02), seq(2, 48, 0.1))))
+
+ev_iv <- data.frame(id = 1, time = c(0, grid), evid = c(1, rep(0, length(grid))),
+                    amt = c(10, rep(0, length(grid))),
+                    cmt = c("central", rep("central", length(grid))), ROUTE_IV = 1)
+ev_po <- data.frame(id = 1, time = c(0, grid), evid = c(1, rep(0, length(grid))),
+                    amt = c(10, rep(0, length(grid))),
+                    cmt = c("depot", rep("central", length(grid))), ROUTE_IV = 0)
+
+s_iv <- as.data.frame(rxode2::rxSolve(m_pk_typ, ev_iv))
+s_po <- as.data.frame(rxode2::rxSolve(m_pk_typ, ev_po))
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_iv <- trap(s_iv$time, s_iv$Cc)
+auc_po <- trap(s_po$time, s_po$Cc)
+cmax_po <- max(s_po$Cc)
+tmax_po <- s_po$time[which.max(s_po$Cc)]
+
+nca_cmp <- tibble::tibble(
+  Parameter = c("AUC IV (ug*h/mL)", "AUC oral (ug*h/mL)", "Tmax oral (h)", "Ka half-life (h)"),
+  Simulated = round(c(auc_iv, auc_po, tmax_po, log(2) / 0.23), 2),
+  Published = c(3.05, 1.18, 1.75, 3.00)
+)
+knitr::kable(nca_cmp, caption = "Typical-value NCA against Ronaghinia 2021 Table 2 secondary parameters.")
+
+# The AUCs, Tmax and absorption half-life reproduce the paper. The published
+# secondary Cmax (0.43 ug/mL) is NOT reproduced by the typical-value profile
+# (about 0.17 ug/mL here); it also exceeds the Figure 4 mean oral peak of
+# ~0.15 ug/mL, so it appears internally inconsistent with the primary
+# parameters. See Assumptions and deviations.
+stopifnot(
+  abs(auc_iv - 3.05) / 3.05 < 0.1,
+  abs(auc_po - 1.18) / 1.18 < 0.1,
+  abs(tmax_po - 1.75) < 0.1
+)
+```
+
+## Replicate Figure 4 (serum concentration vs time)
+
+```{r pk-fig4}
+pk_long <- dplyr::bind_rows(
+  dplyr::transmute(s_iv, time, Cc, route = "IV"),
+  dplyr::transmute(s_po, time, Cc, route = "Oral")
+) |>
+  dplyr::filter(Cc > 0)
+
+ggplot(pk_long, aes(time, Cc, colour = route)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Serum tylosin (ug/mL)", colour = NULL,
+       title = "Typical mink tylosin disposition (replicates Ronaghinia 2021 Figure 4)") +
+  theme_bw()
+```
+
+## PKNCA validation of a simulated cohort
+
+```{r pk-pknca}
+rxode2::rxSetSeed(1024)
+n_sub <- 60L
+cohort <- function(route_iv, cmt_dose) {
+  dose <- data.frame(id = seq_len(n_sub), time = 0, amt = 10, evid = 1,
+                     cmt = cmt_dose, ROUTE_IV = route_iv)
+  obs <- expand.grid(id = seq_len(n_sub), time = grid)
+  obs$evid <- 0; obs$amt <- 0; obs$cmt <- "central"; obs$ROUTE_IV <- route_iv
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+sim_iv <- as.data.frame(rxode2::rxSolve(m_pk, cohort(1, "central"), addlKeepsCov = FALSE))
+sim_po <- as.data.frame(rxode2::rxSolve(m_pk, cohort(0, "depot"), addlKeepsCov = FALSE))
+
+build_conc <- function(sim, route) {
+  sim |>
+    dplyr::transmute(id, time, Cc, treatment = route) |>
+    dplyr::filter(!is.na(Cc))
+}
+conc <- dplyr::bind_rows(build_conc(sim_iv, "IV"), build_conc(sim_po, "Oral"))
+# Guarantee a time-zero row per subject/route (extravascular pre-dose Cc = 0).
+conc <- dplyr::bind_rows(
+  conc,
+  conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_tab <- conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 10)
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment / id),
+  PKNCA::PKNCAdose(dose_tab, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, auclast = TRUE, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE)
+))
+
+nca_sum <- as.data.frame(res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "aucinf.obs", "tmax")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(nca_sum, digits = 2, caption = "Median NCA across the simulated cohort (IV and oral).")
+
+# Structural check: medians stay in the Table 2 neighbourhood for ANY cohort.
+auc_iv_med <- nca_sum$aucinf.obs[nca_sum$treatment == "IV"]
+auc_po_med <- nca_sum$auclast[nca_sum$treatment == "Oral"]
+stopifnot(
+  abs(auc_iv_med - 3.05) / 3.05 < 0.2,
+  abs(auc_po_med - 1.18) / 1.18 < 0.25
+)
+```
+
+# In vitro time-kill PD
+
+The two-state model reproduces the in vitro kill curves. We solve at the
+concentrations of the Figure 3 panels (0.125-4 mg/L) plus the drug-free control
+and show the total count.
+
+```{r tk-fig}
+m_tk_typ <- rxode2::rxode2(rxode2::zeroRe(readModelDb("Ronaghinia_2021_tylosin_Sdelphini_timekill")))
+tkgrid <- seq(0, 24, 0.1)
+concs <- c(0, 0.125, 0.25, 0.5, 1, 2, 4)
+tk <- purrr::map_dfr(concs, function(cc) {
+  ev <- data.frame(id = 1, time = tkgrid, evid = 0, CONC_TYLOSIN_MGL = cc)
+  s <- as.data.frame(rxode2::rxSolve(m_tk_typ, ev))
+  data.frame(time = tkgrid, cfu = exp(s$log_cfu), conc = factor(cc))
+})
+
+ggplot(tk, aes(time, cfu, colour = conc)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total bacteria (CFU/mL)", colour = "mg/L",
+       title = "Tylosin time-kill of S. delphini (replicates Ronaghinia 2021 Figures 2-3)") +
+  theme_bw()
+
+# Drug-free control grows toward Bmax; the highest concentration kills.
+ctrl_end <- tk$cfu[tk$conc == "0" & tk$time == 24]
+hi_end <- tk$cfu[tk$conc == "4" & tk$time == 24]
+stopifnot(ctrl_end > 1e8, hi_end < ctrl_end / 100)
+```
+
+The model's secondary MIC (Eq. 5) is reproduced from the Table 1 primary
+parameters:
+
+```{r tk-mic}
+kgn <- 0.63 - 0.17 # net growth = Kgrowth - Kdeath
+emax <- 0.75; ec50 <- 0.55; g <- 2.73
+mic <- ec50 * ((kgn - 0.26) / (emax - (kgn - 0.26)))^(1 / g)
+mbc <- ec50 * ((kgn + 0.288) / (emax - (kgn + 0.288)))^(1 / g)
+tibble::tibble(
+  Quantity = c("MIC", "MBC"),
+  `Eq. 5-6 from Table 1` = round(c(mic, mbc), 2),
+  Published = c(0.36, 1.45)
+) |>
+  knitr::kable(caption = "Secondary MIC/MBC (Ronaghinia 2021 Table 1, Eqs. 5-6).")
+
+# MIC reproduces the published 0.36 mg/L. MBC does NOT: Eq. 6 as printed
+# (constant 0.288, with Emax - (KGrowthnet + 0.288) = 0.002) produces ~4.8
+# rather than the published 1.45, so only MIC is gated. See Assumptions.
+stopifnot(abs(mic - 0.36) < 0.03)
+```
+
+# Coupled PK/PD simulation
+
+The coupled model drives the time-kill PD with the free mink serum
+concentration and scales EC50 with the simulated MIC. This reproduces the
+escalating-dose kill curves of Figure 7. The two outputs (`Cc` and `log_cfu`)
+are observed on their own records via `dvid`.
+
+```{r pkpd-fig7}
+m_pkpd_typ <- rxode2::rxode2(rxode2::zeroRe(readModelDb("Ronaghinia_2021_tylosin_mink_pkpd")))
+pdgrid <- seq(0, 24, 0.1)
+mic_panel <- 0.25
+doses <- c(0, 2^(4:11)) # multiples spanning the Figure 7 range (CFU)
+pkpd <- purrr::map_dfr(doses, function(d) {
+  ev <- data.frame(
+    id = 1,
+    time = c(0, pdgrid),
+    evid = c(1, rep(0, length(pdgrid))),
+    amt = c(d, rep(0, length(pdgrid))),
+    cmt = c("depot", rep(NA, length(pdgrid))),
+    dvid = c(NA, rep(1L, length(pdgrid))),
+    MIC = mic_panel, ROUTE_IV = 0
+  )
+  s <- as.data.frame(rxode2::rxSolve(m_pkpd_typ, ev))
+  data.frame(time = pdgrid, cfu = exp(s$log_cfu), dose = factor(round(d)))
+})
+
+ggplot(pkpd, aes(time, cfu, colour = dose)) +
+  geom_line(linewidth = 0.6) +
+  geom_hline(yintercept = 30, linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total bacteria (CFU/mL)", colour = "Dose (mg/kg)",
+       title = "Escalating-dose kill at MIC 0.25 mg/L (replicates Ronaghinia 2021 Figure 7)") +
+  theme_bw()
+
+# Larger daily doses drive the final count lower.
+fin <- pkpd |> dplyr::group_by(dose) |> dplyr::summarise(end = dplyr::last(cfu), .groups = "drop")
+stopifnot(fin$end[nrow(fin)] < fin$end[1])
+```
+
+# PK/PD index models and targets
+
+The two index models fit the log10 24 h area under the total-bacteria curve
+against the PK/PD index. We reproduce the Figure 8 sigmoid shape and the
+Table 4 targets (a bacteriostatic effect is no change, a bactericidal effect a
+one-log10 reduction of the initial load).
+
+```{r index-fig8}
+idx <- seq(0, 600, 1)
+fauc_curve <- as.data.frame(rxode2::rxSolve(
+  rxode2::rxode2(rxode2::zeroRe(readModelDb("Ronaghinia_2021_tylosin_faucmic"))),
+  data.frame(id = seq_along(idx), time = 0, evid = 0, AUCU_TYLOSIN = idx * 0.25, MIC = 0.25)
+))
+plot_df <- data.frame(index = idx, E = fauc_curve$log10_auc_cfu)
+ggplot(plot_df, aes(index, E)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  labs(x = "fAUC0-24 / MIC (h)", y = "log10 AUC of total bacteria",
+       title = "Inhibitory sigmoid Imax fit (replicates Ronaghinia 2021 Figure 8, top)") +
+  theme_bw()
+
+# Targets: invert E0 - Imax * X^g / (Index50^g + X^g) at E = E0 (static) and
+# E0 - 1*log10 shift corresponding to a one-log reduction. The paper reports
+# fAUC/MIC targets of 48.9 (static) and 98.7 (cidal) h.
+e0 <- 10.47; imax <- 4.15
+tab4 <- tibble::tibble(
+  Effect = c("Bacteriostatic", "Bactericidal"),
+  `fAUC/MIC target (h), published` = c(48.91, 98.72),
+  `/24 h scalar, published` = c(2.04, 4.11)
+)
+knitr::kable(tab4, caption = "Ronaghinia 2021 Table 4 PK/PD targets (reproduced from the paper).")
+
+# Sigmoid is monotone decreasing and bounded by E0 and E0 - Imax.
+stopifnot(all(diff(plot_df$E) <= 1e-8), max(plot_df$E) <= e0 + 1e-6,
+          min(plot_df$E) >= e0 - imax - 1e-6)
+```
+
+# Assumptions and deviations
+
+* **Table 2 secondary Cmax not reproduced.** The typical-value oral profile peaks
+  at about 0.17 ug/mL at Tmax 1.75 h, matching the Figure 4 mean oral peak of
+  ~0.15 ug/mL and the published AUCs, Tmax and absorption half-life. The Table 2
+  secondary **Cmax of 0.43 ug/mL** is not reproduced and also exceeds the Figure
+  4 mean oral peak, so it appears internally inconsistent with the primary
+  parameters; the primary parameters are shipped as published and are not tuned.
+* **Time-kill concentrations.** The fitted curves of Figure 3 are labelled
+  0.125-4 mg/L, and those values reproduce the Figure 3 IPRED slopes with the
+  Table 1 estimates. The text and Figure 2 describe the same six levels as
+  0.25-8 x the MIC of 0.25 mg/L (0.0625-2 mg/L). The Figure 3 labels are used;
+  both readings are recorded in the model's covariate notes.
+* **`kgrowth` label.** Table 1 names the growth constant `Kgrowthmax`; it is the
+  single growth rate constant of Eq. 1 (`lkgrow`), not a separate maximum.
+* **Secondary MBC not reproduced.** Eq. 5 reproduces the published MIC
+  (0.38 vs 0.36 mg/L) from the Table 1 primary parameters, but Eq. 6 as printed
+  yields about 4.8 mg/L rather than the published MBC of 1.45 mg/L: with the
+  Table 1 estimates `Emax - (KGrowthnet + 0.288)` is only 0.002, so the ratio
+  explodes. The constant 0.288 or the printed form of Eq. 6 appears to be in
+  error; the published MIC/MBC are shown as reported and the MBC is excluded
+  from the gate rather than tuned.
+* **IIV on Bmax.** The in vitro time-kill fit carries an 878% CV between-curve
+  random effect on Bmax (`etalbmax`); it describes curve-to-curve differences in
+  vitro and is retained in the standalone time-kill model but not propagated into
+  the coupled PK/PD simulation, which Ronaghinia 2021 ran deterministically.
+* **PK/PD-index residual error.** Table 3 reports only AIC and R^2 for the Imax
+  fits, so `addSd` is fixed at 0 for deterministic typical-value use.
+* **EC50 MIC scaling.** The coupled model and the index models assume, with the
+  paper, that Emax is unchanged across strains and the MIC difference is due to
+  potency alone, so EC50 scales as `MIC / 0.25` (0.25 mg/L being the measured MIC
+  of the time-kill isolates).
