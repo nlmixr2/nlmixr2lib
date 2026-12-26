@@ -1,0 +1,618 @@
+---
+title: "Dacomitinib + osimertinib tumour clonal evolution in EGFR-mutant NSCLC (Poels 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dacomitinib + osimertinib tumour clonal evolution in EGFR-mutant NSCLC (Poels 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod_name <- "Poels_2021_dacomitinib_osimertinib"
+ui <- rxode2::rxode(readModelDb(mod_name))
+# Typical-value model: between-patient variability removed (the model has no
+# residual error).
+tv <- suppressWarnings(rxode2::zeroRe(ui))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article (open access): <https://doi.org/10.1038/s41467-021-23912-4>
+* Supplement: Supplementary Information (Supplementary Figs S1-S12, Tables
+  S1-S4 and the phase I protocol), the peer-review file, the reporting
+  summary and the Source Data workbook.
+* Model code: the authors' repository
+  <https://github.com/Michorlab/NSCLC_OsimDacoOptimization> (commit
+  `f3efc77`, 11 March 2021), named in the article's Code availability
+  statement. The article prints none of the model's numeric parameters; every
+  value in the model comes from this repository, as listed in the source
+  trace below.
+
+An Author Correction (doi:10.1038/s41467-022-33355-0, September 2022) fixes
+the rendering of the equations in Fig. 1b and the missing prediction shading
+in Fig. 4; it changes no model value (checked 2026-12-26).
+
+The model joins three pieces, all evaluated in hours:
+
+1. **Dacomitinib PK**, the Pfizer population PK model (final estimates in the
+   repository file `Data from Scott/Dacomitinib/Population Modeling Estimates
+   for Dacomitinib.pages`), with the structure the authors coded in Ubiquity
+   (`Code/osimertinib_dacomitinib/system.txt`).
+2. **Osimertinib PK**, the parent arm of Brown 2017 (also packaged as
+   `Brown_2017_osimertinib`).
+3. **Tumour evolution**: the expected cell counts of a four-type
+   birth-death branching process (drug-sensitive exon 19 deletion, T790M,
+   NRAS Q61K, C797S). Each type's net growth rate is a dose-response
+   landscape in the two plasma concentrations (nM), fitted to the cell-line
+   growth rates of Supplementary Table S1; birth rate = net growth + a
+   constant death rate. Resistant cells arise from sensitive cells with a
+   fixed probability per division:
+
+$$\frac{dN_0}{dt} = \left[b_0(C)\,(1-\textstyle\sum_i \mu_i) - d_0\right] N_0,
+\qquad \frac{dN_i}{dt} = \left[b_i(C) - d_i\right] N_i + \mu_i\, b_0(C)\, N_0 .$$
+
+This is the ODE whose solution the authors evaluate by trapezoidal
+integration in `predictCount_ubiquity.R`.
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The PK layers come from patient populations: Brown 2017 for osimertinib (780
+subjects, 748 with advanced NSCLC) and the Pfizer dacomitinib population PK
+analysis. The tumour layer was fitted to in vitro growth of four PC9-derived
+NSCLC cell lines (Supplementary Table S1). The paper simulates patients with
+the covariates fixed at their medians; the authors' code sets 70 kg, albumin
+4 g/dL, AST 22 U/L, male, non-Asian, no CYP2D6 inhibitor, EGFR-mutant tumour
+and fasted dosing. Tumour size at diagnosis is sampled per patient (median
+BSLD 7.5 cm). The phase I trial in the paper (22 patients) tested the
+schedule for tolerability and was not used to fit the model.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Dacomitinib ka, CL, V2, Q, V3 | 0.067 1/h, 19.952 L/h, 899.371 L, 17.32 L/h, 908.308 L | Pfizer estimates table (repository); `system.txt` |
+| Dacomitinib covariate effects on CL (female, Asian, CYP2D6 inhibitor, EGFR mutant / wild type, AST, albumin, weight^0.75) and food on ka | -0.115, 0.085, -0.330, 0.093 / -0.046, 0.002, 0.543, 0.75; 0.227 | Pfizer estimates table and covariate equation (repository); `Code/fixedPKparameters.R` |
+| Dacomitinib IIV: omega^2 CL, V2, ka, Q, V3 | 0.103, 0.096, 1.466, 0.025 (fixed), 0.178 | Pfizer estimates table |
+| Dacomitinib CL-Q covariance | 0.0355211 (correlation 0.70) | `system.txt` `IIVCOR:ETACLd:ETAQd` |
+| Dacomitinib structure (absorption into V2, one-way V2 -> V3 at Q, elimination from V3, no F) | -- | `system.txt` `<ODE:...>` lines |
+| Osimertinib ka, CL, V at 70 kg | 0.24 1/h, 14.2 L/h, 986 L | `system.txt` `kao`; `fixedPKparameters.R` |
+| Osimertinib covariates (weight on CL 0.56 and V 0.65, albumin on V 1.33, healthy on CL 0.44) | -- | `fixedPKparameters.R` (Brown 2017 Table 2) |
+| Osimertinib IIV: omega^2 ka, CL, V | 0.7921, 0.2116, 0.2704 | `system.txt` (Brown 2017 Table 2) |
+| Molecular weights (mg to nmol) | 469.945 (dacomitinib), 500 (osimertinib) | `system.txt` `MWd`, `MWo` |
+| Landscape transform and form | logit of (g - gmin)/(gmax - g) linear in transformed log(1 + C) | Methods Eq. 3; Supplementary Figs S5-S8 panel c; `predictCount_ubiquity.R` |
+| Landscape coefficients, gmin, gmax, death rates | see `ini()` | `newFitsAndRates200229.RData`; `Code/predictGrowthRates_*.R` |
+| NRAS landscape without the osimertinib term | -- | `predictCount_ubiquity.R` `birth_res2` (`0*log(osi+1)`) |
+| Expected-count ODE | -- | Methods 'Trial simulations'; `predictCount_ubiquity.R` `pred_all` |
+| Mutation probabilities (medians, log-normal spread) | 1e-7, exp(-22.51), 1e-9 | `Code/Cannon/Code/run_group*.R`; Methods 'Initial populations' |
+| Initial tumour: sphere of diameter BSLD, 1e7 cells/cm^3, T790M fraction 4.95e-4 | -- | Methods Eqs 5-6; `run_group*.R` |
+| Steady-state reference concentrations | 4.40 / 2.94 / 1.47 nM dacomitinib, 10.38 / 5.19 / 20.75 nM osimertinib (unbound; fu 0.0192, 0.022) | Results 'Model validation'; Methods Eq. 9 |
+
+## Covariates and event tables
+
+```{r helpers}
+# Covariates at the authors' default values (Code/fixedPKparameters.R) and the
+# median tumour size (BSLD 7.5 cm = 75 mm).
+cov_default <- data.frame(
+  WT = 70, ALB = 40, DIS_HEALTHY = 0, SEXF = 0, RACE_ASIAN = 0,
+  CONMED_CYP2D6_INH = 0, TUM_EGFR_MUT = 1, AST = 22, FED = 0, TUM_SLD = 75
+)
+
+# Oral dosing of both drugs plus observation rows on the dacomitinib central
+# state; rxode2 returns every concentration and tumour output at those rows.
+make_events <- function(id, dac_mg, dac_ii, osi_mg, osi_ii, t_end, obs_times) {
+  dac <- data.frame(time = seq(0, t_end - dac_ii, by = dac_ii), amt = dac_mg,
+                    cmt = "depot", evid = 1L)
+  osi <- data.frame(time = seq(0, t_end - osi_ii, by = osi_ii), amt = osi_mg,
+                    cmt = "depot_osimertinib", evid = 1L)
+  obs <- data.frame(time = obs_times, amt = 0, cmt = "central", evid = 0L)
+  ev <- dplyr::bind_rows(dac, osi, obs)
+  ev <- ev[order(ev$time, -ev$evid), ]
+  cbind(id = id, ev, cov_default, row.names = NULL)
+}
+```
+
+# Figure 2b-c: PK of 30 mg QD dacomitinib and 40 mg QD osimertinib
+
+```{r fig2-pk}
+n_pk <- 200
+obs_pk <- seq(0, 24 * 14, by = 2)
+ev_pk <- dplyr::bind_rows(lapply(seq_len(n_pk), function(i) {
+  make_events(i, 30, 24, 40, 24, 24 * 14, obs_pk)
+}))
+rxode2::rxSetSeed(20210617)
+sim_pk <- as.data.frame(rxode2::rxSolve(ui, ev_pk, returnType = "data.frame"))
+
+pk_long <- sim_pk |>
+  dplyr::mutate(Cp = peripheral1 / vp * 1e6 / 469.945) |>
+  dplyr::select(id, time, `Dacomitinib central` = Cc, `Dacomitinib second compartment` = Cp,
+                `Osimertinib central` = Cc_osimertinib) |>
+  tidyr::pivot_longer(-c(id, time), names_to = "series", values_to = "conc") |>
+  dplyr::mutate(drug = sub(" .*", "", series)) |>
+  dplyr::group_by(drug, series, time) |>
+  dplyr::summarise(
+    median = median(conc), lo = quantile(conc, 0.025), hi = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+ggplot(pk_long, aes(time / 24, median, colour = series, fill = series)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y", ncol = 1) +
+  labs(x = "Time (days)", y = "Plasma concentration (nM)", colour = NULL, fill = NULL,
+       caption = "Replicates Figure 2b-c of Poels 2021 (median and 95% interval, 200 patients).")
+
+day14 <- pk_long |>
+  dplyr::filter(time >= 24 * 13, time <= 24 * 14) |>
+  dplyr::group_by(series) |>
+  dplyr::summarise(median_min = min(median), median_max = max(median))
+knitr::kable(day14, digits = 0, caption = "Range of the median concentration (nM) over day 14.")
+dac14 <- day14$median_min[day14$series == "Dacomitinib central"]
+# Figure 2b, digitised by the maintainers: median dacomitinib central
+# concentration about 140 nM at the day-14 trough.
+stopifnot(abs(dac14 / 140 - 1) < 0.2)
+```
+
+Dacomitinib matches Fig. 2b: the median central concentration accumulates to
+a day-14 trough of about 140 nM (digitised), with the second compartment
+lagging below it. Osimertinib does not match Fig. 2c. The figure's median
+rises to about 380 nM after the first 40 mg dose and swings between about 450
+and 90 nM at steady state, a half-life of roughly 7-10 h. The deposited code
+and Brown 2017 (V/F 986 L at 70 kg) give a half-life of about 48 h. They also
+cap the first-dose peak below 81 nM (80,000 nmol in at least 986 L). The
+average concentration is the same in both (about 235 nM, dose / (tau x CL)), so
+the steady-state comparison below agrees while the profile shape does not.
+See Assumptions and deviations.
+
+# Steady-state concentrations and PKNCA
+
+The paper derives its in vitro test concentrations from the average
+steady-state plasma concentration of each schedule multiplied by the unbound
+fraction (0.0192 dacomitinib, 0.022 osimertinib; Methods Eq. 9). Dividing the
+printed unbound values by those fractions gives the total average
+concentrations compared below. The typical patient is simulated for 20 days
+(the paper takes steady state as reached after 15 days) and PKNCA computes the
+average concentration over the last dosing day.
+
+```{r nca}
+regimens <- data.frame(
+  id = 1:3,
+  dac_mg = c(15, 30, 45),
+  osi_mg = c(40, 80, 80),
+  osi_ii = c(24, 24, 12)
+)
+regimens$dac_label <- paste0("Dacomitinib ", regimens$dac_mg, " mg QD")
+regimens$osi_label <- ifelse(regimens$osi_ii == 12,
+                             paste0("Osimertinib ", regimens$osi_mg, " mg BID"),
+                             paste0("Osimertinib ", regimens$osi_mg, " mg QD"))
+obs_nca <- c(seq(0, 24 * 19, by = 24), seq(24 * 19, 24 * 20, by = 0.25))
+obs_nca <- sort(unique(obs_nca))
+ev_nca <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  make_events(r$id, r$dac_mg, 24, r$osi_mg, r$osi_ii, 24 * 20, obs_nca)
+}))
+sim_nca <- as.data.frame(rxode2::rxSolve(tv, ev_nca, returnType = "data.frame"))
+
+conc_nca <- dplyr::bind_rows(
+  sim_nca |> dplyr::transmute(id, time, conc = Cc) |>
+    dplyr::left_join(regimens[, c("id", "dac_label")], by = "id") |>
+    dplyr::rename(treatment = dac_label),
+  sim_nca |> dplyr::transmute(id, time, conc = Cc_osimertinib) |>
+    dplyr::left_join(regimens[, c("id", "osi_label")], by = "id") |>
+    dplyr::rename(treatment = osi_label)
+) |>
+  dplyr::filter(!is.na(conc))
+dose_nca <- dplyr::bind_rows(
+  regimens |> dplyr::transmute(id, treatment = dac_label, time = 0, amt = dac_mg),
+  regimens |> dplyr::transmute(id, treatment = osi_label, time = 0, amt = osi_mg)
+)
+intervals <- data.frame(start = 24 * 19, end = 24 * 20, cav = TRUE, cmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, conc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals
+))
+
+reference <- data.frame(
+  treatment = c(regimens$dac_label, regimens$osi_label),
+  cav = c(1.47, 2.94, 4.40, 5.19, 10.38, 20.75) / rep(c(0.0192, 0.022), each = 3)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = "cav",
+  units = c(cav = "nmol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Typical-patient steady-state average concentration vs. the total",
+  "concentrations implied by the paper's in vitro equivalents (unbound value",
+  "/ unbound fraction)."
+))
+
+cav_sim <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::left_join(reference, by = "treatment")
+# A mis-transcribed clearance, volume, molecular weight or the dacomitinib
+# structure shifts these by tens of percent.
+stopifnot(all(abs(cav_sim$PPORRES / cav_sim$cav - 1) < 0.05))
+```
+
+For dacomitinib the average concentration of the absorption compartment is
+dose / (tau x Q), independent of CL, because the authors' structure routes all
+drug through Q into the eliminating compartment. The 4.40 nM equivalent for
+45 mg QD (229 nM total) matches that structure without a bioavailability
+term. The Results' toxicity paragraph gives a different value for the same
+dose (196 nM), which is what the same structure yields with the Pfizer
+bioavailability of 0.848 applied (45 mg x 0.848 / (24 h x 17.32 L/h) = 195
+nM); the paragraph's 933 nM for 160 mg QD osimertinib matches the 70 kg
+osimertinib clearance (943 nM), as does the 10.38 nM equivalent for 80 mg.
+
+# Supplementary Figs S5-S8: growth landscapes against Table S1
+
+The landscape is evaluated with the packaged model itself: the plasma
+concentrations are held constant by switching off dacomitinib transfer and
+osimertinib clearance and dosing directly into the central compartments, and
+the net growth rate of each clone is read one hour later.
+
+```{r landscape}
+table_s1 <- tibble::tribble(
+  ~dac, ~osi, ~PC9, ~T790M, ~C797S, ~NRAS,
+  0, 0, 0.0246, 0.0158, 0.0170, 0.0211,
+  0, 0.017, 0.0237, 0.0168, 0.0136, 0.0242,
+  0, 0.051, 0.0242, 0.0161, 0.0140, 0.0238,
+  0, 0.152, 0.0239, 0.0160, 0.0098, 0.0236,
+  0, 0.457, 0.0232, 0.0158, 0.0166, 0.0240,
+  0, 1.372, 0.0231, 0.0162, 0.0142, 0.0236,
+  0, 4.115, 0.0183, 0.0162, 0.0102, 0.0227,
+  0, 12.35, 0.0058, 0.0146, 0.0117, 0.0224,
+  0, 37.04, -0.0017, 0.0078, 0.0138, 0.0226,
+  0, 111.1, -0.0043, -0.0035, 0.0121, 0.0215,
+  0, 333.3, -0.0035, -0.0126, 0.0132, 0.0214,
+  0, 1000, -0.0040, -0.0131, 0.0093, 0.0194,
+  0.004, 0, 0.0250, 0.0164, 0.0150, 0.0190,
+  0.013, 0, 0.0243, 0.0151, 0.0173, 0.0194,
+  0.038, 0, 0.0242, 0.0152, 0.0149, 0.0197,
+  0.114, 0, 0.0237, 0.0148, 0.0151, 0.0190,
+  0.343, 0, 0.0249, 0.0143, 0.0187, 0.0189,
+  1.029, 0, 0.0050, 0.0146, 0.0179, 0.0191,
+  3.086, 0, -0.0028, 0.0138, 0.0153, 0.0195,
+  9.259, 0, -0.0041, 0.0138, 0.0091, 0.0194,
+  27.78, 0, -0.0048, 0.0143, -0.0062, 0.0196,
+  83.33, 0, -0.0049, 0.0136, -0.0084, 0.0192,
+  250, 0, -0.0056, 0.0136, -0.0100, 0.0198
+)
+
+# Constant-concentration solve: one subject per concentration pair.
+constant_conc_growth <- function(conc) {
+  vc_dac <- exp(rxode2::rxode(readModelDb(mod_name))$theta[["lvc"]])
+  vc_osi <- exp(rxode2::rxode(readModelDb(mod_name))$theta[["lvc_osimertinib"]])
+  ev <- dplyr::bind_rows(lapply(seq_len(nrow(conc)), function(i) {
+    d <- data.frame(
+      time = c(0, 0, 1), evid = c(1L, 1L, 0L),
+      cmt = c("central", "central_osimertinib", "central"),
+      amt = c(conc$dac[i] * vc_dac * 469.945 / 1e6, conc$osi[i] * vc_osi * 500 / 1e6, 0)
+    )
+    d <- d[d$evid == 0L | d$amt > 0, ]
+    cbind(id = i, d, cov_default, row.names = NULL)
+  }))
+  s <- as.data.frame(rxode2::rxSolve(
+    tv, ev,
+    params = c(lq = log(1e-12), lcl_osimertinib = log(1e-12)),
+    returnType = "data.frame"
+  ))
+  s |>
+    dplyr::filter(time == 1) |>
+    dplyr::transmute(id, Cc, Cc_osimertinib, PC9 = growth_sens, T790M = growth_t790m,
+                     NRAS = growth_nras, C797S = growth_c797s)
+}
+
+# The model's landscape must equal the authors' fitted functions exactly
+# (values computed from newFitsAndRates200229.RData with the birth functions
+# of predictCount_ubiquity.R, minus the death rates).
+pin <- data.frame(dac = c(0, 1.029, 0, 2.94, 27.78), osi = c(0, 0, 37.04, 20.75, 111.1))
+pin_expected <- cbind(
+  PC9 = c(0.024738052386, 0.010046566773, 0.002224947482, -0.003892030868, -0.005273257210),
+  T790M = c(0.016086680364, 0.015362132904, 0.012488020509, 0.010884946903, -0.004639610161),
+  NRAS = c(0.02183340780, 0.02191576044, 0.02183340780, 0.02199196416, 0.02221360331),
+  C797S = c(0.0148313501524, 0.0126701311203, 0.0146995507309, 0.0095850573578, -0.0006597765999)
+)
+pin_model <- constant_conc_growth(pin)
+stopifnot(
+  max(abs(pin_model$Cc - pin$dac)) < 1e-6,
+  max(abs(pin_model$Cc_osimertinib - pin$osi)) < 1e-6,
+  max(abs(as.matrix(pin_model[, colnames(pin_expected)]) - pin_expected)) < 1e-8
+)
+
+land <- constant_conc_growth(table_s1[, c("dac", "osi")])
+land_long <- dplyr::bind_rows(
+  table_s1 |> dplyr::mutate(id = dplyr::row_number(), source = "Table S1") |>
+    tidyr::pivot_longer(c(PC9, T790M, C797S, NRAS), names_to = "cell", values_to = "growth"),
+  land |> dplyr::mutate(dac = table_s1$dac, osi = table_s1$osi, source = "Model") |>
+    dplyr::select(-Cc, -Cc_osimertinib) |>
+    tidyr::pivot_longer(c(PC9, T790M, C797S, NRAS), names_to = "cell", values_to = "growth")
+) |>
+  dplyr::mutate(
+    drug = ifelse(dac == 0 & osi > 0, "Osimertinib", "Dacomitinib"),
+    conc = ifelse(drug == "Osimertinib", osi, dac)
+  )
+# The untreated row belongs to both single-drug series.
+land_long <- dplyr::bind_rows(
+  land_long,
+  land_long |> dplyr::filter(dac == 0, osi == 0) |> dplyr::mutate(drug = "Osimertinib")
+)
+ggplot(land_long, aes(log(conc + 1), growth, colour = source)) +
+  geom_point(data = function(d) dplyr::filter(d, source == "Table S1")) +
+  geom_line(data = function(d) dplyr::filter(d, source == "Model")) +
+  facet_grid(drug ~ cell) +
+  labs(x = "log(1 + concentration in nM)", y = "Net growth rate (1/h)", colour = NULL,
+       caption = "Replicates panel a of Supplementary Figs S5-S8 (single-drug slices).")
+
+# Structural check against the data the landscapes were fitted to.
+resid <- land_long |>
+  dplyr::select(id, drug, cell, source, growth) |>
+  dplyr::distinct() |>
+  tidyr::pivot_wider(names_from = source, values_from = growth) |>
+  dplyr::mutate(diff = Model - `Table S1`)
+resid |>
+  dplyr::group_by(cell) |>
+  dplyr::summarise(median_abs_diff = median(abs(diff)), max_abs_diff = max(abs(diff))) |>
+  knitr::kable(digits = 4, caption = "Model landscape minus Table S1 growth rate (1/h).")
+stopifnot(median(abs(resid$diff)) < 0.002)
+```
+
+The NRAS clone keeps growing at 0.019-0.024 per hour under every
+concentration. The C797S clone responds to dacomitinib only, the T790M clone
+mainly to osimertinib, and the sensitive clone to both.
+
+# Figure 2d: birth rates in one patient
+
+```{r fig2d}
+ev_2d <- make_events(1, 30, 24, 40, 24, 24 * 7, seq(0, 24 * 7, by = 0.5))
+sim_2d <- as.data.frame(rxode2::rxSolve(tv, ev_2d, returnType = "data.frame"))
+sim_2d |>
+  dplyr::select(time, `Exon 19 del` = birth_sens, T790M = birth_t790m,
+                NRAS = birth_nras, C797S = birth_c797s) |>
+  tidyr::pivot_longer(-time, names_to = "cell", values_to = "birth") |>
+  ggplot(aes(time, birth, colour = cell)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Birth rate (1/h)", colour = NULL,
+       caption = "Replicates Figure 2d of Poels 2021 (typical patient, 30 mg QD dacomitinib + 40 mg QD osimertinib).")
+```
+
+# Figure 3: dose-escalation schedules
+
+The conventional and proposed escalations (Fig. 3c) differ at levels 2-4. The
+paper compares them by the relative improvement RI = (N_conventional -
+N_proposed) / N_conventional of the total tumour cell count (Eq. 1). The table
+gives the typical patient at 8 weeks and 1 year; the levels are identified from
+the schedules the Results and the in vitro equivalents assign to them.
+
+```{r fig3-typical}
+schedules <- tibble::tribble(
+  ~schedule, ~dac_mg, ~osi_mg, ~osi_ii,
+  "15 mg QD daco + 40 mg BID osi", 15, 40, 12,
+  "30 mg QD daco + 40 mg QD osi", 30, 40, 24,
+  "30 mg QD daco + 40 mg BID osi", 30, 40, 12,
+  "30 mg QD daco + 80 mg QD osi", 30, 80, 24,
+  "30 mg QD daco + 80 mg BID osi", 30, 80, 12,
+  "45 mg QD daco + 80 mg QD osi", 45, 80, 24
+)
+obs_tumour <- c(0, 24 * 56, 24 * 365)
+ev_sched <- dplyr::bind_rows(lapply(seq_len(nrow(schedules)), function(i) {
+  s <- schedules[i, ]
+  make_events(i, s$dac_mg, 24, s$osi_mg, s$osi_ii, 24 * 365, obs_tumour)
+}))
+sim_sched <- as.data.frame(rxode2::rxSolve(tv, ev_sched, returnType = "data.frame")) |>
+  dplyr::mutate(schedule = schedules$schedule[id])
+
+levels_cmp <- tibble::tribble(
+  ~level, ~conventional, ~proposed,
+  "Level 2", "30 mg QD daco + 40 mg QD osi", "15 mg QD daco + 40 mg BID osi",
+  "Level 3", "30 mg QD daco + 80 mg QD osi", "30 mg QD daco + 40 mg BID osi",
+  "Level 4", "45 mg QD daco + 80 mg QD osi", "30 mg QD daco + 80 mg BID osi"
+)
+tot <- sim_sched |> dplyr::select(schedule, time, tumor_cells)
+ri_typical <- levels_cmp |>
+  dplyr::cross_join(tibble::tibble(time = c(24 * 56, 24 * 365))) |>
+  dplyr::left_join(dplyr::rename(tot, conventional = schedule, n_conv = tumor_cells),
+                   by = c("conventional", "time")) |>
+  dplyr::left_join(dplyr::rename(tot, proposed = schedule, n_prop = tumor_cells),
+                   by = c("proposed", "time")) |>
+  dplyr::mutate(RI = (n_conv - n_prop) / n_conv,
+                when = ifelse(time == 24 * 56, "8 weeks", "1 year"))
+ri_typical |>
+  dplyr::select(level, conventional, proposed, when, RI) |>
+  tidyr::pivot_wider(names_from = when, values_from = RI) |>
+  knitr::kable(digits = 3, caption = "Typical-patient relative improvement of the proposed over the conventional schedule.")
+
+sim_sched |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(schedule, time, `Exon 19 del` = cells_sens, T790M = cells_t790m,
+                NRAS = cells_nras, C797S = cells_c797s) |>
+  dplyr::mutate(when = ifelse(time == 24 * 56, "8 weeks", "1 year")) |>
+  dplyr::select(-time) |>
+  dplyr::mutate(dplyr::across(c(`Exon 19 del`, T790M, NRAS, C797S),
+                              function(x) formatC(x, format = "e", digits = 2))) |>
+  knitr::kable(caption = "Typical-patient expected cell counts by clone.")
+
+ri_1y <- ri_typical |> dplyr::filter(when == "1 year")
+# Levels 2 and 4 lower the dacomitinib dose, which slows the NRAS clone that
+# dominates the count by one year.
+stopifnot(all(ri_1y$RI[ri_1y$level %in% c("Level 2", "Level 4")] > 0.2))
+```
+
+By one year the NRAS clone dominates every schedule: it arises by mutation
+from sensitive cells, is not inhibited by either drug, and the model has no
+carrying capacity, so its expected count grows exponentially at the in vitro
+rate. The proposed schedule then wins wherever it lowers the dacomitinib dose,
+because the NRAS landscape rises slightly with dacomitinib concentration. At
+level 3, where both schedules give 30 mg dacomitinib, the typical patient gains
+nothing at one year. With a 48 h osimertinib half-life, 40 mg BID and 80 mg QD
+give nearly the same exposure profile. The paper's BID advantage rests on the
+fast osimertinib elimination of its Fig. 2c, which the deposited PK does not
+have. The authors' deposited one-year results show the same ordering at levels
+2 and 4 and the same dominance of the NRAS clone: median RI 0.93 (level 2),
+0.33 (level 3) and 0.91 (level 4) over 100 simulated patients
+(`Results_121119/`). Those runs used an earlier landscape-fit file and
+concentration files, neither of which is in the repository, and their counts
+differ in magnitude from this model.
+
+## Simulated patients
+
+Each simulated patient draws PK and mutation-rate random effects from the
+model, plus the initial tumour of the authors' trial scripts: a BSLD from
+N(7.5, 6.23^2) cm (values below 1 cm redrawn uniformly between 4.5 and 7.5
+cm), pre-existing T790M in 80% of patients at a fraction drawn from
+N(0.0495%, 0.011%^2), and pre-existing NRAS in 5% of patients at a fraction
+from N(0.00495%, 0.011%^2), negative draws set to 0. The waterfall compares
+level 4 after one year.
+
+```{r fig3f, fig.height = 4}
+n_pat <- 100
+rxode2::rxSetSeed(548331)
+set.seed(548331)
+bsld <- rnorm(n_pat, 7.5, (11.7 - 7.5) / qnorm(0.75))
+bsld[bsld < 1] <- runif(sum(bsld < 1), 4.5, 7.5)
+f_t <- pmax(rnorm(n_pat, 0.0495, 0.011) / 100, 0) * (runif(n_pat) < 0.8)
+f_n <- pmax(rnorm(n_pat, 0.00495, 0.011) / 100, 0) * (runif(n_pat) < 0.05)
+patients <- data.frame(pid = seq_len(n_pat), TUM_SLD = bsld * 10, f_t790m0 = f_t, f_nras0 = f_n)
+
+arms <- levels_cmp |> dplyr::filter(level == "Level 4")
+arm_sched <- schedules |> dplyr::filter(schedule %in% c(arms$conventional, arms$proposed))
+ev_pat <- dplyr::bind_rows(lapply(seq_len(nrow(arm_sched)), function(a) {
+  s <- arm_sched[a, ]
+  dplyr::bind_rows(lapply(seq_len(n_pat), function(i) {
+    ev <- make_events((a - 1) * n_pat + i, s$dac_mg, 24, s$osi_mg, s$osi_ii, 24 * 365, c(0, 24 * 365))
+    ev$TUM_SLD <- patients$TUM_SLD[i]
+    ev$f_t790m0 <- patients$f_t790m0[i]
+    ev$f_nras0 <- patients$f_nras0[i]
+    ev
+  }))
+}))
+# The same patient (PK and mutation-rate draws) receives both schedules.
+draws <- rxode2::rxSolve(ui, ev_pat[ev_pat$id <= n_pat, ])
+eta_names <- c("etalcl", "etalq", "etalvc", "etalka", "etalvp", "etalka_osimertinib",
+               "etalcl_osimertinib", "etalvc_osimertinib", "etalmu_t790m",
+               "etalmu_nras", "etalmu_c797s")
+eta_pat <- as.data.frame(draws$params)[, c("id", eta_names)]
+eta_pat$id <- as.integer(as.character(eta_pat$id))
+stopifnot(nrow(eta_pat) == n_pat, all(apply(eta_pat[, eta_names], 2, sd) > 0))
+ev_pat$pid <- ((ev_pat$id - 1) %% n_pat) + 1
+ev_pat <- dplyr::left_join(ev_pat, dplyr::rename(eta_pat, pid = id), by = "pid")
+ev_pat$pid <- NULL
+sim_pat <- as.data.frame(rxode2::rxSolve(tv, ev_pat, returnType = "data.frame")) |>
+  dplyr::filter(time == 24 * 365) |>
+  dplyr::mutate(pid = ((id - 1) %% n_pat) + 1,
+                schedule = arm_sched$schedule[(id - 1) %/% n_pat + 1])
+ri_pat <- sim_pat |>
+  dplyr::select(pid, schedule, tumor_cells) |>
+  tidyr::pivot_wider(names_from = schedule, values_from = tumor_cells) |>
+  dplyr::mutate(RI = (.data[[arms$conventional]] - .data[[arms$proposed]]) / .data[[arms$conventional]]) |>
+  dplyr::arrange(RI) |>
+  dplyr::mutate(rank = dplyr::row_number())
+ggplot(ri_pat, aes(rank, 100 * RI)) +
+  geom_col() +
+  labs(x = "Simulated patient", y = "Relative improvement after 1 year (%)",
+       caption = "Replicates the level 4 panel of Figure 3f of Poels 2021 (100 patients).")
+summary(ri_pat$RI)
+# Robust centre and tail: the proposed schedule wins for most patients.
+stopifnot(median(ri_pat$RI) > 0.2, quantile(ri_pat$RI, 0.1) > 0)
+```
+
+# Assumptions and deviations
+
+* **All numeric values come from the authors' code repository.** The article
+  prints the model's form (Methods Eqs 1-9, Supplementary Figs S5-S8 panel c)
+  but none of its parameters; the repository linked in the article's Code
+  availability statement holds the PK system file, the covariate function,
+  the Pfizer dacomitinib estimates, the fitted landscapes and the simulation
+  scripts. Values that a source table also prints (the Pfizer table, Brown
+  2017 Table 2) were taken from the table.
+* **Dacomitinib structure follows the authors' code, not a standard
+  two-compartment model.** The Ubiquity system file absorbs dacomitinib into
+  V2, moves it one way into V3 at Q and eliminates it from V3 at CL, without a
+  return flux or the Pfizer bioavailability of 0.848. The Pfizer model it
+  cites is a standard two-compartment model (CL from the central compartment,
+  reciprocal Q) with F = 0.848. The paper's in vitro equivalents (4.40, 2.94,
+  1.47 nM) match the coded structure, so it was kept; the Results' 196 nM for
+  45 mg QD matches the same structure with F applied.
+* **Osimertinib kinetics follow Brown 2017 and the deposited code, not Fig.
+  2c.** Fig. 2c (and the repository's `Figures/osimertinibPopPK.pdf`, drawn
+  from concentration files that are not deposited) implies an osimertinib
+  half-life of roughly 7-10 h and a first-dose peak near 380 nM after 40 mg.
+  Neither is possible with the V/F of 986 L that the Methods cite (Brown 2017)
+  and that the code uses. The model keeps the published code. As a result, the
+  paper's advantage of 40 mg BID over 80 mg QD osimertinib (level 3) is not
+  reproduced; the steady-state average concentrations, which depend only on
+  CL, are.
+* **Weight and albumin reference values are the authors' (70 kg, 4 g/dL) for
+  both drugs.** Brown 2017 centres the osimertinib effects on 62 kg and 39
+  g/L. The repository's `system.txt` holds the values of
+  `fixedPKparams(weight = 50)`, a 50 kg patient; the paper's main analysis
+  uses 70 kg (the median it states and the value its 933 nM and 10.38 nM
+  osimertinib figures imply), which is the default here.
+* **Dacomitinib V2 variance**: 0.096 from the Pfizer table; `system.txt`
+  carries 0.092. The CL-Q covariance (0.0355211, correlation 0.70) exists
+  only in `system.txt` and was kept.
+* **Between-drug random-effect correlations are not encoded.** The authors had
+  no estimates and simulated several assumed correlations (Methods Eq. 4:
+  rho_CL in {0, 0.15, 0.3}, rho_V in {0, 0.2, 0.5, 0.8}); the deposited
+  `system.txt` uses 0.1 and 0.85. The model treats the two drugs' random
+  effects as independent, a case the paper reports as still favouring the
+  proposed schedules.
+* **Only the osimertinib parent is modelled.** The authors' system file keeps
+  a second osimertinib compartment (the Brown 2017 AZ5104 arm, with all parent
+  clearance routed into it) that feeds nothing; the paper uses only the
+  osimertinib central concentration, so the compartment, its parameters and
+  the Brown race effects on AZ5104 clearance are omitted.
+* **The NRAS landscape has no osimertinib term.** The fit includes one
+  (coefficient -0.311), but the simulation code multiplies it by 0
+  (`predictCount_ubiquity.R`); the code was followed.
+* **Landscape fit file.** The coefficients come from
+  `newFitsAndRates200229.RData`, the only fit file in the repository and the
+  one whose object names the deposited simulation functions use. The trial
+  scripts load an earlier `fitsAndRates.RData` that is not deposited, so the
+  repository's one-year results differ in magnitude from this model.
+  Supplementary Fig. S4a shows death rates of about 0.007 per hour for all
+  clones except NRAS; the deposited fit file gives 0.0147 per hour for T790M
+  (its minimum observed growth rate, as the authors' rule prescribes).
+* **Mutation probabilities and initial composition follow the trial
+  scripts.** C797S is centred at 1e-9 per division (the Methods say one order
+  of magnitude below T790M, i.e. 1e-8), NRAS at exp(-22.51) = 10^-9.78 (the
+  Methods say 10^-9.5), and the tumour has 1e7 cells per cm^3 (the Methods say
+  1e8). Because the expected-count model is linear in the initial cell
+  numbers, the cell density scales every count and leaves the relative
+  improvement unchanged. The per-patient spread of the mutation probabilities
+  is encoded as log-normal random effects; the pre-existing clone fractions
+  and BSLD, which the scripts draw from mixtures and truncated normals, are
+  parameters and a covariate that a simulation sets per patient (as above).
+* **Expected value, not the stochastic process.** The model gives the expected
+  cell numbers, which is what the authors computed for the clinical
+  simulations (`pred_all`); the authors evaluate the same integrals by the
+  trapezoidal rule on the PK output grid, while rxode2 solves the ODEs
+  directly. The authors' code sets negative counts to zero; with the parameter
+  values here the counts stay positive.
+* **Not replicated: Fig. 4 (in vitro validation).** Those predictions come
+  from separate stochastic simulations (ESTIpop) of the cell pools with their
+  own mutation set-up. The deposited predictions imply a T790M growth rate of
+  about 0.0075 per hour at 1.47 nM dacomitinib + 10.38 nM osimertinib, while
+  the deposited landscape and Table S1 give about 0.013 per hour, so they do
+  not follow from the model's landscapes alone.
+* **No residual error.** The paper simulates noise-free concentrations and
+  expected cell numbers.

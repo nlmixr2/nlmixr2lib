@@ -2480,6 +2480,8 @@ navbar:
         href: articles/Diao_2016_daclizumab_cd56bright.html
       - text: "Daclizumab treg (Diao 2016)"
         href: articles/Diao_2016_daclizumab_treg.html
+      - text: "Dacomitinib osimertinib (Poels 2021)"
+        href: articles/Poels_2021_dacomitinib_osimertinib.html
       - text: "Dactinomycin (Mondick 2006)"
         href: articles/Mondick_2006_dactinomycin.html
       - text: "Daidzin rat (Liu 2024)"
@@ -13948,6 +13950,7 @@ articles:
   - articles/Plan_2012_pain
   - articles/Plock_2014_ferumoxytol
   - articles/Plock_2017_TAK648_mouse
+  - articles/Poels_2021_dacomitinib_osimertinib
   - articles/Poels_2025_elranatamab
   - articles/Pohl_2022_linzagolix
   - articles/Pokorna_2024_meropenem
