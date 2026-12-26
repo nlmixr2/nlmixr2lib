@@ -4152,6 +4152,8 @@ navbar:
         href: articles/Chou_2022_igpbpk.html
       - text: "Flunixin swine pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Fluorouracil (Anaya 2021)"
+        href: articles/Anaya_2021_fluorouracil.html
       - text: "Fluorouracil (Arshad 2020)"
         href: articles/Arshad_2020_fluorouracil.html
       - text: "Fluorouracil (Daryani 2016)"
@@ -11629,6 +11631,7 @@ articles:
   - articles/Amice_2021_nicotine_pbpk
   - articles/An_2012_mitoxantrone_pbpk
   - articles/An_2025_rosuvastatin_ezetimibe
+  - articles/Anaya_2021_fluorouracil
   - articles/Anbari_2023_atezolizumab_cibisatamab_qsp
   - articles/Ande_2018_paclitaxel_everolimus_dasatinib
   - articles/Anderson_1998_paracetamol
