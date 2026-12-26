@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ghosh 2021 SARS-CoV-2 within-host viral dynamics and immune response QSP models ([doi:10.1007/s42979-021-00919-8](https://doi.org/10.1007/s42979-021-00919-8)) -- hospitalized adults with COVID-19 (Patient A and Patient B).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
