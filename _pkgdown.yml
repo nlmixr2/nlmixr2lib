@@ -5386,6 +5386,8 @@ navbar:
         href: articles/Park_2001_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
+      - text: "Koumine rat (Ye 2021)"
+        href: articles/Ye_2021_koumine.html
       - text: "KukoamineB (Wang 2021)"
         href: articles/Wang_2021_kukoamineB.html
       - text: "Kynurenicacid pbpk (Granda 2024)"
@@ -15008,6 +15010,7 @@ articles:
   - articles/Yau_2023_diazepam_pbpk
   - articles/Yau_2023_middle_out_pbpk_translation
   - articles/Ye_2017_ethaselen
+  - articles/Ye_2021_koumine
   - articles/Ye_2025_mycophenolic_acid
   - articles/Yellepeddi_2025_sotalol
   - articles/Yeung_2025_indomethacin

@@ -4481,6 +4481,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Khera_2024_dyp688_mouse_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`). Carried in mg/kg because the model's `amt` is in nmol of antibody, so the categorical level cannot be recovered from the dose records. The 3 mg/kg Q2W and Q4W groups share one level; the categorical effect is a per-dose-level fit and is not an exposure-response, so the authors used the reference (smallest) kkill for every simulation outside the fitted groups.
 
+### DOSE_KOUMINE_MGKG (**canonical for the koumine oral dose per administration of the treatment group, in mg/kg**)
+- **Description:** The koumine (KM; the major alkaloid of Gelsemium elegans) oral-gavage dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0.28 mg/kg -- enters a 3-level categorical effect (0.28, 1.4, 7.0 mg/kg). In Ye 2021 the fold-change is applied as `V1 = V1_pop * exp(1.31*[DOSE==1.4] + 1.42*[DOSE==7.0])` on the apparent central volume and `Keff = Keff_pop * exp(-0.76*[DOSE==1.4] - 2.1*[DOSE==7.0])` on the linear PD effect slope. The 0.28 mg/kg reference takes the population value.
+- **Source aliases:**
+  - `dosage` -- Ye 2021 categorical covariate (levels 0.28, 1.4, 7.0 mg/kg). Same orientation and units, no value transformation.
+- **Example models:** `Ye_2021_koumine_rat.R` (indicators `dose1p4` / `dose7` formed in `model()` from the mg/kg level; multiplicative `exp(theta)` effects on V1 and on the effect slope Keff).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`, `DOSE_CARBOPLATIN_MGKG`). Carried as its own column because the categorical level cannot be recovered robustly from the mg/kg dose records inside `model()` (float equality) and because the dose effect is an empirical nonlinearity adjustment, not an exposure-response.
+
 ### DOSE_FAT_G (**canonical for grams of fat in an ingested test meal or drink**)
 - **Description:** Amount of fat in the test meal or test drink given at the dose record, in grams. Per-occasion covariate: a subject in a crossover meal-challenge study receives a different meal on each occasion.
 - **Units:** g
@@ -8127,7 +8138,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Source aliases:**
   - `FPG` (mg/dL) -- Saito 2019; used in `Saito_2019_ipragliflozin_uge.R` as the power term `(FPG / 100)^1.37` on the urinary-glucose-excretion Emax and in the threshold `FPG x CRCL <= 18000` (mg/dL x mL/min) above which Emax is constant.
   - `BSCORE_GLU0` -- used in `Morales_2023_type1Diabetes.R` (Monolix dataset column; 0-min OGTT glucose at the derived baseline, mg/dL).
-- **Example models:** `Retlich_2015_linagliptin.R` (mmol/L, reference 8.90; linear-deviation effect on baseline DPP-4 activity BSL with coefficient 1.46 % per mmol/L deviation), `Morales_2023_type1Diabetes.R` (mg/dL, reference 88.0112; power exponent 0.88 for `(FPG / 88.0112)` on the baseline DP0 of the 2-h OGTT glucose time course), `Eser_2021_infliximab.R` (serum glucose in mmol/L, fasting status not stated; power `(FPG / 5)^0.0709` on infliximab clearance, reference the rounded study median).
+- **Example models:** `Retlich_2015_linagliptin.R` (mmol/L, reference 8.90; linear-deviation effect on baseline DPP-4 activity BSL with coefficient 1.46 % per mmol/L deviation), `Morales_2023_type1Diabetes.R` (mg/dL, reference 88.0112; power exponent 0.88 for `(FPG / 88.0112)` on the baseline DP0 of the 2-h OGTT glucose time course), `Eser_2021_infliximab.R` (serum glucose in mmol/L, fasting status not stated; power `(FPG / 5)^0.0709` on infliximab clearance, reference the rounded study median), `Ye_2021_koumine_rat.R` (rat STZ-diabetes model; fasting blood glucose in mmol/L, median-normalised power on apparent CL1 `(FPG/16.6)^-0.20` and on the MWT baseline E0 `(FPG/16.6)^-0.33`; centering median not reported, set to the 16.6 mmol/L instrument ceiling / diabetes threshold).
 - **Notes:** Glycemic-control covariate (baseline FPG); routinely reported alongside HbA1c in T2DM populations. Distinct from `GLU` which is a time-varying within-subject glucose regressor for mechanistic glucose-kinetics models (Bizzotto 2016).
 
 ### DPP4_BL_RFU (**canonical for baseline plasma dipeptidyl peptidase-4 activity in relative fluorescence units**)
