@@ -4266,6 +4266,8 @@ navbar:
         href: articles/Gibiansky_2005_fospropofol.html
       - text: "Fremanezumab (FiedlerKelly 2019)"
         href: articles/FiedlerKelly_2019_fremanezumab.html
+      - text: "Fremanezumab (Jones 2021)"
+        href: articles/Jones_2021_fremanezumab.html
       - text: "Fremanezumab cm (FiedlerKelly 2020)"
         href: articles/FiedlerKelly_2020_fremanezumab_cm.html
       - text: "Fremanezumab em (FiedlerKelly 2020)"
@@ -12932,6 +12934,7 @@ articles:
   - articles/Jones_2019_mab_pbpk
   - articles/Jones_2019_olaratumab_exposure_response
   - articles/Jones_2021_buprenorphine
+  - articles/Jones_2021_fremanezumab
   - articles/Jonsson_2005_disufenton
   - articles/Jonsson_2011_ethambutol
   - articles/Jonsson_2011_ethambutol_ddmore
