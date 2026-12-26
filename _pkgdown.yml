@@ -764,6 +764,12 @@ navbar:
         href: articles/Molto_2016_atazanavir_ritonavir.html
       - text: "Atazanavir ritonavir (Schipani 2013)"
         href: articles/Schipani_2013_atazanavir_ritonavir.html
+      - text: "Atazanavir vf (Ngara 2021)"
+        href: articles/Ngara_2021_atazanavir_hair_vf.html
+      - text: "Atazanavir vf adherence (Ngara 2021)"
+        href: articles/Ngara_2021_atazanavir_hair_vf.html
+      - text: "Atazanavir vf bmi (Ngara 2021)"
+        href: articles/Ngara_2021_atazanavir_hair_vf.html
       - text: "Atenolol iso rat (vanSteeg 2007)"
         href: articles/vanSteeg_2007_atenolol_isoprenaline_rat.html
       - text: "Atenolol microdialysis rat pbpk (Hirasawa 2022)"
@@ -13743,6 +13749,7 @@ articles:
   - articles/Ng_2018_exendin939
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair
+  - articles/Ngara_2021_atazanavir_hair_vf
   - articles/Ngo_2020_HL2351
   - articles/Ngo_2020_rivaroxaban
   - articles/Ngo_2023_rivaroxaban

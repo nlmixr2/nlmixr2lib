@@ -719,7 +719,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Reference category:** 0 (normal BMI-for-age, when `BMI_FOR_AGE_OVERWEIGHT` is also 0).
 - **Source aliases:**
   - `Body Mass Index-for-age (Thin)` -- Ngara 2020 Table 3 (the category level of the dataset's BMI-for-age column).
-- **Example models:** `Ngara_2020_atazanavir.R` (PsN-linear effect +0.54 on the hair-deposition fraction `fhair`).
+- **Example models:** `Ngara_2020_atazanavir.R` (PsN-linear effect +0.54 on the hair-deposition fraction `fhair`); `Ngara_2021_atazanavir_vf_bmi.R` (additive shift +1.7 ng/mg on the hair-concentration EC50 of a virologic-failure logistic model; that paper defines underweight as BMI-for-age < 5th percentile).
 - **Notes:** A categorised form of `BMIZ`. Use `BMIZ` when the paper models the continuous z-score; use these indicators when it models the WHO category. The WHO cut-offs are -2 SD (thinness) and +1 SD (overweight) for ages 5-19 years; record in the model's `covariateData` notes if the paper defines the categories differently. The name is spelled out, following the standing preference for new canonicals. Ratified by the maintainers with the Ngara 2020 extraction.
 
 ### BMI_FOR_AGE_OVERWEIGHT (**canonical for WHO BMI-for-age overweight category indicator**)
@@ -730,7 +730,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Reference category:** 0 (normal BMI-for-age, when `BMI_FOR_AGE_THIN` is also 0).
 - **Source aliases:**
   - `Body Mass Index-for-age (Over-weight)` -- Ngara 2020 Table 3.
-- **Example models:** `Ngara_2020_atazanavir.R` (PsN-linear effect -0.21 on `fhair`).
+- **Example models:** `Ngara_2020_atazanavir.R` (PsN-linear effect -0.21 on `fhair`); `Ngara_2021_atazanavir_vf_bmi.R` (additive shift -0.3 ng/mg on the hair-concentration EC50; overweight defined as BMI-for-age >= 95th percentile).
 - **Notes:** See `BMI_FOR_AGE_THIN`. Ngara 2020 has no separate obese level; a paper that separates overweight from obesity should register a `BMI_FOR_AGE_OBESE` sibling and record that `BMI_FOR_AGE_OVERWEIGHT` then excludes obesity.
 
 ### MAL_NOURISH (**canonical for malnutrition status indicator**)
@@ -8768,6 +8768,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `FRT TFVdp (fmol/g)` -- Wahl 2017 Table 2 column header, Tables S2 / S4 and Figures 2-4.
 - **Example models:** `Wahl_2017_tenofovir_frt_tfvdp.R` (FRT-TFVdp arm of the Wahl 2017 comparison; EC50 = 6.052e5 fmol/g, H fixed to 1; FRT TFVdp was non-monotone in dose, so predicted efficacy does not rise from 140 to 300 mg/kg).
 - **Notes:** Member of the `CONC_<DRUG>_<UNITS>` family. Distinct from the registered `CONC_TFVDP_FMOLMC` (Jayachandran 2021) by **both** matrix (whole FRT tissue versus mucosal mononuclear cells) and unit basis (`FMOLG`, femtomoles per gram of tissue, versus `FMOLMC`, femtomoles per million cells); the two bases cannot be interconverted without a per-gram cell count, which is why this matrix-and-unit-qualified sibling name is registered rather than reusing that canonical, as its Notes direct. Like `CONC_TFV_FRT_NGG`, the model was fitted on BLT-equivalent concentrations obtained by scaling the parallel BALB/c FRT TFVdp by the BLT:BALB/c median ratio 0.62.
+
+### CONC_ATAZANAVIR_HAIR_NGMG (**canonical for steady-state atazanavir concentration in hair driving an HIV virologic-outcome landmark model**)
+- **Description:** Steady-state atazanavir concentration in a proximal scalp-hair segment (about 1 cm, so roughly the preceding month of exposure), per milligram of hair, supplied externally as an exogenous covariate that drives a landmark (static, no time dimension) exposure-response model of virologic outcome. Atazanavir has no PK compartment in the consuming model: the concentration is provided as data.
+- **Units:** ng/mg
+- **Type:** continuous
+- **Reference category:** n/a -- enters the centred logistic `prob_<endpoint> = expit(logit_slope * (CONC_ATAZANAVIR_HAIR_NGMG - tc50))`.
+- **Scope:** specific
+- **Source aliases:**
+  - `X1` / `simulated atazanavir concentration in hair` -- Ngara 2021 Eqs. 1-2 and the x-axis of Figures 1-6 ('Atazanavir concentration (ng/mg)').
+- **Example models:** `Ngara_2021_atazanavir_vf.R`, `Ngara_2021_atazanavir_vf_adherence.R`, `Ngara_2021_atazanavir_vf_bmi.R` (logistic models of virologic failure, HIV-1 RNA >= 1000 copies/mL, in Zimbabwean adolescents; base EC50 4.5 ng/mg).
+- **Notes:** Member of the `CONC_<DRUG>_<UNITS>` family with the matrix carried in the name, following `CONC_TFV_PLASMA_NGML` / `CONC_TFV_FRT_NGG`, because a hair concentration (mass per mass of keratin) cannot be compared with or converted to a plasma concentration. **Record per model whether the value is measured or model-simulated**: the founding models were fitted on hair levels SIMULATED from the Ngara 2020 hair population PK model (`Ngara_2020_atazanavir.R`, output `Chair`), not on the assayed values (LC-MS/MS, range 0.05-20 ng/mg), and simulated and measured levels in that cohort differ. Distinct from `CONMED_ATAZANAVIR`, a binary co-medication flag. A model driven by another antiretroviral's hair level should register a parallel `CONC_<DRUG>_HAIR_NGMG` rather than reuse this name.
 
 ### CONMED_RTV_AUC (**canonical for ritonavir AUC over the 0-24 h dosing interval**)
 - **Description:** Per-subject (time-fixed within an evaluated regimen) ritonavir AUC over the 0-24 h once-daily dosing interval, used as a co-medication exposure covariate driving boosted-protease-inhibitor (atazanavir, lopinavir, darunavir, etc.) clearance in popPK models that account for ritonavir's CYP3A4-inhibition effect. In Dickinson 2009 the value is computed by non-compartmental methods on the observed ritonavir concentration-time profile (WinNonlin 5.2) and feeds the atazanavir CL/F power form `cl = exp(lcl) * (CONMED_RTV_AUC / 7.52)^e_aucrtv_cl`. Units: document per-model via `covariateData[[CONMED_RTV_AUC]]$units` if a different exposure unit is reported.
@@ -31048,7 +31059,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** n/a (continuous; record the centring value used by each model in its `covariateData` notes).
 - **Source aliases:**
   - `Adherence score` / `Adherence VAS` -- Ngara 2020 Tables 2, 3 and 5 ('Adherence by visual inspection of analogue scale', Table 1).
-- **Example models:** `Ngara_2020_atazanavir.R`, `Ngara_2020_ritonavir.R` (PsN-linear effect +0.02 per unit on the hair-deposition fraction `fhair`, centred on 84%).
+- **Example models:** `Ngara_2020_atazanavir.R`, `Ngara_2020_ritonavir.R` (PsN-linear effect +0.02 per unit on the hair-deposition fraction `fhair`, centred on 84%); `Ngara_2021_atazanavir_vf_adherence.R` (linear shift on the hair-concentration EC50 of a virologic-failure logistic model, centred on 100%; zero as recovered from the printed EC50s).
 - **Notes:** `VAS` is kept as the standard abbreviation of the instrument. Distinct from `SELFADMIN` (whether a single dose was observed) and from objective adherence measures such as pill counts or electronic monitoring, which deserve their own canonicals if a paper uses them. Ratified by the maintainers with the Ngara 2020 extraction.
 
 ### SELFADMIN (**canonical for self-administered (not directly observed) dosing-occasion indicator**)

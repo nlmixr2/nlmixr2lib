@@ -1,0 +1,388 @@
+---
+title: "Atazanavir in hair and virologic failure (Ngara 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atazanavir in hair and virologic failure (Ngara 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ngara_2021_atazanavir_vf"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ngara_2021_atazanavir_vf"))$description`
+* Article: <https://doi.org/10.1186/s40360-021-00497-8> (open access)
+
+Ngara 2021 is a secondary analysis of a randomised adherence-intervention trial
+in 50 Zimbabwean adolescents failing ritonavir-boosted atazanavir second-line
+therapy. Each participant's steady-state atazanavir concentration in hair was
+simulated from the authors' earlier hair population PK model (Ngara 2020,
+packaged as `Ngara_2020_atazanavir`), and virologic failure (HIV-1 RNA >= 1000
+copies/mL) was related to it by logistic regression:
+
+$$P(\text{failure} \mid X_1) = \frac{e^{\beta_0 + \beta_1 X_1}}{1 + e^{\beta_0 + \beta_1 X_1}}$$
+
+(Eq. 1), with covariates added one at a time and then together (Eq. 2). The
+paper prints no regression coefficients. It reports, for each model, the hair
+concentration at which the fitted failure probability is 0.5 (the "EC50"),
+read graphically off the plotted curves (Table 1, Figures 1-6). The packaged
+models use the equivalent centred form
+`P = expit(logit_slope * (X1 - tc50))`, in which `tc50` is the printed EC50 and
+`logit_slope` (= beta1) was digitised from the figures.
+
+Three of the paper's six regressions are fully determined by what it prints,
+and each is a model file:
+
+| Model file | Regression | What fixes it |
+|---|---|---|
+| `Ngara_2021_atazanavir_vf` | Base, exposure only (Figure 1) | EC50 printed; slope from Figure 1, checked against the printed EC80 and EC90 |
+| `Ngara_2021_atazanavir_vf_adherence` | + self-reported adherence (Figure 2) | EC50 printed at 100% and 50% adherence; slope from Figure 2 |
+| `Ngara_2021_atazanavir_vf_bmi` | + BMI-for-age (Figure 3) | EC50 printed for all three BMI-for-age levels; slope from Figure 3 |
+
+The caregiver, follow-up-visit and full models are not packaged; see
+[Regressions that are not packaged](#regressions-that-are-not-packaged).
+
+# Population
+
+Fifty HIV-infected adolescents (mean age 15.8 years, SD 1.8; 54% female) on
+atazanavir/ritonavir 300/100 mg once daily for at least 6 months, all with a
+viral load >= 1000 copies/mL at enrolment, were followed for 3 months in a trial
+of modified directly administered therapy versus standard of care at Harare
+Central Hospital (2015-2016). About 40% were suppressed at 3 months.
+BMI-for-age was normal in 54%, overweight in 15% and underweight in 30%;
+caregivers were grandparents (40%), aunts or uncles (30%), parents (20%) or
+siblings (10%); mean self-reported adherence was 84.2% (SD 18.1). The
+simulated hair atazanavir concentration averaged 1.2 ng/mg (95% CI of the mean
+0.8-1.6) at enrolment and 2.2 ng/mg (1.5-2.8) at follow-up (Methods, "Data
+source"; Results, "Description of study data").
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Logistic form (base) | `P = expit(b0 + b1 X1)` | Eq. 1 |
+| Logistic form (covariates) | `P = expit(b0 + b1 X1 + ... + b5 X5)` | Eq. 2 |
+| Base `tc50` | 4.5 ng/mg (95% CI 3.5-7.6) | Results, "Baseline EC50..."; Table 1 |
+| Base `logit_slope` | -0.69 per ng/mg | Digitised, Figure 1 |
+| Base EC80, EC90 (checks) | 6.5, 7.8 ng/mg | Results, "Baseline EC50, EC80 and EC90 values" |
+| Adherence `tc50` (100%) | 4.5 ng/mg (3.5-7.6) | Results, "Effect of self-reported adherence"; Table 1 |
+| Adherence EC50 at 50% | 4.5 ng/mg (Table 1, Figure 2); 4.4 ng/mg (text) | Table 1; Results |
+| `e_adherence_vas_tc50` | 0 ng/mg/% | (4.5 - 4.5) / 50, Table 1 |
+| Adherence `logit_slope` | -0.69 per ng/mg | Digitised, Figure 2 |
+| BMI `tc50` (normal) | 3.8 ng/mg (2.7-6.8) | Results, "Effect of BMI-for-age"; Table 1 |
+| `e_bmi_for_age_thin_tc50` | +1.7 ng/mg | Table 1 underweight EC50 5.5 minus 3.8 |
+| `e_bmi_for_age_overweight_tc50` | -0.3 ng/mg | Table 1 overweight EC50 3.5 minus 3.8 |
+| BMI `logit_slope` | -0.76 per ng/mg | Digitised, Figure 3 (normal BMI-for-age curve) |
+| Placeholder residual | 0.001, fixed | Not from the source (Bernoulli likelihood) |
+
+## How the slopes were read
+
+The figures are ggplot panels with major grid lines at every 1 ng/mg and every
+0.1 in probability, which calibrate both axes. The black curve pixels in each
+pixel column were extracted, the base model's dashed curve was masked out of
+the two-curve panels, and `logit(p)` was regressed on the concentration with the
+printed EC50 held. Fitted freely, without holding the EC50, the same pixels
+return EC50s within 0.06 ng/mg of every printed value (base 4.54 vs 4.5;
+50% adherence 4.51 vs 4.5; normal BMI-for-age 3.86 vs 3.8), which confirms the
+axis calibration. The residual RMS of the curve fits is below 0.005 in
+probability.
+
+# Exposure-response curves
+
+The models carry no random effects and no dosing, so each one is solved as a
+typical-value calculation on a grid of hair concentrations supplied as data.
+
+```{r helpers}
+# rxode2 notes that a multi-subject solve has no omega; that is expected here.
+solve_typical <- function(model, data) {
+  withCallingHandlers(
+    rxSolve(model, data, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+solve_prob <- function(name, x, ...) {
+  covs <- list(...)
+  d <- data.frame(id = seq_along(x), time = 0, evid = 0L, amt = 0,
+                  CONC_ATAZANAVIR_HAIR_NGMG = x)
+  for (nm in names(covs)) d[[nm]] <- covs[[nm]]
+  solve_typical(readModelDb(name), d)$prob_hivrna_ge1000
+}
+
+conc_grid <- seq(0.1, 10.5, by = 0.05)
+```
+
+## Base model (Figure 1)
+
+```{r base-curve}
+base <- data.frame(conc = conc_grid,
+                   prob = solve_prob("Ngara_2021_atazanavir_vf", conc_grid))
+
+# Points read off the Figure 1 dashed curve (mean of the pixel columns within
+# 0.12 ng/mg of each concentration).
+fig1 <- data.frame(
+  conc = c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+  prob_figure = c(0.941, 0.920, 0.852, 0.744, 0.593, 0.421, 0.269, 0.155,
+                  0.083, 0.043, 0.022)
+)
+fig1$prob_model <- solve_prob("Ngara_2021_atazanavir_vf", fig1$conc)
+fig1$diff <- fig1$prob_model - fig1$prob_figure
+knitr::kable(fig1, digits = 3, caption = "Packaged base model against points digitised from Figure 1.")
+stopifnot(max(abs(fig1$diff)) < 0.02)
+```
+
+```{r base-plot}
+ggplot(base, aes(conc, prob)) +
+  geom_line(linetype = 2) +
+  geom_point(data = fig1, aes(conc, prob_figure), shape = 1) +
+  geom_hline(yintercept = c(0.5, 0.2, 0.1), colour = "grey60", linetype = 3) +
+  labs(x = "Atazanavir concentration in hair (ng/mg)", y = "Probability of failure",
+       caption = "Replicates Figure 1 of Ngara 2021 (line: packaged model; circles: digitised).") +
+  theme_bw()
+```
+
+The paper reports three points on this curve. The packaged model reproduces
+the EC50 by construction and the EC80 and EC90 to within 0.12 ng/mg, which is
+the precision of reading a value off a plotted curve:
+
+```{r ecx}
+tc50 <- 4.5
+slope <- -0.69
+ecx <- data.frame(
+  quantity = c("EC50 (P = 0.5)", "EC80 (P = 0.2)", "EC90 (P = 0.1)"),
+  p_failure = c(0.5, 0.2, 0.1),
+  published = c(4.5, 6.5, 7.8)
+)
+ecx$model <- tc50 + qlogis(ecx$p_failure) / slope
+ecx$check <- solve_prob("Ngara_2021_atazanavir_vf", ecx$model)
+ecx |>
+  dplyr::rename("Quantity" = quantity, "P(failure)" = p_failure,
+                "Published (ng/mg)" = published, "Model (ng/mg)" = model,
+                "Model P at model value" = check) |>
+  knitr::kable(digits = 3)
+stopifnot(abs(ecx$model - ecx$published) < 0.15)
+```
+
+## Adherence-adjusted model (Figure 2)
+
+Table 1 and the arrow in Figure 2 put the EC50 at 4.5 ng/mg at both 100% and
+50% self-reported adherence, so the recovered adherence shift is zero and the
+model coincides with the base model, as the two curves coincide in Figure 2.
+
+```{r adherence}
+adh <- data.frame(
+  conc = c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+  prob_figure = c(0.940, 0.918, 0.850, 0.738, 0.584, 0.416, 0.263, 0.154,
+                  0.085, 0.043, 0.023)
+)
+adh$prob_model <- solve_prob("Ngara_2021_atazanavir_vf_adherence", adh$conc,
+                             ADHERENCE_VAS = 50)
+adh$diff <- adh$prob_model - adh$prob_figure
+knitr::kable(adh, digits = 3,
+             caption = "Adherence model at 50% adherence against points digitised from the dotted curve of Figure 2.")
+stopifnot(max(abs(adh$diff)) < 0.02)
+
+at_ec50 <- solve_prob("Ngara_2021_atazanavir_vf_adherence", c(4.5, 4.5),
+                      ADHERENCE_VAS = c(100, 50))
+stopifnot(all(abs(at_ec50 - 0.5) < 1e-6))
+```
+
+## BMI-for-age-adjusted model (Figure 3 and Table 1)
+
+```{r bmi}
+bmi_levels <- data.frame(
+  level = c("Normal", "Underweight", "Overweight"),
+  BMI_FOR_AGE_THIN = c(0, 1, 0),
+  BMI_FOR_AGE_OVERWEIGHT = c(0, 0, 1),
+  ec50_published = c(3.8, 5.5, 3.5)
+)
+bmi_levels$prob_at_published_ec50 <- solve_prob(
+  "Ngara_2021_atazanavir_vf_bmi", bmi_levels$ec50_published,
+  BMI_FOR_AGE_THIN = bmi_levels$BMI_FOR_AGE_THIN,
+  BMI_FOR_AGE_OVERWEIGHT = bmi_levels$BMI_FOR_AGE_OVERWEIGHT
+)
+bmi_levels |>
+  dplyr::select(level, ec50_published, prob_at_published_ec50) |>
+  dplyr::rename("BMI-for-age" = level, "Table 1 EC50 (ng/mg)" = ec50_published,
+                "Model P(failure) at that EC50" = prob_at_published_ec50) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(bmi_levels$prob_at_published_ec50 - 0.5) < 1e-6))
+
+fig3 <- data.frame(
+  conc = c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+  prob_figure = c(0.925, 0.895, 0.803, 0.653, 0.465, 0.289, 0.159, 0.083,
+                  0.040, 0.020, 0.009)
+)
+fig3$prob_model <- solve_prob("Ngara_2021_atazanavir_vf_bmi", fig3$conc,
+                              BMI_FOR_AGE_THIN = 0, BMI_FOR_AGE_OVERWEIGHT = 0)
+fig3$diff <- fig3$prob_model - fig3$prob_figure
+knitr::kable(fig3, digits = 3,
+             caption = "BMI model, normal BMI-for-age, against points digitised from the dotted curve of Figure 3.")
+stopifnot(max(abs(fig3$diff)) < 0.02)
+```
+
+```{r bmi-plot}
+bmi_curves <- bind_rows(lapply(seq_len(nrow(bmi_levels)), function(i) {
+  data.frame(
+    level = bmi_levels$level[i], conc = conc_grid,
+    prob = solve_prob("Ngara_2021_atazanavir_vf_bmi", conc_grid,
+                      BMI_FOR_AGE_THIN = bmi_levels$BMI_FOR_AGE_THIN[i],
+                      BMI_FOR_AGE_OVERWEIGHT = bmi_levels$BMI_FOR_AGE_OVERWEIGHT[i])
+  )
+}))
+ggplot(bmi_curves, aes(conc, prob, colour = level)) +
+  geom_line() +
+  geom_line(data = base, aes(conc, prob), colour = "black", linetype = 2,
+            inherit.aes = FALSE) +
+  geom_point(data = fig3, aes(conc, prob_figure), colour = "black", shape = 1,
+             inherit.aes = FALSE) +
+  labs(x = "Atazanavir concentration in hair (ng/mg)", y = "Probability of failure",
+       colour = "BMI-for-age",
+       caption = paste("Extends Figure 3 of Ngara 2021 to all three BMI-for-age levels",
+                       "(dashed: base model; circles: digitised normal-BMI curve).")) +
+  theme_bw()
+```
+
+# Virtual cohort and the mean-probability check
+
+PKNCA does not apply: these models have no time course and no dosing. In its
+place, the intercept is checked against the observed event rate. For a
+logistic regression fitted by maximum likelihood, the mean fitted probability
+over the analysis set equals the observed proportion of events. The paper
+gives the mean and the 95% CI of the mean of the simulated hair concentration
+at each visit (n = 50 each), from which a log-normal exposure distribution
+per visit is reconstructed (SD = CI width / 3.92 x sqrt(50)). A deterministic
+virtual cohort of 200 participants per visit is taken at evenly spaced
+quantiles of each distribution.
+
+```{r cohort}
+lognormal_cohort <- function(mean, lo, hi, n = 200, n_obs = 50) {
+  sd <- (hi - lo) / (2 * qnorm(0.975)) * sqrt(n_obs)
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  meanlog <- log(mean) - sdlog^2 / 2
+  qlnorm((seq_len(n) - 0.5) / n, meanlog, sdlog)
+}
+cohort <- bind_rows(
+  data.frame(visit = "Enrolment", conc = lognormal_cohort(1.2, 0.8, 1.6),
+             observed_failure = 1.0),
+  data.frame(visit = "3-month follow-up", conc = lognormal_cohort(2.2, 1.5, 2.8),
+             observed_failure = 0.6)
+)
+cohort$prob <- solve_prob("Ngara_2021_atazanavir_vf", cohort$conc)
+
+by_visit <- cohort |>
+  group_by(visit) |>
+  summarise(mean_conc = mean(conc), mean_prob = mean(prob),
+            observed = first(observed_failure), .groups = "drop")
+pooled <- data.frame(visit = "Both visits pooled", mean_conc = mean(cohort$conc),
+                     mean_prob = mean(cohort$prob), observed = 0.8)
+check <- bind_rows(by_visit, pooled)
+check |>
+  dplyr::rename("Visit" = visit, "Mean hair conc (ng/mg)" = mean_conc,
+                "Mean predicted P(failure)" = mean_prob,
+                "Observed failure fraction" = observed) |>
+  knitr::kable(digits = 3)
+stopifnot(abs(pooled$mean_prob - pooled$observed) < 0.07)
+```
+
+The base model's mean predicted failure probability over both visits (about
+0.84) is close to the pooled observed failure fraction of 0.80 (all 50 at
+enrolment, about 30 of 50 at follow-up), but far from the follow-up-only
+fraction of 0.60. The base regression was therefore fitted to both visits
+together (100 records), although the Methods describe the outcome as viral
+load "at three months follow-up". The remaining 0.04 is within what the
+log-normal reconstruction of an exposure distribution summarised by its mean
+alone can support.
+
+```{r cohort-plot}
+ggplot(cohort, aes(conc, fill = visit)) +
+  geom_histogram(bins = 30, alpha = 0.5, position = "identity") +
+  geom_vline(xintercept = 4.5, linetype = 2) +
+  labs(x = "Simulated atazanavir concentration in hair (ng/mg)", y = "Participants",
+       fill = "Visit", caption = "Reconstructed exposure distributions; dashed line = base EC50.") +
+  theme_bw()
+```
+
+Most of the cohort lies below the EC50, as the paper's Discussion notes.
+
+# Regressions that are not packaged
+
+Three regressions are drawn in the paper but not fully determined by it:
+
+| Regression | Figure | Printed EC50 (ng/mg) | Digitised slope (per ng/mg) | Digitised EC50 (ng/mg) | Missing |
+|---|---|---|---|---|---|
+| + caregiver (mature vs sibling) | 4 | 3.8 (mature) | -0.72 | 3.77 | Curve or EC50 for sibling caregivers |
+| + follow-up visit | 5 | 3.3 (follow-up) | -0.49 | 3.31 | Curve or EC50 at enrolment |
+| Full (all four covariates) | 6 | 2.6 (text, abstract); 2.4 (Table 1) | -0.76 | 2.65 | Every other covariate pattern |
+
+Each panel shows the adjusted model at only one level of its covariate, so the
+covariate coefficient cannot be recovered from the plotted curve. The
+follow-up-visit regression cannot be completed for a second reason: every
+participant was failing at enrolment, so at enrolment the outcome is perfectly
+predicted (complete separation) and the maximum-likelihood enrolment intercept
+is unbounded. This is consistent with the likelihood-ratio p < 0.001 the paper
+reports for this term. Its follow-up curve integrated over the reconstructed
+follow-up exposure gives a mean failure probability of 0.64, against the 0.60
+observed. The digitised values above are documentation only and are not used
+by any packaged model.
+
+# Assumptions and deviations
+
+* **Slopes digitised, not printed.** Ngara 2021 prints no regression
+  coefficients. Each `logit_slope` was digitised by the maintainers from the
+  plotted curve (Figures 1-3) with the printed EC50 held; see "How the slopes
+  were read". The printed EC80 and EC90 of the base model are reproduced to
+  within 0.12 ng/mg (6.51 vs 6.5; 7.68 vs 7.8).
+* **Figure numbering.** Figures are cited by the content their captions
+  describe (Figure 2 adherence, 3 BMI-for-age, 4 caregiver, 5 follow-up visit,
+  6 full model). In the image files the maintainers used, the images for
+  Figures 2-5 appear in a different order from their captions; each panel was
+  identified by its own legend text.
+* **BMI-for-age as a factor.** Eq. 2 writes a single `b3 X3` term for the
+  three-level BMI-for-age variable, which reads as a linear 1-2-3 score. The
+  three Table 1 EC50s (3.8, 5.5, 3.5) are not equally spaced in any ordering,
+  which a linear score would force, so the BMI-for-age model is encoded with
+  one shift per non-reference level (categorical coding), sharing the slope.
+  The Methods label the >= 95th percentile level "underweight" a second time;
+  it is overweight, as Table 1 and the Results say. The paper's categories
+  are percentile cut-offs (< 5th, 5th to < 95th, >= 95th), not the WHO z-score
+  cut-offs the `BMI_FOR_AGE_*` register entries describe.
+* **BMI-for-age effect versus its p-value.** The underweight shift (+1.7 ng/mg,
+  about 1.3 logit units at the shared slope, an odds ratio near 3.6) is large for
+  a term reported as p = 0.927. The model carries the printed EC50s; the p-value
+  is not reconciled.
+* **Adherence shift.** Table 1 and Figure 2 give an EC50 of 4.5 ng/mg at 50%
+  adherence; the Results text gives 4.4. The model follows Table 1 and Figure 2
+  (shift 0); the text value would give +0.002 ng/mg per percentage point. Table
+  1 also prints the 100%-adherence EC50 with exactly the base model's value and
+  CI, and the term's p = 0.304 suggests a non-zero coefficient that rounding of
+  the EC50 to 0.1 ng/mg hides. The adherence model is centred at 100%.
+* **Analysis set.** The mean-probability check above indicates the regressions
+  were fitted to both visits (enrolment and 3 months), not to the 3-month visit
+  alone as the Methods state.
+* **Exposure is simulated, not measured.** The covariate is the hair
+  concentration the authors simulated from their Ngara 2020 hair PK model.
+  The packaged `Ngara_2020_atazanavir` model with its printed parameters
+  predicts hair levels well above those the paper simulated (see that model's
+  vignette), so it is not used here as an exposure engine; a user who chains
+  the two should calibrate the PK model to the 1.2 / 2.2 ng/mg visit means
+  first.
+* **Residual error.** The regressions have a Bernoulli likelihood with no
+  residual error. The fixed additive SD of 0.001 on the probability exists
+  only so the model works with the nlmixr2 machinery.
+* **Full-model EC50.** The abstract, Results and Figure 6 give 2.6 ng/mg; Table
+  1, the Discussion and the Conclusion give 2.4 ng/mg. The full model is not
+  packaged; the digitised curve supports 2.6.

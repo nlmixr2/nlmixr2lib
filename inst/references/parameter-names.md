@@ -2650,7 +2650,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Exposure at which a logistic exposure-toxicity or exposure-response model gives a probability of 0.5, in the centred form `prob_<endpoint> <- expit(logit_slope * (<EXPOSURE> - tc50))`. Linear scale, in the units of the exposure covariate (`mg*h/L` for an AUC, `mg/L` for a Cmax), so the printed value is carried in `ini()` unchanged. Pairs with `logit_slope`.
 - **Source aliases:**
   - `TC50` -- Pais 2026 Results and Figure 5 legend ("toxic concentration 50").
-- **Example models:** `Pais_2026_cefepime_seizure_aucplasma_rat.R` (30,658.6 mg*h/L), `Pais_2026_cefepime_seizure_auccortex_rat.R` (760.8 mg*h/L), `Pais_2026_cefepime_seizure_cmaxcortex_rat.R` (45.0 mg/L), `Pais_2026_cefepime_seizure_auchippocampus_rat.R` (838.2 mg*h/L), `Pais_2026_cefepime_seizure_cmaxhippocampus_rat.R` (48.2 mg/L).
+- **Example models:** `Pais_2026_cefepime_seizure_aucplasma_rat.R` (30,658.6 mg*h/L), `Pais_2026_cefepime_seizure_auccortex_rat.R` (760.8 mg*h/L), `Pais_2026_cefepime_seizure_cmaxcortex_rat.R` (45.0 mg/L), `Pais_2026_cefepime_seizure_auchippocampus_rat.R` (838.2 mg*h/L), `Pais_2026_cefepime_seizure_cmaxhippocampus_rat.R` (48.2 mg/L).; the three `Ngara_2021_atazanavir_vf*.R` virologic-failure models (EC50 of the hair atazanavir concentration, 3.5-5.5 ng/mg; the printed EC50 is carried as `tc50` though the endpoint is efficacy, not toxicity).
 - **Notes:** Use the centred form when the source reports the 50%-probability exposure as its result. When it reports an intercept and a slope (`logit = b0 + b1 * exposure`), keep the intercept form of the `Fukae_2024_valemetostat_*.R` family (`logit_ref` plus `e_<cov>_logit`) instead of converting. Distinct from the time-to-half-effect `tc50` / `ltc50` of a time-varying Emax (`Bulitta_2009_cefuroxime_axetil.R`, `Almquist_2022_anifrolumab.R`), which is a time in hours: the units in the `label()` tell the two apart. Distinct from `lauc50` / `auc50`, the midpoint of an Emax term rather than of a logistic probability.
 
 ### logit_slope (**canonical exposure slope of a centred logistic exposure-response model**)
@@ -2658,7 +2658,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Change in log-odds per unit of exposure in `prob_<endpoint> <- expit(logit_slope * (<EXPOSURE> - tc50))`, in reciprocal exposure units (per `mg*h/L`, per `mg/L`). Untransformed and signed: a negative value is a protective exposure.
 - **Source aliases:**
   - none printed in Pais 2026, where the slopes were digitised from the Figure 5 predicted-probability markers.
-- **Example models:** the five `Pais_2026_cefepime_seizure_*_rat.R` models (slopes 1.96e-4 to 0.123); also used as a `model()`-level name in `Nakashima_2015_valproic_acid.R` and its two age-band siblings.
+- **Example models:** the five `Pais_2026_cefepime_seizure_*_rat.R` models (slopes 1.96e-4 to 0.123); the three `Ngara_2021_atazanavir_vf*.R` models (negative slopes -0.69 and -0.76 per ng/mg, digitised); also used as a `model()`-level name in `Nakashima_2015_valproic_acid.R` and its two age-band siblings.
 - **Notes:** Pairs with `tc50`. Kept untransformed because it can take either sign; do not give it an `l` prefix.
 
 ### lslope, slope (**canonical log-transformed steepness of a logistic exposure-response sigmoid**)
