@@ -5868,6 +5868,8 @@ navbar:
         href: articles/Tensil_2026_losartan_pbpk.html
       - text: "Losmapimod (Yang 2013)"
         href: articles/Yang_2013_losmapimod.html
+      - text: "Loxoprofen pbpk (Adachi 2021)"
+        href: articles/Adachi_2021_loxoprofen.html
       - text: "Lserine (Lee 2024)"
         href: articles/Lee_2024_lserine.html
       - text: "Lu177dotatate adolescent (Sood 2026)"
@@ -11552,6 +11554,7 @@ articles:
   - articles/Abuhelwa_2022_ketamine
   - articles/Abulfathi_2021_meropenem
   - articles/Abuqayyas_2012_8C2
+  - articles/Adachi_2021_loxoprofen
   - articles/Adamiszak_2025_ceftaroline
   - articles/Adamiszak_2025_fluconazole
   - articles/Adams_1998_zalcitabine
