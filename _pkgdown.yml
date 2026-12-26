@@ -1262,6 +1262,8 @@ navbar:
         href: articles/Spinosa_2026_bispecific_mpbpk.html
       - text: "Bivalirudin (Zhang 2012)"
         href: articles/Zhang_2012_bivalirudin.html
+      - text: "Bladder fgfr3 qsp mouse (Okuneye 2021)"
+        href: articles/Okuneye_2021_bladder_fgfr3_qsp.html
       - text: "Blinatumomab (Clements 2020)"
         href: articles/Clements_2020_blinatumomab.html
       - text: "Bms911543 cyp1a2 tdi (Zhou 2015)"
@@ -8946,6 +8948,8 @@ navbar:
         href: articles/Facius_2018_roflumilast.html
       - text: "Roflumilast (Lahu 2010)"
         href: articles/Lahu_2010_roflumilast.html
+      - text: "Rogaratinib mouse (Okuneye 2021)"
+        href: articles/Okuneye_2021_bladder_fgfr3_qsp.html
       - text: "Rolofylline (Stroh 2013)"
         href: articles/Stroh_2013_rolofylline.html
       - text: "Romidepsin rfu (Tompkins 2026)"
@@ -13805,6 +13809,7 @@ articles:
   - articles/Okamoto_2021_vedolizumab
   - articles/Okubo_2021_apremilast
   - articles/Okumura_2025_ergothioneine_pbpk
+  - articles/Okuneye_2021_bladder_fgfr3_qsp
   - articles/Olafuyi_2025_propyleneGlycol
   - articles/Olagunju_2018_efavirenz
   - articles/Oliveira_2026_antiretroviral_implant_rabbit
