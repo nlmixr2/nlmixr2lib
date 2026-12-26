@@ -3628,6 +3628,14 @@ navbar:
         href: articles/Hayashi_1998_epoetinBeta.html
       - text: "EpoetinDelta (Knebel 2008)"
         href: articles/Knebel_2008_epoetinDelta.html
+      - text: "Eprinomectin auclast lactating (Gao 2022)"
+        href: articles/Gao_2022_eprinomectin.html
+      - text: "Eprinomectin auclast pooled (Gao 2022)"
+        href: articles/Gao_2022_eprinomectin.html
+      - text: "Eprinomectin cmax lactating (Gao 2022)"
+        href: articles/Gao_2022_eprinomectin.html
+      - text: "Eprinomectin cmax pooled (Gao 2022)"
+        href: articles/Gao_2022_eprinomectin.html
       - text: "Eptinezumab (Baker 2020)"
         href: articles/Baker_2020_eptinezumab.html
       - text: "Eravacycline (Ji 2025)"
@@ -12479,6 +12487,7 @@ articles:
   - articles/Gao_2020_teicoplanin
   - articles/Gao_2021_ramucirumab
   - articles/Gao_2022_cyclosporine
+  - articles/Gao_2022_eprinomectin
   - articles/Gao_2025_cefquinome
   - articles/Gao_2026_hydromorphone
   - articles/Gao_2026_trastuzumabRezetecan

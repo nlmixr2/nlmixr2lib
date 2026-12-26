@@ -7045,6 +7045,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zhang_2019_doxycycline_aucmic.R` (Zhang 2019 inhibitory sigmoid Emax PK/PD integration against *Mycoplasma hyopneumoniae* ATCC25934 in an in-vitro dynamic model; `AUC_DOXYCYCLINE / mic` drives the per-interval signed change in log10 CFU/mL).
 - **Notes:** Specific scope -- doxycycline-specific, and tied to a 24 h interval-AUC convention. Member of the `AUC_<DRUG>` family; `AUC_AMPH` is the closest structural analogue (a per-24-h-interval in-vitro-apparatus exposure against a *Mycoplasma* species, from the same laboratory). The full INN is spelled out because the short form `DOX` is already used inside formulation indicators (`FORM_DOX_FEED`, `FORM_DOX_DORYX_MPC`) and is shared with doxorubicin. The companion model `Zhang_2019_doxycycline_killrate.R` carries the apparatus PK, so a user who wants a closed PK-PD loop can simulate this AUC rather than supply it.
 
+### AUC_EPRINOMECTIN (**canonical for individual eprinomectin plasma AUClast after a single pour-on dose**)
+- **Description:** Individual eprinomectin plasma area under the concentration-time curve from time 0 to the last quantifiable sample (AUClast) after a single topical (pour-on) dose, read non-compartmentally, used as the exposure that drives a sigmoid Emax exposure-response model of anthelmintic efficacy. Gao 2022 sampled plasma up to day 12 (lactating female goats) or day 14 (male castrated goats) after a 1 mg/kg pour-on dose, so the AUClast window is 0-12 or 0-14 days; the efficacy model consumes the value directly as a covariate rather than integrating a PK ODE.
+- **Units:** day*ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters via a sigmoid Emax term with no baseline, so `AUC_EPRINOMECTIN = 0` (an untreated animal) predicts 0% efficacy. Reference values observed (Gao 2022 Table 1, 1 mg/kg pour-on): mean (SD) 23.8 (9.73) day*ng/mL in lactating female goats (n = 10), 30.2 (9.26) day*ng/mL in male castrated goats (n = 24).
+- **Source aliases:**
+  - `AUClast` -- printed name in Gao 2022 Table 1, Table 2 and Figure 2, in day*ng/mL.
+- **Example models:** `Gao_2022_eprinomectin_auclast_pooled.R` and `Gao_2022_eprinomectin_auclast_lactating.R` (Gao 2022 sigmoid Emax fits of percent efficacy against adult *Trichostrongylus colubriformis* on AUClast, pooled lactating female + male castrated goats and lactating female goats only).
+- **Notes:** Specific scope -- eprinomectin-specific, and an AUC to the last sample of a single-dose profile rather than a dosing-interval or steady-state AUC. Member of the `AUC_<DRUG>` family and the AUC twin of `CMAX_EPRINOMECTIN`. Supply it in day*ng/mL; an AUC in h*ng/mL must be divided by 24.
+
 ### AUC_CEFTIOFUR (**canonical for the 24 h ex vivo exposure AUC of ceftiofur, as desfuroylceftiofur**)
 - **Description:** Ceftiofur area under the concentration-time curve over a 24 h exposure window (AUC24h), measured as its active metabolite desfuroylceftiofur (DFC), used as the numerator of the AUC24h/MIC index that drives an ex vivo inhibitory sigmoid Imax PK/PD-integration model. In Mi 2022's ex vivo design each plasma or bronchoalveolar lavage fluid sample, taken after a single 5 mg/kg intramuscular dose to *Pasteurella multocida*-infected pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC24h = 24 h * C. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_CEFTIOFUR]]$units` if a different exposure unit is reported.
 - **Units:** h*ug/mL
@@ -7462,6 +7473,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `Cmax` / `C max` -- printed name in Zhang 2019 Materials and Methods (Intergration and modeling of PK/PD, defining the Cmax/MIC index) and Table 2. Zhang 2019 Results (Pharmacokinetics in the in vitro dynamic model) reports the range 0.16-3.41 ug/mL across eight regimens and three dosing intervals.
 - **Example models:** `Zhang_2019_doxycycline_cmaxmic.R` (Zhang 2019 inhibitory sigmoid Emax PK/PD integration against *Mycoplasma hyopneumoniae* ATCC25934; `CMAX_DOXYCYCLINE / mic` drives the per-interval signed change in log10 CFU/mL).
 - **Notes:** Specific scope -- doxycycline-specific. Member of the `CMAX_<DRUG>` family alongside `CMAX_APTM`, and the Cmax twin of `AUC_DOXYCYCLINE`. Unlike `CMAX_APTM` (a single-dose in vivo peak) this is a per-interval value, so supply one value per 24 h interval.
+
+### CMAX_EPRINOMECTIN (**canonical for individual eprinomectin plasma Cmax after a single pour-on dose**)
+- **Description:** Individual eprinomectin maximum plasma concentration after a single topical (pour-on) dose, read non-compartmentally from the subject's plasma profile, used as the exposure that drives a sigmoid Emax exposure-response model of anthelmintic efficacy. Gao 2022 read it in WinNonlin from plasma sampled up to day 12 or day 14 after a 1 mg/kg pour-on dose in dairy breed goats; because that source publishes no structural PK model, the efficacy model consumes CMAX_EPRINOMECTIN directly as a covariate rather than integrating a PK ODE.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters via a sigmoid Emax term with no baseline, `Emax * CMAX_EPRINOMECTIN^gamma / (CMAX_EPRINOMECTIN^gamma + EC50^gamma)`, so `CMAX_EPRINOMECTIN = 0` (an untreated animal) predicts 0% efficacy. Reference values observed (Gao 2022 Table 1, 1 mg/kg pour-on): mean (SD) 5.35 (2.27) ng/mL in lactating female goats (n = 10), 4.94 (1.73) ng/mL in male castrated goats (n = 24).
+- **Source aliases:**
+  - `Cmax` -- printed name in Gao 2022 Table 1, Table 2 and Figure 2.
+- **Example models:** `Gao_2022_eprinomectin_cmax_pooled.R` and `Gao_2022_eprinomectin_cmax_lactating.R` (Gao 2022 sigmoid Emax fits of percent efficacy against adult *Trichostrongylus colubriformis* on Cmax, pooled lactating female + male castrated goats and lactating female goats only).
+- **Notes:** Specific scope -- eprinomectin-specific. Member of the `CMAX_<DRUG>` family (cf. `CMAX_APTM`) and the Cmax twin of `AUC_EPRINOMECTIN`. Unlike the antibacterial `CMAX_<DRUG>` members it is not divided by an MIC: the anthelmintic exposure-response is fitted on the concentration itself. Distinct from the general `CMAX` canonical because the founding models are calibrated to one drug's single-dose pour-on peak.
 
 ### CMIN_ARI (**canonical for model-predicted minimum aripiprazole plasma concentration proximate to a clinical event**)
 - **Description:** Individual model-predicted minimum (trough) aripiprazole plasma concentration at the time proximate to an impending-relapse event or to censoring, generated by applying a population PK model to the subject's recorded dosing history together with that subject's empirical-Bayes PK parameters. Continuous; time-invariant per subject (one value, read at the event / censoring time). Used as the exposure driver of a downstream time-to-event exposure-response model. Units: document per-model via `covariateData[[CMIN_ARI]]$units` if a different concentration unit is reported.
