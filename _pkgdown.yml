@@ -8222,8 +8222,12 @@ navbar:
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
         href: articles/vanIersel_2018_posaconazole.html
+      - text: "Posaconazole clinical success (Jia 2020)"
+        href: articles/Jia_2020_posaconazole.html
       - text: "Posaconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
+      - text: "Posaconazole prophylaxis success (Jia 2020)"
+        href: articles/Jia_2020_posaconazole.html
       - text: "Posdinemab (PerezRuixo 2025)"
         href: articles/PerezRuixo_2025_posdinemab.html
       - text: "Potravitug (May 2025)"
@@ -12895,6 +12899,7 @@ articles:
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline
   - articles/Jia_2015_unfractionatedHeparin
+  - articles/Jia_2020_posaconazole
   - articles/Jia_2025_tak_071
   - articles/Jia_2026_rivaroxaban
   - articles/Jian_2025_peginterferon_alfa_2b
