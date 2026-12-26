@@ -1040,7 +1040,6 @@
 
 - Add Lin 2024 alectinib exposure and progression-free survival joint model ([doi:10.1007/s00280-024-04698-w](https://doi.org/10.1007/s00280-024-04698-w)) -- adults with ALK-positive non-small cell lung cancer (registers the output `ttc`, the state `auc_ttc`, the parameter `slope_time` and the covariate `DOSE_ALECTINIB_MG`).
 
-- Add Sevrin 2024 conformation-specific RAF inhibitor synergy QSP models ([doi:10.1016/j.celrep.2024.114710](https://doi.org/10.1016/j.celrep.2024.114710)) -- in vitro cell-line-specific ERBB/RAS/RAF/MEK/ERK + PI3K/AKT/mTOR signalling networks for KRAS-mutant pancreatic cancer cell lines (PSN1, PANC1, Capan2, and PANC1 with BRAF V600E or G466E overexpression).
 
 - Add Diack 2024 faricimab ocular PD models for aqueous-humour free VEGF-A and Ang-2 ([doi:10.1167/tvst.13.11.13](https://doi.org/10.1167/tvst.13.11.13)) -- adults with nAMD or DME.
 

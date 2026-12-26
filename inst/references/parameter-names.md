@@ -11161,7 +11161,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `craf_0` -- initial or total cellular CRAF abundance.
   - `ras_0` -- initial or total cellular RAS abundance.
 - **Source aliases:** none.
-- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`, `Sevrin_2024_rafi_capan2_qsp.R`.
+- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`.
 
 ### ph_pl, w_bcsfb (**canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021, Saleh 2023, Sun 2025 models**)
 - **Type:** model-family-param
@@ -11260,7 +11260,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `akt_0` -- initial or steady-state inactive intracellular AKT concentration.
   - `pi3k_0` -- initial or steady-state inactive intracellular PI3K concentration.
 - **Source aliases:** none.
-- **Example models:** `Sevrin_2024_rafi_capan2_qsp.R`, `Song_2023_interleukin6_signaling_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+- **Example models:** `Song_2023_interleukin6_signaling_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
 
 ### lhl, lmbl0 (**canonical parameters shared by the Svensson 2017 and Tanneau 2020 models**)
 - **Type:** model-family-param
@@ -11448,7 +11448,7 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Names:**
   - `mek_0` -- initial or total cellular MEK abundance.
 - **Source aliases:** none.
-- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`, `Sevrin_2024_rafi_capan2_qsp.R`, `Song_2023_interleukin6_signaling_qsp.R`.
+- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`, `Song_2023_interleukin6_signaling_qsp.R`.
 
 ### kpr (**canonical first-order binding rate constant of radiolabeled peptide to serum protein, Golzaryan 2025 and Kletting 2016 and Kletting 2019 models**)
 - **Type:** model-family-param
