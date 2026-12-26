@@ -4,6 +4,8 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
+- Add te Brake 2021 rifampicin dose- and exposure-tolerability ordered-categorical models ([doi:10.1183/13993003.00955-2020](https://doi.org/10.1183/13993003.00955-2020)) -- adults with drug-susceptible pulmonary tuberculosis on 10-50 mg/kg rifampicin monotherapy (registers the covariate `DOSE_RIFAMPICIN_MGKG` and the outputs `tolae` / `prob_tolae*`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

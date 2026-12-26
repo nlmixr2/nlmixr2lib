@@ -5775,6 +5775,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Member of the `DOSE_<drug>_<units>` auto-approve family. Distinct from the rxode2/nlmixr2 event column `amt`, which carries the VICTIM drug's dose; this column carries the PERPETRATOR's dose and never appears on a dose record of its own. Distinct also from `CP_RIF_UM` (a time-varying rifampicin concentration feeding a mechanistic induction Emax term): use `CP_RIF_UM` when the source models the perpetrator's own pharmacokinetics and `DOSE_RIFAMPICIN_MG` when only the dose level is available and the induction magnitude is read off published exposure ratios. Because the number is a daily dose, a model consuming a divided regimen (e.g. 300 mg twice daily) must supply 600, not 300, and should say so in its `covariateData` note.
 
 
+### DOSE_RIFAMPICIN_MGKG (**canonical for the once-daily rifampicin dose of the dose group, in mg/kg**)
+- **Description:** The once-daily oral rifampicin dose of the patient's dose group, normalised to body weight, carried as a covariate in a static dose-response model that consumes no dose events. Per-subject, constant over the modelled window.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** none (continuous; enters linearly and uncentred on the cumulative logit in the founding model).
+- **Source aliases:**
+  - `rifampicin dose` (dose groups 10, 20, 25, 30, 35, 40 and 50 mg/kg) -- te Brake 2021 Methods (dose-exposure-tolerability analysis) and Figure 3a x-axis 'Rifampin dose mg/kg'.
+- **Example models:** `TeBrake_2021_rifampicin_tolerability_dose.R` (proportional-odds model of the number of tolerability-related adverse events in the first week of HIGHRIF1 monotherapy; common slope 0.1260 per mg/kg on the cumulative logit).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Distinct from `DOSE_RIFAMPICIN_MG`, the absolute daily dose of rifampicin as a PERPETRATOR in victim-drug interaction models: this column is the weight-normalised dose of rifampicin as the drug under study. HIGHRIF1 dosed by weight band, so the weight-adjusted dose a patient received scatters about the nominal group level by up to about +/-10%; te Brake 2021 does not say which of the two the model read, and the founding model takes the nominal level. A model that reads the weight-adjusted dose should say so in its `covariateData` note.
+
 ### DOSE_RIFAPENTINE_MG (**canonical for the administered rifapentine dose in milligrams**)
 - **Description:** Rifapentine amount of the current oral administration, in mg, carried as a covariate where the model's bioavailability or metabolite formation depends on the dose level. Duplicates the dosing record's `amt` so `model()` can read it on every record without `podo()`. Units: per administration.
 - **Units:** mg
@@ -7346,9 +7357,10 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Scope:** specific
 - **Reference category:** n/a -- enters through an Emax function `1 - AUC_RIF / (AUC50 + AUC_RIF)` with no centring value. In Kloprogge 2020 it is an exponential effect centred on the PK-cohort median, `exp(theta * (AUC_RIF - median))`, with 35.36 umol*h/L (29.10 mg*h/L).
 - **Source aliases:**
+  - `AUC0-24h` at day 7 -- te Brake 2021 Methods ('total exposure in plasma (AUC0-24 h) at day 7 was used as a measure for rifampicin exposure') and Figure 3b x-axis 'Rifampin exposure mg/L*h'; no value transformation.
   - `AUC` -- NONMEM `$INPUT` name in the Svensson 2020 survival control stream.
   - `AUCrif` -- Kloprogge 2020 Supplementary S2 Table row `T12_AUCrif` ('effect of AUC rifampicin on start time of delayed bacillary clearance'); same orientation, no value transformation.
-- **Example models:** `Svensson_2020_rifampicin_survival.R` (Emax reduction of the tuberculous-meningitis mortality hazard with AUC50 = 171 mg*h/L; compute the value from `modellib('Svensson_2020_rifampicin')` at `OCC = 1` over the second daily dose), `Kloprogge_2020_hrze_bacterialload.R` (exponential effect on the half-time T1/2 of the fall in sputum bacterial kill rate, coefficient 0.0335 per umol*h/L).
+- **Example models:** `Svensson_2020_rifampicin_survival.R` (Emax reduction of the tuberculous-meningitis mortality hazard with AUC50 = 171 mg*h/L; compute the value from `modellib('Svensson_2020_rifampicin')` at `OCC = 1` over the second daily dose), `Kloprogge_2020_hrze_bacterialload.R` (exponential effect on the half-time T1/2 of the fall in sputum bacterial kill rate, coefficient 0.0335 per umol*h/L), `TeBrake_2021_rifampicin_tolerability_auc.R` (day-7 AUC0-24 from noncompartmental analysis, taken before autoinduction is complete; enters linearly and uncentred on the cumulative logit of a proportional-odds model of the number of tolerability-related adverse events in the first week of 10-50 mg/kg monotherapy, common slope 0.00851 per mg*h/L).
 - **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RTV`, `AUC_LCM`, `AUC_GCV`, ...). Specific scope because the sampling day matters for rifampicin: autoinduction raises clearance over the first 1-2 weeks, so a day-2 AUC0-24 and a steady-state AUC0-24 for the same dose differ materially. A model that uses a steady-state or induced-state rifampicin AUC should record that in `covariateData[[AUC_RIF]]$notes`, or register a sibling canonical if both appear in one model. Kloprogge 2020 derives the column from `modellib('Kloprogge_2020_rifampicin')` (dose / CL at steady state); its sibling there is `AUC_INH`.
 
 ### AUC_PARACETAMOL (**canonical for paracetamol plasma AUC from 0 to 72 h after the first dose**)

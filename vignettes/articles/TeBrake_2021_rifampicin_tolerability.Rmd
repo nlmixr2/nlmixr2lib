@@ -1,0 +1,350 @@
+---
+title: "Rifampicin dose- and exposure-tolerability (te Brake 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin dose- and exposure-tolerability (te Brake 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+te Brake LHM, de Jager V, Narunsky K, Vanker N, Svensson EM, Phillips PPJ,
+Gillespie SH, Heinrich N, Hoelscher M, Dawson R, Diacon AH, Aarnoutse RE,
+Boeree MJ; PanACEA Consortium. Increased bactericidal activity but
+dose-limiting intolerability at 50 mg/kg rifampicin. *Eur Respir J*
+2021;58(1):2000955.
+[doi:10.1183/13993003.00955-2020](https://doi.org/10.1183/13993003.00955-2020)
+(open access, [PMC8411896](https://pmc.ncbi.nlm.nih.gov/articles/PMC8411896/)).
+
+The paper reports the final two cohorts (40 and 50 mg/kg) of PanACEA HIGHRIF1,
+a dose-escalation study of once-daily rifampicin given alone for 7 days to
+adults with pulmonary tuberculosis. Its only pharmacometric model is a post-hoc
+ordered categorical (proportional-odds) analysis of the number of
+tolerability-related adverse events during that monotherapy week, grouped as 0,
+1, 2, or 3 or more, across all seven HIGHRIF1 cohorts (10 to 50 mg/kg). The
+paper fitted it twice, once with the rifampicin dose and once with the day-7
+rifampicin AUC0-24 as the predictor ("Dose and exposure ... were both
+separately strong predictors"), so two models are packaged:
+
+| Model | Predictor | Covariate column |
+|---|---|---|
+| `TeBrake_2021_rifampicin_tolerability_dose` | dose, mg/kg | `DOSE_RIFAMPICIN_MGKG` |
+| `TeBrake_2021_rifampicin_tolerability_auc` | day-7 AUC0-24, mg*h/L | `AUC_RIF` |
+
+Both are static: no time course, no PK layer and no random effect, because each
+patient contributes one count. With predictor `x`,
+
+    logit P(n >= k) = b_k + s * x,   k = 1, 2, 3,
+
+where the thresholds `b_k` differ and the slope `s` is shared. The library
+stores the thresholds in its standard proportional-odds form,
+`logit P(n <= m) = logite0 + logitstep1 + ... + logitstep<m> - s * x`, so
+`logite0 = -b_1`, `logitstep1 = b_1 - b_2` and `logitstep2 = b_2 - b_3`.
+
+**No parameter estimate is printed anywhere in the paper or its supplement.**
+How each value was recovered is set out in the source trace below.
+
+```{r models}
+mod_dose <- readModelDb("TeBrake_2021_rifampicin_tolerability_dose")
+mod_auc <- readModelDb("TeBrake_2021_rifampicin_tolerability_auc")
+
+# One subject per covariate value. Each subject gets two observation rows:
+# an ordinal-endpoint model solved with a single row per subject can return
+# missing values for some subjects. The probabilities do not depend on time.
+solve_tol <- function(model, covs) {
+  n <- nrow(covs)
+  ev <- data.frame(id = rep(seq_len(n), each = 2), time = rep(c(0, 1), n), evid = 0L)
+  ev <- cbind(ev, covs[rep(seq_len(n), each = 2), , drop = FALSE])
+  out <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  out <- out[out$time == 0, ]
+  stopifnot(nrow(out) == n, !anyNA(out$prob_tolae_ge1), !anyNA(out$prob_tolae_ge3))
+  out
+}
+prob_cols <- c("prob_tolae0", "prob_tolae_ge1", "prob_tolae_ge2", "prob_tolae_ge3")
+```
+
+# Population
+
+HIGHRIF1 enrolled 100 adults (18 to 60 years, median 31; 40 to 84 kg, median 53;
+74% male; 46% Black, 53% of mixed ancestry described as Coloured, 1% Caucasian;
+5% HIV-positive) with newly diagnosed, drug-susceptible, smear-positive
+pulmonary tuberculosis at two hospital sites in Cape Town, South Africa (Table 1
+of the paper). Consecutive cohorts of 8 to 17 patients received rifampicin
+10, 20, 25, 30, 35, 40 or 50 mg/kg once daily with a light breakfast on days 1
+to 7, dosed by weight band (supplementary Figure E1), followed by standard
+isoniazid, pyrazinamide and ethambutol on days 8 to 14. The dose model was
+presumably fitted to all 100 patients; 93 had pharmacokinetic results (Figure 2
+caption), the presumed size of the exposure fit. Neither number is printed for
+the ordered categorical analysis.
+
+The endpoint counts every adverse event during monotherapy in the system organ
+classes that held at least one tolerability-related event: gastrointestinal,
+skin and subcutaneous tissue, nervous system, musculoskeletal, eye, general
+disorders and respiratory (supplementary Table E2). Laboratory abnormalities
+and related disorders (investigations such as hyperbilirubinaemia, and
+hepatobiliary disorders such as jaundice) were excluded.
+
+The same information is available programmatically via
+`readModelDb("TeBrake_2021_rifampicin_tolerability_dose")()$population`.
+
+# Source trace
+
+| Quantity | Value | Source location |
+|---|---|---|
+| Model form: cumulative logit linear in the predictor, one shared slope | -- | Methods (Statistical analyses: 'ordered categorical model ... none, one, two, or three or more adverse effects'); Results ('a linear relation on a logit scale'); confirmed by the traced curves (below) |
+| Dose model `e_dose_tolae` (slope `s`) | 0.1260 per mg/kg | Back-solved from the Results text: 76%, 47% and 2.0% risk of 3 or more events at 50, 40 and 10 mg/kg (least squares on the three logits) |
+| Dose model `b_3` | -5.154 | Same back-solve |
+| Dose model `b_1` | -2.77 | Figure 3a, 1-or-more and 0 curves, traced with the slope held at 0.1260 |
+| Dose model `b_2` | -4.06 | Figure 3a, 2-or-more curve, traced with the slope held at 0.1260 |
+| Dose model `logite0`, `logitstep1`, `logitstep2` | 2.77, 1.29, 1.094 | `-b_1`, `b_1 - b_2`, `b_2 - b_3` |
+| Exposure model `e_auc_tolae` (slope `s`) | 0.00851 per mg*h/L | Figure 3b, joint fit to all four traced curves |
+| Exposure model `b_1`, `b_2`, `b_3` | -1.345, -2.798, -3.903 | Figure 3b, same joint fit |
+| Exposure model `logite0`, `logitstep1`, `logitstep2` | 1.35, 1.45, 1.11 | `-b_1`, `b_1 - b_2`, `b_2 - b_3` |
+| `DOSE_RIFAMPICIN_MGKG` | dose group, mg/kg | Methods; Figure 3a x-axis |
+| `AUC_RIF` | day-7 total AUC0-24 by NCA, mg*h/L | Methods ('total exposure in plasma (AUC0-24 h) at day 7'); Figure 3b x-axis |
+
+## How the figure was traced
+
+Figure 3 of the paper (PMC image, 640 x 231 pixels) was read in R. The axes were
+calibrated from the tick marks: probability 0 and 1 at pixel rows 183 and 9
+(the 0.25, 0.5 and 0.75 ticks fall on the same line within half a pixel), dose
+10 and 50 mg/kg at columns 66 and 302.5, and exposure 0 and 1000 mg*h/L at
+columns 385 and 626.5. In every pixel column the darkest point of each of the
+four solid median curves was located with sub-pixel interpolation and
+classified by colour. Only points with probabilities between 0.1 and 0.9 were
+used, where one pixel moves the logit least. Fitted separately, the curves have
+slopes of 0.1225 to 0.1275 per mg/kg (dose) and 0.0084 to 0.0087 per mg*h/L
+(exposure), so a single shared slope fits them; the joint fits leave a residual
+SD of 0.05 and 0.03 on the logit scale.
+
+The dose slope was taken from the printed risks rather than the figure because
+three printed risks over-determine the two parameters of the 3-or-more line.
+The traced 3-or-more curve of Figure 3a agrees: with the slope held at 0.1260
+it gives `b_3` = -5.10, against -5.154 from the text. That 0.05-logit offset is
+the size of error to expect in the traced thresholds.
+
+# Dose model
+
+## Reproducing the printed risks
+
+The Results text gives the model-predicted risk of 3 or more
+tolerability-related adverse events at three doses. These values determined
+two of the four dose-model parameters, so this checks the transcription, not an
+independent prediction.
+
+```{r dose-printed}
+pub <- data.frame(
+  DOSE_RIFAMPICIN_MGKG = c(10, 40, 50),
+  printed_pct = c("2.0", "47", "76"),
+  printed_ci = c("0.1-5.4", "29-64", "56-88")
+)
+sim_pub <- solve_tol(mod_dose, pub["DOSE_RIFAMPICIN_MGKG"])
+pub$model_pct <- round(100 * sim_pub$prob_tolae_ge3, 1)
+pub |>
+  dplyr::rename(
+    "Dose (mg/kg)" = DOSE_RIFAMPICIN_MGKG,
+    "Printed risk (%)" = printed_pct,
+    "Printed 90% CI (%)" = printed_ci,
+    "Packaged model (%)" = model_pct
+  ) |>
+  knitr::kable()
+
+# Deterministic: each value must round to the printed figure (2.0 is printed
+# to one decimal, 47 and 76 to whole percent).
+stopifnot(
+  abs(pub$model_pct[1] - 2.0) <= 0.05,
+  abs(pub$model_pct[2:3] - c(47, 76)) <= 0.5
+)
+```
+
+## Figure 3a
+
+```{r fig3a, fig.cap = "Replicates Figure 3a of te Brake 2021: probability of 0, at least 1, at least 2 and at least 3 tolerability-related adverse events in the first week of rifampicin monotherapy against dose (typical values; the paper's 90% confidence bands are not reproduced)."}
+grid_dose <- data.frame(DOSE_RIFAMPICIN_MGKG = seq(10, 50, by = 0.5))
+sim_dose <- solve_tol(mod_dose, grid_dose)
+curve_labels <- c(
+  prob_tolae0 = "0", prob_tolae_ge1 = ">=1",
+  prob_tolae_ge2 = ">=2", prob_tolae_ge3 = ">=3"
+)
+sim_dose |>
+  dplyr::select(DOSE_RIFAMPICIN_MGKG, dplyr::all_of(prob_cols)) |>
+  tidyr::pivot_longer(-DOSE_RIFAMPICIN_MGKG, names_to = "curve", values_to = "p") |>
+  dplyr::mutate(curve = factor(curve_labels[curve], levels = curve_labels)) |>
+  ggplot(aes(DOSE_RIFAMPICIN_MGKG, p, colour = curve)) +
+  geom_line(linewidth = 1) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Rifampicin dose (mg/kg)", y = "Probability", colour = "Adverse events") +
+  theme_bw()
+```
+
+Reading the traced curves of Figure 3a back from the packaged model, the
+probability of no tolerability-related adverse event is 0.82 at 10 mg/kg and
+0.03 at 50 mg/kg, as in the figure.
+
+```{r dose-table}
+sim_dose |>
+  dplyr::filter(DOSE_RIFAMPICIN_MGKG %in% c(10, 20, 25, 30, 35, 40, 50)) |>
+  dplyr::transmute(
+    dose = DOSE_RIFAMPICIN_MGKG,
+    p0 = round(prob_tolae0, 3), p1 = round(prob_tolae1, 3),
+    p2 = round(prob_tolae2, 3), p3 = round(prob_tolae3, 3)
+  ) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose, "P(0)" = p0, "P(1)" = p1,
+    "P(2)" = p2, "P(3 or more)" = p3
+  ) |>
+  knitr::kable()
+```
+
+# Exposure model
+
+## Figure 3b
+
+```{r fig3b, fig.cap = "Replicates Figure 3b of te Brake 2021: the same probabilities against the day-7 rifampicin AUC0-24 (typical values; the paper's 90% confidence bands are not reproduced)."}
+grid_auc <- data.frame(AUC_RIF = seq(15, 1000, by = 5))
+sim_auc <- solve_tol(mod_auc, grid_auc)
+sim_auc |>
+  dplyr::select(AUC_RIF, dplyr::all_of(prob_cols)) |>
+  tidyr::pivot_longer(-AUC_RIF, names_to = "curve", values_to = "p") |>
+  dplyr::mutate(curve = factor(curve_labels[curve], levels = curve_labels)) |>
+  ggplot(aes(AUC_RIF, p, colour = curve)) +
+  geom_line(linewidth = 1) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Rifampicin AUC0-24 on day 7 (mg*h/L)", y = "Probability",
+    colour = "Adverse events"
+  ) +
+  theme_bw()
+```
+
+## Cross-check against the dose model
+
+The two models were fitted separately to the same counts, so averaged over the
+day-7 exposures of a dose group the exposure model should land near the dose
+model's prediction for that group. Table 3 of the paper gives the day-7
+AUC0-24 as geometric mean (range): 387 (201-847) mg*h/L for 40 mg/kg (n = 15)
+and 571 (320-995) mg*h/L for 50 mg/kg (n = 10). A log-normal distribution is
+assumed, with its log-scale SD taken from the range as `log(max/min) / d`,
+where `d` is the expected range of a standard-normal sample of that size
+(3.47 for 15, 3.08 for 10). Each virtual cohort is 200 deterministic quantiles
+of that distribution rather than random draws.
+
+```{r cohort}
+auc_groups <- data.frame(
+  dose = c(40, 50), gm = c(387, 571), lo = c(201, 320), hi = c(847, 995),
+  n = c(15, 10), d = c(3.47, 3.08)
+)
+auc_groups$sdlog <- log(auc_groups$hi / auc_groups$lo) / auc_groups$d
+
+cohort <- do.call(rbind, lapply(seq_len(nrow(auc_groups)), function(i) {
+  g <- auc_groups[i, ]
+  data.frame(
+    dose = g$dose,
+    AUC_RIF = stats::qlnorm(stats::ppoints(200), meanlog = log(g$gm), sdlog = g$sdlog)
+  )
+}))
+sim_cohort <- solve_tol(mod_auc, cohort["AUC_RIF"])
+sim_cohort$dose <- cohort$dose
+
+sim_gm <- solve_tol(mod_auc, data.frame(AUC_RIF = auc_groups$gm))
+sim_dose_grp <- solve_tol(mod_dose, data.frame(DOSE_RIFAMPICIN_MGKG = auc_groups$dose))
+
+xcheck <- sim_cohort |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    p_ge1_cohort = mean(prob_tolae_ge1),
+    p_ge3_cohort = mean(prob_tolae_ge3),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    p_ge3_at_gm = sim_gm$prob_tolae_ge3,
+    p_ge1_dose = sim_dose_grp$prob_tolae_ge1,
+    p_ge3_dose = sim_dose_grp$prob_tolae_ge3
+  )
+xcheck |>
+  dplyr::mutate(dplyr::across(-dose, function(x) round(100 * x, 1))) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose,
+    "P(>=1), exposure model over cohort (%)" = p_ge1_cohort,
+    "P(>=3), exposure model over cohort (%)" = p_ge3_cohort,
+    "P(>=3), exposure model at geometric mean AUC (%)" = p_ge3_at_gm,
+    "P(>=1), dose model (%)" = p_ge1_dose,
+    "P(>=3), dose model (%)" = p_ge3_dose
+  ) |>
+  knitr::kable()
+
+# Deterministic. The two models were fitted separately, and the 40 and
+# 50 mg/kg exposure distributions are approximated from a geometric mean and
+# a range, so they need not agree closely; a 10-fold error in the AUC slope or
+# a sign error moves P(>=3) by far more than 20 points.
+stopifnot(all(abs(xcheck$p_ge3_cohort - xcheck$p_ge3_dose) < 0.20))
+```
+
+Averaged over the cohort, the exposure model gives a risk of 3 or more events
+about 5 (40 mg/kg) and 8 (50 mg/kg) percentage points below the dose model, and
+a risk of at least one event about 3 to 6 points below. Evaluating the exposure
+model at the geometric-mean AUC instead of averaging moves the 40 mg/kg value
+down (the curve is convex below 50%) and the 50 mg/kg value up (concave above
+50%), so a single typical exposure is not a substitute for the cohort average.
+The remaining gap is consistent with the two models being fitted separately,
+with the dose model being anchored on all seven cohorts, and with the coarse
+exposure distributions reconstructed here from a geometric mean and a range.
+
+# PKNCA
+
+Not applicable. Neither model has a concentration-time profile: the dose and
+the day-7 AUC0-24 are input columns. The AUC values in the paper were obtained
+by noncompartmental analysis of the individual profiles, which are not
+published.
+
+# Assumptions and deviations
+
+* **No parameter estimates are published.** The dose-model slope and 3-or-more
+  threshold were back-solved from the three risks printed in the Results text,
+  which they reproduce to the printed precision. The other two dose-model
+  thresholds and all four exposure-model parameters were traced from Figure 3
+  by the maintainers. A traced threshold is uncertain by about 0.05 on the logit
+  scale (the offset between the traced and back-solved 3-or-more threshold),
+  which is about 1 percentage point of probability near 50%.
+* **Figure 3b axis label.** The exposure-axis tick labels of Figure 3b read 0,
+  250, 500, 750 and 1500 at equal spacing. The axis is linear through 750 and
+  the fifth tick sits at the same spacing, so it was read as 1000 mg*h/L; the
+  highest day-7 AUC0-24 in the study was 995 mg*h/L (Table 3), and the curves
+  end at that tick. Taken at face value, the label would make the axis
+  stretch threefold between its last two ticks, which a continuous plot axis
+  does not do; with 1000, the traced curves are linear on the logit scale over
+  the whole axis (residual SD 0.03 logit).
+* **Proportional odds.** The paper does not state whether the slope is shared
+  by the three thresholds. The traced curves have slopes within 4% of each
+  other on both panels, so one shared slope was used.
+* **Dose covariate.** HIGHRIF1 dosed by weight band, so a patient's
+  weight-adjusted dose scattered about the nominal group level by up to about
+  10% (supplementary Figure E1). The paper does not say which the model used;
+  the Results quote risks at the nominal levels and Figure 3a spans exactly 10
+  to 50 mg/kg, so the nominal dose group is the intended input.
+* **Day-7 exposure.** `AUC_RIF` here is the day-7 total AUC0-24 from
+  noncompartmental analysis, before rifampicin autoinduction is complete
+  (Table 3: day-14 AUC0-24 is about a third lower). Supply day-7 values; a
+  steady-state AUC would understate the risk.
+* **Sample sizes.** The number of patients in each ordered categorical fit is
+  not printed; 100 (all HIGHRIF1 patients) and 93 (those with pharmacokinetic
+  results) are assumed for the population metadata.
+* **No variability.** The paper describes no random effect, which is consistent
+  with one count per patient; the confidence bands of Figure 3 reflect
+  parameter uncertainty and are not reproduced.
+* **Bactericidal activity.** The 7- and 14-day early bactericidal activity
+  estimates come from patient-level Tobit regressions summarised by dose group,
+  not from a pharmacometric model, and are not packaged.
+* **Literature check.** No erratum or correction to the paper was found
+  (search of 2026-12-26).

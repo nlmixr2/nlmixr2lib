@@ -2713,6 +2713,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `AlHuniti_2016_naloxegol_sbm.R` (counts 0 to >= 6, cumulative-logit first-order Markov model of opioid-induced constipation on naloxegol; companion expected-count output `sbm_mean`).
 - **Notes:** Holds an ordinal category, not a concentration. The weekly SBM frequency used in responder definitions is a sum of daily counts and is not a model output. Distinct from stool-consistency or straining scores, which are separate patient-reported scales.
 
+### tolae (**canonical tolerability-related adverse-event count ordinal observation**)
+- **Type:** compartment
+- **Role:** The number of tolerability-related adverse events a patient has over a fixed treatment window, truncated at 3 ("3 or more") and modelled as an ordered-categorical endpoint `tolae ~ c(prob_tolae0, prob_tolae1, prob_tolae2)`. rxode2 numbers the categories from 1, so simulated category k is a count of k - 1 and the unlisted fourth category is "3 or more".
+- **Source aliases:** none (te Brake 2021 names no data column).
+- **Example models:** `TeBrake_2021_rifampicin_tolerability_dose.R` and `TeBrake_2021_rifampicin_tolerability_auc.R` (founding examples; one count per patient for days 1-7 of rifampicin monotherapy).
+- **Notes:** Holds an ordinal category, not a concentration; the per-category probabilities live in `prob_tolae<k>` / `prob_tolae_ge<k>` (see that entry). A dataset that codes the count itself (0-3) must add 1 before fitting. Distinct from a binary any-adverse-event endpoint.
+
 ### log_car (**canonical log CAR-T cell-count PD output**)
 - **Type:** compartment
 - **Role:** Log-transformed CAR-T cell count per microlitre of blood, the observed output of a CAR-T cellular-kinetics model. The linear state is the total CAR-T cell pool; this is the log of its per-uL concentration, with an epsilon floor so the transform stays finite before expansion and after contraction.
@@ -6403,6 +6410,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Source aliases:** `PGE1` ... `PGE3` and `P0` ... `P3` -- Colin 2025 Supplemental Digital Content 1 UMSS control stream (`Pr[Y>=k]` and `Pr[Y=k]`).
 - **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; remimazolam and fentanyl effect-site concentrations, each normalised by a category-specific EC50, summed under a simplified Minto response surface; UMSS 4 was not observed, so `prob_umss3` is P(UMSS >= 3) and no `prob_umss4` / `prob_umss_ge4` is produced; the ordinal observation `umss ~ c(prob_umss0, prob_umss1, prob_umss2)` simulates category `k` as score `k - 1`).
 - **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`; documented here because the suffix direction is load-bearing. **`_ge<k>` is cumulative upwards and `<k>` bare is exact.** The UMSS runs in the clinically intuitive direction -- a HIGHER score is DEEPER sedation, so `prob_umss_ge<k>` rises with exposure -- which is the opposite of MOAA/S, whose cumulative outputs are `prob_moaas_le<k>`. The two scales do not share cutpoints and must not be mapped onto each other. Time-varying, like `prob_moaas*`.
+
+### prob_tolae0, prob_tolae1, prob_tolae2, prob_tolae3, prob_tolae_ge1, prob_tolae_ge2, prob_tolae_ge3 (**canonical tolerability-related adverse-event count category and cumulative probability outputs**)
+- **Type:** compartment
+- **Role:** Probabilities (0..1) attached to the number of tolerability-related adverse events a patient has over a fixed treatment window, grouped as 0, 1, 2, or 3 or more. `prob_tolae<k>` is the probability of exactly `k` events, with `prob_tolae3` the open top category (3 or more); `prob_tolae_ge<k>` is the cumulative probability of `k` or more events. Output by a static proportional-odds model driven by a dose or exposure covariate; observed through the ordinal endpoint `tolae`.
+- **Source aliases:** `probability of having none, one, two, or three or more adverse effects` and `risk of three or more tolerability-related adverse events` -- te Brake 2021 Methods and Results; Figure 3 legend `0`, `>=1`, `>=2`, `>=3`.
+- **Example models:** `TeBrake_2021_rifampicin_tolerability_dose.R` and `TeBrake_2021_rifampicin_tolerability_auc.R` (founding examples; first week of 10-50 mg/kg once-daily rifampicin monotherapy, driven by the dose in mg/kg or by the day-7 AUC0-24).
+- **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`; documented here because the suffix direction is load-bearing. **`_ge<k>` is cumulative upwards and `<k>` bare is exact**, as for `prob_umss*`. "Tolerability-related" follows the source's composite: every event in a system organ class that holds at least one tolerability-related event (gastrointestinal, skin, nervous system, musculoskeletal, eye, general disorders, respiratory), with laboratory abnormalities and related disorders excluded. It is therefore a count, not a severity grade, and is distinct from the graded composites `prob_teae_grade2` / `prob_teae_grade3` / `prob_aeg34` and from the any-event or any-reaction probabilities `prob_ae` / `prob_adr`, which score whether at least one event occurs (that is `prob_tolae_ge1` here only when the event definitions coincide).
 
 ### prob_bleedsev_mild, prob_bleedsev_moderate, prob_bleedsev_severe, prob_bleedsev_le_moderate (**canonical bleed-severity category and cumulative probability outputs**)
 - **Type:** compartment
