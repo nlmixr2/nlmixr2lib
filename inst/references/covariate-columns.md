@@ -4823,6 +4823,18 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
+### DOSE_BLUELIGHT_JCM2 (**canonical for the nominal blue light fluence of the phototherapy session in force, in J/cm^2**)
+- **Description:** The nominal fluence (radiant exposure, the "dose" of phototherapy: irradiance x irradiation time) of the blue light treatment session currently in force, in J/cm^2; 0 when no treatment is in force. Time-varying: it switches between the session fluence and 0 as the treatment schedule turns on and off.
+- **Units:** J/cm^2
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- 0 means no irradiation. Enters the BLISS keratinocyte model twice: multiplied by the epidermal absorbance (`fabs_epidermis = 0.579`) inside an exponential proliferation factor, `theta_prol = a_prol * exp(b_prol * fabs_epidermis * DOSE_BLUELIGHT_JCM2)` (Felix Garza 2017 Eq. 14, `b_prol = -3.40e-3 cm^2/J`), and through step thresholds on the NOMINAL value that add a cytotoxic apoptosis rate of 0.039 /day at 500 to <750 J/cm^2 and 0.05 /day at >= 750 J/cm^2. The clinical regimen the paper verifies against is 90 J/cm^2 per 30-min session (Table 2).
+- **Source aliases:**
+  - `F` -- Felix Garza 2017 Eq. 14-15 ("fluence ... defined by the product of the irradiation time and the average intensity").
+  - `doseBL` / `fluenceBL` / `fluence` -- the authors' deposited MATLAB code (github.com/ZFelixGarza/BLISS).
+- **Example models:** `FelixGarza_2017_psoriasis_bluelight_qsp.R` (founding example; blue light, 453 nm, for mild plaque psoriasis).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, with the light treatment in the drug slot. The column carries the fluence over the whole period the model treats as irradiated, which is the source model's convention and not the 30-min session itself: the deposited code holds the fluence on for every whole day of a daily-treatment phase, and for the "three sessions per week" phase uses half-day slots, 2 days on and 0.5 day off. Build the column to that schedule (see the model's vignette); placing the fluence only on 30-min session windows gives a much weaker effect than the published simulations. Pulsed and continuous irradiation at the same average fluence are not distinguished by the model.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
