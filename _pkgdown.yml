@@ -8356,6 +8356,10 @@ navbar:
         href: articles/Ynineb_2025_propofol_remifentanil.html
       - text: "Propofol sheep (Ngamprasertwong 2016)"
         href: articles/Ngamprasertwong_2016_propofol_sheep.html
+      - text: "Propofol sm10 (Bang 2019)"
+        href: articles/Bang_2019_propofol.html
+      - text: "Propofol sm20 (Bang 2019)"
+        href: articles/Bang_2019_propofol.html
       - text: "Propranolol (DelFrari 2018)"
         href: articles/DelFrari_2018_propranolol.html
       - text: "Propranolol (Takechi 2018)"
@@ -11708,6 +11712,7 @@ articles:
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Bamgboye_2026_topiramate
+  - articles/Bang_2019_propofol
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid
   - articles/Barbolosi_2017_radioiodine

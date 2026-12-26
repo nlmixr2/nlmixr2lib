@@ -1,0 +1,324 @@
+---
+title: "Propofol and left ventricular long-axis systolic performance (Bang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol and left ventricular long-axis systolic performance (Bang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Bang JY, Kim S, Choi BM, Kim TY. (2019). Pharmacodynamic Analysis
+  of the Influence of Propofol on Left Ventricular Long-Axis Systolic
+  Performance in Cardiac Surgical Patients. *Journal of Korean Medical
+  Science* 34(16):e132.
+* Article: <https://doi.org/10.3346/jkms.2019.34.e132> (open access,
+  PMC6484179)
+
+Bang et al. raised the propofol effect-site concentration (Ce) in three steps
+in patients undergoing mitral valve surgery and measured the peak systolic
+lateral mitral annular velocity (Sm) by transesophageal tissue Doppler at each
+step. A decline in Sm of at least 10% (or at least 20%) from its value at the
+first step was scored as a binary "response", and the probability of response
+was related to Ce with a sigmoid Emax (logistic) model fitted in NONMEM with a
+Bernoulli likelihood:
+
+$$\text{Prob} = \frac{Ce^{\gamma}}{Ce_{50}^{\gamma} + Ce^{\gamma}}$$
+
+The 10% and 20% endpoints were fitted as two separate models, which the
+package ships as two files sharing this article:
+
+* `Bang_2019_propofol_sm10` -- probability of a >= 10% Sm decline
+  (output `prob_sm_decr10`);
+* `Bang_2019_propofol_sm20` -- probability of a >= 20% Sm decline
+  (output `prob_sm_decr20`).
+
+Neither model has a PK component: the propofol effect-site concentration is
+supplied per record as the covariate `CEFFECT` (ug/mL). In the source study
+it is the Ce displayed by a Schnider-model target-controlled-infusion (TCI)
+pump.
+
+# Population
+
+* 33 adults (26 men, 7 women) undergoing elective mitral valve surgery for
+  mitral regurgitation (21) or mitral and tricuspid regurgitation (12) at a
+  single centre in Seoul, Korea (Table 1). 38 were recruited; 2 were excluded
+  for atrial fibrillation or ischemic heart disease and 3 for poor Doppler
+  alignment.
+* Age 50.3 +/- 13.2 years; weight 65.6 +/- 9.6 kg; preoperative LVEF
+  61.7 +/- 8.9% (Table 1).
+* Anaesthesia: propofol effect-site TCI (Schnider model) with remifentanil TCI
+  (Minto model) at 20 ng/mL. After sternotomy the propofol Ce was titrated to a
+  bispectral index of 40-60 (Ce1) and then doubled (Ce2) and tripled (Ce3) at
+  10-minute intervals. Mean Ce1, Ce2 and Ce3 were 0.8 +/- 0.1, 1.6 +/- 0.2 and
+  2.4 +/- 0.3 ug/mL (Table 2).
+* Sm was 9.7 (9.3-10.2), 8.2 (7.5-9.1) and 7.5 (7.1-8.0) cm/s at Ce1, Ce2 and
+  Ce3 (mean, 95% CI; Table 2).
+
+The same information is stored in the model metadata:
+
+```{r population-meta}
+mod10 <- readModelDb("Bang_2019_propofol_sm10")
+mod20 <- readModelDb("Bang_2019_propofol_sm20")
+str(rxode2::rxode2(mod10)$population)
+```
+
+# Source trace
+
+| Model / parameter | Value | Source location |
+|---|---|---|
+| Sigmoid Emax probability | `Prob = Ce^gamma / (Ce50^gamma + Ce^gamma)` | Methods, "Pharmacodynamic modelling" equation |
+| Likelihood | Bernoulli, `L = R * Prob + (1 - R) * (1 - Prob)`; LAPLACE METHOD=conditional | Methods |
+| IIV model | log-normal, diagonal | Methods; Results |
+| sm10 `lec50` | log(1.40) ug/mL (RSE 13.3%) | Figure 3A caption and panel label; Results |
+| sm10 `lhill` | log(2.9) (RSE 43.1%) | Results; Figure 3A caption |
+| sm10 `etalec50` | 0.1477 = log(1 + 0.399^2) | Figure 3A caption (39.9% CV) |
+| sm10 `etalhill` | 0.1491 = log(1 + 0.401^2) | Results; Figure 3A caption (40.1% CV) |
+| sm20 `lec50` | log(2.14) ug/mL (RSE 12.5%) | Figure 3B caption and panel label; Results (2.1) |
+| sm20 `lhill` | log(4.3) (RSE 46.8%) | Results; Figure 3B caption |
+| sm20 `etalec50` | 0.1675 = log(1 + 0.427^2) | Figure 3B caption (42.7% CV) |
+| sm20 `etalhill` | 0.1225 = log(1 + 0.361^2) | Results (36.1% CV); see Assumptions and deviations |
+| `addSd_prob_sm_decr10`, `addSd_prob_sm_decr20` | fixed(0.001) | Not from the source; placeholder (see Assumptions and deviations) |
+| Ce95 check values | 3.86 and 4.23 ug/mL | Figure 3 caption and panel labels |
+
+# Typical-value curves (Figure 3)
+
+The typical-value curves are evaluated on a grid of effect-site
+concentrations. The model has no ODE state, so each grid point is an
+observation record that carries its own `CEFFECT` value.
+
+```{r typical}
+ce_grid <- seq(0, 6, by = 0.02)
+grid_events <- data.frame(
+  id = 1L,
+  time = seq_along(ce_grid) - 1,
+  evid = 0L,
+  amt = 0,
+  CEFFECT = ce_grid
+)
+
+typ10 <- rxode2::rxSolve(rxode2::zeroRe(mod10), grid_events) |>
+  as.data.frame() |>
+  dplyr::transmute(CEFFECT, endpoint = ">= 10% decline", prob = prob_sm_decr10)
+typ20 <- rxode2::rxSolve(rxode2::zeroRe(mod20), grid_events) |>
+  as.data.frame() |>
+  dplyr::transmute(CEFFECT, endpoint = ">= 20% decline", prob = prob_sm_decr20)
+typ <- dplyr::bind_rows(typ10, typ20)
+```
+
+## Published Ce50 and Ce95
+
+The paper reports the Ce with a 50% and a 95% probability of response. For a
+sigmoid Emax model these follow from the estimates as `Ce50` and
+`Ce50 * 19^(1/gamma)`; inverting the packaged typical curves must give the
+published values to the precision printed.
+
+```{r ce-anchors}
+invert_prob <- function(d, p) stats::approx(d$prob, d$CEFFECT, xout = p)$y
+
+anchors <- typ |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(
+    sim_ce50 = invert_prob(dplyr::pick(prob, CEFFECT), 0.5),
+    sim_ce95 = invert_prob(dplyr::pick(prob, CEFFECT), 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    pub_ce50 = c(1.40, 2.14),
+    pub_ce95 = c(3.86, 4.23)
+  )
+
+anchors |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Ce50 simulated (ug/mL)" = sim_ce50,
+    "Ce95 simulated (ug/mL)" = sim_ce95,
+    "Ce50 published (ug/mL)" = pub_ce50,
+    "Ce95 published (ug/mL)" = pub_ce95
+  ) |>
+  knitr::kable(digits = 3)
+
+# Deterministic: the published Ce95 is a function of the same Ce50 and gamma
+# the model carries, so only grid interpolation and the paper's rounding of
+# gamma (2.9, 4.3) separate the two sides.
+stopifnot(
+  all(abs(anchors$sim_ce50 - anchors$pub_ce50) < 0.01),
+  all(abs(anchors$sim_ce95 - anchors$pub_ce95) < 0.02)
+)
+```
+
+The agreement of the Ce95 values confirms that the printed gamma estimates
+(2.9 and 4.3) belong to the printed Ce50 estimates of the same endpoint.
+
+# Inter-individual variability (Figure 3 individual curves)
+
+Figure 3 overlays the individual predicted curves of the 33 patients on the
+typical curve. Here 200 virtual patients per endpoint are drawn from the
+model's log-normal IIV and the 5th, 50th and 95th percentiles of their curves
+are shown with the typical curve.
+
+```{r iiv}
+rxode2::rxSetSeed(20190423)
+n_subj <- 200L
+iiv_events <- data.frame(
+  id = rep(seq_len(n_subj), each = length(ce_grid)),
+  time = rep(seq_along(ce_grid) - 1, times = n_subj),
+  evid = 0L,
+  amt = 0,
+  CEFFECT = rep(ce_grid, times = n_subj)
+)
+
+iiv10 <- rxode2::rxSolve(mod10, iiv_events) |>
+  as.data.frame() |>
+  dplyr::transmute(id, CEFFECT, ec50, typ_ce50 = 1.40, endpoint = ">= 10% decline", prob = prob_sm_decr10)
+iiv20 <- rxode2::rxSolve(mod20, iiv_events) |>
+  as.data.frame() |>
+  dplyr::transmute(id, CEFFECT, ec50, typ_ce50 = 2.14, endpoint = ">= 20% decline", prob = prob_sm_decr20)
+iiv <- dplyr::bind_rows(iiv10, iiv20)
+
+iiv_summary <- iiv |>
+  dplyr::group_by(endpoint, CEFFECT) |>
+  dplyr::summarise(
+    q05 = stats::quantile(prob, 0.05),
+    q50 = stats::quantile(prob, 0.50),
+    q95 = stats::quantile(prob, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Bang 2019: probability of a 10% (left) and 20% (right) decline in Sm versus propofol effect-site concentration. Red line: typical value; band: 5th-95th percentile of 200 simulated individual curves."}
+ggplot(iiv_summary, aes(CEFFECT)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey70", alpha = 0.5) +
+  geom_line(aes(y = q50), linetype = 2) +
+  geom_line(data = typ, aes(y = prob), colour = "red", linewidth = 1) +
+  facet_wrap(~endpoint) +
+  labs(
+    x = "Effect-site concentration of propofol (ug/mL)",
+    y = "Probability of decrease of baseline Sm"
+  )
+```
+
+Each individual's probability at the typical Ce50 is 0.5 exactly when that
+individual's Ce50 equals the typical value, and is monotone in the individual
+Ce50 whatever the individual gamma. The median across subjects at the typical
+Ce50 is therefore 0.5 up to sampling error, which checks that the IIV is
+centred on the published typical values.
+
+```{r iiv-check}
+iiv_at_ce50 <- iiv |>
+  dplyr::group_by(endpoint, id) |>
+  dplyr::summarise(
+    p_at_typ = stats::approx(CEFFECT, prob, xout = typ_ce50[1])$y,
+    ec50 = ec50[1],
+    .groups = "drop"
+  )
+
+iiv_check <- iiv_at_ce50 |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(
+    median_p_at_typical_ce50 = stats::median(p_at_typ),
+    cv_ec50_pct = 100 * stats::sd(log(ec50)),
+    .groups = "drop"
+  )
+iiv_check |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Median P at typical Ce50" = median_p_at_typical_ce50,
+    "SD of log Ce50 x 100" = cv_ec50_pct
+  ) |>
+  knitr::kable(digits = 3)
+
+# Centre only (robust to which subjects land in the tails).
+stopifnot(all(abs(iiv_check$median_p_at_typical_ce50 - 0.5) < 0.1))
+```
+
+# Expected responses in the study design
+
+The study measured Sm at Ce1, Ce2 = 2 x Ce1 and Ce3 = 3 x Ce1. The table below
+gives the typical-value probability of each response at the cohort mean
+concentrations (Table 2). The mean Sm fell by 15% at Ce2 and 23% at Ce3
+(Table 2), consistent with a 10% decline being likely at Ce2 and a 20% decline
+being likely only at Ce3. Because a response is defined relative to Sm at
+Ce1, no response is possible at Ce1 itself; the Ce1 row shows only where the
+logistic curve sits at that concentration.
+
+```{r design}
+design_events <- data.frame(
+  id = 1L,
+  time = 0:2,
+  evid = 0L,
+  amt = 0,
+  CEFFECT = c(0.8, 1.6, 2.4)
+)
+design <- data.frame(
+  step = c("Ce1", "Ce2", "Ce3"),
+  CEFFECT = design_events$CEFFECT,
+  p10 = as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod10), design_events))$prob_sm_decr10,
+  p20 = as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod20), design_events))$prob_sm_decr20
+)
+
+design |>
+  dplyr::rename(
+    "Concentration step" = step,
+    "Mean Ce (ug/mL)" = CEFFECT,
+    "P(>= 10% Sm decline)" = p10,
+    "P(>= 20% Sm decline)" = p20
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# NCA
+
+The models describe the probability of a pharmacodynamic response as a
+function of a supplied effect-site concentration. They have no dose, no PK
+compartment and no concentration-time profile, so non-compartmental analysis
+does not apply; the Ce50 / Ce95 inversion above is the quantitative check
+against the published results.
+
+# Assumptions and deviations
+
+* **IIV of gamma for the 20% endpoint.** The paper prints two values. The
+  Results give gamma = 4.3 with RSE 46.8% and IIV 36.1% CV; the Figure 3B
+  caption gives 4.3 with RSE 36.8% and IIV 12.5% CV. The caption's 12.5%
+  repeats the Ce50 RSE printed two sentences earlier in the same caption, and
+  its 36.8% RSE differs from the Results value by one digit, so the
+  maintainers took the Results values (IIV 36.1% CV, `etalhill` = 0.1225).
+  No erratum was found (PubMed, Crossref and Europe PMC, checked
+  December 2026).
+* **Placeholder residual error.** The source likelihood is Bernoulli and has no
+  residual error. Each model carries `addSd_prob_sm_decr10` /
+  `addSd_prob_sm_decr20` fixed at 0.001 only so that the nlmixr2 observation
+  machinery accepts the probability output; this value is not from the paper.
+  To fit binary data, replace it with a Bernoulli likelihood.
+* **Response relative to Ce1.** A response is a decline from each patient's own
+  Sm at Ce1 (0.7-1.5 ug/mL in practice), not from an anaesthetic-free
+  baseline. The model curve below Ce1 is an extrapolation of the logistic form
+  and has no observational support.
+* **Other analyses not packaged.** The linear mixed-model regressions of Sm,
+  a' and LVEF on Ce (Table 3) are descriptive statistical summaries with no
+  reported variance components, and the generalized linear mixed-model
+  comparisons of echocardiographic variables between concentration steps are
+  hypothesis tests; neither is a pharmacodynamic model, so neither is
+  packaged.
+* **Remifentanil.** The Methods describe the remifentanil target as a plasma
+  concentration of 20 ng/mL and the Abstract as an effect-site concentration of
+  20 ng/mL. Remifentanil is not a model input; the Ce50 estimates apply to
+  propofol given with this high remifentanil concentration.
+* **Rounding.** The Results round Ce50-20% to 2.1 ug/mL; the Figure 3 caption
+  and panel give 2.14 ug/mL, which the model uses.

@@ -2853,6 +2853,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chang_2021_natalizumab_cel.R` (founding example; logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`).
 - **Notes:** The `cel` token matches `cel_count`, the count of the same lesions; a paper that models both reports the binary and the count from separate fits, and they are not derived from each other. Distinct from protocol "MRI rescue" criteria (one lesion > 0.8 cm3 or at least two lesions), which some trials use as a disease-recurrence definition: `prob_cel` is any lesion of any size. Distinct from new or enlarging T2 lesions, which would need their own endpoint token.
 
+### `prob_sm_decr10` (**probability of a >= 10% decline in peak systolic mitral annular velocity**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that the peak systolic lateral mitral annular velocity (Sm, transesophageal tissue Doppler; a marker of left ventricular long-axis systolic function) falls by at least 10% from its value at a reference anaesthetic concentration, as a sigmoid Emax function of the propofol effect-site concentration `CEFFECT`.
+- **Source aliases:** `Probability of 10% decrease of baseline Sm`, `Prob` (Bang 2019 Methods and Figure 3A).
+- **Example models:** `Bang_2019_propofol_sm10.R` (founding example; adults undergoing mitral valve surgery under propofol-remifentanil TCI).
+- **Notes:** The reference is the patient's own Sm at the first propofol concentration step (Ce1, titrated to BIS 40-60), not an anaesthetic-free baseline, so the probability is meaningful only for concentrations above that reference. It is not a measured Sm value. Distinct from `prob_sm_decr20` (the >= 20% threshold, fitted as a separate model).
+
+### `prob_sm_decr20` (**probability of a >= 20% decline in peak systolic mitral annular velocity**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. As `prob_sm_decr10`, with a decline of at least 20% from the Sm at the reference concentration.
+- **Source aliases:** `Probability of 20% decrease of baseline Sm`, `Prob` (Bang 2019 Methods and Figure 3B).
+- **Example models:** `Bang_2019_propofol_sm20.R` (founding example; adults undergoing mitral valve surgery under propofol-remifentanil TCI).
+- **Notes:** Fitted separately from `prob_sm_decr10` on the same binary data; the two probabilities are not constrained to be ordered at every concentration for an individual with different Ce50 and gamma draws.
+
 ### `prob_relapse` (**probability of a clinical relapse within an assessment period**)
 - **Type:** compartment
 - **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a patient has at least one clinical relapse within one assessment period of stated length (Chang 2021: 4 weeks), driven by an exposure or target-engagement value at the end of that period.
