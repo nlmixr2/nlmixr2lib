@@ -9000,6 +9000,10 @@ navbar:
         href: articles/Kaikousidis_2024_ropinirole.html
       - text: "Ropinirole misspecified (Kaikousidis 2024)"
         href: articles/Kaikousidis_2024_ropinirole.html
+      - text: "Ropinirole updrs irt (Chen 2021)"
+        href: articles/Chen_2021_ropinirole_updrs.html
+      - text: "Ropinirole updrs total (Chen 2021)"
+        href: articles/Chen_2021_ropinirole_updrs.html
       - text: "Ropivacaine (Ling 2025)"
         href: articles/Ling_2025_ropivacaine.html
       - text: "Ropivacaine (Ollier 2015)"
@@ -12022,6 +12026,7 @@ articles:
   - articles/Chen_2021_lorlatinib
   - articles/Chen_2021_lorlatinib_exposure_response
   - articles/Chen_2021_luspatercept
+  - articles/Chen_2021_ropinirole_updrs
   - articles/Chen_2021_sirolimus
   - articles/Chen_2021a_tacrolimus
   - articles/Chen_2021b_tacrolimus

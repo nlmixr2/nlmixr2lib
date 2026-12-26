@@ -1,0 +1,424 @@
+---
+title: "Ropinirole in advanced Parkinson's disease: UPDRS total-score and item-response models (Chen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ropinirole in advanced Parkinson's disease: UPDRS total-score and item-response models (Chen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chen et al. (2021) re-analysed the Unified Parkinson's Disease Rating Scale
+(UPDRS, original 1987 version, Parts I-III, 44 items scored 0-4, total 0-176)
+of the EASE-PD Adjunct trial: 24 weeks of ropinirole 24-hour prolonged release
+or placebo added to levodopa in advanced Parkinson's disease. They fitted the
+same longitudinal structure, a baseline plus a placebo shift and a symptomatic
+drug shift that develop with a first-order onset rate (their Eq 4), in two
+ways, and each is a separate file in nlmixr2lib:
+
+| Model | Observation | Form |
+|-------|-------------|------|
+| `Chen_2021_ropinirole_updrs_total` | UPDRS total score (TSM) | logit of score / 176; one onset rate; additive + proportional error on the logit scale |
+| `Chen_2021_ropinirole_updrs_irt` | each of the 44 item scores (IRM) | graded-response item response model on four latent severities, each with its own placebo shift and onset rate, and one common drug shift |
+
+Neither model could estimate a disease-progression slope over 24 weeks, so the
+progression term of the paper's Eqs 1-3 is absent from both.
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2021_ropinirole_updrs_total"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12601> (open access; PMC8099436). The
+  final estimates are in Supplementary Tables S1 and S2, each followed by the
+  NONMEM control stream.
+
+```{r load-models}
+# Expected warnings, and only these, are muffled: typical-value solves run
+# with the random effects removed ("multi-subject simulation without
+# 'omega'"), and the ordinal item model has no residual-error parameter ("No
+# sigma parameters").
+muffle_expected <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("without 'omega'|No sigma parameters", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+mod_tsm <- muffle_expected(rxode2::rxode(readModelDb("Chen_2021_ropinirole_updrs_total")))
+mod_irm <- muffle_expected(rxode2::rxode(readModelDb("Chen_2021_ropinirole_updrs_irt")))
+```
+
+# Population
+
+The longitudinal data are from EASE-PD Adjunct (Pahwa 2007), 391 patients with
+advanced Parkinson's disease on levodopa: mean age 66 years (34-87), mean
+weight 74 kg (42-144), 145 women and 246 men; 89 took selegiline, 91
+amantadine and 10 anticholinergics at entry (Chen 2021 Table 1). 190 placebo
+and 201 ropinirole patients contributed baseline item scores, and 189 and 200
+contributed longitudinal ones (11 visits over 24 weeks). The total-score model
+used 389 of these patients. Baseline data only were added from 161 patients
+with early Parkinson's disease not on levodopa (EASE-PD Monotherapy, Stocchi
+2008; 144 with a total score). Ropinirole was titrated individually (6-24
+mg/day per the paper's Methods); the models carry the drug as an arm
+indicator, not as an exposure.
+
+```{r population}
+str(mod_irm$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---------|-------|--------|
+| Longitudinal form, both models | Symptom = Baseline + (Placebo + Drug) (1 - exp(-k t)) | Chen 2021 Eq 4; Supplement code `$PRED` |
+| TSM logit scale | IPRE on logit(score / 176); score = 176 expit(IPRE) | Table S1 caption; TSM code (`NDV`, `NPHI`, `IPRED`) |
+| TSM baseline, advanced PD (`logite0`) | -1.14 | Table S1 THETA 4 |
+| TSM baseline, early PD (`logite0_early`) | -1.62568 FIX | TSM code `$THETA` 1 |
+| TSM placebo shift (`logit_placebo`) | -0.117 | Table S1 THETA 6 |
+| TSM drug shift (`logit_drug`) | -0.229 | Table S1 THETA 7 |
+| TSM onset rate (`lkplacebo`) | 0.133 /week | Table S1 THETA 5 |
+| TSM shared eta on placebo and drug shifts (`etalogit_placebo`) | CV 1.00 (variance 1.00) | Table S1 OMEGA(2,2); code `SHIFT`, `EFF` |
+| TSM eta on baseline (`etalogite0`) | SD 0.561; correlation 0.266 | Table S1 OMEGA(3,3), OMEGA(2,3) |
+| TSM residual (`propSd`, `addSd`) | 0.103, 0.196 on the logit scale | Table S1 THETA 2-3; code `W` |
+| IRM item characteristic curves (`discr_i*`, `diff_i*_k`, `fr_i*_k`) | 262 values, all FIX | IRM code `$THETA` 1-262 (Gottipati 2019); table below |
+| IRM graded-response model | P(score >= k) = expit(discr (psi - cumulative diff)) | IRM code 'Graded response model implementation' |
+| IRM UPDRS category mapping | UP0-UP4 from P0-P4 and the `fr` fractions | IRM code 'Probabilities', `ENDPT = 2` lines |
+| IRM item groups and side classes | items 1-17; 18, 19, 200, 207, 27-31; sided 201-206, 208-219 | IRM code `PATITEMS`, `NDEXITEMS`, `LEFTITEMS` |
+| IRM early-PD latent baselines (`psi0_prs`, `psi0_ndrs`, `psi0_drs`) | 0.535086, 0.219256, 0.357909 FIX | IRM code `$THETA` 263-265 |
+| IRM less-disabled-side decrease (`ldpsi_side`) | 1.95523 FIX | IRM code `$THETA` 266 |
+| IRM mixture probability, right side worse (`p_rightworse`) | 0.558 | Table S2 THETA 267; code `$MIX` |
+| IRM advanced-PD baseline shifts (`dpsi_*_adv`) | 0.671, 1.36, 0.311, 1.20 | Table S2 THETA 268-271 |
+| IRM placebo shifts (`plac_*`) | -0.167, -0.172, -0.300, -0.0591 | Table S2 THETA 272-275; Results |
+| IRM onset rates (`lkplacebo_*`) | 0.150, 0.299, 0.224, 0.274 /week | Table S2 THETA 276-279; Results |
+| IRM drug shift (`drug_psi`) and its fixed ratios (`fdrug_*`) | -0.539; 1, 1, 1 FIX | Table S2 THETA 280; code `$THETA` 281-283 |
+| IRM early-PD etas (`etapsi0_prs`, `etapsi0_ndrs`, `etapsi0_drs`) | block FIX | IRM code `$OMEGA FIX BLOCK(3)` |
+| IRM advanced-PD etas (`etadpsi_prs_adv`, `etadpsi_ndrs_adv`, `etadpsi_drss_adv`) | SD 1.38, 1.63, 1.22; correlations 0.790, 0.639, 0.755 | Table S2 OMEGA 4-6 |
+| IRM eta on the side decrease (`etaldpsi_side`) | CV 0.323 | Table S2 OMEGA(7,7) |
+
+The item characteristic curve parameters, one row per item, as packaged (the
+THETA numbers run consecutively in the order of the rows):
+
+```{r icc-table}
+ini_irm <- mod_irm$iniDf
+icc <- ini_irm[grepl("^(discr|diff|fr)_i[0-9]+", ini_irm$name), c("name", "est", "label")]
+icc$item <- as.integer(sub("^[a-z]+_i([0-9]+).*$", "\\1", icc$name))
+icc$what <- sub("^([a-z]+)_i[0-9]+(_([0-9]))?$", "\\1\\3", icc$name)
+item_names <- icc |>
+  filter(what == "discr") |>
+  mutate(item_name = sub("^UPDRS item [0-9]+ \\((.*)\\): discrimination.*$", "\\1", label)) |>
+  select(item, item_name)
+icc_wide <- icc |>
+  select(item, what, est) |>
+  mutate(est = signif(est, 4)) |>
+  pivot_wider(names_from = what, values_from = est) |>
+  left_join(item_names, by = "item")
+icc_wide$order <- match(icc_wide$item, c(1:19, 200:219, 27:31))
+icc_wide |>
+  arrange(order) |>
+  select(item, item_name, discr, diff1, diff2, diff3, diff4, any_of(c("fr0", "fr1", "fr2", "fr3", "fr4"))) |>
+  rename("Item code" = item, "UPDRS item" = item_name, "Discrimination" = discr) |>
+  knitr::kable()
+stopifnot(nrow(icc) == 262, nrow(icc_wide) == 44)
+```
+
+# Structure checks
+
+## Total-score model against its closed form
+
+A typical-value solve must reproduce
+`176 * expit(logite0 + (logit_placebo + logit_drug * ON_TREATMENT) * (1 - exp(-k t)))`
+exactly.
+
+```{r tsm-closed-form}
+weeks <- c(0, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+ev_tv <- expand.grid(time = weeks, id = 1:2)[, c("id", "time")] |>
+  mutate(ON_TREATMENT = id - 1L, STUDY_EASE_PD_MONO = 0, evid = 0)
+tv_tsm <- muffle_expected(rxSolve(zeroRe(mod_tsm), ev_tv, returnType = "data.frame"))
+cf <- 176 * plogis(-1.14 + (-0.117 - 0.229 * tv_tsm$ON_TREATMENT) * (1 - exp(-0.133 * tv_tsm$time)))
+stopifnot(max(abs(tv_tsm$updrs_total - cf)) < 1e-8)
+tv_tsm |>
+  filter(time %in% c(0, 24)) |>
+  select(ON_TREATMENT, time, updrs_total) |>
+  rename("Ropinirole arm" = ON_TREATMENT, "Week" = time, "Typical UPDRS total" = updrs_total) |>
+  knitr::kable(digits = 2)
+```
+
+The typical patient changes by
+`r round(tv_tsm$updrs_total[tv_tsm$id == 1 & tv_tsm$time == 24] - tv_tsm$updrs_total[tv_tsm$id == 1 & tv_tsm$time == 0], 1)`
+points on placebo and
+`r round(tv_tsm$updrs_total[tv_tsm$id == 2 & tv_tsm$time == 24] - tv_tsm$updrs_total[tv_tsm$id == 2 & tv_tsm$time == 0], 1)`
+on ropinirole by week 24. The paper's Results quote placebo and drug effects
+of -3.7 and -6.5 (on the points scale), a sum of -10.2 for the ropinirole
+arm.
+
+## Item-response model: probabilities and latent trajectories
+
+For every one of the 44 items, the five UPDRS score probabilities must sum to
+one at any latent severity, and the latent severities of a typical patient
+must follow Eq 4 exactly. The typical patient is pinned to the
+right-side-worse class (`mixest = 1`).
+
+```{r irm-structure}
+codes <- c(1:19, 200:219, 27:31)
+ev_items <- expand.grid(ITEM_UPDRS = codes, time = c(0, 4, 24), id = 1:2)[, c("id", "time", "ITEM_UPDRS")] |>
+  mutate(ON_TREATMENT = id - 1L, STUDY_EASE_PD_MONO = 0, mixest = 1L, evid = 0)
+tv_irm <- muffle_expected(rxSolve(zeroRe(mod_irm), ev_items, returnType = "data.frame"))
+psum <- with(tv_irm, up0 + up1 + up2 + up3 + up4)
+stopifnot(max(abs(psum - 1)) < 1e-12, all(tv_irm$up0 >= 0), all(tv_irm$up4 >= 0))
+
+# Eq 4 for the patient-reported latent variable, ropinirole arm.
+prs <- tv_irm |> filter(id == 2, ITEM_UPDRS == 1)
+cf_prs <- 0.535086 + 0.671 + (-0.167 - 0.539 * (prs$time > 0)) * (1 - exp(-0.150 * prs$time))
+stopifnot(max(abs(prs$psi - cf_prs)) < 1e-10)
+# Left-side items are on the less-disabled side when the right side is worse.
+left <- tv_irm |> filter(id == 1, ITEM_UPDRS == 201)
+cf_left <- 0.357909 - 1.95523 + 1.20 + (-0.0591) * (1 - exp(-0.274 * left$time))
+stopifnot(max(abs(left$psi - cf_left)) < 1e-10)
+
+tv_irm |>
+  group_by(id, time) |>
+  summarise(expected_total = sum(updrs_item_expected), .groups = "drop") |>
+  mutate(arm = ifelse(id == 2, "ropinirole", "placebo")) |>
+  select(arm, time, expected_total) |>
+  rename("Arm" = arm, "Week" = time, "Typical expected UPDRS total" = expected_total) |>
+  knitr::kable(digits = 2)
+```
+
+## Latent-variable time courses (Figure 3)
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Chen 2021: typical change from baseline of the four latent severity variables in each arm."}
+grid <- seq(0, 30, by = 0.25)
+latent <- tibble::tibble(
+  variable = c("patient-reported", "non-sided", "sided, more-disabled side", "sided, less-disabled side"),
+  placebo = c(-0.167, -0.172, -0.300, -0.0591),
+  k = c(0.150, 0.299, 0.224, 0.274)
+) |>
+  tidyr::crossing(time = grid, arm = c("placebo", "ropinirole")) |>
+  mutate(change = (placebo - 0.539 * (arm == "ropinirole")) * (1 - exp(-k * time)))
+ggplot(latent, aes(time, change, colour = variable)) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(x = "Week", y = "Change in latent severity", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort and simulation
+
+200 patients per arm, followed at 11 visits over 24 weeks. The random effects
+are drawn in base R from the packaged variance-covariance matrices and passed
+to the typical-value models as data columns, and the item scores are drawn in
+base R from the simulated score probabilities, so the cohort is the same on
+every machine. The baseline-worse side is drawn with the packaged mixture
+probability and passed as `mixest`.
+
+```{r cohort}
+n_arm <- 200
+ids <- seq_len(2 * n_arm)
+arm <- as.integer(ids > n_arm)
+omega_of <- function(ui, etas) {
+  om <- ui$omega
+  om[etas, etas, drop = FALSE]
+}
+
+om_tsm <- omega_of(mod_tsm, c("etalogit_placebo", "etalogite0"))
+set.seed(20210401)
+eta_tsm <- matrix(rnorm(2 * length(ids)), ncol = 2) %*% chol(om_tsm)
+
+ev_tsm <- expand.grid(time = weeks, id = ids)[, c("id", "time")] |>
+  mutate(
+    ON_TREATMENT = arm[id], STUDY_EASE_PD_MONO = 0,
+    etalogit_placebo = eta_tsm[id, 1], etalogite0 = eta_tsm[id, 2],
+    evid = 0
+  )
+sim_tsm <- muffle_expected(rxSolve(zeroRe(mod_tsm), ev_tsm, omega = NA, returnType = "data.frame"))
+# Residual error on the logit scale (Table S1 THETA 2-3), drawn in base R.
+set.seed(20210404)
+w <- sqrt((0.103 * sim_tsm$updrs_total_logit)^2 + 0.196^2)
+sim_tsm$score <- 176 * plogis(sim_tsm$updrs_total_logit + w * rnorm(nrow(sim_tsm)))
+stopifnot(sd(sim_tsm$updrs_total[sim_tsm$time == 0]) > 5)
+
+om_irm <- omega_of(mod_irm, c("etadpsi_prs_adv", "etadpsi_ndrs_adv", "etadpsi_drss_adv"))
+set.seed(20210402)
+eta_irm <- matrix(rnorm(3 * length(ids)), ncol = 3) %*% chol(om_irm)
+eta_side <- rnorm(length(ids), 0, sqrt(mod_irm$omega["etaldpsi_side", "etaldpsi_side"]))
+mix_class <- ifelse(runif(length(ids)) < 0.558, 1L, 2L)
+
+ev_irm <- expand.grid(ITEM_UPDRS = codes, time = weeks, id = ids)[, c("id", "time", "ITEM_UPDRS")] |>
+  mutate(
+    ON_TREATMENT = arm[id], STUDY_EASE_PD_MONO = 0,
+    etadpsi_prs_adv = eta_irm[id, 1], etadpsi_ndrs_adv = eta_irm[id, 2], etadpsi_drss_adv = eta_irm[id, 3],
+    etaldpsi_side = eta_side[id], mixest = mix_class[id],
+    evid = 0
+  )
+sim_irm <- muffle_expected(rxSolve(zeroRe(mod_irm), ev_irm, omega = NA, returnType = "data.frame"))
+stopifnot(all(tapply(sim_irm$leftworse, sim_irm$id, mean) == mix_class - 1L))
+set.seed(20210403)
+u <- runif(nrow(sim_irm))
+cum <- with(sim_irm, cbind(up0, up0 + up1, up0 + up1 + up2, up0 + up1 + up2 + up3))
+sim_irm$score <- rowSums(u > cum)
+
+tot_irm <- sim_irm |>
+  group_by(id, time) |>
+  summarise(ON_TREATMENT = first(ON_TREATMENT), score = sum(score), expected = sum(updrs_item_expected), .groups = "drop")
+```
+
+# Visual predictive check of the total score (Figure 2)
+
+```{r fig2, fig.cap = "Replicates the simulated bands of Figure 2 of Chen 2021: 5th, 50th and 95th percentiles of the UPDRS total score simulated from the item response model (summed item scores) and from the total-score model, by arm."}
+vpc <- bind_rows(
+  tot_irm |> transmute(model = "item response model", ON_TREATMENT, time, score),
+  sim_tsm |> transmute(model = "total score model", ON_TREATMENT, time, score)
+) |>
+  mutate(arm = ifelse(ON_TREATMENT == 1, "ropinirole", "placebo")) |>
+  group_by(model, arm, time) |>
+  summarise(p05 = quantile(score, 0.05), p50 = median(score), p95 = quantile(score, 0.95), .groups = "drop")
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line() +
+  facet_grid(model ~ arm) +
+  labs(x = "Week", y = "UPDRS total score") +
+  theme_bw()
+```
+
+In the paper's Figure 2 the simulated median band runs from about 40 points
+at baseline to about 38 (placebo) and 32 (ropinirole) at week 24 for both
+models. Here the item response model gives
+`r paste(round(vpc$p50[vpc$model == "item response model" & vpc$time %in% c(0, 24)]), collapse = ", ")`
+and the total-score model
+`r paste(round(vpc$p50[vpc$model == "total score model" & vpc$time %in% c(0, 24)]), collapse = ", ")`
+(placebo baseline and week 24, then ropinirole baseline and week 24).
+
+# Change from baseline at week 24 against the paper
+
+The paper reports the median (90% confidence interval) change in total UPDRS
+at week 24 from each model. The simulated medians below are per-patient
+changes in the virtual cohort: for the total-score model including the
+logit-scale residual error, and for the item response model both as summed
+simulated item scores and as summed expected item scores.
+
+```{r week24}
+chg_tsm <- sim_tsm |>
+  group_by(id) |>
+  summarise(ON_TREATMENT = first(ON_TREATMENT), chg = score[time == 24] - score[time == 0])
+chg_irm <- tot_irm |>
+  group_by(id) |>
+  summarise(
+    ON_TREATMENT = first(ON_TREATMENT),
+    chg_score = score[time == 24] - score[time == 0],
+    chg_expected = expected[time == 24] - expected[time == 0]
+  )
+cmp <- tibble::tibble(
+  model = rep(c("total score model", "item response model"), each = 2),
+  arm = rep(c("placebo", "ropinirole"), 2),
+  paper = c(-3.7, -9.3, -2.0, -9.0),
+  lo = c(-5.4, -11, -4.0, -11),
+  hi = c(-2.0, -7.3, -1.0, -8.0),
+  simulated = c(
+    tapply(chg_tsm$chg, chg_tsm$ON_TREATMENT, median),
+    tapply(chg_irm$chg_score, chg_irm$ON_TREATMENT, median)
+  ),
+  expected = c(NA, NA, tapply(chg_irm$chg_expected, chg_irm$ON_TREATMENT, median))
+)
+cmp |>
+  mutate(paper = sprintf("%.1f (%.1f to %.1f)", paper, lo, hi)) |>
+  select(model, arm, paper, simulated, expected) |>
+  rename(
+    "Model" = model, "Arm" = arm, "Paper median (90% CI)" = paper,
+    "Simulated median, sampled scores" = simulated,
+    "Simulated median, expected scores" = expected
+  ) |>
+  knitr::kable(digits = 2)
+
+# The cohort is drawn in base R, so these medians are machine-independent.
+# Each must fall inside the paper's 90% confidence interval: a sign error, a
+# misplaced drug shift or a wrong logit scale moves them outside it.
+stopifnot(
+  all(cmp$simulated[1:2] > cmp$lo[1:2] & cmp$simulated[1:2] < cmp$hi[1:2]),
+  all(cmp$expected[3:4] > cmp$lo[3:4] & cmp$expected[3:4] < cmp$hi[3:4]),
+  # The drug-minus-placebo difference, which the paper's power analysis
+  # targets: 5.6 points from the paper's TSM medians, 7.0 from its IRM ones.
+  abs(diff(cmp$simulated[1:2]) + 5.6) < 2.5,
+  abs(diff(cmp$expected[3:4]) + 7.0) < 2.5
+)
+```
+
+The total-score medians and the item model's expected-score medians fall
+inside the paper's intervals. The item model's sampled-score medians, sums of
+integer item scores, are `r cmp$simulated[3]` and `r cmp$simulated[4]`
+points against interval bounds of -1.0 to -4.0 and -8.0 to -11.0; they move
+in whole points with the cohort, so the expected-score medians are the
+summary asserted on.
+
+# Non-compartmental analysis
+
+Neither model has a drug input or a concentration, so PKNCA does not apply.
+The structure checks above (closed forms, probability sums) and the week-24
+comparison take its place.
+
+# Assumptions and deviations
+
+* **TSM residual error on the logit scale.** The NONMEM code adds the error as
+  `Y = 176 * expit(IPRE + W * EPS(1)) + EPS(2)` with
+  `W = sqrt((THETA(2) * IPRE)^2 + THETA(3)^2)`, i.e. an additive plus
+  proportional error on the logit-scale prediction. nlmixr2's `logitNorm()`
+  transform scales a `prop()` term with the natural-scale prediction, which is
+  a different model, so the packaged observation is the logit-scale variable
+  `updrs_total_logit` with `add(addSd) + prop(propSd) + combined2()`; to fit or
+  compare data, supply `log(score / (176 - score))`. The 0-176 score is the
+  output `updrs_total`. The code's second, natural-scale error `EPS(2)`
+  (variance 0.1 FIX, an SD of 0.32 points) is not encoded.
+* **TSM onset-rate eta.** The code's `ETA(1)` on the onset rate has variance
+  `0 FIX` and is omitted.
+* **Final estimates.** Values come from Supplementary Tables S1 and S2. The
+  control streams after them carry the initial estimates of the final run
+  and differ slightly (for example TSM placebo shift -0.113985 vs -0.117, IRM
+  THETA 270 0.307978 vs 0.311, IRM `OMEGA(7,7)` 0.130808 vs 0.323^2).
+  Fixed values (the 262 item characteristic curve parameters, the early-stage
+  baselines and their variances, and THETA 266 and 281-283) come from the
+  control streams, where they are marked FIX.
+* **Omega scales.** Table S1 and S2 report the eta of an exponential parameter
+  as a "coefficient of variation" and the eta of an additive latent baseline
+  as a "standard deviation"; both are taken as the SD of the eta (variance =
+  value squared). For the TSM placebo/drug eta this agrees with the control
+  stream's initial variance of 1.004; the IRM block variances agree with the
+  stream's block to the printed precision.
+* **Early-stage study.** Only baseline data of EASE-PD Monotherapy were
+  analysed. Both models select its fixed baselines with
+  `STUDY_EASE_PD_MONO = 1`. The item model then has no time course for those
+  patients, as in the code; the total-score model applies the same time
+  course to every post-baseline record, also as in the code, but nothing in
+  the data informs it for that study.
+* **Item model mixture.** `mix()` assigns each simulated patient to the
+  right-side-worse class with probability 0.558; a `mixest` data column (1 =
+  right side worse, 2 = left side worse) pins the class, as in this vignette.
+* **Category mapping.** The item characteristic curves belong to the joint
+  UPDRS / MDS-UPDRS model of Gottipati 2019, and the code maps its latent-scale
+  categories onto UPDRS scores with fixed fractions. Some mappings are not
+  monotone (item 7 assigns the latent category 2 to UPDRS score 3; items
+  207-211 assign category 3 to score 4). They are packaged as coded.
+* **Visit schedule.** The paper states 11 visits over 24 weeks from baseline
+  but not their timing, and the observations in its Figure 2 cluster at weeks
+  4, 12 and 24. The cohort uses weeks 0, 1, 2, 3, 4, 6, 8, 12, 16, 20 and 24;
+  the week-24 comparison does not depend on the choice.
+* **Cohort.** Arms of 200 patients with no covariates beyond the arm; the
+  paper's medians and intervals come from its own simulations, whose size is
+  not reported.
+* **Not reproduced.** The power curves of Figure 4 rest on the individual
+  objective-function contributions of the fit to the trial data and cannot be
+  rebuilt from the published parameters. The observed percentiles of Figure 2
+  need the trial data; only the simulated bands are shown.
+* **Observation names.** `updrs_total_logit`, `updrs_item` and the latent
+  severities `psi_prs`, `psi_ndrs`, `psi_drss` and `psi_drsd` are not yet in
+  the compartment register (`updrs` there is the MDS-UPDRS total, 0-236), so
+  the convention check flags the single observation of each model; a second
+  model with the same endpoint is the trigger to register them.
