@@ -9656,6 +9656,10 @@ navbar:
         href: articles/Leegwater_2025_cotrimoxazole.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sulfathiazole mls rat (Vitkova 2021)"
+        href: articles/Vitkova_2021_sulfathiazole_rat.html
+      - text: "Sulfathiazole rat (Vitkova 2021)"
+        href: articles/Vitkova_2021_sulfathiazole_rat.html
       - text: "Sumatriptan (Lee 2015)"
         href: articles/Lee_2015_sumatriptan.html
       - text: "Sumatriptan (Ohk 2022)"
@@ -14688,6 +14692,7 @@ articles:
   - articles/Vinnard_2017_isoniazid
   - articles/Vinnard_2017_rifampicin
   - articles/Visscher_2025_parathyroidHormone
+  - articles/Vitkova_2021_sulfathiazole_rat
   - articles/Volkova_2023_lipidLowering_mace_mbma
   - articles/Volkova_2025_SLE_ifn_qsp
   - articles/Voller_2017_phenobarbital
