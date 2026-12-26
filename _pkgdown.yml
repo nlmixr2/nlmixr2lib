@@ -2750,6 +2750,8 @@ navbar:
         href: articles/Gasthuys_2018_desmopressin_piglet.html
       - text: "Deutenzalutamide (Liu 2024)"
         href: articles/Liu_2024_deutenzalutamide.html
+      - text: "Deuterium (Kanhai 2022)"
+        href: articles/Kanhai_2022_deuterium.html
       - text: "Deuterium (Liu 2019)"
         href: articles/Liu_2019_deuterium.html
       - text: "Deuterium (Liu 2019b)"
@@ -12972,6 +12974,7 @@ articles:
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
+  - articles/Kanhai_2022_deuterium
   - articles/Kanodia_2021_ampreloxetine
   - articles/Kapitanov_2025_dupilumab
   - articles/Kappelhoff_2005_indinavir

@@ -894,6 +894,22 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Example models:** `Ahlstrom_2010_nicotinicAcid_rat.R`.
 - **Notes:** NiAc inhibits hydrolysis of TG to NEFA; NEFA formation is also suppressed by a moderator transit chain (`precursor1`.. `precursor8`) representing insulin-like delayed feedback, with a NiAc-independent capillary release term setting the lower physiological limit.
 
+### galactosylceramide_fast (**canonical fast-turnover beta-galactosylceramide deuterium-enrichment pool**)
+- **Type:** compartment
+- **Role:** Deuterium enrichment fraction (dimensionless, 0-1) of the metabolically active (fast-turnover) pool of myelin breakdown lipid beta-D-galactosylceramide (beta-GalC) in cerebrospinal fluid, driven by body-water deuterium enrichment in a precursor-product labelling model.
+- **Source aliases:**
+  - `A2` ("Enrichment beta-GalC (fast)") -- Kanhai 2016 Supplement Eq. 5 and Kanhai 2022 Figure 1.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `d/dt(galactosylceramide_fast) = kout_galactosylceramide_fast * (Cc - galactosylceramide_fast)`).
+- **Notes:** Spelled out in full per the maintainers' compartment-naming convention. Scales by `frac_galactosylceramide_fast` to produce the observed CSF enrichment output `enrichment_galactosylceramide`.
+
+### sulfatide_fast (**canonical fast-turnover N-octadecanoyl-sulfatide deuterium-enrichment pool**)
+- **Type:** compartment
+- **Role:** Deuterium enrichment fraction (dimensionless, 0-1) of the metabolically active (fast-turnover) pool of myelin breakdown lipid N-octadecanoyl-sulfatide (NO-Sulf) in cerebrospinal fluid, driven by body-water deuterium enrichment in a precursor-product labelling model.
+- **Source aliases:**
+  - `Enrichment NO-Sulf (fast)` -- Kanhai 2022 Figure 1 (parallel to Eq. 5 of Kanhai 2016 Supplement).
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `d/dt(sulfatide_fast) = kout_sulfatide_fast * (Cc - sulfatide_fast)`).
+- **Notes:** Spelled out as `sulfatide_fast` rather than `sulf_fast` to avoid collision with the registered `sulf` phase-II sulphate-conjugate metabolite suffix. Scales by `frac_sulfatide_fast` to produce the observed CSF enrichment output `enrichment_sulfatide`.
+
 ---
 
 ## Purine metabolism (Hill-McManus 2017)
@@ -5055,6 +5071,22 @@ One family in this section is validated by shape rather than by enumeration -- s
   - `TEMP` -- Bienert 2010 Table 4 and Eq. 7.
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
+
+### enrichment_galactosylceramide (**canonical CSF beta-galactosylceramide deuterium-enrichment output**)
+- **Type:** compartment
+- **Role:** Observed change-from-baseline deuterium enrichment fraction (dimensionless, 0-1) of beta-D-galactosylceramide (beta-GalC) in cerebrospinal fluid, computed algebraically as the product of `galactosylceramide_fast` and the individual fast-turnover fraction.
+- **Source aliases:**
+  - `Enrichment_BGalC` / `Enrichment beta-GalC in CSF` -- Kanhai 2016 Supplement Eq. 6 and Kanhai 2022 Figure 1.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; additive residual error `addSd_enrichment_galactosylceramide`).
+- **Notes:** Algebraic output (not an ODE state), spelled out per the maintainers' output-naming convention. Represents the average deuterium fraction across the 78 measurable hydrogen atoms of CSF beta-GalC.
+
+### enrichment_sulfatide (**canonical CSF N-octadecanoyl-sulfatide deuterium-enrichment output**)
+- **Type:** compartment
+- **Role:** Observed change-from-baseline deuterium enrichment fraction (dimensionless, 0-1) of N-octadecanoyl-sulfatide (NO-Sulf) in cerebrospinal fluid, computed algebraically as the product of `sulfatide_fast` and the individual fast-turnover fraction.
+- **Source aliases:**
+  - `Enrichment NO-Sulf in CSF` -- Kanhai 2022 Figure 1 (parallel to Kanhai 2016 Supplement Eq. 6).
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; additive residual error `addSd_enrichment_sulfatide`).
+- **Notes:** Algebraic output (not an ODE state), spelled out per the maintainers' output-naming convention and avoiding the `sulf` sulphate-conjugate metabolite suffix. Represents the average deuterium fraction across the 68 measurable hydrogen atoms of CSF NO-Sulf.
 
 ## Adaptive-resistance bacterial states
 

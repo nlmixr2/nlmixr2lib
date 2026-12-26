@@ -471,6 +471,17 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 - **Example models:** `Wassef_2026_cefazolin.R` (founding example; uncentred exponential `exp(0.033 * BODYWATER_PCT)` on the peripheral volume V2 of a two-compartment cefazolin model in adults undergoing abdominal surgery, most with obesity; replaced height on V2 when BIA-measured covariates entered the search).
 - **Notes:** Named `_PCT` in parallel with `BODYFAT_PCT`. Deliberately NOT `TBW_PCT`: "TBW" is total body WEIGHT in much of the obesity-dosing literature (the founding paper itself uses it that way), so a `TBW_` prefix would be ambiguous. In adults the fraction runs roughly inverse to body-fat percentage (fat-free mass is about 73 % water), so a model carrying both should receive measured pairs rather than independently drawn values. An absolute body-water mass in kg (`WTRAMT`) would need its own canonical.
 
+### BODYWATER_L (**canonical for absolute total body water volume**)
+- **Description:** Absolute total body water volume in litres, either predicted anthropometrically (e.g. Watson 1980 formula from sex, height, weight and age) or measured by dilution / bioimpedance. Time-fixed at baseline unless the source paper states otherwise.
+- **Units:** L
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- normalised to 35.6 L (`BODYWATER_L / 35.6`) as a proportional covariate on daily water intake in `Kanhai_2022_deuterium.R` (Kanhai 2022 Table 2 footnote a; Kanhai 2016 Supplement Eq. 2).
+- **Source aliases:**
+  - `TBW` -- Kanhai 2016 Supplement Eq. 2 and Kanhai 2022 Methods ("theoretical estimate of subjects' total body water -- based on their sex, height, weight, and age", Watson 1980).
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; proportional scaling `cl = exp(lcl + etalcl) * (BODYWATER_L / 35.6)` on daily water input/output DWI).
+- **Notes:** Sibling of `BODYWATER_PCT` carrying absolute volume in litres (`_L`) rather than a percentage of body weight. Deliberately NOT `TBW`: "TBW" denotes total body weight across much of the obesity-dosing literature. Record the estimation formula or assay method in the per-model `covariateData[[BODYWATER_L]]$notes`.
+
 ### FFM_TRUNK (**canonical for abdominal-trunk segmental fat-free mass**)
 - **Description:** Fat-free mass of the trunk segment (abdomen and thorax, excluding limbs and head) measured by segmental bioimpedance analysis or DEXA. Time-fixed at baseline unless the source paper states otherwise. A regional lean-mass measure, distinct from whole-body `FFM`.
 - **Units:** kg
@@ -6453,6 +6464,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `Rate` (multiplied by 24) -- used in `Zahr_2021_hydroxychloroquine.R` (Zahr 2021 Eq. 3, `CHCQ x (CL/F) = Rate`, "Rate = dose/Interdose Interval").
 - **Example models:** `Zahr_2021_hydroxychloroquine.R` (dose rate of the algebraic mean steady-state whole-blood concentration model in childhood-onset SLE; the paper's own Figure 4 plateau is reproduced only with the labelled sulfate milligrams).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled out per the naming ruling for new covariates. The salt is part of the definition: hydroxychloroquine sulfate 200 mg contains about 155 mg of hydroxychloroquine base, so a model fitted to base-equivalent doses must say so in its own notes rather than reuse this column unchanged. Because the founding model has no time dimension, the column replaces dosing events: a consumer puts the dose level on observation rows instead of supplying `amt`.
+
+### DOSE_D2O_MLD (**canonical for daily pure deuterium oxide intake**)
+- **Description:** Daily oral intake of pure deuterium oxide (D2O), in mL/day (e.g. 84 mL/day during 120 mL/day of 70% D2O labelling and 0 mL/day during washout). Time-varying per-record covariate evaluated with last-observation-carried-forward (`locf`) interpolation.
+- **Units:** mL/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- time-varying input rate driving both D2O influx and the body-water turnover rate constant `Kbw = (DDD + DWI) / BW` (Kanhai 2016 Supplement Eqs. 1-4), replacing dose event records.
+- **Source aliases:**
+  - `DDD` (in L/day; `DOSE_D2O_MLD / 1000`) -- Kanhai 2016 Supplement Eqs. 1, 3, 4 ("daily D2O dose") and Kanhai 2022 Methods ("120 ml of 70% D2O daily for 70 days").
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `ddd <- DOSE_D2O_MLD / 1000` L/day drives both `d/dt(central)` influx and the `(ddd + cl) / vc` body-water turnover rate constant).
+- **Notes:** Member of the `DOSE_<DRUG>_<UNITS>` family, following the chemical-formula token precedent of `DOSE_MGSO4_*_G` and the per-day suffix of `DOSE_HYDROXYCHLOROQUINE_MGD`. A time-varying covariate is required rather than infusion dosing events because the published body-water turnover equation places `DDD` inside the outflow rate constant `Kbw = (DDD + DWI) / BW` as well as in the input term.
 
 ### DOSE_PB_MGD (**canonical for total daily phenobarbital dose**)
 - **Description:** Patient's own total daily dose of phenobarbital (mg), summed across the day's administrations and NOT normalised by body weight. Per-record covariate; constant while the regimen is stable and updated when the prescriber alters the daily dose.
@@ -13319,6 +13341,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
   - population `IOPD` / `LOPD` (Mini-COMET vs COMET) -- Rachedi 2025; IOPD = 1.
 - **Example models:** `Rachedi_2025_avalglucosidaseAlfa_gmfm88.R`, `Rachedi_2025_avalglucosidaseAlfa_qmft.R` (selects the population-specific intercept, baseline-covariate effects, centring medians and motor-improvement asymptote of the jointly fitted IOPD / LOPD motor-function models).
 - **Notes:** Spelled out rather than `DIS_IOPD`, following the `DIS_DILATED_CARDIOMYOPATHY` precedent (the acronym form was rejected there). The reference is the late-onset form because the two phenotypes partition a Pompe disease cohort; a model that contrasts Pompe disease against a non-Pompe population needs a separate `DIS_POMPE` indicator.
+
+### DIS_MULTIPLE_SCLEROSIS (**canonical for multiple sclerosis disease-state indicator**)
+- **Description:** 1 = patient with multiple sclerosis (in the founding model, primary progressive or secondary progressive multiple sclerosis diagnosed by revised McDonald criteria for at least 1 year); 0 = non-MS reference (healthy adult subjects in the founding pooled analysis). Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (non-MS reference; healthy adult subjects from Kanhai 2016 in the founding model).
+- **Source aliases:**
+  - `MS` ("MS patients" vs "healthy subjects") -- Kanhai 2022 Table 2 and Results.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; multiplicative power effects `e_dis_multiple_sclerosis_frac_galactosylceramide_fast^DIS_MULTIPLE_SCLEROSIS` with ratio 0.817 on CSF beta-GalC fast-turnover fraction and `e_dis_multiple_sclerosis_frac_sulfatide_fast^DIS_MULTIPLE_SCLEROSIS` with ratio 0.506 on CSF NO-Sulf fast-turnover fraction).
+- **Notes:** Spelled out rather than `DIS_MS` (which would also sit one letter from `DIS_MM` for multiple myeloma), following the spelled-out `DIS_<CONDITION>` convention. Preferred over the `DIS_HEALTHY` complement so the published MS-vs-healthy ratios transfer in the paper's native direction without inversion or re-baselining, matching the rule recorded under `DIS_DUOD_ULCER`. Scope: specific because the reference complement is paper-defined; promote to general if a second paper contrasts multiple sclerosis patients against a non-MS reference.
 
 ## Treatment-emergent adverse-event indicators
 

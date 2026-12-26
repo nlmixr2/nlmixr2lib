@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kanhai 2022 deuterium oxide myelin lipid labeling model for CSF beta-galactosylceramide (beta-GalC) and N-octadecanoyl-sulfatide (NO-Sulf) ([doi:10.1111/cts.13181](https://doi.org/10.1111/cts.13181)) -- pooled healthy adults and patients with progressive multiple sclerosis (registers `DOSE_D2O_MLD`, `BODYWATER_L`, `DIS_MULTIPLE_SCLEROSIS`, `galactosylceramide_fast`, `sulfatide_fast`, `enrichment_galactosylceramide`, `enrichment_sulfatide`, `lkout_galactosylceramide_fast`, `lkout_sulfatide_fast`, `frac_galactosylceramide_fast`, and `frac_sulfatide_fast`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

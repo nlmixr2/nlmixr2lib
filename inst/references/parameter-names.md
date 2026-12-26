@@ -3006,9 +3006,9 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 
 ### frac (**canonical fraction parameter**)
 - **Type:** paper-named-param
-- **Role:** Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1).
+- **Role:** Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1). Pool-specific fractions in multi-pool turnover models follow `frac_<pool>` (see `frac_galactosylceramide_fast`, `frac_sulfatide_fast`).
 - **Source aliases:** none.
-- **Example models:** mixture-distribution popPK extractions.
+- **Example models:** mixture-distribution popPK extractions; `Kanhai_2022_deuterium.R` (`frac_<pool>` pattern).
 
 ### fdose (**canonical fraction of the administered dose that is a named species**)
 - **Type:** paper-named-param
@@ -4946,6 +4946,38 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `sp` ("switching time-point") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
+
+### lkout_galactosylceramide_fast, kout_galactosylceramide_fast (**canonical log-transformed turnover rate constant of the fast beta-galactosylceramide pool**)
+- **Type:** paper-named-param
+- **Role:** First-order turnover rate constant (1 / time) governing deuterium incorporation into and washout from the fast-turnover CSF beta-galactosylceramide pool (`galactosylceramide_fast`). Inside `model()` the bare name is `kout_galactosylceramide_fast`.
+- **Source aliases:**
+  - `K_fast, beta-GalC` / `K_beta-GalC` -- Kanhai 2022 Figure 1 and Table 2; Kanhai 2016 Supplement Eq. 5.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `lkout_galactosylceramide_fast = log(0.00186)` 1/day, corresponding to a 373-day turnover half-life).
+- **Notes:** Member of the `kout_<compartment>` family for the `galactosylceramide_fast` state.
+
+### lkout_sulfatide_fast, kout_sulfatide_fast (**canonical log-transformed turnover rate constant of the fast N-octadecanoyl-sulfatide pool**)
+- **Type:** paper-named-param
+- **Role:** First-order turnover rate constant (1 / time) governing deuterium incorporation into and washout from the fast-turnover CSF N-octadecanoyl-sulfatide pool (`sulfatide_fast`). Inside `model()` the bare name is `kout_sulfatide_fast`.
+- **Source aliases:**
+  - `K_fast, NO-Sulf` -- Kanhai 2022 Figure 1 and Table 2.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `lkout_sulfatide_fast = log(0.00714)` 1/day, corresponding to a ~97-day turnover half-life).
+- **Notes:** Member of the `kout_<compartment>` family for the `sulfatide_fast` state.
+
+### frac_galactosylceramide_fast (**canonical fast-turnover fraction of CSF beta-galactosylceramide**)
+- **Type:** paper-named-param
+- **Role:** Fraction (0 to 1) of CSF beta-D-galactosylceramide (beta-GalC) originating from the metabolically active (fast-turnover) myelin pool in reference (healthy) subjects; multiplies `galactosylceramide_fast` to yield `enrichment_galactosylceramide`. Bare scale in `ini()` with log-normal IIV (`etafrac_galactosylceramide_fast`) and multiplicative disease ratio (`e_dis_multiple_sclerosis_frac_galactosylceramide_fast`).
+- **Source aliases:**
+  - `F_fast, beta-GalC` / `S_beta-GalC` -- Kanhai 2022 Figure 1 and Table 2; Kanhai 2016 Supplement Eq. 6.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `frac_galactosylceramide_fast = 0.344`, IIV 7.4% CV, MS ratio 0.817).
+- **Notes:** Pool-suffixed member of the `frac` family (`frac_<compartment>`).
+
+### frac_sulfatide_fast (**canonical fast-turnover fraction of CSF N-octadecanoyl-sulfatide**)
+- **Type:** paper-named-param
+- **Role:** Fraction (0 to 1) of CSF N-octadecanoyl-sulfatide (NO-Sulf) originating from the metabolically active (fast-turnover) myelin pool in reference (healthy) subjects; multiplies `sulfatide_fast` to yield `enrichment_sulfatide`. Bare scale in `ini()` with log-normal IIV (`etafrac_sulfatide_fast`) and multiplicative disease ratio (`e_dis_multiple_sclerosis_frac_sulfatide_fast`).
+- **Source aliases:**
+  - `F_fast, NO-Sulf` -- Kanhai 2022 Figure 1 and Table 2.
+- **Example models:** `Kanhai_2022_deuterium.R` (founding example; `frac_sulfatide_fast = 0.366`, IIV 24.3% CV, MS ratio 0.506).
+- **Notes:** Pool-suffixed member of the `frac` family (`frac_<compartment>`).
 
 ## Nested (multi-level) random effects
 
