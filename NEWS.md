@@ -2,6 +2,8 @@
 
 # development version
 
+- Add de Witte 2018 dopamine D2 receptor antagonist competitive-binding and cAMP/PDE signal-transduction QSP model ([doi:10.1111/bph.14456](https://doi.org/10.1111/bph.14456)) -- in vitro CHO/hD2 cells across 17 D2 antagonists (registers the canonical `cyclic_amp` PD state and output).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
