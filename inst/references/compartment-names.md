@@ -1082,6 +1082,52 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ---
 
+## Rheumatoid-arthritis joint-count and inflammatory-marker percent-change outputs
+
+All five entries below are percent changes from the patient's own pre-treatment value, signed **POSITIVE for improvement**, i.e. `100 * (X(0) - X(t)) / X(0)`: a positive value is a reduction in the joint count or marker. This is the opposite sign to `crcfb` and `ldlcfb`, which are written as `100 * (X(t) - X(0)) / X(0)`; the founding paper reports the reduction as a positive percent change, so a model of the signed rise should register a sibling rather than flip the sign of these names.
+
+### swollen_jointscfb (**canonical percent reduction from baseline in the swollen-joint count output**)
+- **Type:** compartment
+- **Role:** Percent reduction from baseline in the number of swollen joints, used as a rheumatoid-arthritis efficacy endpoint by exposure-response models that fit the percent change directly. **Sign convention: POSITIVE for improvement** (fewer swollen joints). Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `Swollen joints` (% change from baseline) -- Breedveld 2018 Tables 4 and 5; `Change in Swollen Joints (%)` -- Figure 2a axis.
+- **Example models:** `Breedveld_2018_etanercept_swollen_joints.R` (founding example; intercept-free sigmoid Emax of the observed steady-state etanercept concentration `CSS_ETANERCEPT`, day 29, naive pooled fit to six concentration-interval means).
+- **Notes:** Named under the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`). A model of the absolute swollen-joint count or of an absolute change in the count should register a sibling rather than overload this name. Distinct from composite scores that contain the count (`das28`, `das28cfb`).
+
+### painful_jointscfb (**canonical percent reduction from baseline in the painful (tender) joint count output**)
+- **Type:** compartment
+- **Role:** Percent reduction from baseline in the number of painful (tender) joints, used as a rheumatoid-arthritis efficacy endpoint by exposure-response models that fit the percent change directly. **Sign convention: POSITIVE for improvement** (fewer painful joints). Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `Painful joints` (% change from baseline) -- Breedveld 2018 Tables 4 and 5; `Change in Painful Joints (%)` -- Figure 2b axis. Other papers call the same count the tender-joint count.
+- **Example models:** `Breedveld_2018_etanercept_painful_joints.R` (founding example; intercept-free sigmoid Emax of `CSS_ETANERCEPT`).
+- **Notes:** Named under the `<state>cfb` convention. Use this name for a percent change in a tender-joint count as well; "painful" follows the founding paper. A model of the absolute count should register a sibling.
+
+### esrcfb (**canonical percent reduction from baseline in erythrocyte sedimentation rate output**)
+- **Type:** compartment
+- **Role:** Percent reduction from baseline in the erythrocyte sedimentation rate (ESR, mm/h), an acute-phase inflammation endpoint. **Sign convention: POSITIVE for improvement** (a lower ESR). Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `ESR` (% change from baseline) -- Breedveld 2018 Tables 4 and 5.
+- **Example models:** `Breedveld_2018_etanercept_esr.R` (founding example; intercept-free sigmoid Emax of `CSS_ETANERCEPT`).
+- **Notes:** Named under the `<state>cfb` convention. A model of the absolute ESR (mm/h) should register an `esr` state rather than overload this name.
+
+### il6cfb (**canonical percent reduction from baseline in serum interleukin-6 output**)
+- **Type:** compartment
+- **Role:** Percent reduction from baseline in serum interleukin-6 (IL-6) concentration, used as an inflammatory-marker endpoint by exposure-response models that fit the percent change directly. **Sign convention: POSITIVE for improvement** (a lower IL-6). Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `IL-6` (% change from baseline) -- Breedveld 2018 Tables 4 and 5.
+- **Example models:** `Breedveld_2018_etanercept_il6.R` (founding example; sigmoid Emax of `CSS_ETANERCEPT` fitted to data shifted by +125 to remove negative values, so it carries `e0 = fixed(-125)`).
+- **Notes:** Named under the `<state>cfb` convention. Distinct from `il6`, the absolute IL-6 indirect-response state; `il6cfb` is a percent change and does not collide with it.
+
+### mmp3cfb (**canonical percent reduction from baseline in serum matrix metalloproteinase-3 output**)
+- **Type:** compartment
+- **Role:** Percent reduction from baseline in serum matrix metalloproteinase-3 (MMP-3) concentration, a marker of synovial inflammation and joint destruction. **Sign convention: POSITIVE for improvement** (a lower MMP-3). Algebraic output in the founding model (no ODE state).
+- **Source aliases:**
+  - `MMP-3` (% change from baseline) -- Breedveld 2018 Tables 4 and 5.
+- **Example models:** `Breedveld_2018_etanercept_mmp3.R` (founding example; sigmoid Emax of `CSS_ETANERCEPT` fitted to data shifted by +30, so it carries `e0 = fixed(-30)`).
+- **Notes:** Named under the `<state>cfb` convention. A model of the absolute MMP-3 concentration should register an `mmp3` state rather than overload this name.
+
+---
+
 ## Pompe-disease motor-function scores
 
 ### gmfm88cfb (**canonical GMFM-88 total percent score change-from-baseline output**)

@@ -1,0 +1,520 @@
+---
+title: "Etanercept exposure-response in rheumatoid arthritis (Breedveld 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etanercept exposure-response in rheumatoid arthritis (Breedveld 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Breedveld_2018_etanercept_swollen_joints"))$reference`
+* Article: <https://doi.org/10.1111/cts.12502>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5759732/>
+
+Breedveld et al. (2018) report a previously unpublished randomised,
+double-blind, placebo-controlled dose-finding study of etanercept, run in
+1997-1998, in which 61 adults with active rheumatoid arthritis received
+subcutaneous etanercept 10 mg once weekly, 10 mg twice weekly, 50 mg once every
+2 weeks, 50 mg once weekly or 50 mg twice weekly, or placebo, for 4 weeks.
+
+The paper fits **no population PK model** ("Population PK methods were not
+utilized because of the small number of observations", Methods). Individual PK
+was summarised by per-patient one-compartment WinNonlin fits or
+noncompartmental analysis (Table 3). The pharmacometric content is a set of
+**five independent sigmoid Emax exposure-response models**, each relating the
+observed steady-state serum etanercept concentration (Css) to the day-29
+percent change from baseline in one endpoint, and the package carries one file
+per endpoint:
+
+| Model file | Endpoint (day-29 % reduction from baseline) | Emax (%) | EC50 (ng/mL) | Sigmoidicity |
+|---|---|---|---|---|
+| `Breedveld_2018_etanercept_swollen_joints` | Number of swollen joints | 56.97 | 567 | 1.33 |
+| `Breedveld_2018_etanercept_painful_joints` | Number of painful joints | 66.82 | 573 | 1.67 |
+| `Breedveld_2018_etanercept_esr` | Erythrocyte sedimentation rate | 46.00 | 465 | 0.48 |
+| `Breedveld_2018_etanercept_il6` | Serum IL-6 | 28.11 | 87 | 3.13 |
+| `Breedveld_2018_etanercept_mmp3` | Serum MMP-3 | 27.88 | 159 | 1.39 |
+
+The structural form is the intercept-free sigmoid Emax model
+
+$$ E = E_{max} \cdot \frac{C_{ss}^{\gamma}}{EC_{50}^{\gamma} + C_{ss}^{\gamma}} $$
+
+For IL-6 and MMP-3 the authors added a constant (125 and 30 respectively) to
+every percent change before fitting, "to avoid negative numbers" (Table 4
+footnotes b and d), and report Emax back on the original scale. On the original
+scale those two models therefore read
+
+$$ E = e_0 + (E_{max} - e_0) \cdot \frac{C_{ss}^{\gamma}}{EC_{50}^{\gamma} + C_{ss}^{\gamma}}, \qquad e_0 = -125 \text{ or } -30, $$
+
+which the package encodes as a fixed `e0` and an increment
+`emax = Emax + shift`. The [refit check](#refitting-the-published-interval-means)
+below confirms this reading.
+
+The output is **positive for an improvement** (a reduction in the joint count
+or marker), matching the sign of Table 4, Table 5 and Figure 2.
+
+Three properties determine how the rest of this vignette is written:
+
+* **No PK model.** Exposure enters as the covariate `CSS_ETANERCEPT` (ng/mL),
+  not through dose events.
+* **Deterministic.** The models were fitted by naive pooling to six
+  concentration-interval means (Table 4). No inter-individual variability or
+  residual error is reported, so `addSd` is `fixed(0)` and every model returns
+  a single exact curve.
+* **No NCA.** With no PK model there is nothing for PKNCA to validate. The
+  checks below are evaluations of the curves at the paper's tabulated
+  exposures, compared against the paper's tabulated responses and its fitted
+  curves.
+
+```{r load-models}
+stems <- c("swollen_joints", "painful_joints", "esr", "il6", "mmp3")
+outputs <- c(
+  swollen_joints = "swollen_jointscfb",
+  painful_joints = "painful_jointscfb",
+  esr = "esrcfb",
+  il6 = "il6cfb",
+  mmp3 = "mmp3cfb"
+)
+endpoint_label <- c(
+  swollen_joints = "Swollen joints",
+  painful_joints = "Painful joints",
+  esr = "ESR",
+  il6 = "IL-6",
+  mmp3 = "MMP-3"
+)
+mods <- lapply(
+  setNames(stems, stems),
+  function(s) readModelDb(paste0("Breedveld_2018_etanercept_", s))
+)
+
+# The models are static: no ODE states and no dose events. The event table is
+# a plain observation frame carrying the driving covariate, with
+# cmt = NA_character_ because there is no compartment to point at.
+#
+# rxode2 warns "multi-subject simulation without 'omega'" on every solve here.
+# That is expected: these models have no random effects. Only that message is
+# muffled; any other warning propagates.
+solve_static <- function(mod, css) {
+  ev <- data.frame(
+    id = seq_along(css),
+    CSS_ETANERCEPT = css,
+    time = 0,
+    evid = 0,
+    amt = 0,
+    cmt = NA_character_
+  )
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, events = ev)),
+    warning = function(w) {
+      if (grepl("without.*'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+predict_endpoint <- function(stem, css) {
+  solve_static(mods[[stem]], css)[[outputs[[stem]]]]
+}
+```
+
+# Population
+
+From Table 2: 61 patients enrolled (49 etanercept, 12 placebo), arm sizes 11,
+11, 9, 9 and 9 on etanercept and 12 on placebo. Arm mean ages 49.3-55.6 years
+(inclusion 18-75), 52 of 61 (85%) female, arm mean weights 64.3-78.7 kg, arm
+mean disease duration 3.5-6.5 years. Entry required active rheumatoid arthritis
+by the 1987 ARA criteria (functional class I-III, onset after age 16, duration
+under 10 years), failure of at least one DMARD, at least 6 swollen and 12
+tender joints, and two of ESR at least 28 mm/h, CRP at least 20 mg/L and
+morning stiffness at least 45 minutes. DMARDs were washed out for at least 4
+weeks; prior anti-TNF therapy excluded entry.
+
+The exposure-response analysis pooled 48 concentration-effect pairs, placebo
+included, across six Css intervals (Table 4: n = 7, 14, 7, 9, 5 and 6).
+
+```{r population}
+pop <- rxode2::rxode(mods$swollen_joints)$population
+str(pop[c("species", "n_subjects", "disease_state", "endpoint")])
+```
+
+# Source trace
+
+Every value is recorded as an in-file comment beside its `ini()` entry in
+`inst/modeldb/specificDrugs/Breedveld_2018_etanercept_<endpoint>.R`.
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| all | `E = emax * C^hill / (ec50^hill + C^hill)` | n/a | Methods 'Data analysis' (sigmoidal Emax, WinNonlin); Figure 2 curves start at the origin |
+| all | `CSS_ETANERCEPT` definition | day-29 Css (day 22 for 50 mg every 2 weeks) | Methods 'Data analysis' |
+| swollen_joints | `lemax` = log(56.97); `lec50` = log(567); `hill` = 1.33 | | Table 5, row 'Swollen joints'; EC50 also Abstract |
+| painful_joints | `lemax` = log(66.82); `lec50` = log(573); `hill` = 1.67 | | Table 5, row 'Painful joints'; EC50 also Abstract |
+| esr | `lemax` = log(46.00); `lec50` = log(465); `hill` = 0.48 | | Table 5, row 'ESR'; EC50 also Abstract |
+| il6 | `lemax` = log(28.11 + 125); `lec50` = log(87); `hill` = 3.13 | | Table 5, row 'IL-6'; EC50 also Abstract |
+| il6 | `e0` = `fixed(-125)` | | Table 4 footnote b (125 added before fitting) |
+| mmp3 | `lemax` = log(27.88 + 30); `lec50` = log(159); `hill` = 1.39 | | Table 5, row 'MMP-3'; EC50 also Abstract |
+| mmp3 | `e0` = `fixed(-30)` | | Table 4 footnote d (30 added before fitting) |
+| all | `addSd` = `fixed(0)` | | not reported; see Assumptions |
+
+## Units
+
+`CSS_ETANERCEPT` is the total serum etanercept concentration in ng/mL (ELISA,
+LLOQ 0.781 ng/mL). EC50 is in the same units, so the Emax fraction is
+dimensionless and each output carries the units of Emax, percent. The `time`
+column is irrelevant to these static models and is set to 0.
+
+# Paper data used by the checks
+
+Table 4 interval means (concentration and mean percent change from baseline):
+
+```{r table4}
+table4 <- tibble::tibble(
+  group = 1:6,
+  n = c(7, 14, 7, 9, 5, 6),
+  css = c(20.0, 296, 710, 1214, 2429, 4510),
+  swollen_joints = c(1.00, 13.83, 40.99, 33.37, 51.83, 54.16),
+  painful_joints = c(15.62, 14.92, 31.35, 52.26, 62.21, 69.00),
+  esr = c(9.38, 16.67, 25.82, 37.25, 22.35, 37.24),
+  il6 = c(-124.3, 25.15, 22.91, 32.27, -0.49, 57.41),
+  mmp3 = c(-28.61, 12.86, 15.98, 28.22, 25.83, 28.23)
+)
+table5 <- tibble::tibble(
+  stem = stems,
+  emax = c(56.97, 66.82, 46.00, 28.11, 27.88),
+  ec50 = c(567, 573, 465, 87, 159),
+  hill = c(1.33, 1.67, 0.48, 3.13, 1.39),
+  shift = c(0, 0, 0, 125, 30)
+)
+knitr::kable(table4, caption = "Table 4 of Breedveld 2018 (IL-6 and MMP-3 unshifted).")
+```
+
+# Structural verification
+
+At `CSS_ETANERCEPT = ec50` each model must return exactly half the increment
+above its baseline (`e0`, zero for the unshifted endpoints), and at a
+saturating concentration (10^30 ng/mL, so that even the shallow ESR curve,
+sigmoidicity 0.48, is at its asymptote) it must return the Table 5 Emax on the
+original scale.
+
+```{r structural}
+structural <- table5 |>
+  rowwise() |>
+  mutate(
+    at_ec50 = predict_endpoint(stem, ec50),
+    expect_ec50 = -shift + (emax + shift) / 2,
+    plateau = predict_endpoint(stem, 1e30)
+  ) |>
+  ungroup()
+knitr::kable(
+  structural |>
+    select(stem, emax, plateau, at_ec50, expect_ec50) |>
+    dplyr::rename(
+      "Endpoint" = stem,
+      "Table 5 Emax (%)" = emax,
+      "Model plateau (%)" = plateau,
+      "Model at EC50 (%)" = at_ec50,
+      "Expected at EC50 (%)" = expect_ec50
+    ),
+  digits = 3
+)
+
+# Deterministic evaluations of closed-form curves: exact up to floating point.
+stopifnot(
+  all(abs(structural$at_ec50 - structural$expect_ec50) < 1e-8),
+  all(abs(structural$plateau - structural$emax) < 1e-6)
+)
+```
+
+# Reproducing the Table 4 interval means
+
+The fitted curves, evaluated at the Table 4 interval-mean concentrations, are
+compared with the observed interval-mean responses the authors fitted them to.
+
+```{r fit-vs-table4}
+fit_long <- table4 |>
+  pivot_longer(all_of(stems), names_to = "stem", values_to = "observed") |>
+  group_by(stem) |>
+  mutate(predicted = predict_endpoint(first(stem), css)) |>
+  ungroup() |>
+  mutate(residual = observed - predicted)
+
+knitr::kable(
+  fit_long |>
+    mutate(endpoint = endpoint_label[stem]) |>
+    select(endpoint, group, css, observed, predicted, residual) |>
+    dplyr::rename(
+      "Endpoint" = endpoint,
+      "Group" = group,
+      "Mean Css (ng/mL)" = css,
+      "Observed (%)" = observed,
+      "Model (%)" = predicted,
+      "Residual (points)" = residual
+    ),
+  digits = 2
+)
+
+fit_summary <- fit_long |>
+  group_by(stem) |>
+  summarise(
+    rmse = sqrt(mean(residual^2)),
+    mean_residual = mean(residual),
+    .groups = "drop"
+  )
+knitr::kable(fit_summary, digits = 2)
+
+# Deterministic. Each curve is a least-squares fit to these six points, so its
+# residuals must centre near zero; a mis-transcribed Emax or EC50, or a dropped
+# shift for IL-6 / MMP-3, moves the mean residual by tens of points. The IL-6
+# group 5 mean (-0.49 %) is an outlier the fit cannot follow, hence the wider
+# RMSE allowance for that endpoint.
+stopifnot(
+  all(abs(fit_summary$mean_residual) < 12),
+  all(fit_summary$rmse[fit_summary$stem != "il6"] < 10),
+  fit_summary$rmse[fit_summary$stem == "il6"] < 20
+)
+```
+
+# Refitting the published interval means
+
+Because the paper prints the six interval means each curve was fitted to, the
+Table 5 estimates can be re-derived. Unweighted least squares (`stats::nls`)
+on the Table 4 means, with IL-6 and MMP-3 shifted by +125 and +30 as the
+footnotes describe:
+
+```{r refit}
+refit_one <- function(stem, shift, start) {
+  dat <- data.frame(css = table4$css, y = table4[[stem]] + shift)
+  fit <- stats::nls(
+    y ~ emax_s * css^g / (ec50^g + css^g),
+    data = dat,
+    start = list(emax_s = start$emax + shift, ec50 = start$ec50, g = start$hill),
+    control = stats::nls.control(maxiter = 500)
+  )
+  cf <- stats::coef(fit)
+  tibble::tibble(
+    stem = stem,
+    refit_emax = unname(cf["emax_s"]) - shift,
+    refit_ec50 = unname(cf["ec50"]),
+    refit_hill = unname(cf["g"])
+  )
+}
+refit <- bind_rows(lapply(seq_len(nrow(table5)), function(i) {
+  refit_one(table5$stem[i], table5$shift[i], table5[i, ])
+})) |>
+  left_join(table5, by = "stem") |>
+  mutate(
+    pct_emax = 100 * (refit_emax - emax) / emax,
+    pct_ec50 = 100 * (refit_ec50 - ec50) / ec50,
+    pct_hill = 100 * (refit_hill - hill) / hill
+  )
+
+knitr::kable(
+  refit |>
+    select(stem, emax, refit_emax, ec50, refit_ec50, hill, refit_hill) |>
+    dplyr::rename(
+      "Endpoint" = stem,
+      "Emax, Table 5" = emax,
+      "Emax, refit" = refit_emax,
+      "EC50, Table 5" = ec50,
+      "EC50, refit" = refit_ec50,
+      "Sigmoidicity, Table 5" = hill,
+      "Sigmoidicity, refit" = refit_hill
+    ),
+  digits = 2
+)
+
+# Deterministic least squares on printed data. Swollen joints, ESR and MMP-3
+# reproduce Table 5 to within rounding; IL-6 to within 7 % on EC50 and 5 % on
+# the sigmoidicity (a flat-bottomed objective near the IL-6 plateau). The
+# IL-6 and MMP-3 refits only land on Table 5 when the shifted fit's Emax is
+# reported minus the shift, which is the reading the model files encode.
+# Painful joints does NOT reproduce; see Assumptions and deviations.
+close <- refit |> filter(stem %in% c("swollen_joints", "esr", "mmp3"))
+stopifnot(
+  all(abs(close$pct_emax) < 1),
+  all(abs(close$pct_ec50) < 1),
+  all(abs(close$pct_hill) < 1),
+  abs(refit$pct_emax[refit$stem == "il6"]) < 1,
+  abs(refit$pct_ec50[refit$stem == "il6"]) < 10,
+  abs(refit$pct_hill[refit$stem == "il6"]) < 10
+)
+```
+
+The painful-joint refit returns Emax
+`r round(refit$refit_emax[refit$stem == "painful_joints"], 1)` %, EC50
+`r round(refit$refit_ec50[refit$stem == "painful_joints"])` ng/mL and
+sigmoidicity `r round(refit$refit_hill[refit$stem == "painful_joints"], 2)`,
+not the Table 5 values. The published Figure 2b curve, however, is the Table 5
+curve (next section), so the package encodes Table 5 as printed.
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 6.5, fig.height = 7}
+# Replicates Figure 2a,b of Breedveld 2018: interval-mean percent change from
+# baseline in swollen and painful joints against interval-mean etanercept
+# concentration, with the fitted sigmoid Emax curve (0-5000 ng/mL).
+curve_grid <- seq(0, 5000, by = 25)
+curves <- bind_rows(lapply(c("swollen_joints", "painful_joints"), function(s) {
+  tibble::tibble(
+    stem = s,
+    css = curve_grid,
+    predicted = predict_endpoint(s, curve_grid)
+  )
+})) |>
+  mutate(panel = paste0(
+    ifelse(stem == "swollen_joints", "(a) ", "(b) "),
+    endpoint_label[stem]
+  ))
+points <- fit_long |>
+  filter(stem %in% c("swollen_joints", "painful_joints")) |>
+  mutate(panel = paste0(
+    ifelse(stem == "swollen_joints", "(a) ", "(b) "),
+    endpoint_label[stem]
+  ))
+
+ggplot() +
+  geom_line(data = curves, aes(css, predicted), colour = "navy") +
+  geom_point(data = points, aes(css, observed), colour = "red", size = 2.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Etanercept concentration (ng/mL)",
+    y = "Change from baseline (%)",
+    caption = "Replicates Figure 2a,b of Breedveld 2018. Line: model; points: Table 4 interval means."
+  ) +
+  theme_bw()
+```
+
+Read off the published Figure 2, the swollen-joint curve reaches about 54 % and
+the painful-joint curve about 65 % at 5,000 ng/mL, and the painful-joint curve
+starts from the origin and passes close to 52 % at the 1,214 ng/mL interval.
+
+```{r figure-2-values}
+fig2 <- tibble::tibble(
+  stem = c("swollen_joints", "painful_joints", "painful_joints"),
+  css = c(5000, 5000, 1214),
+  figure_read = c(54, 65, 52)
+) |>
+  rowwise() |>
+  mutate(model = predict_endpoint(stem, css)) |>
+  ungroup()
+knitr::kable(fig2, digits = 1)
+
+# Deterministic curve evaluation against values read off a printed figure;
+# the 2-point window covers reading error but fails for the refit
+# parameters (painful joints at 1214 ng/mL would be 48.6 %).
+stopifnot(all(abs(fig2$model - fig2$figure_read) < 2))
+```
+
+The other three endpoints have no published curve. Their fitted curves over
+the same range, for reference:
+
+```{r other-curves, fig.width = 6.5, fig.height = 4}
+other <- bind_rows(lapply(c("esr", "il6", "mmp3"), function(s) {
+  tibble::tibble(
+    endpoint = endpoint_label[[s]],
+    css = curve_grid,
+    predicted = predict_endpoint(s, curve_grid)
+  )
+}))
+other_pts <- fit_long |>
+  filter(stem %in% c("esr", "il6", "mmp3")) |>
+  mutate(endpoint = endpoint_label[stem])
+ggplot() +
+  geom_line(data = other, aes(css, predicted)) +
+  geom_point(data = other_pts, aes(css, observed), colour = "red") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Etanercept concentration (ng/mL)",
+    y = "Change from baseline (%)",
+    caption = "ESR, IL-6 and MMP-3 fits (Table 5) with the Table 4 interval means."
+  ) +
+  theme_bw()
+```
+
+# Predicted response at the dose-group mean exposures
+
+The paper's dosing conclusion rests on where each regimen's Css falls on these
+curves. Evaluating all five models at the Table 3 dose-group mean Css:
+
+```{r dose-groups}
+table3 <- tibble::tibble(
+  regimen = c(
+    "10 mg once weekly", "10 mg twice weekly", "50 mg every 2 weeks",
+    "50 mg once weekly", "50 mg twice weekly"
+  ),
+  css = c(300, 806, 915, 1170, 3888)
+)
+dose_pred <- table3
+for (s in stems) dose_pred[[endpoint_label[[s]]]] <- predict_endpoint(s, table3$css)
+knitr::kable(
+  dose_pred |>
+    dplyr::rename("Regimen" = regimen, "Mean Css (ng/mL), Table 3" = css),
+  digits = 1
+)
+
+# The authors conclude (Discussion) that 10 mg once weekly falls below the
+# clinical EC50s (465-573 ng/mL) and that exposure above about 2,000 ng/mL
+# adds little. Both are properties of the deterministic curves at printed
+# concentrations.
+clin <- c("swollen_joints", "painful_joints")
+gain_above_2000 <- vapply(
+  clin,
+  function(s) predict_endpoint(s, 3888) - predict_endpoint(s, 2000),
+  numeric(1)
+)
+gain_above_2000
+stopifnot(
+  all(unlist(dose_pred[1, endpoint_label[clin]]) < 0.5 * c(56.97, 66.82)),
+  all(gain_above_2000 < 10)
+)
+```
+
+# Assumptions and deviations
+
+* **No PK model, no NCA.** The paper explicitly declines a population PK
+  analysis; per-patient PK fits are summarised only as arm means (Table 3)
+  without the individual estimates or an absorption-model structure that
+  would allow a PK model to be packaged. The exposure-response models are
+  therefore driven by the covariate `CSS_ETANERCEPT` and the PKNCA section of
+  the usual validation is replaced by curve checks against the paper's
+  tables and figure.
+* **No variability.** The models were fitted by naive pooling to six
+  interval means. The paper reports no standard errors, no inter-individual
+  variability and no residual error. `addSd` is `fixed(0)` in every file, so
+  the models describe the population-mean response at a given Css and should
+  not be used to simulate individual-patient variability.
+* **IL-6 and MMP-3 shifts.** Table 4 footnotes b and d state that 125 and 30
+  were added before fitting. The refit check shows the Table 5 Emax values are
+  the shifted-scale estimates minus the shift. The files encode this as
+  `e0 = fixed(-125)` / `fixed(-30)` and `emax = Table 5 Emax + shift`, so the
+  plateau is the printed Emax and the zero-concentration value is minus the
+  shift. The fitted curve at placebo-level exposure (about -125 % for IL-6) is
+  driven by the single lowest-interval mean of -124.3 % and is a property of
+  the authors' fit, not a physiological prediction.
+* **Painful-joint estimates do not re-derive from Table 4.** Unweighted least
+  squares on the printed interval means gives a different optimum from
+  Table 5 (see the refit table). Figure 2b plots the Table 5 curve, and the
+  model is encoded exactly as printed. The likely causes (an unreported
+  weighting scheme or a different local optimum in WinNonlin 1.5) cannot be
+  determined from the paper. The parameters were not tuned.
+* **Outliers.** Table 4 footnote e removes one patient (-248 %) from the
+  highest-concentration MMP-3 interval; footnote a removes one patient
+  from a pain-VAS interval, an endpoint the authors could not fit. Pain (VAS),
+  morning stiffness and IL-1Ra were not successfully fitted and have no model.
+* **Exposure definition.** `CSS_ETANERCEPT` is the single measured day-29
+  concentration (day 22 for 50 mg every 2 weeks); placebo patients carry their
+  own low cross-reactive values (Table 4 Group 1 mean 20.0 ng/mL). Because the
+  models were fitted to interval means, the predicted response at an
+  individual Css is the population-mean response at that exposure.
+* **Dosing scope.** The data are 4 weeks of treatment; the Discussion notes
+  that longer studies might give different results.
