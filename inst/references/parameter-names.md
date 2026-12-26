@@ -788,7 +788,6 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Type:** log-transformed-pk
 - **Role:** Log of the concentration at half the maximal rate of a saturable elimination. Pairs with `lvmax`. A constant of one named process takes a suffix (`lkm_<process>`).
 - **Source aliases:** `Km`, `KM`; Km1 (unreserved).
-- **Source aliases:** `Km`, `KM`; Km1 (unreserved).
 - **Example models:** `Jager_2011_gemtuzumab.R`, `Kloft_2004_sibrotuzumab.R`, `Svensson_2018_rifampicin.R`.
 
 ### lq_csf (**canonical log-transformed inter-compartmental clearance between central and CSF**)
@@ -2587,7 +2586,6 @@ The form is valid only over the time span the source studied.
 - **Type:** log-transformed-pk
 - **Role:** Inverse standard deviation (1/day) of the Gaussian tubular back-flow `q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)`; it sets the width of the back-flow peak.
 - **Source aliases:** K (unreserved) -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
-- **Source aliases:** K (unreserved) -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
 - **Example models:** `Krzyzanski_2023_creatinine.R` (0.709 1/day, fixed).
 - **Notes:** Ratified 2026-12-10. Not a first-order rate constant despite its units.
 
@@ -3881,7 +3879,6 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Type:** paper-named-param
 - **Role:** Base-10 logarithm of the carrying capacity of a microbial growth model.
 - **Source aliases:** `CFUmax`, `BMAX`, `Nmax`; Kmax (unreserved).
-- **Source aliases:** `CFUmax`, `BMAX`, `Nmax`; Kmax (unreserved).
 - **Example models:** `Bulitta_2009_ceftazidime.R`, `Cheah_2016_polymyxin_AB3070294.R`, `Lacroix_2025_polymyxinB_AB121D0.R`.
 
 ### mw (**canonical molecular weight**)
@@ -4974,7 +4971,6 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** log-transformed-pk
 - **Role:** First-order non-systemic elimination clearance directly out of the `peritoneum` compartment (volume / time), such as vacuum-assisted wound closure (VAC) drainage loss in open-abdomen patients. Parallel to `lcl_elf`; bare form `cl_peritoneum` is used inside `model()`, with loss micro-constant `cl_peritoneum / v_peritoneum` and IIV `etalcl_peritoneum`.
 - **Source aliases:** Cl2 (unreserved), `Cl2pop` -- Carrie 2024 Figure 2 (`Cl2 = V2 * k20`), Equation 2, and Table 3 ("peritoneal compartment clearance", 3.003 L/h for tazobactam).
-- **Source aliases:** Cl2 (unreserved), `Cl2pop` -- Carrie 2024 Figure 2 (`Cl2 = V2 * k20`), Equation 2, and Table 3 ("peritoneal compartment clearance", 3.003 L/h for tazobactam).
 - **Example models:** `Carrie_2024_tazobactam.R`.
 - **Notes:** Clearance FROM `peritoneum` rather than an additive arm of central clearance `cl`.
 
@@ -5218,7 +5214,6 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** log-transformed-pk
 - **Role:** Volume of a well-stirred cardiac blood chamber through which the cardiac output recirculates, delaying the mixing of returning blood with the serum pool (volume). It measures the paper-specific `heart_chamber` state, which holds BLOOD, not myocardium; the `heart` organ compartment and `vp_heart` / `lkp_heart` describe heart tissue and do not apply. The `lv_<space>` token follows the state it measures, as `lv_ulf1` / `lv_ulf2` already do for paper-specific states. The bare form `v_heart_chamber` is used inside `model()`.
 - **Source aliases:** Vh (unreserved) -- Zazo 2022 Eq. 1 ("heart chamber volume").
-- **Source aliases:** Vh (unreserved) -- Zazo 2022 Eq. 1 ("heart chamber volume").
 - **Example models:** `Zazo_2022_gentamicin_preterm.R`, `Zazo_2022_gentamicin_term.R`. The paper does not print a value (it is a PhysPK built-in); those files carry a maintainer-assumed 5 mL and their vignette quantifies the sensitivity.
 - **Notes:** Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
 
@@ -5240,14 +5235,12 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** log-transformed-pk
 - **Role:** Volumes of the individual spaces of a resolved stomach compartment (volume). Members of the `lv_<space>` family founded by `lv_elf` and continued by `lv_kidney` / `lv_ulf1` / `lv_ulf2`: the bare volume canonicals `lvc` / `lvp` / `lvp2` are reserved for the central and numbered peripheral compartments of a classical-PK model, and a named organ sub-space is not a numbered peripheral compartment. The `lv_<space>` token follows the state it measures, so the family extends to `paper_specific_compartments` states exactly as `lv_ulf1` / `lv_ulf2` already do. Bare forms are used inside `model()`, and each space's concentration is `<state> / v_<space>`.
 - **Source aliases:** Ve (unreserved) (vascular space), `VT` (precursor pool) -- Yoshii 2016 Table I and eqs. (3), (4).
-- **Source aliases:** Ve (unreserved) (vascular space), `VT` (precursor pool) -- Yoshii 2016 Table I and eqs. (3), (4).
 - **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`Ve = 0.441 mL` fixed; `VT = 0.133 mL` fitted).
 - **Notes:** The deep-pool volume in that model is deliberately NOT an `ini()` parameter: source paper eq. (6) derives it as `VT * kass / kdis`, the volume that makes the association / dissociation pair an equilibrium partition, and Table I correspondingly has no row for it. Derive such a volume in `model()` rather than adding a register entry for it.
 
 ### lv_cecum, v_cecum (**canonical log-transformed cecal content mass**)
 - **Type:** log-transformed-pk
 - **Role:** Apparent distribution space of the `cecum` luminal compartment, converting the cecal drug amount to a concentration in the cecal / fecal contents (`Ccecum <- cecum / v_cecum`). Usually reported as a mass of contents (g) rather than a volume, so the concentration is per gram of wet contents. A member of the `lv_<compartment>` family (`lv_elf`, `lv_lung`, `lv_kidney`, ...); the bare form `v_cecum` is used inside `model()`.
-- **Source aliases:** A (unreserved) -- Maskawa 2025 Table 2 / Table S1 ("mass of the cecal contents", g) and Methods Eq. 5.
 - **Source aliases:** A (unreserved) -- Maskawa 2025 Table 2 / Table S1 ("mass of the cecal contents", g) and Methods Eq. 5.
 - **Example models:** `Maskawa_2025_vancomycin_mouse.R` (`A` = 0.31 g, mean of six per-mouse fits; founding example), `Maskawa_2025_vancomycin_mouse_firstorder.R` (`A` = 0.40 g).
 - **Notes:** A fitted apparent quantity, not a weighed organ: in the founding example it is identifiable only because the drug is not absorbed, so the fecal AUC equals `dose / (v_cecum * kfeces)`. Its plausibility check is the measured cecal content mass (about 100-450 mg in C57BL/6 mice, Maskawa 2025 Discussion).
@@ -9318,7 +9311,6 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 - **Type:** paper-named-param
 - **Role:** Physical decay rate constant of the radionuclide label (1/time), `ln(2) / T1/2,phys`. Normally `fixed()`. Subtracted as `lambda_phy * <state>` from every labelled state, so the model's amounts and concentrations are physical activities that are NOT decay-corrected; a model that works in decay-corrected units omits it.
 - **Source aliases:** lambda (unreserved), `lambda_phy`, `lambda_p`
-- **Source aliases:** lambda (unreserved), `lambda_phy`, `lambda_p`
 - **Example models:** `Neira_2021_i131iopofosine.R` (131I, fixed from the ICRP 107 half-life because the paper does not print it), `Kletting_2016_lu177psmaIT_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R` (177Lu), `Budiansah_2025_dotatate_pbpk.R` (111In).
 - **Notes:** `Kletting_2015_antiCD66_pbpk_model1.R` and `Kletting_2015_antiCD66_pbpk_model2.R` carry the same quantity as `lambda_phy`, and `Zaid_2021_pb212dotamtate_mouse_pbpk.R` carries one decay constant per nuclide of a decay chain (`lam_pb`, `lam_bia`, `lam_bib`, `lam_tl`).
 
@@ -9531,7 +9523,6 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 ### sainsert (**canonical transwell insert-membrane area**)
 - **Type:** paper-named-param
 - **Role:** Growth (and exchange) area of a transwell insert membrane, i.e. the cross-sectional area of the cell monolayer and of the insert membrane beneath it. Multiplies every per-area flux of the barrier model (diffusive conductance, insert permeability, per-area metabolism). The device sibling of `safilter`.
-- **Source aliases:** A (unreserved) -- Tarnoki-Zach 2023 Sections 2.2 and 3.3 (cm^2).
 - **Source aliases:** A (unreserved) -- Tarnoki-Zach 2023 Sections 2.2 and 3.3 (cm^2).
 - **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 0.6 cm^2)
 

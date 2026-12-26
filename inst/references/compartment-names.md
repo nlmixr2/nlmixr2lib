@@ -527,9 +527,7 @@ The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` an
 - **Source aliases:** none.
 - **Example models:** `Wattanakul_2024_primaquine_motherinfant.R`.
 
-- **Type:** compartment
 - **Role:** Peripheral distribution compartments of the breastfed infant in a mother-to-infant dyad model.
-- **Source aliases:** none.
 
 ### infant_lung, infant_brain, infant_heart, infant_liver, infant_spleen, infant_kidney, infant_adipose, infant_skin, infant_muscle, infant_bone, infant_blood (**canonical breastfed-infant whole-body PBPK organ set**)
 - **Type:** compartment
@@ -6654,9 +6652,6 @@ Physiological state variables of the Magosso / Ursino respiratory and cerebrovas
 - **Source aliases:** none.
 - **Example models:** `Mann_2022_respiratory_physiology.R`.
 
-- **Type:** compartment
-- **Source aliases:** none.
-- **Example models:** `Mann_2022_respiratory_physiology.R`.
 
 ### im_arrest (**canonical cardiovascular-collapse cardiac-output multiplier**)
 - **Type:** compartment
@@ -9478,8 +9473,6 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Gao_2026_trastuzumabRezetecan.R` (released payload of trastuzumab rezetecan / SHR-A1811, drug-to-antibody ratio approximately 6.0).
 - **Notes:** Named for the released payload, not for the conjugate. The parent ADC's INN is *trastuzumab rezetecan*, so the unsuffixed states (`central`, `peripheral1`) hold the INTACT ADC and `_rez` marks the free payload -- the same orientation as `dxd` in `Lu_2022_patritumab.R`, where the ADC is *patritumab deruxtecan* and `_dxd` marks the released DXd. Distinct from `dxd`: rezetecan and DXd are different exatecan derivatives with different linkers, and Gao 2026 reports rezetecan as more membrane-permeable and more potently cell-killing than the deruxtecan payload.
 
-- **Type:** metabolite-suffix
-- **Source aliases:** none.
 
 ### complex (**canonical complex suffix**)
 - **Type:** metabolite-suffix
