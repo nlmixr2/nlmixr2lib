@@ -4,6 +4,8 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
+- Add Mallikaarjun 2020 delamanid AUC0-24/MIC exposure-response models and hollow-fiber PK ([doi:10.1128/AAC.01207-20](https://doi.org/10.1128/AAC.01207-20)) -- *M. tuberculosis*-infected mice, the hollow fiber system model of tuberculosis, and adults with drug-susceptible pulmonary tuberculosis in early bactericidal activity trials.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

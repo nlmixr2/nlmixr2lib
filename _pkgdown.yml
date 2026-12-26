@@ -2698,6 +2698,16 @@ navbar:
         href: articles/Sasaki_2022_delamanid.html
       - text: "Delamanid QTc parent (Sasaki 2022)"
         href: articles/Sasaki_2022_delamanid.html
+      - text: "Delamanid eba (Mallikaarjun 2020)"
+        href: articles/Mallikaarjun_2020_delamanid.html
+      - text: "Delamanid hfs logphase (Mallikaarjun 2020)"
+        href: articles/Mallikaarjun_2020_delamanid.html
+      - text: "Delamanid hfs ph58 (Mallikaarjun 2020)"
+        href: articles/Mallikaarjun_2020_delamanid.html
+      - text: "Delamanid hfs pk (Mallikaarjun 2020)"
+        href: articles/Mallikaarjun_2020_delamanid.html
+      - text: "Delamanid mouse (Mallikaarjun 2020)"
+        href: articles/Mallikaarjun_2020_delamanid.html
       - text: "Denosumab (Choi 2025)"
         href: articles/Choi_2025_denosumab.html
       - text: "Denosumab (SanchezVidaurre 2025)"
@@ -13499,6 +13509,7 @@ articles:
   - articles/Makino_2026_amrubicin
   - articles/Maleki_2024_brepocitinib
   - articles/Mallick_2020_pyrethroids
+  - articles/Mallikaarjun_2020_delamanid
   - articles/Mandema_2005_gemcabene_mbma
   - articles/Mandema_2011_anticoagulants_mbma
   - articles/Mandema_2011_biologicDMARDs_mbma
