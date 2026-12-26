@@ -6266,6 +6266,8 @@ navbar:
         href: articles/Germovsek_2018_meropenem.html
       - text: "Meropenem (Gijsen 2022)"
         href: articles/Gijsen_2022_meropenem.html
+      - text: "Meropenem (Grensemann 2020)"
+        href: articles/Grensemann_2020_meropenem.html
       - text: "Meropenem (Hanberg 2018)"
         href: articles/Hanberg_2018_meropenem.html
       - text: "Meropenem (Hassan 2020)"
@@ -12565,6 +12567,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
+  - articles/Grensemann_2020_meropenem
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
