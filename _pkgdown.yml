@@ -10204,7 +10204,9 @@ navbar:
         href: articles/Mouksassi_2015_thrombomodulinAlfa.html
       - text: "Thymol furskin (Xie 2019)"
         href: articles/Xie_2019_thymol_mouse_pk.html
-      - text: "Thymol inhalation (Xie 2019)"
+      - text: "Thymol inhalation apparent (Xie 2019)"
+        href: articles/Xie_2019_thymol_mouse_pk.html
+      - text: "Thymol inhalation net (Xie 2019)"
         href: articles/Xie_2019_thymol_mouse_pk.html
       - text: "Thymol iv (Xie 2019)"
         href: articles/Xie_2019_thymol_mouse_pk.html

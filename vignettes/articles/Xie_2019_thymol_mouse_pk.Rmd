@@ -20,16 +20,20 @@ library(ggplot2)
 # Model and source
 
 Xie 2019 studied the pharmacokinetics of thymol -- a monoterpenoid phenol that
-is Generally Recognized As Safe by the FDA and present in menthol/epinephrine
-HFA metered-dose inhalers -- in male CD-1 mice by three delivery routes:
+is Generally Recognized As Safe by the FDA and present in epinephrine HFA
+metered-dose inhalers -- in male CD-1 mice by three delivery routes:
 intravenous bolus, high-dose inhalation, and passive fur/skin absorption. Each
 route was fitted separately by nonlinear mixed-effects modelling (QRPEM) in
-Phoenix/WinNonlin, so the paper contributes three independent structural models,
-extracted here as three model files that share this vignette.
+Phoenix/WinNonlin. Table 2 reports four structural fits: a one-compartment IV
+model, two two-compartment inhalation fits (the uncorrected "apparent" fit at
+lambda = 0 and the fur/skin-corrected "net" fit at lambda = 0.25), and a
+one-compartment fur/skin model. All four are extracted here as four model files
+that share this vignette.
 
 ```{r models}
 iv_ui   <- rxode2::rxode(readModelDb("Xie_2019_thymol_iv"))
-inh_ui  <- rxode2::rxode(readModelDb("Xie_2019_thymol_inhalation"))
+app_ui  <- rxode2::rxode(readModelDb("Xie_2019_thymol_inhalation_apparent"))
+net_ui  <- rxode2::rxode(readModelDb("Xie_2019_thymol_inhalation_net"))
 fs_ui   <- rxode2::rxode(readModelDb("Xie_2019_thymol_furskin"))
 ```
 
@@ -37,7 +41,9 @@ fs_ui   <- rxode2::rxode(readModelDb("Xie_2019_thymol_furskin"))
 
 **`Xie_2019_thymol_iv`** -- `r iv_ui$description`
 
-**`Xie_2019_thymol_inhalation`** -- `r inh_ui$description`
+**`Xie_2019_thymol_inhalation_apparent`** -- `r app_ui$description`
+
+**`Xie_2019_thymol_inhalation_net`** -- `r net_ui$description`
 
 **`Xie_2019_thymol_furskin`** -- `r fs_ui$description`
 
@@ -45,50 +51,57 @@ Full citation: `r iv_ui$reference`
 
 # Population
 
-All three experiments used outbred male CD-1 mice (~8 weeks, 31-37 g, mean
-33.6 g; Methods, "Test animals"). The intravenous arm gave 16 mice a tail-vein
-bolus of 0.16 mL of 0.1 mg/mL thymol in saline (16 ug, ~0.48 mg/kg). The
-inhalation arm let 16 mice breathe 0.5% thymol HFA aerosol (69.0 ug/L) for
-10 min in a 21.5 L tank (nominal 15.5 ug, ~0.47 mg/kg). The fur/skin arm exposed
-48 mice (24 x 2) in a reversed position so only fur and skin -- not the airway --
-contacted the aerosol; the absorbed amount cannot be measured directly and was
-estimated per AUC relative to inhalation (10.4 ug, ~0.33 mg/kg). Serum thymol was
-quantified by LC-MS/MS (quantitation limit 5 ng/mL) with a destructive
-two-subgroup sampling design (one subgroup at 0/2/10/30 min, the other at
-0/5/20/60 min). No covariates were assessed.
+All experiments used outbred male CD-1 mice (~8 weeks, 31-37 g, mean 33.6 g;
+Methods, "Test animals"). The intravenous arm gave 16 mice a tail-vein bolus of
+0.16 mL of 0.1 mg/mL thymol in saline (16 ug, ~0.48 mg/kg). The inhalation arm
+let 16 mice breathe 0.5% thymol HFA aerosol (69.0 ug/L) for 10 min in a 21.5 L
+tank (nominal 15.5 ug, ~0.47 mg/kg). The fur/skin arm exposed 48 mice (24 x 2)
+in a reversed position so only fur and skin -- not the airway -- contacted the
+aerosol; the absorbed amount cannot be measured directly and was estimated per
+AUC relative to inhalation (10.9 ug in Table 1 and Figures 3-4, ~0.33 mg/kg;
+Table 2 prints 10.4 ug). Serum thymol was quantified by LC-MS/MS (quantitation
+limit 5 ng/mL) with a destructive two-subgroup sampling design (one subgroup at
+0/2/10/30 min, the other at 0/5/20/60 min). No covariates were assessed.
 
 ```{r population}
 str(iv_ui$population)
-str(inh_ui$population)
+str(net_ui$population)
 str(fs_ui$population)
 ```
 
 # Source trace
 
 The per-parameter origin is recorded as an in-file comment next to each `ini()`
-entry in the three model files. The table below collects them in one place.
+entry in the four model files. The table below collects them in one place.
 
 | Model | Parameter | Value | Source location |
 |-------|-----------|-------|-----------------|
-| IV          | `lvc` (Vd)       | 136.4 mL      | Table 2, Intravenous, "Vd, for first compartment" |
-| IV          | `lcl` (Clt)      | 27.6 mL/min   | Table 2, Intravenous, "Clt for first compartment" (kel = Clt/Vd = 0.202/min ~ Ke 0.20) |
-| inhalation  | `lka` (Ka)       | 1.61 /min     | Table 2, Net inhalation, "Absorption constant Ka" |
-| inhalation  | `lvc` (Vc)       | 64.7 mL       | Table 2, Net inhalation, "Vd, for first compartment" |
-| inhalation  | `lcl` (Clt1)     | 9.48 mL/min   | Table 2, Net inhalation, "Clt for first compartment" |
-| inhalation  | `lq` (Clt2)      | 14.6 mL/min   | Table 2, Net inhalation, "Clt for second compartment" |
-| inhalation  | `lvp` (Vd2)      | 75.4 mL       | Table 2, Net inhalation, "Vd, for second compartment" (k12=0.226, k21=0.194 -> alpha 0.51, beta 0.056) |
-| inhalation  | `lfdepot` (F)    | 0.296         | derived: AUCinf/(dose/Clt) = 484.2/(15.5/9.48 x 1000); see Errata |
-| fur/skin    | `lka` (Ka)       | 0.064 /min    | Table 2, Fur/skin, "Absorption constant Ka" |
-| fur/skin    | `lvc` (Vd)       | 647.5 mL      | Table 2, Fur/skin, "Vd, for first compartment" |
-| fur/skin    | `lcl` (Clt)      | 23.0 mL/min   | Table 2, Fur/skin, "Clt for first compartment" (kel = 0.0355/min ~ Ke 0.036) |
-| all         | `propSd`         | fixed(0)      | not reported in the source (see Errata) |
+| IV              | `lvc` (Vd)   | 136.4 mL      | Table 2, Intravenous, "Vd, for first compartment" |
+| IV              | `lcl` (Clt)  | 27.6 mL/min   | Table 2, Intravenous, "Clt for first compartment" (kel = Clt/Vd = 0.202/min ~ Ke 0.20) |
+| apparent        | `lka` (Ka)   | 1.79 /min     | Table 2, Apparent inhalation, "Absorption constant Ka" |
+| apparent        | `lvc` (Vc)   | 125.9 mL      | Table 2, Apparent inhalation, "Vd, for first compartment" |
+| apparent        | `lcl` (Clt1) | 26.9 mL/min   | Table 2, Apparent inhalation, "Clt for first compartment" (AUCinf = dose/Clt = 576 ~ 575.6) |
+| apparent        | `lq` (Clt2)  | 52.1 mL/min   | Table 2, Apparent inhalation, "Clt for second compartment" |
+| apparent        | `lvp` (Vd2)  | 283.3 mL      | Table 2, Apparent inhalation, "Vd, for second compartment" (alpha 0.76, beta 0.052) |
+| net             | `lka` (Ka)   | 1.61 /min     | Table 2, Net inhalation, "Absorption constant Ka" |
+| net             | `lvc` (Vc)   | 64.7 mL       | Table 2, Net inhalation, "Vd, for first compartment" |
+| net             | `lcl` (Clt1) | 9.48 mL/min   | Table 2, Net inhalation, "Clt for first compartment" |
+| net             | `lq` (Clt2)  | 14.6 mL/min   | Table 2, Net inhalation, "Clt for second compartment" |
+| net             | `lvp` (Vd2)  | 75.4 mL       | Table 2, Net inhalation, "Vd, for second compartment" (k12=0.226, k21=0.194 -> alpha 0.51, beta 0.056) |
+| net             | `lfdepot` (F)| 0.2961        | back-solved: AUCinf*Clt/dose = 484.2*9.48/15500; author query, see Errata |
+| fur/skin        | `lka` (Ka)   | 0.064 /min    | Table 2, Fur/skin, "Absorption constant Ka" |
+| fur/skin        | `lvc` (Vd)   | 647.5 mL      | Table 2, Fur/skin, "Vd, for first compartment" |
+| fur/skin        | `lcl` (Clt)  | 23.0 mL/min   | Table 2, Fur/skin, "Clt for first compartment" (kel = 0.0355/min ~ Ke 0.036) |
+| all             | `propSd`     | fixed(0)      | not reported in the source (see Errata) |
 
 # Simulation
 
 Each model is deterministic: the paper reports only structural parameters (no
 between-subject variability, no residual error), so a single typical-value solve
 per route reproduces the published fit. State amounts are in ug and the
-observation `Cc` is converted to ng/mL inside each model.
+observation `Cc` is converted to ng/mL inside each model. Doses are the nominal
+amounts the paper used in each fit (IV 16 ug into `central`; apparent and net
+inhalation 15.5 ug into `depot`; fur/skin 10.9 ug into `depot`).
 
 ```{r simulate}
 dense_t <- sort(unique(c(seq(0, 60, by = 0.1), seq(60, 300, by = 1))))
@@ -100,62 +113,109 @@ solve_route <- function(ui, amt, cmt) {
 }
 
 iv_sim  <- solve_route(iv_ui,  16.0, "central")
-inh_sim <- solve_route(inh_ui, 15.5, "depot")
-fs_sim  <- solve_route(fs_ui,  10.4, "depot")
+app_sim <- solve_route(app_ui, 15.5, "depot")
+net_sim <- solve_route(net_ui, 15.5, "depot")
+fs_sim  <- solve_route(fs_ui,  10.9, "depot")
+
+pred_at <- function(sim, times) approx(sim$time, sim$Cc, xout = times)$y
+```
+
+# Reproduce Table S1 (model-predicted serum concentrations)
+
+Supplementary Table S1 lists the serum thymol concentrations each fitted model
+predicts at the sampling times, for the three profiles the paper carries forward
+(IV, net inhalation, fur/skin). The packaged models reproduce them to within
+rounding. This is the decisive check that each model's structure, parameters,
+dose and (for net inhalation) bioavailability were transcribed correctly.
+
+```{r table-s1}
+obs_t <- c(2, 5, 10, 20, 30, 60)
+
+tableS1 <- tibble::tribble(
+  ~Route,            ~time, ~published,
+  "IV",              2, 78.3, "IV", 5, 42.7, "IV", 10, 15.6,
+  "IV",              20, 2.1, "IV", 30, 0.3, "IV", 60, 0.0,
+  "Net inhalation",  2, 42.3, "Net inhalation", 5, 22.5, "Net inhalation", 10, 13.2,
+  "Net inhalation",  20, 7.3, "Net inhalation", 30, 4.2, "Net inhalation", 60, 0.8,
+  "Fur/skin",        2, 2.0, "Fur/skin", 5, 4.2, "Fur/skin", 10, 6.6,
+  "Fur/skin",        20, 8.1, "Fur/skin", 30, 7.5, "Fur/skin", 60, 3.7
+)
+
+sim_tab <- dplyr::bind_rows(
+  tibble::tibble(Route = "IV",             time = obs_t, simulated = pred_at(iv_sim,  obs_t)),
+  tibble::tibble(Route = "Net inhalation", time = obs_t, simulated = pred_at(net_sim, obs_t)),
+  tibble::tibble(Route = "Fur/skin",       time = obs_t, simulated = pred_at(fs_sim,  obs_t))
+)
+
+s1 <- tableS1 |>
+  dplyr::inner_join(sim_tab, by = c("Route", "time")) |>
+  dplyr::mutate(
+    simulated = round(simulated, 2),
+    `abs diff` = round(simulated - published, 2)
+  )
+stopifnot(nrow(s1) == nrow(tableS1))
+
+s1 |>
+  dplyr::rename("Time (min)" = time,
+                "Table S1 (ng/mL)" = published,
+                "Simulated (ng/mL)" = simulated,
+                "Abs diff" = `abs diff`) |>
+  knitr::kable(caption = "Reproduction of Supplementary Table S1 (model-predicted serum thymol).")
+
+# Deterministic analytic models: every point must land within rounding of S1.
+stopifnot(max(abs(s1$`abs diff`)) < 0.3)
 ```
 
 # Replicate Figure 4
 
-Figure 4 overlays the three fitted PK curves on the experimental serum means.
-The experimental points are Table 1; the "net inhalation" points are the
-apparent-inhalation means minus 0.25 times the fur/skin means, which is how the
-paper's Figure 4 defines the blue "Net Inhalation" experimental series
-(Equation 5 with lambda = 0.25).
+Figure 4 overlays the IV, net-inhalation and fur/skin fitted curves on the
+experimental serum means. The experimental points are Table 1; the "net
+inhalation" points are the apparent-inhalation means minus 0.25 times the
+fur/skin means, which is how Figure 4 defines the blue "Net Inhalation"
+experimental series (Equation 5 with lambda = 0.25). The uncorrected apparent
+inhalation fit (not drawn in Figure 4) is added as a dashed line against its own
+Table 1 means for context.
 
 ```{r figure4}
-obs_t <- c(2, 5, 10, 20, 30, 60)
-iv_obs  <- c(76.6, 41.4, 13.6, 3.7, 2.6, 0.2)       # Table 1, IV
-app_obs <- c(39.2, 19.2, 16.0, 6.9, 6.4, 3.9)       # Table 1, apparent inhalation
-fs_obs  <- c(3.4, 4.0, 5.5, 7.5, 7.3, 5.9)          # Table 1, fur/skin
-net_obs <- app_obs - 0.25 * fs_obs                  # net = apparent - lambda*fur/skin
+iv_obs  <- c(76.6, 41.4, 13.6, 3.7, 2.6, 0.2)   # Table 1, IV
+app_obs <- c(39.2, 19.2, 16.0, 6.9, 6.4, 3.9)   # Table 1, apparent inhalation
+fs_obs  <- c(3.4, 4.0, 5.5, 7.5, 7.3, 5.9)      # Table 1, fur/skin
+net_obs <- app_obs - 0.25 * fs_obs              # net = apparent - lambda*fur/skin
 
 curves <- dplyr::bind_rows(
   dplyr::mutate(iv_sim,  Route = "IV (1-cmt)"),
-  dplyr::mutate(inh_sim, Route = "Net inhalation (2-cmt)"),
-  dplyr::mutate(fs_sim,  Route = "Fur/skin (1-cmt)")
+  dplyr::mutate(net_sim, Route = "Net inhalation (2-cmt)"),
+  dplyr::mutate(fs_sim,  Route = "Fur/skin (1-cmt)"),
+  dplyr::mutate(app_sim, Route = "Apparent inhalation (2-cmt)")
 ) |>
   dplyr::filter(time <= 60)
 
 points <- dplyr::bind_rows(
   tibble::tibble(time = obs_t, Cc = iv_obs,  Route = "IV (1-cmt)"),
   tibble::tibble(time = obs_t, Cc = net_obs, Route = "Net inhalation (2-cmt)"),
-  tibble::tibble(time = obs_t, Cc = fs_obs,  Route = "Fur/skin (1-cmt)")
+  tibble::tibble(time = obs_t, Cc = fs_obs,  Route = "Fur/skin (1-cmt)"),
+  tibble::tibble(time = obs_t, Cc = app_obs, Route = "Apparent inhalation (2-cmt)")
 )
 
 ggplot(curves, aes(time, Cc, colour = Route)) +
-  geom_line(linewidth = 0.9) +
+  geom_line(aes(linetype = Route == "Apparent inhalation (2-cmt)"), linewidth = 0.9) +
   geom_point(data = points, aes(time, Cc, colour = Route), size = 2) +
+  scale_linetype_manual(values = c("solid", "dashed"), guide = "none") +
   labs(
     x = "Time (min)", y = "Thymol serum concentration (ng/mL)",
-    title = "Replicates Figure 4 of Xie 2019: PK models vs experiment",
+    title = "Replicates Figure 4 of Xie 2019 (apparent inhalation added, dashed)",
     colour = NULL
   ) +
   theme_bw() +
   theme(legend.position = "bottom")
 
 # Structural guard: a mis-transcribed dose, volume or clearance moves a whole
-# curve. The model prediction at each observation time must track the
-# experimental mean within a modest tolerance for every route.
-pred_at <- function(sim, times) {
-  approx(sim$time, sim$Cc, xout = times)$y
-}
+# curve. The model prediction at each route's characteristic time must track the
+# experimental mean within a modest tolerance.
 stopifnot(
-  # IV early peak and decay
-  abs(pred_at(iv_sim, 2) - 76.6) / 76.6 < 0.10,
-  # Net inhalation reported Cmax is the t = 2 value
-  abs(pred_at(inh_sim, 2) - 42.3) / 42.3 < 0.05,
-  # Fur/skin sustained plateau near tmax = 20 min
-  abs(pred_at(fs_sim, 20) - 7.7) / 7.7 < 0.10
+  abs(pred_at(iv_sim, 2) - 76.6) / 76.6 < 0.10,    # IV early peak
+  abs(pred_at(net_sim, 2) - 42.3) / 42.3 < 0.05,   # net reported Cmax at t = 2
+  abs(pred_at(fs_sim, 20) - 8.1) / 8.1 < 0.10      # fur/skin plateau near tmax
 )
 ```
 
@@ -163,11 +223,9 @@ stopifnot(
 
 The published exposure metrics are reproduced with PKNCA. `Cmax` and `tmax` use
 the study's destructive-sampling grid, because the paper reports `Cmax` as the
-concentration at the first post-dose sample (t = 2 min for IV and inhalation),
-not the instantaneous bolus peak. `AUC(0-60)` and `AUC(0-inf)` use a dense grid,
-because the paper's AUCs are analytic integrals of the fitted model (for the IV
-bolus the paper lists `AUC(0-60)` = `AUC(0-inf)`, which only an analytic integral
-can satisfy).
+concentration at the first post-dose sample (t = 2 min for the IV and inhalation
+routes), not the instantaneous bolus peak. `AUC(0-60)` and `AUC(0-inf)` use a
+dense grid.
 
 ```{r pknca-helpers}
 nca_grid <- function(sim, grid, end = 60) {
@@ -197,7 +255,8 @@ sim_metrics <- function(sim) {
 
 simulated <- dplyr::bind_rows(
   dplyr::mutate(sim_metrics(iv_sim),  route = "IV"),
-  dplyr::mutate(sim_metrics(inh_sim), route = "Net inhalation"),
+  dplyr::mutate(sim_metrics(app_sim), route = "Apparent inhalation"),
+  dplyr::mutate(sim_metrics(net_sim), route = "Net inhalation"),
   dplyr::mutate(sim_metrics(fs_sim),  route = "Fur/skin")
 )
 ```
@@ -205,10 +264,11 @@ simulated <- dplyr::bind_rows(
 ```{r pknca-compare}
 # Table 2 published exposures (Cmax ng/mL, tmax min, AUC ng/mL*min).
 reference <- tibble::tribble(
-  ~route,            ~cmax, ~tmax, ~auclast, ~aucinf.obs,
-  "IV",              78.3,  2,     626.7,    626.7,
-  "Net inhalation",  42.3,  2,     464.3,    484.2,
-  "Fur/skin",        8.09,  20,    356.9,    459.9
+  ~route,                 ~cmax, ~tmax, ~auclast, ~aucinf.obs,
+  "IV",                   78.3,  2,     626.7,    626.7,
+  "Apparent inhalation",  53.9,  2,     529.7,    575.6,
+  "Net inhalation",       42.3,  2,     464.3,    484.2,
+  "Fur/skin",             8.09,  20,    356.9,    459.9
 )
 
 cmp <- nlmixr2lib::ncaComparisonTable(
@@ -226,14 +286,15 @@ attr(cmp, "footnote")
 Every route reproduces the published `Cmax`, `tmax` and `AUC(0-inf)` within a few
 percent. The residual `AUC` disagreements are the gap between the paper's
 three-significant-figure parameter rounding (the IV `AUC(0-inf)` of 626.7 implies
-a clearance of 25.5 mL/min against the tabulated 27.6) and PKNCA's integration of
-the rxode2 solution; no parameter was tuned.
+a clearance of 25.5 mL/min against the tabulated 27.6, and reflects the paper's
+C0-extrapolated trapezoidal integration over the sampling grid) and PKNCA's
+integration of the rxode2 solution; no parameter was tuned.
 
 ## Elimination half-life
 
 Table 2's `t1/2` column is the central-compartment elimination half-life,
 `ln(2) / Ke` with `Ke = Clt/Vd`, not the terminal (beta-phase) half-life. The
-model reproduces it exactly from its own structural parameters.
+models reproduce it exactly from their own structural parameters.
 
 ```{r half-life}
 ke_of <- function(ui) {
@@ -242,9 +303,10 @@ ke_of <- function(ui) {
   exp(g("lcl")) / exp(g("lvc"))
 }
 thalf <- tibble::tibble(
-  Route = c("IV", "Net inhalation", "Fur/skin"),
-  `Model t1/2 (min)` = round(log(2) / c(ke_of(iv_ui), ke_of(inh_ui), ke_of(fs_ui)), 2),
-  `Published t1/2 (min)` = c(3.43, 4.73, 19.5)
+  Route = c("IV", "Apparent inhalation", "Net inhalation", "Fur/skin"),
+  `Model t1/2 (min)` = round(log(2) / c(ke_of(iv_ui), ke_of(app_ui),
+                                        ke_of(net_ui), ke_of(fs_ui)), 2),
+  `Published t1/2 (min)` = c(3.43, 3.24, 4.73, 19.5)
 )
 knitr::kable(thalf, caption = "Central elimination half-life ln(2)/Ke vs Table 2.")
 
@@ -254,53 +316,59 @@ stopifnot(
 )
 ```
 
-For the net-inhalation two-compartment model the terminal (beta-phase) half-life
-is longer (`ln(2) / beta` = `r round(log(2)/0.056, 1)` min); the paper's 4.73 min
-is the central `Ke` half-life, which is what the model reproduces above.
+For the two-compartment inhalation fits the terminal (beta-phase) half-life is
+longer than the central `Ke` half-life the paper tabulates (for net inhalation,
+`ln(2) / beta` = `r round(log(2)/0.056, 1)` min vs the published 4.73 min); the
+model reproduces the central `Ke` half-life above.
 
 # Assumptions and deviations
 
-**Net-inhalation bioavailability (load-bearing).** Table 2's net-inhalation
-column reports absolute `Vd`/`Clt` that, taken with the nominal 15.5 ug inhaled
-dose and full bioavailability, overshoot the reported `Cmax` (42.3 ng/mL) and
-`AUC(0-inf)` (484.2 ng/mL*min) by a constant factor of 3.38. The scaling is
-over-determined and figure-consistent: the factor from AUC,
-`484.2 / (15.5/9.48 x 1000) = 0.296`, equals the factor from Cmax,
-`42.3 / 142.7 = 0.296`, to within 0.1%. The apparent-inhalation column (lambda =
-0) is instead self-consistent at full bioavailability (`AUC = dose/Clt`). The net
-column's absolute volumes were therefore derived on the net systemically-absorbed
-amount, not the nominal inhaled dose. The model keeps the paper's reported
-`Vc`/`Vp`/`Clt`/`Q`/`Ka` verbatim and applies `f(depot) = 0.296` as the net
-systemic bioavailability, which reproduces Table 2 `Cmax`/`AUC` and Figure 4.
-This 0.296 is the only parameter not read directly from the paper; it is
-algebraically determined by the paper's own numbers, not fitted.
+**Model scope -- four fits.** Table 2 reports four route fits and this extraction
+packages all four (operator ruling 2026-12-25): the IV one-compartment model, the
+two two-compartment inhalation fits (apparent, lambda = 0; net, lambda = 0.25),
+and the fur/skin one-compartment model. Figure 4 and Table S1 carry only the
+three final profiles (IV, net inhalation, fur/skin); the apparent-inhalation fit
+is the uncorrected inhalation profile before the fur/skin subtraction (its
+goodness-of-fit, 4.8, is poorer than the net fit's 2.3), kept as its own model
+file for completeness and reproduced here as the dashed curve.
+
+**Net-inhalation bioavailability (load-bearing, author query).** Table 2's
+net-inhalation column reports absolute `Vd`/`Clt` that, taken with the nominal
+15.5 ug inhaled dose and full bioavailability, overshoot the reported `Cmax`
+(42.3 ng/mL) and `AUC(0-inf)` (484.2 ng/mL*min) by a constant factor of 3.38.
+The scaling is over-determined and figure-consistent: the factor from AUC,
+`484.2 * 9.48 / 15500 = 0.2961`, equals the factor from Cmax,
+`42.3 / 142.7 = 0.296`, and matches the net-to-apparent dose ratio
+`(15.5 - 10.9)/15.5 = 0.297` (the systemic amount after the fur/skin share is
+removed). The apparent-inhalation column (lambda = 0) is by contrast
+self-consistent at full bioavailability (`AUC = dose/Clt`). The net column's
+absolute volumes were therefore derived on the net systemically-absorbed amount,
+not the nominal inhaled dose. Per the operator ruling the model keeps the paper's
+reported `Vc`/`Vp`/`Clt`/`Q`/`Ka` verbatim and applies `f(depot) = 0.2961` as the
+net systemic bioavailability, reproducing Table 2, Table S1 and Figure 4. This
+0.2961 is the only value not read directly from the paper; it is algebraically
+determined by the paper's own numbers, not fitted, and the discrepancy is
+recorded as an author query by the maintainers.
 
 **Cmax convention.** The paper's `Cmax` is the concentration at the first
-post-dose sample (2 min for IV and inhalation). For the IV bolus the true
-instantaneous peak is `dose/Vd` ~ 115 ng/mL at t = 0; for the net-inhalation
-model the true peak is ~46 ng/mL near 1.2 min. The reproduced NCA uses the
-observation grid so that `Cmax` matches the paper's reported first-sample value.
+post-dose sample (2 min for the IV and inhalation routes). For the IV bolus the
+true instantaneous peak is `dose/Vd` ~ 117 ng/mL at t = 0; the reproduced NCA
+uses the observation grid so that `Cmax` matches the paper's reported first-sample
+value.
 
 **Half-life definition.** Table 2's `t1/2` is `ln(2)/Ke` with `Ke = Clt/Vd` (the
-central elimination rate), the same quantity for one- and two-compartment fits.
-For the net-inhalation two-compartment model this differs from the terminal
-beta-phase half-life; see the half-life table above.
+central elimination rate), the same quantity for one- and two-compartment fits;
+for the two-compartment inhalation fits this differs from the terminal
+beta-phase half-life (see the half-life table above).
 
 **Fur/skin dose.** The fur/skin absorbed dose cannot be measured directly and was
-estimated per AUC relative to inhalation. The model uses 10.4 ug (Table 2, the
-modelling column); Table 1 and the Figure 4 legend quote 10.9 ug. The reported
-fur/skin `Cmax` (8.09 ng/mL) is slightly above the model peak at 10.4 ug
-(~7.7 ng/mL) because the paper computed that `Cmax` on the 10.9 ug basis, while
-`Vd`/`Clt`/`AUC` are consistent with 10.4 ug.
+estimated per AUC relative to inhalation. The simulation uses 10.9 ug (Table 1
+and Figures 3-4), which reproduces Table S1 and Figure 4 exactly; Table 2 prints
+10.4 ug. The fitted `Vd`/`Clt`/`Ka` in the model file are the Table 2 values
+verbatim.
 
 **Unreported variability.** No model reports between-subject variability or
 residual error: every route was fitted as a naive-pooled destructive-sampling
 profile (8 or 24 mice per time point, each sampled once). All residual error is
 therefore `fixed(0)`, and no etas are declared. Re-estimating any model against
 real data requires supplying an error model.
-
-**Apparent inhalation not packaged.** Table 2 also reports an "apparent"
-inhalation fit (the uncorrected two-compartment model before the fur/skin
-subtraction). It is an intermediate in deriving the net-inhalation curve rather
-than a separate reported PK model, so only the net-inhalation model is packaged;
-its parameters appear in this vignette's discussion for completeness.

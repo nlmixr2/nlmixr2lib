@@ -1,18 +1,19 @@
-Xie_2019_thymol_inhalation <- function() {
+Xie_2019_thymol_inhalation_net <- function() {
   description <- paste(
-    "Preclinical (mouse). Two-compartment inhalation pharmacokinetic model for",
-    "thymol in CD-1 mice, with first-order absorption from a depot and",
-    "first-order elimination (Xie 2019). This is the 'net inhalation' model:",
-    "16 mice breathed 0.5% thymol HFA aerosol (69.0 ug/L) for 10 minutes",
-    "(nominal 15.5 ug, ~0.47 mg/kg), and the apparent inhalation serum profile",
-    "was corrected for fur/skin absorption (net = apparent - 0.25 x fur/skin,",
-    "Equation 5, lambda chosen by lowest goodness-of-fit). Population parameters",
-    "were fitted by nonlinear mixed-effects modelling (QRPEM) in",
-    "Phoenix/WinNonlin. A bioavailability factor (f(depot)) reconciles the",
-    "Table 2 net-inhalation absolute Vd/Clt, which the authors derived on the",
-    "net systemically-absorbed amount, with the nominal inhaled dose (see the",
-    "ini() comment and the vignette Errata). No between-subject variability or",
-    "residual error was reported, so both are encoded as fixed(0).",
+    "Preclinical (mouse). Two-compartment net-inhalation pharmacokinetic model",
+    "for thymol in CD-1 mice, with first-order absorption from a depot and",
+    "first-order elimination (Xie 2019). 16 mice breathed 0.5% thymol HFA",
+    "aerosol (69.0 ug/L) for 10 minutes (nominal 15.5 ug, ~0.47 mg/kg), and the",
+    "apparent inhalation serum profile was corrected for fur/skin absorption",
+    "(net = apparent - 0.25 x fur/skin, Equation 5; lambda = 0.25 chosen by",
+    "lowest goodness-of-fit). Population parameters were fitted by nonlinear",
+    "mixed-effects modelling (QRPEM) in Phoenix/WinNonlin. A bioavailability",
+    "factor (f(depot) = 0.2961) reconciles the Table 2 net-inhalation absolute",
+    "Vd/Clt -- which the authors derived on the net systemically-absorbed amount",
+    "-- with the nominal inhaled dose; it is a back-solve flagged as an author",
+    "query (see the ini() comment and the vignette Errata). No between-subject",
+    "variability or residual error was reported, so both are encoded as fixed(0).",
+    "The companion unadjusted fit is Xie_2019_thymol_inhalation_apparent.",
     sep = " "
   )
   reference <- paste(
@@ -100,18 +101,21 @@ Xie_2019_thymol_inhalation <- function() {
     #   -> k12 = Q/Vc = 0.226, k21 = Q/Vp = 0.194; with kel these give the
     #      reported hybrid constants alpha = 0.51, beta = 0.056 /min (Table 2).
 
-    # Bioavailability needed to reconcile Table 2: with the nominal 15.5 ug dose
-    # and f(depot) = 1, the reported absolute Vc/Clt overshoot the reported
+    # Bioavailability back-solved to reconcile Table 2: with the nominal 15.5 ug
+    # dose and f(depot) = 1, the reported absolute Vc/Clt overshoot the reported
     # Cmax (42.3 ng/mL) and AUC0-inf (484.2 ng/mL*min) by a constant 3.38x. The
     # authors derived these absolute Vd/Clt on the net systemically-absorbed
     # amount, not the nominal inhaled dose. The reconciling fraction is
     # over-determined and figure-consistent:
-    #   F = AUC0-inf / (dose/Clt) = 484.2 / (15.5/9.48 * 1000) = 0.296, and
-    #   F = Cmax_reported / Cmax(F=1) = 42.3 / 142.7                = 0.296.
-    # Applying it reproduces Table 2 Cmax and AUC and Figure 4. Not directly
-    # reported; see vignette Errata.
-    lfdepot <- fixed(log(0.296))
-    label("Net systemic bioavailability Fdepot; reconciles Table 2 (fraction)")
+    #   F = AUC0-inf * Clt / dose = 484.2 * 9.48 / 15500        = 0.2961, and
+    #   F = Cmax_reported / Cmax(F=1) = 42.3 / 142.7            = 0.296, and
+    #   F ~ net/apparent dose ratio = (15.5 - 10.9)/15.5         = 0.297.
+    # Applying it reproduces Table 2 Cmax/AUC, Table S1 and Figure 4 exactly.
+    # Not directly reported; operator ruling 2026-12-25 (sidecar q1 = A) keeps
+    # the Table 2 Vd/Clt verbatim and adds this fixed F; flagged as an author
+    # query (operator_followups). See vignette Errata.
+    lfdepot <- fixed(log(0.2961))
+    label("Net systemic bioavailability Fdepot; back-solved from Table 2 (fraction)")
 
     # Residual error was not reported (see Errata); fixed at zero per policy.
     propSd <- fixed(0)

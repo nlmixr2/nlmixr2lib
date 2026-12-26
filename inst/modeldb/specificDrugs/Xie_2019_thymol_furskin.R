@@ -6,7 +6,9 @@ Xie_2019_thymol_furskin <- function() {
     "reversed position so only fur and skin (not the airway) contacted 0.5%",
     "thymol HFA aerosol (69.0 ug/L) for 10 minutes while breathing fresh air;",
     "the fur/skin dose cannot be measured directly and was estimated per AUC",
-    "relative to inhalation (10.4 ug). Serum thymol was quantified by LC-MS/MS",
+    "relative to inhalation (10.9 ug in Table 1 and Figures 3-4, the basis that",
+    "reproduces the published curve; Table 2 prints 10.4). Serum thymol was",
+    "quantified by LC-MS/MS",
     "and population parameters were fitted by nonlinear mixed-effects modelling",
     "(QRPEM) in Phoenix/WinNonlin. The small Ka (0.064 /min) reproduces the",
     "sustained-absorption profile (tmax ~20 min). No between-subject variability",
@@ -53,8 +55,9 @@ Xie_2019_thymol_furskin <- function() {
     sex_female_pct = 0,
     disease_state = "healthy",
     dose_range = paste(
-      "thymol ~10.4 ug (fur/skin exposure to 69.0 ug/L aerosol for 10 min,",
-      "~0.33 mg/kg; dose estimated per AUC relative to inhalation)"
+      "thymol ~10.9 ug (fur/skin exposure to 69.0 ug/L aerosol for 10 min,",
+      "~0.33 mg/kg; dose estimated per AUC relative to inhalation; Table 2",
+      "prints 10.4 ug)"
     ),
     notes = paste(
       "Methods, 'Fur-skin absorption': 48 male CD-1 mice (24 x 2) exposed in a",
