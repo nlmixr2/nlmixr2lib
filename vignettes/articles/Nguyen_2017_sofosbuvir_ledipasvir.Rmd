@@ -1,0 +1,595 @@
+---
+title: "Sofosbuvir-based HCV regimens viral kinetics (Nguyen 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sofosbuvir-based HCV regimens viral kinetics (Nguyen 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nguyen_2017_sofosbuvir_ledipasvir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nguyen_2017_sofosbuvir_ledipasvir"))$description`
+* Article: <https://doi.org/10.1038/s41598-017-09776-z> (open access; PMC5579268)
+
+Nguyen et al. fitted the approximate analytic solution of the multiscale HCV
+viral-kinetic model of Rong et al. to the on-treatment HCV RNA of patients
+who received one of four sofosbuvir (SOF)-based regimens: SOF + ribavirin
+(RBV) for 24 weeks in the SPARE trial, and SOF + ledipasvir (LDV) for 12
+weeks or SOF + LDV + GS-9669 (radalbuvir) or + GS-9451 (vedroprevir) for 6
+weeks in the SYNERGY trial. Viral decline was slow in every group, and the
+fitted model predicted far lower cure rates for the SYNERGY regimens than were
+observed. The authors resolved this by splitting the virus into infectious and
+non-infectious particles and letting the infectious proportion of newly
+released virus decay during treatment. There is no pharmacokinetic layer:
+each regimen acts with constant effectiveness from the start of treatment.
+
+# Population
+
+The model was fitted to 114 treatment-naive adults with chronic HCV genotype
+1 infection (Table S1 lists the 120 enrolled; six SPARE patients were
+excluded, five for non-adherent rebound and one for a baseline viral load of
+63 IU/mL). About 88% were Black and 63% male; 70% had genotype 1a. In SYNERGY
+(20 patients per group) 32% had fibrosis stage F3-4; in SPARE (54 analysed)
+most had HAI fibrosis 0-2. Median baseline HCV RNA was 6.1-6.8 log10 IU/mL by
+group. HCV RNA was measured with the Abbott RealTime assay (LOQ 12 IU/mL,
+LOD 3 IU/mL). Observed SVR rates were 69%, 100%, 95% and 95% for SOF + RBV,
+SOF + LDV, SOF + LDV + GS-9669 and SOF + LDV + GS-9451.
+
+# Model structure
+
+The total plasma HCV RNA (infectious plus non-infectious) after the delay
+$T_{lag}$ is Eq. 1 of the paper,
+
+$$V(t) = V_0\left(e^{-ct} + (1-\varepsilon_s)\frac{c\rho}{N}\left[\frac{A}{B\delta(\delta-c)}\left(e^{-ct}-e^{-\delta t}\right) + \frac{1}{B+\delta-c}\left(\frac{N}{\rho}-\frac{A}{B\delta}\right)\left(e^{-ct}-e^{-(B+\delta)t}\right)\right]\right),$$
+
+with $A = (1-\varepsilon_\alpha)\alpha$, $B = (1-\varepsilon_s)\rho + \kappa\mu$
+and $N = \rho(\alpha+\delta)/[\delta(\rho+\mu+\delta)]$. In the extended model
+(Model 1) the proportion of newly released virus that is infectious is
+$p_I(t) = p_0 e^{-\lambda t}$, and the infectious virus $V_I$ is Eq. 3: Eq. 1
+multiplied by $p_0$, with $\delta$ replaced by $\delta + \lambda$ in the
+second and third terms. In the supplementary Model 2 the proportion drops at
+once to a constant $p_I$, giving (Supplementary Eq. 14)
+$V_I = p_0 V_0 e^{-ct} + p_I\left(V - V_0 e^{-ct}\right)$.
+
+The model outputs are `log10_viral_load` (the fitted quantity, log10 IU/mL),
+`vl` (total virus), `vl_inf` (Model 1 infectious virus) and `vl_inf_m2`
+(Model 2 infectious virus), all in IU/mL. A patient is predicted to be cured
+when the relevant virus concentration at the end of treatment is below the
+cure boundary of 6.7e-5 IU/mL (one virion in the extracellular fluid): total
+virus for the original model, infectious virus for the extended models.
+
+The regimen enters through three indicators (all 0 = SOF + RBV):
+
+| Regimen | `TRT_LEDIPASVIR` | `TRT_RADALBUVIR` | `TRT_VEDROPREVIR` |
+|---|---|---|---|
+| SOF + RBV | 0 | 0 | 0 |
+| SOF + LDV | 1 | 0 | 0 |
+| SOF + LDV + GS-9669 | 1 | 1 | 0 |
+| SOF + LDV + GS-9451 | 1 | 0 | 1 |
+
+# Source trace
+
+| Quantity | Value in model | Source |
+|---|---|---|
+| Total virus $V(t)$, $A$, $B$, $N$ | `vl`, `a_r`, `b_rna`, `n_ss` | Eq. 1 and the definitions below it |
+| Infectious virus, Model 1 | `vl_inf` | Eq. 2 ($p_I = p_0 e^{-\lambda t}$), Eq. 3; Supplementary Eq. 11 |
+| Infectious virus, Model 2 | `vl_inf_m2` | Supplementary Eqs. 12-14 |
+| Cure boundary 6.7e-5 IU/mL | used in this article | Methods, Predicting SVR rates |
+| $\log_{10} V_0$ | `llog10rbase` = log(5.96) | Table 1 (5.96, RSE 1%) |
+| $c$ | `lc` = log(14.4) /day | Table 1 |
+| $\delta$ SOF + RBV or SOF + LDV + GS-9451 | `ldelta` = log(0.198) /day | Table 1 |
+| $\delta$ SOF + LDV $\pm$ GS-9669 | `e_trt_ledipasvir_delta` = log(0.141/0.198) | Table 1 (0.141, p = 0.0025) |
+| $T_{lag}$ | `ltau` = log(0.071) day | Table 1 |
+| $\alpha$ | `lalpha_r` = log(40) /day, fixed | Table 1 |
+| $\rho$ | `lrho` = log(4.44) /day | Table 1 |
+| $\mu$ | `lmu` = log(0.87) /day | Table 1 |
+| $\kappa$ | `lkappa` = log(1), fixed | Table 1; Methods |
+| $\varepsilon_\alpha$ SOF + RBV / SOF + LDV $\pm$ DAA | `logiteps_alpha` = logit(0.9996); `e_trt_ledipasvir_eps_alpha` = logit(0.98) - logit(0.9996) | Table 1 |
+| $\varepsilon_s$ SOF + LDV $\pm$ DAA / SOF + RBV | `logiteps_s` = logit(0.997); 0 for SOF + RBV | Table 1; Methods |
+| $p_0$ | `finf0` = 0.01, fixed | Methods; Table 2 |
+| $\lambda$ at $p_0$ = 1% | `llambda_finf` = log(0.166); `e_trt_radalbuvir_lambda_finf` = log(0.247/0.166); `e_trt_vedroprevir_lambda_finf` = log(0.217/0.166); 0 for SOF + RBV | Table 2 |
+| $p_I$ (Model 2) | `lfinf_m2` = log(9.5e-7); `e_trt_radalbuvir_finf_m2` = log(3.5e-7/9.5e-7); `e_trt_vedroprevir_finf_m2` = log(1.2e-6/9.5e-7) | Table S3 |
+| Between-subject SDs | `etallog10rbase` 0.133, `etalc` 0.919, `etaldelta` 0.608, `etalrho` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
+| Residual SD on log10 HCV RNA | `fixed(0)` | not reported (see Assumptions) |
+
+```{r helpers}
+mod <- readModelDb("Nguyen_2017_sofosbuvir_ledipasvir")
+
+regimens <- tibble::tibble(
+  arm = 1:4,
+  regimen = c("SOF + RBV", "SOF + LDV", "SOF + LDV + GS-9669", "SOF + LDV + GS-9451"),
+  TRT_LEDIPASVIR = c(0L, 1L, 1L, 1L),
+  TRT_RADALBUVIR = c(0L, 0L, 1L, 0L),
+  TRT_VEDROPREVIR = c(0L, 0L, 0L, 1L)
+)
+
+# Observation-only records (the model has no doses or ODE states): one row
+# per subject and time, carrying the regimen indicators.
+make_events <- function(regs, n_per_arm, times) {
+  tidyr::crossing(arm = regs$arm, sub = seq_len(n_per_arm), time = times) |>
+    left_join(regs, by = "arm") |>
+    mutate(
+      id = (match(arm, regs$arm) - 1L) * n_per_arm + sub,
+      evid = 0L
+    ) |>
+    select(-sub) |>
+    arrange(id, time)
+}
+
+# Table 2 lambda values (/day) for each assumed pre-treatment infectious
+# proportion p0; the packaged model carries the p0 = 1% row.
+lambda_tab2 <- tibble::tribble(
+  ~p0, ~lam_ldv, ~lam_rad, ~lam_ved,
+  1, 0.249, 0.357, 0.327,
+  0.1, 0.208, 0.300, 0.270,
+  0.01, 0.166, 0.247, 0.217,
+  0.001, 0.125, 0.191, 0.162
+)
+
+p0_params <- function(row) {
+  c(
+    finf0 = row$p0,
+    llambda_finf = log(row$lam_ldv),
+    e_trt_radalbuvir_lambda_finf = log(row$lam_rad / row$lam_ldv),
+    e_trt_vedroprevir_lambda_finf = log(row$lam_ved / row$lam_ldv)
+  )
+}
+
+cure_boundary <- 6.7e-5
+```
+
+# Proportion of infectious virus (Table 2)
+
+Table 2 gives, for each regimen and assumed $p_0$, the calibrated $\lambda$
+and the predicted proportion of infectious virus at weeks 1, 2, 4 and 6. The
+proportion is $V_I/V$ at the typical parameter values, so this is a
+deterministic check of Eqs. 1 and 3 and of the Table 1 typical values.
+
+```{r table2}
+tab2_pub <- tibble::tribble(
+  ~regimen, ~p0, ~W1, ~W2, ~W4, ~W6,
+  "SOF + LDV", 1, 18.11, 3.17, 0.097, 0.0030,
+  "SOF + LDV", 0.1, 2.40, 0.56, 0.030, 0.0017,
+  "SOF + LDV", 0.01, 0.32, 0.10, 0.0098, 0.00096,
+  "SOF + LDV", 0.001, 0.042, 0.018, 0.0031, 0.00053,
+  "SOF + LDV + GS-9669", 1, 8.63, 0.071, 0.0048, 0.000032,
+  "SOF + LDV + GS-9669", 0.1, 1.28, 0.16, 0.0023, 0.000035,
+  "SOF + LDV + GS-9669", 0.01, 0.18, 0.033, 0.0010, 0.000032,
+  "SOF + LDV + GS-9669", 0.001, 0.027, 0.0071, 0.00049, 0.000034,
+  "SOF + LDV + GS-9451", 1, 10.61, 1.075, 0.011, 0.00011,
+  "SOF + LDV + GS-9451", 0.1, 1.57, 0.24, 0.0054, 0.00012,
+  "SOF + LDV + GS-9451", 0.01, 0.22, 0.049, 0.0024, 0.00011,
+  "SOF + LDV + GS-9451", 0.001, 0.033, 0.011, 0.0011, 0.00011
+) |>
+  pivot_longer(W1:W6, names_to = "week", values_to = "published")
+
+ev_tab2 <- make_events(regimens[2:4, ], 1, c(7, 14, 28, 42))
+tab2_sim <- bind_rows(lapply(seq_len(nrow(lambda_tab2)), function(i) {
+  rxode2::rxSolve(
+    mod,
+    events = ev_tab2,
+    params = p0_params(lambda_tab2[i, ]),
+    omega = NA, sigma = NA,
+    keep = "arm",
+    returnType = "data.frame"
+  ) |>
+    mutate(p0 = lambda_tab2$p0[i])
+})) |>
+  mutate(
+    regimen = regimens$regimen[arm],
+    week = paste0("W", time / 7),
+    simulated = 100 * vl_inf / vl
+  ) |>
+  select(regimen, p0, week, simulated)
+
+tab2_cmp <- left_join(tab2_pub, tab2_sim, by = c("regimen", "p0", "week")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+tab2_cmp |>
+  mutate(
+    published = formatC(published, format = "g", digits = 4),
+    simulated = formatC(simulated, format = "g", digits = 3),
+    pct_diff = round(pct_diff, 1),
+    p0 = paste0(100 * p0, "%")
+  ) |>
+  rename(
+    Regimen = regimen,
+    `Baseline infectious proportion` = p0,
+    Week = week,
+    `Published (%)` = published,
+    `Simulated (%)` = simulated,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The same typical parameters on both sides: only the rounding of the
+  # printed lambda (3 significant digits) and of the table separates them.
+  median(abs(tab2_cmp$pct_diff)) < 3,
+  mean(abs(tab2_cmp$pct_diff) < 10) >= 0.9
+)
+```
+
+All but one cell agree to within the rounding of the printed $\lambda$ (a
+few percent). The exception is SOF + LDV + GS-9669 with $p_0$ = 100% at week
+2, printed as 0.071%: the model gives about 0.7%, which is also what
+$p_0 e^{-14\lambda} = e^{-14 \times 0.357}$ = 0.67% gives, and the printed
+value is out of line with its neighbours in the row (8.63% at week 1,
+0.0048% at week 4). It is most likely a misplaced decimal point in the table.
+
+# Typical viral-load and infectious-virus trajectories (Figures 2 and 3)
+
+Figures 2 and 3 of the paper show the median of 1000 simulated patients. The
+simulations below use 200 patients per regimen with the Table 1 variability.
+
+```{r sim-traj}
+rxode2::rxSetSeed(2017)
+times_traj <- sort(unique(c(seq(0, 2, by = 1 / 24), seq(2, 84, by = 0.5))))
+ev_traj <- make_events(regimens, 200, times_traj)
+
+sim_traj <- bind_rows(lapply(c(1, 0.01), function(p) {
+  row <- lambda_tab2[lambda_tab2$p0 == p, ]
+  rxode2::rxSolve(
+    mod,
+    events = ev_traj,
+    params = p0_params(row),
+    keep = "arm",
+    returnType = "data.frame"
+  ) |>
+    mutate(p0 = p)
+})) |>
+  mutate(regimen = regimens$regimen[arm])
+
+med_traj <- sim_traj |>
+  group_by(regimen, p0, time) |>
+  summarise(
+    total = median(log10(vl)),
+    infectious = median(log10(vl_inf)),
+    .groups = "drop"
+  )
+```
+
+```{r fig2, fig.cap = "Median predicted total HCV RNA during the first 6 weeks of treatment by regimen (200 simulated patients per regimen). Replicates Figure 2 of Nguyen 2017; SOF + LDV and SOF + LDV + GS-9669 share all total-virus parameters, so their curves differ only by sampling."}
+med_traj |>
+  filter(p0 == 1, time <= 44) |>
+  ggplot(aes(time / 7, total, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after treatment initiation (week)", y = "HCV RNA (log10 IU/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig3, fig.cap = "Median predicted total virus (solid) and infectious virus for an assumed pre-treatment infectious proportion of 100% (dashed) or 1% (dotted), through the end of treatment of each SYNERGY regimen (200 simulated patients per regimen). Replicates Figure 3 of Nguyen 2017. Dotted horizontal line: cure boundary."}
+eot <- c("SOF + LDV" = 84, "SOF + LDV + GS-9669" = 42, "SOF + LDV + GS-9451" = 42)
+fig3 <- med_traj |>
+  filter(regimen != "SOF + RBV", time <= eot[regimen])
+ggplot() +
+  geom_line(
+    data = filter(fig3, p0 == 1),
+    aes(time / 7, total, colour = regimen, linetype = "Total virus"), linewidth = 0.8
+  ) +
+  geom_line(
+    data = filter(fig3, p0 == 1),
+    aes(time / 7, infectious, colour = regimen, linetype = "Infectious virus (p0 = 100%)")
+  ) +
+  geom_line(
+    data = filter(fig3, p0 == 0.01),
+    aes(time / 7, infectious, colour = regimen, linetype = "Infectious virus (p0 = 1%)")
+  ) +
+  geom_hline(yintercept = log10(cure_boundary), linetype = "dotted") +
+  scale_linetype_manual(values = c(
+    "Total virus" = "solid", "Infectious virus (p0 = 100%)" = "dashed",
+    "Infectious virus (p0 = 1%)" = "dotted"
+  )) +
+  coord_cartesian(ylim = c(-5, 6.5)) +
+  labs(
+    x = "Time after treatment initiation (week)", y = "HCV RNA (log10 IU/mL)",
+    colour = NULL, linetype = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+The median total viral load of SOF + LDV is about -0.1 log10 IU/mL at week 6
+and -2.6 log10 IU/mL at week 12, as read from Figures 2 and 3; SOF + RBV and
+SOF + LDV + GS-9451 decline faster after the first week because of their
+larger $\delta$.
+
+```{r fig-landmarks}
+landmarks <- med_traj |>
+  filter(p0 == 1, (regimen == "SOF + LDV" & time %in% c(42, 84)) |
+    (regimen == "SOF + LDV + GS-9451" & time == 42)) |>
+  select(regimen, time, total) |>
+  mutate(figure_read = c(-0.15, -2.7, -1.2))
+knitr::kable(landmarks |>
+  mutate(total = round(total, 2)) |>
+  rename(
+    Regimen = regimen, `Day` = time,
+    `Simulated median (log10 IU/mL)` = total,
+    `Read from Figures 2-3 (log10 IU/mL)` = figure_read
+  ))
+stopifnot(abs(landmarks$total - landmarks$figure_read) < 0.5)
+```
+
+# Predicted SVR with the original model (Table S2)
+
+With the original model, a patient is cured when the total virus at the end
+of treatment is below the cure boundary. Table S2 gives the median and 95%
+prediction interval of the SVR rate in trials of 50 patients; the simulated
+rate below uses 200 patients per regimen, so it should fall well inside that
+interval.
+
+```{r tableS2}
+rxode2::rxSetSeed(20170829)
+weeks_s2 <- c(6, 8, 12, 16, 20, 24)
+sim_s2 <- rxode2::rxSolve(
+  mod,
+  events = make_events(regimens, 200, weeks_s2 * 7),
+  keep = "arm",
+  returnType = "data.frame"
+) |>
+  mutate(regimen = regimens$regimen[arm], week = time / 7)
+
+tabS2_pub <- tibble::tribble(
+  ~regimen, ~week, ~published, ~lo, ~hi,
+  "SOF + RBV", 6, 16, 6, 26, "SOF + RBV", 8, 28, 16, 42,
+  "SOF + RBV", 12, 54, 40, 66, "SOF + RBV", 16, 72, 56, 82,
+  "SOF + RBV", 20, 82, 70, 92, "SOF + RBV", 24, 90, 78, 96,
+  "SOF + LDV", 6, 6, 0, 14, "SOF + LDV", 8, 14, 6, 24,
+  "SOF + LDV", 12, 34, 20, 46, "SOF + LDV", 16, 52, 38, 64,
+  "SOF + LDV", 20, 66, 52, 78, "SOF + LDV", 24, 76, 62, 86,
+  "SOF + LDV + GS-9669", 6, 6, 0, 14, "SOF + LDV + GS-9669", 8, 14, 6, 24,
+  "SOF + LDV + GS-9669", 12, 34, 20, 46, "SOF + LDV + GS-9669", 16, 52, 38, 64,
+  "SOF + LDV + GS-9669", 20, 66, 52, 78, "SOF + LDV + GS-9669", 24, 76, 62, 86,
+  "SOF + LDV + GS-9451", 6, 16, 6, 26, "SOF + LDV + GS-9451", 8, 30, 18, 42,
+  "SOF + LDV + GS-9451", 12, 54, 40, 68, "SOF + LDV + GS-9451", 16, 72, 58, 84,
+  "SOF + LDV + GS-9451", 20, 82, 72, 92, "SOF + LDV + GS-9451", 24, 90, 80, 96
+)
+
+tabS2_cmp <- sim_s2 |>
+  group_by(regimen, week) |>
+  summarise(simulated = 100 * mean(vl < cure_boundary), .groups = "drop") |>
+  right_join(tabS2_pub, by = c("regimen", "week")) |>
+  mutate(diff = simulated - published, inside = simulated >= lo & simulated <= hi)
+
+tabS2_cmp |>
+  mutate(`Published 95% PI (N = 50)` = paste0(lo, "-", hi)) |>
+  select(regimen, week, published, `Published 95% PI (N = 50)`, simulated, diff) |>
+  rename(
+    Regimen = regimen, `Duration (weeks)` = week,
+    `Published median SVR (%)` = published, `Simulated SVR (%)` = simulated,
+    `Difference (points)` = diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  abs(median(tabS2_cmp$diff)) < 5,
+  mean(tabS2_cmp$inside) >= 0.9
+)
+```
+
+The original model reproduces Table S2: it predicts about 90% SVR after 24
+weeks of SOF + RBV (observed 48-68%) but only about 34% after 12 weeks of
+SOF + LDV and 6-16% after 6 weeks of triple therapy (observed 95-100%), which
+is the paradox the paper sets out to resolve.
+
+# Predicted SVR with the extended models (Tables 3, S4 and 4)
+
+In the extended Model 1 the cure criterion uses the infectious virus. Each
+$\lambda$ was calibrated so that 95% of patients are cured after 8 weeks of
+SOF + LDV or 6 weeks of triple therapy, so those cells are 95% by
+construction; the shorter durations are predictions.
+
+```{r table3}
+rxode2::rxSetSeed(1023)
+ev_t3 <- make_events(regimens[2:4, ], 200, c(3, 4, 6, 8) * 7)
+sim_t3 <- bind_rows(lapply(seq_len(nrow(lambda_tab2)), function(i) {
+  rxode2::rxSolve(
+    mod,
+    events = ev_t3,
+    params = p0_params(lambda_tab2[i, ]),
+    keep = "arm",
+    returnType = "data.frame"
+  ) |>
+    mutate(p0 = lambda_tab2$p0[i])
+})) |>
+  mutate(regimen = regimens$regimen[arm], week = time / 7)
+
+tab3_pub <- tibble::tribble(
+  ~regimen, ~p0, ~week, ~published, ~lo, ~hi,
+  "SOF + LDV", 1, 3, 2, 0, 8, "SOF + LDV", 1, 4, 14, 4, 22, "SOF + LDV", 1, 6, 60, 48, 74,
+  "SOF + LDV", 0.1, 3, 6, 0, 12, "SOF + LDV", 0.1, 4, 20, 10, 30, "SOF + LDV", 0.1, 6, 66, 52, 80,
+  "SOF + LDV", 0.01, 3, 10, 2, 20, "SOF + LDV", 0.01, 4, 28, 16, 42, "SOF + LDV", 0.01, 6, 72, 60, 84,
+  "SOF + LDV", 0.001, 3, 18, 8, 30, "SOF + LDV", 0.001, 4, 40, 26, 54, "SOF + LDV", 0.001, 6, 78, 64, 90,
+  "SOF + LDV + GS-9669", 1, 3, 8, 2, 16, "SOF + LDV + GS-9669", 1, 4, 34, 22, 50,
+  "SOF + LDV + GS-9669", 0.1, 3, 12, 4, 22, "SOF + LDV + GS-9669", 0.1, 4, 44, 30, 58,
+  "SOF + LDV + GS-9669", 0.01, 3, 20, 10, 32, "SOF + LDV + GS-9669", 0.01, 4, 52, 38, 66,
+  "SOF + LDV + GS-9669", 0.001, 3, 32, 20, 46, "SOF + LDV + GS-9669", 0.001, 4, 62, 48, 76,
+  "SOF + LDV + GS-9451", 1, 3, 14, 6, 24, "SOF + LDV + GS-9451", 1, 4, 44, 30, 60,
+  "SOF + LDV + GS-9451", 0.1, 3, 20, 10, 32, "SOF + LDV + GS-9451", 0.1, 4, 52, 36, 66,
+  "SOF + LDV + GS-9451", 0.01, 3, 30, 18, 42, "SOF + LDV + GS-9451", 0.01, 4, 60, 46, 74,
+  "SOF + LDV + GS-9451", 0.001, 3, 42, 28, 56, "SOF + LDV + GS-9451", 0.001, 4, 68, 54, 80
+)
+
+svr_t3 <- sim_t3 |>
+  group_by(regimen, p0, week) |>
+  summarise(simulated = 100 * mean(vl_inf < cure_boundary), .groups = "drop")
+
+# Calibration cells (95% by construction): 8 weeks SOF + LDV, 6 weeks triple
+calib <- svr_t3 |>
+  filter((regimen == "SOF + LDV" & week == 8) | (regimen != "SOF + LDV" & week == 6))
+knitr::kable(calib |>
+  mutate(p0 = paste0(100 * p0, "%")) |>
+  rename(
+    Regimen = regimen, `Baseline infectious proportion` = p0,
+    `Duration (weeks)` = week, `Simulated SVR (%)` = simulated
+  ))
+
+tab3_cmp <- left_join(tab3_pub, svr_t3, by = c("regimen", "p0", "week")) |>
+  mutate(diff = simulated - published, inside = simulated >= lo & simulated <= hi)
+
+tab3_cmp |>
+  mutate(
+    p0 = paste0(100 * p0, "%"),
+    `Published 95% PI (N = 50)` = paste0(lo, "-", hi)
+  ) |>
+  select(regimen, p0, week, published, `Published 95% PI (N = 50)`, simulated, diff) |>
+  rename(
+    Regimen = regimen, `Baseline infectious proportion` = p0,
+    `Duration (weeks)` = week, `Published median SVR (%)` = published,
+    `Simulated SVR (%)` = simulated, `Difference (points)` = diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  abs(median(calib$simulated) - 95) < 4,
+  abs(median(tab3_cmp$diff)) < 5,
+  mean(tab3_cmp$inside) >= 0.9
+)
+```
+
+Model 2 (Table S4) uses the on-treatment infectious proportion $p_I$ of Table
+S3, which does not depend on $p_0$.
+
+```{r tableS4}
+tabS4_pub <- tibble::tribble(
+  ~regimen, ~week, ~published, ~lo, ~hi,
+  "SOF + LDV", 4, 80, 68, 92,
+  "SOF + LDV", 6, 90, 80, 98,
+  "SOF + LDV + GS-9669", 4, 90, 78, 96,
+  "SOF + LDV + GS-9451", 4, 88, 76, 96
+)
+tabS4_cmp <- sim_t3 |>
+  filter(p0 == 0.01) |>
+  group_by(regimen, week) |>
+  summarise(simulated = 100 * mean(vl_inf_m2 < cure_boundary), .groups = "drop") |>
+  right_join(tabS4_pub, by = c("regimen", "week")) |>
+  mutate(diff = simulated - published)
+
+tabS4_cmp |>
+  mutate(`Published 95% PI (N = 50)` = paste0(lo, "-", hi)) |>
+  select(regimen, week, published, `Published 95% PI (N = 50)`, simulated, diff) |>
+  rename(
+    Regimen = regimen, `Duration (weeks)` = week,
+    `Published median SVR (%)` = published, `Simulated SVR (%)` = simulated,
+    `Difference (points)` = diff
+  ) |>
+  knitr::kable()
+
+stopifnot(abs(median(tabS4_cmp$diff)) < 6)
+```
+
+Table 4 stratifies the SOF + LDV + GS-9451 predictions by early response.
+The proportion of simulated patients with total HCV RNA at or below 500
+IU/mL on day 2 (published 46.9%) or below 12 IU/mL on day 7 (published
+23.8%) checks the Table 1 variability directly.
+
+```{r table4}
+rxode2::rxSetSeed(4)
+sim_t4 <- rxode2::rxSolve(
+  mod,
+  events = make_events(regimens[4, ], 200, c(2, 7, 21, 28)),
+  keep = "arm",
+  returnType = "data.frame"
+)
+early <- sim_t4 |>
+  group_by(id) |>
+  summarise(
+    rvr_d2 = vl[time == 2] <= 500,
+    und_d7 = vl[time == 7] < 12,
+    cure_w3 = vl_inf[time == 21] < cure_boundary,
+    cure_w4 = vl_inf[time == 28] < cure_boundary
+  )
+t4 <- tibble::tibble(
+  Criterion = c("VL <= 500 IU/mL at day 2", "VL < 12 IU/mL at day 7"),
+  `Published (%)` = c(46.9, 23.8),
+  `Simulated (%)` = c(100 * mean(early$rvr_d2), 100 * mean(early$und_d7))
+)
+knitr::kable(t4, digits = 1)
+stopifnot(abs(t4$`Simulated (%)` - t4$`Published (%)`) < 12)
+
+# SVR by early-response stratum, Model 1 with p0 = 1% (the packaged default)
+t4_svr <- tibble::tibble(
+  Stratum = c(
+    "3 weeks, VL > 500 IU/mL at day 2", "3 weeks, VL <= 500 IU/mL at day 2",
+    "4 weeks, VL > 500 IU/mL at day 2", "4 weeks, VL <= 500 IU/mL at day 2",
+    "3 weeks, VL >= 12 IU/mL at day 7", "3 weeks, VL < 12 IU/mL at day 7",
+    "4 weeks, VL >= 12 IU/mL at day 7", "4 weeks, VL < 12 IU/mL at day 7"
+  ),
+  `Published median (95% PI, N = 50)` = c(
+    "12 (4-22)", "50 (36-64)", "40 (26-52)", "84 (74-92)",
+    "12 (4-24)", "82 (72-92)", "48 (34-60)", "100 (98-100)"
+  ),
+  `Simulated (%)` = 100 * c(
+    mean(early$cure_w3[!early$rvr_d2]), mean(early$cure_w3[early$rvr_d2]),
+    mean(early$cure_w4[!early$rvr_d2]), mean(early$cure_w4[early$rvr_d2]),
+    mean(early$cure_w3[!early$und_d7]), mean(early$cure_w3[early$und_d7]),
+    mean(early$cure_w4[!early$und_d7]), mean(early$cure_w4[early$und_d7])
+  )
+)
+knitr::kable(t4_svr, digits = 0)
+```
+
+Response-guided shortening behaves as Table 4 describes: a day-2 viral load
+at or below 500 IU/mL does not secure cure within 3-4 weeks, whereas an
+undetectable viral load at day 7 predicts cure after 4 weeks in nearly all
+patients. The strata of the 200 simulated patients are small (the day-7
+responders number about 45), so these rates are shown without an assertion.
+
+# NCA
+
+The model has no drug concentrations: the regimens act with constant
+effectiveness and no pharmacokinetics are modelled. PKNCA is therefore not
+used; the validation above is against the paper's deterministic infectious
+proportions (Table 2) and its simulated SVR rates (Tables S2, 3, S4 and 4).
+
+# Assumptions and deviations
+
+* **Residual error.** The paper does not report the residual-error model or
+  its magnitude. The model carries an additive error on log10 HCV RNA, the
+  usual form for this model family, with its SD fixed to 0; simulations of
+  observed HCV RNA therefore omit measurement noise.
+* **Variability on log10(V0).** Table 1 states that all parameters other than
+  $\varepsilon_\alpha$ and $\varepsilon_s$ are log-normal, so the variability
+  0.133 is applied as a log-normal SD on log10(V0) (about 0.8 log10 units of
+  SD in V0). The reproduction of the Table S2 SVR rates and of the Table 4
+  early-response proportions supports this reading.
+* **Variability column.** The Table 1 variability values are read as Monolix
+  standard deviations of the random effects; the `ini()` variances are their
+  squares. No correlations were reported, and Tlag, alpha, mu and kappa carry
+  no variability (printed as 0).
+* **Shared variability.** delta and eps_alpha each have one variability value
+  for both treatment groups; one random effect is used for each.
+* **delta groups.** delta is 0.141 /day for SOF + LDV with or without GS-9669
+  and 0.198 /day for SOF + RBV or SOF + LDV + GS-9451, encoded as a shift that
+  applies when `TRT_LEDIPASVIR = 1` and `TRT_VEDROPREVIR = 0`.
+* **Infectious proportion.** $p_0$ and $\lambda$ were not estimated from
+  data: $p_0$ was fixed at 0.1-100% and $\lambda$ calibrated per regimen to
+  95% SVR. The model carries the $p_0$ = 1% row of Table 2, the paper's main
+  case; the other rows are applied by overriding `finf0`, `llambda_finf`,
+  `e_trt_radalbuvir_lambda_finf` and `e_trt_vedroprevir_lambda_finf`, as the
+  `p0_params()` helper above does. No $\lambda$ or $p_I$ was derived for
+  SOF + RBV; the model uses $\lambda$ = 0 and $p_I = p_0$ for that regimen, so
+  its infectious virus is a constant fraction $p_0$ of the total.
+* **Delay.** Tlag is applied to the whole solution, including the infectious
+  proportion: every output equals its pre-treatment value until Tlag has
+  elapsed.
+* **Scope of the solution.** As in the paper, the solution neglects new
+  infections after treatment starts and describes only the on-treatment
+  phase; it is not valid after the end of treatment.
+* **Table 2 entry.** The SOF + LDV + GS-9669, $p_0$ = 100%, week-2 entry
+  (0.071%) appears to be a misprint of about 0.71%; see the Table 2 section.
+* **Errata.** No erratum or correction for this article was found in the
+  Europe PMC record of the article (PMID 28860456; checked December 2026).

@@ -25649,6 +25649,18 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Chen_2017_TB_MTP_rifampicin_mouse.R` (selects the initial fast-multiplying bacterial inoculum F0: 331000 CFU/lungs in rifampicin-treated mice vs 8340 CFU/lungs in untreated mice). The rifampicin drug effects themselves are concentration-driven in this model and need no indicator; the indicator only switches the baseline inoculum.
 - **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family established by `TRT_EPHEDRINE`: use `TRT_<INN>` when the drug is the study treatment under investigation, `CONMED_<INN>` when it is background co-medication, and a bare INN only for MBMA trial-arm indicators. Here the indicator is needed because the baseline inoculum (not a drug effect) differs between the treated and untreated groups.
 
+### TRT_LEDIPASVIR, TRT_RADALBUVIR, TRT_VEDROPREVIR (**canonical for sofosbuvir-based HCV direct-acting-antiviral regimen indicators**)
+- **Description:** Binary treatment-group indicators for the direct-acting antivirals added to a sofosbuvir backbone. `TRT_LEDIPASVIR` = 1 when the regimen contains the NS5A inhibitor ledipasvir; `TRT_RADALBUVIR` = 1 when it also contains the non-nucleoside NS5B polymerase inhibitor radalbuvir (GS-9669); `TRT_VEDROPREVIR` = 1 when it also contains the NS3/4A protease inhibitor vedroprevir (GS-9451). In Nguyen 2017: sofosbuvir + ribavirin = (0, 0, 0), sofosbuvir + ledipasvir = (1, 0, 0), sofosbuvir + ledipasvir + GS-9669 = (1, 1, 0), sofosbuvir + ledipasvir + GS-9451 = (1, 0, 1). A per-subject property of the trial arm.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 for all three (sofosbuvir + ribavirin, the SPARE trial). `TRT_RADALBUVIR` and `TRT_VEDROPREVIR` are mutually exclusive and are only set with `TRT_LEDIPASVIR` = 1.
+- **Source aliases:**
+  - `SOF + LDV`, `SOF + LDV + GS-9669`, `SOF + LDV + GS-9451`, `SOF + RBV` -- Nguyen 2017 (PMC5579268) treatment-group labels (Table 1, Table 2, Table S1).
+  - `GS-9669` -- development code of radalbuvir; `GS-9451` -- development code of vedroprevir. Nguyen 2017 prints only the codes.
+- **Example models:** `Nguyen_2017_sofosbuvir_ledipasvir.R` (ledipasvir switches on the assembly/secretion block eps_s and shifts eps_alpha; ledipasvir without vedroprevir lowers the infected-cell loss rate delta; all three select the calibrated decay rate of the infectious-virus proportion and the Model 2 infectious proportion).
+- **Notes:** Members of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`), named by WHO INN rather than the development codes the source prints. Sofosbuvir and ribavirin need no indicator in Nguyen 2017 because every arm received sofosbuvir and the reference arm is the only one with ribavirin.
+
 ### TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL, TRT_MOXIFLOXACIN_FOR_ISONIAZID (**canonical for REMoxTB moxifloxacin-substitution arm indicators**)
 - **Description:** Binary treatment-arm indicators for the two experimental arms of the REMoxTB trial (NCT00864383) of four-month moxifloxacin-containing regimens for drug-sensitive pulmonary tuberculosis. `TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL` = 1 for the arm in which moxifloxacin replaced ethambutol (isoniazid + rifampicin + pyrazinamide + moxifloxacin; the trial's "isoniazid group"); `TRT_MOXIFLOXACIN_FOR_ISONIAZID` = 1 for the arm in which moxifloxacin replaced isoniazid (moxifloxacin + rifampicin + pyrazinamide + ethambutol; the trial's "ethambutol group"). Both 0 = control (isoniazid + rifampicin + pyrazinamide + ethambutol).
 - **Units:** (binary)
