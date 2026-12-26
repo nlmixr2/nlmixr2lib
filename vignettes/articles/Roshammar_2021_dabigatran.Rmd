@@ -1,0 +1,565 @@
+---
+title: "Dabigatran in children with venous thromboembolism (Roshammar 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabigatran in children with venous thromboembolism (Roshammar 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# The formulation-multiplexed etas (ka, F and the residual-error etas) are not
+# mu-referenced; rxode2 says so on every solve. The warning carries no
+# information for these simulations.
+quietly <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-mu referenced", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+```
+
+# Model and source
+
+Roshammar et al. (2021) pooled dabigatran plasma concentrations from five
+paediatric venous thromboembolism (VTE) studies (birth to <18 years) and one
+healthy-adult formulation study to build a population PK model of dabigatran
+after oral dabigatran etexilate given as oral solution, pellets (coated
+granules) or capsules. The model was then used to check the age- and
+weight-based paediatric dosing algorithm against a steady-state trough
+reference range of 26 to 250 ng/mL.
+
+- Citation: Roshammar D, Huang F, Albisetti M, et al. Pharmacokinetic
+  modeling and simulation support for age- and weight-adjusted dosing of
+  dabigatran etexilate in children with venous thromboembolism. J Thromb
+  Haemost. 2021;19(5):1259-1270.
+- Article: <https://doi.org/10.1111/jth.15277> (open access, PMC8251571).
+- Model parameters: Supplementary Table S1; structure: Supplementary Figure
+  S2 and the Supplementary Appendix "Model Development" section.
+
+The model is a two-compartment disposition model with first-order absorption
+and an absorption lag time. Absorption rate, lag time and relative
+bioavailability (FR) are formulation-specific, with the capsule as the FR = 1
+reference; FR of the oral solution and pellets also differs between children
+and healthy adults. Apparent clearance scales allometrically with weight
+(fixed exponent 0.75), matures with postmenstrual age through a sigmoid
+function, rises with BSA-normalised eGFR (power) and is 10% lower in
+females. All volumes scale with weight (fixed exponent 1).
+
+```{r load-model}
+mod <- readModelDb("Roshammar_2021_dabigatran")
+```
+
+# Population
+
+The analysis set held 358 children aged 0.1 to 18.1 years (3.7-132 kg)
+from three phase 2a studies (NCT02223260, NCT01083732, NCT00844415) and two
+phase 2b/3 studies (DIVERSITY NCT01895777 and NCT02197416), with 2748 PK
+observations, plus 32 healthy adult males aged 20.6-39.8 years from
+NCT02044367 with 1523 observations (Table 1). Median eGFR (Schwartz) ranged
+from 92.5 to 130 mL/min/1.73 m^2 across the paediatric studies; 177 of the
+390 subjects were female (all adults were male). Oral solution was given to
+infants and young children, pellets to children up to 12 years and capsules
+to children from 8 years; the healthy adults received 150 mg twice daily of
+one of the three formulations (10, 11 and 11 subjects).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model, first-order absorption with lag time | -- | Results "Population PK model"; Supplementary Figure S2 |
+| `CL/F = CLmat * fPMA * fsize` | -- | Supplementary Figure S2 |
+| `fPMA = PMA^hill / (PMA50^hill + PMA^hill)`, PMA = postnatal age + 40 weeks | -- | Supplementary Figure S2; Methods "Population PK model development" |
+| `fsize = (WT/70)^0.75` on CL/F and Q/F, `(WT/70)^1` on Vc/F and Vp/F | -- | Supplementary Appendix "Covariate model"; Table S1 footnote |
+| `lcl` (CL/F) | 110 L/h | Table S1 |
+| `lvc` (Vc/F) | 1090 L | Table S1 |
+| `lq` (Q/F) | 47.8 L/h | Table S1 |
+| `lvp` (Vp/F) | 496 L | Table S1 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Supplementary Appendix "Covariate model" |
+| `hill` | 2.12 | Table S1 'HILLCL' |
+| `ltm50_cl` (PMA50) | 10.36 months | Back-solved from Results "90% of the full-maturation ... at a postnatal age of 20 months" (see Assumptions) |
+| `e_crcl_cl` | 0.222 | Back-solved from Results "15% lower ... eGFR of 50 ... versus ... 104" (see Assumptions) |
+| `e_sexf_cl` | -0.10 | Table S1 'SEX on CL/F' |
+| `lka_capsule`, `lka_granule`, `lka_solution` | 0.939, 1.56, 1.84 1/h | Results "Population PK model"; Table S1 |
+| `ltlag_capsule`, `ltlag_granule`, `ltlag_solution` | 0.431, 0.408, 0.300 h | Results "Population PK model"; Table S1 |
+| `lfdepot_capsule` | 1 (fixed) | Table S1 'FR pediatric/adult capsules' |
+| `lfdepot_granule_child`, `lfdepot_solution_child` | 0.62, 0.69 | Table S1 'FR pediatric pellets / oral solution' |
+| `lfdepot_granule_adult`, `lfdepot_solution_adult` | 1.25, 1.16 | Table S1 'FR adult pellets / oral solution' |
+| `propSd_Cc_capsule_phase12`, `propSd_Cc_noncapsule_phase12` | 0.09, 0.02 | Table S1 'Prop. RUV capsules / oral solution and pellets' |
+| `propSd_Cc_capsule_phase23`, `propSd_Cc_noncapsule_phase23` | 0.28, 0.31 | Table S1 'Prop. RUV ..., phase IIb/III' |
+| `addSd` | 6.47 ng/mL | Table S1 'Add. RUV' |
+| `etalvc` | 0.28^2 | Table S1 'IIV Vc' |
+| `etalka_capsule`, `etalka_granule`, `etalka_solution` | 0.82^2, 0.61^2, 0.56^2 | Table S1 'IIV ka ...' |
+| `etalfdepot_capsule`, `etalfdepot_granule_child`, `etalfdepot_granule_adult`, `etalfdepot_solution` | 0.30^2, 0.43^2, 0.32^2, 0.29^2 | Table S1 'IIV FR ...' |
+| `etapropSd_phase12`, `etapropSd_phase23`, `etaaddSd` | 1.15^2, 0.31^2, 0.21^2 | Table S1 'IIV Prop. RUV', 'IIV Prop. RUV, phase IIb/III', 'IIV Add. RUV' |
+| Combined residual error, SIGMA fixed to 1 | -- | Supplementary Appendix "Stochastic model"; Table S1 'RUV' = 1.00 |
+
+# Covariate relationships
+
+The paper states four derived quantities in its Results and plots the
+isolated covariate effects in a forest plot (Supplementary Figure S4,
+relative to a 70 kg adult with eGFR 100 mL/min/1.73 m^2). Both are
+deterministic, so they are reproduced here from the packaged model's own
+typical-value clearance and volumes.
+
+```{r typical-helper}
+# One observation row per covariate set; the solve returns the model's own
+# typical-value cl, vc, q and vp for that row.
+typical_params <- function(covs) {
+  ev <- covs |>
+    mutate(
+      id = seq_len(n()), time = 0, evid = 0, amt = 0, cmt = "central",
+      FORM_SOLUTION = 0, FORM_GRANULE = 0, CHILD = 1, STUDY_PHASE3 = 0
+    )
+  out <- quietly(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == nrow(covs))
+  dplyr::bind_cols(covs, out[, c("cl", "vc", "q", "vp")])
+}
+adult <- data.frame(WT = 70, PNA = 30 * 12, CRCL = 100, SEXF = 0)
+ref <- typical_params(adult)
+```
+
+```{r text-claims}
+claims <- bind_rows(
+  typical_params(data.frame(WT = c(10, 70), PNA = 30 * 12, CRCL = 100, SEXF = 0)) |>
+    transmute(claim = paste0("Typical CL/F at ", WT, " kg (L/h)"), model = cl,
+              published = c(25.6, 110)),
+  typical_params(data.frame(WT = 70, PNA = 30 * 12, CRCL = c(50, 104), SEXF = 0)) |>
+    summarise(claim = "CL/F at eGFR 50 relative to eGFR 104", model = cl[1] / cl[2],
+              published = 0.85),
+  typical_params(data.frame(WT = 70, PNA = 30 * 12, CRCL = 100, SEXF = c(1, 0))) |>
+    summarise(claim = "CL/F in females relative to males", model = cl[1] / cl[2],
+              published = 0.90),
+  typical_params(data.frame(WT = 70, PNA = c(20, 30 * 12), CRCL = 100, SEXF = 0)) |>
+    summarise(claim = "Maturation fraction of CL/F at a postnatal age of 20 months",
+              model = cl[1] / cl[2], published = 0.90)
+)
+knitr::kable(claims, digits = 3)
+# Deterministic: the printed values are rounded to 2-3 significant figures.
+stopifnot(all(abs(claims$model / claims$published - 1) < 0.01))
+```
+
+```{r forest-plot}
+forest_pub <- tribble(
+  ~effect,           ~level, ~published,
+  "Age (y) on CL/F",    15,  0.99,
+  "Age (y) on CL/F",    10,  0.99,
+  "Age (y) on CL/F",     5,  0.97,
+  "Age (y) on CL/F",     2,  0.92,
+  "Age (y) on CL/F",     1,  0.81,
+  "Age (y) on CL/F",   0.5,  0.68,
+  "eGFR on CL/F",      140,  1.10,
+  "eGFR on CL/F",       90,  0.98,
+  "eGFR on CL/F",       60,  0.89,
+  "WT (kg) on CL/F",   100,  1.30,
+  "WT (kg) on CL/F",    40,  0.66,
+  "WT (kg) on CL/F",    20,  0.39,
+  "WT (kg) on CL/F",    10,  0.23,
+  "WT (kg) on CL/F",     5,  0.14,
+  "WT (kg) on Vp/F",   100,  1.40,
+  "WT (kg) on Vp/F",    40,  0.57,
+  "WT (kg) on Vp/F",    20,  0.29,
+  "WT (kg) on Vp/F",    10,  0.14,
+  "WT (kg) on Vp/F",     5,  0.07,
+  "WT (kg) on Vc/F",   100,  1.40,
+  "WT (kg) on Vc/F",    40,  0.57,
+  "WT (kg) on Vc/F",    20,  0.29,
+  "WT (kg) on Vc/F",    10,  0.14,
+  "WT (kg) on Vc/F",     5,  0.07,
+  "WT (kg) on Q/F",    100,  1.30,
+  "WT (kg) on Q/F",     40,  0.66,
+  "WT (kg) on Q/F",     20,  0.39,
+  "WT (kg) on Q/F",     10,  0.23,
+  "WT (kg) on Q/F",      5,  0.14
+)
+covs <- forest_pub |>
+  mutate(
+    WT = ifelse(grepl("^WT", effect), level, 70),
+    PNA = ifelse(grepl("^Age", effect), level * 12, 30 * 12),
+    CRCL = ifelse(grepl("^eGFR", effect), level, 100),
+    SEXF = 0
+  )
+pars <- typical_params(covs[, c("WT", "PNA", "CRCL", "SEXF")])
+forest <- forest_pub |>
+  mutate(
+    model = case_when(
+      grepl("Vp/F", effect) ~ pars$vp / ref$vp,
+      grepl("Vc/F", effect) ~ pars$vc / ref$vc,
+      grepl("Q/F", effect) ~ pars$q / ref$q,
+      TRUE ~ pars$cl / ref$cl
+    ),
+    difference = model - published
+  )
+knitr::kable(forest, digits = 3)
+# Deterministic. The forest plot prints bootstrap medians to two significant
+# figures, so 1.08 appears as "1.10" and 1.43 as "1.40"; the age rows also
+# carry the back-solved maturation midpoint, which they reproduce to 0.013.
+stopifnot(nrow(forest) == 29L, all(abs(forest$difference) < 0.03))
+```
+
+The weight rows follow from the fixed allometric exponents. The age and eGFR
+rows test the two values that Table S1 does not print and that were
+back-solved from the Results text (see Assumptions and deviations): they
+agree with the independent forest-plot ratios to within 0.03.
+
+# Healthy adults: formulation profiles
+
+Typical-value profiles after the first and the fourteenth 150 mg twice-daily
+dose in a 70 kg healthy adult male (eGFR 100 mL/min/1.73 m^2) show the
+formulation differences of the adult study: faster absorption and higher
+relative bioavailability of the oral solution and pellets than of the
+capsules.
+
+```{r adult-typical}
+forms <- tibble(
+  formulation = c("Capsules", "Pellets", "Oral solution"),
+  FORM_GRANULE = c(0, 1, 0),
+  FORM_SOLUTION = c(0, 0, 1)
+)
+adult_ev <- function(n_per, id_offset = 0L) {
+  ids <- seq_len(n_per)
+  bind_rows(lapply(seq_len(nrow(forms)), function(k) {
+    dose <- expand.grid(id = ids, time = seq(0, by = 12, length.out = 14))
+    dose$evid <- 1
+    dose$amt <- 150
+    obs_t <- sort(unique(c(seq(0, 12, by = 0.25), seq(156, 168, by = 0.25))))
+    obs <- expand.grid(id = ids, time = obs_t)
+    obs$evid <- 0
+    obs$amt <- 0
+    bind_rows(dose, obs) |>
+      mutate(
+        id = id + id_offset + (k - 1L) * n_per,
+        cmt = ifelse(evid == 1, "depot", "central"),
+        formulation = forms$formulation[k],
+        FORM_GRANULE = forms$FORM_GRANULE[k],
+        FORM_SOLUTION = forms$FORM_SOLUTION[k],
+        WT = 70, PNA = 30 * 12, CRCL = 100, SEXF = 0, CHILD = 0, STUDY_PHASE3 = 0
+      )
+  })) |>
+    arrange(id, time, desc(evid))
+}
+typ <- quietly(rxode2::rxSolve(
+  rxode2::zeroRe(mod), adult_ev(1L),
+  keep = "formulation", addlKeepsCov = FALSE, returnType = "data.frame"
+))
+ggplot(typ, aes(time, Cc, colour = formulation)) +
+  geom_line() +
+  facet_wrap(~ ifelse(time <= 12, "First dose", "Steady state (dose 14)"), scales = "free_x") +
+  labs(x = "Time (h)", y = "Dabigatran (ng/mL)", colour = NULL,
+       title = "Typical healthy adult, 150 mg dabigatran etexilate twice daily")
+```
+
+# Children: steady-state trough with capsules
+
+Figure 1 and Table 2 of the paper report the simulated steady-state trough
+(Css,min, 12 h after a twice-daily dose) by age group under the final dosing
+algorithm. The paper does not print the dose tables; the capsule algorithm
+for children aged 8 to <18 years is the one in the European Summary of
+Product Characteristics for Pradaxa hard capsules (Table 2 of its section
+4.2), which the paper cites as the home of the final dosing information. The
+oral-solution and pellet algorithms are not printed in either source, so only
+the capsule column of Table 2 is replicated.
+
+The paper sampled ages and weights from NHANES; here each one-year age band
+gets 200 virtual children with age drawn uniformly within the band and
+weight from the CDC 2000 sex-averaged median weight-for-age curve with a
+log-normal scatter of 0.2, truncated at the 3rd and 97th percentiles
+(z = +/-1.88). eGFR is log-normal around 105 mL/min/1.73 m^2 (the paediatric
+study medians of Table 1) with a 20% CV, floored at 50 (the threshold below
+which the product is contraindicated), and half of the children are female.
+The cohort is construction input, not part of the model.
+
+```{r capsule-cohort}
+# rxSetSeed fixes rxode2's RNG per solver thread, not across thread counts, so
+# CI draws a different cohort than a workstation does. Every assertion below is
+# written so that it holds for any cohort this model can produce.
+rxode2::rxSetSeed(20210301)
+set.seed(20210301)
+
+cdc_age_yr <- c(c(1, 2, 3, 4, 6, 9, 12, 18, 24) / 12, 3:18)
+cdc_wt_kg <- c(
+  4.4, 5.5, 6.3, 7.0, 7.9, 9.0, 9.9, 11.3, 12.5,
+  14.3, 16.3, 18.3, 20.7, 23.2, 26.0, 29.2, 32.7,
+  36.7, 41.3, 46.0, 50.6, 54.6, 58.0, 60.6, 62.6
+)
+
+# EU SmPC (Pradaxa hard capsules) section 4.2 Table 2: single dose (mg) by
+# weight band, given twice daily. The lower bound of each band is listed.
+capsule_wt_lo <- c(11, 13, 16, 21, 26, 31, 41, 51, 61, 71, 81)
+capsule_dose <- c(75, 110, 110, 150, 150, 185, 220, 260, 300, 300, 300)
+
+n_band <- 200L
+age_bands <- 8:17
+kids <- bind_rows(lapply(age_bands, function(b) {
+  data.frame(age_band = b, age = runif(n_band, b, b + 1))
+})) |>
+  mutate(
+    id = seq_len(n()),
+    z = pmin(pmax(rnorm(n()), -1.88), 1.88),
+    WT = stats::approx(cdc_age_yr, cdc_wt_kg, xout = age, rule = 2)$y * exp(0.2 * z),
+    dose = capsule_dose[findInterval(WT, capsule_wt_lo)],
+    CRCL = pmax(105 * exp(rnorm(n(), 0, 0.2)), 50),
+    SEXF = rbinom(n(), 1, 0.5)
+  )
+stopifnot(!anyNA(kids$dose), all(table(kids$age_band) == n_band))
+
+kid_ev <- bind_rows(
+  kids |>
+    tidyr::crossing(time = seq(0, by = 12, length.out = 14)) |>
+    mutate(evid = 1, amt = dose, cmt = "depot"),
+  kids |> mutate(time = 168, evid = 0, amt = 0, cmt = "central")
+) |>
+  transmute(
+    id, time, evid, amt, cmt, age_band,
+    WT, PNA = age * 12, CRCL, SEXF,
+    FORM_SOLUTION = 0, FORM_GRANULE = 0, CHILD = 1, STUDY_PHASE3 = 1
+  ) |>
+  arrange(id, time, desc(evid))
+
+kid_sim <- quietly(rxode2::rxSolve(
+  mod, kid_ev,
+  keep = c("age_band", "WT"), addlKeepsCov = FALSE, returnType = "data.frame"
+))
+trough <- kid_sim |> filter(time == 168)
+stopifnot(nrow(trough) == nrow(kids))
+```
+
+`Cc` is the individual prediction without residual error, which is what the
+paper's dosing simulations summarise.
+
+```{r capsule-table2}
+pub_tab2 <- tibble(
+  age_band = 8:17,
+  pub_below = c(1.60, 0.40, 1.80, 1.60, 1.20, 1.40, 0.80, 0.60, 0.60, 1.00),
+  pub_within = c(93.60, 95.20, 93.80, 92.80, 92.80, 93.60, 94.00, 93.20, 93.60, 93.40),
+  pub_above = c(4.80, 4.40, 4.40, 5.60, 6.00, 5.00, 5.20, 6.20, 5.80, 5.60)
+)
+sim_tab2 <- trough |>
+  group_by(age_band) |>
+  summarise(
+    sim_below = 100 * mean(Cc < 26),
+    sim_within = 100 * mean(Cc >= 26 & Cc < 250),
+    sim_above = 100 * mean(Cc >= 250),
+    sim_geomean = exp(mean(log(Cc))),
+    .groups = "drop"
+  )
+tab2 <- inner_join(pub_tab2, sim_tab2, by = "age_band")
+stopifnot(nrow(tab2) == 10L)
+tab2 |>
+  mutate(age_band = paste0(age_band, " to <", age_band + 1, " y")) |>
+  dplyr::rename(
+    "Age" = age_band,
+    "<26 ng/mL, paper (%)" = pub_below,
+    "<26 ng/mL, model (%)" = sim_below,
+    "26 to <250, paper (%)" = pub_within,
+    "26 to <250, model (%)" = sim_within,
+    ">=250 ng/mL, paper (%)" = pub_above,
+    ">=250 ng/mL, model (%)" = sim_above,
+    "Geometric mean, model (ng/mL)" = sim_geomean
+  ) |>
+  dplyr::select(
+    "Age", "<26 ng/mL, paper (%)", "<26 ng/mL, model (%)",
+    "26 to <250, paper (%)", "26 to <250, model (%)",
+    ">=250 ng/mL, paper (%)", ">=250 ng/mL, model (%)",
+    "Geometric mean, model (ng/mL)"
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates the capsule column of Table 2 of Roshammar 2021.")
+
+overall <- trough |>
+  summarise(
+    within = 100 * mean(Cc >= 26 & Cc < 250),
+    above = 100 * mean(Cc >= 250),
+    median = median(Cc)
+  )
+overall
+stopifnot(
+  # Centre: the paper's 10 capsule rows average 93.6% within range. A wrong
+  # dose unit, CL/F or capsule FR moves the whole distribution by tens of
+  # percent and this share with it.
+  abs(overall$within - mean(pub_tab2$pub_within)) < 6,
+  # Upper tail: the paper's rows give 4.4-6.2% at or above 250 ng/mL; this
+  # cohort gives 7.3-8.9% over four seeds. Reading the Table S1 IIV column as
+  # variances instead of SDs puts about 17% there.
+  overall$above < 12,
+  # Figure 2 (capsules, updated algorithm) draws the smoothed median at about
+  # 120-130 ng/mL across the weight range; this cohort gives about 150.
+  overall$median > 90, overall$median < 190
+)
+```
+
+```{r capsule-figure1, fig.height = 4}
+box_stats <- trough |>
+  group_by(age_band) |>
+  summarise(
+    ymin = quantile(Cc, 0.05), lower = quantile(Cc, 0.25),
+    middle = exp(mean(log(Cc))),
+    upper = quantile(Cc, 0.75), ymax = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(age = factor(paste0(age_band, " to <", age_band + 1, " y"),
+                      levels = paste0(8:17, " to <", 9:18, " y")))
+ggplot(box_stats, aes(x = age)) +
+  geom_boxplot(
+    aes(ymin = ymin, lower = lower, middle = middle, upper = upper, ymax = ymax),
+    stat = "identity", fill = "#9e2a4f", colour = "grey20"
+  ) +
+  geom_hline(yintercept = c(26, 250), linetype = "dashed", colour = "orange") +
+  coord_cartesian(ylim = c(0, 500)) +
+  labs(x = "Age", y = "Dabigatran Css,min (ng/mL)",
+       title = "Capsules, updated dosing algorithm",
+       caption = "Replicates the capsule panel of Figure 1 of Roshammar 2021: geometric mean, 25th-75th and 5th-95th percentiles.") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r capsule-figure2, fig.height = 4}
+wt_bins <- trough |>
+  mutate(wt_bin = cut(WT, breaks = seq(15, 105, by = 10))) |>
+  filter(!is.na(wt_bin)) |>
+  group_by(wt_bin) |>
+  summarise(
+    WT = median(WT), n = n(),
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(n >= 20)
+ggplot(trough, aes(WT, Cc)) +
+  geom_point(colour = "grey80", size = 0.6) +
+  geom_line(data = wt_bins, aes(y = p50), colour = "black") +
+  geom_line(data = wt_bins, aes(y = p05), colour = "#9e2a4f") +
+  geom_line(data = wt_bins, aes(y = p95), colour = "#9e2a4f") +
+  geom_hline(yintercept = c(26, 250), linetype = "dashed", colour = "orange") +
+  coord_cartesian(ylim = c(0, 500)) +
+  labs(x = "Weight (kg)", y = "Dabigatran Css,min (ng/mL)",
+       caption = "Replicates the capsule, updated-algorithm panel of Figure 2 of Roshammar 2021 (median, 5th and 95th percentiles by 10 kg bin).")
+```
+
+The model reproduces the capsule target attainment of Table 2 closely:
+overall about 91-93% of children are within 26 to <250 ng/mL (paper 92.8-95.2%
+by age band) and the age bands are flat, as in the paper. The distribution is
+shifted up and narrower than the paper's: the simulated troughs sit roughly
+15-20% above the medians of Figure 2 (about 150 versus 120-130 ng/mL), so
+7-9% of children overall are at or above 250 ng/mL (paper 4.4-6.2%) and
+almost none fall below 26 ng/mL (paper 0.4-1.8%). The cohort here is not the
+paper's NHANES sample (see Assumptions and deviations), and the paper does
+not report the eGFR or sex distribution it simulated, so the shift cannot be
+attributed to a single parameter; it is not tuned away.
+
+# PKNCA: healthy adults at steady state
+
+The paper reports no NCA. For reference, steady-state exposure over the
+fourteenth 12-hour dosing interval (156-168 h) is summarised by formulation
+for 100 simulated healthy adult males per formulation at 150 mg twice daily,
+the regimen of the adult study.
+
+```{r adult-nca}
+rxode2::rxSetSeed(20210302)
+adult_sim <- quietly(rxode2::rxSolve(
+  mod, adult_ev(100L),
+  keep = "formulation", addlKeepsCov = FALSE, returnType = "data.frame"
+))
+conc <- adult_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, formulation) |>
+  distinct(id, time, .keep_all = TRUE)
+# A pre-dose record at time 0 anchors the profile for PKNCA.
+stopifnot(all(tapply(conc$time, conc$id, min) == 0))
+dose <- adult_ev(100L) |>
+  filter(evid == 1) |>
+  select(id, time, amt, formulation)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | formulation + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | formulation + id)
+intervals <- data.frame(
+  start = 156, end = 168,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_sum <- as.data.frame(nca$result) |>
+  group_by(formulation, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_sum |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "AUC0-12,ss (h*ng/mL)" = auclast,
+    "Cavg (ng/mL)" = cav
+  ) |>
+  dplyr::select("Formulation", "Cmax (ng/mL)", "Tmax (h)", "Cmin (ng/mL)",
+                "AUC0-12,ss (h*ng/mL)", "Cavg (ng/mL)") |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA, healthy adult males, 150 mg twice daily.")
+
+# Mass balance at steady state: median Cavg = FR * dose / (tau * CL/F) for
+# the typical adult, CL/F = 110 L/h (no IIV on CL/F); the FR medians are 1,
+# 1.25 and 1.16. The bound admits the cohort's FR scatter.
+cav_expected <- c(Capsules = 1, Pellets = 1.25, "Oral solution" = 1.16) * 150 / 12 / 110 * 1000
+cav_ratio <- nca_sum$cav / cav_expected[nca_sum$formulation]
+cav_ratio
+stopifnot(nrow(nca_sum) == 3L, all(abs(cav_ratio - 1) < 0.15))
+```
+
+# Assumptions and deviations
+
+- **Maturation midpoint (`ltm50_cl`) back-solved.** Table S1 prints the Hill
+  coefficient (2.12) but no PMA50 row. The Results state that 90% of the full
+  maturation of CL/F is reached at a postnatal age of 20 months; with
+  PMA = postnatal age + 40 weeks this gives PMA50 = (20 + 9.2) months /
+  9^(1/2.12) = 10.36 months (45.0 weeks). The value reproduces the age rows of
+  the Figure S4 forest plot to within 0.013.
+- **eGFR exponent (`e_crcl_cl`) back-solved.** The Table S1 abbreviation list
+  names "eGFR on CL/F, exponent for eGFR-CL relationship" but the table has no
+  such row. The Results state that CL/F is 15% lower at an eGFR of 50 than at
+  104 mL/min/1.73 m^2, giving log(0.85) / log(50/104) = 0.222, with the
+  reference eGFR of 100 mL/min/1.73 m^2 from the Table S1 footnote. It
+  reproduces the eGFR rows of Figure S4 to within 0.022 (the forest plot
+  prints two significant figures). No upper cap on eGFR is reported, so none
+  is applied.
+- **IIV and residual-error scale.** Table S1 labels the IIV column "CV" and
+  states that the RSEs of IIV and RUV parameters are "on the approximate SD
+  scale". The values are read as standard deviations of the log-normal etas
+  (variance = value^2). Reading them as variances instead would put about
+  17% of the 8 to <18-year-old capsule cohort at or above 250 ng/mL and
+  about 82% within range, against 4.4-6.2% and 92.8-95.2% in Table 2; the SD
+  reading gives 7-9% and 91-93%.
+- **IIV on relative bioavailability.** Table S1 lists IIV on FR for
+  "capsules", "pellets", "oral solution" and "adult pellets". The capsule and
+  oral-solution variances are applied to children and adults alike, "pellets"
+  to children and "adult pellets" to adults.
+- **Residual error.** The supplement describes a combined additive and
+  proportional error on untransformed concentrations with SIGMA fixed to 1
+  (Table S1 'RUV' = 1.00), and Table S1 gives IIV on both the proportional
+  and additive parts. The model uses `combined2()` (variances add), with
+  separate exponential etas on the proportional SD (one variance in the phase
+  1/2a studies, one in the phase 2b/3 studies) and on the additive SD. The
+  proportional SD differs between capsules and the oral solution + pellets
+  within each phase stratum. The phase 1 adult study is in the phase 1/2a
+  stratum (`STUDY_PHASE3 = 0`).
+- **Postmenstrual age.** The paper uses PMA = postnatal age + 40 weeks
+  because every child was born at term; the model takes postnatal age `PNA`
+  in months and adds 40 weeks (9.2 months).
+- **Dose.** The dose is the dabigatran etexilate amount in mg; CL/F, V/F and
+  FR are apparent with respect to it, and concentrations are total
+  dabigatran in ng/mL.
+- **Dosing simulations.** The capsule doses for children are those of the
+  European Summary of Product Characteristics for Pradaxa hard capsules,
+  assigned by weight band (the few weight-age pairs the table does not list
+  receive their weight band's dose). The oral-solution and pellet
+  algorithms are not printed in the paper or in the current Summary of
+  Product Characteristics, so those parts of Figures 1-2 and Table 2 are not
+  replicated. The virtual cohort replaces the paper's NHANES sample with a
+  CDC median weight-for-age curve and assumed eGFR and sex distributions; the
+  simulated capsule troughs run about 15-20% above the paper's Figure 2
+  medians, with 7-9% (paper 4.4-6.2%) at or above 250 ng/mL and close to none
+  (paper 0.4-1.8%) below 26 ng/mL, while the share within the reference range
+  (91-93%, paper 92.8-95.2%) agrees.
