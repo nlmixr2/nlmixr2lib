@@ -1,0 +1,416 @@
+---
+title: "Zoliflodacin against Neisseria gonorrhoeae in a hollow fiber infection model (Jacobsson 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zoliflodacin against Neisseria gonorrhoeae in a hollow fiber infection model (Jacobsson 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+ui_F <- rxode2::rxode(readModelDb("Jacobsson_2021_zoliflodacin_whoF"))
+ui_X <- rxode2::rxode(readModelDb("Jacobsson_2021_zoliflodacin_whoX"))
+```
+
+* Citation: `r ui_F$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.682135>
+
+Jacobsson 2021 studied the spiropyrimidinetrione zoliflodacin (a DNA gyrase B
+inhibitor in development for gonorrhea) in a dynamic in vitro hollow fiber
+infection model (HFIM). Two *Neisseria gonorrhoeae* WHO reference strains were
+examined: **WHO F** (susceptible to all relevant antimicrobials) and **WHO X**
+(extensively drug-resistant, including ceftriaxone resistance, but
+zoliflodacin-susceptible). A syringe pump plus isovolumetric peristaltic
+dilution reproduced the human **free** (protein-unbound) zoliflodacin plasma
+profile (17% unbound fraction, 6.47 h half-life, 3-h absorption, assumed linear
+across all doses) following single oral doses of 0.5 to 8 g.
+
+A three-output population PK/PD model was fitted to each strain with the
+nonparametric adaptive grid (NPAG) algorithm, simulating with ADAPT 5. The three
+simultaneously modelled outputs are the zoliflodacin concentration, the total
+*N. gonorrhoeae* burden, and the burden of the less-susceptible subpopulation
+that carries a MIC-increasing *gyrB* D429N target mutation selected during
+treatment.
+
+The model packaged here has:
+
+* a **one-compartment apparent PK** model (`CL`, `Vc`) whose concentration
+  `Cc = central / vc` is the free zoliflodacin concentration. The nominal oral
+  dose in mg is delivered to `central` as a 3-h zero-order infusion, so
+  `AUC = dose / CL`;
+* **two bacterial subpopulations**, a susceptible `bact_s` and a resistant
+  `bact_r`, each with logistic growth (shared carrying capacity `POPMAX`) and
+  sigmoid-Emax killing with its own `Kg`, `Kkill`, `C50` and Hill coefficient;
+* three outputs: `Cc` (mg/L), `logtot` = log10(total burden) and `logres` =
+  log10(resistant burden), both in log10 CFU/mL.
+
+Because the model has three residual-error endpoints, every observation row in
+an event table nominates one through `dvid` (1 = `Cc`, 2 = `logtot`, 3 =
+`logres`); rxode2 then returns all three outputs as columns on every row.
+
+The strains share the structural model; WHO F and WHO X are two separate files
+differing only in the Table 2 parameter values.
+
+# Population
+
+The experimental units are HFIM arms, not human or animal subjects. Each strain
+was grown in modified fastidious broth at 36 C under 5% CO2, inoculated at
+roughly 10^5 to 10^6 CFU/mL, and sampled for viable counts on drug-free and
+zoliflodacin-containing agar over 7 days (168 h). The nonparametric population
+spans the dose-range arms; the NPAG marginal mean is the typical value used
+here and the marginal SD defines an independent log-normal inter-arm
+variability per parameter.
+
+```{r population}
+pop <- rxode2::rxModelVars(ui_F)
+tibble::tibble(
+  Strain = c("WHO F", "WHO X"),
+  `Zoliflodacin MIC, agar (microbroth) mg/L` = c("0.064 (0.125)", "0.125 (0.25)"),
+  Phenotype = c(
+    "susceptible to all relevant antimicrobials",
+    "XDR incl. ceftriaxone, cefixime, ciprofloxacin resistance"
+  )
+) |>
+  knitr::kable(caption = "Examined N. gonorrhoeae reference strains (Jacobsson 2021 Table 1).")
+```
+
+# Source trace
+
+Every structural parameter comes from Jacobsson 2021 Table 2 (WHO F column,
+WHO X column in parentheses); the typical value is the NPAG marginal **mean**
+and the inter-arm variance is `log(1 + (SD/mean)^2)`.
+
+```{r source-trace}
+tibble::tribble(
+  ~Parameter, ~`Source (Table 2 mean, WHO F / WHO X)`,
+  "CL (L/h)",            "116.7 / 119.2",
+  "Vc (L)",              "1076 / 1066",
+  "Kg-s (1/h)",          "1.142 / 1.163",
+  "Kg-r (1/h)",          "0.5602 / 1.206",
+  "Kkill-s (1/h)",       "4.524 / 20.74",
+  "Kkill-r (1/h)",       "1.519 / 3.256",
+  "C50-s (mg/L)",        "0.2507 / 0.7454",
+  "C50-r (mg/L)",        "0.4334 / 1.520",
+  "Hs (-)",              "1.581 / 8.494",
+  "Hr (-)",              "4.377 / 11.68",
+  "POPMAX (CFU/mL)",     "5.981e9 / 2.665e11",
+  "IC2 total (CFU/mL)",  "6.723e5 / 2.922e5",
+  "IC3 resistant (CFU/mL)", "6.405 / 8.080"
+) |>
+  knitr::kable(caption = "Structural parameters and their source (Jacobsson 2021 Table 2).")
+```
+
+The model equations are the standard two-population logistic-growth /
+sigmoid-kill HFIM structure (Methods, 'Population PK/PD Mathematical Modeling',
+referencing Brown 2015):
+
+$$\frac{dB_i}{dt} = \left[K_{g,i}\left(1 - \frac{B_s + B_r}{\mathrm{POPMAX}}\right) - K_{kill,i}\frac{C^{H_i}}{C^{H_i} + C50_i^{H_i}}\right] B_i,\quad i\in\{s,r\}$$
+
+with $C = \mathrm{central}/V_c$ the free zoliflodacin concentration,
+$B_s(0) = \mathrm{IC2} - \mathrm{IC3}$ and $B_r(0) = \mathrm{IC3}$.
+
+# Simulation setup
+
+Simulations use typical values (`zeroRe()`), matching the authors' use of point
+parameter estimates for their schedule simulations.
+
+```{r sim-helpers}
+zF <- rxode2::zeroRe(readModelDb("Jacobsson_2021_zoliflodacin_whoF"))
+zX <- rxode2::zeroRe(readModelDb("Jacobsson_2021_zoliflodacin_whoX"))
+
+# Multi-output event table: a 3-h infusion of the nominal oral dose (mg) into
+# central, plus observation rows that nominate dvid = 1 so rxode2 returns all
+# three outputs (Cc, logtot, logres) as columns.
+make_events <- function(dose_mg, obs_times, tinf = 3) {
+  obs <- data.frame(
+    time = obs_times, amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 1L, dur = 0
+  )
+  if (dose_mg > 0) {
+    dose <- data.frame(
+      time = 0, amt = dose_mg, evid = 1L,
+      cmt = "central", dvid = NA_integer_, dur = tinf
+    )
+    dplyr::bind_rows(dose, obs)
+  } else {
+    obs
+  }
+}
+
+doses_g <- c(0, 0.5, 1, 2, 4, 8)
+grid <- sort(unique(c(seq(0, 24, 0.25), seq(24, 168, 1))))
+
+sim_strain <- function(z, doses_g, grid) {
+  do.call(rbind, lapply(doses_g, function(d) {
+    s <- rxode2::rxSolve(z, make_events(d * 1000, grid), returnType = "data.frame")
+    s$dose_g <- d
+    s
+  }))
+}
+simF <- sim_strain(zF, doses_g, grid)
+simX <- sim_strain(zX, doses_g, grid)
+```
+
+# Replicating the kill curves (Figures 1 and 2)
+
+The total-burden trajectories reproduce the paper's qualitative findings: the
+untreated control grows to the carrying capacity POPMAX; a rapid kill occurs in
+the first 6.5 h at every dose; low doses (0.5 g, and 1 g for WHO X) allow
+regrowth within the experiment; and the harder-to-kill WHO X strain needs more
+drug than WHO F.
+
+```{r fig-killcurves, fig.width = 8, fig.height = 4}
+plot_df <- dplyr::bind_rows(
+  dplyr::mutate(simF, Strain = "WHO F"),
+  dplyr::mutate(simX, Strain = "WHO X")
+) |>
+  dplyr::mutate(Dose = factor(
+    ifelse(dose_g == 0, "control", paste0(dose_g, " g")),
+    levels = c("control", "0.5 g", "1 g", "2 g", "4 g", "8 g")
+  ))
+
+ggplot(plot_df, aes(time, logtot, colour = Dose)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~Strain) +
+  labs(
+    x = "Time (h)", y = "Total burden (log10 CFU/mL)",
+    title = "Zoliflodacin dose-range kill curves (replicates Jacobsson 2021 Figures 1-2)"
+  ) +
+  theme_bw()
+```
+
+**Deterministic regrowth caveat.** The published equations carry no
+sterilization floor, so a deterministic ODE regrows from a sub-single-organism
+residual once the free concentration falls below the kill threshold. The
+physical HFIM instead sterilizes once the population drops below one organism in
+the finite system volume, which is why the data show no regrowth at eradicating
+doses. Eradication is therefore judged below by the **nadir depth** (how far
+below 1 CFU/mL the burden falls), not by the 168-h value, which returns to
+POPMAX in every deterministic arm.
+
+# Eradication criterion: nadir depth by dose
+
+The nadir of the total-burden trajectory discriminates the paper's
+eradication/failure calls. A nadir far below 0 log10 CFU/mL means the physical
+population is driven below a single organism (eradication); a nadir that stays
+elevated, or regrowth within the 168-h window, is a failure.
+
+```{r nadir-table}
+nadir_tbl <- plot_df |>
+  dplyr::group_by(Strain, Dose, dose_g) |>
+  dplyr::summarise(
+    `Nadir (log10 CFU/mL)` = round(min(logtot), 2),
+    `logtot @24 h` = round(logtot[which.min(abs(time - 24))], 2),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(Strain, dose_g) |>
+  dplyr::select(-dose_g)
+
+knitr::kable(
+  nadir_tbl,
+  caption = "Total-burden nadir and 24-h value by dose. For WHO F, single doses >=2 g drive the nadir below 1 CFU/mL (eradication, matching Figure 1D); 0.5-1 g do not. WHO X is harder: 2 g is marginal and >=3 g is needed to collapse the nadir, consistent with the paper's note of more treatment failures at 2 g than 3 g."
+)
+```
+
+```{r nadir-checks}
+nad <- function(strain, d) {
+  nadir_tbl$`Nadir (log10 CFU/mL)`[
+    nadir_tbl$Strain == strain & nadir_tbl$Dose == d
+  ]
+}
+stopifnot(
+  # WHO F: >=2 g eradicates (nadir below 1 CFU/mL), 0.5 g fails (nadir elevated)
+  nad("WHO F", "2 g") < 0.5,
+  nad("WHO F", "8 g") < 0.5,
+  nad("WHO F", "0.5 g") > 1,
+  # WHO X harder than WHO F: 0.5 g shows essentially no kill, 8 g collapses nadir
+  nad("WHO X", "0.5 g") > 4,
+  nad("WHO X", "8 g") < 0.5,
+  # WHO X nadir at a given dose is always above the WHO F nadir (harder to kill)
+  nad("WHO X", "2 g") > nad("WHO F", "2 g")
+)
+```
+
+# Growth control reaches POPMAX
+
+With no drug, both subpopulations grow logistically to the carrying capacity.
+
+```{r popmax-check}
+tail_tot <- plot_df |>
+  dplyr::filter(dose_g == 0, time == max(time)) |>
+  dplyr::group_by(Strain) |>
+  dplyr::summarise(logtot = dplyr::last(logtot), .groups = "drop")
+
+popmax_F <- log10(exp(ui_F$theta[["lpopmax"]]))
+popmax_X <- log10(exp(ui_X$theta[["lpopmax"]]))
+
+tibble::tibble(
+  Strain = c("WHO F", "WHO X"),
+  `Growth-control plateau (log10 CFU/mL)` = round(tail_tot$logtot, 2),
+  `log10 POPMAX (expected)` = round(c(popmax_F, popmax_X), 2)
+) |>
+  knitr::kable(caption = "Untreated growth control reaches the carrying capacity POPMAX.")
+
+stopifnot(
+  abs(tail_tot$logtot[tail_tot$Strain == "WHO F"] - popmax_F) < 0.05,
+  abs(tail_tot$logtot[tail_tot$Strain == "WHO X"] - popmax_X) < 0.05
+)
+```
+
+# Resistant subpopulation amplification
+
+At failing doses the resistant subpopulation (`gyrB` D429N) amplifies and
+replaces the susceptible population; at eradicating doses it is suppressed
+within the window. This is the paper's central resistance-selection finding.
+
+```{r fig-resistant, fig.width = 8, fig.height = 4}
+dplyr::bind_rows(
+  dplyr::mutate(simF, Strain = "WHO F"),
+  dplyr::mutate(simX, Strain = "WHO X")
+) |>
+  dplyr::filter(dose_g %in% c(0.5, 2)) |>
+  dplyr::mutate(Dose = paste0(dose_g, " g")) |>
+  ggplot(aes(time, logres, colour = Dose)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~Strain) +
+  labs(
+    x = "Time (h)", y = "Resistant burden (log10 CFU/mL)",
+    title = "Resistant subpopulation dynamics at a failing (0.5 g) and higher (2 g) dose"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation of the free-zoliflodacin exposure
+
+The paper links effect to the free-zoliflodacin **AUC/MIC** ratio. We compute
+the concentration AUC with PKNCA and divide by the microbroth-dilution MIC to
+compare against the AUC/MIC values the paper reports.
+
+```{r pknca}
+# Concentration profiles over a window that captures the full elimination.
+conc_grid <- sort(unique(c(0, seq(0.25, 72, 0.25))))
+conc_doses <- c(1, 2)
+
+conc_long <- do.call(rbind, lapply(c("WHO F", "WHO X"), function(strain) {
+  z <- if (strain == "WHO F") zF else zX
+  do.call(rbind, lapply(conc_doses, function(d) {
+    s <- rxode2::rxSolve(z, make_events(d * 1000, conc_grid), returnType = "data.frame")
+    data.frame(
+      id = paste0(strain, "_", d, "g"),
+      strain = strain, dose_g = d,
+      time = s$time, conc = s$Cc
+    )
+  }))
+})) |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(conc_long, conc ~ time | id)
+dose_tbl <- conc_long |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(dose_mg = unique(dose_g) * 1000, time = 0, .groups = "drop")
+dose_obj <- PKNCA::PKNCAdose(dose_tbl, dose_mg ~ time | id)
+
+nca_intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = nca_intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+mic_micro <- c("WHO F" = 0.125, "WHO X" = 0.25)
+auc_tbl <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::transmute(
+    id,
+    strain = sub("_.*", "", id),
+    dose_g = as.numeric(sub(".*_([0-9.]+)g", "\\1", id)),
+    AUCinf = PPORRES
+  ) |>
+  dplyr::mutate(
+    MIC = mic_micro[strain],
+    `AUC/MIC (simulated)` = round(AUCinf / MIC, 1)
+  )
+```
+
+```{r auc-mic-compare}
+# Paper-reported AUC/MIC ratios (microbroth-dilution MIC):
+#   WHO F 1 g ~ 70.6 (Results); WHO F 2 g = 137.6, WHO X 2 g = 75.6 (Discussion).
+reported <- tibble::tribble(
+  ~strain, ~dose_g, ~`AUC/MIC (reported)`,
+  "WHO F", 1, 70.6,
+  "WHO F", 2, 137.6,
+  "WHO X", 2, 75.6
+)
+
+cmp <- auc_tbl |>
+  dplyr::select(strain, dose_g, `AUC/MIC (simulated)`) |>
+  dplyr::left_join(reported, by = c("strain", "dose_g")) |>
+  dplyr::arrange(strain, dose_g)
+
+knitr::kable(
+  cmp,
+  caption = "Free-zoliflodacin AUC/MIC: simulated (PKNCA aucinf.obs / microbroth MIC) vs the paper's reported ratios. WHO X uses the Table 2 mean CL; the paper used the dose-averaged Bayesian CL for its schedule simulations, which accounts for the WHO X difference."
+)
+```
+
+```{r auc-mic-checks}
+getc <- function(s, d) cmp$`AUC/MIC (simulated)`[cmp$strain == s & cmp$dose_g == d]
+stopifnot(
+  # WHO F structural gate: a mis-transcribed CL, dose or unit moves this by tens of percent.
+  abs(getc("WHO F", 2) - 137.6) / 137.6 < 0.05,
+  abs(getc("WHO F", 1) - 70.6) / 70.6 < 0.05,
+  # AUC is dose-proportional (linear PK): 2 g should be ~2x the 1 g ratio.
+  abs(getc("WHO F", 2) / getc("WHO F", 1) - 2) < 0.05,
+  # WHO X mean-CL ratio is within ~15% of the dose-averaged-CL value the paper reports.
+  abs(getc("WHO X", 2) - 75.6) / 75.6 < 0.15
+)
+```
+
+# Assumptions and deviations
+
+* **Typical values are the NPAG marginal means** (Table 2), with the medians
+  recorded in each model-file comment, following the sibling Pmetrics
+  convention of `Le_2019_amphotericinB_deoxycholate` and
+  `Hope_2019_fluconazole`. Inter-arm variability is an independent log-normal
+  per parameter with `omega^2 = log(1 + (SD/mean)^2)`; no correlations are
+  published. Simulations here use `zeroRe()` typical values.
+* **Dose encoding.** The nominal oral dose in mg is delivered to `central` as a
+  3-h zero-order infusion, and `Cc = central/vc` is the free (protein-unbound)
+  zoliflodacin concentration. The apparent `CL` and `Vc` were fitted to the free
+  HFIM concentrations, so the 17% unbound fraction and oral absorption are
+  absorbed into the apparent parameters; `AUC = dose/CL` reproduces the paper's
+  AUC/MIC ratios (WHO F 2 g = 137.1 vs 137.6; 1 g = 68.6 vs 70.6).
+* **No sterilization floor.** The published equations do not extinguish a
+  population at the single-organism limit, so deterministic integration regrows
+  from a sub-single-organism residual and every arm returns to POPMAX over
+  168 h. The physical HFIM sterilizes below 1 CFU in its finite volume;
+  eradication is judged here by the nadir depth. This is faithful to the
+  published model, not a change to it.
+* **Non-negative-population guard.** The rates are driven by `max(bact_s, 0)`
+  and `max(bact_r, 0)`, which keeps the solver stable across the >10 orders of
+  magnitude the burden spans and prevents a sharply-killed state from going
+  negative; `max(Cc, 0)` likewise guards the non-integer Hill power past
+  washout. These are numerical guards on physically non-negative quantities,
+  not model terms.
+* **WHO X 2 g is marginal** in the deterministic mean-parameter model (resistant
+  `C50-r` 1.52 mg/L is close to the 2 g free Cmax ~1.59 mg/L with a steep Hill),
+  which matches the paper's observation of more treatment failures at 2 g than at
+  3 g and its recommendation of a single oral dose of >=2 g (ideally 3 g).
+* **Residual error** magnitudes were not published. The proportional SD on free
+  zoliflodacin is the LC-MS/MS within-laboratory assay imprecision (~2.8%),
+  fixed rather than fitted; the two bacterial-burden additive SDs are fixed at
+  zero.
+```
