@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sadeghipour 2020 paired-agent fluorescence-guided-surgery tracer-kinetic models for peptide (IRDye 800CW-EGF), affibody and antibody (cetuximab) imaging agents ([doi:10.1117/1.JBO.25.11.116005](https://doi.org/10.1117/1.JBO.25.11.116005)) -- preclinical mouse human-cancer xenografts.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
