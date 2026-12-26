@@ -5569,3 +5569,27 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `THETA(18)` / "urine volume correction factor" -- Wu 2023 Table II and supplementary control stream (`S5 = UVOL*THETA(18)*EXP(ETA(7))`, the same scale on `S6`..`S8`).
 - **Example models:** `Wu_2023_paracetamol.R` (founding example -- `corr_urine_vol = 3.62` with 138.4% CV inter-sample variability, applied to the diaper urine volume of preterm neonates; the factor is shared by the urinary paracetamol, glucuronide, sulfate and oxidative-metabolite observables).
 - **Notes:** Ratified 2026-11-06 (PMC10547636). Deliberately NOT a member of `cal_slope_<assay>`: that family maps one assay's prediction onto another assay's scale, whereas this factor corrects a measured covariate volume that divides the prediction, so expressing it as a calibration slope would need the reciprocal of the printed value and would misdescribe the quantity. Distinct from `URINE_VOL_INTERVAL` (the measured volume itself, a covariate column) and from `urprod` (an estimated urine-production RATE that integrates a modelled `urine_vol` state when no volume was measured).
+
+### rbase_post (**canonical post-treatment baseline plateau after prolonged drug interruption**)
+- **Type:** paper-named-param
+- **Role:** Post-treatment / post-interruption baseline plateau in the biomarker's own units, toward which the baseline level decays from the pre-treatment baseline `rbase` once time since last dose exceeds `rbase_post_tlag`: `rbase_t = rbase_post_i - (rbase_post_i - rbase_i) * exp(-rbase_post_kdes * (tsld - rbase_post_tlag))` for `tsld > rbase_post_tlag`, and `rbase_t = rbase_i` otherwise. Bare (natural-scale) in `ini()` when its IIV is additive (`etarbase_post`), matching `rbase`.
+- **Source aliases:**
+  - `[PO4]P` -- Dosne 2022 Eqs 5-6 and FDA NDA 212018 Multi-disciplinary Review Table 130 (`2.67 mg/dL`, additive IIV SD `0.498 mg/dL`).
+- **Example models:** `Dosne_2022_erdafitinib.R` (founding example -- post-treatment interruption serum phosphate baseline plateau `2.67 mg/dL` vs pre-treatment `3.08 mg/dL`).
+- **Notes:** Ratified 2026-12-07 (PMC9124353). Distinct from `lrmin_<output>`, which is the log-scale asymptote of a declining *output* rather than a baseline that shifts after drug withdrawal.
+
+### lrbase_post_kdes, rbase_post_kdes (**canonical rate constant of post-treatment baseline decline**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) governing the exponential transition of a biomarker baseline from its pre-treatment value `rbase` toward the post-treatment plateau `rbase_post` once time since last dose exceeds `rbase_post_tlag`. Log-transformed in `ini()` (`lrbase_post_kdes`), bare inside `model()` (`rbase_post_kdes = exp(lrbase_post_kdes)`).
+- **Source aliases:**
+  - `kbase` / `Kbase` -- Dosne 2022 Eq 6 and FDA NDA 212018 Multi-disciplinary Review Table 130 (`0.0101 1/h`).
+- **Example models:** `Dosne_2022_erdafitinib.R` (founding example -- `rbase_post_kdes = 0.0101 1/h`).
+- **Notes:** Ratified 2026-12-07 (PMC9124353). Reuses the `_kdes` decay-rate role token of `lemax_exp_kdes` / `lcl_exp_kdes`, anchored to the `rbase_post` post-treatment-baseline family rather than `lkbase` (which would collide visually with the deprecated `lbase` family).
+
+### lrbase_post_tlag, rbase_post_tlag (**canonical lag time before post-treatment baseline decline**)
+- **Type:** paper-named-param
+- **Role:** Delay (time) in time since last dose (`TSLD`) during which the biomarker baseline remains at its pre-treatment value `rbase` before beginning its exponential decline toward `rbase_post` at rate `rbase_post_kdes`. Log-transformed in `ini()` (`lrbase_post_tlag`), bare inside `model()` (`rbase_post_tlag = exp(lrbase_post_tlag)`).
+- **Source aliases:**
+  - `tlag` -- Dosne 2022 Eqs 5-6 and FDA NDA 212018 Multi-disciplinary Review Table 130 (`143 h`, post-treatment interruption lag-time before phosphate baseline value decline).
+- **Example models:** `Dosne_2022_erdafitinib.R` (founding example -- `rbase_post_tlag = 143 h`).
+- **Notes:** Ratified 2026-12-07 (PMC9124353). Named under the `rbase_post` family rather than `ltlag_rbase` so it does not read as a stratum suffix on the PK absorption lag canonical `ltlag`.

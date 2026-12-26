@@ -1,0 +1,673 @@
+---
+title: "Erdafitinib (Dosne 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erdafitinib (Dosne 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Dosne_2022_erdafitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Dosne_2022_erdafitinib"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2022;11(5):569-580](https://doi.org/10.1002/psp4.12727)
+* Regulatory review (parameter tables): [US FDA NDA 212018 Multi-disciplinary Review and Evaluation (Balversa, 2019)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/212018Orig1s000MultidisciplineR.pdf)
+
+Dosne et al. (2022) describe the population pharmacokinetic-pharmacodynamic
+(PK-PD) model linking unbound erdafitinib plasma concentrations to serum
+phosphate concentrations in patients with cancer, and print the complete
+structural equations (Equations 1-6) together with key PD point estimates in
+prose. The full population PK and PK-PD parameter tables from the same sponsor
+analysis are reported in Tables 127 and 130 of the US FDA NDA 212018
+Multi-disciplinary Review and Evaluation (Reference ID 4418085), which is used
+alongside Dosne et al. (2022) to parameterize `Dosne_2022_erdafitinib`.
+
+# Population
+
+The pooled population PK dataset comprised 373 subjects across 6 clinical
+studies (EDI1001, EDI1002, EDI1003, EDI1005, BLC2001, and GAC1001; 345 cancer
+patients and 28 healthy subjects) contributing 5,060 total and 650 free
+erdafitinib plasma concentrations after oral single doses (10-12 mg), continuous
+once-daily dosing (0.5-12 mg), or intermittent dosing (10-12 mg, 7 days on /
+7 days off; FDA Review Table 126). Across the PK dataset, mean (SD) [range] age
+was 60.1 (12.3) [21-88] years, body weight was 71.6 (16.6) [36.2-132] kg,
+alpha-1-acid glycoprotein (AGP) was 1.20 (0.604) [0.249-3.15] g/L, and unbound
+fraction (`FU`) was 0.356% (0.221%) [0.070-1.50%]; 43.4% of subjects were
+female.
+
+The PK-PD dataset comprised 345 cancer patients from studies EDI1001 (N = 187),
+BLC2001 (N = 139), and GAC1001 (N = 19) contributing 4,639 serum phosphate
+concentrations with follow-up up to 104 weeks (Dosne et al. 2022, Table 2). Mean
+(SD) [range] age was 61.1 (11.9) [21-88] years, 44.9% were female, 78.3% were
+White, 10.7% Asian, 1.74% Black, and 9.28% Other. Urothelial carcinoma accounted
+for 44.3% of patients (71.9% FGFR-positive overall), renal function was normal
+in 33.0%, mildly impaired in 39.1%, and moderately impaired in 27.5%, and mean
+(SD) [range] observed baseline serum phosphate was 3.31 (0.631) [1.49-5.20]
+mg/dL.
+
+The same demographics are stored programmatically on the model's `population`
+metadata (`rxode2::rxode(readModelDb("Dosne_2022_erdafitinib"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Dosne_2022_erdafitinib.R` and consolidated below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CLfree/F`) | `log(83.2)` L/h | FDA NDA 212018 Review Table 127 (p. 219), 83.2 L/h (RSE 5.6%) |
+| `lvc` (`V2,tot/F`) | `log(18.9)` L | FDA Review Table 127, 18.9 L (RSE 2.8%) |
+| `lvp` (`V3/F`) | `log(2480)` L | FDA Review Table 127, 2480 L (RSE 8.8%) |
+| `lq` (`Q3,free/F`) | `log(129)` L/h | FDA Review Table 127, 129 L/h (RSE 26.0%) |
+| `lvp2` (`V4/F`) | `log(767)` L | FDA Review Table 127, 767 L (RSE 11.1%) |
+| `lq2` (`Q4,free/F`) | `log(2.72)` L/h | FDA Review Table 127, 2.72 L/h (RSE 22.2%) |
+| `lka` (`ka` tablets) | `log(2.34)` 1/h | FDA Review Table 127, 2.34 1/h (RSE 10.0%) |
+| `lka_solution` (`ka` solution) | `log(2.71)` 1/h | FDA Review Table 127, 2.71 1/h (RSE 17.1%) |
+| `lka_capsule` (`ka` capsules) | `log(1.49)` 1/h | FDA Review Table 127, 1.49 1/h (RSE 13.1%) |
+| `ltlag` (`tlag` tablets) | `log(0.232)` h | FDA Review Table 127, 0.232 h (RSE 1.6%) |
+| `ltlag_solution` (`tlag` solution) | `log(0.198)` h | FDA Review Table 127, 0.198 h (RSE 6.1%) |
+| `ltlag_capsule` (`tlag` capsules) | `log(0.244)` h | FDA Review Table 127, 0.244 h (RSE 0.4%) |
+| `ltlag_gac1001` (`tlag` GAC1001) | `log(0.415)` h | FDA Review Table 127, 0.415 h (RSE 0.4%) |
+| `e_aag_vc` (Power AGP on `V2,tot/F`) | `-0.473` | FDA Review Table 127, -0.473 (RSE 9.3%); ref 1.2 g/L from Table 126 |
+| `e_sexf_cl` (`SEX-CL`) | `-0.188` | FDA Review Table 127, -18.8% (RSE 29.0%) |
+| `e_renalimp_mild_cl` (`IMPREN2-CL`) | `0.211` | FDA Review Table 127, +21.1% (RSE 29.4%) |
+| `e_renalimp_mod_cl` (`IMPREN3-CL`) | `0.219` | FDA Review Table 127, +21.9% (RSE 31.6%) |
+| `e_wtlow_vc` (`WT1-V2`, WT < 60 kg) | `-0.0982` | FDA Review Table 127, -9.82% (RSE 38.4%); p. 223 |
+| `e_wthigh_vc` (`WT2-V2`, WT > 80 kg) | `0.198` | FDA Review Table 127, +19.8% (RSE 17.2%); p. 223 |
+| `e_sexf_vc` (`SEX-V2`) | `-0.164` | FDA Review Table 127, -16.4% (RSE 19.5%) |
+| `etalcl`, `etalvc`, `etalvp`, `etalka` | `0.1897`, `0.0515`, `0.7431`, `0.8426` | FDA Review Table 127: 45.7%, 23.0%, 105%, 115% CV via `log(1 + CV^2)` |
+| `expSd`, `expSd_Cu` | `0.272`, `0.0764` | FDA Review Table 127: RUV total 27.2%, free 7.64% (log-additive) |
+| `rbase` (`[PO4]0`) | `3.08` mg/dL | FDA Review Table 130 (p. 226) & Dosne 2022 Results (RSE 1.4%) |
+| `lslope` (`m`) | `log(0.869)` mg/dL/(ng/mL) | FDA Review Table 130, 0.869 (RSE 5.5%) |
+| `gamma` | `0.860` | FDA Review Table 130 & Dosne 2022 Results, 0.860 (RSE 4.7%) |
+| `lke0` (`ke0`) | `log(0.0199)` 1/h | FDA Review Table 130, 0.0199 1/h (RSE 2.9%; t1/2 ~ 34.5 h in paper) |
+| `lktol` (`kin`) | `log(0.000102)` 1/h | FDA Review Table 130, 0.000102 1/h (RSE 1.5%) |
+| `e_sexf_rbase` (`theta_SEX`) | `0.124` | FDA Review Table 130 & Dosne 2022 Results, +12.4% (RSE 14.8%) |
+| `rbase_post` (`[PO4]P`) | `2.67` mg/dL | FDA Review Table 130 & Dosne 2022 Results, 2.67 mg/dL (RSE 2.1%) |
+| `lrbase_post_kdes` (`kbase`) | `log(0.0101)` 1/h | FDA Review Table 130, 0.0101 1/h (RSE 13.0%) |
+| `lrbase_post_tlag` (`tlag`) | `log(143)` h | FDA Review Table 130, 143 h (RSE 1.0%) |
+| `etarbase`, `etarbase_post` | `0.2144`, `0.2480` | FDA Review Table 130: additive SD 0.463 and 0.498 mg/dL (`SD^2`) |
+| `etalslope` | `0.1443` | FDA Review Table 130: 39.4% CV via `log(1 + CV^2)` |
+| `etalke0 + etalktol` | `c(0.6023, 0.4110, 0.8426)` | FDA Review Table 130: 90.9% CV, 115% CV, r = 0.577 |
+| `expSd_serum_phosphorus` | `0.119` | FDA Review Table 130 & Dosne 2022 Methods, 11.9% CV (log-additive) |
+| PK ODEs (`depot`, `central`, `peripheral1`, `peripheral2`) | 3-cmt linear, free-drug clearance & exchange | FDA Review Figure 9 (p. 218-219) & Section 19.4.3 |
+| PD equations (`effect`, `moderator1`, `serum_phosphorus`) | Power biophase model with attenuation and post-interruption baseline decline | Dosne 2022 Equations 1-6; FDA Review pp. 225-226 |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. We construct:
+
+1. **Deterministic typical male profiles** (`SEXF = 0`, `WT = 70` kg, `AAG = 1.2`
+   g/L, `FU = 0.0024` [typical cancer patient median unbound fraction], normal
+   renal function, tablet formulation) to verify Dosne et al. (2022) Day-14
+   predictions at 6, 8, and 9 mg QD and to replicate Figures 2a and 2b.
+2. **A stochastic virtual cancer cohort** (`N = 200` patients on fixed 8 mg QD
+   oral tablet for 4 cycles = 112 days) sampled to match the PK-PD demographics
+   in Dosne et al. (2022) Table 2 and FDA Review Table 126 (`SEXF` 44.9%, `WT`
+   mean 71.6 kg SD 16.6 kg [36.2-132], `AAG` log-normal mean 1.20 g/L SD 0.604
+   [0.249-3.15], cancer `FU` log-normal mean 0.32% CV 64.0% [0.070-1.50%], mild
+   renal impairment 39.1%, moderate renal impairment 27.5%).
+
+```{r cohort}
+set.seed(202205)
+
+make_subject_events <- function(subj_df, dose_df, obs_times) {
+  doses <- subj_df |>
+    dplyr::left_join(dose_df, by = "id", relationship = "many-to-many") |>
+    dplyr::mutate(evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      ii = 0,
+      addl = 0L,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Virtual cancer cohort (N = 200, 8 mg QD tablet for 112 days / 4 cycles)
+n_sub <- 200L
+renal_draw <- sample(
+  c("normal", "mild", "moderate"),
+  size = n_sub,
+  replace = TRUE,
+  prob = c(0.334, 0.391, 0.275)
+)
+sdlog_aag <- sqrt(log(1 + (0.604 / 1.20)^2))
+sdlog_fu <- sqrt(log(1 + 0.640^2))
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  treatment = "8 mg QD",
+  SEXF = rbinom(n_sub, 1L, 0.449),
+  WT = pmin(pmax(rnorm(n_sub, 71.6, 16.6), 36.2), 132),
+  AAG = pmin(pmax(rlnorm(n_sub, log(1.20) - 0.5 * sdlog_aag^2, sdlog_aag), 0.249), 3.15),
+  FU = pmin(pmax(rlnorm(n_sub, log(0.0032) - 0.5 * sdlog_fu^2, sdlog_fu), 0.00070), 0.0150),
+  RENALIMP_MILD = as.integer(renal_draw == "mild"),
+  RENALIMP_MOD = as.integer(renal_draw == "moderate"),
+  FORM_ERDAFITINIB_SOLUTION = 0L,
+  FORM_ERDAFITINIB_CAPSULE = 0L,
+  STUDY_GAC1001 = 0L
+)
+
+# Observation grid: dense Day 28 steady-state interval (648-672 h) for PKNCA
+# plus Day 14 (336, 338, 348, 359.99 h) and weekly checkpoints through C4D28 (112 days)
+obs_times_cohort <- sort(unique(c(
+  0,
+  seq(24, 312, by = 24),
+  336, 338, 348, 359.99,
+  seq(360, 648, by = 24),
+  648 + c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 20, 23.99, 24),
+  seq(7 * 24, 112 * 24, by = 7 * 24)
+)))
+
+doses_cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  time = 0,
+  amt = 8,
+  ii = 24,
+  addl = 111L
+)
+
+events_cohort <- make_subject_events(cohort, doses_cohort, obs_times_cohort)
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Dosne_2022_erdafitinib"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# Deterministic typical male at 6, 8, and 9 mg QD (tablet, FU = 0.0024)
+typ_doses <- tibble::tibble(
+  id = 1:3,
+  treatment = c("6 mg QD", "8 mg QD", "9 mg QD"),
+  SEXF = 0L,
+  WT = 70,
+  AAG = 1.2,
+  FU = 0.0024,
+  RENALIMP_MILD = 0L,
+  RENALIMP_MOD = 0L,
+  FORM_ERDAFITINIB_SOLUTION = 0L,
+  FORM_ERDAFITINIB_CAPSULE = 0L,
+  STUDY_GAC1001 = 0L
+)
+dose_tbl_typ <- tibble::tibble(
+  id = 1:3,
+  time = 0,
+  amt = c(6, 8, 9),
+  ii = 24,
+  addl = 32L
+)
+obs_typ_1m <- sort(unique(c(seq(0, 32 * 24, by = 2), 336, 338, 348, 359.99)))
+ev_typ_1m <- make_subject_events(typ_doses, dose_tbl_typ, obs_typ_1m)
+
+sim_typ_1m <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_1m,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# Verify Dosne 2022 Discussion Day-14 typical male serum phosphate (t = 338 h = Day 14 + 2 h)
+d14_typ <- sim_typ_1m |>
+  dplyr::filter(time == 338) |>
+  dplyr::select(treatment, serum_phosphorus) |>
+  dplyr::mutate(published = c(5.01, 5.56, 5.82))
+
+stopifnot(
+  nrow(d14_typ) == 3L,
+  all(abs(d14_typ$serum_phosphorus - d14_typ$published) < 0.05)
+)
+
+# Deterministic 9-month continuous vs 2-month interruption at Day 120 (Figure 2a)
+typ_fig2a <- tibble::tibble(
+  id = 1:2,
+  treatment = c("8 mg QD continuous", "8 mg QD with 2-month interruption"),
+  SEXF = 0L,
+  WT = 70,
+  AAG = 1.2,
+  FU = 0.0024,
+  RENALIMP_MILD = 0L,
+  RENALIMP_MOD = 0L,
+  FORM_ERDAFITINIB_SOLUTION = 0L,
+  FORM_ERDAFITINIB_CAPSULE = 0L,
+  STUDY_GAC1001 = 0L
+)
+dose_fig2a <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 8, ii = 24, addl = 279L),
+  tibble::tibble(id = 2L, time = 0, amt = 8, ii = 24, addl = 119L),
+  tibble::tibble(id = 2L, time = 180 * 24, amt = 8, ii = 24, addl = 99L)
+)
+ev_fig2a <- make_subject_events(typ_fig2a, dose_fig2a, seq(0, 280 * 24, by = 12))
+sim_fig2a <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig2a,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# Verify Figure 2a deterministic landmarks
+cont_2a <- sim_fig2a |> dplyr::filter(treatment == "8 mg QD continuous")
+int_2a <- sim_fig2a |> dplyr::filter(treatment == "8 mg QD with 2-month interruption")
+d14_pct_max <- 100 * cont_2a$serum_phosphorus[cont_2a$time == 14 * 24] /
+  max(cont_2a$serum_phosphorus)
+nadir_int <- int_2a$serum_phosphorus[int_2a$time == 179 * 24]
+stopifnot(
+  d14_pct_max > 95,
+  abs(nadir_int - 2.67) < 0.05,
+  abs(cont_2a$serum_phosphorus[cont_2a$time == 280 * 24] - 4.51) < 0.1
+)
+
+# Stochastic virtual cohort simulation (N = 200, 8 mg QD tablet)
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = events_cohort,
+  keep = c("treatment", "SEXF", "FU", "WT", "AAG"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_cohort$Cu >= -1e-6 * max(sim_cohort$Cu, na.rm = TRUE), na.rm = TRUE),
+  all(sim_cohort$serum_phosphorus > 0, na.rm = TRUE)
+)
+```
+
+## Deterministic PD benchmarks
+
+```{r det-benchmarks}
+bench_tbl <- tibble::tibble(
+  metric = c(
+    "Typical male Day 14 PO4 at 6 mg QD (mg/dL)",
+    "Typical male Day 14 PO4 at 8 mg QD (mg/dL)",
+    "Typical male Day 14 PO4 at 9 mg QD (mg/dL)",
+    "Day 14 attainment of peak PO4 at 8 mg QD (%)",
+    "PO4 rise for free Ce 0 to 0.5 ng/mL (mg/dL)",
+    "Fold change in drug effect per 2-fold free Ce",
+    "Effect-compartment equilibration t1/2 (h)",
+    "Time to 50% slope attenuation (months)",
+    "Interrupted nadir at Day 179 (mg/dL)"
+  ),
+  simulated = c(
+    round(d14_typ$serum_phosphorus[1], 3),
+    round(d14_typ$serum_phosphorus[2], 3),
+    round(d14_typ$serum_phosphorus[3], 3),
+    round(d14_pct_max, 1),
+    round(0.869 * 0.5^0.860, 3),
+    round(2^0.860, 2),
+    round(log(2) / 0.0199, 1),
+    round(log(2) / 0.000102 / 24 / 30.4375, 1),
+    round(nadir_int, 3)
+  ),
+  published = c(
+    "5.01 (Dosne 2022 Discussion)",
+    "5.56 (Dosne 2022 Discussion)",
+    "5.82 (Dosne 2022 Discussion)",
+    "> 95 (Dosne 2022 Abstract)",
+    "~0.48 (FDA Review p. 229)",
+    "1.8 (Dosne 2022 Abstract)",
+    "34.5 (Dosne 2022 Results)",
+    "9.5 (Dosne 2022 Discussion)",
+    "2.67 (Dosne 2022 Results / Fig 2a)"
+  )
+)
+
+bench_tbl |>
+  dplyr::rename(
+    "Benchmark" = metric,
+    "Simulated" = simulated,
+    "Published" = published
+  ) |>
+  knitr::kable(
+    caption = "Deterministic PK-PD verification against published Dosne et al. (2022) and FDA Review benchmarks."
+  )
+```
+
+# Replicate published figures
+
+```{r figure-2a}
+# Replicates Figure 2a of Dosne et al. (2022): 8 mg QD for 9 months with and
+# without a 2-month treatment interruption starting at Day 120.
+sim_fig2a |>
+  dplyr::mutate(day = time / 24) |>
+  ggplot2::ggplot(ggplot2::aes(x = day, y = serum_phosphorus, linetype = treatment)) +
+  ggplot2::geom_hline(yintercept = 3.08, colour = "firebrick", linetype = "dashed") +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::scale_linetype_manual(
+    values = c(
+      "8 mg QD continuous" = "solid",
+      "8 mg QD with 2-month interruption" = "dashed"
+    )
+  ) +
+  ggplot2::coord_cartesian(ylim = c(2.5, 6.2)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Serum phosphate concentration (mg/dL)",
+    linetype = NULL,
+    title = "Figure 2a -- 8 mg QD with and without 2-month interruption (9 months)",
+    caption = "Replicates Figure 2a of Dosne et al. (2022). Red dashed line: pre-treatment baseline (3.08 mg/dL)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+```{r figure-2b}
+# Replicates Figure 2b of Dosne et al. (2022): 8 mg QD first month showing free
+# plasma erdafitinib (Cu), biophase concentration (effect), and serum phosphate.
+sim_8mg_1m <- sim_typ_1m |>
+  dplyr::filter(treatment == "8 mg QD") |>
+  dplyr::mutate(day = time / 24)
+
+# Dual-axis linear scaling matching Figure 2b: PO4 [3.0, 6.0] vs free Ce [0, 5.0]
+po4_min <- 3.0
+po4_span <- 3.0
+ce_max <- 5.0
+scale_ce <- function(x) po4_min + (x / ce_max) * po4_span
+
+fig2b_long <- dplyr::bind_rows(
+  sim_8mg_1m |>
+    dplyr::transmute(day, value = serum_phosphorus, series = "PO4 (left axis)"),
+  sim_8mg_1m |>
+    dplyr::transmute(day, value = scale_ce(Cu), series = "Free erdafitinib plasma (right axis)"),
+  sim_8mg_1m |>
+    dplyr::transmute(day, value = scale_ce(effect), series = "Free erdafitinib biophase (right axis)")
+)
+
+ggplot2::ggplot(fig2b_long, ggplot2::aes(x = day, y = value, colour = series, linetype = series)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::scale_colour_manual(
+    values = c(
+      "PO4 (left axis)" = "black",
+      "Free erdafitinib plasma (right axis)" = "steelblue3",
+      "Free erdafitinib biophase (right axis)" = "navy"
+    )
+  ) +
+  ggplot2::scale_linetype_manual(
+    values = c(
+      "PO4 (left axis)" = "solid",
+      "Free erdafitinib plasma (right axis)" = "dashed",
+      "Free erdafitinib biophase (right axis)" = "dotted"
+    )
+  ) +
+  ggplot2::scale_y_continuous(
+    name = "Serum phosphate concentration (mg/dL)",
+    limits = c(2.9, 6.1),
+    sec.axis = ggplot2::sec_axis(
+      transform = ~ (. - po4_min) * ce_max / po4_span,
+      name = "Erdafitinib free concentration (ng/mL)"
+    )
+  ) +
+  ggplot2::labs(
+    x = "Time (days)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 2b -- 8 mg QD first month (free plasma, biophase, and serum phosphate)",
+    caption = "Replicates Figure 2b of Dosne et al. (2022)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+```{r figure-vpc}
+# Stochastic serum phosphate profile (N = 200) under fixed 8 mg QD for 4 cycles
+# overlaid on the target (5.5-7 mg/dL) and safety (>7, >9 mg/dL) bands from
+# Figure 3a of Dosne et al. (2022).
+vpc_df <- sim_cohort |>
+  dplyr::filter(time %in% seq(0, 112 * 24, by = 7 * 24)) |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    q05 = stats::quantile(serum_phosphorus, 0.05, na.rm = TRUE),
+    q25 = stats::quantile(serum_phosphorus, 0.25, na.rm = TRUE),
+    q50 = stats::quantile(serum_phosphorus, 0.50, na.rm = TRUE),
+    q75 = stats::quantile(serum_phosphorus, 0.75, na.rm = TRUE),
+    q95 = stats::quantile(serum_phosphorus, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = day)) +
+  ggplot2::annotate("rect", xmin = -Inf, xmax = Inf, ymin = 5.5, ymax = 7.0, fill = "palegreen3", alpha = 0.25) +
+  ggplot2::annotate("rect", xmin = -Inf, xmax = Inf, ymin = 7.0, ymax = 9.0, fill = "orange", alpha = 0.20) +
+  ggplot2::annotate("rect", xmin = -Inf, xmax = Inf, ymin = 9.0, ymax = Inf, fill = "firebrick", alpha = 0.18) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), fill = "grey50", alpha = 0.35) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q25, ymax = q75), fill = "steelblue3", alpha = 0.45) +
+  ggplot2::geom_line(ggplot2::aes(y = q50), colour = "black", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = c(5.5, 7.0, 9.0), colour = "grey30", linewidth = 0.4) +
+  ggplot2::coord_cartesian(ylim = c(2, 10.5)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Serum phosphate concentration (mg/dL)",
+    title = "Simulated serum phosphate distribution (fixed 8 mg QD, N = 200)",
+    caption = "Median (line), 50% PI (blue), and 90% PI (grey) overlaid on Dosne et al. (2022) Figure 3a target (5.5-7 mg/dL) and safety (>7, >9 mg/dL) bands (fixed dose without adaptive titration/interruption)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r cohort-pd-check}
+# Check Day 14 up-titration eligibility (<5.5 mg/dL) and Cycle 4 Day 28 (day 112)
+# fixed-8-mg proportions against Dosne 2022 Results (58% up-titrated) and
+# Supplementary Table S2 (8 mg QD without titration: ~22.6% in 5.5-7, ~13.6% >7).
+d14_sub <- sim_cohort |> dplyr::filter(time == 336)
+c4d28_sub <- sim_cohort |> dplyr::filter(time == 112 * 24)
+
+pct_uptitrate <- 100 * mean(d14_sub$serum_phosphorus < 5.5)
+pct_c4_target <- 100 * mean(c4d28_sub$serum_phosphorus >= 5.5 & c4d28_sub$serum_phosphorus <= 7.0)
+pct_c4_gt7 <- 100 * mean(c4d28_sub$serum_phosphorus > 7.0)
+
+# Thread-count-robust Monte Carlo bounds (SE ~ 3.5 percentage points at N = 200)
+stopifnot(
+  pct_uptitrate > 35 && pct_uptitrate < 75,
+  pct_c4_target > 12 && pct_c4_target < 42,
+  pct_c4_gt7 > 3 && pct_c4_gt7 < 28
+)
+
+tibble::tibble(
+  endpoint = c(
+    "Day 14 PO4 < 5.5 mg/dL (eligible for up-titration, %)",
+    "C4D28 PO4 5.5-7.0 mg/dL on fixed 8 mg QD (%)",
+    "C4D28 PO4 > 7.0 mg/dL on fixed 8 mg QD (%)"
+  ),
+  simulated = round(c(pct_uptitrate, pct_c4_target, pct_c4_gt7), 1),
+  published = c(
+    "58.0 (Dosne 2022 Results)",
+    "22.6 (Table S2, normal hepatic reference)",
+    "13.6 (Table S2, normal hepatic reference)"
+  )
+) |>
+  dplyr::rename(
+    "Cohort endpoint" = endpoint,
+    "Simulated (N = 200)" = simulated,
+    "Published" = published
+  ) |>
+  knitr::kable(caption = "Stochastic virtual cohort PD outcomes under fixed 8 mg QD dosing.")
+```
+
+# PKNCA validation
+
+Steady-state exposure metrics (`AUC0-24,ss` and `Ctrough,ss`) for both total
+(`Cc`) and free (`Cu`) erdafitinib at 8 mg QD (Day 28 interval, 648-672 h) are
+computed with `PKNCA` and compared against the dose-normalized (8 mg) cancer
+patient posthoc steady-state medians in US FDA NDA 212018 Review Table 128
+(p. 222).
+
+```{r pknca}
+start_ss <- 648
+end_ss <- 672
+
+dose_ss <- cohort |>
+  dplyr::transmute(id, time = start_ss, amt = 8, treatment)
+
+# Total plasma erdafitinib (Cc, ng/mL)
+sim_nca_tot <- sim_cohort |>
+  dplyr::filter(!is.na(Cc), time >= start_ss, time <= end_ss) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    treatment = "8 mg QD (total)"
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_tot <- dose_ss |> dplyr::mutate(treatment = "8 mg QD (total)")
+
+conc_tot <- PKNCA::PKNCAconc(
+  sim_nca_tot,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_tot <- PKNCA::PKNCAdose(
+  dose_tot,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Free plasma erdafitinib (Cu, ng/mL)
+sim_nca_free <- sim_cohort |>
+  dplyr::filter(!is.na(Cu), time >= start_ss, time <= end_ss) |>
+  dplyr::mutate(
+    Cc = pmax(Cu, 0),
+    treatment = "8 mg QD (free)"
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_free <- dose_ss |> dplyr::mutate(treatment = "8 mg QD (free)")
+
+conc_free <- PKNCA::PKNCAconc(
+  sim_nca_free,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_free <- PKNCA::PKNCAdose(
+  dose_free,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = start_ss,
+  end = end_ss,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_tot <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tot, dose_obj_tot, intervals = intervals_ss))
+nca_free <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_free, dose_obj_free, intervals = intervals_ss))
+
+nca_both <- dplyr::bind_rows(
+  as.data.frame(nca_tot$result),
+  as.data.frame(nca_free$result)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_pk <- tibble::tribble(
+  ~treatment,        ~auclast,  ~cmin,
+  "8 mg QD (total)", 30577.69,  1102,
+  "8 mg QD (free)",  85.70,     3.1
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_both,
+  reference = published_pk,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. published (FDA NDA 212018 Review Table 128, dose-normalized to 8 mg QD) steady-state medians for total and free erdafitinib. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert simulated medians are within 20% of FDA Table 128 across solver thread counts
+pct_vals <- as.numeric(gsub("[%\\*+ ]", "", cmp_pk$`% diff`))
+stopifnot(length(pct_vals) == 4L, all(abs(pct_vals) < 20))
+```
+
+# Assumptions and deviations
+
+- **Parameter provenance:** Dosne et al. (2022) print the complete PK-PD
+  structural equations (Equations 1-6) and selected PD estimates in prose, but do
+  not include a parameter table. All population PK and PK-PD point estimates,
+  IIVs, and residual errors are transcribed from Tables 127 and 130 of the US
+  FDA NDA 212018 Multi-disciplinary Review and Evaluation (Balversa, Reference
+  ID 4418085), which reports the identical sponsor analysis. Every PD value
+  printed in Dosne et al. (2022) matches Table 130 exactly (`[PO4]0 = 3.08`,
+  `[PO4]P = 2.67`, `gamma = 0.86`, female baseline `+12.4%`, `IIV ke0 = 90.9%`,
+  `RUV = 11.9%`). No erratum or correction notice for Dosne et al. (2022) was
+  found as of 2026-12-26.
+- **AGP centering value:** The FDA review reports the power exponent `-0.473`
+  of AGP on `V2,tot/F` and confirms that a 50% decrease in AGP increases
+  `V2,tot/F` by 38.8% (`0.5^(-0.473) = 1.388`), but does not print the
+  centering constant. The PK dataset mean of `1.2 g/L` (FDA Table 126: `1.20
+  g/L`) is used.
+- **Unbound fraction (`FU`):** `FU` is supplied as a unitless structural
+  covariate (`Cfree = FU * Ctot`). For deterministic typical-male benchmarks we
+  use `FU = 0.0024` (0.24%, matching the Dosne 2022 Discussion Day-14 phosphate
+  values of 5.01, 5.56, and 5.82 mg/dL to within 0.01 mg/dL). For the stochastic
+  cancer cohort we sample `FU` from a log-normal distribution with mean 0.32%
+  and CV 64.0% truncated to the observed range `[0.070%, 1.50%]` (FDA Review
+  Clinical Pharmacology Summary and Table 126).
+- **Free-drug peripheral exchange:** Following FDA Review Figure 9 and Table
+  127 (`CLfree/F`, `Q3,free/F`, `Q4,free/F`, `V2,tot/F`, `V3/F`, `V4/F`),
+  elimination and peripheral exchange are driven by free concentration in the
+  central compartment (`cfree_mgl = FU * central / vc`), while `peripheral1`
+  and `peripheral2` hold amounts scaled to the free peripheral volumes `V3/F`
+  and `V4/F`.
+- **Categorical covariate parameterization:** Percentage covariate effects from
+  Tables 127 and 130 are encoded multiplicatively as `(1 + theta * indicator)`
+  for binary sex and renal-impairment indicators and piecewise body-weight bands
+  (`< 60 kg` and `> 80 kg` vs `60-80 kg`).
+- **IIV and residual error conversions:** Exponential IIV `%CV` values are
+  converted via `omega^2 = log(1 + CV^2)`; additive baseline IIV SDs (`0.463`
+  and `0.498 mg/dL`) are squared directly (`SD^2`). Log-additive residual
+  variability is encoded with `lnorm()` using the reported `%CV` as log-scale SD
+  (`0.272`, `0.0764`, `0.119`).
+- **Time-dependent attenuation and baseline decline:** `moderator1` integrates
+  `d/dt(moderator1) = ktol * (1 - moderator1)` from `0` at the first dose.
+  Post-treatment baseline decline (`rbase_post`, `lrbase_post_kdes`,
+  `lrbase_post_tlag`, ratified by the maintainers) activates when `tad(depot) >
+  143 h` and resets to the pre-treatment baseline upon re-dosing per Equation 5
+  of Dosne et al. (2022).
+- **Lagged doses and covariate interpolation:** All covariates are time-fixed
+  within subject; every `rxSolve()` call passes `addlKeepsCov = FALSE` and uses
+  rxode2's default `locf` covariate interpolation with dose rows sorted ahead of
+  same-time observations.
+- **Closed-loop PD-guided titration not replicated:** The adaptive dosing
+  algorithm in Dosne et al. (2022) Figure 3 and Table 3 (Day-14 up-titration
+  from 8 to 9 mg if PO4 < 5.5 mg/dL, dose interruptions if PO4 > 7 mg/dL, and
+  stepwise dose reductions) requires closed-loop feedback external to the ODE
+  model; the vignette validates fixed 8 mg QD dosing and Day-14 up-titration
+  eligibility instead.

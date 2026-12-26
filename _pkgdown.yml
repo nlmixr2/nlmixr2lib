@@ -3632,6 +3632,8 @@ navbar:
         href: articles/Baker_2020_eptinezumab.html
       - text: "Eravacycline (Ji 2025)"
         href: articles/Ji_2025_eravacycline.html
+      - text: "Erdafitinib (Dosne 2022)"
+        href: articles/Dosne_2022_erdafitinib.html
       - text: "Erenumab (Vu 2017)"
         href: articles/Vu_2017_erenumab.html
       - text: "Erenumab rat (Gupta 2025)"
@@ -12282,6 +12284,7 @@ articles:
   - articles/Dorlo_2008_miltefosine
   - articles/Dorlo_2017_miltefosine
   - articles/Dorofaeff_2026_piperacillin_tazobactam
+  - articles/Dosne_2022_erdafitinib
   - articles/Dowling_2008_naloxone
   - articles/Downes_2020_vancomycin
   - articles/Downes_2022_tobramycin

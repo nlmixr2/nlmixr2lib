@@ -32404,3 +32404,36 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### FORM_ERDAFITINIB_SOLUTION (**canonical for the erdafitinib oral solution formulation indicator**)
+- **Description:** 1 = erdafitinib administered as oral solution (EDI1001 Part 1 and relative bioavailability study EDI1002); 0 = tablet or capsule formulation. Per-dose-record (or subject-level) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (film-coated tablet when both `FORM_ERDAFITINIB_SOLUTION` and `FORM_ERDAFITINIB_CAPSULE` are 0).
+- **Source aliases:**
+  - `solution` -- US FDA NDA 212018 Multi-disciplinary Review Table 127 (`ka solution`, `tlag solution`); Dosne 2022 Table S1.
+- **Example models:** `Dosne_2022_erdafitinib.R` (selects `lka_solution` = log(2.71) 1/h and `ltlag_solution` = log(0.198) h instead of tablet defaults 2.34 1/h and 0.232 h).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Mutually exclusive with `FORM_ERDAFITINIB_CAPSULE`.
+
+### FORM_ERDAFITINIB_CAPSULE (**canonical for the erdafitinib oral capsule formulation indicator**)
+- **Description:** 1 = erdafitinib administered as oral capsule (EDI1001, EDI1003, GAC1001); 0 = tablet or oral solution formulation. Per-dose-record (or subject-level) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (film-coated tablet when both `FORM_ERDAFITINIB_SOLUTION` and `FORM_ERDAFITINIB_CAPSULE` are 0).
+- **Source aliases:**
+  - `capsules` -- US FDA NDA 212018 Multi-disciplinary Review Table 127 (`ka capsules`, `tlag capsules`); Dosne 2022 Table S1.
+- **Example models:** `Dosne_2022_erdafitinib.R` (selects `lka_capsule` = log(1.49) 1/h and `ltlag_capsule` = log(0.244) h instead of tablet defaults 2.34 1/h and 0.232 h).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` family. Mutually exclusive with `FORM_ERDAFITINIB_SOLUTION`.
+
+### STUDY_GAC1001 (**canonical for the erdafitinib Japanese Phase 1 study GAC1001 indicator**)
+- **Description:** 1 = subject enrolled in study GAC1001 (NCT01962532), the multiple-dose Phase 1 study of erdafitinib capsules in Japanese/Asian patients with advanced or refractory solid tumors or lymphoma (N = 19); 0 = any other study in the pooled analysis (EDI1001, EDI1002, EDI1003, EDI1005, BLC2001). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (non-GAC1001 studies, where formulation-specific lag time applies).
+- **Source aliases:**
+  - `GAC1001` / `10012` -- US FDA NDA 212018 Multi-disciplinary Review Table 127 (`tlag GAC1001 = 0.415 h`) and Figure 10 caption; Dosne 2022 Table S1.
+- **Example models:** `Dosne_2022_erdafitinib.R` (overrides the formulation-specific absorption lag time with `ltlag_gac1001` = log(0.415) h).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Because `STUDY_` is in `stratumCovariateFamilies`, registering this covariate also registers `gac1001` as a valid stratum suffix (`ltlag_gac1001`).
