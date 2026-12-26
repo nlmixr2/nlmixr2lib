@@ -4916,6 +4916,8 @@ navbar:
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Ikawa 2008)"
         href: articles/Zhang_2025_imipenem_model_review.html
+      - text: "Imipenem (Jaruratanasirikul 2020)"
+        href: articles/Jaruratanasirikul_2020_imipenem.html
       - text: "Imipenem (Jaruratanasirikul 2021)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Lamoth 2009)"
@@ -12866,6 +12868,7 @@ articles:
   - articles/Janssen_2025_rifapentine_isoniazid
   - articles/Jansson_2008_eflornithine
   - articles/Jarugula_2025_apixaban
+  - articles/Jaruratanasirikul_2020_imipenem
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol
   - articles/Jayachandran_2021_tenofovir
