@@ -143,11 +143,11 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     lknet <- log(0.594)
     label("Apparent (net) bacterial growth rate constant knet (1/h)") # Table 2: knet = 0.594 1/h (RSE 16.6%)
     log10bmax <- 8.00
-    label("Maximum bacterial count in the thigh Bmax (log10 CFU/thigh)") # Table 2: Bmax = 8.00 log10 CFU/thigh (RSE 2.0%)
+    label("Maximum bacterial count Bmax; per thigh (log10 CFU)") # Table 2: Bmax = 8.00 log10 CFU/thigh (RSE 2.0%)
     slope <- 1.00
-    label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh ((mg/L)^-gamma/h)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
+    label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh; 1/h per (mg/L)^gamma, Table 2 prints L/mg.h (not stated)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
     e_inoc_slope <- -0.194
-    label("Linear change in kslope per log10 CFU/thigh of nominal inoculum above 6 ((mg/L)^-gamma/h)") # Table 2: kinoc = -0.194 (RSE 22.3%)
+    label("Linear change in kslope per log10 CFU/thigh of nominal inoculum above 6; 1/h per (mg/L)^gamma per log10 CFU/thigh (not stated)") # Table 2: kinoc = -0.194 (RSE 22.3%)
     lgamma <- log(0.162)
     label("Power exponent of the unbound PMB concentration in the kill rate gamma (unitless)") # Table 2: gamma = 0.162 (RSE 20.1%)
 
@@ -161,7 +161,7 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     addSd_Cu <- 0.0457
     label("Additive residual SD, unbound PMB concentration (mg/L)") # Table 1: 0.0457 mg/L (RSE 36.8%)
     addSd_log_cfu <- sqrt(1.63)
-    label("Additive residual SD on the log10 bacterial count (log10 CFU/thigh)") # Table 2: sigma = 1.63, a NONMEM SIGMA variance (SD 1.277): the 80% PIs of the Figure 3 VPCs are +/-1.64 log10 wide
+    label("Additive residual SD on the log10 bacterial count; per thigh (log10 CFU)") # Table 2: sigma = 1.63, a NONMEM SIGMA variance (SD 1.277): the 80% PIs of the Figure 3 VPCs are +/-1.64 log10 wide
   })
 
   model({
