@@ -189,7 +189,8 @@ test_that("checkNamingRegisters reports a parameter canonical that abbreviates a
   }
   writeLines(
     c(
-      "## Section one", "",
+      "## Section one",
+      "",
       entry("vbc"),
       entry("qgut", "- **Short name kept:** not the blood flow of the gut."),
       entry("v_blood"),

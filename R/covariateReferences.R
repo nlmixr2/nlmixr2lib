@@ -1304,8 +1304,7 @@ covariateReferences <- function(model, covariates = NULL) {
 # target of its own, so .crRowNeutral() can only answer NA for it, which would
 # otherwise be reported as "not neutral".
 .crHingeInert <- function(rows, lstExpr, thetaVals, etaNames, cov, value) {
-  envs <- lapply(c(0.6180339887, 1.3247179572),
-                 function(o) .crExecute(lstExpr, thetaVals, etaNames, cov, value, o))
+  envs <- lapply(c(0.6180339887, 1.3247179572), function(o) .crExecute(lstExpr, thetaVals, etaNames, cov, value, o))
   vapply(
     seq_len(nrow(rows)),
     function(i) {
@@ -1317,8 +1316,7 @@ covariateReferences <- function(model, covariates = NULL) {
         envs,
         function(env) {
           v <- tryCatch(eval(ex, env), error = function(err) NA_real_)
-          is.numeric(v) && length(v) == 1L && !is.na(v) &&
-            isTRUE(abs(v - value) <= 1e-6 * max(1, abs(value)))
+          is.numeric(v) && length(v) == 1L && !is.na(v) && isTRUE(abs(v - value) <= 1e-6 * max(1, abs(value)))
         },
         logical(1)
       ))

@@ -386,7 +386,10 @@ checkNamingRegisters <- function(root = NULL) {
           spelled <- .spelledOutParameterName(nm, registered = TRUE)
           if (!is.na(spelled)) {
             add(
-              f, "abbreviated-name", nm, e$line,
+              f,
+              "abbreviated-name",
+              nm,
+              e$line,
               paste0("spell it out (", spelled, "), or say why not in a `Short name kept:` line")
             )
           }

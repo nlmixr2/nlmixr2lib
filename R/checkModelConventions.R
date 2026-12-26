@@ -2488,7 +2488,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
     name,
     sprintf(
       "Parameter '%s' abbreviates a body place or numbers a depot; the spelled-out form is '%s'.",
-      name, spelled
+      name,
+      spelled
     ),
     paste(
       "Keep the stem short and write the organ, tissue or barrier in full, as the",
@@ -2571,7 +2572,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
               "differently: the two agree once case, a `l` / `logit` / `probit` prefix",
               "and `_` are set aside.%s"
             ),
-            nm, collision,
+            nm,
+            collision,
             if (grandfathered) " It shipped before this check existed." else ""
           ),
           sprintf(
@@ -2580,7 +2582,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
               "give it a name that does not read as a variant of '%s' and register that;",
               "a `paper_specific_parameters` declaration does not cover a collision."
             ),
-            collision, collision
+            collision,
+            collision
           )
         )
       )
@@ -2721,8 +2724,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.call(e)) {
     return(acc)
   }
-  if (length(e) >= 3L && is.name(e[[1L]]) &&
-      as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]])) {
+  if (length(e) >= 3L && is.name(e[[1L]]) && as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]])) {
     target <- as.character(e[[2L]])
     if (target %in% c("paper_specific_parameters", "paper_specific_parameter_pattern")) {
       val <- .characterLiteralVector(e[[3L]])

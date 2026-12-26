@@ -273,7 +273,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
 
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA)
   cold <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = list(), conventionSig = sigA
+    fixtureDir,
+    entries = list(),
+    conventionSig = sigA
   )
   expect_equal(.cacheSpy$count, 1L)
   expect_identical(cold$entries[["PK_1cmt.R"]]$conventionSig, sigA)
@@ -283,7 +285,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   # instead of all of them. The entry keeps the signature it was checked
   # against, so the staleness stays visible rather than being papered over.
   warm <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = cold$entries, conventionSig = sigB
+    fixtureDir,
+    entries = cold$entries,
+    conventionSig = sigB
   )
   expect_equal(.cacheSpy$count, 1L)
   expect_identical(warm$entries[["PK_1cmt.R"]]$conventionSig, sigA)
@@ -292,7 +296,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   # The consolidation merge asks for the full re-check, and then it happens.
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
   recheck <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = cold$entries, conventionSig = sigB
+    fixtureDir,
+    entries = cold$entries,
+    conventionSig = sigB
   )
   expect_equal(.cacheSpy$count, 2L)
   expect_identical(recheck$entries[["PK_1cmt.R"]]$conventionSig, sigB)

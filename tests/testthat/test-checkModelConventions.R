@@ -4171,10 +4171,32 @@ test_that("a conforming name, or another short form, is not taken for an abbrevi
   # Conforming spellings, accepted short forms, registered numbered names, and
   # the short forms that stand for something other than a place.
   ok <- c(
-    "v_blood", "lkp_bone_marrow", "fvol_kidney", "fq_brain", "lka_depot2",
-    "v_csf", "ps_bbb", "kp_rbc", "v_isf", "lcl", "lvc", "lvp2", "lq2", "ld1",
-    "qgut", "psi_max", "pbc", "k_int", "lcl_int", "lcl_col", "lcl_tfv",
-    "k_mu_at2", "k_recovery_te", "kmu", "propSd", "e_wt_cl"
+    "v_blood",
+    "lkp_bone_marrow",
+    "fvol_kidney",
+    "fq_brain",
+    "lka_depot2",
+    "v_csf",
+    "ps_bbb",
+    "kp_rbc",
+    "v_isf",
+    "lcl",
+    "lvc",
+    "lvp2",
+    "lq2",
+    "ld1",
+    "qgut",
+    "psi_max",
+    "pbc",
+    "k_int",
+    "lcl_int",
+    "lcl_col",
+    "lcl_tfv",
+    "k_mu_at2",
+    "k_recovery_te",
+    "kmu",
+    "propSd",
+    "e_wt_cl"
   )
   expect_identical(
     vapply(ok, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
@@ -4190,7 +4212,8 @@ test_that("every spelled-out form the check proposes passes the check", {
       paste0("v_", names(nlmixr2lib:::.abbreviatedPlaces)),
       paste0("v", names(nlmixr2lib:::.abbreviatedPlaceLetters), "c")
     ),
-    nlmixr2lib:::.spelledOutParameterName, character(1)
+    nlmixr2lib:::.spelledOutParameterName,
+    character(1)
   )
   expect_false(anyNA(proposals))
   each <- unlist(strsplit(proposals, " or ", fixed = TRUE), use.names = FALSE)
@@ -4213,7 +4236,8 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
   }
   declared <- .registrationFixture("vbc")
   body(declared) <- as.call(append(
-    as.list(body(declared)), quote(paper_specific_parameters <- "vbc"),
+    as.list(body(declared)),
+    quote(paper_specific_parameters <- "vbc"),
     after = 1L
   ))
   expect_identical(abbreviated(declared)$severity, "error")
@@ -4299,7 +4323,12 @@ test_that("no model file abbreviates a place in a parameter name, apart from the
     unique(nlmixr2lib:::.iniAssignedNamesOnDisk(root)$name),
     nlmixr2lib:::.loadUnregisteredParameterNames()
   )
-  spelled <- vapply(used, nlmixr2lib:::.spelledOutParameterName, character(1), stems = nlmixr2lib:::.registeredParameterStems())
+  spelled <- vapply(
+    used,
+    nlmixr2lib:::.spelledOutParameterName,
+    character(1),
+    stems = nlmixr2lib:::.registeredParameterStems()
+  )
   expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
 })
 

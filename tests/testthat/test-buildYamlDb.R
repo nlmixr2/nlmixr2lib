@@ -36,12 +36,14 @@ skip_if_not_installed("withr")
 
 test_that("a multi-name entry keys every one of its names to the one entry", {
   dir <- .testRegister(
-    list("konset.yaml" = c(
-      "names: [konset, koffset, lkonset]",
-      "type: paper-named-param",
-      "role: Onset and offset rate constants.",
-      "example_models: [Martini_2012_example.R]"
-    )),
+    list(
+      "konset.yaml" = c(
+        "names: [konset, koffset, lkonset]",
+        "type: paper-named-param",
+        "role: Onset and offset rate constants.",
+        "example_models: [Martini_2012_example.R]"
+      )
+    ),
     .paramSchema
   )
   reg <- buildYamlDb(dir)
@@ -55,8 +57,10 @@ test_that("a multi-name entry keys every one of its names to the one entry", {
 
 test_that("a file beginning `_` is schema, not an entry", {
   dir <- .testRegister(
-    list("konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role."),
-         "_notes.yaml" = c("names: [notanentry]", "type: bare-pk", "role: x")),
+    list(
+      "konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role."),
+      "_notes.yaml" = c("names: [notanentry]", "type: bare-pk", "role: x")
+    ),
     .paramSchema
   )
   expect_identical(buildYamlDb(dir)$order, "konset")
@@ -64,8 +68,9 @@ test_that("a file beginning `_` is schema, not an entry", {
 
 test_that("an unknown field is refused", {
   dir <- .testRegister(
-    list("konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.",
-                           "further_example: Rathi_2021_belantamab.R")),
+    list(
+      "konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.", "further_example: Rathi_2021_belantamab.R")
+    ),
     .paramSchema
   )
   expect_error(buildYamlDb(dir), "further_example")
@@ -89,8 +94,10 @@ test_that("a type outside the register's vocabulary is refused", {
 
 test_that("two files registering one name are refused", {
   dir <- .testRegister(
-    list("konset.yaml" = c("names: [konset]", "type: bare-pk", "role: One."),
-         "koffset.yaml" = c("names: [koffset, konset]", "type: bare-pk", "role: Two.")),
+    list(
+      "konset.yaml" = c("names: [konset]", "type: bare-pk", "role: One."),
+      "koffset.yaml" = c("names: [koffset, konset]", "type: bare-pk", "role: Two.")
+    ),
     .paramSchema
   )
   expect_error(buildYamlDb(dir), "already registered")
@@ -106,8 +113,9 @@ test_that("a file not named for its first name is refused", {
 
 test_that("an example model that is not a .R file is refused", {
   dir <- .testRegister(
-    list("konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.",
-                           "example_models: [Martini_2012_example]")),
+    list(
+      "konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.", "example_models: [Martini_2012_example]")
+    ),
     .paramSchema
   )
   expect_error(buildYamlDb(dir))
@@ -115,8 +123,15 @@ test_that("an example model that is not a .R file is refused", {
 
 test_that("name_notes may only gloss names the entry declares", {
   dir <- .testRegister(
-    list("konset.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.",
-                           "name_notes:", "  koffset: not a name of this entry")),
+    list(
+      "konset.yaml" = c(
+        "names: [konset]",
+        "type: bare-pk",
+        "role: A role.",
+        "name_notes:",
+        "  koffset: not a name of this entry"
+      )
+    ),
     .paramSchema
   )
   expect_error(buildYamlDb(dir), "name_notes")
@@ -139,18 +154,23 @@ test_that("a continuous covariate carrying a reference_category is refused", {
     "    then_absent: [reference_category]"
   )
   bad <- .testRegister(
-    list("CRCL.yaml" = c("names: [CRCL]", "type: continuous",
-                         "description: Creatinine clearance.",
-                         "reference_category: 'n/a'")),
+    list(
+      "CRCL.yaml" = c(
+        "names: [CRCL]",
+        "type: continuous",
+        "description: Creatinine clearance.",
+        "reference_category: 'n/a'"
+      )
+    ),
     covSchema
   )
   expect_error(buildYamlDb(bad), "reference_category")
 
   # The same field is legitimate on a binary covariate.
   ok <- .testRegister(
-    list("SEXF.yaml" = c("names: [SEXF]", "type: binary",
-                         "description: Female sex indicator.",
-                         "reference_category: male")),
+    list(
+      "SEXF.yaml" = c("names: [SEXF]", "type: binary", "description: Female sex indicator.", "reference_category: male")
+    ),
     covSchema
   )
   expect_identical(buildYamlDb(ok)$order, "SEXF")
@@ -158,7 +178,6 @@ test_that("a continuous covariate carrying a reference_category is refused", {
 
 test_that("a register with no schema beside its entries is refused", {
   dir <- withr::local_tempdir()
-  writeLines(c("names: [konset]", "type: bare-pk", "role: x"),
-             file.path(dir, "konset.yaml"))
+  writeLines(c("names: [konset]", "type: bare-pk", "role: x"), file.path(dir, "konset.yaml"))
   expect_error(buildYamlDb(dir), "_schema.yaml")
 })

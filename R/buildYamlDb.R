@@ -32,8 +32,13 @@
   .yamlDbRequireYaml()
   path <- file.path(dir, "_schema.yaml")
   if (!file.exists(path)) {
-    stop("No _schema.yaml in ", dir, ": a register validates against a schema ",
-         "that lives beside its entries.", call. = FALSE)
+    stop(
+      "No _schema.yaml in ",
+      dir,
+      ": a register validates against a schema ",
+      "that lives beside its entries.",
+      call. = FALSE
+    )
   }
   schema <- yaml::read_yaml(path)
   if (!is.null(schema$extends)) {
@@ -46,9 +51,12 @@
   checkmate::assert_character(schema$permitted, min.len = 1L, .var.name = paste0(path, ": permitted"))
   checkmate::assert_string(schema$data_object, .var.name = paste0(path, ": data_object"))
   if (!all(schema$required %in% schema$permitted)) {
-    stop(path, ": every required field must also be permitted; missing: ",
-         paste(setdiff(schema$required, schema$permitted), collapse = ", "),
-         call. = FALSE)
+    stop(
+      path,
+      ": every required field must also be permitted; missing: ",
+      paste(setdiff(schema$required, schema$permitted), collapse = ", "),
+      call. = FALSE
+    )
   }
   schema
 }
@@ -69,7 +77,9 @@
     )
     if (!is.null(def$choices)) {
       checkmate::assert_subset(
-        unlist(value, use.names = FALSE), def$choices, .var.name = where
+        unlist(value, use.names = FALSE),
+        def$choices,
+        .var.name = where
       )
     }
   } else if (identical(def$type, "list")) {
@@ -83,23 +93,28 @@
 .yamlDbCheckRules <- function(entry, schema, where) {
   for (rule in schema$rules %||% list()) {
     cond <- rule$when
-    matched <- length(cond) > 0L && all(vapply(
-      names(cond),
-      function(k) any(as.character(entry[[k]]) %in% as.character(cond[[k]])),
-      logical(1)
-    ))
+    matched <- length(cond) > 0L &&
+      all(vapply(
+        names(cond),
+        function(k) any(as.character(entry[[k]]) %in% as.character(cond[[k]])),
+        logical(1)
+      ))
     if (!matched) {
       next
     }
     present <- intersect(rule$then_absent %||% character(), names(entry))
     if (length(present)) {
       stop(
-        where, ": field(s) ", paste(sprintf("`%s`", present), collapse = ", "),
+        where,
+        ": field(s) ",
+        paste(sprintf("`%s`", present), collapse = ", "),
         " must be absent when ",
-        paste(sprintf("%s is %s", names(cond),
-                      vapply(cond, function(v) paste(v, collapse = "/"), character(1))),
-              collapse = " and "),
-        ".", call. = FALSE
+        paste(
+          sprintf("%s is %s", names(cond), vapply(cond, function(v) paste(v, collapse = "/"), character(1))),
+          collapse = " and "
+        ),
+        ".",
+        call. = FALSE
       )
     }
   }
@@ -121,8 +136,7 @@
   if (!is.null(entry$name_notes)) {
     extra <- setdiff(names(entry$name_notes), as.character(entry$names))
     if (length(extra)) {
-      stop(where, ": name_notes has entries that are not in `names`: ",
-           paste(extra, collapse = ", "), call. = FALSE)
+      stop(where, ": name_notes has entries that are not in `names`: ", paste(extra, collapse = ", "), call. = FALSE)
     }
   }
   .yamlDbCheckRules(entry, schema, where)
@@ -155,14 +169,19 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
     nms <- as.character(entry$names)
     stem <- tools::file_path_sans_ext(basename(path))
     if (!identical(stem, nms[[1L]])) {
-      stop(basename(path), ": the file is named for `", stem,
-           "` but its first name is `", nms[[1L]],
-           "`; an entry file is named for its first name.", call. = FALSE)
+      stop(
+        basename(path),
+        ": the file is named for `",
+        stem,
+        "` but its first name is `",
+        nms[[1L]],
+        "`; an entry file is named for its first name.",
+        call. = FALSE
+      )
     }
     dup <- intersect(nms, names(entries))
     if (length(dup)) {
-      stop(basename(path), ": name(s) already registered by another file: ",
-           paste(dup, collapse = ", "), call. = FALSE)
+      stop(basename(path), ": name(s) already registered by another file: ", paste(dup, collapse = ", "), call. = FALSE)
     }
     for (nm in nms) {
       entries[[nm]] <- entry
@@ -173,9 +192,12 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   if (write) {
     objName <- schema$data_object
     assign(objName, out)
-    save(list = objName,
-         file = file.path(packageDirectory, "data", paste0(objName, ".rda")),
-         compress = "bzip2", version = 2)
+    save(
+      list = objName,
+      file = file.path(packageDirectory, "data", paste0(objName, ".rda")),
+      compress = "bzip2",
+      version = 2
+    )
   }
   out
 }

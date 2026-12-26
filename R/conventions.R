@@ -1789,8 +1789,11 @@
   # of them and a library-wide check asks it thousands of times.
   out$concepts <- unique(c(out$names, names(aliases)))
   out$normalized <- vapply(
-    out$concepts, .normalizedParameterName, character(1),
-    conv = .nlmixr2libConventionsStatic, USE.NAMES = FALSE
+    out$concepts,
+    .normalizedParameterName,
+    character(1),
+    conv = .nlmixr2libConventionsStatic,
+    USE.NAMES = FALSE
   )
   .covariateRegisterCache$parameterStems <- out
   out
@@ -1866,41 +1869,111 @@
 # and `pbmc` are the accepted short forms. `int`, `col`, `tfv` and `cm` are left
 # out because they are more often intrinsic, colistin, tenofovir and cervical.
 .abbreviatedPlaces <- c(
-  adi = "adipose", adip = "adipose", adp = "adipose", bld = "blood",
-  bm = "bone_marrow", bn = "bone", bon = "bone", br = "brain", bra = "brain",
-  brn = "brain", duo = "duodenum", hea = "heart", hep = "hepatic",
-  hrt = "heart", ht = "heart", ile = "ileum", jej = "jejunum",
-  kd = "kidney", ki = "kidney", kid = "kidney", kidn = "kidney",
-  li = "liver or large_intestine", liv = "liver", ln = "lymph_node",
-  lng = "lung", lu = "lung", lun = "lung",
-  lv = "lateral_ventricle or left_ventricle", mam = "mammary",
-  mu = "muscle", mus = "muscle", musc = "muscle", nonren = "nonrenal",
-  panc = "pancreas", plac = "placenta", ren = "renal",
-  sas = "subarachnoid_space", si = "small_intestine", ski = "skin",
-  spl = "spleen", stm = "stomach", sto = "stomach", te = "testis",
-  thym = "thymus", tum = "tumor"
+  adi = "adipose",
+  adip = "adipose",
+  adp = "adipose",
+  bld = "blood",
+  bm = "bone_marrow",
+  bn = "bone",
+  bon = "bone",
+  br = "brain",
+  bra = "brain",
+  brn = "brain",
+  duo = "duodenum",
+  hea = "heart",
+  hep = "hepatic",
+  hrt = "heart",
+  ht = "heart",
+  ile = "ileum",
+  jej = "jejunum",
+  kd = "kidney",
+  ki = "kidney",
+  kid = "kidney",
+  kidn = "kidney",
+  li = "liver or large_intestine",
+  liv = "liver",
+  ln = "lymph_node",
+  lng = "lung",
+  lu = "lung",
+  lun = "lung",
+  lv = "lateral_ventricle or left_ventricle",
+  mam = "mammary",
+  mu = "muscle",
+  mus = "muscle",
+  musc = "muscle",
+  nonren = "nonrenal",
+  panc = "pancreas",
+  plac = "placenta",
+  ren = "renal",
+  sas = "subarachnoid_space",
+  si = "small_intestine",
+  ski = "skin",
+  spl = "spleen",
+  stm = "stomach",
+  sto = "stomach",
+  te = "testis",
+  thym = "thymus",
+  tum = "tumor"
 )
 
 # Single letters stand for a place only when they are fused to a volume, flow
 # or partition stem and followed by the `c` of a per-kg constant (`vbc`, `qkc`).
 .abbreviatedPlaceLetters <- c(
-  b = "blood or brain", f = "fat", g = "gut", h = "heart or hepatic",
-  k = "kidney", l = "liver or lung", m = "muscle", r = "rapidly_perfused or rest",
+  b = "blood or brain",
+  f = "fat",
+  g = "gut",
+  h = "heart or hepatic",
+  k = "kidney",
+  l = "liver or lung",
+  m = "muscle",
+  r = "rapidly_perfused or rest",
   s = "slowly_perfused or skin"
 )
 
 # Places written in full that models have fused to a stem (`vbrain`).
 .fullPlaces <- c(
-  "adipose", "blood", "bone", "brain", "fat", "gut", "heart", "kidney",
-  "liver", "lung", "muscle", "plasma", "skin", "spleen", "stomach", "tumor"
+  "adipose",
+  "blood",
+  "bone",
+  "brain",
+  "fat",
+  "gut",
+  "heart",
+  "kidney",
+  "liver",
+  "lung",
+  "muscle",
+  "plasma",
+  "skin",
+  "spleen",
+  "stomach",
+  "tumor"
 )
 
 # Stems a place follows, with the registered spelling of each.
 .placeStems <- c(
-  k = "k", kt = "kt", ktr = "ktr", v = "v", vc = "v", vt = "v", vol = "v",
-  q = "q", cl = "cl", clint = "clint", kp = "kp", kpu = "kpu", kpuu = "kpuu",
-  p = "kp", pc = "pc", ps = "ps", pa = "pa", bpr = "bpr", fv = "fvol",
-  fvol = "fvol", fq = "fq", fvasc = "fvasc"
+  k = "k",
+  kt = "kt",
+  ktr = "ktr",
+  v = "v",
+  vc = "v",
+  vt = "v",
+  vol = "v",
+  q = "q",
+  cl = "cl",
+  clint = "clint",
+  kp = "kp",
+  kpu = "kpu",
+  kpuu = "kpuu",
+  p = "kp",
+  pc = "pc",
+  ps = "ps",
+  pa = "pa",
+  bpr = "bpr",
+  fv = "fvol",
+  fvol = "fvol",
+  fq = "fq",
+  fvasc = "fvasc"
 )
 
 # The place a token of a name stands for, spelled out, or NULL. `fused` is TRUE
@@ -2008,8 +2081,12 @@
   meta <- tryCatch(as.list(ui$meta), error = function(e) list())
   names_decl <- meta$paper_specific_parameters %||% character()
   re_decl <- meta$paper_specific_parameter_pattern %||% character()
-  if (!is.character(names_decl)) names_decl <- character()
-  if (!is.character(re_decl)) re_decl <- character()
+  if (!is.character(names_decl)) {
+    names_decl <- character()
+  }
+  if (!is.character(re_decl)) {
+    re_decl <- character()
+  }
   names_decl <- names_decl[nzchar(names_decl)]
   re_decl <- re_decl[nzchar(re_decl)]
   if (!length(names_decl) && !length(re_decl)) {
@@ -2026,8 +2103,10 @@
   if (length(matcher$names) && name %in% matcher$names) {
     return(TRUE)
   }
-  if (length(matcher$patterns) &&
-      any(vapply(matcher$patterns, function(p) grepl(p, name), logical(1)))) {
+  if (
+    length(matcher$patterns) &&
+      any(vapply(matcher$patterns, function(p) grepl(p, name), logical(1)))
+  ) {
     return(TRUE)
   }
   FALSE

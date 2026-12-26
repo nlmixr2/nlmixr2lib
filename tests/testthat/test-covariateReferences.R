@@ -672,7 +672,6 @@ test_that("a mixture reads the reference out of every value branch", {
     thetas = c(e_ffm_cl = 0.75, e_ffm_cl2 = 0.6, p_cohort1 = 0.3, lcl_mix2 = 2)
   )
   expect_equal(sort(unique(split$reference[split$kind == "centred"])), c(43.5, 50))
-
 })
 
 test_that("a clamp that does not bind at the tested value leaves the effect neutral", {
