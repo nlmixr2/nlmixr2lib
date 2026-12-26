@@ -81,7 +81,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     ),
     HCT = list(
       description = "Hematocrit",
-      units = "% (volume fraction x 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -90,7 +90,8 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
         "volume, and the (1-H) factors on tumour, prostate and salivary-gland",
         "vascular volumes and on prostate and kidney flow (Table S1). Declared",
         "measured in Table S1 but not published per patient; the vignette uses",
-        "the Table S4 prostate-cancer population mean of 43.3 %."
+        "the Table S4 prostate-cancer population mean of 43.3 %.",
+        "Units: volume fraction x 100."
       ),
       source_name = "H"
     ),

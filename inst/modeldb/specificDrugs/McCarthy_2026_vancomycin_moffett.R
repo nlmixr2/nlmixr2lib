@@ -121,7 +121,7 @@ McCarthy_2026_vancomycin_moffett <- function() {
     # control stream TVCL '(WT/70)**0.75'; Table S2
     e_page_cl <- -0.169922; label("Exponent on PAGE/50 weeks in the maturation 1/(1+(PAGE/50)^e) for CL (unitless)")
     # Table 5 refit thetaPMA -0.17 (SE 0.37); control stream $THETA(3) -0.169922
-    tmat50 <- fixed(50); label("Postmenstrual age at 50% clearance maturation (weeks)")
+    tmat50 <- fixed(50); label("Postmenstrual age at 50% clearance maturation (week)")
     # control stream FMAT '(PMA/50)'; Table S2 'PMA/50'
     e_crcl_cl <- 0.768862; label("Exponent on CRCL/84 for CL (unitless)")
     # Table 5 refit thetaCRCL 0.77 (SE 0.08); control stream $THETA(4) 0.768862

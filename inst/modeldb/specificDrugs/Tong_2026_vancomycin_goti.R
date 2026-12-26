@@ -160,7 +160,7 @@ Tong_2026_vancomycin_goti <- function() {
     # $THETA(1) 4.5 FIX; Table S1 "CL = 4.5 * (CRCLi/120)^0.8"
     lvc <- fixed(log(58.4)); label("Central volume at WT = 70 kg, non-dialysis (L)")
     # $THETA(2) 58.4 FIX; Table S1 "V = 58.4 * WT/70"
-    lvp <- fixed(log(38.4)); label("Peripheral volume (L; NOT weight-scaled)")
+    lvp <- fixed(log(38.4)); label("Peripheral volume; NOT weight-scaled (L)")
     # $THETA(3) 38.4 FIX, entered as TVV2 = THETA(3) with no (WT/70) factor; Table S1 "V2 = 38.4"
     lq  <- fixed(log(6.5));  label("Intercompartmental clearance Q (L/h)")
     # $THETA(4) 6.5 FIX; Table S1 "Q = 6.5"
@@ -183,7 +183,7 @@ Tong_2026_vancomycin_goti <- function() {
     # stream. Supplied per-patient by the MIPD software; identically zero in the
     # Tong 2026 cohort, which excluded dialysis patients (Methods, Patient data
     # collection). Encoded as fixed(0) so the structural term stays visible.
-    cl_hemo <- fixed(0); label("Additive hemodialysis clearance (L/h; 0 in the Tong 2026 cohort)")
+    cl_hemo <- fixed(0); label("Additive hemodialysis clearance; 0 in the Tong 2026 cohort (L/h)")
 
     # Inter-individual variability. $OMEGA BLOCK(3) FIX with all off-diagonal
     # elements 0, so the three etas are declared independently. The stream stores

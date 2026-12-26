@@ -159,12 +159,12 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | plozalizumab_human | `lvmax` | log(1.72) nmol/h | Table S5 TV(Vmax) |
 | plozalizumab_human | `lkm` | log(46.6) nM | Table S5 TV(Km) |
 | plozalizumab_human | `lk12`, `lk21` | log(0.0091), log(0.0128) 1/h | Table S5 TV(kpt), TV(ktp) |
-| plozalizumab_human | `lrbase` | log(21509) MESF | Table S5 TV(ROb) |
+| plozalizumab_human | `lrbase_target` | log(21509) MESF | Table S5 TV(ROb) |
 | plozalizumab_human | `limax` | log(0.522) | Table S5 TV(Emax) |
 | plozalizumab_human | `lic50` | log(5.71) nM | Table S5 TV(IC50) |
 | plozalizumab_human | `etalvc` | 0.02 | Table S5 eta 2 |
 | plozalizumab_human | `etalkel + etalkm` | 0.25, 0.21, 0.60 | Table S5 eta 25, omega Km,Kel 21, eta 60 |
-| plozalizumab_human | `etalrbase + etalimax` | 0.02, 0.02, 0.04 | Table S5 eta 2, omega ROb,Emax 2, eta 4 |
+| plozalizumab_human | `etalrbase_target + etalimax` | 0.02, 0.02, 0.04 | Table S5 eta 2, omega ROb,Emax 2, eta 4 |
 | plozalizumab_human | `propSd`, `propSd_freeCCR2` | 0.16, 0.23 | Table S5 proportional errors |
 | tak_500_human | disposition, RO and IIV | as plozalizumab_human, fixed | Table S5; Methods assumption 1 |
 | tak_500_human | `lkdec` | log(0.0324) 1/h, fixed | Table 2; Methods assumption 2 |
@@ -610,12 +610,12 @@ factor of two.
 
 ```{r iiv-reading}
 om_cv <- ui_h500$omega
-cv <- c(etalvc = 0.02, etalkel = 0.25, etalkm = 0.60, etalrbase = 0.02, etalimax = 0.04)
+cv <- c(etalvc = 0.02, etalkel = 0.25, etalkm = 0.60, etalrbase_target = 0.02, etalimax = 0.04)
 diag(om_cv)[names(cv)] <- log(1 + cv^2)
 om_cv["etalkel", "etalkm"] <- om_cv["etalkm", "etalkel"] <-
   0.21 * sqrt(om_cv["etalkel", "etalkel"] * om_cv["etalkm", "etalkm"])
-om_cv["etalrbase", "etalimax"] <- om_cv["etalimax", "etalrbase"] <-
-  0.02 * sqrt(om_cv["etalrbase", "etalrbase"] * om_cv["etalimax", "etalimax"])
+om_cv["etalrbase_target", "etalimax"] <- om_cv["etalimax", "etalrbase_target"] <-
+  0.02 * sqrt(om_cv["etalrbase_target", "etalrbase_target"] * om_cv["etalimax", "etalimax"])
 subj_cv <- make_proj(draw_etas(om_cv, n_p, seed = 500))
 sim_cv <- rxSolve(mod_h500, build_events(subj_cv, p_times, dur = 1), omega = NA, sigma = NA, useLinCmt = FALSE,
                   keep = c("dose"), returnType = "data.frame")

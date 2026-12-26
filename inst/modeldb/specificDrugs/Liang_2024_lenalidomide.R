@@ -12,7 +12,7 @@ Liang_2024_lenalidomide <- function() {
   covariateData <- list(
     SNP_ABCB1_RS1045642_T_COUNT = list(
       description = "ABCB1 3435C>T (rs1045642) T-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -30,7 +30,8 @@ Liang_2024_lenalidomide <- function() {
         "fasted value of 98.96 L requires 2 x 0.335 rather than a single 0.335.",
         "The effect is markedly non-additive per allele (CT is essentially null at +1.5%",
         "while TT is +95%), which is why the model carries two coefficients rather than one",
-        "per-allele slope."
+        "per-allele slope.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "COVR_ABA (ABCB1 3435 C > T)"
     ),
@@ -194,9 +195,9 @@ Liang_2024_lenalidomide <- function() {
     # printed final-model equation
     #   V/F_i (L) = 29.1 * Exp(0.554 + theta_ABA * COVR_ABA_i + theta_CHFY * COVR_CHFY_i)
     # (Liang 2024 Results, "PPK model establishment").
-    e_snp_abcb1_rs1045642_ct_vc <- 0.0151; label("Per-allele log-scale effect of ABCB1 3435C>T on V/F in CT heterozygotes")   # Liang 2024 Table 4 'ABCBA 3435 C > T = CT = 0.0151' (RSE 42.2%; bootstrap median 0.0151, 5-95% CI 0.0151-0.140). Applied as coefficient x allele count = 0.0151 x 1
-    e_snp_abcb1_rs1045642_tt_vc <- 0.335;  label("Per-allele log-scale effect of ABCB1 3435C>T on V/F in TT homozygotes")     # Liang 2024 Table 4 'ABCBA 3435 C > T = TT = 0.335' (RSE 63.9%; bootstrap median 0.350, 5-95% CI 0.0151-1.50). Applied as coefficient x allele count = 0.335 x 2 = 0.670, which is what reproduces the paper's published TT V/F values (98.96 L fasted, 172.9 L fed)
-    e_fed_vc                    <- 0.558;  label("Log-scale effect of postprandial dosing on V/F")                            # Liang 2024 Table 4 'theta CHFY = 0.558' (RSE 24.4%; bootstrap median 0.569, 5-95% CI -0.980-1.18); exp(0.558) = 1.75, i.e. V/F is 75% higher when lenalidomide is taken within 1 h after a meal
+    e_snp_abcb1_rs1045642_ct_vc <- 0.0151; label("Per-allele log-scale effect of ABCB1 3435C>T on V/F in CT heterozygotes (unitless)")   # Liang 2024 Table 4 'ABCBA 3435 C > T = CT = 0.0151' (RSE 42.2%; bootstrap median 0.0151, 5-95% CI 0.0151-0.140). Applied as coefficient x allele count = 0.0151 x 1
+    e_snp_abcb1_rs1045642_tt_vc <- 0.335;  label("Per-allele log-scale effect of ABCB1 3435C>T on V/F in TT homozygotes (unitless)")     # Liang 2024 Table 4 'ABCBA 3435 C > T = TT = 0.335' (RSE 63.9%; bootstrap median 0.350, 5-95% CI 0.0151-1.50). Applied as coefficient x allele count = 0.335 x 2 = 0.670, which is what reproduces the paper's published TT V/F values (98.96 L fasted, 172.9 L fed)
+    e_fed_vc                    <- 0.558;  label("Log-scale effect of postprandial dosing on V/F (unitless)")                            # Liang 2024 Table 4 'theta CHFY = 0.558' (RSE 24.4%; bootstrap median 0.569, 5-95% CI -0.980-1.18); exp(0.558) = 1.75, i.e. V/F is 75% higher when lenalidomide is taken within 1 h after a meal
 
     # Between-subject variability. Liang 2024 Methods specify the exponential
     # form theta_i = theta_pop * Exp(eta_i) with eta ~ N(0, omega^2), and

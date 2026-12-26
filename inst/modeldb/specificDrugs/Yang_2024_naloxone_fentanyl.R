@@ -173,7 +173,7 @@ Yang_2024_naloxone_fentanyl <- function() {
     lec50 <- fixed(log(1.140))
     label("Fentanyl half-maximal effect-site concentration (ng/mL)")     # (C) THETA 13 = 1.140; Table S7
     lalpha <- fixed(log(0.91))
-    label("Fentanyl intrinsic activity (unitless 0-1)")                 # (C) THETA 14 = 0.91; Table S7
+    label("Fentanyl intrinsic activity; 0-1 (unitless)")                 # (C) THETA 14 = 0.91; Table S7
     lhill <- fixed(log(2.68))
     label("Fentanyl sigmoidicity slope parameter (unitless)")               # (C) THETA 15 = 2.68; Table S7
     lec50_naloxone <- fixed(log(0.6021768))
@@ -262,8 +262,12 @@ Yang_2024_naloxone_fentanyl <- function() {
     # Naloxone shifts the fentanyl EC50 to the right without changing
     # the attainable maximum, the signature of competitive antagonism.
     naleff <- 1 + effect_naloxone / ec50_naloxone
-    VE <- e0 * (1 - alpha * effect^hill /
-      (effect^hill + (ec50 * naleff)^hill))
+    # max(effect, 0): past washout, integration noise can take the fentanyl
+    # effect-site concentration slightly negative, where the non-integer
+    # Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    VE <- e0 * (1 - alpha * effect_pos^hill /
+      (effect_pos^hill + (ec50 * naleff)^hill))
     ERATIO <- VE / e0
 
     Cc ~ prop(propSd)

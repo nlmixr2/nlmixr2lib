@@ -106,8 +106,8 @@ Ahmed_2020_cyclophosphamide <- function() {
     # Ahmed 2020 Results: a combined proportional and additive error model was
     # selected for ANC, but neither magnitude is reported, so both are held
     # at zero.
-    propSd_ANC <- fixed(0); label("Proportional residual error on ANC (fraction); magnitude not reported") # Ahmed 2020 Results 'Pharmacodynamic Modeling' (combined error selected, values not reported)
-    addSd_ANC <- fixed(0); label("Additive residual error on ANC (cells/mm^3); magnitude not reported") # Ahmed 2020 Results 'Pharmacodynamic Modeling' (combined error selected, values not reported)
+    propSd_ANC <- fixed(0); label("Proportional residual error on ANC; magnitude not reported (fraction)") # Ahmed 2020 Results 'Pharmacodynamic Modeling' (combined error selected, values not reported)
+    addSd_ANC <- fixed(0); label("Additive residual error on ANC; magnitude not reported (cells/mm^3)") # Ahmed 2020 Results 'Pharmacodynamic Modeling' (combined error selected, values not reported)
   })
 
   model({

@@ -208,7 +208,7 @@ DeCarlo_2026_carboplatin <- function() {
     # 'individual PK parameters were fixed to the population values found in
     # the original work and adjusted by patient covariates'). No PK IIV. ----
     lcl_nonren <- fixed(log(115.5)); label("Creatinine-independent carboplatin clearance intercept (mL/min)") # De Carlo 2026 Eq. S1.1 '115.5'; Ekhart 2006 Results equation 'Cl_carbo (mL/min) = 115.5 + ...' (Table 3 model 4)
-    cl_renal_fraction <- fixed(0.212); label("Coefficient of (140 - AGE) * WT / CREAT in carboplatin clearance (mL/min per year.kg/(umol/L))") # De Carlo 2026 Eq. S1.1 '0.212'; Ekhart 2006 Results equation
+    cl_renal_fraction <- fixed(0.212); label("Coefficient of (140 - AGE) * WT / CREAT in carboplatin clearance (mL/min/(year*kg/(umol/L)))") # De Carlo 2026 Eq. S1.1 '0.212'; Ekhart 2006 Results equation
     e_sexf_cl_renal <- fixed(0.736); label("Multiplicative factor on the creatinine-dependent clearance arm for women (unitless)") # De Carlo 2026 Eq. S1.1 '0.736^Gender'; Ekhart 2006 Results equation
     lvc <- fixed(log(16.3)); label("Central volume of distribution V (L)") # Ekhart 2006 Table 2 'Volume of distribution (L)' = 16.3
     lk12 <- fixed(log(0.104)); label("Distribution rate constant k12, central to peripheral (1/h)") # Ekhart 2006 Table 2 'Distribution microconstant k12' = 0.104 1/h

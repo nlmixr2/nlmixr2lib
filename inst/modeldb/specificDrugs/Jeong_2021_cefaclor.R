@@ -26,7 +26,7 @@ Jeong_2021_cefaclor <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance estimated by the Cockcroft-Gault equation",
-      units = "mL/min (raw Cockcroft-Gault, NOT BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -35,7 +35,8 @@ Jeong_2021_cefaclor <- function() {
         "(CRCL / 110.92)^e_crcl_cl (Section 3.4 final-model equation). 110.92 mL/min",
         "is the cohort MEDIAN CrCl from Table 1 (range 67.50-170.42 mL/min). Values are",
         "raw mL/min and are NOT normalized to 1.73 m^2. The cohort is healthy young men,",
-        "so the model is not informed below ~67 mL/min."
+        "so the model is not informed below ~67 mL/min.",
+        "Units: raw Cockcroft-Gault, NOT BSA-normalized."
       ),
       source_name = "CrCl"
     )

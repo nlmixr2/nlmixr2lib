@@ -134,7 +134,7 @@ obs_rows <- tidyr::expand_grid(
   time = obs_times
 ) |>
   dplyr::mutate(
-    amt = NA_real_, evid = 0L, cmt = "Cc",
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L,
     BSA = cohort$BSA[match(id, cohort$id)]
   )
 
@@ -273,7 +273,7 @@ f4_events <- purrr::map_dfr(seq_along(target_cperi), function(i) {
     tibble::tibble(id = i, time = 0,        amt = amt_i,
                    evid = 1L, cmt = "depot"),
     tibble::tibble(id = i, time = obs_grid, amt = NA_real_,
-                   evid = 0L, cmt = "Cc")
+                   evid = 0L, cmt = "central", dvid = 1L)
   ) |>
     dplyr::mutate(Cperi_init = c0)
 })

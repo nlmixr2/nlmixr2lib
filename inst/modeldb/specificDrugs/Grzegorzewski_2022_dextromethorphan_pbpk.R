@@ -274,7 +274,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     ),
     CYP2D6 = list(
       description = "CYP2D6 activity score (AS), sum of the two allele activity values",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -388,8 +388,8 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # header reads 1/hr while a 0.0217/hr dissolution gives a >24 h Tmax that
     # contradicts the 1-2 h Tmax of every oral panel in Figures 3-4. Treating
     # the rate as 0.0217/min reproduces those figures. See the vignette Errata.
-    ka_dis_dxm <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/hr)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
-    ka_abs_dxm <- fixed(3.42854395495006); label("Intestinal absorption rate, dextromethorphan (1/hr)")  # Table 2 GU__Ka_abs_dxm (fitted)
+    ka_dis_dxm <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/h)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
+    ka_abs_dxm <- fixed(3.42854395495006); label("Intestinal absorption rate, dextromethorphan (1/h)")  # Table 2 GU__Ka_abs_dxm (fitted)
     f_dxm_abs <- fixed(0.55); label("Fraction of dissolved dextromethorphan absorbed (unitless)")  # Table 2 GU__F_dxm = 0.55 (Schadel 1995)
 
     # ============ Intestinal first-pass CYP3A4 (Table 2) ============
@@ -400,11 +400,11 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # The CYP2D6 and CYP3A4 Km and Vmax are log-scale typical values (fixed to
     # the Table 2 point estimates) carrying between-subject variability; see
     # the variability block below.
-    lvmax2d6 <- fixed(log(0.003)); label("Vmax, hepatic CYP2D6 O-demethylation of dextromethorphan (log mmol/min/L)")  # Table 2 LI__DXMCYP2D6_Vmax (fitted)
-    lkm2d6 <- fixed(log(0.0079)); label("Km, hepatic CYP2D6 O-demethylation of dextromethorphan (log mmol/L)")  # Table 2 LI__DXMCYP2D6_Km (Storelli 2019a; Yang 2012)
+    lvmax2d6 <- fixed(log(0.003)); label("Vmax, hepatic CYP2D6 O-demethylation of dextromethorphan (mmol/min/L)")  # Table 2 LI__DXMCYP2D6_Vmax (fitted)
+    lkm2d6 <- fixed(log(0.0079)); label("Km, hepatic CYP2D6 O-demethylation of dextromethorphan (mmol/L)")  # Table 2 LI__DXMCYP2D6_Km (Storelli 2019a; Yang 2012)
     cyp2d6_lambda1 <- fixed(-0.4); label("Activity-score scaling exponent for CYP2D6 Km (unitless)")  # Table 2 LI__lambda_1 (fitted)
-    lvmax3a4 <- fixed(log(0.0004)); label("Vmax, hepatic CYP3A4 O-demethylation of dextromethorphan (log mmol/min/L)")  # Table 2 LI__DXMCYP3A4_Vmax (fitted)
-    lkm3a4 <- fixed(log(0.157)); label("Km, hepatic CYP3A4 O-demethylation of dextromethorphan (log mmol/L)")  # Table 2 LI__DXMCYP3A4_Km (Yu 2001)
+    lvmax3a4 <- fixed(log(0.0004)); label("Vmax, hepatic CYP3A4 O-demethylation of dextromethorphan (mmol/min/L)")  # Table 2 LI__DXMCYP3A4_Vmax (fitted)
+    lkm3a4 <- fixed(log(0.157)); label("Km, hepatic CYP3A4 O-demethylation of dextromethorphan (mmol/L)")  # Table 2 LI__DXMCYP3A4_Km (Yu 2001)
     li_ugt_vmax <- fixed(0.895285026249854); label("Vmax, hepatic UGT glucuronidation of dextrorphan (mmol/min/L)")  # Table 2 LI__DXOUGT_Vmax (fitted)
     li_ugt_km <- fixed(0.69); label("Km, hepatic UGT glucuronidation of dextrorphan (mmol/L)")  # Table 2 LI__DXOUGT_Km (Lutz 2012)
 
@@ -433,7 +433,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     )
 
     # ============ Residual error ============
-    propSd <- fixed(0); label("Proportional residual error on dextromethorphan (fraction; ZERO - not reported by the paper)")  # Section 2.3: variability is modelled through the enzyme Km/Vmax distributions, not a residual-error term
+    propSd <- fixed(0); label("Proportional residual error on dextromethorphan; ZERO - not reported by the paper (fraction)")  # Section 2.3: variability is modelled through the enzyme Km/Vmax distributions, not a residual-error term
   })
 
   model({

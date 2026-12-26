@@ -193,9 +193,9 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     # parameters for BIS were fixed to 100' (Discussion).
     # -----------------------------------------------------------------
     le0 <- fixed(log(100))
-    label("Baseline (drug-free) BIS, E0 (BIS units)") # Table 3: E0 = 100 Fixed
+    label("Baseline (drug-free) BIS, E0; BIS units (unitless)") # Table 3: E0 = 100 Fixed
     limax <- fixed(log(100))
-    label("Maximum reduction in BIS attributable to propofol, Emax (BIS units)") # Table 3: Emax (value) = 100 Fixed
+    label("Maximum reduction in BIS attributable to propofol, Emax; BIS units (unitless)") # Table 3: Emax (value) = 100 Fixed
     lec50 <- log(3.51)
     label("Biophase propofol concentration at half the maximum BIS effect, EC50 (mg/L)") # Table 3: EC50 = 3.51 mg/L (CV 6.61%)
     lhill <- log(1.43)
@@ -234,7 +234,7 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     propSd <- 0.19
     label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_BIS <- 7.713624
-    label("Additive residual error on BIS (BIS units)") # Table 3: sigma^2 BIS = 59.5 (CV 11.1%); SD = sqrt(59.5)
+    label("Additive residual error on BIS; BIS units (unitless)") # Table 3: sigma^2 BIS = 59.5 (CV 11.1%); SD = sqrt(59.5)
   })
 
   model({
@@ -285,7 +285,10 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
 
     # 6. Inhibitory sigmoid Emax model on BIS, Eq. 4, driven by the
     #    concentration in the CENTRAL effect-site compartment.
-    BIS <- e0 - imax * effect1^hill / (ec50^hill + effect1^hill)
+    # max(effect1, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect1_pos <- max(effect1, 0)
+    BIS <- e0 - imax * effect1_pos^hill / (ec50^hill + effect1_pos^hill)
 
     Cc ~ prop(propSd)
     BIS ~ add(addSd_BIS)

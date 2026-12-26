@@ -72,9 +72,9 @@ Kim_2015_paroxetine <- function() {
     # Covariate effects on CL/F (power form, centred at median values).
     # CL/F = exp(lcl + etalcl) * (DOSE/25)^e_dose_cl * (AGE/71)^e_age_cl
     e_dose_cl <- -0.363
-    label("Power exponent of daily dose on CL/F (unitless, reference 25 mg/day)")  # Kim 2015 Table 2, RSE 34.4% (negative -> saturable elimination)
+    label("Power exponent of daily dose on CL/F; reference 25 mg/day (unitless)")  # Kim 2015 Table 2, RSE 34.4% (negative -> saturable elimination)
     e_age_cl  <- -0.702
-    label("Power exponent of age on CL/F (unitless, reference 71 years)")          # Kim 2015 Table 2, RSE 30.1% (negative -> lower CL in elderly)
+    label("Power exponent of age on CL/F; reference 71 years (unitless)")          # Kim 2015 Table 2, RSE 30.1% (negative -> lower CL in elderly)
 
     # IIV on CL/F only. Kim 2015 Table 2 footnote b: "expressed as coefficient
     # of variation approximated by the square root of the variance estimate

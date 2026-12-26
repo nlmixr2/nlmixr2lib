@@ -38,10 +38,10 @@ Ojara_2023_paclitaxel_os <- function() {
     ),
     RCFB8_SLD = list(
       description = "Tumor size (RECIST 1.1 sum of target-lesion diameters) at week 8 relative to baseline, expressed as the fractional change from baseline (TS(week 8) - TS(0)) / TS(0). The paper's RS8 is the same quantity as a percent of baseline: RS8 = 100 * (1 + RCFB8_SLD).",
-      units = "unitless (fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, time-fixed. Model-derived in the paper: the individual week-8 tumor size from the paclitaxel AUCcycle-driven TGI model (Ojara_2023_paclitaxel_tgi), also for patients who died before week 8. Median RS8 80.0% (RCFB8_SLD = -0.200), the centering value of the hazard term; 5th/95th percentiles 42.4% / 91.4% (Table S5).",
+      notes = "Per-subject, time-fixed. Model-derived in the paper: the individual week-8 tumor size from the paclitaxel AUCcycle-driven TGI model (Ojara_2023_paclitaxel_tgi), also for patients who died before week 8. Median RS8 80.0% (RCFB8_SLD = -0.200), the centering value of the hazard term; 5th/95th percentiles 42.4% / 91.4% (Table S5). Units: fraction of baseline.",
       source_name = "RS8"
     )
   )
@@ -129,8 +129,8 @@ Ojara_2023_paclitaxel_os <- function() {
   ini({
     llam_haz <- log(0.00010); label("Weibull hazard scale factor lambda_OS (1/h)") # Table 2, Weibull covariate model: lambda_OS = 0.00010 1/h (RSE 7.30%)
     lalfa_haz <- log(1.29); label("Weibull hazard shape factor alpha (unitless)") # Table 2, Weibull covariate model: alpha = 1.29 (RSE 6.90%)
-    e_crp_haz <- 0.00744; label("Effect of baseline CRP on the log hazard (per mg/L, centered at 23.5 mg/L)") # Table 2, Weibull covariate model: CRP on lambda = 0.00744 (RSE 16.9%)
-    e_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard (per percent of baseline, centered at 80.0%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
+    e_crp_haz <- 0.00744; label("Effect of baseline CRP on the log hazard; centered at 23.5 mg/L (1/(mg/L))") # Table 2, Weibull covariate model: CRP on lambda = 0.00744 (RSE 16.9%)
+    e_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard; per percent of baseline, centered at 80.0% (1/%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
   })
 
   model({

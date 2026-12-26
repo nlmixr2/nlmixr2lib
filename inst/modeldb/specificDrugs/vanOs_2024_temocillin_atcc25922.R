@@ -112,37 +112,37 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     lvc <- fixed(log(14.0)); label("Central volume of distribution (L)")    # Table 2: Vc 14.0 L
     lq  <- fixed(log(8.45)); label("Intercompartmental clearance (L/h)")    # Table 2: Q 8.45 L/h
     lvp <- fixed(log(21.7)); label("Peripheral volume of distribution (L)") # Table 2: Vp 21.7 L
-    fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
+    fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma (fraction)") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
 
     # ---- Bacterial growth ---------------------------------------------------
     kg_s   <- 1.29; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ATCC 25922): k_g,S 1.29, %RSE 5.5
     kg_ls  <- 0.797; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ATCC 25922): k_g,LS 0.797, %RSE 7.5
     kg_res <- 0.583; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ATCC 25922): k_g,RES 0.583, %RSE 3.8
 
-    log10bmax <- 10.0; label("Maximum bacterial density (log10 cfu/mL)") # Table 3 (ATCC 25922): Bmax,HFIM 10.0, %RSE 0.7; the static time-kill value Bmax,STK was 8.89 (%RSE 0.9)
+    log10bmax <- 10.0; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ATCC 25922): Bmax,HFIM 10.0, %RSE 0.7; the static time-kill value Bmax,STK was 8.89 (%RSE 0.9)
 
     # ---- Drug effect --------------------------------------------------------
     # Sigmoidal Emax on the susceptible and less susceptible subpopulations
     # (Equations 1-2); linear on the resistant subpopulation (Equation 3).
     emax_s  <- 2.06; label("Maximum drug effect rate constant, susceptible subpopulation (1/h)")             # Table 3 (ATCC 25922): Emax,S 2.06, %RSE 3.3
     ec50_s  <- 3.56; label("Unbound concentration at half-maximal effect, susceptible subpopulation (mg/L)") # Table 3 (ATCC 25922): EC50,S 3.56, %RSE 1.9
-    hill_s  <- fixed(10); label("Hill coefficient, susceptible subpopulation")                                 # Table 3 (ATCC 25922): H,S 10, FIX
+    hill_s  <- fixed(10); label("Hill coefficient, susceptible subpopulation (unitless)")                                 # Table 3 (ATCC 25922): H,S 10, FIX
 
     emax_ls <- 0.777; label("Maximum drug effect rate constant, less susceptible subpopulation (1/h)")             # Table 3 (ATCC 25922): Emax,LS 0.777, %RSE 9.2
     ec50_ls <- 17.1; label("Unbound concentration at half-maximal effect, less susceptible subpopulation (mg/L)") # Table 3 (ATCC 25922): EC50,LS 17.1, %RSE 9.1
-    hill_ls <- 1.68; label("Hill coefficient, less susceptible subpopulation")                                 # Table 3 (ATCC 25922): H,LS 1.68, %RSE 12.1
+    hill_ls <- 1.68; label("Hill coefficient, less susceptible subpopulation (unitless)")                                 # Table 3 (ATCC 25922): H,LS 1.68, %RSE 12.1
 
     klin_res <- 0.00867; label("Linear drug effect rate constant, resistant subpopulation (L/(mg*h))") # Table 3 (ATCC 25922): k_lin,RES 0.00867, %RSE 9.8
 
     # ---- Initial bacterial population sizes ---------------------------------
-    log10cfu0_s   <- 5.75; label("Fitted initial size of the susceptible subpopulation (log10 cfu/mL)")      # Table 3 (ATCC 25922): cfu_t0,S 5.75, %RSE 1.1
-    log10cfu0_ls  <- 1.30; label("Fitted initial size of the less susceptible subpopulation (log10 cfu/mL)") # Table 3 (ATCC 25922): cfu_t0,LS 1.30, %RSE 12.1
-    log10cfu0_res <- 0.237; label("Fitted initial size of the resistant subpopulation (log10 cfu/mL)")       # Table 3 (ATCC 25922): cfu_t0,RES 0.237, %RSE 46.4
+    log10cfu0_s   <- 5.75; label("Fitted initial size of the susceptible subpopulation (log10 CFU/mL)")      # Table 3 (ATCC 25922): cfu_t0,S 5.75, %RSE 1.1
+    log10cfu0_ls  <- 1.30; label("Fitted initial size of the less susceptible subpopulation (log10 CFU/mL)") # Table 3 (ATCC 25922): cfu_t0,LS 1.30, %RSE 12.1
+    log10cfu0_res <- 0.237; label("Fitted initial size of the resistant subpopulation (log10 CFU/mL)")       # Table 3 (ATCC 25922): cfu_t0,RES 0.237, %RSE 46.4
 
     # Methods, PK/PD simulations: "The initial size of the total bacterial
     # population was set to 10^6 cfu/mL. The initial size of each subpopulation
     # was scaled accordingly, based on the PK/PD model estimates."
-    log10cfu0_total <- fixed(6); label("Total bacterial population at time zero (log10 cfu/mL)") # Methods, PK/PD simulations; NONMEM_code.txt THETA(1)
+    log10cfu0_total <- fixed(6); label("Total bacterial population at time zero (log10 CFU/mL)") # Methods, PK/PD simulations; NONMEM_code.txt THETA(1)
 
     # ---- Pharmacokinetic inter-individual variability -----------------------
     # Table 2 footnote a: %CV = sqrt(exp(omega^2) - 1) x 100, i.e.
@@ -155,8 +155,8 @@ vanOs_2024_temocillin_atcc25922 <- function() {
     # ---- Residual unexplained variability -----------------------------------
     # Methods, PK/PD model: "RUV was described with an additive error model on
     # the log10 scale."
-    addSd_CFUtotal <- 0.403; label("Additive residual SD on the log10 total bacterial count (log10 cfu/mL)")     # Table 3 (ATCC 25922): RUV total 0.403, %RSE 4.6
-    addSd_CFUres   <- 0.614; label("Additive residual SD on the log10 resistant bacterial count (log10 cfu/mL)") # Table 3 (ATCC 25922): RUV RES 0.614, %RSE 7.0
+    addSd_CFUtotal <- 0.403; label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL)")     # Table 3 (ATCC 25922): RUV total 0.403, %RSE 4.6
+    addSd_CFUres   <- 0.614; label("Additive residual SD on the log10 resistant bacterial count (log10 CFU/mL)") # Table 3 (ATCC 25922): RUV RES 0.614, %RSE 7.0
   })
 
   model({

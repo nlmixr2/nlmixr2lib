@@ -81,8 +81,8 @@ article; "Eq. N" refers to the numbered equations of the Supplementary Material.
 | `etalcl` | 0.17038 | Table 2 IIV CL/F = 43.1 %CV; omega^2 = log(1 + 0.431^2) |
 | `etalvc` | 0.69315 | Table 2 IIV Vc/F = 100 %CV; omega^2 = log(1 + 1.000^2) |
 | `etalka` | 0.14362 | Table 2 IIV Ka = 39.3 %CV; omega^2 = log(1 + 0.393^2) |
-| `propSd_hv` | 0.266 | Table 2 Residual variability, "Healthy subjects" 26.6% |
-| `propSd_pt` | 0.363 | Table 2 Residual variability, "Patients" 36.3% (footnote a: pooled cancer types) |
+| `propSd_Cc_hv` | 0.266 | Table 2 Residual variability, "Healthy subjects" 26.6% |
+| `propSd_Cc_patient` | 0.363 | Table 2 Residual variability, "Patients" 36.3% (footnote a: pooled cancer types) |
 | CL/F covariate equation | n/a | Eq. 5: `CL/F = theta_CL * (WT/70)^theta_WT,CL * (1 + SEX * theta_SEX)` |
 | Vc/F covariate equation | n/a | Eq. 6: `Vc/F = theta_Vc * (WT/70)^theta_WT,Vc` |
 | Dual parallel absorption | n/a | Results 3.1.1 and Discussion; Eq. 4 |

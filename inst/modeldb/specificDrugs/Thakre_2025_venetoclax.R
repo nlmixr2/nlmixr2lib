@@ -478,9 +478,9 @@ Thakre_2025_venetoclax <- function() {
     # are additive on the logit scale; the three counts are additive on the
     # log10 scale, converted to the natural-log SD of lnorm() by x log(10).
     addSd_bmblast <- sqrt(0.859); label("Additive residual SD of bone-marrow blasts on the logit scale (unitless)") # Table 2 'RUV BM blasts' = 0.859 (variance)
-    expSd_ANC <- sqrt(0.0914) * log(10); label("Log-scale residual SD of the neutrophil count (natural-log units)") # Table 2 'RUV neutrophils' = 0.0914 (variance, log10 scale)
-    expSd_PLT <- sqrt(0.0424) * log(10); label("Log-scale residual SD of the platelet count (natural-log units)") # Table 2 'RUV platelets' = 0.0424 (variance, log10 scale)
-    expSd_RBC <- sqrt(0.00202) * log(10); label("Log-scale residual SD of the red blood cell count (natural-log units)") # Table 2 'RUV RBCs' = 0.00202 (variance, log10 scale)
+    expSd_ANC <- sqrt(0.0914) * log(10); label("Log-scale residual SD of the neutrophil count; natural-log units (unitless)") # Table 2 'RUV neutrophils' = 0.0914 (variance, log10 scale)
+    expSd_PLT <- sqrt(0.0424) * log(10); label("Log-scale residual SD of the platelet count; natural-log units (unitless)") # Table 2 'RUV platelets' = 0.0424 (variance, log10 scale)
+    expSd_RBC <- sqrt(0.00202) * log(10); label("Log-scale residual SD of the red blood cell count; natural-log units (unitless)") # Table 2 'RUV RBCs' = 0.00202 (variance, log10 scale)
   })
 
   model({

@@ -151,54 +151,54 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
   ini({
     # Structural parameters: Table 3, 'stage 2 final ad hoc model' column.
     lka <- log(0.471)
-    label("Absorption rate constant (ka, 1/h)")
+    label("Absorption rate constant; ka (1/h)")
     lcl_renal <- log(1.60)
-    label("Apparent renal clearance at the reference cCrCL of 80 mL/min (CLR/F, L/h)")
+    label("Apparent renal clearance at the reference cCrCL of 80 mL/min; CLR/F (L/h)")
     lcl_nonren <- log(2.02)
-    label("Apparent nonrenal clearance for the reference 65-year-old male (CLNR/F, L/h)")
+    label("Apparent nonrenal clearance for the reference 65-year-old male; CLNR/F (L/h)")
     lvc <- log(30.0)
-    label("Apparent central volume of distribution for the reference 70-kg healthy subject (Vc/F, L)")
+    label("Apparent central volume of distribution for the reference 70-kg healthy subject; Vc/F (L)")
     lq <- log(1.92)
-    label("Apparent intercompartmental clearance (Q/F, L/h)")
+    label("Apparent intercompartmental clearance; Q/F (L/h)")
     lvp <- log(27.3)
-    label("Apparent peripheral volume of distribution (Vp/F, L)")
+    label("Apparent peripheral volume of distribution; Vp/F (L)")
 
     # Covariate effects: Table 3, 'stage 2 final ad hoc model' column;
     # functional forms from Table S2 Eqs. [1a]-[1e], which are written for
     # exactly this ad hoc parameterisation, and Supplemental File S2.
     e_dosetime_evening_ka <- -0.436
-    label("Fractional change in ka for an evening dose vs a morning or afternoon dose (theta10, unitless)")
+    label("Fractional change in ka for an evening dose vs a morning or afternoon dose; theta10 (unitless)")
     e_crcl_cl_renal <- fixed(1)
-    label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F (theta7, unitless)")
+    label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F; theta7 (unitless)")
     e_age_cl_nonren <- -0.414
-    label("Power exponent on (AGE / 65) for CLNR/F (theta14, unitless)")
+    label("Power exponent on (AGE / 65) for CLNR/F; theta14 (unitless)")
     e_sexf_cl_nonren <- -0.227
-    label("Fractional change in CLNR/F for female vs male (theta15, unitless)")
+    label("Fractional change in CLNR/F for female vs male; theta15 (unitless)")
     e_race_japanese_cl <- -0.151
-    label("Fractional change in total CL/F for Japanese vs non-Asian (theta24, unitless)")
+    label("Fractional change in total CL/F for Japanese vs non-Asian; theta24 (unitless)")
     e_race_korean_cl <- 0.0325
-    label("Fractional change in total CL/F for Korean vs non-Asian (theta25, unitless)")
+    label("Fractional change in total CL/F for Korean vs non-Asian; theta25 (unitless)")
     e_race_asian_oth_cl <- -0.0427
-    label("Fractional change in total CL/F for other Asian vs non-Asian (theta16, unitless)")
+    label("Fractional change in total CL/F for other Asian vs non-Asian; theta16 (unitless)")
     e_dis_nvaf_cl <- -0.145
-    label("Fractional change in total CL/F for NVAF subjects vs healthy subjects (theta17, unitless)")
+    label("Fractional change in total CL/F for NVAF subjects vs healthy subjects; theta17 (unitless)")
     e_dis_acs_cl <- -0.212
-    label("Fractional change in total CL/F for ACS subjects vs healthy subjects (theta18, unitless)")
+    label("Fractional change in total CL/F for ACS subjects vs healthy subjects; theta18 (unitless)")
     e_conmed_cyp3a4_pgp_inh_cl <- -0.140
-    label("Fractional change in total CL/F with a concomitant strong or moderate CYP3A4/P-gp inhibitor (theta19, unitless)")
+    label("Fractional change in total CL/F with a concomitant strong or moderate CYP3A4/P-gp inhibitor; theta19 (unitless)")
     e_wt_vc <- 0.792
-    label("Power exponent on (WT / 70) for Vc/F (theta11, unitless)")
+    label("Power exponent on (WT / 70) for Vc/F; theta11 (unitless)")
     e_dis_nvaf_vc <- -0.0530
-    label("Fractional change in Vc/F for NVAF subjects vs healthy subjects (theta12, unitless)")
+    label("Fractional change in Vc/F for NVAF subjects vs healthy subjects; theta12 (unitless)")
     e_dis_acs_vc <- -0.184
-    label("Fractional change in Vc/F for ACS subjects vs healthy subjects (theta13, unitless)")
+    label("Fractional change in Vc/F for ACS subjects vs healthy subjects; theta13 (unitless)")
 
     # Dose-dependent relative bioavailability: Eq. 4 and Table S2 Eqs.
     # [1l]-[1n].
     lgamma <- log(0.875)
-    label("Shape parameter of the dose-relative-bioavailability relationship (gamma, theta8, unitless)")
+    label("Shape parameter of the dose-relative-bioavailability relationship; gamma, theta8 (unitless)")
     logitifdepot50 <- -0.327
-    label("Logit of the fractional reduction in relative bioavailability at a 50-mg dose (I50, theta9, unitless)")
+    label("Logit of the fractional reduction in relative bioavailability at a 50-mg dose; I50, theta9 (unitless)")
 
     # IIV: Table 3, 'stage 2 final ad hoc model' column. Exponential on the
     # microconstants of the ADVAN4/TRANS1 parameterisation, diagonal OMEGA
@@ -213,11 +213,11 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     # source fits log-transformed observations with an additive error on the
     # log scale and SIGMA fixed to 1, so these thetas ARE the log-scale SDs.
     expSdHvJapan <- 0.31
-    label("Log-scale residual SD for phase I healthy volunteers and the Japan NVAF / Japan ACS phase II studies (theta21)")
+    label("Log-scale residual SD for phase I healthy volunteers and the Japan NVAF / Japan ACS phase II studies; theta21 (unitless)")
     expSdAppraise1 <- 0.667
-    label("Log-scale residual SD for the APPRAISE-1 phase II study (theta22)")
+    label("Log-scale residual SD for the APPRAISE-1 phase II study; theta22 (unitless)")
     expSdAristotle <- 0.457
-    label("Log-scale residual SD for the ARISTOTLE phase III study (theta23)")
+    label("Log-scale residual SD for the ARISTOTLE phase III study; theta23 (unitless)")
   })
   model({
     # Absorption rate, Table S2 Eq. [1a]: only the evening window shifts ka;

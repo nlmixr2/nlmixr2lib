@@ -79,7 +79,7 @@ Langenhorst_2019_fludarabine <- function() {
     # converted from CRCL (mL/min/1.73 m^2) to L/h inside model() by
     # * 60/1000 before multiplication so the coefficient stays as
     # reported.
-    e_crcl_cl <- 0.78 ; label("CRCL slope on CL (unitless; multiplied by CRCL converted to L/h)") # Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%; bootstrap median 0.79)
+    e_crcl_cl <- 0.78 ; label("CRCL slope on CL; multiplied by CRCL converted to L/h (unitless)") # Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%; bootstrap median 0.79)
 
     # Inter-individual variability. Langenhorst 2019 Section 3.2:
     # "the random effects on volume (V1, V2, V3) and clearances (CL,

@@ -61,10 +61,10 @@ Morales_2023_type1Diabetes <- function() {
     ),
     HBA1C = list(
       description = "Glycated hemoglobin at the derived baseline",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the derived baseline. Power effect on DPmax centred on the weighted mean 5.10576% printed in the Supplementary Material S2 [COVARIATE] block (logtBSCORE_HbA1c = log(BSCORE_HbA1c / 5.10576)). Cohort mean (SD) 5.1 (0.3)% (Table 1); subjects with HbA1c >= 6.5% at the derived baseline were excluded.",
+      notes = "Time-fixed at the derived baseline. Power effect on DPmax centred on the weighted mean 5.10576% printed in the Supplementary Material S2 [COVARIATE] block (logtBSCORE_HbA1c = log(BSCORE_HbA1c / 5.10576)). Cohort mean (SD) 5.1 (0.3)% (Table 1); subjects with HbA1c >= 6.5% at the derived baseline were excluded. Units: NGSP.",
       source_name = "BSCORE_HbA1c"
     ),
     FPG = list(

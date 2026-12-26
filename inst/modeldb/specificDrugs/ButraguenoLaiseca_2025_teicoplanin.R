@@ -324,8 +324,8 @@ ButraguenoLaiseca_2025_teicoplanin <- function() {
     # same power-encoding precedent used by Goti 2018 vancomycin and by
     # Patel 2011 fluconazole for binary multiplicative covariate factors.
     # -----------------------------------------------------------------------
-    e_filt_sa_med_cl_hemodialysis   <- 3.58; label("Multiplicative factor on CLKRT for a medium 0.6 m2 filter (vs small)")  # Table 2: theta_FILT Med = 3.58
-    e_filt_sa_large_cl_hemodialysis <- 5.04; label("Multiplicative factor on CLKRT for a large 1.2 m2 filter (vs small)")   # Table 2: theta_FILT Large = 5.04
+    e_filt_sa_med_cl_hemodialysis   <- 3.58; label("Multiplicative factor on CLKRT for a medium 0.6 m2 filter; vs small (unitless)")  # Table 2: theta_FILT Med = 3.58
+    e_filt_sa_large_cl_hemodialysis <- 5.04; label("Multiplicative factor on CLKRT for a large 1.2 m2 filter; vs small (unitless)")   # Table 2: theta_FILT Large = 5.04
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Table 2, "IIV (%) (RSE, %)" column.

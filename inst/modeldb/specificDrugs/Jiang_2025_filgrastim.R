@@ -270,8 +270,8 @@ Jiang_2025_filgrastim <- function() {
     # 3.3, Formula 3). PD: proportional (Results 3.3, Formula 2).
     # -----------------------------------------------------------------
     addSd        <- 0.4                   ; label("Additive residual SD on plasma G-CSF concentration Cc (ng/mL)")                              # Jiang 2025 Table 2 (magnitude of additive error for G-CSF = 0.4, RSE 4.27%)
-    propSd       <- 0.32                  ; label("Proportional residual SD on plasma G-CSF concentration Cc")                                  # Jiang 2025 Table 2 (magnitude of proportional error for G-CSF = 0.32, RSE 2.87%)
-    propSd_CD34  <- 0.35                  ; label("Proportional residual SD on the circulating CD34+ cell count")                                # Jiang 2025 Table 2 (magnitude of proportional error for CD34+ = 0.35, RSE 2.79%)
+    propSd       <- 0.32                  ; label("Proportional residual SD on plasma G-CSF concentration Cc (fraction)")                                  # Jiang 2025 Table 2 (magnitude of proportional error for G-CSF = 0.32, RSE 2.87%)
+    propSd_CD34  <- 0.35                  ; label("Proportional residual SD on the circulating CD34+ cell count (fraction)")                                # Jiang 2025 Table 2 (magnitude of proportional error for CD34+ = 0.35, RSE 2.79%)
   })
 
   model({

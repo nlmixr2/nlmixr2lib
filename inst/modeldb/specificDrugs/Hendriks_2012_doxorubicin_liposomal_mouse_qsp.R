@@ -308,7 +308,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     l_tumor <- fixed(0)
     label("Lymph flow out of tumor per kg tumor Ltumor (L/min/kg)") # Table 1 Ltumor = 0 l/min/kg
     mvd_tumor <- fixed(250)
-    label("Microvessel density in tumor MVD_tumor (vessels/mm^2)") # Table 1 MVD_tumor = 250 #/mm2
+    label("Microvessel density in tumor MVD_tumor; vessels (count/mm^2)") # Table 1 MVD_tumor = 250 #/mm2
     capradius3_tumor <- fixed(3e-5)
     label("Tumor capillary radius class 1 (dm)") # Supplementary mouse workbook capillaryradius3_tumor = 3e-5 dm (3 um)
     capradius5_tumor <- fixed(5e-5)
@@ -341,7 +341,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     l_heart <- fixed(7.5e-5)
     label("Lymph flow out of heart per kg heart Lheart (L/min/kg)") # Supplementary mouse workbook Lheart = 7.5e-5 L/min/kg
     mvd_heart <- fixed(1650)
-    label("Microvessel density in heart MVD_heart (vessels/mm^2)") # Supplementary mouse workbook MVD_heart = 1650 #/mm2
+    label("Microvessel density in heart MVD_heart; vessels (count/mm^2)") # Supplementary mouse workbook MVD_heart = 1650 #/mm2
     capradius_heart <- fixed(2.2e-5)
     label("Heart capillary radius (dm)") # Supplementary mouse workbook capillaryradius_heart = 2.2e-5 dm
     cellfrxn_heart <- fixed(0.849)

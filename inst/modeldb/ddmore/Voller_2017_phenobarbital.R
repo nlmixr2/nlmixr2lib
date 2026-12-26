@@ -164,9 +164,9 @@ Voller_2017_phenobarbital <- function() {
     # estimates carry across without rescaling. The model converts the
     # canonical PNA (months) back to days at use site so the 0.0533/day
     # slope and the 4.50-day reference offset apply unchanged.
-    e_pna_cl       <- 0.0533;  label("PNA slope on CL (per day; linear-deviation about 4.50 d)")  # .lst TH 4 = 5.33E-02
-    e_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL (per kg; linear-deviation about 2.59 kg)")  # .lst TH 5 = 3.69E-01
-    e_wt_vc        <- 0.309;   label("WT slope on V (per kg; linear-deviation about 2.70 kg)")  # .lst TH 6 = 3.09E-01
+    e_pna_cl       <- 0.0533;  label("PNA slope on CL; linear-deviation about 4.50 d (1/day)")  # .lst TH 4 = 5.33E-02
+    e_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL; linear-deviation about 2.59 kg (1/kg)")  # .lst TH 5 = 3.69E-01
+    e_wt_vc        <- 0.309;   label("WT slope on V; linear-deviation about 2.70 kg (1/kg)")  # .lst TH 6 = 3.09E-01
 
     # Inter-individual variability. NONMEM $OMEGA is a diagonal matrix in
     # this model (no BLOCK); ETA1 acts on CL, ETA2 acts on V.
@@ -178,7 +178,7 @@ Voller_2017_phenobarbital <- function() {
     # so Y = IPRED * (1 + EPS(1) * sqrt(THETA(3))) is a pure proportional
     # error with proportional SD = sqrt(THETA(3)). nlmixr2 expects the SD
     # directly via `prop(propSd)`.
-    propSd <- sqrt(0.0258); label("Proportional residual error (fraction; SD scale)")  # .lst TH 3 = 2.58E-02 (variance)
+    propSd <- sqrt(0.0258); label("Proportional residual error; SD scale (fraction)")  # .lst TH 3 = 2.58E-02 (variance)
   })
   model({
     # 1. Convert canonical PNA (months) back to source-paper days so that

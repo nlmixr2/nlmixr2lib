@@ -99,7 +99,7 @@ Prohn_2021_letermovir_hsct <- function() {
     ),
     OCC = list(
       description = "Dosing-occasion index for between-occasion variability on bioavailability",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "no reference category; 0 or any value outside 1-8 zeroes every occasion indicator",
       notes = paste(
@@ -117,7 +117,8 @@ Prohn_2021_letermovir_hsct <- function() {
         "omitting per-occasion structure) collapses the model to IIV only,",
         "which is what Prohn's own AUCss simulations did: exposure was",
         "computed 'without interoccasion variability'.",
-        sep = " "
+        sep = " ",
+        "Units: index."
       ),
       source_name = "OCC"
     )

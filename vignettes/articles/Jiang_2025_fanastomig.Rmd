@@ -58,11 +58,11 @@ str(readModelDb("Jiang_2025_fanastomig")()$population)
 | `lvc` (Vc at ALB = 36 g/L) | log(5.20 L) | Table 1 |
 | `lq` (Q) | log(0.0463 L/h) | Table 1 |
 | `lvp` (Vp) | log(3.15 L) | Table 1 |
-| `lcl_time_max` (log abs(Imax)) | log(0.954); Imax = -0.954 | Table 1 |
+| `cl_time_max` (Imax) | -0.954 | Table 1 |
 | `lcl_t50` (T50) | log(180 h) | Table 1 |
-| `lcl_time_hill` (Hill) | log(8.49) | Table 1 |
+| `cl_time_hill` (Hill) | 8.49 | Table 1 |
 | `e_alb_vc` | -0.924 | Table 1 ('Effect of ALB'); applied to the central volume per Data S1 |
-| `etalvc`, `etalcl`, `etalcl_time_max`, `etalcl_t50` | 0.035, 0.068, 0.416, 0.394 | Table 1 (variances); diagonal per Data S1 `ranef(diag(...))` |
+| `etalvc`, `etalcl`, `etacl_time_max`, `etalcl_t50` | 0.035, 0.068, 0.416, 0.394 | Table 1 (variances); diagonal per Data S1 `ranef(diag(...))` |
 | `propSd` | 0.378 | Table 1 (Prop sigma); Data S1 `CEps = 0.378` |
 | `lec50` | log(0.084 mg/L) | Abstract; Results, 'Receptor Occupancy' |
 | `lemax` | log(92.5 %) | Not printed; digitised from the Figure 3 median curve (see Assumptions) |
@@ -82,7 +82,7 @@ mod <- readModelDb("Jiang_2025_fanastomig")
 ui <- rxode2::rxode2(mod)
 th <- ui$theta
 
-imax <- -exp(th[["lcl_time_max"]])
+imax <- th[["cl_time_max"]]
 ec50 <- exp(th[["lec50"]])
 emax <- exp(th[["lemax"]])
 

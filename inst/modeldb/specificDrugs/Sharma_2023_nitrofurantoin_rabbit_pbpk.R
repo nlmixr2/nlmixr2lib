@@ -133,7 +133,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # ------------------------------------------------------------------
     # Hepatic metabolism -- Table S4, Fitted (model V4).
     # ------------------------------------------------------------------
-    VmaxC <- 0.47 ; label("Maximum hepatic metabolism rate coefficient (mg/h/g liver)")                 # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
+    VmaxC <- 0.47 ; label("Maximum hepatic metabolism rate coefficient; per g liver (mg/h/g)")                 # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
     km    <- 5.83 ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                    # Table S4 Km, Fitted, 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ------------------------------------------------------------------

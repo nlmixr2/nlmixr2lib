@@ -73,9 +73,9 @@ stems <- c(
 cov_of <- c(
   hfs_cmaxmic = "CMAX_AMIKACIN", hfs_aucmic = "AUC_AMIKACIN",
   hfs_tmic = "FTMIC_AMIKACIN", hfs_cminmic = "CMIN_AMIKACIN",
-  mtb_ph68 = "CONC_AMK_MGL", mtb_ph58 = "CONC_AMK_MGL",
-  amk_mrsa_ph73 = "CONC_AMK_MGL", amk_mrsa_ph50 = "CONC_AMK_MGL",
-  str_mrsa_ph73 = "CONC_STR_MGL", str_mrsa_ph50 = "CONC_STR_MGL"
+  mtb_ph68 = "CONC_AMIKACIN_MGL", mtb_ph58 = "CONC_AMIKACIN_MGL",
+  amk_mrsa_ph73 = "CONC_AMIKACIN_MGL", amk_mrsa_ph50 = "CONC_AMIKACIN_MGL",
+  str_mrsa_ph73 = "CONC_STREPTOMYCIN_MGL", str_mrsa_ph50 = "CONC_STREPTOMYCIN_MGL"
 )
 mods <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
 stopifnot(

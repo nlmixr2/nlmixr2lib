@@ -95,7 +95,7 @@ Huang_2026_busulfan <- function() {
     e_nfm_vc <- fixed(1); label("Allometric exponent of NFM on V (unitless)") # Supplementary Equation S4 exponent 1
 
     # Sigmoid maturation of CL on postmenstrual age (Results).
-    tm50_mat <- 41.6; label("Postmenstrual age at which CL reaches half the adult value (weeks)") # Table 1 TM50 = 41.6 weeks
+    tm50_mat <- 41.6; label("Postmenstrual age at which CL reaches half the adult value (week)") # Table 1 TM50 = 41.6 weeks
     hill_mat <- 3.42; label("Hill coefficient of the CL maturation function (unitless)") # Table 1 HILL = 3.42
 
     # GSTA1 slow metabolizers (intermediate + poor) vs rapid (Equation S6).

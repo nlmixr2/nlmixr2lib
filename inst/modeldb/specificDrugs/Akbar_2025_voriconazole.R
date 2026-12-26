@@ -96,7 +96,7 @@ Akbar_2025_voriconazole <- function() {
 
     # Covariate effects on CL.
     # CRCL: centered-linear, 0.0077 per (mL/min - 120).
-    e_crcl_cl  <-  0.0077;  label("Linear coefficient for centered CRCL on CL (per mL/min)")     # Akbar 2025 Table 2 (CRCL-CL) and Eq 7
+    e_crcl_cl  <-  0.0077;  label("Linear coefficient for centered CRCL on CL (1/(mL/min))")     # Akbar 2025 Table 2 (CRCL-CL) and Eq 7
     # Cancer-type indicators: additive fractional change from leukemia.
     # Values come from the Eq 1-6 typed-out equations in Akbar 2025
     # Results section ("The Equations 1-6 describes the effect of type of

@@ -117,9 +117,9 @@ Kratochwil_2021_petesicatib <- function() {
     # Apparent bioavailability (relative to fasted 10 mg = 1)
     led50 <- log(216); label("D50: dose giving half-maximal reduction of fasted proximal bioavailability (mg)") # Table 1 'D50' = 216 mg (13.4% RSE); stream THETA(7)
     hill_fdepot <- fixed(1); label("Hill coefficient of the dose-Emax function on fasted proximal bioavailability (unitless)") # stream THETA(12) HILL = 1 FIX; Equation 1 printed without an exponent
-    lfdepot_fast1mg <- log(0.486); label("Proximal bioavailability FFaPI, fasted 1 mg dose (fraction of 10 mg)") # Table 1 'FFaPI for a dose of 1 mg' = 0.486 (8.77% RSE); stream THETA(9)
-    lfdepot_fast3mg <- log(0.735); label("Proximal bioavailability FFaPI, fasted 3 mg dose (fraction of 10 mg)") # Table 1 'FFaPI for a dose of 3 mg' = 0.735 (7.85% RSE); stream THETA(10)
-    lfdepot_fed <- log(1.18); label("Apparent bioavailability FFe, fed state, dose independent (fraction of fasted 10 mg)") # Table 1 'FFe' = 1.18 (4.70% RSE); stream THETA(11)
+    lfdepot_fast1mg <- log(0.486); label("Proximal bioavailability FFaPI, fasted 1 mg dose; fraction of 10 mg (fraction)") # Table 1 'FFaPI for a dose of 1 mg' = 0.486 (8.77% RSE); stream THETA(9)
+    lfdepot_fast3mg <- log(0.735); label("Proximal bioavailability FFaPI, fasted 3 mg dose; fraction of 10 mg (fraction)") # Table 1 'FFaPI for a dose of 3 mg' = 0.735 (7.85% RSE); stream THETA(10)
+    lfdepot_fed <- log(1.18); label("Apparent bioavailability FFe, fed state, dose independent; fraction of fasted 10 mg (fraction)") # Table 1 'FFe' = 1.18 (4.70% RSE); stream THETA(11)
 
     # IIV (variances from the supplementary control stream $OMEGA; Table 1
     # reports the same values as CV% = sqrt(exp(omega^2) - 1)). The CL-Vc
@@ -131,8 +131,8 @@ Kratochwil_2021_petesicatib <- function() {
     etaled50 ~ 0.138 # stream $OMEGA ETA(7) = 0.138; Table 1 'D50' CV 38.5%
 
     # Residual error: log-transform-both-sides, Y = log(F) + W * EPS, SIGMA 1 FIX
-    expSd <- 0.244; label("Log-scale residual SD, fasted data and fed data > 2 h after the first dose") # Table 1 'Proportional (fasted and time after first dose > 2 hr in fed condition)' = 24.4%; stream THETA(8) W1
-    expSdEarlyFed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
+    expSd <- 0.244; label("Log-scale residual SD, fasted data and fed data > 2 h after the first dose (unitless)") # Table 1 'Proportional (fasted and time after first dose > 2 hr in fed condition)' = 24.4%; stream THETA(8) W1
+    expSdEarlyFed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose (unitless)") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
   })
 
   model({

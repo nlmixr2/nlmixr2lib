@@ -89,7 +89,7 @@ Bajaj_2017_nivolumab <- function() {
     e_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                          # Bajaj 2017 Table 1: CL_BW   = 0.566
     e_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                                 # Bajaj 2017 Table 1: CL_eGFR = 0.186
     e_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                           # Bajaj 2017 Table 1: CL_BPS  = 0.172
-    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL (unitless; applied as (1 - SEXF))")    # Bajaj 2017 Table 1: CL_SEX  = 0.165
+    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)")    # Bajaj 2017 Table 1: CL_SEX  = 0.165
     e_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                         # Bajaj 2017 Table 1: CL_RAAS = -0.125
 
     # Time-varying clearance (sigmoid Emax of time since first dose; Bajaj 2017
@@ -99,13 +99,13 @@ Bajaj_2017_nivolumab <- function() {
     # maximal reduction of ~24.5%. T50 is reported in hours in Table 1 (1.41e3 h);
     # converted to days (/24) because this model keeps time in days.
     cl_time_max <- -0.295;           label("Maximal fractional change in CL_EMAX (unitless)")                               # Bajaj 2017 Table 1: CL_EMAX = -0.295
-    cl_t50     <-  1.41e3 / 24;     label("Time at which the change in CL is 50%% of CL_EMAX (days)")                      # Bajaj 2017 Table 1: CL_T50  = 1.41e3 h
+    cl_t50     <-  1.41e3 / 24;     label("Time at which the change in CL is 50%% of CL_EMAX (day)")                      # Bajaj 2017 Table 1: CL_T50  = 1.41e3 h
     cl_time_hill <-  3.15;            label("Hill / sigmoidicity exponent of time on CL (unitless)")                         # Bajaj 2017 Table 1: CL_HILL = 3.15
 
     # Covariate effects on VC (Bajaj 2017 Table 1 and Eq. 10). Power on BW;
     # exponential on sex (applied to male-indicator).
     e_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                                   # Bajaj 2017 Table 1: VC_BW  = 0.597
-    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC (unitless; applied as (1 - SEXF))")             # Bajaj 2017 Table 1: VC_SEX = 0.152
+    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)")             # Bajaj 2017 Table 1: VC_SEX = 0.152
 
     # Inter-individual variability (Bajaj 2017 Table 1). CL and VC are
     # log-normal with a single CL:VC covariance (correlation 0.352); VP is an

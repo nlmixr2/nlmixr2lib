@@ -187,7 +187,7 @@ Hao_2013_azithromycin_mouse <- function() {
     lvc_lps_azi <- log(15.5)
     label("LPS apparent volume V_LPS/F_LPS, AZI-treated mice (L/kg)") # Table 2 V_LPS/F_LPS Azithromycin-Treating Mice = 15.5
     eu_per_ng_lps <- fixed(3.4)
-    label("LPS endotoxin activity per mass (EU/ng)") # Methods (after Eq 4): 'per nanogram LPS equal to 3.4 Eu approximately'
+    label("LPS endotoxin activity per mass (U/ng)") # Methods (after Eq 4): 'per nanogram LPS equal to 3.4 Eu approximately'
 
     # Proinflammatory cytokines (Eq 5), Table 3.
     lrbase_pcs <- log(49.8)
@@ -197,7 +197,7 @@ Hao_2013_azithromycin_mouse <- function() {
     lsmax <- log(27.5)
     label("Maximal LPS stimulation of PCs production Smax (unitless)") # Table 3 Smax = 27.5
     lsc50 <- log(103.5)
-    label("LPS concentration giving half-maximal stimulation SC50 (EU/mL)") # Table 3 SC50 = 103.5
+    label("LPS concentration giving half-maximal stimulation SC50 (U/mL)") # Table 3 SC50 = 103.5
     limax <- log(0.83)
     label("Maximal AZI inhibition of PCs production Imax (fraction)") # Table 3 Imax = 0.83
     lic50 <- log(6.3)

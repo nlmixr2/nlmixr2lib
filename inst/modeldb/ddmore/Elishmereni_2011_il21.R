@@ -79,15 +79,15 @@ Elishmereni_2011_il21 <- function() {
 
     # Central elimination and central volume (the central compartment is
     # the source's A2; v2 is the central volume).
-    lcl  <- log(0.0229)  ; label("Central clearance CL (volume/time; units unspecified by DDMORE deposit)")  # IL_21_PK_model.mdl POP_cl   = 0.0229
-    lvc  <- log(0.00551) ; label("Central volume V2 (volume; units unspecified)")                            # POP_v2   = 0.00551
+    lcl  <- log(0.0229)  ; label("Central clearance CL; volume/time; units unspecified by DDMORE deposit (not stated)")  # IL_21_PK_model.mdl POP_cl   = 0.0229
+    lvc  <- log(0.00551) ; label("Central volume V2; volume; units unspecified (not stated)")                            # POP_v2   = 0.00551
 
     # Peripheral volumes V4 and V5 (the source's two peripheral
     # distribution compartments). Note that V5 (24.4) is several orders
     # of magnitude larger than V4 (0.0009), reflecting a deep tissue
     # distribution compartment in the source's parameterisation.
-    lvp  <- log(0.0009)  ; label("Peripheral volume 1 V4 (volume; units unspecified)")                       # POP_v4   = 0.0009
-    lvp2 <- log(24.4)    ; label("Peripheral volume 2 V5 (volume; units unspecified)")                       # POP_v5   = 24.4
+    lvp  <- log(0.0009)  ; label("Peripheral volume 1 V4; volume; units unspecified (not stated)")                       # POP_v4   = 0.0009
+    lvp2 <- log(24.4)    ; label("Peripheral volume 2 V5; volume; units unspecified (not stated)")                       # POP_v5   = 24.4
 
     # Absorption / transit rate constants. The source labels these as
     # "Q" parameters in the parObj but treats them as first-order rate
@@ -98,14 +98,14 @@ Elishmereni_2011_il21 <- function() {
     #   q24 -> k_c2p1  (central -> peripheral 1; the return rate uses
     #                   k_p12c = k_c2p1 * v2/v4 to preserve mass balance)
     #   q25 -> k_c2p2  (central -> peripheral 2; analogously k_p22c)
-    lk_ip2c <- log(0.693) ; label("ip-route -> central rate constant k_ip2c = q12 (1/time)")                 # POP_q12  = 0.693
-    lk_sc2c <- log(0.727) ; label("sc-route -> central rate constant k_sc2c = q23 (1/time)")                 # POP_q23  = 0.727
-    lk_c2p1 <- log(0.48)  ; label("Central -> peripheral 1 rate constant k_c2p1 = q24 (1/time)")             # POP_q24  = 0.48
-    lk_c2p2 <- log(6.38)  ; label("Central -> peripheral 2 rate constant k_c2p2 = q25 (1/time)")             # POP_q25  = 6.38
+    lk_ip2c <- log(0.693) ; label("ip-route -> central rate constant k_ip2c = q12; 1/time (not stated)")                 # POP_q12  = 0.693
+    lk_sc2c <- log(0.727) ; label("sc-route -> central rate constant k_sc2c = q23; 1/time (not stated)")                 # POP_q23  = 0.727
+    lk_c2p1 <- log(0.48)  ; label("Central -> peripheral 1 rate constant k_c2p1 = q24; 1/time (not stated)")             # POP_q24  = 0.48
+    lk_c2p2 <- log(6.38)  ; label("Central -> peripheral 2 rate constant k_c2p2 = q25; 1/time (not stated)")             # POP_q25  = 6.38
 
     # Direct first-pass elimination from the ip depot (no analogous loss
     # from the sc depot; the source's k30 is held at zero).
-    lk_ipelim <- log(0.4) ; label("ip-depot first-pass elimination rate k10 (1/time)")                       # POP_k10  = 0.4
+    lk_ipelim <- log(0.4) ; label("ip-depot first-pass elimination rate k10; 1/time (not stated)")                       # POP_k10  = 0.4
 
     # Inter-individual variability. The .mdl VARIABILITY block declares
     # all sd values as `type is sd`; non-zero IIV is reported on cl, v2,

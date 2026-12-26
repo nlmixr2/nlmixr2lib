@@ -72,8 +72,8 @@ SanchezDengra_2021_caffeine_rat_pbpk_mdck <- function() {
     sc3 <- 0.22; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Caffeine row, MDCK cell line, SC3 = 0.22
 
     # ---- MDCK in vitro inputs, held fixed in the fit (Table 2) ----
-    papp_ab <- fixed(26.10); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (x 1e-6 cm/s)") # Table 2 Caffeine row, MDCK cell line: Papp A-B = 26.10 x 10^-6 cm/s (measured in this work)
-    papp_ba <- fixed(35.31); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (x 1e-6 cm/s)") # Table 2 Caffeine row, MDCK cell line: Papp B-A = 35.31 x 10^-6 cm/s (measured in this work)
+    papp_ab <- fixed(26.10); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Caffeine row, MDCK cell line: Papp A-B = 26.10 x 10^-6 cm/s (measured in this work)
+    papp_ba <- fixed(35.31); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (1e-6 cm/s)") # Table 2 Caffeine row, MDCK cell line: Papp B-A = 35.31 x 10^-6 cm/s (measured in this work)
     fu_brain <- fixed(0.857); label("In vitro unbound fraction in brain, fu,brain (unitless)") # Table 2 Caffeine row, MDCK cell line: fu,brain = 0.857 (measured in this work)
     fu <- fixed(0.917); label("Unbound fraction in plasma, fu,plasma (unitless)") # Table 1 fu,plasma 0.917 (footnote b, ref 24)
 

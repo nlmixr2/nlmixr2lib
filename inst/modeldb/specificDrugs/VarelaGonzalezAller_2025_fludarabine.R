@@ -366,7 +366,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # CAR T-cell product effect on the non-renal clearance arm, re-expressed
     # from the paper's two-level categorical intercept onto an axi-cel
     # reference: 3.9 / 4.4 = 0.886364, so 4.4 x 0.886364 = 3.9 exactly.
-    e_tisacel_cl_nonren <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm (power-form base)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
+    e_tisacel_cl_nonren <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm; power-form base (unitless)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
 
     # Inter-individual variability. Table 2 reports IIV as %CV and the note
     # printed above Table 2 gives the transform explicitly: 'Interindividual
@@ -402,7 +402,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # (Billard_1995_methoxsalen_plasma.R precedent). Because the error is
     # additive on the log scale it is invariant to the mg/L-to-ng/mL scale
     # factor applied to Cc below.
-    expSd <- 0.29; label("Log-normal residual error (log-scale SD)")  # Table 2 row 'Error [log(ng/mL)]' = 0.29 (RSE 18.6%)
+    expSd <- 0.29; label("Log-normal residual error (unitless)")  # Table 2 row 'Error [log(ng/mL)]' = 0.29 (RSE 18.6%)
   })
 
   model({

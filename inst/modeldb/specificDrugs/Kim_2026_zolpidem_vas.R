@@ -248,16 +248,16 @@ Kim_2026_zolpidem_vas <- function() {
     # and 12.7 mm.
 
     logitrbase_t1 <- log(0.303 / (1 - 0.303))
-    label("Logit of the typical baseline VAS fraction at the 1 h knot (H1)")         # Kim 2026 Table 3: H1 = 0.303 mm/100 (RSE 17%; SIR median 0.302, 95% CI 0.229-0.382). Data S4 $THETA(11). Figure 1 legend: "H1, VAS measurement at 1 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 1 h knot; H1 (unitless)")         # Kim 2026 Table 3: H1 = 0.303 mm/100 (RSE 17%; SIR median 0.302, 95% CI 0.229-0.382). Data S4 $THETA(11). Figure 1 legend: "H1, VAS measurement at 1 h on Day -1".
 
     logitrbase_t2 <- log(0.362 / (1 - 0.362))
-    label("Logit of the typical baseline VAS fraction at the 2 h knot (H2)")         # Kim 2026 Table 3: H2 = 0.362 mm/100 (RSE 13.5%; SIR median 0.363, 95% CI 0.288-0.431). Data S4 $THETA(12). Figure 1 legend: "H2, VAS measurement at 2 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 2 h knot; H2 (unitless)")         # Kim 2026 Table 3: H2 = 0.362 mm/100 (RSE 13.5%; SIR median 0.363, 95% CI 0.288-0.431). Data S4 $THETA(12). Figure 1 legend: "H2, VAS measurement at 2 h on Day -1".
 
     logitrbase_t3 <- log(0.198 / (1 - 0.198))
-    label("Logit of the typical baseline VAS fraction at the 4 h knot (H3)")         # Kim 2026 Table 3: H3 = 0.198 mm/100 (RSE 26.6%; SIR median 0.198, 95% CI 0.124-0.279), corroborated by Results 3.2.4 ("19.8" mm). Data S4 $THETA(13) prints 0.199; the paper's value is used here because it is stated three times independently (final estimate, SIR median, Results text) against the control stream's one. Figure 1 legend: "H3, VAS measurement at 4 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 4 h knot; H3 (unitless)")         # Kim 2026 Table 3: H3 = 0.198 mm/100 (RSE 26.6%; SIR median 0.198, 95% CI 0.124-0.279), corroborated by Results 3.2.4 ("19.8" mm). Data S4 $THETA(13) prints 0.199; the paper's value is used here because it is stated three times independently (final estimate, SIR median, Results text) against the control stream's one. Figure 1 legend: "H3, VAS measurement at 4 h on Day -1".
 
     logitrbase_t4 <- log(0.127 / (1 - 0.127))
-    label("Logit of the typical baseline VAS fraction at the 12 h knot (H4)")        # Kim 2026 Table 3: H4 = 0.127 mm/100 (RSE 20.9%; SIR median 0.127, 95% CI 0.083-0.171). Data S4 $THETA(14). Figure 1 legend: "H4, VAS measurement at 12 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 12 h knot; H4 (unitless)")        # Kim 2026 Table 3: H4 = 0.127 mm/100 (RSE 20.9%; SIR median 0.127, 95% CI 0.083-0.171). Data S4 $THETA(14). Figure 1 legend: "H4, VAS measurement at 12 h on Day -1".
 
     # ====================================================================
     # VAS INTER-INDIVIDUAL VARIABILITY AND RESIDUAL ERROR
@@ -365,7 +365,10 @@ Kim_2026_zolpidem_vas <- function() {
     # Results 3.2.4: "the drug effect was also bounded by 100 mm by
     # multiplying the concentration-effect relationship by
     # (100 - VASbaseline)".
-    VAS <- vasbase + (100 - vasbase) * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    VAS <- vasbase + (100 - vasbase) * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc  ~ prop(propSd) + add(addSd)
     VAS ~ prop(propSd_VAS) + add(addSd_VAS)

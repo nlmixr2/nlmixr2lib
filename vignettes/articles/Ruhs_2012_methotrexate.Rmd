@@ -132,14 +132,16 @@ make_arm <- function(n, dose_mg_per_m2, treatment, id_offset = 0L) {
     amt  = total_dose_mg,
     rate = rate_mg_per_h,
     evid = 1L,
-    cmt  = "central"
+    cmt  = "central",
+    dvid = NA_integer_
   ) |> merge(cov_df, by = "id", sort = FALSE)
 
-  # One cmt = "Cc" observation per (id, time); the rxSolve output
-  # carries both Cc and HCY columns at every observation time.
+  # One observation per (id, time) on the ODE state `central`, dvid = 1
+  # (the Cc endpoint); the rxSolve output carries both Cc and HCY columns
+  # at every observation time.
   obs_times <- c(seq(0, 24, by = 0.5), seq(25, 96, by = 1))
   obs_rows <- expand.grid(id = ids, time = obs_times) |>
-    transform(amt = 0, rate = 0, evid = 0L, cmt = "Cc") |>
+    transform(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L) |>
     merge(cov_df, by = "id", sort = FALSE)
 
   rows <- rbind(dose_rows, obs_rows)

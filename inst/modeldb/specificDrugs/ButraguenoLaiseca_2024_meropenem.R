@@ -458,7 +458,7 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # age of 15.9 months". The Table 4 estimate is used, being the parameter
     # table; see the vignette Errata.
     # -----------------------------------------------------------------------
-    tm50_cl_renal <- log(15.6); label("Postnatal age at which CLR reaches 50% of its mature value (months)")  # Table 4: theta_50 = 15.6 months (RSE 16%; SIR 95% CI 11.3-20)
+    tm50_cl_renal <- log(15.6); label("Postnatal age at which CLR reaches 50% of its mature value (month)")  # Table 4: theta_50 = 15.6 months (RSE 16%; SIR 95% CI 11.3-20)
 
     # -----------------------------------------------------------------------
     # RENAL CLEARANCE IN CKRT PATIENTS -- Table 4 lists a SECOND typical value
@@ -510,8 +510,8 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # model uses. The medium multiplier is the reference 1 and needs no
     # parameter.
     # -----------------------------------------------------------------------
-    e_filt_sa_small_cl_hemodialysis <- 0.27; label("Multiplicative factor on CLCKRT for a low 0.2 m2 filter (vs the medium reference)")   # Table 4: theta_FILT_Low = 0.27
-    e_filt_sa_large_cl_hemodialysis <- 1.5;  label("Multiplicative factor on CLCKRT for a high 1.2 m2 filter (vs the medium reference)")  # Table 4: theta_FILT_High = 1.5
+    e_filt_sa_small_cl_hemodialysis <- 0.27; label("Multiplicative factor on CLCKRT for a low 0.2 m2 filter; vs the medium reference (unitless)")   # Table 4: theta_FILT_Low = 0.27
+    e_filt_sa_large_cl_hemodialysis <- 1.5;  label("Multiplicative factor on CLCKRT for a high 1.2 m2 filter; vs the medium reference (unitless)")  # Table 4: theta_FILT_High = 1.5
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Table 4, "IPV (RSE%)" column.

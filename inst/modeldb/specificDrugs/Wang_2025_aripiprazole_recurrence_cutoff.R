@@ -105,7 +105,7 @@ Wang_2025_aripiprazole_recurrence_cutoff <- function() {
     # analysis (Wang 2022) and tested, not estimated, here; hence fixed().
     ctrough_cut <- fixed(95); label("Aripiprazole Ctau threshold separating the reference (below) and above-threshold groups (ng/mL)")  # Wang 2025 Results, 'Exposure-Response Model': 'An aripiprazole Ctau of 95 ng/mL was tested as a new model (categorical)'
 
-    e_ctrough_cut_haz <- log(0.6450); label("Log hazard ratio for recurrence of any mood episode, Ctau >= 95 ng/mL versus < 95 ng/mL (log scale; HR 0.6450)")  # Wang 2025 Results, 'Exposure-Response Model': HR 0.6450 (95% CI 0.4372-0.9514), P = .0270
+    e_ctrough_cut_haz <- log(0.6450); label("Log hazard ratio for recurrence of any mood episode, Ctau >= 95 ng/mL versus < 95 ng/mL; log scale; HR 0.6450 (unitless)")  # Wang 2025 Results, 'Exposure-Response Model': HR 0.6450 (95% CI 0.4372-0.9514), P = .0270
   })
 
   model({

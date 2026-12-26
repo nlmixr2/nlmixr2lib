@@ -160,7 +160,7 @@ Chandasana_2024_dolutegravir <- function() {
     # non-Hispanic/Latino reference. Encoded here as log(0.844) so the
     # in-model expression uses exp(e_race_hispanic_cl * RACE_HISPANIC),
     # matching the canonical (theta^indicator) parameterisation.
-    e_race_hispanic_cl <- log(0.844); label("log-scale multiplier of Hispanic/Latino ethnicity on CL/F (unitless; exp(e_race_hispanic_cl) = 0.844)") # Chandasana 2024 Table 2: CL/F~ethnicity = 0.844 (95% CI 0.777, 0.911)
+    e_race_hispanic_cl <- log(0.844); label("log-scale multiplier of Hispanic/Latino ethnicity on CL/F; exp(e_race_hispanic_cl) = 0.844 (unitless)") # Chandasana 2024 Table 2: CL/F~ethnicity = 0.844 (95% CI 0.777, 0.911)
 
     # IIV -- omega^2 on the log scale per Chandasana 2024 Table 2.
     # The paper's residual model carries an IIV term on the proportional
@@ -176,7 +176,7 @@ Chandasana_2024_dolutegravir <- function() {
     # (see etapropSd above). Table 2 reports sigma^2_prop = 0.341;
     # propSd = sqrt(0.341) = 0.5840, i.e. the typical residual CV before
     # the per-subject exp(etapropSd) modifier.
-    propSd <- sqrt(0.341); label("Proportional residual error scale (fraction; CV ~58% before IIV on RUV)")  # Chandasana 2024 Table 2: sigma^2 prop = 0.341
+    propSd <- sqrt(0.341); label("Proportional residual error scale; CV ~58% before IIV on RUV (fraction)")  # Chandasana 2024 Table 2: sigma^2 prop = 0.341
   })
 
   model({

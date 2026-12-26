@@ -104,7 +104,7 @@ Asimus_2007_artemisinin <- function() {
     # represents the entire body except the liver.
 
     lkdeg  <- log(log(2) / 94)
-    label("Enzyme pool first-order degradation rate kdeg (1/h, t_half = 94 h)")
+    label("Enzyme pool first-order degradation rate kdeg; t_half = 94 h (1/h)")
     # Asimus 2007 Table 2: t_half_ENZ = 94 h (RSE 27%); kdeg = ln(2)/94 =
     # 0.00737 1/h.
 
@@ -117,7 +117,7 @@ Asimus_2007_artemisinin <- function() {
     # kPRE).
 
     s_ind  <- 0.045
-    label("Slope of hepatic artemisinin concentration on precursor production (mL/ng = 1/(ng/mL))")
+    label("Slope of hepatic artemisinin concentration on precursor production (mL/ng)")
     # Asimus 2007 Table 2 reports S_IND = 0.045 with units '1/ng'; Gordi
     # 2005 Table 1 footnote and Figure 2 caption clarify that S_IND is the
     # 'slope of the inducing effect of artemisinin hepatic CONCENTRATION
@@ -130,7 +130,7 @@ Asimus_2007_artemisinin <- function() {
     # the formulation `kdeg * (1 + s_ind * C_H_ng_per_mL)`.
 
     fu     <- fixed(0.14)
-    label("Plasma unbound fraction fu")
+    label("Plasma unbound fraction fu (fraction)")
     # Asimus 2007 Table 2: f_u = 0.14 FIXED; carried unchanged from the
     # Gordi 2005 model (Gordi 2005 ref [18], saliva-plasma partitioning).
 
@@ -190,7 +190,7 @@ Asimus_2007_artemisinin <- function() {
     # for the plasma cohort having modestly higher residual.
     # ---------------------------------------------------------------------
     propSd <- sqrt(0.54)
-    label("Proportional residual error SD on log scale (sqrt of NONMEM SIGMA)")
+    label("Proportional residual error SD on log scale; sqrt of NONMEM SIGMA (fraction)")
     # Asimus 2007 Table 2: residual error sigma^2 = 0.54 (RSE 4.7%);
     # propSd = sqrt(0.54) ~ 0.7348.
   })

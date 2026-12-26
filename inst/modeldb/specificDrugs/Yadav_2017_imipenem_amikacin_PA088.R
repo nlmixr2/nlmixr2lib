@@ -75,15 +75,15 @@ Yadav_2017_imipenem_amikacin_PA088 <- function() {
   ini({
     # --- Bacterial growth and subpopulations (Table 3, FADDI-PA088, footnote b = amikacin fit) ---
     log10cfu0   <- 7.46;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote b: Log CFU0 = 7.46 (SE 1.8%)
-    log10cfumax <- 9.56;  label("Maximum population size (log10 CFU/mL); PLAT half-saturation")        # Table 3: CFUmax = 9.56 (SE 1.8%) [strain-shared]
+    log10cfumax <- 9.56;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.56 (SE 1.8%) [strain-shared]
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 26.9; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 26.9 (SE 6.2%) [strain-shared]
     mgt_ri <- 873;  label("Mean generation time, IPM-resistant/AGS-intermediate (min)")                # Table 3: k12,RI row = 873 (SE 8.5%) [strain-shared]
     mgt_ir <- 26.9; label("Mean generation time, IPM-intermediate/AGS-resistant (min)")                # Table 3: k12,IR row = 26.9 (SE 6.2%) [strain-shared]
 
-    log10mf_ipm <- -4.73; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -4.73 (SE 5.8%) [strain-shared]
-    log10mf_ags <- -6.68; label("Log10 amikacin mutation frequency (seeds IR subpopulation)")          # Table 3 footnote b: Log MUT,AGS = -6.68 (SE 3.4%)
+    log10mf_ipm <- -4.73; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -4.73 (SE 5.8%) [strain-shared]
+    log10mf_ags <- -6.68; label("Log10 amikacin mutation frequency; seeds IR subpopulation (unitless)")          # Table 3 footnote b: Log MUT,AGS = -6.68 (SE 3.4%)
 
     kmax_ipm    <- 3.34;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.34 (SE 5.5%) [strain-shared]
     kc50_ss_ipm <- 0.992; label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 0.992 (SE 33%) [strain-shared]

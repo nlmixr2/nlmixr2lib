@@ -46,7 +46,7 @@ Sten_2023_vutrisiran <- function() {
     lka <- log(0.0752); label("Absorption rate constant (1/h)") # Supplementary Table S4, vutrisiran column: Ka = 0.0752 (SE 0.0073) 1/h
     lcl <- log(17.8); label("Apparent clearance CL/F (L/h)") # Supplementary Table S4, vutrisiran column: CL/F = 17.8 (SE 0.97) L/h
     lvc <- log(11.0); label("Apparent volume of distribution V/F (L)") # Supplementary Table S4, vutrisiran column: V/F = 11.0 (SE 1.7) L
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by Sten 2023")
+    propSd <- fixed(0); label("Proportional residual error; not reported by Sten 2023 (fraction)")
   })
 
   model({

@@ -206,8 +206,8 @@ Li_2017_naproxen_rat <- function() {
     # before analysis", Methods), so the published model is a
     # typical-value mechanism by construction rather than by omission.
     # ------------------------------------------------------------------
-    addSd  <- fixed(0); label("Additive residual error standard deviation on total plasma naproxen (ug/mL; s1, not reported)")   # eq. 8: Vi = (s1 + s2*Yi)^2; s1 not reported
-    propSd <- fixed(0); label("Proportional residual error standard deviation on total plasma naproxen (fraction; s2, not reported)")  # eq. 8: Vi = (s1 + s2*Yi)^2; s2 not reported
+    addSd  <- fixed(0); label("Additive residual error standard deviation on total plasma naproxen; s1, not reported (ug/mL)")   # eq. 8: Vi = (s1 + s2*Yi)^2; s1 not reported
+    propSd <- fixed(0); label("Proportional residual error standard deviation on total plasma naproxen; s2, not reported (fraction)")  # eq. 8: Vi = (s1 + s2*Yi)^2; s2 not reported
   })
 
   model({

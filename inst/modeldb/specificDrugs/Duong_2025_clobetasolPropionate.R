@@ -148,7 +148,7 @@ Duong_2025_clobetasolPropionate <- function() {
     # observed Study A Vss of 164 L that the Kp scalar was optimised to
     # (Methods, 'Intravenous administration').
     lvc <- fixed(log(163.8))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
 
     # Renal arm of clearance. Table 6: 'CLR (L/h)' = 0.12 (Study A); also
     # the abstract and Table 7 observed CLR 0.12 L/h.
@@ -167,7 +167,7 @@ Duong_2025_clobetasolPropionate <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

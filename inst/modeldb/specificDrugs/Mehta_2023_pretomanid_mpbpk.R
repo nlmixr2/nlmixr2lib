@@ -114,7 +114,7 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     # Disposition. Human clearance from Table 1 (mouse estimate 0.016 L/h
     # allometrically scaled).
     # ---------------------------------------------------------------------
-    lcl   <- log(4.42)  ; label("Apparent clearance from blood (L/h, 70 kg)")             # Table 1 pretomanid CL human = 4.42 (RSE 3.78%); ESM S2 TVCL = 4.42
+    lcl   <- log(4.42)  ; label("Apparent clearance from blood; 70 kg (L/h)")             # Table 1 pretomanid CL human = 4.42 (RSE 3.78%); ESM S2 TVCL = 4.42
 
     # ---------------------------------------------------------------------
     # Tissue:blood equilibrium concentration ratios and the peripheral split.

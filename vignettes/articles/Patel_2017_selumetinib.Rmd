@@ -156,7 +156,7 @@ make_cohort <- function(n, ages, weights, alts, bsa_mean, bsa_sd,
   # Observation grid: 0 to sim_horizon_h hours at obs_step_h resolution
   obs_times <- seq(0, sim_horizon_h, by = obs_step_h)
   obs_rows <- tidyr::expand_grid(id = cohort_df$id, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc") |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L) |>
     dplyr::left_join(cohort_df |> dplyr::select(id, AGE, WT, ALT, BSA, FED, regimen), by = "id")
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
@@ -210,7 +210,7 @@ ped_dose <- ped_cohort |>
   dplyr::select(id, time, evid, amt, rate, cmt, AGE, WT, ALT, BSA, FED, regimen)
 ped_obs_times <- seq(0, 24, by = 0.25)
 ped_obs <- tidyr::expand_grid(id = ped_cohort$id, time = ped_obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc") |>
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L) |>
   dplyr::left_join(ped_cohort, by = "id")
 ped_events <- dplyr::bind_rows(ped_dose, ped_obs) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -289,14 +289,15 @@ ref_events <- tibble::tibble(
   evid = c(1L, 0L, 1L, 0L),
   amt  = c(75, 0, 75, 0),
   rate = c(-2, 0, -2, 0),
-  cmt  = c("depot", "Cc", "depot", "Cc"),
+  cmt  = c("depot", "central", "depot", "central"),
+  dvid = c(NA, 1L, NA, 1L),
   BSA  = 1.66, AGE = 53, ALT = 20,
   FED  = c(0, 0, 1, 1),
   regimen = c(rep("Fasted", 2), rep("Fed", 2))
 ) |>
   dplyr::bind_rows(
     tidyr::expand_grid(id = c(1L, 2L), time = seq(0.05, 24, by = 0.05)) |>
-      dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc",
+      dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L,
                     BSA = 1.66, AGE = 53, ALT = 20,
                     FED = ifelse(id == 1, 0, 1),
                     regimen = ifelse(id == 1, "Fasted", "Fed"))

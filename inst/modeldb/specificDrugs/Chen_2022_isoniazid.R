@@ -25,7 +25,7 @@ Chen_2022_isoniazid <- function() {
   covariateData <- list(
     SNP_NAT2_RS1801280_C_COUNT = list(
       description = "Number of NAT2 *5 alleles (341T>C, rs1801280 variant C allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *5 allele)",
       notes = paste(
@@ -35,31 +35,34 @@ Chen_2022_isoniazid <- function() {
         "so the *5 allele count equals the rs1801280 variant-allele count.",
         "The paper writes the SNP as 'C341 -> T'; the NAT2*5 defining change",
         "is 341T>C (variant C). Enters as exp(-0.77 * count) on CL/F and",
-        "exp(-0.72 * count) on FM."
+        "exp(-0.72 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M341"
     ),
     SNP_NAT2_RS1799930_A_COUNT = list(
       description = "Number of NAT2 *6 alleles (590G>A, rs1799930 variant A allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *6 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M590'.",
-        "Enters as exp(-0.60 * count) on CL/F and exp(-0.45 * count) on FM."
+        "Enters as exp(-0.60 * count) on CL/F and exp(-0.45 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M590"
     ),
     SNP_NAT2_RS1799931_A_COUNT = list(
       description = "Number of NAT2 *7 alleles (857G>A, rs1799931 variant A allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *7 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M870' and",
         "the Table 3 footnote 'M803' are both misprints of the 857 position",
         "that defines NAT2*7 (Methods 'Genotyping': 'G857 -> A').",
-        "Enters as exp(-0.29 * count) on CL/F and exp(-0.14 * count) on FM."
+        "Enters as exp(-0.29 * count) on CL/F and exp(-0.14 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M870"
     )
@@ -125,12 +128,12 @@ Chen_2022_isoniazid <- function() {
     # Table 3 footnote 'Final Model (2)'. Back-transforms match Results:
     # one copy of *5/*6/*7 gives CL/F 46.3/54.9/74.8 and FM 48.7/63.8/86.9
     # of the *4/*4 value.
-    e_snp_nat2_rs1801280_cl <- -0.77; label("Exponent of NAT2 *5 allele count on CL/F (per allele)") # Table 3 theta7 M341 (CL) = -0.77 (SE 0.119)
-    e_snp_nat2_rs1799930_cl <- -0.60; label("Exponent of NAT2 *6 allele count on CL/F (per allele)") # Table 3 theta8 M590 (CL) = -0.60 (SE 0.066)
-    e_snp_nat2_rs1799931_cl <- -0.29; label("Exponent of NAT2 *7 allele count on CL/F (per allele)") # Table 3 theta9 M870 (CL) = -0.29 (SE 0.095)
-    e_snp_nat2_rs1801280_fm <- -0.72; label("Exponent of NAT2 *5 allele count on FM (per allele)") # Table 3 theta10 M341 (FM) = -0.72 (SE 0.040)
-    e_snp_nat2_rs1799930_fm <- -0.45; label("Exponent of NAT2 *6 allele count on FM (per allele)") # Table 3 theta11 M590 (FM) = -0.45 (SE 0.046)
-    e_snp_nat2_rs1799931_fm <- -0.14; label("Exponent of NAT2 *7 allele count on FM (per allele)") # Table 3 theta12 M870 (FM) = -0.14 (SE 0.069)
+    e_snp_nat2_rs1801280_cl <- -0.77; label("Exponent of NAT2 *5 allele count on CL/F; per allele (unitless)") # Table 3 theta7 M341 (CL) = -0.77 (SE 0.119)
+    e_snp_nat2_rs1799930_cl <- -0.60; label("Exponent of NAT2 *6 allele count on CL/F; per allele (unitless)") # Table 3 theta8 M590 (CL) = -0.60 (SE 0.066)
+    e_snp_nat2_rs1799931_cl <- -0.29; label("Exponent of NAT2 *7 allele count on CL/F; per allele (unitless)") # Table 3 theta9 M870 (CL) = -0.29 (SE 0.095)
+    e_snp_nat2_rs1801280_fm <- -0.72; label("Exponent of NAT2 *5 allele count on FM; per allele (unitless)") # Table 3 theta10 M341 (FM) = -0.72 (SE 0.040)
+    e_snp_nat2_rs1799930_fm <- -0.45; label("Exponent of NAT2 *6 allele count on FM; per allele (unitless)") # Table 3 theta11 M590 (FM) = -0.45 (SE 0.046)
+    e_snp_nat2_rs1799931_fm <- -0.14; label("Exponent of NAT2 *7 allele count on FM; per allele (unitless)") # Table 3 theta12 M870 (FM) = -0.14 (SE 0.069)
 
     # Molecular weight used to express INH in umol; the paper's own
     # mg/L <-> umol/L pairs imply 137.1 (Methods: 15.89 mg/L = 115.9 umol/L;

@@ -134,8 +134,8 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     e_assay_osa_addsd  <- 1.0313 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Table 2: additive error CSA 4.28 / OSA 4.15 IU/dL = 1.0313
 
     # ---- PD layer: normalized thrombin potential (Table 2) ----
-    le0   <- log(37.5) ; label("Baseline normalized thrombin potential (% of normal pooled plasma)")                       # Table 2: Baseline effect = 37.5% of NPP (RSE 13.1%)
-    lemax <- log(72.5) ; label("Maximal FVIII effect on normalized thrombin potential at 75 kg, severe or moderate (% of normal pooled plasma)")   # Table 2: Maximal effect (Emax) = 72.5% of NPP (RSE 9.5%)
+    le0   <- log(37.5) ; label("Baseline normalized thrombin potential; % of normal pooled plasma (%)")                       # Table 2: Baseline effect = 37.5% of NPP (RSE 13.1%)
+    lemax <- log(72.5) ; label("Maximal FVIII effect on normalized thrombin potential at 75 kg, severe or moderate; % of normal pooled plasma (%)")   # Table 2: Maximal effect (Emax) = 72.5% of NPP (RSE 9.5%)
     lec50 <- log(13.9) ; label("FVIII activity producing half the maximal thrombin potential effect (IU/dL)")             # Table 2: EC50 = 13.9 IU/dL (RSE 21.2%)
     lhill <- log(1.62) ; label("Hill coefficient of the thrombin potential Emax relationship (unitless)")                 # Table 2: Hill coefficient = 1.62 (RSE 20.8%)
 
@@ -154,7 +154,7 @@ Bukkems_2022_factorviii_thrombinPotential <- function() {
     propSd <- 0.112 ; label("Proportional residual SD for OSA-assayed FVIII activity (fraction)")   # Table 2: Proportional error OSA = 11.2%
     addSd  <- 4.15  ; label("Additive residual SD for OSA-assayed FVIII activity (IU/dL)")          # Table 2: Additive error OSA = 4.15 IU/dL
 
-    addSd_thrombinPotential <- 8.62 ; label("Additive residual SD for normalized thrombin potential (% of normal pooled plasma)")   # Table 2: Additive error = 8.62% of NPP (RSE 12.2%)
+    addSd_thrombinPotential <- 8.62 ; label("Additive residual SD for normalized thrombin potential; % of normal pooled plasma (%)")   # Table 2: Additive error = 8.62% of NPP (RSE 12.2%)
   })
 
   model({

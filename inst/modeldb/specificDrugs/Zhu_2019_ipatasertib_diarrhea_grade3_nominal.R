@@ -87,14 +87,14 @@ Zhu_2019_ipatasertib_diarrhea_grade3_nominal <- function() {
     # Methods, E-R analysis). The exposure unit, ng*h/mL, is the x-axis
     # label of Supporting Figure S3.
     # ==================================================================
-    logit_ref <- -4.38; label("Logit of the probability of grade >= 3 diarrhea at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless logit)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss as exposure metrics', alpha = -4.38 (SE 0.661)
-    e_auc_logit <- 0.000640; label("Change in the log-odds of grade >= 3 diarrhea per 1 ng*h/mL increase in AUC_IPAT_SS (unitless logit)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss as exposure metrics', beta = 0.000640 (SE 0.000204, P 0.00173)
+    logit_ref <- -4.38; label("Logit of the probability of grade >= 3 diarrhea at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss as exposure metrics', alpha = -4.38 (SE 0.661)
+    e_auc_logit <- 0.000640; label("Change in the log-odds of grade >= 3 diarrhea per 1 ng*h/mL increase in AUC_IPAT_SS (unitless)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss as exposure metrics', beta = 0.000640 (SE 0.000204, P 0.00173)
 
     # The source likelihood is Bernoulli, so it estimates neither a random
     # effect nor a residual variance. The small additive term below exists
     # only so rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity.
-    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

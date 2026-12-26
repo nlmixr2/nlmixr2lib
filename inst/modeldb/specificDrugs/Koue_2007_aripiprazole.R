@@ -106,7 +106,7 @@ Koue_2007_aripiprazole <- function() {
     # residual error as C_ij = C*_ij * exp(eps_ij) with eps ~ N(0, sigma^2),
     # i.e. log-normal / exponential residual on the linear-scale prediction.
     # Table 2 reports sigma = 0.166 (the SD on the log scale).
-    expSd <- 0.166 ; label("Log-normal residual error SD (log scale)")  # Koue 2007 Table 2 sigma = 0.166; Eq. 7 exponential residual error model
+    expSd <- 0.166 ; label("Log-normal residual error SD; log scale (unitless)")  # Koue 2007 Table 2 sigma = 0.166; Eq. 7 exponential residual error model
   })
 
   model({

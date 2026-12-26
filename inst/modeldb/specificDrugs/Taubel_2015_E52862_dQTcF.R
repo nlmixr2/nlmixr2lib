@@ -109,7 +109,7 @@ Taubel_2015_E52862_dQTcF <- function() {
     # rows 'Based on change from average baseline, QTcF' equal
     # slope * Cmax (-0.4, -0.3, -0.3 ms at 5464.0, 4302.4, 3859.6 ng/mL).
     slope <- -0.00007
-    label("Linear concentration-DeltaQTcF slope (ms per ng/mL)")
+    label("Linear concentration-DeltaQTcF slope (ms/(ng/mL))")
 
     # Taubel 2015 Table 7 'QTcF prediction of change from pre-dose':
     # 6 h -8.1 ms (95% CI -10.4 to -5.9); 8 h -7.2 ms (95% CI -9.4 to -5.0).
@@ -122,7 +122,7 @@ Taubel_2015_E52862_dQTcF <- function() {
     # reported numerically, so no etas are declared (typical-value model).
     # Residual error is not reported either.
     addSd <- fixed(0)
-    label("Additive residual error SD on the change in DeltaQTcF (ms; not reported in source)")
+    label("Additive residual error SD on the change in DeltaQTcF; not reported in source (ms)")
   })
 
   model({

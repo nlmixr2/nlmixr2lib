@@ -68,82 +68,82 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     # Bacterial growth (Cheah 2016 Table 1, FADDI-AB030)
     # ===============================================================
     mgt_s <- 27.7
-    label("Mean generation time of polymyxin-susceptible bacteria (min; MGT_S)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Mean generation time of polymyxin-susceptible bacteria; MGT_S (min)")  # Cheah 2016 Table 1, FADDI-AB030
     mgt_r <- 313
-    label("Mean generation time of constitutively polymyxin-resistant bacteria (min; MGT_R)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Mean generation time of constitutively polymyxin-resistant bacteria; MGT_R (min)")  # Cheah 2016 Table 1, FADDI-AB030
 
     log10_cfumax <- 7.82
-    label("log10 maximal bacterial population (log10 CFU/mL; CFU_max)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("log10 maximal bacterial population; CFU_max (log10 CFU/mL)")  # Cheah 2016 Table 1, FADDI-AB030
 
     log10_cfu0_total <- 6.17
-    label("log10 initial inoculum total viable count (log10 CFU/mL; CFU_total,0)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("log10 initial inoculum total viable count; CFU_total,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, FADDI-AB030
     log10_cfu0_r <- -0.0466
-    label("log10 initial constitutively-resistant inoculum (log10 CFU/mL; CFU_R,0)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, FADDI-AB030
 
     k_sd <- 0.000916
-    label("Transition rate constant from susceptible into dormant state (1/h; k_SD)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
     k_ds <- 7.05
-    label("Transition rate constant from dormant back into susceptible state (1/h; k_DS)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # IVM pharmacokinetics (Cheah 2016 Table 1, FADDI-AB030)
     # ===============================================================
     cl_ivm <- 0.00476
-    label("IVM flow rate / clearance from central reservoir (L/h; CL)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("IVM flow rate / clearance from central reservoir; CL (L/h)")  # Cheah 2016 Table 1, FADDI-AB030
     v_ivm <- 0.133
-    label("IVM central reservoir volume (L; V)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("IVM central reservoir volume; V (L)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # Polymyxin target-site binding (Eqs 4-5)
     # ===============================================================
     hill_binding <- 4.83
-    label("Hill coefficient for polymyxin binding to lipid-A LPS receptor (Hill_binding)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Hill coefficient for polymyxin binding to lipid-A LPS receptor; Hill_binding (unitless)")  # Cheah 2016 Table 1, FADDI-AB030
     ec50 <- 0.0173
-    label("Fraction of receptors not occupied by Mg2+/Ca2+ at 50% F_polymyxin_eff (unitless; EC50)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Fraction of receptors not occupied by Mg2+/Ca2+ at 50% F_polymyxin_eff; EC50 (unitless)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # Bacterial killing (Eq 7)
     # ===============================================================
     kill_max <- fixed(100)
-    label("Maximal polymyxin-induced killing rate constant (1/h; Kill_max; per Cheah 2016)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal polymyxin-induced killing rate constant; Kill_max; per Cheah 2016 (1/h)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     hill_killing <- 19.5
-    label("Hill coefficient for polymyxin-induced killing (Hill_killing; near-switchlike for this strain)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Hill coefficient for polymyxin-induced killing; Hill_killing; near-switchlike for this strain (unitless)")  # Cheah 2016 Table 1, FADDI-AB030
     killc50 <- 0.516
-    label("EC50 of effective polymyxin concentration for killing (mg/L; KillC50)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("EC50 of effective polymyxin concentration for killing; KillC50 (mg/L)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # Adaptive resistance (Eqs 8-9)
     # ===============================================================
     s_max <- fixed(300)
-    label("Maximal fold reduction in effective polymyxin via adaptive resistance (S_max; per Cheah 2016)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal fold reduction in effective polymyxin via adaptive resistance; S_max; per Cheah 2016 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     sc50 <- fixed(36.5)
-    label("Adaptive-resistance half-saturation polymyxin concentration (mg/L; SC50;, inherited from Bulitta 2015)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
+    label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
     k_adapt <- 15.2
-    label("Adaptation rate constant for R_adaptive turnover (1/h; k_adapt)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # Fitness cost (Eq 10) -- ESTIMATED for FADDI-AB030
     # ===============================================================
     g_inhib_max <- 0.991
-    label("Maximal fitness cost associated with adaptive resistance (max; unitless)")  # Cheah 2016 Table 1, FADDI-AB030
+    label("Maximal fitness cost associated with adaptive resistance; max (unitless)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
     # Medium / physical constants (inherited; see ATCC 19606 file)
     # ===============================================================
     kd_cations <- fixed(200)
-    label("Receptor dissociation constant for Mg2+/Ca2+ (umol/L; Kd_cations; per Bulitta 2010)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (g)
+    label("Receptor dissociation constant for Mg2+/Ca2+; Kd_cations; per Bulitta 2010 (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (g)
     kd_polymyxin <- fixed(0.3)
-    label("Receptor dissociation constant for polymyxin (umol/L; Kd_polymyxin; per Bulitta 2010)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (g)
+    label("Receptor dissociation constant for polymyxin; Kd_polymyxin; per Bulitta 2010 (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (g)
     mw_polymyxin <- fixed(1.163)
-    label("Mean polymyxin molar mass (mg/umol; MW_polymyxin; 1163 g/mol per Bulitta 2010 colistin reference)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Methods + Table 1 footnote
+    label("Mean polymyxin molar mass; MW_polymyxin; 1163 g/mol per Bulitta 2010 colistin reference (mg/umol)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Methods + Table 1 footnote
     c_cations <- fixed(1138)
-    label("Sum of Mg2+ and Ca2+ in CAMHB (umol/L; C_cations; per Bulitta 2010 Table 1 footnote f)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (f)
+    label("Sum of Mg2+ and Ca2+ in CAMHB; C_cations; per Bulitta 2010 Table 1 footnote f (umol/L)")  # Bulitta JB et al. 2010 AAC 54:2051-2062, Table 1 footnote (f)
 
     # ===============================================================
     # Residual error -- not reported in Cheah 2016
     # ===============================================================
     addSd <- fixed(0.01)
-    label("Additive residual SD on log10 CFU/mL (tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe)")  # Cheah 2016 does NOT report residual error SD
+    label("Additive residual SD on log10 CFU/mL; tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe (unitless)")  # Cheah 2016 does NOT report residual error SD
   })
 
   model({

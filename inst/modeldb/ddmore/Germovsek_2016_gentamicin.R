@@ -88,10 +88,14 @@ Germovsek_2016_gentamicin <- function() {
   population <- list(
     n_subjects = 205,
     n_studies = 3,
-    age_range = "Neonates and infants; postnatal age (PNA) and postmenstrual age (PMA) ranges not extractable from the DDMORE bundle (Germovsek 2016 PDF not available when this model was built).",
-    weight_range = "Not extractable from DDMORE bundle (Germovsek 2016 PDF not available when this model was built). The bundle's simulated dataset uses 2.12 kg as a representative weight (preterm neonate).",
-    sex_female_pct = "Not extractable from DDMORE bundle.",
-    race_ethnicity = "Not extractable from DDMORE bundle.",
+    age_range = paste(
+      "Neonates and infants, model-building data set (Germovsek 2016 Table 1, median (range)):",
+      "postmenstrual age 33.0 (23.3-43.8) weeks, postnatal age 5.4 (1-66) days (day of birth = day 1),",
+      "gestational age 34.0 (23.3-42.1) weeks."
+    ),
+    weight_range = "2.12 (0.53-5.05) kg, median (range) at treatment initiation (Germovsek 2016 Table 1, model-building data set).",
+    sex_female_pct = 43.4, # Germovsek 2016 Table 1: 89 of 205 females (43%)
+    race_ethnicity = "Not reported in Germovsek 2016.",
     disease_state = "Neonates and infants receiving gentamicin (typical clinical indication: suspected or confirmed neonatal sepsis). Pooled across three studies: Glasgow (Thomson 1988), Uppsala (Nielsen 2009), and Estonia (unpublished).",
     dose_range = paste(
       "Gentamicin given as short IV infusions; doses in the bundle's simulated dataset",
@@ -101,13 +105,15 @@ Germovsek_2016_gentamicin <- function() {
     ),
     regions = "United Kingdom (Glasgow), Sweden (Uppsala), Estonia.",
     notes = paste(
-      "Population description is reconstructed from the .mod $PROBLEM/$DATA comments",
-      "(`data from Nielsen2009, Thomson1988, Estonia_unpub`) plus the PubMed abstract of",
-      "Germovsek 2016 AAC (PMID 27270281), which states 1,325 concentrations from 205 patients",
-      "in the meta-analysis phase. The full PDF was not available when this model was built;",
-      "detailed demographics (age range, weight range, sex distribution, race) could not be",
-      "cross-checked. The bundle's simulated dataset uses median covariates (WT = 2.12 kg,",
-      "PMA = 33 weeks, PNA = 5.4 days, CREAT = 78 umol/L) from the original analysis."
+      "Model-building data set: 1,325 concentrations from 205 neonates pooled from two published",
+      "studies (Thomson 1988, Glasgow; Nielsen 2009, Uppsala) and previously unpublished data from",
+      "an ampicillin/penicillin PK study in Estonia (Germovsek 2016 Results and Table 1). The",
+      "prospective evaluation data set (163 neonates, 483 concentrations, five UK hospitals) had",
+      "WT 2.03 (0.48-5.05) kg, PMA 34.9 (24-43.3) weeks and PNA 6 (1-78) days. Germovsek 2016",
+      "Discussion: because of the range of data behind the typical-for-PMA serum creatinine, the",
+      "model can be used for a neonate with a PMA below 44 weeks or a term neonate under 4 weeks",
+      "of age. The median covariates of the model-building data set (WT = 2.12 kg, PMA = 33",
+      "weeks, PNA = 5.4 days, CREAT = 78 umol/L) are the bundle's simulated-dataset values."
     )
   )
 
@@ -125,14 +131,14 @@ Germovsek_2016_gentamicin <- function() {
     # Maturation parameters for CL (Hill-type function of postmenstrual age, weeks).
     # T50 and Hill are FIXED in the source ($THETA 55.4 FIX, 3.33 FIX); values are
     # carried over with fixed() so estimation will not perturb them.
-    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50 (weeks PMA)")  # .lst TH7 = 55.4 (FIXED)
+    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50, PMA (week)")  # .lst TH7 = 55.4 (FIXED)
     hill_pma <- fixed(3.33);  label("Postmenstrual-age maturation Hill exponent (unitless)")  # .lst TH8 = 3.33 (FIXED)
 
     # Postnatal-age (PNA) saturable effect on CL: PNAF = PNA_days / (P50 + PNA_days)
-    p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (days)")  # .lst TH10 = 1.70
+    p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (day)")  # .lst TH10 = 1.70
 
     # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^e_creat_cl
-    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless")  # .lst TH9 = -0.130
+    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
 
     # Allometric exponents (hard-coded in the source $PK; not estimated)
     e_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
@@ -151,8 +157,8 @@ Germovsek_2016_gentamicin <- function() {
 
     # Residual error: combined proportional + additive on the linear scale.
     # NONMEM $SIGMA reports variances; nlmixr2 expects standard deviations.
-    propSd <- sqrt(0.0360); label("Proportional residual error (fraction; SD scale)")  # .lst SIGMA(1,1) = 0.0360
-    addSd  <- sqrt(0.0164); label("Additive residual error (mg/L; SD scale)")          # .lst SIGMA(2,2) = 0.0164
+    propSd <- sqrt(0.0360); label("Proportional residual error; SD scale (fraction)")  # .lst SIGMA(1,1) = 0.0360
+    addSd  <- sqrt(0.0164); label("Additive residual error; SD scale (mg/L)")          # .lst SIGMA(2,2) = 0.0164
   })
   model({
     # 1. Covariate transforms back to source-paper units (weeks, days)

@@ -217,10 +217,10 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # syngeneic-mouse study. Values from the paper's Methods, which are more
     # precise than the rounded exponents printed in Table S5.
     # ------------------------------------------------------------------
-    sl_cov <- fixed(0); label("MCA205-2 study coefficient on sl (log scale)")  # Methods: "sLcov = 0"; Table S5 sL * exp(0)
-    sr_cov <- fixed(0.5308); label("MCA205-2 study coefficient on sr (log scale)")  # Methods: "sRcov = 0.5308"; Table S5 prints the rounded exp(0.531)
-    vado_cov <- fixed(-3); label("MCA205-2 study coefficient on vado (log scale)")  # Methods: "Vadocov = -3"; Table S5 Vado * exp(-3)
-    tvin_cov <- fixed(0.69); label("MCA205-2 study coefficient on the initial tumour volume (log scale)")  # Methods: "TVincov = 0.69"; Table S5 TVin * exp(0.69)
+    sl_cov <- fixed(0); label("MCA205-2 study coefficient on sl (log scale) (unitless)")  # Methods: "sLcov = 0"; Table S5 sL * exp(0)
+    sr_cov <- fixed(0.5308); label("MCA205-2 study coefficient on sr (log scale) (unitless)")  # Methods: "sRcov = 0.5308"; Table S5 prints the rounded exp(0.531)
+    vado_cov <- fixed(-3); label("MCA205-2 study coefficient on vado (log scale) (unitless)")  # Methods: "Vadocov = -3"; Table S5 Vado * exp(-3)
+    tvin_cov <- fixed(0.69); label("MCA205-2 study coefficient on the initial tumour volume (log scale) (unitless)")  # Methods: "TVincov = 0.69"; Table S5 TVin * exp(0.69)
   })
 
   model({

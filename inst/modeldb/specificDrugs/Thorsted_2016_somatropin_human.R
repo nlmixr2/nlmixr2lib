@@ -110,34 +110,34 @@ Thorsted_2016_somatropin_human <- function() {
     # values for a 70 kg man (allometric scaling from rat Table 2:
     # CL, Q, Vmax with exponent 0.75; Vc, Vp with exponent 0.9;
     # ka1, ka2 with exponent -0.25; KM unscaled).
-    lcl     <- log(3.88);     label("Linear clearance CL (L/h) at 70 kg")                  # Table 3
-    lvmax   <- log(1565);     label("Michaelis-Menten Vmax (ug/h) at 70 kg")               # Table 3
-    lkm     <- log(358);      label("Michaelis-Menten KM (ug/L = ng/mL)")                  # Table 3 (text: KM not scaled; Table 3 column lists 403 but Methods state KM was not scaled - see vignette Errata)
-    lvc     <- log(2.51);     label("Central volume of distribution Vc (L) at 70 kg")     # Table 3
-    lq      <- log(1.37);     label("Inter-compartmental clearance Q (L/h) at 70 kg")     # Table 3
-    lvp     <- log(2.94);     label("Peripheral volume of distribution Vp (L) at 70 kg")  # Table 3
-    lka1    <- log(0.587);    label("First-order SC absorption rate ka1 (1/h) at 70 kg - direct path with added transit") # Table 3
-    lka2    <- log(0.237);    label("First-order SC absorption rate ka2 (1/h) at 70 kg - delayed via transit") # Table 3
+    lcl     <- log(3.88);     label("Linear clearance CL at 70 kg (L/h)")                  # Table 3
+    lvmax   <- log(1565);     label("Michaelis-Menten Vmax at 70 kg (ug/h)")               # Table 3
+    lkm     <- log(358);      label("Michaelis-Menten KM (ug/L)")                  # Table 3 (text: KM not scaled; Table 3 column lists 403 but Methods state KM was not scaled - see vignette Errata)
+    lvc     <- log(2.51);     label("Central volume of distribution Vc at 70 kg (L)")     # Table 3
+    lq      <- log(1.37);     label("Inter-compartmental clearance Q at 70 kg (L/h)")     # Table 3
+    lvp     <- log(2.94);     label("Peripheral volume of distribution Vp at 70 kg (L)")  # Table 3
+    lka1    <- log(0.587);    label("First-order SC absorption rate ka1 at 70 kg - direct path with added transit (1/h)") # Table 3
+    lka2    <- log(0.237);    label("First-order SC absorption rate ka2 at 70 kg - delayed via transit (1/h)") # Table 3
 
     # Bioavailabilities - corrected SC absorption model (paper Figure 5
     # narrative: F2 reduced from 0.833 to 0.50 and one transit
     # compartment added to the ka1 path).
     lfdepot  <- log(0.0316);  label("Bioavailability F1 through ka1 SC path (fraction)")   # Table 3 (inherited from rat)
-    lfdepot2 <- log(0.500);   label("Bioavailability F2 through ka2 SC path (fraction) - corrected from rat 0.833 to 0.50") # Results - corrected SC absorption
+    lfdepot2 <- log(0.500);   label("Bioavailability F2 through ka2 SC path; corrected from rat 0.833 to 0.50 (fraction)") # Results - corrected SC absorption
 
     # PD structural parameters - Thorsted 2016 Table 3 human predicted.
     # The rat CPLAG effect-delay chain is intentionally dropped for the
     # human prediction (paper: "The effect delay for rats was not
     # included for predictions, as patients had only been deprived of
     # rhGH for 1 week in order to washout IGF-1").
-    lkout   <- log(0.0178);   label("First-order IGF-1 degradation rate kout (1/h) at 70 kg") # Table 3
-    lrbase     <- fixed(log(65)); label("Baseline IGF-1 R0 (ng/mL) - human population mean (Laursen 1996)") # Table 3 / Methods
-    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline (unscaled from rat)") # Table 3
-    lec50   <- log(16.3);     label("rhGH concentration for 50% Emax (ug/L = ng/mL; unscaled from rat)") # Table 3
+    lkout   <- log(0.0178);   label("First-order IGF-1 degradation rate kout at 70 kg (1/h)") # Table 3
+    lrbase     <- fixed(log(65)); label("Baseline IGF-1 R0 - human population mean; Laursen 1996 (ng/mL)") # Table 3 / Methods
+    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline; unscaled from rat (unitless)") # Table 3
+    lec50   <- log(16.3);     label("rhGH concentration for 50% Emax; unscaled from rat (ug/L)") # Table 3
 
     # Allometric exponents - fixed at canonical values per Methods.
     e_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods
-    e_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp (unitless) - human")   # Methods / Figure 4
+    e_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp; human (unitless)")   # Methods / Figure 4
     e_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2, kout (unitless)")   # Methods
 
     # IIV - inherited from the rat fit (Thorsted 2016 Methods: "with
@@ -154,7 +154,7 @@ Thorsted_2016_somatropin_human <- function() {
     # Residual error - Thorsted 2016 Methods (Prediction of human
     # PKPD): fixed values used in the simulation-based validation.
     propSd       <- fixed(0.25); label("Proportional residual error on rhGH plasma concentration (fraction)")  # Methods - human validation
-    addSd        <- fixed(0.25); label("Additive residual SD on rhGH plasma concentration (ng/mL = ug/L)")      # Methods - human validation
+    addSd        <- fixed(0.25); label("Additive residual SD on rhGH plasma concentration (ng/mL)")      # Methods - human validation
     addSd_IGF1   <- fixed(10);   label("Additive residual SD on IGF-1 plasma concentration (ng/mL)")            # Methods - human validation
   })
 

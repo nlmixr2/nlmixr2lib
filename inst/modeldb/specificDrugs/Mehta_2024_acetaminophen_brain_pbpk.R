@@ -171,7 +171,7 @@ Mehta_2024_acetaminophen_brain_pbpk <- function() {
     etalf_sout ~ fixed(1^2) # Table S2, Qsout CV 100%; code rand(Normal(0,1))
 
     # ---- Residual error: not reported (forward simulation only).
-    propSd <- fixed(0); label("Proportional residual error on plasma acetaminophen (fraction; not reported)") # not reported: forward-simulation model
+    propSd <- fixed(0); label("Proportional residual error on plasma acetaminophen; not reported (fraction)") # not reported: forward-simulation model
   })
 
   model({

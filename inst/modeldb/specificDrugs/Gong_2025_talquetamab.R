@@ -147,11 +147,11 @@ Gong_2025_talquetamab <- function() {
     #
     # Total clearance (Table S5 footnote a, Figure S5):
     #   CL = CL0 * CLPCT + CL0 * (1 - CLPCT) * exp(-KDES * t)
-    #      = CL0 * (1 + (CLPCT - 1) * (1 - exp(-KDES * t)))
-    # which is the registered fractional exponential form with
-    # cl_exp_famp = CLPCT - 1 (signed; negative = decline).
+    # which is the registered multiplicative-asymptote exponential form with
+    # cl_exp_finf = CLPCT, the positive steady-state-to-baseline ratio that
+    # carries a log-normal random effect.
     lcl <- log(2.08); label("Total clearance at the start of treatment CL0 at 74.8 kg, IgG myeloma, ISS I (L/day)") # Table S5: CL0 = 2.08 L/day, RSE 6.58%
-    cl_exp_famp <- 0.512 - 1; label("Fractional change of CL0 at steady state, CLPCT - 1 (unitless)") # Table S5: CLPCT = 0.512, RSE 4.32%
+    lcl_exp_finf <- log(0.512); label("Steady-state clearance as a fraction of CL0, CLPCT (unitless)") # Table S5: CLPCT = 0.512, RSE 4.32%
     lcl_exp_kdes <- log(0.0229); label("First-order rate constant for the decline of the time-dependent clearance KDES (1/day)") # Table S5: KDES = 0.0229 1/day, RSE 7.21%
     lvc <- log(4.30); label("Central volume of distribution V1 at 74.8 kg (L)") # Table S5: V1 = 4.30 L, RSE 2.54%
     lq <- log(1.01); label("Intercompartmental clearance Q (L/day)") # Table S5: Q = 1.01 L/day, RSE 6.10%
@@ -169,10 +169,9 @@ Gong_2025_talquetamab <- function() {
     # Interindividual variability. Table S5 reports IIV as CV% only, with no
     # covariances. Methods: random effects were 'modeled as log-normal
     # distribution', and the paper does not state its CV definition, so the
-    # exact log-normal relation omega^2 = log(1 + CV^2) is used. The CLPCT
-    # eta acts multiplicatively on CLPCT itself (see model()).
+    # exact log-normal relation omega^2 = log(1 + CV^2) is used.
     etalcl ~ log(1 + 0.517^2) # Table S5: IIV CL0 51.7%, shrinkage 20.0%
-    etacl_exp_famp ~ log(1 + 0.597^2) # Table S5: IIV CLPCT 59.7%, shrinkage 23.3%
+    etalcl_exp_finf ~ log(1 + 0.597^2) # Table S5: IIV CLPCT 59.7%, shrinkage 23.3%
     etalvc ~ log(1 + 0.223^2) # Table S5: IIV V1 22.3%, shrinkage 53.2%
     etalcl_exp_kdes ~ log(1 + 0.674^2) # Table S5: IIV KDES 67.4%, shrinkage 52.9%
     etalq ~ log(1 + 0.394^2) # Table S5: IIV Q 39.4%, shrinkage 65.9%
@@ -195,10 +194,8 @@ Gong_2025_talquetamab <- function() {
       (1 + e_mm_nigg_cl * MM_NIGG) *
       (1 + e_iss_ii_iii_cl * (ISS_II + ISS_III))
 
-    # CLPCT is log-normal around its typical value 1 + cl_exp_famp (Methods:
-    # all random effects log-normal); the individual amplitude follows.
-    clpct <- (1 + cl_exp_famp) * exp(etacl_exp_famp)
-    cl_exp_famp_i <- clpct - 1
+    # CLPCT is log-normal (Methods: all random effects log-normal).
+    cl_exp_finf <- exp(lcl_exp_finf + etalcl_exp_finf)
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes)
 
     vc <- exp(lvc + etalvc) * (WT / 74.8)^e_wt_vc
@@ -210,7 +207,7 @@ Gong_2025_talquetamab <- function() {
 
     # 2. Total clearance. `t` is time since the first talquetamab dose (the
     # paper's 'time (in days)'), so the first dose must be at t = 0.
-    cl <- cl0 * (1 + cl_exp_famp_i * (1 - exp(-cl_exp_kdes * t)))
+    cl <- cl0 * (cl_exp_finf + (1 - cl_exp_finf) * exp(-cl_exp_kdes * t))
 
     # 3. Micro-constants
     kel <- cl / vc

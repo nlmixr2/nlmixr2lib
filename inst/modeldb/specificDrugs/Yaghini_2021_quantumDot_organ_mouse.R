@@ -56,12 +56,12 @@ Yaghini_2021_quantumDot_organ_mouse <- function() {
     # Results: residual variability 'was characterised by a proportional and
     # additive error model'; Table 2 prints no residual-error values, so every
     # magnitude is a zero placeholder.
-    propSd <- fixed(0); label("Proportional residual error on blood (fraction; not reported)") # not reported in Table 2
-    addSd <- fixed(0); label("Additive residual error on blood (ug/L; not reported)") # not reported in Table 2
-    propSd_Cliver <- fixed(0); label("Proportional residual error on liver (fraction; not reported)") # not reported in Table 2
-    addSd_Cliver <- fixed(0); label("Additive residual error on liver (ug/L; not reported)") # not reported in Table 2
-    propSd_Cspleen <- fixed(0); label("Proportional residual error on spleen (fraction; not reported)") # not reported in Table 2
-    addSd_Cspleen <- fixed(0); label("Additive residual error on spleen (ug/L; not reported)") # not reported in Table 2
+    propSd <- fixed(0); label("Proportional residual error on blood; not reported (fraction)") # not reported in Table 2
+    addSd <- fixed(0); label("Additive residual error on blood; not reported (ug/L)") # not reported in Table 2
+    propSd_Cliver <- fixed(0); label("Proportional residual error on liver; not reported (fraction)") # not reported in Table 2
+    addSd_Cliver <- fixed(0); label("Additive residual error on liver; not reported (ug/L)") # not reported in Table 2
+    propSd_Cspleen <- fixed(0); label("Proportional residual error on spleen; not reported (fraction)") # not reported in Table 2
+    addSd_Cspleen <- fixed(0); label("Additive residual error on spleen; not reported (ug/L)") # not reported in Table 2
   })
   model({
     cl <- exp(lcl)

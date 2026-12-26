@@ -74,9 +74,9 @@ Thakre_2022_risankizumab <- function() {
     # Typical values are for the reference subject (70 kg, age 52, ALB 45 g/L,
     # CREAT 70.73 umol/L, CRP 5.21 mg/L [hs-CRP]).
     lcl     <- log(0.248); label("Clearance (L/day)")                         # Thakre 2022 Table 1
-    lvc     <- log(4.71);  label("Central volume of distribution (Vc / V1, L)")   # Thakre 2022 Table 1
+    lvc     <- log(4.71);  label("Central volume of distribution; Vc / V1 (L)")   # Thakre 2022 Table 1
     lq      <- log(0.839); label("Intercompartmental clearance (L/day)")       # Thakre 2022 Table 1
-    lvp     <- log(4.26);  label("Peripheral volume of distribution (Vp / V2, L)")# Thakre 2022 Table 1
+    lvp     <- log(4.26);  label("Peripheral volume of distribution; Vp / V2 (L)")# Thakre 2022 Table 1
     lka     <- log(0.218); label("First-order SC absorption rate (1/day)")    # Thakre 2022 Table 1
     lfdepot <- log(0.835); label("Absolute SC bioavailability F on the log scale (fraction)")                # Thakre 2022 Table 1
 

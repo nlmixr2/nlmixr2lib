@@ -230,14 +230,14 @@ Niu_2017_veliparib <- function() {
     #    (X/F). Niu 2017 Results: "A 2-compartment model with first-order
     #    absorption and lag time adequately described the concentration-time
     #    profile of veliparib."
-    lka   <- log(2.02)  ; label("Veliparib first-order absorption rate constant Ka (1/h, log scale)")    # Niu 2017 Table 2 'Ka (h-1) = 2.02' (%RSE 16.5; bootstrap median 2.02, 95%CI 1.59-2.93)
-    ltlag <- log(0.272) ; label("Veliparib absorption lag time tlag (h, log scale)")                     # Niu 2017 Table 2 'tlag (h) = 0.272' (%RSE 9.53; bootstrap median 0.270, 95%CI 0.241-0.318)
+    lka   <- log(2.02)  ; label("Veliparib first-order absorption rate constant Ka (1/h)")    # Niu 2017 Table 2 'Ka (h-1) = 2.02' (%RSE 16.5; bootstrap median 2.02, 95%CI 1.59-2.93)
+    ltlag <- log(0.272) ; label("Veliparib absorption lag time tlag (h)")                     # Niu 2017 Table 2 'tlag (h) = 0.272' (%RSE 9.53; bootstrap median 0.270, 95%CI 0.241-0.318)
 
     # -- Veliparib disposition, two-compartment.
-    lvc   <- log(99.2)  ; label("Veliparib apparent central volume Vc/F at LBM = 48 kg (L, log scale)")  # Niu 2017 Table 2 'Vc/F (L) = 99.2' (%RSE 6.91; bootstrap median 99.1, 95%CI 89.5-119.6)
-    lvp   <- log(47.8)  ; label("Veliparib apparent peripheral volume Vp/F (L, log scale)")              # Niu 2017 Table 2 'Vp/F (L) = 47.8' (%RSE 10.2; bootstrap median 47.5, 95%CI 31.2-56.7)
-    lq    <- log(17.9)  ; label("Veliparib apparent intercompartmental clearance Q/F (L/h, log scale)")  # Niu 2017 Table 2 'Q/F (L h-1) = 17.9' (%RSE 18.1; bootstrap median 17.9, 95%CI 11.4-23.6)
-    lcl   <- log(17.3)  ; label("Veliparib total apparent clearance CL/F at CLCR = 95 mL/min (L/h, log scale)")  # Niu 2017 Table 2 'CL/F (L h-1) = 17.3' (%RSE 3.85; bootstrap median 17.3, 95%CI 15.9-19.1)
+    lvc   <- log(99.2)  ; label("Veliparib apparent central volume Vc/F at LBM = 48 kg (L)")  # Niu 2017 Table 2 'Vc/F (L) = 99.2' (%RSE 6.91; bootstrap median 99.1, 95%CI 89.5-119.6)
+    lvp   <- log(47.8)  ; label("Veliparib apparent peripheral volume Vp/F (L)")              # Niu 2017 Table 2 'Vp/F (L) = 47.8' (%RSE 10.2; bootstrap median 47.5, 95%CI 31.2-56.7)
+    lq    <- log(17.9)  ; label("Veliparib apparent intercompartmental clearance Q/F (L/h)")  # Niu 2017 Table 2 'Q/F (L h-1) = 17.9' (%RSE 18.1; bootstrap median 17.9, 95%CI 11.4-23.6)
+    lcl   <- log(17.3)  ; label("Veliparib total apparent clearance CL/F at CLCR = 95 mL/min (L/h)")  # Niu 2017 Table 2 'CL/F (L h-1) = 17.3' (%RSE 3.85; bootstrap median 17.3, 95%CI 15.9-19.1)
 
     # -- Split of total apparent clearance into the renal and the M8-forming
     #    arm. Niu 2017 Methods "Base Model": "Using current data, the fraction
@@ -261,10 +261,10 @@ Niu_2017_veliparib <- function() {
     # -- M8 disposition, two-compartment with first-order formation. Niu 2017
     #    Results: "The M8 PK was adequately described with a 2-compartment
     #    model."
-    lvc_m8 <- log(23.6) ; label("M8 apparent central volume Vc_met (L, log scale)")                      # Niu 2017 Table 2 'Vc_met (L) = 23.6' (%RSE 16.6; bootstrap median 23.5, 95%CI 16.3-33.8)
-    lvp_m8 <- log(51.4) ; label("M8 apparent peripheral volume Vp_met (L, log scale)")                   # Niu 2017 Table 2 'Vp_met (L) = 51.4' (%RSE 15.4; bootstrap median 51.3, 95%CI 33.0-70.2)
-    lq_m8  <- log(29.0) ; label("M8 apparent intercompartmental clearance Qmet (L/h, log scale)")        # Niu 2017 Table 2 'Qmet (L h-1) = 29.0' (%RSE 18.2; bootstrap median 29.0, 95%CI 21.0-43.6)
-    lcl_m8 <- log(22.8) ; label("M8 apparent clearance CLmet (L/h, log scale)")                          # Niu 2017 Table 2 'CLmet (L h-1) = 22.8' (%RSE 7.74; bootstrap median 22.7, 95%CI 19.2-28.8)
+    lvc_m8 <- log(23.6) ; label("M8 apparent central volume Vc_met (L)")                      # Niu 2017 Table 2 'Vc_met (L) = 23.6' (%RSE 16.6; bootstrap median 23.5, 95%CI 16.3-33.8)
+    lvp_m8 <- log(51.4) ; label("M8 apparent peripheral volume Vp_met (L)")                   # Niu 2017 Table 2 'Vp_met (L) = 51.4' (%RSE 15.4; bootstrap median 51.3, 95%CI 33.0-70.2)
+    lq_m8  <- log(29.0) ; label("M8 apparent intercompartmental clearance Qmet (L/h)")        # Niu 2017 Table 2 'Qmet (L h-1) = 29.0' (%RSE 18.2; bootstrap median 29.0, 95%CI 21.0-43.6)
+    lcl_m8 <- log(22.8) ; label("M8 apparent clearance CLmet (L/h)")                          # Niu 2017 Table 2 'CLmet (L h-1) = 22.8' (%RSE 7.74; bootstrap median 22.7, 95%CI 19.2-28.8)
 
     # -- Covariate effects. Both are median-centred power terms of the general
     #    form of Niu 2017 Eq. 3, theta_i = theta_TV * (cov_i/cov_med)^theta_cov.

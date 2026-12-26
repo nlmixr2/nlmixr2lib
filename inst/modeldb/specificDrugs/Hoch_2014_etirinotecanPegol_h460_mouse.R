@@ -19,6 +19,7 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     sep = " "
   )
   vignette <- "Hoch_2014_etirinotecanPegol"
+  dosing <- c("depot", "depot2", "tumor_sn38_irinotecan")
   paper_specific_compartments <- c("tumor_sn38", "tumor_sn38_irinotecan")
 
   units <- list(
@@ -90,7 +91,7 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # tumor SN38 exposure...': '... and 0.033 (day-1), 150, and 1.2 ug/g for
     # NCI-H460, respectively'.
     lkgrow <- log(0.033); label("Intrinsic tumor growth rate kgr (1/day)") # Results: kgr = 0.033 day-1 (NCI-H460)
-    ltsmax <- log(150); label("Gompertz limit of tumor growth Limit (relative tumor weight)") # Results: Limit = 150 (NCI-H460)
+    ltsmax <- log(150); label("Gompertz limit of tumor growth Limit; relative tumor weight (unitless)") # Results: Limit = 150 (NCI-H460)
     lec50 <- log(1.2); label("Tumor SN-38 concentration for half-maximal growth inhibition EC50 (ug/g)") # Results: EC50 = 1.2 ug/g (NCI-H460)
     emax <- fixed(1); label("Maximal fractional inhibition of tumor growth Emax (unitless)") # Methods, 'Tumor PK/PD analysis': 'Emax was fixed at a value of 1'
 
@@ -105,7 +106,7 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # both carry the same value.
     lka_fast <- log(4.60); label("Fast-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
     lka_slow <- log(0.120); label("Slow-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated); set equal to the elimination rate constant
-    logitfrel <- log(0.0893 / (1 - 0.0893)); label("Logit of the fast-release dose fraction (logit units)") # back-solved from Figure 3d: fraction 0.0893 (maintainer-estimated)
+    logitfrel <- log(0.0893 / (1 - 0.0893)); label("Logit of the fast-release dose fraction (unitless)") # back-solved from Figure 3d: fraction 0.0893 (maintainer-estimated)
     lkel_sn38 <- log(0.120); label("Elimination rate constant of tumor SN-38 after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
     lv_tumor_sn38 <- log(32.5); label("Apparent dose-to-tumor-concentration ratio for SN-38 after etirinotecan pegol ((mg/kg)/(ug/g))") # back-solved from Figure 3d (maintainer-estimated)
 
@@ -120,8 +121,8 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # --- Residual error -------------------------------------------------------
     # Not reported: the PD model was fitted to group-mean relative tumor volume by
     # nonlinear regression and the paper gives no error model. Fixed at zero.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight (fraction; not reported)") # not reported in Hoch 2014
-    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration (fraction; not reported)") # not reported in Hoch 2014
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight; not reported (fraction)") # not reported in Hoch 2014
+    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration; not reported (fraction)") # not reported in Hoch 2014
   })
 
   model({

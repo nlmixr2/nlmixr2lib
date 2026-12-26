@@ -195,7 +195,7 @@ Tse_2020_tofacitinib <- function() {
     # by unpublished population files, not estimated omegas. The
     # residual error is fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

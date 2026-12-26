@@ -69,7 +69,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     lkm <- log(21.58); label("Antibody concentration at half-maximal Michaelis-Menten elimination (nM)") # Table 2 'TV (Km), nM' 21.58 (%CV 26)
     lk12 <- log(0.0177); label("Distribution rate constant from central to peripheral compartment, kpt (1/h)") # Table 2 'TV (kpt), 1/h' 0.0177 (%CV 16)
     lk21 <- log(0.0118); label("Distribution rate constant from peripheral to central compartment, ktp (1/h)") # Table 2 'TV (ktp),1/h' 0.0118 (%CV 11)
-    dar <- fixed(4.6); label("Mean drug-to-antibody ratio of TAK-500 (mol TAK-676 per mol antibody)") # Table 2 'TV (DAR)' 4.6 Fixed
+    dar <- fixed(4.6); label("Mean drug-to-antibody ratio of TAK-500; mol TAK-676 per mol antibody (unitless)") # Table 2 'TV (DAR)' 4.6 Fixed
     lkdec <- log(0.0324); label("First-order deconjugation rate constant of the ADC to deconjugated antibody (1/h)") # Table 2 'TV (kdec), 1/h' 0.0324 (%CV 6); Results: deconjugation half-life 21 h
 
     # PD parameters -- Saravanakumar 2026 Table 2 'PD parameters'.

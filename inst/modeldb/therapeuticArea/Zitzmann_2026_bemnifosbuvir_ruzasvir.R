@@ -96,7 +96,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     ltau <- log(1.8 / 24)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table 3: tau_v = 1.8 h (RSE 4.82%) = 0.075 day
     lalpha_r <- fixed(log(40))
-    label("Maximum intracellular HCV RNA production rate alpha_R (RNA copies/day)") # Table 3: alpha_R = 40 /day, fixed (Methods: fixed from prior studies)
+    label("Maximum intracellular HCV RNA production rate alpha_R; RNA (copies/day)") # Table 3: alpha_R = 40 /day, fixed (Methods: fixed from prior studies)
     lrho <- fixed(log(8.18))
     label("Virion assembly and secretion rate rho (1/day)") # Table 3: rho = 8.18 /day, fixed
     lmu <- fixed(log(1))
@@ -142,7 +142,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     addSd_log10_viral_load <- fixed(0)
     label("Additive residual SD on log10 HCV RNA (log10 IU/mL)") # not reported in the paper
     addSd_lnalt <- fixed(0)
-    label("Additive residual SD on log ALT (log U/L)") # not reported in the paper
+    label("Additive residual SD on log ALT (unitless)") # not reported in the paper
   })
 
   model({

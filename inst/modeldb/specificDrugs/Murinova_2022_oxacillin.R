@@ -113,7 +113,7 @@ Murinova_2022_oxacillin <- function() {
     # so the effect is exponential in eGFR (mL/s/1.73 m^2). Table 2 and the
     # prose describe it as an additive 0.3 1/h per unit eGFR; the equation (the
     # Monolix covariate form) is encoded here -- see the vignette.
-    e_crcl_kel <- 0.3; label("Exponential eGFR effect on Ke (per mL/s/1.73 m^2)") # Table 2, beta_Ke_eGFR = 0.3 (R.S.E. 50.8%)
+    e_crcl_kel <- 0.3; label("Exponential eGFR effect on Ke (1/(mL/s/1.73 m^2))") # Table 2, beta_Ke_eGFR = 0.3 (R.S.E. 50.8%)
 
     # IIV. Table 2 heads these rows "Standard deviation of the random effects",
     # so the published values are SDs on the log scale and are squared here.

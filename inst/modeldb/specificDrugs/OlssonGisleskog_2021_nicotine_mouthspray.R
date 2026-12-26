@@ -138,7 +138,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     ltlag <- log(0.0230)
     label("Lag time of oromucosal absorption (h)") # Table 5 'Lag time (h)' 0.0230
     logitfsw <- logit(0.606)
-    label("Fraction of the dose swallowed at a 2-mg dose, Frsw (logit)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
+    label("Fraction of the dose swallowed at a 2-mg dose, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
     e_dose_nicotine_mg_fsw <- 0.0928
     label("Power exponent of (dose/2 mg) on the fraction swallowed (unitless)") # ESM output TH11 9.28E-02 (POWFRSW); reproduces Table 5 Frsw 64.6% at 4 mg
     lktr <- log(3.70)
@@ -153,9 +153,9 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     label("Time after the first dose of 50% onset of the clearance increase, Start (h)") # Table 5 'Start (h)' 3.37
     lcl_time_dur <- log(8.78)
     label("Duration of the clearance increase, Duration (h)") # Table 5 'Duration (h)' 8.78
-    lcl_time_max <- log(0.357)
+    cl_time_max <- 0.357
     label("Maximal fractional clearance increase, Emax (fraction)") # Table 5 'Emax (%)' 35.7
-    lcl_time_hill <- log(4.82)
+    cl_time_hill <- 4.82
     label("Steepness of onset and offset of the clearance increase, pow (unitless)") # Table 5 'pow' 4.82
 
     lfcentral <- log(4.84)
@@ -237,8 +237,6 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     tafd_spray <- tafd(depot_oral)
     if (is.na(tafd_spray)) tafd_spray <- 0
     if (tafd_spray < 1e-6) tafd_spray <- 1e-6
-    cl_time_max <- exp(lcl_time_max)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50)
     cl_time_dur <- exp(lcl_time_dur + etalcl_time_dur)
     cl_t_end <- cl_t50 + cl_time_dur

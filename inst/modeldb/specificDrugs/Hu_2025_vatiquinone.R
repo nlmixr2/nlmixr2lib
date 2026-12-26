@@ -349,11 +349,11 @@ Hu_2025_vatiquinone <- function() {
     # Hu 2025 Table 2 theta 4: TLAG1 = 2.787 h (ASE 0.044, 90% CI 2.715; 2.859)
     ld0       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
     # Hu 2025 Table 2 theta 3: TK0 = 6.034 h (ASE 0.102, 90% CI 5.866; 6.203)
-    logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm (FK0)")
+    logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm; FK0 (unitless)")
     # Hu 2025 Table 2 theta 1: FK0 = 0.744 (ASE 0.021, 90% CI 0.710; 0.779);
     # the Discussion states the complementary 25.6% goes through the
     # zero-order arm, so the two arms sum to the full relative dose.
-    lfdepot   <- fixed(log(1)) ; label("Relative bioavailability at the reference prandial and disease state (unitless, log-scale)")
+    lfdepot   <- fixed(log(1)) ; label("Relative bioavailability at the reference prandial and disease state (unitless)")
     # Anchor, not a paper-reported theta. Hu 2025 has no absolute-F data, so
     # relative bioavailability is defined as 1 at the model's reference
     # condition (medium-fat meal, no Friedreich's ataxia); every prandial and

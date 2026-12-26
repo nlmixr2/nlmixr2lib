@@ -66,13 +66,14 @@ He_2021_schisantherinA_cyp3a <- function() {
   covariateData <- list(
     CP_STA_UM = list(
       description = "Concentration of schisantherin A (STA) in the incubation, supplied as a covariate. This is the quantity the source calls I, the inhibitor concentration, in the inactivation-rate expression and in the Dixon-plot reversible-inhibition term. In this in-vitro model the column carries an incubation-buffer concentration rather than a plasma concentration, but the quantity and units (uM) are identical; same reuse rationale as CP_RIF_UM in Almond_2016_rifampicin_invitro.R.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "TDI assay (Methods 4.4): STA at 0, 0.25, 0.5, 1, 2 uM. RI assay (Methods 4.3): STA at 0, 0.125, 0.25, 0.5 uM.",
         "Held CONSTANT over the preincubation by the assay design (no depletion correction), so a static covariate value is the faithful encoding.",
-        "Set to 0 for the no-inhibitor control, at which kobs = 0 and enzyme_3a4 stays at 1 for all time and the reversible term is 1."
+        "Set to 0 for the no-inhibitor control, at which kobs = 0 and enzyme_3a4 stays at 1 for all time and the reversible term is 1.",
+        "Units: uM."
       ),
       source_name = "I (inhibitor concentration)"
     )
@@ -127,7 +128,7 @@ He_2021_schisantherinA_cyp3a <- function() {
     # Flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model (fraction of control)")
+    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model; fraction of control (fraction)")
   })
 
   model({

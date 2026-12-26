@@ -100,7 +100,7 @@ Li_2026_rosuvastatin <- function() {
     ld2 <- log(7.3); label("Duration of the zero-order input into central, D2 (h)") # Table S4 RSV D2 7.3 (RSE 3.10%)
 
     e_gut_clostridium_xivb_pct_cl <- -0.0847; label("Power exponent of Clostridium_XlVb/0.0628 on CL/F (unitless)") # Table S4 'Clostridium_XlVb on CL/F' -0.0847 (RSE 32.8%); Eq. 5
-    e_abcg2_het_cl <- 0.741; label("CL/F ratio of BCRP decreased-function (rs2231142 GT) to normal-function subjects (ratio)") # Table S4 'BCRP DecF on CL/F' 0.741 (RSE 12.3%); Eq. 5
+    e_abcg2_het_cl <- 0.741; label("CL/F ratio of BCRP decreased-function (rs2231142 GT) to normal-function subjects (unitless)") # Table S4 'BCRP DecF on CL/F' 0.741 (RSE 12.3%); Eq. 5
 
     etalcl ~ 0.134 # Table S4 RSV omega^2 (CL/F) 0.134 (RSE 31.3%)
     etalvc ~ 0.292 # Table S4 RSV omega^2 (VC/F) 0.292 (RSE 53.4%)

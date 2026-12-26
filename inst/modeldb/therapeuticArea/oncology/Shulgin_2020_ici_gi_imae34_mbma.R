@@ -66,7 +66,7 @@ Shulgin_2020_ici_gi_imae34_mbma <- function() {
     # total grade 3/4 trAE results, model 4 was shown to be the optimal model'
     # for gastrointestinal imAEs.
     logit_ref <- -3.4
-    label("Logit of the grade 3/4 gastrointestinal imAE rate at zero anti-CTLA-4 exposure (unitless logit)") # Supplemental Table 1 GI Model 4, beta0 = -3.4 (SE 0.15, p<0.001)
+    label("Logit of the grade 3/4 gastrointestinal imAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 GI Model 4, beta0 = -3.4 (SE 0.15, p<0.001)
 
     e_cnorm_ctla4_logit <- 0.003
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 GI Model 4, beta1 = 0.003 (SE 0.0005, p<0.001)
@@ -79,7 +79,7 @@ Shulgin_2020_ici_gi_imae34_mbma <- function() {
     # residual below exists only so rxode2 has an error model to attach to
     # the typical-value probability; it is NOT a published quantity.
     addSd_prob_gi_imae_grade34 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value cohort gastrointestinal imAE proportion; no source residual") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value cohort gastrointestinal imAE proportion; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

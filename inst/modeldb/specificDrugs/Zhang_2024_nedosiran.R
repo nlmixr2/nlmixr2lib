@@ -126,7 +126,7 @@ Zhang_2024_nedosiran <- function() {
     # values stay inside (0, 1); see the etalogitffo comment for the evidence
     # that the paper estimated it on a bounded scale too.
     # ==========================================================================
-    logitffo <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (logit units)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
+    logitffo <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
     lka1     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
     lka2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
 
@@ -158,7 +158,7 @@ Zhang_2024_nedosiran <- function() {
     # The paper prints it as a percentage (64.5%) with a "%CV" between-subject
     # variability; see the etalogitimax comment for why that variability cannot
     # be log-normal on Imax.
-    logitimax <- qlogis(0.645)                ; label("Logit of the maximum inhibitory effect Imax (logit units)")      # Table 2: Imax = 64.5% (%RSE 3.3)
+    logitimax <- qlogis(0.645)                ; label("Logit of the maximum inhibitory effect Imax (unitless)")      # Table 2: Imax = 64.5% (%RSE 3.3)
 
     # ==========================================================================
     # Between-subject variability.

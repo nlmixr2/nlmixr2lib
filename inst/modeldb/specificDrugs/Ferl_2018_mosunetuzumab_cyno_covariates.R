@@ -68,9 +68,9 @@ Ferl_2018_mosunetuzumab_cyno_covariates <- function() {
     lkm <- log(31.1); label("Michaelis-Menten constant KM (ug/mL)") # Table S3 KM = 31.1 ug/mL
 
     # Linear covariate slopes, Eq. (6): p = p_pop * (1 + theta * (cov - median)).
-    e_cd4_abs_cl_exp_inf <- 0.000314; label("Linear effect of baseline CD4+ count on CL1 (per cell/uL, centred at 2134)") # Table S3 theta_cov CD4,CL1 = 0.000314
-    e_cd4_abs_vmax_exp_kdes <- 0.000371; label("Linear effect of baseline CD4+ count on lambda1 (per cell/uL, centred at 2134)") # Table S3 theta_cov CD4,lambda1 = 0.000371
-    e_wt_cl_exp_kdes <- -0.562; label("Linear effect of body weight on lambda2 (per kg, centred at 3.12 kg)") # Table S3 theta_cov BWT,lambda2 = -0.562
+    e_cd4_abs_cl_exp_inf <- 0.000314; label("Linear effect of baseline CD4+ count on CL1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,CL1 = 0.000314
+    e_cd4_abs_vmax_exp_kdes <- 0.000371; label("Linear effect of baseline CD4+ count on lambda1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,lambda1 = 0.000371
+    e_wt_cl_exp_kdes <- -0.562; label("Linear effect of body weight on lambda2; centred at 3.12 kg (1/kg)") # Table S3 theta_cov BWT,lambda2 = -0.562
 
     # Table S2 variance-covariance matrix, order CL2_0, Vmax_0, CL1, CLd, V1, V2. Although Table S2
     # is captioned as the base Model VI matrix, its diagonal reproduces the Table S3 %CVs through
@@ -88,7 +88,7 @@ Ferl_2018_mosunetuzumab_cyno_covariates <- function() {
     ) # Table S2
 
     # Supplement section B.9: proportional error model; magnitude not reported.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
   model({
     ka <- exp(lka)

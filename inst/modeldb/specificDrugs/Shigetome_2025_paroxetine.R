@@ -72,7 +72,7 @@ Shigetome_2025_paroxetine <- function() {
     label("Apparent oral clearance CL/F at the reference age (41.5 y) and weight (58.6 kg) (L/h)")  # Shigetome 2025 Table S2, CL = 23.6 (RSE 4.75%, bootstrap 95% CI 21.4-25.9)
 
     lvc <- fixed(log(1010))
-    label("Apparent central volume of distribution Vd/F (L); mean body weight 58.6 kg times the literature Vd/F 17.2 L/kg, not estimated here")  # Shigetome 2025 Methods 2.3 and Table S2, Vd/F = 1010 L, NONMEM $THETA "1010 FIX"
+    label("Apparent central volume of distribution Vd/F; mean body weight 58.6 kg times the literature Vd/F 17.2 L/kg, not estimated here (L)")  # Shigetome 2025 Methods 2.3 and Table S2, Vd/F = 1010 L, NONMEM $THETA "1010 FIX"
 
     e_age_cl <- -0.536
     label("Power exponent on (AGE / 41.5) for CL/F (unitless)")  # Shigetome 2025 Results 3.2 equation and Table S2 (RSE 25.4%, bootstrap 95% CI -0.790 to -0.270)

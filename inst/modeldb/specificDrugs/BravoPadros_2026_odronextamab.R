@@ -177,7 +177,7 @@ BravoPadros_2026_odronextamab <- function() {
 
     # Residual error: additive on log-transformed concentrations
     # (Appendix S1 $ERROR: Y = LOG(IPRED) + EPS(1)); Table 2 variance 0.136.
-    expSd <- sqrt(0.136); label("Additive residual error on the log scale (SD)") # Table 2: residual variance = 0.136 (ln mg/L)
+    expSd <- sqrt(0.136); label("Additive residual error on the log scale; SD (unitless)") # Table 2: residual variance = 0.136 (ln mg/L)
   })
   model({
     # Unit conversions of the canonical covariate columns to the units the

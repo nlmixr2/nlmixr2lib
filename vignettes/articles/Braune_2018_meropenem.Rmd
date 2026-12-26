@@ -308,8 +308,14 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 
 ```{r simulate}
 sim <- rxode2::rxSolve(mod, events, keep = c("arm"), covsInterpolation = "locf",
-                       returnType = "data.frame")
-stopifnot(all(sim$Cc[!is.na(sim$Cc)] >= 0))
+                       returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+# A high-clearance subject decays to ~1e-60 mg/L by 48 h, where the integrator
+# returns values scattered around zero at the size of its absolute tolerance:
+# over 20 cohort seeds at these tolerances the most negative Cc was -3e-13 mg/L.
+# A sign or mass-balance error would push Cc negative on the scale of the peak,
+# so the bound sits nine orders of magnitude below the peak and far above that
+# noise.
+stopifnot(all(sim$Cc[!is.na(sim$Cc)] >= -1e-9 * max(sim$Cc, na.rm = TRUE)))
 ```
 
 ```{r cohort-profiles, echo = FALSE}
@@ -538,9 +544,12 @@ stopifnot(max(abs(gate$cl_pct)) < 0.5, max(abs(gate$hl_pct)) < 0.5)
 ## Population NCA summary
 
 ```{r pknca-cohort}
+# Floor the integration noise around zero (bounded in the simulate chunk) so
+# that PKNCA does not reject a profile for a -1e-13 mg/L sample.
 sim_nca <- sim |>
   filter(!is.na(Cc)) |>
-  select(id, time, Cc, arm)
+  select(id, time, Cc, arm) |>
+  mutate(Cc = pmax(Cc, 0))
 sim_nca <- dplyr::bind_rows(
   sim_nca,
   sim_nca |> distinct(id, arm) |> mutate(time = 0, Cc = 0)

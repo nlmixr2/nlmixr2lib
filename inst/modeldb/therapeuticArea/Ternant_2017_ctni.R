@@ -40,14 +40,15 @@ Ternant_2017_ctni <- function() {
         "ventriculography, in percent of the left-ventricular",
         "circumference"
       ),
-      units = "% of ACS",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed, measured at the index PCI. Uncentred exponential",
         "effect on BTOT: BTOT = BTOT0 * exp(e_aar_btot * AREA_AT_RISK_PCT), so the",
         "tabulated BTOT is the value at AAR = 0 (Methods, 'Covariates').",
-        "Cohort median 34.8% [IQR 27.0-46.5] (Table 1)."
+        "Cohort median 34.8% [IQR 27.0-46.5] (Table 1).",
+        "Units: % of ACS."
       ),
       source_name = "AAR"
     ),
@@ -120,7 +121,7 @@ Ternant_2017_ctni <- function() {
     e_trt_btot <- -0.56
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 cTnI 'Arm on BTOT' = -0.56 (RSE 38%)
     e_aar_btot <- 0.019
-    label("Exponential effect of area at risk on BTOT (1/% ACS)") # Table 2 cTnI 'AAR on BTOT' = 0.019 (RSE 39%)
+    label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 cTnI 'AAR on BTOT' = 0.019 (RSE 39%)
     lb0 <- log(0.11)
     label("Central cTnI level at the first blood sample, initial condition B1(0) (mg/L)") # Table 2 cTnI 'B1' = 0.11 (RSE 41%)
 

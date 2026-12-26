@@ -109,7 +109,7 @@ Janssen_2017_cabazitaxel <- function() {
     # power-form; the linear form was selected over power and exponential
     # alternatives (Methods 'Modelling'; Results).
     e_cyp3a4_cl <- 1.71
-    label("Linear slope of cabazitaxel CL on (midazolam CL - 26 L/h) (L/h per L/h)")            # Table 2B metab-phenotype: y_clearance = 1.71, RSE 69%
+    label("Linear slope of cabazitaxel CL on (midazolam CL - 26 L/h) (L/h/(L/h))")            # Table 2B metab-phenotype: y_clearance = 1.71, RSE 69%
 
     # IIV is reported as %CV; convert to internal log-scale variance via
     # omega^2 = log(1 + CV^2).

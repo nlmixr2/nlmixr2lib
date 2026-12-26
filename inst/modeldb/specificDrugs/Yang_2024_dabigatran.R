@@ -135,10 +135,10 @@ Yang_2024_dabigatran <- function() {
     # 0.51%", which is an author slip: a 2.65% lag-time increase (0.48 ->
     # 0.49 h) cannot produce the observed 2.05 h postprandial Tmax delay
     # (Table 3), whereas 1 + 2.65 = 3.65-fold (0.48 -> 1.75 h) reproduces it.
-    e_fed_highfat_ka   <- -0.24; label("High-fat meal effect on ka (fractional deviation)")                            # Yang 2024 Table 4 "Postprandial on KA" = -0.24 (RSE 30%, 95% CI -0.39 to -0.10)
-    e_fed_highfat_tlag <-  2.65; label("High-fat meal effect on absorption lag time (fractional deviation)")           # Yang 2024 Table 4 "Postprandial on ALAG" = 2.65 (RSE 8.7%, 95% CI 2.20-3.10)
-    e_fed_highfat_cl   <-  0.51; label("High-fat meal effect on CL/F (fractional deviation)")                          # Yang 2024 Table 4 "Postprandial on CL" = 0.51 (RSE 25.5%, 95% CI 0.26-0.77)
-    e_abcb1_het_vc     <-  0.38; label("ABCB1 rs4148738 CT-heterozygote effect on V2/F (fractional deviation)")        # Yang 2024 Table 4 "rs4148738 on V2" = 0.38 (RSE 45.5%, 95% CI 0.04-0.71)
+    e_fed_highfat_ka   <- -0.24; label("High-fat meal effect on ka; fractional deviation (unitless)")                            # Yang 2024 Table 4 "Postprandial on KA" = -0.24 (RSE 30%, 95% CI -0.39 to -0.10)
+    e_fed_highfat_tlag <-  2.65; label("High-fat meal effect on absorption lag time; fractional deviation (unitless)")           # Yang 2024 Table 4 "Postprandial on ALAG" = 2.65 (RSE 8.7%, 95% CI 2.20-3.10)
+    e_fed_highfat_cl   <-  0.51; label("High-fat meal effect on CL/F; fractional deviation (unitless)")                          # Yang 2024 Table 4 "Postprandial on CL" = 0.51 (RSE 25.5%, 95% CI 0.26-0.77)
+    e_abcb1_het_vc     <-  0.38; label("ABCB1 rs4148738 CT-heterozygote effect on V2/F; fractional deviation (unitless)")        # Yang 2024 Table 4 "rs4148738 on V2" = 0.38 (RSE 45.5%, 95% CI 0.04-0.71)
 
     # ---- Inter-individual variability ------------------------------------
     # Yang 2024 Table 4 "Inter-individual variability (IIV)" block reports

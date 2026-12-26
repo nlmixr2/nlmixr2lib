@@ -20,18 +20,18 @@ Dickinson_2014_nevirapine <- function() {
   covariateData <- list(
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Combined with the 516G>T count into the three genotype groups of the Dickinson 2014 final (reduced) model: reference = 983TT with 516GG or GT; 983TT/516TT; 983TC with 516GG or GT. The 983TC/516GG-or-GT shift (-1.08 L/h) applies when this count is 1. No 983CC homozygotes were observed (Dickinson 2014 Results 'Pharmacogenetic analysis', TC 17.2%), so count 2 is outside the model's support and receives no 983 shift. The heterozygous 983TC with 516TT combination is not described in the source; the model adds both shifts for it (additive extrapolation).",
+      notes = "Time-fixed (germline genotype). Combined with the 516G>T count into the three genotype groups of the Dickinson 2014 final (reduced) model: reference = 983TT with 516GG or GT; 983TT/516TT; 983TC with 516GG or GT. The 983TC/516GG-or-GT shift (-1.08 L/h) applies when this count is 1. No 983CC homozygotes were observed (Dickinson 2014 Results 'Pharmacogenetic analysis', TC 17.2%), so count 2 is outside the model's support and receives no 983 shift. The heterozygous 983TC with 516TT combination is not described in the source; the model adds both shifts for it (additive extrapolation). Units: 0/1/2.",
       source_name = "GEN indicators for CYP2B6 c.983T>C (SNP3)"
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). In the Dickinson 2014 reduced final model 516GT was pooled with 516GG (5.3% difference, Results 'Multiple SNP analysis'), so only the homozygous 516TT group carries a shift (-0.696 L/h), applied when this count is 2. Cohort frequencies GT 48.7%, TT 16.2%.",
+      notes = "Time-fixed (germline genotype). In the Dickinson 2014 reduced final model 516GT was pooled with 516GG (5.3% difference, Results 'Multiple SNP analysis'), so only the homozygous 516TT group carries a shift (-0.696 L/h), applied when this count is 2. Cohort frequencies GT 48.7%, TT 16.2%. Units: 0/1/2.",
       source_name = "GEN indicators for CYP2B6 c.516G>T (SNP4)"
     ),
     OCC = list(

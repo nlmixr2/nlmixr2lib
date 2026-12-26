@@ -206,15 +206,15 @@ Kemal_2026_nemtabrutinib <- function() {
     # (paper Section 3.2 and NONMEM code, THETA(8) and THETA(9) FIX).
     # Reference weight 73.5 kg.
     # =================================================================
-    e_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F (unitless, ref 73.5 kg)")   # Table 2, fixed after initial WT-only fit
-    e_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F (unitless, ref 73.5 kg)")   # Table 2, fixed after initial WT-only fit
+    e_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
+    e_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
 
     # =================================================================
     # Continuous covariate power exponents (log-linear) on CL.
     # Reference values: age 68 years, albumin 41.2 g/L.
     # =================================================================
-    e_age_cl <- -0.503; label("Age power exponent on CL/F (unitless, ref 68 y)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
-    e_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F (unitless, ref 41.2 g/L)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
+    e_age_cl <- -0.503; label("Age power exponent on CL/F; ref 68 y (unitless)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
+    e_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F; ref 41.2 g/L (unitless)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
 
     # =================================================================
     # Categorical covariate fractional effects on CL (multiplicative,
@@ -244,7 +244,7 @@ Kemal_2026_nemtabrutinib <- function() {
     e_dis_other_vc    <- -0.0200;  label("Disease effect on Vc/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.0598 to 0.0198; RSE 102%)
 
     # Fractional effects on bioavailability F.
-    e_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
+    e_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference (unitless)")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
     e_ppi_f       <-  0.00232; label("PPI effect on F (fraction)")                                              # Table 2 (95% CI -0.0392 to 0.0438; RSE 915%)
     e_h2ra_f      <-  0.0264;  label("H2 antagonist effect on F (fraction)")                                    # Table 2 (95% CI -0.0419 to 0.0946; RSE 132%)
     e_antacid_f   <- -0.0360;  label("Antacid effect on F (fraction)")                                          # Table 2 (95% CI -0.0873 to 0.0154; RSE 72.8%)

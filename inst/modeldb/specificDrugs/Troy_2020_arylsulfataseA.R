@@ -153,8 +153,8 @@ Troy_2020_arylsulfataseA <- function() {
     # resulting volumes at the cohort median age of 36.5 months are
     # V_CSF = 0.0268 L and V_CNS = 1.566 L, matching the individual-level
     # medians of 0.0272 L and 1.58 L in Table 2.
-    lvcsf <- log(0.183);   label("Proportionality of V_CSF to the age-predicted physiologic CSF volume (unitless multiplier)")                    # Troy 2020 Table 1 theta1 = 0.183 (RSE 76.1%; 95% CI 0.0889, 1.72)
-    lvcns <- log(1.69);    label("Proportionality of V_CNS to the age-predicted white-matter + gray-matter volume (unitless multiplier)")         # Troy 2020 Table 1 theta2 = 1.69 (RSE 121%; 95% CI 0.421, 3.97)
+    lvcsf <- log(0.183);   label("Proportionality of V_CSF to the age-predicted physiologic CSF volume (unitless)")                    # Troy 2020 Table 1 theta1 = 0.183 (RSE 76.1%; 95% CI 0.0889, 1.72)
+    lvcns <- log(1.69);    label("Proportionality of V_CNS to the age-predicted white-matter + gray-matter volume (unitless)")         # Troy 2020 Table 1 theta2 = 1.69 (RSE 121%; 95% CI 0.421, 3.97)
     lqcsf <- log(0.00280); label("Intercompartmental clearance between csf and cns_tissue (L/h)")                                                 # Troy 2020 Table 1 theta3 = 0.00280 L/h (RSE 22.3%; 95% CI 0.000949, 0.0222)
     lktr  <- log(0.581);   label("First-order transit rate constant from csf to serum (1/h)")                                                     # Troy 2020 Table 1 theta4 K_trans = 0.581 /h (RSE 40.2%; 95% CI 0.0917, 0.809)
     lcl   <- log(3.01);    label("Systemic clearance from the central compartment at the reference weight of 15 kg (L/h)")                        # Troy 2020 Table 1 theta5 = 3.01 L/h (RSE 19.3%; 95% CI 2.10, 3.40)
@@ -196,8 +196,8 @@ Troy_2020_arylsulfataseA <- function() {
     # Table 1 reports sigma as the VARIANCE in the Estimate column and the SD in
     # the CV column (footnote b, "Reported as SD"): sqrt(0.963) = 0.981 and
     # sqrt(0.456) = 0.675, matching the printed SDs exactly.
-    expSd      <- sqrt(0.456); label("Serum residual SD on the log scale (log ng/mL)")                                                            # Troy 2020 Table 1 sigma(2,2) = 0.456 variance; SD 0.675 (RSE 6.09%, shrinkage 5.01%)
-    expSd_Ccsf <- sqrt(0.963); label("CSF residual SD on the log scale (log ng/mL)")                                                              # Troy 2020 Table 1 sigma(1,1) = 0.963 variance; SD 0.981 (RSE 11.5%, shrinkage 5.14%)
+    expSd      <- sqrt(0.456); label("Serum residual SD on the log scale; log ng/mL (unitless)")                                                            # Troy 2020 Table 1 sigma(2,2) = 0.456 variance; SD 0.675 (RSE 6.09%, shrinkage 5.01%)
+    expSd_Ccsf <- sqrt(0.963); label("CSF residual SD on the log scale; log ng/mL (unitless)")                                                              # Troy 2020 Table 1 sigma(1,1) = 0.963 variance; SD 0.981 (RSE 11.5%, shrinkage 5.14%)
   })
 
   model({

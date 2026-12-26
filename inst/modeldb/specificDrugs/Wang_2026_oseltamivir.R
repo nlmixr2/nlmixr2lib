@@ -102,11 +102,11 @@ Wang_2026_oseltamivir <- function() {
 
     # Oseltamivir carboxylate (OC) and conversion delay, Table 1 and Equations 12-14
     lktr <- log(6.15); label("Conversion-delay transit rate constant tau at 8 months (1/h)") # Table 1 tau1 = 6.15 (RSE 22.0%)
-    e_pna_ktr <- 0.0949; label("Additive slope of (PNA - 8 months) on tau (1/h per month)") # Table 1 tau2 = 0.0949 (RSE 21.1%); Equation 14
+    e_pna_ktr <- 0.0949; label("Additive slope of (PNA - 8 months) on tau (1/h/month)") # Table 1 tau2 = 0.0949 (RSE 21.1%); Equation 14
     lcl_oselcarb <- log(5.93); label("OC apparent clearance CLm/fm at 8 kg (L/h)") # Table 1 CLm1 = 5.93 (RSE 6.94%)
-    e_wt_cl_oselcarb <- 0.151; label("Additive slope of (WT - 8 kg) on CLm/fm (L/h per kg)") # Table 1 CLm2 = 0.151 (RSE 6.85%); Equation 12
+    e_wt_cl_oselcarb <- 0.151; label("Additive slope of (WT - 8 kg) on CLm/fm (L/h/kg)") # Table 1 CLm2 = 0.151 (RSE 6.85%); Equation 12
     lvc_oselcarb <- log(68.2); label("OC apparent volume Vm/fm at 8 kg (L)") # Table 1 Vm1 = 68.2 (RSE 11.7%)
-    e_wt_vc_oselcarb <- 0.182; label("Additive slope of (WT - 8 kg) on Vm/fm (L per kg)") # Table 1 Vm2 = 0.182 (RSE 5.51%); Equation 13
+    e_wt_vc_oselcarb <- 0.182; label("Additive slope of (WT - 8 kg) on Vm/fm (L/kg)") # Table 1 Vm2 = 0.182 (RSE 5.51%); Equation 13
 
     # Viral dynamics, Table 1 and Equations 7-10. Rates are per day in the paper;
     # model() converts them to the model's hour time base.
@@ -135,11 +135,11 @@ Wang_2026_oseltamivir <- function() {
     # Residual error: Results state 'A proportional model with fixed additive
     # error' for the concentrations but report no magnitudes; the viral-load
     # error model is not described. Carried as fixed(0).
-    propSd <- fixed(0); label("Proportional residual SD, oseltamivir (fraction; not reported)") # Results: proportional with fixed additive error, values not reported
-    addSd <- fixed(0); label("Additive residual SD, oseltamivir (ng/mL; not reported)") # Results: proportional with fixed additive error, values not reported
-    propSd_oselcarb <- fixed(0); label("Proportional residual SD, OC (fraction; not reported)") # Results: proportional with fixed additive error, values not reported
-    addSd_oselcarb <- fixed(0); label("Additive residual SD, OC (ng/mL; not reported)") # Results: proportional with fixed additive error, values not reported
-    addSd_log10_viral_load <- fixed(0); label("Additive residual SD, log10 viral load (log10 copies/mL; not reported)") # Methods: viral-load error model not described
+    propSd <- fixed(0); label("Proportional residual SD, oseltamivir; not reported (fraction)") # Results: proportional with fixed additive error, values not reported
+    addSd <- fixed(0); label("Additive residual SD, oseltamivir; not reported (ng/mL)") # Results: proportional with fixed additive error, values not reported
+    propSd_oselcarb <- fixed(0); label("Proportional residual SD, OC; not reported (fraction)") # Results: proportional with fixed additive error, values not reported
+    addSd_oselcarb <- fixed(0); label("Additive residual SD, OC; not reported (ng/mL)") # Results: proportional with fixed additive error, values not reported
+    addSd_log10_viral_load <- fixed(0); label("Additive residual SD, log10 viral load; not reported (log10 copies/mL)") # Methods: viral-load error model not described
   })
 
   model({

@@ -1,0 +1,525 @@
+---
+title: "Cefazolin (Schmitz 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefazolin (Schmitz 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schmitz_2021_cefazolin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Schmitz_2021_cefazolin"))$description`
+* Article: <https://doi.org/10.1002/jcph.1785> (open access, J Clin Pharmacol 2021;61(5):666)
+
+The article has no supplementary material, and no correction notice was found
+for it (EuropePMC, checked 2026-12-02). The model refines an earlier cefazolin
+model by the same group (Schmitz 2015, Antimicrob Agents Chemother
+59:4173-4180) that was fitted to the healthy-adult and 10-12-year-old studies
+only; that earlier model is not packaged here.
+
+# Population
+
+The analysis pooled three studies of cefazolin given from prefilled DUPLEX
+containers (Table 1): 24 healthy adults in a phase 1 multiple-dose study
+(study 0906; 2 g or 1.5 g as 0.25 h infusions), 12 children aged 10-12 years
+receiving single-dose surgical prophylaxis (study 1202; 1 g below 50 kg, 2 g at
+or above 50 kg, as 0.5 h infusions) and 26 patients aged 11-17 years with PK
+samples from a phase 4 safety study (study 1601; 1 g below 60 kg, 2 g at or
+above 60 kg, as 0.5 h infusions). Overall age was 10-53 years, weight
+27.4-115 kg (median 66.2), 30.6% were female, 58.1% White and 35.5% Black, and
+normalized creatinine clearance was 68.3-248 mL/min/1.73 m^2. Of 1102 plasma
+samples, 28 below the limit of quantification were excluded and only the first
+24 h of study 0906 was retained, leaving 1074 concentrations from 62 subjects.
+
+The same information is available programmatically via
+`readModelDb("Schmitz_2021_cefazolin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, zero-order input into central, linear elimination | n/a | Methods, 'Pharmacokinetic Analyses' (structure of the previous model, retained) |
+| `cl = (cl_nonren + cl_renal) * (WT/70)^e_wt_cl * exp(etalcl)` | n/a | Table 2 footnote a: CL = [0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV) |
+| `vc`, `vp` scaled by `(WT/70)^1` | n/a | Table 2 footnote b |
+| `q` scaled by `(WT/70)^0.75` | n/a | Table 2 footnote c |
+| `lcl_renal` | log(3.43) L/h | Table 2, CLR (RSE 3.7%) |
+| `lcl_nonren` | log(0.153) L/h, fixed | Table 2, CLNR (FIXED) |
+| `lvc` | log(5.38) L | Table 2, VC (RSE 6.0%) |
+| `lq` | log(8.04) L/h | Table 2, CLD (RSE 9.6%) |
+| `lvp` | log(3.84) L | Table 2, VP (RSE 3.2%) |
+| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 2 footnotes a and c; Discussion ('fixed exponent of 0.75') |
+| `e_wt_vc`, `e_wt_vp` | 1, fixed | Table 2 footnote b; Discussion ('fixed exponent of 1.0') |
+| `etalcl` | 0.0734 | Table 2, IIV-CL (RSE 27.9%) |
+| cov(`etalcl`, `etalvc`) | 0.0741 | Table 2, IIV-CL-VC (footnote d: covariance; RSE 30.0%) |
+| `etalvc` | 0.132 | Table 2, IIV-VC (RSE 21.0%) |
+| `propSd` | sqrt(0.0123) = 0.1109 | Table 2, RV proportional = 0.0123 (variance) |
+| `addSd` | 0.5 mg/L, fixed | Results: additive residual variability 'fixed to 0.5 ug/mL' |
+
+# Typical-value checks
+
+## Closed-form infusion solution
+
+A deterministic typical-value solve for a 70 kg subject given 2 g over 0.25 h
+is compared with the closed-form two-compartment zero-order-infusion solution.
+
+```{r closed-form}
+mod <- readModelDb("Schmitz_2021_cefazolin")
+ui <- rxode2::rxode(mod)
+stopifnot(is.null(ui$linCmt))
+th <- ui$theta
+
+typ_par <- function(wt) {
+  tibble::tibble(
+    WT = wt,
+    cl = (exp(th[["lcl_nonren"]]) + exp(th[["lcl_renal"]])) * (wt / 70)^th[["e_wt_cl"]],
+    vc = exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]],
+    q = exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]],
+    vp = exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vp"]]
+  ) |>
+    dplyr::mutate(
+      k10 = cl / vc, k12 = q / vc, k21 = q / vp,
+      alpha = ((k10 + k12 + k21) + sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2,
+      beta = ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2,
+      vss = vc + vp,
+      thalf_alpha = log(2) / alpha,
+      thalf_beta = log(2) / beta
+    )
+}
+
+closed_form_inf <- function(t, dose, tinf, p) {
+  r0 <- dose / tinf
+  a1 <- (p$alpha - p$k21) / (p$alpha - p$beta)
+  a2 <- (p$k21 - p$beta) / (p$alpha - p$beta)
+  term <- function(lam, a) {
+    ifelse(t <= tinf,
+      a / lam * (1 - exp(-lam * t)),
+      a / lam * (1 - exp(-lam * tinf)) * exp(-lam * (t - tinf))
+    )
+  }
+  r0 / p$vc * (term(p$alpha, a1) + term(p$beta, a2))
+}
+
+cf_times <- sort(unique(c(seq(0, 1, by = 0.025), seq(1, 24, by = 0.25))))
+cf_ev <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, evid = 1L, amt = 2000, rate = 2000 / 0.25),
+  tibble::tibble(id = 1L, time = cf_times, evid = 0L, amt = 0, rate = 0)
+) |>
+  dplyr::mutate(cmt = "central", WT = 70) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+cf_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events = cf_ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+p70 <- typ_par(70)
+cf_ref <- closed_form_inf(cf_sim$time, 2000, 0.25, p70)
+rel_err <- max(abs(cf_sim$Cc[cf_ref > 1e-3] / cf_ref[cf_ref > 1e-3] - 1))
+stopifnot(rel_err < 1e-5)
+rel_err
+```
+
+The ODE solution matches the closed form to a maximum relative error of
+`r signif(rel_err, 2)`.
+
+## Secondary parameters (Table 3)
+
+Table 3 reports the geometric means of the individual (post hoc) clearance,
+volumes and half-lives by study. The typical values at each study's median
+weight are shown alongside. The individual estimates carry each study's random
+effects, so the studies deviate from the typical value in opposite directions:
+study 1202 lies below it (the paper's higher-than-expected concentrations in
+that cohort) and study 1601 above it, while the healthy adults' clearance
+sits on it. The
+paper attributes the 1202/1601 difference to between-subject variability in
+small samples rather than to a systematic effect, and the final model has no
+study term. Averaged over the 62 subjects, the log-deviations cancel, which is
+what an unbiased typical value implies.
+
+```{r table-3}
+table3 <- tibble::tribble(
+  ~study, ~wt_median, ~n, ~cl, ~vc, ~vss, ~thalf_alpha, ~thalf_beta,
+  "0906 (healthy adults)", 81.5, 24L, 3.99, 5.30, 9.64, 0.170, 1.85,
+  "1202 (10-12 y)", 42.8, 12L, 2.12, 3.01, 5.48, 0.150, 1.94,
+  "1601 (11-17 y)", 61.9, 26L, 3.82, 6.12, 9.80, 0.188, 1.91
+)
+typ3 <- typ_par(table3$wt_median)
+cmp3 <- table3 |>
+  dplyr::select(study, n, cl, vc, vss, thalf_alpha, thalf_beta) |>
+  tidyr::pivot_longer(-c(study, n), names_to = "param", values_to = "published") |>
+  dplyr::left_join(
+    dplyr::bind_cols(study = table3$study, typ3) |>
+      dplyr::select(study, cl, vc, vss, thalf_alpha, thalf_beta) |>
+      tidyr::pivot_longer(-study, names_to = "param", values_to = "typical"),
+    by = c("study", "param")
+  ) |>
+  dplyr::mutate(log_ratio = log(published / typical))
+
+# Subject-weighted mean log-deviation of the post hoc geometric means from the
+# typical value. Table 3's adult column is the 12-subject 2 g arm, but all 24
+# adults were in the fit, so the fit's own weights (24, 12, 26) are used.
+pooled_dev <- cmp3 |>
+  dplyr::group_by(param) |>
+  dplyr::summarise(mean_log_dev = sum(n * log_ratio) / sum(n), .groups = "drop")
+dev_of <- function(p) pooled_dev$mean_log_dev[pooled_dev$param == p]
+stopifnot(
+  nrow(cmp3) == 15L,
+  # Healthy adults: typical CL at the median weight is the post hoc geometric mean.
+  abs(cmp3$log_ratio[cmp3$study == table3$study[1] & cmp3$param == "cl"]) < 0.05,
+  # Pooled over the studies, the post hoc CL and VC centre on the typical value.
+  abs(dev_of("cl")) < 0.10,
+  abs(dev_of("vc")) < 0.10
+)
+
+cmp3 |>
+  dplyr::mutate(
+    param = dplyr::recode(param,
+      cl = "CL (L/h)", vc = "VC (L)", vss = "VSS (L)",
+      thalf_alpha = "t1/2 alpha (h)", thalf_beta = "t1/2 beta (h)"
+    ),
+    pct_diff = 100 * (typical / published - 1)
+  ) |>
+  dplyr::select(study, param, published, typical, pct_diff) |>
+  dplyr::rename(
+    "Study" = study,
+    "Parameter" = param,
+    "Table 3 geometric mean" = published,
+    "Typical value at study median weight" = typical,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates the secondary-parameter rows of Table 3 of Schmitz 2021.")
+
+pooled_dev |>
+  dplyr::rename("Parameter" = param, "Subject-weighted mean log(post hoc / typical)" = mean_log_dev) |>
+  knitr::kable(digits = 3)
+```
+
+# Study cohorts and NCA (Table 3)
+
+Virtual versions of the three study cohorts are simulated with the packaged
+model, 200 subjects per study. Weights are lognormal around each study's median
+weight, with a spread chosen so that the published range spans about four
+standard deviations, and redrawn when outside the published range. Doses follow
+each study's protocol: 2 g over 0.25 h for the study 0906 DUPLEX arm (the
+Table 3 adult column), and 1 g or 2 g over 0.5 h by the 50 kg (study 1202) or
+60 kg (study 1601) weight cutoff.
+
+```{r cohorts}
+set.seed(20210501)
+rxode2::rxSetSeed(20210501)
+n_per_study <- 200L
+
+draw_wt <- function(n, med, lo, hi) {
+  sdlog <- log(hi / lo) / 4
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- med * exp(sdlog * stats::rnorm(n))
+    out <- c(out, w[w >= lo & w <= hi])
+  }
+  out[seq_len(n)]
+}
+
+studies <- tibble::tribble(
+  ~study, ~wt_median, ~wt_lo, ~wt_hi, ~cutoff, ~tinf,
+  "0906 (healthy adults)", 81.5, 64.2, 102, 0, 0.25,
+  "1202 (10-12 y)", 42.8, 27.4, 67.9, 50, 0.5,
+  "1601 (11-17 y)", 61.9, 35.6, 115, 60, 0.5
+)
+
+subj <- purrr::pmap_dfr(studies, function(study, wt_median, wt_lo, wt_hi, cutoff, tinf) {
+  tibble::tibble(
+    study = study,
+    WT = draw_wt(n_per_study, wt_median, wt_lo, wt_hi),
+    tinf = tinf
+  ) |>
+    dplyr::mutate(amt = ifelse(WT >= cutoff, 2000, 1000))
+}) |>
+  dplyr::mutate(id = dplyr::row_number())
+stopifnot(all(dplyr::count(subj, study)$n == n_per_study))
+
+obs_times <- sort(unique(c(seq(0, 1, by = 0.05), seq(1.25, 8, by = 0.25), seq(9, 24, by = 1))))
+coh_ev <- dplyr::bind_rows(
+  subj |> dplyr::mutate(time = 0, evid = 1L, rate = amt / tinf),
+  tidyr::crossing(subj, time = obs_times) |> dplyr::mutate(evid = 0L, amt = 0, rate = 0)
+) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::select(id, time, evid, amt, rate, cmt, WT, study) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+coh_sim <- rxode2::rxSolve(mod, events = coh_ev, keep = "study") |>
+  as.data.frame()
+stopifnot(all(coh_sim$ipredSim >= -1e-6 * max(coh_sim$ipredSim)))
+```
+
+```{r figure-1, fig.width = 8, fig.height = 3.5}
+coh_band <- coh_sim |>
+  dplyr::filter(time <= 8) |>
+  dplyr::left_join(dplyr::select(subj, id, amt), by = "id") |>
+  dplyr::mutate(dose = paste0(amt / 1000, " g")) |>
+  dplyr::group_by(study, dose, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(time > 0)
+
+ggplot(coh_band, aes(time, med, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~study, nrow = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Cefazolin (mg/L)", colour = "Dose", fill = "Dose",
+    caption = "Cf. Figure 1A of Schmitz 2021. Line: median; band: 5th-95th percentile of simulated observations."
+  )
+```
+
+PKNCA is run on the individual predictions with the study as the grouping
+variable. `AUC0-8` and `Cmax` are compared with the Table 3 geometric means,
+and each subject's `AUC0-inf` is checked against `Dose / CL_i`.
+
+```{r pknca}
+conc_df <- coh_sim |>
+  dplyr::filter(!is.na(ipredSim)) |>
+  dplyr::transmute(id, time, study, Cc = pmax(ipredSim, 0))
+dose_df <- subj |>
+  dplyr::transmute(id, time = 0, amt, study)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | study + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | study + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(8, Inf),
+  cmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")) |>
+  dplyr::select(id, study, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::select(subj, id, amt), by = "id") |>
+  dplyr::left_join(dplyr::distinct(coh_sim, id, cl), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (aucinf.obs / (amt / cl) - 1))
+stopifnot(
+  nrow(nca_ind) == 3L * n_per_study,
+  abs(median(nca_ind$pct_diff)) < 1,
+  quantile(abs(nca_ind$pct_diff), 0.9) < 3
+)
+
+geo <- function(x) exp(mean(log(x)))
+sim_geo <- nca_ind |>
+  dplyr::group_by(study) |>
+  dplyr::summarise(cmax = geo(cmax), auclast = geo(auclast), .groups = "drop") |>
+  as.data.frame()
+published_nca <- data.frame(
+  study = table3$study,
+  auclast = c(476, 559, 366),
+  cmax = c(293, 266, 164)
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_geo,
+  reference = published_nca,
+  by = "study",
+  params = c("auclast", "cmax"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_nca,
+  caption = "Geometric-mean AUC0-8 and Cmax of the simulated study cohorts vs Table 3 of Schmitz 2021. * marks rows differing by >20%."
+)
+
+sim_adult <- sim_geo[sim_geo$study == table3$study[1], ]
+stopifnot(
+  # The adult arm is a single 2 g dose with no study-level random effect, so
+  # its exposure is the clean check of clearance, dose and units.
+  abs(log(sim_adult$auclast / 476)) < log(1.15)
+)
+```
+
+`AUC0-inf` agrees with `Dose / CL_i` subject by subject (median difference
+below 1%), confirming that dose, clearance and units are consistent. For the
+healthy adults the simulated `AUC0-8` geometric mean is within 15% of Table 3.
+The simulated `Cmax` is lower than the Table 3 value because Table 3 reports
+`Cmax` from each subject's post hoc profile, and the adult post hoc central
+volumes are below the typical value (Table 3 gives 5.30 L against a typical
+`r round(typ3$vc[1], 2)` L at 81.5 kg). For the two pediatric studies the
+simulated cohorts sit between the two published values, as expected from a
+model that, by the paper's own conclusion, has no systematic difference between
+them: study 1202 is simulated lower and study 1601 higher than published.
+
+# Model-based dose selection (Figures 4 and 5)
+
+The paper simulated 3000 virtual patients aged 10-12 years and 3000 aged 13-17
+years, half of each sex, with weights from the CDC growth charts, and compared
+`AUC0-inf` after 1 g (below a weight cutoff) or 2 g (at or above it) with the
+healthy-adult geometric mean. The CDC LMS tables are not shipped with this
+package, so the virtual cohort below uses sex-specific median weight-for-age
+values read from the CDC 2000 weight-for-age charts at the middle of each year
+of age, with a lognormal spread (log-SD 0.22). Two hundred patients are drawn
+per age group.
+
+Because the model is linear, `AUC0-inf = Dose / CL_i`; each patient is solved
+once and the dose is applied per cutoff. The healthy-adult reference is the
+geometric mean `AUC0-inf` of the simulated study 0906 cohort above.
+
+```{r dose-selection}
+set.seed(20210502)
+rxode2::rxSetSeed(20210502)
+n_per_group <- 200L
+cdc_median_wt <- tibble::tibble(
+  age = 10:17,
+  M = c(33.7, 37.7, 42.4, 47.7, 53.2, 58.3, 62.4, 65.4),
+  F = c(34.6, 39.2, 43.8, 47.8, 50.8, 52.9, 54.1, 55.0)
+)
+draw_group <- function(ages, n, label) {
+  tibble::tibble(
+    age_group = label,
+    age = sample(ages, n, replace = TRUE),
+    sex = rep(c("M", "F"), length.out = n)
+  ) |>
+    dplyr::left_join(tidyr::pivot_longer(cdc_median_wt, -age, names_to = "sex", values_to = "wt_med"),
+      by = c("age", "sex")
+    ) |>
+    dplyr::mutate(WT = wt_med * exp(0.22 * stats::rnorm(n)))
+}
+vpop <- dplyr::bind_rows(
+  draw_group(10:12, n_per_group, "10-12 y"),
+  draw_group(13:17, n_per_group, "13-17 y")
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+stopifnot(!anyNA(vpop$WT), all(dplyr::count(vpop, age_group)$n == n_per_group))
+
+vpop_ev <- dplyr::bind_rows(
+  vpop |> dplyr::mutate(time = 0, evid = 1L, amt = 1000, rate = 1000 / 0.5),
+  vpop |> dplyr::mutate(time = 1, evid = 0L, amt = 0, rate = 0)
+) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::select(id, time, evid, amt, rate, cmt, WT) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+vpop_cl <- rxode2::rxSolve(mod, events = vpop_ev) |>
+  as.data.frame() |>
+  dplyr::distinct(id, cl)
+stopifnot(nrow(vpop_cl) == nrow(vpop))
+
+adult_gm <- geo(nca_ind$aucinf.obs[nca_ind$study == table3$study[1]])
+
+cutoffs <- c(50, 60, 70, 80)
+auc_cut <- tidyr::crossing(dplyr::left_join(vpop, vpop_cl, by = "id"), cutoff = cutoffs) |>
+  dplyr::mutate(
+    dose = ifelse(WT >= cutoff, 2000, 1000),
+    aucinf = dose / cl,
+    cutoff_label = paste0("Cutoff: ", cutoff, " kg")
+  )
+
+fig5 <- auc_cut |>
+  dplyr::group_by(cutoff) |>
+  dplyr::summarise(
+    q25 = quantile(aucinf, 0.25), median = median(aucinf), q75 = quantile(aucinf, 0.75),
+    pct_below_80 = 100 * mean(aucinf < 0.8 * adult_gm),
+    .groups = "drop"
+  )
+# Medians and quartiles digitized by the maintainers from Figure 5.
+fig5_pub <- tibble::tibble(
+  cutoff = cutoffs,
+  median_pub = c(500, 415, 385, 375),
+  q25_pub = c(390, 340, 315, 310),
+  q75_pub = c(635, 530, 480, 475)
+)
+fig5_cmp <- dplyr::left_join(fig5, fig5_pub, by = "cutoff")
+med_of <- function(ct) fig5_cmp$median[fig5_cmp$cutoff == ct]
+stopifnot(
+  nrow(fig5_cmp) == 4L,
+  # Centre of each cutoff's distribution within 10% of the digitized median.
+  all(abs(log(fig5_cmp$median / fig5_cmp$median_pub)) < log(1.10)),
+  # The paper's conclusion: the 50 kg cutoff centres pediatric exposure on the
+  # adult geometric mean, and higher cutoffs push it below.
+  abs(log(med_of(50) / adult_gm)) < log(1.10),
+  med_of(50) > med_of(60), med_of(60) > med_of(70), med_of(70) > med_of(80)
+)
+
+fig5_cmp |>
+  dplyr::select(cutoff, median, median_pub, q25, q25_pub, q75, q75_pub, pct_below_80) |>
+  dplyr::rename(
+    "2 g weight cutoff (kg)" = cutoff,
+    "Median AUC0-inf (mg*h/L)" = median,
+    "Figure 5 median" = median_pub,
+    "25th percentile" = q25,
+    "Figure 5 25th" = q25_pub,
+    "75th percentile" = q75,
+    "Figure 5 75th" = q75_pub,
+    "Below 80% of adult geometric mean (%)" = pct_below_80
+  ) |>
+  knitr::kable(digits = 0, caption = "Replicates Figure 5 of Schmitz 2021 (pooled 10-17 year virtual population).")
+```
+
+The simulated adult geometric-mean `AUC0-inf` is `r round(adult_gm)` mg\*h/L,
+matching the dashed reference line of Figures 4 and 5 (about 500 mg\*h/L). With
+a 60 kg cutoff `r round(fig5_cmp$pct_below_80[fig5_cmp$cutoff == 60], 1)`% of
+the virtual patients fall below 80% of it; the paper reports 45.2%. The gap
+comes from the weight distribution: the fraction depends on how many patients
+lie just below the cutoff, which the CDC LMS tables describe more exactly than
+the lognormal proxy used here.
+
+```{r figure-4, fig.width = 8, fig.height = 6}
+ggplot(auc_cut, aes(factor(age), aucinf)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.8 * adult_gm, ymax = 1.25 * adult_gm, alpha = 0.25) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = adult_gm, linetype = "dashed") +
+  facet_wrap(~cutoff_label) +
+  labs(
+    x = "Age (y)", y = "AUC0-inf (mg*h/L)",
+    caption = "Replicates Figure 4 of Schmitz 2021. Dashed line: simulated healthy-adult geometric mean; band: 80%-125% of it."
+  )
+```
+
+```{r figure-5, fig.width = 6, fig.height = 5}
+ggplot(auc_cut, aes(cutoff_label, aucinf)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = adult_gm, linetype = "dashed") +
+  geom_hline(yintercept = c(0.8, 1.25) * adult_gm, linetype = "dotted") +
+  labs(
+    x = NULL, y = "AUC0-inf (mg*h/L)",
+    caption = "Replicates Figure 5 of Schmitz 2021 (pediatric surgery patients 10-17 years)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Placement of the non-renal clearance.** Table 2 footnote a prints total
+  clearance as `[0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV)`, with the bracket
+  putting the fixed non-renal clearance under the allometric term and the
+  random effect. The model follows the printed equation. The alternative, with
+  only the renal arm scaled, gives a typical clearance at most about 4.5%
+  higher (at the lightest analysed weight, 27.4 kg) and about 1.5% lower at
+  115 kg, which is well inside the between-subject variability; none of the
+  checks above can tell the two apart.
+- **Additive residual error.** Table 2 does not list it; the Results state it
+  was fixed to 0.5 ug/mL, which is read as a standard deviation in mg/L
+  because it is given in concentration units and compared with the limit of
+  quantification. NONMEM would normally hold a `$SIGMA` as a variance; on that
+  reading the standard deviation would be 0.71 mg/L. Neither affects the
+  exposure checks here. The combined error model adds the two variances.
+- **Study cohorts.** Weight distributions are lognormal proxies built from the
+  Table 1 medians and ranges, and every subject's dose follows the study's
+  weight cutoff. Study 0906's 1.5 g arm and its multiple-dose days 2-11 are not
+  simulated (the final model was fitted to the first 24 h only).
+- **Virtual pediatric population.** Medians of the CDC 2000 weight-for-age
+  charts by sex and mid-year age with a lognormal spread replace the CDC LMS
+  draws, and 200 patients per age group replace 3000.
+- **Figure values.** The Figure 5 medians and quartiles are read off the
+  published plot by eye (to about 10 mg\*h/L).
+- **Covariates removed during model refinement.** The previous model's
+  creatinine-clearance effect on renal clearance and its proportional shift in
+  clearance for pediatric surgery patients were both removed; they are
+  recorded in the model's `covariatesDataExcluded` metadata.

@@ -141,10 +141,10 @@ Luo_2024_temocapril_pbpk <- function() {
   ini({
     # ================= TEMOCAPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(5.3597));       label("temocapril hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 5359.7 mL/min [ref 57]
-    lcl_int_k            <- fixed(log(0.1102));       label("temocapril renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 110.2 mL/min [ref 59]
-    lvc                  <- fixed(log(15.398));       label("temocapril systemic apparent volume of distribution (log L)")  # Table 2: Vsys 15.398 L [ref 58] (footnote g)
-    lka                  <- fixed(log(0.065));        label("temocapril gut-lumen absorption rate constant (log 1/min)")  # Table 2: ka 0.065 1/min [ref 58] (footnote g)
+    lcl_int_h            <- fixed(log(5.3597));       label("temocapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 5359.7 mL/min [ref 57]
+    lcl_int_k            <- fixed(log(0.1102));       label("temocapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 110.2 mL/min [ref 59]
+    lvc                  <- fixed(log(15.398));       label("temocapril systemic apparent volume of distribution (L)")  # Table 2: Vsys 15.398 L [ref 58] (footnote g)
+    lka                  <- fixed(log(0.065));        label("temocapril gut-lumen absorption rate constant (1/min)")  # Table 2: ka 0.065 1/min [ref 58] (footnote g)
     kp_liver             <- fixed(2.82);              label("temocapril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(3.17);              label("temocapril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(2.47);              label("temocapril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -153,16 +153,16 @@ Luo_2024_temocapril_pbpk <- function() {
 
     # ================= TEMOCAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, temocaprilat row.
-    lcl_int_k_temat      <- fixed(log(0.94984));      label("temocaprilat renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 949.84 mL/min [ref 64]; Section 3.1.5
-    lvc_temat            <- fixed(log(58.535));       label("temocaprilat systemic apparent volume of distribution (log L)")  # Table 2: Vsys 58.535 L [ref 63] (footnote f)
-    lk12_temat           <- fixed(log(0.00184));      label("temocaprilat central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.00184 1/min [ref 63] (footnote f)
-    lk21_temat           <- fixed(log(0.000078));     label("temocaprilat peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.000078 1/min [ref 63] (footnote f)
+    lcl_int_k_temat      <- fixed(log(0.94984));      label("temocaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 949.84 mL/min [ref 64]; Section 3.1.5
+    lvc_temat            <- fixed(log(58.535));       label("temocaprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 58.535 L [ref 63] (footnote f)
+    lk12_temat           <- fixed(log(0.00184));      label("temocaprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.00184 1/min [ref 63] (footnote f)
+    lk21_temat           <- fixed(log(0.000078));     label("temocaprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.000078 1/min [ref 63] (footnote f)
     kp_liver_temat       <- fixed(0.289);             label("temocaprilat liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut_temat         <- fixed(0.322);             label("temocaprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_temat      <- fixed(0.251);             label("temocaprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_temat            <- fixed(1);                 label("temocaprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
     fu_p_temat           <- fixed(0.025);             label("temocaprilat fraction unbound in plasma (unitless)")  # Table 2 fu,b 0.025 with Rb 1 -> fu,p 0.025 via Eq S8 [ref 60]
-    lcl_int_bile_temat   <- fixed(log(1.89968));      label("temocaprilat biliary intrinsic clearance (log L/min)")  # Table 2: 1899.68 mL/min [ref 65] (footnote b, bile intrinsic clearance of temocaprilat); Section 3.1.5 CLbile,m = 2.0 x CLint,K
+    lcl_int_bile_temat   <- fixed(log(1.89968));      label("temocaprilat biliary intrinsic clearance (L/min)")  # Table 2: 1899.68 mL/min [ref 65] (footnote b, bile intrinsic clearance of temocaprilat); Section 3.1.5 CLbile,m = 2.0 x CLint,K
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a

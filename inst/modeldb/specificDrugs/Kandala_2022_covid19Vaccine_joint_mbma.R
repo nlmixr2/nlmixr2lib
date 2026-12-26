@@ -69,12 +69,13 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
         "Study-arm log2 serum neutralizing titre against SARS-CoV-2 (RM arm ",
         "predictor), closest to and prior to viral challenge."
       ),
-      units = "(log2 titre)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 11, RM term log2[SN_RM]. Used only when ",
-        "SPECIES_MACAQUE = 1."
+        "SPECIES_MACAQUE = 1.",
+        " Units: log2 titre."
       ),
       source_name = "log2[SN_RM]"
     ),
@@ -100,12 +101,13 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
         "Study-arm ratio of the vaccine SN titre to the same-assay geometric-",
         "mean human convalescent serum (HCS) titre (human arm predictor)."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 11, human term SN_h/HCS. Used only when ",
-        "SPECIES_MACAQUE = 0."
+        "SPECIES_MACAQUE = 0.",
+        " Units: fold."
       ),
       source_name = "SN/HCS"
     )
@@ -154,16 +156,16 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
     label("Hill coefficient of the human clinical-efficacy curve (unitless)")  # Kandala 2022 Figure 4 table, row 'gamma_clin': 1 (fixed; estimated close to 1 but imprecise)
 
     it50_rm_bal <- 4.92
-    label("Log2 SN titre for 50% RM efficacy in BAL fluid / lung tissue (log2 titre)")  # Kandala 2022 Figure 4 table, row 'log2[IT50]_RM,BAL': 4.92, 95% CI [4.06, 5.78]
+    label("Log2 SN titre for 50% RM efficacy in BAL fluid / lung tissue; log2 titre (unitless)")  # Kandala 2022 Figure 4 table, row 'log2[IT50]_RM,BAL': 4.92, 95% CI [4.06, 5.78]
 
     it50_rm_nasal <- 8.57
-    label("Log2 SN titre for 50% RM efficacy in nasal tissue (log2 titre)")  # Kandala 2022 Figure 4 table, row 'log2[IT50]_RM,nasal': 8.57, 95% CI [6.86, 10.30]
+    label("Log2 SN titre for 50% RM efficacy in nasal tissue; log2 titre (unitless)")  # Kandala 2022 Figure 4 table, row 'log2[IT50]_RM,nasal': 8.57, 95% CI [6.86, 10.30]
 
     snhcs50 <- 0.24
-    label("SN/HCS titre ratio for 50% clinical vaccine efficacy in humans (dimensionless)")  # Kandala 2022 Figure 4 table, row '[SN/HCS]_50': 0.24, 95% CI [0.07, 0.77]
+    label("SN/HCS titre ratio for 50% clinical vaccine efficacy in humans (unitless)")  # Kandala 2022 Figure 4 table, row '[SN/HCS]_50': 0.24, 95% CI [0.07, 0.77]
 
     addSd <- fixed(0.001)
-    label("Placeholder additive residual SD on VE (percent); NOT a published value")  # not from source -- joint-model residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE; NOT a published value (%)")  # not from source -- joint-model residual scale is unreported; see vignette Assumptions and deviations
   })
 
   model({

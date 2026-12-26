@@ -26,7 +26,7 @@ Thoueille_2024_rilpivirine <- function() {
   # NONMEM code, $ERROR: Y0 = IPRED0 + ERR(1) for oral records and
   # Y1 = IPRED1 * (1 + ERR(2)) for intramuscular records), so neither
   # carries the bare canonical `addSd` / `propSd` name.
-  paper_specific_residual_sds <- c("addSdOral", "propSdIm")
+  paper_specific_residual_sds <- c("addSd_Cc_oral", "propSd_Cc_im")
 
   covariateData <- list(
     ROUTE_ORAL = list(
@@ -190,8 +190,8 @@ Thoueille_2024_rilpivirine <- function() {
     # after oral administration, while a proportional error model was
     # retained for rilpivirine RUV when administered i.m." The control
     # stream's $SIGMA holds variances, so both are square-rooted here.
-    addSdOral <- sqrt(317) ; label("Additive residual standard deviation for oral observations (ng/mL)")        # control stream $SIGMA 317 'Add PO'; sqrt(317) = 17.80 = Table 2 'sigma add-oral (ng/mL) 18 (RSE 22)', bootstrap median 17.7 [10.5-28.1]
-    propSdIm  <- sqrt(0.031) ; label("Proportional residual standard deviation for intramuscular observations (fraction)")  # control stream $SIGMA 0.031 'Prop LAI'; sqrt(0.031) = 0.1761 = Table 2 'sigma prop-LA (CV%) 18 (RSE 5)', bootstrap median 17.5 [15.2-20.1]
+    addSd_Cc_oral <- sqrt(317) ; label("Additive residual standard deviation for oral observations (ng/mL)")        # control stream $SIGMA 317 'Add PO'; sqrt(317) = 17.80 = Table 2 'sigma add-oral (ng/mL) 18 (RSE 22)', bootstrap median 17.7 [10.5-28.1]
+    propSd_Cc_im  <- sqrt(0.031) ; label("Proportional residual standard deviation for intramuscular observations (fraction)")  # control stream $SIGMA 0.031 'Prop LAI'; sqrt(0.031) = 0.1761 = Table 2 'sigma prop-LA (CV%) 18 (RSE 5)', bootstrap median 17.5 [15.2-20.1]
   })
 
   model({
@@ -284,12 +284,12 @@ Thoueille_2024_rilpivirine <- function() {
     #    LAI). Writing it as a combined additive-plus-proportional model
     #    whose two magnitudes are gated by ROUTE_ORAL reproduces both
     #    branches exactly: on an oral record the proportional term is zero
-    #    so the SD is addSdOral, and on an intramuscular record the additive
-    #    term is zero so the SD is propSdIm * Cc.
+    #    so the SD is addSd_Cc_oral, and on an intramuscular record the additive
+    #    term is zero so the SD is propSd_Cc_im * Cc.
     # =====================================================================
     Cc <- 1000 * central / vc
-    ruvAdd <- addSdOral * ROUTE_ORAL
-    ruvProp <- propSdIm * (1 - ROUTE_ORAL)
+    ruvAdd <- addSd_Cc_oral * ROUTE_ORAL
+    ruvProp <- propSd_Cc_im * (1 - ROUTE_ORAL)
     Cc ~ add(ruvAdd) + prop(ruvProp)
   })
 }

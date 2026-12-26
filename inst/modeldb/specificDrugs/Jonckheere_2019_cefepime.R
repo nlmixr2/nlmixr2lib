@@ -67,7 +67,7 @@ Jonckheere_2019_cefepime <- function() {
     # estimates come from Jonckheere 2019 Table 2.
     lcl_renal <- log(2.29);   label("Renal clearance for a 70 kg patient at eCrCL = 60 mL/min (L/h)")  # Jonckheere 2019 Table 2 (theta_1)
     e_crcl_cl_renal <- 0.943; label("Power exponent of (eCrCL / 60) on CL_renal (unitless)")                     # Jonckheere 2019 Table 2 (theta_2)
-    lcl_nonren <- log(0.795); label("Non-renal clearance for a 70 kg patient (CL_other in the paper, L/h)")       # Jonckheere 2019 Table 2 (CL_other)
+    lcl_nonren <- log(0.795); label("Non-renal clearance for a 70 kg patient; CL_other in the paper (L/h)")       # Jonckheere 2019 Table 2 (CL_other)
     lvc <- log(10.7);         label("Central volume of distribution for a 70 kg patient (L)")                # Jonckheere 2019 Table 2 (V_1)
     lvp <- log(12.2);         label("Peripheral volume of distribution for a 70 kg patient (L)")             # Jonckheere 2019 Table 2 (V_2)
     lq  <- log(11.0);         label("Inter-compartmental clearance for a 70 kg patient (L/h)")               # Jonckheere 2019 Table 2 (Q_2)

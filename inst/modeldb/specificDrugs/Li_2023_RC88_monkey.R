@@ -61,7 +61,7 @@ Li_2023_RC88_monkey <- function() {
     # Li 2023 reports neither interindividual nor residual variability for
     # this fit. Carried as fixed(0) so the model simulates the published
     # typical-value profile.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)

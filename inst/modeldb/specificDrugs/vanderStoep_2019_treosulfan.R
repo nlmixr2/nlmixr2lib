@@ -82,7 +82,7 @@ vanderStoep_2019_treosulfan <- function() {
     # Hill coefficient rounded to 1.2; the Data S4 control stream carries the
     # unrounded 1.22, which is used here (it reproduces the Table 3 dosing
     # recommendations slightly better -- see the vignette source-trace section).
-    pma_tm50 <- 38; label("Postmenstrual age at 50% of adult CL (weeks)") # Table 2 final model: TM50 = 38 weeks (RSE 19%; bootstrap median 43, 95% CI 22.2-74.4); Data S4 $THETA (0, 38) TM50
+    pma_tm50 <- 38; label("Postmenstrual age at 50% of adult CL (week)") # Table 2 final model: TM50 = 38 weeks (RSE 19%; bootstrap median 43, 95% CI 22.2-74.4); Data S4 $THETA (0, 38) TM50
     pma_hill <- 1.22; label("Hill coefficient of the postmenstrual-age CL maturation function (unitless)") # Data S4 $THETA (0, 1.22) Hill; Table 2 final model prints the same estimate rounded to 1.2 (RSE 34%; bootstrap median 1.1, 95% CI 0.3-3.2)
 
     # Correlated interindividual variability on all four disposition

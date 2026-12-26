@@ -160,7 +160,7 @@ Kim_2021_YH12852 <- function() {
     lk13c <- log(0.78)
     label("Rate constant of 13C transfer blood->lung and lung->air, K56 = Kout (1/h)") # Table 1: K56, Kout 0.78 1/hr
     lslp_kge <- log(0.0009)
-    label("Linear slope of plasma YH12852 on the stomach emptying rate, SLP (1/h per pg/mL)") # Table 1: SLP 0.0009
+    label("Linear slope of plasma YH12852 on the stomach emptying rate, SLP (1/h/(pg/mL))") # Table 1: SLP 0.0009
     e_t10_slp <- 3.57
     label("Power exponent of baseline gastric emptying t10 on SLP (unitless)") # Table 1: t10 effect on SLP 3.57
 
@@ -205,7 +205,7 @@ Kim_2021_YH12852 <- function() {
     propSd_kpcd <- 0.125
     label("Proportional residual error, kPCD (fraction)") # Table 1: 12.5%
     addSd_kpcd <- fixed(0.001)
-    label("Additive residual error, kPCD (percent of dose x 1000 per min)") # control stream THETA(15) 0.001 FIX
+    label("Additive residual error, kPCD; % of dose x 1000 per min (%)") # control stream THETA(15) 0.001 FIX
   })
 
   model({

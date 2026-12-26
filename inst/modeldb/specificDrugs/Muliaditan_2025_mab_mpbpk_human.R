@@ -136,7 +136,7 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     # ============================================================
     ltfrpt          <- log(1672);    label("Total plasma TfR concentration TfRpt (nM)")                              # Muliaditan 2025 Table 2 (NHP, assumed same in human)
     lutfr0_bbb      <- log(175);     label("Baseline luminal unbound TfR on BBB, uTFR0_BBB (nM)")                    # Muliaditan 2025 Table 2 (NHP, assumed same in human)
-    lutfr0_bcsfb    <- log(0.768);   label("Baseline luminal unbound TfR on BCSFB, uTFR0_BCSFB (nM, 3x NHP value)")  # Muliaditan 2025 Results (0.256 * 3 = 0.768; recalibrated for CSF prediction)
+    lutfr0_bcsfb    <- log(0.768);   label("Baseline luminal unbound TfR on BCSFB, uTFR0_BCSFB; 3x NHP value (nM)")  # Muliaditan 2025 Results (0.256 * 3 = 0.768; recalibrated for CSF prediction)
     lkint_pop1      <- log(0.0179);  label("Allometrically scaled kint POP1, fast subpop (h^-1)")                    # Muliaditan 2025 Methods (0.0329 * (70/6.2)^(-0.25) = 0.0179)
     lkint_pop2      <- log(0.0125 * (6.2 / 70)^(0.25)); label("Allometrically scaled kint POP2, slow subpop (h^-1)") # Muliaditan 2025 Methods (0.0125 * 0.546 = 0.00683; same allometric exponent)
     lfacq_becf      <- log(0.00814); label("Correction factor on Q_BECF for ISF -> CSF distribution (unitless)")     # Muliaditan 2025 Table 2 (NHP, assumed same in human)
@@ -158,9 +158,9 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     #   (Muliaditan 2025 Table S2 trontinemab human row;
     #    KD,TfR = 131 nM versus 249 nM in NHP).
     # ============================================================
-    lkon_t   <- fixed(log(1e-12)); label("TfR association rate kon_T (nM^-1 h^-1) - per-compound input; 1e-12 placeholder for non-TfR control") # Muliaditan 2025 Table S2; default = non-TfR control
-    lkoff_t  <- fixed(log(1));     label("TfR dissociation rate koff_T (h^-1) - per-compound input")                                              # Muliaditan 2025 Table S2; default placeholder
-    mw_kda   <- fixed(150);        label("Antibody molecular weight (kDa) for mg -> nmol dose conversion") # default 150 kDa IgG (trontinemab is 194 kDa per Table S2)
+    lkon_t   <- fixed(log(1e-12)); label("TfR association rate kon_T; per-compound input; 1e-12 placeholder for non-TfR control (nM^-1*h^-1)") # Muliaditan 2025 Table S2; default = non-TfR control
+    lkoff_t  <- fixed(log(1));     label("TfR dissociation rate koff_T; per-compound input (h^-1)")                                              # Muliaditan 2025 Table S2; default placeholder
+    mw_kda   <- fixed(150);        label("Antibody molecular weight for mg -> nmol dose conversion (kDa)") # default 150 kDa IgG (trontinemab is 194 kDa per Table S2)
 
     # ============================================================
     # Residual error - additive on the log-transformed concentration.

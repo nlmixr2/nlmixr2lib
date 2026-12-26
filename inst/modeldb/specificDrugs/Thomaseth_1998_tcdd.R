@@ -121,7 +121,7 @@ Thomaseth_1998_tcdd <- function() {
     label("Background daily TCDD intake per kg body weight (pg/kg/day)") # Table 4 NCME row = 0.1251 (95% CI 0.071-0.179); NIOSH scenario re-fit to 0.293 (Table 6, to hold 7 ppt background)
 
     exposure <- 0
-    label("Occupational daily TCDD intake per kg body weight (pg/kg/day); 0 = background only") # Table 6 NIOSH occupational estimate = 232.7 (95% CI 192-273); default 0 for a background individual
+    label("Occupational daily TCDD intake per kg body weight; 0 = background only (pg/kg/day)") # Table 6 NIOSH occupational estimate = 232.7 (95% CI 192-273); default 0 for a background individual
 
     # -------------------------------------------------------------------
     # Population BMI age-drift sub-model (Equation 20, dBMI/dt = alphaBMI*age
@@ -155,7 +155,7 @@ Thomaseth_1998_tcdd <- function() {
     label("Lipid fraction of other tissue (unitless)") # page 745: LV_other = 0.022 * V_other (2.2%)
 
     ladj0 <- fixed(7)
-    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (ppt)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
+    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (1e-6 ppm)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
 
     # -------------------------------------------------------------------
     # Between-subject variability on kf: ADDITIVE normal (Equation 18,

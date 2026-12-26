@@ -241,9 +241,9 @@ Choi_2025_efpeglenatide <- function() {
     # ---- Dual absorption pathway. Choi 2025 Eq. 7 holds the bolus
     # fraction on the logit scale so it stays in (0, 1) and can carry IIV:
     # BIOA1 = exp(BIOF)/(1 + exp(BIOF)), BIOA2 = 1 - BIOA1.
-    logitffo <- -1.11;   label("Logit of BIOA1, the dose fraction absorbed via the first-order bolus pathway (logit units)")  # Table 3 BIOF = -1.11 (RSE 27.59%); expit(-1.11) = 0.2479, matching the Table 3 derived row 'BIO A1 = 0.248' and its footnote a. The complement BIOA2 = 0.752 (Table 3 footnote b) is the transit-chain fraction.
+    logitffo <- -1.11;   label("Logit of BIOA1, the dose fraction absorbed via the first-order bolus pathway (unitless)")  # Table 3 BIOF = -1.11 (RSE 27.59%); expit(-1.11) = 0.2479, matching the Table 3 derived row 'BIO A1 = 0.248' and its footnote a. The complement BIOA2 = 0.752 (Table 3 footnote b) is the transit-chain fraction.
     lmtt     <- log(2.680); label("Mean transit time of the delayed-absorption transit chain (h)")                            # Table 3 MTT = 2.680 h (RSE 13.47%)
-    lnn      <- log(5.520); label("Number of transit compartments N (continuous, unitless)")                                  # Table 3 N = 5.520 (RSE 22.28%); estimated as a continuous quantity via the analytical Savic 2007 input form, so a non-integer value is expected
+    lnn      <- log(5.520); label("Number of transit compartments N; continuous (unitless)")                                  # Table 3 N = 5.520 (RSE 22.28%); estimated as a continuous quantity via the analytical Savic 2007 input form, so a non-integer value is expected
 
     # ---- Covariate effects. Continuous covariates enter as a power
     # function normalized to the approximate population median (Eq. 11);
@@ -252,7 +252,7 @@ Choi_2025_efpeglenatide <- function() {
     # numerically identical to a multiplier for a binary covariate).
     e_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
     e_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
-    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes (1.375^DIS_DIAB)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
+    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
 
     # ---- Inter-individual variability. Choi 2025 Table 3 reports IIV as
     # %CV (table footnote) computed with Eq. 9,

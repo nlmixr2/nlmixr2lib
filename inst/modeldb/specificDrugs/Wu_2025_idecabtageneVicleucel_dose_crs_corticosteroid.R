@@ -109,19 +109,19 @@ Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid <- function() {
 
   ini({
     # Wu 2025 Table S15, 'Parameter Estimates of sCRS Dose-Response Model'.
-    logit_ref <- -3.5294; label("sCRS logit for the reference subject at zero dose (unitless logit)") # Table S15 Intercept -3.5294 (SE 1.5646)
+    logit_ref <- -3.5294; label("sCRS logit for the reference subject at zero dose (unitless)") # Table S15 Intercept -3.5294 (SE 1.5646)
     e_dose_idecel_logit <- 0.0052; label("Slope of the sCRS logit per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S15 'Actual dose (x10^6 cells)' 0.0052 (SE 0.0034)
-    e_sexm_logit <- 0.3207; label("Shift in the sCRS logit for male vs female sex (unitless logit)") # Table S15 'Sex (Male vs Female)' 0.3207 (SE 0.3735)
+    e_sexm_logit <- 0.3207; label("Shift in the sCRS logit for male vs female sex (unitless)") # Table S15 'Sex (Male vs Female)' 0.3207 (SE 0.3735)
     e_wt_logit <- -0.0248; label("Slope of the sCRS logit per kg of body weight above 75 kg (1/kg)") # Table S15 'Baseline Body Weight (kg)' -0.0248 (SE 0.011)
-    e_form_idecel_b_logit <- 0.218; label("Shift in the sCRS logit for Formulation B vs A (unitless logit)") # Table S15 'Product Attributes (Formulation B vs A)' 0.218 (SE 0.3617)
-    e_sbcma_logit <- 0.2334; label("Slope of the sCRS logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless logit)") # Table S15 'Log(Baseline Soluble BCMA)' 0.2334 (SE 0.1534)
-    e_line_4l_logit <- 0.3502; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless logit)") # Table S15 'No. of prior MM Regimens (3 vs 2)' 0.3502 (SE 0.383)
-    e_line_5l_logit <- 0.0424; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless logit)") # Table S15 'No. of prior MM Regimens (4 vs 2)' 0.0424 (SE 0.4082)
+    e_form_idecel_b_logit <- 0.218; label("Shift in the sCRS logit for Formulation B vs A (unitless)") # Table S15 'Product Attributes (Formulation B vs A)' 0.218 (SE 0.3617)
+    e_sbcma_logit <- 0.2334; label("Slope of the sCRS logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S15 'Log(Baseline Soluble BCMA)' 0.2334 (SE 0.1534)
+    e_line_4l_logit <- 0.3502; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S15 'No. of prior MM Regimens (3 vs 2)' 0.3502 (SE 0.383)
+    e_line_5l_logit <- 0.0424; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S15 'No. of prior MM Regimens (4 vs 2)' 0.0424 (SE 0.4082)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_crs_corticosteroid <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_corticosteroid <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

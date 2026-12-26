@@ -176,7 +176,7 @@ Sier_2017_estradiol_pbpk <- function() {
 
     # Elimination ----------------------------------------------------------
     clint_per_g <- fixed(0.018466)
-    label("Hepatic intrinsic clearance per gram of liver (1/h per g)") # Additional file 1 v11: k1 = (0.018466*liver weight) h-1
+    label("Hepatic intrinsic clearance per gram of liver (1/h/g)") # Additional file 1 v11: k1 = (0.018466*liver weight) h-1
     kcleh <- fixed(5)
     label("Extra-hepatic clearance rate constant acting on kidney E2 (1/h)") # Additional file 1 v10 k1 = 5 h-1
 

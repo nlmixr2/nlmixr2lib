@@ -204,7 +204,7 @@ Cerou_2024_amcenestrant <- function() {
 
     # Tumor cell kinetics
     lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
-    logitre <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in (0, 1])") # Table 3: RE = 0.992
+    logitre <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.992
     e_ast_re <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
     e_lmet_re <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
     logitpr <- logit(0.660); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 66.0%

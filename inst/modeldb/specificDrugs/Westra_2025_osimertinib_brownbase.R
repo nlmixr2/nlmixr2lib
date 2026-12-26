@@ -144,8 +144,8 @@ Westra_2025_osimertinib_brownbase <- function() {
     # vignette Errata.
     propSd        <- fixed(0.244); label("Proportional residual error on osimertinib (fraction)")                                         # Part SII $THETA 1 '(0.244) FIX'
     addSd         <- fixed(0.105); label("Additive residual error on osimertinib (ug/L)")                                                 # Part SII $THETA 2 '(0.105) FIX'
-    propSd_az5104 <- fixed(0.244); label("Proportional residual error on AZ5104 (fraction; the same shared theta as osimertinib)")        # Part SII $THETA 1; $ERROR uses one W for both compartments
-    addSd_az5104  <- fixed(0.105); label("Additive residual error on AZ5104 (ug/L; the same shared theta as osimertinib)")                # Part SII $THETA 2; $ERROR uses one W for both compartments
+    propSd_az5104 <- fixed(0.244); label("Proportional residual error on AZ5104; the same shared theta as osimertinib (fraction)")        # Part SII $THETA 1; $ERROR uses one W for both compartments
+    addSd_az5104  <- fixed(0.105); label("Additive residual error on AZ5104; the same shared theta as osimertinib (ug/L)")                # Part SII $THETA 2; $ERROR uses one W for both compartments
   })
 
   model({

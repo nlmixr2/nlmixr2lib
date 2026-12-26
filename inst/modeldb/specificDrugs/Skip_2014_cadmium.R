@@ -74,13 +74,13 @@ Skip_2014_cadmium <- function() {
     # are measured quantities that Skip 2014 held fixed in the fit; override
     # them to simulate another exposure.
     cfood_uptake <- fixed(154.6)
-    label("Cd concentration in food during the uptake phase, CEu (mg/kg dry weight)") # Figure 1 caption (c, d), CEu = 154.6 mg/kg
+    label("Cd concentration in food during the uptake phase, CEu; per kg dry weight (mg/kg)") # Figure 1 caption (c, d), CEu = 154.6 mg/kg
     cfood_depur <- fixed(0.92)
-    label("Cd concentration in food during the decontamination phase, CEd (mg/kg dry weight)") # Figure 1 caption (c, d) and Case Studies text, CEd = 0.92 mg/kg
+    label("Cd concentration in food during the decontamination phase, CEd; per kg dry weight (mg/kg)") # Figure 1 caption (c, d) and Case Studies text, CEd = 0.92 mg/kg
     tdepur <- fixed(90)
     label("Time of transfer to uncontaminated food, tc (day)") # Case Studies text, 'fed contaminated larvae for 90 days'
     lc0 <- fixed(log(0.15))
-    label("Whole-body Cd concentration at the start of exposure, CI0 (mg/kg dry weight)") # Figure 1 caption (a, b), CI0 = 0.15 mg/kg
+    label("Whole-body Cd concentration at the start of exposure, CI0; per kg dry weight (mg/kg)") # Figure 1 caption (a, b), CI0 = 0.15 mg/kg
 
     # Exact-solution model with kA1, kA2, kE1, kE2 (Table 2, last column).
     lkassim <- log(0.0018)
@@ -93,7 +93,7 @@ Skip_2014_cadmium <- function() {
     label("Elimination rate constant, decontamination phase, kE2 (1/day)") # Table 2, exact solution model kA1, kA2, kE1, kE2: kE2 = 0.321
 
     addSd <- fixed(0)
-    label("Additive residual SD (mg/kg); not reported, least-squares fit to means") # not reported in Skip 2014
+    label("Additive residual SD; not reported, least-squares fit to means (mg/kg)") # not reported in Skip 2014
   })
   model({
     kassim <- exp(lkassim)

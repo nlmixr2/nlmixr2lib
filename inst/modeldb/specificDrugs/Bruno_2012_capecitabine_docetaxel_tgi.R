@@ -97,10 +97,10 @@ Bruno_2012_capecitabine_docetaxel_tgi <- function() {
     label("Tumor growth rate KL (1/week)")                                                          # Bruno 2012 Supplementary Table S1: KL = 0.00437 /week (RSE 15%); source $THETA(1)
 
     lkkill_docetaxel <- log(0.00128)
-    label("Docetaxel cell-kill rate coefficient KD,0,Doc at time zero (per mg/week of virtual infusion rate)") # Bruno 2012 Supplementary Table S1: KD,0,Doc = 0.00128 (RSE 31%); source $THETA(2) = KD1
+    label("Docetaxel cell-kill rate coefficient KD,0,Doc at time zero; per unit of virtual infusion rate (1/(mg/week))") # Bruno 2012 Supplementary Table S1: KD,0,Doc = 0.00128 (RSE 31%); source $THETA(2) = KD1
 
     lkkill_capecitabine <- log(0.00470)
-    label("Capecitabine cell-kill rate coefficient KD,0,Cap at time zero (per g/week of virtual infusion rate)") # Bruno 2012 Supplementary Table S1: KD,0,Cap = 0.00470 (RSE 20%); source $THETA(3) = KD2
+    label("Capecitabine cell-kill rate coefficient KD,0,Cap at time zero; per unit of virtual infusion rate (1/(g/week))") # Bruno 2012 Supplementary Table S1: KD,0,Cap = 0.00470 (RSE 20%); source $THETA(3) = KD2
 
     lres_docetaxel <- log(0.0450)
     label("Docetaxel resistance-appearance rate lambda_Doc (1/week)")                               # Bruno 2012 Supplementary Table S1: lambda_Doc = 0.0450 /week (RSE 39%, the least well estimated parameter, cited in Results); source $THETA(4) = DM1

@@ -228,8 +228,8 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
 
     # PK residual error (Table 2, "Residual error, %"); log-additive in NONMEM
     # is proportional in nlmixr2's linear space.
-    propSdSerial <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
-    propSdSparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
+    propSd_Cc_intensive <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
+    propSd_Cc_sparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
 
     # =========================================================================
     # PD layer -- Jadhav 2023 Table 3 (Final popPK/PD model parameters)
@@ -245,7 +245,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     limax  <- log(0.350); label("Log of the maximum fractional inhibition of LDL-C production Imax at the reference condition (unitless)")  # Table 3: Imax = 0.350 (%RSE 5.20; 95% CI 0.314, 0.386)
     lic50  <- log(3.17);  label("Bempedoic acid concentration producing 50% of Imax, IC50 (ug/mL)")                                          # Table 3: IC50 = 3.17 ug/mL (%RSE 17.7; 95% CI 2.07, 4.26)
     lrbase <- log(143);   label("Typical baseline serum LDL-C at the reference condition (mg/dL)")                                           # Table 3: Baseline LDL-C = 143 mg/dL (%RSE 0.800; 95% CI 141, 145)
-    lkout  <- log(1 / 85.8); label("Log first-order LDL-C elimination rate constant kout (1/h; = 1 / TURN)")                                 # Table 3: TURN = 85.8 h (%RSE 9.30; 95% CI 70.2, 101). Methods: "LDL-C turnover represented as the inverse of kout (1/kout)". kout = 1/85.8 h = 0.2795 1/day, matching the Discussion's "kout (0.3 day-1)".
+    lkout  <- log(1 / 85.8); label("Log first-order LDL-C elimination rate constant kout; = 1 / TURN (1/h)")                                 # Table 3: TURN = 85.8 h (%RSE 9.30; 95% CI 70.2, 101). Methods: "LDL-C turnover represented as the inverse of kout (1/kout)". kout = 1/85.8 h = 0.2795 1/day, matching the Discussion's "kout (0.3 day-1)".
 
     # ---- Covariate effects on Imax (Table 3, "Covariates of Imax") ----
     e_conmed_eze_imax        <-  0.190; label("Proportional shift of concomitant ezetimibe on Imax (unitless)")                    # Table 3: Ezetimibe = 0.190 (%RSE 20.3; 95% CI 0.114, 0.266)
@@ -352,7 +352,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     # Cc in ug/mL; LDL in mg/dL. The PK residual magnitude is switched per
     # observation by SAMPLE_INTENSIVE (Table 2); the LDL-C endpoint carries a
     # single combined additive + proportional residual (Table 3).
-    propSd <- propSdSerial * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
     Cc  ~ prop(propSd)
     LDL ~ add(addSd_LDL) + prop(propSd_LDL)
   })

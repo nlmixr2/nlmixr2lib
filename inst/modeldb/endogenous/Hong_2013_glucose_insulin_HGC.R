@@ -53,18 +53,18 @@ Hong_2013_glucose_insulin_HGC <- function() {
   covariateData <- list(
     FPG = list(
       description = "Baseline fasting plasma glucose concentration (GCss in the paper notation). Used to derive the constant endogenous glucose production rate GP at steady state via GP = GCss * (CLG + CLGI_HGC * ICss). Time-fixed per subject.",
-      units = "mg/L (paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs)",
+      units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 cohort of DIS_DIAB patients with fasting plasma glucose 110-180 mg/dL). Supply per-subject baseline glucose via this column to anchor each subject's drug-free steady state.",
+      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 cohort of DIS_DIAB patients with fasting plasma glucose 110-180 mg/dL). Supply per-subject baseline glucose via this column to anchor each subject's drug-free steady state. Units: paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs.",
       source_name = "GCss"
     ),
     INS_BL = list(
       description = "Baseline fasting plasma insulin concentration (ICss in the paper notation). Used to derive the constant endogenous glucose production rate GP and the baseline insulin secretion ICss*CLI at steady state. Time-fixed per subject.",
-      units = "mU/L (paper internal units)",
+      units = "mU/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin; paper does not report a single typical value because subject-level baseline insulin was used as a per-subject covariate). Companion canonical to FPG. NA_NA_paracetamol's INS_BL is in pmol/L with a 1/6.945 rescale; Hong 2013 uses mU/L directly so no rescaling is applied here.",
+      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin; paper does not report a single typical value because subject-level baseline insulin was used as a per-subject covariate). Companion canonical to FPG. NA_NA_paracetamol's INS_BL is in pmol/L with a 1/6.945 rescale; Hong 2013 uses mU/L directly so no rescaling is applied here. Units: paper internal units.",
       source_name = "ICss"
     ),
     OCC = list(
@@ -107,10 +107,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     lgamma     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
     lcli       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
-    lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI (L; Silber 2007 DIS_DIAB)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
+    lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
     lkie       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
-    ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec (min; lit value)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
-    ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur (min; lit value)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
+    ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec; lit value (min)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
+    ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur; lit value (min)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table I "Random effects model IIV"

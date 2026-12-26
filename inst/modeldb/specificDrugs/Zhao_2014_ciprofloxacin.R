@@ -102,9 +102,9 @@ Zhao_2014_ciprofloxacin <- function() {
     e_wt_vp <- fixed(1);    label("Allometric exponent on V2 (unitless)")   # Zhao 2014 Methods, Covariate analysis
 
     # Covariate effects on CL.
-    e_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age (unitless; reference 27.9 weeks)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
-    e_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age (unitless; reference 0.8870 months = 27 days)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
-    e_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL (per umol/L from CREAT = 42)")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
+    e_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age; reference 27.9 weeks (unitless)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
+    e_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age; reference 0.8870 months = 27 days (unitless)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
+    e_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL; from CREAT = 42 (1/(umol/L))")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
     e_inotrope_cl <-  0.708;    label("Multiplicative factor on CL when CONMED_INOTROPE = 1 (unitless)")                     # Zhao 2014 Table 4 theta8 = 0.708 (RSE 10.9%)
 
     # IIV (exponential model). Source paper reports %CV in Table 4;

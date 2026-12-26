@@ -52,7 +52,7 @@ Ahlberg_2019_MAB04_mouse <- function() {
     # Table 4 prints the rate constants in 'day-1'; the model runs in hours (Figure 4
     # time axis in h; kdeg = kint = 1.39 is ln(2) / 0.5 h, the plasma-membrane
     # turnover the text cites). Values are used as printed in 1/h.
-    lrbase <- log(0.794); label("Baseline total IL-36R concentration R0 (nmol/L)") # Table 4 mouse R0 = 0.794 nM (estimated by model fitting)
+    lrbase_target <- log(0.794); label("Baseline total IL-36R concentration R0 (nmol/L)") # Table 4 mouse R0 = 0.794 nM (estimated by model fitting)
     lkd <- fixed(log(0.24)); label("Equilibrium dissociation constant KD, MAB04 to mouse IL-36R (nmol/L)") # Table 4 mouse KD = 0.24 nM (in vitro SPR)
     lkdeg <- fixed(log(1.39)); label("Free target degradation rate constant (1/h)") # Table 4 mouse kdeg = 1.39; text 'average plasma membrane turnover rate of 0.5 h'
     lkint <- fixed(log(1.39)); label("Drug-target complex internalisation rate constant (1/h)") # Table 4 mouse kint = 1.39; text 'applied for both kdeg and kint'
@@ -65,7 +65,7 @@ Ahlberg_2019_MAB04_mouse <- function() {
   })
 
   model({
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kd <- exp(lkd)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
@@ -77,7 +77,7 @@ Ahlberg_2019_MAB04_mouse <- function() {
     fdepot <- exp(lfdepot)
 
     # Target synthesis keeps the drug-free target at its baseline: kin = kdeg * R0.
-    kin <- kdeg * rbase
+    kin <- kdeg * rbase_target
 
     # Free MAB04 concentration in central (nmol/L).
     Cc <- central / vc
@@ -91,7 +91,7 @@ Ahlberg_2019_MAB04_mouse <- function() {
       total_target * kint / (kd + Cc) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(total_target) <- kin - kdeg * total_target - (kint - kdeg) * total_target / (kd + Cc) * Cc
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
     f(depot) <- fdepot
   })
 }

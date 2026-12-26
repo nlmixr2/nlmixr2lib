@@ -54,7 +54,7 @@ Ferl_2018_mosunetuzumab_cyno <- function() {
 
     # Supplement section B.9: NONMEM 7.3.0 with a proportional error model; its magnitude is not
     # reported anywhere in the paper or supplement.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
   model({
     ka <- exp(lka)

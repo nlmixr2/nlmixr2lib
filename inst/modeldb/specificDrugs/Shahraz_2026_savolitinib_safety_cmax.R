@@ -62,93 +62,93 @@ Shahraz_2026_savolitinib_safety_cmax <- function() {
 
   ini({
     logit_ref_teae_rel <- 0.9685
-    label("Logit of the probability of any treatment-emergent adverse event causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Back-solved by least squares from the Results text: probabilities 0.75 [0.74-0.76], 0.75 [0.74-0.77], 0.77 [0.75-0.79] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5b prints no coefficients
+    label("Logit of the probability of any treatment-emergent adverse event causally related to savolitinib at Cmax,ss = 0 (unitless)") # Back-solved by least squares from the Results text: probabilities 0.75 [0.74-0.76], 0.75 [0.74-0.77], 0.77 [0.75-0.79] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5b prints no coefficients
     e_cmax_teae_rel <- 9.529e-05
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Back-solved by least squares from the Results text: probabilities 0.75 [0.74-0.76], 0.75 [0.74-0.77], 0.77 [0.75-0.79] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5b prints no coefficients
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Back-solved by least squares from the Results text: probabilities 0.75 [0.74-0.76], 0.75 [0.74-0.77], 0.77 [0.75-0.79] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5b prints no coefficients
     logit_ref_teae_rel_g3 <- -1.6384
-    label("Logit of the probability of any CTCAE grade >= 3 treatment-emergent adverse event causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Back-solved by least squares from the Results text: probabilities 0.21 [0.18-0.25], 0.22 [0.20-0.25], 0.26 [0.21-0.33] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5d prints no coefficients
+    label("Logit of the probability of any CTCAE grade >= 3 treatment-emergent adverse event causally related to savolitinib at Cmax,ss = 0 (unitless)") # Back-solved by least squares from the Results text: probabilities 0.21 [0.18-0.25], 0.22 [0.20-0.25], 0.26 [0.21-0.33] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5d prints no coefficients
     e_cmax_teae_rel_g3 <- 2.428e-04
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Back-solved by least squares from the Results text: probabilities 0.21 [0.18-0.25], 0.22 [0.20-0.25], 0.26 [0.21-0.33] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5d prints no coefficients
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Back-solved by least squares from the Results text: probabilities 0.21 [0.18-0.25], 0.22 [0.20-0.25], 0.26 [0.21-0.33] at the median [5th-95th percentile] Cmax,ss of Table S4; Figure 5d prints no coefficients
     logit_ref_dosemod <- -0.66
-    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose modification at Cmax,ss = 0 (unitless logit)") # Figure S11b footnote 'Predictor=-0.66+ Cmaxss*-0.000204' (TAEDMSRS)
+    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose modification at Cmax,ss = 0 (unitless)") # Figure S11b footnote 'Predictor=-0.66+ Cmaxss*-0.000204' (TAEDMSRS)
     e_cmax_dosemod <- -0.000204
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S11b footnote 'Predictor=-0.66+ Cmaxss*-0.000204' (TAEDMSRS)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S11b footnote 'Predictor=-0.66+ Cmaxss*-0.000204' (TAEDMSRS)
     logit_ref_dose_red <- -1.02
-    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose reduction at Cmax,ss = 0 (unitless logit)") # Figure S12b footnote 'Predictor=-1.02+ Cmaxss*-0.00041' (TAEDRSRS)
+    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose reduction at Cmax,ss = 0 (unitless)") # Figure S12b footnote 'Predictor=-1.02+ Cmaxss*-0.00041' (TAEDRSRS)
     e_cmax_dose_red <- -0.00041
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S12b footnote 'Predictor=-1.02+ Cmaxss*-0.00041' (TAEDRSRS)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S12b footnote 'Predictor=-1.02+ Cmaxss*-0.00041' (TAEDRSRS)
     logit_ref_dose_int <- -1.39
-    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose interruption at Cmax,ss = 0 (unitless logit)") # Figure S13b footnote 'Predictor=-1.39+ Cmaxss*-5.07e-05' (TAEDISRS)
+    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib dose interruption at Cmax,ss = 0 (unitless)") # Figure S13b footnote 'Predictor=-1.39+ Cmaxss*-5.07e-05' (TAEDISRS)
     e_cmax_dose_int <- -5.07e-05
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S13b footnote 'Predictor=-1.39+ Cmaxss*-5.07e-05' (TAEDISRS)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S13b footnote 'Predictor=-1.39+ Cmaxss*-5.07e-05' (TAEDISRS)
     logit_ref_discont <- -7.431
-    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib discontinuation at Cmax,ss = 1 ng/mL (unitless logit)") # Digitised by the maintainers from the plotted curve of Figure S14b, whose footnote is missing; logistic in log(Cmax,ss) (RMS 0.001 on the probability scale over 421 curve pixels), the form of every plotted curve in Figures S11-S31
+    label("Logit of the probability of any TEAE causally related to savolitinib leading to savolitinib discontinuation at Cmax,ss = 1 ng/mL (unitless)") # Digitised by the maintainers from the plotted curve of Figure S14b, whose footnote is missing; logistic in log(Cmax,ss) (RMS 0.001 on the probability scale over 421 curve pixels), the form of every plotted curve in Figures S11-S31
     e_logcmax_discont <- 0.7433
-    label("Change in that logit per unit natural log of savolitinib Cmax,ss in ng/mL (unitless logit)") # Digitised by the maintainers from the plotted curve of Figure S14b, whose footnote is missing; logistic in log(Cmax,ss) (RMS 0.001 on the probability scale over 421 curve pixels), the form of every plotted curve in Figures S11-S31
+    label("Change in that logit per unit natural log of savolitinib Cmax,ss in ng/mL (unitless)") # Digitised by the maintainers from the plotted curve of Figure S14b, whose footnote is missing; logistic in log(Cmax,ss) (RMS 0.001 on the probability scale over 421 curve pixels), the form of every plotted curve in Figures S11-S31
     logit_ref_heptox <- -1.12
-    label("Logit of the probability of grade >= 1 hepatotoxicity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless logit)") # Figure S15b footnote 'Predictor=-1.12+ Cmaxss*0.000203' (HEPTOXG1)
+    label("Logit of the probability of grade >= 1 hepatotoxicity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless)") # Figure S15b footnote 'Predictor=-1.12+ Cmaxss*0.000203' (HEPTOXG1)
     e_cmax_heptox <- 0.000203
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S15b footnote 'Predictor=-1.12+ Cmaxss*0.000203' (HEPTOXG1)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S15b footnote 'Predictor=-1.12+ Cmaxss*0.000203' (HEPTOXG1)
     logit_ref_heptox_g3 <- -2.39
-    label("Logit of the probability of grade >= 3 hepatotoxicity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless logit)") # Figure S16b footnote 'Predictor=-2.39+ Cmaxss*0.000204' (HEPTOXG3)
+    label("Logit of the probability of grade >= 3 hepatotoxicity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless)") # Figure S16b footnote 'Predictor=-2.39+ Cmaxss*0.000204' (HEPTOXG3)
     e_cmax_heptox_g3 <- 0.000204
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S16b footnote 'Predictor=-2.39+ Cmaxss*0.000204' (HEPTOXG3)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S16b footnote 'Predictor=-2.39+ Cmaxss*0.000204' (HEPTOXG3)
     logit_ref_hypsen <- -3.65
-    label("Logit of the probability of grade >= 1 hypersensitivity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless logit)") # Figure S17b footnote 'Predictor=-3.65+ Cmaxss*0.000264' (HYPSENG1)
+    label("Logit of the probability of grade >= 1 hypersensitivity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless)") # Figure S17b footnote 'Predictor=-3.65+ Cmaxss*0.000264' (HYPSENG1)
     e_cmax_hypsen <- 0.000264
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S17b footnote 'Predictor=-3.65+ Cmaxss*0.000264' (HYPSENG1)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S17b footnote 'Predictor=-3.65+ Cmaxss*0.000264' (HYPSENG1)
     logit_ref_hypsen_g3 <- -4.37
-    label("Logit of the probability of grade >= 3 hypersensitivity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless logit)") # Figure S18b footnote 'Predictor=-4.37+ Cmaxss*0.000369' (HYPSENG3)
+    label("Logit of the probability of grade >= 3 hypersensitivity (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless)") # Figure S18b footnote 'Predictor=-4.37+ Cmaxss*0.000369' (HYPSENG3)
     e_cmax_hypsen_g3 <- 0.000369
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S18b footnote 'Predictor=-4.37+ Cmaxss*0.000369' (HYPSENG3)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S18b footnote 'Predictor=-4.37+ Cmaxss*0.000369' (HYPSENG3)
     logit_ref_pyrexia <- -1.77
-    label("Logit of the probability of grade >= 1 pyrexia (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless logit)") # Figure S19b footnote 'Predictor=-1.77+ Cmaxss*7.08e-05' (PYRXG1)
+    label("Logit of the probability of grade >= 1 pyrexia (savolitinib adverse event of special interest) at Cmax,ss = 0 (unitless)") # Figure S19b footnote 'Predictor=-1.77+ Cmaxss*7.08e-05' (PYRXG1)
     e_cmax_pyrexia <- 7.08e-05
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S19b footnote 'Predictor=-1.77+ Cmaxss*7.08e-05' (PYRXG1)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S19b footnote 'Predictor=-1.77+ Cmaxss*7.08e-05' (PYRXG1)
     logit_ref_alt <- -2.6
-    label("Logit of the probability of grade >= 1 ALT elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S21b footnote 'Predictor=-2.6+ Cmaxss*0.000164' (ALTAEG1S)
+    label("Logit of the probability of grade >= 1 ALT elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S21b footnote 'Predictor=-2.6+ Cmaxss*0.000164' (ALTAEG1S)
     e_cmax_alt <- 0.000164
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S21b footnote 'Predictor=-2.6+ Cmaxss*0.000164' (ALTAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S21b footnote 'Predictor=-2.6+ Cmaxss*0.000164' (ALTAEG1S)
     logit_ref_alt_g3 <- -3.27
-    label("Logit of the probability of grade >= 3 ALT elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S22b footnote 'Predictor=-3.27+ Cmaxss*8.23e-06' (ALTAEG3S)
+    label("Logit of the probability of grade >= 3 ALT elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S22b footnote 'Predictor=-3.27+ Cmaxss*8.23e-06' (ALTAEG3S)
     e_cmax_alt_g3 <- 8.23e-06
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S22b footnote 'Predictor=-3.27+ Cmaxss*8.23e-06' (ALTAEG3S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S22b footnote 'Predictor=-3.27+ Cmaxss*8.23e-06' (ALTAEG3S)
     logit_ref_ast <- -2.76
-    label("Logit of the probability of grade >= 1 AST elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S23b footnote 'Predictor=-2.76+ Cmaxss*0.000199' (ASTAEG1S)
+    label("Logit of the probability of grade >= 1 AST elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S23b footnote 'Predictor=-2.76+ Cmaxss*0.000199' (ASTAEG1S)
     e_cmax_ast <- 0.000199
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S23b footnote 'Predictor=-2.76+ Cmaxss*0.000199' (ASTAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S23b footnote 'Predictor=-2.76+ Cmaxss*0.000199' (ASTAEG1S)
     logit_ref_ast_g3 <- -4.27
-    label("Logit of the probability of grade >= 3 AST elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S24b footnote 'Predictor=-4.27+ Cmaxss*0.000358' (ASTAEG3S)
+    label("Logit of the probability of grade >= 3 AST elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S24b footnote 'Predictor=-4.27+ Cmaxss*0.000358' (ASTAEG3S)
     e_cmax_ast_g3 <- 0.000358
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S24b footnote 'Predictor=-4.27+ Cmaxss*0.000358' (ASTAEG3S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S24b footnote 'Predictor=-4.27+ Cmaxss*0.000358' (ASTAEG3S)
     logit_ref_alp <- -3.87
-    label("Logit of the probability of grade >= 1 alkaline phosphatase elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S25b footnote 'Predictor=-3.87+ Cmaxss*0.000101' (ALPAEG1S)
+    label("Logit of the probability of grade >= 1 alkaline phosphatase elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S25b footnote 'Predictor=-3.87+ Cmaxss*0.000101' (ALPAEG1S)
     e_cmax_alp <- 0.000101
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S25b footnote 'Predictor=-3.87+ Cmaxss*0.000101' (ALPAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S25b footnote 'Predictor=-3.87+ Cmaxss*0.000101' (ALPAEG1S)
     logit_ref_bili <- -4.7
-    label("Logit of the probability of grade >= 1 total bilirubin elevation causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S26b footnote 'Predictor=-4.7+ Cmaxss*0.000219' (BILAEG1S)
+    label("Logit of the probability of grade >= 1 total bilirubin elevation causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S26b footnote 'Predictor=-4.7+ Cmaxss*0.000219' (BILAEG1S)
     e_cmax_bili <- 0.000219
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S26b footnote 'Predictor=-4.7+ Cmaxss*0.000219' (BILAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S26b footnote 'Predictor=-4.7+ Cmaxss*0.000219' (BILAEG1S)
     logit_ref_edema <- -0.267
-    label("Logit of the probability of grade >= 1 oedema causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S27b footnote 'Predictor=-0.267+ Cmaxss*-0.000322' (OEDAEG1S)
+    label("Logit of the probability of grade >= 1 oedema causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S27b footnote 'Predictor=-0.267+ Cmaxss*-0.000322' (OEDAEG1S)
     e_cmax_edema <- -0.000322
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S27b footnote 'Predictor=-0.267+ Cmaxss*-0.000322' (OEDAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S27b footnote 'Predictor=-0.267+ Cmaxss*-0.000322' (OEDAEG1S)
     logit_ref_edema_g3 <- -2.14
-    label("Logit of the probability of grade >= 3 oedema causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S28b footnote 'Predictor=-2.14+ Cmaxss*-0.000768' (OEDAEG3S)
+    label("Logit of the probability of grade >= 3 oedema causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S28b footnote 'Predictor=-2.14+ Cmaxss*-0.000768' (OEDAEG3S)
     e_cmax_edema_g3 <- -0.000768
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S28b footnote 'Predictor=-2.14+ Cmaxss*-0.000768' (OEDAEG3S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S28b footnote 'Predictor=-2.14+ Cmaxss*-0.000768' (OEDAEG3S)
     logit_ref_hypoalb <- -2.85
-    label("Logit of the probability of grade >= 1 hypoalbuminaemia causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S29b footnote 'Predictor=-2.85+ Cmaxss*-3.77e-05' (ALBAEG1S)
+    label("Logit of the probability of grade >= 1 hypoalbuminaemia causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S29b footnote 'Predictor=-2.85+ Cmaxss*-3.77e-05' (ALBAEG1S)
     e_cmax_hypoalb <- -3.77e-05
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S29b footnote 'Predictor=-2.85+ Cmaxss*-3.77e-05' (ALBAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S29b footnote 'Predictor=-2.85+ Cmaxss*-3.77e-05' (ALBAEG1S)
     logit_ref_diarrhea <- -2
-    label("Logit of the probability of grade >= 1 diarrhoea causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S30b footnote 'Predictor=-2+ Cmaxss*-2.08e-05' (DIAAEG1S)
+    label("Logit of the probability of grade >= 1 diarrhoea causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S30b footnote 'Predictor=-2+ Cmaxss*-2.08e-05' (DIAAEG1S)
     e_cmax_diarrhea <- -2.08e-05
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S30b footnote 'Predictor=-2+ Cmaxss*-2.08e-05' (DIAAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S30b footnote 'Predictor=-2+ Cmaxss*-2.08e-05' (DIAAEG1S)
     logit_ref_vte <- -4.98
-    label("Logit of the probability of grade >= 1 venous thromboembolism causally related to savolitinib at Cmax,ss = 0 (unitless logit)") # Figure S31b footnote 'Predictor=-4.98+ Cmaxss*0.000345' (VTEAEG1S)
+    label("Logit of the probability of grade >= 1 venous thromboembolism causally related to savolitinib at Cmax,ss = 0 (unitless)") # Figure S31b footnote 'Predictor=-4.98+ Cmaxss*0.000345' (VTEAEG1S)
     e_cmax_vte <- 0.000345
-    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (logit per ng/mL)") # Figure S31b footnote 'Predictor=-4.98+ Cmaxss*0.000345' (VTEAEG1S)
+    label("Change in that logit per 1 ng/mL of savolitinib Cmax,ss (1/(ng/mL))") # Figure S31b footnote 'Predictor=-4.98+ Cmaxss*0.000345' (VTEAEG1S)
   })
 
   model({

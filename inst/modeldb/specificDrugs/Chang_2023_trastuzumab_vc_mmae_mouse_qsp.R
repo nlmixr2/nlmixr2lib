@@ -233,7 +233,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # Residual error. Per-analyte residual magnitudes are NOT reported in the
     # paper (PK: ADAPT additive + proportional variance; PD: Monolix); a nominal
     # proportional error is supplied for simulation only (see vignette Errata).
-    propSd <- 0.15; label("Proportional residual SD on plasma total antibody (simulation default; not from paper)")
+    propSd <- 0.15; label("Proportional residual SD on plasma total antibody; simulation default; not from paper (fraction)")
   })
 
   model({

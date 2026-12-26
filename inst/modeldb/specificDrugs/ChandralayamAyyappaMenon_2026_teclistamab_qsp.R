@@ -414,7 +414,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     # tetramer is then identically zero for all time, which is exactly the
     # set of complexes Figure 2c marks as not relevant for teclistamab.
     kd_cd38   <- fixed(1);       label("Placeholder CD38 affinity, unused (nM)")                     # not applicable: teclistamab does not bind CD38
-    koff_cd38 <- fixed(0);       label("Teclistamab CD38 dissociation rate constant (1/s); ZERO - no CD38 arm")  # Methods: teclistamab modelled "using only BCMA and CD3 binding parameters"
+    koff_cd38 <- fixed(0);       label("Teclistamab CD38 dissociation rate constant; ZERO - no CD38 arm (1/s)")  # Methods: teclistamab modelled "using only BCMA and CD3 binding parameters"
 
     kai <- fixed(1); label("Avidity factor for second tumour-antigen arm (unitless)")                # Data S1, KAI
 
@@ -486,7 +486,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     # error and no between-subject variance are reported, so the
     # proportional residual error is carried at zero rather than invented.
     # ================================================================
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

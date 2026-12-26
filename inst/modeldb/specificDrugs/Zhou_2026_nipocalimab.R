@@ -77,10 +77,10 @@ Zhou_2026_nipocalimab <- function() {
     etalkdeg_IgG ~ 0.086178 # Supplement IgG table: IIV k_deg_IgG 30.0 %CV
 
     # ---- Residual error ----
-    addSdELISA <- 0.424; label("Additive PK residual SD, ELISA assay (nmol/L; converted to ug/mL in model)") # Supplement PK table: ADD1 RUV PK, old assay = 0.424 nmol/L
-    addSdECLIA <- 0.0306; label("Additive PK residual SD, electrochemiluminescence assay (nmol/L; converted to ug/mL in model)") # Supplement PK table: ADD2 RUV PK, new assay = 0.0306 nmol/L
+    addSd_Cc_elisa <- 0.424; label("Additive PK residual SD, ELISA assay; converted to ug/mL in model (nmol/L)") # Supplement PK table: ADD1 RUV PK, old assay = 0.424 nmol/L
+    addSd_Cc_eclia <- 0.0306; label("Additive PK residual SD, electrochemiluminescence assay; converted to ug/mL in model (nmol/L)") # Supplement PK table: ADD2 RUV PK, new assay = 0.0306 nmol/L
     propSd <- 0.141; label("Proportional PK residual SD (fraction)") # Supplement PK table: PROP RUV IV PK = 14.1 %
-    addSd_pctUnoccupiedFcRn <- 4.95; label("Additive residual SD for percent unoccupied FcRn (percentage points)") # Supplement PK table: ADD RUV RO = 4.95 %
+    addSd_pctUnoccupiedFcRn <- 4.95; label("Additive residual SD for percent unoccupied FcRn; percentage points (%)") # Supplement PK table: ADD RUV RO = 4.95 %
     propSd_pctUnoccupiedFcRn <- 0.241; label("Proportional residual SD for percent unoccupied FcRn (fraction)") # Supplement PK table: PROP RUV RO = 24.1 %
     propSd_IgG_obs <- 0.079; label("Proportional residual SD for total serum IgG (fraction)") # Supplement IgG table: Prop error = 7.90 %
     addSd_IgG_obs <- 4.13; label("Additive residual SD for total serum IgG (umol/L)") # Supplement IgG table: Additive error = 4.13 umol/L
@@ -145,7 +145,7 @@ Zhou_2026_nipocalimab <- function() {
     # Total serum IgG (umol/L).
     IgG_obs <- total_igg
 
-    addSd <- (addSdELISA * ELISA + addSdECLIA * (1 - ELISA)) / nM_per_ugmL
+    addSd <- (addSd_Cc_elisa * ELISA + addSd_Cc_eclia * (1 - ELISA)) / nM_per_ugmL
     Cc ~ add(addSd) + prop(propSd)
     pctUnoccupiedFcRn ~ add(addSd_pctUnoccupiedFcRn) + prop(propSd_pctUnoccupiedFcRn)
     IgG_obs ~ add(addSd_IgG_obs) + prop(propSd_IgG_obs)

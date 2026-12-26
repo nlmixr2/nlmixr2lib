@@ -103,7 +103,7 @@ Chandasana_2024_lamivudine <- function() {
     # From Chandasana 2024 Table 2 final lamivudine model.
     lka  <- log(2.30); label("Absorption rate constant Ka (1/h)")                              # Chandasana 2024 Table 2: Ka = 2.30 h^-1 (95% CI 1.6, 2.99)
     lcl  <- log(19.6); label("Apparent oral clearance CL/F (L/h)")                             # Chandasana 2024 Table 2: CL/F = 19.6 L/h (95% CI 18.8, 20.5)
-    lvc  <- log(105);  label("Apparent central volume V2/F (L; V3/F = V2/F)")                  # Chandasana 2024 Table 2: V2/F = V3/F = 105 L (95% CI 96.9, 113)
+    lvc  <- log(105);  label("Apparent central volume V2/F; V3/F = V2/F (L)")                  # Chandasana 2024 Table 2: V2/F = V3/F = 105 L (95% CI 96.9, 113)
     lq   <- log(2.97); label("Apparent intercompartmental clearance Q/F (L/h)")                # Chandasana 2024 Table 2: Q/F = 2.97 L/h (95% CI 2.59, 3.34)
 
     # Allometric weight scaling (Chandasana 2024 Table 2 footnote; fixed
@@ -117,7 +117,7 @@ Chandasana_2024_lamivudine <- function() {
     # In-file encoding: (CRCL/99)^e_crcl_cl * exp(e_race_black_cl * RACE_BLACK)
     # with e_race_black_cl <- log(0.789) reproducing the paper's theta.
     e_crcl_cl       <-  0.533;      label("Power exponent of eGFR on CL/F (unitless)")                                                # Chandasana 2024 Table 2: CL/F~eGFR = 0.533 (95% CI 0.336, 0.731)
-    e_race_black_cl <- log(0.789);  label("log-scale multiplier of Black/African American race on CL/F (unitless; exp(e_race_black_cl) = 0.789)") # Chandasana 2024 Table 2: CL/F~race = 0.789 (95% CI 0.691, 0.887)
+    e_race_black_cl <- log(0.789);  label("log-scale multiplier of Black/African American race on CL/F; exp(e_race_black_cl) = 0.789 (unitless)") # Chandasana 2024 Table 2: CL/F~race = 0.789 (95% CI 0.691, 0.887)
 
     # IIV -- omega^2 on the log scale per Chandasana 2024 Table 2.
     # A between-subject covariance (BSC) was reported between eta_CL and eta_V2:
@@ -135,7 +135,7 @@ Chandasana_2024_lamivudine <- function() {
     # Residual error -- proportional only, with IIV on its magnitude
     # (see etapropSd above). Table 2 reports sigma^2_prop = 0.359;
     # propSd = sqrt(0.359) = 0.5992.
-    propSd <- sqrt(0.359); label("Proportional residual error scale (fraction; typical CV ~60% before IIV on RUV)")  # Chandasana 2024 Table 2: sigma^2 prop = 0.359
+    propSd <- sqrt(0.359); label("Proportional residual error scale; typical CV ~60% before IIV on RUV (fraction)")  # Chandasana 2024 Table 2: sigma^2 prop = 0.359
   })
 
   model({

@@ -91,9 +91,9 @@ Wahl_2017_tenofovir_cvl <- function() {
     # development').
     # ================================================================
     e0 <- 0.4016
-    label("Baseline protected fraction at zero CVL TFV E0 (probability)")  # Wahl 2017 Table 2, CVL column E0 = 0.4016 (%SE 8.918)
+    label("Baseline protected fraction at zero CVL TFV E0 (fraction)")  # Wahl 2017 Table 2, CVL column E0 = 0.4016 (%SE 8.918)
     lemax <- fixed(log(1))
-    label("Log maximum protected fraction Emax (unitless); Wahl 2017 held Emax at 1 for all models")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
+    label("Log maximum protected fraction Emax; Wahl 2017 held Emax at 1 for all models (unitless)")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
     lec50 <- log(238.7)
     label("Log CVL TFV concentration giving half-maximal protection EC50 (ng/mL)")  # Wahl 2017 Table 2, CVL column EC50 = 238.7 ng/mL (%SE 51.53)
     lhill <- fixed(log(1))
@@ -104,7 +104,7 @@ Wahl_2017_tenofovir_cvl <- function() {
     # estimate it did not report. Not from source.
     # ================================================================
     addSd_prob_protection <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report")  # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

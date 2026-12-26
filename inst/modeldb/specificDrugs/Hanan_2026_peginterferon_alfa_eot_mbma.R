@@ -341,12 +341,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # ================================================================
 
     logitp_mono <- -2.37
-    label(paste(
-      "Peg-IFNalpha monotherapy logit-scale EOT HBsAg-loss intercept",
-      "in the reference population (HBeAg-negative, baseline HBsAg 3",
-      "log10 IU/mL, 48 weeks of Peg-IFNalpha); back-transform",
-      "logit^-1(-2.37) = 8.5%"
-    ))
+    label("Peg-IFNalpha monotherapy logit-scale EOT HBsAg-loss intercept in the reference population (HBeAg-negative, baseline HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha); back-transform logit^-1(-2.37) = 8.5% (unitless)")
     # Table 2, EOT model, "Drug effect (Peg-IFNalpha)": estimate
     # (logit) -2.37, transformed estimate 8.54%, %RSE 7.7, 95% PI
     # 2.3-27.7, p < 0.001. Interpretation column: "8.5% HBsAg loss in
@@ -354,31 +349,19 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # 48 weeks Peg-IFNalpha)."
 
     logitp_comb <- -2.02
-    label(paste(
-      "Peg-IFNalpha + nucleos(t)ide analogue logit-scale EOT",
-      "HBsAg-loss intercept in the reference population;",
-      "back-transform logit^-1(-2.02) = 11.7%"
-    ))
+    label("Peg-IFNalpha + nucleos(t)ide analogue logit-scale EOT HBsAg-loss intercept in the reference population; back-transform logit^-1(-2.02) = 11.7% (unitless)")
     # Table 2, EOT model, "Drug effect (Peg-IFNalpha +NA)": estimate
     # (logit) -2.02, transformed estimate 11.7%, %RSE 10.3, 95% PI
     # 3.1-35.5, p < 0.001.
 
     e_t_pegifn_logitp <- 0.0133
-    label(paste(
-      "Peg-IFNalpha treatment-duration effect on the logit-scale EOT",
-      "HBsAg-loss probability (per week above the 48-week reference);",
-      "OR 1.013 per week"
-    ))
+    label("Peg-IFNalpha treatment-duration effect on the logit-scale EOT HBsAg-loss probability (per week above the 48-week reference); OR 1.013 per week (1/week)")
     # Table 2, EOT model, "Peg-IFNalpha treatment duration (per week,
     # ref.=48 weeks)": estimate (logit) 0.0133, transformed estimate
     # OR 1.013, %RSE 32.9, 95% PI 1.00-1.02, p = 0.005.
 
     e_hbsag_bl_log10_logitp <- -1.57
-    label(paste(
-      "Baseline HBsAg effect on the logit-scale EOT HBsAg-loss",
-      "probability (per log10 IU/mL above the 3 log10 IU/mL",
-      "reference); OR 0.21 per log10 IU/mL"
-    ))
+    label("Baseline HBsAg effect on the logit-scale EOT HBsAg-loss probability (above the 3 log10 IU/mL reference); OR 0.21 per log10 IU/mL (unitless)")
     # Table 2, EOT model, "Baseline HBsAg (per log10 IU/mL, ref.=3)":
     # estimate (logit) -1.57, transformed estimate OR 0.21, %RSE 15.5,
     # 95% PI 0.13-0.33, p < 0.001. Results Section 3.3: "For each log10
@@ -386,10 +369,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # decreased by 79%" (1 - exp(-1.57) = 1 - 0.208 = 0.792).
 
     e_hbeag_pos_logitp <- 0.863
-    label(paste(
-      "Baseline HBeAg-positive effect on the logit-scale EOT",
-      "HBsAg-loss probability (reference HBeAg-negative); OR 2.37"
-    ))
+    label("Baseline HBeAg-positive effect on the logit-scale EOT HBsAg-loss probability (reference HBeAg-negative); OR 2.37 (unitless)")
     # Table 2, EOT model, "HBeAg status (ref=negative)": estimate
     # (logit) 0.863, transformed estimate OR 2.37, %RSE 34.7, 95% PI
     # 1.34-4.17, p = 0.008. (The Abstract and Results Section 3.3 quote
@@ -429,7 +409,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # eta_study only (Section 2.5).
     # ================================================================
     addSd <- fixed(0.001)
-    label("Placeholder additive residual error (see the note above; not a paper-estimated parameter)")
+    label("Placeholder additive residual error; see the note above; not a paper-estimated parameter (fraction)")
   })
 
   model({

@@ -62,7 +62,7 @@ Admiraal_2019_alemtuzumab <- function() {
 
     # Additive error on log-transformed concentrations (ESM $ERROR
     # 'Y = IPRED + ERR(1)', IPRED = LOG(F)), reported as proportional 34%.
-    expSd <- 0.34; label("Residual error on the log scale (SD)") # Table 2 'Proportional residual error (%)' = 34
+    expSd <- 0.34; label("Residual error on the log scale; SD (unitless)") # Table 2 'Proportional residual error (%)' = 34
   })
   model({
     # Reference weight 17.25 kg from the ESM control stream (MWT = WT/17.25).

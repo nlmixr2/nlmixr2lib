@@ -150,11 +150,11 @@ Knebel_2012_istradefylline_dyskinesia <- function() {
     # Table IV Dyskinesia: BD0 = theta4 = -1.7 (6% SE). Table footnote: "BD0, baseline dyskinesia probability". expit(-1.7) = 0.1545, matching the 15.4 percent placebo row of Table V.
 
     emax <- 0.57
-    label("Maximum increase in the dyskinesia log-odds attributable to istradefylline (logit units)")
+    label("Maximum increase in the dyskinesia log-odds attributable to istradefylline (unitless)")
     # Table IV Dyskinesia: EmaxPD = theta1 = 0.57 (28% SE). Table footnote: "EmaxPD, maximum dyskinesia probability". expit(-1.7 + 0.57) = 0.2443, matching the 24.3 percent maximum reported in Results.
 
     lec50 <- log(2380)
-    label("Istradefylline steady-state AUC producing half of the maximum dyskinesia effect (ng*hr/mL)")
+    label("Istradefylline steady-state AUC producing half of the maximum dyskinesia effect (ng*h/mL)")
     # Table IV Dyskinesia: EC50D = theta2 = 2380 (44% SE). Results: "an EC50D (AUC resulting in 50% of EmaxD) of 2380 ng x hr/mL (95% CI = 327-4430 ng x hr/mL)". Poorly estimated, per Results.
 
     lhill <- log(2.94)
@@ -170,7 +170,7 @@ Knebel_2012_istradefylline_dyskinesia <- function() {
     # deviations section. Same device as
     # Garcia_2025_garadacimab_hae_attack.R.
     addSd <- 0.001
-    label("Placeholder additive residual error on the probability output prob_dyskinesia (unitless); not from the source")
+    label("Placeholder additive residual error on the probability output prob_dyskinesia; not from the source (unitless)")
   })
 
   model({

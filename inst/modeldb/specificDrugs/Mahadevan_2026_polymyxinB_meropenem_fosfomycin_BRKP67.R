@@ -84,7 +84,7 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP67 <- function() {
     mgt_iii <- 32.3; label("Mean generation time, PMB-I / MEM-I / FOF-I subpopulation (min)")             # Table 2: MGT, PMB_I/MEM_I/FOF_I = 32.3 (%CV 12.5)
     mgt_rrr <- 31.9; label("Mean generation time, PMB-R / MEM-R / FOF-R subpopulation (min)")             # Table 2: MGT, PMB_R/MEM_R/FOF_R = 31.9 (%CV 5.08)
 
-    log10mf_rrr <- -4.80; label("Log10 mutant frequency at baseline of the PMB-R / MEM-R / FOF-R subpopulation (unitless fraction)") # Table 2: log10 MF, PMB_R/MEM_R/FOF_R = -4.80 (%CV 1.64)
+    log10mf_rrr <- -4.80; label("Log10 mutant frequency at baseline of the PMB-R / MEM-R / FOF-R subpopulation (fraction)") # Table 2: log10 MF, PMB_R/MEM_R/FOF_R = -4.80 (%CV 1.64)
 
     # ---- Drug effect of polymyxin B (Table 2) ------------------------------
     kmax_pmb <- 9.08; label("Maximum killing rate constant of polymyxin B (1/h)")                         # Table 2: KmaxPMB = 9.08 (%CV 6.68); Results: "BRKP67 ... showed a slightly higher KmaxPMB of 9.08 h-1"

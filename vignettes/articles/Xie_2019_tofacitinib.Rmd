@@ -103,8 +103,8 @@ was required and none of the parameters were digitized from a figure.
 | `etalka` | Table 3, `Ka` IIV column | 198% |
 | `etaruv` | Table 3, IIV column on both proportional-error rows | 65.8% |
 | `vc_eta_scale` | Table 3, `Scaling parameter`; Results para. 2 | 0.5 |
-| `propSd_early` | Table 3, `Proportional error, TAD <= 5 hours, %` | 22.9 |
-| `propSd_late` | Table 3, `Proportional error, TAD > 5 hours, %` | 52.6 |
+| `propSd_Cc_early` | Table 3, `Proportional error, TAD <= 5 hours, %` | 22.9 |
+| `propSd_Cc_late` | Table 3, `Proportional error, TAD > 5 hours, %` | 52.6 |
 | Reference patient covariate values | Table 3 footnote b; Materials and methods | 83.3 kg, 50 y, 0.49 mg/dL, 120 mL/min |
 | Concentration units (ng/mL) | Figure 1 and Figure 2 axis labels | ng/mL |
 

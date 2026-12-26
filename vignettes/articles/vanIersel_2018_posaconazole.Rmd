@@ -62,8 +62,8 @@ below collects them in one place for review.
 | IIV CL (37.9% CV)                   | omega^2 = 0.1343             | Table 2 row 'IIV for CL' final model with outliers (RSE 13.1%)                |
 | IIV ka (57.5% CV)                   | omega^2 = 0.2858             | Table 2 row 'IIV for ka' final model with outliers (RSE 29.3%)                |
 | IIV F1 (24.2% CV)                   | omega^2 = 0.0569             | Table 2 row 'IIV for F1' final model with outliers (RSE 26.7%)                |
-| `expSd_p1`                          | 0.42 (RSE 8.69%)             | Table 2 row 'SD (phase 1 studies)' final model with outliers                  |
-| `expSd_p3`                          | 0.322 (RSE 10.3%)            | Table 2 row 'SD (phase 3 study)' final model with outliers                    |
+| `expSd_Cc_phase1`                          | 0.42 (RSE 8.69%)             | Table 2 row 'SD (phase 1 studies)' final model with outliers                  |
+| `expSd_Cc_phase3`                          | 0.322 (RSE 10.3%)            | Table 2 row 'SD (phase 3 study)' final model with outliers                    |
 | Body-weight reference (74.9 kg)     | n/a                           | Fig S4 'median 74.9 kg' simulation legend; consistent with the ~75 kg mean of Table 1 weights |
 | Zero-then-first-order absorption    | n/a                           | Results 'Model development': 'sequential zero first-order absorption'         |
 | COR mechanism (eta_D1 = COR * eta_ka)| n/a                          | Methods 'Covariate model': 'the random effect for D1 was the same as that for the ka parameter multiplied by a correlation factor' |
@@ -396,7 +396,7 @@ tune parameters to match.
 - **Residual-error encoding (lnorm).** The paper used NONMEM's log-transformed
   both-sides approach with an additive error on log-transformed concentration
   (SD 0.42 in phase 1, SD 0.322 in phase 3). This is encoded as
-  `Cc ~ lnorm(expSd)` with `expSd` switched between `expSd_p1` and `expSd_p3`
+  `Cc ~ lnorm(expSd)` with `expSd` switched between `expSd_Cc_phase1` and `expSd_Cc_phase3`
   via the `STUDY_POSA_PHASE3` indicator (per the package's rule
   'NONMEM additive on log-scale = lnorm in nlmixr2 with the same SD').
 - **Healthy / HSCT pooling in the AML/MDS effect.** The final model retained

@@ -163,17 +163,17 @@ Rietveld_2025_docetaxel <- function() {
     # IIV is estimated only on the first-window rate K122.
     # ================================================================
     lk_release_1 <- log(0.162)
-    label("DTX release rate K122 (0-0.5 h post dose, 1/h)")                                            # Table 2 row K122 = 0.162, RSE 12%
+    label("DTX release rate K122; 0-0.5 h post dose (1/h)")                                            # Table 2 row K122 = 0.162, RSE 12%
     lk_release_2 <- log(0.0928)
-    label("DTX release rate K123 (0.5-1 h post dose, 1/h)")                                            # Table 2 row K123 = 0.0928, RSE 7%
+    label("DTX release rate K123; 0.5-1 h post dose (1/h)")                                            # Table 2 row K123 = 0.0928, RSE 7%
     lk_release_3 <- log(0.0699)
-    label("DTX release rate K124 (1-2 h post dose, 1/h)")                                              # Table 2 row K124 = 0.0699, RSE 5%
+    label("DTX release rate K124; 1-2 h post dose (1/h)")                                              # Table 2 row K124 = 0.0699, RSE 5%
     lk_release_4 <- log(0.0448)
-    label("DTX release rate K125 (2-6 h post dose, 1/h)")                                              # Table 2 row K125 = 0.0448, RSE 5%
+    label("DTX release rate K125; 2-6 h post dose (1/h)")                                              # Table 2 row K125 = 0.0448, RSE 5%
     lk_release_5 <- log(0.0199)
-    label("DTX release rate K126 (6-168 h post dose, 1/h)")                                            # Table 2 row K126 = 0.0199, RSE 5%
+    label("DTX release rate K126; 6-168 h post dose (1/h)")                                            # Table 2 row K126 = 0.0199, RSE 5%
     lk_release_terminal <- log(0.0157)
-    label("DTX release rate K12 (>168 h post dose, 1/h)")                                              # Table 2 row K12 = 0.0157, RSE 18%
+    label("DTX release rate K12; >168 h post dose (1/h)")                                              # Table 2 row K12 = 0.0157, RSE 18%
 
     # ================================================================
     # Tumour distribution and release. Paper Table 2 'Tumour model'.
@@ -182,8 +182,8 @@ Rietveld_2025_docetaxel <- function() {
     # (supplement $PRIOR NWPRI). VcT shared between unreleased and
     # released DTX tumour states.
     # ================================================================
-    lkbtn       <- log(0.00017) ; label("Plasma -> tumour influx for unreleased DTX, Kbtn (1/h; one-way)") # Table 2 row Kbtn = 0.00017, RSE 26%
-    lkbt_dtx    <- log(0.0112)  ; label("Tumour <-> plasma exchange for released DTX, KbtDTX (1/h, balance)") # Table 2 row KbtDTX = 0.0112, RSE 18%
+    lkbtn       <- log(0.00017) ; label("Plasma -> tumour influx for unreleased DTX, Kbtn; one-way (1/h)") # Table 2 row Kbtn = 0.00017, RSE 26%
+    lkbt_dtx    <- log(0.0112)  ; label("Tumour <-> plasma exchange for released DTX, KbtDTX; balance (1/h)") # Table 2 row KbtDTX = 0.0112, RSE 18%
     lkrel_tumor <- log(0.00123) ; label("Tumour-local DTX release rate, KrelT (1/h)")                  # Table 2 row KrelT = 0.00123, RSE 41%
     lvct        <- log(220)     ; label("Tumour distribution volume for unreleased + released DTX, VcT (L)") # Table 2 row VcT = 220, RSE 14%
 

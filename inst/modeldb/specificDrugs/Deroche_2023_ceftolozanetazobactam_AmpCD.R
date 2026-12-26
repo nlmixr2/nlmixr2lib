@@ -77,14 +77,14 @@ Deroche_2023_ceftolozanetazobactam_AmpCD <- function() {
     tlag2       <- 2.94; label("Growth lag time during the second TKC (h)")             # Table S2, PAO1-AmpCG183D/AmpDH157Y column: Tlag2 = 2.94 h
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S2) ------
-    emax        <- 1.94; label("Maximum effect rate constant E_max (1/h); shared across the PAO1-derived C/T strain group")  # Table S2 (one value per PAO1 C/T strain group): E_max = 1.94 /h
+    emax        <- 1.94; label("Maximum effect rate constant E_max; shared across the PAO1-derived C/T strain group (1/h)")  # Table S2 (one value per PAO1 C/T strain group): E_max = 1.94 /h
     ec50off     <- 1.29; label("C/T concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S2, PAO1-AmpCG183D/AmpDH157Y column: EC50,off = 1.29 mg/L
     ec50on      <- 70.8; label("C/T concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S2, PAO1-AmpCG183D/AmpDH157Y column: EC50,on = 70.8 mg/L
-    kon         <- 0.0897; label("Adaptive-resistance development rate constant k_on (1/h); shared across the PAO1-derived C/T strain group")  # Table S2 (one value per PAO1 C/T strain group): k_on = 0.0897 /h
+    kon         <- 0.0897; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived C/T strain group (1/h)")  # Table S2 (one value per PAO1 C/T strain group): k_on = 0.0897 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S2, PAO1-AmpCG183D/AmpDH157Y column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 0.956; label("Additive residual SD on log10 CFU/mL scale")                      # Table S2, PAO1-AmpCG183D/AmpDH157Y column: sigma^2 = 0.914 (variance); SD = sqrt(sigma^2) = 0.956
+    addSd       <- 0.956; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S2, PAO1-AmpCG183D/AmpDH157Y column: sigma^2 = 0.914 (variance); SD = sqrt(sigma^2) = 0.956
   })
 
   model({

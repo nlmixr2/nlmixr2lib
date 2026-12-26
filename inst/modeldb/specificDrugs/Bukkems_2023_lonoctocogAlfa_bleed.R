@@ -149,7 +149,7 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     # observation-error model to translate. This placeholder additive
     # residual on the survivor function lets nlmixr2 accept the model for
     # forward simulation; it is not from the source.
-    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur` (unitless); not from the source")
+    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur`; not from the source (unitless)")
   })
 
   model({

@@ -184,7 +184,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     lk12 <- log(0.11)
     label("Blood-to-bone-marrow distribution rate constant, K12 (1/day)") # Table 2 CAT19: K12 = 3.3 /month (44.6% RSE); Table 2 step 3: K12 = 0.11 /day (from CAT19 estimates)
     int_transgene <- 7.26
-    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha") # Table 2 CAT19: alpha = 7.26 (10.7% RSE)
+    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha (not stated)") # Table 2 CAT19: alpha = 7.26 (10.7% RSE)
     slope_transgene <- 0.74
     label("Slope of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), beta (unitless)") # Table 2 CAT19: beta = 0.74 (6.9% RSE)
 
@@ -210,7 +210,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     koff <- fixed(0.003)
     label("CAR-CD19 dissociation rate constant, Koff (1/s)") # Table 2 CAT19: Koff = 0.003 (fixed, ref 20)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 CAT19: AgCAR = 15,000 (fixed, refs 19, 41)
+    label("CAR density on CAR T cells, AgCAR (receptors/cell)") # Table 2 CAT19: AgCAR = 15,000 (fixed, refs 19, 41)
     ag_tumor <- fixed(4000)
     label("CD19 density on leukaemic cells, AgTumor (antigens/cell)") # Table 2 CAT19: AgTumor = 4000 (fixed, ref 39)
     dt_tumor <- fixed(10.7)

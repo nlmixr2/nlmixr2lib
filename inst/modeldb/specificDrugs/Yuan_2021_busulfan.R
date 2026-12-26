@@ -200,7 +200,7 @@ Yuan_2021_busulfan <- function() {
     # i.e. the 17.3% lower CL the paper reports for *A/*B (Results 'PPK Model').
     covbsa_cl <- 0.83; label("Power exponent of body surface area on CL (unitless)")  # Yuan 2021 Table 3 'Cov BSA (CL)' 0.83 (CV 8.72%; bootstrap 0.83, 95% CI 0.67-0.97)
     covast_cl <- -0.21; label("Power exponent of aspartate aminotransferase on CL (unitless)")  # Yuan 2021 Table 3 'Cov AST (CL)' -0.21 (CV -31.55%; bootstrap -0.21, 95% CI -0.34 to -0.09)
-    e_gsta1_pm_cl <- -0.19; label("Log-scale CL coefficient for GSTA1 *A/*B vs *A/*A")  # Yuan 2021 Table 3 'Cov GSTA1 (CL)' -0.19 (CV -34.11%; bootstrap -0.19, 95% CI -0.33 to -0.06); exp(-0.19) = 0.827 = 17.3% lower CL
+    e_gsta1_pm_cl <- -0.19; label("Log-scale CL coefficient for GSTA1 *A/*B vs *A/*A (unitless)")  # Yuan 2021 Table 3 'Cov GSTA1 (CL)' -0.19 (CV -34.11%; bootstrap -0.19, 95% CI -0.33 to -0.06); exp(-0.19) = 0.827 = 17.3% lower CL
 
     # ---- Covariate effect on volume ---------------------------------------
     # Equation 9 (p. 259): V = Vpop * (BSA/0.67)^covBSA(V) * exp(etaV).

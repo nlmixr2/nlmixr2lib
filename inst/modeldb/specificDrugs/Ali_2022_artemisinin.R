@@ -94,7 +94,7 @@ Ali_2022_artemisinin <- function() {
     lmtt <- log(0.987)
     label("Absorption mean transit time (h)") # Table 2 'MTT (h)' = 0.987 (0.72-1.31)
     lnn <- log(7.53)
-    label("Number of absorption transit compartments (unitless, non-integer)") # Table 2 'NN' = 7.53 (5.10-13.7)
+    label("Number of absorption transit compartments; non-integer (unitless)") # Table 2 'NN' = 7.53 (5.10-13.7)
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (unitless)") # Table 2 'F' = 1.00 fixed; Methods 'Relative bioavailability (F) was fixed to 1'
 

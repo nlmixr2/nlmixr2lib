@@ -264,7 +264,7 @@ Tian_2025_linezolid <- function() {
     # 26.23% of Table 3 is the additive SD on the log-transformed
     # concentration scale, 0.2623 -- the same scale reading applied to the two
     # IIV rows above.
-    expSd <- 0.2623; label("Additive residual SD on the log-transformed concentration scale (log-normal)")  # Tian 2025 Table 3 residual variability = 26.23% (RSE 69.6%; bootstrap median 28.54, 5th-95th 13.52-106.25)
+    expSd <- 0.2623; label("Additive residual SD on the log-transformed concentration scale; log-normal (unitless)")  # Tian 2025 Table 3 residual variability = 26.23% (RSE 69.6%; bootstrap median 28.54, 5th-95th 13.52-106.25)
   })
 
   model({

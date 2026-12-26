@@ -127,35 +127,35 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
 
     # PBR, lung mass and ELF are all split on the same proportions: 16.67% to
     # each of the five lobes, the remaining 16.67% shared equally by UA and LA.
-    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe")     # Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
-    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment")# Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
+    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe (fraction)")     # Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
+    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment (fraction)")# Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
 
     # Alveolar air volume by lobe (Methods "Distribution of alveolar volume").
-    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe")    # Methods (3/19 RT)
-    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe") # Methods (2/19 RM)
-    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe")  # Methods (5/19 RL)
-    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe")     # Methods (4/19 LT)
-    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe")   # Methods (5/19 LL)
+    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe (fraction)")    # Methods (3/19 RT)
+    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe (fraction)") # Methods (2/19 RM)
+    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe (fraction)")  # Methods (5/19 RL)
+    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe (fraction)")     # Methods (4/19 LT)
+    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe (fraction)")   # Methods (5/19 LL)
 
     # Pulmonary blood flow as a fraction of cardiac output (Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
-    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe")    # Methods "Blood flow rate" (8.6% RT)
-    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe") # Methods "Blood flow rate" (11.8% RM)
-    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe")  # Methods "Blood flow rate" (31.0% RL)
-    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe")     # Methods "Blood flow rate" (8.6% LT)
-    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe")   # Methods "Blood flow rate" (34.9% LL)
-    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway")      # Methods "Blood flow rate" (5.0% LA)
-    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
+    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Methods "Blood flow rate" (8.6% RT)
+    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Methods "Blood flow rate" (11.8% RM)
+    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Methods "Blood flow rate" (31.0% RL)
+    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Methods "Blood flow rate" (8.6% LT)
+    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Methods "Blood flow rate" (34.9% LL)
+    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Methods "Blood flow rate" (5.0% LA)
+    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
 
     # Alveolar ventilation.  The total is set from the ventilation/perfusion
     # ratio and then partitioned by lobe (Methods "Ventilation/perfusion
     # distribution").
     vqRatio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe")     # Methods (14.9% RT)
-    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe")  # Methods (12.4% RM)
-    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe")   # Methods (25.9% RL)
-    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe")      # Methods (14.8% LT)
-    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe")    # Methods (32.0% LL)
+    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Methods (14.9% RT)
+    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Methods (12.4% RM)
+    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Methods (25.9% RL)
+    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Methods (14.8% LT)
+    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -164,9 +164,9 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
     saAirway <- fixed(1.5); label("Upper + lower airway surface area (m^2)")   # Methods "Absorption area" (1.5 m2, CV 50%, for the sum of the UA and LA, split 50:50)
 
     # Compartment pH used in the Henderson-Hasselbalch ionisation terms.
-    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment")    # Methods "pH" (pH about 6.6 in healthy individuals)
-    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment")    # Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
-    phBlood <- fixed(7.40); label("pH of blood / plasma")                      # Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
+    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Methods "pH" (pH about 6.6 in healthy individuals)
+    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
+    phBlood <- fixed(7.40); label("pH of blood / plasma (unitless)")                      # Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
 
     # Lung metabolism and the four transporter clearances are the paper's base
     # case: passive diffusion only.  They are exposed so a user can reproduce
@@ -200,10 +200,10 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
 
     # ================= Compound file: ethambutol =================
     # Supplementary Table S2 unless noted.
-    bp       <- fixed(1.3);   label("Blood:plasma concentration ratio")               # Table S2 "B/P"
-    fup      <- fixed(0.75);  label("Unbound fraction in plasma")                     # Table S2 "fu p" (main plasma binding protein albumin)
-    pka1     <- fixed(9.55);  label("First pKa (diprotic base)")                      # Table S2 "pKa" (9.55, 6.5); compound type "Diprotic Base"
-    pka2     <- fixed(6.5);   label("Second pKa (diprotic base)")                     # Table S2 "pKa" (9.55, 6.5)
+    bp       <- fixed(1.3);   label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
+    fup      <- fixed(0.75);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
+    pka1     <- fixed(9.55);  label("First pKa; diprotic base (unitless)")                      # Table S2 "pKa" (9.55, 6.5); compound type "Diprotic Base"
+    pka2     <- fixed(6.5);   label("Second pKa; diprotic base (unitless)")                     # Table S2 "pKa" (9.55, 6.5)
     lka      <- fixed(log(0.25)); label("First-order absorption rate constant (1/h)") # Table S2 "ka" (0.25 1/h)
     lfdepot  <- fixed(log(0.57)); label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (0.57)
     lvc      <- fixed(log(1.23)); label("Systemic distribution volume (L/kg)")        # Table S2 "V ss" (1.23 L/kg)
@@ -211,8 +211,8 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
     lcl_nonren <- fixed(log(4.35));  label("Additional systemic clearance (L/h)")     # Table S2 "Additional systemic CL" (4.35 L/h)
 
     peffLung <- fixed(0.479e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.479 x 10^-4 cm/s); Results 'Data sources': QSAR-predicted 3.0 x 10^-7 cm/s divided by fni = 0.0062 at pH 7.4
-    fuMass   <- fixed(0.451); label("Unbound fraction in the lung tissue mass")            # Table S2 "Lung fu mass"; Methods reports the same value for ethambutol
-    fuFluid  <- fixed(1); label("Unbound fraction in the lung fluid (ELF)")           # Table S2 "fu fluid"
+    fuMass   <- fixed(0.451); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for ethambutol
+    fuFluid  <- fixed(1); label("Unbound fraction in the lung fluid; ELF (fraction)")           # Table S2 "fu fluid"
 
     # No residual-error model is reported: the paper is a deterministic
     # forward simulation.  An additive term fixed at zero keeps the model

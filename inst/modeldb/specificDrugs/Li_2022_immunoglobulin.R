@@ -76,7 +76,7 @@ Li_2022_immunoglobulin <- function() {
     # Hyaluronidase effect on bioavailability, entered as the fSCIg/SCIg ratio
     # of the two printed bioavailability values so both source numbers remain
     # traceable.
-    e_hyal_fdepot <- 1.1262; label("fSCIg-vs-SCIg multiplicative ratio on bioavailability (F_fSCIg / F_SCIg)")  # van der Zeeuw 2026 Table 4: F1 without hyaluronidase = 70.5%, with hyaluronidase = 79.4%; 79.4/70.5 = 1.1262
+    e_hyal_fdepot <- 1.1262; label("fSCIg-vs-SCIg multiplicative ratio on bioavailability; F_fSCIg / F_SCIg (unitless)")  # van der Zeeuw 2026 Table 4: F1 without hyaluronidase = 70.5%, with hyaluronidase = 79.4%; 79.4/70.5 = 1.1262
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'Li et al. estimated
     # a typical value for endogenous IgG concentration [42]'. The value is not

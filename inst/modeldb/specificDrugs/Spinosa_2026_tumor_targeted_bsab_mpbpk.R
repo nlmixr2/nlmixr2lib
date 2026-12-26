@@ -230,7 +230,7 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
     thalf_ther <- fixed(1); label("Therapeutic receptor turnover half-life (day)") # workbook Thalf_mR1 = 1
     thalf_tgt <- fixed(1); label("Targeting receptor turnover half-life (day)") # workbook Thalf_mR2 = 1
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not estimated in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not estimated in the source (fraction)")
   })
 
   model({

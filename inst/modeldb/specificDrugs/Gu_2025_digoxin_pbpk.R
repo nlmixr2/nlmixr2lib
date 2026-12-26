@@ -168,13 +168,13 @@ Gu_2025_digoxin_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.0984));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 98.4 mL/min [29] Tsutsumi 2002
-    lcl_liver  <- fixed(log(0.0416));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 41.6 mL/min [29] Tsutsumi 2002
+    lcl_renal  <- fixed(log(0.0984));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 98.4 mL/min [29] Tsutsumi 2002
+    lcl_liver  <- fixed(log(0.0416));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 41.6 mL/min [29] Tsutsumi 2002
 
     # ---- Absorption ----
     # Peff is tabulated, so Eq S15 (ka,i = 2 x Peff / ri) gives a distinct
     # absorption rate constant per intestinal segment.
-    lpeff      <- fixed(log(0.0282));  label("Effective permeability coefficient Peff,A-B (log cm/min)")  # Table S2 Peff,A-B 0.0282 cm/min [6] Neuhoff 2013
+    lpeff      <- fixed(log(0.0282));  label("Effective permeability coefficient Peff,A-B (cm/min)")  # Table S2 Peff,A-B 0.0282 cm/min [6] Neuhoff 2013
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote e (method of [37]); KLiver:p and KMuscle:p from [24] / [36]

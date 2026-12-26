@@ -65,7 +65,7 @@ Mahar_2025_daprodustat <- function() {
     ),
     CHRONIC_KIDNEY_DISEASE_STAGE = list(
       description = "Chronic kidney disease stage at baseline (1-5 by CKD-EPI eGFR for non-dialysis subjects; 6 for dialysis-dependent subjects)",
-      units = "(stage)",
+      units = "(categorical)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -75,7 +75,8 @@ Mahar_2025_daprodustat <- function() {
         "power effect `(CHRONIC_KIDNEY_DISEASE_STAGE / 5)^e_chronic_kidney_disease_stage_rbase` on both the",
         "apparent baseline of ESA non-users and the true baseline of ESA users",
         "(control stream `BLSTAG = (STAGE/medStage)**THETA(11)`, medStage =",
-        "5)."
+        "5).",
+        "Units: stage."
       ),
       source_name = "STAGE"
     ),
@@ -319,7 +320,7 @@ Mahar_2025_daprodustat <- function() {
     rbase_true_dial_esa <- 94.9; label("True Hgb baseline, HD/PD ESA users (g/L)") # Table 2 final: 94.9 (RSE 0.7%)
 
     # Baseline covariate effects
-    e_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (per IU/week)") # Table 2 final: -0.00797 (RSE 6.8%)
+    e_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (1/(IU/week))") # Table 2 final: -0.00797 (RSE 6.8%)
     e_esa_hyporesponder_rbase <- -0.0307; label("Relative effect of ESA hyporesponder on apparent baseline of ESA users (fraction)") # Table 2 final: -0.0307 (RSE 13.3%)
     e_chronic_kidney_disease_stage_rbase <- -0.107; label("Power exponent of (CKD stage / 5) on true and apparent baseline (unitless)") # Table 2 final: -0.107 (RSE 12.9%)
     e_wt_rbase <- 0.0520; label("Power exponent of (WT / 73.3 kg) on true and apparent baseline (unitless)") # Table 2 final: 0.0520 (RSE 16.8%)

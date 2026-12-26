@@ -1,0 +1,296 @@
+---
+title: "Chloroquine (Yao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chloroquine (Yao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Yao_2021_chloroquine"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1007/s00228-020-03032-6>
+* PMCID: [PMC7665884](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7665884/)
+* Supplement (ESM 1, NONMEM control stream and Tables S1-S3): available from the
+  article page.
+
+`r mod$description`
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$population
+knitr::kable(
+  data.frame(Field = names(pop), Value = vapply(pop, paste, character(1), collapse = "; ")),
+  row.names = FALSE,
+  caption = "Study population (Yao 2021, Methods, Results, Tables 2 and 3)."
+)
+```
+
+Fifty adults hospitalised with COVID-19 in Ningbo, China (19 male, 31 female;
+mean age 53.5 years, mean weight 64.2 kg; Table 2) received chloroquine
+phosphate 500 mg (300 mg chloroquine base) twice daily for 7 days, and gave 315
+sparse plasma concentrations. To stabilise the fit, the authors pooled these with
+18 mean plasma concentration-time profiles (220 points) digitised from published
+studies in healthy adults, healthy and kwashiorkor children, pregnant women and
+patients with *P. vivax* malaria (Table 3). Each mean profile entered the
+NONMEM dataset as one "meta-individual" with its own proportional residual error
+weighted by the inverse square root of the number of subjects behind it.
+
+# Source trace
+
+The final model is the NONMEM ADVAN4/TRANS4 control stream printed in the
+supplement (ESM 1, "NONMEN code for final model"); final estimates come from
+Table 4 (the control stream's `$THETA` / `$OMEGA` are initial values).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment, first-order absorption with lag | n/a | Fig. 1; supplement `$SUBROUTINES ADVAN4 TRANS4`, `ALAG1=THETA(6)` |
+| `lcl` (CL/F) | 33.3 L/h | Table 4 |
+| `lvc` (V2/F) | 3630 L | Table 4 |
+| `lq` (Q/F) | 58.7 L/h | Table 4 |
+| `lvp` (V3/F) | 5120 L | Table 4 |
+| `lka` (ka) | 0.559 1/h | Table 4 |
+| `ltlag` (ALAG1) | 0.149 h | Table 4 (no IIV; supplement `$PK`) |
+| `e_wt_cl` | 0.75 (fixed) | Table 4; supplement `THETA(7) 0.75 FIX` |
+| `e_wt_vc` | 1 (fixed) | Table 4; supplement `THETA(8) 1.00 FIX` |
+| Reference weight | 65.5 kg | supplement `$PK`: `(WEIGHT/65.50)**THETA(7)` |
+| `etalcl` | log(1 + 0.488^2) | Table 4, 48.8% CV |
+| `etalvc` | log(1 + 0.677^2) | Table 4, 67.7% CV |
+| `etalq` | log(1 + 0.484^2) | Table 4, 48.4% CV |
+| `etalvp` | log(1 + 0.482^2) | Table 4, 48.2% CV |
+| `etalka` | log(1 + 1.11^2) | Table 4, 111% CV |
+| `propSd` | 0.247 | Table 4, individual data 24.7% CV; supplement `$ERROR` (EPS(1), IND = 1) |
+| `Cc = 1000 * central / vc` | n/a | supplement `S2=V2/1000` (dose mg, concentration ng/mL) |
+
+# Virtual cohort and dosing regimens
+
+Figure 5 of the paper simulates five chloroquine phosphate regimens (Table 1).
+The model is in mg chloroquine **base**; the paper states that 500 mg phosphate
+contains 300 mg base, so every phosphate dose is multiplied by 0.6. Body weight
+is drawn from a normal distribution with the COVID-19 cohort's mean and SD
+(64.17 +/- 10.91 kg, Table 2), truncated to 40-100 kg.
+
+```{r regimens}
+# Dose times (h) and chloroquine phosphate amounts (mg) from Table 1.
+regimens <- list(
+  "1" = data.frame(time = c(0, 6, 24, 48), phos = c(1000, 500, 500, 500)),
+  "2" = data.frame(time = seq(0, 156, by = 12), phos = 500),
+  "3" = data.frame(time = c(0, 6, 24, 48, 72, 96), phos = c(750, 500, 500, 500, 500, 500)),
+  "4" = data.frame(
+    time = c(0, 6, 24, 36, 48, 60, 72, 84, 96, 108),
+    phos = c(750, 500, 500, 500, 500, 500, 250, 250, 250, 250)
+  ),
+  "5" = data.frame(time = seq(0, 108, by = 12), phos = 250)
+)
+phos_to_base <- 300 / 500
+
+obs_times <- sort(unique(c(seq(0, 240, by = 0.5), 24 * c(1, 3, 7, 14))))
+
+make_cohort <- function(regimen, n, id_offset) {
+  wt <- pmin(pmax(rnorm(n, 64.17, 10.91), 40), 100)
+  dose <- regimens[[regimen]]
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, dose) |>
+    mutate(evid = 1L, amt = phos * phos_to_base, cmt = "depot") |>
+    select(-phos)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    left_join(data.frame(id = ids, WT = wt), by = "id") |>
+    mutate(regimen = regimen) |>
+    arrange(id, time, desc(evid))
+}
+
+set.seed(20210401)
+n_per <- 200L
+events <- bind_rows(lapply(seq_along(regimens), function(i) {
+  make_cohort(names(regimens)[i], n_per, id_offset = (i - 1L) * n_per)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "regimen")])$id))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20210401)
+sim <- rxode2::rxSolve(mod, events, keep = c("regimen", "WT"), returnType = "data.frame")
+sim <- sim[sim$time %in% obs_times, ]
+```
+
+## Replicates Figure 5
+
+```{r fig5, fig.height = 6}
+band <- sim |>
+  group_by(regimen, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(filter(band, time > 0), aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "slateblue", alpha = 0.4) +
+  geom_line(aes(y = p50), linetype = "dashed") +
+  geom_hline(yintercept = 400, colour = "orange") +
+  geom_hline(yintercept = 800, colour = "red") +
+  facet_wrap(~regimen, labeller = label_both) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(10, 1000)) +
+  labs(x = "Time (day)", y = "Chloroquine plasma concentration (ng/mL)") +
+  theme_bw()
+```
+
+Replicates Figure 5 of Yao 2021 (median and 5th-95th percentile band per
+regimen; 400 and 800 ng/mL safety and warning thresholds).
+
+# PKNCA validation
+
+The paper reports no NCA table, so PKNCA is used to summarise Cmax and AUC over
+the 10-day window of Figure 5, and the median Cmax is compared with the peak of
+the Figure 5 median curve read off the published figure by the maintainers
+(approximate, +/- 10% reading error on a log axis).
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+dose_rows <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_rows, amt ~ time | regimen + id)
+intervals <- data.frame(start = 0, end = 240, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_summary |>
+  dplyr::rename(
+    Regimen = regimen,
+    "AUC0-240 (ng*h/mL)" = auclast,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated NCA over 0-240 h by regimen.")
+```
+
+```{r nca-compare}
+# Peak of the Figure 5 dashed median curve, digitised from the published
+# figure on its log axis, calibrated against the 400 and 800 ng/mL lines.
+fig5_peak <- data.frame(
+  regimen = c("1", "2", "3", "4", "5"),
+  cmax = c(232, 410, 232, 300, 195)
+)
+tbl <- ncaComparisonTable(
+  simulated = as.data.frame(nca$result) |> filter(PPTESTCD == "cmax"),
+  reference = fig5_peak,
+  by = "regimen",
+  units = c(cmax = "ng/mL")
+)
+knitr::kable(tbl, caption = "Median simulated Cmax vs. peak of the Figure 5 median curve.")
+```
+
+The median of the per-subject Cmax is not identical to the peak of the median
+curve, and the paper simulated from the empirical Bayes estimates of its 50
+patients rather than from a random cohort, so agreement within about 20% is the
+expected level. The simulated medians fall 2-15% below the figure for every
+regimen, which is the expected direction: the median of per-subject peaks
+(reached at different times) is lower than the peak of the median curve.
+
+```{r nca-assert}
+cmp <- merge(
+  nca_summary[, c("regimen", "cmax")],
+  fig5_peak,
+  by = "regimen",
+  suffixes = c("_sim", "_fig")
+)
+pct <- 100 * (cmp$cmax_sim - cmp$cmax_fig) / cmp$cmax_fig
+# A dose-unit error (phosphate vs. base) shifts every regimen by 67%; a
+# misread volume or clearance shifts all of them together.
+stopifnot(nrow(cmp) == 5L, abs(median(pct)) < 20, max(abs(pct)) < 35)
+```
+
+## Observed troughs in the COVID-19 patients
+
+The Results report mean (SD) pre-dose concentrations of 117.3 (50.7), 291.5
+(45.5), 280.5 (27.5) and 199.3 (65.2) ng/mL on days 1, 3, 7 and 14 under
+regimen 2. The paper does not give the clock time of these samples relative to
+the first dose; the table below reads "day N" as N x 24 h after the first dose.
+
+```{r troughs}
+trough_obs <- data.frame(
+  time = 24 * c(1, 3, 7, 14),
+  observed_mean = c(117.3, 291.5, 280.5, 199.3)
+)
+sim |>
+  filter(regimen == "2", time %in% trough_obs$time) |>
+  group_by(time) |>
+  summarise(sim_mean = mean(Cc), sim_median = median(Cc), .groups = "drop") |>
+  left_join(trough_obs, by = "time") |>
+  mutate(day = time / 24) |>
+  select(day, observed_mean, sim_mean, sim_median) |>
+  dplyr::rename(
+    "Day" = day,
+    "Observed mean (ng/mL)" = observed_mean,
+    "Simulated mean (ng/mL)" = sim_mean,
+    "Simulated median (ng/mL)" = sim_median
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated mean is close on day 1, lower on day 3 and day 14, and higher on
+day 7. The observed means are small-sample summaries of sparse samples with
+uncertain timing, and the trough at day 7 (280.5 ng/mL) is lower than at day 3
+(291.5 ng/mL) even though chloroquine (terminal half-life about 9 days with
+these parameters) is still accumulating, so the comparison is shown for context
+only.
+
+# Assumptions and deviations
+
+* **Dose units.** The model takes doses in mg chloroquine base. The paper does
+  not state the unit of the NONMEM `AMT` column; base is used because the
+  literature doses in Table 3 are base doses, the paper equates 500 mg
+  phosphate with 300 mg base, and simulating 300 mg base twice daily reproduces
+  the Figure 5 regimen-2 median peak just above 400 ng/mL described in the
+  Results (phosphate doses would give about 680 ng/mL).
+* **IIV scale.** Table 4 reports the omega estimates "expressed as coefficients
+  of variation (%)" without a formula. The variances are computed as
+  `log(1 + CV^2)`. If the authors instead reported `100 * sqrt(omega^2)`, the
+  variances would be larger (most visibly for ka: 1.23 instead of 0.80). The
+  Results text quotes the IIV range as "44.8% to 67.7%"; no Table 4 entry is
+  44.8%, and 48.2% (V3/F) is the smallest, so 44.8 appears to be a
+  transposition of 48.2.
+* **Residual error.** Only the individual-data proportional error (24.7%) is
+  carried. The aggregate-data error (59.7%, weighted by `1/sqrt(N)`) applies to
+  digitised literature mean profiles and is not part of an individual-level
+  simulation model.
+* **Reference weight.** 65.5 kg is taken from the supplementary control stream;
+  the main text does not state it.
+* **Number of source studies.** The Abstract and Results say "18 publications";
+  Table 3 lists 18 mean profiles from 12 numbered studies. `n_studies` counts
+  the 12 literature studies plus the COVID-19 clinical study.
+* **Figure 5 regimen 1** is described in Table 1 as "1000 mg on day 1, 500 mg
+  after 6 h, followed by 500 mg QD for day 2 and 3"; doses are placed at 0, 6,
+  24 and 48 h. Regimens 3 and 4 are timed the same way.
+* **Simulation cohort.** The paper simulated Figure 5 from the 50 patients'
+  individual parameter estimates; this vignette draws 200 virtual subjects per
+  regimen from the population model.
+* No erratum was found (EuropePMC and PubMed, checked 2026-12-01).

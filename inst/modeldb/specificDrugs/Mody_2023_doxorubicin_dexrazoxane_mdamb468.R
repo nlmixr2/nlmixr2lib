@@ -109,7 +109,7 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     # (%RSE 0.542); no more precise value exists in the paper or its
     # supplement. Encoded as the printed value. psi = 1 recovers the
     # single-agent DOX model of Eqs 3a-3e.
-    lpsi <- log(1) ; label("DOX-DEX interaction parameter psi (unitless; >1 antagonistic, <1 synergistic, =1 additive)")  # Table 2: ~1 (0.542% RSE)
+    lpsi <- log(1) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2: ~1 (0.542% RSE)
 
     # ================================================================
     # RESIDUAL ERROR
@@ -117,7 +117,7 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     # Mody 2023 Table 2 reports point estimates with %RSE only; no
     # residual-error magnitude is reported anywhere in the paper or its
     # supplement. Encoded as fixed(0) rather than an invented value.
-    addSd_viability <- fixed(0) ; label("Additive residual SD on percent cell viability (%; ZERO - not reported in source)")
+    addSd_viability <- fixed(0) ; label("Additive residual SD on percent cell viability; ZERO - not reported in source (%)")
   })
 
   model({

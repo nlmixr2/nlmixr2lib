@@ -139,8 +139,8 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # 'Population pharmacokinetic analysis': "Allometric scaling for size was
     # employed a priori, with an exponential of 1 for volume (V) and 3/4 for
     # clearance (CL) terms").
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on V/F (unitless), applied a priori")  # Methods 'Population pharmacokinetic analysis': exponent 1 for volume
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance (unitless), applied a priori")  # Methods 'Population pharmacokinetic analysis': exponent 3/4 for clearance
+    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on V/F; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 1 for volume
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 3/4 for clearance
 
     # ==========================================================================
     # Absorption

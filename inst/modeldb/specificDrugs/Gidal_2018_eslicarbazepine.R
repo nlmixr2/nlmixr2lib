@@ -43,10 +43,10 @@ Gidal_2018_eslicarbazepine <- function() {
   # error model to Cc, so the selected SD is assembled as a derived variable
   # (the Friberg_2012_voriconazole.R pattern).
   paper_specific_residual_sds <- c(
-    "propSdPhase1",
-    "addSdPhase1",
-    "propSdPhase3",
-    "addSdPhase3"
+    "propSd_Cc_phase1",
+    "addSd_Cc_phase1",
+    "propSd_Cc_phase3",
+    "addSd_Cc_phase3"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -350,10 +350,10 @@ Gidal_2018_eslicarbazepine <- function() {
     #     2,300 ng/mL. The printed ratio 0.0000632 recovers as
     #     sqrt(0.021144)/2,300 = 0.00006322.
     # See the vignette source trace for the full arithmetic.
-    propSdPhase1 <- 0.111355 ; label("Proportional residual SD in the phase 1 studies (fraction)")  # Table S-2, 'Proportional RV component (sigma_1), Phase 1' 0.0124 as a variance, 7.8% SEM; sqrt(0.0124) = 0.111355
-    addSdPhase1 <- 503.2 ; label("Additive residual SD in the phase 1 studies (ng/mL)")  # Table S-2, 'Ratio of additive/proportional RV components, Phase 1' 4,520, 18.4% SEM; 4520 * 0.111355 = 503.3, and footnote b back-solves 503.2
-    propSdPhase3 <- 0.145410 ; label("Proportional residual SD in the phase 3 studies (fraction)")  # Table S-2 footnote c back-solve: proportional variance 0.021144, sqrt = 0.145410. The proportional component is not printed directly for phase 3; only the ratio and the additive term are
-    addSdPhase3 <- 2300.0 ; label("Additive residual SD in the phase 3 studies (ng/mL)")  # Table S-2, 'Additive RV component (sigma_2), Phase 3' 5,290,000 as a variance, 17.1% SEM; sqrt(5,290,000) = 2,300.0
+    propSd_Cc_phase1 <- 0.111355 ; label("Proportional residual SD in the phase 1 studies (fraction)")  # Table S-2, 'Proportional RV component (sigma_1), Phase 1' 0.0124 as a variance, 7.8% SEM; sqrt(0.0124) = 0.111355
+    addSd_Cc_phase1 <- 503.2 ; label("Additive residual SD in the phase 1 studies (ng/mL)")  # Table S-2, 'Ratio of additive/proportional RV components, Phase 1' 4,520, 18.4% SEM; 4520 * 0.111355 = 503.3, and footnote b back-solves 503.2
+    propSd_Cc_phase3 <- 0.145410 ; label("Proportional residual SD in the phase 3 studies (fraction)")  # Table S-2 footnote c back-solve: proportional variance 0.021144, sqrt = 0.145410. The proportional component is not printed directly for phase 3; only the ratio and the additive term are
+    addSd_Cc_phase3 <- 2300.0 ; label("Additive residual SD in the phase 3 studies (ng/mL)")  # Table S-2, 'Additive RV component (sigma_2), Phase 3' 5,290,000 as a variance, 17.1% SEM; sqrt(5,290,000) = 2,300.0
   })
 
   model({
@@ -398,8 +398,8 @@ Gidal_2018_eslicarbazepine <- function() {
     # Phase-stratified residual. Var = (prop * Cp)^2 + add^2 is the NONMEM
     # form the table parameterises; assembling one SD keeps it in a single
     # error model.
-    propSdPhase <- propSdPhase1 * (1 - STUDY_PHASE3) + propSdPhase3 * STUDY_PHASE3
-    addSdPhase <- addSdPhase1 * (1 - STUDY_PHASE3) + addSdPhase3 * STUDY_PHASE3
+    propSdPhase <- propSd_Cc_phase1 * (1 - STUDY_PHASE3) + propSd_Cc_phase3 * STUDY_PHASE3
+    addSdPhase <- addSd_Cc_phase1 * (1 - STUDY_PHASE3) + addSd_Cc_phase3 * STUDY_PHASE3
     sdCc <- sqrt((propSdPhase * Cc)^2 + addSdPhase^2)
 
     Cc ~ add(sdCc)

@@ -193,8 +193,8 @@ RamosMartin_2017_teicoplanin <- function() {
     # assay-error polynomial coefficients nor a gamma/lambda term are printed.
     # Carried as fixed(0) rather than invented.
     # ------------------------------------------------------------------------
-    addSd <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    addSd <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
   })
 
   model({

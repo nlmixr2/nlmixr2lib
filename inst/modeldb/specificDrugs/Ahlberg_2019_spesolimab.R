@@ -54,7 +54,7 @@ Ahlberg_2019_spesolimab <- function() {
     # Table 4 'Translated human parameter' column. Rate constants are printed in 'day-1'
     # but run in hours (kdeg = kint = 1.39 is ln(2) / 0.5 h; with 1/h units the model
     # reproduces Table 5 Cmax and AUC). Values are used as printed in 1/h.
-    lrbase <- log(0.010); label("Baseline total IL-36R concentration R0 (nmol/L)") # Table 4 translated human R0 = 0.010 nM = mouse 0.794 x 0.013 (FANTOM5 human/mouse TPM ratio, text)
+    lrbase_target <- log(0.010); label("Baseline total IL-36R concentration R0 (nmol/L)") # Table 4 translated human R0 = 0.010 nM = mouse 0.794 x 0.013 (FANTOM5 human/mouse TPM ratio, text)
     lkd <- fixed(log(0.020)); label("Equilibrium dissociation constant KD, spesolimab to human IL-36R (nmol/L)") # Table 4 translated human KD = 0.020 nM (in vitro SPR)
     lkdeg <- fixed(log(1.39)); label("Free target degradation rate constant (1/h)") # Table 4 translated human kdeg = 1.39
     lkint <- fixed(log(1.39)); label("Drug-target complex internalisation rate constant (1/h)") # Table 4 translated human kint = 1.39
@@ -65,7 +65,7 @@ Ahlberg_2019_spesolimab <- function() {
   })
 
   model({
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kd <- exp(lkd)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
@@ -75,7 +75,7 @@ Ahlberg_2019_spesolimab <- function() {
     k21 <- exp(lk21)
 
     # Target synthesis keeps the drug-free target at its baseline: kin = kdeg * R0.
-    kin <- kdeg * rbase
+    kin <- kdeg * rbase_target
 
     # Free spesolimab concentration in central (nmol/L).
     Cc <- central / vc
@@ -88,6 +88,6 @@ Ahlberg_2019_spesolimab <- function() {
       total_target * kint / (kd + Cc) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(total_target) <- kin - kdeg * total_target - (kint - kdeg) * total_target / (kd + Cc) * Cc
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
   })
 }

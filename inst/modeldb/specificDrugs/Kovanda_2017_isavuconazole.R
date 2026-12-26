@@ -18,6 +18,7 @@ Kovanda_2017_isavuconazole <- function() {
     sep = " "
   )
   vignette <- "Kovanda_2017_isavuconazole"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -148,7 +149,7 @@ Kovanda_2017_isavuconazole <- function() {
     # polynomial nor a gamma/lambda is printed, so the residual error is
     # fixed at zero per the policy for unreported residual error.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
   model({
     ka <- exp(lka + etalka)

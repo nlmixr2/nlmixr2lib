@@ -104,10 +104,10 @@ Marier_2002_tobramycin_rat_liposomal <- function() {
     # model).
     # ------------------------------------------------------------------
     lka     <- log(2.30)  ; label("Absorption rate constant ka into lung tissue (1/h)")                       # Marier 2002 Table 1: k_a = 2.30 /h (CV 30.8%)
-    lfdepot <- log(0.85)  ; label("Lung bioavailability F_L (fraction of intratracheal dose reaching lung)")  # Marier 2002 Table 1: F_L = 0.85 (CV 12.2%)
-    lk12    <- log(1.19)  ; label("Rate constant central -> peripheral (paper's k_23, 1/h)")                  # Marier 2002 Table 1: k_23 = 1.19 /h (CV 38.5%)
-    lk21    <- log(0.407) ; label("Rate constant peripheral -> central (paper's k_32, 1/h)")                  # Marier 2002 Table 1: k_32 = 0.407 /h (CV 40.2%)
-    lkel    <- log(0.155) ; label("Elimination rate from lung tissue (paper's k_20, 1/h)")                    # Marier 2002 Table 1: k_20 = 0.155 /h (CV 30.2%)
+    lfdepot <- log(0.85)  ; label("Lung bioavailability F_L; fraction of intratracheal dose reaching lung (fraction)")  # Marier 2002 Table 1: F_L = 0.85 (CV 12.2%)
+    lk12    <- log(1.19)  ; label("Rate constant central -> peripheral; paper's k_23 (1/h)")                  # Marier 2002 Table 1: k_23 = 1.19 /h (CV 38.5%)
+    lk21    <- log(0.407) ; label("Rate constant peripheral -> central; paper's k_32 (1/h)")                  # Marier 2002 Table 1: k_32 = 0.407 /h (CV 40.2%)
+    lkel    <- log(0.155) ; label("Elimination rate from lung tissue; paper's k_20 (1/h)")                    # Marier 2002 Table 1: k_20 = 0.155 /h (CV 30.2%)
 
     # ------------------------------------------------------------------
     # IIV (BSV in paper) -- omega^2 = log(CV^2 + 1) conversion of the

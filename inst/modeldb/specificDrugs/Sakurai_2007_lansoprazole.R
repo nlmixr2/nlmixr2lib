@@ -87,7 +87,7 @@ Sakurai_2007_lansoprazole <- function() {
     # Residual error -- combined proportional + additive (Sakurai 2007 Equation 5:
     # C_ij = C_pred,ij * (1 + eps_CV,ij) + eps_ADD,ij, with variances sigma^2_CV
     # and sigma^2_ADD reported as SDs in Table 1).
-    propSd <- 0.0604  ; label("Proportional residual SD (unitless fraction)")  # Sakurai 2007 Table 1 sigma_CV = 0.0604 (95% CI 0.0521-0.0677)
+    propSd <- 0.0604  ; label("Proportional residual SD (fraction)")  # Sakurai 2007 Table 1 sigma_CV = 0.0604 (95% CI 0.0521-0.0677)
     addSd  <- 0.00640 ; label("Additive residual SD (mg/L)")                   # Sakurai 2007 Table 1 sigma_ADD = 6.40 ng/mL = 0.00640 mg/L (95% CI 0.00-10.2 ng/mL)
   })
 

@@ -90,7 +90,7 @@ Valenzuela_2025_nipocalimab <- function() {
     # FcRn0 reported in nmol/L by the paper; converted to ug/mL inside model()
     # using nipocalimab MW 142 kDa so all drug-FcRn QSS arithmetic is carried
     # out in a single ug/mL scale consistent with dosing in mg and volumes in L.
-    lFcRn0  <- log(143);    label("Total FcRn concentration at baseline (nmol/L; converted to ug/mL inside model)") # Table 3: FcRn0 = 143 nmol/L (= 20.3 ug/mL)
+    lFcRn0  <- log(143);    label("Total FcRn concentration at baseline; converted to ug/mL inside model (nmol/L)") # Table 3: FcRn0 = 143 nmol/L (= 20.3 ug/mL)
     FRmax   <- 0.947;       label("Maximal fraction of FcRn available for nipocalimab binding (fraction)") # Table 3: FRmax = 0.947
     lkss    <- log(6.05);   label("Quasi-steady-state dissociation constant (ug/mL)")                      # Table 3: Kss = 6.05 ug/mL
     lkint   <- log(62.4);   label("Internalization rate of nipocalimab-FcRn complex (1/day)")             # Table 3: kint = 62.4 1/d
@@ -104,11 +104,11 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- MG-ADL PD (Table 3) ----
     lke0        <- log(0.414); label("IgG effect-compartment rate constant for MG-ADL (1/day)")           # Table 3: ke0 = 0.414 1/d
-    sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction (points per 10% IgG reduction)") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
+    sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction; points per 10% IgG reduction (1/(10 %))") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
     EIgG        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
-    idecplacebo <- -1.08;      label("Typical initial placebo decrease in MG-ADL after treatment start (points)") # Table 3: IDec_placebo = -1.08 pts
+    idecplacebo <- -1.08;      label("Typical initial placebo decrease in MG-ADL after treatment start (unitless)") # Table 3: IDec_placebo = -1.08 pts
     EADL        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
-    splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL (points/week)")          # Table 3: S_placebo = -0.0594 pts/week
+    splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL; points/week (1/week)")          # Table 3: S_placebo = -0.0594 pts/week
 
     # ---- IIV (exponential on PK / FcRn / IgG params; additive on MG-ADL params) ----
     # omega^2 = log(CV^2 + 1) for log-normal parameters:
@@ -136,16 +136,16 @@ Valenzuela_2025_nipocalimab <- function() {
     # ---- Residual error (Table 3) ----
     # Paper reports PK additive RUVs in nmol/L; converted to ug/mL here using
     # nipocalimab MW 142 kDa so the residual applies directly to Cc (ug/mL).
-    addSdELISA   <- 0.0632; label("Additive PK residual SD for ELISA-assay observations (ug/mL)")        # Table 3: 0.445 nmol/L x 142/1000 = 0.0632 ug/mL
-    addSdECLIA   <- 0.00486; label("Additive PK residual SD for ECLIA-assay observations (ug/mL)")       # Table 3: 0.0342 nmol/L x 142/1000 = 0.00486 ug/mL
-    propSdPhase1 <- 0.0834; label("Proportional PK residual for Phase 1 observations (fraction)")        # Table 3
-    propSdPhase2 <- 0.367;  label("Proportional PK residual for Phase 2 observations (fraction)")        # Table 3
+    addSd_Cc_elisa   <- 0.0632; label("Additive PK residual SD for ELISA-assay observations (ug/mL)")        # Table 3: 0.445 nmol/L x 142/1000 = 0.0632 ug/mL
+    addSd_Cc_eclia   <- 0.00486; label("Additive PK residual SD for ECLIA-assay observations (ug/mL)")       # Table 3: 0.0342 nmol/L x 142/1000 = 0.00486 ug/mL
+    propSd_Cc_phase1 <- 0.0834; label("Proportional PK residual for Phase 1 observations (fraction)")        # Table 3
+    propSd_Cc_phase2 <- 0.367;  label("Proportional PK residual for Phase 2 observations (fraction)")        # Table 3
 
-    addSd_pctUnoccupiedFcRn  <- 2.98;  label("Additive residual SD for % unoccupied FcRn (percent)")        # Table 3
+    addSd_pctUnoccupiedFcRn  <- 2.98;  label("Additive residual SD for % unoccupied FcRn (%)")        # Table 3
     propSd_pctUnoccupiedFcRn <- 0.227; label("Proportional residual for % unoccupied FcRn (fraction)")       # Table 3
 
     propSd_IgG_obs <- 0.0858; label("Proportional residual for total serum IgG (fraction)")                  # Table 3
-    addSd_dMGADL   <- 1.50;   label("Additive residual SD for MG-ADL change from baseline (points)")          # Table 3
+    addSd_dMGADL   <- 1.50;   label("Additive residual SD for MG-ADL change from baseline (unitless)")          # Table 3
   })
 
   model({
@@ -242,8 +242,8 @@ Valenzuela_2025_nipocalimab <- function() {
     dMGADL      <- placebo_cfb + igg_cfb
 
     # ---- Residual-error models (per-assay / per-phase switches on PK; single form on others) ----
-    addSd   <- addSdELISA   * ELISA  + addSdECLIA   * (1 - ELISA)
-    propSd  <- propSdPhase1 * STUDY_NIPOCALIMAB_PHASE1 + propSdPhase2 * (1 - STUDY_NIPOCALIMAB_PHASE1)
+    addSd   <- addSd_Cc_elisa   * ELISA  + addSd_Cc_eclia   * (1 - ELISA)
+    propSd  <- propSd_Cc_phase1 * STUDY_NIPOCALIMAB_PHASE1 + propSd_Cc_phase2 * (1 - STUDY_NIPOCALIMAB_PHASE1)
 
     Cc                ~ add(addSd) + prop(propSd)
     pctUnoccupiedFcRn ~ add(addSd_pctUnoccupiedFcRn) + prop(propSd_pctUnoccupiedFcRn)

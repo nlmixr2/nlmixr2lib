@@ -99,10 +99,10 @@ Maciel_2024_quinine_mouse <- function() {
   ini({
     # Whole-blood PK, Table 2 'Allometric Scaling from Rats to Mice for Free QN':
     # P = a * WT^b with WT in kg. Each lX is log(a), the value at WT = 1 kg.
-    lcl <- fixed(log(0.0112)); label("Allometric coefficient of free-quinine clearance (L/h/kg at WT = 1 kg)") # Table 2: CL_SPECIE = 0.0112 x WT^-1.43
-    lvc <- fixed(log(0.00227)); label("Allometric coefficient of free-quinine central volume (L/kg at WT = 1 kg)") # Table 2: V1_SPECIE = 0.00227 x WT^-2.06
-    lvp <- fixed(log(0.031)); label("Allometric coefficient of free-quinine peripheral volume (L/kg at WT = 1 kg)") # Table 2: V2_SPECIE = 0.031 x WT^-1.22
-    lq <- fixed(log(0.0136)); label("Allometric coefficient of intercompartmental clearance (L/h/kg at WT = 1 kg)") # Table 2: Q_SPECIE = 0.0136 x WT^-1.93
+    lcl <- fixed(log(0.0112)); label("Allometric coefficient of free-quinine clearance at WT = 1 kg (L/h/kg)") # Table 2: CL_SPECIE = 0.0112 x WT^-1.43
+    lvc <- fixed(log(0.00227)); label("Allometric coefficient of free-quinine central volume at WT = 1 kg (L/kg)") # Table 2: V1_SPECIE = 0.00227 x WT^-2.06
+    lvp <- fixed(log(0.031)); label("Allometric coefficient of free-quinine peripheral volume at WT = 1 kg (L/kg)") # Table 2: V2_SPECIE = 0.031 x WT^-1.22
+    lq <- fixed(log(0.0136)); label("Allometric coefficient of intercompartmental clearance at WT = 1 kg (L/h/kg)") # Table 2: Q_SPECIE = 0.0136 x WT^-1.93
     e_wt_cl <- fixed(-1.43); label("Allometric exponent of body weight on clearance (unitless)") # Table 2: CL_SPECIE exponent -1.43
     e_wt_vc <- fixed(-2.06); label("Allometric exponent of body weight on central volume (unitless)") # Table 2: V1_SPECIE exponent -2.06
     e_wt_vp <- fixed(-1.22); label("Allometric exponent of body weight on peripheral volume (unitless)") # Table 2: V2_SPECIE exponent -1.22
@@ -117,7 +117,7 @@ Maciel_2024_quinine_mouse <- function() {
 
     # Parasite growth and drug effect, Equation 5 and Table 3.
     lkg <- log(0.012); label("Parasite growth rate constant (1/h)") # Table 3: kg_pop = 0.012 h-1 (RSE 5.8%)
-    lnmax <- fixed(log(9.2)); label("Maximum parasitemia (percent)") # Table 3: Nmax (%) (Fix) = 9.2
+    lnmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
     # Table 3 reports Emax once per formulation; Results 3.4 reads them as the
     # formulation values ('from 0.055 to 0.025 and 0.069'), not as increments.
     lemax_free <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
@@ -128,13 +128,13 @@ Maciel_2024_quinine_mouse <- function() {
     # from the saline-control median of 2.5% at 24 h digitised from Figure 6a;
     # it reproduces the control medians of about 3.6, 5.0, 6.2 and 7.3% at
     # 72-216 h.
-    lrbase <- fixed(log(2.0)); label("Parasitemia at infection, t = 0 (percent)") # figure-derived: Figure 6a Control panel, see comment above
+    lrbase <- fixed(log(2.0)); label("Parasitemia at infection, t = 0 (%)") # figure-derived: Figure 6a Control panel, see comment above
 
     # Table 3 'Interindividual Variability (CV%)'; OMEGA = log(CV^2 + 1).
     etalemax ~ 6.4e-09 # Table 3: IIV Emax printed as 0.008 in the CV% column, taken as 0.008% CV
     etalec50 ~ 0.00347496 # Table 3: IIV EC50 = 5.9% CV
 
-    addSd <- 0.933; label("Additive residual error (percent parasitemia)") # Table 3: Additive Error = -0.933 (RSE 10.7%), printed with a negative sign and 'mg/L'
+    addSd <- 0.933; label("Additive residual error; percent parasitemia (%)") # Table 3: Additive Error = -0.933 (RSE 10.7%), printed with a negative sign and 'mg/L'
     propSd <- 0.0934; label("Proportional residual error (fraction)") # Table 3: Proporcional Error (%) = 9.34 (RSE 55.2%)
   })
 

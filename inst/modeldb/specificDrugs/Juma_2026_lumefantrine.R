@@ -274,10 +274,10 @@ Juma_2026_lumefantrine <- function() {
     # nlmixr2 internal scale.
     lmtt <- log(4.70)  ; label("Mean transit time of the three-transit absorption chain MTT (h)")      # Juma 2026 Table 2: MTT = 4.70 h (RSE 6.9%; SIR median 4.62, 95% CI 4.01-5.28)
     lka  <- log(0.411) ; label("First-order absorption rate constant ka from the last transit compartment into central (1/h)") # Juma 2026 Table 2: Ka = 0.411 1/h (RSE 12.7%; SIR median 0.401, 95% CI 0.322-0.533)
-    lcl  <- log(4.03)  ; label("Apparent elimination clearance CL/F (L/h, typical non-pregnant 70-kg woman)")  # Juma 2026 Table 2: CL/F = 4.03 L/h (RSE 5.1%; SIR median 4.03, 95% CI 3.66-4.45)
-    lvc  <- log(108)   ; label("Apparent central volume of distribution Vc/F (L, typical non-pregnant 70-kg woman)") # Juma 2026 Table 2: VC/F = 108 L (RSE 8.6%; SIR median 108, 95% CI 90.3-127)
-    lq   <- log(1.67)  ; label("Apparent inter-compartmental clearance Q/F (L/h, typical non-pregnant 70-kg woman)")  # Juma 2026 Table 2: Q/F = 1.67 L/h (RSE 7.1%; SIR median 1.67, 95% CI 1.46-1.93)
-    lvp  <- log(184)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical non-pregnant 70-kg woman)") # Juma 2026 Table 2: Vp/F = 184 L (RSE 6.1%; SIR median 185, 95% CI 168-211)
+    lcl  <- log(4.03)  ; label("Apparent elimination clearance CL/F; typical non-pregnant 70-kg woman (L/h)")  # Juma 2026 Table 2: CL/F = 4.03 L/h (RSE 5.1%; SIR median 4.03, 95% CI 3.66-4.45)
+    lvc  <- log(108)   ; label("Apparent central volume of distribution Vc/F; typical non-pregnant 70-kg woman (L)") # Juma 2026 Table 2: VC/F = 108 L (RSE 8.6%; SIR median 108, 95% CI 90.3-127)
+    lq   <- log(1.67)  ; label("Apparent inter-compartmental clearance Q/F; typical non-pregnant 70-kg woman (L/h)")  # Juma 2026 Table 2: Q/F = 1.67 L/h (RSE 7.1%; SIR median 1.67, 95% CI 1.46-1.93)
+    lvp  <- log(184)   ; label("Apparent peripheral volume of distribution Vp/F; typical non-pregnant 70-kg woman (L)") # Juma 2026 Table 2: Vp/F = 184 L (RSE 6.1%; SIR median 185, 95% CI 168-211)
 
     # Relative bioavailability anchored at 1. Methods 2.9: 'Relative
     # bioavailability (F) was set to unity for the population but included to
@@ -320,8 +320,8 @@ Juma_2026_lumefantrine <- function() {
     # compared to a non-pregnant reference population'. Results 3.1.2:
     # 'Pregnant women exhibited a 23.2% (95%CI: 10.8-34.8%) and 28.1%
     # (95%CI: 7.3-51.8%) higher CL and V, respectively'.
-    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
-    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
+    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232 (unitless)")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
+    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281 (unitless)")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
 
     # Random effects. Table 2 note: 'Coefficients of variation for inter-
     # individual variability (IIV) and inter-occasion variability (IOV),
@@ -358,7 +358,7 @@ Juma_2026_lumefantrine <- function() {
     # the linear concentration scale: proportional 33.0% and additive
     # 12.0 ng/mL. The additive term is converted to the ug/mL concentration
     # unit used by this model (12.0 ng/mL = 0.0120 ug/mL).
-    propSd <- 0.330  ; label("Proportional residual SD (unitless fraction of the prediction)")  # Juma 2026 Table 2: Proportional (%) = 33.0 (RSE 3.4%; SIR median 32.9, 95% CI 31.0-35.2)
+    propSd <- 0.330  ; label("Proportional residual SD; fraction of the prediction (fraction)")  # Juma 2026 Table 2: Proportional (%) = 33.0 (RSE 3.4%; SIR median 32.9, 95% CI 31.0-35.2)
     addSd  <- 0.0120 ; label("Additive residual SD (ug/mL)")                                     # Juma 2026 Table 2: Additive (ng/mL) = 12.0 (RSE 26.3%; SIR median 12.5, 95% CI 8.6-18.9) = 0.0120 ug/mL
   })
 

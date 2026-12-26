@@ -1,0 +1,475 @@
+---
+title: "Zoledronic acid fracture risk (Kasai 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zoledronic acid fracture risk (Kasai 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Kasai H, Mori Y, Ose A, Shiraki M, Tanigawara Y (2021).
+  *Prediction of Fracture Risk From Early-Stage Bone Markers in Patients With
+  Osteoporosis Treated With Once-Yearly Administered Zoledronic Acid.*
+  J Clin Pharmacol 61(5):606-613.
+* Article: <https://doi.org/10.1002/jcph.1774> (open access, PMC8048549)
+* Marker and BMD sub-model: Mori et al. 2018
+  (<https://doi.org/10.1007/s00198-018-4376-1>), packaged separately as
+  `Mori_2018_zoledronicAcid`.
+
+Kasai 2021 links the time course of a bone marker to the risk of a first
+clinical fracture with a Weibull parametric time-to-event model. Each
+patient's 2-year marker profile comes from the Mori 2018 model: the
+bone-resorption marker TRACP-5b is made at a zero-order rate that a virtual
+effect-site amount of zoledronic acid inhibits, and lumbar-spine bone mineral
+density (BMD) follows TRACP-5b through an effect compartment. Kasai 2021 Table
+S1 reprints those Mori 2018 parameter values.
+
+The paper reports two hazard models, packaged as two files that share this
+article:
+
+| Model file | Hazard predictor | Patients | Source table |
+|---|---|---|---|
+| `Kasai_2021_zoledronicAcid_fracture_tracp5b` | log TRACP-5b (time-varying) + baseline vertebral fracture count | 656 | Table 2 (final model) |
+| `Kasai_2021_zoledronicAcid_fracture_bmd` | % change from baseline in lumbar BMD (time-varying) + baseline vertebral fracture count | 306 | Table 4 |
+
+Both use
+
+$$h(t) = \lambda \gamma t^{\gamma - 1}, \qquad S(t) = \exp\left(-\int_0^t h(u)\,du\right)$$
+
+with time in days; the model output `sur` is $S(t)$ and the fracture risk
+plotted in the paper is $1 - S(t)$.
+
+# Population
+
+The ZONE study was a 2-year randomised, double-blind, placebo-controlled
+trial in Japan of zoledronic acid 5 mg (15-minute IV infusion at day 0 and
+month 12) in patients with primary osteoporosis. Of the 661 patients in the
+full analysis set, 656 had a 3-month TRACP-5b value and were analysed (327
+zoledronic acid, 329 placebo). They were 93.9% female, aged 74.1 +/- 5.4
+years (65-88), weighing 52.2 +/- 7.9 kg; baseline TRACP-5b was 419.1 +/-
+154.1 mU/dL (median 394.5) and the number of baseline vertebral fractures
+ranged from 0 to 6 (Kasai 2021 Table 1). Lumbar BMD was measured in 306 of
+them (145 zoledronic acid, 161 placebo), the cohort of the BMD hazard model.
+There were 24 clinical fractures in the zoledronic-acid arm (7.3%) and 52 in
+the placebo arm (15.8%).
+
+```{r population-metadata}
+str(readModelDb("Kasai_2021_zoledronicAcid_fracture_tracp5b")()$population[c("n_subjects", "n_events", "bl_vertebral_fracture_count")])
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Weibull hazard $h(t) = \lambda\gamma t^{\gamma-1}$ | -- | Table 2 and Table 4 footnotes |
+| $\log\lambda = \theta_1 + \theta_2(\log \mathrm{TRACP5b} - \log 400) + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 2 footnote |
+| $\log\lambda_{BMD} = \theta_1 + \theta_2\,\mathrm{BMD\%change} + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 4 footnote |
+| TRACP-5b model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_tracp5b_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.37 / 0.781 / 0.351 | Table 2 |
+| BMD model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_bmdpct_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.36 / -0.115 / 0.352 | Table 4 |
+| $dA/dt = -K_D A$; EFF $= (K_D A)^\gamma / (EKD_{50}^\gamma + (K_D A)^\gamma)$ | -- | Table S1 equations |
+| $d\mathrm{TRACP5b}/dt = K_{in}(1 - \mathrm{EFF}) - K_{out}\,\mathrm{TRACP5b}$, $K_{in} = K_{out}\times$ baseline | -- | Table S1, Figure 1 legend |
+| $\mathrm{TRACP5b}(t) = \mathrm{TRACP5b}(1 + \mathrm{Slope}\,t + E_{max} t / (T_{50} + t))$ | -- | Table S1 equations |
+| $d\mathrm{BMD}/dt = K_{e0}\{\mathrm{Scale}(\mathrm{TRACP5b} - \mathrm{TRACP0}) - (\mathrm{BMD} - \mathrm{BMD0})\}$ | -- | Table S1 equations |
+| $K_D$, $\gamma$, $EKD_{50}$, $K_{out}$ | 3.719e-3 1/day, 0.4583, 5.776e-3 mg/day, 0.4584 1/day | Table S1 |
+| Slope, $E_{max}$, $T_{50}$ | 2.688e-4 1/day, -8.266e-2, 116.6 day | Table S1 |
+| Baseline TRACP-5b exponents on $EKD_{50}$ / Slope / $T_{50}$ / Scale | -1.534 / -1.350 / -1.319 / -1.112 | Table S1 |
+| $K_{e0}$, Scale | 3.802e-3 1/day, -2.521e-4 (g/cm^2)/(mU/dL) | Table S1 |
+| IIV variances $EKD_{50}$ / Slope / $E_{max}$ / $T_{50}$ / $K_{e0}$ / Scale | 0.2255 / 0.1573 / 0.08584 / 2.095 / 1.406e-3 / 2.361e-8 | Table S1 |
+| IIV covariances among $E_{max}$, Slope, $T_{50}$ | -7.576e-2, -8.732e-2, 8.697e-2 | Mori 2018 Table 2 (as in `Mori_2018_zoledronicAcid`) |
+| Residual SD TRACP-5b / BMD | 35.51 mU/dL / 0.02447 g/cm^2 | Table S1 |
+| Scale exponent active in the zoledronic-acid arm only | -- | Mori 2018 (as in `Mori_2018_zoledronicAcid`) |
+| Centring value 400 mU/dL | -- | Table 2 footnote ("nearly equal to the median ... (394.5)") |
+
+# Virtual cohort
+
+Two hundred subjects per arm. Baseline TRACP-5b is log-normal with each arm's
+Table 1 mean and SD, baseline BMD normal with its Table 1 mean and SD, both
+redrawn when outside the Table 1 range, and the vertebral fracture count is
+drawn from each arm's Table 1 distribution.
+
+```{r cohort}
+set.seed(20210427)
+n_per_arm <- 200
+
+draw_in_range <- function(n, draw, lo, hi) {
+  out <- draw(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- draw(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+lognormal_draw <- function(m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  meanlog <- log(m) - sdlog^2 / 2
+  function(n) rlnorm(n, meanlog, sdlog)
+}
+
+arms <- tibble::tribble(
+  ~arm, ~ON_TREATMENT, ~tr_mean, ~tr_sd, ~tr_lo, ~tr_hi, ~bmd_mean, ~bmd_sd, ~bmd_lo, ~bmd_hi,
+  "Zoledronic acid", 1L, 416.6, 148.6, 143, 1240, 0.680, 0.095, 0.36, 0.93,
+  "Placebo",         0L, 421.5, 159.7, 157, 1220, 0.674, 0.094, 0.39, 0.98
+)
+# Kasai 2021 Table 1: number of subjects with 0..6 baseline vertebral fractures
+vfx_counts <- list(
+  "Zoledronic acid" = c(29, 165, 86, 32, 11, 3, 1),
+  "Placebo"         = c(35, 160, 84, 37, 12, 1, 0)
+)
+
+cohort <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  tibble(
+    arm = a$arm,
+    ON_TREATMENT = a$ON_TREATMENT,
+    TRACP5B_BL = draw_in_range(n_per_arm, lognormal_draw(a$tr_mean, a$tr_sd), a$tr_lo, a$tr_hi),
+    BMD_BL = draw_in_range(n_per_arm, function(n) rnorm(n, a$bmd_mean, a$bmd_sd), a$bmd_lo, a$bmd_hi),
+    VERTEBRAL_FRACTURE_COUNT_BL = sample(0:6, n_per_arm, replace = TRUE, prob = vfx_counts[[a$arm]])
+  )
+})) |>
+  mutate(id = row_number())
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    n = n(),
+    `TRACP-5b mean` = mean(TRACP5B_BL), `TRACP-5b SD` = sd(TRACP5B_BL),
+    `BMD mean` = mean(BMD_BL),
+    `Mean vertebral fractures` = mean(VERTEBRAL_FRACTURE_COUNT_BL),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated baseline characteristics (targets: Kasai 2021 Table 1).")
+```
+
+# Simulation
+
+Zoledronic acid is a 5 mg infusion over 15 minutes at day 0 and day 365
+(rate 480 mg/day); placebo subjects receive no dose. Observation rows sit on
+the TRACP-5b marker state monthly to month 24 and at day 91 (month 3); the
+hazard outputs `cumhaz` and `sur` are returned at every row.
+
+```{r events}
+obs_times <- sort(unique(c(round(seq(0, 24) * 365 / 12), 91)))
+rate_zol <- 5 / (15 / 60 / 24)
+
+make_events <- function(cohort) {
+  doses <- cohort |>
+    filter(ON_TREATMENT == 1L) |>
+    tidyr::crossing(time = c(0, 365)) |>
+    mutate(evid = 1L, amt = 5, cmt = "depot_kpd", rate = rate_zol, dvid = NA_integer_)
+  obs <- cohort |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "effect", rate = 0, dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+events <- make_events(cohort)
+
+mod_tr <- readModelDb("Kasai_2021_zoledronicAcid_fracture_tracp5b")
+mod_bmd <- readModelDb("Kasai_2021_zoledronicAcid_fracture_bmd")
+
+keep_cols <- c("arm", "VERTEBRAL_FRACTURE_COUNT_BL")
+rxode2::rxSetSeed(20210427)
+sim_tr <- rxode2::rxSolve(mod_tr, events = events, keep = keep_cols, useLinCmt = FALSE) |>
+  as.data.frame() |>
+  distinct(id, time, .keep_all = TRUE)
+rxode2::rxSetSeed(20210427)
+sim_bmd <- rxode2::rxSolve(mod_bmd, events = events, keep = keep_cols, useLinCmt = FALSE) |>
+  as.data.frame() |>
+  distinct(id, time, .keep_all = TRUE)
+```
+
+# Replicate published figures
+
+## Figure 2: TRACP-5b and BMD profiles
+
+Kasai 2021 Figure 2 shows each patient's empirical-Bayes profile. The panels
+below show the median and 90% range of the simulated cohort instead.
+
+```{r fig2}
+sim_tr |>
+  select(arm, time, `TRACP-5b (mU/dL)` = TRACP5b, `BMD (g/cm^2)` = BMD) |>
+  pivot_longer(-c(arm, time)) |>
+  group_by(arm, time, name) |>
+  summarise(med = median(value), lo = quantile(value, 0.05), hi = quantile(value, 0.95), .groups = "drop") |>
+  ggplot(aes(time / (365 / 12), med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 3, 6, 12, 18, 24)) +
+  labs(x = "Month", y = NULL, colour = NULL, fill = NULL,
+       caption = "Simulated median and 5th-95th percentiles; cf. Figure 2 of Kasai 2021.")
+```
+
+## Figure 3: fracture risk over 24 months (TRACP-5b model)
+
+Kasai 2021 Figure 3 compares the observed Kaplan-Meier fracture risk with the
+median and 90% prediction interval of 200 simulated trials. Here each
+simulated trial resamples each arm to its Table 1 size (327 / 329), draws a
+fracture for each patient from that patient's simulated $1 - S(t)$, and
+records the cumulative fraction fractured.
+
+```{r fig3}
+risk_matrix <- function(sim, which_arm) {
+  sim |>
+    filter(arm == which_arm) |>
+    select(id, time, sur) |>
+    pivot_wider(names_from = time, values_from = sur) |>
+    select(-id) |>
+    as.matrix() |>
+    (\(m) 1 - m)()
+}
+simulate_trials <- function(sim, n_rep = 200, n_arm = c("Zoledronic acid" = 327, "Placebo" = 329)) {
+  bind_rows(lapply(names(n_arm), function(a) {
+    fr <- risk_matrix(sim, a)
+    reps <- sapply(seq_len(n_rep), function(r) {
+      idx <- sample(nrow(fr), n_arm[[a]], replace = TRUE)
+      u <- runif(n_arm[[a]])
+      colMeans(fr[idx, , drop = FALSE] >= u)
+    })
+    tibble(
+      arm = a, time = as.numeric(colnames(fr)),
+      expected = colMeans(fr),
+      med = apply(reps, 1, median),
+      lo = apply(reps, 1, quantile, 0.05),
+      hi = apply(reps, 1, quantile, 0.95)
+    )
+  }))
+}
+set.seed(3)
+trials_tr <- simulate_trials(sim_tr)
+
+ggplot(trials_tr, aes(time / (365 / 12), med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "lightblue", alpha = 0.6) +
+  geom_line(colour = "blue") +
+  facet_wrap(~ factor(arm, levels = c("Placebo", "Zoledronic acid"))) +
+  scale_x_continuous(breaks = c(0, 12, 24)) +
+  labs(x = "Month", y = "Fracture risk",
+       caption = "Replicates Figure 3 of Kasai 2021 (simulated median and 90% PI of 200 trials).")
+```
+
+At month 24 the Figure 3 predicted medians read about 0.16 (placebo) and 0.09
+(zoledronic acid), and the observed fracture proportions were 15.8% and 7.3%
+(Table 1).
+
+```{r fig3-check}
+m24 <- trials_tr |>
+  filter(time == max(time)) |>
+  mutate(published_median = c("Zoledronic acid" = 0.09, "Placebo" = 0.16)[arm],
+         observed = c("Zoledronic acid" = 0.073, "Placebo" = 0.158)[arm])
+m24 |>
+  select(Arm = arm, `Expected risk` = expected, `Simulated median` = med,
+         `5th pct` = lo, `95th pct` = hi, `Figure 3 median (read)` = published_median,
+         `Observed (Table 1)` = observed) |>
+  knitr::kable(digits = 3, caption = "Fracture risk at month 24, TRACP-5b model.")
+
+stopifnot(
+  # The arm centres: a mis-transcribed theta1, gamma or time unit moves these
+  # by a factor of several (days -> months alone divides the risk by ~35).
+  abs(m24$expected[m24$arm == "Placebo"] / 0.16 - 1) < 0.3,
+  abs(m24$expected[m24$arm == "Zoledronic acid"] / 0.09 - 1) < 0.35,
+  # The observed proportions fall inside the simulated 90% trial intervals.
+  all(m24$observed > m24$lo & m24$observed < m24$hi)
+)
+```
+
+## Figure 4: effect of the 3-month TRACP-5b decrease
+
+Kasai 2021 Figure 4 shows the TRACP-5b profile and fracture risk of a patient
+with baseline TRACP-5b 400 mU/dL and one baseline vertebral fracture whose
+TRACP-5b fell by 100, 200 or 300 mU/dL at month 3. The paper's profiles are
+empirical-Bayes fits; here each one is the typical patient with the
+$EKD_{50}$ that gives the stated month-3 decrease (the parameter the first two
+TRACP-5b measurements inform most), all other random effects at zero.
+
+```{r fig4}
+typical_tr <- rxode2::zeroRe(mod_tr)
+fig4_events <- make_events(tibble(
+  id = 1L, ON_TREATMENT = 1L, TRACP5B_BL = 400, BMD_BL = 0.677,
+  VERTEBRAL_FRACTURE_COUNT_BL = 1L, arm = "Zoledronic acid"
+))
+solve_lekd50 <- function(lekd50) {
+  typical_tr |>
+    rxode2::ini(lekd50 = lekd50) |>
+    rxode2::rxSolve(events = fig4_events, useLinCmt = FALSE) |>
+    as.data.frame()
+}
+tracp_m3 <- function(lekd50) {
+  s <- solve_lekd50(lekd50)
+  s$TRACP5b[s$time == 91][1]
+}
+fig4 <- bind_rows(lapply(c(100, 200, 300), function(drop) {
+  root <- uniroot(function(x) tracp_m3(x) - (400 - drop), c(log(1e-5), log(10)), tol = 1e-8)$root
+  solve_lekd50(root) |>
+    mutate(decrease = factor(drop), ekd50 = exp(root), risk = 1 - sur)
+}))
+
+fig4 |>
+  select(time, decrease, `TRACP-5b (mU/dL)` = TRACP5b, `Fracture risk` = risk) |>
+  pivot_longer(-c(time, decrease)) |>
+  ggplot(aes(time / (365 / 12), value, colour = decrease)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  scale_colour_manual(values = c("100" = "tomato", "200" = "green3", "300" = "blue")) +
+  scale_x_continuous(breaks = c(0, 3, 12, 24)) +
+  labs(x = "Month", y = NULL, colour = "TRACP-5b decrease\nat month 3 (mU/dL)",
+       caption = "Replicates Figure 4 of Kasai 2021.")
+```
+
+```{r fig4-check}
+fig4_read <- tibble(
+  decrease = factor(c(100, 200, 300)),
+  published_12 = c(0.052, 0.041, 0.028),
+  published_24 = c(0.105, 0.084, 0.055)
+)
+fig4_cmp <- fig4 |>
+  filter(time %in% c(365, 730)) |>
+  group_by(decrease, time) |>
+  summarise(risk = last(risk), .groups = "drop") |>
+  pivot_wider(names_from = time, values_from = risk, names_prefix = "sim_") |>
+  left_join(fig4_read, by = "decrease")
+fig4_cmp |>
+  select(`Decrease (mU/dL)` = decrease, `Simulated, month 12` = sim_365,
+         `Figure 4, month 12 (read)` = published_12, `Simulated, month 24` = sim_730,
+         `Figure 4, month 24 (read)` = published_24) |>
+  knitr::kable(digits = 3, caption = "Fracture risk for the Figure 4 scenarios.")
+
+# Deterministic typical-value solves, so the only slack needed is for reading
+# the figure and for the paper's profiles being individual fits.
+stopifnot(
+  all(abs(fig4_cmp$sim_730 / fig4_cmp$published_24 - 1) < 0.2),
+  all(abs(fig4_cmp$sim_365 / fig4_cmp$published_12 - 1) < 0.25)
+)
+```
+
+The simulated month-24 risks are within about 12% of the values read from
+Figure 4, closest for the 100 mU/dL decrease. The published 300 mU/dL profile
+recovers to about 170 mU/dL by month 24 against about 150 mU/dL here, which
+accounts for its slightly higher published risk.
+
+## Fracture risk with the BMD model (Table 4, Figure S3B)
+
+```{r bmd-model}
+set.seed(4)
+trials_bmd <- simulate_trials(sim_bmd, n_arm = c("Zoledronic acid" = 145, "Placebo" = 161))
+bind_rows(
+  mutate(trials_tr, model = "TRACP-5b (Table 2)"),
+  mutate(trials_bmd, model = "BMD (Table 4)")
+) |>
+  ggplot(aes(time / (365 / 12), expected, colour = model)) +
+  geom_line() +
+  facet_wrap(~ factor(arm, levels = c("Placebo", "Zoledronic acid"))) +
+  scale_x_continuous(breaks = c(0, 12, 24)) +
+  labs(x = "Month", y = "Expected fracture risk", colour = NULL,
+       caption = "Expected cumulative fracture risk of the simulated cohort under each hazard model.")
+
+bmd_pct <- sim_bmd |>
+  group_by(id) |>
+  summarise(arm = first(arm), pct = 100 * (last(BMD) / first(BMD) - 1), risk = 1 - last(sur), .groups = "drop") |>
+  group_by(arm) |>
+  summarise(`Median BMD % change, month 24` = median(pct), `Expected risk, month 24` = mean(risk), .groups = "drop")
+knitr::kable(bmd_pct, digits = 3, caption = "BMD model at month 24.")
+
+stopifnot(
+  # Placebo BMD does not move in the Mori 2018 model, so the arm contrast
+  # comes from the BMD gain on zoledronic acid alone.
+  bmd_pct$`Expected risk, month 24`[bmd_pct$arm == "Zoledronic acid"] <
+    0.75 * bmd_pct$`Expected risk, month 24`[bmd_pct$arm == "Placebo"]
+)
+```
+
+The 306-patient subset gives no observed proportions by arm; Figure S3 notes
+that no zoledronic-acid patient in it fractured after month 12.
+
+# Closed-form checks of the hazard
+
+Without drug the Mori 2018 marker state stays at baseline, so in the placebo
+arm BMD is constant and the BMD model's cumulative hazard is
+$\exp(\theta_1 + \theta_3 N)\,t^\gamma$ exactly; the TRACP-5b model's placebo
+hazard is driven only by the drift multiplier and can be integrated
+numerically. Both compare the ODE-accumulated `cumhaz` against the same
+parameters, so the tolerance is the integrator's.
+
+```{r closed-form}
+pl_events <- make_events(tibble(
+  id = 1:3, ON_TREATMENT = 0L, TRACP5B_BL = c(250, 400, 700), BMD_BL = 0.677,
+  VERTEBRAL_FRACTURE_COUNT_BL = c(0L, 1L, 3L), arm = "Placebo"
+))
+bmd_pl <- rxode2::rxSolve(rxode2::zeroRe(mod_bmd), events = pl_events, useLinCmt = FALSE,
+                          atol = 1e-12, rtol = 1e-10) |>
+  as.data.frame() |>
+  filter(time > 0) |>
+  left_join(distinct(pl_events, id, N = VERTEBRAL_FRACTURE_COUNT_BL), by = "id") |>
+  mutate(closed = exp(-9.36 + 0.352 * N) * time^1.06)
+stopifnot(max(abs(bmd_pl$cumhaz / bmd_pl$closed - 1)) < 1e-5)
+
+tr_pl <- rxode2::rxSolve(rxode2::zeroRe(mod_tr), events = pl_events, useLinCmt = FALSE,
+                         atol = 1e-12, rtol = 1e-10) |>
+  as.data.frame() |>
+  filter(time == 730)
+drift_hazard <- function(t, bl, n) {
+  ratio <- log(bl / 400)
+  slope <- 2.688e-4 * exp(-1.350 * ratio)
+  t50 <- 116.6 * exp(-1.319 * ratio)
+  tr <- bl * (1 + slope * t - 8.266e-2 * t / (t50 + t))
+  exp(-9.37 + 0.781 * log(tr / 400) + 0.351 * n) * 1.06 * t^0.06
+}
+tr_closed <- mapply(function(bl, n) integrate(drift_hazard, 0, 730, bl = bl, n = n, rel.tol = 1e-10)$value,
+                    c(250, 400, 700), c(0, 1, 3))
+stopifnot(max(abs(tr_pl$cumhaz / tr_closed - 1)) < 1e-5)
+tibble(id = 1:3, `ODE cumhaz (TRACP-5b model, day 730)` = tr_pl$cumhaz, `Quadrature` = tr_closed) |>
+  knitr::kable(digits = 6)
+```
+
+# Assumptions and deviations
+
+* **Time unit.** The paper does not state the hazard's time unit. Days are
+  used, matching the Mori 2018 sub-model; with days, Table 2 reproduces the
+  2-year risks of Figures 3 and 4, while months would make them about 35 times
+  smaller.
+* **TRACP-5b in the hazard** is the drift-adjusted predicted marker
+  $\mathrm{TRACP5b}(t)$ (the quantity Figure 2A compares with observations),
+  not the inner state of the turnover equation.
+* **BMD%change** (Table 4) is read as percent of baseline,
+  $100(\mathrm{BMD} - \mathrm{BMD0})/\mathrm{BMD0}$. Per unit fraction,
+  $\theta_2 = -0.115$ would change the hazard by under 1% across the observed
+  BMD range and could not have been significant.
+* **Profiles.** The paper drove the hazard with each patient's empirical-Bayes
+  profile fitted to baseline plus month 3 (TRACP-5b) or month 6 (BMD); the
+  packaged models simulate the profiles from the Mori 2018 population
+  distribution. Figure 4 is replicated by choosing $EKD_{50}$ to give the
+  stated month-3 decrease.
+* **Mori 2018 sub-model details not printed in Table S1** are carried from
+  `Mori_2018_zoledronicAcid`: the $E_{max}$ / Slope / $T_{50}$ covariances, the
+  restriction of the baseline-TRACP-5b effect on Scale to the zoledronic-acid
+  arm, additive residual errors, and the BMD equation driven by the marker
+  state. See that model's article for those choices.
+* **Figure 4 caption colours.** The caption assigns red to a 300 mU/dL
+  decrease and blue to 100 mU/dL, but the plotted TRACP-5b curves show the
+  opposite (red falls to about 290 mU/dL, blue to about 120 mU/dL). The
+  comparison above follows the plotted curves, which also agree with the sign
+  of $\theta_2$ (a smaller decrease gives a higher risk). The caption's
+  restriction to patients with a BMD T-score below -2.5 has no counterpart in
+  the TRACP-5b hazard, which does not depend on BMD.
+* **Models not packaged.** Table S2 (the TRACP-5b hazard refitted to the
+  306-patient BMD subset: $\gamma$ 0.987, $\theta_1$ -8.92, $\theta_2$ 0.521,
+  $\theta_3$ 0.362) and Table S3 (TRACP-5b, u-NTX and CTX hazards in 651
+  patients) are comparisons rather than reported final models; the u-NTX and
+  CTX versions would also need marker models the paper does not print.
+* **Virtual cohort.** Baseline TRACP-5b and BMD are drawn independently of
+  each other and of the vertebral fracture count. The BMD-model simulation
+  uses the same 400-subject cohort as the TRACP-5b model, since Table 1 does
+  not summarise the 306-patient subset separately.
+* No erratum was found for this article (EuropePMC search, 2026-12-02).

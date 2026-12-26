@@ -170,13 +170,14 @@ build_cohort <- function(label, n, wt_low, wt_high, preg, sexf,
   )
   obs_rows$evid      <- 0L
   obs_rows$amt       <- 0
-  obs_rows$cmt       <- "Cc_r_enant"   # rxSolve still returns both Cc_r_enant and Cc_s_enant columns
+  obs_rows$cmt       <- "central_r_enant"   # dvid 1 = Cc_r_enant; rxSolve returns both Cc_r_enant and Cc_s_enant columns
   obs_rows$treatment <- label
   obs_rows$PREG      <- rep(preg, each = length(obs_times))
   obs_rows$SEXF      <- rep(sexf, each = length(obs_times))
   obs_rows$WT        <- rep(wt,   each = length(obs_times))
 
   out <- rbind(dose_rows_r_enant, dose_rows_s_enant, obs_rows)
+  out$dvid <- ifelse(out$evid == 0L, 1L, NA_integer_)
   out[order(out$id, out$time, -out$evid), ]
 }
 
@@ -338,7 +339,7 @@ build_mdose_subject <- function(label, preg, sexf, wt, id) {
     time = mdose_obs_times,
     evid = 0L,
     amt  = 0,
-    cmt  = "Cc_r_enant",
+    cmt  = "central_r_enant",
     treatment = label,
     PREG = preg,
     SEXF = sexf,
@@ -346,6 +347,7 @@ build_mdose_subject <- function(label, preg, sexf, wt, id) {
     stringsAsFactors = FALSE
   )
   out <- rbind(load_r_enant, load_s_enant, maint_r_enant, maint_s_enant, obs)
+  out$dvid <- ifelse(out$evid == 0L, 1L, NA_integer_)
   out[order(out$id, out$time, -out$evid), ]
 }
 

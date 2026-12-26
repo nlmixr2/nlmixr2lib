@@ -83,9 +83,9 @@ Lacy_2018_cabozantinib_dose_modification <- function() {
     # exp(-5.4) = 0.00452 events/day. Because the paper-reported value is
     # already a log hazard, the canonical `l<base> <- log(<value>)` form
     # collapses to `l<base> <- <paper value>` here.
-    lhaz_base       <- -5.4      ; label("Active-dose log baseline hazard for DMAK at CAV = 0 (log(1/day))")          # ER Supplemental Table 3: theta_base = -5.4 (90% CI -5.6, -5.2)
-    e_cav_haz       <- 0.000807  ; label("Effect of CAV on active-dose log hazard (per ng/mL)")                       # ER Supplemental Table 3: theta_drug = 0.000807 (90% CI 0.000644, 0.000969)
-    lhaz_base_hold  <- -2.7      ; label("Dose-hold log baseline hazard for DMAK (log(1/day))")                       # ER Supplemental Table 3: theta_base-hold = -2.7 (90% CI -2.82, -2.57)
+    lhaz_base       <- -5.4      ; label("Active-dose log baseline hazard for DMAK at CAV = 0 (1/day)")          # ER Supplemental Table 3: theta_base = -5.4 (90% CI -5.6, -5.2)
+    e_cav_haz       <- 0.000807  ; label("Effect of CAV on active-dose log hazard (1/(ng/mL))")                       # ER Supplemental Table 3: theta_drug = 0.000807 (90% CI 0.000644, 0.000969)
+    lhaz_base_hold  <- -2.7      ; label("Dose-hold log baseline hazard for DMAK (1/day)")                       # ER Supplemental Table 3: theta_base-hold = -2.7 (90% CI -2.82, -2.57)
 
     # ---- Inter-individual variability ----
     # Supplemental Table 3 reports a single "IIV baseline (omega)" value

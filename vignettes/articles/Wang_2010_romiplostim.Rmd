@@ -155,14 +155,19 @@ the baseline values prescribed by Wang 2010 Eqs 15-16, the platelet
 count should not drift.
 
 ```{r steady-state}
-# The model has two named outputs (Cc and PLT); rxode2 requires that
-# observation rows in a multi-output model specify which output cmt
-# they target. Cc is used as the nominal observation cmt throughout
-# this vignette -- the integrator still computes PLT at every step
-# and exposes it as a column in the result regardless of which cmt
-# the observation row points at.
+# The model has two outputs (Cc and PLT), so observation rows carry a
+# dvid. They sit on the `central` ODE state with dvid = 1 (Cc, the first
+# of the model's `~` lines); dose rows carry no dvid. rxSolve still
+# returns both Cc and PLT on every row.
+add_obs_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
 ev_ss <- rxode2::et(amt = 0, time = 0, cmt = "depot") |>
-  rxode2::et(seq(0, 24 * 60, by = 24), cmt = "Cc")
+  rxode2::et(seq(0, 24 * 60, by = 24), cmt = "central") |>
+  add_obs_dvid()
 ev_ss$WT <- 70
 
 sim_ss <- rxode2::rxSolve(mod, ev_ss)
@@ -192,8 +197,8 @@ make_cohort <- function(dose_ug_per_kg, route, wt = 70, id) {
   amt_ug <- dose_ug_per_kg * wt
   cmt    <- if (route == "IV") "central" else "depot"
   ev <- rxode2::et(amt = amt_ug, time = 0, cmt = cmt) |>
-    rxode2::et(seq(0, 24 * 30, by = 2), cmt = "Cc")  # 0-30 days, every 2 h
-  dat <- as.data.frame(ev)
+    rxode2::et(seq(0, 24 * 30, by = 2), cmt = "central")  # 0-30 days, every 2 h
+  dat <- add_obs_dvid(ev)
   dat$id        <- id
   dat$WT        <- wt
   dat$dose_uggk <- dose_ug_per_kg
@@ -278,8 +283,8 @@ sweep_dose <- function(dose_ug_per_kg, route, wt = 70, id) {
   amt_ug <- dose_ug_per_kg * wt
   cmt    <- if (route == "IV") "central" else "depot"
   ev <- rxode2::et(amt = amt_ug, time = 0, cmt = cmt) |>
-    rxode2::et(seq(0, 24 * 60, by = 4), cmt = "Cc")  # 0-60 days, every 4 h
-  dat <- as.data.frame(ev)
+    rxode2::et(seq(0, 24 * 60, by = 4), cmt = "central")  # 0-60 days, every 4 h
+  dat <- add_obs_dvid(ev)
   dat$id        <- id
   dat$WT        <- wt
   dat$dose_uggk <- dose_ug_per_kg
@@ -344,8 +349,8 @@ make_baseline_cohort <- function(plt0, route, dose_ug_per_kg = 10, wt = 70, id) 
   amt_ug <- dose_ug_per_kg * wt
   cmt    <- if (route == "IV") "central" else "depot"
   ev <- rxode2::et(amt = amt_ug, time = 0, cmt = cmt) |>
-    rxode2::et(seq(0, 24 * 30, by = 4), cmt = "Cc")
-  dat <- as.data.frame(ev)
+    rxode2::et(seq(0, 24 * 30, by = 4), cmt = "central")
+  dat <- add_obs_dvid(ev)
   dat$id     <- id
   dat$WT     <- wt
   dat$plt0   <- plt0

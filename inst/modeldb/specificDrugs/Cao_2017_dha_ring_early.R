@@ -115,7 +115,7 @@ Cao_2017_dha_ring_early <- function() {
     # has saturated.
 
     hill <- fixed(1.7892)
-    label("Hill coefficient (paper symbol gamma; unitless; across stages)")
+    label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: "gamma is fixed to be 1.7892 based on
     # estimates in Table S1 in the supplemental material" -- the stage-
     # pooled mean of the four individually-estimated gamma values.
@@ -128,7 +128,7 @@ Cao_2017_dha_ring_early <- function() {
     # DHA concentration drops below 0.1 nM."
 
     kdrug_pulse <- fixed(log(2) / 8)
-    label("DHA elimination rate during a drug pulse (1/h); default in vitro t1/2 = 8 h")
+    label("DHA elimination rate during a drug pulse; default in vitro t1/2 = 8 h (1/h)")
     # Cao 2017 page 5: "the in vitro half-life of DHA (t1/2) was measured
     # to be about 8 h (21)"; kdrug_pulse = log(2)/8 ~ 0.08664 /h drives
     # the exponential decay of central DHA during a pulse (paper eq 13:
@@ -149,7 +149,7 @@ Cao_2017_dha_ring_early <- function() {
     # intervals in vivo).
 
     tend_pulse <- fixed(6)
-    label("End time of in vitro DHA pulse (h); user-overridable for non-default pulse durations or in vivo simulation")
+    label("End time of in vitro DHA pulse; user-overridable for non-default pulse durations or in vivo simulation (h)")
     # Klonis 2013 (Cao 2017 reference 7) tested pulse durations of 1, 2,
     # 4, and 6 h; the default 6 h is the longest. Override via
     # rxSolve(params = c(tend_pulse = <value>)) per simulation. For in

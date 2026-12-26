@@ -119,10 +119,10 @@ comment naming its source. They are collected here for review.
 | `lka` (Kabs) | 1.00 1/h | Table 1 |
 | `logitfdepot` (F) | 36.4%, held on the logit scale | Table 1 + its footnote "For F, an ilogit transformation was used to prevent estimates higher than 100%" |
 | `etalvc` ... `etalogitfdepot` | BSV% 40.5 / 37.8 / 28.5 / 25.6 / 74.9 / 47.3 / 94.3 / 33.1 | Table 1 BSV% column, converted with section 2.5 Equation 2, `omega^2 = log(1 + (BSV%/100)^2)` |
-| `propSdIv` | 0.0594 | Table 1, CMultStdev0 (proportional, IV) |
-| `propSdOral` | 0.1571 | Table 1, CMultStdev1 (proportional, PO) |
-| `addSdIv` | 0.0338 ug/mL | Table 1, Stdev0 (additive, IV); units read as ug/mL, not the printed ug/L (see Errata) |
-| `addSdOral` | 0.0479 ug/mL | Table 1, Stdev1 (additive, PO); same unit correction |
+| `propSd_Cc_iv` | 0.0594 | Table 1, CMultStdev0 (proportional, IV) |
+| `propSd_Cc_oral` | 0.1571 | Table 1, CMultStdev1 (proportional, PO) |
+| `addSd_Cc_iv` | 0.0338 ug/mL | Table 1, Stdev0 (additive, IV); units read as ug/mL, not the printed ug/L (see Errata) |
+| `addSd_Cc_oral` | 0.0479 ug/mL | Table 1, Stdev1 (additive, PO); same unit correction |
 | Exponential BSV, `theta_i = theta_tv * exp(eta_i)` | n/a | Section 2.5 Equation 1 |
 | Combined residual, `C = f(theta, t) * (1 + eps1) + eps2` | n/a | Section 2.5 Equation 4 |
 | Three-compartment structure, CL/V parameterisation, Kabs and F added for PO | n/a | Section 2.5, paragraph 1 |

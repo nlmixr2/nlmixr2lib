@@ -78,7 +78,7 @@ Fattinger_1991_quinidine <- function() {
     # apparent renal clearance of quinidine, in (L/h) per (mL/min).
     # Encoded as a linear-additive covariate effect with the typical value
     # of an intercept-free renal-clearance arm.
-    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (log of L/h per mL/min)")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
+    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
 
     # Non-renal clearance arm in patients without severe heart or liver
     # failure. The Table 1 effect of severe HF or LF is encoded as a
@@ -104,7 +104,7 @@ Fattinger_1991_quinidine <- function() {
     # quinidine sulphate (the abstract item 3 and Table 1 footnote g
     # state that QS bioavailability was assumed = 1, so this parameter
     # is the relative scalar applied when FORM_QUIN_SR = 1).
-    lfdepot <- log(1.36); label("Log relative bioavailability of quinidine bisulphate vs quinidine sulphate (unitless; QS = 1 by convention)")  # Table 1 'F' = 1.36, s.e. 0.12
+    lfdepot <- log(1.36); label("Log relative bioavailability of quinidine bisulphate vs quinidine sulphate; QS = 1 by convention (unitless)")  # Table 1 'F' = 1.36, s.e. 0.12
 
     # Interindividual variability. Paper Methods page 281 / Results page
     # 282 assign IIV to three parameters: total clearance, central

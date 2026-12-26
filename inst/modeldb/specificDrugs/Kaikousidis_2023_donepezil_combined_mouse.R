@@ -5,7 +5,12 @@ Kaikousidis_2023_donepezil_combined_mouse <- function() {
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "depot_nasal")
   # Route-specific residual magnitudes gated by ROUTE_ORAL in model().
-  paper_specific_residual_sds <- c("addSd_oral", "addSd_intranasal", "addSd_Cbrain_oral", "propSd_Cbrain_intranasal")
+  paper_specific_residual_sds <- c(
+    "addSd_Cc_oral",
+    "addSd_Cc_intranasal",
+    "addSd_Cbrain_oral",
+    "propSd_Cbrain_intranasal"
+  )
 
   covariateData <- list(
     ROUTE_ORAL = list(
@@ -70,9 +75,9 @@ Kaikousidis_2023_donepezil_combined_mouse <- function() {
     # match those rows, so they are assigned by the text and by agreement
     # with the separate IN raw fit (Table 3: a1 0.082, b2 0.238). Read as
     # NONMEM variances; see the vignette.
-    addSd_oral <- sqrt(0.017); label("Additive residual error on serum concentration, oral data (ug/mL)") # Table 4 'a1' 0.017 (variance)
+    addSd_Cc_oral <- sqrt(0.017); label("Additive residual error on serum concentration, oral data (ug/mL)") # Table 4 'a1' 0.017 (variance)
     addSd_Cbrain_oral <- sqrt(0.004); label("Additive residual error on brain concentration, oral data (ug/mL)") # Table 4 'a2' 0.004 (variance)
-    addSd_intranasal <- sqrt(0.084); label("Additive residual error on serum concentration, intranasal data (ug/mL)") # Table 4 'a3' 0.084 (variance)
+    addSd_Cc_intranasal <- sqrt(0.084); label("Additive residual error on serum concentration, intranasal data (ug/mL)") # Table 4 'a3' 0.084 (variance)
     propSd_Cbrain_intranasal <- sqrt(0.236); label("Proportional residual error on brain concentration, intranasal data (fraction)") # Table 4 'b1' 0.236 (variance)
   })
   model({
@@ -124,7 +129,7 @@ Kaikousidis_2023_donepezil_combined_mouse <- function() {
 
     Cc <- central / vc
     Cbrain <- brain / v_brain
-    ruvAdd <- addSd_oral * ROUTE_ORAL + addSd_intranasal * (1 - ROUTE_ORAL)
+    ruvAdd <- addSd_Cc_oral * ROUTE_ORAL + addSd_Cc_intranasal * (1 - ROUTE_ORAL)
     ruvAdd_Cbrain <- addSd_Cbrain_oral * ROUTE_ORAL
     ruvProp_Cbrain <- propSd_Cbrain_intranasal * (1 - ROUTE_ORAL)
     Cc ~ add(ruvAdd)

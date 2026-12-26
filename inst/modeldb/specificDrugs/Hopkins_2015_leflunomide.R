@@ -234,7 +234,7 @@ Hopkins_2015_leflunomide <- function() {
     #   lambda_CYP1A2 = 1 + theta10 = 1 + 1.29 = 2.29,
     # which is applied multiplicatively on the baseline hazard, i.e. the
     # cessation hazard for C-carriers is (1 + theta10) * h0(t).
-    e_cyp1a2_haz <- 1.29; label("CYP1A2 C-allele carrier additive-multiplicative hazard shift (unitless; hazard multiplier is 1 + e_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER)")  # Table 3 covariate-model theta10
+    e_cyp1a2_haz <- 1.29; label("CYP1A2 C-allele carrier additive-multiplicative hazard shift; hazard multiplier is 1 + e_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER (unitless)")  # Table 3 covariate-model theta10
 
     # No IIV. Paper Methods: "As time-to-event models only use one
     # observation for each individual, random effects on the baseline

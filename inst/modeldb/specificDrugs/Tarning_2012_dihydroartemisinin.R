@@ -205,8 +205,8 @@ Tarning_2012_dihydroartemisinin <- function() {
     # 7-transit-compartment chain (Methods + Fig 1B) with the
     # drug-transit rate set identical to the absorption rate from the
     # last transit to central (single estimated ktr).
-    lcl  <- log(78.0)  ; label("Apparent oral clearance CL/F (L/h, typical 48.5-kg non-pregnant non-malaria-anchor)") # Tarning 2012 Table 4: CL/F = 78.0  (RSE 7.00%; 95% CI 67.4-88.6)
-    lvc  <- log(129)   ; label("Apparent central volume of distribution V/F (L, typical 48.5-kg)")                    # Tarning 2012 Table 4: V/F  = 129   (RSE 7.30%; 95% CI 111-149)
+    lcl  <- log(78.0)  ; label("Apparent oral clearance CL/F; typical 48.5-kg non-pregnant non-malaria-anchor (L/h)") # Tarning 2012 Table 4: CL/F = 78.0  (RSE 7.00%; 95% CI 67.4-88.6)
+    lvc  <- log(129)   ; label("Apparent central volume of distribution V/F; typical 48.5-kg (L)")                    # Tarning 2012 Table 4: V/F  = 129   (RSE 7.30%; 95% CI 111-149)
     lmtt <- log(0.982) ; label("Mean absorption transit time MTT (h)")                                                # Tarning 2012 Table 4: MTT  = 0.982 (RSE 5.30%; 95% CI 0.890-1.09)
 
     # Relative bioavailability anchored at 1 (structural, fixed by the
@@ -235,7 +235,7 @@ Tarning_2012_dihydroartemisinin <- function() {
     # bioavailability in pregnant women than non-pregnant women.'
     # Encoded as multiplicative (1 + e * PREG) with e = -0.375 so the
     # pregnant cohort (PREG = 1) gets F * 0.625.
-    e_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
+    e_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375 (unitless)") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
 
     # log10 admission parasitaemia linear effect on F. Tarning 2012
     # Results 'Pharmacokinetics of dihydroartemisinin': 'an increase in
@@ -246,7 +246,7 @@ Tarning_2012_dihydroartemisinin <- function() {
     # covariate column is the raw PARA count with the log10 transform
     # applied inside model() (same log10-inside-model() idiom as the
     # Kloprogge 2014 / 2018 Mahidol-Oxford precedents).
-    e_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F (per log10 parasites/uL, centered at 3.98)") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
+    e_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F; centered at 3.98; per log10 parasites/uL (unitless)") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
 
     # IIV. Tarning 2012 Table 4 reports %CV in the 'IIV/BOV' column
     # (footnote: 'Coefficient of variation (%CV) for interindividual
@@ -280,7 +280,7 @@ Tarning_2012_dihydroartemisinin <- function() {
     # same magnitude). Sigma is large (0.580 implies geometric SD
     # factor exp(0.580) ~= 1.79); see vignette Assumptions for the
     # log-normal vs proportional approximation note.
-    propSd <- 0.580 ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Tarning 2012 Table 4: sigma = 0.580 (RSE 5.11%; 95% CI 0.523-0.634)
+    propSd <- 0.580 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Tarning 2012 Table 4: sigma = 0.580 (RSE 5.11%; 95% CI 0.523-0.634)
   })
 
   model({

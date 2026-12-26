@@ -87,13 +87,13 @@ Liu_2019_deuterium <- function() {
     # The posterior values of sigma are not reported anywhere in the paper or
     # supplements, so both pairs are held at zero.
     propSd <- fixed(0)
-    label("Proportional residual SD, maternal saliva (fraction; not reported, held at zero)") # Stan code 'sigma[1]'; value not reported
+    label("Proportional residual SD, maternal saliva; not reported, held at zero (fraction)") # Stan code 'sigma[1]'; value not reported
     addSd <- fixed(0)
-    label("Additive residual SD, maternal saliva (mg/L; not reported, held at zero)") # Stan code 'sigma[2]'; value not reported
+    label("Additive residual SD, maternal saliva; not reported, held at zero (mg/L)") # Stan code 'sigma[2]'; value not reported
     propSd_Cinfant <- fixed(0)
-    label("Proportional residual SD, infant saliva (fraction; same sigma as the mother in the source; not reported, held at zero)") # Stan code 'sigma[1]'; value not reported
+    label("Proportional residual SD, infant saliva; same sigma as the mother in the source; not reported, held at zero (fraction)") # Stan code 'sigma[1]'; value not reported
     addSd_Cinfant <- fixed(0)
-    label("Additive residual SD, infant saliva (mg/L; same sigma as the mother in the source; not reported, held at zero)") # Stan code 'sigma[2]'; value not reported
+    label("Additive residual SD, infant saliva; same sigma as the mother in the source; not reported, held at zero (mg/L)") # Stan code 'sigma[2]'; value not reported
   })
 
   model({

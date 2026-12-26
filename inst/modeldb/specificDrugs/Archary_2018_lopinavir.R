@@ -72,7 +72,7 @@ Archary_2018_lopinavir <- function() {
     #   CL = 3.1 * (FFM/5.6)^0.75 * (1 + 0.207 * (CHOL - 3))
     # Paper text describes this as "20.7% increase in F per 1 mmol/L above 3 mmol/L"
     # (Results page 6); see vignette Assumptions and deviations for direction note.
-    e_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (per mmol/L)")  # Table 2 footnote
+    e_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (1/(mmol/L))")  # Table 2 footnote
 
     # Inter-individual variability. Archary 2018 reports the only IIV term on relative
     # bioavailability F (logit-transformed, IIV = 69.5% per Table 2 row 4 / Results page

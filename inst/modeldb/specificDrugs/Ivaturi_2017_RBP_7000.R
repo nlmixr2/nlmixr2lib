@@ -229,7 +229,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     lkel_9oh <- log(0.069); label("Log 9-OH-risperidone elimination rate k9el (1/h)")                     # Table A2 (Phase-3): k9el = 0.069 1/h
     lk12     <- log(0.841); label("Log central-to-peripheral rate constant krrp (1/h)")                   # Table A2 (Phase-3): krrp = 0.841 1/h
     lk21     <- log(0.006); label("Log peripheral-to-central rate constant krpr (1/h)")                   # Table A2 (Phase-3): krpr = 0.006 1/h
-    lvc      <- log(129);   label("Log apparent central volume of distribution V (L); shared between risperidone and 9-OH-risperidone (VM identifiability constraint)") # Table A2 (Phase-3): V = 129 L
+    lvc      <- log(129);   label("Log apparent central volume of distribution V; shared between risperidone and 9-OH-risperidone (VM identifiability constraint) (L)") # Table A2 (Phase-3): V = 129 L
 
     # ------------------- CYP2D6 covariate effects ---------------------------
     # Multiplicative proportional shifts on the metabolite formation rate
@@ -265,8 +265,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     # encode the paper's shared-residual structure.
     propSd     <- 0.297; label("Proportional residual error on risperidone plasma concentration (fraction)") # Table A2 (Phase-3): sigma_prop = 29.7%
     addSd      <- 0.137; label("Additive residual error on risperidone plasma concentration (ng/mL)")        # Table A2 (Phase-3): sigma_add  = 0.137 ng/mL
-    propSd_9oh <- 0.297; label("Proportional residual error on 9-OH-risperidone plasma concentration (fraction; shared with risperidone)") # Table A2: same sigma_prop = 29.7%
-    addSd_9oh  <- 0.137; label("Additive residual error on 9-OH-risperidone plasma concentration (ng/mL; shared with risperidone)")        # Table A2: same sigma_add  = 0.137 ng/mL
+    propSd_9oh <- 0.297; label("Proportional residual error on 9-OH-risperidone plasma concentration; shared with risperidone (fraction)") # Table A2: same sigma_prop = 29.7%
+    addSd_9oh  <- 0.137; label("Additive residual error on 9-OH-risperidone plasma concentration; shared with risperidone (ng/mL)")        # Table A2: same sigma_add  = 0.137 ng/mL
 
     # ------------------- PANSS PD structural parameters ---------------------
     # Linear-scale parameters with additive normally-distributed IIV (Table
@@ -274,11 +274,11 @@ Ivaturi_2017_RBP_7000 <- function() {
     # reporting standard deviation in the same unit as parameter'). TPROG
     # is in weeks; the model() block converts model time (in hours from
     # first SC dose) to weeks via T_weeks = t / 168.
-    bsl   <- 94.9;  label("Baseline PANSS total score (PANSS units)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
+    bsl   <- 94.9;  label("Baseline PANSS total score (unitless)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
     pmax  <- 0.06;  label("Maximum relative placebo decrease in PANSS from baseline (fraction)")                # Table 3 exposure-response: PMAX = 0.06 (95% CI 0.04-0.09)
-    tprog <- 1.7;   label("Time to 63.2% of the maximum placebo effect (weeks)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
+    tprog <- 1.7;   label("Time to 63.2% of the maximum placebo effect (week)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
     pow   <- 2.1;   label("Weibull shape parameter on the placebo time course (unitless)")                      # Table 3 exposure-response: POW = 2.1 (95% CI 1.1-10.1)
-    drift <- -1.2;  label("Linear drift in PANSS over time (PANSS units per week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
+    drift <- -1.2;  label("Linear drift in PANSS over time; PANSS units per week (1/week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
     emax  <- 0.054; label("Maximum drug-effect relative decrease in PANSS from baseline (fraction)")            # Table 3 exposure-response: Emax = 0.054 (95% CI 0.02-0.09)
     ec50  <- 4.6;   label("Total active moiety concentration eliciting half-maximum drug effect (ng/mL)")       # Table 3 exposure-response: EC50 = 4.6 ng/mL (95% CI 0.18-33.4)
 
@@ -292,7 +292,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     etadrift ~ 1.69      # Table 3: BSV(DRIFT) = 1.3 (SD, PANSS units / week); variance = 1.3^2 = 1.69
 
     # ------------------- Residual error on PANSS ----------------------------
-    addSd_PANSS <- 5.5; label("Additive residual error on PANSS total score (PANSS units)") # Table 3 exposure-response: RUV = 5.5 PANSS units
+    addSd_PANSS <- 5.5; label("Additive residual error on PANSS total score (unitless)") # Table 3 exposure-response: RUV = 5.5 PANSS units
   })
 
   model({

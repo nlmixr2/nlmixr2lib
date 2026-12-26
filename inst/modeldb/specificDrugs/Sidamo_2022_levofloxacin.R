@@ -92,7 +92,7 @@ Sidamo_2022_levofloxacin <- function() {
     # Power exponent of serum creatinine on CL/F (Methods Equation 1). Not
     # reported: Table 2 prints one value for the 'Cr (mg/dL)' row, 1.1, read
     # here as the centring value COVmean; see the vignette Assumptions.
-    e_creat_cl <- fixed(0); label("Power exponent of (CREAT/1.1) on CL/F (unitless; unreported in source)")
+    e_creat_cl <- fixed(0); label("Power exponent of (CREAT/1.1) on CL/F; unreported in source (unitless)")
 
     # IIV: Table 2 '%CV (Shrinkage, %)' column, converted to log-normal
     # variances omega^2 = log(1 + CV^2) (Methods Equation 3, exponential IIV).
@@ -104,8 +104,8 @@ Sidamo_2022_levofloxacin <- function() {
     # Combined additive and proportional residual error (Results: 'both
     # additive and multiplicative error models'); neither magnitude is
     # reported and the paper has no supplement.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- magnitude not reported in the source)")
-    addSd <- fixed(0); label("Additive residual SD (mg/L; 0 -- magnitude not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- magnitude not reported in the source (fraction)")
+    addSd <- fixed(0); label("Additive residual SD; 0 -- magnitude not reported in the source (mg/L)")
   })
 
   model({

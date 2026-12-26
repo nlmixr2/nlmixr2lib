@@ -175,9 +175,9 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # exponent of -1/4 on kel is "equivalent to an exponential of 3/4 for CL and
     # 1 for V"), so both are fixed.
     e_ffm_vc <- fixed(1)
-    label("Allometric exponent of fat-free mass on V/F (unitless), applied a priori") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
+    label("Allometric exponent of fat-free mass on V/F; applied a priori (unitless)") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
     e_ffm_kel <- fixed(-0.25)
-    label("Allometric exponent of fat-free mass on kel (unitless), applied a priori") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
+    label("Allometric exponent of fat-free mass on kel; applied a priori (unitless)") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
 
     # ==========================================================================
     # Absorption

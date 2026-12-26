@@ -103,8 +103,8 @@ Kumar_2025_upifitamabRilsodotin <- function() {
     # Residual error. Kumar 2025 is a deterministic PBPK simulation study and
     # reports no residual-error model; the CV% values in Tables S3-S5 are
     # observed between-subject spread, not residual error.
-    propSd <- fixed(0); label("Proportional residual error on Cc (fraction), not reported by the source") # not reported in Kumar 2025; see vignette
-    propSd_afhpa <- fixed(0); label("Proportional residual error on Cc_afhpa (fraction), not reported by the source") # not reported in Kumar 2025; see vignette
+    propSd <- fixed(0); label("Proportional residual error on Cc; not reported by the source (fraction)") # not reported in Kumar 2025; see vignette
+    propSd_afhpa <- fixed(0); label("Proportional residual error on Cc_afhpa; not reported by the source (fraction)") # not reported in Kumar 2025; see vignette
   })
 
   model({

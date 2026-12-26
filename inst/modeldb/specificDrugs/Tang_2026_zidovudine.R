@@ -110,7 +110,7 @@ Tang_2026_zidovudine <- function() {
     # Paper symbols map to canonical names as kin -> kinf_pbmc, kout ->
     # keff_pbmc, kO-MP -> kmet_zdvmp, kMP-O -> kicv, kMP-DP -> kmet_zdvdp,
     # kDP-MP -> kicv_zdvmp, kDP-TP -> kmet_zdvtp, kTP-DP -> kicv_zdvdp.
-    lkinf_pbmc <- log(1.22); label("Plasma-to-PBMC zidovudine uptake coefficient kin (ng/10^6 cells per umol/L per h)") # Table 2: kin = 1.22 ng/10^6 cells/uM/h, %CV 39
+    lkinf_pbmc <- log(1.22); label("Plasma-to-PBMC zidovudine uptake coefficient kin (ng/10^6 cells/(umol/L/h))") # Table 2: kin = 1.22 ng/10^6 cells/uM/h, %CV 39
     lkeff_pbmc <- log(3.76); label("PBMC-to-plasma zidovudine efflux rate constant kout (1/h)") # Table 2: kout = 3.76 1/h, %CV 72
     lkmet_zdvmp <- log(0.478); label("Phosphorylation rate constant AZT -> AZT-MP, kO-MP (1/h)") # Table 2: kO-MP = 0.478 1/h, %CV 45
     lkicv <- log(0.792); label("Dephosphorylation rate constant AZT-MP -> AZT, kMP-O (1/h)") # Table 2: kMP-O = 0.792 1/h, %CV 62
@@ -132,10 +132,10 @@ Tang_2026_zidovudine <- function() {
     # Residual error: the Results paragraph before Table 2 says the table
     # presents residual error variances, but Table 2 prints none and the
     # ADAPT II variance model is not described.
-    propSd_Cpbmc <- fixed(0); label("Proportional residual SD, PBMC zidovudine (fraction); not reported") # not reported in Table 2 or text
-    propSd_Cpbmc_zdvmp <- fixed(0); label("Proportional residual SD, PBMC AZT-MP (fraction); not reported") # not reported in Table 2 or text
-    propSd_Cpbmc_zdvdp <- fixed(0); label("Proportional residual SD, PBMC AZT-DP (fraction); not reported") # not reported in Table 2 or text
-    propSd_Cpbmc_zdvtp <- fixed(0); label("Proportional residual SD, PBMC AZT-TP (fraction); not reported") # not reported in Table 2 or text
+    propSd_Cpbmc <- fixed(0); label("Proportional residual SD, PBMC zidovudine; not reported (fraction)") # not reported in Table 2 or text
+    propSd_Cpbmc_zdvmp <- fixed(0); label("Proportional residual SD, PBMC AZT-MP; not reported (fraction)") # not reported in Table 2 or text
+    propSd_Cpbmc_zdvdp <- fixed(0); label("Proportional residual SD, PBMC AZT-DP; not reported (fraction)") # not reported in Table 2 or text
+    propSd_Cpbmc_zdvtp <- fixed(0); label("Proportional residual SD, PBMC AZT-TP; not reported (fraction)") # not reported in Table 2 or text
   })
 
   model({

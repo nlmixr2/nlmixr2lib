@@ -156,7 +156,7 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     e_dose_nicotine_mg_ka <- 0.507
     label("Power exponent of (nominal dose/2 mg) on the oromucosal ka (unitless)") # Table 5 'Dose on Ka' 0.507; ESM TVKA = ...*(NDOSE/2)**POWKA
     logitfsw <- logit(0.547)
-    label("Fraction of the dose swallowed, Frsw (logit)") # Table 5 'Frsw (%)' 54.7
+    label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 54.7
     lktr <- log(5.53)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 5.53
     lfdepot_buccal <- fixed(log(1))
@@ -166,7 +166,7 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
 
     # Time-dependent decrease in oral bioavailability, Eq. 2 (Table 5).
     logitfdepot_oral_time_max <- logit(0.752)
-    label("Maximal fractional decrease in oral bioavailability, Emax (logit)") # Table 5 'Emax (%)' -75.2 (a decrease); ESM output TH13 0.752 (F_EFF, logit IIV)
+    label("Maximal fractional decrease in oral bioavailability, Emax; logit scale (unitless)") # Table 5 'Emax (%)' -75.2 (a decrease); ESM output TH13 0.752 (F_EFF, logit IIV)
     lfdepot_oral_t50 <- log(0.636)
     label("Time after the first dose of 50% onset of the bioavailability decrease, Start (h)") # Table 5 'Start (h)' 0.636
     lfdepot_oral_time_dur <- log(13.9)

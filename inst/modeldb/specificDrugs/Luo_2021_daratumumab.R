@@ -98,7 +98,7 @@ Luo_2021_daratumumab <- function() {
 
     # Residual error: additive on the log scale (Table S1 'ADD ERR (%CV)' 34.8,
     # 'additive error term on the log-scale') -> log-normal error in nlmixr2.
-    expSd <- 0.348; label("Additive residual error on the log scale (SD)") # Luo 2021 Table S1: ADD ERR 34.8 %CV, RSE 0.3%
+    expSd <- 0.348; label("Additive residual error on the log scale; SD (unitless)") # Luo 2021 Table S1: ADD ERR 34.8 %CV, RSE 0.3%
   })
   model({
     # Individual PK parameters (Luo 2021 Table S1 footnote):

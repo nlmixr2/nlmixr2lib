@@ -79,7 +79,7 @@ Glazar_2025_glioma_tgi <- function() {
     # diameters to a spherical volume: (sqrt(5)/2)^3 = 5*sqrt(5)/8 = 1.398,
     # rounded to 1.4 in the text and the Stan code.
     kappa <- fixed(1.4)
-    label("Progression threshold: tumor volume relative to nadir at progression (ratio)") # Methods, Progression-free survival: kappa = 1.4; Data S2 transformed data kappa = 1.4
+    label("Progression threshold: tumor volume relative to nadir at progression (unitless)") # Methods, Progression-free survival: kappa = 1.4; Data S2 transformed data kappa = 1.4
 
     # IIV: Table 1 omega is the SD of the log-parameter (Equation 2); the
     # variances below are omega^2. Diagonal omega (Methods: 'the covariance

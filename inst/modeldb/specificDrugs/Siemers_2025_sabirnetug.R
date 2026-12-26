@@ -129,7 +129,7 @@ Siemers_2025_sabirnetug <- function() {
     # The Emax value is independently corroborated in the Section 3.8 body text
     # ("Emax = 22.71 AU/mL sabirnetug-AbetaO complex"); EC50 appears only in the
     # figure panel. Both were estimated by the authors, so neither is fixed().
-    lemax <- log(22.71); label("Maximum CSF target engagement, sabirnetug-AbetaO complex (AU/mL)")  # Siemers 2025 Fig. 3 panel annotation; corroborated in Section 3.8 text
+    lemax <- log(22.71); label("Maximum CSF target engagement, sabirnetug-AbetaO complex; AU/mL (1/mL)")  # Siemers 2025 Fig. 3 panel annotation; corroborated in Section 3.8 text
 
     lec50 <- log(136); label("CSF sabirnetug concentration eliciting half-maximal target engagement (ng/mL)")  # Siemers 2025 Fig. 3 panel annotation
   })

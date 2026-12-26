@@ -118,7 +118,7 @@ Li_2022_gumokimab <- function() {
     lvc <- log(6.65); label("Apparent volume of distribution V (L)") # Table 2 V = 6.65 L (RSE 7.8%); row text says 'peripheral', abstract says central
 
     # PD (Li 2022 Table 2, PD model rows; Eqs 6-8)
-    lkin <- log(0.474); label("Zero-order rate constant of psoriatic plaque formation Kin (PASI/day)") # Table 2 Kin = 0.474 PASI/day (RSE 21.3%)
+    lkin <- log(0.474); label("Zero-order rate constant of psoriatic plaque formation Kin (1/day)") # Table 2 Kin = 0.474 PASI/day (RSE 21.3%)
     lkout <- log(0.024); label("First-order rate constant of psoriatic plaque loss Kout at 31% BSA affected (1/day)") # Table 2 Kout = 0.024 1/day (RSE 21.5%)
     imax <- fixed(1); label("Maximum fractional inhibition of plaque formation Imax (unitless)") # Table 2 Imax = 1, Fixed
     lic50 <- log(0.52); label("Serum concentration at half-maximal inhibition IC50 (ug/mL)") # Table 2 IC50 = 0.52 ug/mL (RSE 66.4%)
@@ -142,7 +142,7 @@ Li_2022_gumokimab <- function() {
     # each SD is the square root of the printed value.
     propSd <- 0.12; label("Proportional residual error for serum concentration (fraction)") # Table 2 sigma prop 0.0144 = 0.12^2
     addSd <- 1.2166; label("Additive residual error for serum concentration (ug/mL)") # Table 2 sigma addi 1.48 = 1.2166^2
-    addSd_pasi <- 2.1284; label("Additive residual error for PASI score (PASI units)") # Table 2 sigma PASI 4.53 = 2.1284^2
+    addSd_pasi <- 2.1284; label("Additive residual error for PASI score (unitless)") # Table 2 sigma PASI 4.53 = 2.1284^2
   })
 
   model({

@@ -338,79 +338,79 @@ Shah_2026_rrmm_orr_mbma <- function() {
     # digitised Figure 4B/4C medians agree. Encoded as fixed(-5); see
     # the vignette Errata.
     logite0 <- fixed(-5)
-    label("Reference logit intercept EFF0 of the arm overall response rate (logit units)") # Back-solved from Figure 3B (digitised; all 20 non-dose regimens give -5.00 +/- 0.01); Table S4 caption says 'EFF0 = 0'
+    label("Reference logit intercept EFF0 of the arm overall response rate (unitless)") # Back-solved from Figure 3B (digitised; all 20 non-dose regimens give -5.00 +/- 0.01); Table S4 caption says 'EFF0 = 0'
 
     e_trt_bortezomib_logite0 <- 3.94
-    label("Effect of the bortezomib regimen on the logit of the arm ORR (logit units)") # Table S4 'bortezomib' = 3.94 (SE 0.14, RSE 3.55%)
+    label("Effect of the bortezomib regimen on the logit of the arm ORR (unitless)") # Table S4 'bortezomib' = 3.94 (SE 0.14, RSE 3.55%)
 
     e_trt_bortezomib_lenalidomide_logite0 <- 4.58
-    label("Effect of the bortezomib + lenalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'bortezomib+lenalidomide' = 4.58 (SE 0.37, RSE 8.06%)
+    label("Effect of the bortezomib + lenalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'bortezomib+lenalidomide' = 4.58 (SE 0.37, RSE 8.06%)
 
     e_trt_bortezomib_thalidomide_logite0 <- 5.5
-    label("Effect of the bortezomib + thalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'bortezomib+thalidomide' = 5.5 (SE 0.38, RSE 6.90%)
+    label("Effect of the bortezomib + thalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'bortezomib+thalidomide' = 5.5 (SE 0.38, RSE 6.90%)
 
     e_trt_carfilzomib_logite0 <- 3.55
-    label("Intercept of the carfilzomib-monotherapy effect on the logit of the arm ORR (logit units)") # Table S4 'inter_carfilzomib' = 3.55 (SE 0.29, RSE 8.30%)
+    label("Intercept of the carfilzomib-monotherapy effect on the logit of the arm ORR (unitless)") # Table S4 'inter_carfilzomib' = 3.55 (SE 0.29, RSE 8.30%)
 
     e_dose_carfilzomib_logite0 <- 0.024
-    label("Linear slope of the carfilzomib-monotherapy effect on the logit of the arm ORR per mg/m^2 of carfilzomib dose (logit units per mg/m^2)") # Table S4 'slope_carfilzomib' = 0.024 (SE 0.007, RSE 29.2%)
+    label("Linear slope of the carfilzomib-monotherapy effect on the logit of the arm ORR per mg/m^2 of carfilzomib dose (1/(mg/m^2))") # Table S4 'slope_carfilzomib' = 0.024 (SE 0.007, RSE 29.2%)
 
     e_trt_carfilzomib_lenalidomide_logite0 <- 5.1
-    label("Effect of the carfilzomib + lenalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'carfilzomib+lenalidomide' = 5.1 (SE 0.23, RSE 4.52%)
+    label("Effect of the carfilzomib + lenalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'carfilzomib+lenalidomide' = 5.1 (SE 0.23, RSE 4.52%)
 
     e_trt_daratumumab_logite0 <- 4.11
-    label("Effect of the daratumumab regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab' = 4.11 (SE 0.16, RSE 3.95%)
+    label("Effect of the daratumumab regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab' = 4.11 (SE 0.16, RSE 3.95%)
 
     e_trt_bortezomib_daratumumab_logite0 <- 4.9
-    label("Effect of the daratumumab + bortezomib regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab+bortezomib' = 4.9 (SE 0.24, RSE 4.93%)
+    label("Effect of the daratumumab + bortezomib regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab+bortezomib' = 4.9 (SE 0.24, RSE 4.93%)
 
     e_trt_carfilzomib_daratumumab_logite0 <- 5.3
-    label("Effect of the daratumumab + carfilzomib regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab+carfilzomib' = 5.3 (SE 0.26, RSE 4.87%)
+    label("Effect of the daratumumab + carfilzomib regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab+carfilzomib' = 5.3 (SE 0.26, RSE 4.87%)
 
     e_trt_daratumumab_lenalidomide_logite0 <- 5.52
-    label("Effect of the daratumumab + lenalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab+lenalidomide' = 5.52 (SE 0.29, RSE 5.21%)
+    label("Effect of the daratumumab + lenalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab+lenalidomide' = 5.52 (SE 0.29, RSE 5.21%)
 
     e_trt_daratumumab_pomalidomide_logite0 <- 4.54
-    label("Effect of the daratumumab + pomalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab+pomalidomide' = 4.54 (SE 0.22, RSE 4.90%)
+    label("Effect of the daratumumab + pomalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab+pomalidomide' = 4.54 (SE 0.22, RSE 4.90%)
 
     e_trt_daratumumab_hyaluronidase_logite0 <- 4.79
-    label("Effect of the daratumumab + rHuPH20 (subcutaneous) regimen on the logit of the arm ORR (logit units)") # Table S4 'daratumumab+rHuPH20' = 4.79 (SE 0.3, RSE 6.33%)
+    label("Effect of the daratumumab + rHuPH20 (subcutaneous) regimen on the logit of the arm ORR (unitless)") # Table S4 'daratumumab+rHuPH20' = 4.79 (SE 0.3, RSE 6.33%)
 
     e_trt_elranatamab_logite0 <- 5.11
-    label("Effect of the elranatamab regimen on the logit of the arm ORR (logit units)") # Table S4 'elranatamab' = 5.11 (SE 0.23, RSE 4.43%)
+    label("Effect of the elranatamab regimen on the logit of the arm ORR (unitless)") # Table S4 'elranatamab' = 5.11 (SE 0.23, RSE 4.43%)
 
     e_trt_isatuximab_logite0 <- 3.33
-    label("Effect of the isatuximab regimen on the logit of the arm ORR (logit units)") # Table S4 'isatuximab' = 3.33 (SE 0.34, RSE 10.1%)
+    label("Effect of the isatuximab regimen on the logit of the arm ORR (unitless)") # Table S4 'isatuximab' = 3.33 (SE 0.34, RSE 10.1%)
 
     e_trt_carfilzomib_isatuximab_logite0 <- 5.48
-    label("Effect of the isatuximab + carfilzomib regimen on the logit of the arm ORR (logit units)") # Table S4 'isatuximab+carfilzomib' = 5.48 (SE 0.29, RSE 5.36%)
+    label("Effect of the isatuximab + carfilzomib regimen on the logit of the arm ORR (unitless)") # Table S4 'isatuximab+carfilzomib' = 5.48 (SE 0.29, RSE 5.36%)
 
     e_trt_isatuximab_pomalidomide_logite0 <- 4.79
-    label("Effect of the isatuximab + pomalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'isatuximab+pomalidomide' = 4.79 (SE 0.2, RSE 4.23%)
+    label("Effect of the isatuximab + pomalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'isatuximab+pomalidomide' = 4.79 (SE 0.2, RSE 4.23%)
 
     e_trt_ixazomib_logite0 <- 3.41
-    label("Effect of the ixazomib regimen on the logit of the arm ORR (logit units)") # Table S4 'ixazomib' = 3.41 (SE 0.25, RSE 7.20%)
+    label("Effect of the ixazomib regimen on the logit of the arm ORR (unitless)") # Table S4 'ixazomib' = 3.41 (SE 0.25, RSE 7.20%)
 
     e_trt_ixazomib_pomalidomide_logite0 <- 3.81
-    label("Effect of the ixazomib + pomalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'ixazomib+pomalidomide' = 3.81 (SE 0.35, RSE 9.08%)
+    label("Effect of the ixazomib + pomalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'ixazomib+pomalidomide' = 3.81 (SE 0.35, RSE 9.08%)
 
     e_trt_lenalidomide_logite0 <- 3.94
-    label("Effect of the lenalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'lenalidomide' = 3.94 (SE 0.16, RSE 4.16%)
+    label("Effect of the lenalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'lenalidomide' = 3.94 (SE 0.16, RSE 4.16%)
 
     e_trt_pomalidomide_logite0 <- 3.62
-    label("Effect of the pomalidomide regimen on the logit of the arm ORR (logit units)") # Table S4 'pomalidomide' = 3.62 (SE 0.13, RSE 3.46%)
+    label("Effect of the pomalidomide regimen on the logit of the arm ORR (unitless)") # Table S4 'pomalidomide' = 3.62 (SE 0.13, RSE 3.46%)
 
     e_trt_carfilzomib_selinexor_logite0 <- 4.84
-    label("Effect of the selinexor + carfilzomib regimen on the logit of the arm ORR (logit units)") # Table S4 'selinexor+carfilzomib' = 4.84 (SE 0.37, RSE 7.72%)
+    label("Effect of the selinexor + carfilzomib regimen on the logit of the arm ORR (unitless)") # Table S4 'selinexor+carfilzomib' = 4.84 (SE 0.37, RSE 7.72%)
 
     e_trt_teclistamab_logite0 <- 5.38
-    label("Effect of the teclistamab regimen on the logit of the arm ORR (logit units)") # Table S4 'teclistamab' = 5.38 (SE 0.31, RSE 5.74%)
+    label("Effect of the teclistamab regimen on the logit of the arm ORR (unitless)") # Table S4 'teclistamab' = 5.38 (SE 0.31, RSE 5.74%)
 
     e_conmed_steroid_logite0 <- 0.7
-    label("Additive shift in the logit of the arm ORR for background corticosteroid use (logit units)") # Table S4 'beta_backsteroid' = 0.7 (SE 0.09, RSE 12.9%)
+    label("Additive shift in the logit of the arm ORR for background corticosteroid use (unitless)") # Table S4 'beta_backsteroid' = 0.7 (SE 0.09, RSE 12.9%)
 
     emax_line_2l_pct <- 1.85
-    label("Maximum additive effect on the logit of the arm ORR of the percentage of patients with exactly one prior line (logit units)") # Table S4 'Emax_Priortherapy1' = 1.85 (SE 0.41, RSE 22.2%)
+    label("Maximum additive effect on the logit of the arm ORR of the percentage of patients with exactly one prior line (unitless)") # Table S4 'Emax_Priortherapy1' = 1.85 (SE 0.41, RSE 22.2%)
 
     ec50_line_2l_pct <- 40.54
     label("Percentage of patients with exactly one prior line giving half the maximum effect (%)") # Table S4 'EC50_Priortherapy1' = 40.54 (SE 26.32, RSE 64.9%)

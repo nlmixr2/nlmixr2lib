@@ -65,8 +65,8 @@ Lin_2024_pozelimab <- function() {
     # TMDD-QE target parameters (Lin 2024 Table 2; molar units uM as in
     # Supplemental Text 1; mass-equivalent values from Table 2 footnote (a))
     # ---------------------------------------------------------------------------
-    lkd    <- fixed(log(0.000189));   label("Equilibrium dissociation constant kD (uM); per SPR-Biacore measurement [paper footnote: 0.03591 mg/L]")  # Lin 2024 Table 2
-    lksyn  <- log(0.04922);           label("Synthesis rate of free C5 ksyn (uM/day) [paper footnote: 9.352 mg/L/day]")  # Lin 2024 Table 2
+    lkd    <- fixed(log(0.000189));   label("Equilibrium dissociation constant kD; per SPR-Biacore measurement [paper footnote: 0.03591 mg/L] (uM)")  # Lin 2024 Table 2
+    lksyn  <- log(0.04922);           label("Synthesis rate of free C5 ksyn; [paper footnote: 9.352 mg/L/day] (uM/day)")  # Lin 2024 Table 2
     lkdeg  <- log(0.1105);            label("Degradation rate constant of free C5 kdeg (1/day)")  # Lin 2024 Table 2
     lkint1 <- log(0.08086);           label("Internalization rate of pozelimab-C5 complex kint1 (1/day)")  # Lin 2024 Table 2
     lkint2 <- log(0.1149);            label("Internalization rate of pozelimab-C5-C5 complex kint2 (1/day)")  # Lin 2024 Table 2
@@ -75,7 +75,7 @@ Lin_2024_pozelimab <- function() {
     # R_tot(0) = ksyn/kdeg + theta_R0. Negative value reflects an early
     # (~1 hour post-dose) drop in observed total C5 not predicted by the
     # bare turnover steady state.
-    theta_R0 <- -0.04824; label("Correction factor for baseline C5 (uM); R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L]")  # Lin 2024 Table 2
+    theta_R0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
 
     # ---------------------------------------------------------------------------
     # Covariate effects (Lin 2024 Table 2)
@@ -83,8 +83,8 @@ Lin_2024_pozelimab <- function() {
     # Body weight on CL: power form CL = CL_TV * (WT/70)^e_wt_cl
     # Body weight on Vc and Vp (single shared exponent): Vc = Vc_TV * (WT/70)^e_wt_vc_vp
     # PNH on Vc: additive-fractional, Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH)
-    e_wt_cl    <- 0.9989; label("Power exponent of body weight on CL (unitless; reference 70 kg)")  # Lin 2024 Table 2 ("Weight on CL")
-    e_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp (unitless; reference 70 kg)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
+    e_wt_cl    <- 0.9989; label("Power exponent of body weight on CL; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on CL")
+    e_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
     e_pnh_vc   <- 0.3407; label("Additive-fractional effect of PNH disease state on Vc (unitless)")  # Lin 2024 Table 2 ("Patients with PNH on Vc")
 
     # ---------------------------------------------------------------------------

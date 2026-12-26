@@ -104,8 +104,8 @@ Adamiszak_2025_fluconazole <- function() {
     # with Allometric Scaling (Final Model)"), referenced to a 70 kg adult per
     # Equations (1) and (2).
     # =========================================================================
-    lcl <- log(1.24)   ; label("Clearance CL_T (L/h) for a 70 kg adult")               # Adamiszak 2025 Table 2, Clearance CL = 1.24 L/h (%RSE 23.23); consistent with the reported 0.018 L/h/kg for a 70 kg adult
-    lvc <- log(104.07) ; label("Central volume of distribution V_T (L) for a 70 kg adult") # Adamiszak 2025 Table 2, Volume V = 104.07 L (%RSE 21.59); consistent with the reported 1.49 L/kg
+    lcl <- log(1.24)   ; label("Clearance CL_T for a 70 kg adult (L/h)")               # Adamiszak 2025 Table 2, Clearance CL = 1.24 L/h (%RSE 23.23); consistent with the reported 0.018 L/h/kg for a 70 kg adult
+    lvc <- log(104.07) ; label("Central volume of distribution V_T for a 70 kg adult (L)") # Adamiszak 2025 Table 2, Volume V = 104.07 L (%RSE 21.59); consistent with the reported 1.49 L/kg
 
     # =========================================================================
     # Allometric exponents, held fixed by the authors (Table 2 rows

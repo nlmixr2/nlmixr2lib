@@ -278,7 +278,7 @@ Cai_2025_diamorphine <- function() {
     # The model has exactly one clearance, so these need no analyte suffix.
     # ----------------------------------------------------------------
     ltm50_cl <- fixed(log(58.1))
-    label("Postmenstrual age at which morphine clearance reaches 50% of the mature value, literature value (weeks)")  # Supplementary Material S2 Eq. 5: TM50 = 58.1
+    label("Postmenstrual age at which morphine clearance reaches 50% of the mature value, literature value (week)")  # Supplementary Material S2 Eq. 5: TM50 = 58.1
 
     e_age_cl_hill <- fixed(3.58)
     label("Hill coefficient of the morphine clearance maturation function, literature value (unitless)")  # Supplementary Material S2 Eq. 5: Hill_CL = 3.58

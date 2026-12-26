@@ -139,12 +139,12 @@ Oishi_2014_fesoterodine <- function() {
     # power exponent on CRCL is a genuine exponent (not a log-additive shift)
     # and is stored linearly per the parameter-names convention.
     e_crcl_cl          <- 0.303       ; label("Power exponent on (CRCL / 80 mL/min) for CL/F (unitless)")                              # Oishi 2014 Table 3 final theta_5 = 0.303 (%SE 12.8)
-    e_hepimp_mod_cl    <- log(0.422)  ; label("Log-additive shift on CL/F for Child-Pugh B (unitless; equivalent to a 0.422 multiplier)") # Oishi 2014 Table 3 final theta_6 = 0.422 (%SE 10.2)
-    e_cyp2d6_pm_cl     <- log(0.626)  ; label("Log-additive shift on CL/F for CYP2D6 poor metaboliser (unitless; equivalent to a 0.626 multiplier)") # Oishi 2014 Table 3 final theta_7 = 0.626 (%SE 5.24)
-    e_cyp3a4_inh_cl    <- log(0.504)  ; label("Log-additive shift on CL/F for concomitant CYP3A inhibitor (unitless; equivalent to a 0.504 multiplier)") # Oishi 2014 Table 3 final theta_8 = 0.504 (%SE 3.77)
-    e_cyp3a4_ind_cl    <- log(3.90)   ; label("Log-additive shift on CL/F for concomitant CYP3A inducer (unitless; equivalent to a 3.90 multiplier)")   # Oishi 2014 Table 3 final theta_9 = 3.90 (%SE 5.23)
-    e_sexf_cl          <- log(0.903)  ; label("Log-additive shift on CL/F for female sex (unitless; equivalent to a 0.903 multiplier)") # Oishi 2014 Table 3 final theta_11 = 0.903 (%SE 2.95)
-    e_race_japanese_cl <- log(1.12)   ; label("Log-additive shift on CL/F for Japanese ethnicity (unitless; equivalent to a 1.12 multiplier)") # Oishi 2014 Table 3 final theta_13 = 1.12 (%SE 2.95)
+    e_hepimp_mod_cl    <- log(0.422)  ; label("Log-additive shift on CL/F for Child-Pugh B; equivalent to a 0.422 multiplier (unitless)") # Oishi 2014 Table 3 final theta_6 = 0.422 (%SE 10.2)
+    e_cyp2d6_pm_cl     <- log(0.626)  ; label("Log-additive shift on CL/F for CYP2D6 poor metaboliser; equivalent to a 0.626 multiplier (unitless)") # Oishi 2014 Table 3 final theta_7 = 0.626 (%SE 5.24)
+    e_cyp3a4_inh_cl    <- log(0.504)  ; label("Log-additive shift on CL/F for concomitant CYP3A inhibitor; equivalent to a 0.504 multiplier (unitless)") # Oishi 2014 Table 3 final theta_8 = 0.504 (%SE 3.77)
+    e_cyp3a4_ind_cl    <- log(3.90)   ; label("Log-additive shift on CL/F for concomitant CYP3A inducer; equivalent to a 3.90 multiplier (unitless)")   # Oishi 2014 Table 3 final theta_9 = 3.90 (%SE 5.23)
+    e_sexf_cl          <- log(0.903)  ; label("Log-additive shift on CL/F for female sex; equivalent to a 0.903 multiplier (unitless)") # Oishi 2014 Table 3 final theta_11 = 0.903 (%SE 2.95)
+    e_race_japanese_cl <- log(1.12)   ; label("Log-additive shift on CL/F for Japanese ethnicity; equivalent to a 1.12 multiplier (unitless)") # Oishi 2014 Table 3 final theta_13 = 1.12 (%SE 2.95)
 
     # Full block IIV on CL/F, V/F, ka. Oishi 2014 Table 3 reports the
     # variances (v^2) and covariances (COV) directly on the log-scale eta
@@ -178,8 +178,8 @@ Oishi_2014_fesoterodine <- function() {
     # '0.00123 (SD = 0.0351)' gives sigma^2 = 0.00123 and SD = sqrt(0.00123)
     # = 0.0351 ng/mL. nlmixr2 propSd / addSd expect the SD directly, so
     # propSd = sqrt(0.0951) = 0.30838 and addSd = sqrt(0.00123) = 0.03507.
-    propSd <- 0.30838 ; label("Proportional residual error SD (fraction; = sqrt(0.0951))")  # Oishi 2014 Table 3 sigma^2 proportional = 0.0951 (%SE 3.40)
-    addSd  <- 0.03507 ; label("Additive residual error SD (ng/mL; = sqrt(0.00123))")        # Oishi 2014 Table 3 sigma^2 additive = 0.00123 (%SE 42.8)
+    propSd <- 0.30838 ; label("Proportional residual error SD; = sqrt(0.0951) (fraction)")  # Oishi 2014 Table 3 sigma^2 proportional = 0.0951 (%SE 3.40)
+    addSd  <- 0.03507 ; label("Additive residual error SD; = sqrt(0.00123) (ng/mL)")        # Oishi 2014 Table 3 sigma^2 additive = 0.00123 (%SE 42.8)
   })
 
   model({

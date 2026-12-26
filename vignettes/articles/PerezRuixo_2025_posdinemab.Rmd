@@ -149,14 +149,24 @@ times_h <- sort(unique(c(seq(0, 24, by = 1),
                          seq(24, 24 * 28, by = 4),
                          seq(24 * 28, 24 * 180, by = 24))))
 
+# Observation rows sit on the ODE state each endpoint is computed from; dvid
+# picks the endpoint in tilde order (Cc 1, Ccsf 2, TotalTau 3, FreeTau 4).
+with_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L,
+                    match(ev$cmt, c("central", "csf", "complex", "target")),
+                    NA_integer_)
+  ev
+}
+
 build_ev <- function(dose_mg, dis_ad, weight_kg) {
   ev <- et(id = 1) |>
     et(amt = dose_mg, cmt = "central", time = 0, id = 1) |>
-    et(time = times_h, cmt = "Cc", id = 1) |>
-    et(time = times_h, cmt = "Ccsf", id = 1) |>
-    et(time = times_h, cmt = "FreeTau", id = 1) |>
-    et(time = times_h, cmt = "TotalTau", id = 1)
-  list(ev = ev,
+    et(time = times_h, cmt = "central", id = 1) |>
+    et(time = times_h, cmt = "csf", id = 1) |>
+    et(time = times_h, cmt = "target", id = 1) |>
+    et(time = times_h, cmt = "complex", id = 1)
+  list(ev = with_dvid(ev),
        iCov = data.frame(id = 1, WT = weight_kg, DIS_AD = dis_ad))
 }
 
@@ -229,11 +239,11 @@ build_mad <- function(dis_ad) {
     ev <- et(ev, amt = q4w_dose_amount_mg, cmt = "central",
              time = k * q4w_interval_h, id = 1)
   }
-  ev <- et(ev, time = mad_obs_t, cmt = "Cc",       id = 1) |>
-        et(time = mad_obs_t, cmt = "Ccsf",     id = 1) |>
-        et(time = mad_obs_t, cmt = "FreeTau",  id = 1) |>
-        et(time = mad_obs_t, cmt = "TotalTau", id = 1)
-  pk <- list(ev = ev,
+  ev <- et(ev, time = mad_obs_t, cmt = "central",  id = 1) |>
+        et(time = mad_obs_t, cmt = "csf",      id = 1) |>
+        et(time = mad_obs_t, cmt = "target",   id = 1) |>
+        et(time = mad_obs_t, cmt = "complex",  id = 1)
+  pk <- list(ev = with_dvid(ev),
              iCov = data.frame(id = 1, WT = ref_wt_kg, DIS_AD = dis_ad))
   rxode2::rxSolve(mod_typ, pk$ev, iCov = pk$iCov,
                   returnType = "data.frame")[!duplicated(rxode2::rxSolve(
@@ -290,11 +300,11 @@ build_fixed <- function(weight_kg) {
     ev <- et(ev, amt = q4w_fixed_dose_mg, cmt = "central",
              time = k * q4w_interval_h, id = 1)
   }
-  ev <- et(ev, time = mad_obs_t, cmt = "Cc",       id = 1) |>
-        et(time = mad_obs_t, cmt = "Ccsf",     id = 1) |>
-        et(time = mad_obs_t, cmt = "FreeTau",  id = 1) |>
-        et(time = mad_obs_t, cmt = "TotalTau", id = 1)
-  pk <- list(ev = ev,
+  ev <- et(ev, time = mad_obs_t, cmt = "central",  id = 1) |>
+        et(time = mad_obs_t, cmt = "csf",      id = 1) |>
+        et(time = mad_obs_t, cmt = "target",   id = 1) |>
+        et(time = mad_obs_t, cmt = "complex",  id = 1)
+  pk <- list(ev = with_dvid(ev),
              iCov = data.frame(id = 1, WT = weight_kg, DIS_AD = 1))
   s  <- rxode2::rxSolve(mod_typ, pk$ev, iCov = pk$iCov,
                         returnType = "data.frame")

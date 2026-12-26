@@ -32,7 +32,7 @@ Sanghavi_2020_ipilimumab <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Effect on CL via the literal Sanghavi 2020 form (log(LDH)/log(217))^CL_logBLDH — a power of a ratio of logs, not the conventional (LDH/ref)^exponent. Reference 217 U/L (Figure 1 reference patient). The unusual functional form is what makes the BLDH effect span only ~10-15% across the 5th/95th LDH percentiles, matching the paper's narrative that the BLDH effect was <20% and not clinically meaningful; the conventional power-of-ratio form would inflate the effect to >100% at the same percentile range.",
+      notes = "Effect on CL via the literal Sanghavi 2020 form (log(LDH)/log(217))^CL_logBLDH -- a power of a ratio of logs, not the conventional (LDH/ref)^exponent. Reference 217 U/L (Figure 1 reference patient). The unusual functional form is what makes the BLDH effect span only ~10-15% across the 5th/95th LDH percentiles, matching the paper's narrative that the BLDH effect was <20% and not clinically meaningful; the conventional power-of-ratio form would inflate the effect to >100% at the same percentile range.",
       source_name = "BLDH"
     ),
     TUMTP_SCLC = list(
@@ -111,7 +111,7 @@ Sanghavi_2020_ipilimumab <- function() {
     # T50 converted from 2,540 h to days.
     cl_time_max     <- -0.0644;          label("Reference (monotherapy) cl_time_max of time-varying CL (unitless)") # Sanghavi 2020 Table 2: Emax_REF
     lcl_t50     <- log(2540 / 24);   label("log T50 - time at which CL change reaches half of cl_time_max (day)") # Sanghavi 2020 Table 2: T50 = 2,540 hour
-    lcl_time_hill    <- log(7.43);        label("log HILL - sigmoid shape coefficient of the time-on-CL function (unitless)") # Sanghavi 2020 Table 2: HILL = 7.43
+    cl_time_hill    <- 7.43;        label("HILL - sigmoid shape coefficient of the time-on-CL function (unitless)") # Sanghavi 2020 Table 2: HILL = 7.43
 
     # Allometric exponents on baseline body weight (reference 80 kg).
     # CL_BBWT applies to both CL and Q; V_BBWT applies to both VC and VP.
@@ -187,7 +187,6 @@ Sanghavi_2020_ipilimumab <- function() {
     cl_time_max_i <- cl_time_max + e_combo_cl_time_max * COMBO_NIVO + etacl_time_max
 
     # Hill exponent and T50 in linear space.
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50  <- exp(lcl_t50)
 
     # Time-varying CL: t is the within-subject simulation time (days

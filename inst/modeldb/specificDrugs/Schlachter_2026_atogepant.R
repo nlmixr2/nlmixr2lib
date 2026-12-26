@@ -294,7 +294,7 @@ Schlachter_2026_atogepant <- function() {
     ),
     OCC = list(
       description = "Dosing-occasion index for the inter-occasion variability on relative bioavailability",
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -322,7 +322,8 @@ Schlachter_2026_atogepant <- function() {
         "dose's. Give",
         "every record, observations included, the OCC (and the dose and",
         "comedication values) of the dose that opened its interval and use",
-        "addlKeepsCov = FALSE, so each dose takes its own values."
+        "addlKeepsCov = FALSE, so each dose takes its own values.",
+        "Units: integer."
       ),
       source_name = "Occasion"
     )

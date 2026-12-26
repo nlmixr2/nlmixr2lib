@@ -66,7 +66,7 @@ Mistry_2018_dabrafenib_tumor <- function() {
   ini({
     # Supplementary Table S4, dabrafenib row. log(BSL) mean on the natural-log
     # scale; d and g on the linear scale (mm/day).
-    lrbase <- 3.25; label("Mean log baseline lesion longest diameter log(BSL) (log mm)") # Table S4 dabrafenib: log(BSL) mean 3.25 (95% CI 3.19-3.31)
+    lrbase <- 3.25; label("Mean log baseline lesion longest diameter log(BSL) (mm)") # Table S4 dabrafenib: log(BSL) mean 3.25 (95% CI 3.19-3.31)
     slope_shrink <- -0.24; label("Mean lesion shrinkage slope d (mm/day)") # Table S4 dabrafenib: d mean -0.24 (95% CI -0.26 to -0.21)
     slope_regrow <- 0.06; label("Mean lesion regrowth slope g (mm/day)") # Table S4 dabrafenib: g mean 0.06 (95% CI 0.04-0.08)
     tregrow <- fixed(63); label("Switch time from shrinkage to regrowth sp (day)") # Table S4 SP = 63 days; chosen from the grid 63/116/179 by log-likelihood (Methods; Table S2 log-likelihoods at SP 63/116/179), not estimated
@@ -84,7 +84,7 @@ Mistry_2018_dabrafenib_tumor <- function() {
 
     # Residual error: Mistry 2018 states an additive residual e_ijk but does
     # not report its magnitude anywhere in the article or supplement.
-    addSd <- fixed(0); label("Additive residual error SD (mm); magnitude not reported in the source")
+    addSd <- fixed(0); label("Additive residual error SD; magnitude not reported in the source (mm)")
   })
 
   model({

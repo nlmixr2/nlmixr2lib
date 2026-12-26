@@ -123,9 +123,9 @@ Fu_2022_atenolol_qsp <- function() {
     # divided by vc yields Cc in mg/(L/kg) = ng/mL when amt is entered as
     # ug/kg or mg/kg * 1000; see units$dosing above.
     # =====================================================================
-    lka      <- fixed(log(1.13))        ; label("Atenolol absorption rate ka (1/h; per Fu 2022 Methods)")             # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
-    lcl      <- fixed(log(3.35))        ; label("Atenolol systemic clearance CL (L/kg/h; per Fu 2022 Methods)")       # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
-    lvc      <- fixed(log(4.05))        ; label("Atenolol central volume Vc = V2 (L/kg; per Fu 2022 Methods)")        # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
+    lka      <- fixed(log(1.13))        ; label("Atenolol absorption rate ka; per Fu 2022 Methods (1/h)")             # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
+    lcl      <- fixed(log(3.35))        ; label("Atenolol systemic clearance CL; per Fu 2022 Methods (L/kg/h)")       # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
+    lvc      <- fixed(log(4.05))        ; label("Atenolol central volume Vc = V2; per Fu 2022 Methods (L/kg)")        # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
     lq       <- fixed(log(8.85))        ; label("Atenolol inter-compartmental clearance Q = Q2 (L/kg/h)")            # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
     lvp      <- fixed(log(3.74))        ; label("Atenolol first-peripheral volume Vp = V3 (L/kg)")                   # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
     lq2      <- fixed(log(5.73))        ; label("Atenolol inter-compartmental clearance Q2 = Q3 (L/kg/h)")           # Fu 2022 Methods p.641 'Pharmacokinetic model' paragraph
@@ -136,10 +136,10 @@ Fu_2022_atenolol_qsp <- function() {
     # CVS-CTR SYSTEM -- SHARED parameters (Fu 2022 Table 2)
     # =====================================================================
     lbsl_tpr <- log(0.0743)             ; label("Baseline total peripheral resistance BSL_TPR (mmHg*min/mL)")                # Fu 2022 Table 2 (final model column) 0.0743 (RSE 4.55%)
-    lbsl_edv <- fixed(log(31.13))       ; label("Baseline end-diastolic volume BSL_EDV (mL; literature value)")     # Fu 2022 Table 2 (fixed; the paper attributes the value to reference 29 and notes it must be fixed to avoid over-parameterization)
-    lkout    <- log(0.830)              ; label("Shared turnover elimination rate Kout (1/h) for HR / EDV / TPR / CTR")      # Fu 2022 Table 2 (final model column) 0.830 (RSE 21.8%); Kout_HR = Kout_EDV = Kout_TPR = Kout_CTR = Kout (Table 2 footnote a)
+    lbsl_edv <- fixed(log(31.13))       ; label("Baseline end-diastolic volume BSL_EDV; literature value (mL)")     # Fu 2022 Table 2 (fixed; the paper attributes the value to reference 29 and notes it must be fixed to avoid over-parameterization)
+    lkout    <- log(0.830)              ; label("Shared turnover elimination rate Kout for HR / EDV / TPR / CTR (1/h)")      # Fu 2022 Table 2 (final model column) 0.830 (RSE 21.8%); Kout_HR = Kout_EDV = Kout_TPR = Kout_CTR = Kout (Table 2 footnote a)
     lfb      <- log(0.00558)            ; label("MAP-mediated negative-feedback strength FB (1/mmHg)")                       # Fu 2022 Table 2 (final model column) 0.00558 (RSE 12.5%)
-    ltic     <- fixed(log(0.256))       ; label("Isovolumic contraction time TIC (s;, from Templeton 1979)")           # Fu 2022 Methods Eq 7 (TIC = 0.256 s reported for a typical young Beagle by Templeton 1979; kept in seconds so the CTRM = CTR * EDV / TIC identity retains the source's mmHg/s units for dP/dtmax)
+    ltic     <- fixed(log(0.256))       ; label("Isovolumic contraction time TIC; from Templeton 1979 (s)")           # Fu 2022 Methods Eq 7 (TIC = 0.256 s reported for a typical young Beagle by Templeton 1979; kept in seconds so the CTRM = CTR * EDV / TIC identity retains the source's mmHg/s units for dP/dtmax)
 
     # Circadian: horizontal displacement of TPR is shared across studies (24-h period; but TPR uses a 3x-frequency cosine ==> effective period = 8 h per Fu 2022 Methods 'Circadian rhythms in hemodynamic variables' -- the paper tested 8/12/24 h and identified the optimal period per variable).
     hor_tpr  <- 6.33                    ; label("Circadian horizontal displacement Hor_TPR (h)")                             # Fu 2022 Table 2 (final model column) 6.33 (RSE 1.96%)
@@ -162,8 +162,8 @@ Fu_2022_atenolol_qsp <- function() {
     # Results paragraph 6 confirms 'The amplitude parameters amp_HR, amp_CTR,
     # and amp_TPR could not be distinguished and were estimated to be
     # 0.0931 for study 1 and 0.168 for study 2').
-    lamp_s1     <- log(0.0931)          ; label("Circadian amplitude Amp Study 1 (fraction; shared HR/CTR/TPR within study)") # Fu 2022 Table 2 (final model column) 0.0931 (RSE 41.3%)
-    lamp_s2     <- log(0.168)           ; label("Circadian amplitude Amp Study 2 (fraction; shared HR/CTR/TPR within study)") # Fu 2022 Table 2 (final model column) 0.168 (RSE 13.6%)
+    lamp_s1     <- log(0.0931)          ; label("Circadian amplitude Amp Study 1; shared HR/CTR/TPR within study (fraction)") # Fu 2022 Table 2 (final model column) 0.0931 (RSE 41.3%)
+    lamp_s2     <- log(0.168)           ; label("Circadian amplitude Amp Study 2; shared HR/CTR/TPR within study (fraction)") # Fu 2022 Table 2 (final model column) 0.168 (RSE 13.6%)
 
     # Study-specific circadian horizontal displacements
     hor_hr_s1   <- 7.86                 ; label("Circadian horizontal displacement Hor_HR Study 1 (h)")                       # Fu 2022 Table 2 (final model column) 7.86 (RSE 28.7%)
@@ -180,9 +180,9 @@ Fu_2022_atenolol_qsp <- function() {
     # (58.3 ng/mL) as reported by Baker 2005 (Fu 2022 reference 23).
     # =====================================================================
     lemax_hr <- log(0.415)              ; label("Emax inhibition of HR production by atenolol (fraction)")                   # Fu 2022 Table 2 (final model column) 0.415 (RSE 11.6%)
-    lec50_hr <- fixed(log(58.3))        ; label("EC50 on HR (ng/mL; beta1 KD)")                                     # Fu 2022 Table 2 (fixed at Baker 2005 KD_beta1 = 58.3 ng/mL)
+    lec50_hr <- fixed(log(58.3))        ; label("EC50 on HR; beta1 KD (ng/mL)")                                     # Fu 2022 Table 2 (fixed at Baker 2005 KD_beta1 = 58.3 ng/mL)
     lemax_ctr <- log(0.422)             ; label("Emax inhibition of CTR production by atenolol (fraction)")                  # Fu 2022 Table 2 (final model column) 0.422 (RSE 9.56%)
-    lec50_ctr <- fixed(log(58.3))       ; label("EC50 on CTR (ng/mL; beta1 KD; = EC50_HR in the final model)")     # Fu 2022 Table 2 (fixed; CTL EC50_CTR = EC50_HR x THETA(11) with THETA(11) = 1 FIX)
+    lec50_ctr <- fixed(log(58.3))       ; label("EC50 on CTR; beta1 KD; = EC50_HR in the final model (ng/mL)")     # Fu 2022 Table 2 (fixed; CTL EC50_CTR = EC50_HR x THETA(11) with THETA(11) = 1 FIX)
 
     # =====================================================================
     # INTER-INDIVIDUAL VARIABILITY (Fu 2022 Table 2)
@@ -199,8 +199,8 @@ Fu_2022_atenolol_qsp <- function() {
     # `~ lnorm(expSd)`. TPR residual was reported as 'very small' and fixed
     # to zero in the CTL ($SIGMA `0 FIX`); no residual is encoded on TPR.
     # =====================================================================
-    expSd_HR   <- 0.115                 ; label("Log-normal residual SD on HR (log-scale; CV% approximately 11.53)")           # Fu 2022 Table 2 Res.Error_HR CV% = 11.53 -> expSd = sqrt(log(1+0.1153^2)) = 0.115
-    expSd_CTRM <- 0.104                 ; label("Log-normal residual SD on dP/dtmax (log-scale; CV% approximately 10.43)")      # Fu 2022 Table 2 Res.Error_dPdtmax CV% = 10.43 -> expSd = sqrt(log(1+0.1043^2)) = 0.104
+    expSd_HR   <- 0.115                 ; label("Log-normal residual SD on HR; log-scale; CV% approximately 11.53 (unitless)")           # Fu 2022 Table 2 Res.Error_HR CV% = 11.53 -> expSd = sqrt(log(1+0.1153^2)) = 0.115
+    expSd_CTRM <- 0.104                 ; label("Log-normal residual SD on dP/dtmax; log-scale; CV% approximately 10.43 (unitless)")      # Fu 2022 Table 2 Res.Error_dPdtmax CV% = 10.43 -> expSd = sqrt(log(1+0.1043^2)) = 0.104
   })
 
   model({

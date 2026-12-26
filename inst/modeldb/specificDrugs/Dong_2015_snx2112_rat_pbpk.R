@@ -75,7 +75,7 @@ Dong_2015_snx2112_rat_pbpk <- function() {
     qc <- fixed(2.69)
     label("Plasma cardiac output Qco (L/h)") # Methods 'Nonparticulate PBPK model': 'Plasma cardiac output (Qco) for rats was set at 2.69 L/h'; Table 1 row 'Lung' = 2.6900
     q_liver <- fixed(0.492)
-    label("Liver plasma flow (L/h); used for both Qha and Qli of Eqs 7-8")
+    label("Liver plasma flow; used for both Qha and Qli of Eqs 7-8 (L/h)")
     # Table 1 row 'Liver' = 0.4920. Eqs 7 and 8 use two symbols, Qha (hepatic artery, Figure 1 legend) and Qli (liver outflow), but Table 1 prints one liver flow; the single printed value is used for both. See the vignette 'Hepatic flow' section.
     q_kidney <- fixed(0.379)
     label("Kidney plasma flow (L/h)") # Table 1 row 'Kidney' = 0.3790
@@ -146,7 +146,7 @@ Dong_2015_snx2112_rat_pbpk <- function() {
     # invented; the model is for typical-value simulation.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")
   })
 
   model({

@@ -109,7 +109,7 @@ Zhang_2016_doxycycline_killrate <- function() {
     # Zhang 2016 Table 1, row 0-48 h; equation (1) E = Emax * Ce^N / (EC50^N + Ce^N),
     # E = kill rate (negative slope of log10 CFU/mL vs time), positive = killing.
     lemax <- log(0.11)
-    label("Maximum kill rate Emax (log10 CFU/mL per h)") # Table 1, row '0-48', Emax = 0.11 1/h; Results 'maximum kill rate was 0.11 h-1'
+    label("Maximum kill rate Emax (log10 CFU/mL/h)") # Table 1, row '0-48', Emax = 0.11 1/h; Results 'maximum kill rate was 0.11 h-1'
     lec50 <- log(0.32)
     label("Doxycycline concentration producing half the maximum kill rate EC50 (ug/mL)") # Table 1, row '0-48', EC50 = 0.32 ug/mL
     lhill <- log(2.11)
@@ -131,7 +131,7 @@ Zhang_2016_doxycycline_killrate <- function() {
     addSd <- fixed(0)
     label("Additive residual SD on doxycycline concentration (ug/mL)") # not reported
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL") # not reported
+    label("Additive residual SD on log10 CFU/mL (log10 CFU/mL)") # not reported
   })
 
   model({

@@ -75,7 +75,7 @@ vanMaanen_2025_amyloid <- function() {
         "CL in the APECS analysis dataset.",
         sep = " "
       ),
-      units = "CL (Centiloid; 0 = no plaque, 100 = typical AD plaque burden)",
+      units = "CL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -86,7 +86,8 @@ vanMaanen_2025_amyloid <- function() {
         "simulations, use 85 or 100 CL (paper Section 2.3). Follows the",
         "HGB_BL / FERRITIN_BL pattern for baseline-as-initial-condition",
         "covariates.",
-        sep = " "
+        sep = " ",
+        "Units: Centiloid; 0 = no plaque, 100 = typical AD plaque burden."
       ),
       source_name = "(paper does not report a specific NONMEM column name; individual APECS baselines came from the trial PET dataset)"
     ),
@@ -107,7 +108,7 @@ vanMaanen_2025_amyloid <- function() {
         "levels and AUC50 = 0.392 uM*h using Eq 4 rearranged.)",
         sep = " "
       ),
-      units = "uM*h (micromolar * hour; verubecestat AUC over 24 h at steady state)",
+      units = "uM*h",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -118,7 +119,8 @@ vanMaanen_2025_amyloid <- function() {
         "family (compare AUC_CARBO, AUC_GEM, AUC_GCV, AUC_LCM, AUC_CBZ,",
         "AUC_PAZO, AUC_RTV, AUC_EMPA in inst/references/covariate-",
         "columns.md).",
-        sep = " "
+        sep = " ",
+        "Units: micromolar * hour; verubecestat AUC over 24 h at steady state."
       ),
       source_name = "AUC_verub (paper Eq 4)"
     ),
@@ -136,7 +138,7 @@ vanMaanen_2025_amyloid <- function() {
         "approximately 0.36 L/day.",
         sep = " "
       ),
-      units = "mg*day/L (milligrams * day per litre; aducanumab AUC over 4 weeks at steady state). Divide by MW_ADU (145912 g/mol; hard-coded in model()) to obtain the paper's dimensionless AUC/MW term in mmol*day/L (= mM*day).",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -145,7 +147,8 @@ vanMaanen_2025_amyloid <- function() {
         "mmol*day/L (= mM*day) and slope_adu (mM^-1 * day^-1) *",
         "AUC/MW is dimensionless. Conversion from mg*h/L: divide by 24.",
         "Member of the AUC_<DRUG> canonical family.",
-        sep = " "
+        sep = " ",
+        "Units: milligrams * day per litre; aducanumab AUC over 4 weeks at steady state. Divide by MW_ADU (145912 g/mol; hard-coded in model()) to obtain the paper's dimensionless AUC/MW term in mmol*day/L (= mM*day)."
       ),
       source_name = "AUC_mAb for aducanumab (paper Eq 6)"
     ),
@@ -159,13 +162,14 @@ vanMaanen_2025_amyloid <- function() {
         "after 3 loading doses of 10 mg/kg IV Q4W.",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU (mg*day/L).",
         "Divided in model() by MW_DON = 145087 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for donanemab (paper Eq 6)"
     ),
@@ -179,13 +183,14 @@ vanMaanen_2025_amyloid <- function() {
         "(delivered as 510 mg Q2W) after a 9-month step-up.",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU.",
         "Divided in model() by MW_GAN = 146300 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for gantenerumab (paper Eq 6)"
     ),
@@ -199,13 +204,14 @@ vanMaanen_2025_amyloid <- function() {
         "20 mg/kg per 4 weeks).",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU.",
         "Divided in model() by MW_LEC = 150000 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for lecanemab (paper Eq 6)"
     )
@@ -280,8 +286,8 @@ vanMaanen_2025_amyloid <- function() {
     # estimated to be 0.00029/day or 0.11/year, corresponding to a half-
     # life of amyloid plaque of ~6.4 years').
     # =====================================================================
-    lkin  <- -3.58 ; label("Log zero-order amyloid plaque formation rate Kin (log-CL/day; exp(-3.58) = 0.0279 CL/day)")   # Table 1 Kin log-scale estimate -3.58 (RSE 2.4%)
-    lkout <- -8.13 ; label("Log first-order amyloid plaque elimination rate Kout (log-1/day; exp(-8.13) = 0.000294/day; t1/2 = ln(2)/Kout = 6.46 years)") # Table 1 Kout log-scale estimate -8.13 (RSE 1.4%)
+    lkin  <- -3.58 ; label("Log zero-order amyloid plaque formation rate Kin; log-CL/day; exp(-3.58) = 0.0279 CL/day (not stated)")   # Table 1 Kin log-scale estimate -3.58 (RSE 2.4%)
+    lkout <- -8.13 ; label("Log first-order amyloid plaque elimination rate Kout; exp(-8.13) = 0.000294/day; t1/2 = ln(2)/Kout = 6.46 years (1/day)") # Table 1 Kout log-scale estimate -8.13 (RSE 1.4%)
 
     # =====================================================================
     # Verubecestat Imax-sigmoid parameters on plaque formation Kin.
@@ -295,8 +301,8 @@ vanMaanen_2025_amyloid <- function() {
     # mg AUC of approximately 4.4 uM*h). The Table 1 point estimate 0.392
     # is used here as the primary fitted value.
     # =====================================================================
-    limax  <- fixed(log(1)) ; label("Log maximum verubecestat inhibition of plaque formation Imax (unitless; 1 per Table 1)")  # Table 1 Imax = 1 (Fixed)
-    lauc50 <- log(0.392)    ; label("Log verubecestat AUC producing 50% of maximal plaque-formation inhibition AUC50 (log-uM*h)")      # Table 1 AUC50 = 0.392 uM*h (RSE 59.7%)
+    limax  <- fixed(log(1)) ; label("Log maximum verubecestat inhibition of plaque formation Imax; 1 per Table 1 (unitless)")  # Table 1 Imax = 1 (Fixed)
+    lauc50 <- log(0.392)    ; label("Log verubecestat AUC producing 50% of maximal plaque-formation inhibition AUC50 (uM*h)")      # Table 1 AUC50 = 0.392 uM*h (RSE 59.7%)
 
     # =====================================================================
     # Anti-A-beta mAb linear stimulation slopes on plaque elimination
@@ -307,10 +313,10 @@ vanMaanen_2025_amyloid <- function() {
     # right-most column) are: aducanumab (573, 918), donanemab (761,
     # 1460), gantenerumab (249, 751), lecanemab (474, 780).
     # =====================================================================
-    lslope_adu <- log(719)  ; label("Log linear slope on Kout for aducanumab (log-(mM^-1 * day^-1))")     # Table 1 slope_aducanumab = 719 mM^-1 day^-1 (RSE 11.9%)
-    lslope_don <- log(1120) ; label("Log linear slope on Kout for donanemab (log-(mM^-1 * day^-1))")     # Table 1 slope_donanemab = 1120 mM^-1 day^-1 (RSE 11.8%)
-    lslope_gan <- log(397)  ; label("Log linear slope on Kout for gantenerumab (log-(mM^-1 * day^-1))")  # Table 1 slope_gantenerumab = 397 mM^-1 day^-1 (RSE 24.3%)
-    lslope_lec <- log(606)  ; label("Log linear slope on Kout for lecanemab (log-(mM^-1 * day^-1))")     # Table 1 slope_lecanemab = 606 mM^-1 day^-1 (RSE 12.9%)
+    lslope_adu <- log(719)  ; label("Log linear slope on Kout for aducanumab (1/(mM*day))")     # Table 1 slope_aducanumab = 719 mM^-1 day^-1 (RSE 11.9%)
+    lslope_don <- log(1120) ; label("Log linear slope on Kout for donanemab (1/(mM*day))")     # Table 1 slope_donanemab = 1120 mM^-1 day^-1 (RSE 11.8%)
+    lslope_gan <- log(397)  ; label("Log linear slope on Kout for gantenerumab (1/(mM*day))")  # Table 1 slope_gantenerumab = 397 mM^-1 day^-1 (RSE 24.3%)
+    lslope_lec <- log(606)  ; label("Log linear slope on Kout for lecanemab (1/(mM*day))")     # Table 1 slope_lecanemab = 606 mM^-1 day^-1 (RSE 12.9%)
 
     # =====================================================================
     # Additive residual error on plaque (CL). van Maanen 2025 Table 1
@@ -320,7 +326,7 @@ vanMaanen_2025_amyloid <- function() {
     # parameter (Supplement 'Further details on the exposure-response
     # model': 'No additional interindividual variability was included').
     # =====================================================================
-    addSd <- 6.39 ; label("Additive residual SD on amyloid plaque (CL)")  # Table 1 additive error 6.39 CL (RSE 11.3%)
+    addSd <- 6.39 ; label("Additive residual SD on amyloid plaque; CL (not stated)")  # Table 1 additive error 6.39 CL (RSE 11.3%)
   })
 
   model({

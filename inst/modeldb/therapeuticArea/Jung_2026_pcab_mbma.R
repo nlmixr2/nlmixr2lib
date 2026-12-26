@@ -106,19 +106,19 @@ Jung_2026_pcab_mbma <- function() {
     lkin <- log(0.435)
     label("Zero-order production rate of intragastric pH, kin (1/h)") # Table 2 No. 3 'Kin (1/h)' = 0.435 (RSE 20.9%)
     lrbase <- log(1.090)
-    label("Baseline intragastric pH, Base (pH units)") # Table 2 No. 4 'Base' = 1.090 (RSE 3.2%)
+    label("Baseline intragastric pH, Base (unitless)") # Table 2 No. 4 'Base' = 1.090 (RSE 3.2%)
     lemax <- log(5.570)
-    label("Maximal stimulus-driven increase in steady-state pH, pHMax (pH units)") # Table 2 No. 5 'pHMax' = 5.570 (RSE 3.2%)
+    label("Maximal stimulus-driven increase in steady-state pH, pHMax (unitless)") # Table 2 No. 5 'pHMax' = 5.570 (RSE 3.2%)
     lkst <- log(1.820)
     label("First-order gastric emptying rate constant of food, Kg (1/h)") # Table 2 No. 6 'K g (1/h)' = 1.820 (RSE 20.1%)
     lamp <- log(0.704)
-    label("Amplitude of the 24-h circadian pH rhythm, AMP (pH units)") # Table 2 No. 7 'AMP' = 0.704 (RSE 13.8%)
+    label("Amplitude of the 24-h circadian pH rhythm, AMP (unitless)") # Table 2 No. 7 'AMP' = 0.704 (RSE 13.8%)
 
     # ---- pH feedback on absorption (Gaussian) ----
     lph_ka_opt <- log(4.080)
-    label("Intragastric pH at which absorption is fastest, SCALE (pH units)") # Table 2 No. 8 'SCALE' = 4.080 (RSE 6.7%)
+    label("Intragastric pH at which absorption is fastest, SCALE (unitless)") # Table 2 No. 8 'SCALE' = 4.080 (RSE 6.7%)
     lph_ka_width <- log(2.660)
-    label("Width of the Gaussian pH-absorption function, SHAPE (pH units)") # Table 2 No. 9 'SHAPE' = 2.660 (RSE 8.9%)
+    label("Width of the Gaussian pH-absorption function, SHAPE (unitless)") # Table 2 No. 9 'SHAPE' = 2.660 (RSE 8.9%)
 
     # ---- PK ----
     lka <- log(0.156)
@@ -130,7 +130,7 @@ Jung_2026_pcab_mbma <- function() {
 
     # ---- Stimulus on pH production ----
     lstim_food <- log(0.043)
-    label("Food-stimulus scaling factor, Sf (per unit meal amount)") # Table 2 No. 13 'S f' = 0.043 (RSE 51.1%)
+    label("Food-stimulus scaling factor, Sf; per unit meal amount (not stated)") # Table 2 No. 13 'S f' = 0.043 (RSE 51.1%)
     lpow_food <- fixed(log(1))
     label("Power exponent on the food amount, Slopef (unitless)") # Table 2 No. 14 'Slopef' = 1 (fixed); the control stream writes SFOOD*A(4) with no exponent
     lstim_central <- log(0.693)
@@ -163,9 +163,9 @@ Jung_2026_pcab_mbma <- function() {
 
     # ---- Residual error ----
     expSd <- 0.545
-    label("Log-scale residual SD on plasma concentration (log-additive)") # Table 2 No. 1 'Prop err (PK)' = 0.545 (RSE 4.5%); Data S2 Y = LOG(CONC) + THETA(1)*EPS(1)
+    label("Log-scale residual SD on plasma concentration; log-additive (unitless)") # Table 2 No. 1 'Prop err (PK)' = 0.545 (RSE 4.5%); Data S2 Y = LOG(CONC) + THETA(1)*EPS(1)
     addSd_gastric_ph <- 0.880
-    label("Additive residual SD on intragastric pH (pH units)") # Table 2 No. 2 'Add err (PD)' = 0.880 (RSE 4.2%); Data S2 W = THETA(2)/PH on LOG(PH), the log-scale form of an additive pH error
+    label("Additive residual SD on intragastric pH (unitless)") # Table 2 No. 2 'Add err (PD)' = 0.880 (RSE 4.2%); Data S2 W = THETA(2)/PH on LOG(PH), the log-scale form of an additive pH error
   })
 
   model({

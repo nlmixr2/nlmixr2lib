@@ -195,10 +195,10 @@ Xu_2026_vancomycin <- function() {
 
     # Renal maturation (Rhodin 2009, paper reference 26), fixed.
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Table 2 'Hill' = 3.4 FIX
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (weeks)") # Table 2 'TM50 (weeks)' = 47.7 FIX
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Table 2 'TM50 (weeks)' = 47.7 FIX
 
     # Serum creatinine effect on CL: exp(-e_creat_cl * (CREAT - SCRstd)).
-    e_creat_cl <- 0.0188; label("Exponential coefficient of serum creatinine excess on CL (per umol/L)") # Table 2 'Effect of creatinine on CL' = 0.0188 (RSE 3.9%)
+    e_creat_cl <- 0.0188; label("Exponential coefficient of serum creatinine excess on CL (1/(umol/L))") # Table 2 'Effect of creatinine on CL' = 0.0188 (RSE 3.9%)
 
     # IIV. Table S2 footnote: CV% = sqrt(omega^2) x 100%, so variance = (CV/100)^2.
     etalcl ~ 0.048841 # Table 2 IIV CL 22.1% -> 0.221^2

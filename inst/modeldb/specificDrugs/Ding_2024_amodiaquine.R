@@ -218,16 +218,16 @@ Ding_2024_amodiaquine <- function() {
     # (Results: delta-OFV = 35.2) because pregnant and non-pregnant women
     # are expected to differ systematically in weight.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F AQ, CL/F DEAQ, Q/F DEAQ)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F AQ, CL/F DEAQ, Q/F DEAQ (unitless)")
     # Ding 2024 Methods, Equation 2: clearance power = 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F AQ, Vc/F DEAQ, Vp/F DEAQ)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F AQ, Vc/F DEAQ, Vp/F DEAQ (unitless)")
     # Ding 2024 Methods, Equation 3: volume power = 1
 
     # ---- Gestational-age effect on relative bioavailability ----------
     e_ega_f <- 0.0128
-    label("Linear increment in relative oral bioavailability per week of gestational age above 24 weeks (per week)")
+    label("Linear increment in relative oral bioavailability per week of gestational age above 24 weeks (1/week)")
     # Ding 2024 Table 2: Gestational age on F AQ = 1.28% per week
     # (%RSE 25.0; bootstrap median 1.29, 95% CI 0.65-1.92). Table 2
     # footnote gives the form: "Gestational age (GA) was implemented on
@@ -270,12 +270,12 @@ Ding_2024_amodiaquine <- function() {
     # the SD is its square root -- the same convention as the sibling
     # Hoglund_2017_piperaquine.R.
     propSd <- sqrt(0.267)
-    label("Proportional residual SD for amodiaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
     # Ding 2024 Table 2: RUV AQ = 0.267 (variance; %RSE 13.9; bootstrap
     # median 0.262, 95% CI 0.200-0.338; epsilon shrinkage 4.6%)
 
     propSd_deaq <- sqrt(0.122)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
     # Ding 2024 Table 2: RUV DEAQ = 0.122 (variance; %RSE 10.7; bootstrap
     # median 0.122, 95% CI 0.096-0.148; epsilon shrinkage 22.4%)
   })

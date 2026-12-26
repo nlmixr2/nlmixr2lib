@@ -159,16 +159,17 @@ make_cohort <- function(label, n, dose_mg, infusion_dur_h, id_offset) {
     rep(dose_times, each = 3) + c(8, 12, 18)
   )))
 
-  # Observations are labelled with cmt = "Cc" so rxode2 can disambiguate
-  # the two model endpoints (Cc dilmapimod and crpobs CRP). Both endpoint
-  # columns are populated regardless of which one is named on the obs row.
+  # Observations sit on the `central` ODE state with dvid = 1 (Cc, the
+  # first of the model's two endpoints; the other is crpobs CRP). Both
+  # endpoint columns are populated on every observation row.
   obs_rows <- tibble::tibble(
     id    = rep(ids, each = length(obs_times_h)),
     time  = rep(obs_times_h, times = n),
     amt   = 0,
     rate  = 0,
     evid  = 0L,
-    cmt   = "Cc",
+    cmt   = "central",
+    dvid  = 1L,
     BMI   = rep(bmi, each = length(obs_times_h)),
     cohort = label
   )

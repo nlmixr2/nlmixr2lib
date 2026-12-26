@@ -88,7 +88,7 @@ HDFN PK-IgG model".
 | `lIgK` | log(4.90) | IgG table |
 | IIV CL, Vc, R_total,0 | 20.6, 14.9, 21.3 %CV | PK table |
 | IIV IgG baseline, k_deg_IgG | 22.7, 30.0 %CV | IgG table |
-| `addSdELISA`, `addSdECLIA` | 0.424, 0.0306 nmol/L | PK table (ADD1 old assay, ADD2 new assay) |
+| `addSd_Cc_elisa`, `addSd_Cc_eclia` | 0.424, 0.0306 nmol/L | PK table (ADD1 old assay, ADD2 new assay) |
 | `propSd` | 0.141 | PK table (PROP RUV IV PK 14.1%) |
 | `addSd_pctUnoccupiedFcRn`, `propSd_pctUnoccupiedFcRn` | 4.95 points, 0.241 | PK table (ADD / PROP RUV RO) |
 | `addSd_IgG_obs`, `propSd_IgG_obs` | 4.13 umol/L, 0.079 | IgG table |

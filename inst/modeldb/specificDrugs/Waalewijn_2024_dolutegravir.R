@@ -258,7 +258,7 @@ Waalewijn_2024_dolutegravir <- function() {
     # arm carries F = 1 - 0.196 = 0.804, matching NONMEM $THETA(14) = 0.804
     # exactly (the one structural THETA in the control stream that equals its
     # Table S3 final value).
-    e_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone (fraction; -19.6% with CONMED_TAF = 1)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
+    e_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone; 19.6% with CONMED_TAF = 1 (fraction)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
 
     # ---- Between-subject variability ---------------------------------------
     # Table S3 footnote c defines the reported CV% on the log-scale SD:

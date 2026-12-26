@@ -134,7 +134,7 @@ Mahomed_2025_CAP256V2LS <- function() {
     # simulations: Table S3 gives a single-dose SC AUC of 152.2 (no EDP) versus
     # 166.3 (EDP) ug/mL*week, which the multiplicative reading reproduces to
     # within 1% while a logit-additive reading of 0.452 would predict ~380.
-    e_edp_fdepot <- log(0.712 * 0.452 / (1 - 0.712 * 0.452)) - log(0.712 / (1 - 0.712))  ; label("Effect of EDP coadministration on logit F1 (logit units)")  # Table S6: F1 'x if EDP' 0.452 (RSE 12.3%)
+    e_edp_fdepot <- log(0.712 * 0.452 / (1 - 0.712 * 0.452)) - log(0.712 / (1 - 0.712))  ; label("Effect of EDP coadministration on logit F1 (unitless)")  # Table S6: F1 'x if EDP' 0.452 (RSE 12.3%)
 
     # Occasion effect on F1: Table S6 reports F1 'if OCC=2' as 1, FIXED. The
     # underlying fitted quantity is a fixed additive offset on the logit scale;
@@ -145,7 +145,7 @@ Mahomed_2025_CAP256V2LS <- function() {
     # Dose/CL with F1 = 1 (217.7 vs 213.7 no-EDP; 567.8 vs 565.4 with EDP),
     # i.e. both the first-occasion F1 and the EDP factor are washed out on the
     # second and later occasions.
-    e_occ2_fdepot <- fixed(20) ; label("Additive offset on logit F1 for dosing occasions 2 and later (logit units)")  # Table S6: F1 'if OCC=2' = 1 FIXED; Table S2 base model prints the logit-scale offset as '+ if OCC=2  20  FIXED'
+    e_occ2_fdepot <- fixed(20) ; label("Additive offset on logit F1 for dosing occasions 2 and later (unitless)")  # Table S6: F1 'if OCC=2' = 1 FIXED; Table S2 base model prints the logit-scale offset as '+ if OCC=2  20  FIXED'
 
     # Inter-individual variability. The final model carries IIV on CL and F1
     # only; the IIV on V2 quoted in the main text belongs to the base model
@@ -158,7 +158,7 @@ Mahomed_2025_CAP256V2LS <- function() {
     # Methods, Structural model: 'The structural population PK model included an
     # additive error model on log-transformed concentrations'), which is the
     # nlmixr2 lnorm() endpoint.
-    expSd <- 0.196 ; label("Log-scale additive residual error SD (log ug/mL)")  # Table S6: Log-Additive Error = 0.196 (RSE 1.8%)
+    expSd <- 0.196 ; label("Log-scale additive residual error SD; log ug/mL (unitless)")  # Table S6: Log-Additive Error = 0.196 (RSE 1.8%)
   })
 
   model({

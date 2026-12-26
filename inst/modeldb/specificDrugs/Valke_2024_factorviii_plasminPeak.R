@@ -101,7 +101,7 @@ Valke_2024_factorviii_plasminPeak <- function() {
     # (Valke 2024 Supplementary Methods Eqs. 8 + 9 -- the minus branch of
     # "E = Ebase * (1 + or - Edrug)" -- and the formula block printed beneath
     # Table 3).
-    le0    <- log(81.2) ; label("Baseline normalized plasmin peak height (% of normal pooled plasma)")            # Valke 2024 Table 3: Baseline effect = 81.2% of NPP (RSE 4.5%)
+    le0    <- log(81.2) ; label("Baseline normalized plasmin peak height; % of normal pooled plasma (%)")            # Valke 2024 Table 3: Baseline effect = 81.2% of NPP (RSE 4.5%)
     limax  <- fixed(log(1)) ; label("Maximal fractional FVIII suppression of normalized plasmin peak height (unitless)")   # Valke 2024 Table 3: Maximal effect = 1 FIX
     lec50  <- log(256)  ; label("FVIII activity producing half the maximal plasmin peak height suppression (IU/dL)")       # Valke 2024 Table 3: EC50 = 256 IU/dL (RSE 49.9%)
     lhill  <- fixed(log(1)) ; label("Hill coefficient of the plasmin peak height Imax relationship (unitless)")   # Valke 2024 Table 3: Hill coefficient = 1 FIX

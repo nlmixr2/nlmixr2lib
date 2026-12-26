@@ -86,10 +86,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # `PAmu=PPmu*Qmu` etc.), so PPxx is the permeability expressed as a
     # fraction of tissue plasma flow. Optimised and FIXED.
     # ---------------------------------------------------------------------
-    lpp_mus <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient (fraction of muscle plasma flow)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
-    lpp_adi <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient (fraction of fat plasma flow)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
-    lpp_bra <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient (fraction of brain plasma flow)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
-    lpp_res <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient (fraction of rest plasma flow)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
+    lpp_mus <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient; fraction of muscle plasma flow (fraction)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
+    lpp_adi <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient; fraction of fat plasma flow (fraction)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
+    lpp_bra <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient; fraction of brain plasma flow (fraction)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
+    lpp_res <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient; fraction of rest plasma flow (fraction)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
 
     # ---------------------------------------------------------------------
     # Absorption. Gastric emptying (Kst) moves drug from the gastric
@@ -114,7 +114,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ---------------------------------------------------------------------
     lclhe  <- fixed(log(0.06243522));   label("Hepatic clearance per unit body weight (L/h/kg)")      # Ai 2024 Table 4 (0.0624) / supplement `clhe=0.06243522`
     lclre  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
-    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio (fraction bound)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
+    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio; fraction bound (fraction)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
 
     # ---------------------------------------------------------------------
     # Residual error. Ai 2024 is a deterministic PBPK model fitted to

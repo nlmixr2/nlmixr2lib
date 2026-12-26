@@ -155,7 +155,7 @@ Kloos_2021_pegasparaginase <- function() {
     # 'Assumptions and deviations' section for the full evidence table. This
     # reading was ratified by the maintainers.
     lcl_time <- log(0.082); label("Slope of the linear clearance increase after the split point (L/day/m^2/day)")  # Kloos 2021 Table 2 final model ('Slope CL_ind' 0.082 L/day/m^2/day, RSE 20.5%; bootstrap 0.080, 95% CI 0.052-0.115)
-    tsplit   <- 12.7;       label("Time after dose at which clearance starts to increase (split point, days)")     # Kloos 2021 Table 2 final model (split point 12.7 days, RSE 0.2%; bootstrap 12.7, 95% CI 11.8-13.1)
+    tsplit   <- 12.7;       label("Time after dose at which clearance starts to increase; split point (day)")     # Kloos 2021 Table 2 final model (split point 12.7 days, RSE 0.2%; bootstrap 12.7, 95% CI 11.8-13.1)
 
     # ---- Covariate effects on clearance ----------------------------------
     # All covariate effects are multiplicative on CL and are written in the

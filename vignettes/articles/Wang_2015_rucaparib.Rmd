@@ -112,7 +112,7 @@ make_cohort <- function(n, dose_mg_m2, id_offset, bsa = bsa_typical) {
                    sdlog = sqrt(log(1 + 1.16^2)))
   dose_rows <- data.frame(
     id = ids, time = 0, amt = amt_mg, rate = rate_mg,
-    evid = 1L, cmt = 1L,
+    evid = 1L, cmt = 1L, dvid = NA_integer_,
     BL_PARP_PBL = bl_parp_pbl,
     dose_mg_m2 = dose_mg_m2
   )
@@ -120,7 +120,11 @@ make_cohort <- function(n, dose_mg_m2, id_offset, bsa = bsa_typical) {
   obs_rows$amt  <- NA_real_
   obs_rows$rate <- NA_real_
   obs_rows$evid <- 0L
-  obs_rows$cmt  <- 4L  # Cc observation cmt; parpPbl shares time grid
+  # Observation rows sit on the central ODE state (slot 1) with dvid = 1
+  # (Cc, the first of the model's `~` lines); parpPbl is returned on the
+  # same rows.
+  obs_rows$cmt  <- 1L
+  obs_rows$dvid <- 1L
   obs_rows <- merge(obs_rows,
                     data.frame(id = ids, BL_PARP_PBL = bl_parp_pbl, dose_mg_m2 = dose_mg_m2),
                     by = "id")
@@ -162,10 +166,10 @@ typical_events <- dplyr::bind_rows(
     times <- sort(unique(c(seq(0, 1.5, by = 0.05), seq(2, 168, by = 0.5))))
     rbind(
       data.frame(id = i, time = 0, amt = amt_mg, rate = rate_mg,
-                 evid = 1L, cmt = 1L, BL_PARP_PBL = 90.8,
+                 evid = 1L, cmt = 1L, dvid = NA_integer_, BL_PARP_PBL = 90.8,
                  dose_mg_m2 = dose_levels[i]),
       data.frame(id = i, time = times, amt = NA_real_, rate = NA_real_,
-                 evid = 0L, cmt = 4L, BL_PARP_PBL = 90.8,
+                 evid = 0L, cmt = 1L, dvid = 1L, BL_PARP_PBL = 90.8,
                  dose_mg_m2 = dose_levels[i])
     )
   })

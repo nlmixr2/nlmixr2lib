@@ -15,13 +15,13 @@ PK_3cmt_des <- function() {
   )
 
   ini({
-    lka <- 0.45 ; label("Absorption rate (Ka)")
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3 ; label("Central volume of distribution (V)")
-    lvp  <- 5 ; label("Peripheral volume of distribution (Vp)")
-    lvp2  <- 8 ; label("Second peripheral volume of distribution (Vp2)")
-    lq  <- 0.1 ; label("Intercompartmental clearance (Q)")
-    lq2  <- 0.5 ; label("Second intercompartmental clearance (Q2)")
+    lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3 ; label("Central volume of distribution (vol_unit)")
+    lvp  <- 5 ; label("Peripheral volume of distribution; Vp (vol_unit)")
+    lvp2  <- 8 ; label("Second peripheral volume of distribution; Vp2 (vol_unit)")
+    lq  <- 0.1 ; label("Intercompartmental clearance; Q (vol_unit/time_unit)")
+    lq2  <- 0.5 ; label("Second intercompartmental clearance; Q2 (vol_unit/time_unit)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

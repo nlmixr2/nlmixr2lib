@@ -119,7 +119,7 @@ Ide_2009_pravastatin <- function() {
     #      in the model() body, matching the paper's gallbladder-emptying
     #      mechanism).
     lk12 <- log(0.183); label("Central -> gallbladder rate constant k12 (1/h)")                      # Table II Final Model K12 = 0.183 1/h (RSE 10.3%)
-    lk21 <- log(0.436); label("Gallbladder -> central rate constant k21 (1/h, gated by t >= tg)")    # Table II Final Model K21 = 0.436 1/h (RSE 6.8%)
+    lk21 <- log(0.436); label("Gallbladder -> central rate constant k21; gated by t >= tg (1/h)")    # Table II Final Model K21 = 0.436 1/h (RSE 6.8%)
     ltg  <- log(3.61);  label("Gallbladder-emptying time tg (h)")                                    # Table II Final Model tg = 3.61 h (RSE 1.6%)
 
     # Bioavailability anchor: population-mean apparent bioavailability Fa

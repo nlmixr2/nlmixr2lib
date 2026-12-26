@@ -45,7 +45,7 @@ Lim_2017_ethanol <- function() {
   ini({
     # Structural parameters: Lim 2017 Table 1, 'Estimate' column (typical values for a 70 kg subject).
     lka <- log(5.62); label("Absorption rate constant ka (1/h)") # Table 1 row 'Ka, 1/hour' = 5.62 (95% CI 2.39 to 8.85)
-    lvc <- log(372); label("Volume of distribution V at 70 kg (dL; printed as L)") # Table 1 row 'V, L' = 372.00 (342.60 to 401.40)
+    lvc <- log(372); label("Volume of distribution V at 70 kg; printed as L (dL)") # Table 1 row 'V, L' = 372.00 (342.60 to 401.40)
     lvmax <- log(72.4); label("Maximum elimination rate Vmax at 70 kg (g/h)") # Table 1 row 'Vmax, %/hour' = 72.40 (-68.52 to 213.32)
     lkm <- log(0.47); label("Michaelis-Menten constant Km (g/dL)") # Table 1 row 'Km, %' = 0.47 (-0.56 to 1.50)
 

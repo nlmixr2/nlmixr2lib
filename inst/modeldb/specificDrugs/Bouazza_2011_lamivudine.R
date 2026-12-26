@@ -77,7 +77,7 @@ Bouazza_2011_lamivudine <- function() {
 
     # Maturation parameters for CL: F(PMA) = PMA^gamma / (PMA50^gamma + PMA^gamma)
     # Bouazza 2011 Table 1. PMA50 is in weeks; the paper's published symbols are PMA50 and gamma.
-    pma50_cl <- 59;   label("PMA at which CL reaches 50% of mature value (weeks)")
+    pma50_cl <- 59;   label("PMA at which CL reaches 50% of mature value (week)")
     gamma_cl <- 3.02; label("Hill exponent for PMA effect on CL (unitless)")
 
     # IIV (exponential model -> omega is the SD of eta on log scale; variance is omega^2).

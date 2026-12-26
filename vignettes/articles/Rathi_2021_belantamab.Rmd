@@ -73,7 +73,7 @@ rounds to its Table 1 value.
 | time-varying CL `exp(IMAX t^GAMMA / (TI50^GAMMA + t^GAMMA))` | n/a | Results equation; control stream `CLT` |
 | `cl_time_max` (IMAX, additive eta) | -0.327 | Table 1 -0.33; THETA(5) |
 | `lcl_t50` (TI50) | log(53.9) day | Table 1; THETA(6) |
-| `lcl_time_hill` (GAMMA) | log(4.30) | Table 1; THETA(7) |
+| `cl_time_hill` (GAMMA) | 4.30 | Table 1; THETA(7) |
 | `e_wt_cl`, `e_wt_vc` | 0.507, 0.500 | Table 1; THETA(17), THETA(10) |
 | `e_alb_cl`, `e_alb_vc` | -0.972, -0.471 | Table 1; THETA(12), THETA(13) |
 | `e_sexm_vc` | 1.14 | Table 1; THETA(14), applied as `THETA**SEX` with SEX = 1 for males |
@@ -265,8 +265,8 @@ stopifnot(
 # relative to baseline vs. time). Figure 3 itself shows individual post hoc
 # estimates with a LOESS line.
 tibble(time = seq(0, 300, by = 1)) |>
-  mutate(ratio = exp(p[["cl_time_max"]] * time^exp(p[["lcl_time_hill"]]) /
-    (exp(p[["lcl_t50"]])^exp(p[["lcl_time_hill"]]) + time^exp(p[["lcl_time_hill"]])))) |>
+  mutate(ratio = exp(p[["cl_time_max"]] * time^p[["cl_time_hill"]] /
+    (exp(p[["lcl_t50"]])^p[["cl_time_hill"]] + time^p[["cl_time_hill"]]))) |>
   ggplot(aes(time, ratio)) +
   geom_hline(yintercept = 1, colour = "red") +
   geom_line(colour = "darkgreen", linewidth = 1) +

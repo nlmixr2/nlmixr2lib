@@ -44,10 +44,10 @@ NA_NA_miridesap <- function() {
     ),
     DIS_AMYLOID_LOAD = list(
       description = "Whole-body amyloid load categorical score (0 = no amyloid in healthy volunteers; 1 = small; 2 = moderate; 3 = large).",
-      units = "(categorical 0-3)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = 0,
-      notes = "Sahota 2015 Methods: the score combines organ-by-organ amyloid presence into a single ordinal grade. Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1); category 2 adds e_amload2_vp_sap; category 3 adds e_amload2_vp_sap + e_amload3_vp_sap. The cumulative additive parameterisation enforces monotonicity. Paper reports moderate = 6.39 (RSE 39%) and large = 26.39 (RSE 26%), matching Output_real_CPHPC.lst TH20 / TH21. Source column 'DIS_AMYLOID_LOAD' in Simulated_CPHPC_dataset.csv.",
+      notes = "Sahota 2015 Methods: the score combines organ-by-organ amyloid presence into a single ordinal grade. Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1); category 2 adds e_amload2_vp_sap; category 3 adds e_amload2_vp_sap + e_amload3_vp_sap. The cumulative additive parameterisation enforces monotonicity. Paper reports moderate = 6.39 (RSE 39%) and large = 26.39 (RSE 26%), matching Output_real_CPHPC.lst TH20 / TH21. Source column 'DIS_AMYLOID_LOAD' in Simulated_CPHPC_dataset.csv. Units: 0-3.",
       source_name = "DIS_AMYLOID_LOAD"
     ),
     SEXF = list(
@@ -90,34 +90,34 @@ NA_NA_miridesap <- function() {
     # wrapper), making THETA(8) the linear value; that one is logged here.
 
     # CPHPC two-compartment PK
-    lcl     <- 1.92            ; label("Log CPHPC clearance at CRCL >= 80 mL/min (log L/h); CL = exp(lcl) = 6.82 L/h (Sahota 2015 Table 2: 6.85)")    # THETA(2)
-    lvc     <- 2.78            ; label("Log CPHPC central volume of distribution (log L); Vc = exp(lvc) = 16.12 L (Sahota 2015 Table 2: 16.15)")      # THETA(3)
-    lq      <- 0.542           ; label("Log CPHPC inter-compartmental clearance (log L/h); Q = exp(lq) = 1.72 L/h (Sahota 2015 Table 2: 1.72)")        # THETA(4)
-    lvp     <- 2.87            ; label("Log CPHPC peripheral volume (log L); Vp = exp(lvp) = 17.64 L (Sahota 2015 Table 2: 17.57)")                    # THETA(5)
+    lcl     <- 1.92            ; label("Log CPHPC clearance at CRCL >= 80 mL/min; CL = exp(lcl) = 6.82 L/h; Sahota 2015 Table 2: 6.85 (L/h)")    # THETA(2)
+    lvc     <- 2.78            ; label("Log CPHPC central volume of distribution; Vc = exp(lvc) = 16.12 L; Sahota 2015 Table 2: 16.15 (L)")      # THETA(3)
+    lq      <- 0.542           ; label("Log CPHPC inter-compartmental clearance; Q = exp(lq) = 1.72 L/h; Sahota 2015 Table 2: 1.72 (L/h)")        # THETA(4)
+    lvp     <- 2.87            ; label("Log CPHPC peripheral volume; Vp = exp(lvp) = 17.64 L; Sahota 2015 Table 2: 17.57 (L)")                    # THETA(5)
 
     # CRCL effect on CPHPC clearance -- piecewise linear, saturating at CRCL = 80
-    e_crcl_cl <- 0.0153        ; label("Slope of CRCL effect on CPHPC CL for CRCL <= 80 mL/min (per mL/min); Sahota 2015 Table 2 reports 0.015")       # THETA(15)
+    e_crcl_cl <- 0.0153        ; label("Slope of CRCL effect on CPHPC CL for CRCL <= 80 mL/min; Sahota 2015 Table 2 reports 0.015 (1/(mL/min))")       # THETA(15)
 
     # Subcutaneous depot -- both fixed; bundle's simulated dataset does not
     # exercise SC dosing but the .ctl supports it via a separate compartment.
-    lka     <- fixed(0.4055)   ; label("Log SC absorption rate (log 1/h); ka = exp(lka) = 1.50 1/h (Sahota 2015 Table 2: 1.5 FIX)")            # THETA(14) FIXED
-    lfdepot <- fixed(0)        ; label("Log SC bioavailability (log unitless); F = exp(lfdepot) = 1")                                          # THETA(13) FIXED
+    lka     <- fixed(0.4055)   ; label("Log SC absorption rate (log 1/h); ka = exp(lka) = 1.50 1/h; Sahota 2015 Table 2: 1.5 FIX (1/h)")            # THETA(14) FIXED
+    lfdepot <- fixed(0)        ; label("Log SC bioavailability; F = exp(lfdepot) = 1 (unitless)")                                          # THETA(13) FIXED
 
     # SAP turnover and distribution
-    lkout    <- -3.07          ; label("Log endogenous SAP elimination rate (log 1/h); kout = exp(lkout) = 0.0464 1/h (Sahota 2015 Table 2: 0.046)")   # THETA(1)
-    lsap0    <- 3.44           ; label("Log baseline plasma SAP concentration in males (log mg/L); sap0 = exp(lsap0) = 31.19 mg/L (Sahota 2015: 31.10)") # THETA(6)
-    lvp_sap  <- 2.50           ; label("Log SAP peripheral volume at DIS_AMYLOID_LOAD <= 1 (log L); Vp_sap_ref = exp(lvp_sap) = 12.18 L (Sahota 2015 Table 2: 12.15)") # THETA(16)
-    lq_sap   <- 1.05           ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0 (log L/h); Q_sap_ref = exp(lq_sap) = 2.86 L/h (Sahota 2015: 2.84)") # THETA(17)
+    lkout    <- -3.07          ; label("Log endogenous SAP elimination rate (log 1/h); kout = exp(lkout) = 0.0464 1/h; Sahota 2015 Table 2: 0.046 (1/h)")   # THETA(1)
+    lsap0    <- 3.44           ; label("Log baseline plasma SAP concentration in males; sap0 = exp(lsap0) = 31.19 mg/L; Sahota 2015: 31.10 (mg/L)") # THETA(6)
+    lvp_sap  <- 2.50           ; label("Log SAP peripheral volume at DIS_AMYLOID_LOAD <= 1; Vp_sap_ref = exp(lvp_sap) = 12.18 L; Sahota 2015 Table 2: 12.15 (L)") # THETA(16)
+    lq_sap   <- 1.05           ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0; Q_sap_ref = exp(lq_sap) = 2.86 L/h; Sahota 2015: 2.84 (L/h)") # THETA(17)
 
     # SAP covariate effects (Sahota 2015 Eq. 2)
-    e_amliver_q4      <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5x increase when liver amyloid present") # THETA(18)
-    e_sexf_sap0       <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females") # THETA(19)
-    e_amload2_vp_sap  <- 6.39  ; label("DIS_AMYLOID_LOAD step-2 multiplicative effect on SAP V4 (V4 = V4_ref * (1 + e_amload2_vp_sap)) for DIS_AMYLOID_LOAD >= 2; ~7.4x V4 in moderate amyloid load") # THETA(20)
-    e_amload3_vp_sap  <- 26.4  ; label("DIS_AMYLOID_LOAD step-3 additional multiplicative effect on V4 (V4 = V4_ref * (1 + e_amload2_vp_sap + e_amload3_vp_sap)) for DIS_AMYLOID_LOAD = 3; ~33.8x V4 in large amyloid load") # THETA(21)
+    e_amliver_q4      <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5x increase when liver amyloid present (unitless)") # THETA(18)
+    e_sexf_sap0       <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)") # THETA(19)
+    e_amload2_vp_sap  <- 6.39  ; label("DIS_AMYLOID_LOAD step-2 multiplicative effect on SAP V4 (V4 = V4_ref * (1 + e_amload2_vp_sap)) for DIS_AMYLOID_LOAD >= 2; ~7.4x V4 in moderate amyloid load (unitless)") # THETA(20)
+    e_amload3_vp_sap  <- 26.4  ; label("DIS_AMYLOID_LOAD step-3 additional multiplicative effect on V4 (V4 = V4_ref * (1 + e_amload2_vp_sap + e_amload3_vp_sap)) for DIS_AMYLOID_LOAD = 3; ~33.8x V4 in large amyloid load (unitless)") # THETA(21)
 
     # CPHPC + free SAP <-> complex binding kinetics
-    lkon    <- 14.5            ; label("Log SAP-CPHPC binding on-rate (log L/(mol h)); kon = exp(lkon) = 1.98e6 L/(mol h) (Sahota 2015 Table 2: 1.94e6)") # THETA(7)
-    lkint   <- log(5.78)       ; label("Log SAP-CPHPC complex internalization rate (log 1/h); kint = 5.78 1/h (Sahota 2015 Table 2: 5.78)")             # THETA(8) (linear scale in .lst)
+    lkon    <- 14.5            ; label("Log SAP-CPHPC binding on-rate; kon = exp(lkon) = 1.98e6 L/(mol h); Sahota 2015 Table 2: 1.94e6 (L/(mol*h))") # THETA(7)
+    lkint   <- log(5.78)       ; label("Log SAP-CPHPC complex internalization rate; kint = 5.78 1/h; Sahota 2015 Table 2: 5.78 (1/h)")             # THETA(8) (linear scale in .lst)
 
     # IIV -- diagonal $OMEGA in the .lst (lines 394-425); no correlations.
     # Variances copied verbatim from Output_real_CPHPC.lst FINAL OMEGA block.
@@ -136,8 +136,8 @@ NA_NA_miridesap <- function() {
     # Residual error - both observations are proportional only; the $ERROR
     # block multiplies IPRED by (1 + W * EPS1) for CMT.EQ.1 (CPHPC) and CMT.EQ.3
     # (SAP), with the additive components THETA(10) and THETA(12) FIXED at 0.
-    propSd     <- 0.286 ; label("Proportional residual SD on CPHPC plasma observations (fraction); Sahota 2015 Table 2 reports PK = 28.62%")  # THETA(9)
-    propSd_sap <- 0.271 ; label("Proportional residual SD on SAP plasma observations (fraction); Sahota 2015 Table 2 reports SAP = 27.10%")   # THETA(11)
+    propSd     <- 0.286 ; label("Proportional residual SD on CPHPC plasma observations; Sahota 2015 Table 2 reports PK = 28.62% (fraction)")  # THETA(9)
+    propSd_sap <- 0.271 ; label("Proportional residual SD on SAP plasma observations; Sahota 2015 Table 2 reports SAP = 27.10% (fraction)")   # THETA(11)
   })
 
   model({

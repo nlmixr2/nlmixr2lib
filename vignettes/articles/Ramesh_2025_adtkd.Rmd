@@ -105,8 +105,8 @@ so the paper's covariate exponents keep their published signs.
 | UMOD eGFR | `le0` (DP0) | log(76.69) | Table 2A TV_DP0 |
 | UMOD eGFR | `logitimax` (DPmax) | logit(0.999), fixed | Supplementary S2 `Imax_pop` FIXED (Table 2A prints 0.99) |
 | UMOD eGFR | `lt50max` (DPT50) | log(39.76) years | Table 2A TV_DPT50 |
-| UMOD eGFR | `lhill` (gamma1) | log(1.12) | Table 2A TV_gamma1 |
-| UMOD eGFR | `lhill_late` (gamma2) | log(6.34) | Table 2A TV_gamma2 |
+| UMOD eGFR | `hill` (gamma1) | 1.12 | Table 2A TV_gamma1 |
+| UMOD eGFR | `hill_late` (gamma2) | 6.34 | Table 2A TV_gamma2 |
 | UMOD eGFR | `e_age_base_t50max` | 0.93 | Table 2A beta_AFCV_DPT50 |
 | UMOD eGFR | `e_crcl_base_hill_late` | -0.68 | Table 2A beta_eGFR_FCV_gamma2 |
 | UMOD eGFR | `e_age_base_hill_late` | 1.14 | Table 2A beta_AFCV_gamma2 |
@@ -169,18 +169,21 @@ typ_events <- cov_grid |>
 # zeroRe() removes the random effects, so rxSolve() warns that a
 # multi-subject solve has no omega; each subject here is a covariate-grid
 # typical subject, which is what is intended.
-solve_typical <- function(mod, label) {
+# `g1` and `g2` are the subject's covariate-adjusted Hill coefficients: the
+# UMOD model holds them in `hill_i` / `hill_late_i` (its `hill` and `hill_late`
+# are the ini() typical values), the MUC1 model in `hill` / `hill_late`.
+solve_typical <- function(mod, label, g1 = "hill", g2 = "hill_late") {
   suppressWarnings(
     rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, returnType = "data.frame",
                     keep = c("CRCL_BASE", "AGE_BASE"))
   ) |>
-    dplyr::mutate(genotype = label)
+    dplyr::mutate(genotype = label, g1 = .data[[g1]], g2 = .data[[g2]])
 }
 typ <- dplyr::bind_rows(
-  solve_typical(umod_egfr, "UMOD"),
+  solve_typical(umod_egfr, "UMOD", g1 = "hill_i", g2 = "hill_late_i"),
   solve_typical(muc1_egfr, "MUC1")
 )
-closed <- with(typ, egfr_closed(time, e0, imax, t50max, hill, hill_late))
+closed <- with(typ, egfr_closed(time, e0, imax, t50max, g1, g2))
 stopifnot(max(abs(typ$egfr - closed)) < 1e-8)
 
 # Continuity at the inflection age: both branches give f = 0.5 there.
@@ -188,7 +191,7 @@ at_t50 <- typ |>
   dplyr::group_by(genotype, id) |>
   dplyr::summarise(
     t50 = t50max[1], e0 = e0[1], imax = imax[1],
-    g1 = hill[1], g2 = hill_late[1], .groups = "drop"
+    g1 = g1[1], g2 = g2[1], .groups = "drop"
   ) |>
   dplyr::mutate(
     below = egfr_closed(t50 * (1 - 1e-9), e0, imax, t50, g1, g2),

@@ -200,7 +200,7 @@ vanSteeg_2007_atenolol_iso_rat <- function() {
     # ==================================================================
     lke0  <- log(0.042) ; label("Effect-compartment equilibration rate constant ke0 (1/min)")            # Table 4 ISO Ke0 = 0.042 1/min (RSE 28.1%); Results text 0.042 +/- 0.012, equilibration half-life ln(2)/ke0 = 16.5 min
     e0    <- 517        ; label("Baseline heart rate under isoprenaline-induced tachycardia, E0 (beats/min)")            # Table 4 ISO E0 = 517 beats/min (RSE 2.6%); Results text 517 +/- 13
-    emax  <- -168       ; label("Maximum S(-)-atenolol effect on heart rate, Emax (beats/min; negative = reduction)")    # Table 4 ISO Emax = -168 beats/min (RSE 8.8%); Results text reports the maximal reduction in heart rate as 168 +/- 15 b.p.m.
+    emax  <- -168       ; label("Maximum S(-)-atenolol effect on heart rate, Emax; negative = reduction (beats/min)")    # Table 4 ISO Emax = -168 beats/min (RSE 8.8%); Results text reports the maximal reduction in heart rate as 168 +/- 15 b.p.m.
     lec50 <- log(49.0)  ; label("Effect-compartment concentration at half-maximal effect, EC50 (ng/mL)") # Table 4 ISO EC50 = 49.0 ng/mL (RSE 28.8%); Results text 49 +/- 14
     lhill <- log(0.950) ; label("Hill coefficient n of the S(-)-atenolol sigmoid (unitless)")            # Table 4 ISO n = 0.950 (RSE 36.3%); Results text 0.95 +/- 0.34
 
@@ -273,7 +273,10 @@ vanSteeg_2007_atenolol_iso_rat <- function() {
     d/dt(effect) <- ke0 * (Cc - effect)
 
     # ---- 5. Sigmoid Emax on the effect-site concentration (Equation 3) ----
-    hr <- e0_i + emax_i * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    hr <- e0_i + emax_i * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     # ---- 6. Observations ----
     Cc ~ prop(propSd)

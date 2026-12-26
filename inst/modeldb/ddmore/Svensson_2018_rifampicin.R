@@ -73,12 +73,12 @@ Svensson_2018_rifampicin <- function() {
     lkm    <- log(35.3)   ; label("Michaelis-Menten Km of clearance (mg/L)")                                # THETA(2) FINAL = 3.53E+01
     lvc    <- log(87.2)   ; label("Apparent central volume of distribution V2 at FFM = 70 kg (L)")          # THETA(3) FINAL = 8.72E+01
     lka    <- log(1.77)   ; label("First-order absorption rate constant from depot to central, ka (1/h)")   # THETA(4) FINAL = 1.77E+00
-    emax   <- 1.16        ; label("Auto-induction Emax (unitless multiplier on enzyme synthesis)")          # THETA(5) FINAL = 1.16E+00
+    emax   <- 1.16        ; label("Auto-induction Emax; multiplier on enzyme synthesis (unitless)")          # THETA(5) FINAL = 1.16E+00
     ec50   <- 0.0699      ; label("Auto-induction EC50 on rifampicin Cc (mg/L)")                            # THETA(6) FINAL = 6.99E-02
     kenz   <- 0.00603     ; label("First-order enzyme turnover rate constant kenz (1/h)")                   # THETA(7) FINAL = 6.03E-03
     lmtt   <- log(0.513)  ; label("Mean transit time through the absorption transit chain, MTT (h)")        # THETA(8) FINAL = 5.13E-01
-    lnn    <- log(23.8)   ; label("Erlang transit-chain shape parameter NN (number of transit compartments)") # THETA(9) FINAL = 2.38E+01
-    femax  <- 0.504       ; label("Dose-dependent bioavailability Emax (fraction; reference dose 450 mg)")  # THETA(10) FINAL = 5.04E-01
+    lnn    <- log(23.8)   ; label("Erlang transit-chain shape parameter NN; number of transit compartments (unitless)") # THETA(9) FINAL = 2.38E+01
+    femax  <- 0.504       ; label("Dose-dependent bioavailability Emax; reference dose 450 mg (fraction)")  # THETA(10) FINAL = 5.04E-01
     fed50  <- 67          ; label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)")           # THETA(11) FINAL = 6.70E+01
 
     # Inter-individual variability. NONMEM $OMEGA structure (lst lines 195-213 / 633-682):
@@ -118,7 +118,7 @@ Svensson_2018_rifampicin <- function() {
     # NONMEM-to-nlmixr2 translation convention). The .mod additionally implements the Beal M3 method for BLOQ data
     # (LLOQ = log(0.13 mg/L), F_FLAG = 1 / Y = PHI((LLOQ - IPRED)/SD)); M3 is an estimation-time
     # construct, not part of the structural model, so it is not carried into the nlmixr2 model.
-    propSd <- 0.2356  ; label("Proportional residual error (SD on log-Cc scale == fraction in linear space)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
+    propSd <- 0.2356  ; label("Proportional residual error; SD on log-Cc scale == fraction in linear space (fraction)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
   })
 
   model({

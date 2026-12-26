@@ -406,8 +406,8 @@ Sexton_2024_lanadelumab_qsp <- function() {
     # (SimInput_HAE.r popPK_Param_info, lines 40-42). Not re-estimated here.
     # ==================================================================
     lka <- fixed(log(0.0179)); label("Absorption rate constant after SC dosing (1/h)")            # MOESM7 line 42 (PK.ka mean 0.0179)
-    lcl <- fixed(log(0.0249)); label("Apparent clearance (CL/F, L/h) at 70 kg")                       # MOESM7 line 41 (PK.CL_F mean 0.0249)
-    lvc <- fixed(log(12.8));   label("Apparent central volume (V/F, L) at 70 kg")                     # MOESM7 line 40 (PK.V_F mean 12.8)
+    lcl <- fixed(log(0.0249)); label("Apparent clearance at 70 kg (L/h)")                       # MOESM7 line 41 (PK.CL_F mean 0.0249)
+    lvc <- fixed(log(12.8));   label("Apparent central volume at 70 kg (L)")                     # MOESM7 line 40 (PK.V_F mean 12.8)
     e_wt_cl <- fixed(0.891);   label("Power exponent on (WT/70) for CL/F (unitless)")                 # MOESM7 line 41 (WT_exponent)
     e_wt_vc <- fixed(0.717);   label("Power exponent on (WT/70) for V/F (unitless)")                  # MOESM7 line 40 (WT_exponent)
     mw_lana <- fixed(150000);  label("Lanadelumab molecular weight (g/mol)")                          # MOESM7 line 17 (PK_MW)
@@ -430,27 +430,27 @@ Sexton_2024_lanadelumab_qsp <- function() {
     v_medium <- fixed(1.23e-12);   label("Plasma volume per endothelial cell (L)")                            # Param_HAE.r line 93 (3.126 L / 2.54e12 cells)
     circ_rate <- fixed(0.01);      label("Inverse vascular circulation time; 100 s circulation time (1/s)")   # Param_HAE.r line 94; Table S7 assumption 3
     bk_exchange_ratio <- fixed(30); label("Fold-faster proximal exchange for bradykinin vs other species (unitless)")  # Param_HAE.r line 95 (calibrated)
-    avogadro <- fixed(6.02e23);    label("Avogadro constant (number/mol)")                                    # Param_HAE.r line 16
+    avogadro <- fixed(6.02e23);    label("Avogadro constant (1/mol)")                                    # Param_HAE.r line 16
 
     # ==================================================================
     # Species half-lives (h) -- degradation rate constants are log(2)/t1/2
     # ==================================================================
     thalf_prekal <- fixed(24);          label("Prekallikrein half-life (h)")                                  # Param_HAE.r line 24 (Labcorp.com)
-    thalf_kal <- fixed(0.0833333);      label("Kallikrein half-life (h; 5 min)")                              # Param_HAE.r line 25 (Cumming 1984)
+    thalf_kal <- fixed(0.0833333);      label("Kallikrein half-life; 5 min (h)")                              # Param_HAE.r line 25 (Cumming 1984)
     thalf_hmwk <- fixed(157);           label("HMWK half-life (h)")                                           # Param_HAE.r line 26 (Weidmann 2017)
-    thalf_chmwk <- fixed(11.2142857);   label("cHMWK half-life (h; calibrated as 157/14)")                     # Param_HAE.r line 27 (calibrated)
+    thalf_chmwk <- fixed(11.2142857);   label("cHMWK half-life; calibrated as 157/14 (h)")                     # Param_HAE.r line 27 (calibrated)
     thalf_c1inh <- fixed(42);           label("C1-INH half-life (h)")                                         # Param_HAE.r line 28 (Weidmann 2017)
-    thalf_bound_c1inh <- fixed(0.05);   label("Inhibitor-bound C1-INH complex half-life (h; 3 min)")           # Param_HAE.r line 29 (assumed as A2M, Jensen 2004)
+    thalf_bound_c1inh <- fixed(0.05);   label("Inhibitor-bound C1-INH complex half-life; 3 min (h)")           # Param_HAE.r line 29 (assumed as A2M, Jensen 2004)
     thalf_fxii <- fixed(60);            label("FXII half-life (h)")                                           # Param_HAE.r line 30 (Weidmann 2017)
-    thalf_fxiia <- fixed(0.0833333);    label("FXIIa half-life (h; 5 min, assumed same as kallikrein)")        # Param_HAE.r line 31
-    thalf_bk <- fixed(0.0125);          label("Bradykinin half-life (h; 45 s)")                               # Param_HAE.r line 32 (Cyr 2001)
+    thalf_fxiia <- fixed(0.0833333);    label("FXIIa half-life; 5 min, assumed same as kallikrein (h)")        # Param_HAE.r line 31
+    thalf_bk <- fixed(0.0125);          label("Bradykinin half-life; 45 s (h)")                               # Param_HAE.r line 32 (Cyr 2001)
     thalf_gc1qr <- fixed(2);            label("gC1q receptor half-life (h)")                                  # Param_HAE.r line 33 (typical receptor turnover)
     thalf_bdkrb2 <- fixed(2);           label("Bradykinin B2 receptor half-life (h)")                          # Param_HAE.r line 34 (typical receptor turnover)
 
     # ==================================================================
     # Synthesis rates
     # ==================================================================
-    ksyn_c1inh <- fixed(11.883);    label("C1-INH synthesis rate for HAE patients (nM/h); healthy controls use 39.608")  # Param_HAE.r line 8
+    ksyn_c1inh <- fixed(11.883);    label("C1-INH synthesis rate for HAE patients; healthy controls use 39.608 (nM/h)")  # Param_HAE.r line 8
     ksyn_prekal <- fixed(41.58883); label("Prekallikrein synthesis rate (nM/h)")                               # Param_HAE.r line 54 (calibrated)
     ksyn_fxii <- fixed(10.83042);   label("FXII synthesis rate (nM/h)")                                        # Param_HAE.r line 55 (calibrated)
     ksyn_hmwk <- fixed(39.93322);   label("HMWK synthesis rate (nM/h)")                                        # Param_HAE.r line 56 (calibrated)
@@ -464,9 +464,9 @@ Sexton_2024_lanadelumab_qsp <- function() {
     kd_c1inh_kal <- fixed(150);      label("Kd for C1-INH-kallikrein binding (nM)")                            # Param_HAE.r line 63 (Harpel 1985)
     kd_c1inh_fxiia <- fixed(1720);   label("Kd for C1-INH-FXIIa binding (nM)")                                 # Param_HAE.r line 64 (Bjorkqvist 2015)
     kd_hmwk_gc1qr <- fixed(10.35);   label("Kd for HMWK-gC1qR binding (nM)")                                   # Param_HAE.r line 65 (Fernando 2003)
-    kd_chmwk_gc1qr <- fixed(10.35);  label("Kd for cHMWK-gC1qR binding (nM; assumed same as HMWK)")            # Param_HAE.r line 66
+    kd_chmwk_gc1qr <- fixed(10.35);  label("Kd for cHMWK-gC1qR binding; assumed same as HMWK (nM)")            # Param_HAE.r line 66
     kd_fxii_gc1qr <- fixed(144);     label("Kd for FXII-gC1qR binding (nM)")                                   # Param_HAE.r line 67 (Reddigari 1993)
-    kd_fxiia_gc1qr <- fixed(144);    label("Kd for FXIIa-gC1qR binding (nM; assumed same as FXII)")            # Param_HAE.r line 68
+    kd_fxiia_gc1qr <- fixed(144);    label("Kd for FXIIa-gC1qR binding; assumed same as FXII (nM)")            # Param_HAE.r line 68
     kd_bk_bdkrb2 <- fixed(0.5);      label("Kd for bradykinin-B2 receptor binding (nM)")                       # Param_HAE.r line 69 (Paquet 1999)
     kd_kal_lana <- fixed(0.12);      label("Kd for lanadelumab-kallikrein binding (nM)")                       # MOESM7 line 15 (Kenniston 2014)
 
@@ -475,12 +475,12 @@ Sexton_2024_lanadelumab_qsp <- function() {
     # (published as 1/(M*h) in Table S6; the tabulated numbers are already
     # divided by the 1e9 M -> nM scaling factor, so they are 1/(nM*h))
     # ==================================================================
-    kon_hmwk_gc1qr <- fixed(0.4428);    label("kon for HMWK-gC1qR binding (1/(nM*h); 1.23e5 1/(M*s))")         # Param_HAE.r line 71 (Pixley 2011)
+    kon_hmwk_gc1qr <- fixed(0.4428);    label("kon for HMWK-gC1qR binding; 1.23e5 1/(M*s) (1/(nM*h))")         # Param_HAE.r line 71 (Pixley 2011)
     kon_complex_ratio <- fixed(10);     label("Fold-higher kon for soluble prekallikrein/kallikrein-HMWK binding vs HMWK-gC1qR (unitless)")  # Param_HAE.r lines 76-78 (lower steric constraint)
-    kon_c1inh_kal <- fixed(0.0612);     label("kon for C1-INH-kallikrein binding (1/(nM*h); 1.7e4 1/(M*s))")   # Param_HAE.r line 80 (Drouet 2018)
-    kon_c1inh_fxiia <- fixed(0.1332);   label("kon for C1-INH-FXIIa binding (1/(nM*h); 3.7e4 1/(M*s))")        # Param_HAE.r line 81 (Drouet 2018)
-    kon_bk_bdkrb2 <- fixed(36);         label("kon for bradykinin-B2 receptor binding (1/(nM*h); 1e7 1/(M*s))") # Param_HAE.r line 82 (assumed fast)
-    kon_kal_lana <- fixed(12.096);      label("kon for lanadelumab-kallikrein binding (1/(nM*h); 3.36e6 1/(M*s))")  # MOESM7 line 16 (Sexton 2013)
+    kon_c1inh_kal <- fixed(0.0612);     label("kon for C1-INH-kallikrein binding; 1.7e4 1/(M*s) (1/(nM*h))")   # Param_HAE.r line 80 (Drouet 2018)
+    kon_c1inh_fxiia <- fixed(0.1332);   label("kon for C1-INH-FXIIa binding; 3.7e4 1/(M*s) (1/(nM*h))")        # Param_HAE.r line 81 (Drouet 2018)
+    kon_bk_bdkrb2 <- fixed(36);         label("kon for bradykinin-B2 receptor binding; 1e7 1/(M*s) (1/(nM*h))") # Param_HAE.r line 82 (assumed fast)
+    kon_kal_lana <- fixed(12.096);      label("kon for lanadelumab-kallikrein binding; 3.36e6 1/(M*s) (1/(nM*h))")  # MOESM7 line 16 (Sexton 2013)
 
     # ==================================================================
     # Enzymatic conversion. Note that the published model applies FXII
@@ -501,9 +501,9 @@ Sexton_2024_lanadelumab_qsp <- function() {
     init_fxii <- fixed(375);      label("Initial plasma FXII concentration (nM)")                              # Init_HAE.r line 10
     init_prekal <- fixed(450);    label("Initial plasma prekallikrein concentration (nM)")                      # Init_HAE.r line 8
     init_hmwk <- fixed(670);      label("Initial plasma HMWK concentration (nM)")                               # Init_HAE.r line 9
-    init_c1inh <- fixed(720);     label("Initial plasma C1-INH concentration for HAE patients (nM); healthy controls use 2400")  # Init_HAE.r line 7
-    init_gc1qr <- fixed(100000);  label("Initial gC1q receptor density (number/cell)")                          # Init_HAE.r line 11 (Mahdi 2001)
-    init_bdkrb2 <- fixed(100000); label("Initial bradykinin B2 receptor density (number/cell)")                 # Init_HAE.r line 12 (Paquet 1999)
+    init_c1inh <- fixed(720);     label("Initial plasma C1-INH concentration for HAE patients; healthy controls use 2400 (nM)")  # Init_HAE.r line 7
+    init_gc1qr <- fixed(100000);  label("Initial gC1q receptor density (receptors/cell)")                          # Init_HAE.r line 11 (Mahdi 2001)
+    init_bdkrb2 <- fixed(100000); label("Initial bradykinin B2 receptor density (receptors/cell)")                 # Init_HAE.r line 12 (Paquet 1999)
 
     pct_chmwk_basal <- fixed(35.6); label("Basal percent cHMWK used to normalise the %cHMWK readout (%)")       # MOESM7 line 18 (CS_prct_HK2Chain_basal)
 
@@ -515,7 +515,7 @@ Sexton_2024_lanadelumab_qsp <- function() {
     etalcl ~ fixed(0.09575)   # MOESM7 line 41 (Eta_Cov)
     etalvc ~ fixed(0.08399)   # MOESM7 line 40 (Eta_Cov)
 
-    propSd <- fixed(0.001); label("Residual proportional error on lanadelumab concentration (nominal placeholder; not published)")
+    propSd <- fixed(0.001); label("Residual proportional error on lanadelumab concentration; nominal placeholder; not published (fraction)")
   })
 
   model({

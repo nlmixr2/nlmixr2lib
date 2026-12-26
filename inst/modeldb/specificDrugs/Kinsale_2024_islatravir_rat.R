@@ -70,8 +70,8 @@ Kinsale_2024_islatravir_rat <- function() {
     lka <- log(12.23); label("First-order SC absorption rate constant Ka (1/h)") # Table S1 'Final' Ka = 12.23 1/h (CV 16.83%); Figure 2 inset Ka = 12 (CV 17%)
     lalpha <- log(1.21); label("Distribution-phase hybrid rate constant alpha (1/h)") # Table S1 'Final' alpha = 1.21 1/h (CV 4.6%); Figure 2 inset alpha = 1.2; Section 3.2 alpha1 = 1.2
     lbeta <- log(0.103); label("Terminal-phase hybrid rate constant beta (1/h)") # Table S1 'Final' beta = 0.103 1/h (CV 6.6%); Figure 2 inset beta = 0.103; Section 3.2 alpha2 = 0.103
-    lvc <- log(1.01967); label("Central volume of distribution (L), Dref / (A + B)") # derived: Section 2.6 Dref = 145,803 ng; Table S1 'Final' A = 141.60 ng/mL, B = 1.39 ng/mL; 145803 / 142.99 = 1019.67 mL
-    lk21 <- log(0.11376); label("Peripheral to central rate constant k21 (1/h), (A beta + B alpha) / (A + B)") # derived: Table S1 'Final' A = 141.60, B = 1.39 ng/mL, alpha = 1.21, beta = 0.103 1/h
+    lvc <- log(1.01967); label("Central volume of distribution; Dref / (A + B) (L)") # derived: Section 2.6 Dref = 145,803 ng; Table S1 'Final' A = 141.60 ng/mL, B = 1.39 ng/mL; 145803 / 142.99 = 1019.67 mL
+    lk21 <- log(0.11376); label("Peripheral to central rate constant k21; (A beta + B alpha) / (A + B) (1/h)") # derived: Table S1 'Final' A = 141.60, B = 1.39 ng/mL, alpha = 1.21, beta = 0.103 1/h
 
     # Naive-pooled fit: there is no between-animal variability by design
     # (Section 2.6, 'naive pooled algorithm'), so no etas are declared.

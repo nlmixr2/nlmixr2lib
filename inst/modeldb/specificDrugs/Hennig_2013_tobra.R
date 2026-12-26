@@ -86,13 +86,13 @@ Hennig_2013_tobra <- function() {
     lvp <- log(10.0); label("Typical peripheral volume V2 for a 70 kg-FFM adult (L)") # Hennig 2013 Table 2: theta_V2 = 10.0 L/70 kg
 
     # Sex effects (male relative to the female reference; applied via (1 - SEXF))
-    e_male_cl <- log(9.4 / 8.1);   label("Log-scale male sex effect on CL (unitless; applied as (1 - SEXF))")  # derived from Hennig 2013 Table 2: log(theta_CL,male / theta_CL,female) = log(9.4 / 8.1)
-    e_male_vc <- log(25.1 / 20.1); label("Log-scale male sex effect on V1 (unitless; applied as (1 - SEXF))")  # derived from Hennig 2013 Table 2: log(theta_V1,male / theta_V1,female) = log(25.1 / 20.1)
+    e_male_cl <- log(9.4 / 8.1);   label("Log-scale male sex effect on CL; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_CL,male / theta_CL,female) = log(9.4 / 8.1)
+    e_male_vc <- log(25.1 / 20.1); label("Log-scale male sex effect on V1; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_V1,male / theta_V1,female) = log(25.1 / 20.1)
 
     # Allometric / covariate parameters
     e_ffm_cl_q <- 0.952;  label("Allometric exponent of FFM/70 on CL and Q (unitless)")          # Hennig 2013 Table 2: theta_FFM = 0.952
-    e_age_le18 <- -0.021; label("Slope of (AGE - 18) on f_age for AGE <= 18 (per year)")         # Hennig 2013 Table 2: theta_AGE (<18 years) = -0.021
-    e_age_gt18 <- -0.010; label("Slope of (AGE - 18) on f_age for AGE >  18 (per year)")         # Hennig 2013 Table 2: theta_AGE (>18 years) = -0.010
+    e_age_le18 <- -0.021; label("Slope of (AGE - 18) on f_age for AGE <= 18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (<18 years) = -0.021
+    e_age_gt18 <- -0.010; label("Slope of (AGE - 18) on f_age for AGE >  18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (>18 years) = -0.010
     e_scr_cl   <- 0.222;  label("Power exponent of (CREAT_REF / CREAT) on CL (unitless)")        # Hennig 2013 Table 2: theta_SCR = 0.222
 
     # Inter-individual variability. Hennig 2013 Table 2 reports BSV CV% on

@@ -264,7 +264,7 @@ Chen_2026_danicopan <- function() {
     # Relative bioavailability: 1 for the reference tablet, standard meal and
     # 200 mg dose (F equation and Table 2 abbreviations).
     lfdepot <- fixed(log(1)); label("Relative bioavailability, tablet with standard meal at 200 mg (fraction)") # F equation leading factor 1 (reference)
-    e_form_danicopan_lfc_fdepot <- 1.29; label("Relative bioavailability of the liquid-filled capsule vs tablet (ratio)") # Table 2 'F of LFC relative to tablet' = 1.29
+    e_form_danicopan_lfc_fdepot <- 1.29; label("Relative bioavailability of the liquid-filled capsule vs tablet (unitless)") # Table 2 'F of LFC relative to tablet' = 1.29
     e_dose_fdepot <- -0.232; label("Power exponent of (DOSE/200) on relative bioavailability (unitless)") # Table 2 'Dose on F' = -0.232
 
     # Food effects (fasted = 1 - FED; high-fat = FED_HIGHFAT).

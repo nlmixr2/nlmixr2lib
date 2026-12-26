@@ -170,17 +170,17 @@ Vellinga_2025_remimazolam_bis <- function() {
     # THETA 1-6 are already on the log scale.
     # ---------------------------------------------------------------------
     lvc_remifentanil <- fixed(1.75911)
-    label("Remifentanil central volume for the reference individual (log L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
+    label("Remifentanil central volume for the reference individual (L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
     lvp_remifentanil <- fixed(2.17717)
-    label("Remifentanil first peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
+    label("Remifentanil first peripheral volume for the reference individual (L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
     lvp2_remifentanil <- fixed(1.61445)
-    label("Remifentanil second peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
+    label("Remifentanil second peripheral volume for the reference individual (L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
     lcl_remifentanil <- fixed(0.946257)
-    label("Remifentanil elimination clearance for the reference individual (log L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
+    label("Remifentanil elimination clearance for the reference individual (L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
     lq_remifentanil <- fixed(0.540315)
-    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (log L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
+    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
     lq2_remifentanil <- fixed(-2.08388)
-    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (log L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
+    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
     wt50_cl_remifentanil <- fixed(2.87898)
     label("Body weight at half-maximal remifentanil clearance maturation (kg)") # Suppl 5 $THETA(7) = 2.878980e+00 FIX, 'E50 for CL maturation' (SE50)
     e_age_vc_remifentanil <- fixed(-0.00554481)
@@ -230,9 +230,9 @@ Vellinga_2025_remimazolam_bis <- function() {
     # interaction (main-text equation 6).
     # ---------------------------------------------------------------------
     logitrbase <- log(94.0 / (100 - 94.0))
-    label("Baseline Bispectral Index on the logit scale of BIS divided by its maximum (logit units)") # Table 1 BASEB = 94.0 (95% CI 92.9-95.1) BIS units; Suppl 6 LBASE = LOG(BASEB/(100 - BASEB)) + ETA(1)
+    label("Baseline Bispectral Index on the logit scale of BIS divided by its maximum (unitless)") # Table 1 BASEB = 94.0 (95% CI 92.9-95.1) BIS units; Suppl 6 LBASE = LOG(BASEB/(100 - BASEB)) + ETA(1)
     lemax <- log(3.5)
-    label("Maximum drug effect on the logit of BIS/100 (logit units)") # Table 1 EMAXB = 3.5 (3.3-3.8)
+    label("Maximum drug effect on the logit of BIS/100 (unitless)") # Table 1 EMAXB = 3.5 (3.3-3.8)
     lec50 <- log(202)
     label("Remimazolam plasma concentration at half-maximal BIS effect (ng/mL)") # Table 1 EC50B = 202 ng/mL (169-243)
     lec50_cns7054 <- log(9495)
@@ -250,7 +250,7 @@ Vellinga_2025_remimazolam_bis <- function() {
     # Residual error in the logit domain, Suppl 6: SDB = SQRT(ADDB^2 +
     # PROPB^2 * (LBASE - DRUGB)^2); Y = 100 * expit(LBASE - DRUGB + SDB * EPS).
     addSd_BIS <- 0.31
-    label("Additive residual error on logit(BIS/100) (logit units)") # Table 1 additive residual error = 0.31 logit-domain SD (0.29-0.64)
+    label("Additive residual error on logit(BIS/100) (unitless)") # Table 1 additive residual error = 0.31 logit-domain SD (0.29-0.64)
     propSd_BIS <- 0.187
     label("Proportional residual error on logit(BIS/100) (fraction)") # Table 1 proportional residual error = 18.7 %CV (15.5-21.9), logit domain
   })

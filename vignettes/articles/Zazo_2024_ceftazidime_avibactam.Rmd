@@ -102,13 +102,13 @@ The same information is available programmatically via
 | `lec50_a`, `lec50_b` | 52.3, 12.6 mg/L | Table 6 (`A`, `B`) |
 | `lalpha` | 2.38 L/mg | Table 6 |
 | `lbeta` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
-| `lhill` | 2.60 | Table 6 (`gamma`) |
+| `lhill` (control), `hill` (ICU) | 2.60 | Table 6 (`gamma`) |
 | `ldelta1` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
 | `ldelta2` | 0.213 1/h | Table 6 |
 | `lkconv` | 5.0e-3 1/h (fixed) | Table 6 (`k1-2`); **sign erratum** |
 | `ldegmax` | 7.71e-2 1/h | Table 6; **sign erratum** |
 | `lkm_deg` | 8.5 log10 CFU/mL (fixed) | Table 6 (`Km`) |
-| `lhill_deg` | 1.46 | Table 6 (`phi`) |
+| `lhill_deg` (control), `hill_deg` (ICU) | 1.46 | Table 6 (`phi`) |
 | `lic50_deg` | 1.96 mg/L | Table 6 (`IC50`) |
 | All IIV variances | `log(CV^2 + 1)` from the tabulated CV% | Tables 5 and 6 |
 | Initial inocula | P1 = 10^6 CFU/mL, P2 = 1/10^7 CFU/mL | Section 4.2 |

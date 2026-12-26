@@ -165,7 +165,7 @@ Wang_2024_valproic_acid <- function() {
     # Zhang_2024_valproic_acid.R, which fixes the identical pair).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")                                # Wang 2024 Methods Base model and Table 3 (Ka1 = 2.64, Fixed)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral syrup") # Wang 2024 Methods Base model and Table 3 (Ka2 = 0.46, Fixed)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral syrup (unitless)") # Wang 2024 Methods Base model and Table 3 (Ka2 = 0.46, Fixed)
 
     # ----------------------------------------------------------------
     # Structural parameters, final model. Both are apparent (oral)

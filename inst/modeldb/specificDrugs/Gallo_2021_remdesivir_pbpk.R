@@ -582,11 +582,11 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # error model (Methods) but no magnitude is reported, so the additive
     # SDs are fixed to zero.
     addSd <- fixed(0)
-    label("Additive residual error, plasma remdesivir (mg/L; not reported)")
+    label("Additive residual error, plasma remdesivir; not reported (mg/L)")
     addSd_gs704277 <- fixed(0)
-    label("Additive residual error, plasma GS-704277 (mg/L; not reported)")
+    label("Additive residual error, plasma GS-704277; not reported (mg/L)")
     addSd_gs441524 <- fixed(0)
-    label("Additive residual error, plasma GS-441524 (mg/L; not reported)")
+    label("Additive residual error, plasma GS-441524; not reported (mg/L)")
   })
   model({
     # ---------------- Forcing function (Table S1) ----------------

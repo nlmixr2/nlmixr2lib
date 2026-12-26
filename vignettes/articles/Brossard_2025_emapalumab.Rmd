@@ -74,7 +74,7 @@ comment naming its source location. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CLL) | 0.0143 L/h per 70 kg | Table 1 "CLL, Typical value"; Table S2 "CLL, L/h/70 kg" |
-| `lclnl` (CLNL) | 0.121 L/h per 70 kg | Table 1 "CLNL, Intercept for IFNg = 1e6"; Table S2 "CLNL, L/h/70 kg" |
+| `lcl_tmdd` (CLNL) | 0.121 L/h per 70 kg | Table 1 "CLNL, Intercept for IFNg = 1e6"; Table S2 "CLNL, L/h/70 kg" |
 | `lvc` (V1) | 3.08 L per 70 kg | Table 1 "V1, Typical value"; Table S2 "V1, L/70 kg" |
 | `lq` (Q) | 0.105 L/h per 70 kg | Table 1 "Q, Typical value"; Table S2 "Q, L/h/70 kg" |
 | `lvp` (V2) | 4.28 L per 70 kg | Table 1 "V2, Typical value"; Table S2 "V2, L/70 kg" |
@@ -83,8 +83,8 @@ comment naming its source location. They are collected here for review.
 | `e_age_cl` | 0.188 | Table 1 "CL, Q age effect, exponent" (Table S2 `CLs_AGE` = 0.187) |
 | `e_age_vc` | -0.104 | Table 1 "V1, Age effect, exponent"; Table S2 `V1_AGE` |
 | `e_tbili` | 0.162 | Table 1 "CL, V1, V2 bilirubin effect, exponent"; Table S2 `CLs_V1_TBIL` |
-| `e_ifng_clnl` | 0.542 | Table 1 "IFNg effect, exponent"; Table S2 `CLNL_IFNg` |
-| `e_mas_clnl` | -1 (fixed) | Table S2 `CLNL_MAS` |
+| `e_ifng_cl_tmdd` | 0.542 | Table 1 "IFNg effect, exponent"; Table S2 `CLNL_IFNg` |
+| `e_mas_cl_tmdd` | -1 (fixed) | Table S2 `CLNL_MAS` |
 | `etalcl` | 0.361 (SD) | Table 1 "CL, Inter-individual variability" |
 | `etalvc`, `etalvp`, correlation | 0.207, 0.711, 0.569 | Table 1 V1 / V2 IIV and "Correlation (V1, V2)" |
 | `propSd` | 0.301 | Table 1 "RUV, Additive component, log" |
@@ -191,7 +191,7 @@ mas_sim <- rxode2::rxSolve(
   returnType = "data.frame"
 )
 
-stopifnot(all(mas_sim$clnl == 0))
+stopifnot(all(mas_sim$cl_tmdd == 0))
 stopifnot(isTRUE(all.equal(mas_sim$cl, mas_sim$cll)))
 
 # ... and CL is then invariant to IFN-gamma across four orders of magnitude.

@@ -74,10 +74,10 @@ Barnett_2018_rosuvastatin <- function() {
     # the multiplicative factor encoding is done in model(), not in ini().
     lka     <- log(0.287); label("Absorption rate constant Ka (1/h)")                                        # Table 1, RSV row 'ka RSV (1/h)' = 0.287 (SE 9%)
     lclr    <- log(8.48);  label("Apparent renal clearance CLr,RSV (L/h)")                                   # Table 1, RSV row 'CL R,RSV (L/h)' = 8.48 (SE 14%)
-    lclb    <- log(124);   label("Apparent biliary clearance CLb,RSV (L/h, baseline phase)")                 # Table 1, RSV row 'CL b,RSV (L/h)' = 124 (SE 11%)
-    lvc     <- log(430);   label("Apparent central volume of distribution V1,RSV (L, baseline phase)")       # Table 1, RSV row 'V1 RSV (L)' = 430 (SE 12%)
-    lq      <- log(45.3);  label("Apparent intercompartmental clearance Q,RSV (L/h, baseline phase)")        # Table 1, RSV row 'Q RSV (L/h)' = 45.3 (SE 19%)
-    lvp     <- log(865);   label("Apparent peripheral volume of distribution V2,RSV (L, baseline phase)")    # Table 1, RSV row 'V2 RSV (L)' = 865 (SE 37%)
+    lclb    <- log(124);   label("Apparent biliary clearance CLb,RSV; baseline phase (L/h)")                 # Table 1, RSV row 'CL b,RSV (L/h)' = 124 (SE 11%)
+    lvc     <- log(430);   label("Apparent central volume of distribution V1,RSV; baseline phase (L)")       # Table 1, RSV row 'V1 RSV (L)' = 430 (SE 12%)
+    lq      <- log(45.3);  label("Apparent intercompartmental clearance Q,RSV; baseline phase (L/h)")        # Table 1, RSV row 'Q RSV (L/h)' = 45.3 (SE 19%)
+    lvp     <- log(865);   label("Apparent peripheral volume of distribution V2,RSV; baseline phase (L)")    # Table 1, RSV row 'V2 RSV (L)' = 865 (SE 37%)
     lki     <- log(2.23);  label("Total rifampicin OATP1B inhibition constant KiRSV (umol/L)")               # Table 1, RSV row 'Ki RSV (uM) c' = 2.23 (SE 15%); footnote c notes the unbound Ki = 0.25 umol/L after correction by RIF fu = 0.11.
 
     # Binary RIF-coadministration covariate effects on V1, Q, V2. The

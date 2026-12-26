@@ -113,7 +113,7 @@ He_2022_paclitaxel <- function() {
     # Residual error -- NONMEM Y = LOG(F) + ERR(1) (Table S6 $ERROR), i.e. a
     # log-normal residual. Table 2 'Log additive' = 0.208 is the SIGMA
     # variance, so the log-scale SD is sqrt(0.208).
-    expSd <- 0.4561; label("Log-additive residual error SD (log scale)") # Table 2 'Log additive' = 0.208 (variance) -> sqrt(0.208)
+    expSd <- 0.4561; label("Log-additive residual error SD; log scale (unitless)") # Table 2 'Log additive' = 0.208 (variance) -> sqrt(0.208)
   })
 
   model({

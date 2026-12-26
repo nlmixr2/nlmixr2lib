@@ -130,7 +130,7 @@ Ueshima_2025_remimazolam <- function() {
     #   BIS = 100 - Emax * Ce / (EC50 + Ce)
     # -----------------------------------------------------------------
     lec50 <- log(79.6); label("Effect-site remimazolam concentration at half-maximal BIS reduction, EC50 (ng/mL)") # Table 4: theta_EC50 = 79.6 ng/mL (95% CI 5.7-153; RSE 47.4%)
-    limax <- log(54.0); label("Maximum reduction in BIS from the baseline of 100, Emax (BIS units)") # Table 4: theta_Emax = 54.0 (95% CI 47.4-60.6; RSE 6.22%)
+    limax <- log(54.0); label("Maximum reduction in BIS from the baseline of 100; Emax; BIS units (unitless)") # Table 4: theta_Emax = 54.0 (95% CI 47.4-60.6; RSE 6.22%)
     lke0 <- fixed(log(0.135)); label("Effect-compartment equilibration rate constant, kE0 (1/min)") # Table 4: theta_ke0 = 0.135 FIX, literature value (Zhou 2020)
 
     # -----------------------------------------------------------------
@@ -148,9 +148,9 @@ Ueshima_2025_remimazolam <- function() {
     # Residual variability, exponential model (Methods Equation 1), encoded
     # as a log-normal error with the tabulated percentage as the log-scale SD.
     # -----------------------------------------------------------------
-    expSd <- 0.0879; label("Exponential residual error on remimazolam (log-scale SD)") # Table 2: epsilon_R = 8.79% (95% CI 6.24-11.3; RSE 14.8%)
-    expSd_cns7054 <- 0.0918; label("Exponential residual error on CNS 7054 (log-scale SD)") # Table 3: epsilon_C = 9.18% (95% CI 1.28-17.1; RSE 43.9%)
-    expSd_BIS <- 0.138; label("Exponential residual error on BIS (log-scale SD)") # Table 4: epsilon_B = 13.8% (95% CI 10.7-16.9; RSE 11.6%)
+    expSd <- 0.0879; label("Exponential residual error on remimazolam; log-scale SD (unitless)") # Table 2: epsilon_R = 8.79% (95% CI 6.24-11.3; RSE 14.8%)
+    expSd_cns7054 <- 0.0918; label("Exponential residual error on CNS 7054; log-scale SD (unitless)") # Table 3: epsilon_C = 9.18% (95% CI 1.28-17.1; RSE 43.9%)
+    expSd_BIS <- 0.138; label("Exponential residual error on BIS; log-scale SD (unitless)") # Table 4: epsilon_B = 13.8% (95% CI 10.7-16.9; RSE 11.6%)
   })
 
   model({

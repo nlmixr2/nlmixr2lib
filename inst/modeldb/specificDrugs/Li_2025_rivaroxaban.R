@@ -140,11 +140,11 @@ Li_2025_rivaroxaban <- function() {
     # reliably estimated and was therefore fixed to the reported value
     # (0.821 h-1)' (Results 'PopPK Model of Rivaroxaban', citing Li 2025
     # references 28 and 29).
-    lka <- fixed(log(0.821)); label("Absorption rate constant (ka, 1/h), from the literature (Li 2025 references 28-29)") # Table 2 final model 'tvKa 0.821, fixed'
+    lka <- fixed(log(0.821)); label("Absorption rate constant (ka, 1/h), from the literature; Li 2025 references 28-29 (1/h)") # Table 2 final model 'tvKa 0.821, fixed'
 
     # Typical values at the covariate reference: CrCL = 47.4 mL/min, no amiodarone.
-    lcl <- log(4.501); label("Apparent clearance (CL/F, L/h) at CrCL 47.4 mL/min without amiodarone") # Table 2 final model 'tvCL (L/h) 4.501 (2.84)'
-    lvc <- log(30.714); label("Apparent volume of distribution (V/F, L)") # Table 2 final model 'tvV(L) 30.714 (2.19)'
+    lcl <- log(4.501); label("Apparent clearance at CrCL 47.4 mL/min without amiodarone (L/h)") # Table 2 final model 'tvCL (L/h) 4.501 (2.84)'
+    lvc <- log(30.714); label("Apparent volume of distribution; V/F (L)") # Table 2 final model 'tvV(L) 30.714 (2.19)'
 
     # Covariate effects on CL/F, in the form of the Table 2 footnote equation
     #   CL = tvCL * (CrCL/47.4)^dCLdCrCL * exp(dCLamiodarone * amiodarone) * exp(etaCL)

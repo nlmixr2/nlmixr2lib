@@ -388,9 +388,9 @@ against the `half.life` row above.
 
 # Assumptions and deviations
 
-- The phase II SCD residual error magnitudes (`addSd_study201`,
-  `propSd_study201`) and the phase I magnitudes (`addSd_phase1`,
-  `propSd_phase1`) are estimated separately in Tammara 2017 Table 1.
+- The phase II SCD residual error magnitudes (`addSd_Cc_study201`,
+  `propSd_Cc_study201`) and the phase I magnitudes (`addSd_Cc_phase1`,
+  `propSd_Cc_phase1`) are estimated separately in Tammara 2017 Table 1.
   The model file selects between them per observation via the
   `STUDY_RIV201` indicator. Simulations targeting the SCD population
   use `STUDY_RIV201 = 1`, which selects `propSd = 0.232`,

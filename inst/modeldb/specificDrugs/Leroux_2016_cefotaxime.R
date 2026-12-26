@@ -81,8 +81,8 @@ Leroux_2016_cefotaxime <- function() {
     # FPNA = (PNA_days / 12)^theta_6. The PNA term is reparameterised
     # in model() to use the canonical PNA in months (1.665 kg reference
     # weight stays as-is for WT in kg).
-    e_ga_cl  <- 2.27; label("Gestational-age exponent on CL (unitless); FGA = (GA / 30)^e_ga_cl")  # Leroux 2016 Table 4: theta_5 = 2.27
-    e_pna_cl <- 0.28; label("Postnatal-age exponent on CL (unitless); FPNA = (PNA_months / 0.3943)^e_pna_cl") # Leroux 2016 Table 4: theta_6 = 0.28
+    e_ga_cl  <- 2.27; label("Gestational-age exponent on CL; FGA = (GA / 30)^e_ga_cl (unitless)")  # Leroux 2016 Table 4: theta_5 = 2.27
+    e_pna_cl <- 0.28; label("Postnatal-age exponent on CL; FPNA = (PNA_months / 0.3943)^e_pna_cl (unitless)") # Leroux 2016 Table 4: theta_6 = 0.28
 
     # Inter-individual variability. Leroux 2016 Table 4 reports "IIV (%) for
     # CL = 21.0" (CV%); under the exponential eta model documented in

@@ -135,13 +135,13 @@ Biliouris_2018_nusinersen <- function() {
     # ------------------------------------------------------------------
 
     # ---- Physiological volumes (mL) ----
-    lv_csf    <- fixed(log(150));   label("CSF adult reference volume V1 (mL; overridden by AGE for < 2 y)")  # $THETA(1) 150 FIX ; (1. V1) mL
-    lv_plasma <- fixed(log(937));   label("Plasma volume V2 (mL) at reference weight 2.8 kg")                # $THETA(2) 937 FIX ; (2. V2) mL
-    lv_cerv   <- fixed(log(1.91));  label("Cervical spinal-cord volume V3 (mL) at reference weight 2.8 kg")  # $THETA(3) 1.91 FIX ; (3. V3) mL
-    lv_brain  <- fixed(log(53.8));  label("Brain volume V4 (mL) at reference weight 2.8 kg")                 # $THETA(4) 53.8 FIX ; (4. V4) mL
-    lv_lumb   <- fixed(log(1.08));  label("Lumbar spinal-cord volume V6 (mL) at reference weight 2.8 kg")    # $THETA(20) 1.08 FIX ; (20. V6) mL
-    lv_thor   <- fixed(log(1.52));  label("Thoracic spinal-cord volume V8 (mL) at reference weight 2.8 kg")  # $THETA(25) 1.52 FIX ; (25. V8) mL
-    lv_pons   <- fixed(log(2.11));  label("Pons volume V9 (mL) at reference weight 2.8 kg")                  # $THETA(28) 2.11 FIX ; (28. V9) mL
+    lv_csf    <- fixed(log(150));   label("CSF adult reference volume V1; overridden by AGE for < 2 y (mL)")  # $THETA(1) 150 FIX ; (1. V1) mL
+    lv_plasma <- fixed(log(937));   label("Plasma volume V2 at reference weight 2.8 kg (mL)")                # $THETA(2) 937 FIX ; (2. V2) mL
+    lv_cerv   <- fixed(log(1.91));  label("Cervical spinal-cord volume V3 at reference weight 2.8 kg (mL)")  # $THETA(3) 1.91 FIX ; (3. V3) mL
+    lv_brain  <- fixed(log(53.8));  label("Brain volume V4 at reference weight 2.8 kg (mL)")                 # $THETA(4) 53.8 FIX ; (4. V4) mL
+    lv_lumb   <- fixed(log(1.08));  label("Lumbar spinal-cord volume V6 at reference weight 2.8 kg (mL)")    # $THETA(20) 1.08 FIX ; (20. V6) mL
+    lv_thor   <- fixed(log(1.52));  label("Thoracic spinal-cord volume V8 at reference weight 2.8 kg (mL)")  # $THETA(25) 1.52 FIX ; (25. V8) mL
+    lv_pons   <- fixed(log(2.11));  label("Pons volume V9 at reference weight 2.8 kg (mL)")                  # $THETA(28) 2.11 FIX ; (28. V9) mL
 
     # ---- Rate constants (1/h) ----
     lk_csf_cerv     <- fixed(log(0.00171));  label("CSF -> cervical spinal-cord rate K13 (1/h)")             # $THETA(5) 0.00171 FIX ; (5. K13) 1/h; comment: Rate const. CSF->SPCORD

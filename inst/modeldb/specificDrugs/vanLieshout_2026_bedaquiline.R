@@ -139,8 +139,8 @@ vanLieshout_2026_bedaquiline <- function() {
 
     # --- Residual error: additive on log concentration (Y = log(C) + EPS).
     # The bacterial load carries no residual error ('0 RUV for bacteria').
-    expSd <- sqrt(0.0518161); label("Bedaquiline residual error, additive on the log scale (SD)") # $SIGMA BLOCK(2) element 3 'Prop error BDQ' variance 0.0518161
-    expSd_m2 <- sqrt(0.0366836); label("M2 residual error, additive on the log scale (SD)") # $SIGMA BLOCK(2) element 4 'Prop error M2' variance 0.0366836
+    expSd <- sqrt(0.0518161); label("Bedaquiline residual error, additive on the log scale; SD (unitless)") # $SIGMA BLOCK(2) element 3 'Prop error BDQ' variance 0.0518161
+    expSd_m2 <- sqrt(0.0366836); label("M2 residual error, additive on the log scale; SD (unitless)") # $SIGMA BLOCK(2) element 4 'Prop error M2' variance 0.0366836
   })
 
   model({

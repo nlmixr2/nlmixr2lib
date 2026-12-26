@@ -95,8 +95,8 @@ Clegg_2024_nirsevimab <- function() {
     e_wt_vc_vp <- 0.84;  label("Shared allometric exponent on Vc and Vp (unitless)")
 
     # Maturation parameters for CL (asymptotic function centered at term birth: PAGE = 40/4.35 months)
-    beta_cl <- 0.364; label("Fraction of mature CL at birth for a term infant (GA 40 weeks, unitless)")
-    t50_cl  <- 14.8;  label("Maturation half-life for CL (months)")
+    beta_cl <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
+    t50_cl  <- 14.8;  label("Maturation half-life for CL (month)")
 
     # Race effects on CL
     # Reference group: White or Native Hawaiian/Pacific Islander

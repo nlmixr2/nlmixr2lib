@@ -38,7 +38,7 @@ Kimura_2023_glucarpidase <- function() {
     # literature total CL = 5.57 L/h at CLcr=80 ml/min from Fukahara 2008,
     # Table I ref 3); the remaining elimination is captured by the
     # saturable CPG2-mediated hydrolysis term in model().
-    lcl <- fixed(log(0.615));  label("MTX renal clearance (Kr*Vc, L/h)")            # Kimura 2023 Table II
+    lcl <- fixed(log(0.615));  label("MTX renal clearance; Kr*Vc (L/h)")            # Kimura 2023 Table II
     lvc <- fixed(log(26.683)); label("MTX central volume of distribution (L)")      # Kimura 2023 Table II
     lvp <- fixed(log(2.253));  label("MTX peripheral volume of distribution (L)")   # Kimura 2023 Table II
     lq  <- fixed(log(0.078));  label("MTX intercompartmental clearance (L/h)")      # Kimura 2023 Table II

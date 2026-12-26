@@ -139,7 +139,7 @@ Liu_2022_nifedipine <- function() {
     # study.' A literature value, not estimated, so it is fixed.
 
     addSd <- fixed(0)
-    label("Additive residual SD on the change in systolic blood pressure (mmHg; zero, no residual-error model is reported)")
+    label("Additive residual SD on the change in systolic blood pressure; zero, no residual-error model is reported (mmHg)")
   })
 
   model({

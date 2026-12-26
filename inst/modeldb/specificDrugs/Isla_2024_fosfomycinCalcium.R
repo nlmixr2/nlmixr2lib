@@ -249,8 +249,8 @@ Isla_2024_fosfomycinCalcium <- function() {
     # Formulation effects are multiplicative RATIOS in the source, so they are
     # encoded on the log scale (the registered idiom -- see
     # Valle_2005_exemestane.R) rather than as (1 + fraction) terms.
-    e_form_syrup_ka   <- log(1.17) ; label("Effect of the oral suspension on ka relative to the capsule (log scale)")    # Table 2 theta_KA2 = 1.17 (RSE 9%; bootstrap median 1.15, 95% CI 0.98-1.42) in 'KA (suspension) = theta_KA1 x theta_KA2'; 0.15 * 1.17 = 0.1755, matching the printed 'KA (suspension) = 0.18'
-    e_form_syrup_tlag <- log(0.84) ; label("Effect of the oral suspension on the lag time relative to the capsule (log scale)") # Table 2 theta_TLAG2 = 0.84 (RSE 5%; bootstrap median 0.83, 95% CI 0.73-0.91) in 'TLAG (suspension) = theta_TLAG1 x theta_TLAG2'; 0.84 * 0.84 = 0.7056, matching the printed 'TLAG (suspension) = 0.70'
+    e_form_syrup_ka   <- log(1.17) ; label("Effect of the oral suspension on ka relative to the capsule; log scale (unitless)")    # Table 2 theta_KA2 = 1.17 (RSE 9%; bootstrap median 1.15, 95% CI 0.98-1.42) in 'KA (suspension) = theta_KA1 x theta_KA2'; 0.15 * 1.17 = 0.1755, matching the printed 'KA (suspension) = 0.18'
+    e_form_syrup_tlag <- log(0.84) ; label("Effect of the oral suspension on the lag time relative to the capsule; log scale (unitless)") # Table 2 theta_TLAG2 = 0.84 (RSE 5%; bootstrap median 0.83, 95% CI 0.73-0.91) in 'TLAG (suspension) = theta_TLAG1 x theta_TLAG2'; 0.84 * 0.84 = 0.7056, matching the printed 'TLAG (suspension) = 0.70'
 
     # ---- Inter-individual variability (Isla 2024 Table 2 'IIV on ... (%)' rows) ----
     # Table 2 heads these rows with '(%)', and the Methods state IIV 'was

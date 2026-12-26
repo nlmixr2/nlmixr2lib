@@ -230,7 +230,7 @@ Hanley_2024_brigatinib <- function() {
     # the clearance rescaling above. The portal-vein volume of Figure 1b
     # is not reported and is not subtracted; see the vignette Errata.
     lvc <- fixed(log(62.05))
-    label("Systemic compartment volume vc (L) at the 70 kg reference weight")
+    label("Systemic compartment volume vc at the 70 kg reference weight (L)")
     # Derived from Hanley 2024 Table 1 (Vss 6.91 L/kg; Vsac 6.0 L/kg)
     # and the Appendix S1 default liver weight of 1648 g.
 
@@ -244,11 +244,11 @@ Hanley_2024_brigatinib <- function() {
     # and is therefore not carried as a parameter; a peripheral volume
     # implied by vc * k12 / k21 would NOT equal Vsac (see vignette).
     lk12 <- fixed(log(28.13))
-    label("Systemic-to-SAC transfer rate constant k12 (paper k_in, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; paper k_in (1/h)")
     # Hanley 2024 Table 1: kin = 28.13 1/h, optimized against AP26113-15-106.
 
     lk21 <- fixed(log(20.00))
-    label("SAC-to-systemic transfer rate constant k21 (paper k_out, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; paper k_out (1/h)")
     # Hanley 2024 Table 1: kout = 20.00 1/h, optimized against AP26113-15-106.
 
     # Oral bioavailability is the product of the three sequential
@@ -275,7 +275,7 @@ Hanley_2024_brigatinib <- function() {
     # variance, the residual error is fixed at zero, which makes this a
     # deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

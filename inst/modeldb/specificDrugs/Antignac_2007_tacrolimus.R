@@ -128,7 +128,7 @@ Antignac_2007_tacrolimus <- function() {
     # of Jusko 1995 (ref 10) because only trough samples were available
     # in the dataset and ka could not be identified from the data.
     lcl <- log(1.81)
-    label("Baseline CL at POD = 0 (CLmin; L/h)")
+    label("Baseline CL at POD = 0; CLmin (L/h)")
     # Antignac 2007 Table 4 TV(CLmin) Mean = 1.81 L/h
     lvc <- log(98.4)
     label("Central volume V (L)")
@@ -137,7 +137,7 @@ Antignac_2007_tacrolimus <- function() {
     label("Oral bioavailability F (fraction)")
     # Antignac 2007 Table 4 F Mean = 13.7% = 0.137
     lka <- fixed(log(4.5))
-    label("Absorption rate constant ka (1/h; from Jusko 1995)")
+    label("Absorption rate constant ka; from Jusko 1995 (1/h)")
     # Antignac 2007 Table 4 'ka, fixed (1/h)' = 4.5; held fixed per
     # Results 'Population pharmacokinetics' (ka could not be estimated
     # from trough-only data; refitting with ka in {1.5, 2, 3} produced
@@ -148,7 +148,7 @@ Antignac_2007_tacrolimus <- function() {
     # * E_PRD). The half-recovery time and Hill exponent are reported
     # on the linear scale with no IIV (Table 4 Original dataset Mean).
     tcl50 <- 3.81
-    label("Days postoperation at which CL has recovered to 1.5 * CLmin (days)")
+    label("Days postoperation at which CL has recovered to 1.5 * CLmin (day)")
     # Antignac 2007 Table 4 TCL50 Mean = 3.81 days
     gamma_cl <- 2.54
     label("Hill exponent on the POD-driven CL recovery curve (unitless)")

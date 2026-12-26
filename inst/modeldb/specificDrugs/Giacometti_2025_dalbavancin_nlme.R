@@ -200,8 +200,8 @@ Giacometti_2025_dalbavancin_nlme <- function() {
     # editing model(); the standing convention for an ambiguous residual
     # form is to encode both.
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")  # Giacometti 2025: no residual-error estimate is published for the NLME arm
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")          # Giacometti 2025: no residual-error estimate is published for the NLME arm
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")  # Giacometti 2025: no residual-error estimate is published for the NLME arm
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")          # Giacometti 2025: no residual-error estimate is published for the NLME arm
   })
 
   model({

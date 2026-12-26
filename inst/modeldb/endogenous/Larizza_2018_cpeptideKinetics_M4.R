@@ -173,10 +173,10 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
     # residual error are not simultaneously identifiable, and M4 places all of the stochastic
     # structure on Xi. nlmixr2 requires an error model per endpoint, so each is pinned at zero
     # rather than invented; see the vignette Errata.
-    addSd_thalfShort <- fixed(0) ; label("Additive residual SD on the short half-life (min; not estimated in M4)") # Table 1: M4 column blank for sigma_ADD_ts
-    addSd_famp <- fixed(0) ; label("Additive residual SD on the amplitude fraction (unitless; not estimated in M4)") # Table 1: M4 column blank for sigma_ADD_F
-    addSd_thalfLong <- fixed(0) ; label("Additive residual SD on the long half-life (min; not estimated in M4)") # Table 1: M4 column blank for sigma_ADD_tl
-    addSd_vc <- fixed(0) ; label("Additive residual SD on the central volume (L; not estimated in M4)") # Table 1: M4 column blank for sigma_ADD_V
+    addSd_thalfShort <- fixed(0) ; label("Additive residual SD on the short half-life; not estimated in M4 (min)") # Table 1: M4 column blank for sigma_ADD_ts
+    addSd_famp <- fixed(0) ; label("Additive residual SD on the amplitude fraction; not estimated in M4 (unitless)") # Table 1: M4 column blank for sigma_ADD_F
+    addSd_thalfLong <- fixed(0) ; label("Additive residual SD on the long half-life; not estimated in M4 (min)") # Table 1: M4 column blank for sigma_ADD_tl
+    addSd_vc <- fixed(0) ; label("Additive residual SD on the central volume; not estimated in M4 (L)") # Table 1: M4 column blank for sigma_ADD_V
   })
 
   model({

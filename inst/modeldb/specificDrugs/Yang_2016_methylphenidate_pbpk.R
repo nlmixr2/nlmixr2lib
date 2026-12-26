@@ -443,41 +443,41 @@ Yang_2016_methylphenidate_pbpk <- function() {
 
     # ---- Blood flows (fraction of cardiac output unless stated) ----
     qcc <- fixed(15.87); label("Cardiac output (L/h/kg^0.75)") # S1 File QCC = 15.87; S1 Table QCC 15.87
-    fq_fat <- fixed(0.053); label("Fat blood flow, male (fraction of QC)") # S1 File QFatC = 0.053
-    fq_fat_f <- fixed(0.091); label("Fat blood flow, female (fraction of QC)") # S1 File QFatC comment 'female: 0.091'; S1 Table
-    fq_brain <- fixed(0.11); label("Brain blood flow (fraction of QC)") # S1 File QbrainC = 0.11
-    fq_gonad <- fixed(0.00054); label("Gonad blood flow, male (fraction of QC)") # S1 File QgonadC = 0.00054
-    fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female (fraction of QC)") # S1 File QgonadC comment 'female: 0.00022'
-    fq_heart <- fixed(0.038); label("Heart blood flow, male (fraction of QC)") # S1 File QHeartC = 0.038
-    fq_heart_f <- fixed(0.047); label("Heart blood flow, female (fraction of QC)") # S1 File QHeartC comment 'female: 0.047'
-    fq_liver <- fixed(0.255); label("Total liver blood flow (portal + arterial), male (fraction of QC)") # S1 File QLiverC = 0.255; Methods 'Systemic uptake'
-    fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female (fraction of QC)") # S1 File QLiverC comment '0.27 for female'
-    fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male (fraction of QC)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
-    fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female (fraction of QC)") # S1 File comment '0.025625 for females'; Table 1 0.026
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow (fraction of QC)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow (fraction of QC)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
+    fq_fat <- fixed(0.053); label("Fat blood flow, male; fraction of QC (fraction)") # S1 File QFatC = 0.053
+    fq_fat_f <- fixed(0.091); label("Fat blood flow, female; fraction of QC (fraction)") # S1 File QFatC comment 'female: 0.091'; S1 Table
+    fq_brain <- fixed(0.11); label("Brain blood flow; fraction of QC (fraction)") # S1 File QbrainC = 0.11
+    fq_gonad <- fixed(0.00054); label("Gonad blood flow, male; fraction of QC (fraction)") # S1 File QgonadC = 0.00054
+    fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # S1 File QgonadC comment 'female: 0.00022'
+    fq_heart <- fixed(0.038); label("Heart blood flow, male; fraction of QC (fraction)") # S1 File QHeartC = 0.038
+    fq_heart_f <- fixed(0.047); label("Heart blood flow, female; fraction of QC (fraction)") # S1 File QHeartC comment 'female: 0.047'
+    fq_liver <- fixed(0.255); label("Total liver blood flow (portal + arterial), male; fraction of QC (fraction)") # S1 File QLiverC = 0.255; Methods 'Systemic uptake'
+    fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female; fraction of QC (fraction)") # S1 File QLiverC comment '0.27 for female'
+    fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male; fraction of QC (fraction)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
+    fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female; fraction of QC (fraction)") # S1 File comment '0.025625 for females'; Table 1 0.026
+    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
+    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
-    fv_plasma <- fixed(0.0435); label("Plasma volume (fraction of BW)") # S1 File VplasmaC = 0.0435
-    fv_fat <- fixed(0.213); label("Fat volume, male (fraction of BW)") # S1 File VFatC = 0.213
-    fv_fat_f <- fixed(0.327); label("Fat volume, female (fraction of BW)") # S1 File VFatC comment 'female: 0.327'
-    fv_brain <- fixed(0.02); label("Brain volume (fraction of BW)") # S1 File VbrainC = 0.02
-    fv_gonad <- fixed(0.0007); label("Gonad volume, male (fraction of BW)") # S1 File VgonadC = 0.0007
-    fv_gonad_f <- fixed(0.0027); label("Gonad volume, female (fraction of BW)") # S1 File VgonadC comment 'female: 0.0027'
-    fv_heart <- fixed(0.0045); label("Heart volume, male (fraction of BW)") # S1 File VHeartC = 0.0045
-    fv_heart_f <- fixed(0.0042); label("Heart volume, female (fraction of BW)") # S1 File VHeartC comment 'female: 0.0042'
-    fv_liver <- fixed(0.026); label("Liver volume (fraction of BW)") # S1 File VLiverC = 0.026
-    fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume (fraction of BW)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
-    fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume (fraction of BW)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
-    fv_body <- fixed(0.6); label("Ritalinic acid distribution volume (fraction of BW)") # S1 File VbodyC = 0.6
-    fv_ent_duodenum <- fixed(0.000767); label("Duodenal wall volume, male (fraction of BW)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
-    fv_ent_duodenum_f <- fixed(0.000877); label("Duodenal wall volume, female (fraction of BW)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
-    fv_ent_jejunum <- fixed(0.00192); label("Wall volume of each jejunum segment (fraction of BW; both sexes)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
-    fv_ent_ileum <- fixed(0.00142); label("Wall volume of each ileum segment, male (fraction of BW)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
-    fv_ent_ileum_f <- fixed(0.00149); label("Wall volume of each ileum segment, female (fraction of BW)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
-    fv_ent_cecum <- fixed(0.0004); label("Cecum wall volume (fraction of BW; both sexes)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
-    fv_ent_colon <- fixed(0.000848); label("Ascending-colon wall volume, male (fraction of BW)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
-    fv_ent_colon_f <- fixed(0.00093); label("Ascending-colon wall volume, female (fraction of BW)") # S1 File comment '0.00093'; Table 1 0.00093
+    fv_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
+    fv_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
+    fv_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
+    fv_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
+    fv_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # S1 File VgonadC = 0.0007
+    fv_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # S1 File VgonadC comment 'female: 0.0027'
+    fv_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
+    fv_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
+    fv_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
+    fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
+    fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
+    fv_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
+    fv_ent_duodenum <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
+    fv_ent_duodenum_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
+    fv_ent_jejunum <- fixed(0.00192); label("Wall volume of each jejunum segment; fraction of BW; both sexes (fraction)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
+    fv_ent_ileum <- fixed(0.00142); label("Wall volume of each ileum segment, male; fraction of BW (fraction)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
+    fv_ent_ileum_f <- fixed(0.00149); label("Wall volume of each ileum segment, female; fraction of BW (fraction)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
+    fv_ent_cecum <- fixed(0.0004); label("Cecum wall volume; fraction of BW; both sexes (fraction)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
+    fv_ent_colon <- fixed(0.000848); label("Ascending-colon wall volume, male; fraction of BW (fraction)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
+    fv_ent_colon_f <- fixed(0.00093); label("Ascending-colon wall volume, female; fraction of BW (fraction)") # S1 File comment '0.00093'; Table 1 0.00093
 
     # ---- Partition coefficients (tissue:blood) ----
     p_fat <- fixed(1.79); label("Fat:blood partition coefficient (unitless)") # S1 File PFat = 1.79
@@ -501,19 +501,19 @@ Yang_2016_methylphenidate_pbpk <- function() {
     mtt_ileum3 <- fixed(0.31); label("Ileum 3 transit time (h)") # Table 1; S1 File TILL3 = 0.31
     mtt_cecum <- fixed(4.5); label("Cecum transit time (h)") # Table 1; S1 File Tcecum = 4.5
     mtt_colon <- fixed(13.5); label("Ascending-colon transit time (h)") # Table 1; S1 File Tascending = 13.5
-    ph_stomach <- fixed(1.3); label("Stomach pH, fasted") # Table 1 1.3/4.9; S1 File PHSTOMACH = 1.3
-    ph_stomach_fed <- fixed(4.9); label("Stomach pH, fed") # Table 1 1.3/4.9 (fasting/fed)
-    ph_duodenum <- fixed(6.0); label("Duodenum pH, fasted") # Table 1 6.0/5.4; S1 File PHDUO = 6.0
-    ph_duodenum_fed <- fixed(5.4); label("Duodenum pH, fed") # Table 1 6.0/5.4
-    ph_jejunum1 <- fixed(6.2); label("Jejunum 1 pH, fasted") # Table 1 6.2/5.4; S1 File PHJEJ1 = 6.2
-    ph_jejunum1_fed <- fixed(5.4); label("Jejunum 1 pH, fed") # Table 1 6.2/5.4
-    ph_jejunum2 <- fixed(6.4); label("Jejunum 2 pH, fasted") # Table 1 6.4/6.0; S1 File PHJEJ2 = 6.4
-    ph_jejunum2_fed <- fixed(6.0); label("Jejunum 2 pH, fed") # Table 1 6.4/6.0
-    ph_ileum1 <- fixed(6.6); label("Ileum 1 pH") # Table 1; S1 File PHILL1 = 6.6
-    ph_ileum2 <- fixed(6.9); label("Ileum 2 pH") # Table 1; S1 File PHILL2 = 6.9
-    ph_ileum3 <- fixed(7.4); label("Ileum 3 pH") # Table 1; S1 File PHILL3 = 7.4
-    ph_cecum <- fixed(6.4); label("Cecum pH") # Table 1; S1 File PHcecum = 6.4
-    ph_colon <- fixed(6.8); label("Ascending-colon pH") # Table 1; S1 File PHascending = 6.8
+    ph_stomach <- fixed(1.3); label("Stomach pH, fasted (unitless)") # Table 1 1.3/4.9; S1 File PHSTOMACH = 1.3
+    ph_stomach_fed <- fixed(4.9); label("Stomach pH, fed (unitless)") # Table 1 1.3/4.9 (fasting/fed)
+    ph_duodenum <- fixed(6.0); label("Duodenum pH, fasted (unitless)") # Table 1 6.0/5.4; S1 File PHDUO = 6.0
+    ph_duodenum_fed <- fixed(5.4); label("Duodenum pH, fed (unitless)") # Table 1 6.0/5.4
+    ph_jejunum1 <- fixed(6.2); label("Jejunum 1 pH, fasted (unitless)") # Table 1 6.2/5.4; S1 File PHJEJ1 = 6.2
+    ph_jejunum1_fed <- fixed(5.4); label("Jejunum 1 pH, fed (unitless)") # Table 1 6.2/5.4
+    ph_jejunum2 <- fixed(6.4); label("Jejunum 2 pH, fasted (unitless)") # Table 1 6.4/6.0; S1 File PHJEJ2 = 6.4
+    ph_jejunum2_fed <- fixed(6.0); label("Jejunum 2 pH, fed (unitless)") # Table 1 6.4/6.0
+    ph_ileum1 <- fixed(6.6); label("Ileum 1 pH (unitless)") # Table 1; S1 File PHILL1 = 6.6
+    ph_ileum2 <- fixed(6.9); label("Ileum 2 pH (unitless)") # Table 1; S1 File PHILL2 = 6.9
+    ph_ileum3 <- fixed(7.4); label("Ileum 3 pH (unitless)") # Table 1; S1 File PHILL3 = 7.4
+    ph_cecum <- fixed(6.4); label("Cecum pH (unitless)") # Table 1; S1 File PHcecum = 6.4
+    ph_colon <- fixed(6.8); label("Ascending-colon pH (unitless)") # Table 1; S1 File PHascending = 6.8
     vlumen_stomach <- fixed(50); label("Stomach luminal volume (mL)") # Table 1; S1 File VSTOMACH = 50
     vlumen_duodenum <- fixed(48); label("Duodenum luminal volume (mL)") # Table 1; S1 File VDUO = 48
     vlumen_jejunum1 <- fixed(175); label("Jejunum 1 luminal volume (mL)") # Table 1; S1 File VJEJ1 = 175
@@ -548,10 +548,10 @@ Yang_2016_methylphenidate_pbpk <- function() {
     mw <- fixed(233.3062); label("MPH molecular weight (g/mol)") # Table 2; S1 File MW = 233.3062
     mw_water <- fixed(18.02); label("Water molecular weight (g/mol)") # S1 File MW_WATER = 18.02
     mw_ra <- fixed(220); label("Ritalinic acid molecular weight used for the MPH -> RA mass conversion (g/mol)") # S1 File '220/233.3062'
-    pka <- fixed(8.77); label("MPH pKa (base)") # Table 2; S1 File PKABASE1 = 8.77
-    logp <- fixed(0.20); label("MPH octanol/water logP (log10 units)") # Table 2; S1 File LOGP = 0.2
+    pka <- fixed(8.77); label("MPH pKa; base (unitless)") # Table 2; S1 File PKABASE1 = 8.77
+    logp <- fixed(0.20); label("MPH octanol/water logP; log10 units (unitless)") # Table 2; S1 File LOGP = 0.2
     sol_ref <- fixed(9250); label("MPH aqueous solubility at the reference pH (mg/L)") # Table 2 9250 mg/L at pH 10.58; S1 File SOL = 9250
-    ph_sol_ref <- fixed(10.58); label("Reference pH of the solubility value") # Table 2; S1 File REFPHSOL = 10.58
+    ph_sol_ref <- fixed(10.58); label("Reference pH of the solubility value (unitless)") # Table 2; S1 File REFPHSOL = 10.58
     hpeff <- fixed(0.963e-4); label("Human effective jejunal permeability (cm/s)") # Table 2 0.963 x 10^-4 cm/s; Results 9.63e-5 cm/s (optimized)
     diffcoeff <- fixed(1e-4); label("Drug diffusion coefficient (cm^2/min)") # Methods Eq 1 text; S1 File DIFFCOEFF_IR = 1e-4
     rho <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
@@ -573,15 +573,15 @@ Yang_2016_methylphenidate_pbpk <- function() {
 
     # ---- ER bead release (Weibull, Eq 2; Table 2 'Visual Fit') ----
     tlag_er <- fixed(4); label("ER release lag time (h)") # Table 2 Tlag = 4 h (all ER products)
-    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard (h^b)") # Table 2 A = 0.5
+    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
     wb_b <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
-    wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH (h^b)") # Table 2 A = 6
+    wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH; h^b (not stated)") # Table 2 A = 6
     wb_b_mlr <- fixed(4); label("Weibull shape b, MLR-MPH (unitless)") # Table 2 b = 4
 
     # ---- Residual error (not reported; deterministic model) ----
-    propSd_d <- fixed(0); label("Proportional residual error, d-MPH plasma (fraction; not reported)") # not reported
-    propSd_l <- fixed(0); label("Proportional residual error, l-MPH plasma (fraction; not reported)") # not reported
-    propSd_rac <- fixed(0); label("Proportional residual error, total MPH plasma (fraction; not reported)") # not reported
+    propSd_d <- fixed(0); label("Proportional residual error, d-MPH plasma; not reported (fraction)") # not reported
+    propSd_l <- fixed(0); label("Proportional residual error, l-MPH plasma; not reported (fraction)") # not reported
+    propSd_rac <- fixed(0); label("Proportional residual error, total MPH plasma; not reported (fraction)") # not reported
   })
 
   model({

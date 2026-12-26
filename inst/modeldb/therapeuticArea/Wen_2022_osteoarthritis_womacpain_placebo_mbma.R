@@ -46,10 +46,10 @@ Wen_2022_osteoarthritis_womacpain_placebo_mbma <- function() {
   covariateData <- list(
     SCORE_WOMAC_PAIN = list(
       description = "Study-arm mean BASELINE WOMAC pain subscale score on the 0-50 standardized scale (five items, each scored 0-10).",
-      units = "(score, 0-50)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacpain at time 0 equals SCORE_WOMAC_PAIN) and it scales the typical Emax linearly, Emax = 4.73 * (1 + 0.0646 * (SCORE_WOMAC_PAIN - 25)) (eResults Equation 9). 25.00 is the median arm baseline across the 122 trials reporting WOMAC pain (Results, 'Characteristics of the Included Studies': range 10.00-42.75, Q1-Q3 21.50-28.61). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 6 / 10 / 14 = 15 / 25 / 35). The covariate must be held constant over an arm's records. At SCORE_WOMAC_PAIN below 25 - 1/0.0646 = 9.5 the typical Emax turns negative; the observed range starts at 10.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacpain at time 0 equals SCORE_WOMAC_PAIN) and it scales the typical Emax linearly, Emax = 4.73 * (1 + 0.0646 * (SCORE_WOMAC_PAIN - 25)) (eResults Equation 9). 25.00 is the median arm baseline across the 122 trials reporting WOMAC pain (Results, 'Characteristics of the Included Studies': range 10.00-42.75, Q1-Q3 21.50-28.61). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 6 / 10 / 14 = 15 / 25 / 35). The covariate must be held constant over an arm's records. At SCORE_WOMAC_PAIN below 25 - 1/0.0646 = 9.5 the typical Emax turns negative; the observed range starts at 10. Units: 0-50.",
       source_name = "BASE (eMethods 5 NONMEM $INPUT and $PRED); 'Baseline_pain' (eResults Equation 9)"
     ),
     N_ARM = list(
@@ -119,13 +119,13 @@ Wen_2022_osteoarthritis_womacpain_placebo_mbma <- function() {
     # Final estimates are main-text Table 1, 'WOMAC pain' 'Estimates (RSE %)'.
     # ========================================================================
     emax <- 4.73
-    label("Typical maximum placebo response (decrease in WOMAC pain) at the median arm baseline of 25 (paper: Emax; points, 0-50 scale)") # Table 1 WOMAC pain 'Emax' = 4.73 (RSE 7.20%); eMethods 5 THETA(1)
+    label("Typical maximum placebo response (decrease in WOMAC pain) at the median arm baseline of 25; paper: Emax; 0-50 scale (unitless)") # Table 1 WOMAC pain 'Emax' = 4.73 (RSE 7.20%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.427)
-    label("Log onset rate constant of the placebo response (paper: K; back-transform 0.427 /week)") # Table 1 WOMAC pain 'K' = 0.427 (RSE 15.0%); eResults 'onset rate (k) ... 0.427 ... week-1'; eMethods 5 THETA(2)
+    label("Log onset rate constant of the placebo response; paper: K; back-transform 0.427 /week (1/week)") # Table 1 WOMAC pain 'K' = 0.427 (RSE 15.0%); eResults 'onset rate (k) ... 0.427 ... week-1'; eMethods 5 THETA(2)
 
     e_score_womac_pain_emax <- 0.0646
-    label("Fractional change in Emax per point of arm baseline WOMAC pain above 25 (paper: theta baseline; 1/point)") # Table 1 WOMAC pain 'theta baseline' = 0.0646 (RSE 17.8%); eResults Equation 9; eMethods 5 THETA(3)
+    label("Fractional change in Emax per point of arm baseline WOMAC pain above 25; paper: theta baseline (unitless)") # Table 1 WOMAC pain 'theta baseline' = 0.0646 (RSE 17.8%); eResults Equation 9; eMethods 5 THETA(3)
 
     # Between-STUDY random effects (eMethods 3 Equations 2-3): additive on
     # Emax, exponential on k. Table 1 reports the square roots of the OMEGA
@@ -135,7 +135,7 @@ Wen_2022_osteoarthritis_womacpain_placebo_mbma <- function() {
 
     # Residual (eMethods 3 Equation 4; eMethods 5 Y = EFT + W * ERR(1)).
     addSd <- 3.92
-    label("Residual SD of the arm-mean WOMAC pain for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (points)") # Table 1 WOMAC pain 'epsilon' = 3.92 (RSE 11.2%), an SD in points
+    label("Residual SD of the arm-mean WOMAC pain for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (unitless)") # Table 1 WOMAC pain 'epsilon' = 3.92 (RSE 11.2%), an SD in points
   })
 
   model({

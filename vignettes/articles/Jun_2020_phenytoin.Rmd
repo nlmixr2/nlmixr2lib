@@ -1,0 +1,449 @@
+---
+title: "Phenytoin unbound PK with four protein-binding models (Jun 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phenytoin unbound PK with four protein-binding models (Jun 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jun et al. (2020) fitted one population PK structure for **unbound** phenytoin in 37
+hospitalised adults -- one compartment, first-order oral absorption with `F` and `ka`
+fixed, Michaelis-Menten elimination -- and then compared four ways of recovering the
+measured **total** concentration from the unbound one. Each binding model went through
+its own covariate search, so the paper reports four final models. All four are
+packaged:
+
+| Model | Binding equation (paper) | Covariates |
+|---|---|---|
+| `Jun_2020_phenytoin` (selected by the authors) | linear, Eq. 2: `Ctot = Cfree + Kb * Cfree` | WT, TBILI on Vmax; ALB on Kb |
+| `Jun_2020_phenytoin_winterTozer` | Winter-Tozer, Eq. 1: `Ctot = Cfree * (CF * albumin + 0.1) * 10` | WT on Vmax |
+| `Jun_2020_phenytoin_singleSite` | single saturable site, Eq. 3 | WT on Vmax; ALB on Bmax |
+| `Jun_2020_phenytoin_multipleSite` | two saturable sites, Eq. 4 (both KD fixed) | none |
+
+* Citation: `r rxode2::rxode(readModelDb("Jun_2020_phenytoin"))$reference`
+* Article: <https://doi.org/10.1007/s40268-020-00323-2> (open access; PMC7691416)
+
+```{r load-models}
+model_names <- c(
+  linear = "Jun_2020_phenytoin",
+  winterTozer = "Jun_2020_phenytoin_winterTozer",
+  singleSite = "Jun_2020_phenytoin_singleSite",
+  multipleSite = "Jun_2020_phenytoin_multipleSite"
+)
+mods <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+# Population
+
+Data were collected retrospectively at Vancouver General Hospital (31 August 2014 to
+31 August 2018) from 37 adults (> 18 years) who had received the same oral or
+intravenous phenytoin regimen for at least 5 days; each contributed one paired unbound
+and total concentration, sampled 3-24 h after a dose (median 10.5 h). Mean age was
+61.1 years (range 20-93), mean weight 68.5 kg (30-102), and 27 of 37 (73%) were male.
+Sixteen were in a general or neurosurgical intensive care unit. Mean serum albumin was
+2.64 g/dL (1.7-3.6) -- 94.6% had mild hypoalbuminaemia -- and the observed unbound
+fraction was 12.4 +/- 3.1% (median 11.8%). The mean dose was 378.5 mg/day (120-850) in
+one to three divided doses, 16 patients intravenous and 21 oral (Table 1 of the paper).
+Concentrations were measured by immunoassay. Race and ethnicity were not recorded.
+
+The same information is available programmatically via
+`readModelDb("Jun_2020_phenytoin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table cell. The structure is
+common to all four models; the values differ by model.
+
+| Equation / parameter | Linear | Winter-Tozer | Single site | Multiple site | Source |
+|---|---|---|---|---|---|
+| `F` (fixed) | 0.859 | 0.859 | 0.859 | 0.859 | Tables 3-4; Results (fixed from refs 24, 45) |
+| `ka` (1/h, fixed) | 0.225 | 0.225 | 0.225 | 0.225 | Tables 3-4 |
+| `Vd` (L) | 1650 | 1650 | 1440 | 1490 | Tables 3-4 |
+| `Vmax` (mg/h) | 15.3 | 11.7 | 13.2 | 13.0 | Tables 3-4; Eqs. 5, S4, S5 intercepts |
+| `Km` (mg/L) | 0.532 | 0.589 | 0.560 | 0.603 | Tables 3-4 |
+| `Kb` / `CF` | Kb 7.66 | CF 0.276 | -- | -- | Table 3 |
+| `Bmax` (mg/L) | -- | -- | 94.1 | 191, 61.5 | Table 4 |
+| `KD` (mg/L) | -- | -- | 11.1 | 38.8 fix, 24.3 fix | Table 4 |
+| WT exponent on Vmax | 2.04 | 2.11 | 1.21 | -- | Tables 3-4; Eqs. 5, S4, S5 |
+| TBILI coefficient on Vmax (per umol/L) | -0.0355 | -- | -- | -- | Table 3; Eq. 5 |
+| ALB exponent | 0.799 on Kb | 1 (implied by Eq. 1) | 0.823 on Bmax | -- | Table 3; Eqs. 6, S6 |
+| omega Vd / Vmax / Km | 0.417 / 0.377 / 0.985 | 0.513 / 0.263 / 0.847 | 0.605 / 0.177 / 0.752 | 0.619 / 0.255 / 0.907 | Tables 3-4 (SD scale) |
+| omega binding | Kb 0.0671 | CF 0.134 | Bmax 0.107, KD 0.122 | Bmax 0.179, 0.336 | Tables 3-4 |
+| prop. error free (b2) | 0.122 | 0.146 | 0.124 | 0.163 | Tables 3-4 |
+| prop. error total (b1) | 0.147 | 0.0883 | 0.0551 | 0.0909 | Tables 3-4 |
+| Structure | | | | | Figure 2; Results, Base Model Selection (Table 2 model 7) |
+
+Monolix reports each `omega` as the standard deviation of a log-normal random effect;
+the model files square it to the variance `ini()` takes.
+
+# Checks against numbers the paper prints
+
+## Unit conversions in the Discussion
+
+The Discussion converts the linear model's typical values to per-kilogram units using
+the cohort mean weight of 68.5 kg: Vmax 5.36 mg/day/kg and Vd 24.1 L/kg.
+
+```{r discussion-conversions}
+ini_lin <- mods$linear$iniDf
+th <- setNames(ini_lin$est, ini_lin$name)
+vmax_per_kg <- exp(th[["lvmax"]]) * 24 / 68.5
+vd_per_kg <- exp(th[["lvc"]]) / 68.5
+c(vmax_mg_day_kg = vmax_per_kg, vd_L_kg = vd_per_kg)
+stopifnot(
+  abs(vmax_per_kg - 5.36) < 0.01,
+  abs(vd_per_kg - 24.1) < 0.1
+)
+```
+
+The 5.36 mg/day/kg reproduces only with the bilirubin term at zero, i.e. it is the
+Table 3 Vmax of 15.3 mg/h itself (see *Assumptions and deviations* on the bilirubin
+centring).
+
+## Binding at the cohort medians
+
+At the Table 1 median albumin (2.7 g/dL) and median unbound concentration (1.1 mg/L),
+each binding model gives a typical total concentration and unbound fraction that can be
+set against the observed medians of 9.8 mg/L and 11.8%. These are medians of different
+quantities rather than a fitted identity, but a binding term in the wrong albumin unit
+(g/L against g/dL) or with a misread exponent misses by a factor of ten.
+
+```{r binding-medians}
+binding_tab <- lapply(names(mods), function(m) {
+  mod <- rxode2::zeroRe(mods[[m]])
+  # Load central so that the unbound concentration is 1.1 mg/L and read the
+  # algebraic total an instant later, before any elimination.
+  vc_m <- exp(mod$iniDf$est[mod$iniDf$name == "lvc"])
+  ev <- data.frame(
+    id = 1L, time = c(0, 1e-6), evid = c(1L, 0L), amt = c(1.1 * vc_m, 0),
+    cmt = "central", dvid = c(NA, 1L), WT = 70, ALB = 27, TBILI = 6
+  )
+  s <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
+  data.frame(model = m, Cc = s$Cc[1], Ctot = s$Ctot[1])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(fu_pct = 100 * Cc / Ctot)
+binding_tab |>
+  dplyr::rename(
+    "Model" = model, "Unbound (mg/L)" = Cc,
+    "Total (mg/L)" = Ctot, "Unbound fraction (%)" = fu_pct
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(binding_tab$fu_pct / 11.8 - 1) < 0.10),
+  all(abs(binding_tab$Ctot / 9.8 - 1) < 0.10)
+)
+```
+
+All four sit within 4% of the observed median unbound fraction. The Discussion's
+Eq. 7 makes the same point for the single-site model: with `KD` = 11.1 mg/L far above
+the observed unbound concentrations, `Bmax / KD` = 94.1 / 11.1 = 8.5 acts as a linear
+`Kb`, close to the linear model's 7.66.
+
+## Steady state against the Michaelis-Menten closed form
+
+For a constant-rate intravenous infusion `R` the unbound steady state is
+`Css = Km * R / (Vmax - R)`. A long typical-value infusion must reach it for every
+model; both sides use the same parameters, so the bound is tight.
+
+```{r mm-steady-state}
+R <- 8 # mg/h, i.e. 192 mg/day, below every model's typical Vmax
+ss_ev <- rxode2::et(amt = R * 24 * 400, rate = R, cmt = "central") |>
+  rxode2::et(24 * 400 - 1) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    dvid = ifelse(evid == 0, 1L, NA_integer_),
+    WT = 70, ALB = 27, TBILI = 6
+  )
+ss_tab <- lapply(names(mods), function(m) {
+  mod <- rxode2::zeroRe(mods[[m]])
+  th_m <- setNames(mod$iniDf$est, mod$iniDf$name)
+  vmax_m <- exp(th_m[["lvmax"]])
+  if ("e_tbili_vmax" %in% names(th_m)) {
+    vmax_m <- vmax_m * exp(th_m[["e_tbili_vmax"]] * 6)
+  }
+  km_m <- exp(th_m[["lkm"]])
+  s <- as.data.frame(rxode2::rxSolve(
+    mod,
+    events = ss_ev, rtol = 1e-10, atol = 1e-12,
+    returnType = "data.frame"
+  ))
+  data.frame(
+    model = m, vmax = vmax_m,
+    Css_closed = km_m * R / (vmax_m - R),
+    Css_solve = utils::tail(s$Cc, 1)
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(pct_diff = 100 * (Css_solve / Css_closed - 1))
+ss_tab |>
+  dplyr::rename(
+    "Model" = model, "Typical Vmax (mg/h)" = vmax,
+    "Closed-form Css (mg/L)" = Css_closed, "Solved Css (mg/L)" = Css_solve,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(ss_tab$pct_diff) < 0.5))
+```
+
+The approach to steady state is slow. Near steady state the unbound concentration
+relaxes with rate constant `Vmax * Km / (Km + Css)^2 / Vd`; with `Vd` of about 1500 L
+that is a half-life of about 11 to 24 days at 192 mg/day, which is why the infusion above
+runs 400 days, and it lengthens sharply as the input approaches `Vmax`.
+
+# PKNCA: typical patient on an oral maintenance regimen
+
+A typical 70 kg patient (albumin 27 g/L, bilirubin 6 umol/L) takes 100 mg orally every
+12 hours for 400 days. Because `Vd` is large, each dose changes the unbound
+concentration by only about 0.05 mg/L, so the steady-state average from PKNCA should
+equal the closed form at `R = F * 200 / 24` mg/h to well under 1%.
+
+```{r pknca-typical}
+tau <- 12
+n_dose <- 400 * 2
+po_ev <- rxode2::et(amt = 100, ii = tau, addl = n_dose - 1, cmt = "depot") |>
+  rxode2::et(seq((n_dose - 1) * tau, n_dose * tau, by = 0.25)) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    dvid = ifelse(evid == 0, 1L, NA_integer_),
+    WT = 70, ALB = 27, TBILI = 6
+  )
+typ <- lapply(names(mods), function(m) {
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[m]]),
+    events = po_ev,
+    returnType = "data.frame"
+  )) |>
+    dplyr::mutate(treatment = m, id = 1L)
+}) |>
+  dplyr::bind_rows()
+
+conc <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time = time - (n_dose - 1) * tau) |>
+  dplyr::select(id, time, Cc, treatment)
+dose <- data.frame(id = 1L, time = 0, amt = 100) |>
+  tidyr::crossing(treatment = names(mods))
+pk_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+pk_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = tau, cmax = TRUE, cmin = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    ss_tab |> dplyr::select(model, vmax),
+    by = c("treatment" = "model")
+  )
+th_by_model <- lapply(mods, function(mod) setNames(mod$iniDf$est, mod$iniDf$name))
+nca_wide$km <- vapply(nca_wide$treatment, function(m) exp(th_by_model[[m]][["lkm"]]), 0)
+R_po <- 0.859 * 200 / 24
+nca_wide <- nca_wide |>
+  dplyr::mutate(
+    cav_closed = km * R_po / (vmax - R_po),
+    pct_diff = 100 * (cav / cav_closed - 1)
+  )
+nca_wide |>
+  dplyr::select(treatment, cmax, cmin, cav, cav_closed, pct_diff) |>
+  dplyr::rename(
+    "Model" = treatment, "Cmax,ss unbound (mg/L)" = cmax,
+    "Cmin,ss unbound (mg/L)" = cmin, "Cavg,ss unbound (mg/L)" = cav,
+    "Closed-form Css (mg/L)" = cav_closed, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(nca_wide$pct_diff) < 1))
+```
+
+The paper reports no NCA, so there is no published table to compare against. At the
+cohort's median dose of 300 mg/day orally the input rate is close to every model's
+typical `Vmax`, where `Css = Km * R / (Vmax - R)` is very sensitive to the gap, so the
+four models' typical steady states spread widely although their `Vmax` estimates
+differ by under 25%:
+
+```{r css-300}
+R_300 <- 0.859 * 300 / 24
+css_300 <- nca_wide |>
+  dplyr::transmute(
+    model = treatment, vmax,
+    css = km * R_300 / (vmax - R_300)
+  )
+css_300 |>
+  dplyr::rename(
+    "Model" = model, "Typical Vmax (mg/h)" = vmax,
+    "Closed-form unbound Css at 300 mg/day oral (mg/L)" = css
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The observed unbound median of 1.1 mg/L came from patients whose doses had been
+adjusted by therapeutic drug monitoring, so a fixed-dose forward simulation is not
+expected to reproduce it.
+
+# Virtual cohort and simulated unbound and total concentrations
+
+Covariates are drawn to match Table 1: weight normal (mean 68.5, SD 15.6 kg), albumin
+normal (mean 2.64, SD 0.52 g/dL), total bilirubin log-normal with median 6 umol/L and
+mean 14.6 umol/L, each redrawn until it falls inside the Table 1 range. Each virtual
+patient takes 100 mg every 8 hours for 21 days, half intravenously (bolus) and half
+orally, and is sampled through the last dosing interval. Study patients had been on
+their regimen for at least 5 days; with these parameters a virtual patient can be
+still accumulating at 21 days, and those whose `Vmax` lies below the input rate never
+reach a steady state.
+
+```{r cohort}
+rxode2::rxSetSeed(20201020)
+draw_in_range <- function(n, rfun, lo, hi) {
+  x <- rfun(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rfun(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+n_per_route <- 100
+n_sub <- 2 * n_per_route
+sdlog_bili <- sqrt(2 * log(14.6 / 6))
+cov_df <- data.frame(
+  id = seq_len(n_sub),
+  route = rep(c("IV", "PO"), each = n_per_route),
+  WT = draw_in_range(n_sub, function(n) stats::rnorm(n, 68.5, 15.6), 30, 102),
+  ALB = 10 * draw_in_range(n_sub, function(n) stats::rnorm(n, 2.64, 0.52), 1.7, 3.6),
+  TBILI = draw_in_range(n_sub, function(n) stats::rlnorm(n, log(6), sdlog_bili), 2, 249)
+)
+tau_c <- 8
+n_dose_c <- 21 * 3
+obs_times <- seq((n_dose_c - 1) * tau_c, n_dose_c * tau_c, by = 1)
+cohort_ev <- lapply(seq_len(n_sub), function(i) {
+  cmt_i <- if (cov_df$route[i] == "IV") "central" else "depot"
+  rxode2::et(amt = 100, ii = tau_c, addl = n_dose_c - 1, cmt = cmt_i) |>
+    rxode2::et(obs_times) |>
+    as.data.frame() |>
+    dplyr::mutate(id = cov_df$id[i])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(dvid = ifelse(evid == 0, 1L, NA_integer_)) |>
+  dplyr::left_join(cov_df, by = "id")
+
+sim <- lapply(names(mods), function(m) {
+  as.data.frame(rxode2::rxSolve(mods[[m]],
+    events = cohort_ev,
+    keep = c("route", "ALB"), returnType = "data.frame"
+  )) |>
+    dplyr::mutate(model = m)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(tad = time - (n_dose_c - 1) * tau_c)
+```
+
+## Unbound fraction
+
+For the linear and Winter-Tozer models the unbound fraction depends only on albumin
+and the binding random effect, so its cohort median should sit near the observed 11.8%.
+
+```{r cohort-fu}
+fu_tab <- sim |>
+  dplyr::filter(tad == 8) |>
+  dplyr::mutate(fu_pct = 100 * Cc / Ctot) |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    median_fu = stats::median(fu_pct),
+    p05_fu = stats::quantile(fu_pct, 0.05),
+    p95_fu = stats::quantile(fu_pct, 0.95),
+    median_Cc = stats::median(Cc),
+    median_Ctot = stats::median(Ctot),
+    .groups = "drop"
+  )
+fu_tab |>
+  dplyr::rename(
+    "Model" = model, "Median fu (%)" = median_fu, "5th pct fu (%)" = p05_fu,
+    "95th pct fu (%)" = p95_fu, "Median unbound trough (mg/L)" = median_Cc,
+    "Median total trough (mg/L)" = median_Ctot
+  ) |>
+  knitr::kable(digits = 2)
+lin_fu <- fu_tab$median_fu[fu_tab$model %in% c("linear", "winterTozer")]
+stopifnot(all(abs(lin_fu / 11.8 - 1) < 0.10))
+```
+
+The observed unbound fraction ranged 7.1-19.4% across the 37 patients (Table 1), and
+the simulated 5th-95th percentiles of every model fall inside that range.
+
+## Total against unbound (Figure 1)
+
+```{r fig1, fig.cap = "Simulated total against unbound phenytoin at trough (8 h after a dose) for the four binding models, compare Figure 1 of Jun 2020 (observed pairs from 37 patients; the paper's regression line runs from about (0.5, 4) to (3.5, 27) mg/L)."}
+sim |>
+  dplyr::filter(tad == 8, Cc < 4) |>
+  ggplot(aes(Cc, Ctot)) +
+  geom_point(alpha = 0.3, size = 0.8) +
+  facet_wrap(~model) +
+  labs(x = "Unbound phenytoin (mg/L)", y = "Total phenytoin (mg/L)") +
+  coord_cartesian(xlim = c(0, 4), ylim = c(0, 30))
+```
+
+## Unbound concentration over the dosing interval (Figure 5)
+
+```{r fig5, fig.cap = "Simulated unbound phenytoin over the last 8-h dosing interval, linear-binding model: median and 5th-95th percentiles. Compare the pcVPC in Figure 5 of Jun 2020 (median about 1.4-1.7 mg/L between 6 and 11 h). The regimen here is fixed, whereas the paper's patients were on individually titrated doses."}
+sim |>
+  dplyr::filter(model == "linear") |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Unbound phenytoin (mg/L)")
+```
+
+# Assumptions and deviations
+
+* **Bilirubin enters Vmax uncentred.** Eq. 5 prints
+  `log(Vmax) = 2.73 + 2.04 * log(weight/70) - 0.0355 * bilirubin + eta`, and supplement
+  Eq. S1 states that untransformed covariates enter as `beta * covariate` with no
+  centring. The model follows the printed equation, so the Table 3 Vmax of 15.3 mg/h is
+  the value at bilirubin 0, and the typical Vmax at the cohort median of 6 umol/L is
+  12.4 mg/h. The Discussion's 5.36 mg/day/kg reproduces the 15.3 mg/h value, which it
+  uses as the typical Vmax without the bilirubin term. The bootstrap 95% interval the
+  paper prints for this coefficient (-0.456 to -0.0136) is far wider than its 11.3%
+  RSE implies; the point estimate is used as printed.
+* **Winter-Tozer written as linear binding.** Eq. 1,
+  `Ctot = Cfree * (CF * albumin + 0.1) * 10`, equals `Cfree * (1 + 10 * CF * albumin)`,
+  i.e. the linear model with a bound-to-unbound ratio proportional to albumin. The file
+  encodes it that way, `kns = 10 * CF * 2.7 * (albumin / 2.7)^1` with the exponent
+  `fixed(1)`, so all four binding models share one parameterisation; `CF = 0.276`
+  appears literally in the `ini()` expression and the log-normal IIV on `CF` is the
+  same IIV on `kns`.
+* **Albumin units.** The paper's albumin is in g/dL; the library's `ALB` column is g/L,
+  and each model converts it inline (`alb_gdL <- ALB * 0.1`) so the printed references
+  (2.7 g/dL) and coefficients are unchanged.
+* **Site pairing in the multiple-site model.** Table 4 prints two `Bmax` values (191 and
+  61.5 mg/L), their two `omega` values, and two fixed `KD` values (38.8 and 24.3 mg/L) as
+  stacked pairs in single cells. Site 1 takes the first entry of each pair; the paper
+  does not state the pairing otherwise.
+* **Intravenous doses as boluses into `central`.** Figure 2 draws IV input directly into
+  the unbound compartment; the paper gives no infusion duration. Users simulating
+  infusions can add `rate` or `dur` to the dose records.
+* **Unbound-parameterised disposition.** `Vd` relates the whole administered amount to
+  the **unbound** concentration (Figure 2), so `central / vc` is the unbound
+  concentration `Cc`, and the total `Ctot` is an algebraic transform that does not feed
+  back on elimination.
+* **Formulation.** The paper tested oral formulation (extended-release capsule against
+  suspension) as a covariate and did not retain it; the packaged models use one oral
+  `F` and `ka` for both.
+* **Fixed-dose simulations.** The cohort above uses one regimen for everyone. The study
+  patients were on therapeutic-drug-monitoring-adjusted doses, so the simulated
+  concentrations are an illustration, not a reproduction of Figure 5.

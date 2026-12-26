@@ -83,7 +83,7 @@ Langdon_2010_PF00821385_human <- function() {
     # PK structural parameters -- Langdon 2010 Table 2 (human final NONMEM
     # estimate; SE and bootstrap 95% CI as reported).
     # =====================================================================
-    lfdepot <- fixed(log(1)); label("Oral bioavailability (absolute F unknown)")  # Table 2: F = 1 (FIXED)
+    lfdepot <- fixed(log(1)); label("Oral bioavailability; absolute F unknown (fraction)")  # Table 2: F = 1 (FIXED)
     lka     <- log(0.599);    label("First-order oral absorption rate constant ka (1/h)")     # Table 2: ka = 0.599 1/h (SE 0.0101; bootstrap 95% CI 0.582 - 0.616)
     lcl     <- log(36.7);     label("Apparent clearance CL/F (L/h)")                          # Table 2: CL/F = 36.7 L/h (SE 2.55; bootstrap 95% CI 32.8 - 40.9)
     lvc     <- log(18.4);     label("Apparent central volume Vc/F (L)")                       # Table 2: Vc/F = 18.4 L (SE 3.08; bootstrap 95% CI 14.2 - 24.3)
@@ -95,10 +95,10 @@ Langdon_2010_PF00821385_human <- function() {
     # estimate). Equation 1 (placebo pulse rate cosine) and Equation 2
     # (linear free-drug effect) on page 338.
     # =====================================================================
-    lbase  <- log(61.5); label("Baseline supine pulse rate (bpm)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
-    lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (bpm)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
+    lbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
+    lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (beats/min)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
     lpeak  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
-    lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration (bpm per uM free)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
+    lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration; per uM free (beats/min/uM)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
 
     # Reference unbound fraction. FIXED via back-calculation from the
     # canine Introduction text ('unbound Cmax = 56 uM' at 20 mg/kg oral
@@ -107,7 +107,7 @@ Langdon_2010_PF00821385_human <- function() {
     # quantify fu directly for either species; the a chosen value fu =
     # 0.64 is applied to both dog and human models for consistency (no
     # species-difference in fu is reported). See vignette Errata.
-    lfu <- fixed(log(0.64)); label("Plasma unbound fraction (back-calculated)")        # vignette Errata (not in source); back-calculation from paper Introduction
+    lfu <- fixed(log(0.64)); label("Plasma unbound fraction; back-calculated (fraction)")        # vignette Errata (not in source); back-calculation from paper Introduction
 
     # =====================================================================
     # IIV. Per Methods paragraph 'Human pharmacokinetic-pharmacodynamic
@@ -138,8 +138,8 @@ Langdon_2010_PF00821385_human <- function() {
     # editorial inconsistency -- a log-scale SD is dimensionless.
     # PD: additive on supine pulse rate per Methods + Table 2.
     # =====================================================================
-    expSd    <- 0.658; label("PK residual error -- log-scale additive SD (dimensionless)")    # Table 2: PK residual error = 0.658 (SE 0.0615; bootstrap 95% CI 0.546 - 0.759); Methods 'additive error on the log-transformed concentrations'
-    addSd_HR <- 4.77;  label("Additive PD residual error on supine pulse rate (bpm)")         # Table 2: PD additive residual error = 4.77 bpm (SE 0.309; bootstrap 95% CI 4.28 - 5.23)
+    expSd    <- 0.658; label("PK residual error -- log-scale additive SD (unitless)")    # Table 2: PK residual error = 0.658 (SE 0.0615; bootstrap 95% CI 0.546 - 0.759); Methods 'additive error on the log-transformed concentrations'
+    addSd_HR <- 4.77;  label("Additive PD residual error on supine pulse rate (beats/min)")         # Table 2: PD additive residual error = 4.77 bpm (SE 0.309; bootstrap 95% CI 4.28 - 5.23)
   })
 
   model({

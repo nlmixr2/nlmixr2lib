@@ -73,13 +73,13 @@ Hong_2026_datopotamab_sae <- function() {
     # expit(a + b * CAV) on the 323 pixel columns of the Figure 4 top-right
     # model-predicted median gives the values below, with a largest
     # residual of 0.004 on the probability scale.
-    logite0 <- -1.851; label("Logit of the serious TEAE probability at zero DXd exposure (unitless logit)") # back-solved from the Figure 4 top-right drug-effect curve
+    logite0 <- -1.851; label("Logit of the serious TEAE probability at zero DXd exposure (unitless)") # back-solved from the Figure 4 top-right drug-effect curve
     e_cav_logit <- 1.487; label("Change in the logit per unit of DXd Cav (1/(ng/mL))") # back-solved from the Figure 4 top-right drug-effect curve
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
     # the model. Not from the source.
-    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

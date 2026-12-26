@@ -88,8 +88,8 @@ Gebhard_2023_methotrexate <- function() {
     lka <- fixed(log(26.64));                label("ka: first-order absorption rate constant (1/day)")                  # Gebhard 2023 Suppl Table S1: ka^MTX = 26.64 1/day
     lvc <- fixed(log(11.606));               label("V_C: central volume per body-surface area (L/m^2)")                 # Gebhard 2023 Suppl Table S1: V_C^MTX = 11.606 L/m^2
     lvp <- fixed(log(4.347));                label("V_P: peripheral volume per body-surface area (L/m^2)")               # Gebhard 2023 Suppl Table S1: V_P^MTX = 4.347 L/m^2
-    lcl <- fixed(log(14.2944 * 11.606));     label("CL: total clearance per body-surface area (L/day/m^2) = ke * V_C")   # Gebhard 2023 Suppl Table S1: ke^MTX = 14.2944 1/day, V_C^MTX = 11.606 L/m^2
-    lq  <- fixed(log(0.9888 * 11.606));      label("Q: intercompartmental clearance per body-surface area (L/day/m^2) = k_cp * V_C") # Gebhard 2023 Suppl Table S1: k_cp = 0.9888 1/day, V_C^MTX = 11.606 L/m^2
+    lcl <- fixed(log(14.2944 * 11.606));     label("CL: total clearance per body-surface area; = ke * V_C (L/day/m^2)")   # Gebhard 2023 Suppl Table S1: ke^MTX = 14.2944 1/day, V_C^MTX = 11.606 L/m^2
+    lq  <- fixed(log(0.9888 * 11.606));      label("Q: intercompartmental clearance per body-surface area; = k_cp * V_C (L/day/m^2)") # Gebhard 2023 Suppl Table S1: k_cp = 0.9888 1/day, V_C^MTX = 11.606 L/m^2
 
     # -------------------------------------------------------------------------
     # Dose-dependent bioavailability (model variant PK^MTX_bio),
@@ -100,7 +100,7 @@ Gebhard_2023_methotrexate <- function() {
     # All three constants are fixed literature values, not estimated here.
     # -------------------------------------------------------------------------
     lfdepot      <- fixed(log(1));     label("F0: bioavailability anchor before the dose-dependent reduction (fraction)") # Gebhard 2023 Suppl Table S1: the printed formula is 1 - 0.77 * MTX / (15.01 + MTX), i.e. an anchor of 1
-    limax_fdepot <- fixed(log(0.77));  label("Imax: maximum fractional reduction in bioavailability (dimensionless)")     # Gebhard 2023 Suppl Table S1: numerator coefficient 0.77
+    limax_fdepot <- fixed(log(0.77));  label("Imax: maximum fractional reduction in bioavailability (unitless)")     # Gebhard 2023 Suppl Table S1: numerator coefficient 0.77
     ld50_fdepot  <- fixed(log(15.01)); label("D50: MTX dose giving half the maximal bioavailability reduction (mg/m^2)")  # Gebhard 2023 Suppl Table S1: denominator constant 15.01 mg/m^2
 
     # =========================================================================

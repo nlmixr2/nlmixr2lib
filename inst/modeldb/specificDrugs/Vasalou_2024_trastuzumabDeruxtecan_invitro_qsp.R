@@ -59,10 +59,10 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
 
   ini({
     # Table S1 values for T-DXd in NCI-N87 cells
-    ncell <- fixed(1.2e6); label("Number of cells in culture, N87") # Table S1: N cell N87 1200000, Fixed
+    ncell <- fixed(1.2e6); label("Number of cells in culture, N87 (unitless)") # Table S1: N cell N87 1200000, Fixed
     mv <- fixed(0.0015); label("Medium volume MV (L)") # Table S1: 0.0015, Fixed
     vcell <- fixed(3e-12); label("Volume of a single cell (L)") # Table S2: Vcell 3*10^-12, 'Fixed [3]' (Singh and Shah, the in-vitro model source)
-    ag_cell <- fixed(3.5e6); label("Antigen (HER2) receptors per cell, N87") # Table S1: Ag cell N87 3.5*10^6
+    ag_cell <- fixed(3.5e6); label("Antigen (HER2) receptors per cell, N87 (receptor/cell)") # Table S1: Ag cell N87 3.5*10^6
     lkoff <- fixed(log(0.014)); label("ADC/antigen dissociation rate koff (1/h)") # Table S1: Koff = 0.014 (Maas), Fixed
     kd <- fixed(0.047); label("ADC/antigen equilibrium dissociation constant KD (nM)") # Table S1: KD 0.047 for T-DXd, Fixed; Kon = koff/KD = 0.3
     lkint <- log(0.015); label("Internalization rate of ADC/antigen complex kint (1/h)") # Table S1: N87 0.015 (15%CV), model fit

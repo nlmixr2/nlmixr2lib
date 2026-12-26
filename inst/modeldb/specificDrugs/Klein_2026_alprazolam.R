@@ -181,7 +181,7 @@ Klein_2026_alprazolam <- function() {
     # so the fraction was estimated on the logit scale, and the IIV below is a
     # normal deviate on that same scale. logit(1 - p) = -logit(p), so taking the
     # complement leaves the variance unchanged.
-    logitfdepot <- qlogis(1 - 0.369); label("Logit of the fraction of the dose entering the first-order depot arm (logit units)")  # Table S3: F2 (fast absorption fraction) 0.369 (95% CI 0.156-0.649), so fdepot = 1 - 0.369 = 0.631
+    logitfdepot <- qlogis(1 - 0.369); label("Logit of the fraction of the dose entering the first-order depot arm (unitless)")  # Table S3: F2 (fast absorption fraction) 0.369 (95% CI 0.156-0.649), so fdepot = 1 - 0.369 = 0.631
 
     # ---------------------------------------------------------------
     # Covariate effects

@@ -155,7 +155,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     lkout <- fixed(log(0.2))
     label("NKp46+ NK cell turnover rate constant (1/h)") # Table 1 NHP: kout = 0.2 (footnote j: calibrated)
     lslope_nk <- log(5.72)
-    label("Slope of synapse-driven NK-cell redistribution (per 1e9 x synapse in nmol/L)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
+    label("Slope of synapse-driven NK-cell redistribution; per 1e9 x synapse in nmol/L (not stated)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
 
     # Baseline cell counts. The paper mapped each animal's observed baselines as
     # regressors; the cohort medians are carried here and can be overridden per
@@ -214,9 +214,12 @@ Choi_2024_cd123nkce_nhp <- function() {
     kon2 <- koff2 / kd_cd123
 
     # Anti-drug antibody switch (Appendix S1 Eq 14): after TADA, KADA adds a
-    # first-order elimination and the IV and SC inputs to central stop.
+    # first-order elimination and the IV and SC inputs to central stop. The
+    # onset is a model event, so the solver restarts at TADA instead of
+    # stepping across the switch.
+    mtime(t_ada) <- tada
     ada_on <- 0
-    if (t > tada) ada_on <- 1
+    if (t >= t_ada) ada_on <- 1
 
     # Baseline blood CD123 (nmol/L) and non-blood CD123 pool (Appendix S1 Eq 18)
     blood_cd123_0 <- rbase_cd123 * cd123_receptors * 1e6 / navo

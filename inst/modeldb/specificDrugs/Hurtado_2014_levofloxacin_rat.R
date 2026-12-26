@@ -98,10 +98,10 @@ Hurtado_2014_levofloxacin_rat <- function() {
     label("Central volume of distribution V1 (L)")                             # Hurtado 2014 Table 2: V1 = 0.38 L
 
     lq <- log(2.27 * 0.38)
-    label("Inter-compartmental clearance Q (L/h) [Q = k12 * V1]")               # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L -> Q = 0.8626 L/h
+    label("Inter-compartmental clearance Q; [Q = k12 * V1] (L/h)")               # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L -> Q = 0.8626 L/h
 
     lvp <- log(2.27 * 0.38 / 1.44)
-    label("Peripheral volume of distribution Vp (L) [Vp = k12 * V1 / k21]")     # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L, k21 = 1.44 /h -> Vp = 0.5990 L
+    label("Peripheral volume of distribution Vp; [Vp = k12 * V1 / k21] (L)")     # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L, k21 = 1.44 /h -> Vp = 0.5990 L
 
     lk13 <- log(0.69)
     label("First-order uptake rate central -> prostate k13 (1/h)")             # Hurtado 2014 Table 2: k13 = 0.69 /h
@@ -116,7 +116,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     label("Maximum saturable efflux velocity Vmax (mg/h)")                     # Hurtado 2014 Table 2: Vmax = 7.19 ug/h = 7.19e-3 mg/h (converted to internal mg units)
 
     lkm <- log(0.35)
-    label("Michaelis-Menten constant kM (ug/mL = mg/L)")                       # Hurtado 2014 Table 2: kM = 0.35 ug/mL (numerically equal to 0.35 mg/L)
+    label("Michaelis-Menten constant kM (ug/mL)")                       # Hurtado 2014 Table 2: kM = 0.35 ug/mL (numerically equal to 0.35 mg/L)
 
     # --------------------------------------------------------------------
     # Inter-individual variability. Hurtado 2014 Methods reports lognormal

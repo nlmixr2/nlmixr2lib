@@ -163,7 +163,7 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     lvc_gefitinib <- log(1.40)
     label("Gefitinib apparent volume of distribution V at zero dose (L)") # Table 2: V gefitinib = 1.40 (RSE 11%)
     e_cohdose_vc <- 0.00772
-    label("Gefitinib linear decrease of V per mg/kg dose, I (L per mg/kg)") # Table 2: I gefitinib = 0.00772 (RSE 22%); erlotinib 0 (X)
+    label("Gefitinib linear decrease of V per mg/kg dose, I (L/(mg/kg))") # Table 2: I gefitinib = 0.00772 (RSE 22%); erlotinib 0 (X)
 
     # --- Tumor growth (shared by both drugs; Table 2) ------------------------
     ltumorExpGrowth <- log(0.217)
@@ -191,7 +191,7 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     # Not identifiable in the fit (Fig. 1 legend), so it is off by default.
     # The authors' simulations set k2R = 9.21e-5 L/ug/day (supplement S4/S5).
     drugSlope_resistant <- fixed(0)
-    label("Potency on resistant cells above the threshold k2R (L/ug/day); 0 in the fitted model") # Fig. 1 legend; Eq. 17; S4/S5 code uses 0.0000921 for simulations
+    label("Potency on resistant cells above the threshold k2R; 0 in the fitted model (L/ug/day)") # Fig. 1 legend; Eq. 17; S4/S5 code uses 0.0000921 for simulations
     lcthres <- fixed(log(7152))
     label("Total plasma threshold concentration for killing resistant cells Cth (ug/L)") # Eq. 18: 1 uM x 393.4 g/mol / fu 0.055; S4/S5 code 'Cth = 7152'
 
@@ -216,11 +216,11 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     propSd_tumor_vol <- 0.136
     label("Proportional residual error on tumor volume (fraction)") # Table 1: residual error, acquired resistance model = 0.136
     addSd_tumor_vol <- fixed(0)
-    label("Additive residual error on tumor volume (mm^3); not reported") # Methods: combined error model; additive value not reported
+    label("Additive residual error on tumor volume; not reported (mm^3)") # Methods: combined error model; additive value not reported
     # PK: proportional error (Methods); value from the earlier PK report, not
     # printed here.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma concentration (fraction); not reported") # Methods: PK residual error proportional; value not reported
+    label("Proportional residual error on plasma concentration; not reported (fraction)") # Methods: PK residual error proportional; value not reported
   })
 
   model({

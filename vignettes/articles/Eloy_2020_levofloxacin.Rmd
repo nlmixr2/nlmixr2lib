@@ -1,0 +1,372 @@
+---
+title: "Levofloxacin (Eloy 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin (Eloy 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Eloy_2020_levofloxacin")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3390/antibiotics9070401> (open access, PMC7399966)
+* Supplement (Table S1): <https://www.mdpi.com/2079-6382/9/7/401/s1>
+* Model: `Eloy_2020_levofloxacin`
+
+```{r description, echo = FALSE, results = "asis"}
+cat(ui$description, "\n")
+```
+
+# Population
+
+Eloy 2020 is a prospective routine-care study of 59 adults (28 men, 31 women)
+hospitalised at the Hopital Europeen Georges Pompidou (Paris) between April
+2016 and December 2017 for a bone and joint infection, mostly spine (57%) or
+limb (33%) surgical-site infections, three quarters with surgical material
+(Table 1). Mean age was 57.5 years (SD 20.1), mean body weight 72.1 kg (SD
+15.9) and mean MDRD-estimated glomerular filtration rate 104.8
+mL/min/1.73 m^2 (SD 46.4). Patients on renal replacement therapy were
+excluded. Most received oral levofloxacin 750 mg once daily (45 patients);
+the others took 500 mg once daily (5), 500 mg twice daily (8) or 750 mg
+twice daily (1), and 31 also received rifampicin. After at least 2-3 days of
+treatment, a trough was drawn followed by samples 1 h and 3 h after the next
+intake and just before the following one, giving 197 concentrations.
+
+```{r population}
+str(ui$population[c("n_subjects", "n_observations", "sex_female_pct",
+                    "age_mean", "renal_function", "dose_range")])
+```
+
+# Source trace
+
+Every value is also carried as an in-file comment next to its `ini()` entry in
+`inst/modeldb/specificDrugs/Eloy_2020_levofloxacin.R`.
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: one compartment, first-order absorption and elimination, proportional error | -- | Results 2.2; Abstract |
+| `lka` | log(0.895) 1/h | Table 2 Ka |
+| `lcl` | log(6.10) L/h | Table 2 CL/F; Results 2.2 equation |
+| `lvc` | log(90.6) L | Table 2 V/F |
+| `e_age_cl` | -0.52 | Table 2 theta AGE,CL; Results 2.2 `(AGE/58)^-0.52` |
+| `e_crcl_cl` | 0.48 | Table 2 theta GFR,CL; Results 2.2 `(GFR/105)^0.48` |
+| Covariate centring | AGE 58 years, GFR 105 mL/min/1.73 m^2 | Results 2.2 equation; Table 1 means 57.5 and 104.8 |
+| `etalcl` | 0.157 (variance) | Table 2 omega CL/F; Abstract 40% IIV = sqrt(0.157) |
+| `etalvc` | 0.061 (variance) | Table 2 omega V/F; Abstract 25% IIV = sqrt(0.061) |
+| `etalcl`-`etalvc` covariance (fixed) | 0.043 | Table 2 Cov CL,V (RSE 'NE'); Results 2.2 (fixed at its base-model estimate) |
+| `propSd` | sqrt(0.118) = 0.3435 | Table 2 sigma (NONMEM variance) |
+
+# Clearance of published cohorts (Supplemental Table S1)
+
+The authors checked their clearance model against ten earlier levofloxacin
+population PK studies by evaluating it at each study's mean age and mean
+renal function (Supplemental Table S1, column "CL/F or CL* calculated with
+the present final model"). Evaluating the packaged model's typical value at
+the same inputs reproduces that column, which pins the clearance equation,
+its centring values and both exponents.
+
+```{r table-s1}
+theta <- ui$theta
+cl_typical <- function(age, gfr) {
+  exp(theta[["lcl"]]) * (age / 58)^theta[["e_age_cl"]] *
+    (gfr / 105)^theta[["e_crcl_cl"]]
+}
+
+table_s1 <- tibble::tribble(
+  ~context,                                  ~age, ~renal, ~observed, ~published,
+  "Severe community-acquired infections",    46.9,  86.4,   "9.27",     6.20,
+  "Critically ill",                          61.0,  70.0,   "8.66",     4.89,
+  "Healthy volunteers (oral)",               28.0, 114.0,   "10.8",     9.27,
+  "Elderly",                                 81.2,  30.2,   "2.53-3.04", 2.82,
+  "Pulmonary tuberculosis",                  44.0,  79.0,   "7.63",     6.14,
+  "Healthy volunteers (IV)",                 55.7, 105.4,   "7.40",     6.24,
+  "Lower respiratory tract infections",      41.5, 100.2,   "8.97",     7.10,
+  "Haematological malignancies",             56.7,  93.8,   "5.80",     5.85,
+  "Acute infections",                        54.4,  80.6,   "6.19",     5.55,
+  "Healthy volunteers (IV, young)",          24.6, 125.9,   "10.2",     10.4
+) |>
+  mutate(model = cl_typical(age, renal))
+
+table_s1 |>
+  mutate(model = round(model, 2)) |>
+  rename(
+    "Clinical context" = context,
+    "Mean age (years)" = age,
+    "Mean CLcr or GFR" = renal,
+    "Observed CL/F in that study (L/h)" = observed,
+    "Eloy 2020 Table S1 (L/h)" = published,
+    "Packaged model (L/h)" = model
+  ) |>
+  knitr::kable(caption = "Typical CL/F at each study's mean covariates: Supplemental Table S1 against the packaged model.")
+
+# Both sides are the same deterministic equation, so only the two-decimal
+# rounding of the printed column separates them.
+stopifnot(all(abs(table_s1$model / table_s1$published - 1) < 0.01))
+```
+
+The authors entered creatinine clearance (mL/min) in the GFR slot for the
+studies that reported only creatinine clearance, as the table shows; the
+model itself was fitted to MDRD GFR in mL/min/1.73 m^2.
+
+# Exposure by age and renal function (Table 3)
+
+## Closed form
+
+At steady state the AUC over a 24 h dosing interval is `dose / (CL/F)`, and
+CL/F is log-normal with variance `omega^2 = 0.157`, so the mean AUC is
+`750 / CL_typical * exp(omega^2 / 2)` and the probability of reaching
+AUC/MIC >= 100 is `pnorm((log(750 / CL_typical) - log(100 * MIC)) / omega)`.
+V/F, ka and the residual error do not enter. Evaluating these on the grid of
+Table 3 gives the paper's 4000-patient Monte Carlo results directly.
+
+```{r table3-closed-form}
+omega2_cl <- ui$omega["etalcl", "etalcl"]
+grid <- expand.grid(AGE = c(30, 50, 70), CRCL = c(40, 70, 100, 130, 160))
+published <- grid |>
+  mutate(
+    # Table 3: mean AUC (mg*h/L); Tables 4 and 5: PTA (%) for MIC 1 and 0.5 mg/L
+    auc_mean = c(147, 196, 233, 115, 148, 176, 98, 128, 154,
+                 84, 109, 132, 79, 100, 122),
+    auc_sd = c(59, 82, 97, 45, 60, 73, 40, 52, 65, 33, 43, 52, 35, 42, 51),
+    pta_mic1 = c(80, 93, 97, 56, 81, 91, 40, 65, 84, 26, 52, 69, 20, 40, 62),
+    pta_mic05 = c(99, 100, 100, 99, 99, 100, 94, 98, 99, 87, 97, 99, 81, 95, 98)
+  )
+
+closed <- published |>
+  mutate(
+    cl = cl_typical(AGE, CRCL),
+    cf_mean = 750 / cl * exp(omega2_cl / 2),
+    cf_sd = cf_mean * sqrt(exp(omega2_cl) - 1),
+    cf_pta1 = 100 * pnorm((log(750 / cl) - log(100)) / sqrt(omega2_cl)),
+    cf_pta05 = 100 * pnorm((log(750 / cl) - log(50)) / sqrt(omega2_cl))
+  )
+
+closed |>
+  transmute(
+    "Age (years)" = AGE,
+    "GFR (mL/min/1.73 m^2)" = CRCL,
+    "Table 3 AUC" = sprintf("%.0f +/- %.0f", auc_mean, auc_sd),
+    "Closed-form AUC" = sprintf("%.0f +/- %.0f", cf_mean, cf_sd),
+    "Table 4 PTA, MIC 1" = pta_mic1,
+    "Closed-form PTA, MIC 1" = round(cf_pta1),
+    "Table 5 PTA, MIC 0.5" = pta_mic05,
+    "Closed-form PTA, MIC 0.5" = round(cf_pta05)
+  ) |>
+  knitr::kable(caption = "Mean +/- SD steady-state AUC0-24 (mg*h/L) and probability (%) of AUC/MIC >= 100 for 750 mg once daily.")
+
+# The published side is a 4000-patient Monte Carlo estimate, so it carries
+# about 1% sampling error in the mean and about 1 point in each PTA.
+stopifnot(
+  all(abs(closed$cf_mean / closed$auc_mean - 1) < 0.05),
+  all(abs(closed$cf_pta1 - closed$pta_mic1) < 5),
+  all(abs(closed$cf_pta05 - closed$pta_mic05) < 5)
+)
+```
+
+All fifteen means agree within 2.5% and all thirty probabilities within a few
+percentage points, which also confirms that Table 2 prints the OMEGA
+variances (a standard deviation of 0.157 would give an AUC coefficient of
+variation of 16% instead of the 40% that Table 3 shows).
+
+## Stochastic simulation and PKNCA
+
+The same grid is simulated with the packaged model: 100 virtual patients per
+age and GFR combination receive 750 mg once daily for seven days, and PKNCA
+computes AUC0-24 over the seventh dosing interval (144-168 h), when the
+typical elimination half-life of about 10 h has long reached steady state.
+
+```{r simulate}
+n_per_arm <- 100
+cohort <- grid |>
+  mutate(arm = sprintf("AGE %d, GFR %d", AGE, CRCL)) |>
+  slice(rep(seq_len(n()), each = n_per_arm)) |>
+  mutate(id = row_number())
+
+dose_events <- rxode2::et(amt = 750, ii = 24, addl = 6, cmt = "depot") |>
+  rxode2::et(c(0, seq(144, 168, by = 1)), cmt = "central") |>
+  as.data.frame()
+
+events <- merge(
+  cohort,
+  dose_events[, setdiff(names(dose_events), "id")],
+  by = NULL
+) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(2020)
+sim <- rxode2::rxSolve(mod, events, keep = "arm", returnType = "data.frame")
+```
+
+```{r pknca}
+nca_input <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, arm, time, Cc)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, arm, time, amt)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_input, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id),
+  intervals = data.frame(start = 144, end = 168, auclast = TRUE)
+))
+
+# Table 3 reports the mean over patients, so aggregate by mean here
+# (ncaComparisonTable() would otherwise take the median).
+sim_mean <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(arm, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+reference <- published |>
+  transmute(arm = sprintf("AGE %d, GFR %d", AGE, CRCL), auclast = auc_mean)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_mean, reference,
+  by = "arm",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(
+  cmp |> rename("Age and GFR" = arm),
+  caption = "Mean steady-state AUC0-24 for 750 mg once daily: Table 3 of Eloy 2020 against the simulation."
+)
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r nca-assert}
+chk <- sim_mean |>
+  inner_join(reference, by = "arm") |>
+  mutate(pct_diff = 100 * (PPORRES / auclast - 1))
+stopifnot(
+  # Structural: a mis-transcribed CL/F, exponent, centring value or dose
+  # moves every arm by tens of percent.
+  abs(median(chk$pct_diff)) < 5,
+  # Envelope: each arm mean has about 4% Monte Carlo error at 100 patients.
+  quantile(abs(chk$pct_diff), 0.9) < 15
+)
+```
+
+```{r auc-figure}
+as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(distinct(cohort, arm, AGE, CRCL), by = "arm") |>
+  ggplot(aes(factor(CRCL), PPORRES, fill = factor(AGE))) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  labs(x = "GFR (mL/min/1.73 m^2)", y = "Steady-state AUC0-24 (mg*h/L)",
+       fill = "Age (years)",
+       title = "Levofloxacin 750 mg once daily",
+       caption = "Simulated counterpart of Table 3 of Eloy 2020; dashed line: AUC/MIC = 100 at MIC 1 mg/L.") +
+  theme_minimal()
+```
+
+# Concentration-time profile (Figure 3)
+
+Figure 3 of the paper is a prediction- and variability-corrected VPC of all
+observed concentrations against time after dose. The cohort below draws age
+and GFR from the Table 1 means and standard deviations (age normal, truncated
+to 18-95 years; GFR log-normal) and gives 750 mg once daily, the regimen of
+45 of the 59 patients. The 2.5th, 50th and 97.5th percentiles of the
+simulated observations (residual error included) are plotted over the
+seventh dosing interval. Figure 3 shows an observed median of roughly
+5-8 mg/L between 1 and 5 h after the dose and about 2 mg/L just before the
+next dose, with the 97.5th percentile near 15 mg/L early in the interval.
+
+```{r figure-3}
+set.seed(2020)
+n_vpc <- 200
+gfr_sdlog <- sqrt(log(1 + (46.4 / 104.8)^2))
+vpc_cohort <- data.frame(
+  id = seq_len(n_vpc),
+  AGE = pmin(pmax(stats::rnorm(n_vpc, 57.5, 20.1), 18), 95),
+  CRCL = stats::rlnorm(n_vpc, log(104.8) - gfr_sdlog^2 / 2, gfr_sdlog)
+)
+vpc_events <- merge(
+  vpc_cohort,
+  rxode2::et(amt = 750, ii = 24, addl = 6, cmt = "depot") |>
+    rxode2::et(seq(144, 168, by = 0.5), cmt = "central") |>
+    as.data.frame() |>
+    (\(d) d[, setdiff(names(d), "id")])(),
+  by = NULL
+) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(2021)
+vpc_sim <- rxode2::rxSolve(mod, vpc_events, returnType = "data.frame")
+
+vpc_sim |>
+  filter(time >= 144) |>
+  mutate(tad = time - 144) |>
+  group_by(tad) |>
+  summarise(
+    p025 = quantile(sim, 0.025),
+    p50 = median(sim),
+    p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "firebrick", linewidth = 1) +
+  labs(x = "Time after dose (h)", y = "Levofloxacin (mg/L)",
+       title = "Simulated steady state, 750 mg once daily",
+       caption = "Median and 95% prediction interval; compare Figure 3 of Eloy 2020.") +
+  theme_minimal()
+```
+
+# Assumptions and deviations
+
+* **Residual error scale.** Table 2 prints sigma = 0.118 without stating its
+  scale. It is read as the NONMEM SIGMA variance of the proportional error,
+  so `propSd = sqrt(0.118) = 0.34`: the omega rows of the same table are
+  variances (they reproduce the abstract's 40% and 25% IIV only as
+  `sqrt(omega^2)`), and the 13% relative standard error from 197
+  observations matches the sampling error of a variance (about 10%) rather
+  than that of a standard deviation (about 5%). The residual error does not
+  affect the Table 3 to 5 comparisons, which depend on CL/F alone.
+* **Fixed covariance.** The covariance between the CL/F and V/F etas was
+  fixed at its base-model estimate (Results 2.2); it is encoded with
+  `fixed(0.043)` inside the block while both variances stay estimable. The
+  implied correlation is 0.44.
+* **Covariate centring.** The final-model equation centres age on 58 years
+  and GFR on 105 mL/min/1.73 m^2, the Table 1 means rounded; these printed
+  values are used as given.
+* **GFR column.** The source's GFR is the MDRD estimate in mL/min/1.73 m^2
+  and is carried in the canonical `CRCL` column. Supply an MDRD (or
+  comparable BSA-normalised) estimate, not a raw Cockcroft-Gault creatinine
+  clearance, when simulating.
+* **Alternative creatinine-clearance model not packaged.** Results 2.2 also
+  reports `CL/F = 6.76 x (CLcr/120)^0.73`, the clearance equation obtained
+  when Cockcroft-Gault creatinine clearance replaced GFR (age then dropped
+  out). The authors did not retain it as the final model and report no
+  variance or absorption parameters for it, so it is not packaged; its
+  typical values appear in the last column of Supplemental Table S1.
+* **Bioavailability.** Only oral data were collected, so CL/F and V/F are
+  apparent and the model carries no bioavailability parameter.
+* **Virtual cohort for the Figure 3 comparison.** Individual covariates are
+  not published; age and GFR are drawn independently from the Table 1 means
+  and standard deviations, although the paper reports that they are
+  correlated (r = 0.64). Every virtual patient receives 750 mg once daily,
+  whereas 14 of the 59 patients were on other regimens, so the comparison
+  with Figure 3 is qualitative.
+* **Errata.** No correction to the article was found (EuropePMC record for
+  PMID 32664317 checked 2026-11-30).

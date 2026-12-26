@@ -152,7 +152,7 @@ Hanke_2026_iclepertin <- function() {
     lq <- log(6.99); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S2 Q/F = 6.99 (5.91-8.14)
     lvp <- log(86.2); label("Apparent peripheral volume V3/F (L)") # Table S2 V3/F = 86.2 (77.5-95.3)
     ltlag <- log(0.233); label("Absorption lag time ALAG (h)") # Table S2 ALAG = 0.233 (0.230-0.235)
-    lfdepot <- fixed(log(1)); label("Relative bioavailability for doses below 10 mg, fasted (reference, unitless)") # Table S2 reports F1 only as dose-level factors, so the lowest doses are the reference
+    lfdepot <- fixed(log(1)); label("Relative bioavailability for doses below 10 mg, fasted; reference (unitless)") # Table S2 reports F1 only as dose-level factors, so the lowest doses are the reference
 
     # Body-weight power exponents on (WT / 70)
     e_wt_cl <- 0.164; label("Power exponent of body weight on CL/F (unitless)") # Table S2 CL WT = 0.164 (0.0120-0.321)

@@ -113,18 +113,17 @@ tab2 <- tibble::tribble(
 wt_grid <- c(4.0, 5.0, 6.1, 8.0, 10.0, 12.9) # the studied 4.0-12.9 kg range
 
 # One dose record per weight is enough to read the model's derived parameters
-# back out of the solve. Observation rows use cmt = "Cc": this model declares
-# four endpoints, so rxode2 assigns the observable slots AFTER the ODE states
-# and cmt = "central" on an observation row is rejected. (lint_vignette.R's
-# [cmt-observable] warning is a known false positive for declared
-# multi-endpoint models.)
+# back out of the solve. This model declares four endpoints, so observation
+# rows sit on the parent central ODE state with dvid = 1 (Cc, the first of the
+# model's ~ lines); cmt = "central" without a dvid is rejected.
 param_events <- tidyr::expand_grid(WT = wt_grid, time = c(0, 1)) |>
   dplyr::mutate(
     id = as.integer(factor(WT)),
     evid = ifelse(time == 0, 1L, 0L),
     amt = ifelse(time == 0, 7.5 * WT, NA_real_),
     rate = ifelse(time == 0, 7.5 * WT / 0.25, NA_real_),
-    cmt = ifelse(time == 0, "central", "Cc")
+    cmt = "central",
+    dvid = ifelse(time == 0, NA_integer_, 1L)
   ) |>
   dplyr::arrange(id, time)
 
@@ -261,7 +260,7 @@ doses_sd <- cohort |>
   )
 
 obs_sd <- tidyr::expand_grid(dplyr::select(cohort, id, treatment, WT), time = obs_times) |>
-  dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", dvid = 1L)
 
 events_sd <- dplyr::bind_rows(doses_sd, obs_sd) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -279,7 +278,7 @@ obs_md <- tidyr::expand_grid(
   dplyr::select(cohort, id, treatment, WT),
   time = sort(unique(c(seq(0, 32, by = 0.25), c(0, 8, 16) + 0.25)))
 ) |>
-  dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", dvid = 1L)
 
 events_md <- dplyr::bind_rows(doses_md, obs_md) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -349,7 +348,7 @@ typ_events <- dplyr::bind_rows(
   tibble::tibble(
     id = 1L, WT = 6.1,
     time = sort(unique(c(exp(seq(log(1e-3), log(1), length.out = 60)), seq(1, 24, by = 0.05)))),
-    evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "Cc"
+    evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", dvid = 1L
   )
 ) |>
   dplyr::arrange(time, dplyr::desc(evid))
@@ -573,7 +572,7 @@ typ_nca_events <- dplyr::bind_rows(
   ),
   tibble::tibble(
     id = 1L, WT = 6.1, treatment = "typical 6.1 kg", time = obs_times,
-    evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "Cc"
+    evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", dvid = 1L
   )
 ) |>
   dplyr::arrange(time, dplyr::desc(evid))

@@ -53,7 +53,7 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     lcl <- log(0.320)
     label("Clearance intercept of the linear CL-versus-weight relation (L/h)") # Le 2019 Table 3, 'Intercept (liters/h)' mean = 0.320 (median 0.069, SD 0.430)
     e_wt_cl <- 0.048
-    label("Body-weight slope of the linear CL-versus-weight relation (L/h per kg)") # Le 2019 Table 3, 'Slope' mean = 0.048 (median 0.049, SD 0.018); units L/h/kg per the Table 3 footnote
+    label("Body-weight slope of the linear CL-versus-weight relation (L/h/kg)") # Le 2019 Table 3, 'Slope' mean = 0.048 (median 0.049, SD 0.018); units L/h/kg per the Table 3 footnote
     lvc <- log(23.907)
     label("Central volume of distribution (L)") # Le 2019 Table 3, 'Vc (liters)' mean = 23.907 (median 22.650, SD 13.836)
     lk12 <- log(8.996)
@@ -99,9 +99,9 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     propSd <- fixed(0.093)
     label("Proportional residual SD for plasma amphotericin B, taken from the HPLC assay imprecision (fraction)") # Le 2019 Materials and Methods, 'Bioanalytical methodology': 'The coefficient of variation was <9.3% over the concentration range of 0.05 to 8 mg/liter'
     addSd_cfu <- fixed(0)
-    label("Additive residual SD for blood fungal density (CFU/mL); value not published") # Le 2019 Materials and Methods: variance = [intercept + slope x Y(1)]^2, values not reported
+    label("Additive residual SD for blood fungal density; value not published (CFU/mL)") # Le 2019 Materials and Methods: variance = [intercept + slope x Y(1)]^2, values not reported
     propSd_cfu <- fixed(0)
-    label("Proportional residual SD for blood fungal density (fraction); value not published") # Le 2019 Materials and Methods: variance = [intercept + slope x Y(1)]^2, values not reported
+    label("Proportional residual SD for blood fungal density; value not published (fraction)") # Le 2019 Materials and Methods: variance = [intercept + slope x Y(1)]^2, values not reported
   })
   model({
     # Final PK model: CL = int + slope * weight. In a nonparametric fit both
@@ -134,7 +134,10 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     # (the printed X(1)^H / Vc is a typesetting slip; C50k is a
     # concentration). No growth term: untreated growth could not be observed.
     # N(0) is the estimated fungal density at the start of treatment.
-    ckill <- Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    ckill <- cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(cfu) <- -emax * ckill * cfu
     cfu(0) <- rbase
 

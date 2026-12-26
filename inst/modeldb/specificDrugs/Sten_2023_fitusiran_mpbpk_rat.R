@@ -141,8 +141,8 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     smax <- fixed(14.2); label("Maximal stimulation of target mRNA degradation Smax (unitless)") # ESM code: Smax = 14.2
     sc50 <- fixed(2.4); label("RISC-bound siRNA concentration at half-maximal stimulation SC50 (nM)") # ESM code: SC50 = 2.4; the code comment prints the unit as 'ng/M'; SC50 is compared with the RISC-bound concentration in nM, so nM is used
     gamma_prot <- fixed(1.5); label("Power of relative mRNA on protein synthesis gamma (unitless)") # ESM code: gamma = 1.5
-    mrna0 <- fixed(100); label("Baseline target mRNA (percent)") # ESM code: mRNA0 = 100 (correction 1)
-    protein0 <- fixed(100); label("Baseline target protein (percent)") # ESM code: protein0 = 100
+    mrna0 <- fixed(100); label("Baseline target mRNA (%)") # ESM code: mRNA0 = 100 (correction 1)
+    protein0 <- fixed(100); label("Baseline target protein (%)") # ESM code: protein0 = 100
 
     # Physiology (rat)
     qremainder <- fixed(1761); label("Plasma flow to the remainder tissue Qrest (mL/h)") # ESM code: Qrest = 1761

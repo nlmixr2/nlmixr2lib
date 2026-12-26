@@ -1,0 +1,436 @@
+---
+title: "Rosuvastatin and non-HDL-cholesterol in people living with HIV (Courlet 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rosuvastatin and non-HDL-cholesterol in people living with HIV (Courlet 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Courlet 2021 contributes two model files:
+
+* `Courlet_2021_rosuvastatin` -- the final joint PK/PD model (Table 2): a
+  two-compartment rosuvastatin model with sequential zero-order then first-order
+  absorption, driving an indirect-response model in which the plasma
+  concentration inhibits the production of non-HDL-cholesterol.
+* `Courlet_2021_rosuvastatin_boostedpi` -- the PK model with a boosted
+  protease-inhibitor effect on the central volume (ESM 5), which the authors
+  used for the drug-drug-interaction simulations of Fig. 4.
+
+```{r models}
+mod <- readModelDb("Courlet_2021_rosuvastatin")
+mod_pi <- readModelDb("Courlet_2021_rosuvastatin_boostedpi")
+```
+
+* Citation: `r rxode2::rxode(mod)$reference`
+* Description (PK/PD): `r rxode2::rxode(mod)$description`
+* Description (boosted-PI PK): `r rxode2::rxode(mod_pi)$description`
+* Article: <https://doi.org/10.1007/s40262-020-00946-3> (open access, PMC7932937)
+
+# Population
+
+The model was developed in 65 people living with HIV from the Swiss HIV Cohort
+Study (Lausanne and Basel): six participants of a rich-sampling PK study in aging
+PLWH (NCT03515772; 65 concentrations, 10-11 per participant) and 62 patients
+sampled sparsely at their cohort visits (89 concentrations, 1-3 per patient),
+from 0.2 to 38.5 h after the last dose. Rosuvastatin was taken once daily at
+5-20 mg (median 10 mg). At the PK samples the median age was 55 years (IQR
+49-64), median weight 75 kg (IQR 66-85) and 12% were women (Table 1).
+Ritonavir-boosted darunavir accompanied 46% of the PK samples, dolutegravir 31%,
+etravirine and raltegravir 25% each, and efavirenz 14%.
+
+For the PD model, 403 non-HDL-cholesterol values were available (253 before and
+150 after rosuvastatin initiation). Non-HDL-cholesterol was a median 4.0 mmol/L
+(IQR 3.2-4.8) before rosuvastatin and 2.6 mmol/L (IQR 2.1-3.2) on treatment
+(ESM 1). The same information is available programmatically via
+`mod()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment PK, sequential zero- then first-order absorption | n/a | Methods "Pharmacokinetic structural model" (ADVAN4/TRANS4); Results; Fig. 1 |
+| `lka` | `fixed(log(0.306))` 1/h | Table 2 (ka 0.306 FIX) |
+| `ld1` | `fixed(log(0.461))` h | Table 2 (D1 0.461 FIX) |
+| `lcl` | `log(122)` L/h | Table 2 |
+| `lvc` | `log(144)` L | Table 2 |
+| `lvp` | `log(1610)` L | Table 2 |
+| `lq` | `log(69)` L/h | Table 2 |
+| `etalcl`, `etalvc` | 0.231191, 0.633184 | Table 2 (CV 51%, 94%), `log(1 + CV^2)` |
+| `expSd` | 0.30 | Table 2 (additive error on the log scale, SD; footnote a) |
+| `d/dt(nonhdlc) = kin * (1 - Cc/(IC50 + Cc)) - kout * nonhdlc` | n/a | Methods "Pharmacokinetic/pharmacodynamic model" equation |
+| `kout = kin / baseline`, `nonhdlc(0) = baseline` | n/a | Methods, paragraph after Fig. 1 |
+| `lkin` | `log(0.02)` mmol/L/h | Table 2 |
+| `lrbase` | `log(3.6)` mmol/L | Table 2 |
+| `lic50` | `log(15.8)` ng/mL | Table 2 |
+| `etalrbase`, `etalic50` | 0.0392207, 0.703147 | Table 2 (CV 20%, 101%), `log(1 + CV^2)` |
+| `e_conmed_antiretroviral_lipid_adverse_rbase` | 0.12 | Table 2 (theta ARV) |
+| `e_conmed_etravirine_rbase` | -0.14 | Table 2 (theta ETV) |
+| `e_age_rbase` | -0.81 | Table 2 (theta age) |
+| `baseline = 3.6 x (1 + 0.12 ARV) x (1 - 0.14 ETV) x (1 - 0.81 (age - 60)/60)` | n/a | Table 2 footnote "Final model" |
+| `propSd_nonhdlc` | 0.42 | Table 2 (proportional residual error 42%) |
+| Boosted-PI model: `lcl`, `lvc`, `lvp`, `lq` | 124 L/h, 275 L, 1680 L, 67 L/h | ESM 5 |
+| Boosted-PI model: `etalcl`, `etalvc` | 0.231191, 0.215192 | ESM 5 (CV 51%, 49%) |
+| Boosted-PI model: `e_conmed_boosted_protease_inhibitor_vc` | -0.65 | ESM 5 (`Vc = 275 x (1 - 0.65 x boosted PIs)`) |
+
+# Covariate effects on baseline non-HDL-cholesterol
+
+The Results state that the baseline is 14% lower with etravirine, 12% higher with
+a lipid-adverse antiretroviral, and "43% lower in PLWH aged 80 years compared with
+those aged 40 years". The printed equation reproduces all three.
+
+```{r covariate-check}
+base_mult <- function(AGE, ARV = 0, ETV = 0) {
+  (1 + 0.12 * ARV) * (1 - 0.14 * ETV) * (1 - 0.81 * (AGE - 60) / 60)
+}
+age_drop <- 1 - base_mult(80) / base_mult(40)
+cov_tab <- tibble::tribble(
+  ~Comparison,                               ~Model,                                        ~Paper,
+  "Baseline, age 80 vs 40 years (% lower)",   100 * age_drop,                                43,
+  "Baseline with etravirine (% change)",      100 * (base_mult(60, ETV = 1) - 1),           -14,
+  "Baseline with lipid-adverse ARV (% change)", 100 * (base_mult(60, ARV = 1) - 1),           12
+)
+knitr::kable(cov_tab, digits = 1, caption = "Covariate effects on baseline non-HDL-cholesterol.")
+stopifnot(abs(100 * age_drop - 43) < 1)
+```
+
+# Steady-state exposure (PKNCA)
+
+The paper reports the steady-state AUC0-24 as median (IQR) for 5, 10, 20 and
+40 mg once daily (Results, "Model-based simulations"). At steady state
+AUC0-24 = Dose / (CL/F) exactly, so it depends only on CL/F and its
+between-subject variability. The cohort below spreads `etalcl` over its quantiles
+(`qnorm((i - 0.5)/n) * omega`) with every other random effect at zero, which
+makes the AUC median and quartiles deterministic and identical on every machine.
+
+```{r pk-cohort}
+n_q <- 200
+omega_cl <- sqrt(0.231191)
+dose_levels <- c(5, 10, 20, 40)
+n_days <- 14
+tau <- 24
+
+make_pk_events <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_q)
+  obs_times <- c(0, (n_days - 1) * tau + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24))
+  doses <- tidyr::expand_grid(id = ids, time = (seq_len(n_days) - 1) * tau) |>
+    dplyr::mutate(evid = 1L, amt = dose, rate = -2, cmt = "depot")
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "nonhdlc")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      treatment = paste(dose, "mg"),
+      AGE = 60, CONMED_ANTIRETROVIRAL_LIPID_ADVERSE = 0, CONMED_ETRAVIRINE = 0
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+pk_events <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_pk_events(dose_levels[i], id_offset = (i - 1L) * n_q)
+}))
+stopifnot(!anyDuplicated(unique(pk_events[, c("id", "time", "evid")])))
+
+eta_params <- data.frame(
+  id = sort(unique(pk_events$id)),
+  etalcl = rep(qnorm((seq_len(n_q) - 0.5) / n_q) * omega_cl, length(dose_levels)),
+  etalvc = 0, etalrbase = 0, etalic50 = 0
+)
+
+pk_sim <- withCallingHandlers(
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = pk_events, params = eta_params,
+                  keep = "treatment", returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+```
+
+```{r pknca}
+ss_start <- (n_days - 1) * tau
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- pk_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = ss_start, end = ss_start + tau,
+                        auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~auclast,
+  "5 mg",     41,
+  "10 mg",    82,
+  "20 mg",    164,
+  "40 mg",    328
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Steady-state AUC0-24 median: simulated vs. Courlet 2021 Results. * differs by >20%.")
+```
+
+```{r auc-quartiles}
+auc_q <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    q25 = quantile(PPORRES, 0.25),
+    q75 = quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~treatment, ~pub_median, ~pub_q25, ~pub_q75,
+      "5 mg",     41,          30,       56,
+      "10 mg",    82,          59,       112,
+      "20 mg",    164,         118,      225,
+      "40 mg",    328,         236,      450
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::arrange(as.numeric(sub(" mg", "", treatment)))
+
+auc_q |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Simulated median" = median, "Simulated Q1" = q25, "Simulated Q3" = q75,
+    "Published median" = pub_median, "Published Q1" = pub_q25, "Published Q3" = pub_q75
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state AUC0-24 (ng*h/mL), median and interquartile range.")
+
+# Deterministic cohort: the median is the typical value Dose/CL and the
+# quartiles are Dose/CL * exp(+-0.674 * omega_CL).
+stopifnot(
+  all(abs(auc_q$median / auc_q$pub_median - 1) < 0.02),
+  all(abs(auc_q$q25 / auc_q$pub_q25 - 1) < 0.05),
+  all(abs(auc_q$q75 / auc_q$pub_q75 - 1) < 0.05)
+)
+```
+
+The medians match to within 1 ng*h/mL and the quartiles to within 3%. This
+supports reading the reported CV of 51% on CL/F as `sqrt(exp(omega^2) - 1)`:
+reading it as `omega = 0.51` would put the 10 mg quartiles at 58 and
+116 ng*h/mL instead of the published 59 and 112.
+
+# Drug-drug interaction with boosted protease inhibitors (Fig. 4)
+
+Fig. 4 simulates 10 mg once daily at steady state with and without boosted PIs
+using the ESM 5 model. The Results report that boosted PIs raise the median Cmax
+by 29%, lower the minimum concentration by 6% and leave AUC0-24 unchanged. Since
+the covariate acts on Vc/F only, AUC0-24 = Dose/(CL/F) is identical in both arms.
+
+```{r fig4-typical}
+make_pi_events <- function(n, pi_flag, id_offset) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- (n_days - 1) * tau + seq(0, 24, by = 0.25)
+  doses <- tidyr::expand_grid(id = ids, time = (seq_len(n_days) - 1) * tau) |>
+    dplyr::mutate(evid = 1L, amt = 10, rate = -2, cmt = "depot")
+  obs <- tidyr::expand_grid(id = ids, time = c(0, obs_times)) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      CONMED_BOOSTED_PROTEASE_INHIBITOR = pi_flag,
+      treatment = if (pi_flag == 1) "10 mg with boosted PIs" else "10 mg alone"
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+typ_events <- dplyr::bind_rows(make_pi_events(1, 0, 0L), make_pi_events(1, 1, 1L))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pi), events = typ_events,
+                       keep = "treatment", returnType = "data.frame")
+
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ |> dplyr::select(id, time, Cc, treatment), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+                   amt ~ time | treatment + id),
+  intervals = data.frame(start = ss_start, end = ss_start + tau, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+ratio <- as.data.frame(typ_nca) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(ratio = `10 mg with boosted PIs` / `10 mg alone`)
+ratio |>
+  dplyr::mutate(Published = c(auclast = "no difference", cmax = "+29%", cmin = "-6%")[PPTESTCD]) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Ratio (with / without boosted PIs)" = ratio) |>
+  knitr::kable(digits = 3, caption = "Typical-value steady-state exposure with and without boosted PIs (ESM 5 model).")
+
+r <- setNames(ratio$ratio, ratio$PPTESTCD)
+stopifnot(
+  abs(r[["auclast"]] - 1) < 0.005,
+  abs(r[["cmax"]] - 1.29) < 0.05,
+  abs(r[["cmin"]] - 0.94) < 0.03
+)
+```
+
+```{r fig4-vpc, fig.width = 7, fig.height = 5}
+rxode2::rxSetSeed(2021)
+pi_events <- dplyr::bind_rows(make_pi_events(200, 0, 0L), make_pi_events(200, 1, 200L))
+stopifnot(!anyDuplicated(unique(pi_events[, c("id", "time", "evid")])))
+pi_sim <- rxode2::rxSolve(mod_pi, events = pi_events, keep = "treatment",
+                          returnType = "data.frame")
+
+pi_sim |>
+  dplyr::filter(time >= ss_start) |>
+  dplyr::mutate(tad = time - ss_start) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("10 mg alone" = "grey30", "10 mg with boosted PIs" = "deeppink3")) +
+  scale_fill_manual(values = c("10 mg alone" = "grey60", "10 mg with boosted PIs" = "pink")) +
+  labs(x = "Time after dose (h)", y = "Rosuvastatin plasma concentration (ng/mL)",
+       colour = NULL, fill = NULL,
+       caption = "Replicates Fig. 4 of Courlet 2021: median and 95% prediction interval, 200 subjects per arm.")
+```
+
+# Non-HDL-cholesterol at steady state (Fig. 5)
+
+Fig. 5 shows non-HDL-cholesterol 24 h after the dose at steady state for 5, 10,
+20 and 40 mg once daily, and the Results give the proportion reaching the
+2.8 mmol/L target: 31%, 44%, 64% and 84%. The paper simulated these with the
+covariate-free base PK/PD model, whose estimates are not published; the final
+model is used here at its reference covariates (age 60 years, no lipid-adverse
+ARV, no etravirine). The kout half-life is `log(2) * 3.6 / 0.02`, about 125 h, so
+60 days of dosing reach steady state. The box limits in Fig. 5 match the
+individual predictions without residual error, so the plotted quantity is the
+`nonhdlc` state.
+
+```{r fig5-sim}
+rxode2::rxSetSeed(2020)
+n_pd <- 200
+pd_days <- 60
+make_pd_events <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_pd)
+  doses <- tidyr::expand_grid(id = ids, time = (seq_len(pd_days) - 1) * tau) |>
+    dplyr::mutate(evid = 1L, amt = dose, rate = -2, cmt = "depot")
+  obs <- tidyr::expand_grid(id = ids, time = seq(0, pd_days * tau, by = 7 * tau / 2)) |>
+    dplyr::bind_rows(tibble::tibble(id = ids, time = pd_days * tau)) |>
+    dplyr::distinct() |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "nonhdlc")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      treatment = paste(dose, "mg"),
+      AGE = 60, CONMED_ANTIRETROVIRAL_LIPID_ADVERSE = 0, CONMED_ETRAVIRINE = 0
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+pd_events <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_pd_events(dose_levels[i], id_offset = (i - 1L) * n_pd)
+}))
+stopifnot(!anyDuplicated(unique(pd_events[, c("id", "time", "evid")])))
+
+pd_sim <- rxode2::rxSolve(mod, events = pd_events, keep = "treatment",
+                          returnType = "data.frame") |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste(dose_levels, "mg")))
+pd_end <- pd_sim |> dplyr::filter(time == pd_days * tau)
+```
+
+```{r fig5-plot, fig.width = 7, fig.height = 5}
+ggplot(pd_end, aes(treatment, nonhdlc, fill = treatment)) +
+  geom_boxplot(show.legend = FALSE) +
+  geom_hline(yintercept = 2.8, linetype = "dashed") +
+  scale_y_log10(breaks = c(1, 2, 2.8, 4, 6)) +
+  scale_fill_grey(start = 1, end = 0.15) +
+  labs(x = "Rosuvastatin daily dose", y = "non-HDL-cholesterol (mmol/L)",
+       caption = "Replicates Fig. 5 of Courlet 2021 (final model at reference covariates).")
+```
+
+```{r fig5-target}
+target <- pd_end |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median = median(nonhdlc),
+    pct_target = 100 * mean(nonhdlc < 2.8),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(published_pct = c(31, 44, 64, 84))
+target |>
+  dplyr::rename(
+    "Dose" = treatment, "Median non-HDL-C (mmol/L)" = median,
+    "Simulated % below 2.8 mmol/L" = pct_target, "Published %" = published_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Proportion reaching the non-HDL-cholesterol target at steady state.")
+
+# A 1000-subject run per dose gave 25 / 43 / 60 / 78% (largest gap 6 points),
+# and 200 subjects add about +-7 points of sampling noise at 2 SE, so 15 points
+# admits any cohort while still failing on a mis-transcribed IC50 or kin.
+stopifnot(
+  all(abs(target$pct_target - target$published_pct) < 15),
+  target$pct_target[4] - target$pct_target[1] > 30
+)
+```
+
+The final model at reference covariates reproduces the dose-response of target
+attainment within a few percentage points. In a 1000-subject run per dose it ran
+below the paper at 5 and 40 mg (25% and 78% against 31% and 84%), a difference
+attributable to using the final rather than the unpublished base model.
+
+# Non-HDL-cholesterol time course
+
+```{r pd-timecourse, fig.width = 7, fig.height = 4}
+pd_sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(med = median(nonhdlc), .groups = "drop") |>
+  ggplot(aes(time / 24, med, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = 2.8, linetype = "dashed") +
+  labs(x = "Time (days)", y = "Median non-HDL-cholesterol (mmol/L)", colour = "Dose")
+```
+
+# Assumptions and deviations
+
+- **Between-subject variability.** Table 2 reports CV%; the variances are
+  `log(1 + CV^2)`. The published AUC0-24 interquartile ranges reproduce under
+  this reading (see above).
+- **Residual error.** The PK error is "additive on the log scale" with SD 0.30,
+  encoded as `lnorm(expSd)`. The PD error is proportional (42%).
+- **Two models.** Table 2 is the final model. The PK-only fit (ESM 2) is the
+  intermediate step whose estimates the joint fit superseded and is not packaged.
+  The boosted-PI model (ESM 5) is packaged separately because the authors used it,
+  not the final model, to produce Fig. 4 and the Cmax interaction reported in the
+  key points; the boosted-PI effect was not retained in the final
+  model.
+- **Base PD model for Fig. 5.** The paper's target-attainment simulation used the
+  covariate-free base PK/PD model, whose estimates are not published. The final
+  model at its reference covariates is used instead, which explains the small
+  differences in the proportions.
+- **Age.** The baseline is centred and normalised on 60 years exactly as printed
+  in the Table 2 footnote. The paper's Results quote a 43% lower baseline at 80
+  than at 40 years, which this form gives (42.5%). The multiplier is linear and
+  would reach zero at 134 years, so it is valid only within the observed age
+  range.
+- **Covariate classes.** `CONMED_ANTIRETROVIRAL_LIPID_ADVERSE` counts the
+  antiretrovirals ESM 1 marks as having a negative impact on lipids (boosted
+  darunavir and atazanavir, lopinavir, saquinavir, cobicistat-boosted
+  elvitegravir, efavirenz). `CONMED_BOOSTED_PROTEASE_INHIBITOR` counts ritonavir-
+  or cobicistat-boosted darunavir and atazanavir (Table 1 footnote b).
+- **Dosing.** Each dose record carries `rate = -2` so that the modelled duration
+  D1 (0.461 h) of the zero-order input into the depot applies.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  as of 2026-12-02.

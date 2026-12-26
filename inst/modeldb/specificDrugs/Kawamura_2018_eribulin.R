@@ -119,15 +119,15 @@ Kawamura_2018_eribulin <- function() {
     lvp2 <- fixed(log(121));  label("V3: peripheral2 volume of distribution (L)")                     # Kawamura 2018 section 2.3: V3[L] = 121 * (WT/68.7)
 
     # PK covariate exponents -- all FIXED from Majid 2014 (Kawamura 2018 section 2.3 equations).
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL")                        # Kawamura 2018 section 2.3 CL equation: (WT/68.7)^0.75
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL")                            # Kawamura 2018 section 2.3 CL equation: (ALB/4.0)^0.946
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL")                            # Kawamura 2018 section 2.3 CL equation: (ALP/132)^-0.209
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL")                           # Kawamura 2018 section 2.3 CL equation: (BILI/0.5)^-0.180
-    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2")                        # Kawamura 2018 section 2.3 Q2 equation: (WT/68.7)^0.75
-    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3")                        # Kawamura 2018 section 2.3 Q3 equation: (WT/68.7)^0.75
-    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1")                            # Kawamura 2018 section 2.3 V1 equation: linear (WT/68.7), i.e. exponent 1
-    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2")                            # Kawamura 2018 section 2.3 V2 equation: linear (WT/68.7), i.e. exponent 1
-    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3")                            # Kawamura 2018 section 2.3 V3 equation: linear (WT/68.7), i.e. exponent 1
+    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")                        # Kawamura 2018 section 2.3 CL equation: (WT/68.7)^0.75
+    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALB/4.0)^0.946
+    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALP/132)^-0.209
+    e_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")                           # Kawamura 2018 section 2.3 CL equation: (BILI/0.5)^-0.180
+    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")                        # Kawamura 2018 section 2.3 Q2 equation: (WT/68.7)^0.75
+    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")                        # Kawamura 2018 section 2.3 Q3 equation: (WT/68.7)^0.75
+    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")                            # Kawamura 2018 section 2.3 V1 equation: linear (WT/68.7), i.e. exponent 1
+    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")                            # Kawamura 2018 section 2.3 V2 equation: linear (WT/68.7), i.e. exponent 1
+    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")                            # Kawamura 2018 section 2.3 V3 equation: linear (WT/68.7), i.e. exponent 1
 
     # =========================================================================
     # PD layer -- Friberg-style myelosuppression model estimated on the 401-
@@ -145,9 +145,9 @@ Kawamura_2018_eribulin <- function() {
     #   Kprol = tvKprol * (ALB/4)^thetaALBKprol * (1 + BNEU3 * thetaBNEU3Kprol)
     #   Kout  = tvKout  * (ALB/4)^thetaALBKout
     # where BNEU3 = 1 if baseline NEUT < 3000 cells/uL, else 0.
-    e_alb_kprol   <- -0.759; label("Power exponent of ALB on Kprol (unitless; negative -> low albumin raises Kprol)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
-    e_alb_mtt     <-  0.605; label("Power exponent of ALB on MTT (unitless; positive -> low albumin shortens MTT)")    # Kawamura 2018 Table 2: thetaALBMTT    =  0.605 (bootstrap 95% CI 0.278 to 0.973)
-    e_alb_kout    <-  0.357; label("Power exponent of ALB on Kout (unitless; positive -> low albumin lowers Kout)")    # Kawamura 2018 Table 2: thetaALBKout   =  0.357 (bootstrap 95% CI -0.144 to 0.950; CI crosses zero)
+    e_alb_kprol   <- -0.759; label("Power exponent of ALB on Kprol; negative -> low albumin raises Kprol (unitless)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
+    e_alb_mtt     <-  0.605; label("Power exponent of ALB on MTT; positive -> low albumin shortens MTT (unitless)")    # Kawamura 2018 Table 2: thetaALBMTT    =  0.605 (bootstrap 95% CI 0.278 to 0.973)
+    e_alb_kout    <-  0.357; label("Power exponent of ALB on Kout; positive -> low albumin lowers Kout (unitless)")    # Kawamura 2018 Table 2: thetaALBKout   =  0.357 (bootstrap 95% CI -0.144 to 0.950; CI crosses zero)
     e_bneu3_kprol <-  0.0704; label("Additive multiplier of (NEUT<3000) on Kprol via (1 + BNEU3*theta) (unitless)")    # Kawamura 2018 Table 2: thetaBNEU3Kprol =  0.0704 (bootstrap 95% CI 0.0432 to 0.0953)
 
     # IIV -- Kawamura 2018 Table 2 reports omega^2 directly as variances on the
@@ -164,7 +164,7 @@ Kawamura_2018_eribulin <- function() {
     # NEUT = 3200 cells/uL = 3.2 cells/nL, so sigma/baseline = 1.15/3.2 ~= 36%
     # of baseline ANC -- a large but plausible additive RUV for routine
     # clinical-laboratory neutrophil counts in this postmarketing cohort.
-    addSd_ANC <- 1150; label("Additive residual SD on circulating ANC (cells/uL; paper sigma = 1.15 cells/nL = 1150 cells/uL)") # Kawamura 2018 Table 2: sigma = 1.15 / nL (bootstrap 95% CI 1.03-1.23)
+    addSd_ANC <- 1150; label("Additive residual SD on circulating ANC; paper sigma = 1.15 cells/nL = 1150 cells/uL (cells/uL)") # Kawamura 2018 Table 2: sigma = 1.15 / nL (bootstrap 95% CI 1.03-1.23)
   })
 
   model({

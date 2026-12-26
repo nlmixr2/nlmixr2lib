@@ -83,17 +83,17 @@ Morse_2022_acetaminophen <- function() {
 
   ini({
     # Structural parameters standardised to a 70 kg, 1.76 m male (NFM_STD).
-    lcl <- log(24.0); label("Clearance CL for the standard individual (L/h/70 kg)") # Table 2 CL = 24.0
-    lvc <- log(43.7); label("Central volume V1 for the standard individual (L/70 kg)") # Table 2 V1 = 43.7 (the abstract's 43.5 is the Q2 value)
-    lq <- log(43.5); label("Intercompartmental clearance Q2 for the standard individual (L/h/70 kg)") # Table 2 Q2 = 43.5
-    lvp <- log(29.7); label("Peripheral volume V2 for the standard individual (L/70 kg)") # Table 2 V2 = 29.7
+    lcl <- log(24.0); label("Clearance CL for the standard individual; for a 70 kg reference (L/h)") # Table 2 CL = 24.0
+    lvc <- log(43.7); label("Central volume V1 for the standard individual; for a 70 kg reference (L)") # Table 2 V1 = 43.7 (the abstract's 43.5 is the Q2 value)
+    lq <- log(43.5); label("Intercompartmental clearance Q2 for the standard individual; for a 70 kg reference (L/h)") # Table 2 Q2 = 43.5
+    lvp <- log(29.7); label("Peripheral volume V2 for the standard individual; for a 70 kg reference (L)") # Table 2 V2 = 29.7
     lfdepot <- log(0.859); label("Oral bioavailability FPARA (fraction)") # Table 2 FPARA = 0.859
     ltabs <- log(11.5); label("Absorption half-life for the fasted tablet (min)") # Table 2 T1/2ABS = 11.5 min
     ltlag <- log(5.30); label("Absorption lag time for the fasted tablet (min)") # Table 2 TLAG = 5.30 min
 
     # Body-composition (normal fat mass) factors, Eqs. 3-5
     ffat_cl <- 0.816; label("Fat-mass fraction Ffat in the normal fat mass for clearances (unitless)") # Table 2 FFATCL = 0.816
-    ffat_v <- fixed(1); label("Fat-mass fraction Ffat in the normal fat mass for volumes (unitless; 1 = total body weight)") # Table 2 FFATV = 1 FIX
+    ffat_v <- fixed(1); label("Fat-mass fraction Ffat in the normal fat mass for volumes; 1 = total body weight (unitless)") # Table 2 FFATV = 1 FIX
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Section 2.3, theory-based exponent fixed at 3/4
     e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Section 2.3, theory-based exponent fixed at 1
 

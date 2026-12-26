@@ -224,14 +224,14 @@ Zhang_2021_tazobactam <- function() {
     e_crcl_cl <- 0.623; label("Power exponent of CrCL/100 on tazobactam CL (unitless)") # Table 2: 0.623 (RSE 6.42%)
     e_wt_vc <- 0.629; label("Power exponent of WT/70 on tazobactam Vc (unitless)") # Table 2: 0.629 (RSE 10.7%)
     e_wt_vp <- 0.530; label("Power exponent of WT/70 on tazobactam Vp (unitless)") # Table 2: 0.530 (RSE 14.4%)
-    e_esrd_cl <- log(0.626); label("ESRD effect on tazobactam CL (log fold-change)") # Table 2: 0.626 (RSE 14.6%)
-    e_ciai_vc <- log(1.49); label("cIAI effect on tazobactam Vc (log fold-change)") # Table 2: 1.49 (RSE 3.70%)
-    e_pneumonia_vc <- log(2.17); label("Pneumonia effect on tazobactam Vc (log fold-change)") # Table 2: 2.17 (RSE 4.46%)
-    e_other_infect_vc <- log(2.49); label("Other-infection effect on tazobactam Vc (log fold-change)") # Table 2: 2.49 (RSE 16.5%)
-    e_esrd_vc <- log(0.749); label("ESRD effect on tazobactam Vc (log fold-change)") # Table 2: 0.749 (RSE 11.0%)
-    e_cuti_vp <- log(1.25); label("cUTI effect on tazobactam Vp (log fold-change)") # Table 2: 1.25 (RSE 4.27%)
-    e_ciai_vp <- log(1.34); label("cIAI effect on tazobactam Vp (log fold-change)") # Table 2: 1.34 (RSE 4.57%)
-    e_pneumonia_vp <- log(2.06); label("Pneumonia effect on tazobactam Vp (log fold-change)") # Table 2: 2.06 (RSE 8.89%)
+    e_esrd_cl <- log(0.626); label("ESRD effect on tazobactam CL; log fold-change (unitless)") # Table 2: 0.626 (RSE 14.6%)
+    e_ciai_vc <- log(1.49); label("cIAI effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 1.49 (RSE 3.70%)
+    e_pneumonia_vc <- log(2.17); label("Pneumonia effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.17 (RSE 4.46%)
+    e_other_infect_vc <- log(2.49); label("Other-infection effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.49 (RSE 16.5%)
+    e_esrd_vc <- log(0.749); label("ESRD effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 0.749 (RSE 11.0%)
+    e_cuti_vp <- log(1.25); label("cUTI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.25 (RSE 4.27%)
+    e_ciai_vp <- log(1.34); label("cIAI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.34 (RSE 4.57%)
+    e_pneumonia_vp <- log(2.06); label("Pneumonia effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 2.06 (RSE 8.89%)
 
     # =====================================================================
     # ELF LINK PARAMETERS -- Table 3, tazobactam. Reference: healthy.
@@ -239,7 +239,7 @@ Zhang_2021_tazobactam <- function() {
     # =====================================================================
     lk_central_elf <- log(0.262); label("Tazobactam plasma-to-ELF rate constant K1E, healthy (1/h)") # Table 3: K1E = 0.262 /h (RSE 30.6%)
     lke0 <- log(0.691); label("Tazobactam ELF elimination rate constant KE0, healthy (1/h)") # Table 3: KE0 = 0.691 /h (RSE 25.1%)
-    e_pneumonia_elf <- log(0.479); label("Pneumonia effect on tazobactam K1E and KE0, shared (log fold-change)") # Table 3: 0.479 (RSE 44.0%)
+    e_pneumonia_elf <- log(0.479); label("Pneumonia effect on tazobactam K1E and KE0, shared; log fold-change (unitless)") # Table 3: 0.479 (RSE 44.0%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- omega^2 = CV^2 (the %CV column is

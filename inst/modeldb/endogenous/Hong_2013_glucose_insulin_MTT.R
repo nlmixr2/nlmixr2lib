@@ -58,18 +58,18 @@ Hong_2013_glucose_insulin_MTT <- function() {
   covariateData <- list(
     FPG = list(
       description = "Baseline fasting plasma glucose concentration (GCss in the paper notation). Used to derive the constant endogenous glucose production rate GP at steady state and to set the reference glucose for the power-function second-phase insulin secretion (G/(VG*GCss))^IPRG. Time-fixed per subject.",
-      units = "mg/L (paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs)",
+      units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 DIS_DIAB cohort with fasting plasma glucose 110-180 mg/dL).",
+      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 DIS_DIAB cohort with fasting plasma glucose 110-180 mg/dL). Units: paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs.",
       source_name = "GCss"
     ),
     INS_BL = list(
       description = "Baseline fasting plasma insulin concentration (ICss in the paper notation). Used to derive the constant endogenous glucose production rate GP and the baseline insulin secretion ICss*CLI at steady state. Time-fixed per subject.",
-      units = "mU/L (paper internal units)",
+      units = "mU/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin). Companion canonical to FPG.",
+      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin). Companion canonical to FPG. Units: paper internal units.",
       source_name = "ICss"
     ),
     OCC = list(
@@ -101,12 +101,12 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # Estimate column). ABSG50 is fixed to the Jauslin 2007 literature
     # value because Emax / ABSG50 were correlated in the within-study fit.
     # ---------------------------------------------------------------------
-    ln          <- log(0.781)            ; label("Number of absorption transit compartments n (continuous; dimensionless)")           # Hong 2013 Table II: N = 0.781
+    ln          <- log(0.781)            ; label("Number of absorption transit compartments n; continuous (unitless)")           # Hong 2013 Table II: N = 0.781
     lmtt        <- log(62.5)             ; label("Mean transit time MTT (min)")                                                       # Hong 2013 Table II: Mean transit time = 62.5
     lbio        <- log(0.252)            ; label("Bioavailability factor BIO on the dummy 100 g meal-glucose dose (fraction)")        # Hong 2013 Table II: BIO = 0.252
     lclgi_mtt   <- log(0.00425)          ; label("Insulin-dependent glucose clearance for MTT CLGI_MTT (L/min/(mU/L))")               # Hong 2013 Table II: CL_GI_MTT = 0.00425
     lemax       <- log(2.02)             ; label("Maximal incretin-driven insulin-secretion stimulation Emax (unitless)")             # Hong 2013 Table II: E_max = 2.02
-    labsg50     <- fixed(log(14.8))      ; label("Glucose absorption rate giving 50 percent of maximal incretin effect ABSG50 (mg/min; Jauslin 2007)")  # Hong 2013 Table II: ABSG_50 = 14.8 (FIXED, footnote a)
+    labsg50     <- fixed(log(14.8))      ; label("Glucose absorption rate giving 50 percent of maximal incretin effect ABSG50; Jauslin 2007 (mg/min)")  # Hong 2013 Table II: ABSG_50 = 14.8 (FIXED, footnote a)
     liprg       <- log(3.06)             ; label("Power coefficient on (G/(VG*GCss)) for second-phase insulin secretion IPRG (unitless)")  # Hong 2013 Table II: IPRG = 3.06
 
     # ---------------------------------------------------------------------
@@ -117,11 +117,11 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # between HGC and MTT after the incretin effect had been taken into
     # account").
     # ---------------------------------------------------------------------
-    lclg        <- fixed(log(0.164))     ; label("Insulin-independent glucose clearance CLG (L/min; from HGC Table I)")        # Hong 2013 Table I (HGC) -> MTT FIXED
-    lvg         <- fixed(log(23.7))      ; label("Glucose volume of distribution VG (L; from HGC Table I)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
-    lcli        <- fixed(log(1.54))      ; label("Insulin clearance CLI (L/min; from HGC Table I)")                            # Hong 2013 Table I (HGC) -> MTT FIXED
-    lvi         <- fixed(log(6.09))      ; label("Insulin volume of distribution VI (L; from HGC Table I)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
-    lkie        <- fixed(log(0.00291))   ; label("Insulin effect-compartment equilibration rate kIE (1/min; from HGC Table I)") # Hong 2013 Table I (HGC) -> MTT FIXED
+    lclg        <- fixed(log(0.164))     ; label("Insulin-independent glucose clearance CLG; from HGC Table I (L/min)")        # Hong 2013 Table I (HGC) -> MTT FIXED
+    lvg         <- fixed(log(23.7))      ; label("Glucose volume of distribution VG; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
+    lcli        <- fixed(log(1.54))      ; label("Insulin clearance CLI; from HGC Table I (L/min)")                            # Hong 2013 Table I (HGC) -> MTT FIXED
+    lvi         <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
+    lkie        <- fixed(log(0.00291))   ; label("Insulin effect-compartment equilibration rate kIE; from HGC Table I (1/min)") # Hong 2013 Table I (HGC) -> MTT FIXED
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II "Random effects model IIV"

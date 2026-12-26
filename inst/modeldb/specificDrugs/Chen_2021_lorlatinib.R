@@ -330,7 +330,7 @@ Chen_2021_lorlatinib <- function() {
     lq     <- log(22.002)  ; label("Inter-compartmental clearance Q (L/h)")                                                                          # Chen 2021 Table 4 theta_Q = 22.002 L/h (bootstrap 95% CI 17.65, 26.36)
     lka    <- log(3.113)   ; label("First-order absorption rate constant k_a (1/h)")                                                                 # Chen 2021 Table 4 theta_ka = 3.113 1/h (bootstrap 95% CI 2.31, 3.91)
     ld1    <- log(1.148)   ; label("Zero-order absorption input duration D1 (h)")                                                                    # Chen 2021 Table 4 theta_D1 = 1.148 h (bootstrap 95% CI 1.03, 1.26)
-    lfdepot <- log(0.759)  ; label("Absolute oral bioavailability F1 (fraction, unitless)")                                                          # Chen 2021 Table 4 theta_F = 0.759 (bootstrap 95% CI 0.67, 0.85; anchored by IV vs oral crossover B7461007)
+    lfdepot <- log(0.759)  ; label("Absolute oral bioavailability F1 (fraction)")                                                          # Chen 2021 Table 4 theta_F = 0.759 (bootstrap 95% CI 0.67, 0.85; anchored by IV vs oral crossover B7461007)
 
     # ---------------------------------------------------------------------
     # Allometric size scaling on CL (both CLI and CLMX arms) and V2.
@@ -355,16 +355,16 @@ Chen_2021_lorlatinib <- function() {
     # ALB centering value is expressed in g/L (canonical SI) so the
     # paper's 0.067 per g/dL becomes 0.00670 per g/L (divide by 10).
     # ---------------------------------------------------------------------
-    e_alb_cl      <- 0.00670 ; label("Linear effect of baseline serum albumin on CL (per g/L, centered at 40 g/L)")                                  # Chen 2021 Table 4 theta_BALB_on_CL = 0.067 per g/dL centered at BALB = 4 g/dL; converted to per g/L
-    e_dose_lor_cl <- 0.00100 ; label("Linear effect of total daily lorlatinib dose on CL (per mg/day, centered at 100 mg/day)")                       # Chen 2021 Table 4 theta_TDOSE_on_CL = 0.001 per mg/day centered at 100 mg/day
-    e_crcl_cl     <- 0.235   ; label("Power effect of weight-normalized creatinine clearance on CL (unitless, reference 100 mL/min)")                # Chen 2021 Table 4 theta_WNCL_on_CL = 0.235 (bootstrap 95% CI 0.146, 0.324)
+    e_alb_cl      <- 0.00670 ; label("Linear effect of baseline serum albumin on CL; centered at 40 g/L (1/(g/L))")                                  # Chen 2021 Table 4 theta_BALB_on_CL = 0.067 per g/dL centered at BALB = 4 g/dL; converted to per g/L
+    e_dose_lor_cl <- 0.00100 ; label("Linear effect of total daily lorlatinib dose on CL; centered at 100 mg/day (1/(mg/day))")                       # Chen 2021 Table 4 theta_TDOSE_on_CL = 0.001 per mg/day centered at 100 mg/day
+    e_crcl_cl     <- 0.235   ; label("Power effect of weight-normalized creatinine clearance on CL; reference 100 mL/min (unitless)")                # Chen 2021 Table 4 theta_WNCL_on_CL = 0.235 (bootstrap 95% CI 0.146, 0.324)
 
     # ---------------------------------------------------------------------
     # Covariate effect on ka (linear indicator on PPI co-administration).
     # Chen 2021 NONMEM ListS1: KAPPI = 1 if PPI = 0; KAPPI = 1 + THETA(15)
     # if PPI = 1. THETA(15) = -0.675 -> ka x 0.325 with PPI co-medication.
     # ---------------------------------------------------------------------
-    e_ppi_ka <- -0.675 ; label("Linear effect of proton-pump inhibitor use on ka (unitless indicator)")                                              # Chen 2021 Table 4 theta_PPI_on_ka = -0.675 (bootstrap 95% CI -0.851, -0.499)
+    e_ppi_ka <- -0.675 ; label("Linear effect of proton-pump inhibitor use on ka; unitless indicator (unitless)")                                              # Chen 2021 Table 4 theta_PPI_on_ka = -0.675 (bootstrap 95% CI -0.851, -0.499)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Chen 2021 Table 4 IIV block, on the
@@ -397,7 +397,7 @@ Chen_2021_lorlatinib <- function() {
     # and deviations section for reviewers examining the B7461007
     # absolute-bioavailability arm.
     # ---------------------------------------------------------------------
-    propSd <- 0.438 ; label("Proportional residual SD, oral route (fraction; log-scale additive in Chen 2021)")                                       # Chen 2021 Table 4 theta_Res_Error_for_PO = 0.438 (bootstrap 95% CI 0.409, 0.467); ListS1 $THETA line 11
+    propSd <- 0.438 ; label("Proportional residual SD, oral route; log-scale additive in Chen 2021 (fraction)")                                       # Chen 2021 Table 4 theta_Res_Error_for_PO = 0.438 (bootstrap 95% CI 0.409, 0.467); ListS1 $THETA line 11
   })
 
   model({

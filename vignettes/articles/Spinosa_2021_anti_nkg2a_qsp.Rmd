@@ -1,0 +1,598 @@
+---
+title: "Anti-NKG2A antibodies: monalizumab and KSQ mAb receptor occupancy (Spinosa 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-NKG2A antibodies: monalizumab and KSQ mAb receptor occupancy (Spinosa 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Spinosa P, Musial-Siwek M, Presler M, Betts A, Rosentrater E,
+  Villali J, Wille L, Zhao Y, McCaughtry T, Subramanian K, Liu H. Quantitative
+  modeling predicts competitive advantages of a next generation anti-NKG2A
+  monoclonal antibody over monalizumab for the treatment of cancer. CPT
+  Pharmacometrics Syst Pharmacol. 2021;10(3):220-229.
+* Article: <https://doi.org/10.1002/psp4.12592> (open access, PMC7965834)
+* Supplement: Tables S1-S5 (parameters, microconstants, states and the 15
+  differential equations) and Figure S1.
+
+Spinosa et al. built a semimechanistic PK / receptor-occupancy (SM-PK/RO)
+model to compare monalizumab, an anti-NKG2A checkpoint inhibitor in clinical
+trials, with a next-generation anti-NKG2A antibody from KSQ Therapeutics (the
+"KSQ mAb"). The model has three compartments (central, peripheral, tumor).
+Drug is dosed IV into the central compartment, distributes to the peripheral
+and tumor compartments, and is cleared nonspecifically from the central
+compartment only. In every compartment each antibody arm binds the
+NKG2A/CD94 receptor on NK and T cells independently, giving singly bound
+complexes (on site 1 or site 2) and a doubly bound complex. The receptor
+burden of each compartment is computed from cell numbers, the NKG2A+
+fraction and receptors per cell; synthesis balances internalisation at the
+NKG2A turnover rate, and bound drug is internalised with its receptor. That
+target-mediated disposition is what makes the PK nonlinear at low doses.
+
+Nonspecific PK was calibrated by hand to digitised single-dose monalizumab PK
+in rheumatoid arthritis, then benchmarked without refitting against
+gynecological cancer and SCCHN PK. The two antibodies share every parameter
+except the NKG2A off-rate, so the library carries two files:
+
+```{r models}
+mona <- rxode2::rxode2(readModelDb("Spinosa_2021_monalizumab_qsp"))
+ksq <- rxode2::rxode2(readModelDb("Spinosa_2021_KSQmAb_qsp"))
+```
+
+The model runs in days with doses in mg. Every figure below gives doses in
+mg/kg, which the vignette converts with a 70 kg body weight (see
+Assumptions).
+
+```{r helpers}
+bw <- 70 # kg
+mw <- 150000 # g/mol, as in the model's ini()
+tinf <- 1 / 24 # 1 h infusion (day)
+kon_per_day <- 0.0012 * 86400 # L/nmol/day; Table S2
+lkoff_for_kd <- function(kd_nM) log(kd_nM * kon_per_day)
+```
+
+# Population
+
+There is no estimation cohort in the usual sense. The nonspecific PK was
+calibrated against digitised mean PK from a single-dose monalizumab study in
+rheumatoid arthritis (NCT01370902; 0.005-10 mg/kg), and the full model was
+compared with mean PK in advanced gynecological cancer (1, 4 and 10 mg/kg
+every 2 weeks for 4 doses) and SCCHN (0.4-10 mg/kg single dose). Receptor
+burdens come from the literature (Table S2). No demographics, body weights or
+individual data are reported. The KSQ mAb has no clinical data; its
+nonspecific PK is assumed equal to monalizumab's, supported by overlapping PK
+of the two antibodies in Tg32 human-FcRn mice (Table 1: half-life 17.1 and
+22.8 days, clearance 0.218 and 0.162 mL/h/kg).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| States and ODEs (15) | `central`/`peripheral1`/`tumor_free` = DXX; `target*` = R; `complex_site1*` = DRX; `complex_site2*` = DXR; `complex2*` = DRR | Tables S4, S5 |
+| `lvc`, `lvp`, `lvtumor` | 2.5, 11, 0.01 L | Table S2 |
+| `lkel` | 5.03479e-7 1/s | Table S3 (k_el; Table S2 T_half,elim = 15.9 day) |
+| `tdist12`, `tdist13` | 11, 11 h | Table S2 |
+| `pdist12`, `pdist13` | 0.4, 0.55 | Table S2; Figure 5 (nominal 0.55) |
+| `lkon` | 0.0012 L/nmol/s | Table S2 |
+| `lkoff` | 3.00e-3 1/s (monalizumab), 3.00e-5 1/s (KSQ mAb) | Table S2; Results (KD 2.5 nM), Figure 3 caption (25 pM) |
+| `n_nk_*`, `n_t_*` | 2.15e9 / 6.95e10 / 9.00e5 NK; 4.10e9 / 1.33e11 / 5.00e6 T | Table S2 |
+| `f_nk_*`, `f_t_*` | 0.4 / 0.4 / 0.55 NK; 0.05 / 0.05 / 0.15 T | Table S2 |
+| `rpc_*` | 2.5e4 systemic, 8.0e4 tumor (NK and T) | Table S2 |
+| `thalf_nkg2a` | 13 h | Table S2; Results |
+| `mw` | 150,000 g/mol | Not printed; back-solved from C_crit = 0.078 ug/mL (Results), checked below |
+| k_int, k_syn, k12, k21, k13, k31 | formulas | Table S3 |
+| `f(central) = 1e6 / mw` | mg to nmol | unit conversion |
+| `ro_*` = bound receptors / all receptors | doubly bound counts twice | not printed; see Assumptions |
+
+# Structural checks against Table S3 and C_crit
+
+Table S3 prints every microconstant to five or six significant figures. The
+model computes them from the Table S2 macroparameters, so reproducing them
+checks the transcription of 20 inputs at once.
+
+```{r table-s3}
+probe <- rxode2::rxSolve(mona, rxode2::et(0), returnType = "data.frame")
+s3 <- tibble::tribble(
+  ~quantity, ~published, ~model,
+  "k_int (1/s)", 1.48108e-5, probe$kint / 86400,
+  "k_syn,cen (nmol/s)", 6.5483e-7, probe$ksyn_central / 86400,
+  "k_syn,per (nmol/s)", 2.11821e-5, probe$ksyn_peripheral1 / 86400,
+  "k_syn,tum (nmol/s)", 2.44962e-9, probe$ksyn_tumor / 86400,
+  "k12 (1/s)", 1.11618e-5, probe$k12 / 86400,
+  "k21 (1/s)", 6.34193e-6, probe$k21 / 86400,
+  "k13 (1/s)", 3.84236e-8, probe$k13 / 86400,
+  "k31 (1/s)", 1.74653e-5, probe$k31 / 86400
+) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+s3 |>
+  mutate(across(c(published, model), function(x) formatC(x, digits = 6, format = "g"))) |>
+  dplyr::rename(Quantity = quantity, "Table S3" = published, Model = model, "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 5)
+stopifnot(all(abs(s3$pct_diff) < 0.01))
+```
+
+The Results define the critical concentration below which TMDD appears,
+C_crit = 0.078 ug/mL. The printed formula reads "k_syn/(k_el/V_C)", which is
+not dimensionally a concentration; k_syn,cen / (k_el * V_C), the target
+synthesis rate over the linear clearance, gives 0.520 nM, and 0.078 ug/mL
+follows for a molecular weight of 150 kDa. That is the value the model
+carries.
+
+```{r ccrit}
+ccrit_nM <- probe$ksyn_central / (probe$kel * probe$vc)
+ccrit_ugml <- ccrit_nM * mw / 1e6
+c(C_crit_nM = ccrit_nM, C_crit_ug_per_mL = ccrit_ugml)
+stopifnot(abs(ccrit_ugml - 0.078) < 0.0005)
+```
+
+# Calibration and benchmarking (Figure 2)
+
+```{r fig2-solve}
+solve_doses <- function(mod, doses_mgkg, times, ii = 0, addl = 0) {
+  ev <- lapply(seq_along(doses_mgkg), function(i) {
+    rxode2::et(
+      amt = doses_mgkg[i] * bw,
+      cmt = "central",
+      dur = tinf,
+      ii = ii,
+      addl = addl,
+      id = i
+    ) |>
+      rxode2::et(times, id = i) |>
+      as.data.frame()
+  }) |>
+    bind_rows()
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    mutate(dose = factor(doses_mgkg[id], levels = doses_mgkg))
+}
+ra <- solve_doses(mona, c(0.005, 0.025, 0.1, 0.4, 1.1, 3.5, 10), seq(0, 56, by = 0.25))
+gyn <- solve_doses(mona, c(1, 4, 10), sort(c(seq(0, 56, by = 0.25), 14 * (0:3) + tinf)),
+  ii = 14, addl = 3
+)
+scchn <- solve_doses(mona, c(0.4, 1, 2, 4, 10), seq(0, 14, by = 0.1))
+fig2 <- bind_rows(
+  ra |> mutate(panel = "RA, single dose (weeks)", x = time / 7),
+  gyn |> mutate(panel = "Gynecological, q2w x 4 (weeks)", x = time / 7),
+  scchn |> mutate(panel = "SCCHN, single dose (days)", x = time)
+) |>
+  mutate(
+    panel = factor(panel, levels = unique(panel)),
+    dose = factor(as.numeric(as.character(dose)))
+  )
+```
+
+```{r fig2-pk, fig.height = 4}
+ggplot(filter(fig2, time > 0), aes(x, Cc, colour = dose)) +
+  geom_line() +
+  geom_hline(yintercept = ccrit_ugml, linetype = "dashed") +
+  scale_y_log10(limits = c(1e-3, 1e3)) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Time", y = "Monalizumab (ug/mL)", colour = "Dose (mg/kg)",
+    caption = "Replicates Figure 2a-c of Spinosa 2021 (dashed line: C_crit)."
+  )
+```
+
+```{r fig2-ro, fig.height = 4}
+ggplot(fig2 |> filter(!(panel == "RA, single dose (weeks)" & time > 14)), aes(x, ro_central, colour = dose)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 120)) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Time", y = "Receptor occupancy in whole blood (%)", colour = "Dose (mg/kg)",
+    caption = "Replicates Figure 2d-f of Spinosa 2021."
+  )
+```
+
+The paper states three checkable facts about these panels: the cycle-1 to
+cycle-4 accumulation of the end-of-infusion concentration is 1.4- to 2-fold in
+gynecological cancer; whole-blood NKG2A is fully saturated for two weeks after
+a single dose above 1 mg/kg in RA; and above 0.4 mg/kg the model predicts full
+saturation in the gynecological and SCCHN regimens.
+
+```{r fig2-checks}
+acc <- gyn |>
+  filter(abs(time - tinf) < 1e-9 | abs(time - (42 + tinf)) < 1e-9) |>
+  group_by(dose) |>
+  summarise(Ceoi_cycle1 = Cc[1], Ceoi_cycle4 = Cc[2], ratio = Ceoi_cycle4 / Ceoi_cycle1)
+knitr::kable(acc, digits = 2)
+ra_sat <- ra |>
+  filter(time >= tinf, time <= 14, as.numeric(as.character(dose)) > 1) |>
+  summarise(min_ro = min(ro_central))
+onc_sat <- bind_rows(gyn, scchn) |>
+  filter(time >= tinf, as.numeric(as.character(dose)) >= 1) |>
+  summarise(min_ro = min(ro_central))
+c(RA_min_RO_above_1mgkg = ra_sat$min_ro, oncology_min_RO_1mgkg_up = onc_sat$min_ro)
+stopifnot(
+  all(acc$ratio > 1.4 & acc$ratio < 2),
+  ra_sat$min_ro > 97,
+  onc_sat$min_ro > 97
+)
+```
+
+# Doses for 99% tumor receptor occupancy (Table 2)
+
+Table 2 gives the single-dose levels at which tumor RO reaches 99% on days
+14, 21 and 28. The table steps through a coarse dose grid (0.05 mg/kg for the
+KSQ mAb, 0.5 mg/kg for monalizumab), so the comparison is the RO the model
+gives at each printed dose and at the grid step below it.
+
+```{r table2}
+tab2 <- tibble::tribble(
+  ~drug, ~day, ~dose_paper, ~dose_below,
+  "KSQ mAb", 14, 0.15, 0.10,
+  "KSQ mAb", 21, 0.20, 0.15,
+  "KSQ mAb", 28, 0.25, 0.20,
+  "monalizumab", 14, 4.0, 3.5,
+  "monalizumab", 21, 4.5, 4.0,
+  "monalizumab", 28, 5.0, 4.5
+)
+ro_tumor_at <- function(drug, day, dose) {
+  mod <- if (drug == "KSQ mAb") ksq else mona
+  ev <- rxode2::et(amt = dose * bw, cmt = "central", dur = tinf) |> rxode2::et(c(0, day))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$ro_tumor[s$time == day]
+}
+tab2 <- tab2 |>
+  rowwise() |>
+  mutate(
+    ro_at_paper_dose = ro_tumor_at(drug, day, dose_paper),
+    ro_at_dose_below = ro_tumor_at(drug, day, dose_below)
+  ) |>
+  ungroup()
+tab2 |>
+  dplyr::rename(
+    Drug = drug, Day = day, "Table 2 dose (mg/kg)" = dose_paper,
+    "Tumor RO at Table 2 dose (%)" = ro_at_paper_dose,
+    "Grid step below (mg/kg)" = dose_below,
+    "Tumor RO one step below (%)" = ro_at_dose_below
+  ) |>
+  knitr::kable(digits = 2)
+ksq_rows <- tab2$drug == "KSQ mAb"
+stopifnot(
+  # KSQ mAb: the printed dose is exactly the first grid dose reaching 99%.
+  all(tab2$ro_at_paper_dose[ksq_rows] >= 99),
+  all(tab2$ro_at_dose_below[ksq_rows] < 99),
+  # Monalizumab: within 0.15 percentage points of 99% at the printed dose.
+  all(abs(tab2$ro_at_paper_dose[!ksq_rows] - 99) < 0.15)
+)
+```
+
+The KSQ mAb thresholds reproduce exactly. For monalizumab the printed dose
+gives 98.9% rather than 99.0% on all three days, so the model's own threshold
+falls one 0.5 mg/kg grid step above the printed dose. Because RO is so flat
+near saturation, 0.1 percentage point of RO is about 10% of dose. The
+difference is consistent across days and was not tuned. The unprinted body
+weight used to convert mg/kg is one candidate, but no single value fits both
+drugs: 80 kg puts all three monalizumab thresholds on the printed doses and at
+the same time moves the day-21 and day-28 KSQ mAb thresholds one grid step
+below theirs.
+
+# Affinity scans (Figure 3)
+
+Every curve in Figure 3 is the monalizumab model with a different off-rate
+(k_on fixed, KD = k_off / k_on). One solve per (dose, KD) pair is passed as a
+per-subject parameter table.
+
+```{r fig3a}
+kd_grid <- 10^seq(-3, 2, by = 0.25)
+dose_grid3a <- c(0.001, 0.01, 0.025, 0.045, 0.05, 0.1, 1, 4, 10)
+grid3a <- tidyr::expand_grid(dose = dose_grid3a, kd_nM = kd_grid) |> mutate(id = row_number())
+ev3a <- bind_rows(lapply(seq_len(nrow(grid3a)), function(i) {
+  rxode2::et(amt = grid3a$dose[i] * bw, cmt = "central", dur = tinf, id = i) |>
+    rxode2::et(c(0, 14), id = i) |>
+    as.data.frame()
+}))
+s3a <- rxode2::rxSolve(
+  mona, ev3a,
+  params = data.frame(id = grid3a$id, lkoff = lkoff_for_kd(grid3a$kd_nM)),
+  returnType = "data.frame"
+) |>
+  filter(time == 14) |>
+  left_join(grid3a, by = "id")
+ggplot(s3a, aes(kd_nM, ro_tumor, colour = factor(dose))) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "KD (nM)", y = "Receptor occupancy in tumor, day 14 (%)", colour = "Dose (mg/kg)",
+    caption = "Replicates Figure 3a of Spinosa 2021."
+  )
+```
+
+The paper reads two things off this panel: below 0.1 mg/kg a tighter binder
+loses occupancy because TMDD clears it faster, and at 0.1 mg/kg a KD of
+20-100 pM gives more than 95% tumor RO.
+
+```{r fig3a-checks}
+at01 <- s3a |> filter(dose == 0.1)
+at0025 <- s3a |> filter(dose == 0.025)
+ro_01_20_100pM <- at01 |> filter(kd_nM >= 0.02, kd_nM <= 0.1) |> pull(ro_tumor)
+c(
+  min_RO_0.1mgkg_20to100pM = min(ro_01_20_100pM),
+  RO_0.025mgkg_at_1pM = at0025$ro_tumor[at0025$kd_nM == 0.001],
+  RO_0.025mgkg_at_1nM = at0025$ro_tumor[at0025$kd_nM == 1]
+)
+stopifnot(
+  min(ro_01_20_100pM) > 95,
+  # Non-monotone at 0.025 mg/kg: a 1 nM binder occupies more of the tumor
+  # than a 1 pM binder, which TMDD clears before day 14 (Figure 3a peak near
+  # 20% at 1-3 nM).
+  at0025$ro_tumor[at0025$kd_nM == 1] - at0025$ro_tumor[at0025$kd_nM == 0.001] > 10
+)
+```
+
+```{r fig3bc, fig.height = 4}
+dose_grid3b <- 10^seq(-2, 1, by = 0.125)
+kd_grid3b <- 10^seq(-3, 2, by = 0.25)
+grid3b <- tidyr::expand_grid(dose = dose_grid3b, kd_nM = kd_grid3b) |> mutate(id = row_number())
+ev3b <- bind_rows(lapply(seq_len(nrow(grid3b)), function(i) {
+  rxode2::et(amt = grid3b$dose[i] * bw, cmt = "central", dur = tinf, id = i) |>
+    rxode2::et(c(0, 21, 28), id = i) |>
+    as.data.frame()
+}))
+s3b <- rxode2::rxSolve(
+  mona, ev3b,
+  params = data.frame(id = grid3b$id, lkoff = lkoff_for_kd(grid3b$kd_nM)),
+  returnType = "data.frame"
+) |>
+  filter(time %in% c(21, 28)) |>
+  left_join(grid3b, by = "id") |>
+  mutate(ro_band = pmax(ro_tumor, 90), day = paste("Tumor RO at day", time))
+ggplot(s3b, aes(kd_nM, dose, z = ro_band)) +
+  geom_contour_filled(breaks = c(90, 92, 94, 96, 98, 100.1)) +
+  geom_vline(xintercept = c(0.025, 2.5), linetype = "dashed", colour = "white") +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~day) +
+  labs(
+    x = "KD (nM)", y = "Dose (mg/kg)", fill = "RO (%)",
+    caption = "Replicates Figure 3b,c of Spinosa 2021 (dashed: KSQ mAb 25 pM, monalizumab 2.5 nM)."
+  )
+```
+
+```{r fig3bc-checks}
+# A high-affinity antibody saturates the tumor at 1 mg/kg on q3w and q4w,
+# with diminishing return below about 0.5 nM.
+sat1 <- s3b |> filter(abs(dose - 1) < 1e-9, kd_nM <= 0.5)
+c(min_RO_1mgkg_kd_le_0.5nM = min(sat1$ro_tumor))
+stopifnot(min(sat1$ro_tumor) > 99)
+```
+
+# Sensitivity to NKG2A half-life (Figure 4)
+
+Figure 4 varies the NKG2A half-life one log either side of its nominal 13 h
+for the KSQ mAb at 0.1, 0.3 and 1 mg/kg. The model's free concentration is in
+nM here.
+
+```{r fig4, fig.height = 5}
+grid4 <- tidyr::expand_grid(dose = c(0.1, 0.3, 1), thalf = c(1.3, 13, 130)) |> mutate(id = row_number())
+ev4 <- bind_rows(lapply(seq_len(nrow(grid4)), function(i) {
+  rxode2::et(amt = grid4$dose[i] * bw, cmt = "central", dur = tinf, id = i) |>
+    rxode2::et(seq(0, 21, by = 0.05), id = i) |>
+    as.data.frame()
+}))
+s4 <- rxode2::rxSolve(
+  ksq, ev4,
+  params = data.frame(id = grid4$id, thalf_nkg2a = grid4$thalf),
+  returnType = "data.frame"
+) |>
+  left_join(grid4, by = "id") |>
+  mutate(conc_nM = Cc / mw * 1e6)
+s4 |>
+  select(time, dose, thalf, "Free conc. (nM)" = conc_nM, "Tumor RO (%)" = ro_tumor) |>
+  pivot_longer(c("Free conc. (nM)", "Tumor RO (%)")) |>
+  filter(!(name == "Free conc. (nM)" & value < 1)) |>
+  ggplot(aes(time, value, colour = factor(thalf))) +
+  geom_line() +
+  facet_grid(name ~ dose, scales = "free_y", labeller = label_both) +
+  labs(
+    x = "Time (day)", y = NULL, colour = "NKG2A half-life (h)",
+    caption = "Replicates Figure 4 of Spinosa 2021 (concentration panel on a linear axis, clipped at 1 nM)."
+  )
+```
+
+Read off Figure 4: at the nominal 13 h half-life the 0.1 mg/kg concentration
+reaches 1 nM at about day 18; with a 1.3 h half-life tumor RO collapses
+through 50% at about day 5 (0.1 mg/kg) and day 10 (0.3 mg/kg); and 1 mg/kg
+stays saturated for 21 days at 13 and 130 h.
+
+```{r fig4-checks}
+cross_time <- function(d, th, var, level) {
+  x <- s4 |> filter(dose == d, thalf == th, time > 0.5)
+  x$time[which(x[[var]] < level)[1]]
+}
+fig4_checks <- c(
+  t_1nM_0.1mgkg_13h = cross_time(0.1, 13, "conc_nM", 1),
+  t_RO50_0.1mgkg_1.3h = cross_time(0.1, 1.3, "ro_tumor", 50),
+  t_RO50_0.3mgkg_1.3h = cross_time(0.3, 1.3, "ro_tumor", 50)
+)
+fig4_checks
+ro_1mgkg <- s4 |> filter(dose == 1, thalf >= 13, time >= 1)
+stopifnot(
+  abs(fig4_checks[["t_1nM_0.1mgkg_13h"]] - 18) < 1.5,
+  abs(fig4_checks[["t_RO50_0.1mgkg_1.3h"]] - 5) < 1,
+  abs(fig4_checks[["t_RO50_0.3mgkg_1.3h"]] - 10) < 1,
+  min(ro_1mgkg$ro_tumor) > 99
+)
+```
+
+# Sensitivity to the tumor partition coefficient (Figure 5)
+
+```{r fig5, fig.height = 5}
+grid5 <- tidyr::expand_grid(dose = 10^seq(-1, 0, by = 0.1), p13 = 10^seq(-1, 0, by = 0.1)) |>
+  mutate(id = row_number())
+ev5 <- bind_rows(lapply(seq_len(nrow(grid5)), function(i) {
+  rxode2::et(amt = grid5$dose[i] * bw, cmt = "central", dur = tinf, id = i) |>
+    rxode2::et(c(0, 21), id = i) |>
+    as.data.frame()
+}))
+s5 <- rxode2::rxSolve(
+  ksq, ev5,
+  params = data.frame(id = grid5$id, pdist13 = grid5$p13),
+  returnType = "data.frame"
+) |>
+  filter(time == 21) |>
+  left_join(grid5, by = "id") |>
+  mutate(ro_band = pmax(ro_tumor, 70))
+ggplot(s5, aes(p13, dose, z = ro_band)) +
+  geom_contour_filled(breaks = c(70, 80, 90, 94, 96, 98, 100.1)) +
+  geom_vline(xintercept = 0.55, linetype = "dashed", colour = "white") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Tumor partition coefficient (P_dist,13)", y = "Dose (mg/kg)", fill = "RO (%)",
+    caption = "Replicates Figure 5 of Spinosa 2021 (KSQ mAb, tumor RO at day 21)."
+  )
+```
+
+```{r fig5-checks}
+# Above 0.3 mg/kg the tumor is saturated whatever the partition coefficient;
+# higher partition lowers the dose needed for saturation.
+hi <- s5 |> filter(dose > 0.3)
+lo <- s5 |> filter(abs(dose - 0.1) < 1e-9)
+c(min_RO_above_0.3mgkg = min(hi$ro_tumor))
+stopifnot(
+  min(hi$ro_tumor) > 98,
+  all(diff(lo$ro_tumor[order(lo$p13)]) > 0)
+)
+```
+
+# Linear-range PK check with PKNCA
+
+With every NKG2A+ fraction set to zero the model has no receptor and is a
+linear two-compartment model (plus a tumor compartment holding about 0.2% of
+the drug), so PKNCA on that version must return the closed-form terminal
+half-life from k_el, k12 and k21. Comparing it with the full model at 3.5 and
+10 mg/kg over the 8 weeks of Figure 2a then measures how much of the
+high-dose clearance is target-mediated.
+
+```{r pknca}
+nca_doses <- c(3.5, 10)
+nca_times <- sort(unique(c(seq(0, 2, by = 0.25), seq(3, 56, by = 1))))
+nca_full <- solve_doses(mona, nca_doses, nca_times) |>
+  mutate(model = "full model")
+no_target <- data.frame(
+  id = seq_along(nca_doses),
+  f_nk_central = 0, f_nk_peripheral1 = 0, f_nk_tumor = 0,
+  f_t_central = 0, f_t_peripheral1 = 0, f_t_tumor = 0
+)
+ev_nt <- bind_rows(lapply(seq_along(nca_doses), function(i) {
+  rxode2::et(amt = nca_doses[i] * bw, cmt = "central", dur = tinf, id = i) |>
+    rxode2::et(nca_times, id = i) |>
+    as.data.frame()
+}))
+nca_lin <- rxode2::rxSolve(mona, ev_nt, params = no_target, returnType = "data.frame") |>
+  mutate(dose = factor(nca_doses[id], levels = nca_doses), model = "no receptor")
+conc <- bind_rows(nca_full, nca_lin) |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(dose, "mg/kg,", model), id = as.integer(factor(treatment))) |>
+  select(id, time, Cc, treatment)
+dose_df <- conc |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = as.numeric(sub(" mg/kg.*", "", treatment)) * bw)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(
+    start = c(0, 14), end = c(56, 56),
+    cmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+  )
+)
+nca <- PKNCA::pk.nca(o_data)
+nca_wide <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+k10 <- probe$kel
+k12 <- probe$k12
+k21 <- probe$k21
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+t_half_linear <- log(2) / beta
+nca_wide <- nca_wide |> mutate(t_half_closed_form = t_half_linear)
+nca_wide |>
+  dplyr::rename(
+    Treatment = treatment, "Cmax (ug/mL)" = cmax, "AUC0-56 (ug*day/mL)" = auclast,
+    "t1/2, days 14-56 (day)" = half.life, "t1/2, closed form (day)" = t_half_closed_form
+  ) |>
+  knitr::kable(digits = 1)
+auc_ratio <- nca_wide |>
+  mutate(dose = sub(" mg/kg.*", "", treatment), model = sub(".*, ", "", treatment)) |>
+  select(dose, model, auclast) |>
+  pivot_wider(names_from = model, values_from = auclast) |>
+  mutate(ratio = `full model` / `no receptor`)
+auc_ratio
+lin_rows <- grepl("no receptor", nca_wide$treatment)
+stopifnot(
+  # Linear disposition reproduces the closed form.
+  all(abs(nca_wide$half.life[lin_rows] / t_half_linear - 1) < 0.01),
+  # The receptor sink is small at high dose and grows as the dose falls.
+  all(auc_ratio$ratio < 1),
+  auc_ratio$ratio[auc_ratio$dose == "10"] > 0.97,
+  auc_ratio$ratio[auc_ratio$dose == "3.5"] < auc_ratio$ratio[auc_ratio$dose == "10"]
+)
+```
+
+The linear half-life (about 45 days) is much longer than the 15.9-day
+"half-life of drug in central compartment" in Table S2: that parameter is
+ln 2 / k_el for elimination from the central compartment only, and the
+peripheral compartment (partition 0.4 into 11 L) nearly triples the volume at
+steady state. Even at 10 mg/kg the receptor removes about 1.3% of AUC0-56 (3.6%
+at 3.5 mg/kg) and shortens the apparent half-life, because the peripheral
+receptor pool (1.4 nmol, about 30 times the central one) keeps internalising
+bound drug at the NKG2A turnover rate. As concentrations fall toward C_crit
+that route takes over, which steepens the low-dose curves of Figure 2a.
+
+# Assumptions and deviations
+
+* **Molecular weight.** Not printed. The model uses 150,000 g/mol, the value
+  that turns the printed C_crit = 0.078 ug/mL into k_syn,cen / (k_el * V_cen)
+  = 0.520 nM (checked above).
+* **C_crit formula.** The Results print C_crit = k_syn / (k_el / V_C); only
+  k_syn / (k_el * V_C) is a concentration and matches the printed 0.078 ug/mL.
+* **Body weight.** Not printed. The volumes are fixed physiological values
+  (2.5 and 11 L), so mg/kg doses need a body weight to become amounts; this
+  vignette uses 70 kg. The Figure 4 concentrations (about 180 nM just after 1
+  mg/kg) agree with 70 kg, and so do the KSQ mAb rows of Table 2; the
+  monalizumab rows sit one grid step low against it (see that section).
+* **Infusion duration.** Not printed; doses are given as 1 h IV infusions.
+  With a terminal half-life of weeks it changes only the first hours.
+* **Receptor occupancy.** Not defined in the paper. The model reports
+  receptors carrying drug over all receptors, (DRX + DXR + 2 DRR) /
+  (R + DRX + DXR + 2 DRR); "in whole blood" in Figure 2 is taken to be the
+  central compartment. The alternative 1 - R / R0 differs by less than 0.1
+  percentage point at the Table 2 doses.
+* **Doubly bound internalisation.** Table S5 removes the doubly bound complex
+  at 2 (k_off + k_int); the factor 2 on k_int (each of its two receptors can
+  internalise) is kept as printed, although the Methods say only that bound
+  receptor internalises at the free-receptor rate. Replacing it with k_int
+  changes tumor RO at the Table 2 doses by less than 0.5 percentage point.
+* **Free versus total drug.** The plotted concentrations are taken to be free
+  drug in the central compartment (`Cc`). Bound drug cannot exceed the
+  central receptor pool, 0.018 nM (0.003 ug/mL), so the distinction is
+  invisible at the plotted concentrations.
+* **k_el.** Entered as the Table S3 microconstant 5.03479e-7 1/s, which
+  corresponds to a 15.93-day half-life; Table S2 rounds it to 15.9 days.
+* **KSQ mAb affinity.** The model KD of 25 pM is the effective in vivo value
+  used by the paper (Figure 3 caption, Table S2 k_off); the in vitro
+  monovalent KD in Table 1 is 58 pM. For monalizumab the in vitro value of
+  48.1 nM was raised to an effective 2.5 nM during calibration to account for
+  avidity.
+* **No variability.** The paper reports no IIV and no residual error; the
+  files are deterministic. Mean clinical data were digitised by the authors
+  for calibration and are not reproduced here.
+* **Not reproduced.** The global LHS/PRCC sensitivity analysis (Table S1)
+  needs the authors' parameter ranges, which are not reported.

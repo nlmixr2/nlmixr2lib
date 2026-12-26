@@ -164,39 +164,39 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
     fv_brain <- fixed(0.0116)
-    label("Brain volume, fraction of body weight") # Table 4, Brain, rat = 1.16%
+    label("Brain volume, fraction of body weight (fraction)") # Table 4, Brain, rat = 1.16%
     fv_liver <- fixed(0.0400)
-    label("Liver volume, fraction of body weight") # Table 4, Liver, rat = 4.00%
+    label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, rat = 4.00%
     fv_kidney <- fixed(0.0073)
-    label("Kidney volume, fraction of body weight") # Table 4, Kidney, rat = 0.73%
+    label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, rat = 0.73%
     fv_rich <- fixed(0.0200)
-    label("Richly perfused volume, fraction of body weight") # Table 4, Richly perfused, rat = 2.00%
+    label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, rat = 2.00%
     fv_fat <- fixed(0.0700)
-    label("Fat volume, fraction of body weight") # Table 4, Fat, rat = 7.00%
+    label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, rat = 7.00%
     fv_slow <- fixed(0.6866)
-    label("Slowly perfused volume, fraction of body weight") # Table 4, Slowly perfused, rat = 68.66%
+    label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, rat = 68.66%
     fv_diaphragm <- fixed(0.00030)
-    label("Diaphragm volume, fraction of body weight") # Table 4, Diaphragm, rat = 0.030%
+    label("Diaphragm volume, fraction of body weight (fraction)") # Table 4, Diaphragm, rat = 0.030%
     fv_venous <- fixed(0.0400)
-    label("Venous blood volume, fraction of body weight") # Table 4, Venous blood, rat = 4.00%
+    label("Venous blood volume, fraction of body weight (fraction)") # Table 4, Venous blood, rat = 4.00%
     fv_arterial <- fixed(0.0200)
-    label("Arterial blood volume, fraction of body weight") # Table 4, Arterial blood, rat = 2.00%
+    label("Arterial blood volume, fraction of body weight (fraction)") # Table 4, Arterial blood, rat = 2.00%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 4) -------
     fq_brain <- fixed(0.0300)
-    label("Brain blood flow, fraction of cardiac output") # Table 4, Brain, rat = 3.00%
+    label("Brain blood flow, fraction of cardiac output (fraction)") # Table 4, Brain, rat = 3.00%
     fq_liver <- fixed(0.2500)
-    label("Liver blood flow, fraction of cardiac output") # Table 4, Liver, rat = 25.00%
+    label("Liver blood flow, fraction of cardiac output (fraction)") # Table 4, Liver, rat = 25.00%
     fq_kidney <- fixed(0.2000)
-    label("Kidney blood flow, fraction of cardiac output") # Table 4, Kidney, rat = 20.00%
+    label("Kidney blood flow, fraction of cardiac output (fraction)") # Table 4, Kidney, rat = 20.00%
     fq_rich <- fixed(0.2796)
-    label("Richly perfused blood flow, fraction of cardiac output") # Table 4, Richly perfused, rat = 27.96%
+    label("Richly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Richly perfused, rat = 27.96%
     fq_fat <- fixed(0.0900)
-    label("Fat blood flow, fraction of cardiac output") # Table 4, Fat, rat = 9.00%
+    label("Fat blood flow, fraction of cardiac output (fraction)") # Table 4, Fat, rat = 9.00%
     fq_slow <- fixed(0.1440)
-    label("Slowly perfused blood flow, fraction of cardiac output") # Table 4, Slowly perfused, rat = 14.40%
+    label("Slowly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Slowly perfused, rat = 14.40%
     fq_diaphragm <- fixed(0.0060)
-    label("Diaphragm blood flow, fraction of cardiac output") # Table 4, Diaphragm, rat = 0.60%
+    label("Diaphragm blood flow, fraction of cardiac output (fraction)") # Table 4, Diaphragm, rat = 0.60%
 
     # =====================================================================
     # Partition coefficients -- Table 5, DFP column (species-independent).
@@ -273,7 +273,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     # 1/h; dose into depot for the repeated-sc protocol. See vignette Errata.
     # =====================================================================
     lka <- fixed(0.0)
-    label("First-order sc/im absorption rate constant, log (log 1/h) -- NOT REPORTED") # Methods: sc absorption visually optimised, not tabulated; placeholder ka = 1/h
+    label("First-order sc/im absorption rate constant, log; NOT REPORTED (1/h)") # Methods: sc absorption visually optimised, not tabulated; placeholder ka = 1/h
   })
 
   model({

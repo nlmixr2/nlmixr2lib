@@ -226,13 +226,13 @@ solve_typical <- function(model_name, ev_dose, times, bl_override) {
   # Sampling records: eleven of the twelve models declare a SINGLE endpoint, so
   # a bare time grid is unambiguous and rxSolve returns every model variable as
   # a column. Li 2024b declares TWO endpoints (`Cc` and `gs`); rxode2 then
-  # requires each observation row to name which ENDPOINT it belongs to, so the
-  # grid is tagged with `cmt = "Cc"` there. That is endpoint naming, not the
-  # `cmt = "<observable>"` antipattern: `Cc` is a declared endpoint of every one
-  # of these models, so no `cmt()` slot is auto-injected and no ODE state is
-  # renumbered. Both `central` and `gs` still come back as columns.
+  # requires each observation row to say which endpoint it belongs to, so the
+  # grid sits on the ODE state `central` with `dvid = 1` (Cc, the first
+  # endpoint). Both `central` and `gs` still come back as columns.
   ev <- if (nrow(mod$predDf) > 1) {
-    rxode2::et(ev_dose, times, cmt = "Cc")
+    ev_obs <- rxode2::et(ev_dose, times, cmt = "central")
+    ev_obs$dvid <- ifelse(ev_obs$evid == 0L, 1L, NA_integer_)
+    ev_obs
   } else {
     rxode2::et(ev_dose, times)
   }

@@ -160,7 +160,7 @@ Stockmann_2015_vancomycin <- function() {
     # written literally as (WT / 2.9) in model() rather than as a fixed(1)
     # parameter, so the model body matches the printed equation term for term.
 
-    pma_tm50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (weeks)")
+    pma_tm50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (week)")
     # Equation 1, denominator of the (PMA_weeks / 34.8) ratio inside the maturation term
     pma_hill <- fixed(4.53); label("Hill coefficient of the postmenstrual-age maturation function (unitless)")
     # Equation 1, magnitude of the NEGATIVE exponent -4.53 on (PMA_weeks / 34.8)

@@ -152,9 +152,9 @@ Taubert_2018_finafloxacin <- function() {
     # log scale is the log of the ratio healthy / patient.
     # ------------------------------------------------------------------------
 
-    lcl_renal  <- log(3.12) ;    label("Renal CL at DIS_HEALTHY = 0 (patient typical, L/h)")
+    lcl_renal  <- log(3.12) ;    label("Renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84 = 20.9 * 0.71) x FER2 (0.21) = 3.12 L/h
-    lcl_nonren <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0 (patient typical, L/h)")
+    lcl_nonren <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84) x (1 - FER2) (0.79) = 11.72 L/h
     lvc        <- log(46.9) ;    label("Central volume of distribution at BSA reference 1.829 m^2 (L)")
     # Paper Table 3: Vc = 46.9 L (IIV 20%, IOV 8%)
@@ -183,9 +183,9 @@ Taubert_2018_finafloxacin <- function() {
     # bioavailability F applies to the sum of the two arms; each arm has its
     # own absorption lag time.
     # ------------------------------------------------------------------------
-    lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless, log-scale)")
+    lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless)")
     # Paper Table 3 oral: F = 0.75 (IIV 33%, IOV 32%)
-    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm (f1st)")
+    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
     # Paper Table 3 oral: f1st = 0.77 (IIV 39%, IOV 36%)
     lka       <- log(6.61) ;     label("First-order oral absorption rate constant Ka (1/h)")
     # Paper Table 3 oral: Ka = 6.61 1/h (IIV 33%, IOV 168%)

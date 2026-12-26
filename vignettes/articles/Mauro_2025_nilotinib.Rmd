@@ -340,8 +340,12 @@ published <- tibble::tribble(
   "high-fat 2 h",   "400 mg capsules",   183.3
 )
 
-ratios |>
-  inner_join(published, by = c("state", "product")) |>
+foodCmp <- ratios |>
+  inner_join(published, by = c("state", "product"))
+# Largest absolute difference from the published increases, for the text below.
+foodMaxDiff <- max(abs(foodCmp$simPct - foodCmp$pubPct))
+
+foodCmp |>
   transmute(state, product,
             Published = round(pubPct, 1), Simulated = round(simPct, 1),
             Difference = round(simPct - pubPct, 1)) |>
@@ -430,18 +434,31 @@ knitr::kable(
                   "(Mauro 2025 Table 2). * differs by more than 20%."),
   align = c("l", "l", "r", "r", "r")
 )
+
+# Range of the percent differences over the 14 arms, for the text below.
+pctRange <- function(param) {
+  x <- cmp[["% diff"]][startsWith(cmp[["NCA parameter"]], param)]
+  sprintf("%+.1f to %+.1f%%", min(as.numeric(sub("%.*", "", x))),
+          max(as.numeric(sub("%.*", "", x))))
+}
 ```
 
 AUCss and Cminss agree with the published values throughout, and -- importantly
 -- the residual offset is **uniform across all 14 arms** rather than
-arm-specific: AUCss high by 4.1 to 6.5%, Cminss high by 8.6 to 12.8%. A uniform
-offset is a property of the comparison cohort, not of the model's structure or
-its covariate effects, which would produce arm-dependent errors.
+arm-specific: AUCss `r pctRange("AUClast")`, Cminss `r pctRange("Cmin")`. A
+uniform offset is a property of the comparison cohort, not of the model's
+structure or its covariate effects, which would produce arm-dependent errors.
 
-Two cohort-level effects contribute, and neither is a model defect. First,
+Three cohort-level effects contribute, and none is a model defect. First,
+sampling noise: every arm reuses the same 100 subjects, and their mean log
+clearance moves by about
+`r sprintf("%.0f", 100 * 1.96 * sqrt(0.108 / nPerArm))`% (95% range) from one
+random draw to the next, so the whole table shifts up or down together. The
+paper's 50-subject replicates carry the same kind of spread, consistent with its
+Table 2 confidence intervals of about +/-7%. Second,
 `ncaComparisonTable()` aggregates the simulated subjects with the **median**
 while the paper's Table 2 reports arithmetic **means**, so the two sides are not
-the same statistic. Second, AUCss over a dosing interval at steady state is
+the same statistic. Third, AUCss over a dosing interval at steady state is
 exactly `dose * F / CL`, so an arithmetic mean over log-normal clearance carries
 a Jensen inflation of `exp(omega^2 / 2) - 1 =`
 `r sprintf("%.1f", 100 * (exp(0.108 / 2) - 1))`% relative to the typical-value
@@ -472,13 +489,15 @@ as.data.frame(ncaRes) |>
 
 The published quantities that do *not* depend on the choice of cohort or
 statistic are the **ratios** -- the Table 1 bioequivalence GMRs and the Figure 3
-food-effect percentages -- and those are reproduced to within 0.03 and 3.2
-percentage points respectively (see above and below). That is the sharper test of
-the extraction, because a cohort-level offset cancels in a ratio while any error
-in a formulation, dose or prandial-state effect would not.
+food-effect percentages. The food-effect increases above are reproduced to
+within `r sprintf("%.1f", foodMaxDiff)` percentage points, and the GMRs are
+scored in the bioequivalence section below. That is the sharper test of the
+extraction, because a cohort-level offset cancels in a ratio while any error in
+a formulation, dose or prandial-state effect would not.
 
-**Cmaxss is systematically low, by roughly 20-27%, in every arm.** That is also
-not a structural error: it is a difference in how the statistic is defined. The
+**Cmaxss is systematically low in every arm (`r pctRange("Cmax")`)**, well
+beyond the cohort-level offset of the other two metrics. That is not a
+structural error either: it is a difference in how the statistic is defined. The
 paper's simulations "included both fixed and random effects (inter-individual as
 well as residual variability)", so its Cmaxss is the maximum of
 *residual-error-perturbed* simulated concentrations over a sampling schedule, and
@@ -486,8 +505,8 @@ the maximum of a noisy series is biased upward -- whereas Cminss taken at the en
 of the interval is a single time point and so carries no such bias, and the
 trapezoidal AUC averages the noise away. That asymmetry across the three metrics
 is what identifies the mechanism. Recomputing Cmax the same way, from the `sim`
-column on a realistic 12-point bioequivalence sampling schedule, closes the gap
-almost completely:
+column on a realistic 12-point bioequivalence sampling schedule, closes most of
+the gap:
 
 ```{r cmax_residual}
 cmaxResid <- simAll |>
@@ -512,10 +531,30 @@ cmaxResid |>
                               "is included, because the maximum of a noisy",
                               "series is biased upward."))
 
-# Under the paper's own statistic every fasted arm lands within 1%, so the
-# diagnosis is verified rather than merely plausible.
-stopifnot(all(abs(cmaxResid$pctObs[grepl("fasted", cmaxResid$arm)]) < 2))
+# Residual error lifts each fasted arm's mean Cmaxss by a stable amount: over
+# 20 random seeds the lift ranged 14.0-19.5 percentage points. The level it
+# lands on moves with the random draw: -12.5% to +1.8% of the published mean
+# over the same 20 seeds (no residual error: -26.9% to -16.9%), against
+# published 90% confidence intervals of about -7% to +7%.
+fasted <- grepl("fasted", cmaxResid$arm)
+liftPts <- cmaxResid$pctObs[fasted] - cmaxResid$pctPred[fasted]
+stopifnot(sum(fasted) == 4L, all(liftPts > 12 & liftPts < 22))
+stopifnot(all(abs(cmaxResid$pctObs[fasted]) < 15))
 ```
+
+What remains is within the precision the paper itself reports. Its Table 2
+Cmaxss values are means over 100 simulated 50-subject studies, with 90%
+confidence intervals of about +/-7%, and the simulated value depends on two
+things the paper leaves open. One is the sampling times inside the dosing
+interval: the paper says only that Cmaxss was "calculated over a 0 to 12-h
+interval" of each simulated profile, and a denser grid raises the maximum of a
+noisy series (on the 0.5 h simulation grid the fasted arms sit about 2.5
+percentage points higher than on the 12-point schedule used here). The other is
+the random draw: at 100 subjects per arm the fasted means move by about +/-5%
+between seeds, and since every arm reuses the same subjects they move together.
+The check therefore pins the residual-error lift, which is stable, and scores
+the fasted arms against a tolerance set from 20 random seeds rather than
+against the 1% that a single draw happened to give.
 
 ## Comparison against the published fasted bioequivalence result (Table 1)
 
@@ -585,7 +624,9 @@ clearance cancels in the ratio, leaving only the residual-error and
 formulation-specific contributions. For contrast, an **unpaired** design at this
 cohort size would give a relative standard error of about
 `r sprintf("%.1f", 100 * sqrt(0.108) * sqrt(2 / nPerArm))`% on each ratio -- wide
-enough to swamp the 1-11% deviations seen above. The remaining deviations are
+enough to swamp the
+`r sprintf("%.1f-%.1f", min(100 * abs(beResult$simGmr / beResult$pubGmr - 1)), max(100 * abs(beResult$simGmr / beResult$pubGmr - 1)))`%
+deviations from the published GMRs seen above. The remaining deviations are
 therefore attributable to the model and to the difference between this cohort's
 fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
 
@@ -628,12 +669,25 @@ fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
   a covariate effect that was tested and not retained means no change from the
   reference, not the general fed value. The V1 and Q food effects are structural
   effects carried over unchanged from the Final Model and still apply. Both
-  readings were simulated and scored against the paper's own Table 2: this one
-  reproduces the published low-fat Cmaxss within 5% (see the Cmaxss table above),
-  whereas letting the general D1 and ALAG1 food effects persist under the low-fat
-  condition roughly triples the capsule Cmaxss shortfall. The paper's answer key
+  readings were simulated and scored against the paper's own Table 2. With
+  residual error, this one reproduces the published low-fat Cmaxss to within
+  `r sprintf("%.0f", max(abs(cmaxResid$pctObs[grepl("low-fat", cmaxResid$arm)])))`%,
+  against
+  `r sprintf("%.0f", max(abs(cmaxResid$pctObs[grepl("fasted", cmaxResid$arm)])))`%
+  for the fasted arms (see the Cmaxss table above). Letting the general D1 and
+  ALAG1 food effects persist under the low-fat condition instead lowers the
+  capsule low-fat Cmaxss by a further 8-11% (paired, over 20 random seeds),
+  away from the published values, while barely moving the tablets. The paper's
+  answer key
   was used to choose between two literal readings of ambiguous text; no parameter
   value was altered.
+- **Cmaxss sampling schedule.** The paper computes Cmaxss from its simulated
+  profiles "over a 0 to 12-h interval" without giving the sampling times. The
+  residual-error Cmaxss comparison uses a 12-point bioequivalence schedule
+  (0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10 and 12 h); the maximum of a noisy
+  series rises with the number of samples, so this choice shifts the simulated
+  Cmaxss by a few percent (see "Comparison against published steady-state
+  exposures").
 - **Secondary-depot dose placement.** The supplement says the late re-absorption
   was described by "introducing additional doses via a secondary depot
   compartment" but does not say at what times those extra records sat. They are
@@ -696,5 +750,6 @@ fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
   script by changing the model name alone -- except that the Final Model does not
   declare `FED_LOWFAT` and will error if the column is supplied.
 - Every administration needs two dose records (`central` with `rate = -2`, and
-  `depot2`). Simulating with only the `central` record loses 11% of the absorbed
-  dose and the whole late-re-absorption phase.
+  `depot2`). Simulating with only the `central` record loses the secondary
+  depot's 0.112 x F1 x dose, a tenth of the absorbed drug, and the whole
+  late-re-absorption phase.

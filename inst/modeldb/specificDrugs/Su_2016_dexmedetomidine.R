@@ -93,7 +93,7 @@ Su_2016_dexmedetomidine <- function() {
     e_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
 
     # Covariate effects on CL (Su 2016 Table 4 footnote, allometric model)
-    tm50_cl     <- log(0.032) ; label("Postnatal age at which CL reaches 50% of mature value (months)")  # Table 4: Age 50% CL = 0.032 months (LLP 95% CI 0.015-0.055; SE% 34.16); log-transformed to keep estimates positive
+    tm50_cl     <- log(0.032) ; label("Postnatal age at which CL reaches 50% of mature value (month)")  # Table 4: Age 50% CL = 0.032 months (LLP 95% CI 0.015-0.055; SE% 34.16); log-transformed to keep estimates positive
     e_tcpb_cl   <- -0.31      ; label("Power exponent of total CPB time on CL (unitless)")               # Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15; SE% -23.48)
     e_icshunt_cl <- 1.24      ; label("Multiplicative factor on CL when right-to-left intracardiac shunt is present (unitless)")  # Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5; SE% 7.49)
 

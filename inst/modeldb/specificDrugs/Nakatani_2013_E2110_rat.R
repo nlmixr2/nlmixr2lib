@@ -115,14 +115,14 @@ Nakatani_2013_E2110_rat <- function() {
     # PD: effect-compartment model (Equation 5) with hyperbolic Emax
     # (Equation 4). Discussion: CNS equilibration half-life of 1.4 h.
     lke0 <- log(log(2) / 1.4); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Discussion: equilibration t1/2 1.4 h, ke0 = ln2/1.4
-    lemax <- fixed(log(100)); label("Maximum receptor occupancy Emax (percent)") # Results: ROmax held at 100 because 3 and 10 mg/kg gave full occupancy
+    lemax <- fixed(log(100)); label("Maximum receptor occupancy Emax (%)") # Results: ROmax held at 100 because 3 and 10 mg/kg gave full occupancy
     lec50_mpfc <- log(2.87); label("Plasma-equivalent concentration for half-maximal RO in MPFC (ng/mL)") # Table 1 time-course study, MPFC: 5.85 nM; Results text 2.87 ng/mL
     lec50_drn <- log(3.6); label("Plasma-equivalent concentration for half-maximal RO in DRN (ng/mL)") # Table 1 time-course study, DRN: 7.38 nM; Results text 3.6 ng/mL
 
     # Residual error: the paper fitted mean data and reports no error model.
     propSd <- fixed(0); label("Proportional residual SD on plasma concentration (fraction)") # not reported
-    addSd_RO_MPFC <- fixed(0); label("Additive residual SD on MPFC receptor occupancy (percent)") # not reported
-    addSd_RO_DRN <- fixed(0); label("Additive residual SD on DRN receptor occupancy (percent)") # not reported
+    addSd_RO_MPFC <- fixed(0); label("Additive residual SD on MPFC receptor occupancy (%)") # not reported
+    addSd_RO_DRN <- fixed(0); label("Additive residual SD on DRN receptor occupancy (%)") # not reported
   })
 
   model({

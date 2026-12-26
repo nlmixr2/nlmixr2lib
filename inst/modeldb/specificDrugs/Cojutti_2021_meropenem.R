@@ -121,7 +121,7 @@ Cojutti_2021_meropenem <- function() {
     label("Clearance intercept at CLCR = 0, theta1 (L/h)")
     # Table 4, theta1: mean 1.040 (CV 77.016%); bootstrap median 0.908
     e_crcl_cl_renal <- 0.103
-    label("Slope of CL on CKD-EPI CLCR, theta2 (L/h per mL/min/1.73 m^2)")
+    label("Slope of CL on CKD-EPI CLCR, theta2 (L/h/(mL/min/1.73 m^2))")
     # Table 4, theta2: mean 0.103 (CV 66.074%); bootstrap median 0.080
 
     # --- Volume: V = theta3 * BW^theta4 (Section 3.3) ------------------------

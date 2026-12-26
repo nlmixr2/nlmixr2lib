@@ -207,7 +207,7 @@ Jiang_2019_iopamidol <- function() {
     # No residual-error model was reported (unweighted least squares on 0-120 s); a zero
     # additive SD keeps the model a typical-value predictor of the kidney enhancement.
     addSd <- fixed(0)
-    label("Additive residual SD of the kidney CT enhancement (HU); not reported") # not reported (least-squares fit, Methods 'Image analysis')
+    label("Additive residual SD of the kidney CT enhancement; HU; not reported (unitless)") # not reported (least-squares fit, Methods 'Image analysis')
   })
 
   model({

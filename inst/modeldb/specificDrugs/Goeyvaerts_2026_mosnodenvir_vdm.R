@@ -110,9 +110,9 @@ Goeyvaerts_2026_mosnodenvir_vdm <- function() {
     lkdeg_infected <- fixed(log(0.14))
     label("Infected cell death rate kI (1/day)") # Table 2: kI = Fixed 0.14 1/day
     lprod_virus <- fixed(log(1e2))
-    label("Virion production rate pI (copies/mL per infected cell per day)") # Table 2: pI = Fixed 10^2
+    label("Virion production rate pI; per infected cell (copies/mL/cell/day)") # Table 2: pI = Fixed 10^2
     lalpha_immune <- fixed(log(1e-3))
-    label("Infected cell removal rate by the immune response alpha (1/(immune cell*day))") # Table 2: alpha = Fixed 10^-3
+    label("Infected cell removal rate by the immune response alpha; immune cell (1/(cell*day))") # Table 2: alpha = Fixed 10^-3
     lrbase_virus <- fixed(log(10^1.28))
     label("Baseline viral load V0 at inoculation (copies/mL)") # Table 2, C1 and C2 column: V0 = Fixed 10^1.28 copies/mL (placebo-model estimate)
     lbeta_infect <- fixed(log(10^-8.35))
@@ -120,9 +120,9 @@ Goeyvaerts_2026_mosnodenvir_vdm <- function() {
     lkdeg_virus <- fixed(log(1.46))
     label("Virion clearance rate kV (1/day)") # Table 2, C1 and C2 column: kV = Fixed 1.46 1/day
     lphi_immune <- fixed(log(10^-2.17))
-    label("Immune cell proliferation rate phi (1/(infected cell*day))") # Table 2, C1 and C2 column: phi = Fixed 10^-2.17
+    label("Immune cell proliferation rate phi; infected cell (1/(cell*day))") # Table 2, C1 and C2 column: phi = Fixed 10^-2.17
     lrbase_immune <- fixed(log(1))
-    label("Baseline immune response A0 (immune cells)") # Table 2: A0 = Fixed 1
+    label("Baseline immune response A0 (cells)") # Table 2: A0 = Fixed 1
 
     lic50 <- log(200)
     label("Cavg,SS giving half-maximal inhibition of virion production IC50 (ng/mL)") # Table 2, C1 and C2 column: IC50 = 200 ng/mL
@@ -139,7 +139,7 @@ Goeyvaerts_2026_mosnodenvir_vdm <- function() {
     etalic50 ~ 2.3446155 # Table 2, C1 and C2: IIV of log10 IC50 = 28.9 %CV of log10(200) = 2.30103 -> SD 0.66500 log10 units
 
     expSd <- 1.31
-    label("Additive residual error SD on natural-log DENV-3 RNA (log copies/mL)") # Table 2, C1 and C2 column: additive residual error (SD) = 1.31; Methods: natural-log DENV-3 RNA
+    label("Additive residual error SD on natural-log DENV-3 RNA; log copies/mL (unitless)") # Table 2, C1 and C2 column: additive residual error (SD) = 1.31; Methods: natural-log DENV-3 RNA
   })
 
   model({

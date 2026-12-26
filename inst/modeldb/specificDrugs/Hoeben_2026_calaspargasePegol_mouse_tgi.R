@@ -117,7 +117,7 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
 
     # Residual error. The PAA model's proportional residual error is named in
     # Methods but its magnitude is not reported, so it is carried as fixed(0).
-    propSd <- fixed(0); label("Proportional residual error on PAA (fraction; ZERO -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error on PAA; ZERO -- not reported in the source (fraction)")
     addSd_tumor_vol <- 0.827; label("Additive residual error on tumor volume (mm^3)") # Table 1: RUV1 SD additive component = 0.827
     propSd_tumor_vol <- 0.437; label("Proportional residual error on tumor volume (fraction)") # Table 1: RUV2 SD proportional component = 0.437
   })

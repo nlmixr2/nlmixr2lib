@@ -88,7 +88,7 @@ Choules_2024_brentuximab <- function() {
     # Payload stoichiometry. Frel (deconjugation) and Frel (catabolic) are both
     # 1 in Choules 2024 Table S1, so the released fraction is 1 and the mass
     # conversion is purely stoichiometric.
-    dar     <- fixed(4.026);  label("Mean drug-antibody ratio (mol MMAE per mol conjugated antibody)")   # Choules 2024 Table S1: mean DAR 4.026, automatically calculated by Simcyp from the discrete DAR distribution
+    dar     <- fixed(4.026);  label("Mean drug-antibody ratio; MMAE per conjugated antibody (mol/mol)")   # Choules 2024 Table S1: mean DAR 4.026, automatically calculated by Simcyp from the discrete DAR distribution
     mw  <- fixed(148081); label("Brentuximab vedotin molecular weight (Da)")                         # Choules 2024 Table S1: 148,081 Da, from the Adcetris CHMP assessment report
     mw_mmae <- fixed(717.98); label("MMAE molecular weight (Da)")                                        # Choules 2024 Table 2: 717.98 Da
 
@@ -104,8 +104,8 @@ Choules_2024_brentuximab <- function() {
     # reports no residual-error model. The CV% values in Table S3 are
     # between-subject spread of the simulated virtual population arising from
     # Simcyp physiological variability, not a residual-error estimate.
-    propSd      <- fixed(0); label("Proportional residual error on Cc (fraction) -- not reported by the source")       # not reported in Choules 2024; see vignette Errata
-    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae (fraction) -- not reported by the source")  # not reported in Choules 2024; see vignette Errata
+    propSd      <- fixed(0); label("Proportional residual error on Cc; not reported by the source (fraction)")       # not reported in Choules 2024; see vignette Errata
+    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae; not reported by the source (fraction)")  # not reported in Choules 2024; see vignette Errata
   })
 
   model({

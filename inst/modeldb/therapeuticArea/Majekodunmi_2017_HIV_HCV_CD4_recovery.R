@@ -146,50 +146,50 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
 
     # ---------- Asymptote (long-term CD4 z score) ----------
     asy <- -1.07
-    label("Typical long-term CD4 z score after ART, for a Ukrainian child starting ART at 4.3 y (z-score units)")
+    label("Typical long-term CD4 z score after ART, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Asy 'Estimate' = -1.07
 
     e_age_asy <- -0.11
-    label("Linear-additive effect of age at ART start on asy, per year above 4.3 y (z-score units / year)")
+    label("Linear-additive effect of age at ART start on asy, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Asy:age 'Estimate' = -0.11
 
     # ---------- Intercept (pre-ART CD4 z score) ----------
     # Renamed from the paper's symbol 'int' to avoid the C reserved word
     # int (rxode2 transpiles to C); the eta pairs as 'etaintercept'.
     intercept <- -2.42
-    label("Typical pre-ART CD4 z score, for a Ukrainian child starting ART at 4.3 y (z-score units)")
+    label("Typical pre-ART CD4 z score, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Int 'Estimate' = -2.42
 
     e_age_intercept <- -0.29
-    label("Linear-additive effect of age at ART start on int, per year above 4.3 y (z-score units / year)")
+    label("Linear-additive effect of age at ART start on int, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Int:age 'Estimate' = -0.29
 
     e_region_poland_intercept <- 0.44
-    label("Additive shift on int for Polish EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for Polish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Poland 'Estimate' = 0.44
 
     e_region_russia_intercept <- 0.69
-    label("Additive shift on int for Russian EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for Russian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Russia 'Estimate' = 0.69
 
     e_region_switzerland_intercept <- 0.02
-    label("Additive shift on int for Swiss EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for Swiss EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Switzerland 'Estimate' = 0.02
 
     e_region_uk_intercept <- -17.5
-    label("Additive shift on int for UK EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for UK EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int: United Kingdom 'Estimate' = -17.5 (n = 2; reproduced verbatim, magnitude likely a small-sample artifact -- see vignette Assumptions)
 
     e_region_spain_intercept <- 2.89
-    label("Additive shift on int for Spanish EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for Spanish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Spain 'Estimate' = 2.89
 
     e_region_germany_intercept <- 0.34
-    label("Additive shift on int for German EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for German EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Germany 'Estimate' = 0.34
 
     e_region_italy_intercept <- -3.63
-    label("Additive shift on int for Italian EPPICC cohort (z-score units; Ukraine reference)")
+    label("Additive shift on int for Italian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Italy 'Estimate' = -3.63
 
     # ---------- Recovery-rate constant krec (paper's c) ----------
@@ -207,7 +207,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # Majekodunmi 2017 Table 2 c 'Estimate' = 1.55 (ln(2)/1.55 = 0.45 year half-recovery time, matching the paper text '5 months (0.45 years)')
 
     e_hcv_pos_krec <- -0.77
-    label("Fractional shift on krec for HCV coinfection (multiplicative; krec_coinf = krec_mono * (1 + e_hcv_pos_krec))")
+    label("Fractional shift on krec for HCV coinfection; krec_coinf = krec_mono * (1 + e_hcv_pos_krec) (unitless)")
     # Majekodunmi 2017 Table 2 C:Coinf 'Estimate' = -0.77; verifies against paper text 'reduced recovery rate of 0.357 per year' (1.55 * (1 - 0.77) = 0.357) and '2 years' coinfected half-recovery time (ln(2)/0.357 = 1.94 yr)
 
     # ---------- Inter-individual variability ----------
@@ -226,7 +226,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # with z_ij, int_i, and asy_i; the magnitude (1.43 z-score units) is
     # commensurate with the observed CD4 z-score scatter in Figure 2.
     addSd <- 1.43
-    label("Additive residual SD on CD4 z-score (z-score units)")
+    label("Additive residual SD on CD4 z-score (unitless)")
     # Majekodunmi 2017 Table 2 'Residual error' = 1.43
   })
 

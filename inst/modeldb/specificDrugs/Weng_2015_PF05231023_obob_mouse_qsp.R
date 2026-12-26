@@ -29,6 +29,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
     "doi:10.1371/journal.pone.0119104."
   )
   vignette <- "Weng_2015_PF05231023_mouse_qsp"
+  dosing <- c("depot_1111", "central_1111")
   units <- list(
     time = "h",
     dosing = "mg/kg",
@@ -278,7 +279,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
     ki <- fixed(0.5); label("Half-maximal signalling concentration of the intact pool, KI (nM)") # Methods: 'KI was set to 0.5 nM, reflecting the in vitro pERK response EC50 in hASC cells'
     kn <- 22; label("Half-maximal signalling concentration of the N-only pool, KN (nM)") # Results: 'KN was optimized at 22 nM'
     gamma <- 3 * 24; label("Decay time constant of signal persistence, gamma (h)") # Results: 'gamma was optimized at 3 days'
-    ogtt_a <- fixed(812.74); label("OGTT normalisation A ((mg/dL)*min glucose-AUC reduction per h of integrated signal)") # Not printed; Methods/Results: 'A was set by matching the day 3 response to the 10 mg/kg dose' -- solved so the model equals the Fig 6a day-3 10 mg/kg SC value (29900 (mg/dL)*min, digitised)
+    ogtt_a <- fixed(812.74); label("OGTT normalisation A; glucose-AUC reduction per h of integrated signal ((mg/dL)*min/h)") # Not printed; Methods/Results: 'A was set by matching the day 3 response to the 10 mg/kg dose' -- solved so the model equals the Fig 6a day-3 10 mg/kg SC value (29900 (mg/dL)*min, digitised)
   })
 
   model({

@@ -144,7 +144,7 @@ Oniki_2018_nafld_risk <- function() {
     # NONMEM: $THETA -5.00E+00 FIX ; THETA(1) BASE
     # When (BMI - 17) -> 0 the sigmoidal-Emax contribution -> 0 and
     # logit(P(NAFLD)) -> base_logit = -5, i.e. P -> expit(-5) ~ 0.007.
-    base_logit         <- fixed(-5)        ; label("Baseline logit floor of P(NAFLD) for BMI <= 17 (unitless logit)")  # s011 .lst THETA(1) BASE; FIXED in $THETA
+    base_logit         <- fixed(-5)        ; label("Baseline logit floor of P(NAFLD) for BMI <= 17 (unitless)")  # s011 .lst THETA(1) BASE; FIXED in $THETA
 
     # ----- Sigmoidal-Emax structural parameters (Eqs. 2, 4) -----
     # NONMEM variable LGT50 in s011 corresponds to (BMI50 - 17) per
@@ -153,26 +153,26 @@ Oniki_2018_nafld_risk <- function() {
     # we use the clearer bmi50_m17 name below to reflect that it is
     # the (BMI50 - 17) half-saturation offset.
     bmi50_m17          <- 6.42             ; label("(BMI50 - 17) baseline at reference covariates (kg/m^2)")  # s011 .lst THETA(2) LGT50
-    logit_max_base     <- 4.17             ; label("Baseline Emax of the logit-of-NAFLD sigmoid at reference covariates (unitless logit)")  # s011 .lst THETA(3) LGTMAX
+    logit_max_base     <- 4.17             ; label("Baseline Emax of the logit-of-NAFLD sigmoid at reference covariates (unitless)")  # s011 .lst THETA(3) LGTMAX
     hill_bmi           <- 3.43             ; label("Hill / gamma exponent of the BMI-driven sigmoid (unitless)")  # s011 .lst THETA(4) GAMMA
 
     # ----- Covariate-effect parameters (Eqs. 3, 4) -----
     # PNPLA3 multiplicative factors on (BMI50 - 17): PNPLA3 C/G and G/G
     # both reduce (BMI50 - 17) (leftward-shift the sigmoid).
-    e_pnpla3_cg_bmi50  <- 0.761            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 C/G heterozygote (vs C/C reference; unitless)")  # s011 .lst THETA(5) PNPLA3=1
-    e_pnpla3_gg_bmi50  <- 0.592            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 G/G homozygote (vs C/C reference; unitless)")    # s011 .lst THETA(6) PNPLA3=2
+    e_pnpla3_cg_bmi50  <- 0.761            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 C/G heterozygote; vs C/C reference (unitless)")  # s011 .lst THETA(5) PNPLA3=1
+    e_pnpla3_gg_bmi50  <- 0.592            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 G/G homozygote; vs C/C reference (unitless)")    # s011 .lst THETA(6) PNPLA3=2
 
     # Sex additive shift on logit_max.
-    e_sexf_lmax        <- 1.02             ; label("Logit-additive shift on logit_max for female sex (vs male reference; unitless logit)")  # s011 .lst THETA(7) GENDER
+    e_sexf_lmax        <- 1.02             ; label("Logit-additive shift on logit_max for female sex; vs male reference (unitless)")  # s011 .lst THETA(7) GENDER
 
     # HDL-C linear-deviation slope on logit_max, centred on 69.4 mg/dL.
-    e_hdlc_lmax        <- -0.0603          ; label("Slope on logit_max per (HDLC - 69.4) mg/dL (unitless logit per mg/dL)")  # s011 .lst THETA(8) HDL
+    e_hdlc_lmax        <- -0.0603          ; label("Slope on logit_max per (HDLC - 69.4) mg/dL (1/(mg/dL))")  # s011 .lst THETA(8) HDL
 
     # HbA1c power exponent on (BMI50 - 17), centred on 5.88%.
     e_hba1c_bmi50      <- -3.34            ; label("Power exponent for (HBA1C / 5.88) on (BMI50 - 17) (unitless)")  # s011 .lst THETA(9) HbA1c
 
     # LDL-C linear-deviation slope on logit_max, centred on 120 mg/dL.
-    e_ldlc_lmax        <- 0.00922          ; label("Slope on logit_max per (LDLC - 120) mg/dL (unitless logit per mg/dL)")  # s011 .lst THETA(10) LDL
+    e_ldlc_lmax        <- 0.00922          ; label("Slope on logit_max per (LDLC - 120) mg/dL (1/(mg/dL))")  # s011 .lst THETA(10) LDL
 
     # ----- Between-subject variability -----
     # NONMEM: $OMEGA 0 FIX ; ETA(1). The source paper does not estimate
@@ -193,7 +193,7 @@ Oniki_2018_nafld_risk <- function() {
     # of NAFLD) and is called out in the vignette Assumptions and
     # deviations section. Mirrors the Hansson_2013c_sunitinib.R and
     # Schoemaker_2018_levetiracetam.R placeholder-residual pattern.
-    addSd_p_nafld <- fixed(0.001)  ; label("Placeholder additive residual SD on typical-value p_nafld; the source NAFLD likelihood is Bernoulli (no source residual)")  # not from source; see Assumptions and deviations
+    addSd_p_nafld <- fixed(0.001)  ; label("Placeholder additive residual SD on typical-value p_nafld; the source NAFLD likelihood is Bernoulli; no source residual (fraction)")  # not from source; see Assumptions and deviations
   })
 
   model({

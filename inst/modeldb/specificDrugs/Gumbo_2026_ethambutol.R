@@ -105,7 +105,7 @@ Gumbo_2026_ethambutol <- function() {
     # The Monte Carlo experiments simulate true concentrations; no residual
     # error was reported, so it is held at zero.
     propSd <- fixed(0)
-    label("Proportional residual SD (0; not reported in Gumbo 2026)") # Gumbo 2026 reports no residual error for the Monte Carlo PK prior
+    label("Proportional residual SD; 0; not reported in Gumbo 2026 (fraction)") # Gumbo 2026 reports no residual error for the Monte Carlo PK prior
   })
 
   model({

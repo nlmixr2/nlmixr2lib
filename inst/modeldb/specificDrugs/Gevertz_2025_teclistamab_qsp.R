@@ -192,7 +192,7 @@ Gevertz_2025_teclistamab_qsp <- function() {
     etalbl_cd3_bm ~ fixed(0.009950) # Figure S2E CD3bm0 mu = 0.1, sigma = 0.01: log(1 + (0.01/0.1)^2)
 
     # The paper's simulations are deterministic; no residual error is reported.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in source (fraction)")
   })
 
   model({

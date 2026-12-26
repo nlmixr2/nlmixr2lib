@@ -84,10 +84,10 @@ Sharma_2018_SHetA2_rat <- function() {
     # -- the paper reports a naive-pooled deterministic fit.
     # --------------------------------------------------------------
     lka     <- log(0.0755)  ; label("First-order absorption rate constant kA (1/h)")                  # Table 3: kA = 0.0755 (CV 17%); single value across doses
-    lcl     <- log(0.916)   ; label("Clearance CL (L/h) for typical 260-347 g rat")                   # Table 3: CL = 0.916 (CV 10%)
-    lvc     <- log(0.969)   ; label("Central volume of distribution V1 (L) for typical rat")          # Table 3: V1 = 0.969 (CV 18%)
-    lq      <- log(0.286)   ; label("Distributional clearance CLD (L/h) for typical rat")             # Table 3: CLD = 0.286 (CV 70%)
-    lvp     <- log(0.531)   ; label("Peripheral volume V2 (L) for typical rat")                       # Table 3: V2 = 0.531 (CV 48%)
+    lcl     <- log(0.916)   ; label("Clearance CL for typical 260-347 g rat (L/h)")                   # Table 3: CL = 0.916 (CV 10%)
+    lvc     <- log(0.969)   ; label("Central volume of distribution V1 for typical rat (L)")          # Table 3: V1 = 0.969 (CV 18%)
+    lq      <- log(0.286)   ; label("Distributional clearance CLD for typical rat (L/h)")             # Table 3: CLD = 0.286 (CV 70%)
+    lvp     <- log(0.531)   ; label("Peripheral volume V2 for typical rat (L)")                       # Table 3: V2 = 0.531 (CV 48%)
 
     # --------------------------------------------------------------
     # Bioavailability. The paper estimated F separately at 100, 500,
@@ -96,7 +96,7 @@ Sharma_2018_SHetA2_rat <- function() {
     # before absorption saturation) as the typical F. The dose-
     # dependence is preserved in the vignette Assumptions section.
     # --------------------------------------------------------------
-    lfdepot <- log(0.0103)  ; label("Bioavailability F (fraction) at 100 mg/kg PO; dose-dependent")    # Table 3: F = 1.03% at 100 mg/kg (CV 14%)
+    lfdepot <- log(0.0103)  ; label("Bioavailability F at 100 mg/kg PO; dose-dependent (fraction)")    # Table 3: F = 1.03% at 100 mg/kg (CV 14%)
 
     # --------------------------------------------------------------
     # Residual error: 1/y^2 weighting was used in Phoenix WinNonlin
@@ -104,7 +104,7 @@ Sharma_2018_SHetA2_rat <- function() {
     # a typical 10% proportional SD as a deterministic placeholder;
     # NOT a fitted value. Documented in the vignette Assumptions.
     # --------------------------------------------------------------
-    propSd  <- fixed(0.10)  ; label("Proportional residual error (fraction); placeholder, not from paper") # Materials and methods: 1/y^2 weighting (magnitude not reported)
+    propSd  <- fixed(0.10)  ; label("Proportional residual error; placeholder, not from paper (fraction)") # Materials and methods: 1/y^2 weighting (magnitude not reported)
   })
 
   model({

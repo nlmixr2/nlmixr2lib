@@ -201,10 +201,10 @@ Shah_2023_benzylpenicillin <- function() {
   ini({
     # Structural parameters: Shah 2023 Table 2, 'Fixed effects', reported as
     # typical values for a 70 kg adult with a serum creatinine of 70 umol/L.
-    lcl <- log(23.1); label("Clearance (L/h/70 kg)")                      # Table 2, theta_CL = 23.1 L/h/70 kg (14% RSE)
-    lvc <- log(15.1); label("Central volume of distribution (L/70 kg)")   # Table 2, theta_V1 = 15.1 L/70 kg (8% RSE)
-    lq  <- log(11.1); label("Intercompartmental clearance (L/h/70 kg)")   # Table 2, theta_Q = 11.1 L/h/70 kg (50% RSE)
-    lvp <- log(9.8);  label("Peripheral volume of distribution (L/70 kg)")# Table 2, theta_V2 = 9.8 L/70 kg (29% RSE)
+    lcl <- log(23.1); label("Clearance; for a 70 kg reference (L/h)")                      # Table 2, theta_CL = 23.1 L/h/70 kg (14% RSE)
+    lvc <- log(15.1); label("Central volume of distribution; for a 70 kg reference (L)")   # Table 2, theta_V1 = 15.1 L/70 kg (8% RSE)
+    lq  <- log(11.1); label("Intercompartmental clearance; for a 70 kg reference (L/h)")   # Table 2, theta_Q = 11.1 L/h/70 kg (50% RSE)
+    lvp <- log(9.8);  label("Peripheral volume of distribution; for a 70 kg reference (L)")# Table 2, theta_V2 = 9.8 L/70 kg (29% RSE)
 
     # Allometric exponents: fixed a priori, not estimated. Shah 2023 Section 4:
     # "Compartment volumes were scaled with a fixed exponent of 1, whereas

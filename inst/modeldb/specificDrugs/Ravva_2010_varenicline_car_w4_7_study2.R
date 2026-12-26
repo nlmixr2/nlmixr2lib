@@ -88,8 +88,8 @@ Ravva_2010_varenicline_car_w4_7_study2 <- function() {
     # logit(P) = theta1 + theta2 * AUC), not multiplicatively.
     # =====================================================================
 
-    base_logit             <- -1.30    ; label("Baseline logit of the weeks 4-7 quit probability at zero varenicline exposure (unitless logit)")  # Ravva 2010 Results p.337: study 2 intercept = -1.30 (11.6% RSE)
-    e_auc_varen_base_logit <- 0.00543  ; label("Slope of the logit on varenicline AUC(0-24)ss (logit units per ng*h/mL)")  # Ravva 2010 Results p.337: study 2 slope = 0.00543 (19.9% RSE)
+    base_logit             <- -1.30    ; label("Baseline logit of the weeks 4-7 quit probability at zero varenicline exposure (unitless)")  # Ravva 2010 Results p.337: study 2 intercept = -1.30 (11.6% RSE)
+    e_auc_varen_base_logit <- 0.00543  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Results p.337: study 2 slope = 0.00543 (19.9% RSE)
 
     # ----- Residual error (placeholder; NOT from the source) -----
     # The source fit is a NONMEM Laplacian Bernoulli likelihood on the
@@ -98,7 +98,7 @@ Ravva_2010_varenicline_car_w4_7_study2 <- function() {
     # so the deterministic typical-value probability p_car is the declared
     # output and a tiny placeholder additive residual satisfies the
     # observation declaration. Mirrors Oniki_2018_nafld_risk.R.
-    addSd_p_car            <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_car            <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

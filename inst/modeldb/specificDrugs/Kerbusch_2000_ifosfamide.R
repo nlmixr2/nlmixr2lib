@@ -45,7 +45,7 @@ Kerbusch_2000_ifosfamide <- function() {
     # and K_enz,out; combined additive + proportional residual error.
     lcl    <- log(2.94)   ; label("Initial (preinduced) ifosfamide clearance CL (L/h)")                                                     # Kerbusch 2000 Table 1: CL = 2.94 L/h (SE 0.27)
     lvc    <- log(43.5)   ; label("Volume of distribution V (L)")                                                                            # Kerbusch 2000 Table 1: V  = 43.5 L (SE 2.9)
-    lkdeg  <- log(0.0546) ; label("First-order enzyme degradation rate K_enz,out (1/h); equals K_enz,in by the A2(t=0)=1 steady-state constraint") # Kerbusch 2000 Table 1: K_enz,out = 0.0546 /h (SE 0.0078); induction half-life ln(2)/K_enz,out = 12.7 h
+    lkdeg  <- log(0.0546) ; label("First-order enzyme degradation rate K_enz,out; equals K_enz,in by the A2(t=0)=1 steady-state constraint (1/h)") # Kerbusch 2000 Table 1: K_enz,out = 0.0546 /h (SE 0.0078); induction half-life ln(2)/K_enz,out = 12.7 h
     lic50  <- log(30.7)   ; label("Ifosfamide concentration at 50% of the maximum inhibition of enzyme degradation IC50 (umol/L)")           # Kerbusch 2000 Table 1: IC50 = 30.7 umol/L (SE 4.8)
 
     # IIV: proportional / exponential on log-scale. omega^2 = log(1 + CV^2).

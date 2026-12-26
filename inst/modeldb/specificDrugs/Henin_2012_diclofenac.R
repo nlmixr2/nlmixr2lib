@@ -116,15 +116,15 @@ Henin_2012_diclofenac <- function() {
     lq2         <- log(7.21)  ; label("Log second inter-compartmental clearance Q3 at 70 kg reference (L/h)")       # Table III: Q3 = 7.21 L/h/70kg^0.75 (RSE 3%)
     lvp2        <- log(3.79)  ; label("Log second peripheral volume V3 at 70 kg reference (L)")                     # Table III: V3 = 3.79 L/70kg (RSE 7%)
 
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
-    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
+    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
+    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
 
     # ------------------------------------------------------------------
     # STEP function sigmoidicity (paper Equation 1). Value not
     # reported in the paper; SIG = 20 is used to give a sharp transition
     # between GI regions (see vignette Errata).
     # ------------------------------------------------------------------
-    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG (unitless;; not reported)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
+    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
 
     # ------------------------------------------------------------------
     # Combined additive + proportional residual error (Table III).
@@ -133,7 +133,7 @@ Henin_2012_diclofenac <- function() {
     # molecular weight 296.15 g/mol: 10 nmol/L * 296.15 / 1000 = 2.9615
     # ng/mL.
     # ------------------------------------------------------------------
-    addSd       <- 2.9615     ; label("Additive residual SD (ng/mL; = 10 nmol/L via MW 296.15)")                    # Table III: additive = 10 nmol/L (RSE 0.3%); converted to 2.9615 ng/mL via diclofenac MW = 296.15 g/mol
+    addSd       <- 2.9615     ; label("Additive residual SD; = 10 nmol/L via MW 296.15 (ng/mL)")                    # Table III: additive = 10 nmol/L (RSE 0.3%); converted to 2.9615 ng/mL via diclofenac MW = 296.15 g/mol
     propSd      <- 0.126      ; label("Proportional residual SD (fraction)")                                        # Table III: proportional = 12.6% (RSE 21%)
 
     # ------------------------------------------------------------------

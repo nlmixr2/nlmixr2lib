@@ -256,7 +256,7 @@ Kengo_2025_ritonavir <- function() {
     # bioavailability levels. Table 2 prints no BID + RIF clearance entry and
     # no ka entry for ritonavir.
     e_rif_cl <- 2.12
-    label("Fold-change in CL on rifampicin, both once- and twice-daily ATV/r (-fold)")               # Table 2 fold-change in CL for ATV/r QD + RIF 2.12 (1.95-2.31)
+    label("Fold-change in CL on rifampicin, both once- and twice-daily ATV/r (unitless)")               # Table 2 fold-change in CL for ATV/r QD + RIF 2.12 (1.95-2.31)
     e_rif_qd_fdepot <- -0.688
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Table 2 change in F for ATV/r QD + RIF -68.8% (-75.2 to -58.5); Results 3.4 'decreased its bioavailability to 31% (25-39)', and 1 - 0.688 = 0.312
     e_rif_bid_fdepot <- -0.333

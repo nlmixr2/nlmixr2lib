@@ -112,11 +112,11 @@ Haynes_2026_cephalexin <- function() {
     lcl <- log(16.6); label("Mature apparent clearance CL/F for 56 kg FFM (L/h)") # Table 2 'CL/F (L/h/56 kg)' = 16.6 (RSE 4.25%)
 
     # Covariate effects (Haynes 2026 Table 2; all estimated)
-    e_pnale21d_ka <- -0.81; label("Log-scale shift in ka for postnatal age <= 21 days (ka multiplied by exp(e_pnale21d_ka); unitless)") # Table 2 'beta age < 21d_Ka' = -0.81 (RSE 34.23%); Appendix C Ka = Ka_pop * exp(beta_PNA)
+    e_pnale21d_ka <- -0.81; label("Log-scale shift in ka for postnatal age <= 21 days; ka multiplied by exp(e_pnale21d_ka) (unitless)") # Table 2 'beta age < 21d_Ka' = -0.81 (RSE 34.23%); Appendix C Ka = Ka_pop * exp(beta_PNA)
     e_ffm_vc <- 0.92; label("Power exponent of FFM/56 kg on Vd/F (unitless)") # Table 2 'beta FFM_V' = 0.92 (RSE 2.7%)
     e_ffm_cl <- 0.82; label("Power exponent of FFM/56 kg on CL/F (unitless)") # Table 2 'beta FFM_CL' = 0.82 (RSE 2.82%)
     lhill_mat <- log(5.06); label("Hill coefficient of the postmenstrual-age maturation of CL/F (unitless)") # Table 2 'Hill coefficient' = 5.06 (RSE 15.51%)
-    ltmat50 <- log(42.96); label("Postmenstrual age at 50% of mature CL/F, TM50 (weeks)") # Table 2 'TM50 (weeks PMA)' = 42.96 (RSE 2.08%)
+    ltmat50 <- log(42.96); label("Postmenstrual age at 50% of mature CL/F, TM50 (week)") # Table 2 'TM50 (weeks PMA)' = 42.96 (RSE 2.08%)
 
     # Inter-individual variability. Table 2 reports CV% of log-normal random
     # effects; Monolix CV = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2).

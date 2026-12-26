@@ -122,9 +122,9 @@ Tan_2025_adomeglivant_ffh <- function() {
 
     # ---- Disease progression, logit scale per year (Table S4) ----
     # Table S4 footnote c: negative values indicate improvement, positive deterioration.
-    dp_bcf <- fixed(-0.2); label("Beta-cell function disease-progression rate, placebo group (logit/year)") # Table S4 beta-cell function of placebo group = -0.2 Fixed
-    dp_bcf_drug <- fixed(-0.2); label("Additional beta-cell function disease-progression rate in drug-treated subjects (logit/year)") # Table S4 beta-cell function of drug-treated group (additional) = -0.2 Fixed
-    dp_is <- fixed(0.1); label("Insulin-sensitivity disease-progression rate, all subjects (logit/year)") # Table S4 insulin sensitivity = 0.1 Fixed
+    dp_bcf <- fixed(-0.2); label("Beta-cell function disease-progression rate, placebo group; logit/year (1/year)") # Table S4 beta-cell function of placebo group = -0.2 Fixed
+    dp_bcf_drug <- fixed(-0.2); label("Additional beta-cell function disease-progression rate in drug-treated subjects; logit/year (1/year)") # Table S4 beta-cell function of drug-treated group (additional) = -0.2 Fixed
+    dp_is <- fixed(0.1); label("Insulin-sensitivity disease-progression rate, all subjects; logit/year (1/year)") # Table S4 insulin sensitivity = 0.1 Fixed
 
     # ---- Glucose input effects (Table S4) ----
     plac <- fixed(0.0556); label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S4 PLAC = 0.0556 Fixed (footnote d: from placebo data alone)
@@ -132,7 +132,7 @@ Tan_2025_adomeglivant_ffh <- function() {
     lic50 <- log(2210); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S4 IC50 = 2210
 
     # ---- HbA1c turnover (Table S4) ----
-    lkin_hba1c <- log(0.000906); label("HbA1c input rate constant KINH per unit FPG (%/h per mmol/L)") # Table S4 KINH = 0.000906
+    lkin_hba1c <- log(0.000906); label("HbA1c input rate constant KINH per unit FPG (%/h/(mmol/L))") # Table S4 KINH = 0.000906
     lkout_hba1c <- log(0.000955); label("First-order HbA1c loss rate constant KOUTH at baseline FPG 8.2 mmol/L (1/h)") # Table S4 KOUTH = 0.000955
     e_fpg_kout_hba1c <- 0.0563; label("Linear baseline-FPG coefficient on KOUTH, (1 + e * (FPG - 8.2)) (L/mmol)") # Table S4 footnote e = 0.0563
 

@@ -123,7 +123,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     lcl_cpq <- log(0.967);         label("Apparent maternal carboxyprimaquine elimination clearance CL/F_CPQ at WT = 51 kg (L/h)")       # Table 2 'CL/F CPQ (L/h) 0.967'; $THETA 4
     lvc_cpq <- log(22.7);          label("Apparent maternal carboxyprimaquine central volume of distribution V/F_CPQ at WT = 51 kg (L)") # Table 2 'V/F CPQ (L) 22.7'; $THETA 5
     lmtt    <- log(1.44);          label("Maternal mean transit absorption time MTT (h)")                                                 # Table 2 'MTT (h) 1.44'; $THETA 6
-    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by maternal first-pass metabolism (FM = 0.282, unitless)")  # Table 2 'F_M 0.282'; $THETA 7
+    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by maternal first-pass metabolism; FM = 0.282 (unitless)")  # Table 2 'F_M 0.282'; $THETA 7
 
     lq_milk    <- log(0.400);      label("Apparent inter-compartmental clearance Q/F between the maternal central and breast-milk compartments, shared by primaquine and carboxyprimaquine (L/h)")  # Table 2 'Q/F PQ' and 'Q/F CPQ' footnote c; $THETA 8
     pcmilk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376'; $THETA 9
@@ -138,8 +138,8 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # ------------------------------------------------------------------
     # Breastfeeding pattern and milk-to-infant transfer.
     # ------------------------------------------------------------------
-    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle (feeds/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
-    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window (h; 0.4 h = 24 minutes)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
+    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle; feeds/day (events/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
+    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window; 0.4 h = 24 minutes (h)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
     feed_first  <- fixed(1);       label("Time of the first breastfeed after time zero (h)")                                  # $DES 'FIRSTFEEDT=1'
     milk_intake <- fixed(0.15);    label("Average daily breast-milk intake per kg of infant body weight (L/kg/day)")          # Methods, Eq. 1 (150 mL/kg infant body weight); $PK 'VMPQ=(0.15*INFWT)/FEEDNO'
     kmilkinf    <- fixed(100);     label("First-order transfer rate from each breast-milk compartment to the corresponding infant dose compartment during a feed (1/h)")  # Results: fixed high so >95% of the milk-compartment amount transfers within the feeding window; $PK 'MTINFPQ=100', 'MTINFCPQ=100'
@@ -149,7 +149,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # estimable (all but one infant primaquine sample was below the LLOQ).
     # ------------------------------------------------------------------
     lmtt_infant <- fixed(log(0.706)); label("Infant mean transit absorption time (h)")                                        # Methods, 'Predicting infant concentrations': fixed to a paediatric literature model (reference 13) to account for more rapid absorption; $PK 'INFMTT=0.706'
-    pma_tm50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (months)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
+    pma_tm50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (month)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
 
     # ------------------------------------------------------------------
     # Maternal inter-individual variability. The infant carries none:
@@ -192,12 +192,12 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # defines no infant residual error, so the infant observables below
     # are returned as predictions without a residual-error model.
     # ------------------------------------------------------------------
-    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for maternal primaquine in venous plasma (log units)")          # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
-    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for maternal primaquine in capillary plasma (log units)")        # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
-    expSd_cpq       <- sqrt(0.0198);  label("Residual SD on the natural-log scale for maternal carboxyprimaquine in venous plasma (log units)")    # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
-    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for maternal carboxyprimaquine in capillary plasma (log units)") # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
-    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk (log units)")                      # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
-    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk (log units)")               # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
+    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for maternal primaquine in venous plasma; log units (unitless)")          # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
+    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for maternal primaquine in capillary plasma; log units (unitless)")        # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
+    expSd_cpq       <- sqrt(0.0198);  label("Residual SD on the natural-log scale for maternal carboxyprimaquine in venous plasma; log units (unitless)")    # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
+    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for maternal carboxyprimaquine in capillary plasma; log units (unitless)") # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
+    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk; log units (unitless)")                      # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
+    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk; log units (unitless)")               # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
   })
 
   model({

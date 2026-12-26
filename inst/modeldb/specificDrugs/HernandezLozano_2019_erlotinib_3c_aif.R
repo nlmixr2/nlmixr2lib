@@ -140,46 +140,46 @@ HernandezLozano_2019_erlotinib_3c_aif <- function() {
 
     # [11C]erlotinib + erlotinib study, baseline scan
     kinf_liver_erlbl <- fixed(1.771)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 1.771 +/- 0.339 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 1.771 +/- 0.339 1/min
     keff_liver_erlbl <- fixed(0.016)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 0.016 +/- 0.009 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.016 +/- 0.009 1/min
     kbile_erlbl <- fixed(0.004)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); erlotinib-study baseline scan") # Table I 'Baseline scan' Mean +/- SD = 0.004 +/- 0.002 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.004 +/- 0.002 1/min
 
     # [11C]erlotinib + erlotinib study, second scan 3 h after 300 mg oral erlotinib
     kinf_liver_erlpost <- fixed(2.328)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 2.328 +/- 0.319 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 2.328 +/- 0.319 1/min
     keff_liver_erlpost <- fixed(0.159)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.159 +/- 0.031 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.159 +/- 0.031 1/min
     kbile_erlpost <- fixed(0.002)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); scan after oral erlotinib") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.002 +/- 0.002 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.002 +/- 0.002 1/min
 
     # [11C]erlotinib + rifampicin study, baseline scan
     kinf_liver_rifbl <- fixed(1.720)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 1.720 +/- 0.538 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 1.720 +/- 0.538 1/min
     keff_liver_rifbl <- fixed(0.011)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 0.011 +/- 0.008 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.011 +/- 0.008 1/min
     kbile_rifbl <- fixed(0.007)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); rifampicin-study baseline scan") # Table III 'Baseline scan' Mean +/- SD = 0.007 +/- 0.002 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.007 +/- 0.002 1/min
 
     # [11C]erlotinib + rifampicin study, second scan after 600 mg i.v. rifampicin
     kinf_liver_rifpost <- fixed(1.477)
-    label("Blood-to-liver-tissue transfer rate constant k1 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 1.477 +/- 0.542 1/min
+    label("Blood-to-liver-tissue transfer rate constant k1; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 1.477 +/- 0.542 1/min
     keff_liver_rifpost <- fixed(0.014)
-    label("Liver-tissue-to-blood transfer rate constant k2 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.014 +/- 0.005 1/min
+    label("Liver-tissue-to-blood transfer rate constant k2; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.014 +/- 0.005 1/min
     kbile_rifpost <- fixed(0.007)
-    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3 (1/min); scan after i.v. rifampicin") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.007 +/- 0.004 1/min
+    label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.007 +/- 0.004 1/min
 
     # Fixed physiological constants (not estimated)
     fvasc_liver <- fixed(0.25)
-    label("Blood volume fraction of the liver, Vb (mL blood / mL liver)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
+    label("Blood volume fraction of the liver, Vb; mL blood / mL liver (fraction)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
 
     # No residual-error model is reported (weighted least squares with frame-length and
     # decay-based weights, Eq. 23); zero residual SDs keep the model a typical-value predictor.
     propSd_Cliver <- fixed(0)
-    label("Proportional residual SD of the liver ROI concentration (fraction); not reported") # not reported (Eqs. 21-23 WLS)
+    label("Proportional residual SD of the liver ROI concentration; not reported (fraction)") # not reported (Eqs. 21-23 WLS)
     propSd_Cgallbladder <- fixed(0)
-    label("Proportional residual SD of the eBD/GB ROI concentration (fraction); not reported") # not reported (Eqs. 21-23 WLS)
+    label("Proportional residual SD of the eBD/GB ROI concentration; not reported (fraction)") # not reported (Eqs. 21-23 WLS)
   })
 
   model({

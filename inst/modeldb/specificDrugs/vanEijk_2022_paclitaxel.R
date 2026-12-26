@@ -163,7 +163,7 @@ vanEijk_2022_paclitaxel <- function() {
     lvp <- log(375); label("Peripheral volume of distribution Vp (L)") # Table 1 'Vp' = 375 L (95% CI 311-465)
 
     # ---- TSP-1 turnover model (Eqs. 4-6, Table 2) ----------------------------
-    lrbase <- log(43.8); label("Baseline TSP-1 concentration E_BASE (ng/mL/10^6 platelets)") # Table 2 'E BASE' = 43.8 (95% CI 39.7-48.5)
+    lrbase <- log(43.8); label("Baseline TSP-1 concentration E_BASE; platelets (ng/mL/10^6 cells)") # Table 2 'E BASE' = 43.8 (95% CI 39.7-48.5)
     lkout <- fixed(log(1 / 233)); label("TSP-1 first-order elimination rate kout = 1/Turnover, literature platelet survival (1/h)") # Table 2 'Turnover' = 233 h FIX (Results: platelet survival 9.7 days, ref [46]); Eq. 5 kout = 1/Turnover
     lec50 <- log(284); label("Paclitaxel plasma concentration giving half-maximal stimulation of TSP-1 formation EC50 (ng/mL)") # Table 2 'EC50' = 284 ng/mL (95% CI 122-724)
 

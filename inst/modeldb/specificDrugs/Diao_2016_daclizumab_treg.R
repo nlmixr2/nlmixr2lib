@@ -77,7 +77,7 @@ Diao_2016_daclizumab_treg <- function() {
     lvp      <- log(2.52);       label("Peripheral volume of distribution for a 70 kg adult (L)") # Othman 2014 Table 2
     lq       <- log(0.044 * 24); label("Inter-compartmental clearance for a 70 kg adult (L/day)") # Othman 2014 Table 2
     lfdepot  <- log(0.84);       label("SC bioavailability for 100-300 mg doses (fraction)") # Othman 2014 Table 2
-    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses (day; 2 h)")     # Othman 2014 Table 2
+    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses; 2 h (day)")     # Othman 2014 Table 2
 
     e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)") # Othman 2014 Table 2
     e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
@@ -99,10 +99,10 @@ Diao_2016_daclizumab_treg <- function() {
     # The paper notes that adding a delay/effect compartment did not improve
     # fit (Discussion), so the algebraic form is used directly here.
     # ----------------------------------------------------------------------
-    ltregE0    <- log(12.1);  label("Typical baseline Treg (% of CD4+ T cells)")            # Diao 2016 Table 5 (Baseline E0 = 12.1%)
-    ltregIC50  <- log(3.97);  label("Treg IC50 (Cc giving 50% of Emax, mg/L)")              # Diao 2016 Table 5 (IC50 = 3.97 mg/L)
+    ltregE0    <- log(12.1);  label("Typical baseline Treg; % of CD4+ T cells (%)")            # Diao 2016 Table 5 (Baseline E0 = 12.1%)
+    ltregIC50  <- log(3.97);  label("Treg IC50; Cc giving 50% of Emax (mg/L)")              # Diao 2016 Table 5 (IC50 = 3.97 mg/L)
     treggamma  <- fixed(2);   label("Treg Hill coefficient (unitless)")                     # Diao 2016 Table 5 (Hill coefficient = 2; estimated, treated as fixed structural here)
-    ltregEmax  <- log(0.610); label("Maximum fractional Treg reduction (unitless, 0-1)")    # Diao 2016 Table 5 (Emax = 0.610, i.e., 60% maximum reduction)
+    ltregEmax  <- log(0.610); label("Maximum fractional Treg reduction; 0-1 (unitless)")    # Diao 2016 Table 5 (Emax = 0.610, i.e., 60% maximum reduction)
 
     # IIV (Diao 2016 Table 5): E0 42% CV, IC50 65% CV, Emax 12% CV.
     # omega^2 = log(1 + CV^2)
@@ -115,7 +115,7 @@ Diao_2016_daclizumab_treg <- function() {
 
     # Residual error (Diao 2016 Table 5): proportional 50.1% + additive 0.416 (% units).
     propSd_treg <- 0.501; label("Proportional residual error on Treg (fraction)")                       # Diao 2016 Table 5
-    addSd_treg  <- 0.416; label("Additive residual error on Treg (% of CD4+ T cells)")                  # Diao 2016 Table 5
+    addSd_treg  <- 0.416; label("Additive residual error on Treg; % of CD4+ T cells (%)")                  # Diao 2016 Table 5
   })
 
   model({

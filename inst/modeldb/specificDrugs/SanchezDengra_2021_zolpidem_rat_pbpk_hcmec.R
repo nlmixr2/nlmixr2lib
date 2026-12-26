@@ -73,8 +73,8 @@ SanchezDengra_2021_zolpidem_rat_pbpk_hcmec <- function() {
     sc3 <- 0.65; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Zolpidem row, hCMEC cell line, SC3 = 0.65
 
     # ---- hCMEC/D3 in vitro inputs, held fixed in the fit (Table 2) ----
-    papp_ab <- fixed(106.16); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (x 1e-6 cm/s)") # Table 2 Zolpidem row, hCMEC cell line: Papp A-B = 106.16 x 10^-6 cm/s (footnote b, previously published in ref 12)
-    papp_ba <- fixed(80.76); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (x 1e-6 cm/s)") # Table 2 Zolpidem row, hCMEC cell line: Papp B-A = 80.76 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ab <- fixed(106.16); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Zolpidem row, hCMEC cell line: Papp A-B = 106.16 x 10^-6 cm/s (footnote b, previously published in ref 12)
+    papp_ba <- fixed(80.76); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (1e-6 cm/s)") # Table 2 Zolpidem row, hCMEC cell line: Papp B-A = 80.76 x 10^-6 cm/s (footnote b, previously published in ref 12)
     fu_brain <- fixed(0.408); label("In vitro unbound fraction in brain, fu,brain (unitless)") # Table 2 Zolpidem row, hCMEC cell line: fu,brain = 0.408 (footnote b, previously published in ref 12)
     fu <- fixed(0.267); label("Unbound fraction in plasma, fu,plasma (unitless)") # Table 1 fu,plasma 0.267 (footnote b, ref 24)
 

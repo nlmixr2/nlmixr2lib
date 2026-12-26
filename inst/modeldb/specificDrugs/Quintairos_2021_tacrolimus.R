@@ -106,7 +106,7 @@ Quintairos_2021_tacrolimus <- function() {
     # Residual error: additive on log-transformed concentrations (control stream
     # Y = LOG(F) + EPS(1)), i.e. log-normal error in linear space. Table 4 prints
     # it as 'Proportional 36.6%' = sqrt(sigma) x 100.
-    expSd <- 0.366; label("Residual error SD on the log-concentration scale")  # Table 4 tacrolimus residual error 36.6% (RSE 12%)
+    expSd <- 0.366; label("Residual error SD on the log-concentration scale (unitless)")  # Table 4 tacrolimus residual error 36.6% (RSE 12%)
   })
 
   model({

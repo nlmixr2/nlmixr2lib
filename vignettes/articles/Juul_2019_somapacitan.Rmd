@@ -72,7 +72,7 @@ table collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (Ka, 85 kg) | log(0.0253 1/h) | Table 3 |
-| `lr1` (K0/F, 85 kg) | log(0.211 mg/h) | Table 3 |
+| `lr_transit1` (K0/F, 85 kg) | log(0.211 mg/h) | Table 3 |
 | `lktr` (Ktr, 85 kg) | log(0.0102 1/h) | Table 3 |
 | `lvc` (V1/F, 85 kg) | log(12.5 L) | Table 3 |
 | `lvmax` (Vmax/F, 85 kg) | log(0.268 mg/h) | Table 3 |
@@ -155,7 +155,7 @@ par <- rxode2::rxSolve(mod_typ, ev_par, returnType = "data.frame")
 tab25 <- tibble::tribble(
   ~parameter, ~column, ~kg85, ~kg25,
   "Ka (1/h)", "ka", 0.0253, 0.0468,
-  "K0/F (mg/h)", "r1", 0.211, 0.0441,
+  "K0/F (mg/h)", "r_transit1", 0.211, 0.0441,
   "Ktr (1/h)", "ktr", 0.0102, 0.0189,
   "V1/F (L)", "vc", 12.5, 2.61,
   "Vmax/F (mg/h)", "vmax", 0.268, 0.0560,
@@ -195,21 +195,21 @@ and Vmax/F; Ka and Ktr).
 # Zero-order absorption
 
 The zero-order route removes `K0/F` mg/h from the depot only while the depot
-holds drug. The model writes this as `r1 * depot / (depot + 1e-5)`, a smooth
-switch that equals `r1` to within `1e-5 / depot` and closes once the depot
+holds drug. The model writes this as `r_transit1 * depot / (depot + 1e-5)`, a smooth
+switch that equals `r_transit1` to within `1e-5 / depot` and closes once the depot
 holds less than about 10 ng. While the depot is non-empty, the depot amount has
 the closed form
 
-`depot(t) = (D + r1/ka) * exp(-ka * t) - r1/ka`,
+`depot(t) = (D + r_transit1/ka) * exp(-ka * t) - r_transit1/ka`,
 
-which reaches zero at `t* = log(1 + ka * D / r1) / ka`. The check below solves
+which reaches zero at `t* = log(1 + ka * D / r_transit1) / ka`. The check below solves
 the model for an 85 kg adult at 0.02 mg/kg (1.7 mg; the low-dose case in which
 the zero-order route dominates) and compares against that solution.
 
 ```{r zero-order-check}
 dose_low <- 0.02 * 85
 p85 <- par[1, ]
-t_star <- log(1 + p85$ka * dose_low / p85$r1) / p85$ka
+t_star <- log(1 + p85$ka * dose_low / p85$r_transit1) / p85$ka
 t_chk <- sort(c(seq(0, floor(t_star), by = 0.5), t_star + c(0.5, 2, 24)))
 
 ev_zo <- rxode2::et(amt = dose_low, cmt = "depot") |>
@@ -226,12 +226,12 @@ sim_zo <- rxode2::rxSolve(mod_typ, ev_zo,
 ) |>
   filter(id == 1)
 
-closed <- (dose_low + p85$r1 / p85$ka) * exp(-p85$ka * sim_zo$time) - p85$r1 / p85$ka
+closed <- (dose_low + p85$r_transit1 / p85$ka) * exp(-p85$ka * sim_zo$time) - p85$r_transit1 / p85$ka
 before <- sim_zo$time < t_star - 1
 after <- sim_zo$time > t_star
 cat(sprintf(
   "Depot empties at %.2f h; %.0f%% of the dose takes the zero-order route.\n",
-  t_star, 100 * p85$r1 * t_star / dose_low
+  t_star, 100 * p85$r_transit1 * t_star / dose_low
 ))
 # Same parameters on both sides: only the smoothing (1e-5 mg) and the solver
 # tolerance separate them.

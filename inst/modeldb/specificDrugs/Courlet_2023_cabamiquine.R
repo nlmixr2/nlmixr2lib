@@ -188,7 +188,7 @@ Courlet_2023_cabamiquine <- function() {
     lktr   <- log(13.7);   label("Transit rate between absorption compartments ktr (1/h)")                        # Suppl. Material 1 row 'Transit rate between compartments (ktr /h) = 13.7 (RSE 5.66%)'
     lmtt   <- log(0.21);   label("Mean transit time MTT through the transit chain (h)")                           # Suppl. Material 1 row 'Mean transit time (MTT, h) = 0.21 (RSE 11.6%)'
     lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
-    lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1 (1/h), gated at MTIME")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
+    lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
     lmtime <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
     lfdepot <- fixed(log(1));     label("Reference relative oral bioavailability F (fraction)")                   # Apparent-parameter anchor; Suppl. Material 1 reports IIV on F but no typical value
 
@@ -203,10 +203,10 @@ Courlet_2023_cabamiquine <- function() {
     # during the earlier blood-stage-only modeling step; those carry fixed().
     # =========================================================================
     lp0     <- fixed(log(0.03));  label("Baseline blood parasitemia at inoculation P0 (parasites/mL)")            # Table 1 row 'Baseline parasitemia (P 0 , parasites/mL) a = 0.03' (footnote a: fixed to the blood-stage modeling estimate)
-    lemax   <- fixed(log(0.21));  label("Maximum parasite killing rate kki (1/h), shared by blood and liver")     # Table 1 row 'Parasite killing rate (k ki /h) a = 0.21' (footnote a; Methods: 'Killing and delay rate constants (kki and kt, respectively) were assumed to be similar for blood and liver')
+    lemax   <- fixed(log(0.21));  label("Maximum parasite killing rate kki; shared by blood and liver (1/h)")     # Table 1 row 'Parasite killing rate (k ki /h) a = 0.21' (footnote a; Methods: 'Killing and delay rate constants (kki and kt, respectively) were assumed to be similar for blood and liver')
     lkgrow  <- fixed(log(0.064)); label("Blood-stage parasite growth rate constant kgr,b (1/h)")                  # Table 1 row 'Parasite growth rate (k gr,b /h) a = 0.064' (footnote a)
     lhill   <- fixed(log(19));    label("Hill coefficient gamma of the killing sigmoid (unitless)")               # Table 1 row 'Hill coefficient (gamma) a = 19' (footnote a; Methods: 'The Hill coefficient was fixed to a value obtained during previous analyses (12)')
-    lkt     <- fixed(log(0.030)); label("Killing-onset delay rate constant kt (1/h); ln(2)/kt = 23.1 h")          # Table 1 row 'Delay rate constant (k t /h) a = 0.030' (footnote a; Results: 'an inverse-exponential model with a typical half-life of 23.1 h before maximal killing')
+    lkt     <- fixed(log(0.030)); label("Killing-onset delay rate constant kt; ln(2)/kt = 23.1 h (1/h)")          # Table 1 row 'Delay rate constant (k t /h) a = 0.030' (footnote a; Results: 'an inverse-exponential model with a typical half-life of 23.1 h before maximal killing')
     lec50   <- log(7.60);         label("Blood-stage EC50 in the IBSM population, EC50,b,IBSM (ng/mL)")           # Table 1 row 'EC 50,b,IBSM (ng/mL) = 7.60 (RSE 10.2%)'
     e_spzch_ec50 <- 0.83;         label("Fractional reduction of the blood-stage EC50 in the SpzCh population (unitless)") # Table 1 footnote c: 'EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh) ... The effect parameter (i.e., theta) was estimated to be 0.83 with RSE 0.4%.' Check: 7.60 * (1 - 0.83) = 1.29 = the tabulated EC50,b,SpzCh
 
@@ -220,7 +220,7 @@ Courlet_2023_cabamiquine <- function() {
     lt50    <- fixed(log(144));       label("Time by which half the infected hepatocytes have burst T50 (h)")     # Table 1 row 'Time by which half the hepatocytes burst after infection (T 50 , h) b = 144' (footnote b); Fig. 2: 'with T50 fixed to 6 days'
     lsigma_lb <- fixed(log(0.1));     label("Spread of the hepatocyte-burst release around T50, sigma_lb (h)")    # Table 1 row 'Distribution of release around time (sigma lb ) b = 0.1' (footnote b); the logistic 5-95% span is +/- ln(19)*0.1 = +/- 17.7 min, matching Methods 'a release of the major part of merozoites at day 6 +/- 30 min'
     lfinc   <- fixed(log(0.0012));    label("Fraction of inoculated sporozoites that invade hepatocytes Finc (fraction)") # Table 1 row 'Fraction of infectious inoculated sporozoites invading hepatocytes (F inc ) b = 0.0012' (footnote b); 0.0012 * 3200 = 3.84, matching Methods 'a typical value of four infected hepatocytes with IIV'
-    linoculum <- fixed(log(3200));    label("Number of sporozoites inoculated in the SpzCh challenge (sporozoites)") # Methods 'Data set': 'the drug administered 2 h or 96 h after inoculation of approximately 3,200 sporozoites (strain NF54)'
+    linoculum <- fixed(log(3200));    label("Number of sporozoites inoculated in the SpzCh challenge; sporozoites (unitless)") # Methods 'Data set': 'the drug administered 2 h or 96 h after inoculation of approximately 3,200 sporozoites (strain NF54)'
     lvblood <- fixed(log(5));         label("Blood volume used to convert liver-released merozoites to parasites/mL (L)") # Methods 'Joint blood- and liver-stage modeling': 'The blood volume was assumed to be 5 L for all subjects (14)'
 
     # =========================================================================
@@ -264,7 +264,7 @@ Courlet_2023_cabamiquine <- function() {
     # =========================================================================
     # Residual error.
     # =========================================================================
-    expSd_parasitemia <- 1.68; label("Additive residual error on log parasitemia (log parasites/mL)")             # Table 1 row 'Residual error [parasitemia, log(/mL)] = 1.68 (RSE 3.30%)'
+    expSd_parasitemia <- 1.68; label("Additive residual error on log parasitemia; log parasites/mL (unitless)")             # Table 1 row 'Residual error [parasitemia, log(/mL)] = 1.68 (RSE 3.30%)'
     propSd            <- 0.17; label("Proportional residual error on blood cabamiquine concentration (fraction)") # Suppl. Material 1 row 'Residual error (%) = 17 (RSE 1.88%)' (carried forward with the PK layer)
   })
 
@@ -378,9 +378,12 @@ Courlet_2023_cabamiquine <- function() {
     kill_onset(0)    <- 0
 
     # Sigmoid Emax killing terms, shared kki and shared onset delay,
-    # stage-specific EC50 (Fig. 2, right panel).
-    kkill_blood <- emax * kill_onset * Cc^hill / (Cc^hill + ec50^hill)
-    kkill_liver <- emax * kill_onset * Cc^hill / (Cc^hill + ec50_liver^hill)
+    # stage-specific EC50 (Fig. 2, right panel). exp(log(19)) is not exactly
+    # 19, so a slightly negative solver Cc would give NaN; cc_pos is Cc
+    # floored at 0.
+    cc_pos <- max(Cc, 0)
+    kkill_blood <- emax * kill_onset * cc_pos^hill / (cc_pos^hill + ec50^hill)
+    kkill_liver <- emax * kill_onset * cc_pos^hill / (cc_pos^hill + ec50_liver^hill)
 
     # =========================================================================
     # 5. Parasite life cycle (Fig. 2, right panel).

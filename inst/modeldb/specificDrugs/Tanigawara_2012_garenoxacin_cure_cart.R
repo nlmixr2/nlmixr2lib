@@ -69,8 +69,8 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
     # (table footnote). The two coefficients reproduce Table 5 exactly:
     # expit(-0.4055) = 0.400 (2/5) and expit(-0.4055 + 2.8214) = 0.918
     # (56/61).
-    logit_ref <- -0.4055; label("Logit of clinical cure at fAUC0-24/MIC <= 28 h (unitless logit)") # Table 6 categorical model: intercept -0.4055 (SE 0.9129)
-    e_faucmic28_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless logit)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
+    logit_ref <- -0.4055; label("Logit of clinical cure at fAUC0-24/MIC <= 28 h (unitless)") # Table 6 categorical model: intercept -0.4055 (SE 0.9129)
+    e_faucmic28_success <- 2.8214; label("Log-odds increment of clinical cure for fAUC0-24/MIC > 28 h (unitless)") # Table 6 categorical model: coefficient 2.8214 (SE 1.0253), odds ratio 16.80, p = 0.0059
 
     # CART split, a fixed breakpoint of the categorical regression rather
     # than one of its estimated coefficients.
@@ -78,7 +78,7 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
 
     fu <- fixed(0.25); label("Unbound fraction of garenoxacin in serum (fraction)") # Discussion: 'The serum protein binding of garenoxacin is 75%'
 
-    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
     faucmic <- fu * AUC_GARENOXACIN / MIC

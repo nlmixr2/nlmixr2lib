@@ -82,7 +82,7 @@ Yamada_2026_favipiravir <- function() {
     # M1 (favipiravir hydroxide) disposition, fixed from Wang 2020
     lcl_m1 <- fixed(log(16.3)); label("M1 clearance CL_M1 at 70 kg and CLcr 100 mL/min (L/h)") # Table 2 'CLM1' = 16.30 FIXED; Wang 2020 Table 3
     lvc_m1 <- fixed(log(6.44)); label("M1 volume of distribution Vd_M1 at 70 kg (L)") # Table 2 'VdM1' = 6.44 FIXED; Wang 2020 Table 3
-    e_crcl_cl_m1 <- fixed(0.0095); label("Linear creatinine-clearance coefficient TRF on CL_M1 (per mL/min)") # Table 2 'TRF' = 0.0095 FIXED; Equation 7
+    e_crcl_cl_m1 <- fixed(0.0095); label("Linear creatinine-clearance coefficient TRF on CL_M1 (1/(mL/min))") # Table 2 'TRF' = 0.0095 FIXED; Equation 7
 
     # Allometric size factor FSIZE = (WT/70)^PWR
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL_FPV/F and CL_M1 (unitless)") # Section 4.6: PWR fixed to 0.75 for CLFPV/F and CLM1

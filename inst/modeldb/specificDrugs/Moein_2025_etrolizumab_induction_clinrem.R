@@ -144,16 +144,16 @@ Moein_2025_etrolizumab_induction_clinrem <- function() {
     # panels of that figure reproduces expit(logite0 + covariate shifts)
     # from Table S9 to within the line width. See the vignette.
     # ==================================================================
-    logite0 <- logit(0.233); label("Logit of the probability of clinical remission at end of induction for the reference placebo patient (unitless logit)")  # Table S8: Intercept = 0.233 (RSE 16.4%, P < 0.01), reported on the PROBABILITY scale per the table's Units line and footnote a
+    logite0 <- logit(0.233); label("Logit of the probability of clinical remission at end of induction for the reference placebo patient (unitless)")  # Table S8: Intercept = 0.233 (RSE 16.4%, P < 0.01), reported on the PROBABILITY scale per the table's Units line and footnote a
 
     # ----- Exposure slope (log-odds per ug/mL) -----
     # NOT significant for this endpoint; retained because it is the
     # model's structural exposure term and the paper reports it as the
     # final-model estimate.
-    e_ctrough_clinrem <- 0.0259; label("Log-odds of clinical remission at end of induction per ug/mL of single-dose week-4 trough (unitless logit)")  # Table S8 'ER effect' = 0.0259 (RSE 126%); main-text Table 2 gives the same value with P = 0.426
+    e_ctrough_clinrem <- 0.0259; label("Log-odds of clinical remission at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0259 (RSE 126%); main-text Table 2 gives the same value with P = 0.426
 
     # ----- Covariate effect on the logit -----
-    e_tnfnaive_clinrem <- 0.580; label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless logit)")  # Table S8 'TNF-naive' = 0.580 (RSE 39.2%, P < 0.05)
+    e_tnfnaive_clinrem <- 0.580; label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")  # Table S8 'TNF-naive' = 0.580 (RSE 39.2%, P < 0.05)
 
     # ----- No between-subject variability, no residual error -----
     # The source likelihood is Bernoulli: no omega and no sigma is
@@ -161,7 +161,7 @@ Moein_2025_etrolizumab_induction_clinrem <- function() {
     # placeholder additive SD is fixed here purely to satisfy the
     # parser. It is NOT a source value; see the vignette Assumptions
     # and deviations section.
-    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

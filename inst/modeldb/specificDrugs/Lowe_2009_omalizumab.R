@@ -64,16 +64,16 @@ Lowe_2009_omalizumab <- function() {
     lcl            <- log(0.208); label("Apparent CL of free omalizumab at 70 kg (L/day)")                                       # Lowe 2009 Table 3 (CL_X/F 0.208 +/- 0.00338)
     lcl_ige        <- log(3.85);  label("Apparent CL of free IgE at 70 kg, 365 ng/mL baseline IgE (L/day)")                      # Lowe 2009 Table 3 (CL_E/F 3.85 +/- 0.155)
     lcl_complex    <- log(0.832); label("Apparent CL of omalizumab-IgE complex at 70 kg (L/day)")                                # Lowe 2009 Table 3 (CL_C/F 0.832 +/- 0.0344)
-    lvc            <- log(9.33);  label("Apparent V_d of free omalizumab and free IgE at 70 kg (V_X/f = V_E/f, L)")                      # Lowe 2009 Table 3 (V_X/f & V_E/f 9.33 +/- 0.147)
+    lvc            <- log(9.33);  label("Apparent V_d of free omalizumab and free IgE at 70 kg; V_X/f = V_E/f (L)")                      # Lowe 2009 Table 3 (V_X/f & V_E/f 9.33 +/- 0.147)
     lvc_complex    <- log(6.31);  label("Apparent V_d of omalizumab-IgE complex at 70 kg (L)")                                    # Lowe 2009 Table 3 (V_C/f 6.31 +/- 0.196)
-    lp_ige         <- log(1220 / 190.07); label("Apparent IgE production rate at 70 kg, 365 ng/mL baseline IgE (nmol/day; paper: 1220 ug/day / 190 kDa IgE)") # Lowe 2009 Table 3 footnote dagger (R_E/f 1220 +/- 49.9 ug/day)
+    lp_ige         <- log(1220 / 190.07); label("Apparent IgE production rate at 70 kg, 365 ng/mL baseline IgE; paper: 1220 ug/day / 190 kDa IgE (nmol/day)") # Lowe 2009 Table 3 footnote dagger (R_E/f 1220 +/- 49.9 ug/day)
     lkd0           <- log(1.81);  label("Equilibrium dissociation constant at central = total_target, 365 ng/mL baseline IgE (nmol/L)") # Lowe 2009 Table 3 (Kd 1.81 +/- 0.0808 nmol/L)
 
     # Covariate exponents (power form; Lowe 2009 page 64 Eq. 3 and Table 3 covariate block).
     e_wt_cl            <- 1.00;   label("Power exponent of body weight on CL_X/F (unitless)")                                            # Lowe 2009 Table 3 (1.00 +/- 0.0662)
     e_wt_cl_ige        <- 0.499;  label("Power exponent of body weight on CL_E/F (unitless)")                                            # Lowe 2009 Table 3 (0.499 +/- 0.114)
     e_wt_cl_complex    <- 0.671;  label("Power exponent of body weight on CL_C/F (unitless)")                                            # Lowe 2009 Table 3 (0.671 +/- 0.108)
-    e_wt_vc            <- 0.828;  label("Power exponent of body weight on V_X/f (= V_E/f; unitless)")                                    # Lowe 2009 Table 3 (0.828 +/- 0.0635)
+    e_wt_vc            <- 0.828;  label("Power exponent of body weight on V_X/f; = V_E/f (unitless)")                                    # Lowe 2009 Table 3 (0.828 +/- 0.0635)
     e_wt_vc_complex    <- 0.549;  label("Power exponent of body weight on V_C/f (unitless)")                                             # Lowe 2009 Table 3 (0.549 +/- 0.0936)
     e_wt_p_ige         <- 0.491;  label("Power exponent of body weight on R/f (unitless)")                                               # Lowe 2009 Table 3 (0.491 +/- 0.116)
     e_ige_cl_ige       <- 0.372;  label("Power exponent of baseline IgE on CL_E/F (unitless)")                                           # Lowe 2009 Table 3 (0.372 +/- 0.0158)
@@ -132,9 +132,12 @@ Lowe_2009_omalizumab <- function() {
     # 2. Concentration-dependent equilibrium dissociation constant Kd
     # (Lowe 2009 Eq. 2 page 64): Kd = Kd0 * (XT / ET)^alpha. At t = 0 with
     # central = 0 the ratio is 0 and Kd = 0 (0^alpha = 0 for alpha > 0),
-    # so no complex forms initially.
+    # so no complex forms initially. max(., 0): past washout, integration
+    # noise can take central slightly negative, where the non-integer
+    # power is NaN.
     # ------------------------------------------------------------------
-    kd <- kd0 * (central / total_target)^alpha
+    ratio_pos <- max(central / total_target, 0)
+    kd <- kd0 * ratio_pos^alpha
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount X_C from the

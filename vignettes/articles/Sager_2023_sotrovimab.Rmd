@@ -135,7 +135,7 @@ c(f_female = round(f_female, 4), ka_half_life_h = round(ka_half_life, 1))
 | `lq` (Q) | 0.667 L/day | Table 1, row "Distribution clearance" |
 | `lvp` (V3 at 83.6 kg) | 4.51 L | Table 1, row "Peripheral volume of distribution in participants of 83.6 kg" |
 | `lka` (KA) | 0.00643 1/h | Table 1, row "Absorption rate in male participants with BMI of 30.41"; unit corrected per `MODEL CODE S1 $THETA` |
-| `lr1` (R1) | 130 mg/h | Table 1, row "Rate of input" |
+| `lr_depot` (R1) | 130 mg/h | Table 1, row "Rate of input" |
 | `logitfdepot` (F_IM, males) | 0.582 | Table 1, row "i.m. bioavailability in male participants" |
 | `e_wt_cl` | 0.494 | Table 1, "Power of body weight effect" under CL |
 | `e_wt_vp` | 0.757 | Table 1, "Power of body weight effect" under V3 |

@@ -83,8 +83,8 @@ Li_2024_norepinephrine <- function() {
     # scale: Eq. 2 divides theta_AGE~CL by 100 explicitly, and applying the
     # same /100 to Eq. 4 reproduces the paper's own arithmetic exactly (see
     # the model() block and the vignette Errata).
-    e_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL (per 100 ug/mL, exponential)") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
-    e_age_cl                <- -0.344; label("Effect of age on CL (per 100 years, exponential)")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
+    e_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL; exponential (1/(100 ug/mL))") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
+    e_age_cl                <- -0.344; label("Effect of age on CL; exponential (1/(100 year))")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
 
     # IIV. Table 3 reports %CV; the table footnote gives the back-transform
     # omega^2 = log((CV/100)^2 + 1). IIV on Q was tested and removed

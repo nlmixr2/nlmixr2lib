@@ -205,7 +205,7 @@ Li_2024_norvancomycin <- function() {
     # CL by under 0.03% anywhere in the observed 27-80 y range, so nothing
     # downstream depends on the choice.
     e_age_cl   <- -0.426;   label("Power exponent on (AGE / 57.5 y) for CL (unitless)")                                # Li 2024 Table 2, Age effect on CL = -0.426 (RSE 39.9%; bootstrap median -0.426, 95% CI -0.765 to -0.003)
-    e_creat_cl <- -0.00886; label("Exponential slope on (CREAT - 59 umol/L) for CL (per umol/L)")                      # Li 2024 Table 2, Scr effect on CL = -0.00886 (RSE 22.2%; bootstrap median -0.00901, 95% CI -0.016 to -0.004)
+    e_creat_cl <- -0.00886; label("Exponential slope on (CREAT - 59 umol/L) for CL (1/(umol/L))")                      # Li 2024 Table 2, Scr effect on CL = -0.00886 (RSE 22.2%; bootstrap median -0.00901, 95% CI -0.016 to -0.004)
 
     # Interindividual variability. The Table 2 abbreviation footnote states
     # "IIV, interindividual variability (variance value)", so the tabulated
@@ -230,7 +230,7 @@ Li_2024_norvancomycin <- function() {
     # The Table 2 footnote states "RV, residual variability (variance value)",
     # so 0.0401 is sigma^2 and propSd is its square root, sqrt(0.0401) = 0.2002.
     propSd <- 0.2002498; label("Proportional residual error (fraction)")                     # Li 2024 Table 2, RV (proportional) = 0.0401 (variance; RSE 9.5%; bootstrap median 0.0390, 95% CI 0.028-0.053) -> SD 0.2002
-    addSd  <- fixed(0);  label("Additive residual SD (mg/L; 0 -- not reported in the source)")  # Li 2024: Methods declare a combined error model but Table 2 publishes no additive term
+    addSd  <- fixed(0);  label("Additive residual SD; 0 -- not reported in the source (mg/L)")  # Li 2024: Methods declare a combined error model but Table 2 publishes no additive term
   })
 
   model({

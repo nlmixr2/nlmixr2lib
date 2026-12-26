@@ -106,9 +106,9 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     # kdum = 1 / 0.0001 = 1e4 1/day. It is mass-conserving (the time integral of
     # the input equals the dose exactly) and, being smooth, is kinder to the
     # solver than a discontinuous rate.
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment (1/day); numerical device, not a PK parameter")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
+    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported for this model in the source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported for this model in the source (fraction)")
   })
 
   model({

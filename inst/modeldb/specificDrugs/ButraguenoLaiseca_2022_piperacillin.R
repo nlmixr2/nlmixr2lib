@@ -406,8 +406,8 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
     # The reference multiplier itself is a structural 1 that the authors fixed
     # ("theta_FILT_High = 1 Fixed"), so it is not carried as an ini() entry.
     # -----------------------------------------------------------------------
-    e_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter (vs large)")  # Table 2: theta_FILT_Med = 0.74
-    e_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter (vs large)")   # Table 2: theta_FILT_Low = 0.28
+    e_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter; vs large (unitless)")  # Table 2: theta_FILT_Med = 0.74
+    e_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter; vs large (unitless)")   # Table 2: theta_FILT_Low = 0.28
 
     # -----------------------------------------------------------------------
     # INTERPATIENT VARIABILITY -- Table 2, "IPV" column.

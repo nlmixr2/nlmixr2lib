@@ -117,7 +117,8 @@ samples <- expand.grid(
   dplyr::mutate(
     EVID = 0L,
     AMT  = 0,
-    CMT  = "Cc"
+    CMT  = "central",
+    DVID = 1L  # dvid 1 = Cc
   )
 
 events <- dplyr::bind_rows(loading_doses, samples) |>
@@ -205,7 +206,7 @@ ev_compare <- expand.grid(
   id   = typical_70kg$id,
   TIME = c(0, sample_grid)
 ) |>
-  dplyr::mutate(EVID = 0L, AMT = 0, CMT = "Cc") |>
+  dplyr::mutate(EVID = 0L, AMT = 0, CMT = "central", DVID = 1L) |>
   dplyr::bind_rows(
     tibble::tibble(id = typical_70kg$id, TIME = 0, EVID = 1L, AMT = 400, CMT = "depot")
   ) |>

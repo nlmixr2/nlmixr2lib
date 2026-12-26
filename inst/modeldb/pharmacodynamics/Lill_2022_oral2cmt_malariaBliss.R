@@ -200,7 +200,7 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     lemax_drugx2 <- fixed(log(0.26)); label("Maximum parasite kill rate of compound 2 (1/h)")  # Text S2 'EMAXx2 = 0.26 (3)'
     lec50_drugx2 <- fixed(log(0.0085)); label("Compound 2 concentration giving half the maximum kill rate (mg/L)")  # Text S2 'EC50x2 = 0.0085 (20)'; Parameters.xlsx unit ug/mL
     lhill_drugx2 <- fixed(log(6)); label("Hill coefficient of compound 2 (unitless)")  # Text S2 'hillx2 = 6 (15)'
-    gamma_bliss <- fixed(1); label("Bliss independence interaction parameter (1 = Bliss independence; unitless)")  # Text S2 'Gamma = 1 (1.5)'; 'The interaction parameter gamma was set to gamma = 1'
+    gamma_bliss <- fixed(1); label("Bliss independence interaction parameter; 1 = Bliss independence (unitless)")  # Text S2 'Gamma = 1 (1.5)'; 'The interaction parameter gamma was set to gamma = 1'
 
     # ---- IIV ----
     # IQRtools reports log-normal IIV as omega, the SD of eta, so each
@@ -226,7 +226,7 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     # ---- Residual error ----
     # The source is a simulation model whose read-out is the true state; it
     # defines no residual error.
-    addSd <- fixed(0); label("Additive residual error on ln(parasites/mL) (not defined in the source)")  # not in Text S2 or the deposited Model.txt
+    addSd <- fixed(0); label("Additive residual error on ln(parasites/mL); not defined in the source (ln parasites/mL)")  # not in Text S2 or the deposited Model.txt
   })
   model({
     # ---- Compound 1 dose covariate (generateEventTable_malariaModel.R) ----

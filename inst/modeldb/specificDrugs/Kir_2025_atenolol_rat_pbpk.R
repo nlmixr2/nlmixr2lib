@@ -33,7 +33,7 @@ Kir_2025_atenolol_rat_pbpk <- function() {
   covariateData <- list(
     MAL_NOURISH = list(
       description = "Malnutrition status at study entry",
-      units = "unitless",
+      units = "(unitless)",
       type = "binary",
       reference_category = "0 (control, non-malnourished)",
       notes = paste(

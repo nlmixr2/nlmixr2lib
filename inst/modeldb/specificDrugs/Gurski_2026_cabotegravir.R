@@ -145,8 +145,8 @@ Gurski_2026_cabotegravir <- function() {
     # ---- Darwinian trait dynamics (Section 8, Tables 3-4, Eq 19/31) --------
     sigma_free <- 2; label("Breadth of CAB-LA effectiveness against the free-virion trait sigma_k (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 12-18)
     sigma_c2c <- 2; label("Breadth of CAB-LA effectiveness against the cell-to-cell trait sigma_w (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 10-18)
-    s_free <- 0.018; label("Speed of evolution of the free-virion trait s_k (1/day per unit fitness gradient)") # NOT REPORTED; back-solved by the maintainers from Fig 16
-    s_c2c <- 0.024; label("Speed of evolution of the cell-to-cell trait s_w (1/day per unit fitness gradient)") # NOT REPORTED; back-solved by the maintainers from Fig 16
+    s_free <- 0.018; label("Speed of evolution of the free-virion trait s_k; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
+    s_c2c <- 0.024; label("Speed of evolution of the cell-to-cell trait s_w; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
     trait_free0 <- 0.1; label("Mean free-virion trait u_k at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
     trait_c2c0 <- 0.1; label("Mean cell-to-cell trait u_w at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
 

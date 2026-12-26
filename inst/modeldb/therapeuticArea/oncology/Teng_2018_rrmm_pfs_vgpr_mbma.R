@@ -87,13 +87,13 @@ Teng_2018_rrmm_pfs_vgpr_mbma <- function() {
     # Teng 2018 Results 'Relationship between response rates and PFS':
     # 'PFS (months) = 2.62 + 0.34*>=VGPR' (also printed in the Figure 1b
     # panel). Both are OLS point estimates, so neither is fixed.
-    int_mpfs    <- 2.62 ; label("Intercept of median PFS at a >=VGPR rate of 0% (months)")                   # Teng 2018 Results and Figure 1b, beta0 = 2.62
-    e_vgpr_mpfs <- 0.34 ; label("Change in median PFS per percentage point of >=VGPR rate (months/%)") # Teng 2018 Results and Figure 1b, beta1 = 0.34
+    int_mpfs    <- 2.62 ; label("Intercept of median PFS at a >=VGPR rate of 0% (month)")                   # Teng 2018 Results and Figure 1b, beta0 = 2.62
+    e_vgpr_mpfs <- 0.34 ; label("Change in median PFS per percentage point of >=VGPR rate (month/%)") # Teng 2018 Results and Figure 1b, beta1 = 0.34
 
     # Not printed: Teng 2018 reports only R^2 = 0.75. Derived as the OLS
     # residual standard error (10 degrees of freedom) of refitting
     # lm(PFS ~ VGPR) to the 12 Table 1 arms with median PFS reached.
-    addSd <- 2.9638 ; label("Between-arm residual SD of median PFS (months)") # derived: OLS refit of Teng 2018 Table 1, not printed in the paper
+    addSd <- 2.9638 ; label("Between-arm residual SD of median PFS (month)") # derived: OLS refit of Teng 2018 Table 1, not printed in the paper
   })
 
   model({

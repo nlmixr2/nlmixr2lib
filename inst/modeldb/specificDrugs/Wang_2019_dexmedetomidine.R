@@ -133,10 +133,10 @@ Wang_2019_dexmedetomidine <- function() {
   ini({
     # Table 2 'Final population pharmacokinetic parameters', typical values for a 70 kg subject.
     lka <- log(0.0378); label("Absorption rate constant Ka (1/min)")                         # Table 2 'Ka (1/min)' = 0.0378 (RSE 10.2%)
-    lcl <- log(0.319);  label("Apparent clearance CL/F (L/min) at WT = 70 kg")                # Table 2 'CL/F (L/min/70 kg)' = 0.319 (RSE 6.6%)
-    lvc <- log(34.2);   label("Apparent central volume V1/F (L) at WT = 70 kg")               # Table 2 'V1/F (L/70 kg)' = 34.2 (RSE 14.4%)
-    lq  <- log(10.0);   label("Apparent intercompartmental clearance Q2/F (L/min) at WT = 70 kg") # Table 2 'Q2/F (L/min/70 kg)' = 10.0 (RSE 22.2%)
-    lvp <- log(34.9);   label("Apparent peripheral volume V2/F (L) at WT = 70 kg")            # Table 2 'V2/F (L/70 kg)' = 34.9 (RSE 6.5%)
+    lcl <- log(0.319);  label("Apparent clearance CL/F at WT = 70 kg (L/min)")                # Table 2 'CL/F (L/min/70 kg)' = 0.319 (RSE 6.6%)
+    lvc <- log(34.2);   label("Apparent central volume V1/F at WT = 70 kg (L)")               # Table 2 'V1/F (L/70 kg)' = 34.2 (RSE 14.4%)
+    lq  <- log(10.0);   label("Apparent intercompartmental clearance Q2/F at WT = 70 kg (L/min)") # Table 2 'Q2/F (L/min/70 kg)' = 10.0 (RSE 22.2%)
+    lvp <- log(34.9);   label("Apparent peripheral volume V2/F at WT = 70 kg (L)")            # Table 2 'V2/F (L/70 kg)' = 34.9 (RSE 6.5%)
 
     # Methods 'Pharmacokinetic Modeling' and Results: allometric power model with
     # PBW = 0.75 for clearances and 1 for volumes, not estimated.

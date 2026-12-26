@@ -178,7 +178,7 @@ Johnson_2025_levetiracetam <- function() {
 
     # No residual error: PBPK simulation output.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; PBPK model, none reported)")
+    label("Proportional residual error; PBPK model, none reported (fraction)")
   })
 
   model({

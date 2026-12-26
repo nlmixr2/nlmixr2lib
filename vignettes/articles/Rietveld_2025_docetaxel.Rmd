@@ -134,7 +134,7 @@ events <- lapply(seq_len(n_per_arm), function(i) {
     tibble(id = i, time = 0, amt = dose_mg, rate = rate_mgh,
            evid = 1L, cmt = "entrapped"),
     tibble(id = i, time = obs_times, amt = NA_real_, rate = NA_real_,
-           evid = 0L, cmt = "Cc")
+           evid = 0L, cmt = "central", dvid = 1L)
   ) |>
     mutate(treatment = "CRITAX 75 mg/m^2", BSA = bsa, DOSE_MG = dose_mg)
 }) |>

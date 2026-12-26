@@ -203,16 +203,16 @@ Zhang_2023_brazikumab_crp <- function() {
     ltlag   <- fixed(log(0.0296));  label("SC absorption lag time (day)")                   # Table 2: Tlag = 0.0296 d
     lfdepot <- fixed(log(0.88));    label("SC bioavailability (fraction)")                     # Table 2: F = 0.88
 
-    e_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL (centred at 39 g/L)")  # Table 2 footnote a
-    e_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL")                   # Table 2 footnote a
-    e_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference")         # Table 2 footnote b
+    e_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2 footnote a
+    e_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL (unitless)")                   # Table 2 footnote a
+    e_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference (unitless)")         # Table 2 footnote b
 
     # ---- PD layer: indirect response on CDAI ----------------------------------
-    lrbase    <- log(318);  label("Baseline CDAI score (score units)")                     # Table 2 CRP column: baseline CDAI = 318 (RSE 2%)
+    lrbase    <- log(318);  label("Baseline CDAI score (unitless)")                     # Table 2 CRP column: baseline CDAI = 318 (RSE 2%)
     lthalfrec <- log(11.7); label("CDAI remission half-life (day)")                         # Table 2 CRP column: half-life HL = 11.7 d (RSE 8%)
     iplac     <- 0.178;     label("Constant inhibitory placebo effect on the CDAI input rate (fraction)")  # Table 2 CRP column: inhibitory placebo effect = 0.178 (RSE 16%)
     limax     <- log(0.246); label("Maximum CRP-dependent drug inhibition of the CDAI input rate (fraction)")  # Table 2 CRP column: Imax = 0.246 (RSE 10%)
-    lec50     <- log(8.03); label("Baseline CRP achieving 50% of Imax (the paper's IB50, mg/L)")   # Table 2 CRP column: IB50 = 8.03 mg/L (RSE 10%)
+    lec50     <- log(8.03); label("Baseline CRP achieving 50% of Imax; the paper's IB50 (mg/L)")   # Table 2 CRP column: IB50 = 8.03 mg/L (RSE 10%)
 
     # Hill coefficient (the paper's gamma). Fixed at 2.07 because although "the
     # value of gamma in the initial estimation is moderate, it still caused large
@@ -245,7 +245,7 @@ Zhang_2023_brazikumab_crp <- function() {
     # Aobs = Apred + sqrt((Apred * eps1)^2 + eps2^2).
     propSd      <- fixed(0.249); label("Proportional residual error on brazikumab concentration (fraction)")  # Table 2 PK block: proportional error = 24.9%
     propSd_cdai <- 0.117;        label("Proportional residual error on CDAI (fraction)")                       # Table 2 CRP column: proportional error, efficacy = 0.117 (RSE 9%)
-    addSd_cdai  <- 38.9;         label("Additive residual error on CDAI (score units)")                        # Table 2 CRP column: additive error, efficacy = 38.9 (RSE 8%)
+    addSd_cdai  <- 38.9;         label("Additive residual error on CDAI (unitless)")                        # Table 2 CRP column: additive error, efficacy = 38.9 (RSE 8%)
   })
 
   model({

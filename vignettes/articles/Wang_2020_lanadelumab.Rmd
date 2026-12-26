@@ -1,0 +1,552 @@
+---
+title: "Lanadelumab (Wang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lanadelumab (Wang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Wang Y, Marier JF, Kassir N, Chang C, Martin P. Pharmacokinetics,
+  pharmacodynamics, and exposure-response of lanadelumab for hereditary
+  angioedema. Clin Transl Sci. 2020;13(6):1208-1216.
+* Article: <https://doi.org/10.1111/cts.12806> (open access; PMC7719386)
+* Supplement: Supporting Information (Methods S1-S2, Tables S1-S24, Figures S1-S45)
+  on the article page.
+
+Wang 2020 reports six analyses of lanadelumab, a fully human IgG1 monoclonal
+antibody against active plasma kallikrein, given subcutaneously for the
+prophylaxis of hereditary angioedema (HAE) attacks. Five of them are packaged as
+separate model files, because the authors fitted each one separately on
+different data:
+
+| Model | Analysis | Source |
+|---|---|---|
+| `Wang_2020_lanadelumab` | One-compartment popPK, sequentially linked to an indirect-response Imax model of cleaved high-molecular-weight kininogen (cHMWK) | Tables S11, S17 |
+| `Wang_2020_lanadelumab_attackrate` | Longitudinal Poisson model of the monthly attack count in HELP | Table S18 |
+| `Wang_2020_lanadelumab_attackfree` | Sigmoid Emax of attack-free days after the first open-label dose | Equation 2, Table S22 |
+| `Wang_2020_lanadelumab_conmed_analgesic` | Logistic model of concomitant analgesic use | Figure S42 |
+| `Wang_2020_lanadelumab_conmed_antiinflammatory` | Logistic model of concomitant anti-inflammatory / antirheumatic use | Figure S43 |
+| `Wang_2020_lanadelumab_conmed_antihistamine` | Logistic model of concomitant antihistamine use | Figure S44 |
+
+The sixth analysis, a Cox proportional-hazards regression of the time to the
+first attack (Table S20), is not packaged: a Cox model leaves the baseline
+hazard unestimated, so it cannot simulate an attack time. Its coefficient is
+checked against the printed hazard ratios below.
+
+```{r models}
+mod_pkpd <- rxode2::rxode2(readModelDb("Wang_2020_lanadelumab"))
+mod_rate <- rxode2::rxode2(readModelDb("Wang_2020_lanadelumab_attackrate"))
+mod_free <- rxode2::rxode2(readModelDb("Wang_2020_lanadelumab_attackfree"))
+mod_cm <- list(
+  analgesic = rxode2::rxode2(readModelDb("Wang_2020_lanadelumab_conmed_analgesic")),
+  antiinflammatory = rxode2::rxode2(readModelDb("Wang_2020_lanadelumab_conmed_antiinflammatory")),
+  antihistamine = rxode2::rxode2(readModelDb("Wang_2020_lanadelumab_conmed_antihistamine"))
+)
+```
+
+# Population
+
+The popPK analysis pooled 257 subjects from four studies (main text Results;
+Supplementary Tables S1-S4): 24 healthy adults given single SC doses of
+0.1-3 mg/kg (DX-2930-01), 24 patients with HAE given two doses of 30-400 mg
+14 days apart (DX-2930-02), 84 lanadelumab-treated patients in the phase III
+HELP study (150 mg Q4W, 300 mg Q4W or 300 mg Q2W for 26 weeks) and 212 patients
+in the HELP open-label extension (HELP OLE, 300 mg Q2W; 109 rollover and 103
+nonrollover). Mean age was 39.3 years (12-75), mean weight 81.2 kg
+(36.7-178 kg) and 64.6% were female. The cHMWK model used patients with HAE
+only. The attack-rate model used HELP (84 lanadelumab, 41 placebo); the
+attack-free-days model used HELP OLE rollover patients; the
+concomitant-medication models used all 212 HELP OLE patients.
+
+The same information is available programmatically, for example
+`readModelDb("Wang_2020_lanadelumab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here.
+
+| Model / parameter | Value | Source location |
+|---|---|---|
+| PK `lka` | log(0.0179 1/h) | Table S11 'Ka (1/h)' |
+| PK `lcl` | log(0.0249 L/h) | Table S11 'CL/F (L/h)'; main text 0.0249 L/h |
+| PK `lvc` | log(12.8 L) | Table S11 'V/F (L)' |
+| PK `e_wt_cl` | 0.891 | Table S11 'CL/F x Weight (WT/70)' |
+| PK `e_wt_vc` | 0.717 | Table S11 'V/F x Weight (WT/70)' |
+| PK `e_dis_healthy_cl` | 0.870 | Table S11 'x If Healthy Subjects' |
+| PK `etalka`, `etalcl`, `etalvc` | 0.08399, 0.09575, 0.08399 | Table S11 'IIV(%)' 29.6, 31.7, 29.6 as log(1 + CV^2) |
+| PK `addSd`, `propSd` | 0.106 ug/mL, 0.1501 | Table S11 residual error |
+| PD `lkin` | log(11.8 %/h) | Table S17 'Kin' |
+| PD `e_dis_healthy_kin` | 0.209 | Table S17 'If Healthy' |
+| PD `lkout` | log(0.367 1/h) | Table S17 'Kout' |
+| PD `limax` | log(0.537) | Table S17 'Imax (%)' 53.7 |
+| PD `lic50` | log(5.71 ug/mL) | Table S17 'IC50' |
+| PD `hill` | 0.432 | Table S17 'Gamma' |
+| PD `etalkin + etalkout + etalimax` | variances 0.087, 0.155, 0.163; correlations -0.0544, 0.528, -0.219 | Table S17 footnote |
+| PD `propSd_chmwk` | 0.449 | Table S17 'Proportional Error (%)' |
+| PK/PD equations | one compartment, first-order absorption; `d/dt(chmwk) = Kin (1 - Imax C^g/(IC50^g + C^g)) - Kout chmwk` | Main text Results; Table S17 |
+| Rate `lbase` | log(2.01) | Table S18 'Intercept' |
+| Rate `e_haerate_bl_base` | 0.697 | Table S18 'Effect HAE Frequency at Baseline on Intercept' |
+| Rate `slope_pbo` | -0.0824 1/month | Table S18 'Placebo Effect' |
+| Rate `emax` | -3.74 | Table S18 'Emax' |
+| Rate `lec50` | log(4.03 ug/mL) | Table S18 'EC50' |
+| Rate `lkdelay` | log(0.613 1/month) | Table S18 'Delay (month-1)' |
+| Rate `etalbase`, `etaemax` | 0.3057, 1.704 | Table S18 IIV 59.8%, 212.0% as log(1 + CV^2) |
+| Rate equation | see "Monthly attack rate" below | Main text Results; reconstructed |
+| Attack-free `e0`, `emax`, `lec50`, `hill` | 14.0 d, 104.2 d, log(562.1), 2.95 | Table S22; Equation 2 |
+| Concomitant-medication logits | see the model files | Digitised from Figures S42-S44 |
+
+# Pharmacokinetics in HELP
+
+## Virtual cohort
+
+HELP baseline weight was mean 82.1 kg (CV 24.5%), range 46.8-150 kg
+(Table S4). Weights are drawn log-normally with that mean and CV, and draws
+outside the observed range are redrawn rather than clamped. One hundred
+patients per regimen. All are patients with HAE (`DIS_HEALTHY = 0`).
+
+```{r cohort}
+set.seed(2020)
+draw_wt <- function(n, mean, cv, lo, hi) {
+  sdlog <- sqrt(log(1 + cv^2))
+  meanlog <- log(mean) - sdlog^2 / 2
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, meanlog, sdlog)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+regimens <- tibble::tribble(
+  ~treatment,   ~dose, ~tau_d, ~ndose,
+  "150 mg Q4W", 150,   28,     7L,
+  "300 mg Q4W", 300,   28,     7L,
+  "300 mg Q2W", 300,   14,     13L
+)
+n_arm <- 100L
+
+cohort <- regimens |>
+  mutate(arm = row_number()) |>
+  rowwise() |>
+  reframe(
+    id = (arm - 1L) * n_arm + seq_len(n_arm),
+    treatment = treatment, dose = dose, tau_d = tau_d, ndose = ndose,
+    WT = draw_wt(n_arm, 82.1, 0.245, 46.8, 150)
+  )
+
+# Last dose on day 168 in every regimen; the steady-state interval is the
+# dosing interval that ends at it.
+obs_days <- sort(unique(c(seq(0, 182, by = 1), seq(140, 168, by = 0.25))))
+build_events <- function(d) {
+  doses <- d |>
+    rowwise() |>
+    reframe(id, treatment, WT, time = seq(0, by = tau_d * 24, length.out = ndose),
+            amt = dose, evid = 1L, cmt = "depot")
+  obs <- d |>
+    rowwise() |>
+    reframe(id, treatment, WT, time = obs_days * 24, amt = 0, evid = 0L, cmt = "chmwk")
+  bind_rows(doses, obs) |>
+    mutate(DIS_HEALTHY = 0L) |>
+    arrange(id, time, desc(evid))
+}
+ev_help <- build_events(cohort)
+```
+
+## Simulation
+
+```{r sim-help}
+rxode2::rxSetSeed(2020)
+sim_help <- rxSolve(mod_pkpd, ev_help, keep = "treatment", returnType = "data.frame") |>
+  mutate(time_d = time / 24)
+```
+
+## Concentration and cHMWK profiles (Figure 1)
+
+```{r fig1, fig.cap = "Simulated median (line) and 5th-95th percentile band of lanadelumab concentration and cHMWK in HELP. Compare with Figure 1 of Wang 2020, which shows observed means at days 0, 56, 98, 140 and 182."}
+prof <- sim_help |>
+  filter(time_d == round(time_d)) |>
+  select(treatment, time_d, Cc, chmwk) |>
+  pivot_longer(c(Cc, chmwk), names_to = "output") |>
+  group_by(treatment, time_d, output) |>
+  summarise(
+    med = median(value), lo = quantile(value, 0.05), hi = quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(output = recode(output, Cc = "Lanadelumab (ug/mL)", chmwk = "cHMWK (% cleaved)"))
+ggplot(prof, aes(time_d, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Time after first dose (days)", y = NULL, colour = NULL, fill = NULL)
+```
+
+## Steady-state NCA against Table 1
+
+Table 1 of the paper summarises the steady-state exposure derived from
+simulated rich profiles of the HELP patients. PKNCA is run on the dosing
+interval that ends with the last dose (day 168).
+
+```{r nca}
+conc_nca <- sim_help |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time_d, Cc)
+intervals <- regimens |>
+  transmute(treatment, start = 168 - tau_d, end = 168,
+            cmax = TRUE, cmin = TRUE, tmax = TRUE, cav = TRUE, auclast = TRUE)
+nca_obj <- PKNCAdata(
+  PKNCAconc(conc_nca, Cc ~ time_d | treatment + id),
+  intervals = intervals
+)
+nca_res <- pk.nca(nca_obj)
+
+# Table 1 reports Tmax in hours and AUCtau in ug*day/mL.
+sim_long <- as.data.frame(nca_res) |>
+  mutate(PPORRES = ifelse(PPTESTCD == "tmax", PPORRES * 24, PPORRES))
+
+published <- tibble::tribble(
+  ~treatment,   ~auclast, ~cav, ~cmax, ~cmin, ~tmax,
+  "150 mg Q4W", 218,      7.77, 11.4,  4.47,  120,
+  "300 mg Q4W", 425,      15.2, 22.3,  8.66,  121,
+  "300 mg Q2W", 422,      30.1, 35.5,  24.0,  97.4
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "ug*day/mL", cav = "ug/mL", cmax = "ug/mL", cmin = "ug/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 1) medians at steady state. * differs from reference by >20%.")
+```
+
+```{r nca-check}
+pct <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(
+  # A wrong clearance, volume, dose or unit moves every exposure by tens of
+  # percent; the cohort median sits within a few percent of Table 1.
+  abs(median(pct)) < 10,
+  quantile(abs(pct), 0.9) < 25,
+  !anyNA(pct)
+)
+```
+
+The medians agree with Table 1. Two deterministic identities also hold
+exactly: the terminal half-life `log(2) * V/F / (CL/F)` and the absorption
+half-life `log(2) / ka` for the reference subject.
+
+```{r halflife}
+t_half_h <- log(2) * 12.8 / 0.0249
+t_abs_h <- log(2) / 0.0179
+c(terminal_half_life_days = t_half_h / 24, absorption_half_life_h = t_abs_h)
+stopifnot(
+  abs(t_half_h / 24 - 14.8) < 0.1, # Abstract: half-life 14.8 days
+  abs(t_abs_h - 37) / 37 < 0.06 # Results: absorption half-life of 37 hours
+)
+```
+
+## Between-subject variability scale
+
+Table S11 prints the popPK variability as 'IIV(%)' (29.6, 31.7, 29.6), while
+the base-model Table S5 labels the same three numbers omega-squared. The two
+readings differ by a factor of about 3.4 in variance. The spread of the post
+hoc CL/F and V/F within each HELP arm in Table 1 decides it: even before
+shrinkage, the variance reading predicts a between-subject CV far above
+anything Table 1 reports, while the CV reading matches.
+
+```{r iiv-scale}
+sd_logwt <- sqrt(log(1 + 0.245^2))
+cv_from <- function(omega2, exponent) {
+  100 * sqrt(exp(omega2 + (exponent * sd_logwt)^2) - 1)
+}
+iiv_tab <- tibble::tibble(
+  Parameter = c("CL/F", "V/F"),
+  `Table 1 %CV range` = c("24.3-45.7", "20.8-29.8"),
+  `CV reading (omega^2 = log(1+CV^2))` = c(cv_from(log(1 + 0.317^2), 0.891), cv_from(log(1 + 0.296^2), 0.717)),
+  `Variance reading (omega^2 as printed)` = c(cv_from(0.317, 0.891), cv_from(0.296, 0.717))
+)
+knitr::kable(iiv_tab, digits = 1, caption = "Predicted between-subject CV of CL/F and V/F in HELP (weight CV 24.5%) under the two readings of the printed IIV.")
+stopifnot(
+  iiv_tab[["Variance reading (omega^2 as printed)"]][1] > 45.7 * 1.3,
+  abs(iiv_tab[["CV reading (omega^2 = log(1+CV^2))"]][1] - 35) < 10
+)
+```
+
+# cHMWK pharmacodynamics
+
+## Return to baseline after the last dose (Figure S41)
+
+The paper reports that cHMWK returns to within 5% of baseline 139, 154 and
+163 days after the last 150 mg Q4W, 300 mg Q4W and 300 mg Q2W dose of HELP
+(main text; Figure S41). The typical-value model for a 70 kg patient
+reproduces this.
+
+```{r recovery}
+tv_pkpd <- rxode2::zeroRe(mod_pkpd)
+recovery <- regimens |>
+  rowwise() |>
+  reframe({
+    ev <- et(amt = dose, cmt = "depot", ii = tau_d * 24, addl = ndose - 1L) |>
+      et(seq(0, (168 + 250) * 24, by = 6), cmt = "chmwk") |>
+      as.data.frame() |>
+      mutate(WT = 70, DIS_HEALTHY = 0L)
+    s <- rxSolve(tv_pkpd, ev, returnType = "data.frame")
+    r0 <- s$chmwk[s$time == 0][1]
+    after <- s[s$time >= 168 * 24, ]
+    tibble::tibble(
+      treatment = treatment,
+      baseline = r0,
+      days_to_95pct = (after$time[which(after$chmwk >= 0.95 * r0)[1]] - 168 * 24) / 24
+    )
+  }) |>
+  mutate(published = c(139, 154, 163), pct_diff = 100 * (days_to_95pct / published - 1))
+knitr::kable(recovery, digits = 1)
+stopifnot(all(abs(recovery$pct_diff) < 10))
+```
+
+## Typical-value cHMWK level
+
+The typical baseline is `Kin / Kout` = 11.8 / 0.367 = 32.2% cleaved HMWK,
+and the maximum suppression is 53.7% of it. On treatment the model sits at
+about 19-23%, in line with the cHMWK Cave,ss quartiles of Figure 4
+(20.1-23.9%). The observed HELP day-0 means in Figure 1 are higher, about
+48-54%; see Assumptions and deviations.
+
+```{r chmwk-level}
+plateau <- sim_help |>
+  filter(time_d >= 140, time_d <= 168) |>
+  group_by(treatment) |>
+  summarise(median_chmwk = median(chmwk), .groups = "drop")
+knitr::kable(plateau, digits = 1)
+stopifnot(all(plateau$median_chmwk > 16 & plateau$median_chmwk < 26))
+```
+
+# Monthly attack rate (HELP)
+
+Table S18 lists the parameters but the paper does not print the equation. The
+form
+
+`rate = Intercept * (RATE/3)^0.697 * exp(Placebo * t + Emax * Cave / (EC50 + Cave) * (1 - exp(-Delay * t)))`
+
+with `t` the month index reproduces all six typical-value attack rates the
+main text quotes, when Cave is held at each regimen's mean Cave,ss from
+Table 1:
+
+```{r rate-check}
+tv_rate <- rxode2::zeroRe(mod_rate)
+rate_in <- tidyr::expand_grid(
+  tibble::tibble(treatment = regimens$treatment, CAV = c(8.31, 15.8, 29.2)),
+  time = c(1, 6)
+) |>
+  mutate(id = rep(1:3, each = 2), HAERATE_BL = 3)
+rate_out <- rxSolve(tv_rate, rate_in, keep = "treatment", returnType = "data.frame") |>
+  select(treatment, month = time, attack_rate) |>
+  mutate(published = c(0.583, 0.105, 0.473, 0.0673, 0.411, 0.0499),
+         pct_diff = 100 * (attack_rate / published - 1))
+knitr::kable(rate_out, digits = 4)
+stopifnot(all(abs(rate_out$pct_diff) < 1))
+```
+
+The same Table S18 values give the ratios the main text quotes: mean Cave,ss
+of 8.31, 15.8 and 29.2 ug/mL is 2.1-, 3.9- and 7.2-fold the EC50 of 4.03 ug/mL.
+
+```{r rate-ratio}
+stopifnot(all(abs(round(c(8.31, 15.8, 29.2) / 4.03, 1) - c(2.1, 3.9, 7.2)) < 0.051))
+```
+
+## Time-varying exposure (Figures 2-3)
+
+In the fitted model the exposure is the lanadelumab average over each month.
+Below, the monthly average from the typical-value PK model (70 kg; month =
+4 weeks) drives the typical attack rate, next to the constant-Cave,ss version
+the paper uses for its summary numbers. Placebo is `CAV = 0`.
+
+```{r rate-tv, fig.cap = "Typical monthly attack rate (baseline rate 3/month). Solid: monthly-average concentration from the PK model; dashed: Cave,ss held constant from month 1. Compare with Figure 3 of Wang 2020."}
+monthly_cav <- regimens |>
+  rowwise() |>
+  reframe({
+    ev <- et(amt = dose, cmt = "depot", ii = tau_d * 24, addl = ndose - 1L) |>
+      et(seq(0, 168 * 24, by = 2), cmt = "chmwk") |>
+      as.data.frame() |>
+      mutate(WT = 70, DIS_HEALTHY = 0L)
+    s <- rxSolve(tv_pkpd, ev, returnType = "data.frame")
+    s$month <- pmin(floor(s$time / (28 * 24)) + 1, 6)
+    s |>
+      group_by(month) |>
+      summarise(CAV = mean(Cc), .groups = "drop") |>
+      mutate(treatment = treatment)
+  })
+rate_tv <- bind_rows(
+  monthly_cav |> mutate(exposure = "monthly average"),
+  monthly_cav |>
+    select(treatment, month) |>
+    left_join(tibble::tibble(treatment = regimens$treatment, CAV = c(8.31, 15.8, 29.2)), by = "treatment") |>
+    mutate(exposure = "constant Cave,ss"),
+  tibble::tibble(treatment = "Placebo", month = 1:6, CAV = 0, exposure = "monthly average")
+) |>
+  mutate(id = as.integer(factor(paste(treatment, exposure))), time = month, HAERATE_BL = 3) |>
+  arrange(id, time)
+rate_tv_out <- rxSolve(tv_rate, rate_tv, keep = c("treatment", "exposure"), returnType = "data.frame")
+ggplot(rate_tv_out, aes(time, attack_rate, colour = treatment, linetype = exposure)) +
+  geom_line() + geom_point() +
+  labs(x = "Month", y = "Attacks per month", colour = NULL, linetype = NULL)
+```
+
+# Time to the first attack (Cox model, Table S20)
+
+The Cox coefficient of -0.051113 per ug/mL of Cave,ss reproduces the hazard
+ratios printed in Table S21 for each quartile step. The baseline hazard is not
+reported, so this analysis is documented here rather than packaged.
+
+```{r cox}
+cox <- tibble::tibble(
+  step = c("Q1 to Q2", "Q2 to Q3", "Q3 to Q4"),
+  increment = c(3.76, 5.64, 14.91),
+  published_hr = c(0.82, 0.75, 0.47)
+) |>
+  mutate(hr = exp(-0.051113 * increment))
+knitr::kable(cox, digits = 3)
+stopifnot(all(abs(round(cox$hr, 2) - cox$published_hr) < 0.011))
+```
+
+# Attack-free days after the first open-label dose (Figure 5)
+
+```{r attackfree, fig.cap = "Typical attack-free days after the first open-label dose against AUC0-HAE. Replicates the fitted line of Figure 5 of Wang 2020."}
+free_in <- tibble::tibble(id = 1L, time = seq(0, 1900, by = 10)) |>
+  mutate(AUC_LANADELUMAB_EVT = time)
+free_out <- rxSolve(mod_free, free_in, returnType = "data.frame")
+ggplot(free_out, aes(AUC_LANADELUMAB_EVT, hae_attackfree_days)) +
+  geom_line() +
+  labs(x = "AUC0-HAE (ug*day/mL)", y = "Attack-free days")
+ends <- free_out$hae_attackfree_days[free_out$AUC_LANADELUMAB_EVT %in% c(0, 1870)]
+ends
+stopifnot(
+  abs(ends[1] - 14.0) < 0.01, # E0 (Figure 5 caption)
+  ends[2] > 112, ends[2] < 118 # Figure 5 fitted line ends near 115 days
+)
+```
+
+The Figure 5 caption describes Emax (104.2 days) as the attack-free time at
+the highest AUC0-HAE. Under Equation 2 that time is E0 + Emax times the
+fractional effect, about 115 days, which is where the fitted line of Figure 5
+ends, so the model follows the equation.
+
+# Concomitant-medication use (Figures S42-S44)
+
+No coefficients are printed for these three logistic regressions. The
+intercept and slope of each were digitised from the fitted curve (the pixel
+columns of the plotted line, with the axis ticks located in the image). A
+logistic regression fitted by maximum likelihood predicts as many events in
+total as were observed, so the predicted number of users at the four quartile
+medians, 53 patients each, should match the responder counts printed on each
+figure.
+
+```{r conmed, fig.cap = "Typical probability of concomitant-medication use for at least 20% of the treatment duration against AUC0-4weeks,ss. Replicates the fitted lines of Figures S42-S44; points are the observed quartile proportions printed on the figures."}
+auc_grid <- tibble::tibble(id = 1L, time = seq(0, 2100, by = 25)) |>
+  mutate(AUC_LANADELUMAB_SS = time)
+cm_curves <- bind_rows(lapply(names(mod_cm), function(nm) {
+  out <- rxSolve(mod_cm[[nm]], auc_grid, returnType = "data.frame")
+  tibble::tibble(medication = nm, auc = out$AUC_LANADELUMAB_SS,
+                 p = out[[paste0("prob_conmed_", nm)]])
+}))
+q_auc <- c(585, 792, 1047, 1348) # quartile medians, read from the plotted points
+observed <- tibble::tibble(
+  medication = rep(names(mod_cm), each = 4),
+  auc = rep(q_auc, 3),
+  users = c(19, 11, 9, 7, 22, 14, 10, 6, 16, 14, 14, 14)
+) |>
+  mutate(p_obs = users / 53)
+ggplot(cm_curves, aes(auc, p)) +
+  geom_line() +
+  geom_point(data = observed, aes(auc, p_obs), colour = "darkorange") +
+  facet_wrap(~medication) +
+  labs(x = "AUC0-4weeks,ss (ug*day/mL)", y = "Probability of use")
+
+cm_check <- observed |>
+  group_by(medication) |>
+  summarise(observed_users = sum(users), .groups = "drop") |>
+  rowwise() |>
+  mutate(predicted_users = {
+    out <- rxSolve(mod_cm[[medication]], tibble::tibble(id = 1L, time = q_auc, AUC_LANADELUMAB_SS = q_auc),
+                   returnType = "data.frame")
+    53 * sum(out[[paste0("prob_conmed_", medication)]])
+  }) |>
+  ungroup()
+knitr::kable(cm_check, digits = 1)
+stopifnot(all(abs(cm_check$predicted_users - cm_check$observed_users) < 3))
+```
+
+The x-axis exposure links back to the PK model: for 300 mg Q2W,
+AUC0-4weeks,ss is `2 * 300 / (CL/F)`. At the HELP OLE median weight of 76 kg
+(Table S4) the typical value is within 1% of the 935 ug*day/mL median marked
+on Figures S42-S44.
+
+```{r auc-link}
+cl_76 <- 0.0249 * (76 / 70)^0.891
+auc_4wk <- 2 * 300 / cl_76 / 24
+auc_4wk
+stopifnot(abs(auc_4wk / 935 - 1) < 0.02)
+```
+
+# Assumptions and deviations
+
+- **PopPK IIV scale.** Table S11 prints the popPK variability as percentages
+  ('IIV(%)'), whereas Table S5 labels the same numbers omega-squared. The
+  maintainers encoded them as CVs (`omega^2 = log(1 + CV^2)`): that is the
+  conversion the paper itself defines in the Table S17 footnote, the main text
+  calls 31.7% and 29.6% the CL/F and V/F variability, and only the CV reading
+  is consistent with the spread of the post hoc CL/F and V/F in Table 1 (see
+  "Between-subject variability scale"). The same conversion is applied to the
+  Table S18 percentages (59.8% on the intercept, 212% on Emax). No covariances
+  are reported for the popPK or the attack-rate random effects; they are
+  diagonal.
+- **Health status on Kin.** The cHMWK model was fitted to patients with HAE
+  only, yet Table S17 retains a healthy-subject factor of 0.209 on Kin; it is
+  encoded as printed. For a healthy subject the model baseline is 6.7%.
+- **cHMWK baseline.** The typical baseline is `Kin/Kout` = 32.2%. The observed
+  HELP day-0 means in Figure 1 are about 48-54%, while the on-treatment levels
+  (20-28%) match the model. The paper does not discuss the difference; the
+  parameters are used as printed.
+- **Imax random effect.** Imax carries an exponential random effect, as the
+  Table S17 footnote's CV formula implies. Roughly 6% of simulated patients
+  draw an Imax above 1; inhibition only exceeds 100% of Kin at concentrations
+  far above the clinical range.
+- **IC90.** The main text quotes an IC90 of 18.8 ug/mL. With the Table S17
+  IC50 and gamma the concentration giving 90% of Imax would be several hundred
+  ug/mL, so that IC90 must come from a different definition; it is not used.
+- **Attack-rate equation.** The paper gives no equation for the Table S18
+  model. The maintainers reconstructed it from the main-text description
+  (placebo time effect, Emax drug effect on Cave, a delay for the build-up)
+  and confirmed it reproduces all six typical-value attack rates the main text
+  quotes to three significant figures. The baseline-frequency covariate form
+  and reference are not printed: the power form is the Supplementary Method S2
+  equation 9, and the reference of 3 attacks/month is the HELP median baseline
+  rate (Table S4). Time is the month index; the maintainers take a month as
+  4 weeks, the HELP run-in and attack-rate window.
+- **Attack-rate exposure.** The source paired each month's attack count with
+  that month's average lanadelumab concentration from the individual popPK
+  predictions. The packaged model takes this as the `CAV` covariate; the paper's
+  own summary numbers hold `CAV` at the regimen-mean Cave,ss from month 1.
+- **Attack-free days.** No residual or between-subject variability is reported
+  for the Table S22 model, so the model is typical-value only (residual SD
+  fixed to 0). Its exposure, AUC0-HAE, ends at the attack itself, so the model
+  describes the association and cannot simulate an attack time forward.
+- **Concomitant-medication models.** Digitised, not printed; see above. The
+  residual SD on each probability is a fixed placeholder (0.001), not a
+  published value. The antihistamine slope was not significant (P = 0.384).
+- **Not packaged.** The Cox model (Table S20; no baseline hazard).
+- **Errata.** No correction notice for this article was found in Europe PMC as
+  of 2026-12-01.

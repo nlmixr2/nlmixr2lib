@@ -144,7 +144,7 @@ build_events <- function(cohort) {
   obs <- cohort |>
     tidyr::expand_grid(time = times_obs) |>
     transmute(id, time, evid = 0L, amt = NA_real_, rate = NA_real_,
-              cmt = "Cc", WT = WT)
+              cmt = "central", dvid = 1L, WT = WT)
   bind_rows(doses, obs) |>
     arrange(id, time, desc(evid))
 }

@@ -1590,10 +1590,10 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
   )
 
   ini({
-    kdmRNA       <- fixed(log(2) / (10 / 24)); label("mRNA degradation rate (1/day; from the 10-h mRNA half-life)") # Table S3 general parameters (1.6636/day); ref 3
+    kdmRNA       <- fixed(log(2) / (10 / 24)); label("mRNA degradation rate; from the 10-h mRNA half-life (1/day)") # Table S3 general parameters (1.6636/day); ref 3
     VLN          <- fixed(5e-4); label("Draining lymph node volume (L)") # Table S3 general parameters; ref 5
     VBL          <- fixed(5); label("Blood volume (L)") # Table S2 blood initial values (all four are per-5-L); Table S3 prints 5.5 L -- see vignette Errata
-    NAvo         <- fixed(6.022e23); label("Avogadro constant (molecules/mole)") # Table S3 general parameters; ref 7
+    NAvo         <- fixed(6.022e23); label("Avogadro constant (molecules/mol)") # Table S3 general parameters; ref 7
     kdeg         <- fixed(0.118692187); label("LNP/mRNA degradation rate by muscle uptake (1/day)") # Table S3 (0.1186); fitted on Liang 2017 data
     KmRNA        <- fixed(0.2072438573); label("mRNA amount giving 50% naive-APC recruitment rate (pmol)") # Table S3 (0.2072); fitted on Liang 2017 data
     SFmRNA       <- fixed(2958.763891); label("Scaling factor for the mRNA uptake rate (1/pmol)") # Table S3 (2.9587e+03); fitted on Liang 2017 data
@@ -1601,7 +1601,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     ksat         <- fixed(55.833); label("mRNA degradation rate from the regulatory mechanism (1/day)") # Table S3 (55.8330); fitted on antibody data
     kslope       <- fixed(1); label("Slope of the regulatory (tanh) switch (pmol)") # Table S3; model assumption to adimensionalise the term
     expAg        <- fixed(337132.0179); label("Scaling factor for antigen quantity in the lymph node (unitless)") # Table S3 (3.3713e+05); fitted on antibody data, held constant across all three calibrations (SI Section S5)
-    kdtNP        <- fixed(24 * log(2) / 7); label("Neutrophil death rate (1/day; 7-h half-life)") # Table S3 (2.3765/day); ref 4
+    kdtNP        <- fixed(24 * log(2) / 7); label("Neutrophil death rate; 7-h half-life (1/day)") # Table S3 (2.3765/day); ref 4
     krcNP        <- fixed(0.00086040978); label("Neutrophil recruitment rate, mRNA-driven (1/day)") # Table S3 (8.6040e-04); fitted on Liang 2017 data
     kupNP        <- fixed(2.321695675e-06); label("Neutrophil LNP internalisation rate (1/day)") # Table S3 (2.3216e-06); fitted on Liang 2017 data
     kexpNP       <- fixed(0.1822345729); label("Neutrophil antigen expression rate (1/day)") # Table S3 (0.1822); fitted on Liang 2017 data
@@ -1610,7 +1610,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     kis2blNP     <- fixed(0.0004102812887); label("Naive neutrophil migration rate, injection site to blood (1/day)") # Table S3 (4.1028e-04); fitted on Liang 2017 data
     NP0IS        <- fixed(0); label("Initial naive neutrophils at the injection site (cells)") # Table S2 (0 cells); Liang 2017 first timepoint
     NP0BL        <- fixed(1.595e10); label("Initial naive neutrophils in blood (cells)") # Table S2 (1.5950e+10 cells); ref 4
-    kdtMN        <- fixed(24 * log(2) / 24); label("Monocyte death rate (1/day; 24-h half-life)") # Table S3 (0.6931/day); ref 4
+    kdtMN        <- fixed(24 * log(2) / 24); label("Monocyte death rate; 24-h half-life (1/day)") # Table S3 (0.6931/day); ref 4
     krcMN        <- fixed(0.003809771376); label("Monocyte recruitment rate, mRNA-driven (1/day)") # Table S3 (0.0038); fitted on Liang 2017 data
     kupMN        <- fixed(4.059326032e-06); label("Monocyte LNP internalisation rate (1/day)") # Table S3 (4.0593e-06); fitted on Liang 2017 data
     kexpMN       <- fixed(4.30403771); label("Monocyte antigen expression rate (1/day)") # Table S3 (4.3040); fitted on Liang 2017 data
@@ -1655,8 +1655,8 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     NmaxMHCmDC   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature mDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     NmaxMHCpDC   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature pDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     NT0          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
-    KNT          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation (epitopes)") # Table S3 (400); ref 4
-    KMT          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation (epitopes)") # Table S3 (40); ref 4
+    KNT          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
+    KMT          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
     kdtNT        <- fixed(0.0029); label("Naive helper T-cell death rate (1/day)") # Table S3 (0.0029); ref 4
     kdtAT        <- fixed(0.18); label("Activated helper T-cell death rate (1/day)") # Table S3 (0.18); ref 4
     kdtMT        <- fixed(2.7397e-4); label("Memory helper T-cell death rate (1/day)") # Table S3 (2.7397e-04); ref 4
@@ -1666,7 +1666,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     kactMT       <- fixed(936.0982947); label("Maximum memory helper T-cell activation rate (1/day)") # Table S9 (936.0983), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kprolAT      <- fixed(4.980621822); label("Maximum activated helper T-cell proliferation rate (1/day)") # Table S9 (4.9806), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     BRN          <- fixed(75000); label("B-cell receptors per B cell (receptors/cell)") # Table S3 (75000); ref 4
-    KaMid        <- fixed(1e-6); label("Ag/BCR association constant of the middle affinity subclone j=9 (1/pM); subclone j uses KaMid*2^(j-9)") # Table S3 (Ka,i from 3.9063e-09 to 2.56e-04 1/pM over the 17 subclones); ref 4
+    KaMid        <- fixed(1e-6); label("Ag/BCR association constant of the middle affinity subclone j=9; subclone j uses KaMid*2^(j-9) (1/pM)") # Table S3 (Ka,i from 3.9063e-09 to 2.56e-04 1/pM over the 17 subclones); ref 4
     KR           <- fixed(1); label("Occupied BCRs for 50% naive B-cell activation (unitless)") # Table S3 (1); ref 4
     kactNB       <- fixed(2.48); label("Maximum naive B-cell activation rate (1/day)") # Table S3 (2.48); ref 13
     kdtAB        <- fixed(0.2518); label("Activated B-cell death rate (1/day)") # Table S3 (0.2518); ref 4
@@ -1702,7 +1702,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     kprodAb      <- fixed(8.64e8); label("Antibody secretion rate per plasma cell (molecules/(cell*day))") # Table S3 (8.64e+08); ref 4
     kdegAb       <- fixed(0.09312138325); label("Antibody elimination rate in blood (1/day)") # Table S9 (0.0931), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     MWAb         <- fixed(150000); label("IgG molecular weight (g/mol)") # published code Parameters.m (MW_Ab = 150000 Da); used only for the pmol-to-ng/mL output conversion
-    expSd        <- fixed(0); label("Exponential (log-scale) residual SD -- not reported by the paper") # SI Section S5 states Step 3 was fitted 'assuming an exponential error model' but reports no residual SD; fixed at 0 so the model simulates the deterministic typical-value trajectory the paper plots. See vignette Errata.
+    expSd        <- fixed(0); label("Exponential (log-scale) residual SD -- not reported by the paper (unitless)") # SI Section S5 states Step 3 was fitted 'assuming an exponential error model' but reports no residual SD; fixed at 0 so the model simulates the deterministic typical-value trajectory the paper plots. See vignette Errata.
   })
 
   model({

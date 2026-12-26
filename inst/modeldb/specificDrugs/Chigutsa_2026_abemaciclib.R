@@ -203,8 +203,8 @@ Chigutsa_2026_abemaciclib <- function() {
 
   ini({
     # ---- PK layer: Chigutsa 2020 Table S2 (model re-estimated with MONARCH 1 + 2) ----
-    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa (logit scale)") # Chigutsa 2020 Table S2: Fa THETA1 = 0.92
-    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route (logit scale)") # Chigutsa 2020 Table S2: THETA12 = 0.493
+    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa; logit scale (unitless)") # Chigutsa 2020 Table S2: Fa THETA1 = 0.92
+    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route; logit scale (unitless)") # Chigutsa 2020 Table S2: THETA12 = 0.493
     ltmax_abs <- log(94.1); label("Maximum saturable absorption rate from the last transit compartment, ka,max (umol/h)") # Chigutsa 2020 Table S2: THETA2 = 94.1
     lkt_abs <- log(53.6); label("Amount giving half-maximal absorption rate, Km (umol)") # Chigutsa 2020 Table S2: THETA18 = 53.6
     lmtt <- log(1.54); label("Mean transit time of the transit route (h)") # Chigutsa 2020 Table S2: THETA3 = 1.54
@@ -241,14 +241,14 @@ Chigutsa_2026_abemaciclib <- function() {
     etalclint_m2 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA5 on CLint forming M2, OMEGA 0.005, not estimated
     etalclint_m20 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA8 on CLint forming M20, OMEGA 0.005, not estimated
 
-    expSd <- 0.170; label("Residual error of log abemaciclib concentration (log-scale SD)") # Chigutsa 2020 Table S2: proportional error parent (oral) 17.0%
+    expSd <- 0.170; label("Residual error of log abemaciclib concentration (unitless)") # Chigutsa 2020 Table S2: proportional error parent (oral) 17.0%
 
     # ---- Tumor-size layer: Chigutsa 2026 Table 1 ----
     lrbase <- log(36.7); label("Baseline tumor size, sum of longest diameters (mm)") # Table 1: 36.7 mm
     lktr <- log(0.934); label("Damaged-cell transit rate constant (1/week)") # Table 1: 0.934 /week
     lkgl <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
     lkkill <- log(0.00647); label("Tumor damage rate constant due to fulvestrant (1/week)") # Table 1: 0.00647 /week
-    lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week per umol/L)") # Table 1: 0.0399 /week
+    lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week/(umol/L))") # Table 1: 0.0399 /week
     lthalf_res <- log(2.51); label("Half-life of the waning tumor drug effect, control arm (week)") # Table 1: 2.51 weeks
     lthalf_res_abemaciclib <- log(8.44); label("Half-life of the waning tumor drug effect, abemaciclib arm (week)") # Table 1: 8.44 weeks
     ltdelay_res <- log(7.11); label("Delay before the tumor drug effect starts to wane (week)") # Table 1: 7.11 weeks

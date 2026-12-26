@@ -113,7 +113,7 @@ Verner_2015_pfoa_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function, 1 = normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -184,25 +184,25 @@ Verner_2015_pfoa_pbpk <- function() {
 
     # --- Maternal physiology: blood flows -------------------------------
     qc_per_kg        <- fixed(20.0)   ; label("Cardiac blood output (L/h/kg^0.75)")                       # acslX QCC = 20.0
-    fq_liver         <- fixed(0.065)  ; label("Hepatic-artery flow, fraction of cardiac plasma output")   # acslX QLC = 0.065
-    fq_skin          <- fixed(0.058)  ; label("Skin flow, fraction of cardiac plasma output")             # acslX QSkC = 0.058
-    fq_gut           <- fixed(0.181)  ; label("Gut flow, fraction of cardiac plasma output")              # acslX QGC = 0.181
-    fq_mammary       <- fixed(0.027)  ; label("Initial mammary flow, fraction of cardiac plasma output")  # acslX QMamC = 0.027
-    fq_fat           <- fixed(0.052)  ; label("Initial fat flow, fraction of cardiac plasma output")      # acslX QFatC = 0.052
-    fq_placenta      <- fixed(0.33)   ; label("Placental flow, fraction of fetal cardiac plasma output")  # acslX QPlaC = 0.33
-    qc_fet_per_kg    <- fixed(24.0)   ; label("Fetal cardiac blood output (L/h/kg fetal weight)")         # acslX QFetC = 24.0
+    fq_liver         <- fixed(0.065)  ; label("Hepatic-artery flow, fraction of cardiac plasma output (fraction)")   # acslX QLC = 0.065
+    fq_skin          <- fixed(0.058)  ; label("Skin flow, fraction of cardiac plasma output (fraction)")             # acslX QSkC = 0.058
+    fq_gut           <- fixed(0.181)  ; label("Gut flow, fraction of cardiac plasma output (fraction)")              # acslX QGC = 0.181
+    fq_mammary       <- fixed(0.027)  ; label("Initial mammary flow, fraction of cardiac plasma output (fraction)")  # acslX QMamC = 0.027
+    fq_fat           <- fixed(0.052)  ; label("Initial fat flow, fraction of cardiac plasma output (fraction)")      # acslX QFatC = 0.052
+    fq_placenta      <- fixed(0.33)   ; label("Placental flow, fraction of fetal cardiac plasma output (fraction)")  # acslX QPlaC = 0.33
+    qc_fet_per_kg    <- fixed(24.0)   ; label("Fetal cardiac blood output; L/h/kg fetal weight (L/h/kg)")         # acslX QFetC = 24.0
 
     # --- Maternal physiology: tissue volumes ----------------------------
-    fv_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight")      # acslX VLC = 0.026
-    fv_kidney        <- fixed(0.004)  ; label("Kidney volume, fraction of pre-pregnancy body weight")     # acslX VKC = 0.004
-    fv_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight")   # acslX VfilC = 0.0004
-    fv_gut           <- fixed(0.0171) ; label("Gut volume, fraction of pre-pregnancy body weight")        # acslX VGC = 0.0171
-    fv_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight")  # acslX VMamC = 0.0062
-    fv_fat           <- fixed(0.214)  ; label("Initial fat volume, fraction of pre-pregnancy body weight")      # acslX VFatC = 0.214
+    fv_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VLC = 0.026
+    fv_kidney        <- fixed(0.004)  ; label("Kidney volume, fraction of pre-pregnancy body weight (fraction)")     # acslX VKC = 0.004
+    fv_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight (fraction)")   # acslX VfilC = 0.0004
+    fv_gut           <- fixed(0.0171) ; label("Gut volume, fraction of pre-pregnancy body weight (fraction)")        # acslX VGC = 0.0171
+    fv_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight (fraction)")  # acslX VMamC = 0.0062
+    fv_fat           <- fixed(0.214)  ; label("Initial fat volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VFatC = 0.214
     v_skin           <- fixed(0.0972) ; label("Skin volume (L)")                                          # acslX VSk = 0.0972, commented 'Skin volume (L)' -- see vignette Errata
     f_perfused       <- fixed(0.84)   ; label("Fraction of pre-pregnancy body weight available as perfused tissue (unitless)")  # acslX VR = (0.84*BWINIT) - ...
     fv_body_fet      <- fixed(0.92)   ; label("Fraction of fetal weight available as perfused fetal tissue (unitless)")         # acslX VRF = (0.92*VFet) - VPlasF
-    fv_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight")            # acslX VPlasFC = 0.0428
+    fv_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight (fraction)")            # acslX VPlasFC = 0.0428
     htc_fet          <- fixed(0.5)    ; label("Fetal haematocrit (unitless)")                             # acslX HtcF = 0.5
 
     # --- Gestational growth curves --------------------------------------
@@ -210,20 +210,20 @@ Verner_2015_pfoa_pbpk <- function() {
     # conception; it reaches 3.50857 kg at t = 6,570 h, which is exactly the
     # reference birth weight the listing divides by in Eq. 5.
     v_fet_a1         <- fixed(3.779)    ; label("Fetal growth curve, amplitude of first Gompertz term (kg)")       # acslX VFet_av, 3.779
-    v_fet_b1         <- fixed(16.081)   ; label("Fetal growth curve, displacement of first Gompertz term")         # acslX VFet_av, 16.081
+    v_fet_b1         <- fixed(16.081)   ; label("Fetal growth curve, displacement of first Gompertz term (unitless)")         # acslX VFet_av, 16.081
     v_fet_c1         <- fixed(5.67e-4)  ; label("Fetal growth curve, rate of first Gompertz term (1/h)")           # acslX VFet_av, 5.67e-4
     v_fet_a2         <- fixed(3.833)    ; label("Fetal growth curve, amplitude of second Gompertz term (kg)")      # acslX VFet_av, 3.833
-    v_fet_b2         <- fixed(140.178)  ; label("Fetal growth curve, displacement of second Gompertz term")        # acslX VFet_av, 140.178
+    v_fet_b2         <- fixed(140.178)  ; label("Fetal growth curve, displacement of second Gompertz term (unitless)")        # acslX VFet_av, 140.178
     v_fet_c2         <- fixed(7.01e-4)  ; label("Fetal growth curve, rate of second Gompertz term (1/h)")          # acslX VFet_av, 7.01e-4
     wt_fet_ref       <- fixed(3.50857)  ; label("Reference fetal weight at delivery (kg)")                         # acslX Birthweight = 3.50857 and VFet = (Birthweight/3.50857)*VFet_av
     v_pla_a          <- fixed(0.85)     ; label("Placenta growth curve, amplitude (L)")                            # acslX VPla_av, 0.85
-    v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement")                             # acslX VPla_av, 9.434
+    v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement (unitless)")                             # acslX VPla_av, 9.434
     v_pla_c          <- fixed(5.23e-4)  ; label("Placenta growth curve, rate (1/h)")                               # acslX VPla_av, 5.23e-4
-    v_mam_a          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude (fraction of pre-pregnancy body weight)")  # acslX VMam, 0.0065
-    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement")                           # acslX VMam, 7.444868477
+    v_mam_a          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
+    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
     v_mam_c          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
-    v_fat_a          <- fixed(0.09)     ; label("Fat growth curve, amplitude (fraction of pre-pregnancy body weight)")      # acslX VFat, 0.09
-    v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement")                               # acslX VFat, 12.90995862
+    v_fat_a          <- fixed(0.09)     ; label("Fat growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")      # acslX VFat, 0.09
+    v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement (unitless)")                               # acslX VFat, 12.90995862
     v_fat_c          <- fixed(0.000797) ; label("Fat growth curve, rate (1/h)")                                    # acslX VFat, 0.000797
 
     # --- Chemical-specific: tissue:plasma partition coefficients --------
@@ -245,7 +245,7 @@ Verner_2015_pfoa_pbpk <- function() {
     # --- Chemical-specific: renal reabsorption and urinary excretion ----
     tm_per_kg        <- fixed(10.0) ; label("Maximum renal reabsorption velocity (mg/h/kg^0.75)")  # acslX PFOA_TMC = 10.0; Table 1 Monte Carlo mean 10.0, SD 1.50
     km               <- fixed(0.055)        ; label("Renal transporter affinity constant (mg/L)")          # acslX PFOA_KT = 0.055; Table 1 Monte Carlo mean 0.055, SD 0.008
-    kurine_per_kg    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h per kg^-0.25)")  # acslX kurinec = 0.005
+    kurine_per_kg    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h/kg^-0.25)")  # acslX kurinec = 0.005
 
     # --- Chemical-specific: placental and amniotic-fluid transfer -------
     ktrans1_per_kg   <- fixed(0.46) ; label("Placenta-to-fetal-plasma transfer constant (L/h/kg^0.75)")     # acslX PFOA_k1c = 0.46
@@ -259,7 +259,7 @@ Verner_2015_pfoa_pbpk <- function() {
     # Monte Carlo mean of Table 1 (2.53 ng/mL). Override per scenario or
     # per simulated subject through rxSolve(params = ...).
     cvinit           <- fixed(0.00253) ; label("Pre-pregnancy (steady-state) plasma PFOA concentration (mg/L)")  # Table 1, initial plasma PFOA 2.53 ng/mL; acslX CVINIT default 0.013
-    half_life_yr     <- fixed(3.8)     ; label("PFOA elimination half-life (years)")                             # acslX PFOA_HL = 3.8, from Olsen et al. 2007
+    half_life_yr     <- fixed(3.8)     ; label("PFOA elimination half-life (year)")                             # acslX PFOA_HL = 3.8, from Olsen et al. 2007
     dose_interval    <- fixed(1)        ; label("Intake dosing interval (h)")                                       # acslX DOSE_INT = 1
     ln2_recip        <- fixed(1.44)     ; label("Reciprocal of ln(2) as rounded in the acslX listing (unitless)")   # acslX IVHOURLYDOSE = CVINIT*Vol_dist*DOSE_INT/(1.44*HALF_LIFE); Eq. 2 writes ln(2)/half-life
 

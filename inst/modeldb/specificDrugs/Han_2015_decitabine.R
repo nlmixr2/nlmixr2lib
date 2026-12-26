@@ -151,10 +151,10 @@ Han_2015_decitabine <- function() {
     # = 57 ng/mL ceiling). The validation vignette reports both values
     # and flags the paper-internal discrepancy.
     # ---------------------------------------------------------------------
-    lcl <- log(87.8); label("CL: decitabine clearance (L/h per m^2)")                          # Table 3
-    lvc <- log(18.5); label("Vc: central compartment volume (L per m^2)")                       # Table 3
-    lvp <- log(22.9); label("Vp: peripheral compartment volume (L per m^2)")                    # Table 3
-    lq  <- log(13.1); label("Q: intercompartmental clearance (L/h per m^2)")                    # Table 3
+    lcl <- log(87.8); label("CL: decitabine clearance (L/h/m^2)")                          # Table 3
+    lvc <- log(18.5); label("Vc: central compartment volume (L/m^2)")                       # Table 3
+    lvp <- log(22.9); label("Vp: peripheral compartment volume (L/m^2)")                    # Table 3
+    lq  <- log(13.1); label("Q: intercompartmental clearance (L/h/m^2)")                    # Table 3
 
     # ---------------------------------------------------------------------
     # PD - neutrophil chain - Han 2015 Table 3, "Pharmacodynamic

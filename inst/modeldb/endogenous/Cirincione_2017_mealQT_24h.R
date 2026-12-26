@@ -102,19 +102,19 @@ Cirincione_2017_mealQT_24h <- function() {
     kin_circ_famp1 <- 0.062
     label("Fractional amplitude of the 24-h cosine on heart-rate production AMP1 (unitless)") # Table 1 AMP1 = 0.062 (RSE 13.6%)
     tacro1 <- 17.3
-    label("Acrophase of the 24-h cosine ph1 (h after 8 pm)") # Table 1 ph1 = 17.3 h (RSE 3.64%)
+    label("Acrophase of the 24-h cosine ph1; h after 8 pm (h)") # Table 1 ph1 = 17.3 h (RSE 3.64%)
     kin_circ_famp2 <- 0.039
     label("Fractional amplitude of the 12-h cosine on heart-rate production AMP2 (unitless)") # Table 1 AMP2 = 0.039 (RSE 21.3%)
     tacro2 <- 10.7
-    label("Acrophase of the 12-h cosine ph2 (h after 8 pm)") # Table 1 ph2 = 10.7 h (RSE 5.51%)
+    label("Acrophase of the 12-h cosine ph2; h after 8 pm (h)") # Table 1 ph2 = 10.7 h (RSE 5.51%)
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 5, 7, 8b)
     lqtb <- log(409)
-    label("Intercept of the QT-RR relationship QTint (ms at RR = 1 s)") # Table 1 QTint = 409 ms (RSE 0.7%)
+    label("Intercept of the QT-RR relationship QTint; ms at RR = 1 s (ms)") # Table 1 QTint = 409 ms (RSE 0.7%)
     lbrr <- log(0.425)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.425 (RSE 7.76%)
     slope_effect_qt <- fixed(-1.27)
-    label("Slope of QT on the glucose signal-transduction state STR (ms per mg/dL)") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
+    label("Slope of QT on the glucose signal-transduction state STR (ms/(mg/dL))") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose-to-QT signal delay ktr (1/h)") # Table 1 ktr = 0.12 1/h, RSE 'NE'; fixed to the breakfast-window estimate
 

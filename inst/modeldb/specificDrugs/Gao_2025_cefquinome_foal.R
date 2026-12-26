@@ -131,7 +131,7 @@ Gao_2025_cefquinome_foal <- function() {
     # variance. The Table 1 SDs are reproduced in the vignette so a user
     # can add variability deliberately.
     addSd <- fixed(0)
-    label("Additive residual SD on serum concentration (ug/mL; not reported in Gao 2025)")  # Gao 2025 reports no residual error; only NCA mean +/- SD
+    label("Additive residual SD on serum concentration; not reported in Gao 2025 (ug/mL)")  # Gao 2025 reports no residual error; only NCA mean +/- SD
   })
 
   model({

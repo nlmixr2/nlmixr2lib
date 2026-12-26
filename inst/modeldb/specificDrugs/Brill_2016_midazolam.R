@@ -144,7 +144,7 @@ Brill_2016_midazolam <- function() {
     # NOT A FITTED VALUE. S3 'Q12=THETA(18)' is estimated, but its final
     # value is printed nowhere in the paper or supplements; 0.5 is the S3
     # $THETA initial estimate '(0, 0.5) ;18, Q12'.
-    lq2 <- fixed(log(0.5)); label("Midazolam inter-compartmental clearance to peripheral2 (L/min; S3 initial estimate, final value unreported)") # S3 $THETA 18 initial 0.5; unreported final
+    lq2 <- fixed(log(0.5)); label("Midazolam inter-compartmental clearance to peripheral2; S3 initial estimate, final value unreported (L/min)") # S3 $THETA 18 initial 0.5; unreported final
 
     # 1-OH-midazolam (no IIV: S3 $OMEGA 8-10 '0 FIX')
     lvc_1ohm <- log(41.7); label("1-OH-midazolam central volume (L)") # Table 3 'Vcentral, 1-OH' 41.7 (11%); S3 THETA(10)

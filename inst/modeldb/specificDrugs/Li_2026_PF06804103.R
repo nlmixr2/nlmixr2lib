@@ -147,18 +147,18 @@ Li_2026_PF06804103 <- function() {
     etalvp ~ 0.009123 # Table 1 'omega2 Vp' = 0.009123 (CV 9.551%)
     etalq ~ 0.07759 # Table 1 'omega2 Q' = 0.07759 (CV 27.85%)
 
-    expSd <- 0.3589; label("Residual error SD of log-transformed PF-06804103 concentration (log scale)") # Table 1 'ThetaRes. Error' = 0.3589 (RSE 6.126%); footnote: SD on the log scale
+    expSd <- 0.3589; label("Residual error SD of log-transformed PF-06804103 concentration; log scale (unitless)") # Table 1 'ThetaRes. Error' = 0.3589 (RSE 6.126%); footnote: SD on the log scale
 
     # ---- Repeated time-to-event grade >= 2 peripheral neuropathy (Li 2026 Table 2) ----
-    lktr <- -7.47; label("Log transit rate constant into and out of the neuropathy transit and effect compartments (log 1/h)") # Table 2 'Thetalog(KTR) (hr-1)' = -7.47 (RSE 12%)
-    lalpha_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (log mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
-    lgam_haz <- -0.959; label("Log Weibull shape parameter (log unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
+    lktr <- -7.47; label("Log transit rate constant into and out of the neuropathy transit and effect compartments (1/h)") # Table 2 'Thetalog(KTR) (hr-1)' = -7.47 (RSE 12%)
+    lalpha_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
+    lgam_haz <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
 
     etalalpha_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
 
     # ---- Tumor dynamics (Li 2026 Table 3) ----
     lp <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
-    lkkill <- log(4.079e-5); label("Tumor kill rate constant KD per unit concentration (1/h per ug/mL)") # Table 3 'ThetaKD (1/[hr * ug/mL])' = 0.00004079 (RSE 37%)
+    lkkill <- log(4.079e-5); label("Tumor kill rate constant KD per unit concentration (1/h/(ug/mL))") # Table 3 'ThetaKD (1/[hr * ug/mL])' = 0.00004079 (RSE 37%)
     lres <- log(0.0015); label("Resistance rate constant lambda, exponential decay of the kill rate (1/h)") # Table 3 'Thetalambda (hr-1)' = 0.0015 (RSE 77%)
     e_wt_p <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
     e_tum_sld_p <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
@@ -167,7 +167,7 @@ Li_2026_PF06804103 <- function() {
     etalkkill ~ 0.894 # Table 3 'omega2 KD' = 0.894 (CV 95%)
     etalres ~ 1.31 # Table 3 'omega2 lambda' = 1.31 (CV 114%)
 
-    expSd_tumor_size <- 0.132; label("Residual error SD of log-transformed tumor size (log scale)") # Table 3 'ThetaRes. Err' = 0.132 (RSE 20%); footnote: SD on the log scale
+    expSd_tumor_size <- 0.132; label("Residual error SD of log-transformed tumor size; log scale (unitless)") # Table 3 'ThetaRes. Err' = 0.132 (RSE 20%); footnote: SD on the log scale
   })
 
   model({

@@ -75,7 +75,7 @@ knitr::kable(
     Item = c(
       "Two-compartment disposition", "Zero-order absorption",
       "Michaelis-Menten elimination",
-      "lvc", "lvp", "lq", "lr1", "lkm", "lvmax",
+      "lvc", "lvp", "lq", "lr_central", "lkm", "lvmax",
       "addSd", "IIV (all parameters)"
     ),
     `Source location` = c(
@@ -110,12 +110,12 @@ Under the encoding, `ka0` is an input **rate**, so the zero-order input lasts
 `amt / ka0` time units and differs by arm.
 
 ```{r design}
-r1 <- exp(mod$theta[["lr1"]])
+r_central <- exp(mod$theta[["lr_central"]])
 km <- exp(mod$theta[["lkm"]])
 vc <- exp(mod$theta[["lvc"]])
 
 doses <- c(low = 10, mid = 50, high = 200)
-t_inf <- doses / r1
+t_inf <- doses / r_central
 
 events <-
   dplyr::bind_rows(lapply(seq_along(doses), function(i) {
@@ -199,7 +199,7 @@ sim_mb$dose <- as.numeric(doses)[sim_mb$id]
 
 mb_err <- with(
   sim_mb,
-  abs((central + peripheral1 + eliminated) - pmin(time * r1, dose))
+  abs((central + peripheral1 + eliminated) - pmin(time * r_central, dose))
 )
 max_mb_err <- max(mb_err)
 max_mb_err
@@ -213,7 +213,7 @@ must fail by a wide margin. If it did not, the gate would be measuring nothing.
 ```{r gate-massbalance-control}
 mb_err_mutated <- with(
   sim_mb,
-  abs((central + peripheral1 + eliminated) - pmin(time * r1 * 0.9, dose))
+  abs((central + peripheral1 + eliminated) - pmin(time * r_central * 0.9, dose))
 )
 max(mb_err_mutated)
 
@@ -404,7 +404,7 @@ comparison.
 5. **`ka0` is read as an input RATE, not a duration.** This is the one
    interpretive call in the extraction. The supplement's own footnote reads
    "ka0 zero order absorption rate", and the library's canonical encoding for a
-   zero-order input rate is `lr1` / `r1` applied through `rate(<cmt>)` (as in
+   zero-order input rate is `lr_central` / `r_central` applied through `rate(<cmt>)` (as in
    `Brekkan_2018_pegfilgrastim`, `Lin_2023_asparaginaseErwiniaRecombinant`,
    `Sager_2023_sotrovimab` and `Wang_2022_aripiprazole`). The alternative
    reading -- `ka0` as a zero-order *duration*, the canonical `ld1` / `d1`
@@ -439,5 +439,5 @@ comparison.
    Largajolli 2013 (PAGE 22, Abstract 2762) for the integrated minimal model.
 
 **No deviations from library convention.** All parameter names
-(`lvc`, `lvp`, `lq`, `lvmax`, `lkm`, `lr1`, `addSd`) and compartment names
+(`lvc`, `lvp`, `lq`, `lvmax`, `lkm`, `lr_central`, `addSd`) and compartment names
 (`central`, `peripheral1`) are canonical; `checkModelConventions()` is clean.

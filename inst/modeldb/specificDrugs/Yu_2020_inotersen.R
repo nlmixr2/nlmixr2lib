@@ -108,7 +108,7 @@ Yu_2020_inotersen <- function() {
     # ---- Residual error ----
     # PK: Table 2 'Residual variability, sigma2' = 0.168 with 'Log additive
     # error' on log-transformed concentrations -> lnorm SD = sqrt(0.168).
-    expSd <- 0.4099; label("Log-scale residual SD on plasma inotersen Cc") # Yu 2020 Table 2 sigma2 = 0.168 (log additive) -> sqrt(0.168) = 0.4099
+    expSd <- 0.4099; label("Log-scale residual SD on plasma inotersen Cc (unitless)") # Yu 2020 Table 2 sigma2 = 0.168 (log additive) -> sqrt(0.168) = 0.4099
     # PD: Table 3 'Residual variability (log space), (SD)' reports a
     # proportional and an additive component for log-transformed TTR; encoded
     # as combined proportional + additive error on linear-scale TTR.

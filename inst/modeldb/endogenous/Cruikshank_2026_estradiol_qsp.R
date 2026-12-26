@@ -194,9 +194,9 @@ Cruikshank_2026_estradiol_qsp <- function() {
     # velocities uM/h, first-order rates 1/h.
 
     # --- Compartment volumes (relative) ---------------------------------
-    vol_cytosol <- fixed(0.85); label("Relative cytosol volume (fraction of hepatocyte)") # SBML compartment Cytosol; Data S1: mitochondria are 15% of the cell
-    vol_mitochondria <- fixed(0.15); label("Relative mitochondrial volume (fraction of hepatocyte)") # SBML compartment Mitochondria; Data S1 section 1
-    vol_blood <- fixed(0.85); label("Relative blood compartment volume") # SBML compartment Blood
+    vol_cytosol <- fixed(0.85); label("Relative cytosol volume; fraction of hepatocyte (fraction)") # SBML compartment Cytosol; Data S1: mitochondria are 15% of the cell
+    vol_mitochondria <- fixed(0.15); label("Relative mitochondrial volume; fraction of hepatocyte (fraction)") # SBML compartment Mitochondria; Data S1 section 1
+    vol_blood <- fixed(0.85); label("Relative blood compartment volume (unitless)") # SBML compartment Blood
 
     # --- Constant inputs and co-substrates (Data S1 Table B) ------------
     metin <- fixed(100); label("Methionine-cycle input to homocysteine (uM/h)") # SBML METIN; Table B METIN 100
@@ -216,7 +216,7 @@ Cruikshank_2026_estradiol_qsp <- function() {
     ss_hcy <- fixed(1.8); label("Reference homocysteine in the cytosolic GPX inhibition term (uM)") # SBML ssHcy; Data S1 GPXcyto equation (Ki + 1.8)
 
     # --- CBS (homocysteine -> cystathionine) ----------------------------
-    f_cbs <- fixed(1); label("Fraction of healthy CBS activity (1 = healthy; 0.025 = CBS deficiency)") # Results 'CBS Deficiency': CBSD = 2.5% of normal CBS activity
+    f_cbs <- fixed(1); label("Fraction of healthy CBS activity; 1 = healthy; 0.025 = CBS deficiency (fraction)") # Results 'CBS Deficiency': CBSD = 2.5% of normal CBS activity
     vmax_cbs <- fixed(7042.85714285714); label("CBS Vmax (uM/h)") # SBML Vmax_CBS; Data S1 CBS table Vmax 7043
     km_cbs <- fixed(170); label("CBS Km for homocysteine (uM)") # SBML Km_CBS; Data S1 CBS table Km 170
     ka_cbs_gsh <- fixed(6000); label("CBS activation constant for cytosolic GSH (uM)") # SBML Km_CBS_GSH; Data S1 CBS table Ka,GSH 6000

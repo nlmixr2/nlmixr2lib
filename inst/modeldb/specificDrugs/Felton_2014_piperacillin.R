@@ -60,11 +60,11 @@ Felton_2014_piperacillin <- function() {
     lcl_nonren <- log(3.83)
     label("Non-renal clearance, the intercept of the linear CL-versus-CrCl relation (L/h)") # Table 3, 'Cli' 3.83 [2.79] +/- 3.35
     e_crcl_cl_renal <- 0.11
-    label("Creatinine-clearance slope of the linear CL-versus-CrCl relation (L/h per mL/min)") # Table 3, 'Cls' 0.11 [0.10] +/- 0.07
+    label("Creatinine-clearance slope of the linear CL-versus-CrCl relation (L/h/(mL/min))") # Table 3, 'Cls' 0.11 [0.10] +/- 0.07
     lvc <- log(4.54)
     label("Central volume intercept of the linear Vc-versus-weight relation (L)") # Table 3, 'Vi' 4.54 [1.83] +/- 4.43
     e_wt_vc <- 0.12
-    label("Body-weight slope of the linear Vc-versus-weight relation (L per kg)") # Table 3, 'Vs' 0.12 [0.06] +/- 0.12
+    label("Body-weight slope of the linear Vc-versus-weight relation (L/kg)") # Table 3, 'Vs' 0.12 [0.06] +/- 0.12
     lk12 <- log(6.74)
     label("Central-to-peripheral first-order rate constant kcp (1/h)") # Table 3, 'kcp' 6.74 [0.85] +/- 11.38
     lk21 <- log(9.14)

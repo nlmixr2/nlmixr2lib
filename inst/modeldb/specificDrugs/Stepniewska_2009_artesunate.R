@@ -150,13 +150,13 @@ Stepniewska_2009_artesunate <- function() {
     lka <- log(4.271)
     label("First-order absorption rate constant (1/h)") # Table 4 DHA: Ka = 4.271 (SE 2.091)
     lcl <- log(0.636)
-    label("Apparent DHA clearance per kg after the first dose (CL/F, L/kg/h)") # Table 4 DHA: CL/F = 0.636 (SE 0.075), first dose period
+    label("Apparent DHA clearance per kg after the first dose; CL/F (L/kg/h)") # Table 4 DHA: CL/F = 0.636 (SE 0.075), first dose period
     e_multi_dose_cl <- 0.760
     label("Additive increase in CL/F after later doses (L/kg/h)") # Table 4 DHA: 'Increase in CL/F due to the 3rd dose period' = 0.760 (SE 0.160)
     lvc <- log(2.285)
-    label("Apparent DHA volume per kg at age 32 months (V/F, L/kg)") # Table 4 DHA: V/F = 2.285 (SE 0.317)
+    label("Apparent DHA volume per kg at age 32 months; V/F (L/kg)") # Table 4 DHA: V/F = 2.285 (SE 0.317)
     e_age_vc <- 0.063
-    label("Additive change in V/F per month of age (L/kg per month)") # Table 4 DHA: 'Effect of Age on V/F' = 0.063 (SE 0.015)
+    label("Additive change in V/F per month of age (L/kg/month)") # Table 4 DHA: 'Effect of Age on V/F' = 0.063 (SE 0.015)
 
     # IIV is log-normal and the reported CV% is the square root of the variance
     # estimate (Methods), so the variance is 0.47^2. Clearance had essentially no

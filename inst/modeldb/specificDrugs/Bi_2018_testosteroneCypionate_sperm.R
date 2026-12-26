@@ -57,7 +57,7 @@ Bi_2018_testosteroneCypionate_sperm <- function() {
 
   ini({
     # --- Sperm turnover (Bi 2018 Table 3, Sperm count block) ---
-    lkin_sperm <- log(6.17); label("Zero-order sperm production rate (million/mL/day)") # Table 3, Kin 6.17 /day
+    lkin_sperm <- log(6.17); label("Zero-order sperm production rate (10^6 cells/mL/day)") # Table 3, Kin 6.17 /day
     lkout_sperm <- log(0.0696); label("First-order sperm loss rate constant (1/day)") # Table 3, Kout 0.0696 /day
 
     # --- Sigmoid Emax inhibition of sperm production by testosterone exposure ---
@@ -78,7 +78,7 @@ Bi_2018_testosteroneCypionate_sperm <- function() {
     # --- Residual error ---
     # S6 sets W = THETA(6) directly on log(sperm + 1) with $SIGMA 1 FIX, so Table 3's
     # 'sigma^2 additive' row is a standard deviation despite its label.
-    addSd_logSperm <- 0.429; label("Additive residual error on log(sperm count + 1) (log million/mL)") # Table 3, 'sigma^2 additive' 0.429
+    addSd_logSperm <- 0.429; label("Additive residual error on log(sperm count + 1) (unitless)") # Table 3, 'sigma^2 additive' 0.429
   })
 
   model({

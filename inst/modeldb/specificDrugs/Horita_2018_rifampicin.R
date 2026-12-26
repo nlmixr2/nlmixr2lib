@@ -44,7 +44,7 @@ Horita_2018_rifampicin <- function() {
     # Structural PK parameters -- Horita 2018 Table 2 final population pharmacokinetic
     # model for rifampin. Typical values are at the cohort median weight 14.3 kg (see
     # the WT covariate notes for the reference-weight derivation).
-    logitfr_zo <- logit(0.0878); label("Fraction of dose absorbed via zero-order (proportion)")   # Table 2: Fr (proportion) = 0.0878 (RSE 34%) -- 'About 9% was explained by zero-order absorption'
+    logitfr_zo <- logit(0.0878); label("Fraction of dose absorbed via zero-order (fraction)")   # Table 2: Fr (proportion) = 0.0878 (RSE 34%) -- 'About 9% was explained by zero-order absorption'
     ltk0       <- log(0.342);    label("Duration of zero-order absorption phase, Tk0 (h)")        # Table 2: Tk0 = 0.342 h (RSE 19%)
     lka        <- log(0.645);    label("First-order absorption rate constant after zero-order phase, ka (1/h)")  # Table 2: ka = 0.645 1/h (RSE 14%)
     lvc        <- log(13.8);     label("Apparent central volume of distribution V/F at WT = 14.3 kg (L)")  # Table 2: V/F = 13.8 L (RSE 10%)

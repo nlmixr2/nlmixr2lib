@@ -155,7 +155,7 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
     ),
     OCC = list(
       description = "Dosing / PK-sampling occasion index",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1",
       notes = paste(
@@ -170,7 +170,8 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
         "per subject and occasion whatever the nesting shape of the data; the",
         "eta ~ var | occ form shares one draw per occasion when no subject has",
         "two or more occasions). Records outside those",
-        "three occasions should carry OCC = 1."
+        "three occasions should carry OCC = 1.",
+        "Units: index."
       ),
       source_name = "OCC"
     )

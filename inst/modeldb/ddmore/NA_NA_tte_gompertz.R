@@ -44,10 +44,10 @@ NA_NA_tte_gompertz <- function() {
     ),
     NEUT = list(
       description = "Baseline absolute neutrophil count (cells/mm^3).",
-      units = "cells/mm^3 (equivalent to cells/uL)",
+      units = "cells/mm^3",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Centred at 4133 cells/mm^3 inside the hazard via `exp((coef_neut/10000) * (NEUT - 4133))`. The bundle's Simulated_event_data.csv carries NEUT for 200 hypothetical patients with range 1030-14,888 cells/mm^3 (mean 4424); 4133 is the cohort median used by the BAST PTTE guiding-document.",
+      notes = "Time-fixed per subject. Centred at 4133 cells/mm^3 inside the hazard via `exp((coef_neut/10000) * (NEUT - 4133))`. The bundle's Simulated_event_data.csv carries NEUT for 200 hypothetical patients with range 1030-14,888 cells/mm^3 (mean 4424); 4133 is the cohort median used by the BAST PTTE guiding-document. Units: equivalent to cells/uL.",
       source_name = "NEUT"
     )
   )
@@ -72,9 +72,9 @@ NA_NA_tte_gompertz <- function() {
     # rescalings (lam/1000, coef_neut/10000, coef_age/100); the rescalings
     # are kept inside model() so that ini() values match the .lst FINAL
     # THETA values one-to-one.
-    llam_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda (.mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
-    e_neut_ev1 <- -1.56;     label("Event 1 hazard log-linear coefficient on (NEUT - 4133)/mm^3 (.mod TH2; rescaled to coef/10000 inside model())")        # Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00
-    e_age_ev1  <- 3.20;      label("Event 1 hazard log-linear coefficient on (AGE - 55) years (.mod TH3; rescaled to coef/100 inside model())")           # Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00
+    llam_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda; .mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard (1e-3/day)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
+    e_neut_ev1 <- -1.56;     label("Event 1 hazard log-linear coefficient on (NEUT - 4133)/mm^3; .mod TH2; rescaled to coef/10000 inside model() (1e-4*mm^3)")        # Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00
+    e_age_ev1  <- 3.20;      label("Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/100 inside model() (1e-2/year)")           # Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00
 
     # No IIV. Source NONMEM run wires ETA(1) on lam with `$OMEGA 0 FIX`
     # (Output_simulated_runEV1_201.res FINAL OMEGA(1,1) = 0 FIXED); the

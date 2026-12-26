@@ -60,8 +60,8 @@ Chen_2020_luspatercept <- function() {
   ini({
     # Structural PK parameters - Chen 2020 Table 2 final-model NONMEM
     # estimates. Reference subject: 70 kg, 72 years, 44 g/L baseline albumin.
-    lcl <- log(0.469); label("Apparent clearance CL/F (L/day) at reference covariates")        # Chen 2020 Table 2: CL/F = 0.469 L/day
-    lvc <- log(9.22);  label("Apparent central volume V1/F (L) at reference covariates")       # Chen 2020 Table 2: V1/F = 9.22 L
+    lcl <- log(0.469); label("Apparent clearance CL/F at reference covariates (L/day)")        # Chen 2020 Table 2: CL/F = 0.469 L/day
+    lvc <- log(9.22);  label("Apparent central volume V1/F at reference covariates (L)")       # Chen 2020 Table 2: V1/F = 9.22 L
     lka <- log(0.456); label("Absorption rate Ka (1/day)")                                     # Chen 2020 Table 2: Ka = 0.456 1/day
 
     # Covariate exponents - Chen 2020 Table 2 and the final-model covariate

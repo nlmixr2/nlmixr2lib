@@ -51,12 +51,12 @@ Singh_2016_stamulumab_cyno_circumference <- function() {
   ini({
     # Singh 2016 Table 2, 'Monkey' rows: 'Female quad-L (135d)'.
     e0_d135 <- 4.1; label("Vehicle percent change in left-quadriceps circumference at day 135 (%)") # Table 2, Female quad-L (135d) E0 = 4.1% (CV 40%)
-    emax_d135 <- 274.1; label("Maximum increase over vehicle at day 135 (% of E0)") # Table 2, Female quad-L (135d) Emax = 274.1% (CV 57%)
+    emax_d135 <- 274.1; label("Maximum increase over vehicle at day 135; % of E0 (%)") # Table 2, Female quad-L (135d) Emax = 274.1% (CV 57%)
     lauc50_d135 <- log(32092); label("Steady-state weekly AUC giving half the maximum day-135 effect (ug*h/mL)") # Table 2, Female quad-L (135d) AUC50 = 32,092 ug*h/mL (CV 98%)
 
     # Singh 2016 Table 2, 'Monkey' rows: 'Female quad-L (271d)'.
     e0_d271 <- 6.1; label("Vehicle percent change in left-quadriceps circumference at day 271 (%)") # Table 2, Female quad-L (271d) E0 = 6.1% (CV 1%)
-    emax_d271 <- 200.5; label("Maximum increase over vehicle at day 271 (% of E0)") # Table 2, Female quad-L (271d) Emax = 200.5% (CV 2%)
+    emax_d271 <- 200.5; label("Maximum increase over vehicle at day 271; % of E0 (%)") # Table 2, Female quad-L (271d) Emax = 200.5% (CV 2%)
     lauc50_d271 <- log(32428); label("Steady-state weekly AUC giving half the maximum day-271 effect (ug*h/mL)") # Table 2, Female quad-L (271d) AUC50 = 32428 ug*h/mL (CV 4%)
   })
 

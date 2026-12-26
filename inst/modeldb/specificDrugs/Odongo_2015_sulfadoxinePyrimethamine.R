@@ -312,9 +312,9 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # the approximate linear-space CV.
     # ============================================================
     expSd      <- 0.331
-    label("Sulfadoxine log-normal residual SD (unitless on log scale)")       # Table 2 sulfa: Residual = 33.1% CV (RSE 8.5%)
+    label("Sulfadoxine log-normal residual SD; unitless on log scale (unitless)")       # Table 2 sulfa: Residual = 33.1% CV (RSE 8.5%)
     expSd_pyra <- 0.272
-    label("Pyrimethamine log-normal residual SD (unitless on log scale)")     # Table 2 pyra: Residual = 27.2% CV (RSE 7.5%)
+    label("Pyrimethamine log-normal residual SD; unitless on log scale (unitless)")     # Table 2 pyra: Residual = 27.2% CV (RSE 7.5%)
   })
 
   model({

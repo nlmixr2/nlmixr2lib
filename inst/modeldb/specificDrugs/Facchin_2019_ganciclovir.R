@@ -136,11 +136,11 @@ Facchin_2019_ganciclovir <- function() {
     ltlag <- log(0.86); label("Absorption lag time (h)")                                                # Yang 2023 Table 3 (Facchin 2019): Tlag = 0.86
 
     # Covariate effects. All are non-canonical estimated values.
-    e_creat_cl <- -0.768; label("Power exponent of serum creatinine on CL/F (unitless; reference 72.5 umol/L)") # Yang 2023 Table 3 (Facchin 2019): (SCR/72.5)^-0.768
-    e_bsa_cl   <- 1.31  ; label("Power exponent of BSA on CL/F (unitless; raw BSA, reference 1 m^2)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.31
-    e_bsa_vc   <- 1.28  ; label("Power exponent of BSA on Vc/F (unitless; raw BSA, reference 1 m^2)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.28
-    e_male_cl  <- 1.15  ; label("Multiplicative male factor on CL/F (unitless; female reference)")              # Yang 2023 Table 3 (Facchin 2019): 1.15^GENDER, GENDER = 1 for male
-    e_male_vc  <- 1.14  ; label("Multiplicative male factor on Vc/F (unitless; female reference)")              # Yang 2023 Table 3 (Facchin 2019): 1.14^GENDER, GENDER = 1 for male
+    e_creat_cl <- -0.768; label("Power exponent of serum creatinine on CL/F; reference 72.5 umol/L (unitless)") # Yang 2023 Table 3 (Facchin 2019): (SCR/72.5)^-0.768
+    e_bsa_cl   <- 1.31  ; label("Power exponent of BSA on CL/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.31
+    e_bsa_vc   <- 1.28  ; label("Power exponent of BSA on Vc/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.28
+    e_male_cl  <- 1.15  ; label("Multiplicative male factor on CL/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.15^GENDER, GENDER = 1 for male
+    e_male_vc  <- 1.14  ; label("Multiplicative male factor on Vc/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.14^GENDER, GENDER = 1 for male
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q/F and Tlag carry no BSV in the source table.

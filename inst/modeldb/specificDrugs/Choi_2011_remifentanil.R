@@ -101,21 +101,21 @@ Choi_2011_remifentanil <- function() {
     # ====================================================================
 
     lvc <- fixed(log(9.95))
-    label("Central volume of distribution V1 (L; reference V1 of Kang 2007 cohort)")
+    label("Central volume of distribution V1; reference V1 of Kang 2007 cohort (L)")
     # Kang 2007 Table 2: V1 = 9.95 L (theta1), bootstrap median 10.00 (95% CI 7.95-17.00)
 
     lk10_int <- fixed(log(0.3))
-    label("Elimination rate constant k10 intercept (1/min) at AGE = 0 and BSA = 0")
+    label("Elimination rate constant k10 intercept at AGE = 0 and BSA = 0 (1/min)")
     # Kang 2007 Table 2: theta2 = 0.3 1/min; intercept of additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
     e_age_k10 <- fixed(-0.0939)
-    label("Additive AGE-on-k10 coefficient (1/min per unit of AGE / 100)")
+    label("Additive AGE-on-k10 coefficient; 1/min per unit of AGE / 100 (1/min)")
     # Kang 2007 Table 2: theta9 = 0.0939 with negative sign in additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
     e_bsa_k10 <- fixed(0.0491)
-    label("Additive BSA-on-k10 coefficient (1/min per m^2)")
+    label("Additive BSA-on-k10 coefficient (1/min/m^2)")
     # Kang 2007 Table 2: theta10 = 0.0491 1/min per m^2 of BSA
 
     lk12 <- fixed(log(0.159))
@@ -142,7 +142,7 @@ Choi_2011_remifentanil <- function() {
     # ====================================================================
 
     lemax <- log(0.48)
-    label("Maximum fractional Emax of the sigmoid effect / tolerance terms (unitless, in [0,1])")
+    label("Maximum fractional Emax of the sigmoid effect / tolerance terms; in [0,1] (unitless)")
     # Choi 2011 Table 4 effect-tolerance col: Emax = 0.48, RSE 12.6%, IIV %CV 27.3
 
     lec50 <- log(6.02)

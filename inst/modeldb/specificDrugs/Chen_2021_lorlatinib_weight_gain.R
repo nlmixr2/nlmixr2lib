@@ -177,7 +177,7 @@ Chen_2021_lorlatinib_weight_gain <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -4.757     ; label("Logit of the grade >= 2 weight gain probability at WT = 0 kg and TE = 0 days (unitless logit)")  # Chen 2021 Table 3, Intercept -4.757 (95% CI -6.3244, -3.3327), P < 0.0001
+    logit_ref <- -4.757     ; label("Logit of the grade >= 2 weight gain probability at WT = 0 kg and TE = 0 days (unitless)")  # Chen 2021 Table 3, Intercept -4.757 (95% CI -6.3244, -3.3327), P < 0.0001
 
     # ----- Covariate effects on the logit -----
     # The BWT row LOOKS inconsistent and is not. exp(0.029) = 1.02942
@@ -193,8 +193,8 @@ Chen_2021_lorlatinib_weight_gain <- function() {
     # about its estimate, as profile-likelihood intervals from R's
     # confint.glm() are, so a CI midpoint is not an estimator here
     # (vignette Errata item 4).
-    e_wt_logit          <- 0.029  ; label("Log-odds of grade >= 2 weight gain per 1 kg increase in baseline body weight (unitless logit)")  # Chen 2021 Table 3, Estimate 0.029 (0.0108, 0.0482), P = 0.0021; printed OR 1.030, consistent with the Estimate under the interval test above (exp(0.029) = 1.0294)
-    e_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 2 weight gain per additional day on study prior to the event (unitless logit)")  # Chen 2021 Table 3, Estimate 0.003 (0.0013, 0.0050), P = 0.0007; printed OR 1.003 = exp(0.003)
+    e_wt_logit          <- 0.029  ; label("Log-odds of grade >= 2 weight gain per 1 kg increase in baseline body weight (unitless)")  # Chen 2021 Table 3, Estimate 0.029 (0.0108, 0.0482), P = 0.0021; printed OR 1.030, consistent with the Estimate under the interval test above (exp(0.029) = 1.0294)
+    e_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 2 weight gain per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.003 (0.0013, 0.0050), P = 0.0007; printed OR 1.003 = exp(0.003)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted
@@ -203,7 +203,7 @@ Chen_2021_lorlatinib_weight_gain <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_weight_gain <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_weight_gain <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

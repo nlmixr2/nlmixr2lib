@@ -215,7 +215,7 @@ Kay_2020_lumefantrine <- function() {
     # Kay 2020 Table 1: KA = theta_5 = 0.0215 1/h (95% CI 0.0197, 0.0234)
 
     lfdepot <- fixed(log(1))
-    label("Relative bioavailability F (unitless; 1 at AGE_REF = 5 yr in the no-ART reference)")
+    label("Relative bioavailability F; 1 at AGE_REF = 5 yr in the no-ART reference (unitless)")
     # Anchor: F = 1 by convention in the relative-bioavailability
     # parameterization. The AGE and ART effects are deviations from this
     # anchor (see e_age_f, e_*_cl, e_*_ka entries below). Anchor is fixed
@@ -231,7 +231,7 @@ Kay_2020_lumefantrine <- function() {
     # printed in the Kay 2020 poster (Table 1 lists only the coefficient
     # value); the assumption is documented in the vignette Errata.
     e_age_f <- 0.204
-    label("Linear-deviation effect of (AGE/AGE_REF - 1) on relative bioavailability F (fractional)")
+    label("Linear-deviation effect of (AGE/AGE_REF - 1) on relative bioavailability F (fraction)")
     # Kay 2020 Table 1: AGE_F = theta_6 = 0.204 (95% CI -0.0586, 0.467).
     # 95% CI spans zero -> effect retained in model but not significant.
 
@@ -240,29 +240,29 @@ Kay_2020_lumefantrine <- function() {
     # same drug, Ugandan adults). Table 1 reports each coefficient on
     # the same linear scale as the CL/F apparent value.
     e_efv_cl <- 0.982
-    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: EFV_CL/F = theta_7 = 0.982 (95% CI 0.163, 1.80)
 
     e_lpv_cl <- -0.514
-    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: LPV/r_CL/F = theta_8 = -0.514 (95% CI -0.696, -0.332)
 
     e_nvp_cl <- 0.0191
-    label("Linear-deviation effect of nevirapine on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of nevirapine on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: NVP_CL/F = theta_9 = 0.0191 (95% CI -0.324, 0.362).
     # 95% CI spans zero -> retained but not significant.
 
     # ART covariate effects on KA: same linear-deviation form as CL/F.
     e_efv_ka <- 0.484
-    label("Linear-deviation effect of efavirenz on lumefantrine KA (fractional)")
+    label("Linear-deviation effect of efavirenz on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: EFV_KA = theta_10 = 0.484 (95% CI 0.282, 0.685)
 
     e_lpv_ka <- -0.212
-    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine KA (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: LPV/r_KA = theta_11 = -0.212 (95% CI -0.305, -0.120)
 
     e_nvp_ka <- -0.0589
-    label("Linear-deviation effect of nevirapine on lumefantrine KA (fractional)")
+    label("Linear-deviation effect of nevirapine on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: NVP_KA = theta_12 = -0.0589 (95% CI -0.207, 0.0891).
     # 95% CI spans zero -> retained but not significant.
 
@@ -298,7 +298,7 @@ Kay_2020_lumefantrine <- function() {
     # (CV% = sqrt(0.200) * 100 = 44.7%). The propSd entry in nlmixr2
     # parameterizes the SD; SD = sqrt(0.200) = 0.4472.
     propSd <- sqrt(0.200)
-    label("Proportional residual SD for lumefantrine plasma concentration (SD on linear scale)")
+    label("Proportional residual SD for lumefantrine plasma concentration; SD on linear scale (fraction)")
     # Kay 2020 Table 1: Proportional = Sigma_{1,1} = 0.200 (CV%=44.7; 95% CI 0.173, 0.226)
   })
 

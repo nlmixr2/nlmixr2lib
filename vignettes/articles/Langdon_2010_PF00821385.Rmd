@@ -212,13 +212,16 @@ make_dog_cohort <- function(amt_mg, label, n_sub, id_offset) {
     amt       = amt_mg,
     evid      = 1L,
     cmt       = "depot",
+    dvid      = NA_integer_,
     treatment = label
   )
   obs_rows <- expand.grid(id = ids, time = times_dog,
                           KEEP.OUT.ATTRS = FALSE)
   obs_rows$amt       <- 0
   obs_rows$evid      <- 0L
-  obs_rows$cmt       <- "HR"
+  # ODE state behind HR (via Cc); dvid = 2 selects the HR endpoint.
+  obs_rows$cmt       <- "central"
+  obs_rows$dvid      <- 2L
   obs_rows$treatment <- label
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
 }
@@ -306,13 +309,16 @@ make_hum_cohort <- function(amt_mg, n_sub, id_offset) {
     amt       = amt_mg,
     evid      = 1L,
     cmt       = "depot",
+    dvid      = NA_integer_,
     treatment = label
   )
   obs_rows <- expand.grid(id = ids, time = times_hum,
                           KEEP.OUT.ATTRS = FALSE)
   obs_rows$amt       <- 0
   obs_rows$evid      <- 0L
-  obs_rows$cmt       <- "HR"
+  # ODE state behind HR (via Cc); dvid = 2 selects the HR endpoint.
+  obs_rows$cmt       <- "central"
+  obs_rows$dvid      <- 2L
   obs_rows$treatment <- label
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
 }

@@ -124,8 +124,8 @@ Li_2026_timolol <- function() {
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 'WT on CL/F' = 0.75 FIX
     e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 'WT on Vc/F' = 1 FIX
     lfdepot <- fixed(log(1)); label("Relative bioavailability in healthy adults (unitless)") # Table 1 footnote: F1 in healthy adults fixed to 1
-    e_study_ctr20202613_fdepot <- 252; label("Relative bioavailability in the phase Ib/II infant study vs healthy adults (ratio)") # Table 1 'F1Ib/II' = 252 (RSE 29.4%)
-    e_study_ctr20221992_fdepot <- 202; label("Relative bioavailability in the phase III infant study vs healthy adults (ratio)") # Table 1 'F1III' = 202 (RSE 27.9%)
+    e_study_ctr20202613_fdepot <- 252; label("Relative bioavailability in the phase Ib/II infant study vs healthy adults (unitless)") # Table 1 'F1Ib/II' = 252 (RSE 29.4%)
+    e_study_ctr20221992_fdepot <- 202; label("Relative bioavailability in the phase III infant study vs healthy adults (unitless)") # Table 1 'F1III' = 202 (RSE 27.9%)
 
     etalcl ~ 1.948816 # Table 1 'omega (CL), %' = 139.6 read as the log-scale SD 1.396; variance = 1.396^2
 

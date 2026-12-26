@@ -55,10 +55,10 @@ Kang_2020_adalimumab_phase1 <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titre, reciprocal-dilution convention",
-      units = "reciprocal dilution (powers of 2: 1, 2, 4, 8, 16, 32, ...)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying, matched in time to the PK sample. Determined by a 3-tier bridging electrochemiluminescence assay as the lowest 2-fold dilution still giving a positive response, so the values are generally powers of 2 (Kang 2020 Section 2.2). Zero-encoding convention: ADA-NEGATIVE records carry the REFERENCE titre of 16, not 0 and not 1, so that log(ADA_TITER / 16) vanishes and the entire ADA-negative effect is carried by the ADA_POS = 0 indicator. This is the only encoding consistent with the paper's own arithmetic: Table 2 reports (ADA-) * exp(theta7) = 0.421 and Section 3.2.1 states that ADA-negative subjects have 42.1% of the CL/F of subjects at a titre of 16, i.e. exactly the 0.421 factor with no additional titre contribution. model() applies a defensive guard so any ADA_TITER coding on ADA-negative records gives the same result. The titre of 16 was chosen as the reference because it was the commonly observed value and it aided convergence (Section 3.1).",
+      notes = "Time-varying, matched in time to the PK sample. Determined by a 3-tier bridging electrochemiluminescence assay as the lowest 2-fold dilution still giving a positive response, so the values are generally powers of 2 (Kang 2020 Section 2.2). Zero-encoding convention: ADA-NEGATIVE records carry the REFERENCE titre of 16, not 0 and not 1, so that log(ADA_TITER / 16) vanishes and the entire ADA-negative effect is carried by the ADA_POS = 0 indicator. This is the only encoding consistent with the paper's own arithmetic: Table 2 reports (ADA-) * exp(theta7) = 0.421 and Section 3.2.1 states that ADA-negative subjects have 42.1% of the CL/F of subjects at a titre of 16, i.e. exactly the 0.421 factor with no additional titre contribution. model() applies a defensive guard so any ADA_TITER coding on ADA-negative records gives the same result. The titre of 16 was chosen as the reference because it was the commonly observed value and it aided convergence (Section 3.1). Units: powers of 2: 1, 2, 4, 8, 16, 32, ...",
       source_name = "ADA"
     )
   )

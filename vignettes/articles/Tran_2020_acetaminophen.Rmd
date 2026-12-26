@@ -1,0 +1,467 @@
+---
+title: "Acetaminophen with Galgeuntang (Tran 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen with Galgeuntang (Tran 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tran_2020_acetaminophen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tran_2020_acetaminophen"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12121182> (open access; PMC7761965)
+
+Galgeuntang (GGT) is a Korean traditional herbal medicine often taken with
+acetaminophen (AAP) for the common cold. Ephedrine (EPD) was the only GGT
+component quantifiable in plasma, so the authors used the ephedrine dose as the
+covariate carrying the herb-drug interaction.
+
+# Population
+
+Twelve healthy Korean men (20-45 years, body weight at least 55 kg and within
+20% of ideal body weight; Supplementary Table S1) took part in an open-label,
+three-period, one-sequence trial: period 1, a single oral 1000 mg acetaminophen
+dose (two 500 mg Tylenol tablets); period 2, the same acetaminophen dose with
+12 GGT 640 mg tablets (7680 mg, about 31.5 mg ephedrine; Table 1); period 3, GGT
+alone. Doses were given after an overnight fast, with a 7 +/- 1 day washout.
+Eleven subjects contributed period-2 data (Table 2). Acetaminophen sampling ran
+to 7 h in period 1 and to 30 h in period 2 (Figure 2). No further demographic
+summary is reported.
+
+The same information is available programmatically via
+`readModelDb("Tran_2020_acetaminophen")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | log(22.5 L/h) | Table 5 |
+| `lvc` (V/F, no ephedrine) | log(16.3 L) | Table 5 |
+| `lka_early` (ka-fast) | log(0.970 1/h) | Table 5 |
+| `lka_late` (ka-slow) | log(0.320 1/h) | Table 5 |
+| `tkacut` (MTIME) | 0.294 h | Table 5 |
+| `e_dose_ephedrine_vc` | 13.3 | Table 5 (COV V/F) |
+| `e_dose_ephedrine_ka_early` | 21.7 | Table 5 (COV Ka-fast) |
+| `e_dose_ephedrine_ka_late` | 2.28 | Table 5 (COV Ka-slow) |
+| `etalcl` | 0.03846 (19.8% CV) | Table 5, omega CL/F |
+| `etalka_early` | 0.10512 (33.3% CV) | Table 5, omega Ka-fast |
+| `propSd` | 0.196 | Table 5 (Prop.RE); equation 2 |
+| IIV form `P_i = P_pop * exp(eta_i)` | n/a | Equation 1 |
+| V/F, ka-fast, ka-slow vs ephedrine dose | n/a | Equations 3-5 |
+| One compartment, two sequential first-order absorption phases | n/a | Section 3.2.1, Table 3 (model 4), Figure 3, Discussion |
+| `DOSE_EPD` = ephedrine mg / 100 | n/a | Back-solved from the Discussion's with-GGT values (see below) |
+
+# Covariate scale and closed-form checks
+
+The paper does not print the units of `DOSE_EPD` in equations 3-5. Its
+Discussion gives the with-GGT values of V/F (84.6 L), ka-fast (7.60 1/h) and
+ka-slow (0.0901 1/h); each of the three back-solves from Table 5 to
+`DOSE_EPD` = 0.315, the ephedrine content of 12 tablets (12 x 2.63 mg =
+31.6 mg) divided by 100. The model therefore takes the ephedrine dose in mg
+and divides it by 100. The typical-value solve below reproduces all three
+Discussion values. Because both sides are the same deterministic algebra, the
+tolerance is tight.
+
+```{r covariate-check}
+mod <- readModelDb("Tran_2020_acetaminophen")
+mod_typ <- rxode2::zeroRe(mod)
+
+epd_ggt <- 12 * 2.63 # mg ephedrine in 12 GGT tablets (Table 1)
+
+typ_events <- data.frame(
+  id = c(1, 1, 2, 2),
+  time = c(0, 1, 0, 1),
+  evid = c(1, 0, 1, 0),
+  amt = c(1000, 0, 1000, 0),
+  cmt = c("depot", "central", "depot", "central"),
+  DOSE_EPHEDRINE_MG = c(0, 0, epd_ggt, epd_ggt)
+)
+typ <- rxode2::rxSolve(mod_typ, typ_events, returnType = "data.frame") |>
+  dplyr::filter(time == 1) |>
+  dplyr::select(id, cl, vc, ka_early, ka_late)
+
+check_cov <- data.frame(
+  quantity = c("V/F (L)", "ka-fast (1/h)", "ka-slow (1/h)"),
+  alone_model = unlist(typ[1, c("vc", "ka_early", "ka_late")]),
+  alone_paper = c(16.3, 0.970, 0.320),
+  ggt_model = unlist(typ[2, c("vc", "ka_early", "ka_late")]),
+  ggt_paper = c(84.6, 7.60, 0.0901)
+)
+knitr::kable(
+  check_cov |>
+    dplyr::rename(
+      Quantity = quantity,
+      "AAP alone, model" = alone_model,
+      "AAP alone, Discussion" = alone_paper,
+      "AAP + GGT, model" = ggt_model,
+      "AAP + GGT, Discussion" = ggt_paper
+    ),
+  digits = 4,
+  row.names = FALSE,
+  caption = "Typical values without and with GGT (31.6 mg ephedrine) vs the Discussion."
+)
+stopifnot(
+  all(abs(check_cov$alone_model / check_cov$alone_paper - 1) < 0.001),
+  all(abs(check_cov$ggt_model / check_cov$ggt_paper - 1) < 0.01)
+)
+```
+
+For a linear one-compartment oral model the AUC to infinity of a single dose
+is `Dose / CL` whatever the absorption, so both arms of the typical subject
+must give 1000 mg / 22.5 L/h = 44,444 ng h/mL; the ephedrine effects move only
+the shape of the curve.
+
+```{r auc-closed-form}
+grid <- c(seq(0, 2, by = 0.01), seq(2.05, 200, by = 0.05))
+auc_events <- dplyr::bind_rows(
+  lapply(c(0, epd_ggt), function(epd) {
+    data.frame(
+      id = if (epd == 0) 1 else 2,
+      time = c(0, grid),
+      evid = c(1, rep(0, length(grid))),
+      amt = c(1000, rep(0, length(grid))),
+      cmt = c("depot", rep("central", length(grid))),
+      DOSE_EPHEDRINE_MG = epd
+    )
+  })
+)
+auc_sim <- rxode2::rxSolve(mod_typ, auc_events, returnType = "data.frame")
+auc_typ <- auc_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+auc_typ
+stopifnot(all(abs(auc_typ$auc / (1000 / 22.5 * 1000) - 1) < 0.005))
+```
+
+# Single-dose study (Figure 2, Table 2)
+
+Virtual cohorts of 200 subjects per period, sampled on the study schedule read
+from Figure 2 (to 7 h for acetaminophen alone, to 30 h with GGT). The model
+has no subject-level covariates other than the ephedrine dose.
+
+```{r single-dose-sim}
+rxode2::rxSetSeed(20201203)
+n_arm <- 200
+make_single <- function(n, epd, tobs, arm, id_offset) {
+  ids <- id_offset + seq_len(n)
+  dplyr::bind_rows(
+    data.frame(
+      id = ids,
+      time = 0,
+      evid = 1,
+      amt = 1000,
+      cmt = "depot"
+    ),
+    expand.grid(id = ids, time = tobs) |>
+      dplyr::mutate(evid = 0, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(DOSE_EPHEDRINE_MG = epd, arm = arm) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+t_g1 <- c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 7)
+t_g2 <- c(t_g1, 12, 24, 30)
+sd_events <- dplyr::bind_rows(
+  make_single(n_arm, 0, t_g1, "G1 AAP alone", 0L),
+  make_single(n_arm, epd_ggt, t_g2, "G2 AAP + GGT", n_arm)
+)
+sd_sim <- rxode2::rxSolve(mod, sd_events, keep = "arm", returnType = "data.frame")
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+sd_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    mean = mean(Cc),
+    sd = sd(Cc),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, mean, colour = arm)) +
+  geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd), width = 0.3) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time (h)",
+    y = "Acetaminophen (ng/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 2 of Tran 2020 (mean +/- SD, simulated without residual error)."
+  ) +
+  theme_bw()
+```
+
+```{r single-dose-nca}
+sd_conc <- sd_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sd_conc <- dplyr::bind_rows(
+  sd_conc,
+  sd_conc |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+sd_dose <- sd_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+sd_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | arm + id),
+  intervals = data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+))
+
+# Table 2 reports means (Tmax as a median), so aggregate the same way.
+sd_summary <- as.data.frame(sd_nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = if (PPTESTCD[1] == "tmax") {
+      median(PPORRES, na.rm = TRUE)
+    } else {
+      mean(PPORRES, na.rm = TRUE)
+    },
+    .groups = "drop"
+  ) |>
+  as.data.frame()
+
+table2 <- data.frame(
+  arm = c("G1 AAP alone", "G2 AAP + GGT"),
+  cmax = c(14441, 10212),
+  tmax = c(0.25, 0.25),
+  aucinf.obs = c(48126, 44054),
+  half.life = c(2.23, 4.39)
+)
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = sd_summary,
+  reference = table2,
+  by = "arm",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated vs. published single-dose NCA (Tran 2020 Table 2; means, Tmax median). * differs from reference by >20%."
+)
+
+sd_wide <- sd_summary |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(
+  # AUCinf = Dose / CL: a wrong CL, dose or unit scale moves this by far more than 15%.
+  all(abs(sd_wide$aucinf.obs / table2$aucinf.obs - 1) < 0.15)
+)
+```
+
+AUC, half-life and, with GGT, Cmax and Tmax agree with Table 2. Without GGT,
+the model falls short of the observed peak:
+
+* **Cmax, acetaminophen alone.** The model's typical peak is about
+  12,400 ng/mL, against an observed mean of 14,441 ng/mL. V/F (16.3 L) is
+  imprecisely estimated (RSE 57%), and the fast phase absorbs only about a
+  quarter of the dose before the switch at 0.294 h, so the fitted model does
+  not reach the observed peak.
+* **Tmax, acetaminophen alone.** Without GGT the model peaks at the absorption
+  switch (0.294 h), between the 0.25 h and 0.5 h samples. The simulated median
+  sample falls at 0.5 h and the observed median at 0.25 h, so the starred
+  difference is one sampling step.
+
+With GGT the slow absorption rate (0.0901 1/h) is below the elimination rate
+(CL/V = 0.27 1/h), so the model's terminal phase is absorption-limited, with a
+half-life of ln 2 / 0.0901 = 7.7 h. Over the 30 h sampling window the apparent
+half-life is shorter, matching the 4.39 h of Table 2.
+
+# Multiple-dose simulations (Figures 6 and 7, Table 6)
+
+The paper simulates acetaminophen 1000 mg once daily or four times daily (every
+6 h) for one week, with or without GGT 7680 mg once daily, and reports NCA for
+the last dose on day 7. Each arm uses 200 virtual subjects. GGT is represented
+by the ephedrine dose on every record of the GGT arms, as in the study.
+
+```{r multiple-dose-sim}
+rxode2::rxSetSeed(20201204)
+make_md <- function(n, epd, tau, arm, id_offset) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, 168 - tau, by = tau)
+  last_dose <- max(dose_times)
+  tobs <- sort(unique(c(
+    seq(0, last_dose, by = 0.5),
+    last_dose + c(seq(0, 1, by = 0.05), seq(1.25, tau, by = 0.25))
+  )))
+  dplyr::bind_rows(
+    expand.grid(id = ids, time = dose_times) |>
+      dplyr::mutate(evid = 1, amt = 1000, cmt = "depot"),
+    expand.grid(id = ids, time = tobs) |>
+      dplyr::mutate(evid = 0, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      DOSE_EPHEDRINE_MG = epd,
+      arm = arm,
+      tau = tau,
+      last_dose = last_dose
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+md_events <- dplyr::bind_rows(
+  make_md(n_arm, 0, 24, "AAP 1000 mg QD", 0L),
+  make_md(n_arm, epd_ggt, 24, "AAP 1000 mg QD + GGT", n_arm),
+  make_md(n_arm, 0, 6, "AAP 1000 mg QID", 2L * n_arm),
+  make_md(n_arm, epd_ggt, 6, "AAP 1000 mg QID + GGT", 3L * n_arm)
+)
+md_sim <- rxode2::rxSolve(
+  mod,
+  md_events,
+  keep = c("arm", "tau", "last_dose"),
+  returnType = "data.frame"
+)
+```
+
+```{r figures-6-7, fig.width = 8, fig.height = 6}
+md_sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (h)",
+    y = "Acetaminophen (ng/mL)",
+    caption = "Replicates Figures 6 and 7 of Tran 2020 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+```{r multiple-dose-nca}
+md_conc <- md_sim |>
+  dplyr::filter(!is.na(Cc), time >= last_dose) |>
+  dplyr::select(id, time, Cc, arm, tau, last_dose)
+md_dose <- md_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+md_int <- md_conc |>
+  dplyr::distinct(arm, tau, last_dose) |>
+  dplyr::transmute(
+    arm,
+    start = last_dose,
+    end = last_dose + tau,
+    cmax = TRUE,
+    auclast = TRUE
+  )
+md_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    md_conc |> dplyr::select(id, time, Cc, arm),
+    Cc ~ time | arm + id
+  ),
+  PKNCA::PKNCAdose(md_dose, amt ~ time | arm + id),
+  intervals = md_int
+))
+
+table6 <- data.frame(
+  arm = c(
+    "AAP 1000 mg QD",
+    "AAP 1000 mg QD + GGT",
+    "AAP 1000 mg QID",
+    "AAP 1000 mg QID + GGT"
+  ),
+  cmax = c(10872, 9474, 13679, 13149),
+  auclast = c(43606, 43024, 40940, 42854)
+)
+# Table 6 reports medians; ncaComparisonTable() aggregates with the median.
+cmp_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = md_nca,
+  reference = table6,
+  by = "arm",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_md,
+  caption = "Simulated vs. published day-7 NCA (Tran 2020 Table 6; medians; AUC over the last dosing interval). * differs from reference by >20%."
+)
+
+md_med <- as.data.frame(md_nca) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::left_join(table6, by = "arm", suffix = c("_sim", "_pub"))
+stopifnot(
+  # At steady state AUCtau = Dose / CL for every arm, so the median sits
+  # near 44,000 ng h/mL; a wrong CL, dose or unit misses by far more.
+  all(abs(md_med$auclast_sim / md_med$auclast_pub - 1) < 0.15),
+  # Cmax depends on the per-dose reset of the absorption switch (see below).
+  all(abs(md_med$cmax_sim / md_med$cmax_pub - 1) < 0.25)
+)
+```
+
+The simulated medians reproduce Table 6. The simulated Cmax lies about 4-14%
+above the published medians, most for the arms without GGT, where the peak is
+sharpest.
+The published simulations appear to use a coarse output grid (the curves in
+Figures 6 and 7 are piecewise linear), which can miss the narrow peak. Here the
+peak is found on a 0.05 h grid.
+
+The absorption switch is measured from each dose (`tad(depot)`), so every dose
+starts in the fast phase. If MTIME is instead measured from the start of the
+record, as NONMEM's `MTIME` would be without a per-dose offset, every dose after
+the first is absorbed only at ka-slow. That reading gives day-7 median Cmax
+values of about 9,300, 2,800, 11,200 and 7,800 ng/mL for the four arms, which
+contradicts Table 6 (most clearly the 9,474 ng/mL once-daily GGT arm), so the
+per-dose reading is the one used by the authors' simulations.
+
+# Assumptions and deviations
+
+* **Ephedrine-dose scale.** The paper does not print the units of `DOSE_EPD`.
+  The maintainers back-solved a scale of 100 mg ephedrine per unit from the
+  three with-GGT values in the Discussion (see "Covariate scale and closed-form
+  checks"); the model takes `DOSE_EPHEDRINE_MG` in mg and divides by 100. The
+  study used only 0 and about 31.5 mg ephedrine, so the linear dependence on
+  dose is untested between and beyond those values. Equation 5 makes ka-slow
+  negative above about 43.9 mg ephedrine (more than 16 GGT tablets), so do not
+  use the model at that dose.
+* **MTIME measured from each dose.** See the previous section. The paper does
+  not say how MTIME was coded; the per-dose reading is the one consistent with
+  Table 6.
+* **IIV scale.** Table 5 reports IIV as %CV; the variances use
+  `omega^2 = log(1 + CV^2)`. IIV on V/F and ka-slow, which fell to 0% after the
+  covariate was added (Section 3.2.2), is omitted.
+* **Residual error.** Table 5's Prop.RE = 0.196 is taken as a standard deviation
+  (19.6%). Read as a variance it would be a 44% SD, which the 20% between-subject
+  CV of the observed Cmax in Table 2 (2896 / 14,441) rules out.
+* **Ephedrine model.** The Abstract states that ephedrine was described by a
+  one-compartment model, but no ephedrine model or parameter estimate is
+  reported in the article or its supplement (Supplementary Table S3 gives only
+  non-compartmental results). Only the acetaminophen model is packaged.
+* **Errors in the source.** Table 2 gives V/F in "L/h" (it is L), and the
+  Discussion gives ka in "L/h" (it is 1/h). In Table 6 the median AUCinf of the
+  four-times-daily + GGT arm (60,357) lies below its own 5th percentile
+  (61,955); AUCinf is not compared here. Table 4 lists model 3 twice. As of
+  2026-12-01 no correction notice for this article was found.

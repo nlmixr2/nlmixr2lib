@@ -96,13 +96,13 @@ Kim_2025_infliximab_ternant <- function() {
 
     # The central volume is an ADDITIVE decomposition, not the usual
     # multiplicative covariate model:
-    #   Vc = lvc_wt * (WT/67) + [lvc_female (female) or lvc_male (male)]
+    #   Vc = lvc_wtslope * (WT/67) + [lvc_female (female) or lvc_male (male)]
     # so each of the three terms is a volume in litres in its own right and each
     # carries its own eta. The sex terms are weight-independent intercepts; the
     # weight term is shared by both sexes.
     lvc_female <- log(1.1); label("Sex-specific intercept of the central volume, females (L)")  # Data S1 model #3 $THETA3 = 1.1 L; Table S2 "F: 1.1"
     lvc_male   <- log(2.3); label("Sex-specific intercept of the central volume, males (L)")    # Data S1 model #3 $THETA4 = 2.3 L; Table S2 "M: 2.3"
-    lvc_wt     <- log(1.7); label("Weight-proportional component of the central volume at 67 kg (L)")  # Data S1 model #3 $THETA5 = 1.7 L
+    lvc_wtslope <- log(1.7); label("Weight-proportional component of the central volume at 67 kg (L)")  # Data S1 model #3 $THETA5 = 1.7 L
     lvp        <- log(1.9);   label("Peripheral volume of distribution (L)")        # Data S1 model #3 $THETA6 = 1.9 L; Table S2 "1.9"
     lq         <- log(0.130); label("Inter-compartmental clearance (L/day)")         # Data S1 model #3 $THETA7 = 0.130 L/day; Table S2 "0.130"
 
@@ -116,7 +116,7 @@ Kim_2025_infliximab_ternant <- function() {
     etalcl_ada_pos ~ 0.075  # Data S1 model #3 $OMEGA ETA2 = 0.075; sqrt = 27.4%, matching Table S2 '0.768 (27.4%)'
     etalvc_female  ~ 0.013  # Data S1 model #3 $OMEGA ETA3 = 0.013; sqrt = 11.4%, matching Table S2 'F: 1.1 (11.4%)'
     etalvc_male    ~ 0.020  # Data S1 model #3 $OMEGA ETA4 = 0.020; sqrt = 14.1%, matching Table S2 'M: 2.3 (14.1%)'
-    etalvc_wt      ~ 0.037  # Data S1 model #3 $OMEGA ETA5 = 0.037 (sqrt = 19.2%); the only eta of the seven that Table S2 does not tabulate, because Table S2 reports a single Vc %CV per sex
+    etalvc_wtslope ~ 0.037  # Data S1 model #3 $OMEGA ETA5 = 0.037 (sqrt = 19.2%); the only eta of the seven that Table S2 does not tabulate, because Table S2 reports a single Vc %CV per sex
     etalvp         ~ 0.023  # Data S1 model #3 $OMEGA ETA6 = 0.023; sqrt = 15.2%, matching Table S2 '1.9 (15.2%)'
     etalq          ~ 0.010  # Data S1 model #3 $OMEGA ETA7 = 0.010; sqrt = 10.0%, matching Table S2 '0.130 (10%)'
 
@@ -138,7 +138,7 @@ Kim_2025_infliximab_ternant <- function() {
     # Additive volume decomposition: a weight-proportional term plus a
     # sex-specific intercept. Unlike every other model in this panel the weight
     # term is linear in WT/67 rather than a power function.
-    vc <- exp(lvc_wt + etalvc_wt) * (WT / 67) +
+    vc <- exp(lvc_wtslope + etalvc_wtslope) * (WT / 67) +
       exp(lvc_female + etalvc_female) * SEXF +
       exp(lvc_male + etalvc_male) * (1 - SEXF)
 

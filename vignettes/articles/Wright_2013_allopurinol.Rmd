@@ -100,7 +100,9 @@ obs_times  <- seq(0.5, 24 * sim_days, by = 1)  # hourly grid keeps the render fa
 # mg) at CLcr = 6 L/h and TBW = 70 kg (FFM ~ 52 kg, matching the paper's
 # reference typical patient "if body mass were 70 kg (FFM of approximately
 # 52 kg)"). One subject per arm -- sufficient because the simulation is
-# deterministic under `zeroRe()`.
+# deterministic under `zeroRe()`. Observation rows sit on the ODE states
+# (slot 2 = central, slot 4 = central_oxy) with dvid naming the endpoint in
+# the order of the model's `~` lines (1 = Cc, 2 = Cc_oxy).
 build_typical_dose_arm <- function(dose_mg, subject_id) {
   tibble::tibble(id = subject_id) |>
     dplyr::mutate(
@@ -114,9 +116,9 @@ build_typical_dose_arm <- function(dose_mg, subject_id) {
         tibble::tibble(time = dose_times, evid = 1L,
                        amt  = dose_mg,   cmt  = 1L),   # depot
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,         cmt  = 5L),   # Cc (allopurinol)
+                       amt  = 0,         cmt  = 2L, dvid = 1L),   # central -> Cc (allopurinol)
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,         cmt  = 6L)    # Cc_oxy
+                       amt  = 0,         cmt  = 4L, dvid = 2L)    # central_oxy -> Cc_oxy
       )
     )
 }
@@ -145,9 +147,9 @@ build_typical_diuretic_arm <- function(diuretic_flag, arm_label, subject_id) {
         tibble::tibble(time = dose_times, evid = 1L,
                        amt  = 300,   cmt  = 1L),
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,     cmt  = 5L),
+                       amt  = 0,     cmt  = 2L, dvid = 1L),
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,     cmt  = 6L)
+                       amt  = 0,     cmt  = 4L, dvid = 2L)
       )
     )
 }
@@ -174,9 +176,9 @@ build_vpc_arm <- function(dose_mg, id_offset = 5000L) {
         tibble::tibble(time = dose_times, evid = 1L,
                        amt  = dose_mg,   cmt  = 1L),
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,         cmt  = 5L),
+                       amt  = 0,         cmt  = 2L, dvid = 1L),
         tibble::tibble(time = obs_times, evid = 0L,
-                       amt  = 0,         cmt  = 6L)
+                       amt  = 0,         cmt  = 4L, dvid = 2L)
       )
     )
 }

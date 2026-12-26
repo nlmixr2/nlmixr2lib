@@ -116,9 +116,9 @@ Stocker_2012_oxypurinol <- function() {
     # (NONMEM "additive on theta1" / linear-deviation scaling): CL =
     # TVCL * (1 + theta6 * (CRCL - 37.6)) * (1 + theta7 * DIUR) *
     # (1 + theta8 * PROB).
-    e_crcl_cl              <-  0.0250; label("CRCL slope on CL/Fm: per mL/min of (CRCL - 37.6) deviation") # Stocker 2012 Table 3: theta6 = 0.0250 (0.021, 0.028)
-    e_conmed_diuretic_cl       <- -0.294;  label("Fractional change in CL/Fm with concomitant any-class diuretic (CONMED_DIURETIC = 1)")    # Stocker 2012 Table 3: theta7 = -0.294 (-0.386, -0.207); -29.4%
-    e_conmed_probenecid_cl <-  0.383;  label("Fractional change in CL/Fm with concomitant probenecid (CONMED_PROBENECID = 1)")      # Stocker 2012 Table 3: theta8 = 0.383 (0.264, 0.499); +38.3%
+    e_crcl_cl              <-  0.0250; label("CRCL slope on CL/Fm: per mL/min of (CRCL - 37.6) deviation (1/(mL/min))") # Stocker 2012 Table 3: theta6 = 0.0250 (0.021, 0.028)
+    e_conmed_diuretic_cl       <- -0.294;  label("Fractional change in CL/Fm with concomitant any-class diuretic; CONMED_DIURETIC = 1 (unitless)")    # Stocker 2012 Table 3: theta7 = -0.294 (-0.386, -0.207); -29.4%
+    e_conmed_probenecid_cl <-  0.383;  label("Fractional change in CL/Fm with concomitant probenecid; CONMED_PROBENECID = 1 (unitless)")      # Stocker 2012 Table 3: theta8 = 0.383 (0.264, 0.499); +38.3%
 
     # IIV. Stocker 2012 Methods (p. 479) describes the IIV as
     # population parameter variability comprising between-subject

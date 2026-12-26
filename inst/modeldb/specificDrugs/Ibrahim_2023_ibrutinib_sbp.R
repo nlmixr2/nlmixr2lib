@@ -135,7 +135,7 @@ Ibrahim_2023_ibrutinib_sbp <- function() {
     label("Log daily AUC(0-24) giving 50% of the maximum sBP stimulation (h*ng/mL)")  # S4 run200 tec50 = 4.51798998 -> 91.7; Table 2 AUC50,sBP = 91.7 (95% CI 42.1-200)
 
     e_age_mtt_sbp <- -5.03804114
-    label("Power coefficient of baseline age (referenced to 63 years) on the sBP mean transit time")  # S4 run200 eff_age_mtt = -5.03804114; Table 2 'Coefficient of baseline age effect on MTTsBP' = -5.04 (95% CI -6.07 to -4)
+    label("Power coefficient of baseline age (referenced to 63 years) on the sBP mean transit time (unitless)")  # S4 run200 eff_age_mtt = -5.03804114; Table 2 'Coefficient of baseline age effect on MTTsBP' = -5.04 (95% CI -6.07 to -4)
 
     ntransit_sbp <- fixed(2)
     label("(n + 1) with n = 1 transit compartment; ktr = kout = ntransit_sbp / MTT (unitless)")  # S4 run200 nn = 2; Ibrahim 2023 main text 'ktr,iBP = (n + 1) / MTTiBP' with a single transit compartment
@@ -156,7 +156,7 @@ Ibrahim_2023_ibrutinib_sbp <- function() {
     # stays in mmHg and carries a log-normal residual instead of being
     # emitted on the log scale.
     expSd_sbp <- 0.08438139
-    label("Log-scale (log-normal) residual error SD for systolic blood pressure (unitless on the log scale)")  # S4 run200 add.sd1 = 0.08438139; Table 2 'RUV sBP (%) = 8.4'
+    label("Log-scale (log-normal) residual error SD for systolic blood pressure; unitless on the log scale (unitless)")  # S4 run200 add.sd1 = 0.08438139; Table 2 'RUV sBP (%) = 8.4'
   })
 
   model({

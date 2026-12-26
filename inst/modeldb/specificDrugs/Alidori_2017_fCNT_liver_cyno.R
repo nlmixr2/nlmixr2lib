@@ -105,7 +105,7 @@ Alidori_2017_fCNT_liver_cyno <- function() {
     # Hepatic blood-volume fraction, fixed at 20% in the fit. Alidori 2017 Compartmental modeling
     # analysis and S2 Table caption: 'Assume a constant 20% blood volume.'
     fvb <- fixed(0.20)
-    label("Hepatic blood-volume fraction (dimensionless)") # S2 Table caption: constant 20% hepatic blood volume
+    label("Hepatic blood-volume fraction (unitless)") # S2 Table caption: constant 20% hepatic blood volume
 
     # Deterministic model: the paper reports no residual-error model for the compartmental fit
     # (weighted least squares over two animals). A small fixed proportional SD is supplied only

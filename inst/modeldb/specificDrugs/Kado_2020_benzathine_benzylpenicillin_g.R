@@ -88,7 +88,7 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # published structure (including fixing the elimination rate)').
     # Converted to 1/day (paper's absorption half-lives are in days).
     lkel <- fixed(log(1.32 * 24));  label("First-order elimination rate constant for penicillin (1/day)")  # Table 1: kel = 1.32 h^-1 fixed = 31.68 1/day
-    lvc  <- log(39.6);              label("Apparent central volume of distribution V/F (L, 70 kg reference)")     # Table 1: V/F = 39.6 L
+    lvc  <- log(39.6);              label("Apparent central volume of distribution V/F; 70 kg reference (L)")     # Table 1: V/F = 39.6 L
 
     # ==========================================================================
     # Absorption HALF-LIVES for IM administration (paper's reference route)
@@ -111,8 +111,8 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # These fractions reproduce Table 2 %dose splits for IM
     # (71.3 / 24.9 / 3.8 %) within rounding.
     # ==========================================================================
-    lrat_transit_im  <- log(25.8);  label("Log dose-split ratio RAT-transit for IM route (transit vs immediate paths, unitless)")  # Table 1: RAT-IM = 25.8
-    lrat_slowfast_im <- log(2.96);  label("Log dose-split ratio RAT-slowfast for IM route (slow vs fast within transit path, unitless)")  # Table 1: RAT2-IM = 2.96
+    lrat_transit_im  <- log(25.8);  label("Log dose-split ratio RAT-transit for IM route; transit vs immediate paths (unitless)")  # Table 1: RAT-IM = 25.8
+    lrat_slowfast_im <- log(2.96);  label("Log dose-split ratio RAT-slowfast for IM route; slow vs fast within transit path (unitless)")  # Table 1: RAT2-IM = 2.96
 
     # ==========================================================================
     # SC-relative log multiplicative factors on the IM structural parameters
@@ -125,13 +125,13 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # log(SC absolute t1/2,abs-1), and is equivalent to IIV on the SC
     # absolute value because log(IM * relative) = log(IM) + log(relative).
     # ==========================================================================
-    lthalf_abs1_screl  <- log(2.12);    label("Log SC-relative multiplier on t1/2,abs-1 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-1,SC relative = 2.12
-    lthalf_abs2_screl  <- log(0.997);   label("Log SC-relative multiplier on t1/2,abs-2 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-2,SC relative = 0.997
-    lthalf_abs3_screl  <- log(0.719);   label("Log SC-relative multiplier on t1/2,abs-3 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-3,SC relative = 0.719
-    lthalf_tr_screl    <- log(0.937);   label("Log SC-relative multiplier on t1/2,tr (log(SC / IM), unitless)")      # Table 1: t1/2,tr,SC relative = 0.937
-    lrat_transit_screl <- log(1.965);   label("Log SC-relative multiplier on RAT-transit (log(SC / IM), unitless)")  # Table 1: RAT-SC relative = 1.965
-    lrat_slowfast_screl <- log(2.53);   label("Log SC-relative multiplier on RAT-slowfast (log(SC / IM), unitless)") # Table 1: RAT2-SC relative = 2.53
-    lfsc               <- log(0.957);   label("Log SC relative bioavailability F_SC (log(SC / IM), unitless)")        # Table 1: F_SC_relative = 0.957
+    lthalf_abs1_screl  <- log(2.12);    label("Log SC-relative multiplier on t1/2,abs-1; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-1,SC relative = 2.12
+    lthalf_abs2_screl  <- log(0.997);   label("Log SC-relative multiplier on t1/2,abs-2; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-2,SC relative = 0.997
+    lthalf_abs3_screl  <- log(0.719);   label("Log SC-relative multiplier on t1/2,abs-3; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-3,SC relative = 0.719
+    lthalf_tr_screl    <- log(0.937);   label("Log SC-relative multiplier on t1/2,tr; log(SC / IM) (unitless)")      # Table 1: t1/2,tr,SC relative = 0.937
+    lrat_transit_screl <- log(1.965);   label("Log SC-relative multiplier on RAT-transit; log(SC / IM) (unitless)")  # Table 1: RAT-SC relative = 1.965
+    lrat_slowfast_screl <- log(2.53);   label("Log SC-relative multiplier on RAT-slowfast; log(SC / IM) (unitless)") # Table 1: RAT2-SC relative = 2.53
+    lfsc               <- log(0.957);   label("Log SC relative bioavailability F_SC; log(SC / IM) (unitless)")        # Table 1: F_SC_relative = 0.957
 
     # ==========================================================================
     # Inter-individual variability

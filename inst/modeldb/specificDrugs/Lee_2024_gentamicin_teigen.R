@@ -223,8 +223,8 @@ Lee_2024_gentamicin_teigen <- function() {
     # following Takada_2025_vancomycin.R and Setiawan_2023_sulbactam.R.
     # Simulations from this model are residual-error-free.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
 
   model({

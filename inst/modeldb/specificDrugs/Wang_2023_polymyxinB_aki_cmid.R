@@ -94,11 +94,11 @@ Wang_2023_polymyxinB_aki_cmid <- function() {
     #   ProbabilityAKI = 1 / (1 + exp(2.742 - 0.845 * C1/2t))
     # so logit(p) = -2.742 + 0.845 * C1/2t. A logistic refit of the
     # deposited patient-level dataset (Data S1) returns -2.7420 and 0.8450.
-    logit_ref <- -2.742; label("Logit of the acute-kidney-injury probability at zero mid-dosing-interval polymyxin B concentration (unitless logit)") # Wang 2023 Equation 5: constant 2.742 inside exp(), i.e. intercept -2.742
-    e_cmid_logit <- 0.845; label("Log-odds of acute kidney injury per ug/mL of steady-state mid-dosing-interval polymyxin B concentration (unitless logit)") # Wang 2023 Equation 5: 0.845 x C1/2t
+    logit_ref <- -2.742; label("Logit of the acute-kidney-injury probability at zero mid-dosing-interval polymyxin B concentration (unitless)") # Wang 2023 Equation 5: constant 2.742 inside exp(), i.e. intercept -2.742
+    e_cmid_logit <- 0.845; label("Log-odds of acute kidney injury per ug/mL of steady-state mid-dosing-interval polymyxin B concentration (unitless)") # Wang 2023 Equation 5: 0.845 x C1/2t
 
     # Bernoulli likelihood in the source; placeholder residual only.
-    addSd_prob_aki <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_aki <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -46,18 +46,18 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     ),
     RCFB6_SLD = list(
       description = "Relative (fractional) change from baseline in tumor size at week 6, i.e. at the end of treatment cycle 2, computed from the individual predictions of the companion tumor-growth-inhibition model as (SLD(week 6) - SLD(0)) / SLD(0). Negative values are tumor shrinkage.",
-      units = "unitless (fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to survival. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected median survival varying from 11.8 months (95% CI 10.1-14.0) at RCFB6_SLD = +0.30 to 19.3 months (17.3-21.6) at RCFB6_SLD = -0.30.",
+      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to survival. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected median survival varying from 11.8 months (95% CI 10.1-14.0) at RCFB6_SLD = +0.30 to 19.3 months (17.3-21.6) at RCFB6_SLD = -0.30. Units: fraction of baseline.",
       source_name = "Fractional change in tumor size at week 6"
     ),
     WHO_PS = list(
       description = "Eastern Cooperative Oncology Group (ECOG) performance-status integer at baseline, identical by construction with the WHO performance status.",
-      units = "(integer score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0 (Bruno 2012 Results, model for OS). The reference patient therefore has WHO_PS = 0. Unlike the number-of-metastases and study terms, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-survival values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient.",
+      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0 (Bruno 2012 Results, model for OS). The reference patient therefore has WHO_PS = 0. Unlike the number-of-metastases and study terms, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-survival values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient. Units: integer score.",
       source_name = "ECOG performance status"
     ),
     MET_GE2 = list(
@@ -112,25 +112,25 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     # logistic, loglogistic, exponential, and extreme"; Results: "The log-normal
     # distribution best described the survival time".
     ltmed0 <- 3.02
-    label("Intercept beta_0: log median OS (log-months) at the reference covariate values")   # Bruno 2012 Table 1: beta_0 = 3.02 (RSE 5%, 95% CI 2.72 to 3.31, P < 0.001)
+    label("Intercept beta_0: log median OS at the reference covariate values (month)")   # Bruno 2012 Table 1: beta_0 = 3.02 (RSE 5%, 95% CI 2.72 to 3.31, P < 0.001)
 
     e_tumsld_tmed <- -0.00231
-    label("Effect of baseline tumor size on log median OS (per mm)")                          # Bruno 2012 Table 1: beta_1 = -0.00231 (RSE 19%, 95% CI -0.00316 to -0.00146, P < 0.001, delta-2LL +27.97)
+    label("Effect of baseline tumor size on log median OS (1/mm)")                          # Bruno 2012 Table 1: beta_1 = -0.00231 (RSE 19%, 95% CI -0.00316 to -0.00146, P < 0.001, delta-2LL +27.97)
 
     e_rcfb6sld_tmed <- -0.801
-    label("Effect of the week-6 relative change from baseline in tumor size on log median OS (per unit fraction)") # Bruno 2012 Table 1: beta_2 = -0.801 (RSE 17%, 95% CI -1.060 to -0.541, P < 0.001, delta-2LL +36.16)
+    label("Effect of the week-6 relative change from baseline in tumor size on log median OS; per unit fraction (unitless)") # Bruno 2012 Table 1: beta_2 = -0.801 (RSE 17%, 95% CI -1.060 to -0.541, P < 0.001, delta-2LL +36.16)
 
     e_whops_tmed <- -0.352
-    label("Effect of ECOG performance status on log median OS (per unit score)")              # Bruno 2012 Table 1: beta_3 = -0.352 (RSE 17%, 95% CI -0.468 to -0.236, P < 0.001, delta-2LL +34.92)
+    label("Effect of ECOG performance status on log median OS; per unit score (unitless)")              # Bruno 2012 Table 1: beta_3 = -0.352 (RSE 17%, 95% CI -0.468 to -0.236, P < 0.001, delta-2LL +34.92)
 
     e_metge2_tmed <- -0.200
-    label("Effect of the 1/2-coded number-of-metastases indicator on log median OS")          # Bruno 2012 Table 1: beta_4 = -0.200 (RSE 36%, 95% CI -0.339 to -0.060, P = 0.00502, delta-2LL +7.89); footnote c: the estimate corresponds to <=1 metastasis and for >1 metastases is -0.2 x 2 = -0.4
+    label("Effect of the 1/2-coded number-of-metastases indicator on log median OS (unitless)")          # Bruno 2012 Table 1: beta_4 = -0.200 (RSE 36%, 95% CI -0.339 to -0.060, P = 0.00502, delta-2LL +7.89); footnote c: the estimate corresponds to <=1 metastasis and for >1 metastases is -0.2 x 2 = -0.4
 
     e_studyno16853_tmed <- 0.131
-    label("Effect of the 1/2-coded study indicator on log median OS")                         # Bruno 2012 Table 1: beta_5 = 0.131 (RSE 44%, 95% CI 0.017 to 0.245, P = 0.0239, delta-2LL +5.16); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.131 x 2 = 0.262
+    label("Effect of the 1/2-coded study indicator on log median OS (unitless)")                         # Bruno 2012 Table 1: beta_5 = 0.131 (RSE 44%, 95% CI 0.017 to 0.245, P = 0.0239, delta-2LL +5.16); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.131 x 2 = 0.262
 
     sdlogt <- 0.773
-    label("Scale sigma of the log-normal survival distribution (SD of log survival time)")    # Bruno 2012 Table 1: sigma = 0.773 (random variability; no RSE or CI reported)
+    label("Scale sigma of the log-normal survival distribution (SD of log survival time) (unitless)")    # Bruno 2012 Table 1: sigma = 0.773 (random variability; no RSE or CI reported)
   })
   model({
     # Log-normal accelerated-failure-time model. Supplementary Information:

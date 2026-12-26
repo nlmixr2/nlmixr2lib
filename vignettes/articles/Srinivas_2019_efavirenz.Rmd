@@ -380,11 +380,11 @@ dose_m <- data.frame(
   time = rep((0:9) * tau, n_m),
   amt = 200, evid = 1L, cmt = "depot"
 )
-# Three declared endpoints (Cc, Ccsf, Cbrain): rxode2 already owns a modelled
-# slot for each, so observation rows name one endpoint (cmt = "Cc"); every row
-# still returns all three concentrations and every ODE state.
+# Three declared endpoints (Cc, Ccsf, Cbrain): observation rows sit on the
+# central state and nominate Cc with dvid = 1; every row still returns all three
+# concentrations and every ODE state.
 obs_m <- expand.grid(id = seq_len(n_m), time = seq(0, 240, by = 0.5)) |>
-  dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 ev_m <- dplyr::bind_rows(dose_m, obs_m) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 

@@ -86,10 +86,10 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
     # Empirical dose-and-time-dependent rebound multiplier on synthesis,
     # common for fosdagrocorat and prednisone at the same q.d. dose.
     lrbmax <- log(0.0479); label("Maximum rebound effect on synthesis rate (1/mg)")  # Shoji 2017 Table 2 P1NP: RBmax = 0.0479 /mg (RSE 17.6%)
-    lt50   <- log(1.13);   label("Time to 50% of maximum rebound effect (weeks)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
+    lt50   <- log(1.13);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
-    slp <- 0.162; label("Linear placebo-period slope for P1NP (ng/mL per week)")  # Shoji 2017 Table 2 P1NP: SLP = 0.162 ng/mL/week (RSE 67.3%)
+    slp <- 0.162; label("Linear placebo-period slope for P1NP (ng/mL/week)")  # Shoji 2017 Table 2 P1NP: SLP = 0.162 ng/mL/week (RSE 67.3%)
 
     # ===================================================================
     # IIV -- Shoji 2017 Table 2 (P1NP)

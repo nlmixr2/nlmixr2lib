@@ -88,15 +88,15 @@ Tompkins_2026_romidepsin_rlu_oneglo <- function() {
     label("Log Hill coefficient of the RLU sigmoid (unitless)") # Results 'gamma = 7.6' (printed with ng/mL units in error; Figure 1d panel 'Hill slope=7.6')
 
     le0 <- log(177)
-    label("Log baseline luminescence at zero romidepsin (RLU)") # Results 'E0 = 177 RLU (20.9%)'
+    label("Log baseline luminescence at zero romidepsin; RLU (unitless)") # Results 'E0 = 177 RLU (20.9%)'
 
     lemax <- log(7626)
-    label("Log maximal RLU increase above baseline (RLU)") # Results 'Emax = 7,626 RLU (1.3%)'
+    label("Log maximal RLU increase above baseline (unitless)") # Results 'Emax = 7,626 RLU (1.3%)'
 
     # Not reported: single curve through the well readings, no
     # residual-error estimate in the source.
     addSd <- fixed(0)
-    label("Additive residual error on RLU (zero; not reported in the source)")
+    label("Additive residual error on RLU; zero; not reported in the source (unitless)")
   })
 
   model({

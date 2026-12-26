@@ -93,9 +93,9 @@ He_2012_lamotrigine <- function() {
     # concomitant AED, matching the NONMEM final regression model
     # CL = theta1 * (TBW/27.87)^theta2 * exp(theta3*VPA) * exp(theta4*CBZ) * exp(theta5*PB)
     # printed by He 2012 in the Results paragraph 2.
-    e_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F (exponential)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
-    e_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F (exponential)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
-    e_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F (exponential)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
+    e_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
+    e_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
+    e_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F; exponential (unitless)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
 
     # Interindividual variability. He 2012 Methods (page 1418) describes
     # the IIV model as CL_j = CL_pop * exp(eta_j), where eta has mean

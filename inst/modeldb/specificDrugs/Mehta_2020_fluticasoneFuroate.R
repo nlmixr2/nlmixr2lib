@@ -93,7 +93,7 @@ Mehta_2020_fluticasoneFuroate <- function() {
     # its magnitude anywhere (Sect. 2.3 states only SAEM with interaction and
     # the M3 method for BQL data). Declared at fixed(0); see the vignette
     # 'Assumptions and deviations'.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
   })
 
   model({

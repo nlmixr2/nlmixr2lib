@@ -187,7 +187,7 @@ Ivaturi_2017_fludarabine <- function() {
     # hours, Kin(t) = Kin * TAFD^-0.41, the only form among those tested that
     # reproduces the Table 3 observed medians and the within-day decline of
     # Figure 1B at the printed exponent (see the vignette).
-    lkmet_faraatp <- log(0.005); label("f-ara-ATP formation rate constant Kin at 1 h after the first dose ((pmol/10^6 cells)/h per ng/mL)") # Table 2 'K in' = .005 (RSE 15.4%)
+    lkmet_faraatp <- log(0.005); label("f-ara-ATP formation rate constant Kin at 1 h after the first dose ((pmol/10^6 cells)/h/(ng/mL))") # Table 2 'K in' = .005 (RSE 15.4%)
     e_time_kmet_faraatp <- -0.41; label("Power exponent of time after first dose on Kin (unitless)") # Table 2 'Time effect on kin' = -.41 (RSE 12.7%; bootstrap 95% CI -.52 to -.30)
     lkel_faraatp <- log(0.09); label("f-ara-ATP elimination rate constant Kout from PBMCs (1/h)") # Table 2 'K out' = .09 (RSE 7.2%)
 

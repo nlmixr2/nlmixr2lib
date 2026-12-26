@@ -68,7 +68,7 @@ Sarathy_2019_moxifloxacin_rabbit <- function() {
     # ---- Residual error ----
     # Pienaar 2017 Methods ('Plasma PK calibration') used a constant
     # (additive) error model but does not report its magnitude.
-    addSd <- fixed(0); label("Additive residual error on plasma concentration (mg/L); magnitude not reported") # not reported in Sarathy 2019 or Pienaar 2017
+    addSd <- fixed(0); label("Additive residual error on plasma concentration; magnitude not reported (mg/L)") # not reported in Sarathy 2019 or Pienaar 2017
   })
 
   model({

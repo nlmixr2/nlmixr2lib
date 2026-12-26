@@ -93,16 +93,16 @@ Samineni_2022_venetoclax_thrombocytopenia <- function() {
   ini({
     # Samineni 2022 Table 4, 'grade >= 3 thrombocytopenia' block. Uncentred logit-linear
     # model: logit(p) = intercept + slope * AUC_VENETOCLAX_SS + covariate terms.
-    logit_ref <- -8.70; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless logit)") # Table 4 Intercept -8.70 (SE 1.59, 95% CI -11.82 to -5.57), p = 0.000000049
-    e_auc_logit <- 0.59; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless logit)") # Table 4 Slope of AUCss nominal 0.59 (SE 0.75, 95% CI -0.88 to 2.05), p = 0.521
-    e_age_logit <- 0.11; label("Log-odds of the event per year of age (unitless logit)") # Table 4 Age 0.11 (SE 0.02, 95% CI 0.06 to 0.15), p = 0.0000013
-    e_ecog_ge2_logit <- 1.65; label("Log-odds of the event for ECOG performance status 2 or more versus 0 or 1 (unitless logit)") # Table 4 ECOG (2+) 1.65 (SE 0.45, 95% CI 0.75 to 2.54), p = 0.00029
+    logit_ref <- -8.70; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless)") # Table 4 Intercept -8.70 (SE 1.59, 95% CI -11.82 to -5.57), p = 0.000000049
+    e_auc_logit <- 0.59; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal 0.59 (SE 0.75, 95% CI -0.88 to 2.05), p = 0.521
+    e_age_logit <- 0.11; label("Log-odds of the event per year of age (unitless)") # Table 4 Age 0.11 (SE 0.02, 95% CI 0.06 to 0.15), p = 0.0000013
+    e_ecog_ge2_logit <- 1.65; label("Log-odds of the event for ECOG performance status 2 or more versus 0 or 1 (unitless)") # Table 4 ECOG (2+) 1.65 (SE 0.45, 95% CI 0.75 to 2.54), p = 0.00029
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
     # only so rxode2 has an error model to attach to the probability; it is
     # not a published quantity.
-    addSd_prob_thrombocytopenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_thrombocytopenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

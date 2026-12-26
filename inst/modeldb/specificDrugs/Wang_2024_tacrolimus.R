@@ -30,7 +30,7 @@ Wang_2024_tacrolimus <- function() {
   covariateData <- list(
     HCT = list(
       description = "Hematocrit -- packed red blood cell volume fraction",
-      units = "L/L (volume fraction)",
+      units = "L/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -54,7 +54,8 @@ Wang_2024_tacrolimus <- function() {
         "red-cell bound) and hence lower apparent whole-blood clearance, ",
         "which is why the coefficient is negative. Wang 2024 Discussion ",
         "reports that adding HCT decreased the inter-individual variability ",
-        "in CL/F by 6.21%."
+        "in CL/F by 6.21%.",
+        " Units: volume fraction."
       ),
       source_name = "HCT"
     ),

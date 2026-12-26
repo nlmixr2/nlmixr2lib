@@ -357,7 +357,7 @@ Hartmann_2026_nintedanib <- function() {
     lvc   <- log(10696.3);  label("Log nintedanib apparent central volume V/F at 75 kg (L)")        # Data S1 $THETA 2 = 10696.3; Table S5 row 'Apparent volume (V/F)' = 1.07E+04 L (RSE 4.26%), supported by the adult prior
     lka   <- log(2.73232);  label("Log nintedanib first-order absorption rate constant ka (1/h)")   # Data S1 $THETA 3 = 2.73232; Table S5 row 'Absorption rate (ka)' = 2.73 /h (RSE 11.0%), supported by the adult prior
     ltlag <- log(0.71714);  label("Log nintedanib absorption lag time (h)")                         # Data S1 $THETA 4 = 0.71714; Table S5 row 'Lag time (tlag)' = 0.717 h (RSE 3.17%), supported by the adult prior
-    lfdepot <- fixed(log(1)); label("Log nintedanib typical relative bioavailability Frel (unitless; reference value 1)")  # Data S1 $PK: TVF1 = 1 * F1RACEREG * F1DIAG6 * F1LDHBL, so the typical value is fixed at 1 and CL and V are apparent
+    lfdepot <- fixed(log(1)); label("Log nintedanib typical relative bioavailability Frel; reference value 1 (unitless)")  # Data S1 $PK: TVF1 = 1 * F1RACEREG * F1DIAG6 * F1LDHBL, so the typical value is fixed at 1 and CL and V are apparent
 
     # ----- Allometric body-weight exponents (fixed in line with the adult prior) -----
     e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/75 on apparent clearance (unitless)")            # Data S1 $PK: WTCL = (WTKG/75)**0.75; Table S5 footnote a and Table S2 footnote a state the exponents are fixed in line with prior information from adults
@@ -367,10 +367,10 @@ Hartmann_2026_nintedanib <- function() {
     e_other_fdepot  <- 0.3289;      label("Fractional change in Frel for the non-White non-Korean ethnicity group (unitless)")  # Data S1 $THETA 5 = 0.3289; Table S5 row 'Other ethnicities on Frel' = 0.329 fraction change (RSE 13.3%), supported by the adult prior. Table S5 footnote c: Chinese/Taiwanese/Indian/Japanese/Other Asian/Black/American Indian/Alaska Native
     e_korean_fdepot <- -0.143797;   label("Fractional change in Frel for Korean ethnicity (unitless)")                          # Data S1 $THETA 6 = -0.143797; Table S5 row 'Korean on Frel' = -0.144 fraction change (RSE 36.9%), supported by the adult prior. No pediatric patient was Korean
     e_sscild_fdepot <- -0.138784;   label("Fractional change in Frel for systemic-sclerosis-associated ILD (unitless)")         # Data S1 $THETA 7 = -0.138784; Table S5 row 'SSc-ILD on Frel' = -0.139 fraction change (RSE 27.4%), supported by the adult prior
-    e_ldh_fdepot    <- 0.00155711;  label("Exponential coefficient on (LDH - 206) for Frel (per U/L)")                          # Data S1 $THETA 8 = 0.00155711 with F1LDHBL = EXP(THETA(8)*(LDHBL - 206)); Table S5 row 'LDH on Frel' = 0.00156 (RSE 17.4%), supported by the adult prior
+    e_ldh_fdepot    <- 0.00155711;  label("Exponential coefficient on (LDH - 206) for Frel (1/(U/L))")                          # Data S1 $THETA 8 = 0.00155711 with F1LDHBL = EXP(THETA(8)*(LDHBL - 206)); Table S5 row 'LDH on Frel' = 0.00156 (RSE 17.4%), supported by the adult prior
 
     # ----- Pediatric age effect on the magnitude of inter-occasion variability -----
-    e_age_iov_fdepot <- -0.0525537; label("Exponential coefficient on (min(AGE, 18) - 18) scaling the IOV on Frel (per year)")  # Data S1 $THETA 9 = -0.0525537 with IOVPEDAGE = EXP(THETA(9)*(AGEY-18)) below 18 years and 1 at or above; Table S5 row 'Paediatric age on IOV Frel' = -0.0526 change per years of age (RSE 43.7%). This row carries NO asterisk in Table S5: it is one of only two parameters NOT supported by the adult prior
+    e_age_iov_fdepot <- -0.0525537; label("Exponential coefficient on (min(AGE, 18) - 18) scaling the IOV on Frel (1/year)")  # Data S1 $THETA 9 = -0.0525537 with IOVPEDAGE = EXP(THETA(9)*(AGEY-18)) below 18 years and 1 at or above; Table S5 row 'Paediatric age on IOV Frel' = -0.0526 change per years of age (RSE 43.7%). This row carries NO asterisk in Table S5: it is one of only two parameters NOT supported by the adult prior
 
     # ----- Mild hepatic impairment (assumption carried from the paper's simulations, not an estimate) -----
     e_hepimp_fdepot <- fixed(2.15); label("Multiplicative effect on Frel for Child-Pugh class A hepatic impairment (unitless)")  # Hartmann 2026 Section 2.3.3: a 115% higher nintedanib bioavailability was assumed for Child-Pugh class A, i.e. a multiplier of 2.15, carried from the adult hepatic-impairment trial cited as reference 16. No patient in the model-development data set had hepatic impairment, so this is fixed, not estimated
@@ -395,7 +395,7 @@ Hartmann_2026_nintedanib <- function() {
     etaiov_fdepot_6 ~ fixed(0.0961255)    # Data S1 $OMEGA BLOCK(1) SAME
 
     # ----- Residual unexplained variability -----
-    expSd <- 0.391754; label("Lognormal residual SD on nintedanib plasma concentration (log[nM])")  # Data S1 $SIGMA = 0.153471 with the comment 'add err on log-scale'; sqrt(0.153471) = 0.391754. Table S5 row 'RUV' CV = 0.392 (RSE 4.26%, shrinkage 14.8%). This row carries NO asterisk: RUV was estimated for the pediatric patients without support of the adult prior
+    expSd <- 0.391754; label("Lognormal residual SD on nintedanib plasma concentration; log[nM] (unitless)")  # Data S1 $SIGMA = 0.153471 with the comment 'add err on log-scale'; sqrt(0.153471) = 0.391754. Table S5 row 'RUV' CV = 0.392 (RSE 4.26%, shrinkage 14.8%). This row carries NO asterisk: RUV was estimated for the pediatric patients without support of the adult prior
   })
   model({
     # ----- Reference covariate values (hard-coded in the final control stream) -----

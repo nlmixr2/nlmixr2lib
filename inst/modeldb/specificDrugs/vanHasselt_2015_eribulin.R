@@ -66,18 +66,18 @@ vanHasselt_2015_eribulin <- function() {
   ini({
     # Structural parameters from van Hasselt 2015 Table 2 ('Fixed effect
     # parameters' block, final-model column 'Estimate').
-    lkel   <- fixed(log(6000));    label("K-PD elimination rate constant KP (1/day; per paper)") # van Hasselt 2015 Table 2: hKP = 6000 /day, marked '+' = FIXED in the table footnote. Paper Results: 'The optimal value of the drug exposure parameter (KP) was selected based on evaluation of different fixed values in the model. We selected a large value of 6,000 to allow for a nearly instantaneous dosing event.'
-    lkd0   <- log(0.241);          label("Drug PSA inhibition rate KD0 (L/(ng*h*day); the paper's unit string 'ng*h/L /day /day' is dimensionally the same when KD0*D has units 1/day with D in ng*h/mL)") # van Hasselt 2015 Table 2: hKD0 = 0.241 (RSE 32.6%)
-    lkres  <- log(0.0113);         label("Drug-resistance development rate k_res (1/day; multiplies exp(-k_res*t))") # van Hasselt 2015 Table 2: hk = 0.0113 (RSE 44.3%)
+    lkel   <- fixed(log(6000));    label("K-PD elimination rate constant KP; per paper (1/day)") # van Hasselt 2015 Table 2: hKP = 6000 /day, marked '+' = FIXED in the table footnote. Paper Results: 'The optimal value of the drug exposure parameter (KP) was selected based on evaluation of different fixed values in the model. We selected a large value of 6,000 to allow for a nearly instantaneous dosing event.'
+    lkd0   <- log(0.241);          label("Drug PSA inhibition rate KD0; the paper's unit string 'ng*h/L /day /day' is dimensionally the same when KD0*D has units 1/day with D in ng*h/mL (L/(ng*h*day))") # van Hasselt 2015 Table 2: hKD0 = 0.241 (RSE 32.6%)
+    lkres  <- log(0.0113);         label("Drug-resistance development rate k_res; multiplies exp(-k_res*t) (1/day)") # van Hasselt 2015 Table 2: hk = 0.0113 (RSE 44.3%)
     lkg    <- log(0.00879);        label("PSA first-order growth rate KG (1/day)") # van Hasselt 2015 Table 2: hKG = 0.00879 (RSE 12.6%)
-    lpsa0  <- log(23.2);           label("Baseline PSA at start of treatment (ng/mL; taxane-naive typical value)") # van Hasselt 2015 Table 2: hPSA0 = 23.2 ng/mL (RSE 16.5%)
+    lpsa0  <- log(23.2);           label("Baseline PSA at start of treatment; taxane-naive typical value (ng/mL)") # van Hasselt 2015 Table 2: hPSA0 = 23.2 ng/mL (RSE 16.5%)
 
     # Covariate-effect parameters from van Hasselt 2015 Table 2 (final-model
     # multivariate covariate column). Functional forms are recorded in the
     # Table 2 footnote: 'PSA0 = hPSA0 * hPSA0-PTAX * exp(gPSA0); KD0 = hKD0 *
     # (1 + (NTRT/720))^hKD-NTRT * exp(gKD0)' (the same equation appears as
     # Eq. 4 of the main text for the continuous-covariate power form).
-    e_prior_taxane_psa0      <- 3.23;  label("Multiplicative effect of binary PRIOR_TAXANE on PSA0 (unitless; PSA0 ratio prior-taxane vs taxane-naive)") # van Hasselt 2015 Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%)
+    e_prior_taxane_psa0      <- 3.23;  label("Multiplicative effect of binary PRIOR_TAXANE on PSA0; PSA0 ratio prior-taxane vs taxane-naive (unitless)") # van Hasselt 2015 Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%)
     e_prior_taxane_days_kd0  <- -4.00; label("Power exponent of (1 + PRIOR_TAXANE_DAYS/720) on KD0 (unitless)") # van Hasselt 2015 Table 2: hKD0-NTRT = -4.00 (RSE 52.5%)
 
     # Inter-individual variability -- van Hasselt 2015 Table 2
@@ -113,7 +113,7 @@ vanHasselt_2015_eribulin <- function() {
     # equivalent of NONMEM additive-on-log-PSA (the SD of the log-additive
     # error equals the linear-space CV at small CV, and our CV = 0.342 is
     # in that regime to within ~5%).
-    propSd <- 0.342; label("Proportional residual SD on serum PSA (fraction; LTBS-equivalent)") # van Hasselt 2015 Table 2: rprop = 34.2 CV%
+    propSd <- 0.342; label("Proportional residual SD on serum PSA; LTBS-equivalent (fraction)") # van Hasselt 2015 Table 2: rprop = 34.2 CV%
   })
 
   model({

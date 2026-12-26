@@ -73,7 +73,7 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     lrbase <- log(1.3e8)
     label("Viral load at symptom onset V(0) (copies/mL)") # Table S3, rTCL column: V(0) = 1.3 x 10^8 copies/ml (RSE 2%)
     lbeta <- log(1.27e-3)
-    label("Rate constant for virus infection beta ((copies/mL)^-1 day^-1)") # Table S3, rTCL column: beta = 1.27 x 10^-3 (RSE 14.2%)
+    label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, rTCL column: beta = 1.27 x 10^-3 (RSE 14.2%)
     ldelta <- log(0.80)
     label("Overall viral elimination rate delta (1/day)") # Table S3, rTCL column: delta = 0.80 1/day (RSE 16.1%)
     lgamma <- fixed(log(1))
@@ -90,7 +90,7 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral load (log10 copies/mL); not reported")
+    label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)")
   })
 
   model({

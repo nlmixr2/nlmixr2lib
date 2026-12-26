@@ -129,7 +129,7 @@ Aston_2017_omalizumab_qsp <- function() {
 
     # The source is a deterministic mathematical analysis and reports no
     # residual-error model and no inter-individual variability.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

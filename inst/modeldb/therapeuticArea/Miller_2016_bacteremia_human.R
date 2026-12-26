@@ -117,9 +117,9 @@ Miller_2016_bacteremia_human <- function() {
 
     # Extracorporeal separation device.
     qbfr <- fixed(1000)
-    label("Blood flow through the separation device (mL/min, as run)") # S11 code Q_E = 1000, multiplied by 60 like the organ flows; text: one-fifth of 5000 mL blood volume
+    label("Blood flow through the separation device; as run (mL/min)") # S11 code Q_E = 1000, multiplied by 60 like the organ flows; text: one-fifth of 5000 mL blood volume
     fsep <- fixed(0)
-    label("Bacterial separation efficiency f(rf) (fraction; 0 = device off, 1 = 100%)") # eqs 4-5, Fig 6 (100%); default 0 = antibiotic alone
+    label("Bacterial separation efficiency f(rf); 0 = device off, 1 = 100% (fraction)") # eqs 4-5, Fig 6 (100%); default 0 = antibiotic alone
 
     # Bacterial concentrations at presentation (simulation start), CFU/mL.
     bact0_lung <- fixed(1000)

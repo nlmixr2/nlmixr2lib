@@ -77,8 +77,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # paper reports the linear-scale value in Table 1.
     lk_growth <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
     lb_cap    <- log(0.0027);  label("Carrying-capacity rate constant b (1/(mm*day))")                         # Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)
-    lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss (conc.unit^-1)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
-    lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing (conc.unit^-1)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
+    lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
+    lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
     lks       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
 
     # Fixed structural parameters (Wilson 2015 Table 1 marks D0/K0/p_S/p_C as
@@ -87,8 +87,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # re-estimated in any companion paper that this file inherits from.
     d0             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
     k0             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
-    lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S (1/day; log-transformed)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
-    lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C (1/day; log-transformed)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
+    lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S; log-transformed (1/day)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
+    lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C; log-transformed (1/day)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
     alpha_logistic <- fixed(0.1);    label("Generalized-logistic exponent alpha (unitless)")                 # Wilson 2015 page 723 prose: alpha = 0.1 (fixed, "nearly Gompertzian")
 
     # Residual error -- placeholder. Wilson 2015 fit the interaction model
@@ -98,8 +98,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # Simeoni 2004 (oncology_xenograft_simeoni_2004.R) so the model is usable
     # for stochastic simulation; a downstream user re-fitting the model should
     # re-estimate these.
-    propSd_tumor_size <- 0.10;  label("Proportional residual error on tumor diameter (fraction; placeholder)")  # Not reported in Wilson 2015 Table 1; placeholder
-    addSd_tumor_size  <- 0.50;  label("Additive residual error on tumor diameter (mm; placeholder)")            # Not reported in Wilson 2015 Table 1; placeholder
+    propSd_tumor_size <- 0.10;  label("Proportional residual error on tumor diameter; placeholder (fraction)")  # Not reported in Wilson 2015 Table 1; placeholder
+    addSd_tumor_size  <- 0.50;  label("Additive residual error on tumor diameter; placeholder (mm)")            # Not reported in Wilson 2015 Table 1; placeholder
   })
 
   model({

@@ -218,7 +218,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lrbase_cortisol <- log(47); label("Cortisol mesor Rm2, studies other than Ekstrand 2015 (ng/mL)") # Table 3: Rm2 = 47 ng/mL (RSE 1.7%)
     lrbase_cortisol_ekstrand2015 <- log(93); label("Cortisol mesor Rm1, Ekstrand 2015 IM study (ng/mL)") # Table 3: Rm1 = 93 ng/mL (RSE 0.5%)
     lamp_cortisol <- log(17.6); label("Amplitude of the plasma cortisol rhythm Ra (ng/mL)") # Table 3: 17.6 ng/mL (RSE 4.6%)
-    tacro_cortisol <- 8.992; label("Acrophase of the cortisol rhythm as clock time Tp (h after midnight)") # Table 3: Tp = 0.992 h after 8 AM (RSE 13.8%); PD $DES peak at tp + 8
+    tacro_cortisol <- 8.992; label("Acrophase of the cortisol rhythm as clock time Tp; h after midnight (h)") # Table 3: Tp = 0.992 h after 8 AM (RSE 13.8%); PD $DES peak at tp + 8
     lkout_cortisol <- log(0.246); label("First-order loss rate constant of cortisol kout (1/h)") # Table 3: 0.246 (RSE 3.3%)
     lic50_cortisol <- log(0.0412); label("Plasma DEX concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table 3: 0.0412 ng/mL (RSE 4.7%)
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table 3: 1 FIX

@@ -73,7 +73,7 @@ Hasegawa_2018_denosumab_bmd_direct <- function() {
 
     # ---- Direct response with time-varying Emax (Eq 11; Table 2) ----
     lemax <- log(5.92)
-    label("Plateau maximal BMD increase (% change from baseline)") # Table 2 Emax = 5.92 (11.8% RSE)
+    label("Plateau maximal BMD increase; % change from baseline (%)") # Table 2 Emax = 5.92 (11.8% RSE)
     lthalf_emax <- log(3.12 * 720)
     label("Half-life of the onset of the maximal effect, T1/2 (h)") # Table 2 T1/2 = 3.12 month (24.0% RSE); 1 month = 720 h as in the NONMEM runs
     lec50 <- log(2.05)
@@ -81,7 +81,7 @@ Hasegawa_2018_denosumab_bmd_direct <- function() {
 
     # ---- Residual error ----
     addSd <- 0.5727128
-    label("Additive residual error on BMD (% of baseline)") # Table 2 sigma^2 = 0.328 (29.4% RSE); sqrt(0.328)
+    label("Additive residual error on BMD; % of baseline (%)") # Table 2 sigma^2 = 0.328 (29.4% RSE); sqrt(0.328)
   })
 
   model({

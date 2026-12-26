@@ -80,7 +80,7 @@ Ruehs_2021_vericiguat_ntprobnp <- function() {
     # constants are per day as printed and converted to per hour in model().
     lkin <- log(77.4); label("Typical NT-proBNP production rate TVkin at the median baseline (pg/mL/day)") # Table 3: TVkin = 77.4 pg/mL/day (bootstrap 95% CI 46.4-126.9)
     lrbase <- log(3140); label("Typical baseline NT-proBNP (pg/mL)") # Table 3: [NT-proBNP]baseline = 3140 pg/mL (95% CI 2857-3482)
-    e_rbase_kin <- 0.347; label("Effect of log baseline NT-proBNP on kin (per log unit)") # Table 3: theta kin,NT-proBNP = 0.347 (95% CI 0.304-0.405); Eq. 6
+    e_rbase_kin <- 0.347; label("Effect of log baseline NT-proBNP on kin; per log unit (unitless)") # Table 3: theta kin,NT-proBNP = 0.347 (95% CI 0.304-0.405); Eq. 6
     lkout_max <- log(0.157); label("Maximum first-order NT-proBNP elimination rate constant kout_max (1/day)") # Table 3: kout_max = 0.157 1/day (95% CI 0.086-0.330)
     emax <- fixed(0.95); label("Maximum fractional inhibition of kout by NT-proBNP (unitless)") # Table 3: Emax = 0.95 FIX
     lec50 <- log(439); label("NT-proBNP concentration giving half-maximal inhibition of kout (pg/mL)") # Table 3: EC50 = 439 pg/mL (95% CI 233-792)
@@ -98,7 +98,7 @@ Ruehs_2021_vericiguat_ntprobnp <- function() {
 
     propSd <- 0.2602; label("Proportional residual error on vericiguat Cc (fraction)") # Table 1: proportional error 26.02% = SQRT(SIGMA^2) x 100
     addSd <- 7.81; label("Additive residual error on vericiguat Cc (ug/L)") # Table 1: additive error 7.81 ug/L = SQRT(SIGMA^2)
-    expSd_ntprobnp <- 0.38079; label("Additive residual error on log NT-proBNP (SD, log scale)") # Table 3: sigma^2 = 0.145 on log-transformed NT-proBNP; SD = sqrt(0.145)
+    expSd_ntprobnp <- 0.38079; label("Additive residual error on log NT-proBNP (unitless)") # Table 3: sigma^2 = 0.145 on log-transformed NT-proBNP; SD = sqrt(0.145)
   })
 
   model({

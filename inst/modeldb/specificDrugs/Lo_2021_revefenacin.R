@@ -236,13 +236,13 @@ Lo_2021_revefenacin <- function() {
     # the model therefore simulates individual predictions only.
     # ==================================================================
     propSd <- fixed(0)
-    label("Revefenacin proportional residual SD (fraction; not reported, held at zero)") # not reported in Lo 2021, its ESM or the FDA review
+    label("Revefenacin proportional residual SD; not reported, held at zero (fraction)") # not reported in Lo 2021, its ESM or the FDA review
     addSd <- fixed(0)
-    label("Revefenacin additive residual SD (ng/mL; not reported, held at zero)") # not reported in Lo 2021, its ESM or the FDA review
+    label("Revefenacin additive residual SD; not reported, held at zero (ng/mL)") # not reported in Lo 2021, its ESM or the FDA review
     propSd_thrx195518 <- fixed(0)
-    label("THRX-195518 proportional residual SD (fraction; not reported, held at zero)") # not reported in Lo 2021, its ESM or the FDA review
+    label("THRX-195518 proportional residual SD; not reported, held at zero (fraction)") # not reported in Lo 2021, its ESM or the FDA review
     addSd_thrx195518 <- fixed(0)
-    label("THRX-195518 additive residual SD (ng/mL; not reported, held at zero)") # not reported in Lo 2021, its ESM or the FDA review
+    label("THRX-195518 additive residual SD; not reported, held at zero (ng/mL)") # not reported in Lo 2021, its ESM or the FDA review
   })
   model({
     # Covariate equation (Methods 2.4): theta_i = theta_typ x (Cov / median)^theta_eff

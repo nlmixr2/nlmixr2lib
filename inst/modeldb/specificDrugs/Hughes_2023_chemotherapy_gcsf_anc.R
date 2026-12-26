@@ -52,7 +52,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
   covariateData <- list(
     NEUT = list(
       description = "Baseline absolute neutrophil count, used to set the per-subject baseline CIRC0",
-      units = "10^9/L (k/uL)",
+      units = "10^9/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -61,7 +61,8 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
         "'IF(CIRCBL.LT.0.5) CIRCBL = 0.5'). CIRC0 = max(NEUT, 0.5) * exp(eta),",
         "the Dansirikul baseline method (Methods 'PKPD model development').",
         "Supply in 10^9/L, the paper's ANC unit, not the register's",
-        "cells/mm^3 default."
+        "cells/mm^3 default.",
+        "Units: k/uL."
       ),
       source_name = "CIRC0LIN"
     ),
@@ -264,11 +265,11 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     e_peg_fdepot <- fixed(log(0.646)); label("Log bioavailability of pegfilgrastim relative to filgrastim (unitless)") # Table 2: F = theta^PEG = 0.646
 
     # Neutrophil PD
-    lslope <- log(106.682); label("Linear chemotherapy kill coefficient SLOPE (L per normalized dose)") # Supplement 2 THETA(3) = 106.682; Table 2: SLOPE = 107 (RSE 2.8%)
+    lslope <- log(106.682); label("Linear chemotherapy kill coefficient SLOPE; L per normalized dose (L)") # Supplement 2 THETA(3) = 106.682; Table 2: SLOPE = 107 (RSE 2.8%)
     lmtt <- log(126.246); label("Mean transit time through the maturation chain MTT (h)") # Supplement 2 THETA(4) = 126.246; Table 2: MTT = 126 h (RSE 1.4%)
     lgamma <- fixed(log(0.16)); label("Feedback exponent gamma (unitless)") # Table 2: FB exponent = 0.16 fixed (Kloft 2006 mean); Supplement 2 THETA(5) = 0.16 FIX
-    lstm1 <- log(0.960093); label("G-CSF stimulation of proliferation ST1 (per normalized-dose unit of G-CSF central amount)") # Supplement 2 THETA(20) = 0.960093; Table 2: ST1 = 0.960 (RSE 4.9%)
-    lstm2 <- log(0.701233); label("G-CSF stimulation of maturation ST2 (per normalized-dose unit of G-CSF central amount)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
+    lstm1 <- log(0.960093); label("G-CSF stimulation of proliferation ST1; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(20) = 0.960093; Table 2: ST1 = 0.960 (RSE 4.9%)
+    lstm2 <- log(0.701233); label("G-CSF stimulation of maturation ST2; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
 
     # Continuous covariate effects (power models)
     e_age_slope <- 0.751727; label("Power exponent of AGE/57.2 on SLOPE (unitless)") # Supplement 2 THETA(27) = 0.751727; Table 2: Sage = 0.752 (RSE 11%)
@@ -299,7 +300,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     etalcirc0 ~ fixed(0.162848) # Supplement 2: CIRC0 = CIRCBL*EXP(ETA(3)*SIGMA(1,1)**0.5) with unit $OMEGA 3 and $SIGMA 0.162848; Table 2 omega CIRC0 40.4%, equal to the residual variability
 
     # Residual error: additive on log(ANC)
-    expSd <- sqrt(0.162848); label("Residual SD of log(ANC) (log scale)") # Supplement 2 $SIGMA 0.162848 with Y = LOG(IPRED + FLAG) + EPS(1); Table 2 sigma 40.4%
+    expSd <- sqrt(0.162848); label("Residual SD of log(ANC); log scale (unitless)") # Supplement 2 $SIGMA 0.162848 with Y = LOG(IPRED + FLAG) + EPS(1); Table 2 sigma 40.4%
   })
 
   model({

@@ -550,22 +550,31 @@ nca_subjects <- bind_rows(lapply(seq_along(nca_strata), function(k) {
   )
 }))
 
-# Single 4.5 g dose over 30 min, sampled to 12 h (about six half-lives).
+# Single 4.5 g dose over 30 min, sampled to 12 h (about six half-lives). The
+# fastest eliminator in each cohort has a half-life of 0.15-0.4 h; on a 0.25 h
+# grid its trapezoidal AUC errs by up to about 2%, on the 0.05 h grid by under
+# 0.2%.
+nca_grid <- seq(0, 12, by = 0.05)
 nca_events <- nca_subjects[rep(seq_len(nrow(nca_subjects)), each = 2), ] |>
   mutate(time = 0, amt = rep(c(PIP_MG, TAZ_MG), nrow(nca_subjects)),
          rate = rep(c(PIP_MG, TAZ_MG), nrow(nca_subjects)) / 0.5,
          evid = 1L, cmt = rep(c("central", "central_taz"), nrow(nca_subjects)),
          dvid = NA_integer_) |>
   bind_rows(
-    nca_subjects[rep(seq_len(nrow(nca_subjects)), each = 49L), ] |>
-      mutate(time = rep(seq(0, 12, by = 0.25), nrow(nca_subjects)),
+    nca_subjects[rep(seq_len(nrow(nca_subjects)), each = length(nca_grid)), ] |>
+      mutate(time = rep(nca_grid, nrow(nca_subjects)),
              amt = NA_real_, rate = NA_real_, evid = 0L,
              cmt = NA_character_, dvid = 1L)
   ) |>
   arrange(id, time, desc(evid))
 
+# rtol / atol: by 12 h the fastest eliminator's concentration has fallen to
+# about 1e-23 ug/mL. With atol above that, the solver undershoots to slightly
+# negative values and leaves the terminal slope in solver noise, so atol sits
+# below the smallest amounts sampled.
 nca_sim <- rxode2::rxSolve(mod, events = nca_events, keep = "regimen",
-                           useLinCmt = FALSE, returnType = "data.frame") |>
+                           useLinCmt = FALSE, rtol = 1e-10, atol = 1e-30,
+                           returnType = "data.frame") |>
   filter(!is.na(Cc))
 stopifnot(all(nca_sim$Cc >= 0), all(nca_sim$Cc_taz >= 0))
 

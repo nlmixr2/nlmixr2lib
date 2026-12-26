@@ -124,8 +124,8 @@ Honda_2005_carvedilol <- function() {
     # S-enantiomer parameters use lclf + lratiocl and lvf + lratiov.
     lclf     <- log(1.01) ; label("R-carvedilol CL/F per kg body weight (L/h/kg)") # Honda 2005 Table 1: theta_1 = 1.01 L/h/kg (95% CI 0.84-1.18)
     lvf      <- log(2.53) ; label("R-carvedilol V/F per kg body weight (L/kg)")    # Honda 2005 Table 1: theta_2 = 2.53 L/kg (95% CI 2.04-3.02)
-    lratiocl <- log(2.13) ; label("Log S/R ratio for CL/F (theta_3; unitless)")              # Honda 2005 Table 1: theta_3 = 2.13 (95% CI 1.64-2.62)
-    lratiov  <- log(2.94) ; label("Log S/R ratio for V/F (theta_4; unitless)")               # Honda 2005 Table 1: theta_4 = 2.94 (95% CI 1.98-3.90)
+    lratiocl <- log(2.13) ; label("Log S/R ratio for CL/F; theta_3 (unitless)")              # Honda 2005 Table 1: theta_3 = 2.13 (95% CI 1.64-2.62)
+    lratiov  <- log(2.94) ; label("Log S/R ratio for V/F; theta_4 (unitless)")               # Honda 2005 Table 1: theta_4 = 2.94 (95% CI 1.98-3.90)
 
     # Correlated block IIV between eta_CL/F and eta_V/F. Honda 2005
     # Eq. 1 and Eq. 2 use a single eta per subject for CL/F (shared
@@ -151,10 +151,10 @@ Honda_2005_carvedilol <- function() {
     # parameters (propSd_r = propSd_s = sqrt(0.0584)); a re-fit that
     # estimates the two would break Honda's structural shared-sigma
     # assumption -- see vignette 'Assumptions and deviations'.
-    propSd_r <- sqrt(0.0584) ; label("Power-error SD coefficient for R-carvedilol ((ng/mL)^(1/2), = sqrt(Honda sigma^2))")  # Honda 2005 Table 1: sigma^2 = 0.0584 (95% CI 0.0074-0.1094); shared between R and S
-    propSd_s <- sqrt(0.0584) ; label("Power-error SD coefficient for S-carvedilol ((ng/mL)^(1/2), = sqrt(Honda sigma^2))")  # Honda 2005 Table 1: sigma^2 = 0.0584 (95% CI 0.0074-0.1094); shared between R and S
-    powExp_r <- fixed(0.5)   ; label("Power-error exponent for R-carvedilol (Honda Eq. 3: Cb*^(1/2); unitless)")      # Honda 2005 Eq. 3 (text after Eq. 2)
-    powExp_s <- fixed(0.5)   ; label("Power-error exponent for S-carvedilol (Honda Eq. 3: Cb*^(1/2); unitless)")      # Honda 2005 Eq. 3 (text after Eq. 2)
+    propSd_r <- sqrt(0.0584) ; label("Power-error SD coefficient for R-carvedilol; = sqrt(Honda sigma^2) ((ng/mL)^0.5)")  # Honda 2005 Table 1: sigma^2 = 0.0584 (95% CI 0.0074-0.1094); shared between R and S
+    propSd_s <- sqrt(0.0584) ; label("Power-error SD coefficient for S-carvedilol; = sqrt(Honda sigma^2) ((ng/mL)^0.5)")  # Honda 2005 Table 1: sigma^2 = 0.0584 (95% CI 0.0074-0.1094); shared between R and S
+    powExp_r <- fixed(0.5)   ; label("Power-error exponent for R-carvedilol; Honda Eq. 3: Cb*^(1/2) (unitless)")      # Honda 2005 Eq. 3 (text after Eq. 2)
+    powExp_s <- fixed(0.5)   ; label("Power-error exponent for S-carvedilol; Honda Eq. 3: Cb*^(1/2) (unitless)")      # Honda 2005 Eq. 3 (text after Eq. 2)
   })
 
   model({

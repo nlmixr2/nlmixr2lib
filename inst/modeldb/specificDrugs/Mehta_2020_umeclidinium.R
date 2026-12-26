@@ -95,7 +95,7 @@ Mehta_2020_umeclidinium <- function() {
     etalka ~ 0.3524 # Table 6 KA IIV 65.0 CV% -> log(1 + 0.650^2)
 
     # Residual error not reported in Mehta 2020; declared at fixed(0).
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
   })
 
   model({

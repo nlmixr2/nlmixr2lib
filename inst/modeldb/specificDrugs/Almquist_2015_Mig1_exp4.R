@@ -100,7 +100,7 @@ Almquist_2015_Mig1_exp4 <- function() {
     # =====================================================================
 
     lrbase <- log(3.14e3)
-    label("Basal nuclear Mig1 level Ms (fluorescence intensity, a.u.)")
+    label("Basal nuclear Mig1 level Ms; fluorescence intensity (unitless)")
     # Almquist 2015 Table 2, Exp 4: Ms = 3.14 x 10^3 (RSE 1%).
     # Ms is both the pre-shift steady-state level of nuclear Mig1 and, by
     # perfect adaptation, the level the system returns to after the shift.
@@ -129,11 +129,11 @@ Almquist_2015_Mig1_exp4 <- function() {
     # =====================================================================
 
     glu_pre <- fixed(4)
-    label("Pre-shift extracellular glucose, Glu(-30) (% w/v)")
+    label("Pre-shift extracellular glucose, Glu(-30); % w/v (%)")
     # Almquist 2015 Table 1, column "From": all four experiments start at 4%.
 
     glu_post <- fixed(0.5)
-    label("Post-shift extracellular glucose, g (% w/v)")
+    label("Post-shift extracellular glucose, g; % w/v (%)")
     # Almquist 2015 Table 1, Exp Nr 4, column "To": 0.5%.
 
     # =====================================================================
@@ -171,7 +171,7 @@ Almquist_2015_Mig1_exp4 <- function() {
     # =====================================================================
 
     addSd_mig1 <- sqrt(24.1e3)
-    label("Additive residual SD on nuclear Mig1 intensity (a.u.)")
+    label("Additive residual SD on nuclear Mig1 intensity (unitless)")
     # Almquist 2015 Table 2, Exp 4: s = 24.1 x 10^3 (RSE 6%). The paper
     # defines the observation model as y_t = Mig1(t) + e_t with
     # "e_t ~ N(0, s), with s denoting the VARIANCE of the measurement

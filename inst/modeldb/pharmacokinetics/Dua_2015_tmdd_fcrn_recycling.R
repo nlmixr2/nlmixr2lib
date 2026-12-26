@@ -96,7 +96,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
 
     # The source is a deterministic teaching implementation with no residual
     # error; fixed(0) keeps the model simulable without inventing a value.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - none in the source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - none in the source (fraction)")
   })
 
   model({

@@ -62,10 +62,10 @@ Koele_2024_TB_drugC <- function() {
     # -----------------------------------------------------------------------
     le0_cfu <- log(5.92); label("Baseline sputum bacterial load (log10 CFU/mL)") # Table 2 'Baseline CFU' simulation value 5.92
     le0_ttp <- log(2.02); label("Baseline time to positivity (log10 h)") # Table 2 'Baseline TTP' simulation value 2.02
-    lemax1_cfu <- log(0.0110); label("Maximum first-phase rate of CFU decline (log10 CFU/mL per h)") # Table 2 'Slope 1 CFU' simulation value 'Max Emax slope ... C: 0.0110'
-    lemax1_ttp <- log(0.0019); label("Maximum first-phase rate of TTP increase (log10 h per h)") # Table 2 'Slope 1 TTP' simulation value 'Max Emax slope ... C: 0.0019'
-    lemax2_cfu <- log(0.00180); label("Maximum second-phase rate of CFU decline (log10 CFU/mL per h)") # Table 2 'Slope 2 CFU' simulation value 'Max Emax slope ... C: 0.00180'
-    lemax2_ttp <- log(0.0003); label("Maximum second-phase rate of TTP increase (log10 h per h)") # Table 2 'Slope 2 TTP' simulation value 'Max Emax slope ... C: 0.0003'
+    lemax1_cfu <- log(0.0110); label("Maximum first-phase rate of CFU decline (log10 CFU/mL/h)") # Table 2 'Slope 1 CFU' simulation value 'Max Emax slope ... C: 0.0110'
+    lemax1_ttp <- log(0.0019); label("Maximum first-phase rate of TTP increase (log10 h/h)") # Table 2 'Slope 1 TTP' simulation value 'Max Emax slope ... C: 0.0019'
+    lemax2_cfu <- log(0.00180); label("Maximum second-phase rate of CFU decline (log10 CFU/mL/h)") # Table 2 'Slope 2 CFU' simulation value 'Max Emax slope ... C: 0.00180'
+    lemax2_ttp <- log(0.0003); label("Maximum second-phase rate of TTP increase (log10 h/h)") # Table 2 'Slope 2 TTP' simulation value 'Max Emax slope ... C: 0.0003'
     lec50 <- log(5.0); label("AUC0-24 producing half the maximum slope, shared by all four slopes (mg*h/L)") # Table 2 'EC50 (mg*h/L) Low:5.0 High:25.0'; low value. Supplementary File S1: EC50TTP = EC50CFU = THETA(5)
     lnode_time <- log(62.1); label("Node: time after the start of treatment at which both slopes change (h)") # Table 2 'Node (h)' simulation value 'A, B, C: 62.1'
 

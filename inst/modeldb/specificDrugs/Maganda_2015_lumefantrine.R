@@ -149,9 +149,9 @@ Maganda_2015_lumefantrine <- function() {
     # reports each as the relative bioavailability of the arm (control = 1),
     # so it enters as a multiplicative factor raised to the 0/1 indicator.
     e_efv_fdepot <- 0.42
-    label("Relative bioavailability on efavirenz-based ART vs control (ratio)") # Table 2 'F1 EFV' = 0.42 (0.34-0.5)
+    label("Relative bioavailability on efavirenz-based ART vs control (unitless)") # Table 2 'F1 EFV' = 0.42 (0.34-0.5)
     e_nvp_fdepot <- 1.32
-    label("Relative bioavailability on nevirapine-based ART vs control (ratio)") # Table 2 'F1 NEV' = 1.32 (1.08-1.52)
+    label("Relative bioavailability on nevirapine-based ART vs control (unitless)") # Table 2 'F1 NEV' = 1.32 (1.08-1.52)
 
     # Between-subject variability. Table 2 reports BSV as a percentage and
     # Methods state 'Exponential models were assumed for all the random
