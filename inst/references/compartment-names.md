@@ -6750,9 +6750,16 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 ### prob_sri (**canonical landmark SLE Responder Index response probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with systemic lupus erythematosus is an SLE Responder Index (SRI-4) responder at a single landmark assessment (Week 52 in the founding model). SRI response is the composite of a >= 4-point SELENA-SLEDAI reduction, no new BILAG A or more than one new BILAG B organ score, and no worsening (< 0.3-point increase) in the physician's global assessment.
-- **Source aliases:** "SRI response at Week 52", "probability of an SRI response" (Wu 2025).
-- **Example models:** `Wu_2025_belimumab_sri.R` (belimumab; logistic Emax of the steady-state average concentration `CAV` with placebo-effect shifts for study, race and baseline SELENA-SLEDAI >= 10).
-- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Distinct from the disease-activity score `SCORE_SLEDAI` (a covariate) and from other SLE response composites (BICLA, LLDAS), which would take their own `prob_<endpoint>` names.
+- **Source aliases:** "SRI response at Week 52", "probability of an SRI response" (Wu 2025); "SRI(4) response at week 52", "probability of SRI(4) response" (Chia 2022).
+- **Example models:** `Wu_2025_belimumab_sri.R` (belimumab; logistic Emax of the steady-state average concentration `CAV` with placebo-effect shifts for study, race and baseline SELENA-SLEDAI >= 10); `Chia_2022_anifrolumab_sri4.R` and `Chia_2022_anifrolumab_sri4_ifngshigh.R` (anifrolumab; logistic regression on `ln(1 + CAV)` and baseline SLEDAI-2K >= 10 in all patients and IFNGS-high patients who completed treatment in pooled TULIP-1 and TULIP-2).
+- **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Distinct from the disease-activity score `SCORE_SLEDAI` (a covariate) and from other SLE response composites (`prob_bicla`, LLDAS), which take their own `prob_<endpoint>` names.
+
+### prob_bicla (**canonical landmark BILAG-based Composite Lupus Assessment response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus achieves a BILAG-based Composite Lupus Assessment (BICLA) response at a single landmark assessment (Week 52 in the founding models). BICLA response is the composite of reduction of all baseline BILAG-2004 A and B domain scores to B/C/D and C/D respectively with no worsening in other organ systems, no increase in SLEDAI-2K score from baseline, no worsening (>= 0.3-point increase) in Physician's Global Assessment, no study treatment discontinuation, and no use of restricted medications beyond protocol-allowed thresholds.
+- **Source aliases:** "BICLA response at week 52", "probability of BICLA response" (Chia 2022).
+- **Example models:** `Chia_2022_anifrolumab_bicla.R` (founding example; logistic regression on `ln(1 + CAV)` and baseline SLEDAI-2K >= 10 in all patients who completed treatment in pooled TULIP-1 and TULIP-2), `Chia_2022_anifrolumab_bicla_ifngshigh.R` (IFNGS-high completers; logistic regression on `ln(1 + CAV)`).
+- **Notes:** A probability output in `[0, 1]` following the shape-validated `prob_<endpoint>` family (`conv$probOutputRegex`); carries a placeholder additive residual because the source likelihood is Bernoulli. Distinct from the SLE Responder Index (`prob_sri`, which is driven by a >= 4-point SLEDAI reduction rather than BILAG-2004 domain improvement across all active systems) and from the disease-activity covariate `SCORE_SLEDAI`.
 
 ### prob_ild (**canonical interstitial-lung-disease adverse-event probability output**)
 - **Type:** compartment

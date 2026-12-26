@@ -556,6 +556,14 @@ navbar:
         href: articles/Liu_2018_pneumocystis_qsp.html
       - text: "Anifrolumab (Almquist 2022)"
         href: articles/Almquist_2022_anifrolumab.html
+      - text: "Anifrolumab bicla (Chia 2022)"
+        href: articles/Chia_2022_anifrolumab.html
+      - text: "Anifrolumab bicla ifngshigh (Chia 2022)"
+        href: articles/Chia_2022_anifrolumab.html
+      - text: "Anifrolumab sri4 (Chia 2022)"
+        href: articles/Chia_2022_anifrolumab.html
+      - text: "Anifrolumab sri4 ifngshigh (Chia 2022)"
+        href: articles/Chia_2022_anifrolumab.html
       - text: "Anrukinzumab (Hua 2015)"
         href: articles/Hua_2015_anrukinzumab.html
       - text: "Anthracycline troponinT (deVriesSchultink 2018)"
@@ -12066,6 +12074,7 @@ articles:
   - articles/CherkaouiRbati_2023_dsm265
   - articles/Chetty_2014_efalizumab_cd11a_pasi
   - articles/Chi_2018_propofol
+  - articles/Chia_2022_anifrolumab
   - articles/Chiang_2024_ondansetron
   - articles/Chien_2022_imatinib
   - articles/Chigutsa_2011_rifampicin

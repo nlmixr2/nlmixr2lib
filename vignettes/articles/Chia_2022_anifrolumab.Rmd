@@ -1,0 +1,615 @@
+---
+title: "Anifrolumab exposure-response in SLE (Chia 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anifrolumab exposure-response in SLE (Chia 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Chia YL, Zhang J, Tummala R, Rouse T, Furie RA, Morand EF.
+  Relationship of anifrolumab pharmacokinetics with efficacy and safety in
+  patients with systemic lupus erythematosus. *Rheumatology (Oxford).*
+  2022;61(5):1900-1910.
+* Article (open access): <https://doi.org/10.1093/rheumatology/keab704>
+  (PMC9071514: <https://pmc.ncbi.nlm.nih.gov/articles/PMC9071514/>)
+* Continuous exposure-response logistic regression parameter estimates:
+  Supplementary Data S1, Supplementary Table S4; model equations in
+  Supplementary Data S1; fitted curves in main-text Figures 2 and 4.
+* Companion population PK model: Almquist et al. (2022), *J Clin Pharmacol*
+  62(9):1106-1120 (packaged as `Almquist_2022_anifrolumab`), which publishes in
+  full the AstraZeneca nonlinear QSS-TMDD population PK model (cited in Chia
+  2022 as the Kuruvilla 2020 poster) used to generate individual `Cave`.
+
+Chia 2022 pooled the Phase 3 TULIP-1 (NCT02446912) and TULIP-2 (NCT02446899)
+trials of intravenous anifrolumab (150 mg or 300 mg every 4 weeks for 48 weeks)
+versus placebo in adults with moderate-to-severe systemic lupus erythematosus
+(SLE) despite standard therapy. To characterize the continuous
+exposure-efficacy relationship without confounding from early treatment
+discontinuation, the authors fitted four independent landmark binomial logistic
+regression models at Week 52 across two composite efficacy endpoints --
+BILAG-based Composite Lupus Assessment (BICLA) and SLE Responder Index of >= 4
+(SRI(4)) -- and two completer analysis populations (all patients who completed
+treatment, and type I interferon gene signature [IFNGS]-high patients who
+completed treatment). They are packaged as four model files mirroring the
+authors' structure:
+
+* `Chia_2022_anifrolumab_bicla` -- Week-52 `prob_bicla` in all patients who
+  completed treatment (`ln(1 + CAV)` and baseline `SCORE_SLEDAI >= 10`).
+* `Chia_2022_anifrolumab_bicla_ifngshigh` -- Week-52 `prob_bicla` in IFNGS-high
+  patients who completed treatment (`ln(1 + CAV)` only; SLEDAI-2K not retained
+  by `stepAIC`).
+* `Chia_2022_anifrolumab_sri4` -- Week-52 `prob_sri` in all patients who
+  completed treatment (`ln(1 + CAV)` and baseline `SCORE_SLEDAI >= 10`).
+* `Chia_2022_anifrolumab_sri4_ifngshigh` -- Week-52 `prob_sri` in IFNGS-high
+  patients who completed treatment (`ln(1 + CAV)` and baseline
+  `SCORE_SLEDAI >= 10`).
+
+Each model is static (no time dimension, no ODEs, no PK layer): the individual
+52-week average anifrolumab serum concentration (`Cave`, ug/mL; 0 for placebo)
+enters through the canonical `CAV` covariate column, and baseline SLEDAI-2K
+score enters through `SCORE_SLEDAI`.
+
+```{r load-models}
+mod_names <- c(
+  bicla_all = "Chia_2022_anifrolumab_bicla",
+  bicla_ifn = "Chia_2022_anifrolumab_bicla_ifngshigh",
+  sri4_all  = "Chia_2022_anifrolumab_sri4",
+  sri4_ifn  = "Chia_2022_anifrolumab_sri4_ifngshigh"
+)
+uis <- lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm)))
+ui_pk <- rxode2::rxode(readModelDb("Almquist_2022_anifrolumab"))
+```
+
+# Population
+
+The pooled TULIP-1 and TULIP-2 full analysis set comprised 819 adult patients
+aged 18-69 years (median 41 years; 92.8% female; 66.3% White, 13.2% Black,
+10.3% Asian, 8.3% Other; Supplementary Table S1). Mean baseline SLEDAI-2K score
+was 11.4 (SD 3.75), with 70.3% of patients having SLEDAI-2K >= 10; 82.5% were
+IFNGS-high at screening (four-gene validated qPCR assay) and 82.5% were
+receiving oral glucocorticoids (51.6% at >= 10 mg/day prednisone or
+equivalent).
+
+Six TULIP-1 patients with only one post-dose PK sample (2 on 150 mg, 4 on
+300 mg) were excluded, leaving an exposure-response analysis set ("all-comers")
+of 813 patients: 91 on anifrolumab 150 mg IV Q4W (TULIP-1 only), 356 on
+anifrolumab 300 mg IV Q4W (176 TULIP-1, 180 TULIP-2), and 366 on placebo
+(184 TULIP-1, 182 TULIP-2), of whom 670 (82.4%) were IFNGS-high (Table 1 and
+Supplementary Table S2). Among patients who completed treatment, 75 received
+150 mg (62 IFNGS-high), 298 received 300 mg (243 IFNGS-high), and 276 received
+placebo (227 IFNGS-high), giving 649 all-completers and 532 IFNGS-high
+completers across all arms (Table 1, Figures 1-4).
+
+The same information is stored programmatically in each model's `population`
+metadata (`rxode2::rxode(readModelDb("Chia_2022_anifrolumab_bicla"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the four files under `inst/modeldb/specificDrugs/`. The table below
+collects every equation and parameter across all four models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All four | `logit(P) = alpha + beta_cav * ln(1 + CAV) [+ beta_sledai * I(SCORE_SLEDAI >= 10)]` | n/a | Supplementary Data S1 (Logistic regression evaluating Cave as a continuous variable) and Supplementary Table S4; natural log verified against Figures 2 and 4 |
+| `Chia_2022_anifrolumab_bicla` | `logite0` | `-0.22` (SE `0.17`, `t = -1.30`) | Supplementary Table S4, BICLA all patients, 'Intercept, alpha' |
+| `Chia_2022_anifrolumab_bicla` | `e_cav_bicla` | `0.18` (SE `0.05`, `t = 3.93`) | Supplementary Table S4, BICLA all patients, 'Log (1+Cave)' |
+| `Chia_2022_anifrolumab_bicla` | `e_sledai10_bicla` | `-0.25` (SE `0.17`, `t = -1.43`) | Supplementary Table S4, BICLA all patients, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022_anifrolumab_bicla` | `addSd_prob_bicla` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+| `Chia_2022_anifrolumab_bicla_ifngshigh` | `logite0` | `-0.47` (SE `0.13`, `t = -3.49`) | Supplementary Table S4, BICLA IFNGS-high, 'Intercept, alpha' |
+| `Chia_2022_anifrolumab_bicla_ifngshigh` | `e_cav_bicla` | `0.22` (SE `0.05`, `t = 4.31`) | Supplementary Table S4, BICLA IFNGS-high, 'Log (1+Cave)' |
+| `Chia_2022_anifrolumab_bicla_ifngshigh` | `addSd_prob_bicla` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+| `Chia_2022_anifrolumab_sri4` | `logite0` | `-0.21` (SE `0.17`, `t = -1.22`) | Supplementary Table S4, SRI(4) all patients, 'Intercept, alpha' |
+| `Chia_2022_anifrolumab_sri4` | `e_cav_sri` | `0.12` (SE `0.05`, `t = 2.61`) | Supplementary Table S4, SRI(4) all patients, 'Log (1+Cave)' |
+| `Chia_2022_anifrolumab_sri4` | `e_sledai10_sri` | `0.47` (SE `0.17`, `t = 2.69`) | Supplementary Table S4, SRI(4) all patients, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022_anifrolumab_sri4` | `addSd_prob_sri` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+| `Chia_2022_anifrolumab_sri4_ifngshigh` | `logite0` | `-0.23` (SE `0.19`, `t = -1.20`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Intercept, alpha' |
+| `Chia_2022_anifrolumab_sri4_ifngshigh` | `e_cav_sri` | `0.18` (SE `0.05`, `t = 3.45`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Log (1+Cave)' |
+| `Chia_2022_anifrolumab_sri4_ifngshigh` | `e_sledai10_sri` | `0.41` (SE `0.20`, `t = 2.09`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022_anifrolumab_sri4_ifngshigh` | `addSd_prob_sri` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+
+# Deterministic verification of all four exposure-response models
+
+Each model is solved deterministically (`rxode2::zeroRe()`) across `CAV` from
+0 to 150 ug/mL (the plotted prediction domain of Figures 2 and 4) for baseline
+`SCORE_SLEDAI < 10` (evaluated at 6) and `SCORE_SLEDAI >= 10` (evaluated at 12).
+Because the models have no random effects, the output must match the analytic
+Table S4 logistic expressions to machine precision.
+
+```{r deterministic-curves}
+solve_er <- function(ui, d, out_col) {
+  ev <- d |>
+    mutate(id = row_number(), time = 0, evid = 0L, amt = NA_real_)
+  res <- suppressWarnings(
+    rxode2::rxSolve(rxode2::zeroRe(ui, which = "sigma"), ev, returnType = "data.frame")
+  )
+  res[[out_col]]
+}
+
+cav_grid <- seq(0, 150, by = 1)
+grid_sledai <- tidyr::expand_grid(
+  CAV = cav_grid,
+  sledai_grp = c("Baseline SLEDAI-2K < 10", "Baseline SLEDAI-2K >= 10")
+) |>
+  mutate(SCORE_SLEDAI = ifelse(sledai_grp == "Baseline SLEDAI-2K >= 10", 12, 6))
+
+pred_bicla_all <- grid_sledai |>
+  mutate(
+    prob = solve_er(uis$bicla_all, grid_sledai, "prob_bicla"),
+    analytic = plogis(-0.22 + 0.18 * log(1 + CAV) - 0.25 * (SCORE_SLEDAI >= 10)),
+    panel = "A. All patients who completed treatment"
+  )
+
+grid_ifn_bicla <- tibble::tibble(CAV = cav_grid, sledai_grp = "All IFNGS-high")
+pred_bicla_ifn <- grid_ifn_bicla |>
+  mutate(
+    prob = solve_er(uis$bicla_ifn, grid_ifn_bicla, "prob_bicla"),
+    analytic = plogis(-0.47 + 0.22 * log(1 + CAV)),
+    panel = "B. IFNGS-high patients who completed treatment"
+  )
+
+pred_sri4_all <- grid_sledai |>
+  mutate(
+    prob = solve_er(uis$sri4_all, grid_sledai, "prob_sri"),
+    analytic = plogis(-0.21 + 0.12 * log(1 + CAV) + 0.47 * (SCORE_SLEDAI >= 10)),
+    panel = "A. All patients who completed treatment"
+  )
+
+pred_sri4_ifn <- grid_sledai |>
+  mutate(
+    prob = solve_er(uis$sri4_ifn, grid_sledai, "prob_sri"),
+    analytic = plogis(-0.23 + 0.18 * log(1 + CAV) + 0.41 * (SCORE_SLEDAI >= 10)),
+    panel = "B. IFNGS-high patients who completed treatment"
+  )
+
+# Exact algebraic verification against Supplementary Table S4
+stopifnot(
+  max(abs(pred_bicla_all$prob - pred_bicla_all$analytic)) < 1e-12,
+  max(abs(pred_bicla_ifn$prob - pred_bicla_ifn$analytic)) < 1e-12,
+  max(abs(pred_sri4_all$prob - pred_sri4_all$analytic)) < 1e-12,
+  max(abs(pred_sri4_ifn$prob - pred_sri4_ifn$analytic)) < 1e-12
+)
+```
+
+## Zero-exposure check against observed placebo completer rates
+
+Because placebo completers entered each regression with `CAV = 0`, weighting the
+zero-exposure model predictions by the pooled baseline SLEDAI-2K >= 10
+prevalence (70.3%, Supplementary Table S1) should closely match the observed
+placebo completer response rates printed in Figures 1 and 3.
+
+```{r placebo-check}
+w_ge10 <- 0.703
+pbo_tbl <- tibble::tibble(
+  endpoint = c("BICLA", "BICLA", "SRI(4)", "SRI(4)"),
+  population = c("All completers", "IFNGS-high completers", "All completers", "IFNGS-high completers"),
+  pred_lt10 = c(
+    pred_bicla_all$prob[pred_bicla_all$CAV == 0 & pred_bicla_all$SCORE_SLEDAI == 6],
+    pred_bicla_ifn$prob[pred_bicla_ifn$CAV == 0],
+    pred_sri4_all$prob[pred_sri4_all$CAV == 0 & pred_sri4_all$SCORE_SLEDAI == 6],
+    pred_sri4_ifn$prob[pred_sri4_ifn$CAV == 0 & pred_sri4_ifn$SCORE_SLEDAI == 6]
+  ),
+  pred_ge10 = c(
+    pred_bicla_all$prob[pred_bicla_all$CAV == 0 & pred_bicla_all$SCORE_SLEDAI == 12],
+    pred_bicla_ifn$prob[pred_bicla_ifn$CAV == 0],
+    pred_sri4_all$prob[pred_sri4_all$CAV == 0 & pred_sri4_all$SCORE_SLEDAI == 12],
+    pred_sri4_ifn$prob[pred_sri4_ifn$CAV == 0 & pred_sri4_ifn$SCORE_SLEDAI == 12]
+  ),
+  obs_placebo = c(112 / 276, 88 / 227, 147 / 276, 118 / 227),
+  ame_placebo = c(0.410, 0.390, 0.535, 0.521)
+) |>
+  mutate(
+    pred_weighted = (1 - w_ge10) * pred_lt10 + w_ge10 * pred_ge10,
+    diff_obs_pct = 100 * (pred_weighted - obs_placebo)
+  )
+
+pbo_tbl |>
+  transmute(
+    endpoint,
+    population,
+    pred_lt10_pct = round(100 * pred_lt10, 1),
+    pred_ge10_pct = round(100 * pred_ge10, 1),
+    pred_wt_pct   = round(100 * pred_weighted, 1),
+    obs_pbo_pct   = round(100 * obs_placebo, 1),
+    ame_pbo_pct   = round(100 * ame_placebo, 1),
+    diff_pct      = round(diff_obs_pct, 2)
+  ) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Population" = population,
+    "Model CAV=0, SLEDAI<10 (%)" = pred_lt10_pct,
+    "Model CAV=0, SLEDAI>=10 (%)" = pred_ge10_pct,
+    "Model weighted (%)" = pred_wt_pct,
+    "Observed placebo (%)" = obs_pbo_pct,
+    "AME placebo (%)" = ame_pbo_pct,
+    "Diff vs obs (pp)" = diff_pct
+  ) |>
+  knitr::kable(caption = "Model-predicted response probability at CAV = 0 compared with observed and AME placebo completer rates from Chia 2022 Figures 1 and 3.")
+
+stopifnot(all(abs(pbo_tbl$diff_obs_pct) < 1.5))
+```
+
+All four zero-exposure predictions agree with the observed placebo completer
+rates within 0.6 percentage points, confirming the intercept scale, natural-log
+exposure transform, and inclusion of placebo completers at `CAV = 0`.
+
+# Replicate published figures
+
+## Figure 2: Predicted BICLA response at Week 52
+
+```{r figure-2, fig.height = 6.5, fig.cap = "Replicates Figure 2 of Chia 2022: predicted probability of BICLA response at Week 52 versus anifrolumab Cave in (A) all patients who completed treatment and (B) IFNGS-high patients who completed treatment. Points show the Figure 1 AME subgroup response rates at the Table 1 / Figure 1 Cave quartile and tertile midpoints."}
+obs_fig1 <- tibble::tibble(
+  panel = c(
+    rep("A. All patients who completed treatment", 5),
+    rep("B. IFNGS-high patients who completed treatment", 4)
+  ),
+  CAV = c(0, 20.0, 33.4, 44.5, 60.0, 0, 22.0, 37.5, 55.0),
+  prob = c(0.410, 0.537, 0.565, 0.582, 0.597, 0.390, 0.544, 0.657, 0.657),
+  grp = c("Placebo", "Q1", "Q2", "Q3", "Q4", "Placebo", "G1", "G2", "G3")
+)
+
+fig2_df <- bind_rows(
+  select(pred_bicla_all, panel, CAV, prob, sledai_grp),
+  select(pred_bicla_ifn, panel, CAV, prob, sledai_grp)
+)
+
+ggplot(fig2_df, aes(CAV, prob, colour = sledai_grp)) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = obs_fig1,
+    aes(CAV, prob),
+    inherit.aes = FALSE,
+    shape = 17, size = 2.4, colour = "black"
+  ) +
+  facet_wrap(~panel, ncol = 1) +
+  coord_cartesian(xlim = c(0, 150), ylim = c(0.25, 0.85)) +
+  labs(
+    x = "Anifrolumab Cave over 52 weeks (ug/mL)",
+    y = "Probability of BICLA response",
+    colour = NULL,
+    title = "Figure 2 -- Predicted BICLA response at Week 52",
+    caption = "Replicates Figure 2 of Chia 2022. Triangles: Figure 1 AME completer rates."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: Predicted SRI(4) response at Week 52
+
+```{r figure-4, fig.height = 6.5, fig.cap = "Replicates Figure 4 of Chia 2022: predicted probability of SRI(4) response at Week 52 versus anifrolumab Cave in (A) all patients who completed treatment and (B) IFNGS-high patients who completed treatment. Points show the Figure 3 AME subgroup response rates at the Table 1 / Figure 3 Cave quartile and tertile midpoints."}
+obs_fig3 <- tibble::tibble(
+  panel = c(
+    rep("A. All patients who completed treatment", 5),
+    rep("B. IFNGS-high patients who completed treatment", 4)
+  ),
+  CAV = c(0, 20.0, 33.4, 44.5, 60.0, 0, 22.0, 37.5, 55.0),
+  prob = c(0.535, 0.601, 0.595, 0.618, 0.699, 0.521, 0.603, 0.630, 0.737),
+  grp = c("Placebo", "Q1", "Q2", "Q3", "Q4", "Placebo", "G1", "G2", "G3")
+)
+
+fig4_df <- bind_rows(
+  select(pred_sri4_all, panel, CAV, prob, sledai_grp),
+  select(pred_sri4_ifn, panel, CAV, prob, sledai_grp)
+)
+
+ggplot(fig4_df, aes(CAV, prob, colour = sledai_grp)) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = obs_fig3,
+    aes(CAV, prob),
+    inherit.aes = FALSE,
+    shape = 17, size = 2.4, colour = "black"
+  ) +
+  facet_wrap(~panel, ncol = 1) +
+  coord_cartesian(xlim = c(0, 150), ylim = c(0.25, 0.85)) +
+  labs(
+    x = "Anifrolumab Cave over 52 weeks (ug/mL)",
+    y = "Probability of SRI(4) response",
+    colour = NULL,
+    title = "Figure 4 -- Predicted SRI(4) response at Week 52",
+    caption = "Replicates Figure 4 of Chia 2022. Triangles: Figure 3 AME completer rates."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Note the opposite direction of baseline disease activity captured by the
+models: baseline `SLEDAI-2K >= 10` lowers predicted BICLA response (`-0.25`
+log-odds in all completers) while raising predicted SRI(4) response (`+0.47` in
+all completers and `+0.41` in IFNGS-high completers), matching Chia 2022's
+Discussion of why patients with more baseline manifestations more readily meet
+a >= 4-point SLEDAI-2K reduction than complete BILAG-2004 organ-system
+improvement.
+
+# Virtual cohort and linked PK-to-ER simulation with PKNCA
+
+Original individual patient data are not publicly available. To demonstrate the
+end-to-end workflow and verify that the companion population PK model
+(`Almquist_2022_anifrolumab`) reproduces the `Cave` distributions reported in
+Chia 2022 Table 1, we simulate 100 virtual SLE patients per active dose arm
+(150 mg, 300 mg, and 1000 mg IV every 4 weeks for 48 weeks, 13 doses, 30-minute
+infusions), compute each patient's 52-week `Cave` (`AUC_{0-364} / 364`) via
+`PKNCA`, and feed those individual exposures into all four Chia 2022
+exposure-response models.
+
+```{r virtual-cohort-pk}
+set.seed(20220501)
+n_per_arm <- 100L
+
+make_pk_arm <- function(n, dose_mg, label, id_offset) {
+  # Weight distribution from companion Almquist 2022 Table S2 (median 68.6 kg,
+  # range 42.0-144.8 kg); IFNGS-high 82.4% (Chia 2022 Table S2);
+  # baseline SLEDAI-2K >= 10 in 70.3% (Chia 2022 Table S1).
+  wt <- pmin(pmax(exp(rnorm(n, log(68.6), 0.25)), 42.0), 144.8)
+  ifngs <- rbinom(n, 1L, 0.824)
+  sledai <- ifelse(rbinom(n, 1L, 0.703) == 1L, 12, 6)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    BGENE21_HIGH = ifngs,
+    SCORE_SLEDAI = sledai,
+    treatment = label
+  )
+
+  dose_times <- seq(0, 336, by = 28) # 13 Q4W doses through Week 48
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = dose_mg, rate = dose_mg * 48, cmt = "central", evid = 1L)
+
+  obs_times <- sort(unique(c(seq(0, 364, by = 7), dose_times + 1 / 48, dose_times + 1)))
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, cmt = "central", evid = 0L)
+
+  bind_rows(doses, obs)
+}
+
+events_pk <- bind_rows(
+  make_pk_arm(n_per_arm, 150,  "150 mg IV Q4W",  0L),
+  make_pk_arm(n_per_arm, 300,  "300 mg IV Q4W",  100L),
+  make_pk_arm(n_per_arm, 1000, "1000 mg IV Q4W", 200L)
+) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20220501)
+sim_pk <- rxode2::rxSolve(
+  ui_pk,
+  events = events_pk,
+  keep = c("treatment", "BGENE21_HIGH", "SCORE_SLEDAI", "WT"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+## PKNCA validation of 52-week `Cave` against Chia 2022 Table 1
+
+```{r pknca-cave}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 anchor row for every subject
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 364,
+  cav = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+# Published pooled TULIP completer medians from Chia 2022 Table 1
+# (150 mg median = 11.5 ug/mL; 300 mg median = Q2/Q3 boundary = 39.2 ug/mL)
+published_cave <- tibble::tribble(
+  ~treatment,       ~cav,
+  "150 mg IV Q4W",  11.5,
+  "300 mg IV Q4W",  39.2
+)
+
+cmp_cave <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(nca_tbl, PPTESTCD == "cav", treatment %in% published_cave$treatment),
+  reference = published_cave,
+  by = "treatment",
+  units = c(cav = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_cave,
+  caption = "Simulated 52-week anifrolumab Cave (Almquist_2022_anifrolumab via PKNCA, n = 100 per arm) versus Chia 2022 Table 1 pooled TULIP completer medians. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Quartile comparison against Chia 2022 Table 1 (300 mg Q1/Q2/Q3 = 27.6 / 39.2 / 49.8 ug/mL)
+cav_ind <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::rename(CAV = PPORRES) |>
+  dplyr::left_join(
+    dplyr::distinct(sim_pk, id, BGENE21_HIGH, SCORE_SLEDAI, WT),
+    by = "id"
+  )
+
+cav_quant <- cav_ind |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    q25 = round(quantile(CAV, 0.25), 1),
+    med = round(median(CAV), 1),
+    q75 = round(quantile(CAV, 0.75), 1),
+    .groups = "drop"
+  )
+
+cav_quant |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "25th percentile Cave (ug/mL)" = q25,
+    "Median Cave (ug/mL)" = med,
+    "75th percentile Cave (ug/mL)" = q75
+  ) |>
+  knitr::kable(caption = "Simulated 52-week Cave quartiles by regimen (compare Chia 2022 Table 1: 150 mg median 11.5 ug/mL; 300 mg quartiles 27.6, 39.2, 49.8 ug/mL).")
+
+# Wide stochastic tolerance to stay valid across solver thread counts
+# (measured ~2-4% on 2 and 16 threads; 20% catches any unit or dose error).
+cav_check <- cav_quant |>
+  dplyr::inner_join(published_cave, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (med - cav) / cav)
+stopifnot(nrow(cav_check) == 2L, all(abs(cav_check$pct_diff) < 20))
+```
+
+## Predicted Week-52 efficacy across dosing regimens
+
+Feeding the individual PKNCA-derived `CAV` values (plus a 100-subject placebo
+arm with `CAV = 0`) into the four Chia 2022 exposure-response models reproduces
+the clinical dose-justification conclusion of the paper: 300 mg IV Q4W sits on
+the flat, near-optimal portion of the exposure-response curve, whereas 150 mg
+lies on the steeper suboptimal segment and 1000 mg yields only modest
+incremental gain.
+
+```{r linked-er}
+set.seed(20220502)
+pbo_cohort <- tibble::tibble(
+  id = 300L + seq_len(n_per_arm),
+  treatment = "Placebo",
+  CAV = 0,
+  BGENE21_HIGH = rbinom(n_per_arm, 1L, 0.824),
+  SCORE_SLEDAI = ifelse(rbinom(n_per_arm, 1L, 0.703) == 1L, 12, 6)
+)
+
+er_cohort <- bind_rows(
+  select(cav_ind, id, treatment, CAV, BGENE21_HIGH, SCORE_SLEDAI),
+  pbo_cohort
+) |>
+  mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Placebo", "150 mg IV Q4W", "300 mg IV Q4W", "1000 mg IV Q4W")
+    )
+  )
+
+er_cohort$bicla_all <- solve_er(uis$bicla_all, er_cohort, "prob_bicla")
+er_cohort$sri4_all  <- solve_er(uis$sri4_all,  er_cohort, "prob_sri")
+
+er_ifn <- dplyr::filter(er_cohort, BGENE21_HIGH == 1L)
+er_ifn$bicla_ifn <- solve_er(uis$bicla_ifn, er_ifn, "prob_bicla")
+er_ifn$sri4_ifn  <- solve_er(uis$sri4_ifn,  er_ifn, "prob_sri")
+
+sum_all <- er_cohort |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med_cav   = round(median(CAV), 1),
+    bicla_all = round(100 * mean(bicla_all), 1),
+    sri4_all  = round(100 * mean(sri4_all), 1),
+    .groups = "drop"
+  )
+
+sum_ifn <- er_ifn |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    bicla_ifn = round(100 * mean(bicla_ifn), 1),
+    sri4_ifn  = round(100 * mean(sri4_ifn), 1),
+    .groups = "drop"
+  )
+
+er_summary <- dplyr::left_join(sum_all, sum_ifn, by = "treatment")
+er_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median Cave (ug/mL)" = med_cav,
+    "BICLA all (%)" = bicla_all,
+    "BICLA IFNGS-high (%)" = bicla_ifn,
+    "SRI(4) all (%)" = sri4_all,
+    "SRI(4) IFNGS-high (%)" = sri4_ifn
+  ) |>
+  knitr::kable(caption = "Mean predicted Week-52 BICLA and SRI(4) response rates across simulated anifrolumab regimens and placebo.")
+
+# Monotone dose-response trend from Placebo to 1000 mg across all four models
+stopifnot(
+  er_summary$bicla_all[4] > er_summary$bicla_all[1],
+  er_summary$bicla_ifn[4] > er_summary$bicla_ifn[1],
+  er_summary$sri4_all[4]  > er_summary$sri4_all[1],
+  er_summary$sri4_ifn[4]  > er_summary$sri4_ifn[1]
+)
+```
+
+# Assumptions and deviations
+
+* **Bernoulli likelihood and placeholder residual.** The four source logistic
+  regressions were fitted by maximum likelihood under a Bernoulli likelihood
+  with no residual variance parameter. Each packaged model carries
+  `addSd_prob_bicla = fixed(0.001)` or `addSd_prob_sri = fixed(0.001)` solely
+  so `rxode2` / `nlmixr2` has a formal observation-error block; this value is
+  not from Chia 2022.
+* **Natural logarithm of `(1 + Cave)`.** Supplementary Table S4 labels the
+  exposure predictor `Log (1+Cave)` without stating the base. Evaluating the
+  Table S4 coefficients with the natural logarithm `ln(1 + CAV)` reproduces the
+  exact plotted curves in Figures 2A, 2B, 4A, and 4B from `0` to `150 ug/mL`
+  (base-10 logarithm falls well below the published curves).
+* **Sample-size discrepancies in Chia 2022 tables.** In Table 1, the pooled
+  completer rows sum to `75 + 298 + 276 = 649` (and TULIP-1 completer rows sum
+  to `75 + 145 + 146 = 366`), whereas the Total row prints `648` (and `365` for
+  TULIP-1). In Supplementary Table S4, the section headers print `n = 356` for
+  all patients who completed treatment and `n = 305` for IFNGS-high patients
+  who completed treatment; Figures 2 and 4 show `75 + 298 = 373` active
+  all-completers and `62 + 243 = 305` active IFNGS-high completers, and the
+  figure captions state that `276` placebo all-completers and `227` IFNGS-high
+  placebo completers were included in the regressions with `Cave = 0` (`649`
+  and `532` total subjects, respectively). The `population` metadata records
+  `649L` and `532L` and documents the printed header numbers.
+* **Figure 4B legend omission.** Panel B of Figure 4 plots two distinct
+  predicted curves (green upper curve and yellow lower curve) corresponding to
+  baseline `SLEDAI-2K >= 10` and `< 10` per Supplementary Table S4 (`+0.41`,
+  SE `0.20`, `t = 2.09`), although its legend prints only a single green label.
+  The packaged model `Chia_2022_anifrolumab_sri4_ifngshigh` follows
+  Supplementary Table S4 and reproduces both curves.
+* **Baseline SLEDAI-2K term in all-completers BICLA.** Supplementary Table S4
+  retains `Baseline SLEDAI-2K (>=10)` (`-0.25`, SE `0.17`, `t = -1.43`) via
+  `stepAIC` and Figure 2A plots both strata; the packaged model encodes the
+  exact Table S4 coefficient.
+* **Excluded analyses.** The categorical quartile/tertile average marginal
+  effect (AME) logistic regressions (Figures 1 and 3) do not tabulate
+  regression coefficients, and exposure-safety assessments (Figure 5: herpes
+  zoster, non-opportunistic serious infections, infusion-related reactions,
+  hypersensitivity, malignancy) were graphical only; neither is packaged as a
+  model file. Figure 1 and Figure 3 AME rates are overlaid on Figures 2 and 4
+  as an external consistency check.
+* **Virtual cohort assumptions.** Body weight is not tabulated in Chia 2022
+  Supplementary Table S1; the PK-to-ER demonstration draws body weight from the
+  companion pooled anifrolumab population PK cohort (`Almquist_2022_anifrolumab`,
+  Table S2: median 68.6 kg, range 42.0-144.8 kg) with 82.4% IFNGS-high and
+  70.3% baseline SLEDAI-2K >= 10.
+* **Errata check.** The PMC JATS XML record (`PMC9071514`, last updated
+  2024-09-23) lists no erratum or corrigendum for `10.1093/rheumatology/keab704`.
