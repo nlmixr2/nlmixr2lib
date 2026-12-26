@@ -552,6 +552,8 @@ navbar:
         href: articles/Songvut_2026_andrographolide.html
       - text: "Angiotensin (BuchwalderCsajka 1999)"
         href: articles/BuchwalderCsajka_1999_angiotensin.html
+      - text: "Anidulafungin (Xie 2020)"
+        href: articles/Xie_2020_anidulafungin.html
       - text: "Anidulafungin mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
       - text: "Anifrolumab (Almquist 2022)"
@@ -14916,6 +14918,7 @@ articles:
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2019_agomelatine
   - articles/Xie_2019_tofacitinib
+  - articles/Xie_2020_anidulafungin
   - articles/Xie_2022_colistinSulfate
   - articles/Xie_2025_aztreonam_avibactam
   - articles/Xie_2025_midazolam
