@@ -40,6 +40,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     amount = "mg",
     weight = "kg"
   )
+  dosing <- "lumen"
 
   paper_specific_compartments <- c(
     "lumen",

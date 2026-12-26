@@ -20,6 +20,7 @@ Dean_2025_pfos_cyno <- function() {
   )
   vignette <- "Dean_2025_pfas"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   paper_specific_compartments <- "filtrate"
 

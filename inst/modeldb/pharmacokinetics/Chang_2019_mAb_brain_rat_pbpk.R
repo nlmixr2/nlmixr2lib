@@ -7,7 +7,7 @@ Chang_2019_mAb_brain_rat_pbpk <- function() {
     dosing = "nmol",
     concentration = "nmol/L"
   )
-  dosing <- "plasma"
+  dosing <- c("plasma", "brain_csf_lv", "brain_csf_sas")
 
   paper_specific_parameters <- c(
     "lclup",

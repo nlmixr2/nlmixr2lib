@@ -8,6 +8,7 @@ Christie_2025_thiafentanil_2cmt <- function() {
   )
   vignette <- "Christie_2025_thiafentanil"
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte is stated by the source (thiafentanil assayed in
