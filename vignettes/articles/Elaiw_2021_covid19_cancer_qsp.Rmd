@@ -1,0 +1,352 @@
+---
+title: "SARS-CoV-2 / cancer within-host model with immune responses (Elaiw 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 / cancer within-host model with immune responses (Elaiw 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: Elaiw AM, Al Agha AD. Global dynamics of SARS-CoV-2/cancer model
+  with immune responses. *Appl Math Comput.* 2021;408:126364.
+  <https://doi.org/10.1016/j.amc.2021.126364> (PMC8114798).
+* No supplementary material and no erratum were found (Europe PMC search,
+  2026-12-26).
+
+Elaiw and Al Agha write a six-equation within-host model for a patient with
+cancer who is infected with SARS-CoV-2. Healthy lung epithelial cells and
+cancer cells compete for a common nutrient in a chemostat; the virus infects
+the epithelial cells; cancer-specific cytotoxic T lymphocytes (CTLs) kill
+cancer cells and SARS-CoV-2-specific antibodies neutralise the virus. The
+paper proves the existence and global stability of ten equilibria (E0 to E9)
+with Lyapunov functions, and then shows one numerical case per equilibrium.
+Lymphopenia enters as fractional reductions `rho1` (CTL stimulation) and
+`rho2` (antibody production).
+
+This is a mathematical-biology model: no data were fitted, and the paper gives
+no units for time or for any state. The packaged parameter values are the
+authors' chosen simulation values, so the model is useful for exploring the
+qualitative behaviour of tumour / virus / immune competition, not for
+quantitative prediction in patients.
+
+```{r load-model}
+mod <- readModelDb("Elaiw_2021_covid19_cancer_qsp")
+```
+
+# Population
+
+There is no study population. The model describes a hypothetical patient with
+cancer co-infected with SARS-CoV-2; `population$n_subjects` is 0 and
+`population$species` records that the model is theoretical.
+
+# Source trace
+
+| Element | Value in file | Source location |
+|---|---|---|
+| Model structure, 6 ODEs | `d/dt(nutrient)` ... `d/dt(antibody)` | Model (1), section 2 |
+| `lkin_nutrient` (mu) | 0.02 | Table 2 |
+| `lkdil` (theta) | 0.02 | Table 2 |
+| `lkinf` (eta3) | 0.55 | Table 2 |
+| `lyield_target`, `lyield_tumor` (sigma1, sigma2) | 0.8, 0.8 | Table 2 |
+| `lp_virus` (sigma3) | 0.24 | Table 2 |
+| `lkstim_ctl` (sigma4) | 0.1 | Table 2 |
+| `lkstim_antibody` (sigma5) | 0.2 | Table 2 |
+| `lkupt_target`, `lkupt_tumor`, `lkkill_ctl`, `lkneut` (eta1, eta2, eta4, eta5) | Case 10: 0.9, 0.5, 1.7, 1.7 | Section 5, Case 10 |
+| `lkdeath_target` ... `lkdeath_antibody` (theta1 ... theta5) | Case 10: 1e-4, 3e-4, 3e-4, 1e-4, 1e-4 | Section 5, Case 10 |
+| `f_lymph_ctl`, `f_lymph_antibody` (rho1, rho2) | 0, 0 | Section 5 ("rho1 = rho2 = 0 in all cases"); varied in Section 6 / Fig 3 |
+| Initial conditions | A 0.5, N 0.1, C 0.05, V 0.02, W 0.004, Z 0.002 | Section 5, first paragraph |
+| Equilibria of each case | see the equilibrium table below | Section 5, Cases 1-10 |
+| Jacobian eigenvalues at E8 and E9 | see the eigenvalue table below | Table 1 |
+
+Symbol map from the paper to the file: A = `nutrient`, N = `target`,
+C = `tumor`, V = `virus`, W = `ctl`, Z = `antibody`; the paper's total death
+rates are Theta_i = theta + theta_i, written in the file as
+`(kdil + kdeath_<state>)`.
+
+# The ten numerical cases
+
+Each case of Section 5 varies nine parameters (eta1, eta2, eta4, eta5,
+theta1 ... theta5) and keeps the rest at their Table 2 values. The packaged
+defaults are Case 10; the other cases are run by overriding the log-scale
+parameters.
+
+```{r cases}
+cases <- tibble::tribble(
+  ~case, ~equilibrium, ~eta1, ~eta2, ~eta4, ~eta5, ~th1,  ~th2,  ~th3,  ~th4,  ~th5,
+  1,  "E0", 0.03, 0.03, 0.03, 0.3, 0.1,   0.08,   0.5,    0.9,    0.07,
+  2,  "E1", 0.1,  0.03, 0.03, 0.3, 0.02,  0.08,   0.5,    0.9,    0.07,
+  3,  "E2", 0.03, 0.1,  0.03, 0.3, 0.1,   0.01,   0.5,    0.9,    0.07,
+  4,  "E3", 0.3,  0.03, 0.03, 0.3, 0.02,  0.08,   0.01,   0.9,    0.07,
+  5,  "E4", 0.03, 0.1,  0.9,  0.3, 0.1,   0.0005, 0.5,    0.0005, 0.07,
+  6,  "E5", 0.1,  0.1,  0.9,  0.3, 0.01,  0.0005, 0.5,    0.0005, 0.07,
+  7,  "E6", 0.3,  0.2,  0.03, 0.3, 0.02,  0.02,   0.0005, 0.9,    0.07,
+  8,  "E7", 0.9,  0.03, 0.03, 1.4, 0.001, 0.08,   0.01,   0.9,    0.0001,
+  9,  "E8", 0.2,  0.3,  1.2,  0.3, 0.01,  0.008,  0.0005, 0.0001, 0.07,
+  10, "E9", 0.9,  0.5,  1.7,  1.7, 1e-4,  3e-4,   3e-4,   1e-4,   1e-4
+)
+
+# Equilibria printed in the text of Section 5 for each case (A, N, C, V, W, Z).
+published_eq <- tibble::tribble(
+  ~case, ~nutrient, ~target, ~tumor, ~virus, ~ctl,   ~antibody,
+  1,  1,      0,      0,      0,      0,      0,
+  2,  0.5,    0.2,    0,      0,      0,      0,
+  3,  0.375,  0,      0.3333, 0,      0,      0,
+  4,  0.2268, 0.2273, 0,      0.0262, 0,      0,
+  5,  0.4675, 0,      0.2278, 0,      0.0188, 0,
+  6,  0.375,  0.1056, 0.2278, 0,      0.0106, 0,
+  7,  0.25,   0.1553, 0.067,  0.0364, 0,      0,
+  8,  0.084,  0.2423, 0,      0.0718, 0,      0.0014,
+  9,  0.1974, 0.1553, 0.1675, 0.0029, 0.0161, 0,
+  10, 0.0731, 0.2162, 0.1182, 0.0591, 0.0053, 0.0048
+)
+
+case_params <- function(row) {
+  c(
+    lkupt_target = log(row$eta1), lkupt_tumor = log(row$eta2),
+    lkkill_ctl = log(row$eta4), lkneut = log(row$eta5),
+    lkdeath_target = log(row$th1), lkdeath_tumor = log(row$th2),
+    lkdeath_virus = log(row$th3), lkdeath_ctl = log(row$th4),
+    lkdeath_antibody = log(row$th5)
+  )
+}
+
+state_names <- c("nutrient", "target", "tumor", "virus", "ctl", "antibody")
+
+solve_case <- function(i, times, extra = NULL) {
+  p <- c(case_params(cases[cases$case == i, ]), extra)
+  out <- rxSolve(mod, params = p, events = et(times), atol = 1e-12, rtol = 1e-10,
+                 maxsteps = 1e6L, returnType = "data.frame")
+  out$case <- i
+  out
+}
+```
+
+## Threshold numbers
+
+Section 3 defines the basic thresholds
+`R_N = mu * sigma1 * eta1 / (theta * Theta1)` (epithelial-cell growth) and
+`R_C = mu * sigma2 * eta2 / (theta * Theta2)` (cancer-cell growth). Section 5
+prints them for every case; recomputing them from the case parameters checks
+the transcription of mu, theta, sigma1, sigma2 and the per-case values.
+
+```{r thresholds}
+mu <- 0.02; th <- 0.02; s1 <- 0.8; s2 <- 0.8
+thr <- cases |>
+  mutate(R_N = mu * s1 * eta1 / (th * (th + th1)),
+         R_C = mu * s2 * eta2 / (th * (th + th2)))
+printed <- tibble::tribble(
+  ~case, ~quantity, ~printed,
+  1, "R_N", 0.2,     1, "R_C", 0.24,
+  2, "R_N", 2,       3, "R_C", 2.6667,
+  4, "R_N", 6,       4, "R_C", 0.24,
+  5, "R_C", 3.9024,  5, "R_N", 0.2,
+  6, "R_N", 2.6667,  7, "R_C", 4,
+  8, "R_N", 34.2857, 9, "R_N", 5.3333,
+  9, "R_C", 8.5714,  10, "R_N", 35.8209
+)
+thr_chk <- printed |>
+  left_join(thr |> select(case, R_N, R_C) |>
+              pivot_longer(c(R_N, R_C), names_to = "quantity", values_to = "computed"),
+            by = c("case", "quantity")) |>
+  mutate(rel_diff = abs(computed - printed) / printed)
+knitr::kable(thr_chk, digits = 4)
+stopifnot(all(thr_chk$rel_diff < 1e-4))
+```
+
+## Each case converges to its published equilibrium
+
+The paper's global-stability theorems say every positive solution converges
+to the equilibrium of its case. Solving each case to a long horizon and
+comparing the final state with the equilibrium printed in Section 5 is a
+deterministic check of the ODE structure and every parameter value: no random
+effects are involved, so a tight bound is appropriate.
+
+```{r equilibria}
+end_state <- bind_rows(lapply(cases$case, solve_case, times = c(0, 1e5))) |>
+  filter(time == 1e5) |>
+  select(case, all_of(state_names))
+
+eq_chk <- end_state |>
+  pivot_longer(-case, names_to = "state", values_to = "simulated") |>
+  left_join(published_eq |> pivot_longer(-case, names_to = "state", values_to = "published"),
+            by = c("case", "state")) |>
+  mutate(abs_diff = abs(simulated - published))
+
+end_state |>
+  left_join(cases |> select(case, equilibrium), by = "case") |>
+  relocate(equilibrium, .after = case) |>
+  knitr::kable(digits = 4, caption = "Simulated state at t = 1e5 (compare Section 5).")
+
+# Published values are rounded to 4 decimals (0.3333, 0.2278, ...).
+stopifnot(max(eq_chk$abs_diff) < 6e-5)
+```
+
+## Jacobian eigenvalues at E8 and E9 (Table 1)
+
+Table 1 lists the eigenvalues of the Jacobian at the equilibria of Cases 9
+and 10 to show that E8 and E9 are locally stable. The Jacobian of model (1)
+printed in Section 5 is evaluated here at the simulated equilibrium. Table 1
+prints only the real parts (the complex pairs show up as repeated values).
+
+```{r eigen}
+jacobian <- function(x, p) {
+  with(as.list(c(x, p)), {
+    Th1 <- th + th1; Th2 <- th + th2; Th3 <- th + th3; Th4 <- th + th4; Th5 <- th + th5
+    matrix(c(
+      -th - eta1 * N - eta2 * C, -eta1 * A, -eta2 * A, 0, 0, 0,
+      s1 * eta1 * N, s1 * eta1 * A - eta3 * V - Th1, 0, -eta3 * N, 0, 0,
+      s2 * eta2 * C, 0, s2 * eta2 * A - eta4 * W - Th2, 0, -eta4 * C, 0,
+      0, s3 * eta3 * V, 0, s3 * eta3 * N - eta5 * Z - Th3, 0, -eta5 * V,
+      0, 0, s4 * eta4 * (1 - r1) * W, 0, s4 * eta4 * (1 - r1) * C - Th4, 0,
+      0, 0, 0, s5 * eta5 * (1 - r2) * Z, 0, s5 * eta5 * (1 - r2) * V - Th5
+    ), 6, byrow = TRUE)
+  })
+}
+fixed_par <- c(th = 0.02, eta3 = 0.55, s1 = 0.8, s2 = 0.8, s3 = 0.24, s4 = 0.1,
+               s5 = 0.2, r1 = 0, r2 = 0)
+eig_case <- function(i) {
+  row <- cases[cases$case == i, ]
+  p <- c(fixed_par, eta1 = row$eta1, eta2 = row$eta2, eta4 = row$eta4, eta5 = row$eta5,
+         th1 = row$th1, th2 = row$th2, th3 = row$th3, th4 = row$th4, th5 = row$th5)
+  x <- unlist(end_state[end_state$case == i, state_names])
+  names(x) <- c("A", "N", "C", "V", "W", "Z")
+  sort(Re(eigen(jacobian(x, p))$values))
+}
+table1 <- list(
+  `9` = sort(c(-0.0898, -0.0455, -0.0455, -0.0034, -0.0034, -0.004)),
+  `10` = sort(c(-0.2203, -0.0198, -0.0109, -0.0109, -0.006, -0.006))
+)
+eig_chk <- bind_rows(lapply(c(9, 10), function(i) {
+  tibble(case = i, computed = eig_case(i), table1 = table1[[as.character(i)]])
+})) |>
+  mutate(abs_diff = abs(computed - table1))
+knitr::kable(eig_chk, digits = 4)
+stopifnot(
+  all(eig_chk$computed < 0),
+  # Table 1 rounds to 3-4 decimals (-0.0035 is printed as -0.004).
+  max(eig_chk$abs_diff) < 6e-4
+)
+```
+
+# Figures 1 and 2: time courses of the ten cases
+
+Replicates Figures 1 and 2 of Elaiw 2021 (one panel per case). The source
+figures are not reproduced here; the time axis (0 to 1500 time units) is the
+maintainers' choice, long enough for every case to be close to its
+equilibrium (dashed lines).
+
+```{r fig12, fig.height = 9}
+traj <- bind_rows(lapply(cases$case, solve_case, times = seq(0, 1500, by = 5))) |>
+  select(case, time, all_of(state_names)) |>
+  pivot_longer(all_of(state_names), names_to = "state", values_to = "value") |>
+  left_join(cases |> select(case, equilibrium), by = "case") |>
+  mutate(panel = paste0("Case ", case, " (", equilibrium, ")"),
+         panel = factor(panel, levels = unique(panel[order(case)])),
+         state = factor(state, levels = state_names))
+eq_lines <- published_eq |>
+  pivot_longer(-case, names_to = "state", values_to = "value") |>
+  left_join(cases |> select(case, equilibrium), by = "case") |>
+  mutate(panel = factor(paste0("Case ", case, " (", equilibrium, ")"), levels = levels(traj$panel)),
+         state = factor(state, levels = state_names))
+
+ggplot(traj, aes(time, value, colour = state)) +
+  geom_line() +
+  geom_hline(data = eq_lines, aes(yintercept = value, colour = state), linetype = "dashed",
+             linewidth = 0.3) +
+  facet_wrap(~panel, ncol = 2, scales = "free_y") +
+  labs(x = "Time (unitless)", y = "Concentration (arbitrary units)", colour = NULL,
+       caption = "Replicates Figures 1 and 2 of Elaiw 2021. Dashed: equilibria printed in Section 5.") +
+  theme_bw()
+```
+
+# Figure 3: lymphopenia raises cancer cells and virus
+
+Section 6 raises `rho1 = rho2` from 0 to 0.1 and 0.2 in Case 10. At the
+coexistence equilibrium E9 the cancer-cell and virus levels have closed forms
+(Section 3): `C9 = Theta4 / (sigma4 * eta4 * (1 - rho1))` and
+`V9 = Theta5 / (sigma5 * eta5 * (1 - rho2))`, so lymphopenia raises both by
+the factor `1 / (1 - rho)`.
+
+```{r fig3}
+rho_levels <- c(0, 0.1, 0.2)
+lymph <- bind_rows(lapply(rho_levels, function(r) {
+  solve_case(10, times = c(seq(0, 1500, by = 5), 1e5),
+             extra = c(f_lymph_ctl = r, f_lymph_antibody = r)) |>
+    mutate(rho = r)
+}))
+
+closed <- tibble(rho = rho_levels,
+                 tumor_cf = (0.02 + 1e-4) / (0.1 * 1.7 * (1 - rho)),
+                 virus_cf = (0.02 + 1e-4) / (0.2 * 1.7 * (1 - rho)))
+lymph_chk <- lymph |>
+  filter(time == 1e5) |>
+  select(rho, tumor, virus) |>
+  left_join(closed, by = "rho")
+knitr::kable(lymph_chk, digits = 5)
+stopifnot(
+  max(abs(lymph_chk$tumor - lymph_chk$tumor_cf)) < 1e-6,
+  max(abs(lymph_chk$virus - lymph_chk$virus_cf)) < 1e-6,
+  # The paper's qualitative result: both rise with rho.
+  all(diff(lymph_chk$tumor) > 0),
+  all(diff(lymph_chk$virus) > 0)
+)
+
+lymph |>
+  filter(time <= 1500) |>
+  select(rho, time, tumor, virus) |>
+  pivot_longer(c(tumor, virus), names_to = "state", values_to = "value") |>
+  mutate(state = recode(state, tumor = "Cancer cells C(t)", virus = "SARS-CoV-2 V(t)")) |>
+  ggplot(aes(time, value, colour = factor(rho))) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y") +
+  labs(x = "Time (unitless)", y = "Concentration (arbitrary units)",
+       colour = "rho1 = rho2",
+       caption = "Replicates Figure 3 of Elaiw 2021 (Case 10).") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Not applicable. The model contains no drug and no dosing, so there is no
+concentration-time profile for non-compartmental analysis. Validation is by
+the closed-form threshold numbers, the equilibria of all ten cases, the
+Table 1 eigenvalues and the closed-form lymphopenia result above (the
+mechanistic-model checks of a steady-state hold).
+
+# Assumptions and deviations
+
+* **No units.** The paper states no units for time, rates or states. The
+  file records `time_unit` and arbitrary concentration units; parameter
+  labels give dimensions relative to those (for example 1/time_unit).
+* **Default parameter set.** The paper has no single parameter set: nine
+  parameters are varied across ten cases. The file defaults to Case 10, the
+  coexistence equilibrium with both immune responses active, which is also the
+  case used for the lymphopenia analysis (Figure 3). Cases 1-9 are reproduced
+  by overriding the varied parameters, as in this vignette.
+* **No variability.** The model is deterministic, with no between-subject
+  variability or residual error, as in the source.
+* **Figure axes.** The source figures were not available alongside the text,
+  so the time axis of the replicated figures is the maintainers' choice; the
+  quantitative gates use the equilibria printed in the text instead.
+* **Parameter names.** The paper's Greek symbols are mapped to descriptive
+  names (`eta1` -> `kupt_target` and so on; see the source trace) because the
+  `eta` prefix is reserved for random effects in this library.
+
+## Errata and unresolved points
+
+* Table 1 prints one eigenvalue at E8 (Case 9) as -0.004; evaluating the
+  Jacobian at the converged equilibrium gives -0.0035, consistent with
+  rounding. The decay rate Theta4 of the E0 row in the same block is printed
+  as -0.021 where theta + theta4 = 0.0201.
