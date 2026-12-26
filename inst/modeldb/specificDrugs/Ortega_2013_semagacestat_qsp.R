@@ -36,7 +36,7 @@ Ortega_2013_semagacestat_qsp <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta")
 
-  paper_specific_parameters <- c("feff", "km2", "vmax1", "vmax2", "vmax3", "vmax4", "vmax5")
+  paper_specific_parameters <- c("feff", "km2", "vmax1", "vmax3", "vmax4", "vmax5")
   units <- list(
     time = "h",
     dosing = "mg",

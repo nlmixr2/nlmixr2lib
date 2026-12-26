@@ -78,8 +78,8 @@ scen <- list(
   list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.04)), dose = 10, label = "delta_V = 0.04"),
   list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.08)), dose = 10, label = "delta_V = 0.08"),
   list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.12)), dose = 10, label = "delta_V = 0.12"),
-  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lnmax = log(2)), dose = 10, label = "Nmax = 2"),
-  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lnmax = log(21)), dose = 10, label = "Nmax = 21")
+  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lfactor_capacity_normalization = log(2)), dose = 10, label = "Nmax = 2"),
+  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lfactor_capacity_normalization = log(21)), dose = 10, label = "Nmax = 21")
 )
 # Panels c-d have no window: push it past the end of the simulation.
 for (i in 2:4) scen[[i]]$pars <- c(scen[[i]]$pars, ltnorm_start = log(100), ltnorm_end = log(101))
@@ -155,7 +155,7 @@ ev6 <- data.frame(
 fig6a <- bind_rows(
   as.data.frame(rxode2::rxSolve(mod_typ, events = ev6)) |>
     mutate(version = "packaged (N = Nmax = 6.7)"),
-  as.data.frame(rxode2::rxSolve(mod_typ, params = c(lnmax = log(6.7 + 1)), events = ev6)) |>
+  as.data.frame(rxode2::rxSolve(mod_typ, params = c(lfactor_capacity_normalization = log(6.7 + 1)), events = ev6)) |>
     mutate(version = "Monolix code (N = Nmax + 1 = 7.7)")
 )
 

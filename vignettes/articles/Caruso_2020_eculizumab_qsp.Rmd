@@ -260,7 +260,7 @@ discuss in the Results and S4 Table).
 th <- ui$theta
 flux_tbl <- tibble::tribble(
   ~Species, ~k_pr, ~k_el, ~C_init_uM, ~C_ss_sim_uM,
-  "Surface_host", th[["k_pr_surface"]], th[["k_S"]],     12.10,   tail(sim_ss$Surface_host, 1) * 1e6,
+  "Surface_host", th[["k_pr_surface"]], th[["kdeath_erythrocyte"]],     12.10,   tail(sim_ss$Surface_host, 1) * 1e6,
   "C5",           th[["k_pr_C5"]],      th[["k_el_C5"]], 0.370,   tail(sim_ss$C5, 1) * 1e6,
   "C6",           th[["k_pr_C6"]],      th[["k_el_C6"]], 0.500,   tail(sim_ss$C6, 1) * 1e6,
   "C7",           th[["k_pr_C7"]],      th[["k_el_C7"]], 0.500,   tail(sim_ss$C7, 1) * 1e6,

@@ -25,8 +25,8 @@ Hope_2019_fluconazole <- function() {
   )
   vignette <- "Hope_2019_fluconazole"
   paper_specific_parameters <- c(
-    "lc50k_r", "lc50k_s", "lhk_r", "lhk_s", "lic_r", "lic_s", "lkcp", "lkgmax_r", "lkkmax_r",
-    "lkkmax_s", "lkpc", "lksc"
+    "lc50k_r", "lc50k_s", "lhk_r", "lhk_s", "lic_r", "lic_s", "lkgmax_r", "lkkmax_r",
+    "lkkmax_s", "lksc"
   )
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

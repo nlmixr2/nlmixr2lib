@@ -20,7 +20,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
   paper_specific_parameters <- c(
 
-    "fuMet", "fuSun", "kg", "lalpha50", "lclMet", "lclSun", "lemaxVegf", "lkaMet", "lkaSun",
+    "fuMet", "fuSun", "kg", "lalpha50", "lclSun", "lemaxVegf", "lkaMet", "lkaSun",
 
     "lkdVegf", "lkoutVegf", "lqMet", "lqSun", "lvcMet", "lvcSun", "lvegfHostBl", "lvegfTotalBl",
 

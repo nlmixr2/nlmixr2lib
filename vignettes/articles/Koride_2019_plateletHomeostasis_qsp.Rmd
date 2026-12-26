@@ -148,7 +148,7 @@ megakaryocyte differentiation (`Emax = 0`) reproduces the direction and the
 qualitatively).
 
 ```{r figure-2}
-mpl <- rxode2::rxSolve(mod, ev0, params = c(gJ2 = 0, Emax = 0), returnType = "data.frame")
+mpl <- rxode2::rxSolve(mod, ev0, params = c(gJ2 = 0, emax_megakaryocyte_differentiation = 0), returnType = "data.frame")
 
 plt_mpl <- tail(mpl$PLT, 1)
 tpo_mpl <- tail(mpl$TPOblood, 1)

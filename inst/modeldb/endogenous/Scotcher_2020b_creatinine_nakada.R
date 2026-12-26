@@ -30,7 +30,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     sep = " "
   )
   vignette <- "Scotcher_2020b_creatinine"
-  paper_specific_parameters <- c("f_reab", "ft_oat2")
+  paper_specific_parameters <- c("ft_oat2")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list()

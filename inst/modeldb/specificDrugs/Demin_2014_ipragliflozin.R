@@ -21,7 +21,7 @@ Demin_2014_ipragliflozin <- function() {
     sep = " "
   )
   vignette <- "Demin_2014_sglt2_inhibitors"
-  paper_specific_parameters <- c("kreab", "ksec", "lagabs")
+  paper_specific_parameters <- c("ksec", "lagabs")
   units <- list(
     time = "h",
     dosing = "mg",

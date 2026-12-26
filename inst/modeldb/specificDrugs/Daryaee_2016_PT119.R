@@ -15,7 +15,7 @@ Daryaee_2016_PT119 <- function() {
     sep = " "
   )
   vignette <- "Daryaee_2016_saFabI"
-  paper_specific_parameters <- c("es0", "k4", "kgrowth", "kkillmax", "pm_ki")
+  paper_specific_parameters <- c("es0", "k4", "kgrowth", "pm_ki")
   units <- list(
     time = "h",
     dosing = "none (inhibitor concentration supplied via the CP_PT119_UM covariate, uM)",

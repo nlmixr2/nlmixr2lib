@@ -207,7 +207,7 @@ ss_summary <- list()
 
 for (nm in names(mods)) {
   m <- mods[[nm]]
-  cfumax_log <- m$theta[["log10cfumax"]]
+  cfumax_log <- m$theta[["log10_cfumax"]]
 
   # 1. Growth control from published inoculum
   s_gc <- rxode2::rxSolve(m, ev_ss, returnType = "data.frame", maxsteps = 1e6)
@@ -217,7 +217,7 @@ for (nm in names(mods)) {
   # 2. Steady-state hold and 3. Perturbation recovery (0.5x and 2x CFUmax)
   solve_mult <- function(mult) {
     p <- m$theta
-    p[["log10cfu0"]] <- cfumax_log + log10(mult)
+    p[["log10_cfu0"]] <- cfumax_log + log10(mult)
     rxode2::rxSolve(m, p, ev_ss, returnType = "data.frame", maxsteps = 1e6)
   }
 
@@ -243,7 +243,7 @@ for (nm in names(mods)) {
 
   ss_summary[[nm]] <- data.frame(
     strain         = nm,
-    log10cfumax    = cfumax_log,
+    log10_cfumax    = cfumax_log,
     gc_t48         = s_gc$log_cfu[s_gc$time == 48],
     gc_t96         = end_gc,
     ss_max_drift   = max_hold_drift,
@@ -256,7 +256,7 @@ ss_tab <- dplyr::bind_rows(ss_summary)
 ss_tab |>
   dplyr::rename(
     "Strain"              = strain,
-    "Target Log10 CFUmax" = log10cfumax,
+    "Target Log10 CFUmax" = log10_cfumax,
     "Growth ctrl 48 h"    = gc_t48,
     "Growth ctrl 96 h"    = gc_t96,
     "SS hold max drift"   = ss_max_drift,

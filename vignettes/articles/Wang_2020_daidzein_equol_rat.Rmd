@@ -98,10 +98,10 @@ Daidzein enters as a single oral dose into the small-intestine lumen; a dose of
 0.25 kg, daidzein MW 254.23 g/mol).
 
 ```{r cohort}
-BW <- 0.25 # kg, reference rat body weight (model default)
+bw <- 0.25 # kg, reference rat body weight (model default)
 MW_daidzein <- 254.23 # g/mol
 
-dose_umol <- function(mg_per_kg) mg_per_kg * BW * 1000 / MW_daidzein
+dose_umol <- function(mg_per_kg) mg_per_kg * bw * 1000 / MW_daidzein
 
 # Single oral daidzein dose into the small-intestine lumen, observed 0-4 h
 # (the window Wang 2020 reports Cmax over; Figure 6 / Tables S1-S2).

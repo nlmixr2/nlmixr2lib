@@ -40,7 +40,7 @@ Ortega_2013_dph111122_hekappwt_invitro <- function() {
 
   paper_specific_parameters <- c(
 
-    "k99", "kiu1", "kiu2", "km2", "vmax1", "vmax2", "vmax3", "vmax4", "vmax5"
+    "k99", "kiu1", "kiu2", "km2", "vmax1", "vmax3", "vmax4", "vmax5"
 
   )
   units <- list(

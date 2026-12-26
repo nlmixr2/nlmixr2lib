@@ -48,8 +48,7 @@ Palmer_2014_anakinra_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "bl_beta_cell", "bl_f_pi", "bl_glucose", "bl_il1ra", "bl_isc", "il1b_healthy", "k_placebo",
-    "k_rep", "kf_pi", "kglucose", "ki_il1ra", "kmf_pi", "kmfg_pi", "kmha", "kmhr", "kmla", "kmlr",
+    "bl_beta_cell", "bl_f_pi", "bl_glucose", "bl_il1ra", "bl_isc", "il1b_healthy", "k_rep", "kf_pi", "kglucose", "ki_il1ra", "kmf_pi", "kmfg_pi", "kmha", "kmhr", "kmla", "kmlr",
     "kms_isc", "kxg", "kxgi", "kxi", "lambda_a1c", "tgl", "vf_pi", "vfg_pi", "vh", "vha", "vhr",
     "vla", "vlr", "vs_isc", "xfg_pi", "xha", "xhr", "xla", "xlr"
   )

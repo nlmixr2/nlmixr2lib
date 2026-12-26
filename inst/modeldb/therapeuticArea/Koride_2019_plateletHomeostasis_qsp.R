@@ -64,11 +64,9 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
 
   paper_specific_parameters <- c(
 
-    "AMK", "Emax", "KAMR", "KBJ1", "KBJ2", "KBM", "KJ1", "KTM", "KTp", "PMK", "basalIL6",
+    "AMK", "KAMR", "KBJ1", "KBJ2", "KJ1", "KTM", "KTp", "PMK", "basalIL6",
 
-    "basalMB", "basalT", "dAMR", "dIL6", "dMK", "dPaging", "dPimmune", "dT", "dTB", "dTBM", "eps",
-
-    "fConsume", "gJ1", "gJ2", "gMK", "ic50MBil6", "ic50MBtpo", "ic50MKdiff", "ic50MKprolif",
+    "basalMB", "basalT", "dAMR", "dIL6", "dMK", "dPaging", "dPimmune", "dT", "dTB", "dTBM", "fConsume", "gJ1", "gJ2", "gMK", "ic50MBil6", "ic50MBtpo", "ic50MKdiff", "ic50MKprolif",
 
     "ic50TPOil6", "ic50TPOplt", "kMB", "kMK", "kPJ1", "kPJ2", "kT1", "kT2", "kTc", "kTcM", "wT"
 

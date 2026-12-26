@@ -107,7 +107,7 @@ param_trace <- tibble::tribble(
   "il1b_healthy",  "IL1bH",       "0.05",                   "ng/mL",           "Suppl. 4 p. 6 (50 pg/mL); Suppl. 5 il1bH -> 0.0005*100",
   "bl_il1b",       "il1b0",       "4.834255667607401",      "ng/mL",           "Table S1 (~5); Suppl. 5 initConds / paramsIl1b",
   "bl_il1ra",      "il1ra(0)",    "40",                     "ng/mL",           "Table S1 (healthy 25); Suppl. 5 dState",
-  "k_placebo",     "kplacebo",    "0.00137",                "ng/mL/day",       "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
+  "slope_placebo",     "kplacebo",    "0.00137",                "ng/mL/day",       "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
   "k1_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
   "k2_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
   "bl_beta_cell",  "b(0)",        "40",                     "%",               "Table S1 (healthy 100); Suppl. 5 dState",
@@ -336,7 +336,7 @@ mod_nd <- ui |>
     bl_il1b = 0.05,
     bl_il1ra = 25,
     bl_glucose = 5.0,
-    k_placebo = 0
+    slope_placebo = 0
   )
 
 ev_nd <- tibble::tibble(

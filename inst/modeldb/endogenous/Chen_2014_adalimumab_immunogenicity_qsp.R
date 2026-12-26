@@ -15,7 +15,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
   vignette <- "Chen_2014_adalimumab_immunogenicity_qsp"
   paper_specific_parameters <- c(
     "BRN", "CCM", "CCN", "KMS", "KRb", "Kab", "KpMM", "KpMN", "ME0", "NB0", "NT0", "Vdc", "Vendo",
-    "Vp", "alphaAb", "alphaAgE", "betaAB", "betaAT", "betaAb", "betaAgE", "betaCmp", "betaFT",
+    "alphaAb", "alphaAgE", "betaAB", "betaAT", "betaAb", "betaAgE", "betaCmp", "betaFT",
     "betaID", "betaLP", "betaMB", "betaMD", "betaMHC", "betaMS", "betaMT", "betaNT", "betaPM",
     "betaPep", "betaSP", "cp0conc", "deltaID", "deltaMB", "deltaMT", "deltaNB", "deltaNT",
     "fracB1", "fracB2", "fracT1", "iDC0", "kExt", "kIntCplx", "kaAg", "koffC", "koffT", "konMHC",

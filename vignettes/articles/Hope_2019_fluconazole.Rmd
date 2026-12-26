@@ -99,8 +99,8 @@ paper <- list(
   ka = c(mean = 4.383, median = 1.031),
   cl = c(mean = 0.794, median = 0.624), # L/h
   vc = c(mean = 18.136, median = 10.464), # L
-  kcp = c(mean = 10.341, median = 0.260), # 1/h
-  kpc = c(mean = 15.603, median = 14.915), # 1/h
+  k12 = c(mean = 10.341, median = 0.260), # 1/h
+  k21 = c(mean = 15.603, median = 14.915), # 1/h
   kcs = c(mean = 27.805, median = 27.189), # 1/h
   ksc = c(mean = 35.756, median = 39.671), # 1/h
   v_csf = c(mean = 16.293, median = 13.425), # L

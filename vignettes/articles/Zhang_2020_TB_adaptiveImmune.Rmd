@@ -58,7 +58,7 @@ tab1 <- tibble::tribble(
   "b50",    7.86,   4.65,
   "hill_b", 3.11,   1.00,     # nude gammaB not tabulated; set to Hill initial 1
   "imax_t", 0.702,  0.462,    # KT 70.2% / 46.2%
-  "t50",    17.4,   19.2,
+  "kgrow_t50",    17.4,   19.2,
   "hill_t", 5.00,   4.78
 )
 file_vals <- tab1 |>
@@ -168,7 +168,7 @@ imm_cfu <- function(t, logb) {
   t[["imax_b"]] * b^t[["hill_b"]] / (cfu50^t[["hill_b"]] + b^t[["hill_b"]])
 }
 imm_time <- function(t, days) {
-  t[["imax_t"]] * days^t[["hill_t"]] / (t[["t50"]]^t[["hill_t"]] + days^t[["hill_t"]])
+  t[["imax_t"]] * days^t[["hill_t"]] / (t[["kgrow_t50"]]^t[["hill_t"]] + days^t[["hill_t"]])
 }
 logb_grid <- seq(0.5, 10, by = 0.05)
 day_grid <- seq(0, 60, by = 0.5)
@@ -192,7 +192,7 @@ for (s in c("balbc", "nude")) {
   stopifnot(
     # Half-maximum at b50 and t50.
     isTRUE(all.equal(imm_cfu(t, t[["b50"]]),  t[["imax_b"]] / 2, tolerance = 1e-8)),
-    isTRUE(all.equal(imm_time(t, t[["t50"]]), t[["imax_t"]] / 2, tolerance = 1e-8)),
+    isTRUE(all.equal(imm_time(t, t[["kgrow_t50"]]), t[["imax_t"]] / 2, tolerance = 1e-8)),
     # Saturation at the reported maxima.
     isTRUE(all.equal(imm_cfu(t, 12),  t[["imax_b"]], tolerance = 1e-3)),
     isTRUE(all.equal(imm_time(t, 1e4), t[["imax_t"]], tolerance = 1e-6))
@@ -220,7 +220,7 @@ s <- rxode2::rxSolve(u, ev, params = c(binoc = 2), returnType = "data.frame")
 i_peak <- which.max(s$log_cfu)
 Bp <- 10^s$log_cfu[i_peak]; tp <- s$time[i_peak]
 fcfu <- t[["imax_b"]] * Bp^t[["hill_b"]] / ((10^t[["b50"]])^t[["hill_b"]] + Bp^t[["hill_b"]])
-ftime <- t[["imax_t"]] * tp^t[["hill_t"]] / (t[["t50"]]^t[["hill_t"]] + tp^t[["hill_t"]])
+ftime <- t[["imax_t"]] * tp^t[["hill_t"]] / (t[["kgrow_t50"]]^t[["hill_t"]] + tp^t[["hill_t"]])
 net <- t[["kg"]] * (1 - fcfu) * (1 - ftime) - t[["kd"]]
 cat(sprintf("peak at %.1f d, burden %.2f log10 CFU; f_CFU %.3f, f_time %.3f; net %.4f /day\n",
             tp, log10(Bp), fcfu, ftime, net))
@@ -243,8 +243,8 @@ below the primary-infection trajectory from the same starting point.
 
 ```{r relapse}
 ev <- rxode2::et(seq(0, 42, by = 0.5))
-primary <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, t50 = 17.4), returnType = "data.frame")
-recall  <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, t50 = 6.59), returnType = "data.frame")
+primary <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, kgrow_t50 = 17.4), returnType = "data.frame")
+recall  <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, kgrow_t50 = 6.59), returnType = "data.frame")
 rel <- dplyr::bind_rows(
   transform(primary, scenario = "primary (T50 = 17.4 d)"),
   transform(recall,  scenario = "recall (T50 = 6.59 d)")

@@ -647,7 +647,7 @@ stopifnot(!anyDuplicated(unique(ev_fig6a[, c("id", "time", "evid", "cmt")])))
 sim_fig6a <- rxode2::rxSolve(
   mod_qsp,
   events = ev_fig6a,
-  params = c(lnmax = log(30), lkma0 = log(1.67e-2), live0 = 3000),
+  params = c(lfold_cell_capacity = log(30), lkma0 = log(1.67e-2), live0 = 3000),
   keep = "arm",
   rtol = 1e-8,
   atol = 1e-10

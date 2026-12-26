@@ -28,7 +28,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
 
   paper_specific_parameters <- c(
 
-    "KD", "K_pdl", "K_tcd", "SR", "TVmax", "ab_ratio", "alpha_rt", "delta_dsb", "e_kill", "kLN",
+    "K_pdl", "K_tcd", "SR", "TVmax", "alpha_rt", "delta_dsb", "e_kill", "kLN",
 
     "lsl", "mu_dam", "r_tum", "tv0"
 

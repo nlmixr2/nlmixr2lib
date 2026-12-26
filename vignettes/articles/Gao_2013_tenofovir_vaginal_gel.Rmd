@@ -238,8 +238,8 @@ what the summary sentence "as epithelial thickness increases and vaginal fluid
 dilution decreases" describes. We use the data-consistent pairing.
 
 ```{r table3}
-variant <- function(hE, kD) {
-  s <- solve_std(params = c(hE = hE, kD = kD))
+variant <- function(hE, k_gel_dilution) {
+  s <- solve_std(params = c(hE = hE, k_gel_dilution = k_gel_dilution))
   st <- nca_summary(s, "Cstroma")
   c(tmax = unname(st["tmax"]), Cmax = unname(st["Cmax"]))
 }

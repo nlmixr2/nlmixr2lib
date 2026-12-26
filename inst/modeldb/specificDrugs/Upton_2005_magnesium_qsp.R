@@ -16,8 +16,6 @@ Upton_2005_magnesium_qsp <- function() {
 
   paper_specific_parameters <- c(
 
-    "CL",
-
     "CNT",
 
     "CPLratio",

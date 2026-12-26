@@ -488,13 +488,13 @@ Each of the five PBAD kinetic rate constants ($k_p, k_c, k_a, k_i, k_l$) is pert
 ev_2yr <- rxode2::et(c(0, 730))
 base_di_i <- c(
   conc_agnp = 28.35, dp_um = 1.87,
-  k_phag = kp, k_clear = kc, k_apop_macrophage = ka, k_interstitium = ki, k_lnode = kl
+  kphag = kp, k_clear = kc, k_apop_macrophage = ka, k_interstitium = ki, k_lnode = kl
 )
 base_ug <- rxode2::rxSolve(mod_34, events = ev_2yr, params = base_di_i,
                            rtol = 1e-10, atol = 1e-12)$lung_burden[2] * 1000
 
 sens_params <- c(
-  k_phag = "kp (phagocytosis)",
+  kphag = "kp (phagocytosis)",
   k_clear = "kc (clearance)",
   k_apop_macrophage = "ka (apoptosis)",
   k_interstitium = "ki (alveolar -> interstitium)",
@@ -523,8 +523,8 @@ sens_df <- lapply(names(sens_params), function(nm) {
 # (2) kp is the only rate constant whose 10x increase raises lung burden.
 stopifnot(
   sens_df$param_key[which.max(sens_df$span_ug)] == "k_lnode",
-  sens_df$x10_ug[sens_df$param_key == "k_phag"] > base_ug,
-  all(sens_df$x10_ug[sens_df$param_key != "k_phag"] < base_ug)
+  sens_df$x10_ug[sens_df$param_key == "kphag"] > base_ug,
+  all(sens_df$x10_ug[sens_df$param_key != "kphag"] < base_ug)
 )
 
 sens_plot <- sens_df |>

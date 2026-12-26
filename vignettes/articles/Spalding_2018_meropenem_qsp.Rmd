@@ -96,7 +96,7 @@ trace_tbl <- tibble::tribble(
   "psi", "psi_sph", "1.2e-5", "1.2e-5", "1/min", "Table 2, Table 3",
   "rho", "rho_kill", "1.7e-3", "1.7e-3", "1/min", "Table 2, Table 3",
   "rho_tilde", "rho_bind", "2.9e-3", "8.2e-3", "ug/(mL*OD*min)", "Table 2, Table 3 (LHS-selected)",
-  "T50", "t50", "0.47", "0.47", "ug/mL", "Table 3, Eqs 2-3, Methods prose*",
+  "T50", "ec50_transition", "0.47", "0.47", "ug/mL", "Table 3, Eqs 2-3, Methods prose*",
   "A50", "a50", "0.13", "0.13", "ug/mL", "Table 3, Eqs 2, 4, Methods prose*",
   "H0 (A0 = 2 ug/mL)", "h0", "0.23", "0.22", "OD", "Table 4 (0.17 at A0 = 0 in Eq 10)",
   "N(0)", "n0", "fixed(1)", "fixed(1)", "fraction", "Eq 6 (by definition)",

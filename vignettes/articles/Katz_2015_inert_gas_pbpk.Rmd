@@ -117,28 +117,28 @@ mod <- readModelDb("Katz_2015_xenon_pbpk")
 # fat_rich, fat_poor, liver, rich_perf, poor_perf, muscle, brain.
 phys <- list(
   human = c(
-    bw = 70, co = 6.0, av = 4.875,
+    bw = 70, qc = 6.0, av = 4.875,
     frac_fat_rich = 0.04, frac_fat_poor = 0.01, frac_liver = 0.26,
     frac_rich_perf = 0.3303, frac_poor_perf = 0.01, frac_muscle = 0.24, frac_brain = 0.093,
     vf_fat_rich = 0.09, vf_fat_poor = 0.09, vf_liver = 0.06,
     vf_rich_perf = 0.0624, vf_poor_perf = 0.24, vf_muscle = 0.44, vf_brain = 0.0176
   ),
   pig = c(
-    bw = 25, co = 2.060, av = 2.34,
+    bw = 25, qc = 2.060, av = 2.34,
     frac_fat_rich = 0.1747, frac_fat_poor = 0, frac_liver = 0.3052,
     frac_rich_perf = 0.1829, frac_poor_perf = 0.0553, frac_muscle = 0.2523, frac_brain = 0.0296,
     vf_fat_rich = 0.3, vf_fat_poor = 0.09, vf_liver = 0.0294,
     vf_rich_perf = 0.0697, vf_poor_perf = 0.1269, vf_muscle = 0.4, vf_brain = 0.004
   ),
   rat = c(
-    bw = 0.25, co = 0.083, av = 0.117,
+    bw = 0.25, qc = 0.083, av = 0.117,
     frac_fat_rich = 0.09, frac_fat_poor = 0, frac_liver = 0.25,
     frac_rich_perf = 0.484, frac_poor_perf = 0, frac_muscle = 0.15, frac_brain = 0.026,
     vf_fat_rich = 0.07, vf_fat_poor = 0.09, vf_liver = 0.04,
     vf_rich_perf = 0.0497, vf_poor_perf = 0.24, vf_muscle = 0.676, vf_brain = 0.0003
   ),
   mouse = c(
-    bw = 0.025, co = 0.017, av = 0.025,
+    bw = 0.025, qc = 0.017, av = 0.025,
     frac_fat_rich = 0.09, frac_fat_poor = 0, frac_liver = 0.25,
     frac_rich_perf = 0.415, frac_poor_perf = 0, frac_muscle = 0.15, frac_brain = 0.095,
     vf_fat_rich = 0.10, vf_fat_poor = 0.09, vf_liver = 0.055,
@@ -312,7 +312,7 @@ brain_thalf <- function(wt) {
   f <- (wt / 70)
   p <- phys$human
   p["bw"] <- wt
-  p["co"] <- 6.0 * f^0.75
+  p["qc"] <- 6.0 * f^0.75
   p["av"] <- 4.875 * f^0.75
   d <- rxode2::rxSolve(
     mod, ev7, params = c(p, pc$xenon$human),

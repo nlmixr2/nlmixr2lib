@@ -34,8 +34,6 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
   )
   vignette <- "Wang_2020_daidzein_equol_rat"
   paper_specific_parameters <- c(
-    "BW",
-    "Ka",
     "Kb",
     "Kll",
     "KmLDAI4iG",
@@ -57,7 +55,6 @@ Wang_2020_daidzein_equol_rat_pbpk <- function() {
     "PREQU",
     "PSDAI",
     "PSEQU",
-    "QC",
     "QLc",
     "QRc",
     "QSc",

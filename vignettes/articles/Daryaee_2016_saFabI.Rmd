@@ -108,7 +108,7 @@ values; `k4` is given here in 1/h.
 
 ```{r parsets}
 invitro <- tibble::tribble(
-  ~compound, ~k4_h,     ~pm_ki, ~m,   ~kgrowth, ~kkillmax, ~mic_uM, ~tR_h, ~PAE_obs_h,
+  ~compound, ~k4_h,     ~pm_ki, ~m,   ~kgrowth, ~kkill, ~mic_uM, ~tR_h, ~PAE_obs_h,
   "PT55",    0.36 * 60, 0.017,  0.88, 1.2,      1.8,       39,      0.04,  0.25,
   "PT447",   0.017 * 60, 0.01,  0.80, 1.2,      1.7,       8,       0.50,  0.91,
   "PT119",   0.016 * 60, 0.041, 0.45, 1.2,      2.1,       2,       1.78,  1.03,
@@ -117,7 +117,7 @@ invitro <- tibble::tribble(
 knitr::kable(invitro, caption = "In vitro PAE fits (Table 2 output), with Table 1 tR and PAE.")
 
 invivo <- tibble::tribble(
-  ~compound, ~dose_mgkg, ~k4_h,      ~pm_ki, ~m,  ~kgrowth, ~kkillmax, ~fu,  ~Vd_Lkg, ~CL_Lhkg, ~ka_h,
+  ~compound, ~dose_mgkg, ~k4_h,      ~pm_ki, ~m,  ~kgrowth, ~kkill, ~fu,  ~Vd_Lkg, ~CL_Lhkg, ~ka_h,
   "PT55",    100,        0.42 * 60,  0.04,   0.2, 0.73,     1.5,       0.05, 33,      20.0,     3.5,
   "PT119",   100,        0.022 * 60, 0.001,  0.1, 0.66,     1.67,      0.01, 40,      7.4,      1.7
 )
@@ -138,7 +138,7 @@ The numerical solve must match it.
 ```{r closed-form}
 mod <- readModelDb("Daryaee_2016_PT119")
 
-k4 <- 0.96; pm_ki <- 0.041; m <- 0.45; kgrowth <- 1.2; kkillmax <- 2.1
+k4 <- 0.96; pm_ki <- 0.041; m <- 0.45; kgrowth <- 1.2; kkill <- 2.1
 beta <- 1 + m; N0 <- 1e6; es0 <- 0.6896552
 C <- 8 # uM (4x MIC for PT119)
 kappa <- k4 * (1 + C * pm_ki / beta)
@@ -150,8 +150,8 @@ sim <- rxode2::rxSolve(
   covsInterpolation = "locf", returnType = "data.frame"
 )
 # Eqn S14 and the es solution of eqn S11.
-N_s14 <- N0 * exp((kgrowth - kkillmax * (1 - esss)) * tt +
-  kkillmax * (es0 - esss) / kappa * (1 - exp(-kappa * tt)))
+N_s14 <- N0 * exp((kgrowth - kkill * (1 - esss)) * tt +
+  kkill * (es0 - esss) / kappa * (1 - exp(-kappa * tt)))
 es_s11 <- esss + (es0 - esss) * exp(-kappa * tt)
 
 stopifnot(
@@ -179,7 +179,7 @@ ctrl <- rxode2::rxSolve(
 net_rate <- (log(tail(ctrl$bact, 1)) - log(ctrl$bact[1])) / max(tt)
 stopifnot(
   all(abs(ctrl$es - 1 / beta) < 1e-6),
-  abs(net_rate - (kgrowth - kkillmax * (1 - 1 / beta))) < 1e-6
+  abs(net_rate - (kgrowth - kkill * (1 - 1 / beta))) < 1e-6
 )
 cat("Drug-free net growth rate:", round(net_rate, 4), "/h (es held at 1/beta).\n")
 ```
@@ -239,12 +239,12 @@ concentration and those values are not tabulated.
 # Both control and treated solves use the compound's own parameters; only es0
 # differs (uninhibited equilibrium for the control, a common engaged 0.2 for the
 # treated regrowth phase).
-pae_one <- function(k4_h, pm_ki, m, kgrowth, kkillmax, es_start) {
+pae_one <- function(k4_h, pm_ki, m, kgrowth, kkill, es_start) {
   t_plus1(
     rxode2::rxSolve(
       mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
       params = c(es0 = es_start, k4 = k4_h, pm_ki = pm_ki, m = m,
-                 kgrowth = kgrowth, kkillmax = kkillmax),
+                 kgrowth = kgrowth, kkill = kkill),
       covsInterpolation = "locf", returnType = "data.frame"
     )$bact
   )
@@ -253,8 +253,8 @@ pae_cmpd <- invitro |>
   rowwise() |>
   mutate(
     PAE_model_h =
-      pae_one(k4_h, pm_ki, m, kgrowth, kkillmax, 0.2) -
-      pae_one(k4_h, pm_ki, m, kgrowth, kkillmax, 1 / (1 + m))
+      pae_one(k4_h, pm_ki, m, kgrowth, kkill, 0.2) -
+      pae_one(k4_h, pm_ki, m, kgrowth, kkill, 1 / (1 + m))
   ) |>
   ungroup()
 pt55 <- pae_cmpd$PAE_model_h[pae_cmpd$compound == "PT55"]

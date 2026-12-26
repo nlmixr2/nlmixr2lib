@@ -4,8 +4,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
   vignette <- "Stamatelos_2011_arsenic_hepatocyte"
   paper_specific_parameters <- c(
     "Kd1", "Kd2", "Kd3", "Kid", "Kim", "Kmd", "Kmm", "Kmt1", "Kmt2", "TR0", "TRC", "Vmaxd",
-    "Vmaxm", "Vmaxt1", "Vmaxt2", "fA", "fGSHd", "fGSHm", "iAsIIIinit", "kATGint", "kDMAG",
-    "kDMAIIIint", "kDMAext", "kMADGint", "kMMAIIIint", "kMMAext", "kTR", "kTRinact", "kain",
+    "Vmaxm", "Vmaxt1", "Vmaxt2", "fGSHd", "fGSHm", "iAsIIIinit", "kATGint", "kDMAG",
+    "kDMAIIIint", "kDMAext", "kMADGint", "kMMAIIIint", "kMMAext", "kTRinact", "kain",
     "kgin", "kiAsIIIint", "kinf", "kmin", "koxd", "koxm", "n2", "nTR"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")

@@ -123,11 +123,11 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
 
     "k_Delay_L", "k_Delay_bm", "k_Delay_ly", "k_FL", "k_LY", "k_MEB", "k_MGB", "k_PEB", "k_PGB",
 
-    "k_RET", "k_S", "k_a_F", "k_a_L", "k_deg_EPO", "k_e_F", "k_e_L", "k_el_EPO", "k_int_EPO",
+    "k_RET", "k_a_F", "k_a_L", "k_deg_EPO", "k_e_F", "k_el_EPO", "k_int_EPO",
 
     "k_m_F", "k_m_GRA_F", "k_m_GRA_P", "k_m_P", "k_off_EPO", "k_on_EPO", "k_sc_F", "k_sc_P",
 
-    "k_u_F", "k_u_P", "omega_P_b", "omega_P_nor", "s_ERY_nor", "theta_E", "theta_G", "w_BE",
+    "k_u_F", "omega_P_b", "omega_P_nor", "s_ERY_nor", "theta_E", "theta_G", "w_BE",
 
     "w_CE", "w_E", "w_G", "w_G6", "w_GRA", "w_MEB", "w_PEB", "w_RET", "w_S"
 
