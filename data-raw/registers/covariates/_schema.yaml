@@ -1,0 +1,36 @@
+register: covariates
+data_object: covariateRegister
+extends: ../_schema-common.yaml
+required: [names, type, description]
+permitted: [names, name_notes, pattern, type, type_qualifier, description, units,
+            scope, scope_qualifier, reference_category, source_aliases,
+            example_models, notes]
+fields:
+  description:
+    type: character
+    len: 1
+  units:
+    type: character
+    len: 1
+  type:
+    type: character
+    len: 1
+    choices: [binary, continuous, categorical, count]
+  scope:
+    type: character
+    len: 1
+    choices: [general, specific]
+  scope_qualifier:
+    type: character
+    len: 1
+    comment: the therapeutic area a `general` scope was ratified for, e.g. oncology
+  reference_category:
+    type: character
+    len: 1
+    comment: >
+      Only for a binary or categorical covariate. The reference of a continuous or
+      count covariate is read from the equation, so carrying one here is an error --
+      the rule .covariateDataFields enforces by hand today.
+rules:
+  - when: {type: [continuous, count]}
+    then_absent: [reference_category]
