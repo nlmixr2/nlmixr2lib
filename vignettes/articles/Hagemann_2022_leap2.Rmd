@@ -1,0 +1,639 @@
+---
+title: "LEAP2 (Hagemann 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LEAP2 (Hagemann 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Hagemann_2022_leap2")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Cell Reports Medicine 2022;3(4):100582](https://doi.org/10.1016/j.xcrm.2022.100582)
+* Open-access full text: [PMC9043997](https://pmc.ncbi.nlm.nih.gov/articles/PMC9043997/)
+
+# Population
+
+Hagemann et al. (2022) investigated the metabolic and appetite-suppressing
+effects of exogenous liver-expressed antimicrobial peptide 2 (LEAP2) in a
+randomized, double-blind, placebo-controlled crossover trial of 20 healthy,
+lean, young Caucasian men conducted at Copenhagen University Hospital -- Herlev
+and Gentofte, Denmark (Table 1 of Hagemann 2022). Inclusion criteria were
+Caucasian males aged 18-25 years with BMI 20-30 kg/m^2, normal renal and
+hepatic function, HbA1c <= 48 mmol/mol, and no first-degree family history of
+diabetes. Across the 20 crossover participants, median (IQR) baseline
+characteristics were age 23 (20-25) years, body weight 80.3 (74.9-88.2) kg,
+height 1.87 (1.81-1.92) m, BMI 23.1 (22.3-25.0) kg/m^2, fasting plasma glucose
+5.2 (5.0-5.3) mmol/L, and HbA1c 32 (29-33) mmol/mol.
+
+To characterize the pharmacokinetics of exogenous LEAP2, 8 of the 20
+participants completed an additional single-day intravenous infusion study
+(STAR Methods, "Pharmacokinetic parameters of LEAP2 in healthy men"; Document
+S1, Figure S1). After a 12-h fast, each subject received a 10-min loading
+infusion of LEAP2 at ~101 pmol/kg/min followed by a 110-min maintenance
+infusion at ~25 pmol/kg/min (total infusion duration 120 min), followed by a
+150-min wash-out period. Arterialized venous blood was sampled every 15 min
+from -30 to 270 min, plus intensive wash-out samples at 118, 122, 124, 127,
+and 130 min. Plasma LEAP2 was measured with an in-house N-terminal
+radioimmunoassay (detection range 5-500 pmol/L; intra- and inter-assay
+variation < 12%).
+
+The same metadata are stored programmatically in `ui$population`
+(`rxode2::rxode(readModelDb("Hagemann_2022_leap2"))$population`).
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Hagemann_2022_leap2.R`
+carries an inline provenance comment. The table below collects the source
+locations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(0.86)` L/min (0.86 +/- 0.17 L/min) | Results, "Pharmacokinetic parameters of exogenous LEAP2 in healthy men" |
+| `lvc` (`Vc`) | `log(14)` L (14 +/- 5.3 L) | Results, "Pharmacokinetic parameters of exogenous LEAP2 in healthy men" |
+| `lkin` (`kin`) | `log(1.9)` nmol/min (1.9 +/- 0.14 nmol/min) | Results, "Pharmacokinetic parameters of exogenous LEAP2 in healthy men" |
+| Derived `t1/2` | 11.28 min (`ln(2) * 14 / 0.86`; paper reports 9.1 +/- 2.5 min) | Results, "Pharmacokinetic parameters of exogenous LEAP2 in healthy men" |
+| `propSd` | `fixed(0)` (fraction) | Not reported in source; set to 0 for typical-value simulation |
+| `d/dt(central) = kin - (CL / Vc) * central` | One-compartment constant endogenous production + linear elimination | STAR Methods, "Quantification and statistical analysis" (Monolix 2019R1, SAEM) |
+| `central(0) = kin / kel` | Endogenous steady-state initial condition | STAR Methods, "Quantification and statistical analysis" |
+| Molar-to-mass equivalence | 25 pmol/kg/min = 115 ng/kg/min (4.60 ng/pmol) | STAR Methods, "Clinical study design and experimental procedures" |
+
+## Dimensional analysis
+
+Because LEAP2 is both an endogenous circulating hormone and an infused peptide,
+all equations in the model are encoded natively in the paper's molar and minute
+units so that no molecular-weight constant enters `ini()` or `model()`.
+
+| Quantity / term | Expression | Units | Check |
+|---|---|---|---|
+| `cl` | `exp(lcl)` | `L/min` | Matches reported metabolic clearance rate |
+| `vc` | `exp(lvc)` | `L` | Matches reported volume of distribution |
+| `kin` | `exp(lkin)` | `nmol/min` | Matches reported endogenous production rate |
+| `kel` | `cl / vc` | `(L/min) / L = 1/min` | First-order elimination rate constant |
+| `central(0)` | `kin / kel` | `(nmol/min) / (1/min) = nmol` | Endogenous baseline amount in central compartment |
+| `d/dt(central)` | `kin - kel * central` | `nmol/min - (1/min) * nmol = nmol/min` | Dimensionally consistent; IV doses enter in `nmol` |
+| `Cc` | `central / vc` | `nmol / L = nmol/L` | Plasma molar concentration |
+| `Cc_ng_mL` (vignette) | `Cc * 4.60` | `(nmol/L) * (ng/pmol) = ng/mL` | Paper equivalence: `115 / 25 = 4.60 ng/pmol` |
+
+# Endogenous steady-state, mass-balance, and perturbation checks
+
+Before simulating exogenous infusions, we verify the endogenous turnover
+equilibrium: (1) unperturbed steady-state hold, (2) symbolic and numerical
+mass-balance closure, and (3) monotonic recovery following a bolus perturbation.
+
+```{r endogenous-checks}
+cl_val  <- 0.86
+vc_val  <- 14
+kin_val <- 1.9
+kel_val <- cl_val / vc_val
+c0_nmol <- kin_val / cl_val
+a0_nmol <- kin_val / kel_val
+t12_mod <- log(2) / kel_val
+mw_ng_per_pmol <- 115 / 25  # 4.60 ng/pmol from Methods (25 pmol/kg/min = 115 ng/kg/min)
+
+# 1. Steady-state hold (no exogenous dose over 180 min, >15 half-lives)
+ev_ss <- data.frame(
+  id   = 1L,
+  time = seq(0, 180, by = 5),
+  amt  = NA_real_,
+  rate = NA_real_,
+  evid = 0L,
+  cmt  = "central"
+)
+sim_ss <- rxode2::rxSolve(ui, events = ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_ss$id)) sim_ss$id <- 1L
+
+ss_max_rel_err <- max(abs(sim_ss$Cc / c0_nmol - 1))
+stopifnot(ss_max_rel_err < 1e-8)
+
+# 2. Mass-balance / flux check at steady state
+flux_in  <- kin_val
+flux_out <- kel_val * a0_nmol
+net_flux <- flux_in - flux_out
+stopifnot(abs(net_flux) < 1e-12)
+
+# 3. Exogenous IV bolus perturbation (+a0_nmol doubles Cc to 2 * C0)
+ev_bolus <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = a0_nmol, rate = 0, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = seq(0, 120, by = 1), amt = NA_real_, rate = NA_real_,
+             evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_bolus <- rxode2::rxSolve(ui, events = ev_bolus, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_bolus$id)) sim_bolus$id <- 1L
+
+sim_bolus <- sim_bolus |>
+  dplyr::mutate(
+    Cc_analytic = c0_nmol * (1 + exp(-kel_val * time)),
+    rel_err     = abs(Cc / Cc_analytic - 1)
+  )
+
+bolus_max_rel_err <- max(sim_bolus$rel_err)
+stopifnot(bolus_max_rel_err < 1e-7)
+stopifnot(all(diff(sim_bolus$Cc) <= 0))
+stopifnot(abs(tail(sim_bolus$Cc, 1) / c0_nmol - 1) < 1e-3)
+
+tibble::tibble(
+  check = c(
+    "Baseline steady-state Cc (nmol/L)",
+    "Baseline steady-state Cc (ng/mL, at 4.60 ng/pmol)",
+    "Steady-state hold max relative drift (0-180 min)",
+    "Net flux at steady state (kin - kel*central0, nmol/min)",
+    "Bolus perturbation max relative error vs closed form",
+    "Model-implied half-life ln(2)*Vc/CL (min)"
+  ),
+  value = c(
+    sprintf("%.4f", c0_nmol),
+    sprintf("%.2f", c0_nmol * mw_ng_per_pmol),
+    sprintf("%.2e", ss_max_rel_err),
+    sprintf("%.2e", net_flux),
+    sprintf("%.2e", bolus_max_rel_err),
+    sprintf("%.2f", t12_mod)
+  )
+) |>
+  dplyr::rename("Diagnostic check" = check, "Result" = value) |>
+  knitr::kable(caption = "Endogenous steady-state, mass-balance, and perturbation diagnostics.")
+```
+
+```{r plot-perturbation, fig.width = 6.5, fig.height = 3.8}
+ggplot(sim_bolus, aes(x = time, y = Cc * mw_ng_per_pmol)) +
+  geom_line(color = "#1f4e79", linewidth = 0.9) +
+  geom_hline(yintercept = c0_nmol * mw_ng_per_pmol, linetype = "dashed", color = "grey45") +
+  labs(
+    x = "Time after bolus perturbation (min)",
+    y = "Plasma LEAP2 (ng/mL)",
+    title = "Perturbation recovery following a baseline-doubling IV bolus",
+    caption = "Dashed line: endogenous steady-state baseline (2.21 nmol/L = 10.16 ng/mL)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and simulation
+
+Original individual-level concentration data are not publicly available, and
+the publication does not report inter-individual variability (`omega`) or
+residual-error parameters. Because body weight scales the administered
+weight-normalized infusion rates (`101 pmol/kg/min` loading and
+`25 pmol/kg/min` maintenance), we simulate three representative body weights
+spanning Table 1 of Hagemann (2022): the lower quartile (`74.9 kg`), median
+(`80.3 kg`), and upper quartile (`88.2 kg`), across both clinical infusion
+protocols:
+
+1. **PK substudy (Figure S1A/B, n = 8)**: 30-min pre-infusion baseline,
+   10-min loading infusion at `101 pmol/kg/min`, 110-min maintenance infusion
+   at `25 pmol/kg/min`, and 150-min wash-out.
+2. **Main crossover study (Figure 2A, n = 20)**: 35-min pre-infusion baseline
+   followed by 255-min continuous infusion at `25 pmol/kg/min` (LEAP2 arm) vs
+   saline (placebo arm, endogenous baseline only).
+
+To display pre-infusion baseline points cleanly without negative solver times,
+each simulation begins at `t_sim = 0` representing `t_study = -30 min` (PK
+substudy) or `t_study = -35 min` (crossover study), and the plot x-axis shifts
+back to study time relative to infusion start (`0 min`).
+
+```{r simulate-protocols}
+wt_grid <- tibble::tibble(
+  wt_label = c("Q1 (74.9 kg)", "Median (80.3 kg)", "Q3 (88.2 kg)"),
+  WT       = c(74.9, 80.3, 88.2)
+)
+
+# --- Protocol 1: PK substudy (Figure S1A/B) ---
+# Shift by +30 min so t_study = -30..270 corresponds to t_sim = 0..300
+t_shift_pk <- 30
+obs_times_pk <- sort(unique(c(
+  seq(0, 300, by = 1),
+  t_shift_pk + c(-30, -15, 0, 10, 15, 30, 45, 60, 75, 90, 105,
+                 118, 120, 122, 124, 127, 130, 135, 150, 165, 180,
+                 195, 210, 225, 240, 255, 270)
+)))
+
+make_pk_substudy <- function(wt_row, id_val) {
+  r_load  <- 101 * wt_row$WT / 1000  # nmol/min
+  r_maint <- 25  * wt_row$WT / 1000  # nmol/min
+  doses <- tibble::tibble(
+    id       = id_val,
+    time     = t_shift_pk + c(0, 10),
+    amt      = c(r_load * 10, r_maint * 110),
+    rate     = c(r_load, r_maint),
+    evid     = 1L,
+    cmt      = "central",
+    wt_label = wt_row$wt_label,
+    WT       = wt_row$WT,
+    treatment = "PK substudy"
+  )
+  obs <- tibble::tibble(
+    id       = id_val,
+    time     = obs_times_pk,
+    amt      = NA_real_,
+    rate     = NA_real_,
+    evid     = 0L,
+    cmt      = "central",
+    wt_label = wt_row$wt_label,
+    WT       = wt_row$WT,
+    treatment = "PK substudy"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  lapply(seq_len(nrow(wt_grid)), function(i) make_pk_substudy(wt_grid[i, ], id_val = i))
+)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  ui,
+  events = events_pk,
+  keep   = c("wt_label", "WT", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_study = time - t_shift_pk,
+    Cc_ng_mL   = Cc * mw_ng_per_pmol
+  )
+
+# --- Protocol 2: Main crossover study (Figure 2A) ---
+# Shift by +35 min so t_study = -35..255 corresponds to t_sim = 0..290
+t_shift_main <- 35
+obs_times_main <- sort(unique(c(
+  seq(0, 290, by = 1),
+  t_shift_main + c(-35, -10, 0, 15, 30, 45, 60, 75, 90, 105, 135, 165, 195, 255)
+)))
+
+make_crossover_arm <- function(wt_row, id_val, arm) {
+  r_maint <- 25 * wt_row$WT / 1000  # nmol/min
+  obs <- tibble::tibble(
+    id        = id_val,
+    time      = obs_times_main,
+    amt       = NA_real_,
+    rate      = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    wt_label  = wt_row$wt_label,
+    WT        = wt_row$WT,
+    treatment = arm
+  )
+  if (arm == "LEAP2 infusion") {
+    dose <- tibble::tibble(
+      id        = id_val,
+      time      = t_shift_main,
+      amt       = r_maint * 255,
+      rate      = r_maint,
+      evid      = 1L,
+      cmt       = "central",
+      wt_label  = wt_row$wt_label,
+      WT        = wt_row$WT,
+      treatment = arm
+    )
+    dplyr::bind_rows(dose, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  } else {
+    obs
+  }
+}
+
+events_main <- dplyr::bind_rows(
+  lapply(seq_len(nrow(wt_grid)), function(i) make_crossover_arm(wt_grid[i, ], id_val = 10L + i, arm = "LEAP2 infusion")),
+  make_crossover_arm(wt_grid[2, ], id_val = 20L, arm = "Placebo (saline)")
+)
+stopifnot(!anyDuplicated(unique(events_main[, c("id", "time", "evid")])))
+
+sim_main <- rxode2::rxSolve(
+  ui,
+  events = events_main,
+  keep   = c("wt_label", "WT", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_study = time - t_shift_main,
+    Cc_ng_mL   = Cc * mw_ng_per_pmol
+  )
+```
+
+# Replicate published figures
+
+## Figure S1A -- PK substudy infusion and wash-out
+
+```{r figure-S1A, fig.width = 7, fig.height = 4.2}
+# Replicates Figure S1A of Hagemann 2022: plasma LEAP2 during 10-min loading
+# (~101 pmol/kg/min), 110-min maintenance (~25 pmol/kg/min), and 150-min wash-out.
+pk_wide <- sim_pk |>
+  dplyr::select(time_study, wt_label, Cc_ng_mL) |>
+  tidyr::pivot_wider(names_from = wt_label, values_from = Cc_ng_mL)
+
+ggplot(pk_wide, aes(x = time_study)) +
+  geom_ribbon(aes(ymin = `Q1 (74.9 kg)`, ymax = `Q3 (88.2 kg)`),
+              fill = "#4c72b0", alpha = 0.22) +
+  geom_line(aes(y = `Median (80.3 kg)`), color = "#1f4e79", linewidth = 0.9) +
+  geom_vline(xintercept = c(0, 120), linetype = "dashed", color = "grey30") +
+  scale_x_continuous(breaks = seq(-30, 270, by = 30)) +
+  coord_cartesian(ylim = c(0, 50)) +
+  labs(
+    x = "Time (min)",
+    y = "LEAP2 (ng/mL)",
+    title = "Figure S1A -- Simulated plasma LEAP2 during infusion and wash-out",
+    subtitle = "Solid line: median weight (80.3 kg); ribbon: Table 1 IQR (74.9-88.2 kg)",
+    caption = "Replicates Figure S1A of Hagemann 2022 (dashed lines: infusion start 0 min and stop 120 min)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2A -- Crossover study continuous infusion vs placebo
+
+```{r figure-2A, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 2A of Hagemann 2022: continuous LEAP2 infusion (~25 pmol/kg/min)
+# vs placebo (saline) in healthy lean young men.
+main_leap2 <- sim_main |>
+  dplyr::filter(treatment == "LEAP2 infusion") |>
+  dplyr::select(time_study, wt_label, Cc_ng_mL) |>
+  tidyr::pivot_wider(names_from = wt_label, values_from = Cc_ng_mL)
+
+main_placebo <- sim_main |>
+  dplyr::filter(treatment == "Placebo (saline)")
+
+ggplot() +
+  geom_ribbon(
+    data = main_leap2,
+    aes(x = time_study, ymin = `Q1 (74.9 kg)`, ymax = `Q3 (88.2 kg)`),
+    fill = "#4c72b0", alpha = 0.22
+  ) +
+  geom_line(
+    data = main_leap2,
+    aes(x = time_study, y = `Median (80.3 kg)`, color = "LEAP2 infusion"),
+    linewidth = 0.9
+  ) +
+  geom_line(
+    data = main_placebo,
+    aes(x = time_study, y = Cc_ng_mL, color = "Placebo (saline)"),
+    linewidth = 0.9
+  ) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey30") +
+  geom_vline(xintercept = 65, linetype = "dotted", color = "grey45") +
+  scale_color_manual(values = c("LEAP2 infusion" = "#1f4e79", "Placebo (saline)" = "grey50")) +
+  scale_x_continuous(breaks = seq(-30, 270, by = 30)) +
+  coord_cartesian(ylim = c(0, 50)) +
+  labs(
+    x = "Time (min)",
+    y = "LEAP2 (ng/mL)",
+    color = NULL,
+    title = "Figure 2A -- Simulated plasma LEAP2 during continuous infusion vs placebo",
+    subtitle = "Solid blue line: median weight (80.3 kg); ribbon: Table 1 IQR (74.9-88.2 kg)",
+    caption = "Replicates Figure 2A of Hagemann 2022 (dashed line: infusion start 0 min; dotted line: liquid meal 65 min)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+To validate exogenous clearance, AUC, and terminal half-life with `PKNCA`, we
+run a baseline-subtracted exogenous exposure analysis on the PK substudy
+regimen (where `Cc_exo = Cc - kin / CL` represents the exogenous LEAP2 increment
+above the constant endogenous steady state) over `t = 0..270 min` (infusion
+start at `t = 0`, infusion stop at `t = 120`, wash-out through `t = 270 min`).
+
+```{r pknca}
+# Simulate PK substudy starting at infusion onset (t = 0..270 min) for PKNCA
+make_pknca_cohort <- function(wt_row, id_val) {
+  r_load  <- 101 * wt_row$WT / 1000
+  r_maint <- 25  * wt_row$WT / 1000
+  doses <- tibble::tibble(
+    id        = id_val,
+    time      = c(0, 10),
+    amt       = c(r_load * 10, r_maint * 110),
+    rate      = c(r_load, r_maint),
+    evid      = 1L,
+    cmt       = "central",
+    treatment = wt_row$wt_label,
+    WT        = wt_row$WT
+  )
+  obs <- tibble::tibble(
+    id        = id_val,
+    time      = seq(0, 270, by = 1),
+    amt       = NA_real_,
+    rate      = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    treatment = wt_row$wt_label,
+    WT        = wt_row$WT
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_nca <- dplyr::bind_rows(
+  lapply(seq_len(nrow(wt_grid)), function(i) make_pknca_cohort(wt_grid[i, ], id_val = i))
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  ui,
+  events = events_nca,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Baseline-subtracted exogenous concentration (keep column name Cc for PKNCA)
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc - c0_nmol, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Total administered dose per subject anchored at time = 0 (total infusion
+# duration = 120 min) so PKNCA fits lambda.z on the post-infusion wash-out
+# phase (t > 120 min) and computes CL = Dose / AUCinf.
+dose_df <- events_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(time = 0, amt = sum(amt), duration = 120, .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  duration = "duration",
+  doseu = "nmol"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, cl.obs)
+
+# Verify exact CL and half-life recovery from PKNCA on the baseline-subtracted profile
+stopifnot(max(abs(nca_wide$cl.obs / cl_val - 1)) < 0.01)
+stopifnot(max(abs(nca_wide$half.life / t12_mod - 1)) < 0.01)
+
+nca_wide |>
+  dplyr::mutate(
+    cmax       = round(cmax, 3),
+    tmax       = round(tmax, 1),
+    auclast    = round(auclast, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    half.life  = round(half.life, 2),
+    cl.obs     = round(cl.obs, 4)
+  ) |>
+  dplyr::rename(
+    "Weight stratum"           = treatment,
+    "Cmax,exo (nmol/L)"        = cmax,
+    "Tmax (min)"               = tmax,
+    "AUClast,exo (nmol*min/L)" = auclast,
+    "AUCinf,exo (nmol*min/L)"  = aucinf.obs,
+    "t1/2 (min)"               = half.life,
+    "CL (L/min)"               = cl.obs
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary on baseline-subtracted exogenous LEAP2 profiles (PK substudy regimen)."
+  )
+```
+
+## Comparison against published PK estimates
+
+Hagemann et al. (2022) do not report an NCA table for LEAP2, but they report
+the model-estimated metabolic clearance (`0.86 +/- 0.17 L/min`) and elimination
+half-life (`9.1 +/- 2.5 min`) from the PK substudy (`n = 8`), as well as the
+mean steady-state plasma LEAP2 concentration during the continuous infusion in
+the main crossover study (`41.2 +/- 1.1 ng/mL`, ~2.6-fold placebo). The table
+below compares the simulated median-weight (`80.3 kg`) PKNCA clearance and
+half-life against the published values using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,          ~half.life, ~cl.obs,
+  "Median (80.3 kg)",  9.1,        0.86
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  params        = c("half.life", "cl.obs"),
+  units         = c(half.life = "min", cl.obs = "L/min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (typical-value) vs. published LEAP2 PK parameters. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+PKNCA recovers the exact clearance (`0.860 L/min`, `0.0%` difference) and the
+exact model-implied one-compartment half-life (`ln(2) * 14 / 0.86 = 11.28 min`).
+The `+24.0%` (`*`) difference relative to the paper's reported mean half-life
+of `9.1 +/- 2.5 min` (within 1 SEM) reflects the nonlinear ratio between
+subject-level `V_i` and `CL_i`, discussed in the Assumptions and deviations
+section below.
+
+For the main crossover trial continuous infusion (`25 pmol/kg/min` for 255 min
+at the median weight of `80.3 kg`), the typical-value model predicts a baseline
+concentration of `2.21 nmol/L` (`10.2 ng/mL`) and a steady-state concentration
+(45-255 min) of `4.54 nmol/L` (`20.9 ng/mL`, 2.06-fold baseline), compared with
+the observed mean steady-state of `41.2 +/- 1.1 ng/mL` (~2.6-fold placebo) in
+Figure 2A and `~30-31 ng/mL` (~2.5-fold baseline) in Figure S1A.
+
+# Assumptions and deviations
+
+- **Unreported IIV and residual error**: Hagemann et al. (2022) estimated the
+  one-compartment model in Monolix 2019R1 (SAEM) across `n = 8` subjects and
+  reported structural estimates as `mean +/- SEM` (`V = 14 +/- 5.3 L`,
+  `CL = 0.86 +/- 0.17 L/min`, `t1/2 = 9.1 +/- 2.5 min`,
+  `kin = 1.9 +/- 0.14 nmol/min`). Neither inter-individual variability
+  (`omega`) nor residual-error parameters are published, and the paper notes
+  under Data and code availability that no original code is reported. The
+  packaged model therefore omits `eta` random effects and fixes `propSd = 0`
+  for deterministic typical-value simulation rather than inventing variances.
+- **Half-life arithmetic vs reported mean (`11.28 min` vs `9.1 +/- 2.5 min`)**:
+  Substituting the reported mean volume (`14 L`) and clearance (`0.86 L/min`)
+  into the one-compartment relation yields `t1/2 = ln(2) * 14 / 0.86 = 11.28 min`,
+  which is 24% higher than the reported mean `9.1 +/- 2.5 min` (still within
+  one SEM). Because `t1/2,i = ln(2) * V_i / CL_i` is a ratio of individual
+  estimates, the arithmetic mean of individual half-lives generally differs
+  from `ln(2) * mean(V_i) / mean(CL_i)` whenever `V_i` and `CL_i` are skewed or
+  positively correlated. Published parameter values are retained without tuning.
+- **Typical-value steady-state concentration vs Figures S1A and 2A**: At the
+  reported mean parameters (`CL = 0.86 L/min`, `kin = 1.9 nmol/min`) and median
+  body weight (`80.3 kg`), the deterministic model predicts baseline
+  `10.2 ng/mL` and maintenance steady state `20.9 ng/mL` (2.06-fold baseline),
+  below the observed mean plateaus in Figure S1A (~30-31 ng/mL from baseline
+  ~11-13 ng/mL, ~2.5-fold) and Figure 2A (`41.2 +/- 1.1 ng/mL` from placebo
+  ~16 ng/mL, ~2.6-fold). Two mechanisms explain this without altering the
+  published estimates: (1) under the substantial between-subject dispersion
+  implied by `CL = 0.86 +/- 0.17 L/min` SEM across `n = 8` (corresponding to
+  SD ~0.48 L/min, CV ~56%), Jensen's inequality gives a harmonic mean clearance
+  of ~0.65 L/min, shifting expected arithmetic-mean concentrations upward
+  toward ~13.4 ng/mL at baseline and ~27.6 ng/mL at steady state; and (2) body
+  weights for the `n = 8` PK subset were not tabulated separately from Table 1,
+  and infusion rates are reported as approximate target rates (`~101` and
+  `~25 pmol/kg/min`).
+- **Native molar units and mass conversion**: The model file is parameterized
+  in `nmol`, `L`, and `min` so that every value in `ini()` matches the paper
+  directly. Vignette plots convert `nmol/L` to `ng/mL` using the paper's
+  explicit equivalence `25 pmol/kg/min = 115 ng/kg/min` (`4.60 ng/pmol`,
+  consistent with mature human LEAP2(38-77) molecular weight 4581.5 Da).
+- **PK substudy demographics**: Baseline demographics in Table 1 summarize all
+  20 crossover participants; the 8-subject PK substudy was recruited from this
+  cohort without a separate demographic table, so simulations use the Table 1
+  median (80.3 kg) and IQR (74.9-88.2 kg).
+- **Correction / erratum check**: No erratum or corrigendum was found in the
+  published PMC full-text article or its supplemental files (PMC9043997,
+  *Cell Reports Medicine* 2022;3(4):100582).

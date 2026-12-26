@@ -5474,6 +5474,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Lead qsp (Radulescu 2019)"
         href: articles/Radulescu_2019_lead_qsp.html
+      - text: "Leap2 (Hagemann 2022)"
+        href: articles/Hagemann_2022_leap2.html
       - text: "Lebrikizumab (Zhu 2017)"
         href: articles/Zhu_2017_lebrikizumab.html
       - text: "Lecanemab (Cao 2026)"
@@ -12605,6 +12607,7 @@ articles:
   - articles/Gurski_2026_cabotegravir
   - articles/Gwee_2020_ivermectin
   - articles/Hadigol_2026_talazoparib_enzalutamide
+  - articles/Hagemann_2022_leap2
   - articles/Hahn_2019_sufentanil
   - articles/Hahn_2021_piperacillin_tazobactam
   - articles/Hajjar_2018_DMD_6MWT
