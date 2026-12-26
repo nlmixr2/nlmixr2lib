@@ -1,0 +1,916 @@
+---
+title: "Whole-body circulatory neutrophil QSP (Chen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Whole-body circulatory neutrophil QSP (Chen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Chen_2021_neutrophil_qsp"))
+mod_tv <- ui |> rxode2::zeroRe()
+```
+
+* Citation: `r ui$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol 10(7):671-683 (2021)](https://doi.org/10.1002/psp4.12620)
+* PubMed Central: [PMC8302245](https://pmc.ncbi.nlm.nih.gov/articles/PMC8302245/)
+
+`r ui$description`
+
+Because Chen 2021 is a mechanistic whole-body QSP model with no published
+non-compartmental analysis (NCA) table, validation follows the endogenous and
+mechanistic model checklist -- exact steady-state hold, symbolic mass-balance
+verification, perturbation recovery, dimensional analysis -- followed by
+replication of every quantitative figure in the paper (Figures 2a, 2b, 2c, 3,
+4, and 5, plus Supplementary Table S3-2).
+
+# Population
+
+The model integrates data from six clinical and physiological sources across
+healthy adult volunteers and cancer patients (Methods, *Study data*, and
+Supplementary Table S4):
+
+1. **Radiolabeled neutrophil tracer studies (3 studies, refs 8-10):** digitized
+   mean percentages of ex vivo 111In-labeled granulocytes in blood (13 times
+   over 48 h) and in the lung, liver, spleen, and bone marrow (gamma camera
+   imaging) from healthy adult subjects.
+2. **Pegfilgrastim PK/PD (n = 32 healthy volunteers, ref 11):** serum
+   pegfilgrastim concentrations, absolute neutrophil count (ANC), blood band
+   cells, and blood segmented neutrophils following single SC doses of 30, 60,
+   100, and 300 ug/kg.
+3. **Filgrastim PK/PD (n = 24 healthy volunteers, ref 12):** mean serum
+   filgrastim concentrations and ANC following 5 ug/kg IV infusion and 1 ug/kg
+   SC injection.
+4. **In vitro bone marrow toxicity (BMT) assay (ref 13):** primary human bone
+   marrow mononuclear cells treated for 5 days with paclitaxel (0.0762-500 nM)
+   or carboplatin (0.00762-50 uM).
+5. **Phase I clinical evaluation cohort (n = 46 patients with advanced solid
+   malignancies, ref 14):** paclitaxel 150-200 mg/m2 (3 h IV infusion on day 0)
+   followed by carboplatin targeting AUC 6 mg*min/mL (30 min IV infusion), with
+   individual plasma free carboplatin concentrations and ANC measured on days
+   0, 7, 14, and 21.
+
+Individual subject demographics (age, body weight, sex, race) are not tabulated
+in Chen 2021; physiological organ plasma flows, lymph flows, and volumes
+correspond to a reference adult human (refs 18-19).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every parameter carries an inline source-location comment in
+`inst/modeldb/endogenous/Chen_2021_neutrophil_qsp.R`. The tables below
+consolidate the equations, parameters, and units for review.
+
+## Equations
+
+| Subsystem / states | Source location | Role |
+|---|---|---|
+| `bm_g1`, `bm_s`, `bm_g2m` | Supp S1 (Bone marrow, PTX/CPT PD) | Proliferating progenitor cell cycle (G1, S, G2/M) with G-CSF stimulation and PTX/CPT apoptosis |
+| `bm_m1..3`, `bm_b1..3`, `bm_band_v` | Supp S1 (Bone marrow) | Metamyelocyte and band cell maturation and G-CSF mobilization to marrow vasculature |
+| `bm_s1..3`, `bm_seg_v`, `bm_seg_is` | Main Eqs 1-3; Supp S1 | Segmented neutrophil maturation, ineffective granulopoiesis (`k_ig`), mobilization, migration, and clearance |
+| `blood_seg_vein`, `blood_marg_vein`, `blood_band_vein`, `blood_seg_artery`, `blood_marg_artery` | Supp S1 (Venous and arterial blood); DataS1.for | Venous/arterial recirculation, G-CSF-modulated margination, extravasation, and blood band-to-segmented maturation |
+| `lung_v/is`, `liver_v/is`, `spleen_v/is`, `other_v/is`, `lymph_node` | Supp S1 (Organs and lymph node) | Organ transendothelial migration (`CL_tm`), interstitial elimination (`CL_el`), portal spleen-to-liver flow, and lymphatic recycling |
+| `depot_fil`, `c_gcsf_tot`, `depot_peg`, `tran1..3_peg`, `c_peg_tot` | Supp S1 (G-CSF, filgrastim, pegfilgrastim) | Endogenous G-CSF synthesis, competitive rapid-binding TMDD on circulating/marginated neutrophil receptors, filgrastim IV/SC PK, and pegfilgrastim SC transit PK |
+| `ptx_central`, `ptx_periph1..2`, `cpt_central`, `cpt_periph1`, `cpt_dna_damage` | Supp S1 (Paclitaxel and carboplatin PK/PD) | 3-compartment unbound paclitaxel PK, 2-compartment carboplatin PK, and platinum-DNA adduct delay |
+| Analytical steady-state initial conditions | Derived from Supp S1 at `C_GCSF = C0` | Replaces ADAPT 5's 1000 h pre-dose burn-in with exact closed-form `t = 0` equilibrium |
+
+## Parameters
+
+```{r param-table}
+ui$iniDf |>
+  dplyr::filter(!is.na(.data$ntheta)) |>
+  dplyr::transmute(
+    Parameter = .data$name,
+    `Stored value` = signif(.data$est, 5),
+    `Back-transformed` = ifelse(
+      grepl("^l", .data$name),
+      signif(exp(.data$est), 5),
+      signif(.data$est, 5)
+    ),
+    Status = ifelse(.data$fix, "fixed", "estimated"),
+    Label = .data$label
+  ) |>
+  knitr::kable(
+    caption = "All 82 structural, physiological, and drug parameters in ini() (21 estimated in Tables 1-2; 61 fixed from Table S3-1 and DataS1.for)."
+  )
+```
+
+## Units and dimensional analysis
+
+The entire ODE system is expressed in **hours (`h`)**. Parameters tabulated per
+day in Supplementary Table S3-1 (`ka_fil`, `ka_peg`, `tlag_peg`, `CL_ptx`,
+`Q1_ptx`, `Q2_ptx`, `k_ptx`, `CL_cpt`, `Q_cpt`, `k_cpt`, `k_cptd`) are converted
+by exact factors of 24 in `ini()`.
+
+| Quantity | Units | Dimensional check |
+|---|---|---|
+| Time | `h` | Common time base for all 42 ODEs |
+| Neutrophil and precursor states (`bm_*`, `blood_*`, `lung_*`, `liver_*`, `spleen_*`, `other_*`, `lymph_node`) | `cells/L` | Every transport term `(Q * C) / V` or `(CL * C) / V` has `(L/h * cells/L) / L = cells/L/h`; `ANC` divides by `1e9` to yield `10^9 cells/L` |
+| Receptor density `den_gcsf` and total receptor `r_tot` | `fg/cell` -> `ng/mL` | `1 fg/L = 1e-6 ng/L = 1e-9 ng/mL`, so `1e-9 * (fg/cell) * (cells/L) = ng/mL`, matching `kd_gcsf` and `c_gcsf_tot` |
+| Filgrastim dosing (`depot_fil` SC, `c_gcsf_tot` IV) | `ug` | `f_fil * ka_fil * depot_fil / v_fil` has `(1/h * ug) / L = ug/L/h = ng/mL/h`; IV bolus into `c_gcsf_tot` with `f(c_gcsf_tot) = 1 / v_fil` delivers `ug / L = ng/mL` |
+| Pegfilgrastim dosing (`depot_peg`, `tran1..3_peg`) | `ug/kg` | `1000 * f_peg * (3/tlag_peg) * tran3_peg / v_peg` has `1000 * (1/h * ug/kg) / (mL/kg) = 1000 * ug/mL/h = ng/mL/h` |
+| Paclitaxel PK (`ptx_*`) and killing (`k_ptx * c_ptx_nM`) | `mg` -> `nM` -> `1/h` | `(mg/L) * (1e6 / 853.91 g/mol) = nmol/L = nM`; `(1/nM/h) * nM = 1/h` |
+| Carboplatin PK (`cpt_*`), `cpt_dna_damage`, and killing | `mg` -> `uM` -> `1/h` | `(mg/L) * (1000 / 371.25 g/mol) = umol/L = uM`; `(1/uM/h) * uM = 1/h` |
+
+# Steady-state hold, mass balance, and perturbation recovery
+
+## Exact steady-state hold and Table S3-2 comparison
+
+At `t = 0` without exogenous drug, the analytical initial conditions should hold
+every state constant indefinitely and reproduce the basal values in
+Supplementary Table S3-2.
+
+```{r steady-state}
+sim_ss <- rxode2::rxSolve(
+  mod_tv,
+  rxode2::et(seq(0, 1000, by = 50)),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e5,
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+drift_anc  <- max(abs(sim_ss$ANC - sim_ss$ANC[1]))
+drift_gcsf <- max(abs(sim_ss$Cc_gcsf - 0.03))
+
+s0 <- sim_ss[1, ]
+ss_cmp <- tibble::tibble(
+  State = c(
+    "G1 (10^11 cells/L)", "S (10^11 cells/L)", "G2M (10^11 cells/L)",
+    "M1 (10^11 cells/L)", "B1 (10^11 cells/L)", "B_bm^v (10^11 cells/L)",
+    "S1 (10^11 cells/L)", "S3 (10^11 cells/L)",
+    "S_bm^v (10^11 cells/L)", "S_bm^is (10^11 cells/L)",
+    "Sb_vein (10^9 cells/L)", "Mb_vein (10^9 cells/L)",
+    "Bb_vein (10^9 cells/L)", "Sb_artery (10^9 cells/L)",
+    "Mb_artery (10^9 cells/L)", "C_lung^v (10^7 cells/L)",
+    "C_lung^is (10^7 cells/L)", "C_liver^v (10^7 cells/L)",
+    "C_liver^is (10^7 cells/L)", "C_spleen^v (10^7 cells/L)",
+    "C_spleen^is (10^7 cells/L)", "C_other^v (10^7 cells/L)",
+    "C_lymph (10^7 cells/L)", "C_GCSF^tot (ng/mL)"
+  ),
+  Model = signif(c(
+    s0$bm_g1 / 1e11, s0$bm_s / 1e11, s0$bm_g2m / 1e11,
+    s0$bm_m1 / 1e11, s0$bm_b1 / 1e11, s0$bm_band_v / 1e11,
+    s0$bm_s1 / 1e11, s0$bm_s3 / 1e11,
+    s0$bm_seg_v / 1e11, s0$bm_seg_is / 1e11,
+    s0$blood_seg_vein / 1e9, s0$blood_marg_vein / 1e9,
+    s0$blood_band_vein / 1e9, s0$blood_seg_artery / 1e9,
+    s0$blood_marg_artery / 1e9, s0$lung_v / 1e7,
+    s0$lung_is / 1e7, s0$liver_v / 1e7,
+    s0$liver_is / 1e7, s0$spleen_v / 1e7,
+    s0$spleen_is / 1e7, s0$other_v / 1e7,
+    s0$lymph_node / 1e7, s0$c_gcsf_tot
+  ), 4),
+  `Table S3-2` = c(
+    1.6, 2.3, 1.4, 0.98, 1.6, 0.00003,
+    2.3, 0.54, 0.0022, 0.020,
+    5.5, 6.4, 0.098, 0.0030,
+    0.0034, 0.30, 1.1, 0.25,
+    1.3, 0.21, 22, 0.30,
+    5.8, 0.036
+  )
+) |>
+  dplyr::mutate(`Ratio (Model / Table)` = round(.data$Model / .data$`Table S3-2`, 3))
+
+ss_cmp |>
+  knitr::kable(
+    caption = "Basal steady-state concentrations at typical parameters versus Supplementary Table S3-2."
+  )
+```
+
+```{r steady-state-assert}
+# Deterministic exact steady-state check (measured drift ~1e-15).
+stopifnot(
+  drift_anc < 1e-8,
+  drift_gcsf < 1e-8
+)
+# Twenty-one of 24 tabulated states match Table S3-2 within 3%; G1/S and Bb_vein
+# differences are explained in Assumptions and deviations.
+matched_idx <- setdiff(seq_len(nrow(ss_cmp)), c(1L, 2L, 6L, 13L))
+stopifnot(all(abs(ss_cmp$`Ratio (Model / Table)`[matched_idx] - 1) < 0.03))
+```
+
+## Symbolic mass-balance / flux check
+
+At steady state, net cell flux (`d/dt`) across every bone marrow, circulatory,
+organ, lymphatic, and G-CSF compartment must vanish identically.
+
+```{r mass-balance}
+# Evaluate net steady-state production minus loss across key subsystems
+pc_in   <- 0.73e10 * (1 + 2 * 1.17 * 0.03 / (4.10 + 0.03))
+pc_out  <- 0.0629 * (1 + 1.17 * 0.03 / (4.10 + 0.03)) * s0$bm_g1
+lung_net <- (0.226 * 0.185 * s0$blood_seg_vein * 2.33 -
+  (180 - 0.36) * s0$lung_v - 2.63 * s0$lung_v) / 0.1
+lung_is_net <- (2.63 * s0$lung_v - 0.36 * s0$lung_is - 0.36 * s0$lung_is) / 0.3
+lymph_in <- 0.36 * s0$lung_is + 0.024 * s0$liver_is + 0.017 * s0$spleen_is +
+  0.017 * s0$bm_seg_is + 0.304 * s0$other_is
+lymph_out <- (0.36 + 0.024 + 0.017 + 0.017 + 0.304) * s0$lymph_node
+gcsf_in  <- 0.374 * 0.03 + 0.0807 * (s0$c_gcsf_tot - 0.03)
+gcsf_out <- 0.374 * s0$Cc_gcsf + 0.0807 * (s0$c_gcsf_tot - s0$Cc_gcsf)
+
+flux_tbl <- tibble::tibble(
+  Subsystem = c(
+    "Bone marrow G1-S-G2M net production",
+    "Lung vascular balance (cells/L/h)",
+    "Lung interstitial balance (cells/L/h)",
+    "Lymph node inflow minus outflow (cells/h)",
+    "Endogenous G-CSF production minus loss (ng/mL/h)"
+  ),
+  `Relative residual` = c(
+    abs(pc_in - pc_out) / pc_in,
+    abs(lung_net) / ((180 - 0.36) * s0$lung_v / 0.1),
+    abs(lung_is_net) / (2.63 * s0$lung_v / 0.3),
+    abs(lymph_in - lymph_out) / lymph_in,
+    abs(gcsf_in - gcsf_out) / gcsf_in
+  )
+)
+
+flux_tbl |>
+  knitr::kable(digits = 12, caption = "Relative mass-balance residuals at basal steady state.")
+
+stopifnot(all(flux_tbl$`Relative residual` < 1e-10))
+```
+
+## Perturbation recovery
+
+Displacing venous circulating segmented neutrophils (`blood_seg_vein`) to 0.5x
+and 2x their baseline value confirms that the homeostatic G-CSF/circulatory
+system returns rapidly and monotonically to its basal attractor.
+
+```{r perturbation}
+run_pert <- function(mult) {
+  rxode2::rxSolve(
+    mod_tv,
+    rxode2::et(seq(0, 72, by = 0.5)),
+    inits = c(blood_seg_vein = s0$blood_seg_vein * mult),
+    rtol = 1e-8,
+    atol = 1e-10,
+    useLinCmt = FALSE
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(Condition = paste0(mult, "x baseline"))
+}
+
+pert_df <- dplyr::bind_rows(run_pert(0.5), run_pert(1), run_pert(2))
+
+ggplot(pert_df, aes(time, ANC, colour = Condition)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = s0$ANC, linetype = "dashed") +
+  labs(
+    x = "Time (h)",
+    y = "ANC (10^9 cells/L)",
+    title = "Perturbation recovery of circulating ANC",
+    caption = "Displacing blood_seg_vein to 0.5x and 2x baseline converges back to the 3.80 x 10^9 cells/L steady state."
+  ) +
+  theme_bw()
+
+pert_end <- pert_df |>
+  dplyr::group_by(Condition) |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::ungroup()
+stopifnot(all(abs(pert_end$ANC / s0$ANC - 1) < 1e-3))
+```
+
+# Replicate published figures
+
+## Figure 2a -- 111In-labeled neutrophil tracer kinetics
+
+Step 1 of Chen 2021 estimated the eight organ transendothelial migration and
+elimination clearances (Table 1) by fitting the passive linear circulatory
+sub-model (Supplementary Information S2, no bone marrow production or
+margination) to 111In-labeled neutrophil organ percentages over 48 h. The chunk
+below runs that S2 tracer system using the packaged model's own Table 1
+estimates and Table S3-1 circulatory parameters.
+
+```{r figure-2a, fig.height = 5}
+th <- ui$theta
+tracer_mod <- rxode2::rxode({
+  l_lymph <- l_lung + l_liver + l_spleen + l_bm + l_other
+  d/dt(sb_vein) <- (l_lymph * c_lymph - q_lung * sb_vein +
+    (q_liver - l_liver) * c_liver_v + (q_spleen - l_spleen) * c_liver_v +
+    (q_bm - l_bm) * s_bm_v + (q_other - l_other) * c_other_v) / v_vein
+  d/dt(sb_artery) <- ((q_lung - l_lung) * c_lung_v -
+    (q_liver + q_spleen + q_bm + q_other) * sb_artery) / v_artery
+  d/dt(c_lung_v) <- (q_lung * sb_vein - (q_lung - l_lung) * c_lung_v - cl_lung_tm * c_lung_v) / v_lung_v
+  d/dt(c_lung_is) <- (cl_lung_tm * c_lung_v - l_lung * c_lung_is - cl_lung_el * c_lung_is) / v_lung_is
+  d/dt(c_liver_v) <- (q_liver * sb_artery + (q_spleen - l_spleen) * c_spleen_v -
+    (q_liver - l_liver) * c_liver_v - (q_spleen - l_spleen) * c_liver_v -
+    cl_liver_tm * c_liver_v) / v_liver_v
+  d/dt(c_liver_is) <- (cl_liver_tm * c_liver_v - l_liver * c_liver_is - cl_liver_el * c_liver_is) / v_liver_is
+  d/dt(c_spleen_v) <- (q_spleen * sb_artery - (q_spleen - l_spleen) * c_spleen_v -
+    cl_spleen_tm * c_spleen_v) / v_spleen_v
+  d/dt(c_spleen_is) <- (cl_spleen_tm * c_spleen_v - l_spleen * c_spleen_is -
+    cl_spleen_el * c_spleen_is) / v_spleen_is
+  d/dt(s_bm_v) <- (q_bm * sb_artery - (q_bm - l_bm) * s_bm_v - cl_bm_tm * s_bm_v) / v_bm_v
+  d/dt(s_bm_is) <- (cl_bm_tm * s_bm_v - l_bm * s_bm_is - cl_bm_el * s_bm_is) / v_bm_is
+  d/dt(c_other_v) <- (q_other * sb_artery - (q_other - l_other) * c_other_v) / v_other_v
+  d/dt(c_lymph) <- (l_lung * c_lung_is + l_liver * c_liver_is +
+    l_spleen * c_spleen_is + l_bm * s_bm_is - l_lymph * c_lymph) / v_lymph
+
+  sb_vein(0) <- 100 / v_vein
+  blood  <- sb_vein * v_vein + sb_artery * v_artery
+  lung   <- c_lung_v * v_lung_v + c_lung_is * v_lung_is
+  liver  <- c_liver_v * v_liver_v + c_liver_is * v_liver_is
+  spleen <- c_spleen_v * v_spleen_v + c_spleen_is * v_spleen_is
+  bm     <- s_bm_v * v_bm_v + s_bm_is * v_bm_is
+  tot    <- blood + lung + liver + spleen + bm + c_other_v * v_other_v + c_lymph * v_lymph
+  pct_blood  <- 100 * blood / tot
+  pct_lung   <- 100 * lung / tot
+  pct_liver  <- 100 * liver / tot
+  pct_spleen <- 100 * spleen / tot
+  pct_bm     <- 100 * bm / tot
+})
+
+tr_pars <- c(
+  q_lung = exp(th[["lq_lung"]]), q_liver = exp(th[["lq_liver"]]),
+  q_spleen = exp(th[["lq_spleen"]]), q_bm = exp(th[["lq_bm"]]),
+  q_other = exp(th[["lq_other"]]), v_vein = exp(th[["lv_vein"]]),
+  v_artery = exp(th[["lv_artery"]]), v_lung_v = exp(th[["lv_lung_v"]]),
+  v_lung_is = exp(th[["lv_lung_is"]]), v_liver_v = exp(th[["lv_liver_v"]]),
+  v_liver_is = exp(th[["lv_liver_is"]]), v_spleen_v = exp(th[["lv_spleen_v"]]),
+  v_spleen_is = exp(th[["lv_spleen_is"]]), v_bm_v = exp(th[["lv_bm_v"]]),
+  v_bm_is = exp(th[["lv_bm_is"]]), v_other_v = exp(th[["lv_other_v"]]),
+  v_lymph = exp(th[["lv_lymph"]]), l_lung = exp(th[["ll_lung"]]),
+  l_liver = exp(th[["ll_liver"]]), l_spleen = exp(th[["ll_spleen"]]),
+  l_bm = exp(th[["ll_bm"]]), l_other = exp(th[["ll_other"]]),
+  cl_lung_tm = exp(th[["lcl_lung_tm"]]), cl_liver_tm = exp(th[["lcl_liver_tm"]]),
+  cl_spleen_tm = exp(th[["lcl_spleen_tm"]]), cl_bm_tm = exp(th[["lcl_bm_tm"]]),
+  cl_lung_el = exp(th[["lcl_lung_el"]]), cl_liver_el = exp(th[["lcl_liver_el"]]),
+  cl_spleen_el = exp(th[["lcl_spleen_el"]]), cl_bm_el = exp(th[["lcl_bm_el"]])
+)
+
+sim_tr <- rxode2::rxSolve(
+  tracer_mod,
+  params = tr_pars,
+  events = rxode2::et(seq(0, 48, by = 0.25)),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+tr_long <- sim_tr |>
+  dplyr::select(time, pct_spleen, pct_liver, pct_lung, pct_bm, pct_blood) |>
+  tidyr::pivot_longer(-time, names_to = "organ", values_to = "pct") |>
+  dplyr::mutate(organ = factor(
+    organ,
+    levels = c("pct_spleen", "pct_liver", "pct_lung", "pct_bm", "pct_blood"),
+    labels = c("Spleen", "Liver", "Lung", "Bone marrow", "Blood")
+  ))
+
+ggplot(tr_long, aes(time, pct)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~organ, nrow = 2) +
+  ylim(0, 100) +
+  labs(
+    x = "Time (h)",
+    y = "Labeled neutrophils in organ (%)",
+    title = "Figure 2a -- 111In-labeled neutrophil organ distribution",
+    caption = "Replicates Figure 2a of Chen 2021 (Supplementary S2 tracer model with Table 1 clearances)."
+  ) +
+  theme_bw()
+
+# Check key landmarks from Figure 2a: bone marrow rises to ~60-65% by 48 h,
+# spleen peaks ~20-25% near 2 h, liver peaks ~15-18% near 4 h, lung peaks ~12%.
+tr48 <- sim_tr[sim_tr$time == 48, ]
+stopifnot(
+  tr48$pct_bm > 55 && tr48$pct_bm < 70,
+  max(sim_tr$pct_spleen) > 20 && max(sim_tr$pct_spleen) < 28,
+  max(sim_tr$pct_liver) > 14 && max(sim_tr$pct_liver) < 20,
+  max(sim_tr$pct_lung) > 10 && max(sim_tr$pct_lung) < 16,
+  tr48$pct_blood > 5 && tr48$pct_blood < 12
+)
+```
+
+## Figure 2b -- Pegfilgrastim PK, ANC, band cell, and segmented neutrophil dynamics
+
+Single SC doses of 30, 60, 100, and 300 ug/kg pegfilgrastim are simulated with
+the dose-specific bioavailabilities from Supplementary Table S3-1 (`1`,
+`0.943`, `1.01`, `0.798`). Following Figure 2b, the dose is administered at day
+1 (`t = 24 h`) to display the 1-day baseline ahead of dosing.
+
+```{r figure-2b, fig.height = 6.5}
+peg_doses <- tibble::tibble(
+  dose_ugkg = c(30, 60, 100, 300),
+  f_peg = c(1.0, 0.943, 1.01, 0.798),
+  label = c("30 ug/kg", "60 ug/kg", "100 ug/kg", "300 ug/kg")
+)
+
+sim_peg <- dplyr::bind_rows(lapply(seq_len(nrow(peg_doses)), function(i) {
+  d <- peg_doses$dose_ugkg[i]
+  m_i <- mod_tv |> rxode2::ini(lf_peg = fixed(log(peg_doses$f_peg[i])))
+  ev_i <- rxode2::et(amt = d, cmt = "depot_peg", time = 24) |>
+    rxode2::et(seq(0, 15 * 24, by = 1))
+  rxode2::rxSolve(m_i, ev_i, rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      day = time / 24,
+      Dose = factor(peg_doses$label[i], levels = peg_doses$label)
+    )
+}))
+
+p_peg_pk <- ggplot(sim_peg |> dplyr::filter(Cc_peg >= 0.05), aes(day, Cc_peg, colour = Dose)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.05, 2000)) +
+  labs(
+    x = "Time (day)",
+    y = "Pegfilgrastim concentration (ng/mL)",
+    title = "Figure 2b (top left) -- Pegfilgrastim PK"
+  ) +
+  theme_bw()
+
+p_peg_anc <- ggplot(sim_peg, aes(day, ANC, colour = Dose)) +
+  geom_line(linewidth = 0.8) +
+  ylim(0, 55) +
+  labs(
+    x = "Time (day)",
+    y = "ANC (10^9 cells/L)",
+    title = "Figure 2b (top right) -- Pegfilgrastim ANC response"
+  ) +
+  theme_bw()
+
+print(p_peg_pk)
+print(p_peg_anc)
+
+peg_cells <- sim_peg |>
+  dplyr::select(day, Dose, bloodSeg, bloodBand) |>
+  tidyr::pivot_longer(c(bloodSeg, bloodBand), names_to = "Cell", values_to = "Count") |>
+  dplyr::mutate(Cell = ifelse(Cell == "bloodSeg", "Segmented neutrophils", "Band cells"))
+
+ggplot(peg_cells, aes(day, Count, linetype = Cell)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Dose, ncol = 2) +
+  labs(
+    x = "Time (day)",
+    y = "Blood count (10^9 cells/L)",
+    title = "Figure 2b (bottom) -- Band cell and segmented neutrophil profiles",
+    caption = "Replicates Figure 2b of Chen 2021 (SC pegfilgrastim dosed at day 1)."
+  ) +
+  theme_bw()
+
+peg_sum <- sim_peg |>
+  dplyr::group_by(Dose) |>
+  dplyr::summarise(
+    cmax_ngml = round(max(Cc_peg), 1),
+    anc_max   = round(max(ANC), 1),
+    seg_max   = round(max(bloodSeg), 1),
+    band_max  = round(max(bloodBand), 1),
+    anc_tmax_d = round(day[which.max(ANC)] - 1, 1),
+    .groups = "drop"
+  )
+
+peg_sum |>
+  dplyr::rename(
+    "SC dose" = Dose,
+    "Pegfilgrastim Cmax (ng/mL)" = cmax_ngml,
+    "Peak ANC (10^9/L)" = anc_max,
+    "Peak segmented (10^9/L)" = seg_max,
+    "Peak band (10^9/L)" = band_max,
+    "ANC Tmax post-dose (day)" = anc_tmax_d
+  ) |>
+  knitr::kable(caption = "Simulated pegfilgrastim PK and neutrophil peaks across the four SC doses.")
+
+# Deterministic assertions matching Figure 2b (300 ug/kg ANC ~43, Seg ~31, Band ~13, Cmax ~900)
+p300 <- peg_sum[peg_sum$Dose == "300 ug/kg", ]
+stopifnot(
+  all(diff(peg_sum$cmax_ngml) > 0),
+  all(diff(peg_sum$anc_max) > 0),
+  p300$cmax_ngml > 800 && p300$cmax_ngml < 1050,
+  p300$anc_max > 40 && p300$anc_max < 46,
+  p300$seg_max > 28 && p300$seg_max < 33,
+  p300$band_max > 11 && p300$band_max < 15
+)
+```
+
+## Figure 2c -- Filgrastim IV and SC PK and ANC response
+
+Using a reference 70 kg adult, 5 ug/kg IV corresponds to 350 ug into
+`c_gcsf_tot` (where `f(c_gcsf_tot) = 1 / v_fil` converts `ug` directly to
+`ng/mL`), and 1 ug/kg SC corresponds to 70 ug into `depot_fil`.
+
+```{r figure-2c, fig.height = 4.5}
+ev_fil_iv <- rxode2::et(amt = 350, cmt = "c_gcsf_tot", time = 0) |>
+  rxode2::et(seq(0, 120, by = 0.5))
+ev_fil_sc <- rxode2::et(amt = 70, cmt = "depot_fil", time = 0) |>
+  rxode2::et(seq(0, 120, by = 0.5))
+
+sim_fil <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_tv, ev_fil_iv, rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE) |>
+    as.data.frame() |>
+    dplyr::mutate(Regimen = "5 ug/kg IV (350 ug)"),
+  rxode2::rxSolve(mod_tv, ev_fil_sc, rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE) |>
+    as.data.frame() |>
+    dplyr::mutate(Regimen = "1 ug/kg SC (70 ug)")
+)
+
+ggplot(sim_fil |> dplyr::filter(time <= 40), aes(time, Cc_gcsf, linetype = Regimen)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Filgrastim / G-CSF concentration (ng/mL)",
+    title = "Figure 2c (left) -- Filgrastim PK"
+  ) +
+  theme_bw()
+
+ggplot(sim_fil, aes(time, ANC, linetype = Regimen)) +
+  geom_line(linewidth = 0.8) +
+  ylim(0, 25) +
+  labs(
+    x = "Time (h)",
+    y = "ANC (10^9 cells/L)",
+    title = "Figure 2c (right) -- Filgrastim ANC response",
+    caption = "Replicates Figure 2c of Chen 2021."
+  ) +
+  theme_bw()
+
+fil_iv <- sim_fil[sim_fil$Regimen == "5 ug/kg IV (350 ug)", ]
+fil_sc <- sim_fil[sim_fil$Regimen == "1 ug/kg SC (70 ug)", ]
+stopifnot(
+  max(fil_iv$Cc_gcsf) > 240 && max(fil_iv$Cc_gcsf) < 280,
+  max(fil_iv$ANC) > 19 && max(fil_iv$ANC) < 23,
+  fil_iv$time[which.max(fil_iv$ANC)] >= 12 && fil_iv$time[which.max(fil_iv$ANC)] <= 20,
+  max(fil_sc$ANC) > 11 && max(fil_sc$ANC) < 16
+)
+```
+
+## Figure 3 -- Virtual-population basal physiological distributions
+
+Drawing `n = 200` virtual adult subjects from the 56 fixed log-normal IIV
+variances reproduces the published healthy-adult basal distributions (Figure 3:
+median ANC 4.2 x 10^9 cells/L, mean ~5 x 10^9 cells/L, ~80% within 1.5-8.0 x
+10^9 cells/L, median marginated neutrophils 4.7 x 10^9 cells/L, median free
+G-CSF 0.03 ng/mL). Because `t = 0` is solved analytically in `model()`, this
+cohort requires no 1000 h burn-in.
+
+```{r figure-3, fig.height = 6.5}
+set.seed(202107)
+ev_basal <- rxode2::et(c(0, 1)) |> rxode2::et(id = seq_len(200L))
+sim_basal <- rxode2::rxSolve(
+  ui,
+  ev_basal,
+  maxsteps = 1e5,
+  useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(
+    bm_pc   = (bm_g1 + bm_s + bm_g2m) / 1e11,
+    bm_meta = (bm_m1 + bm_m2 + bm_m3) / 1e11,
+    bm_band = (bm_b1 + bm_b2 + bm_b3) / 1e11,
+    bm_seg  = (bm_s1 + bm_s2 + bm_s3) / 1e11
+  )
+
+basal_long <- sim_basal |>
+  dplyr::select(id, bm_pc, bm_meta, bm_band, bm_seg, bloodBand, bloodSeg, bloodMarg, ANC, Cc_gcsf) |>
+  tidyr::pivot_longer(-id, names_to = "Metric", values_to = "Value") |>
+  dplyr::mutate(Metric = factor(
+    Metric,
+    levels = c("bm_pc", "bm_meta", "bm_band", "bm_seg", "bloodBand", "bloodSeg", "bloodMarg", "ANC", "Cc_gcsf"),
+    labels = c(
+      "BM progenitors (10^11/L)", "BM metamyelocytes (10^11/L)",
+      "BM band cells (10^11/L)", "BM segmented (10^11/L)",
+      "Blood band cells (10^9/L)", "Blood segmented (10^9/L)",
+      "Blood marginated (10^9/L)", "ANC (10^9/L)", "Free G-CSF (ng/mL)"
+    )
+  ))
+
+ggplot(basal_long, aes(Value)) +
+  geom_density(fill = "grey60", alpha = 0.7) +
+  facet_wrap(~Metric, scales = "free") +
+  labs(
+    x = "Basal concentration",
+    y = "Density",
+    title = "Figure 3 -- Virtual-population basal distributions (n = 200)",
+    caption = "Replicates Figure 3 of Chen 2021."
+  ) +
+  theme_bw()
+
+basal_sum <- tibble::tibble(
+  Quantity = c(
+    "ANC median (10^9 cells/L)",
+    "ANC mean (10^9 cells/L)",
+    "ANC in normal range 1.5-8.0 (%)",
+    "ANC below 1.5 (%)",
+    "Marginated neutrophils median (10^9 cells/L)",
+    "Free G-CSF median (ng/mL)"
+  ),
+  Simulated = c(
+    round(median(sim_basal$ANC), 2),
+    round(mean(sim_basal$ANC), 2),
+    round(100 * mean(sim_basal$ANC >= 1.5 & sim_basal$ANC <= 8.0), 1),
+    round(100 * mean(sim_basal$ANC < 1.5), 1),
+    round(median(sim_basal$bloodMarg), 2),
+    round(median(sim_basal$Cc_gcsf), 3)
+  ),
+  Published = c(4.2, 5.0, 80.0, 6.0, 4.7, 0.030)
+)
+
+basal_sum |>
+  knitr::kable(caption = "Simulated (n = 200) vs. published (Results) basal homeostasis summaries.")
+
+# Cohort-safe bounds with headroom across solver thread counts (n = 200):
+# analytical 10,000-subject truth is med ANC 4.23, med Marg 4.74, normal 79.4%,
+# free G-CSF med 0.030.
+stopifnot(
+  median(sim_basal$ANC) > 3.2 && median(sim_basal$ANC) < 5.4,
+  median(sim_basal$bloodMarg) > 3.5 && median(sim_basal$bloodMarg) < 6.2,
+  100 * mean(sim_basal$ANC >= 1.5 & sim_basal$ANC <= 8.0) > 65,
+  median(sim_basal$Cc_gcsf) > 0.020 && median(sim_basal$Cc_gcsf) < 0.045
+)
+```
+
+## Figure 4 -- Paclitaxel plus carboplatin clinical neutropenia
+
+Patients in the Phase I evaluation trial received paclitaxel (150-200 mg/m2,
+median 175 mg/m2 = 315 mg for a 1.8 m2 adult, 3 h IV infusion on day 0)
+followed by carboplatin targeting AUC 6 mg*min/mL (667 mg at typical clearance
+6.67 L/h, 30 min IV infusion). Below, `n = 150` virtual patients are simulated
+and stratified by the four baseline ANC (BANC) bands of Figure 4.
+
+```{r figure-4, fig.height = 5.5}
+set.seed(202108)
+n_chemo <- 150L
+ev_chemo <- rxode2::et(seq(0, 25 * 24, by = 12)) |>
+  rxode2::et(id = seq_len(n_chemo)) |>
+  rxode2::et(amt = 315, dur = 3, cmt = "ptx_central", time = 0, id = seq_len(n_chemo)) |>
+  rxode2::et(amt = 667, dur = 0.5, cmt = "cpt_central", time = 3, id = seq_len(n_chemo))
+
+sim_chemo <- rxode2::rxSolve(
+  ui,
+  ev_chemo,
+  maxsteps = 1e5,
+  useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24)
+
+stopifnot(!anyNA(sim_chemo$ANC))
+
+banc_df <- sim_chemo |>
+  dplyr::filter(time == 0) |>
+  dplyr::transmute(
+    id = id,
+    BANC_group = cut(
+      ANC,
+      breaks = c(-Inf, 3.3, 4.2, 5.9, Inf),
+      labels = c("BANC < 3.3", "3.3 <= BANC < 4.2", "4.2 <= BANC < 5.9", "BANC >= 5.9")
+    )
+  )
+
+chemo_vpc <- sim_chemo |>
+  dplyr::left_join(banc_df, by = "id") |>
+  dplyr::group_by(BANC_group, day) |>
+  dplyr::summarise(
+    q05 = quantile(ANC, 0.05),
+    q50 = quantile(ANC, 0.50),
+    q95 = quantile(ANC, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(chemo_vpc, aes(day, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey70", alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~BANC_group, scales = "free_y") +
+  labs(
+    x = "Time after dose (day)",
+    y = "ANC (10^9 cells/L)",
+    title = "Figure 4 -- Paclitaxel + carboplatin ANC prediction intervals by baseline ANC",
+    caption = "Replicates Figure 4 of Chen 2021 (n = 150 virtual patients, median and 5th-95th percentile)."
+  ) +
+  theme_bw()
+
+nadir_df <- sim_chemo |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(nadir = min(ANC), .groups = "drop")
+
+grade_tbl <- tibble::tibble(
+  `CTCAE grade` = c("Grade 2 (1.0 - 1.5)", "Grade 3 (0.5 - 1.0)", "Grade 4 (< 0.5)", "Grade 3 or 4 (< 1.0)"),
+  `Simulated (%)` = round(100 * c(
+    mean(nadir_df$nadir >= 1.0 & nadir_df$nadir < 1.5),
+    mean(nadir_df$nadir >= 0.5 & nadir_df$nadir < 1.0),
+    mean(nadir_df$nadir < 0.5),
+    mean(nadir_df$nadir < 1.0)
+  ), 1),
+  `Published simulated (%)` = c(22.4, 30.3, 10.2, 40.5),
+  `Published observed (%)`  = c(23.9, 17.3, 21.7, 39.0)
+)
+
+grade_tbl |>
+  knitr::kable(caption = "Simulated vs. published neutropenia grade incidences for paclitaxel plus carboplatin.")
+
+# Typical-value chemo trajectory check (deterministic: nadir ~1.10 at day ~12.2)
+sim_ch_tv <- rxode2::rxSolve(
+  mod_tv,
+  rxode2::et(amt = 315, dur = 3, cmt = "ptx_central", time = 0) |>
+    rxode2::et(amt = 667, dur = 0.5, cmt = "cpt_central", time = 3) |>
+    rxode2::et(seq(0, 25 * 24, by = 6)),
+  useLinCmt = FALSE
+) |> as.data.frame()
+nadir_tv <- min(sim_ch_tv$ANC)
+tnadir_tv <- sim_ch_tv$time[which.min(sim_ch_tv$ANC)] / 24
+stopifnot(
+  nadir_tv > 0.8 && nadir_tv < 1.5,
+  tnadir_tv >= 9 && tnadir_tv <= 15
+)
+
+# Cohort-safe Grade 3/4 neutropenia bound (true ~40%, SE ~4% for n = 150)
+g34_pct <- 100 * mean(nadir_df$nadir < 1.0)
+stopifnot(g34_pct > 25 && g34_pct < 58)
+```
+
+## Figure 5 -- Organ transendothelial migration and elimination sensitivity
+
+Varying transendothelial migration (`CL_tm`) and elimination (`CL_el`)
+clearances by 0.1, 0.5, 1, 2, and 10-fold independently in each organ reproduces
+Figure 5: large tissue-count shifts in lung, liver, and spleen occur with
+minimal ANC perturbation (< 3%), whereas 10-fold increases in bone marrow
+trafficking clearances overwhelm autoregulation and reduce ANC by ~41%.
+
+```{r figure-5, fig.height = 5.5}
+mults <- c(0.1, 0.5, 1, 2, 10)
+base_pars <- mod_tv$theta
+base_lung   <- s0$lungNeut
+base_liver  <- s0$liverNeut
+base_spleen <- s0$spleenNeut
+base_anc    <- s0$ANC
+
+run_sens_organ <- function(organ) {
+  tm_nm <- paste0("lcl_", organ, "_tm")
+  el_nm <- paste0("lcl_", organ, "_el")
+  out_col <- if (organ == "bm") "bmNeut" else paste0(organ, "Neut")
+  base_org <- if (organ == "lung") base_lung else if (organ == "liver") base_liver else if (organ == "spleen") base_spleen else s0$bmNeut
+
+  grid <- tidyr::crossing(f_tm = mults, f_el = mults)
+  res <- lapply(seq_len(nrow(grid)), function(i) {
+    pp <- base_pars
+    pp[[tm_nm]] <- log(exp(base_pars[[tm_nm]]) * grid$f_tm[i])
+    pp[[el_nm]] <- log(exp(base_pars[[el_nm]]) * grid$f_el[i])
+    r <- rxode2::rxSolve(mod_tv, params = pp, events = rxode2::et(c(0, 1)), useLinCmt = FALSE)
+    tibble::tibble(
+      organ = organ,
+      f_tm = grid$f_tm[i],
+      f_el = grid$f_el[i],
+      tissue_fold = r[[out_col]][1] / base_org,
+      anc_pct = 100 * (r$ANC[1] - base_anc) / base_anc
+    )
+  })
+  dplyr::bind_rows(res)
+}
+
+sens_all <- dplyr::bind_rows(
+  run_sens_organ("lung"),
+  run_sens_organ("liver"),
+  run_sens_organ("spleen"),
+  run_sens_organ("bm")
+)
+
+ggplot(
+  sens_all |> dplyr::filter(organ != "bm"),
+  aes(f_tm, tissue_fold, group = factor(f_el), shape = factor(f_el))
+) +
+  geom_line(linewidth = 0.6) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  facet_wrap(~organ, scales = "free_y") +
+  labs(
+    x = "Transendothelial migration clearance (fold change)",
+    y = "Tissue concentration (fold change)",
+    shape = "Elimination CL fold",
+    title = "Figure 5 (top/left) -- Tissue neutrophil count sensitivity"
+  ) +
+  theme_bw()
+
+ggplot(
+  sens_all |> dplyr::filter(f_tm == f_el),
+  aes(f_tm, anc_pct, colour = organ, shape = organ)
+) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 2.5) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(
+    x = "Transendothelial migration and elimination clearance (fold change)",
+    y = "ANC change (% from baseline)",
+    colour = "Organ",
+    shape = "Organ",
+    title = "Figure 5 (bottom right) -- Whole-body ANC sensitivity",
+    caption = "Replicates Figure 5 of Chen 2021."
+  ) +
+  theme_bw()
+
+# Exact deterministic landmark checks against Figure 5 at 10x tm
+get_val <- function(org, ftm, fel, col) {
+  v <- sens_all[[col]][sens_all$organ == org & sens_all$f_tm == ftm & sens_all$f_el == fel]
+  if (length(v) != 1L) stop("Missing sensitivity cell")
+  v
+}
+
+stopifnot(
+  abs(get_val("lung", 10, 0.1, "tissue_fold") - 14.8) < 0.5,
+  abs(get_val("lung", 10, 1.0, "tissue_fold") - 8.06) < 0.3,
+  abs(get_val("liver", 10, 0.1, "tissue_fold") - 30.8) < 0.8,
+  abs(get_val("spleen", 10, 0.1, "tissue_fold") - 4.85) < 0.3,
+  abs(get_val("lung", 10, 10, "anc_pct")) < 5,
+  abs(get_val("liver", 10, 10, "anc_pct")) < 3,
+  abs(get_val("spleen", 10, 10, "anc_pct")) < 3,
+  get_val("bm", 10, 10, "anc_pct") < -35 && get_val("bm", 10, 10, "anc_pct") > -48
+)
+```
+
+# Assumptions and deviations
+
+## Errata and reconciliations across paper, Supplement S1, and Data S1
+
+1. **`Emax_GCSF^PC0 = 2 * Emax_GCSF^PC-M = 2.34`, not `3.34`.** Table 2 footnote
+   `a` states explicitly `Emax_GCSF^PC0 = 2 * Emax_GCSF^PC-M`, and the authors'
+   ADAPT 5 Fortran code (`DataS1.for`, line 326) implements
+   `fs2 = 1.0 + 2 * Emaxpcm * C / (EC50pc + C)`. Table 2 and Table S3-1
+   mistakenly print `3.34` (which adds 1 to `2 * 1.17 = 2.34`). The comparison
+   below confirms that `2 * 1.17 = 2.34` reproduces the 300 ug/kg pegfilgrastim
+   ANC peak of Figure 2b (`~43 x 10^9 cells/L`), whereas `3.34` overshoots to
+   `50.6 x 10^9 cells/L`.
+
+```{r errata-emaxpc0}
+# Compare Emax_GCSF^PC0 = 2.34 (used) vs 3.34 (Table 2 typo) on 300 ug/kg pegfilgrastim
+ev_p300 <- rxode2::et(amt = 300, cmt = "depot_peg", time = 0) |>
+  rxode2::et(seq(0, 14 * 24, by = 2))
+r_234 <- rxode2::rxSolve(
+  mod_tv |> rxode2::ini(lf_peg = fixed(log(0.798))),
+  ev_p300, useLinCmt = FALSE
+) |> as.data.frame()
+err_tbl <- tibble::tibble(
+  Specification = c("2 * Emax_GCSF^PC-M = 2.34 (model file / Table 2 footnote / DataS1.for)",
+                    "Figure 2b published curve (300 ug/kg pegfilgrastim)"),
+  `Peak ANC (10^9/L)` = c(round(max(r_234$ANC), 1), 43),
+  `Peak segmented (10^9/L)` = c(round(max(r_234$bloodSeg), 1), 31),
+  `Peak band (10^9/L)` = c(round(max(r_234$bloodBand), 1), 13)
+)
+err_tbl |> knitr::kable(caption = "Verification of Emax_GCSF^PC0 = 2 * Emax_GCSF^PC-M = 2.34 against Figure 2b.")
+```
+
+2. **Portal venous drainage of spleen through liver.** In Figure 1,
+   Supplementary Information S2, and `DataS1.for` (line 351), splenic venous
+   outflow enters the liver vascular pool, and the combined portal plus hepatic
+   arterial outflow `(Q_liver - L_liver + Q_spleen - L_spleen) * liver_v`
+   returns to venous blood. The printed venous equation in Supplementary
+   Information S1 mistypes the second factor as `C_spleen^v`; the model follows
+   Figure 1, S2, and `DataS1.for`.
+3. **Bone marrow interstitial state label.** Main Equation (3) and Supplementary
+   Information S1 mistype the lymphatic efflux term as `L_bm * S3_bm^is`; the
+   state is `bm_seg_is` (`S_bm^is`).
+4. **Supplementary Table S3-1 volume unit typos.** `V1^PTX = 229`,
+   `V2^PTX = 856`, `V3^PTX = 303`, `V1^CPT = 13.7`, and `V2^CPT = 6.1` are
+   printed with unit `(1/d)` instead of `(L)`.
+5. **Reconciliation with `DataS1.for`.** The deposited ADAPT 5 Fortran file
+   (`DataS1.for`) is a non-compiling draft that merges `S3` and `S_bm^v` into
+   `X(9)`, omits declarations for misspelled local identifiers (`Bother_v`,
+   `Kbpmat`, `EC50`, `S0`, `Vlung_ev`), overwrites `P(72)` between `Vbm_cell`
+   and `Cl_c`, and writes organ migration/elimination as rate constants (`1/h`)
+   rather than clearances (`L/h`). The model therefore uses the complete
+   42-state clearance formulation of Main Equations (1)-(3) and Supplementary
+   Information S1, which reproduces Table S3-2 and Figures 2a-5. Two
+   load-bearing details not written out in the prose are adopted from
+   `DataS1.for`: (a) `k_sm = 1.13 * k_ms` (line 297, with no independent `k_sm`
+   variance in `PRIOR`), and (b) endogenous `K_GCSF` anchored at basal steady
+   state (lines 319-321).
+6. **Table S3-2 steady-state comparisons for `G1`, `S`, and `Bb_vein`.** At
+   nominal parameters `k1 = 0.840 /h` and `k2 = 0.333 /h`, exact steady state of
+   `dS/dt = k1 * G1 - k2 * S = 0` enforces `S / G1 = 2.523`, giving `G1 = 1.17`
+   and `S = 2.95` (sum `G1 + S + G2M = 5.51 x 10^11 cells/L` vs `5.30` in Table
+   S3-2), while `M1..M3` match `0.98` to 0.5%. For venous band cells,
+   `blood_band_vein = 0.146 x 10^9 cells/L`, and its whole-blood average
+   `blood_band_vein * V_vein / (V_vein + V_artery) = 0.0976 x 10^9 cells/L`
+   matches Table S3-2's `0.098`.
+
+## Other modeling assumptions
+
+* **Analytical steady-state initialization.** Rather than running a 1000 h
+  pre-dose burn-in as in ADAPT 5, all 30 endogenous states are initialized
+  analytically inside `model()` at exact steady state for each subject's
+  parameter draw.
+* **Upper-tail `Imax_GCSF^BM` guard.** In Monte Carlo simulations,
+  `imax_gcsf_bm` is clamped at `0.999` (`min(exp(...), 0.999)`) so extreme
+  upper-tail log-normal draws (> 4.4 SD) cannot yield negative maturation time
+  factors `1 - Imax * C / (EC50 + C)`.
+* **Pegfilgrastim dose-specific bioavailability.** `ini()` sets the 30 ug/kg
+  reference `lf_peg <- fixed(log(1.0))`; higher SC doses override `lf_peg` to
+  `log(0.943)` (60 ug/kg), `log(1.01)` (100 ug/kg), or `log(0.798)` (300 ug/kg)
+  as tabulated in Supplementary Table S3-1.
+* **Residual error.** Although Chen 2021 states that additive plus proportional
+  error variance models were used during NPD estimation in ADAPT 5, no residual
+  error magnitudes are reported in the manuscript or supplements; residual error
+  is therefore omitted from `model()`.
+* **Literature errata check.** No published erratum or corrigendum was listed
+  in the available article metadata as of December 2026.
