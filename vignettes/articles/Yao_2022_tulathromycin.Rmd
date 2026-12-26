@@ -1,0 +1,285 @@
+---
+title: "Tulathromycin against Actinobacillus pleuropneumoniae in a porcine tissue cage (Yao 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tulathromycin against Actinobacillus pleuropneumoniae in a porcine tissue cage (Yao 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yao 2022 implanted subcutaneous tissue cages in piglets, infected them with
+*Actinobacillus pleuropneumoniae* CVCC259, gave a single intramuscular dose of
+tulathromycin (2.5 to 20 mg/kg) and related the 24 h change in the cage-fluid
+bacterial count to three PK/PD indices with a sigmoid Emax model. It selected
+%T > MIC as the best index and printed the parameters of that fit (Table 2).
+One model file is packaged:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Yao_2022_tulathromycin_tmic` | Sigmoid Emax PK/PD-index model, %T > MIC driven | Table 2 |
+
+* Citation: `r rxode2::rxode(readModelDb("Yao_2022_tulathromycin_tmic"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2022.822432> (PMCID: PMC8995781, open access)
+
+```{r description, results = "asis"}
+mod <- rxode2::rxode(readModelDb("Yao_2022_tulathromycin_tmic"))
+cat(mod$description, "\n")
+```
+
+# Population (experimental system)
+
+* **Animals.** Twelve Duroc x Landrace x Yorkshire piglets (six castrated
+  males, six females) weighing 14-16 kg (Materials and Methods, "Animals").
+* **Infection model.** Two sterile tissue cages implanted subcutaneously on
+  each side of the neck. After 2-3 weeks the cages were full of clear fluid;
+  about a week later each cage received 0.5 mL of 10^8 CFU/mL
+  *A. pleuropneumoniae* (Day 0) ("Construction of a Tissue Cage Infection
+  Model").
+* **Design.** One saline control and five treatment groups (2.5, 5, 7.5, 10 and
+  20 mg/kg tulathromycin, single intramuscular dose), two piglets and four
+  tissue cages per group. Cage fluid was sampled at 0-144 h for colony counts
+  and HPLC-MS/MS ("Experimental Design and Sample Collection").
+* **MIC.** 1 ug/mL in supplemented broth, 0.25 ug/mL in serum and in tissue
+  cage fluid. The cage-fluid MIC (0.25 ug/mL) formed the PK/PD indices.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Equation `E = E0 + (Emax - E0) Ce^N / (EC50^N + Ce^N)` | -- | Materials and Methods, "Data Analysis" |
+| E = change in log10 CFU/mL over 24 h vs initial count; E0 = control change; Emax = maximal effect | -- | Same section; Table 2 footnote |
+| `e0` | -0.6072 log10 CFU/mL | Table 2, E0 |
+| `emax` | -5.74 log10 CFU/mL | Table 2, Emax |
+| `lec50` | log(100) (%T > MIC) | Table 2, EC50 (printed unit "h"; the footnote defines it as a %T > MIC value) |
+| `lhill` | log(3.671) | Table 2, Slope (N); Results, "In vivo PK/PD Integration and Modeling" |
+| `log10_cfu0` | 7 (fixed) | Results, "In vivo Antibacterial Studies": control counts "about 10^7 CFU/ml" |
+| `addSd` | 0 (fixed) | Not reported (R^2 only) |
+| Index threshold: tissue cage fluid MIC | 0.25 ug/mL | Results, "Determination of the MIC" |
+| %T > MIC for a 1 log10 reduction | 50.80 % | Table 2; Abstract |
+| %T > MIC for a 3 log10 (bactericidal) reduction | 96.38 % | Table 2; Abstract |
+| Per-cage index and effect data | 23 rows | Table 3 |
+| Tissue cage fluid AUC0-24h and Cmax by dose | -- | Table 1 |
+
+# The index is formed with the tissue cage fluid MIC
+
+Table 1 gives mean cage-fluid exposure by dose and Table 3 the per-cage
+indices. Only two cages in the 2.5 mg/kg group are identifiable in Table 3
+(the rows with a non-zero AUC/MIC and Cmax/MIC but %T > MIC = 0, since a
+Cmax of 0.037 ug/mL never reaches any MIC). Their mean ratios equal the
+Table 1 means divided by 0.25 ug/mL, which confirms the denominator.
+
+```{r mic-check}
+mic_tcf <- 0.25
+tab1 <- tibble::tibble(
+  dose_mgkg = c(2.5, 5, 7.5, 10, 20),
+  auc024 = c(0.561, 3.542, 7.343, 8.295, 17.058),
+  cmax = c(0.037, 0.317, 0.408, 0.568, 1.011)
+) |>
+  mutate(aucmic = auc024 / mic_tcf, cmaxmic = cmax / mic_tcf)
+knitr::kable(
+  tab1 |>
+    dplyr::rename(
+      "Dose (mg/kg)" = dose_mgkg, "AUC0-24h (ug*h/mL)" = auc024,
+      "Cmax (ug/mL)" = cmax, "AUC0-24h/MIC (h)" = aucmic, "Cmax/MIC" = cmaxmic
+    ),
+  digits = 3,
+  caption = "Yao 2022 Table 1 means with the indices they imply at MIC = 0.25 ug/mL."
+)
+
+# Table 3 rows 5 and 6 (the two 2.5 mg/kg cages with exposure data).
+low_aucmic <- c(1.69488, 2.7966)
+low_cmaxmic <- c(0.142, 0.1572)
+stopifnot(
+  abs(mean(low_aucmic) / tab1$aucmic[1] - 1) < 0.01,
+  abs(mean(low_cmaxmic) / tab1$cmaxmic[1] - 1) < 0.02
+)
+```
+
+There is no PKNCA section: the paper reports only these non-compartmental
+summaries (it names a WinNonlin two-compartment fit but prints none of its
+parameters), and the packaged model has no PK component; exposure enters as
+the already-formed %T > MIC index.
+
+# Validation gate: the published targets
+
+Yao 2022 reports that 50.80 and 96.38 %T > MIC give a 1 log10 and a 3 log10
+(bactericidal) reduction over 24 h. These targets are not inputs to the
+model, so reproducing them checks all four Table 2 values together. The check
+solves the packaged ODE (bacterial density over 24 h) rather than a
+hand-written copy of the equation.
+
+```{r targets}
+solve_index <- function(tmic) {
+  ev <- tidyr::expand_grid(
+    id = seq_along(tmic),
+    time = c(0, 3, 6, 9, 12, 24)
+  ) |>
+    mutate(
+      FTMIC_TULATHROMYCIN = tmic[id],
+      evid = 0L,
+      cmt = "bact",
+      amt = 0
+    )
+  as.data.frame(rxode2::rxSolve(mod, ev, keep = "FTMIC_TULATHROMYCIN"))
+}
+
+sim_targets <- solve_index(c(0, 50.80, 96.38, 100))
+chg <- sim_targets |>
+  group_by(id, FTMIC_TULATHROMYCIN) |>
+  summarise(
+    dE24 = log_cfu[time == 24] - log_cfu[time == 0],
+    .groups = "drop"
+  ) |>
+  mutate(published = c(-0.6072, -1, -3, NA))
+knitr::kable(
+  chg |>
+    dplyr::select(-id) |>
+    dplyr::rename(
+      "%T > MIC" = FTMIC_TULATHROMYCIN,
+      "Simulated change at 24 h (log10 CFU/mL)" = dE24,
+      "Published" = published
+    ),
+  digits = 3
+)
+
+# The two sides use the same parameters, so the difference is numerical only.
+stopifnot(
+  abs(chg$dE24[1] - (-0.6072)) < 0.005,
+  abs(chg$dE24[2] - (-1)) < 0.01,
+  abs(chg$dE24[3] - (-3)) < 0.01
+)
+```
+
+Both targets reproduce to the printed precision, so the Table 2 values are
+the ones the paper used for its headline results.
+
+# Simulated time course
+
+The paper's effect is a change over 24 h; the model spreads it evenly over
+the interval, so intermediate times are interpolations.
+
+```{r timecourse}
+sim_tc <- solve_index(c(0, 25, 50.8, 75, 96.38, 100))
+ggplot(sim_tc, aes(time, log_cfu, colour = factor(FTMIC_TULATHROMYCIN))) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time after dose (h)", y = "log10 CFU/mL in tissue cage fluid",
+    colour = "%T > MIC"
+  )
+```
+
+# Replicating Figure 3
+
+Figure 3 plots the effect against %T > MIC with a fitted curve and
+R^2 = 0.9421. Below, the Table 3 data (all 22 rows with a %T > MIC value) are
+shown with the curve of the packaged Table 2 parameters and with the curve
+drawn in Figure 3 as read by the maintainers.
+
+```{r fig3}
+tab3 <- tibble::tibble(
+  dE = c(
+    -1.57403, -0.00976, -0.6072, -0.91285, -0.32451, -0.96614, -4.85126,
+    -2.52904, -1.49049, -4.51851, -5.12057, -3.65321, -3.57978, -4.45593,
+    -3.78533, -4.96379, -4.44716, -4.0569, -3.94448, -4.86332, -5.57978,
+    -5.74036, -3.98227
+  ),
+  tmic = c(
+    0, 0, 0, 0, 0, 0, NA, 9.9827, 18.0864, 66.1074, 85.1744, 100, 100,
+    82.8146, 33.1407, 93.8357, 95.6677, 92.4625, 72.687, 91.4419, 87.1528,
+    100, 81.3218
+  )
+) |>
+  filter(!is.na(tmic))
+
+grid <- seq(0, 100, by = 2)
+curve_pkg <- solve_index(grid) |>
+  group_by(FTMIC_TULATHROMYCIN) |>
+  summarise(E = log_cfu[time == 24] - log_cfu[time == 0], .groups = "drop") |>
+  transmute(tmic = FTMIC_TULATHROMYCIN, E, curve = "Packaged (Table 2)")
+# Read from the drawn curve of Figure 3 by the maintainers.
+curve_fig <- tibble::tibble(
+  tmic = c(0, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 100),
+  E = c(0, -0.35, -0.9, -1.75, -2.7, -3.4, -3.85, -4.1, -4.3, -4.4, -4.45, -4.48),
+  curve = "Drawn in Figure 3 (read by maintainers)"
+)
+
+ggplot() +
+  geom_line(data = bind_rows(curve_pkg, curve_fig), aes(tmic, E, linetype = curve)) +
+  geom_point(data = tab3, aes(tmic, dE), shape = 1, colour = "red", size = 2.5) +
+  labs(
+    x = "%T > MIC", y = "E (change in log10 CFU/mL over 24 h)", linetype = NULL,
+    caption = "Replicates Figure 3 of Yao 2022 (points: Table 3)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The two curves disagree. The Table 2 parameters give a curve that starts at
+the control value (-0.61) and has only reached -3.17 at 100%, whereas the
+drawn curve starts near 0, is half-way by about 22% and plateaus near
+-4.5. Against the Table 3 data the packaged curve fits worse than the mean of
+the data:
+
+```{r r2}
+pkg_at <- solve_index(tab3$tmic) |>
+  group_by(id) |>
+  summarise(pred = log_cfu[time == 24] - log_cfu[time == 0], .groups = "drop")
+r2 <- function(obs, pred) 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+r2_pkg <- r2(tab3$dE, pkg_at$pred)
+r2_fig <- r2(tab3$dE, approx(curve_fig$tmic, curve_fig$E, tab3$tmic)$y)
+knitr::kable(
+  tibble::tibble(
+    Curve = c("Packaged (Table 2)", "Drawn in Figure 3", "Published"),
+    `R^2 against Table 3` = c(r2_pkg, r2_fig, 0.9421)
+  ),
+  digits = 3
+)
+stopifnot(r2_pkg < 0.2, r2_fig > 0.5)
+```
+
+The published R^2 belongs to the drawn curve (and to the subset of points
+Figure 3 plots), not to the Table 2 parameters. The model nevertheless
+carries the Table 2 values, because they are the only printed estimates and
+every target the paper reports (Table 2, Abstract, Results and Conclusion)
+derives from them. See Assumptions and deviations.
+
+# Assumptions and deviations
+
+* **Table 2 versus Figure 3.** The printed parameters (E0 -0.6072, Emax
+  -5.74, EC50 100%, N 3.671) reproduce the published 50.80% and 96.38%
+  targets exactly but not the curve drawn in Figure 3, and they fit the
+  Table 3 data with R^2 below zero against the published 0.9421. Two of the
+  printed values equal individual observations (E0 = the third control row of
+  Table 3, -0.6072; Emax = the largest observed reduction, -5.74036) and EC50
+  is exactly the upper limit of the index, which suggests these were fixed or
+  bounded during fitting; the paper does not say. The packaged model uses the
+  printed values unchanged. The question has been put to the authors.
+* **EC50 unit.** Table 2 prints the EC50 unit as "h"; its footnote defines
+  EC50 as a %T > MIC value, so the model treats it as percent.
+* **AUC0-24h/MIC and Cmax/MIC fits not packaged.** Figures 4 and 5 draw the
+  same sigmoid Emax model against these indices (R^2 0.9391 and 0.8676) but
+  the paper prints no parameters for them, so they are not packaged.
+* **No PK component.** The paper reports only non-compartmental cage-fluid
+  AUC0-24h and Cmax (Table 1); the two-compartment WinNonlin fit it mentions
+  is not reported. Exposure enters as the formed %T > MIC index.
+* **Starting density.** `log10_cfu0` is set to 7 log10 CFU/mL from the text
+  ("about 10^7 CFU/ml" in controls). Figure 2 shows about 6.2-7.8 log10 at
+  0 h. The 24 h change, which is what the paper models, does not depend on it.
+* **Per-interval effect.** The model spreads the 24 h change evenly across the
+  interval and holds the index constant, so counts at intermediate times are
+  interpolations. It has no detection-limit floor and no regrowth.
+* **Typical values only.** No variability or residual SD was reported (only
+  R^2), so there are no etas and `addSd` is fixed at 0.
+* **Not modelled.** The in vitro time-kill curves (Figure 1) and the in vivo
+  count-time profiles (Figure 2) are descriptive and have no fitted model.
