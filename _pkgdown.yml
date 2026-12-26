@@ -34,6 +34,8 @@ navbar:
         href: articles/Abuqayyas_2012_8C2.html
       - text: "8Omethylretusin rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
+      - text: "A1pi (Schouten 2021)"
+        href: articles/Schouten_2021_a1pi.html
       - text: "ABT 102 (Othman 2013)"
         href: articles/Othman_2013_ABT_102.html
       - text: "ACT451840 (Krause 2016)"
@@ -14198,6 +14200,7 @@ articles:
   - articles/Scholl_2018_green_tea_catechins
   - articles/Scholze_2020_linuron_pbpk
   - articles/Schoning_2026_oral1cmt_wgan
+  - articles/Schouten_2021_a1pi
   - articles/Schouwenburg_2025_clavulanicAcid
   - articles/Schouwenburg_2026_cefuroxime
   - articles/Schreib_2024_busulfan
