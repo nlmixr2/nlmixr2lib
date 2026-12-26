@@ -9200,6 +9200,8 @@ navbar:
         href: articles/Baranda_2024_sar439459.html
       - text: "Sar442257 qsp (Abrams 2022)"
         href: articles/Abrams_2022_sar442257_qsp.html
+      - text: "Sarafloxacin duck (Yu 2017)"
+        href: articles/Yu_2017_sarafloxacin_duck.html
       - text: "Sarilumab (Xu 2019)"
         href: articles/Xu_2019_sarilumab.html
       - text: "Sarilumab anc (Ma 2020)"
@@ -15042,6 +15044,7 @@ articles:
   - articles/Yu_2015_sunitinib
   - articles/Yu_2016_cefquinome
   - articles/Yu_2017_mycophenolic_acid
+  - articles/Yu_2017_sarafloxacin_duck
   - articles/Yu_2020_inotersen
   - articles/Yu_2022_colistinSulfate
   - articles/Yu_2022_crohns_mbma

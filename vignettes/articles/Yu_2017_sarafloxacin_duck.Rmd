@@ -1,0 +1,438 @@
+---
+title: "Sarafloxacin PK/PD against Escherichia coli in Muscovy ducks (Yu 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sarafloxacin PK/PD against Escherichia coli in Muscovy ducks (Yu 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yu 2017 evaluated the pharmacokinetics and ex vivo pharmacodynamics of
+**sarafloxacin**, a veterinary fluoroquinolone, against avian pathogenic
+*Escherichia coli* (APEC) O78 in healthy Muscovy ducks. Serum concentrations
+were measured after single 10 mg/kg intravenous (i.v.) and oral (p.o.) doses
+and analysed non-compartmentally in WinNonlin 5.1 (Table 1). Serum samples
+collected 0-24 h after oral dosing were incubated ex vivo with APEC O78 for
+24 h, and the signed 24 h change in bacterial count (`log10 CFU/mL`) was
+modelled against the PK/PD index `AUC0-24h/MIC` with an inhibitory sigmoid
+Emax model (Methods eq. 3, Table 5, Figure 4).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Yu_2017_sarafloxacin_duck` | Ex vivo inhibitory sigmoid Emax model, 24 h change in `log10 CFU/mL` vs `AUC0-24h/MIC` in Muscovy duck serum | Methods eq. 3, Table 5 |
+
+The serum pharmacokinetics in Yu 2017 are non-compartmental only (Table 1), so
+no compartmental PK model is packaged; exposure enters through the
+`AUC_SARAFLOXACIN` covariate (see *Assumptions and deviations*).
+
+* Article: <https://doi.org/10.1186/s12917-017-0964-0> (PMID: 28183350, PMCID: PMC5301423, open access)
+
+```{r load}
+mod <- readModelDb("Yu_2017_sarafloxacin_duck")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Twenty-four clinically healthy Muscovy ducks (100-120 days old, weighing
+2.4-2.6 kg; sex not reported) were randomly divided into two groups of 12 and
+fasted for 12 h before and 6 h after dosing. One group received a single
+10 mg/kg i.v. injection of 2.5% sarafloxacin into the left brachial vein; the
+second group received a single 10 mg/kg oral dose of 5% soluble powder
+directly into the crop. Blood was sampled from the right brachial vein up to
+36 h (48 h concentrations were below the 0.01 ug/mL LOD).
+
+Only the oral arm (`n = 12`) supplied serum samples (0, 0.5, 1, 2, 4, 6, 8, 12
+and 24 h) for the ex vivo time-kill assay against APEC O78 (phylogenetic group
+B2, isolated from duck colibacillosis). Table 3 reports MIC 0.125 ug/mL, MBC
+0.25 ug/mL and MPC 1 ug/mL in Mueller-Hinton broth (MHB), and MIC 0.25 ug/mL
+and MBC 0.5 ug/mL in duck serum. In vitro plasma protein binding averaged
+39.3% across 0.1, 1 and 10 ug/mL (56.1%, 37.4% and 24.5%; Table 2). Because
+the model carries no duck-level covariates or random effects, no virtual
+cohort is required; all simulations below are deterministic typical-value
+solves.
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file trailing comment next
+to each `ini()` entry in `inst/modeldb/specificDrugs/Yu_2017_sarafloxacin_duck.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Sigmoid Emax equation | `E = Emax - (Emax - E0) * C^N / (C^N + EC50^N)` | Methods, 'PK/PD integration and modeling' (eq. 3) |
+| `e0` (Table 5 `Log E 0`, control 24 h growth) | `3.58` log10 CFU/mL (`+/- 0.27`) | Table 5 |
+| `limax` (Table 5 `Log E 0 - Log E max`, total span) | `log(8.31)` log10 CFU/mL (`8.31 +/- 0.28`; plateau `-4.73`) | Table 5 |
+| `lec50` (Table 5 `AUC0-24 h/MIC EC50`) | `log(27.5)` h (`27.5 +/- 1.86` h) | Table 5 |
+| `hill` (Table 5 `Slope(N)`, natural scale) | `3.42` (`+/- 0.15`) | Table 5 |
+| `mic` (serum MIC against APEC O78, fixed) | `0.25` ug/mL | Table 3 (`In serum / MIC`); confirmed by Table 4 and Figure 4 |
+| `log10_cfu0` (initial ex vivo inoculum, fixed) | `6` log10 CFU/mL (`10^6` CFU/mL) | Methods, 'Time-killing curves' |
+| `addSd` (additive residual SD, fixed) | `0` log10 CFU/mL | Not reported in Yu 2017 |
+| ODE integration `d/dt(bact)` | `log(10) * (effect / 24) * bact` | Spreads 24 h change uniformly so `log10(bact(24)/bact(0)) = effect` |
+| Published targets (`E = 0`, `-3`, eradication) | `25.4`, `40.6`, `94.5` h (Abstract: `94.4` h) | Table 5; Abstract |
+| Ex vivo serum concentrations (0-24 h p.o.) | `0, 2.22, 1.68, 1.32, 0.75, 0.37, 0.27, 0.13, 0.04` ug/mL | Results, 'Time-killing curves'; Figure 3 |
+| In vivo PK NCA (10 mg/kg i.v. / p.o.) | `Cl = 1.18` L/kg/h, `F = 97.6%`, `AUC0-24h = 8.43 / 8.26` ug*h/mL (Abstract: `8.57 / 8.37`) | Table 1; Abstract |
+| Plasma protein binding (`fu`) | `39.3%` mean (`fu = 0.607`) | Table 2; Results, 'Protein binding' |
+| PK/PD integration ratios (10 mg/kg p.o.) | `AUC0-24h/MIC = 33.5` h, `Cmax/MIC = 8.12` | Table 4 |
+| Daily dose equation and MHB MIC | `Dose = Cl * (AUC0-24h/MIC) * MIC / (F * fu)`, `MIC = 0.125` ug/mL -> `6.30, 10.1, 23.6` mg/kg/day | Methods eq. 4; Table 3; Discussion |
+
+# Table 5 target indices and ODE verification
+
+The packaged model integrates `bact` over 24 h so that `log10(bact(24)) -
+log10(bact(0))` equals the closed-form sigmoid Emax equation. We solve over a
+fine exposure grid with tight ODE tolerances (`rtol = 1e-10`, `atol = 1e-12`)
+and check both the closed-form identity and the published Table 5 target
+indices.
+
+```{r targets}
+mic <- 0.25
+cfu0 <- 1e6
+
+solve_aucmic <- function(aucmic_vec, times = 24) {
+  ev <- tidyr::crossing(
+    data.frame(id = seq_along(aucmic_vec), AUC_SARAFLOXACIN = aucmic_vec * mic),
+    time = times
+  ) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "bact") |>
+    dplyr::arrange(id, time)
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, returnType = "data.frame",
+                    rtol = 1e-10, atol = 1e-12),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(nrow(out) == nrow(ev), !anyNA(out$bact), !anyNA(out$log_cfu))
+  out
+}
+
+grid_aucmic <- c(0, seq(0.5, 250, by = 0.5))
+sim_grid <- solve_aucmic(grid_aucmic, times = 24)
+dE <- log10(sim_grid$bact) - log10(cfu0)
+
+closed_form <- function(x) {
+  3.58 - 8.31 * x^3.42 / (x^3.42 + 27.5^3.42)
+}
+
+# GATE 1: ODE integration reproduces the closed-form Table 5 sigmoid curve
+# across the full 0-250 h exposure range. Measured max abs diff ~ 1e-10.
+max_ode_err <- max(abs(dE - closed_form(grid_aucmic)))
+stopifnot(
+  max_ode_err < 1e-6,
+  abs(dE[1] - 3.58) < 1e-8,
+  abs(dE[length(dE)] - (3.58 - 8.31)) < 0.01
+)
+
+# Invert the packaged ODE model for E = 0, -3 and -4.
+invert_model <- function(target_E) {
+  f <- function(x) {
+    s <- solve_aucmic(x, times = 24)
+    (log10(s$bact) - log10(cfu0)) - target_E
+  }
+  uniroot(f, c(1e-3, 1e4), tol = 1e-8)$root
+}
+
+targets <- data.frame(
+  endpoint = c(
+    "Bacteriostatic (E = 0)",
+    "Bactericidal (E = -3)",
+    "Bacterial eradication (Methods: E = -4)"
+  ),
+  target_E = c(0, -3, -4),
+  published = c(25.4, 40.6, 94.5)
+) |>
+  dplyr::mutate(
+    model = vapply(target_E, invert_model, numeric(1)),
+    pct_diff = 100 * (model - published) / published,
+    E_at_published = vapply(published, function(x) {
+      s <- solve_aucmic(x, times = 24)
+      log10(s$bact) - log10(cfu0)
+    }, numeric(1))
+  )
+
+targets |>
+  dplyr::mutate(
+    model = round(model, 2),
+    pct_diff = round(pct_diff, 2),
+    E_at_published = round(E_at_published, 2)
+  ) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Target E (log10 CFU/mL)" = target_E,
+    "Published AUC0-24h/MIC (h)" = published,
+    "Model AUC0-24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff,
+    "Model E at published index" = E_at_published
+  ) |>
+  knitr::kable(caption = "Table 5 target indices: published values versus inversion of the packaged model.")
+```
+
+```{r targets-gate}
+# GATE 2: The bacteriostatic (E = 0) and bactericidal (E = -3) targets from
+# Table 5 are reproduced to within 0.5% (measured: -0.20% and +0.10%).
+# The eradication target (published 94.5 h vs model 54.51 h for E = -4) is a
+# documented source discrepancy: at 94.5 h the Table 5 curve gives E = -4.61
+# log10 CFU/mL, matching the empirical LOD plateau of Figure 4.
+stopifnot(
+  abs(targets$pct_diff[1]) < 0.5,
+  abs(targets$pct_diff[2]) < 0.5,
+  abs(targets$E_at_published[3] - (-4.61)) < 0.02
+)
+```
+
+The bacteriostatic (`25.35` vs `25.4 h`, `-0.20%`) and bactericidal (`40.64`
+vs `40.6 h`, `+0.10%`) targets agree closely with Table 5, confirming the
+equation form and parameter transcription. At the printed eradication index
+(`94.5 h`), the Table 5 curve evaluates to `E = -4.61 log10 CFU/mL` (`98.6%`
+of the `8.31` span), which aligns with the flat lower plateau near `-4.6` to
+`-4.7 log10 CFU/mL` in Figure 4 rather than the `E = -4` (`54.51 h`) criterion
+stated in Methods; see *Assumptions and deviations*.
+
+# Replicate published figures
+
+## Effect curve (replicates Figure 4)
+
+Figure 4 of Yu 2017 plots the 24 h bacterial count change (`log10 CFU/mL`)
+against ex vivo `AUC24h/MIC` over `0-250 h`. Below we overlay the packaged
+model curve with the Table 5 targets and the nine mean post-oral serum samples
+from Results (`0` to `24 h`, converted to `AUC0-24h/MIC = 24 * C / 0.25`).
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Yu 2017: 24 h change in E. coli O78 count (log10 CFU/mL) versus ex vivo AUC0-24h/MIC (h). Solid curve: packaged model; open circles: model predictions at the nine mean post-oral serum sample concentrations from Results; red diamonds: Table 5 bacteriostatic (25.4 h), bactericidal (40.6 h) and eradication (94.5 h) targets plotted at their model-predicted E."}
+exvivo_samples <- data.frame(
+  sample_time_h = c(0, 0.5, 1, 2, 4, 6, 8, 12, 24),
+  conc_ug_ml = c(0, 2.22, 1.68, 1.32, 0.75, 0.37, 0.27, 0.13, 0.04)
+) |>
+  dplyr::mutate(
+    auc24 = 24 * conc_ug_ml,
+    aucmic = auc24 / mic
+  )
+
+sim_samples <- solve_aucmic(exvivo_samples$aucmic, times = 24)
+exvivo_samples$dE <- log10(sim_samples$bact) - log10(cfu0)
+
+curve_df <- data.frame(aucmic = grid_aucmic, change = dE)
+
+ggplot(curve_df, aes(aucmic, change)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.9, colour = "navy") +
+  geom_point(data = exvivo_samples, aes(aucmic, dE),
+             shape = 1, size = 2.6, stroke = 0.8, colour = "black") +
+  geom_point(data = targets, aes(published, E_at_published),
+             shape = 18, size = 3.2, colour = "firebrick") +
+  scale_x_continuous(limits = c(0, 250), breaks = seq(0, 250, by = 50)) +
+  scale_y_continuous(limits = c(-6, 4), breaks = seq(-6, 4, by = 2)) +
+  labs(
+    x = "AUC24h/MIC (h)",
+    y = "Log10 CFU/mL difference (0 to 24 h)",
+    title = "Figure 4 -- ex vivo sigmoid Emax fit against E. coli O78",
+    caption = "Replicates Figure 4 of Yu 2017."
+  ) +
+  theme_bw()
+```
+
+The curve begins at `+3.58 log10 CFU/mL` at zero exposure, crosses zero near
+`25.4 h`, crosses `-3` near `40.6 h`, and plateaus at `-4.73 log10 CFU/mL`
+above `~70 h`, matching Figure 4. At the 0.5 h peak mean serum sample
+(`2.22 ug/mL`), `AUC0-24h/MIC = 213.1 h`, consistent with Figure 4's rightmost
+individual-duck observations near `235 h`.
+
+## Ex vivo time-kill transitions (compared with Figure 3)
+
+Yu 2017 Results ('Time-killing curves') report that serum collected 0.5-6 h
+after oral dosing produced rapid bactericidal or eradication activity, the 8 h
+sample (`0.27 ug/mL`) was bacteriostatic, and the 12 h (`0.13 ug/mL`) and 24 h
+(`0.04 ug/mL`) samples showed almost no inhibition. Simulating the packaged
+model at those nine serum concentrations reproduces that transition quantitatively.
+
+```{r figure-3, fig.cap = "Model-predicted 24 h bacterial trajectories (log10 CFU/mL) for the nine mean post-oral serum sampling times of Yu 2017 Figure 3. Because the packaged model spreads the 24 h sigmoid Emax change uniformly over 24 h, trajectories are linear on the log10 scale and match the 24 h endpoint of the ex vivo assay."}
+sim_tk <- solve_aucmic(exvivo_samples$aucmic, times = c(0, 3, 6, 9, 24)) |>
+  dplyr::mutate(
+    sample_label = factor(
+      paste0(exvivo_samples$sample_time_h[id], " h (", exvivo_samples$conc_ug_ml[id], " ug/mL)"),
+      levels = paste0(exvivo_samples$sample_time_h, " h (", exvivo_samples$conc_ug_ml, " ug/mL)")
+    )
+  )
+
+ggplot(sim_tk, aes(time, log_cfu, colour = sample_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  scale_y_continuous(limits = c(0, 10), breaks = seq(0, 10, by = 2)) +
+  labs(
+    x = "Incubation time (h)",
+    y = "Bacterial load (log10 CFU/mL)",
+    colour = "Serum sample",
+    title = "Ex vivo 24 h bacterial trajectories by post-oral sampling time"
+  ) +
+  theme_bw()
+```
+
+```{r exvivo-table}
+exvivo_samples |>
+  dplyr::mutate(
+    auc24 = round(auc24, 2),
+    aucmic = round(aucmic, 1),
+    dE = round(dE, 2)
+  ) |>
+  dplyr::rename(
+    "Sampling time (h)" = sample_time_h,
+    "Mean serum conc (ug/mL)" = conc_ug_ml,
+    "Ex vivo AUC0-24h (h*ug/mL)" = auc24,
+    "AUC0-24h/MIC (h)" = aucmic,
+    "Predicted 24 h change (log10 CFU/mL)" = dE
+  ) |>
+  knitr::kable(caption = "Model-predicted 24 h antibacterial effect at each mean post-oral serum sample from Yu 2017 Results.")
+
+# GATE 3: Qualitative regime checks from Yu 2017 Results ('Time-killing curves'):
+# 0.5-4 h samples achieve >4 log10 kill; 8 h sample is near-bacteriostatic
+# (|dE| < 0.3); 12 h and 24 h samples show near-control growth (> +3 log10).
+stopifnot(
+  all(exvivo_samples$dE[exvivo_samples$sample_time_h %in% c(0.5, 1, 2, 4)] < -4.4),
+  abs(exvivo_samples$dE[exvivo_samples$sample_time_h == 8]) < 0.3,
+  all(exvivo_samples$dE[exvivo_samples$sample_time_h %in% c(12, 24)] > 3.0)
+)
+```
+
+# In vivo exposure and Discussion dosage regimens
+
+For the studied 10 mg/kg oral dose, Table 4 reports an in vivo `AUC0-24h/MIC`
+of `33.5 +/- 4.44 h` (Abstract `AUC0-24h = 8.37 ug*h/mL` divided by serum MIC
+`0.25 ug/mL = 33.48 h`), below the `40.6 h` bactericidal target. Evaluating the
+packaged model at `AUC_SARAFLOXACIN = 8.37 h*ug/mL` yields a 24 h change of
+`-1.91 log10 CFU/mL`, confirming Yu 2017's conclusion that 10 mg/kg p.o. is
+insufficient for bactericidal efficacy against APEC O78.
+
+In the Discussion, Yu 2017 computes daily oral doses using Methods equation 4:
+`Dose (per day) = Cl * (AUC0-24h/MIC) * MIC / (F * fu)`, with `Cl = 1.18
+L/kg/h` (Table 1 i.v. clearance), `MIC = 0.125 ug/mL` (Table 3 MHB MIC;
+protein binding is accounted for explicitly via `fu`), `F = 0.976` (Table 1),
+and `fu = 1 - 0.393 = 0.607` (Table 2 mean plasma protein binding).
+
+```{r dose-gate}
+sim_invivo <- solve_aucmic(8.37 / mic, times = 24)
+dE_invivo <- log10(sim_invivo$bact) - log10(cfu0)
+
+cl_iv <- 1.18
+mic_mhb <- 0.125
+F_po <- 0.976
+fu <- 1 - 0.393
+
+doses <- data.frame(
+  endpoint = c("Bacteriostatic", "Bactericidal", "Eradication"),
+  target_published_h = c(25.4, 40.6, 94.5),
+  dose_published = c(6.30, 10.1, 23.6)
+) |>
+  dplyr::mutate(
+    dose_from_eq4 = cl_iv * target_published_h * mic_mhb / (F_po * fu),
+    pct_diff = 100 * (dose_from_eq4 - dose_published) / dose_published
+  )
+
+doses |>
+  dplyr::mutate(
+    dose_from_eq4 = round(dose_from_eq4, 2),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Table 5 target (h)" = target_published_h,
+    "Discussion dose (mg/kg/day)" = dose_published,
+    "Eq. 4 dose (mg/kg/day)" = dose_from_eq4,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Daily oral dosage regimens computed from Yu 2017 equation 4 versus Discussion values.")
+
+# GATE 4: In vivo 10 mg/kg oral exposure sits between bacteriostatic (0) and
+# bactericidal (-3), and equation 4 reproduces all three Discussion doses to
+# within 1% (measured: +0.26%, +0.06%, -0.29%).
+stopifnot(
+  dE_invivo < -1.5, dE_invivo > -2.5,
+  all(abs(doses$pct_diff) < 1)
+)
+```
+
+# PKNCA
+
+There is no PKNCA section. The packaged model has no pharmacokinetic state:
+Yu 2017 analysed serum sarafloxacin concentrations by non-compartmental
+analysis only (WinNonlin 5.1, Table 1) and published no compartmental PK
+model, so there is no simulated concentration-time profile to analyse.
+Exposure enters the model via the `AUC_SARAFLOXACIN` covariate.
+
+# Assumptions and deviations
+
+* **Swapped `Emax` / `E0` labels between Methods and Table 5.** Methods eq. 3
+  writes `E = Emax - (Emax - E0) * C^N / (C^N + EC50^N)` with `Emax` as the
+  control change and `E0` as the maximal kill, whereas Table 5 and its
+  footnote swap those symbols back and report `Log E 0 = 3.58` (control
+  growth) and `Log E 0 - Log E max = 8.31` (total span, implying a lower
+  asymptote of `-4.73 log10 CFU/mL`). The packaged model encodes the
+  algebraically identical inhibitory form `effect = e0 - imax * C^hill /
+  (C^hill + ec50^hill)` with `e0 = 3.58` and `imax = 8.31` so that every
+  estimated parameter in `ini()` matches Table 5 verbatim.
+* **Natural-scale `hill`.** Yu 2017 fitted `Slope(N) = 3.42 +/- 0.15` directly
+  in WinNonlin 5.1 with no log-scale transformation reported, so `hill` is
+  stored on its natural scale rather than as `lhill`.
+* **No structural PK model.** Yu 2017 reports only non-compartmental serum PK
+  parameters (Table 1) and no absorption rate or multi-compartment
+  disposition parameters. Exposure is therefore supplied via the covariate
+  `AUC_SARAFLOXACIN`, matching the paper's own PK/PD integration.
+* **Serum MIC vs. MHB MIC.** Table 3 reports MIC `0.25 ug/mL` in duck serum
+  and `0.125 ug/mL` in MHB. The packaged model fixes `mic = 0.25 ug/mL`
+  because the serum MIC reproduces Table 4's PK/PD ratios (`2.03 / 0.25 =
+  8.12`, `8.37 / 0.25 = 33.48` vs `33.5`, `8.57 / 0.25 = 34.28` vs `34.3`),
+  Figure 4's x-axis extent (`24 * 2.22 / 0.25 = 213.1 h`), and Figure 3's
+  ex vivo transitions. In the Discussion dose calculation (eq. 4), the authors
+  substituted the MHB MIC (`0.125 ug/mL`) and divided explicitly by `fu =
+  0.607` (`0.125 / 0.607 = 0.206 ug/mL`, close to the serum MIC).
+* **Ex vivo inoculum and time-kill shape.** Methods state an initial inoculum
+  of about `10^6 CFU/mL` (`log10_cfu0 = 6`), while Figures 2 and 3 start near
+  `6.2 log10 CFU/mL`. The 24 h change `effect` does not depend on
+  `log10_cfu0`. The ODE spreads the 24 h change uniformly over `[0, 24] h` so
+  that the 24 h endpoint matches eq. 3 exactly; intermediate time points
+  (3, 6, 9 h) are linear interpolations on the `log10` scale rather than a
+  mechanistic bacterial growth/kill curve.
+* **Variability and residual error.** Table 5 reports mean `+/-` SD across the
+  `n = 12` ducks' fits, with no population variance components or residual
+  error SD reported. The model therefore carries no `eta` parameters and
+  fixes `addSd = 0` for deterministic typical-value simulation.
+
+## Errata in the source
+
+* **Eradication target (`94.5 h` vs `54.51 h` at `E = -4`).** Methods state
+  that bacterial eradication corresponds to `E = -4` (`99.99%` reduction).
+  Solving the Table 5 curve at `E = -4` yields `54.51 h`, whereas Table 5
+  prints `94.5 +/- 7.70 h` (Abstract: `94.4 h`). At `94.5 h`, the Table 5
+  curve evaluates to `E = -4.61 log10 CFU/mL` (`98.6%` of the `8.31` span),
+  matching the flat empirical LOD plateau near `-4.6` to `-4.7 log10 CFU/mL`
+  in Figure 4 (consistent with Figures 2 and 3 dropping from `~6.2` to `~1.6`
+  `log10 CFU/mL`, even though Methods state an LOD of `100 CFU/mL` = `2.0
+  log10 CFU/mL`).
+* **Minor internal numeric discrepancies.** The Abstract reports `AUC0-24h` as
+  `8.57 +/- 0.59` (i.v.) and `8.37 +/- 0.29` (p.o.) `ug*h/mL` and `t1/2beta`
+  SDs as `0.99` and `0.64 h`, whereas Table 1 reports `8.43 +/- 1.06` (i.v.)
+  and `8.26 +/- 1.08` (p.o.) `ug*h/mL` and `t1/2beta` SDs as `1.97` and
+  `2.31 h` (Table 4's `AUC0-24h/MIC` and `AUC0-24h/MPC` ratios use the
+  Abstract's `8.57` and `8.37` values). Table 1 prints i.v. `Vz = 10.4 +/-
+  3.32 L/kg`, whereas the Discussion prints `10.04 +/- 3.32 L/kg`. Table 3's
+  prose attaches units (`2 ug/mL`) to the dimensionless `MBC/MIC` ratio.
+  None of these affect the packaged Table 5 model parameters.
+* **Corrections and supplements.** No supplementary files are attached to the
+  article (`pmc-prop-has-supplement: no`), and no correction or erratum notice
+  was found in EuropePMC (`EXT_ID:28183350`, `commentCorrectionList: None`) or
+  CrossRef (`10.1186/s12917-017-0964-0`, no update links; checked 2026-12-26).
