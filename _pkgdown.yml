@@ -7460,6 +7460,10 @@ navbar:
         href: articles/Stocker_2012_oxypurinol.html
       - text: "Oxytetracycline cattle (Winter 2024)"
         href: articles/Winter_2024_oxytetracycline_cattle.html
+      - text: "Oxytetracycline cattle calf pbpk (Hekman 2021)"
+        href: articles/Hekman_2021_oxytetracycline_pbpk.html
+      - text: "Oxytetracycline cattle steer pbpk (Hekman 2021)"
+        href: articles/Hekman_2021_oxytetracycline_pbpk.html
       - text: "Ozanezumab (Berges 2015)"
         href: articles/Berges_2015_ozanezumab.html
       - text: "Ozanimod QTcP CC1084037 (Briggs 2021)"
@@ -12689,6 +12693,7 @@ articles:
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
+  - articles/Hekman_2021_oxytetracycline_pbpk
   - articles/Helfer_2026_pentobarbital
   - articles/Hempel_2003_daunorubicin_liposomal
   - articles/Hendriks_2012_doxorubicin_liposomal

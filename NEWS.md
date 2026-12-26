@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hekman 2021 oxytetracycline whole-body PBPK models for young steer calves (100-200 kg BW) and older steers (>200 kg BW) ([doi:10.3389/fvets.2021.821005](https://doi.org/10.3389/fvets.2021.821005)) -- beef cattle with body-weight-dependent renal clearance and a bone-forming tissue compartment (registers `lkp_bone`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
