@@ -1,0 +1,365 @@
+---
+title: "Allopregnanolone (brexanolone) (Hernandez 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Allopregnanolone (brexanolone) (Hernandez 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hernandez_2020_brexanolone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hernandez_2020_brexanolone"))$description`
+* Article: <https://doi.org/10.1002/trc2.12107> (open access; PMC7744018)
+
+Hernandez et al. report a randomised, double-blind, placebo-controlled phase
+1b/2a trial of intravenous allopregnanolone (the endogenous neurosteroid whose
+pharmaceutical form has the INN brexanolone) in early Alzheimer's disease. The
+PK section reports non-compartmental parameters (Table 3, top two panels) and
+a two-compartment model that the authors fitted, in Phoenix WinNonlin, to the
+**mean** concentration-time profile of each dose level (Table 3, bottom panel).
+The Results text then summarises the four per-dose fits as one set of overall
+estimates (CL 127 L/h, CL2 59 L/h, V1 36 L, V2 52 L). The packaged model uses
+those overall estimates. Because the fits were to mean data, the model carries
+no between-subject variability and no residual error.
+
+# Population
+
+Twenty-four participants aged 55 years or older with mild cognitive impairment
+due to AD or mild AD (MMSE 20-26) completed the study at the University of
+Southern California, 6 per arm (placebo, 2 mg, 4 mg, and a 6-18 mg dose
+escalation cohort), randomised 6:2 within each of three sequential cohorts and
+stratified by sex (supplement Table A.1). Each arm was 50% female; mean age
+was 72, 76 and 75 years in the 2 mg, 4 mg and 6-18 mg arms; 14 of the 18
+allopregnanolone recipients were White, 3 Asian and 1 African American. The
+drug was given as a 30-minute IV infusion once weekly for 12 weeks. In the
+escalation cohort all participants received 6 mg at week 1 and were then
+titrated to their maximum tolerated dose, which was 6 mg for the three men and
+10 mg for the three women, so the 10 mg PK profile is from week 12 only.
+
+PK was sampled before and 0.25, 0.5, 0.75, 1, 2, 4, 6 and 24 h after the start
+of infusion at week 1 and week 12, with an LC-MS/MS lower limit of
+quantification (LLOQ) of 2.5 ng/mL.
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Hernandez_2020_brexanolone"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | log(127) L/h | Results, 'Pharmacokinetics', last paragraph |
+| `lvc` (V1) | log(36) L | Results, 'Pharmacokinetics', last paragraph |
+| `lq` (CL2) | log(59) L/h | Results, 'Pharmacokinetics', last paragraph |
+| `lvp` (V2) | log(52) L | Results, 'Pharmacokinetics', last paragraph |
+| `propSd` | fixed(0) | Not reported (fit to mean data) |
+| Two-compartment structure with IV input into `central` | n/a | Methods, 'Pharmacokinetic assessment' ('A two-compartment model fit ...') |
+| 30-minute zero-order infusion | n/a | Methods, 'Interventions and study drug' |
+| Per-dose-level fits (used below for comparison only) | CL 134/122/137/115; CL2 80/71/50/37; V 28/50/43/26; V2 35/37/68/33 | Table 3, 'Two-compartment estimates' (2/4/6/10 mg) |
+
+# Simulation
+
+The model is deterministic, so one typical subject per dose level is enough.
+The infusion is 30 minutes (`dur = 0.5` h); the dose is entered in ug so that
+`central / vc` is in ng/mL.
+
+```{r events}
+mod <- readModelDb("Hernandez_2020_brexanolone")
+
+doses_mg <- c(2, 4, 6, 10)
+dense_t <- sort(unique(c(seq(0, 1, by = 0.01), seq(1, 6, by = 0.05), seq(6, 24, by = 0.5))))
+study_t <- c(0, 0.25, 0.5, 0.75, 1, 2, 4, 6, 24)
+lloq <- 2.5
+
+make_events <- function(times) {
+  dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+    dplyr::bind_rows(
+      data.frame(id = i, time = 0, evid = 1L, amt = doses_mg[i] * 1000, dur = 0.5, cmt = "central"),
+      data.frame(id = i, time = times, evid = 0L, amt = 0, dur = 0, cmt = "central")
+    ) |>
+      dplyr::mutate(dose_group = paste(doses_mg[i], "mg"))
+  }))
+}
+ev_dense <- make_events(dense_t)
+ev_study <- make_events(study_t)
+stopifnot(!anyDuplicated(unique(ev_dense[, c("id", "time", "evid")])))
+
+# No eta in the model, so neither zeroRe() nor omega = NA is needed: the solve
+# is already the typical-value prediction.
+sim_dense <- rxode2::rxSolve(mod, events = ev_dense, keep = "dose_group",
+                             rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+sim_study <- rxode2::rxSolve(mod, events = ev_study, keep = "dose_group",
+                             rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+```
+
+The per-dose-level two-compartment fits of Table 3 are solved the same way,
+one dose level at a time, by overriding the typical values through `params`.
+
+```{r per-dose}
+per_dose <- data.frame(
+  dose_mg = doses_mg,
+  cl = c(134, 122, 137, 115),
+  q = c(80, 71, 50, 37),
+  vc = c(28, 50, 43, 26),
+  vp = c(35, 37, 68, 33)
+)
+
+solve_per_dose <- function(times) {
+  dplyr::bind_rows(lapply(seq_len(nrow(per_dose)), function(i) {
+    p <- per_dose[i, ]
+    ev <- dplyr::bind_rows(
+      data.frame(time = 0, evid = 1L, amt = p$dose_mg * 1000, dur = 0.5, cmt = "central"),
+      data.frame(time = times, evid = 0L, amt = 0, dur = 0, cmt = "central")
+    )
+    rxode2::rxSolve(
+      mod, events = ev,
+      params = c(lcl = log(p$cl), lq = log(p$q), lvc = log(p$vc), lvp = log(p$vp)),
+      rtol = 1e-10, atol = 1e-12
+    ) |>
+      as.data.frame() |>
+      dplyr::mutate(id = i, dose_group = paste(p$dose_mg, "mg"))
+  }))
+}
+sim_pd_dense <- solve_per_dose(dense_t)
+sim_pd_study <- solve_per_dose(study_t)
+```
+
+# Replicate published figures
+
+Figure 1 of the paper shows the observed mean (SEM) plasma concentrations over
+the first 2.5 h for each dose level, at week 1 (visit 3) and week 12 (visit
+14). The panel below overlays the typical-value prediction of the packaged
+model (overall estimates) and of each dose level's own fit from Table 3.
+
+```{r figure-1, fig.width = 7, fig.height = 5}
+fig1 <- dplyr::bind_rows(
+  sim_dense |> dplyr::mutate(parameters = "Overall estimates (packaged model)"),
+  sim_pd_dense |> dplyr::mutate(parameters = "Per-dose-level fit (Table 3)")
+) |>
+  dplyr::filter(time <= 2.5) |>
+  dplyr::mutate(dose_group = factor(dose_group, levels = paste(doses_mg, "mg")))
+
+ggplot(fig1, aes(time, Cc, linetype = parameters)) +
+  geom_line() +
+  geom_hline(yintercept = lloq, colour = "grey60", linewidth = 0.3) +
+  facet_wrap(~dose_group) +
+  coord_cartesian(ylim = c(0, 160)) +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Plasma allopregnanolone (ng/mL)",
+    linetype = NULL,
+    caption = "Replicates Figure 1 of Hernandez 2020 (typical-value predictions; grey line = LLOQ)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+As in the paper, every predicted concentration falls to about the LLOQ within
+2-4 h, and the 24-hour samples are far below it:
+
+```{r below-lloq}
+c24 <- sim_study |> dplyr::filter(time == 24)
+c4 <- sim_study |> dplyr::filter(time == 4)
+data.frame(dose_group = c4$dose_group, C4h = signif(c4$Cc, 3), C24h = signif(c24$Cc, 3)) |>
+  dplyr::rename("Dose" = dose_group, "C at 4 h (ng/mL)" = C4h, "C at 24 h (ng/mL)" = C24h) |>
+  knitr::kable()
+# Text: 'concentrations close to, or below, the LLOQ (2.5 ng/mL) by the
+# 4-hour time point. All plasma concentrations at 24 hours remained BQL.'
+stopifnot(all(c24$Cc < lloq), all(c4$Cc < 2 * lloq))
+```
+
+# PKNCA validation
+
+The paper's NCA (Table 3) used the study's sampling times and AUC to the last
+quantifiable concentration. The simulated typical profiles are therefore
+sampled on the same grid, values below the 2.5 ng/mL LLOQ are set to zero
+(PKNCA keeps a trailing zero and ends AUClast at the last quantifiable time),
+and Cmax, Tmax and AUClast are computed by PKNCA. AUC0-inf of the dense
+profile is computed as well and checked against Dose/CL.
+
+```{r pknca}
+run_nca <- function(sim, dose_events, censor) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, dose_group)
+  if (censor) conc <- conc |> dplyr::mutate(Cc = ifelse(Cc < lloq, 0, Cc))
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | dose_group + id)
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, dose_group),
+    amt ~ time | dose_group + id
+  )
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                          auclast = TRUE, aucinf.obs = !censor)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_study <- run_nca(sim_study, ev_study, censor = TRUE)
+nca_dense <- run_nca(sim_dense, ev_dense, censor = FALSE)
+
+# Dense-profile AUC0-inf must equal Dose/CL (ug / (L/h) = ng*h/mL).
+aucinf <- as.data.frame(nca_dense) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::arrange(id)
+stopifnot(max(abs(aucinf$PPORRES / (doses_mg * 1000 / 127) - 1)) < 0.01)
+```
+
+## Comparison against published NCA
+
+Table 3 reports mean (SD) individual NCA parameters at week 1 (2, 4 and 6 mg)
+and week 12 (2, 4, 6 and 10 mg). The model is a single typical profile, so the
+comparison is against the week-1 means where they exist and against the
+week-12 mean for 10 mg.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~dose_group, ~cmax, ~tmax, ~auclast,
+  "2 mg", 14.53, 0.42, 7.73,
+  "4 mg", 42.05, 0.45, 24.35,
+  "6 mg", 60.07, 0.46, 37.00,
+  "10 mg", 137.5, 0.42, 76.29
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_study,
+  reference = published,
+  by = "dose_group",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp |> dplyr::rename("Dose" = dose_group),
+  caption = paste(
+    "Packaged model (overall estimates) vs. Table 3 NCA: week 1 for 2, 4 and 6 mg,",
+    "week 12 for 10 mg. * differs from the published mean by >20%."
+  )
+)
+```
+
+The overall estimates reproduce the 4 mg and 6 mg means closely (Cmax within
+6%, AUClast within 13%). They over-predict the 2 mg week-1 Cmax and AUClast
+(by about 45%) and under-predict the 10 mg Cmax (by about 23%), which is
+what one set of dose-independent parameters must do for these data: the paper
+itself notes that week-1 exposure was 'less than dose-proportional ... at the
+lower dose', and the 10 mg group is three women at week 12 only. The 2 mg
+week-12 mean Cmax (25.85 ng/mL) is above the model's prediction, so the 2 mg
+miss is within the week-to-week spread of a six-person mean.
+
+Each dose level's own fit tracks its own data more closely. Its peak is
+within 6% of the average of the week-1 and week-12 observed mean Cmax, which
+suggests (the paper does not say) that each fit used both visits' data:
+
+```{r per-dose-cmax}
+pd_cmax <- sim_pd_dense |>
+  dplyr::group_by(dose_group) |>
+  dplyr::summarise(cmax_fit = max(Cc), .groups = "drop")
+observed_cmax <- tibble::tribble(
+  ~dose_group, ~cmax_wk1, ~cmax_wk12,
+  "2 mg", 14.53, 25.85,
+  "4 mg", 42.05, 38.69,
+  "6 mg", 60.07, 58.47,
+  "10 mg", NA, 137.5
+)
+pd_tab <- dplyr::left_join(observed_cmax, pd_cmax, by = "dose_group") |>
+  dplyr::mutate(
+    cmax_obs_mean = rowMeans(cbind(cmax_wk1, cmax_wk12), na.rm = TRUE),
+    pct_diff = 100 * (cmax_fit / cmax_obs_mean - 1)
+  )
+pd_tab |>
+  dplyr::mutate(dplyr::across(c(cmax_fit, cmax_obs_mean, pct_diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Dose" = dose_group,
+    "Week 1 mean Cmax (ng/mL)" = cmax_wk1,
+    "Week 12 mean Cmax (ng/mL)" = cmax_wk12,
+    "Visit-averaged Cmax (ng/mL)" = cmax_obs_mean,
+    "Per-dose fit peak (ng/mL)" = cmax_fit,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Peak of each Table 3 per-dose-level fit vs. the observed mean Cmax.")
+
+# Deterministic: the per-dose fits are printed parameters, compared with the
+# visit-averaged mean of individual Cmax values. Measured |difference|
+# 1.2-5.7%; the 10% bound leaves headroom for the rounding of the printed
+# parameters while still failing on a mistyped V1 (a 20% error in V1 moves
+# the peak by more than 10%).
+stopifnot(nrow(pd_tab) == 4L, all(abs(pd_tab$pct_diff) < 10))
+```
+
+## Sensitivity to the reported V2
+
+The overall CL, CL2 and V1 equal the arithmetic means of the four per-dose
+values in Table 3 (127, 59.5 and 36.75, printed as 127, 59 and 36), but the V2
+row averages 43.25 L, not the 52 L printed in the text. The packaged model uses
+the printed 52 L. Over the window in which concentrations are measurable the
+choice makes almost no difference:
+
+```{r v2-sensitivity}
+sim_v2alt <- rxode2::rxSolve(mod, events = ev_dense, keep = "dose_group",
+                             params = c(lvp = log(43.25)),
+                             rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+v2_cmp <- sim_dense |>
+  dplyr::select(id, dose_group, time, Cc) |>
+  dplyr::inner_join(sim_v2alt |> dplyr::select(id, time, Cc_alt = Cc), by = c("id", "time")) |>
+  dplyr::filter(time <= 4) |>
+  dplyr::group_by(dose_group) |>
+  dplyr::summarise(
+    max_abs_diff = max(abs(Cc - Cc_alt)),
+    rel_diff_at_cmax = abs(Cc_alt[which.max(Cc)] / max(Cc) - 1),
+    .groups = "drop"
+  )
+v2_cmp |>
+  dplyr::mutate(max_abs_diff = signif(max_abs_diff, 2), rel_diff_at_cmax = signif(100 * rel_diff_at_cmax, 2)) |>
+  dplyr::rename(
+    "Dose" = dose_group,
+    "Max |difference|, 0-4 h (ng/mL)" = max_abs_diff,
+    "Difference at Cmax (%)" = rel_diff_at_cmax
+  ) |>
+  knitr::kable(caption = "V2 = 52 L (packaged) vs. V2 = 43.25 L (mean of the Table 3 row).")
+# Measured: at most 1.6 ng/mL (10 mg) and about 1% at Cmax.
+stopifnot(all(v2_cmp$rel_diff_at_cmax < 0.03))
+```
+
+# Assumptions and deviations
+
+- **Overall vs. per-dose-level estimates.** The authors fitted the
+  two-compartment model separately to the mean profile of each dose level
+  (Table 3) and summarised the four fits as one set of overall estimates in
+  the Results text. The packaged model uses the overall estimates, which the
+  paper presents as its two-compartment result; the per-dose-level values are
+  reproduced above through `params` for comparison.
+- **V2 = 52 L vs. 43.25 L.** The text's overall CL, CL2 and V1 are the means
+  of the Table 3 rows, but the mean of the V2 row (35, 37, 68, 33 L) is
+  43.25 L, not the 52 L printed. The maintainers kept the printed 52 L; which
+  of the text or a table cell is in error cannot be decided from the paper,
+  and the choice changes the predicted concentrations by about 1% at Cmax and
+  by at most 1.6 ng/mL over the measurable window (section above). Users who
+  prefer the table-derived value can pass `params = c(lvp = log(43.25))`.
+- **No IIV and no residual error.** The fits were to mean data, so the paper
+  reports neither. The residual SD is `fixed(0)` and there are no etas; the
+  model cannot be used to simulate between-subject spread.
+- **No endogenous baseline.** Endogenous allopregnanolone in these older
+  adults was below the 2.5 ng/mL LLOQ (predose samples are plotted at zero in
+  Figure 1), and the paper's fit carries no baseline, so neither does the
+  model.
+- **No accumulation.** With a terminal half-life of about an hour,
+  once-weekly dosing does not accumulate; week-12 and week-1 predictions are
+  identical, and the 10 mg week-12 NCA is compared with a single-dose
+  prediction.
+- **Erratum check.** No correction notice for this article was found in
+  Europe PMC as of 2026-12-26.
