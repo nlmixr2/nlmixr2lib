@@ -5792,6 +5792,8 @@ navbar:
         href: articles/Thomson_1989_lisinopril.html
       - text: "Lisinopril rat (Medhora 2021)"
         href: articles/Medhora_2021_lisinopril_rat.html
+      - text: "LisocabtageneMaraleucel (Ogasawara 2021)"
+        href: articles/Ogasawara_2021_lisocabtageneMaraleucel.html
       - text: "LisocabtageneMaraleucel qsp (Salem 2023)"
         href: articles/Salem_2023_CART_subsets_immunophenotypes.html
       - text: "Lisofylline human pbpk (Wyska 2016)"
@@ -13790,6 +13792,7 @@ articles:
   - articles/Offman_2023_XTMAB16
   - articles/Ogasawara_2019_fedratinib
   - articles/Ogasawara_2020_durvalumab
+  - articles/Ogasawara_2021_lisocabtageneMaraleucel
   - articles/Oggianu_2020_atomoxetine
   - articles/Oggianu_2023_trazodone_gabapentin
   - articles/Ogungbenro_2009_penciclovir

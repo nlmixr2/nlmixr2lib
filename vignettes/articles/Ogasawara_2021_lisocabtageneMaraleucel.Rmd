@@ -1,0 +1,495 @@
+---
+title: "Lisocabtagene maraleucel (Ogasawara 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lisocabtagene maraleucel (Ogasawara 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Ogasawara_2021_lisocabtageneMaraleucel")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Clin Pharmacokinet 2021;60(12):1621-1633](https://doi.org/10.1007/s40262-021-01039-5)
+* Correction (corresponding author affiliation only; no parameter or equation changes): [Clin Pharmacokinet 2021;60(12):1635](https://doi.org/10.1007/s40262-021-01055-5)
+
+# Population
+
+The model was developed from the large B-cell lymphoma (LBCL) cohort of TRANSCEND NHL 001 (NCT02631044), comprising 261 adult patients with relapsed or refractory LBCL who received a single intravenous infusion of lisocabtagene maraleucel (liso-cel) at target dose levels of 50, 100, or 150 x 10^6 CAR+ T cells (actual total administered dose median 91.1, range 43.9-156 x 10^6 cells; 17% dose level 1, 67% dose level 2, 16% dose level 3). In total, 2,524 post-infusion peripheral-blood qPCR transgene observations (WPRE copies/ug genomic DNA) were analyzed after excluding 394 (16%) observations below the limit of detection (5 copies/reaction).
+
+Baseline demographics and clinical characteristics are reported in Table 1 of Ogasawara et al. (2021): median age 63 years (range 18-86), median body weight 76.1 kg (range 40.1-182), median BMI 25.6 kg/m^2 (range 16.8-51.6), 36% female (93/261), 86% Caucasian, 5% African American, 4% Asian, 1% other, 0.4% multiple, and 4% unknown race (10% Hispanic/Latino, 87% non-Hispanic/Latino, 3% unknown ethnicity). LBCL subtypes were DLBCL NOS (52%), DLBCL transformed from follicular lymphoma (23%), DLBCL transformed from other indolent NHL (6%), HGBCL (13%), PMBCL (6%), and FL grade 3B (1%). Baseline medians (ranges) of the retained continuous disease covariates were lactate dehydrogenase (LDH) before lymphodepleting chemotherapy (LDC) 269 (112-11,900) U/L and sum of the product of perpendicular diameters (SPD) per Independent Review Committee (IRC) before LDC 22.5 (0.8-419) cm^2 (2,250 [80-41,900] mm^2). Seventy-three patients (28%) received tocilizumab, systemic corticosteroids, or both for treatment of cytokine release syndrome (CRS) and/or neurological events (NEs), and 188 (72%) received neither.
+
+The same population summary is available programmatically via `rxode2::rxode(readModelDb("Ogasawara_2021_lisocabtageneMaraleucel"))$population`.
+
+# Source trace
+
+Every parameter value in `ini()` and every structural and covariate equation in `model()` is traced to Ogasawara et al. (2021) below and via in-file comments in `inst/modeldb/specificDrugs/Ogasawara_2021_lisocabtageneMaraleucel.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` (`Tlag`) | `log(3.27)` day (RSE 10.8%, 95% CI 2.71-3.97) | Table 2 (importance sampling estimate) |
+| `ltgrowth` (`Tgro`) | `log(6.02)` day (RSE 5.6%, 95% CI 5.27-6.53) | Table 2 |
+| `lcmax` (`Cmax`) | `log(23600)` copies/ug (RSE 10.4%, 95% CI 18,900-29,900) | Table 2 |
+| `ltdoubling` (`Tdbl`) | `log(0.755)` day (RSE 5.3%, 95% CI 0.667-0.821) | Table 2 |
+| `lfb` (`Fbeta`) | `log(0.00659)` fraction (RSE 12.1%, 95% CI 0.00529-0.00820) | Table 2 |
+| `lthalf_alpha` (`HLalpha`) | `log(5.00)` day (RSE 9.1%, 95% CI 4.15-5.90) | Table 2 |
+| `lthalf_beta` (`HLbeta`) | `log(352)` day (RSE 23.0%, 95% CI 241-647) | Table 2 |
+| `e_age_cmax` (`Cmax~Age`) | `-0.0330` 1/year (RSE 14.4%, ref 63 years) | Table 2, Eq. 2 |
+| `e_conmed_tocilizumab_or_steroid_cmax` (`Cmax~Toci\|CS`) | `0.670` (RSE 43.1%) | Table 2, Eq. 3 |
+| `e_tumsz_thalf_alpha` (`HLalpha~SPD`) | `0.187` (RSE 19.0%, ref 22.5 cm^2 = 2250 mm^2) | Table 2, Eq. 2 |
+| `e_conmed_tocilizumab_or_steroid_thalf_alpha` (`HLalpha~Toci\|CS`) | `1.31` (RSE 26.5%) | Table 2, Eq. 3 |
+| `e_age_tdoubling` (`Tdbl~Age`) | `0.00660` 1/year (RSE 27.3%, ref 63 years) | Table 2, Eq. 2 |
+| `e_ldh_tlag` (`Tlag~LDH`) | `0.294` (RSE 29.8%, ref 269 U/L) | Table 2, Eq. 2 |
+| `e_conmed_tocilizumab_or_steroid_tlag` (`Tlag~Toci\|CS`) | `-0.384` (RSE 18.5%) | Table 2, Eq. 3 |
+| `etaltlag` (`Tlag` BSV) | `0.442225` (`0.665^2`; BSV 66.5%, RSE 13.5%) | Table 2, Eq. 1 |
+| `etalcmax` (`Cmax` BSV) | `0.837225` (`0.915^2`; BSV 91.5%, RSE 6.9%) | Table 2, Eq. 1 |
+| `etaltdoubling` (`Tdbl` BSV) | `0.0441` (`0.210^2`; BSV 21.0%, RSE 13.6%) | Table 2, Eq. 1 |
+| `etalthalf_alpha` (`HLalpha` BSV) | `0.954529` (`0.977^2`; BSV 97.7%, RSE 7.2%) | Table 2, Eq. 1 |
+| `expSd` (`RUV, %`) | `0.915` (RSE 3.0%; additive on natural-log scale) | Table 2, Methods (Structural Model) |
+| Exponential BSV: `theta_k,i = theta_k * exp(eta_k,i)` | Diagonal OMEGA (no off-diagonals) | Eq. 1, Results (Structural Model) |
+| Continuous covariate form: `1 + theta * (cov_i - med_cov)` | Linear in `AGE`; linear in `log(TUMSZ)` and `log(LDH)` | Eq. 2, Table 2 fold-changes |
+| Binary covariate form: `1 + theta * cov_i` | `CONMED_TOCILIZUMAB_OR_STEROID` in `{0, 1}` | Eq. 3, Table 2 |
+| Lag phase: `C(t) = C0 = Cmax / 2^(Tgro / Tdbl)` | `0 <= t < Tlag` | Eq. 4, Fig. 1 |
+| Growth phase: `C(t) = C0 * 2^((t - Tlag) / Tdbl)` | `Tlag <= t < Tlag + Tgro` | Eq. 5, Fig. 1 |
+| Decay phase: `Cmax * ((1 - Fbeta) * 2^(-(t - Tmax) / HLalpha) + Fbeta * 2^(-(t - Tmax) / HLbeta))` | `t >= Tlag + Tgro` | Eq. 6, Fig. 1 |
+
+# Virtual cohort
+
+Original individual-level data from TRANSCEND NHL 001 are not publicly available. Below we generate a virtual cohort of 200 patients whose marginal covariate distributions match the exact quartiles and ranges shown in Table 1 and Figure 4 of Ogasawara et al. (2021):
+
+* `AGE`: quartiles `[18, 53]`, `(53, 63]`, `(63, 70]`, `(70, 86]` years (median 63).
+* `LDH`: quartiles `[112, 197]`, `(197, 269]`, `(269, 461]`, `(461, 11900]` U/L (median 269), sampled on the natural-log scale within each quartile.
+* `TUMSZ` (baseline SPD per IRC before LDC, converted from cm^2 to canonical mm^2): quartiles `[80, 900]`, `(900, 2250]`, `(2250, 5210]`, `(5210, 41900]` mm^2 (median 2250 mm^2 = 22.5 cm^2), sampled on the natural-log scale within each quartile.
+* `CONMED_TOCILIZUMAB_OR_STEROID`: 28% (56/200) set to 1 (received tocilizumab and/or corticosteroids for CRS/NE) and 72% (144/200) set to 0, matching Table 1 (73/261 = 28%).
+
+```{r cohort}
+set.seed(20211201)
+
+sample_quartile_bins <- function(n, breaks, log_scale = FALSE) {
+  bins <- sample(rep(1:4, length.out = n))
+  if (log_scale) {
+    lb <- log(breaks)
+    exp(lb[bins] + runif(n) * (lb[bins + 1L] - lb[bins]))
+  } else {
+    breaks[bins] + runif(n) * (breaks[bins + 1L] - breaks[bins])
+  }
+}
+
+make_cohort <- function(n = 200L, id_offset = 0L) {
+  n_toci <- as.integer(round(n * 73 / 261))
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = sample_quartile_bins(n, c(18, 53, 63, 70, 86), log_scale = FALSE),
+    LDH = sample_quartile_bins(n, c(112, 197, 269, 461, 11900), log_scale = TRUE),
+    TUMSZ = sample_quartile_bins(n, c(80, 900, 2250, 5210, 41900), log_scale = TRUE),
+    CONMED_TOCILIZUMAB_OR_STEROID = sample(c(rep(1L, n_toci), rep(0L, n - n_toci))),
+    treatment = "Liso-cel (single infusion)"
+  ) |>
+    dplyr::mutate(
+      toci_group = ifelse(CONMED_TOCILIZUMAB_OR_STEROID == 1L, "Either/Both", "Neither")
+    )
+
+  # Dense grid around Tmax (days 5-18 at 0.1-day steps) for accurate PKNCA Cmax/Tmax/AUC0-28d,
+  # plus all Figure 3 nominal VPC time points through day 729.
+  obs_times <- sort(unique(c(
+    0,
+    seq(0.5, 5, by = 0.5),
+    seq(5, 18, by = 0.1),
+    seq(18, 28, by = 0.5),
+    1, 3, 7, 10, 14, 21, 28, 59, 89, 179, 269, 364, 544, 729
+  )))
+
+  tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(evid = 0L) |>
+    dplyr::arrange(id, time)
+}
+
+events <- make_cohort(n = 200L)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+## Deterministic checks: closed-form identity and Table 2 covariate fold-changes
+
+First we zero the random effects (`rxode2::zeroRe()`) and verify that `rxSolve()` matches an independent closed-form implementation of Equations 4-6 to machine precision, reproduces the typical patient's `C0`, `Cmax`, and `Tmax`, and reproduces every covariate fold-change reported in Table 2.
+
+```{r deterministic-check}
+mod <- readModelDb("Ogasawara_2021_lisocabtageneMaraleucel")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Independent closed-form implementation of Eqs. 4-6
+closed_form_liso <- function(t, tlag = 3.27, tgro = 6.02, cmax = 23600,
+                             tdbl = 0.755, fb = 0.00659, hla = 5.00, hlb = 352) {
+  tmax <- tlag + tgro
+  c0 <- cmax / (2^(tgro / tdbl))
+  ifelse(
+    t < tlag,
+    c0,
+    ifelse(
+      t < tmax,
+      c0 * 2^((t - tlag) / tdbl),
+      cmax * ((1 - fb) * 2^(-(t - tmax) / hla) + fb * 2^(-(t - tmax) / hlb))
+    )
+  )
+}
+
+typ_times <- sort(unique(c(0, 0.5, 1, 2, 3.27, 5, 7, 9.29, 10, 14, 21, 28, 59, 89, 179, 364, 729)))
+ev_typ <- tibble::tibble(
+  id = 1L,
+  time = typ_times,
+  evid = 0L,
+  AGE = 63,
+  TUMSZ = 2250,
+  LDH = 269,
+  CONMED_TOCILIZUMAB_OR_STEROID = 0L
+)
+
+sim_typ <- rxode2::rxSolve(mod_typical, events = ev_typ) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc_analytic = closed_form_liso(time))
+
+max_rel_err <- max(abs(sim_typ$Cc / sim_typ$Cc_analytic - 1))
+stopifnot(max_rel_err < 1e-10)
+stopifnot(abs(sim_typ$Cc[sim_typ$time == 9.29] - 23600) < 1e-6)
+stopifnot(abs(sim_typ$Cc[sim_typ$time == 0] - 23600 / (2^(6.02 / 0.755))) < 1e-6)
+
+# Verify all Table 2 covariate fold-changes
+cov_scenarios <- tibble::tribble(
+  ~scenario,             ~param,    ~AGE, ~TUMSZ, ~LDH,  ~CONMED_TOCILIZUMAB_OR_STEROID, ~ref_val, ~paper_fold,
+  "Age 18 years",        "cmax",    18,   2250,   269,   0L,                             23600,    2.49,
+  "Age 86 years",        "cmax",    86,   2250,   269,   0L,                             23600,    0.24,
+  "Toci|CS = 1",         "cmax",    63,   2250,   269,   1L,                             23600,    1.67,
+  "SPD 0.8 cm^2",        "thalf_alpha", 63, 80,   269,   0L,                             5.00,     0.37,
+  "SPD 419 cm^2",        "thalf_alpha", 63, 41900, 269,  0L,                             5.00,     1.55,
+  "Toci|CS = 1",         "thalf_alpha", 63, 2250, 269,   1L,                             5.00,     2.31,
+  "Age 18 years",        "tdoubling",   18, 2250, 269,   0L,                             0.755,    0.70,
+  "Age 86 years",        "tdoubling",   86, 2250, 269,   0L,                             0.755,    1.15,
+  "LDH 112 U/L",         "tlag",    63,   2250,   112,   0L,                             3.27,     0.74,
+  "LDH 11,900 U/L",      "tlag",    63,   2250,   11900, 0L,                             3.27,     2.11,
+  "Toci|CS = 1",         "tlag",    63,   2250,   269,   1L,                             3.27,     0.62
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 10, evid = 0L)
+
+sim_cov <- rxode2::rxSolve(mod_typical, events = cov_scenarios) |>
+  as.data.frame()
+
+cov_check <- cov_scenarios |>
+  dplyr::mutate(
+    model_val = mapply(function(i, p) sim_cov[[p]][i], seq_len(dplyr::n()), param),
+    model_fold_raw = model_val / ref_val,
+    model_fold = round(model_fold_raw, 2),
+    abs_diff = abs(model_fold_raw - paper_fold)
+  )
+
+stopifnot(max(cov_check$abs_diff) < 0.01)
+
+cov_check |>
+  dplyr::select(scenario, param, paper_fold, model_fold) |>
+  dplyr::rename(
+    "Covariate scenario" = scenario,
+    "Parameter" = param,
+    "Published fold-change (Table 2)" = paper_fold,
+    "Model fold-change" = model_fold
+  ) |>
+  knitr::kable(caption = "Verification of deterministic covariate fold-changes against Table 2 of Ogasawara et al. (2021).")
+```
+
+## Stochastic simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "AGE", "TUMSZ", "LDH", "CONMED_TOCILIZUMAB_OR_STEROID", "toci_group")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc), all(sim$Cc > 0))
+```
+
+# Replicate published figures
+
+## Figure 1: Typical cellular kinetic profile
+
+```{r figure-1, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 1 of Ogasawara et al. (2021): three-phase cellular kinetic profile
+# (lag, base-2 exponential growth, biphasic decay) for a typical patient.
+fig1_grid <- tibble::tibble(
+  id = 1L,
+  time = c(seq(0.1, 3.27, length.out = 40), seq(3.27, 9.29, length.out = 60),
+           10^seq(log10(9.29), log10(729), length.out = 120)),
+  evid = 0L,
+  AGE = 63,
+  TUMSZ = 2250,
+  LDH = 269,
+  CONMED_TOCILIZUMAB_OR_STEROID = 0L
+) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+
+sim_fig1 <- rxode2::rxSolve(mod_typical, events = fig1_grid) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    phase = dplyr::case_when(
+      time < 3.27 ~ "Lag (0 to Tlag)",
+      time < 9.29 ~ "Growth (Tlag to Tmax)",
+      TRUE ~ "Biexponential decay (t >= Tmax)"
+    )
+  )
+
+ggplot(sim_fig1, aes(time, Cc, colour = phase)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(3.27, 9.29), linetype = "dashed", colour = "grey45") +
+  scale_x_log10(breaks = c(0.1, 1, 3.27, 9.29, 28, 90, 365, 729),
+                labels = c("0.1", "1", "3.27", "9.29", "28", "90", "365", "729")) +
+  scale_y_log10() +
+  labs(
+    x = "Time after infusion (day, log scale)",
+    y = "Liso-cel transgene (copies/ug DNA)",
+    colour = "Phase",
+    title = "Figure 1 -- Typical liso-cel cellular kinetic profile",
+    caption = "Replicates Figure 1 of Ogasawara et al. (2021) for a typical patient (Age 63 yr, SPD 22.5 cm^2, LDH 269 U/L, no Toci/CS)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Visual predictive check
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Ogasawara et al. (2021): VPC of liso-cel transgene levels
+# (including residual unexplained variability, `sim`) on log-log axes.
+vpc_times <- c(1, 3, 7, 10, 14, 21, 28, 59, 89, 179, 269, 364, 544, 729)
+
+vpc_sum <- sim |>
+  dplyr::filter(time %in% vpc_times) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = quantile(sim, 0.95, na.rm = TRUE),
+    Q50_ipred = quantile(Cc, 0.50, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  geom_line(aes(y = Q05), colour = "steelblue4", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "steelblue4", linetype = "dashed") +
+  scale_x_log10(breaks = vpc_times) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (day, log scale)",
+    y = "Liso-cel transgene (copies/ug DNA)",
+    title = "Figure 3 -- Simulated VPC of liso-cel transgene levels (N = 200)",
+    caption = "Replicates Figure 3 of Ogasawara et al. (2021): median (solid) and 5th-95th percentiles (dashed/shaded) with BSV and RUV."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+vpc_sum |>
+  dplyr::filter(time %in% c(1, 10, 28, 89, 364, 729)) |>
+  dplyr::mutate(
+    dplyr::across(c(Q05, Q50, Q95, Q50_ipred), ~ round(.x, 1))
+  ) |>
+  dplyr::select(time, Q50_ipred, Q50, Q05, Q95) |>
+  dplyr::rename(
+    "Nominal day" = time,
+    "Median IPRED (copies/ug)" = Q50_ipred,
+    "Median sim (copies/ug)" = Q50,
+    "5th pct sim" = Q05,
+    "95th pct sim" = Q95
+  ) |>
+  knitr::kable(caption = "Simulated VPC percentiles at key Figure 3 landmark days (compare Figure 3 medians: ~100 at day 1, ~12,000 at day 10, ~2,200 at day 28, ~250 at day 89, ~100 at day 364, ~45 at day 729).")
+```
+
+# PKNCA validation
+
+Following Ogasawara et al. (2021, Methods: Simulations), individual cellular kinetic expansion metrics (`Cmax`, `Tmax`, and `AUC0-28d`) are computed from the stochastic individual predictions (`Cc`, including BSV without residual error) over `[0, 28]` days using PKNCA. Because the closed-form cellular kinetic model has no dose input, a nominal single infusion of `amt = 100` (`10^6 CAR+ T cells`, corresponding to dose level 2) at `time = 0` is supplied to `PKNCAdose()` solely to anchor the `[0, 28]`-day interval.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(time <= 28, !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure every subject has a time = 0 observation (already present on the grid)
+stopifnot(all(unique(sim_nca$id) %in% sim_nca$id[sim_nca$time == 0]))
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 100)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "copies/ug",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "10^6 CAR+ T cells"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 28,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressMessages(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+Ogasawara et al. (2021, Results: Simulations and Figure 4) report simulated medians (5th-95th percentiles) across 300 replicate simulations of the 261 TRANSCEND patients:
+
+* `AUC0-28d`: 214,000 (26,100-1,560,000) day*copies/ug
+* `Cmax`: 27,300 (4,260-146,000) copies/ug
+* `Tmax`: 9.00 (6.96-14.5) days
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                   ~cmax,  ~tmax, ~auclast,
+  "Liso-cel (single infusion)", 27300,  9.00,  214000
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "copies/ug",
+    tmax = "day",
+    auclast = "day*copies/ug"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (N = 200 virtual TRANSCEND cohort) vs. published simulated medians from Ogasawara et al. (2021, Results: Simulations). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assertions}
+# Thread-count-robust sanity bounds for a 200-subject draw with ~91.5% BSV on Cmax
+# (1 SE of the sample median of log-Cmax is ~8%, so 4 SE is ~32%).
+nca_indiv <- as.data.frame(nca_res$result)
+med_cmax <- median(nca_indiv$PPORRES[nca_indiv$PPTESTCD == "cmax"])
+med_tmax <- median(nca_indiv$PPORRES[nca_indiv$PPTESTCD == "tmax"])
+med_auc  <- median(nca_indiv$PPORRES[nca_indiv$PPTESTCD == "auclast"])
+
+stopifnot(
+  abs(med_cmax / 27300 - 1) < 0.35,
+  abs(med_tmax / 9.00 - 1) < 0.20,
+  abs(med_auc / 214000 - 1) < 0.35
+)
+```
+
+## Figure 4: Covariate forest plot on simulated expansion metrics
+
+```{r figure-4, fig.width = 8.5, fig.height = 6.5}
+# Replicates Figure 4 of Ogasawara et al. (2021): covariate quartiles vs.
+# simulated AUC0-28d, Cmax, and Tmax (50th and 5th-95th percentiles).
+subj_cov <- events |>
+  dplyr::distinct(id, AGE, LDH, TUMSZ, toci_group) |>
+  dplyr::mutate(
+    spd_cm2 = TUMSZ / 100,
+    age_bin = cut(AGE, breaks = c(18, 53, 63, 70, 86), include.lowest = TRUE,
+                  labels = c("[18,53]", "(53,63]", "(63,70]", "(70,86]")),
+    ldh_bin = cut(LDH, breaks = c(112, 197, 269, 461, 11900), include.lowest = TRUE,
+                  labels = c("[112,197]", "(197,269]", "(269,461]", "(461,11900]")),
+    spd_bin = cut(spd_cm2, breaks = c(0.8, 9, 22.5, 52.1, 419), include.lowest = TRUE,
+                  labels = c("[0.8,9]", "(9,22.5]", "(22.5,52.1]", "(52.1,419]")),
+    toci_bin = factor(toci_group, levels = c("Neither", "Either/Both"))
+  )
+
+nca_wide <- nca_indiv |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  dplyr::left_join(subj_cov, by = "id") |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "auclast" ~ "AUC0-28d\nlog10(day*copies/ug)",
+      PPTESTCD == "cmax" ~ "Cmax\nlog10(copies/ug)",
+      PPTESTCD == "tmax" ~ "Tmax\ndays",
+      TRUE ~ PPTESTCD
+    ),
+    val = ifelse(PPTESTCD == "tmax", PPORRES, log10(PPORRES))
+  )
+
+overall_ref <- nca_wide |>
+  dplyr::group_by(metric) |>
+  dplyr::summarise(
+    ref_q05 = quantile(val, 0.05),
+    ref_q50 = quantile(val, 0.50),
+    ref_q95 = quantile(val, 0.95),
+    .groups = "drop"
+  )
+
+summarise_cov <- function(df, col_name, cov_label) {
+  df |>
+    dplyr::group_by(metric, level = .data[[col_name]]) |>
+    dplyr::summarise(
+      q05 = quantile(val, 0.05),
+      q50 = quantile(val, 0.50),
+      q95 = quantile(val, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(covariate = cov_label, level = as.character(level))
+}
+
+forest_df <- dplyr::bind_rows(
+  summarise_cov(nca_wide, "age_bin", "Baseline Age (years)"),
+  summarise_cov(nca_wide, "ldh_bin", "LDH before LDC (U/L)"),
+  summarise_cov(nca_wide, "spd_bin", "SPD before LDC (cm^2)"),
+  summarise_cov(nca_wide, "toci_bin", "Toci and/or CS Use")
+)
+
+ggplot(forest_df, aes(x = q50, y = level)) +
+  geom_vline(data = overall_ref, aes(xintercept = ref_q50), colour = "blue", linewidth = 0.6) +
+  geom_vline(data = overall_ref, aes(xintercept = ref_q05), colour = "blue", linetype = "dashed") +
+  geom_vline(data = overall_ref, aes(xintercept = ref_q95), colour = "blue", linetype = "dashed") +
+  geom_segment(aes(x = q05, xend = q95, yend = level), linewidth = 0.6) +
+  geom_point(size = 2) +
+  facet_grid(covariate ~ metric, scales = "free") +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 4 -- Covariate effects on simulated AUC0-28d, Cmax, and Tmax",
+    caption = "Replicates Figure 4 of Ogasawara et al. (2021): points = 50th percentile, bars = 5th-95th percentiles, blue lines = overall 5th/50th/95th percentiles."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **No supplementary model code.** The published article has no electronic supplementary material or NONMEM control stream; the six inline equations (Equations 1-6) and Figure 1 define the model completely.
+* **Correction check (2026-12-26).** A published correction ([doi:10.1007/s40262-021-01055-5](https://doi.org/10.1007/s40262-021-01055-5)) revises the corresponding author's affiliation only and makes no changes to model equations or parameter estimates.
+* **BSV scale convention.** Table 2 reports between-subject variability as percentages (`Tlag` 66.5%, `Cmax` 91.5%, `Tdbl` 21.0%, `HLalpha` 97.7%) without explicitly stating the formula. Interpreting these values as `100 * sqrt(omega^2)` (`omega^2 = (BSV / 100)^2`, standard NONMEM approximate-SD reporting) reproduces both the 5th and 95th percentiles of `AUC0-28d` and `Cmax` reported in Figure 4, whereas the exact log-normal CV conversion `omega^2 = log(1 + (BSV / 100)^2)` systematically understates both tails by 15-30%.
+* **Continuous covariate functional form for log-transformed covariates.** Methods (Equation 2) writes `P_k,i = P_k * (1 + theta * (cov_i - med_cov))` and remarks in prose that log-transforming covariates other than age made this equivalent to a power model. Evaluating every fold-change in Table 2 confirms that the fitted NONMEM model used the linear-in-natural-log form `1 + theta * (log(cov_i) - log(med_cov))`, which matches every Table 2 fold-change to 0.01 (`SPD` 0.8 cm^2: 0.38 vs 0.37; 419 cm^2: 1.55 vs 1.55; `LDH` 112 U/L: 0.74 vs 0.74; 11,900 U/L: 2.11 vs 2.11), whereas a true power model `(cov_i / med_cov)^theta` disagrees substantially (e.g., 3.05 vs 2.11 at LDH 11,900 U/L).
+* **SPD units (`TUMSZ`).** Table 1 and Table 2 report baseline SPD in `cm^2` (median 22.5 cm^2, range 0.8-419 cm^2). The model converts SPD to the canonical `TUMSZ` unit `mm^2` (median 2,250 mm^2, range 80-41,900 mm^2). Because SPD enters as `log(TUMSZ) - log(2250) = log(TUMSZ / 2250)`, the covariate effect is invariant to this unit conversion.
+* **Linear age domain.** Because `AGE` enters `Cmax` linearly as `1 - 0.0330 * (AGE - 63)`, the formula is strictly positive across the entire TRANSCEND study range (18-86 years) but becomes non-positive above 93.3 years; simulations should stay within the studied adult age range.
+* **Virtual cohort sampling.** The paper's Figure 4 simulations conditioned on the 261 observed TRANSCEND covariate vectors (preserving empirical correlations among LDH, SPD, age, and CRS/NE management). The virtual cohort here samples covariates independently from the exact Figure 4 quartile bins, which explains minor differences in the simulated covariate-stratified medians (for example, the slight correlation between SPD and Cmax in the original dataset that is absent under independent sampling).
+* **Canonical naming.** The maintainers ratified the composite covariate `CONMED_TOCILIZUMAB_OR_STEROID` (covering the single combined `Toci|CS` effect that cannot be decomposed into separate tocilizumab and corticosteroid terms) and the piecewise cellular-kinetic parameters `ltgrowth`, `lcmax`, `ltdoubling`, `lfb`, `lthalf_alpha`, and `lthalf_beta` (reusing existing `ltlag` and registering `lcmax`/`lfb` alongside `Stein_2019_Tisagenlecleucel`).
+* **Nominal PKNCA dose record.** Administered liso-cel dose (43.9-156 x 10^6 CAR+ T cells) was screened and not retained in the final model, so `model()` takes no dose input. The PKNCA chunk supplies a nominal dose of `100` (`10^6 CAR+ T cells`) at `time = 0` solely to anchor the `[0, 28]`-day NCA interval.

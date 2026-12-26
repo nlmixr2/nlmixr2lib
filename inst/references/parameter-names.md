@@ -4947,6 +4947,55 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
+### ltgrowth, tgrowth (**canonical log-transformed exponential cellular growth-phase duration**)
+- **Type:** paper-named-param
+- **Role:** Duration of the exponential cellular expansion (growth) phase in a piecewise CAR-T cellular kinetic model, from the end of the lag phase (`tlag`) to peak transgene or cell level (`Tmax = tlag + tgrowth`) (time). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `Tgro` -- Ogasawara 2021 Equations 4-6 and Table 2.
+- **Example models:** `Ogasawara_2021_lisocabtageneMaraleucel.R` (founding example; `tgrowth = 6.02` day, added to `tlag = 3.27` day to give typical `Tmax = 9.29` day).
+- **Notes:** Ratified by the maintainers 2026-12-07. Distinct from `ltmax` (total time from infusion to peak when no lag phase is separated, as in `Stein_2019_Tisagenlecleucel.R`).
+
+### lcmax, cmax (**canonical log-transformed peak cellular-kinetic transgene or cell level**)
+- **Type:** paper-named-param
+- **Role:** Maximum (peak) transgene-copy or CAR-T cell concentration reached at the end of the exponential expansion phase in a piecewise analytical cellular kinetic model (concentration, e.g. copies/ug genomic DNA). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `Cmax` -- Stein 2019 Table 1 and Figure 2; Ogasawara 2021 Equations 4-6 and Table 2.
+- **Example models:** `Stein_2019_Tisagenlecleucel.R` (`cmax = 24,000` copies/ug), `Ogasawara_2021_lisocabtageneMaraleucel.R` (`cmax = 23,600` copies/ug).
+- **Notes:** Ratified by the maintainers 2026-12-07 (formally registering the token already used by `Stein_2019_Tisagenlecleucel.R`). Distinct from `Cc`, which is the time-varying concentration observable.
+
+### ltdoubling, tdoubling (**canonical log-transformed doubling time during exponential cellular growth**)
+- **Type:** paper-named-param
+- **Role:** Cellular doubling time during the exponential growth phase of a piecewise base-2 CAR-T cellular kinetic model, `C(t) = C0 * 2^((t - tlag) / tdoubling)` (time). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `Tdbl` -- Ogasawara 2021 Equations 4-5 and Table 2.
+- **Example models:** `Ogasawara_2021_lisocabtageneMaraleucel.R` (founding example; `tdoubling = 0.755` day).
+- **Notes:** Ratified by the maintainers 2026-12-07. Interconvertible with a base-e exponential growth rate `rho = log(2) / tdoubling`, kept on the doubling-time scale because the paper places its BSV and linear age covariate directly on `Tdbl`.
+
+### lfb, fb (**canonical log-transformed fraction of peak cellular-kinetic level entering the slow terminal phase**)
+- **Type:** paper-named-param
+- **Role:** Fraction of the peak (`cmax`) CAR-T transgene or cell level that persists into the slow terminal (beta / memory-cell) decay phase in a piecewise biexponential contraction model, with `1 - fb` decaying in the rapid initial (alpha / effector-cell) phase (fraction). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `FB` -- Stein 2019 Table 1 and Figure 2.
+  - `Fbeta` (printed `F_beta`) -- Ogasawara 2021 Equation 6 and Table 2.
+- **Example models:** `Stein_2019_Tisagenlecleucel.R` (`fb = 0.0079`), `Ogasawara_2021_lisocabtageneMaraleucel.R` (`fb = 0.00659`).
+- **Notes:** Ratified by the maintainers 2026-12-07 (formally registering the token already used by `Stein_2019_Tisagenlecleucel.R`).
+
+### lthalf_alpha, thalf_alpha (**canonical log-transformed initial rapid-contraction phase half-life**)
+- **Type:** paper-named-param
+- **Role:** Half-life of the initial rapid (alpha / effector-cell) decline phase after peak expansion in a piecewise base-2 biexponential decay model, `2^(-(t - Tmax) / thalf_alpha)` (time). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `HLalpha` (printed `HL_alpha`) -- Ogasawara 2021 Equation 6 and Table 2.
+- **Example models:** `Ogasawara_2021_lisocabtageneMaraleucel.R` (founding example; `thalf_alpha = 5.00` day).
+- **Notes:** Ratified by the maintainers 2026-12-07. Kept on the half-life scale rather than rewritten as the hybrid rate constant `lalpha` (`alpha = log(2) / thalf_alpha`) because the paper places BSV and linear covariate factors directly on the half-life. Pairs with `lthalf_beta`.
+
+### lthalf_beta, thalf_beta (**canonical log-transformed slow terminal-persistence phase half-life**)
+- **Type:** paper-named-param
+- **Role:** Half-life of the slow terminal (beta / memory-cell) decline phase after peak expansion in a piecewise base-2 biexponential decay model, `2^(-(t - Tmax) / thalf_beta)` (time). Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `HLbeta` (printed `HL_beta`) -- Ogasawara 2021 Equation 6 and Table 2.
+- **Example models:** `Ogasawara_2021_lisocabtageneMaraleucel.R` (founding example; `thalf_beta = 352` day).
+- **Notes:** Ratified by the maintainers 2026-12-07. Kept on the half-life scale rather than rewritten as `lbeta` (`beta = log(2) / thalf_beta`) for consistency with `lthalf_alpha` and the paper's base-2 parameterisation. Pairs with `lthalf_alpha`.
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.
