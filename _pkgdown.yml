@@ -490,6 +490,8 @@ navbar:
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
+      - text: "Amoxicillin pbpk (Levitt 2019)"
+        href: articles/Levitt_2019_PKQuest_HLS_ECS.html
       - text: "Amphenmulin chicken (Wang 2024)"
         href: articles/Wang_2024_amphenmulin.html
       - text: "Amphenmulin killrate (Wang 2024)"
@@ -1606,6 +1608,8 @@ navbar:
         href: articles/Chakraborty_2012_canakinumab.html
       - text: "Candesartan (Kassem 2021)"
         href: articles/Kassem_2021_candesartan.html
+      - text: "Cannabinol pbpk (Levitt 2019)"
+        href: articles/Levitt_2019_PKQuest_HLS_ECS.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -13283,6 +13287,7 @@ articles:
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
   - articles/Levitt_2005_propofol_pbpk
+  - articles/Levitt_2019_PKQuest_HLS_ECS
   - articles/Li_2006_meropenem
   - articles/Li_2010_taranabant
   - articles/Li_2012_clozapine

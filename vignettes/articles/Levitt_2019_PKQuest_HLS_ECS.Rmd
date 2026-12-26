@@ -1,0 +1,285 @@
+---
+title: "PKQuest highly lipid soluble and extracellular solutes (Levitt 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PKQuest highly lipid soluble and extracellular solutes (Levitt 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Levitt (2019, ADMET & DMPK 7:56-76) reviews the PKQuest whole-body
+physiologically based pharmacokinetic (PBPK) framework and shows that two
+classes of solute can be modelled with almost no adjustable parameters: the
+highly lipid soluble (HLS) solutes, whose tissue/blood partition is dominated
+by the organ fat fraction, and the extracellular (ECS) solutes, which cannot
+enter cells and distribute only into plasma and interstitial fluid. Both
+classes share one set of standard-human physiology (organ weights, blood
+flows, fraction lipid, extracellular fractions, and interstitial/plasma
+albumin ratios; the paper's Table 1) and the same flow-limited, well-stirred
+tissue mass balance (the paper's equations 1 and 2). The two classes differ
+only in how the tissue/blood partition coefficient is computed (equation 3 for
+HLS, equation 9 for ECS) and in the eliminating organ (liver for cannabinol,
+kidney for amoxicillin).
+
+This vignette packages the two parameter-complete worked examples of the
+review as separate model files that share the same engine:
+
+* `Levitt_2019_cannabinol_pbpk` - the HLS example (Figure 6). Only two
+  solute-specific parameters were adjusted: the oil/water partition
+  P_L/W = 200000 and the blood fat fraction fLB = 0.0075, together with the
+  fitted fractional liver clearance 0.651.
+* `Levitt_2019_amoxicillin_pbpk` - the ECS example (Figures 10-11). The free
+  plasma fraction fp = 0.8 is an in vitro input; the only adjustable parameter
+  is the renal clearance, set to 0.353 of the renal plasma flow. Capillary
+  permeability is infinite (amoxicillin fp = 0.8 > 0.3).
+
+```{r model-meta}
+cann <- readModelDb("Levitt_2019_cannabinol_pbpk")
+amox <- readModelDb("Levitt_2019_amoxicillin_pbpk")
+```
+
+* Citation: `r rxode2::rxode2(cann)$reference`
+* Article: <https://doi.org/10.5599/admet.579> (open access)
+
+The volatile anesthetics (isoflurane, sevoflurane, desflurane; Figures 3-4),
+propofol (already packaged as `Levitt_2005_propofol_pbpk`), inulin, and the
+higher-albumin-binding beta-lactams (piperacillin, flucloxacillin,
+dicloxacillin; Figures 12-13) are discussed in the review but are not packaged
+here: their solute-specific inputs are not fully tabulated in this paper (the
+volatile-anesthetic partition coefficients are cited to other work and require
+a gas-exchange module, and the renal clearances of inulin and the
+higher-binding beta-lactams are not reported).
+
+# Population
+
+Both models use the PKQuest standard 70-kg human physiology of Table 1; the
+caption states a 20 percent fat fraction but the tabulated adipose weights
+(8.758 kg each for the two adipose compartments) correspond to 25 percent fat,
+and the tabulated weights are used. The cannabinol fit reproduces the plasma
+data of Johansson et al. (1988) and the amoxicillin fit the intravenous data
+of Arancibia et al. (1980); the review reports single deterministic PBPK fits,
+not population analyses, so neither model carries between-subject variability
+or a residual-error estimate.
+
+```{r population}
+cann()$population[c("species", "n_subjects", "disease_state")]
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry and next to each hardcoded physiological constant in
+`inst/modeldb/specificDrugs/Levitt_2019_cannabinol_pbpk.R` and
+`inst/modeldb/specificDrugs/Levitt_2019_amoxicillin_pbpk.R`. The table below
+collects the key ones.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Flow-limited tissue mass balance | V_i dC_i/dt = F_i (C_A - C_i) | Levitt 2019 eq 1 |
+| Effective tissue volume | V_i = V_B_i + K_i V_T_i | Levitt 2019 eq 2 |
+| HLS partition (cannabinol) | K_i = (1 - fL_i + PLW fL_i) / (1 - fLB + PLW fLB) | Levitt 2019 eq 3 |
+| ECS plasma mass balance (amoxicillin) | V_EC_i dC_P_i/dt = F_P_i (C_PA - C_P_i) | Levitt 2019 eq 8 |
+| ECS partition (amoxicillin) | K_EC_i = (1 - KAlb_i) fp + KAlb_i | Levitt 2019 eq 9 |
+| Organ weights, perfusions, lipid fraction, ECF fraction, KAlb | standard 70-kg human | Levitt 2019 Table 1 |
+| Cannabinol oil/water partition P_L/W | 200000 | Levitt 2019 text (Fig 5 Kfwat box) |
+| Cannabinol blood fat fraction fLB | 0.0075 | Levitt 2019 text |
+| Cannabinol fractional liver clearance | 0.651 | Levitt 2019 text |
+| Amoxicillin free plasma fraction fp | 0.8 | Levitt 2019 text (Fig 10 freepl) |
+| Amoxicillin renal clearance fraction | 0.353 | Levitt 2019 text (Fig 10 Renal Clr) |
+| Amoxicillin capillary permeability | infinite (Cap perm = 1.0) | Levitt 2019 text (Fig 10) |
+| Plasma fraction of blood (ECS) | 0.595 | Levitt 2019 Table 1 (vein/artery ECF fraction) |
+
+# Cannabinol (HLS)
+
+A highly lipid soluble solute distributes overwhelmingly into adipose tissue.
+With P_L/W = 200000 the adipose/blood partition is near its ceiling
+fL_adipose / fL_blood (the paper's equation 5), so the whole-body washout is
+governed by the two adipose compartments (equal weight, perfusions 0.074 and
+0.01408 L/min/kg) and the liver clearance. We simulate a 10 mg intravenous
+bolus and follow the arterial plasma concentration for ten days.
+
+```{r cannabinol-sim}
+ev_cann <- rxode2::et(amt = 10, cmt = "venous")
+ev_cann <- rxode2::et(ev_cann, seq(0, 60 * 24 * 10, by = 30))
+sim_cann <- rxode2::rxSolve(cann, ev_cann)
+```
+
+```{r cannabinol-fig, fig.cap = "Arterial plasma cannabinol after a 10 mg IV bolus. The slowly perfused adipose compartment produces a multi-day terminal tail, reproducing the qualitative behaviour of Levitt 2019 Figures 6 and 9."}
+as.data.frame(sim_cann) |>
+  dplyr::filter(Cc > 0) |>
+  dplyr::mutate(day = time / (60 * 24)) |>
+  ggplot(aes(day, Cc)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Arterial plasma cannabinol (mg/L)",
+    title = "Cannabinol HLS PBPK - 10 mg IV bolus"
+  )
+```
+
+# Amoxicillin (ECS)
+
+An extracellular solute is confined to plasma and interstitial fluid. We
+simulate a 1000 mg intravenous bolus and follow the arterial plasma
+concentration for eight hours.
+
+```{r amoxicillin-sim}
+ev_amox <- rxode2::et(amt = 1000, cmt = "venous")
+ev_amox <- rxode2::et(ev_amox, seq(0, 480, by = 2))
+sim_amox <- rxode2::rxSolve(amox, ev_amox)
+```
+
+```{r amoxicillin-fig, fig.cap = "Arterial plasma amoxicillin after a 1000 mg IV bolus, semi-log. Reproduces the shape of Levitt 2019 Figure 11 (the paper plots the antecubital-vein concentration; the arterial plasma concentration is shown here)."}
+as.data.frame(sim_amox) |>
+  dplyr::filter(Cc > 0) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Arterial plasma amoxicillin (mg/L)",
+    title = "Amoxicillin ECS PBPK - 1000 mg IV bolus"
+  )
+```
+
+# PKNCA validation
+
+For each solute we run a non-compartmental analysis on the deterministic IV
+bolus profile and compare the NCA-derived clearance against the model's
+structural clearance. For amoxicillin the structural clearance is renal and
+literature-anchored; for cannabinol it is the fitted hepatic clearance.
+
+```{r pknca-helper}
+# Build an NCA concentration frame from a simulated IV-bolus profile. Keep
+# the t = 0 row (Cc = 0) so PKNCA does not warn about an AUC interval that
+# starts before the first measurement.
+nca_from_sim <- function(sim, dose_mg, end) {
+  conc <- as.data.frame(sim) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id = 1L, time, Cc)
+  conc <- dplyr::bind_rows(conc, tibble::tibble(id = 1L, time = 0, Cc = 0)) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, time)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+  dose_obj <- PKNCA::PKNCAdose(
+    data.frame(id = 1L, time = 0, amt = dose_mg), amt ~ time | id
+  )
+  intervals <- data.frame(
+    start = 0, end = end,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE, vss.obs = TRUE
+  )
+  res <- suppressWarnings(
+    PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  )
+  stats::setNames(res$result$PPORRES, res$result$PPTESTCD)
+}
+
+nca_amox <- nca_from_sim(sim_amox, 1000, 480)
+nca_cann <- nca_from_sim(sim_cann, 10, 60 * 24 * 10)
+```
+
+```{r pknca-amox-table}
+# Structural renal clearance for amoxicillin. The kidney is well stirred, so
+# the whole-body clearance is the renal-plasma-flow fraction attenuated by
+# extraction: CL = cl_renal * FP_kidney / (FP_kidney + cl_renal).
+pf <- 0.595
+fp_kidney <- pf * (4.0 * 0.31) # renal plasma flow (L/min)
+cl_renal_nominal <- 0.353 * fp_kidney # L/min
+cl_renal_effective <- cl_renal_nominal * fp_kidney / (fp_kidney + cl_renal_nominal)
+
+amox_tab <- tibble::tibble(
+  Quantity = c(
+    "Cmax (mg/L)", "Half-life (min)", "Vss (L)",
+    "NCA clearance (L/min)", "Structural renal clearance (L/min)"
+  ),
+  Value = c(
+    nca_amox[["cmax"]], nca_amox[["half.life"]], nca_amox[["vss.obs"]],
+    nca_amox[["cl.obs"]], cl_renal_effective
+  )
+)
+knitr::kable(amox_tab, digits = 3,
+  caption = "Amoxicillin NCA from the 1000 mg IV-bolus simulation.")
+```
+
+The NCA clearance recovers the structural renal clearance, and the half-life
+(about 1.1 h) and steady-state volume (about 17 L, 0.24 L/kg) match the
+published amoxicillin disposition.
+
+```{r pknca-cann-table}
+cann_tab <- tibble::tibble(
+  Quantity = c("Cmax (mg/L)", "Half-life (days)", "NCA clearance (L/min)"),
+  Value = c(
+    nca_cann[["cmax"]], nca_cann[["half.life"]] / (60 * 24), nca_cann[["cl.obs"]]
+  )
+)
+knitr::kable(cann_tab, digits = 4,
+  caption = "Cannabinol NCA from the 10 mg IV-bolus simulation. The terminal half-life reflects the slowly perfused adipose compartment and depends on the observation window.")
+```
+
+```{r pknca-assertions}
+# Deterministic solves: the checks below are tight because there is no
+# between-subject randomness. They guard against a transcription error that
+# would move the whole disposition.
+stopifnot(
+  # Amoxicillin: NCA clearance recovers the structural renal clearance.
+  abs(nca_amox[["cl.obs"]] - cl_renal_effective) < 0.03,
+  # Amoxicillin half-life ~ 1 h (published ~1-1.3 h).
+  nca_amox[["half.life"]] > 50, nca_amox[["half.life"]] < 85,
+  # Amoxicillin Vss consistent with an extracellular solute (~0.2 L/kg).
+  nca_amox[["vss.obs"]] > 12, nca_amox[["vss.obs"]] < 22,
+  # Cannabinol: multi-day terminal tail from adipose sequestration.
+  nca_cann[["half.life"]] > 60 * 24
+)
+```
+
+# Assumptions and deviations
+
+* **Review source.** Levitt 2019 is a review of the PKQuest framework rather
+  than a primary model-development paper. The governing equations (1-11), the
+  standard-human physiology (Table 1), and the solute-specific parameters for
+  cannabinol and amoxicillin are all printed in the paper, so the two models
+  are reconstructed from the paper alone; the PKQuest software itself is not
+  used. The original cannabinol and amoxicillin data (Johansson et al. 1988;
+  Arancibia et al. 1980) are not on hand, so the fits are reproduced from the
+  reported parameters, not refitted.
+* **Two adipose compartments.** Table 1 lists two equal-weight adipose
+  compartments differing only in perfusion (0.074 vs 0.01408 L/min/kg); both
+  are retained (`adipose`, `adipose_slow`) because the HLS washout depends on
+  the poorly perfused one. `adipose_slow` is a paper-specific compartment name.
+* **Bone omitted.** Table 1 bone has zero perfusion, so it neither exchanges
+  nor distributes; it is omitted from both models.
+* **Tendon lumped into `other`.** The paper's `tendon` and `other`
+  connective-tissue compartments share the same lipid fraction and
+  interstitial/plasma albumin ratio, so their weights, blood flows, and
+  interstitial volumes are summed into a single `other` compartment.
+* **ECS brain pass-through (amoxicillin).** The brain extracellular fraction
+  is 0 (Table 1), so an ECS cannot distribute into brain interstitium and the
+  brain has no ODE state. Brain blood flow is kept in the cardiac output and
+  modelled as an arterial-to-venous shunt, which conserves both flow and mass.
+* **ECS plasma flows and volumes (amoxicillin).** Equation 8 is written in
+  plasma terms, so the Table 1 blood flows and blood volumes are multiplied by
+  the plasma fraction 0.595 (the Table 1 extracellular fraction of blood). Each
+  organ's interstitial volume is its extracellular fraction times its non-lipid
+  weight (the Table 1 caption definition; the body text's "total organ volume"
+  wording would give an implausibly large adipose interstitial volume and is
+  not used). The organ vascular plasma volume is small and is neglected
+  relative to the central venous + arterial plasma pool.
+* **No residual error.** Neither fit reports an IIV or residual-error variance;
+  `propSd` is fixed at 0 and both models are purely deterministic.
+* **Observation site.** Both models observe the arterial plasma concentration.
+  The amoxicillin figure in the paper (Figure 11) uses PKQuest's antecubital
+  (arm-vein) sampling feature, which is not reproduced; the difference affects
+  only the earliest minutes after the bolus.
+```
