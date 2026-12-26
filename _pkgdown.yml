@@ -422,6 +422,8 @@ navbar:
         href: articles/Marcantonio_2022_efa.html
       - text: "Amlitelimab (Tiraboschi 2025)"
         href: articles/Tiraboschi_2025_amlitelimab.html
+      - text: "Amlodipine (Choi 2020)"
+        href: articles/Choi_2020_amlodipine.html
       - text: "Amlodipine (Courlet 2021)"
         href: articles/Courlet_2021_amlodipine.html
       - text: "Amlodipine (Mukherjee 2018)"
@@ -12082,6 +12084,7 @@ articles:
   - articles/Choi_2016_gcc4401c_rivaroxaban
   - articles/Choi_2018_kaurenoic_acid
   - articles/Choi_2018_metformin
+  - articles/Choi_2020_amlodipine
   - articles/Choi_2021_doxorubicin_sorafenib_mouse
   - articles/Choi_2024_cd123nkce
   - articles/Choi_2025_denosumab
