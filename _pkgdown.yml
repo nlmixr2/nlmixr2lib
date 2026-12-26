@@ -10236,6 +10236,8 @@ navbar:
         href: articles/Park_2026_tigecycline.html
       - text: "Tildipirosin (Lei 2018)"
         href: articles/Lei_2018_tildipirosin.html
+      - text: "Tildipirosin (Lei 2018b)"
+        href: articles/Lei_2018b_tildipirosin.html
       - text: "Tilmicosin (Chen 2023)"
         href: articles/Chen_2023_tilmicosin.html
       - text: "Tilmicosin aucmic (Huang 2019)"
@@ -13271,6 +13273,7 @@ articles:
   - articles/Lei_2017b_marbofloxacin
   - articles/Lei_2018_florfenicol
   - articles/Lei_2018_tildipirosin
+  - articles/Lei_2018b_tildipirosin
   - articles/Lei_2026_meropenem
   - articles/Leil_2014_4betaHydroxycholesterol
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
