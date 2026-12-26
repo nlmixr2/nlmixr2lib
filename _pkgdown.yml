@@ -2512,10 +2512,18 @@ navbar:
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
         href: articles/LlanosPaez_2021_danirixin.html
+      - text: "Danofloxacin Hparasuis (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
+      - text: "Danofloxacin Pmultocida (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
       - text: "Danofloxacin carp (Song 2022)"
         href: articles/Song_2022_danofloxacin_carp.html
       - text: "Danofloxacin chicken (Zhang 2017)"
         href: articles/Zhang_2017_danofloxacin_chicken.html
+      - text: "Danofloxacin piglet im (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
+      - text: "Danofloxacin piglet iv (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
       - text: "Danofloxacin rabbit blood (Xiao 2018)"
         href: articles/Xiao_2018_danofloxacin_rabbit.html
       - text: "Danofloxacin rabbit liver (Xiao 2018)"
@@ -15188,6 +15196,7 @@ articles:
   - articles/Zhou_2021a_enrofloxacin_pig_pbpk
   - articles/Zhou_2021b_enrofloxacin_pig_pbpk
   - articles/Zhou_2022_alisertib
+  - articles/Zhou_2022_danofloxacin_piglet
   - articles/Zhou_2022_simurosertib
   - articles/Zhou_2024_HER2breastCancer_qsp
   - articles/Zhou_2024_cetagliptin
