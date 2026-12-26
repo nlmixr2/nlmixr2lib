@@ -1446,6 +1446,8 @@ navbar:
         href: articles/Santiago_2020_buprenorphine.html
       - text: "Buprenorphine cat (Doodnaught 2017)"
         href: articles/Doodnaught_2017_buprenorphine_cat.html
+      - text: "Buprenorphine fentanyl (Olofsen 2022)"
+        href: articles/Olofsen_2022_buprenorphine_fentanyl.html
       - text: "Burosumab (Lee 2022)"
         href: articles/Lee_2022_burosumab.html
       - text: "Burosumab (Mehta 2025)"
@@ -13812,6 +13814,7 @@ articles:
   - articles/Olivo_2025_vancomycin
   - articles/Ollier_2015_ropivacaine
   - articles/Olmos_2019_clozapine
+  - articles/Olofsen_2022_buprenorphine_fentanyl
   - articles/OlssonGisleskog_2021_nicotine
   - articles/OlssonGisleskog_2025_ibrutinib
   - articles/Olsson_2024_polymyxinB_minocycline

@@ -1,0 +1,813 @@
+---
+title: "Buprenorphine reduction of fentanyl-induced respiratory depression (Olofsen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Buprenorphine reduction of fentanyl-induced respiratory depression (Olofsen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Olofsen_2022_buprenorphine_fentanyl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Olofsen_2022_buprenorphine_fentanyl"))$description`
+* Article: <https://doi.org/10.1172/jci.insight.156973>
+* PMC full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC9090248/>
+* Supplemental material: <https://doi.org/10.1172/jci.insight.156973DS1>
+
+Olofsen et al. developed an integrated population pharmacokinetic/pharmacodynamic
+(PK/PD) model quantifying competitive interaction between the high-affinity
+mu-opioid receptor (MOR) partial agonist buprenorphine and the potent full
+agonist fentanyl on isohypercapnic minute ventilation in opioid-naive volunteers
+and individuals with chronic high-dose opioid use. Separate three-compartment
+intravenous PK models for buprenorphine and fentanyl drive drug-specific
+biophase (effect-site) equilibration compartments, which feed a competitive MOR
+association/dissociation model (explicit slow binding for buprenorphine;
+quasi-steady-state rapid binding for fentanyl) and a linear transduction
+function to minute ventilation. A parallel Ornstein-Uhlenbeck process-noise
+Kalman filter accounted for autocorrelated 1-minute respiratory measurements.
+
+# Population
+
+The study (Trialregister.nl NL7028, Leiden University Medical Center and Centre
+for Human Drug Research, Leiden, The Netherlands; Figure 1 CONSORT diagram)
+enrolled 22 participants across two parts:
+
+- **Part A (opioid-naive volunteers, n = 14):** 7 men and 7 women, inclusion age
+  18-45 years (mean 24 years), BMI 18-30 kg/m^2, nonsmokers without medical or
+  psychiatric disease. Participants received a 6-hour continuous IV infusion of
+  buprenorphine (n = 8 low-dose target 0.2 ng/mL; n = 6 high-dose target
+  0.5 ng/mL) or placebo on two crossover periods with up to four escalating
+  90-second IV fentanyl infusions (0.075, 0.15, 0.25, and 0.35 mg/70 kg at
+  t = 120, 180, 240, and 300 min; Table 1). Two volunteers completed Period 1
+  only (both retained in PK/PD analyses), and five participated in an optional
+  Period 3 receiving buprenorphine alone.
+- **Part B (individuals with chronic high-dose opioid use, n = 8):** 3 men and
+  5 women, inclusion age 18-55 years (mean 42 years), BMI 18-32 kg/m^2, using
+  >= 90 mg oral morphine equivalents daily (mean 220 +/- 134 mg/day for a mean of
+  7 years, range 3 months to 29 years; chronic pain n = 6, opioid use disorder
+  n = 2). Participants were transitioned to oral oxycodone (mean 114 mg/day,
+  range 50-315 mg) with the last dose >= 15 hours prior to each session, and
+  completed both placebo (Period 1) and buprenorphine (Period 2; n = 2 target
+  1 ng/mL, n = 3 target 2 ng/mL, n = 3 target 5 ng/mL) sessions with up to four
+  escalating fentanyl infusions (0.25, 0.35, 0.50, and 0.70 mg/70 kg; Table 1).
+
+Isohypercapnic minute ventilation was maintained at a baseline of at least
+20 L/min via end-tidal forcing (end-tidal O2 = 13.5 vol%) and averaged over
+1-minute intervals. The same population metadata are stored programmatically in
+`readModelDb("Olofsen_2022_buprenorphine_fentanyl")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+`inst/modeldb/specificDrugs/Olofsen_2022_buprenorphine_fentanyl.R`. The table
+below consolidates every structural equation and parameter.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc`, `lvp`, `lvp2` (buprenorphine V1, V2, V3) | 5.6, 6.4, 130 L/70 kg | Table 2 (Buprenorphine) |
+| `lcl`, `lq`, `lq2` (buprenorphine CL, Q2, Q3) | 1.3, 1.8, 1.4 L/min/70 kg | Table 2 (Buprenorphine) |
+| Buprenorphine IIV (`omega^2`: V3, CL, Q3) | 0.029, 0.028, 0.041 | Table 2 (V1, V2, Q2 fixed 0) |
+| Buprenorphine IOV (`nu^2`: V1, CL, Q3) | 0.50, 0.0053, 0.036 | Table 2 |
+| `propSd` (buprenorphine PK `sigma^2`) | `sqrt(0.019)` (0.138) | Table 2 (additive on log scale) |
+| `lvc_fentanyl`, `lvp_fentanyl`, `lvp2_fentanyl` (V1, V2, V3) | 10.5, 14.4, 166 L/70 kg | Table 2 (Fentanyl) |
+| `lcl_fentanyl`, `lq_fentanyl`, `lq2_fentanyl` (CL, Q2, Q3) | 1.3, 2.0, 2.3 L/min/70 kg | Table 2 (Fentanyl) |
+| Fentanyl IIV (`omega^2`: V1, V2, V3, CL, Q2, Q3) | 0.43, 0.52, 0.058, 0.087, 0.39, 0.098 | Table 2 |
+| Fentanyl IOV (`nu^2`: V1, CL, Q2, Q3) | 0.047, 0.0088, 0.022, 0.018 | Table 2 |
+| `propSd_fentanyl` (fentanyl PK `sigma^2`) | `sqrt(0.021)` (0.145) | Table 2 (additive on log scale) |
+| `e_wt_cl`, `e_wt_vc` (allometric exponents) | 0.75 (fixed), 1 (fixed) | Methods (PK model development) |
+| `le0` (`VB`), IIV / IOV | 20.2 L/min; `omega^2 = 0.001` (fixed), `nu^2 = 0.0064` | Table 3 (Kalman-filter model) |
+| `lkon`, `e_opioid_kon` (`kON,B`), IIV | 0.26 (naive), 0.085 (chronic) mL/(ng*min); `omega^2 = 0.001` (fixed) | Table 3; Results text |
+| `lkoff` (`kOFF,B`), IIV | 0.019 1/min; `omega^2 = 0.001` (fixed) | Table 3 |
+| `lke0` (`ke0,B`), IIV | 0.0028 1/min; `omega^2 = 0.001` (fixed) | Table 3 |
+| `limax`, `e_opioid_imax` (`alphaB`), IIV | 0.81 (naive), 0.48 (chronic); `omega^2 = 0.001` (fixed) | Table 3; Results text |
+| `lec50_fentanyl`, `e_opioid_ec50_fentanyl` (`C50,F`), IIV | 0.68 (naive), 2.23 (chronic) ng/mL; `omega^2 = 0.37` | Table 3; Results text |
+| `limax_fentanyl` (`alphaF`), IIV | 1 (fixed); `omega^2 = 0.001` (fixed) | Table 3 |
+| `lke0_fentanyl` (`ke0,F`), IIV | 0.10 1/min; `omega^2 = 1.16` | Table 3 |
+| `addSd_vent`, `e_occ_addSd_vent` (`sigma`), IIV / IOV | 1.37 L/min (Occ1), 0.69x (Occ2-5); `omega^2 = 0.001` (fixed), `nu^2 = 0.17` | Table 3 |
+| `lprocSd_vent`, `e_occ_procSd_vent` (`sigma_nu`), IIV / IOV | 0.95 (Occ1), 0.65x (Occ2-5); `omega^2 = 0.001`, `nu^2 = 0.001` (both fixed) | Table 3 |
+| `ltau_noise` (`tau`), IIV | 28.7 min; `omega^2 = 0.001` (fixed) | Table 3 |
+| `d/dt(RL_op) = kon * effect * r_free - koff * RL_op` | n/a | Methods (PK/PD model development); Figure 5 |
+| `fr = (1 - RL_op) * (effect_fentanyl / ec50_fentanyl) / (1 + effect_fentanyl / ec50_fentanyl)` | n/a | Methods (PK/PD model development) |
+| `vent_raw = e0 * (1 - imax * RL_op - imax_fentanyl * fr)` | n/a | Methods (PK/PD model development); Figure 5 |
+
+# Virtual cohort and helpers
+
+Original subject-level clinical data are not publicly available. All study doses
+in Table 1 were scaled to a 70 kg reference body weight (`WT = 70 kg`), and
+opioid-use status enters through `OPIOID_PATIENT_TYPE` (0 = opioid-naive,
+1 = chronic opioid use) with occasion index `OCC` (1-5).
+
+```{r cohort-helpers}
+# set.seed() seeds R's RNG only; rxode2's simulation RNG is partitioned per
+# solver thread, so stochastic cohorts differ across thread counts. Assertions
+# on stochastic quantities below are written to hold for any draw the model can
+# produce, while deterministic typical-value checks use zeroRe().
+set.seed(2022)
+
+mod <- readModelDb("Olofsen_2022_buprenorphine_fentanyl")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Build a Table 1 dosing and observation event table for a cohort of n subjects.
+# Observation rows always reference the ODE state `central`; rxode2 returns all
+# states and algebraic observables (Cc, Cc_fentanyl, RL_op, fr, vent_raw, vent)
+# on every observation row.
+make_trial_cohort <- function(
+    n,
+    bup_load_mg = 0,
+    bup_maint_mg_h = 0,
+    fent_doses_mg = numeric(0),
+    fent_times = c(120, 180, 240, 300),
+    patient_type = 1L,
+    occ = 5L,
+    obs_times = seq(0, 360, by = 1),
+    wt = 70,
+    treatment = "arm",
+    id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    OPIOID_PATIENT_TYPE = as.integer(patient_type),
+    OCC = as.integer(occ),
+    treatment = treatment
+  )
+
+  dose_list <- list()
+  if (bup_load_mg > 0) {
+    dose_list[[length(dose_list) + 1L]] <- subj |>
+      dplyr::mutate(
+        time = 0,
+        amt = bup_load_mg,
+        rate = bup_load_mg / 15,
+        evid = 1L,
+        cmt = "central"
+      )
+  }
+  if (bup_maint_mg_h > 0) {
+    maint_dur <- 345 # 15 to 360 min = 5.75 h
+    maint_amt <- bup_maint_mg_h * (maint_dur / 60)
+    dose_list[[length(dose_list) + 1L]] <- subj |>
+      dplyr::mutate(
+        time = 15,
+        amt = maint_amt,
+        rate = maint_amt / maint_dur,
+        evid = 1L,
+        cmt = "central"
+      )
+  }
+  if (length(fent_doses_mg) > 0) {
+    for (k in seq_along(fent_doses_mg)) {
+      if (fent_doses_mg[k] > 0) {
+        dose_list[[length(dose_list) + 1L]] <- subj |>
+          dplyr::mutate(
+            time = fent_times[k],
+            amt = fent_doses_mg[k],
+            rate = fent_doses_mg[k] / 1.5, # 90 s = 1.5 min infusion (Table 1)
+            evid = 1L,
+            cmt = "central_fentanyl"
+          )
+      }
+    }
+  }
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+
+  dplyr::bind_rows(c(dose_list, list(obs))) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Discrete-time Ornstein-Uhlenbeck Kalman-filter noise recursion for 1-minute
+# ventilation observations:
+#   dw = -(1/tau) * w * dt + sigma_nu * dW
+#   y_k = vent_raw_k + w_k + eps_k,   eps_k ~ N(0, sigma^2)
+add_kalman_noise <- function(df) {
+  df |>
+    dplyr::arrange(id, time) |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(
+      vent_kf = {
+        n_t <- dplyr::n()
+        dt_vec <- c(0, diff(time))
+        tau_i <- tau_noise[1]
+        sig_nu_i <- sigma_nu_vent[1]
+        sig_i <- sigma_vent[1]
+        sd_stat <- sqrt(sig_nu_i^2 * tau_i / 2)
+        w <- numeric(n_t)
+        w[1] <- stats::rnorm(1, 0, sd_stat)
+        if (n_t > 1L) {
+          for (k in 2:n_t) {
+            phi <- exp(-dt_vec[k] / tau_i)
+            w[k] <- phi * w[k - 1L] +
+              stats::rnorm(1, 0, sd_stat * sqrt(max(1 - phi^2, 0)))
+          }
+        }
+        vent_raw + w + stats::rnorm(n_t, 0, sig_i)
+      },
+      vent_kf_cens = pmax(vent_kf, 0)
+    ) |>
+    dplyr::ungroup()
+}
+```
+
+# Replicate published figures
+
+## Figure 8 -- Typical-value interaction in chronic opioid users
+
+Figure 8 of Olofsen et al. (2022) simulates a typical 70 kg individual with
+chronic opioid use (`OPIOID_PATIENT_TYPE = 1`, `OCC = 5`, random effects zeroed)
+receiving four escalating 90-second IV fentanyl doses (0.25, 0.35, 0.50, and
+0.70 mg/70 kg at t = 120, 180, 240, and 300 min) on top of placebo, 1 ng/mL, or
+5 ng/mL target buprenorphine infusions (Table 1).
+
+```{r figure-8, fig.height = 7.5}
+fent_chronic <- c(0.25, 0.35, 0.50, 0.70)
+ev_fig8 <- dplyr::bind_rows(
+  make_trial_cohort(1L, 0, 0, fent_chronic, patient_type = 1L, occ = 4L,
+                    obs_times = seq(0, 360, by = 0.5),
+                    treatment = "Fentanyl + placebo", id_offset = 0L),
+  make_trial_cohort(1L, 0.25, 0.10, fent_chronic, patient_type = 1L, occ = 5L,
+                    obs_times = seq(0, 360, by = 0.5),
+                    treatment = "Fentanyl + 1 ng/mL buprenorphine", id_offset = 1L),
+  make_trial_cohort(1L, 1.25, 0.50, fent_chronic, patient_type = 1L, occ = 5L,
+                    obs_times = seq(0, 360, by = 0.5),
+                    treatment = "Fentanyl + 5 ng/mL buprenorphine", id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig8[, c("id", "time", "evid")])))
+
+sim_fig8 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig8,
+  keep = c("treatment"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_fig8$treatment <- factor(
+  sim_fig8$treatment,
+  levels = c(
+    "Fentanyl + placebo",
+    "Fentanyl + 1 ng/mL buprenorphine",
+    "Fentanyl + 5 ng/mL buprenorphine"
+  )
+)
+
+fig8_long <- dplyr::bind_rows(
+  sim_fig8 |> dplyr::transmute(treatment, time, panel = "1. Plasma concentrations (ng/mL)",
+                               series = "Fentanyl", value = Cc_fentanyl),
+  sim_fig8 |> dplyr::transmute(treatment, time, panel = "1. Plasma concentrations (ng/mL)",
+                               series = "Buprenorphine", value = Cc),
+  sim_fig8 |> dplyr::transmute(treatment, time, panel = "2. Bound receptors (fraction)",
+                               series = "Fentanyl", value = fr),
+  sim_fig8 |> dplyr::transmute(treatment, time, panel = "2. Bound receptors (fraction)",
+                               series = "Buprenorphine", value = RL_op),
+  sim_fig8 |> dplyr::transmute(treatment, time, panel = "3. Minute ventilation (L/min)",
+                               series = "Ventilation", value = vent)
+)
+
+ggplot(fig8_long, aes(time, value, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(panel ~ treatment, scales = "free_y") +
+  scale_colour_manual(values = c(
+    Fentanyl = "#1f4ed8",
+    Buprenorphine = "#dc2626",
+    Ventilation = "#7e22ce"
+  )) +
+  labs(
+    x = "Time (min)",
+    y = NULL,
+    colour = NULL,
+    title = "Figure 8 -- Typical chronic opioid user: PK, MOR occupancy, and ventilation",
+    caption = "Replicates Figure 8 of Olofsen et al. (2022) using typical-value (zeroRe) predictions."
+  ) +
+  theme(legend.position = "bottom")
+
+# Deterministic checks against published Figure 8 profiles
+pbo <- sim_fig8 |> dplyr::filter(treatment == "Fentanyl + placebo")
+b5 <- sim_fig8 |> dplyr::filter(treatment == "Fentanyl + 5 ng/mL buprenorphine")
+stopifnot(
+  # Buprenorphine peak ~30 ng/mL at end of 15-min loading infusion (Fig. 8C)
+  abs(max(b5$Cc) - 30.1) < 0.5,
+  # Buprenorphine MOR occupancy ~0.91 at t = 120 min (Fig. 8F)
+  abs(b5$RL_op[b5$time == 120] - 0.912) < 0.01,
+  # Fentanyl MOR peak suppressed from ~0.83 (placebo, Fig. 8D) to ~0.15 (5 ng/mL bup, Fig. 8F)
+  abs(max(pbo$fr) - 0.831) < 0.01,
+  abs(max(b5$fr) - 0.149) < 0.01,
+  # Nadir ventilation raised from ~3.4 L/min (placebo, Fig. 8G) to ~9.3 L/min (5 ng/mL bup, Fig. 8I)
+  abs(min(pbo$vent) - 3.40) < 0.1,
+  abs(min(b5$vent) - 9.32) < 0.1
+)
+```
+
+## Figure 2 -- Mean +/- SD plasma concentration profiles
+
+All five buprenorphine dosing arms (opioid-naive 0.2 and 0.5 ng/mL; chronic
+opioid users 1, 2, and 5 ng/mL) and both fentanyl escalation protocols from
+Table 1 are simulated with between-subject and between-occasion variability
+(n = 100 virtual subjects per arm) over the 540-minute sampling window.
+
+```{r figure-2, fig.height = 5.5}
+sample_times <- sort(unique(c(
+  0, 5, 10, 15, 20, 30, 60, 90, 120, 122, 125, 130, 135, 140, 150,
+  180, 182, 185, 190, 195, 200, 210, 240, 242, 245, 250, 255, 260, 270,
+  300, 302, 305, 310, 315, 320, 330, 360, 375, 420, 480, 540
+)))
+fent_naive <- c(0.075, 0.15, 0.25, 0.35)
+
+arms_fig2 <- tibble::tribble(
+  ~treatment,            ~pop,            ~bup_load, ~bup_maint, ~ptype, ~occ,
+  "Naive 0.2 ng/mL",     "Opioid-naive",  0.05,      0.02,       0L,     2L,
+  "Naive 0.5 ng/mL",     "Opioid-naive",  0.125,     0.05,       0L,     2L,
+  "Chronic 1 ng/mL",     "Chronic use",   0.25,      0.10,       1L,     5L,
+  "Chronic 2 ng/mL",     "Chronic use",   0.50,      0.20,       1L,     5L,
+  "Chronic 5 ng/mL",     "Chronic use",   1.25,      0.50,       1L,     5L
+)
+
+n_pk <- 100L
+ev_fig2 <- dplyr::bind_rows(lapply(seq_len(nrow(arms_fig2)), function(i) {
+  a <- arms_fig2[i, ]
+  fd <- if (a$ptype == 0L) fent_naive else fent_chronic
+  make_trial_cohort(
+    n = n_pk,
+    bup_load_mg = a$bup_load,
+    bup_maint_mg_h = a$bup_maint,
+    fent_doses_mg = fd,
+    patient_type = a$ptype,
+    occ = a$occ,
+    obs_times = sample_times,
+    treatment = a$treatment,
+    id_offset = (i - 1L) * n_pk
+  ) |>
+    dplyr::mutate(pop = a$pop)
+}))
+stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "time", "evid")])))
+
+sim_fig2 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig2,
+  keep = c("treatment", "pop"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+bup_summary <- sim_fig2 |>
+  dplyr::group_by(pop, treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc = stats::sd(Cc, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(mean_cc > 0)
+
+ggplot(bup_summary, aes(time, mean_cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.1) +
+  facet_wrap(~pop, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)",
+    y = "Buprenorphine plasma concentration (ng/mL)",
+    colour = "Target arm",
+    title = "Figure 2A-B -- Simulated mean buprenorphine plasma concentration profiles",
+    caption = "Replicates Figure 2A-B of Olofsen et al. (2022); n = 100 virtual subjects per arm."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Figures 6 and 7 -- Visual predictive checks of minute ventilation
+
+Stochastic simulations (n = 100 virtual subjects per occasion) across the five
+study occasions (`Occ1`-`Occ3` in opioid-naive volunteers; `Occ4`-`Occ5` in
+chronic opioid users), with the discrete-time Ornstein-Uhlenbeck Kalman-filter
+noise process applied to the model's `vent_raw`, `sigma_vent`, `sigma_nu_vent`,
+and `tau_noise` outputs.
+
+```{r figures-6-7, fig.height = 6.5}
+n_vpc <- 100L
+obs_vpc <- seq(0, 360, by = 2)
+
+ev_vpc <- dplyr::bind_rows(
+  make_trial_cohort(n_vpc, 0, 0, fent_naive[1:3], patient_type = 0L, occ = 1L,
+                    obs_times = obs_vpc, treatment = "Naive: Placebo + Fentanyl", id_offset = 0L),
+  make_trial_cohort(n_vpc, 0.125, 0.05, fent_naive[1:3], patient_type = 0L, occ = 2L,
+                    obs_times = obs_vpc, treatment = "Naive: Buprenorphine + Fentanyl", id_offset = n_vpc),
+  make_trial_cohort(n_vpc, 0.125, 0.05, numeric(0), patient_type = 0L, occ = 3L,
+                    obs_times = obs_vpc, treatment = "Naive: Buprenorphine alone", id_offset = 2L * n_vpc),
+  make_trial_cohort(n_vpc, 0, 0, fent_chronic, patient_type = 1L, occ = 4L,
+                    obs_times = obs_vpc, treatment = "Chronic: Placebo + Fentanyl", id_offset = 3L * n_vpc),
+  make_trial_cohort(n_vpc, 0.50, 0.20, fent_chronic, patient_type = 1L, occ = 5L,
+                    obs_times = obs_vpc, treatment = "Chronic: Buprenorphine + Fentanyl", id_offset = 4L * n_vpc)
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("treatment"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  add_kalman_noise()
+
+vpc_band <- sim_vpc |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(vent_kf, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(vent_kf, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(vent_kf, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_band, aes(time, Q500)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "#93c5fd", alpha = 0.4) +
+  geom_line(colour = "#b45309", linewidth = 0.8) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~treatment, ncol = 2) +
+  labs(
+    x = "Time (min)",
+    y = "Minute ventilation (L/min)",
+    title = "Figures 6 and 7 -- Simulated 95% prediction intervals of minute ventilation",
+    caption = "Replicates Figures 6 and 7 of Olofsen et al. (2022) with Ornstein-Uhlenbeck process noise (n = 100/arm)."
+  )
+```
+
+## Figure 9 -- Probability of apnea and peak ventilatory depression vs. steady-state buprenorphine
+
+Figure 9 of Olofsen et al. (2022) evaluates single IV fentanyl doses (0.1 to
+5 mg/70 kg in Panel A; 0.05 to 5 mg/70 kg in Panel B) administered to virtual
+chronic opioid users (`OPIOID_PATIENT_TYPE = 1`, `OCC = 5`) across steady-state
+buprenorphine plasma concentrations from 0.01 to 5.00 ng/mL. To establish
+steady-state buprenorphine (`Cc = effect = C_ss` and equilibrium `RL_op`) cleanly
+using the packaged ODE model, each arm receives a 24-hour constant buprenorphine
+infusion at rate `CL_typ * C_ss` (with buprenorphine PK variability matching the
+steady-state target via `zeroRe` on buprenorphine PK or direct maintenance
+infusion) followed by the fentanyl challenge. For exact fidelity to Figure 9's
+fixed steady-state buprenorphine plasma concentration axis, each arm runs a
+pre-equilibration infusion at `rate = CL_bup * C_ss` (`1.3 * C_ss / 1000` mg/min)
+for 1,440 min (24 h, > 5 buprenorphine biophase half-lives) before administering
+the 90-second fentanyl dose at t = 1,440 min and observing 1-minute ventilation
+over the following 60 minutes (t = 1,440 to 1,500 min).
+
+```{r figure-9, fig.height = 7.5}
+bup_targets <- c(0.01, 0.05, 0.20, 0.50, 1.00, 2.00, 5.00)
+fent_grid <- c(0.1, 0.5, 1.0, 2.0, 5.0)
+n_f9 <- 150L
+
+# Keep buprenorphine at the exact steady-state target concentration by zeroing
+# only buprenorphine PK etas via an omega override, while retaining full
+# fentanyl PK and PD IIV/IOV (matching Figure 9's fixed buprenorphine Cp axis).
+ui_mod <- rxode2::rxode(mod)
+om_f9 <- ui_mod$omega
+bup_pk_etas <- intersect(
+  c("etalvp2", "etalcl", "etalq2",
+    paste0("etaiov_vc_", 1:5), paste0("etaiov_cl_", 1:5), paste0("etaiov_q2_", 1:5)),
+  rownames(om_f9)
+)
+om_f9[bup_pk_etas, ] <- 0
+om_f9[, bup_pk_etas] <- 0
+
+grid_specs <- tidyr::crossing(bup_ss = bup_targets, fent_mg = fent_grid)
+obs_f9 <- seq(1440, 1500, by = 1)
+
+ev_f9 <- dplyr::bind_rows(lapply(seq_len(nrow(grid_specs)), function(i) {
+  b_ss <- grid_specs$bup_ss[i]
+  f_mg <- grid_specs$fent_mg[i]
+  # Maintenance infusion rate to hold typical buprenorphine Cp = b_ss (ng/mL):
+  # rate (mg/min) = CL (1.3 L/min) * b_ss (ng/mL) / 1000
+  bup_rate <- 1.3 * b_ss / 1000
+  bup_dur <- 1500
+  subj <- tibble::tibble(
+    id = (i - 1L) * n_f9 + seq_len(n_f9),
+    WT = 70,
+    OPIOID_PATIENT_TYPE = 1L,
+    OCC = 5L,
+    bup_ss = b_ss,
+    fent_mg = f_mg
+  )
+  d_bup <- subj |>
+    dplyr::mutate(time = 0, amt = bup_rate * bup_dur, rate = bup_rate,
+                  evid = 1L, cmt = "central")
+  d_fent <- subj |>
+    dplyr::mutate(time = 1440, amt = f_mg, rate = f_mg / 1.5,
+                  evid = 1L, cmt = "central_fentanyl")
+  obs <- subj |>
+    tidyr::crossing(time = obs_f9) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(d_bup, d_fent, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+stopifnot(!anyDuplicated(unique(ev_f9[, c("id", "time", "evid")])))
+
+sim_f9 <- rxode2::rxSolve(
+  mod,
+  events = ev_f9,
+  omega = om_f9,
+  keep = c("bup_ss", "fent_mg"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  add_kalman_noise()
+
+fig9_sum <- sim_f9 |>
+  dplyr::group_by(bup_ss, fent_mg, id) |>
+  dplyr::summarise(
+    apnea = any(vent_kf <= 0),
+    peak_drop_pct = (min(vent_raw) - vent_raw[time == 1440][1]) / e0[1] * 100,
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(bup_ss, fent_mg) |>
+  dplyr::summarise(
+    p_apnea = mean(apnea),
+    med_drop_pct = stats::median(peak_drop_pct),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(fent_label = paste0(fent_mg, " mg/70 kg"))
+
+fig9_plot_df <- dplyr::bind_rows(
+  fig9_sum |> dplyr::transmute(bup_ss, fent_label,
+                               panel = "A. Probability of apnea",
+                               value = p_apnea),
+  fig9_sum |> dplyr::transmute(bup_ss, fent_label,
+                               panel = "B. Median peak drop in ventilation (% of VB)",
+                               value = med_drop_pct)
+)
+
+ggplot(fig9_plot_df, aes(bup_ss, value, colour = fent_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  scale_x_log10(breaks = bup_targets) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Steady-state buprenorphine plasma concentration (ng/mL)",
+    y = NULL,
+    colour = "IV fentanyl dose",
+    title = "Figure 9 -- Buprenorphine protection against high-dose fentanyl in chronic opioid users",
+    caption = "Replicates Figure 9A-B of Olofsen et al. (2022); n = 150 virtual chronic users per cell."
+  ) +
+  theme(legend.position = "bottom")
+
+# Population-level assertions aligned with Olofsen 2022 Results & Figure 9:
+# At 2 mg/70 kg fentanyl, apnea probability drops sharply from ~50-60% near
+# placebo (0.01 ng/mL) to < 15% at 2-5 ng/mL buprenorphine, and median peak
+# ventilatory drop attenuates from ~-86% to ~-10%.
+f2_low <- fig9_sum |> dplyr::filter(fent_mg == 2.0, bup_ss == 0.01)
+f2_hi  <- fig9_sum |> dplyr::filter(fent_mg == 2.0, bup_ss == 5.00)
+stopifnot(
+  nrow(f2_low) == 1L,
+  nrow(f2_hi) == 1L,
+  f2_low$p_apnea > 0.35,
+  f2_hi$p_apnea < 0.10,
+  f2_low$p_apnea - f2_hi$p_apnea > 0.30,
+  f2_low$med_drop_pct < -75,
+  f2_hi$med_drop_pct > -20
+)
+```
+
+# PKNCA validation
+
+## Single-dose clearance identity (`AUCinf * CL = Dose`)
+
+For both buprenorphine and fentanyl, a typical-value single-dose IV infusion
+(90 s, 0.5 mg/70 kg) solved over 2,880 min (48 h) is evaluated with `PKNCA` to
+confirm that non-compartmental `AUCinf` recovers the published Table 2 clearance
+(`CL = 1.3 L/min/70 kg` for both drugs).
+
+```{r pknca-clearance}
+obs_sd <- sort(unique(c(
+  seq(0, 10, by = 0.5),
+  seq(12, 60, by = 2),
+  seq(70, 360, by = 10),
+  seq(390, 1440, by = 30),
+  seq(1500, 2880, by = 60)
+)))
+
+ev_sd <- dplyr::bind_rows(
+  make_trial_cohort(1L, bup_load_mg = 0.5, bup_maint_mg_h = 0, fent_doses_mg = numeric(0),
+                    patient_type = 0L, occ = 3L, obs_times = obs_sd,
+                    treatment = "Buprenorphine 0.5 mg IV", id_offset = 0L),
+  make_trial_cohort(1L, bup_load_mg = 0, bup_maint_mg_h = 0, fent_doses_mg = 0.5,
+                    fent_times = 0, patient_type = 0L, occ = 1L, obs_times = obs_sd,
+                    treatment = "Fentanyl 0.5 mg IV", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  keep = c("treatment"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+
+# Map each treatment arm to its analyte concentration; filter only on !is.na(Cc).
+nca_conc_sd <- sim_sd |>
+  dplyr::mutate(
+    Cc = dplyr::if_else(treatment == "Buprenorphine 0.5 mg IV", Cc, Cc_fentanyl),
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::arrange(id, treatment, time)
+
+nca_dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  nca_conc_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  nca_dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd))
+nca_tab_sd <- as.data.frame(nca_res_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cl_implied_L_min = (0.5 * 1e6) / aucinf.obs / 1000
+  )
+
+nca_tab_sd |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, cl_implied_L_min) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUClast (ng*min/mL)" = auclast,
+    "AUCinf (ng*min/mL)" = aucinf.obs,
+    "Terminal t1/2 (min)" = half.life,
+    "Implied CL (L/min)" = cl_implied_L_min
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value single-dose PKNCA summary (0.5 mg IV infusion).")
+
+# Verify AUCinf * CL = Dose (Table 2 CL = 1.3 L/min for both drugs) within 3%
+stopifnot(
+  nrow(nca_tab_sd) == 2L,
+  all(abs(nca_tab_sd$cl_implied_L_min / 1.3 - 1) < 0.03)
+)
+```
+
+## Comparison against published plateau buprenorphine concentrations
+
+Olofsen et al. (Results, p. 2) report the mean +/- SD measured plasma
+buprenorphine concentrations across the five dosing cohorts during the
+maintenance infusion (0.28 +/- 0.05, 0.54 +/- 0.08, 1.08 +/- 0.33,
+2.28 +/- 0.40, and 6.12 +/- 1.26 ng/mL). Below, `PKNCA` computes the average
+concentration (`cav`) over the maintenance plateau (60 to 360 min) for the
+Figure 2 virtual cohort (n = 100 subjects per arm) and compares it side-by-side
+against the published means via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-compare}
+bup_nca_df <- sim_fig2 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per subject/arm
+bup_nca_df <- dplyr::bind_rows(
+  bup_nca_df,
+  bup_nca_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+bup_dose_df <- ev_fig2 |>
+  dplyr::filter(evid == 1L, cmt == "central") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_bup <- PKNCA::PKNCAconc(
+  bup_nca_df,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+dose_bup <- PKNCA::PKNCAdose(
+  bup_dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_bup <- data.frame(
+  start = 60,
+  end = 360,
+  cav = TRUE
+)
+
+nca_bup_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_bup, dose_bup, intervals = intervals_bup))
+
+published_bup <- tibble::tribble(
+  ~treatment,        ~cav,
+  "Naive 0.2 ng/mL", 0.28,
+  "Naive 0.5 ng/mL", 0.54,
+  "Chronic 1 ng/mL", 1.08,
+  "Chronic 2 ng/mL", 2.28,
+  "Chronic 5 ng/mL", 6.12
+)
+
+cmp_bup <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_bup_res,
+  reference = published_bup,
+  by = "treatment",
+  units = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_bup,
+  caption = "Simulated (PKNCA Cav, 60-360 min) vs. published measured plateau buprenorphine concentrations. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# All five maintenance arms agree within 20% of the published means
+pct_vals <- suppressWarnings(as.numeric(gsub("[^0-9.-]", "", cmp_bup[["% diff"]])))
+stopifnot(
+  nrow(cmp_bup) == 5L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 20)
+)
+```
+
+# Assumptions and deviations
+
+- **Sequential PK/PD fit packaged as one integrated model.** Olofsen et al.
+  estimated the buprenorphine and fentanyl three-compartment PK models first
+  (Table 2) and then passed empirical Bayes estimates into the integrated
+  receptor-binding PD model (Table 3). The packaged file combines all three
+  layers into a single coupled `rxode2` model (`central` for buprenorphine,
+  `central_fentanyl` for fentanyl), matching Figure 5 and the paper's forward
+  simulations (Figures 8 and 9).
+- **Kalman-filter autocorrelated process noise.** Table 3 reports the final
+  NONMEM SAEM/IMP model with a parallel Ornstein-Uhlenbeck Kalman-filter noise
+  component (`dw = -(1/tau)*w*dt + sigma_nu*dW`, stationary variance
+  `sigma_nu^2 * tau / 2`) plus additive white measurement error (`sigma`).
+  Because `rxode2` observation residual errors are independent across records,
+  the packaged model stores all Table 3 noise parameters (`addSd_vent`,
+  `lprocSd_vent`, `ltau_noise`, and their occasion scalings and random effects)
+  and combines measurement and stationary process-noise variances into
+  `sd_vent = sqrt(sigma_vent^2 + sigma_nu_vent^2 * tau_noise / 2)` so that
+  pointwise prediction intervals match the marginal variance. Temporal
+  autocorrelation across 1-minute ventilation samples (needed to replicate
+  episode-level apnea probability in Figure 9A) is demonstrated explicitly in
+  this vignette via `add_kalman_noise()`.
+- **M3 censoring at zero ventilation.** In NONMEM, negative predicted
+  ventilation values were censored at zero using the M3 likelihood method. The
+  packaged model retains the uncensored structural prediction as `vent_raw` and
+  floors the primary `vent` output at zero (`vent <- vent_raw * (vent_raw > 0)`),
+  the simulation analogue of M3 censoring.
+- **Canonical naming mappings.** Buprenorphine is the unsuffixed primary analyte
+  and fentanyl carries the registered `_fentanyl` suffix. The source symbols
+  `VB`, `alphaB`, `alphaF`, and `[BR]` map to canonical `e0`, `imax`,
+  `imax_fentanyl`, and `RL_op`. Chronic opioid-use effects on `kON,B`, `alphaB`,
+  and `C50,F` are encoded as log-scale shifts multiplying `OPIOID_PATIENT_TYPE`
+  (0 = opioid-naive, 1 = chronic opioid use) so `OPIOID_PATIENT_TYPE = 1`
+  reproduces every chronic-use Table 3 typical value exactly.
+- **Interoccasion variability across occasions 1-5.** PK IOV parameters (Table
+  2) and PD IOV parameters (Table 3) are multiplexed over `OCC` = 1..5 using
+  shared occasion variances (`fixed()` on occasions 2-5 matching NONMEM
+  `$OMEGA BLOCK(1) SAME`), so any study occasion in 1..5 receives an
+  appropriate IOV draw. Event tables follow `covsInterpolation = "locf"`
+  (stated explicitly on every `rxSolve()` call).
+- **Model without Kalman filter omitted.** Supplemental Table 1 reports an
+  intermediate PD model without the Kalman filter; per the authors' explicit
+  selection ("Since the model with the Kalman filter addressed these issues
+  satisfactorily, it was considered the final model"), only the final Table 3
+  model is packaged.
+- **Errata check.** The PMC JATS XML on disk is version 1 (`PMC9090248.1`) with
+  no inline correction notices; live web search for post-publication errata was
+  not available in this build environment.
