@@ -1,0 +1,577 @@
+---
+title: "Acetylkitasamycin in piglets (Huang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetylkitasamycin in piglets (Huang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Huang_2022_acetylkitasamycin_piglet"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Antibiotics (Basel) 2022;11(2):283](https://doi.org/10.3390/antibiotics11020283) ([PMC8868236](https://pmc.ncbi.nlm.nih.gov/articles/PMC8868236/))
+
+Huang and colleagues characterised the intrapulmonary pharmacokinetics and
+ex vivo antibacterial pharmacodynamics of acetylkitasamycin against
+*Streptococcus suis* serotype 2 in weaned piglets. Because acetylkitasamycin
+accumulates extensively in pulmonary epithelial lining fluid (PELF) while
+plasma concentrations remain below the 1 ug/mL MIC of the challenge strain, the
+authors fitted a two-compartment first-order oral absorption PK model to total
+acetylkitasamycin concentrations in PELF (WinNonlin 5.2, Table 5) and
+integrated those exposures with an ex vivo inhibitory sigmoid Emax model
+relating the 24 h PELF AUC/MIC ratio to the 24 h change in *S. suis* bacterial
+count (Table 6).
+
+The packaged model combines the two-compartment PELF PK model with a 0-24 h
+PELF AUC accumulator (`auc_elf_0_24`) and the inhibitory sigmoid Emax equation
+(`dlog10cfu`), so a single simulation produces both the PELF concentration-time
+profile (`Cc`) and the 24 h antibacterial response (`dlog10cfu`, meant to be
+read at `t = 24 h`).
+
+# Population
+
+Six weaned binary hybrid castrated healthy piglets weighing 20 +/- 2 kg (mean
++/- SD) from Huazhong Agricultural University pig breeding farm (Wuhan, Hubei,
+China) were fasted for 12 h before receiving a single intragastric dose of
+50 mg/kg b.w. acetylkitasamycin (five main components: A6A7, A5', A4A5, A1A3,
+and A13; purity >= 90%; Sections 2.1, 2.2, and 2.4.1). Blood samples were drawn
+at 0.5-96 h and bronchoalveolar lavage fluid (BALF; 50 mL normal saline
+instilled into the right middle lung lobe under atropine 0.05 mg/kg IM and
+propofol 9-15 mg/kg IV anesthesia) was collected at 0, 0.5, 1, 2, 4, 6, 8, 10,
+12, 24, 36, 48, 72, and 96 h. PELF concentrations were computed by the urea
+dilution method, `C_PELF = C_BAL * (Urea_plasma / Urea_PELF)` (Section 2.4.2).
+
+Across 110 Chinese *S. suis* field isolates (MIC range 0.25-128 ug/mL), the
+wild-type cutoff was 16 ug/mL, yielding 55 susceptible strains with
+MIC50 = 1.21 ug/mL and MIC90 = 6.94 ug/mL (Tables 1-3). Serotype 2 strain
+HB1607 (MIC = 1 ug/mL in both Mueller-Hinton broth and PELF; MBC = 2 ug/mL in
+MHB and 4 ug/mL in PELF; MPC = 5 ug/mL in MHB; Section 3.1.2) was used for
+in vitro and ex vivo time-kill studies (starting inoculum 10^6 CFU/mL;
+Section 2.3.3). Protein binding in PELF was treated as negligible (`fu = 1`)
+because of low albumin levels in ELF (Sections 2.6 and 4).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Huang_2022_acetylkitasamycin_piglet"))$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Huang_2022_acetylkitasamycin_piglet.R`. Because
+WinNonlin 5.2 reports macro-constants (`alpha`, `beta`) and half-lives
+(`T1/2,01`, `T1/2,10`) alongside `CL/F`, the canonical two-compartment
+parameters (`ka`, `CL/F`, `Vc/F`, `Q/F`, `Vp/F`) are determined algebraically
+with zero free degrees of freedom:
+
+* `ka = ln(2) / T1/2,01`
+* `k10 = ln(2) / T1/2,10`
+* `k21 = alpha * beta / k10`
+* `k12 = alpha + beta - k10 - k21`
+* `Vc/F = (CL/F) / k10`, `Q/F = k12 * (Vc/F)`, `Vp/F = (Q/F) / k21`
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model with first-order absorption | `depot -> central <-> peripheral1` | Huang 2022 Section 3.2, Table 5 |
+| `lka` (`ka = ln(2) / 2.54`) | `0.27289 1/h` | Table 5, PELF Total, `T1/2,01 = 2.54 +/- 0.09 h` |
+| `lcl` (`CL/F`) | `0.20249 L/h/kg` | Table 5, PELF Total, `CL/F = 202.49 +/- 15.69 mL/h/kg` |
+| `lvc` (`Vc/F = (CL/F) / k10`) | `2.11795 L/kg` | Derived from Table 5 `CL/F` and `T1/2,10 = 7.25 +/- 0.78 h` (`k10 = 0.09561 1/h`) |
+| `lq` (`Q/F = k12 * Vc/F`) | `0.30754 L/h/kg` | Derived from Table 5 `alpha = 0.27 1/h`, `beta = 0.016 1/h`, `T1/2,10 = 7.25 h` (`k12 = 0.14521 1/h`) |
+| `lvp` (`Vp/F = (Q/F) / k21`) | `6.80630 L/kg` | Derived from Table 5 `alpha`, `beta`, `T1/2,10` (`k21 = 0.04519 1/h`) |
+| `mic` (fixed) | `1 ug/mL` | Section 3.1.2, MIC of *S. suis* HB1607 in MHB and PELF |
+| Inhibitory sigmoid Emax equation | `E = E0 - PDmax * C^N / (C^N + EC50^N)` | Section 2.5, Table 6 (`C = AUC24h/MIC`) |
+| `e0` (`E0`) | `3.28 log10 CFU/mL` | Table 6, 'Calculated PD Target', `E0 = 3.28` |
+| `limax` (`PDmax`) | `7.58 log10 CFU/mL` | Table 6, 'Calculated PD Target', `PDmax = 7.58` |
+| `lec50` (`EC50`) | `67.18 h` | Table 6, 'Calculated PD Target', `EC50 = 67.18 +/- 8.32` |
+| `hill` (`N`) | `1.77` (unitless) | Table 6, 'Calculated PD Target', `N = 1.77 +/- 0.34` |
+| `propSd` (fixed) | `0` (fraction) | Not reported in Huang 2022 (WinNonlin means +/- SD only) |
+| Daily dose equation | `Dose = CL * (AUC24h/MIC) * MIC / (F * fu)` | Section 2.6, Section 3.4 (`fu = 1`) |
+
+# Virtual cohort
+
+Huang 2022 reports naive two-stage WinNonlin 5.2 parameter means and SDs across
+six piglets with no estimated inter-individual variance-covariance matrix or
+residual error SD. All simulations below are therefore deterministic
+typical-value trajectories (one typical piglet per dosing regimen, using
+weight-normalized doses in `mg/kg` and disjoint `id`s across regimens).
+
+```{r cohort}
+mod <- readModelDb("Huang_2022_acetylkitasamycin_piglet")
+
+# 1. Single-dose PK cohort (50 mg/kg intragastric, 0-96 h; Table 5 & Figure 4)
+#    Dense grid resolves Tmax cleanly while including every Figure 4 sample time.
+fig4_times <- c(0, 0.5, 1, 2, 4, 6, 8, 10, 12, 24, 36, 48, 72, 96)
+dense_times <- sort(unique(c(
+  seq(0, 12, by = 0.1),
+  seq(12, 96, by = 0.5),
+  fig4_times
+)))
+
+events_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, amt = 50, evid = 1L, cmt = "depot",
+    treatment = "50 mg/kg single dose"
+  ),
+  tibble::tibble(
+    id = 1L, time = dense_times, amt = NA_real_, evid = 0L, cmt = "central",
+    treatment = "50 mg/kg single dose"
+  )
+)
+
+# 2. Multi-dose q12h regimens for 3 days (Section 3.4 & Figure 5: 6 doses at
+#    0, 12, 24, 36, 48, 60 h; observed through 72 h)
+regimens_q12h <- tibble::tribble(
+  ~id, ~dose,  ~treatment,
+  11L, 11.67,  "11.67 mg/kg q12h (bacteriostatic dose)",
+  12L, 33.12,  "33.12 mg/kg q12h (bactericidal / recommended)",
+  13L, 82.44,  "82.44 mg/kg q12h (eradication dose)"
+)
+
+events_q12h <- dplyr::bind_rows(lapply(seq_len(nrow(regimens_q12h)), function(i) {
+  r <- regimens_q12h[i, ]
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = r$id, time = seq(0, 60, by = 12), amt = r$dose,
+      evid = 1L, cmt = "depot", treatment = r$treatment
+    ),
+    tibble::tibble(
+      id = r$id, time = seq(0, 72, by = 0.25), amt = NA_real_,
+      evid = 0L, cmt = "central", treatment = r$treatment
+    )
+  )
+}))
+
+# 3. Exposure sweep across single doses spanning AUC0-24/MIC from 0 to 500 h
+#    (using the model's exact 24 h PELF AUC accumulator to verify Table 6)
+sweep_doses <- c(0, seq(2, 200, by = 2))
+events_sweep <- dplyr::bind_rows(lapply(seq_along(sweep_doses), function(i) {
+  id_i <- 100L + i
+  d_i <- sweep_doses[[i]]
+  dose_row <- if (d_i > 0) {
+    tibble::tibble(
+      id = id_i, time = 0, amt = d_i, evid = 1L, cmt = "depot",
+      dose_mgkg = d_i
+    )
+  } else {
+    NULL
+  }
+  obs_rows <- tibble::tibble(
+    id = id_i, time = c(0, 24), amt = NA_real_, evid = 0L, cmt = "central",
+    dose_mgkg = d_i
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}))
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_q12h[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_sweep[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod, events = events_sd, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+
+sim_q12h <- rxode2::rxSolve(
+  mod, events = events_q12h, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_sweep <- rxode2::rxSolve(
+  mod, events = events_sweep, keep = "dose_mgkg",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Confirm finite, non-negative PELF concentrations throughout
+stopifnot(
+  all(is.finite(sim_sd$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(is.finite(sim_q12h$Cc)),
+  all(sim_q12h$Cc >= -1e-6 * max(sim_q12h$Cc)),
+  all(is.finite(sim_sweep$dlog10cfu))
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- PELF concentration-time profile (50 mg/kg single dose)
+
+```{r figure-4}
+# Replicates the Total PELF concentration-time curve in Figure 4 of Huang 2022.
+sim_sd_pos <- sim_sd[sim_sd$time > 0 & sim_sd$Cc > 0, ]
+
+sim_sd_pts <- sim_sd_pos[sim_sd_pos$time %in% fig4_times, ]
+
+ggplot(sim_sd_pos, aes(x = time, y = Cc)) +
+  geom_line(linewidth = 0.9, color = "#6B3FA0") +
+  geom_point(data = sim_sd_pts, size = 2.2, color = "#6B3FA0") +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "#1B7837") +
+  geom_hline(yintercept = 5, linetype = "dotted", color = "#B2182B") +
+  annotate("text", x = 86, y = 1.25, label = "MIC = 1 ug/mL", color = "#1B7837", size = 3.3) +
+  annotate("text", x = 86, y = 6.2, label = "MPC = 5 ug/mL", color = "#B2182B", size = 3.3) +
+  scale_y_log10(limits = c(0.01, 100), breaks = c(0.01, 0.1, 1, 10, 100)) +
+  scale_x_continuous(breaks = seq(0, 100, by = 20), limits = c(0, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Total acetylkitasamycin in PELF (ug/mL)",
+    title = "Figure 4 -- Total PELF concentration vs. time (50 mg/kg intragastric)",
+    caption = "Replicates the Total PELF curve of Figure 4 of Huang 2022."
+  ) +
+  theme_bw()
+```
+
+## Table 6 -- Ex vivo inhibitory sigmoid Emax curve in PELF
+
+```{r figure-pd-curve}
+# Model-predicted 24 h change in S. suis HB1607 load vs. PELF AUC24h/MIC
+pd_curve <- sim_sweep |>
+  dplyr::filter(time == 24) |>
+  dplyr::arrange(auc_mic)
+
+pd_targets_pub <- tibble::tribble(
+  ~target,          ~E_target, ~aucmic_pub, ~dose_pub,
+  "Bacteriostasis",  0,         57.65,       11.67,
+  "Bactericidal",   -3,        163.56,       33.12,
+  "Eradication",    -4,        407.12,       82.44
+)
+
+ggplot(pd_curve, aes(x = auc_mic, y = dlog10cfu)) +
+  geom_line(linewidth = 0.9, color = "#2166AC") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", color = "grey60") +
+  geom_point(
+    data = pd_targets_pub,
+    aes(x = aucmic_pub, y = E_target),
+    color = "#B2182B", size = 3
+  ) +
+  geom_text(
+    data = pd_targets_pub,
+    aes(x = aucmic_pub, y = E_target,
+        label = sprintf("%s\n(%.2f h)", target, aucmic_pub)),
+    vjust = -0.6, hjust = 0.1, size = 3.1, color = "#B2182B"
+  ) +
+  scale_x_continuous(limits = c(0, 500)) +
+  scale_y_continuous(limits = c(-4.6, 3.8), breaks = seq(-4, 4, by = 1)) +
+  labs(
+    x = "PELF AUC24h / MIC (h)",
+    y = "24 h change in S. suis count (log10 CFU/mL)",
+    title = "Table 6 -- Inhibitory sigmoid Emax PK/PD curve in piglet PELF",
+    caption = "Replicates the inhibitory sigmoid Emax relationship and targets of Table 6 of Huang 2022."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 context -- Multi-dose PELF PK regimens (q12h for 3 days)
+
+Huang 2022 Section 3.4 evaluated three q12h dosing regimens over 3 days
+(72 h) in MlxPlore (`11.67`, `33.12`, and `82.44 mg/kg` every 12 h; Figure 5).
+The plot below shows the Table 5 oral two-compartment PELF concentration-time
+profiles under those three regimens. Because the dynamic bacterial growth/kill
+ODE parameters used for the right-hand panel of Figure 5 were not printed in
+the article (see Assumptions and deviations), bacterial trajectories over 72 h
+cannot be reconstructed from the paper alone.
+
+```{r figure-5}
+sim_q12h |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = regimens_q12h$treatment)
+  ) |>
+  ggplot(aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey45") +
+  geom_hline(yintercept = 5, linetype = "dotted", color = "grey45") +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time (h)",
+    y = "Total acetylkitasamycin in PELF (ug/mL)",
+    color = "Regimen",
+    title = "Figure 5 context -- Simulated PELF profiles for q12h regimens over 3 days",
+    caption = "Oral two-compartment PELF model (Table 5) at the three Section 3.4 doses (Figure 5 regimens); dashed = MIC (1 ug/mL), dotted = MPC (5 ug/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+# Interval 1: 0-Inf for Cmax, Tmax, AUC0-inf, and terminal half-life (Table 5)
+# Interval 2: 0-24 h for AUC0-24h (Section 3.3: AUC24h/MIC = 139.54 h at MIC = 1 ug/mL)
+intervals_inf <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+intervals_24 <- data.frame(
+  start   = 0,
+  end     = 24,
+  auclast = TRUE
+)
+
+nca_res_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_inf))
+nca_res_24  <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+# Table 5 (PELF Total, n = 6, 50 mg/kg single intragastric dose)
+published_nca <- tibble::tribble(
+  ~treatment,             ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "50 mg/kg single dose",  9.84,  4.27,  248.58,      46.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_inf,
+  reference     = published_nca,
+  by            = "treatment",
+  units         = c(
+    cmax = "ug/mL", tmax = "h",
+    aucinf.obs = "h*ug/mL", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA for total acetylkitasamycin in piglet PELF (50 mg/kg single intragastric dose; Huang 2022 Table 5). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All four primary Table 5 PK metrics match within 6% (`Cmax` 9.44 vs. 9.84 ug/mL,
+`Tmax` 4.10 vs. 4.27 h, `AUC0-inf` 246.9 vs. 248.6 h*ug/mL, terminal `t1/2`
+43.3 vs. 46.0 h; no starred rows).
+
+## PK/PD integration, PD targets, and dose verification
+
+```{r pd_verify}
+# Extract simulated AUC0-24h from PKNCA and from the model's ODE accumulator
+auc24_pknca <- as.data.frame(nca_res_24$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::pull(PPORRES)
+
+auc24_ode <- sim_sd |>
+  dplyr::filter(time == 24) |>
+  dplyr::pull(auc_elf_0_24)
+
+# Exact piecewise-linear duration where Cc >= threshold
+time_above <- function(t, c, thr) {
+  sum(vapply(seq_len(length(t) - 1L), function(i) {
+    c1 <- c[i] - thr; c2 <- c[i + 1L] - thr; dt <- t[i + 1L] - t[i]
+    if (c1 >= 0 && c2 >= 0) return(dt)
+    if (c1 <= 0 && c2 <= 0) return(0)
+    frac <- abs(c1) / (abs(c1) + abs(c2))
+    if (c1 > 0) dt * frac else dt * (1 - frac)
+  }, numeric(1)))
+}
+sim_t_mic <- time_above(sim_sd$time, sim_sd$Cc, 1)
+sim_t_mpc <- time_above(sim_sd$time, sim_sd$Cc, 5)
+
+# Verify Table 6 PD targets and Section 3.4 daily doses directly from model ini()
+theta <- ui$theta
+e0_val   <- unname(theta["e0"])
+imax_val <- exp(unname(theta["limax"]))
+ec50_val <- exp(unname(theta["lec50"]))
+hill_val <- unname(theta["hill"])
+cl_val   <- exp(unname(theta["lcl"]))
+mic_val  <- unname(theta["mic"])
+
+# Invert E = e0 - imax * C^hill / (C^hill + ec50^hill) for E = 0, -3, -4
+inv_aucmic <- function(e_target) {
+  y <- (e0_val - e_target) / imax_val
+  ec50_val * (y / (1 - y))^(1 / hill_val)
+}
+
+# Verify via rxSolve at doses whose 0-24 h AUC equals each published target
+# Ratio AUC0-24 / Dose is constant for this linear PK model
+auc24_per_mgkg <- auc24_ode / 50
+target_check <- pd_targets_pub |>
+  dplyr::mutate(
+    aucmic_model = vapply(E_target, inv_aucmic, numeric(1)),
+    dose_needed_sd24 = aucmic_pub * mic_val / auc24_per_mgkg,
+    dose_calc_eq = cl_val * aucmic_model * mic_val
+  )
+
+# Confirm rxSolve dlog10cfu hits E = 0, -3, -4 when 24 h AUC matches Table 6 targets
+ev_targets <- dplyr::bind_rows(lapply(seq_len(nrow(target_check)), function(i) {
+  d_i <- target_check$dose_needed_sd24[[i]]
+  dplyr::bind_rows(
+    tibble::tibble(id = 200L + i, time = 0, amt = d_i, evid = 1L, cmt = "depot"),
+    tibble::tibble(id = 200L + i, time = c(0, 24), amt = NA_real_, evid = 0L, cmt = "central")
+  )
+}))
+sim_targets <- rxode2::rxSolve(
+  mod, events = ev_targets, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 24) |>
+  dplyr::arrange(id)
+
+target_check <- target_check |>
+  dplyr::mutate(
+    E_rxsolve = sim_targets$dlog10cfu
+  )
+
+target_check |>
+  dplyr::select(target, E_target, E_rxsolve, aucmic_pub, aucmic_model, dose_pub, dose_calc_eq) |>
+  dplyr::rename(
+    "Activity level"                 = target,
+    "Target E (log10 CFU/mL)"        = E_target,
+    "rxSolve E at target (log10)"    = E_rxsolve,
+    "Published AUC24h/MIC (h)"       = aucmic_pub,
+    "Model AUC24h/MIC (h)"           = aucmic_model,
+    "Published dose (mg/kg)"         = dose_pub,
+    "Model CL*target*MIC (mg/kg)"    = dose_calc_eq
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Verification of Table 6 AUC24h/MIC targets and Section 3.4 daily dose calculations."
+  )
+
+# Deterministic regression assertions
+nca_inf_df <- as.data.frame(nca_res_inf$result)
+get_nca <- function(code) nca_inf_df$PPORRES[nca_inf_df$PPTESTCD == code]
+
+stopifnot(
+  abs(get_nca("cmax") / 9.84 - 1) < 0.06,
+  abs(get_nca("tmax") / 4.27 - 1) < 0.06,
+  abs(get_nca("aucinf.obs") / 248.58 - 1) < 0.03,
+  abs(get_nca("half.life") / 46.0 - 1) < 0.08,
+  abs(auc24_pknca - auc24_ode) < 0.05,
+  abs(auc24_pknca / 139.54 - 1) < 0.15,
+  abs(sim_t_mpc / 11.08 - 1) < 0.05,
+  all(abs(target_check$aucmic_model - target_check$aucmic_pub) < 0.02),
+  all(abs(target_check$E_rxsolve - target_check$E_target) < 0.01),
+  all(abs(target_check$dose_calc_eq - target_check$dose_pub) < 0.02)
+)
+```
+
+For the 50 mg/kg single dose, simulated `AUC0-24h/MIC` is
+`r round(auc24_pknca, 2)` h (against `139.54 +/- 5.30 h` in Section 3.3, -11.6%,
+with the ODE accumulator `auc_elf_0_24` agreeing with PKNCA `auclast(0-24)` to
+within 0.05 h*ug/mL) and `T > MPC` (5 ug/mL) is `r round(sim_t_mpc, 2)` h
+(against `11.08 h` in Section 3.3, -2.5%). Simulated `T > MIC` (1 ug/mL) is
+`r round(sim_t_mic, 1)` h, longer than the `45.54 h` reported in Section 3.3
+(where observed PELF samples at 48 h are absent from Figure 4 while the 72 h
+mean sits near 0.95 ug/mL). All three Table 6 `AUC24h/MIC` targets (`57.65`,
+`163.56`, and `407.12 h`) and all three Section 3.4 calculated doses (`11.67`,
+`33.12`, and `82.44 mg/kg`) are reproduced to within 0.02 units.
+
+# Assumptions and deviations
+
+- **Algebraic reconstruction of canonical two-compartment PK parameters**:
+  Table 5 (`Total` PELF column) reports WinNonlin 5.2 macro-constants
+  (`alpha = 0.27 1/h`, `beta = 0.016 1/h`), absorption and central elimination
+  half-lives (`T1/2,01 = 2.54 h`, `T1/2,10 = 7.25 h`), and `CL/F = 202.49 mL/h/kg`
+  rather than `Vc/F`, `Q/F`, and `Vp/F` directly. Using the exact two-compartment
+  identities (`k21 = alpha * beta / k10`, `k12 = alpha + beta - k10 - k21`,
+  `Vc/F = (CL/F) / k10`, `Q/F = k12 * Vc/F`, `Vp/F = (Q/F) / k21`) recovers all
+  five canonical parameters and reproduces Table 5 `Cmax`, `Tmax`, `AUC0-inf`,
+  and terminal `t1/2` within 1-6%. Note two minor Table 5 annotation errors:
+  `T1/2,01` and `T1/2,10` are described as "rate constants" in the table footnote
+  even though their units are hours (half-lives), and `beta = 0.016 +/- 0.03 1/h`
+  carries a likely decimal-point error in its SD (the paired terminal half-life
+  `T1/2,beta = 46 +/- 4.28 h` has ~9% CV).
+- **Tabulated `Vd/F` vs. derived volumes**: Table 5 reports `Vd/F = 22,895 +/- 4,637 mL/kg`
+  ("apparent volume of distribution based on the terminal elimination phase"),
+  which is larger than both `(CL/F) / beta = 12,656 mL/kg` and
+  `Vss/F = Vc/F + Vp/F = 8,924 mL/kg`. The model uses the self-consistent
+  macro-to-micro reconstruction from `CL/F`, `T1/2,10`, `alpha`, and `beta`,
+  which reproduces the published exposure metrics without tuning.
+- **Individual mixture components and plasma columns in Table 5**: Acetylkitasamycin
+  is a five-component mixture (`A6A7`, `A5'`, `A4A5`, `A1A3`, `A13`). Table 5
+  also lists WinNonlin 5.2 two-compartment summary columns for those five
+  components in PELF and for the two quantifiable components (`A5'`, `A4A5`) in
+  plasma, which are not packaged as separate models for five reasons:
+  (1) the mass fraction of each component in the administered 50 mg/kg bulk
+  product is not reported, so individual component `CL/F` and `V/F` absorb
+  unknown batch-specific fractions; (2) only Total PELF enters the PK/PD
+  integration (Table 6) and dosage recommendation (Sections 3.3, 3.4, and 5);
+  (3) both plasma columns report `CL/F` (`87.33` and `101.57`) under an `mL/h/kg`
+  header despite `Dose / AUC` being ~87,700 and ~102,000 mL/h/kg (true units
+  `L/h/kg`), and `Plasma A4A5` prints `Vd/F = 0.37`; (4) `Plasma A4A5` has
+  `k10 = ln(2)/1.50 = 0.4621 1/h > alpha = 0.46 1/h` as printed, which implies a
+  non-physical negative `k12`; and (5) `PELF A1A3` has an extreme arithmetic mean
+  `T1/2,10 = 34.93 +/- 56.77 h` that distorts the mean-parameter curve
+  (`Cmax = 0.34` vs. `0.98 ug/mL`). Additionally, Section 2.4.2 prints a
+  weighted-sum formula `C_T = sum(w_j * C_j)` with `w_j = AUC_j / AUC_t`, which
+  would yield a total AUC well below the component sum (`262.18 h*ug/mL`),
+  whereas the tabulated Total `AUC = 248.58 h*ug/mL` and `Cmax = 9.84 ug/mL`
+  closely match the unweighted sum of the five components (`sum(Cmax_j) = 9.51 ug/mL`).
+- **Ex vivo concentration scale in Table 6 and Discussion value**: In Table 6,
+  the `Cvivo` (`0.02-0.88`) and `(AUIC)ex` (`0.55-20.28`) columns are roughly
+  10-fold lower than the urea-corrected PELF concentrations (`Cmax = 9.84 ug/mL`,
+  `AUC24h/MIC = 139.54 h`), consistent with reporting uncorrected lavage
+  concentrations or a 10-fold ex vivo dilution while fitting the sigmoid Emax
+  parameters (`EC50 = 67.18 h`, targets `57.65`, `163.56`, `407.12 h`) on the
+  full PELF `AUC24h/MIC` scale. Separately, Section 4 (Discussion) once mentions
+  a bactericidal target of `137.71`, whereas Section 3.3, Section 3.4, and
+  Table 6 consistently report `163.56 h` (which is exact for the Table 6
+  parameters and yields the headline `33.12 mg/kg` dose).
+- **Figure 5 dynamic bacterial-killing simulation**: Section 2.6 and Section 3.4
+  used MlxPlore 1.1.1 to simulate bacterial counts over 72 h under q12h dosing
+  (Figure 5, right panel), but the dynamic bacterial growth/kill ODE parameters
+  (intrinsic growth rate, carrying capacity, concentration-driven kill rate,
+  and EC50 in concentration units) were not published, and Figure 5's left panel
+  displays bolus-like concentration spikes (~22, ~58, ~138) that do not match
+  Table 5's oral two-compartment PELF parameters. Only the fully reported Table 5
+  PK and Table 6 inhibitory sigmoid Emax PD models are packaged.
+- **No IIV or residual error**: Huang 2022 reports arithmetic means +/- SD across
+  six piglets from WinNonlin 5.2 without population variance components or a
+  residual error SD; `propSd` is fixed at `0` for deterministic typical-value
+  simulation.
+- **Supplements and errata**: The article's Data Availability Statement confirms
+  all data are contained within the article (no supplementary files). No
+  correction notice or erratum was present in the PMC XML record as of
+  2026-12-26.

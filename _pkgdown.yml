@@ -166,6 +166,8 @@ navbar:
         href: articles/Westerhout_2012_acetaminophen_rat_pbpk.html
       - text: "Acetaminophen rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Acetylkitasamycin piglet (Huang 2022)"
+        href: articles/Huang_2022_acetylkitasamycin_piglet.html
       - text: "Aciclovir (DAgate 2024)"
         href: articles/DAgate_2024_aciclovir.html
       - text: "Acotiamide rat pbpk (Yoshii 2016)"
@@ -12780,6 +12782,7 @@ articles:
   - articles/Huang_2017_vrc01
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_cholecalciferol_pbpk
+  - articles/Huang_2022_acetylkitasamycin_piglet
   - articles/Huang_2022_tacrolimus
   - articles/Huang_2025_colistinSulfate
   - articles/Huang_2025_dexmedetomidine
