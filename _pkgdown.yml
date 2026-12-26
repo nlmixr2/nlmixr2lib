@@ -1024,6 +1024,8 @@ navbar:
         href: articles/Ambery_2015_batefenterol.html
       - text: "Batiraxcept (Bonifacio 2020)"
         href: articles/Bonifacio_2020_batiraxcept.html
+      - text: "Bde47 rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
@@ -1174,6 +1176,8 @@ navbar:
         href: articles/Redhi_2026_berzosertib.html
       - text: "Berzosertib mouse (Redhi 2026)"
         href: articles/Redhi_2026_berzosertib.html
+      - text: "Betahch rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Betalactam pbp78 CRAB (Ho 2025)"
         href: articles/Ho_2025_betalactam_pbp78_CRAB.html
       - text: "Betamethasone (Krzyzanski 2021)"
@@ -1256,6 +1260,8 @@ navbar:
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolS rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Bitopertin (Rognas 2025)"
         href: articles/Rognas_2025_bitopertin.html
       - text: "Bivalent mab mpbpk (Spinosa 2026)"
@@ -1422,6 +1428,8 @@ navbar:
         href: articles/Timmermann_2019_brodalumab.html
       - text: "BrownSnakeVenom (Gulati 2014)"
         href: articles/Gulati_2014_brownSnakeVenom.html
+      - text: "Brpfos rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Btz043 (Koele 2025)"
         href: articles/Koele_2025_btz043.html
       - text: "Btz043 bacterialload (Koele 2025)"
@@ -4668,6 +4676,8 @@ navbar:
         href: articles/PillaReddy_2013_panss_subscales.html
       - text: "Harmaline meodmt mouse (Jiang 2016)"
         href: articles/Jiang_2016_harmaline_meodmt_mouse.html
+      - text: "Hcb rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Hemoporfin (Chen 2025)"
         href: articles/Chen_2025_hemoporfin.html
       - text: "Hemoporfin almost cured (Chen 2025)"
@@ -6202,6 +6212,8 @@ navbar:
         href: articles/Simpson_2013_mefloquine.html
       - text: "Mefloquine artesunate mouse (Mim 2026)"
         href: articles/Mim_2026_mefloquine_artesunate.html
+      - text: "Mehp rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Meloxicam (Aoyama 2017)"
         href: articles/Aoyama_2017_meloxicam.html
       - text: "Meloxicam buffalo (Cagnardi 2017)"
@@ -7206,6 +7218,8 @@ navbar:
         href: articles/Lee_2026_np011.html
       - text: "Np011 rat (Lee 2026)"
         href: articles/Lee_2026_np011.html
+      - text: "Npfos rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Nusinersen (Biliouris 2018)"
         href: articles/Biliouris_2018_nusinersen.html
       - text: "Nusinersen (Luu 2017)"
@@ -7892,6 +7906,8 @@ navbar:
         href: articles/Betts_2019_pf_06671008.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
+      - text: "Pfoa rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Pfos human gestational pbpk (Chou 2021)"
         href: articles/Chou_2021_pfos_pbpk.html
       - text: "Pfos human lactational pbpk (Chou 2021)"
@@ -8236,6 +8252,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Pp13 rabbit (Drobnjak 2018)"
         href: articles/Drobnjak_2018_pp13_rabbit.html
+      - text: "Ppdde rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Pramlintide (Fang 2013)"
         href: articles/Fang_2013_pramlintide.html
       - text: "Pravastatin (Ide 2009)"
@@ -12506,6 +12524,7 @@ articles:
   - articles/Gatault_2015_eculizumab
   - articles/Gatti_1996_dapsone
   - articles/Gaurav_2026_favezelimab
+  - articles/Gayrard_2021_environmental_contaminants_rabbit
   - articles/Ge_2020_metoclopramide
   - articles/Gearhart_1994_dfp
   - articles/Gebhard_2023_leukemia_maintenance_therapy

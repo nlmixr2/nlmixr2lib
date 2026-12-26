@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gayrard 2021 environmental contaminants mixture toxicokinetic models (BDE-47, bisphenol S, pp'DDE, HCB, beta-HCH, MEHP/DEHP, PFOA, nPFOS, and brPFOS) ([doi:10.1289/EHP8957](https://doi.org/10.1289/EHP8957)) -- 10-week-old female New Zealand White rabbits after simultaneous IV and oral mixture dosing.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
