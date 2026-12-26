@@ -3084,6 +3084,10 @@ navbar:
         href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin mdamb468 pk (McKenna 2017)"
         href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb468h2b (McKenna 2019)"
+        href: articles/McKenna_2019_doxorubicin_equivalent_dose.html
+      - text: "Doxorubicin mdamb468mdr1 (McKenna 2019)"
+        href: articles/McKenna_2019_doxorubicin_equivalent_dose.html
       - text: "Doxorubicin mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
@@ -3096,6 +3100,8 @@ navbar:
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin sorafenib mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
+      - text: "Doxorubicin sum149pt (McKenna 2019)"
+        href: articles/McKenna_2019_doxorubicin_equivalent_dose.html
       - text: "Doxorubicin sum149pt pd (McKenna 2017)"
         href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin sum149pt pk (McKenna 2017)"
@@ -13555,6 +13561,7 @@ articles:
   - articles/McCarthy_2016_artefenomel
   - articles/McCarthy_2026_vancomycin
   - articles/McKenna_2017_doxorubicin
+  - articles/McKenna_2019_doxorubicin_equivalent_dose
   - articles/McKnite_2026_midazolam_crrt
   - articles/McLachlan_1996_fluconazole
   - articles/McLaughlin_2024_tld_1
