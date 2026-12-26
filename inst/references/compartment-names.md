@@ -5436,6 +5436,14 @@ Population body-composition / disease-risk PD output states from the Oniki 2018 
 - **Example models:** `Oniki_2018_bmi.R`.
 - **Notes:** Lowercase `bmi` is the modelled BMI PD output; distinct from the uppercase `BMI` covariate column that drives the companion NAFLD-risk model.
 
+### bmicfb (**canonical percentage change from baseline in body mass index output**)
+- **Type:** compartment
+- **Role:** Change in body mass index from the arm's or subject's baseline, expressed as a PERCENTAGE of baseline, `100 * (BMI(t) - BMI(0)) / BMI(0)`. **Sign convention: NEGATIVE for BMI reduction.** In the founding models it is additionally PLACEBO-corrected: the metformin-arm percentage change minus the placebo-arm percentage change of the same trial (Wang 2021 Equation 2). Algebraic output (no ODE state).
+- **Source aliases:**
+  - `E%`, `Em,i,j` -- Wang 2021 Equations 1-3 ('BMI change rate from baseline values').
+- **Example models:** `Wang_2021_metformin_obesity_mbma.R`, `Wang_2021_metformin_t1dm_mbma.R`, `Wang_2021_metformin_nafld_mbma.R`, `Wang_2021_metformin_precocity_mbma.R` (arm-level Emax-in-time models, `bmicfb = Emax * t / (ET50 + t)`, with an additive between-study effect on Emax and an arm-size-weighted additive residual).
+- **Notes:** Named under the library-wide `<state>cfb` change-from-baseline convention (see `bcvacfb`) on the registered `bmi` state. A PERCENT change, as `crcfb` is; a model of an absolute (kg/m^2) BMI change should register a sibling rather than overload this name. Whether the value is placebo-corrected is stated in each model's `units$concentration` entry, as for `fvcppcfb`.
+
 ### p_nafld (**canonical NAFLD-probability PD output**)
 - **Type:** compartment
 - **Role:** Probability of nonalcoholic fatty liver disease (NAFLD) PD output (0..1); the expit of a baseline logit floor plus a sigmoidal-Emax function of (BMI - 17) with genotype / lab covariate effects. Sibling of `prob_roc`.
