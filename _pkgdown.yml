@@ -2386,6 +2386,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
+      - text: "CrystalloidColloid cat (Yiew 2020)"
+        href: articles/Yiew_2020_fluidVolumeKinetics_cat.html
       - text: "CyaaE7 (ParraGuillen 2013)"
         href: articles/ParraGuillen_2013_tumor_immunotherapy.html
       - text: "Cyadox pkpd index (Yan 2017)"
@@ -4742,6 +4744,8 @@ navbar:
         href: articles/Sabo_2026_hydroxyurea.html
       - text: "Hyperoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "HypertonicSaline cat (Yiew 2020)"
+        href: articles/Yiew_2020_fluidVolumeKinetics_cat.html
       - text: "ISIS325568 posttreatment (Masroor 2019)"
         href: articles/Masroor_2019_glucagon_challenge.html
       - text: "ISIS325568 pretreatment (Masroor 2019)"
@@ -8100,6 +8104,8 @@ navbar:
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
       - text: "Pixavir (Yang 2026)"
         href: articles/Yang_2026_pixavir.html
+      - text: "PlasmaLyteA cat (Yiew 2020)"
+        href: articles/Yiew_2020_fluidVolumeKinetics_cat.html
       - text: "Plazomicin (Trang 2019)"
         href: articles/Trang_2019_plazomicin.html
       - text: "Plozalizumab cyno (Saravanakumar 2026)"
@@ -10172,6 +10178,8 @@ navbar:
         href: articles/Qian_2025_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Storgaard 2026)"
         href: articles/Storgaard_2026_tetrahydrocannabinol.html
+      - text: "Tetrastarch cat (Yiew 2020)"
+        href: articles/Yiew_2020_fluidVolumeKinetics_cat.html
       - text: "Tezacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Tezacaftor (Vonk 2025)"
@@ -15011,6 +15019,7 @@ articles:
   - articles/Ye_2025_mycophenolic_acid
   - articles/Yellepeddi_2025_sotalol
   - articles/Yeung_2025_indomethacin
+  - articles/Yiew_2020_fluidVolumeKinetics_cat
   - articles/Yin_2020_pexidartinib
   - articles/Yin_2021_mitotane
   - articles/Yin_2021_pexidartinib
