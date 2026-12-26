@@ -860,6 +860,8 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Atropine horse (Strom 2021)"
+        href: articles/Strom_2021_atropine_horse.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -14408,6 +14410,7 @@ articles:
   - articles/Stringer_2015_pioglitazone
   - articles/Stroh_2013_rolofylline
   - articles/Stroh_2019_probody_cd166_qsp
+  - articles/Strom_2021_atropine_horse
   - articles/Struemper_2017_belimumab
   - articles/Struemper_2025_tumorsize_OS_nsclc
   - articles/Sturm_2017_sembragiline
