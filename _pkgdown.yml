@@ -4092,6 +4092,8 @@ navbar:
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol Pmultocida serum (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
+      - text: "Florfenicol cattle (Toutain 2019)"
+        href: articles/Toutain_2019_florfenicol_cattle.html
       - text: "Florfenicol cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
       - text: "Florfenicol pkpd index (Lei 2018)"
@@ -14587,6 +14589,7 @@ articles:
   - articles/Tosca_2023_men1611_trastuzumab
   - articles/Toshimoto_2017_irinotecan_pbpk
   - articles/Toukam_2025_biib107
+  - articles/Toutain_2019_florfenicol_cattle
   - articles/Toutain_2025_doxycycline_pig
   - articles/Toyoshima_2021_peficitinib
   - articles/Toyoshima_2021_peficitinib_exposure_response

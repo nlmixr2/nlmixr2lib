@@ -1,0 +1,434 @@
+---
+title: "Florfenicol in calves (Toutain 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florfenicol in calves (Toutain 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Toutain_2019_florfenicol_cattle"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Toutain_2019_florfenicol_cattle"))$description`
+* Article: <https://doi.org/10.3389/fmicb.2019.01310> (open access; the
+  supplementary material holds the pooled raw concentration data)
+
+Toutain et al. pooled plasma florfenicol concentrations from three sources
+after a single 40 mg/kg subcutaneous (SC) dose of a long-acting formulation
+(Nuflor, or its bioequivalent generic Norfenicol) in healthy calves, fitted a
+two-compartment population model with first-order absorption in Phoenix NLME,
+and used 5,000 Monte Carlo curves from that model to derive the VetCAST
+PK/PD cut-off (PK/PDCO) of 1 mg/L for both AUC/MIC and T>MIC.
+
+The model is published in the closed-form macro-constant parameterisation
+(Equation 1):
+
+$$C(t) = A\,e^{-\alpha t} + B\,e^{-\beta t} - (A + B)\,e^{-K_a t}$$
+
+with A and B (ug/mL) at the studied dose of 40 mg/kg, and independent
+log-normal between-animal variability on all five parameters. The packaged
+model keeps those five parameters (`lmacro_a`, `lalpha`, `lmacro_b`, `lbeta`,
+`lka`) and their random effects, and maps them inside `model()` onto the
+canonical depot / central / peripheral ODEs (see "Structural equivalence"
+below). Doses are given in mg/kg.
+
+# Population
+
+The analysis pooled 50 concentration-time profiles (870 plasma samples, of
+which 22 were below the limit of quantification and ignored) from 42 healthy
+calves (Methods and Table 1):
+
+* Source A: 10 female Aberdeen Angus calves, 145-204 kg, 79-131 days old
+  (Sidhu et al. 2014; Nuflor; LLOQ 0.25 mg/L; sampled 0-80 h).
+* Source B: 16 European stock calves (7 male, 9 female), 136-205 kg, about
+  5-9 months old, in a two-way cross-over bioequivalence study of Nuflor and
+  Norfenicol, each contributing two profiles (LLOQ 0.05 mg/L; 0-192 h).
+* Source C: 8 Holstein/Friesian cross-bred calves, 108-165 kg, from an
+  unpublished study (Nuflor; LLOQ 0.05 mg/L; 0-216 h).
+
+Every animal received 40 mg/kg SC. The analysis treated each profile as an
+individual. No covariate was retained in the final model.
+
+The same information is available programmatically via
+`readModelDb("Toutain_2019_florfenicol_cattle")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Closed-form model `C(t) = A e^(-alpha t) + B e^(-beta t) - (A+B) e^(-Ka t)` | n/a | Equation 1 |
+| Between-animal variability `theta_i = theta exp(eta_i)`, diagonal OMEGA | n/a | Equation 2 and Methods |
+| Residual error `Y = f (1 + eps1) + eps2` | n/a | Equation 4 |
+| Reference dose `dref` | 40 mg/kg | Methods ("all received a subcutaneous florfenicol dose of 40 mg/kg") |
+| `lka` | log(0.975 1/h) | Table 2, tvKa |
+| `lmacro_a` | log(5.05 ug/mL) | Table 2, tvA |
+| `lalpha` | log(0.0442 1/h) | Table 2, tvAlpha |
+| `lmacro_b` | log(0.781 ug/mL) | Table 2, tvB |
+| `lbeta` | log(0.0104 1/h) | Table 2, tvBeta |
+| `etalka` | 0.279 | Table 2, OMEGA nKa (BSV 56.69%) |
+| `etalmacro_a` | 0.080 | Table 2, OMEGA nA (BSV 28.92%) |
+| `etalalpha` | 0.033 | Table 2, OMEGA nAlpha (BSV 18.23%) |
+| `etalmacro_b` | 0.036 | Table 2, OMEGA nB (BSV 19.11%) |
+| `etalbeta` | 0.103 | Table 2, OMEGA nBeta (BSV 32.97%) |
+| `propSd` | 0.1397 | Table 2, tvC1MultStdev (13.97%); Results "14%" |
+| `addSd` | 0.0152 ug/mL | Table 2, stdev0 |
+| Mapping of A, B, alpha, beta, Ka onto `vc`, `k21`, `kel`, `k12` | n/a | Standard two-compartment identities (see `model()` comments) |
+
+# Structural equivalence with Equation 1
+
+The coefficients of Equation 1 carry the absorption factor
+`Ka / (Ka - lambda)` of an extravascular two-compartment model. `model()`
+removes it (`A_iv = A (Ka - alpha) / Ka`, likewise for B), takes the apparent
+central volume as `40 / (A_iv + B_iv)` L/kg and derives `k21`, `kel` and
+`k12` from the usual identities. The ODE solution is then exactly
+Equation 1. The check below solves the ODEs for 50 animals with their own
+random effects and compares each animal's curve with Equation 1 evaluated at
+that animal's own five parameters; both sides use the same drawn parameters,
+so the difference is pure numerical error and a tight bound is correct.
+
+```{r equivalence}
+mod <- readModelDb("Toutain_2019_florfenicol_cattle")
+
+eq1 <- function(t, A, alpha, B, beta, ka) {
+  A * exp(-alpha * t) + B * exp(-beta * t) - (A + B) * exp(-ka * t)
+}
+
+rxode2::rxSetSeed(2019)
+ev_eq <- rxode2::et(amt = 40, cmt = "depot") |>
+  rxode2::et(seq(0, 216, by = 2)) |>
+  rxode2::et(id = 1:50)
+sim_eq <- rxode2::rxSolve(mod, ev_eq, returnType = "data.frame")
+sim_eq$eq1 <- with(sim_eq, eq1(time, macro_a, alpha, macro_b, beta, ka))
+
+max_abs_diff <- max(abs(sim_eq$Cc - sim_eq$eq1))
+max_abs_diff
+stopifnot(max_abs_diff < 1e-4)
+```
+
+# Typical-value secondary parameters (Table 2)
+
+Table 2 reports secondary parameters computed from the typical values: the
+two half-lives, AUC(0-infinity) obtained by integrating Equation 1, and the
+fraction of the bioavailable dose absorbed during the alpha and beta phases
+(the partial areas A/alpha and B/beta). The typical model reproduces them.
+
+```{r secondary}
+ini_df <- rxode2::rxode2(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+A <- exp(th[["lmacro_a"]])
+B <- exp(th[["lmacro_b"]])
+alpha <- exp(th[["lalpha"]])
+beta <- exp(th[["lbeta"]])
+ka <- exp(th[["lka"]])
+
+secondary <- tibble::tibble(
+  Parameter = c(
+    "Half-life alpha (h)", "Half-life beta (h)", "AUC(0-inf) (ug*h/mL)",
+    "Absorption first phase (fraction)", "Absorption second phase (fraction)"
+  ),
+  Published = c(15.7, 66.7, 183.4, 0.603, 0.397),
+  Model = c(
+    log(2) / alpha, log(2) / beta, A / alpha + B / beta - (A + B) / ka,
+    (A / alpha) / (A / alpha + B / beta), (B / beta) / (A / alpha + B / beta)
+  )
+) |>
+  dplyr::mutate(`% diff` = round(100 * (Model / Published - 1), 2))
+knitr::kable(secondary, digits = 3, caption = "Table 2 secondary parameters from the typical values.")
+stopifnot(all(abs(secondary$`% diff`) < 1))
+```
+
+The same AUC and terminal half-life from PKNCA on the typical-value ODE
+solution (no between-animal variability):
+
+```{r pknca-typical}
+mod_typical <- rxode2::zeroRe(mod)
+ev_typ <- rxode2::et(amt = 40, cmt = "depot") |>
+  rxode2::et(c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, seq(24, 1200, by = 24)))
+sim_typ <- rxode2::rxSolve(mod_typical, ev_typ, returnType = "data.frame") |>
+  dplyr::mutate(id = 1L, treatment = "40 mg/kg SC (typical)")
+
+conc_typ <- PKNCA::PKNCAconc(
+  dplyr::filter(sim_typ, !is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_typ <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 40, treatment = "40 mg/kg SC (typical)"),
+  amt ~ time | treatment + id
+)
+int_typ <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = int_typ))
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = data.frame(treatment = "40 mg/kg SC (typical)", aucinf.obs = 183.4, half.life = 66.7),
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_typ, caption = "Typical-value NCA vs. Table 2. * differs from reference by >20%.")
+```
+
+# Virtual cohort and simulation
+
+A cohort of 200 calves receives 40 mg/kg SC and is sampled hourly to 96 h
+(the claimed duration of action) and then every 12 h to 216 h (the longest
+sampling time in the pooled data). The model has no covariates, so no
+demographic distribution is needed.
+
+```{r cohort}
+n_sub <- 200
+obs_times <- c(0, 0.25, 0.5, 0.75, seq(1, 96, by = 1), seq(108, 216, by = 12))
+events <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_sub), time = 0, amt = 40, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(treatment = "40 mg/kg SC") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20190614)
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment", returnType = "data.frame")
+```
+
+# Replicate published figures
+
+```{r figure-1}
+# Replicates Figure 1 of Toutain 2019: semi-log spaghetti plot of individual
+# profiles (here 50 simulated calves, individual predictions).
+sim |>
+  dplyr::filter(id <= 50, time > 0) |>
+  ggplot(aes(time, Cc, group = id)) +
+  geom_line(alpha = 0.5) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.05, 10)) +
+  labs(
+    x = "Time (h)", y = "Plasma florfenicol (ug/mL)",
+    title = "Figure 1 - individual profiles after 40 mg/kg SC",
+    caption = "Replicates Figure 1 of Toutain 2019 (simulated animals)."
+  )
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Toutain 2019: 10th, 50th and 90th percentiles of the
+# simulated observations (residual error included).
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(sim, 0.10, na.rm = TRUE),
+    Q50 = quantile(sim, 0.50, na.rm = TRUE),
+    Q90 = quantile(sim, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(Q10, Q50, Q90), names_to = "quantile", values_to = "conc") |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(time, conc, linetype = quantile)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 100)) +
+  labs(
+    x = "Time (h)", y = "Plasma florfenicol (ug/mL)",
+    title = "Figure 5 - predicted 10th, 50th and 90th percentiles",
+    caption = "Replicates the predicted quantiles of Figure 5 of Toutain 2019."
+  )
+```
+
+The simulated median falls from about 4-5 ug/mL in the first hours to about
+0.08 ug/mL at 216 h, and the 10th and 90th percentiles reach about 0.02 and
+0.2 ug/mL at 216 h, matching the predicted-quantile lines of Figure 5.
+
+# PKNCA validation
+
+PKNCA on the 200 simulated individual predictions over 0-96 h, the window
+over which the paper analysed its Monte Carlo curves with the Phoenix NCA
+tool. The reference values are the Table 3 medians of AUC(0-96 h) and of the
+average concentration over 96 h.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = 96, auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = data.frame(treatment = "40 mg/kg SC", auclast = 153.6, cav = 1.6),
+  by = "treatment",
+  units = c(auclast = "ug*h/mL", cav = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Median simulated NCA (0-96 h, 200 calves) vs. the Table 3 medians.",
+    "* differs from reference by >20%."
+  )
+)
+
+auc_sim <- as.data.frame(nca_res) |> dplyr::filter(PPTESTCD == "auclast")
+# Centre of the distribution only: a mis-transcribed coefficient or rate
+# constant moves the median by tens of percent.
+stopifnot(abs(100 * (median(auc_sim$PPORRES) / 153.6 - 1)) < 10)
+```
+
+The paper reports no Cmax or Tmax, so neither is compared.
+
+# Monte Carlo reproduction of Table 3
+
+Table 3 summarises 5,000 Monte Carlo curves (between-animal variability, no
+residual error) on a 1 h grid from 0 to 96 h: quantiles of AUC(0-96 h), of
+the average concentration over 96 h, and of the time above MICs of 0.25 to
+2 ug/mL. Because Equation 1 is exact for this model (shown above), the 5,000
+curves are evaluated in closed form, with the five parameters drawn from the
+packaged model's typical values and OMEGA. AUC uses the linear trapezoidal
+rule on the 1 h grid and time above MIC interpolates the crossings linearly.
+The draws use R's own random-number generator, so the table is identical on
+every machine.
+
+The column headers of Table 3 give the percentage of calves that reach at
+least the value shown (the "90%" column is the 10th percentile, which is the
+value used for the PK/PDCO). They are relabelled below as ordinary
+percentiles.
+
+```{r table-3}
+om <- ini_df |> dplyr::filter(!is.na(neta1), neta1 == neta2)
+om <- setNames(om$est, om$name)
+
+set.seed(20190614)
+n_mc <- 5000
+draw <- function(theta, eta) exp(th[[theta]] + rnorm(n_mc, 0, sqrt(om[[eta]])))
+mc <- data.frame(
+  ka = draw("lka", "etalka"),
+  A = draw("lmacro_a", "etalmacro_a"),
+  alpha = draw("lalpha", "etalalpha"),
+  B = draw("lmacro_b", "etalmacro_b"),
+  beta = draw("lbeta", "etalbeta")
+)
+grid <- 0:96
+conc <- vapply(grid, function(t) eq1(t, mc$A, mc$alpha, mc$B, mc$beta, mc$ka), numeric(n_mc))
+
+auc96 <- rowSums((conc[, -1] + conc[, -ncol(conc)]) / 2)
+time_above <- function(mic) {
+  y0 <- conc[, -ncol(conc)]
+  y1 <- conc[, -1]
+  piece <- ifelse(
+    y0 >= mic & y1 >= mic, 1,
+    ifelse(y0 < mic & y1 >= mic, (y1 - mic) / (y1 - y0),
+      ifelse(y0 >= mic & y1 < mic, (y0 - mic) / (y0 - y1), 0)
+    )
+  )
+  rowSums(piece)
+}
+
+pct <- c(1, 5, 10, 25, 50, 75, 90, 95, 99)
+published_t3 <- tibble::tribble(
+  ~metric, ~p1, ~p5, ~p10, ~p25, ~p50, ~p75, ~p90, ~p95, ~p99,
+  "AUC(0-96 h) (ug*h/mL)", 88.5, 103.4, 113.1, 130.5, 153.6, 181, 211.1, 232.5, 291,
+  "Average concentration (ug/mL)", 0.92, 1.08, 1.18, 1.36, 1.6, 1.89, 2.2, 2.42, 3.03,
+  "Time above 0.25 ug/mL (h)", 74.29, 85.54, 91.89, 95.88, 95.92, 95.94, 95.95, 95.96, 279.1,
+  "Time above 0.5 ug/mL (h)", 50.96, 58.37, 62.46, 70.44, 80.19, 91.1, 95.86, 95.89, 119.88,
+  "Time above 1 ug/mL (h)", 30.42, 35.59, 38.7, 43.94, 50.64, 57.72, 65.18, 70.15, 80.21,
+  "Time above 2 ug/mL (h)", 11.81, 16.35, 18.9, 22.87, 28, 33.45, 39.29, 42.63, 49.62
+)
+metric_values <- list(
+  auc96, auc96 / 96, time_above(0.25), time_above(0.5), time_above(1), time_above(2)
+)
+simulated_t3 <- do.call(rbind, lapply(metric_values, quantile, probs = pct / 100))
+
+t3 <- published_t3 |>
+  tidyr::pivot_longer(-metric, names_to = "percentile", values_to = "Published") |>
+  dplyr::mutate(
+    percentile = as.numeric(sub("p", "", percentile)),
+    Simulated = as.vector(t(simulated_t3)),
+    `% diff` = round(100 * (Simulated / Published - 1), 1)
+  )
+
+t3 |>
+  dplyr::mutate(cell = sprintf("%.4g / %.4g", Published, Simulated)) |>
+  dplyr::select(metric, percentile, cell) |>
+  tidyr::pivot_wider(names_from = percentile, values_from = cell, names_prefix = "P") |>
+  dplyr::rename("Metric (published / simulated)" = metric) |>
+  knitr::kable(caption = "Table 3 of Toutain 2019 (published) vs. 5,000 Monte Carlo curves from the packaged model.")
+
+# The 99th-percentile time above 0.25 and 0.5 ug/mL (279.1 and 119.88 h)
+# exceed the 96 h window and cannot be correct as printed; they are excluded.
+t3_valid <- t3 |> dplyr::filter(Published <= 96 | !grepl("^Time", metric))
+summary(abs(t3_valid$`% diff`))
+stopifnot(
+  abs(median(t3_valid$`% diff`)) < 2,
+  quantile(abs(t3_valid$`% diff`), 0.9) < 3,
+  max(abs(t3_valid$`% diff`)) < 5
+)
+```
+
+Every valid cell of Table 3 is reproduced to within a few percent, including
+the 10th-percentile values that set the PK/PDCO: a time above 1 ug/mL of
+about 38.7 h (40% of 96 h) and an average concentration of about
+1.18 ug/mL over 96 h.
+
+# Assumptions and deviations
+
+- **Residual error.** Table 2 prints two scalars, "Covariate analytical method
+  source C" = -0.579 and "Covariate analytical method source B" = 0.151,
+  between the multiplicative and additive residual-error rows. The Methods
+  state twice that no covariate was retained ("in the final model, a single
+  residual without covariate was used"; "No covariates were included in the
+  final model"), the Results give a single 14% multiplicative residual, the
+  paper prints no equation for the two scalars, and the supplementary raw data
+  carry no source column. The maintainers encoded the single combined residual
+  (`propSd` = 0.1397, `addSd` = 0.0152 ug/mL) without source covariates. How
+  the two scalars entered the error model would need confirmation from the
+  authors. The residual error does not affect the Monte Carlo results, which
+  the paper computed without it.
+- **Combined residual error.** Equation 4 adds independent multiplicative and
+  additive terms, so the variances add (`add(addSd) + prop(propSd)`,
+  rxode2's default `combined2`).
+- **ODE form of a closed-form model.** The macro-constants are mapped onto a
+  depot / central / peripheral system so that the model accepts doses other
+  than 40 mg/kg and repeated doses, by linear superposition. Doses other than
+  40 mg/kg extrapolate beyond the data (one dose level was studied), and the
+  compartments are a mathematical reparameterisation: the paper describes the
+  profile as flip-flop, with both the alpha and beta phases governed by slow
+  absorption from the long-acting formulation, so `vc`, `cl`, `q` and `vp` are
+  apparent values (relative to the unknown SC bioavailability) and are not
+  the physiological disposition of florfenicol. The mapping requires `Ka` to
+  exceed both `alpha` and `beta`, which holds for every animal the OMEGA can
+  plausibly generate (the typical `Ka` is 22 times `alpha`).
+- **Pooling covariates.** Data source and formulation (Nuflor vs. generic)
+  were explored only to support pooling and were not retained; the paper
+  shows no estimate for either on a structural parameter.
+- **Table 3 errors.** The 99th-percentile times above 0.25 and 0.5 ug/mL
+  (279.1 and 119.88 h) exceed the 96 h window and are printed in error;
+  the model gives about 96 h for both. The Discussion also cites the average
+  concentration of 1.2 ug/mL as coming from Table 2; it is the
+  10th-percentile value of Table 3.
+- **Companion PD model.** The time-kill model used to select AUC/MIC as the
+  PK/PD index is described in a companion paper (Pelligand et al. 2019) and
+  is not part of this model.
+- No erratum or correction notice was found for this article (checked
+  2026-12-26).

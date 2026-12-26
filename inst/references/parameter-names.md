@@ -377,7 +377,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Alpha` -- Zhang 2025 Supplementary Table S2.
   - `lambda1` / `l1` -- Paioni 2021 Section 2.3 and Table 3 ("apparent rate constant of distribution").
-- **Example models:** `Zhang_2025_cefiderocol.R` (alpha = 0.845 1/h, with the terminal sibling `lbeta` = log(0.271 1/h)), `Paioni_2021_gentamicin.R` (lambda1 = exp(3.644) 1/d = 1.59 1/h, paired with `lvparea`), `Kinsale_2024_islatravir_rat.R` (alpha = 1.21 1/h, paired with `lbeta`, `lvc` and `lk21`).
+- **Example models:** `Zhang_2025_cefiderocol.R` (alpha = 0.845 1/h, with the terminal sibling `lbeta` = log(0.271 1/h)), `Paioni_2021_gentamicin.R` (lambda1 = exp(3.644) 1/d = 1.59 1/h, paired with `lvparea`), `Kinsale_2024_islatravir_rat.R` (alpha = 1.21 1/h, paired with `lbeta`, `lvc` and `lk21`), `Toutain_2019_florfenicol_cattle.R` (alpha = 0.0442 1/h, paired with `lbeta` and the coefficients `lmacro_a` / `lmacro_b`, each with its own IIV).
 - **Notes:** Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_2025_cefiderocol.R` shipped the same name and meaning earlier without an entry. The terminal-phase sibling is `lbeta` (Zhang 2025), which is distinct from the registered `lbeta_cl` (exponential-nonlinear-clearance slope). Distinct from `lkdist` (Braem 2026), which is numerically the same fast exponent but decays an additive distribution-phase flux in a model with no peripheral state.
 
 ### lbeta (**canonical log-transformed terminal-phase hybrid disposition rate constant**)
@@ -386,8 +386,17 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Beta` -- Zhang 2025 Supplementary Table S2.
   - `beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset, and Section 3.2 (unit impulse response).
-- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h).
-- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.
+- **Example models:** `Zhang_2025_cefiderocol.R` (beta = 0.271 1/h), `Kinsale_2024_islatravir_rat.R` (beta = 0.103 1/h), `Toutain_2019_florfenicol_cattle.R` (beta = 0.0104 1/h).
+- **Notes:** Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`. When a source reports the macro coefficients A and B rather than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters. The exception is a source that puts between-subject variability on the coefficients themselves: then the coefficients are kept on the source's scale as `lmacro_a` / `lmacro_b` / `lmacro_c` (see that entry), since folding them into `lvc` / `lk21` would change the random-effect structure.
+
+### lmacro_a, lmacro_b, lmacro_c (**canonical log-transformed macro-constant coefficients of a multi-exponential disposition**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the intercepts A, B and C of a bi- or tri-exponential disposition `C(t) = A exp(-alpha t) + B exp(-beta t) + C exp(-gamma t)`, each paired with the exponent of the same rank (`lalpha`, `lbeta`, and for a tri-exponential the terminal exponent). Units are concentration, either per unit dose or at a stated reference dose; the model file divides by the reference dose inside `model()` and derives `vc` (= dose / (A + B + C)) and the micro-constants from the coefficients and exponents. For an extravascular closed form `C(t) = A exp(-alpha t) + B exp(-beta t) - (A + B) exp(-ka t)` the coefficients carry the absorption factor `ka / (ka - lambda)`; the model file removes it (`A_iv = A (ka - alpha) / ka`) before deriving `vc` and the micro-constants, which then reproduce the closed form exactly. Bare forms inside `model()` are `macro_a`, `macro_b`, `macro_c`.
+- **Source aliases:**
+  - `A`, `B`, `C` / `tvA`, `tvB`, `tvC` -- Reed 2024 Table 2 (Phoenix NLME macro-constant parameterisation, pg/mL at a 2 mg IV dose).
+  - `A`, `B` / `tvA`, `tvB` -- Toutain 2019 Equation 1 and Table 2 (Phoenix NLME closed-form extravascular two-compartment model, ug/mL at a 40 mg/kg SC dose).
+- **Example models:** `Toutain_2019_florfenicol_cattle.R` (A = 5.05, B = 0.781 ug/mL at 40 mg/kg SC, each with its own IIV); the Reed 2024 fentanyl horse model (A = 12,661.7, B = 6,613.1, C = 528.6 pg/mL at 2 mg, each with its own IIV).
+- **Notes:** Ratified by the maintainers 2026-12-10. Use these only when the source estimates the coefficients as parameters with their own between-subject variability; when they are fixed-effect only, derive `lvc` and `lk21` (and `lk31`) in `ini()` instead, as the `lbeta` entry describes. The `macro_` prefix keeps the single-letter coefficient names clear of the many bare `a` / `b` / `c` shape terms elsewhere in the register.
 
 ### lq (**canonical log-transformed first inter-compartmental clearance**)
 - **Type:** log-transformed-pk
