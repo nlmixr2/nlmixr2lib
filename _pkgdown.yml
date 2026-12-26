@@ -11242,8 +11242,14 @@ navbar:
         href: articles/Yusuff_2026_voriconazole.html
       - text: "Voriconazole (Zakria 2026)"
         href: articles/Zakria_2026_voriconazole.html
+      - text: "Voriconazole AF26 (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
+      - text: "Voriconazole AF293 (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
       - text: "Voriconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
+      - text: "Voriconazole pooled (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
       - text: "Vortioxetine (Naik 2016)"
@@ -14725,6 +14731,7 @@ articles:
   - articles/Wang_2015_rucaparib
   - articles/Wang_2017_benralizumab
   - articles/Wang_2018_daclatasvir_asunaprevir
+  - articles/Wang_2018_voriconazole
   - articles/Wang_2019_ceftiofur_dog
   - articles/Wang_2019_cpx351
   - articles/Wang_2019_cyclosporin
