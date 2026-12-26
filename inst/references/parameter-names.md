@@ -1850,7 +1850,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Type:** log-transformed-pk
 - **Role:** The `ini` forms of the first-order rate constants linking `peripheral1` and `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1 <-> peripheral2` (1 / time): `lk_peripheral1_peripheral2` carries drug from `peripheral1` into `peripheral2` and `lk_peripheral2_peripheral1` returns it. The bare forms `k_peripheral1_peripheral2` / `k_peripheral2_peripheral1` are used inside `model()`; IIV is `etalk_peripheral1_peripheral2` / `etalk_peripheral2_peripheral1`.
 - **Source aliases:**
-  - K34 (unreserved) / `K43` -- Kvitne 2023 Supplementary Table S3 and Kvitne 2022 Pmetrics code (`XP(3)`, `XP(4)`), under the gut = 1, central = 2, peripheral = 3, deep peripheral = 4 numbering.
+  - K34 (unreserved) / K43 (unreserved) -- Kvitne 2023 Supplementary Table S3 and Kvitne 2022 Pmetrics code (`XP(3)`, `XP(4)`), under the gut = 1, central = 2, peripheral = 3, deep peripheral = 4 numbering.
   - `k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material Sections 3, 7, 9, 10, 13, 14, 15, and 18 (`tvk23`, `tvk32`).
 - **Example models:** `Kvitne_2023_midazolam.R` (founding example; K34 = 23.6 1/h, K43 = 1.8 1/h), `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; `k_peripheral1_peripheral2 = 0.01705 1/min`, `k_peripheral2_peripheral1 = 0.007256 1/min`), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
 - **Notes:** Deliberately NOT `lk23` / `lk32`: in registered models a bare `k23` is mostly a metabolite-formation or liver-to-central constant, so a numeric index would be ambiguous. The `_<from>_<to>` token pattern (`p1`, `p2`, `c`) is the one introduced by `lq_p1_p2` / `lq_p2_c`, applied here to a rate-constant parameterisation. Exchange between `central` and `peripheral1` in the same model keeps the mammillary `lk12` / `lk21`. Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>` directional-transfer family using full canonical compartment names (`peripheral1`, `peripheral2`).
@@ -2231,7 +2231,7 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Role:** First-order transfer rate constants between `central` and the canonical `milk` compartment (1 / time), for a lactation model in which breast milk exchanges reversibly with plasma. The log-transformed `lk_central_milk` / `lk_milk_central` forms are used in `ini` when the pair is estimated directly. When milk has no elimination of its own, it behaves as a sampled second peripheral compartment, and `(k_central_milk / k_milk_central) * (vc / v_milk)` is exactly the model's milk:plasma AUC(0-inf) ratio.
 - **Source aliases:**
   - Kcb (unreserved) / `Kbc` -- Bustinduy 2020 Methods equations (2) and (4) and Table 2 (c = central, b = breast milk).
-  - K28 (unreserved) / `K82` -- Wattanakul 2024, where the pair is derived in `model()` from `q_milk`, `vc` and `kp_milk` rather than estimated.
+  - K28 (unreserved) / K82 (unreserved) -- Wattanakul 2024, where the pair is derived in `model()` from `q_milk`, `vc` and `kp_milk` rather than estimated.
 - **Example models:** `Bustinduy_2020_praziquantel.R` (estimated pair, no milk elimination), `Wattanakul_2024_primaquine.R` and `Wattanakul_2024_primaquine_motherinfant.R` (derived pair).
 - **Notes:** Member of the `k_<from>_<to>` directional-transfer family (`k_central_elf` / `k_elf_central`, `k_central_csf` / `k_csf_central`). Distinct from `keff_milk`, which removes drug from milk to a sink with no return to plasma, and from `kmilkinf`, the dyad milk-to-infant transfer. Pairs with `lv_milk`.
 
@@ -6820,7 +6820,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** paper-named-param
 - **Role:** Maximum drug effect on the transition logits, entering as `emax * U / (1 + U)` with `U` the (interaction-adjusted) normalised effect-site concentration: added to every downward (deeper-sedation) logit (`emax_trdown`) and subtracted from every upward (recovery) logit (`emax_trup`). Unitless, on the logit scale.
 - **Source aliases:**
-  - EMAX1 (unreserved) (THETA(2), 'Emax for remimazolam, downward transitions'), `EMAX2` (THETA(21), 'upward transitions') -- Zhou 2021 Table 1 and Figure S1.
+  - EMAX1 (unreserved) (THETA(2), 'Emax for remimazolam, downward transitions'); EMAX2 (unreserved) (THETA(21), 'upward transitions') -- Zhou 2021 Table 1 and Figure S1.
 - **Example models:** `Zhou_2021_remimazolam_moaas.R`.
 - **Notes:** Ratified by the maintainers 2026-12-07.
 
@@ -7947,6 +7947,13 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:** none.
 - **Example models:** `Bloomingdale_2021_mab_brain_mpbpk_human.R`, `Dua_2015_tmdd_fcrn_recycling.R`, `Pressly_2023_trastuzumab_mpbpk_fcrn.R`.
 
+### lkoff, koff (**canonical binding dissociation rate constant, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Binding dissociation rate constant, the partner of `lkon` / `kon`. `lkoff` is the log-transformed form used in `ini()`, `koff` the value on the natural scale. Suffixed by the binding partner where a model carries several (`koff_cd3`, `koff_bcma`).
+- **Source aliases:** none.
+- **Example models:** `Konnyu_2013_hiv_maturation_qsp.R` (`koff_pr_homodimer`, `koff_intermediate_enzyme`, `koff_gag_pol`).
+- **Notes:** Registered 2026-12-26. The register already carried `kon` bare and three `koff_<target>` entries, so a model whose dissociation partner had no entry of its own could not spell it; this closes that gap. Distinct from `kd`, the dissociation CONSTANT (a concentration, `koff / kon`), which a paper often reports instead of the rate.
+
 ### lkon, kon (**canonical binding association rate constant, log-transformed and bare**)
 - **Type:** paper-named-param
 - **Role:** Binding association rate constant. `lkon` is the log-transformed form used in `ini()`, `kon` the value on the natural scale.
@@ -8872,6 +8879,62 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:** none reserved; Niu 2020 writes it Nmax (Table 1 and Table S6), too general a spelling to reserve library-wide.
 - **Example models:** `Niu_2020_birinapant_paclitaxel_qsp.R` (log(7.43) for 6-well plates, CV 14.6%; the paper reports 30 for 96-well plates).
 - **Notes:** Registered 2026-12-26. Distinct from `ltsmax` and `lpopmax`, which carry the capacity in the state's own units; a fold capacity must be multiplied by the initial density before it means anything. Distinct from `lfactor_capacity_normalization`, which modulates a capacity for a window of time.
+
+### sa_mucosa (**canonical mucosal net surface area**)
+- **Type:** paper-named-param
+- **Role:** Net surface area of a mucosa (cm^2) available for exchange, multiplying every per-area flux of a mucosal diffusion model. The in vivo sibling of the device areas `sainsert` and `safilter`.
+- **Source aliases:** none reserved; Gao 2013 writes it A, too general a spelling to reserve library-wide.
+- **Example models:** `Gao_2013_tenofovir_vaginal_gel.R` (100 cm^2, vaginal mucosa).
+- **Notes:** Registered 2026-12-26. Distinct from `sainsert`, which is the membrane area of a transwell insert in vitro; the two play the same role in their models and must not share a name.
+
+### k_stroma_central (**canonical stroma-to-systemic transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) moving drug out of a tissue stroma into the systemic circulation, by blood and lymphatic uptake together. The absorbing step of a mucosal or dermal barrier model, after diffusion through the epithelium.
+- **Source aliases:** none reserved; Gao 2013 writes it kB, too general a spelling to reserve library-wide.
+- **Example models:** `Gao_2013_tenofovir_vaginal_gel.R` (0.122 1/h, fitted).
+- **Notes:** Registered 2026-12-26, following the `k_<from>_<to>` shape of `k_central_milk` and `k_peripheral1_peripheral2`. One-way: the model carries no return route from the circulation to the stroma.
+
+### k_tissue_central (**canonical lumped-tissue-to-central transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) returning drug from a single lumped tissue compartment to systemic plasma, the efflux partner of the influx `kp_tissue` in a two-compartment tissue-exchange model.
+- **Source aliases:** none reserved; Gasselhuber 2012 writes it kt, too general a spelling to reserve library-wide.
+- **Example models:** `Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp.R` (0.2539 1/h).
+- **Notes:** Registered 2026-12-26, following the `k_<from>_<to>` shape. Use it only where the model really lumps the periphery into one unnamed tissue; a named organ takes `k_<organ>_central`.
+
+### k_cytosol_lysosome (**canonical cytosol-to-lysosome sequestration rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) sequestering drug from the cytosol into the lysosome of an intracellular distribution model; paired with the release constant in the opposite direction, the two fixing the lysosome-to-DNA or lysosome-to-cytosol partition at steady state.
+- **Source aliases:** none reserved; Sinek 2009 writes it k24, a NONMEM-style numbered micro-constant too general to reserve library-wide.
+- **Example models:** `Sinek_2009_doxorubicin_qsp.R` (10.0 1/min).
+- **Notes:** Registered 2026-12-26, following the `k_<from>_<to>` shape.
+
+### lkdec_cfumax, lkinc_cfumax (**canonical rate constants of a time-varying maximal microbial density**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed rate constants (1 / time) of a maximal microbial density that itself moves with time, `cfumax(t) = cfumax0 * (exp(-kdec_cfumax * t) - exp(-kinc_cfumax * t) + 1)`: `lkdec_cfumax` sets how fast the ceiling falls and `lkinc_cfumax` how fast it recovers. Distinct from the organism's own growth and kill rates, which act below the ceiling.
+- **Source aliases:** none reserved; Nguyen 2014 writes them a and b, single letters too general to reserve library-wide.
+- **Example models:** `Nguyen_2014_ciprofloxacin_piglet.R` (log(0.56) and log(0.002), enterobacteria in the piglet gut).
+- **Notes:** Registered 2026-12-26. Follows the `kdec` shape of `lkdec_wscale` and `kdec_wamp`. Named for the quantity they move (`cfumax`) rather than for the organism, because the same pair would govern any carrying capacity reported this way.
+
+### lkdeath_bacteria, kdeath_bacteria (**canonical untreated bacterial loss rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1 / time) at which a bacterial population is lost in the absence of treatment: washout, host clearance and natural death together, as a single empirical term. It is the loss the drug's kill rate adds to, not the kill rate itself.
+- **Source aliases:** none reserved; Nguyen 2014 writes it k_T, too general a spelling to reserve library-wide.
+- **Example models:** `Nguyen_2014_ciprofloxacin_piglet.R` (log(0.11) 1/day).
+- **Notes:** Registered 2026-12-26, following `kdeath_erythrocyte`. Distinct from `kkill`, the drug-driven kill rate, and from `kgrow_bacteria`, the replication rate the loss opposes.
+
+### lfeedback_bacteria_virus (**canonical bacterial feedback coefficient on viral replication**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed coefficient of a positive feedback from a bacterial burden onto viral replication in a co-infection model, entering as `1 + feedback_bacteria_virus * bacteria^z`; its units are the inverse of the bacterial density raised to that model's exponent, so they follow the exponent rather than being fixed.
+- **Source aliases:** none reserved; Boianelli 2016 writes it a, a single letter too general to reserve library-wide.
+- **Example models:** `Boianelli_2016_oseltamivir_coinfection_qsp.R` (log(1.2e-3), (CFU/mL)^-0.5).
+- **Notes:** Registered 2026-12-26. Named `<from>_<to>` for the direction of the feedback, so the reverse coupling in the same class of model takes `lfeedback_virus_bacteria`. Distinct from a covariate effect `e_<cov>_<param>`: the driver is a state of the model, not a column of the data.
+
+### lreproduction_basic, reproduction_basic (**canonical basic reproduction number**)
+- **Type:** paper-named-param
+- **Role:** The basic reproduction number R0 (unitless): the expected number of secondary infections one infected unit produces in a fully susceptible population. It is reported rather than fitted in most models, and the transmission rate is then derived from it (`beta = reproduction_basic * gamma`, or `beta = reproduction_basic * c * delta / (p * target0)`).
+- **Source aliases:** none reserved; the source spelling is R0, which the register cannot reserve: it is also a PD baseline in `lrbase` and a TMDD target baseline in `lrbase_target`.
+- **Example models:** `Yamaguchi_2024_covid19_sirs.R` (5.5, bare), `CarrilloBustamante_2017_ribavirin_qsp.R` (log(4.96)).
+- **Notes:** Registered 2026-12-26 and spelled out, because R0 is the single most over-loaded two-character spelling in this register. Distinct from an effective or time-varying reproduction number, which would take its own name.
 
 ## Nested (multi-level) random effects
 

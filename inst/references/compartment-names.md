@@ -4485,9 +4485,9 @@ One family in this section is validated by shape rather than by enumeration -- s
 ### prob_trae_grade3 (**canonical severe drug-related adverse-event probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a CTCAE grade >= 3 treatment-emergent adverse event that the investigator judged related to the study drug (a treatment-related adverse event, TRAE), in a static landmark exposure-safety logistic model.
-- **Source aliases:** `Drug-related grade >= 3 TEAE`, `grade 3 or higher TRAEs` -- Zuo 2024 Table 3 and Results.
-- **Example models:** `Zuo_2024_enfortumab_trae_grade3_adc.R` and `Zuo_2024_enfortumab_trae_grade3_mmae.R` (enfortumab vedotin; separately fitted logistic models on the average conjugated-ADC concentration, odds ratio 2.59 per ug/mL, and on the average free-MMAE concentration, odds ratio 1.32 per ng/mL, up to the event; 354 of 748 patients).
-- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The drug-relatedness attribution makes it a SUBSET of `prob_teae_grade3` (any severe TEAE regardless of attribution), so a source that reports only "grade >= 3 TEAE" without the relatedness qualifier uses `prob_teae_grade3`, not this name.
+- **Source aliases:** `Drug-related grade >= 3 TEAE`, `grade 3 or higher TRAEs` -- Zuo 2024 Table 3 and Results; `Grade >= 3 TRAE` -- Chen 2025 Supplemental Table 5.
+- **Example models:** `Zuo_2024_enfortumab_trae_grade3_adc.R` and `Zuo_2024_enfortumab_trae_grade3_mmae.R` (enfortumab vedotin; separately fitted logistic models on the average conjugated-ADC concentration, odds ratio 2.59 per ug/mL, and on the average free-MMAE concentration, odds ratio 1.32 per ng/mL, up to the event; 354 of 748 patients). `Chen_2025_tarlatamab_trae_grade3_cavg.R` (logistic on the natural log of the cycle-1 average tarlatamab concentration, slope 0.0297, not significant).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The drug-relatedness attribution makes it a SUBSET of `prob_teae_grade3` (any severe TEAE regardless of attribution), so a source that reports only "grade >= 3 TEAE" without the relatedness qualifier uses `prob_teae_grade3`, not this name. Distinct from `prob_trae_grade34`, a STUDY-LEVEL cohort proportion of grade 3/4 events from a meta-regression. Regex-validated, so this entry is documentation rather than a gate.
 
 ### prob_dose_adjustment (**canonical adverse-event-driven dose-adjustment probability output**)
 - **Type:** compartment
@@ -8027,13 +8027,6 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Source aliases:** `trAE Grade 3/4`, `total grade 3/4 trAE` -- Shulgin 2020.
 - **Example models:** `Shulgin_2020_ici_trae34_mbma.R`, `Shulgin_2020_ici_trae34_covariate_mbma.R` (founding examples; immune checkpoint inhibitor MBMA driven by potency-normalized anti-CTLA-4 exposure).
 - **Notes:** A cohort-level PROPORTION, not an individual-patient probability -- it is the typical rate across trials with the stated regimen and covariates. Distinct from `prob_teae_grade3`, which counts treatment-EMERGENT events regardless of attribution, is grade >= 3 rather than 3/4, and is an individual-level landmark probability. `prob_gi_imae_grade34` and `prob_hepatic_imae_grade34` are organ-class subsets of immune-mediated events and overlap with this endpoint rather than competing with it.
-
-### prob_trae_grade3 (**canonical any-severe-treatment-related-adverse-event probability output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient experiences any CTCAE grade >= 3 adverse event attributed to treatment by the investigator, in an individual-level static landmark exposure-safety logistic model.
-- **Source aliases:** `Grade >= 3 TRAE` (Chen 2025 Supplemental Table 5).
-- **Example models:** `Chen_2025_tarlatamab_trae_grade3_cavg.R` (founding example; logistic on the natural log of the cycle-1 average tarlatamab concentration, slope 0.0297, not significant).
-- **Notes:** A probability output in `[0, 1]`; regex-validated, so this entry is documentation rather than a gate. The treatment-related subset of `prob_teae_grade3`, so the two overlap and are not competing risks. Distinct from `prob_trae_grade34`, a STUDY-LEVEL cohort proportion of grade 3/4 events from a meta-regression.
 
 ### prob_gi_imae_grade34 (**canonical cohort grade 3/4 gastrointestinal immune-mediated adverse-event proportion output**)
 - **Type:** compartment
