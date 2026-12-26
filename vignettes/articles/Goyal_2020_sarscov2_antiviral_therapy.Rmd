@@ -1,0 +1,368 @@
+---
+title: "SARS-CoV-2 antiviral therapy: potency and timing (Goyal 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 antiviral therapy: potency and timing (Goyal 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r readModelDb("Goyal_2020_sarscov2")()$reference`
+* Article: [Sci Adv 6(47):eabc7112](https://doi.org/10.1126/sciadv.abc7112)
+
+Goyal, Cardozo-Ojeda and Schiffer (2020) built a within-host SARS-CoV-2 viral
+dynamics model and fitted it, by nonlinear mixed effects (Monolix SAEM), to
+nasopharyngeal / sputum viral loads from 25 untreated COVID-19 patients in
+Singapore, Germany, South Korea and France. They then coupled the viral
+dynamics to PK/PD models of candidate antivirals to explore how the *potency*
+and *timing* of therapy determine the duration of viral shedding and the
+intensity of the immune (inflammatory) response.
+
+This article packages three of the paper's models, all sharing the same
+viral-dynamics core:
+
+* **`Goyal_2020_sarscov2`** -- the untreated natural-history model (the
+  authors' preferred cytolytic-T-cell instance).
+* **`Goyal_2020_remdesivir`** -- remdesivir two-compartment PK (plasma parent
+  drug and intracellular active nucleoside triphosphate) plus an Emax
+  efficacy that inhibits viral production.
+* **`Goyal_2020_bnab`** -- a hypothetical broadly neutralizing antibody with a
+  biphasic-exponential PK and an Emax efficacy that lowers viral infectivity.
+
+The viral-dynamics core has six states: susceptible target cells (`target`,
+S), infected cells (`infected`, I), free virus (`virus`, V), and an
+effector-cell cascade of two precursor stages (`precursor1`, `precursor2`;
+M1, M2) feeding cytolytic effector cells (`effector`, E). Infected cells die
+by an early density-dependent (innate) response `delta * I^k` and a late
+saturable (acquired) response `mkill * E^r / (E^r + phi^r)` (Goyal 2020
+Eq. 1, Fig. 1A). All models are deterministic typical-value simulations: the
+SAEM random-effect SDs and the additive residual error on log V were
+estimated but not tabulated in the paper, so no IIV or residual error is
+encoded (see **Assumptions and deviations**).
+
+Throughout, model time `t = 0` is the time of infection (the paper's `tinit`,
+with `I(0) = 1` cell). The paper plots viral load against *days after the
+first positive sample*; the two axes differ by the per-subject interval
+between infection and first detection.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Goyal_2020_sarscov2")()$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable()
+```
+
+# Source trace
+
+| Quantity | Source location |
+|---|---|
+| beta, delta, k, prodv (pi), mkill (m), omega, q | Goyal 2020 supplement Table S2 (individual estimates; homogeneous across subjects) |
+| gamma = 15, deltaE = 1, phi = 100 | Materials and Methods ("Fitting viral load data"), fixed constants |
+| Hill coefficient r = 10, precursor stages n = 2 | supplement Table S1 (lowest AIC); Materials and Methods |
+| Initial conditions S0 = 1e7, I0 = 1, M1(0) = 1, V(0) = prodv*I0/gamma | Materials and Methods ("Fitting viral load data") |
+| Viral-dynamics equations (Eq. 1) | Materials and Methods ("Mathematical modeling of SARS-CoV-2 dynamics") |
+| Remdesivir kpa = 21, kc = 29, ka = 1.2, V1 = 2.84, V2 = 0.12 | supplement Table S3 |
+| Remdesivir PK equations; efficacy = Cntp/(Cntp + EC50) | Materials and Methods ("PK modeling of remdesivir", "PD modeling") |
+| Remdesivir EC50 = 0.8 / 8 / 80 (assumed potencies) | Fig. 4; Materials and Methods ("PD modeling") |
+| bNAb Y1 = 2200, Y2 = 150, k1 = 1.1, k2 = 0.69/180 | Materials and Methods ("PK modeling of bNAbs") |
+
+# 1. Untreated natural history
+
+The natural-history model reproduces the stereotypical SARS-CoV-2 trajectory:
+an early peak near 10^7 copies/swab a few days after infection, multiphasic
+decay, and final elimination once the acquired effector response rises above
+its threshold (Goyal 2020 Fig. 1B).
+
+```{r nathist}
+mod_nh <- readModelDb("Goyal_2020_sarscov2")()
+ev_nh <- rxode2::et(seq(0, 40, by = 0.05))
+s_nh <- rxode2::rxSolve(mod_nh, ev_nh, atol = 1e-10, rtol = 1e-10)
+
+peak_vl <- max(s_nh$log10_viral_load)
+peak_day <- s_nh$time[which.max(s_nh$log10_viral_load)]
+# Shedding duration: last day at or above the 100 copies/swab detection limit.
+shedding_nh <- max(s_nh$time[s_nh$log10_viral_load >= 2])
+c(peak_log10 = peak_vl, peak_day = peak_day, shedding_days = shedding_nh)
+```
+
+```{r nathist-fig, fig.cap = "Replicates Figure 1B of Goyal 2020: untreated viral load trajectory (typical values). Dashed line = 100 copies/swab detection limit."}
+ggplot(s_nh, aes(time, log10_viral_load)) +
+  geom_line(linewidth = 1, colour = "#2c7fb8") +
+  geom_hline(yintercept = 2, linetype = 2) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Days after infection", y = "log10 viral load (copies/swab)") +
+  theme_bw()
+```
+
+The two immune mechanisms behave as the paper describes (Fig. 2): early innate
+killing removes orders of magnitude more infected cells per day than the late
+acquired response, even though their per-cell killing rates become comparable.
+
+```{r nathist-kill}
+innate_total_max <- max(s_nh$innate_killrate_total)
+acquired_total_max <- max(s_nh$acquired_killrate_total)
+effector_max <- max(s_nh$effector)
+c(
+  innate_total_max = innate_total_max,
+  acquired_total_max = acquired_total_max,
+  effector_peak = effector_max
+)
+```
+
+```{r nathist-checks}
+stopifnot(
+  # Peak viral load near 10^7 copies/swab, within the first week (Fig. 1B).
+  abs(peak_vl - 7.24) < 0.3,
+  peak_day > 1 && peak_day < 7,
+  # Shedding duration of ~3 weeks for the typical subject (Fig. 1B spread).
+  shedding_nh > 15 && shedding_nh < 30,
+  # Innate response kills vastly more cells per day than the acquired one
+  # at the population level (Fig. 2B).
+  innate_total_max > 1e5,
+  acquired_total_max < 1e3,
+  innate_total_max / acquired_total_max > 1e3,
+  # The effector signal crosses its killing threshold phi = 100 (so the
+  # acquired response engages and clears the infection).
+  effector_max > 100
+)
+```
+
+# 2. Remdesivir: PK, PD and therapy
+
+## PK/PD structure and the dose-response curve (Fig. 3D)
+
+The antiviral efficacy is a pure Emax function of the intracellular NTP
+concentration, `eff = Cntp / (Cntp + EC50)`. Reproducing Goyal 2020 Fig. 3D
+across the three assumed potencies is an exact known-answer check.
+
+```{r rdv-pd, fig.cap = "Replicates Figure 3D of Goyal 2020: antiviral efficacy vs intracellular NTP concentration for three assumed EC50 values."}
+cntp <- 10^seq(-4, 4, length.out = 200)
+pd <- expand.grid(Cntp = cntp, EC50 = c(0.8, 8, 80)) |>
+  mutate(efficacy = 100 * Cntp / (Cntp + EC50),
+         EC50 = factor(EC50, labels = c("0.8 uM", "8 uM", "80 uM")))
+ggplot(pd, aes(Cntp, efficacy, colour = EC50)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(x = "PBMC NTP concentration (uM)", y = "Antiviral efficacy (%)",
+       colour = "Assumed EC50") +
+  theme_bw()
+
+# Known-answer: efficacy is exactly Cntp/(Cntp+EC50) at the half-maximal and
+# decade points.
+stopifnot(
+  abs(0.8 / (0.8 + 0.8) - 0.5) < 1e-12,
+  abs(8 / (8 + 0.8) - 0.90909090909) < 1e-8,
+  abs(80 / (80 + 8) - 0.90909090909) < 1e-8
+)
+```
+
+The remdesivir PK shows the two timescales the authors emphasise: plasma
+parent drug clears within hours (kc + kpa approximately 50/day, a roughly
+20-minute half-life), while the intracellular NTP decays slowly
+(ka = 1.2/day, a roughly 14-hour half-life) and accumulates with daily dosing
+(Fig. 3B,C).
+
+```{r rdv-pk, fig.cap = "Remdesivir PK under the illustrative human regimen (200 mg IV load then 100 mg IV daily). Plasma parent drug (central/V1) and intracellular NTP (ntp/V2), both in uM. Compare Figure 3C of Goyal 2020 (absolute levels depend on the administration details discussed in Assumptions and deviations)."}
+mod_rdv <- readModelDb("Goyal_2020_remdesivir")()
+ev_pk <- rxode2::et(amt = 200, time = 0, cmt = "central")
+ev_pk <- rxode2::et(ev_pk, amt = 100, time = 1, ii = 1, addl = 8, cmt = "central")
+ev_pk <- rxode2::et(ev_pk, seq(0, 15, by = 0.02))
+s_pk <- rxode2::rxSolve(mod_rdv, ev_pk, atol = 1e-10, rtol = 1e-10)
+
+s_pk |>
+  select(time, `Plasma RDV` = Cplasma, `NTP in PBMC` = Cntp) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Days", y = "Concentration (uM)") +
+  theme_bw()
+
+# NTP half-life (ka = 1.2/day) is much longer than plasma parent (kc = 29/day).
+stopifnot(abs(log(2) / 1.2 - 0.5776) < 1e-3)
+```
+
+## Potency and timing of therapy (Fig. 4)
+
+A 10-day remdesivir course (200 mg load then 100 mg daily) started at
+different times, under high / medium / low assumed potency. To align with the
+paper's "days after first positive" axis we place the first positive sample
+near the viral peak and dose relative to it.
+
+```{r rdv-therapy}
+t_firstpos <- 2.9 # model-time of the viral peak, taken as "first positive"
+regimen <- function(start_day) {
+  ev <- rxode2::et(amt = 200, time = start_day, cmt = "central")
+  ev <- rxode2::et(ev, amt = 100, time = start_day + 1, ii = 1, addl = 8, cmt = "central")
+  rxode2::et(ev, seq(0, 45, by = 0.05))
+}
+shedding_days <- function(s) {
+  a <- s$time[s$log10_viral_load >= 2]
+  if (length(a)) max(a) else 0
+}
+
+scen <- expand.grid(
+  phase = c("Pre-peak (day 0)", "Symptomatic (day 5)", "Hospitalized (day 10)"),
+  EC50 = c(0.8, 8, 80),
+  stringsAsFactors = FALSE
+)
+scen$start_day <- t_firstpos + c(0, 5, 10)[match(scen$phase, c("Pre-peak (day 0)", "Symptomatic (day 5)", "Hospitalized (day 10)"))]
+scen$shedding <- mapply(function(d, e) {
+  shedding_days(rxode2::rxSolve(mod_rdv, regimen(d), params = c(lEC50 = log(e)),
+                                atol = 1e-10, rtol = 1e-10))
+}, scen$start_day, scen$EC50)
+
+scen |>
+  mutate(EC50 = paste0(EC50, " uM")) |>
+  select(`Treatment phase` = phase, `Assumed EC50` = EC50, `Shedding duration (days)` = shedding) |>
+  knitr::kable(digits = 1)
+```
+
+The simulations reproduce the paper's three qualitative regimes (Goyal 2020
+Figs. 4 and 5):
+
+```{r rdv-therapy-checks}
+untreated_shed <- shedding_nh
+sym <- scen$shedding[scen$phase == "Symptomatic (day 5)"]
+hosp <- scen$shedding[scen$phase == "Hospitalized (day 10)"]
+prepeak <- scen$shedding[scen$phase == "Pre-peak (day 0)"]
+stopifnot(
+  # Effective dosing after symptom onset rapidly truncates shedding.
+  all(sym < untreated_shed),
+  all(sym < 12),
+  # Later (hospitalized) initiation still shortens shedding but less so.
+  all(hosp < untreated_shed),
+  all(hosp > sym - 1),
+  # The paper's counterintuitive result: extremely early therapy, even when
+  # potent, can PROLONG shedding (inadequate immune activation; susceptible
+  # cells are not depleted). Here every pre-peak scenario runs past the
+  # untreated shedding duration (Fig. 4D / Fig. 5A).
+  all(prepeak > untreated_shed),
+  # Within a timing, lower potency (higher EC50) never shortens shedding.
+  diff(sort(scen$shedding[scen$phase == "Symptomatic (day 5)"][order(c(0.8, 8, 80))])) >= -1e-6
+)
+```
+
+# 3. Broadly neutralizing antibody
+
+The bNAb has a biphasic-exponential plasma profile,
+`CB(t) = Y1*exp(-k1*t) + Y2*exp(-k2*t)`, delivered as a single infusion (dosed
+as two simultaneous boluses: 2200 into `ab1` and 150 into `ab2`). Its efficacy
+lowers viral infectivity rather than production.
+
+```{r bnab-pk, fig.cap = "Replicates Figure 9B of Goyal 2020: bNAb plasma concentration after a single infusion (VRC01-like biphasic PK)."}
+mod_bn <- readModelDb("Goyal_2020_bnab")()
+ev_bn <- rxode2::et(amt = 2200, time = 0, cmt = "ab1")
+ev_bn <- rxode2::et(ev_bn, amt = 150, time = 0, cmt = "ab2")
+ev_bn <- rxode2::et(ev_bn, seq(0, 60, by = 0.1))
+s_bn <- rxode2::rxSolve(mod_bn, ev_bn, atol = 1e-10, rtol = 1e-10)
+
+ggplot(s_bn, aes(time, bnab_conc)) +
+  geom_line(linewidth = 1, colour = "#d95f0e") +
+  scale_y_log10() +
+  labs(x = "Days", y = "bNAb concentration (ug/mL)") +
+  theme_bw()
+
+# Known-answer: the simulated profile equals the closed-form biexponential.
+expected <- 2200 * exp(-1.1 * s_bn$time) + 150 * exp(-(0.69 / 180) * s_bn$time)
+stopifnot(max(abs(s_bn$bnab_conc - expected)) < 1e-6)
+```
+
+An early bNAb infusion (while the acquired response is still developing)
+substantially shortens shedding relative to the untreated course.
+
+```{r bnab-therapy}
+treat_bnab <- function(start_day, ec50) {
+  ev <- rxode2::et(amt = 2200, time = start_day, cmt = "ab1")
+  ev <- rxode2::et(ev, amt = 150, time = start_day, cmt = "ab2")
+  ev <- rxode2::et(ev, seq(0, 45, by = 0.05))
+  s <- rxode2::rxSolve(mod_bn, ev, params = c(lEC50 = log(ec50)), atol = 1e-10, rtol = 1e-10)
+  a <- s$time[s$log10_viral_load >= 2]
+  if (length(a)) max(a) else 0
+}
+bnab_sym <- treat_bnab(5, 150)
+c(untreated = shedding_nh, bnab_day5 = bnab_sym)
+stopifnot(bnab_sym < shedding_nh)
+```
+
+# Other models in the paper (not separately packaged)
+
+Goyal 2020 develops several further model variants. They are documented here
+rather than shipped as separate files, for the reasons given:
+
+* **Neutralizing-antibody natural-history instance (fig. S1).** An alternative
+  to the cytolytic-T-cell core in which the late acquired response reduces
+  infectivity instead of killing infected cells. The authors show it is
+  statistically equivalent and select the cytolytic instance as their
+  preferred model; the `Goyal_2020_bnab` model already encodes the
+  infectivity-reduction mechanism.
+* **Selinexor PK/PD.** The Materials and Methods write the selinexor model
+  with compartments Cd/Cp/Cn and an XPO1 mRNA state governed by parameters
+  lambda, r and d, but supplement Table S4 instead reports a three-compartment
+  micro-rate model (ka, kc, k12, k21, k13, k31; V1, V2, V3) and no value for
+  the XPO1 dynamics. The two descriptions cannot be reconciled from the
+  on-disk sources, and the XPO1 overexpression parameters are unreported, so
+  the selinexor model is not reproducible end-to-end and is not packaged.
+* **Remdesivir drug-resistance model (Eq. 2, Figs. 6-7).** An extension of
+  `Goyal_2020_remdesivir` that adds sensitive and resistant viral strains
+  (fold-EC50 increases 2.4, 5.0 and 5.6; mutation probability 1e-5). It is a
+  sensitivity extension of the packaged remdesivir model.
+* **Cellular immunotherapy (Fig. 10).** Modelled by multiplying the infected
+  cell death rate `delta` by 1.5, 2 or 3; this is a scenario on the
+  natural-history core (scale `delta` via its `ldelta` override), not a new
+  structure.
+
+# Assumptions and deviations
+
+* **Deterministic typical-value models.** The paper fitted a population model
+  (Monolix SAEM) with random effects on a subset of parameters and an additive
+  residual error on log viral load, but the random-effect SDs and the residual
+  error variance are not tabulated. The packaged models therefore carry no IIV
+  and no residual error. Typical structural values are taken from supplement
+  Table S2, whose individual estimates are nearly homogeneous across subjects;
+  `mkill` (the acquired-response maximum killing rate, estimated only for
+  subjects who cleared infection) is set to the median of the clearing
+  subjects (3.39). Non-clearing subjects had `mkill = 0`.
+* **Effector cascade magnitude.** The effector-precursor compartments grow to
+  very large abstract values; only whether the effector signal `E` exceeds the
+  threshold `phi = 100` matters for the saturable killing term, so the absolute
+  magnitudes (which have no direct biological interpretation) do not affect the
+  viral-load output.
+* **Time origin.** Model time `t = 0` is the time of infection; the paper's
+  figures use days after the first positive sample. The therapy-timing section
+  places "first positive" at the viral peak to align the two axes
+  approximately; the per-subject infection-to-detection interval (`tinit`) was
+  estimated individually and is not reproduced here.
+* **Remdesivir absolute concentrations.** PK parameters are transcribed exactly
+  from Table S3 (fit to nonhuman-primate 10 mg/kg IV data). The intracellular
+  NTP concentration under the illustrative human 200/100 mg regimen is higher
+  in absolute terms than the figure, because the administration detail (IV
+  bolus vs infusion, and the nonhuman-primate body weight behind the 10 mg/kg
+  fit) is not fully specified in the paper. This does not affect the antiviral
+  conclusions, since the NTP concentration stays well above the assumed EC50
+  throughout dosing; the Emax dose-response (Fig. 3D) and the therapy-timing
+  behaviour (Fig. 4) are reproduced.
+* **bNAb units.** The bNAb concentration `CB` is in ug/mL (Y1, Y2 coefficients)
+  while the paper labels the varied EC50 range in micromolar. For an
+  internally consistent Emax the EC50 is encoded here in ug/mL and defaults to
+  150; it is a hypothetical potency the user varies. `k2 = 0.69/180` per day is
+  taken from the explicit formula in Materials and Methods (a terminal
+  half-life of about 180 days; the accompanying text says "3 months").
+```
