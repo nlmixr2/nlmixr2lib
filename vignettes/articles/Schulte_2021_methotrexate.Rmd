@@ -1,0 +1,507 @@
+---
+title: "Methotrexate and SLCO1B1 genotype (Schulte 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate and SLCO1B1 genotype (Schulte 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# message/warning off: every solve repeats rxode2's note that the course-specific
+# IOV etas are not mu-referenced, which is expected for this occasion encoding.
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+  message = FALSE, warning = FALSE
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schulte_2021_methotrexate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Schulte_2021_methotrexate"))$description`
+* Article: <https://doi.org/10.1111/cts.12879>
+
+Schulte and colleagues fitted a two-compartment population PK model to
+high-dose methotrexate (HD-MTX) concentrations in children and young adults
+with acute lymphoblastic leukemia (ALL) or lymphoblastic lymphoma, and asked
+whether two common *SLCO1B1* (OATP1B1) polymorphisms, c.521T>C (rs4149056)
+and c.388A>G (rs2306283), explain part of the variability in clearance.
+
+The paper reports a base model, a weight-only covariate model (Model 0) and
+three genotype models that share the same structure:
+
+| Model in the paper | Genotype terms on CL | Packaged as |
+|---|---|---|
+| Model 2 (final; Figure 2) | 521 any variant, 388AG, 388GG and both interactions | `Schulte_2021_methotrexate` |
+| Model 1 (Table 3) | 521 any variant | `Schulte_2021_methotrexate_rs4149056` |
+| Model 3 (Table S2) | 388AG, 388GG | `Schulte_2021_methotrexate_rs2306283` |
+
+Models 1 and 3 are the single-SNP models the authors present alongside the
+final model and use in their results (Table S1A, Figure 3a-b, Figure S2). The
+base model and Model 0 are development steps and are not packaged.
+
+```{r load-models}
+mod2 <- readModelDb("Schulte_2021_methotrexate")
+mod1 <- readModelDb("Schulte_2021_methotrexate_rs4149056")
+mod3 <- readModelDb("Schulte_2021_methotrexate_rs2306283")
+mw_mtx <- 454.44 # g/mol; converts mg/L to umol/L via * 1000 / mw_mtx
+```
+
+# Population
+
+The analysis included 106 patients (89 consented human subjects and 17 from
+the BioVU biobank) treated at Vanderbilt University Medical Center between
+2003 and 2018 (Table 1). Age at the first course ranged from 0.6 to 27.6 years
+(median 10.1); 50% were male; self-reported race/ethnicity was white 83%,
+Hispanic/Latino 10%, other 7%. Each patient contributed up to four HD-MTX
+courses (396 courses and 1,990 concentrations in total). 360 courses were
+5 g/m^2 over 24 h, most given as 10% of the dose over 0.5 h followed by 90%
+over 23.5 h. The genotype counts in Figure 3 are 74 521TT and 32 521CT/CC
+(3 CC), and within those 28 / 31 / 14 and 7 / 15 / 10 for 388AA / AG / GG.
+Weights spanned about 7-145 kg (Figure 1a); Table S3 gives the median weight
+in each genotype group.
+
+The same information is available from the model's `population` metadata:
+
+```{r population}
+str(mod2()$population)
+```
+
+# Source trace
+
+All three models share the structure below; the values are those of Model 2
+(Table 3). Model 1 values are in the Table 3 "Model 1" column (repeated in
+Table S2) and Model 3 values in the Table S2 "Model 3" column; each model file
+carries its own per-line source comments.
+
+| Equation / parameter | Model 2 value | Source location |
+|---|---|---|
+| Two-compartment IV model, proportional error | -- | Methods 'Population PK analysis' |
+| `CL = theta1 (WT/70)^theta2 x theta9^SNP1 x theta10^SNP2:AG x theta11^SNP2:GG x theta12^(SNP1 SNP2:AG) x theta13^(SNP1 SNP2:GG) x exp(eta_CL)` | -- | Results 'Model 2' equation; Table 3 |
+| `V1, Q, V2 = theta (WT/70)^theta' x exp(eta)` | -- | Results 'Common to Models 0, 1, and 2'; Table 3 |
+| `lcl` (theta1) | log(10.79) L/h | Table 3, Model 2 |
+| `e_wt_cl` (theta2) | 0.58 | Table 3, Model 2 |
+| `lvc` (theta3) | log(38.8) L | Table 3, Model 2 |
+| `e_wt_vc` (theta4) | 0.67 | Table 3, Model 2 |
+| `lq` (theta5) | log(0.13) L/h | Table 3, Model 2 |
+| `e_wt_q` (theta6) | 0.75 | Table 3, Model 2 |
+| `lvp` (theta7) | log(4.54) L | Table 3, Model 2 |
+| `e_wt_vp` (theta8) | 0.87 | Table 3, Model 2 |
+| `e_snp_slco1b1_rs4149056_cl` (theta9) | 0.84 | Table 3, Model 2 |
+| `e_snp_slco1b1_rs2306283_het_cl` (theta10) | 1.00 | Table 3, Model 2 |
+| `e_snp_slco1b1_rs2306283_hom_cl` (theta11) | 0.92 | Table 3, Model 2 |
+| `e_snp_slco1b1_rs4149056_rs2306283_het_cl` (theta12) | 1.15 | Table 3, Model 2 |
+| `e_snp_slco1b1_rs4149056_rs2306283_hom_cl` (theta13) | 1.23 | Table 3, Model 2 |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 32.9, 35.9, 72.8, 81.9 %CV | Table 3, Model 2 |
+| `etaiov_lcl_1` .. `etaiov_lcl_4` (courses 1-4) | 20.3, 11.0, 13.2, 10.4 %CV | Table 3, Model 2 |
+| `propSd` | 0.316 | Table 3, Model 2 ('sigma2 prop (%CV)' 31.6) |
+
+## Random-effect scale
+
+Table 3 labels each variance row "omega2 (%CV)" but does not say how the
+percentage was computed. Two readings compete: 100 x sqrt(omega2) (variance =
+(CV/100)^2) or the exact log-normal CV (variance = log(1 + CV^2)). The
+confidence intervals are symmetric on the percentage scale, so they cannot
+separate the two. Two pieces of evidence favour the first reading, which the
+packaged models use:
+
+* Adding weight to the base model removed between-subject variance on all four
+  parameters. If weight explains that variance, the drop in omega2 divided by
+  the squared weight exponent should give the same variance of log(weight)
+  from each parameter. It is much more consistent under the
+  100 x sqrt(omega2) reading:
+
+```{r omega-scale}
+cv_base <- c(CL = 50.4, V1 = 54.6, Q = 84.8, V2 = 94.6) / 100 # Table 3 base
+cv_m0 <- c(CL = 33.8, V1 = 37.1, Q = 73.0, V2 = 82.4) / 100 # Table 3 Model 0
+expo <- c(CL = 0.56, V1 = 0.64, Q = 0.73, V2 = 0.83) # Table 3 Model 0
+var_logwt <- rbind(
+  `variance = (CV/100)^2` = (cv_base^2 - cv_m0^2) / expo^2,
+  `variance = log(1 + CV^2)` = (log(1 + cv_base^2) - log(1 + cv_m0^2)) / expo^2
+)
+knitr::kable(
+  cbind(var_logwt, `CV across parameters` = apply(var_logwt, 1, sd) / rowMeans(var_logwt)),
+  digits = 3,
+  caption = "Implied variance of log(weight) from each parameter's drop in omega2."
+)
+stopifnot(apply(var_logwt, 1, sd)[1] / rowMeans(var_logwt)[1] <
+  apply(var_logwt, 1, sd)[2] / rowMeans(var_logwt)[2])
+```
+
+* The second author's group reports between-subject variability the same way
+  in a later methotrexate model from the same centre
+  (`Blackman_2026_methotrexate`), where a table headed "(%CV)" carries
+  omega and the text quotes 100 x omega as the percentage.
+
+The choice matters only for the wide rows (Q and V2): their variances are
+`r round(0.728^2, 3)` and `r round(0.819^2, 3)` under the packaged reading
+against `r round(log(1 + 0.728^2), 3)` and `r round(log(1 + 0.819^2), 3)`
+under the exact-CV reading. Clearance and the inter-occasion terms differ by
+less than 5%. The proportional residual SD is 0.316 under either reading.
+
+```{r omega-check}
+om <- rxode2::rxode(mod2)$omega
+stopifnot(
+  isTRUE(all.equal(om["etalcl", "etalcl"], 0.329^2)),
+  isTRUE(all.equal(om["etalvp", "etalvp"], 0.819^2)),
+  isTRUE(all.equal(om["etaiov_lcl_1", "etaiov_lcl_1"], 0.203^2))
+)
+```
+
+# Genotype effects against Table S1
+
+Table S1 gives each genotype's clearance as a percentage of the wild-type
+clearance at the same weight. The packaged models must reproduce it exactly
+after rounding to whole percent.
+
+```{r genotype-grid}
+geno_tbl <- tibble::tribble(
+  ~geno,      ~SNP_SLCO1B1_RS4149056_HET, ~SNP_SLCO1B1_RS2306283_HET, ~SNP_SLCO1B1_RS2306283_HOM,
+  "TT/AA",    0,                          0,                          0,
+  "TT/AG",    0,                          1,                          0,
+  "TT/GG",    0,                          0,                          1,
+  "CT-CC/AA", 1,                          0,                          0,
+  "CT-CC/AG", 1,                          1,                          0,
+  "CT-CC/GG", 1,                          0,                          1
+) |>
+  dplyr::mutate(SNP_SLCO1B1_RS4149056_HOM = 0)
+
+typical_cl <- function(mod, covs) {
+  ev <- covs |>
+    dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, amt = 0,
+                  cmt = "central", WT = 30, OCC = 1)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  s$cl
+}
+
+s1 <- geno_tbl |>
+  dplyr::mutate(
+    cl_model2 = typical_cl(mod2, geno_tbl),
+    cl_model1 = typical_cl(mod1, geno_tbl),
+    pct_model2 = round(100 * cl_model2 / cl_model2[1]),
+    pct_model1 = round(100 * cl_model1 / cl_model1[1])
+  )
+
+table_s1b <- c(100, 100, 92, 84, 97, 95) # Table S1B, Model 2
+table_s1a <- c(100, 100, 100, 96, 96, 96) # Table S1A, Model 1 (521 only)
+stopifnot(
+  all(s1$pct_model2 == table_s1b),
+  all(s1$pct_model1 == table_s1a)
+)
+
+s1 |>
+  dplyr::mutate(table_s1b = table_s1b, table_s1a = table_s1a) |>
+  dplyr::select(geno, pct_model2, table_s1b, pct_model1, table_s1a) |>
+  dplyr::rename(
+    "521 / 388 genotype" = geno,
+    "Model 2 CL (% of TT/AA)" = pct_model2,
+    "Table S1B" = table_s1b,
+    "Model 1 CL (% of TT)" = pct_model1,
+    "Table S1A" = table_s1a
+  ) |>
+  knitr::kable(caption = "Typical clearance by genotype at fixed weight against Table S1.")
+```
+
+Model 3 has no such table in the paper; its multipliers are 1.03 (388AG) and
+0.98 (388GG) relative to 388AA (Table S2).
+
+# Virtual cohort
+
+The paper does not give an overall weight distribution, so weights are drawn
+log-normally around each genotype group's median weight (Table S3) with a
+log-scale SD of 0.55, which spans the roughly 7-145 kg range of Figure 1a for
+a cohort of this size. Genotype groups are sized in proportion to the Figure 3
+counts, with 3 of the 32 521-variant patients 521CC. The 5 g/m^2 dose uses a
+weight-only body-surface-area estimate, BSA = (4 WT + 7) / (WT + 90) (Costeff),
+because heights are not reported. Each simulated patient receives four courses
+two weeks apart, each 10% of the dose over 0.5 h followed by 90% over 23.5 h,
+so the course-specific inter-occasion variability is exercised.
+
+```{r cohort}
+set.seed(20210101)
+grp <- tibble::tibble(
+  geno = geno_tbl$geno,
+  n_fig3 = c(28, 31, 14, 7, 15, 10), # Figure 3c-d
+  wt_median = c(40, 36, 19, 44, 34, 30) # Table S3 medians (kg)
+) |>
+  dplyr::left_join(geno_tbl, by = "geno")
+
+n_total <- 200
+cohort <- grp |>
+  dplyr::mutate(n = round(n_total * n_fig3 / sum(n_fig3))) |>
+  tidyr::uncount(n) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = pmin(pmax(wt_median * exp(rnorm(dplyr::n(), 0, 0.55)), 7), 145),
+    BSA = (4 * WT + 7) / (WT + 90),
+    dose = 5000 * BSA
+  )
+# 3 of 32 521-variant patients were 521CC: move that share from HET to HOM.
+var_ids <- cohort$id[cohort$SNP_SLCO1B1_RS4149056_HET == 1]
+hom_ids <- sample(var_ids, round(length(var_ids) * 3 / 32))
+cohort <- cohort |>
+  dplyr::mutate(
+    SNP_SLCO1B1_RS4149056_HOM = as.numeric(id %in% hom_ids),
+    SNP_SLCO1B1_RS4149056_HET = SNP_SLCO1B1_RS4149056_HET - SNP_SLCO1B1_RS4149056_HOM
+  )
+stopifnot(all(cohort$SNP_SLCO1B1_RS4149056_HET + cohort$SNP_SLCO1B1_RS4149056_HOM <= 1))
+summary(cohort$WT)
+
+course_gap <- 336 # h between course starts
+obs_t <- c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 16, 20, 23, 24, 25, 26, 28, 30, 33, 36,
+           39, 42, 45, 48, 54, 60, 66, 72, 84, 96, 120, 144, 192, 240, 300)
+
+build_events <- function(cohort) {
+  courses <- tidyr::expand_grid(id = cohort$id, OCC = 1:4) |>
+    dplyr::left_join(cohort, by = "id") |>
+    dplyr::mutate(t0 = (OCC - 1) * course_gap)
+  doses <- dplyr::bind_rows(
+    courses |> dplyr::mutate(time = t0, amt = 0.1 * dose, rate = amt / 0.5),
+    courses |> dplyr::mutate(time = t0 + 0.5, amt = 0.9 * dose, rate = amt / 23.5)
+  ) |>
+    dplyr::mutate(evid = 1, cmt = "central")
+  obs <- courses |>
+    tidyr::expand_grid(tad = obs_t) |>
+    dplyr::mutate(time = t0 + tad, evid = 0, amt = 0, rate = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, evid, amt, rate, cmt, OCC, WT, geno,
+                  SNP_SLCO1B1_RS4149056_HET, SNP_SLCO1B1_RS4149056_HOM,
+                  SNP_SLCO1B1_RS2306283_HET, SNP_SLCO1B1_RS2306283_HOM) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+events <- build_events(cohort)
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20210101)
+sim <- rxode2::rxSolve(mod2, events, returnType = "data.frame",
+                       keep = c("OCC", "geno", "WT")) |>
+  dplyr::mutate(
+    course_t = time - (OCC - 1) * course_gap,
+    Cc_um = Cc * 1000 / mw_mtx
+  )
+```
+
+# Replicate published figures
+
+## Figure 2d: concentrations over the first four days
+
+Figure 2d of Schulte 2021 overlays the observed concentrations (mostly from
+5 g/m^2 courses) on the model's 90% prediction region for 20-92 h after the
+start of the infusion. The simulated percentiles below, in umol/L, should sit
+over the same region: about 50-60 umol/L at the end of the infusion, about
+1 umol/L at 42 h and close to the 0.1 umol/L discharge threshold by 72 h.
+
+```{r figure-2d, fig.height = 5}
+vpc <- sim |>
+  dplyr::filter(course_t >= 20, course_t <= 96) |>
+  dplyr::group_by(course_t) |>
+  dplyr::summarise(
+    p05 = quantile(Cc_um, 0.05), p50 = median(Cc_um), p95 = quantile(Cc_um, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(course_t)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  geom_hline(yintercept = 0.1, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Time from start of infusion (h)", y = "Methotrexate (umol/L)",
+       title = "Simulated 5th, 50th and 95th percentiles, courses 1-4",
+       caption = "Replicates the layout of Figure 2d of Schulte 2021 (dotted line: 0.1 umol/L).")
+```
+
+```{r figure-2d-table}
+key_t <- c(24, 42, 48, 72)
+vpc |>
+  dplyr::filter(course_t %in% key_t) |>
+  dplyr::rename("Time (h)" = course_t, "5th pct (umol/L)" = p05,
+                "Median (umol/L)" = p50, "95th pct (umol/L)" = p95) |>
+  knitr::kable(digits = 2, caption = "Simulated concentrations at the protocol sampling times.")
+
+med24 <- vpc$p50[vpc$course_t == 24]
+med42 <- vpc$p50[vpc$course_t == 42]
+med72 <- vpc$p50[vpc$course_t == 72]
+# Structural envelope read from Figure 2d. A transcription error in CL, V1 or
+# the dose units moves these medians several-fold; the bounds are wide enough
+# for the assumed weight distribution.
+stopifnot(
+  med24 > 30, med24 < 100,
+  med42 > 0.3, med42 < 3,
+  med72 > 0.03, med72 < 0.3
+)
+```
+
+## Figure 3: individual clearance by genotype
+
+Figure 3 shows the model-predicted individual clearance by genotype for
+Model 1 (panels a-b) and Model 2 (panels c-d). The simulated clearances below
+use the course-1 values of the virtual cohort. The paper's medians, read from
+Figure 3d, were about 7.3, 7.3, 4.8, 6.5, 5.7 and 8.0 L/h for TT/AA, TT/AG,
+TT/GG, CT-CC/AA, CT-CC/AG and CT-CC/GG; they depend on each group's weights
+as much as on genotype, which Figure 3c removes by dividing by weight.
+
+```{r figure-3, fig.height = 6}
+cl_ind <- sim |>
+  dplyr::filter(OCC == 1) |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::select(id, geno, WT, cl) |>
+  dplyr::mutate(geno = factor(geno, levels = geno_tbl$geno), cl_wt = cl / WT)
+
+cl_ind |>
+  tidyr::pivot_longer(c(cl, cl_wt), names_to = "scale") |>
+  dplyr::mutate(scale = dplyr::recode(scale, cl = "CL (L/h)",
+                                      cl_wt = "CL / weight (L/h/kg)")) |>
+  ggplot(aes(geno, value)) +
+  geom_boxplot() +
+  facet_wrap(~scale, ncol = 1, scales = "free_y") +
+  labs(x = "SLCO1B1 521 / 388 genotype", y = NULL,
+       caption = "Replicates Figure 3c-d of Schulte 2021 (Model 2).")
+
+fig3d_median <- c(7.3, 7.3, 4.8, 6.5, 5.7, 8.0)
+cl_ind |>
+  dplyr::group_by(geno) |>
+  dplyr::summarise(n = dplyr::n(), median_wt = median(WT), median_cl = median(cl),
+                   median_cl_wt = median(cl_wt), .groups = "drop") |>
+  dplyr::mutate(fig3d = fig3d_median) |>
+  dplyr::rename("Genotype" = geno, "N" = n, "Median weight (kg)" = median_wt,
+                "Median CL (L/h)" = median_cl, "Median CL/WT (L/h/kg)" = median_cl_wt,
+                "Figure 3d median CL (L/h)" = fig3d) |>
+  knitr::kable(digits = 2, caption = "Simulated course-1 clearance by genotype (Model 2).")
+
+# Overall centre against Figure 3: medians of about 6-7 L/h (panel b) and
+# about 0.2 L/h/kg (panels a, c).
+stopifnot(
+  median(cl_ind$cl) > 4.5, median(cl_ind$cl) < 9.5,
+  median(cl_ind$cl_wt) > 0.14, median(cl_ind$cl_wt) < 0.28
+)
+```
+
+The three genotype models give similar typical clearances in most groups,
+because the single-SNP multipliers of Models 1 and 3 lie within 4% of 1. They
+differ most for 521-variant / 388AA patients, where only Model 2 applies its
+16% reduction without the offsetting 388G interaction:
+
+```{r models-1-3}
+sim_alt <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod1), events, returnType = "data.frame",
+                  keep = c("OCC", "geno")) |> dplyr::mutate(model = "Model 1"),
+  rxode2::rxSolve(rxode2::zeroRe(mod2), events, returnType = "data.frame",
+                  keep = c("OCC", "geno")) |> dplyr::mutate(model = "Model 2"),
+  rxode2::rxSolve(rxode2::zeroRe(mod3), events, returnType = "data.frame",
+                  keep = c("OCC", "geno")) |> dplyr::mutate(model = "Model 3")
+) |>
+  dplyr::filter(OCC == 1) |>
+  dplyr::distinct(model, id, .keep_all = TRUE)
+
+sim_alt |>
+  dplyr::group_by(model, geno) |>
+  dplyr::summarise(median_cl = median(cl), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = model, values_from = median_cl) |>
+  dplyr::mutate(geno = factor(geno, levels = geno_tbl$geno)) |>
+  dplyr::arrange(geno) |>
+  dplyr::rename("Genotype" = geno) |>
+  knitr::kable(digits = 2, caption = "Typical-value (no random effects) median clearance by genotype and model, L/h.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA. PKNCA is run on course 1 of the stochastic
+simulation, grouped by genotype, and the NCA clearance (total dose / AUC0-inf)
+is checked against the clearance the model assigned each patient.
+Concentrations below the assay's 0.04 umol/L limit of quantitation are set to
+zero, as the paper did; this also removes the tiny negative values the ODE
+solver returns once a course has fully washed out, which would otherwise make
+AUC0-inf undefined.
+
+```{r pknca}
+llq_mgl <- 0.04 * mw_mtx / 1000 # 0.04 umol/L in mg/L
+nca_conc <- sim |>
+  dplyr::filter(OCC == 1, !is.na(Cc)) |>
+  dplyr::mutate(Cc = ifelse(Cc < llq_mgl, 0, Cc)) |>
+  dplyr::select(id, time, Cc, geno)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, geno) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, geno, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+# One record per course: the total dose given as a 24 h infusion.
+nca_dose <- cohort |>
+  dplyr::transmute(id, geno, time = 0, amt = dose, dur = 24)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | geno + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | geno + id, doseu = "mg",
+                             route = "intravascular", duration = "dur")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+                        cl.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::group_by(geno, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::mutate(geno = factor(geno, levels = geno_tbl$geno)) |>
+  dplyr::arrange(geno) |>
+  dplyr::rename("Genotype" = geno, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+                "AUC0-inf (mg*h/L)" = aucinf.obs, "t1/2 (h)" = half.life,
+                "CL (L/h)" = cl.obs) |>
+  knitr::kable(digits = 2, caption = "Median NCA parameters by genotype, course 1 (simulated).")
+```
+
+```{r nca-cl-check}
+cl_cmp <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::select(id, cl_nca = PPORRES) |>
+  dplyr::left_join(cl_ind |> dplyr::select(id, cl), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (cl_nca - cl) / cl)
+stopifnot(nrow(cl_cmp) == nrow(cohort), !anyNA(cl_cmp$pct_diff))
+summary(cl_cmp$pct_diff)
+# Centre and a robust quantile, not the extremes: the size of the AUC
+# extrapolation depends on which subjects draw a large peripheral volume.
+stopifnot(
+  abs(median(cl_cmp$pct_diff)) < 3,
+  quantile(abs(cl_cmp$pct_diff), 0.9) < 10
+)
+```
+
+# Assumptions and deviations
+
+* **Random-effect scale.** The Table 3 "%CV" values are read as
+  100 x sqrt(omega2); see "Random-effect scale" above. Under the exact
+  log-normal CV reading the Q and V2 variances would be about 20-25% lower.
+* **Models packaged.** The final Model 2 and the single-SNP Models 1 and 3 are
+  packaged; the base model and the weight-only Model 0 (Table 3) are
+  development steps and are not.
+* **521T>C encoding.** The paper's SNP1 pools 521CT and 521CC. The models take
+  the library's separate heterozygous and homozygous columns and add them, so
+  either column may mark a variant subject.
+* **Occasions.** Each of courses 1-4 has its own inter-occasion variance on
+  clearance, as estimated. A record with `OCC` outside 1-4 gets no
+  inter-occasion term; the paper analysed only the first four courses.
+* **Concentration units.** The models dose in mg and return `Cc` in mg/L.
+  The paper reports umol/L; multiply by 1000 / 454.44.
+* **Virtual cohort.** The weight distribution (log-normal around the Table S3
+  group medians, log-SD 0.55, truncated to 7-145 kg), the Costeff
+  weight-only BSA formula and the two-week gap between courses are
+  assumptions; the paper reports none of them. Figure 3 accounts for 105 of
+  the 106 patients by 388A>G genotype (one 521TT patient is not shown), so
+  group sizes follow the Figure 3 proportions.
+* **Typographical points in the source.** The Results sentence on reduced
+  variability lists "CL, V1, Q, and V1" for "CL, V1, Q, and V2". The Figure S2
+  legend says clearance was divided by BSA, but its panel A is
+  weight-normalised clearance. Neither affects a model value.
+* **Errata.** No erratum or correction for the article was found (literature
+  check, 2026-12-26).
