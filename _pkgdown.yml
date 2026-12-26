@@ -10202,6 +10202,8 @@ navbar:
         href: articles/Brooks_2026_thiotepa.html
       - text: "ThrombomodulinAlfa (Mouksassi 2015)"
         href: articles/Mouksassi_2015_thrombomodulinAlfa.html
+      - text: "Tiamulin duck (Elazab 2020)"
+        href: articles/Elazab_2020_tiamulin_duck.html
       - text: "Tiapride (Huang 2026)"
         href: articles/Huang_2026_tiapride.html
       - text: "Ticagrelor (Almquist 2016)"
@@ -12333,6 +12335,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Elazab_2020_tiamulin_duck
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk

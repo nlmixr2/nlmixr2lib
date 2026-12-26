@@ -1,0 +1,294 @@
+---
+title: "Tiamulin against Mycoplasma anatis in ducks (Elazab 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tiamulin against Mycoplasma anatis in ducks (Elazab 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Model file: `Elazab_2020_tiamulin_duck`
+* Citation: `r rxode2::rxode(readModelDb("Elazab_2020_tiamulin_duck"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2020.603950> (PMCID: PMC7728665, open access)
+
+Elazab 2020 measured the plasma pharmacokinetics of tiamulin, a pleuromutilin,
+non-compartmentally in healthy Muscovy ducks after single oral doses of 30 and
+60 mg/kg, incubated *Mycoplasma anatis* in the plasma samples of the 60 mg/kg
+group (an ex vivo time-kill study), and related the 24 h change in count to the
+AUC24h/MIC index with an inhibitory sigmoid Emax model. The packaged model is
+that sigmoid. It has no PK compartment: the exposure is supplied as the
+covariate `AUC_TIAMULIN`. In the ex vivo design the paper formed AUC24h as the
+plasma sample's tiamulin concentration multiplied by the 24 h incubation.
+
+The paper's tissue-residue and withdrawal-time analysis (Table 5, Figure 5) is a
+statistical tolerance-limit regression in the WT 1.4 program, not a
+pharmacokinetic model, and is not packaged.
+
+```{r description, results = "asis"}
+cat(rxode2::rxode(readModelDb("Elazab_2020_tiamulin_duck"))$description, "\n")
+```
+
+# Population
+
+Forty-two healthy Muscovy ducks (10 +/- 1 weeks, 2.0-2.5 kg, half male and half
+female; Mansoura University, Egypt) were used. In the PK study two groups of six
+received a single dose of tiamulin hydrogen fumarate (Denagard 12.5%) of 30 or
+60 mg/kg by gavage into the crop, with plasma sampled at 0, 0.5, 1, 2, 4, 6, 8,
+10, 12 and 24 h and analysed by HPLC (LOQ 0.01 ug/mL). The plasma of the
+60 mg/kg group was the medium of the ex vivo time-kill study against
+*M. anatis* strain 1340 (inoculum about 10^7 CFU/mL). The tiamulin MIC against
+that strain was 0.06 ug/mL.
+
+```{r population}
+p <- readModelDb("Elazab_2020_tiamulin_duck")()$population
+str(p[c("species", "n_subjects", "dose_range", "organism")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cc = e0 - emax * aucmic^hill / (ec50^hill + aucmic^hill)` | n/a | Materials and Methods, "PK/PD Modeling and Dose Determination" |
+| `aucmic = AUC_TIAMULIN / mic` (AUC24h = sample concentration x 24 h) | n/a | Materials and Methods, same section; Figure 4 x axis |
+| `e0` (E0) | -0.16 log10 CFU/mL | Table 4 |
+| `lemax` (Emax) | log(6.00) | Table 4 |
+| `lec50` (EC50) | log(278.66 h) | Table 4 |
+| `lhill` (gamma) | log(1) | Not printed; back-solved below from the Table 4 index targets |
+| `mic` | 0.06 ug/mL (FIXED) | Results, "Tiamulin PD" |
+| `addSd` | 0 (FIXED) | Not reported |
+| Ex vivo sample concentrations (vignette only) | 0.25-2.32 ug/mL | Figure 3 legend |
+| Dose equation and CL/F = 2.61 L/h/kg, fu = 0.55 (vignette only) | n/a | Materials and Methods; Table 3; Results, "PK/PD Modeling and Dose Determination" |
+
+# Recovering the Hill coefficient
+
+The printed equation carries a Hill coefficient gamma, but Table 4 gives only
+E0, Emax and EC50. It also gives three targets: the AUC24h/MIC values that
+produce E = 0, -2 and -3 log10 CFU/mL. Solving the printed sigmoid for gamma at
+each target, with the three printed parameters held at their Table 4 values:
+
+```{r hill}
+e0 <- -0.16
+emax <- 6.00
+ec50 <- 278.66
+targets <- tibble::tibble(
+  endpoint = c("Bacteriostatic (E = 0)", "Bactericidal (E = -2)", "Bactericidal (E = -3)"),
+  index = c(6.75, 122.2, 251.9),
+  target = c(0, -2, -3)
+)
+# Fraction of the maximal effect each target needs, then the gamma that puts
+# the printed EC50 at that fraction.
+targets <- targets |>
+  mutate(
+    frac_needed = (e0 - target) / emax,
+    gamma_needed = ifelse(frac_needed > 0 & frac_needed < 1,
+                          log(frac_needed / (1 - frac_needed)) / log(index / ec50),
+                          NA_real_),
+    E_at_gamma1 = e0 - emax * index / (ec50 + index)
+  )
+targets |>
+  rename(
+    "Table 4 endpoint" = endpoint,
+    "AUC24h/MIC (h)" = index,
+    "Target E" = target,
+    "Fraction of Emax needed" = frac_needed,
+    "Gamma needed" = gamma_needed,
+    "E at gamma = 1" = E_at_gamma1
+  ) |>
+  knitr::kable(digits = 3, caption = "Gamma back-solved from each Table 4 target.")
+
+# GATE 1: the two bactericidal targets independently need gamma = 0.99 and
+# 1.06, and gamma = 1 returns both to within 0.015 log10.
+bact <- targets[2:3, ]
+stopifnot(all(abs(bact$gamma_needed - 1) < 0.07))
+stopifnot(all(abs(bact$E_at_gamma1 - bact$target) < 0.015))
+# GATE 2: the bacteriostatic target cannot be met by any gamma, because the
+# printed E0 is already below 0 (see Errata).
+stopifnot(targets$frac_needed[1] < 0, is.na(targets$gamma_needed[1]))
+```
+
+Both bactericidal targets point at gamma = 1 (a plain hyperbolic Emax), and
+gamma = 1 is packaged. The bacteriostatic target is discussed under Errata.
+
+# Simulation of the index-effect curve (Figure 4)
+
+```{r simulate}
+mod <- readModelDb("Elazab_2020_tiamulin_duck")
+
+# One exposure per observation row of a single id. The model is purely
+# algebraic (no ODE state), so each row's prediction depends only on that row's
+# covariate and the observation times are only row labels. A single id avoids
+# rxode2's multi-subject-without-omega warning.
+solve_static <- function(auc, key) {
+  ev <- data.frame(id = 1L, time = seq_along(auc), evid = 0, amt = NA_real_,
+                   AUC_TIAMULIN = auc, key = key)
+  out <- rxode2::rxSolve(mod, ev, keep = "key", returnType = "data.frame")
+  stopifnot(nrow(out) == length(auc), !anyNA(out$Cc))
+  tibble::tibble(key = as.numeric(out$key), change = out$Cc) |> arrange(key)
+}
+
+idx <- seq(0, 550, by = 5)
+curve <- solve_static(idx * 0.06, idx) |> rename(aucmic = key)
+
+# GATE 3: the solve reproduces the closed form. Both sides use the same
+# parameters, so the difference is numerical only and the bound is tight.
+stopifnot(max(abs(curve$change - (e0 - emax * curve$aucmic / (ec50 + curve$aucmic)))) < 1e-10)
+
+# GATE 4: the packaged model returns the Table 4 bactericidal targets.
+tgt <- solve_static(c(122.2, 251.9) * 0.06, c(122.2, 251.9))
+stopifnot(all(abs(tgt$change - c(-2, -3)) < 0.015))
+
+# GATE 5: the curve passes through the fitted line of Figure 4, which the
+# maintainers read at about -1.85 at 110 h and -4.15 at the 550 h axis end.
+fig4_line <- tibble::tibble(aucmic = c(110, 550), read = c(-1.85, -4.15))
+chk4 <- solve_static(fig4_line$aucmic * 0.06, fig4_line$aucmic)
+stopifnot(all(abs(chk4$change - fig4_line$read) < 0.1))
+```
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Elazab 2020: the inhibitory sigmoid Emax relationship between the 24 h change in M. anatis count and AUC24h/MIC. Crosses: the Table 4 targets."}
+ggplot(curve, aes(aucmic, change)) +
+  geom_line(colour = "blue", linewidth = 0.8) +
+  geom_point(data = targets, aes(index, target), shape = 4, size = 3, colour = "red") +
+  geom_hline(yintercept = 0, colour = "grey70", linetype = "dashed") +
+  labs(x = "AUC24h/MIC (h)", y = "E (change in log10 CFU/mL over 24 h)") +
+  coord_cartesian(ylim = c(-4.5, 0.5)) +
+  theme_minimal()
+```
+
+# The ex vivo samples (Figure 3)
+
+The Figure 3 legend prints the mean tiamulin concentration of each plasma
+sample. Multiplying by the 24 h incubation gives the AUC24h each sample
+supplied, and dividing by the MIC gives its index.
+
+```{r exvivo}
+fig3 <- tibble::tibble(
+  sample_h = c(0, 0.5, 1, 2, 4, 6, 8, 10, 12, 24),
+  conc = c(0, 0.51, 1.37, 2.32, 1.79, 1.24, 1.59, 1.08, 0.73, 0.25)
+) |>
+  mutate(AUC_TIAMULIN = conc * 24, aucmic = AUC_TIAMULIN / 0.06)
+pred3 <- solve_static(fig3$AUC_TIAMULIN, fig3$sample_h) |> rename(sample_h = key, predicted = change)
+fig3 <- left_join(fig3, pred3, by = "sample_h")
+stopifnot(nrow(fig3) == 10L, !anyNA(fig3$predicted))
+
+fig3 |>
+  rename(
+    "Plasma sample (h after dose)" = sample_h,
+    "Mean concentration (ug/mL)" = conc,
+    "AUC24h (ug*h/mL)" = AUC_TIAMULIN,
+    "AUC24h/MIC (h)" = aucmic,
+    "Predicted 24 h change (log10 CFU/mL)" = predicted
+  ) |>
+  knitr::kable(digits = 2, caption = "Index and predicted effect for the mean concentration of each ex vivo sample.")
+
+# GATE 6: the 2, 4 and 8 h sample means lie beyond Figure 4's 550 h axis on
+# the total-drug index; the drug-free sample is exactly e0.
+stopifnot(identical(fig3$sample_h[fig3$aucmic > 550], c(2, 4, 8)))
+stopifnot(abs(fig3$predicted[fig3$sample_h == 0] - e0) < 1e-10)
+```
+
+The index is total drug, as Materials and Methods defines it. Figure 4 agrees:
+on that scale the 2, 4 and 8 h samples, which in Figure 3 show the deepest kill
+at 24 h of incubation, sit beyond the right edge of the 550 h axis, and the
+rightmost plotted points (about 500 h, E about -3.9) match the 6 h sample
+(predicted `r round(fig3$predicted[fig3$sample_h == 6], 2)`). If the free
+fraction of 0.55 had been applied to the index, the 2 h sample would sit at
+about 510 h, inside the plotted range, and Figure 4 would have to show its kill
+there; it shows nothing below about -4.
+
+# The recommended dose
+
+The paper's dose equation is
+`Dose = (AUC24/MIC) x MIC x (CL/F) / fu`, with CL/F = 2.61 L/h/kg from the
+60 mg/kg group (Table 3) and a literature free fraction fu = 0.55. It reports
+2, 35 and 72 mg/kg/day for E = 0, -2 and -3 and recommends 35 mg/kg/day.
+
+```{r dose}
+clf <- 2.61
+fu <- 0.55
+dose_chk <- targets |>
+  select(endpoint, index) |>
+  mutate(
+    published = c(2, 35, 72),
+    paper_formula = index * 0.06 * clf / fu,
+    total_index = index * 0.06 * clf
+  )
+dose_chk |>
+  rename(
+    "Endpoint" = endpoint,
+    "AUC24h/MIC (h)" = index,
+    "Published dose (mg/kg/day)" = published,
+    "Paper's formula, divided by fu (mg/kg/day)" = paper_formula,
+    "Total-drug index, no fu (mg/kg/day)" = total_index
+  ) |>
+  knitr::kable(digits = 2, caption = "Daily oral dose back-calculated from each Table 4 target.")
+
+# GATE 7: the published doses follow from the paper's formula (within 5%,
+# allowing for rounding to whole mg/kg).
+stopifnot(all(abs(dose_chk$paper_formula - dose_chk$published) / dose_chk$published < 0.05))
+```
+
+Because the index is total drug, dividing by fu double-counts protein binding
+and raises each dose by 1/0.55 = 1.82-fold; on the paper's own index the
+E = -2 target needs about `r round(dose_chk$total_index[2])` mg/kg/day, not 35.
+The model itself is unaffected: it uses the index the sigmoid was fitted on.
+
+# Why there is no PKNCA section
+
+The packaged model is pharmacodynamic only. Elazab 2020 analysed its plasma
+concentrations non-compartmentally (Table 3 is the NCA output itself) and
+published no structural PK model, so there is no simulated concentration-time
+profile to run NCA on. The profiles of Figure 1 also show a secondary peak near
+8 h, attributed to enterohepatic recycling, and CL/F halves between the 30 and
+60 mg/kg groups (5.59 against 2.61 L/h/kg), so a compartmental model would need
+both a recycling and a nonlinear component that the paper does not estimate.
+
+# Assumptions, deviations and errata
+
+- **Hill coefficient not reported.** The equation prints gamma but Table 4
+  omits its value. Gamma = 1 was back-solved from the two bactericidal targets
+  of Table 4, which independently need 0.99 and 1.06 (Gate 1) and are met to
+  within 0.011 log10 at gamma = 1. The fitted line of Figure 4 cannot pin
+  gamma on its own: fits to the line digitised by the maintainers returned
+  values between about 0.85 and 1.2, depending on which of the other
+  parameters were held at their Table 4 values.
+- **The bacteriostatic target cannot be reproduced.** Table 4 gives 6.75 h for
+  E = 0, but with the printed E0 of -0.16 the curve is below 0 at every
+  exposure (Gate 2). With E0 = +0.16 and gamma = 1, E = 0 would fall at about
+  7.6 h. The drug-free controls in Figure 4 (about 0 to +0.4) and the 0 h sample
+  in Figure 3 (a net gain of about 0.3 log10 over 24 h) are positive, so the
+  sign or the value of the printed E0 may be in error; the model keeps the
+  printed -0.16, which the two bactericidal targets confirm.
+- **Table 4 is a mean of per-duck fits.** Its values are reported as
+  mean +/- SEM (n = 6), so they are the average of six individual fits rather
+  than a population estimate. The fitted line of Figure 4 runs slightly above
+  the packaged curve between 220 and 330 h (by about 0.1 log10).
+- **Total-drug index and the dose equation.** The index is total drug
+  (Materials and Methods, and Figure 4's x range; see "The ex vivo samples").
+  The paper's dose equation nonetheless divides by fu = 0.55, so its 2, 35 and
+  72 mg/kg/day are 1.82-fold above the doses its own index implies (about 1,
+  19 and 39 mg/kg/day). This affects only the dose calculation, not the model.
+- **Units.** Table 4 labels Emax and E0 in "CFU/mL"; they are log10 CFU/mL
+  changes, as the Methods text and the Figure 4 axis state.
+- **Exposure is a covariate.** With no PK model in the paper, `AUC_TIAMULIN`
+  is the model's only exposure input. For the ex vivo design it is the sample
+  concentration times 24 h; for an in vivo regimen supply the total plasma AUC
+  over 24 h in ug*h/mL.
+- **No variability or residual error.** Table 4 reports SEMs of the mean
+  estimates but no residual SD and no between-animal variability. `addSd` is
+  FIXED at 0 and no etas are present; the model is for typical-value
+  simulation only.
+- **Values read from figures.** The Figure 4 line readings in Gate 5 and the
+  control and maximal-kill levels quoted above were read from the published
+  figures by the maintainers and are approximate (about 0.05 log10).
+- **Errata search.** No erratum or correction for this article was found on
+  Europe PMC (checked 2026-12-26).
