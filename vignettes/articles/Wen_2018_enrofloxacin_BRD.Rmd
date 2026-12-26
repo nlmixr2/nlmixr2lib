@@ -1,0 +1,473 @@
+---
+title: "Enrofloxacin PD variation across bovine-respiratory-disease pathogen isolates (Wen 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin PD variation across bovine-respiratory-disease pathogen isolates (Wen 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Wen X, Gehring R, Riviere JE, Lubbers BV, Gaire TN, Wyche B, Fox B,
+  Quichocho V, Volkova VV. (2018). Variation in fluoroquinolone pharmacodynamic
+  parameter values among isolates of two bacterial pathogens of bovine
+  respiratory disease. *Scientific Reports* 8:10553.
+* Article: <https://doi.org/10.1038/s41598-018-28602-8>
+
+This vignette validates the seven packaged in-vitro pharmacodynamic models
+(`Wen_2018_enrofloxacin_Mhaemolytica1` through `_Mhaemolytica4` and
+`Wen_2018_enrofloxacin_Pmultocida1` through `_Pmultocida3`) against the
+published Wen 2018 results. Each model is the sigmoid Emax fit the authors
+reported for one bacterial isolate exposed to the fluoroquinolone enrofloxacin
+in a static time-kill experiment.
+
+Because the models have no PK component (the drug concentration is a static
+experimental input held constant in the broth) and no fitted residual error on
+the bacterial density, PKNCA is not the right validation target. The vignette
+instead reproduces the paper's published figures -- the 8-hour time-kill
+trajectories (Figures 1 and 2) and the projected concentration-response curves
+(Figure 3) -- and confirms the per-isolate `E(C)` curves and the H-vs-E0
+relationship (Figure 4) against Table 1.
+
+# The model
+
+For each isolate the authors fit the sigmoid Emax model of Wen 2018 Eq. (1),
+
+$$E(C) = E_0 - \frac{E_\max \cdot C^H}{EC_{50}^{\,H} + C^H},$$
+
+where `E(C)` is the rate of change of log10(CFU/mL) (the slope of the
+log10-density-versus-time line during the initial linear phase) under a constant
+enrofloxacin concentration `C` (ug/mL). `E0` is the drug-free growth rate,
+`Emax` the maximal decline in growth rate, `EC50` the concentration giving half
+of `Emax`, and `H` the Hill coefficient. The packaged model integrates the
+linear bacterial density `bact`,
+
+$$\frac{d\,\mathrm{bact}}{dt} = \ln(10)\cdot E(C)\cdot \mathrm{bact},$$
+
+so that the slope of the simulated log10(CFU/mL) line equals `E(C)` exactly.
+
+# Population
+
+All seven isolates were field isolates recovered from the lungs of cattle
+affected with bovine respiratory disease (BRD), submitted to the Kansas State
+Veterinary Diagnostic Laboratory during 2015-2016 (Methods, Bacterial isolates).
+The enrofloxacin MIC of each isolate was determined by CLSI broth microdilution
+and refined by E-test. Time-kill experiments were run at 37 C in brain heart
+infusion (BHI) broth with shaking (200 rpm); for each isolate the seven
+enrofloxacin concentrations corresponding to 0.5, 0.75, 1, 2, 3, 5, and 10
+multiples of its MIC were studied, plus a no-drug control, with at least two
+replicate experiments per concentration. Cultures were sampled at 0-8 h; the
+Emax model was fit to the initial linear growth/decline phase.
+
+```{r population-table}
+isolate_models <- c(
+  "Wen_2018_enrofloxacin_Mhaemolytica1",
+  "Wen_2018_enrofloxacin_Mhaemolytica2",
+  "Wen_2018_enrofloxacin_Mhaemolytica3",
+  "Wen_2018_enrofloxacin_Mhaemolytica4",
+  "Wen_2018_enrofloxacin_Pmultocida1",
+  "Wen_2018_enrofloxacin_Pmultocida2",
+  "Wen_2018_enrofloxacin_Pmultocida3"
+)
+do.call(rbind, lapply(isolate_models, function(nm) {
+  meta <- rxode2::rxode(readModelDb(nm))$meta$population
+  data.frame(
+    model = sub("Wen_2018_enrofloxacin_", "", nm),
+    species = meta$species,
+    mic = meta$mic,
+    stringsAsFactors = FALSE
+  )
+})) |>
+  dplyr::rename(
+    "Isolate" = model,
+    "Species / source" = species,
+    "MIC" = mic
+  ) |>
+  knitr::kable(caption = "Packaged Wen 2018 enrofloxacin PD isolates.")
+```
+
+# Source trace
+
+Every `ini()` parameter in the seven model files carries an in-file comment
+pointing to its source location in Wen 2018 Table 1. The table below collects
+them in one place for review. All values are the typical (fixed-effects)
+estimates from Table 1.
+
+```{r source-trace}
+tab1 <- tibble::tribble(
+  ~Isolate,          ~MIC,  ~E0,   ~Emax, ~EC50, ~H,
+  "M. haemolytica-1", 0.01, 0.25,  1.46,  0.03,  0.43,
+  "M. haemolytica-2", 0.05, 0.26,  3.45,  0.75,  0.53,
+  "M. haemolytica-3", 0.04, 0.49,  1.43,  0.03,  4.21,
+  "M. haemolytica-4", 0.50, 0.37,  1.68,  0.69,  2.58,
+  "P. multocida-1",   0.01, 0.32,  1.64,  0.11,  0.97,
+  "P. multocida-2",   0.02, 0.50,  2.53,  0.14,  0.21,
+  "P. multocida-3",   0.01, 0.25,  1.74,  0.25,  0.19
+)
+tab1 |>
+  dplyr::rename(
+    "MIC (ug/mL)" = MIC,
+    "E0 (log10 CFU/mL/h)" = E0,
+    "Emax" = Emax,
+    "EC50 (ug/mL)" = EC50,
+    "H (Hill)" = H
+  ) |>
+  knitr::kable(caption = "Wen 2018 Table 1 sigmoid Emax parameter estimates (source trace).")
+```
+
+| Equation / quantity | Form | Source |
+|---|---|---|
+| Sigmoid additive-inhibitory Emax | `E(C) = E0 - Emax*C^H / (EC50^H + C^H)` | Eq. (1) |
+| Bacterial density ODE | `d/dt(bact) = ln(10) * E(C) * bact` | Methods, Pharmacodynamic modeling |
+| Starting inoculum | `~10^6 CFU/mL` | Figs 1-2 at t = 0 |
+| Residual SD on log10(CFU/mL) | FIXED 0 | not reported |
+
+The residual SD on the bacterial density is fixed at 0 because Wen 2018 fit the
+regression on the growth/decline *rate* (the slope of log10(CFU/mL) vs. time
+during the linear phase) and did not report a residual SD on the density
+observations. The parameter CV% in Table 1 captures parametric uncertainty,
+which is propagated below by Monte-Carlo sampling.
+
+# Setup
+
+```{r model-load}
+mods <- lapply(isolate_models, function(nm) rxode2::rxode(readModelDb(nm)))
+names(mods) <- sub("Wen_2018_enrofloxacin_", "", isolate_models)
+
+isolate_meta <- tibble::tribble(
+  ~tag,             ~label,             ~species,          ~mic,
+  "Mhaemolytica1",  "M. haemolytica-1", "M. haemolytica",  0.01,
+  "Mhaemolytica2",  "M. haemolytica-2", "M. haemolytica",  0.05,
+  "Mhaemolytica3",  "M. haemolytica-3", "M. haemolytica",  0.04,
+  "Mhaemolytica4",  "M. haemolytica-4", "M. haemolytica",  0.50,
+  "Pmultocida1",    "P. multocida-1",   "P. multocida",    0.01,
+  "Pmultocida2",    "P. multocida-2",   "P. multocida",    0.02,
+  "Pmultocida3",    "P. multocida-3",   "P. multocida",    0.01
+)
+isolate_meta$label <- factor(isolate_meta$label, levels = isolate_meta$label)
+
+pars_tab <- tibble::tribble(
+  ~tag,            ~E0,   ~Emax, ~EC50, ~H,
+  "Mhaemolytica1", 0.25,  1.46,  0.03,  0.43,
+  "Mhaemolytica2", 0.26,  3.45,  0.75,  0.53,
+  "Mhaemolytica3", 0.49,  1.43,  0.03,  4.21,
+  "Mhaemolytica4", 0.37,  1.68,  0.69,  2.58,
+  "Pmultocida1",   0.32,  1.64,  0.11,  0.97,
+  "Pmultocida2",   0.50,  2.53,  0.14,  0.21,
+  "Pmultocida3",   0.25,  1.74,  0.25,  0.19
+)
+
+# Constant-Cenrofloxacin time-kill event table (observations on the bact
+# ODE state; Cenrofloxacin held constant by the experimental design).
+build_kill_events <- function(C_drug, t_end = 8, by_h = 0.25) {
+  times <- seq(0, t_end, by = by_h)
+  data.frame(
+    id = 1L,
+    time = times,
+    Cenrofloxacin = C_drug,
+    amt = 0,
+    evid = 0,
+    cmt = "bact"
+  )
+}
+
+mult_levels <- c(0, 0.5, 0.75, 1, 2, 3, 5, 10)
+```
+
+# Replicate Figures 1 and 2: 8 h time-kill trajectories
+
+Wen 2018 Figures 1 (four *M. haemolytica* isolates) and 2 (three *P. multocida*
+isolates) plot log10(CFU/mL) over 8 h at the seven studied enrofloxacin
+concentrations. We reproduce the typical-value trajectory by simulating the
+packaged ODE at each `Cenrofloxacin` for 8 h from the ~10^6 CFU/mL inoculum.
+
+```{r figures-1-2, fig.height = 9}
+simulate_isolate <- function(tag) {
+  meta <- isolate_meta[isolate_meta$tag == tag, ]
+  mod <- mods[[tag]]
+  concs <- meta$mic * mult_levels
+  do.call(rbind, lapply(seq_along(concs), function(i) {
+    ev <- build_kill_events(C_drug = concs[i])
+    sim <- as.data.frame(rxode2::rxSolve(mod, events = ev,
+                                         keep = c("Cenrofloxacin")))
+    sim$mic_mult <- mult_levels[i]
+    sim$label <- meta$label
+    sim$species <- meta$species
+    sim
+  }))
+}
+
+traj_df <- do.call(rbind, lapply(isolate_meta$tag, simulate_isolate))
+traj_df$label <- factor(traj_df$label, levels = levels(isolate_meta$label))
+traj_df$mult_label <- factor(
+  ifelse(traj_df$mic_mult == 0, "control", sprintf("%g x MIC", traj_df$mic_mult)),
+  levels = c("control", sprintf("%g x MIC", mult_levels[-1]))
+)
+
+ggplot(traj_df, aes(time, log_cfu, colour = mult_label)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~label, ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 8, by = 2)) +
+  scale_y_continuous(limits = c(0, 11), breaks = seq(0, 10, by = 2)) +
+  labs(x = "Time (h)",
+       y = expression(log[10] ~ "CFU/mL"),
+       colour = "Concentration",
+       title = "Replicates Figures 1 and 2 of Wen 2018 (typical-value)",
+       caption = "Starting density ~10^6 CFU/mL; constant enrofloxacin exposure for 8 h.") +
+  theme(legend.position = "right")
+```
+
+At control and 0.5 x MIC the isolates grow toward the broth carrying capacity
+(Eq. (1) has no carrying-capacity term, so growth continues through 8 h, as in
+the paper's Figure 1-2 no-drug curves). As concentration rises the shallow-Hill
+isolates (`M. haemolytica-1/2`, `P. multocida-2/3`) show a sharply S-shaped
+response that plateaus by a few multiples of the MIC, whereas the steep-Hill
+isolates (`M. haemolytica-3/4`) continue to kill faster at concentrations above
+4 x MIC -- the paper's central intra-species-variation finding.
+
+# Replicate Figure 3: projected concentration-response curves
+
+Wen 2018 Figure 3 plots the projected growth/decline rate `E(C)` against
+enrofloxacin concentration (in multiples of each isolate's MIC) using the
+Table 1 estimates. The packaged typical-value `E(C)` reproduces these curves.
+
+```{r figure-3, fig.height = 4.5}
+ec_curve <- function(tag) {
+  meta <- isolate_meta[isolate_meta$tag == tag, ]
+  p <- pars_tab[pars_tab$tag == tag, ]
+  C_grid <- meta$mic * seq(0, 12, length.out = 145)
+  data.frame(
+    label = meta$label,
+    species = meta$species,
+    mic_mult = C_grid / meta$mic,
+    rate = p$E0 - p$Emax * C_grid^p$H / (p$EC50^p$H + C_grid^p$H)
+  )
+}
+ec_df <- do.call(rbind, lapply(isolate_meta$tag, ec_curve))
+ec_df$label <- factor(ec_df$label, levels = levels(isolate_meta$label))
+
+ggplot(ec_df, aes(mic_mult, rate, colour = label, linetype = species)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(x = "Enrofloxacin concentration (multiples of isolate MIC)",
+       y = expression(E(C) ~ "= rate of" ~ log[10] ~ "(CFU/mL)/h"),
+       colour = NULL, linetype = NULL,
+       title = "Replicates Figure 3 of Wen 2018 (typical-value projections)",
+       caption = "Positive E(C) = net growth; negative = net kill.") +
+  theme(legend.position = "right")
+```
+
+The replicated curves match the paper's Figure 3: the maximal population decline
+tends to be greater for the *M. haemolytica* isolates than the *P. multocida*
+isolates, and the response is more variable among the *M. haemolytica* isolates.
+
+# Replicate Figure 4: H increases with E0 (excluding the outlier)
+
+Wen 2018 Figure 4 relates the per-isolate parameter values and reports that,
+excluding one outlier (`P. multocida-2`, the point the arrow marks in the
+paper's Figure 4: highest `E0` but a shallow `H`), the Hill coefficient `H`
+increases with the drug-free growth rate `E0` (Spearman rho = 0.98, p = 0.003,
+n = 6).
+
+```{r figure-4}
+fig4 <- dplyr::left_join(pars_tab, isolate_meta, by = "tag")
+fig4$outlier <- fig4$tag == "Pmultocida2"
+
+rho6 <- cor(fig4$E0[!fig4$outlier], fig4$H[!fig4$outlier], method = "spearman")
+
+ggplot(fig4, aes(E0, H)) +
+  geom_point(aes(shape = species, colour = outlier), size = 3) +
+  scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "red"),
+                      labels = c(`FALSE` = "in correlation", `TRUE` = "outlier")) +
+  labs(x = expression(E[0] ~ "(drug-free growth rate, " ~ log[10] ~ "CFU/mL/h)"),
+       y = "H (Hill coefficient)",
+       shape = NULL, colour = NULL,
+       title = "Replicates Figure 4 of Wen 2018 (H vs E0)",
+       caption = sprintf("Spearman rho (n = 6, outlier excluded) = %.2f (paper: 0.98).", rho6))
+```
+
+```{r figure-4-check}
+stopifnot(
+  # The published Spearman correlation (excluding the P. multocida-3 outlier)
+  # is 0.98. This is an exact rank statistic over the seven packaged Table 1
+  # estimates, so it is reproducible (not a random-cohort quantity).
+  abs(rho6 - 0.98) < 0.02
+)
+```
+
+The rank correlation computed from the packaged Table 1 estimates matches the
+published value, confirming the parameters were transcribed correctly.
+
+# Numerical agreement with Table 1
+
+The ODE must reproduce Eq. (1) exactly: the slope of the simulated
+log10(CFU/mL) line at a constant concentration `C` equals the analytic `E(C)`.
+We check the control slope (which equals `E0`) and the slope at `C = 3 x MIC`
+(a concentration the paper actually studied) against the closed-form Eq. (1)
+value for every isolate. (The naive "high-drug slope equals `E0 - Emax`" check
+is *not* used: for the shallow-Hill isolates, `H` around 0.2, the sigmoid has
+not saturated even at 1000 x MIC, so `E(C)` is still well above `E0 - Emax`
+there.)
+
+```{r tab1-agreement}
+analytic_EC <- function(p, C) p$E0 - p$Emax * C^p$H / (p$EC50^p$H + C^p$H)
+
+slope_at <- function(mod, C) {
+  ev <- build_kill_events(C_drug = C, t_end = 1)
+  s <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  (s$log_cfu[s$time == 1] - s$log_cfu[s$time == 0]) / 1
+}
+
+agree_check <- do.call(rbind, lapply(isolate_meta$tag, function(tag) {
+  meta <- isolate_meta[isolate_meta$tag == tag, ]
+  mod <- mods[[tag]]
+  p <- pars_tab[pars_tab$tag == tag, ]
+  c3 <- 3 * meta$mic
+  data.frame(
+    Isolate = as.character(meta$label),
+    `Sim E(0)` = round(slope_at(mod, 0), 3),
+    `Table 1 E0` = p$E0,
+    `Sim E(3xMIC)` = round(slope_at(mod, c3), 3),
+    `Eq.(1) E(3xMIC)` = round(analytic_EC(p, c3), 3),
+    check.names = FALSE
+  )
+}))
+knitr::kable(agree_check,
+             caption = "Simulated slope vs. analytic Eq. (1): control and 3 x MIC.")
+```
+
+```{r tab1-assert}
+# Structural check: the simulated slope must equal E0 at zero drug and the
+# analytic Eq. (1) value at 3 x MIC, for every isolate. Deterministic (no
+# random cohort), so a tight bound is correct here.
+e0_err <- agree_check[["Sim E(0)"]] - agree_check[["Table 1 E0"]]
+c3_err <- agree_check[["Sim E(3xMIC)"]] - agree_check[["Eq.(1) E(3xMIC)"]]
+stopifnot(
+  max(abs(e0_err)) < 1e-2,
+  max(abs(c3_err)) < 1e-2
+)
+```
+
+The simulated slopes recover `E0` at zero drug and the analytic Eq. (1) value at
+3 x MIC for every isolate within solver/grid tolerance, confirming the ODE
+encodes Eq. (1) correctly.
+
+# Parametric-uncertainty Monte Carlo
+
+The per-parameter CV% in Table 1 quantifies the estimation uncertainty. Sampling
+`Emax`, `EC50`, and `H` independently from a log-normal with the Table 1 CV (and
+`E0` likewise) propagates that uncertainty into the projected `E(C)`, visualising
+how much more variable the *M. haemolytica* response is. The cohort is capped at
+200 draws per isolate (library convention).
+
+```{r mc, fig.height = 4.5}
+set.seed(20261226L)
+n_draws <- 200L
+
+cv_tab <- tibble::tribble(
+  ~tag,            ~E0cv, ~Emaxcv, ~EC50cv, ~Hcv,
+  "Mhaemolytica1", 34,    19,      35,      33,
+  "Mhaemolytica2", 11,    24,      31,      13,
+  "Mhaemolytica3", 2,     8,       3,       15,
+  "Mhaemolytica4", 10,    16,      28,      40,
+  "Pmultocida1",   9,     8,       11,      12,
+  "Pmultocida2",   3,     6,       21,      37,
+  "Pmultocida3",   25,    8,       7,       33
+)
+
+# log-normal draw with a given mean and CV%.
+rln <- function(n, mean, cv) {
+  s2 <- log(1 + (cv / 100)^2)
+  rlnorm(n, meanlog = log(mean) - s2 / 2, sdlog = sqrt(s2))
+}
+
+mc <- do.call(rbind, lapply(isolate_meta$tag, function(tag) {
+  p <- pars_tab[pars_tab$tag == tag, ]
+  cv <- cv_tab[cv_tab$tag == tag, ]
+  meta <- isolate_meta[isolate_meta$tag == tag, ]
+  draws <- data.frame(
+    E0 = rln(n_draws, p$E0, cv$E0cv),
+    Emax = rln(n_draws, p$Emax, cv$Emaxcv),
+    EC50 = rln(n_draws, p$EC50, cv$EC50cv),
+    H = rln(n_draws, p$H, cv$Hcv)
+  )
+  do.call(rbind, lapply(mult_levels, function(m) {
+    C <- m * meta$mic
+    data.frame(
+      label = meta$label,
+      mic_mult = m,
+      rate = draws$E0 - draws$Emax * C^draws$H / (draws$EC50^draws$H + C^draws$H)
+    )
+  }))
+}))
+mc$label <- factor(mc$label, levels = levels(isolate_meta$label))
+mc$mult_label <- factor(
+  ifelse(mc$mic_mult == 0, "ctrl", sprintf("%g", mc$mic_mult)),
+  levels = c("ctrl", sprintf("%g", mult_levels[-1]))
+)
+
+ggplot(mc, aes(mult_label, rate)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_boxplot(outlier.size = 0.3, fill = "grey92", linewidth = 0.3) +
+  facet_wrap(~label, ncol = 2) +
+  labs(x = "Enrofloxacin (multiples of isolate MIC)",
+       y = expression(E(C) ~ "= rate of" ~ log[10] ~ "(CFU/mL)/h"),
+       title = "Parametric-uncertainty E(C) (Table 1 CV%)",
+       caption = sprintf("%d log-normal draws per isolate.", n_draws))
+```
+
+```{r mc-check}
+# The median sampled E(C) at each concentration should track the typical-value
+# curve closely (log-normal draws centred on the Table 1 estimate). Check the
+# medians are finite and ordered correctly: control E(C) is the largest.
+mc_med <- mc |>
+  dplyr::group_by(label, mic_mult) |>
+  dplyr::summarise(med = median(rate), .groups = "drop")
+stopifnot(all(is.finite(mc_med$med)))
+# For each isolate the control (0 x MIC) median rate is the maximum.
+ctrl_is_max <- mc_med |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(ok = med[mic_mult == 0] >= max(med) - 1e-8, .groups = "drop")
+stopifnot(all(ctrl_is_max$ok))
+```
+
+# Assumptions and deviations
+
+* **Residual SD on log10(CFU/mL) fixed at zero.** Wen 2018 fit the regression on
+  the slope of log10(CFU/mL) vs. time during the linear phase and did not report
+  a residual SD on the density observations. The packaged models hold
+  `addSd <- fixed(0)` and are intended for typical-value / parametric-uncertainty
+  simulation rather than re-fitting.
+* **No `eta` random effects.** Wen 2018 Methods (Pharmacodynamic modeling) added
+  the time-kill experiment date as a random effect to account for between-day
+  variability, but the paper does not report that variance. The packaged models
+  therefore omit `eta` parameters; parametric uncertainty is propagated by the
+  Monte-Carlo loop above using the Table 1 CV%.
+* **No bacterial carrying capacity.** Wen 2018 Eq. (1) has no CFUmax-style
+  saturation term, so the packaged ODE predicts unbounded growth at sub-MIC
+  concentrations. This matches the paper's Figures 1-2, whose no-drug controls
+  rise linearly on the log10 scale through 8 h with no plateau. The model is only
+  fit to the initial linear phase (first 8 h), so it should not be extrapolated
+  to the later persister phase.
+* **Starting inoculum ~10^6 CFU/mL read from Figures 1-2.** The paper states the
+  starting densities are plotted in Figs 1 and 2 (t = 0 ~10^6 CFU/mL) rather than
+  giving a single number in the text. The inoculum only sets the intercept of the
+  simulated log10-density line; the fitted rate parameters are independent of it.
+* **Monte-Carlo CV draws are log-normal.** Table 1 reports a CV% per parameter
+  but not the estimator's distribution. A log-normal draw keeps the sampled
+  parameters positive (required for `EC50^H` and `C^H`), which a normal draw at
+  the larger CVs (up to 40%) would not. This is a visualisation of estimation
+  uncertainty, not a re-fit.
+* **No author correspondence required.** All parameter values come directly from
+  Wen 2018 Table 1; the starting inoculum from Figures 1-2.
