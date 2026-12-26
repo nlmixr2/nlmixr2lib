@@ -4410,6 +4410,8 @@ navbar:
         href: articles/vandenBerg_2025_genericMab.html
       - text: "GenericMab allometricClVc mbma (vandenBerg 2025)"
         href: articles/vandenBerg_2025_genericMab.html
+      - text: "GenericMab mbma (Haraya 2021)"
+        href: articles/Haraya_2021_genericMab.html
       - text: "GenericMab mbma (vandenBerg 2025)"
         href: articles/vandenBerg_2025_genericMab.html
       - text: "Gentamicin (Abbasi 2023)"
@@ -12652,6 +12654,7 @@ articles:
   - articles/Hao_2013_azithromycin_mouse
   - articles/Hao_2018_tacrolimus
   - articles/Harada_2025_cyanide_pbpk
+  - articles/Haraya_2021_genericMab
   - articles/Hard_2017_aripiprazole_lauroxil
   - articles/Hard_2018_aripiprazole_lauroxil_nanocrystal
   - articles/Hardiansyah_2019_CART_crs_qsp
