@@ -8874,6 +8874,8 @@ navbar:
         href: articles/Chen_2024_rituximab.html
       - text: "Rituximab (Gibiansky 2021)"
         href: articles/Gibiansky_2021_rituximab.html
+      - text: "Rituximab (Jamois 2021)"
+        href: articles/Jamois_2021_rituximab.html
       - text: "Rituximab (Liang 2024)"
         href: articles/Liang_2024_rituximab.html
       - text: "Rituximab (Lioger 2017)"
@@ -12854,6 +12856,7 @@ articles:
   - articles/Jakobsson_2026_velsecorat
   - articles/James_2025_fepixnebart
   - articles/Jamois_2019_obinutuzumab
+  - articles/Jamois_2021_rituximab
   - articles/Jamois_2025_tocilizumab
   - articles/Jamsen_2011_dihydroartemisinin
   - articles/Jang_2019_cefprozil
