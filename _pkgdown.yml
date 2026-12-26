@@ -11154,6 +11154,8 @@ navbar:
         href: articles/Dias_2026_vildagliptin.html
       - text: "Viloxazine (Nasser 2021)"
         href: articles/Nasser_2021_viloxazine.html
+      - text: "Vincristine (Barnett 2022)"
+        href: articles/Barnett_2022_vincristine.html
       - text: "Vincristine (Centanni 2024)"
         href: articles/Centanni_2024_vincristine.html
       - text: "Vincristine (Centanni 2026)"
@@ -11715,6 +11717,7 @@ articles:
   - articles/Barnett_2018_coproporphyrin_I
   - articles/Barnett_2018_rifampicin
   - articles/Barnett_2018_rosuvastatin
+  - articles/Barnett_2022_vincristine
   - articles/Baron_2016_empagliflozin
   - articles/Barras_2009_enoxaparin
   - articles/Barrett_2015_nitroprusside

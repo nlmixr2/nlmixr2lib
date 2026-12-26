@@ -1,0 +1,480 @@
+---
+title: "Vincristine (Barnett 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vincristine (Barnett 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Barnett_2022_vincristine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Barnett_2022_vincristine"))$description`
+* Article: <https://doi.org/10.1016/j.ejca.2021.09.014> (open access, PMC8914346)
+
+Barnett et al. pooled vincristine plasma concentrations from three UK
+multicentre clinical pharmacology studies to describe vincristine exposure in
+neonates and infants, compared with older children, and to examine
+therapeutic drug monitoring (TDM) in the youngest patients. The final model is
+a two-compartment model with allometric weight scaling on every parameter and
+two covariates on the peripheral volume (age and study).
+
+# Population
+
+The analysis included 57 children with cancer (Table 1): 26 neonates and
+infants (aged < 1 year and/or <= 12 kg) with solid tumours such as
+rhabdomyosarcoma, Wilms tumour and glioma, and 31 older children with acute
+lymphoblastic leukaemia. Median age was 5.6 years (2 weeks to 17.2 years),
+median body weight 19.8 kg (2.9-84.7 kg) and median body surface area 0.78 m^2
+(0.21-2.1 m^2); 21 patients (37%) were female. Neonates and infants received a
+short IV bolus of 0.02-0.05 mg/kg or 0.75-1.5 mg/m^2; older children received
+1.5 mg/m^2 capped at 2 mg. Samples were commonly drawn at 0.25, 0.5, 1, 2, 4, 6,
+8 and 24 h; 199 of 210 concentrations were above the 0.5 ng/mL LLOQ and were
+modelled.
+
+The same information is available programmatically via
+`readModelDb("Barnett_2022_vincristine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Barnett_2022_vincristine.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 19.8 kg) | log(13.4 L/h) | Table 2, 'CL (L/h)' |
+| `lvc` (V1 at 19.8 kg) | log(8.31 L) | Table 2, 'V1 (L)' |
+| `lq` (Q2 at 19.8 kg) | log(77.6 L/h) | Table 2, 'Q2 (L/h)' |
+| `lvp` (V2 at 19.8 kg) | log(303 L) | Table 2, 'V2 (L)' |
+| `e_age_vp` | -0.0537 per year | Table 2, 'Age on V2' |
+| `e_study_barnett2022infant_vp` | -0.638 | Table 2, 'Study on V2' |
+| `etalcl` | log(1 + 0.365^2) | Table 2, 'IIV on CL (%)' = 36.5 |
+| `etalq` | log(1 + 0.77^2) | Table 2, 'IIV on Q2 (%)' = 77 |
+| `etalvp` | log(1 + 0.439^2) | Table 2, 'IIV on V2 (%)' = 43.9 |
+| `expSd` | 0.231 | Table 2, 'Log error (%)' = 23.1; Methods 'log error model' on log-transformed concentrations |
+| Allometric scaling `(WT/19.8)^k`, k = 0.75 (CL, Q2), 1 (V1, V2) | fixed | Methods Eq. 1 and text; Table 2 footnote (19.8 kg) |
+| Age effect `1 + e_age_vp * (AGE - 5.6)` | n/a | Results 'Vincristine pharmacokinetics' ('linear relationship'); centring on the 5.6-year median is the PsN stepwise-covariate default (see Assumptions) |
+| Study effect `1 + e_study_barnett2022infant_vp * STUDY_BARNETT2022INFANT` | n/a | Results 'Vincristine pharmacokinetics' ('a linear effect was added for neonate and infant patients, leading to a lower V2') |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Results: 'A two-compartment model with first-order elimination' |
+
+# Virtual cohort
+
+The observed data are not public. Three virtual arms mirror the dose groups of
+Figure 4, at no more than 200 patients per arm:
+
+* **Infants, < 0.05 mg/kg**: 0.025 mg/kg, ages 2-5 months (the six patients in
+  this group were aged 2-5 months and weighed 4.8-9.2 kg; Discussion).
+* **Infants, >= 0.05 mg/kg**: 0.05 mg/kg, ages 2 weeks to 12 months.
+* **Older children**: 1.5 mg/m^2 capped at 2 mg, ages 4-17 years.
+
+Body weight is drawn around an approximate paediatric median weight-for-age
+curve (sexes pooled) with a 12% log-normal spread. Body surface area, needed
+only for the mg/m^2 dose and for the BSA-normalised clearance, uses the
+weight-only Costeff formula `(4 WT + 7) / (WT + 90)`, which returns 0.785 m^2 at
+the 19.8 kg cohort median (Table 1 median BSA 0.78 m^2).
+
+```{r cohort}
+set.seed(20221)
+rxode2::rxSetSeed(20221)
+
+# Approximate median weight-for-age (kg), sexes pooled.
+wfa <- data.frame(
+  age = c(0, 0.083, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+          12, 13, 14, 15, 16, 17),
+  wt = c(3.3, 4.3, 6.0, 7.6, 8.7, 9.5, 10.9, 12.2, 14.3, 16.3, 18.3, 20.6,
+         23.0, 25.6, 28.6, 32.0, 36.0, 40.5, 45.5, 50.5, 55.0, 58.5, 61.5)
+)
+costeff_bsa <- function(wt) (4 * wt + 7) / (wt + 90)
+
+make_arm <- function(n, arm, age_lo, age_hi, infant, dose_fun, dur,
+                     id_offset) {
+  age <- stats::runif(n, age_lo, age_hi)
+  wt <- stats::approx(wfa$age, wfa$wt, xout = age)$y *
+    exp(stats::rnorm(n, 0, 0.12))
+  bsa <- costeff_bsa(wt)
+  data.frame(
+    id = id_offset + seq_len(n),
+    arm = arm,
+    AGE = age,
+    WT = wt,
+    BSA = bsa,
+    STUDY_BARNETT2022INFANT = infant,
+    dose = dose_fun(wt, bsa),
+    dur = dur
+  )
+}
+
+subjects <- dplyr::bind_rows(
+  make_arm(200, "Infants < 0.05 mg/kg", 2 / 12, 5 / 12, 1L,
+           function(wt, bsa) 0.025 * wt, 0.05, id_offset = 0L),
+  make_arm(200, "Infants >= 0.05 mg/kg", 0.04, 1, 1L,
+           function(wt, bsa) 0.05 * wt, 0.05, id_offset = 200L),
+  make_arm(200, "Older children", 4, 17, 0L,
+           function(wt, bsa) pmin(1.5 * bsa, 2), 0.058, id_offset = 400L)
+)
+subjects$arm <- factor(subjects$arm, levels = unique(subjects$arm))
+
+obs_times <- c(0, 0.05, 0.058, 0.1, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 36, 48,
+               72, 96)
+
+dose_rows <- subjects |>
+  dplyr::mutate(time = 0, evid = 1L, amt = dose, rate = dose / dur,
+                cmt = "central")
+obs_rows <- subjects |>
+  dplyr::select(-dose, -dur) |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::select(id, time, evid, amt, rate, cmt, arm, AGE, WT, BSA,
+                STUDY_BARNETT2022INFANT) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+subjects |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    `Median age (y)` = median(AGE),
+    `Median WT (kg)` = median(WT),
+    `Median BSA (m^2)` = median(BSA),
+    `Median dose (mg)` = median(dose),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort by arm.")
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Barnett_2022_vincristine")
+sim <- rxode2::rxSolve(mod, events = events,
+                       keep = c("arm", "WT", "BSA")) |>
+  as.data.frame()
+
+mod_typical <- mod |> rxode2::zeroRe()
+typical_subjects <- data.frame(
+  id = 1:2,
+  arm = c("Typical infant (6 months, 7.6 kg, 0.05 mg/kg)",
+          "Typical older child (8 years, 25.6 kg, 1.5 mg/m^2)"),
+  AGE = c(0.5, 8),
+  WT = c(7.6, 25.6),
+  STUDY_BARNETT2022INFANT = c(1L, 0L)
+)
+typical_subjects$BSA <- costeff_bsa(typical_subjects$WT)
+typical_subjects$dose <- c(0.05 * 7.6, 1.5 * typical_subjects$BSA[2])
+typical_subjects$dur <- c(0.05, 0.058)
+typ_events <- dplyr::bind_rows(
+  typical_subjects |>
+    dplyr::mutate(time = 0, evid = 1L, amt = dose, rate = dose / dur,
+                  cmt = "central"),
+  typical_subjects |>
+    tidyr::crossing(time = seq(0, 24, by = 0.05)) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+) |>
+  dplyr::select(id, time, evid, amt, rate, cmt, arm, AGE, WT,
+                STUDY_BARNETT2022INFANT) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_typical <- rxode2::rxSolve(mod_typical, events = typ_events,
+                               keep = "arm") |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Typical concentration-time profiles
+
+```{r typical-profiles}
+ggplot(sim_typical, aes(time, Cc, colour = arm)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Vincristine Cc (ng/mL)", colour = NULL,
+       title = "Typical-value profiles") +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Both typical profiles show the fast distribution phase over the first 2 h and
+the slow terminal phase that Figure 2 shows. The infant's lower peripheral
+volume (study effect) gives it a shorter terminal half-life than the older
+child.
+
+## Figure 2: visual predictive check
+
+```{r figure-2}
+vpc <- sim |>
+  dplyr::filter(time > 0, time <= 24) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(log(Cc), 0.05),
+    Q50 = quantile(log(Cc), 0.50),
+    Q95 = quantile(log(Cc), 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Log vincristine plasma concentration [ug/L]",
+       title = "Simulated 5th, 50th and 95th percentiles, all arms pooled",
+       caption = "Compare with Figure 2 of Barnett 2022.")
+```
+
+Figure 2 pools all observed concentrations, whose dose mix and sampling design
+the virtual cohort only approximates, so the pooled comparison is qualitative.
+The observed median in Figure 2 falls from about 1.7 (5.5 ug/L) at 0.7 h to
+about 0.9 (2.5 ug/L) at 3-6 h and about -0.1 (0.9 ug/L) at 24 h. Late samples
+came mostly from older children (the paper notes few late samples in neonates
+and infants), so the older-children arm is the closer match at 24 h; the
+virtual cohort is two-thirds infants, whose shorter terminal half-life pulls
+the pooled 24-hour median down.
+
+```{r figure-2-check}
+vpc_arm <- sim |>
+  dplyr::filter(time %in% c(4, 24)) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = quantile(log(Cc), 0.05),
+    Q50 = quantile(log(Cc), 0.50),
+    Q95 = quantile(log(Cc), 0.95),
+    .groups = "drop"
+  )
+knitr::kable(vpc_arm, digits = 2,
+             caption = "Simulated log-concentration percentiles at 4 and 24 h by arm.")
+```
+
+## Figures 3 and 4: exposure by dose group
+
+The paper's AUC, Cmax and Tmax are post hoc values from the final model; they
+are compared below with PKNCA values from the simulated profiles.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = amt / rate) |>
+  dplyr::select(id, time, amt, duration, arm)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id,
+                             route = "intravascular", duration = "duration")
+intervals <- data.frame(
+  start = 0,
+  end = c(24, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  cl.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+```
+
+```{r figure-4}
+aucinf <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs")
+ggplot(aucinf, aes(arm, PPORRES)) +
+  geom_jitter(width = 0.15, alpha = 0.3, shape = 1) +
+  stat_summary(fun = median, geom = "crossbar", width = 0.5, colour = "red") +
+  labs(x = NULL, y = "AUC0-inf (ug/L*h)",
+       title = "Simulated AUC by dose group",
+       caption = "Compare with Figure 4 of Barnett 2022.")
+```
+
+Table 3 does not say over what interval its AUC was computed. With a terminal
+half-life of about 16 h in older children, AUC0-24 is only about two-thirds of
+AUC0-inf, so the interval matters. The published values are most consistent
+with AUC0-inf (dose / CL from the post hoc clearance): the Table 3
+older-children mean AUC (72.9 ug/L*h) is below 1500 / 17.9 = 84 ug/L*h, the
+value an uncapped 1.5 mg/m^2 dose gives at the Table 3 mean BSA-normalised
+clearance, and the 2 mg cap, which lowers the dose per m^2 for every older child
+above about 1.33 m^2, accounts for that gap. AUC0-inf is therefore the one
+compared with the published values; AUC0-24 is listed alongside it.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm,                    ~cmax, ~aucinf.obs,
+  "Infants >= 0.05 mg/kg", NA,    71,
+  "Older children",        85.3,  68.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median) vs published exposure. Older children: Table 3",
+    "medians. Infants >= 0.05 mg/kg: Figure 4 group mean, read from the",
+    "figure. * differs from reference by > 20%."
+  )
+)
+```
+
+Simulated Cmax in older children matches Table 3 closely. Simulated AUC0-inf
+lands about 20% above the Table 3 median in older children and about 15% below
+the Figure 4 mean in infants given >= 0.05 mg/kg (a mean, which sits above the
+median of a right-skewed AUC distribution). Both gaps follow from the
+BSA-normalised clearance below: the model's typical clearance per m^2 is a few
+percent lower than the published post hoc median in older children and higher
+in infants. Post hoc medians shrink towards the population values and reflect
+the actual patients' weights and BSAs, which the virtual cohort only
+approximates. No parameter was adjusted.
+
+```{r nca-summary}
+nca_summary <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs",
+                                "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_summary |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-24 (ug/L*h)" = auclast,
+    "AUC0-inf (ug/L*h)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated NCA medians by arm.")
+```
+
+The paper's Table 3 also reports the post hoc clearance normalised to body
+surface area and the central volume; their simulated counterparts follow.
+
+```{r figure-3}
+indiv <- sim |>
+  dplyr::distinct(id, arm, WT, BSA, cl, vc) |>
+  dplyr::mutate(
+    group = ifelse(arm == "Older children", "Older children",
+                   "Neonates and infants"),
+    cl_bsa = cl / BSA
+  )
+ggplot(indiv, aes(group, cl_bsa)) +
+  geom_boxplot() +
+  labs(x = NULL, y = "CL normalised to BSA (L/h/m^2)",
+       caption = "Compare with Figure 3A of Barnett 2022.")
+
+pk_tab <- indiv |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    cl_bsa_median = median(cl_bsa),
+    vc_median = median(vc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_bsa_published = c(15.4, 18.3)[match(group, c("Neonates and infants",
+                                                    "Older children"))],
+    vc_published = c(2.79, 14.2)[match(group, c("Neonates and infants",
+                                                "Older children"))]
+  )
+pk_tab |>
+  dplyr::rename(
+    "Group" = group,
+    "CL/BSA simulated (L/h/m^2)" = cl_bsa_median,
+    "CL/BSA Table 3 (L/h/m^2)" = cl_bsa_published,
+    "V1 simulated (L)" = vc_median,
+    "V1 Table 3 (L)" = vc_published
+  ) |>
+  knitr::kable(digits = 2, caption = "Median CL/BSA and V1 by group.")
+```
+
+```{r checks}
+auc_med <- aucinf |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    n_missing = sum(is.na(PPORRES)),
+    med = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+# AUC0-inf is missing only where PKNCA could not fit a terminal slope; it
+# must stay a small minority so the medians describe the arm.
+stopifnot(all(auc_med$n_missing < 20))
+auc_lo <- auc_med$med[auc_med$arm == "Infants < 0.05 mg/kg"]
+auc_hi <- auc_med$med[auc_med$arm == "Infants >= 0.05 mg/kg"]
+auc_old <- auc_med$med[auc_med$arm == "Older children"]
+stopifnot(
+  # Older children at 1.5 mg/m^2 (2 mg cap): median AUC0-inf within 30% of the
+  # Table 3 median (68.1 ug/L*h); the render gave +19%, from a simulated
+  # CL/BSA 7% below the published post hoc median and the virtual cohort's dose
+  # mix. A mis-transcribed CL, dose or unit moves this by far more.
+  abs(auc_old / 68.1 - 1) < 0.3,
+  # Halving the mg/kg dose halves exposure (linear PK, same covariates apart
+  # from age band); Figure 4 shows about 26 vs 71 ug/L*h.
+  abs(auc_lo / auc_hi - 0.5) < 0.1,
+  # BSA-normalised clearance and V1 medians near Table 3.
+  abs(pk_tab$cl_bsa_median[pk_tab$group == "Older children"] / 18.3 - 1) < 0.2,
+  abs(pk_tab$vc_median[pk_tab$group == "Neonates and infants"] / 2.79 - 1) < 0.2,
+  abs(pk_tab$vc_median[pk_tab$group == "Older children"] / 14.2 - 1) < 0.2,
+  # Figure 2: older children's median log concentration at 24 h near the
+  # observed median of about -0.1 (log ug/L); a wrong V2, Q2 or age centring
+  # shifts the terminal phase well past 0.5 log units.
+  abs(vpc_arm$Q50[vpc_arm$arm == "Older children" & vpc_arm$time == 24] + 0.1) < 0.5
+)
+```
+
+# Assumptions and deviations
+
+- **Age-effect equation.** The paper says only that 'the age effect was
+  included using a linear relationship' and prints the coefficient (-0.0537)
+  without the equation. The model uses the PsN stepwise-covariate-model linear
+  form, `1 + theta * (AGE - median)`, centred on the 5.6-year cohort median age,
+  with age in years. The authors built the covariate model with PsN's SCM, whose
+  linear parameterisation is centred on the covariate median, and the estimate
+  sits inside the bounds PsN places on that form so that the factor stays
+  positive over the observed range; with age in months the factor would turn
+  negative within the cohort. An uncentred form (`1 + theta * AGE`) would shrink
+  V2 to about 8% of its typical value at 17 years.
+- **Study effect.** 'Study on V2' (-0.638) is applied as
+  `1 + theta * STUDY_BARNETT2022INFANT`, the PsN linear categorical form, with
+  the older-children studies (the more common category) as reference. The paper
+  describes it as an effect 'for neonate and infant patients', so for new
+  patients set the indicator to 1 when aged < 1 year or weighing <= 12 kg.
+- **IIV.** Table 2 prints IIV as percentages with no definition; they are read
+  as CV% and converted with omega^2 = log(1 + CV^2).
+- **Residual error.** The 'log error model' on log-transformed concentrations
+  is encoded as `lnorm(expSd)` with expSd = 0.231 (Table 2 'Log error (%)' =
+  23.1).
+- **Administration.** Vincristine was given as a 'short bolus infusion'. The
+  vignette infuses over 0.05 h (infants) and 0.058 h (older children), the
+  Table 3 median Tmax values, which look like the recorded infusion durations.
+- **Virtual cohort.** Ages, weights and doses are approximations. Weight is drawn
+  around an approximate median weight-for-age curve, BSA uses the weight-only
+  Costeff formula, the infant >= 0.05 mg/kg arm is dosed at exactly 0.05 mg/kg
+  (some study infants instead received 0.75-1.5 mg/m^2), and the older-children
+  arm spans 4-17 years.
+- **Published AUC interval.** Table 3 does not state the AUC interval; the
+  comparison uses AUC0-inf, the interval consistent with the published
+  clearances and the 2 mg dose cap (see the Figures 3 and 4 section). The
+  infants >= 0.05 mg/kg reference value (71 ug/L*h) is the group mean read from
+  Figure 4; the Table 3 infant values pool all infant doses and are not
+  compared directly.
+- **Errata.** No erratum or correction notice was found for this article
+  (Europe PMC lists one commentary, Eur J Cancer 2022;164:155-156) as of
+  2026-12-26.
