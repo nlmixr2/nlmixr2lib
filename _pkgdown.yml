@@ -10710,6 +10710,8 @@ navbar:
         href: articles/Aguiar_2021_ustekinumab.html
       - text: "Ustekinumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Ustekinumab (Pan 2020)"
+        href: articles/Pan_2020_ustekinumab.html
       - text: "Ustekinumab (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab clinbiorem cl (Yarur 2025)"
@@ -10722,6 +10724,8 @@ navbar:
         href: articles/Yarur_2025_ustekinumab.html
       - text: "Ustekinumab ehi50 ctrough (Yarur 2025)"
         href: articles/Yarur_2025_ustekinumab.html
+      - text: "Ustekinumab single (Pan 2020)"
+        href: articles/Pan_2020_ustekinumab.html
       - text: "Utreloxastat (Hu 2026)"
         href: articles/Hu_2026_utreloxastat.html
       - text: "V937 (ParraGuillen 2025)"
@@ -13856,6 +13860,7 @@ articles:
   - articles/Pan_2015_Hu714MuXHu_cyno
   - articles/Pan_2019_fentanyl_lumping
   - articles/Pan_2019_rituximab
+  - articles/Pan_2020_ustekinumab
   - articles/Pan_2026_adalimumab
   - articles/Panday_2025_sert_tremor_mbma
   - articles/Pandey_2023_hydroxyurea
