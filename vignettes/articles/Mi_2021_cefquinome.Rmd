@@ -1,0 +1,425 @@
+---
+title: "Cefquinome PK/PD against Haemophilus parasuis in pigs (Mi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Haemophilus parasuis in pigs (Mi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mi 2021 set a clinical breakpoint for **cefquinome**, a fourth-generation
+veterinary cephalosporin, against *Haemophilus parasuis* (the agent of
+Glaesser's disease) in pigs. The quantitative pharmacodynamic part of the paper
+is an *ex vivo* PK/PD integration. Healthy and experimentally infected pigs
+received a single 2 mg/kg intramuscular dose, and serum drawn at 15 times was
+then inoculated with the virulent strain HPS42. The 24 h change in bacterial
+count was fitted against the PK/PD index AUC24h/MIC with an inhibitory sigmoid
+Emax model, separately for each group (Table 2).
+
+The two fits are independent, so the package has one model file for each. The
+pharmacokinetics were analysed non-compartmentally only (Table 1), so neither
+file has a PK component. Exposure enters as the covariate `AUC_CEFQ`.
+
+* Article: <https://doi.org/10.3390/pathogens10020105>
+
+```{r models}
+mods <- c("Mi_2021_cefquinome_pkpd_healthy", "Mi_2021_cefquinome_pkpd_diseased")
+uis <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+names(uis) <- mods
+cat(uis[[1]]$reference, "\n")
+```
+
+| Model file | Paper component | Source |
+|---|---|---|
+| `Mi_2021_cefquinome_pkpd_healthy` | Sigmoid Emax, serum from healthy pigs | Section 4.7 Eq. (1), Table 2 'Healthy' |
+| `Mi_2021_cefquinome_pkpd_diseased` | Sigmoid Emax, serum from *H. parasuis*-infected pigs | Section 4.7 Eq. (1), Table 2 'Diseased' |
+
+```{r descriptions, results = "asis"}
+for (m in mods) cat("**", m, "** -- ", uis[[m]]$description, "\n\n", sep = "")
+```
+
+# Population
+
+Thirty-six six-week-old crossbred (Duroc x Large White x Landrace) pigs of
+15-20 kg came from the Livestock and Poultry Breeding Centre of Hubei Province
+and were acclimatised for 7 days without antibiotics (Section 4.1). For the
+pharmacokinetic and *ex vivo* experiments, six healthy pigs and six pigs
+infected intranasally with *H. parasuis* each received a single 2 mg/kg
+intramuscular dose of cefquinome sulfate 2.5% (Section 4.6.1). The infection
+was 10^9 CFU/mL, 1-2 mL per nostril, four times over two consecutive days, and
+the infected pigs were febrile and depressed at 48 h. Blood was sampled at
+0.083-24 h and assayed by HPLC (LOQ 0.05 ug/mL).
+
+The challenge strain HPS42 (serotype 5) was the most virulent of eight
+MIC90 isolates in a BALB/c mouse screen (Supplementary Table S1). Its
+cefquinome MIC/MBC was 1/2 ug/mL in tryptone soya broth and 0.5/1 ug/mL in
+serum (Section 2.2).
+
+```{r population}
+str(uis[["Mi_2021_cefquinome_pkpd_healthy"]]$population, max.level = 1)
+```
+
+# Source trace
+
+| Equation / parameter | Healthy | Diseased | Source location |
+|---|---|---|---|
+| `e0` (effect at zero exposure) | 1.71 | 2.10 | Table 2, printed as "Emax" (its role in Eq. 1) |
+| `emax` (maximal drug effect) | -4.06 | -4.34 | Table 2, printed as "E0" (its role in Eq. 1) |
+| `lec50` (EC50, h) | 33.20 | 47.66 | Table 2 |
+| `lhill` (N) | 3.61 | 3.45 | Table 2 |
+| `mic` (ug/mL) | 0.5 | 0.5 | Section 2.2, HPS42 MIC in serum |
+| `log10_cfu0` | 6 | 6 | Section 4.5.2, inoculum 10^6 CFU/mL |
+| `addSd` | 0 (fixed) | 0 (fixed) | Not reported |
+| Sigmoid equation | | | Section 4.7, Equation (1) |
+| Index AUC24h/MIC | | | Sections 2.5 and 4.7 |
+
+# The sigmoid equation and its naming
+
+Equation (1) of Mi 2021, read from the article's MathML, is
+
+E = Emax - (Emax - E0) x C^N / (C^N + EC50^N)
+
+So the paper's `Emax` is the value at C = 0 and its `E0` the value at
+saturating C. The Table 2 signs agree: `Emax` is positive (net growth in
+drug-free serum) and `E0` is negative (net kill). The packaged models carry the
+same numbers under canonical names (`e0` = paper `Emax`, `emax` = paper `E0`)
+and use the algebraically identical form. This matches the other cefquinome
+PK/PD-index models in the library (`Gao_2025_cefquinome_pkpd_index`,
+`Wei_2026_cefquinome_enrofloxacin_*`).
+
+```{r params}
+par_of <- function(m) {
+  th <- uis[[m]]$theta
+  list(
+    e0 = th[["e0"]], emax = th[["emax"]],
+    ec50 = exp(th[["lec50"]]), hill = exp(th[["lhill"]]), mic = th[["mic"]]
+  )
+}
+pars <- lapply(mods, par_of)
+names(pars) <- c("Healthy", "Diseased")
+
+effect_of <- function(ce, p) p$e0 - (p$e0 - p$emax) * ce^p$hill / (ce^p$hill + p$ec50^p$hill)
+index_for <- function(target_e, p) {
+  uniroot(function(ce) effect_of(ce, p) - target_e, c(1e-6, 1e5), tol = 1e-10)$root
+}
+```
+
+# Back-solving the published targets
+
+Table 2 also gives the AUC24h/MIC values needed for bacteriostatic (E = 0),
+bactericidal (E = -3) and eradication (E = -4) effects. These are printed
+separately from the four sigmoid parameters, so recovering them from the fitted
+curve checks both the transcription and the equation form.
+
+```{r targets}
+published <- list(Healthy = c(23, 41, 51), Diseased = c(39, 70, 110))
+targets <- dplyr::bind_rows(lapply(names(pars), function(g) {
+  tibble::tibble(
+    Group = g,
+    Endpoint = c("Bacteriostatic", "Bactericidal", "Eradication"),
+    E = c(0, -3, -4),
+    back = vapply(c(0, -3, -4), index_for, numeric(1), p = pars[[g]]),
+    pub = published[[g]]
+  )
+})) |>
+  dplyr::mutate(pct = 100 * (back - pub) / pub)
+
+targets |>
+  dplyr::rename(
+    `E (log10 CFU/mL)` = E,
+    `AUC24h/MIC, back-solved (h)` = back,
+    `AUC24h/MIC, Table 2 (h)` = pub,
+    `% diff` = pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Back-solved versus published PK/PD targets (Mi 2021 Table 2).")
+
+dis <- dplyr::filter(targets, Group == "Diseased")
+hea <- dplyr::filter(targets, Group == "Healthy")
+stopifnot(
+  # The diseased column reproduces all three printed targets to within 1%,
+  # which confirms the equation form and the diseased transcription.
+  all(abs(dis$pct) < 1),
+  # The healthy column does NOT reproduce its targets. Pin the values the
+  # printed parameters give, so a transcription change shows up here.
+  abs(hea$back - c(26.13, 50.18, 117.27)) < 0.01
+)
+```
+
+The **diseased** parameters reproduce 39, 70 and 110 h almost exactly. The
+**healthy** parameters do not reproduce their column. The curve built from them
+puts the three effects at
+`r paste(sprintf("%.1f", hea$back), collapse = ", ")` h, not at 23, 41 and
+51 h. Read the other way, the published 23, 41 and 51 h correspond on that curve
+to E =
+`r paste(sprintf("%.2f", effect_of(c(23, 41, 51), pars$Healthy)), collapse = ", ")`
+log10 CFU/mL. No single-digit correction of one healthy parameter closes the
+gap. With `e0` and `emax` as printed, the 23 h and 41 h targets alone imply
+N of about 4.1, and that curve would then put eradication near 87 h rather than
+51 h. The packaged healthy model carries the four printed parameters unaltered;
+see the Errata.
+
+## Replicating the Table 2 fits
+
+```{r figure-sigmoid}
+curves <- dplyr::bind_rows(lapply(names(pars), function(g) {
+  tibble::tibble(Group = g, ce = seq(0, 160, length.out = 600)) |>
+    dplyr::mutate(E = effect_of(ce, pars[[g]]))
+}))
+ggplot(curves, aes(ce, E, colour = Group)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey60") +
+  geom_point(data = targets, aes(pub, E, colour = Group), size = 2.5, shape = 4, stroke = 1.3) +
+  labs(
+    x = "AUC24h/MIC (h)", y = "Change in count over 24 h (log10 CFU/mL)",
+    title = "Inhibitory sigmoid Emax fits, Mi 2021 Table 2",
+    caption = paste(
+      "Curves: packaged models. Crosses: Table 2 targets for E = 0, -3, -4.",
+      "The healthy crosses sit off the healthy curve (see Errata)."
+    )
+  )
+```
+
+## The packaged ODE reproduces the 24 h change
+
+The models spread each interval's change evenly over 24 h, so `log10(bact)`
+must change by exactly `E` over one interval. This solves both packaged models.
+
+```{r ode-check}
+levels_ce <- c(0, 10, 23, 41, 51, 70, 110, 200)
+ode_chk <- dplyr::bind_rows(lapply(seq_along(mods), function(k) {
+  p <- pars[[k]]
+  ev <- do.call(rbind, lapply(seq_along(levels_ce), function(i) {
+    data.frame(
+      id = i, time = c(0, 24), amt = NA_real_, evid = 0L, cmt = "bact",
+      AUC_CEFQ = levels_ce[i] * p$mic, ce_level = levels_ce[i]
+    )
+  }))
+  sim <- rxode2::rxSolve(readModelDb(mods[k]), events = ev, keep = "ce_level") |>
+    as.data.frame()
+  sim |>
+    dplyr::group_by(ce_level) |>
+    dplyr::summarise(
+      dlog = log10(bact[time == 24]) - log10(bact[time == 0]),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Group = names(pars)[k], E = effect_of(ce_level, p), absdiff = abs(dlog - E))
+}))
+
+ode_chk |>
+  dplyr::select(Group, ce_level, dlog, E, absdiff) |>
+  dplyr::rename(
+    `AUC24h/MIC (h)` = ce_level,
+    `Delta log10 bact over 24 h (ODE)` = dlog,
+    `Sigmoid E` = E,
+    `abs diff` = absdiff
+  ) |>
+  knitr::kable(digits = 5, caption = "Change over one 24 h interval: ODE state versus the sigmoid.")
+
+# Same drawn parameters on both sides (no random effects), so the
+# difference is pure solver error and a tight bound is correct.
+stopifnot(max(ode_chk$absdiff) < 1e-4)
+```
+
+## Illustrative ex vivo time-kill trajectories
+
+Figure 3 of Mi 2021 shows the *ex vivo* time-kill curves in serum drawn at each
+sampling time. The paper gives only the sampling time for each curve, not the
+serum concentration, so the figure cannot be reproduced directly. The plot
+below instead shows the packaged models at fixed index levels. Each 24 h
+change matches the range in Figure 3: about +1.7 to +2.1 log10 growth in serum
+drawn late and about -4 log10 at saturating exposure.
+
+```{r timekill}
+tk <- dplyr::bind_rows(lapply(seq_along(mods), function(k) {
+  p <- pars[[k]]
+  lv <- c(0, 20, 35, 50, 80, 150)
+  ev <- do.call(rbind, lapply(seq_along(lv), function(i) {
+    data.frame(
+      id = i, time = seq(0, 24, by = 1), amt = NA_real_, evid = 0L, cmt = "bact",
+      AUC_CEFQ = lv[i] * p$mic, ce_level = lv[i]
+    )
+  }))
+  rxode2::rxSolve(readModelDb(mods[k]), events = ev, keep = "ce_level") |>
+    as.data.frame() |>
+    dplyr::mutate(Group = names(pars)[k])
+}))
+ggplot(tk, aes(time, log_cfu, colour = factor(ce_level))) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~Group) +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  labs(
+    x = "Incubation time (h)", y = "log10 CFU/mL", colour = "AUC24h/MIC (h)",
+    caption = "Packaged models; dotted line is the 10 CFU/mL detection limit."
+  )
+```
+
+# In vivo PK/PD indices (Section 2.5)
+
+Mi 2021 combined the Table 1 non-compartmental results with the serum MIC to
+give in vivo Cmax/MIC and AUC24/MIC. With the packaged `mic` of 0.5 ug/mL:
+
+```{r invivo-index}
+nca_tab1 <- tibble::tibble(
+  Group = c("Healthy", "Diseased"),
+  cmax = c(2.53, 5.75), auc = c(8.61, 15.52),
+  cmax_mic_pub = c(5.05, 11.49), auc_mic_pub = c(17.21, 31.04)
+) |>
+  dplyr::mutate(
+    cmax_mic = cmax / pars[[1]]$mic,
+    auc_mic = auc / pars[[1]]$mic,
+    E_pred = c(
+      effect_of(auc_mic[1], pars$Healthy),
+      effect_of(auc_mic[2], pars$Diseased)
+    )
+  )
+
+nca_tab1 |>
+  dplyr::select(Group, cmax_mic, cmax_mic_pub, auc_mic, auc_mic_pub, E_pred) |>
+  dplyr::rename(
+    `Cmax/MIC (model mic)` = cmax_mic,
+    `Cmax/MIC (Section 2.5)` = cmax_mic_pub,
+    `AUC24/MIC, h (model mic)` = auc_mic,
+    `AUC24/MIC, h (Section 2.5)` = auc_mic_pub,
+    `Predicted 24 h change at that AUC24/MIC` = E_pred
+  ) |>
+  knitr::kable(digits = 2, caption = "In vivo PK/PD indices from Table 1 and MIC = 0.5 ug/mL.")
+
+stopifnot(
+  all(abs(nca_tab1$cmax_mic - nca_tab1$cmax_mic_pub) / nca_tab1$cmax_mic_pub < 0.01),
+  all(abs(nca_tab1$auc_mic - nca_tab1$auc_mic_pub) / nca_tab1$auc_mic_pub < 0.01)
+)
+```
+
+Both published index pairs come back within 1%. So the serum MIC of 0.5 ug/mL
+is the denominator the paper used, and the Table 1 AUC0-inf is the paper's
+AUC24h. At the label dose, the mean in vivo AUC24/MIC against HPS42 is below
+the bacteriostatic target in both groups. The models predict net growth over
+24 h for that strain.
+
+# PKNCA
+
+Mi 2021 publishes no structural pharmacokinetic model, only non-compartmental
+summaries computed in WinNonlin (Table 1). Neither packaged file simulates
+concentrations, so there is no concentration-time profile to give to PKNCA.
+The published NCA values are used directly above, as the paper itself used
+them. The library has a whole-body PBPK model for cefquinome in pigs
+(`Mi_2023_cefquinome_pbpk`) for anyone who needs a concentration engine.
+
+# Monte Carlo PK/PD cutoff (Section 2.6)
+
+Mi 2021 ran a Monte Carlo simulation in Crystal Ball with the bactericidal
+target AUC24h/MIC = 41 h (the printed healthy target). It reported a
+probability of target attainment (PTA) of 90.41% at MIC = 0.125 ug/mL, falling
+to 0% at 0.5 ug/mL, and so a PK/PD cutoff of 0.125 ug/mL. The paper names
+neither the AUC distribution nor its parameters. A **normal** distribution with
+the healthy Table 1 mean and SD (8.61 +/- 2.68 h\*ug/mL) reproduces the
+published PTA. A log-normal one with the same moments does not.
+
+```{r monte-carlo}
+auc_mean <- 8.61
+auc_sd <- 2.68
+target <- 41
+mics <- c(0.03125, 0.0625, 0.125, 0.25, 0.5)
+sdlog <- sqrt(log(1 + (auc_sd / auc_mean)^2))
+meanlog <- log(auc_mean) - sdlog^2 / 2
+
+set.seed(20210122)
+auc_draw <- rnorm(10000, auc_mean, auc_sd)
+
+pta <- tibble::tibble(
+  mic = mics,
+  normal_exact = 100 * pnorm(target * mic, auc_mean, auc_sd, lower.tail = FALSE),
+  normal_mc = vapply(mics, function(m) 100 * mean(auc_draw / m >= target), numeric(1)),
+  lognormal_exact = 100 * plnorm(target * mic, meanlog, sdlog, lower.tail = FALSE)
+)
+pta |>
+  dplyr::mutate(mic = format(mic, drop0trailing = TRUE)) |>
+  dplyr::rename(
+    `MIC (ug/mL)` = mic,
+    `PTA %, normal (exact)` = normal_exact,
+    `PTA %, normal (10,000 draws)` = normal_mc,
+    `PTA %, log-normal (exact)` = lognormal_exact
+  ) |>
+  knitr::kable(digits = 2, caption = "PTA for AUC24h/MIC >= 41 h after 2 mg/kg IM (healthy Table 1 AUC).")
+
+pta_0125 <- pta$normal_exact[pta$mic == 0.125]
+stopifnot(
+  abs(pta_0125 - 90.41) < 0.5,
+  pta$normal_exact[pta$mic == 0.5] < 0.01
+)
+```
+
+The normal distribution gives `r sprintf("%.2f", pta_0125)`% at
+0.125 ug/mL against the published 90.41%, and essentially 0% at 0.5 ug/mL,
+so it reproduces the PK/PD cutoff of 0.125 ug/mL.
+
+The cutoff depends on the printed 41 h target. If the target is instead taken
+from the healthy model's own curve
+(`r sprintf("%.1f", index_for(-3, pars$Healthy))` h), PTA at 0.125 ug/mL
+falls to
+`r sprintf("%.1f", 100 * pnorm(index_for(-3, pars$Healthy) * 0.125, auc_mean, auc_sd, lower.tail = FALSE))`%,
+and the cutoff would be one dilution lower (0.0625 ug/mL).
+
+# Assumptions and deviations
+
+- **No PK model.** Mi 2021 analysed the pharmacokinetics
+  non-compartmentally only. Exposure is the covariate `AUC_CEFQ`, and the index
+  is formed in `model()` as `AUC_CEFQ / mic`. It is not divided by 24 h, unlike
+  Gao 2025.
+- **Serum MIC.** `mic` is fixed at the HPS42 serum MIC of 0.5 ug/mL, not the
+  broth MIC of 1 ug/mL. The Section 2.5 indices confirm it, and the time-kill
+  experiments were run in serum.
+- **Emax and E0 are remapped, not changed.** The packaged `e0` is the paper's
+  `Emax` and `emax` is the paper's `E0`, following Equation (1) and the
+  Table 2 signs. The Section 4.7 prose attaches the two definitions the other
+  way round. The equation is followed because the diseased column reproduces
+  its own printed targets exactly with it.
+- **Time course within the 24 h incubation.** The paper fitted only the 24 h
+  change. The packaged ODE spreads that change evenly over 24 h, so counts
+  between 0 and 24 h are illustrative only. The paper's Figure 3 shows a fast
+  early fall followed by a plateau.
+- **Inoculum.** `log10_cfu0` is fixed at 6 from the 10^6 CFU/mL stated in
+  Section 4.5.2. The Figure 3 curves start near 6.5-6.8 log10 CFU/mL. The
+  starting density does not affect the modelled 24 h change.
+- **No variability.** Table 2 gives point estimates only, with no standard
+  errors, no residual SD and no between-animal variance. So there are no `eta`
+  terms and `addSd` is fixed at zero. The models are for typical-value
+  simulation.
+- **Monte Carlo distribution.** The paper does not state the AUC distribution
+  used in Crystal Ball. The normal distribution with the healthy Table 1 moments
+  is the one that reproduces the published 90.41%.
+- **Cmax/MIC and T>MIC.** Section 4.7 lists Cmax/MIC and T>MIC as candidate
+  indices, but Table 2 reports parameters for AUC24h/MIC only. Only that fit is
+  packaged.
+
+# Errata
+
+- **The healthy Table 2 parameters do not reproduce the healthy targets.**
+  Emax 1.71, E0 -4.06, EC50 33.20 and N 3.61 put E = 0, -3 and -4 at
+  `r paste(sprintf("%.1f", hea$back), collapse = ", ")` h. Table 2 and the
+  abstract give 23, 41 and 51 h, and the Monte Carlo analysis uses the 41 h value. The diseased
+  column, fitted and reported the same way, reproduces its own targets to within
+  1%, so the equation form is not at fault. No one-digit correction of a single
+  healthy parameter reconciles the column. The packaged healthy model carries the
+  printed parameters unchanged.
+- **EC50 unit.** Table 2 prints the EC50 unit as "Log10CFU/mL". EC50 is an
+  AUC24h/MIC value, so its unit is h, as Section 4.7 defines it.
+- **Table 1 units.** Table 1 prints Vz/F in "mL/kg" and Cl/F in "mL/h/kg".
+  Dose / AUC0-inf (2 mg/kg / 8.61 h\*ug/mL = 0.23 L/h/kg) shows these are L/kg
+  and L/h/kg. Neither value is used by the packaged models.
+- **Plasma or serum.** Section 4.5.2 says "plasma samples", while Section 2.2,
+  Table 2 and Figure 3 refer to serum. The models follow the majority usage.
+- No erratum or corrigendum for this article was found on the MDPI article page
+  or by literature search (checked 2026-12-26).
