@@ -1558,6 +1558,8 @@ navbar:
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Caffeine ear tncb (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Caffeine fluidic invitro (Kovar 2022)"
+        href: articles/Kovar_2022_caffeine_diclofenac_permeation.html
       - text: "Caffeine imiquimod24h (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Caffeine imiquimod96h (Szederkenyi 2024)"
@@ -1572,6 +1574,8 @@ navbar:
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Caffeine rt6h (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Caffeine static invitro (Kovar 2022)"
+        href: articles/Kovar_2022_caffeine_diclofenac_permeation.html
       - text: "Caffeine vaseline24h (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Caffeine vaseline96h (Szederkenyi 2024)"
@@ -2852,8 +2856,12 @@ navbar:
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Diclofenac fluidic invitro (Kovar 2022)"
+        href: articles/Kovar_2022_caffeine_diclofenac_permeation.html
       - text: "Diclofenac painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
+      - text: "Diclofenac static invitro (Kovar 2022)"
+        href: articles/Kovar_2022_caffeine_diclofenac_permeation.html
       - text: "Didanosine (Hirt 2009)"
         href: articles/Hirt_2009_didanosine.html
       - text: "Difloxacin crucianCarp (Ma 2023)"
@@ -13138,6 +13146,7 @@ articles:
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
   - articles/Kovar_2020_buprenorphine
+  - articles/Kovar_2022_caffeine_diclofenac_permeation
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse
   - articles/Kratochwil_2021_petesicatib
