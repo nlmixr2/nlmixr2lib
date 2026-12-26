@@ -7790,6 +7790,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Aksenov_2018_uricAcid.R` (Hill-type increase in fractional excretion with `fmax_lsn = 0.56` (fixed) and `p50_lsn = 23000 ng/mL` for hyperuricemic subjects (or 11000 ng/mL for normouricemic subjects) per Aksenov 2018 Table 1).
 - **Notes:** Specific scope; lesinurad-specific. The `p50` parameter differs between hyperuricemic and normouricemic populations in Aksenov 2018; `Fmax` was fixed during estimation. Distinct from `CP_OXY_NGML` (oxypurinol) and `CP_FBX_NGML` (febuxostat).
 
+### CP_MPA_NGML (**canonical for instantaneous mycophenolic acid plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous total mycophenolic acid (MPA, the active immunosuppressant delivered by mycophenolate mofetil and by sodium mycophenolate formulations) plasma concentration supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in exposure-response models that take MPA exposure as the input to a concentration-effect (sigmoid Emax / Imax) equation for lymphocyte suppression.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the driver of an inhibitory sigmoid Emax expression `emin + (e0 - emin) / (1 + (CP_MPA_NGML / ec50)^hill)`. Set to 0 for a drug-free baseline sample so the sigmoid term vanishes and the prediction reduces to `e0`. Reference values observed (beagle dog, Klotsman 2020): steady-state OKV-1001b 270 mg Cmax ~1769 ng/mL, 180 mg Cmax ~626 ng/mL (Table 1); MMF 10 mg/kg q12h 45-min peaks ranged 152-9030 ng/mL across dogs and days (Supplementary Table 2).
+- **Source aliases:**
+  - `X` -- the plasma MPA concentration symbol in the Klotsman 2020 sigmoid Emax equation (Statistical Analysis).
+- **Example models:** `Klotsman_2020_mycophenolicAcid_mmf.R` and `Klotsman_2020_mycophenolicAcid_okv1001b270.R` (inhibitory sigmoid Emax of ex vivo T-cell proliferation against MPA concentration; ED50 = 672 and 279 ng/mL respectively).
+- **Notes:** Specific scope; MPA-specific. Total (not unbound) plasma MPA measured by LC-MS/MS. Member of the `CP_<DRUG>_<UNITS>` plasma-PD-driver family (siblings `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`): an instantaneous, time-varying plasma concentration fed per event record, distinct from a summary exposure metric such as a `CMAX_<DRUG>` or `AUC_<DRUG>`. A future MPA model using a different exposure metric (AUC, trough) should register a parallel canonical rather than overload this name.
+
 ### CP_MORPH_NGML (**canonical for instantaneous morphine plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous plasma concentration of morphine supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only IRT / latent-pain models that take morphine exposure as an external input to a concentration-effect equation.
 - **Units:** ng/mL
