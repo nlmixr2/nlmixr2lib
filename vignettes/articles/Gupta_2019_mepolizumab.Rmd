@@ -1,0 +1,618 @@
+---
+title: "Mepolizumab (Gupta 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mepolizumab (Gupta 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gupta_2019_mepolizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gupta_2019_mepolizumab"))$description`
+* Article: [Gupta et al. (2019) *Pediatr Pulmonol* 54(12):1957-1967](https://doi.org/10.1002/ppul.24508) ([PMC6972599](https://pmc.ncbi.nlm.nih.gov/articles/PMC6972599/))
+* Regulatory review (pediatric variation, Study 200363 Tables 3-4): [EMA/CHMP/547698/2018 (EMEA/H/C/003860/II/0013/G)](https://www.ema.europa.eu/en/documents/variation-report/nucala-h-c-3860-ii-0013-g-epar-assessment-report-variation_en.pdf)
+* Regulatory review (adult 13-study meta-analysis Table 12): [EMA/CHMP/672504/2015 rev. 1 (Nucala EPAR)](https://www.ema.europa.eu/en/documents/assessment-report/nucala-epar-public-assessment-report_en.pdf)
+* Regulatory review (FDA pediatric supplement): [FDA Multi-Disciplinary Review BLA 125526/S-12 (Ref ID 4489958)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/498_125526S12%20mepolizumab%20multidisciplinary%20prea.pdf)
+
+# Population
+
+The model describes the pharmacokinetics of subcutaneous (SC) mepolizumab in
+children aged 6 to 11 years with severe eosinophilic asthma enrolled in Part A
+of the open-label, multinational, repeat-dose Phase 2 Study 200363
+(ClinicalTrials.gov NCT02377427; 13 centers in Japan, Poland, the United
+Kingdom, and the United States; Gupta et al. 2019, Table 1, p. 1960; FDA BLA
+125526/S-12 review, p. 23). Thirty-six children received three SC doses every
+4 weeks (weeks 0, 4, and 8) and contributed 202 sparse plasma samples collected
+at weeks 4 and 8 (pre-dose), week 9 (approximate peak), week 12, and during
+follow-up at weeks 16 and 20:
+
+* **40 mg SC arm (weight <40 kg, n = 26):** mean (SD) age 8.0 (1.8) years,
+  weight 27.4 (4.7) kg (median 27 kg, range 20-37 kg), BMI 16.1 (1.7) kg/m^2,
+  23% female (6/26), baseline geometric mean blood eosinophils 386 cells/uL.
+* **100 mg SC arm (weight >=40 kg, n = 10):** mean (SD) age 10.0 (1.3) years,
+  weight 49.5 (6.3) kg (median 50 kg, range 41-61 kg), BMI 23.1 (2.8) kg/m^2,
+  50% female (5/10), baseline geometric mean blood eosinophils 331 cells/uL.
+* **Overall cohort (N = 36):** mean (SD) age 8.6 (1.9) years (median 8.5 years),
+  weight 33.5 (11.2) kg (median 29 kg, range 20-61 kg), 31% female (11/36),
+  all subjects with normal renal function (median CrCL 114 mL/min, range
+  85.7-135 mL/min).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Gupta_2019_mepolizumab")()$population`).
+
+# Source trace
+
+The primary analysis in Gupta et al. (2019) fitted a two-compartment population
+PK model with first-order SC absorption and elimination in SAS NLMIXED (v9.2),
+with distribution parameters and bioavailability fixed to values from the
+upstream 13-study adult-pediatric mepolizumab meta-analysis (GSK Report
+2015N238436_00). Gupta et al. (2019) Table 2 reports the pediatric clearance,
+absorption rate, allometric exponents, BSV, residual error, and derived exposure
+metrics rounded to 2-3 significant digits, without printing `Vc`, `F`, or the
+fixed adult distribution parameters. Those omitted parameters and the full
+4-digit Study 200363 Part A table (CSR 200363 Table 2.4) are printed in the
+EMA Variation Assessment Report `EMA/CHMP/547698/2018` (Tables 3-4, pp. 18-20)
+and the original Nucala EPAR `EMA/CHMP/672504/2015 rev. 1` (Table 12, p. 28).
+Per-parameter origins are recorded inline in
+`inst/modeldb/specificDrugs/Gupta_2019_mepolizumab.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL` at 70 kg) | `log(0.1968 * 0.76)` (`0.14957 L/day`; `CL/F = 0.1968 L/day`) | EMA/CHMP/547698/2018 Table 4 (p. 20; CSR 200363 Table 2.4: `CL/F` 70 kg = `0.1968 L/day`, SE `0.01618`; Gupta Table 2: `0.20 L/day`) and Table 3 (p. 18: `CL` = `0.150 L/day`, 95% CI `0.125-0.175`, with `F = 0.76`) |
+| `lvc` (`Vc` at 70 kg) | `log(2.56)` (`2.56 L`) | EMA/CHMP/547698/2018 Table 3 (p. 18; Source Table 2.4 of 200363 CSR: `Vc` 70 kg = `2.56 L`, 95% CI `2.21-2.91`) |
+| `lk12` (fixed adult `Q/V2` at 70 kg) | `fixed(log(0.406 / 3.46))` (`0.11734 /day`) | EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28; Report 2015N238436_00: `Q = 0.406 L/day`, `V2 = 3.46 L`) |
+| `lk21` (fixed adult `Q/V3` at 70 kg) | `fixed(log(0.406 / 2.18))` (`0.18624 /day`) | EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28; Report 2015N238436_00: `Q = 0.406 L/day`, `V3 = 2.18 L`) |
+| `lka` (`KA`) | `log(0.1676)` (`0.1676 /day`) | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.1676 /day`, SE `0.01752`; Gupta Table 2: `0.17 /day`) |
+| `lfdepot` (fixed adult `F`) | `fixed(log(0.76))` (`0.76`) | EMA/CHMP/547698/2018 Table 3 (p. 18: `F(%)` fixed to meta-analysis `76%`, 95% CI `71-79`); EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28: `0.76`) |
+| `e_wt_cl_q` (allometric CL exponent) | `0.8443` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.8443`, SE `0.09775`; Gupta Table 2: `0.84`) |
+| `e_wt_vc_vp` (allometric V exponent) | `0.7215` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.7215`, SE `0.07874`; Gupta Table 2: `0.72`) |
+| `etalcl` (`BSV(CL)` variance) | `0.02388` (`15.5%` CV) | EMA/CHMP/547698/2018 Table 4 (p. 20: variance `0.02388`, SE `0.006253`; Gupta Table 2: `15.5%`) |
+| `expSd` (exponential residual SD) | `sqrt(0.02924)` (`0.1710`) | EMA/CHMP/547698/2018 Table 4 (p. 20: variance `0.02924`, SE `0.003204`; Gupta Table 2: `0.029`); log-normal form `Y = IPRED * exp(eps)` from EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment SC ODE with linear elimination | Gupta 2019 Methods (p. 1959); EMA/CHMP/547698/2018 (p. 19) |
+| `cl`, `vc`, `q`, `vp` allometry | `(WT / 70)^e_wt_cl_q` on clearances; `(WT / 70)^e_wt_vc_vp` on volumes | Gupta 2019 Methods (p. 1959) and Table 2; EMA/CHMP/547698/2018 (pp. 18-20) |
+
+# Virtual cohort
+
+Original individual-level observed data are not publicly available. We construct
+two virtual simulation sets:
+
+1. **Trial 200363 Part A virtual cohort (n = 150 per dose arm):** truncated
+   normal baseline body weights matching the published mean, SD, and range of
+   each dosing arm in Study 200363 Part A (`40 mg SC (<40 kg)`: mean 27.4 kg,
+   SD 4.7 kg, range 20-37 kg; `100 mg SC (>=40 kg)`: mean 49.5 kg, SD 6.3 kg,
+   range 41-61 kg), receiving three SC doses every 28 days (days 0, 28, and 56)
+   with sampling through day 168 (week 24) to replicate Gupta et al. (2019)
+   Figure 2.
+2. **Normalized reference-weight cohort (`27 kg / 40 mg SC`, `50 kg / 100 mg SC`,
+   `70 kg / 100 mg SC`):** exact body weights used in Gupta et al. (2019)
+   Table 2 and EMA/CHMP/547698/2018 Table 4, simulated both after a single SC
+   dose (through day 210 for exact `AUC0-inf`, `Cmax`, and `t1/2`) and at
+   steady state (10 SC doses q28d, sampled over days 252-280 for `Cmax,ss` and
+   `Cav`).
+
+```{r cohort}
+set.seed(201912)
+
+rtruncnorm_vec <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean, sd = sd)
+    cand <- cand[cand >= lower & cand <= upper]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+make_partA_cohort <- function(n, dose_mg, wt_mean, wt_sd, wt_min, wt_max,
+                              treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = rtruncnorm_vec(n, wt_mean, wt_sd, wt_min, wt_max),
+    treatment = treatment
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = c(0, 28, 56)) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+
+  obs_times <- sort(unique(c(
+    seq(0, 14, by = 1),
+    seq(16, 28, by = 2),
+    seq(29, 42, by = 1),
+    seq(44, 56, by = 2),
+    seq(57, 70, by = 1),
+    seq(72, 168, by = 2)
+  )))
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_partA <- dplyr::bind_rows(
+  make_partA_cohort(
+    n = 150L, dose_mg = 40, wt_mean = 27.4, wt_sd = 4.7,
+    wt_min = 20, wt_max = 37,
+    treatment = "Mepolizumab SC 40 mg (<40 kg)",
+    id_offset = 0L
+  ),
+  make_partA_cohort(
+    n = 150L, dose_mg = 100, wt_mean = 49.5, wt_sd = 6.3,
+    wt_min = 41, wt_max = 61,
+    treatment = "Mepolizumab SC 100 mg (>=40 kg)",
+    id_offset = 150L
+  )
+)
+stopifnot(!anyDuplicated(unique(events_partA[, c("id", "time", "evid")])))
+
+# Normalized typical-value reference subjects matching Gupta 2019 Table 2 / EMA Table 4
+ref_specs <- tibble::tribble(
+  ~id, ~WT, ~dose_mg, ~treatment,
+  1L,   27,       40, "27 kg (40 mg SC)",
+  2L,   50,      100, "50 kg (100 mg SC)",
+  3L,   70,      100, "70 kg (100 mg SC)"
+)
+
+sd_times <- sort(unique(c(
+  seq(0, 14, by = 0.25),
+  seq(15, 60, by = 1),
+  seq(65, 210, by = 5)
+)))
+
+events_ref_sd <- dplyr::bind_rows(
+  ref_specs |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot"),
+  ref_specs |>
+    tidyr::crossing(time = sd_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::select(id, time, amt, evid, cmt, WT, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+ss_dose_times <- seq(0, 252, by = 28) # 10 doses q28d (>10 half-lives to steady state)
+ss_obs_times  <- sort(unique(c(seq(252, 266, by = 0.25), seq(267, 280, by = 0.5))))
+
+events_ref_ss <- dplyr::bind_rows(
+  ref_specs |>
+    tidyr::crossing(time = ss_dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot"),
+  ref_specs |>
+    tidyr::crossing(time = ss_obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::select(id, time, amt, evid, cmt, WT, treatment) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Gupta_2019_mepolizumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Stochastic Part A cohort simulation (with BSV on CL)
+sim_partA <- rxode2::rxSolve(
+  mod,
+  events = events_partA,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Typical-value Part A simulation at arm mean weights (27.4 kg and 49.5 kg)
+events_partA_typ <- dplyr::bind_rows(
+  make_partA_cohort(
+    n = 1L, dose_mg = 40, wt_mean = 27.4, wt_sd = 0,
+    wt_min = 27.4, wt_max = 27.4,
+    treatment = "Mepolizumab SC 40 mg (<40 kg)",
+    id_offset = 0L
+  ),
+  make_partA_cohort(
+    n = 1L, dose_mg = 100, wt_mean = 49.5, wt_sd = 0,
+    wt_min = 49.5, wt_max = 49.5,
+    treatment = "Mepolizumab SC 100 mg (>=40 kg)",
+    id_offset = 1L
+  )
+)
+
+sim_partA_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_partA_typ,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Deterministic normalized reference-weight solves (single dose and steady state)
+sim_ref_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = events_ref_sd,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_ref_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = events_ref_ss,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity non-negativity checks (allowing integrator atol noise floor)
+stopifnot(
+  all(sim_partA$Cc >= -1e-6 * max(sim_partA$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_ref_sd$Cc >= -1e-6 * max(sim_ref_sd$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_ref_ss$Cc >= -1e-6 * max(sim_ref_ss$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 7, fig.height = 6}
+# Replicates Figure 2 of Gupta et al. (2019): population and individual predicted
+# plasma concentration-time profiles for 40 mg (<40 kg) and 100 mg (>=40 kg) SC q4w x3.
+# Overlaid points show observed median Day 28 Ctrough from FDA BLA 125526/S-12 Table 2.
+vpc_partA <- sim_partA |>
+  dplyr::filter(time >= 1) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+obs_day28 <- tibble::tribble(
+  ~treatment,                        ~time, ~Cc,
+  "Mepolizumab SC 40 mg (<40 kg)",   28,    6.28,
+  "Mepolizumab SC 100 mg (>=40 kg)", 28,    10.50
+)
+
+ggplot(vpc_partA, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#2b8cbe", alpha = 0.25) +
+  geom_line(color = "#08519c", linewidth = 0.8) +
+  geom_line(
+    data = sim_partA_typ |> dplyr::filter(time >= 1),
+    aes(x = time, y = Cc),
+    color = "#d95f02",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
+  geom_point(
+    data = obs_day28,
+    aes(x = time, y = Cc),
+    color = "black",
+    size = 2.5
+  ) +
+  facet_wrap(~treatment, ncol = 1) +
+  scale_y_log10(limits = c(0.1, 60)) +
+  scale_x_continuous(breaks = seq(0, 168, by = 28)) +
+  labs(
+    x = "Time since first dose (days)",
+    y = "Mepolizumab plasma concentration (ug/mL)",
+    title = "Figure 2 -- Simulated plasma concentration-time profiles (Part A)",
+    subtitle = "Solid blue: simulated median (shaded 5th-95th PI); dashed orange: typical profile; black dots: observed Day 28 median Ctrough",
+    caption = "Replicates Figure 2 of Gupta et al. (2019); observed Day 28 medians from FDA BLA 125526/S-12 Table 2."
+  ) +
+  theme_bw()
+```
+
+```{r figure-fda-exposure, fig.width = 7, fig.height = 4.5}
+# Replicates Figures 2-3 of FDA BLA 125526/S-12 review (pp. 26-27): predicted
+# pediatric AUC(0-inf) vs body weight for the Study 200363 weight-tiered regimen
+# (40 mg <40 kg / 100 mg >=40 kg) vs the approved fixed 40 mg SC regimen,
+# compared against the historical adult target exposure (343 ug*day/mL).
+ui <- rxode2::rxode(mod)
+cl_70 <- exp(unname(ui$theta["lcl"]))
+f_sc  <- exp(unname(ui$theta["lfdepot"]))
+e_cl  <- unname(ui$theta["e_wt_cl_q"])
+om_cl <- sqrt(ui$omega["etalcl", "etalcl"])
+
+wt_grid <- seq(15, 70, by = 0.5)
+auc_curve <- dplyr::bind_rows(
+  tibble::tibble(
+    WT = wt_grid,
+    regimen = "Study 200363 tiered (40 mg <40 kg / 100 mg >=40 kg)",
+    dose_mg = ifelse(wt_grid < 40, 40, 100)
+  ),
+  tibble::tibble(
+    WT = wt_grid,
+    regimen = "Approved fixed pediatric dose (40 mg SC q4w)",
+    dose_mg = 40
+  )
+) |>
+  dplyr::mutate(
+    cl_f = (cl_70 / f_sc) * (WT / 70)^e_cl,
+    auc_med = dose_mg / cl_f,
+    auc_lo  = auc_med * exp(-1.96 * om_cl),
+    auc_hi  = auc_med * exp(1.96 * om_cl)
+  )
+
+ggplot(auc_curve, aes(x = WT, y = auc_med)) +
+  geom_ribbon(aes(ymin = auc_lo, ymax = auc_hi), fill = "#756bb1", alpha = 0.25) +
+  geom_line(color = "#54278f", linewidth = 0.8) +
+  geom_hline(yintercept = 343, color = "black", linewidth = 0.6) +
+  geom_hline(yintercept = c(343 / 2, 343 * 2), color = "grey40", linetype = "dashed") +
+  facet_wrap(~regimen) +
+  scale_y_log10(breaks = c(100, 200, 343, 500, 1000, 2000)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Predicted AUC(0-inf) (ug*day/mL)",
+    title = "Pediatric exposure vs body weight (tiered vs fixed 40 mg SC)",
+    subtitle = "Solid line: historical adult target AUC(0-inf) = 343 ug*day/mL; dashed lines: 0.5x to 2x target window",
+    caption = "Replicates exposure-weight relationship in FDA BLA 125526/S-12 Figures 2-3 (pp. 26-27)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on the deterministic normalized reference-weight profiles
+(`27 kg / 40 mg SC`, `50 kg / 100 mg SC`, and `70 kg / 100 mg SC`) for both
+single-dose exposure (`Cmax`, `AUC0-inf`, `t1/2`) and steady-state exposure
+over the 10th q28d dosing interval (`Cmax,ss` and `Cav`), and compare against
+the published model-derived population PK parameter estimates in Gupta et al.
+(2019) Table 2 and EMA/CHMP/547698/2018 Table 4.
+
+```{r pknca}
+# Single-dose PKNCA (normalized reference weights: 27, 50, 70 kg)
+sim_sd_nca <- sim_ref_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time=0 row (extravascular pre-dose Cc = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_ref_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Steady-state PKNCA over the 10th q28d dosing interval (days 252-280)
+sim_ss_nca <- sim_ref_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_df <- events_ref_ss |>
+  dplyr::filter(evid == 1L, time == 252) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 252,
+  end   = 280,
+  cmax  = TRUE,
+  cav   = TRUE,
+  cmin  = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare_sd}
+# Single-dose reference values from Gupta 2019 Table 2 / EMA/CHMP/547698/2018 Table 4
+published_sd <- tibble::tribble(
+  ~treatment,          ~aucinf.obs, ~cmax,   ~half.life,
+  "27 kg (40 mg SC)",  454.39,      10.1960, 23.5582,
+  "50 kg (100 mg SC)", 675.20,      16.3412, 21.8420,
+  "70 kg (100 mg SC)", 508.23,      12.8188, 20.9583
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = published_sd,
+  by            = "treatment",
+  units         = c(
+    aucinf.obs = "ug*day/mL",
+    cmax       = "ug/mL",
+    half.life  = "day"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose simulated vs published typical-value PK metrics (Gupta 2019 Table 2 / EMA/CHMP/547698/2018 Table 4). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_compare_ss}
+# Steady-state reference values (Cmax,ss and Cav) from Gupta 2019 Table 2 / EMA Table 4
+published_ss <- tibble::tribble(
+  ~treatment,          ~cmax,   ~cav,
+  "27 kg (40 mg SC)",  17.7549, 16.2281,
+  "50 kg (100 mg SC)", 28.4559, 24.1142,
+  "70 kg (100 mg SC)", 22.3221, 18.1509
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss_res,
+  reference     = published_ss,
+  by            = "treatment",
+  units         = c(
+    cmax = "ug/mL",
+    cav  = "ug/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Steady-state (q28d) simulated vs published Cmax,ss and Cav (Gupta 2019 Table 2 / EMA/CHMP/547698/2018 Table 4). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_checks}
+# Deterministic typical-value agreement assertions against EMA Table 4 / Gupta Table 2
+sd_res_df <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax", "half.life")) |>
+  dplyr::left_join(
+    published_sd |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+
+stopifnot(
+  nrow(sd_res_df) == 9L,
+  # Measured max abs pct diff across all 9 cells is ~2.3% (AUC and t1/2 < 0.2%)
+  max(abs(sd_res_df$pct_diff)) < 5
+)
+
+ss_res_df <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cav")) |>
+  dplyr::left_join(
+    published_ss |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+
+stopifnot(
+  nrow(ss_res_df) == 6L,
+  # Measured max abs pct diff is ~10.9% on 27 kg Cmax,ss (Cav < 0.2%; 70 kg Cmax,ss ~0.2%)
+  max(abs(ss_res_df$pct_diff)) < 15
+)
+
+# Cross-check simulated Day 28 median Ctrough against FDA BLA 125526/S-12 Table 2
+sim_day28_trough <- sim_partA_typ |>
+  dplyr::filter(time == 28) |>
+  dplyr::select(treatment, sim_ctrough = Cc) |>
+  dplyr::left_join(
+    obs_day28 |> dplyr::rename(obs_ctrough = Cc),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_ctrough / obs_ctrough - 1))
+
+stopifnot(
+  nrow(sim_day28_trough) == 2L,
+  # Measured typical Day 28 Ctrough is within ~5-6% of observed Trial 200363 medians
+  max(abs(sim_day28_trough$pct_diff)) < 15
+)
+```
+
+All single-dose reference PK metrics (`AUC0-inf`, `Cmax`, and `t1/2` at 27, 50,
+and 70 kg) reproduce the published Study 200363 Part A estimates within 2.5%
+(and `AUC0-inf` and `t1/2` within 0.2%). Steady-state `Cav` matches within 0.2%
+at all three weights, and `Cmax,ss` matches within 0.2% at 70 kg, 3.9% at 50 kg,
+and 10.9% at 27 kg. Typical Day 28 trough concentrations also agree within ~6%
+of the observed Study 200363 medians reported in FDA BLA 125526/S-12 Table 2
+(6.28 ug/mL for 40 mg SC and 10.50 ug/mL for 100 mg SC).
+
+# Assumptions and deviations
+
+- **Regulatory-review sourcing of omitted parameters:** Gupta et al. (2019)
+  state that the primary SAS NLMIXED model fixed distribution parameters and
+  subcutaneous bioavailability to previously estimated adult values without
+  printing those constants or `Vc`. The maintainers sourced the exact Study
+  200363 Part A central volume (`Vc = 2.56 L` at 70 kg) and 4-digit parameter
+  estimates (CSR 200363 Table 2.4) from EMA Variation Assessment Report
+  `EMA/CHMP/547698/2018` (Tables 3-4, pp. 18-20), and the upstream 13-study
+  meta-analysis fixed adult parameters (`F = 0.76`, `Q = 0.406 L/day`,
+  `V2 = 3.46 L`, `V3 = 2.18 L`; GSK Report `2015N238436_00`) from the original
+  Nucala EPAR `EMA/CHMP/672504/2015 rev. 1` (Table 12, p. 28).
+- **Allometric scaling of inter-compartmental distribution:** Following the
+  paper's statement that allometric exponents were estimated for clearances and
+  volumes and the EMA CHMP assessment notes (EMA/CHMP/547698/2018, p. 18), both
+  `CL` and `Q` scale with `(WT / 70)^0.8443` while both `Vc` and `Vp` scale
+  with `(WT / 70)^0.7215`, with the adult transfer-rate ratios
+  `k12 = 0.406 / 3.46` and `k21 = 0.406 / 2.18` at 70 kg. This reproduces the
+  reported terminal half-life at all three normalized weights to within 0.01%
+  (23.56 vs 23.56 days at 27 kg; 21.84 vs 21.84 days at 50 kg; 20.96 vs 20.96
+  days at 70 kg).
+- **Steady-state `Cmax,ss` accumulation ratio:** In EMA/CHMP/547698/2018
+  Table 4 (and Gupta et al. 2019 Table 2), the reported `Cmax,ss / Cmax` ratio
+  is identically `1.7414` at 27, 50, and 70 kg, whereas exact two-compartment
+  q28d superposition yields a mildly weight-dependent accumulation ratio
+  (`1.79` at 70 kg to `1.90` at 27 kg) because terminal half-life lengthens from
+  20.96 to 23.56 days at lower weight. As a result, simulated `Cmax,ss` agrees
+  within 0.2% at 70 kg and 3.9% at 50 kg, and reads +10.9% higher at 27 kg.
+- **Residual error scale:** Gupta et al. (2019) Table 2 and EMA/CHMP/547698/2018
+  Table 4 report the residual variance (`0.02924`) without explicitly restating
+  the error equation. Following the upstream meta-analysis residual-error model
+  printed in EMA/CHMP/672504/2015 rev. 1 Table 12 (`Y = IPRED * exp(eps)`), the
+  packaged model encodes log-normal residual error `Cc ~ lnorm(expSd)` with
+  `expSd = sqrt(0.02924) = 0.1710`.
+- **Exploratory NONMEM sensitivity analysis excluded:** Gupta et al. (2019)
+  also briefly describe an exploratory NONMEM re-analysis fixing all adult
+  meta-analysis parameters except `F` (estimated at `105%`, 95% CI `55-155%`),
+  allometric exponents (`0.86` and `0.66`), and an unreported residual error.
+  Consistent with extracting the authors' final primary model, only the primary
+  SAS NLMIXED model (Table 2, Figure 2, Table 3) is packaged.
+- **Virtual cohort assumptions:** Baseline weights were drawn from truncated
+  normal distributions matching Table 1 mean/SD and FDA BLA 125526/S-12 Table 2
+  min/max ranges and held time-invariant over the 20-week Part A window.
+- **Erratum check:** PubMed (PMID 31502421) and CrossRef (`10.1002/ppul.24508`)
+  were checked on 2026-12-26; no errata, corrigenda, or retraction notices were
+  found.

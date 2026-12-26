@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gupta 2019 mepolizumab ([doi:10.1002/ppul.24508](https://doi.org/10.1002/ppul.24508)) -- children aged 6 to 11 years with severe eosinophilic asthma (Study 200363 Part A, with Vc, full-precision Table 2.4 estimates, and fixed adult 13-study meta-analysis distribution parameters sourced from EMA/CHMP/547698/2018 and EMA/CHMP/672504/2015 rev. 1).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

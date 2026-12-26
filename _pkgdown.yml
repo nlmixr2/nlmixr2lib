@@ -6240,6 +6240,8 @@ navbar:
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
+      - text: "Mepolizumab (Gupta 2019)"
+        href: articles/Gupta_2019_mepolizumab.html
       - text: "Mercaptopurine (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
@@ -12596,6 +12598,7 @@ articles:
   - articles/Gupta_2016_amatuximab
   - articles/Gupta_2016_lenvatinib
   - articles/Gupta_2017_ixazomib
+  - articles/Gupta_2019_mepolizumab
   - articles/Gupta_2020_brigatinib_exposure_response
   - articles/Gupta_2021_brigatinib
   - articles/Gupta_2022_brigatinib_exposure_response
