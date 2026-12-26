@@ -10210,6 +10210,10 @@ navbar:
         href: articles/Astrand_2019_ticagrelor.html
       - text: "Ticagrelor (Kang 2026)"
         href: articles/Kang_2026_ticagrelor.html
+      - text: "Ticagrelor morphine (Buszko 2021)"
+        href: articles/Buszko_2021_ticagrelor.html
+      - text: "Ticagrelor placebo (Buszko 2021)"
+        href: articles/Buszko_2021_ticagrelor.html
       - text: "Ticarcillin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Tideglusib dm1 (DiDeo 2025)"
@@ -11890,6 +11894,7 @@ articles:
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
+  - articles/Buszko_2021_ticagrelor
   - articles/ButraguenoLaiseca_2022_piperacillin
   - articles/ButraguenoLaiseca_2024_meropenem
   - articles/ButraguenoLaiseca_2025_teicoplanin

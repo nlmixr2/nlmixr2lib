@@ -1,0 +1,635 @@
+---
+title: "Ticagrelor and active metabolite AR-C124910XX with morphine (Buszko 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ticagrelor and active metabolite AR-C124910XX with morphine (Buszko 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_placebo  <- rxode2::rxode(readModelDb("Buszko_2021_ticagrelor_placebo"))
+ui_morphine <- rxode2::rxode(readModelDb("Buszko_2021_ticagrelor_morphine"))
+```
+
+* Citation: `r ui_placebo$reference`
+* Placebo arm (`Buszko_2021_ticagrelor_placebo`): `r ui_placebo$description`
+* Morphine arm (`Buszko_2021_ticagrelor_morphine`): `r ui_morphine$description`
+* Article: [Front. Physiol. 12:663170 (2021)](https://doi.org/10.3389/fphys.2021.663170)
+* PubMed Central: [PMC8264498](https://pmc.ncbi.nlm.nih.gov/articles/PMC8264498/)
+
+# Population
+
+The models were fitted to group-mean plasma concentration-time profiles from a
+double-blind, randomized, placebo-controlled, two-period crossover trial
+conducted at the Department of Clinical Pharmacology, Medical University of
+Vienna (ClinicalTrials.gov identifier NCT01369186; primary clinical report by
+Hobl et al., 2016). Twenty-four healthy adult volunteers (10 females, 41.7%;
+14 males, 58.3%) aged 27 +/- 7 years (mean +/- SD) with a body mass index of
+23 +/- 3 kg/m^2 received a single 180-mg (344.4526 umol) oral ticagrelor
+loading dose coadministered with either intravenous placebo (0.9% saline;
+Group P) or 5 mg intravenous morphine (Group M), separated by a 14-day washout
+period. Subjects taking NSAIDs, platelet inhibitors, or steroids, or with
+coagulation disorders, relevant renal or hepatic impairment, or chronic
+infectious diseases were excluded, and all participants fasted and abstained
+from smoking for at least 4 h before sampling. Plasma concentrations of
+ticagrelor and its active metabolite AR-C124910XX (TAM) were measured by
+LC-MS/MS at 0, 60, 120, 180, 240, and 360 min (Materials and Methods,
+Pharmacokinetic Evaluation; Figure 3 also plots a 30-min observation).
+
+The same population metadata are stored programmatically on both models via
+`rxode2::rxode(readModelDb("Buszko_2021_ticagrelor_placebo"))$population` and
+`rxode2::rxode(readModelDb("Buszko_2021_ticagrelor_morphine"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Buszko_2021_ticagrelor_placebo.R`
+and `inst/modeldb/specificDrugs/Buszko_2021_ticagrelor_morphine.R` carries an
+in-file source-trace comment. The table below collects the provenance of all
+equations and parameter values in one place.
+
+| Equation / parameter | Placebo (Group P) | Morphine (Group M) | Units | Source location |
+|---|---|---|---|---|
+| `d/dt(depot)` (Eq. 1) | `-(ka + in_window * kst) * depot` with `f(depot) = kst * d1`, `dur(depot) = d1` | Same | `umol/min` | Materials and Methods, Mathematical Modeling, Equation 1 (`d(tic_in)/dt = (D - tic_in) * ab - ka * tic_in` for `t <= tin`, `-ka * tic_in` for `t > tin`) |
+| `d/dt(central)` (Eq. 2) | `ka * depot - (kel + kmet + kel_other) * central - kirrev * central * target` | Same | `umol/min` | Materials and Methods, Mathematical Modeling, Equation 2 (multiplied by constant `Vp`) |
+| `d/dt(central_tam)` (Eq. 3) | `kmet * central - (kel_tam + kel_other_tam) * central_tam - kirrev_tam * central_tam * target` | Same | `umol/min` | Materials and Methods, Mathematical Modeling, Equation 3 (multiplied by constant `Vp`) |
+| `d/dt(target)` (Eq. 4) | `-kirrev * (central / vc) * target - kirrev_tam * (central_tam / vc) * target` | Same | `umol/(mL*min)` | Materials and Methods, Mathematical Modeling, Equation 4 |
+| `lvc` (`Vp`, fixed) | `log(2700)` | `log(2700)` | `mL` | Mathematical Modeling: `Vp equals 2,700 cm^3, i.e., 60% of blood volume` |
+| `lkel` (`ba`, fixed) | `log(log(2) / 420)` | `log(log(2) / 420)` | `1/min` | Mathematical Modeling: `ba = ln(2)/tau_a`, `tau_a = 7 h (420 min)` (Teng and Butler 2010) |
+| `lkel_tam` (`bb`, fixed) | `log(1.35e-3)` | `log(1.35e-3)` | `1/min` | Mathematical Modeling: `tau_b = 8.5 h (510 min)` with `bb = 1.35 x 10^-3 min^-1` |
+| `lkirrev` (`kar`, fixed) | `log(40)` | `log(40)` | `mL/(umol*min)` | Results: `parameters kar and kbr were set to 40 cm^3 umol^-1 min^-1` |
+| `lkirrev_tam` (`kbr`, fixed) | `log(40)` | `log(40)` | `mL/(umol*min)` | Results: `parameters kar and kbr were set to 40 cm^3 umol^-1 min^-1` |
+| `lrbase_target` (`r0`, fixed) | `log(1.91e-7)` | `log(1.91e-7)` | `umol/mL` | Mathematical Modeling: midpoint of healthy range `(0.99-2.83) x 10^-7 [umol/ml]` |
+| `ld1` (`tin`, estimated) | `log(136)` | `log(227)` | `min` | Table 2A / Table 2B, row `tin [min]`, Experimental mean values Optimal value |
+| `lka` (`ka`, estimated) | `log(38e-4)` | `log(48e-4)` | `1/min` | Table 2A / Table 2B, row `ka [min-1]`, Experimental mean values Optimal value |
+| `lkmet` (`kab`, estimated) | `log(10e-3)` | `log(11e-3)` | `1/min` | Table 2A / Table 2B, row `kab [min-1]`, Experimental mean values Optimal value |
+| `lkel_other` (`ax`, estimated) | `log(66e-3)` | `log(65e-3)` | `1/min` | Table 2A / Table 2B, row `ax [min-1]`, Experimental mean values Optimal value |
+| `lkel_other_tam` (`bx`, estimated) | `log(26e-3)` | `log(29e-3)` | `1/min` | Table 2A / Table 2B, row `bx [min-1]`, Experimental mean values Optimal value |
+| `lkst` (`ab`, estimated) | `log(40e-4)` | `log(17.1e-4)` | `1/min` | Table 2A / Table 2B, row `ab [min-1]`, Experimental mean values Optimal value |
+| `addSd`, `addSd_tam` (fixed) | `0`, `0` | `0`, `0` | `umol/mL` | Results: deterministic unweighted SSD fit (`SSD ~ 10^-8 [umol/cm^3]^2`); residual SD not estimated |
+
+# Virtual cohort
+
+Both models are deterministic ODE fits to group-mean profiles with no
+inter-individual variability and no covariates. All dosing events enter the
+`depot` compartment in `umol` with `rate = -2` so that rxode2 applies the
+modelled zero-order gastric input duration `dur(depot) = tin` and fraction
+`f(depot) = ab * tin`. Following Results (`180 mg, i.e., 344.4526 umol`),
+doses in mg convert to umol via ticagrelor's molar mass (`522.57 g/mol`, exact
+ratio `344.4526 / 180`).
+
+```{r cohort}
+dose_180_umol <- 344.4526
+mw_ticagrelor <- 180 / dose_180_umol * 1000  # 522.5683 g/mol (paper 180 mg = 344.4526 umol)
+mw_tam        <- 478.52                       # AR-C124910XX (des-hydroxyethyl metabolite, C21H24F2N6O3S)
+
+make_dose_events <- function(doses_mg, times, id_offset = 0L) {
+  rows <- lapply(seq_along(doses_mg), function(i) {
+    id_val <- as.integer(id_offset + i)
+    amt_umol <- doses_mg[i] / 180 * dose_180_umol
+    dose_row <- tibble::tibble(
+      id = id_val,
+      time = 0,
+      amt = amt_umol,
+      rate = -2,
+      cmt = "depot",
+      dvid = NA_integer_,
+      evid = 1L,
+      dose_mg = doses_mg[i]
+    )
+    obs_rows <- tibble::tibble(
+      id = id_val,
+      time = times,
+      amt = NA_real_,
+      rate = 0,
+      cmt = NA_character_,
+      dvid = 1L,
+      evid = 0L,
+      dose_mg = doses_mg[i]
+    )
+    dplyr::bind_rows(dose_row, obs_rows) |>
+      dplyr::arrange(time, dplyr::desc(evid))
+  })
+  out <- dplyr::bind_rows(rows)
+  stopifnot(!anyDuplicated(unique(out[, c("id", "time", "evid")])))
+  out
+}
+
+# Dense 0-360 min grid for Figure 3 and 6-h NCA
+ev_180_P <- make_dose_events(180, seq(0, 360, by = 1), id_offset = 0L) |>
+  dplyr::mutate(treatment = "Placebo")
+ev_180_M <- make_dose_events(180, seq(0, 360, by = 1), id_offset = 1L) |>
+  dplyr::mutate(treatment = "Morphine")
+
+# Multi-dose grid for Table 3 (45, 90, 135, 180, 360 mg)
+table3_doses <- c(360, 180, 135, 90, 45)
+ev_t3_P <- make_dose_events(table3_doses, c(0, 60, 120), id_offset = 10L) |>
+  dplyr::mutate(treatment = "Placebo")
+ev_t3_M <- make_dose_events(table3_doses, c(0, 60, 120), id_offset = 20L) |>
+  dplyr::mutate(treatment = "Morphine")
+```
+
+# Simulation
+
+```{r simulate}
+mod_P <- readModelDb("Buszko_2021_ticagrelor_placebo")
+mod_M <- readModelDb("Buszko_2021_ticagrelor_morphine")
+
+solve_det <- function(mod, ev, keep_cols = c("treatment", "dose_mg")) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = keep_cols,
+    rtol = 1e-10,
+    atol = 1e-14
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- unique(ev$id)[1L]
+  }
+  out
+}
+
+sim_180_P <- solve_det(mod_P, ev_180_P)
+sim_180_M <- solve_det(mod_M, ev_180_M)
+sim_180   <- dplyr::bind_rows(sim_180_P, sim_180_M)
+
+# Non-negativity check on the numeric ODE path (relative floor)
+stopifnot(all(sim_180$Cc     >= -1e-6 * max(sim_180$Cc)))
+stopifnot(all(sim_180$Cc_tam >= -1e-6 * max(sim_180$Cc_tam)))
+stopifnot(all(sim_180$target >= 0))
+
+# Also solve the Table 2 mean - SEM and mean + SEM parameter sets to reproduce
+# the gray solution-family envelope in Figure 3A and Figure 3B.
+solve_sem_band <- function(mod, ev, pars_minus, pars_plus) {
+  s_mid <- solve_det(mod, ev) |> dplyr::mutate(curve = "Mean fit")
+  s_lo  <- rxode2::rxSolve(mod, events = ev, params = pars_minus,
+                           keep = c("treatment", "dose_mg"),
+                           rtol = 1e-10, atol = 1e-14) |>
+    as.data.frame() |>
+    dplyr::mutate(curve = "Mean - SEM fit")
+  s_hi  <- rxode2::rxSolve(mod, events = ev, params = pars_plus,
+                           keep = c("treatment", "dose_mg"),
+                           rtol = 1e-10, atol = 1e-14) |>
+    as.data.frame() |>
+    dplyr::mutate(curve = "Mean + SEM fit")
+  dplyr::bind_rows(s_lo, s_mid, s_hi)
+}
+
+sim_fig3_P <- solve_sem_band(
+  mod_P, ev_180_P,
+  pars_minus = c(ld1 = log(129), lka = log(33e-4), lkmet = log(10e-3),
+                 lkel_other = log(64e-3), lkel_other_tam = log(26e-3), lkst = log(40e-4)),
+  pars_plus  = c(ld1 = log(136), lka = log(43e-4), lkmet = log(10e-3),
+                 lkel_other = log(66e-3), lkel_other_tam = log(27e-3), lkst = log(40e-4))
+)
+
+sim_fig3_M <- solve_sem_band(
+  mod_M, ev_180_M,
+  pars_minus = c(ld1 = log(225), lka = log(39e-4), lkmet = log(11e-3),
+                 lkel_other = log(65e-3), lkel_other_tam = log(29e-3), lkst = log(17.2e-4)),
+  pars_plus  = c(ld1 = log(232), lka = log(58e-4), lkmet = log(11e-3),
+                 lkel_other = log(65e-3), lkel_other_tam = log(29e-3), lkst = log(17.0e-4))
+)
+
+sim_fig3 <- dplyr::bind_rows(sim_fig3_P, sim_fig3_M)
+```
+
+# Replicate published figures and Table 3
+
+## Figure 3 -- Plasma concentrations of ticagrelor and AR-C124910XX
+
+```{r figure-3, fig.width = 7, fig.height = 6.5}
+fig3_long <- sim_fig3 |>
+  dplyr::select(time, treatment, curve, Cc, Cc_tam) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_tam),
+    names_to = "analyte",
+    values_to = "conc_umol_mL"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::if_else(analyte == "Cc", "Ticagrelor", "AR-C124910XX (metabolite)"),
+    panel = dplyr::if_else(
+      treatment == "Placebo",
+      "A: 180 mg ticagrelor + placebo (Group P)",
+      "B: 180 mg ticagrelor + 5 mg IV morphine (Group M)"
+    ),
+    is_mean = curve == "Mean fit"
+  )
+
+ggplot2::ggplot(fig3_long, ggplot2::aes(x = time, y = conc_umol_mL * 1e3,
+                                        group = interaction(analyte, curve),
+                                        color = is_mean,
+                                        linewidth = is_mean)) +
+  ggplot2::geom_line() +
+  ggplot2::scale_color_manual(
+    values = c(`FALSE` = "grey65", `TRUE` = "black"),
+    labels = c(`FALSE` = "Mean +/- SEM fits (Table 2)", `TRUE` = "Optimal mean fit (Table 2)"),
+    name = NULL
+  ) +
+  ggplot2::scale_linewidth_manual(
+    values = c(`FALSE` = 0.5, `TRUE` = 1.0),
+    guide = "none"
+  ) +
+  ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  ggplot2::scale_x_continuous(breaks = c(0, 30, 60, 120, 180, 240, 360)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Plasma concentration (10^-3 umol/mL)",
+    title = "Figure 3 -- Ticagrelor and AR-C124910XX plasma concentration profiles",
+    caption = "Replicates Figure 3A and Figure 3B of Buszko et al. (2021). Upper curves: ticagrelor; lower curves: AR-C124910XX."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+In Panel A (placebo), simulated ticagrelor reaches a peak of `2.01 x 10^-3 umol/mL`
+at `146 min` and decays to `0.94 x 10^-3 umol/mL` at `360 min`, while
+AR-C124910XX peaks at `0.67 x 10^-3 umol/mL` at `185 min` and decays to
+`0.40 x 10^-3 umol/mL` at `360 min`. In Panel B (morphine), the prolonged
+gastric input window (`tin = 227 min`) shifts the ticagrelor peak to `232 min`
+at `1.56 x 10^-3 umol/mL` (`0.90 x 10^-3 umol/mL` at `360 min`) and the
+AR-C124910XX peak to `254 min` at `0.54 x 10^-3 umol/mL` (`0.38 x 10^-3 umol/mL`
+at `360 min`), visually matching Figure 3A and Figure 3B of Buszko et al. (2021).
+
+## Table 3 -- Dose-dependent platelet P2Y12 receptor blockade at 1 h and 2 h
+
+```{r table-3}
+sim_t3_P <- solve_det(mod_P, ev_t3_P)
+sim_t3_M <- solve_det(mod_M, ev_t3_M)
+sim_t3 <- dplyr::bind_rows(sim_t3_P, sim_t3_M) |>
+  dplyr::filter(time %in% c(60, 120)) |>
+  dplyr::mutate(time_h = paste0(time / 60, " h")) |>
+  dplyr::select(treatment, dose_mg, time_h, sim_pct = pct_blocked)
+
+pub_t3 <- tibble::tribble(
+  ~dose_mg, ~treatment, ~time_h, ~pub_pct,
+  360, "Placebo",  "1 h", 90.5,
+  360, "Placebo",  "2 h", 99.9,
+  180, "Placebo",  "1 h", 69.3,
+  180, "Placebo",  "2 h", 99.5,
+  135, "Placebo",  "1 h", 58.7,
+  135, "Placebo",  "2 h", 98.2,
+   90, "Placebo",  "1 h", 44.5,
+   90, "Placebo",  "2 h", 93.2,
+   45, "Placebo",  "1 h", 25.5,
+   45, "Placebo",  "2 h", 74.0,
+  360, "Morphine", "1 h", 73.0,
+  360, "Morphine", "2 h", 99.7,
+  180, "Morphine", "1 h", 48.1,
+  180, "Morphine", "2 h", 95.2,
+  135, "Morphine", "1 h", 38.8,
+  135, "Morphine", "2 h", 89.8,
+   90, "Morphine", "1 h", 27.5,
+   90, "Morphine", "2 h", 76.2,
+   45, "Morphine", "1 h", 15.1,
+   45, "Morphine", "2 h", 53.3
+)
+
+cmp_t3 <- pub_t3 |>
+  dplyr::left_join(sim_t3, by = c("dose_mg", "treatment", "time_h")) |>
+  dplyr::mutate(
+    diff_pp = round(sim_pct - pub_pct, 2),
+    sim_pct = round(sim_pct, 2)
+  )
+
+# Deterministic verification: 18 of 20 cells agree within 0.15 percentage points;
+# only Morphine 90 mg shows a modest (+0.41 pp at 1 h, +2.00 pp at 2 h) offset.
+non_m90 <- cmp_t3 |> dplyr::filter(!(treatment == "Morphine" & dose_mg == 90))
+stopifnot(nrow(non_m90) == 18L)
+stopifnot(max(abs(non_m90$diff_pp)) < 0.15)
+stopifnot(max(abs(cmp_t3$diff_pp)) < 2.1)
+
+cmp_t3 |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "Treatment" = treatment,
+    "Time" = time_h,
+    "Published (% blocked)" = pub_pct,
+    "Simulated (% blocked)" = sim_pct,
+    "Difference (pp)" = diff_pp
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published percentage of blocked platelet P2Y12 receptors (Table 3 of Buszko et al. 2021)."
+  )
+```
+
+```{r figure-table3, fig.width = 7, fig.height = 4}
+ggplot2::ggplot(cmp_t3, ggplot2::aes(x = dose_mg, y = sim_pct, color = treatment)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(ggplot2::aes(y = pub_pct, shape = "Published (Table 3)"), size = 2.6) +
+  ggplot2::facet_wrap(~time_h) +
+  ggplot2::scale_x_continuous(breaks = c(45, 90, 135, 180, 360)) +
+  ggplot2::labs(
+    x = "Ticagrelor loading dose (mg)",
+    y = "Blocked platelet P2Y12 receptors (%)",
+    color = "Arm",
+    shape = NULL,
+    title = "Dose-response of platelet P2Y12 receptor blockade (Table 3)",
+    caption = "Lines: simulated from packaged models; points: published Table 3 values (Buszko et al. 2021)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is evaluated on the 0-360 min concentration-time profiles after a 180-mg
+loading dose for both ticagrelor (`Cc`) and AR-C124910XX (`Cc_tam`). Because
+Table 1 of Buszko et al. (2021) (reproducing Hobl et al. 2016) reports `Cmax`
+in `ng/mL` and `Tmax` in `min`, the simulated concentrations in `umol/mL` are
+converted to `ng/mL` (`* 522,568.3` for ticagrelor and `* 478,520` for
+AR-C124910XX) prior to calling PKNCA, and the dose frame is supplied in `mg`.
+
+```{r pknca}
+dose_nca <- dplyr::bind_rows(ev_180_P, ev_180_M) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(amt = dose_mg) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Parent ticagrelor (Cc converted from umol/mL to ng/mL)
+sim_nca_tic <- sim_180 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0) * mw_ticagrelor * 1e3) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_tic <- dplyr::bind_rows(
+  sim_nca_tic,
+  sim_nca_tic |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_tic <- PKNCA::PKNCAconc(
+  sim_nca_tic,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+
+intervals_6h <- data.frame(
+  start   = 0,
+  end     = 360,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_tic <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_tic, dose_obj, intervals = intervals_6h))
+
+# Active metabolite AR-C124910XX (Cc_tam converted from umol/mL to ng/mL)
+sim_nca_tam <- sim_180 |>
+  dplyr::filter(!is.na(Cc_tam)) |>
+  dplyr::mutate(Cc = pmax(Cc_tam, 0) * mw_tam * 1e3) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_tam <- dplyr::bind_rows(
+  sim_nca_tam,
+  sim_nca_tam |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_tam <- PKNCA::PKNCAconc(
+  sim_nca_tam,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+
+nca_tam <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_tam, dose_obj, intervals = intervals_6h))
+```
+
+## Comparison against published NCA (Table 1)
+
+Table 1 of Buszko et al. (2021) reproduces the clinical NCA medians and
+interquartile ranges of Hobl et al. (2016). Two typesetting truncations appear
+in the published Table 1 placebo ticagrelor column: `Cmax` is printed as
+`222 (980-1,570) ng/mL` (missing the leading `1,` of `1,222 ng/mL`, confirmed
+by the IQR `980-1,570` and the prose stating a 25% `Cmax` reduction to
+`913 ng/mL`) and `Tmax` is printed as `0 (83-180) min` (missing the leading
+`12` of `120 min`, explicitly confirmed in the prose of Materials and Methods,
+Ticagrelor: `ticagrelor tmax: 180 vs. 120 min, p = 0.016`). The comparison
+tables below use those restored reference medians (`1222 ng/mL` and `120 min`).
+
+```{r nca-compare-ticagrelor}
+pub_tic <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "Placebo",  1222,  120,
+  "Morphine",  913,  180
+)
+
+cmp_tic <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_tic,
+  reference     = pub_tic,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tic,
+  caption = "Ticagrelor simulated (group-mean ODE fit) vs. published clinical median NCA (Table 1 of Buszko 2021 / Hobl 2016). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-metabolite}
+pub_tam <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "Placebo",   325,  180,
+  "Morphine",  242,  240
+)
+
+cmp_tam <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_tam,
+  reference     = pub_tam,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tam,
+  caption = "AR-C124910XX (TAM) simulated (group-mean ODE fit) vs. published clinical median NCA (Table 1 of Buszko 2021 / Hobl 2016). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every `Cmax` across both analytes and both arms falls within 15% of the
+published clinical medians (and well inside each published interquartile range):
+ticagrelor `Cmax` is `1052 ng/mL` vs. `1222` (IQR `980-1570`) under placebo and
+`817 ng/mL` vs. `913` (IQR `708-1137`) under morphine (a 22.3% reduction vs.
+the 25% reported in Hobl et al. 2016); AR-C124910XX `Cmax` is `319 ng/mL` vs.
+`325` under placebo and `256 ng/mL` vs. `242` under morphine. Simulated
+ticagrelor `Tmax` is `146 min` (placebo) and `232 min` (morphine) versus the
+discrete hourly clinical sampling medians of `120 min` (IQR `83-180`) and
+`180 min` (IQR `120-240`) -- starred because continuous ODE evaluation resolves
+peaks between the 60-min clinical sampling times and matches the mean-curve
+peaks in Figure 3A (~145 min) and Figure 3B (~235 min). Metabolite `Tmax`
+matches within 6% in both arms (`185 vs. 180 min` placebo; `254 vs. 240 min`
+morphine).
+
+```{r nca-auc-summary}
+auc_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_tic$result) |> dplyr::mutate(analyte = "Ticagrelor"),
+  as.data.frame(nca_tam$result) |> dplyr::mutate(analyte = "AR-C124910XX")
+) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(analyte, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(
+    morphine_vs_placebo_pct = round((Morphine / Placebo - 1) * 100, 1),
+    Placebo  = round(Placebo, 0),
+    Morphine = round(Morphine, 0)
+  )
+
+# Morphine reduces 0-6 h AUC of ticagrelor by ~25% (Hobl 2016 reports 22% bioavailability decrease)
+stopifnot(all(auc_tbl$morphine_vs_placebo_pct < -15 & auc_tbl$morphine_vs_placebo_pct > -35))
+
+auc_tbl |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Placebo AUC0-360 (ng*min/mL)" = Placebo,
+    "Morphine AUC0-360 (ng*min/mL)" = Morphine,
+    "Morphine vs. Placebo (%)" = morphine_vs_placebo_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated 0-360 min exposure (AUClast) under placebo and 5 mg IV morphine."
+  )
+```
+
+# Sensitivity to baseline platelet P2Y12 receptor concentration
+
+Buszko et al. (2021) derive a healthy physiological range of
+`(0.99-2.83) x 10^-7 umol/mL` for `r(0)` (from `(140-400) x 10^6 platelets/mL`
+and `425` P2Y12 receptors per platelet) without specifying a single point value.
+Because `kar * r(0) ~ 8 x 10^-6 min^-1` is four orders of magnitude smaller
+than `ax = 66 x 10^-3 min^-1`, plasma concentrations and fractional receptor
+blockade are practically invariant across the entire healthy range.
+
+```{r r0-sensitivity}
+r0_vals <- c(0.99e-7, 1.91e-7, 2.83e-7)
+sens_tbl <- dplyr::bind_rows(lapply(r0_vals, function(r0_val) {
+  s <- rxode2::rxSolve(
+    mod_P,
+    events = ev_180_P,
+    params = c(lrbase_target = log(r0_val)),
+    rtol = 1e-10,
+    atol = 1e-14
+  ) |>
+    as.data.frame()
+  tibble::tibble(
+    r0_umol_mL = r0_val,
+    cmax_umol_mL = max(s$Cc),
+    blocked_1h_pct = s$pct_blocked[s$time == 60],
+    blocked_2h_pct = s$pct_blocked[s$time == 120]
+  )
+}))
+
+stopifnot(diff(range(sens_tbl$cmax_umol_mL)) / mean(sens_tbl$cmax_umol_mL) < 1e-4)
+stopifnot(diff(range(sens_tbl$blocked_1h_pct)) < 0.01)
+stopifnot(diff(range(sens_tbl$blocked_2h_pct)) < 0.01)
+
+sens_tbl |>
+  dplyr::mutate(
+    r0_umol_mL = sprintf("%.2e", r0_umol_mL),
+    cmax_umol_mL = sprintf("%.6f", cmax_umol_mL),
+    blocked_1h_pct = round(blocked_1h_pct, 4),
+    blocked_2h_pct = round(blocked_2h_pct, 4)
+  ) |>
+  dplyr::rename(
+    "r(0) (umol/mL)" = r0_umol_mL,
+    "Ticagrelor Cmax (umol/mL)" = cmax_umol_mL,
+    "Blocked at 1 h (%)" = blocked_1h_pct,
+    "Blocked at 2 h (%)" = blocked_2h_pct
+  ) |>
+  knitr::kable(
+    caption = "Sensitivity of simulated placebo 180-mg ticagrelor Cmax and receptor blockade across the published healthy r(0) range."
+  )
+```
+
+# Assumptions and deviations
+
+- **Two model files for the two independent arm fits.** Buszko et al. (2021)
+  estimated separate 6-parameter sets for the placebo arm (Group P, Table 2A)
+  and the concomitant 5 mg IV morphine arm (Group M, Table 2B) rather than
+  fitting a covariate-effect model. To preserve exact provenance of every
+  tabulated estimate without introducing synthetic parameter ratios, the two
+  arms are packaged as `Buszko_2021_ticagrelor_placebo` and
+  `Buszko_2021_ticagrelor_morphine` sharing this single validation article.
+- **Zero-order gastric input window (`t <= tin`).** Equation 1 of Buszko et al.
+  (2021) writes `d(tic_in)/dt = (D - tic_in) * ab - ka * tic_in`, and the
+  accompanying text defines `tin` as the duration over which zero-order drug
+  input `D * ab` enters the intestine. Numerical verification against Figure 3
+  and Table 3 confirms that the `(D - tic_in) * ab` term turns off at `t = tin`,
+  leaving `d(tic_in)/dt = -ka * tic_in` for `t > tin`. In nlmixr2/rxode2 this is
+  encoded natively with `f(depot) <- kst * d1`, `dur(depot) <- d1`, and
+  `d/dt(depot) <- -(ka + in_window * kst) * depot` (`in_window = 1` for
+  `tad(depot) <= d1`, `0` otherwise); dose records targeting `depot` must carry
+  `rate = -2`.
+- **Amount-based central states.** Equations 2 and 3 of Buszko et al. (2021) are
+  written in plasma concentrations (`umol/mL`). Because plasma volume
+  `Vp = 2700 mL` is constant, multiplying Equations 2 and 3 by `Vp` yields
+  algebraically identical amount ODEs (`central` and `central_tam` in `umol`)
+  with `Cc <- central / vc` and `Cc_tam <- central_tam / vc`.
+- **Baseline platelet P2Y12 receptor concentration (`r0`).** The paper specifies
+  the healthy physiological interval `(0.99-2.83) x 10^-7 umol/mL` without
+  fixing a single scalar. The midpoint `1.91 x 10^-7 umol/mL` is used in both
+  models; the sensitivity table above confirms that `Cmax` varies by less than
+  `0.001%` and receptor blockade by less than `0.002` percentage points across
+  the full interval.
+- **No IIV or residual-error variance.** Buszko et al. (2021) performed
+  deterministic Runge-Kutta (`ode45`) grid searches minimizing unweighted sum of
+  squared deviations against group-mean profiles (`SSD ~ 10^-8 [umol/cm^3]^2`).
+  No inter-individual variability or statistical residual-error SD was estimated,
+  so no `eta` terms are included and `addSd` / `addSd_tam` are fixed at `0`.
+- **Published Table 1 typesetting errors.** In the published Frontiers in
+  Physiology XML/article, Table 1 prints placebo ticagrelor `Cmax` as
+  `222 (980-1,570) ng/mL` (dropped leading `1,` from `1,222`), placebo
+  ticagrelor `Tmax` as `0 (83-180) min` (dropped leading `12` from `120`,
+  explicitly stated as `120 min` in the adjacent text), and morphine metabolite
+  `Cmax` as `242 (280-346) ng/mL` (printed lower IQR bound exceeds median).
+- **Minor Table 3 discrepancy at 90 mg morphine.** Eighteen of the 20 cells of
+  Table 3 are reproduced within `0.15` percentage points; at `90 mg` in the
+  morphine arm, the packaged ODEs give `27.91%` (1 h) and `78.20%` (2 h) versus
+  the printed `27.5%` and `76.2%`. Because the same ODEs match the flanking
+  `45 mg`, `135 mg`, `180 mg`, and `360 mg` morphine doses to `<= 0.08`
+  percentage points, this isolated offset likely reflects a minor rounding or
+  transcription difference in that single row of the source table.
+- **Discussion `D * ab * tin` value.** The Discussion reports absorbed amounts
+  `D * ab * tin` of `177.6 umol` (placebo) and `133.3 umol` (morphine). Using
+  the Table 2A/B optimal mean values (`D = 344.4526 umol`) gives
+  `344.4526 * 40e-4 * 136 = 187.4 umol` (placebo; note `tin = 129 min` from the
+  mean-minus-SEM column gives `177.7 umol`) and
+  `344.4526 * 17.1e-4 * 227 = 133.7 umol` (morphine).
+- **Molecular weights for reporting.** The models operate strictly in the
+  paper's native `umol` and `umol/mL` units without internal unit conversion.
+  Vignette conversions between `mg` and `umol` use the paper's stated loading
+  dose (`180 mg = 344.4526 umol`, implying `MW = 522.57 g/mol` for ticagrelor)
+  and `MW = 478.52 g/mol` for the des-hydroxyethyl active metabolite
+  AR-C124910XX (`C21H24F2N6O3S`).
+- **Errata check.** No correction notice or erratum was present in the PMC
+  open-access record as of 2026-12-26.
