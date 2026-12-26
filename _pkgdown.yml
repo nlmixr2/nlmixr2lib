@@ -5274,6 +5274,8 @@ navbar:
         href: articles/Kengo_2024_clofazimine_ddi.html
       - text: "Isoniazid (Kloprogge 2020)"
         href: articles/Kloprogge_2020_tuberculosis.html
+      - text: "Isoniazid (Mathad 2022)"
+        href: articles/Mathad_2022_rifapentine_isoniazid.html
       - text: "Isoniazid (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Isoniazid (Seng 2015)"
@@ -8768,6 +8770,8 @@ navbar:
         href: articles/Francis_2019_rifapentine.html
       - text: "Rifapentine (Janssen 2025)"
         href: articles/Janssen_2025_rifapentine_isoniazid.html
+      - text: "Rifapentine (Mathad 2022)"
+        href: articles/Mathad_2022_rifapentine_isoniazid.html
       - text: "Rifapentine (Savic 2017)"
         href: articles/Savic_2017_rifapentine.html
       - text: "Rifapentine (Zvada 2010)"
@@ -13542,6 +13546,7 @@ articles:
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
   - articles/Matcha_2025_amikacin
+  - articles/Mathad_2022_rifapentine_isoniazid
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
   - articles/Mauro_2025_nilotinib
