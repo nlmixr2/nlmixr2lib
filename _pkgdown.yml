@@ -10576,6 +10576,10 @@ navbar:
         href: articles/Sheiner_1979_tubocurarine.html
       - text: "Tucatinib (Zhang 2024)"
         href: articles/Zhang_2024_tucatinib.html
+      - text: "Tulathromycin lung auc168mic (Guo 2021)"
+        href: articles/Guo_2021_tulathromycin.html
+      - text: "Tulathromycin lung auc72mic (Guo 2021)"
+        href: articles/Guo_2021_tulathromycin.html
       - text: "Tulathromycin pkpd 10mgkg (Zhao 2018)"
         href: articles/Zhao_2018_tulathromycin.html
       - text: "Tulathromycin pkpd 1mgkg (Zhao 2018)"
@@ -10588,6 +10592,10 @@ navbar:
         href: articles/Zhou_2017b_tulathromycin.html
       - text: "Tulathromycin pkpd transudate (Zhou 2017)"
         href: articles/Zhou_2017_tulathromycin.html
+      - text: "Tulathromycin serum auc168mic (Guo 2021)"
+        href: articles/Guo_2021_tulathromycin.html
+      - text: "Tulathromycin serum auc72mic (Guo 2021)"
+        href: articles/Guo_2021_tulathromycin.html
       - text: "Tumor targeted bsab mpbpk (Spinosa 2026)"
         href: articles/Spinosa_2026_bispecific_mpbpk.html
       - text: "TuroctocogAlfa (Tiede 2021)"
@@ -12587,6 +12595,7 @@ articles:
   - articles/Gumbo_2026_ethambutol
   - articles/Guo_2016_taurocholate_schh
   - articles/Guo_2020_valproic_acid
+  - articles/Guo_2021_tulathromycin
   - articles/Guo_2022_PF_06939999
   - articles/Guo_2022_ciprofloxacin
   - articles/Guo_2025_glp1ReceptorAgonists_mbma
