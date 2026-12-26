@@ -1,0 +1,272 @@
+---
+title: "Apixaban in dogs (Herrera 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Apixaban in dogs (Herrera 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Herrera_2021_apixaban_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Herrera_2021_apixaban_dog"))$description`
+* Article: <https://doi.org/10.3389/fvets.2021.702821>
+
+Herrera and colleagues characterised the pharmacokinetics and anticoagulant
+activity of the direct factor-Xa inhibitor apixaban in healthy dogs, following a
+single intravenous (IV) dose and, after a washout, a single oral (PO) dose. The
+disposition was described by a one-compartment model; oral input was first order
+with a lag time for capsule dissolution and gastric emptying. The
+apixaban-calibrated anti-Xa chromogenic bioassay response was related to the
+plasma apixaban concentration by a direct (instantaneous) Emax function.
+
+# Population
+
+Six University-owned, healthy, adult mixed-breed dogs (four female, two male),
+aged 4.1-6.4 years and weighing 10.5-17.2 kg, each received apixaban by slow IV
+bolus (custom 2.5 mg/mL formulation, mean delivered dose 0.18 mg/kg) and, after a
+minimum two-week washout, a single oral dose (custom 2-3 mg capsules, mean
+0.20 mg/kg) while fasted. Plasma apixaban was quantitated by LC-MS/MS and anti-Xa
+activity by a chromogenic bioassay (Materials and Methods; Results "Intravenous
+Apixaban" and "Oral Apixaban").
+
+Compartmental analysis was performed in Phoenix WinNonlin. A one-compartment
+model was selected for the IV data by the principle of parsimony (two of six dogs
+marginally favoured two compartments), and a one-compartment model with
+first-order input and a lag time for the oral data. The oral fit used five dogs;
+dog 6 could not be fitted because concentrations were still rising at the last
+sampling time. Parameters were reported as per-dog estimates with the cohort mean;
+no mixed-effects random effects or residual error were estimated, so the packaged
+model is a typical-value (deterministic) structural model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Herrera_2021_apixaban_dog")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Herrera_2021_apixaban_dog.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL)   | 33.8 mL/h/kg = 0.0338 L/h/kg | Table 1 (IV), CL mean |
+| `lvc` (Vc)   | 177.0 mL/kg = 0.177 L/kg | Table 1 (IV), Vd mean |
+| `lka` (K01)  | 0.5 /h | Table 3 (PO), K01 mean |
+| `ltlag` (TLag) | 2.0 h | Table 3 (PO), TLag mean |
+| `lfdepot` (F) | 0.284 | Results "Oral Apixaban" / Table 3, F mean 28.4% |
+| `lemax` (Emax) | 1400.5 ng/mL | Table 2, Emax |
+| `lec50` (EC50) | 1344.7 ng/mL | Table 2, EC50 |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Methods "PK and PD Modeling", one-compartment IV + first-order oral input with lag |
+| `aXa = emax*Cc/(Cc+ec50)` | n/a | Methods "PK and PD Modeling" (E = Emax*C/(C+EC50)); Figure 2A |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The model carries no
+between-subject variability (the authors fitted individual dogs and reported
+cohort means), so a single typical-value profile per route reproduces the mean
+fit lines the authors plotted in Figures 1 and 5. Because clearance and central
+volume both scale linearly with body weight and the dose is given per kilogram,
+the predicted concentration is independent of the body weight chosen; a
+representative 13 kg dog is used.
+
+```{r cohort}
+wt <- 13 # kg; representative, cancels out of the concentration prediction
+dose_iv <- 0.18 * wt # mg
+dose_po <- 0.20 * wt # mg
+
+# The model has two `~` output endpoints (Cc and aXa). For such a model the
+# observation records must carry an ODE-state `cmt` AND a `dvid` together;
+# rxSolve then returns every model-defined variable (Cc and aXa) as a column.
+make_events <- function(dose, dose_cmt, obs_times, route, id) {
+  dplyr::bind_rows(
+    data.frame(time = 0, amt = dose, evid = 1L, cmt = dose_cmt, dvid = NA_integer_),
+    data.frame(time = obs_times, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::mutate(dosegroup = route, id = id, WT = wt)
+}
+
+events_iv <- make_events(dose_iv, "central", seq(0, 24, by = 0.1), "IV", 1L)
+events_po <- make_events(dose_po, "depot", seq(0, 30, by = 0.1), "PO", 2L)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Herrera_2021_apixaban_dog") |> rxode2::zeroRe()
+
+sim_iv <- rxode2::rxSolve(mod, events = events_iv, keep = "dosegroup", returnType = "data.frame")
+sim_po <- rxode2::rxSolve(mod, events = events_po, keep = "dosegroup", returnType = "data.frame")
+# Each route is solved as a single subject, so rxSolve drops the id column;
+# restore it for the per-route PKNCA grouping below.
+sim_iv$id <- 1L
+sim_po$id <- 2L
+sim <- dplyr::bind_rows(sim_iv, sim_po)
+```
+
+# Replicate published figures
+
+```{r figure-1-5-conc}
+# Replicates the red one-compartment fit lines of Figure 1 (IV) and Figure 5
+# (PO): plasma apixaban concentration vs time.
+sim |>
+  dplyr::filter(Cc > 0) |>
+  ggplot(aes(time, Cc, colour = dosegroup)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma apixaban (ng/mL)",
+    colour = "Route",
+    title = "Plasma apixaban concentration",
+    caption = "Replicates the one-compartment fit lines of Figures 1 and 5 of Herrera 2021."
+  )
+```
+
+```{r figure-1-5-axa}
+# Replicates the anti-Xa activity curves of Figures 1 (IV) and 5 (PO): the
+# direct Emax transform of the plasma concentration.
+sim |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, aXa, colour = dosegroup)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Anti-Xa activity (ng/mL, apixaban-equivalent)",
+    colour = "Route",
+    title = "Anti-Xa activity",
+    caption = "Replicates the aXa curves of Figures 1 and 5 of Herrera 2021."
+  )
+```
+
+```{r figure-2a-emax}
+# Replicates Figure 2A of Herrera 2021: the non-linear (Emax) relationship
+# between plasma apixaban concentration and anti-Xa activity.
+emax <- 1400.5
+ec50 <- 1344.7
+conc_grid <- seq(0, 1500, by = 10)
+tibble(conc = conc_grid, aXa = emax * conc / (conc + ec50)) |>
+  ggplot(aes(conc, aXa)) +
+  geom_line() +
+  labs(
+    x = "Plasma apixaban (ng/mL)",
+    y = "Anti-Xa activity (ng/mL, apixaban-equivalent)",
+    title = "Figure 2A - Emax relationship",
+    caption = "Emax = 1400.5 ng/mL, EC50 = 1344.7 ng/mL (Table 2 of Herrera 2021)."
+  )
+```
+
+The model's maximum concentration after the mean IV dose anchors the top of the
+observed anti-Xa range: at the time-zero concentration the anti-Xa activity is
+
+```{r axa-at-c0}
+c0 <- (dose_iv / (0.177 * wt)) * 1000 # ng/mL
+round(c(C0 = c0, aXa_at_C0 = emax * c0 / (c0 + ec50)))
+```
+
+consistent with the reported mean IV anti-Xa activity of 650 ng/mL at a mean
+plasma concentration of 1,221 ng/mL (Results "Intravenous Apixaban").
+
+# PKNCA validation
+
+NCA is computed on the simulated plasma concentration for each route and compared
+against the authors' reported mean parameters.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, dosegroup)
+
+# Guarantee a time=0 row per subject (Cc = 0 for the extravascular route).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, dosegroup) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, dosegroup, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, dosegroup, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | dosegroup + id)
+
+dose_df <- dplyr::bind_rows(events_iv, events_po) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, dosegroup)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dosegroup + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+The model encodes the disposition (CL, central volume, elimination) from the IV
+fit and the absorption (ka, lag) and bioavailability from the oral fit, so the IV
+NCA is expected to track Table 1 closely while the oral NCA approximates Table 3
+(the authors' separate oral fit estimated a slightly different apparent CL/F and
+V/F; see Assumptions and deviations).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~dosegroup, ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "IV",   1007.8, 0.0,   6026.3,      4.1,
+  "PO",   223.1,  5.1,   1945.7,      3.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "dosegroup",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (IV Table 1, PO Table 3). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The IV time-zero concentration and the oral Tmax reproduce the reported means.
+AUC and half-life differ modestly because the packaged model uses the cohort-mean
+structural parameters (the basis of the authors' own fit lines), for which the
+mean of a ratio is not the ratio of the means. Starred oral rows, where present,
+reflect the separate oral fit's apparent disposition rather than a transcription
+error; parameters were not tuned to match.
+
+# Assumptions and deviations
+
+- The authors fitted the IV and oral data with two separate one-compartment
+  models. The packaged single depot + central model takes the disposition
+  parameters (CL, central volume, and hence first-order elimination) from the IV
+  fit (Table 1), which directly observes clearance and volume, and the
+  absorption parameters (ka, lag time) and oral bioavailability from the oral fit
+  (Table 3). Predicted oral Cmax and AUC therefore approximate the oral-fit table
+  within roughly 10-20%, because the oral fit estimated a slightly different
+  apparent CL/F and V/F.
+- No between-subject variability or residual error was reported (individual
+  compartmental fits with cohort means), so the model carries no random effects
+  and both residual error terms are held at zero (`propSd`, `propSd_aXa`).
+  The across-dog CV% columns of Tables 1 and 3 summarise individual two-stage
+  estimates, not a population random effect, and were not encoded as IIV.
+- Clearance and central volume are reported per kilogram and are scaled by body
+  weight (`WT`) with an implicit exponent of 1, matching the authors'
+  per-kilogram normalisation. Concentration is consequently independent of the
+  body weight supplied.
+- The anti-Xa Emax relationship (Table 2) was characterised on the IV data and is
+  applied to the plasma concentration from either route; the Hill coefficient is
+  fixed at 1 (direct Emax, as reported).
+- No correction or erratum to this article was located as of 2026-12-26.
