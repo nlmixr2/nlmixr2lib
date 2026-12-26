@@ -3000,6 +3000,8 @@ navbar:
         href: articles/Kaikousidis_2023_donepezil_mouse.html
       - text: "Donepezil oral rawdata mouse (Kaikousidis 2023)"
         href: articles/Kaikousidis_2023_donepezil_mouse.html
+      - text: "Donepezil rat (Krishna 2018)"
+        href: articles/Krishna_2018_donepezil_rat.html
       - text: "Donepezil singledose (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
       - text: "Donidalorsen (Diep 2026)"
@@ -13151,6 +13153,7 @@ articles:
   - articles/Kreuer_2014_propofol
   - articles/Krippendorff_2012_zalutumumab_cyno
   - articles/Krishna_2011_anacetrapib
+  - articles/Krishna_2018_donepezil_rat
   - articles/Krishnan_2021_docetaxel
   - articles/Krishnatry_2021_molibresib
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
