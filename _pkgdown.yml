@@ -7458,6 +7458,14 @@ navbar:
         href: articles/Hishe_2023_oxypurinol.html
       - text: "Oxypurinol (Stocker 2012)"
         href: articles/Stocker_2012_oxypurinol.html
+      - text: "Oxytetracycline Apleuropneumoniae broth (Dorey 2017)"
+        href: articles/Dorey_2017_oxytetracycline.html
+      - text: "Oxytetracycline Apleuropneumoniae serum (Dorey 2017)"
+        href: articles/Dorey_2017_oxytetracycline.html
+      - text: "Oxytetracycline Pmultocida broth (Dorey 2017)"
+        href: articles/Dorey_2017_oxytetracycline.html
+      - text: "Oxytetracycline Pmultocida serum (Dorey 2017)"
+        href: articles/Dorey_2017_oxytetracycline.html
       - text: "Oxytetracycline cattle (Winter 2024)"
         href: articles/Winter_2024_oxytetracycline_cattle.html
       - text: "Ozanezumab (Berges 2015)"
@@ -12279,6 +12287,7 @@ articles:
   - articles/Doodnaught_2017_buprenorphine_cat
   - articles/Dorajoo_2019_vancomycin
   - articles/Dorey_2017_florfenicol
+  - articles/Dorey_2017_oxytetracycline
   - articles/Dorlo_2008_miltefosine
   - articles/Dorlo_2017_miltefosine
   - articles/Dorofaeff_2026_piperacillin_tazobactam
