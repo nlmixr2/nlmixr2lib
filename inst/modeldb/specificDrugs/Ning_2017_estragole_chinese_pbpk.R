@@ -252,7 +252,7 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     label("First-order GI tract absorption rate constant (1/h)") # Methods p.3096 (Ka = 1.0 h^-1) and Supp 6, Ka = 1
     mppgl <- fixed(35)
     label("Liver microsomal protein yield (mg/g)") # Methods, Table 3 footnote a, and Supp 6, MPL = 35 mg/g liver
-    s9pl <- fixed(143)
+    s9pgl <- fixed(143)
     label("Liver S9 protein yield (mg/g)") # Methods, Table 3 footnote a, and Supp 6, S9PL = 143 mg/g liver
 
     # =====================================================================
@@ -344,7 +344,7 @@ Ning_2017_estragole_chinese_pbpk <- function() {
     # -------------------------------------------------------------------
     liver_g_per_kg <- fvol_liver * 1000
     scale_microsomal <- (60 / 1000) * mppgl * liver_g_per_kg * WT
-    scale_s9 <- (60 / 1000) * s9pl * liver_g_per_kg * WT
+    scale_s9 <- (60 / 1000) * s9pgl * liver_g_per_kg * WT
 
     vmax_l_he <- vmax_l_he_c * scale_microsomal
     vmax_l_ap <- vmax_l_ap_c * scale_microsomal

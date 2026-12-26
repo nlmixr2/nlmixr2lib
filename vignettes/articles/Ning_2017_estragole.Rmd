@@ -295,7 +295,7 @@ compute_sc <- function(mod, wt, pop_label, doses_sa = c(0.01, 5, 150)) {
   # Perturb physical and kinetic parameters tested in Ning 2017 Fig. S2
   test_params <- c(
     "fvol_liver", "fvol_fat", "fq_liver", "fq_fat", "qc_per_kg",
-    "lkp_liver", "lkp_fat", "lkp_liver_he", "lka", "mppgl", "s9pl",
+    "lkp_liver", "lkp_fat", "lkp_liver_he", "lka", "mppgl", "s9pgl",
     "vmax_l_he_c", "km_l_he", "vmax_l_ap_c", "km_l_ap",
     "vmax_l_ee_c", "km_l_ee", "vmax_l_ha_c", "km_l_ha",
     "vmax_l_m5_c", "km_l_m5", "vmax_l_heg_c", "km_l_heg",

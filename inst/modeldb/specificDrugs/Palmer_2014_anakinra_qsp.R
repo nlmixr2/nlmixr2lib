@@ -240,7 +240,7 @@ Palmer_2014_anakinra_qsp <- function() {
     tau_pi  <- fixed(0.5);                 label("Equilibration rate constant for PI/I secretion factor tauf (1/day)")   # Table S2 tau_f = 0.5 day^-1; Supplement 5 tauf -> 0.5
 
     # --- Beta-cell turnover: apoptosis and replication (Supplement 4 Eqs 6-8, Table S2, Supplement 5 paramsTurnover) ---
-    k_apop <- fixed(0.000552021517102881); label("Basal beta-cell apoptosis rate scaling factor ka (1/day)")       # Table S2 ka = 0.000552 day^-1; Supplement 5 exact SS = 0.000552021517102881
+    k_apop_beta_cell <- fixed(0.000552021517102881); label("Basal beta-cell apoptosis rate scaling factor ka (1/day)")       # Table S2 ka = 0.000552 day^-1; Supplement 5 exact SS = 0.000552021517102881
     vla    <- fixed(0.65);                 label("Low-IL-1R anti-apoptotic effect magnitude vla (unitless)")       # Table S2 vla = 0.65 (Maedler 2006); Supplement 5
     kmla   <- fixed(0.00018);              label("Half-maximal IL-1R modulation for anti-apoptotic effect kmla (unitless)") # Table S2 kmla = 0.00018; Supplement 5
     xla    <- fixed(3);                    label("Hill exponent for anti-apoptotic effect xla (unitless)")         # Table S2 xla = 3; Supplement 5
@@ -361,7 +361,7 @@ Palmer_2014_anakinra_qsp <- function() {
     pi_i_ratio <- 10 * f_pi
 
     # 5. Beta-cell apoptosis and replication rates (Supplement 4 Eqs 7-8, 1/day)
-    apoptosis <- k_apop * (
+    apoptosis <- k_apop_beta_cell * (
       1 - vla * il1r^xla / (kmla^xla + il1r^xla) +
         vha * il1r^xha / (kmha^xha + il1r^xha)
     )

@@ -28,8 +28,11 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
   vignette <- "Nazari_2018_tocilizumab_mouse_qsp"
 
   paper_specific_parameters <- c(
-    "a_out", "la_in", "lkr_il6", "lkr_tcz", "llambda_il6", "lrt_d", "lrt_e", "lrt_s", "rho_il6",
-    "s_init"
+
+    "a_out", "la_in", "lkr_il6", "lkr_tcz", "llambda_il6", "lmu_s", "lrt_d", "lrt_e", "lrt_s",
+
+    "rho_il6", "s_init"
+
   )
   units <- list(
     time = "day",

@@ -154,7 +154,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     kpm <- fixed(655.8)     ; label("6-MP to MeMP maximum conversion rate (pmol/day)")  # Table 1 kpm = 655.8 (pmol 6-MP converted per day)
     km_memp <- fixed(3.28e5); label("Michaelis-Menten constant for the MeMP pathway (pmol)")  # Table 1 Km = 3.28e5
     kte <- fixed(0.0714)    ; label("6-TGN elimination rate from RBCs (1/day)")  # Table 1 kte = 0.0714
-    kme <- fixed(0.06)      ; label("MeMP elimination rate from RBCs (1/day)")  # Table 1 kme = 0.06
+    kel_rbc_memp <- fixed(0.06)      ; label("MeMP elimination rate from RBCs (1/day)")  # Table 1 kme = 0.06
     e <- fixed(13)          ; label("Actual TPMT enzyme activity (U/mL)")  # Table 1 e = 13 (median; units per mL RBC)
     emax <- fixed(26)       ; label("Maximum TPMT enzyme activity (U/mL)")  # Table 1 emax = 26 (units per mL RBC)
     vpt <- fixed(1)         ; label("Stoichiometric coefficient for 6-TGN conversion (unitless)")  # Table 1 nu_pt = 1 (pmol 6-TGN per pmol 6-MP/8e8 RBCs; unit-consistency factor)
@@ -222,7 +222,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
       kpt * (1 - erel) * central / (km_tgn + central) -
       kpm * erel * central / (km_memp + central)
     d/dt(rbc_tgn) <- vpt * kpt * (1 - erel) * central / (km_tgn + central) - kte * rbc_tgn
-    d/dt(rbc_memp) <- vpm * kpm * erel * central / (km_memp + central) - kme * rbc_memp
+    d/dt(rbc_memp) <- vpm * kpm * erel * central / (km_memp + central) - kel_rbc_memp * rbc_memp
 
     # Leukopoiesis (Eqn. 4): proliferating pool under feedback and drug effect,
     # three maturation compartments, and the circulating leukocyte pool. The

@@ -8777,6 +8777,38 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Yang_2026_tuberculosis_alt.R` (founding example; serum ALT slope 0.021 IU/L/day in the low-elevation and 3.49 IU/L/day in the high-elevation subpopulation during first-line tuberculosis treatment, the low class with an additive eta, the high class log-normal), `Yang_2026_tuberculosis_ast.R` (serum AST, 0.0716 and 3.91 IU/L/day), `Lin_2024_alectinib.R` (founding example; -0.1946 per month on the 0-100 transformed-trough-concentration scale, with a random slope of SD 0.2490 correlated -0.0501 with the random intercept `etae0`).
 - **Notes:** Distinct from the plain `slope` / `lslope`, which is the steepness of a logistic exposure-response sigmoid, from the piecewise tumour slopes `slope_shrink` / `slope_regrow`, and from `cl_time_slope` (a fractional change in clearance per unit time, the time-varying clearance component). Use it when time itself is the regressor and the slope describes the outcome's drift, not a drug effect (`slope_placebo` and `slope_drug` multiply a placebo driver or a drug concentration).
 
+### bl_<species> (**canonical baseline level of a named species**)
+- **Type:** paper-named-param
+- **Role:** Level of a named species before the model's time course begins, in that species' own units: a biomarker or cytokine concentration, a cell count, a clotting-factor activity, a metabolite pool. `<species>` is the species spelled out, matching the compartment or analyte it belongs to (`bl_glucose`, `bl_vegf`, `bl_coagulation_factor_ii`, `bl_mevalonate_pp`). The log-transformed `lbl_<species>` form is used in `ini()` where the source reports an exponential typical value.
+- **Source aliases:**
+  - `<species>0`, `<species>_0`, `<SPECIES>BL` -- near-universal QSP notation for an initial or baseline level, subscripted by species.
+- **Example models:** `Besbassi_2026_blinatumomab_qsp.R` (`bl_il1b`, `bl_il6`, `bl_tnf`, `bl_ifng`, `bl_il10`), `Palmer_2014_anakinra_qsp.R` (`bl_beta_cell`, `bl_glucose`, `bl_il1ra`), `Benson_2017_cholesterol_qsp.R` (the mevalonate-pathway pool baselines), `Rong_2010_telaprevir.R`.
+- **Notes:** Registered 2026-12-26, recording a name shape already in use for 206 distinct species across 92 models, of which 157 had been carried in `inst/references/unregistered-parameter-names.txt` and are deleted from it by this entry. Distinct from `rbase` / `lrbase`, which is the baseline of the single PD, turnover or endogenous state a model's observation is written against: `rbase` answers "the baseline of the thing being measured", `bl_<species>` names the starting level of one species among many in a mechanistic network, and a QSP model routinely carries dozens of the latter and no instance of the former. Distinct from `lrbase_target`, the baseline of a TMDD target or ligand. A species whose baseline is estimated rather than fixed still uses this name; the distinction is the role, not whether the value is fitted.
+
+### s9pgl (**canonical S9 protein per gram of liver**)
+- **Type:** paper-named-param
+- **Role:** S9 protein yield per gram of liver (mg/g), the in-vitro-to-in-vivo scaling factor that converts an S9-fraction intrinsic clearance to a whole-liver one.
+- **Source aliases:**
+  - `S9PL` -- GilbertSandoval 2020 Methods and SI1 ('S9PL = 125*1000 mg S9/kg liver', from Chiu and Ginsberg 2011).
+- **Example models:** `GilbertSandoval_2020_aflatoxinB1_rat_pbpk.R`, `Ning_2017_estragole_caucasian_pbpk.R`, `Ning_2017_estragole_chinese_pbpk.R`.
+- **Notes:** Registered 2026-12-26. The S9 sibling of `mppgl` (microsomal protein per gram of liver); a model that scales from both fractions carries both. Named for the fraction, not for the enzyme, so a cytosolic yield would take its own name rather than reuse this one.
+
+### k_apop_<celltype> (**canonical first-order apoptosis rate constant of a named cell type**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant for apoptosis of one named cell population (1 / time). `<celltype>` is the cell spelled out, matching the compartment it empties where the model has one (`k_apop_beta_cell`, `k_apop_macrophage`).
+- **Source aliases:**
+  - `ka` -- papers that use the generic rate-constant letter for apoptosis; collides with the absorption `ka` and is never carried through (Palmer 2014 Table S2, Yang 2019 after Tran et al. 2001).
+- **Example models:** `Palmer_2014_anakinra_qsp.R` (`k_apop_beta_cell`, 0.000552 1/day, basal beta-cell apoptosis), `Yang_2019_silverNanoparticle34nm_pbpk.R` and `Yang_2019_silverNanoparticle60nm_pbpk.R` (`k_apop_macrophage`, 0.033 1/day, returning engulfed nanoparticles to the alveolar space as the macrophage dies).
+- **Notes:** Registered 2026-12-26, the cell type carried in the name rather than the label because two models already needed different ones. Follows `kdeg_<organ>`. Distinct from `kphag`, the uptake of a target BY a phagocyte, which this entry's macrophage case reverses: `kphag` fills the macrophage pool and `k_apop_macrophage` empties it. Distinct from the general turnover `kdeg`, which is the constitutive loss of a synthesis/degradation pool rather than programmed cell death.
+
+### n_nontarget (**canonical constant pool of cells that are not targets of the infection**)
+- **Type:** paper-named-param
+- **Role:** Size of the constant, non-infectable cell pool of a viral-dynamics model (cells / volume), held fixed while the target and infected pools move; it carries the measured biomarker that the infection does not consume, so the observed signal is diluted by it.
+- **Source aliases:**
+  - `N` -- Rong 2010 and Ke 2018 Table S9 (6.5e+6 cells/mL).
+- **Example models:** `Rong_2010_telaprevir.R`, `Rong_2010_telaprevir_peginterferon.R`, `Ke_2018_grazoprevir_subject1_qsp.R` (and the `subject2` to `subject5` companions).
+- **Notes:** Registered 2026-12-26. Sits beside the viral-dynamics initial conditions `target0` and `virus0`; distinct from `target0`, which is the infectable pool at the start of the infection and then evolves, where this pool never does. Spelled out rather than left as the papers' bare `N`, which means a transit-chain length (`ntr`) elsewhere in the register.
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.

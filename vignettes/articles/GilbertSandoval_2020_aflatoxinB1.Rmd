@@ -374,7 +374,7 @@ rat_map <- c(
   lkst = "ksto", lktr = "kin", lka = "ka", lkfeces = "kfe",
   lkp_liver = "PL", lkp_fat = "PF", lkp_kidney = "PK",
   lkp_rapidly_perfused = "PR", lkp_slowly_perfused = "PS",
-  s9pl = "S9PL", vmax_afb1_s9 = "VmaxAFB1c", lkm = "KmAFB1"
+  s9pgl = "S9PL", vmax_afb1_s9 = "VmaxAFB1c", lkm = "KmAFB1"
 )
 rat_log <- c("lkst", "lktr", "lka", "lkfeces", "lkp_liver", "lkp_fat",
              "lkp_kidney", "lkp_rapidly_perfused", "lkp_slowly_perfused", "lkm")

@@ -488,7 +488,7 @@ Each of the five PBAD kinetic rate constants ($k_p, k_c, k_a, k_i, k_l$) is pert
 ev_2yr <- rxode2::et(c(0, 730))
 base_di_i <- c(
   conc_agnp = 28.35, dp_um = 1.87,
-  k_phag = kp, k_clear = kc, k_apop = ka, k_interstitium = ki, k_lnode = kl
+  k_phag = kp, k_clear = kc, k_apop_macrophage = ka, k_interstitium = ki, k_lnode = kl
 )
 base_ug <- rxode2::rxSolve(mod_34, events = ev_2yr, params = base_di_i,
                            rtol = 1e-10, atol = 1e-12)$lung_burden[2] * 1000
@@ -496,7 +496,7 @@ base_ug <- rxode2::rxSolve(mod_34, events = ev_2yr, params = base_di_i,
 sens_params <- c(
   k_phag = "kp (phagocytosis)",
   k_clear = "kc (clearance)",
-  k_apop = "ka (apoptosis)",
+  k_apop_macrophage = "ka (apoptosis)",
   k_interstitium = "ki (alveolar -> interstitium)",
   k_lnode = "kl (interstitium -> lymph node)"
 )

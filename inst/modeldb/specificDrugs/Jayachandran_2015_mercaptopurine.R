@@ -90,7 +90,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     label("Maximum 6-MP to 6-TGN conversion rate (pmol/day)") # Table 2 kcm = 39.4
     km_tgn <- fixed(15.11)
     label("Michaelis-Menten constant for 6-TGN conversion (pmol)") # Table 2 K = 15.11
-    kme <- fixed(0.08)
+    kel_rbc_tgn <- fixed(0.08)
     label("6-TGN elimination rate from RBCs (1/day)") # Table 2 kme = 0.08
     vcm <- fixed(1)
     label("Stoichiometric coefficient for 6-TGN conversion (unitless)") # 1:1 conversion, not tabulated (see vignette)
@@ -121,7 +121,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     # absorbed into the estimated kcm; see vignette.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - kcm * central / (km_tgn + central)
-    d/dt(rbc_tgn) <- vcm * kcm * central / (km_tgn + central) - kme * rbc_tgn
+    d/dt(rbc_tgn) <- vcm * kcm * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
 
     # Observed variable: 6-TGN concentration in peripheral red cells (Table 1,
     # xm; the fitted output in Figs 5, 8, 9).

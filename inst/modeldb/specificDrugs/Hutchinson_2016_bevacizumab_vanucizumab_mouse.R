@@ -9,7 +9,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
   )
   vignette <- "Hutchinson_2016_bevacizumab_vanucizumab_mouse"
   paper_specific_parameters <- c(
-    "lk_aa_bevacizumab", "lk_aa_vanucizumab", "lratio_cap0", "ltnorm_end", "ltnorm_start", "tinit"
+    "lk_aa_bevacizumab", "lk_aa_vanucizumab", "lnmax", "lratio_cap0", "ltnorm_end", "ltnorm_start",
+    "tinit"
   )
   units <- list(
     time = "day (after tumour-cell inoculation)",

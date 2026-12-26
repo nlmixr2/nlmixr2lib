@@ -119,7 +119,7 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     label("Macrophage phagocytosis rate constant kp, from Tran et al. 2001 (1/day)") # Table 1: kp = 0.996 (0-0.996) day^-1
     k_clear <- fixed(1.50e-3)
     label("Physical clearance rate constant kc, from Kuempel et al. 2001 (1/day)") # Table 1: kc = 1.50e-3 (1.10e-4 to 4.40e-3) day^-1
-    k_apop <- fixed(3.30e-2)
+    k_apop_macrophage <- fixed(3.30e-2)
     label("Macrophage apoptosis rate constant ka, from Tran et al. 2001 (1/day)") # Table 1: ka = 3.30e-2 day^-1
     k_interstitium <- fixed(0.42943)
     label("Alveolar-to-interstitium transfer rate constant ki, from Takenaka et al. 2001 (1/day)") # Table 1: ki = 0.42943 (0.42939-0.42946) day^-1
@@ -176,8 +176,8 @@ Yang_2019_silverNanoparticle60nm_pbpk <- function() {
     dose_rate <- conc_agnp * 1e-3 * df_alv * (exp_dur_min / 60) * breath_rate
 
     # 4. PBAD four-compartment ODE system (Table 1, Eqs. T3, T4, T5, T7; mg)
-    d/dt(alveolar) <- dose_rate - k_phag * alveolar - k_interstitium * alveolar + k_apop * macrophage
-    d/dt(macrophage) <- k_phag * alveolar - k_clear * macrophage - k_apop * macrophage
+    d/dt(alveolar) <- dose_rate - k_phag * alveolar - k_interstitium * alveolar + k_apop_macrophage * macrophage
+    d/dt(macrophage) <- k_phag * alveolar - k_clear * macrophage - k_apop_macrophage * macrophage
     d/dt(interstitium) <- k_interstitium * alveolar - k_lnode * interstitium
     d/dt(lnode) <- k_lnode * interstitium
 

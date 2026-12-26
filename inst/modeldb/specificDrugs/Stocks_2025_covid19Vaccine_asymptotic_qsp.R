@@ -40,7 +40,7 @@ Stocks_2025_covid19Vaccine_asymptotic_qsp <- function() {
   # the plasmablast state carries phi_s in those units and decays, so its
   # instantaneous value is the antibody production rate. There is no drug and
   # no dosing event; vaccination enters as the initial plasmablast amount.
-  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lphi_l", "lphi_s")
+  paper_specific_parameters <- c("lbl_ab", "lmu_a", "lmu_s", "lphi_l", "lphi_s")
   units <- list(
     time = "day",
     dosing = "none (vaccination enters as the initial plasmablast amount phi_s, not as a dosing event)",

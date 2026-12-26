@@ -95,12 +95,12 @@ and the steady-state 6-TGN concentration follows from the red-cell balance
 infusion must reproduce this value to numerical precision.
 
 ```{r steady-state}
-pars <- c(ka = 4.2, kel = 3.8, kcm = 39.4, km_tgn = 15.11, kme = 0.08, vcm = 1)
+pars <- c(ka = 4.2, kel = 3.8, kcm = 39.4, km_tgn = 15.11, kel_rbc_tgn = 0.08, vcm = 1)
 
 tgn_ss_closed <- function(Rin, p = pars) {
   b <- p[["kel"]] * p[["km_tgn"]] + p[["kcm"]] - Rin
   xc <- (-b + sqrt(b^2 + 4 * p[["kel"]] * Rin * p[["km_tgn"]])) / (2 * p[["kel"]])
-  unname(p[["vcm"]] * p[["kcm"]] * xc / (p[["km_tgn"]] + xc) / p[["kme"]])
+  unname(p[["vcm"]] * p[["kcm"]] * xc / (p[["km_tgn"]] + xc) / p[["kel_rbc_tgn"]])
 }
 
 rin_grid <- c(60, 100, 140, 180)
@@ -129,7 +129,7 @@ The saturable conversion caps 6-TGN at its asymptote `vcm*kcm/kme`
 dose can push 6-TGN above this bound.
 
 ```{r asymptote}
-asymptote <- pars[["vcm"]] * pars[["kcm"]] / pars[["kme"]]
+asymptote <- pars[["vcm"]] * pars[["kcm"]] / pars[["kel_rbc_tgn"]]
 stopifnot(all(chk$solved < asymptote))
 ```
 

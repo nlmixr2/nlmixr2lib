@@ -147,7 +147,7 @@ GilbertSandoval_2020_aflatoxinB1_rat_pbpk <- function() {
     # =====================================================================
     # Hepatic metabolism (Michaelis-Menten, rat liver S9) -- Table 1 & SI1
     # =====================================================================
-    s9pl         <- fixed(125)        ; label("Liver S9 protein yield per gram liver tissue (mg/g)")                  # Methods / SI1 'S9PL = 125*1000 {mg S9/kg liver}' (Chiu & Ginsberg 2011)
+    s9pgl         <- fixed(125)        ; label("Liver S9 protein yield per gram liver tissue (mg/g)")                  # Methods / SI1 'S9PL = 125*1000 {mg S9/kg liver}' (Chiu & Ginsberg 2011)
     vmax_afb1_s9 <- fixed(0.0027)     ; label("In vitro rat liver S9 Vmax for total AFB1 conversion (umol/min/mg)")   # Table 1 / SI1 'VmaxAFB1c = 0.0027 {umol/mg S9 protein/min}' (Roebuck & Wogan 1977)
     lkm          <- fixed(log(13))    ; label("Michaelis-Menten Km for total AFB1 conversion (umol/L)")               # Table 1 / SI1 'KmAFB1 = 13 {uM}' (Roebuck & Wogan 1977)
 
@@ -196,7 +196,7 @@ GilbertSandoval_2020_aflatoxinB1_rat_pbpk <- function() {
 
     # Scaled whole-liver Vmax (umol/h): VmaxAFB1c [umol/min/mg S9] *
     # 60 [min/h] * (s9pl * 1000) [mg S9/kg liver] * v_liver [kg liver]
-    vmax_afb1          <- vmax_afb1_s9 * 60 * (s9pl * 1000) * v_liver
+    vmax_afb1          <- vmax_afb1_s9 * 60 * (s9pgl * 1000) * v_liver
     km_afb1            <- exp(lkm)
 
     # -------------------------------------------------------------------

@@ -98,7 +98,7 @@ param_trace <- tibble::tribble(
   "kmfg_pi",       "kmfg",        "9",                      "mM",              "Table S2 (assumed equal to Gh); Suppl. 5",
   "xfg_pi",        "xfg",         "4",                      "unitless",        "Table S2 (assumed equal to vh); Suppl. 5",
   "tau_pi",        "tauf",        "0.5",                    "1/day",           "Table S2 (assumed equal to taus); Suppl. 5",
-  "k_apop",        "ka",          "0.000552021517102881",   "1/day",           "Table S2 (0.000552); Suppl. 5 exact non-diseased SS (10%/yr)",
+  "k_apop_beta_cell",        "ka",          "0.000552021517102881",   "1/day",           "Table S2 (0.000552); Suppl. 5 exact non-diseased SS (10%/yr)",
   "vla, kmla, xla","vla,kmla,xla","0.65, 0.00018, 3",       "unitless",        "Table S2; Suppl. 5 paramsTurnover (fitted to Maedler 2006)",
   "vha, kmha, xha","vha,kmha,xha","4.6, 0.155, 2/3",        "unitless",        "Table S2 (xha 0.66); Suppl. 5 exact 2/3 (fitted to Maedler 2006)",
   "k_rep",         "kr",          "0.000376392848101598",   "1/day",           "Table S2 (0.000376); Suppl. 5 exact non-diseased SS (10%/yr)",
@@ -486,7 +486,7 @@ il1r_grid <- 10^seq(log10(0.00005), log10(1), length.out = 300)
 il1r_pct_grid <- 100 * il1r_grid
 
 # Parameters from Palmer_2014_anakinra_qsp
-k_apop <- 0.000552021517102881; vla <- 0.65; kmla <- 0.00018; xla <- 3
+k_apop_beta_cell <- 0.000552021517102881; vla <- 0.65; kmla <- 0.00018; xla <- 3
 vha <- 4.6; kmha <- 0.155; xha <- 2 / 3
 k_rep <- 0.000376392848101598; vlr <- 1.8; kmlr <- 0.0011; xlr <- 3
 vhr <- 2.7; kmhr <- 0.018; xhr <- 0.5
@@ -494,7 +494,7 @@ vs_isc <- 0.7; kms_isc <- 0.021
 kf_pi <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
 vfg_pi <- 4; kmfg_pi <- 9; xfg_pi <- 4
 
-apop_g <- k_apop * (1 - vla * il1r_grid^xla / (kmla^xla + il1r_grid^xla) +
+apop_g <- k_apop_beta_cell * (1 - vla * il1r_grid^xla / (kmla^xla + il1r_grid^xla) +
                       vha * il1r_grid^xha / (kmha^xha + il1r_grid^xha))
 rep_g  <- k_rep  * (1 + vlr * il1r_grid^xlr / (kmlr^xlr + il1r_grid^xlr) -
                       vhr * il1r_grid^xhr / (kmhr^xhr + il1r_grid^xhr))
