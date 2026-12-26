@@ -1,0 +1,962 @@
+---
+title: "MK-2075 translational PK/PD (Ballard 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MK-2075 translational PK/PD (Ballard 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_human"))$reference`
+* Article: [Frontiers in Pharmacology 12:786078](https://doi.org/10.3389/fphar.2021.786078) ([PMC8740778](https://pmc.ncbi.nlm.nih.gov/articles/PMC8740778/))
+
+Ballard et al. (2021) present a preclinical-to-human translational PK/PD
+framework for MK-2075, a selective small-molecule inhibitor of the voltage-gated
+sodium channel NaV1.7 investigated for acute postoperative pain. Following the
+authors' separate model fits across species and assays, the paper is packaged
+as six models in `nlmixr2lib`:
+
+| Model name | Species / assay | Structure | Primary outputs |
+|---|---|---|---|
+| `Ballard_2021_MK2075_rat` | Wistar Han rat | 2-cmt IV PK (per kg) | `Cc` (uM) |
+| `Ballard_2021_MK2075_dog` | Beagle dog | 2-cmt IV PK (per kg) | `Cc` (uM) |
+| `Ballard_2021_MK2075_rhesus` | Rhesus monkey | 2-cmt IV PK (per kg) + fMRI olfaction biophase Emax | `Cc` (uM), `olfaction_inhibition` (%) |
+| `Ballard_2021_MK2075_mouse_tailflick` | Male BALB/c mouse | Static direct sigmoid Emax (PD-only) | `tail_flick_latency` (s) |
+| `Ballard_2021_MK2075_rhesus_thermode` | Rhesus monkey (46 degC) | Static direct inhibitory Emax (PD-only) | `heat_response_score` (0-2) |
+| `Ballard_2021_MK2075_human` | Human (projected) | Allometric 2-cmt IV PK (`WT`) + translated olfaction biophase | `Cc` (uM), `olfaction_inhibition` (%) |
+
+Descriptions from each registered model:
+
+* **Rat PK**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_rat"))$description`
+* **Dog PK**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_dog"))$description`
+* **Rhesus PK/PD (olfaction)**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_rhesus"))$description`
+* **Mouse tail flick PD**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_mouse_tailflick"))$description`
+* **Rhesus thermode PD**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_rhesus_thermode"))$description`
+* **Human translational PK/PD**: `r rxode2::rxode(readModelDb("Ballard_2021_MK2075_human"))$description`
+
+# Population
+
+The translational program integrates in vitro potency and plasma protein binding
+with four preclinical animal studies and an allometric human projection:
+
+* **Preclinical IV PK studies (Table 3, Figure 8)**: Healthy Wistar Han rats
+  (1 mg/kg in 5% Captisol), beagle dogs (0.4 mg/kg in 30% Captisol), and
+  conscious rhesus monkeys (2 mg/kg in 5% Captisol) received 2-h IV infusions.
+  Additional satellite rhesus IV infusion data at 2 and 8 mg/kg (`n = 3` per
+  dose) informed post-hoc exposures in the fMRI olfaction study. Animal counts,
+  ages, and body weights for the Table 3 cohorts are not tabulated (Figure 8
+  shows approximately three animals per time point).
+* **Mouse tail flick latency (Figure 3, Table 2)**: Male BALB/c mice in a
+  randomized, blinded design received subcutaneous vehicle or MK-2075 (10 mL/kg)
+  with radiant-heat tail-flick latencies recorded at 40, 60, and 80 min (15 s
+  cutoff) paired with terminal plasma concentrations (1-1.5 h post-dose; 0 to
+  ~320 uM). Mouse `fu,p = 0.026` and in vitro NaV1.7 `IC50 = 3.228 uM`.
+* **Rhesus thermode heat withdrawal (Figure 4, Table 2)**: Rhesus macaques
+  received subcutaneous vehicle or MK-2075 at 2 to 4 dose levels, with forearm
+  thermal stimuli (44, 46, 48, 50 degC; 6 replicates each) scored 0-2 at 30 min
+  and plasma sampled at 1 h (0 to ~29 uM). The 46 degC score was modeled.
+  Rhesus `fu,p = 0.077` and in vitro NaV1.7 `IC50 = 0.257 uM`.
+* **Rhesus fMRI olfaction (Figure 6)**: Anesthetized rhesus monkeys underwent
+  4-h fMRI sessions (1-h baseline, IV loading dose plus 1-h infusion at 0.49,
+  0.98, 1.47, or 2.94 mg/kg, 2-h washout) with olfactory-bulb fMRI measurements
+  averaged every ~12 min and a single end-of-infusion plasma sample.
+* **Projected human clinical population (Table 4, Figures 9-10)**: No human
+  clinical data were fitted. Human PK parameters were scaled allometrically
+  from rat, dog, and rhesus monkey (Tang coefficients for unbound metabolic CL;
+  0.75 exponent for non-metabolic CL and CLD; 1.0 exponent for unbound V1 and
+  V2) for a projected first-in-human postoperative-pain regimen of 20-80 mg
+  infused IV over 8 h (target efficacious dose 50 mg over 8 h, 6.25 mg/h, in a
+  70 kg adult). Human `fu,p = 0.067` and in vitro NaV1.7 `IC50 = 0.149 uM`.
+
+The structured metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file trailing provenance comment in
+`inst/modeldb/specificDrugs/Ballard_2021_MK2075_*.R`. The table below collects
+all structural equations and parameter values across the six models.
+
+| Model / scope | Equation or parameter | Value | Source location |
+|---|---|---|---|
+| Rat, dog, rhesus, human PK | `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV | Methods, Eqs. 1-2 |
+| Mouse tail flick PD | `tail_flick_latency = e0 + (15 - e0) * C^h / (ec50^h + C^h)` | Direct sigmoid Emax | Methods, Eq. 3 |
+| Rhesus thermode PD | `heat_response_score = e0 * (1 - C / (ic50 + C))` | Direct inhibitory Emax | Methods, Eq. 4 |
+| Rhesus, human olfaction PD | `d/dt(effect) = ke0 * (Cc - effect)`; `olfaction_inhibition = e0 + emax * effect / (ec50 + effect)` | Biophase Emax | Methods, Eqs. 5-6 |
+| Cross-species normalization | `%MPE` and `Cp,total * fu,p / in_vitro_IC50` | Post-processing | Methods, Eqs. 7-8; Table 2 |
+| `Ballard_2021_MK2075_rat` | `lcl` (`CL`) | `log(0.068)` L/h/kg (SE 0.003, CV 4.5%) | Table 3 (Wistar Han rat) |
+| `Ballard_2021_MK2075_rat` | `lvc` (`V1`) | `log(0.072)` L/kg (SE 0.006, CV 8.3%) | Table 3 (Wistar Han rat) |
+| `Ballard_2021_MK2075_rat` | `lvp` (`V2`) | `log(0.066)` L/kg (SE 0.008, CV 12.3%) | Table 3 (Wistar Han rat) |
+| `Ballard_2021_MK2075_rat` | `lq` (`CLD`) | `log(0.013)` L/h/kg (SE 0.002, CV 16.8%) | Table 3 (Wistar Han rat) |
+| `Ballard_2021_MK2075_dog` | `lcl` (`CL`) | `log(0.149)` L/h/kg (SE 0.009, CV 5.8%) | Table 3 (Beagle dog) |
+| `Ballard_2021_MK2075_dog` | `lvc` (`V1`) | `log(0.092)` L/kg (SE 0.013, CV 14.4%) | Table 3 (Beagle dog) |
+| `Ballard_2021_MK2075_dog` | `lvp` (`V2`) | `log(0.649)` L/kg (SE 0.071, CV 10.9%) | Table 3 (Beagle dog) |
+| `Ballard_2021_MK2075_dog` | `lq` (`CLD`) | `log(0.197)` L/h/kg (SE 0.029, CV 14.9%) | Table 3 (Beagle dog) |
+| `Ballard_2021_MK2075_rhesus` | `lcl` (`CL`) | `log(0.067)` L/h/kg (SE 0.003, CV 4.1%) | Table 3 (Rhesus monkey) |
+| `Ballard_2021_MK2075_rhesus` | `lvc` (`V1`) | `log(0.096)` L/kg (SE 0.010, CV 11.0%) | Table 3 (Rhesus monkey) |
+| `Ballard_2021_MK2075_rhesus` | `lvp` (`V2`) | `log(0.133)` L/kg (SE 0.015, CV 11.6%) | Table 3 (Rhesus monkey) |
+| `Ballard_2021_MK2075_rhesus` | `lq` (`CLD`) | `log(0.073)` L/h/kg (SE 0.020, CV 26.8%) | Table 3 (Rhesus monkey) |
+| `Ballard_2021_MK2075_rhesus` | `lke0` (`ke0`) | `log(2.1)` 1/h (SE 0.5) | Results (fMRI olfaction) |
+| `Ballard_2021_MK2075_rhesus` | `lec50` (`EC50`) | `log(10.3)` uM (SE 1.9) | Results (fMRI olfaction) |
+| `Ballard_2021_MK2075_rhesus` | `e0`, `lemax` | `fixed(0)`, `fixed(log(100))` % | Eq. 6, Fig. 6B baseline, human translation check |
+| `Ballard_2021_MK2075_mouse_tailflick` | `le0` (`E0`) | `log(4.39)` s (SE 0.33; text rounds to 4.4 +/- 0.3) | Figure 3A, Results |
+| `Ballard_2021_MK2075_mouse_tailflick` | `lec50` (`EC50`) | `log(217)` uM (SE 23) | Results, Table 2, Figure 3A |
+| `Ballard_2021_MK2075_mouse_tailflick` | `lhill` (`h`) | `log(0.94)` (SE 0.14) | Results, Figure 3A |
+| `Ballard_2021_MK2075_mouse_tailflick` | Cutoff ceiling | `15` s (`emax = 15 - e0`) | Methods, Eq. 3 |
+| `Ballard_2021_MK2075_rhesus_thermode` | `le0` (`E0`) | `log(0.80)` (SE 0.08, 0-2 score) | Results, Figure 4A |
+| `Ballard_2021_MK2075_rhesus_thermode` | `lic50` (`IC50`) | `log(7.9)` uM (SE 2.7) | Results, Table 2, Figure 4 |
+| `Ballard_2021_MK2075_human` | `lcl` (`CL`) | `fixed(log(0.402))` mL/min/kg (90% CI 0.368-0.440) | Table 4 |
+| `Ballard_2021_MK2075_human` | `lvc` (`V1`) | `fixed(log(0.063))` L/kg (90% CI 0.055-0.071) | Table 4 |
+| `Ballard_2021_MK2075_human` | `lvp` (`V2`) | `fixed(log(0.130))` L/kg (90% CI 0.114-0.148) | Table 4 |
+| `Ballard_2021_MK2075_human` | `lq` (`CLD`) | `fixed(log(0.312))` mL/min/kg (90% CI 0.256-0.382) | Table 4 |
+| `Ballard_2021_MK2075_human` | `lke0` (`ke0`) | `fixed(log(2.1))` 1/h | Methods & Results (assumed equal to rhesus) |
+| `Ballard_2021_MK2075_human` | `lec50` (`EC50`) | `fixed(log(10.3 * (0.077/0.257) * (0.149/0.067)))` = `log(6.863)` uM | Methods, Results, Table 2 |
+| `Ballard_2021_MK2075_human` | `e0`, `lemax` | `fixed(0)`, `fixed(log(100))` % | Eq. 6, Figure 10A |
+| All PK models | `mw` | `fixed(470)` g/mol | Back-solved by maintainers (see Assumptions and deviations) |
+| All models | `propSd`, `addSd`, `addSd_olfaction_inhibition` | `fixed(0)` | Not reported in source (deterministic prediction) |
+
+# Virtual cohort and simulations
+
+Original observed data are not publicly available. All six models in Ballard
+2021 are deterministic (no clinical or preclinical inter-individual variability
+is tabulated; the 90% confidence intervals in Table 4 and Figures 9-10 propagate
+parameter estimation uncertainty from preclinical fits). Each simulation below
+evaluates the packaged typical-value model using `rxode2::rxSolve()` with tight
+ODE tolerances (`rtol = 1e-10`, `atol = 1e-12`).
+
+```{r load-models}
+mod_rat <- readModelDb("Ballard_2021_MK2075_rat")
+mod_dog <- readModelDb("Ballard_2021_MK2075_dog")
+mod_rhesus <- readModelDb("Ballard_2021_MK2075_rhesus")
+mod_mouse_tf <- readModelDb("Ballard_2021_MK2075_mouse_tailflick")
+mod_rhesus_th <- readModelDb("Ballard_2021_MK2075_rhesus_thermode")
+mod_human <- readModelDb("Ballard_2021_MK2075_human")
+```
+
+## Preclinical IV PK simulations (Figure 8 and NCA)
+
+```{r sim-preclinical-pk}
+obs_times_pre <- sort(unique(c(
+  seq(0, 4, by = 0.05),
+  seq(4, 24, by = 0.25),
+  seq(24, 48, by = 0.5)
+)))
+
+run_iv_pk <- function(mod, dose_mgkg, species_label, id_val, multi_output = FALSE) {
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = dose_mgkg,
+    dur = 2,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_,
+    treatment = species_label
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times_pre,
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = if (multi_output) NA_character_ else "central",
+    dvid = if (multi_output) 1L else NA_integer_,
+    treatment = species_label
+  )
+  ev <- dplyr::bind_rows(dose_row, obs_rows)
+  if (!multi_output) {
+    ev <- dplyr::select(ev, -dvid)
+  }
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- id_val
+  list(sim = sim, dose = dose_row)
+}
+
+res_rat <- run_iv_pk(mod_rat, 1.0, "Rat (1 mg/kg, 2-h IV)", 1L, multi_output = FALSE)
+res_dog <- run_iv_pk(mod_dog, 0.4, "Dog (0.4 mg/kg, 2-h IV)", 2L, multi_output = FALSE)
+res_rh2 <- run_iv_pk(mod_rhesus, 2.0, "Rhesus (2 mg/kg, 2-h IV)", 3L, multi_output = TRUE)
+
+sim_preclin <- dplyr::bind_rows(
+  dplyr::select(res_rat$sim, id, time, Cc, treatment),
+  dplyr::select(res_dog$sim, id, time, Cc, treatment),
+  dplyr::select(res_rh2$sim, id, time, Cc, treatment)
+)
+dose_preclin <- dplyr::bind_rows(res_rat$dose, res_dog$dose, res_rh2$dose) |>
+  dplyr::select(id, time, amt, treatment)
+```
+
+## Preclinical direct-effect nociception simulations (Figures 3, 4, and 5)
+
+```{r sim-direct-pd}
+conc_grid_mouse <- sort(unique(c(0, seq(1, 350, by = 2), 10^seq(1, 3, length.out = 200))))
+ev_mouse <- tibble::tibble(
+  id = 1L,
+  time = seq_along(conc_grid_mouse) - 1,
+  evid = 0L,
+  amt = 0,
+  CONC_MK2075_UM = conc_grid_mouse
+)
+sim_mouse_tf <- rxode2::rxSolve(
+  mod_mouse_tf,
+  events = ev_mouse,
+  keep = "CONC_MK2075_UM"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    mpe_pct = (tail_flick_latency - 4.39) / (15 - 4.39) * 100,
+    unbound_ic50_ratio = CONC_MK2075_UM * 0.026 / 3.228,
+    assay = "Mouse tail flick"
+  )
+
+conc_grid_rhesus <- sort(unique(c(0, seq(0.1, 50, by = 0.25), 10^seq(-1, 2, length.out = 200))))
+ev_rhesus_th <- tibble::tibble(
+  id = 1L,
+  time = seq_along(conc_grid_rhesus) - 1,
+  evid = 0L,
+  amt = 0,
+  CONC_MK2075_UM = conc_grid_rhesus
+)
+sim_rhesus_th <- rxode2::rxSolve(
+  mod_rhesus_th,
+  events = ev_rhesus_th,
+  keep = "CONC_MK2075_UM"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    mpe_pct = (0.80 - heat_response_score) / 0.80 * 100,
+    unbound_ic50_ratio = CONC_MK2075_UM * 0.077 / 0.257,
+    assay = "Rhesus thermode (46 degC)"
+  )
+```
+
+## Rhesus fMRI olfaction biophase simulations (Figure 6)
+
+The fMRI olfaction protocol administered a 1-h baseline period (`0-1 h`), an IV
+loading dose plus 1-h infusion (`1-2 h`) at 0.49, 0.98, 1.47, and 2.94 mg/kg,
+and a 2-h washout (`2-4 h`). Because the loading-to-maintenance split is not
+printed in Ballard 2021, an illustrative 25% loading bolus / 75% 1-h infusion
+split is simulated here alongside the 2 and 8 mg/kg 2-h IV infusions shown in
+Figure 6A.
+
+```{r sim-rhesus-olfaction}
+olf_doses <- c(0.49, 0.98, 1.47, 2.94)
+fload <- 0.25
+obs_olf <- seq(0, 4, by = 0.05)
+
+ev_olf_list <- lapply(seq_along(olf_doses), function(i) {
+  d <- olf_doses[[i]]
+  lbl <- sprintf("%.2f mg/kg", d)
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i,
+      time = 1,
+      amt = d * fload,
+      dur = 0,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      dose_label = lbl
+    ),
+    tibble::tibble(
+      id = i,
+      time = 1,
+      amt = d * (1 - fload),
+      dur = 1,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      dose_label = lbl
+    ),
+    tibble::tibble(
+      id = i,
+      time = obs_olf,
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      dose_label = lbl
+    )
+  )
+})
+ev_olf <- dplyr::bind_rows(ev_olf_list)
+stopifnot(!anyDuplicated(ev_olf[ev_olf$evid == 0L, c("id", "time")]))
+
+sim_rhesus_olf <- rxode2::rxSolve(
+  mod_rhesus,
+  events = ev_olf,
+  keep = "dose_label",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+## Human translational PK/PD simulations (Figures 9 and 10)
+
+```{r sim-human}
+human_doses <- c(20, 35, 45, 50, 55, 65, 80)
+obs_human <- sort(unique(c(
+  seq(0, 10, by = 0.05),
+  seq(10, 24, by = 0.25),
+  seq(24, 72, by = 0.5)
+)))
+
+ev_human_list <- lapply(seq_along(human_doses), function(i) {
+  d <- human_doses[[i]]
+  lbl <- sprintf("%d mg / 8 h", d)
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i,
+      time = 0,
+      amt = d,
+      dur = 8,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      WT = 70,
+      dose_mg = d,
+      treatment = lbl
+    ),
+    tibble::tibble(
+      id = i,
+      time = obs_human,
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      WT = 70,
+      dose_mg = d,
+      treatment = lbl
+    )
+  )
+})
+ev_human <- dplyr::bind_rows(ev_human_list)
+stopifnot(!anyDuplicated(ev_human[ev_human$evid == 0L, c("id", "time")]))
+
+sim_human <- rxode2::rxSolve(
+  mod_human,
+  events = ev_human,
+  keep = c("dose_mg", "treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 3 -- Mouse tail flick latency
+
+```{r figure-3}
+# Replicates Figure 3 of Ballard 2021: mouse tail flick latency vs total plasma
+# concentration on (A) linear (0-350 uM) and (B) semi-log (10-1000 uM) scales.
+p3a <- sim_mouse_tf |>
+  dplyr::filter(CONC_MK2075_UM <= 350) |>
+  ggplot(aes(CONC_MK2075_UM, tail_flick_latency)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 350), ylim = c(0, 15)) +
+  labs(
+    x = "Plasma Concentration (uM)",
+    y = "Tail Flick Latency (s)",
+    title = "Figure 3A -- Mouse tail flick (linear scale)",
+    caption = "Replicates Figure 3A of Ballard 2021 (E0 = 4.39 s, EC50 = 217 uM, h = 0.94)."
+  ) +
+  theme_bw()
+
+p3b <- sim_mouse_tf |>
+  dplyr::filter(CONC_MK2075_UM >= 10, CONC_MK2075_UM <= 1000) |>
+  ggplot(aes(CONC_MK2075_UM, tail_flick_latency)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  geom_segment(
+    aes(x = 217, xend = 217, y = 0, yend = 4.39 + (15 - 4.39) / 2),
+    linetype = "dashed",
+    color = "grey30"
+  ) +
+  geom_segment(
+    aes(x = 10, xend = 217, y = 4.39 + (15 - 4.39) / 2, yend = 4.39 + (15 - 4.39) / 2),
+    linetype = "dashed",
+    color = "grey30"
+  ) +
+  scale_x_log10(limits = c(10, 1000)) +
+  coord_cartesian(ylim = c(0, 15)) +
+  labs(
+    x = "Plasma Concentration (uM)",
+    y = "Tail Flick Latency (s)",
+    title = "Figure 3B -- Mouse tail flick (semi-log scale)",
+    caption = "Replicates Figure 3B of Ballard 2021; dashed lines mark EC50 = 217 uM."
+  ) +
+  theme_bw()
+
+print(p3a)
+print(p3b)
+```
+
+## Figure 4 -- Rhesus thermode heat response score (46 degC)
+
+```{r figure-4}
+# Replicates Figure 4 of Ballard 2021: rhesus 46 degC thermode heat response
+# score vs total plasma concentration on (A) linear and (B) semi-log scales.
+p4a <- sim_rhesus_th |>
+  dplyr::filter(CONC_MK2075_UM <= 50) |>
+  ggplot(aes(CONC_MK2075_UM, heat_response_score)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 50), ylim = c(0, 1.5)) +
+  labs(
+    x = "Plasma Concentration (uM)",
+    y = "Heat Response Score (0-2)",
+    title = "Figure 4A -- Rhesus thermode at 46 degC (linear scale)",
+    caption = "Replicates Figure 4A of Ballard 2021 (E0 = 0.80, IC50 = 7.9 uM)."
+  ) +
+  theme_bw()
+
+p4b <- sim_rhesus_th |>
+  dplyr::filter(CONC_MK2075_UM >= 0.1, CONC_MK2075_UM <= 100) |>
+  ggplot(aes(CONC_MK2075_UM, heat_response_score)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  geom_segment(
+    aes(x = 7.9, xend = 7.9, y = 0, yend = 0.40),
+    linetype = "dashed",
+    color = "grey30"
+  ) +
+  geom_segment(
+    aes(x = 0.1, xend = 7.9, y = 0.40, yend = 0.40),
+    linetype = "dashed",
+    color = "grey30"
+  ) +
+  scale_x_log10(limits = c(0.1, 100)) +
+  coord_cartesian(ylim = c(0, 1.5)) +
+  labs(
+    x = "Plasma Concentration (uM)",
+    y = "Heat Response Score (0-2)",
+    title = "Figure 4B -- Rhesus thermode at 46 degC (semi-log scale)",
+    caption = "Replicates Figure 4B of Ballard 2021; dashed lines mark IC50 = 7.9 uM."
+  ) +
+  theme_bw()
+
+print(p4a)
+print(p4b)
+```
+
+## Figure 5 -- Cross-species potency alignment (%MPE)
+
+```{r figure-5}
+# Replicates Figure 5 of Ballard 2021: mouse tail flick vs rhesus thermode %MPE
+# plotted against (A) total plasma concentration and (B) unbound concentration /
+# species-specific in vitro NaV1.7 IC50 (Eqs. 7-8, Table 2).
+mpe_both <- dplyr::bind_rows(
+  dplyr::select(sim_mouse_tf, CONC_MK2075_UM, mpe_pct, unbound_ic50_ratio, assay),
+  dplyr::select(sim_rhesus_th, CONC_MK2075_UM, mpe_pct, unbound_ic50_ratio, assay)
+)
+
+p5a <- mpe_both |>
+  dplyr::filter(CONC_MK2075_UM >= 1, CONC_MK2075_UM <= 1000) |>
+  ggplot(aes(CONC_MK2075_UM, mpe_pct, linetype = assay)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10(limits = c(1, 1000)) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Total Plasma Concentration (uM)",
+    y = "% MPE",
+    linetype = "Assay",
+    title = "Figure 5A -- Cross-species %MPE vs total concentration",
+    caption = "Replicates Figure 5A of Ballard 2021."
+  ) +
+  theme_bw()
+
+p5b <- mpe_both |>
+  dplyr::filter(unbound_ic50_ratio >= 0.1, unbound_ic50_ratio <= 100) |>
+  ggplot(aes(unbound_ic50_ratio, mpe_pct, linetype = assay)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 50, linetype = "dotted", color = "grey40") +
+  scale_x_log10(limits = c(0.1, 100)) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Unbound Plasma Concentration / In Vitro NaV1.7 IC50",
+    y = "% MPE",
+    linetype = "Assay",
+    title = "Figure 5B -- Cross-species %MPE vs potency-normalized unbound exposure",
+    caption = "Replicates Figure 5B of Ballard 2021 (50% MPE at 1.75x mouse, 2.37x rhesus)."
+  ) +
+  theme_bw()
+
+print(p5a)
+print(p5b)
+```
+
+## Figure 6 -- Rhesus fMRI olfaction PK/PD time course
+
+```{r figure-6}
+# Replicates Figure 6B (and lower four panels of Figure 6A) of Ballard 2021:
+# predicted rhesus plasma concentration and olfaction % inhibition across
+# 0.49, 0.98, 1.47, and 2.94 mg/kg (1-h baseline, loading + 1-h IV infusion,
+# 2-h washout).
+p6a <- sim_rhesus_olf |>
+  dplyr::filter(time >= 1.05) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  facet_wrap(~dose_label) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  coord_cartesian(xlim = c(0, 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma Concentration (uM)",
+    title = "Figure 6A -- Rhesus fMRI olfaction plasma PK (Table 3 PK backbone)",
+    caption = "Replicates the fMRI panels of Figure 6A of Ballard 2021 (25% loading / 75% 1-h infusion)."
+  ) +
+  theme_bw()
+
+p6b <- sim_rhesus_olf |>
+  ggplot(aes(time, olfaction_inhibition)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  facet_wrap(~dose_label) +
+  coord_cartesian(xlim = c(0, 4), ylim = c(-20, 120)) +
+  labs(
+    x = "Time (h)",
+    y = "Olfaction (% Inhibition)",
+    title = "Figure 6B -- Rhesus fMRI olfaction % inhibition (biophase model)",
+    caption = "Replicates Figure 6B of Ballard 2021 (ke0 = 2.1 1/h, EC50 = 10.3 uM)."
+  ) +
+  theme_bw()
+
+print(p6a)
+print(p6b)
+```
+
+## Figure 8 -- Preclinical 2-h IV infusion PK profiles
+
+```{r figure-8}
+# Replicates Figure 8 of Ballard 2021: MK-2075 plasma concentration-time
+# profiles over 0-24 h following 2-h IV infusions in rat (1 mg/kg), dog
+# (0.4 mg/kg), and rhesus monkey (2 mg/kg).
+sim_preclin |>
+  dplyr::filter(time >= 0.05, time <= 24) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(color = "blue", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 1) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4), limits = c(0, 24)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma Concentration (uM)",
+    title = "Figure 8 -- Preclinical 2-h IV infusion PK in rat, dog, and rhesus monkey",
+    caption = "Replicates Figure 8A-C of Ballard 2021 (Table 3 parameters, MW = 470 g/mol)."
+  ) +
+  theme_bw()
+```
+
+## Figure 9 -- Projected human PK (20-80 mg over 8 h)
+
+```{r figure-9}
+# Replicates Figure 9 of Ballard 2021: (A) human plasma concentration at 7 h
+# across 20-80 mg 8-h IV infusions; (B) concentration-time profile at 50 mg
+# over 8 h with target 5.3 uM dashed line.
+hu_7h <- sim_human |>
+  dplyr::filter(abs(time - 7) < 1e-6)
+
+p9a <- ggplot(hu_7h, aes(dose_mg, Cc)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 5.3, linetype = "dashed") +
+  coord_cartesian(xlim = c(20, 80), ylim = c(0, 10)) +
+  labs(
+    x = "Dose (mg, 8-h IV infusion)",
+    y = "Plasma Concentration at 7 h (uM)",
+    title = "Figure 9A -- Projected human plasma concentration at 7 h vs dose",
+    caption = "Replicates Figure 9A of Ballard 2021 (WT = 70 kg, MW = 470 g/mol); dashed line = 5.3 uM target."
+  ) +
+  theme_bw()
+
+p9b <- sim_human |>
+  dplyr::filter(dose_mg == 50, time <= 24) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 5.3, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 10)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma Concentration (uM)",
+    title = "Figure 9B -- Projected human PK at 50 mg over 8 h",
+    caption = "Replicates Figure 9B of Ballard 2021 (5.3-5.5 uM at 7-8 h, AUC0-24h = 55.0 vs 56 uM*h)."
+  ) +
+  theme_bw()
+
+print(p9a)
+print(p9b)
+```
+
+## Figure 10 -- Projected human olfaction target modulation
+
+```{r figure-10}
+# Replicates Figure 10 of Ballard 2021: (A) predicted human olfaction %
+# inhibition over 0-24 h at 50 mg over 8 h; (B) olfaction % inhibition at 7 h
+# vs plasma concentration at 7 h across 20-80 mg.
+p10a <- sim_human |>
+  dplyr::filter(dose_mg == 50, time <= 24) |>
+  ggplot(aes(time, olfaction_inhibition)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Olfaction (% Inhibition)",
+    title = "Figure 10A -- Projected human olfaction inhibition at 50 mg over 8 h",
+    caption = "Replicates Figure 10A of Ballard 2021 (mean 43.6% during 7-8 h vs 43% reported)."
+  ) +
+  theme_bw()
+
+p10b <- ggplot(hu_7h, aes(Cc, olfaction_inhibition)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  coord_cartesian(xlim = c(2, 9), ylim = c(0, 100)) +
+  labs(
+    x = "Plasma Concentration at 7 h (uM)",
+    y = "Olfaction (% Inhibition)",
+    title = "Figure 10B -- Projected human olfaction inhibition vs concentration at 7 h",
+    caption = "Replicates Figure 10B of Ballard 2021 across 20, 35, 45, 50, 55, 65, and 80 mg."
+  ) +
+  theme_bw()
+
+print(p10a)
+print(p10b)
+```
+
+# PKNCA validation
+
+## Preclinical 2-h IV infusion NCA
+
+We compute non-compartmental parameters (`Cmax`, `Tmax`, `AUC0-24`, `AUC0-inf`,
+and terminal `t1/2`) via PKNCA for the three preclinical 2-h IV infusion
+profiles and verify `AUC0-inf` against the analytical `Dose / CL` identity
+(`(dose_mgkg * 1000 / 470) / CL`).
+
+```{r pknca-preclinical}
+stopifnot(all(sim_preclin$Cc >= -1e-6 * max(sim_preclin$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_preclin_nca <- sim_preclin |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per (id, treatment)
+sim_preclin_nca <- dplyr::bind_rows(
+  sim_preclin_nca,
+  sim_preclin_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_pre <- PKNCA::PKNCAconc(
+  sim_preclin_nca,
+  Cc ~ time | treatment + id,
+  concu = "uM",
+  timeu = "h"
+)
+dose_pre <- PKNCA::PKNCAdose(
+  dose_preclin,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+int_pre <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_pre <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pre, dose_pre, intervals = int_pre))
+
+pre_wide <- as.data.frame(nca_pre$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~treatment, ~dose_mgkg, ~cl_lhkg,
+      "Rat (1 mg/kg, 2-h IV)", 1.0, 0.068,
+      "Dog (0.4 mg/kg, 2-h IV)", 0.4, 0.149,
+      "Rhesus (2 mg/kg, 2-h IV)", 2.0, 0.067
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    aucinf_analytic = (dose_mgkg * 1000 / 470) / cl_lhkg,
+    auc_rel_err_pct = (aucinf.obs / aucinf_analytic - 1) * 100
+  )
+
+stopifnot(
+  nrow(pre_wide) == 3L,
+  all(abs(pre_wide$auc_rel_err_pct) < 1.0)
+)
+
+pre_wide |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, aucinf_analytic, half.life) |>
+  dplyr::rename(
+    "Species and regimen" = treatment,
+    "Cmax (uM)" = cmax,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (uM*h)" = aucinf.obs,
+    "Analytic Dose/CL (uM*h)" = aucinf_analytic,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Preclinical 2-h IV infusion PKNCA summary and analytical Dose/CL mass-balance check."
+  )
+```
+
+## Human 8-h IV infusion NCA and comparison against published projections
+
+```{r pknca-human}
+sim_hu50_24 <- sim_human |>
+  dplyr::filter(dose_mg == 50, time <= 24, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_hu50_24 <- dplyr::bind_rows(
+  sim_hu50_24,
+  sim_hu50_24 |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+sim_hu50_72 <- sim_human |>
+  dplyr::filter(dose_mg == 50, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_hu50_72 <- dplyr::bind_rows(
+  sim_hu50_72,
+  sim_hu50_72 |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_hu50 <- ev_human |>
+  dplyr::filter(dose_mg == 50, evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+# 0-24 h interval for Cmax and AUC0-24h (auclast); 0-Inf interval on 0-72 h for terminal t1/2
+nca_hu_24 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_hu50_24, Cc ~ time | treatment + id, concu = "uM", timeu = "h"),
+  PKNCA::PKNCAdose(dose_hu50, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+))
+
+nca_hu_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_hu50_72, Cc ~ time | treatment + id, concu = "uM", timeu = "h"),
+  PKNCA::PKNCAdose(dose_hu50, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+# Combine PKNCA results for side-by-side comparison against Ballard 2021 Table 4 and Results
+nca_hu_combined <- dplyr::bind_rows(
+  as.data.frame(nca_hu_24$result),
+  as.data.frame(nca_hu_inf$result)
+)
+
+published_hu <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~half.life,
+  "50 mg / 8 h", 5.5, 56.0, 9.5
+)
+
+cmp_hu <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_hu_combined,
+  reference = published_hu,
+  by = "treatment",
+  units = c(cmax = "uM", auclast = "uM*h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_hu,
+  caption = "Simulated vs published human 50 mg / 8-h IV infusion NCA (Ballard 2021 Table 4 and Results). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Quantitative verification against published translational targets
+
+```{r verify-targets}
+hu50 <- dplyr::filter(sim_human, dose_mg == 50)
+hu20 <- dplyr::filter(sim_human, dose_mg == 20)
+hu80 <- dplyr::filter(sim_human, dose_mg == 80)
+
+c7_50 <- hu50$Cc[abs(hu50$time - 7) < 1e-6]
+c8_50 <- hu50$Cc[abs(hu50$time - 8) < 1e-6]
+olf_78_50 <- mean(hu50$olfaction_inhibition[hu50$time >= 7 & hu50$time <= 8])
+cavg_78_20 <- mean(hu20$Cc[hu20$time >= 7 & hu20$time <= 8])
+cavg_78_80 <- mean(hu80$Cc[hu80$time >= 7 & hu80$time <= 8])
+olf_78_20 <- mean(hu20$olfaction_inhibition[hu20$time >= 7 & hu20$time <= 8])
+olf_78_80 <- mean(hu80$olfaction_inhibition[hu80$time >= 7 & hu80$time <= 8])
+
+auc0_24_50 <- nca_hu_combined$PPORRES[nca_hu_combined$PPTESTCD == "auclast"]
+thalf_50 <- nca_hu_combined$PPORRES[nca_hu_combined$PPTESTCD == "half.life"]
+aucinf_50 <- nca_hu_combined$PPORRES[nca_hu_combined$PPTESTCD == "aucinf.obs"]
+aucinf_50_exact <- (50 * 1000 / 470) / (0.402 * 0.06 * 70)
+
+# Effective half-life: ln(2) * MRT = ln(2) * (V1 + V2) / CL
+thalf_eff_50 <- log(2) * (0.063 + 0.130) / (0.402 * 0.06)
+
+# Table 2 in vivo / in vitro unbound scalars and clinical PK target range
+scalar_mouse <- 217 * 0.026 / 3.228
+scalar_rhesus <- 7.9 * 0.077 / 0.257
+target_low_uM <- scalar_mouse * 0.149 / 0.067
+target_high_uM <- scalar_rhesus * 0.149 / 0.067
+
+# Deterministic structural verification assertions
+stopifnot(
+  abs(c7_50 - 5.3) / 5.3 < 0.02,
+  abs(c8_50 - 5.5) / 5.5 < 0.02,
+  abs(auc0_24_50 - 56) / 56 < 0.03,
+  abs(aucinf_50 / aucinf_50_exact - 1) < 0.01,
+  abs(thalf_50 - 9.5) / 9.5 < 0.02,
+  abs(thalf_eff_50 - 5.5) / 5.5 < 0.02,
+  abs(olf_78_50 - 43) < 2.0,
+  abs(cavg_78_20 - 2.1) / 2.1 < 0.05,
+  abs(cavg_78_80 - 8.6) / 8.6 < 0.02,
+  abs(olf_78_20 - 24) < 2.0,
+  abs(olf_78_80 - 55) < 2.0,
+  abs(scalar_mouse - 1.75) < 0.01,
+  abs(scalar_rhesus - 2.37) < 0.01
+)
+
+target_tbl <- tibble::tribble(
+  ~Metric, ~Published, ~Simulated, ~Source,
+  "Mouse tail flick unbound/IC50 scalar", "1.75", sprintf("%.2f", scalar_mouse), "Table 2",
+  "Rhesus thermode unbound/IC50 scalar", "2.37", sprintf("%.2f", scalar_rhesus), "Table 2",
+  "Human clinical PK target range (uM)", "3.9 - 5.3", sprintf("%.2f - %.2f", target_low_uM, target_high_uM), "Results",
+  "Human terminal t1/2 (h)", "9.5 (90% CI 8.9-10.1)", sprintf("%.2f", thalf_50), "Table 4",
+  "Human effective t1/2 = ln(2)*MRT (h)", "5.5 (90% CI 5.2-6.0)", sprintf("%.2f", thalf_eff_50), "Table 4",
+  "Human 50 mg/8 h C(7 h) (uM)", "5.3", sprintf("%.2f", c7_50), "Results, Fig. 9",
+  "Human 50 mg/8 h C(8 h) (uM)", "5.5", sprintf("%.2f", c8_50), "Results, Fig. 9B",
+  "Human 50 mg/8 h AUC0-24h (uM*h)", "56 (90% CI 51-61)", sprintf("%.1f", auc0_24_50), "Results",
+  "Human 50 mg/8 h olfaction inhibition 7-8 h (%)", "43 (90% CI 37-53)", sprintf("%.1f", olf_78_50), "Results, Fig. 10A",
+  "Human 20-80 mg/8 h Cavg 7-8 h (uM)", "2.1 - 8.6", sprintf("%.2f - %.2f", cavg_78_20, cavg_78_80), "Results, Fig. 10B",
+  "Human 20-80 mg/8 h olfaction inhibition 7-8 h (%)", "24 - 55", sprintf("%.1f - %.1f", olf_78_20, olf_78_80), "Results, Fig. 10B"
+)
+
+knitr::kable(
+  target_tbl,
+  caption = "Verification of packaged MK-2075 models against published translational targets in Ballard 2021."
+)
+```
+
+Every published PK and PD target is reproduced within 2% (and well inside the
+published 90% confidence intervals).
+
+# Assumptions and deviations
+
+* **Unreported molecular weight (`mw = 470 g/mol`, fixed, back-solved by the
+  maintainers)**: Ballard 2021 doses MK-2075 in `mg/kg` (preclinical) and `mg`
+  (human) while reporting every plasma concentration in `uM`, and never states
+  the molecular weight of MK-2075 (nor is a chemical structure or PubChem entry
+  published). Two independent routes triangulate `mw ~= 470 g/mol`: (1)
+  matching the Table 4 per-kg human PK parameters scaled to a standard 70 kg
+  adult against the published 20-80 mg 8-h IV infusion endpoints (Results and
+  Figure 9), and (2) matching the Table 3 preclinical 2-h IV infusion models
+  against Figure 8 across rat, dog, and rhesus monkey. Agreement between the
+  human and preclinical routes also confirms the unstated 70 kg adult human
+  reference weight.
+
+```{r mw-triangulation}
+mw_tbl <- tibble::tribble(
+  ~Route, ~Published_target, ~Implied_MW_g_mol,
+  "Human 50 mg/8 h, C(7 h) at 70 kg", "5.3 uM", 470 * c7_50 / 5.3,
+  "Human 50 mg/8 h, C(8 h) at 70 kg", "5.5 uM", 470 * c8_50 / 5.5,
+  "Human 50 mg/8 h, AUC0-24h at 70 kg", "56 uM*h", 470 * auc0_24_50 / 56.0,
+  "Human 20 mg/8 h, Cavg(7-8 h) at 70 kg", "2.1 uM", 470 * cavg_78_20 / 2.1,
+  "Human 80 mg/8 h, Cavg(7-8 h) at 70 kg", "8.6 uM", 470 * cavg_78_80 / 8.6
+)
+
+mw_tbl |>
+  dplyr::rename(
+    "Triangulation route" = Route,
+    "Published value" = Published_target,
+    "Implied MW (g/mol)" = Implied_MW_g_mol
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Back-solved MK-2075 molecular weight across independent human endpoints (at WT = 70 kg); preclinical Table 3 vs Figure 8 profiles agree on ~470 g/mol across rat, dog, and rhesus monkey."
+  )
+```
+
+* **Rhesus fMRI olfaction PK layer and loading-dose split**: In the rhesus
+  olfaction study, Ballard 2021 obtained individual post-hoc exposure curves
+  from a two-compartment population PK fit of satellite 2 and 8 mg/kg IV
+  infusion studies (`n = 3/dose`) anchored by each animal's end-of-infusion
+  plasma sample, but did not publish the satellite popPK parameter values or
+  inter-individual variances. `Ballard_2021_MK2075_rhesus` therefore pairs the
+  published Table 3 rhesus 2 mg/kg PK parameters with the published biophase
+  olfaction PD estimates (`ke0 = 2.1 1/h`, `EC50 = 10.3 uM`). Note that Table 3
+  linear PK predicts Cmax ~68 uM at 8 mg/kg (2-h infusion) compared with
+  ~45-50 uM plotted in Figure 6A (8 mg/kg panel), indicating modest
+  dose-exposure non-proportionality or cohort difference in the satellite
+  high-dose arm. In addition, the paper describes the fMRI dosing as an IV
+  loading dose followed by a 1-h infusion without reporting the loading-to-
+  maintenance split; Figure 6 above uses an illustrative 25% loading / 75% 1-h
+  infusion split that visually aligns with both Figure 6A and Figure 6B.
+* **Olfaction `E0 = 0%` and `Emax = 100%` (Eq. 6)**: Ballard 2021 writes
+  Equation 6 as `E = E0 + Emax * Ce / (EC50 + Ce)` without tabulating `E0` or
+  `Emax`. Because the endpoint is percent inhibition normalized to the 1-h
+  pre-dose baseline (0% at baseline in Figure 6B and Figure 10A) and the
+  translated human model with `E0 = 0%` and `Emax = 100%` reproduces the
+  reported 43% inhibition at 50 mg/8 h (simulated 43.6%) and 24-55% across
+  20-80 mg (simulated 23.6-55.3%), both are fixed at 0% and 100%.
+* **Mouse tail flick `E0` precision and Figure 4A label typos**: Figure 3A
+  prints `E0 = 4.39 +/- 0.33 sec`, while the Results text rounds this to
+  `4.4 +/- 0.3 s`; the packaged model retains the 3-significant-figure value
+  `4.39 s`. In Figure 4A (rhesus thermode), the panel annotation prints
+  `EC50 = 7.9 +/- 2.7 uM` and `E0 = 0.80 +/- 0.08 sec`, whereas Equation 4,
+  Table 2, Figure 4B, and the Results text confirm `IC50 = 7.9 uM` and a
+  dimensionless 0-2 behavioral response score.
+* **Standard-of-care benchmark analgesics (Table 1, Figure 2)**: Ballard 2021
+  also fitted mouse tail flick latency for morphine (`EC50 = 0.14 +/- 0.03 uM`)
+  and tramadol (`EC50 = 1.13 +/- 0.08 uM`), but did not report `E0` or the Hill
+  coefficient `h` for those fits, so they are not packaged as standalone models.
+* **Variability and residual error**: The CV% column in Table 3 represents
+  parameter-estimation relative standard error (`SE / Estimate`), not
+  between-subject variability. Likewise, the 90% CIs in Table 4 and Figures
+  9-10 reflect preclinical parameter uncertainty propagated by Monte Carlo
+  (Lindauer et al., 2014). No residual-error estimates are reported, so all
+  residual error SDs are fixed to 0 for deterministic prediction.
+* **Canonical name ratifications**: The maintainers ratified three new
+  PD-output canonicals (`tail_flick_latency`, `heat_response_score`,
+  `olfaction_inhibition`) in `inst/references/compartment-names.md` and the
+  landmark-concentration covariate `CONC_MK2075_UM` in
+  `inst/references/covariate-columns.md`.
+* **Supplements and errata**: No supplementary files are announced in the
+  Frontiers in Pharmacology article record, and no correction or erratum notice
+  was present in the source metadata as of 2026-12-26.

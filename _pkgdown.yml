@@ -6040,6 +6040,18 @@ navbar:
         href: articles/Zou_2012_MI_219.html
       - text: "MIT001 (Bae 2026)"
         href: articles/Bae_2026_MIT001.html
+      - text: "MK2075 dog (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
+      - text: "MK2075 human (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
+      - text: "MK2075 mouse tailflick (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
+      - text: "MK2075 rat (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
+      - text: "MK2075 rhesus (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
+      - text: "MK2075 rhesus thermode (Ballard 2021)"
+        href: articles/Ballard_2021_MK2075.html
       - text: "MK3577 (Peng 2014)"
         href: articles/Peng_2014_MK3577.html
       - text: "MK3577 t2dm (Peng 2014)"
@@ -11707,6 +11719,7 @@ articles:
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
+  - articles/Ballard_2021_MK2075
   - articles/Bamgboye_2026_topiramate
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid

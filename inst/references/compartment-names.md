@@ -5056,6 +5056,30 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### tail_flick_latency (**canonical thermal tail-flick nociception latency PD output**)
+- **Type:** compartment
+- **Role:** Time to withdraw the tail from a focused radiant-heat stimulus (s) in a preclinical thermal-nociception tail-flick assay, capped at an assay-defined cutoff latency (15 s in the founding example) to prevent tissue injury. Algebraic direct-effect PD output in the founding example (`tail_flick_latency = e0 + (15 - e0) * C^hill / (ec50^hill + C^hill)`).
+- **Source aliases:**
+  - `E` ('total time to tail flick following thermal stimulation', 'Tail Flick Latency (sec)') -- Ballard 2021 Eq. 3 and Figure 3.
+- **Example models:** `Ballard_2021_MK2075_mouse_tailflick.R` (founding example; BALB/c male mice, baseline latency 4.39 s, cutoff 15 s, EC50 217 uM, Hill coefficient 0.94).
+- **Notes:** Ratified by the maintainers 2026-12-07. Spelled out per the output-naming rule. Holds latency in seconds, not percent maximum possible effect (%MPE), which is a post-processing normalisation derived from this output and the assay cutoff.
+
+### heat_response_score (**canonical thermal heat-withdrawal response-score PD output**)
+- **Type:** compartment
+- **Role:** Investigator-rated behavioral heat-withdrawal response score on a 0-2 ordinal-averaged scale (0 = no movement, 1 = single movement, 2 = multiple movements of the forearm, averaged across six replicate thermal stimuli at 46 degC) in a preclinical primate thermode nociception assay. Algebraic direct inhibitory PD output in the founding example (`heat_response_score = e0 * (1 - C / (ic50 + C))`).
+- **Source aliases:**
+  - `E` ('measured heat response score following thermal stimulation at 46C', 'Heat Response Score') -- Ballard 2021 Eq. 4 and Figure 4.
+- **Example models:** `Ballard_2021_MK2075_rhesus_thermode.R` (founding example; rhesus macaque forearm thermode at 46 degC, baseline score 0.80, IC50 7.9 uM).
+- **Notes:** Ratified by the maintainers 2026-12-07 using the paper's own unambiguous term rather than a paraphrased withdrawal-score label. Holds the raw 0-2 score, not percent maximum possible effect (%MPE).
+
+### olfaction_inhibition (**canonical odorant-induced olfactory-bulb fMRI percent-inhibition PD output**)
+- **Type:** compartment
+- **Role:** Percent inhibition (nominally 0-100%) of odorant-induced olfactory-bulb fMRI activation relative to a pre-dose baseline period, used as a translational target-modulation pharmacodynamic biomarker for NaV1.7 channel inhibition. Driven by a biophase effect-compartment concentration `effect` (`olfaction_inhibition = e0 + emax * effect / (ec50 + effect)` with `e0 = 0` and `emax = 100`).
+- **Source aliases:**
+  - `E` ('percentage inhibition of olfaction', 'Olfaction (% Inhibition)') -- Ballard 2021 Eq. 6, Figure 6B, and Figure 10.
+- **Example models:** `Ballard_2021_MK2075_rhesus.R` (founding example; anesthetized rhesus monkey fMRI olfaction, ke0 2.1 1/h, EC50 10.3 uM), `Ballard_2021_MK2075_human.R` (human-translated biophase model, ke0 2.1 1/h, EC50 6.86 uM).
+- **Notes:** Ratified by the maintainers 2026-12-07. Spelled out per the output-naming rule. Residual error follows the per-output convention (`addSd_olfaction_inhibition` when paired with `Cc` in a joint PK/PD model).
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)

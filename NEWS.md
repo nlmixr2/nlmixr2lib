@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ballard 2021 MK-2075 (NaV1.7 inhibitor) translational preclinical-to-human PK and PK/PD models across rat, dog, mouse tail flick, rhesus thermode, rhesus fMRI olfaction, and projected human dosing ([doi:10.3389/fphar.2021.786078](https://doi.org/10.3389/fphar.2021.786078)) -- preclinical laboratory animals and projected first-in-human postoperative-pain regimen (ratifies `tail_flick_latency`, `heat_response_score`, `olfaction_inhibition`, and `CONC_MK2075_UM`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

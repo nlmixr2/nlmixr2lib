@@ -10442,6 +10442,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.0069` per ng/mL on the logit of SVR12, plus the product term with `CAV_DACLATASVIR`; values from `modellib('Osawa_2018_asunaprevir')`, analysis-set medians 163.7 ng/mL on the 100 mg twice-daily softgel capsule, 268.4 and 590.2 ng/mL on the 200 and 600 mg twice-daily tablets).
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`. The formulation matters: the softgel capsule gives roughly twice the exposure of the same tablet dose, so state the formulation with the dose when deriving the column.
 
+### CONC_MK2075_UM (**canonical for terminal total plasma MK-2075 concentration driving a direct-effect preclinical nociception PD model**)
+- **Description:** Terminal total plasma concentration of the NaV1.7 inhibitor MK-2075 (uM) measured once per animal at study termination (1-1.5 h post-SC dose in mice, 1 h post-SC dose in rhesus monkeys), supplied externally as a covariate driving static direct-effect exposure-response models. MK-2075 has no subcutaneous absorption PK compartment in these PD-only models: the concentration is provided as data rather than simulated.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the direct sigmoid Emax tail-flick model (`E0 + (15 - E0) * C^h / (EC50^h + C^h)`) and the direct inhibitory thermode model (`E0 * (1 - C / (IC50 + C))`); 0 corresponds to vehicle / drug-free baseline `E0`.
+- **Source aliases:**
+  - `C` ('terminal total plasma concentration', 'Plasma Concentration (uM)') -- Ballard 2021 Eqs. 3 and 4, Figures 3 and 4.
+- **Example models:** `Ballard_2021_MK2075_mouse_tailflick.R` (BALB/c mouse tail flick latency, observed range 0 to ~320 uM), `Ballard_2021_MK2075_rhesus_thermode.R` (rhesus macaque 46 degC thermode heat response score, observed range 0 to ~29 uM).
+- **Notes:** Ratified by the maintainers 2026-12-07. Member of the `CONC_<DRUG>_<UNITS>` landmark-concentration family (cf. `CONC_TFV_PLASMA_NGML`): a single terminal plasma level per animal is a landmark measurement rather than a time-course driver (`CP_*`). MK-2075 has no INN, so the development code is the drug token. Total (not unbound) plasma concentration; species differences in `fu,p` (0.026 mouse, 0.077 rhesus, 0.067 human) are handled externally during translational scaling.
+
 ## Count / Markov-feedback PD covariates
 
 These columns are specific to count / Markov / time-to-event PD models that
