@@ -166,6 +166,10 @@ navbar:
         href: articles/Westerhout_2012_acetaminophen_rat_pbpk.html
       - text: "Acetaminophen rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Acetylcysteine chicken monotherapy (Petkova 2021)"
+        href: articles/Petkova_2021_acetylcysteine_chicken.html
+      - text: "Acetylcysteine chicken pooled (Petkova 2021)"
+        href: articles/Petkova_2021_acetylcysteine_chicken.html
       - text: "Aciclovir (DAgate 2024)"
         href: articles/DAgate_2024_aciclovir.html
       - text: "Acotiamide rat pbpk (Yoshii 2016)"
@@ -13927,6 +13931,7 @@ articles:
   - articles/Perrottet_2009_ganciclovir
   - articles/Petermann_2026_encorafenib_binimetinib
   - articles/Peters_2016_ilofotaseAlfa
+  - articles/Petkova_2021_acetylcysteine_chicken
   - articles/Petkova_2022_doxycycline_chicken
   - articles/Petric_2023_vinpocetine
   - articles/Petrov_2024_romiplostim
