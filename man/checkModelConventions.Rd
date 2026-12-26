@@ -32,7 +32,10 @@ residual error); that every `ini()` fixed effect is registered in
 (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
 are listed in `inst/references/unregistered-parameter-names.txt` and are
 reported at severity `"info"`, any other unregistered name is an error
-(category `unregistered_parameter`); parameter labels, each of which must end in a readable
+(category `unregistered_parameter`); that a parameter name writes an organ,
+tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
+(`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
+labels, each of which must end in a readable
 unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 units" section of `inst/references/parameter-names.md`); covariates
 (canonical register, units,
