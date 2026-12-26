@@ -6768,6 +6768,13 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `Johnson_2024_osimertinib_lvef_osimertinib.R` (penalized logistic regression on the natural log of the osimertinib AUCss in nM*h plus baseline LVEF in percent), `Johnson_2024_osimertinib_lvef_az5104.R` (the same model driven by the AZ5104 metabolite AUCss).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (the `_decrease` suffix as in `prob_anc_decrease` / `prob_plt_decrease`). The event is a threshold crossing defined from serial echocardiography or MUGA LVEF values, not a heart-failure diagnosis. Distinct from the `lvef` PD output, which carries the LVEF value itself through time; this is the probability of crossing the 10-point / below-50% threshold, with no time dimension.
 
+### prob_pfs (**canonical progression-free-survival probability output**)
+- **Type:** compartment
+- **Role:** Time-varying probability (0..1) that a patient (or, in an MBMA, a study arm's typical cohort) is alive and free of disease progression at time `t`, evaluated from a parametric survival model such as `1 - pnorm((log(t) - mu) / sigma)` or `exp(-H(t))`.
+- **Source aliases:** `S(t)`, `PFS` (Gao 2021 Eqs. 5 and 7).
+- **Example models:** `Gao_2021_parpi_roc_pfs_mbma.R` (log-normal hazard MBMA of PARP inhibitor maintenance therapy in recurrent ovarian cancer; study-arm PFS probability over time in months with binomial-SE-weighted combined residual error -- founding example).
+- **Notes:** A probability output in `[0, 1]` following the shape-validated `prob_<endpoint>` family. Distinct from `prob_pfs_12mo`, which is a static landmark probability valid only at 12 months from a non-parametric Cox baseline hazard; `prob_pfs` is a full survivor function `S(t)` evaluated across time. Distinct from `cumhaz` / `cumhazard_pfs`, which carries the cumulative hazard `-log(S(t))` on `[0, Inf)`.
+
 ### prob_pfs_12mo (**canonical 12-month progression-free-survival landmark probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient is alive and free of disease progression at 12 months, evaluated from a proportional-hazards model as `exp(-H0(12) * hr)`, where `hr` is the subject's relative hazard and `H0(12)` the baseline cumulative hazard at 12 months.
