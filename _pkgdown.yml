@@ -4012,6 +4012,12 @@ navbar:
         href: articles/Stach_2026_fentanyl_rat.html
       - text: "Fepixnebart (James 2025)"
         href: articles/James_2025_fepixnebart.html
+      - text: "FerricBepectate 1500mg (Munoz 2019)"
+        href: articles/Munoz_2019_ferricBepectate.html
+      - text: "FerricBepectate 200to500mg (Munoz 2019)"
+        href: articles/Munoz_2019_ferricBepectate.html
+      - text: "FerricCarboxymaltose (Munoz 2019)"
+        href: articles/Munoz_2019_ferricBepectate.html
       - text: "FerricCarboxymaltose rat (Cao 2025)"
         href: articles/Cao_2025_ferricCarboxymaltose.html
       - text: "FerricPyrophosphateCitrate dialysate (Zhang 2022)"
@@ -13691,6 +13697,7 @@ articles:
   - articles/Munana_2018_levetiracetam_dog
   - articles/Munir_2021_vancomycin
   - articles/Munn_2024_carprofen_moxidectin_internal_standard
+  - articles/Munoz_2019_ferricBepectate
   - articles/Muntau_2017_sapropterin
   - articles/Murinova_2022_oxacillin
   - articles/Muthukrishnan_2025_clazakizumab
