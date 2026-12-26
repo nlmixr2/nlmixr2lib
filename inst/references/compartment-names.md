@@ -571,7 +571,7 @@ The Cao 2013 mAb mPBPK family uses paper-anatomical compartment names that are a
 - **Type:** compartment
 - **Role:** Gallbladder / biliary recirculation compartment in enterohepatic-circulation (EHC) popPK models. Drug accumulates from central via biliary excretion (`k12`) and re-enters central after a delay (`k21` gated by gallbladder-emptying time `tg`), producing the characteristic second-peak phenomenon.
 - **Source aliases:** none.
-- **Example models:** `Ide_2009_pravastatin.R`. `HernandezLozano_2019_erlotinib_3c_aif.R` and its 3c_dif / 4c_aif / 4c_dif siblings: a non-emptying biliary sink for the extrahepatic bile duct + gall bladder PET region of interest, observed as `Cgallbladder = gallbladder / ORGVOL_EBDGB`; there is no gated emptying because the 90-min scan is shorter than a gall-bladder emptying cycle.
+- **Example models:** `Ide_2009_pravastatin.R`. `Veal_2021_isotretinoin.R` (ungated first-order exchange with central, rate constants k45 / k54 encoded as `lk12` / `lk21`; the source calls it a simplified enterohepatic-recycling compartment that stands in for meal-time gallbladder emptying, which was not recorded). `HernandezLozano_2019_erlotinib_3c_aif.R` and its 3c_dif / 4c_aif / 4c_dif siblings: a non-emptying biliary sink for the extrahepatic bile duct + gall bladder PET region of interest, observed as `Cgallbladder = gallbladder / ORGVOL_EBDGB`; there is no gated emptying because the 90-min scan is shorter than a gall-bladder emptying cycle.
 
 ### bile_transit (**canonical bile-duct transit chain**)
 - **Type:** compartment
@@ -8915,6 +8915,13 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Role:** 4-hydroxycyclophosphamide active metabolite of cyclophosphamide.
 - **Source aliases:** none.
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
+
+### 4oxoisotretinoin (**canonical 4-oxo-isotretinoin suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 4-oxo-isotretinoin (4-oxo-13-cis-retinoic acid), the major circulating active metabolite of isotretinoin (13-cis-retinoic acid), formed by CYP-mediated 4-oxidation.
+- **Source aliases:** `4-oxo-13-CRA`, `4-OIT`, `M` (Veal 2021 subscript, e.g. `CLM`, `VM`).
+- **Example models:** `Veal_2021_isotretinoin.R` (`central_4oxoisotretinoin`, `lcl_4oxoisotretinoin`, `lvc_4oxoisotretinoin`, output `Cc_4oxoisotretinoin`).
+- **Notes:** Drug-qualified rather than a bare `oxo` or `4oxo`, following `oxoclop`: 4-oxidation is shared by every retinoid (4-oxo-tretinoin, 4-oxo-acitretin), so a bare token would be claimed by whichever retinoid is extracted first. The spelled-out INN is used rather than the source abbreviation `4-OIT`.
 
 ### cepm (**canonical carboxyethylphosphoramide mustard suffix**)
 - **Type:** metabolite-suffix

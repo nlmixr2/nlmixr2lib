@@ -1,0 +1,535 @@
+---
+title: "Isotretinoin oral liquid vs extracted capsule in neuroblastoma (Veal 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isotretinoin oral liquid vs extracted capsule in neuroblastoma (Veal 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Veal_2021_isotretinoin"))$reference`
+* Article: <https://doi.org/10.3390/cancers13081868>
+
+Isotretinoin (13-cis-retinoic acid, 13-CRA) is given as post-consolidation
+maintenance therapy in high-risk neuroblastoma, at 160-200 mg/m^2/day in two
+divided doses for 14 days of every 28. The only marketed product is a capsule,
+so young children receive drug that their carers extract from the capsule and
+mix with food. Veal et al. ran a randomized two-cycle crossover in 20 children
+who could not swallow capsules, comparing a new ready-to-use oral liquid with
+the extracted capsule, and fitted a joint parent-metabolite population PK model
+to isotretinoin and its active metabolite 4-oxo-isotretinoin
+(4-oxo-13-CRA) in NONMEM 7.4 (FOCE; the M3 method with importance sampling once
+BLQ values were included).
+
+The structure is Supplementary File S1 Figure S1:
+
+* the **liquid** dose enters a chain of two transit compartments (`ktr`)
+  before reaching the absorption compartment; its bioavailability relative to
+  the extracted capsule is `F1` = 1.65;
+* the **capsule-extracted** dose enters the absorption compartment directly
+  (no delay was needed for it);
+* first-order absorption (`KA`) into a one-compartment parent disposition,
+  with reversible first-order exchange with a "gall bladder" compartment
+  (`k45`, `k54`) that the authors used as a simplified stand-in for
+  enterohepatic recirculation, because meal times were not recorded;
+* all eliminated parent is converted to 4-oxo-isotretinoin
+  (`k46` = CLP/VP), which has one-compartment disposition (`k60` = CLM/VM);
+* allometric scaling on body weight with a fixed exponent of 0.75 around the
+  14.2 kg cohort median.
+
+```{r model}
+mod <- readModelDb("Veal_2021_isotretinoin")
+mod_ui <- rxode2::rxode(mod)
+mod_ui
+```
+
+# Population
+
+Twenty children (15 male, 5 female) were recruited at 12 UK paediatric
+oncology centres between June 2018 and July 2019; 18 had high-risk and 2
+intermediate-risk neuroblastoma (Veal 2021 Results 3.1 and Table 1). Median
+(range) age was 4.3 (1-11.6) years, weight 14.2 (9.3-38.9) kg, height 100
+(74-152) cm, body-surface area 0.6 (0.4-1.3) m^2 and BMI 15.8 (13.4-18.2)
+kg/m^2. Fifteen were White, four Asian or Asian British and one of another
+group (Table 1 prints "15 (25%)" for White; 15/20 is 75%). Eleven children
+received the liquid in cycle 1 and the capsule in cycle 2, and nine the
+reverse. Twelve were dosed via a nasogastric or gastrostomy tube and eight
+orally.
+
+The dose was 200 mg/m^2/day in two divided doses (160 mg/m^2/day for body
+weight <= 12 kg) for 14 days per cycle, with a 14-day break between cycles;
+the mean (SD) dose was 192.1 (23.6) mg/m^2/day. Samples were drawn on Day 1
+and Day 14 of each cycle at 0.5-6 h after the morning dose, plus a 24-48 h
+sample after the final Day-14 dose where practicable: 373 isotretinoin
+concentrations from 20 patients and 262 4-oxo-isotretinoin concentrations from
+15 patients were above the 20 ng/mL LLOQ.
+
+# Source trace
+
+Every parameter comes from Supplementary File S1 Table S1 unless stated.
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure (transit chain on liquid only, gallbladder exchange, complete conversion to metabolite) | -- | S1 Figure S1; S1 'Base model'; Results 3.2 |
+| `lktr` (transit rate constant, liquid) | 9.23 1/h | Table S1 `ktr` |
+| `lka` (absorption rate constant) | 0.249 1/h | Table S1 `KA` |
+| `lcl` (CLP/F at 14.2 kg) | 9.74 L/h | Table S1 `CLP pop` |
+| `lvc` (VP/F at 14.2 kg, fixed) | 41.15 L | Table S1 `VP pop`, no RSE |
+| `lcl_4oxoisotretinoin` (CLM/F at 14.2 kg) | 2.66 L/h | Table S1 `CLM pop` |
+| `lvc_4oxoisotretinoin` (VM/F) | 30.3 L | Table S1 `VM pop` |
+| `lfdepot` (liquid F relative to capsule) | 1.65 | Table S1 `F1`; Results 3.3 |
+| `lk12` (central to gallbladder, fixed) | 0.1047 1/h | Table S1 `k45`, no RSE |
+| `lk21` (gallbladder to central, fixed) | 0.05652 1/h | Table S1 `k54`, no RSE |
+| `e_wt_cl`, `e_wt_vc` (allometric exponent, fixed) | 0.75 | Results 3.2; S1 'Covariate model' |
+| Weight reference | 14.2 kg | Table 1 median weight; S1 `BW_med` |
+| `etalvc`, `etalcl`, `etalcl_4oxoisotretinoin` variances | 1.6, 0.141, 0.392 | Table S1 OMEGA diagonal |
+| Covariances VP-CLP, VP-CLM, CLP-CLM | 0.346, 0.517, 0.23 | Table S1 OMEGA off-diagonal |
+| `propSd` (parent exponential) | sqrt(0.39) = 0.6245 | Table S1 `Errparent` exponential |
+| `addSd` (parent additive) | sqrt(46656) = 216 ng/mL | Table S1 `Errparent` additive; footnotes 5-6 |
+| `expSd_4oxoisotretinoin_early` (day 1) | sqrt(0.793) = 0.8905 | Table S1 `Errmetabolite at Day=1` |
+| `expSd_4oxoisotretinoin_late` (day >= 14) | sqrt(0.139) = 0.3728 | Table S1 `Errmetabolite at Day=14` |
+| Dose 100 mg/m^2 every 12 h (80 mg/m^2 if <= 12 kg) | -- | Methods 2.1 |
+
+The published CVs confirm the variance scale: footnote 2 gives
+CV = 100 sqrt(exp(omega^2) - 1), and the diagonal elements reproduce the printed
+198.82%, 38.91% and 69.28%; the residual variances reproduce the printed
+69.06%, 110% and 38.62% the same way.
+
+```{r cv-check}
+omega <- mod_ui$omega
+cv <- 100 * sqrt(exp(diag(omega)) - 1)
+cv
+stopifnot(
+  abs(cv[["etalvc"]] - 198.82) < 0.05,
+  abs(cv[["etalcl"]] - 38.91) < 0.05,
+  abs(cv[["etalcl_4oxoisotretinoin"]] - 69.28) < 0.05,
+  all(eigen(omega)$values > 0)
+)
+```
+
+# Simulation helpers
+
+```{r helpers}
+# Twice-daily dosing for one 14-day cycle: 28 doses at 12 h intervals. The
+# liquid is given into transit1 (where F1 applies) and the extracted capsule
+# into depot. Observations nominate endpoint 1 through `dvid` (two endpoints
+# are declared), and both Cc and Cc_4oxoisotretinoin come back as columns.
+make_events <- function(ids, formulation, dose_mg, obs_times) {
+  cmt_dose <- if (formulation == "Liquid") "transit1" else "depot"
+  dose_times <- seq(0, by = 12, length.out = 28)
+  per_id <- function(i) {
+    dplyr::bind_rows(
+      data.frame(id = i, time = dose_times, amt = dose_mg[i == ids], evid = 1L,
+                 cmt = cmt_dose, dvid = NA_integer_),
+      data.frame(id = i, time = obs_times, amt = 0, evid = 0L,
+                 cmt = NA_character_, dvid = 1L)
+    )
+  }
+  ev <- dplyr::bind_rows(lapply(ids, per_id))
+  ev <- dplyr::arrange(ev, id, time, dplyr::desc(evid))
+  # The metabolite residual error differs between day 1 and day >= 14 of
+  # the cycle.
+  ev$DAY14 <- as.integer(ev$time >= 13 * 24)
+  ev
+}
+
+# Steady-state window: the morning dose of day 14 is the 27th dose (t = 312 h).
+t_day14 <- 312
+obs_day1 <- seq(0, 12, by = 0.1)
+obs_day14 <- t_day14 + seq(0, 12, by = 0.1)
+```
+
+# Typical patient: structural check and Figure 3
+
+The typical patient weighs the 14.2 kg cohort median and has the 0.6 m^2
+median body-surface area, so each dose is 100 mg/m^2 x 0.6 m^2 = 60 mg.
+
+```{r typical}
+mod_tv <- rxode2::zeroRe(mod)
+tv <- lapply(c("Extracted capsule", "Liquid"), function(form) {
+  ev <- make_events(1L, form, dose_mg = 60, obs_times = c(obs_day1, obs_day14))
+  ev$WT <- 14.2
+  out <- as.data.frame(rxode2::rxSolve(mod_tv, ev, returnType = "data.frame"))
+  # A one-subject solve returns no id column.
+  out$id <- 1L
+  out$treatment <- form
+  out
+})
+tv <- dplyr::bind_rows(tv)
+```
+
+At steady state the parent AUC over a dosing interval must equal
+F x Dose / CL exactly, and the metabolite AUC must equal F x Dose / CLM,
+because every eliminated parent molecule becomes metabolite. This pins the
+clearances, the relative bioavailability and the complete-conversion
+structure independently of the absorption and gallbladder terms.
+
+```{r closed-form}
+tv_ss <- tv |>
+  dplyr::filter(time >= t_day14, time <= t_day14 + 12) |>
+  dplyr::mutate(tad = time - t_day14)
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_tv <- tv_ss |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc_parent = trap(tad, Cc),
+    auc_metab = trap(tad, Cc_4oxoisotretinoin),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    f_rel = ifelse(treatment == "Liquid", 1.65, 1),
+    auc_parent_closed = f_rel * 60 * 1000 / 9.74,
+    auc_metab_closed = f_rel * 60 * 1000 / 2.66
+  )
+knitr::kable(auc_tv, digits = 1)
+# Day 14 is within 0.1% of steady state (the slowest exit, the gallbladder
+# return at 0.0565 1/h, has decayed by exp(-0.0565 * 312) = 2e-8), and the
+# trapezoid on a 0.1 h grid is accurate to well under 0.5%.
+stopifnot(
+  all(abs(auc_tv$auc_parent / auc_tv$auc_parent_closed - 1) < 0.005),
+  all(abs(auc_tv$auc_metab / auc_tv$auc_metab_closed - 1) < 0.005)
+)
+```
+
+Figure 3 of Veal 2021 shows box plots of the individual model-predicted
+steady-state AUC(0-12), Cmax and Tmax for both analytes. The medians below were
+read by the maintainers from the box-plot median lines (pixel positions
+calibrated against the axis ticks), so they carry roughly 2-3% reading error.
+They are medians over the 20 children's individual predictions, not typical
+values, but with dosing scaled to body-surface area and clearance to weight the
+typical child sits near the centre of that distribution.
+
+```{r fig3-reference}
+fig3 <- data.frame(
+  analyte = rep(c("Isotretinoin", "4-oxo-isotretinoin"), each = 2),
+  treatment = rep(c("Extracted capsule", "Liquid"), 2),
+  auclast = c(6105, 9940, 24360, 40320),
+  cmax = c(590, 984, 2090, 3475),
+  tmax = c(3.13, 3.36, 6.51, 6.75)
+)
+```
+
+PKNCA on the typical-patient Day-14 dosing interval, one block per analyte,
+grouped by formulation:
+
+```{r pknca-typical}
+nca_one <- function(dat, conc_col) {
+  conc <- dat |>
+    dplyr::transmute(id, treatment, time = tad, conc = .data[[conc_col]]) |>
+    dplyr::filter(!is.na(conc))
+  dose <- conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, dose = 60)
+  intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, dose ~ time | treatment + id),
+    intervals = intervals
+  ))
+  as.data.frame(res)
+}
+nca_tv_parent <- nca_one(tv_ss, "Cc")
+nca_tv_metab <- nca_one(tv_ss, "Cc_4oxoisotretinoin")
+
+tab_parent <- ncaComparisonTable(
+  simulated = nca_tv_parent,
+  reference = dplyr::filter(fig3, analyte == "Isotretinoin") |> dplyr::select(-analyte),
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast")
+)
+knitr::kable(tab_parent, caption = "Isotretinoin: typical-patient steady state vs Figure 3 medians.")
+tab_metab <- ncaComparisonTable(
+  simulated = nca_tv_metab,
+  reference = dplyr::filter(fig3, analyte == "4-oxo-isotretinoin") |> dplyr::select(-analyte),
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast")
+)
+knitr::kable(tab_metab, caption = "4-oxo-isotretinoin: typical-patient steady state vs Figure 3 medians.")
+```
+
+```{r typical-assert}
+pct <- function(sim, ref) 100 * (sim / ref - 1)
+chk_tv <- dplyr::bind_rows(
+  dplyr::mutate(nca_tv_parent, analyte = "Isotretinoin"),
+  dplyr::mutate(nca_tv_metab, analyte = "4-oxo-isotretinoin")
+) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax")) |>
+  dplyr::select(analyte, treatment, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(fig3, c(auclast, cmax, tmax), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("analyte", "treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = pct(PPORRES, ref))
+# Deterministic solve: AUC within 10% and Tmax within 10% of the Figure 3
+# medians, Cmax within 20% (Cmax is the most sensitive to the 199% CV on VP,
+# so the cohort median sits further from the typical value).
+stopifnot(
+  all(abs(chk_tv$pct_diff[chk_tv$PPTESTCD == "auclast"]) < 10),
+  all(abs(chk_tv$pct_diff[chk_tv$PPTESTCD == "tmax"]) < 10),
+  all(abs(chk_tv$pct_diff[chk_tv$PPTESTCD == "cmax"]) < 20)
+)
+```
+
+For isotretinoin, the typical-value AUC and Tmax land within 5% of the Figure 3
+medians for both formulations. Tmax depends on the whole structure (the
+two-step transit chain on the liquid only, `KA`, `k46` and the slow gallbladder
+return), and the metabolite Tmax of 6.5-6.75 h, well after the parent's
+3.1-3.4 h, is reproduced to within 2%. The typical isotretinoin Cmax is about
+15% above the Figure 3 median for both formulations. Cmax is the metric most
+affected by the 199% CV on VP: the median of 20 individual Cmax values need not
+sit at the typical value. The allometric reading cannot cause the offset,
+because the typical child is at the 14.2 kg reference weight. The
+4-oxo-isotretinoin AUC and Cmax are 6-8% below the Figure 3 medians; a
+molecular-weight conversion of the metabolite (x 314.4/300.4 = 1.047, not
+reported by the paper and not applied here) would shrink that to about 3%,
+which is within the uncertainty of comparing a typical value with a 20-child
+median, so the comparison does not settle the units question.
+
+# Virtual cohort
+
+Two parallel arms of 200 virtual children each, one per formulation. Body
+weight is drawn from a log-normal distribution centred on the 14.2 kg median
+(log-scale SD 0.4); a draw outside the observed 9.3-38.9 kg range is rejected
+and redrawn. The paper does not report heights per subject, so body-surface
+area is computed from weight alone with the Costeff formula
+BSA = (4 WT + 7) / (WT + 90), which gives 0.61 m^2 at 14.2 kg, 0.45 m^2 at
+9.3 kg and 1.26 m^2 at 38.9 kg, matching the median and range of Table 1.
+
+```{r cohort}
+rxode2::rxSetSeed(20211868)
+n_per_arm <- 200
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- stats::rlnorm(n, log(14.2), 0.4)
+    out <- c(out, w[w >= 9.3 & w <= 38.9])
+  }
+  out[seq_len(n)]
+}
+cohort <- data.frame(id = seq_len(2 * n_per_arm), WT = draw_wt(2 * n_per_arm)) |>
+  dplyr::mutate(
+    treatment = rep(c("Extracted capsule", "Liquid"), each = n_per_arm),
+    BSA = (4 * WT + 7) / (WT + 90),
+    dose_mg_m2 = ifelse(WT <= 12, 80, 100),
+    dose_mg = dose_mg_m2 * BSA
+  )
+summary(cohort[, c("WT", "BSA", "dose_mg")])
+
+sim <- lapply(c("Extracted capsule", "Liquid"), function(form) {
+  co <- dplyr::filter(cohort, treatment == form)
+  ev <- make_events(co$id, form, dose_mg = co$dose_mg, obs_times = c(obs_day1, obs_day14))
+  ev <- dplyr::left_join(ev, co[, c("id", "WT")], by = "id")
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  out$treatment <- form
+  out
+})
+sim <- dplyr::bind_rows(sim)
+```
+
+# Concentration-time profiles (Figure 2)
+
+Figure 2 of Veal 2021 shows the observed mean (SE) concentrations over 0-6 h
+after the Day-1 and Day-14 morning doses. The plots below show the simulated
+median and 90% interval of the individual predictions (`Cc`, without residual
+error) over the full 12 h interval.
+
+```{r fig2, fig.height = 6}
+prof <- sim |>
+  dplyr::mutate(
+    day = ifelse(time >= t_day14, "Day 14", "Day 1"),
+    tad = ifelse(time >= t_day14, time - t_day14, time)
+  ) |>
+  dplyr::select(id, treatment, day, tad, Cc, Cc_4oxoisotretinoin) |>
+  tidyr::pivot_longer(c(Cc, Cc_4oxoisotretinoin), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = ifelse(analyte == "Cc", "Isotretinoin", "4-oxo-isotretinoin")) |>
+  dplyr::group_by(treatment, day, analyte, tad) |>
+  dplyr::summarise(
+    med = stats::median(conc),
+    lo = stats::quantile(conc, 0.05),
+    hi = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+ggplot(prof, aes(tad, med, colour = treatment, fill = treatment, linetype = day)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = c("Extracted capsule" = "firebrick", Liquid = "steelblue")) +
+  scale_fill_manual(values = c("Extracted capsule" = "firebrick", Liquid = "steelblue")) +
+  labs(x = "Time after morning dose (h)", y = "Concentration (ng/mL)",
+       colour = NULL, fill = NULL, linetype = NULL,
+       caption = "Simulated median and 5th-95th percentile. Compare with Figure 2 of Veal 2021.")
+```
+
+The qualitative features of Figure 2 are reproduced: the liquid reaches higher
+parent concentrations than the capsule after a short delay; 4-oxo-isotretinoin
+rises slowly through the first 6 h on Day 1 and has accumulated several-fold by
+Day 14, where it exceeds the parent concentration throughout the interval.
+
+# Steady-state exposure in the cohort (Figure 3)
+
+```{r pknca-cohort}
+sim_ss <- sim |>
+  dplyr::filter(time >= t_day14, time <= t_day14 + 12) |>
+  dplyr::mutate(tad = time - t_day14)
+nca_cohort <- function(conc_col) {
+  conc <- sim_ss |>
+    dplyr::transmute(id, treatment, time = tad, conc = .data[[conc_col]]) |>
+    dplyr::filter(!is.na(conc))
+  dose <- cohort |>
+    dplyr::transmute(id, treatment, time = 0, dose = dose_mg)
+  intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, dose ~ time | treatment + id),
+    intervals = intervals
+  ))
+}
+nca_c_parent <- nca_cohort("Cc")
+nca_c_metab <- nca_cohort("Cc_4oxoisotretinoin")
+
+knitr::kable(
+  ncaComparisonTable(
+    simulated = nca_c_parent,
+    reference = dplyr::filter(fig3, analyte == "Isotretinoin") |> dplyr::select(-analyte),
+    by = "treatment", params = c("cmax", "tmax", "auclast")
+  ),
+  caption = "Isotretinoin: cohort median vs Figure 3 medians."
+)
+knitr::kable(
+  ncaComparisonTable(
+    simulated = nca_c_metab,
+    reference = dplyr::filter(fig3, analyte == "4-oxo-isotretinoin") |> dplyr::select(-analyte),
+    by = "treatment", params = c("cmax", "tmax", "auclast")
+  ),
+  caption = "4-oxo-isotretinoin: cohort median vs Figure 3 medians."
+)
+```
+
+```{r cohort-plot, fig.height = 5}
+ind <- dplyr::bind_rows(
+  dplyr::mutate(as.data.frame(nca_c_parent), analyte = "Isotretinoin"),
+  dplyr::mutate(as.data.frame(nca_c_metab), analyte = "4-oxo-isotretinoin")
+) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax"))
+ggplot(ind, aes(treatment, PPORRES)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_point(
+    data = tidyr::pivot_longer(fig3, c(auclast, cmax, tmax), names_to = "PPTESTCD", values_to = "PPORRES"),
+    colour = "darkorange", size = 3, shape = 18
+  ) +
+  facet_wrap(analyte ~ PPTESTCD, scales = "free_y", ncol = 3) +
+  labs(x = NULL, y = NULL,
+       caption = "Boxes: simulated cohort. Orange: Figure 3 medians of Veal 2021.")
+```
+
+```{r cohort-assert}
+chk_c <- ind |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(
+    tidyr::pivot_longer(fig3, c(auclast, cmax, tmax), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("analyte", "treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = pct(med, ref))
+knitr::kable(chk_c, digits = 1)
+# Medians of 200 simulated children against medians of 20 observed ones:
+# a 25% envelope is far outside the sampling spread of the simulated median
+# but is blown by a mistranscribed clearance, F1 or allometric reference.
+stopifnot(all(abs(chk_c$pct_diff) < 25))
+# The liquid-to-capsule AUC ratio of the medians is the relative
+# bioavailability (F1 = 1.65) because dose and clearance distributions are the
+# same in both arms.
+ratio <- with(chk_c, med[treatment == "Liquid" & PPTESTCD == "auclast"] /
+  med[treatment == "Extracted capsule" & PPTESTCD == "auclast"])
+ratio
+stopifnot(all(abs(ratio / 1.65 - 1) < 0.15))
+```
+
+The cohort medians agree with Figure 3 to within 5% for isotretinoin AUC and
+Tmax and for the metabolite Tmax, and to within about 10% for the metabolite AUC
+and Cmax. The starred row is the isotretinoin Cmax for the extracted capsule,
+22% above the Figure 3 median (17% for the liquid). This continues the
+typical-value offset discussed above; the parameters were not adjusted to close
+the gap. The same offset shows in the share of children above 600 ng/mL below.
+
+Veal 2021 also reports (Discussion) that 16 of 20 children (80%) exceeded a
+Cmax of 600 ng/mL on the liquid and 9 of 20 (45%) on the extracted capsule.
+The simulated fractions on Day 14 are shown for reference; with 20 children
+per arm the observed fractions carry a binomial 95% interval of roughly
++/- 20 percentage points, so this is a comparison, not an assertion.
+
+```{r cmax600}
+ind |>
+  dplyr::filter(analyte == "Isotretinoin", PPTESTCD == "cmax") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(pct_above_600 = 100 * mean(PPORRES > 600), .groups = "drop") |>
+  dplyr::mutate(observed_pct = ifelse(treatment == "Liquid", 80, 45)) |>
+  knitr::kable(digits = 0)
+```
+
+# Assumptions and deviations
+
+* **Allometric exponent placement.** Veal 2021 Results 3.2 states that "only
+  allometric scaling by weight (to a fixed exponent of 0.75) was found to be an
+  influential covariate", and Supplementary File S1 gives the form
+  P = theta x (BW / BW_med)^theta_cov x exp(eta) and says covariates were
+  investigated "on all structural PK parameters with IIV", which are VP, CLP
+  and CLM. Table S1 has no exponent rows. The model applies the single stated
+  exponent 0.75 to all three parameters with IIV and leaves VM, `KA`, `ktr`,
+  `k45` and `k54` unscaled. Clearance-only scaling, or 0.75 on clearance with
+  1 on volumes, would also be consistent with the text. The choice does not
+  change any prediction for a 14.2 kg child, so the typical-patient checks
+  above cannot tell these readings apart. It changes the predicted Cmax of
+  lighter and heavier children through VP. The two exponents are separate
+  parameters (`e_wt_cl`, `e_wt_vc`), so a user can change the volume scaling
+  in one line.
+* **Weight reference.** `BW_med` is "the population median bodyweight"
+  (S1), taken as the 14.2 kg baseline median of Table 1.
+* **Fixed parameters.** VP, `k45` and `k54` are printed in Table S1 without
+  RSE or confidence interval and are encoded as fixed. VP still carries an
+  estimated IIV variance (1.6).
+* **Parent residual error.** Table S1 gives an exponential component
+  (variance 0.39) and an additive component (variance 46656) that, per
+  footnote 6, "approximates an additive structure on the untransformed scale"
+  of a log-transformed fit. It is encoded as combined proportional
+  (SD 0.6245) plus additive (SD 216 ng/mL) error on the linear scale, which
+  has the same first-order variance F^2 x 0.39 + 46656.
+* **Metabolite residual error.** Exponential, with separate variances for
+  samples on day 1 (0.793) and on day 14 or later (0.139) of a cycle; encoded
+  as log-normal error with the SD selected by the `DAY14` indicator, which
+  restarts with each cycle. It has no effect on the structural predictions.
+* **Metabolite units.** Concentrations of both analytes were fitted in ng/mL
+  with no molecular-weight conversion reported, so metabolite amounts are in
+  isotretinoin mass equivalents. A molar conversion would raise metabolite
+  exposure by 314.4/300.4 = 1.047, within the reading error of Figure 3.
+* **Liquid bioavailability.** NONMEM `F1` is the bioavailability of the
+  compartment receiving the liquid dose (the first transit compartment) and is
+  encoded as `f(transit1)`; capsule doses enter `depot` with bioavailability 1
+  (the reference). The formulation is therefore set by the dosing compartment
+  and needs no covariate column.
+* **Virtual cohort.** Weights are log-normal (median 14.2 kg, log SD 0.4)
+  truncated to 9.3-38.9 kg by rejection; body-surface area is from the Costeff
+  weight-only formula because individual heights are not reported.
+* **Figure 3 medians** were read from the published image by the maintainers
+  and carry about 2-3% reading error.
+* **BLQ handling and VPC.** The M3 likelihood and the published
+  prediction-corrected VPCs (Figure S2) are estimation and diagnostic
+  details that are not part of the packaged model.
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
