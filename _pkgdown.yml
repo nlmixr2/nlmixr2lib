@@ -2076,6 +2076,12 @@ navbar:
         href: articles/Melander_2025_cetirizine.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
+      - text: "Cgm097 (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
+      - text: "Cgm097 gdf15 (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
+      - text: "Cgm097 platelet (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
@@ -11721,6 +11727,7 @@ articles:
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
+  - articles/Bauer_2021_cgm097
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bausch_2024_cefazolin
   - articles/Baverel_2015_tralokinumab
