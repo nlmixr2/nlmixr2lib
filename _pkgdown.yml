@@ -8334,6 +8334,10 @@ navbar:
         href: articles/BlussevanOudAlblas_2019_propofol.html
       - text: "Propofol caai (BlussevanOudAlblas 2019)"
         href: articles/BlussevanOudAlblas_2019_propofol.html
+      - text: "Propofol chemotherapy (Ki 2022)"
+        href: articles/Ki_2022_propofol.html
+      - text: "Propofol control (Ki 2022)"
+        href: articles/Ki_2022_propofol.html
       - text: "Propofol fentanyl (Bienert 2020)"
         href: articles/Bienert_2020_propofol_fentanyl.html
       - text: "Propofol human (Knibbe 2005)"
@@ -13030,6 +13034,7 @@ articles:
   - articles/Khot_2019_tcell_mouse
   - articles/Khwarg_2024_donepezil
   - articles/Khwarg_2024_proguanil
+  - articles/Ki_2022_propofol
   - articles/Kielbasa_2020_galcanezumab
   - articles/Kim_2008_aripiprazole
   - articles/Kim_2015_paroxetine
