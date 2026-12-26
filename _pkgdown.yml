@@ -5870,6 +5870,10 @@ navbar:
         href: articles/Yang_2013_losmapimod.html
       - text: "Lserine (Lee 2024)"
         href: articles/Lee_2024_lserine.html
+      - text: "Lserine nlmefit (Bosley 2021)"
+        href: articles/Bosley_2021_lserine.html
+      - text: "Lserine nonmem (Bosley 2021)"
+        href: articles/Bosley_2021_lserine.html
       - text: "Lu177dotatate adolescent (Sood 2026)"
         href: articles/Sood_2026_lu177dotatate.html
       - text: "Lu177dotatate adult (Sood 2026)"
@@ -11824,6 +11828,7 @@ articles:
   - articles/Bosch_2024_cotadutide_qsp
   - articles/Bosch_2024_glp1ra_bodyweight
   - articles/Bosch_2025_glp1ra_hba1c
+  - articles/Bosley_2021_lserine
   - articles/Bosnak_2026_levofloxacin
   - articles/Bouazza_2010_lamivudine
   - articles/Bouazza_2011_lamivudine

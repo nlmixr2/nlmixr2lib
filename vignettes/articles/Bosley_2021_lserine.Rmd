@@ -1,0 +1,387 @@
+---
+title: "L-serine (Bosley 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{L-serine (Bosley 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bosley_2021_lserine_nlmefit"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.643179> (open access; PMC8156419)
+
+Bosley et al. fitted one model structure to oral L-serine data from a 10-subject
+phase I-A trial: a gut dose compartment with first-order absorption, a single
+plasma compartment with first-order clearance, and a constant endogenous serine
+production into plasma. Because no intravenous data exist, volume (VD) and
+bioavailability (F) cannot be separated, so the authors estimated four ratios:
+`kabs`, `F/VD`, `CL/VD` and `kgen/VD` (their Equation 3). They report two
+population fits of this model to the same data, and both are packaged:
+
+| Model | Estimation | Source table | Between-subject variability |
+|---|---|---|---|
+| `Bosley_2021_lserine_nlmefit` | SimBiology `nlmefit` (the values used for dose-setting in the Discussion) | Table 5 | estimated but not reported; fixed to zero |
+| `Bosley_2021_lserine_nonmem` | NONMEM, proportional residual error ("to check these results") | Table 6 | `kabs` 0.921 and `CL/VD` 0.0135; `F/VD` and `kgen/VD` fixed small |
+
+* nlmefit description: `r rxode2::rxode(readModelDb("Bosley_2021_lserine_nlmefit"))$description`
+* NONMEM description: `r rxode2::rxode(readModelDb("Bosley_2021_lserine_nonmem"))$description`
+
+A naive-pooled fit with separate F and VD (Table 3) was rejected by the authors
+because its volume (0.94 L) is not physiological; it is not packaged, but it is
+re-created below from the packaged structure to replicate Figure 2.
+
+# Population
+
+Ten male volunteers (one with type 1 diabetes, the others generally healthy)
+took part in trial NCT03838822 at Koc University, Istanbul. Table 2 gives
+body weight 82.8 (SD 16.5) kg, range 61.0-114.8 kg; height 177.0 (SD 8.3) cm;
+BMI 26.4 (SD 4.5). Each subject received 20 g of L-serine orally after an
+overnight fast on day 4 (with nicotinamide riboside, L-carnitine and
+N-acetylcysteine) and on day 5 (alone), the second dose 25.3-26.3 h after the
+first. The mean pre-dose serine concentration was 117 (SEM 6.7) umol/L. Weight
+and height were screened as covariates and not retained.
+
+```{r population}
+str(readModelDb("Bosley_2021_lserine_nlmefit")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | nlmefit value | NONMEM value | Source location |
+|---|---|---|---|
+| `d/dt(depot) = -ka * depot` | n/a | n/a | Equation 1 |
+| `d/dt(central) = ka * depot + kin * vc - kel * central` | n/a | n/a | Equation 3, multiplied through by V/F |
+| `central(0) = vc * kin / kel` | n/a | n/a | Figure 3 'Initialization' rule; Figure 5 flat pre-dose predictions |
+| `lka` (kabs) | log(2.88) 1/h | log(2.75) 1/h | Table 5 / Table 6 'Population' |
+| `lvc` (V/F = 1/(F/VD)) | log(1000/4.29) L | log(1000/4.58) L | Table 5 / Table 6 'F/VD x 1,000' |
+| `lkel` (CL/VD) | log(0.288) 1/h | log(0.312) 1/h | Table 5 / Table 6 'Population' |
+| `lkin` (kgen/VD) | log(29.6) umol/L/h | log(32.1) umol/L/h | Table 5 / Table 6 'Population' |
+| `etalka` | fixed(0) | 0.921 | Table 5 min/max; Table 6 'Eta value' |
+| `etalvc` | fixed(0) | fixed(0) | Table 5 min/max, Figure 6A; Table 6 'Small (FIXed)' |
+| `etalkel` | fixed(0) | 0.0135 | Table 5 min/max; Table 6 'Eta value' |
+| `etalkin` | fixed(0) | fixed(0) | Table 5 min/max; Table 6 'Small (FIXed)' |
+| `propSd` | fixed(0) | fixed(0) | 'Modeling and Analysis'; magnitude not reported |
+| `addSd` | fixed(0) | (none) | 'Modeling and Analysis' (combined error for nlmefit) |
+
+## Units
+
+| Term | Units |
+|---|---|
+| `depot` (oral dose) | umol (20 g / 105.09 g/mol = 190,313 umol) |
+| `central` (apparent amount C x V/F) | umol |
+| `ka * depot` | umol/h |
+| `kin * vc` | (umol/L/h) x L = umol/h |
+| `kel * central` | (1/h) x umol = umol/h |
+| `Cc = central / vc` | umol/L |
+
+The dose is given in umol because `F/VD` is reported in 1/L against
+concentrations in umol/L. The molar mass 105.09 g/mol is the one implied by the
+paper's own conversions ("0.97 mg/100 ml, or 92.3 umol/L").
+
+```{r dose}
+mw_serine <- 105.09 # g/mol
+dose_umol <- 20 / mw_serine * 1e6
+dose_umol
+```
+
+# Steady-state check
+
+Without a dose, plasma serine must stay at the endogenous steady state
+`kgen/CL = (kgen/VD) / (CL/VD)`.
+
+```{r steady-state}
+mod_nlme <- readModelDb("Bosley_2021_lserine_nlmefit")
+mod_nm <- readModelDb("Bosley_2021_lserine_nonmem")
+
+ev_ss <- rxode2::et(seq(0, 48, by = 1))
+ss <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nlme), ev_ss)) |> mutate(model = "nlmefit"),
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nm), ev_ss)) |> mutate(model = "NONMEM")
+)
+ss_tab <- ss |>
+  group_by(model) |>
+  summarise(Cc_min = min(Cc), Cc_max = max(Cc), .groups = "drop") |>
+  mutate(expected = ifelse(model == "nlmefit", 29.6 / 0.288, 32.1 / 0.312))
+knitr::kable(ss_tab, digits = 3, caption = "Undosed plasma serine (umol/L) over 48 h.")
+stopifnot(
+  max(abs(ss_tab$Cc_min / ss_tab$expected - 1)) < 1e-5,
+  max(abs(ss_tab$Cc_max / ss_tab$expected - 1)) < 1e-5
+)
+```
+
+Both fits put the baseline at about 103 umol/L, against the observed pre-dose
+mean of 117 (SEM 6.7) umol/L and the literature values of 92-114 umol/L in
+Table 1.
+
+# Typical-value profiles (Figures 2 and 5)
+
+The two 20 g doses are placed at 0 h and 25.8 h (the middle of the reported
+25.3-26.3 h window). Figure 2 overlays the rejected naive-pooled fit (Table 3:
+kabs 0.829 1/h, F 0.00452, CL 0.446 L/h, V 0.936 L, baseline 1.474 mg/100 ml);
+it is re-created here by passing those values to the packaged structure.
+
+```{r typical}
+ev_two <- rxode2::et(amt = dose_umol, cmt = "depot", time = 0) |>
+  rxode2::et(amt = dose_umol, cmt = "depot", time = 25.8) |>
+  rxode2::et(seq(0, 32, by = 0.1))
+
+np <- list(ka = 0.829, f = 0.00452, cl = 0.446, v = 0.936, base_mgdl = 1.474)
+np_base <- np$base_mgdl * 10 / mw_serine * 1000 # mg/100 ml -> umol/L
+np_params <- c(
+  lka = log(np$ka),
+  lvc = log(np$v / np$f),
+  lkel = log(np$cl / np$v),
+  lkin = log(np_base * np$cl / np$v)
+)
+
+typ <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nlme), ev_two)) |> mutate(fit = "nlmefit (Table 5)"),
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nm), ev_two)) |> mutate(fit = "NONMEM (Table 6)"),
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nlme), ev_two, params = np_params)) |>
+    mutate(fit = "Naive pooled (Table 3)")
+)
+
+ggplot(typ, aes(time, Cc, colour = fit, linetype = fit)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 32, by = 4)) +
+  labs(
+    x = "Time since first dose (h)", y = "Plasma serine (umol/L)", colour = NULL, linetype = NULL,
+    caption = "Replicates the model traces of Figures 2A and 5 of Bosley 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r typical-summary}
+typ_sum <- typ |>
+  group_by(fit) |>
+  summarise(
+    baseline = Cc[time == 0],
+    Cmax = max(Cc[time < 24]),
+    tmax = time[time < 24][which.max(Cc[time < 24])],
+    C24 = Cc[abs(time - 24) < 1e-8],
+    .groups = "drop"
+  )
+knitr::kable(typ_sum, digits = 1, caption = "Typical-value summary after the first 20 g dose (umol/L, h).")
+```
+
+The naive-pooled trace peaks near 570 umol/L at about 1.6 h and settles at
+140 umol/L, matching the dashed line of Figure 2. The population fits peak at
+730-760 umol/L at about 1 h and return to their 103 umol/L baseline within
+about 12 h, as the authors note ("the administered dose of serine is virtually
+cleared within 12 h"). The observed peaks in Figure 2 range from about 260 to
+1,000 umol/L.
+
+The naive-pooled values also reproduce the two numbers the text derives from
+them: a terminal rate constant CL/V of 0.48 1/h and an endogenous generation
+rate CL x baseline of 6.6 mg/h.
+
+```{r naive-derived}
+np_kel <- np$cl / np$v
+np_gen_mg_h <- np$cl * np$base_mgdl * 10 # L/h x mg/L
+c(kel = np_kel, generation_mg_h = np_gen_mg_h)
+stopifnot(abs(np_kel - 0.48) < 0.005, abs(np_gen_mg_h - 6.6) < 0.05)
+```
+
+# Between-subject variability (NONMEM fit)
+
+Only the NONMEM fit reports variances, so the stochastic simulation uses it.
+Residual error is not reported and is fixed to zero, so this shows the
+spread of individual predictions, not of observations.
+
+```{r vpc}
+rxode2::rxSetSeed(20210513)
+n_sub <- 200
+ev_vpc <- rxode2::et(amt = dose_umol, cmt = "depot", time = 0) |>
+  rxode2::et(amt = dose_umol, cmt = "depot", time = 25.8) |>
+  rxode2::et(c(0, 0.25, 0.5, 0.75, seq(1, 32, by = 0.5))) |>
+  rxode2::et(id = seq_len(n_sub))
+sim_nm <- as.data.frame(rxode2::rxSolve(mod_nm, ev_vpc))
+
+sim_nm |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.5), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 32, by = 4)) +
+  labs(
+    x = "Time since first dose (h)", y = "Plasma serine (umol/L)",
+    caption = "Median and 90% interval of 200 simulated subjects, NONMEM fit (Table 6)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-cmax}
+cmax_nm <- sim_nm |>
+  filter(time < 24) |>
+  group_by(id) |>
+  summarise(Cmax = max(Cc), .groups = "drop")
+quantile(cmax_nm$Cmax, c(0.05, 0.5, 0.95))
+# Centre only: the 5th and 95th percentiles move with which subjects draw an
+# extreme kabs (variance 0.921), so they are reported, not asserted.
+stopifnot(median(cmax_nm$Cmax) > 600, median(cmax_nm$Cmax) < 900)
+```
+
+The large `kabs` variance mainly spreads the peak: subjects with slow absorption
+have low, late peaks, as subject 10 in Figure 2 (peak about 260 umol/L at
+3-4 h) does.
+
+# PKNCA validation
+
+NCA is run on the baseline-corrected (exogenous) concentration over the first
+dosing interval: `Cc` minus each subject's pre-dose value. The model is linear,
+so this is the profile of the 20 g dose alone. The paper reports no NCA, so the
+results are checked against the closed-form values implied by the parameters:
+AUC0-inf = Dose x (F/VD) / (CL/VD), half-life = ln 2 / (CL/VD).
+
+```{r pknca}
+ev_one <- rxode2::et(amt = dose_umol, cmt = "depot", time = 0) |>
+  rxode2::et(c(0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24))
+
+sim_nca <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nlme), ev_one)) |>
+    mutate(id = 1L, treatment = "nlmefit typical"),
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_nm), ev_one)) |>
+    mutate(id = 2L, treatment = "NONMEM typical"),
+  as.data.frame(rxode2::rxSolve(mod_nm, ev_one |> rxode2::et(id = 1:200))) |>
+    mutate(id = as.integer(id) + 100L, treatment = "NONMEM 200 subjects")
+) |>
+  filter(!is.na(Cc)) |>
+  group_by(treatment, id) |>
+  arrange(time, .by_group = TRUE) |>
+  # Baseline correction: the exogenous concentration above the endogenous level.
+  mutate(Cc = pmax(Cc - Cc[time == 0], 0)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- sim_nca |>
+  distinct(treatment, id) |>
+  mutate(time = 0, amt = dose_umol)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+nca_tab |>
+  dplyr::rename(
+    "Simulation" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (umol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Median NCA of the baseline-corrected first-dose profile.")
+```
+
+```{r pknca-check}
+closed <- tibble::tibble(
+  treatment = c("nlmefit typical", "NONMEM typical"),
+  auc_closed = dose_umol * c(4.29, 4.58) / 1000 / c(0.288, 0.312),
+  thalf_closed = log(2) / c(0.288, 0.312)
+)
+chk <- nca_tab |>
+  inner_join(closed, by = "treatment") |>
+  mutate(
+    auc_pct = 100 * (aucinf.obs / auc_closed - 1),
+    thalf_pct = 100 * (half.life / thalf_closed - 1)
+  )
+knitr::kable(
+  chk |> select(treatment, aucinf.obs, auc_closed, auc_pct, half.life, thalf_closed, thalf_pct),
+  digits = 2, caption = "PKNCA against the closed-form AUC0-inf and half-life (percent difference)."
+)
+# Trapezoidal AUC on the sampling grid and the extrapolated tail differ from
+# the closed form by well under 2 %; the half-life fit to the terminal points
+# recovers ln 2 / kel because kabs is ten times kel.
+stopifnot(max(abs(chk$auc_pct)) < 2, max(abs(chk$thalf_pct)) < 2)
+```
+
+The typical half-life is 2.4 h (nlmefit) and 2.2 h (NONMEM), between the 1.45 h
+of the rejected naive-pooled fit and the 3.23 h reported by Wilcox et al. (1985)
+for non-psychotic subjects.
+
+# Checks against the Discussion
+
+The Discussion converts the nlmefit ratios to physical quantities under an
+assumed bioavailability. The packaged values reproduce each conversion.
+
+```{r discussion}
+fv <- 4.29 / 1000
+disc <- tibble::tibble(
+  quantity = c(
+    "VD for F = 0.759 (L)", "VD for F = 0.45 (L)", "VD for F = 0.6 (L)",
+    "Endogenous production at VD = 140 L (mg/h)"
+  ),
+  paper = c(177, 104, 140, 440),
+  packaged = c(0.759 / fv, 0.45 / fv, 0.6 / fv, 29.6 * 140 * mw_serine / 1000)
+) |>
+  mutate(pct_diff = 100 * (packaged / paper - 1))
+knitr::kable(disc, digits = 1)
+stopifnot(max(abs(disc$pct_diff)) < 2)
+```
+
+# Assumptions and deviations
+
+- **F/VD is re-expressed as V/F.** The paper's parameter `F/VD` (1/L) is stored
+  as `lvc = log(1/(F/VD))`, the apparent volume V/F. Equation 3 depends on F
+  and VD only through this ratio, so the model is unchanged; a log-normal eta on
+  `F/VD` is the negative of the eta on V/F and has the same variance. The state
+  `central` holds the apparent amount C x V/F, and the endogenous input
+  `kgen/VD` enters it multiplied by V/F.
+- **Initial condition.** Figure 3 shows an initialization rule on plasma serine
+  but does not print it. Plasma serine is started at the endogenous steady state
+  `kgen/CL`, which is what the flat pre-dose population predictions of Figure 5
+  show.
+- **Between-subject variances of the nlmefit fit are not reported.** All four
+  parameters were log-normal random effects; Table 5's individual-estimate
+  range and Figure 6A show that only `F/VD` varied (3.47-4.87 x 10^-3 1/L).
+  The variances are encoded as `fixed(0)`, so simulations from
+  `Bosley_2021_lserine_nlmefit` are typical-value only.
+- **NONMEM 'Eta value' read as variance.** Table 6 labels the values 0.921
+  (`kabs`) and 0.0135 (`CL/VD`) only as 'Eta value'. They are taken as the
+  NONMEM OMEGA variances, which is how NONMEM reports them. The `F/VD` and
+  `kgen/VD` etas were fixed at unprinted small values and are encoded as
+  `fixed(0)`.
+- **Residual error is not reported.** The text describes a combined
+  (constant plus proportional) error model for nlmefit, while the Table 5
+  caption says proportional; NONMEM used a proportional error. No magnitude is
+  printed for any of them, so the terms are carried as `fixed(0)`: proportional
+  plus additive for nlmefit, proportional for NONMEM.
+- **Dose units and timing.** Doses are entered in umol (20 g = 190,313 umol at
+  105.09 g/mol). The second dose is placed at 25.8 h, the middle of the
+  reported 25.3-26.3 h window; the trial's other agents (nicotinamide riboside,
+  L-carnitine, N-acetylcysteine) have no term in the model.
+- **Rejected and preliminary fits are not packaged.** The naive-pooled fit
+  (Table 3, rejected for its 0.94 L volume) and the per-subject least-squares
+  fits (Table 4, summary statistics only) are not packaged; the naive-pooled fit
+  is re-created above only to replicate Figure 2. A two-compartment variant was
+  also rejected by the authors ("The additional compartment complexity was
+  rejected").
+- **Table captions.** The text cites Tables 2 and 3 for the naive-pooled
+  parameters and the individual fits; the table contents and captions identify
+  them as Tables 3 and 4, which are the numbers used here.
+- No erratum or supplementary material was found for this article (Europe PMC,
+  checked 2026-12-26).
