@@ -1,0 +1,390 @@
+---
+title: "Meropenem (Weinelt 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Weinelt 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Weinelt_2021_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Weinelt_2021_meropenem"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13122128>
+* Supplement (Supplementary Material S1, model sketch and parameter table):
+  <https://www.mdpi.com/article/10.3390/pharmaceutics13122128/s1>
+
+Weinelt et al. built a tabular initial-dosing tool for meropenem in intensive
+care. Their local data (trough samples only) could not support a new model, so
+they took the Ehmann 2019 ICU model, kept only creatinine clearance (the one
+covariate with a clinically relevant impact on probability of target
+attainment, PTA), re-estimated it on the Ehmann dataset and evaluated it
+externally in 34 Charite patients. The re-estimated reduced model is the model
+packaged here; the full Ehmann 2019 model (with weight on V1 and albumin on V2)
+is a different set of estimates.
+
+# Population
+
+The reduced model was re-estimated on the dataset of the full Ehmann 2019
+model: 48 critically ill adults with severe infections, 1376 plasma meropenem
+samples (Table 2, Ehmann et al. column). Median age was 55.5 years (5th-95th
+percentile 32.0-69.9), median weight 70.5 kg (47.4-121), 56.3% were male,
+6 patients (12.5%) were on extracorporeal membrane oxygenation, median
+Cockcroft-Gault creatinine clearance was 80.8 mL/min (24.8-191) and median
+serum albumin 2.80 g/dL (2.20-3.56). Patients on renal replacement therapy,
+obese and paediatric patients were not included, so the model does not apply
+to them (Discussion).
+
+The same information is available programmatically via
+`readModelDb("Weinelt_2021_meropenem")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at CRCL 80.8 mL/min) | log(9.25 L/h) | Supplement S1 Table S1 |
+| `lvc` (V1) | log(8.22 L) | Table S1 |
+| `lq` (Q) | log(28.3 L/h) | Table S1 |
+| `lvp` (V2) | log(16.3 L) | Table S1 |
+| `e_crcl_cl` (CLCRCG_CL) | 0.00984 per mL/min | Table S1 |
+| `lcrcl_hinge` (CLCRCG_INF) | log(154 mL/min) | Table S1 |
+| `etalcl` | log(1 + 0.271^2) = 0.0709 | Table S1, IIV CL 27.1 %CV |
+| `etalvc` | log(1 + 0.415^2) = 0.1589 | Table S1, IIV V1 41.5 %CV |
+| `etalvp` | log(1 + 0.202^2) = 0.0400 | Table S1, IIV V2 20.2 %CV |
+| `etaiov_lcl` (per occasion) | log(1 + 0.127^2) = 0.0160 | Table S1, IOV CL 12.7 %CV; footnote d (occasion = monitored infusion) |
+| `propSd` | 0.165 | Table S1, proportional 16.5 %CV |
+| `addSd` | 0.251 mg/L | Table S1, additive SD |
+| CL-CRCL relationship | `CL * (1 + e_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))` | Supplement S1 Figure S2 and its legend (CL_INF) |
+| Two-compartment structure, IV input into V1 | n/a | Figure S2; Results 3.1 |
+| Centring value 80.8 mL/min | n/a | Table S1 footnote c; Figure S2 |
+
+# Figure 2: typical-patient concentration-time profiles
+
+Figure 2 shows deterministic (typical-value) profiles for a patient with a
+creatinine clearance of 80.8 mL/min. In panel A the 1000 mg or 2000 mg
+loading dose is drawn as a 0.5 h infusion, with the first 4 h maintenance
+infusion starting as it ends (0.5 h) and the following ones every 8 h; the
+event table follows that timing. Panel B compares 0.5 h and 4 h infusions of
+1000 mg every 8 h without a loading dose.
+
+```{r fig2-events}
+make_regimen <- function(id, regimen, times, amts, durs, crcl,
+                         obs = seq(0, 24, by = 0.05)) {
+  doses <- tibble(
+    id = id, time = times, amt = amts, rate = amts / durs,
+    evid = 1L, cmt = "central"
+  )
+  obs_rows <- tibble(
+    id = id, time = obs, amt = 0, rate = 0, evid = 0L, cmt = "central"
+  )
+  bind_rows(doses, obs_rows) |>
+    # Doses first at a shared time, then each record carries the index of the
+    # infusion that opened its interval (occasion = monitored infusion).
+    arrange(time, desc(evid)) |>
+    mutate(
+      OCC = pmax(cumsum(evid == 1L), 1L),
+      CRCL = crcl,
+      regimen = regimen
+    )
+}
+
+ev_fig2 <- bind_rows(
+  make_regimen(1L, "A: 1000 mg loading dose", c(0, 0.5, 8.5, 16.5),
+               c(1000, 1000, 1000, 1000), c(0.5, 4, 4, 4), 80.8),
+  make_regimen(2L, "A: 2000 mg loading dose", c(0, 0.5, 8.5, 16.5),
+               c(2000, 1000, 1000, 1000), c(0.5, 4, 4, 4), 80.8),
+  make_regimen(3L, "B: 0.5 h infusion", c(0, 8, 16),
+               rep(1000, 3), rep(0.5, 3), 80.8),
+  make_regimen(4L, "B: 4 h infusion", c(0, 8, 16),
+               rep(1000, 3), rep(4, 3), 80.8)
+)
+
+mod <- readModelDb("Weinelt_2021_meropenem")
+mod_typical <- rxode2::zeroRe(mod)
+sim_fig2 <- rxode2::rxSolve(
+  mod_typical, events = ev_fig2, keep = "regimen", addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+```
+
+```{r fig2-plot, fig.width = 7, fig.height = 6}
+sim_fig2 |>
+  mutate(panel = substr(regimen, 1, 1)) |>
+  ggplot(aes(time, Cc, linetype = regimen)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, by = 8)) +
+  labs(
+    x = "Time (h)", y = "Meropenem concentration (mg/L)", linetype = NULL,
+    caption = "Replicates Figure 2 of Weinelt 2021 (CRCL 80.8 mL/min)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The table compares simulated typical-value concentrations with values read by
+the maintainers from Figure 2 (read to about 1 mg/L).
+
+```{r fig2-compare}
+fig2_read <- tribble(
+  ~id, ~time, ~published,
+  1L, 0.5, 57,
+  1L, 8.5, 7,
+  1L, 12.5, 22,
+  2L, 0.5, 105,
+  2L, 4.5, 36,
+  2L, 8.5, 9,
+  3L, 8.5, 58,
+  3L, 16, 2.5,
+  4L, 12, 22,
+  4L, 16, 5,
+  4L, 24, 5
+)
+fig2_cmp <- fig2_read |>
+  left_join(sim_fig2 |> select(id, time, regimen, Cc), by = c("id", "time")) |>
+  mutate(pct_diff = 100 * (Cc - published) / published)
+
+fig2_cmp |>
+  transmute(
+    Regimen = regimen, `Time (h)` = time,
+    `Figure 2 (mg/L)` = published,
+    `Simulated (mg/L)` = signif(Cc, 3),
+    `Difference (%)` = round(pct_diff, 1)
+  ) |>
+  knitr::kable()
+
+# Typical-value solve: no random draws, so the comparison is against the
+# figure-reading error only. The 2000 mg peak is excluded (see Assumptions).
+chk <- filter(fig2_cmp, !(id == 2L & time == 0.5))
+stopifnot(
+  nrow(chk) == 10L,
+  all(abs(chk$Cc - chk$published) < pmax(0.15 * chk$published, 1.5))
+)
+```
+
+# Table 3: probability of target attainment
+
+Table 3 reports PTA for a patient with a creatinine clearance of 120 mL/min
+and a pathogen MIC of 4 mg/L. Every regimen starts with a 1000 mg loading dose;
+the PK/PD target is 98% fT>MIC for prolonged (4 h) infusions and
+98% fT>4xMIC for continuous infusions, assessed on treatment days 1 and 2
+(Methods 2.3 and 2.4.1). Meropenem is about 2% protein bound and the authors
+evaluated total concentrations, as is done here.
+
+Each regimen is simulated in 200 virtual patients with between-subject and
+between-occasion variability (one occasion per infusion). A patient attains
+the target on a day when the individual concentration is above the target
+concentration for at least 98% of that day's 24 h.
+
+```{r pta-events}
+set.seed(2128)
+n_per_arm <- 200L
+obs_grid <- seq(0, 48, by = 0.1)
+
+pta_regimens <- tribble(
+  ~regimen, ~type, ~dose, ~tau, ~dur,
+  "PI 1000 mg q6h (4000 mg/day)", "PI", 1000, 6, 4,
+  "PI 2000 mg q6h (8000 mg/day)", "PI", 2000, 6, 4,
+  "PI 3000 mg q6h (12000 mg/day)", "PI", 3000, 6, 4,
+  "PI 2000 mg q8h (6000 mg/day)", "PI", 2000, 8, 4,
+  "PI 3000 mg q8h (9000 mg/day)", "PI", 3000, 8, 4,
+  "CI 4000 mg/day", "CI", 4000, 24, 24,
+  "CI 6000 mg/day", "CI", 6000, 24, 24,
+  "CI 8000 mg/day", "CI", 8000, 24, 24
+)
+
+ev_pta <- bind_rows(lapply(seq_len(nrow(pta_regimens)), function(i) {
+  r <- pta_regimens[i, ]
+  maint <- seq(0.5, 48, by = r$tau)
+  bind_rows(lapply(seq_len(n_per_arm), function(j) {
+    make_regimen(
+      id = (i - 1L) * n_per_arm + j, regimen = r$regimen,
+      times = c(0, maint), amts = c(1000, rep(r$dose, length(maint))),
+      durs = c(0.5, rep(r$dur, length(maint))), crcl = 120, obs = obs_grid
+    )
+  }))
+}))
+stopifnot(length(unique(ev_pta$id)) == n_per_arm * nrow(pta_regimens))
+
+sim_pta_all <- rxode2::rxSolve(
+  mod, events = ev_pta, keep = "regimen", addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# One CL draw per patient and infusion, not one per infusion shared across
+# patients: if rxode2's handling of the nesting changes, the render fails.
+nlmixr2lib:::assertDrawsPerLevel(sim_pta_all, eta = "etaiov_lcl", by = "OCC")
+```
+
+```{r pta-compute}
+pta <- sim_pta_all |>
+  filter(time > 0) |>
+  left_join(pta_regimens, by = "regimen") |>
+  mutate(
+    day = ifelse(time <= 24, "Day 1", "Day 2"),
+    target = ifelse(type == "CI", 4 * 4, 4)
+  ) |>
+  group_by(regimen, id, day) |>
+  summarise(ft_above = mean(Cc > target), .groups = "drop") |>
+  group_by(regimen, day) |>
+  summarise(pta = 100 * mean(ft_above >= 0.98), .groups = "drop") |>
+  pivot_wider(names_from = day, values_from = pta)
+
+published_pta <- tribble(
+  ~regimen, ~published,
+  "PI 1000 mg q6h (4000 mg/day)", 75.0,
+  "PI 2000 mg q6h (8000 mg/day)", 97.0,
+  "PI 3000 mg q6h (12000 mg/day)", 99.4,
+  "PI 2000 mg q8h (6000 mg/day)", 58.0,
+  "PI 3000 mg q8h (9000 mg/day)", 76.8,
+  "CI 4000 mg/day", 16.2,
+  "CI 6000 mg/day", 67.7,
+  "CI 8000 mg/day", 67.6
+)
+
+pta_cmp <- published_pta |>
+  left_join(pta, by = "regimen")
+
+pta_cmp |>
+  transmute(
+    Regimen = regimen,
+    `Table 3 PTA (%)` = published,
+    `Simulated day 1 (%)` = round(`Day 1`, 1),
+    `Simulated day 2 (%)` = round(`Day 2`, 1)
+  ) |>
+  knitr::kable(caption = "PTA at CRCL 120 mL/min and MIC 4 mg/L.")
+```
+
+The day-2 PTA agrees with Table 3 to within a few percentage points for seven
+of the eight regimens, which reproduces the paper's conclusions:
+four-times-daily prolonged infusions reach higher PTA at a lower daily dose
+than three-times-daily ones (8000 mg/day q6h vs 9000 mg/day q8h), and a
+continuous infusion falls behind prolonged infusions of the same daily dose
+(4000 mg/day) because its target is four times higher. The published values
+are medians over 1000 bootstrap parameter sets with 1000 patients each; the
+simulation uses the point estimates and 200 patients per regimen.
+
+The exception is the 8000 mg/day continuous infusion. Table 3 prints 67.6%,
+practically the 67.7% it prints for 6000 mg/day, although the steady-state
+concentration at 8000 mg/day (8000 / 24 / 12.82 = 26 mg/L for the typical
+patient) is well above the 16 mg/L target, while at 6000 mg/day (19.5 mg/L)
+it is only just above it. The simulated PTA rises with the dose as it must;
+the printed 8000 mg/day value is most likely a transcription error and is
+not used in the check.
+
+```{r pta-check}
+pta_ok <- filter(pta_cmp, regimen != "CI 8000 mg/day")
+d2 <- setNames(pta_cmp$`Day 2`, pta_cmp$regimen)
+stopifnot(
+  # Agreement with Table 3. A binomial PTA from 200 patients has an SD of up
+  # to 3.5 percentage points, so the envelope admits the cohort noise while a
+  # mis-transcribed clearance or volume shifts PTA by tens of points.
+  abs(median(pta_ok$`Day 2` - pta_ok$published)) < 5,
+  all(abs(pta_ok$`Day 2` - pta_ok$published) < 12),
+  # q6h beats q8h at a lower daily dose (8000 vs 9000 mg/day).
+  d2[["PI 2000 mg q6h (8000 mg/day)"]] - d2[["PI 3000 mg q8h (9000 mg/day)"]] > 8,
+  # PI beats CI at the same daily dose (4000 mg/day).
+  d2[["PI 1000 mg q6h (4000 mg/day)"]] - d2[["CI 4000 mg/day"]] > 30,
+  # CI PTA rises with the dose.
+  d2[["CI 8000 mg/day"]] - d2[["CI 6000 mg/day"]] > 10
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA. As a mass-balance check, PKNCA computes the day-2
+(24-48 h) exposure of the stochastic prolonged-infusion arms; on day 2 the
+regimens are close to steady state, so the median AUC over 24 h should be
+close to the daily dose divided by the typical clearance at
+CRCL 120 mL/min, 9.25 x (1 + 0.00984 x 39.2) = 12.82 L/h.
+
+```{r pknca}
+nca_conc <- sim_pta_all |>
+  filter(!is.na(Cc), time >= 24, grepl("^PI", regimen)) |>
+  select(id, time, Cc, regimen)
+
+nca_dose <- ev_pta |>
+  filter(evid == 1L, time >= 24, grepl("^PI", regimen)) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | regimen + id)
+intervals <- data.frame(
+  start = 24, end = 48, cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_sum <- as.data.frame(nca_res$result) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  left_join(pta_regimens, by = "regimen") |>
+  mutate(expected_auc = dose * 24 / tau / (9.25 * (1 + 0.00984 * (120 - 80.8))))
+
+nca_sum |>
+  transmute(
+    Regimen = regimen,
+    `Median Cmax (mg/L)` = signif(cmax, 3),
+    `Median Cmin (mg/L)` = signif(cmin, 3),
+    `Median AUC24-48 (mg*h/L)` = signif(auclast, 3),
+    `Daily dose / typical CL (mg*h/L)` = signif(expected_auc, 3)
+  ) |>
+  knitr::kable()
+
+stopifnot(all(abs(nca_sum$auclast / nca_sum$expected_auc - 1) < 0.15))
+```
+
+# Assumptions and deviations
+
+- **Model packaged.** This is the reduced model re-estimated by Weinelt et al.
+  (Supplement S1 Table S1), not the full Ehmann 2019 model. Body weight and
+  serum albumin, covariates of the full model, are listed under
+  `covariatesDataExcluded`.
+- **Inflection point.** Figure S2 writes the relationship with
+  `CLCRCG < CLCRCG_INF` and a plateau `CL_INF` equal to the linear arm at the
+  inflection point, so the two arms meet; it is coded as one expression with
+  CRCL clamped at `crcl_hinge`.
+- **Variability scale.** Table S1 gives IIV and IOV as %CV with the footnote
+  `%CV = sqrt(exp(omega^2) - 1) * 100`; the variances are the inverse,
+  `log(1 + CV^2)`. The proportional residual error is taken as an SD of
+  0.165 (16.5%).
+- **Occasions.** "Occasion was defined as monitored meropenem infusion"
+  (Table S1 footnote d). In the simulations every infusion, the loading dose
+  included, opens a new occasion, and each record carries the occasion of the
+  infusion that opened its interval. Whether the authors' PTA simulations
+  redrew IOV per infusion is not stated.
+- **Population size.** Table 2 lists 42 patients for the Ehmann et al.
+  column, but its percentages (27 male = 56.3%, 6 on ECMO = 12.5%) are
+  computed on 48 patients; 48, with 1376 samples, is recorded.
+- **Figure 2 timing.** The loading dose is a 0.5 h infusion and the first
+  maintenance infusion starts at 0.5 h, as Figure 2A shows; the PTA
+  simulations use the same timing, which the paper does not state for Table 3.
+- **Figure 2 peak of the 2000 mg loading dose.** The model gives 114 mg/L,
+  exactly twice the 1000 mg peak as it must for a linear model with the same
+  infusion duration; the figure shows about 105 mg/L, at its top axis tick.
+  Every other point of Figure 2 agrees within the reading error, so this
+  point is reported but not asserted.
+- **PTA definition.** The paper does not say how fT>MIC was summarised over
+  days 1 and 2; PTA is shown here per day, with the target required for at
+  least 98% of each 24 h. The day-2 values match Table 3 closely, so the
+  comparison uses day 2. The published values include parameter uncertainty
+  (median over 1000 bootstrap sets); the simulation uses point estimates.
+- **Table 3, 8000 mg/day continuous infusion.** The printed 67.6% is
+  inconsistent with the 6000 mg/day value and with the steady-state
+  concentration (see the Table 3 section); it is shown but not checked.
+- **Errata.** No correction notice for the article was found (checked
+  2026-12-26). The supplement distributed by the publisher is labelled
+  "S1_corrected"; its Table S1 values are used.
