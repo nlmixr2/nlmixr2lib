@@ -46,7 +46,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.25,
+      default_value = 0.25,
       notes = paste(
         "Gill ventilation rate scales as WT^0.65, the aqueous uptake",
         "clearance kin as WT^0.65 / WT and the growth-dilution rate kG as",
@@ -62,7 +62,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 12.8,
+      default_value = 12.8,
       notes = paste(
         "Enters only through the growth-dilution rate constant kG (eq. S10),",
         "which Arnot and Gobas give in two forms: kG = 0.0005 * WT^-0.2 for",

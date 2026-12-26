@@ -37,13 +37,13 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
       description = "Administered H56 vaccine antigen dose per vaccination (with 100 nmol IC31 adjuvant)",
       units = "ug",
       type = "continuous",
-      reference_category = "5 ug (Middle dose group)",
       notes = paste(
         "Constant within a mouse across prime and boost vaccinations.",
         "Selects the dose-group-stratified TEM-to-CM transition rate beta_tem:",
         "Low (< 2.5 ug, covering 0.1, 0.5, and 1 ug) = 0.23 /day;",
         "Middle (2.5-10 ug, covering 5 ug) = 0.15 /day (reference);",
         "High (> 10 ug, covering 15 ug) = 0.05 /day.",
+        "Reference as the source reports it: 5 ug (Middle dose group).",
         sep = " "
       ),
       source_name = "Dose group"

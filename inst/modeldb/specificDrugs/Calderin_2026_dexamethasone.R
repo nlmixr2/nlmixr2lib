@@ -53,7 +53,7 @@ Calderin_2026_dexamethasone <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 45,
+      default_value = 45,
       notes = paste(
         "Cohort median FFM 45 kg (range 30-59 kg, non-missing; Table 1).",
         "Disposition parameters are allometrically scaled as (FFM / 45)^0.75",

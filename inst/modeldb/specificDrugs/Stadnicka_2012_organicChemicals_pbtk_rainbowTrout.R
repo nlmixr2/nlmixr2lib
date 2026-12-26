@@ -67,7 +67,7 @@ Stadnicka_2012_organicChemicals_pbtk_rainbowTrout <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.13,
+      default_value = 0.13,
       notes = paste(
         "Every tissue volume is a fixed fraction of body weight; cardiac",
         "output scales as (1000*WT/500)^-0.1 * WT^0.75, oxygen consumption as",
@@ -84,7 +84,7 @@ Stadnicka_2012_organicChemicals_pbtk_rainbowTrout <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 12.8,
+      default_value = 12.8,
       notes = paste(
         "Drives cardiac output Qc = (0.23*T - 0.78) * (1000*WT/500)^-0.1 *",
         "WT^0.75 (eq. S17), which is zero at about 3.4 degC, and the oxygen",

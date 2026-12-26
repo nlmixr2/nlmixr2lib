@@ -30,6 +30,10 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       description = "Clock time of day at the ECG, 0-24 h",
       units = "hour",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = "Time-varying per record. Drives the additive two-harmonic circadian term amp1 * cos(2*pi*(TCLOCK - tacro1)/24) + amp2 * cos(2*pi*(TCLOCK - tacro2)/12) (Vongjarudech 2025 Equation 2; Supplement S1 'CTIME'). Single ECGs up to an hour before the 8 AM dose, triplicate ECGs at 8 AM and 5 h after dose.",
       source_name = "CTIME"

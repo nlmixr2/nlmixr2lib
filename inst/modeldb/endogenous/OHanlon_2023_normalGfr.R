@@ -40,6 +40,10 @@ OHanlon_2023_normalGfr <- function() {
       description = "Fat-free mass",
       units = "kg",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = paste(
         "Size descriptor, standardised to 56.1 kg (the FFM of a 70 kg, 176 cm",
@@ -54,6 +58,10 @@ OHanlon_2023_normalGfr <- function() {
       description = "Total body mass",
       units = "kg",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = paste(
         "Enters only the fat-mass term of normal fat mass,",

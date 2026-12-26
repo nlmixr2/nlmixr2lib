@@ -49,7 +49,6 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
       ),
       units = "%",
       type = "continuous",
-      reference_category = "n/a -- continuous arm proportion (0-100%); centered at the 66% median",
       notes = paste(
         "The NONMEM code (Supplementary Method 5, CA model) centers at 66:",
         "TVEM = THETA(1) + (VitaminD - 66) * THETA(3). Verified against the",
@@ -57,7 +56,8 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
         "was 0.91 mg/dL'); VD=0% gives 1.20 and VD=100% gives 0.61 (Table 2,",
         "Discussion). 'Vitamin D compounds' in dialysis SHPT denotes the active",
         "vitamin D / VDRA class (calcitriol, paricalcitol, alfacalcidol,",
-        "doxercalciferol, maxacalcitol), not nutritional colecalciferol."
+        "doxercalciferol, maxacalcitol), not nutritional colecalciferol.",
+        "Reference as the source reports it: n/a -- continuous arm proportion (0-100%); centered at the 66% median."
       ),
       source_name = "VitaminD (Wang 2025 Supplementary Method 5 CA model; Table 1 theta(VD) on Emax)"
     )

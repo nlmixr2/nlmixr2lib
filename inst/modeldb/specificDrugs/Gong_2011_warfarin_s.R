@@ -59,40 +59,50 @@ Gong_2011_warfarin_s <- function() {
       description = "CKD-EPI estimated glomerular filtration rate (BSA-normalized renal function)",
       units = "mL/min/1.73 m^2",
       type = "continuous",
-      reference_category = "eGFR category 0 (>= 90 mL/min/1.73 m^2) is the CL(S) reference",
-      notes = "Estimated with the CKD-EPI equation from LC-MS/MS plasma creatinine (Gong 2011 Methods). The CL(S) regression does not use the continuous value: it uses the National Kidney Foundation chronic-kidney-disease stage, coded 0-4 as >= 90 -> 0, 60-89 -> 1, 30-59 -> 2, 15-29 -> 3, < 15 -> 4 (Gong 2011 Table 1 footnote a). The model derives this category from CRCL in model(). The footnote writes the lowest two bins as '15-29, 3' and '<= 15, 4', which overlap at exactly 15; the model follows the standard KDIGO G4/G5 boundary and places 15 in category 3. Cohort mean eGFR 91 mL/min/1.73 m^2 (SD 23, range 22-140).",
+      notes = paste(
+        "Estimated with the CKD-EPI equation from LC-MS/MS plasma creatinine (Gong 2011 Methods). The CL(S) regression does not use the continuous value: it uses the National Kidney Foundation chronic-kidney-disease stage, coded 0-4 as >= 90 -> 0, 60-89 -> 1, 30-59 -> 2, 15-29 -> 3, < 15 -> 4 (Gong 2011 Table 1 footnote a). The model derives this category from CRCL in model(). The footnote writes the lowest two bins as '15-29, 3' and '<= 15, 4', which overlap at exactly 15; the model follows the standard KDIGO G4/G5 boundary and places 15 in category 3. Cohort mean eGFR 91 mL/min/1.73 m^2 (SD 23, range 22-140).",
+        "Reference as the source reports it: eGFR category 0 (>= 90 mL/min/1.73 m^2) is the CL(S) reference."
+      ),
       source_name = "eGFR"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 (rs1799853) reduced-function alleles per subject (0, 1 or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "*1/*1 (count 0) is the reference",
-      notes = "Per-allele linear term on the square-root scale of the CL(S) regression (Gong 2011 Table 1, -0.274 per allele); a reduced-function allele lowers S-warfarin clearance. Allelic frequency 11.1% in the cohort. Units: 0/1/2 alleles per subject.",
+      notes = paste(
+        "Per-allele linear term on the square-root scale of the CL(S) regression (Gong 2011 Table 1, -0.274 per allele); a reduced-function allele lowers S-warfarin clearance. Allelic frequency 11.1% in the cohort. Units: 0/1/2 alleles per subject.",
+        "Reference as the source reports it: *1/*1 (count 0) is the reference."
+      ),
       source_name = "CYP2C9 *2, per allele"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 (rs1057910) reduced-function alleles per subject (0, 1 or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "*1/*1 (count 0) is the reference",
-      notes = "Per-allele linear term on the square-root scale of the CL(S) regression (Gong 2011 Table 1, -0.812 per allele), the largest single clearance determinant. Allelic frequency 4.8%; no CYP2C9*3 homozygote was present in the cohort. Units: 0/1/2 alleles per subject.",
+      notes = paste(
+        "Per-allele linear term on the square-root scale of the CL(S) regression (Gong 2011 Table 1, -0.812 per allele), the largest single clearance determinant. Allelic frequency 4.8%; no CYP2C9*3 homozygote was present in the cohort. Units: 0/1/2 alleles per subject.",
+        "Reference as the source reports it: *1/*1 (count 0) is the reference."
+      ),
       source_name = "CYP2C9 *3, per allele"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Count of VKORC1 -1639G (rs9923231) alleles per subject (0, 1 or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
       units = "(count)",
       type = "continuous",
-      reference_category = "The Imax regression counts the -1639A (variant) allele; -1639 G/G (A count 0, i.e. VKORC1_1639G_COUNT = 2) is the lowest-Imax genotype.",
-      notes = "Gong 2011 Table 2 reports 'VKORC1, per allele' = +0.211 on the square-root scale of Imax, counting the -1639A allele (mean Imax A/A 3.7 > G/A 2.8 > G/G 2.2). The register canonical counts the -1639G allele, so the model uses the -1639A count = 2 - VKORC1_1639G_COUNT. The A allele lowers VKORC1 expression and raises PD sensitivity. -1639A allelic frequency 38.0% in the cohort. Units: 0/1/2 alleles per subject.",
+      notes = paste(
+        "Gong 2011 Table 2 reports 'VKORC1, per allele' = +0.211 on the square-root scale of Imax, counting the -1639A allele (mean Imax A/A 3.7 > G/A 2.8 > G/G 2.2). The register canonical counts the -1639G allele, so the model uses the -1639A count = 2 - VKORC1_1639G_COUNT. The A allele lowers VKORC1 expression and raises PD sensitivity. -1639A allelic frequency 38.0% in the cohort. Units: 0/1/2 alleles per subject.",
+        "Reference as the source reports it: The Imax regression counts the -1639A (variant) allele; -1639 G/G (A count 0, i.e. VKORC1_1639G_COUNT = 2) is the lowest-Imax genotype."
+      ),
       source_name = "VKORC1 (-1639G>A, per A allele)"
     ),
     SNP_CYP4F2_RS2108622_T_COUNT = list(
       description = "Count of CYP4F2 c.1297C>T (rs2108622, p.V433M; the CYP4F2*3 allele) T alleles per subject (0, 1 or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "CYP4F2*1/*1 (T count 0, the C/C increased-sensitivity genotype) is the reference",
-      notes = "Per-allele linear term on the square-root scale of Imax (Gong 2011 Table 2, -0.072 per allele). CYP4F2 is the hepatic vitamin-K1 oxidase; the *3 (433M) variant has reduced activity, raising hepatic vitamin K and lowering warfarin PD sensitivity. The paper reports the SNP as c.1297G>A in Methods and 1297C>T / 1297G>A in text; these are strand-opposite labels for rs2108622, whose variant allele is the CYP4F2*3 (T / p.433M) allele. Variant allelic frequency 31.7% in the cohort. Units: 0/1/2 alleles per subject.",
+      notes = paste(
+        "Per-allele linear term on the square-root scale of Imax (Gong 2011 Table 2, -0.072 per allele). CYP4F2 is the hepatic vitamin-K1 oxidase; the *3 (433M) variant has reduced activity, raising hepatic vitamin K and lowering warfarin PD sensitivity. The paper reports the SNP as c.1297G>A in Methods and 1297C>T / 1297G>A in text; these are strand-opposite labels for rs2108622, whose variant allele is the CYP4F2*3 (T / p.433M) allele. Variant allelic frequency 31.7% in the cohort. Units: 0/1/2 alleles per subject.",
+        "Reference as the source reports it: CYP4F2*1/*1 (T count 0, the C/C increased-sensitivity genotype) is the reference."
+      ),
       source_name = "CYP4F2, per allele"
     ),
     PIVKA2_BASE = list(

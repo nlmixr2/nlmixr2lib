@@ -17,8 +17,10 @@ Yang_2026_busulfan <- function() {
       description = "Busulfan infusion number within the 4-day once-daily conditioning course (1 = first infusion)",
       units = "(count)",
       type = "count",
-      reference_category = "1 (first infusion)",
-      notes = "Time-varying. Selects the clearance factor beta of Yang 2026 Table 2: beta = 1 on the first infusion, (1 + theta_infu2-CL) on the second and (1 + theta_infu3-CL) on the third and every later infusion. With once-daily dosing the infusion number equals the conditioning day, which is how the Results describe the effect ('Compared with Day 1, CL decreased by an average of 10.4% on Day 2 and 13% on Day 3'). The authors' mrgsolve code names the column INFUNO ('Number of infusions') and codes the same piecewise form: CLINFUNO = 1, 1 + CLIN2 if INFUNO == 2, 1 + CLIN3 if INFUNO >= 3. Increment at the start of each infusion and carry the value on every record until the next infusion.",
+      notes = paste(
+        "Time-varying. Selects the clearance factor beta of Yang 2026 Table 2: beta = 1 on the first infusion, (1 + theta_infu2-CL) on the second and (1 + theta_infu3-CL) on the third and every later infusion. With once-daily dosing the infusion number equals the conditioning day, which is how the Results describe the effect ('Compared with Day 1, CL decreased by an average of 10.4% on Day 2 and 13% on Day 3'). The authors' mrgsolve code names the column INFUNO ('Number of infusions') and codes the same piecewise form: CLINFUNO = 1, 1 + CLIN2 if INFUNO == 2, 1 + CLIN3 if INFUNO >= 3. Increment at the start of each infusion and carry the value on every record until the next infusion.",
+        "Reference as the source reports it: 1 (first infusion)."
+      ),
       source_name = "INFUNO"
     )
   )

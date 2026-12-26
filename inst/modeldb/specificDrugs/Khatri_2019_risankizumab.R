@@ -48,8 +48,11 @@ Khatri_2019_risankizumab <- function() {
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. Linear-titer convention: 0 = ADA negative.",
       units = "(reciprocal dilution)",
       type = "continuous",
-      reference_category = "0 (ADA negative).",
-      notes = "Threshold effect on CL: CL increases by 43.1% once ADA_TITER >= 128 (Khatri 2019 Table 5 and Results; threshold form from Suleiman 2019 Eq. 8). Titers below 128, including 0 / negative, are the reference.",
+      negative_value = 0,
+      notes = paste(
+        "Threshold effect on CL: CL increases by 43.1% once ADA_TITER >= 128 (Khatri 2019 Table 5 and Results; threshold form from Suleiman 2019 Eq. 8). Titers below 128, including 0 / negative, are the reference.",
+        "Reference as the source reports it: 0 (ADA negative)."
+      ),
       source_name = "ADA titer"
     )
   )

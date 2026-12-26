@@ -52,6 +52,10 @@ Abdelwahab_2026_bedaquiline_pretomanid_clofazimine <- function() {
       description = "Wall-clock time of day at each ECG, hours since midnight",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = paste(
         "Drives the three-harmonic diurnal cosine on the QTcF baseline",

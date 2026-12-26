@@ -42,7 +42,6 @@ LarrosaGarcia_2025_rituximab <- function() {
       description = "Baseline 24-hour urinary protein excretion (proteinuria) before the first rituximab dose",
       units = "g/day",
       type = "continuous",
-      reference_category = "n/a -- enters as log10 of the excretion in mg/24 h; must be > 0.",
       notes = paste(
         "Time-fixed at the day-1 (pre-rituximab) 24-hour urine collection.",
         "Mean 6.139 g/24 h (SD 8.270); 34 of 35 cases had proteinuria and 14",
@@ -55,7 +54,8 @@ LarrosaGarcia_2025_rituximab <- function() {
         "mg/24 h, which is also the 2.4 g/24 h cut-off of Table 4. The other",
         "readings (log10 or ln of g/24 h, ln of mg/24 h) require geometric",
         "means of 2393 g, 29 g or 29 mg per 24 h. model() therefore converts",
-        "with upro_mg <- UPRO_BL * 1000 before taking log10()."
+        "with upro_mg <- UPRO_BL * 1000 before taking log10().",
+        "Reference as the source reports it: n/a -- enters as log10 of the excretion in mg/24 h; must be > 0."
       ),
       source_name = "PROTu"
     ),

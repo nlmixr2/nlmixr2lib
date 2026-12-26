@@ -58,8 +58,10 @@ Singh_2023_asthma_exacerbation <- function() {
       description = "Baseline 5-item Asthma Control Questionnaire score (mean of five items, 0-6; higher = worse control).",
       units = "(score)",
       type = "continuous",
-      reference_category = "2 points (centring value of the Table 1 footnote equation)",
-      notes = "Linear fractional effect on the hazard, (1 + 0.207 * (ACQ5_BL - 2)) (Table 1, 'fractional increase in hazard per unit ACQ-5').",
+      notes = paste(
+        "Linear fractional effect on the hazard, (1 + 0.207 * (ACQ5_BL - 2)) (Table 1, 'fractional increase in hazard per unit ACQ-5').",
+        "Reference as the source reports it: 2 points (centring value of the Table 1 footnote equation)."
+      ),
       source_name = "ACQ-5 baseline"
     ),
     SEXF = list(
@@ -74,16 +76,20 @@ Singh_2023_asthma_exacerbation <- function() {
       description = "Baseline body mass index.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "27.6 kg/m^2 (centring value of the Table 1 footnote equation)",
-      notes = "Linear fractional effect on the hazard, (1 + 0.0279 * (BMI - 27.6)) (Table 1).",
+      notes = paste(
+        "Linear fractional effect on the hazard, (1 + 0.0279 * (BMI - 27.6)) (Table 1).",
+        "Reference as the source reports it: 27.6 kg/m^2 (centring value of the Table 1 footnote equation)."
+      ),
       source_name = "BMI"
     ),
     FEV1_PCTPRED = list(
       description = "Baseline forced expiratory volume in 1 second as percent of predicted.",
       units = "%",
       type = "continuous",
-      reference_category = "73 percent predicted (centring value of the Table 1 footnote equation)",
-      notes = "Linear fractional effect on the hazard, (1 - 0.00834 * (FEV1_PCTPRED - 73)) (Table 1, 'fractional change in hazard per % change in FEV1').",
+      notes = paste(
+        "Linear fractional effect on the hazard, (1 - 0.00834 * (FEV1_PCTPRED - 73)) (Table 1, 'fractional change in hazard per % change in FEV1').",
+        "Reference as the source reports it: 73 percent predicted (centring value of the Table 1 footnote equation)."
+      ),
       source_name = "FEV1P"
     ),
     SMOKE_FORMER = list(
@@ -122,8 +128,10 @@ Singh_2023_asthma_exacerbation <- function() {
       description = "Time of the calendar year at model time 0, as a fraction of a year since 1 January (0 = 1 January, 0.5 = early July).",
       units = "year",
       type = "continuous",
-      reference_category = "n/a -- argument of a 1-year periodic function",
-      notes = "Calendar time at model time t is TCAL_START + t (years). The seasonal factor exp(0.304 * sin(2 * pi * (TCAL_START + t + 0.27))) peaks at calendar time -0.02 year (about 24 December) and is lowest in late June.",
+      notes = paste(
+        "Calendar time at model time t is TCAL_START + t (years). The seasonal factor exp(0.304 * sin(2 * pi * (TCAL_START + t + 0.27))) peaks at calendar time -0.02 year (about 24 December) and is lowest in late June.",
+        "Reference as the source reports it: n/a -- argument of a 1-year periodic function."
+      ),
       source_name = "calendar time"
     )
   )

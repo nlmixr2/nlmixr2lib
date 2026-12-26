@@ -64,7 +64,7 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.00018,
+      default_value = 0.00018,
       notes = paste(
         "Every tissue volume is a fixed fraction of body weight; cardiac",
         "output scales as (1000*WT/500)^-0.1 * WT^0.75, oxygen consumption as",
@@ -81,7 +81,7 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 24.8,
+      default_value = 24.8,
       notes = paste(
         "Drives cardiac output Qc = (0.23*T - 0.78) * (1000*WT/500)^-0.1 *",
         "WT^0.75 (eq. S17) and the oxygen consumption rate VO2 (eq. S18). The",

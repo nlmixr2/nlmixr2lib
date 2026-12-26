@@ -64,12 +64,12 @@ Hallow_2024_endothelin1_qsp <- function() {
       description = "Instantaneous plasma concentration of a competitive endothelin receptor antagonist",
       units = "nmol/L",
       type = "continuous",
-      reference_category = 0,
       notes = paste(
         "Time-varying or constant plasma concentration of a competitive ETA/ETB",
         "antagonist (0 = no antagonist). Enters [I]/Kia and [I]/Kib directly in",
         "plasma and drives the tissue equilibration state era_t (rate k_era_t).",
         "Pair with drug-specific kia and kib (nmol/L) in ini().",
+        "Reference as the source reports it: 0.",
         sep = " "
       ),
       source_name = "I"

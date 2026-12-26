@@ -29,6 +29,10 @@ Vongjarudech_2025_bedaquiline_hr <- function() {
       description = "Clock time of day at the ECG",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = "Time-varying, 0-24 h. Drives the 24-h and 12-h cosines of Supplement S2 Eq. B (Supplement S3 'CTIME'). In C208 and C209 the ECGs were taken at about 08:00 before the dose and 5 h after it (Supplement S1 footnote a).",
       source_name = "CTIME"

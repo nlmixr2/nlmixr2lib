@@ -43,11 +43,11 @@ Babaev_2025a_losartan <- function() {
       description = "CYP2C9*1 (wild-type) allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "2 (CYP2C9*1/*1 homozygous wild-type; km = 1.056 1/h)",
       notes = paste(
         "0, 1, or 2 alleles per subject; CYP2C9_S1_COUNT + CYP2C9_S2_COUNT +",
         "CYP2C9_S3_COUNT = 2. Heterozygote conversion rates are the arithmetic",
-        "mean of the two constituent homozygote rates (Section 3.3)."
+        "mean of the two constituent homozygote rates (Section 3.3).",
+        "Reference as the source reports it: 2 (CYP2C9*1/*1 homozygous wild-type; km = 1.056 1/h)."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -55,10 +55,10 @@ Babaev_2025a_losartan <- function() {
       description = "CYP2C9*2 (rs1799853, Arg144Cys) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *2 allele)",
       notes = paste(
         "0, 1, or 2 alleles per subject; CYP2C9_S1_COUNT + CYP2C9_S2_COUNT +",
-        "CYP2C9_S3_COUNT = 2. Homozygous *2/*2 km = 0.823 1/h (Section 3.1)."
+        "CYP2C9_S3_COUNT = 2. Homozygous *2/*2 km = 0.823 1/h (Section 3.1).",
+        "Reference as the source reports it: 0 (no *2 allele)."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -66,10 +66,10 @@ Babaev_2025a_losartan <- function() {
       description = "CYP2C9*3 (rs1057910, Ile359Leu) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *3 allele)",
       notes = paste(
         "0, 1, or 2 alleles per subject; CYP2C9_S1_COUNT + CYP2C9_S2_COUNT +",
-        "CYP2C9_S3_COUNT = 2. Homozygous *3/*3 km = 0.025 1/h (Section 3.1)."
+        "CYP2C9_S3_COUNT = 2. Homozygous *3/*3 km = 0.025 1/h (Section 3.1).",
+        "Reference as the source reports it: 0 (no *3 allele)."
       ),
       source_name = "CYP2C9 genotype"
     )

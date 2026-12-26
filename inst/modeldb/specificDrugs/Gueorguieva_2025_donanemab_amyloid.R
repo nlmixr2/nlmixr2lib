@@ -70,6 +70,7 @@ Gueorguieva_2025_donanemab_amyloid <- function() {
       ),
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 1,
       reference_category = NULL,
       notes = paste(
         "PK driver only: CL multiplied by (1 + 0.0487 * ln(titer(t)))",

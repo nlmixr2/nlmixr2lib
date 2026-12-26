@@ -28,8 +28,10 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
       description = "Pazopanib dose per administration of the animal's treatment group (mg/kg, given orally twice daily); 0 for vehicle controls. Selects the categorical treatment-group effect on log(alpha).",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "0 mg/kg (vehicle) in control cohort 1",
-      notes = "Djabarouti 2026 Table S5 'theta alpha, group' levels: pazopanib 40 mg/kg BID (-0.14) and pazopanib 80 mg/kg BID (-0.029). Only the levels 0, 40 and 80 are defined; any other value takes no group shift.",
+      notes = paste(
+        "Djabarouti 2026 Table S5 'theta alpha, group' levels: pazopanib 40 mg/kg BID (-0.14) and pazopanib 80 mg/kg BID (-0.029). Only the levels 0, 40 and 80 are defined; any other value takes no group shift.",
+        "Reference as the source reports it: 0 mg/kg (vehicle) in control cohort 1."
+      ),
       source_name = "group"
     ),
     STUDY_DJABAROUTI2026EXP2 = list(
@@ -44,8 +46,10 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
       description = "Per-animal ratio of the whole-tumour pazopanib concentration to the concurrent blood pazopanib concentration, both at steady state 3 h after the morning dose (approximately blood Cmax); 0 for vehicle controls.",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 (vehicle controls; no drug)",
-      notes = "Djabarouti 2026 Methods 'PK study': Ctumor (ug/g, tissue density 1 g/mL assumed) / blood Cmax (ug/mL), measured once per animal at the study endpoint. Table 1: median [Q1; Q3] 0.0624 [0.0461; 0.207] at 40 mg/kg BID and 0.32 [0.27; 0.57] at 80 mg/kg BID (mean 0.14 and 0.44). Enters as log(beta) = log(beta_pop) + 1.06 * ratio (Table S5 footnote b).",
+      notes = paste(
+        "Djabarouti 2026 Methods 'PK study': Ctumor (ug/g, tissue density 1 g/mL assumed) / blood Cmax (ug/mL), measured once per animal at the study endpoint. Table 1: median [Q1; Q3] 0.0624 [0.0461; 0.207] at 40 mg/kg BID and 0.32 [0.27; 0.57] at 80 mg/kg BID (mean 0.14 and 0.44). Enters as log(beta) = log(beta_pop) + 1.06 * ratio (Table S5 footnote b).",
+        "Reference as the source reports it: 0 (vehicle controls; no drug)."
+      ),
       source_name = "tumor-to-blood ratio"
     )
   )

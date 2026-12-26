@@ -45,6 +45,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 1",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "Time on the model time axis at which the Gaussian secretion pulse of slot 1 peaks. In the source the pulse times come from AutoDecon deconvolution of each subject's 20-min GH profile (Loc1 in the GH control stream). Set an unused slot to a time far outside the simulated window (e.g. -1e4) so its pulse contributes nothing.",
       source_name = "Loc1"
@@ -53,6 +57,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 2",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 2.",
       source_name = "Loc2"
@@ -61,6 +69,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 3",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 3.",
       source_name = "Loc3"
@@ -69,6 +81,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 4",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 4.",
       source_name = "Loc4"
@@ -77,6 +93,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 5",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 5.",
       source_name = "Loc5"
@@ -85,6 +105,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 6",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 6.",
       source_name = "Loc6"
@@ -93,6 +117,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 7",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 7.",
       source_name = "Loc7"
@@ -101,6 +129,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 8",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 8.",
       source_name = "Loc8"
@@ -109,6 +141,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 9",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 9.",
       source_name = "Loc9"
@@ -117,6 +153,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 10",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 10.",
       source_name = "Loc10"
@@ -125,6 +165,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 11",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 11.",
       source_name = "Loc11"
@@ -133,6 +177,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 12",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 12.",
       source_name = "Loc12"
@@ -141,6 +189,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 13",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 13.",
       source_name = "Loc13"
@@ -149,6 +201,10 @@ vanEsdonk_2020_bim23b065_gh <- function() {
       description = "Centre time of GH secretion pulse slot 14",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "A pulse onset time, which enters only as the elapsed time since that pulse (t -",
+        "GH_PULSE_Tn); the covariate is a time origin, not a level with a reference."
+      ),
       reference_category = NULL,
       notes = "As GH_PULSE_T1, for slot 14.",
       source_name = "Loc14"

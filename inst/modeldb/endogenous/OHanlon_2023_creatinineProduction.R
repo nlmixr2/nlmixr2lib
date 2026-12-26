@@ -51,6 +51,10 @@ OHanlon_2023_creatinineProduction <- function() {
       description = "Fat-free mass",
       units = "kg",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = paste(
         "Size descriptor with exponent 1 (CPR comes from muscle mass, a",
@@ -64,6 +68,10 @@ OHanlon_2023_creatinineProduction <- function() {
       description = "Total body mass",
       units = "kg",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = paste(
         "Enters only the fat-mass term of normal fat mass,",

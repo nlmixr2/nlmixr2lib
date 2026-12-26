@@ -53,6 +53,7 @@ Gueorguieva_2025_donanemab <- function() {
       ),
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 1,
       reference_category = NULL,
       notes = paste(
         "CL = 0.0255 * (WT/72)^0.8 * (1 + 0.0487 * ln(titer(t)))",

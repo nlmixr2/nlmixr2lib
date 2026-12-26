@@ -46,16 +46,20 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
       description = "Bevacizumab dose per administration of the animal's treatment group (mg/kg); used only as an on-treatment switch (value > 0 = on bevacizumab).",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "0 (not on bevacizumab: control or vanucizumab group, or before treatment start)",
-      notes = "The study gave 10 mg/kg i.v. once weekly for 5 weeks from day 38. The model carries no PK: the authors assume exposure is maximal from the onset of treatment (Hutchinson 2016 Methods, Tumors treated with antiangiogenic therapy), and their Monolix code enters each drug as a non-eliminated amount Bev with ddt_Bev = 0 that is 1 from the first dose. Any positive value therefore switches the full bevacizumab vessel kill rate and the normalisation window on; the magnitude is not an exposure-response. Doses other than 10 mg/kg are outside the data.",
+      notes = paste(
+        "The study gave 10 mg/kg i.v. once weekly for 5 weeks from day 38. The model carries no PK: the authors assume exposure is maximal from the onset of treatment (Hutchinson 2016 Methods, Tumors treated with antiangiogenic therapy), and their Monolix code enters each drug as a non-eliminated amount Bev with ddt_Bev = 0 that is 1 from the first dose. Any positive value therefore switches the full bevacizumab vessel kill rate and the normalisation window on; the magnitude is not an exposure-response. Doses other than 10 mg/kg are outside the data.",
+        "Reference as the source reports it: 0 (not on bevacizumab: control or vanucizumab group, or before treatment start)."
+      ),
       source_name = "treatment group (Monolix administration adm = 2 into Bev)"
     ),
     DOSE_VANUCIZUMAB_MGKG = list(
       description = "Vanucizumab dose per administration of the animal's treatment group (mg/kg); used only as an on-treatment switch (value > 0 = on vanucizumab).",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "0 (not on vanucizumab: control or bevacizumab group, or before treatment start)",
-      notes = "The study gave 10 mg/kg i.v. once weekly for 5 weeks from day 38. As for DOSE_BEVACIZUMAB_MGKG, the value acts only as a switch (Monolix amount Van with ddt_Van = 0); any positive value applies the full vanucizumab vessel kill rate and the normalisation window. The two drugs were never combined in the study.",
+      notes = paste(
+        "The study gave 10 mg/kg i.v. once weekly for 5 weeks from day 38. As for DOSE_BEVACIZUMAB_MGKG, the value acts only as a switch (Monolix amount Van with ddt_Van = 0); any positive value applies the full vanucizumab vessel kill rate and the normalisation window. The two drugs were never combined in the study.",
+        "Reference as the source reports it: 0 (not on vanucizumab: control or bevacizumab group, or before treatment start)."
+      ),
       source_name = "treatment group (Monolix administration adm = 4 into Van)"
     )
   )

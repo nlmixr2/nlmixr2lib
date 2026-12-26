@@ -77,6 +77,7 @@ Jolling_2019_tanimilast_QTcF <- function() {
       description = "Time since the most recent tanimilast or placebo dose (h); the clock of the three cosine harmonics.",
       units = "h",
       type = "continuous",
+      no_reference = "An elapsed time since a dosing event, measured from zero; it has no reference level.",
       reference_category = NULL,
       notes = paste(
         "Code S2 evaluates the cosines on its $INPUT column TIME. The $INPUT names are positional, and the ninth column of the Data S1 excerpt is TSLD (time since last dose), so the code's TIME is the time since the last dose; this agrees with the Results ('time shift parameters relative to time after dose (TAD)') and with the 'Time since last dose' axis of Figure 2.",

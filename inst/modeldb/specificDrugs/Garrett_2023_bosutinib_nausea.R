@@ -32,6 +32,10 @@ Garrett_2023_bosutinib_nausea <- function() {
       description = "Model-predicted bosutinib trough plasma concentration prior to the event",
       units = "ng/mL",
       type = "continuous",
+      no_reference = paste(
+        "Enters a logit or log-hazard linear predictor directly, without being normalised to a",
+        "reference value, so the effect is never one at any value of the covariate."
+      ),
       reference_category = NULL,
       notes = paste(
         "Individual post hoc prediction from the Garrett 2023 population PK",
@@ -44,6 +48,7 @@ Garrett_2023_bosutinib_nausea <- function() {
       description = "Time from the first bosutinib dose to the worst-grade event (h)",
       units = "h",
       type = "continuous",
+      no_reference = "An elapsed time since a dosing event, measured from zero; it has no reference level.",
       reference_category = NULL,
       notes = paste(
         "The source covariate is 'time to event' in years: the day prior to",

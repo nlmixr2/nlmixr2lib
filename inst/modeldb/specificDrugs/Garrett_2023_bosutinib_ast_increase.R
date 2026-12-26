@@ -32,6 +32,10 @@ Garrett_2023_bosutinib_ast_increase <- function() {
       description = "Model-predicted bosutinib trough plasma concentration prior to the event",
       units = "ng/mL",
       type = "continuous",
+      no_reference = paste(
+        "Enters a logit or log-hazard linear predictor directly, without being normalised to a",
+        "reference value, so the effect is never one at any value of the covariate."
+      ),
       reference_category = NULL,
       notes = paste(
         "Individual post hoc prediction from the Garrett 2023 population PK",
@@ -44,6 +48,10 @@ Garrett_2023_bosutinib_ast_increase <- function() {
       description = "Baseline aspartate aminotransferase",
       units = "U/L",
       type = "continuous",
+      no_reference = paste(
+        "Enters a logit or log-hazard linear predictor directly, without being normalised to a",
+        "reference value, so the effect is never one at any value of the covariate."
+      ),
       reference_category = NULL,
       notes = paste(
         "Enters as a natural log, not normalised (Table S7 'log(BAST), U/L'",

@@ -44,7 +44,7 @@ Suparmi_2020_crocetin_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 70,
+      default_value = 70,
       notes = paste(
         "Scales every tissue volume linearly (L, unit tissue density) and",
         "cardiac output allometrically (15 * WT^0.74 L/h; Brown et al. 1997).",

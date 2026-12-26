@@ -45,7 +45,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.25,
+      default_value = 0.25,
       notes = paste(
         "The absorption rate kin scales as WT^-kappa and the growth-dilution",
         "rate kG as WT^-kappa (kappa = 0.25), so body weight affects the",

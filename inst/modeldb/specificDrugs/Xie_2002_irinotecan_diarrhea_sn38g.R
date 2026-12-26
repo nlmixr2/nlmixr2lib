@@ -32,6 +32,10 @@ Xie_2002_irinotecan_diarrhea_sn38g <- function() {
       description = "Course-specific SN-38 glucuronide (SN-38G) plasma AUC from 0 to 60 h after the start of the infusion, AUC(0-60).",
       units = "ng*h/mL",
       type = "continuous",
+      no_reference = paste(
+        "Enters a logit or log-hazard linear predictor directly, without being normalised to a",
+        "reference value, so the effect is never one at any value of the covariate."
+      ),
       reference_category = NULL,
       notes = paste(
         "Window 0-60 h after the start of a single 3-weekly irinotecan",

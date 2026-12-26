@@ -70,6 +70,10 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
       description = "Wall-clock time of day of each ECG, on a 0-24 hour scale",
       units = "hour",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = "Time-varying. Drives the two-harmonic circadian rhythm circ = amp1 * cos(2*pi*(TCLOCK - tacro1)/24) + amp2 * cos(2*pi*(TCLOCK - tacro2)/12). ECGs were taken about 4-6 hours post dose, before lunch (Methods). Control stream column CTIME.",
       source_name = "CTIME"

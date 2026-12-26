@@ -66,7 +66,6 @@ Sturm_2021_oseltamivir_viralkinetics <- function() {
       ),
       units = "ng*h/mL",
       type = "continuous",
-      reference_category = "0 ng*h/mL (no treatment)",
       notes = paste(
         "Sturm 2021 drives the inhibition with the OC AUC 'within a dosing interval",
         "at steady state' (Methods, Disease model), i.e. AUC0-12 under twice-daily",
@@ -78,7 +77,8 @@ Sturm_2021_oseltamivir_viralkinetics <- function() {
         "after the dosing period'), so supply AUC_OSELCARB = 0 on records outside",
         "the treatment window. Figure 3 used median OC AUC0-12 of 5,360 ng*h/mL",
         "(75 mg twice daily) and 10,550 ng*h/mL (150 mg twice daily), i.e.",
-        "AUC_OSELCARB = 10,720 and 21,100."
+        "AUC_OSELCARB = 10,720 and 21,100.",
+        "Reference as the source reports it: 0 ng*h/mL (no treatment)."
       ),
       source_name = "AUC (OC, dosing interval at steady state)"
     )

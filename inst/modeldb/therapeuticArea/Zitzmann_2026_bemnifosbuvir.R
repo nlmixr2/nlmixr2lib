@@ -42,7 +42,6 @@ Zitzmann_2026_bemnifosbuvir <- function() {
       description = "Assigned once-daily oral bemnifosbuvir dose, expressed as the salt form (600 mg salt = 553 mg free base).",
       units = "mg/day",
       type = "continuous",
-      reference_category = "150 mg/day (the Wald-test reference group of the dose covariate)",
       notes = paste(
         "Time-fixed per subject; only the three studied levels 150, 300 and",
         "600 mg/day are meaningful. model() derives the indicators",
@@ -51,7 +50,8 @@ Zitzmann_2026_bemnifosbuvir <- function() {
         "SALT dose the paper reports, not the free-base dose. The paper",
         "reports the per-dose values of eps_alpha and kappa directly (Table",
         "S6); the shifts in ini() are their differences on the",
-        "logit (eps_alpha) and log (kappa) scales."
+        "logit (eps_alpha) and log (kappa) scales.",
+        "Reference as the source reports it: 150 mg/day (the Wald-test reference group of the dose covariate)."
       ),
       source_name = "Dose (150, 300, 600 mg/day)"
     )

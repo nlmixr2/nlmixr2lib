@@ -29,7 +29,6 @@ McLeod_1996_rhizoxin <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = NA,
       notes = paste(
         "Table I reports clearance in L/min/m^2 and the central volume in",
         "L/m^2, so both are linear in BSA (per-m^2 value times BSA). With a",

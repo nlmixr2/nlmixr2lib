@@ -74,13 +74,13 @@ Cho_2017_melphalan <- function() {
       description = "SLC7A5 rs4240803 minor (A) allele count: 0 = GG, 1 = AG, 2 = AA",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (GG, homozygous major allele)",
       notes = paste(
         "Germline genotype. Retained on V2 (Supplementary Table 1,",
         "forward-addition dOFV -15.123, backward-elimination dOFV 10.958); the",
         "genotype coding used in the model (allele count, carrier or",
         "homozygous indicator), the functional form and the coefficient are",
-        "not printed. Allele-count placeholder with coefficient fixed(0)."
+        "not printed. Allele-count placeholder with coefficient fixed(0).",
+        "Reference as the source reports it: 0 (GG, homozygous major allele)."
       ),
       source_name = "SLC7A5 genotype (rs4240803)"
     )

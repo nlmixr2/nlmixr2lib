@@ -56,8 +56,10 @@ Machacek_2024_huntington_nfl <- function() {
       description = "HTT gene CAG trinucleotide repeat length (longer allele).",
       units = "(count)",
       type = "continuous",
-      reference_category = "42.5 (mean of the HD subjects in HD-CSF)",
-      notes = "Power effect (HTT_CAG_REPEATS / 42.5)^e_htt_cag_repeats_k2 on k2 in HD subjects only (Eq. 6). Not used for healthy controls, but must be a finite positive number for them (42.5 is a neutral placeholder); an NA propagates through the gated sum.",
+      notes = paste(
+        "Power effect (HTT_CAG_REPEATS / 42.5)^e_htt_cag_repeats_k2 on k2 in HD subjects only (Eq. 6). Not used for healthy controls, but must be a finite positive number for them (42.5 is a neutral placeholder); an NA propagates through the gated sum.",
+        "Reference as the source reports it: 42.5 (mean of the HD subjects in HD-CSF)."
+      ),
       source_name = "CAG"
     )
   )

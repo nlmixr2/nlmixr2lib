@@ -53,24 +53,30 @@ Singh_2023_asthma_acq5 <- function() {
       description = "Observed 5-item Asthma Control Questionnaire score at the baseline visit (0-6; higher = worse control).",
       units = "(score)",
       type = "continuous",
-      reference_category = "n/a -- initial condition of the ACQ-5 state",
-      notes = "Initial condition asthma_control_questionnaire_5(0) <- ACQ5_BL (Table S3 Eq. 2; control-stream column BASE inside the closed-form PRED).",
+      notes = paste(
+        "Initial condition asthma_control_questionnaire_5(0) <- ACQ5_BL (Table S3 Eq. 2; control-stream column BASE inside the closed-form PRED).",
+        "Reference as the source reports it: n/a -- initial condition of the ACQ-5 state."
+      ),
       source_name = "BASE"
     ),
     AGE = list(
       description = "Age at baseline.",
       units = "years",
       type = "continuous",
-      reference_category = "41 years (population median, Table S13)",
-      notes = "kin factor (1 + 0.00759 * (AGE - 41)) (control stream KINAGEBL).",
+      notes = paste(
+        "kin factor (1 + 0.00759 * (AGE - 41)) (control stream KINAGEBL).",
+        "Reference as the source reports it: 41 years (population median, Table S13)."
+      ),
       source_name = "AGEBL"
     ),
     BMI = list(
       description = "Baseline body mass index.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "26.26 kg/m^2",
-      notes = "kin factor (1 + 0.0121 * (BMI - 26.26)) (control stream KINBMIBL).",
+      notes = paste(
+        "kin factor (1 + 0.0121 * (BMI - 26.26)) (control stream KINBMIBL).",
+        "Reference as the source reports it: 26.26 kg/m^2."
+      ),
       source_name = "BMIBL"
     ),
     SMOKE_FORMER = list(

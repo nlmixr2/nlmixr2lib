@@ -75,7 +75,6 @@ Gu_2015_etomidate_cortisol <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0 (drug-free; also any DEX below ~95 nM leaves E0 unchanged)",
       notes = paste(
         "Enters as a linear covariate on E0 on the natural-log DEX axis,",
         "active only when ln(CONC_DEXMEDETOMIDINE_NM) >= 4.6",
@@ -84,7 +83,8 @@ Gu_2015_etomidate_cortisol <- function() {
         "Below the threshold (including the drug-free control) E0 = e0.",
         "Experimental levels: 0, 10, 30, 100, 1000, 3000, 10 000 nM.",
         "Registered as the canonical CONC_DEXMEDETOMIDINE_NM in",
-        "inst/references/covariate-columns.md."
+        "inst/references/covariate-columns.md.",
+        "Reference as the source reports it: 0 (drug-free; also any DEX below ~95 nM leaves E0 unchanged)."
       ),
       source_name = "(Gu 2015 Methods: DEX 0, 10, 30, 100, 1000, 3000, 10 000 nM; Table 2 'Dex on E0')"
     )

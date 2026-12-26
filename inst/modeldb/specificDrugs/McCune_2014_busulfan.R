@@ -16,6 +16,10 @@ McCune_2014_busulfan <- function() {
       description = "Total (actual) body weight, TBW",
       units = "kg",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = paste(
         "Time-fixed. Enters the model through fat-free mass (Equation 1) and",
@@ -35,6 +39,10 @@ McCune_2014_busulfan <- function() {
       description = "Body height",
       units = "cm",
       type = "continuous",
+      no_reference = paste(
+        "A body-size input to an expression that combines two size covariates and normalises",
+        "neither of them, so this covariate carries no reference of its own."
+      ),
       reference_category = NULL,
       notes = "Time-fixed. Converted to metres inside the model for the Janmahasatian fat-free-mass equation (Equation 1), which takes HT in m.",
       source_name = "HT"

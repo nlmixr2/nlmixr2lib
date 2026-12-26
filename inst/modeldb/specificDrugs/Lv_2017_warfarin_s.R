@@ -60,8 +60,10 @@ Lv_2017_warfarin_s <- function() {
       description        = "Count of CYP2C9*3 (rs1057910, 1075 A>C) alleles per subject (0, 1, or 2)",
       units              = "(count)",
       type               = "continuous",
-      reference_category = "0 (CYP2C9*3 A/A wild-type homozygote)",
-      notes              = "Time-fixed germline genotype. Only A/A (51/59, 86.44%) and A/C (8/59, 13.56%) were observed in Lv 2017 (Table 1); no C/C homozygotes were enrolled. Any carrier (CYP2C9_S3_COUNT >= 1) receives the A/C multiplier of 0.69 on CL/F relative to A/A = 1 (Table 5).",
+      notes              = paste(
+        "Time-fixed germline genotype. Only A/A (51/59, 86.44%) and A/C (8/59, 13.56%) were observed in Lv 2017 (Table 1); no C/C homozygotes were enrolled. Any carrier (CYP2C9_S3_COUNT >= 1) receives the A/C multiplier of 0.69 on CL/F relative to A/A = 1 (Table 5).",
+        "Reference as the source reports it: 0 (CYP2C9*3 A/A wild-type homozygote)."
+      ),
       source_name        = "CYP2C9*3 (A/A vs A/C)"
     ),
     AST = list(

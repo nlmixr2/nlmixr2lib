@@ -48,7 +48,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "Total body weight",
       units = "kg",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Scales liver volume (0.021 L/kg), volume of distribution",
         "(0.227 L/kg) and, through the liver-weight regression, every",
@@ -60,7 +59,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = NA_character_,
       notes = "Enters the liver-weight regression only (Table S2, Wliver).",
       source_name = "Age"
     ),
@@ -79,7 +77,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "OATP1B1 (SLCO1B1) protein concentration in the patient's liver biopsy",
       units = "pmol/mg total protein",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Global label-free proteomics with the Total Protein Approach",
         "(Methods). Per-patient values in Supplementary Data S1; range",
@@ -91,7 +88,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "OATP1B3 (SLCO1B3) protein concentration in the patient's liver biopsy",
       units = "pmol/mg total protein",
       type = "continuous",
-      reference_category = NA_character_,
       notes = "Supplementary Data S1; range 0.28-2.58, median 1.15.",
       source_name = "OATP1B3 (pmol/mg protein)"
     ),
@@ -99,7 +95,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "OATP2B1 (SLCO2B1) protein concentration in the patient's liver biopsy",
       units = "pmol/mg total protein",
       type = "continuous",
-      reference_category = NA_character_,
       notes = "Supplementary Data S1; range 0.49-1.22, median 0.81.",
       source_name = "OATP2B1 (pmol/mg protein)"
     ),
@@ -107,7 +102,6 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
       description = "NTCP (SLC10A1) protein concentration in the patient's liver biopsy",
       units = "pmol/mg total protein",
       type = "continuous",
-      reference_category = NA_character_,
       notes = "Supplementary Data S1; range 0.044-2.51, median 0.31.",
       source_name = "NTCP (pmol/mg protein)"
     ),

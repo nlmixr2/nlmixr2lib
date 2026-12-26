@@ -41,8 +41,10 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
       description = "Muscle-spasm grade observed at the preceding weekly observation (Markov state), as an ordinal score 0..2: 0 = no muscle spasm, 1 = grade 1, 2 = pooled grade 2/3.",
       units = "(score)",
       type = "count",
-      reference_category = "0 (no muscle spasm at the preceding observation)",
-      notes = "Selects the per-previous-grade baselines B1,k and B2,k - B1,k. The source derives it in the control stream (Model S1 'IF (NEWIND.NE.2) PDV=0' and 'IF (EVID.EQ.0) PDV=DV'), so it is 0 at each subject's first observation (day 1 = week 0) and then the grade observed one week earlier; observed grades 2 and 3 both map to 2 ('IF (PDV.EQ.2.OR.PDV.EQ.3)'). For simulation, update it from the previously sampled grade at each weekly step. The baselines are specific to a one-week step (Table S1b shows very different daily-data estimates).",
+      notes = paste(
+        "Selects the per-previous-grade baselines B1,k and B2,k - B1,k. The source derives it in the control stream (Model S1 'IF (NEWIND.NE.2) PDV=0' and 'IF (EVID.EQ.0) PDV=DV'), so it is 0 at each subject's first observation (day 1 = week 0) and then the grade observed one week earlier; observed grades 2 and 3 both map to 2 ('IF (PDV.EQ.2.OR.PDV.EQ.3)'). For simulation, update it from the previously sampled grade at each weekly step. The baselines are specific to a one-week step (Table S1b shows very different daily-data estimates).",
+        "Reference as the source reports it: 0 (no muscle spasm at the preceding observation)."
+      ),
       source_name = "PDV"
     ),
     AGE = list(

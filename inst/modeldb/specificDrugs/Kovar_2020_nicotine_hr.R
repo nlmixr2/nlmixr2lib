@@ -82,6 +82,10 @@ Kovar_2020_nicotine_hr <- function() {
       description = "Wall-clock time of day at each record, in decimal hours (0-24)",
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       reference_category = NULL,
       notes = paste(
         "Time-varying per record. Kovar 2020 ESM Equation S4 writes",

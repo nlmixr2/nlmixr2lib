@@ -33,8 +33,10 @@ Rodallec_2026_paclitaxel_mouse <- function() {
       description = "Treatment administration (cure) counter: 1 = first administration, >= 2 = subsequent administrations",
       units = "(count)",
       type = "count",
-      reference_category = "n/a -- piecewise indicator CYCLE == 1 (uses Emax1) versus CYCLE >= 2 (uses Emax2)",
-      notes = "Time-varying per dosing interval. Equation S1 switches drug potency from Emax1 ('If treatment cure = 1') to Emax2 ('Else') to capture reduced antitumor sensitivity after the initial administration. Set CYCLE = 1 before and during the first administration interval and CYCLE >= 2 from the second administration onward.",
+      notes = paste(
+        "Time-varying per dosing interval. Equation S1 switches drug potency from Emax1 ('If treatment cure = 1') to Emax2 ('Else') to capture reduced antitumor sensitivity after the initial administration. Set CYCLE = 1 before and during the first administration interval and CYCLE >= 2 from the second administration onward.",
+        "Reference as the source reports it: n/a -- piecewise indicator CYCLE == 1 (uses Emax1) versus CYCLE >= 2 (uses Emax2)."
+      ),
       source_name = "treatment cure"
     )
   )

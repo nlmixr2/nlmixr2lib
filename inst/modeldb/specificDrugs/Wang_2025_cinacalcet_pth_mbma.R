@@ -48,12 +48,12 @@ Wang_2025_cinacalcet_pth_mbma <- function() {
       ),
       units = "pg/mL",
       type = "continuous",
-      reference_category = "n/a -- continuous; centered at the 636 pg/mL cohort median",
       notes = paste(
         "Wang 2025 Results report baseline PTH from 174.2 to 1281.4 pg/mL",
         "(median 636 pg/mL). The NONMEM code (Supplementary Method 5) centers at",
         "636: TVEM = THETA(1) + (Baseline - 636) * THETA(3). Used here as an",
-        "arm-level baseline covariate rather than a per-subject observation."
+        "arm-level baseline covariate rather than a per-subject observation.",
+        "Reference as the source reports it: n/a -- continuous; centered at the 636 pg/mL cohort median."
       ),
       source_name = "Baseline (Wang 2025 Supplementary Method 5 PTH model; Table 1 theta(baseline) on Emax)"
     )

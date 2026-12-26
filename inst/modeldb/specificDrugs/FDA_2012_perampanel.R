@@ -133,7 +133,6 @@ FDA_2012_perampanel <- function() {
       description = "Concomitant phenytoin plasma concentration",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 ng/mL (no concomitant phenytoin)",
       notes = paste(
         "91 patients in the Phase 3 PK dataset received phenytoin (Section",
         "2.4 p. 39). Enters the CL/F relative bracket linearly as",
@@ -141,7 +140,8 @@ FDA_2012_perampanel <- function() {
         "16204 ng/mL is the reference concentration printed in Table 4 and",
         "Appendix 1 p. 85 (increasing CL/F ~1.99-fold in males and",
         "~2.20-fold in females at 16204 ng/mL). Set to 0 when phenytoin",
-        "is not co-administered."
+        "is not co-administered.",
+        "Reference as the source reports it: 0 ng/mL (no concomitant phenytoin)."
       ),
       source_name = "FENC"
     ),

@@ -39,6 +39,10 @@ LHostis_2023_gefitinib_qsp <- function() {
       description = "Age",
       units = "years",
       type = "continuous",
+      no_reference = paste(
+        "Enters a polynomial regression that predicts another covariate rather than scaling a",
+        "parameter, so there is no age at which its contribution is a reference."
+      ),
       reference_category = NULL,
       notes = "Drives the embedded age-sex-ethnicity body-weight regression and the age>=65 'isOld' step on CL/F; human scale only.",
       source_name = "age"

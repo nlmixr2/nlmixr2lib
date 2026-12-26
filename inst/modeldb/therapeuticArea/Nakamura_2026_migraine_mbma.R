@@ -102,16 +102,20 @@ Nakamura_2026_migraine_mbma <- function() {
       description = "Arm-mean baseline number of monthly migraine days at randomization.",
       units = "days/month",
       type = "continuous",
-      reference_category = "n/a -- power form (MIGRAINE_DAYS_BL / 9.3)^e_migraine_days_bl_emax; 9.3 is the reference value hard-coded in Data S1 ('BASED = (BASE/9.3)**THETA(5)'), so an arm at 9.3 days/month realises exactly the tabulated Emax.",
-      notes = "MBMA study-arm-level covariate: the published arm's mean baseline, not an individual patient's. Arm values in Dataset S1 range 6.64-21.0 days/month; Table 1 medians by drug are 8.45 (erenumab), 11.4 (fremanezumab), 9.07 (galcanezumab) and 16.1 (eptinezumab), 9.45 for placebo. The scaling acts on the drug effect only (Data S1 'F=EPB+DEFF*BASED'), so a higher baseline predicts a larger reduction.",
+      notes = paste(
+        "MBMA study-arm-level covariate: the published arm's mean baseline, not an individual patient's. Arm values in Dataset S1 range 6.64-21.0 days/month; Table 1 medians by drug are 8.45 (erenumab), 11.4 (fremanezumab), 9.07 (galcanezumab) and 16.1 (eptinezumab), 9.45 for placebo. The scaling acts on the drug effect only (Data S1 'F=EPB+DEFF*BASED'), so a higher baseline predicts a larger reduction.",
+        "Reference as the source reports it: n/a -- power form (MIGRAINE_DAYS_BL / 9.3)^e_migraine_days_bl_emax; 9.3 is the reference value hard-coded in Data S1 ('BASED = (BASE/9.3)**THETA(5)'), so an arm at 9.3 days/month realises exactly the tabulated Emax."
+      ),
       source_name = "BASE (Nakamura 2026 Dataset S1); 'baseline MMD' (Eq. 7, Table 2 row theta_base)"
     ),
     SE_ARM = list(
       description = "Standard error of the arm's mean change from baseline in monthly migraine days at the assessment, reported or derived from the trial publication.",
       units = "days/month",
       type = "continuous",
-      reference_category = "n/a -- continuous, strictly positive; multiplies the residual SD (Eq. 2, Y = F + SE * epsilon).",
-      notes = "Nakamura 2026 Eq. 2 and Data S1 'W = SE; Y = F + W * (EPS(1)+ERRC)'. Dataset S1 SE values range 0.155-0.854 days/month. A property of the published observation, not a patient characteristic; supply it per row when simulating residual variability, or set it to 0 for a typical-value prediction.",
+      notes = paste(
+        "Nakamura 2026 Eq. 2 and Data S1 'W = SE; Y = F + W * (EPS(1)+ERRC)'. Dataset S1 SE values range 0.155-0.854 days/month. A property of the published observation, not a patient characteristic; supply it per row when simulating residual variability, or set it to 0 for a typical-value prediction.",
+        "Reference as the source reports it: n/a -- continuous, strictly positive; multiplies the residual SD (Eq. 2, Y = F + SE * epsilon)."
+      ),
       source_name = "SE (Nakamura 2026 Dataset S1)"
     )
   )

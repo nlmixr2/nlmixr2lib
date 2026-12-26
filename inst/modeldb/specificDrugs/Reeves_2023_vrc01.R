@@ -46,6 +46,10 @@ Reeves_2023_vrc01 <- function() {
       description = "VRC01 IC50 against the participant's acquired HIV-1 Env-pseudotyped virus (TZM-bl neutralization assay), least-sensitive isolate",
       units = "ug/mL",
       type = "continuous",
+      no_reference = paste(
+        "Enters a logit or log-hazard linear predictor directly, without being normalised to a",
+        "reference value, so the effect is never one at any value of the covariate."
+      ),
       reference_category = NULL,
       notes = "Time-fixed per subject. Divides the serum VRC01 concentration to give the 50% titer PT50 = Cc / IC50 of the neutralization Hill function (Methods, Eq. 7). Where a participant had several isolates, the least-sensitive one is used (Supplementary Data 1 'IC80(ls)'; column gmt50ls of Supplementary Data 3). Assay upper limit 100 ug/mL: a resistant virus is supplied as 100 (Methods, Dose-response curve analysis). Only enters when VRC01 is present; supply any positive value for placebo records.",
       source_name = "gmt50ls"
@@ -54,8 +58,10 @@ Reeves_2023_vrc01 <- function() {
       description = "VRC01 IC80 against the participant's acquired HIV-1 Env-pseudotyped virus (TZM-bl neutralization assay), least-sensitive isolate",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "log10(IC80) centred at 0.638 (IC80 = 4.35 ug/mL)",
-      notes = "Time-fixed per subject. Two roles: (1) indirect fitness-cost effect on the viral production rate, log10(pi) = log10(pi_pop) + b_pi * (log10(IC80) - 0.638) (Methods Eq. 6; centring constant from the authors' Monolix script); (2) with IC50, sets the Hill exponent h = -ln(4) / ln(IC50 / IC80) (Methods Eq. 3). An IC80 at the assay upper limit of 100 ug/mL is censored and takes the population mean Hill exponent 1.2318 instead (Methods; Supplementary Fig. 3). Required for placebo records too, since the fitness-cost effect applies to every acquired virus.",
+      notes = paste(
+        "Time-fixed per subject. Two roles: (1) indirect fitness-cost effect on the viral production rate, log10(pi) = log10(pi_pop) + b_pi * (log10(IC80) - 0.638) (Methods Eq. 6; centring constant from the authors' Monolix script); (2) with IC50, sets the Hill exponent h = -ln(4) / ln(IC50 / IC80) (Methods Eq. 3). An IC80 at the assay upper limit of 100 ug/mL is censored and takes the population mean Hill exponent 1.2318 instead (Methods; Supplementary Fig. 3). Required for placebo records too, since the fitness-cost effect applies to every acquired virus.",
+        "Reference as the source reports it: log10(IC80) centred at 0.638 (IC80 = 4.35 ug/mL)."
+      ),
       source_name = "gmt80ls"
     )
   )

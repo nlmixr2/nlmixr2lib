@@ -59,7 +59,6 @@ Jia_2026_aprocitentan_pd <- function() {
       units = "ug/mL",
       type = "continuous",
       source_name = "Cp(t)",
-      reference_category = NA_character_,
       notes = paste0(
         "Time-varying. Must be an aprocitentan PLASMA concentration in ug/mL, the same scale as ",
         "the ec50 parameters (0.65 ug/mL). Aprocitentan molecular weight is 546.20 g/mol (Table 1), ",
@@ -76,8 +75,11 @@ Jia_2026_aprocitentan_pd <- function() {
       ),
       units = "h",
       type = "continuous",
+      no_reference = paste(
+        "Clock time sets the phase of a circadian cosine, which is periodic rather than a shift",
+        "away from a reference level, so no value of the clock leaves the effect at one."
+      ),
       source_name = "t",
-      reference_category = NA_character_,
       notes = paste0(
         "Time-varying per record. Because the baseline is a sum of cosines it is periodic with a ",
         "24-hour period, so TCLOCK need not be wrapped into [0, 24). The drug-dosing clock time ",
