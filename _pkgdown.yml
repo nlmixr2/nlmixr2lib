@@ -6428,6 +6428,12 @@ navbar:
         href: articles/Chen_2025_methotrexate_rheumatoid_arthritis.html
       - text: "Methotrexate das28 mbma (Chen 2025)"
         href: articles/Chen_2025_methotrexate_rheumatoid_arthritis.html
+      - text: "Methotrexate doxorubicin cisplatin cluster1 qsp (Le 2021)"
+        href: articles/Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma.html
+      - text: "Methotrexate doxorubicin cisplatin cluster2 qsp (Le 2021)"
+        href: articles/Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma.html
+      - text: "Methotrexate doxorubicin cisplatin cluster3 qsp (Le 2021)"
+        href: articles/Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma.html
       - text: "Methotrexate genotype (Campagne 2024)"
         href: articles/Campagne_2024_methotrexate.html
       - text: "Methotrexate genotype (Wei 2025)"
@@ -13230,6 +13236,7 @@ articles:
   - articles/Le_2015_lampalizumab
   - articles/Le_2015_lampalizumab_cyno
   - articles/Le_2019_amphotericinB_deoxycholate
+  - articles/Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma
   - articles/Le_2025_meropenem
   - articles/Lebedeva_2012_ErbB23signaling_qsp
   - articles/Leber_2023_immunosuppressants_hemoperfusion

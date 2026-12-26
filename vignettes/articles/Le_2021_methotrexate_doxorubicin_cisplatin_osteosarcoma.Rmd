@@ -1,0 +1,895 @@
+---
+title: "Methotrexate, doxorubicin, and cisplatin QSP model in osteosarcoma (Le 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate, doxorubicin, and cisplatin QSP model in osteosarcoma (Le 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the three immune-cluster quantitative systems pharmacology
+(QSP) models of the osteosarcoma tumor microenvironment under chemotherapy
+reported by Le et al. (2021):
+
+* `Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp` (Cluster 1, n = 8)
+* `Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp` (Cluster 2, n = 56)
+* `Le_2021_methotrexate_doxorubicin_cisplatin_cluster3_qsp` (Cluster 3, n = 24)
+
+```{r load-models}
+model_names <- c(
+  "Cluster 1" = "Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp",
+  "Cluster 2" = "Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp",
+  "Cluster 3" = "Le_2021_methotrexate_doxorubicin_cisplatin_cluster3_qsp"
+)
+mods <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+* Citation: `r mods[["Cluster 1"]]$reference`
+* Description (Cluster 1): `r mods[["Cluster 1"]]$description`
+* Article: [Cells 2021;10(8):2009](https://doi.org/10.3390/cells10082009)
+* Upstream untreated model: [Cancers 2021;13(10):2367](https://doi.org/10.3390/cancers13102367)
+* Authors' published code deposit: [ShahriyariLab GitHub repository](https://github.com/ShahriyariLab/Investigating-optimal-chemotherapy-options-for-osteosarcoma-patients-through-a-data-driven-mathemati)
+
+All three models share the same 17-ODE structure and chemotherapy parameters
+for high-dose methotrexate (MTX), doxorubicin (DOX), and cisplatin (CDDP).
+Because the authors calibrated an independent 55-parameter
+immune-microenvironment parameter set and 14 steady-state scales for each
+TARGET immune cluster, each cluster is packaged as its own model file.
+
+# Population
+
+The underlying immune microenvironment was calibrated from bulk RNA-sequencing
+data of 88 primary osteosarcoma tumors in the Therapeutically Applicable
+Research to Generate Effective Treatments (TARGET) dataset, deconvolved into
+relative immune cell abundances with CIBERSORTx B-mode and partitioned by
+k-means clustering into three distinct immune clusters (Le et al. 2021,
+Section 2.2.1 and Figure 2):
+
+* **Cluster 1** (n = 8; age 13.4-21.2 years, median 16.2 years; 50.0% female):
+  highest baseline cytotoxic cell (CD8+ T and NK) and helper T-cell abundance,
+  and fastest early tumor growth rate.
+* **Cluster 2** (n = 56; age 3.6-32.9 years, median 14.8 years; 39.3% female):
+  largest patient group, lowest cytotoxic cell infiltration, and highest
+  steady-state cancer cell burden (`1.60e10` cells).
+* **Cluster 3** (n = 24; age 9.7-23.1 years, median 14.3 years; 45.8% female):
+  macrophage-enriched immune composition with the slowest post-treatment tumor
+  regrowth.
+
+Immune cell fractions were scaled to absolute counts using `alpha_dim = 1.765e8`
+so that mean cancer cell population across the TARGET cohort equals `6.4e9`
+cells (approximated from a mean osteosarcoma volume of `275 mL` and cell
+diameter `35 um`; Section 2.2.1). Chemotherapy doses reported clinically in
+`mg/m^2` are converted to milligrams using a reference adult male body surface
+area (BSA) of `1.9 m^2` and divided by an average body volume of `59.7 L`
+(`v_body`) to obtain tumor-site concentrations in `mg/L` (Section 2.2.2,
+Equation 30).
+
+The same metadata is available programmatically from each model's `population`
+list:
+
+```{r population-meta}
+pop_tbl <- dplyr::bind_rows(lapply(names(mods), function(cl) {
+  p <- mods[[cl]]$population
+  tibble::tibble(
+    cluster = cl,
+    species = p$species,
+    n_subjects = p$n_subjects,
+    age_range = p$age_range,
+    age_median = p$age_median,
+    sex_female_pct = p$sex_female_pct
+  )
+}))
+pop_tbl |>
+  dplyr::rename(
+    "Cluster" = cluster,
+    "Species" = species,
+    "N" = n_subjects,
+    "Age range" = age_range,
+    "Median age" = age_median,
+    "Female (%)" = sex_female_pct
+  ) |>
+  knitr::kable(caption = "TARGET osteosarcoma immune-cluster demographics.")
+```
+
+# Source trace and dimensional analysis
+
+Each parameter in `ini()` carries an inline comment recording its source
+location in the paper or authors' code deposit. The tables below collect the
+structural equations, chemotherapy parameters, steady-state scales, and
+dimensional-analysis verification in one place.
+
+| Model component | Representation / value | Source location |
+|---|---|---|
+| Immune & cytokine ODEs (14 states, non-dimensional) | `d/dt(mn_bar)` ... `d/dt(hmgb1_bar)` | Sections 2.1.1-2.1.3 (Eqs. 15-24), Appendix A (Eqs. A18-A27), `chemo_qspmodel.py` |
+| Drug disposition ODEs (`mtx`, `dox`, `cddp`) | `d/dt(A) = -delta_A * A` with IV infusion events | Section 2.1.4 (Eqs. 25-27), Section 2.2.2 (Eq. 30) |
+| Reference body volume `v_body` | `59.7 L` (with BSA `1.9 m^2` for dose conversion) | Section 2.2.2, Eq. (30) |
+| Cell-cycle vulnerable fraction `f_vuln` | `0.5` | Table 2 (`f`), ref. [84] |
+| Cell-cycle time parameter `cell_cycle_h` | `16 h` (`tau = min(t, f * a)`, `f + 1/a - tau/a`) | `chemo_qspmodel.py` & notebooks (Table 2 prints `0.6667 day`; see Assumptions and deviations) |
+| Drug efficacy `beta_mtx_i`, `beta_mtx_c` | `2.4780 L/mg` | Table 2, Eq. (31), ref. [84] |
+| Drug efficacy `beta_dox_i`, `beta_dox_c` | `1.8328 L/mg` (DOX-resistant cancer: `0.2845 L/mg`) | Table 2, Eq. (32), `chemo_resistant_dynamics.ipynb` |
+| Drug efficacy `beta_cddp_i`, `beta_cddp_c` | `0.1467 L/mg` (CDDP-resistant cancer: `0.0133 L/mg`) | Table 2, Eq. (33), `chemo_resistant_dynamics.ipynb` |
+| Chemo kill rates `k_cancer`, `k_immune` | `0.9 /day` (`K_C`), `0.6 /day` (`K_MN`..`K_D`) | Table 2, Section 2.3, refs. [89, 102] |
+| Cisplatin cytotoxic enhancement `del_c_tc_cddp` | `1` (assumed; doubles Tc killing at saturation) | Table 2 (`delta_CTcA3`), Section 2.3 |
+| Chemo necrotic fraction `alpha_nca` | `0.8` (assumed) | Table 2 (`alpha_NCA`), Section 2.3 |
+| Drug decay rates `del_mtx`, `del_dox`, `del_cddp` | `1.4466`, `8.3178`, `39.9253 /day` (t1/2 = 11.5 h, 2 h, 25 min) | Table 2, Section 2.3, Eq. (34), refs. [104-106] |
+| Literature immune/cytokine decay rates (12 rates) | `del_mn = 0.693` ... `del_h = 58.7 /day` | `qspmodel.py::OS_QSP_Functions.SS_system` (`globvals`), ref. [58] |
+| Intrinsic tumor growth `lam_c_half` and `c0_bar` | `0.01662 /day` (multiplied by 2 in ODE), `C0 / C_inf = 2` | `qspmodel.py` (`par[10]`, `par[48]`), ref. [58] |
+| Cluster-specific rates & steady-state scales `X_inf` | 41 derived rates + 14 `*_ss` per cluster | `qspmodel.py::QSP.from_cell_data`, `input/TARGET_steady_states.csv`, `input/TARGET_avg_by_cluster.csv` |
+
+## Dimensional analysis
+
+Every term in the 17 ODEs is dimensionally consistent:
+
+| ODE / derived quantity | Left-hand side units | Right-hand side term units |
+|---|---|---|
+| `d/dt(mn_bar)` ... `d/dt(hmgb1_bar)` | `unitless / day` | `a_*` (`1/day`), `lam_* * X_bar * Y_bar` (`(1/day) * 1 * 1`), `del_* * X_bar` (`(1/day) * 1`), `kill_* * X_bar` (`(1/day) * 1`) |
+| `d/dt(mtx)`, `d/dt(dox)`, `d/dt(cddp)` | `mg / day` | IV infusion rate (`mg / day`) minus `del_* * A` (`(1/day) * mg`) |
+| `Cc_mtx`, `Cc_dox`, `Cc_cddp` | `mg / L` | `A / v_body` (`mg / L`) |
+| `beta_* * Cc_*` | `unitless` | `(L / mg) * (mg / L) = 1` (argument of `exp()`) |
+| `alpha_nca_bar` | `unitless` | `alpha_nca * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
+| `cancer_cells`, `total_cells`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
+
+# Mechanistic validation
+
+## 1. Steady-state hold and flux balance
+
+Without chemotherapy, all 14 non-dimensional immune, tumor, necrotic, and
+cytokine states are initialized at their untreated steady state (`X_bar = 1`).
+Both the algebraic ODE right-hand sides at `t = 0` and a 200-day forward
+simulation must remain at unity.
+
+```{r steady-state-and-flux}
+states14 <- c(
+  "mn_bar", "m_bar", "tn_bar", "th_bar", "tr_bar", "tc_bar", "dn_bar", "d_bar",
+  "cancer_bar", "necrotic_bar", "ifng_bar", "mu1_bar", "mu2_bar", "hmgb1_bar"
+)
+
+# Symbolic/numerical flux balance at X_bar = 1, drugs = 0
+flux_residual <- function(ui) {
+  th <- ui$theta
+  r <- c(
+    mn_bar = th[["a_mn"]] - th[["del_mn"]] - th[["alpha_mnm"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
+    m_bar = (th[["lam_m_ig"]] + th[["lam_m_mu1"]]) - th[["del_m"]],
+    tn_bar = th[["a_tn"]] - th[["del_tn"]] -
+      th[["alpha_tnth"]] * (th[["lam_th_m"]] + th[["lam_th_d"]]) -
+      th[["alpha_tntc"]] * (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
+      th[["alpha_tntr"]] * th[["lam_tr_mu1"]],
+    th_bar = (th[["lam_th_m"]] + th[["lam_th_d"]]) - (th[["del_th"]] + th[["del_th_tr"]] + th[["del_th_mu1"]]),
+    tr_bar = th[["lam_tr_mu1"]] - th[["del_tr"]],
+    tc_bar = (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
+      (th[["del_tc"]] + th[["del_tc_tr"]] + th[["del_tc_mu1"]]),
+    dn_bar = th[["a_dn"]] - th[["del_dn"]] - th[["alpha_dnd"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
+    d_bar = (th[["lam_d_c"]] + th[["lam_d_h"]]) - (th[["del_d"]] + th[["del_d_c"]]),
+    cancer_bar = (1 - 1 / th[["c0_bar"]]) * (2 * th[["lam_c_half"]] + th[["lam_c_mu1"]] + th[["lam_c_mu2"]]) -
+      (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]),
+    necrotic_bar = th[["alpha_nc_bar"]] * (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]) - th[["del_n"]],
+    ifng_bar = th[["lam_ig_th"]] + th[["lam_ig_tc"]] - th[["del_ig"]],
+    mu1_bar = th[["lam_mu1_th"]] + th[["lam_mu1_m"]] + th[["lam_mu1_c"]] - th[["del_mu1"]],
+    mu2_bar = th[["lam_mu2_th"]] + th[["lam_mu2_m"]] + th[["lam_mu2_c"]] - th[["del_mu2"]],
+    hmgb1_bar = th[["lam_h_m"]] + th[["lam_h_d"]] + th[["lam_h_n"]] - th[["del_h"]]
+  )
+  max(abs(r))
+}
+
+ev_ss <- et(seq(0, 200, by = 1))
+ss_check <- dplyr::bind_rows(lapply(names(mods), function(cl) {
+  s <- rxode2::rxSolve(mods[[cl]], ev_ss, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  max_drift <- max(abs(as.matrix(s[, states14]) - 1))
+  max_flux <- flux_residual(mods[[cl]])
+  tibble::tibble(
+    cluster = cl,
+    max_flux_res = max_flux,
+    max_ss_drift_200d = max_drift
+  )
+}))
+
+# Deterministic numerical-tolerance gates (observed max_flux_res <= 1.0e-7
+# from 10-significant-digit rounding on del_mu1 = 487.48 /day, relative ~2e-10;
+# observed max_ss_drift_200d <= 6.2e-10)
+stopifnot(all(ss_check$max_flux_res < 1e-6))
+stopifnot(all(ss_check$max_ss_drift_200d < 1e-7))
+
+ss_check |>
+  dplyr::rename(
+    "Cluster" = cluster,
+    "Max |dX_bar/dt| at SS (1/day)" = max_flux_res,
+    "Max |X_bar(t) - 1| over 200 days" = max_ss_drift_200d
+  ) |>
+  knitr::kable(
+    digits = 12,
+    caption = "Steady-state flux balance and 200-day untreated hold across all three clusters."
+  )
+```
+
+## 2. Perturbation recovery
+
+Initializing the untreated system below (`0.5x`) or above (`1.5x`) steady state
+confirms attraction back to the cluster equilibrium (`cancer_bar = 1`).
+
+```{r perturbation-recovery}
+ev_pert <- et(seq(0, 1500, by = 5))
+pert_df <- dplyr::bind_rows(lapply(names(mods), function(cl) {
+  dplyr::bind_rows(lapply(c(0.5, 1.5), function(mult) {
+    inits <- setNames(rep(mult, length(states14)), states14)
+    s <- rxode2::rxSolve(mods[[cl]], ev_pert, inits = inits) |>
+      as.data.frame()
+    tibble::tibble(
+      cluster = cl,
+      init_scale = paste0(mult, "x SS"),
+      time = s$time,
+      cancer_bar = s$cancer_bar
+    )
+  }))
+}))
+
+end_pert <- pert_df |> dplyr::filter(time == max(time))
+# Deterministic bound: at day 1500 all clusters are within 0.002 of 1.0
+stopifnot(all(abs(end_pert$cancer_bar - 1) < 0.02))
+
+ggplot(pert_df, aes(time, cancer_bar, color = cluster, linetype = init_scale)) +
+  geom_hline(yintercept = 1, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  scale_color_manual(values = c("Cluster 1" = "#3F9B0B", "Cluster 2" = "#FF796C", "Cluster 3" = "#0343DF")) +
+  labs(
+    x = "Time (days)",
+    y = "Non-dimensional cancer cells (C / C_inf)",
+    color = "Cluster",
+    linetype = "Initial state",
+    title = "Untreated perturbation recovery toward cluster steady state"
+  ) +
+  theme_bw()
+```
+
+## 3. PKNCA verification of chemotherapy drug disposition
+
+To verify the one-compartment IV infusion PK arm (`mtx`, `dox`, `cddp` with
+`v_body = 59.7 L` and elimination rate constants from Table 2), we simulate a
+single 4-hour (`1/6 day`) IV infusion of the standard MAP daily dose for each
+drug (`12,000 * 1.9 = 22,800 mg` MTX, `37.5 * 1.9 = 71.25 mg` DOX, and
+`60 * 1.9 = 114 mg` CDDP) and check PKNCA `half.life` and `aucinf.obs` against
+the analytical targets (`t1/2 = ln(2) / delta_A` in days and
+`AUC0-inf = Dose / (v_body * delta_A)` in `mg*day/L`).
+
+```{r pknca-drug-pk}
+bsa_ref <- 1.9
+v_body_ref <- 59.7
+drug_specs <- tibble::tribble(
+  ~treatment, ~cmt,   ~conc_col, ~dose_mg,       ~delta_day,
+  "MTX",      "mtx",  "Cc_mtx",  12000 * bsa_ref, 1.4466,
+  "DOX",      "dox",  "Cc_dox",  37.5 * bsa_ref,  8.3178,
+  "CDDP",     "cddp", "Cc_cddp", 60 * bsa_ref,    39.9253
+) |>
+  dplyr::mutate(
+    t_end = dplyr::case_when(
+      treatment == "MTX" ~ 4.0,
+      treatment == "DOX" ~ 1.0,
+      treatment == "CDDP" ~ 0.4
+    )
+  )
+
+conc_list <- list()
+dose_list <- list()
+for (i in seq_len(nrow(drug_specs))) {
+  row <- drug_specs[i, ]
+  t_grid <- sort(unique(c(
+    seq(0, 1 / 6, length.out = 25),
+    seq(1 / 6, row$t_end, length.out = 120)
+  )))
+  ev_pk <- et(time = 0, amt = row$dose_mg, dur = 1 / 6, cmt = row$cmt) |>
+    et(t_grid)
+  s_pk <- rxode2::rxSolve(mods[["Cluster 1"]], ev_pk, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  conc_val <- s_pk[[row$conc_col]]
+  stopifnot(all(conc_val >= -1e-6 * max(conc_val)))
+  df_c <- tibble::tibble(
+    id = i,
+    treatment = row$treatment,
+    time = s_pk$time,
+    Cc = pmax(conc_val, 0)
+  ) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+  # Guarantee time = 0 row
+  df_c <- dplyr::bind_rows(
+    tibble::tibble(id = i, treatment = row$treatment, time = 0, Cc = 0),
+    df_c
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  conc_list[[i]] <- df_c
+  dose_list[[i]] <- tibble::tibble(
+    id = i,
+    treatment = row$treatment,
+    time = 0,
+    amt = row$dose_mg
+  )
+}
+
+conc_df <- dplyr::bind_rows(conc_list)
+dose_df <- dplyr::bind_rows(dose_list)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+ref_pk <- drug_specs |>
+  dplyr::transmute(
+    treatment = treatment,
+    cmax = (dose_mg / v_body_ref) / (1 / 6) * (1 - exp(-delta_day / 6)) / delta_day,
+    aucinf.obs = (dose_mg / v_body_ref) / delta_day,
+    half.life = log(2) / delta_day
+  )
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_pk,
+  by = "treatment",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*day/L", half.life = "day"),
+  tolerance_pct = 5
+)
+
+stopifnot(!any(grepl("\\*$", cmp_pk$`% diff`)))
+
+knitr::kable(
+  cmp_pk,
+  caption = "PKNCA simulated vs. analytical 1-compartment IV infusion PK metrics (4-h infusion, Table 2 decay rates).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Replicate published figures and tables
+
+## Helper: regimen event builders
+
+All three regimens follow the authors' schedules (Sections 3.1 and 3.5;
+`MAP_dynamics.ipynb`, `different_treatment_regimens.ipynb`):
+
+* **MAP** (two 35-day neoadjuvant cycles): DOX `37.5 mg/m^2` and CDDP `60 mg/m^2`
+  4-h IV infusions on cycle days 1 and 2; MTX `12,000 mg/m^2` 4-h IV infusions
+  on cycle days 22 and 29.
+* **AP** (three 21-day neoadjuvant cycles): DOX `25 mg/m^2` bolus (modeled as a
+  30-min = `1/48 day` infusion in `different_treatment_regimens.ipynb`) on cycle
+  days 1-3; CDDP `100 mg/m^2` 24-h IV infusion on cycle day 1.
+* **MTX single-agent** (four 7-day weekly cycles): MTX `10,000 mg/m^2` 4-h IV
+  infusion on cycle day 1.
+
+```{r helpers}
+cluster_palette <- c(
+  "Cluster 1" = "#3F9B0B",
+  "Cluster 2" = "#FF796C",
+  "Cluster 3" = "#0343DF"
+)
+
+make_map_events <- function(start = 7, mtx_mgm2 = 12000, dox_mgm2 = 37.5,
+                            cddp_mgm2 = 60, n_cycles = 2, cycle_len = 35,
+                            t_end = 200, dt = 0.5) {
+  cyc_offsets <- (seq_len(n_cycles) - 1) * cycle_len
+  t_dox <- as.numeric(outer(c(0, 1), cyc_offsets, "+")) + start
+  t_cddp <- t_dox
+  t_mtx <- as.numeric(outer(c(21, 28), cyc_offsets, "+")) + start
+  et(time = t_dox, amt = dox_mgm2 * 1.9, dur = 1 / 6, cmt = "dox") |>
+    et(time = t_cddp, amt = cddp_mgm2 * 1.9, dur = 1 / 6, cmt = "cddp") |>
+    et(time = t_mtx, amt = mtx_mgm2 * 1.9, dur = 1 / 6, cmt = "mtx") |>
+    et(seq(0, t_end, by = dt))
+}
+
+make_ap_events <- function(start = 7, dox_mgm2 = 25, cddp_mgm2 = 100,
+                           n_cycles = 3, cycle_len = 21, t_end = 200, dt = 0.5) {
+  cyc_offsets <- (seq_len(n_cycles) - 1) * cycle_len
+  t_dox <- as.numeric(outer(c(0, 1, 2), cyc_offsets, "+")) + start
+  t_cddp <- cyc_offsets + start
+  et(time = t_dox, amt = dox_mgm2 * 1.9, dur = 1 / 48, cmt = "dox") |>
+    et(time = t_cddp, amt = cddp_mgm2 * 1.9, dur = 1, cmt = "cddp") |>
+    et(seq(0, t_end, by = dt))
+}
+
+make_mtx_events <- function(start = 7, mtx_mgm2 = 10000, n_cycles = 4,
+                            cycle_len = 7, t_end = 200, dt = 0.5) {
+  t_mtx <- (seq_len(n_cycles) - 1) * cycle_len + start
+  et(time = t_mtx, amt = mtx_mgm2 * 1.9, dur = 1 / 6, cmt = "mtx") |>
+    et(seq(0, t_end, by = dt))
+}
+
+panel_vars <- c(
+  mn_cells = "Naive Macrophages (M_N)",
+  m_cells = "Macrophages (M)",
+  tn_cells = "Naive T-cells (T_N)",
+  th_cells = "Helper T-cells (T_h)",
+  tr_cells = "Treg-cells (T_r)",
+  tc_cells = "Cytotoxic cells (T_c)",
+  dn_cells = "Naive Dendritic cells (D_N)",
+  d_cells = "Dendritic cells (D)",
+  cancer_cells = "Cancer cells (C)",
+  necrotic_cells = "Necrotic cells (N)",
+  ifng_conc = "IFN-gamma (I_gamma)",
+  mu1_conc = "mu1",
+  mu2_conc = "mu2",
+  hmgb1_conc = "HMGB1 (H)",
+  total_cells = "Total cells"
+)
+```
+
+## Figure 3 -- Microenvironment dynamics under standard MAP treatment
+
+```{r figure-3, fig.width = 10, fig.height = 7}
+# Replicates Figure 3 of Le 2021: 15-panel dynamics under two 35-day MAP cycles
+ev_map <- make_map_events(start = 7, t_end = 200, dt = 0.5)
+
+sim_fig3 <- dplyr::bind_rows(lapply(names(mods), function(cl) {
+  rxode2::rxSolve(mods[[cl]], ev_map) |>
+    as.data.frame() |>
+    dplyr::mutate(cluster = cl)
+}))
+
+fig3_long <- sim_fig3 |>
+  dplyr::select(time, cluster, dplyr::all_of(names(panel_vars))) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(names(panel_vars)),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    panel = factor(panel_vars[variable], levels = unname(panel_vars))
+  )
+
+ggplot(fig3_long, aes(time, value, color = cluster)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y", ncol = 5) +
+  scale_color_manual(values = cluster_palette) +
+  labs(
+    x = "Time (days)",
+    y = "Population / concentration",
+    color = "Cluster",
+    title = "Figure 3 -- Osteosarcoma microenvironment dynamics under MAP treatment",
+    caption = "Replicates Figure 3 of Le 2021 (two 35-day neoadjuvant MAP cycles starting on day 7)."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 and Table 3 -- Chemotherapy-resistant osteosarcoma
+
+In Section 3.3 and `chemo_resistant_dynamics.ipynb`, drug resistance is modeled
+on cancer cells only (immune cells retain sensitive drug efficacies):
+`beta_dox_c = 0.2845 L/mg` for DOX-resistant tumors and
+`beta_cddp_c = 0.0133 L/mg` for CDDP-resistant tumors.
+
+```{r figure-5-table-3, fig.width = 9, fig.height = 4.5}
+# Replicates Figure 5 and Table 3 of Le 2021
+scenarios <- list(
+  "Sensitive" = NULL,
+  "Resistant to DOX" = c(beta_dox_c = 0.2845),
+  "Resistant to CDDP" = c(beta_cddp_c = 0.0133),
+  "Resistant to DOX + CDDP" = c(beta_dox_c = 0.2845, beta_cddp_c = 0.0133)
+)
+
+sim_res <- dplyr::bind_rows(lapply(names(scenarios), function(sc) {
+  p_override <- scenarios[[sc]]
+  dplyr::bind_rows(lapply(names(mods), function(cl) {
+    s <- if (is.null(p_override)) {
+      rxode2::rxSolve(mods[[cl]], ev_map)
+    } else {
+      rxode2::rxSolve(mods[[cl]], ev_map, params = p_override)
+    }
+    as.data.frame(s) |>
+      dplyr::mutate(cluster = cl, scenario = sc)
+  }))
+}))
+
+# Table 3 published values (cancer cells at day 80, i.e., 3 days after Cycle 2)
+pub_tab3 <- tibble::tribble(
+  ~cluster,    ~scenario,                  ~published,
+  "Cluster 1", "Sensitive",                2.44e9,
+  "Cluster 1", "Resistant to DOX",         3.82e9,
+  "Cluster 1", "Resistant to CDDP",        2.49e9,
+  "Cluster 1", "Resistant to DOX + CDDP",  3.89e9,
+  "Cluster 2", "Sensitive",                2.60e9,
+  "Cluster 2", "Resistant to DOX",         4.32e9,
+  "Cluster 2", "Resistant to CDDP",        2.66e9,
+  "Cluster 2", "Resistant to DOX + CDDP",  4.41e9,
+  "Cluster 3", "Sensitive",                1.87e9,
+  "Cluster 3", "Resistant to DOX",         3.23e9,
+  "Cluster 3", "Resistant to CDDP",        1.92e9,
+  "Cluster 3", "Resistant to DOX + CDDP",  3.29e9
+)
+
+cmp_tab3 <- sim_res |>
+  dplyr::filter(time == 80) |>
+  dplyr::select(cluster, scenario, simulated = cancer_cells) |>
+  dplyr::inner_join(pub_tab3, by = c("cluster", "scenario")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+stopifnot(nrow(cmp_tab3) == 12L)
+stopifnot(all(abs(cmp_tab3$pct_diff) < 1.0))
+
+cmp_tab3 |>
+  dplyr::mutate(
+    simulated = formatC(simulated, digits = 3, format = "e"),
+    published = formatC(published, digits = 3, format = "e"),
+    pct_diff = sprintf("%+.2f%%", pct_diff)
+  ) |>
+  dplyr::rename(
+    "Cluster" = cluster,
+    "Resistance scenario" = scenario,
+    "Simulated C(80)" = simulated,
+    "Published Table 3" = published,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "r"),
+    caption = "Simulated vs. published Table 3 cancer cell populations after two MAP cycles (day 80)."
+  )
+
+sim_res |>
+  dplyr::filter(scenario != "Sensitive") |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c("Resistant to DOX", "Resistant to CDDP", "Resistant to DOX + CDDP")
+    )
+  ) |>
+  ggplot(aes(time, cancer_cells / 1e9, color = cluster)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~scenario, ncol = 3) +
+  scale_color_manual(values = cluster_palette) +
+  labs(
+    x = "Time (days)",
+    y = "Cancer cells (x 10^9)",
+    color = "Cluster",
+    title = "Figure 5 -- Cancer cell dynamics in chemotherapy-resistant tumors under MAP",
+    caption = "Replicates the cancer-cell panels of Figure 5A-C of Le 2021."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 and Table 4 -- Varying treatment start time
+
+Small-tumor initial conditions come from
+`input/TARGET_nondimensional_initial_conditions.csv` (the smallest tumor in
+Cluster 1 and closest-size tumors in Clusters 2 and 3), medium-tumor initial
+conditions are the per-cluster mean values from `TARGET_all_patients_data.csv`
+divided by `X_inf`, and large-tumor initial conditions are the untreated steady
+states (`X_bar = 1`). Post-treatment cancer cell counts are evaluated 73 days
+after treatment start (3 days after the second 35-day MAP cycle).
+
+```{r figure-6-table-4, fig.width = 9.5, fig.height = 6.5}
+# Replicates Figure 6 and Table 4 of Le 2021
+small_inits <- list(
+  "Cluster 1" = setNames(c(
+    2.3670415, 1.0054886, 0.01886612, 0.7937318, 0.7639468, 0.8278101,
+    1.1220455, 0.0, 0.02012130, 0.1595666, 2.3936996, 1.1036388, 1.8057936, 1.0594382
+  ), states14),
+  "Cluster 2" = setNames(c(
+    0.9875325, 1.2029428, 0.6141062, 0.3178998, 2.6913857, 1.8209609,
+    0.7266129, 0.0, 0.01913117, 0.3996762, 3.5339428, 1.1435409, 1.4371507, 1.1112364
+  ), states14),
+  "Cluster 3" = setNames(c(
+    0.8657741, 1.1035285, 0.5719336, 0.3396157, 0.4839260, 0.0,
+    1.6426158, 0.0, 0.01439063, 0.00083806, 0.2764664, 1.0299196, 1.2964203, 1.2839085
+  ), states14)
+)
+
+medium_inits <- list(
+  "Cluster 1" = setNames(c(
+    2.800503, 0.9165204, 1.420276, 0.5237554, 0.695743, 0.4902925,
+    1.020248, 0.5590108, 0.5136118, 0.7964702, 0.6549675, 1.119929, 1.163791, 0.9924672
+  ), states14),
+  "Cluster 2" = setNames(c(
+    1.006563, 0.9336928, 0.9848864, 0.9602769, 1.455958, 2.15172,
+    0.8202211, 0.4877339, 0.4337375, 1.152432, 1.618582, 1.157048, 1.314722, 0.9961192
+  ), states14),
+  "Cluster 3" = setNames(c(
+    1.279583, 0.9817454, 0.7274693, 1.014622, 0.9060506, 0.5839416,
+    1.124832, 0.4431922, 0.3768674, 0.3267091, 0.2897514, 1.021075, 1.434995, 1.074222
+  ), states14)
+)
+
+large_inits <- lapply(names(mods), function(cl) setNames(rep(1, length(states14)), states14))
+names(large_inits) <- names(mods)
+
+size_inits <- list("Small" = small_inits, "Medium" = medium_inits, "Large" = large_inits)
+start_map <- c("1 week" = 7, "1 month" = 30, "3 months" = 90, "6 months" = 180)
+
+sim_fig6 <- dplyr::bind_rows(lapply(names(size_inits), function(sz) {
+  dplyr::bind_rows(lapply(names(start_map), function(st_lbl) {
+    st_day <- start_map[[st_lbl]]
+    ev <- make_map_events(start = st_day, t_end = 350, dt = 1)
+    dplyr::bind_rows(lapply(names(mods), function(cl) {
+      rxode2::rxSolve(mods[[cl]], ev, inits = size_inits[[sz]][[cl]]) |>
+        as.data.frame() |>
+        dplyr::transmute(
+          tumor_size = sz,
+          start_label = st_lbl,
+          start_day = st_day,
+          cluster = cl,
+          time = time,
+          cancer_cells = cancer_cells
+        )
+    }))
+  }))
+}))
+
+pub_tab4 <- tibble::tribble(
+  ~tumor_size, ~cluster,    ~start_label, ~published,
+  "Small",     "Cluster 1", "1 week",     7.64e7,
+  "Small",     "Cluster 1", "1 month",    9.81e7,
+  "Small",     "Cluster 1", "3 months",   1.82e8,
+  "Small",     "Cluster 1", "6 months",   4.04e8,
+  "Small",     "Cluster 2", "1 week",     6.73e7,
+  "Small",     "Cluster 2", "1 month",    7.76e7,
+  "Small",     "Cluster 2", "3 months",   1.05e8,
+  "Small",     "Cluster 2", "6 months",   1.52e8,
+  "Small",     "Cluster 3", "1 week",     4.29e7,
+  "Small",     "Cluster 3", "1 month",    5.26e7,
+  "Small",     "Cluster 3", "3 months",   8.13e7,
+  "Small",     "Cluster 3", "6 months",   1.31e8,
+  "Medium",    "Cluster 1", "1 week",     1.41e9,
+  "Medium",    "Cluster 1", "1 month",    1.53e9,
+  "Medium",    "Cluster 1", "3 months",   1.81e9,
+  "Medium",    "Cluster 1", "6 months",   2.12e9,
+  "Medium",    "Cluster 2", "1 week",     1.27e9,
+  "Medium",    "Cluster 2", "1 month",    1.37e9,
+  "Medium",    "Cluster 2", "3 months",   1.60e9,
+  "Medium",    "Cluster 2", "6 months",   1.90e9,
+  "Medium",    "Cluster 3", "1 week",     7.55e8,
+  "Medium",    "Cluster 3", "1 month",    8.02e8,
+  "Medium",    "Cluster 3", "3 months",   9.19e8,
+  "Medium",    "Cluster 3", "6 months",   1.09e9,
+  "Large",     "Cluster 1", "1 week",     2.44e9,
+  "Large",     "Cluster 1", "1 month",    2.44e9,
+  "Large",     "Cluster 1", "3 months",   2.44e9,
+  "Large",     "Cluster 1", "6 months",   2.44e9,
+  "Large",     "Cluster 2", "1 week",     2.60e9,
+  "Large",     "Cluster 2", "1 month",    2.60e9,
+  "Large",     "Cluster 2", "3 months",   2.60e9,
+  "Large",     "Cluster 2", "6 months",   2.60e9,
+  "Large",     "Cluster 3", "1 week",     1.87e9,
+  "Large",     "Cluster 3", "1 month",    1.87e9,
+  "Large",     "Cluster 3", "3 months",   1.87e9,
+  "Large",     "Cluster 3", "6 months",   1.87e9
+)
+
+cmp_tab4 <- sim_fig6 |>
+  dplyr::filter(time == start_day + 73) |>
+  dplyr::select(tumor_size, cluster, start_label, simulated = cancer_cells) |>
+  dplyr::inner_join(pub_tab4, by = c("tumor_size", "cluster", "start_label")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+stopifnot(nrow(cmp_tab4) == 36L)
+stopifnot(all(abs(cmp_tab4$pct_diff) < 1.5))
+
+cmp_tab4 |>
+  dplyr::mutate(
+    cell = sprintf("%.2e (%.2e; %+.1f%%)", simulated, published, pct_diff)
+  ) |>
+  dplyr::select(tumor_size, cluster, start_label, cell) |>
+  tidyr::pivot_wider(names_from = start_label, values_from = cell) |>
+  dplyr::rename("Tumor size" = tumor_size, "Cluster" = cluster) |>
+  knitr::kable(
+    caption = "Simulated (Published Table 4; % diff) post-treatment cancer cell counts across tumor sizes and treatment start delays."
+  )
+
+sim_fig6 |>
+  dplyr::mutate(
+    tumor_size = factor(tumor_size, levels = c("Small", "Medium", "Large")),
+    start_label = factor(start_label, levels = names(start_map))
+  ) |>
+  ggplot(aes(time, cancer_cells, color = cluster)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(tumor_size ~ start_label, scales = "free_y") +
+  scale_color_manual(values = cluster_palette) +
+  labs(
+    x = "Time (days)",
+    y = "Cancer cells (C)",
+    color = "Cluster",
+    title = "Figure 6 -- Cancer cell dynamics with delayed MAP treatment start",
+    caption = "Replicates Figure 6A-C of Le 2021 (Small, Medium, and Large tumors)."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+## Figure 7 -- Comparison of MAP, AP, and single-agent MTX regimens
+
+```{r figure-7, fig.width = 9, fig.height = 4.5}
+# Replicates Figure 7 of Le 2021 (AP and single-agent MTX vs MAP)
+reg_events <- list(
+  "MAP (MTX + DOX + CDDP)" = ev_map,
+  "AP (DOX + CDDP)" = make_ap_events(start = 7, t_end = 200, dt = 0.5),
+  "MTX alone" = make_mtx_events(start = 7, t_end = 200, dt = 0.5)
+)
+
+sim_fig7 <- dplyr::bind_rows(lapply(names(reg_events), function(reg) {
+  ev <- reg_events[[reg]]
+  dplyr::bind_rows(lapply(names(mods), function(cl) {
+    rxode2::rxSolve(mods[[cl]], ev) |>
+      as.data.frame() |>
+      dplyr::transmute(
+        regimen = reg,
+        cluster = cl,
+        time = time,
+        cancer_cells = cancer_cells
+      )
+  }))
+}))
+
+# Verify paper Section 3.5 finding: MAP achieves lowest post-treatment cancer burden
+# compared with AP and MTX alone in every cluster (evaluated at day 80)
+reg_day80 <- sim_fig7 |>
+  dplyr::filter(time == 80) |>
+  tidyr::pivot_wider(names_from = regimen, values_from = cancer_cells)
+stopifnot(all(reg_day80[["MAP (MTX + DOX + CDDP)"]] < reg_day80[["AP (DOX + CDDP)"]]))
+stopifnot(all(reg_day80[["MAP (MTX + DOX + CDDP)"]] < reg_day80[["MTX alone"]]))
+
+sim_fig7 |>
+  dplyr::mutate(regimen = factor(regimen, levels = names(reg_events))) |>
+  ggplot(aes(time, cancer_cells / 1e9, color = cluster)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~regimen, ncol = 3) +
+  scale_color_manual(values = cluster_palette) +
+  labs(
+    x = "Time (days)",
+    y = "Cancer cells (x 10^9)",
+    color = "Cluster",
+    title = "Figure 7 -- Cancer cell dynamics under MAP, AP, and single-agent MTX",
+    caption = "Replicates the cancer-cell comparison across Figure 3 (MAP) and Figure 7A-B (AP, MTX) of Le 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 8 and Tables 5-6 -- Optimal MAP dosages
+
+Tables 5 and 6 report cluster-specific optimal MAP dosages targeting
+`2.916e9` cancer cells at day 80 for large tumors (steady-state IC) and
+`1.36e8` cancer cells at day 80 for small tumors.
+
+```{r figure-8-tables-5-6, fig.width = 8.5, fig.height = 4}
+# Replicates Figure 8 and verifies Tables 5 and 6 of Le 2021
+opt_doses <- tibble::tribble(
+  ~tumor_size, ~cluster,    ~mtx_mgm2, ~dox_mgm2, ~cddp_mgm2, ~target_c80,
+  "Large",     "Cluster 1", 8993,      28,        45,         2.916e9,
+  "Large",     "Cluster 2", 10134,     32,        51,         2.916e9,
+  "Large",     "Cluster 3", 6176,      19,        31,         2.916e9,
+  "Small",     "Cluster 1", 4926,      15,        25,         1.36e8,
+  "Small",     "Cluster 2", 4196,      13,        21,         1.36e8,
+  "Small",     "Cluster 3", 1305,      3,         6,          1.36e8
+)
+
+sim_fig8 <- dplyr::bind_rows(lapply(seq_len(nrow(opt_doses)), function(i) {
+  row <- opt_doses[i, ]
+  ev <- make_map_events(
+    start = 7,
+    mtx_mgm2 = row$mtx_mgm2,
+    dox_mgm2 = row$dox_mgm2,
+    cddp_mgm2 = row$cddp_mgm2,
+    t_end = 200,
+    dt = 0.5
+  )
+  inits <- size_inits[[row$tumor_size]][[row$cluster]]
+  rxode2::rxSolve(mods[[row$cluster]], ev, inits = inits) |>
+    as.data.frame() |>
+    dplyr::transmute(
+      tumor_size = row$tumor_size,
+      cluster = row$cluster,
+      time = time,
+      cancer_cells = cancer_cells
+    )
+}))
+
+cmp_opt <- sim_fig8 |>
+  dplyr::filter(time == 80) |>
+  dplyr::inner_join(opt_doses, by = c("tumor_size", "cluster")) |>
+  dplyr::mutate(pct_diff = 100 * (cancer_cells - target_c80) / target_c80)
+
+stopifnot(nrow(cmp_opt) == 6L)
+stopifnot(all(abs(cmp_opt$pct_diff) < 2.0))
+
+cmp_opt |>
+  dplyr::mutate(
+    sim_fmt = formatC(cancer_cells, digits = 4, format = "e"),
+    tgt_fmt = formatC(target_c80, digits = 4, format = "e"),
+    pct_fmt = sprintf("%+.2f%%", pct_diff)
+  ) |>
+  dplyr::select(tumor_size, cluster, mtx_mgm2, dox_mgm2, cddp_mgm2, sim_fmt, tgt_fmt, pct_fmt) |>
+  dplyr::rename(
+    "Tumor size" = tumor_size,
+    "Cluster" = cluster,
+    "MTX (mg/m^2)" = mtx_mgm2,
+    "DOX (mg/m^2)" = dox_mgm2,
+    "CDDP (mg/m^2)" = cddp_mgm2,
+    "Simulated C(80)" = sim_fmt,
+    "Target C(80)" = tgt_fmt,
+    "% diff" = pct_fmt
+  ) |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "r", "r", "r", "r"),
+    caption = "Verification of Table 5 (large tumors) and Table 6 (small tumors) optimal MAP dosages at day 80."
+  )
+
+ggplot(sim_fig8, aes(time, cancer_cells, color = cluster)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~tumor_size, scales = "free_y", ncol = 2) +
+  scale_color_manual(values = cluster_palette) +
+  labs(
+    x = "Time (days)",
+    y = "Cancer cells (C)",
+    color = "Cluster",
+    title = "Figure 8 -- Cancer cell trajectories under optimal MAP dosages",
+    caption = "Replicates Figure 8A (Large tumors) and Figure 8B (Small tumors) of Le 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+1. **MTX cell-cycle phase factor (paper text vs. published code).** Table 2 of
+   Le et al. (2021) prints `a = 0.6667 day` (16 h) and Equation (15) writes
+   `f - tau / a + 1 / (24 * a)` with `tau = min(T, f * a)`. In the authors'
+   published Python code (`chemo_qspmodel.py` and all simulation notebooks),
+   `a` is entered as `16` (hours) with `tau = min(t, f * a)` and phase factor
+   `f + 1 / a - tau / a`, where `t` is simulation time in days. For `t >= 8`
+   days (which includes every MTX dose in the MAP regimen, starting at day 28),
+   both expressions evaluate identically to `1 / 16 = 0.0625`. For the first
+   single-agent MTX infusion starting at `t = 7` days, the code evaluates to
+   `0.5 + 1/16 - 7/16 = 0.125`. Following the published code reproduces all
+   figures and tables.
+2. **Intrinsic cancer proliferation rate factor of 2.** Equations (9) and (15)
+   in the paper print `(lambda_C + lambda_{C,mu1} * mu1 + lambda_{C,mu2} * mu2)`,
+   whereas `qspmodel.py` and `chemo_qspmodel.py` implement
+   `2 * par[10] + par[11] * mu1_bar + par[12] * mu2_bar` with
+   `par[10] = 0.01662 /day` (total baseline growth rate `0.03324 /day`). The
+   model files preserve the code's exact form via `2 * lam_c_half`.
+3. **Single-agent MTX dose typographical error in Section 3.5.** The text in
+   Section 3.5 prints "8 to 12 mg/m^2" and "10 mg/m^2" instead of `g/m^2`
+   (i.e. `10,000 mg/m^2`, equivalent to `318.25796 mg/L` in
+   `different_treatment_regimens.ipynb`). The replication above uses
+   `10,000 mg/m^2`, matching the authors' code and Figure 7B.
+4. **AP regimen DOX bolus duration.** Section 3.5 describes DOX in the AP
+   regimen as an IV bolus on days 1-3; `different_treatment_regimens.ipynb`
+   implements each bolus as a `1/48 day` (30-min) infusion, which is used here.
+5. **Chemo-resistant efficacy coefficients.** Section 2.3 notes that
+   doxorubicin- and cisplatin-resistant efficacy coefficients were converted
+   from Gardner (2000) [84], but their numerical values are not tabulated in
+   Table 2. The exact converted values (`beta_dox_c = 0.2845 L/mg` and
+   `beta_cddp_c = 0.0133 L/mg`) were taken from `chemo_resistant_dynamics.ipynb`
+   in the authors' GitHub deposit and reproduce Table 3 within `< 0.5%`.
+6. **Dosing units (`mg` via `v_body = 59.7 L`).** Equations (25)-(27) write
+   drug states in concentration units (`mg/L`) with doses converted from
+   `mg/m^2` using `1.9 m^2 / 59.7 L` (Eq. 30). Packaging the drug ODE states in
+   `mg` (`dosing = "mg"`) with `Cc_* = A / v_body` (`v_body = 59.7 L`) is
+   mathematically identical while providing canonical mass-unit dosing
+   (`amt = dose_mg_per_m2 * 1.9`).
+7. **Deterministic QSP model.** No inter-individual variability or residual
+   error was estimated by Le et al. (2021); accordingly, no random effects or
+   error terms are encoded.
+8. **Errata check.** No published erratum, corrigendum, or correction notice
+   for Le et al. (2021) (PMID 34440778, doi:10.3390/cells10082009) was found on
+   PubMed or EuropePMC as of 2026-12-26.

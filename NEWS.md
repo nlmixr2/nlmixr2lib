@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Le 2021 methotrexate, doxorubicin, and cisplatin (MAP) osteosarcoma tumor-microenvironment QSP models across three TARGET immune clusters ([doi:10.3390/cells10082009](https://doi.org/10.3390/cells10082009)) -- patients with primary osteosarcoma (Clusters 1-3, n = 88).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
