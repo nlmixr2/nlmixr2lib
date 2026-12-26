@@ -4580,8 +4580,16 @@ navbar:
         href: articles/Masters_2021_glasdegib.html
       - text: "Glasdegib QTcS (Fostvedt 2021)"
         href: articles/Fostvedt_2021_glasdegib.html
+      - text: "Glasdegib dysgeusia (RuizGarcia 2021)"
+        href: articles/RuizGarcia_2021_glasdegib_exposure_safety.html
       - text: "Glasdegib healthy (Lin 2020)"
         href: articles/Lin_2020_glasdegib.html
+      - text: "Glasdegib muscle spasms (RuizGarcia 2021)"
+        href: articles/RuizGarcia_2021_glasdegib_exposure_safety.html
+      - text: "Glasdegib qt prolonged (RuizGarcia 2021)"
+        href: articles/RuizGarcia_2021_glasdegib_exposure_safety.html
+      - text: "Glasdegib renal toxicity (RuizGarcia 2021)"
+        href: articles/RuizGarcia_2021_glasdegib_exposure_safety.html
       - text: "Glecaprevir (Thakre 2026)"
         href: articles/Thakre_2026_glecaprevir_pibrentasvir.html
       - text: "Glenzocimab (Renaud 2020)"
@@ -14090,6 +14098,7 @@ articles:
   - articles/Rubino_2021_rezafungin
   - articles/Ruehs_2021_vericiguat
   - articles/Ruhs_2012_methotrexate
+  - articles/RuizGarcia_2021_glasdegib_exposure_safety
   - articles/RuizMartinez_2022_nivolumab_qsp
   - articles/Ruiz_2025_thrombin_generation
   - articles/Ruppel_2017_insulin

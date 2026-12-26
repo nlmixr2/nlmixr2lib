@@ -3992,8 +3992,15 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient reports dysgeusia (taste disturbance) as a treatment-emergent adverse event, in a static landmark exposure-safety logistic model. Dysgeusia is the characteristic and dose-limiting tolerability signal of maribavir.
 - **Source aliases:** none.
-- **Example models:** `Sun_2025_maribavir_dysgeusia.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.11 at zero exposure), `Song_2024_maribavir_dysgeusia.R` (univariate logistic model on the maribavir average concentration with a NEGATIVE slope, odds ratio 0.923 per ug/mL, in the SOLSTICE refractory cohort; coefficients recovered from the plotted fitted curve of Song 2024 Figure S1.3)
+- **Example models:** `Sun_2025_maribavir_dysgeusia.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.11 at zero exposure), `Song_2024_maribavir_dysgeusia.R` (univariate logistic model on the maribavir average concentration with a NEGATIVE slope, odds ratio 0.923 per ug/mL, in the SOLSTICE refractory cohort; coefficients recovered from the plotted fitted curve of Song 2024 Figure S1.3), `RuizGarcia_2021_glasdegib_dysgeusia.R` (proportional-odds ordinal logistic model of the worst CTCAE grade of the glasdegib dysgeusia cluster term -- dysgeusia, hypogeusia, ageusia -- on the log cycle-1 glasdegib AUC; here the output is the grade >= 1 cumulative probability, with `prob_dysgeusia_grade2` its grade 2 sibling)
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered on first sighting as a well-formed member of the explicitly extensible adverse-event-term family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED adverse-event term with no severity threshold, so it sits at a higher event rate than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is subsumed by (not a competing risk against) a composite such as `prob_teae_grade3` or `prob_sae`. Sibling of `prob_nausea`, `prob_dizziness` and the rest of the single-preferred-term family. In the founding model the observed event proportion rises monotonically across day-of-event AUC quartiles from 3.3% to 50.0%, the steepest observed gradient of the fourteen endpoints in that paper.
+
+### prob_dysgeusia_grade2 (**canonical grade >= 2 dysgeusia probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of dysgeusia (taste disturbance) is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** `RuizGarcia_2021_glasdegib_dysgeusia.R` (proportional-odds ordinal logistic model on the log cycle-1 glasdegib AUC; 11.3% at the 100 mg once-daily geometric-mean exposure).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Dysgeusia has no CTCAE grade above 2, so this is also the top category. Grade >= 2 sibling of `prob_dysgeusia`.
 
 ### prob_fatigue (**canonical fatigue adverse-event probability output**)
 - **Type:** compartment
@@ -4367,9 +4374,65 @@ One family in this section is validated by shape rather than by enumeration -- s
 ### prob_renal_disorder (**canonical renal-disorder adverse-event probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient reports a renal disorder as a treatment-emergent adverse event, in a static landmark exposure-safety logistic model. A grouped term covering investigator-reported renal impairment, acute kidney injury and related preferred terms rather than a single preferred term.
-- **Source aliases:** none.
-- **Example models:** `Sun_2025_maribavir_renal_disorder.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.08 per 10 ug*h/mL; reference-patient probability 0.032 at zero exposure)
+- **Source aliases:** `renal toxicity` (Ruiz-Garcia 2021 glasdegib cluster term of renal preferred terms, Supplementary Table S1).
+- **Example models:** `Sun_2025_maribavir_renal_disorder.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.08 per 10 ug*h/mL; reference-patient probability 0.032 at zero exposure), `RuizGarcia_2021_glasdegib_renal_toxicity.R` (proportional-odds ordinal logistic model of the worst CTCAE grade of the glasdegib renal-toxicity cluster term -- acute kidney injury, renal failure / impairment, creatinine and urea abnormalities, proteinuria, dialysis and related preferred terms -- on log cycle-1 trough, body weight and log baseline creatinine clearance; here the output is the grade >= 1 cumulative probability, with `_grade2` / `_grade3` siblings)
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered on first sighting as a well-formed member of the explicitly extensible adverse-event-term family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED adverse-event term with no severity threshold, so it sits at a higher event rate than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is subsumed by (not a competing risk against) a composite such as `prob_teae_grade3` or `prob_sae`. Distinct from the RENAL-FUNCTION COVARIATES (`CRCL`, `EGFR`, `RENALFUNC_REL`), which are inputs describing a patient's kidney function; this is an OUTPUT, the probability of a reported renal adverse event. A model needing a continuous renal trajectory should model creatinine or eGFR as a state, not use this canonical.
+
+### prob_renal_disorder_grade2 (**canonical grade >= 2 renal-disorder adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of a grouped renal adverse-event term is grade 2 or worse.
+- **Source aliases:** `renal toxicity` grade >= 2 (Ruiz-Garcia 2021).
+- **Example models:** `RuizGarcia_2021_glasdegib_renal_toxicity.R`.
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_renal_disorder`.
+
+### prob_renal_disorder_grade3 (**canonical grade >= 3 renal-disorder adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of a grouped renal adverse-event term is grade 3 or worse.
+- **Source aliases:** `renal toxicity` grade >= 3 (Ruiz-Garcia 2021, grades 3 and 4 pooled).
+- **Example models:** `RuizGarcia_2021_glasdegib_renal_toxicity.R`.
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_renal_disorder`.
+
+### prob_muscle_spasms (**canonical any-grade muscle-spasms adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reports a muscle-spasms adverse event of any grade, in a static landmark exposure-safety model. A grouped term covering muscle spasms, myalgia, muscle twitching, spasticity, contraction, weakness, musculoskeletal pain, pain in extremity and muscle tightness -- the class effect of smoothened (hedgehog-pathway) inhibitors.
+- **Source aliases:** `muscle spasms` (Ruiz-Garcia 2021 glasdegib cluster term, Supplementary Table S1).
+- **Example models:** `RuizGarcia_2021_glasdegib_muscle_spasms.R` (proportional-odds ordinal logistic model on the log cycle-1 glasdegib trough and baseline age).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this bare name is the grade >= 1 threshold and the `_grade<k>` siblings mean CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Distinct from a creatine-phosphokinase laboratory endpoint (`prob_cpk_increase`).
+
+### prob_muscle_spasms_grade2 (**canonical grade >= 2 muscle-spasms adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of muscle spasms is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** `RuizGarcia_2021_glasdegib_muscle_spasms.R`.
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_muscle_spasms`.
+
+### prob_muscle_spasms_grade3 (**canonical grade >= 3 muscle-spasms adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of muscle spasms is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** `RuizGarcia_2021_glasdegib_muscle_spasms.R` (grades 3 and 4 pooled; 5.6% at the 100 mg once-daily geometric-mean trough for a 69-year-old).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_muscle_spasms`.
+
+### prob_qt_prolonged (**canonical any-grade QT-interval-prolonged adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reports a QT-interval-prolonged adverse event of any grade, in a static landmark exposure-safety model. A grouped term covering electrocardiogram QT prolonged or abnormal, long QT syndrome, torsade de pointes and ventricular tachycardia.
+- **Source aliases:** `QT interval prolonged` (Ruiz-Garcia 2021 glasdegib cluster term, Supplementary Table S1).
+- **Example models:** `RuizGarcia_2021_glasdegib_qt_prolonged.R` (proportional-odds ordinal logistic model, linear in the cycle-1 average glasdegib concentration).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this bare name is the grade >= 1 threshold and the `_grade<k>` siblings mean CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. An adverse-event REPORT probability; distinct from continuous QTc-interval outputs of concentration-QTc models, which model the interval itself.
+
+### prob_qt_prolonged_grade2 (**canonical grade >= 2 QT-interval-prolonged adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of QT interval prolonged is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** `RuizGarcia_2021_glasdegib_qt_prolonged.R`.
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_qt_prolonged`.
+
+### prob_qt_prolonged_grade3 (**canonical grade >= 3 QT-interval-prolonged adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst CTCAE grade of QT interval prolonged is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** `RuizGarcia_2021_glasdegib_qt_prolonged.R` (grades 3 and 4 pooled; 2.5% at the 100 mg once-daily geometric-mean exposure).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one linear predictor (proportional odds), so the grade-k-or-worse probabilities are ordered at every covariate value and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_qt_prolonged`.
 
 ### prob_aki (**canonical criteria-defined acute-kidney-injury probability output**)
 - **Type:** compartment
