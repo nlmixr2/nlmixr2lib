@@ -11038,6 +11038,8 @@ navbar:
         href: articles/Tong_2026_vancomycin.html
       - text: "Vandetanib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Vardenafil (Eldon 2021)"
+        href: articles/Eldon_2021_vardenafil.html
       - text: "Varenicline (Fediuk 2021)"
         href: articles/Fediuk_2021_varenicline.html
       - text: "Varenicline (Ravva 2009)"
@@ -12333,6 +12335,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Eldon_2021_vardenafil
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk

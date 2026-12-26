@@ -1,0 +1,693 @@
+---
+title: "Vardenafil (Eldon 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vardenafil (Eldon 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Eldon_2021_vardenafil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Eldon_2021_vardenafil"))$description`
+* Article: [J Aerosol Med Pulm Drug Deliv 2021;34(4):251-261](https://doi.org/10.1089/jamp.2020.1651)
+* Open-access full text: [PMC8377511](https://pmc.ncbi.nlm.nih.gov/articles/PMC8377511/)
+
+# Population
+
+Study RT234-CL101 (ACTRN12618001077257; conducted at Nucleus Network, Melbourne,
+Australia) was a single-center, open-label, randomized Phase 1 study in 32
+healthy adult volunteers evaluating the safety, tolerability, and
+pharmacokinetics of inhaled vardenafil dry powder (RT234) administered via an
+RS01 dry powder inhaler. Part 1 enrolled 24 subjects across four single
+ascending dose (SAD) cohorts (0.2, 0.6, 1.2, and 2.4 mg; 6 subjects per cohort,
+with a crossover comparison against a single 20 mg oral Levitra tablet in the
+0.6 mg cohort). Part 2 enrolled 8 subjects in a multiple ascending daily dose
+(MAD) cohort receiving 2.4 mg RT234 (four 30 mg capsules at 2.0% w/w
+vardenafil) every 4 hours during waking hours: two doses on Day 1 (4.8 mg/day),
+three doses on Day 2 (7.2 mg/day), and four doses daily on Days 3 through 9
+(9.6 mg/day).
+
+The nonlinear mixed-effects population PK model (Monolix 3.2, SAEM algorithm)
+was fitted to the 8 Part 2 MAD subjects, contributing 458 plasma vardenafil
+concentration-time observations assayed by validated LC-MS/MS (LLOQ 0.1 ng/mL;
+Supplementary Data Sections 1.1-2.2). Three subjects withdrew due to adverse
+events on Days 6, 7, and 9, leaving 5 subjects for the final profiled dose
+(Day 9, Dose 4). Per Eldon 2021 Table 2, the 8 Part 2 subjects had median age
+27.5 years (range 24-31 years, mean 27.1), median body weight 74.35 kg (range
+57.3-96.0 kg, mean 74.9), median BMI 25.45 kg/m^2 (range 20.2-28.6 kg/m^2),
+7 males and 1 female (12.5% female), 7 White (87.5%) and 1 Asian (12.5%), and
+100% Not Hispanic or Latino. Demographic covariates were not evaluated in the
+model because of the small, homogeneous Phase 1 cohort (Supplementary Data
+Section 2.2.4).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Eldon_2021_vardenafil")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Eldon_2021_vardenafil.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(145)` L/h (SE 12, RSE 8%) | Supplementary Data Table S1 ('Fixed Effects', `Cl/F (L/hr)`) |
+| `lvc` (`V1/F`) | `log(282)` L (SE 40, RSE 14%) | Supplementary Data Table S1 ('Fixed Effects', `V1/F (L)`) |
+| `lq` (`Q/F`) | `log(83.5)` L/h (SE 43, RSE 51%) | Supplementary Data Table S1 ('Fixed Effects', `Q/F(L/hr)`) |
+| `lvp` (`V2/F`) | `log(245)` L (SE 28, RSE 11%) | Supplementary Data Table S1 ('Fixed Effects', `V2/F (L)`) |
+| `etalcl` (variance) | `0.055696` (`0.236^2`) | Supplementary Data Table S1 `omega_Cl/F = 0.236` SD (SE 0.06, RSE 26%) |
+| `etalvc` (variance) | `0.148996` (`0.386^2`) | Supplementary Data Table S1 `omega_V1/F = 0.386` SD (SE 0.1, RSE 27%) |
+| `cov(etalcl, etalvc)` | `0.0774316` (`0.85 * 0.236 * 0.386`) | Supplementary Data Table S1 & Section 3.2.1.3 `corr_Cl_V = 0.85` (SE 0.11, RSE 13%) |
+| `etalq` (variance) | `1.9881` (`1.41^2`) | Supplementary Data Table S1 `omega_Q/F = 1.41` SD (SE 0.37, RSE 26%) |
+| `etalvp` (variance) | `0.055696` (`0.236^2`) | Supplementary Data Table S1 `omega_V2/F = 0.236` SD (RSE 41%) |
+| `expSd` (`a`) | `0.264` (SE 0.009, RSE 3%) | Supplementary Data Table S1 & Section 3.2.1.2 (`y = f * exp(a * eps)`) |
+| `kel`, `k12`, `k21` | `cl/vc`, `q/vc`, `q/vp` | Supplementary Data Section 2.2.1 MLXTRAN `$PK` block |
+| `d/dt(central)` | `-kel * central - k12 * central + k21 * peripheral1` | Supplementary Data Section 2.2.1 MLXTRAN `$ODE` block |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Supplementary Data Section 2.2.1 MLXTRAN `$ODE` block |
+| Zero-order input (`dur`) | User-supplied event duration (`DA1 = Tk0`) | Main text Methods & Supplementary Data Section 2.2.1 |
+| `Cc` | `central / vc * 1000` (mg/L to ng/mL) | Supplementary Data Section 2.2.1 `$OUTPUT` (`A(1)/V1`) + unit scaling |
+| `Cc ~ lnorm(expSd)` | Exponential residual error | Supplementary Data Section 3.2.1.2 (`y = f * exp(a * eps)`) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The model has no covariate
+effects, so virtual subjects differ only through the log-normal random effects
+in `ini()`. We construct two virtual event tables:
+
+1. **Part 2 MAD regimen (200 virtual subjects):** 33 inhaled 2.4 mg doses over
+   9 days (Day 1: 0 and 4 h; Day 2: 24, 28, and 32 h; Days 3-9: q4h x 4 daily
+   starting at 48, 72, 96, 120, 144, 168, and 192 h). Each 4-capsule inhalation
+   uses zero-order input duration `dur = 0.08 h` (4.8 min), matching the median
+   `tmax` of 0.075-0.090 h reported in Eldon 2021 Table 6.
+2. **Part 1 SAD comparison (100 virtual subjects per dose level across 4 arms):**
+   single inhaled doses of 0.2, 0.6, 1.2, and 2.4 mg with zero-order inhalation
+   durations of 0.03, 0.03, 0.06, and 0.12 h (matching the median `tmax` values
+   in Eldon 2021 Table 4 for 1, 1, 2, and 4 sequential capsules, respectively).
+
+```{r cohort}
+set.seed(20210801)
+
+# Part 2 MAD dosing schedule (33 doses total over 9 days):
+# Day 1 (0, 4 h); Day 2 (24, 28, 32 h); Days 3-9 (q4h x 4 starting 48..192 h)
+mad_dose_times <- c(
+  0, 4,
+  24, 28, 32,
+  as.vector(outer(c(0, 4, 8, 12), seq(48, 192, by = 24), "+"))
+)
+stopifnot(length(mad_dose_times) == 33L, max(mad_dose_times) == 204)
+
+# Dense observation grid within the four richly profiled intervals
+# (Day 1 Dose 1 [0-4 h], Day 1 Dose 2 [4-18 h], Day 2 Dose 3 [32-46 h],
+#  Day 9 Dose 4 [204-218 h]) plus intermediate points to plot the 9-day curve
+prof_grid_short <- c(
+  0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.15, 0.25, 0.5, 0.75,
+  1, 1.5, 2, 2.5, 3, 3.5, 4
+)
+prof_grid_full <- c(prof_grid_short, 5, 6, 8, 10, 12, 14)
+
+# Coarse trace grid for unprofiled Days 2-9 doses so Figure 6 peaks and troughs render cleanly
+coarse_doses <- setdiff(mad_dose_times, c(0, 4, 32, 204))
+coarse_grid <- as.vector(outer(c(0, 0.08, 0.5, 1, 2, 3.99), coarse_doses, "+"))
+overnight_grid <- as.vector(outer(c(16, 20, 23.99), c(0, 24, 48, 72, 96, 120, 144, 168), "+"))
+
+mad_obs_times <- sort(unique(c(
+  0 + prof_grid_short,
+  4 + prof_grid_full,
+  32 + prof_grid_full,
+  204 + prof_grid_full,
+  coarse_grid,
+  overnight_grid,
+  seq(72, 192, by = 24) # morning predose troughs Days 4-9
+)))
+
+make_mad_events <- function(n, dur_h = 0.08, id_offset = 0L) {
+  doses <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = mad_dose_times
+  ) |>
+    dplyr::mutate(
+      amt = 2.4,
+      evid = 1L,
+      cmt = "central",
+      dur = dur_h,
+      treatment = "2.4 mg MAD"
+    )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = mad_obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dur = NA_real_,
+      treatment = "2.4 mg MAD"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_mad <- 200L
+events_mad <- make_mad_events(n = n_mad, dur_h = 0.08, id_offset = 0L)
+events_mad_typ <- make_mad_events(n = 1L, dur_h = 0.08, id_offset = 0L)
+stopifnot(!anyDuplicated(unique(events_mad[, c("id", "time", "evid")])))
+
+# Part 1 SAD cohorts (0.2, 0.6, 1.2, 2.4 mg) with disjoint IDs
+sad_obs_times <- c(
+  0, 0.03, 0.06, 0.12, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12, 14
+)
+
+make_sad_cohort <- function(n, dose_mg, dur_h, label, id_offset) {
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    dur = dur_h,
+    treatment = label
+  )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = sad_obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dur = NA_real_,
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_sad <- 100L
+events_sad <- dplyr::bind_rows(
+  make_sad_cohort(n_sad, 0.2, 0.03, "0.2 mg", id_offset = 0L),
+  make_sad_cohort(n_sad, 0.6, 0.03, "0.6 mg", id_offset = n_sad),
+  make_sad_cohort(n_sad, 1.2, 0.06, "1.2 mg", id_offset = 2L * n_sad),
+  make_sad_cohort(n_sad, 2.4, 0.12, "2.4 mg", id_offset = 3L * n_sad)
+)
+stopifnot(!anyDuplicated(unique(events_sad[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Eldon_2021_vardenafil")
+
+# Deterministic typical-value simulation (zero random effects)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_mad_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_mad_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+if (is.null(sim_mad_typ$id)) sim_mad_typ$id <- 1L
+
+# Verify analytical population terminal half-life (Supplement Section 3.3: 3.8 h)
+cl_pop <- 145
+vc_pop <- 282
+q_pop <- 83.5
+vp_pop <- 245
+k10 <- cl_pop / vc_pop
+k12 <- q_pop / vc_pop
+k21 <- q_pop / vp_pop
+k_sum <- k10 + k12 + k21
+lambda_z_pop <- 0.5 * (k_sum - sqrt(k_sum^2 - 4 * k10 * k21))
+thalf_pop <- log(2) / lambda_z_pop
+stopifnot(abs(thalf_pop - 3.8) < 0.1) # 3.84 h vs published 3.8 h
+
+# Verify typical morning predose troughs on Days 4-9 stay below 0.5 ng/mL
+# (Eldon 2021 Abstract and Results: 0.26-0.35 ng/mL, no further accumulation after Day 4)
+morning_troughs_typ <- sim_mad_typ |>
+  dplyr::filter(time %in% seq(72, 192, by = 24)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(trough = min(Cc), .groups = "drop")
+stopifnot(
+  nrow(morning_troughs_typ) == 6L,
+  all(morning_troughs_typ$trough > 0.2 & morning_troughs_typ$trough < 0.5)
+)
+
+# Stochastic population simulations (IIV + exponential residual error)
+sim_mad <- rxode2::rxSolve(
+  mod,
+  events = events_mad,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+stopifnot(all(sim_mad$Cc >= -1e-6 * max(sim_mad$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sad <- rxode2::rxSolve(
+  mod,
+  events = events_sad,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+stopifnot(all(sim_sad$Cc >= -1e-6 * max(sim_sad$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+```{r figure-6, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 6 of Eldon 2021 (and Supplement Figures S3 and S9):
+# predicted median plasma vardenafil profile and 10th-90th prediction interval
+# over 9 days of repeated RT234 2.4 mg inhalation dosing.
+mad_summary <- sim_mad |>
+  dplyr::filter(!is.na(Cc), time != 0) |>
+  dplyr::mutate(Cc_pos = pmax(Cc, 1e-4)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(Cc_pos, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(Cc_pos, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(Cc_pos, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(mad_summary, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = Q10, ymax = Q90),
+    fill = "steelblue",
+    alpha = 0.25
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = Q50), color = "navy", linewidth = 0.6) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 216, by = 24)) +
+  ggplot2::scale_y_log10(
+    limits = c(0.01, 50),
+    breaks = c(0.01, 0.1, 1, 10)
+  ) +
+  ggplot2::labs(
+    x = "Time After Start of Dosing (h)",
+    y = "Plasma Vardenafil Concentration (ng/mL)",
+    title = "Figure 6 -- Predicted plasma vardenafil over 9 days of repeated RT234 2.4 mg",
+    caption = "Median (line) and 10th-90th percentile prediction interval (ribbon; N = 200). Replicates Figure 6 of Eldon 2021."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-s2, fig.width = 7, fig.height = 4.5}
+# Replicates the overlaid dosing-interval comparison in Supplement Figure S2:
+# Day 1 Dose 1, Day 1 Dose 2, Day 2 Dose 3, and Day 9 Dose 4 by time after dose.
+interval_defs <- tibble::tribble(
+  ~occasion,        ~t_start, ~t_end,
+  "Day 1, Dose 1",   0,        4,
+  "Day 1, Dose 2",   4,       18,
+  "Day 2, Dose 3",  32,       46,
+  "Day 9, Dose 4", 204,      218
+)
+
+mad_occasions <- lapply(seq_len(nrow(interval_defs)), function(i) {
+  sim_mad |>
+    dplyr::filter(
+      time >= interval_defs$t_start[i],
+      time <= interval_defs$t_end[i],
+      !is.na(Cc)
+    ) |>
+    dplyr::mutate(
+      occasion = interval_defs$occasion[i],
+      t_rel = round(time - interval_defs$t_start[i], 6)
+    )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    occasion = factor(occasion, levels = interval_defs$occasion)
+  )
+
+mad_occ_summary <- mad_occasions |>
+  dplyr::filter(t_rel != 0) |>
+  dplyr::group_by(occasion, t_rel) |>
+  dplyr::summarise(
+    Q50 = stats::quantile(pmax(Cc, 1e-4), 0.50, na.rm = TRUE),
+    Q10 = stats::quantile(pmax(Cc, 1e-4), 0.10, na.rm = TRUE),
+    Q90 = stats::quantile(pmax(Cc, 1e-4), 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(mad_occ_summary, ggplot2::aes(x = t_rel, y = Q50, color = occasion)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::scale_y_log10(limits = c(0.1, 30)) +
+  ggplot2::labs(
+    x = "Time After Start of Dose (h)",
+    y = "Median Plasma Vardenafil Concentration (ng/mL)",
+    color = "Dosing occasion",
+    title = "Supplement Figure S2 -- Overlaid median profiles across profiled MAD doses",
+    caption = "Replicates the dosing-interval overlay of Figure S2 in Eldon 2021 Supplementary Data."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Eldon 2021: mean plasma vardenafil concentration-time
+# profiles across single ascending inhaled doses (0.2-2.4 mg).
+sad_summary <- sim_sad |>
+  dplyr::filter(!is.na(Cc), time != 0) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("0.2 mg", "0.6 mg", "1.2 mg", "2.4 mg"))
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc = stats::sd(Cc, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(sad_summary, ggplot2::aes(x = time, y = mean_cc, color = treatment)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::scale_y_log10(limits = c(0.05, 15)) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 14, by = 2)) +
+  ggplot2::labs(
+    x = "Time After Start of Dosing (h)",
+    y = "Mean Plasma Vardenafil Concentration (ng/mL)",
+    color = "RT234 Dose",
+    title = "Figure 2 -- Simulated single ascending dose profiles (0.2-2.4 mg RT234)",
+    caption = "Forward prediction from the Part 2 popPK model (N = 100/dose). Replicates Figure 2 of Eldon 2021."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+## Part 2 multiple-dose profiled intervals (Table 6 and Supplement Table S2)
+
+In Eldon 2021 (Supplementary Data Section 2.2.6), `AUC(0-4)` and `AUC(0-last)`
+for each profiled MAD dosing interval were calculated by trapezoidal integration
+of finely spaced model-predicted concentration-time curves (`Cc`), whereas
+`Cmax` and `tmax` were taken from observed concentrations. Below we evaluate
+PKNCA on the model-predicted profiles (`Cc`) across all four profiled dosing
+occasions and compare them against Supplement Table S2 (and main-paper Table 6,
+which reports identical `AUC(0-4)` and `AUC(0-last)` values).
+
+```{r pknca-mad}
+# Build one PKNCA concentration table across the 4 profiled MAD occasions
+# with time reset relative to the start of each profiled dose.
+# For Day 1 Dose 1, pre-dose Cc at t_rel = 0 is 0; for Doses 2, 3, and 4,
+# t_rel = 0 retains the simulated pre-dose carryover concentration.
+sim_mad_nca <- lapply(seq_len(nrow(interval_defs)), function(i) {
+  occasion <- interval_defs$occasion[i]
+  t_start <- interval_defs$t_start[i]
+  t_end <- interval_defs$t_end[i]
+  sub <- sim_mad |>
+    dplyr::filter(!is.na(Cc), time >= t_start, time <= t_end) |>
+    dplyr::mutate(
+      treatment = occasion,
+      time = round(time - t_start, 6),
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0 row per (id, treatment); existing time = 0 rows win.
+  dplyr::bind_rows(
+    sub,
+    sub |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(treatment, id, time)
+
+dose_mad_nca <- tidyr::crossing(
+  id = seq_len(n_mad),
+  treatment = interval_defs$occasion
+) |>
+  dplyr::mutate(time = 0, amt = 2.4)
+
+conc_mad_obj <- PKNCA::PKNCAconc(
+  sim_mad_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_mad_obj <- PKNCA::PKNCAdose(
+  dose_mad_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Compute AUC(0-4) and Cmax on [0, 4] for all 4 occasions, plus AUC(0-last) [0, 14]
+# for the three fully sampled 14-hour intervals (Day 1 Dose 2, Day 2 Dose 3, Day 9 Dose 4).
+intervals_mad_04 <- data.frame(
+  start = 0,
+  end = 4,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_mad_04 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mad_obj, dose_mad_obj, intervals = intervals_mad_04)
+)
+
+# 0-14 h intervals for the 3 fully sampled occasions
+conc_mad_14_obj <- PKNCA::PKNCAconc(
+  sim_mad_nca |> dplyr::filter(treatment != "Day 1, Dose 1"),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_mad_14_obj <- PKNCA::PKNCAdose(
+  dose_mad_nca |> dplyr::filter(treatment != "Day 1, Dose 1"),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_mad_14 <- data.frame(
+  start = 0,
+  end = 14,
+  auclast = TRUE
+)
+nca_mad_14 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mad_14_obj, dose_mad_14_obj, intervals = intervals_mad_14)
+)
+```
+
+### Comparison against published MAD exposure (Supplement Table S2 and Table 6)
+
+```{r nca-compare-mad}
+# Reference AUC(0-4) from Eldon 2021 Table 6 and Supplement Table S2 (identical
+# across both tables) and Cmax from Supplement Table S2.
+published_mad_04 <- tibble::tribble(
+  ~treatment,       ~cmax,  ~auclast,
+  "Day 1, Dose 1",  13.93,  12.62,
+  "Day 1, Dose 2",  13.17,  15.32,
+  "Day 2, Dose 3",  13.85,  16.02,
+  "Day 9, Dose 4",  13.13,  15.43
+)
+
+cmp_mad_04 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mad_04,
+  reference = published_mad_04,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_mad_04,
+  caption = "Simulated (IPRED) vs. published MAD Cmax and AUC(0-4) (Supplement Table S2; AUC(0-4) identical in Table 6). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Reference AUC(0-last) (0-14 h) from Eldon 2021 Table 6 and Supplement Table S2
+published_mad_14 <- tibble::tribble(
+  ~treatment,       ~auclast,
+  "Day 1, Dose 2",  21.32,
+  "Day 2, Dose 3",  22.58,
+  "Day 9, Dose 4",  23.69
+)
+
+cmp_mad_14 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mad_14,
+  reference = published_mad_14,
+  by = "treatment",
+  units = c(auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_mad_14,
+  caption = "Simulated (IPRED) vs. published MAD AUC(0-14) (Eldon 2021 Table 6 and Supplement Table S2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Model-predicted `AUC(0-4)` and `AUC(0-14)` agree closely with the published
+bootstrap means across all four profiled occasions (typically within ~1-8%).
+Any starred `Cmax` rows reflect the difference between noise-free IPRED peak
+concentrations (`Cc`) and observed sample `Cmax` values: when exponential
+residual variability (`expSd = 0.264`) is included on the simulated
+observations (`sim`), the sample-level peak mean rises to ~11.5-14.5 ng/mL,
+matching Supplement Table S2 (`13.13-13.93 ng/mL`).
+
+```{r pknca-mad-auc-gate, include = FALSE}
+# Verify model-predicted AUC(0-4) and AUC(0-14) are within 15% of published means
+# across all profiled MAD occasions (robust across solver thread counts).
+mad_04_res <- as.data.frame(nca_mad_04$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_mean = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(published_mad_04 |> dplyr::select(treatment, ref = auclast), by = "treatment")
+stopifnot(
+  nrow(mad_04_res) == 4L,
+  all(abs(mad_04_res$sim_mean / mad_04_res$ref - 1) < 0.15)
+)
+
+mad_14_res <- as.data.frame(nca_mad_14$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_mean = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(published_mad_14 |> dplyr::select(treatment, ref = auclast), by = "treatment")
+stopifnot(
+  nrow(mad_14_res) == 3L,
+  all(abs(mad_14_res$sim_mean / mad_14_res$ref - 1) < 0.15)
+)
+```
+
+## External check against Part 1 single ascending doses (Table 4)
+
+Although the Monolix model was fitted only to Part 2 MAD data, we also compare
+its single-dose forward predictions against the Part 1 SAD noncompartmental
+summary in Eldon 2021 Table 4 (0.6, 1.2, and 2.4 mg cohorts, where `t1/2` and
+`AUC(0-inf)` were determinable).
+
+```{r pknca-sad}
+sim_sad_nca <- sim_sad |>
+  dplyr::filter(!is.na(Cc), treatment != "0.2 mg") |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row with Cc = 0 per (id, treatment)
+sim_sad_nca <- dplyr::bind_rows(
+  sim_sad_nca,
+  sim_sad_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_sad_nca <- events_sad |>
+  dplyr::filter(evid == 1L, treatment != "0.2 mg") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sad_obj <- PKNCA::PKNCAconc(
+  sim_sad_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sad_obj <- PKNCA::PKNCAdose(
+  dose_sad_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sad <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sad <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sad_obj, dose_sad_obj, intervals = intervals_sad)
+)
+
+published_sad <- tibble::tribble(
+  ~treatment, ~cmax,  ~auclast, ~aucinf.obs, ~half.life,
+  "0.6 mg",   3.178,  4.052,    4.348,       1.749,
+  "1.2 mg",   4.302,  10.52,    11.03,       2.678,
+  "2.4 mg",   8.467,  18.20,    18.67,       2.483
+)
+
+cmp_sad <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sad,
+  reference = published_sad,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    auclast = "h*ng/mL",
+    aucinf.obs = "h*ng/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sad,
+  caption = "Forward-predicted single-dose NCA (from the Part 2 popPK model) vs. Part 1 SAD observed NCA (Eldon 2021 Table 4). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+In this external comparison against Part 1 SAD data (N = 5-6 per cohort),
+predicted `Cmax`, `AUC(0-last)`, and `AUC(0-inf)` at 0.6, 1.2, and 2.4 mg are
+broadly consistent with Table 4 (with `Cmax` at 2.4 mg near 8.5 ng/mL and
+`AUC(0-inf)` near 16.6-17.0 h*ng/mL vs. observed 18.67 h*ng/mL). As noted by
+Eldon 2021 (Supplementary Data Section 3.3), the population terminal half-life
+from the Part 2 model (`3.84 h` analytically) is somewhat longer than the Part 1
+SAD NCA `t1/2` values (`1.75-2.68 h`), particularly at 0.6 mg where concentrations
+fell below LLOQ after 8 hours, explaining the starred `half.life` and `0.6 mg` `Cmax` rows above; the starred
+`1.2 mg` AUC rows reflect the lower observed `CL/F` in that small SAD cohort
+(`116.8 L/h`, N = 6, Table 4) compared with the Part 2 popPK estimate (`145 L/h`).
+
+# Assumptions and deviations
+
+* **Zero-order pulmonary input (`DA1 = Tk0`):** In the Monolix 3.2 MLXTRAN
+  script (Supplementary Data Section 2.2.1), `DA1 = Tk0` is specified in `$PK`
+  while `$PSI` contains only `Cl`, `V1`, `Q`, and `V2`, and Table S1 reports no
+  estimated `Tk0`. Per the Methods prose ("characterized as the total amount of
+  drug inhaled divided by the total amount of time required to complete
+  inhalation of the assigned number of capsules"), inhalation duration was an
+  observed per-occasion dosing duration supplied in the input dataset rather
+  than a fitted parameter. Users specify this duration via the `dur` column on
+  dosing rows into `central` (e.g., `dur = 0.08 h` for a 4-capsule 2.4 mg dose,
+  or `0.03 h` for a single capsule).
+* **Parameter unit discrepancy between Supplement Section 2.2.1 and Table S1:**
+  The Parameter Definitions table in Supplementary Data Section 2.2.1 lists
+  `mL/hr` and `mL` for clearances and volumes, whereas Table S1 reports final
+  estimates in `L/hr` and `L` (`CL/F = 145 L/hr`, `V1/F = 282 L`, `Q/F = 83.5
+  L/hr`, `V2/F = 245 L`). The Table S1 units (`L/h` and `L`) are implemented,
+  as they are dimensionally consistent with Table 4 NCA (`CL/F` 117-142 L/h,
+  `Vz/F` 349-469 L), Table 6 / Table S2 exposures (`AUC` 12.6-25.3 h*ng/mL for
+  2.4 mg), and the 3.8 h population terminal half-life.
+* **Monolix random-effect parameterization and Table S1 SE typo:** Monolix
+  reports `omega` as the log-scale standard deviation and `corr_Cl_V` as a
+  correlation coefficient (r = 0.85). In `ini()`, these are converted to
+  variances (`omega^2`) and covariance (`0.85 * 0.236 * 0.386 = 0.0774316`).
+  Table S1 prints the SE of `omega_V2/F = 0.236` as `0.97` alongside `RSE = 41%`;
+  `0.097 / 0.236 = 41.1%`, indicating a decimal-point misprint for `0.097` (SE
+  does not enter the packaged model).
+* **Part 2 sex composition discrepancy:** Eldon 2021 Table 2 reports 7 males and
+  1 female (12.5% female) in the Part 2 repeated-dose cohort (N = 8), whereas
+  Supplementary Data Section 2.2.4 prose refers to "the 8 male subjects".
+  `population$sex_female_pct` follows Table 2 (`12.5`).
+* **MAD `Cmax` and `tmax` discrepancy between Table 6 and Supplement Table S2:**
+  Main-paper Table 6 lists `Cmax` of `21.44, 18.92, 15.58, 14.52 ng/mL` and
+  median `tmax` of `0.090, 0.075, 0.080, 0.080 h`, whereas Supplementary Data
+  Table S2 lists `Cmax` of `13.93, 13.17, 13.85, 13.13 ng/mL` and median `tmax`
+  of `0.035, 0.030, 0.057, 0.030 h`, while `AUC(0-4)` and `AUC(0-last)` are
+  identical across both tables. Because both tables state that `Cmax` was
+  computed from observed concentrations (which include `expSd = 0.264` residual
+  variability), model-predicted IPRED `Cmax` is lower than observed `Cmax`
+  (~8.7-10.4 ng/mL vs. ~13.1-13.9 ng/mL in Table S2).
+* **Errata check:** No erratum or correction notice was present in the PMC XML
+  record (`PMC8377511`) as of 2026-12-09.
