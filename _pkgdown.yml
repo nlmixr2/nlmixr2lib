@@ -8774,6 +8774,8 @@ navbar:
         href: articles/Zvada_2010_rifapentine.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Rifaximin mouse (Wang 2021)"
+        href: articles/Wang_2021_rifaximin.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
@@ -14751,6 +14753,7 @@ articles:
   - articles/Wang_2021_mycophenolic_acid
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB
+  - articles/Wang_2021_rifaximin
   - articles/Wang_2021_sunitinib
   - articles/Wang_2022_abrocitinib_QTc
   - articles/Wang_2022_aripiprazole
