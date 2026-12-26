@@ -2244,6 +2244,18 @@ navbar:
         href: articles/Upton_2025_cycloserine_clofazimine.html
       - text: "Clofazimine (Zhang 2024)"
         href: articles/Zhang_2024_clofazimine.html
+      - text: "Clofazimine mouse 3cmt (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse base (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse hill (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse linear (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse logistic (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse sqrt (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
       - text: "Clomethiazole (Zingmark 2003)"
         href: articles/Zingmark_2003_clomethiazole.html
       - text: "Clonazepam (Kruizinga 2022)"
@@ -14854,6 +14866,7 @@ articles:
   - articles/Willmann_2021_rivaroxaban
   - articles/Willmann_2022_rivaroxaban
   - articles/Willmann_2024_elinzanetant
+  - articles/Willmer_2021_clofazimine_mouse
   - articles/Wilson_2015_sunitinib_irinotecan_mouse
   - articles/Wilson_2020_hematopoiesis_invitro
   - articles/Winchell_2024_posaconazole

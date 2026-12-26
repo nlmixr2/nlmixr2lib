@@ -1744,6 +1744,104 @@ number of elapsed dosing days only when dosing is daily from `t = 0`; a schedule
 dosing-free days needs the index rebuilt. Like `cl_time_slope` the form is unbounded, so
 it is valid only over the time span the source studied.
 
+### v_spleen_time_max (**canonical maximal log-scale expansion of an adaptive spleen volume**)
+- **Type:** paper-named-param
+- **Role:** Asymptotic log-scale fold expansion of the spleen compartment volume in the
+  exponential Hill time-varying volume function
+  `f(t) = exp(v_spleen_time_max * (t / v_spleen_t50)^v_spleen_time_hill / (1 + (t / v_spleen_t50)^v_spleen_time_hill))`,
+  where `f(t)` multiplies the apparent spleen volume `V2` and divides both the
+  spleen-to-serum return rate constant `k_spleen_central` and the elimination rate constant
+  `kel`. Unitless; carried on the linear scale in `ini()`, matching the `cl_time_max`
+  sigmoidal-in-time family (`etav_spleen_time_max` enters exponentially when present).
+- **Source aliases:**
+  - `Emax` -- Willmer 2021 Figure 1B and Table 1 ('Variable 1' for Exponential Hill Equation).
+- **Example models:** `Willmer_2021_clofazimine_mouse_hill.R` (`Emax = 6.99`, approaching an `exp(6.99)` = 1086-fold expansion as `t >> T50`).
+- **Notes:** Extends the registered `<param>_time_max` / `<param>_t50` / `<param>_time_hill` sigmoidal-in-time family (`cl_time_max`, `ec50_time_max`) to an adaptive organ volume `v_spleen`.
+
+### v_spleen_t50 (**canonical half-maximum time of an adaptive spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Time at which the adaptive spleen volume expansion function reaches its
+  half-maximum point (in the exponential Hill form, the time at which the exponent reaches
+  half of `v_spleen_time_max`; in the rational square-root sigmoid form, the exact
+  inflection time where `f(t) = v_spleen_time_fmax / 2`). Units are the model's time unit
+  (e.g., `day`); carried on the linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `T50` -- Willmer 2021 Figure 1B and Table 1 ('Variable 2' for Exponential Hill Equation).
+  - `B2` -- Willmer 2021 Figure 1B and Table 1 ('Variable 2' for Rational Square Root Sigmoid, exact inflection time).
+- **Example models:** `Willmer_2021_clofazimine_mouse_hill.R` (`T50 = 49` day), `Willmer_2021_clofazimine_mouse_sqrt.R` (`B2 = 80.2` day).
+- **Notes:** Ratified 2026-12-07. Shared by both the exponential Hill and rational square-root expansion forms because `B2` satisfies `f(B2) = B1 / 2` exactly.
+
+### v_spleen_time_hill (**canonical Hill exponent of an adaptive spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Sigmoid steepness exponent in the exponential Hill adaptive spleen volume
+  expansion function paired with `v_spleen_time_max` and `v_spleen_t50`. Unitless; carried
+  on the linear scale in `ini()`.
+- **Source aliases:**
+  - `Hill` -- Willmer 2021 Figure 1B and Table 1 ('Variable 3' for Exponential Hill Equation).
+- **Example models:** `Willmer_2021_clofazimine_mouse_hill.R` (`Hill = 3.71`).
+- **Notes:** Extends the registered `<param>_time_hill` family (`cl_time_hill`, `ec50_time_hill`) to `v_spleen`.
+
+### v_spleen_time_fmax (**canonical linear-scale plateau of an adaptive spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Linear-scale upper asymptote (maximum fold expansion) of the spleen volume
+  expansion function `f(t)` in either the logistic form
+  `f(t) = v_spleen_time_fmax / (1 + exp(-v_spleen_time_krate * t + v_spleen_time_shift))`
+  or the rational square-root sigmoid form
+  `f(t) = v_spleen_time_fmax * (t - v_spleen_t50) / (2 * sqrt(v_spleen_time_shape + (t - v_spleen_t50)^2)) + v_spleen_time_fmax / 2`.
+  Unitless; carried on the linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `M1` -- Willmer 2021 Figure 1B and Table 1 ('Variable 1' for Basic Logistic Function).
+  - `B1` -- Willmer 2021 Figure 1B and Table 1 ('Variable 1' for Rational Square Root Sigmoid).
+- **Example models:** `Willmer_2021_clofazimine_mouse_logistic.R` (`M1 = 99.1`), `Willmer_2021_clofazimine_mouse_sqrt.R` (`B1 = 1150`).
+- **Notes:** Ratified 2026-12-07. Distinct from `v_spleen_time_max` because `v_spleen_time_fmax` is the direct linear fold-expansion plateau rather than a log-scale exponent inside `exp(...)`.
+
+### v_spleen_time_krate (**canonical logistic steepness rate of an adaptive spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Rate constant controlling the steepness at inflection in the logistic adaptive
+  spleen volume expansion function
+  `f(t) = v_spleen_time_fmax / (1 + exp(-v_spleen_time_krate * t + v_spleen_time_shift))`
+  (1/time). Carried on the linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `M2` -- Willmer 2021 Figure 1B and Table 1 ('Variable 2' for Basic Logistic Function).
+- **Example models:** `Willmer_2021_clofazimine_mouse_logistic.R` (`M2 = 0.0701` 1/day).
+- **Notes:** Ratified 2026-12-07.
+
+### v_spleen_time_shift (**canonical dimensionless lateral shift of a logistic spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless lateral-shift constant `M3` in the logistic adaptive spleen volume
+  expansion function
+  `f(t) = v_spleen_time_fmax / (1 + exp(-v_spleen_time_krate * t + v_spleen_time_shift))`
+  (unitless; the inflection point sits at `t = v_spleen_time_shift / v_spleen_time_krate`).
+  Carried on the linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `M3` -- Willmer 2021 Figure 1B and Table 1 ('Variable 3' for Basic Logistic Function).
+- **Example models:** `Willmer_2021_clofazimine_mouse_logistic.R` (`M3 = 8.85`).
+- **Notes:** Ratified 2026-12-07.
+
+### v_spleen_time_shape (**canonical curvature parameter of a rational square-root spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Squared transition-width shape constant `B3` in the rational square-root sigmoid
+  adaptive spleen volume expansion function
+  `f(t) = v_spleen_time_fmax * (t - v_spleen_t50) / (2 * sqrt(v_spleen_time_shape + (t - v_spleen_t50)^2)) + v_spleen_time_fmax / 2`
+  (time^2; smaller values sharpen the transition around `v_spleen_t50`). Carried on the
+  linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `B3` -- Willmer 2021 Figure 1B and Table 1 ('Variable 3' for Rational Square Root Sigmoid).
+- **Example models:** `Willmer_2021_clofazimine_mouse_sqrt.R` (`B3 = 8.84` day^2).
+- **Notes:** Ratified 2026-12-07.
+
+### v_spleen_time_slope (**canonical linear slope of an adaptive spleen volume expansion**)
+- **Type:** paper-named-param
+- **Role:** Linear expansion rate constant `X` in the proportional-to-time adaptive spleen
+  volume expansion function `f(t) = v_spleen_time_slope * t` (1/time, with no intercept).
+  Because `f(0) = 0` divides by zero in `k_spleen_central / f(t)` and `kel / f(t)`, ODE
+  implementations apply a small numerical time floor (e.g., `max(t, 0.01)` day). Carried on
+  the linear scale in `ini()` as estimated by the source.
+- **Source aliases:**
+  - `X` -- Willmer 2021 Figure 1B and Table 1 ('Variable 1' for Linear model).
+- **Example models:** `Willmer_2021_clofazimine_mouse_linear.R` (`X = 0.219` 1/day).
+- **Notes:** Ratified 2026-12-07. Differs from `cl_time_slope`'s `1 + slope * t` form: `v_spleen_time_slope` carries no unit intercept (`f = slope * t`), matching Willmer 2021 Figure 1B as printed.
+
 ### cl_time_hyp, v_time_hyp (**canonical rate of a hyperbolic decline in clearance or volume with time**)
 - **Type:** paper-named-param
 - **Role:** Rate constant of the hyperbolic time course `cl <- cl0 / (1 + cl_time_hyp * t)` (and
