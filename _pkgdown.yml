@@ -884,6 +884,10 @@ navbar:
         href: articles/Wilkins_2019_avelumab.html
       - text: "Avelumab (vanderWalt 2025)"
         href: articles/vanderWalt_2025_avelumab.html
+      - text: "Avelumab dQTcF (Vugmeyster 2019)"
+        href: articles/Vugmeyster_2019_avelumab.html
+      - text: "Avelumab dQTcP (Vugmeyster 2019)"
+        href: articles/Vugmeyster_2019_avelumab.html
       - text: "Avibactam (Chen 2025)"
         href: articles/Chen_2025_ceftazidime_avibactam.html
       - text: "Avibactam (Dimelow 2018)"
@@ -14700,6 +14704,7 @@ articles:
   - articles/Vos_2025_nortriptyline
   - articles/Vu_2017_erenumab
   - articles/Vucicevic_2025_efavirenz
+  - articles/Vugmeyster_2019_avelumab
   - articles/Vujkovic_2018_efavirenz
   - articles/Vuu_2016_topiramate_dog
   - articles/Waalewijn_2024_dolutegravir

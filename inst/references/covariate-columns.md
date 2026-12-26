@@ -8945,6 +8945,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Bender_2024_mosunetuzumab.R` (the observed predose obinutuzumab concentration seeds the initial condition of an `obin` state that decays at a fixed 28-day terminal half-life; the state supplies the obinutuzumab competing-ligand term `(kd_mosun / kd_obin) * obin` of the CD20 receptor-occupancy observable).
 - **Notes:** Specific scope; obinutuzumab-specific. Follows the established `CP_<drug>_<units>` pattern (`CP_RITUXIMAB_UGML`, `CP_SUTIMLIMAB_UGML`, `CP_GLASDEGIB_NGML`, ...); ug/mL matches the anti-CD20 monoclonal-antibody sibling `CP_RITUXIMAB_UGML` and is the unit Bender 2024 Table 1 reports. Do not confuse with the obinutuzumab **popPK** model `Gibiansky_2014_obinutuzumab.R`, which models obinutuzumab as the analyte in `central` / `peripheral1` rather than taking its concentration as an input column. A user who wants a mechanistically-generated trajectory instead of a decaying-baseline approximation can drive this column from that model.
 
+### CP_AVELUMAB_UGML (**canonical for instantaneous avelumab serum concentration as a time-varying PD driver**)
+- **Description:** Instantaneous serum concentration of avelumab (human anti-PD-L1 IgG1 monoclonal antibody) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response models, such as linear concentration-QTc regressions, that take avelumab exposure as an external input.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear concentration-effect term `slope * CP_AVELUMAB_UGML`. Set to 0 before the first dose. Reference values observed: largest geometric-mean end-of-infusion Cmax across visits of 307 ug/mL at 10 mg/kg and 505 ug/mL at 20 mg/kg every 2 weeks (Vugmeyster 2019 Table 4).
+- **Source aliases:**
+  - `C` -- Vugmeyster 2019 linear mixed-effects equation `Y_ijk = beta0 + beta1 C_ijk + beta2 PM_ijk + ...`; the observed serum concentration time-matched (within 2 h) to each ECG.
+- **Example models:** `Vugmeyster_2019_avelumab_dQTcP.R`, `Vugmeyster_2019_avelumab_dQTcF.R` (linear concentration-DeltaQTc models with a diphenhydramine-premedication intercept shift).
+- **Notes:** Specific scope; avelumab-specific. Follows the `CP_<drug>_<units>` pattern; ug/mL matches the monoclonal-antibody siblings `CP_RITUXIMAB_UGML` and `CP_OBINUTUZUMAB_UGML`. Distinct from the avelumab popPK models (`Wilkins_2019_avelumab.R`, `Masters_2022_avelumab.R`), which model avelumab as the analyte in `central` / `peripheral1`; a user who wants a mechanistic concentration trajectory can drive this column from one of them.
+
 ### CP_ACD20_UGML (**canonical for the composite baseline anti-CD20 drug concentration**)
 - **Description:** Composite baseline plasma concentration of residual anti-CD20 monoclonal antibody carried over from a patient's prior treatment, defined as the **maximum** of the patient's predose rituximab and obinutuzumab concentrations: `CP_ACD20_UGML = max(CP_RITUXIMAB_UGML, CP_OBINUTUZUMAB_UGML)`. It exists because a patient may have received both drugs in prior lines of therapy and therefore carry detectable residual levels of both; the composite collapses the two correlated columns into the single quantity a clearance covariate effect can act on.
 - **Units:** ug/mL
@@ -18355,6 +18366,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `CRS prophylaxis (dexamethasone/IV fluids)` -- Li 2026 Table 1 four-level category; the dexamethasone half is this column, the IV-fluids half is `CONMED_IV_FLUIDS`.
 - **Example models:** `Li_2026_epcoritamab.R` (with `CONMED_IV_FLUIDS`, forms the paper's three-level Cycle 1 prophylaxis covariate on S50 of the Grade >= 2 CRS hazard: exactly one of the two raises S50 3.28-fold, both 5.10-fold).
 - **Notes:** Member of the `CONMED_<INN>` family. Narrower than `CONMED_STEROID` (any systemic corticosteroid): use this column when a source distinguishes dexamethasone from other corticosteroids, as Li 2026 does (prednisolone users are not counted). Record the exposure window (prophylaxis vs treatment, which cycle) in `covariateData[[CONMED_DEXAMETHASONE]]$notes`. Distinct from `COMBO_LEN_DEX` / `COMBO_POM_DEX`, which name dexamethasone as part of an anti-myeloma combination regimen.
+
+### CONMED_DIPHENHYDRAMINE (**canonical for diphenhydramine co-medication / premedication indicator**)
+- **Description:** 1 = subject received diphenhydramine as co-medication in the window the source paper defines, 0 = not. In the founding models the window is antihistamine premedication 30-60 min before an avelumab infusion, and the indicator is applied per record (per infusion visit).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no diphenhydramine in the defined window).
+- **Source aliases:**
+  - `PM` -- Vugmeyster 2019 linear mixed-effects equation term `beta2 PM_ijk` ("premedication (PM) influence"); patients either received no premedication or at least one dose of diphenhydramine.
+- **Example models:** `Vugmeyster_2019_avelumab_dQTcP.R`, `Vugmeyster_2019_avelumab_dQTcF.R` (additive intercept shift on DeltaQTcP of 3.363 ms and on DeltaQTcF of 3.610 ms).
+- **Notes:** Member of the `CONMED_<INN>` family. Record the exposure window (premedication before infusion, per-visit vs ever-received) in `covariateData[[CONMED_DIPHENHYDRAMINE]]$notes`. Diphenhydramine is a first-generation H1 antihistamine with known hERG-blocking activity, which is why concentration-QTc analyses of infusion-reaction-premedicated biologics carry it as a covariate.
 
 ### CONMED_IV_FLUIDS (**canonical for prophylactic intravenous fluid hydration indicator**)
 - **Description:** 1 = subject received intravenous fluid hydration as co-medication in the window the source paper defines, 0 = not. In the founding model the window is CRS prophylaxis with the first four epcoritamab doses in Cycle 1; time-fixed per subject.
