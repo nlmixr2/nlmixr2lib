@@ -2844,6 +2844,10 @@ navbar:
         href: articles/Yau_2023_diazepam_pbpk.html
       - text: "Diazepam rat pbpk (Yau 2023)"
         href: articles/Yau_2023_middle_out_pbpk_translation.html
+      - text: "Diazinon fish 1c pbpk (Rowland 2017)"
+        href: articles/Rowland_2017_fish_pbtk.html
+      - text: "Diazinon zebrafish 7c pbpk (Rowland 2017)"
+        href: articles/Rowland_2017_fish_pbtk.html
       - text: "Diclazuril chicken pbpk (Yang 2023)"
         href: articles/Yang_2023_diclazuril.html
       - text: "Diclofenac (Henin 2012)"
@@ -14080,6 +14084,7 @@ articles:
   - articles/RoubaudBaudron_2025_ceftriaxone
   - articles/Rovei_1982_theophylline
   - articles/Rower_2017_tacrolimus
+  - articles/Rowland_2017_fish_pbtk
   - articles/Roy_2023_erythropoiesis_qsp
   - articles/Royer_2010_HuHMFG1
   - articles/Royer_2011_cisplatin
