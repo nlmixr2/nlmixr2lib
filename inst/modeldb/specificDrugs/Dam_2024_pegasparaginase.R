@@ -3,6 +3,7 @@ Dam_2024_pegasparaginase <- function() {
   reference <- "Dam M, Centanni M, Friberg LE, Centanni D, Karlsson MO, Stensig Lynggaard L, Johannsdottir IM, Wik HS, Malmros J, Vaitkeviciene GE, Griskevicius L, Hallbook H, Jonsson OG, Overgaard U, Schmiegelow K, Hansen SN, Heyman M, Albertsen BK. Increase in peg-asparaginase clearance as a predictor for inactivation in patients with acute lymphoblastic leukemia. Leukemia. 2024;38(4):712-719. doi:10.1038/s41375-024-02153-6"
   vignette <- "Dam_2024_pegasparaginase"
   units <- list(time = "day", dosing = "IU", concentration = "IU/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

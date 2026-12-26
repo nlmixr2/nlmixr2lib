@@ -36,6 +36,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
   )
   vignette <- "Wood_2025_trastuzumab_deruxtecan_qsp"
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- "A_ce"
 
   # Scenario flags and mechanistic ODE states are paper-specific QSP names,
   # not nlmixr2lib canonical compartments.

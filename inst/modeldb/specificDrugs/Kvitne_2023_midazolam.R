@@ -15,6 +15,7 @@ Kvitne_2023_midazolam <- function() {
   )
   vignette <- "Kvitne_2023_midazolam"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 

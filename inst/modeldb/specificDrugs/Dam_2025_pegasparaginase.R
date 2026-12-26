@@ -3,6 +3,7 @@ Dam_2025_pegasparaginase <- function() {
   reference <- "Dam M, Centanni M, Centanni D, Friberg LE, Karlsson MO, Lynggaard LS, Johannsdottir IM, Lepik K, Vaitkeviciene GE, Griskevicius L, Poyhonen T, Pyorala M, Jonsson OG, Quist-Paulsen P, Schmiegelow K, Christoforaki T, Overgaard U, Hansen SN, Albertsen BK. Early prediction of subsequent peg-asparaginase inactivation in acute lymphoblastic leukaemia patients - A NOPHO ALL2008 study. Br J Haematol. 2025;207:1920-1929. doi:10.1111/bjh.70145. Structure and all parameters other than ka and F from: Dam M, Centanni M, Friberg LE, Centanni D, Karlsson MO, Stensig Lynggaard L, Johannsdottir IM, Wik HS, Malmros J, Vaitkeviciene GE, Griskevicius L, Hallbook H, Jonsson OG, Overgaard U, Schmiegelow K, Hansen SN, Heyman M, Albertsen BK. Increase in peg-asparaginase clearance as a predictor for inactivation in patients with acute lymphoblastic leukemia. Leukemia. 2024;38(4):712-719. doi:10.1038/s41375-024-02153-6"
   vignette <- "Dam_2025_pegasparaginase"
   units <- list(time = "day", dosing = "IU", concentration = "IU/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

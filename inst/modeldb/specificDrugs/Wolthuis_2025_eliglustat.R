@@ -28,6 +28,7 @@ Wolthuis_2025_eliglustat <- function() {
   )
   vignette <- "Wolthuis_2025_eliglustat"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(

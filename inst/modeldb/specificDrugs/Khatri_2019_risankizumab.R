@@ -10,6 +10,7 @@ Khatri_2019_risankizumab <- function() {
   )
   vignette <- "Khatri_2019_risankizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

@@ -23,6 +23,7 @@ Cooper_2018_droperidol <- function() {
   )
   vignette <- "Cooper_2018_droperidol"
   units <- list(
+  dosing <- c("depot", "central")
     time = "h",
     dosing = "mg",
     concentration = "ug/L"

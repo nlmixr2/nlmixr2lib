@@ -10,6 +10,7 @@ Smith_2026_VRC07523LS <- function() {
   )
   vignette <- "Smith_2026_VRC07523LS"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     HIV_VLOAD = list(

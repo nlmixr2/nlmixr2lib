@@ -31,6 +31,7 @@ Bindellini_2024_hydrocortisone <- function() {
   )
   vignette <- "Bindellini_2024_hydrocortisone"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

@@ -37,6 +37,7 @@ Mezochow_2019_rifampicin <- function() {
   )
   vignette <- "Mezochow_2019_rifampicin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

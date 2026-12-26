@@ -16,6 +16,7 @@ Kumar_2026_csx1004_squirrelmonkey <- function() {
   # in mL and clearances in mL/h, so an amount in ug divided by a volume in mL
   # gives ug/mL. Dose a 40 mg/kg animal with amt = 40 * bodyweight_kg * 1000 ug.
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "CSX-1004", units = "ug", specimen = "administration site", verified = FALSE),

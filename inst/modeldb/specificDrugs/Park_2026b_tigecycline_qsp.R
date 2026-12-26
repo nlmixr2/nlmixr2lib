@@ -11,6 +11,7 @@ Park_2026b_tigecycline_qsp <- function() {
   )
   vignette <- "Park_2026b_tigecycline_qsp"
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
+  dosing <- c("central", "cartridge")
 
   # States beyond the canonical `central` reservoir are paper-specific to the
   # HFIM apparatus and its four bacterial populations (precedent for a

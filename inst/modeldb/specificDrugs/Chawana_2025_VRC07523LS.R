@@ -11,6 +11,7 @@ Chawana_2025_VRC07523LS <- function() {
   )
   vignette <- "Chawana_2025_VRC07523LS"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = TRUE),

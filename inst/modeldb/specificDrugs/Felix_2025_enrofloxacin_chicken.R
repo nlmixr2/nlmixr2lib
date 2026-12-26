@@ -6,6 +6,7 @@ Felix_2025_enrofloxacin_chicken <- function() {
   # central / vc is mg/mL; x 1000 gives ug/mL, the unit of the paper's data
   # (Supplemental Tables S1 and S2).
   units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 

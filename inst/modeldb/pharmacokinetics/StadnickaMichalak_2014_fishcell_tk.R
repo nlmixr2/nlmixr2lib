@@ -29,6 +29,7 @@ StadnickaMichalak_2014_fishcell_tk <- function() {
     "splastic", "vmedium"
   )
   units <- list(time = "day", dosing = "ug", concentration = "ug/g")
+  dosing <- "medium"
 
   # No patient-style covariates. The chemical is selected through the fixed
   # log KOW parameter (override logkow to model another chemical), mirroring

@@ -82,6 +82,24 @@ articleStateDoses <- rbind(
     model = "Zhang_2025_epoetinAlfa_erythroferrone_cia_rat",
     state = "erythrocytes",
     reason = "a transfusion or phlebotomy analogue that displaces the red-cell pool"
+  ),
+  data.frame(
+    model = "Qiu_2019_PF06751979",
+    state = c("abeta40_csf", "abeta42_csf"),
+    reason = paste(
+      "a unit bolus (`amt = 1`) into each CSF amyloid-beta state with the drug",
+      "concentration covariate held at zero, which probes the turnover of the",
+      "biomarker rather than giving anything"
+    )
+  ),
+  data.frame(
+    model = "LamsfusCalle_2024_malaria_hrp2",
+    state = "peripheral1",
+    reason = paste(
+      "the second `et()` seeds `peripheral1` at `c0 * k12_p / k21_p`, the",
+      "pseudo-equilibrium amount for the central dose it follows, so the record",
+      "sets an initial condition rather than administering a dose"
+    )
   )
 )
 

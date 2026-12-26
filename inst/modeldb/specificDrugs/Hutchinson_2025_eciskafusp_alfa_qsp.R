@@ -32,6 +32,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
   )
   vignette <- "Hutchinson_2025_eciskafusp_alfa_qsp"
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- "ab_blood"
 
   # The 20 ODE states are molar (nM) concentrations of free drug and of the
   # receptor / antibody-receptor-complex species of Table S1, duplicated for
