@@ -14,6 +14,7 @@ Stephenson_2021_pgt121 <- function() {
     sep = " "
   )
   vignette <- "Stephenson_2021_pgt121"
+  dosing   <- c("depot", "central")
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
   covariateData <- list(
