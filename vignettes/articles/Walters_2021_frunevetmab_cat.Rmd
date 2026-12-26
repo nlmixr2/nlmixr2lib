@@ -1,0 +1,683 @@
+---
+title: "Frunevetmab in cats (Walters 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Frunevetmab in cats (Walters 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Walters_2021_frunevetmab_cat")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Vet Sci 2021;8:687448](https://doi.org/10.3389/fvets.2021.687448) ([PMC8222533](https://pmc.ncbi.nlm.nih.gov/articles/PMC8222533/))
+
+# Population
+
+The population pharmacokinetic (popPK) model of Walters et al. (2021) pooled
+777 free-frunevetmab plasma concentration observations from 265 adult cats
+across three studies (Results, "Pharmacokinetic Model", and Tables 1-3):
+
+1. **Laboratory pharmacokinetic crossover study (n = 10)**: ten neutered
+   mixed-breed shelter cats (4 males, 6 females; 5-14 years old; body weight
+   3.3-9.9 kg) with radiographically and clinically confirmed naturally-occurring
+   osteoarthritis (OA; MI-CAT(V) scores 24.8%-66.7%, Table 1). Cats received
+   frunevetmab 3.0 mg/kg (0.43 mL/kg of a 7 mg/mL solution) on Days 0 and 28 in
+   a two-period crossover design: Group A (n = 5) received intravenous (IV) then
+   subcutaneous (SC) dosing; Group B (n = 5) received SC then IV dosing. Blood
+   samples were collected at 1 h (IV only), 24 h (SC only), and 72, 168, 336,
+   504, and 672 h after each dose.
+2. **Pilot field study (n = 78 evaluable cats)**: client-owned cats with
+   degenerative joint disease (DJD) dosed twice at approximately 28-day
+   intervals (IV/SC, n = 39; SC/SC, n = 39) with 1 or 2 mL of the 7 mg/mL
+   solution (1.0-2.8 mg/kg). Trough samples were collected at Days 28 +/- 3 and
+   56 +/- 3.
+3. **Pivotal field study (n = 177 evaluable cats)**: client-owned cats with DJD
+   dosed three times SC at approximately 28-day intervals (1.0-2.8 mg/kg), with
+   trough samples at Days 28 +/- 3, 56 +/- 3, and 84 +/- 3.
+
+Across the pooled NLME population, median baseline body weight was 5.4 kg. Free
+frunevetmab was quantified by a validated NGF-capture ELISA (calibration range
+0.2-10 ug/mL, LLOQ 0.2 ug/mL). Missing samples, BLQ samples, non-evaluable
+animals, and the 4 of 259 (1.5%) drug-treated field-study cats with
+treatment-emergent or exposure-affecting anti-drug antibody (ADA) findings were
+excluded from the NLME dataset.
+
+The same population summary is stored programmatically in the model object via
+`rxode2::rxode(readModelDb("Walters_2021_frunevetmab_cat"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments inside
+`inst/modeldb/specificDrugs/Walters_2021_frunevetmab_cat.R` and collected in the
+table below. All structural parameters, covariate exponents, and variability
+terms are final NONMEM (v7.4.3; ITS followed by SAEM and expectation-only
+importance sampling) estimates from Walters et al. (2021).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(0.0139)` (0.0139 1/h; SE 0.00968, RSE 69.6%) | Table 4, row "Ka (1/h)" |
+| `lcl` (`CL` at 5.4 kg) | `log(0.000648)` (0.648 mL/h = 0.000648 L/h; SE 0.0954 mL/h, RSE 14.7%) | Table 4, row "CL (mL/h)"; converted to L/h |
+| `lvc` (`Vc` at 5.4 kg) | `log(0.127)` (0.127 L; SE 0.0422, RSE 33.2%) | Table 4, row "Vc (L)" |
+| `lq` (`Q` at 5.4 kg) | `log(0.00527)` (5.27 mL/h = 0.00527 L/h; SE 3.55 mL/h, RSE 67.4%) | Table 4, row "Q (mL/h)"; converted to L/h |
+| `lvp` (`Vp` at 5.4 kg) | `log(0.0852)` (0.0852 L; SE 0.00265, RSE 3.11%) | Table 4, row "Vp (L)" |
+| `lfdepot` (`F`) | `log(0.592)` (0.592; SE 0.0283, RSE 4.78%) | Table 4, row "F" |
+| `e_wt_cl_q` (`theta_bw,cl`) | `1.18` (SE 0.0121, RSE 1.03%) | Equation E1; Table 4, row "theta_bw,cl" |
+| `e_wt_vc_vp` (`theta_bw,V`) | `1.29` (SE 0.00272, RSE 0.211%) | Equation E1; Table 4, row "theta_bw,V" |
+| Reference body weight | `5.4` kg | Materials and Methods, "NLME Model Building", Equation E1 |
+| `etalka` (BSV `Ka`) | `0.074960` (27.9% CV; `log(0.279^2 + 1)`) | Table 4, column "BSV (% CV)" |
+| `etalcl` (BSV `CL`) | `0.105761` (33.4% CV; `log(0.334^2 + 1)`) | Table 4, column "BSV (% CV)" |
+| `etalvc` (BSV `Vc`) | `0.012688` (11.3% CV; `log(0.113^2 + 1)`) | Table 4, column "BSV (% CV)" |
+| `etalq` (BSV `Q`) | `0.077043` (28.3% CV; `log(0.283^2 + 1)`) | Table 4, column "BSV (% CV)" |
+| `etalvp` (BSV `Vp`) | `0.004050` (6.37% CV; `log(0.0637^2 + 1)`) | Table 4, column "BSV (% CV)" |
+| `expSd` (Exponential RUV) | `0.25004` (25.4% CV; `sqrt(log(0.254^2 + 1))`) | Methods ("NLME Model Building") and Table 4 |
+| Individual parameter equations | `CL_i`, `Vc_i`, `Q_i`, `Vp_i`, `ka_i` | Materials and Methods, "NLME Model Building", Equation E1 |
+| Structural ODE system | 2-compartment linear PK with first-order SC absorption (`depot`, `central`, `peripheral1`) | Materials and Methods, "NLME Model Building" |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available. Virtual cohorts of
+150 cats per arm (each with disjoint subject IDs) are generated with baseline
+body weights centered at the published median of 5.4 kg (`rnorm(n, 5.4, 1.3)`
+clamped to `[3.3, 9.9]` kg for the laboratory PK study and `[2.5, 10.0]` kg for
+the field studies).
+
+```{r cohort}
+set.seed(20210610)
+
+n_arm <- 150L
+
+sample_wt <- function(n, wt_min = 3.3, wt_max = 9.9) {
+  pmin(pmax(rnorm(n, mean = 5.4, sd = 1.3), wt_min), wt_max)
+}
+
+# Helper to construct a self-contained single- or multi-dose event table with
+# disjoint subject IDs. Observation rows target the ODE state `central`.
+make_cohort <- function(n, id_offset, wt_min, wt_max, dose_times_h, dose_cmts,
+                        dose_fn, obs_times_h, treatment_label) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_wt(n, wt_min = wt_min, wt_max = wt_max),
+    treatment = treatment_label
+  )
+
+  doses <- lapply(seq_along(dose_times_h), function(k) {
+    subj |>
+      mutate(
+        time = dose_times_h[[k]],
+        amt = dose_fn(WT),
+        evid = 1L,
+        cmt = dose_cmts[[k]]
+      )
+  }) |>
+    bind_rows()
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_h) |>
+    mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. Single-dose 3.0 mg/kg IV and SC (0-28 days = 0-672 h) for Figure 3 & Table 2 NCA
+obs_sd_h <- sort(unique(c(0, 1, seq(6, 168, by = 6), seq(192, 672, by = 24))))
+
+ev_sd <- bind_rows(
+  make_cohort(
+    n = n_arm, id_offset = 0L, wt_min = 3.3, wt_max = 9.9,
+    dose_times_h = 0, dose_cmts = "central",
+    dose_fn = function(wt) 3.0 * wt,
+    obs_times_h = obs_sd_h,
+    treatment_label = "IV 3.0 mg/kg"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = n_arm, wt_min = 3.3, wt_max = 9.9,
+    dose_times_h = 0, dose_cmts = "depot",
+    dose_fn = function(wt) 3.0 * wt,
+    obs_times_h = obs_sd_h,
+    treatment_label = "SC 3.0 mg/kg"
+  )
+)
+stopifnot(!anyDuplicated(ev_sd[, c("id", "time", "evid")]))
+
+# 2. Crossover and field-study regimens for Figure 5 VPCs
+obs_56d_h <- sort(unique(c(0, 1, seq(12, 672, by = 12), 672 + 1, seq(672 + 12, 1344, by = 12))))
+obs_84d_h <- sort(unique(c(0, seq(12, 2016, by = 12))))
+
+# Field-study weight-banded dosing: 1 mL (7 mg) for cats <= 7 kg, 2 mL (14 mg)
+# for cats > 7 kg, yielding 1.0-2.8 mg/kg as described in Methods ("Field Studies").
+field_dose_mg <- function(wt) ifelse(wt <= 7.0, 7.0, 14.0)
+
+ev_vpc <- bind_rows(
+  make_cohort(
+    n = n_arm, id_offset = 2L * n_arm, wt_min = 3.3, wt_max = 9.9,
+    dose_times_h = c(0, 672), dose_cmts = c("central", "depot"),
+    dose_fn = function(wt) 3.0 * wt,
+    obs_times_h = obs_56d_h,
+    treatment_label = "Lab PK Group A (IV/SC 3 mg/kg)"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 3L * n_arm, wt_min = 3.3, wt_max = 9.9,
+    dose_times_h = c(0, 672), dose_cmts = c("depot", "central"),
+    dose_fn = function(wt) 3.0 * wt,
+    obs_times_h = obs_56d_h,
+    treatment_label = "Lab PK Group B (SC/IV 3 mg/kg)"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 4L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672), dose_cmts = c("central", "depot"),
+    dose_fn = field_dose_mg,
+    obs_times_h = obs_56d_h,
+    treatment_label = "Pilot Field Study (IV/SC)"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 5L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672), dose_cmts = c("depot", "depot"),
+    dose_fn = field_dose_mg,
+    obs_times_h = obs_56d_h,
+    treatment_label = "Pilot Field Study (SC/SC)"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 6L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672, 1344), dose_cmts = c("depot", "depot", "depot"),
+    dose_fn = field_dose_mg,
+    obs_times_h = obs_84d_h,
+    treatment_label = "Pivotal Field Study (SC/SC/SC)"
+  )
+)
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+
+# 3. Dose-normalized 1.0 mg/kg field regimens for Table 5 trough comparison
+ev_t5 <- bind_rows(
+  make_cohort(
+    n = n_arm, id_offset = 7L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672), dose_cmts = c("central", "depot"),
+    dose_fn = function(wt) 1.0 * wt,
+    obs_times_h = c(672, 1344),
+    treatment_label = "Pilot IV/SC"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 8L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672), dose_cmts = c("depot", "depot"),
+    dose_fn = function(wt) 1.0 * wt,
+    obs_times_h = c(672, 1344),
+    treatment_label = "Pilot SC/SC"
+  ),
+  make_cohort(
+    n = n_arm, id_offset = 9L * n_arm, wt_min = 2.5, wt_max = 10.0,
+    dose_times_h = c(0, 672, 1344), dose_cmts = c("depot", "depot", "depot"),
+    dose_fn = function(wt) 1.0 * wt,
+    obs_times_h = c(672, 1344, 2016),
+    treatment_label = "Pivotal SC/SC/SC"
+  )
+)
+stopifnot(!anyDuplicated(ev_t5[, c("id", "time", "evid")]))
+
+# 4. Steady-state 1.0 mg/kg SC Q28D (8 doses -> >19 half-lives) for Table 6
+ss_start_h <- 7 * 672
+obs_ss_h <- ss_start_h + sort(unique(c(0, seq(6, 168, by = 6), seq(192, 672, by = 24))))
+
+ev_ss <- make_cohort(
+  n = n_arm, id_offset = 10L * n_arm, wt_min = 2.5, wt_max = 10.0,
+  dose_times_h = (0:7) * 672,
+  dose_cmts = rep("depot", 8),
+  dose_fn = function(wt) 1.0 * wt,
+  obs_times_h = obs_ss_h,
+  treatment_label = "SC 1.0 mg/kg Q28D (SS)"
+)
+stopifnot(!anyDuplicated(ev_ss[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(mod, events = ev_sd, keep = c("treatment", "WT")) |>
+  as.data.frame()
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = c("treatment", "WT")) |>
+  as.data.frame()
+sim_t5 <- rxode2::rxSolve(mod, events = ev_t5, keep = c("treatment", "WT")) |>
+  as.data.frame()
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, keep = c("treatment", "WT")) |>
+  as.data.frame()
+
+# Guard against numerical integration failures or material negative undershoots
+stopifnot(
+  all(!is.na(sim_sd$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(!is.na(sim_ss$Cc)),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+# Typical-value (zero random effects) single-dose simulation for a 5.4 kg cat
+ev_typ <- bind_rows(
+  tibble(id = 1L, WT = 5.4, treatment = "IV 3.0 mg/kg", time = 0, amt = 16.2, evid = 1L, cmt = "central"),
+  tibble(id = 1L, WT = 5.4, treatment = "IV 3.0 mg/kg", time = obs_sd_h, amt = NA_real_, evid = 0L, cmt = "central"),
+  tibble(id = 2L, WT = 5.4, treatment = "SC 3.0 mg/kg", time = 0, amt = 16.2, evid = 1L, cmt = "depot"),
+  tibble(id = 2L, WT = 5.4, treatment = "SC 3.0 mg/kg", time = obs_sd_h, amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = ev_typ, keep = c("treatment", "WT")) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 3 -- Average concentration-time profiles after 3.0 mg/kg IV and SC
+
+```{r figure-3}
+# Replicates Figure 3 of Walters et al. (2021): mean (+/- SD) frunevetmab
+# concentration-time profiles over 28 days after 3.0 mg/kg IV or SC dosing.
+fig3_sum <- sim_sd |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  filter(
+    (treatment == "IV 3.0 mg/kg" & time %in% c(1, 72, 168, 336, 504, 672)) |
+      (treatment == "SC 3.0 mg/kg" & time %in% c(0, 24, 72, 168, 336, 504, 672))
+  ) |>
+  group_by(treatment, time) |>
+  summarise(
+    mean_Cc = mean(Cc),
+    sd_Cc = sd(Cc),
+    .groups = "drop"
+  ) |>
+  mutate(time_d = time / 24)
+
+ggplot(fig3_sum, aes(x = time_d, y = mean_Cc, colour = treatment, shape = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = pmax(mean_Cc - sd_Cc, 0), ymax = mean_Cc + sd_Cc), width = 0.6) +
+  scale_x_continuous(breaks = seq(0, 28, by = 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Frunevetmab plasma concentration (ug/mL)",
+    colour = "Regimen",
+    shape = "Regimen",
+    title = "Figure 3 -- Simulated mean (+/- SD) profiles after 3.0 mg/kg IV and SC",
+    caption = "Replicates Figure 3 of Walters et al. (2021) at the laboratory study sampling schedule."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 5 -- Visual predictive checks across laboratory and field studies
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 of Walters et al. (2021): simulated median (solid line)
+# and 90% prediction interval (5th-95th percentiles of simulated observations
+# including exponential residual error, dashed lines) across all five study arms.
+vpc_sum <- sim_vpc |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(sim, 0.05, na.rm = TRUE),
+    q50 = quantile(sim, 0.50, na.rm = TRUE),
+    q95 = quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    time_d = time / 24,
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Lab PK Group A (IV/SC 3 mg/kg)",
+        "Lab PK Group B (SC/IV 3 mg/kg)",
+        "Pilot Field Study (IV/SC)",
+        "Pilot Field Study (SC/SC)",
+        "Pivotal Field Study (SC/SC/SC)"
+      )
+    )
+  ) |>
+  filter(q05 > 0.1)
+
+ggplot(vpc_sum, aes(x = time_d)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.4) +
+  geom_line(aes(y = q50), linewidth = 0.8) +
+  geom_line(aes(y = q05), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = q95), linetype = "dashed", linewidth = 0.5) +
+  facet_wrap(~treatment, scales = "free_x", ncol = 2) +
+  scale_y_log10(limits = c(0.4, 250)) +
+  labs(
+    x = "Time from first dose (days)",
+    y = "Frunevetmab Cp (ug/mL)",
+    title = "Figure 5 -- Simulated VPC (median and 5th-95th percentiles)",
+    caption = "Replicates Figure 5A-C of Walters et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+## Table 5 -- Dose-normalized (1.0 mg/kg) field-study trough concentrations
+
+```{r table-5-compare}
+# In all three field regimens, the Day 28 and Day 56 doses are SC (into depot),
+# so central plasma concentration Cc is continuous across the dosing instants
+# and Cc at 672, 1344, and 2016 h equals the exact end-of-interval trough.
+sim_t5_sum <- sim_t5 |>
+  mutate(day = as.integer(round(time / 24))) |>
+  group_by(treatment, day) |>
+  summarise(
+    sim_mean = mean(Cc),
+    sim_sd = sd(Cc),
+    .groups = "drop"
+  )
+
+pub_t5 <- tibble::tribble(
+  ~treatment,          ~day, ~paper_pred_mean, ~paper_pred_sd, ~paper_obs_mean, ~paper_obs_sd,
+  "Pilot IV/SC",        28L, 3.75,             2.34,           3.95,            1.80,
+  "Pilot IV/SC",        56L, 3.26,             2.32,           3.66,            2.07,
+  "Pilot SC/SC",        28L, 2.77,             1.64,           2.89,            1.58,
+  "Pilot SC/SC",        56L, 3.02,             2.16,           3.67,            2.72,
+  "Pivotal SC/SC/SC",   28L, 2.71,             1.43,           2.72,            1.52,
+  "Pivotal SC/SC/SC",   56L, 3.19,             1.93,           3.28,            2.23,
+  "Pivotal SC/SC/SC",   84L, 3.21,             2.11,           3.38,            2.25
+)
+
+t5_cmp <- pub_t5 |>
+  left_join(sim_t5_sum, by = c("treatment", "day")) |>
+  mutate(
+    pct_diff_vs_pred = 100 * (sim_mean - paper_pred_mean) / paper_pred_mean,
+    paper_pred_str = sprintf("%.2f +/- %.2f", paper_pred_mean, paper_pred_sd),
+    paper_obs_str = sprintf("%.2f +/- %.2f", paper_obs_mean, paper_obs_sd),
+    sim_str = sprintf("%.2f +/- %.2f", sim_mean, sim_sd),
+    pct_diff_str = sprintf("%+.1f%%", pct_diff_vs_pred)
+  )
+
+t5_cmp |>
+  select(treatment, day, paper_pred_str, paper_obs_str, sim_str, pct_diff_str) |>
+  rename(
+    "Study regimen" = treatment,
+    "Study day" = day,
+    "Paper predicted (ug/mL)" = paper_pred_str,
+    "Paper observed (ug/mL)" = paper_obs_str,
+    "Simulated (ug/mL)" = sim_str,
+    "% diff vs. paper pred" = pct_diff_str
+  ) |>
+  kable(
+    caption = "Dose-normalized (1.0 mg/kg) trough concentrations (mean +/- SD) compared against Walters et al. (2021) Table 5.",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+## Single-dose 3.0 mg/kg IV and SC (Table 2 comparison)
+
+Simulated single-dose concentration-time profiles over 0-28 days (converted to
+days so PKNCA units match Table 2 directly: `ug/mL`, `day`, and `day*ug/mL`) are
+analyzed with PKNCA.
+
+```{r pknca-sd}
+sim_sd_nca <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    time = time / 24,
+    Cc = pmax(Cc, 0)
+  ) |>
+  select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_sd_nca <- bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_sd_df <- ev_sd |>
+  filter(evid == 1L) |>
+  mutate(time = time / 24) |>
+  select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  clast.obs = TRUE,
+  lambda.z = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+```{r nca-compare-table2}
+# Reference values from Walters et al. (2021) Table 2 (mean +/- SD, n = 10 cats
+# at 3.0 mg/kg IV and SC). For IV, Table 2 reports back-extrapolated C0 = 116
+# ug/mL, compared here against simulated Cmax (time = 0 bolus concentration).
+# For SC, Table 2 reports tmax range 3-7 days (midpoint 5.0 days).
+pub_t2 <- tibble::tribble(
+  ~treatment,     ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~clast.obs, ~lambda.z,
+  "IV 3.0 mg/kg", 116,   NA,    970,         10.1,       8.65,       0.0708,
+  "SC 3.0 mg/kg", 26.1,  5.0,   590,         11.7,       7.05,       0.0638
+)
+
+cmp_t2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = pub_t2,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    tmax = "day",
+    aucinf.obs = "day*ug/mL",
+    half.life = "day",
+    clast.obs = "ug/mL",
+    lambda.z = "1/day"
+  ),
+  tolerance_pct = 20
+)
+
+kable(
+  cmp_t2,
+  caption = "Simulated vs. published single-dose NCA after 3.0 mg/kg IV and SC (Walters et al. 2021, Table 2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated single-dose NCA parameters agree closely with the published laboratory
+study NCA (Table 2), including `Cmax` / `C0`, `Tmax`, `AUC0-inf`, terminal
+`t1/2`, `lambda_z`, and SC Day-28 concentration (`Clast`). The typical 5.4 kg
+population clearance (`0.648 mL/h = 2.88 mL/day/kg`) and subcutaneous
+bioavailability (`59.2%`) closely match Table 2's non-compartmental CL
+(`3.19 +/- 0.66 mL/day/kg`) and F (`60.3 +/- 15.8%`). On the IV arm, simulated
+Day-28 `Clast` sits near `10 ug/mL` (borderline `>20%` above Table 2's small
+`n = 10` observed mean of `8.65 +/- 2.75 ug/mL`), reflecting the ~10% lower
+clearance estimated from the pooled `n = 265` NLME dataset (`2.88 mL/day/kg` vs.
+`3.19 mL/day/kg`); this is consistent with Walters et al. Figure 5A, where the
+authors' own VPC median at Day 28 likewise sits near `10 ug/mL` and well within
+one observed SD.
+
+## Steady-state 1.0 mg/kg SC Q28D (Table 6 comparison)
+
+To validate against Walters et al. (2021) Table 6 (simulated steady-state SC
+pharmacokinetics at 1.0 mg/kg every 28 days), PKNCA is run over the 8th monthly
+dosing interval (Days 196-224, shifted to 0-28 days post-dose).
+
+```{r pknca-ss}
+sim_ss_nca <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    time = (time - ss_start_h) / 24,
+    Cc = pmax(Cc, 0)
+  ) |>
+  select(id, time, Cc, treatment)
+
+# Guarantee time = 0 exists for every subject
+sim_ss_nca <- bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_ss_df <- ev_ss |>
+  filter(evid == 1L, time == ss_start_h) |>
+  mutate(time = 0) |>
+  select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 28,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+```
+
+```{r nca-compare-table6}
+# Reference values from Walters et al. (2021) Table 6 (steady-state SC 1 mg/kg,
+# mean and 90% prediction interval): Cmax 12.2 (8.34-17.7) ug/mL, tmax 5.0
+# (3.5-6.6) d, t1/2 10.3 (6.17-15.6) d, AUC0-28d 218 (121-356) d*ug/mL.
+pub_t6 <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax, ~auclast, ~half.life,
+  "SC 1.0 mg/kg Q28D (SS)", 12.2,  5.0,   218,      10.3
+)
+
+cmp_t6 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss_res,
+  reference = pub_t6,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    tmax = "day",
+    auclast = "day*ug/mL",
+    half.life = "day"
+  ),
+  tolerance_pct = 20
+)
+
+kable(
+  cmp_t6,
+  caption = "Simulated vs. published steady-state SC PK at 1.0 mg/kg Q28D (Walters et al. 2021, Table 6). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r ss-pi-summary}
+# Also compare arithmetic means and 90% prediction intervals (5th-95th) directly
+# against Table 6, since Table 6 reports mean (90% PI) rather than median.
+ss_pi <- as.data.frame(nca_ss_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "auclast")) |>
+  group_by(PPTESTCD) |>
+  summarise(
+    sim_mean = mean(PPORRES, na.rm = TRUE),
+    sim_q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    sim_q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    sim_summary = sprintf("%.2f (%.2f-%.2f)", sim_mean, sim_q05, sim_q95)
+  )
+
+pub_t6_pi <- tibble::tribble(
+  ~PPTESTCD,   ~param_label,              ~paper_summary,
+  "cmax",      "Cmax (ug/mL)",            "12.2 (8.34-17.7)",
+  "tmax",      "Tmax (day)",              "5.0 (3.5-6.6)",
+  "half.life", "t1/2 (day)",              "10.3 (6.17-15.6)",
+  "auclast",   "AUC0-28d (day*ug/mL)",    "218 (121-356)"
+)
+
+pub_t6_pi |>
+  left_join(ss_pi, by = "PPTESTCD") |>
+  select(param_label, paper_summary, sim_summary) |>
+  rename(
+    "Parameter" = param_label,
+    "Walters 2021 Table 6 (mean, 90% PI)" = paper_summary,
+    "Simulated (mean, 90% PI)" = sim_summary
+  ) |>
+  kable(
+    caption = "Steady-state 1.0 mg/kg SC Q28D arithmetic mean and 90% prediction interval vs. Walters et al. (2021) Table 6.",
+    align = c("l", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **Clearance unit conversion**: Table 4 of Walters et al. (2021) prints `CL`
+  (0.648 mL/h) and `Q` (5.27 mL/h) in `mL/h` while printing `Vc` (0.127 L) and
+  `Vp` (0.0852 L) in `L`. In the packaged model, `CL` (`0.000648 L/h`) and `Q`
+  (`0.00527 L/h`) are expressed in `L/h` so all disposition terms share
+  consistent `L` and `h` units and `central / vc` directly yields `mg/L` =
+  `ug/mL` when doses are supplied in `mg`.
+- **Unreported off-diagonal OMEGA covariances**: Materials and Methods ("NLME
+  Model Building") states that random effects on `ka`, `CL`, `Vc`, `Q`, and `Vp`
+  were estimated with a full 5x5 variance-covariance matrix `Omega`. However,
+  Table 4 publishes only the five diagonal BSV `% CV` values and no
+  supplementary material accompanies the article. The packaged model therefore
+  encodes the five published diagonal variances (`omega^2 = log(CV^2 + 1)`)
+  with off-diagonal covariances omitted (zero). As shown in the Table 5 and
+  Table 6 comparisons above, this reproduces both the published means and the
+  published 90% prediction intervals and standard deviations closely.
+- **Exponential residual error conversion**: Table 4 reports an exponential
+  residual error of `25.4% CV`. Under the log-normal residual model
+  `Y = Cc * exp(eps)` (`Cc ~ lnorm(expSd)`), the exact log-scale standard
+  deviation is `sqrt(log(0.254^2 + 1)) = 0.25004` (compared to the small-CV
+  approximation `0.254`, a ~1.5% difference).
+- **Virtual cohort demographics**: Only the body-weight range of the 10-cat
+  laboratory study (3.3-9.9 kg) and the pooled NLME median body weight (5.4 kg)
+  are reported in Walters et al. (2021); field-study body-weight distributions
+  are not tabulated. Virtual cohorts use a truncated normal distribution
+  centered at 5.4 kg (SD 1.3 kg), bounded to `[3.3, 9.9]` kg for the laboratory
+  study and `[2.5, 10.0]` kg for the field studies.
+- **Field-study weight-banded dosing for Figure 5**: For the Figure 5B-C VPC
+  replications, field-study doses (described in Methods as 1 or 2 mL of the
+  7 mg/mL solution giving 1.0-2.8 mg/kg) are approximated as 7 mg for cats
+  <= 7 kg and 14 mg for cats > 7 kg. For the Table 5 and Table 6 comparisons,
+  doses are fixed at exactly 1.0 mg/kg, matching the paper's own simulation
+  protocol.
+- **Supplements and corrections**: The PMC XML record confirms no supplementary
+  files (`pmc-prop-has-supplement = no`) and carries no erratum or correction
+  notice as of 2026-12-26.
