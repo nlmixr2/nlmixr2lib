@@ -11246,6 +11246,8 @@ navbar:
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
+      - text: "Vorinostat invitro (Nanavati 2017)"
+        href: articles/Nanavati_2017_vorinostat.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
@@ -13719,6 +13721,7 @@ articles:
   - articles/Nakashima_2015_valproic_acid_seizure_control
   - articles/Nakatani_2013_E2110_rat
   - articles/Namour_2015_filgotinib
+  - articles/Nanavati_2017_vorinostat
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Narwal_2013_sifalimumab
   - articles/NassarSheikhRashid_2024_adalimumab

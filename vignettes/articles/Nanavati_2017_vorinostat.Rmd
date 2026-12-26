@@ -1,0 +1,331 @@
+---
+title: "Vorinostat multiple myeloma cell signalling (Nanavati 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vorinostat multiple myeloma cell signalling (Nanavati 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nanavati 2017 builds a cell-signalling model of the histone deacetylase
+inhibitor vorinostat in U266 human multiple myeloma cells. The vorinostat
+concentration in the culture medium drives five measured proteins (p21,
+phosphorylated NF-kB, Bcl-xL, cleaved PARP and total p53, split into latent
+mutant and wild-type populations) through indirect-response and transit
+compartments, and p21, cleaved PARP and Bcl-xL together set the growth and
+death of the cells. The paper then fixes the signalling network and couples
+it to a mouse PK model to describe tumour growth in LAGk-1B xenografts.
+
+This package ships the in vitro model:
+
+* `Nanavati_2017_vorinostat_invitro`: Eqs 1-14 and Table 1, with the
+  structure checked against the authors' ADAPT5 code (Supplement 3).
+
+The xenograft model is not packaged (see Assumptions and deviations).
+
+```{r model-meta}
+mod <- readModelDb("Nanavati_2017_vorinostat_invitro")
+mod_ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r mod_ui$reference`
+* Article: <https://doi.org/10.1002/psp4.12246>
+
+# Population
+
+U266 cells (ATCC; heterozygous for p53, with mutant and wild-type alleles)
+were cultured in RPMI 1640 with 15% fetal bovine serum. Protein dynamics
+were measured by immunoblotting over 48 h after nominal 2 and 5 uM
+vorinostat (n = 3 per time point), each protein normalised to the vehicle
+control at time 0, and phosphorylated or cleaved proteins to their total
+protein. Cell proliferation was measured by the WST-1 assay over 96 h after
+1, 2 and 5 uM; the 1 uM arm was kept back to qualify the model
+(Supplementary Figure S3). The data were fitted by naive pooling in ADAPT5,
+so the model has no between-experiment variability.
+
+Vorinostat degrades in the culture medium. The paper measured it by
+LC-MS/MS over 120 h and fitted a separate bi-exponential function to each
+starting concentration (Supplementary Table S1 and Figure S1). The model
+takes the medium concentration as the time-varying covariate
+`CONC_VORINOSTAT_UM`, and this article builds it from those bi-exponentials.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| p21 chain, Hill stimulation and feedback | Eqs 1-3 | Methods; ADAPT5 code `XP(16)`-`XP(18)` |
+| pNF-kB chain | Eqs 4-5 | Methods; ADAPT5 code `XP(19)`-`XP(20)` |
+| Bcl-xL | Eq 6 | Methods; ADAPT5 code `XP(21)` |
+| Mutant p53 chain (four compartments) | Eqs 7-9 | Methods; ADAPT5 code `XP(25)`-`XP(28)` |
+| Wild-type p53 chain | Eqs 10-11 | Methods; ADAPT5 code `XP(29)`-`XP(30)` |
+| Cleaved PARP chain, wtp53 / mp53 ratio | Eqs 12-13 | Methods; ADAPT5 code `XP(22)`-`XP(23)` |
+| Cell proliferation | Eq 14 | Methods; ADAPT5 code `XP(24)` |
+| Total p53 output = (mp53 + wtp53) / 2 | -- | ADAPT5 code `OUTPUT`, `Y(12)` |
+| ktr_p21 | 0.121 1/h | Table 1 |
+| ktr_pNFkB | 0.171 1/h | Table 1 |
+| kout_BclxL | 0.186 1/h | Table 1 |
+| ktr_cl.PARP | 0.131 1/h | Table 1 |
+| ktr_mp53 | 0.497 1/h | Table 1 |
+| ktr_wtp53 | 0.032 1/h | Table 1 |
+| Smax_p21 | 4840 | Table 1 |
+| SC50_p21 | 6.57 uM | Table 1 |
+| S_pNFkB | 0.629 1/uM | Table 1 |
+| I_BclxL | 0.109 1/uM | Table 1 |
+| S_cl.PARP | 45.7 1/uM | Table 1 |
+| I_mp53 | 0.202 1/uM | Table 1 |
+| gamma_p21 | 0.609 | Table 1 |
+| gamma_cl.PARP | 0.241 | Table 1 |
+| gamma_mp53 | 5.00 (fixed) | Table 1 (CV N/A) |
+| kg | 0.020 1/h | Table 1 |
+| kd | 0.0036 1/h | Table 1 |
+| Medium concentration, 5 uM nominal | 3.38 exp(-0.001285 t) + 1 exp(-0.6313 t) | ADAPT5 code `A`; Table S1 |
+| Medium concentration, 2 uM nominal | 0.9073 exp(-0.2196 t) + 0.8344 exp(-0.001237 t) | ADAPT5 code `AA`; Table S1 |
+
+# Exposure scenarios
+
+The model needs no virtual cohort: the fit was naive pooled and the model is
+deterministic. Each scenario is one "subject" carrying its own medium
+concentration profile, on a time grid fine enough for the 1.1 h half-life of
+the fast phase at 5 uM.
+
+```{r scenarios}
+conc_5um <- function(t) 3.38 * exp(-0.001285 * t) + 1 * exp(-0.6313 * t)
+conc_2um <- function(t) 0.9073 * exp(-0.2196 * t) + 0.8344 * exp(-0.001237 * t)
+
+times <- sort(unique(c(seq(0, 12, by = 0.05), seq(12, 96, by = 0.25))))
+
+scenarios <- tibble::tribble(
+  ~id, ~treatment,
+  1L, "Control",
+  2L, "Vorinostat 2 uM",
+  3L, "Vorinostat 5 uM",
+  4L, "Vorinostat 1 uM (constant)"
+)
+
+events <- scenarios |>
+  tidyr::crossing(time = times) |>
+  mutate(
+    evid = 0L,
+    cmt = "p21",
+    CONC_VORINOSTAT_UM = dplyr::case_when(
+      treatment == "Control" ~ 0,
+      treatment == "Vorinostat 2 uM" ~ conc_2um(time),
+      treatment == "Vorinostat 5 uM" ~ conc_5um(time),
+      TRUE ~ 1
+    )
+  ) |>
+  arrange(id, time)
+```
+
+```{r medium-conc, fig.cap = "Vorinostat medium concentration used to drive the model (replicates the model lines of Supplementary Figure S1 of Nanavati 2017)."}
+events |>
+  filter(treatment %in% c("Vorinostat 2 uM", "Vorinostat 5 uM"), time <= 96) |>
+  ggplot(aes(time, CONC_VORINOSTAT_UM, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Vorinostat (uM)", colour = NULL)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events,
+  covsInterpolation = "linear",
+  keep = "treatment",
+  returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+```{r fig3, fig.height = 7, fig.cap = "Replicates the model lines of Figure 3 of Nanavati 2017: p21, cleaved PARP, Bcl-xL, pNF-kB and p53 over 48 h, and cell proliferation over 96 h, for control, 2 uM and 5 uM vorinostat."}
+fig3 <- sim |>
+  filter(treatment %in% c("Control", "Vorinostat 2 uM", "Vorinostat 5 uM")) |>
+  select(time, treatment, p21, clparp, bclxl, pnfkb, p53, viability) |>
+  pivot_longer(-c(time, treatment), names_to = "output", values_to = "value") |>
+  filter(output == "viability" | time <= 48) |>
+  mutate(output = factor(
+    output,
+    levels = c("p21", "clparp", "bclxl", "pnfkb", "p53", "viability"),
+    labels = c("(a) p21", "(b) cleaved PARP", "(c) Bcl-xL", "(d) pNF-kB", "(e) p53", "(f) cell proliferation")
+  ))
+
+ggplot(fig3, aes(time, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free", ncol = 2) +
+  scale_colour_manual(values = c("Control" = "red", "Vorinostat 2 uM" = "blue", "Vorinostat 5 uM" = "green4")) +
+  labs(x = "Time (h)", y = "Relative to t = 0", colour = NULL)
+```
+
+```{r figS3, fig.cap = "Replicates the model lines of Supplementary Figure S3 of Nanavati 2017: U266 cell proliferation under a constant 1 uM vorinostat and in control."}
+sim |>
+  filter(treatment %in% c("Control", "Vorinostat 1 uM (constant)")) |>
+  ggplot(aes(time, viability, colour = treatment)) +
+  geom_line() +
+  scale_colour_manual(values = c("Control" = "red", "Vorinostat 1 uM (constant)" = "cyan3")) +
+  labs(x = "Time (h)", y = "Cell proliferation (relative to t = 0)", colour = NULL)
+```
+
+## Checkpoints against the published figures
+
+The table compares the simulated values with the model lines of Figure 3
+and Supplementary Figure S3, read off the published figures by the
+maintainers. Figure reading carries a few percent of error, so the check
+allows 15%. The model is deterministic and the simulation is reproducible,
+so a mis-transcribed parameter or equation shows up as a large departure.
+
+```{r checkpoints}
+at <- function(trt, var, t) {
+  d <- sim[sim$treatment == trt, ]
+  d[[var]][which.min(abs(d$time - t))]
+}
+peak <- function(trt, var, tmax = 48) {
+  d <- sim[sim$treatment == trt & sim$time <= tmax, ]
+  max(d[[var]])
+}
+trough <- function(trt, var, tmax = 48) {
+  d <- sim[sim$treatment == trt & sim$time <= tmax, ]
+  min(d[[var]])
+}
+
+checks <- tibble::tribble(
+  ~figure, ~quantity, ~published, ~simulated,
+  "Fig 3a", "p21 peak, 5 uM", 23, peak("Vorinostat 5 uM", "p21"),
+  "Fig 3a", "p21 peak, 2 uM", 16, peak("Vorinostat 2 uM", "p21"),
+  "Fig 3a", "p21 at 48 h, 2 uM", 11, at("Vorinostat 2 uM", "p21", 48),
+  "Fig 3b", "cleaved PARP at 48 h, 5 uM", 14.3, at("Vorinostat 5 uM", "clparp", 48),
+  "Fig 3b", "cleaved PARP at 48 h, 2 uM", 3.2, at("Vorinostat 2 uM", "clparp", 48),
+  "Fig 3c", "Bcl-xL at 48 h, 2 uM", 0.43, at("Vorinostat 2 uM", "bclxl", 48),
+  "Fig 3d", "pNF-kB at 48 h, 5 uM", 3.0, at("Vorinostat 5 uM", "pnfkb", 48),
+  "Fig 3e", "p53 nadir, 2 uM", 0.68, trough("Vorinostat 2 uM", "p53"),
+  "Fig 3f", "cell proliferation at 96 h, control", 4.85, at("Control", "viability", 96),
+  "Fig S3", "cell proliferation at 48 h, 1 uM", 0.58, at("Vorinostat 1 uM (constant)", "viability", 48),
+  "Fig S3", "cell proliferation at 96 h, 1 uM", 0.21, at("Vorinostat 1 uM (constant)", "viability", 96)
+) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+checks |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Figure" = figure,
+    "Quantity" = quantity,
+    "Published (read off figure)" = published,
+    "Simulated" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+stopifnot(all(abs(checks$pct_diff) < 15))
+```
+
+The 5 uM Bcl-xL nadir and the 5 uM cell count are close to zero (0.14 and
+below 0.001 at 48 and 96 h), where a percentage comparison is meaningless;
+both match the near-zero curves of Figure 3c and 3f.
+
+```{r near-zero}
+stopifnot(
+  at("Vorinostat 5 uM", "bclxl", 48) < 0.2,
+  at("Vorinostat 5 uM", "viability", 96) < 0.01
+)
+```
+
+## Baseline hold
+
+With no vorinostat every protein state should stay at its baseline of 1,
+because each production rate equals its loss rate at baseline.
+
+```{r baseline}
+ctrl <- sim[sim$treatment == "Control", ]
+protein_states <- c("p21", "pnfkb", "bclxl", "clparp", "mp53", "wtp53", "p53")
+max_dev <- max(abs(as.matrix(ctrl[, protein_states]) - 1))
+max_dev
+stopifnot(max_dev < 1e-6)
+```
+
+# NCA
+
+The model has no dose and no drug concentration state: vorinostat enters
+as an externally supplied medium concentration, and the outputs are
+normalised protein and cell ratios. Non-compartmental analysis does not
+apply. As a substitute, PKNCA summarises the exposure that drives each
+scenario, the area under the medium-concentration curve over 48 h, which
+the protein responses scale with.
+
+```{r pknca}
+conc_df <- events |>
+  filter(treatment %in% c("Vorinostat 2 uM", "Vorinostat 5 uM"), time <= 48) |>
+  transmute(id, treatment, time, Cc = CONC_VORINOSTAT_UM) |>
+  filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 48, auclast = TRUE, cmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Medium AUC0-48 (uM*h)" = auclast,
+    "Medium Cmax (uM)" = cmax
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Xenograft model not packaged.** The paper also couples the signalling
+  network to a two-compartment mouse PK model (Supplementary Table S2) and
+  fits the tumour growth of LAGk-1B xenografts (Eqs 15-16, Table 2). The
+  ADAPT5 code for that model is not published, and the paper does not say
+  how the plasma concentration was scaled before it entered the signalling
+  network. With the printed PK (V1 = 2015 mL/kg, bioavailability 1), an
+  intravenous dose of 60-300 mg/kg gives initial plasma concentrations of
+  about 110-560 uM, far above the 0.2-2.2 uM peak exposures the Results
+  report; at 300 mg/kg the term `1 - I_mp53 * CV` turns strongly negative
+  and the mutant p53 chain fails to integrate, and the model does not
+  reproduce Figure 4 without an unreported scaling factor. The xenograft
+  model is held until the authors can say how the in vivo concentration
+  entered the network.
+* **Medium concentration profiles follow the ADAPT5 code.** The 5 uM profile
+  uses the code's second coefficient of 1 uM (Table S1 prints 1.01) and the
+  code's more precise exponents; the 2 uM profile likewise uses the code's
+  values. In Table S1 the 5 uM column lists the slow exponent under "alpha"
+  and the fast one under "beta", paired with A and B respectively; the code
+  confirms that 3.38 uM decays with the slow exponent.
+* **1 uM qualification profile.** The paper does not give a medium profile
+  for the 1 uM proliferation experiment (Supplementary Figure S3), which was
+  not measured. A constant 1 uM reproduces the model line of Figure S3 and is
+  used here.
+* **Total p53 is the mean of the two pools.** The Methods describe measured
+  p53 as the sum of the mutant and wild-type populations; the ADAPT5 code
+  outputs `(mp53 + wtp53) / 2`, which keeps the normalised total at 1 at
+  baseline. The code form is used.
+* **Equation 12 ratio.** The cleaved PARP production term is scaled by the
+  ratio of the last wild-type p53 compartment to the last mutant p53
+  compartment, as in the code (`X(30)/X(28)`); the printed equation shows
+  the compartment indices as exponents after text extraction.
+* **No residual error.** The paper fitted a combined additive + proportional
+  variance model, `VAR = (sigma1 + sigma2 * Y)^2`, shared across all
+  outputs, but does not report the sigma estimates. The packaged model is
+  deterministic.
+* **Parameter names.** Smax_p21 / SC50_p21 are carried as
+  `emax_p21` / `ec50_p21` (a unitless fractional stimulation, not a
+  production rate), the linear stimulation and inhibition coefficients as
+  `slope_*` / `kinhib_*`, and the cell death rate kd as `kdeath`, because
+  `kd` is the library's dissociation rate constant.
