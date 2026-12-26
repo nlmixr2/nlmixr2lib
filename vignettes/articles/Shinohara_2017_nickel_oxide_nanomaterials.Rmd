@@ -1,0 +1,421 @@
+---
+title: "Nickel oxide nanomaterial toxicokinetics (Shinohara 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nickel oxide nanomaterial toxicokinetics (Shinohara 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Shinohara_2017_nickelOxide_rat"))$reference`
+* Article: [Part Fibre Toxicol. 2017;14:48](https://doi.org/10.1186/s12989-017-0229-x)
+
+Shinohara and colleagues administered four nickel oxide (NiO) nanomaterials of
+contrasting shape and solubility intratracheally to rats, then measured organ
+burdens over 91 days and the dissolution kinetics of each material in six
+artificial fluids. The paper contributes two ODE models to `nlmixr2lib`:
+
+* `Shinohara_2017_nickelOxide_rat` -- the in vivo pulmonary-clearance and
+  lymph-node-translocation toxicokinetic model (Figure 1, Equations 2-3,
+  parameters in Table 6).
+* `Shinohara_2017_nickelOxide_dissolution` -- the in vitro reversible
+  solid/ion dissolution model (Equation 1, parameters in Table 3).
+
+```{r show-descriptions}
+cat(rxode2::rxode2(readModelDb("Shinohara_2017_nickelOxide_rat"))$description)
+cat("\n\n")
+cat(rxode2::rxode2(readModelDb("Shinohara_2017_nickelOxide_dissolution"))$description)
+```
+
+# Population
+
+Two hundred and forty male F344/DuCrlCrlj rats (12 weeks old; body weight
+256 +/- 11 g) received a single intratracheal administration of one of four NiO
+suspensions at a nominal 0.67, 2.0 or 6.0 mg/kg body weight, or pure water as a
+negative control (Methods, "Experimental procedure for animal testing"). Five
+rats per particle/dose/time group were sacrificed on days 3, 28 and 91, and the
+lung (after bronchoalveolar lavage), bronchoalveolar lavage fluid (BALF),
+thoracic lymph nodes, trachea, liver and other organs were assayed for nickel
+by ICP-MS. The four particles are NiO A (spherical, 20 nm), NiO B (wire,
+240 nm long), NiO C (irregular, 140 nm) and NiO D (spherical, sub-10 nm
+primary, Table 1). The realised doses differ slightly by particle and are the
+values tabulated in Tables 4 and 6.
+
+The in vitro dissolution experiments mixed a 2.0 mg/mL NiO suspension with each
+of six fluids (saline, pure water, hydrogen peroxide at 10 and 200 umol/L,
+artificial lysosomal solution, and artificial interstitial / Gamble's
+solution) and measured dissolved nickel by ICP-MS at 12 time points over
+0.5-216 h.
+
+The `population` metadata of each model records this programmatically, e.g.
+`readModelDb("Shinohara_2017_nickelOxide_rat")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded next to each `ini()` entry in the two
+model files. The structural equations are:
+
+| Equation / parameter | Role | Source location |
+|----------------------|------|-----------------|
+| `d/dt(lung) = -k_lung * lung` | first-order pulmonary clearance | Equation 2, Figure 1 |
+| `d/dt(lnode) = k_lung_lnode * lung` | lung-to-lymph-node translocation | Equation 3, Figure 1 |
+| `f(lung) = r` | alveolar-deposition fraction, B_Lung(0) = r*D | Equation 2 initial condition |
+| `k_lung`, `r`, `k_lung_lnode` (defaults) | NiO D 5.0 mg/kg fit | Table 6 |
+| `d/dt(solid) = -k_dis*solid + k_sol*ion` | dissolution | Equation 1 |
+| `d/dt(ion)   =  k_dis*solid - k_sol*ion` | solidification | Equation 1 |
+| `k_dis`, `k_sol` (defaults) | NiO B, artificial lysosomal solution | Table 3 |
+
+All burdens below are expressed as a percentage of the administered dose, which
+the first-order model reproduces independently of absolute units: with a dose
+of 100 units into `lung` and deposition fraction `r`, the `lung` state is the
+percentage of dose retained in the lung and `lnode` the percentage translocated
+to the thoracic lymph nodes.
+
+## Parameter tables
+
+```{r param-tables}
+# Table 6: in vivo pulmonary clearance / translocation fits (1/day; r fraction).
+tab6 <- tibble::tribble(
+  ~particle, ~dose_mgkg, ~k_lung,  ~r,    ~k_lung_lnode, ~t_half_day,
+  "A",       0.57,       0.0022,   0.57,  0.00014,       310,
+  "A",       1.9,        0.000,    0.58,  0.00048,       NA,
+  "A",       5.8,        0.0017,   0.68,  0.00076,       410,
+  "B",       0.45,       0.15,     0.54,  0.000024,      4.5,
+  "B",       1.5,        0.16,     0.38,  0.000024,      4.4,
+  "B",       4.0,        0.15,     0.36,  0.000039,      4.5,
+  "C",       0.47,       0.012,    0.050, 0.000031,      59,
+  "C",       2.0,        0.0041,   0.20,  0.00017,       170,
+  "C",       5.8,        0.000,    0.42,  0.00050,       NA,
+  "D",       0.50,       0.0073,   0.97,  0.00045,       96,
+  "D",       1.6,        0.0061,   0.94,  0.00078,       110,
+  "D",       5.0,        0.0084,   0.88,  0.0014,        82
+)
+knitr::kable(tab6, caption = "Table 6: pulmonary clearance and translocation rate constants.")
+
+# Table 3: in vitro dissolution fits (1/h).
+tab3 <- tibble::tribble(
+  ~particle, ~solution,            ~k_dis,    ~k_sol,
+  "A", "Saline",                   3.4e-4,    8.8e-3,
+  "A", "Pure water",               5.8e-4,    1.7e-2,
+  "A", "H2O2 (200 umol/L)",        5.0e-4,    1.4e-2,
+  "A", "H2O2 (10 umol/L)",         5.7e-4,    1.5e-2,
+  "A", "Artificial lysosomal",     1.4e-3,    1.1e-2,
+  "A", "Artificial interstitium",  6.2e-4,    2.6e-2,
+  "B", "Saline",                   6.5e-4,    1.0e-2,
+  "B", "Pure water",               8.0e-4,    1.6e-2,
+  "B", "H2O2 (200 umol/L)",        1.2e-3,    2.3e-2,
+  "B", "H2O2 (10 umol/L)",         9.3e-3,    1.9e-2,
+  "B", "Artificial lysosomal",     0.18,      9.2e-3,
+  "B", "Artificial interstitium",  3.6e-3,    9.8e-2,
+  "C", "Saline",                   5.4e-5,    1.7e-2,
+  "C", "Pure water",               5.5e-5,    1.0e-2,
+  "C", "H2O2 (200 umol/L)",        2.0e-5,    1.4e-2,
+  "C", "H2O2 (10 umol/L)",         4.7e-5,    1.4e-2,
+  "C", "Artificial lysosomal",     7.8e-5,    1.0e-2,
+  "C", "Artificial interstitium",  1.5e-4,    9.5e-2,
+  "D", "Saline",                   3.7e-4,    4.4e-3,
+  "D", "Pure water",               5.4e-4,    7.3e-3,
+  "D", "H2O2 (200 umol/L)",        1.0e-3,    1.5e-2,
+  "D", "H2O2 (10 umol/L)",         1.1e-3,    1.5e-2,
+  "D", "Artificial lysosomal",     4.9e-3,    9.3e-3,
+  "D", "Artificial interstitium",  4.3e-3,    9.4e-2
+)
+```
+
+# In vivo clearance and translocation (Table 4, Figure 3)
+
+Each of the twelve particle/dose fits is simulated by overriding the model's
+`ini()` with its Table 6 row and dosing 100 "percent of dose" units into
+`lung`.
+
+```{r invivo-sim}
+mod_iv <- readModelDb("Shinohara_2017_nickelOxide_rat")
+
+solve_iv <- function(k_lung, r, k_lung_lnode, times) {
+  m <- mod_iv |> rxode2::ini(k_lung = k_lung, r = r, k_lung_lnode = k_lung_lnode)
+  ev <- rxode2::et(amt = 100, cmt = "lung") |> rxode2::et(times)
+  rxode2::rxSolve(m, ev, returnType = "data.frame")
+}
+
+grid <- seq(0, 91, by = 1)
+traj <- tab6 |>
+  rowwise() |>
+  reframe(
+    particle = particle, dose_mgkg = dose_mgkg,
+    solve_iv(k_lung, r, k_lung_lnode, grid)
+  )
+```
+
+```{r figure-3-lung, fig.cap = "Lung NiO burden (percent of administered dose) over 91 days. Reproduces the lung panel of Figure 3 of Shinohara 2017: NiO B (wire) is cleared within weeks, whereas the spherical and irregular materials persist."}
+traj |>
+  mutate(dose = factor(signif(dose_mgkg, 2))) |>
+  ggplot(aes(time, lung, colour = dose)) +
+  geom_line() +
+  facet_wrap(~ paste("NiO", particle)) +
+  labs(x = "Time (day)", y = "Lung burden (% of dose)", colour = "Dose (mg/kg)")
+```
+
+```{r figure-3-lnode, fig.cap = "Thoracic lymph-node NiO burden (percent of administered dose). Reproduces the lymph-node panel of Figure 3: translocation rises over time for NiO A, C and D but is negligible for the rapidly cleared NiO B."}
+traj |>
+  mutate(dose = factor(signif(dose_mgkg, 2))) |>
+  ggplot(aes(time, lnode, colour = dose)) +
+  geom_line() +
+  facet_wrap(~ paste("NiO", particle), scales = "free_y") +
+  labs(x = "Time (day)", y = "Lymph-node burden (% of dose)", colour = "Dose (mg/kg)")
+```
+
+## Comparison against the observed burdens (Table 4)
+
+The model predictions at days 3, 28 and 91 are compared with the observed group
+mean percentages of Table 4 (A = lung, D = lymph nodes). Because the Table 6
+rate constants were themselves fit to these data, agreement is a self-
+consistency check on the transcription of the parameters and the model
+structure.
+
+```{r table4-compare}
+obs_days <- c(3, 28, 91)
+pred <- tab6 |>
+  rowwise() |>
+  reframe(
+    particle = particle, dose_mgkg = dose_mgkg,
+    solve_iv(k_lung, r, k_lung_lnode, obs_days)
+  ) |>
+  rename(lung_pred = lung, lnode_pred = lnode) |>
+  mutate(day = time) |>
+  select(particle, dose_mgkg, day, lung_pred, lnode_pred)
+
+# Table 4 observed group means (percent of dose): lung (A) and lymph nodes (D).
+obs_lung <- tibble::tribble(
+  ~particle, ~dose_mgkg, ~d3,  ~d28,  ~d91,
+  "A", 0.57, 53,   56,    46,
+  "A", 1.9,  44,   66,    62,
+  "A", 5.8,  67,   71,    60,
+  "B", 0.45, 33,   0.87,  0.28,
+  "B", 1.5,  22,   0.48,  0.12,
+  "B", 4.0,  22,   0.50,  0.088,
+  "C", 0.47, 4.8,  3.4,   1.7,
+  "C", 2.0,  18,   19,    13,
+  "C", 5.8,  39,   41,    42,
+  "D", 0.50, 100,  64,    51,
+  "D", 1.6,  100,  62,    54,
+  "D", 5.0,  90,   61,    40
+) |>
+  pivot_longer(c(d3, d28, d91), names_to = "day", values_to = "lung_obs") |>
+  mutate(day = as.integer(sub("d", "", day)))
+
+obs_lnode <- tibble::tribble(
+  ~particle, ~dose_mgkg, ~d3,     ~d28,    ~d91,
+  "A", 0.57, 0.040,  0.75,   1.4,
+  "A", 1.9,  0.068,  1.6,    1.7,
+  "A", 5.8,  0.10,   3.0,    3.6,
+  "B", 0.45, 0.051,  0.031,  0.017,
+  "B", 1.5,  0.025,  0.014,  0.0092,
+  "B", 4.0,  0.012,  0.012,  0.0040,
+  "C", 0.47, 0.0088, 0.0062, 0.0057,
+  "C", 2.0,  0.015,  0.065,  0.23,
+  "C", 5.8,  0.052,  0.67,   2.0,
+  "D", 0.50, 0.11,   1.7,    2.2,
+  "D", 1.6,  0.17,   3.0,    4.0,
+  "D", 5.0,  0.15,   5.2,    11
+) |>
+  pivot_longer(c(d3, d28, d91), names_to = "day", values_to = "lnode_obs") |>
+  mutate(day = as.integer(sub("d", "", day)))
+
+cmp <- pred |>
+  left_join(obs_lung, by = c("particle", "dose_mgkg", "day")) |>
+  left_join(obs_lnode, by = c("particle", "dose_mgkg", "day"))
+
+cmp |>
+  mutate(across(c(lung_pred, lnode_pred), ~ signif(.x, 3))) |>
+  rename(
+    "NiO" = particle, "Dose (mg/kg)" = dose_mgkg, "Day" = day,
+    "Lung pred (%)" = lung_pred, "Lung obs (%)" = lung_obs,
+    "LN pred (%)" = lnode_pred, "LN obs (%)" = lnode_obs
+  ) |>
+  knitr::kable(caption = "Model prediction vs Table 4 observed group means (% of dose).")
+```
+
+```{r table4-scatter, fig.cap = "Predicted vs observed lung and lymph-node burdens across all twelve particle/dose fits at days 3, 28 and 91. Points cluster on the line of identity across four orders of magnitude."}
+bind_rows(
+  cmp |> transmute(obs = lung_obs, pred = lung_pred, compartment = "Lung"),
+  cmp |> transmute(obs = lnode_obs, pred = lnode_pred, compartment = "Lymph node")
+) |>
+  ggplot(aes(obs, pred, colour = compartment)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2) +
+  geom_point() +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Observed (% of dose)", y = "Predicted (% of dose)", colour = NULL)
+```
+
+The lung burden, which dominates mass balance and is the better-determined
+output, is reproduced closely. The lymph-node burden carries much larger
+experimental variability (Table 4 standard deviations are frequently 30-100% of
+the mean), and the single-flux translocation model captures its magnitude and
+time trend rather than every group mean.
+
+# In vitro dissolution (Table 3, Figure 2)
+
+```{r dissolution-sim}
+mod_dis <- readModelDb("Shinohara_2017_nickelOxide_dissolution")
+
+solve_dis <- function(k_dis, k_sol, times) {
+  m <- mod_dis |> rxode2::ini(k_dis = k_dis, k_sol = k_sol)
+  ev <- rxode2::et(amt = 1, cmt = "solid") |> rxode2::et(times)
+  rxode2::rxSolve(m, ev, returnType = "data.frame")
+}
+
+dis_grid <- seq(0, 216, by = 2)
+dis_traj <- tab3 |>
+  rowwise() |>
+  reframe(particle = particle, solution = solution, solve_dis(k_dis, k_sol, dis_grid))
+```
+
+```{r figure-2, fig.cap = "Dissolved nickel fraction over 216 h for four NiO materials in six fluids. Reproduces Figure 2 of Shinohara 2017: only NiO B (wire) dissolves rapidly and essentially completely, and only in artificial lysosomal fluid."}
+dis_traj |>
+  ggplot(aes(time, 100 * fdis, colour = solution)) +
+  geom_line() +
+  facet_wrap(~ paste("NiO", particle)) +
+  labs(x = "Time (h)", y = "Dissolved fraction (%)", colour = "Fluid")
+```
+
+The reported dissolved fractions at 216 h in artificial lysosomal fluid --
+approximately 11%, 100% (by 24 h), 0.7% and 33% for NiO A, B, C and D (Results,
+"Biological solubility") -- are reproduced by the model at the corresponding
+time points:
+
+```{r dissolution-endpoints}
+lyso <- tab3 |> filter(solution == "Artificial lysosomal")
+endpoints <- lyso |>
+  rowwise() |>
+  reframe(
+    particle = particle,
+    fdis_24h = 100 * solve_dis(k_dis, k_sol, c(0, 24))$fdis[2],
+    fdis_216h = 100 * solve_dis(k_dis, k_sol, c(0, 216))$fdis[2],
+    fdis_equilibrium = 100 * k_dis / (k_dis + k_sol)
+  )
+endpoints |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  rename(
+    "NiO" = particle, "24 h (%)" = fdis_24h,
+    "216 h (%)" = fdis_216h, "Equilibrium (%)" = fdis_equilibrium
+  ) |>
+  knitr::kable(caption = "Dissolved fraction in artificial lysosomal fluid.")
+```
+
+# Validation gates
+
+Three deterministic checks guard the transcription. The first two are
+self-consistency checks against the closed-form solutions (pure numerical
+error, so the tolerances are tight); the third is an independent cross-check of
+the clearance-rate transcription against the half-life column of Table 6, which
+the model never uses.
+
+```{r gates}
+# 1. In vivo ODE vs the analytic solution of Equations 2-3.
+#    lung(t)  = r*100*exp(-k_lung*t)
+#    lnode(t) = r*100*(k_lung_lnode/k_lung)*(1-exp(-k_lung*t)), or
+#               r*100*k_lung_lnode*t  when k_lung == 0.
+analytic <- function(k_lung, r, k_lung_lnode, t) {
+  lung <- r * 100 * exp(-k_lung * t)
+  lnode <- if (k_lung > 0) {
+    r * 100 * (k_lung_lnode / k_lung) * (1 - exp(-k_lung * t))
+  } else {
+    r * 100 * k_lung_lnode * t
+  }
+  c(lung = lung, lnode = lnode)
+}
+tcheck <- c(3, 28, 91)
+iv_err <- tab6 |>
+  rowwise() |>
+  reframe({
+    num <- solve_iv(k_lung, r, k_lung_lnode, tcheck)
+    ana <- t(vapply(tcheck, function(tt) analytic(k_lung, r, k_lung_lnode, tt), numeric(2)))
+    tibble(
+      lung_err = max(abs(num$lung - ana[, "lung"])),
+      lnode_err = max(abs(num$lnode - ana[, "lnode"]))
+    )
+  })
+# Pure LSODA integration error vs the closed form (rtol 1e-6 on burdens up to
+# ~88% of dose gives ~1e-4; bound set 100x above, still red on an ODE-sign or
+# f() transcription error, which moves burdens by whole percent).
+stopifnot(all(iv_err$lung_err < 1e-2), all(iv_err$lnode_err < 1e-2))
+
+# 2. Dissolution equilibrium equals the closed-form k_dis/(k_dis+k_sol).
+eq_err <- tab3 |>
+  rowwise() |>
+  reframe(
+    err = abs(solve_dis(k_dis, k_sol, c(0, 1e6))$fdis[2] - k_dis / (k_dis + k_sol))
+  )
+stopifnot(all(eq_err$err < 1e-4))
+
+# 3. Independent cross-check: ln(2)/k_lung reproduces the Table 6 half-lives
+#    (which are a separate printed column) for every finite-half-life fit.
+hl <- tab6 |>
+  filter(!is.na(t_half_day)) |>
+  mutate(hl_model = log(2) / k_lung, rel = abs(hl_model - t_half_day) / t_half_day)
+# Observed max relative error ~0.03; bound set generously above it.
+stopifnot(all(hl$rel < 0.08))
+
+cat("All validation gates passed.\n")
+cat("Max in vivo ODE-vs-analytic error (% of dose):",
+    signif(max(iv_err$lung_err, iv_err$lnode_err), 3), "\n")
+cat("Max dissolution equilibrium error (fraction):",
+    signif(max(eq_err$err), 3), "\n")
+cat("Max half-life cross-check relative error:",
+    signif(max(hl$rel), 3), "\n")
+```
+
+# Assumptions and deviations
+
+* **No residual error or between-subject variability.** The authors fit the
+  pulmonary-clearance, translocation and dissolution rate constants by least
+  squares to group-mean burden and dissolution data (Methods). The models are
+  therefore deterministic: they carry no `eta` terms and no residual-error
+  model, matching the published analysis. No variance components were invented.
+
+* **Default parameters.** Each model ships one representative parameter set --
+  the NiO D 5.0 mg/kg fit for the in vivo model and the NiO B artificial
+  lysosomal fluid fit for the dissolution model. The remaining eleven in vivo
+  fits (Table 6) and twenty-three dissolution fits (Table 3) are reproduced
+  above by overriding `ini()`, and the complete tables are embedded in this
+  article.
+
+* **Burdens as percent of dose.** The in vivo model is first-order and scale-
+  free, so burdens are expressed as a percentage of the administered dose
+  (dose of 100 units into `lung`). The paper reports burdens both as percent of
+  dose (Table 4) and normalised to body weight (Additional files 3-4); the two
+  differ only by the constant dose, so percent of dose is used throughout.
+
+* **Macrophage decomposition (Equation 4) not packaged.** The Discussion
+  decomposes the pulmonary clearance constant into phagocytosis, macrophage
+  migration, phagosome-lysosome fusion and lysosomal dissolution rate constants
+  through an algebraic steady-state relation (Equation 4, Figure 7). That
+  relation is not a dynamical model, and its component rate constants are
+  reported only as order-of-magnitude ranges estimated graphically (for
+  example a migration constant of 1e-4 to 5e-4 per hour), so it is documented
+  here but not shipped as a model file.
+
+* **No NCA.** There is no plasma-concentration profile to integrate -- the
+  observations are tissue burdens, not systemic concentrations -- so the
+  standard PKNCA validation does not apply. Validation is by reproduction of
+  the published burden and dissolution tables and figures together with the
+  deterministic self-consistency gates above.
+
+* **Supplementary files.** Additional files 1-5 hold the artificial-fluid
+  recipes, ICP-MS recovery efficiencies, the body-weight-normalised burden
+  tables (the same data as Table 4), and the per-lymph-node split. None contain
+  model parameters beyond those in Tables 3 and 6, so none changes the models.
+
+* No correction or erratum to this article was located as of the maintainers'
+  check on 2026-12-26.

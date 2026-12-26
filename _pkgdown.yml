@@ -7066,6 +7066,10 @@ navbar:
         href: articles/Cortez_2015_nevirapine.html
       - text: "Nickel (Skip 2014)"
         href: articles/Skip_2014_metal_toxicokinetics.html
+      - text: "NickelOxide dissolution (Shinohara 2017)"
+        href: articles/Shinohara_2017_nickel_oxide_nanomaterials.html
+      - text: "NickelOxide rat (Shinohara 2017)"
+        href: articles/Shinohara_2017_nickel_oxide_nanomaterials.html
       - text: "Niclosamide hamster (Kim 2024)"
         href: articles/Kim_2024_niclosamide_hamster.html
       - text: "Niclosamide hamster linear (Kim 2024)"
@@ -14261,6 +14265,7 @@ articles:
   - articles/Shin_2014_sevoflurane
   - articles/Shin_2017_levetiracetam
   - articles/Shinha_2020_irinotecan_invitro
+  - articles/Shinohara_2017_nickel_oxide_nanomaterials
   - articles/Shoji_2011_pregabalin
   - articles/Shoji_2016_cefepime
   - articles/Shoji_2017_fosdagrocorat_oc
