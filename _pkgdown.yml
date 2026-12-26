@@ -6096,6 +6096,14 @@ navbar:
         href: articles/Weatherley_2009_maraviroc_iv.html
       - text: "Maraviroc rcyp3a4 (Hyland 2008)"
         href: articles/Hyland_2008_maraviroc_invitro.html
+      - text: "Marbofloxacin Apleuropneumoniae broth (Dorey 2017)"
+        href: articles/Dorey_2017_marbofloxacin.html
+      - text: "Marbofloxacin Apleuropneumoniae serum (Dorey 2017)"
+        href: articles/Dorey_2017_marbofloxacin.html
+      - text: "Marbofloxacin Pmultocida broth (Dorey 2017)"
+        href: articles/Dorey_2017_marbofloxacin.html
+      - text: "Marbofloxacin Pmultocida serum (Dorey 2017)"
+        href: articles/Dorey_2017_marbofloxacin.html
       - text: "Marbofloxacin methylGallate rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Lei 2017)"
@@ -12279,6 +12287,7 @@ articles:
   - articles/Doodnaught_2017_buprenorphine_cat
   - articles/Dorajoo_2019_vancomycin
   - articles/Dorey_2017_florfenicol
+  - articles/Dorey_2017_marbofloxacin
   - articles/Dorlo_2008_miltefosine
   - articles/Dorlo_2017_miltefosine
   - articles/Dorofaeff_2026_piperacillin_tazobactam
