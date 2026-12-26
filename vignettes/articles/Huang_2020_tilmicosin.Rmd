@@ -1,0 +1,422 @@
+---
+title: "Tilmicosin PK/PD against Mycoplasma hyopneumoniae (Huang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tilmicosin PK/PD against Mycoplasma hyopneumoniae (Huang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang 2020 is an in vitro pharmacokinetic/pharmacodynamic integration study of
+**tilmicosin** against *Mycoplasma hyopneumoniae* strain ATCC 25934, the agent of
+porcine enzootic pneumonia. A dynamic (dilution) apparatus reproduced the
+tilmicosin concentration-time profile of porcine lung epithelial lining fluid
+after a single dose, and the change in mycoplasma count over the following 96 h
+was related to three PK/PD indices with an inhibitory sigmoid Emax model.
+Table 2 prints parameters for two of them, AUC0-96h/MIC and Cmax/MIC, and the
+package carries one file per fitted relationship.
+
+* Article: <https://doi.org/10.3390/pathogens9060487>
+
+```{r models}
+mods <- c("Huang_2020_tilmicosin_aucmic", "Huang_2020_tilmicosin_cmaxmic")
+for (m in mods) {
+  cat("##", m, "\n")
+  cat(rxode2::rxode2(readModelDb(m))$description, "\n\n")
+}
+```
+
+| Model file | Paper component | Source |
+|---|---|---|
+| `Huang_2020_tilmicosin_aucmic` | Inhibitory sigmoid Emax on the AUC0-96h/MIC index (the paper's preferred index) | Section 2.6; Table 2, AUC0-96h/MIC row |
+| `Huang_2020_tilmicosin_cmaxmic` | Inhibitory sigmoid Emax on the Cmax/MIC index | Section 2.6; Table 2, Cmax/MIC row |
+
+```{r citation}
+cat(rxode2::rxode2(readModelDb("Huang_2020_tilmicosin_aucmic"))$reference)
+```
+
+# Population
+
+All work is in vitro. *M. hyopneumoniae* standard strain ATCC 25934 (Chinese
+Veterinary Microorganism Culture Collection Center) was the only strain tested.
+The tilmicosin MIC by broth microdilution was 0.8, **1.6** and **1.6 ug/mL** at
+inocula of 10^5, 10^6 and 10^7 CFU/mL, and 3.2, 6.4 and 6.4 ug/mL by agar
+dilution (Section 3.1).
+
+* **Dynamic apparatus (Section 2.4, Figure 1):** an absorption chamber feeding a
+  central chamber of 300 mL medium (external compartment) that holds a 10 mL
+  dialysis tube (internal compartment) with the mycoplasma culture; the pump ran
+  at 0.29 mL/min to reproduce an absorption half-life of 12.17 h and an
+  elimination half-life of 17.16 h. The inoculum was 10^7 CFU/mL (Discussion).
+* **Regimens:** a drug-free control and eight single doses labelled 10, 20, 40,
+  60, 80, 120, 160 and 200 mg, injected into the absorption chamber.
+* **Sampling:** drug at 1, 3, 6, 9, 12, 24, 36, 48, 72 and 96 h; mycoplasma
+  counts before dosing and at 6, 12, 24, 36, 48, 72 and 96 h; triplicate
+  experiments.
+
+The same information is available from each model's `population` metadata.
+
+```{r constants}
+MIC <- 1.6 # ug/mL, Huang 2020 Section 3.1, microdilution at 10^6 and 10^7 CFU/mL
+# Huang 2020 Table 1, one column per dose group.
+table1 <- tibble::tibble(
+  dose = c(10, 20, 40, 60, 80, 120, 160, 200),
+  t12ka = c(12.7, 14.3, 12.6, 14.3, 12.1, 13.1, 12.4, 14.6),
+  t12kel = c(16.5, 14.4, 12.7, 15.6, 17.8, 19.7, 17.7, 14.8),
+  tmax = c(20.8, 20.7, 18.2, 21.6, 21.9, 23.1, 21.3, 21.2),
+  cmax = c(1.09, 2.35, 3.69, 5.09, 6.86, 9.57, 13.6, 16.5),
+  auc = c(47.2, 119.6, 190.4, 260.5, 357.9, 513.9, 715.4, 896.6)
+) |>
+  dplyr::mutate(treatment = paste(dose, "mg"))
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Index equation `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` | -- | Section 2.6 |
+| Effect window | 96 h after the single dose | Section 2.6 ("at a 96-h interval") |
+| `e0` (AUC / Cmax) | -0.30 / -0.30 log10 CFU/mL | Table 2, column 'Emax' (the paper's label for the control change) |
+| `emax` (AUC / Cmax) | -5.28 / -5.17 log10 CFU/mL | Table 2, column 'E0' (the paper's label for the largest effect) |
+| `lec50` (AUC / Cmax) | log(91.93) h / log(1.80) | Table 2, column EC50 |
+| `lhill` (AUC / Cmax) | log(1.65) / log(1.89) | Table 2, column Hill's Slope |
+| `mic` | 1.6 ug/mL | Section 3.1 (microdilution, 10^6 and 10^7 CFU/mL) |
+| `log10_cfu0` | 7 | Discussion (10^7 CFU/mL inoculum in the dynamic model) |
+| `AUC_TILMICOSIN`, `CMAX_TILMICOSIN` (example values) | 47.2-896.6 h*ug/mL, 1.09-16.5 ug/mL | Table 1 |
+| Residual SDs | 0 | Not reported (R^2 only) |
+
+# The exposures and the PK/PD indices
+
+## The reported MIC reconstructs the published indices
+
+Dividing each Table 1 exposure by the MIC of 1.6 ug/mL gives the x-coordinates
+of the points in Figure 5A and 5B (AUC0-96h/MIC 29.5 to 560.4 h, Cmax/MIC 0.68
+to 10.31). This is why the models carry absolute exposures plus a `mic`
+parameter rather than ready-made ratios: a user can re-target them to an isolate
+of different susceptibility.
+
+```{r indices}
+table1 <- table1 |>
+  dplyr::mutate(aucmic = auc / MIC, cmaxmic = cmax / MIC)
+# Axis extremes of Figure 5A and 5B.
+stopifnot(
+  abs(min(table1$aucmic) - 29.5) < 0.05, abs(max(table1$aucmic) - 560.4) < 0.05,
+  abs(min(table1$cmaxmic) - 0.68) < 0.005, abs(max(table1$cmaxmic) - 10.31) < 0.005
+)
+table1 |>
+  dplyr::select(treatment, auc, cmax, aucmic, cmaxmic) |>
+  dplyr::rename("Dose group" = treatment, "AUC0-96h (h*ug/mL)" = auc,
+                "Cmax (ug/mL)" = cmax, "AUC0-96h/MIC (h)" = aucmic,
+                "Cmax/MIC" = cmaxmic) |>
+  knitr::kable(digits = 2, caption = "Huang 2020 Table 1 exposures and the indices they give with MIC = 1.6 ug/mL.")
+```
+
+## The apparatus design reproduces the shape of the Table 1 profiles
+
+The paper does not print the apparatus volume or the amount injected for each
+nominal dose, so no PK model is packaged (see Assumptions and deviations). The
+shape of a one-compartment first-order-absorption profile depends only on its
+two half-lives, however, so Tmax and the AUC0-96h/Cmax ratio can be checked
+without either. The chunk below builds dose-normalised profiles (unit amount
+over unit volume) from each group's Table 1 half-lives and runs PKNCA on them.
+
+```{r design-pk}
+grid <- c(seq(0, 30, by = 0.1), seq(31, 96, by = 1))
+design_conc <- table1 |>
+  dplyr::select(treatment, t12ka, t12kel) |>
+  tidyr::crossing(time = grid) |>
+  dplyr::mutate(
+    id = 1L,
+    ka = log(2) / t12ka,
+    kel = log(2) / t12kel,
+    conc = ka / (ka - kel) * (exp(-kel * time) - exp(-ka * time))
+  )
+
+conc_obj <- PKNCA::PKNCAconc(design_conc, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dplyr::distinct(design_conc, treatment, id) |> dplyr::mutate(time = 0, amt = 1),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = 96, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+```{r design-pk-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = dplyr::select(table1, treatment, tmax),
+  by = "treatment",
+  params = "tmax",
+  units = c(tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Tmax from each group's Table 1 half-lives against the Tmax printed in Table 1. * differs from reference by >20%.")
+```
+
+```{r design-ratio}
+ratio <- table1 |>
+  dplyr::select(treatment, auc, cmax) |>
+  dplyr::left_join(nca_wide, by = "treatment", suffix = c("", "_design")) |>
+  dplyr::mutate(
+    paper_ratio = auc / cmax,
+    design_ratio = auclast / cmax_design,
+    pct = 100 * (paper_ratio / design_ratio - 1)
+  )
+# Structural: an AUC from 0 to infinity, or a mis-transcribed exposure,
+# moves the paper ratio away from the 0-96 h design ratio by more than this.
+stopifnot(abs(median(ratio$pct)) < 5)
+ratio |>
+  dplyr::select(treatment, paper_ratio, design_ratio, pct) |>
+  dplyr::rename("Dose group" = treatment,
+                "Table 1 AUC / Cmax (h)" = paper_ratio,
+                "Design AUC0-96h / Cmax (h)" = design_ratio,
+                "% difference" = pct) |>
+  knitr::kable(digits = 1)
+```
+
+Each group's half-lives reproduce its Table 1 Tmax to within about 4%, so the
+Table 1 half-lives and Tmax describe the same one-compartment curves. The
+Table 1 AUC/Cmax ratios sit a few percent below the 0-96 h design ratio in
+most groups, which supports reading the Table 1 AUC as the AUC0-96h named in
+Section 2.6; an AUC to infinity would give ratios about 7% above the design
+ratio, not below it. The 10 mg group is the exception, about 19% below; the
+article does not explain why.
+
+# The PK/PD index models
+
+```{r table-2}
+table2 <- tibble::tribble(
+  ~index, ~e0, ~emax, ~EC50, ~N, ~R2, ~target2, ~target3,
+  "AUC0-96h/MIC", -0.30, -5.28, 91.93, 1.65, 0.99, 70.55, 96.72,
+  "Cmax/MIC", -0.30, -5.17, 1.80, 1.89, 0.99, 1.44, 1.91
+)
+table2 |>
+  dplyr::rename("PK/PD index" = index,
+                "e0 = paper 'Emax' (log10 CFU/mL)" = e0,
+                "emax = paper 'E0' (log10 CFU/mL)" = emax,
+                "Hill N" = N,
+                "Published 2 log10 target" = target2,
+                "Published 3 log10 target" = target3) |>
+  knitr::kable(caption = "Huang 2020 Table 2, with the paper's Emax/E0 labels mapped to the package's e0/emax; targets from Section 3.4.")
+```
+
+## The packaged ODEs reproduce the closed form over 96 h
+
+```{r ode-check}
+inhib <- function(x, e0, emax, EC50, N) e0 - (e0 - emax) * x^N / (EC50^N + x^N)
+mod_auc <- readModelDb("Huang_2020_tilmicosin_aucmic")
+mod_cmax <- readModelDb("Huang_2020_tilmicosin_cmaxmic")
+
+ode_change <- function(mod, cov, value) {
+  ev <- data.frame(id = 1L, time = c(0, 96), evid = 0L)
+  ev[[cov]] <- value
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$log_cfu[2] - s$log_cfu[1]
+}
+
+ode_check <- dplyr::bind_rows(
+  tibble::tibble(model = "aucmic", exposure = c(0, table1$auc)) |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      ode = ode_change(mod_auc, "AUC_TILMICOSIN", exposure),
+      closed = inhib(exposure / MIC, -0.30, -5.28, 91.93, 1.65)
+    ),
+  tibble::tibble(model = "cmaxmic", exposure = c(0, table1$cmax)) |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      ode = ode_change(mod_cmax, "CMAX_TILMICOSIN", exposure),
+      closed = inhib(exposure / MIC, -0.30, -5.17, 1.80, 1.89)
+    )
+) |>
+  dplyr::ungroup() |>
+  # The model observes log10(bacteria + 1); apply the same offset to the
+  # closed form, which matters once counts fall towards 10^2 CFU/mL.
+  dplyr::mutate(closed_obs = log10(10^(7 + closed) + 1) - log10(10^7 + 1))
+# Same parameters on both sides: the difference is pure numerical error.
+stopifnot(max(abs(ode_check$ode - ode_check$closed_obs)) < 1e-4)
+ode_check |>
+  dplyr::select(model, exposure, ode, closed) |>
+  dplyr::rename("Model" = model, "Exposure covariate" = exposure,
+                "ODE change in log_cfu over 96 h" = ode,
+                "Table 2 closed form E" = closed) |>
+  knitr::kable(digits = 3)
+```
+
+## Replicating Figure 5A and 5B
+
+The observed points below were read from Figure 5 by the maintainers
+(approximate); their x-coordinates are the Table 1 indices. Section 3.2 prints
+two of them directly: reductions of 3.61 and 5.11 log10 CFU/mL at 40 and 200 mg.
+
+```{r figure-5}
+# Figure 5A/5B observed effect for the control and the eight dose groups,
+# digitised by the maintainers (same y-values in both panels).
+observed <- tibble::tibble(
+  dose = c(0, table1$dose),
+  E_obs = c(-0.30, -0.50, -2.10, -3.61, -3.90, -4.40, -4.65, -4.85, -5.11),
+  aucmic = c(0, table1$aucmic),
+  cmaxmic = c(0, table1$cmaxmic)
+)
+curves <- dplyr::bind_rows(
+  tibble::tibble(index = "AUC0-96h/MIC (h)", x = seq(0, 600, length.out = 300)) |>
+    dplyr::mutate(E = inhib(x, -0.30, -5.28, 91.93, 1.65)),
+  tibble::tibble(index = "Cmax/MIC", x = seq(0, 12, length.out = 300)) |>
+    dplyr::mutate(E = inhib(x, -0.30, -5.17, 1.80, 1.89))
+)
+points <- dplyr::bind_rows(
+  dplyr::transmute(observed, index = "AUC0-96h/MIC (h)", x = aucmic, E = E_obs),
+  dplyr::transmute(observed, index = "Cmax/MIC", x = cmaxmic, E = E_obs)
+)
+ggplot(curves, aes(x, E)) +
+  geom_line(colour = "blue") +
+  geom_point(data = points, shape = 1, colour = "red", size = 2) +
+  facet_wrap(~index, scales = "free_x") +
+  coord_cartesian(ylim = c(-6, 0)) +
+  labs(x = "PK/PD index", y = "Change over 96 h (log10 CFU/mL)",
+       title = "Inhibitory sigmoid Emax fits, Table 2 parameters",
+       caption = "Replicates Figure 5A and 5B of Huang 2020.")
+```
+
+```{r fit-check}
+fit_check <- observed |>
+  dplyr::mutate(
+    E_auc = inhib(aucmic, -0.30, -5.28, 91.93, 1.65),
+    E_cmax = inhib(cmaxmic, -0.30, -5.17, 1.80, 1.89)
+  )
+# Deterministic models: a mis-transcribed EC50, Hill coefficient or MIC
+# shifts every dose group at once.
+stopifnot(
+  abs(median(fit_check$E_auc - fit_check$E_obs)) < 0.3,
+  abs(median(fit_check$E_cmax - fit_check$E_obs)) < 0.3
+)
+fit_check |>
+  dplyr::mutate(dose = ifelse(dose == 0, "control", paste(dose, "mg"))) |>
+  dplyr::select(dose, E_obs, E_auc, E_cmax) |>
+  dplyr::rename("Dose group" = dose,
+                "Observed (Figure 5, log10 CFU/mL)" = E_obs,
+                "AUC0-96h/MIC model" = E_auc,
+                "Cmax/MIC model" = E_cmax) |>
+  knitr::kable(digits = 2)
+```
+
+Both models track the observed effects across the dose range. The largest
+miss is the 10 mg group (predicted about -1.0 against an observed -0.5).
+
+## The published targets do not invert exactly from Table 2
+
+Section 3.4 gives the index needed for a 2 and a 3 log10 CFU/mL reduction.
+Solving the Table 2 equation for E = -2 and E = -3 gives values that bracket the
+published ones rather than matching them.
+
+```{r backsolve}
+backsolve <- table2 |>
+  tidyr::pivot_longer(c(target2, target3), names_to = "level", values_to = "target") |>
+  dplyr::mutate(E = ifelse(level == "target2", -2, -3)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(solved = stats::uniroot(
+    function(x) inhib(x, e0, emax, EC50, N) - E, c(1e-3, 1e5)
+  )$root) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct = 100 * (solved / target - 1))
+# The gap is a property of the printed numbers; pin it so a transcription
+# change is noticed.
+stopifnot(
+  abs(backsolve$solved[1] - 61.73) < 0.05, abs(backsolve$solved[2] - 101.85) < 0.05,
+  abs(backsolve$solved[3] - 1.294) < 0.005, abs(backsolve$solved[4] - 2.021) < 0.005
+)
+backsolve |>
+  dplyr::select(index, E, target, solved, pct) |>
+  dplyr::rename("PK/PD index" = index, "Effect (log10 CFU/mL)" = E,
+                "Published target" = target,
+                "Index solved from Table 2" = solved, "% difference" = pct) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 1))
+```
+
+The Table 2 values give AUC0-96h/MIC = 61.7 h and 101.8 h against the published
+70.55 h and 96.72 h, and Cmax/MIC = 1.29 and 2.02 against 1.44 and 1.91. The
+plotted curves of Figure 5A and 5B also level off near -4.7 log10 CFU/mL rather
+than at the Table 2 asymptotes (-5.28 and -5.17), so the figure curves and the
+published targets look like they come from a fit other than the one tabulated.
+The packaged models use Table 2 as printed; see Assumptions and deviations.
+
+## Time course
+
+The index models predict only the net change over the 96 h after the dose; the
+ODE spreads it evenly in log10 space. Figure 3 shows little change in the first
+36 h and most of the kill afterwards, so intermediate times are not a
+prediction of the model.
+
+```{r time-course}
+tc_events <- tidyr::crossing(
+  id_dose = c(0, table1$dose),
+  time = seq(0, 96, by = 4)
+) |>
+  dplyr::left_join(
+    tibble::tibble(id_dose = c(0, table1$dose), AUC_TILMICOSIN = c(0, table1$auc)),
+    by = "id_dose"
+  ) |>
+  dplyr::mutate(id = as.integer(factor(id_dose)), evid = 0L)
+tc <- rxode2::rxSolve(mod_auc, tc_events, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::distinct(tc_events, id, id_dose), by = "id") |>
+  dplyr::mutate(dose = factor(paste(id_dose, "mg"), levels = paste(c(0, table1$dose), "mg")))
+ggplot(tc, aes(time, log_cfu, colour = dose)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = "Dose group",
+       title = "AUC0-96h/MIC model, one single dose per group",
+       caption = "Compare with Figure 3 of Huang 2020 (end points at 96 h).")
+```
+
+# Assumptions and deviations
+
+* **Paper labels reversed.** Huang 2020 calls the effect in the drug-free control
+  "Emax" and the largest anti-mycoplasma effect "E0". The models carry these as
+  `e0` and `emax` respectively; the equation is unchanged in form.
+* **No PK model.** The apparatus volume and the amount actually injected for
+  each nominal dose (10-200 mg) are not printed anywhere in the article. Dosing
+  the nominal amounts into the 300 mL central chamber would give concentrations
+  about 15 times those of Table 1, so a volume would have to be back-calculated
+  from the exposures. The maintainers did not package such a back-calculated
+  model; exposures enter as the covariates `AUC_TILMICOSIN` and
+  `CMAX_TILMICOSIN`, with the Table 1 values as examples. The design-shape
+  check above uses only the printed half-lives.
+* **AUC window.** Table 1 labels its AUC only as "AUC (h.mg/L)". It is read as
+  AUC0-96h, the numerator Section 2.6 names, because the Table 1 values divided
+  by the MIC are the Figure 5A coordinates and their AUC/Cmax ratios match a
+  0-96 h profile.
+* **MIC.** The microdilution MIC at 10^6 and 10^7 CFU/mL (1.6 ug/mL) is used.
+  It is the one that reconstructs the Figure 5 indices, and the dynamic model
+  used a 10^7 CFU/mL inoculum. The agar-dilution MIC (6.4 ug/mL) does not.
+* **Targets versus Table 2.** The published AUC0-96h/MIC and Cmax/MIC targets
+  (70.55 h / 96.72 h; 1.44 / 1.91) do not invert exactly from the Table 2
+  parameters (61.7 h / 101.8 h; 1.29 / 2.02), and the Figure 5 curves plateau
+  above the Table 2 asymptotes. Table 2 is used as printed; the discrepancy has
+  been recorded as a question to the authors.
+* **Starting inoculum.** `log10_cfu0` is 7 from the stated 10^7 CFU/mL; Figure 3
+  shows 7.3-7.8 log10 CFU/mL at time 0. The models predict a change, so the
+  starting value only sets the level.
+* **Window.** Each model is defined over the 96 h after a single dose; it should
+  not be run past 96 h or used for repeated dosing.
+* **%T>MIC.** Figure 5C shows a %T>MIC fit (R^2 = 0.91), but no parameters are
+  printed for it, so it is not packaged.
+* **Static time-kill curves.** Figure 2 shows static time-kill curves at 0.5-32
+  times the MIC; the paper fitted no model to them.
+* **Variability.** No between-replicate variability or residual error was
+  reported; the residual SD is fixed at 0.
+* **Literature check.** No erratum or correction for this article was found
+  (checked 2026-12-26).
