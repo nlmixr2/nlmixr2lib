@@ -74,7 +74,8 @@ the subcutaneous adipose tissue is a tissue factor times the V2 concentration,
 Microdialysate concentrations are `RR * Cisf`, and retrodialysis measures the
 loss `C_RD / C_RP = 1 - RR`. The relative recovery RR is logit-normally
 distributed, with typical values 55.3% (nonobese) and 31.0% (obese) and with
-inter-individual and inter-catheter variability.
+inter-individual, inter-catheter (`MD_CATHETER`) and intra-catheter / per-sample
+(`MD_SAMPLE`) variability.
 
 Renally filtered clearance is 52.3% of the typical clearance and the
 non-filtered part 47.7%, the share the Discussion quotes:
@@ -95,7 +96,7 @@ stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 | CL split, linear CLCRCG_ABW, allometric ABW | -- | Results equation for V, Q and CL; Table 2 footnotes c, d |
 | `lcl_renal` | log(5.48) L/h | Table 2 'CLRfilt scaled via CLCRCG_ABW' |
 | `lcl_nonren` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
-| `e_map_cl_nonren` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
+| `e_mean_arterial_pressure_cl_nonren` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
 | `lvc` | log(7.24) L | Table 2 'V1 scaled via ABW' |
 | `lq` | log(31.3) L/h | Table 2 'Q1 scaled via ABW' |
 | `lvp` | log(9.39) L | Table 2 'V2 scaled via ABW' |
@@ -108,10 +109,10 @@ stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 | `etalcl`, `etalvc` | 20.8%, 34.1% CV | Table 2 IIV |
 | Block `etalq`, `etalvp`, `etalratio_isf_peripheral1`, `etalogitrr_md` | 43.1%, 32.2%, 46.2% CV; 0.388; r = 0.630, 0.281, -0.764 | Table 2 IIV, 'sigma2 Interindividual RR' and coefficients of correlation |
 | `etaiov_logitrr_md` | 0.157 | Table 2 'sigma2 Intercatheter RR' |
+| `etaiov_logitrr_md_sample` | 0.515 | Table 2 'sigma2 Intracatheter RR' |
 | `addSd`, `propSd` | 0.0600 mg/L, 8.43% | Table 2 plasma residual variability |
 | `propSd_Cmd` | 18.3% | Table 2 microdialysis residual variability |
 | `propSd_Crd_ratio` | 2.3% (fixed) | Table 2 retrodialysis residual variability, footnote g |
-| Not encoded: intracatheter RR variance | 0.515 | Table 2 'sigma2 Intracatheter RR' (see Assumptions and deviations) |
 
 # Typical-patient profiles (Figure 3)
 
@@ -121,10 +122,10 @@ infusion after a 1000 mg 30-minute loading dose, for ABW 60 and 120 kg (A) and
 CLCRCG_ABW 60 and 200 mL/min (C). The paper's simulations leave out the
 anaesthesia effect, which in this encoding is `INTRA_ANESTHESIA = 1`
 (TF = 37.2%; see the steady-state check below), and they do not state a mean
-arterial pressure, so MAP is set to its 75 mmHg reference. The CLCRCG_ABW of
-panel A and the ABW of panel C are not stated for the figure; the Methods use
-CLCRCG_ABW = 100 mL/min for the ABW sweep and ABW = 60 kg for the
-creatinine-clearance sweep, and those are used here.
+arterial pressure, so `MEAN_ARTERIAL_PRESSURE` is set to its 75 mmHg reference.
+The CLCRCG_ABW of panel A and the ABW of panel C are not stated for the figure;
+the Methods use CLCRCG_ABW = 100 mL/min for the ABW sweep and ABW = 60 kg for
+the creatinine-clearance sweep, and those are used here.
 
 ```{r regimen-helpers}
 # Dose records of the paper's regimens (Supplementary Table S1). `tmax` is the
@@ -152,21 +153,26 @@ subject_events <- function(id, regimen, ABW, CRCL, obs_times) {
   obs <- tibble(time = obs_times, amt = 0, rate = 0, evid = 0L, dvid = 1L)
   bind_rows(doses, obs) |>
     mutate(
-      id = id, cmt = "central", ABW = ABW, CRCL = CRCL, MAP = 75,
-      INTRA_ANESTHESIA = 1L, DIS_OBESE = 0L, MD_CATHETER = 1L
+      id = id, cmt = "central", ABW = ABW, CRCL = CRCL,
+      MEAN_ARTERIAL_PRESSURE = 75, INTRA_ANESTHESIA = 1L, DIS_OBESE = 0L,
+      MD_CATHETER = 1L, MD_SAMPLE = 1L
     ) |>
     arrange(time, desc(evid))
 }
 
-# rxode2 draws the intercatheter effect per subject and catheter only when some
-# subject has two or more MD_CATHETER levels; a single level in the whole table
-# stops rxSolve(). This evid = 2 record (no dose, no observation), placed after
-# the last observation, gives the first subject a second catheter level.
-add_second_catheter <- function(ev) {
+# rxode2 draws nested random effects per subject and level only when some
+# subject carries two or more levels of each nesting column; a single level in
+# the whole table stops rxSolve(). This evid = 2 record (no dose, no
+# observation), placed after the last observation, gives the first subject a
+# second MD_CATHETER and MD_SAMPLE level.
+add_second_md_levels <- function(ev) {
   extra <- ev |>
     filter(id == min(id), evid == 0L) |>
     slice_tail(n = 1) |>
-    mutate(evid = 2L, time = time + 1, dvid = NA_integer_, MD_CATHETER = 2L)
+    mutate(
+      evid = 2L, time = time + 1, dvid = NA_integer_,
+      MD_CATHETER = 2L, MD_SAMPLE = 2L
+    )
   bind_rows(ev, extra) |>
     arrange(id, time, desc(evid))
 }
@@ -190,7 +196,7 @@ fig3_design <- bind_rows(
 ev_fig3 <- fig3_design |>
   rowwise() |>
   reframe(subject_events(id, regimen, ABW, CRCL, seq(0, 8, by = 0.02))) |>
-  add_second_catheter()
+  add_second_md_levels()
 
 sim_fig3 <- rxode2::rxSolve(mod_typ, ev_fig3, returnType = "data.frame") |>
   filter(time <= 8) |>
@@ -226,7 +232,7 @@ ev_ss <- bind_rows(
   subject_events(1, "3000 mg/24 h CI + LD", 60, 100, c(0, 96)),
   subject_events(2, "3000 mg/24 h CI + LD", 120, 100, c(0, 96))
 ) |>
-  add_second_catheter()
+  add_second_md_levels()
 sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, returnType = "data.frame") |>
   filter(time == 96) |>
   mutate(ratio = Cc / Cisf)
@@ -309,11 +315,12 @@ pta_subjects <- pta_design |>
 ev_pta <- pta_subjects |>
   rowwise() |>
   reframe(subject_events(id, regimen, ABW, CRCL, seq(0, 24, by = 0.1))) |>
-  add_second_catheter()
+  add_second_md_levels()
 
 rxode2::rxSetSeed(20220501)
 sim_pta <- rxode2::rxSolve(mod, ev_pta, returnType = "data.frame")
 nlmixr2lib:::assertDrawsPerLevel(sim_pta, eta = "etaiov_logitrr_md", by = "MD_CATHETER")
+nlmixr2lib:::assertDrawsPerLevel(sim_pta, eta = "etaiov_logitrr_md_sample", by = "MD_SAMPLE")
 
 # fT>threshold over the first 24 h, on the 0.1-h grid (time 24 excluded so the
 # grid tiles [0, 24) evenly).
@@ -419,7 +426,7 @@ ev_nca <- cohort |>
   rowwise() |>
   reframe(subject_events(id, "1000 mg 0.5-h q8h", ABW, CRCL, obs_times_nca)) |>
   left_join(cohort |> select(id, group), by = "id") |>
-  add_second_catheter()
+  add_second_md_levels()
 
 rxode2::rxSetSeed(20220503)
 sim_nca <- rxode2::rxSolve(mod, ev_nca, keep = "group", returnType = "data.frame") |>
@@ -509,7 +516,7 @@ ev_auc <- bind_rows(
   subject_events(1, "1000 mg 0.5-h q8h", 60, 100, seq(0, 72, by = 0.05)) |> filter(evid == 0L | time == 0),
   subject_events(2, "1000 mg 0.5-h q8h", 120, 100, seq(0, 72, by = 0.05)) |> filter(evid == 0L | time == 0)
 ) |>
-  add_second_catheter()
+  add_second_md_levels()
 sim_auc <- rxode2::rxSolve(mod_typ, ev_auc, returnType = "data.frame") |>
   filter(!is.na(Cc))
 
@@ -543,41 +550,57 @@ stopifnot(all(abs(auc_chk$pct_diff) < 1))
 
 # Microdialysis measurement layer
 
-Each patient carried two catheters. The block below simulates the study design
-for 10 virtual nonobese patients: plasma at the study times, microdialysate at
-the midpoint of each collection interval from both catheters, and two
-retrodialysis samples per catheter after the 8-hour period. Records follow the
-order of the residual-error lines in `model()`: dvid 1 Cc, 2 Cmd, 3 Crd_ratio.
-Anaesthesia ends at 4 h in this illustration (the study median was 4.22 h).
+Each patient carried two catheters, and each dialysate or retrodialysate sample
+receives its own within-catheter relative-recovery random effect via
+`MD_SAMPLE` (numbered 1-12 for catheter 1 and 13-24 for catheter 2 within each
+subject so sample draws nest inside catheters). The block below simulates the
+study design for 10 virtual nonobese patients: plasma at the study times,
+microdialysate at the midpoint of each collection interval from both catheters,
+and two retrodialysis samples per catheter after the 8-hour period. Records
+follow the order of the residual-error lines in `model()`: dvid 1 Cc, 2 Cmd,
+3 Crd_ratio. Anaesthesia ends at 4 h in this illustration (the study median
+was 4.22 h).
 
 ```{r microdialysis}
 md_mid <- c(0.25, 0.75, 1.25, 1.75, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5)
+rd_times <- c(8.25, 8.75)
 md_ids <- 1:10
+md_obs_grid <- bind_rows(
+  tidyr::crossing(MD_CATHETER = 1:2, time = md_mid) |> mutate(dvid = 2L),
+  tidyr::crossing(MD_CATHETER = 1:2, time = rd_times) |> mutate(dvid = 3L)
+) |>
+  arrange(MD_CATHETER, time) |>
+  mutate(MD_SAMPLE = row_number())
+
 md_events <- bind_rows(
-  tibble(id = md_ids, time = 0, amt = 1000, rate = 2000, evid = 1L, dvid = NA_integer_, MD_CATHETER = 1L),
+  tibble(
+    id = md_ids, time = 0, amt = 1000, rate = 2000, evid = 1L,
+    dvid = NA_integer_, MD_CATHETER = 1L, MD_SAMPLE = 1L
+  ),
   tidyr::crossing(id = md_ids, time = c(0.5, 1, 2, 3, 4, 5, 6, 8)) |>
-    mutate(dvid = 1L, MD_CATHETER = 1L),
-  tidyr::crossing(id = md_ids, time = md_mid, MD_CATHETER = 1:2) |> mutate(dvid = 2L),
-  tidyr::crossing(id = md_ids, time = c(8.25, 8.75), MD_CATHETER = 1:2) |> mutate(dvid = 3L)
+    mutate(dvid = 1L, MD_CATHETER = 1L, MD_SAMPLE = 1L),
+  tidyr::crossing(id = md_ids, md_obs_grid)
 ) |>
   mutate(
     amt = ifelse(is.na(amt), 0, amt), rate = ifelse(is.na(rate), 0, rate),
     evid = ifelse(is.na(evid), 0L, evid), cmt = "central",
-    ABW = 60.3, CRCL = 76.0, MAP = ifelse(time < 4, 72.7, 85.0),
+    ABW = 60.3, CRCL = 76.0,
+    MEAN_ARTERIAL_PRESSURE = ifelse(time < 4, 72.7, 85.0),
     INTRA_ANESTHESIA = as.integer(time < 4), DIS_OBESE = 0L
   ) |>
-  arrange(id, time, desc(evid), dvid, MD_CATHETER)
+  arrange(id, time, desc(evid), dvid, MD_CATHETER, MD_SAMPLE)
 
 rxode2::rxSetSeed(20220504)
 sim_md <- rxode2::rxSolve(mod, md_events, returnType = "data.frame")
 nlmixr2lib:::assertDrawsPerLevel(sim_md, eta = "etaiov_logitrr_md", by = "MD_CATHETER")
+nlmixr2lib:::assertDrawsPerLevel(sim_md, eta = "etaiov_logitrr_md_sample", by = "MD_SAMPLE")
 
 # Relative recovery stays inside (0, 1) on the logit scale, so retrodialysis
 # never predicts a negative concentration.
 stopifnot(all(sim_md$rr_md > 0 & sim_md$rr_md < 1))
 
 sim_md |>
-  filter(time <= 8) |>
+  filter(time %in% md_mid) |>
   mutate(catheter = paste("Catheter", MD_CATHETER)) |>
   ggplot(aes(time, Cmd, group = interaction(id, catheter), colour = catheter)) +
   geom_line(alpha = 0.6) +
@@ -585,7 +608,7 @@ sim_md |>
   labs(
     x = "Time (h, collection-interval midpoint)", y = "Microdialysate meropenem (mg/L)",
     colour = NULL,
-    caption = "Typical-structure microdialysate profiles of 10 virtual nonobese patients, two catheters each (cf. Supplementary Figure S1)."
+    caption = "Microdialysate profiles of 10 virtual nonobese patients, two catheters each, including inter- and intra-catheter recovery variability (cf. Supplementary Figure S1)."
   ) +
   theme_bw() +
   theme(legend.position = "bottom")
@@ -612,14 +635,17 @@ sim_md |>
   user's record-level flag. The paper's simulations exclude the anaesthesia
   effect; its steady-state ratio of 2.68 = 1 / 0.372 shows that this
   corresponds to `INTRA_ANESTHESIA = 1` here, and the simulations above use it.
-* **Mean arterial pressure** is time-varying in the data but not stated for the
-  paper's simulations; MAP = 75 mmHg (the reference, where the term vanishes)
-  is used for them.
+* **Mean arterial pressure** (`MEAN_ARTERIAL_PRESSURE`) is time-varying in the
+  data but not stated for the paper's simulations; `MEAN_ARTERIAL_PRESSURE = 75`
+  mmHg (the reference, where the term vanishes) is used for them.
 * **Intracatheter variability** of the relative recovery (logit-scale variance
-  0.515, Table 2) varies from one dialysate sample to the next within a
-  catheter. rxode2 has no per-record random effect, so it is not encoded. It
-  adds sample-to-sample scatter to microdialysate and retrodialysate records
-  only and does not change plasma or ISF concentrations.
+  0.515, Table 2) varies from one dialysate or retrodialysate sample to the
+  next within a catheter. It is encoded as a third nesting level
+  `etaiov_logitrr_md_sample ~ 0.515 | MD_SAMPLE`, using distinct `MD_SAMPLE`
+  indices across both catheters of each subject so sample draws nest within
+  catheter. It affects microdialysate (`Cmd`) and retrodialysis (`Crd_ratio`)
+  predictions only and does not change plasma (`Cc`) or ISF (`Cisf`)
+  concentrations.
 * **Integrated dialysate approach.** The paper relates each microdialysate
   sample to RR times the mean ISF concentration over its collection interval.
   The packaged model evaluates `Cmd = RR * Cisf` at the observation time; place

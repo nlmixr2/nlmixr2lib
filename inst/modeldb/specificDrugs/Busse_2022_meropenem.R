@@ -1,5 +1,5 @@
 Busse_2022_meropenem <- function() {
-  description <- "Serial (catenary) three-compartment population PK model for intravenous meropenem in obese (bariatric surgery, BMI >= 35 kg/m^2) and nonobese surgical adults, fitted jointly to plasma, subcutaneous adipose-tissue microdialysate and retrodialysate data (Busse 2022). Clearance is split into a renally filtered part proportional to Cockcroft-Gault creatinine clearance on adjusted body weight and a non-filtered part scaled allometrically by adjusted body weight and linearly by time-varying mean arterial pressure; all volumes and intercompartmental flows scale allometrically with adjusted body weight (exponents 1 and 0.75, fixed). The deep compartment is attached to the shallow peripheral compartment, not to the central one. The interstitial-fluid concentration is a tissue factor times the shallow-peripheral concentration, Cisf = TF * C2, with TF 19% larger after than during anaesthesia; microdialysate concentrations are Cisf times a logit-normally distributed catheter relative recovery RR (obese vs nonobese typical values, inter-individual and inter-catheter variability), and retrodialysis observes 1 - RR. Plasma protein binding (~2%) is neglected, so Cc is both total and unbound."
+  description <- "Serial (catenary) three-compartment population PK model for intravenous meropenem in obese (bariatric surgery, BMI >= 35 kg/m^2) and nonobese surgical adults, fitted jointly to plasma, subcutaneous adipose-tissue microdialysate and retrodialysate data (Busse 2022). Clearance is split into a renally filtered part proportional to Cockcroft-Gault creatinine clearance on adjusted body weight and a non-filtered part scaled allometrically by adjusted body weight and linearly by time-varying mean arterial pressure; all volumes and intercompartmental flows scale allometrically with adjusted body weight (exponents 1 and 0.75, fixed). The deep compartment is attached to the shallow peripheral compartment, not to the central one. The interstitial-fluid concentration is a tissue factor times the shallow-peripheral concentration, Cisf = TF * C2, with TF 19% larger after than during anaesthesia; microdialysate concentrations are Cisf times a logit-normally distributed catheter relative recovery RR (obese vs nonobese typical values, inter-individual, inter-catheter and intra-catheter variability), and retrodialysis observes 1 - RR. Plasma protein binding (~2%) is neglected, so Cc is both total and unbound."
   reference <- "Busse D, Simon P, Schmitt L, Petroff D, Dorn C, Dietrich A, Zeitlinger M, Huisinga W, Michelet R, Wrigge H, Kloft C. Comparative Plasma and Interstitial Tissue Fluid Pharmacokinetics of Meropenem Demonstrate the Need for Increasing Dose and Infusion Duration in Obese and Non-obese Patients. Clin Pharmacokinet. 2022;61(5):655-672. doi:10.1007/s40262-021-01070-6. PMCID PMC9095536. Parameter estimates from Table 2; model structure from Figure 2, the Results equation for V, Q and CL, and the Table 2 footnotes; model-development steps from Supplementary Table S2."
   vignette <- "Busse_2022_meropenem"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -45,12 +45,12 @@ Busse_2022_meropenem <- function() {
       notes = "Busse 2022 CLCRCG_ABW: Cockcroft-Gault creatinine clearance with adjusted body weight as the weight term, in mL/min (not normalised to 1.73 m^2). Reference 87.9 mL/min, the median of all 30 patients (Table 1; Table 2 footnote c). Enters the renally filtered clearance CLRfilt linearly through the origin, CLRfilt = 5.48 * CRCL / 87.9. Cohort range 51.3-188 mL/min. Selected over Cockcroft-Gault on ideal, lean and total body weight and over BSA-de-indexed MDRD and CKD-EPI eGFR (Supplementary Table S2).",
       source_name = "CLCRCG_ABW"
     ),
-    MAP = list(
+    MEAN_ARTERIAL_PRESSURE = list(
       description = "Mean arterial blood pressure, time-varying",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying (Table 1 footnote a): intra-anaesthetic per-patient median 72.7 mmHg (range 50.0-105) and post-anaesthetic median 85.0 mmHg (48.3-130). Enters the non-filtered clearance linearly, CLnonfilt * (1 + 0.00618 * (MAP - 75)), 75 mmHg being the reference printed in Table 2 footnote e. Set MAP = 75 to reproduce the paper's simulations, which do not state a MAP value.",
+      notes = "Time-varying (Table 1 footnote a): intra-anaesthetic per-patient median 72.7 mmHg (range 50.0-105) and post-anaesthetic median 85.0 mmHg (48.3-130). Enters the non-filtered clearance linearly, CLnonfilt * (1 + 0.00618 * (MEAN_ARTERIAL_PRESSURE - 75)), 75 mmHg being the reference printed in Table 2 footnote e. Set MEAN_ARTERIAL_PRESSURE = 75 to reproduce the paper's simulations, which do not state a MAP value.",
       source_name = "MAP"
     ),
     INTRA_ANESTHESIA = list(
@@ -76,6 +76,14 @@ Busse_2022_meropenem <- function() {
       reference_category = NULL,
       notes = "Two microdialysis catheters per patient, one in the subcutaneous adipose tissue of each upper arm (Methods). Consumed by the ini() nesting syntax 'etaiov_logitrr_md ~ ... | MD_CATHETER', which gives each catheter its own relative-recovery random effect (the paper's intercatheter variability, logit-scale variance 0.157). No effect on Cc or Cisf. rxode2 draws the catheter effect per subject and catheter only when at least one subject has two or more MD_CATHETER levels; if the whole event table has a single level, rxSolve() fails, so add an evid = 2 record giving one subject a second level.",
       source_name = "catheter"
+    ),
+    MD_SAMPLE = list(
+      description = "Microdialysis sample identifier within a patient (unique integer per dialysate/retrodialysate sample across catheters)",
+      units = "(count)",
+      type = "categorical",
+      reference_category = NULL,
+      notes = "Consumed by the ini() nesting syntax 'etaiov_logitrr_md_sample ~ ... | MD_SAMPLE', which gives each dialysate or retrodialysate sample its own within-catheter relative-recovery random effect (the paper's intracatheter variability, logit-scale variance 0.515). Use distinct integers across both catheters of a patient (e.g. 1..12 on catheter 1, 13..24 on catheter 2) so sample draws nest within catheter rather than crossing across catheters. Plasma-only records may carry 1. No effect on Cc or Cisf. As with MD_CATHETER, at least one subject must carry two or more MD_SAMPLE levels for rxSolve() to draw per subject and sample.",
+      source_name = "sample"
     )
   )
 
@@ -99,7 +107,7 @@ Busse_2022_meropenem <- function() {
     # CLCRCG_ABW = 87.9 mL/min, ABW = 70.5 kg and MAP = 75 mmHg.
     lcl_renal <- log(5.48); label("Renally filtered clearance CLRfilt at CRCL 87.9 mL/min (L/h)") # Table 2 'CLRfilt scaled via CLCRCG_ABW' = 5.48 L/h (RSE 29.0%)
     lcl_nonren <- log(4.99); label("Non-filtered clearance CLnonfilt at ABW 70.5 kg and MAP 75 mmHg (L/h)") # Table 2 'CLnonfilt scaled via ABW' = 4.99 L/h (RSE 32.5%)
-    e_map_cl_nonren <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
+    e_mean_arterial_pressure_cl_nonren <- 0.00618; label("Linear mean arterial pressure effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
 
     # Distribution (Table 2; serial model of Figure 2). Values at ABW 70.5 kg.
     lvc <- log(7.24); label("Central volume V1 at ABW 70.5 kg (L)") # Table 2 'V1 scaled via ABW' = 7.24 L (RSE 10.7%)
@@ -138,6 +146,9 @@ Busse_2022_meropenem <- function() {
     # Intercatheter variability on logit(RR), one random effect per catheter
     etaiov_logitrr_md ~ 0.157 | MD_CATHETER # Table 2 'sigma2 Intercatheter RR' = 0.157 (logit scale)
 
+    # Intracatheter variability on logit(RR), one random effect per sample
+    etaiov_logitrr_md_sample ~ 0.515 | MD_SAMPLE # Table 2 'sigma2 Intracatheter RR' = 0.515 (logit scale)
+
     # Residual error (Table 2)
     addSd <- 0.0600; label("Additive residual error, plasma Cc (mg/L)") # Table 2 'sigma additive, plasma' = 0.0600 mg/L (RSE 28.2%)
     propSd <- 0.0843; label("Proportional residual error, plasma Cc (fraction)") # Table 2 'sigma proportional, plasma' = 8.43% CV (RSE 12.3%)
@@ -153,7 +164,8 @@ Busse_2022_meropenem <- function() {
     # Clearance: renally filtered part linear in CLCRCG_ABW plus a
     # non-filtered part scaled by ABW and mean arterial pressure
     cl_renal <- exp(lcl_renal) * (CRCL / 87.9)
-    cl_nonren <- exp(lcl_nonren) * abw_q * (1 + e_map_cl_nonren * (MAP - 75))
+    cl_nonren <- exp(lcl_nonren) * abw_q *
+      (1 + e_mean_arterial_pressure_cl_nonren * (MEAN_ARTERIAL_PRESSURE - 75))
     cl <- (cl_renal + cl_nonren) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * abw_v
@@ -183,9 +195,9 @@ Busse_2022_meropenem <- function() {
     Cisf <- tf_isf * peripheral1 / vp
 
     # Catheter relative recovery, logit-normal: obese / nonobese typical value,
-    # inter-individual and intercatheter random effects
+    # inter-individual, intercatheter and intracatheter (per-sample) random effects
     rr_md <- expit((1 - DIS_OBESE) * logitrr_md + DIS_OBESE * logitrr_md_obese +
-      etalogitrr_md + etaiov_logitrr_md)
+      etalogitrr_md + etaiov_logitrr_md + etaiov_logitrr_md_sample)
 
     # Microdialysate concentration. The paper used the integrated dialysate
     # approach (RR times the mean Cisf over the collection interval); here
