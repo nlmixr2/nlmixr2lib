@@ -10196,6 +10196,8 @@ navbar:
         href: articles/Navid_2016_theophylline_pbpk.html
       - text: "Theophylline pediatric asthma (elDesoky 1997)"
         href: articles/elDesoky_1997_theophylline_pediatric_asthma.html
+      - text: "Thiamine (Gallant 2021)"
+        href: articles/Gallant_2021_thiamine.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
       - text: "Thiotepa (Brooks 2026)"
@@ -12467,6 +12469,7 @@ articles:
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
   - articles/Gall_2023_intestinal_epithelium_toxicity
+  - articles/Gallant_2021_thiamine
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk
   - articles/Galluppi_2016_BIIB023
