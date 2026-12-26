@@ -1,0 +1,351 @@
+---
+title: "Danofloxacin against Escherichia coli in piglet ileum ultrafiltrate (Yang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danofloxacin against Escherichia coli in piglet ileum ultrafiltrate (Yang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Yang 2021 implanted ultrafiltration probes in the ileal lumen of six piglets,
+gave a single 2.5 mg/kg intramuscular dose of danofloxacin, and incubated the
+collected ultrafiltrate (free luminal drug) for 24 h with the enteropathogenic
+*Escherichia coli* strain HP501 (O158). The 24 h change in bacterial count was
+related to two PK/PD indices with the same inhibitory sigmoid Emax equation,
+and both fits are reported side by side in Table 5. They are packaged as two
+model files that share this article:
+
+| Model file | PK/PD index | Covariate | Source |
+|---|---|---|---|
+| `Yang_2021_danofloxacin_pig_ileum_aucmic`  | AUC24h/MIC (h)      | `AUC_DANOFLOXACIN_ILEUM` (h*ug/mL) | Table 5, AUC24h/MIC column; Figure 4A |
+| `Yang_2021_danofloxacin_pig_ileum_cmaxmic` | Cmax/MIC (unitless) | `CMAX_DANOFLOXACIN_ILEUM` (ug/mL)  | Table 5, Cmax/MIC column; Figure 4B |
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2021_danofloxacin_pig_ileum_aucmic"))$reference`
+* Article: <https://doi.org/10.1038/s41598-020-80272-7> (PMCID: PMC7804201, open access)
+
+Neither model has a PK component. WinNonlin fitted the plasma to a
+two-compartment model but Table 2 reports only its half-life, clearance and
+Vss, and the ultrafiltrate was analysed non-compartmentally, so exposure
+enters as a covariate that each model divides by its fixed `mic` (0.5 ug/mL).
+
+```{r descriptions, results = "asis"}
+model_names <- paste0("Yang_2021_danofloxacin_pig_ileum_", c("aucmic", "cmaxmic"))
+for (m in model_names) {
+  cat("**`", m, "`** -- ", rxode2::rxode(readModelDb(m))$description, "\n\n", sep = "")
+}
+```
+
+# Population
+
+Six healthy castrated male crossbred piglets (Duroc x Landrace), 21-35 kg,
+from a Harbin breeding farm. After 12 h fasting, each was anaesthetised
+(atropine premedication, propofol induction, isoflurane maintenance) and an
+ultrafiltration probe was placed in the ileal lumen 10 cm from the caecum.
+Danofloxacin 2.5 mg/kg was injected intramuscularly 72 h after implantation.
+Plasma was sampled at 0-24 h and ultrafiltrate at 0-48 h, and both were
+assayed by HPLC-fluorescence (LOQ 0.01 ug/mL).
+
+* **Susceptibility (Table 3):** MIC 0.5 ug/mL, MBC 0.5 ug/mL and MPC
+  4 ug/mL in Mueller-Hinton broth. The broth MIC is the index denominator.
+* **Ex vivo kill (Figure 4):** each ultrafiltrate sample was incubated with
+  about 1.49 x 10^6 CFU/mL of HP501 for 24 h. E is the change in log10 CFU/mL
+  from the inoculum, so it is positive for drug-free samples (net growth) and
+  negative when the drug kills.
+
+```{r population}
+p <- readModelDb("Yang_2021_danofloxacin_pig_ileum_aucmic")()$population
+str(p[c("species", "n_subjects", "weight_range", "sex_female_pct", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Equation / parameter | Value (AUC24h/MIC / Cmax/MIC fit) | Source location |
+|---|---|---|
+| `Cc = e0 - imax * idx^hill / (ec50^hill + idx^hill)` | n/a | Materials and methods, 'PK-PD integration for DAN in ileum ultrafiltrate' (`E = Emax - (Emax - E0) * C^N / (EC50^N + C^N)`); Results print the fitted form `E = 2.32 - 6.67 * C^4.51 / (114.78^4.51 + C^4.51)` |
+| `idx = AUC_DANOFLOXACIN_ILEUM / mic` or `CMAX_DANOFLOXACIN_ILEUM / mic` | n/a | Materials and methods, 'PK-PD integration for DAN in ileum ultrafiltrate' (index from the in vitro MIC and the ultrafiltrate PK); Table 4 |
+| `e0` | 2.32 / 2.32 log10 CFU/mL | Table 5, row 'Emax' (the drug-free growth; see Assumptions) |
+| `limax` | 6.67 / 6.69 log10 CFU/mL | Table 5, row 'Emax - E0'; Results equation coefficient 6.67 |
+| `lec50` | 114.78 h / 4.79 | Table 5, row EC50 |
+| `lhill` | 4.51 / 4.46 | Table 5, row N |
+| `mic` | 0.5 ug/mL (FIXED) | Table 3, MIC in MH broth |
+| `addSd` | 0 (FIXED) | Not reported; Table 5 gives only R^2 = 0.99 and AIC (131.23 / 131.25) |
+| Covariate reference values | AUC0-24 85.32 h*ug/mL; Cmax 6.66 ug/mL | Table 2, Ultrafiltrate column |
+
+# Gate 1 -- the packaged models reproduce the Table 5 targets
+
+Table 5 lists the index needed for bacteriostasis (E = 0), a 3 log10 kill
+(E = -3) and a 4 log10 kill (E = -4) for each fit. The packaged parameters must
+reproduce them, both by solving the model and in closed form.
+
+```{r gate1-params}
+tab5 <- tibble::tribble(
+  ~fit,      ~e0,  ~imax, ~ec50,  ~hill, ~E_table5_e0, ~t0,    ~t3,    ~t4,
+  "aucmic",  2.32, 6.67,  114.78, 4.51,  -4.36,        99.85,  155.57, 218.02,
+  "cmaxmic", 2.32, 6.69,  4.79,   4.46,  -4.37,        4.16,   6.49,   9.05
+)
+
+# The transcription above must equal what the packaged models carry.
+packaged <- bind_rows(lapply(c("aucmic", "cmaxmic"), function(f) {
+  ini <- rxode2::rxode(readModelDb(paste0("Yang_2021_danofloxacin_pig_ileum_", f)))$iniDf
+  v <- setNames(ini$est, ini$name)
+  tibble(fit = f, e0 = v[["e0"]], imax = exp(v[["limax"]]),
+         ec50 = exp(v[["lec50"]]), hill = exp(v[["lhill"]]), mic = v[["mic"]])
+}))
+stopifnot(
+  isTRUE(all.equal(packaged$e0, tab5$e0)),
+  isTRUE(all.equal(packaged$imax, tab5$imax)),
+  isTRUE(all.equal(packaged$ec50, tab5$ec50)),
+  isTRUE(all.equal(packaged$hill, tab5$hill)),
+  all(packaged$mic == 0.5)
+)
+```
+
+```{r solve-helper}
+# Solve one static exposure per row of the chosen fit; `exposure` is the
+# absolute covariate (AUC24h in h*ug/mL or Cmax in ug/mL). The result is keyed
+# by an explicit column so it never depends on row order.
+solve_static <- function(fit, exposure) {
+  mod <- readModelDb(paste0("Yang_2021_danofloxacin_pig_ileum_", fit))
+  covname <- if (fit == "aucmic") "AUC_DANOFLOXACIN_ILEUM" else "CMAX_DANOFLOXACIN_ILEUM"
+  ev <- data.frame(id = seq_along(exposure), time = 24, evid = 0, amt = NA_real_,
+                   key = seq_along(exposure))
+  ev[[covname]] <- exposure
+  # One row per exposure level and no etas, so rxode2's note that the
+  # multi-subject solve has no omega is expected; muffle only that warning.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, keep = "key", returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  stopifnot(nrow(out) == length(exposure), !anyNA(out$Cc))
+  out$Cc[order(out$key)]
+}
+```
+
+```{r gate1}
+gate1 <- tab5 |>
+  tidyr::pivot_longer(c(t0, t3, t4), names_to = "level", values_to = "index") |>
+  mutate(E_target = c(t0 = 0, t3 = -3, t4 = -4)[level])
+gate1$E_model <- NA_real_
+for (f in c("aucmic", "cmaxmic")) {
+  i <- gate1$fit == f
+  gate1$E_model[i] <- solve_static(f, gate1$index[i] * 0.5)
+}
+# Closed-form inverse: the index at which the packaged curve reaches E_target.
+gate1 <- gate1 |>
+  mutate(frac = (e0 - E_target) / imax,
+         index_model = ec50 * (frac / (1 - frac))^(1 / hill))
+gate1 |>
+  select(fit, E_target, index, index_model, E_model) |>
+  dplyr::rename("Fit" = fit, "Target E (log10)" = E_target,
+                "Table 5 index" = index, "Model index at target" = index_model,
+                "Model E at Table 5 index" = E_model) |>
+  knitr::kable(digits = 3)
+
+# GATE 1: the solved model is within 0.01 log10 of every target, and the
+# closed-form inverse within 0.15% of every printed index (the inputs are
+# printed to 3-4 significant figures).
+stopifnot(
+  all(abs(gate1$E_model - gate1$E_target) < 0.01),
+  all(abs(gate1$index_model / gate1$index - 1) < 0.0015)
+)
+```
+
+All six targets are reproduced. The Methods text says the bactericidal level
+is E = -1 and elimination E = -3, but Table 5 lists E = -3 (bactericidal) and
+E = -4 (elimination), and only Table 5's levels reproduce the printed indices;
+the Results text gives the Cmax/MIC bacteriostatic target as 4.14 where
+Table 5 and the model give 4.16.
+
+The span matters. With `imax = e0 - E0 = 2.32 + 4.36 = 6.68` instead of the
+printed 6.67, the AUC24h/MIC targets would shift to 99.80, 155.32 and 216.67 h;
+the 4-log value no longer matches. The packaged span is the one in the
+paper's own numeric equation.
+
+```{r gate1b}
+span668 <- 114.78 * (c(2.32, 5.32, 6.32) / 6.68 / (1 - c(2.32, 5.32, 6.32) / 6.68))^(1 / 4.51)
+round(span668, 2)
+stopifnot(abs(span668[3] - 218.02) > 1)
+```
+
+# Gate 2 -- the MIC splits the published indices
+
+Table 4 reports the indices at the in vivo exposure after 2.5 mg/kg. The
+Table 2 ultrafiltrate AUC0-24 and Cmax divided by the 0.5 ug/mL MIC (and the
+AUC by the 4 ug/mL MPC) must give them back.
+
+```{r gate2}
+tab2_uf <- c(auc024 = 85.32, cmax = 6.66)
+tab4 <- c(aucmic = 170.64, aucmpc = 21.33, cmaxmic = 13.32, cmaxmpc = 1.67)
+recon <- c(aucmic = tab2_uf[["auc024"]] / 0.5, aucmpc = tab2_uf[["auc024"]] / 4,
+           cmaxmic = tab2_uf[["cmax"]] / 0.5, cmaxmpc = tab2_uf[["cmax"]] / 4)
+rbind(Table4 = tab4, Reconstructed = recon)
+# GATE 2: within the rounding of the printed indices.
+stopifnot(all(abs(recon - tab4) < 0.01))
+```
+
+# Gate 3 -- the two fits describe the same ex vivo data
+
+In the ex vivo design every ultrafiltrate sample is incubated at its own
+constant concentration for 24 h, so its AUC24h is exactly 24 times its
+concentration; the Figure 4A and 4B points are the same samples on axes that
+differ by that factor (the highest point sits at about 385 h and 16). The two
+fits should then agree once the AUC fit is evaluated at 24 times the
+concentration, and their EC50 values should differ by a factor of about 24.
+
+```{r gate3}
+conc <- seq(0, 10, by = 0.05)   # ug/mL, sample concentration
+cmp <- tibble(conc = conc,
+              E_auc = solve_static("aucmic", 24 * conc),
+              E_cmax = solve_static("cmaxmic", conc))
+c(ec50_ratio = 114.78 / 4.79,
+  max_abs_diff = max(abs(cmp$E_auc - cmp$E_cmax)))
+# GATE 3: EC50 ratio within 0.2% of 24, and the two curves within 0.05 log10
+# over the whole concentration range.
+stopifnot(
+  abs(114.78 / 4.79 / 24 - 1) < 0.002,
+  max(abs(cmp$E_auc - cmp$E_cmax)) < 0.05
+)
+```
+
+# Replicating Figure 4 -- the fitted sigmoids
+
+```{r figure-4, fig.height = 6, fig.cap = "Replicates the fitted curves of Figure 4 of Yang 2021 (A: AUC24h/MIC, B: Cmax/MIC). Dashed lines mark E = 0, -3 and -4 and the Table 5 targets."}
+sweep <- bind_rows(
+  tibble(panel = "A: AUC24h/MIC (h)", index = seq(0, 400, by = 2)) |>
+    mutate(E = solve_static("aucmic", index * 0.5)),
+  tibble(panel = "B: Cmax/MIC", index = seq(0, 20, by = 0.1)) |>
+    mutate(E = solve_static("cmaxmic", index * 0.5))
+)
+marks <- gate1 |>
+  mutate(panel = ifelse(fit == "aucmic", "A: AUC24h/MIC (h)", "B: Cmax/MIC"))
+ggplot(sweep, aes(index, E)) +
+  geom_line(colour = "blue") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey60") +
+  geom_point(data = marks, aes(index, E_target), colour = "red") +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  labs(x = "PK/PD index", y = "E (24 h change, log10 CFU/mL)") +
+  theme_bw()
+```
+
+```{r figure-gate}
+# The published panels start at about +2.3 and level off at about -4.3 by the
+# right-hand edge of each axis (400 h and 20).
+ends <- sweep |> group_by(panel) |> summarise(start = first(E), end = last(E))
+ends
+stopifnot(all(abs(ends$start - 2.32) < 1e-12), all(abs(ends$end + 4.3) < 0.1))
+```
+
+# Effect at the in vivo exposure and the dose calculation
+
+At the in vivo mean exposure after 2.5 mg/kg (Table 4: AUC/MIC 170.64 h,
+Cmax/MIC 13.32) both models predict more than a 3 log10 kill:
+
+```{r in-vivo}
+c(aucmic = solve_static("aucmic", 85.32), cmaxmic = solve_static("cmaxmic", 6.66))
+stopifnot(solve_static("aucmic", 85.32) < -3, solve_static("cmaxmic", 6.66) < -3)
+```
+
+Yang 2021 then computed doses from `Dose = (AUC/MIC) * CL * MIC / (fu * F)`
+with fu = 1 for ultrafiltrate (Table 6). F is not stated. The clearance that
+reproduces the doses is the ultrafiltrate CL of Table 2 read in mL/h/kg
+(29.56), which equals Dose / AUC0-24 (2.5 / 85.32 = 0.0293 L/h/kg):
+
+```{r dose}
+dose_tab <- tibble(level = c("bacteriostatic (E = 0)", "bactericidal (E = -3)",
+                             "elimination (E = -4)"),
+                   target = c(99.85, 155.57, 218.02),
+                   dose_table6 = c(1.49, 2.42, 3.24)) |>
+  mutate(dose_cl = target * 0.5 * 29.56 / 1000,
+         cl_implied = dose_table6 / (target * 0.5) * 1000)
+dose_tab |>
+  dplyr::rename("Level" = level, "AUC24h/MIC target (h)" = target,
+                "Table 6 dose (mg/kg)" = dose_table6,
+                "Dose with CL 29.56 mL/h/kg" = dose_cl,
+                "CL implied by Table 6 (mL/h/kg)" = cl_implied) |>
+  knitr::kable(digits = 3)
+# The bacteriostatic and elimination doses share one implied clearance
+# (within 0.5%, the rounding of a 3-significant-figure dose), 1% above the
+# Table 2 mean; the bactericidal dose does not (see Errata).
+stopifnot(
+  abs(dose_tab$cl_implied[1] / dose_tab$cl_implied[3] - 1) < 0.005,
+  abs(dose_tab$cl_implied[1] / 29.56 - 1) < 0.015,
+  dose_tab$cl_implied[2] / dose_tab$cl_implied[1] - 1 > 0.03
+)
+```
+
+# Why there is no PKNCA section
+
+PKNCA validation does not apply. The two models are pharmacodynamic only: Yang
+2021 published non-compartmental ultrafiltrate PK and only summary
+quantities of the plasma two-compartment fit (Table 2), so there is no
+simulated concentration-time profile to integrate. The Table 2 exposures are
+used as *inputs* instead, and Gate 2 checks them against the published
+indices.
+
+# Assumptions, deviations and errata
+
+**Adjudicated readings**
+
+- **Parameter roles.** The Methods define E0 as the change in the drug-free
+  control and Emax as the change with drug, but Table 5 prints 'Emax' = 2.32
+  (positive, the drug-free growth) and 'E0' = -4.36 / -4.37 (the saturating
+  kill). The Results print the fitted AUC24h/MIC curve with numbers,
+  `E = 2.32 - 6.67 * C^4.51 / (114.78^4.51 + C^4.51)`, which starts at +2.32
+  and falls; Figure 4 shows the same. The packaged models use canonical roles:
+  `e0` = 2.32 (zero exposure) and `imax` = the Table 5 'Emax - E0' span. No
+  value was changed.
+- **Span, not plateau.** `imax` is the printed span (6.67 / 6.69). For the
+  AUC24h/MIC fit this puts the plateau at -4.35 rather than the Table 5 -4.36;
+  only the printed span reproduces the Table 5 targets (Gate 1).
+- **Index units.** Table 5 prints the unit 'h' for EC50 in both columns; it
+  applies to AUC24h/MIC only. Cmax/MIC is unitless.
+
+**Source inconsistencies (not resolved, no value adjusted)**
+
+- **Target levels.** The Methods give the bactericidal level as E = -1 ('a
+  99.9% decrease', which is 3 log10) and elimination as E = -3; Table 5 and
+  Table 6 use E = -3 and E = -4. Table 5 is self-consistent with the fitted
+  parameters (Gate 1) and is followed.
+- **Bactericidal dose.** Table 6 gives 2.42 mg/kg for E = -3, but the dose
+  equation with the clearance implied by the other two doses gives 2.32 mg/kg
+  (2.30 with the Table 2 mean CL). 2.42 is probably a misprint of 2.32.
+- **Clearance units.** Table 2 prints CL in L/h/kg: 29.56 for ultrafiltrate
+  and 15.94 for plasma. Dose / AUC0-24 gives 0.0293 L/h/kg for ultrafiltrate,
+  so 29.56 is in mL/h/kg. For plasma, Dose / AUC0-24 = 2.5 / 4.31 = 0.58 L/h/kg,
+  which matches neither 15.94 L/h/kg nor 15.94 mL/h/kg. The plasma clearance
+  is not used by the models.
+- **Ultrafiltrate MRT and Vss.** The ultrafiltrate column of Table 2 also
+  reports Vss and MRT; these are matrix-specific non-compartmental quantities
+  and are not used.
+
+**Not reported by the paper**
+
+- **No residual error and no variability.** Only R^2 and AIC are given for
+  each fit, so `addSd` is FIXED at 0 and no eta parameters are present. The
+  models are for deterministic typical-value simulation and cannot produce a
+  VPC.
+- **No structural PK model.** The plasma two-compartment fit is reported only
+  as T1/2, CL and Vss, with no absorption rate, central volume or
+  intercompartmental clearance, so it cannot be rebuilt; the ultrafiltrate was
+  analysed non-compartmentally.
+- **The in vitro time-kill curves (Figure 3) are descriptive;** no model form
+  or parameters are reported, so there is no time-kill model to package.
+- **Starting inoculum.** The models predict the change from the inoculum
+  (about 1.49 x 10^6 CFU/mL, 6.17 log10); to obtain an absolute count, add
+  the change to the user's own starting log10 CFU/mL.
+- No erratum or correction was found on Europe PMC (checked 2026-12-26).
