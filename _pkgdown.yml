@@ -3072,6 +3072,8 @@ navbar:
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
+      - text: "Doxorubicin mcf7 (Frieler 2021)"
+        href: articles/Frieler_2021_doxorubicin.html
       - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
         href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin mdamb231 pk (McKenna 2017)"
@@ -3088,6 +3090,8 @@ navbar:
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Doxorubicin ngqd mcf7 (Frieler 2021)"
+        href: articles/Frieler_2021_doxorubicin.html
       - text: "Doxorubicin rat qsp (Sang 2021)"
         href: articles/Sang_2021_doxorubicin_cardiotoxicity.html
       - text: "Doxorubicin sorafenib c1 mouse (Choi 2021)"
@@ -12442,6 +12446,7 @@ articles:
   - articles/Friberg_2002_paclitaxel
   - articles/Friberg_2012_voriconazole
   - articles/Friedrich_2014_evacetrapib
+  - articles/Frieler_2021_doxorubicin
   - articles/Frobel_2013_ciclosporin
   - articles/Frohlich_2018_mRNA_translation
   - articles/Fromage_2025_mycophenolic_acid

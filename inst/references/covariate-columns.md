@@ -8669,6 +8669,18 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Tompkins_2026_romidepsin_rlu.R`, `Tompkins_2026_romidepsin_rlu_oneglo.R`, `Tompkins_2026_romidepsin_rfu.R`.
 - **Notes:** Specific scope because the value is bound to romidepsin and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (ng/mL siblings `CONC_ADA_NGML`, `CONC_VORI_NGML`). The founding paper also labels each level with `AUC0-24h = 24 * C` (ng*h/mL); that is a relabelling of the same static concentration and needs no separate column. The concentration is a nominal medium concentration in RPMI with 10% FBS, in which the founding paper estimates the unbound fraction at up to about 15%, so models driven by this column carry medium potencies, not unbound or human-plasma potencies.
 
+### CONC_DOXORUBICIN_UGML (**canonical for static in-vitro doxorubicin concentration applied to a cancer-cell culture**)
+- **Description:** Doxorubicin concentration applied to the medium of an in-vitro cell culture and held constant over the experiment, supplied as an exogenous covariate that drives the drug effect on cell growth. For a nanocarrier formulation it is the doxorubicin content of the complex, not the carrier concentration.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the driver `D` of the growth-rate reduction `eps = imax * D / (D + ic50)`; 0 for untreated (or carrier-only) control wells. Founding values: 0.00005, 0.0005, 0.005 and 0.05 ug/mL over 14 days.
+- **Source aliases:**
+  - `D` -- Frieler 2021 Section 2.7 (Emax drug-efficacy equation).
+  - `DOX concentration` / `ug/ml Dox` -- Frieler 2021 Figures 1, 4 and 5.
+- **Example models:** `Frieler_2021_doxorubicin_mcf7.R`, `Frieler_2021_doxorubicin_ngqd_mcf7.R`.
+- **Notes:** Specific scope because the value is bound to doxorubicin and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family. Distinct from `CONC_DNA_BOUND_MAX_DOXORUBICIN_NM`, which is a summary of the simulated DNA-bound intracellular concentration, not the applied medium concentration. Mody 2023 uses an unregistered `CONC_DOXORUBICIN` column in uM for the same concept; convert with the molecular weight of the salt the source used.
+
 ### CONC_IMIPENEM_MGL (**canonical for in-vitro imipenem concentration driving an antibacterial PD or receptor-binding model**)
 - **Description:** Unbound imipenem concentration applied to an in-vitro bacterial system, supplied externally as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and the `CP_<DRUG>` plasma-PD-driver family. Used both time-varying (hollow-fiber infection model growth medium, driving the bacterial-kill PD effect) and static (60-min whole-cell penicillin-binding-protein binding assay, scaling the rate of net influx and PBP access).
 - **Units:** mg/L
