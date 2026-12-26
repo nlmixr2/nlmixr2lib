@@ -5400,6 +5400,28 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 
 ---
 
+## Epidemic population (SIR) states
+
+Population-level compartmental epidemic states for susceptible-infectious-removed (SIR) and SIR-plus-vaccination models of community disease surveillance. Distinct from within-host cellular states (`target` / `infected`) and antimicrobial bacterial subpopulations (`S` / `R`).
+
+### susceptible (**canonical epidemic susceptible population pool**)
+- **Type:** compartment
+- **Role:** Susceptible (potential-case) population pool in a compartmental SIR-type epidemic model, depleted at rate `kin * susceptible` as individuals transition into the `infectious` pool.
+- **Source aliases:**
+  - `A` (PSIP CPS, potential symptomatic influenza population cases per sentinel) -- used in `Otani_2022_influenza.R` (Figure 1, Table 1, Supplementary Material 1).
+- **Example models:** `Otani_2022_influenza.R` (founding example; initialised at `rbase_susceptible` = 540.91 cases per sentinel).
+- **Notes:** Ratified by the maintainers 2026-12-07. Distinct from `S`, which denotes a susceptible bacterial subpopulation in in-vitro time-kill PK/PD models.
+
+### infectious (**canonical epidemic infectious population pool**)
+- **Type:** compartment
+- **Role:** Actively infectious (symptomatic-case) population pool in a compartmental SIR-type epidemic model, fed from `susceptible` at rate `kin * susceptible` and cleared first-order into the removed/immune pool at rate `kout * infectious`. Its single-output observation alias is `Cinfectious`.
+- **Source aliases:**
+  - `B` (SIP CPS, symptomatic influenza population cases per sentinel) -- used in `Otani_2022_influenza.R` (Figure 1, Table 1, Supplementary Material 1).
+- **Example models:** `Otani_2022_influenza.R` (founding example; seeded by a 0.01 cases/sentinel bolus lagged by `tlag` to realise the Phoenix NLME `sequence{A = A0; sleep(Tlag); B = Basepop}` onset).
+- **Notes:** Ratified by the maintainers 2026-12-07. Distinct from `infected`, which denotes productively infected host cells in within-host target-cell-limited viral-dynamics models.
+
+---
+
 ## Airway interstitial-fluid (ISF) mAb / target species
 
 Airway interstitial-fluid (ISF) species of the Rymut 2023 mechanistic anti-tryptase mAb (MTPS9579A) PK/PD model (`Rymut_2023_anti_tryptase.R`), where free mAb and mAb-monomer complex are delivered from the systemic circulation to the airway ISF via lymph flow.

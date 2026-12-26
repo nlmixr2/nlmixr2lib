@@ -1,0 +1,477 @@
+---
+title: "Seasonal influenza SIR+V model (Otani 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Seasonal influenza SIR+V model (Otani 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model, include = FALSE}
+mod <- readModelDb("Otani_2022_influenza")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2022;11(1):44-54](https://doi.org/10.1002/psp4.12732)
+* Open-access full text: [PMC8752114](https://pmc.ncbi.nlm.nih.gov/articles/PMC8752114/)
+
+> **Published-parameter warning (unusable for prospective epidemic prediction as printed):**
+> The model file encodes the verbatim final estimates reported in Table 1 and Supplementary Material 1 (Phoenix NLME model text) of Otani et al. (2022). Two severe scale discrepancies exist in the published values:
+>
+> 1. **Transmission slope (`beta_trans`, published as `Slope`):** Table 1 prints `theta_Slope = 0.5475` (bootstrap mean `0.5659`, 95% CI `0.4208-0.7855`) with no unit or scale factor, while Supplementary Material 1 prints `fixef(tvSlope = c(0, 9.145, ))`, copying `omega^2_Slope = 9.145` into the fixed effect. With the Table 1 values (`Slope = 0.5475`, `A0 = 540.91`, `Kout = 0.1786 /week`), the paper's own formula `R0 = Slope * A0 / Kout` gives `1658` rather than Table 4's seasonal `R0` of `1.29-3.87` (mean `2.12 +/- 0.95`), and a typical-value solve peaks at `~529` cases/sentinel within `~0.35 weeks` of onset rather than the observed Tokyo peaks of `30-65` cases/sentinel unfolding over `6-10 weeks` (Figure S1).
+> 2. **Inter-seasonal variances (`omega^2`):** Both Table 1 and Supplementary Material 1 list log-scale variances `omega^2 = 4.364` to `11.30` on exponential `tvP * exp(etaP)` parameters, which imply multiplicative 95% ranges spanning two to three orders of magnitude. At the same time, the Results text reports `sqrt(11.30) = 3.36 weeks` as if it were an additive standard deviation in weeks.
+>
+> Per library policy, the published Table 1 values are reproduced verbatim without silent re-scaling. Validation below verifies the structural SIR+V ODE encoding (onset lag, mass conservation, exact Kermack-McKendrick peak and final-size identities, dimensional analysis), checks the vaccination preventive-effect algebra against Tables 2-3, and diagnoses the `Slope` and `omega^2` discrepancies explicitly.
+
+# Population and surveillance context
+
+Otani et al. (2022) analysed weekly ecological surveillance counts of symptomatic influenza population cases per sentinel (SIP CPS), diagnosed mainly by rapid influenza diagnostic test (RIDT; sensitivity 73-86%, specificity 97-100%), from Japan's National Epidemiological Surveillance of Infectious Diseases (NESID) operated by the National Institute of Infectious Diseases (NIID). Model development used data from >400 sentinel clinics in Tokyo (covering an approximate catchment population of 10,000,000; Figure 1), and external validation used Hokkaido prefecture (Figure S4). Each influenza season ran from week 36 (September) to week 35 (August of the following year), spanning 2010/2011 through 2018/2019 (9 seasons listed in Table 4 and Figure S1, referred to as "10 influenza seasons" in the article text). Pre-2009 seasons were excluded prior to emergence of pandemic A/H1N1/09 (`A/H1pdm09`), and post-2019 seasons were excluded because of the COVID-19 pandemic.
+
+Preseasonal hemagglutination-inhibition (HI; printed as `H1` in the source) antibody seropositivity fractions (`PositiveAb_i`, Figure S2) and isolated virus strain fractions (`VirusFrac_i`) were collected per season for four circulating strains (`A/H1pdm09`, `A/H3N2`, `B/Victoria`, `B/Yamagata`) and four age groups (`<=4`, `5-14`, `15-69`, and `>=70` years). The same demographic metadata are available programmatically via `rxode2::rxode(readModelDb("Otani_2022_influenza"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is also recorded inline in `inst/modeldb/therapeuticArea/Otani_2022_influenza.R`. Table 1 below summarises all parameters and equations alongside their source locations.
+
+```{r source-trace}
+source_trace <- tibble::tribble(
+  ~Symbol, ~`Encoded value`, ~Units, ~`Source location`,
+  "lkout (kout)", "log(0.1786)", "1/week", "Table 1 'thetaKout (/week)' = 0.1786 (BS 0.1789, 95% CI 0.1239-0.2256); Suppl. 5 fixef(tvKout)",
+  "ltlag (tlag)", "log(16.51)", "week", "Table 1 'thetaTlag (week)' = 16.51 (BS 16.06, 95% CI 9.854-20.12); Suppl. 5 fixef(tvTlag)",
+  "lvacc_pow_h1n1pdm09", "log(1.794)", "unitless", "Table 1 'thetaVirus A/H1pdm09' = 1.794 (BS 1.815, 95% CI 1.594-2.100); Suppl. 5 fixef(tvthetabac1)",
+  "lvacc_pow_h3n2", "log(1.797)", "unitless", "Table 1 'thetaVirus A/H3N2' = 1.797 (BS 1.821, 95% CI 1.533-2.132); Suppl. 5 fixef(tvthetabac2)",
+  "lvacc_pow_bvictoria", "log(1.921)", "unitless", "Table 1 'thetaVirus B/Victoria' = 1.921 (BS 1.939, 95% CI 1.657-2.216); Suppl. 5 fixef(tvthetabac3)",
+  "lvacc_pow_byamagata", "log(1.917)", "unitless", "Table 1 'thetaVirus B/Yamagata' = 1.917 (BS 1.935, 95% CI 1.672-2.272); Suppl. 5 fixef(tvthetabac4)",
+  "lrbase_susceptible (A0)", "log(540.91)", "cases/sentinel", "Table 1 'thetaA0 (PSIP CPS baseline)' = 540.91 (BS 558.86, 95% CI 412.52-794.60); Suppl. 5 fixef(tvA0)",
+  "lbeta_trans (Slope)", "log(0.5475)", "not stated (implicit 1/(cases/sentinel*week))", "Table 1 'thetaSlope' = 0.5475 (BS 0.5659, 95% CI 0.4208-0.7855); Suppl. 5 has typo tvSlope = 9.145",
+  "etalkout", "9.291 (variance)", "unitless (log scale)", "Table 1 'omega2Kout' = 9.291 (shrinkage 0.6919); Suppl. 5 ranef(diag(etaKout))",
+  "etaltlag", "11.30 (variance)", "unitless (log scale)", "Table 1 'omega2Tlag' = 11.30 (shrinkage 0.7683); Suppl. 5 ranef(diag(etaTlag))",
+  "etalvacc_pow_h1n1pdm09", "4.401 (variance)", "unitless (log scale)", "Table 1 'omega2thetaVirus A/H1pdm09' = 4.401 (shrinkage 0.8647); Suppl. 5 ranef(diag(etathetabac1))",
+  "etalvacc_pow_h3n2", "4.364 (variance)", "unitless (log scale)", "Table 1 'omega2thetaVirus A/H3N2' = 4.364 (shrinkage 0.8515); Suppl. 5 ranef(diag(etathetabac2))",
+  "etalrbase_susceptible", "10.65 (variance)", "unitless (log scale)", "Table 1 'omega2A0' = 10.65 (shrinkage 0.5707); Suppl. 5 ranef(diag(etaA0))",
+  "etalbeta_trans", "9.145 (variance)", "unitless (log scale)", "Table 1 'omega2Slope' = 9.145 (shrinkage 0.8207); Suppl. 5 ranef(diag(etaSlope))",
+  "propSd", "0.6244", "fraction", "Table 1 'sigmaprop' = 0.6244; Suppl. 5 fixef(CMultStdev = c(0, 0.6244, ))",
+  "addSd", "0.1317", "cases/sentinel", "Table 1 'sigmaadd' = 0.1317; Suppl. 5 error(CEps = 0.1317)",
+  "Basepop seed bolus", "0.01 (event amt)", "cases/sentinel", "Methods ('Baseline was arbitrarily fixed to ... 0.01'); Suppl. 5 sequence{A=A0; sleep(Tlag); B=Basepop}",
+  "preventive_effect", "sum_i (Frac_i * (1 - Seropos_i))^pow_i", "unitless", "Methods, Figure 1, Table 1 footnote, Suppl. 5 VacEffect",
+  "d/dt(susceptible), d/dt(infectious)", "-kin * susceptible; kin * susceptible - kout * infectious", "cases/sentinel/week", "Methods, Figure 1, Table 1 footnote, Suppl. 5 deriv(A), deriv(B)"
+)
+
+knitr::kable(source_trace, caption = "Source trace for Otani 2022 SIR+V model parameters and equations.")
+```
+
+## Dimensional analysis
+
+Every ODE right-hand side and derived rate is checked dimensionally below (using `CPS` = cases per sentinel and `wk` = week):
+
+```{r dimensional-analysis}
+dim_tab <- tibble::tribble(
+  ~Expression, ~`Component units`, ~`Resulting unit`, ~`Target unit`,
+  "preventive_effect = sum_i (FRAC_i * (1 - SEROPOS_i))^vacc_pow_i", "(fraction * fraction)^unitless", "unitless", "unitless",
+  "kin = beta_trans * infectious * preventive_effect", "[1 / (CPS * wk)] * [CPS] * [unitless]", "1/wk", "1/wk",
+  "d/dt(susceptible) = -kin * susceptible", "[1/wk] * [CPS]", "CPS/wk", "CPS/wk",
+  "d/dt(infectious) = kin * susceptible - kout * infectious", "[1/wk] * [CPS] - [1/wk] * [CPS]", "CPS/wk", "CPS/wk",
+  "susceptible(0) = rbase_susceptible", "CPS", "CPS", "CPS",
+  "alag(infectious) = tlag (seed bolus amt = 0.01 CPS)", "wk (lag); CPS (bolus)", "wk; CPS", "wk; CPS",
+  "Cinfectious ~ add(addSd) + prop(propSd)", "addSd: CPS; propSd * CPS: CPS", "CPS", "CPS"
+)
+
+knitr::kable(dim_tab, caption = "Dimensional analysis of every state, rate, and residual term in Otani_2022_influenza.")
+```
+
+Table 1 does not print units for `theta_Slope`, but dimensional consistency of `kin = beta_trans * infectious * preventive_effect` (where `kin` is in `1/week` and `infectious` is in `cases/sentinel`) uniquely fixes its implicit unit as `1 / ((cases/sentinel) * week)`. The Phoenix NLME combined error statement `observe(CObs = B + CEps * sqrt(1 + B^2 * (CMultStdev/sigma())^2))` with `CEps = 0.1317` and `CMultStdev = 0.6244` has conditional variance `sigma^2 + (CMultStdev * B)^2 = 0.1317^2 + (0.6244 * B)^2`, which is algebraically identical to nlmixr2's `add(addSd) + prop(propSd)`.
+
+# Structural verification
+
+Because `Otani_2022_influenza` is a compartmental epidemic model without drug dosing or published pharmacokinetic NCA metrics, validation follows the mechanistic verification framework rather than PKNCA. All ODE solves below pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly (all covariates are time-fixed per season) and use tight numerical tolerances (`rtol = 1e-10`, `atol = 1e-12`, `maxsteps = 1e6`) on deterministic typical-value runs (`omega = NA`, `sigma = NA`).
+
+## Helper for seasonal event tables
+
+Each simulated season receives a seed bolus of `Basepop = 0.01` cases/sentinel into `cmt = "infectious"` at `time = 0` (which `alag(infectious) <- tlag` delivers at `t = 16.51` weeks), plus observation rows on `cmt = "infectious"`.
+
+```{r event-helper}
+make_season_events <- function(
+    times,
+    frac = c(0.35, 0.45, 0.08, 0.12),
+    seropos = c(0.45, 0.50, 0.25, 0.25),
+    basepop = 0.01,
+    id = 1L
+) {
+  stopifnot(abs(sum(frac) - 1) < 1e-12, all(seropos >= 0 & seropos <= 1))
+  dose_row <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = basepop, cmt = "infectious"
+  )
+  obs_rows <- tibble::tibble(
+    id = id, time = times, evid = 0L, amt = NA_real_, cmt = "infectious"
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      INFLUENZA_STRAIN_FRACTION_H1N1PDM09 = frac[1],
+      INFLUENZA_STRAIN_FRACTION_H3N2 = frac[2],
+      INFLUENZA_STRAIN_FRACTION_BVICTORIA = frac[3],
+      INFLUENZA_STRAIN_FRACTION_BYAMAGATA = frac[4],
+      INFLUENZA_SEROPOSITIVE_FRACTION_H1N1PDM09 = seropos[1],
+      INFLUENZA_SEROPOSITIVE_FRACTION_H3N2 = seropos[2],
+      INFLUENZA_SEROPOSITIVE_FRACTION_BVICTORIA = seropos[3],
+      INFLUENZA_SEROPOSITIVE_FRACTION_BYAMAGATA = seropos[4]
+    )
+}
+```
+
+## 1. Pre-onset hold, onset lag, mass balance, and SIR analytical identities
+
+For a closed SIR system starting at `t = tlag` with `(A(tlag), B(tlag)) = (A0, B0)` and constant effective transmission coefficient `beta_eff = beta_trans * preventive_effect`:
+
+1. **Pre-onset hold:** For all `t < tlag`, `B(t) = 0`, so `kin = 0` and `A(t) = A0 = 540.91` exactly.
+2. **Exact peak identity:** Whenever `R0_eff = beta_eff * A0 / kout > 1`, `dB/dt = 0` occurs at `A_peak = kout / beta_eff`, giving the exact Kermack-McKendrick peak
+   `B_max = A0 + B0 - (kout / beta_eff) * (1 + log(beta_eff * A0 / kout))`.
+3. **Exact final-size identity:** As `t -> Inf`, `B(t) -> 0` and the final susceptible pool `A_inf` satisfies the transcendental equation
+   `A_inf = A0 * exp(-(beta_eff / kout) * (A0 + B0 - A_inf))`,
+   while cumulative removed cases `R_inf = kout * integral(B(t) dt)` equal `A0 + B0 - A_inf`.
+
+We verify all three invariants on (a) the verbatim Table 1 parameters (`beta_trans = 0.5475`) and (b) an illustrative scaled transmission slope (`beta_trans = 0.00414`, giving `R0_eff = 2.12`, matching Table 4's mean seasonal `R0`) so that both the extreme-`R0_eff` and moderate-`R0_eff` regimes are checked numerically.
+
+```{r structural-checks}
+# Reference strain/seropositivity profile giving preventive_effect ~= 0.169
+# (matching the typical magnitude reported in Otani 2022 Results and Table 2).
+ref_frac <- c(0.35, 0.45, 0.08, 0.12)
+ref_seropos <- c(0.30, 0.30, 0.25, 0.25)
+
+# Fine grid around onset (t = 16.51) and across a long horizon (0 to 160 weeks)
+grid_fine <- sort(unique(c(
+  seq(0, 16.5, by = 0.5),
+  seq(16.5, 18.0, by = 0.005),
+  seq(18.0, 52.0, by = 0.25),
+  seq(52.0, 160.0, by = 1.0)
+)))
+ev_ref <- make_season_events(grid_fine, frac = ref_frac, seropos = ref_seropos)
+
+# (a) Verbatim Table 1 typical-value solve
+sim_verbatim <- rxode2::rxSolve(
+  ui, ev_ref,
+  omega = NA, sigma = NA,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |> as.data.frame()
+if (is.null(sim_verbatim$id)) sim_verbatim$id <- 1L
+
+# Check pre-onset hold (t < 16.51)
+pre_onset <- dplyr::filter(sim_verbatim, time < 16.51)
+stopifnot(
+  max(abs(pre_onset$susceptible - 540.91)) < 1e-9,
+  max(abs(pre_onset$Cinfectious)) < 1e-12
+)
+
+# Exact analytical peak and mass balance helper
+check_sir_invariants <- function(sim_df, beta_trans_val, label_str) {
+  A0 <- 540.91
+  B0 <- 0.01
+  kout <- 0.1786
+  pe <- sim_df$preventive_effect[1]
+  beta_eff <- beta_trans_val * pe
+  R0_eff <- beta_eff * A0 / kout
+
+  bmax_exact <- A0 + B0 - (kout / beta_eff) * (1 + log(R0_eff))
+  bmax_sim <- max(sim_df$Cinfectious)
+  tpeak_sim <- sim_df$time[which.max(sim_df$Cinfectious)]
+
+  # Exact final susceptible pool A_inf via uniroot
+  f_final <- function(a) a - A0 * exp(-(beta_eff / kout) * (A0 + B0 - a))
+  ainf_exact <- stats::uniroot(f_final, lower = 0, upper = A0, tol = 1e-14)$root
+  ainf_sim <- tail(sim_df$susceptible, 1)
+
+  # Trapezoidal integral of kout * infectious(t) dt over [0, Tmax]
+  ord <- order(sim_df$time)
+  tt <- sim_df$time[ord]
+  bb <- sim_df$Cinfectious[ord]
+  rem_sim <- sum(0.5 * (bb[-1] + bb[-length(bb)]) * diff(tt)) * kout
+  total_end <- tail(sim_df$susceptible, 1) + tail(sim_df$Cinfectious, 1) + rem_sim
+  mass_rel_err <- abs(total_end - (A0 + B0)) / (A0 + B0)
+
+  tibble::tibble(
+    Scenario = label_str,
+    beta_trans = beta_trans_val,
+    preventive_effect = pe,
+    R0_eff = R0_eff,
+    Bmax_sim = bmax_sim,
+    Bmax_exact = bmax_exact,
+    Bmax_rel_err = abs(bmax_sim - bmax_exact) / bmax_exact,
+    tpeak_wk = tpeak_sim,
+    Ainf_sim = ainf_sim,
+    Ainf_exact = ainf_exact,
+    Mass_rel_err = mass_rel_err
+  )
+}
+
+# (b) Scaled reference beta_trans yielding R0_eff = 2.12 (Table 4 mean R0)
+pe_ref <- sim_verbatim$preventive_effect[1]
+beta_r0_212 <- (2.12 * 0.1786 / 540.91) / pe_ref
+
+# Use dense grid through week 160 for accurate peak and trapezoidal mass balance
+grid_mod <- sort(unique(c(
+  seq(0, 16.5, by = 0.5),
+  seq(16.5, 160.0, by = 0.05)
+)))
+ev_mod <- make_season_events(grid_mod, frac = ref_frac, seropos = ref_seropos)
+sim_r0_212 <- rxode2::rxSolve(
+  ui, ev_mod,
+  params = c(lbeta_trans = log(beta_r0_212)),
+  omega = NA, sigma = NA,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |> as.data.frame()
+if (is.null(sim_r0_212$id)) sim_r0_212$id <- 1L
+
+inv_tab <- dplyr::bind_rows(
+  check_sir_invariants(sim_verbatim, 0.5475, "Verbatim Table 1 (Slope = 0.5475)"),
+  check_sir_invariants(sim_r0_212, beta_r0_212, "Diagnostic scale (R0_eff = 2.12)")
+)
+
+# Assert exact structural agreement (both regimes verified to < 1e-4 relative error)
+stopifnot(
+  all(inv_tab$Bmax_rel_err < 1e-4),
+  all(inv_tab$Mass_rel_err < 1e-3),
+  abs(inv_tab$Ainf_sim[2] - inv_tab$Ainf_exact[2]) / inv_tab$Ainf_exact[2] < 1e-3
+)
+
+inv_tab |>
+  dplyr::mutate(
+    beta_trans = signif(beta_trans, 4),
+    preventive_effect = round(preventive_effect, 4),
+    R0_eff = round(R0_eff, 2),
+    Bmax_sim = round(Bmax_sim, 2),
+    Bmax_exact = round(Bmax_exact, 2),
+    Bmax_rel_err = signif(Bmax_rel_err, 2),
+    tpeak_wk = round(tpeak_wk, 2),
+    Ainf_sim = signif(Ainf_sim, 4),
+    Ainf_exact = signif(Ainf_exact, 4),
+    Mass_rel_err = signif(Mass_rel_err, 2)
+  ) |>
+  dplyr::rename(
+    "beta_trans" = beta_trans,
+    "PE" = preventive_effect,
+    "R0_eff" = R0_eff,
+    "Peak B (sim)" = Bmax_sim,
+    "Peak B (exact)" = Bmax_exact,
+    "Peak rel. err" = Bmax_rel_err,
+    "Peak week" = tpeak_wk,
+    "Final A (sim)" = Ainf_sim,
+    "Final A (exact)" = Ainf_exact,
+    "Mass rel. err" = Mass_rel_err
+  ) |>
+  knitr::kable(caption = "Verification of Kermack-McKendrick peak, final-size, and mass-conservation identities.")
+```
+
+## 2. Vaccination preventive effect and Prevention Factor verification
+
+In Otani et al. (2022), the vaccination preventive effect is
+`preventive_effect = sum_{i=1}^4 (VirusFrac_i * (1 - PositiveAb_i))^theta_virus_i`,
+and for each strain `i`, the Prevention Factor compares 100% seropositivity (`PositiveAb_i = 1`, Scenario A) against 0% seropositivity (`PositiveAb_i = 0`, Scenario B) while holding the remaining three strains at their baseline seropositivity:
+`PreventionFactor_i (%) = 100 * (1 - PE(Scenario A_i) / PE(Scenario B_i))`.
+
+Because the paper does not tabulate the 10-season raw `VirusFrac_i` and `PositiveAb_i` matrices (only Figure S2 plots `PositiveAb_i`), we verify (1) that the model's `preventive_effect` column reproduces the exact algebraic formula across all four single-strain Scenario A vs Scenario B contrasts, (2) that 100% seropositivity across all four strains drives `preventive_effect == 0` and suppresses epidemic growth completely (`susceptible` stays at `540.91`, `infectious` decays monotonically from `0.01` at rate `kout = 0.1786 /week`), and (3) that a single-season representative strain mix (`A/H3N2` dominant at 0.45, `A/H1pdm09` at 0.35, `B/Yamagata` at 0.12, `B/Victoria` at 0.08) reproduces the paper's qualitative Prevention Factor hierarchy (`A/H3N2 > A/H1pdm09 > B/Yamagata > B/Victoria`, Table 2).
+
+```{r vaccination-check}
+strains <- c("A/H1pdm09", "A/H3N2", "B/Victoria", "B/Yamagata")
+base_frac <- c(0.35, 0.45, 0.08, 0.12)
+base_seropos <- c(0.45, 0.50, 0.30, 0.30)
+theta_vec <- c(1.794, 1.797, 1.921, 1.917)
+
+pf_rows <- lapply(seq_along(strains), function(i) {
+  sp_A <- base_seropos; sp_A[i] <- 1.0
+  sp_B <- base_seropos; sp_B[i] <- 0.0
+  ev_A <- make_season_events(c(0, 20), frac = base_frac, seropos = sp_A, id = 2L * i - 1L)
+  ev_B <- make_season_events(c(0, 20), frac = base_frac, seropos = sp_B, id = 2L * i)
+  ev_pair <- dplyr::bind_rows(ev_A, ev_B)
+  s <- rxode2::rxSolve(
+    ui, ev_pair,
+    omega = NA, sigma = NA,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    rtol = 1e-10, atol = 1e-12
+  ) |> as.data.frame()
+  pe_A_sim <- s$preventive_effect[s$id == 2L * i - 1L][1]
+  pe_B_sim <- s$preventive_effect[s$id == 2L * i][1]
+  pe_A_hand <- sum((base_frac * (1 - sp_A))^theta_vec)
+  pe_B_hand <- sum((base_frac * (1 - sp_B))^theta_vec)
+  stopifnot(
+    abs(pe_A_sim - pe_A_hand) < 1e-12,
+    abs(pe_B_sim - pe_B_hand) < 1e-12
+  )
+  tibble::tibble(
+    Strain = strains[i],
+    PE_Scenario_B = pe_B_sim,
+    PE_Scenario_A = pe_A_sim,
+    PF_illustrative_pct = 100 * (1 - pe_A_sim / pe_B_sim)
+  )
+}) |> dplyr::bind_rows()
+
+# Attach Otani 2022 Table 2 published 10-season Prevention Factors for context
+pf_pub <- tibble::tibble(
+  Strain = strains,
+  PF_Table2_pct = c(56.1, 82.7, 6.3, 21.0)
+)
+
+pf_cmp <- dplyr::left_join(pf_rows, pf_pub, by = "Strain")
+# Verify same rank ordering when type A dominates over type B
+stopifnot(
+  pf_cmp$PF_illustrative_pct[2] > pf_cmp$PF_illustrative_pct[1],
+  pf_cmp$PF_illustrative_pct[1] > pf_cmp$PF_illustrative_pct[4],
+  pf_cmp$PF_illustrative_pct[4] > pf_cmp$PF_illustrative_pct[3]
+)
+
+# Verify complete suppression under 100% seropositivity for all four strains
+ev_full_imm <- make_season_events(c(0, 16.5, 17, 25, 40), frac = base_frac, seropos = c(1, 1, 1, 1))
+s_full_imm <- rxode2::rxSolve(
+  ui, ev_full_imm,
+  omega = NA, sigma = NA,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+expected_b40 <- 0.01 * exp(-0.1786 * (40 - 16.51))
+stopifnot(
+  all(s_full_imm$preventive_effect == 0),
+  max(abs(s_full_imm$susceptible - 540.91)) < 1e-10,
+  abs(s_full_imm$Cinfectious[s_full_imm$time == 40] - expected_b40) < 1e-10
+)
+
+pf_cmp |>
+  dplyr::mutate(
+    PE_Scenario_B = round(PE_Scenario_B, 4),
+    PE_Scenario_A = round(PE_Scenario_A, 4),
+    PF_illustrative_pct = round(PF_illustrative_pct, 1)
+  ) |>
+  dplyr::rename(
+    "PE (0% Ab, Scenario B)" = PE_Scenario_B,
+    "PE (100% Ab, Scenario A)" = PE_Scenario_A,
+    "Prevention factor (illustrative mix, %)" = PF_illustrative_pct,
+    "Table 2 published 10-season mean (%)" = PF_Table2_pct
+  ) |>
+  knitr::kable(caption = "Model preventive_effect verification and Prevention Factor comparison against Otani 2022 Table 2.")
+```
+
+# Diagnosis of the published `Slope` and `omega^2` discrepancies
+
+## `Slope` scale vs Table 4 (`R0`) and Figure S1 (observed Tokyo epidemics)
+
+Otani et al. (2022) equate the SIR basic reproduction number `R0 = beta * N / gamma` to `Slope * A0 / Kout` (Methods and Table 4) and report seasonal `R0` values of `1.29-3.87` (average `2.12 +/- 0.95`, Table 4), while Figure S1 shows Tokyo seasonal epidemic peaks of `30-65` cases/sentinel unfolding over `6-10 weeks` after December onset.
+
+Substituting the Table 1 point estimates directly yields:
+
+* **Verbatim Table 1 (`Slope = 0.5475`):** `Slope * A0 / Kout = 0.5475 * 540.91 / 0.1786 = 1658`, and even after multiplying by `preventive_effect ~= 0.169`, `R0_eff = 280`. As a result, the typical-value curve exhausts virtually 100% of `A0 = 540.91` within `0.35 weeks` of `tlag = 16.51` weeks (peak `~529` cases/sentinel).
+* **Supplementary Material 1 typo (`tvSlope = 9.145`):** Copies `omega^2_Slope = 9.145` into `fixef(tvSlope)` while every other `fixef()` matches Table 1, making `Slope * A0 / Kout = 27,698`.
+* **Missing `10^-3` scale hypothesis (`Slope = 0.5475e-3`):** Gives `Slope * A0 / Kout = 1.66` (inside Table 4's `1.29-3.87` range), **but** once multiplied by `preventive_effect ~= 0.169` inside `kin = Slope * B * preventive_effect`, the effective reproduction number drops to `R0_eff = 0.28 < 1` so no epidemic can take off.
+* **Diagnostic `10^-2` / `R0_eff`-matched scale:** Multiplying `Slope` by `~0.005-0.01` yields `R0_eff` in `1.5-2.8` and peaks of `34-150` cases/sentinel, closer to Figure S1 in amplitude, though at `kout = 0.1786 /week` the epidemic rises more slowly (~30-55 weeks from `B0 = 0.01`) than the ~6-10 week rise seen in Figure S1.
+
+Thus **no single power-of-ten rescaling of `Slope` simultaneously reconciles Table 1, Table 4, and Figure S1**, confirming that the published values must be transcribed verbatim and flagged as unusable for prospective prediction.
+
+```{r slope-diagnosis, fig.cap = "Diagnostic comparison of the verbatim Table 1 typical-value trajectory (left) against illustrative local overrides of lbeta_trans (right; model file untouched). Shaded horizontal band marks the 30-65 cases/sentinel observed peak range in Otani 2022 Figure S1."}
+grid_diag <- sort(unique(c(
+  seq(0, 16.5, by = 0.5),
+  seq(16.5, 18.5, by = 0.02),
+  seq(18.5, 90.0, by = 0.25)
+)))
+ev_diag <- make_season_events(grid_diag, frac = ref_frac, seropos = ref_seropos)
+
+run_slope <- function(slope_val, panel_lbl, curve_lbl) {
+  s <- rxode2::rxSolve(
+    ui, ev_diag,
+    params = c(lbeta_trans = log(slope_val)),
+    omega = NA, sigma = NA,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+  ) |> as.data.frame()
+  tibble::tibble(
+    time = s$time,
+    Cinfectious = s$Cinfectious,
+    panel = panel_lbl,
+    curve = curve_lbl
+  )
+}
+
+pe0 <- sim_verbatim$preventive_effect[1]
+diag_df <- dplyr::bind_rows(
+  run_slope(0.5475, "A. Verbatim Table 1 (Slope = 0.5475)", "Table 1 verbatim (R0_eff = 280)"),
+  run_slope(0.5475e-3, "B. Illustrative local Slope overrides", "Slope = 0.5475e-3 (R0_eff = 0.28, no epidemic)"),
+  run_slope((1.65 * 0.1786 / 540.91) / pe0, "B. Illustrative local Slope overrides", "Scaled to R0_eff = 1.65 (peak ~49 CPS)"),
+  run_slope((2.12 * 0.1786 / 540.91) / pe0, "B. Illustrative local Slope overrides", "Scaled to R0_eff = 2.12 (peak ~94 CPS)")
+)
+
+ggplot(diag_df, aes(x = time, y = Cinfectious, colour = curve)) +
+  geom_rect(
+    data = tibble::tibble(panel = c("A. Verbatim Table 1 (Slope = 0.5475)", "B. Illustrative local Slope overrides")),
+    aes(xmin = -Inf, xmax = Inf, ymin = 30, ymax = 65),
+    inherit.aes = FALSE,
+    fill = "grey80", alpha = 0.4
+  ) +
+  geom_vline(xintercept = 16.51, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time from week 36 of influenza season (week)",
+    y = "Symptomatic influenza cases per sentinel (SIP CPS)",
+    colour = NULL,
+    title = "Diagnostic trajectories: verbatim Table 1 vs illustrative Slope scaling",
+    caption = "Dashed line: tlag = 16.51 weeks. Grey band: observed Tokyo peak range (30-65 CPS, Figure S1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+## Inter-seasonal variability (`omega^2`) scale
+
+Table 1 and Supplementary Material 1 report six diagonal random-effect variances on exponential individual parameters (`stparm(P = tvP * exp(etaP))`). The table below summarises their printed values, their square roots, and the resulting multiplicative 95% intervals `exp(+/- 1.96 * sqrt(omega^2))`.
+
+```{r omega-diagnosis}
+omega_tab <- tibble::tribble(
+  ~Parameter, ~`Table 1 omega^2`, ~Shrinkage,
+  "etalkout (Kout)", 9.291, 0.6919,
+  "etaltlag (Tlag)", 11.30, 0.7683,
+  "etalvacc_pow_h1n1pdm09 (theta_Virus A/H1pdm09)", 4.401, 0.8647,
+  "etalvacc_pow_h3n2 (theta_Virus A/H3N2)", 4.364, 0.8515,
+  "etalrbase_susceptible (A0)", 10.65, 0.5707,
+  "etalbeta_trans (Slope)", 9.145, 0.8207
+) |>
+  dplyr::mutate(
+    omega_sd = round(sqrt(`Table 1 omega^2`), 2),
+    mult_95_low = signif(exp(-1.96 * sqrt(`Table 1 omega^2`)), 2),
+    mult_95_high = signif(exp(1.96 * sqrt(`Table 1 omega^2`)), 3)
+  )
+
+# Confirm the model's compiled omega diagonal matches Table 1 verbatim
+omega_diag_model <- unname(diag(ui$omega))
+stopifnot(max(abs(omega_diag_model - omega_tab$`Table 1 omega^2`)) < 1e-12)
+
+omega_tab |>
+  dplyr::rename(
+    "sqrt(omega^2)" = omega_sd,
+    "exp(-1.96 * omega)" = mult_95_low,
+    "exp(+1.96 * omega)" = mult_95_high
+  ) |>
+  knitr::kable(caption = "Table 1 log-scale inter-seasonal variances and implied exponential-model multipliers.")
+```
+
+Note that `sqrt(11.30) = 3.36` matches the Results prose ("the standard deviation for the interseasonal variability of Tlag (omega_Tlag) was 3.36 weeks"), even though Supplementary Material 1 applies `etaTlag` exponentially (`Tlag = tvTlag * exp(etaTlag)`), where `omega = 3.36` spans a `~725`-fold multiplier in each direction rather than `+/- 3.36` weeks. Stochastic Monte Carlo simulation with the verbatim `omega^2` values produces extreme parameter draws (spanning `10^-3` to `10^3` times the typical value), which explains why the source publication evaluated goodness-of-fit exclusively via individual empirical Bayes predictions (`IPRED`, Figures S3 and S4) rather than population predictions or a visual predictive check.
+
+# Assumptions, deviations, and errata
+
+* **Verbatim Table 1 `Slope = 0.5475` and Supplementary Material 1 typo (`tvSlope = 9.145`):** Table 1's final estimate `0.5475` is encoded in `lbeta_trans` rather than Supplementary Material 1's `fixef(tvSlope = c(0, 9.145, ))`, which accidentally copies `omega^2_Slope = 9.145`. As documented above, the printed Table 1 value cannot reproduce Table 4's `R0` or Figure S1's observed Tokyo epidemic curves; the model is shipped verbatim per library policy and flagged as unsuitable for prospective prediction pending author clarification on the `Slope` and `omega^2` scales.
+* **Verbatim `omega^2` (`4.364-11.30`) on exponential random effects:** Both Table 1 and Supplementary Material 1 (`ranef(diag(...))` with `stparm(P = tvP * exp(etaP))`) agree on these variances, so they are encoded verbatim. Prospective users should zero random effects (`omega = NA`) or supply calibrated season-specific values when exploring the model structure.
+* **Realisation of Phoenix NLME `sequence{A = A0; sleep(Tlag); B = Basepop}`:** Implemented in rxode2 by initialising `susceptible(0) <- rbase_susceptible`, `infectious(0) <- 0`, applying `alag(infectious) <- tlag`, and delivering a seed bolus of `amt = 0.01` (`Basepop`) into `cmt = "infectious"` at `time = 0`. Event tables use `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` (all eight covariates are time-fixed within a season).
+* **Canonical naming ratified by the maintainers (2026-12-07):** Epidemic compartments `susceptible` and `infectious` (observation `Cinfectious`), structural parameters `lbeta_trans`, `lrbase_susceptible`, `ltlag`, and `lvacc_pow_<strain>` (plus existing `lkout`), and the eight strain-fraction and seropositivity-fraction covariates `INFLUENZA_STRAIN_FRACTION_<STRAIN>` and `INFLUENZA_SEROPOSITIVE_FRACTION_<STRAIN>`.
+* **Unused stratification covariates in Supplementary Material 1:** `AgeGroup1()` and `Season()` are declared in the Phoenix NLME model text for post-hoc grouping of empirical Bayes estimates (Figure 2 and Table 4) and do not enter any model equation; they are omitted from `covariateData`.
+* **Minor typographical discrepancies in the source:** The article refers to 2010/2011 through 2018/2019 as "10 influenza seasons" in the text, whereas Table 4 and Figure S1 list 9 seasons; Supplementary Material 1 comments `BacFraction_2` and `PositiveAb_2` as `A/H2N3` instead of `A/H3N2`; and hemagglutination-inhibition (HI) antibody titers are printed as `H1` throughout the article.
+* **Erratum check:** No published erratum or corrigendum was attached to the EuropePMC / PMC full-text XML record (`PMC8752114`, retrieved 2026-10-25; verified 2026-12-26).

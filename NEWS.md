@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Otani 2022 seasonal influenza SIR-plus-vaccination epidemic model ([doi:10.1002/psp4.12732](https://doi.org/10.1002/psp4.12732)) -- Tokyo sentinel surveillance data across 2010/2011-2018/2019 (registers epidemic compartments `susceptible` / `infectious`, parameters `lbeta_trans` / `lrbase_susceptible` / `lvacc_pow_*`, and the eight `INFLUENZA_STRAIN_FRACTION_*` / `INFLUENZA_SEROPOSITIVE_FRACTION_*` covariates; published `Slope` and `omega^2` values encoded verbatim and flagged in Errata as unusable for prospective prediction).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

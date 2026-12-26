@@ -4947,6 +4947,30 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
 
+### lbeta_trans, beta_trans (**canonical log-transformed epidemic transmission slope coefficient**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed transmission proportionality constant in a compartmental SIR-type epidemic model relating the per-susceptible infection hazard `kin` to the `infectious` pool size and any vaccination or preventive-effect multiplier (`kin = beta_trans * infectious * preventive_effect`). Inside `model()` the bare name is `beta_trans`.
+- **Source aliases:**
+  - `Slope`, `tvSlope` -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary Material 1 Phoenix NLME code).
+- **Example models:** `Otani_2022_influenza.R` (founding example; `lbeta_trans = log(0.5475)` as printed in Table 1).
+- **Notes:** Ratified by the maintainers 2026-12-07. Distinct from `lbeta` (terminal-phase hybrid PK disposition rate constant or within-host target-cell infection rate) and `lslope` (generic PD linear slope).
+
+### lrbase_susceptible, rbase_susceptible (**canonical log-transformed initial epidemic susceptible pool**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed initial (pre-epidemic baseline) size of the `susceptible` population pool at season start `t = 0` (`susceptible(0) <- rbase_susceptible`), in the units of the `susceptible` state. Inside `model()` the bare name is `rbase_susceptible`.
+- **Source aliases:**
+  - `A0`, `tvA0` -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary Material 1 Phoenix NLME code).
+- **Example models:** `Otani_2022_influenza.R` (founding example; `lrbase_susceptible = log(540.91)` cases per sentinel).
+- **Notes:** Ratified by the maintainers 2026-12-07. Extends the canonical `lrbase_<state>` baseline family (alongside `lrbase` and `lrbase_target`) to compartmental epidemic models.
+
+### lvacc_pow_h1n1pdm09, lvacc_pow_h3n2, lvacc_pow_bvictoria, lvacc_pow_byamagata (**canonical log-transformed strain-specific influenza vaccination preventive-effect exponents**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed dimensionless exponents governing the preventive inhibitory effect of preseasonal hemagglutination-inhibition antibody seropositivity on transmission of each circulating seasonal influenza strain (`A/H1pdm09`, `A/H3N2`, `B/Victoria`, `B/Yamagata`) in the SIR-plus-vaccination preventive-effect sum `sum_i (INFLUENZA_STRAIN_FRACTION_i * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_i))^vacc_pow_i`. Inside `model()` the bare names are `vacc_pow_h1n1pdm09`, `vacc_pow_h3n2`, `vacc_pow_bvictoria`, and `vacc_pow_byamagata`.
+- **Source aliases:**
+  - `thetabac1`, `thetabac2`, `thetabac3`, `thetabac4`, `theta_virus_1`..`theta_virus_4` -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary Material 1 Phoenix NLME code).
+- **Example models:** `Otani_2022_influenza.R` (founding example; 1.794, 1.797, 1.921, and 1.917 for A/H1pdm09, A/H3N2, B/Victoria, and B/Yamagata respectively).
+- **Notes:** Ratified by the maintainers 2026-12-07. In Otani 2022, the influenza A exponents (`lvacc_pow_h1n1pdm09`, `lvacc_pow_h3n2`) carry exponential inter-seasonal random effects while the influenza B exponents (`lvacc_pow_bvictoria`, `lvacc_pow_byamagata`) have no random effects.
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.

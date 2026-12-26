@@ -14155,6 +14155,98 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Fujita_2026_influenza.R` (additive log-scale shift on all four target-cell-limited parameters: `+1.65` on log(beta), `-0.739` on log(gamma), `-0.595` on log(delta), `+0.959` on log(V(0)); reference strain A/Texas/91 (H1N1), type-B strain B/Yamagata/16/88).
 - **Notes:** Influenza-specific. In a challenge study pooling one type-A and one type-B trial the indicator is collinear with study, so it also absorbs protocol differences (inoculum titre, treatment start); record those in `covariateData[[INFLUENZA_B]]$notes`. An influenza A subtype indicator (H1N1 vs H3N2) is a separate concept; register it as its own entry when a paper first estimates one.
 
+### INFLUENZA_STRAIN_FRACTION_H1N1PDM09 (**canonical for seasonal circulating fraction of influenza A/H1pdm09 virus**)
+- **Description:** Season-level proportion (0 to 1) of isolated seasonal influenza viruses belonging to pandemic influenza A/H1N1/09 (A/H1pdm09). Together with the other three strain fractions, the four fractions sum to 1 for each season. Time-fixed per season.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `VirusFrac_1` -- Otani 2022 text, Figure 1, and Table 1.
+  - `BacFraction_1` -- Otani 2022 Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `(INFLUENZA_STRAIN_FRACTION_H1N1PDM09 * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_H1N1PDM09))^vacc_pow_h1n1pdm09`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Influenza-specific epidemic surveillance covariate.
+
+### INFLUENZA_STRAIN_FRACTION_H3N2 (**canonical for seasonal circulating fraction of influenza A/H3N2 virus**)
+- **Description:** Season-level proportion (0 to 1) of isolated seasonal influenza viruses belonging to influenza A/H3N2. Together with the other three strain fractions, the four fractions sum to 1 for each season. Time-fixed per season.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `VirusFrac_2` -- Otani 2022 text, Figure 1, and Table 1.
+  - `BacFraction_2` -- Otani 2022 Supplementary Material 1 Phoenix NLME model text (commented with the typo 'A/H2N3').
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `(INFLUENZA_STRAIN_FRACTION_H3N2 * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_H3N2))^vacc_pow_h3n2`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Influenza-specific epidemic surveillance covariate.
+
+### INFLUENZA_STRAIN_FRACTION_BVICTORIA (**canonical for seasonal circulating fraction of influenza B/Victoria virus**)
+- **Description:** Season-level proportion (0 to 1) of isolated seasonal influenza viruses belonging to influenza B/Victoria lineage. Together with the other three strain fractions, the four fractions sum to 1 for each season. Time-fixed per season.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `VirusFrac_3` -- Otani 2022 text, Figure 1, and Table 1.
+  - `BacFraction_3` -- Otani 2022 Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `(INFLUENZA_STRAIN_FRACTION_BVICTORIA * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_BVICTORIA))^vacc_pow_bvictoria`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Influenza-specific epidemic surveillance covariate.
+
+### INFLUENZA_STRAIN_FRACTION_BYAMAGATA (**canonical for seasonal circulating fraction of influenza B/Yamagata virus**)
+- **Description:** Season-level proportion (0 to 1) of isolated seasonal influenza viruses belonging to influenza B/Yamagata lineage. Together with the other three strain fractions, the four fractions sum to 1 for each season. Time-fixed per season.
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `VirusFrac_4` -- Otani 2022 text, Figure 1, and Table 1.
+  - `BacFraction_4` -- Otani 2022 Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `(INFLUENZA_STRAIN_FRACTION_BYAMAGATA * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_BYAMAGATA))^vacc_pow_byamagata`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Influenza-specific epidemic surveillance covariate.
+
+### INFLUENZA_SEROPOSITIVE_FRACTION_H1N1PDM09 (**canonical for preseasonal seropositive antibody fraction against influenza A/H1pdm09**)
+- **Description:** Preseasonal population proportion (0 to 1) seropositive for hemagglutination-inhibition (HI; printed as H1 in Otani 2022) antibody titer against pandemic influenza A/H1N1/09 (A/H1pdm09). Time-fixed per season (and age stratum when stratified).
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `PositiveAb_1` -- Otani 2022 text, Figure 1, Table 1, and Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `1 - INFLUENZA_SEROPOSITIVE_FRACTION_H1N1PDM09`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Population-level seropositivity proportion, distinct from subject-level binary serostatus indicators such as `SARS_SEROPOS`.
+
+### INFLUENZA_SEROPOSITIVE_FRACTION_H3N2 (**canonical for preseasonal seropositive antibody fraction against influenza A/H3N2**)
+- **Description:** Preseasonal population proportion (0 to 1) seropositive for hemagglutination-inhibition (HI; printed as H1 in Otani 2022) antibody titer against influenza A/H3N2. Time-fixed per season (and age stratum when stratified).
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `PositiveAb_2` -- Otani 2022 text, Figure 1, Table 1, and Supplementary Material 1 Phoenix NLME model text (commented with the typo 'A/H2N3').
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `1 - INFLUENZA_SEROPOSITIVE_FRACTION_H3N2`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Population-level seropositivity proportion, distinct from subject-level binary serostatus indicators such as `SARS_SEROPOS`.
+
+### INFLUENZA_SEROPOSITIVE_FRACTION_BVICTORIA (**canonical for preseasonal seropositive antibody fraction against influenza B/Victoria**)
+- **Description:** Preseasonal population proportion (0 to 1) seropositive for hemagglutination-inhibition (HI; printed as H1 in Otani 2022) antibody titer against influenza B/Victoria lineage. Time-fixed per season (and age stratum when stratified).
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `PositiveAb_3` -- Otani 2022 text, Figure 1, Table 1, and Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `1 - INFLUENZA_SEROPOSITIVE_FRACTION_BVICTORIA`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Population-level seropositivity proportion, distinct from subject-level binary serostatus indicators such as `SARS_SEROPOS`.
+
+### INFLUENZA_SEROPOSITIVE_FRACTION_BYAMAGATA (**canonical for preseasonal seropositive antibody fraction against influenza B/Yamagata**)
+- **Description:** Preseasonal population proportion (0 to 1) seropositive for hemagglutination-inhibition (HI; printed as H1 in Otani 2022) antibody titer against influenza B/Yamagata lineage. Time-fixed per season (and age stratum when stratified).
+- **Units:** (fraction)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** None (continuous, 0 to 1).
+- **Source aliases:**
+  - `PositiveAb_4` -- Otani 2022 text, Figure 1, Table 1, and Supplementary Material 1 Phoenix NLME model text.
+- **Example models:** `Otani_2022_influenza.R` (enters the vaccination preventive-effect factor as `1 - INFLUENZA_SEROPOSITIVE_FRACTION_BYAMAGATA`).
+- **Notes:** Ratified by the maintainers 2026-12-07. Population-level seropositivity proportion, distinct from subject-level binary serostatus indicators such as `SARS_SEROPOS`.
+
 ### DENV_PRIMARY (**canonical for primary dengue infection indicator**)
 - **Description:** 1 = primary (first-ever) dengue virus infection, 0 = secondary infection (a previous infection with a different serotype). Time-fixed per subject. Usually classified from the ratio of dengue-specific IgM to IgG by ELISA in the acute phase.
 - **Units:** (binary)
