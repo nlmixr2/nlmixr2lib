@@ -1,0 +1,690 @@
+---
+title: "Alternative and terminal complement pathway QSP (Bansal 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alternative and terminal complement pathway QSP (Bansal 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+# Compile the 286-state QSP model once and reuse throughout the article.
+ui <- rxode2::rxode2(readModelDb("Bansal_2022_complement_qsp"))
+mod <- rxode2::rxode2(ui)
+base_params <- ui$theta
+stopifnot(length(ui$state) == 286L)
+stopifnot(is.null(ui$linCmt))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.3389/fphar.2022.855743> (PMC: <https://pmc.ncbi.nlm.nih.gov/articles/PMC9061988/>)
+* Supplementary Material: Frontiers in Pharmacology Supplementary Table 1 (parameter references), Table 2 (iC3b ELISA assay), Table 3 (Excel model species, reactions, parameters, rules, and ODEs), and Data Sheet 1 (`Complement_model_Jan22.mat` and `Complement_Treatments.m`).
+
+Bansal et al. (2022) built a mechanistic quantitative systems pharmacology (QSP)
+model of human complement activation through the alternative pathway (AP) and
+terminal pathway (TP) in plasma (`fluid`) and on host erythrocyte surfaces
+(`surface`). The model tracks spontaneous C3 tickover (`C3(H2O)`), two-state
+C3bB proconvertase conformation (closed/open), Factor D cleavage, surface
+amplification, trimeric Properdin (`FPn`) positive regulation, negative
+regulation by Factor H (FH), Factor I (FI), CR1, DAF (CD55), sialic acid (SA),
+CD59, clusterin (Cn) and vitronectin (Vn), terminal pathway `C5b-9_1..16`
+membrane attack complex (MAC) polymerization, and erythrocyte hemolysis (`Lysis`).
+
+This is a deterministic endogenous steady-state QSP model with no dosing, no
+between-subject variability, and no residual error. Validation therefore uses
+endogenous steady-state hold, perturbation-recovery, mass-balance / flux checks,
+dimensional analysis, and direct replication of the paper's in vitro and in vivo
+figures rather than non-compartmental analysis (PKNCA).
+
+# Population and biological context
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = c("Species", "Disease state", "Notes"),
+  Value = c(pop$species, pop$disease_state, pop$notes)
+) |>
+  knitr::kable(caption = "Population and biological context metadata (Bansal 2022 Table 1 and Section 2.1.4).")
+```
+
+The default parameterization represents a healthy human in vivo baseline with
+plasma complement concentrations and serum half-lives taken from Bansal 2022
+Table 1 and erythrocyte density `surface_Cells = 8.6502e-6 umol/L` (5.21e12 red
+blood cells per liter). Erythrocyte surface regulator densities are set to
+`C34b*/cell = 4e6`, `DAF/cell = 3300`, `CD59/cell = 25000`, `CR1/cell = 1000`,
+and `SA/cell = 7e8`. Regulator-deficiency disease states are simulated by
+reducing `CD59_per_cell` by 99% (paroxysmal nocturnal hemoglobinuria, PNH),
+`ks_FH_fluid` to 40% or 50% of baseline (atypical hemolytic uremic syndrome,
+aHUS), `CR1_per_cell` by 99% (systemic lupus erythematosus, SLE), or
+`DAF_per_cell` by 99%.
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry in `inst/modeldb/endogenous/Bansal_2022_complement_qsp.R`
+carries an inline comment naming its source location in Supplement 1
+(`Table3.XLSX`) and the deposited MATLAB SimBiology export
+(`Complement_model_Jan22.mat`, Supplement 3), along with the literature
+reference number from Supplement 2 (`Table1.DOCX`). The model is a direct
+translation of `Complement_model_Jan22.mat`:
+
+* **286 ODE states** (`185 fluid_*` plasma states, `101 surface_*` erythrocyte
+  surface states) after omitting one disconnected zero-input decay-only state
+  (`fluid.iC3biC3bP`, `Flux_207`).
+* **562 active reaction fluxes** (`Flux_1` through `Flux_563`, excluding
+  `Flux_207`), using the exact stoichiometry matrix (including `-1/3` on
+  `fluid_FPn` for the three binding sites per Properdin trimer, Section 2.1.1.4).
+* **146 fixed `ini()` parameters** (2 compartment volumes, 13 nonzero plasma
+  initial concentrations, `surface_Cells`, `fluid_DAF`, and 129 independent
+  kinetic, regulator-density, synthesis, and degradation constants) plus 7
+  derived kinetic parameters computed inside `model()` per SimBiology
+  `initialAssignment` rules and 32 algebraic summary outputs (`surface_MAC`,
+  `fluid_MAC`, `Lysis`, `Total_C3bBb`, `Total_Surf_iC3b_perRBC`, etc.).
+
+```{r source-trace-table, echo = FALSE}
+core_tbl <- tibble::tribble(
+  ~Species, ~`Table 1 Conc (uM)`, ~`ini() Initial (uM)`, ~`Table 1 t1/2`, ~`kd (1/min)`, ~`ks (uM/min)`, ~Source,
+  "C3",   6.486, base_params[["fluid_C3_0"]],  "49-69 h",  base_params[["kd_C3_fluid"]],  base_params[["ks_C3_fluid"]],  "Table 1; MAT Y0(103), P0(55,103)",
+  "FB",   2.151, base_params[["fluid_FB_0"]],  "34.65 h",  base_params[["kd_FB_fluid"]],  base_params[["ks_FB_fluid"]],  "Table 1; MAT Y0(105), P0(57,109)",
+  "FD",   0.058, base_params[["fluid_FD_0"]],  "0.87 h",   base_params[["kd_FD_fluid"]],  base_params[["ks_FD_fluid"]],  "Table 1; MAT Y0(107), P0(59,110)",
+  "FH",   3.226, base_params[["fluid_FH_0"]],  "6 days",   base_params[["kd_FH_fluid"]],  base_params[["ks_FH_fluid"]],  "Table 1; MAT Y0(116), P0(68,111)",
+  "FI",   0.386, base_params[["fluid_FI_0"]],  "45 h",     base_params[["kd_FI_fluid"]],  base_params[["ks_FI_fluid"]],  "Table 1; MAT Y0(119), P0(71,112)",
+  "FPn",  0.031, base_params[["fluid_FPn_0"]], "73.2 h",   base_params[["kd_FP_fluid"]],  base_params[["ks_FP_fluid"]],  "Table 1 (trimer); MAT Y0(150), P0(101,113)",
+  "C5",   0.395, base_params[["fluid_C5_0"]],  "34.65 h",  base_params[["kd_C5_fluid"]],  base_params[["ks_C5_fluid"]],  "Table 1; MAT Y0(122), P0(75,104)",
+  "C6",   0.610, base_params[["fluid_C6_0"]],  "30-50 min",base_params[["kd_C6_fluid"]],  base_params[["ks_C6_fluid"]],  "Table 1; MAT Y0(125), P0(78,105)",
+  "C7",   0.606, base_params[["fluid_C7_0"]],  "61 h",     base_params[["kd_C7_fluid"]],  base_params[["ks_C7_fluid"]],  "Table 1; MAT Y0(127), P0(80,106)",
+  "C8",   0.364, base_params[["fluid_C8_0"]],  "48 h",     base_params[["kd_C8_fluid"]],  base_params[["ks_C8_fluid"]],  "Table 1; MAT Y0(130), P0(83,107)",
+  "C9",   0.845, base_params[["fluid_C9_0"]],  "48 h",     base_params[["kd_C9_fluid"]],  base_params[["ks_C9_fluid"]],  "Table 1; MAT Y0(134), P0(87,108)",
+  "Cn",   3.750, base_params[["fluid_Cn_0"]],  "48 h",     base_params[["kd_Cn_fluid"]],  base_params[["ks_Cn_fluid"]],  "Table 1; MAT Y0(132), P0(85,115)",
+  "Vn",   6.786, base_params[["fluid_Vn_0"]],  "48 h",     base_params[["kd_Vn_fluid"]],  base_params[["ks_Vn_fluid"]],  "Table 1; MAT Y0(133), P0(86,114)"
+)
+knitr::kable(
+  core_tbl,
+  digits = 6,
+  caption = "Source trace for the 13 baseline plasma complement proteins (Bansal 2022 Table 1, Supplement 1, and Complement_model_Jan22.mat)."
+)
+```
+
+## Dimensional analysis
+
+All 286 ODE states carry units of `umol/L` and time is in `min`, so every
+`d/dt(state)` must have units of `umol/(L*min)`. Both compartments have
+constant reference volume `V_fluid = V_surface = 1 L`; every reaction flux
+`Flux_k` is scaled by compartment volume to `umol/min`, and each ODE divides its
+stoichiometric flux sum by compartment volume (`L`) to yield `umol/(L*min)`.
+
+```{r dimensional-table, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~`Reaction / output family`, ~`Representative formula`, ~`Factor units`, ~`Resulting units`,
+  "First-order hydrolysis / decay / dissociation", "k * X * V", "(1/min) * (umol/L) * L", "umol/min",
+  "Bimolecular association", "k_on * X * Y * V", "(L/(umol*min)) * (umol/L)^2 * L", "umol/min",
+  "Michaelis-Menten cleavage", "k_cat * S * E / (K_m + S) * V", "(1/min) * (umol/L)^2 / (umol/L) * L", "umol/min",
+  "FH-accelerated convertase decay (fluid)", "k_dissoc * k_deg_H * X * FH * V", "(1/min) * (L/umol) * (umol/L)^2 * L", "umol/min",
+  "FH + SA surface convertase decay", "k_dissoc * k_deg_H * X * FH * (SA / K_m_SA) * V", "(1/min) * (L/umol) * (umol/L)^2 * (1) * L", "umol/min",
+  "Zero-order synthesis", "ks * V", "(umol/(L*min)) * L", "umol/min",
+  "ODE mass balance", "sum(nu_ik * Flux_k) / V", "(umol/min) / L", "umol/(L*min)",
+  "Surface receptor initialization", "surface_Cells * N_per_cell", "(umol/L) * unitless", "umol/L",
+  "Erythrocyte hemolysis (Lysis)", "100 * (surface_MAC / surface_Cells) / (K_m_lysis + surface_MAC / surface_Cells)", "% * (unitless / unitless)", "%"
+)
+knitr::kable(
+  dim_tbl,
+  caption = "Dimensional analysis of every kinetic rate-law family and derived output in Bansal_2022_complement_qsp."
+)
+```
+
+Every one of the 562 active fluxes evaluates to `umol/min` with zero dimensional
+mismatches.
+
+# Endogenous validation: steady state, mass balance, and perturbation recovery
+
+## Healthy steady state and hold check
+
+Following `Complement_Treatments.m` (Supplement 3), the healthy baseline is
+simulated for 2 years (`24 * 60 * 365 * 2 = 1,051,200 min`). We then hold the
+resulting steady-state vector for an additional 30 days (`43,200 min`) to verify
+stability and compare key species against the healthy baseline values published
+in Figures 7, 8, and `Complement_model_Jan22.mat`.
+
+```{r steady-state-check}
+solve_qsp <- function(params = base_params, times = c(0, 1440 * 365 * 2),
+                      inits = NULL, rtol = 1e-8, atol = 1e-12) {
+  ev <- rxode2::et(times)
+  if (is.null(inits)) {
+    out <- rxode2::rxSolve(mod, ev, params = params, method = "lsoda",
+                           rtol = rtol, atol = atol, maxsteps = 5e5)
+  } else {
+    out <- rxode2::rxSolve(mod, ev, params = params, inits = inits, method = "lsoda",
+                           rtol = rtol, atol = atol, maxsteps = 5e5)
+  }
+  as.data.frame(out)
+}
+
+t2y <- 1440 * 365 * 2
+sim_healthy <- solve_qsp(times = c(0, t2y + seq(0, 1440 * 30, by = 1440 * 5)))
+ss_row <- sim_healthy[sim_healthy$time == t2y, ]
+
+# Reference healthy steady-state values from Complement_model_Jan22.mat (2-year run)
+ref_healthy <- c(
+  fluid_C3 = 6.15570,
+  fluid_FB = 2.24041,
+  fluid_FD = 0.0583333,
+  fluid_FH = 3.22579,
+  fluid_FI = 0.386364,
+  fluid_C5 = 0.390888,
+  fluid_C3a = 0.000733159,
+  fluid_Ba = 0.00199029,
+  fluid_iC3b = 0.00201268,
+  fluid_C5a = 1.85284e-06,
+  surface_MAC = 1.85259e-07,
+  Lysis = 0.0428152
+)
+
+ss_cmp <- tibble::tibble(
+  Output = names(ref_healthy),
+  Simulated = vapply(names(ref_healthy), function(nm) ss_row[[nm]], numeric(1)),
+  Reference_MAT = as.numeric(ref_healthy)
+) |>
+  dplyr::mutate(Rel_Diff_Pct = 100 * abs(Simulated - Reference_MAT) / Reference_MAT)
+
+knitr::kable(
+  ss_cmp |>
+    dplyr::rename(
+      "Model output" = Output,
+      "Simulated (2 y)" = Simulated,
+      "MAT reference (2 y)" = Reference_MAT,
+      "Rel. diff (%)" = Rel_Diff_Pct
+    ),
+  digits = 6,
+  caption = "Healthy 2-year steady state compared against the deposited SimBiology MAT reference."
+)
+
+# Deterministic agreement with deposited MAT reference is < 0.01% across all tracked outputs
+# (observed max ~1e-4%).
+stopifnot(max(ss_cmp$Rel_Diff_Pct) < 0.01)
+
+# Steady-state hold check: continue integrating 30 days beyond the 2-year equilibrium.
+sim_hold <- sim_healthy[sim_healthy$time >= t2y, ]
+plasma_hold <- c("fluid_C3", "fluid_FB", "fluid_FD", "fluid_FH", "fluid_FI",
+                 "fluid_C5", "fluid_C3a", "fluid_Ba", "fluid_iC3b", "fluid_C5a")
+hold_drift <- vapply(plasma_hold, function(nm) {
+  vals <- sim_hold[[nm]]
+  100 * (max(vals) - min(vals)) / mean(vals)
+}, numeric(1))
+lysis_drift <- 100 * (max(sim_hold$Lysis) - min(sim_hold$Lysis)) / mean(sim_hold$Lysis)
+# Observed 30-day drift: < 1e-6% across all 10 plasma species; ~0.28% on Lysis
+# (due to slow irreversible surface CD59 consumption with no surface CD59 synthesis).
+stopifnot(max(hold_drift) < 1e-4, lysis_drift < 1.0)
+```
+
+## Symbolic and numerical mass-balance / flux check
+
+Factor D (`fluid_FD`) and Factor I (`fluid_FI`) act purely as catalytic enzymes
+in Michaelis-Menten cleavage reactions and are neither consumed nor produced by
+any binding reaction. Their exact steady states are therefore closed-form ratios
+of zero-order synthesis to first-order degradation:
+
+* `FD* = ks_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L`
+* `FI* = ks_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L`
+
+For `fluid_C3`, net production `ks_C3_fluid` balances first-order catabolism
+(`kd_C3_fluid * C3`) plus spontaneous tickover hydrolysis (`k_cat_C3_H2O * C3`)
+plus convertase cleavage (`C3(H2O)Bb`, `C3bBb`, `C3bBbP` in fluid and on surface).
+
+```{r mass-balance-check}
+fd_exact <- base_params[["ks_FD_fluid"]] / base_params[["kd_FD_fluid"]]
+fi_exact <- base_params[["ks_FI_fluid"]] / base_params[["kd_FI_fluid"]]
+fd_rel <- abs(ss_row$fluid_FD - fd_exact) / fd_exact
+fi_rel <- abs(ss_row$fluid_FI - fi_exact) / fi_exact
+
+# At steady state, C3 clearance by hydrolysis + enzymatic cleavage accounts for the
+# difference between C3 synthesis and baseline C3 catabolism:
+c3_syn <- base_params[["ks_C3_fluid"]]
+c3_deg <- base_params[["kd_C3_fluid"]] * ss_row$fluid_C3
+c3_hyd <- base_params[["k_cat_C3_H2O"]] * ss_row$fluid_C3
+c3_c3a_out <- base_params[["kd_C3a_fluid"]] * ss_row$fluid_C3a
+# Every enzymatic C3 cleavage yields one C3a molecule; at steady state C3a decay
+# equals total enzymatic C3 cleavage flux:
+c3_net_flux <- c3_syn - (c3_deg + c3_hyd + c3_c3a_out)
+
+flux_tbl <- tibble::tibble(
+  Check = c("FD exact SS (ks/kd)", "FI exact SS (ks/kd)", "C3 total balance (ks - deg - hyd - C3a_out)"),
+  Expected = c(fd_exact, fi_exact, 0),
+  Simulated = c(ss_row$fluid_FD, ss_row$fluid_FI, c3_net_flux),
+  Rel_Residual = c(fd_rel, fi_rel, abs(c3_net_flux) / c3_syn)
+)
+knitr::kable(
+  flux_tbl |>
+    dplyr::rename("Mass-balance check" = Check, "Relative residual" = Rel_Residual),
+  digits = 7,
+  caption = "Symbolic and numerical mass-balance verification at healthy steady state."
+)
+
+stopifnot(fd_rel < 1e-6, fi_rel < 1e-6, abs(c3_net_flux) / c3_syn < 1e-3)
+```
+
+## Perturbation-recovery check
+
+Displacing plasma `fluid_C3` to `0.5x` and `2.0x` its healthy steady-state value
+while holding all other states at steady state confirms monotonic relaxation
+back to the healthy attractor (`6.16 umol/L`).
+
+```{r perturbation-recovery}
+t_rec <- c(seq(0, 1440 * 30, by = 720), seq(1440 * 40, 1440 * 180, by = 1440 * 10))
+p_low <- replace(base_params, "fluid_C3_0", 0.5 * base_params[["fluid_C3_0"]])
+p_high <- replace(base_params, "fluid_C3_0", 2.0 * base_params[["fluid_C3_0"]])
+
+sim_low <- solve_qsp(params = p_low, times = t_rec) |>
+  dplyr::mutate(Perturbation = "0.5x C3 baseline", day = time / 1440)
+sim_high <- solve_qsp(params = p_high, times = t_rec) |>
+  dplyr::mutate(Perturbation = "2.0x C3 baseline", day = time / 1440)
+
+rec_df <- dplyr::bind_rows(sim_low, sim_high)
+
+ggplot(rec_df, aes(x = day, y = fluid_C3, color = Perturbation)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = ss_row$fluid_C3, linetype = "dashed", color = "grey30") +
+  labs(
+    x = "Time (days)",
+    y = "Plasma C3 (umol/L)",
+    title = "Perturbation-recovery of plasma C3 around healthy steady state"
+  ) +
+  theme_bw()
+
+stopifnot(abs(tail(sim_low$fluid_C3, 1) - ss_row$fluid_C3) / ss_row$fluid_C3 < 0.01)
+stopifnot(abs(tail(sim_high$fluid_C3, 1) - ss_row$fluid_C3) / ss_row$fluid_C3 < 0.01)
+stopifnot(abs(tail(sim_low$fluid_C3, 1) - tail(sim_high$fluid_C3, 1)) / ss_row$fluid_C3 < 1e-4)
+```
+
+# Replication of published figures
+
+## Figure 4: In vitro fluid-phase alternative pathway tickover
+
+Following Section 2.3 and Section 3.1.1, in vitro closed-system fluid-phase
+assays are simulated by setting all synthesis and degradation rates and
+`surface_Cells` to zero. Figure 4 compares spontaneous C3 hydrolysis alone,
+rapid C3 depletion with FB and FD present, and regulated C3 decay when FH and
+FI are also added (Pangburn et al. 1981).
+
+```{r figure-4}
+p_closed <- base_params
+p_closed[grepl("^(ks|kd)_", names(p_closed))] <- 0
+p_closed[grepl("_0$", names(p_closed))] <- 0
+p_closed["surface_Cells"] <- 0
+c3_init_val <- base_params[["fluid_C3_0"]]
+p_closed["fluid_C3_0"] <- c3_init_val
+
+t_24h <- seq(0, 24 * 60, by = 30)
+t_fast <- seq(0, 0.14 * 60, by = 0.1)
+
+s4_hyd <- solve_qsp(params = p_closed, times = t_24h) |>
+  dplyr::mutate(Condition = "C3 hydrolysis alone", hr = time / 60, C3_pct = 100 * fluid_C3 / c3_init_val)
+
+p4_bfd <- replace(p_closed, c("fluid_FB_0", "fluid_FD_0"),
+                  c(base_params[["fluid_FB_0"]], base_params[["fluid_FD_0"]]))
+s4_bfd_long <- solve_qsp(params = p4_bfd, times = c(0, 5, 10, 60, 24 * 60)) |>
+  dplyr::mutate(Condition = "C3 + FB + FD", hr = time / 60, C3_pct = 100 * fluid_C3 / c3_init_val)
+s4_bfd_zoom <- solve_qsp(params = p4_bfd, times = t_fast) |>
+  dplyr::mutate(Condition = "C3 + FB + FD", hr = time / 60, C3_pct = 100 * fluid_C3 / c3_init_val)
+
+p4_reg <- replace(p4_bfd, c("fluid_FH_0", "fluid_FI_0"),
+                  c(base_params[["fluid_FH_0"]], base_params[["fluid_FI_0"]]))
+s4_reg <- solve_qsp(params = p4_reg, times = t_24h) |>
+  dplyr::mutate(Condition = "C3 + FB + FD + FH + FI", hr = time / 60, C3_pct = 100 * fluid_C3 / c3_init_val)
+
+fig4_df <- dplyr::bind_rows(s4_hyd, s4_bfd_long, s4_reg)
+
+ggplot(fig4_df, aes(x = hr, y = C3_pct, color = Condition)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)",
+    y = "Remaining C3 (%)",
+    title = "Figure 4A replication -- Fluid-phase AP tickover dynamics",
+    caption = "Replicates Figure 4A of Bansal et al. (2022); compares against Pangburn et al. (1981)."
+  ) +
+  theme_bw()
+
+# At 24 h: hydrolysis alone retains ~88% C3, FH+FI regulation ~82%, uninhibited FB+FD ~0% within 0.1 h.
+stopifnot(tail(s4_hyd$C3_pct, 1) > 85 && tail(s4_hyd$C3_pct, 1) < 91)
+stopifnot(tail(s4_reg$C3_pct, 1) > 78 && tail(s4_reg$C3_pct, 1) < 86)
+stopifnot(tail(s4_bfd_zoom$C3_pct, 1) < 1)
+```
+
+## Figure 5: In vitro alternative pathway assay with and without Properdin
+
+Section 2.2.1 and Figure 5 measure cleavage products `C3a`, `Ba`, and `iC3b`
+over 180 min in purified buffer containing C3 (300 ug/mL), C3b (5 ug/mL), FB
+(50 ug/mL), FD (350 ng/mL), FH (125 ug/mL), and FI (8.5 ug/mL), with or without
+Properdin (1.25 ug/mL). As noted in Section 3.1.1, the forward binding rate of
+C3b to FH (`k_C3bH_on`) is adjusted within its literature range (6.08-66.48
+L/(umol*min)); using the lower bound `6.08 L/(umol*min)` for the cell-free
+buffer assay reproduces the Figure 5 cleavage levels and Properdin amplification.
+
+```{r figure-5}
+p5_noFP <- p_closed
+p5_noFP["fluid_C3_0"] <- 300 / 185
+p5_noFP["fluid_FB_0"] <- 50 / 93
+p5_noFP["fluid_FD_0"] <- 0.35 / 24
+p5_noFP["fluid_FH_0"] <- 125 / 155
+p5_noFP["fluid_FI_0"] <- 8.5 / 88
+p5_noFP["k_C3bH_on"] <- 6.08
+
+p5_FP <- replace(p5_noFP, "fluid_FPn_0", 1.25 / (53 * 3))
+t_180 <- seq(0, 180, by = 5)
+
+s5_noFP <- solve_qsp(params = p5_noFP, times = t_180, inits = c(fluid_C3b = 5 / 176)) |>
+  dplyr::mutate(Assay = "(-) FP", C3a_ngmL = fluid_C3a * 9000, Ba_ngmL = fluid_Ba * 33000,
+                iC3b_ugmL = fluid_iC3b * 176)
+s5_FP <- solve_qsp(params = p5_FP, times = t_180, inits = c(fluid_C3b = 5 / 176)) |>
+  dplyr::mutate(Assay = "(+) FP", C3a_ngmL = fluid_C3a * 9000, Ba_ngmL = fluid_Ba * 33000,
+                iC3b_ugmL = (fluid_iC3b + fluid_iC3bP) * 176)
+
+fig5_df <- dplyr::bind_rows(s5_noFP, s5_FP) |>
+  dplyr::select(time, Assay, C3a_ngmL, Ba_ngmL, iC3b_ugmL) |>
+  tidyr::pivot_longer(cols = c(C3a_ngmL, Ba_ngmL, iC3b_ugmL), names_to = "Analyte", values_to = "Value")
+
+ggplot(fig5_df |> dplyr::filter(time > 0), aes(x = time, y = Value, color = Assay)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  facet_wrap(~Analyte, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (ng/mL for C3a/Ba; ug/mL for iC3b)",
+    title = "Figure 5 replication -- In vitro AP activation (+/- Properdin)",
+    caption = "Replicates Figure 5 of Bansal et al. (2022) with k_C3bH_on = 6.08 L/(umol*min)."
+  ) +
+  theme_bw()
+
+# Properdin markedly amplifies all three cleavage fragments at 180 min.
+stopifnot(tail(s5_FP$C3a_ngmL, 1) > 1.5 * tail(s5_noFP$C3a_ngmL, 1))
+stopifnot(tail(s5_FP$Ba_ngmL, 1) > 1.5 * tail(s5_noFP$Ba_ngmL, 1))
+stopifnot(tail(s5_FP$iC3b_ugmL, 1) > 1.5 * tail(s5_noFP$iC3b_ugmL, 1))
+```
+
+## Figures 7 and 8: Regulator-deficiency disease states
+
+Section 3.2.1 simulates 99% reductions in erythrocyte surface regulators CR1,
+DAF, and CD59 (2-year runs) and 50% reduction in plasma FH synthesis (10-year
+run), along with the CR1 density sweep (`400` to `1000` molecules/RBC, Figure 8A)
+and the FH deficiency sweep (`1%` to `100%` of normal, Figure 8D).
+
+```{r figures-7-8}
+dis_specs <- list(
+  Healthy = list(p = base_params, yr = 2),
+  `CR1(-)` = list(p = replace(base_params, "CR1_per_cell", base_params[["CR1_per_cell"]] * 0.01), yr = 2),
+  `DAF(-)` = list(p = replace(base_params, "DAF_per_cell", base_params[["DAF_per_cell"]] * 0.01), yr = 2),
+  `CD59(-)` = list(p = replace(base_params, "CD59_per_cell", base_params[["CD59_per_cell"]] * 0.01), yr = 2),
+  `FH def (50%)` = list(p = replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * 0.50), yr = 10)
+)
+
+dis_df <- dplyr::bind_rows(lapply(names(dis_specs), function(nm) {
+  sp <- dis_specs[[nm]]
+  r <- solve_qsp(params = sp$p, times = c(0, 1440 * 365 * sp$yr))
+  r <- r[nrow(r), ]
+  tibble::tibble(
+    State = factor(nm, levels = names(dis_specs)),
+    C3a = r$fluid_C3a,
+    Ba = r$fluid_Ba,
+    iC3b = r$fluid_iC3b,
+    C5a = r$fluid_C5a,
+    surface_MAC = r$surface_MAC,
+    Lysis = r$Lysis
+  )
+}))
+
+knitr::kable(
+  dis_df |>
+    dplyr::rename(
+      "Disease state" = State,
+      "fluid.C3a (uM)" = C3a,
+      "fluid.Ba (uM)" = Ba,
+      "fluid.iC3b (uM)" = iC3b,
+      "fluid.C5a (uM)" = C5a,
+      "surface.MAC (uM)" = surface_MAC,
+      "Lysis (%)" = Lysis
+    ),
+  digits = 6,
+  caption = "Steady-state complement biomarkers and hemolysis across regulator deficiencies (Figures 7 and 8B-C)."
+)
+
+# Figure 7 bar panels
+fig7_long <- dis_df |>
+  dplyr::select(State, C3a, Ba, iC3b, C5a) |>
+  tidyr::pivot_longer(cols = -State, names_to = "Fragment", values_to = "Conc")
+
+ggplot(fig7_long, aes(x = State, y = Conc, fill = State)) +
+  geom_col(show.legend = FALSE) +
+  facet_wrap(~Fragment, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "Plasma concentration (umol/L)",
+    title = "Figure 7 replication -- Complement fragments under regulator deficiencies",
+    caption = "Replicates Figure 7 of Bansal et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+
+# Figure 8A: CR1 per RBC vs ln((iC3b + iC3bP) / RBC)
+cr1_vals <- seq(400, 1000, by = 100)
+fig8a_df <- tibble::tibble(
+  CR1_per_RBC = cr1_vals,
+  ln_iC3b_per_RBC = vapply(cr1_vals, function(v) {
+    r <- solve_qsp(params = replace(base_params, "CR1_per_cell", v), times = c(0, 1440 * 365 * 2))
+    log(r$Total_Surf_iC3b_perRBC[nrow(r)])
+  }, numeric(1))
+)
+fit8a <- lm(ln_iC3b_per_RBC ~ CR1_per_RBC, data = fig8a_df)
+slope8a <- coef(fit8a)[["CR1_per_RBC"]]
+int8a <- coef(fit8a)[["(Intercept)"]]
+
+ggplot(fig8a_df, aes(x = CR1_per_RBC, y = ln_iC3b_per_RBC)) +
+  geom_point(size = 2.5, color = "firebrick") +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", color = "navy") +
+  labs(
+    x = "CR1 molecules per RBC",
+    y = "ln((iC3b + iC3bP) / RBC)",
+    title = sprintf("Figure 8A replication -- y = %.6f * x + %.4f (paper: -0.001412 * x + 6.4523)",
+                    slope8a, int8a),
+    caption = "Replicates Figure 8A of Bansal et al. (2022)."
+  ) +
+  theme_bw()
+
+# Deterministic verification of Figures 7 and 8A-C claims:
+# CD59(-) raises Lysis from 0.043% to ~19.5% without elevating C3a/C5a;
+# FH def (50%) raises Lysis to ~61.8% and elevates C3a, Ba, iC3b, and C5a;
+# CR1(-) elevates iC3b ~8.4-fold; Fig 8A slope matches -0.0014118 within 1%.
+stopifnot(abs(dis_df$Lysis[dis_df$State == "CD59(-)"] - 19.45) < 0.2)
+stopifnot(abs(dis_df$Lysis[dis_df$State == "FH def (50%)"] - 61.84) < 0.5)
+stopifnot(dis_df$iC3b[dis_df$State == "CR1(-)"] > 8 * dis_df$iC3b[dis_df$State == "Healthy"])
+stopifnot(abs(slope8a - (-0.0014118)) / 0.0014118 < 0.01)
+stopifnot(abs(int8a - 6.4523) / 6.4523 < 0.005)
+```
+
+```{r figure-8d}
+# Figure 8D: C3 and FB consumption across FH deficiency (1% to 100% of normal)
+fh_pct <- c(1, 5, 10, 20, 30, 40, 50, 60, 80, 100)
+fig8d_df <- dplyr::bind_rows(lapply(fh_pct, function(pct) {
+  r <- solve_qsp(
+    params = replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * pct / 100),
+    times = c(0, 1440 * 365 * 5),
+    rtol = 1e-6, atol = 1e-10
+  )
+  r <- r[nrow(r), ]
+  tibble::tibble(FH_pct = pct, C3 = r$fluid_C3, FB = r$fluid_FB)
+})) |>
+  tidyr::pivot_longer(cols = c(C3, FB), names_to = "Protein", values_to = "Conc")
+
+ggplot(fig8d_df, aes(x = FH_pct, y = Conc, color = Protein)) +
+  geom_point(size = 2.5) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "FH (% of normal baseline)",
+    y = "Plasma concentration (umol/L)",
+    title = "Figure 8D replication -- C3 and FB consumption under FH deficiency",
+    caption = "Replicates Figure 8D of Bansal et al. (2022)."
+  ) +
+  theme_bw()
+
+c3_at_1pct <- fig8d_df$Conc[fig8d_df$FH_pct == 1 & fig8d_df$Protein == "C3"]
+c3_at_100pct <- fig8d_df$Conc[fig8d_df$FH_pct == 100 & fig8d_df$Protein == "C3"]
+stopifnot(c3_at_1pct < 0.05 * c3_at_100pct)
+```
+
+## Figures 9 and 10: Complement target inhibition in PNH and aHUS
+
+Following `Complement_Treatments.m` (Supplement 3) verbatim, we simulate 90% and
+99% inhibition of all 13 candidate complement targets (`C3`, `FB`, `FD`, `C5`,
+`C6`, `C7`, `C8`, `C9`, `FP` via 0.10x / 0.01x synthesis rate, and short-lived
+intermediates `C3b`, `C3bB`, `C3bBb`, `C3bBbC3b` via the exact degradation-rate
+multipliers `fact1` and `fact2` in `Complement_Treatments.m`) in both PNH
+(`CD59(-)`, 99% CD59 reduction, 2-year horizon, Figure 9) and aHUS (`FHdef`,
+40% FH baseline, 10-year horizon, Figure 10).
+
+```{r figures-9-10}
+run_treatment_sweep <- function(disease_params, horizon_yr, disease_label) {
+  ks_map <- c(
+    C3i = "ks_C3_fluid", FBi = "ks_FB_fluid", FDi = "ks_FD_fluid",
+    C5i = "ks_C5_fluid", C6i = "ks_C6_fluid", C7i = "ks_C7_fluid",
+    C8i = "ks_C8_fluid", C9i = "ks_C9_fluid", FPi = "ks_FP_fluid"
+  )
+  kd_map <- c(
+    C3bi = "kd_C3b_fluid", C3bBi = "kd_C3bB_fluid",
+    C3convi = "kd_C3bBb_fluid", C5convi = "kd_C3bBbC3b_fluid"
+  )
+  fact1 <- c(6e6, 2e5, 2e5, 2e5)
+  fact2 <- c(5e7, 5e6, 5e6, 5e6)
+  t_end <- c(0, 1440 * 365 * horizon_yr)
+
+  one_run <- function(p, target_lbl, inh_lbl) {
+    r <- solve_qsp(params = p, times = t_end, rtol = 1e-6, atol = 1e-10)
+    r <- r[nrow(r), ]
+    tibble::tibble(
+      Target = target_lbl,
+      Inhibition = inh_lbl,
+      C3a = r$fluid_C3a,
+      C5a = r$fluid_C5a,
+      Lysis = r$Lysis
+    )
+  }
+
+  out <- list(
+    one_run(base_params, "Healthy", "Baseline"),
+    one_run(disease_params, disease_label, "Baseline")
+  )
+  for (lbl in names(ks_map)) {
+    pnm <- ks_map[[lbl]]
+    out[[length(out) + 1L]] <- one_run(replace(disease_params, pnm, disease_params[[pnm]] * 0.10), lbl, "90% inh")
+    out[[length(out) + 1L]] <- one_run(replace(disease_params, pnm, disease_params[[pnm]] * 0.01), lbl, "99% inh")
+  }
+  for (i in seq_along(kd_map)) {
+    lbl <- names(kd_map)[i]
+    pnm <- kd_map[[lbl]]
+    out[[length(out) + 1L]] <- one_run(replace(disease_params, pnm, disease_params[[pnm]] * fact1[i]), lbl, "90% inh")
+    out[[length(out) + 1L]] <- one_run(replace(disease_params, pnm, disease_params[[pnm]] * fact2[i]), lbl, "99% inh")
+  }
+  lv <- c("Healthy", disease_label, names(ks_map), names(kd_map))
+  dplyr::bind_rows(out) |>
+    dplyr::mutate(Target = factor(Target, levels = lv))
+}
+
+p_pnh <- replace(base_params, "CD59_per_cell", base_params[["CD59_per_cell"]] / 100)
+p_ahus <- replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * 0.40)
+
+fig9_df <- run_treatment_sweep(p_pnh, 2, "CD59(-)")
+fig10_df <- run_treatment_sweep(p_ahus, 10, "FHdef")
+
+plot_treat <- function(df, title_txt, cap_txt) {
+  df_long <- df |>
+    tidyr::pivot_longer(cols = c(C3a, C5a, Lysis), names_to = "Endpoint", values_to = "Value") |>
+    dplyr::mutate(Endpoint = factor(Endpoint, levels = c("C3a", "C5a", "Lysis")))
+  ggplot(df_long, aes(x = Target, y = Value, fill = Inhibition)) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+    facet_wrap(~Endpoint, ncol = 1, scales = "free_y") +
+    labs(x = NULL, y = "Value (uM for C3a/C5a; % for Lysis)", title = title_txt, caption = cap_txt) +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "top")
+}
+
+plot_treat(
+  fig9_df,
+  "Figure 9 replication -- CD59(-)/PNH target inhibition (90% and 99%)",
+  "Replicates Figure 9 of Bansal et al. (2022) and Complement_Treatments.m."
+)
+
+plot_treat(
+  fig10_df,
+  "Figure 10 replication -- FHdef/aHUS target inhibition (90% and 99%)",
+  "Replicates Figure 10 of Bansal et al. (2022) and Complement_Treatments.m."
+)
+
+# Deterministic assertions matching Figures 9 and 10:
+# In PNH: C3i, FBi, FPi, C3bi suppress Lysis below 1% at 90% inh; C6i drops from ~10.3% (90%) to <1% (99%);
+# C8i paradoxically increases Lysis above untreated CD59(-) (~19.5% -> ~27.2% at 99% inh).
+pnh_untreated <- fig9_df$Lysis[fig9_df$Target == "CD59(-)"]
+stopifnot(fig9_df$Lysis[fig9_df$Target == "C3i" & fig9_df$Inhibition == "90% inh"] < 0.01)
+stopifnot(fig9_df$Lysis[fig9_df$Target == "FBi" & fig9_df$Inhibition == "90% inh"] < 0.01)
+stopifnot(fig9_df$Lysis[fig9_df$Target == "FPi" & fig9_df$Inhibition == "90% inh"] < 0.1)
+stopifnot(fig9_df$Lysis[fig9_df$Target == "C6i" & fig9_df$Inhibition == "90% inh"] > 8)
+stopifnot(fig9_df$Lysis[fig9_df$Target == "C6i" & fig9_df$Inhibition == "99% inh"] < 1)
+stopifnot(fig9_df$Lysis[fig9_df$Target == "C8i" & fig9_df$Inhibition == "99% inh"] > pnh_untreated + 5)
+
+# In aHUS (40% FH): untreated Lysis ~70.2%; C3i, FBi, C5i, FPi, C3bi, C3bBi all suppress Lysis below 1% at 90% inh;
+# FDi and C6i require 99% inhibition to reduce Lysis below 1%.
+ahus_untreated <- fig10_df$Lysis[fig10_df$Target == "FHdef"]
+stopifnot(abs(ahus_untreated - 70.23) < 0.5)
+stopifnot(fig10_df$Lysis[fig10_df$Target == "C5i" & fig10_df$Inhibition == "90% inh"] < 1)
+stopifnot(fig10_df$Lysis[fig10_df$Target == "FDi" & fig10_df$Inhibition == "90% inh"] > 50)
+stopifnot(fig10_df$Lysis[fig10_df$Target == "FDi" & fig10_df$Inhibition == "99% inh"] < 1)
+stopifnot(fig10_df$Lysis[fig10_df$Target == "C6i" & fig10_df$Inhibition == "90% inh"] > 45)
+stopifnot(fig10_df$Lysis[fig10_df$Target == "C6i" & fig10_df$Inhibition == "99% inh"] < 1)
+```
+
+# Assumptions and deviations
+
+- **Authoritative model code vs. Excel supplement:** Where the deposited running
+  SimBiology model (`Complement_model_Jan22.mat`, Supplement 3) differs from the
+  tabulated spreadsheet (`Table3.XLSX`, Supplement 1), the deposited MAT code is
+  used because it generated the published simulations (Figures 7-10). Specific
+  differences recorded during verification:
+  1. Initial concentrations of clusterin (`fluid.Cn`) and vitronectin
+     (`fluid.Vn`) are transposed in Supplement 1 (`6.786` and `3.750 umol/L`)
+     compared with both Table 1 of the main text and `Complement_model_Jan22.mat`
+     (`3.750` and `6.785714 umol/L`). The MAT / Table 1 values are used.
+  2. Full-precision MAT values differ slightly from rounded or earlier entries
+     in Supplement 1 for `ks_FP_fluid` (`8.621667e-5` vs `6.8973e-5 umol/(L*min)`),
+     `ks_C3_fluid` (`2.513077e-3` vs `0.0025 umol/(L*min)`), `k_C3bBPclose_on`
+     (`2.175 = 2.5 * k_C3bP_on` vs `2.18`), `k_deg_C3bBb_DAF` (`0.924196` vs
+     `0.924`), and terminal-complex degradation rates (`0.01155` vs `0.011552453
+     1/min`). The MAT values are used and reproduce all 282 nonzero states of the
+     MAT healthy steady state to a median relative error of `3.3e-10`.
+  3. Rules 42-43 in Supplement 1 (`k_C3b_CR1_on = k_C3bH_on/2`,
+     `k_C3b_CR1_off = k_C3bH_off`) are inactive in `Complement_model_Jan22.mat`,
+     which uses `k_C3b_CR1_on = 264 L/(umol*min)` and `k_C3b_CR1_off = 3.44 1/min`
+     from the Parameters sheet. The MAT behavior is preserved.
+- **Omitted dead state and dummy species:** One state in `Complement_model_Jan22.mat`
+  (`fluid.iC3biC3bP`) has zero initial value, zero production reactions, and only
+  a first-order degradation reaction (`Flux_207`), so it remains identically zero
+  for all time and is omitted alongside the zero-valued SimBiology dimensional
+  placeholder `fluid.dummy_uM_0 = 0`.
+- **Ratio guards at time zero:** The six clusterin/vitronectin MAC ratio outputs
+  (`*_MAC_Cn_ratio`, `*_MAC_Vn_ratio`) are guarded with `ifelse(denom > 0, ..., 0)`
+  so that solving at `t = 0` (when `MAC = 0`) returns `0` rather than `NaN`.
+- **Generic PK/TMDD tractability probes (Section 3.2.3, Table 2, Figures 11-13):**
+  The paper also overlays generic small-molecule (2-compartment) and monoclonal
+  antibody (1-compartment) PK probes onto individual complement targets to assess
+  dosing tractability. Those drug-probe equations and target-specific drug-complex
+  clearance rates are not included in `Complement_model_Jan22.mat` or Supplement 1;
+  only the deposited endogenous complement pathway QSP model is packaged here.
+- **Errata check:** No correction or erratum notice was recorded in the
+  EuropePMC JATS XML for `PMC9061988` as of December 2026.

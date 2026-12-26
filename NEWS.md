@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bansal 2022 human alternative and terminal complement pathway QSP model (`Bansal_2022_complement_qsp`, [doi:10.3389/fphar.2022.855743](https://doi.org/10.3389/fphar.2022.855743)) -- 286-state, 562-reaction plasma and erythrocyte-surface complement dynamics model covering healthy baseline, regulator deficiencies (CD59/PNH, FH/aHUS, CR1/SLE, DAF), and target inhibition.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
