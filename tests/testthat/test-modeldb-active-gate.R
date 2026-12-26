@@ -66,7 +66,11 @@ activeGateCovariateValues <- c(
   T_HEMODIAL_INIT = 24,
   T_POST_HEMODIAL = 12,
   RRT_HEMODIAL_STATUS = 1,
-  RRT_CRRT_STATUS = 1
+  RRT_CRRT_STATUS = 1,
+  # Device gates sit inside the circuit gate (`RRT_CRRT_ACTIVE * cl_crrt`),
+  # so holding it off makes every gate nested in it read as inert. When it is
+  # itself the gate under test, solveAt() overwrites this value.
+  RRT_CRRT_ACTIVE = 1
 )
 
 # Indicator families default to their reference level; anything else defaults to

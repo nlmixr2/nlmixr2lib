@@ -114,8 +114,11 @@ test_that(".modeldbConventionSig covers every checker file and register", {
   expect_named(sig$checkerHash, c("checkModelConventions.R", "conventions.R"))
   expect_identical(nchar(unname(sig$checkerHash)), c(32L, 32L))
   # Registers in C-collation order, whatever order they were written in.
-  expect_named(sig$registerHash, c("a-register.md", "b-register.md"))
-  expect_identical(nchar(unname(sig$registerHash)), c(32L, 32L))
+  expect_named(
+    sig$registerHash,
+    c("a-register.md", "b-register.md", "unregistered-parameter-names.txt")
+  )
+  expect_identical(nchar(unname(sig$registerHash)), c(32L, 32L, NA_integer_))
 
   # Each checker file and each register is part of it.
   for (f in c("R/checkModelConventions.R", "R/conventions.R", "inst/references/b-register.md")) {
@@ -128,7 +131,12 @@ test_that(".modeldbConventionSig covers every checker file and register", {
   writeLines("c", file.path(pkgDir, "inst/references/c-register.md"))
   expect_named(
     nlmixr2lib:::.modeldbConventionSig(pkgDir)$registerHash,
-    c("a-register.md", "b-register.md", "c-register.md")
+    c(
+      "a-register.md",
+      "b-register.md",
+      "c-register.md",
+      "unregistered-parameter-names.txt"
+    )
   )
   unlink(file.path(pkgDir, "inst/references/c-register.md"))
   expect_identical(nlmixr2lib:::.modeldbConventionSig(pkgDir), before)

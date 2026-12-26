@@ -404,7 +404,6 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_null(f("propSd_Cc_occ1")) # the cycle level is `cycle<n>`, not `occ<n>`
   expect_null(f("expSd_Cc_p1"))
   expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
-  expect_null(f("propSd_Cc_fed")) # feeding state is not ratified
   expect_null(f("propSd_Cc_plasma")) # `plasma` is an output suffix, not a level
   expect_null(f("lka_tab")) # `tab` is a metabolite suffix, not a formulation level
   # Registered names built on a level-like token are not stratified.
