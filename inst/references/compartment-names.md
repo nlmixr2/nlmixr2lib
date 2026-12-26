@@ -2685,6 +2685,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Canini_2015_danoprevir.R`, `Canini_2018_setrobuvir.R`, `Dodds_2021_covid19_viralkinetic.R`, `Wang_2018_daclatasvir_asunaprevir.R`, `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`.
 - **Notes:** Spelled out rather than the earlier `Vlog10`, which was used by four models without ever being registered and reads as a variable name rather than a quantity. Distinct from `viral_load`, which is the LINEAR-scale output, and from `d_viral_load`, which is a change from baseline. Do NOT name this `Cc` -- see the naming rule under `central`; two of these models did, and the drug concentration went unnamed.
 
+### log10_bcr_abl (**canonical log10 BCR-ABL/ABL transcript ratio PD output**)
+- **Type:** compartment
+- **Role:** Base-10 logarithm of the peripheral-blood BCR-ABL/ABL transcript ratio expressed in percent on the International Scale (`log10(BCR-ABL / ABL * 100)`), the observed molecular-response output in chronic myeloid leukemia (CML) longitudinal biomarker models. On this scale, 100% IS (MR0) is 2, 0.1% IS (MR3 / major molecular response) is -1, 0.01% IS (MR4) is -2, and 0.001% IS (MR5) is -3.
+- **Source aliases:** `LRATIO` -- Glauche 2018 Methods ('Statistical analysis') and Supplementary Methods ('Statistical modeling').
+- **Example models:** `Glauche_2018_imatinib_dasatinib.R`.
+- **Notes:** Follows the transform-prefix PD-output family (`log10_viral_load`, `log10_peak_alt`, `log_car`, `log_cfu`) so the base-10 log scale is explicit and cannot collide with a future linear-scale `bcr_abl` observable. Distinct from `lratio_*` names, which belong to natural-log concentration ratios (`lratio_plasma_central`).
+
 ### news2 (**canonical National Early Warning Score 2 (NEWS-2) PD output**)
 - **Type:** compartment
 - **Role:** National Early Warning Score 2 (NEWS-2), the bedside aggregate of six physiological parameters (respiration rate, oxygen saturation, systolic blood pressure, pulse rate, level of consciousness, temperature) plus supplemental-oxygen use, on a 0-20 integer scale where higher means greater risk of clinical deterioration. Modelled as a continuous quantity: in the founding models it is an algebraic Hill function of the log10 normalised viral load in an effect compartment, rising from a pre-infection baseline toward the score maximum of 20.

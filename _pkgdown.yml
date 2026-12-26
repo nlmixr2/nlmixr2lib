@@ -4886,6 +4886,8 @@ navbar:
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib (Yamakawa 2011)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib dasatinib (Glauche 2018)"
+        href: articles/Glauche_2018_imatinib_dasatinib.html
       - text: "Imatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Imc002 (Jeong 2025)"
@@ -12534,6 +12536,7 @@ articles:
   - articles/Girard_2012_pimasertib
   - articles/Gisleskog_1999_dutasteride
   - articles/Glatard_2025_octreotide
+  - articles/Glauche_2018_imatinib_dasatinib
   - articles/Glazar_2025_glioma_tgi
   - articles/Glerum_2018_gabapentin
   - articles/Goel_2016_Sonidegib
