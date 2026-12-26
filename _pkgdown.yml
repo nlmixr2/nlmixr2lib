@@ -7530,6 +7530,8 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
+      - text: "Paclitaxel (Gota 2021)"
+        href: articles/Gota_2021_paclitaxel.html
       - text: "Paclitaxel (He 2022)"
         href: articles/He_2022_paclitaxel.html
       - text: "Paclitaxel (Janssen 2023)"
@@ -12551,6 +12553,7 @@ articles:
   - articles/GonzalezSales_2024_imetelstat
   - articles/Goryanin_2026_semaglutide_aging_qsp
   - articles/Gosselin_2015_motesanib
+  - articles/Gota_2021_paclitaxel
   - articles/Goteti_2024_SLE_mbma
   - articles/Goti_2018_vancomycin
   - articles/Gotta_2025_cefepime_infant_neurotoxicity

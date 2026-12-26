@@ -1,0 +1,364 @@
+---
+title: "Paclitaxel (Gota 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel (Gota 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gota_2021_paclitaxel"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gota_2021_paclitaxel"))$description`
+* Article: <https://doi.org/10.1002/cam4.3865>
+* Supplement (Appendix S1, NONMEM control stream of the final model): available
+  with the open-access article (PMC8086018).
+
+Gota et al. studied whether body mass index changes paclitaxel exposure when
+the dose is 175 mg/m^2 by body surface area (BSA) from actual body weight. The
+final population PK model (NONMEM VI, FOCE-I) has three compartments, with
+Michaelis-Menten elimination from the central compartment, saturable uptake into
+a first peripheral compartment returning by first-order K21, linear exchange
+with a second peripheral compartment, and a two-class mixture on the central
+volume V1. The structure is the paclitaxel model of Henningsson et al. 2001.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Gota_2021_paclitaxel"))$population
+str(pop)
+```
+
+Thirty-six women with early (stage II-III) breast cancer at a single Indian
+centre, 18 with normal BMI (18.6-24.6 kg/m^2) and 18 overweight or obese
+(25.6-32.5 kg/m^2), matched by minimization on age, serum albumin and
+bilirubin. Mean body weight was 49.89 +/- 6.61 kg and 67.17 +/- 8.75 kg, mean
+BSA 1.44 +/- 0.11 and 1.69 +/- 0.14 m^2, and mean dose 250.22 +/- 18.05 and
+293.06 +/- 20.80 mg in the two groups (Gota 2021 Table 1). Seven samples per
+patient were taken in cycle 1 from pre-dose to 18-24 h after the start of the
+3-h infusion; 252 concentrations in all.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 3 compartments, MM elimination, saturable distribution to peripheral1 | -- | Results 'Population pharmacokinetic analysis'; Appendix S1 `$DES` |
+| `d/dt(central)` and `d/dt(peripheral1)`, `d/dt(peripheral2)` | -- | Appendix S1 `$DES` `DADT(1)`-`DADT(3)` |
+| `k13 = Q3/V1`, `k31 = Q3/V3` | -- | Appendix S1 `$PK` reparameterization |
+| Mixture on V1 (`MIX_HIGH_VC`) | P(class 1) = 0.173 | Appendix S1 `$MIX`; Table 2 'Population with V1' = 17.3% |
+| `lvc_mix1` | 23.9 L | Table 2 'V1: Population 1' |
+| `lvc_mix2` | 5.35 L | Table 2 'V1: Population 2' |
+| `lvmax_el` | 26.7 umol/h (70 kg) | Table 2 'VM Elimination' |
+| `e_wt_vmax_el` | 0.75 (fixed) | Appendix S1 `$PK`: `VMELPOP=THETA(2)*(WT/70)**0.75` |
+| `lkm_el` | 0.412 umol/L | Table 2 'KM Elimination' |
+| `lvmax_tr` | 569 umol/h | Table 2 'VM Distribution' |
+| `lkm_tr` | 0.216 umol/L | Table 2 'KM Distribution' |
+| `lk21` | 3.8 1/h | Table 2 'K21' |
+| `lq2` | 5.59 L/h | Table 2 'Q3' (printed 'ml/h'; see Assumptions) |
+| `lvp2` | 43.4 L | Table 2 'V3' |
+| `etalvmax_el` | log(1 + 0.29^2) | Table 2 BSV 29% |
+| `etalvmax_tr` | log(1 + 0.25^2) | Table 2 BSV 25% |
+| `etalk21` | log(1 + 0.295^2) | Table 2 BSV 29.5% |
+| `propSd` | 0.29 | Table 2 'Residual Error (%)' = 29; Appendix S1 `Y=IPRED*(1+EPS(1)*W)`, SIGMA 1 FIX |
+
+# Typical-value profiles
+
+Doses enter in umol (the model's units, as in the authors' NONMEM data set);
+a dose in mg is converted with the paclitaxel molar mass, 853.9 g/mol. The
+paper's dose-normalized AUC (0.08 (umol*h/L)/umol for a mean AUC of 24.6
+umol*h/L after a mean 271.6 mg, i.e. 318 umol) is consistent with that
+conversion.
+
+```{r typical}
+mod <- rxode2::rxode(readModelDb("Gota_2021_paclitaxel"))
+mw_paclitaxel <- 853.9 # g/mol
+
+make_events <- function(id, wt, mix, dose_mg, treatment, times) {
+  amt <- dose_mg / mw_paclitaxel * 1000 # umol
+  dose <- data.frame(
+    id = id, time = 0, evid = 1, amt = amt, rate = amt / 3,
+    cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = times, evid = 0, amt = 0, rate = 0,
+    cmt = "central"
+  )
+  ev <- dplyr::bind_rows(dose, obs)
+  ev$WT <- wt
+  ev$MIX_HIGH_VC <- mix
+  ev$treatment <- treatment
+  ev
+}
+
+# Dense sampling just after the end of infusion, where the saturable
+# distribution makes concentrations fall steeply.
+grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(3, 4, by = 0.02))))
+ev_typ <- dplyr::bind_rows(
+  make_events(1, 58.53, 0, 175 * 1.56, "Typical V1 (5.35 L)", grid),
+  make_events(2, 58.53, 1, 175 * 1.56, "High V1 (23.9 L)", grid)
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  keep = "treatment", returnType = "data.frame"
+)
+
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Paclitaxel plasma concentration (umol/L)",
+    colour = NULL,
+    caption = "Typical subject: 58.5 kg, 1.56 m^2, 273 mg over 3 h."
+  )
+```
+
+# Virtual cohort
+
+Two arms of 200 virtual women matched to the BMI groups of Table 1. Body
+weight and BMI are drawn from normal distributions with each group's mean and
+SD and redrawn when outside the group's observed range; height follows from
+BMI, BSA from the Mosteller formula used for dosing in the study, and the
+dose is 175 mg/m^2 over 3 h. Subjects with BSA above 2.0 m^2 (an exclusion
+criterion) are redrawn. The mixture class is drawn as Bernoulli(0.173).
+
+```{r cohort}
+set.seed(20210430)
+rxode2::rxSetSeed(20210430)
+
+draw_arm <- function(n, wt_mean, wt_sd, bmi_mean, bmi_sd, bmi_lo, bmi_hi) {
+  out <- data.frame()
+  while (nrow(out) < n) {
+    wt <- rnorm(n, wt_mean, wt_sd)
+    bmi <- rnorm(n, bmi_mean, bmi_sd)
+    ht_cm <- 100 * sqrt(wt / bmi)
+    bsa <- sqrt(ht_cm * wt / 3600)
+    keep <- bmi >= bmi_lo & bmi <= bmi_hi & bsa <= 2.0 & wt > 35
+    out <- rbind(out, data.frame(WT = wt, BMI = bmi, BSA = bsa)[keep, ])
+  }
+  out[seq_len(n), ]
+}
+
+n_arm <- 200
+arm_normal <- draw_arm(n_arm, 49.89, 6.61, 21.62, 2.06, 18.6, 24.6)
+arm_normal$treatment <- "Normal BMI"
+arm_obese <- draw_arm(n_arm, 67.17, 8.75, 28.16, 2.31, 25.6, 32.5)
+arm_obese$treatment <- "Overweight/obese"
+cohort <- dplyr::bind_rows(arm_normal, arm_obese)
+cohort$id <- seq_len(nrow(cohort))
+cohort$MIX_HIGH_VC <- rbinom(nrow(cohort), 1, 0.173)
+cohort$dose_mg <- 175 * cohort$BSA
+
+cohort |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    WT = sprintf("%.1f +/- %.1f", mean(WT), sd(WT)),
+    BSA = sprintf("%.2f +/- %.2f", mean(BSA), sd(BSA)),
+    dose_mg = sprintf("%.0f +/- %.0f", mean(dose_mg), sd(dose_mg)),
+    pct_high_v1 = round(100 * mean(MIX_HIGH_VC), 1)
+  ) |>
+  dplyr::rename(
+    "Group" = treatment, "Weight (kg)" = WT, "BSA (m^2)" = BSA,
+    "Dose (mg)" = dose_mg, "High-V1 class (%)" = pct_high_v1
+  ) |>
+  knitr::kable(caption = "Virtual cohort against Table 1 (weight 49.89 +/- 6.61 and 67.17 +/- 8.75 kg; BSA 1.44 +/- 0.11 and 1.69 +/- 0.14 m^2; dose 250 +/- 18 and 293 +/- 21 mg).")
+```
+
+# Simulation
+
+```{r simulate}
+ev_coh <- dplyr::bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  with(cohort[i, ], make_events(id, WT, MIX_HIGH_VC, dose_mg, treatment, grid))
+}))
+sim <- rxode2::rxSolve(
+  mod, ev_coh,
+  keep = "treatment", returnType = "data.frame"
+)
+```
+
+## Figure 1: concentration-time profile
+
+```{r figure1}
+# Pre-dose concentrations are zero and cannot be shown on the log axis.
+pi_df <- sim[sim$time > 0, ] |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5),
+    p95 = quantile(sim, 0.95)
+  )
+ggplot(pi_df, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Paclitaxel plasma concentration (umol/L)",
+    caption = "Median and 90% prediction interval of simulated observations (both arms)."
+  )
+```
+
+Replicates the form of Figure 1 of Gota 2021 (a prediction-corrected VPC of
+the observed data with the 90% prediction interval). The observed
+concentrations are not published, so only the simulated interval is shown.
+
+# PKNCA validation
+
+The paper reports the model-predicted AUC (individual AUC from the fit) as
+mean +/- SD: 23 +/- 11.0 umol*h/L in the normal-BMI group, 25.7 +/- 13.7
+umol*h/L in the overweight/obese group and 24.6 +/- 12.3 umol*h/L overall
+(Results 'Effect of BMI on paclitaxel pharmacokinetics'). The model AUC is
+the integral of the central concentration up to each patient's last sample
+(18-24 h), so it is compared with the simulated AUC0-24.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- ev_coh |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca$result)
+
+auc_sim <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    dose_df |> dplyr::select(id, amt),
+    by = "id"
+  ) |>
+  dplyr::mutate(auc_dn = PPORRES / amt)
+```
+
+```{r nca-comparison}
+sim_mean <- dplyr::bind_rows(
+  auc_sim |> dplyr::select(treatment, PPORRES),
+  auc_sim |> dplyr::mutate(treatment = "All") |> dplyr::select(treatment, PPORRES)
+) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(PPORRES = mean(PPORRES)) |>
+  dplyr::mutate(PPTESTCD = "auclast")
+reference <- data.frame(
+  treatment = c("Normal BMI", "Overweight/obese", "All"),
+  auclast = c(23, 25.7, 24.6)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = reference,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "umol*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Mean AUC0-24 of the virtual cohort (Simulated) against the mean model-predicted AUC of Gota 2021 Results (Reference).")
+```
+
+```{r auc-spread}
+auc_sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    mean_auc = mean(PPORRES), sd_auc = sd(PPORRES),
+    mean_auc_dn = mean(auc_dn), sd_auc_dn = sd(auc_dn)
+  ) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "AUC0-24 mean (umol*h/L)" = mean_auc, "AUC0-24 SD" = sd_auc,
+    "Dose-normalized AUC mean ((umol*h/L)/umol)" = mean_auc_dn,
+    "Dose-normalized AUC SD" = sd_auc_dn
+  ) |>
+  knitr::kable(caption = "Simulated AUC spread. Gota 2021: SD 11.0 and 13.7 umol*h/L; dose-normalized AUC 0.08 +/- 0.04 in both groups.")
+```
+
+Gota 2021 found no difference in AUC between the BMI groups when the dose is
+scaled by BSA; the simulated groups behave the same way, because the dose
+rises with BSA while only VMEL scales with body weight.
+
+```{r gates}
+grp <- auc_sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(m = mean(PPORRES), dn = mean(auc_dn))
+stopifnot(
+  # The overall mean AUC sits near the paper's 24.6 umol*h/L; a wrong unit,
+  # volume or Vmax moves it by far more than 20%.
+  abs(mean(auc_sim$PPORRES) / 24.6 - 1) < 0.20,
+  # Dose-normalized AUC near 0.08 (umol*h/L)/umol in each group.
+  all(abs(grp$dn / 0.08 - 1) < 0.25),
+  # BSA dosing gives similar exposure in the two BMI groups.
+  abs(grp$m[1] / grp$m[2] - 1) < 0.20
+)
+```
+
+## Linear-limit check of the solve
+
+At a trace dose every Michaelis-Menten term is linear, distribution returns
+all drug to the central compartment, and AUC0-inf must equal
+Dose * KMEL / VMEL exactly (VMEL at 70 kg, no random effects). This pins the
+elimination term and the unit handling of the ODE system. The trace dose is
+given as a 3-h infusion: at trace concentrations the saturable uptake is a
+first-order rate of VMT / (KMT * V1), about 490 1/h, so a bolus would put a
+distribution spike of a few seconds into the profile that no practical grid
+integrates accurately.
+
+```{r linear-limit}
+trace_amt <- 1e-4 # umol
+ev_lin <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, evid = 1, amt = trace_amt, rate = trace_amt / 3, cmt = "central"),
+  data.frame(id = 1, time = c(seq(0, 24, by = 0.1), seq(25, 400, by = 1)),
+             evid = 0, amt = 0, rate = 0, cmt = "central")
+)
+ev_lin$WT <- 70
+ev_lin$MIX_HIGH_VC <- 0
+sim_lin <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_lin, returnType = "data.frame",
+                           atol = 1e-14, rtol = 1e-10)
+auc_lin <- sum(diff(sim_lin$time) * (head(sim_lin$Cc, -1) + tail(sim_lin$Cc, -1)) / 2)
+auc_expected <- trace_amt * 0.412 / 26.7
+c(simulated = auc_lin, expected = auc_expected, ratio = auc_lin / auc_expected)
+stopifnot(abs(auc_lin / auc_expected - 1) < 0.001)
+```
+
+# Assumptions and deviations
+
+* **Body weight on VMEL.** The Results state that no covariates were tested,
+  but the published final control stream (Appendix S1) scales the maximal
+  elimination rate allometrically, `VMEL = THETA(2) * (WT/70)^0.75`. The
+  packaged model follows the code, so `lvmax_el` (26.7 umol/h) is the 70-kg
+  value and `WT` is a required covariate.
+* **Q3 units.** Table 2 prints Q3 as 5.59 'ml/h'. In the control stream
+  `K13 = Q3/V1` with V1 in litres, so the estimate is in L/h; a value of
+  5.59 mL/h would make the second peripheral compartment inert.
+* **VM units.** Table 2 prints both VM values in 'umol/L/h'. In `$DES` the
+  saturable terms `DC1*VM/(KM+DC1)` enter the amount equations directly, so
+  VM is an amount rate (umol/h) when doses are in umol, as in the Henningsson
+  model this structure comes from.
+* **BSV scale.** Table 2 gives BSV in percent without saying how it was
+  computed; the variances use omega^2 = log(1 + CV^2). If the authors reported
+  sqrt(omega^2), the variances are 4% to 5% larger.
+* **Mixture class.** NONMEM assigns each subject to a mixture class; the
+  packaged model takes the class as the covariate `MIX_HIGH_VC` (1 = the
+  23.9 L class, NONMEM MIXNUM = 1, probability 0.173). Simulations draw it
+  per subject.
+* **Molar mass.** Doses are converted with 853.9 g/mol, the molar mass of
+  paclitaxel (C47H51NO14); the paper does not print it.
+* **Virtual cohort.** Weight and BMI are independent normal draws within each
+  group's observed range; height is derived from them. The paper gives no
+  joint distribution. The AUC compared is AUC0-24, while each patient's model
+  AUC ran to the last sample at 18-24 h.
+* The `AUC` accumulator compartment A(4) of the control stream is not carried;
+  PKNCA computes AUC from the simulated profile.
