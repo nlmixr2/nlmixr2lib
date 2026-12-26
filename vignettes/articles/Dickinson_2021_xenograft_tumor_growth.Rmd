@@ -1,0 +1,343 @@
+---
+title: "Linear-radius growth of untreated PDX and CDX xenografts (Dickinson 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linear-radius growth of untreated PDX and CDX xenografts (Dickinson 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.2
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+Dickinson, de Matas, Dickinson and Mistry (2021) compared two ways of testing
+a treatment effect in two-arm mouse xenograft studies: a t-test on the
+final-day tumour volumes, and a likelihood-ratio test between two nested
+mixed-effects models of the whole tumour time course. The time-course model
+assumes a spherical tumour whose radius grows linearly in time, the growth
+law Mayneord derived for a tumour that grows from a proliferating rim of
+constant thickness around a necrotic core (Supplemental Information,
+"Derivation of linear growth law"):
+
+```
+R     = (3 V / (4 pi))^(1/3)                   (Methods, before Eq. 1)
+R_ij  = (a_i + b_i * t_ij) * (1 + e_ij)         (Eq. 1)
+log(a_i) ~ N(mu1, s1^2),  log(b_i) ~ N(mu2, s2^2),  e_ij ~ N(0, s3^2)
+```
+
+`a` is the tumour radius at randomisation (mm) and `b` the radial growth rate
+(mm/day). The authors fitted Eq. 1 with `saemix` to untreated controls from
+two sources and used the estimates to simulate control arms for a power
+analysis. The two fits are independent, so each is a separate model file:
+
+| Model file | Xenografts | a (mm) | b (mm/day) | omega^2 a | omega^2 b | proportional SD |
+|---|---|---|---|---|---|---|
+| `Dickinson_2021_pdx_tumor_growth_mouse`   | Gao 2015 PDX controls, to day 14 | 3.82 | 0.08 | 0.005 | 0.5633 | 0.05 |
+| `Dickinson_2021_bxpc3_tumor_growth_mouse` | Knutson 2016 BxPC-3 CDX controls, days 0-45 | 4.15 | 0.11 | 0.017 | 0.148 | 0.13 |
+
+In the packaged models the radius is the ODE state `tumor_size`
+(`d/dt(tumor_size) = b`, `tumor_size(0) = a`), which is identical to Eq. 1,
+and the spherical volume is returned as `tumor_vol`. Neither model has a drug
+input: the treatment effect in the paper is a test-specific parameter, not a
+drug model (see "Treatment effect" below).
+
+# Population
+
+**PDX.** Gao et al. (2015) screened about 1000 patient-derived xenograft
+models across 59 treatments and untreated controls with one animal per model
+and treatment. Dickinson et al. fitted the untreated control xenografts with
+measurements up to day 14 after randomisation (Supplemental Information,
+"Analysis of PDX controls", Table S1). The number of control xenografts in
+that fit is not reported.
+
+**CDX.** Knutson et al. (2016) studied paclitaxel and an anti-CEA
+antibody-paclitaxel conjugate in BxPC-3 human pancreatic adenocarcinoma
+xenografts. Dickinson et al. fitted the six control animals, measured every
+3 days from day 0 to day 45 (Supplemental Information, "Analysis of CDX
+controls", Table S2; data from Dryad, doi:10.5061/dryad.6j018).
+
+The same information is available programmatically:
+
+```{r population}
+readModelDb("Dickinson_2021_pdx_tumor_growth_mouse")()$population$species
+readModelDb("Dickinson_2021_bxpc3_tumor_growth_mouse")()$population$n_subjects
+```
+
+# Source trace
+
+| Equation / parameter | PDX value | CDX value | Source location |
+|---|---|---|---|
+| Radius from volume, `R = (3V/(4 pi))^(1/3)` | n/a | n/a | Methods, equation before Eq. 1 |
+| `d/dt(tumor_size) = p`, `tumor_size(0) = rbase` | n/a | n/a | Eq. 1; Supplemental Information, "Derivation of linear growth law" |
+| `tumor_vol = 4/3 * pi * tumor_size^3` | n/a | n/a | Eq. 3 (inverse of the radius conversion) |
+| Log-normal `a` and `b` | n/a | n/a | Eq. 1; authors' code (`transform.par = c(1, 1)`) |
+| `lrbase` (a) | log(3.82) | log(4.15) | Table S1 / Table S2, a Mean |
+| `lp` (b) | log(0.08) | log(0.11) | Table S1 / Table S2, b Mean |
+| `etalrbase` | 0.005 | 0.017 | Table S1 / Table S2, a Variance |
+| `etalp` | 0.5633 | 0.148 | Table S1 / Table S2, b Variance |
+| `propSd` | 0.05 | 0.13 | Table S1 / Table S2, E (an SD; see Assumptions) |
+| Proportional residual error | n/a | n/a | Eq. 1; Supplemental Information (-2LL 668 proportional vs 750 additive) |
+
+# Virtual cohorts and simulation
+
+Each cohort has 200 virtual animals. The PDX cohort is observed daily to
+day 14, the span of the Table S1 fit, and the CDX cohort every 3 days to
+day 45, the Knutson schedule. Observations are on the ODE state
+`tumor_size`.
+
+```{r simulate}
+mod_pdx <- readModelDb("Dickinson_2021_pdx_tumor_growth_mouse")
+mod_cdx <- readModelDb("Dickinson_2021_bxpc3_tumor_growth_mouse")
+
+make_obs <- function(n, times) {
+  tidyr::expand_grid(id = seq_len(n), time = times) |>
+    mutate(evid = 0L, amt = 0, cmt = "tumor_size")
+}
+
+rxode2::rxSetSeed(20210127)
+sim_pdx <- rxode2::rxSolve(mod_pdx, events = make_obs(200, 0:14)) |>
+  as.data.frame()
+sim_cdx <- rxode2::rxSolve(mod_cdx, events = make_obs(200, seq(0, 45, by = 3))) |>
+  as.data.frame()
+```
+
+`sim` is the radius with residual error, and `tumor_size` the individual
+prediction.
+
+# Replicate published figures
+
+The authors' visual predictive checks (Figures S1 and S4) show the observed
+2.5th, 50th and 97.5th percentiles of the radius over time against
+simulation-based intervals. The PDX data are not redistributed here. The CDX
+data are in the authors' supplementary code archive and on Dryad, and are
+overlaid on the simulated intervals below.
+
+```{r knutson-data}
+# Knutson 2016 control tumour volumes (mm^3), one row per animal, days
+# 0, 3, ..., 45 (knutson_et_al_2016.csv in the Dickinson 2021 code archive).
+knutson_vol <- rbind(
+  c(0, 215.75, 325.47, 372.18, 712.34, 806.55, 999.15, 1092.19, 1172.86, 1290.32, 1394.25, 1956.2, 2073.6, 2211.84, 2483.92, 2571.29),
+  c(239.56, 292.06, 343.9, 413.96, 557.53, 648.54, 797.71, 857.11, 919.77, 981.83, 979.93, 995.59, 1043.37, 1156.73, 1283.84, 1935),
+  c(171.33, 164.09, 297.46, 436.54, 444.77, 452.21, 518.07, 534.22, 528.33, 553.97, 599.96, 599.81, 695, 771.61, 988.09, 1190.97),
+  c(303.46, 297.98, 429.85, 662.73, 1115.98, 1138.64, 1334.22, 1618.5, 1794.16, 2668.93, 3000.36, 3193.36, 4048.9, 4808.26, 5702.96, 5163.53),
+  c(136.05, 354.03, 848.12, 1050.59, 1332.08, 1611.6, 1713.53, 1823.78, 2007.72, 2230.14, 2498.74, 2509.86, 2875.31, 2945.15, 3460.92, 3910.93),
+  c(430.43, 692.83, 1269.41, 1548.65, 1994.95, 2145.2, 2573.72, 3084.8, 3332.24, 3654.71, 4146.63, 4915.08, 5222, 5353.37, 5529.94, 5830.36)
+)
+knutson <- data.frame(
+  id = rep(seq_len(nrow(knutson_vol)), each = ncol(knutson_vol)),
+  time = rep(seq(0, 45, by = 3), times = nrow(knutson_vol)),
+  vol = as.vector(t(knutson_vol))
+) |>
+  mutate(radius = (3 * vol / (4 * pi))^(1 / 3))
+```
+
+```{r vpc-helper}
+vpc_bands <- function(sim) {
+  sim |>
+    group_by(time) |>
+    summarise(
+      lo = quantile(sim, 0.025),
+      med = median(sim),
+      hi = quantile(sim, 0.975),
+      .groups = "drop"
+    )
+}
+```
+
+```{r figure-s1, fig.cap = "Replicates Figure S1 of Dickinson 2021: simulated 2.5th, 50th and 97.5th percentiles of the PDX control tumour radius to day 14."}
+bands_pdx <- vpc_bands(sim_pdx)
+ggplot(bands_pdx, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "firebrick", linewidth = 1) +
+  geom_line(aes(y = lo), colour = "steelblue") +
+  geom_line(aes(y = hi), colour = "steelblue") +
+  labs(
+    x = "Time (day)", y = "Radius (mm)",
+    title = "PDX controls: simulated 95% interval and median",
+    caption = "Replicates Figure S1 of Dickinson 2021."
+  ) +
+  theme_bw()
+```
+
+Figure S1 shows an observed median rising from about 3.9 mm at day 1 to about
+5.0 mm at day 14, a 97.5th percentile near 7 mm at day 14 and a 2.5th
+percentile near 3.5-3.7 mm.
+
+```{r figure-s1-numbers}
+bands_pdx |>
+  filter(time %in% c(0, 7, 14)) |>
+  mutate(across(c(lo, med, hi), \(x) round(x, 2))) |>
+  rename("Day" = time, "2.5th pct (mm)" = lo, "Median (mm)" = med, "97.5th pct (mm)" = hi) |>
+  knitr::kable()
+```
+
+```{r figure-s4, fig.cap = "Replicates Figure S4 of Dickinson 2021: simulated 95% interval and median of the BxPC-3 control radius with the six observed animals."}
+bands_cdx <- vpc_bands(sim_cdx)
+ggplot(bands_cdx, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "firebrick", linewidth = 1) +
+  geom_point(data = knutson, aes(y = radius), colour = "grey20") +
+  geom_line(data = knutson, aes(y = radius, group = id), colour = "grey50", alpha = 0.6) +
+  labs(
+    x = "Time (day)", y = "Radius (mm)",
+    title = "BxPC-3 CDX controls: simulated 95% interval with observed data",
+    caption = "Replicates Figure S4 of Dickinson 2021."
+  ) +
+  theme_bw()
+```
+
+# Validation checks
+
+PKNCA does not apply: neither model has a drug input or a concentration.
+The checks below test the growth law, the parameter scales and, for the CDX
+model, the fit to the published data.
+
+**Typical-value closed form.** With the random effects removed the model must
+return `R(t) = a + b t` exactly, because the ODE has a constant right-hand
+side. Both sides use the same parameters, so the tolerance is numerical.
+
+```{r check-closed-form}
+typ <- function(mod, a, b, times) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = make_obs(1, times)) |>
+    as.data.frame() |>
+    mutate(expected = a + b * time)
+}
+typ_pdx <- typ(mod_pdx, 3.82, 0.08, 0:14)
+typ_cdx <- typ(mod_cdx, 4.15, 0.11, seq(0, 45, by = 3))
+stopifnot(
+  max(abs(typ_pdx$tumor_size - typ_pdx$expected)) < 1e-6,
+  max(abs(typ_cdx$tumor_size - typ_cdx$expected)) < 1e-6,
+  max(abs(typ_pdx$tumor_vol - 4 / 3 * pi * typ_pdx$expected^3)) < 1e-4
+)
+```
+
+**Simulated median.** `a` has almost no variability, so the median radius
+across animals is close to `a + median(b) t`, the typical-value line. A
+wrong variance scale (for example SD entered as variance) would move the
+median and the spread. The CDX bound allows for the sampling error of a
+200-animal median when `b` has an omega^2 of 0.148 (a few percent), which
+varies between rxode2 builds; a mis-transcribed `a` or `b` moves the median
+by far more.
+
+```{r check-median}
+med_check <- bind_rows(
+  bands_pdx |> filter(time == 14) |> mutate(model = "PDX", typical = 3.82 + 0.08 * 14),
+  bands_cdx |> filter(time == 45) |> mutate(model = "CDX", typical = 4.15 + 0.11 * 45)
+) |>
+  mutate(pct_diff = 100 * (med - typical) / typical)
+knitr::kable(med_check |> select(model, time, med, typical, pct_diff), digits = 2)
+stopifnot(all(abs(med_check$pct_diff) < 12))
+```
+
+**Coverage of the observed CDX data.** The six Knutson animals should fall
+mostly inside the simulated 95% interval. One animal has a recorded volume
+of 0 at day 0, which no positive radius covers. The check uses the share of
+all 96 observations, which does not depend on which simulated animals land
+in the tails.
+
+```{r check-coverage}
+coverage <- knutson |>
+  left_join(bands_cdx, by = "time") |>
+  summarise(inside = mean(radius >= lo & radius <= hi)) |>
+  pull(inside)
+coverage
+stopifnot(coverage > 0.8)
+```
+
+# Treatment effect
+
+In the authors' analysis code the treated-arm model is
+`R = a + (b - d * TRT) * t`, with `d` a log-normal population parameter
+without between-animal variability, fitted separately for each two-arm study.
+No `d` estimate is published. Table S3 reports, for each study, the difference
+between `d` of the treatment model and `b` of the no-treatment model, which is
+not a parameter of either model. For the power analysis, `d` was set to give a
+target tumour growth inhibition (TGI) at the last day `T`, where
+
+```
+TGI = 100 * (V_control(T) - V_treated(T)) / (V_control(T) - V_control(0))
+```
+
+so that `d = (a + b T - ((V_c(T) - TGI/100 * (V_c(T) - V_c(0))) * 3 / (4 pi))^(1/3)) / T`.
+100% TGI is tumour stasis, `d = b`. A treated arm can be added to either
+packaged model by piping in the extra term and fixing `d`:
+
+```{r treatment-arm}
+d_for_tgi <- function(tgi, a, b, tend) {
+  vc_end <- 4 / 3 * pi * (a + b * tend)^3
+  vc_0 <- 4 / 3 * pi * a^3
+  (a + b * tend - ((vc_end - tgi / 100 * (vc_end - vc_0)) * 3 / (4 * pi))^(1 / 3)) / tend
+}
+
+tgi_tab <- tidyr::expand_grid(tgi = c(50, 100), tend = c(14, 21, 28)) |>
+  mutate(d = d_for_tgi(tgi, 3.82, 0.08, tend))
+
+simulate_tgi <- function(tgi, tend, d) {
+  mod_trt <- rxode2::model(mod_pdx, d/dt(tumor_size) <- p - dtrt)
+  mod_trt <- rxode2::ini(mod_trt, dtrt = fixed(d))
+  ev <- make_obs(1, c(0, tend))
+  ctl <- rxode2::rxSolve(rxode2::zeroRe(mod_pdx), events = ev) |> as.data.frame()
+  trt <- rxode2::rxSolve(rxode2::zeroRe(mod_trt), events = ev) |> as.data.frame()
+  100 * (ctl$tumor_vol[2] - trt$tumor_vol[2]) / (ctl$tumor_vol[2] - ctl$tumor_vol[1])
+}
+tgi_tab$tgi_simulated <- mapply(simulate_tgi, tgi_tab$tgi, tgi_tab$tend, tgi_tab$d)
+
+tgi_tab |>
+  rename(
+    "Target TGI (%)" = tgi, "Last day" = tend, "d (mm/day)" = d,
+    "Simulated TGI (%)" = tgi_simulated
+  ) |>
+  knitr::kable(digits = 4)
+stopifnot(max(abs(tgi_tab$tgi_simulated - tgi_tab$tgi)) < 1e-4)
+```
+
+# Assumptions and deviations
+
+- **Residual error is an SD, not a variance.** Tables S1 and S2 label the
+  residual column "E Variance". The values are the `saemix` proportional
+  error parameter, which is a standard deviation. A `saemix` refit by the
+  maintainers of the Knutson control data, with the authors' model and
+  log-normal parameters, gave a = 4.15 mm (omega^2 0.0175), b = 0.106 mm/day
+  (omega^2 0.148) and a proportional residual of 0.128, matching every entry
+  of Table S2 with the residual read as an SD. Read as a variance, the CDX
+  residual SD would be 0.36. The authors' simulation scripts also use a
+  residual SD of 0.044 for PDX controls, close to the Table S1 value of 0.05.
+- **Log-normal parameters.** Eq. 1 and the authors' main analysis code use
+  log-normal `a` and `b`, so the tabled variances are omega^2 on the log
+  scale. The script `knutson_et_al_analysis.R` in the archive fits normal
+  parameters, but only the log-normal refit reproduces Table S2.
+- **Simulation study parameters.** The paper states that the power analysis
+  used the Table S1 and S2 estimates. The archived simulation scripts instead
+  use a = 3.5 mm, b = 0.1 mm/day, normal between-animal variability with CVs
+  of 6.5% on `a` and 70% on `b` (35% for the CDX scenarios of Table 2), the
+  same CV on the per-animal treatment effect `d`, and a residual SD of 0.044.
+  The packaged models carry the tabled estimates. Tables 1 and 2 (power from
+  1000 simulated studies analysed with `saemix`) are not reproduced here.
+- **Treatment effect not packaged.** Eq. 2 prints the treatment effect as a
+  shift of the growth rate, `b_i ~ N(mu2 + c T_i, s2^2)`, while the code fits
+  `b_i - d * TRT` with a log-normal `d`. No estimate of `d` or `c` is usable
+  as a model parameter (Table S3 reports a difference between two fits), so
+  the treated arm is shown above as an add-on with a design value of `d`.
+- **Volume-scale and naive-pooled fits.** The paper also fitted Eq. 3 (volume
+  as the response) and a naive-pooled radius model, but reports power only,
+  not parameter estimates; these are not packaged.
+- **PDX population size.** The number of control xenografts behind Table S1
+  is not reported; `n_subjects` is `NA`.
+- No erratum to the paper was found (search of 2026-12-26).
