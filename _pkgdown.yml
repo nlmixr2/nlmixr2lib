@@ -5798,6 +5798,8 @@ navbar:
         href: articles/Wyska_2016_lisofylline_pbpk.html
       - text: "Lisofylline mouse pbpk (Wyska 2016)"
         href: articles/Wyska_2016_lisofylline_pbpk.html
+      - text: "Lisofylline rat (Swierczek 2017)"
+        href: articles/Swierczek_2017_pde_inhibitors_camp.html
       - text: "Lithium (Jin 2022)"
         href: articles/Jin_2022_lithium.html
       - text: "Lithium (Yuan 2021)"
@@ -7852,6 +7854,8 @@ navbar:
         href: articles/Helfer_2026_pentobarbital.html
       - text: "Pentobarbital (Ketharanathan 2023)"
         href: articles/Ketharanathan_2023_pentobarbital.html
+      - text: "Pentoxifylline rat (Swierczek 2017)"
+        href: articles/Swierczek_2017_pde_inhibitors_camp.html
       - text: "Perampanel (Silva 2023)"
         href: articles/Silva_2023_perampanel.html
       - text: "Perampanel (Yu 2025)"
@@ -14455,6 +14459,7 @@ articles:
   - articles/Svensson_2020_rifampicin
   - articles/Swart_2004_lorazepam_midazolam
   - articles/Swartling_2022_cefotaxime
+  - articles/Swierczek_2017_pde_inhibitors_camp
   - articles/Swierczek_2021_GRMS55_mouse
   - articles/Swierczek_2023_dexamethasone
   - articles/Sy_2018_etirinotecanPegol

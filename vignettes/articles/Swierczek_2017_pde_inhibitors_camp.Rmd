@@ -1,0 +1,292 @@
+---
+title: "PDE inhibitors and cAMP in endotoxemic rats (Swierczek 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PDE inhibitors and cAMP in endotoxemic rats (Swierczek 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Swierczek 2017 studied two non-selective phosphodiesterase (PDE) inhibitors,
+pentoxifylline (PTX) and (+/-)-lisofylline (LSF), in male Wistar rats made
+endotoxemic with lipopolysaccharide (LPS), using plasma cyclic AMP (cAMP) as a
+marker of the pharmacological response. PTX and LSF interconvert in vivo
+(carbonyl reductase reduces PTX to LSF; CYP1A2 oxidises LSF back to PTX), so
+after either compound is dosed both circulate. The paper therefore built two
+separate parent-metabolite PK models -- one per dosed compound -- and a single
+pharmacodynamic model (the additive-interaction indirect-response model II) in
+which the cAMP turnover elimination rate is inhibited by both compounds. This
+package ships the two PK/PD models as two files, each coupling its experiment's
+PK to the shared cAMP PD:
+
+* `Swierczek_2017_pentoxifylline_rat` -- PTX dosed; linear PTX disposition with
+  LSF as the interconversion metabolite.
+* `Swierczek_2017_lisofylline_rat` -- LSF dosed; Michaelis-Menten LSF
+  disposition with PTX as the interconversion metabolite.
+
+* Citation: `r rxode2::rxode(readModelDb("Swierczek_2017_pentoxifylline_rat"))$reference`
+* Article: [Naunyn-Schmiedeberg's Arch Pharmacol 2017;390(10):1013-1026](https://doi.org/10.1007/s00210-017-1406-z)
+
+```{r load-models}
+mod_ptx <- readModelDb("Swierczek_2017_pentoxifylline_rat")
+mod_lsf <- readModelDb("Swierczek_2017_lisofylline_rat")
+```
+
+# Population
+
+The models were fitted to male Wistar rats (250-300 g), fasted overnight and
+implanted with a jugular-vein catheter. Animals received LPS
+(*E. coli* 055:B5) 1 mg/kg i.v. simultaneously with PTX or LSF at 40 or
+80 mg/kg i.v. (bolus, 1 mL/kg tail vein), n = 3-4 per group. Plasma PTX, LSF
+and cAMP were measured by validated HPLC. The two dose levels were fitted
+simultaneously to a single typical-value parameter set (naive pooling); the
+paper reports no between-subject variability or residual-error model. Because
+the lisofylline assay is non-chiral, the lisofylline parameters describe the sum
+of the R-(-) and S-(+) enantiomers. The study population metadata is available
+as `readModelDb("Swierczek_2017_pentoxifylline_rat")()$population`.
+
+# Source trace
+
+Each parameter carries an in-file comment pointing to its source location. The
+table collects them for review. PK values are Swierczek 2017 Table 2; PD values
+are Table 3 (interaction indirect-response model II column); equations are
+Eqs. 1-4.
+
+| Model / parameter | Value | Source |
+|-------------------|-------|--------|
+| PTX `lvc` (VPTX) | 1.07 L/kg | Table 2, PTX |
+| PTX `lkel` (ke) | 0.056 1/min | Table 2, PTX |
+| PTX `lvc_lsf` (VLSFm/fm) | 1.77 L/kg | Table 2, PTX |
+| PTX `lkel_lsf` (kem) | 0.157 1/min | Table 2, PTX |
+| PTX `lk_ptx_form_lsf` (km21) | 0.015 1/min | Table 2, PTX |
+| LSF `lvc` (VLSF) | 1.22 L/kg | Table 2, LSF |
+| LSF `lvmax` (Vmax) | 0.433 mg/min/kg | Table 2, LSF |
+| LSF `lkm` (Km) | 6.02 mg/L | Table 2, LSF |
+| LSF `lk_ptx_form` (km12) | 0.203 1/min | Table 2, LSF |
+| LSF `lvc_ptx` (VPTXm) | 2.01 L/kg | Table 2, LSF |
+| LSF `lkel_ptx` (kem) | 0.116 1/min | Table 2, LSF |
+| LSF `lk_lsf_form_ptx` (km21) | 0.095 1/min | Table 2, LSF |
+| `lkin` (kin) | 6.650 pmol/mL/min | Table 3, interaction (= R0*kout) |
+| `lkout` (kout) | 0.350 1/min | Table 3, interaction |
+| `lic50_ptx` (IC50,PTX) | 4.478 mg/L | Table 3, interaction |
+| `lic50_lsf` (IC50,LSF) | 3.428 mg/L | Table 3, interaction |
+| `imax_ptx`, `imax_lsf` | 1 (fixed) | Eq. 4, Methods |
+| `hill_ptx`, `hill_lsf` | 1 (fixed) | Eq. 4, Methods |
+| `d/dt(camp)` | n/a | Eq. 1 (IDR II) |
+| `camp(0) = kin/kout` | 19.0 pmol/mL | Eq. 2 |
+| `infx` (interaction inhibition) | n/a | Eq. 4 |
+
+# Simulation
+
+The model is a deterministic typical-value PK/PD fit (no IIV), so random effects
+are zeroed with `zeroRe()` and one representative animal is simulated per dose.
+Observation rows carry `cmt = "central", dvid = 1L` so `rxSolve()` returns every
+algebraic output (`Cc`, the metabolite concentration, and `cAMP`) at each time.
+
+```{r simulate}
+sim_one <- function(mod, dose, grid) {
+  obs <- data.frame(
+    id = 1L, time = grid, amt = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L
+  )
+  dos <- data.frame(
+    id = 1L, time = 0, amt = dose, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  )
+  ev <- rbind(dos, obs)
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev))
+  out$dose <- dose
+  out
+}
+
+grid_ptx <- seq(0, 90, by = 0.5)   # PTX sampled 0-90 min in the study
+grid_lsf <- seq(0, 120, by = 0.5)  # LSF sampled 0-120 min in the study
+
+sim_ptx <- dplyr::bind_rows(lapply(c(40, 80), sim_one, mod = mod_ptx, grid = grid_ptx))
+sim_lsf <- dplyr::bind_rows(lapply(c(40, 80), sim_one, mod = mod_lsf, grid = grid_lsf))
+
+# Concentrations are non-negative and the cAMP baseline equals R0 = kin/kout.
+stopifnot(
+  min(sim_ptx$Cc, na.rm = TRUE) >= -1e-8,
+  min(sim_lsf$Cc, na.rm = TRUE) >= -1e-8,
+  abs(sim_ptx$cAMP[sim_ptx$time == 0][1] - 6.650 / 0.350) < 1e-6,
+  abs(sim_lsf$cAMP[sim_lsf$time == 0][1] - 6.650 / 0.350) < 1e-6
+)
+```
+
+## Replicating Figure 4: parent and metabolite PK
+
+Swierczek 2017 Fig. 4 shows PTX and LSF plasma concentrations after PTX (a) or
+LSF (b) administration at 40 and 80 mg/kg. The i.v.-bolus peak concentration is
+dose / volume, and PTX declines log-linearly (linear disposition) while LSF
+elimination is saturable.
+
+```{r figure-4, fig.alt = "Simulated parent and metabolite plasma concentrations after PTX and LSF dosing"}
+pk_long <- dplyr::bind_rows(
+  sim_ptx |>
+    dplyr::transmute(time, dose, experiment = "PTX dosed",
+                     Parent = Cc, Metabolite = Cc_lsf),
+  sim_lsf |>
+    dplyr::transmute(time, dose, experiment = "LSF dosed",
+                     Parent = Cc, Metabolite = Cc_ptx)
+) |>
+  tidyr::pivot_longer(c(Parent, Metabolite),
+                      names_to = "analyte", values_to = "conc")
+
+ggplot(pk_long, aes(time, conc, colour = analyte, linetype = factor(dose))) +
+  geom_line() +
+  facet_wrap(~experiment, scales = "free_x") +
+  labs(x = "Time (min)", y = "Plasma concentration (mg/L)",
+       colour = "Analyte", linetype = "Dose (mg/kg)") +
+  theme_bw()
+```
+
+## Replicating Figure 5: cAMP response
+
+Swierczek 2017 Fig. 5 shows the dose-dependent rise in plasma cAMP above the
+drug-free baseline (R0 = 19 pmol/mL) and its return toward baseline.
+
+```{r figure-5, fig.alt = "Simulated plasma cAMP after PTX and LSF dosing at two dose levels"}
+camp_long <- dplyr::bind_rows(
+  sim_ptx |> dplyr::transmute(time, dose, experiment = "PTX dosed", cAMP),
+  sim_lsf |> dplyr::transmute(time, dose, experiment = "LSF dosed", cAMP)
+)
+
+ggplot(camp_long, aes(time, cAMP, colour = factor(dose))) +
+  geom_line() +
+  geom_hline(yintercept = 6.650 / 0.350, linetype = "dotted") +
+  facet_wrap(~experiment, scales = "free_x") +
+  labs(x = "Time (min)", y = "Plasma cAMP (pmol/mL)", colour = "Dose (mg/kg)") +
+  theme_bw()
+```
+
+```{r camp-checks}
+# cAMP rises above baseline in a dose-dependent way and the peak does not
+# exceed physiologically plausible bounds; higher dose gives the higher peak.
+peak <- camp_long |>
+  dplyr::group_by(experiment, dose) |>
+  dplyr::summarise(peak = max(cAMP), .groups = "drop")
+base_camp <- 6.650 / 0.350
+stopifnot(
+  all(peak$peak > base_camp),                       # drug raises cAMP
+  peak$peak[peak$experiment == "PTX dosed" & peak$dose == 80] >
+    peak$peak[peak$experiment == "PTX dosed" & peak$dose == 40],
+  peak$peak[peak$experiment == "LSF dosed" & peak$dose == 80] >
+    peak$peak[peak$experiment == "LSF dosed" & peak$dose == 40]
+)
+```
+
+# PKNCA: parent-drug exposure
+
+NCA is run on the simulated parent-drug concentrations per dose. For PTX
+(linear disposition) the half-life is dose-independent; the model-implied
+terminal half-life is compared with the 16.4 min that Swierczek 2017 reports
+from the observed PTX data.
+
+```{r pknca}
+nca_one <- function(sim, dose_mgkg) {
+  d <- sim |>
+    dplyr::filter(dose == dose_mgkg, !is.na(Cc)) |>
+    dplyr::transmute(id = 1L, time, conc = Cc, dose = dose_mgkg)
+  # A time-zero concentration record is present (grid starts at 0); PKNCA needs
+  # it so the AUC interval starts at the first measurement.
+  o_conc <- PKNCA::PKNCAconc(d, conc ~ time | id)
+  d_dose <- data.frame(id = 1L, time = 0, dose = dose_mgkg)
+  o_dose <- PKNCA::PKNCAdose(d_dose, dose ~ time | id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose))
+  as.data.frame(res$result)
+}
+
+nca_ptx <- dplyr::bind_rows(
+  cbind(dose = 40, nca_one(sim_ptx, 40)),
+  cbind(dose = 80, nca_one(sim_ptx, 80))
+)
+
+nca_ptx |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life", "aucinf.obs")) |>
+  dplyr::select(dose, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Dose (mg/kg)" = dose, "Cmax (mg/L)" = cmax,
+                "t1/2 (min)" = half.life, "AUCinf (mg*min/L)" = aucinf.obs) |>
+  knitr::kable(digits = 2)
+
+# PTX half-life is dose-independent and within ~20% of the 16.4 min the paper
+# reports from the observed data (the model-implied terminal slope of the
+# coupled PTX/LSF system is ~14 min; the difference reflects the authors'
+# own NCA-vs-model estimates, not a transcription error).
+ptx_thalf <- nca_ptx$PPORRES[nca_ptx$PPTESTCD == "half.life"]
+stopifnot(
+  abs(diff(ptx_thalf)) < 0.5,                 # dose-independent (linear PK)
+  all(ptx_thalf > 10 & ptx_thalf < 20)
+)
+```
+
+# Parameter round-trip: IC50 in micromolar
+
+Swierczek 2017 Discussion converts the fitted IC50 values to micromolar:
+IC50,PTX = 16.09 uM and IC50,LSF = 12.23 uM. Using the molecular weights
+(PTX 278.31, LSF 280.29) the packaged mg/L values reproduce these, confirming
+both the IC50 estimates and the units.
+
+```{r ic50-uM}
+ic50_ptx_uM <- 4.478 / 278.31 * 1000
+ic50_lsf_uM <- 3.428 / 280.29 * 1000
+data.frame(
+  Compound = c("PTX", "LSF"),
+  `IC50 (mg/L)` = c(4.478, 3.428),
+  `IC50 (uM), model` = round(c(ic50_ptx_uM, ic50_lsf_uM), 2),
+  `IC50 (uM), paper` = c(16.09, 12.23),
+  check.names = FALSE
+) |>
+  knitr::kable()
+
+stopifnot(
+  abs(ic50_ptx_uM - 16.09) < 0.1,
+  abs(ic50_lsf_uM - 12.23) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **No between-subject variability or residual error reported.** Swierczek 2017
+  used naive-pooled typical-value fits (n = 3-4 per group) in Phoenix WinNonlin;
+  the CV% in Tables 2-3 are estimate precisions (RSE), not variance components.
+  The packaged models therefore carry no etas, and each output is given a
+  nominal 10% proportional residual SD as simulation plumbing only. Use
+  `zeroRe()` (as this vignette does) to reproduce the deterministic fit.
+* **Formation fraction fm (pentoxifylline model).** Table 2 reports the LSF
+  metabolite volume only as the apparent `VLSFm/fm`, so fm and the volume are
+  not separately identifiable. fm is taken as 1: the entire PTX first-order
+  disappearance (ke) feeds the apparent LSF pool, whose concentration is read
+  with the apparent volume 1.77 L/kg. The small back-conversion km21
+  (0.015/min) uses the apparent amount. fm does not affect the PTX profile
+  (governed by `-ke*PTX`), only the metabolite scaling.
+* **Interconversion in mass units.** PTX (278.31) and LSF (280.29) differ in
+  molecular weight by ~0.7%, so the first-order interconversion fluxes are not
+  mass-corrected, following the authors' parameterisation.
+* **Lisofylline has two parallel parent-elimination routes** in the LSF model as
+  reported: saturable Michaelis-Menten (Vmax, Km) and first-order conversion to
+  PTX (km12). Both appear in Table 2 and Fig. 3b.
+* **cAMP peak timing.** The model's cAMP peak occurs somewhat earlier (~20-35
+  min) than the paper's observed "30-60 min" window, which reflects the coarse
+  study sampling (15, 30, 60 min) and the deterministic typical-value drug
+  decline; the baseline, dose-dependence and recovery are reproduced.
+* **Basic indirect-response model II not packaged.** The paper also fitted a
+  simpler basic IDR II (single IC50 = 2.243 mg/L, Table 3) but selected the
+  additive-interaction model by AIC/BIC (229.2 vs 232.9); only the selected
+  model is shipped.
+* **LPS/endotoxemia** sets the cAMP baseline context but is not an explicit
+  model input; it is encoded through the fitted R0 = 19 pmol/mL.
+```

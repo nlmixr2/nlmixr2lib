@@ -10251,3 +10251,30 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+---
+
+## Cyclic-nucleotide second-messenger biomarker (Swierczek 2017)
+
+### camp (**canonical plasma cyclic AMP turnover compartment**)
+- **Type:** compartment
+- **Role:** Endogenous plasma cyclic adenosine monophosphate (cAMP) used as the pharmacological-response biomarker of an indirect-response (IDR) turnover sub-model for phosphodiesterase (PDE) inhibitors. The state holds a concentration (pmol/mL); zero-order production `kin` and first-order loss `kout` give the drug-free baseline `rbase = kin / kout`, and PDE inhibition by the drug(s) multiplies `kout` by an inhibitory factor `I(t) < 1`, raising cAMP. Companion canonical to the existing `glucose`, `insulin`, `igf1`, `prolactin`, `nefa` and `lactate` plasma-biomarker compartments.
+- **Source aliases:** `CcAMP` -- Swierczek 2017 Eq. 1 (`dCcAMP/dt = kin - kout * I(t) * CcAMP`).
+- **Example models:** `Swierczek_2017_pentoxifylline_rat.R` and `Swierczek_2017_lisofylline_rat.R` (founding examples; doi:10.1007/s00210-017-1406-z, cAMP as a marker of PDE-inhibitor pharmacological response in endotoxemic rats).
+- **Notes:** Registered as canonical rather than declared via `paper_specific_compartments` because a plasma second-messenger turnover pool generalises to any adenylate-cyclase / PDE-inhibitor PK/PD model, exactly as `glucose` and `insulin` generalise beyond their founding papers. The observable is exposed as the uppercase output `cAMP` (`cAMP <- camp`), paralleling the `ANC`/`anc` and `DHO`/`dho` observable/state split.
+
+### ptx (**canonical pentoxifylline metabolite / sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Pentoxifylline (PTX) species suffix. PTX is both a marketed non-selective PDE inhibitor in its own right and the oxidation product of lisofylline (carbonyl-reductase reduces PTX to lisofylline and CYP1A2 oxidises it back), so the suffix serves parent + metabolite extractions in which lisofylline is the parent and PTX is the interconversion metabolite (`central_ptx`, `vc_ptx`, `Cc_ptx`, `lkel_ptx`).
+- **Source aliases:**
+  - `PTX` / `CPTX` / `VPTXm` -- Swierczek 2017 Table 2, Fig. 3 legend and Eq. 4 symbols.
+- **Example models:** `Swierczek_2017_lisofylline_rat.R` (founding example; doi:10.1007/s00210-017-1406-z, PTX appearing as the interconversion metabolite after lisofylline dosing). PTX is the parent (unsuffixed) analyte in the sibling file `Swierczek_2017_pentoxifylline_rat.R`.
+- **Notes:** The two compounds interconvert, so each is the other's metabolite depending on which is dosed; the parent of each experiment keeps the bare canonical names and only the sibling carries a suffix, exactly as the `norflox` / pefloxacin and `cipro` dual parent-drug / metabolite precedents prescribe.
+
+### lsf (**canonical lisofylline metabolite / sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Lisofylline ((+/-)-LSF, 1-(5-hydroxyhexyl)-3,7-dimethylxanthine) species suffix. Lisofylline is both an investigational non-selective PDE inhibitor and the carbonyl-reductase reduction product of pentoxifylline, so the suffix serves parent + metabolite extractions in which pentoxifylline is the parent and lisofylline is the interconversion metabolite (`central_lsf`, `vc_lsf`, `Cc_lsf`, `lkel_lsf`).
+- **Source aliases:**
+  - `LSF` / `CLSF` / `VLSFm` -- Swierczek 2017 Table 2, Fig. 3 legend and Eq. 4 symbols.
+- **Example models:** `Swierczek_2017_pentoxifylline_rat.R` (founding example; doi:10.1007/s00210-017-1406-z, lisofylline appearing as the interconversion metabolite after pentoxifylline dosing). Lisofylline is the parent (unsuffixed) analyte in the sibling file `Swierczek_2017_lisofylline_rat.R`.
+- **Notes:** The reported metabolite volume for lisofylline is the apparent `VLSFm / fm` (Swierczek 2017 Table 2); because the formation fraction `fm` and the metabolite volume are not separately identifiable, `fm` is taken as 1 and the compartment is tracked in apparent amount with apparent volume `VLSFm / fm`. See the sibling `ptx` entry for the shared interconversion rationale.
