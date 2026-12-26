@@ -184,6 +184,8 @@ navbar:
         href: articles/Dari_2023_ad26cov2s.html
       - text: "Adalimumab (Drweesh 2026)"
         href: articles/Drweesh_2026_adalimumab.html
+      - text: "Adalimumab (Jacobse 2021)"
+        href: articles/Jacobse_2021_adalimumab.html
       - text: "Adalimumab (Jovanovic 2026)"
         href: articles/Jovanovic_2026_adalimumab.html
       - text: "Adalimumab (Liao 2020)"
@@ -12846,6 +12848,7 @@ articles:
   - articles/Jackson_2022_ixekizumab
   - articles/JacoboCabral_2015_tacrolimus
   - articles/Jacobs_2016_colistin
+  - articles/Jacobse_2021_adalimumab
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
