@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Vugmeyster 2022 avelumab pediatric population PK model ([doi:10.1007/s40262-022-01111-8](https://doi.org/10.1007/s40262-022-01111-8)) -- pediatric patients aged 3-17 years with refractory or relapsed solid tumors.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

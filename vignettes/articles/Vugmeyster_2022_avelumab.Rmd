@@ -1,0 +1,740 @@
+---
+title: "Avelumab (Vugmeyster 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avelumab (Vugmeyster 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vugmeyster_2022_avelumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vugmeyster_2022_avelumab"))$description`
+* Article: <https://doi.org/10.1007/s40262-022-01111-8> (open access, PMC9287219)
+
+Avelumab is a human anti-PD-L1 IgG1 monoclonal antibody. Vugmeyster et al.
+(2022) developed a pediatric population PK model from phase I dose-escalation
+data in children and adolescents with refractory or relapsed solid tumors
+(NCT03451825) to select pediatric dosing regimens that match adult exposure
+at the approved 800 mg flat dose every 2 weeks (q2w).
+
+The structural model is inherited from the adult avelumab population PK model
+of Wilkins et al. (2019; `Wilkins_2019_avelumab`): a linear two-compartment
+model with sigmoid time-varying clearance,
+
+\[
+\mathrm{CL}_i(t) = \mathrm{CL}_{\mathrm{base}}
+  \cdot \left(\frac{\mathrm{WT}_i}{37}\right)^{0.892}
+  \cdot \exp\!\left(\frac{I_{\max} \cdot t_{\mathrm{day}}^{\gamma}}{T_{50}^{\gamma} + t_{\mathrm{day}}^{\gamma}}\right)
+  \cdot \exp(\eta_{\mathrm{CL},i}),
+\]
+
+where \(t_{\mathrm{day}} = t / 24\) is time after the first dose in days.
+Because pediatric PK sampling was limited (21 patients, 153 serum
+concentrations), parameters not well informed by pediatric data alone
+(\(V_2\), \(Q\), \(I_{\max}\), \(T_{50}\), and \(\gamma\)) were estimated
+using the NONMEM frequentist prior approach informed by the adult model.
+Body weight normalized to the pediatric median (37 kg) is the sole covariate,
+with estimated power exponents on baseline CL (0.892) and \(V_1\) (0.631) and
+fixed exponents of 1 on \(V_2\) and \(Q\).
+
+# Population
+
+Data were obtained from 21 pediatric patients aged < 18 years with refractory
+or relapsed malignant solid tumors (including central nervous system tumors)
+or lymphoma enrolled in phase I of NCT03451825 (Results, "Patients" and
+"Pediatric Population PK Model"). Patients had body weights ranging from
+13.4 to 78.7 kg (median 37.3 kg) and ages from 3 to 17 years (median
+12 years), contributing 153 serum avelumab observations (LLOQ 0.2 ug/mL,
+Gyrolab sandwich immunoassay). Six patients received avelumab 10 mg/kg and
+15 patients received 20 mg/kg as 1-hour IV infusions every 2 weeks. Sex and
+race/ethnicity breakdowns were not tabulated in the publication.
+
+The same information is available programmatically via
+`readModelDb("Vugmeyster_2022_avelumab")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Vugmeyster_2022_avelumab.R`.
+The table below collects all model parameters and equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (Baseline CL at 37 kg) | `log(0.0177)` L/h (RSE 7%) | Table 2, final pediatric model; Results text |
+| `lvc` (V1 at 37 kg) | `log(1.96)` L (RSE 3%) | Table 2, final pediatric model; Results text |
+| `lvp` (V2 at 37 kg) | `log(0.917)` L (RSE 0.8%, prior-informed) | Table 2, final pediatric model |
+| `lq` (Q at 37 kg) | `log(0.0323)` L/h (RSE 0.8%, prior-informed) | Table 2, final pediatric model |
+| `cl_time_max` (Imax) | `-0.0199` (RSE 13%, prior-informed) | Table 2, final pediatric model |
+| `lcl_t50` (T50) | `log(80)` days (RSE 0.3%, prior-informed) | Table 2, final pediatric model |
+| `cl_time_hill` (gamma) | `2.13` (RSE 0.2%, prior-informed) | Table 2, final pediatric model |
+| `e_wt_cl` (Weight on CL) | `0.892` (RSE 6%, ref 37 kg) | Table 2 & footnote b; Results text |
+| `e_wt_vc` (Weight on V1) | `0.631` (RSE 5%, ref 37 kg) | Table 2 & footnote b; Results text |
+| `e_wt_vp` (Weight on V2) | `fixed(1)` (ref 37 kg) | Table 2 & footnote b; Results text |
+| `e_wt_q` (Weight on Q) | `fixed(1)` (ref 37 kg) | Table 2 & footnote b; Results text |
+| `etalcl` (IIV on CL) | `log(1 + 0.28^2)` (28% CV, RSE 25%, shrinkage 9%) | Table 2, final pediatric model |
+| `etalvc` (IIV on V1) | `log(1 + 0.05^2)` (5% CV, RSE 48%, shrinkage 18%) | Table 2, final pediatric model |
+| `etalvp` (IIV on V2) | `log(1 + 1.27^2)` (127% CV, RSE 36%, shrinkage 44%) | Table 2, final pediatric model |
+| `propSd` (Proportional RUV) | `0.235` fraction (RSE 5%) | Table 2, final pediatric model (see Assumptions) |
+| `addSd` (Additive RUV) | `2.68` ug/mL (2.68 mg/L; RSE 2%) | Table 2, final pediatric model |
+| Two-compartment ODEs & time-varying CL | `CL(t) = CL_base * exp(Imax * tday^gamma / (T50^gamma + tday^gamma))` | Methods ("Developing a Pediatric Population PK Model"), citing Wilkins 2019 (Ref. 10) |
+| Combined additive + proportional RUV | `Cc ~ add(addSd) + prop(propSd)` | Methods & Table 2 |
+| Recommended pediatric regimens | 15 mg/kg q2w (< 12 y or < 40 kg); 800 mg q2w (>= 12 y and >= 40 kg) | Abstract, Results, Supplementary Tables 1-2 |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Following the
+Methods section, virtual pediatric patients aged 2 to 18 years are sampled
+from an age-dependent body-weight distribution approximating US CDC growth
+charts (sex-pooled median weight-for-age with log-normal spread).
+
+To stay compact while reproducing all published simulation summaries, we build
+two sets of virtual cohorts (each capped at <= 120 subjects per arm with
+disjoint subject IDs):
+
+1. **Dosing-regimen cohorts** (120 subjects per arm across four arms matching
+   Supplementary Tables 1 and 2, Figure 3, and Figure 4):
+   - `<40 kg or <12 years, 15 mg/kg` (recommended dose)
+   - `<40 kg or <12 years, 20 mg/kg`
+   - `>=40 kg & >=12 years, 800 mg` (recommended dose)
+   - `>=40 kg & >=12 years, 20 mg/kg`
+   Each arm receives 15 doses of a 1-hour IV infusion q2w (every 336 hours;
+   28 weeks total) so both first-dose (0-336 h) and steady-state (cycle 15,
+   4704-5040 h) exposures are evaluated.
+2. **Trial dose-escalation cohorts** (120 subjects per arm at 10 mg/kg and
+   20 mg/kg single dose, matching the trial body-weight range 13.4-78.7 kg,
+   median 37.3 kg) to replicate Figure 2.
+
+```{r cohort}
+set.seed(2022)
+
+# Approximate sex-pooled CDC median body weight (kg) and log-SD by age (2-18 y)
+cdc_age <- 2:18
+cdc_med <- c(
+  12.5, 14.2, 16.0, 18.2, 20.5, 23.0, 25.8, 28.8, 32.2,
+  36.2, 41.0, 46.0, 51.0, 55.5, 59.0, 61.5, 63.5
+)
+cdc_sd <- c(
+  0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20,
+  0.21, 0.21, 0.20, 0.19, 0.18, 0.18, 0.17, 0.17
+)
+
+sample_cdc_group <- function(n, condition, id_offset = 0L) {
+  out_age <- numeric(0)
+  out_wt <- numeric(0)
+  while (length(out_wt) < n) {
+    # Draw half from 2-12 y and half from 12-18 y, mirroring Methods
+    k <- max(200L, 4L * (n - length(out_wt)))
+    k1 <- k %/% 2L
+    age <- c(stats::runif(k1, 2, 12), stats::runif(k - k1, 12, 18))
+    med <- stats::approx(cdc_age, cdc_med, xout = age)$y
+    sdl <- stats::approx(cdc_age, cdc_sd, xout = age)$y
+    wt <- stats::rlnorm(k, log(med), sdl)
+    keep_idx <- condition(age, wt) & wt >= 10 & wt <= 100
+    out_age <- c(out_age, age[keep_idx])
+    out_wt <- c(out_wt, wt[keep_idx])
+  }
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = out_age[seq_len(n)],
+    WT = out_wt[seq_len(n)]
+  )
+}
+
+tau <- 336
+n_doses <- 15L
+dose_times <- seq(0, by = tau, length.out = n_doses)
+ss_start <- max(dose_times)
+grid_cycle <- c(0, 0.5, 1, 2, 4, 8, 12, seq(24, tau, by = 12))
+obs_times_md <- sort(unique(c(grid_cycle, ss_start + grid_cycle)))
+
+make_regimen_events <- function(subj, treatment, dose_mg_fn) {
+  subj <- subj |>
+    dplyr::mutate(
+      treatment = treatment,
+      weight_band = dplyr::case_when(
+        WT < 20 ~ "10-20 kg",
+        WT < 30 ~ "20-30 kg",
+        WT < 40 ~ "30-40 kg",
+        TRUE ~ ">=40 kg"
+      ),
+      dose_amt = dose_mg_fn(WT)
+    )
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_amt, dur = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_md) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, AGE, treatment, weight_band)
+}
+
+n_arm <- 120L
+subj_young_15 <- sample_cdc_group(n_arm, function(a, w) a < 12 | w < 40, id_offset = 0L)
+subj_young_20 <- sample_cdc_group(n_arm, function(a, w) a < 12 | w < 40, id_offset = n_arm)
+subj_older_800 <- sample_cdc_group(n_arm, function(a, w) a >= 12 & w >= 40, id_offset = 2L * n_arm)
+subj_older_20 <- sample_cdc_group(n_arm, function(a, w) a >= 12 & w >= 40, id_offset = 3L * n_arm)
+
+events_reg <- dplyr::bind_rows(
+  make_regimen_events(subj_young_15, "<12 y or <40 kg, 15 mg/kg", function(w) 15 * w),
+  make_regimen_events(subj_young_20, "<12 y or <40 kg, 20 mg/kg", function(w) 20 * w),
+  make_regimen_events(subj_older_800, ">=12 y & >=40 kg, 800 mg", function(w) rep(800, length(w))),
+  make_regimen_events(subj_older_20, ">=12 y & >=40 kg, 20 mg/kg", function(w) 20 * w)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(events_reg[, c("id", "time", "evid")])))
+
+# Trial dose-escalation cohorts (Figure 2: 10 and 20 mg/kg, WT 13.4-78.7 kg, median ~37 kg)
+draw_trial_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rlnorm(2L * n, log(37.3), 0.42)
+    out <- c(out, x[x >= 13.4 & x <= 78.7])
+  }
+  out[seq_len(n)]
+}
+
+make_trial_events <- function(n, mg_per_kg, label, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_trial_wt(n),
+    treatment = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = mg_per_kg * WT, dur = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = grid_cycle) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, treatment)
+}
+
+n_trial <- 120L
+events_trial <- dplyr::bind_rows(
+  make_trial_events(n_trial, 10, "10 mg/kg", id_offset = 1000L),
+  make_trial_events(n_trial, 20, "20 mg/kg", id_offset = 1000L + n_trial)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(events_trial[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Vugmeyster_2022_avelumab")
+rxode2::rxSetSeed(2022)
+
+sim_reg <- rxode2::rxSolve(
+  mod,
+  events = events_reg,
+  keep = c("WT", "AGE", "treatment", "weight_band"),
+  returnType = "data.frame"
+)
+
+sim_trial <- rxode2::rxSolve(
+  mod,
+  events = events_trial,
+  keep = c("WT", "treatment"),
+  returnType = "data.frame"
+)
+
+# Verify numerical stability and non-negativity (numeric ODE path)
+stopifnot(
+  !anyNA(sim_reg$Cc),
+  !anyNA(sim_trial$Cc),
+  all(sim_reg$Cc >= -1e-6 * max(sim_reg$Cc, na.rm = TRUE)),
+  all(sim_trial$Cc >= -1e-6 * max(sim_trial$Cc, na.rm = TRUE))
+)
+```
+
+## Typical-value verification
+
+The Results section reports typical pediatric CL and \(V_1\) at both the
+pediatric median weight (37 kg: CL = 0.0177 L/h, \(V_1\) = 1.96 L) and the
+adult reference weight (71 kg: CL = 0.0316 L/h, \(V_1\) = 2.98 L), as well as
+a maximal decrease in CL over time of approximately 2%. Below we solve the
+model with random effects zeroed (`rxode2::zeroRe()`) and check these
+deterministic identities.
+
+```{r typical-checks}
+mod_typ <- rxode2::zeroRe(mod)
+t_typ <- c(0, 1, 24 * c(14, 80, 180, 3650))
+
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1:2, WT = c(37, 71), time = 0, amt = c(555, 800), dur = 1, evid = 1L, cmt = "central"),
+  tidyr::crossing(tibble::tibble(id = 1:2, WT = c(37, 71)), time = t_typ) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_typ, keep = "WT",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+# Exact time-varying CL formula check
+cl_expected <- with(
+  sim_typ,
+  0.0177 * (WT / 37)^0.892 * exp(-0.0199 * (time / 24)^2.13 / (80^2.13 + (time / 24)^2.13))
+)
+stopifnot(max(abs(sim_typ$cl / cl_expected - 1)) < 1e-6)
+
+# Printed point checks from Results text
+cl_37 <- sim_typ$cl[sim_typ$WT == 37 & sim_typ$time == 0][1]
+cl_71 <- sim_typ$cl[sim_typ$WT == 71 & sim_typ$time == 0][1]
+v1_37 <- sim_typ$vc[sim_typ$WT == 37 & sim_typ$time == 0][1]
+v1_71 <- sim_typ$vc[sim_typ$WT == 71 & sim_typ$time == 0][1]
+max_cl_drop_pct <- (1 - sim_typ$cl[sim_typ$WT == 37 & sim_typ$time == max(t_typ)] / cl_37) * 100
+
+stopifnot(
+  abs(cl_37 - 0.0177) < 1e-6,
+  abs(cl_71 - 0.0316) < 0.0001,
+  abs(v1_37 - 1.96) < 1e-5,
+  abs(v1_71 - 2.9578) < 0.001,
+  abs(max_cl_drop_pct - 1.97) < 0.05
+)
+
+tibble::tibble(
+  Quantity = c(
+    "Baseline CL at 37 kg (L/h)",
+    "Baseline CL at 71 kg (L/h)",
+    "V1 at 37 kg (L)",
+    "V1 at 71 kg (L)",
+    "Maximal CL decrease over time (%)"
+  ),
+  Published = c("0.0177", "0.0316", "1.96", "2.98", "~2"),
+  Model = sprintf(c("%.4f", "%.4f", "%.2f", "%.2f", "%.2f"), c(cl_37, cl_71, v1_37, v1_71, max_cl_drop_pct))
+) |>
+  knitr::kable(caption = "Deterministic parameter checks against Results text.")
+```
+
+Note that `1.96 * (71 / 37)^0.631 = 2.96 L`, within 0.8% of the `2.98 L`
+printed in the Results text (likely reflecting unrounded intermediate
+parameter estimates).
+
+# Replicate published figures
+
+## Figure 2: First-dose pediatric simulations at 10 and 20 mg/kg
+
+Figure 2 of Vugmeyster et al. (2022) displays simulated concentration-time
+envelopes, `Ctrough,sd`, `AUCsd`, and baseline `CL` distributions for the
+10 and 20 mg/kg pediatric cohorts over the first 14 days.
+
+```{r figure-2, fig.width = 8, fig.height = 6}
+# Compute individual single-dose NCA via PKNCA for the trial cohorts
+sim_trial_nca <- sim_trial |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_trial_nca <- dplyr::bind_rows(
+  sim_trial_nca,
+  sim_trial_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_trial_nca <- events_trial |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_trial <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_trial_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_trial_nca, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = tau, cmax = TRUE, auclast = TRUE, clast.obs = TRUE)
+  )
+)
+
+trial_vpc <- sim_trial |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05),
+    q50 = stats::median(Cc),
+    q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(trial_vpc, aes(time / 24, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.35) +
+  geom_line(colour = "navy", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (day)",
+    y = "Simulated avelumab Cc (ug/mL)",
+    title = "Figure 2A -- First-dose concentration-time VPC (10 and 20 mg/kg)",
+    caption = "Replicates Figure 2A of Vugmeyster 2022 (median and 90% prediction interval)."
+  ) +
+  theme_bw()
+
+trial_box <- as.data.frame(nca_trial$result) |>
+  dplyr::filter(PPTESTCD %in% c("clast.obs", "auclast")) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      PPTESTCD,
+      clast.obs = "Ctrough,sd (ug/mL)",
+      auclast = "AUCsd (ug*h/mL)"
+    )
+  ) |>
+  dplyr::select(treatment, metric, value = PPORRES) |>
+  dplyr::bind_rows(
+    sim_trial |>
+      dplyr::filter(time == 0) |>
+      dplyr::distinct(id, treatment, .keep_all = TRUE) |>
+      dplyr::transmute(treatment, metric = "Baseline CL (L/h)", value = cl)
+  )
+
+ggplot(trial_box, aes(treatment, value)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.3, outlier.size = 0.7) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 2B-D -- Simulated Ctrough,sd, AUCsd, and baseline CL",
+    caption = "Replicates Figure 2B-D of Vugmeyster 2022."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Exposure overlap across pediatric subgroups and body-weight bands
+
+Figure 3 of Vugmeyster et al. (2022) compares simulated single-dose
+`Ctrough,sd` and `AUCsd` for the recommended pediatric regimens against the
+adult 800 mg flat-dose reference (Table 1 geometric mean `Ctrough = 17.2 ug/mL`,
+`AUC0-336 = 24,486 ug*h/mL`), both by age/weight subgroup (panels A-B) and by
+narrow body-weight bands down to 10-20 kg (panels C-D).
+
+```{r figure-3, fig.width = 8, fig.height = 6}
+# Compute single-dose and steady-state PKNCA for all four regimen arms
+make_cycle_conc <- function(d, t0, cycle_label) {
+  out <- d |>
+    dplyr::filter(!is.na(Cc), time >= t0, time <= t0 + tau) |>
+    dplyr::mutate(
+      time = time - t0,
+      Cc = pmax(Cc, 0),
+      cycle = cycle_label,
+      arm_cycle = paste(treatment, cycle_label, sep = " | ")
+    ) |>
+    dplyr::select(id, time, Cc, treatment, weight_band, cycle, arm_cycle)
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment, weight_band, cycle, arm_cycle) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, arm_cycle, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, arm_cycle, time)
+}
+
+conc_reg_all <- dplyr::bind_rows(
+  make_cycle_conc(sim_reg, 0, "Single dose"),
+  make_cycle_conc(sim_reg, ss_start, "Steady state")
+)
+
+dose_reg_all <- events_reg |>
+  dplyr::filter(evid == 1L, time %in% c(0, ss_start)) |>
+  dplyr::mutate(
+    cycle = ifelse(time == 0, "Single dose", "Steady state"),
+    arm_cycle = paste(treatment, cycle, sep = " | "),
+    time = 0
+  ) |>
+  dplyr::select(id, time, amt, treatment, weight_band, cycle, arm_cycle)
+
+conc_obj_reg <- PKNCA::PKNCAconc(
+  conc_reg_all, Cc ~ time | arm_cycle + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj_reg <- PKNCA::PKNCAdose(
+  dose_reg_all, amt ~ time | arm_cycle + id,
+  doseu = "mg"
+)
+intervals_reg <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca_reg <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_reg, dose_obj_reg, intervals = intervals_reg))
+
+nca_reg_df <- as.data.frame(nca_reg$result) |>
+  dplyr::left_join(
+    conc_reg_all |> dplyr::distinct(id, arm_cycle, treatment, weight_band, cycle),
+    by = c("id", "arm_cycle")
+  )
+
+# Figure 3A-B: recommended regimens by age/weight subgroup (single dose)
+fig3ab_df <- nca_reg_df |>
+  dplyr::filter(
+    cycle == "Single dose",
+    treatment %in% c("<12 y or <40 kg, 15 mg/kg", ">=12 y & >=40 kg, 800 mg"),
+    PPTESTCD %in% c("clast.obs", "auclast")
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      PPTESTCD,
+      clast.obs = "Ctrough,sd (ug/mL)",
+      auclast = "AUCsd (ug*h/mL)"
+    ),
+    adult_ref = ifelse(PPTESTCD == "clast.obs", 17.2, 24486)
+  )
+
+ggplot(fig3ab_df, aes(treatment, PPORRES, fill = treatment)) +
+  geom_boxplot(alpha = 0.6, outlier.size = 0.7) +
+  geom_hline(aes(yintercept = adult_ref), linetype = "dashed", colour = "deeppink3", linewidth = 0.7) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = NULL, y = NULL,
+    title = "Figure 3A-B -- Single-dose Ctrough and AUC for recommended pediatric regimens",
+    caption = "Replicates Figure 3A-B of Vugmeyster 2022. Dashed pink line: adult 800 mg geometric mean (Table 1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+# Figure 3C-D: single-dose exposure by pediatric body-weight band
+fig3cd_df <- nca_reg_df |>
+  dplyr::filter(
+    cycle == "Single dose",
+    PPTESTCD %in% c("clast.obs", "auclast"),
+    (treatment == "<12 y or <40 kg, 15 mg/kg" & weight_band %in% c("10-20 kg", "20-30 kg", "30-40 kg")) |
+      (treatment == ">=12 y & >=40 kg, 800 mg" & weight_band == ">=40 kg")
+  ) |>
+  dplyr::mutate(
+    band_label = ifelse(
+      weight_band == ">=40 kg",
+      ">=40 kg, 800 mg",
+      paste0(weight_band, ", 15 mg/kg")
+    ),
+    band_label = factor(
+      band_label,
+      levels = c("10-20 kg, 15 mg/kg", "20-30 kg, 15 mg/kg", "30-40 kg, 15 mg/kg", ">=40 kg, 800 mg")
+    ),
+    metric = dplyr::recode(
+      PPTESTCD,
+      clast.obs = "Ctrough,sd (ug/mL)",
+      auclast = "AUCsd (ug*h/mL)"
+    ),
+    adult_ref = ifelse(PPTESTCD == "clast.obs", 17.2, 24486)
+  )
+
+ggplot(fig3cd_df, aes(band_label, PPORRES, fill = band_label)) +
+  geom_boxplot(alpha = 0.6, outlier.size = 0.7) +
+  geom_hline(aes(yintercept = adult_ref), linetype = "dashed", colour = "deeppink3", linewidth = 0.7) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = NULL, y = NULL,
+    title = "Figure 3C-D -- Single-dose Ctrough and AUC across body-weight bands",
+    caption = "Replicates Figure 3C-D of Vugmeyster 2022. Dashed pink line: adult 800 mg geometric mean (Table 1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+## Figure 4: Concentration-time profiles and target Ctrough attainment (>= 6 ug/mL)
+
+Figure 4 of Vugmeyster et al. (2022) shows single-dose concentration-time
+profiles (median and 90% prediction interval) and the population fraction
+achieving `Ctrough,sd >= 6 ug/mL`, the serum concentration selected as
+representative of maximal intratumoral PD-L1 target occupancy (paper reports
+98.8% for 15 mg/kg in < 40 kg or < 12 years and 96.6% for 800 mg in >= 40 kg
+and >= 12 years).
+
+```{r figure-4, fig.width = 8, fig.height = 6}
+rec_arms <- c("<12 y or <40 kg, 15 mg/kg", ">=12 y & >=40 kg, 800 mg")
+
+fig4a_df <- sim_reg |>
+  dplyr::filter(time >= 0.5, time <= tau, treatment %in% rec_arms) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05),
+    q50 = stats::median(Cc),
+    q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4a_df, aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 6, linetype = "dashed", colour = "black") +
+  scale_y_log10() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (h)",
+    y = "Avelumab concentration (ug/mL)",
+    title = "Figure 4A -- Single-dose concentration-time profiles vs 6 ug/mL target",
+    caption = "Replicates Figure 4A of Vugmeyster 2022 (median and 90% prediction interval)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+fig4b_df <- nca_reg_df |>
+  dplyr::filter(cycle == "Single dose", treatment %in% rec_arms, PPTESTCD == "clast.obs")
+
+pta_summary <- fig4b_df |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    pct_ge6 = 100 * mean(PPORRES >= 6, na.rm = TRUE),
+    label = sprintf("%.1f%% >= 6 ug/mL", pct_ge6),
+    .groups = "drop"
+  )
+
+ggplot(fig4b_df, aes(PPORRES, fill = treatment, colour = treatment)) +
+  geom_density(alpha = 0.25) +
+  geom_vline(xintercept = 6, linetype = "dashed", colour = "black") +
+  geom_text(
+    data = pta_summary,
+    aes(x = 35, y = 0.025, label = label),
+    inherit.aes = FALSE, size = 4
+  ) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Ctrough,sd (ug/mL)",
+    y = "Density",
+    title = "Figure 4B -- Distribution of single-dose Ctrough and target attainment",
+    caption = "Replicates Figure 4B of Vugmeyster 2022 (dashed line at 6 ug/mL target)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+# Both recommended pediatric regimens achieve high target attainment (>= 6 ug/mL).
+# With diagonal Table 2 IIV (no CL-V2 covariance reported), simulated attainment
+# is typically ~91-97% vs 96.6-98.8% in Fig. 4B; 85% checks high attainment
+# across thread counts and cohort draws while catching mis-scaled clearance or dose.
+stopifnot(all(pta_summary$pct_ge6 > 85))
+```
+
+# PKNCA validation
+
+The PKNCA run above evaluates `Cmax`, `AUClast` (`AUC0-336`), `Clast`
+and `Clast` (`Ctrough` at 336 h) across all four pediatric dosing
+arms for both the first dosing interval (0-336 h) and steady state (cycle 15,
+4704-5040 h). Because Vugmeyster et al. (2022) report **geometric means** in
+Supplementary Tables 1 and 2, we aggregate per-subject PKNCA results by
+geometric mean and compare side by side against the published simulated
+geometric means using `nlmixr2lib::ncaComparisonTable()`.
+
+## Comparison against published NCA (Supplementary Tables 1 and 2)
+
+```{r nca-compare}
+gmean <- function(x) exp(mean(log(x[x > 0]), na.rm = TRUE))
+
+sim_gmean <- nca_reg_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "clast.obs")) |>
+  dplyr::mutate(
+    PPTESTCD = ifelse(PPTESTCD == "clast.obs", "ctrough", PPTESTCD)
+  ) |>
+  dplyr::group_by(arm_cycle, PPTESTCD) |>
+  dplyr::summarise(PPORRES = gmean(PPORRES), .groups = "drop")
+
+published_supp <- tibble::tribble(
+  ~arm_cycle, ~cmax, ~auclast, ~ctrough,
+  ">=12 y & >=40 kg, 800 mg | Single dose",  309.0, 25537, 20.0,
+  ">=12 y & >=40 kg, 20 mg/kg | Single dose", 433.0, 35819, 28.0,
+  "<12 y or <40 kg, 15 mg/kg | Single dose",  238.0, 23870, 22.2,
+  "<12 y or <40 kg, 20 mg/kg | Single dose",  318.0, 31827, 30.0,
+  ">=12 y & >=40 kg, 800 mg | Steady state",  339.7, 31465, 27.0,
+  ">=12 y & >=40 kg, 20 mg/kg | Steady state", 476.5, 44135, 37.9,
+  "<12 y or <40 kg, 15 mg/kg | Steady state",  272.5, 30365, 30.8,
+  "<12 y or <40 kg, 20 mg/kg | Steady state",  363.4, 40487, 41.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gmean,
+  reference = published_supp,
+  by = "arm_cycle",
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", ctrough = "ug/mL"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  dplyr::rename("Regimen and interval" = arm_cycle) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated vs. published geometric mean NCA (Supplementary Tables 1 and 2 of Vugmeyster 2022).",
+      "* differs from reference by >20%."
+    ),
+    align = c("l", "l", "r", "r", "r")
+  )
+
+# Numeric gate: all 24 regimen x interval x metric geometric means within 20%
+# of published Supplementary Tables 1-2 (typical agreement is within 1-10%).
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp$`% diff`))
+stopifnot(
+  nrow(cmp) == 24L,
+  !anyNA(pct_vals),
+  max(abs(pct_vals)) < 20
+)
+```
+
+All 24 simulated geometric mean exposures (`Cmax`, `AUC0-336`, and `Ctrough`
+across four dosing arms at both single dose and steady state) agree closely
+with Supplementary Tables 1 and 2 (no row exceeds the 20% tolerance).
+
+For reference, Table 1 of the paper also summarizes observed cycle-1 NCA
+from the small phase I clinical cohort (n = 6 at 10 mg/kg: geometric mean
+`Cmax = 190 ug/mL`, `AUC0-336 = 18,800 ug*h/mL`, `Ctrough = 11.2 ug/mL`;
+n = 15 at 20 mg/kg: `Cmax = 384 ug/mL`, `AUC0-336 = 42,800 ug*h/mL`,
+`Ctrough = 34.8 ug/mL`), which aligns with the simulated trial distributions
+shown in Figure 2.
+
+# Assumptions and deviations
+
+- **Time-varying clearance equation.** Vugmeyster et al. (2022) state that the
+  pediatric model uses the same two-compartment linear structure with
+  time-varying clearance as the adult avelumab model of Wilkins et al. (2019;
+  Ref. 10), without reprinting the equation explicitly. The packaged model
+  therefore uses the Wilkins et al. (2019) exponential sigmoid form
+  `CL(t) = CL_base * exp(Imax * tday^gamma / (T50^gamma + tday^gamma))`. At
+  `Imax = -0.0199`, this gives a 1.97% maximal decrease in CL (matching the 2%
+  reported in Results) and differs by less than 0.02% from the linear form
+  `1 + Imax * f(t)`.
+- **Weight-exponent discrepancy between Table 2 / Results and Discussion.**
+  Table 2 and the Results section report weight exponents of `0.892` (RSE 6%)
+  on CL and `0.631` (RSE 5%) on `V1`, whereas a single sentence in the
+  Discussion prints `0.891` and `0.635`. The packaged model uses the Table 2
+  and Results values (`0.892` and `0.631`).
+- **Proportional RUV column label.** Table 2 prints `0.235 (5%)` for pediatric
+  and `0.162` for adult under the row label "Proportional RUV, CV%". Because
+  the adult value `0.162` is the fractional SD reported in Wilkins et al.
+  (2019) Table 2, `0.235` is encoded as a fractional SD (`propSd <- 0.235`),
+  i.e., 23.5% proportional error. Additive RUV (`2.68 mg/L`) equals
+  `2.68 ug/mL` in the model's concentration units.
+- **IIV structure and IIV on Imax.** Table 2 reports diagonal IIV CV% for CL
+  (28%), `V1` (5%), and `V2` (127%), lists "Not calculated" for IIV on `Imax`,
+  and reports no off-diagonal covariances. The packaged model accordingly
+  encodes diagonal log-normal variances via `omega^2 = log(1 + CV^2)` on CL,
+  `V1`, and `V2` and omits `etacl_time_max`. Omitting any unprinted positive
+  CL-`V2` covariance from the adult prior slightly widens the lower tail of
+  `Ctrough,sd` (simulated attainment of `Ctrough,sd >= 6 ug/mL` is ~92-97% vs
+  96.6-98.8% in Figure 4B).
+- **Prior-informed parameters.** `V2`, `Q`, `Imax`, `T50`, and `gamma` were
+  estimated with frequentist priors from the adult model (Table 2 footnote a)
+  and carry estimated RSEs (`0.2%-13%`); they are therefore encoded as
+  estimated parameters rather than `fixed()`. Only the weight exponents on
+  `V2` and `Q` (`1`, explicitly marked `fixed` in Table 2) are wrapped in
+  `fixed()`.
+- **Virtual pediatric cohort.** The exact CDC LMS weight-for-age tables used
+  in the authors' 2,000-subject simulation are not bundled; the vignette uses
+  a smooth log-normal weight-for-age approximation over ages 2-18 years with
+  120 subjects per arm.
+- **Infusion duration and time units.** Model time is in hours (`CL` and `Q`
+  in L/h), with `tday <- t / 24` converting time after first dose to days for
+  the `T50 = 80 days` sigmoid. All doses are administered as 1-hour IV
+  infusions per Methods.
+- **Errata.** No correction or erratum notice was present in the PMC XML
+  record on disk (checked 2026-12-27; online erratum lookup was unavailable
+  in the offline environment).
