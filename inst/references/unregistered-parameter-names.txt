@@ -842,8 +842,6 @@ clr_slope_famotidine
 clr_slope_trimethoprim
 clreabs_api
 clreabs_bsl
-clrenal_perpetrator
-clrenal_perpetrator2
 clrg
 clupbbb1
 clupbbb2
