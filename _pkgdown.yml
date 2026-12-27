@@ -9438,6 +9438,8 @@ navbar:
         href: articles/Chen_2020_sirolimus.html
       - text: "Sirolimus (Chen 2021)"
         href: articles/Chen_2021_sirolimus.html
+      - text: "Sirolimus (Chen 2022)"
+        href: articles/Chen_2022_sirolimus.html
       - text: "Sirolimus (Cheng 2020)"
         href: articles/Cheng_2020_sirolimus.html
       - text: "Sirolimus (Emoto 2016)"
@@ -12028,6 +12030,7 @@ articles:
   - articles/Chen_2022_creatinine
   - articles/Chen_2022_guselkumab
   - articles/Chen_2022_isoniazid
+  - articles/Chen_2022_sirolimus
   - articles/Chen_2022_tacrolimus
   - articles/Chen_2022b_tacrolimus
   - articles/Chen_2023_nemonoxacin

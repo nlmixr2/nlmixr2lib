@@ -1,0 +1,581 @@
+---
+title: "Sirolimus (Chen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sirolimus (Chen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2022_sirolimus"))$meta$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2022_sirolimus"))$meta$description`
+* Article: <https://doi.org/10.3389/fphar.2022.919487> (open access, PMC9515533)
+
+Chen et al. (2022) developed a one-compartment population pharmacokinetic model
+with first-order absorption from routine therapeutic-drug-monitoring (TDM)
+trough concentrations of oral sirolimus in children with PIK3CD
+mutation-related immunodeficiency disease (activated PI3K-delta syndrome type
+1, APDS-1), and performed Monte Carlo simulations to recommend weight-banded
+initial daily dosages targeting a 5-15 ng/mL trough window. Because only trough
+concentrations were available, the absorption rate constant was fixed at
+0.485 1/h from the group's earlier pediatric sirolimus study (Wang et al.,
+2020).
+
+# Population
+
+Twenty-four Chinese pediatric patients (16 boys, 8 girls) with PIK3CD
+mutation-related immunodeficiency disease treated with once-daily oral
+sirolimus at the Children's Hospital of Fudan University (Shanghai, China)
+between September 2017 and January 2022 were included retrospectively (Table 1).
+Baseline age was 8.79 +/- 3.65 years (median 7.94, range 2.15-17.92 years) and
+body weight was 23.46 +/- 7.72 kg (median 22.00, range 10.00-63.00 kg). Trough
+concentrations were measured with the Emit 2000 Sirolimus Assay (Siemens
+Healthcare Diagnostics Inc.); the total number of TDM observations was not
+reported. Co-medications screened were cefdinir (11/24), omeprazole (4/24),
+posaconazole (2/24), and sulfamethoxazole (12/24); only body weight and
+concomitant posaconazole were retained in the final model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chen_2022_sirolimus")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chen_2022_sirolimus.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model: 1-compartment, first-order absorption and elimination | -- | Methods, Model establishment |
+| `lka` | 0.485 1/h (fixed) | Methods, Model establishment (Wang et al., 2020); Table 2 |
+| `lcl` | 10.4 L/h (SE 0.173) | Table 2; Results Eq. 8 |
+| `lvc` | 583 L (SE 0.465) | Table 2; Results Eq. 9 |
+| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 8 |
+| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 9 |
+| `e_conmed_posaconazole_cl` | -0.762 (SE 1.144), fractional form `1 + theta * POS` | Table 2 (`theta POS on CL/F`); Methods Eq. 7; Results Eq. 8 |
+| `etalcl` | `0.303^2 = 0.091809` (SE 2.208 on `omega CL/F`) | Table 2 (`omega CL/F = 0.303`, SD); Methods Eq. 1 |
+| Exponential IIV `P = TV * exp(eta)`, none on `V/F` | -- | Methods Eq. 1; Table 2 |
+| `addSd` | 3.674 ng/mL (SE 0.419) | Table 2 (`sigma 1`, additive error); Methods Eq. 2; Results, Modeling |
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. Figures 3, 4, and 5 of Chen
+et al. (2022) simulate virtual pediatric patients at six body weights (10, 20,
+30, 40, 50, and 60 kg) and ten once-daily dosages (0.01 to 0.10 mg/kg/day in
+0.01 mg/kg/day increments), with and without concomitant posaconazole, targeting
+a trough window of 5-15 ng/mL and evaluating the safety risk of exceeding
+15 ng/mL.
+
+We simulate 200 virtual children per body-weight-by-posaconazole arm (the
+package per-arm cap) receiving once-daily oral sirolimus for 6 doses (0, 24,
+48, 72, 96, and 120 h) and sample the Day 7 pre-dose trough at 144 h, which
+reproduces all four panels of Figure 5 and the boxplot distributions of Figures
+3 and 4 (see Assumptions and deviations). Because the structural model is
+linear in dose and `Cc` is the individual predicted concentration without
+residual error, each virtual child is simulated once at 0.01 mg/kg/day and
+troughs at 0.01-0.10 mg/kg/day are obtained by proportional scaling.
+
+```{r cohort-and-sim}
+set.seed(2022)
+mod <- readModelDb("Chen_2022_sirolimus")
+
+weights <- c(10, 20, 30, 40, 50, 60)
+nsub <- 200L
+ndoses_sim <- 6L # doses at 0, 24, 48, 72, 96, 120 h; Day 7 pre-dose trough at 144 h
+t_trough <- ndoses_sim * 24
+ref_dose <- 0.01 # mg/kg/day
+
+scenarios <- tibble::tribble(
+  ~scenario,              ~CONMED_POSACONAZOLE,
+  "Without posaconazole", 0,
+  "With posaconazole",    1
+)
+
+make_arm <- function(sc, wt, id_offset) {
+  ids <- id_offset + seq_len(nsub)
+  dtimes <- seq(0, by = 24, length.out = ndoses_sim)
+  doses <- tidyr::expand_grid(id = ids, time = dtimes) |>
+    mutate(amt = ref_dose * wt, evid = 1L, cmt = "depot")
+  obs <- tibble(
+    id = ids,
+    time = t_trough,
+    amt = 0,
+    evid = 0L,
+    cmt = "central"
+  )
+  bind_rows(doses, obs) |>
+    mutate(
+      WT = wt,
+      CONMED_POSACONAZOLE = sc$CONMED_POSACONAZOLE,
+      scenario = sc$scenario
+    )
+}
+
+arms <- list()
+id_offset <- 0L
+for (i in seq_len(nrow(scenarios))) {
+  for (wt in weights) {
+    arms[[length(arms) + 1L]] <- make_arm(scenarios[i, ], wt, id_offset)
+    id_offset <- id_offset + nsub
+  }
+}
+
+events <- bind_rows(arms) |>
+  arrange(id, time, desc(evid))
+
+# Guard against duplicate subject IDs across arms.
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(2022)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("WT", "CONMED_POSACONAZOLE", "scenario"),
+  maxsteps = 1e6
+)
+
+trough_ref <- as.data.frame(sim) |>
+  filter(time == t_trough) |>
+  select(id, WT, CONMED_POSACONAZOLE, scenario, Cc)
+
+stopifnot(
+  nrow(trough_ref) == nrow(scenarios) * length(weights) * nsub,
+  all(!is.na(trough_ref$Cc)),
+  all(trough_ref$Cc > 0)
+)
+
+doses_grid <- round(seq(0.01, 0.10, by = 0.01), 2)
+trough_all <- tidyr::expand_grid(trough_ref, dose = doses_grid) |>
+  mutate(
+    Ctrough = Cc * dose / ref_dose,
+    dose_label = sprintf("%.2f mg/kg/day", dose)
+  )
+
+pta <- trough_all |>
+  group_by(scenario, CONMED_POSACONAZOLE, WT, dose) |>
+  summarise(
+    med_trough = median(Ctrough),
+    q25_trough = quantile(Ctrough, 0.25),
+    q75_trough = quantile(Ctrough, 0.75),
+    pta_pct = 100 * mean(Ctrough >= 5 & Ctrough <= 15),
+    over15_pct = 100 * mean(Ctrough > 15),
+    .groups = "drop"
+  )
+```
+
+# Replicate published figures
+
+## Posaconazole effect on weight-normalized clearance (Figure 2C)
+
+Figure 2C of Chen et al. (2022) plots typical weight-normalized clearance
+(`CL/F` in L/h/kg) across 10-60 kg without and with posaconazole; the text
+states that at the same body weight, the clearance ratio is `1 : 0.238`.
+
+```{r figure-2c, fig.cap = "Typical sirolimus CL/F per kg body weight without (a) and with (b) concomitant posaconazole. Replicates Figure 2C of Chen 2022."}
+mod_typ <- rxode2::zeroRe(mod)
+cl_grid <- tidyr::expand_grid(
+  WT = seq(10, 60, by = 1),
+  CONMED_POSACONAZOLE = c(0, 1)
+) |>
+  mutate(id = row_number(), time = 0, amt = 0, evid = 0L, cmt = "central")
+
+cl_sim <- rxode2::rxSolve(
+  mod_typ,
+  events = cl_grid,
+  keep = c("WT", "CONMED_POSACONAZOLE")
+) |>
+  as.data.frame()
+
+ggplot(
+  cl_sim,
+  aes(
+    WT,
+    cl / WT,
+    colour = factor(
+      CONMED_POSACONAZOLE,
+      labels = c("a: without posaconazole", "b: with posaconazole")
+    )
+  )
+) +
+  geom_line(linewidth = 1) +
+  scale_y_continuous(limits = c(0, 0.30)) +
+  labs(
+    x = "Weight (kg)",
+    y = "CL/F (L/h/kg)",
+    colour = NULL,
+    title = "Figure 2C -- Weight-normalized sirolimus clearance",
+    caption = "Replicates Figure 2C of Chen 2022."
+  )
+
+cl_ratio <- cl_sim |>
+  select(WT, CONMED_POSACONAZOLE, cl) |>
+  tidyr::pivot_wider(
+    names_from = CONMED_POSACONAZOLE,
+    values_from = cl,
+    names_prefix = "pos"
+  ) |>
+  mutate(ratio = pos1 / pos0)
+
+# Deterministic typical-value ratio must equal 1 - 0.762 = 0.238 identically.
+stopifnot(all(abs(cl_ratio$ratio - 0.238) < 1e-8))
+```
+
+## Simulated trough concentrations without posaconazole (Figure 3)
+
+```{r figure-3, fig.height = 7.5, fig.cap = "Simulated Day 7 trough sirolimus concentrations across body weights (10-60 kg) and once-daily dosages (0.01-0.10 mg/kg/day) without posaconazole (200 virtual children per weight). Red dashed lines mark the 5-15 ng/mL target window. Replicates Figure 3A-J of Chen 2022."}
+trough_all |>
+  filter(CONMED_POSACONAZOLE == 0) |>
+  ggplot(aes(factor(WT), Ctrough)) +
+  geom_boxplot(outlier.size = 0.6, fill = "#6baed6", alpha = 0.6) +
+  geom_hline(yintercept = c(5, 15), linetype = "dashed", colour = "red") +
+  facet_wrap(~ dose_label, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Weight (kg)",
+    y = "Concentration (ng/mL)",
+    title = "Figure 3 -- Simulated troughs without posaconazole",
+    caption = "Replicates Figure 3A-J of Chen 2022."
+  )
+```
+
+## Simulated trough concentrations with posaconazole (Figure 4)
+
+```{r figure-4, fig.height = 7.5, fig.cap = "Simulated Day 7 trough sirolimus concentrations across body weights (10-60 kg) and once-daily dosages (0.01-0.10 mg/kg/day) with concomitant posaconazole (200 virtual children per weight). Red dashed lines mark the 5-15 ng/mL target window. Replicates Figure 4A-J of Chen 2022."}
+trough_all |>
+  filter(CONMED_POSACONAZOLE == 1) |>
+  ggplot(aes(factor(WT), Ctrough)) +
+  geom_boxplot(outlier.size = 0.6, fill = "#74c476", alpha = 0.6) +
+  geom_hline(yintercept = c(5, 15), linetype = "dashed", colour = "red") +
+  facet_wrap(~ dose_label, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Weight (kg)",
+    y = "Concentration (ng/mL)",
+    title = "Figure 4 -- Simulated troughs with posaconazole",
+    caption = "Replicates Figure 4A-J of Chen 2022."
+  )
+```
+
+## Effectiveness and safety probabilities (Figure 5)
+
+```{r figure-5, fig.height = 6.5, fig.cap = "Simulated probability of achieving the 5-15 ng/mL target trough window (top row: A without posaconazole, B with posaconazole) and probability of exceeding 15 ng/mL (bottom row: C without posaconazole, D with posaconazole). Vertical dashed lines in panel A indicate the published weight-band cutoffs (14, 25, 50 kg). Replicates Figure 5A-D of Chen 2022."}
+fig5_df <- bind_rows(
+  pta |>
+    mutate(
+      panel = ifelse(
+        CONMED_POSACONAZOLE == 0,
+        "A: Target 5-15 ng/mL (without posaconazole)",
+        "B: Target 5-15 ng/mL (with posaconazole)"
+      ),
+      prob = pta_pct
+    ),
+  pta |>
+    mutate(
+      panel = ifelse(
+        CONMED_POSACONAZOLE == 0,
+        "C: Exceeding 15 ng/mL (without posaconazole)",
+        "D: Exceeding 15 ng/mL (with posaconazole)"
+      ),
+      prob = over15_pct
+    )
+) |>
+  mutate(
+    panel = factor(
+      panel,
+      levels = c(
+        "A: Target 5-15 ng/mL (without posaconazole)",
+        "B: Target 5-15 ng/mL (with posaconazole)",
+        "C: Exceeding 15 ng/mL (without posaconazole)",
+        "D: Exceeding 15 ng/mL (with posaconazole)"
+      )
+    ),
+    dose_f = factor(sprintf("%.2f", dose))
+  )
+
+cutoffs <- tibble(
+  panel = factor(
+    "A: Target 5-15 ng/mL (without posaconazole)",
+    levels = levels(fig5_df$panel)
+  ),
+  xintercept = c(14, 25, 50)
+)
+
+ggplot(fig5_df, aes(WT, prob, colour = dose_f)) +
+  geom_line() +
+  geom_point(size = 1.4) +
+  geom_vline(
+    data = cutoffs,
+    aes(xintercept = xintercept),
+    linetype = "dashed",
+    colour = "grey40"
+  ) +
+  facet_wrap(~ panel, ncol = 2) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Probability (%)",
+    colour = "Dose\n(mg/kg/day)",
+    title = "Figure 5 -- Target attainment and safety (>15 ng/mL)",
+    caption = "Replicates Figure 5A-D of Chen 2022."
+  )
+```
+
+## Evaluation of Table 3 initial dosage recommendations
+
+Table 3 of Chen et al. (2022) recommends 0.07, 0.06, 0.05, and 0.04 mg/kg/day
+for body weights of 10-14, 14-25, 25-50, and 50-60 kg without posaconazole
+(reporting upper-limit exceedance probabilities below 9%, 8%, 6%, and 1%,
+respectively), and 0.02 mg/kg/day across 10-60 kg with posaconazole (reporting
+0% exceeding 15 ng/mL).
+
+```{r table-3-check}
+table3_eval <- tibble::tribble(
+  ~scenario,              ~WT, ~dose, ~pub_safety_ceiling,
+  "Without posaconazole", 10,  0.07,  "<9% (10-14 kg)",
+  "Without posaconazole", 20,  0.06,  "<8% (14-25 kg)",
+  "Without posaconazole", 30,  0.05,  "<6% (25-50 kg)",
+  "Without posaconazole", 40,  0.05,  "<6% (25-50 kg)",
+  "Without posaconazole", 50,  0.05,  "<6% (25-50 kg)",
+  "Without posaconazole", 60,  0.04,  "<1% (50-60 kg)",
+  "With posaconazole",    10,  0.02,  "0% (10-60 kg)",
+  "With posaconazole",    20,  0.02,  "0% (10-60 kg)",
+  "With posaconazole",    30,  0.02,  "0% (10-60 kg)",
+  "With posaconazole",    40,  0.02,  "0% (10-60 kg)",
+  "With posaconazole",    50,  0.02,  "0% (10-60 kg)",
+  "With posaconazole",    60,  0.02,  "0% (10-60 kg)"
+) |>
+  left_join(pta, by = c("scenario", "WT", "dose"))
+
+table3_eval |>
+  mutate(dose_fmt = sprintf("%.2f", dose)) |>
+  select(scenario, WT, dose_fmt, med_trough, pta_pct, over15_pct, pub_safety_ceiling) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Weight (kg)" = WT,
+    "Table 3 dose (mg/kg/day)" = dose_fmt,
+    "Simulated median trough (ng/mL)" = med_trough,
+    "Simulated P(5-15 ng/mL) (%)" = pta_pct,
+    "Simulated P(>15 ng/mL) (%)" = over15_pct,
+    "Published P(>15 ng/mL) ceiling" = pub_safety_ceiling
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated Day 7 trough performance of Table 3 recommended dosages (200 virtual children per weight)."
+  )
+
+# Assertions sized with >3 binomial SE headroom at n = 200 across solver thread
+# counts:
+# - Without posaconazole: true model PTA across these 6 weights is 85.3-92.3%
+#   (binomial SE <= 2.5 pp); threshold 75% has >4 SE headroom while rejecting a
+#   variance-scale omega bug (which yields 58-72%). True P(>15 ng/mL) is
+#   0.7-6.4% (SE <= 1.7 pp); threshold 15% has >5 SE headroom while rejecting a
+#   variance-scale omega bug (~20%).
+# - With posaconazole at 0.02 mg/kg/day: true model PTA is 99.5-100% and
+#   P(>15 ng/mL) is <0.05%; thresholds >=95% and <=3% avoid exact-0/100 gates
+#   while rejecting mis-scaled IIV or wrong-duration (steady-state) runs.
+no_pos <- filter(table3_eval, scenario == "Without posaconazole")
+with_pos <- filter(table3_eval, scenario == "With posaconazole")
+stopifnot(
+  nrow(no_pos) == 6L,
+  nrow(with_pos) == 6L,
+  all(table3_eval$med_trough >= 5 & table3_eval$med_trough <= 15),
+  all(no_pos$pta_pct >= 75),
+  all(no_pos$over15_pct <= 15),
+  all(with_pos$pta_pct >= 95),
+  all(with_pos$over15_pct <= 3)
+)
+```
+
+# PKNCA validation
+
+Chen et al. (2022) do not report non-compartmental pharmacokinetic parameters.
+As a structural mass-balance and unit-scaling check, typical-value children
+(`zeroRe()`) at 10, 20, 40, and 60 kg without and with posaconazole receive
+0.05 mg/kg once daily for 60 days (1,440 h, over nine elimination half-lives
+even for a 60 kg child on posaconazole where `t1/2` is 157 h) so that the final
+24 h interval is at steady state. PKNCA computes steady-state `AUCtau`, `Cmax`,
+`Tmax`, and `Cmin` over the last dosing interval, and `AUCtau` is checked
+against the closed-form identity `Dose / (CL/F)`.
+
+```{r pknca}
+nca_wt <- c(10, 20, 40, 60)
+ndays_ss <- 60L
+tlast <- (ndays_ss - 1L) * 24
+
+nca_grid <- tidyr::expand_grid(
+  WT = nca_wt,
+  CONMED_POSACONAZOLE = c(0, 1)
+) |>
+  mutate(
+    id = row_number(),
+    treatment = sprintf("%g kg, POS=%d", WT, CONMED_POSACONAZOLE)
+  )
+
+ev_nca <- lapply(seq_len(nrow(nca_grid)), function(i) {
+  g <- nca_grid[i, ]
+  dose_rows <- tibble(
+    time = seq(0, by = 24, length.out = ndays_ss),
+    amt = 0.05 * g$WT,
+    evid = 1L,
+    cmt = "depot"
+  )
+  obs_rows <- tibble(
+    time = tlast + c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24),
+    amt = 0,
+    evid = 0L,
+    cmt = "central"
+  )
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      id = g$id,
+      WT = g$WT,
+      CONMED_POSACONAZOLE = g$CONMED_POSACONAZOLE,
+      treatment = g$treatment
+    )
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim_nca <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_nca,
+  keep = c("WT", "CONMED_POSACONAZOLE", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_nca <- sim_nca |>
+  filter(!is.na(Cc), time >= tlast) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+dose_nca <- ev_nca |>
+  filter(evid == 1L, time == tlast) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  conc_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = tlast,
+  end = tlast + 24,
+  auclast = TRUE,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(nca_grid, by = "treatment") |>
+  mutate(
+    cl_typ = 10.4 * (WT / 70)^0.75 * (1 - 0.762 * CONMED_POSACONAZOLE),
+    vc_typ = 583 * (WT / 70),
+    thalf_h = log(2) * vc_typ / cl_typ,
+    auc_closed = 1000 * (0.05 * WT) / cl_typ,
+    pct_diff = 100 * (auclast / auc_closed - 1)
+  ) |>
+  arrange(CONMED_POSACONAZOLE, WT)
+
+nca_wide |>
+  select(treatment, auclast, auc_closed, pct_diff, cmax, tmax, cmin, thalf_h) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "AUCtau PKNCA (ng*h/mL)" = auclast,
+    "Dose/(CL/F) (ng*h/mL)" = auc_closed,
+    "AUC diff (%)" = pct_diff,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "Typical t1/2 (h)" = thalf_h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value steady-state NCA at 0.05 mg/kg once daily (Day 60) compared with closed-form Dose/(CL/F)."
+  )
+
+# Typical-value trapezoidal integration over a 13-point 24 h grid agrees with
+# closed-form Dose/(CL/F) to within 1%; gate at 2% for numeric headroom.
+stopifnot(all(abs(nca_wide$auclast / nca_wide$auc_closed - 1) < 0.02))
+```
+
+# Assumptions and deviations
+
+* **IIV scale (`omega CL/F = 0.303`).** Methods Eq. 1 defines `eta_i` as a
+  zero-mean random variable with variance `omega^2`, and Table 2 reports
+  `omega CL/F = 0.303`. Simulating Figures 3-5 under both readings resolves the
+  scale unambiguously: treating 0.303 as the SD of `eta` (variance
+  `0.303^2 = 0.091809`) reproduces all four panels of Figure 5 (peak target
+  attainment ~85-92% without posaconazole and ~100% at 0.02 mg/kg/day with
+  posaconazole; >15 ng/mL exceedance probabilities matching the Figure 5C inset),
+  whereas treating 0.303 as a variance lowers peak target attainment without
+  posaconazole to ~58-72% and inflates >15 ng/mL exceedance to ~20%. The SD
+  reading also matches the convention of this group's other pediatric TDM models
+  (`Chen_2020_sirolimus`, `Chen_2021_sirolimus`, `Chen_2022_tacrolimus`).
+* **Residual error scale (`sigma 1 = 3.674`).** Methods Eq. 2 defines additive
+  residual error `epsilon_1` with variance `sigma^2`, and Table 2 reports
+  `sigma 1 = 3.674` (SE 0.419). Taking 3.674 as the additive SD in ng/mL is
+  consistent with the SD convention established for `omega` and is corroborated
+  by Figures 1D and 1F, where the largest residuals (~10.7 ng/mL at IPRED
+  ~7.6 ng/mL) correspond to conditional weighted residuals just under 3
+  (`10.7 / 3.674 = 2.91`). Residual error is omitted from the Figure 3-5
+  replications, which reflect individual predicted troughs (`Cc`).
+* **Simulated sampling day in Figures 3-5.** The paper does not state the
+  number of days simulated before reading the trough in Figures 3-5. Comparing
+  simulated medians and probabilities against Figures 3, 4, and 5 uniquely
+  identifies 6 daily doses with the trough sampled at 144 h (Day 7 pre-dose
+  trough): at 144 h, a child on posaconazole receiving 0.02 mg/kg/day has
+  median troughs of 8.5 ng/mL (10 kg) to 10.2 ng/mL (60 kg), matching Figure 4B
+  and producing ~100% target attainment and 0% >15 ng/mL (Figures 5B and 5D).
+  Because posaconazole reduces `CL/F` by 76.2% and prolongs the typical
+  elimination half-life to 100-157 h (10-60 kg), Day 7 is pre-steady-state in
+  the posaconazole arm; continued dosing at 0.02 mg/kg/day approaches typical
+  steady-state troughs of 13.5 ng/mL (10 kg) to 21.7 ng/mL (60 kg).
+* **Linear dose scaling.** Virtual children are simulated once at
+  0.01 mg/kg/day and scaled linearly across 0.01-0.10 mg/kg/day. This is exact
+  for the linear one-compartment model without residual error and reuses the
+  same virtual cohort across doses rather than drawing independent cohorts per
+  dose.
+* **Posaconazole indicator.** The paper does not report posaconazole
+  formulation, dose, or whether `POS` was time-varying within a patient; the
+  model accepts `CONMED_POSACONAZOLE` per record. Only 2 of 24 patients
+  received posaconazole (Table 1), reflected in the wide bootstrap 95% CI for
+  `theta POS` (`[-0.887, -0.214]`).
+* **Specimen matrix.** Methods specifies the Emit 2000 Sirolimus Assay
+  (Siemens), a whole-blood immunoassay, without printing the words "whole blood"
+  in the Patients subsection; `compartmentData$central$verified` is therefore
+  set to `FALSE`.
+* **Screened covariates and fixed parameters.** The 18 demographic, laboratory,
+  and co-medication variables screened and not retained (Table 1) are documented
+  in `covariatesDataExcluded`. `ka` (0.485 1/h, from Wang et al. 2020) and the
+  allometric exponents (0.75 on `CL/F`, 1 on `V/F`, reference 70 kg near the
+  upper end of the 10-63 kg cohort) are encoded with `fixed()`.
+* **Supplement and erratum check.** Supplementary Material 1 contains
+  goodness-of-fit plots for the base and final models only (no parameter tables
+  or model code). No erratum or correction notice is linked to the EuropePMC
+  JATS record (`PMC9515533`) as of 2026-12-27.
