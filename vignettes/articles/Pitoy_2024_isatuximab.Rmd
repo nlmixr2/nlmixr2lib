@@ -370,12 +370,31 @@ fig2_events <- bind_rows(lapply(seq_len(nrow(fig2_arms)), function(k) {
 stopifnot(!anyDuplicated(unique(fig2_events[, c("id", "time", "evid")])))
 
 rxode2::rxSetSeed(20241)
-fig2_sim <- rxode2::rxSolve(
-  mod, fig2_events,
-  keep = c("arm"), maxsteps = 1e6, returnType = "data.frame"
+# The PFS cumulative-hazard state runs to 1e12 and beyond for a draw whose
+# linear predictor sits at the model's exp(50) ceiling, while mprotein stays
+# near 140. The two states then span more than ten orders of magnitude, no
+# single step size serves both, and rxode2 reports excess work and returns NA
+# for that subject. Such failures are expected, so the render check accepts
+# them; the percentiles below already drop them through na.rm.
+#
+# The count is bounded rather than the subject numbers: which draws reach that
+# region follows the solver settings, not the cohort, so the identities move
+# between rxode2 builds while the count stays at a couple per 800.
+fig2_sim <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxode2::rxSolve(
+    mod, fig2_events,
+    keep = c("arm"), maxsteps = 1e6, returnType = "data.frame"
+  )
 ) |>
   distinct(arm, id, time, .keep_all = TRUE) |>
   mutate(arm = factor(arm, levels = fig2_arms$arm))
+
+fig2_unsolved <- unique(fig2_sim$id[is.na(fig2_sim$mprotein)])
+stopifnot(
+  length(unique(fig2_sim$id)) == 800L,
+  length(fig2_unsolved) <= 5L
+)
 ```
 
 ## Cohort M-protein and PFS profiles (Figure 2)
@@ -437,12 +456,24 @@ sim_ipd <- function(mgkg) {
   })) |>
     left_join(select(pred_cohort, -AGE) |> rename(id = subj), by = "id")
   rxode2::rxSetSeed(20242)
-  rxode2::rxSolve(mod, ev, maxsteps = 1e6, returnType = "data.frame") |>
+  # Same unintegrable region as the Figure 2 cohort: see the note there.
+  out <- withr::with_options(
+    list(nlmixr2lib.expectFailedSubjects = TRUE),
+    rxode2::rxSolve(mod, ev, maxsteps = 1e6, returnType = "data.frame")
+  ) |>
     distinct(id, time, .keep_all = TRUE) |>
     mutate(regimen = paste0("Isa ", mgkg, " mg/kg qw-q2w + Pom + Dex"))
+  unsolved_ipd$ids[[as.character(mgkg)]] <- unique(out$id[is.na(out$mprotein)])
+  # The change-from-baseline table divides by t0, so a subject with no profile
+  # has to leave rather than travel as NA.
+  filter(out, !id %in% unsolved_ipd$ids[[as.character(mgkg)]])
 }
 
+unsolved_ipd <- new.env(parent = emptyenv())
+unsolved_ipd$ids <- list()
+
 ipd_sim <- bind_rows(sim_ipd(10), sim_ipd(20))
+stopifnot(lengths(unsolved_ipd$ids, use.names = FALSE) <= 5L)
 
 ipd_cfb <- ipd_sim |>
   filter(time %in% c(0, 56, 84)) |>
