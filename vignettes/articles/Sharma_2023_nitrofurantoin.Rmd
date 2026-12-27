@@ -491,7 +491,7 @@ ko <- rxode2::rxSolve(
 
 bind_rows(
   rat_sim |> mutate(scenario = "Model V5a (EHR intact)"),
-  ko |> mutate(scenario = "EHR knockout (Vehrc = 0)")
+  ko |> mutate(scenario = "EHR knockout (vehrc = 0)")
 ) |>
   filter(route == "IV") |>
   group_by(scenario, dose_mgkg) |>
