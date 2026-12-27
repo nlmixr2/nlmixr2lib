@@ -3484,6 +3484,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enpatoran (KloppSchulze 2022)"
+        href: articles/KloppSchulze_2022_enpatoran.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
@@ -13082,6 +13084,7 @@ articles:
   - articles/Kloft_2004_sibrotuzumab
   - articles/Kloos_2021_pegasparaginase
   - articles/Kloosterboer_2020_pipamperone
+  - articles/KloppSchulze_2022_enpatoran
   - articles/Kloprogge_2013_lumefantrine
   - articles/Kloprogge_2014_quinine
   - articles/Kloprogge_2015_artesunate
