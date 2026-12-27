@@ -4232,6 +4232,8 @@ navbar:
         href: articles/Rose_2016b_follitropin_delta.html
       - text: "Fondaparinux (Zufferey 2018)"
         href: articles/Zufferey_2018_fondaparinux.html
+      - text: "Forsythiaside rat (Tian 2022)"
+        href: articles/Tian_2022_forsythiaside_rat.html
       - text: "Fosamprenavir (Fisher 2008)"
         href: articles/Fisher_2008_fosamprenavir.html
       - text: "Fosdagrocorat (Weatherley 2018)"
@@ -14559,6 +14561,7 @@ articles:
   - articles/Thoueille_2024_rilpivirine
   - articles/Thoueille_2026_salmeterol
   - articles/Thuo_2011_ciprofloxacin
+  - articles/Tian_2022_forsythiaside_rat
   - articles/Tian_2025_linezolid
   - articles/Tian_2025_pirtobrutinib
   - articles/Tiede_2021_turoctocogAlfa

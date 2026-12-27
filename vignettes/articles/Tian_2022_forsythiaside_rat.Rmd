@@ -1,0 +1,461 @@
+---
+title: "Forsythiaside (Tian 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Forsythiaside (Tian 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tian_2022_forsythiaside_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tian_2022_forsythiaside_rat"))$description`
+* Article: [Curr Med Sci 2022;42(4):863-870](https://doi.org/10.1007/s11596-022-2596-2)
+* Open-access archive: [PMC9178217](https://pmc.ncbi.nlm.nih.gov/articles/PMC9178217/)
+
+# Population
+
+The study enrolled 12 healthy male Sprague-Dawley rats weighing 240-260 g
+(Vital River Laboratories, China; Section 1.1, p. 864). Animals were housed at
+23-25 deg C and 50% +/- 10% relative humidity for 7 days and fasted for 12 h
+prior to dosing. Rats were randomly divided into two parallel arms (n = 6 per
+arm):
+
+- **Single administration (`CONMED_AZITHROMYCIN = 0`):** a single intragastric
+  dose of *Forsythia suspensa* extract (5.9% forsythiaside, delivering 3.4 mg
+  forsythiaside) in 5% glucose solution.
+- **Co-administration (`CONMED_AZITHROMYCIN = 1`):** the same intragastric dose
+  of *Forsythia suspensa* extract (3.4 mg forsythiaside) given simultaneously
+  with 13 mg intravenous azithromycin for injection.
+
+Retro-orbital whole-blood samples (~0.4 mL) were collected at 5, 10, 15, and
+30 min and at 1, 2, and 4 h post-dose (Section 1.2, p. 864). Plasma
+forsythiaside concentrations were quantified by HPLC-UV (LLOQ 0.2 ug/mL;
+Section 2.2, p. 866) and modeled in Phoenix NLME using FOCE-ELS (Section 1.4,
+p. 865).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Tian_2022_forsythiaside_rat")()$population` --
+`readModelDb()` returns the model *function*, so the trailing `()` evaluates it
+to the model object whose `$population` element holds this list).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Tian_2022_forsythiaside_rat.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(6.891)` (6.891 1/h, RSE 14.242%) | Section 2.2 Eq. 6 (p. 866), Table 2 (p. 868) |
+| `lvc` | `log(152.259)` (152.259 mL, RSE 10.180%) | Section 2.2 Eq. 7 (p. 866), Table 2 (p. 868) |
+| `lcl` | `log(158.104)` (158.104 mL/h, RSE 6.447%) | Section 2.2 Eq. 8 (p. 866), Table 2 (p. 868) |
+| `e_conmed_azithromycin_cl` | `-0.214` (RSE 16.565%) | Section 2.2 Eq. 9 (p. 866), Table 2 `fCO-CL` (p. 868) |
+| `etalka` | `log(0.10869^2 + 1)` (IIV CV 10.869%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
+| `etalvc` | `log(0.15049^2 + 1)` (IIV CV 15.049%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
+| `etalcl` | `log(0.00102^2 + 1)` (IIV CV 0.102%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
+| `propSd` | `0.250` (RSE 20.921%) | Section 1.4 Eq. 5 (p. 865), Table 2 `epsilon` (p. 868) |
+| `cl <- exp(lcl + e_conmed_azithromycin_cl * CONMED_AZITHROMYCIN + etalcl)` | n/a | Section 2.2 Eqs. 8-9 (p. 866) |
+| `d/dt(depot)` and `d/dt(central)` | n/a | Section 2.2 one-compartment extravascular model (OFV 360.026, p. 866) |
+| `Cc <- 1000 * central / vc` | n/a | Unit conversion from 3.4 mg dose and mL volume to ug/mL (Section 1.1, Table 1, Table 2) |
+
+# Virtual cohort
+
+Original observed plasma concentration-time records are not tabulated in the
+article. The simulations below construct virtual cohorts of 200 male
+Sprague-Dawley rats per treatment arm (400 rats total, matching the 1:1
+single-administration vs. co-administration allocation of Tian et al. 2022),
+dosed with 3.4 mg intragastric forsythiaside and sampled across both the
+original 0-4 h sampling schedule and a dense plotting grid.
+
+```{r cohort}
+set.seed(20220608)
+
+n_per_arm <- 200L
+times_paper <- c(0, 5 / 60, 10 / 60, 15 / 60, 30 / 60, 1, 2, 4)
+times_dense <- sort(unique(c(seq(0, 4, by = 0.05), times_paper)))
+
+make_cohort <- function(n, conmed_azithro, label, obs_times, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    CONMED_AZITHROMYCIN = conmed_azithro,
+    treatment = label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = 3.4, evid = 1L, cmt = "depot")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 0, "Single", times_dense, id_offset = 0L),
+  make_cohort(n_per_arm, 1, "Co-administration", times_dense, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+# Cohort on the exact published sampling schedule (Section 1.2) for PKNCA
+events_nca <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 0, "Single", times_paper, id_offset = 0L),
+  make_cohort(n_per_arm, 1, "Co-administration", times_paper, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+# Deterministic typical-value events (1 typical rat per arm)
+events_typical <- dplyr::bind_rows(
+  make_cohort(1L, 0, "Single", times_dense, id_offset = 0L),
+  make_cohort(1L, 1, "Co-administration", times_dense, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_typical[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Tian_2022_forsythiaside_rat")
+
+# Stochastic cohort simulation (includes IIV and proportional residual error in `sim`)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "CONMED_AZITHROMYCIN")
+) |>
+  as.data.frame()
+
+# Stochastic cohort simulation on the exact published sampling schedule for PKNCA
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("treatment", "CONMED_AZITHROMYCIN")
+) |>
+  as.data.frame()
+
+# Typical-value (zero random effects) simulation with tight solver tolerances
+mod_typical <- mod |> rxode2::zeroRe()
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep = c("treatment", "CONMED_AZITHROMYCIN"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity checks on numeric integration and closed-form PK identities
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc, na.rm = TRUE))
+)
+
+# Verify exact closed-form Bateman profile for both arms against ODE output
+ka_ref <- 6.891
+vc_ref <- 152.259
+cl_single <- 158.104
+cl_co <- 158.104 * exp(-0.214)
+
+bateman <- function(t, dose_ug, ka, cl, vc) {
+  kel <- cl / vc
+  (dose_ug / vc) * (ka / (ka - kel)) * (exp(-kel * t) - exp(-ka * t))
+}
+
+typ_check <- sim_typical |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(
+    cl_ref = dplyr::if_else(CONMED_AZITHROMYCIN == 1, cl_co, cl_single),
+    Cc_exact = bateman(time, 3400, ka_ref, cl_ref, vc_ref),
+    rel_err = abs(Cc / Cc_exact - 1)
+  )
+# Numeric LSODA path at rtol=1e-10/atol=1e-12 achieves ~1e-10 relative error
+stopifnot(max(typ_check$rel_err) < 1e-6)
+```
+
+# Replicate published figures
+
+## Figure 3A' -- Typical-value concentration-time profiles
+
+Figure 3A' of Tian et al. (2022, p. 867) displays the final population model
+predictions (solid lines) over 0-4 h on a semi-logarithmic scale for the two
+treatment arms. The single-administration curve peaks near 16 ug/mL around
+0.25-0.32 h and declines to 0.41 ug/mL at 4 h, whereas co-administration with
+intravenous azithromycin reduces apparent clearance by 19.3%
+(`1 - exp(-0.214)`) and raises the 4 h concentration to 0.89 ug/mL.
+
+```{r figure-3a-prime, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3A' of Tian et al. (2022): semi-log population predictions vs time.
+sim_typical |>
+  dplyr::filter(time > 0, Cc > 0) |>
+  ggplot(aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.1, 100), breaks = c(0.1, 1, 10, 100)) +
+  scale_x_continuous(breaks = 0:4) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted plasma forsythiaside (ug/mL)",
+    colour = "Treatment arm",
+    title = "Figure 3A' -- Typical-value plasma forsythiaside profiles",
+    caption = "Replicates Figure 3A' of Tian et al. (2022) after 3.4 mg intragastric forsythiaside."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Visual predictive check (VPC)
+
+Figure 4 of Tian et al. (2022, p. 868) shows the pooled 0-4 h VPC across both
+arms (median and 90% prediction interval, 5th-95th percentiles, including
+proportional residual variability). Below we show both the pooled VPC matching
+Figure 4 and the arm-stratified VPC separating single administration from
+azithromycin co-administration.
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 4 of Tian et al. (2022): pooled VPC (median and 90% PI) with residual error.
+vpc_pooled <- sim |>
+  dplyr::mutate(DV = pmax(sim, 0)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(DV, 0.05, na.rm = TRUE),
+    Q50 = quantile(DV, 0.50, na.rm = TRUE),
+    Q95 = quantile(DV, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pooled, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "black", linewidth = 0.8) +
+  geom_line(aes(y = Q05), colour = "black", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "black", linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 40)) +
+  scale_x_continuous(breaks = 0:4) +
+  labs(
+    x = "Time (h)",
+    y = "Simulated plasma forsythiaside (ug/mL)",
+    title = "Figure 4 -- Pooled visual predictive check (median and 90% PI)",
+    caption = "Replicates Figure 4 of Tian et al. (2022) across pooled single and co-administration virtual rats (n = 200/arm)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-stratified, fig.width = 7, fig.height = 4}
+# Arm-stratified VPC separating single vs azithromycin co-administration.
+vpc_by_arm <- sim |>
+  dplyr::mutate(DV = pmax(sim, 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(DV, 0.05, na.rm = TRUE),
+    Q50 = quantile(DV, 0.50, na.rm = TRUE),
+    Q95 = quantile(DV, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_by_arm, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "black", linewidth = 0.8) +
+  geom_line(aes(y = Q05), colour = "black", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "black", linetype = "dashed") +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 40)) +
+  scale_x_continuous(breaks = 0:4) +
+  labs(
+    x = "Time (h)",
+    y = "Simulated plasma forsythiaside (ug/mL)",
+    title = "Visual predictive check stratified by azithromycin coadministration",
+    caption = "Stratified complement to Figure 4 of Tian et al. (2022); median and 5th-95th percentiles (n = 200/arm)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is evaluated on the simulated virtual cohort at the
+exact blood-sampling schedule reported in Section 1.2 (0, 5, 10, 15, and 30 min,
+and 1, 2, and 4 h post-dose). Individual predicted concentrations (`Cc`) are
+used to characterize the structural and IIV distribution without assay noise,
+and doses are expressed as `3400 ug` (`3.4 mg`) so PKNCA computes apparent
+clearance (`cl.obs`) directly in `mL/h` and apparent volume (`vz.obs`) in `mL`,
+matching Table 1 of Tian et al. (2022).
+
+```{r pknca}
+# Concentrations on the exact published sampling schedule (Section 1.2, p. 864)
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time=0 row with Cc=0 per (id, treatment) for extravascular AUC0-t
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+# 3.4 mg = 3400 ug so PKNCA cl.obs is in mL/h and vz.obs is in mL (Table 1 units)
+dose_df <- events_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(amt = amt * 1000) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs     = TRUE,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  vz.obs     = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 1 of Tian et al. (2022, p. 866) reports non-compartmental parameters
+(mean +/- SD across n = 6 rats per group) calculated in Phoenix using the
+linear-up / log-down trapezoidal rule. The table below compares the simulated
+medians against the published group means.
+
+```{r nca_compare}
+# Published NCA means from Table 1 (p. 866)
+published <- tibble::tribble(
+  ~treatment,          ~auclast, ~cl.obs, ~cmax, ~tmax, ~vz.obs,
+  "Single",            20.84,    175.56,  14.06, 0.17,  194.10,
+  "Co-administration", 29.85,    111.54,  19.34, 0.33,  118.53
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    auclast = "ug*h/mL",
+    cl.obs  = "mL/h",
+    cmax    = "ug/mL",
+    tmax    = "h",
+    vz.obs  = "mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median, n = 200/arm) vs. published (mean, n = 6/arm, Table 1) NCA parameters. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_verify}
+# Verify directional DDI shift and magnitude across simulated cohorts
+nca_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cl.obs", "cmax", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+get_med <- function(arm, param) {
+  v <- nca_med$med[nca_med$treatment == arm & nca_med$PPTESTCD == param]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# Co-administration decreases CL/F by ~19.3% (exp(-0.214) = 0.807) and raises AUClast and t1/2
+cl_ratio <- get_med("Co-administration", "cl.obs") / get_med("Single", "cl.obs")
+auc_ratio <- get_med("Co-administration", "auclast") / get_med("Single", "auclast")
+hl_ratio <- get_med("Co-administration", "half.life") / get_med("Single", "half.life")
+
+# Bounds allow generous Monte Carlo headroom around deterministic ratios (0.806, 1.214, 1.239)
+stopifnot(
+  cl_ratio > 0.72 && cl_ratio < 0.90,
+  auc_ratio > 1.12 && auc_ratio < 1.32,
+  hl_ratio > 1.12 && hl_ratio < 1.38
+)
+```
+
+Simulated medians for `AUClast`, `CL/F`, and `Cmax` agree within 20% of the
+published Table 1 means in both treatment arms (for single administration,
+simulated `AUClast` is 20.8 ug*h/mL vs. published 20.84 ug*h/mL). Two starred
+(>20% difference) rows appear and reflect properties of the published model and
+sampling design rather than transcription error:
+
+- **`Vz/F` (Single ~154 mL vs. 194.10 +/- 100.44 mL; Co-administration ~154 mL
+  vs. 118.53 +/- 35.90 mL):** Table 1 showed no statistically significant
+  difference in `Vz` between arms (`P = 0.112`), so the authors' final popPK
+  model estimates a single shared apparent volume `V = 152.259 mL` across both
+  groups (closely matching the pooled Table 1 mean of 156.3 mL) with no
+  azithromycin covariate on `V`.
+- **`Tmax` (0.25 h vs. 0.17 h single and 0.33 h co-administration):** Because
+  simulated profiles are nearly flat across the absorption peak (at 15 min vs.
+  30 min, typical concentrations are 15.59 vs. 14.81 ug/mL for single
+  administration and 16.08 vs. 15.91 ug/mL for co-administration; exact dense
+  typical `Tmax` is 0.32 h and 0.35 h), the median on the discrete sampling
+  grid falls on the 15 min (`0.25 h`) time point, one scheduled interval away
+  from the observed 6-rat means (10 min = 0.17 h and 20 min = 0.33 h).
+
+# Assumptions and deviations
+
+- **Source provenance and errata check:** The PMC JATS XML record for
+  PMC9178217 carries only front matter, abstract, and references; all model
+  equations, parameter tables, and validation figures were read directly from
+  the published open-access PDF (`PMC9178217.1.pdf`, *Current Medical Science*
+  2022;42(4):863-870) in the NCBI PMC Open Access Subset. The article has no
+  supplementary material, and no errata or corrigenda were found in CrossRef,
+  Europe PMC, or PubMed as of 2026-12-27.
+- **Minor typographical errors in the published tables:** Three obvious
+  typesetting errors in the source tables were verified against the equations
+  and text: (1) Table 1 prints `AUClast` units as `ug*mL^-1*h^-1` instead of
+  `ug*h*mL^-1` (confirmed by Eq. 3 `CL = Dose / AUC`); (2) Table 2 prints `CL`
+  units as `mL/h^-1` instead of `mL/h` (confirmed by Eqs. 8-9, Table 1, and
+  Discussion); and (3) Table 2 prints the bootstrap 95% CI for residual error
+  `epsilon` as `[0.196, 281]` instead of `[0.196, 0.281]` (estimate `0.250`,
+  bootstrap median `0.241`).
+- **Inter-individual variability conversion:** Phoenix NLME reports log-normal
+  IIV as `CV% = 100 * sqrt(exp(omega^2) - 1)` (Table 2: `Ka` 10.869%, `V`
+  15.049%, `CL` 0.102%). Variances in `ini()` are computed via
+  `omega^2 = log(CV^2 + 1)`.
+- **Residual variability scale:** Equation 5 defines a multiplicative residual
+  error `Ci = C * (1 + epsilon_i)` with `epsilon = 0.250` in Table 2. Consistent
+  with Phoenix NLME output conventions and confirmed by the width of the 90%
+  prediction interval in Figure 4 (peaking near 24 ug/mL around a median of
+  ~16 ug/mL), `0.250` is encoded as the proportional residual standard
+  deviation (`propSd = 0.250`, i.e., 25% CV).
+- **Unit scaling:** The intragastric forsythiaside dose is 3.4 mg
+  (`units$dosing = "mg"`), while the estimated volume and clearance are in `mL`
+  and `mL/h` (Table 2). Inside `model()`, `Cc <- 1000 * central / vc` converts
+  `mg/mL` to `ug/mL` (`units$concentration = "ug/mL"`).
+- **No body-weight covariate in the final model:** Rats weighed 240-260 g, and
+  body weight was not included in the authors' final model; `CONMED_AZITHROMYCIN`
+  is the sole covariate, coded as a binary per-animal treatment indicator
+  (0 = single administration, 1 = simultaneous 13 mg IV azithromycin).
