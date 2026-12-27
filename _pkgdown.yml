@@ -7192,6 +7192,12 @@ navbar:
         href: articles/Oualha_2014_norepinephrine.html
       - text: "Nortriptyline (Vos 2025)"
         href: articles/Vos_2025_nortriptyline.html
+      - text: "Nortriptyline rat invitro (Usach 2022)"
+        href: articles/Usach_2022_nortriptyline.html
+      - text: "Nortriptyline rat iv (Usach 2022)"
+        href: articles/Usach_2022_nortriptyline.html
+      - text: "Nortriptyline rat transdermal (Usach 2022)"
+        href: articles/Usach_2022_nortriptyline.html
       - text: "Norvancomycin (Li 2024)"
         href: articles/Li_2024_norvancomycin.html
       - text: "Noscapine (Chen 2024)"
@@ -14636,6 +14642,7 @@ articles:
   - articles/Urien_2004_cisplatin
   - articles/Urien_2005_capecitabine
   - articles/Urien_2013_anakinra
+  - articles/Usach_2022_nortriptyline
   - articles/Usansky_2026_brensocatib
   - articles/Usman_2022_valproic_acid
   - articles/Vaddady_2020_doravirine
