@@ -248,6 +248,17 @@ n_sub <- 100L
 set.seed(20200217)
 bsa_cohort <- pmin(pmax(rlnorm(n_sub, log(0.82), 0.35), 0.47), 1.98)
 
+# Equation 3 leaves the drug effect slope * Cc_tgn unbounded, so a high-slope
+# subject on the highest dose drives (1 - edrug) negative; the proliferation
+# term then pushes ANC toward zero and the (Base / ANC)^gamma feedback becomes
+# unintegrable. One subject of the hundred reaches that region, in the
+# 100 mg/m2 arm alone, carrying the cohort's second-highest slope (0.652
+# against a median of 0.263). Such failures are expected, so the render check
+# for unsolved subjects is told to accept them; they are counted and asserted
+# below, and dropped from the medians by the !is.na(ANC) filter.
+unsolved <- new.env(parent = emptyenv())
+unsolved$ids <- list()
+
 arm_medians <- function(dose_mgm2) {
   ev <- lapply(seq_len(n_sub), function(i) {
     e <- rxode2::et(amt = dose_mgm2 * bsa_cohort[i], cmt = "depot",
@@ -260,8 +271,12 @@ arm_medians <- function(dose_mgm2) {
   })
   ev <- dplyr::bind_rows(ev)
   rxode2::rxSetSeed(42)
-  s <- as.data.frame(rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE,
-                                       rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
+  s <- as.data.frame(withr::with_options(
+    list(nlmixr2lib.expectFailedSubjects = TRUE),
+    rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE,
+                    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+  ))
+  unsolved$ids[[as.character(dose_mgm2)]] <- sort(unique(s$id[is.na(s$ANC)]))
   s |>
     dplyr::filter(time >= 150, time <= 300, !is.na(ANC)) |>
     dplyr::group_by(id) |>
@@ -270,6 +285,12 @@ arm_medians <- function(dose_mgm2) {
 }
 
 cohort <- dplyr::bind_rows(lapply(protocols, arm_medians))
+
+# Only the top dose loses a subject, and only that one.
+stopifnot(
+  identical(lengths(unsolved$ids[c("25", "50", "75")], use.names = FALSE), c(0L, 0L, 0L)),
+  identical(as.integer(unsolved$ids[["100"]]), 43L)
+)
 
 cohort_med <- cohort |>
   dplyr::group_by(dose) |>
