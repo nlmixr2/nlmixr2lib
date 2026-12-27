@@ -4372,6 +4372,8 @@ navbar:
         href: articles/Fouad_2021_diacerein.html
       - text: "Diamorphine (Cai 2025)"
         href: articles/Cai_2025_diamorphine.html
+      - text: "Diazepam (Cascino 2022)"
+        href: articles/Cascino_2022_diazepam.html
       - text: "Diazepam (Ku 2018)"
         href: articles/Ku_2018_diazepam.html
       - text: "Diazepam (Segal 2025)"
@@ -17504,6 +17506,7 @@ articles:
   - articles/Carter_2020_pitavastatin_eltrombopag
   - articles/Caruso_2020_eculizumab_qsp
   - articles/Casanova_2025_eribulin
+  - articles/Cascino_2022_diazepam
   - articles/Castelli_2022_dextroamphetamine
   - articles/CatalanLatorre_2018_taurine_rat
   - articles/Cazaubon_2019_mitotane
