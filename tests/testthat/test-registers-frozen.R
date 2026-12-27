@@ -13,17 +13,23 @@
 #
 # These hashes are of the lines joined with "\n", not of the file's bytes: the
 # repository checks out with core.autocrlf=true on some machines, so a byte
-# hash would depend on the platform rather than on the content.
+# hash would depend on the platform rather than on the content. md5 through
+# `tools`, not `digest`, so the test adds no dependency to declare.
+.frozenHash <- function(path) {
+  tmp <- tempfile()
+  on.exit(unlink(tmp), add = TRUE)
+  writeLines(paste(readLines(path, warn = FALSE), collapse = "\n"), tmp, useBytes = TRUE)
+  unname(tools::md5sum(tmp))
+}
 FROZEN_REGISTERS <- c(
-  `compartment-names.md` = "9afb917a524d639d23b4b7afc0de81a6ec7af5091053d6b1db68fdad182aad94",
-  `covariate-columns.md` = "44ecc4d6a93a0cf4a167b6ff0c32345e58fe09971e46a27d7840a970fba861ab",
-  `parameter-names.md` = "c187fa5aa4205aa05809491ff51f81bbc159171fce3076ceeea399cd5ffee018"
+  `compartment-names.md` = "b302e061c5d3ca792185a3f40e94fb9d",
+  `covariate-columns.md` = "4ab68cb1e703dfca6d6638433b5c3dd7",
+  `parameter-names.md` = "54f807c8fe8742c2d057f7ab06c19296"
 )
 
 test_that("the markdown registers are unchanged: their content moved to YAML", {
-  skip_if_not_installed("digest")
-  dir <- test_path("..", "..", "inst", "references")
-  skip_if(!dir.exists(dir), "package source tree not available")
+  dir <- file.path(.sourceTreeRoot(), "inst", "references")
+  .skipIfNoSourceTree(dir, "inst/references")
   for (nm in names(FROZEN_REGISTERS)) {
     path <- file.path(dir, nm)
     expect_true(file.exists(path), info = nm)
@@ -31,7 +37,7 @@ test_that("the markdown registers are unchanged: their content moved to YAML", {
       next
     }
     expect_identical(
-      digest::digest(paste(readLines(path, warn = FALSE), collapse = "\n"), algo = "sha256"),
+      .frozenHash(path),
       unname(FROZEN_REGISTERS[[nm]]),
       info = paste0(
         nm,
@@ -45,8 +51,8 @@ test_that("the markdown registers are unchanged: their content moved to YAML", {
 
 test_that("every markdown entry still has a YAML entry, so nothing was stranded", {
   skip_if_not_installed("yaml")
-  root <- normalizePath(test_path("..", ".."), winslash = "/", mustWork = FALSE)
-  skip_if(!dir.exists(file.path(root, "data-raw", "registers")), "source tree not available")
+  root <- .sourceTreeRoot()
+  .skipIfNoSourceTree(file.path(root, "data-raw", "registers"), "data-raw/registers")
   registered <- unlist(lapply(
     list.dirs(file.path(root, "data-raw", "registers"), recursive = FALSE),
     function(d) {
