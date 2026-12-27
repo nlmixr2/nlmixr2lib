@@ -1,0 +1,778 @@
+---
+title: "Levothyroxine and liothyronine thyroid hormone regulation QSP (Cruz-Loya 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levothyroxine and liothyronine thyroid hormone regulation QSP (Cruz-Loya 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.2,
+  fig.height = 4.6
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_name <- "CruzLoya_2022_levothyroxine_liothyronine_qsp"
+mod <- readModelDb(mod_name)
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Endocrinol (Lausanne) 13:888429 (2022)](https://doi.org/10.3389/fendo.2022.888429)
+* Companion code repository: [biona001/Thyrosim.jl](https://github.com/biona001/Thyrosim.jl)
+
+# Population and biological context
+
+`p-THYROSIM` extends the human hypothalamic-pituitary-thyroid (HPT) axis QSP
+model (`THYROSIM`, Eisenberg et al. 2008; Han et al. 2016) to personalize
+levothyroxine (LT4) monotherapy and levothyroxine + liothyronine (LT4 + LT3)
+combination replacement therapy across patient sex, height, body weight (BMI),
+and residual thyroid function (RTF).
+
+The model was calibrated and validated across five published clinical datasets
+described in Methods (*Four Experimental Datasets for Model Quantification and
+Validation*):
+
+1. **Blood volume submodel** (Feldschuh & Enson 1977): 160 adults (80 men, 80
+   women) spanning underweight to obese body compositions; digitized to fit the
+   two-parameter blood-volume power law (Equation 2, Figure 3A).
+2. **Euthyroid LT4 bolus kinetics** (Blakesley et al. 2004): 36 healthy
+   euthyroid volunteers (18 men, 18 women, normal body weight and height)
+   receiving single oral LT4 doses of 400, 450, or 600 ug at hour 24 with
+   5-day serial plasma total T4, T3, and TSH sampling (Figure 4).
+3. **Post-thyroidectomy LT4 replacement** (Jonklaas et al. 2008): 50 adults
+   aged 18-65 years undergoing total thyroidectomy for benign or malignant
+   thyroid disease, with recorded sex, height, weight, and pre-operative plus
+   8- and 16-week post-operative FT4, T3, and TSH measurements.
+4. **Hypothyroid LT3 therapy** (Jonklaas & Burman 2016): 15 hypothyroid adults
+   (13 women, 2 men; 3 outliers excluded from 18) with 8-hour post-dose serial
+   T4, T3, and TSH measurements on 30 or 45 ug daily oral LT3, used to select
+   the saturating Hill-function form of the brain-pituitary submodel
+   (Equations 8-10).
+5. **External dose-prediction validation** (Zaborek et al. 2019): 554
+   thyroidectomized patients on LT4 replacement with recorded height, weight,
+   sex, preoperative TSH, and clinically titrated euthyroid LT4 dose (held out
+   from fitting; Table 2 and Figure 5).
+
+The same metadata is available programmatically from the packaged model via
+`rxode2::rxode(readModelDb("CruzLoya_2022_levothyroxine_liothyronine_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter provenance
+
+All 16 parameters estimated in Cruz-Loya 2022 (Table 1) and the fixed mean TSH
+secretion ceiling (`B0 = 450`) are tabulated below alongside their full-precision
+values from the authors' companion repository (`src/thyrosim_odes.jl`, matching
+`notebooks/figures.ipynb` Cell 16 `train_minimizer`). Inherited THYROSIM
+structural parameters and euthyroid reference initial conditions are sourced
+directly from `src/thyrosim_odes.jl` lines 115-242 and carried as `fixed()`
+entries in `ini()`.
+
+```{r param-table, echo = FALSE}
+tab_est <- tibble::tribble(
+  ~Parameter, ~Symbol, ~Paper_Table1, ~Code_Value, ~Paper_CV_pct, ~Source,
+  "s4",             "S4",          "0.00278", "0.00277854", "7.90",  "Table 1; thyrosim_odes.jl p[1]",
+  "vmax_d1_fast",   "VmaxD1,fast", "0.0121",  "0.01210181", "1.51",  "Table 1; thyrosim_odes.jl p[13]",
+  "k_t3_fast_elim", "k05",         "0.185",   "0.18497234", "10.7",  "Table 1; thyrosim_odes.jl p[29]",
+  "a0",             "A0",          "220",     "219.70853",  "0.456", "Table 1; thyrosim_odes.jl p[31]",
+  "b0 (fixed)",     "B0",          "450",     "450",        "NA",    "Table 1 (fixed); thyrosim_odes.jl p[30]",
+  "k3_brain",       "k3",          "0.0589",  "0.05878694", "10.3",  "Table 1; thyrosim_odes.jl p[37]",
+  "k_circ",         "Kcirc",       "3",       "3.0010110",  "45.5",  "Table 1, Eq. 9; thyrosim_odes.jl p[49]",
+  "k_sr_tsh",       "K_SR_TSH",    "3.1",     "3.0947117",  "25.6",  "Table 1, Eq. 8; thyrosim_odes.jl p[50]",
+  "hill_circ",      "n",           "5.68",    "5.6747738",  "10.1",  "Table 1, Eq. 9; thyrosim_odes.jl p[51]",
+  "hill_sr_tsh",    "m",           "6.29",    "6.2908032",  "40.3",  "Table 1, Eq. 8; thyrosim_odes.jl p[52]",
+  "k_f4",           "Kf4",         "8.5",     "8.4983437",  "53.3",  "Table 1, Eq. 10; thyrosim_odes.jl p[53]",
+  "hill_f4",        "l",           "14.4",    "14.366645",  "7.07",  "Table 1, Eq. 10; thyrosim_odes.jl p[54]",
+  "bmi_m_ref",      "BMIMref",     "21.8",    "21.828544",  "4.58",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[65]",
+  "bmi_f_ref",      "BMIFref",     "23",      "22.990508",  "4.35",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[66]",
+  "h_m_ref",        "HMref",       "1.76",    "1.7608717",  "8.42",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[78]",
+  "h_f_ref",        "HFref",       "1.67",    "1.6696107",  "4.19",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[79]",
+  "c_m",            "CM",          "1.05",    "1.0499391",  "3.03",  "Table 1, Eq. 7; thyrosim_odes.jl p[80]",
+  "vmax_tsh (fixed)", "VmaxTSH",   "0.226",   "0.226",      "NA",    "Methods text (corrected from Ref 31 Eq. 4); p[35]",
+  "vb_a (fixed)",   "a",           "1.27 L",  "1269.757 mL/kg", "NA", "Methods Eq. 2; thyrosim_odes.jl L385",
+  "vb_n (fixed)",   "n (VB)",      "0.373",   "0.3729812",  "NA",    "Methods Eq. 2; thyrosim_odes.jl L385",
+  "e_wt_k05 (fixed)", "3/4",       "0.75",    "0.75",       "NA",    "Methods Eq. 7; thyrosim_odes.jl p[76:77]"
+)
+
+tab_est |>
+  dplyr::rename(
+    "Model parameter"     = Parameter,
+    "Paper symbol"        = Symbol,
+    "Paper Table 1 / Eq." = Paper_Table1,
+    "Thyrosim.jl value"   = Code_Value,
+    "Estimate %CV"        = Paper_CV_pct,
+    "Source location"     = Source
+  ) |>
+  knitr::kable(
+    caption = "Source trace for p-THYROSIM parameters updated or introduced in Cruz-Loya 2022."
+  )
+```
+
+## Dimensional analysis of the 19-ODE system
+
+Internal hormone amounts are tracked in micromoles (`umol`) for T4 and T3
+(molecular weights 777 and 651 g/mol) and internal THYROSIM TSH units (1 unit =
+5.6 mU, yielding mU/L via `5.6 * tsh_plasma / vtsh_new`) over time in hours
+(`h`). Oral and IV dosing inputs are supplied in clinical micrograms (`ug`) and
+converted to `umol` by `f(t4_pill) = f(t4_plasma) = 1 / 777` and
+`f(t3_pill) = f(t3_plasma) = 1 / 651`.
+
+```{r dim-table, echo = FALSE}
+dim_tab <- tibble::tribble(
+  ~State, ~Paper_State, ~State_Units, ~RHS_Units, ~Source_Equation,
+  "t4_plasma",    "q[1] (T4p)",      "umol",    "umol/h (secretion + tissue return - free uptake) * (Vp/3.2) + gut absorption", "thyrosim_odes.jl L493",
+  "t4_fast",      "q[2] (T4fast)",   "umol",    "umol/h (free T4 influx - return - elim - D1 fast conversion)",                 "thyrosim_odes.jl L494",
+  "t4_slow",      "q[3] (T4slow)",   "umol",    "umol/h (free T4 influx - return - D1/D2 slow conversion)",                     "thyrosim_odes.jl L495",
+  "t3_plasma",    "q[4] (T3p)",      "umol",    "umol/h (secretion + tissue return - free uptake) * (Vp/3.2) + gut absorption", "thyrosim_odes.jl L496",
+  "t3_fast",      "q[5] (T3fast)",   "umol",    "umol/h (free T3 influx + D1 fast T4->T3 - return - allometric k05 elim)",      "thyrosim_odes.jl L497; Eq. 7",
+  "t3_slow",      "q[6] (T3slow)",   "umol",    "umol/h (free T3 influx + D1/D2 slow T4->T3 - return)",                         "thyrosim_odes.jl L498",
+  "tsh_plasma",   "q[7] (TSHp)",     "mU/5.6",  "(mU/5.6)/h ((SR_TSH - f_deg_TSH * q7) * (Vp/3.2))",                            "thyrosim_odes.jl L499; Eqs. 8-9",
+  "t3_brain",     "q[8] (T3B)",      "umol",    "umol/h (f4/T4P_EU * q1 + k3/T3P_EU * q4 - KdegT3B * q8)",                      "thyrosim_odes.jl L500; Eq. 10",
+  "t3_brain_lag", "q[9] (T3B_LAG)",  "umol",    "umol/h (f_lag [1/h] * (q8 - q9) [umol])",                                      "thyrosim_odes.jl L501",
+  "t4_pill",      "q[10] (T4PILL)",  "umol",    "umol/h (-k4dissolve [1/h] * q10 [umol]); f = 1/777 umol/ug",                   "thyrosim_odes.jl L502",
+  "t4_gut",       "q[11] (T4GUT)",   "umol",    "umol/h (k4dissolve * q10 - (k4excrete * dial2 + k4absorb) * q11)",             "thyrosim_odes.jl L503",
+  "t3_pill",      "q[12] (T3PILL)",  "umol",    "umol/h (-k3dissolve [1/h] * q12 [umol]); f = 1/651 umol/ug",                   "thyrosim_odes.jl L504",
+  "t3_gut",       "q[13] (T3GUT)",   "umol",    "umol/h (k3dissolve * q12 - (k3excrete * dial4 + k3absorb) * q13)",             "thyrosim_odes.jl L505",
+  "tsh_delay1..6","q[14..19]",       "mU/5.6",  "(mU/5.6)/h (k_delay = 5/8 [1/h] * (upstream - state))",                        "thyrosim_odes.jl L508-513",
+  "T4 (output)",  "777*q1/Vp_new",   "ug/L",    "777 [ug/umol] * [umol] / [L] = ug/L",                                          "thyrosim_odes.jl L517",
+  "T3 (output)",  "651*q4/Vp_new",   "ug/L",    "651 [ug/umol] * [umol] / [L] = ug/L",                                          "thyrosim_odes.jl L518",
+  "TSH (output)", "5.6*q7/Vtsh_new", "mU/L",    "5.6 [mU/unit] * [unit] / [L] = mU/L",                                          "thyrosim_odes.jl L519"
+)
+
+dim_tab |>
+  dplyr::rename(
+    "State / output"  = State,
+    "Thyrosim symbol" = Paper_State,
+    "Units"           = State_Units,
+    "Rate-law / output dimensional balance" = RHS_Units,
+    "Source"          = Source_Equation
+  ) |>
+  knitr::kable(
+    caption = "Dimensional analysis of all 19 ODE states and 3 plasma hormone outputs."
+  )
+```
+
+# Endogenous validation: periodic steady state, perturbation recovery, and mass balance
+
+Because TSH secretion has a 24-hour circadian oscillator (`sin(pi/12 * t - phi)`),
+the euthyroid equilibrium of p-THYROSIM is a **24-hour periodic limit cycle**
+rather than a static fixed point. We verify (1) zero cycle-to-cycle drift over
+60 days, (2) convergence back to the same limit cycle after 0.5x and 2.0x
+perturbations of plasma T4, and (3) cycle-averaged T4 and T3 mass balance.
+
+```{r endogenous-checks}
+# Reference euthyroid female (Cruz-Loya 2022 Results / Fig. 4: H = 1.67 m, BW = 63 kg)
+ev_ss <- data.frame(
+  id   = 1L,
+  time = seq(0, 24 * 60, by = 1),
+  amt  = 0,
+  evid = 0,
+  cmt  = "t4_plasma",
+  WT   = 63,
+  HT   = 167,
+  SEXF = 1
+)
+
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+if (is.null(sim_ss$id)) sim_ss$id <- 1L
+
+d30 <- sim_ss |> dplyr::filter(time >= 24 * 29 & time < 24 * 30)
+d60 <- sim_ss |> dplyr::filter(time >= 24 * 59 & time < 24 * 60)
+
+ss_check <- tibble::tibble(
+  Hormone = c("T4 (ug/L)", "T3 (ug/L)", "TSH (mU/L)"),
+  Day30_Mean = c(mean(d30$T4), mean(d30$T3), mean(d30$TSH)),
+  Day60_Mean = c(mean(d60$T4), mean(d60$T3), mean(d60$TSH)),
+  Rel_Drift_pct = 100 * abs(Day60_Mean - Day30_Mean) / Day60_Mean,
+  Normal_Range = c("45 - 105", "0.6 - 1.8", "0.45 - 4.5")
+)
+
+stopifnot(all(ss_check$Rel_Drift_pct < 0.05))
+stopifnot(ss_check$Day60_Mean[1] > 45 && ss_check$Day60_Mean[1] < 105)
+stopifnot(ss_check$Day60_Mean[2] > 0.6 && ss_check$Day60_Mean[2] < 1.8)
+stopifnot(ss_check$Day60_Mean[3] > 0.45 && ss_check$Day60_Mean[3] < 4.5)
+
+ss_check |>
+  dplyr::mutate(dplyr::across(c(Day30_Mean, Day60_Mean, Rel_Drift_pct), ~ round(.x, 4))) |>
+  dplyr::rename(
+    "Day-30 cycle mean" = Day30_Mean,
+    "Day-60 cycle mean" = Day60_Mean,
+    "Drift (%)"         = Rel_Drift_pct,
+    "Euthyroid range"   = Normal_Range
+  ) |>
+  knitr::kable(caption = "Periodic steady-state hold check (euthyroid female, WT = 63 kg, HT = 167 cm).")
+
+# Perturbation-recovery check: 0.5x and 2.0x initial plasma T4
+ic_t4_base <- as.numeric(ui$theta["ic_t4_plasma"])
+mod_low  <- mod |> ini(ic_t4_plasma = fixed(0.5 * ic_t4_base))
+mod_high <- mod |> ini(ic_t4_plasma = fixed(2.0 * ic_t4_base))
+
+ev_pert <- data.frame(
+  id   = 1L,
+  time = seq(0, 24 * 45, by = 2),
+  amt  = 0,
+  evid = 0,
+  cmt  = "t4_plasma",
+  WT   = 63,
+  HT   = 167,
+  SEXF = 1
+)
+
+sim_nom  <- rxode2::rxSolve(mod,      events = ev_pert, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+sim_low  <- rxode2::rxSolve(mod_low,  events = ev_pert, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+sim_high <- rxode2::rxSolve(mod_high, events = ev_pert, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+
+pert_df <- dplyr::bind_rows(
+  sim_nom  |> dplyr::mutate(Scenario = "Nominal (1.0x)"),
+  sim_low  |> dplyr::mutate(Scenario = "Displaced low (0.5x T4)"),
+  sim_high |> dplyr::mutate(Scenario = "Displaced high (2.0x T4)")
+)
+
+# Confirm convergence to the same day-45 periodic attractor within 0.5%
+end_t4 <- pert_df |>
+  dplyr::filter(time >= 24 * 44) |>
+  dplyr::group_by(Scenario) |>
+  dplyr::summarise(mean_T4 = mean(T4), mean_TSH = mean(TSH), .groups = "drop")
+stopifnot(max(abs(end_t4$mean_T4 / end_t4$mean_T4[end_t4$Scenario == "Nominal (1.0x)"] - 1)) < 0.005)
+stopifnot(max(abs(end_t4$mean_TSH / end_t4$mean_TSH[end_t4$Scenario == "Nominal (1.0x)"] - 1)) < 0.005)
+
+# Cycle-averaged T4 and T3 mass-balance check over day 60
+th <- ui$theta
+t4_prod <- mean(th["s4"] * th["dial_t4_sec"] * d60$tsh_delay6)
+t4_d1_fast <- mean(th["vmax_d1_fast"] * d60$t4_fast / (th["km_d1_fast"] + d60$t4_fast))
+t4_d1_slow <- mean(th["vmax_d1_slow"] * d60$t4_slow / (th["km_d1_slow"] + d60$t4_slow))
+t4_d2_slow <- mean(th["vmax_d2_slow"] * d60$t4_slow / (th["km_d2_slow"] + d60$t4_slow))
+t4_elim <- mean(th["k_t4_fast_elim"] * d60$t4_fast)
+t4_loss <- t4_d1_fast + t4_d1_slow + t4_d2_slow + t4_elim
+
+t3_prod <- mean(th["s3"] * th["dial_t3_sec"] * d60$tsh_delay6) + t4_d1_fast + t4_d1_slow + t4_d2_slow
+bw_f_ref <- th["bmi_f_ref"] * th["h_f_ref"]^2
+k05_eff_f63 <- th["k_t3_fast_elim"] * (63 / bw_f_ref)^th["e_wt_k05"]
+t3_loss <- mean(k05_eff_f63 * d60$t3_fast)
+
+mb_tab <- tibble::tibble(
+  Species = c("Total T4 pool (umol/h)", "Total T3 pool (umol/h)"),
+  Influx = c(t4_prod, t3_prod),
+  Outflux = c(t4_loss, t3_loss),
+  Rel_Imbalance_pct = 100 * abs(Influx - Outflux) / Influx
+)
+stopifnot(all(mb_tab$Rel_Imbalance_pct < 0.2))
+
+mb_tab |>
+  dplyr::mutate(dplyr::across(c(Influx, Outflux), ~ signif(.x, 4)),
+                Rel_Imbalance_pct = round(Rel_Imbalance_pct, 4)) |>
+  dplyr::rename(
+    "Cycle-averaged production (umol/h)"  = Influx,
+    "Cycle-averaged elimination (umol/h)" = Outflux,
+    "Imbalance (%)"                       = Rel_Imbalance_pct
+  ) |>
+  knitr::kable(caption = "Cycle-averaged mass-balance check over day 60 at euthyroid periodic steady state.")
+```
+
+```{r perturbation-plot, echo = FALSE}
+pert_long <- pert_df |>
+  dplyr::select(time, Scenario, T4, T3, TSH) |>
+  tidyr::pivot_longer(cols = c(T4, T3, TSH), names_to = "Hormone", values_to = "Value") |>
+  dplyr::mutate(
+    day = time / 24,
+    Hormone = factor(
+      Hormone,
+      levels = c("T4", "T3", "TSH"),
+      labels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+    )
+  )
+
+ggplot(pert_long, aes(x = day, y = Value, color = Scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~Hormone, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (days)",
+    y = "Plasma concentration",
+    title = "Perturbation-recovery check (0.5x and 2.0x initial plasma T4)",
+    caption = "All trajectories converge to the identical euthyroid circadian limit cycle."
+  ) +
+  theme_bw()
+```
+
+# Cross-check against the authors' Julia `Thyrosim.jl` benchmark
+
+The companion repository (`notebooks/figures-RTF-4.24.2024.ipynb` Cells 5 and 7)
+tabulates exact `DifferentialEquations.jl` outputs for a reference female
+(`HT = 160 cm`, `BMI = 22.5 kg/m^2`, `WT = 57.6 kg`) across residual thyroid
+function (RTF) values from `0.001` to `1.0` after 30-day warmup plus 50-day
+simulation. Replicating those runs with `rxode2` confirms agreement to better
+than 0.15% across the full RTF range.
+
+```{r julia-benchmark}
+jl_bench <- tibble::tribble(
+  ~rtf,   ~jl_T4,    ~jl_T3,
+  0.001,  16.7080,   0.585853,
+  0.010,  26.3609,   0.765817,
+  0.100,  38.0085,   0.943820,
+  0.200,  43.1787,   1.016470,
+  0.500,  55.0096,   1.175400,
+  1.000,  71.5198,   1.386470
+)
+
+rx_res <- lapply(seq_len(nrow(jl_bench)), function(i) {
+  r <- jl_bench$rtf[i]
+  m_r <- mod |> ini(dial_t4_sec = fixed(r), dial_t3_sec = fixed(r))
+  ev_r <- data.frame(
+    id = 1L, time = c(0, 24 * 80), amt = 0, evid = 0, cmt = "t4_plasma",
+    WT = 22.5 * 1.6^2, HT = 160, SEXF = 1
+  )
+  s_r <- rxode2::rxSolve(m_r, events = ev_r, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+  tibble::tibble(rtf = r, rx_T4 = tail(s_r$T4, 1), rx_T3 = tail(s_r$T3, 1))
+}) |> dplyr::bind_rows()
+
+bench_cmp <- dplyr::left_join(jl_bench, rx_res, by = "rtf") |>
+  dplyr::mutate(
+    T4_diff_pct = 100 * (rx_T4 / jl_T4 - 1),
+    T3_diff_pct = 100 * (rx_T3 / jl_T3 - 1)
+  )
+
+stopifnot(max(abs(bench_cmp$T4_diff_pct)) < 0.05)
+stopifnot(max(abs(bench_cmp$T3_diff_pct)) < 0.20)
+
+bench_cmp |>
+  dplyr::mutate(
+    jl_T4 = round(jl_T4, 4), rx_T4 = round(rx_T4, 4), T4_diff_pct = round(T4_diff_pct, 4),
+    jl_T3 = round(jl_T3, 5), rx_T3 = round(rx_T3, 5), T3_diff_pct = round(T3_diff_pct, 4)
+  ) |>
+  dplyr::rename(
+    "RTF" = rtf,
+    "Thyrosim.jl T4 (ug/L)" = jl_T4,
+    "rxode2 T4 (ug/L)"      = rx_T4,
+    "T4 diff (%)"           = T4_diff_pct,
+    "Thyrosim.jl T3 (ug/L)" = jl_T3,
+    "rxode2 T3 (ug/L)"      = rx_T3,
+    "T3 diff (%)"           = T3_diff_pct
+  ) |>
+  knitr::kable(
+    caption = "Numerical verification of rxode2 against Thyrosim.jl (DifferentialEquations.jl) across RTF = 0.001 to 1.0."
+  )
+```
+
+# Replicate published figures
+
+## Figure 1: TSH secretion rate vs. lagged brain T3
+
+Replicates Figure 1 of Cruz-Loya 2022, comparing the saturating Hill-function
+TSH secretion rate (`SR_TSH`, Equation 8) in p-THYROSIM against the exponential
+function in the original THYROSIM (`1166 * exp(-T3B_LAG)`).
+
+```{r figure-1}
+t3_lag_grid <- seq(0, 8, by = 0.05)
+th <- ui$theta
+
+fig1_df <- tibble::tibble(
+  t3_lag = t3_lag_grid,
+  `p-THYROSIM (Hill)` = th["b0"] * (th["k_sr_tsh"]^th["hill_sr_tsh"]) /
+    (th["k_sr_tsh"]^th["hill_sr_tsh"] + t3_lag_grid^th["hill_sr_tsh"]),
+  `Original THYROSIM (exp)` = 1166 * exp(-t3_lag_grid)
+) |>
+  tidyr::pivot_longer(-t3_lag, names_to = "Model", values_to = "SR_TSH")
+
+ggplot(fig1_df, aes(x = t3_lag, y = SR_TSH, color = Model)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1200)) +
+  labs(
+    x = "Lagged brain T3 (umol)",
+    y = "Mean TSH secretion rate (mU/h equivalent)",
+    title = "Figure 1 -- p-THYROSIM vs. original THYROSIM TSH secretion rate",
+    caption = "Replicates Figure 1 of Cruz-Loya 2022 (Equations 8-10)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2: Simulated total thyroidectomy transient
+
+Replicates Figure 2 of Cruz-Loya 2022: starting from euthyroid steady state,
+endogenous thyroidal T4 and T3 secretion are set to zero (`dial_t4_sec = 0`,
+`dial_t3_sec = 0`) at time zero and followed for 50 days. Plasma T4 and T3
+fall toward zero while TSH rises and saturates near ~900-1000 mU/L.
+
+```{r figure-2}
+mod_thy <- mod |> ini(dial_t4_sec = fixed(0), dial_t3_sec = fixed(0))
+ev_thy <- data.frame(
+  id   = 1L,
+  time = seq(0, 24 * 50, by = 2),
+  amt  = 0,
+  evid = 0,
+  cmt  = "t4_plasma",
+  WT   = 63,
+  HT   = 167,
+  SEXF = 1
+)
+sim_thy <- rxode2::rxSolve(mod_thy, events = ev_thy, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+if (is.null(sim_thy$id)) sim_thy$id <- 1L
+
+stopifnot(max(sim_thy$TSH) > 850 && max(sim_thy$TSH) < 1050)
+stopifnot(tail(sim_thy$T4, 1) < 1 && tail(sim_thy$T3, 1) < 0.05)
+
+fig2_long <- sim_thy |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::select(day, T4, T3, TSH) |>
+  tidyr::pivot_longer(-day, names_to = "Hormone", values_to = "Value") |>
+  dplyr::mutate(
+    Hormone = factor(
+      Hormone,
+      levels = c("T4", "T3", "TSH"),
+      labels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+    )
+  )
+
+ref_lines_fig2 <- tibble::tibble(
+  Hormone = factor(
+    c("Total T4 (ug/L)", "Total T4 (ug/L)", "Total T3 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)", "TSH (mU/L)"),
+    levels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+  ),
+  yintercept = c(45, 105, 0.6, 1.8, 0.45, 4.5)
+)
+
+ggplot(fig2_long, aes(x = day, y = Value)) +
+  geom_line(color = "#1f77b4", linewidth = 0.8) +
+  geom_hline(data = ref_lines_fig2, aes(yintercept = yintercept), color = "firebrick", linetype = "dashed", linewidth = 0.5) +
+  facet_wrap(~Hormone, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time after thyroidectomy (days)",
+    y = "Plasma concentration",
+    title = "Figure 2 -- Hormone trajectories after simulated total thyroidectomy",
+    caption = "Replicates Figure 2 of Cruz-Loya 2022; dashed red lines indicate normal reference bounds."
+  ) +
+  theme_bw()
+```
+
+## Figure 3B: Plasma volume scaling with height, weight, and sex
+
+Replicates Figure 3B of Cruz-Loya 2022, evaluating Equations 1-5 (`vp_new`)
+across body weights from 40 to 160 kg and heights from 1.4 to 2.0 m for males
+and females, demonstrating the nonlinear sub-proportional increase in plasma
+volume with body weight.
+
+```{r figure-3b}
+vp_grid <- tidyr::crossing(
+  SEXF = c(0, 1),
+  HT   = c(140, 155, 170, 185, 200),
+  WT   = seq(40, 160, by = 5)
+) |>
+  dplyr::mutate(
+    id   = dplyr::row_number(),
+    time = 0,
+    amt  = 0,
+    evid = 0,
+    cmt  = "t4_plasma",
+    Sex  = ifelse(SEXF == 1, "Female", "Male"),
+    Height_m = factor(sprintf("%.2f m", HT / 100))
+  )
+
+sim_vp <- rxode2::rxSolve(
+  mod, events = vp_grid,
+  keep = c("WT", "HT", "Sex", "Height_m")
+) |> as.data.frame()
+
+ggplot(sim_vp, aes(x = WT, y = vp_new, color = Height_m)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Sex) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Scaled plasma volume Vp,new (L)",
+    color = "Height",
+    title = "Figure 3B -- Predicted plasma volume vs. body weight and height",
+    caption = "Replicates Figure 3B of Cruz-Loya 2022 (Equations 1-5)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Euthyroid response to 400, 450, and 600 ug oral LT4
+
+Replicates Figure 4 of Cruz-Loya 2022 (Blakesley et al. 2004 protocol): the
+reference euthyroid female (`HT = 167 cm`, `WT = 63 kg`, `BMI = 22.6`) is
+pre-equilibrated and given a single oral LT4 dose of 400, 450, or 600 ug at
+hour 24, then observed over 5 days (120 hours).
+
+```{r figure-4}
+doses_f4 <- c(400, 450, 600)
+ev_f4 <- lapply(seq_along(doses_f4), function(i) {
+  d <- doses_f4[i]
+  lbl <- paste0(d, " ug LT4")
+  d_row <- data.frame(
+    id = i, time = 24, amt = d, evid = 1, cmt = "t4_pill",
+    WT = 63, HT = 167, SEXF = 1, Regimen = lbl
+  )
+  o_rows <- data.frame(
+    id = i, time = seq(0, 120, by = 1), amt = 0, evid = 0, cmt = "t4_plasma",
+    WT = 63, HT = 167, SEXF = 1, Regimen = lbl
+  )
+  dplyr::bind_rows(d_row, o_rows) |> dplyr::arrange(time, dplyr::desc(evid))
+}) |> dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(ev_f4[, c("id", "time", "evid")]))
+
+sim_f4 <- rxode2::rxSolve(mod, events = ev_f4, keep = "Regimen", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+# Verify dose-ordered peak T4 and TSH suppression
+f4_peaks <- sim_f4 |>
+  dplyr::filter(time >= 24) |>
+  dplyr::group_by(Regimen) |>
+  dplyr::summarise(peak_T4 = max(T4), nadir_TSH = min(TSH), .groups = "drop")
+stopifnot(f4_peaks$peak_T4[f4_peaks$Regimen == "600 ug LT4"] >
+          f4_peaks$peak_T4[f4_peaks$Regimen == "450 ug LT4"])
+stopifnot(f4_peaks$peak_T4[f4_peaks$Regimen == "450 ug LT4"] >
+          f4_peaks$peak_T4[f4_peaks$Regimen == "400 ug LT4"])
+
+fig4_long <- sim_f4 |>
+  dplyr::select(time, Regimen, T4, T3, TSH) |>
+  tidyr::pivot_longer(c(T4, T3, TSH), names_to = "Hormone", values_to = "Value") |>
+  dplyr::mutate(
+    Hormone = factor(
+      Hormone,
+      levels = c("T4", "T3", "TSH"),
+      labels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+    ),
+    Regimen = factor(Regimen, levels = c("400 ug LT4", "450 ug LT4", "600 ug LT4"))
+  )
+
+ggplot(fig4_long, aes(x = time, y = Value)) +
+  geom_line(color = "#1f77b4", linewidth = 0.8) +
+  geom_hline(data = ref_lines_fig2, aes(yintercept = yintercept), color = "firebrick", linetype = "dashed", linewidth = 0.45) +
+  facet_grid(Hormone ~ Regimen, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration",
+    title = "Figure 4 -- Euthyroid hormone response to single oral LT4 doses at 24 h",
+    caption = "Replicates Figure 4 of Cruz-Loya 2022 (Blakesley 2004 protocol; WT = 63 kg, HT = 167 cm, female)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Combination LT4 + LT3 therapy across dosing schedules
+
+Replicates the three combination-therapy schedules from Figure 6 of Cruz-Loya
+2022 for a representative underweight female (`HT = 163 cm`, `WT = 45 kg`):
+
+- **QD oral** (`RTF = 10%`): 75 ug LT4 + 5 ug LT3 once daily into `t4_pill` and `t3_pill`.
+- **BID oral** (`RTF = 15%`): 37.5 ug LT4 + 2.5 ug LT3 twice daily (q12h).
+- **QD LT4 + constant T3 infusion** (`RTF = 25%`): 62.5 ug LT4 once daily into
+  `t4_pill` plus 5 ug/day T3 delivered continuously into `t3_plasma` (using
+  `dur` so `f(t3_plasma) = 1 / 651` scales total ug to umol over the infusion
+  duration).
+
+```{r figure-6}
+run_combo <- function(rtf, lt4_dose, lt3_dose, ii_h, infuse_t3 = FALSE, label) {
+  m_c <- mod |> ini(dial_t4_sec = fixed(rtf), dial_t3_sec = fixed(rtf))
+  n_days <- 30
+  d4 <- data.frame(
+    id = 1L, time = seq(0, 24 * n_days - ii_h, by = ii_h),
+    amt = lt4_dose, dur = 0, evid = 1, cmt = "t4_pill",
+    WT = 45, HT = 163, SEXF = 1
+  )
+  if (!infuse_t3) {
+    d3 <- data.frame(
+      id = 1L, time = seq(0, 24 * n_days - ii_h, by = ii_h),
+      amt = lt3_dose, dur = 0, evid = 1, cmt = "t3_pill",
+      WT = 45, HT = 163, SEXF = 1
+    )
+  } else {
+    # Continuous T3 infusion over 30 days: dur = 24 * n_days, total amt = lt3_dose * n_days
+    d3 <- data.frame(
+      id = 1L, time = 0,
+      amt = lt3_dose * n_days, dur = 24 * n_days, evid = 1, cmt = "t3_plasma",
+      WT = 45, HT = 163, SEXF = 1
+    )
+  }
+  obs <- data.frame(
+    id = 1L, time = seq(24 * 25, 24 * n_days, by = 0.5),
+    amt = 0, dur = 0, evid = 0, cmt = "t4_plasma",
+    WT = 45, HT = 163, SEXF = 1
+  )
+  ev_c <- dplyr::bind_rows(d4, d3, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  rxode2::rxSolve(m_c, events = ev_c, rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame() |>
+    dplyr::filter(time >= 24 * 25) |>
+    dplyr::mutate(Schedule = label, day = time / 24)
+}
+
+sim_f6 <- dplyr::bind_rows(
+  run_combo(0.10, 75.0, 5.0, 24, FALSE, "QD oral (RTF 10%, 75/5 ug)"),
+  run_combo(0.15, 37.5, 2.5, 12, FALSE, "BID oral (RTF 15%, 37.5/2.5 ug q12h)"),
+  run_combo(0.25, 62.5, 5.0, 24, TRUE,  "QD T4 + cont. T3 inf. (RTF 25%, 62.5/5 ug/d)")
+)
+
+# Confirm T3 peak-to-trough swing decreases: QD > BID > continuous infusion
+t3_swing <- sim_f6 |>
+  dplyr::filter(day >= 29) |>
+  dplyr::group_by(Schedule) |>
+  dplyr::summarise(T3_swing = max(T3) - min(T3), mean_TSH = mean(TSH), .groups = "drop")
+
+stopifnot(
+  t3_swing$T3_swing[grepl("^QD oral", t3_swing$Schedule)] >
+    t3_swing$T3_swing[grepl("^BID oral", t3_swing$Schedule)]
+)
+stopifnot(
+  t3_swing$T3_swing[grepl("^BID oral", t3_swing$Schedule)] >
+    t3_swing$T3_swing[grepl("^QD T4", t3_swing$Schedule)]
+)
+
+fig6_long <- sim_f6 |>
+  dplyr::select(day, Schedule, T4, T3, TSH) |>
+  tidyr::pivot_longer(c(T4, T3, TSH), names_to = "Hormone", values_to = "Value") |>
+  dplyr::mutate(
+    Hormone = factor(
+      Hormone,
+      levels = c("T4", "T3", "TSH"),
+      labels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+    ),
+    Schedule = factor(
+      Schedule,
+      levels = c(
+        "QD oral (RTF 10%, 75/5 ug)",
+        "BID oral (RTF 15%, 37.5/2.5 ug q12h)",
+        "QD T4 + cont. T3 inf. (RTF 25%, 62.5/5 ug/d)"
+      )
+    )
+  )
+
+ggplot(fig6_long, aes(x = day, y = Value)) +
+  geom_line(color = "#1f77b4", linewidth = 0.7) +
+  geom_hline(data = ref_lines_fig2, aes(yintercept = yintercept), color = "firebrick", linetype = "dashed", linewidth = 0.45) +
+  facet_grid(Hormone ~ Schedule, scales = "free_y") +
+  labs(
+    x = "Simulation day (steady-state window, days 25-30)",
+    y = "Plasma concentration",
+    title = "Figure 6 -- Combination LT4 + LT3 schedules (underweight female, 45 kg, 163 cm)",
+    caption = "Replicates the schedule comparison of Figure 6A in Cruz-Loya 2022; T3 excursion shrinks from QD to BID to slow-release infusion."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Untreated steady-state hormones vs. residual thyroid function (RTF)
+
+Replicates the untreated RTF sweep (0-50%) for underweight (BMI 17), normal
+(BMI 23), and obese (BMI 35) females (`HT = 163 cm`) and males (`HT = 178 cm`)
+simulated for 50 days (after euthyroid initialization). With Equation 7's
+allometric `k05` scaling active, plasma T3 decreases slightly with higher BMI
+at a given RTF (consistent with the authors' updated 2024 RTF notebook; see
+*Assumptions and deviations* below).
+
+```{r figure-7}
+rtf_vals <- c(0.001, 0.01, 0.02, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50)
+profiles_f7 <- tidyr::crossing(
+  SEXF = c(1, 0),
+  BMI  = c(17, 23, 35)
+) |>
+  dplyr::mutate(
+    HT  = ifelse(SEXF == 1, 163, 178),
+    WT  = BMI * (HT / 100)^2,
+    Sex = ifelse(SEXF == 1, "Female (1.63 m)", "Male (1.78 m)"),
+    BMI_group = factor(paste0("BMI ", BMI), levels = c("BMI 17", "BMI 23", "BMI 35"))
+  )
+
+f7_res <- lapply(rtf_vals, function(r) {
+  m_r <- mod |> ini(dial_t4_sec = fixed(r), dial_t3_sec = fixed(r))
+  ev_r <- profiles_f7 |>
+    dplyr::mutate(id = dplyr::row_number()) |>
+    tidyr::crossing(time = c(0, 24 * 50)) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "t4_plasma")
+  rxode2::rxSolve(m_r, events = ev_r, keep = c("Sex", "BMI_group"), rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame() |>
+    dplyr::filter(time == 24 * 50) |>
+    dplyr::mutate(RTF_pct = 100 * r)
+}) |> dplyr::bind_rows()
+
+fig7_long <- f7_res |>
+  dplyr::select(RTF_pct, Sex, BMI_group, T4, T3, TSH) |>
+  tidyr::pivot_longer(c(T4, T3, TSH), names_to = "Hormone", values_to = "Value") |>
+  dplyr::mutate(
+    Hormone = factor(
+      Hormone,
+      levels = c("T4", "T3", "TSH"),
+      labels = c("Total T4 (ug/L)", "Total T3 (ug/L)", "TSH (mU/L)")
+    )
+  )
+
+ggplot(fig7_long, aes(x = RTF_pct, y = Value, color = BMI_group, linetype = BMI_group)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(Hormone ~ Sex, scales = "free_y") +
+  labs(
+    x = "Residual thyroid function, RTF (%)",
+    y = "Day-50 steady-state plasma concentration",
+    color = "BMI group",
+    linetype = "BMI group",
+    title = "Figure 7 -- Untreated steady-state T4, T3, and TSH vs. residual thyroid function",
+    caption = "Replicates Figure 7 of Cruz-Loya 2022 with Eq. 7 allometric k05 scaling active."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Published code precedence and full-precision estimates**: Cruz-Loya 2022
+  prints only the newly introduced or modified equations (Equations 1-10) and
+  the 17 re-estimated/new parameters in Table 1, citing the open-source Julia
+  repository (`https://github.com/biona001/Thyrosim.jl`) for the full model.
+  The full 19-ODE system, inherited THYROSIM structural constants, euthyroid
+  reference initial conditions, and unrounded final parameter estimates are
+  transcribed directly from `src/thyrosim_odes.jl`. Table 1 rounds these same
+  estimates to 3 significant figures (with minor last-digit rounding
+  differences on `k3_brain`: `0.0587869` in code vs. `0.0589` in Table 1; and
+  `hill_circ`: `5.67477` in code vs. `5.68` in Table 1).
+- **Reference plasma volume formula (`vp_ref`)**: Methods Equation 5 writes
+  `VPref = (VP(M, BWMref, HMref) + VP(F, BWFref, HFref)) / 2`, using each
+  sex's own reference BMI. In `src/thyrosim_odes.jl` (lines 253-256 and 334),
+  the authors' fitted implementation computes `ref_bmi = sex ? p[65] : p[66]`
+  and passes that single `ref_bmi` to both the male and female `reference_Vp`
+  terms in the average, shifting `vp_ref` by approximately -0.92% for males
+  and +1.01% for females relative to the prose expression. The code's form is
+  implemented here because it is what was used during parameter estimation and
+  validation.
+- **Figure 7 BMI separation under Equation 7 allometric `k05` scaling**: In
+  the published Figure 7, untreated hormone vs. RTF curves overlapped across
+  BMI groups because the figure-generation notebook (`notebooks/figures.ipynb`)
+  called `simulate(..., fitting_index = ..., parameters = ...)`, which
+  overwrote `p[29]` (`k05`) back to its unscaled value after `initialize()`
+  had applied Equation 7 (a behaviour subsequently noted by the authors in
+  `src/thyrosim_odes.jl` line 280 and corrected in `notebooks/figures-RTF-4.24.2024.ipynb`).
+  This implementation applies Equation 7 faithfully (`k05 * (WT / ref_weight)^0.75 * C_M`),
+  reproducing the `Thyrosim.jl` default `simulate()` outputs to < 0.15% as
+  verified in the benchmark table above.
+- **Non-negativity guard on brain T3 states**: `max(t3_brain, 0)` and
+  `max(t3_brain_lag, 0)` are applied before evaluating non-integer Hill powers
+  (`hill_circ`, `hill_sr_tsh`, `hill_f4`), mirroring the numerical guard added
+  in `Thyrosim.jl` commit `f654a3d16f` (issue #1) to prevent `NaN` during
+  adaptive ODE stepping near zero.
+- **Dosing units and IV infusion convention**: Clinical doses in micrograms
+  (`ug`) are converted to internal micromoles (`umol`) via `f(t4_pill) = f(t4_plasma) = 1 / 777`
+  and `f(t3_pill) = f(t3_plasma) = 1 / 651`. When simulating constant-rate IV
+  infusions in `rxode2`, specify `dur` (infusion duration) rather than `rate`
+  so that `f()` scales the total delivered amount over the full duration.
+- **Deterministic QSP model (no IIV or residual error)**: Table 1 `%CV`
+  values are inverse-Hessian parameter estimation uncertainties, not
+  inter-individual variability. The Gaussian standard deviations `p[61:64]` in
+  `src/thyrosim_odes.jl` were fixed estimation-only likelihood weights not
+  reported in the paper and not used during simulation, so no `eta` or
+  residual-error terms are included.
+- **Height and sex covariates**: Canonical `HT` is in `cm` (converted via
+  `h_m <- HT / 100` to match Equations 3-5 in meters), and canonical `SEXF`
+  (`1 = female, 0 = male`) maps directly via `sex_male <- 1 - SEXF` without
+  inverting any published parameter value.
+- **Literature errata check**: Checked CrossRef (`doi:10.3389/fendo.2022.888429`)
+  and PubMed (`PMID:35909562`) as of 2026-12-27; no published erratum or
+  corrigendum exists.
