@@ -5524,6 +5524,10 @@ navbar:
         href: articles/Liang_2024_lenalidomide.html
       - text: "Lenalidomide (Ma 2025)"
         href: articles/Ma_2025_lenalidomide.html
+      - text: "Lenalidomide mm009 mprotein (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
+      - text: "Lenalidomide mm009 pfs (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
       - text: "Lenvatinib (Gupta 2016)"
         href: articles/Gupta_2016_lenvatinib.html
       - text: "Lenvatinib (Majid 2024)"
@@ -8204,6 +8208,14 @@ navbar:
         href: articles/Li_2017_pomalidomide.html
       - text: "Pomalidomide hemodialysis (Li 2017)"
         href: articles/Li_2017_pomalidomide.html
+      - text: "Pomalidomide mm003 mprotein (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
+      - text: "Pomalidomide mm003 pfs (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
+      - text: "Pomalidomide mm007 mprotein (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
+      - text: "Pomalidomide mm007 pfs (Cheng 2022)"
+        href: articles/Cheng_2022_myeloma_mprotein_pfs.html
       - text: "Pomalidomide renalcat (Li 2017)"
         href: articles/Li_2017_pomalidomide.html
       - text: "Ponatinib qsp (Wan 2025)"
@@ -12060,6 +12072,7 @@ articles:
   - articles/Cheng_2020_sirolimus
   - articles/Cheng_2021_avadomide
   - articles/Cheng_2021_paclitaxel_nanoMSC
+  - articles/Cheng_2022_myeloma_mprotein_pfs
   - articles/Cheng_2026_immunoglobulin
   - articles/Cheng_2026_levamisole_interspecies
   - articles/CherkaouiRbati_2017_midazolam_qsp
