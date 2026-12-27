@@ -5924,6 +5924,8 @@ navbar:
         href: articles/Mosha_2014_artemether_lumefantrine.html
       - text: "Lumefantrine (Simpson 2013)"
         href: articles/Simpson_2013_lumefantrine.html
+      - text: "Lumefantrine (Sugiarto 2022)"
+        href: articles/Sugiarto_2022_lumefantrine.html
       - text: "Lumefantrine (Tchaparian 2016)"
         href: articles/Tchaparian_2016_lumefantrine.html
       - text: "Lumefantrine recurrence (Tchaparian 2016)"
@@ -14418,6 +14420,7 @@ articles:
   - articles/Suda_2008_theophylline
   - articles/Sudarsono_2026_ganciclovir_hfim
   - articles/Suetsugu_2021_voriconazole
+  - articles/Sugiarto_2022_lumefantrine
   - articles/Sukeishi_2022_remdesivir
   - articles/Suksai_2026_levodopa
   - articles/Sulaiman_2026_piperacillin_tazobactam
