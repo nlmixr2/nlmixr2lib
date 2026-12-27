@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chabert 2022 cefoxitin population PK ([doi:10.1186/s13613-022-01059-9](https://doi.org/10.1186/s13613-022-01059-9)) -- critically ill adults with cefoxitin-susceptible ESBL-producing Enterobacterales infections, with piecewise clearance by continuous RRT status and Cockcroft-Gault IBW creatinine clearance.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

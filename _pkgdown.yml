@@ -1862,6 +1862,8 @@ navbar:
         href: articles/Swartling_2022_cefotaxime.html
       - text: "Cefotiam (Shah 2019)"
         href: articles/Shah_2019_cefotiam.html
+      - text: "Cefoxitin (Chabert 2022)"
+        href: articles/Chabert_2022_cefoxitin.html
       - text: "Cefoxitin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Cefpirome (Bulitta 2011)"
@@ -11958,6 +11960,7 @@ articles:
   - articles/Cerou_2024_amcenestrant
   - articles/Cerqueira_2025_resveratrol
   - articles/Cha_2024_zolpidem
+  - articles/Chabert_2022_cefoxitin
   - articles/Chae_2012_metformin
   - articles/Chae_2025_beeVenomPLA2
   - articles/Chae_2026_teicoplanin

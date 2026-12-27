@@ -1,0 +1,669 @@
+---
+title: "Cefoxitin (Chabert 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefoxitin (Chabert 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Chabert_2022_cefoxitin")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Annals of Intensive Care 12:90 (2022)](https://doi.org/10.1186/s13613-022-01059-9) ([PMC9522958](https://pmc.ncbi.nlm.nih.gov/articles/PMC9522958/))
+
+# Population
+
+Chabert et al. (2022) conducted a single-center retrospective cohort study in a
+French university teaching hospital medical intensive care unit (Hospices Civils
+de Lyon, 2014-2021) enrolling 41 critically ill adults (age >= 18 years; median
+59 years, IQR 53-74; 76% male; median body weight 65 kg, IQR 59-83) with
+cefoxitin-susceptible extended-spectrum beta-lactamase-producing Enterobacterales
+(ESBL-PE) infection treated with cefoxitin for at least 24 h and monitored with
+at least one therapeutic drug monitoring (TDM) sample (Table 1 of Chabert 2022).
+The predominant infection site was the respiratory tract (35/41, 85%), followed
+by bloodstream infection (11/41, 27%), and *Klebsiella pneumoniae* (25/41, 61%)
+and *Escherichia coli* (14/41, 34%) were the main pathogens. At inclusion, 88%
+met sepsis criteria, 39% had septic shock, 59% required invasive mechanical
+ventilation, and 54% received vasopressors.
+
+Thirty-three patients (80%) did not receive renal replacement therapy (RRT),
+with median serum creatinine 82 umol/L (IQR 52-129), median Cockcroft-Gault
+creatinine clearance 82 mL/min (IQR 43-90), and 15/33 (45%) having creatinine
+clearance >= 100 mL/min. Eight patients (20%) received RRT, all on continuous
+RRT (CRRT; median ultrafiltration rate 2000 mL/h, IQR 1925-2300; median blood
+flow rate 250 mL/min, IQR 250-250). Almost all patients received a 2 g IV
+loading dose (39/41, 95%; 4 g in 2/41) followed by continuous IV infusion
+(39/41, 95%; intermittent IV in 2/41) at a median initial maintenance dose of
+6 g/24 h (IQR 6-6; range 2-12 g/24 h) for a median of 5 days (IQR 4-7). A total
+of 72 total serum cefoxitin concentrations were measured by HPLC-HRMS
+(validated range 0.5-100 mg/L), with first TDM drawn at a median of 19 h
+(IQR 13-24) after the loading dose (median 37 mg/L, IQR 22-72; Table 2).
+
+The same demographic summary is stored in the model's `population` metadata
+(`readModelDb("Chabert_2022_cefoxitin")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Chabert_2022_cefoxitin.R`. The table below collects
+all parameter values and structural equations for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`Vpop`) | `fixed(log(12))` (12 L) | Additional file 2 (Table S2): `Vpop (L) = 12 (fixed)`; Results ('Cefoxitin administration and PK'): fixed at 12 L per Isla et al. (2012) after free estimation yielded 19.5 L (SE 59%) |
+| `lcl` (`CLpop`) | `log(10)` (10 L/h) | Additional file 2 (Table S2): `CLpop (L/h) = 10` (RSE 11.7%) |
+| `e_crcl_cl` (`beta_CCR_IBW`) | `1.09` | Additional file 2 (Table S2): `beta_CCR_IBW = 1.09` (value `0.153` printed in RSE% column) |
+| `lcl_crrt` (`CLRRT`) | `log(2.38)` (2.38 L/h) | Additional file 2 (Table S2): `CLRRT (L/h) = 2.38` (RSE 8.82%); Results: equivalent to `CCRIBW = 27 mL/min` |
+| `etalvc` (`omega_V^2`) | `1.12^2 = 1.2544` | Additional file 2 (Table S2): `omega_V = 1.12` (log-scale SD, RSE 32.4%; Monolix parameterization) |
+| `etalcl` (`omega_CLpop^2`) | `0.558^2 = 0.311364` | Additional file 2 (Table S2): `omega_CLpop = 0.558` (log-scale SD, RSE 15.5%; applies to non-RRT clearance only) |
+| `propSd` (`beta`) | `0.361` | Additional file 2 (Table S2): proportional residual error `beta = 0.361` (RSE 11.4%) |
+| `cl_off <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl` | n/a | Additional file 2 (Table S2, footnote 1): `CL = CLpop * (CCRIBW / 100)^beta_CCR_IBW` in patients without RRT |
+| `cl_on <- exp(lcl_crrt)` | n/a | Additional file 2 (Table S2, footnote 1): `CL = CLRRT` in patients with RRT; absence of IIV on `CLRRT` confirmed by `omega_CLpop` label, Additional file 6 (Figure S4), and Figure 2 |
+| `cl <- cl_off * (1 - RRT_CRRT_STATUS) + cl_on * RRT_CRRT_STATUS` | n/a | Additional file 2 (Table S2, footnote 1): piecewise clearance by RRT status |
+| `vc <- exp(lvc + etalvc)` | n/a | Additional file 2 (Table S2): log-normal IIV on central volume |
+| `d/dt(central) <- -kel * central`; `Cc <- central / vc` | n/a | Results ('Cefoxitin administration and PK'): one-compartment IV model for total serum cefoxitin concentration |
+
+# Virtual cohort and simulation
+
+Original patient-level observations are not publicly available. Following the
+simulation protocol in Chabert et al. (2022) Methods ('Statistical analysis'),
+continuous IV regimens are constructed as a 2 g (2000 mg) loading dose infused
+over 1 h starting at `time = 0`, immediately followed by a continuous
+maintenance infusion from `time = 1 h` to `time = 48 h` (or `120 h` for the VPC
+cohort) at `daily_dose_mg / 24` mg/h. Consistent with the paper's 80% protein
+binding assumption (free fraction `fu = 0.20`), the day-2 PK/PD efficacy target
+`100% fT>MIC` corresponds to total serum cefoxitin concentration `Cc >= 5 * MIC`
+throughout the 24-48 h window.
+
+All stochastic simulations cap cohort size at 200 virtual subjects per arm, use
+disjoint subject IDs across arms, place dosing and observation records on the
+ODE state `cmt = "central"`, and carry regimen labels through
+`rxSolve(..., keep = ...)`.
+
+```{r cohort-helpers}
+# set.seed() seeds R's RNG for virtual covariate generation; rxode2 partitions
+# its internal simulation RNG per solver thread, so assertions downstream are
+# written with binomial/simulation headroom to hold at any thread count.
+set.seed(20220930L)
+
+make_ci_cohort <- function(n, daily_dose_g, crcl, rrt_status, label,
+                           id_offset = 0L, obs_times = seq(0, 48, by = 1),
+                           loading_mg = 2000, end_time = 48) {
+  ids <- id_offset + seq_len(n)
+  crcl_vec <- if (length(crcl) == 1L) rep(crcl, n) else crcl
+  rrt_vec <- if (length(rrt_status) == 1L) rep(rrt_status, n) else rrt_status
+  stopifnot(length(crcl_vec) == n, length(rrt_vec) == n)
+
+  subj <- tibble::tibble(
+    id = ids,
+    CRCL = crcl_vec,
+    RRT_CRRT_STATUS = rrt_vec,
+    treatment = label
+  )
+
+  # Loading dose: 2000 mg infused over 1 h at t = 0
+  dose_load <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      cmt = "central",
+      amt = loading_mg,
+      dur = 1
+    )
+
+  # Continuous infusion from t = 1 h through end_time at daily_dose_g * 1000 / 24 mg/h
+  inf_dur <- end_time - 1
+  dose_maint <- subj |>
+    dplyr::mutate(
+      time = 1,
+      evid = 1L,
+      cmt = "central",
+      amt = (daily_dose_g * 1000 / 24) * inf_dur,
+      dur = inf_dur
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_,
+      dur = NA_real_
+    )
+
+  dplyr::bind_rows(dose_load, dose_maint, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+## Cohort 1: Dose-ranging PTA at CCRIBW = 100 mL/min (Additional Figure 3)
+
+```{r sim-fig-s3}
+n_per_arm <- 200L
+doses_s3 <- c(2, 4, 6, 8, 10, 12)
+obs_day2 <- c(0, 1, 12, 24, 30, 36, 42, 48)
+
+events_s3 <- dplyr::bind_rows(lapply(seq_along(doses_s3), function(i) {
+  d <- doses_s3[i]
+  make_ci_cohort(
+    n = n_per_arm,
+    daily_dose_g = d,
+    crcl = 100,
+    rrt_status = 0L,
+    label = paste0(d, " g"),
+    id_offset = (i - 1L) * n_per_arm,
+    obs_times = obs_day2
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_s3[, c("id", "time", "evid")])))
+
+sim_s3 <- rxode2::rxSolve(
+  mod_fn,
+  events = events_s3,
+  keep = c("treatment", "CRCL", "RRT_CRRT_STATUS")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_s3$Cc >= -1e-6 * max(sim_s3$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Cohort 2: Renal-function PTA at 6 g/24 h (Additional Figure 4)
+
+```{r sim-fig-s4}
+renal_arms <- tibble::tribble(
+  ~label,       ~crcl, ~rrt,
+  "20 mL/min",   20,    0L,
+  "40 mL/min",   40,    0L,
+  "60 mL/min",   60,    0L,
+  "80 mL/min",   80,    0L,
+  "100 mL/min", 100,    0L,
+  "120 mL/min", 120,    0L,
+  "140 mL/min", 140,    0L,
+  "RRT",          0,    1L
+)
+
+events_s4 <- dplyr::bind_rows(lapply(seq_len(nrow(renal_arms)), function(i) {
+  make_ci_cohort(
+    n = n_per_arm,
+    daily_dose_g = 6,
+    crcl = renal_arms$crcl[i],
+    rrt_status = renal_arms$rrt[i],
+    label = renal_arms$label[i],
+    id_offset = (i - 1L) * n_per_arm,
+    obs_times = obs_day2
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_s4[, c("id", "time", "evid")])))
+
+sim_s4 <- rxode2::rxSolve(
+  mod_fn,
+  events = events_s4,
+  keep = c("treatment", "CRCL", "RRT_CRRT_STATUS")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_s4$Cc >= -1e-6 * max(sim_s4$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Cohort 3: Virtual ICU cohort concentration-time profile (Additional Figure 2)
+
+```{r sim-vpc}
+# Virtual ICU cohort matching Chabert 2022 Table 1: 80% non-RRT (median CCR
+# 82 mL/min, IQR 43-90) and 20% CRRT, receiving 2 g loading dose over 1 h +
+# 6 g/24 h continuous infusion over 120 h.
+n_vpc <- 200L
+n_rrt <- 40L
+n_non_rrt <- n_vpc - n_rrt
+
+# Log-normal CCR draw calibrated to median 82 mL/min and IQR ~ 43-90 (bounded to 15-200)
+crcl_non_rrt <- pmin(pmax(82 * exp(stats::rnorm(n_non_rrt, 0, 0.45)), 15), 200)
+crcl_vpc <- c(crcl_non_rrt, rep(0, n_rrt))
+rrt_vpc <- c(rep(0L, n_non_rrt), rep(1L, n_rrt))
+obs_vpc <- c(0, 1, 4, 8, 12, 16, 19, 24, 36, 48, 60, 72, 96, 120)
+
+events_vpc <- make_ci_cohort(
+  n = n_vpc,
+  daily_dose_g = 6,
+  crcl = crcl_vpc,
+  rrt_status = rrt_vpc,
+  label = "ICU cohort (6 g/24 h)",
+  id_offset = 0L,
+  obs_times = obs_vpc,
+  end_time = 120
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod_fn,
+  events = events_vpc,
+  keep = c("treatment", "CRCL", "RRT_CRRT_STATUS")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Additional Figure 3: PTA by daily dose at CCRIBW = 100 mL/min
+
+```{r figure-s3}
+# Replicates Additional Figure 3 of Chabert 2022: PTA for 100% fT>MIC on day 2
+# (Cc >= 5 * MIC across 24-48 h) across doses 2-12 g/24 h at CCRIBW = 100 mL/min.
+mics_s3 <- c(0.125, 0.25, 0.5, 1, 2, 4, 8, 16)
+
+day2_min_s3 <- sim_s3 |>
+  dplyr::filter(time >= 24, time <= 48) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(cmin_day2 = min(Cc, na.rm = TRUE), .groups = "drop")
+
+pta_s3 <- day2_min_s3 |>
+  tidyr::crossing(MIC = mics_s3) |>
+  dplyr::group_by(treatment, MIC) |>
+  dplyr::summarise(PTA = mean(cmin_day2 >= 5 * MIC), .groups = "drop") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = paste0(doses_s3, " g"))
+  )
+
+ggplot2::ggplot(pta_s3, ggplot2::aes(x = factor(MIC), y = PTA, color = treatment, group = treatment)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2.2) +
+  ggplot2::geom_hline(yintercept = 0.90, linetype = "dashed", color = "grey40") +
+  ggplot2::scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  ggplot2::labs(
+    x = "MIC (mg/L)",
+    y = "PTA (100% fT>MIC on day 2)",
+    color = "Daily dose",
+    title = "Additional Figure 3 -- PTA by cefoxitin dose (CCRIBW = 100 mL/min)",
+    caption = "Replicates Additional Figure 3 of Chabert et al. (2022); 2 g 1-h loading dose + continuous IV."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Additional Figure 4: PTA by renal function at 6 g/24 h
+
+```{r figure-s4}
+# Replicates Additional Figure 4 of Chabert 2022: PTA for 100% fT>MIC on day 2
+# at 6 g/24 h continuous IV across CCRIBW 20-140 mL/min and continuous RRT.
+mics_s4 <- c(0.5, 1, 2, 4, 8, 16)
+
+day2_min_s4 <- sim_s4 |>
+  dplyr::filter(time >= 24, time <= 48) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(cmin_day2 = min(Cc, na.rm = TRUE), .groups = "drop")
+
+pta_s4 <- day2_min_s4 |>
+  tidyr::crossing(MIC = mics_s4) |>
+  dplyr::group_by(treatment, MIC) |>
+  dplyr::summarise(PTA = mean(cmin_day2 >= 5 * MIC), .groups = "drop") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = renal_arms$label)
+  )
+
+ggplot2::ggplot(pta_s4, ggplot2::aes(x = factor(MIC), y = PTA, color = treatment, group = treatment)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2.2) +
+  ggplot2::geom_hline(yintercept = 0.90, linetype = "dashed", color = "grey40") +
+  ggplot2::scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  ggplot2::labs(
+    x = "MIC (mg/L)",
+    y = "PTA (100% fT>MIC on day 2)",
+    color = "Renal function",
+    title = "Additional Figure 4 -- PTA by renal function at 6 g/24 h",
+    caption = "Replicates Additional Figure 4 of Chabert et al. (2022); 2 g 1-h loading dose + 6 g/24 h continuous IV."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Additional Figure 2: Virtual ICU cohort concentration-time VPC
+
+```{r figure-s2}
+# Replicates the time-concentration profile shown in Additional Figure 2 (VPC)
+# and Table 2 of Chabert 2022 for a virtual ICU cohort receiving 2 g loading +
+# 6 g/24 h continuous infusion over 120 h.
+vpc_summary <- sim_vpc |>
+  dplyr::filter(time >= 12) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(color = "steelblue4", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 43, linetype = "dashed", color = "firebrick") +
+  ggplot2::labs(
+    x = "Time on therapy (h)",
+    y = "Total serum cefoxitin concentration (mg/L)",
+    title = "Additional Figure 2 -- Simulated 10th-90th percentile profile (ICU cohort)",
+    caption = "Replicates Additional Figure 2 of Chabert et al. (2022). Dashed line: Table 2 model-based 24-h median (43 mg/L)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# PKNCA validation
+
+Chabert et al. (2022) do not tabulate classical single-dose NCA parameters
+(`Cmax`, `AUC0-inf`, `t1/2`), but report:
+
+1. A single-compartment structure with typical `V = 12 L`, `CL = 10 L/h` at
+   `CCRIBW = 100 mL/min` (implied typical terminal half-life
+   `ln(2) * 12 / 10 = 0.832 h = 49.9 min`, consistent with the Discussion note
+   of an approximately 40 min half-life in normal renal function), and
+   `CLRRT = 2.38 L/h` (noted in Results as equivalent to `CCRIBW = 27 mL/min`;
+   `10 * (27 / 100)^1.09 = 2.40 L/h`).
+2. Model-based 24-h total serum cefoxitin concentration median 43 mg/L
+   (IQR 23-72) and first-TDM measured median 37 mg/L (IQR 22-72) at median 19 h
+   (Table 2).
+3. Quantitative PTA curves in Additional Figures 3 and 4 and dosing thresholds
+   in Figure 2.
+
+We validate the packaged model with PKNCA across two complementary designs:
+(a) typical-value (`zeroRe()`) single-dose 2 g 1-h IV infusion NCA verified
+against closed-form one-compartment identities (`AUC0-inf = Dose / CL` and
+`t1/2 = ln(2) * V / CL`), and (b) stochastic steady-state day-2 continuous
+infusion NCA (`6 g/24 h` = `250 mg/h`) across three representative renal
+strata (`CRCL = 40 mL/min`, `CRCL = 100 mL/min`, and `CRRT`).
+
+## Deterministic single-dose PKNCA identity check
+
+```{r pknca-typical}
+mod_typical <- mod_fn |> rxode2::zeroRe()
+
+strata_sd <- tibble::tribble(
+  ~treatment,        ~crcl, ~rrt, ~cl_true,
+  "CRCL 40 mL/min",   40,    0L,   10 * (40 / 100)^1.09,
+  "CRCL 100 mL/min", 100,    0L,   10,
+  "CRRT",              0,    1L,   2.38
+)
+
+# Dense grid through 48 h (> 13 half-lives even for CRRT, t1/2 = 3.49 h)
+obs_sd <- sort(unique(c(
+  seq(0, 1, by = 0.25),
+  seq(1.25, 6, by = 0.25),
+  seq(7, 24, by = 1),
+  seq(28, 48, by = 4)
+)))
+
+events_sd <- dplyr::bind_rows(lapply(seq_len(nrow(strata_sd)), function(i) {
+  subj <- tibble::tibble(
+    id = i,
+    CRCL = strata_sd$crcl[i],
+    RRT_CRRT_STATUS = strata_sd$rrt[i],
+    treatment = strata_sd$treatment[i]
+  )
+  d_row <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "central", amt = 2000, dur = 1)
+  o_row <- subj |>
+    tidyr::crossing(time = obs_sd) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, dur = NA_real_)
+  dplyr::bind_rows(d_row, o_row) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typical,
+  events = events_sd,
+  keep = c("treatment", "CRCL", "RRT_CRRT_STATUS"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Floor numerical undershoot and drop far-tail solver noise past Tmax before PKNCA
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (for IV infusion starting at t = 0, Cc(0) = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+# Analytical closed-form reference values for 1-compartment 2000 mg 1-h IV infusion
+ref_sd <- strata_sd |>
+  dplyr::mutate(
+    k = cl_true / 12,
+    cmax = (2000 / cl_true) * (1 - exp(-k * 1)),
+    tmax = 1,
+    aucinf.obs = 2000 / cl_true,
+    half.life = log(2) / k
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = ref_sd,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Typical-value single-dose (2 g 1-h IV infusion) PKNCA vs. analytical one-compartment reference.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify deterministic PKNCA agrees tightly with closed-form identities (< 2% trapezoid error)
+sd_vals <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::left_join(
+    ref_sd |> tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref_val"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(rel_err = abs(PPORRES - ref_val) / ref_val)
+stopifnot(nrow(sd_vals) == 9L, max(sd_vals$rel_err) < 0.02)
+```
+
+## Stochastic steady-state continuous infusion PKNCA (6 g/24 h, day 2)
+
+```{r pknca-ss}
+# Reuse Cohort 2 (6 g/24 h continuous infusion after 2 g loading dose) for three
+# representative renal strata over the day-2 (24-48 h) window.
+ss_arms <- c("40 mL/min", "100 mL/min", "RRT")
+
+sim_ss_nca <- sim_s4 |>
+  dplyr::filter(treatment %in% ss_arms, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_df <- events_s4 |>
+  dplyr::filter(treatment %in% ss_arms, evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 24,
+  end = 48,
+  auclast = TRUE,
+  cav = TRUE,
+  cmin = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss))
+
+# Theoretical steady-state reference for typical CL at 6 g/24 h (250 mg/h):
+# AUC0-24,ss = 6000 / CL, Cav,ss = 250 / CL.
+ref_ss <- tibble::tribble(
+  ~treatment,   ~auclast,                      ~cav,
+  "40 mL/min",   6000 / (10 * (40 / 100)^1.09), 250 / (10 * (40 / 100)^1.09),
+  "100 mL/min",  6000 / 10,                     250 / 10,
+  "RRT",         6000 / 2.38,                   250 / 2.38
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss_res,
+  reference = ref_ss,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Stochastic day-2 (24-48 h) continuous infusion (6 g/24 h) PKNCA vs. typical steady-state reference. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Comparison against published clinical and PTA benchmarks
+
+```{r benchmark-compare}
+# Extract simulated cohort benchmarks to compare against published findings in
+# Chabert et al. (2022) Results, Table 2, Figure 2, and Additional Figures 3-4.
+get_pta <- function(df, trt, mic) {
+  v <- df$PTA[as.character(df$treatment) == trt & df$MIC == mic]
+  if (length(v) != 1L) stop("Expected unique PTA row for ", trt, " at MIC ", mic)
+  v
+}
+
+pta_100_6g_4  <- get_pta(pta_s3, "6 g",  4)
+pta_100_10g_4 <- get_pta(pta_s3, "10 g", 4)
+pta_100_12g_8 <- get_pta(pta_s3, "12 g", 8)
+pta_rrt_6g_16 <- get_pta(pta_s4, "RRT", 16)
+pta_20_6g_16  <- get_pta(pta_s4, "20 mL/min", 16)
+
+vpc_24h <- sim_vpc |>
+  dplyr::filter(time == 24) |>
+  dplyr::summarise(
+    med = stats::median(Cc, na.rm = TRUE),
+    q25 = stats::quantile(Cc, 0.25, na.rm = TRUE),
+    q75 = stats::quantile(Cc, 0.75, na.rm = TRUE)
+  )
+
+benchmarks <- tibble::tribble(
+  ~Benchmark, ~Published, ~Simulated,
+  "CCRIBW equivalent of CLRRT = 2.38 L/h", "27 mL/min (Results)", sprintf("%.1f mL/min", 100 * (2.38 / 10)^(1 / 1.09)),
+  "Virtual ICU cohort 24-h total serum conc (6 g/24 h)", "43 [23-72] mg/L (Table 2)", sprintf("%.1f [%.1f-%.1f] mg/L", vpc_24h$med, vpc_24h$q25, vpc_24h$q75),
+  "PTA at CCRIBW = 100, 6 g/24 h, MIC = 4 mg/L", "~65% (< 90%; Fig. S3)", sprintf("%.1f%%", 100 * pta_100_6g_4),
+  "PTA at CCRIBW = 100, 10 g/24 h, MIC = 4 mg/L", ">= 90% (~90%; Results, Fig. S3)", sprintf("%.1f%%", 100 * pta_100_10g_4),
+  "PTA at CCRIBW = 100, 12 g/24 h, MIC = 8 mg/L (ECOFF)", "~65% (< 90%; Results, Fig. S3)", sprintf("%.1f%%", 100 * pta_100_12g_8),
+  "PTA on CRRT at 6 g/24 h, MIC = 16 mg/L", "~92% (above 20 mL/min; Fig. S4)", sprintf("%.1f%%", 100 * pta_rrt_6g_16),
+  "PTA at CCRIBW = 20 mL/min, 6 g/24 h, MIC = 16 mg/L", "~81% (Fig. S4)", sprintf("%.1f%%", 100 * pta_20_6g_16)
+)
+
+knitr::kable(
+  benchmarks,
+  caption = "Comparison of simulated cefoxitin model benchmarks against published values in Chabert et al. (2022)."
+)
+
+# Thread-safe magnitude assertions (>= 3 binomial SE headroom for n = 200/arm):
+# True model values: 6g MIC=4 -> 0.654 (SE 0.034), 10g MIC=4 -> 0.906 (SE 0.021),
+# 12g MIC=8 -> 0.652 (SE 0.034), RRT 6g MIC=16 -> 0.911 (SE 0.020).
+stopifnot(
+  pta_100_6g_4  > 0.50 && pta_100_6g_4  < 0.80,
+  pta_100_10g_4 > 0.80,
+  pta_100_12g_8 > 0.50 && pta_100_12g_8 < 0.80,
+  pta_rrt_6g_16 > 0.80,
+  vpc_24h$med   > 25   && vpc_24h$med   < 65
+)
+```
+
+# Assumptions and deviations
+
+- **Monolix random-effect parameterization (`omega` vs. `omega^2`).** Additional
+  file 2 (Table S2) labels `omega_V = 1.12` and `omega_CLpop = 0.558` as the
+  *Standard deviation of the random effects*, matching Monolix 2019R2's standard
+  reporting of log-scale standard deviations. These are squared (`1.12^2 =
+  1.2544` and `0.558^2 = 0.311364`) in `ini()`, and the resulting PTA curves
+  closely reproduce Additional Figures 3 and 4 as well as Figure 2's dosing
+  recommendations.
+- **No between-subject variability on `CLRRT`.** Table S2 names the clearance
+  random effect `omega_CLpop` and reports no `omega_CLRRT`. Quantitative
+  reproduction of Additional Figure 4 (where the RRT PTA curve at 6 g/24 h sits
+  at ~92% for MIC = 16 mg/L, above the 20 mL/min curve at ~81%) and Figure 2
+  (where 2 g/24 h for MIC = 4 mg/L and 4 g/24 h for MIC = 8 mg/L achieve
+  PTA >= 90% on RRT) confirms that `etalcl` applies only to the non-RRT branch
+  while `etalvc` applies to all subjects.
+- **`beta_CCR_IBW` uncertainty column in Table S2.** Additional file 2 (Table
+  S2) prints `0.153` in the `Relative standard error (%)` column for
+  `beta_CCR_IBW = 1.09`; this value likely reflects the absolute standard error
+  (corresponding to RSE = 14.0%) rather than a percentage RSE. It does not
+  affect the point estimate `1.09` or simulations.
+- **Protein binding and PK/PD target.** Consistent with Chabert et al. (2022)
+  Methods, the model outputs total serum cefoxitin concentration (`Cc`), and
+  free concentrations are derived using the paper's fixed 80% protein binding
+  assumption (`fu = 0.20`, so `100% fT>MIC` corresponds to `Cc >= 5 * MIC`).
+- **Virtual ICU cohort for Additional Figure 2.** Because patient-level
+  covariates and heterogeneous clinical dosing histories are not published, the
+  Additional Figure 2 replication simulates a standardized 200-subject ICU
+  cohort (80% non-RRT with log-normal `CRCL` centered on the Table 1 median of
+  82 mL/min and 20% CRRT) receiving the cohort-median regimen (2 g 1-h loading
+  dose plus 6 g/24 h continuous infusion).
+- **Corrections / errata check.** The archived PMC JATS XML record (checked
+  2026-12-27) carries no linked erratum or corrigendum notice.
