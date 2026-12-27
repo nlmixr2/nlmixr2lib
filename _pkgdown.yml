@@ -11118,6 +11118,8 @@ navbar:
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax sae base (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax tedizolid qsp (Przedborski 2022)"
+        href: articles/Przedborski_2022_venetoclax_tedizolid_qsp.html
       - text: "Venetoclax thrombocytopenia (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax thrombocytopenia base (Samineni 2022)"
@@ -13969,6 +13971,7 @@ articles:
   - articles/Prohn_2021_letermovir
   - articles/Protzenko_2025_busulfan
   - articles/Prytula_2016_tacrolimus
+  - articles/Przedborski_2022_venetoclax_tedizolid_qsp
   - articles/Przybylowski_2015_propofol
   - articles/Pu_2021_evinacumab
   - articles/Puisset_2007_docetaxel
