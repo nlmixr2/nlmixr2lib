@@ -1008,6 +1008,8 @@ navbar:
         href: articles/Retout_2026_baloxavir.html
       - text: "Bamlanivimab etesevimab (Chigutsa 2021)"
         href: articles/Chigutsa_2021_bamlanivimab_etesevimab.html
+      - text: "Bamlanivimab etesevimab (Ernest 2022)"
+        href: articles/Ernest_2022_bamlanivimab_etesevimab.html
       - text: "Bapineuzumab (Hu 2014)"
         href: articles/Hu_2014_bapineuzumab.html
       - text: "Baricitinib (Decker 2024)"
@@ -12342,6 +12344,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Ernest_2022_bamlanivimab_etesevimab
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol

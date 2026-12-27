@@ -6411,6 +6411,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Example models:** `Abrantes_2020_octocogAlfa.R` (founding example; octocog alfa, all bleeds; typical 39.6 / 55.7 / 4.72%, no time-varying or exposure term, one shared logit-scale random effect), `Abrantes_2020_octocogAlfa_jointBleed.R` (joint spontaneous bleeds; 30.3 / 65.4 / 4.23%).
 - **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`. **`_le_<grade>` is cumulative from the mildest grade, and the bare grade is exact**, matching the `prob_moaas_le<k>` direction. Grades are named, not numbered, because the source scale is verbal. The probabilities are conditional on a bleed and are NOT the probability of bleeding: the bleed itself comes from the hazard and the `cumhaz` / `sur` outputs of the same model. Distinct from any bleed-location or bleed-type (spontaneous / traumatic) classification, which is a different axis of the same event.
 
+### `prob_<symptom>_severity0` ... `prob_<symptom>_severity3`, `prob_<symptom>_severity_le0` ... `prob_<symptom>_severity_le2` (**canonical acute-symptom severity category and cumulative probability outputs**)
+- **Type:** compartment
+- **Role:** Exact and cumulative probabilities (0..1) paired with the four-level `<symptom>_severity` ordinal observations (0 = none/absent, 1 = mild, 2 = moderate, 3 = severe), where `<symptom>` is one of the registered spelled-out symptom tokens (`bodyache`, `chills`, `cough`, `fatigue`, `feverish`, `headache`, `dyspnea`, `sorethroat`). `prob_<symptom>_severity<k>` is the exact probability of score `k`; `prob_<symptom>_severity_le<k>` is the cumulative probability of score `<= k` (`prob_<symptom>_severity_le0 == prob_<symptom>_severity0` is the probability of symptom resolution / absence).
+- **Source aliases:** `EP<SYM>0`..`EP<SYM>3` (exact probabilities for Y = 0..3); `1 - EPE<SYM>1`..`1 - EPE<SYM>3` (complements of the cumulative-upwards `P(Y >= 1..3)` logits) -- Ernest 2022 Methods, Table 1, and Supplementary NONMEM code.
+- **Example models:** `Ernest_2022_bamlanivimab_etesevimab.R` (founding example; `prob_bodyache_severity0..3`, `prob_bodyache_severity_le0..2`, and the matching sets for `chills`, `cough`, `fatigue`, `feverish`, `headache`, `dyspnea`, and `sorethroat`).
+- **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`. **`_le<k>` is cumulative from none/absent upwards (`P(Y <= k)`), and `<k>` bare is exact (`P(Y = k)`)**, matching `prob_moaas_le<k>` / `prob_moaas<k>`. Time-varying: driven by baseline viral load, change in viral load from baseline, and time since symptom onset.
+
 ---
 
 ### prob_sbm_responder (**canonical spontaneous-bowel-movement responder probability output**)
@@ -10116,6 +10123,17 @@ Clinician-rated ordinal scores of eyebrow and eyelash hair loss used in alopecia
   - `GSRS Question 11` / `diarrhea score` -- Carreno 2025 Methods and Table 2.
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example; the cumulative logits carry an Emax function of the model-predicted serum `c4`).
 - **Notes:** One item of the 15-item GSRS. The other items, and the GSRS diarrhea syndrome sub-score (the mean of Questions 11, 12 and 14), are different scales and should get their own `gsrs_<item>` names rather than reuse this one. Some GSRS versions score 0-6 instead of 1-7; say which range a model uses in its `units`, and do not mix ranges under one name. A threshold probability such as P(score >= 4) is a derived quantity of the same model, not a separate output.
+
+---
+
+## Patient-reported acute-symptom severity scores
+
+### bodyache_severity, chills_severity, cough_severity, fatigue_severity, feverish_severity, headache_severity, dyspnea_severity, sorethroat_severity (**canonical patient-reported acute-symptom ordinal severity score observations**)
+- **Type:** compartment
+- **Role:** Self-rated daily symptom severity on a four-level ordered categorical scale (0 = none/absent, 1 = mild, 2 = moderate, 3 = severe), used as ordinal PD observation variables in proportional-odds or partial-proportional-odds models: `<symptom>_severity ~ c(prob_<symptom>_severity0, prob_<symptom>_severity1, prob_<symptom>_severity2)`. Disease-agnostic and extendable with new spelled-out `<symptom>` tokens.
+- **Source aliases:** `BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE` (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary NONMEM code.
+- **Example models:** `Ernest_2022_bamlanivimab_etesevimab.R` (founding example; eight simultaneous daily COVID-19 symptom endpoints linked to SARS-CoV-2 viral load in BLAZE-1).
+- **Notes:** **The rxode2 ordinal category index is the score plus one**: category 1 is score 0 (none/absent, `prob_<symptom>_severity0`), category 2 is score 1 (mild), category 3 is score 2 (moderate), and the unlisted fourth category is score 3 (severe, `1 - prob_<symptom>_severity_le2`). A dataset that codes the score 0-3 must add 1 before fitting. Distinct from clinician-graded CTCAE adverse-event `_grade` endpoints (e.g. `fatigue_grade`) and from event-count endpoints (e.g. `migraine_days`, `ms_headache_days`).
 
 ---
 
