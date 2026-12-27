@@ -19,7 +19,8 @@ test_that("the pkgdown render matrix matches PKGDOWN_SHARDS", {
   matrixLine <- grep("^\\s*shard:\\s*\\[[0-9, ]+\\]\\s*$", lines, value = TRUE)
   expect_length(matrixLine, 1L)
   shards <- as.integer(strsplit(
-    gsub("[^0-9,]", "", sub("^[^\\[]*\\[", "", matrixLine)), ","
+    gsub("[^0-9,]", "", sub("^[^\\[]*\\[", "", matrixLine)),
+    ","
   )[[1]])
 
   expect_identical(shards, seq_len(nshards))
