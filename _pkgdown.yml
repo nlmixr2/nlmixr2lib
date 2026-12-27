@@ -10816,6 +10816,8 @@ navbar:
         href: articles/Trivedi_2021_omecamtivMecarbil.html
       - text: "Omega3PUFA (Wang 2024)"
         href: articles/Wang_2024_omega3PUFA.html
+      - text: "Omeprazole (Chen 2022)"
+        href: articles/Chen_2022_omeprazole.html
       - text: "Omeprazole (Solana 2014)"
         href: articles/Solana_2014_omeprazole.html
       - text: "Omeprazole (Soliman 2025)"
@@ -17610,6 +17612,7 @@ articles:
   - articles/Chen_2022_creatinine
   - articles/Chen_2022_guselkumab
   - articles/Chen_2022_isoniazid
+  - articles/Chen_2022_omeprazole
   - articles/Chen_2022_tacrolimus
   - articles/Chen_2022b_tacrolimus
   - articles/Chen_2023_fenitrothion_pbpk
