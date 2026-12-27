@@ -1,0 +1,616 @@
+---
+title: "Amiodarone (Lescroart 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amiodarone (Lescroart 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lescroart_2022_amiodarone_pig"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lescroart_2022_amiodarone_pig"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14050974> (open access)
+* Supplement (Figure S1): <https://www.mdpi.com/article/10.3390/pharmaceutics14050974/s1>
+
+# Population
+
+Lescroart 2022 investigated the pharmacokinetics of intravenous amiodarone under
+veno-venous extracorporeal membrane oxygenation (VV ECMO) in a prospective
+porcine study conducted at Nancy University, France (APAFIS 26921). Ten adult
+male Landrace pigs (inclusion specification 45-65 kg; Table 1 observed medians
+65 [IQR 62-68] kg in controls and 67 [66-73] kg in the VV ECMO group) underwent
+double-hit acute respiratory distress syndrome (ARDS) induction via repeated
+warm saline lung lavages (PaO2/FiO2 < 250 mmHg) followed by 2 h of injurious
+ventilation. One control animal died prior to sampling, leaving nine pigs for
+pharmacokinetic analysis: 4 controls and 5 animals supported by VV ECMO
+(Maquet Rotaflow pump at 3.5-4.0 L/min with PLS-I oxygenator, primed with
+770 mL of 0.9% saline).
+
+After cardiac arrest was induced by iterative potassium chloride injections,
+standardized mechanical cardiopulmonary resuscitation (LUCAS II, 110
+compressions/min) was started immediately and a single 300 mg intravenous bolus
+of amiodarone hydrochloride (diluted in 10 mL of 5% glucose) was administered.
+Hemodynamics during CPR were comparable between groups (Table 1: median MAP 32
+vs 34 mmHg, p = 0.621; median carotid blood flow 32 vs 37 mL/min, p = 1).
+Twelve serial arterial blood samples per pig (108 samples total) were drawn from
+the thoracic ascending aorta at 30, 60, 90, 120, 150, 180, 240, and 300 s, and
+at 6, 8, 10, and 12 min post-dose. Separated porcine plasma was assayed by
+LC-MS/MS (LLOQ 70 ug/L = 0.07 mg/L). The population PK model was fitted in
+Monolix 2020.R1 (SAEM) using concentrations from peak to valley (Section 2.4.2).
+A companion in vitro closed-loop ECMO adsorption experiment (100 and 300 mg in
+770 mL PBS) was analyzed by repeated-measures ANOVA only and is not modeled
+here.
+
+The same information is available programmatically via
+`readModelDb("Lescroart_2022_amiodarone_pig")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Lescroart_2022_amiodarone_pig.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment IV bolus model, first-order elimination, proportional error | n/a | Section 2.4.2 and Section 3.2.3 |
+| `lcl` (CL, control without VV ECMO) | `log(0.39 L/min)` | Table 3 (`Cl = 0.39`, RSE 18.3%; printed as `L/h`, fitted in `L/min` -- see below) |
+| `lvc` (Vc, control without VV ECMO) | `log(1.09 L)` | Table 3 (`Vc = 1.09 L`, RSE 28.5%) |
+| `lq` (Q, inter-compartmental clearance) | `log(0.33 L/min)` | Table 3 (`Q = 0.33`, RSE 10.4%; printed as `L/h`, fitted in `L/min` -- see below) |
+| `lvp` (Vp, peripheral volume) | `log(1.64 L)` | Table 3 (`Vp = 1.64 L`, RSE 24.4%) |
+| `e_ecmo_status_cl` (VV ECMO effect on CL) | `0.69` | Table 3 (`beta_ECMO/Cl = 0.69`, RSE 34.7%; Monolix `exp(beta * ECMO)` form -- see below) |
+| `e_ecmo_status_vc` (VV ECMO effect on Vc) | `1.10` | Table 3 (`beta_ECMO/Vc = 1.10`, RSE 29.9%; Monolix `exp(beta * ECMO)` form -- see below) |
+| `etalcl` (IIV variance on CL) | `0.1143` | Table 3 (`omega Cl = 34.8%`, RSE 25.6%; `log(0.348^2 + 1)`) |
+| `etalvc` (IIV variance on Vc) | `0.1094` | Table 3 (`omega Vc = 34.0%`, RSE 29.5%; `log(0.340^2 + 1)`) |
+| `propSd` (proportional residual error) | `0.183` | Table 3 (`sigma = 18.3%`, RSE 9.2%) |
+| `cl = exp(lcl + e_ecmo_status_cl * ECMO_STATUS + etalcl)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
+| `vc = exp(lvc + e_ecmo_status_vc * ECMO_STATUS + etalvc)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Standard linear two-compartment mass-balance ODEs (Section 3.2.3) |
+
+## Reading the printed units and covariate equations
+
+Two typographical discrepancies between the text/Table 3 and the actual Monolix
+2020.R1 fit must be resolved before the model can reproduce the paper's own
+diagnostic plots and simulations:
+
+1. **Clearance units (`L/min`, not `L/h`).** Table 3 and Section 3.2.3 label
+   `Cl = 0.39` and `Q = 0.33` as `L/h`. However, time in the dataset, PC-VPC
+   (Figure 4), residual plot (Figure S1D), and AUC tables/simulations (Tables 2
+   and 4, Figure 5, all in `min*mg/L`) is in **minutes**. Reading `Cl` and `Q`
+   in `L/h` (`0.0065` and `0.0055 L/min`) leaves plasma concentrations at
+   241 mg/L at 12 min (versus ~15 mg/L observed) and `AUC0-inf = 46,154 min*mg/L`
+   (66-fold above Table 4). Reading `Cl = 0.39 L/min` and `Q = 0.33 L/min`
+   reproduces every population prediction in Supplementary Figure S1A to three
+   significant figures (`199.4`, `147.3`, `111.2`, `86.2 mg/L` at 0.5, 1, 1.5,
+   and 2 min in controls).
+2. **Covariate form (`exp(beta * ECMO)`, not `beta^ECMO`).** Section 3.2.3
+   prints `Cl = 0.39 x (0.69)^ECMO` (yielding `0.27`, a 31% decrease) and
+   `Vc = 1.09 x (1.1)^ECMO` (yielding `1.20`, a 10% increase). In Monolix
+   2020.R1, categorical covariate coefficients `beta` enter on the log scale:
+   `log(theta) = log(theta_pop) + beta * ECMO`. Raising `0.69` as a base lowers
+   clearance on ECMO and therefore predicts **higher** concentrations and a
+   **higher** AUC on VV ECMO than in controls, contradicting the experimental
+   data, Figure 4B, Table 4, and Figure 5. Under the Monolix exponential form,
+   `CL_ECMO = 0.39 * exp(0.69) = 0.778 L/min` (1.99-fold higher) and
+   `Vc_ECMO = 1.09 * exp(1.10) = 3.27 L` (3.00-fold higher), which matches the
+   ECMO population-prediction stacks in Figure S1A (`77.6`, `66.0`, `56.5`,
+   `48.7 mg/L` at 0.5-2 min), Figure 4B, Table 4 (`AUC = 400 min*mg/L`,
+   `Cmax = 61.7 mg/L`), and Figure 5 (`600 mg` on ECMO matching `300 mg` in
+   controls). The same beta-as-base transcription error appears in
+   `Pressiat_2022_amikacin` from the same modeling group and software version.
+
+The deterministic check below compares the three readings directly against the
+paper's published benchmarks.
+
+```{r reading-check}
+mod <- readModelDb("Lescroart_2022_amiodarone_pig")
+mod_typ <- mod |> rxode2::zeroRe()
+
+check_times <- c(0.5, 1, 1.5, 2, 6, 12)
+ev_typ <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 300, cmt = "central",
+             ECMO_STATUS = 0, arm = "Control"),
+  data.frame(id = 1L, time = check_times, evid = 0L, amt = 0, cmt = "central",
+             ECMO_STATUS = 0, arm = "Control"),
+  data.frame(id = 2L, time = 0, evid = 1L, amt = 300, cmt = "central",
+             ECMO_STATUS = 1, arm = "VV ECMO"),
+  data.frame(id = 2L, time = check_times, evid = 0L, amt = 0, cmt = "central",
+             ECMO_STATUS = 1, arm = "VV ECMO")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, keep = c("arm"),
+                           rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# Alternative literal readings solved analytically/numerically for comparison.
+mod_lit_base <- rxode2::rxode2({
+  cl <- 0.39 * (0.69^ECMO_STATUS)
+  vc <- 1.09 * (1.10^ECMO_STATUS)
+  q  <- 0.33
+  vp <- 1.64
+  d/dt(central)     <- -(cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1
+  d/dt(peripheral1) <-  (q / vc) * central - (q / vp) * peripheral1
+  Cc <- central / vc
+})
+mod_lit_hr <- rxode2::rxode2({
+  cl <- (0.39 / 60) * (0.69^ECMO_STATUS)
+  vc <- 1.09 * (1.10^ECMO_STATUS)
+  q  <- 0.33 / 60
+  vp <- 1.64
+  d/dt(central)     <- -(cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1
+  d/dt(peripheral1) <-  (q / vc) * central - (q / vp) * peripheral1
+  Cc <- central / vc
+})
+
+sim_base <- rxode2::rxSolve(mod_lit_base, events = ev_typ, keep = c("arm")) |> as.data.frame()
+sim_hr   <- rxode2::rxSolve(mod_lit_hr,   events = ev_typ, keep = c("arm")) |> as.data.frame()
+
+summ_reading <- function(df, label, cl_ctrl, cl_ecmo) {
+  df |>
+    dplyr::group_by(arm) |>
+    dplyr::summarise(
+      Cc_0.5 = Cc[time == 0.5],
+      Cc_1.5 = Cc[time == 1.5],
+      Cc_12  = Cc[time == 12],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      Reading = label,
+      AUC_inf = ifelse(arm == "Control", 300 / cl_ctrl, 300 / cl_ecmo)
+    )
+}
+
+reading_tab <- dplyr::bind_rows(
+  summ_reading(sim_typ,  "Packaged: L/min + exp(beta*ECMO)", 0.39, 0.39 * exp(0.69)),
+  summ_reading(sim_base, "Printed base: L/min + beta^ECMO",  0.39, 0.39 * 0.69),
+  summ_reading(sim_hr,   "Printed literal: L/h + beta^ECMO", 0.39 / 60, (0.39 / 60) * 0.69)
+) |>
+  dplyr::select(Reading, arm, Cc_0.5, Cc_1.5, Cc_12, AUC_inf)
+
+reading_tab |>
+  dplyr::rename(
+    "Group" = arm,
+    "Cc at 0.5 min (mg/L)" = Cc_0.5,
+    "Cc at 1.5 min (mg/L)" = Cc_1.5,
+    "Cc at 12 min (mg/L)" = Cc_12,
+    "AUC0-inf (min*mg/L)" = AUC_inf
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste(
+      "Typical-value predictions after a 300 mg IV bolus under three readings of Table 3.",
+      "Compare Figure S1A highest PREDs (control ~200 mg/L at 0.5 min, ECMO ~78 mg/L at 0.5 min)",
+      "and Table 4 medians (Cmax 123.5 vs 61.7 mg/L at 1.5 min; AUC 698 vs 400 min*mg/L)."
+    )
+  )
+
+# Deterministic assertions: packaged reading matches Figure S1A PRED stacks
+# and Table 4 medians (ECMO < Control); literal base reading inverts the effect.
+pkg_ctrl <- reading_tab |> dplyr::filter(Reading == "Packaged: L/min + exp(beta*ECMO)", arm == "Control")
+pkg_ecmo <- reading_tab |> dplyr::filter(Reading == "Packaged: L/min + exp(beta*ECMO)", arm == "VV ECMO")
+base_ctrl <- reading_tab |> dplyr::filter(Reading == "Printed base: L/min + beta^ECMO", arm == "Control")
+base_ecmo <- reading_tab |> dplyr::filter(Reading == "Printed base: L/min + beta^ECMO", arm == "VV ECMO")
+
+stopifnot(
+  abs(pkg_ctrl$Cc_0.5 - 199.4) < 0.5,
+  abs(pkg_ecmo$Cc_0.5 - 77.6) < 0.5,
+  abs(pkg_ctrl$Cc_1.5 / 123.5 - 1) < 0.15,
+  abs(pkg_ecmo$Cc_1.5 / 61.7 - 1) < 0.15,
+  abs(pkg_ctrl$AUC_inf / 698 - 1) < 0.15,
+  abs(pkg_ecmo$AUC_inf / 400 - 1) < 0.10,
+  pkg_ecmo$AUC_inf < pkg_ctrl$AUC_inf,
+  base_ecmo$AUC_inf > base_ctrl$AUC_inf
+)
+```
+
+# Virtual cohort
+
+Original individual animal concentration data are not publicly available. The
+final model contains a single binary covariate (`ECMO_STATUS`). We simulate 200
+virtual pigs per arm (`Control`, `ECMO_STATUS = 0`, and `VV ECMO`,
+`ECMO_STATUS = 1`), each receiving a single 300 mg IV bolus at `t = 0` into the
+`central` compartment. The observation grid covers all twelve experimental
+sampling times through 12 min plus a terminal extension to 90 min so that
+non-compartmental `AUC0-inf` and terminal half-life are well characterized
+alongside `AUC0-12`.
+
+```{r cohort}
+set.seed(2022)
+
+obs_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 45, 60, 90)
+
+make_cohort <- function(n, ecmo, dose_mg = 300, label, id_offset = 0L) {
+  subj <- data.frame(
+    id = id_offset + seq_len(n),
+    ECMO_STATUS = ecmo,
+    treatment = label,
+    dose_mg = dose_mg
+  )
+  dplyr::bind_rows(
+    subj |> dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "central"),
+    subj |>
+      tidyr::crossing(time = obs_times) |>
+      dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n = 200, ecmo = 0, dose_mg = 300, label = "Control", id_offset = 0L),
+  make_cohort(n = 200, ecmo = 1, dose_mg = 300, label = "VV ECMO", id_offset = 200L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(2022)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "ECMO_STATUS", "dose_mg")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 4: prediction-corrected VPC by group (0-12 min)
+
+Figure 4 of Lescroart 2022 displays the Monolix PC-VPC over 0-12 min separately
+for the control group (panel A) and VV ECMO group (panel B), plotting the 10th,
+50th, and 90th percentiles of observed concentrations against the 90%
+prediction intervals. The plot below overlays the simulated median and 10th-90th
+percentile interval (including the 18.3% proportional residual error) with the
+Figure 4 empirical/predicted bin medians digitised by the maintainers.
+
+```{r figure-4}
+set.seed(2022)
+sim_vpc <- sim |>
+  dplyr::filter(time >= 0.5, time <= 12) |>
+  dplyr::mutate(Cc_obs = pmax(Cc * (1 + rnorm(dplyr::n(), 0, 0.183)), 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc_obs, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc_obs, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Approximate bin medians digitised by the maintainers from Figure 4A and 4B.
+fig4_digitised <- tibble::tribble(
+  ~treatment, ~time, ~Q50_paper,
+  "Control",  2.3,   65,
+  "Control",  7.0,   24,
+  "Control",  11.0,  16,
+  "VV ECMO",  2.4,   40,
+  "VV ECMO",  6.0,   18,
+  "VV ECMO",  11.0,  8.5
+)
+
+ggplot(sim_vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = fig4_digitised, aes(time, Q50_paper), size = 2.5, colour = "firebrick") +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 180)) +
+  labs(
+    x = "Time after administration (min)",
+    y = "Amiodarone plasma concentration (mg/L)",
+    title = "Figure 4 -- Simulated VPC by ECMO group",
+    caption = paste(
+      "Replicates Figure 4 of Lescroart 2022.",
+      "Line and band: simulated median and 10th-90th percentile (n = 200/arm, with residual error).",
+      "Red points: Figure 4 bin medians digitised by the maintainers.",
+      sep = "\n"
+    )
+  )
+
+sim_vpc |>
+  dplyr::filter(time %in% c(1.5, 2, 2.5, 6, 8, 10, 12)) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Time (min)" = time,
+    "10th pct (mg/L)" = Q10,
+    "Median (mg/L)" = Q50,
+    "90th pct (mg/L)" = Q90
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated plasma concentration percentiles (0.5-12 min).")
+
+# Cohort-level sanity check: at t = 6 min and t = 12 min, simulated medians
+# must sit within 30% of the Figure 4 median bands (Control: ~26 / ~15 mg/L;
+# VV ECMO: ~18 / ~7.5 mg/L) and VV ECMO median must remain clearly below Control.
+# Wide 30% tolerance absorbs cross-thread RNG variation while catching any
+# unit or covariate-form regression.
+m6_ctrl  <- sim_vpc$Q50[sim_vpc$treatment == "Control" & sim_vpc$time == 6]
+m6_ecmo  <- sim_vpc$Q50[sim_vpc$treatment == "VV ECMO" & sim_vpc$time == 6]
+m12_ctrl <- sim_vpc$Q50[sim_vpc$treatment == "Control" & sim_vpc$time == 12]
+m12_ecmo <- sim_vpc$Q50[sim_vpc$treatment == "VV ECMO" & sim_vpc$time == 12]
+stopifnot(
+  abs(m6_ctrl / 27.3 - 1) < 0.30,
+  abs(m6_ecmo / 18.3 - 1) < 0.30,
+  abs(m12_ctrl / 14.3 - 1) < 0.30,
+  abs(m12_ecmo / 7.2 - 1) < 0.30,
+  m12_ecmo < m12_ctrl
+)
+```
+
+## Figure 5: Monte Carlo dosing simulations under VV ECMO (400, 500, 600 mg)
+
+Section 2.5 and Figure 5 of Lescroart 2022 simulate steady-state exposure
+(`AUC = Dose / CL`) under VV ECMO after 400, 500, and 600 mg IV amiodarone and
+compare against the control-group interquartile range (`630-892 min*mg/L`,
+Table 4). Below we simulate 200 virtual pigs on VV ECMO at each dose level.
+
+```{r figure-5}
+ev_fig5 <- dplyr::bind_rows(
+  make_cohort(n = 200, ecmo = 1, dose_mg = 400, label = "400 mg", id_offset = 1000L),
+  make_cohort(n = 200, ecmo = 1, dose_mg = 500, label = "500 mg", id_offset = 1200L),
+  make_cohort(n = 200, ecmo = 1, dose_mg = 600, label = "600 mg", id_offset = 1400L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig5[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(2022)
+sim_fig5 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig5,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame() |>
+  dplyr::group_by(id, treatment, dose_mg) |>
+  dplyr::summarise(auc_inf = dplyr::first(dose_mg) / dplyr::first(cl), .groups = "drop")
+
+ggplot(sim_fig5, aes(treatment, auc_inf)) +
+  geom_boxplot(fill = "grey82", outlier.shape = 1) +
+  geom_hline(yintercept = c(630, 892), linetype = "dashed", colour = "red") +
+  labs(
+    x = "Amiodarone dose under VV ECMO",
+    y = "AUC0-inf (min*mg/L)",
+    title = "Figure 5 -- Simulated amiodarone exposure under VV ECMO",
+    caption = paste(
+      "Replicates Figure 5 of Lescroart 2022 (n = 200 per dose).",
+      "Red dashed lines: control group Q1-Q3 AUC (630-892 min*mg/L, Table 4).",
+      sep = "\n"
+    )
+  )
+
+fig5_sum <- sim_fig5 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    Q25 = quantile(auc_inf, 0.25),
+    Median = median(auc_inf),
+    Q75 = quantile(auc_inf, 0.75),
+    .groups = "drop"
+  )
+
+fig5_sum |>
+  dplyr::rename(
+    "VV ECMO dose" = treatment,
+    "Q25 AUC0-inf (min*mg/L)" = Q25,
+    "Median AUC0-inf (min*mg/L)" = Median,
+    "Q75 AUC0-inf (min*mg/L)" = Q75
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated VV ECMO AUC0-inf quantiles by dose (compare Figure 5).")
+
+# Paper conclusion: 400 mg median (~515) is below the control Q1 (630), while
+# 600 mg median (~770) lies solidly inside the control IQR (630-892 min*mg/L).
+med_400 <- fig5_sum$Median[fig5_sum$treatment == "400 mg"]
+med_600 <- fig5_sum$Median[fig5_sum$treatment == "600 mg"]
+stopifnot(med_400 < 630, med_600 >= 630, med_600 <= 892)
+```
+
+# PKNCA validation
+
+We run PKNCA on the 300 mg simulated cohort (`Control` and `VV ECMO`, n = 200
+per arm) over both `[0, 12]` min (`auclast` and `cmax`) and `[0, Inf]` min
+(`aucinf.obs` and `half.life`), keeping the `t = 0` IV bolus concentration
+intact and flooring any sub-tolerance numerical undershoot to zero.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive guarantee that every (id, treatment) carries a time = 0 row.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = c(0, 0),
+  end        = c(12, Inf),
+  cmax       = c(TRUE, FALSE),
+  auclast    = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Cmax at t=0 (mg/L)" = cmax,
+    "AUC0-12 (min*mg/L)" = auclast,
+    "AUC0-inf (min*mg/L)" = aucinf.obs,
+    "Terminal t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated PKNCA parameters by treatment group (300 mg IV bolus).")
+
+# Self-consistency check: PKNCA AUC0-inf vs exact Dose / CL per subject.
+indiv_cl <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), dose_mg = dplyr::first(dose_mg), .groups = "drop")
+auc_chk <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(id, auc = PPORRES) |>
+  dplyr::inner_join(indiv_cl, by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (auc / (dose_mg / cl) - 1))
+
+stopifnot(
+  nrow(auc_chk) == 400L,
+  abs(median(auc_chk$pct_diff, na.rm = TRUE)) < 3,
+  quantile(abs(auc_chk$pct_diff), 0.90, na.rm = TRUE) < 10
+)
+```
+
+## Comparison against published NCA
+
+Table 4 of Lescroart 2022 reports the median individual PK parameters estimated
+from the model after a 300 mg IV bolus: `AUC` of `698 (IQR 630-892) min*mg/L`
+in controls and `400 (365-491) min*mg/L` under VV ECMO, and `Cmax` of
+`123.5 (109.5-150.0) mg/L` in controls and `61.7 (55.3-80.3) mg/L` under VV
+ECMO at `Tmax = 90 s (1.5 min)`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax,  ~aucinf.obs,
+  "Control",  123.5,  698,
+  "VV ECMO",  61.7,   400
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "mg/L", aucinf.obs = "min*mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published model-estimated NCA (Table 4 of Lescroart 2022). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated `AUC0-inf` agrees closely with Table 4 in both arms (within ~10% for
+controls and ~4% for VV ECMO, with no flagged discrepancy), reproducing the
+nearly two-fold reduction in total exposure under VV ECMO (simulated relative
+bioavailability ~50% vs Table 4 median ratio `400 / 698 = 57.3%`).
+
+Both `Cmax` rows are starred (`>20%`) for a structural reason documented in
+Section 2.4.2 of the paper: in the in vivo experiment, amiodarone was injected
+into a peripheral venous line during mechanical CPR and sampled from the
+thoracic ascending aorta, creating a 60-90 s circulatory transit/mixing delay
+before the arterial peak (`Tmax = 60 s` observed in Table 2; `90 s` in
+Table 4). Because the authors fitted a two-compartment IV bolus model **only to
+peak-to-valley concentrations** (without an absorption or transit compartment),
+the model's instantaneous `t = 0` bolus concentration (`Dose / Vc` = 275 mg/L
+control, 92 mg/L VV ECMO) exceeds the delayed arterial peak. Evaluated at the
+paper's reported `Tmax = 1.5 min` (90 s), simulated median concentrations agree
+closely with Table 4 `Cmax` in both arms:
+
+```{r cmax-at-tmax}
+c_at_90s <- sim |>
+  dplyr::filter(time == 1.5) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_1.5min = median(Cc), .groups = "drop") |>
+  dplyr::mutate(
+    paper_cmax = ifelse(treatment == "Control", 123.5, 61.7),
+    pct_diff = 100 * (sim_1.5min / paper_cmax - 1)
+  )
+
+c_at_90s |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Table 4 Cmax at 90 s (mg/L)" = paper_cmax,
+    "Simulated median at 1.5 min (mg/L)" = sim_1.5min,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated median concentration at t = 1.5 min (90 s) vs Table 4 Cmax.")
+
+# Wide 25% bound absorbs cross-thread stochastic cohort noise around the
+# deterministic -10% (Control) and -8.4% (VV ECMO) offsets at 1.5 min.
+stopifnot(all(abs(c_at_90s$pct_diff) < 25))
+```
+
+For the same peak-to-valley reason, the IV bolus `AUC0-12` (median ~620
+min*mg/L control, ~325 min*mg/L VV ECMO) sits above the observed trapezoidal
+`AUC0-12min` in Table 2 (384 and 258 min*mg/L), where concentrations rose from
+near zero during the first minute rather than starting at `Dose / Vc`.
+
+# Assumptions and deviations
+
+- **Clearance units corrected from `L/h` to `L/min`.** Table 3 and Section
+  3.2.3 print `Cl = 0.39 L/h` and `Q = 0.33 L/h`, while time in the Monolix
+  dataset and in Figures 3, 4, 5, and S1D is in minutes and AUCs are in
+  `min*mg/L`. Encoding `Cl` and `Q` in `L/min` reproduces the exact population
+  prediction stacks in Supplementary Figure S1A (`199.4`, `147.3`, `111.2`,
+  `86.2 mg/L` control; `77.6`, `66.0`, `56.5`, `48.7 mg/L` VV ECMO), the
+  Figure 4 PC-VPC bands, Table 4 AUCs, and Figure 5 Monte Carlo simulations.
+- **Monolix exponential covariate form.** Section 3.2.3 prints the categorical
+  covariate betas as bases (`Cl = 0.39 x (0.69)^ECMO`,
+  `Vc = 1.09 x (1.1)^ECMO`), which would lower clearance and increase AUC on
+  VV ECMO, contradicting every experimental and simulated result in the paper.
+  The packaged model uses the standard Monolix 2020.R1 log-linear form
+  `CL = 0.39 * exp(0.69 * ECMO_STATUS)` and
+  `Vc = 1.09 * exp(1.10 * ECMO_STATUS)`.
+- **Peak-to-valley IV bolus fit and `Cmax` at `t = 0`.** Because Monolix was
+  fitted to post-peak arterial concentrations without a circulatory transit
+  compartment, simulated IV bolus `Cmax` at `t = 0` (`Dose / Vc`) is higher
+  than the observed arterial `Cmax` at `Tmax = 60-90 s` (Tables 2 and 4), and
+  `AUC0-12` includes the 0-1 min bolus wedge. Simulated concentrations at
+  `1.5 min` match Table 4 `Cmax` within ~10%, and `AUC0-inf` matches Table 4
+  `AUC` within ~10% (Control) and ~4% (VV ECMO).
+- **Between-subject variability conversion.** Table 3 reports `omega Cl = 34.8%`
+  and `omega Vc = 34.0%` and its caption specifies CV% of the non-log-transformed
+  parameter; these are converted via `omega^2 = log(CV^2 + 1)` to `0.1143` and
+  `0.1094`. If Table 3 instead reported raw Monolix log-scale SDs multiplied by
+  100 (`0.348^2 = 0.1211`, `0.340^2 = 0.1156`), the variance difference is under
+  6% and has negligible impact on Figure 4 or Figure 5 quantiles.
+- **Specimen terminology.** Methods (Sections 2.2.4, 2.3) and Section 3.2.3
+  specify porcine plasma assayed by LC-MS/MS; Section 3.2.2 informally refers to
+  "108 serum samples". `compartmentData` records `specimen = "plasma"`.
+- **Companion in vitro study.** The closed-loop PBS adsorption experiment
+  (Section 3.1, Figure 2) was analyzed by ANOVA only; no compartmental PK model
+  was reported for it.
+- **No correction notice** or linked erratum was present in the Europe PMC
+  JATS XML record (`PMC9147299.1`) as of 2026-12-27.

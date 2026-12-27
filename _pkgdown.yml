@@ -404,6 +404,8 @@ navbar:
         href: articles/Stricker_2015_aminocaproic_acid.html
       - text: "AminocaproicAcid (Stricker 2013)"
         href: articles/Stricker_2013_aminocaproicAcid.html
+      - text: "Amiodarone pig (Lescroart 2022)"
+        href: articles/Lescroart_2022_amiodarone_pig.html
       - text: "Amisulpride (Hopkins 2024)"
         href: articles/Hopkins_2024_amisulpride.html
       - text: "Amisulpride (Li 2023)"
@@ -13277,6 +13279,7 @@ articles:
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
+  - articles/Lescroart_2022_amiodarone_pig
   - articles/Leshinsky_2017_caspofungin_cat
   - articles/Lestini_2015_tgfbinhibitor
   - articles/Leung_2023_tenofovir_emtricitabine
