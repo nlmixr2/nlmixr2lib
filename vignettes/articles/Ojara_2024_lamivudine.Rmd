@@ -151,7 +151,7 @@ theta_vec <- setNames(ui$theta, names(ui$theta))
 
 solve_typical <- function(rcb) {
   th <- theta_vec
-  th[["lkp_csf"]] <- log(rcb)
+  th[["lppc"]] <- log(rcb)
   out <- rxode2::rxSolve(mod, events = ev_typ, params = th, omega = NA,
                          keep = "treatment") |>
     as.data.frame()
@@ -651,7 +651,7 @@ infant <- infant |>
 # Typical-value (deterministic) versions, evaluated at the Table 1 medians. These
 # are exactly reproducible -- no cohort draw enters them -- so they carry the
 # tight regression assertions below.
-dose_infant_typ <- exp(theta_vec[["lkp_csf"]]) *
+dose_infant_typ <- exp(theta_vec[["lppc"]]) *
   (300 / exp(theta_vec[["lcl"]]) / 24) * milk_intake   # mg/kg/day
 css_v1_typ <- infant_css(dose_infant_typ, 3.60, 13.0)
 css_v2_typ <- infant_css(dose_infant_typ, 5.17, 73.5)
