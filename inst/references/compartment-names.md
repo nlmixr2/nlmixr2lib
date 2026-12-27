@@ -307,7 +307,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Type:** compartment
 - **Role:** Interstitial-fluid physiologic compartment used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes.
 - **Source aliases:** none.
-- **Example models:** `PerezRuixo_2025_posdinemab.R`.
+- **Example models:** `PerezRuixo_2025_posdinemab.R`; `Nixon_2022_ketoprofen_pge2_piglet.R` (subcutaneous ISF S-(+)-ketoprofen CONCENTRATION driven by plasma, `d/dt(isf) = kin_isf * Cc - kout_isf * isf`, observed as `Cisf`; it does not deplete `central`).
 
 ### ecf (**canonical brain / tumor extracellular-fluid compartment**)
 - **Type:** compartment
@@ -1023,7 +1023,7 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
   - `E` -- Guan 2020 Equation 9, total serum cortisol.
   - `Cort` / `CORT` -- Krzyzanski 2021 Eqs. 1-7 and `MOESM1_ESM.txt` (`LOG(CORT0 + A(6))`), total plasma cortisol in ng/mL.
   - `CTS` -- Yu 2026 Table III subscript for plasma cortisol (`kout_CTS`).
-- **Example models:** `Guan_2020_oxitriptan.R` (algebraic: the Equation 8 cosine-plus-trend baseline plus a linear 5-HTP effect, ng/mL), `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL), `Krzyzanski_2021_corticosteroids_cortisol.R` (circadian adrenal pool `cortisol_adrenal` plus constant non-suppressible floor `cort0`, ng/mL).
+- **Example models:** `Guan_2020_oxitriptan.R` (algebraic: the Equation 8 cosine-plus-trend baseline plus a linear 5-HTP effect, ng/mL), `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL), `Krzyzanski_2021_corticosteroids_cortisol.R` (circadian adrenal pool `cortisol_adrenal` plus constant non-suppressible floor `cort0`, ng/mL), `Nixon_2022_ketoprofen_cortisol_piglet.R` and `Nixon_2022_flunixin_cortisol_piglet.R` (indirect-response state with inhibited production, in percent of the time-matched untreated control group rather than a concentration; `units` and `compartmentData` say so).
 - **Notes:** Named for the analyte, like the other biomarker outputs, and not `Cc`, which stays the dosed drug's concentration in a model that carries both. When the drug administered IS cortisol (hydrocortisone replacement), the plasma concentration is the ordinary `Cc`. The unbound fraction is the separate output [[Cfree_cortisol]].
 
 

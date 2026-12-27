@@ -6262,6 +6262,8 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Flunixin cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Flunixin cortisol piglet (Nixon 2022)"
+        href: articles/Nixon_2022_nsaid_piglet_castration.html
       - text: "Flunixin horse (Kuroda 2022)"
         href: articles/Kuroda_2022_flunixin_horse.html
       - text: "Flunixin swine pbpk (Chou 2022)"
@@ -8094,6 +8096,10 @@ navbar:
         href: articles/Barter_2025_ketamine_rabbit.html
       - text: "Ketoprofen (Park 2001)"
         href: articles/Park_2001_ketoprofen.html
+      - text: "Ketoprofen cortisol piglet (Nixon 2022)"
+        href: articles/Nixon_2022_nsaid_piglet_castration.html
+      - text: "Ketoprofen pge2 piglet (Nixon 2022)"
+        href: articles/Nixon_2022_nsaid_piglet_castration.html
       - text: "Ketoprofen trout im (Greene 2020)"
         href: articles/Greene_2020_ketoprofen.html
       - text: "Ketoprofen trout iv (Greene 2020)"
@@ -20091,6 +20097,7 @@ articles:
   - articles/Niu_2020_caspofungin
   - articles/Niu_2021_nifedipine
   - articles/Nixon_2018_flubendazole_mouse
+  - articles/Nixon_2022_nsaid_piglet_castration
   - articles/Noe_1996_factor_viii
   - articles/Noh_2017_succinylMacrolactinA
   - articles/Noh_2018_indobufen
