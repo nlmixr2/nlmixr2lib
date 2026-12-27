@@ -4338,6 +4338,8 @@ navbar:
         href: articles/Wiczling_2016_dexmedetomidine.html
       - text: "Dexmedetomidine (vanDijkman 2019)"
         href: articles/vanDijkman_2019_dexmedetomidine.html
+      - text: "Dexmedetomidine dog (Levionnois 2022)"
+        href: articles/Levionnois_2022_dexmedetomidine_dog.html
       - text: "Dexmedetomidine piglet (Ezzati 2014)"
         href: articles/Ezzati_2014_dexmedetomidine_piglet.html
       - text: "Dexmedetomidine pilot (vanDijkman 2019)"
@@ -19432,6 +19434,7 @@ articles:
   - articles/Leung_2023_tenofovir_emtricitabine
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
+  - articles/Levionnois_2022_dexmedetomidine_dog
   - articles/Levitt_2002_propranolol_pbpk
   - articles/Levitt_2005_propofol_pbpk
   - articles/Levitt_2006_ramipril
