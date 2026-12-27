@@ -4763,6 +4763,18 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Example models:** `Fokkink_2022_immunoglobulin.R` (IVIg clearance multiplied by `e_score_gbs_disability_34_cl = 1.22` for GBS-DS 3-4 and `e_score_gbs_disability_5_cl = 1.83` for GBS-DS 5, reference 0-2; founding example).
 - **Notes:** Member of the `SCORE_<INSTRUMENT>` family (`SCORE_NIHSS`, `SCORE_GCS`, `SCORE_MGADL`, ...). The instrument is spelled out rather than registered as the `GBSDS` acronym. A score of 6 (death) has no PK meaning; Fokkink 2022 disregarded it. Distinct from the Medical Research Council sum score of limb strength (0-60, higher is better), which GBS studies record alongside and which needs its own canonical if a model uses it.
 
+### SCORE_EDSS (**canonical for Expanded Disability Status Scale score**)
+- **Description:** Kurtzke Expanded Disability Status Scale (EDSS) score, the standard rating of neurological disability in multiple sclerosis. It runs from 0 (normal neurological examination) to 10 (death due to MS) in steps of 0.5, combining eight functional-system scores with ambulation. Higher is worse. Units: EDSS points, 0-10.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous; the centring value is read from the model equations. Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_EDSS]]$notes`, following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix.
+- **Source aliases:**
+  - `EDSSB` -- baseline EDSS, the NONMEM `$INPUT` name in the Valenzuela 2022 exposure-ARR control stream.
+  - `EDSS` -- the current-visit score.
+- **Example models:** `Valenzuela_2022_ponesimod_arr.R` (baseline EDSS centred on 2.5 as a multiplicative linear effect on the arm-specific mean annualized relapse rate: +31.1% per point in the ponesimod arm, +14.7% per point in the teriflunomide arm).
+- **Notes:** Member of the `SCORE_<INSTRUMENT>` family. The scale is ordinal with unequal clinical steps (scores below 4.5 are driven by the functional systems, scores of 4.5 and above by walking ability), but exposure-response models enter it as a continuous covariate. Spelled with the instrument's universal abbreviation, as `SCORE_NIHSS` and `SCORE_MMSE` are.
+
 ### SCORE_NIHSS_PREV (**canonical for previous-occasion NIHSS total score**)
 - **Description:** NIHSS total score recorded at the immediately preceding observation occasion, on the RAW 0-42 scale (lower is better). A Markov-state predictor: it conditions the current occasion's transition probabilities and score reconstruction on the score the subject was last observed at, which is what makes a non-monotonic assessment-scale trajectory tractable as a sequence of discrete transitions. Time-varying per observation. Units: NIHSS points, 0-42.
 - **Units:** (score)
@@ -8568,6 +8580,17 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `AUCss` -- source spelling in `Gong_2023_pemigatinib_creatinine.R`, `Gong_2023_pemigatinib_phosphate.R`; no value transformation.
 - **Example models:** `Gong_2023_pemigatinib_creatinine.R`, `Gong_2023_pemigatinib_phosphate.R`.
 - **Notes:** Static (time-fixed) drug-exposure covariate. Gong 2023 Methods 'Exposure-response evaluation': NONMEM 7.5 was used to simulate a dense steady-state post hoc concentration-time profile for each patient using the updated population PK model, and AUCss was derived from it by noncompartmental methods; the exposure-response regressions were then run in SAS 9.4 on those per-subject AUCss values. Reference values from the paper: the mean AUCss at the 13.5 mg once-daily dose is 2850 h*nM (Results, 'Exposure-response analysis of efficacy'); the observed AUCss quartile boundaries in the CCA efficacy population were 817, 1828, 2351, 3104, and 8446 h*nM (Figure 3b). Set AUC_PEMI = 0 to recover the untreated condition, where the Emax term vanishes and the predicted change from baseline is zero.
+
+### AUC_PONESIMOD (**canonical for per-subject steady-state ponesimod AUC over the 24 h dosing interval**)
+- **Description:** Per-subject steady-state ponesimod plasma AUC over the 24 h dosing interval at the maintenance dose.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous; the centring value is read from the model equations.
+- **Source aliases:**
+  - `AUCSS` / `AUCss` -- Valenzuela 2022 CUAL control stream and text; no value transformation.
+- **Example models:** `Valenzuela_2022_ponesimod_cual.R` (log-linear effect on the ponesimod-arm mean CUAL rate, `1 + e_auc_rbase * log(AUC_PONESIMOD / 3687)`, slope -0.700).
+- **Notes:** Member of the `AUC_<DRUG>` family. Valenzuela 2022 derived it as the individual dose / CL, with CL the maximum a posteriori estimate from the ponesimod population PK model, at the 20 mg once-daily dose; mean 3749 ng*h/mL (CV 22.9%), median 3687 ng*h/mL. Set to 0 for a patient not on ponesimod (a comparator arm), where the source model switches the exposure effect off.
 
 ### AUC_PEMETREXED (**canonical for model-predicted pemetrexed plasma AUC from 0 to 24 h after a single cycle dose**)
 - **Description:** Per-patient pemetrexed plasma AUC from 0 to 24 h after the cycle-1 dose, used as a time-fixed exposure covariate in exposure-toxicity models. In the founding model it is predicted by the authors' PK-Sim PBPK model from patient characteristics (race, age, sex, height, weight, BMI, BSA, eGFR) and the administered dose, with no measured concentrations; the PBPK model itself is not shipped. Units: Document per-model via `covariateData[[AUC_PEMETREXED]]$units`.
@@ -15051,6 +15074,28 @@ fit per-record event counts (e.g., daily or monthly seizure counts) with
 optional dependence on the previous-period count. Register names retain
 their source-paper conventions where those names are unambiguous and
 readable.
+
+### GADOLINIUM_T1_LESIONS_BL (**canonical for baseline count of gadolinium-enhancing T1 MRI lesions**)
+- **Description:** Number of gadolinium-enhancing (Gd+) T1-weighted lesions on the baseline brain MRI of a multiple sclerosis patient, a marker of active inflammation at study entry. Time-fixed per subject. Units: lesions.
+- **Units:** lesions
+- **Type:** count
+- **Scope:** general
+- **Reference category:** n/a -- entered uncentred (reference 0 lesions) in the founding model.
+- **Source aliases:**
+  - `T1B` -- Valenzuela 2022 control stream and Table 1 ('T1 gadolinium-enhancing (Gd+) lesions').
+- **Example models:** `Valenzuela_2022_ponesimod_cual.R` (multiplicative linear effect +55.2% per lesion on the mean annualized CUAL rate of both arms).
+- **Notes:** A per-subject baseline covariate, distinct from the `cel_count` output (the Gd+ T1 lesion count at a follow-up scan, modelled as an endpoint). Heavily right-skewed: in OPTIMUM the median was 0 and the mean 1.97 (range 0-69). The Valenzuela 2022 control stream coded a missing value as -99 and set its factor to 1, which equals supplying 0.
+
+### COMBINED_UNIQUE_ACTIVE_LESIONS_RATE (**canonical for annualized count of combined unique active MRI lesions**)
+- **Description:** A multiple sclerosis patient's cumulative number of combined unique active lesions (CUAL: new gadolinium-enhancing T1 lesions plus new or enlarging T2 lesions, without double counting) from baseline to the last MRI, divided by the years to that MRI. Used as a per-subject covariate carrying MRI disease activity into a clinical-endpoint model. Units: lesions/year.
+- **Units:** lesions/year
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- continuous; the centring value is read from the model equations.
+- **Source aliases:**
+  - `CUAL` -- Valenzuela 2022 exposure-ARR control stream, `CUAL = CUALN * 365.25 / CUALD` (count over days to the last MRI).
+- **Example models:** `Valenzuela_2022_ponesimod_arr.R` (linear effect on the annualized relapse rate centred on 0.86 lesions/year, slope 0.0801 per lesion/year).
+- **Notes:** The observed rate of the endpoint modelled by `Valenzuela_2022_ponesimod_cual.R`; for prediction the source paper chains the two models, supplying the expected CUAL rate in place of the observed one. When the count is missing the source control stream switched the effect off, which equals supplying the centring value.
 
 ### TRT_PHASE (**canonical for double-blind active-treatment-phase indicator**)
 - **Description:** 1 = the record falls within the active treatment phase (drug effects -- and, in a placebo-controlled trial, placebo effects -- are switched on); 0 = baseline / run-in / off-treatment (those effects are zeroed). Covers a double-blind treatment period and, more generally, any on-treatment window whose start is carried as a time-varying data column (e.g. 1 from the first dose onwards).
@@ -24994,6 +25039,18 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Briggs_2023_dupilumab_easi.R` (linear effects +0.0233 on the transformed-scale EASI baseline and -0.166 on the placebo Pmax), `Briggs_2023_dupilumab_iga.R` (linear effect -0.102 on the placebo Pmax).
 - **Notes:** Member of the `PRIOR_<class>` family. **Distinct from `PRIOR_SYSTEMIC`**, which is prior systemic ANTICANCER therapy, and from `PRIOR_BIO` (prior biologics) and `PRIOR_TNF`; in atopic dermatitis the flag marks patients whose disease was inadequately controlled by, or unsuitable for, conventional systemic therapy. The source papers do not always list which agents count; record the source definition in `covariateData[[PRIOR_SYSTEMIC_IMMUNOTHERAPY]]$notes`.
 
+### PRIOR_DISEASE_MODIFYING_THERAPY (**canonical for previous disease-modifying therapy indicator in multiple sclerosis**)
+- **Description:** 1 = the patient had previously been treated with a disease-modifying therapy (DMT) for multiple sclerosis (an interferon beta, glatiramer acetate, an S1P modulator, a monoclonal antibody, etc.) before the analysed treatment; 0 = treatment-naive for DMTs.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no previous DMT).
+- **Source aliases:**
+  - `STRAFA2` -- the randomization stratification factor carried in the Valenzuela 2022 exposure-ARR control stream; Table 2 names the effect 'Previous DMT on treatment means'.
+  - `DMT` / `previous DMT` -- Valenzuela 2022 Table 1.
+- **Example models:** `Valenzuela_2022_ponesimod_arr.R` (multiplicative +36.0% on the mean annualized relapse rate of both arms).
+- **Notes:** Member of the `PRIOR_<class>` family. The look-back window (any time, or within the last 2 years) differs between trials; record the source definition in `covariateData[[PRIOR_DISEASE_MODIFYING_THERAPY]]$notes`. Distinct from `PRIOR_SYSTEMIC_IMMUNOTHERAPY` (immune-mediated skin disease) and `PRIOR_BIO` (prior biologics).
+
 ### PRIOR_ALKI (**canonical for prior ALK-inhibitor therapy indicator**)
 - **Description:** 1 = the subject received an anaplastic lymphoma kinase (ALK) tyrosine-kinase-inhibitor therapy (crizotinib, ceritinib, alectinib, brigatinib, lorlatinib, ensartinib, or an equivalent) before enrolment in the current study; 0 = ALK-inhibitor-naive. Time-fixed per subject. Distinguishes previously-treated from treatment-naive ALK-positive non-small-cell-lung-cancer patients, a split that drives both response rate and, in some analyses, apparent disposition.
 - **Units:** (binary)
@@ -33951,6 +34008,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `Treatment with E` / `Treatment with ephedrine` -- Dings 2026 Tables A1, A3 and A4 row labels.
 - **Example models:** `Dings_2026_cafedrine_theodrenaline_ephedrine.R` (raises the maximum attainable heart rate by a fraction of 0.15 and lowers all three EC50 values by a fraction of 0.711, both via the paper's `1 + COV * theta` categorical form), `Dings_2026_neonatal_acidosis.R` (+2.64 mmol/L base excess and +5.46 mg/dL lactate relative to untreated).
 - **Notes:** Specific scope (a per-drug arm indicator). The `TRT_` prefix distinguishes a patient-level randomised / assigned treatment indicator from the bare-INN MBMA arm indicators (`NAPROXEN`, `TRAMADOL`, `TAPENTADOL`) and from the `CONMED_<INN>` concomitant-medication family; use `TRT_<INN>` when the drug is the study treatment under investigation. Pairs with `TRT_CAFEDRINE_THEODRENALINE`; the two are mutually exclusive per subject.
+
+### TRT_PONESIMOD (**canonical for ponesimod randomized-arm indicator**)
+- **Description:** 1 = the patient was randomized to ponesimod; 0 = randomized to the comparator arm of the trial.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (comparator arm; teriflunomide 14 mg once daily in OPTIMUM).
+- **Source aliases:**
+  - `TRTN` / `FL1` -- Valenzuela 2022 control streams (`FL1 = 1` when `TRTN = 1`, ponesimod).
+- **Example models:** `Valenzuela_2022_ponesimod_arr.R`, `Valenzuela_2022_ponesimod_cual.R` (selects the arm-specific mean count rate and arm-specific covariate effects).
+- **Notes:** Member of the `TRT_<DRUG>` randomized-arm family (`TRT_CANAGLIFLOZIN`, `TRT_SORAFENIB`). In OPTIMUM both arms are active drugs, so the arm-specific parameters name the drug (`lrbase_ponesimod` / `lrbase_teriflunomide`) rather than the `drug` / `placebo` stratum levels.
 
 ### TRT_TOZINAMERAN (**canonical for BNT162b2 (tozinameran) vaccine-product indicator**)
 - **Description:** Binary vaccine-product indicator: 1 = the subject's mRNA COVID-19 vaccine (the primary series, or the booster where the model is of a booster response; documented per model) was BNT162b2 (tozinameran, Pfizer-BioNTech Comirnaty), 0 = it was another vaccine. A per-subject property of the vaccine received.

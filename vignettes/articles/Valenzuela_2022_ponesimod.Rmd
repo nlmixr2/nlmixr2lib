@@ -1,0 +1,492 @@
+---
+title: "Ponesimod relapse rate and MRI lesion exposure-response (Valenzuela 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ponesimod relapse rate and MRI lesion exposure-response (Valenzuela 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Valenzuela et al. analysed the exposure-response of the two efficacy
+endpoints of OPTIMUM, the phase III trial that compared the S1P1 receptor
+modulator ponesimod 20 mg once daily with teriflunomide 14 mg once daily for
+108 weeks in relapsing multiple sclerosis. Two negative-binomial count models
+were fitted separately in NONMEM 7.3 (Laplacian, -2 log-likelihood), and the
+paper chains them to relate ponesimod exposure to relapses:
+
+* `Valenzuela_2022_ponesimod_cual` -- the cumulative number of combined
+  unique active MRI lesions (CUAL: new T1 gadolinium-enhancing plus new or
+  enlarging T2 lesions) up to the last scan. In the ponesimod arm the mean
+  falls log-linearly with the steady-state ponesimod AUC (`AUC_PONESIMOD`).
+* `Valenzuela_2022_ponesimod_arr` -- the number of confirmed relapses over
+  the time on study. Exposure has no direct effect; the annualized relapse
+  rate (ARR) rises linearly with the patient's annualized CUAL
+  (`COMBINED_UNIQUE_ACTIVE_LESIONS_RATE`).
+
+Each patient contributes one count per model, and neither model has a time
+course or a random effect. The mean count is an annualized rate times the
+follow-up in years, so the observation record is placed at the follow-up time
+`t` in years. The negative-binomial variance is `mean + ovdp * mean^2`.
+
+* Citation: `r readModelDb("Valenzuela_2022_ponesimod_arr")()$reference`
+* Article: <https://doi.org/10.1002/psp4.12778> (open access, PMC9574745)
+
+# Population
+
+OPTIMUM randomized 1133 patients aged 18 to 55 years with relapsing MS and
+EDSS up to 5.5; 1131 were treated (565 ponesimod, 566 teriflunomide). Ponesimod
+was up-titrated from 2 mg over 14 days to the 20 mg maintenance dose. The ARR
+analysis used all 1131 treated patients; the CUAL analysis the 1075 with a
+baseline and at least one post-baseline MRI. Table 1 of the paper gives the
+baseline characteristics: median weight 69 kg, 65% female, 92.4% White not
+Hispanic, median EDSS 2.5, 43% with previous disease-modifying therapy (DMT)
+and median 0 (mean 1.97) gadolinium-enhancing T1 lesions.
+
+```{r population}
+str(readModelDb("Valenzuela_2022_ponesimod_arr")()$population[
+  c("n_subjects", "age_range", "weight_range", "sex_female_pct", "disease_state")
+])
+```
+
+# Source trace
+
+The supplement (Text S1) holds both final NONMEM control streams. The CUAL
+stream's `$THETA` values equal Table 3; the ARR stream's `$THETA` values differ
+from Table 2 and are its initial estimates, so Table 2 is used.
+
+| Item | Value | Source |
+|---|---|---|
+| ARR: ponesimod mean (`lrbase_ponesimod`) | 0.174 relapses/year | Table 2; ARR THETA(1) |
+| ARR: teriflunomide mean (`lrbase_teriflunomide`) | 0.226 relapses/year | Table 2; ARR THETA(2) |
+| ARR: overdispersion (`lovdp`) | 0.639 | Table 2; ARR THETA(3) |
+| ARR: CUAL slope (`e_cual_rbase`) | 0.0801 per lesion/year | Table 2; ARR THETA(4) |
+| ARR: EDSS on ponesimod mean (`e_edss_rbase_ponesimod`) | 31.1% per point | Table 2; ARR THETA(5) |
+| ARR: EDSS on teriflunomide mean (`e_edss_rbase_teriflunomide`) | 14.7% per point | Table 2; ARR THETA(6) |
+| ARR: previous DMT (`e_prior_dmt_rbase`) | 36.0% | Table 2; ARR THETA(7) |
+| ARR: weight on teriflunomide mean (`e_wt_rbase_teriflunomide`) | -0.895% per kg | Table 2; ARR THETA(8) |
+| ARR equation `ARR = mean * (1 + (CUAL - 0.86) * slope)` | centred on median CUAL 0.86 | Results equation; ARR `$PRED` |
+| ARR covariate centring: EDSS 2.5, weight 69 kg | | Table 2 footnote; ARR `$PRED` |
+| CUAL: ponesimod mean (`lrbase_ponesimod`) | 0.874 lesions/year | Table 3; CUAL THETA(1) |
+| CUAL: teriflunomide mean (`lrbase_teriflunomide`) | 1.56 lesions/year | Table 3; CUAL THETA(2) |
+| CUAL: overdispersion (`lovdp`) | 1.98 | Table 3; CUAL THETA(3) |
+| CUAL: log AUCss slope (`e_auc_rbase`) | -0.700 | Table 3; CUAL THETA(4) |
+| CUAL: age (`e_age_rbase`) | -4.22% per year | Table 3; CUAL THETA(5) |
+| CUAL: baseline Gd+ T1 lesions (`e_t1gd_rbase`) | 55.2% per lesion | Table 3; CUAL THETA(6) |
+| CUAL: male sex, teriflunomide arm (`e_male_rbase_teriflunomide`) | 0.612 | Table 3; CUAL THETA(7) |
+| CUAL equation `mean * [1 + slope * log(AUCss / 3687)]` | 3687 = median AUCss | Results equation; CUAL `$PRED` |
+| CUAL covariate centring: age 37 years, T1B 0, female reference | | CUAL `$PRED` (`SEX = 1` 'Most common') |
+| Negative binomial, size `1 / ovdp`, mean `rate * years` | | both `$PRED` blocks (`LTRM1`, `LTRM2`, `LAMB`) |
+
+# Typical values at the cohort covariate means
+
+Every covariate factor in both models is linear in its covariate, and the
+models multiply independent factors. So the cohort-mean rate is the rate of a
+virtual patient carrying each arm's mean covariates (Table 1), up to the
+correlation between covariates. For the log-linear exposure term the mean of
+`log(AUCss)` is the log of the geometric mean, here derived from the reported
+mean of 3749 ng*h/mL and CV of 22.9% under a log-normal assumption.
+
+```{r mean-covariates}
+auc_gm <- 3749 / sqrt(1 + 0.229^2)
+arm_means <- data.frame(
+  id = 1:2,
+  time = 1, # one year: the mean count equals the annualized rate
+  evid = 0,
+  amt = 0,
+  arm = c("Ponesimod 20 mg", "Teriflunomide 14 mg"),
+  TRT_PONESIMOD = c(1, 0),
+  AUC_PONESIMOD = c(auc_gm, 0),
+  AGE = c(36.63, 36.79),
+  GADOLINIUM_T1_LESIONS_BL = c(1.87, 2.07),
+  SEXF = c(0.642, 0.657),
+  SCORE_EDSS = c(2.56, 2.56),
+  PRIOR_DISEASE_MODIFYING_THERAPY = c(0.427, 0.433),
+  WT = c(71.62, 70.91)
+)
+mod_cual <- rxode2::rxode2(readModelDb("Valenzuela_2022_ponesimod_cual"))
+mod_arr <- rxode2::rxode2(readModelDb("Valenzuela_2022_ponesimod_arr"))
+
+cual_typ <- rxode2::rxSolve(mod_cual, arm_means, returnType = "data.frame")
+stopifnot(!anyNA(cual_typ$cual_rate))
+arm_means$COMBINED_UNIQUE_ACTIVE_LESIONS_RATE <- cual_typ$cual_rate
+arr_typ <- rxode2::rxSolve(mod_arr, arm_means, returnType = "data.frame")
+stopifnot(!anyNA(arr_typ$arr))
+
+typ <- data.frame(
+  Arm = arm_means$arm,
+  cual_model = cual_typ$cual_rate,
+  cual_obs = c(1.80, 4.00),
+  arr_model = arr_typ$arr,
+  arr_paper = c(0.22, 0.32),
+  arr_obs = c(0.24, 0.35)
+)
+typ |>
+  dplyr::rename(
+    "CUAL/year, model" = cual_model,
+    "CUAL/year, observed (Fig. 3)" = cual_obs,
+    "ARR, model" = arr_model,
+    "ARR, paper prediction (Discussion)" = arr_paper,
+    "ARR, observed (Fig. 1)" = arr_obs
+  ) |>
+  knitr::kable(digits = 3)
+
+# A transcription error in a mean, an effect or a centring value moves these
+# by tens of percent.
+stopifnot(
+  abs(typ$cual_model / typ$cual_obs - 1) < 0.05,
+  abs(typ$arr_model / typ$arr_paper - 1) < 0.05
+)
+```
+
+The chained models give 0.22 and 0.33 relapses/year, the 0.22 and 0.32 the
+paper's Discussion reports for ponesimod at the median AUCss and for
+teriflunomide, and the predicted mean CUAL matches the observed means of
+Figure 3. The predicted ARRs sit slightly below the observed 0.24 and 0.35, as
+the orange predicted means in Figure 1 of the paper do.
+
+The Results text also gives the reference (pre-covariate) CUAL model: means
+1.70 (ponesimod) and 3.89 (teriflunomide) lesions/year and a log AUCss slope of
+-0.958, with CUAL falling from 2.69 to 2.03 lesions/year as AUCss rises from
+2000 to 3000 ng*h/mL. Solving the packaged structure with those values and the
+covariate effects switched off confirms the natural logarithm and the
+centring on 3687 ng*h/mL.
+
+```{r reference-model}
+ref_events <- data.frame(
+  id = 1:2, time = 1, evid = 0, amt = 0, TRT_PONESIMOD = 1,
+  AUC_PONESIMOD = c(2000, 3000), AGE = 37, GADOLINIUM_T1_LESIONS_BL = 0, SEXF = 1
+)
+ref_sim <- rxode2::rxSolve(
+  mod_cual, ref_events,
+  params = c(lrbase_ponesimod = log(1.70), e_auc_rbase = -0.958),
+  returnType = "data.frame"
+)
+ref_sim$cual_rate
+stopifnot(abs(ref_sim$cual_rate - c(2.69, 2.03)) < 0.01)
+```
+
+# Exposure-response curves (Figure 2)
+
+Figure 2 of the paper shows the typical curves. Here they are drawn for a
+patient with the whole cohort's mean covariates (age 36.71 years, 1.97
+baseline Gd+ T1 lesions, 65% female, EDSS 2.56, 43% previous DMT, 71.27 kg).
+
+```{r figure2, fig.height = 7}
+cohort_mean <- list(
+  AGE = 36.71, GADOLINIUM_T1_LESIONS_BL = 1.97, SEXF = 0.650,
+  SCORE_EDSS = 2.56, PRIOR_DISEASE_MODIFYING_THERAPY = 0.430, WT = 71.27
+)
+auc_grid <- seq(2000, 6000, by = 50)
+grid <- data.frame(
+  id = seq_along(auc_grid) + 1L, time = 1, evid = 0, amt = 0,
+  TRT_PONESIMOD = 1, AUC_PONESIMOD = auc_grid
+)
+grid <- rbind(
+  data.frame(id = 1L, time = 1, evid = 0, amt = 0, TRT_PONESIMOD = 0, AUC_PONESIMOD = 0),
+  grid
+)
+for (nm in names(cohort_mean)) grid[[nm]] <- cohort_mean[[nm]]
+cual_curve <- rxode2::rxSolve(mod_cual, grid, returnType = "data.frame")
+stopifnot(!anyNA(cual_curve$cual_rate))
+grid$COMBINED_UNIQUE_ACTIVE_LESIONS_RATE <- cual_curve$cual_rate
+arr_curve <- rxode2::rxSolve(mod_arr, grid, returnType = "data.frame")
+stopifnot(!anyNA(arr_curve$arr))
+
+curves <- data.frame(
+  AUC = grid$AUC_PONESIMOD, trt = grid$TRT_PONESIMOD,
+  cual = cual_curve$cual_rate, arr = arr_curve$arr
+)
+teri <- curves[curves$trt == 0, ]
+pone <- curves[curves$trt == 1, ]
+
+# Reference (pre-covariate) CUAL model of the Results text, for comparison
+pone$cual_reference <- 1.70 * (1 - 0.958 * log(pone$AUC / 3687))
+
+p_c <- ggplot(pone, aes(AUC, cual)) +
+  geom_line(colour = "navy") +
+  geom_line(aes(y = cual_reference), colour = "navy", linetype = "dashed") +
+  geom_point(data = teri, colour = "orange", size = 3) +
+  labs(x = "Ponesimod AUCss (ng*h/mL)", y = "CUAL/year",
+       title = "(c) Predicted CUAL vs AUCss (teriflunomide at AUCss = 0)") +
+  coord_cartesian(ylim = c(0, 6))
+p_b <- ggplot(pone, aes(AUC, arr)) +
+  geom_line(colour = "navy") +
+  labs(x = "Ponesimod AUCss (ng*h/mL)", y = "ARR (relapses/year)",
+       title = "(b) Predicted ARR vs AUCss, through CUAL") +
+  coord_cartesian(ylim = c(0, 0.8))
+p_c
+p_b
+```
+
+Replicates Figure 2b and 2c of Valenzuela 2022. The solid line is the final
+model at the cohort-mean covariates; the dashed line is the reference
+(pre-covariate) model of the Results text. The teriflunomide point (4.0
+lesions/year) sits where the published panel (c) places it. The final-model
+ponesimod curve runs from about 2.6 lesions/year at 2000 ng*h/mL to 1.2 at
+6000 ng*h/mL; the published curve ends near 0.9, which is the reference model
+(2.70 and 0.91), so panel (c) appears to have been drawn with the reference
+model. The ARR curve is as flat as panel (b), about 0.23 to 0.21 relapses/year
+over the same range.
+
+```{r figure2a}
+cual_grid <- seq(0, 15, by = 0.25)
+ga <- expand.grid(COMBINED_UNIQUE_ACTIVE_LESIONS_RATE = cual_grid, TRT_PONESIMOD = c(0, 1))
+ga$id <- seq_len(nrow(ga))
+ga$time <- 1
+ga$evid <- 0
+ga$amt <- 0
+for (nm in c("SCORE_EDSS", "PRIOR_DISEASE_MODIFYING_THERAPY", "WT")) ga[[nm]] <- cohort_mean[[nm]]
+arr_a <- rxode2::rxSolve(mod_arr, ga, returnType = "data.frame")
+stopifnot(!anyNA(arr_a$arr))
+ga$arr <- arr_a$arr
+ga$Arm <- ifelse(ga$TRT_PONESIMOD == 1, "Ponesimod 20 mg", "Teriflunomide 14 mg")
+ggplot(ga, aes(COMBINED_UNIQUE_ACTIVE_LESIONS_RATE, arr, colour = Arm)) +
+  geom_line() +
+  scale_colour_manual(values = c("Ponesimod 20 mg" = "navy", "Teriflunomide 14 mg" = "orange")) +
+  labs(x = "CUAL/year", y = "ARR (relapses/year)", title = "(a) Predicted ARR vs CUAL") +
+  coord_cartesian(ylim = c(0, 1))
+```
+
+Replicates Figure 2a: the arms start at about 0.19 (ponesimod) and 0.24
+(teriflunomide) relapses/year at zero lesions and rise to about 0.44 and 0.55
+at 15 lesions/year.
+
+# Exposure percentiles
+
+The Discussion reports the reduction relative to teriflunomide at the 5th and
+95th percentiles of the ponesimod AUCss: 40% and 71% for CUAL, 28% and 34% for
+ARR. The paper does not print the percentiles; below they are taken from a
+log-normal with the reported mean and CV, with all other covariates at the
+cohort means.
+
+```{r percentiles}
+sdlog <- sqrt(log(1 + 0.229^2))
+auc_pct <- auc_gm * exp(qnorm(c(0.05, 0.5, 0.95)) * sdlog)
+pe <- data.frame(id = 1:4, time = 1, evid = 0, amt = 0,
+                 TRT_PONESIMOD = c(0, 1, 1, 1), AUC_PONESIMOD = c(0, auc_pct))
+for (nm in names(cohort_mean)) pe[[nm]] <- cohort_mean[[nm]]
+pc <- rxode2::rxSolve(mod_cual, pe, returnType = "data.frame")
+pe$COMBINED_UNIQUE_ACTIVE_LESIONS_RATE <- pc$cual_rate
+pa <- rxode2::rxSolve(mod_arr, pe, returnType = "data.frame")
+stopifnot(!anyNA(pc$cual_rate), !anyNA(pa$arr))
+# Reference (pre-covariate) CUAL model of the Results text: means 1.70 and 3.89
+cual_reference_red <- 100 * (1 - 1.70 * (1 - 0.958 * log(auc_pct / 3687)) / 3.89)
+red <- data.frame(
+  percentile = c("5th", "median", "95th"),
+  auc = auc_pct,
+  cual_red = 100 * (1 - pc$cual_rate[-1] / pc$cual_rate[1]),
+  cual_ref = cual_reference_red,
+  cual_paper = c(40, NA, 71),
+  arr_red = 100 * (1 - pa$arr[-1] / pa$arr[1]),
+  arr_paper = c(28, 31, 34)
+)
+red |>
+  dplyr::rename(
+    "AUCss percentile" = percentile,
+    "AUCss (ng*h/mL)" = auc,
+    "CUAL reduction, final model (%)" = cual_red,
+    "CUAL reduction, reference model (%)" = cual_ref,
+    "CUAL reduction, paper (%)" = cual_paper,
+    "ARR reduction, final model (%)" = arr_red,
+    "ARR reduction, paper (%)" = arr_paper
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  abs(red$arr_red - red$arr_paper) < 3,
+  abs(red$cual_ref[c(1, 3)] - red$cual_paper[c(1, 3)]) < 3
+)
+```
+
+The ARR reductions of the chained final models agree with the paper to within
+about one percentage point. For CUAL the final model gives about 42% and 66%,
+whereas the paper's 40% and 71% are reproduced by the reference
+(pre-covariate) CUAL model of the Results text (means 1.70 and 3.89
+lesions/year, slope -0.958). Together with Figure 2c this indicates that the
+paper's exposure-percentile CUAL reductions were computed with the reference
+model. The packaged model is the final model of Table 3.
+
+# Simulated counts in a virtual cohort
+
+A virtual cohort of 200 patients per arm is drawn from the Table 1
+distributions and followed for 108 weeks. rxode2 truncates the negative-binomial
+size to an integer when it simulates a `dnbinomMu()` endpoint, which would turn
+the CUAL size `1 / 1.98 = 0.505` into 0, so the counts are drawn here in base R
+with `rnbinom(size = 1 / ovdp, mu = lambda)`. Each patient's simulated CUAL
+count, divided by the follow-up, is passed to the ARR model, which is how the
+two models chain in the paper.
+
+```{r cohort}
+set.seed(20221013)
+n_arm <- 200
+draw_bounded <- function(n, fun, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- fun(n)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+follow_up <- 108 * 7 / 365.25
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  time = follow_up,
+  evid = 0,
+  amt = 0,
+  TRT_PONESIMOD = rep(c(1, 0), each = n_arm)
+)
+cohort$arm <- ifelse(cohort$TRT_PONESIMOD == 1, "Ponesimod 20 mg", "Teriflunomide 14 mg")
+cohort$AUC_PONESIMOD <- ifelse(
+  cohort$TRT_PONESIMOD == 1,
+  draw_bounded(nrow(cohort), function(n) rlnorm(n, log(auc_gm), sdlog), 600, 7670),
+  0
+)
+cohort$AGE <- draw_bounded(nrow(cohort), function(n) rnorm(n, 36.71, 0.238 * 36.71), 18, 55)
+cohort$WT <- draw_bounded(nrow(cohort), function(n) rlnorm(n, log(69), 0.224), 38.4, 146)
+cohort$SEXF <- rbinom(nrow(cohort), 1, 0.65)
+cohort$SCORE_EDSS <- round(2 * draw_bounded(nrow(cohort), function(n) rnorm(n, 2.56, 1.20), 0, 5.5)) / 2
+cohort$PRIOR_DISEASE_MODIFYING_THERAPY <- rbinom(nrow(cohort), 1, 0.43)
+cohort$GADOLINIUM_T1_LESIONS_BL <- draw_bounded(
+  nrow(cohort), function(n) rnbinom(n, size = 0.149, mu = 1.97), 0, 69
+)
+
+sim_c <- rxode2::rxSolve(mod_cual, cohort, returnType = "data.frame")
+stopifnot(!anyNA(sim_c$lambda), all(sim_c$lambda >= 0))
+cohort$cual_count <- rnbinom(nrow(cohort), size = sim_c$size, mu = sim_c$lambda)
+cohort$COMBINED_UNIQUE_ACTIVE_LESIONS_RATE <- cohort$cual_count / follow_up
+
+sim_a <- rxode2::rxSolve(mod_arr, cohort, returnType = "data.frame")
+stopifnot(!anyNA(sim_a$lambda), all(sim_a$lambda >= 0))
+cohort$relapse_count <- rnbinom(nrow(cohort), size = sim_a$size, mu = sim_a$lambda)
+
+cohort$cual_lambda <- sim_c$lambda
+cohort$cual_size <- sim_c$size
+cohort$arr_lambda <- sim_a$lambda
+cohort_summary <- cohort |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    mean_t1b = mean(GADOLINIUM_T1_LESIONS_BL),
+    cual_expected = mean(cual_lambda) / follow_up,
+    cual_sim = mean(cual_count) / follow_up,
+    pct_zero_expected = 100 * mean((1 + cual_lambda / cual_size)^(-cual_size)),
+    pct_zero_sim = 100 * mean(cual_count == 0),
+    arr_expected = mean(arr_lambda) / follow_up,
+    arr_sim = mean(relapse_count) / follow_up,
+    .groups = "drop"
+  )
+cohort_summary |>
+  dplyr::rename(
+    Arm = arm,
+    "Mean baseline Gd+ T1 lesions" = mean_t1b,
+    "CUAL/year, expected" = cual_expected,
+    "CUAL/year, simulated" = cual_sim,
+    "No CUAL (%), expected" = pct_zero_expected,
+    "No CUAL (%), simulated" = pct_zero_sim,
+    "ARR, expected" = arr_expected,
+    "ARR, simulated" = arr_sim
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+"Expected" columns average each patient's model mean (and, for the share of
+patients with no CUAL, the negative-binomial probability of a zero count);
+"simulated" columns summarise the drawn counts. The observed values for
+comparison are 1.80 and 4.00 CUAL/year and an ARR of 0.24 and 0.35 (Figures 1
+and 3); about 56% of ponesimod and 43% of teriflunomide patients had no CUAL
+(Figure 3, first histogram bar). The expected CUAL is linear in the baseline
+Gd+ T1 count, so it moves with the sample mean of that heavily skewed
+covariate (table, second column; Table 1 mean 1.97); with 200 patients per arm
+a handful of patients with many baseline lesions shifts it noticeably. The
+virtual cohort also follows every patient for the full 108 weeks, so it
+predicts fewer zero counts than the observed data, in which 17% of patients
+stopped early.
+
+```{r cohort-histogram}
+ggplot(cohort, aes(pmin(cual_count, 15))) +
+  geom_histogram(binwidth = 1, boundary = -0.5, fill = "orange", colour = "white") +
+  facet_wrap(~arm, ncol = 1) +
+  labs(x = "CUAL count to week 108 (15 = 15 or more)", y = "Patients",
+       title = "Simulated CUAL distribution by arm")
+```
+
+Compare with Figure 3 (left) of the paper: both arms are dominated by zero
+counts with a long right tail, heavier in the teriflunomide arm.
+
+# Validation approach
+
+These are count models without a pharmacokinetic component, so there is no
+concentration-time profile for PKNCA to summarise. The model is validated
+instead against the paper's typical values: the observed arm means of CUAL,
+the chained ARR predictions of the Discussion, the reference-model CUAL values
+of the Results text, the Figure 2 curves and the exposure-percentile
+reductions.
+
+# Assumptions and deviations
+
+* **Final ARR estimates from Table 2, not the control stream.** The ARR
+  control stream in Text S1 carries `$THETA` values that differ from Table 2
+  (for example 0.155 vs 0.174 for the ponesimod mean); they are its initial
+  estimates. The CUAL control stream's `$THETA` values equal Table 3.
+* **Figure 2c and the exposure-percentile CUAL reductions.** The packaged
+  CUAL model is the final model of Table 3. The Figure 2c curve and the
+  Discussion's 40% / 71% CUAL reductions at the 5th / 95th AUCss percentiles
+  are reproduced by the reference (pre-covariate) model of the Results text
+  instead, so they are compared against that model above; the final model
+  gives 42% / 66%.
+* **Sex coding.** The CUAL control stream labels `SEX = 1` as the most common
+  category and applies the 0.612 effect when `SEX = 0`. With 65% women in the
+  trial, and the Results stating that men in the teriflunomide arm had the
+  largest mean CUAL, `SEX = 1` is female; the model applies the effect to
+  `1 - SEXF`.
+* **Previous DMT.** The ARR control stream uses the stratification factor
+  `STRAFA2` (0 labelled most common); Table 2 names the effect "Previous DMT on
+  treatment means", and 57% of patients had no previous DMT, so
+  `STRAFA2 = 1` is read as previous DMT.
+* **Units of the ARR CUAL slope.** Table 2 labels the slope
+  "relapses/year/lesion", but in the equation it multiplies
+  `(CUAL - 0.86)` inside `1 + ...`, so it is a fractional change in ARR per
+  lesion/year of annualized CUAL.
+* **Missing covariates.** The control streams switch an effect off when its
+  covariate is missing: a missing baseline Gd+ T1 count (`-99`) gives a factor
+  of 1, the same as supplying 0; a missing CUAL count gives no CUAL effect,
+  the same as supplying 0.86 lesions/year; a non-positive AUCss gives no
+  exposure effect, which is how the teriflunomide arm is coded.
+* **Likelihood approximation.** The control streams compute the log-gamma
+  terms of the negative-binomial likelihood with a Stirling approximation
+  (`LGAM1`, `LGAM2`); the packaged models use rxode2's exact `dnbinomMu()`.
+  This changes no estimate used here.
+* **Linear factors can turn negative outside the data.** The age factor
+  `1 - 0.0422 * (AGE - 37)` reaches zero at 60.7 years, the teriflunomide
+  weight factor at 180.7 kg and the ponesimod exposure factor at an AUCss of
+  about 15,400 ng*h/mL, all outside the studied ranges (18-55 years,
+  38.4-146 kg, AUCss up to about 7,670 ng*h/mL). Do not extrapolate.
+* **Simulated counts.** rxode2 simulation of a `dnbinomMu()` endpoint rounds
+  the size down to an integer (the CUAL size 0.505 becomes 0). Draw counts
+  from the model's `lambda` and `size` with `rnbinom()`, as above.
+* **Virtual cohort.** Table 1 gives means, CVs, medians and ranges only. Age
+  was drawn as normal, weight as log-normal around the median and EDSS as
+  normal rounded to half points, each redrawn inside the observed range; the
+  baseline Gd+ T1 count as negative binomial with the reported mean (1.97) and
+  a size of 0.149 that reproduces its median of 0 and SD of about 5.3; AUCss
+  as log-normal with the reported mean and CV, inside the 600-7670 ng*h/mL
+  range of the Figure 1 strata. Covariates were drawn independently, and every
+  patient was followed for the full 108 weeks although 17% discontinued
+  early.
+* **Arm-specific parameter names.** Both OPTIMUM arms are active drugs, so the
+  arm-specific means and effects name the drug (`lrbase_ponesimod`,
+  `lrbase_teriflunomide`, `e_male_rbase_teriflunomide`, ...) and are declared
+  paper-specific, rather than using the `drug` / `placebo` stratum levels. The
+  CUAL count output `cual_count` is paper-specific too and triggers the
+  convention checker's non-canonical-output warning; a second model of this
+  endpoint is the trigger to register it.

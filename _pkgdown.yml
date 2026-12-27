@@ -12038,6 +12038,10 @@ navbar:
         href: articles/Galimberti_2024_ponatinib.html
       - text: "Ponatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Ponesimod arr (Valenzuela 2022)"
+        href: articles/Valenzuela_2022_ponesimod.html
+      - text: "Ponesimod cual (Valenzuela 2022)"
+        href: articles/Valenzuela_2022_ponesimod.html
       - text: "Ponezumab (Nicholas 2009)"
         href: articles/Nicholas_2009_ponezumab.html
       - text: "Posaconazole (Boonsathorn 2019)"
@@ -21265,6 +21269,7 @@ articles:
   - articles/Valadez_2025_cefepime
   - articles/Valadez_2026_cefepime
   - articles/Valenzuela_2011_oxaliplatin
+  - articles/Valenzuela_2022_ponesimod
   - articles/Valenzuela_2025_loperamide
   - articles/Valenzuela_2025_nipocalimab
   - articles/Valitalo_2013_dexmedetomidine
