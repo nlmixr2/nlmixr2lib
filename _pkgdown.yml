@@ -10396,6 +10396,8 @@ navbar:
         href: articles/Smania_2016_topiramate.html
       - text: "Topotecan (Leger 2004)"
         href: articles/Leger_2004_topotecan.html
+      - text: "Topotecan (Li 2022)"
+        href: articles/Li_2022_topotecan.html
       - text: "Topotecan (Roberts 2016)"
         href: articles/Roberts_2016_topotecan.html
       - text: "Topotecan mouse pbpk (Saleh 2023)"
@@ -13321,6 +13323,7 @@ articles:
   - articles/Li_2021_voriconazole
   - articles/Li_2022_gumokimab
   - articles/Li_2022_paroxetine
+  - articles/Li_2022_topotecan
   - articles/Li_2023_RC88
   - articles/Li_2023_TQB3203
   - articles/Li_2023_amisulpride
