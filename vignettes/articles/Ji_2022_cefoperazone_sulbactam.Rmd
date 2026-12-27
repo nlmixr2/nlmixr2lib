@@ -1,0 +1,737 @@
+---
+title: "Cefoperazone + sulbactam (Ji 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefoperazone + sulbactam (Ji 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ji et al. (2022) developed two independent two-compartment population
+pharmacokinetic (Pop-PK) models -- one for cefoperazone sodium and one for
+sulbactam sodium -- from a Phase I clinical study of a new 3:1
+cefoperazone/sulbactam combination, and paired them with in vitro broth
+microdilution logistic regression classifiers to evaluate probability of
+target attainment (PTA) against *Escherichia coli* and *Klebsiella pneumoniae*
+isolates.
+
+Because the authors fitted cefoperazone and sulbactam in two separate NONMEM
+models with no shared parameters or cross-drug random-effect correlations,
+`nlmixr2lib` provides them as two model files that share this validation
+article:
+
+* **Cefoperazone (`Ji_2022_cefoperazone`)**
+  * Citation: `r rxode2::rxode(readModelDb("Ji_2022_cefoperazone"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ji_2022_cefoperazone"))$description`
+* **Sulbactam (`Ji_2022_sulbactam`)**
+  * Citation: `r rxode2::rxode(readModelDb("Ji_2022_sulbactam"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ji_2022_sulbactam"))$description`
+* Article: [Front Pharmacol. 2022;13:856792](https://doi.org/10.3389/fphar.2022.856792) (PMCID: [PMC9340253](https://pmc.ncbi.nlm.nih.gov/articles/PMC9340253/))
+* Supplementary Material: [Frontiers Supplementary Material](https://www.frontiersin.org/articles/10.3389/fphar.2022.856792/full#supplementary-material)
+
+# Population
+
+The human PK dataset came from a Phase I clinical trial of cefoperazone sodium
+and sulbactam sodium (3:1 ratio) provided by WELMAN Pharmaceutical Co., Ltd.
+Baseline demographics are reported in Table 2 of Ji et al. (2022):
+
+* **Subjects**: 9 healthy young-adult male volunteers (0 females, 9 males; 1 study).
+* **Age**: median 36 years (range 26-45 years).
+* **Body mass index (BMI)**: median 22 kg/m^2 (range 19-24 kg/m^2).
+* **Body height**: median 168.7 cm (range 162.3-182 cm).
+* **Dosing and sampling**: 30-min intravenous infusions of 1, 2 and 4 g of the
+  3:1 combination (corresponding to 0.75, 1.5 and 3 g cefoperazone plus 0.25,
+  0.5 and 1 g sulbactam). Plasma samples were collected at 0 (pre-dose), 0.25,
+  0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8 and 10 h after dosing.
+* **Covariates**: Continuous candidate covariates (demographic and biochemical
+  indicators) were screened by forward addition (p < 0.05) and backward
+  elimination (p < 0.01) as power functions (Equation 10). No covariate met
+  the retention criteria in either model, which the authors note reflects the
+  small, homogeneous Phase I cohort.
+
+The same information is available programmatically via each model's
+`population` metadata (`readModelDb("Ji_2022_cefoperazone")()$population` and
+`readModelDb("Ji_2022_sulbactam")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Ji_2022_cefoperazone.R` and
+`inst/modeldb/specificDrugs/Ji_2022_sulbactam.R`. The table below collects all
+equations and parameter values for both models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Cefoperazone | `lcl` (`CL`) | `log(5.34)` (5.34 L/h, RSE 4%) | Table 6, Eq. 13 |
+| Cefoperazone | `lvc` (`V1`) | `log(8.23)` (8.23 L, RSE 6%) | Table 6, Eq. 14 |
+| Cefoperazone | `lq` (`Q`) | `log(3.54)` (3.54 L/h, RSE 21%) | Table 6, Results p. 5 |
+| Cefoperazone | `lvp` (`V2`) | `log(3.55)` (3.55 L, RSE 8%) | Table 6, Results p. 5 |
+| Cefoperazone | `ld1` (`D1`) | `fixed(log(0.5))` (0.5 h FIX) | Table 6 |
+| Cefoperazone | `fu` | `fixed(0.1)` (90% protein binding at 250 ug/mL) | Table 3; Supplement R code (`fu_cefo <- 0.1`) |
+| Cefoperazone | `etalcl` (`IIV_CL`) | `log(1 + 0.117^2)` (CV 11.7%, RSE 17%, shrinkage 0%) | Table 6, Eq. 8 |
+| Cefoperazone | `etalvc` (`IIV_V1`) | `log(1 + 0.172^2)` (CV 17.2%, RSE 23%, shrinkage 0%) | Table 6, Eq. 8 |
+| Cefoperazone | `propSd` | `0.177` (17.7%, RSE 7%) | Table 6, Eq. 9 |
+| Cefoperazone | `addSd` | `0.512` mg/L (RSE 27%) | Table 6, Eq. 9 |
+| Sulbactam | `lcl` (`CL`) | `log(8.89)` (8.89 L/h, RSE 4%) | Table 6, Eq. 15 |
+| Sulbactam | `lvc` (`V1`) | `log(10.1)` (10.1 L, RSE 8%) | Table 6, Eq. 16 |
+| Sulbactam | `lq` (`Q`) | `log(6.24)` (6.24 L/h, RSE 20%) | Table 6, Results p. 5 |
+| Sulbactam | `lvp` (`V2`) | `log(3.57)` (3.57 L, RSE 10%) | Table 6, Results p. 5 |
+| Sulbactam | `ld1` (`D1`) | `fixed(log(0.5))` (0.5 h FIX) | Table 6 |
+| Sulbactam | `fu` | `fixed(0.62)` (38% protein binding) | Table 3; Supplement R code (`fu_sulb <- 0.62`) |
+| Sulbactam | `etalcl` (`IIV_CL`) | `log(1 + 0.123^2)` (CV 12.3%, RSE 19%, shrinkage 0%) | Table 6, Eq. 8 |
+| Sulbactam | `etalvc` (`IIV_V1`) | `log(1 + 0.172^2)` (CV 17.2%, RSE 27%, shrinkage 1%) | Table 6, Eq. 8 |
+| Sulbactam | `propSd` | `0.184` (18.4%, RSE 6%) | Table 6, Eq. 9 |
+| Sulbactam | `addSd` | `0.0969` mg/L (RSE 28%) | Table 6, Eq. 9 |
+| Both models | `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV ODEs | Methods & Results (Eqs. 13-16) |
+| Both models | `Cc <- central / vc`; `Cu <- fu * Cc` | Total & unbound plasma concentrations (mg/L) | Methods & Supplement R code |
+| Both models | `Cc ~ add(addSd) + prop(propSd)` | Combined residual error | Eq. 9, Table 6 |
+
+# Virtual cohort
+
+Original Phase I observations are not publicly available. We construct three
+virtual simulation cohorts with no more than 200 subjects per arm:
+
+1. **Phase I VPC cohort** (60 subjects per dose level across the three Phase I
+   doses: 1, 2 and 4 g of the 3:1 combination infused over 0.5 h via
+   `rate = -2`, which exercises the model's `dur(central) <- d1` duration).
+2. **Single-dose clinical PK/PD cohort** (200 subjects per arm for the four
+   single-dose 1-h IV infusion regimens in Table 4: `2 g:0.67 g`, `3 g:1 g`,
+   `4 g:1.33 g` and `4 g:2 g`, sampled over 0-13 h as in Supplementary
+   Figures S1-S12).
+3. **Multiple-dose clinical PK/PD cohort** (200 subjects per arm for the two
+   Table 4 multiple-dose 1-h IV infusion regimens: `3 g:1 g` QD on days 1 and 5
+   and TID on days 2-4 [11 doses], and `4 g:2 g` QD on days 1 and 5 and BID on
+   days 2-4 [8 doses], sampled over 0-109 h as in Supplementary Figures S13-S14
+   and S22-S23).
+
+```{r cohort}
+set.seed(20220718)
+
+# Helper to build a single-dose IV infusion event table with disjoint subject IDs.
+# When dur_val is NULL, uses rate = -2 so rxode2 applies the model's dur(central) <- d1.
+make_single_dose_cohort <- function(n, dose_mg, treatment, dose_g, obs_times,
+                                    dur_val = NULL, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    rate = if (is.null(dur_val)) -2 else dose_mg / dur_val,
+    treatment = treatment,
+    dose_g = dose_g
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      rate = 0,
+      treatment = treatment,
+      dose_g = dose_g
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Helper for multi-dose IV infusion schedules (1-h infusions).
+make_multi_dose_cohort <- function(n, dose_mg, dose_times, treatment, dose_g,
+                                   obs_times, dur_val = 1, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "central",
+      rate = dose_mg / dur_val,
+      treatment = treatment,
+      dose_g = dose_g
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      rate = 0,
+      treatment = treatment,
+      dose_g = dose_g
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Phase I VPC cohorts (0.5-h infusion via rate = -2; 60 subjects per dose level)
+phase1_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10)
+
+events_cefo_p1 <- dplyr::bind_rows(
+  make_single_dose_cohort(60L, 750,  "0.75 g (1 g 3:1)", 0.75, phase1_times, id_offset =   0L),
+  make_single_dose_cohort(60L, 1500, "1.5 g (2 g 3:1)",  1.50, phase1_times, id_offset =  60L),
+  make_single_dose_cohort(60L, 3000, "3 g (4 g 3:1)",    3.00, phase1_times, id_offset = 120L)
+)
+stopifnot(!anyDuplicated(unique(events_cefo_p1[, c("id", "time", "evid")])))
+
+events_sulb_p1 <- dplyr::bind_rows(
+  make_single_dose_cohort(60L, 250,  "0.25 g (1 g 3:1)", 0.25, phase1_times, id_offset =   0L),
+  make_single_dose_cohort(60L, 500,  "0.5 g (2 g 3:1)",  0.50, phase1_times, id_offset =  60L),
+  make_single_dose_cohort(60L, 1000, "1 g (4 g 3:1)",    1.00, phase1_times, id_offset = 120L)
+)
+stopifnot(!anyDuplicated(unique(events_sulb_p1[, c("id", "time", "evid")])))
+
+# 2. Single-dose Table 4 regimens (1-h infusion, 0-13 h, 200 subjects per arm)
+sd_times <- seq(0, 13, by = 0.25)
+events_cefo_sd <- dplyr::bind_rows(
+  make_single_dose_cohort(200L, 2000, "2g:0.67g (3:1)", 2.0, sd_times, dur_val = 1, id_offset =   0L),
+  make_single_dose_cohort(200L, 3000, "3g:1g (3:1)",    3.0, sd_times, dur_val = 1, id_offset = 200L),
+  make_single_dose_cohort(200L, 4000, "4g:1.33g (3:1)", 4.0, sd_times, dur_val = 1, id_offset = 400L),
+  make_single_dose_cohort(200L, 4000, "4g:2g (2:1)",    4.0, sd_times, dur_val = 1, id_offset = 600L)
+)
+stopifnot(!anyDuplicated(unique(events_cefo_sd[, c("id", "time", "evid")])))
+
+events_sulb_sd <- dplyr::bind_rows(
+  make_single_dose_cohort(200L,  670, "2g:0.67g (3:1)", 0.67, sd_times, dur_val = 1, id_offset =   0L),
+  make_single_dose_cohort(200L, 1000, "3g:1g (3:1)",    1.00, sd_times, dur_val = 1, id_offset = 200L),
+  make_single_dose_cohort(200L, 1330, "4g:1.33g (3:1)", 1.33, sd_times, dur_val = 1, id_offset = 400L),
+  make_single_dose_cohort(200L, 2000, "4g:2g (2:1)",    2.00, sd_times, dur_val = 1, id_offset = 600L)
+)
+stopifnot(!anyDuplicated(unique(events_sulb_sd[, c("id", "time", "evid")])))
+
+# 3. Multiple-dose Table 4 regimens (1-h infusion, 0-109 h, 200 subjects per arm)
+md_times <- seq(0, 109, by = 0.5)
+doses_tid_11 <- c(0, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96)
+doses_bid_8  <- c(0, 24, 36, 48, 60, 72, 84, 96)
+
+events_cefo_md <- dplyr::bind_rows(
+  make_multi_dose_cohort(200L, 3000, doses_tid_11, "3g:1g TID (11 doses)", 3.0, md_times, dur_val = 1, id_offset =   0L),
+  make_multi_dose_cohort(200L, 4000, doses_bid_8,  "4g:2g BID (8 doses)",  4.0, md_times, dur_val = 1, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_cefo_md[, c("id", "time", "evid")])))
+
+events_sulb_md <- dplyr::bind_rows(
+  make_multi_dose_cohort(200L, 1000, doses_tid_11, "3g:1g TID (11 doses)", 1.0, md_times, dur_val = 1, id_offset =   0L),
+  make_multi_dose_cohort(200L, 2000, doses_bid_8,  "4g:2g BID (8 doses)",  2.0, md_times, dur_val = 1, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_sulb_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both models with `rxode2::rxSolve()` (`useLinCmt = FALSE` so the ODE
+path is validated directly). For the Phase I VPC we retain `sim` (simulated
+observations including residual error) alongside `Cc` (individual predicted
+total concentration); for the PK/PD PTA simulations we use individual predicted
+unbound concentrations `Cu` (matching `IPRED * fu` in the authors'
+Supplementary Material R code).
+
+```{r simulate}
+mod_cefo <- readModelDb("Ji_2022_cefoperazone")
+mod_sulb <- readModelDb("Ji_2022_sulbactam")
+
+# Phase I VPC simulations (with IIV and residual error)
+sim_cefo_p1 <- rxode2::rxSolve(
+  mod_cefo, events = events_cefo_p1,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+sim_sulb_p1 <- rxode2::rxSolve(
+  mod_sulb, events = events_sulb_p1,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+# Single-dose clinical PK/PD simulations (IIV only, matching authors' IPRED * fu)
+sim_cefo_sd <- rxode2::rxSolve(
+  mod_cefo, events = events_cefo_sd,
+  sigma = NA,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+sim_sulb_sd <- rxode2::rxSolve(
+  mod_sulb, events = events_sulb_sd,
+  sigma = NA,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+# Multiple-dose clinical PK/PD simulations (IIV only)
+sim_cefo_md <- rxode2::rxSolve(
+  mod_cefo, events = events_cefo_md,
+  sigma = NA,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+sim_sulb_md <- rxode2::rxSolve(
+  mod_sulb, events = events_sulb_md,
+  sigma = NA,
+  keep = c("treatment", "dose_g"),
+  useLinCmt = FALSE
+) |> as.data.frame()
+
+# Deterministic typical-value check for dense Phase I profiles (for NCA & closed-form check)
+typ_times <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 24, by = 0.25))))
+ev_cefo_typ <- dplyr::bind_rows(
+  make_single_dose_cohort(1L, 750,  "0.75 g (0.5 h)", 0.75, typ_times, id_offset = 0L),
+  make_single_dose_cohort(1L, 1500, "1.5 g (0.5 h)",  1.50, typ_times, id_offset = 1L),
+  make_single_dose_cohort(1L, 3000, "3 g (0.5 h)",    3.00, typ_times, id_offset = 2L)
+)
+ev_sulb_typ <- dplyr::bind_rows(
+  make_single_dose_cohort(1L, 250,  "0.25 g (0.5 h)", 0.25, typ_times, id_offset = 0L),
+  make_single_dose_cohort(1L, 500,  "0.5 g (0.5 h)",  0.50, typ_times, id_offset = 1L),
+  make_single_dose_cohort(1L, 1000, "1 g (0.5 h)",    1.00, typ_times, id_offset = 2L)
+)
+
+sim_cefo_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_cefo), events = ev_cefo_typ,
+  keep = c("treatment", "dose_g"),
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |> as.data.frame()
+
+sim_sulb_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sulb), events = ev_sulb_typ,
+  keep = c("treatment", "dose_g"),
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |> as.data.frame()
+
+stopifnot(
+  all(sim_cefo_typ$Cc >= -1e-6 * max(sim_cefo_typ$Cc, na.rm = TRUE)),
+  all(sim_sulb_typ$Cc >= -1e-6 * max(sim_sulb_typ$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Dose-normalized cefoperazone VPC
+
+Figure 3 of Ji et al. (2022) shows the dose-normalized cefoperazone plasma
+concentration-time VPC (0-10 h) on both logarithmic (left) and arithmetic
+(right) scales after 30-min IV infusions of 1, 2 and 4 g of the 3:1
+combination (0.75, 1.5 and 3 g cefoperazone). The simulated median peaks near
+95 mg/L per g at 0.5 h and declines to ~1.4 mg/L per g at 10 h, matching
+Figure 3 visually.
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+vpc_cefo <- sim_cefo_p1 |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::mutate(dn_cc = pmax(sim, 0.01) / dose_g) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(dn_cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(dn_cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(dn_cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+vpc_cefo_long <- dplyr::bind_rows(
+  dplyr::mutate(vpc_cefo, scale = "Logarithmic scale"),
+  dplyr::mutate(vpc_cefo, scale = "Arithmetic scale")
+)
+
+ggplot(vpc_cefo, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Dose-normalized cefoperazone (mg/L per g)",
+    title = "Figure 3 (left) -- Cefoperazone VPC (log scale)",
+    caption = "Replicates Figure 3 (left) of Ji et al. (2022): median and 90% prediction interval."
+  ) +
+  theme_bw()
+
+ggplot(vpc_cefo, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  labs(
+    x = "Time (h)",
+    y = "Dose-normalized cefoperazone (mg/L per g)",
+    title = "Figure 3 (right) -- Cefoperazone VPC (arithmetic scale)",
+    caption = "Replicates Figure 3 (right) of Ji et al. (2022): median and 90% prediction interval."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Dose-normalized sulbactam VPC
+
+Figure 4 of Ji et al. (2022) shows the dose-normalized sulbactam plasma
+concentration-time VPC (0-10 h) on logarithmic and arithmetic scales. The
+simulated median peaks near 72 mg/L per g at 0.5 h and declines to ~0.2 mg/L
+per g at 10 h, matching Figure 4 visually.
+
+```{r figure-4, fig.width = 8, fig.height = 4}
+vpc_sulb <- sim_sulb_p1 |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::mutate(dn_cc = pmax(sim, 0.01) / dose_g) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(dn_cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(dn_cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(dn_cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sulb, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Dose-normalized sulbactam (mg/L per g)",
+    title = "Figure 4 (left) -- Sulbactam VPC (log scale)",
+    caption = "Replicates Figure 4 (left) of Ji et al. (2022): median and 90% prediction interval."
+  ) +
+  theme_bw()
+
+ggplot(vpc_sulb, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  labs(
+    x = "Time (h)",
+    y = "Dose-normalized sulbactam (mg/L per g)",
+    title = "Figure 4 (right) -- Sulbactam VPC (arithmetic scale)",
+    caption = "Replicates Figure 4 (right) of Ji et al. (2022): median and 90% prediction interval."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figures S1-S11 -- Single-dose free concentration-time profiles
+
+Supplementary Figures S1, S4, S7 and S10 show simulated free cefoperazone
+(`fu = 0.1`) and free sulbactam (`fu = 0.62`) concentrations over 0-13 h
+following 1-h IV infusions of the four Table 4 single-dose regimens.
+
+```{r figure-s1-s10, fig.width = 8, fig.height = 4.5}
+sd_profiles <- dplyr::bind_rows(
+  sim_cefo_sd |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      Q05 = quantile(Cu, 0.05, na.rm = TRUE),
+      Q50 = quantile(Cu, 0.50, na.rm = TRUE),
+      Q95 = quantile(Cu, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(analyte = "Free cefoperazone (fu = 0.1)"),
+  sim_sulb_sd |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      Q05 = quantile(Cu, 0.05, na.rm = TRUE),
+      Q50 = quantile(Cu, 0.50, na.rm = TRUE),
+      Q95 = quantile(Cu, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(analyte = "Free sulbactam (fu = 0.62)")
+)
+
+ggplot(sd_profiles, aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Free concentration (mg/L)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Simulated free cefoperazone and sulbactam profiles (Table 4 single doses)",
+    caption = "Replicates Supplementary Figures S1, S4, S7 and S10 of Ji et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figures S25-S26 and S33-S34 -- PTA against ESBL- *E. coli* and *K. pneumoniae*
+
+Using the authors' published logistic regression classifiers from the
+Supplementary Material R code, we compute `%fT>MIC` and PTA across the Table 4
+single-dose and multiple-dose regimens and compare directly against
+Supplementary Table S2 and main text Results.
+
+```{r figure-pta, fig.width = 8, fig.height = 4.5}
+# Combine simulated unbound concentrations by (id, time, treatment)
+pk_sd <- sim_cefo_sd |>
+  dplyr::select(id, time, treatment, CEFO = Cu) |>
+  dplyr::inner_join(
+    sim_sulb_sd |> dplyr::select(id, time, treatment, SULB = Cu),
+    by = c("id", "time", "treatment")
+  ) |>
+  dplyr::mutate(regimen_type = "Single dose")
+
+pk_md <- sim_cefo_md |>
+  dplyr::select(id, time, treatment, CEFO = Cu) |>
+  dplyr::inner_join(
+    sim_sulb_md |> dplyr::select(id, time, treatment, SULB = Cu),
+    by = c("id", "time", "treatment")
+  ) |>
+  dplyr::mutate(regimen_type = "Multiple dose")
+
+pk_all <- dplyr::bind_rows(pk_sd, pk_md) |>
+  dplyr::mutate(
+    # Published logistic classifiers (Supplement R code; class 1 when logit >= 0)
+    above_esbl_neg_ecoli = as.numeric(
+      (-6.9574872 + 7.2826037 * CEFO + 0.1462093 * SULB + 4.1783361 * CEFO * SULB) >= 0
+    ),
+    above_esbl_neg_kp = as.numeric(
+      (-55.435299 + 206.242901 * CEFO + 1.586722 * SULB) >= 0
+    )
+  )
+
+fmic_subj <- pk_all |>
+  dplyr::group_by(regimen_type, treatment, id) |>
+  dplyr::summarise(
+    fmic_ec = mean(above_esbl_neg_ecoli) * 100,
+    fmic_kp = mean(above_esbl_neg_kp) * 100,
+    .groups = "drop"
+  )
+
+targets <- seq(0, 100, by = 5)
+pta_curve <- tidyr::crossing(fmic_subj, target = targets) |>
+  dplyr::group_by(regimen_type, treatment, target) |>
+  dplyr::summarise(
+    `ESBL- E. coli` = mean(fmic_ec >= target) * 100,
+    `ESBL- K. pneumoniae` = mean(fmic_kp >= target) * 100,
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(`ESBL- E. coli`, `ESBL- K. pneumoniae`),
+    names_to = "species",
+    values_to = "PTA"
+  )
+
+ggplot(pta_curve, aes(x = target, y = PTA, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  facet_grid(species ~ regimen_type) +
+  labs(
+    x = "Target %fT>MIC",
+    y = "Probability of target attainment (%)",
+    color = "Regimen",
+    title = "Simulated PTA against ESBL- E. coli and ESBL- K. pneumoniae",
+    caption = "Replicates Supplementary Figures S25-S26 and S33-S34 of Ji et al. (2022)."
+  ) +
+  theme_bw()
+
+# Side-by-side comparison of simulated vs published PTA (Supplementary Table S2)
+published_pta <- tibble::tribble(
+  ~regimen_type,   ~treatment,              ~species,              ~target, ~Published_PTA,
+  "Single dose",   "2g:0.67g (3:1)",        "ESBL- E. coli",       50,       93.4,
+  "Single dose",   "3g:1g (3:1)",           "ESBL- E. coli",       50,       99.5,
+  "Single dose",   "4g:1.33g (3:1)",        "ESBL- E. coli",       50,      100.0,
+  "Single dose",   "4g:2g (2:1)",           "ESBL- E. coli",       50,      100.0,
+  "Single dose",   "2g:0.67g (3:1)",        "ESBL- E. coli",       70,        2.1,
+  "Single dose",   "3g:1g (3:1)",           "ESBL- E. coli",       70,       22.6,
+  "Single dose",   "4g:1.33g (3:1)",        "ESBL- E. coli",       70,       47.2,
+  "Single dose",   "4g:2g (2:1)",           "ESBL- E. coli",       70,       52.8,
+  "Multiple dose", "3g:1g TID (11 doses)",  "ESBL- E. coli",       70,       97.3,
+  "Multiple dose", "4g:2g BID (8 doses)",   "ESBL- E. coli",       70,       38.8,
+  "Single dose",   "2g:0.67g (3:1)",        "ESBL- K. pneumoniae", 70,       79.4,
+  "Single dose",   "3g:1g (3:1)",           "ESBL- K. pneumoniae", 70,       95.3,
+  "Single dose",   "4g:1.33g (3:1)",        "ESBL- K. pneumoniae", 70,       98.5,
+  "Single dose",   "4g:2g (2:1)",           "ESBL- K. pneumoniae", 70,       98.5,
+  "Multiple dose", "3g:1g TID (11 doses)",  "ESBL- K. pneumoniae", 70,      100.0,
+  "Multiple dose", "4g:2g BID (8 doses)",   "ESBL- K. pneumoniae", 70,       96.8
+)
+
+pta_cmp <- published_pta |>
+  dplyr::left_join(pta_curve, by = c("regimen_type", "treatment", "species", "target")) |>
+  dplyr::mutate(Diff_pct_pts = round(PTA - Published_PTA, 1))
+
+# Gate against gross mis-transcription: with n = 200 per arm (binomial SE <= 3.5%),
+# a 15 percentage-point tolerance gives > 4 SE headroom across solver thread counts.
+stopifnot(nrow(pta_cmp) == nrow(published_pta), !anyNA(pta_cmp$PTA))
+stopifnot(max(abs(pta_cmp$Diff_pct_pts)) < 15)
+
+pta_cmp |>
+  dplyr::rename(
+    "Schedule" = regimen_type,
+    "Regimen" = treatment,
+    "Pathogen" = species,
+    "Target %fT>MIC" = target,
+    "Published PTA (%)" = Published_PTA,
+    "Simulated PTA (%)" = PTA,
+    "Difference (pct pts)" = Diff_pct_pts
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated vs. published PTA (Ji et al. 2022, Supplementary Table S2)."
+  )
+```
+
+# PKNCA validation
+
+Ji et al. (2022) do not tabulate non-compartmental pharmacokinetic parameters
+for the Phase I trial. To validate the packaged ODE implementations quantitatively
+with `PKNCA`, we compute single-dose NCA parameters on the deterministic
+typical-value profiles (0-24 h dense grid after the Phase I 0.5-h infusions)
+and compare `Cmax`, `Tmax`, `AUC0-inf` and terminal half-life against the exact
+closed-form two-compartment IV infusion solutions (`AUC0-inf = Dose / CL`,
+`t1/2,beta = log(2) / beta`). We also summarize stochastic PKNCA across the
+virtual Phase I cohort.
+
+```{r pknca}
+# Closed-form two-compartment IV infusion reference calculator
+two_cmt_ref <- function(dose_mg, dur_h, CL, V1, Q, V2) {
+  k10 <- CL / V1
+  k12 <- Q / V1
+  k21 <- Q / V2
+  s <- k10 + k12 + k21
+  p <- k10 * k21
+  alpha <- (s + sqrt(s^2 - 4 * p)) / 2
+  beta  <- (s - sqrt(s^2 - 4 * p)) / 2
+  A <- (alpha - k21) / (V1 * (alpha - beta))
+  B <- (k21 - beta)  / (V1 * (alpha - beta))
+  rate <- dose_mg / dur_h
+  cmax <- rate * (A / alpha * (1 - exp(-alpha * dur_h)) +
+                  B / beta  * (1 - exp(-beta  * dur_h)))
+  list(cmax = cmax, tmax = dur_h, aucinf.obs = dose_mg / CL, half.life = log(2) / beta)
+}
+
+run_pknca <- function(sim_df, ev_df) {
+  # Guard against tiny negative integrator undershoot in the far tail
+  stopifnot(all(sim_df$Cc >= -1e-6 * max(sim_df$Cc, na.rm = TRUE), na.rm = TRUE))
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0 row per (id, treatment)
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_cefo_typ <- run_pknca(sim_cefo_typ, ev_cefo_typ)
+nca_sulb_typ <- run_pknca(sim_sulb_typ, ev_sulb_typ)
+```
+
+## Comparison against exact two-compartment reference values
+
+```{r nca_compare}
+ref_cefo <- dplyr::bind_rows(
+  c(treatment = "0.75 g (0.5 h)", two_cmt_ref(750,  0.5, 5.34, 8.23, 3.54, 3.55)),
+  c(treatment = "1.5 g (0.5 h)",  two_cmt_ref(1500, 0.5, 5.34, 8.23, 3.54, 3.55)),
+  c(treatment = "3 g (0.5 h)",    two_cmt_ref(3000, 0.5, 5.34, 8.23, 3.54, 3.55))
+) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, aucinf.obs, half.life), as.numeric))
+
+ref_sulb <- dplyr::bind_rows(
+  c(treatment = "0.25 g (0.5 h)", two_cmt_ref(250,  0.5, 8.89, 10.1, 6.24, 3.57)),
+  c(treatment = "0.5 g (0.5 h)",  two_cmt_ref(500,  0.5, 8.89, 10.1, 6.24, 3.57)),
+  c(treatment = "1 g (0.5 h)",    two_cmt_ref(1000, 0.5, 8.89, 10.1, 6.24, 3.57))
+) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, aucinf.obs, half.life), as.numeric))
+
+cmp_cefo <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cefo_typ,
+  reference = ref_cefo,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+cmp_sulb <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sulb_typ,
+  reference = ref_sulb,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_cefo,
+  caption = "Cefoperazone: PKNCA vs. exact two-compartment reference (0.5-h IV infusion). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_sulb,
+  caption = "Sulbactam: PKNCA vs. exact two-compartment reference (0.5-h IV infusion). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every PKNCA metric (`Cmax`, `Tmax`, `AUC0-inf`, `t1/2`) matches the exact
+closed-form two-compartment solution within <1% for both cefoperazone
+(`t1/2,beta = 1.82 h`, `AUC = Dose / 5.34 L/h`) and sulbactam
+(`t1/2,beta = 1.20 h`, `AUC = Dose / 8.89 L/h`). In addition, the peak
+concentrations for the 3 g cefoperazone (286 mg/L) and 1 g sulbactam (72.2 mg/L)
+0.5-h infusions match the upper population-prediction clusters in Figures 1B
+and 2B of Ji et al. (2022).
+
+# Assumptions and deviations
+
+- **Two independent model files**: Ji et al. (2022) developed two separate
+  two-compartment NONMEM Pop-PK models for cefoperazone and sulbactam with no
+  shared parameters or cross-drug covariance. Accordingly, the models are
+  packaged as `Ji_2022_cefoperazone` and `Ji_2022_sulbactam`, sharing this
+  validation vignette.
+- **Unbound fraction (`fu`)**: Table 3 of Ji et al. (2022) cites
+  concentration-dependent protein binding for cefoperazone (93% at 25 ug/mL,
+  90% at 250 ug/mL, 82% at 500 ug/mL) and 38% protein binding for sulbactam.
+  In the authors' published R code (Supplementary Material), constant unbound
+  fractions `fu_cefo = 0.1` (90% binding) and `fu_sulb = 0.62` (38% binding)
+  are applied to all simulated concentrations. Both model files follow the
+  published code (`fu <- fixed(0.1)` and `fu <- fixed(0.62)`) and return
+  `Cu <- fu * Cc` alongside `Cc`.
+- **Infusion duration (`D1`)**: Table 6 fixes `D1 = 0.5 h` for the Phase I
+  30-min infusions (`ld1 <- fixed(log(0.5))` with `dur(central) <- d1`). Dose
+  records with `rate = -2` use this 0.5-h duration; clinical simulation records
+  specifying an explicit rate or duration (e.g., 1-h infusions in Table 4)
+  override it.
+- **Residual error units and Equation 9 legend**: Table 6 prints `Add.error`
+  without explicit units (`0.512` for cefoperazone, `0.0969` for sulbactam).
+  Matching the concentration scale in Figures 1-2 (`mg/L`), the VPC spread in
+  Figures 3-4, and the authors' prior benapenem model (`Ji_2020_benapenem`),
+  these values are encoded as additive standard deviations in mg/L. Note also
+  that the prose immediately below Equation 9 (`Cobs = Cpred * (1 + eps1) + eps2`)
+  inverts the labels of `eps1` and `eps2`; the equation itself and Table 6
+  clearly establish `eps1` as proportional error and `eps2` as additive error.
+- **In vitro logistic regression PD classifiers**: Table 5 and the
+  Supplementary Material R code fit eight binary `nnet::multinom` classifiers
+  to discrete in vitro broth-microdilution checkerboard data (`FINH >= 90%`)
+  for post-processing PTA calculations. Following the authors' workflow, these
+  static classifiers are evaluated in this vignette on simulated `Cu` profiles
+  rather than packaged as ODE models.
+- **Literature / errata check**: No erratum or correction notice was linked in
+  the EuropePMC JATS XML record for PMID 35924047 / PMC9340253 as of
+  2026-10-25.

@@ -1850,6 +1850,8 @@ navbar:
         href: articles/Tomizawa_2017_cefmetazole.html
       - text: "Cefodizime rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
+      - text: "Cefoperazone (Ji 2022)"
+        href: articles/Ji_2022_cefoperazone_sulbactam.html
       - text: "Cefotaxime (Ahsman 2010)"
         href: articles/Ahsman_2010_cefotaxime.html
       - text: "Cefotaxime (Hartman 2022)"
@@ -9626,6 +9628,8 @@ navbar:
         href: articles/Sheng_2026_sugemalimab.html
       - text: "Sulbactam (Abouelhassan 2025)"
         href: articles/Abouelhassan_2025_sulbactam_durlobactam_crrt.html
+      - text: "Sulbactam (Ji 2022)"
+        href: articles/Ji_2022_cefoperazone_sulbactam.html
       - text: "Sulbactam (Onita 2025)"
         href: articles/Onita_2025_sulbactam.html
       - text: "Sulbactam (Setiawan 2023)"
@@ -12891,6 +12895,7 @@ articles:
   - articles/Ji_2017_vancomycin
   - articles/Ji_2018_tacrolimus
   - articles/Ji_2020_benapenem
+  - articles/Ji_2022_cefoperazone_sulbactam
   - articles/Ji_2022_pemigatinib
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline
