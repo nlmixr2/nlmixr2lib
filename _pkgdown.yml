@@ -1236,6 +1236,8 @@ navbar:
         href: articles/Togawa_2016_bilastine.html
       - text: "Binimetinib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
+      - text: "Binimetinib encorafenib ribociclib mouse (Baaz 2022)"
+        href: articles/Baaz_2022_xenograft_tgi_translation.html
       - text: "BintrafuspAlfa (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
       - text: "BintrafuspAlfa btc (MilenkovicGrisic 2024)"
@@ -2076,6 +2078,8 @@ navbar:
         href: articles/Melander_2025_cetirizine.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
+      - text: "Cetuximab encorafenib mouse (Baaz 2022)"
+        href: articles/Baaz_2022_xenograft_tgi_translation.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
@@ -11685,6 +11689,7 @@ articles:
   - articles/Ayyar_2024_givosiran
   - articles/Ayyoub_2016_pyronaridine
   - articles/Azechi_2024_tamibarotene_pediatric
+  - articles/Baaz_2022_xenograft_tgi_translation
   - articles/Baaz_2023_panitumumab_folfox
   - articles/Babel_2026_telisotuzumab
   - articles/Back_2018_fenofibrate
