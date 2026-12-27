@@ -1,4 +1,4 @@
-Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
+Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
   description <- paste(
     "PBPK-QSP. Preclinical (mouse). Whole-body physiologically based",
     "pharmacokinetic and quantitative systems pharmacology model of localized",
@@ -34,7 +34,7 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     "bootstrap_optimum_parameters.csv).",
     sep = " "
   )
-  vignette <- "Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"
+  vignette <- "Hadjigeorgiou_2026_abscopal_mouse_qsp"
 
   units <- list(
     time = "day",

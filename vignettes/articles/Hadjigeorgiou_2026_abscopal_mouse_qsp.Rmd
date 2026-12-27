@@ -18,8 +18,8 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))$reference`
-* Description: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_abscopal_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hadjigeorgiou_2026_abscopal_mouse_qsp"))$description`
 * Article: [Front Immunol 2026;17:1769229](https://doi.org/10.3389/fimmu.2026.1769229) (PMID: 41918750; PMCID: PMC13033604)
 * Code and bootstrap parameter deposit: [Zenodo 10.5281/zenodo.18624161](https://doi.org/10.5281/zenodo.18624161)
 
@@ -44,14 +44,14 @@ identically to the preclinical study (Figure 2A):
 The same metadata is available programmatically from the packaged model:
 
 ```{r population}
-ui <- rxode2::rxode(readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp"))
+ui <- rxode2::rxode(readModelDb("Hadjigeorgiou_2026_abscopal_mouse_qsp"))
 ui$population
 ```
 
 # Source trace
 
 All 157 ODEs and 108 parameters in
-`inst/modeldb/therapeuticArea/oncology/Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp.R`
+`inst/modeldb/therapeuticArea/oncology/Hadjigeorgiou_2026_abscopal_mouse_qsp.R`
 are traced inline to Supplementary Equations 1-8, Supplementary Tables 1-3, and
 the authors' Zenodo COMSOL-exported MATLAB script (`Abscopal_model.pdf`).
 
@@ -118,7 +118,7 @@ windows on days 10, 13, and 16 (mirroring the `ExplicitEvent` nodes `expl1`,
 `expl2`, and `expl3` in the authors' COMSOL model).
 
 ```{r solver-helper}
-mod <- readModelDb("Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp")
+mod <- readModelDb("Hadjigeorgiou_2026_abscopal_mouse_qsp")
 
 make_abscopal_events <- function(t_end = 24, by = 0.5) {
   pulse_t <- c(

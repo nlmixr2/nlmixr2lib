@@ -11553,7 +11553,7 @@ Parameters of a mechanism that several papers of one group carry over from model
 - **Names:**
   - `j_other` -- vascular-to-extravascular cell transmigration rate constant into other tissues.
 - **Source aliases:** none.
-- **Example models:** `Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp.R`, `Khot_2019_tcell_mouse.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
+- **Example models:** `Hadjigeorgiou_2026_abscopal_mouse_qsp.R`, `Khot_2019_tcell_mouse.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
 
 ### lam_pop (**canonical resistance appearance rate constant, Hayato 2018 and Majid 2024 models**)
 - **Type:** model-family-param

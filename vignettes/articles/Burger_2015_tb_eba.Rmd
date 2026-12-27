@@ -35,7 +35,7 @@ library therefore carries one model per arm:
 | `Burger_2015_bedaquiline_pyrazinamide_bacterialload` | J-Z | bedaquiline + pyrazinamide |
 | `Burger_2015_bedaquiline_pretomanid_bacterialload` | J-Pa | bedaquiline + pretomanid (PA-824) |
 | `Burger_2015_pretomanid_pyrazinamide_bacterialload` | Pa-Z | pretomanid + pyrazinamide |
-| `Burger_2015_pretomanid_pyrazinamide_moxifloxacin_bacterialload` | Pa-Z-M | pretomanid + pyrazinamide + moxifloxacin |
+| `Burger_2015_pamz_bacterialload` | Pa-Z-M | pretomanid + pyrazinamide + moxifloxacin |
 | `Burger_2015_hrze_bacterialload` | Rifafour | Rifafour e-275 (rifampicin, isoniazid, pyrazinamide, ethambutol) |
 
 * Citation: `r rxode2::rxode(readModelDb("Burger_2015_bedaquiline_bacterialload"))$reference`
@@ -99,7 +99,7 @@ arms <- tibble::tribble(
   "J-Z",      "Burger_2015_bedaquiline_pyrazinamide_bacterialload",
   "J-Pa",     "Burger_2015_bedaquiline_pretomanid_bacterialload",
   "Pa-Z",     "Burger_2015_pretomanid_pyrazinamide_bacterialload",
-  "Pa-Z-M",   "Burger_2015_pretomanid_pyrazinamide_moxifloxacin_bacterialload",
+  "Pa-Z-M",   "Burger_2015_pamz_bacterialload",
   "Rifafour", "Burger_2015_hrze_bacterialload"
 )
 arms$arm <- factor(arms$arm, levels = arms$arm)
