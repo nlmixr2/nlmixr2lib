@@ -9886,10 +9886,34 @@ navbar:
         href: articles/Bai_2021_mkAsodnLiposome_pbpk.html
       - text: "Mobocertinib (Gupta 2022)"
         href: articles/Gupta_2022_mobocertinib.html
+      - text: "Mobocertinib diarrhea (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib dose reduction (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
       - text: "Mobocertinib human (Pin 2026)"
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Mobocertinib nausea (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
       - text: "Mobocertinib organoid (Pin 2026)"
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Mobocertinib orr (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib paronychia (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib rash (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib sae (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib stomatitis (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib teae grade3 (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib trae grade3 (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib visit response (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
+      - text: "Mobocertinib vomiting (Gupta 2022b)"
+        href: articles/Gupta_2022b_mobocertinib_exposure_response.html
       - text: "Modafinil (Darwish 2012)"
         href: articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
       - text: "Modafinil (FDA 2006)"
@@ -18485,6 +18509,7 @@ articles:
   - articles/Gupta_2021_brigatinib
   - articles/Gupta_2022_brigatinib_exposure_response
   - articles/Gupta_2022_mobocertinib
+  - articles/Gupta_2022b_mobocertinib_exposure_response
   - articles/Gupta_2025_erenumab_rat
   - articles/Gurjar_2023_raltegravir
   - articles/Gurski_2026_cabotegravir

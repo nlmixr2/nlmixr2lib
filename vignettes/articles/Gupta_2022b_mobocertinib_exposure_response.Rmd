@@ -1,0 +1,593 @@
+---
+title: "Mobocertinib exposure-response (Gupta 2022b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mobocertinib exposure-response (Gupta 2022b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Gupta N, Largajolli A, Witjes H, Diderichsen PM, Zhang S, Hanley
+  MJ, Lin J, Mehta M. Mobocertinib dose rationale in patients with metastatic
+  NSCLC with EGFR exon 20 insertions: exposure-response analyses of a pivotal
+  phase I/II study. Clin Pharmacol Ther. 2022;112(2):327-334.
+* Article: <https://doi.org/10.1002/cpt.2622> (open access; Supplementary
+  Tables S1-S3)
+* Upstream population PK model: Gupta N et al. CPT Pharmacometrics Syst
+  Pharmacol. 2022;11:731-744, <https://doi.org/10.1002/psp4.12785>, packaged
+  as `Gupta_2022_mobocertinib`. The two papers share first author, year and
+  drug, so the exposure-response models carry the `2022b` year.
+
+Gupta 2022b relates the exposure of mobocertinib, an oral EGFR exon 20
+insertion tyrosine kinase inhibitor, to efficacy and safety in 114
+platinum-pretreated patients with EGFR exon 20 insertion-positive metastatic
+NSCLC who started on 160 mg once daily in the pivotal phase I/II study. The
+exposure is always the **molar sum** of mobocertinib and its two active
+metabolites AP32960 and AP32914, predicted by the population PK model from each
+patient's actual dosing history. The paper fits twelve models, each packaged as
+its own file:
+
+```{r models}
+mods <- c(
+  "Gupta_2022b_mobocertinib_visit_response",
+  "Gupta_2022b_mobocertinib_orr",
+  "Gupta_2022b_mobocertinib_teae_grade3",
+  "Gupta_2022b_mobocertinib_trae_grade3",
+  "Gupta_2022b_mobocertinib_sae",
+  "Gupta_2022b_mobocertinib_diarrhea",
+  "Gupta_2022b_mobocertinib_nausea",
+  "Gupta_2022b_mobocertinib_paronychia",
+  "Gupta_2022b_mobocertinib_rash",
+  "Gupta_2022b_mobocertinib_stomatitis",
+  "Gupta_2022b_mobocertinib_vomiting",
+  "Gupta_2022b_mobocertinib_dose_reduction"
+)
+stopifnot(all(mods %in% modeldb$name))
+modeldb |>
+  dplyr::filter(name %in% mods) |>
+  dplyr::select(name, DV) |>
+  knitr::kable()
+```
+
+* a repeated-measures logistic model of the response (partial response or
+  better, by independent review committee, IRC) at each tumour assessment,
+  driven by the exposure averaged over the interval since the previous
+  assessment, with a patient-level random intercept;
+* a binary logistic model of the best confirmed response (confirmed objective
+  response rate, ORR);
+* binary logistic models of any grade >= 3 treatment-emergent adverse event
+  (TEAE), any treatment-related grade >= 3 TEAE and any treatment-emergent
+  serious adverse event (SAE);
+* proportional-odds logistic models of the worst grade of diarrhea, nausea,
+  paronychia, rash, stomatitis and vomiting;
+* a Cox proportional-hazards model of the time to the first dose reduction.
+
+All but the first use the **time-averaged** molar-sum exposure from the first
+dose to the event. In every model the exposure enters linearly and uncentred
+as the `CAV` column, in the paper's unit nM\*h/day: the molar-sum AUC over the
+window divided by the window length in days, i.e. 24 h/day times the average
+molar-sum concentration. None of the models has a PK layer; `CAV` is supplied
+as data, for example from a simulation of `Gupta_2022_mobocertinib` as shown
+below.
+
+**What the paper prints.** No intercept, slope or variance appears in the
+paper or its supplement. For every model it prints the odds ratio (hazard ratio
+for the Cox model) for a 753 nM\*h/day exposure decrease -- the population-PK
+change from 160 mg (3300 nM\*h/day) to 120 mg (2547 nM\*h/day) at steady
+state -- and, for the logistic and proportional-odds models, the predicted
+event rates at those two typical exposures (Table 2 and Table S2). Two rates
+and an odds ratio over-determine an intercept and a slope, so each logistic
+model is solved exactly from the printed values, and the over-determination is
+itself a check. The sections below reproduce every printed rate and odds ratio
+from the packaged models.
+
+# Population
+
+```{r population}
+ui_orr <- rxode2::rxode2(readModelDb("Gupta_2022b_mobocertinib_orr"))
+str(ui_orr$population[c(
+  "n_subjects", "age_range", "weight_range", "sex_female_pct", "race_ethnicity"
+)])
+```
+
+The exposure-response population (Gupta 2022b Table 1) is 114 patients from
+the dose-escalation part, expansion cohort 1 and the EXCLAIM extension cohort
+of the phase I/II study (NCT02716116; data cut-off 29 May 2020): mean age 59.6
+years (range 27-84), mean weight 66.8 kg (37.3-118.1), 65.8% female, 59.6%
+Asian, 36.8% White, 2.6% Black and 0.9% other race. All started on 160 mg once
+daily; dose reductions to 120 mg and then 80 mg were allowed for adverse
+events, and about 25% of patients had one. Seven patients without valid
+longitudinal response assessments were excluded from the repeated-measures
+response model (107 patients). Table 3 gives the event incidences used below.
+
+# Source trace
+
+| Model | Parameter | Value | Source |
+|---|---|---|---|
+| all | `CAV` reference points 3300 / 2547 nM\*h/day, change 753 | -- | Methods, 'Model-based predictions for dose reduction' |
+| `visit_response` | `e_cav_logit` | 3.3354e-4 | -log(0.778) / 753; odds ratio 0.778 (0.550-1.10), Results; Table 2 0.78 |
+| `visit_response` | `logit_ref`, `etalogit_ref` | -2.6506, 6.413 | solved from Table 2 rates 30.7% / 27.9% read as population-averaged (marginal) probabilities |
+| `orr` | `logit_ref`, `e_cav_logit` | -1.5244, 1.562e-4 | Table 2 rates 26.7% / 24.5%, odds ratio 0.889 (Results) |
+| `teae_grade3` | `logit_ref`, `e_cav_logit` | -0.7925, 4.717e-4 | Table S2 rates 68.2% / 60.1%, odds ratio 0.701 (Results) |
+| `trae_grade3` | `logit_ref`, `e_cav_logit` | -1.4358, 4.047e-4 | Table S2 rates 47.5% / 40.0%, odds ratio 0.74 |
+| `sae` | `logit_ref`, `e_cav_logit` | -1.0524, 2.911e-4 | Table S2 rates 47.7% / 42.3%, odds ratio 0.80 |
+| `diarrhea` | `logit_ref_diarrhea[_gradek]`, `e_cav_logit` | 1.9160, -0.3124, -1.8546, -5.3883; 1.714e-4 | Table S2 grade >= 1/2/3 and grade 4 rates, odds ratio 0.88 |
+| `nausea` | thresholds, slope | -0.9909, -1.8954, -3.5503; 1.442e-4 | Table S2, odds ratio 0.90 |
+| `paronychia` | thresholds, slope | -0.6979, -1.9732, -4.7825; 2.771e-5 | Table S2, odds ratio 0.98 |
+| `rash` | thresholds, slope | -0.4805, -2.2662, -4.9231; 2.624e-4 | Table S2, odds ratio 0.82 |
+| `stomatitis` | thresholds, slope | -1.9522, -2.8559, -3.8992; 2.410e-4 | Table S2, odds ratio 0.83 |
+| `vomiting` | thresholds, slope | -0.7234, -2.2264, -3.9356; 1.066e-4 | Table S2, odds ratio 0.92 |
+| `dose_reduction` | `e_cav_haz` | 7.992e-6 | -log(0.994) / 753; hazard ratio 0.994 (0.797-1.24), Results |
+| logistic / ordinal models | `addSd_prob_*` | 0.001 (fixed) | placeholder, not from source |
+
+Model equations: logistic `logit(P) = beta_0 + beta * X` (Methods,
+'Exposure-efficacy analyses'); repeated-measures `logit(P_it) = beta_0 + beta *
+X_it + eta_i`; proportional odds `logit(P_ik) = beta_0k + beta * X_i` with
+`beta_01 > beta_02 > beta_03 > beta_04` (Methods, 'Exposure-safety analyses');
+Cox `h(t) = h_0(t) * exp(beta * X)` (Methods, 'Exposure-dose reduction
+analysis').
+
+**How the coefficients were solved.** For each logistic and proportional-odds
+model the intercept(s) and the slope minimise the squared logit-scale distances
+to every printed rate and to the printed odds ratio, each divided by the
+rounding half-width of its printed value (0.05 percentage points for a rate,
+half a unit of the last printed digit for an odds ratio). Rates printed as
+`0 (0, 100)` -- grade 4 of every adverse event but diarrhea, where no grade 4
+event occurred -- identify nothing and were left out, so those models have no
+grade 4 output.
+
+# Part 1: the exposure metric from the population PK model
+
+The exposure-response models consume `CAV`; Gupta 2022b took it from the
+population PK model of the companion paper. As a check that the packaged PK
+model and the exposure scale agree, the typical patient (not a healthy
+volunteer) is given 160 mg and 120 mg once daily, and the daily molar-sum AUC
+is computed with PKNCA over the 24 h after the 29th dose, when auto-induction
+of mobocertinib clearance is nearly complete.
+
+```{r pk-helpers}
+mw_mobo <- 585.7 # g/mol, mobocertinib free base (PubChem CID 118607832)
+mg_to_umol <- function(mg) mg / mw_mobo * 1000
+pk <- readModelDb("Gupta_2022_mobocertinib")
+
+# Gupta_2022_mobocertinib has three declared endpoints; observation rows are
+# keyed by dvid with cmt left empty, and rxode2 returns all three
+# concentrations (umol/L) on every observation row. Doses go to the depot.
+make_pk_events <- function(ids, dose_mg, n_doses, obs_times) {
+  dose_rows <- data.frame(
+    id = ids, time = 0, evid = 1L, amt = mg_to_umol(dose_mg[ids]),
+    cmt = "depot", ii = 24, addl = n_doses - 1L, dvid = NA_integer_
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_, ii = 0, addl = 0L, dvid = 1L)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(DIS_HEALTHY = 0L) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Molar-sum concentration in nM over the dosing interval after the 29th dose
+# (672-696 h), with time re-zeroed to the start of the interval.
+day29_molar_sum <- function(sim) {
+  sim |>
+    dplyr::filter(time >= 672, time <= 696) |>
+    dplyr::mutate(
+      time = time - 672,
+      conc = 1000 * (Cc + Cc_ap32960 + Cc_ap32914)
+    )
+}
+
+daily_auc_pknca <- function(conc_df) {
+  stopifnot(!anyNA(conc_df$conc), all(conc_df$conc >= -1e-6 * max(conc_df$conc)))
+  o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ time | dose_group + id)
+  o_data <- PKNCA::PKNCAdata(
+    o_conc,
+    intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+  )
+  PKNCA::pk.nca(o_data) |>
+    as.data.frame() |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::select(dose_group, id, auc_day = PPORRES)
+}
+```
+
+```{r typical-exposure}
+obs_typ <- seq(672, 696, by = 0.25)
+ev_typ <- make_pk_events(1:2, dose_mg = c(160, 120), n_doses = 30L, obs_times = obs_typ)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(pk), events = ev_typ, useLinCmt = FALSE, returnType = "data.frame"
+)
+conc_typ <- day29_molar_sum(sim_typ) |>
+  dplyr::mutate(dose_group = ifelse(id == 1, "160 mg", "120 mg"))
+auc_typ <- daily_auc_pknca(conc_typ)
+
+typ_tab <- auc_typ |>
+  dplyr::mutate(published = ifelse(dose_group == "160 mg", 3300, 2547)) |>
+  dplyr::mutate(pct_diff = 100 * (auc_day - published) / published)
+typ_tab |>
+  dplyr::select(dose_group, auc_day, published, pct_diff) |>
+  dplyr::rename(
+    "Dose" = dose_group, "Simulated AUC (nM*h/day)" = auc_day,
+    "Gupta 2022b (nM*h/day)" = published, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+# Typical-value solve: no random draws, so the bound is tight. A wrong
+# molecular weight, metabolite fraction or unit would miss by far more.
+stopifnot(nrow(typ_tab) == 2L, all(abs(typ_tab$pct_diff) < 5))
+```
+
+The packaged PK model reproduces the two typical exposures that anchor every
+odds ratio of the paper to within 2%, and the 160-to-120 mg change
+(`r round(diff(auc_typ$auc_day[order(auc_typ$dose_group)]))` vs 753
+nM\*h/day).
+
+# Part 2: reproducing the printed predictions
+
+```{r er-helper}
+# Evaluate a static exposure-response model at a vector of CAV values, one
+# subject per value. A single-subject solve omits the id column.
+eval_er <- function(model, cav) {
+  ev <- data.frame(id = seq_along(cav), time = 0, evid = 0L, amt = 0, CAV = cav)
+  out <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(nrow(out) == length(cav), identical(as.integer(out$id), seq_along(cav)))
+  out
+}
+load_er <- function(name) rxode2::rxode2(readModelDb(name))
+```
+
+## Static logistic and proportional-odds models (Table 2 and Table S2)
+
+```{r table-s2}
+published <- tibble::tribble(
+  ~model, ~output, ~p160, ~p120, ~or_pub, ~or_digits,
+  "orr", "prob_orr_central", 26.7, 24.5, 0.889, 3,
+  "teae_grade3", "prob_teae_grade3", 68.2, 60.1, 0.701, 3,
+  "trae_grade3", "prob_trae_grade3", 47.5, 40.0, 0.74, 2,
+  "sae", "prob_sae", 47.7, 42.3, 0.80, 2,
+  "diarrhea", "prob_diarrhea", 92.3, 91.3, 0.88, 2,
+  "diarrhea", "prob_diarrhea_grade2", 56.3, 53.1, NA, NA,
+  "diarrhea", "prob_diarrhea_grade3", 21.6, 19.5, NA, NA,
+  "diarrhea", "prob_diarrhea_grade4", 0.8, 0.7, NA, NA,
+  "nausea", "prob_nausea", 37.4, 34.9, 0.90, 2,
+  "nausea", "prob_nausea_grade2", 19.5, 17.8, NA, NA,
+  "nausea", "prob_nausea_grade3", 4.4, 4.0, NA, NA,
+  "paronychia", "prob_paronychia", 35.3, 34.8, 0.98, 2,
+  "paronychia", "prob_paronychia_grade2", 13.2, 13.0, NA, NA,
+  "paronychia", "prob_paronychia_grade3", 0.9, 0.9, NA, NA,
+  "rash", "prob_rash", 59.5, 54.7, 0.82, 2,
+  "rash", "prob_rash_grade2", 19.8, 16.8, NA, NA,
+  "rash", "prob_rash_grade3", 1.7, 1.4, NA, NA,
+  "stomatitis", "prob_stomatitis", 23.9, 20.8, 0.83, 2,
+  "stomatitis", "prob_stomatitis_grade2", 11.3, 9.6, NA, NA,
+  "stomatitis", "prob_stomatitis_grade3", 4.3, 3.6, NA, NA,
+  "vomiting", "prob_vomiting", 40.8, 38.9, 0.92, 2,
+  "vomiting", "prob_vomiting_grade2", 13.3, 12.4, NA, NA,
+  "vomiting", "prob_vomiting_grade3", 2.7, 2.5, NA, NA
+)
+
+static_models <- unique(published$model)
+pred <- lapply(static_models, function(m) {
+  out <- eval_er(load_er(paste0("Gupta_2022b_mobocertinib_", m)), c(3300, 2547))
+  rows <- published[published$model == m, ]
+  stopifnot(all(rows$output %in% names(out)))
+  rows$sim160 <- 100 * as.numeric(unlist(out[1, rows$output]))
+  rows$sim120 <- 100 * as.numeric(unlist(out[2, rows$output]))
+  # Odds ratio for the 753 nM*h/day decrease, from the model's own slope.
+  rows$or_sim <- unname(exp(-753 * load_er(paste0("Gupta_2022b_mobocertinib_", m))$theta["e_cav_logit"]))
+  rows
+}) |>
+  dplyr::bind_rows()
+
+pred |>
+  dplyr::transmute(
+    output, p160, sim160, p120, sim120,
+    or_pub = ifelse(is.na(or_pub), "", format(or_pub)),
+    or_sim = ifelse(or_pub == "", "", sprintf("%.3f", or_sim))
+  ) |>
+  dplyr::rename(
+    "Output" = output, "160 mg, paper (%)" = p160, "160 mg, model (%)" = sim160,
+    "120 mg, paper (%)" = p120, "120 mg, model (%)" = sim120,
+    "OR, paper" = or_pub, "OR, model" = or_sim
+  ) |>
+  knitr::kable(digits = 2)
+
+# Every printed rate is reproduced to its printed precision (half-width
+# 0.05 percentage points; 0.06 allows for the four-decimal rounding of the
+# packaged coefficients), and every printed odds ratio to half a unit of its
+# last digit. These are deterministic evaluations, so tight bounds are right.
+stopifnot(
+  nrow(pred) == nrow(published),
+  all(abs(pred$sim160 - pred$p160) < 0.06),
+  all(abs(pred$sim120 - pred$p120) < 0.06)
+)
+or_rows <- pred[!is.na(pred$or_pub), ]
+stopifnot(
+  nrow(or_rows) == 10L,
+  all(abs(or_rows$or_sim - or_rows$or_pub) <= 0.5 * 10^(-or_rows$or_digits) + 1e-4)
+)
+```
+
+All 34 printed rates and all ten printed odds ratios are reproduced. That the
+grade >= 2, >= 3 and grade 4 rates of each adverse event are matched with one
+slope per event also confirms the proportional-odds (common-slope) structure
+the Methods describe.
+
+```{r figure-2, fig.height = 6, fig.cap = "Predicted probability of each event against the time-averaged molar-sum exposure. Replicates the model curves of Figure 1b (best confirmed response) and Figure 2a-g (grade >= 3 TEAE; grade >= 1 diarrhea, nausea, paronychia, rash, stomatitis and vomiting) of Gupta 2022b; dashed lines mark the typical exposures at 120 mg (2547) and 160 mg (3300 nM*h/day)."}
+grid <- seq(600, 9800, length.out = 200)
+curve_outputs <- c(
+  orr = "prob_orr_central", teae_grade3 = "prob_teae_grade3",
+  diarrhea = "prob_diarrhea", nausea = "prob_nausea",
+  paronychia = "prob_paronychia", rash = "prob_rash",
+  stomatitis = "prob_stomatitis", vomiting = "prob_vomiting"
+)
+curves <- lapply(names(curve_outputs), function(m) {
+  out <- eval_er(load_er(paste0("Gupta_2022b_mobocertinib_", m)), grid)
+  data.frame(CAV = grid, prob = out[[curve_outputs[[m]]]], endpoint = m)
+}) |>
+  dplyr::bind_rows()
+stopifnot(!anyNA(curves$prob))
+ggplot(curves, aes(CAV / 1000, prob)) +
+  geom_line() +
+  geom_vline(xintercept = c(2.547, 3.3), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~endpoint, ncol = 4) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time-averaged molar-sum exposure (x1000 nM*h/day)",
+    y = "Probability (grade >= 1, or the binary event)"
+  ) +
+  theme_bw()
+```
+
+Read by eye off the published figures, the curves run from about 0.20 to 0.50
+(Figure 1b), 0.41 to 0.98 (Figure 2a, whose curve starts near 800 nM\*h/day),
+0.15 to 0.58 (stomatitis) and 0.33 to 0.39 (paronychia); the table below gives
+the packaged models' values at 600 and 9800 nM\*h/day.
+
+```{r figure-2-endpoints}
+ends <- curves |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(first = prob[CAV == min(CAV)], last = prob[CAV == max(CAV)])
+knitr::kable(ends, digits = 2)
+```
+
+## The repeated-measures response model (Table 2 and Figure 1a)
+
+The repeated-measures model adds a normally distributed random intercept
+`eta_i` to the logit. Its printed odds ratio, 0.778, is conditional on the
+patient, but the two printed rates (30.7% at 160 mg and 27.9% at 120 mg) imply
+an odds ratio of 0.874 between them: they are averages over the patients'
+random effects, which flatten the exposure-response curve. Reading them that
+way, the intercept and the random-intercept variance follow exactly from the
+two rates. Below, the population-averaged rate is computed by integrating the
+packaged model's conditional probability over the random-effect distribution.
+
+```{r visit-response}
+ui_vr <- load_er("Gupta_2022b_mobocertinib_visit_response")
+th <- ui_vr$theta
+om <- ui_vr$omega["etalogit_ref", "etalogit_ref"]
+
+# The packaged conditional (eta = 0) curve equals the closed form.
+cond <- eval_er(rxode2::zeroRe(ui_vr), c(2547, 3300))$prob_visit_response_central
+stopifnot(all(abs(cond - plogis(th[["logit_ref"]] + th[["e_cav_logit"]] * c(2547, 3300))) < 1e-10))
+
+marginal <- function(cav) {
+  vapply(cav, function(x) {
+    integrate(
+      function(e) plogis(th[["logit_ref"]] + th[["e_cav_logit"]] * x + e) * dnorm(e, 0, sqrt(om)),
+      -Inf, Inf
+    )$value
+  }, numeric(1))
+}
+vr_tab <- data.frame(
+  dose = c("160 mg", "120 mg"), CAV = c(3300, 2547),
+  paper = c(30.7, 27.9),
+  marginal = 100 * marginal(c(3300, 2547)),
+  conditional = 100 * rev(cond)
+)
+vr_tab |>
+  dplyr::rename(
+    "Dose" = dose, "CAV (nM*h/day)" = CAV, "Table 2 (%)" = paper,
+    "Model, population-averaged (%)" = marginal, "Model, eta = 0 (%)" = conditional
+  ) |>
+  knitr::kable(digits = 2)
+or_vr <- unname(exp(-753 * th[["e_cav_logit"]]))
+stopifnot(
+  all(abs(vr_tab$marginal - vr_tab$paper) < 0.06),
+  abs(or_vr - 0.778) < 0.0005
+)
+```
+
+The odds ratio of the packaged slope is `r sprintf("%.3f", or_vr)` (printed
+0.778). The figure below overlays the population-averaged curve, the
+conditional curve for a patient with `eta = 0`, and the mean over 200 simulated
+patients with random intercepts drawn by rxode2. Figure 1a of the paper runs
+from about 0.21 at 600 to 0.55 at 8600 nM\*h/day, which only the
+population-averaged reading reproduces; with the slope held at the printed
+value, a fit to the curve digitised from that figure gives a random-intercept
+variance of 5.47, against 6.41 from the two printed rates (5.8-7.1 within
+their rounding).
+
+```{r figure-1a, fig.cap = "Probability of a response of partial response or better at an assessment against the normalized dynamic molar-sum exposure. Replicates the model curve of Figure 1a of Gupta 2022b (population-averaged, solid); the dotted line is the conditional curve of a patient with eta = 0, and the dashed line the mean over 200 simulated patients."}
+grid_a <- seq(600, 8600, length.out = 41)
+n_pat <- 200L
+ev_vr <- expand.grid(time = seq_along(grid_a), id = seq_len(n_pat)) |>
+  dplyr::mutate(evid = 0L, amt = 0, CAV = grid_a[time])
+rxode2::rxSetSeed(2022)
+sim_vr <- rxode2::rxSolve(ui_vr, events = ev_vr, returnType = "data.frame")
+stopifnot(!anyNA(sim_vr$prob_visit_response_central), nrow(sim_vr) == nrow(ev_vr))
+mc <- sim_vr |>
+  dplyr::mutate(CAV = grid_a[time]) |>
+  dplyr::group_by(CAV) |>
+  dplyr::summarise(prob = mean(prob_visit_response_central))
+fig1a <- dplyr::bind_rows(
+  data.frame(CAV = grid_a, prob = marginal(grid_a), curve = "Population-averaged"),
+  data.frame(
+    CAV = grid_a,
+    prob = eval_er(rxode2::zeroRe(ui_vr), grid_a)$prob_visit_response_central,
+    curve = "Conditional, eta = 0"
+  ),
+  data.frame(CAV = mc$CAV, prob = mc$prob, curve = "Mean of 200 simulated patients")
+)
+ggplot(fig1a, aes(CAV / 1000, prob, linetype = curve)) +
+  geom_line() +
+  scale_linetype_manual(values = c(
+    "Population-averaged" = "solid", "Conditional, eta = 0" = "dotted",
+    "Mean of 200 simulated patients" = "dashed"
+  )) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Normalized dynamic exposure (x1000 nM*h/day)", y = "Probability of PR or better", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Structural check on the simulated random intercepts: the cohort mean tracks
+# the population-averaged curve. Its Monte Carlo error is about 0.025 per
+# point and is shared across the grid (the same 200 draws), so the bound is
+# on the median difference and is generous; a missing or tenfold-wrong
+# variance moves the mean by far more.
+stopifnot(abs(median(mc$prob - marginal(grid_a))) < 0.08)
+```
+
+## Time to first dose reduction
+
+The Cox model has no reported baseline hazard, so it returns the hazard ratio
+relative to zero exposure. The printed hazard ratio 0.994 is recovered for the
+753 nM\*h/day decrease; Figure 2h shows the corresponding Kaplan-Meier curves by
+exposure quartile, which the relative-hazard model cannot reproduce without a
+baseline.
+
+```{r dose-reduction}
+dr <- eval_er(load_er("Gupta_2022b_mobocertinib_dose_reduction"), c(2547, 3300))
+hr_decrease <- dr$hr[1] / dr$hr[2]
+stopifnot(abs(hr_decrease - 0.994) < 0.0005)
+data.frame(CAV = c(2547, 3300), hr = dr$hr) |>
+  dplyr::rename("CAV (nM*h/day)" = CAV, "Hazard ratio vs zero exposure" = hr) |>
+  knitr::kable(digits = 4)
+```
+
+# Part 3: from simulated PK to outcome rates
+
+A virtual cohort of 200 patients with the PK variability of
+`Gupta_2022_mobocertinib` receives 160 mg once daily with no dose reductions,
+and each patient's daily molar-sum AUC after the 29th dose stands in for the
+time-averaged exposure. The exposure-response models then give each patient's
+event probabilities, and their cohort means are compared with the observed
+incidences of Table 3 (n = 114). The comparison is approximate by design: the
+trial exposures include dose reductions and interruptions and accumulate from
+the first dose, before auto-induction is complete, so the trial distribution
+differs from a steady-state, full-dose one.
+
+```{r cohort}
+n_sub <- 200L
+rxode2::rxSetSeed(20221)
+ev_coh <- make_pk_events(seq_len(n_sub), dose_mg = rep(160, n_sub), n_doses = 30L, obs_times = obs_typ)
+sim_coh <- rxode2::rxSolve(pk, events = ev_coh, useLinCmt = FALSE, returnType = "data.frame")
+conc_coh <- day29_molar_sum(sim_coh) |> dplyr::mutate(dose_group = "160 mg")
+auc_coh <- daily_auc_pknca(conc_coh)
+stopifnot(nrow(auc_coh) == n_sub, !anyNA(auc_coh$auc_day))
+summary(auc_coh$auc_day)
+```
+
+The simulated exposures have a median of
+`r round(median(auc_coh$auc_day))` nM\*h/day, close to the typical 3300; the
+upper tail reaches beyond the 9800 nM\*h/day plotted in Figures 1b and 2
+because no dose reductions are simulated.
+
+```{r cohort-rates}
+observed <- tibble::tribble(
+  ~model, ~output, ~observed,
+  "orr", "prob_orr_central", 100 * 30 / 114,
+  "teae_grade3", "prob_teae_grade3", 66,
+  "trae_grade3", "prob_trae_grade3", 46,
+  "sae", "prob_sae", 46,
+  "diarrhea", "prob_diarrhea", 92,
+  "nausea", "prob_nausea", 37,
+  "paronychia", "prob_paronychia", 35,
+  "rash", "prob_rash", 58,
+  "stomatitis", "prob_stomatitis", 24,
+  "vomiting", "prob_vomiting", 40
+)
+cohort_rates <- lapply(seq_len(nrow(observed)), function(i) {
+  out <- eval_er(load_er(paste0("Gupta_2022b_mobocertinib_", observed$model[i])), auc_coh$auc_day)
+  stopifnot(!anyNA(out[[observed$output[i]]]))
+  100 * mean(out[[observed$output[i]]])
+})
+observed$predicted <- unlist(cohort_rates)
+observed |>
+  dplyr::mutate(diff = predicted - observed) |>
+  dplyr::select(output, observed, predicted, diff) |>
+  dplyr::rename(
+    "Output" = output, "Observed, Table 3 / Figure 1b (%)" = observed,
+    "Cohort mean prediction (%)" = predicted, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+# Cohort means are robust to which subjects land in the tails. The bound is
+# wide because a steady-state, full-dose exposure only approximates the
+# trial's time-averaged exposure; a wrong intercept sign or exposure unit
+# moves a rate by tens of points.
+stopifnot(abs(median(observed$predicted - observed$observed)) < 5,
+          all(abs(observed$predicted - observed$observed) < 15))
+```
+
+The observed ORR is the best confirmed IRC response of Figure 1b (30 of 114,
+26.3%); the later data cut-off of the clinical publication reported 28%.
+
+# Assumptions and deviations
+
+- **No coefficient is printed.** Every intercept, slope and threshold is
+  solved from the printed predicted rates at 3300 and 2547 nM\*h/day and the
+  printed odds or hazard ratio for the 753 nM\*h/day decrease. The solution
+  reproduces every printed number to its printed precision (Part 2), so the
+  coefficients carry the uncertainty of the printed rounding only, which is
+  negligible against the reported confidence intervals.
+- **Random-intercept variance of the repeated-measures model.** The paper does
+  not print it. The two Table 2 rates are read as population-averaged
+  (random-effect-averaged) probabilities, which is the only reading that
+  makes them consistent with the printed odds ratio 0.778; the variance (6.41)
+  and intercept then follow exactly. The printed rounding of the two rates
+  allows 5.8-7.1, and a fit of the curve digitised by the maintainers from
+  Figure 1a gives 5.47. The random effect is assumed normal on the logit
+  scale, as in a standard generalised linear mixed model; the paper calls it
+  a random effect describing the correlation between repeated measurements and
+  does not state its distribution.
+- **Direction of the dose-reduction hazard ratio.** The Results describe the
+  hazard ratio 0.994 as '160 mg q.d. vs. 120 mg q.d.', while the Methods state
+  that every odds and hazard ratio is computed for a 753 nM\*h/day exposure
+  decrease, and every printed odds ratio below 1 is the 120 vs 160 mg ratio.
+  The hazard ratio is read in the Methods direction (positive slope). Either
+  way the effect is null (p = 0.959).
+- **Cox baseline hazard.** A Cox model's baseline hazard is nonparametric and
+  is not reported, so `Gupta_2022b_mobocertinib_dose_reduction` returns only
+  the relative hazard and cannot simulate dose-reduction times; Figure 2h
+  (Kaplan-Meier by exposure quartile) is not reproduced.
+- **Grade 4 thresholds.** Table S2 prints `0 (0, 100)` for grade 4 of nausea,
+  paronychia, rash, stomatitis and vomiting (no grade 4 event); those
+  thresholds are not identified and the models stop at grade 3. Diarrhea has a
+  grade 4 output (predicted 0.8% at 160 mg).
+- **Exposure metric as input.** `CAV` is supplied by the user. In the source it
+  is the molar-sum AUC (mobocertinib + AP32960 + AP32914, nM) from the
+  population PK model with the actual dosing history, divided by the window
+  length in days: from the first dose to the event (or to the best confirmed
+  response) for the static models, and from the previous to the current
+  tumour assessment for the repeated-measures model. Part 3 uses a
+  steady-state, full-dose daily AUC instead, which overstates the exposure of
+  patients who had dose reductions.
+- **Placeholder residual error.** The logistic and proportional-odds models
+  have Bernoulli or multinomial likelihoods and no residual error. A fixed
+  additive residual SD of 0.001 on each probability output lets rxode2 attach
+  an observation model; it is not a published quantity.
+- **Covariates.** The paper states that additional covariates were tested only
+  when exposure was significant. Exposure was significant only for grade >= 3
+  TEAEs, and no covariate was found to affect that relationship, so every model
+  carries the exposure term alone.
