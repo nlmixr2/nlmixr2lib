@@ -73,8 +73,8 @@ env:
   # per-shard setup -- target: under 90 min even on a bad runner, with room
   # for the article count to keep growing. Going further is bounded by the
   # assemble job (~30-40 min), which more shards cannot lower, and by the
-  # setup each shard repeats; at 16 that setup is 64 min of runner time, 4.5%
-  # of the render phase, so it is not yet what dominates.
+  # setup each shard repeats; at 16 that setup is 64 min of runner time against
+  # ~860 min of rendering, 7%, so it is not yet what dominates.
   PKGDOWN_SHARDS: "16"
 
 jobs:
