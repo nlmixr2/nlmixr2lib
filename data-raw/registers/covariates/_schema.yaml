@@ -4,10 +4,17 @@ extends: ../_schema-common.yaml
 required: [description]
 permitted: [names, name_notes, kind, pattern, type, type_qualifier, description,
             units, scope, scope_qualifier, reference_category, titre,
-            source_aliases, example_models, notes, gloss, section, deprecated]
+            source_aliases, example_models, notes, gloss, section, deprecated,
+            case_exempt]
 fields:
   description: {type: character, len: 1}
   units: {type: character, len: 1}
+  case_exempt:
+    type: logical
+    len: 1
+    comment: >
+      Exempt from the ALL-CAPS rule because the case is load-bearing. Stated on
+      the entry rather than in a prose list, which is where the markdown kept it.
   titre:
     type: logical
     len: 1

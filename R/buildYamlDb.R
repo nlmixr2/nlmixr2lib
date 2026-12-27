@@ -13,28 +13,6 @@
   files[!startsWith(basename(files), "_")]
 }
 
-# Entry files in the order `_order.yaml` gives, when a register has one.
-#
-# Order is not cosmetic. An alias claimed by two canonicals belongs to
-# whichever entry is read LAST, so the reading order decides the owner of every
-# contested spelling. While inst/references/*.md is still the authored form the
-# converter records its document order and this reads it back, so the compiled
-# register answers exactly as the markdown did; plain file order would hand
-# `ADA` to CONC_ADA_NGML rather than ADA_POS. Entries the order file does not
-# name follow the ones it does, in file order. Retires with the markdown.
-.yamlDbOrderedEntryFiles <- function(dir) {
-  files <- .yamlDbEntryFiles(dir)
-  orderPath <- file.path(dir, "_order.yaml")
-  if (!file.exists(orderPath)) {
-    return(files)
-  }
-  wanted <- as.character(unlist(yaml::read_yaml(orderPath), use.names = FALSE))
-  stems <- tools::file_path_sans_ext(basename(files))
-  idx <- match(wanted, stems)
-  idx <- idx[!is.na(idx)]
-  c(files[idx], files[setdiff(seq_along(files), idx)])
-}
-
 .yamlDbRequireYaml <- function() {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop(
@@ -190,17 +168,18 @@
 #' @param write When `TRUE`, also save the object to `data/<data_object>.rda`.
 #' @param packageDirectory Package root, used when `write` is `TRUE`.
 #' @return A list with `entries` (keyed by name), `patterns` (the placeholder
-#'   shapes each entry registers, keyed by file stem), `order` (file order) and
-#'   `schema`.
+#'   shapes each entry registers, keyed by file stem), `order` (file order),
+#'   `preamble` (the register's own prose) and `schema`.
 #' @keywords internal
 #' @noRd
 buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   .yamlDbRequireYaml()
   checkmate::assert_directory_exists(dir)
   schema <- .yamlDbSchema(dir)
-  files <- .yamlDbOrderedEntryFiles(dir)
+  files <- .yamlDbEntryFiles(dir)
   entries <- list()
   patterns <- list()
+  byStem <- list()
   order <- character()
   for (path in files) {
     entry <- yaml::read_yaml(path)
@@ -231,9 +210,35 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
     for (nm in nms) {
       entries[[nm]] <- entry
     }
-    order <- c(order, nms)
+    byStem[[stem]] <- entry
   }
-  out <- list(entries = entries, patterns = patterns, order = order, schema = schema)
+  # Category by size, then the readable form. Computed from the entries
+  # rather than stored, so no order file can fall out of step with them.
+  order <- unlist(
+    lapply(
+      .registerDisplayOrder(byStem),
+      function(stem) as.character(byStem[[stem]][["names"]])
+    ),
+    use.names = FALSE
+  )
+  if (is.null(order)) {
+    order <- character()
+  }
+  # The register's own prose travels with the compiled object: data-raw is
+  # Rbuildignored, so a vignette in an installed package cannot read the file.
+  preamblePath <- file.path(dir, "_preamble.md")
+  preamble <- if (file.exists(preamblePath)) {
+    readLines(preamblePath, warn = FALSE)
+  } else {
+    character()
+  }
+  out <- list(
+    entries = entries,
+    patterns = patterns,
+    order = order,
+    preamble = preamble,
+    schema = schema
+  )
   if (write) {
     objName <- schema$data_object
     assign(objName, out)

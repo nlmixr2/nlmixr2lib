@@ -130,3 +130,117 @@ utils::globalVariables(c(
   pats <- vapply(toks, .parameterPlaceholderPattern, character(1), USE.NAMES = FALSE)
   unique(pats[!is.na(pats)])
 }
+
+# The order a register is read and listed in: category by how many entries it
+# holds, largest first, then entry by the words a person reads rather than by
+# the identifier.
+#
+# Computed from the entries rather than stored, so there is no order file to
+# keep in step with them. `.collateSort`-style radix ordering, i.e. C
+# collation, because an order that followed LC_COLLATE would make the compiled
+# register depend on the locale of whoever rebuilt it.
+#
+# Order still settles one thing: an alias claimed by two canonicals belongs to
+# whichever entry is read last. That is a defect of the register, not of the
+# order -- 216 spellings are claimed more than once -- and no ordering makes an
+# ambiguous claim unambiguous.
+
+# The gloss with its boilerplate removed, so "canonical for body weight" sorts
+# under body weight, which is the point of sorting by the readable form.
+.registerHumanForm <- function(e) {
+  g <- e[["gloss"]] %||% e[["role"]] %||% e[["description"]]
+  if (is.null(g)) {
+    g <- as.character(e[["names"]] %||% e[["pattern"]])[[1]]
+  }
+  tolower(trimws(sub("^canonical( for)? ", "", g)))
+}
+
+.registerDisplayOrder <- function(byStem) {
+  if (!length(byStem)) {
+    return(character())
+  }
+  stems <- names(byStem)
+  section <- vapply(byStem, function(e) e[["section"]] %||% "", character(1))
+  counts <- table(section)
+  stems[order(
+    -as.integer(counts[section]),
+    section,
+    vapply(byStem, .registerHumanForm, character(1)),
+    stems,
+    method = "radix"
+  )]
+}
+
+# A register rendered as markdown, for the listing vignette. Reading the
+# compiled object rather than `cat`-ing inst/references/covariate-columns.md
+# is what lets the markdown stop shipping: the page no longer depends on an
+# 7.66 MB file being installed beside the package.
+.registerAsMarkdown <- function(reg, labels) {
+  stems <- unique(vapply(
+    reg$order,
+    function(nm) as.character(reg$entries[[nm]][["names"]])[[1]],
+    character(1)
+  ))
+  out <- character()
+  section <- NA_character_
+  for (stem in stems) {
+    e <- reg$entries[[stem]]
+    sec <- e[["section"]] %||% NA_character_
+    if (!identical(sec, section) && !is.na(sec)) {
+      out <- c(out, "", paste0("## ", sec), "")
+      section <- sec
+    }
+    heading <- paste(as.character(e[["names"]]), collapse = ", ")
+    if (!is.null(e[["gloss"]])) {
+      heading <- sprintf("%s (**%s**)", heading, e[["gloss"]])
+    }
+    out <- c(out, paste0("### ", heading))
+    if (!is.null(e[["type"]])) {
+      out <- c(
+        out,
+        sprintf(
+          "- **Type:** %s",
+          if (!is.null(e[["type_qualifier"]])) {
+            sprintf("%s (%s)", e[["type"]], e[["type_qualifier"]])
+          } else {
+            e[["type"]]
+          }
+        )
+      )
+    }
+    for (fld in names(labels)) {
+      v <- e[[fld]]
+      if (is.null(v)) {
+        next
+      }
+      if (identical(fld, "scope") && !is.null(e[["scope_qualifier"]])) {
+        v <- sprintf("%s (%s)", v, e[["scope_qualifier"]])
+      }
+      if (is.logical(v)) {
+        v <- if (isTRUE(v)) "yes" else "no"
+      }
+      out <- c(out, sprintf("- **%s:** %s", labels[[fld]], v))
+    }
+    al <- e[["source_aliases"]]
+    if (length(al)) {
+      out <- c(out, "- **Source aliases:**")
+      for (a in al) {
+        out <- c(out, paste0("  - ", a[["note"]]))
+      }
+    }
+    if (length(e[["example_models"]])) {
+      out <- c(
+        out,
+        paste0(
+          "- **Example models:** ",
+          paste(sprintf("`%s`", as.character(e[["example_models"]])), collapse = ", ")
+        )
+      )
+    }
+    if (!is.null(e[["notes"]])) {
+      out <- c(out, paste0("- **Notes:** ", e[["notes"]]))
+    }
+    out <- c(out, "")
+  }
+  out
+}

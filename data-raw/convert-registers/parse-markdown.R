@@ -29,6 +29,12 @@ mdParseRegister <- function(path) {
     ln <- lines[[i]]
     if (startsWith(ln, "## ") && !startsWith(ln, "### ")) {
       flush()
+      # Before the first entry these headings are part of the register's own
+      # prose, and one of them -- `## Case convention` -- delimits a list the
+      # checker reads. Dropping it made that list unreachable.
+      if (!length(acc$entries)) {
+        acc$preamble <- c(acc$preamble, ln)
+      }
       cur <- NULL
       section <- trimws(sub("^##\\s+", "", ln))
       sectionLine <- ln

@@ -24,3 +24,4 @@ notes: 'Scope: specific because the unit choice (pM) is tied to the Mann 2022 bi
 gloss: canonical for time-varying opioid-agonist effect-site concentration input to
   the Mann 2022 binding layer
 section: Receptor-binding ligand selection and pharmacological-chain inputs
+case_exempt: yes

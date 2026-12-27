@@ -650,10 +650,14 @@ test_that("canonical covariates are parsed from inst/references/covariate-column
   expect_true("Cirincione_2017_exenatide" %in% canon$STUDY1$example_models)
 })
 
-# The register records its own document order (data-raw/registers/*/_order.yaml)
-# so that the compiled register answers as the markdown did. 216 spellings are
-# claimed by more than one canonical, and the owner is whichever is read last.
-test_that("covariate alias map resolves document-order last-writes-win", {
+# An alias claimed by two canonicals belongs to whichever entry the register is
+# read LAST, and 284 covariate spellings are claimed more than once. The order
+# is computed from the entries -- category by size, then the readable form --
+# so the answer is deterministic, but it is deterministic rather than decided:
+# which canonical OWNS a contested spelling is still an open question about the
+# register, and these three are pinned because they are the ones a model has
+# actually been resolved through.
+test_that("covariate alias map resolves last-writes-win over the register order", {
   map <- nlmixr2lib:::.nlmixr2libCovariateAliasMap()
   expect_equal(map[["BLACK_OTH"]], "RACE_BLACK_OTH")
   expect_equal(map[["SEXM"]], "SEXF")

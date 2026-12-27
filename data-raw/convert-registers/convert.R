@@ -25,6 +25,26 @@ ROUTING <- list(
   covariates = list(split = NA_character_, to = NA_character_, keepType = TRUE)
 )
 
+# The `## Case convention` section of covariate-columns.md lists the canonicals
+# exempt from the ALL-CAPS rule, and checkNamingRegisters() reads that prose to
+# decide whether a lower-case canonical is an error. A list of names kept in a
+# prose section is data in the wrong place: it belongs on the entry it exempts,
+# which is also the only form that survives the markdown being deleted.
+caseExemptNames <- function(preamble) {
+  start <- grep("^## Case convention[[:space:]]*$", preamble)
+  if (!length(start)) {
+    return(character())
+  }
+  rest <- preamble[(start[[1]] + 1L):length(preamble)]
+  stop_at <- grep("^## ", rest)
+  if (length(stop_at)) {
+    rest <- rest[seq_len(stop_at[[1]] - 1L)]
+  }
+  toks <- regmatches(rest, gregexpr("`[^`]+`", rest))
+  toks <- gsub("`", "", unlist(toks, use.names = FALSE))
+  unique(toks[grepl("^[A-Za-z_][A-Za-z0-9_]*$", toks)])
+}
+
 classifyHeading <- function(h, ident) {
   toks <- trimws(strsplit(h, ",")[[1]])
   if (any(grepl(ident, toks))) {
@@ -64,6 +84,7 @@ buildEntries <- function(rg, refDir = "inst/references") {
   spec <- REGISTERS[[rg]]
   route <- ROUTING[[rg]]
   parsed <- mdParseRegister(file.path(refDir, spec$md))
+  exempt <- caseExemptNames(parsed$preamble)
   out <- list()
   report <- list()
   for (e in parsed$entries) {
@@ -171,6 +192,9 @@ buildEntries <- function(rg, refDir = "inst/references") {
       }
     }
 
+    if (length(intersect(as.character(y$names), exempt))) {
+      y$case_exempt <- TRUE
+    }
     target <- rg
     if (!is.na(route$split) && identical(y$type, route$split)) {
       target <- route$to
@@ -180,7 +204,7 @@ buildEntries <- function(rg, refDir = "inst/references") {
     }
     out[[length(out) + 1L]] <- list(target = target, y = y, line = e$line, kind = kind)
   }
-  list(entries = out, report = report)
+  list(entries = out, report = report, preamble = parsed$preamble)
 }
 
 # Every entry, grouped by the register it belongs to, without writing
@@ -219,6 +243,7 @@ collectRegisters <- function(refDir = "inst/references") {
   report <- do.call(c, lapply(built, function(b) b$report))
   byTarget <- list()
   policies <- list()
+  preambles <- lapply(built, function(b) b$preamble)
   for (tg in unique(vapply(all, function(x) x$target, character(1)))) {
     mine <- Filter(function(x) identical(x$target, tg), all)
     pol <- Filter(function(x) identical(x$y$kind, "policy"), mine)
@@ -254,7 +279,13 @@ collectRegisters <- function(refDir = "inst/references") {
     }
     byTarget[[tg]] <- out
   }
-  list(byTarget = byTarget, policies = policies, report = report, total = length(all))
+  list(
+    byTarget = byTarget,
+    policies = policies,
+    report = report,
+    preambles = preambles,
+    total = length(all)
+  )
 }
 
 writeRegisters <- function(outRoot = "data-raw/registers", refDir = "inst/references") {
@@ -280,6 +311,19 @@ writeRegisters <- function(outRoot = "data-raw/registers", refDir = "inst/refere
     # so the churn of a markdown edit does not touch 6,741 entry files.
     # Retires with inst/references/*.md, along with the ordering it preserves.
     yaml::write_yaml(as.list(names(res$byTarget[[tg]])), file.path(outDir, "_order.yaml"))
+    # The register's own prose -- how to use it, the scope and case rules --
+    # kept verbatim so the conversion loses nothing and the listing vignette
+    # can still show it once the markdown is gone.
+    src <- if (tg %in% names(res$preambles)) {
+      tg
+    } else {
+      names(REGISTERS)[
+        vapply(names(REGISTERS), function(r) identical(ROUTING[[r]]$to, tg), logical(1))
+      ]
+    }
+    if (length(src) == 1L && !is.null(res$preambles[[src]])) {
+      writeLines(res$preambles[[src]], file.path(outDir, "_preamble.md"), useBytes = TRUE)
+    }
     summary[[tg]] <- length(res$byTarget[[tg]])
   }
   list(summary = summary, report = res$report, total = res$total)
