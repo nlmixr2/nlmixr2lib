@@ -296,8 +296,19 @@ log_pars <- grep("^lk", names(theta), value = TRUE)
 # The 89 Table S2 parameters; the inhibitor-reaction constants carried from
 # the SBML file are not part of the analysis.
 gsa_pars <- setdiff(names(theta), c("k_9", "k57", "kd_57", "k58", "kd_58", "bpv", "ly"))
-# Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter.
-paper_name <- function(x) sub("_tot$", "", sub("^lk", "k", x))
+# Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter. The protein
+# totals are held lower case in ini() and the paper writes them as symbols, so
+# they are mapped by name, each as its own Table S2 row spells it; every other
+# parameter keeps its ini() spelling once the log prefix is dropped.
+paper_total <- c(
+  akt_tot = "Akt", e2_tot = "E2", e3_tot = "E3", erk_tot = "ERK",
+  gs_tot = "GS", mek_tot = "MEK", pi3k_tot = "PI3K", pi_tot = "PI",
+  pp2a_tot = "PP2A", pten_tot = "PTEN", raf_tot = "Raf",
+  rasgdp_tot = "RasGDP", shc_tot = "Shc"
+)
+paper_name <- function(x) {
+  ifelse(x %in% names(paper_total), unname(paper_total[x]), sub("^lk", "k", x))
+}
 
 # Set a parameter to a LINEAR value whichever scale it is stored on.
 set_linear <- function(df, par, value) {
@@ -368,6 +379,10 @@ lsa_cmp <- fig6 |>
     noPer_dist = bin_dist(noPer, noPer_upper),
     Per_dist = bin_dist(Per, Per_upper)
   )
+# Every digitised Fig. 6 row has to find its parameter. A rename in ini() would
+# otherwise leave the row joined to nothing, and the comparison below would
+# quietly be over fewer parameters than it reports.
+stopifnot(!anyNA(lsa_cmp$noPer), !anyNA(lsa_cmp$Per))
 lsa_cmp |>
   transmute(par, noPer_bin, noPer = round(noPer, 2), Per_bin, Per = round(Per, 2)) |>
   rename(

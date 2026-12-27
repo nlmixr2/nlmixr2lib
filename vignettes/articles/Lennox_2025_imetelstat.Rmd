@@ -216,7 +216,7 @@ cov_df <- data.frame(
   SEXF = rbinom(n_sub, size = 1, prob = 0.417),
   DIS_MF = 0L,
   DIS_MM = 0L,
-  SPLV = 3010,
+  ORGVOL_SPLEEN = 3010,
   DOSE = amt_umol,
   amt_umol = amt_umol
 )
@@ -229,7 +229,7 @@ obs_df <- cov_df |>
   mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
 pk_events <- bind_rows(dose_df, obs_df) |>
   arrange(id, time, desc(evid)) |>
-  select(id, time, evid, amt, rate, cmt, WT, SEXF, DIS_MF, DIS_MM, SPLV, DOSE)
+  select(id, time, evid, amt, rate, cmt, WT, SEXF, DIS_MF, DIS_MM, ORGVOL_SPLEEN, DOSE)
 
 mod_pk <- readModelDb("GonzalezSales_2024_imetelstat")
 pk_sim <- as.data.frame(rxode2::rxSolve(mod_pk, events = pk_events)) |>
