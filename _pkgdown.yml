@@ -1504,6 +1504,8 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
+      - text: "Butorphanol donkey (Ebner 2022)"
+        href: articles/Ebner_2022_butorphanol_donkey.html
       - text: "C3G (Jeon 2012)"
         href: articles/Jeon_2012_C3G.html
       - text: "CAP256V2LS (Mahomed 2025)"
@@ -12319,6 +12321,7 @@ articles:
   - articles/Easterling_2018_magnesium_sulfate
   - articles/Eaton_2025_dabigatran_sheep
   - articles/Ebihara_2025_tebipenem
+  - articles/Ebner_2022_butorphanol_donkey
   - articles/Echterhof_2026_phage_pbpk
   - articles/Eckernas_2022_dimethyltryptamine
   - articles/Eckernas_2023_dimethyltryptamine_EEG

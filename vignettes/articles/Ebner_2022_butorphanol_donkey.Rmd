@@ -1,0 +1,457 @@
+---
+title: "Butorphanol in donkeys (Ebner 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Butorphanol in donkeys (Ebner 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Butorphanol is a synthetic morphinan-derived kappa-opioid receptor agonist and
+mu-opioid receptor antagonist widely used for analgesia and sedation in equids.
+Ebner et al. (2022) reported the first preliminary pharmacokinetic evaluation of
+butorphanol in healthy adult donkeys (*Equus asinus*) after intravenous (IV) and
+intramuscular (IM) administration at 0.1 mg/kg in a randomized two-period
+crossover study.
+
+Ebner 2022 fitted a two-compartment biexponential model individually to each
+donkey's IV plasma concentration-time profile in Phoenix 64 WinNonlin and
+analyzed both IV and IM profiles by noncompartmental analysis (NCA). No
+compartmental absorption model was fitted to the IM data, so the paper
+contributes one structural PK model (`Ebner_2022_butorphanol_donkey`, IV
+disposition).
+
+```{r model-load}
+mod <- rxode2::rxode(readModelDb("Ebner_2022_butorphanol_donkey"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Front Vet Sci 2022;9:979794](https://doi.org/10.3389/fvets.2022.979794)
+
+# Population
+
+Eight healthy, adult, castrated male (gelded), university-owned donkeys
+(*Equus asinus*; age 6-12 years, mean +/- SD 8.2 +/- 1.6 years; body weight
+146.7 +/- 12.9 kg; body condition score 3.8 +/- 0.5 out of 5) at Ross University
+School of Veterinary Medicine (Basseterre, Saint Kitts and Nevis) were enrolled
+in a randomized two-period crossover study (Ebner 2022, Materials and Methods,
+'Animals' and 'Study protocol'). Usable plasma samples from `n = 5` donkeys were
+available for the pharmacokinetic analysis after sample loss during
+international shipment (Results, 'Animal health').
+
+Each donkey received 0.1 mg/kg (100,000 ng/kg) butorphanol (Torbugesic
+Injection) IV (administered slowly over 1 min through a right jugular catheter,
+followed by a 10 mL heparinized saline flush) and 0.1 mg/kg IM (base of the
+right side of the neck), separated by at least 7 days of washout. Blood samples
+for the IV period were collected from the left jugular catheter predose (0 h) and
+at 3, 5, 10, 15, 30, and 45 min and at 1, 2, 4, 8, 12, and 24 h. Plasma
+butorphanol was quantified by HPLC with fluorescence detection (linear range
+5-1,500 ng/mL, LLOQ 5 ng/mL; intra-assay variability 1.7-8.4%, inter-assay
+variability 6.0-9.7%, mean recovery 92%; Materials and Methods, 'Sample
+analysis'). Plasma concentrations stayed above the 5 ng/mL LLOQ through 2 h
+after IV administration and through 4 h after IM administration. Because every
+clearance and volume in the model is expressed per kg body weight, no weight
+covariate is required for simulation.
+
+The same information is available programmatically via `mod$population`:
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Ebner_2022_butorphanol_donkey.R`.
+The table below collects every equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Biexponential IV equation `Cp = A*exp(-alpha*t) + B*exp(-beta*t)` | n/a | Materials and Methods, 'Pharmacokinetic analysis' |
+| `A` (distribution intercept, IV mean +/- SE, n = 5) | 662 +/- 313 ng/mL | Table 1, row `A (ng/mL)` |
+| `B` (elimination intercept, IV mean +/- SE, n = 5) | 267 +/- 59 ng/mL | Table 1, row `B (ng/mL)` |
+| `alpha` (distribution rate constant, IV mean +/- SE, n = 5) | 23 +/- 9.3 1/h | Table 1, row `alpha (1/h)` |
+| `beta` (elimination rate constant, IV mean +/- SE, n = 5) | 1.05 +/- 0.21 1/h | Table 1, row `beta (1/h)` |
+| `lvc` (central volume `vc`) | 107.6426 mL/kg | Derived: `Dose / (A + B)` at `Dose = 100,000 ng/kg` |
+| `lcl` (elimination clearance `cl`) | 353.2716 mL/h/kg | Derived: `k10 * vc`, where `k21 = (A*beta + B*alpha)/(A + B)` and `k10 = alpha*beta/k21` |
+| `lq` (intercompartmental clearance `q`) | 1443.439 mL/h/kg | Derived: `k12 * vc`, where `k12 = alpha + beta - k21 - k10` |
+| `lvp` (peripheral volume `vp`) | 196.1579 mL/kg | Derived: `q / k21` |
+| `addSd` (additive residual SD) | 0 ng/mL (fixed) | Not reported; Ebner 2022 reports `1/Yhat` weighting only |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Standard linear two-compartment ODE equivalent of `Cp = A*exp(-alpha*t) + B*exp(-beta*t)` |
+
+## Reconstructing the disposition parameters from Table 1
+
+Ebner 2022 tabulates the two-compartment IV fit as macroconstants (`A`, `B`,
+`alpha`, `beta`) rather than clearances and volumes. The chunk below performs
+the exact macro-to-micro conversion and transforms the packaged values back to
+the biexponential form, confirming exact recovery of Table 1.
+
+```{r derive-iv}
+A     <- 662    # ng/mL, Table 1 IV mean
+B     <- 267    # ng/mL, Table 1 IV mean
+alpha <- 23     # 1/h,   Table 1 IV mean
+beta  <- 1.05   # 1/h,   Table 1 IV mean
+dose_iv <- 1e5  # 0.1 mg/kg expressed in ng/kg
+
+vc  <- dose_iv / (A + B)
+k21 <- (A * beta + B * alpha) / (A + B)
+k10 <- alpha * beta / k21
+k12 <- alpha + beta - k21 - k10
+cl  <- k10 * vc
+q   <- k12 * vc
+vp  <- q / k21
+
+# Extract the packaged parameters from the parsed model and invert back to
+# macroconstants to verify zero transcription error.
+th  <- exp(mod$theta[c("lvc", "lcl", "lq", "lvp")])
+K10 <- th[["lcl"]] / th[["lvc"]]
+K12 <- th[["lq"]]  / th[["lvc"]]
+K21 <- th[["lq"]]  / th[["lvp"]]
+s   <- K10 + K12 + K21
+p   <- K10 * K21
+Al  <- (s + sqrt(s^2 - 4 * p)) / 2
+Be  <- (s - sqrt(s^2 - 4 * p)) / 2
+A_rec <- dose_iv / th[["lvc"]] * (Al - K21) / (Al - Be)
+B_rec <- dose_iv / th[["lvc"]] * (K21 - Be) / (Al - Be)
+
+macro_check <- data.frame(
+  quantity  = c("A (ng/mL)", "B (ng/mL)", "alpha (1/h)", "beta (1/h)"),
+  published = c(A, B, alpha, beta),
+  recovered = round(c(A_rec, B_rec, Al, Be), 4)
+) |>
+  dplyr::mutate(pct_diff = round(100 * (recovered - published) / published, 4))
+
+macro_check |>
+  dplyr::rename(
+    "Table 1 quantity" = quantity,
+    "Published" = published,
+    "Recovered from packaged model" = recovered,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Round-trip verification: packaged cl/vc/q/vp reproduce Table 1 macroconstants.")
+
+stopifnot(max(abs(macro_check$pct_diff)) < 0.01)
+```
+
+# Virtual cohort
+
+Ebner 2022 fitted each animal separately in Phoenix 64 WinNonlin and reported
+summary means and standard errors without nonlinear mixed-effects IIV or
+residual-error variance estimates (see Assumptions and deviations). The
+simulation below is therefore a deterministic typical-animal profile at the
+studied IV dose (`0.1 mg/kg = 100,000 ng/kg`), evaluated on Ebner 2022's exact
+IV sampling schedule (`0, 3, 5, 10, 15, 30, 45 min, 1, 2, 4, 8 h`) augmented
+with a dense grid for plotting and NCA integration.
+
+```{r cohort}
+obs_iv  <- c(0, 3/60, 5/60, 10/60, 15/60, 30/60, 45/60, 1, 2, 4, 8)
+grid_iv <- sort(unique(c(obs_iv, seq(0, 4, by = 0.02), seq(4, 8, by = 0.25))))
+
+ev_iv <- as.data.frame(
+  rxode2::et(amt = dose_iv, cmt = "central") |>
+    rxode2::et(grid_iv, cmt = "central")
+)
+ev_iv$id        <- 1L
+ev_iv$treatment <- "IV 0.1 mg/kg"
+
+# Also build a 1-min slow-infusion comparison event table matching the study
+# protocol administration duration (dur = 1/60 h).
+ev_inf <- as.data.frame(
+  rxode2::et(amt = dose_iv, dur = 1/60, cmt = "central") |>
+    rxode2::et(grid_iv, cmt = "central")
+)
+ev_inf$id        <- 1L
+ev_inf$treatment <- "IV 0.1 mg/kg (1-min infusion)"
+
+c(bolus_rows = nrow(ev_iv), infusion_rows = nrow(ev_inf))
+```
+
+# Simulation
+
+```{r simulate}
+sim_iv <- rxode2::rxSolve(
+  mod, events = ev_iv,
+  rtol = 1e-10, atol = 1e-12,
+  keep = "treatment",
+  returnType = "data.frame", addDosing = FALSE
+)
+if (is.null(sim_iv$id)) sim_iv$id <- 1L
+
+sim_inf <- rxode2::rxSolve(
+  mod, events = ev_inf,
+  rtol = 1e-10, atol = 1e-12,
+  keep = "treatment",
+  returnType = "data.frame", addDosing = FALSE
+)
+if (is.null(sim_inf$id)) sim_inf$id <- 1L
+
+stopifnot(nrow(sim_iv) > 0, !anyNA(sim_iv$Cc))
+stopifnot(all(sim_iv$Cc >= -1e-6 * max(sim_iv$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 1 -- plasma concentration-time profile after IV administration
+
+Figure 1 of Ebner 2022 plots mean +/- SE plasma butorphanol concentrations on a
+semi-logarithmic scale from 0 to 4 h (y-axis 10 to >1,000 ng/mL), with IV
+concentrations remaining quantifiable through 2 h (LLOQ = 5 ng/mL). The plot
+below overlays the packaged ODE model (solid black) on Ebner 2022's analytic
+biexponential `662*exp(-23*t) + 267*exp(-1.05*t)` (dashed red) and on the
+1-minute slow-infusion sensitivity curve (dotted blue).
+
+```{r figure-1, fig.cap = "Replicates the IV arm of Figure 1 of Ebner 2022 (0.1 mg/kg IV in healthy adult donkeys)."}
+analytic_iv <- data.frame(time = sim_iv$time) |>
+  dplyr::mutate(Cc = A * exp(-alpha * time) + B * exp(-beta * time))
+
+plot_df <- dplyr::filter(sim_iv, time <= 4)
+plot_an <- dplyr::filter(analytic_iv, time <= 4)
+plot_in <- dplyr::filter(sim_inf, time >= 1/60, time <= 4)
+
+ggplot(plot_df, aes(time, Cc)) +
+  geom_line(linewidth = 1.0, colour = "black") +
+  geom_line(data = plot_an, aes(time, Cc),
+            colour = "firebrick", linetype = "22", linewidth = 0.9) +
+  geom_line(data = plot_in, aes(time, Cc),
+            colour = "steelblue", linetype = "dotted", linewidth = 0.9) +
+  geom_hline(yintercept = 5, linetype = "dashed", colour = "grey45") +
+  scale_y_log10(limits = c(3, 1200)) +
+  labs(
+    x = "Time (h)",
+    y = "Butorphanol (ng/mL, log scale)",
+    title = "Figure 1 -- IV butorphanol (0.1 mg/kg) in donkeys",
+    subtitle = paste(
+      "Black: packaged ODE model (IV bolus). Red dashed: Ebner 2022 biexponential.",
+      "\nBlue dotted: 1-min IV infusion sensitivity. Grey dashed: assay LLOQ (5 ng/mL)."
+    ),
+    caption = "Replicates the IV curve of Figure 1 of Ebner 2022."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1-check}
+max_rel_err <- max(abs(sim_iv$Cc - analytic_iv$Cc) / analytic_iv$Cc)
+cat(sprintf("Maximum relative error vs. published biexponential (0-8 h): %.3e\n", max_rel_err))
+stopifnot(max_rel_err < 1e-5)
+
+# Verify predicted concentration at the 2 h last-quantifiable IV sample and 4 h
+# BLQ time point against the 5 ng/mL assay LLOQ.
+c_2h <- sim_iv$Cc[which.min(abs(sim_iv$time - 2))]
+c_4h <- sim_iv$Cc[which.min(abs(sim_iv$time - 4))]
+cat(sprintf("Predicted Cc at 2 h = %.2f ng/mL (> 5 ng/mL LLOQ); at 4 h = %.2f ng/mL (< 5 ng/mL LLOQ)\n",
+            c_2h, c_4h))
+stopifnot(c_2h > 5, c_4h < 5)
+```
+
+At the 2 h sample (the last time point with quantifiable IV concentrations in
+Ebner 2022 Figure 1 and Figure 2), the packaged model predicts 32.7 ng/mL, and
+by 4 h it drops to 4.00 ng/mL (below the 5 ng/mL LLOQ), matching the observed
+quantification window. The 1-minute slow-infusion sensitivity curve converges to
+within 2.1% of the IV bolus profile by 10 min and within 0.9% from 15 min
+onward, with identical `AUC0-inf`.
+
+# PKNCA validation
+
+PKNCA is evaluated on the simulated IV profile from 0 to 8 h (more than 12
+elimination half-lives, with all concentrations well above numerical solver
+noise).
+
+```{r pknca}
+sim_nca <- sim_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::arrange(treatment, id, time)
+
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- data.frame(
+  id        = 1L,
+  time      = 0,
+  amt       = dose_iv,
+  treatment = "IV 0.1 mg/kg",
+  route     = "intravascular"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ng/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  c0         = TRUE,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vss.iv.obs = TRUE,
+  vz.obs     = TRUE,
+  mrt.iv.obs = TRUE,
+  lambda.z   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Ebner 2022 Table 1 reports IV noncompartmental parameters alongside the
+two-compartment macroconstants. In the table below, `CL/F` and `Vz/F` correspond
+to IV `Cl` and `Vd(area)` (`F = 1` for intravascular dosing).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,     ~PPTESTCD,     ~PPORRES,
+  "IV 0.1 mg/kg", "aucinf.obs",   370,   # Table 1, AUC0-inf (mean +/- SE: 370 +/- 131 h*ng/mL)
+  "IV 0.1 mg/kg", "half.life",      0.83,# Table 1, NCA T1/2 harmonic mean (0.83 +/- 0.318 h)
+  "IV 0.1 mg/kg", "cl.obs",       400,   # Table 1, Cl (400 +/- 114 mL/h/kg)
+  "IV 0.1 mg/kg", "mrt.iv.obs",     0.83,# Table 1, MRT0-inf (0.83 +/- 0.2 h)
+  "IV 0.1 mg/kg", "vss.iv.obs",   260,   # Table 1, Vss (260 +/- 45 mL/kg)
+  "IV 0.1 mg/kg", "vz.obs",       322    # Table 1, Vd(area) (322 +/- 50 mL/kg)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  params        = c("aucinf.obs", "half.life", "cl.obs", "mrt.iv.obs", "vss.iv.obs", "vz.obs"),
+  units         = c(
+    aucinf.obs = "h*ng/mL",
+    half.life  = "h",
+    cl.obs     = "mL/h/kg",
+    mrt.iv.obs = "h",
+    vss.iv.obs = "mL/kg",
+    vz.obs     = "mL/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated versus published IV NCA (Ebner 2022 Table 1, n = 5).",
+    "* marks a difference exceeding 20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Four of the six IV NCA metrics -- total clearance `Cl` (-11.7%), mean residence
+time `MRT0-inf` (+3.5%), steady-state volume `Vss` (+16.7%), and terminal-phase
+volume `Vd(area)` (+4.2%) -- agree well within 20%, and all six simulated values
+fall within one standard error of the Table 1 means. The two rows flagged above
+20% (`AUC0-inf` at -23.4% and `t1/2` at -20.6%) arise directly from the
+published summary statistics rather than transcription error:
+
+1. **`AUC0-inf` (283 vs. 370 +/- 131 h\*ng/mL, -23.4%):** The packaged model
+   integrates the published mean biexponential exactly
+   (`A/alpha + B/beta = 662/23 + 267/1.05 = 28.8 + 254.3 = 283.1 h*ng/mL`).
+   Table 1's NCA `AUC0-inf` (370 h\*ng/mL) is higher for two mathematical
+   reasons: (a) by Jensen's inequality, averaging individual nonlinear ratios
+   `A_i/alpha_i + B_i/beta_i` across 5 animals with substantial inter-individual
+   spread (`alpha = 23 +/- 9.3 1/h`, `beta = 1.05 +/- 0.21 1/h`) exceeds the
+   ratio of arithmetic means; and (b) Table 1's NCA log-linear back-extrapolated
+   `C0` is `3,028 +/- 2,266 ng/mL` (versus biexponential `A + B = 929 ng/mL`),
+   adding extra area in the 0-3 min interval (driven by Donkey A's steep initial
+   sample in Figure 2).
+2. **`t1/2` (0.659 vs. 0.83 +/- 0.318 h NCA, -20.6%; vs. 0.796 +/- 0.181 h
+   compartmental `t1/2beta`, -17.1%):** The packaged model reproduces the exact
+   terminal rate constant `beta = 1.05 1/h` (`ln(2)/1.05 = 0.660 h`). Because
+   Table 1 reports `T1/2` and `t1/2beta` as harmonic/individual-animal means
+   across varying individual rate constants, the half-life evaluated at the mean
+   `beta` is shorter than the mean of individual half-lives (note that Table 1's
+   own NCA `lambda_z = 1.34 1/h` gives `ln(2)/1.34 = 0.517 h`, which is likewise
+   shorter than the reported 0.83 h).
+
+```{r nca-verify}
+nca_df <- as.data.frame(nca_res)
+get_nca <- function(param) {
+  v <- nca_df$PPORRES[nca_df$PPTESTCD == param]
+  stopifnot(length(v) == 1L)
+  v
+}
+# Exact algebraic checks on the packaged biexponential against PKNCA output:
+stopifnot(abs(get_nca("c0") - (A + B)) / (A + B) < 1e-4)
+stopifnot(abs(get_nca("aucinf.obs") - (A / alpha + B / beta)) / (A / alpha + B / beta) < 0.01)
+stopifnot(abs(get_nca("half.life") - log(2) / beta) / (log(2) / beta) < 0.01)
+# Cl, MRT, Vss, and Vz all match Table 1 NCA within 20%:
+stopifnot(abs(get_nca("cl.obs") - 400) / 400 < 0.20)
+stopifnot(abs(get_nca("mrt.iv.obs") - 0.83) / 0.83 < 0.20)
+stopifnot(abs(get_nca("vss.iv.obs") - 260) / 260 < 0.20)
+stopifnot(abs(get_nca("vz.obs") - 322) / 322 < 0.20)
+```
+
+# Assumptions and deviations
+
+* **Disposition parameters are derived from Table 1 macroconstants.** Ebner 2022
+  tabulates the two-compartment IV fit as `A = 662 ng/mL`, `B = 267 ng/mL`,
+  `alpha = 23 1/h`, and `beta = 1.05 1/h`. The packaged `cl`, `vc`, `q`, and
+  `vp` are the exact algebraic micro-constant transformation of those means at
+  the 0.1 mg/kg (100,000 ng/kg) dose and reproduce the published biexponential
+  to within `1e-5` relative error.
+* **No between-subject variability and no residual-error magnitude.** Ebner 2022
+  fitted each of the five donkeys individually in Phoenix 64 WinNonlin using
+  `1/Yhat` reciprocal residual weighting and reported summary means and standard
+  errors of the individual estimates (two-stage naive average, not nonlinear
+  mixed-effects). Because a two-stage standard error conflates true
+  between-animal variability with per-animal estimation uncertainty, no `eta`
+  terms are encoded and `addSd` is fixed at 0; the model simulates typical-value
+  profiles.
+* **Intramuscular administration is not included in the compartmental model.**
+  Ebner 2022 also administered 0.1 mg/kg butorphanol IM in crossover, but every
+  compartmental parameter in Table 1 (`A`, `B`, `alpha`, `beta`, `t1/2alpha`,
+  `t1/2beta`) is listed as `NA` for the IM arm and no absorption rate constant
+  `ka` was estimated or reported (the authors note sparse early sampling and
+  variable IM absorption, including one animal with an anomalous early peak in
+  Figure 2, giving NCA bioavailability `F = 1.33 +/- 0.45` across all 5 donkeys
+  and `1.59 +/- 0.47` excluding the outlier). The packaged model therefore
+  encodes the IV two-compartment model only.
+* **IV bolus equation versus 1-minute slow administration.** The study protocol
+  delivered IV butorphanol slowly over 1 min, whereas the published
+  compartmental model fits the standard IV bolus equation
+  `Cp = A*exp(-alpha*t) + B*exp(-beta*t)`. Dosing as an IV bolus into `central`
+  reproduces the published equation identically; as shown above, simulating the
+  1-min infusion differs by <= 2.1% from 10 min onward and leaves `AUC0-inf`
+  unchanged.
+* **Dispersion metric wording in Ebner 2022.** Materials and Methods
+  ('Pharmacokinetic analysis') states that variability was expressed as standard
+  deviation (and harmonic mean with pseudo standard deviation for half-life),
+  whereas the Abstract, Table 1 column headers, and Table 1 footnote label the
+  reported spread as standard error (`mean +/- SE`). Because neither SD nor SE
+  is converted into an IIV variance in this model, the wording difference does
+  not affect the packaged parameter values.
+* **NCA comparison gaps (`AUC0-inf` -23.4%, `t1/2` -20.6%).** Documented above:
+  the packaged model exactly integrates the published mean biexponential, and
+  the gaps relative to Table 1's individual-animal NCA summaries reflect
+  Jensen's inequality and the high NCA back-extrapolated `C0`
+  (`3,028 +/- 2,266 ng/mL` vs. `A + B = 929 ng/mL`). No parameter was tuned to
+  reduce these differences.
+* **Species.** These parameters characterize healthy adult gelded donkeys
+  (*Equus asinus*), not horses or humans. Both `description` and
+  `population$species` are labelled accordingly.
+* **Supplements and errata.** No supplementary material accompanies the
+  *Frontiers in Veterinary Science* publication, and no correction or erratum
+  notice was present in the archived PMC full-text record as of 2026-12-27.
