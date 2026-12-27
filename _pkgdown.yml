@@ -3812,6 +3812,8 @@ navbar:
         href: articles/Friedrich_2014_evacetrapib.html
       - text: "Evacetrapib ldl (Friedrich 2014)"
         href: articles/Friedrich_2014_evacetrapib.html
+      - text: "Everolimus (Hirabatake 2022)"
+        href: articles/Hirabatake_2022_everolimus.html
       - text: "Everolimus (Itohara 2022)"
         href: articles/Itohara_2022_everolimus.html
       - text: "Everolimus (Mo 2025)"
@@ -12714,6 +12716,7 @@ articles:
   - articles/Hietala_2010_artemether_lumefantrine_malaria
   - articles/HillMcManus_2017_febuxostat_lesinurad
   - articles/HillMcManus_2021_febuxostat_allopurinol
+  - articles/Hirabatake_2022_everolimus
   - articles/Hirai_2016_febuxostat
   - articles/Hirai_2022_digoxin
   - articles/Hirasawa_2022_leicns_pk31_csf_flow

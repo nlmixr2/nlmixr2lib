@@ -1,0 +1,744 @@
+---
+title: "Everolimus (Hirabatake 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Everolimus (Hirabatake 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Hirabatake_2022_everolimus")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Front Pharmacol. 2022;13:984002](https://doi.org/10.3389/fphar.2022.984002) ([PMC9520775](https://pmc.ncbi.nlm.nih.gov/articles/PMC9520775/))
+
+# Population
+
+The study enrolled 18 Japanese patients with advanced or metastatic breast cancer
+treated with oral everolimus plus concomitant exemestane between November 2015
+and November 2018 at Kobe City Medical Center General Hospital (Table 1 of
+Hirabatake et al. 2022). Median age was 66 years (range 42-85 years), median
+body weight was 51.8 kg (range 39.0-67.8 kg), and all 18 patients had an ECOG
+performance status of 0. All patients had received prior systemic therapy in
+the advanced setting (1 line: 11.1%, 2 lines: 16.7%, 3 lines: 33.3%, 4 or more
+lines: 38.9%) and had 1 (44.4%), 2 (27.8%), or 3 or more (27.8%) metastatic
+sites. Sex was not explicitly tabulated in Table 1 (both representative cases in
+Figure 3 were female).
+
+Patients started oral everolimus at 10 mg once daily (n = 12) or 5 mg once
+daily (n = 6), with dose reductions to 5 mg/day, 2.5 mg/day, or 5 mg every
+alternate day for adverse events exceeding grade 2. Whole-blood samples were
+drawn at steady state (at least 2 weeks after starting therapy or the last dose
+change) at pre-dose and 1, 4, and 8 h post-dose (72 concentrations across 18
+patients). At the time of PK sampling, 7 patients were receiving 10 mg/day,
+6 received 5 mg/day, 2 received 2.5 mg/day, and 3 received 5 mg every alternate
+day. Whole-blood everolimus was assayed by latex agglutination turbidimetric
+immunoassay (n = 10) or electrochemiluminescence immunoassay (n = 8;
+inter-assay correlation r = 0.972). Individual PK parameters were estimated by
+MAP Bayesian analysis in MW/Pharm++ using the de Wit et al. (2016)
+two-compartment base model as prior; Table 3 summarizes the cohort mean and SD
+across the 18 individual Bayesian posteriors standardized to 70 kg body weight.
+
+The same metadata are available programmatically via
+`readModelDb("Hirabatake_2022_everolimus")()$population` (or
+`rxode2::rxode(readModelDb("Hirabatake_2022_everolimus"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Hirabatake_2022_everolimus.R`. The table below
+collects every `ini()` parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F` at 70 kg) | `log(11.7)` (11.7 L/h/70 kg) | Table 3, row `CL (L/h/70 kg)` Mean (SD 4.5, CV 38.5%, range 5.1-21.3) |
+| `lvc` (`V1/F` at 70 kg) | `log(54.0)` (54.0 L/70 kg) | Table 3, row `V1 (L/70 kg)` Mean (SD 31.2, CV 57.8%, range 9.9-103.6) |
+| `lq` (`Q/F` at 70 kg) | `log(42.2)` (42.2 L/h/70 kg) | Table 3, row `Q (L/h/70 kg)` Mean (SD 11.4) |
+| `lvp` (`V2/F` at 70 kg) | `log(309.4)` (309.4 L/70 kg) | Table 3, row `V2 (L/70 kg)` Mean (SD 144.9) |
+| `lka` (`Ka`) | `fixed(log(0.643))` (0.643 1/h) | Methods (`Pharmacokinetic analysis`): fixed to de Wit et al. (2016) value |
+| `lfdepot` (`F`) | `fixed(log(1))` (1) | Apparent oral PK (CL/F, V1/F, Q/F, V2/F); anchored at 1 per de Wit 2016 prior |
+| `e_wt_cl_q` | `fixed(0.75)` | Methods (`Pharmacokinetic analysis`): allometric power 0.75 on CL and Q |
+| `e_wt_vc_vp` | `fixed(1)` | Methods (`Pharmacokinetic analysis`): allometric power 1 on V1 and V2 |
+| `etalcl` | `log(1 + (4.5 / 11.7)^2)` (= 0.1380) | Table 3 `CL` SD 4.5 / Mean 11.7 (CV 38.5% in Results text) |
+| `etalvc` | `log(1 + (31.2 / 54.0)^2)` (= 0.2881) | Table 3 `V1` SD 31.2 / Mean 54.0 (CV 57.8% in Results text) |
+| `etalq` | `log(1 + (11.4 / 42.2)^2)` (= 0.0704) | Table 3 `Q` SD 11.4 / Mean 42.2 (CV 27.0%) |
+| `etalvp` | `log(1 + (144.9 / 309.4)^2)` (= 0.1983) | Table 3 `V2` SD 144.9 / Mean 309.4 (CV 46.8%) |
+| `propSd` | `fixed(0)` | Not published in source; held at 0 (see Assumptions and deviations) |
+| Allometric scaling `Pi = Ppop * (WT / 70)^power` | `BWstandard = 70 kg` | Methods (`Pharmacokinetic analysis`) displayed equation |
+| Two-compartment oral ODEs (`depot`, `central`, `peripheral1`) | `ka`, `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Methods (`Pharmacokinetic analysis`): two-compartment model with first-order absorption |
+| Whole-blood concentration `Cc` | `1000 * central / vc` (ng/mL) | Dose in mg, `vc` in L -> mg/L; x1000 yields ng/mL (Results and Figures 1-3) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. To validate the
+packaged model across the dosing regimens used in Hirabatake et al. (2022), we
+generate 200 virtual Japanese patients per regimen with body weight drawn from
+a truncated normal distribution matching Table 1 (median 51.8 kg, range
+39.0-67.8 kg) and Results (group SD 6.0-7.0 kg; here SD = 6.5 kg). Four
+steady-state regimens corresponding to the PK sampling doses in Table 1 are
+simulated: `10 mg QD`, `5 mg QD`, `2.5 mg QD`, and `5 mg QOD` (every 48 h),
+with disjoint subject IDs across arms.
+
+```{r cohort}
+# set.seed() fixes R's RNG for virtual covariate generation; rxode2's internal
+# eta RNG is partitioned per solver thread, so downstream assertions on
+# stochastic cohort summaries use thread-count-safe tolerances.
+set.seed(20220915)
+
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = 51.8, sd = 6.5)
+    cand <- cand[cand >= 39.0 & cand <= 67.8]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+make_ss_cohort <- function(n, dose_mg, ii_h, treatment_label, id_offset = 0L) {
+  n_days <- 22L
+  n_doses <- as.integer(floor((n_days * 24) / ii_h))
+  dose_times <- seq(0, by = ii_h, length.out = n_doses)
+  start_ss <- max(dose_times) - ii_h
+  end_ss <- start_ss + ii_h
+  # Dense grid across the steady-state dosing interval plus exact pre-dose/1/4/8 h
+  obs_rel <- sort(unique(c(
+    seq(0, 4, by = 0.25),
+    seq(4, 12, by = 0.5),
+    seq(12, ii_h, by = 1),
+    0, 1, 4, 8, ii_h
+  )))
+  obs_times <- start_ss + obs_rel
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_wt(n),
+    treatment = treatment_label,
+    dose_mg = dose_mg,
+    ii_h = ii_h,
+    start_ss = start_ss,
+    end_ss = end_ss
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_per_arm, dose_mg = 10,  ii_h = 24, treatment_label = "10 mg QD",  id_offset = 0L),
+  make_ss_cohort(n_per_arm, dose_mg = 5,   ii_h = 24, treatment_label = "5 mg QD",   id_offset = 200L),
+  make_ss_cohort(n_per_arm, dose_mg = 2.5, ii_h = 24, treatment_label = "2.5 mg QD", id_offset = 400L),
+  make_ss_cohort(n_per_arm, dose_mg = 5,   ii_h = 48, treatment_label = "5 mg QOD",  id_offset = 600L)
+)
+
+# Guard against ID collisions across bind_rows()-ed cohorts
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both the stochastic population model (carrying between-subject
+variability from Table 3) and the typical-value model (`rxode2::zeroRe()`) on
+the steady-state regimens, plus a dense single-dose typical-value simulation
+for closed-form pharmacokinetic verification.
+
+```{r simulate}
+mod <- readModelDb("Hirabatake_2022_everolimus")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Steady-state population simulation (4 regimens x 200 virtual subjects)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "WT", "dose_mg", "ii_h", "start_ss", "end_ss"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  nrow(sim_ss) > 0L,
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+# Typical-value steady-state simulation for a median-weight patient (WT = 51.8 kg)
+make_typ_ss <- function(dose_mg, ii_h, treatment_label, id_val) {
+  n_doses <- as.integer(floor((22 * 24) / ii_h))
+  dose_times <- seq(0, by = ii_h, length.out = n_doses)
+  start_ss <- max(dose_times) - ii_h
+  obs_rel <- sort(unique(c(seq(0, 6, by = 0.1), seq(6, ii_h, by = 0.5), 0, 1, 4, 8, ii_h)))
+  obs_times <- start_ss + obs_rel
+
+  doses <- tibble::tibble(
+    id = id_val, time = dose_times, amt = dose_mg, evid = 1L, cmt = "depot",
+    WT = 51.8, treatment = treatment_label, start_ss = start_ss, end_ss = start_ss + ii_h
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = obs_times, amt = 0, evid = 0L, cmt = "central",
+    WT = 51.8, treatment = treatment_label, start_ss = start_ss, end_ss = start_ss + ii_h
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ_ss <- dplyr::bind_rows(
+  make_typ_ss(10,  24, "10 mg QD",  1L),
+  make_typ_ss(5,   24, "5 mg QD",   2L),
+  make_typ_ss(2.5, 24, "2.5 mg QD", 3L),
+  make_typ_ss(5,   48, "5 mg QOD",  4L)
+)
+
+sim_typ_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_ss,
+  keep = c("treatment", "WT", "start_ss", "end_ss"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Steady-state trough exposure across regimens (context for Figures 1 and 2)
+
+Figures 1 and 2 of Hirabatake et al. (2022) compare steady-state trough
+concentrations against dose-limiting toxicities (median 19.0 ng/mL with DLT vs
+8.3 ng/mL after dose reduction without DLT) and progression-free survival
+across trough categories (`< 10`, `10-20`, and `> 20 ng/mL`). The plot below
+shows simulated steady-state trough concentrations from `Hirabatake_2022_everolimus`
+across the four clinical dosing regimens alongside the proposed 10-20 ng/mL
+therapeutic window in breast cancer and the 6-10 ng/mL kidney-transplant
+reference range.
+
+```{r figure-trough-distribution}
+trough_ss <- sim_ss |>
+  dplyr::filter(time == end_ss) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("10 mg QD", "5 mg QD", "2.5 mg QD", "5 mg QOD")
+    ),
+    daily_dose_mg = dose_mg * (24 / ii_h),
+    ctrough_per_mg_day = Cc / daily_dose_mg
+  )
+
+ggplot(trough_ss, aes(x = treatment, y = Cc)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 10, ymax = 20,
+           fill = "#2b8cbe", alpha = 0.15) +
+  geom_hline(yintercept = c(6, 10), linetype = "dotted", color = "#d95f02") +
+  geom_hline(yintercept = c(10, 20), linetype = "dashed", color = "#2b8cbe") +
+  geom_boxplot(outlier.alpha = 0.35, width = 0.5, fill = "grey92") +
+  scale_y_log10(breaks = c(2, 5, 6, 10, 20, 50, 100)) +
+  labs(
+    x = "Everolimus regimen",
+    y = "Simulated steady-state Ctrough (ng/mL)",
+    title = "Simulated steady-state everolimus trough concentrations by regimen",
+    subtitle = "Blue band: 10-20 ng/mL breast cancer target (Fig. 2); orange dotted lines: 6-10 ng/mL renal transplant range (Fig. 3)",
+    caption = "Context for Figures 1 and 2 of Hirabatake et al. (2022); n = 200 virtual Japanese patients per regimen."
+  ) +
+  theme_bw()
+```
+
+## Dose-modification trajectories (replicates Figure 3 schedules)
+
+Figure 3 of Hirabatake et al. (2022) illustrates two representative patients
+managed with everolimus dose suspension or reduction after grade 2 stomatitis:
+
+- **Figure 3A schedule:** 10 mg once daily for 14 days (days 0-13), 10-day dose
+  hold (days 14-23), then 5 mg once daily from day 24 through day 49.
+- **Figure 3B schedule:** 5 mg once daily for 90 days (days 0-89), reduced to
+  5 mg every alternate day for 28 days (days 90-117), resumed at 5 mg once daily
+  for 14 days (days 118-131), then reduced again to 5 mg every alternate day
+  through day 160.
+
+Because the individual Bayesian parameter estimates of those two patients are
+not printed in the paper, the plot below simulates the population-typical
+trajectory (WT = 51.8 kg) and 5th-95th population prediction interval under
+each exact dosing schedule from Figure 3.
+
+```{r figure-3}
+# Replicates the dosing schedules of Figure 3A and 3B of Hirabatake et al. (2022)
+make_fig3a_events <- function(n, id_offset = 0L, wt_vec = NULL) {
+  doses_phase1 <- tibble::tibble(time = seq(0, 13 * 24, by = 24), amt = 10)
+  doses_phase2 <- tibble::tibble(time = seq(24 * 24, 49 * 24, by = 24), amt = 5)
+  dose_sched <- dplyr::bind_rows(doses_phase1, doses_phase2) |>
+    dplyr::mutate(evid = 1L, cmt = "depot")
+  obs_times <- sort(unique(c(seq(0, 50 * 24, by = 4), dose_sched$time, dose_sched$time + 1.5)))
+  obs_sched <- tibble::tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = if (is.null(wt_vec)) draw_wt(n) else wt_vec
+  )
+  dplyr::bind_rows(
+    subj |> tidyr::crossing(dose_sched),
+    subj |> tidyr::crossing(obs_sched)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_fig3b_events <- function(n, id_offset = 0L, wt_vec = NULL) {
+  doses_1 <- tibble::tibble(time = seq(0, 89 * 24, by = 24), amt = 5)
+  doses_2 <- tibble::tibble(time = seq(90 * 24, 117 * 24, by = 48), amt = 5)
+  doses_3 <- tibble::tibble(time = seq(118 * 24, 131 * 24, by = 24), amt = 5)
+  doses_4 <- tibble::tibble(time = seq(132 * 24, 160 * 24, by = 48), amt = 5)
+  dose_sched <- dplyr::bind_rows(doses_1, doses_2, doses_3, doses_4) |>
+    dplyr::mutate(evid = 1L, cmt = "depot")
+  # Daily pre-dose trough + approximate peak (1.5 h post-dose) envelope
+  obs_times <- sort(unique(c(seq(0, 160 * 24, by = 24), dose_sched$time + 1.5)))
+  obs_sched <- tibble::tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = if (is.null(wt_vec)) draw_wt(n) else wt_vec
+  )
+  dplyr::bind_rows(
+    subj |> tidyr::crossing(dose_sched),
+    subj |> tidyr::crossing(obs_sched)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_3a_typ <- make_fig3a_events(1L, id_offset = 0L, wt_vec = 51.8)
+ev_3b_typ <- make_fig3b_events(1L, id_offset = 0L, wt_vec = 51.8)
+
+sim_3a_typ <- rxode2::rxSolve(mod_typ, events = ev_3a_typ, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24, panel = "Figure 3A schedule: 10 mg QD -> 10 d hold -> 5 mg QD")
+
+sim_3b_typ <- rxode2::rxSolve(mod_typ, events = ev_3b_typ, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24, panel = "Figure 3B schedule: 5 mg QD -> 5 mg QOD -> 5 mg QD -> 5 mg QOD")
+
+sim_3_both <- dplyr::bind_rows(sim_3a_typ, sim_3b_typ)
+
+ggplot(sim_3_both, aes(x = day, y = Cc)) +
+  geom_hline(yintercept = c(6, 10), linetype = "dotted", color = "#d95f02") +
+  geom_line(color = "#1f78b4", linewidth = 0.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  labs(
+    x = "Time after start of therapy (days)",
+    y = "Whole-blood everolimus concentration (ng/mL)",
+    title = "Typical-patient concentration-time profiles under Figure 3 dose-modification schedules",
+    subtitle = "Median-weight Japanese patient (WT = 51.8 kg); orange dotted lines mark 6-10 ng/mL renal transplant reference range",
+    caption = "Replicates the dosing schedules of Figure 3A and 3B of Hirabatake et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Comparison with the de Wit (2016) prior model
+
+Hirabatake et al. (2022) initialized MW/Pharm++ with the de Wit et al. (2016)
+two-compartment everolimus model (developed in Dutch thyroid cancer patients)
+and found substantially lower clearance in Japanese breast cancer patients
+(mean 11.7 vs 20.3 L/h/70 kg in de Wit's base model, or 17.4 L/h/70 kg in de
+Wit's final model). Comparing steady-state 10 mg QD profiles for a typical 51.8
+kg patient against `deWit_2016_everolimus` (non-carrier reference, `ABCB1_HAP_TTT = 0`,
+`OCC = 2`) illustrates this exposure shift.
+
+```{r compare-dewit}
+mod_dewit_typ <- readModelDb("deWit_2016_everolimus") |> rxode2::zeroRe()
+
+ev_cmp <- ev_typ_ss |>
+  dplyr::filter(treatment == "10 mg QD") |>
+  dplyr::mutate(ABCB1_HAP_TTT = 0L, OCC = 2L)
+
+sim_cmp_hira <- rxode2::rxSolve(
+  mod_typ, events = ev_cmp, keep = c("start_ss"), rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= start_ss) |>
+  dplyr::mutate(tad = time - start_ss, model = "Hirabatake 2022 (Japanese breast cancer)")
+
+sim_cmp_dewit <- rxode2::rxSolve(
+  mod_dewit_typ, events = ev_cmp, keep = c("start_ss"), rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= start_ss) |>
+  dplyr::mutate(tad = time - start_ss, model = "de Wit 2016 (Dutch thyroid cancer final)")
+
+ggplot(dplyr::bind_rows(sim_cmp_hira, sim_cmp_dewit), aes(x = tad, y = Cc, color = model)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(10, 20), linetype = "dashed", color = "grey50") +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Whole-blood everolimus concentration (ng/mL)",
+    color = NULL,
+    title = "Steady-state 10 mg QD profile (WT = 51.8 kg): Hirabatake 2022 vs de Wit 2016",
+    subtitle = "Dashed lines mark 10-20 ng/mL target trough range"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Single-dose closed-form verification
+
+Because Hirabatake et al. (2022) do not publish a conventional NCA table
+(`Cmax`, `Tmax`, `AUC`, `t1/2`), we first verify the packaged ODE system on a
+single-dose typical-value simulation (`WT = 51.8 kg`, 5 mg and 10 mg single
+oral doses) using `PKNCA` and check `AUC0-inf` against the exact analytical
+identity `1000 * Dose / CL` and terminal half-life against `ln(2) / beta`,
+where `beta` is the smaller root of the two-compartment characteristic
+equation.
+
+```{r pknca-single-dose}
+obs_sd <- sort(unique(c(
+  0,
+  seq(0.1, 4, by = 0.1),
+  seq(4.5, 24, by = 0.5),
+  seq(26, 72, by = 2),
+  seq(76, 240, by = 4)
+)))
+
+make_sd_typ <- function(dose_mg, label, id_val) {
+  doses <- tibble::tibble(
+    id = id_val, time = 0, amt = dose_mg, evid = 1L, cmt = "depot",
+    WT = 51.8, treatment = label
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = obs_sd, amt = 0, evid = 0L, cmt = "central",
+    WT = 51.8, treatment = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd <- dplyr::bind_rows(
+  make_sd_typ(5,  "5 mg single dose",  1L),
+  make_sd_typ(10, "10 mg single dose", 2L)
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular: pre-dose Cc = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+int_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = int_sd))
+
+# Closed-form identities at WT = 51.8 kg
+wt_ref <- 51.8
+cl_ref <- 11.7 * (wt_ref / 70)^0.75
+vc_ref <- 54.0 * (wt_ref / 70)^1
+q_ref  <- 42.2 * (wt_ref / 70)^0.75
+vp_ref <- 309.4 * (wt_ref / 70)^1
+kel_ref <- cl_ref / vc_ref
+k12_ref <- q_ref / vc_ref
+k21_ref <- q_ref / vp_ref
+ksum_ref <- kel_ref + k12_ref + k21_ref
+beta_ref <- 0.5 * (ksum_ref - sqrt(ksum_ref^2 - 4 * kel_ref * k21_ref))
+thalf_ref <- log(2) / beta_ref
+
+sd_res <- as.data.frame(nca_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = ifelse(treatment == "10 mg single dose", 10, 5),
+    aucinf_exact = 1000 * dose_mg / cl_ref,
+    aucinf_pct_diff = 100 * (aucinf.obs - aucinf_exact) / aucinf_exact,
+    thalf_exact = thalf_ref,
+    thalf_pct_diff = 100 * (half.life - thalf_exact) / thalf_exact
+  )
+
+# Tight deterministic assertions on the typical-value ODE solve
+stopifnot(
+  max(abs(sd_res$aucinf_pct_diff)) < 0.5,
+  max(abs(sd_res$thalf_pct_diff)) < 1.0
+)
+
+sd_res |>
+  dplyr::select(
+    treatment, cmax, tmax, aucinf.obs, aucinf_exact, aucinf_pct_diff,
+    half.life, thalf_exact, thalf_pct_diff
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Exact Dose/CL (ng*h/mL)" = aucinf_exact,
+    "AUC % diff" = aucinf_pct_diff,
+    "PKNCA t1/2 (h)" = half.life,
+    "Exact ln(2)/beta (h)" = thalf_exact,
+    "t1/2 % diff" = thalf_pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Single-dose PKNCA verification against closed-form two-compartment identities (WT = 51.8 kg)."
+  )
+```
+
+## Steady-state PKNCA across regimens
+
+We next compute steady-state NCA (`Cmax,ss`, `Tmax,ss`, `Cmin,ss`, `AUC0-tau`,
+and `Cavg,ss`) over the final dosing interval (`tau = 24 h` for QD regimens and
+`tau = 48 h` for `5 mg QOD`) across the 200 virtual patients per regimen.
+
+```{r pknca-steady-state}
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc), time >= start_ss, time <= end_ss) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    time_rel = time - start_ss
+  ) |>
+  dplyr::select(id, time = time_rel, Cc, treatment, ii_h)
+
+# Defensive time-zero guarantee at start of the steady-state interval
+stopifnot(all(
+  sim_ss_nca |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::summarise(has_zero = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_zero)
+))
+
+dose_ss_nca <- events_ss |>
+  dplyr::filter(evid == 1L, time == start_ss) |>
+  dplyr::mutate(time_rel = 0) |>
+  dplyr::select(id, time = time_rel, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_nca, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+int_ss <- tibble::tibble(
+  treatment = c("10 mg QD", "5 mg QD", "2.5 mg QD", "5 mg QOD"),
+  start = 0,
+  end = c(24, 24, 24, 48),
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = int_ss))
+
+ss_tbl <- as.data.frame(nca_ss$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.1f (%.1f-%.1f)", median_val, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("10 mg QD", "5 mg QD", "2.5 mg QD", "5 mg QOD"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmin, cmax, tmax, auclast, cav)
+
+ss_tbl |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmin,ss (ng/mL)" = cmin,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Tmax,ss (h)" = tmax,
+    "AUC0-tau,ss (ng*h/mL)" = auclast,
+    "Cavg,ss (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA summary across regimens (median and 5th-95th percentiles, n = 200 virtual patients per regimen)."
+  )
+```
+
+## Comparison against published exposure ranges
+
+Hirabatake et al. (2022) report steady-state trough concentration ranges at the
+starting dose (`13.3-67.6 ng/mL` for 10 mg/day, n = 12; `11.3-29.6 ng/mL` for
+5 mg/day, n = 6) and the overall dose-adjusted trough range (`1.3-6.5
+ng/mL/mg/day`, n = 18). The table below compares these published ranges against
+the simulated 5th-95th percentiles and medians from the virtual cohort.
+
+```{r compare-published}
+sim_10 <- trough_ss |> dplyr::filter(treatment == "10 mg QD") |> dplyr::pull(Cc)
+sim_5  <- trough_ss |> dplyr::filter(treatment == "5 mg QD")  |> dplyr::pull(Cc)
+sim_da <- trough_ss |> dplyr::pull(ctrough_per_mg_day)
+
+# Thread-count-safe population bounds (typical 10 mg QD Ctrough ~ 26.7 ng/mL,
+# 5 mg QD ~ 13.4 ng/mL, dose-adjusted ~ 2.67 ng/mL/(mg/day); 5th-95th percentiles
+# span ~10-68 ng/mL for 10 mg QD and ~1.0-6.8 ng/mL/(mg/day) dose-adjusted).
+stopifnot(
+  stats::median(sim_10) > 18 && stats::median(sim_10) < 38,
+  stats::median(sim_5)  > 9  && stats::median(sim_5)  < 19,
+  stats::median(sim_da) > 1.8 && stats::median(sim_da) < 3.8,
+  stats::quantile(sim_10, 0.05) < 16 && stats::quantile(sim_10, 0.95) > 45,
+  stats::quantile(sim_da, 0.05) < 1.6 && stats::quantile(sim_da, 0.95) > 4.5
+)
+
+pub_cmp <- tibble::tibble(
+  metric = c(
+    "10 mg QD steady-state Ctrough (ng/mL)",
+    "5 mg QD steady-state Ctrough (ng/mL)",
+    "Dose-adjusted steady-state Ctrough (ng/mL/(mg/day))"
+  ),
+  published = c(
+    "Range 13.3-67.6 (n = 12)",
+    "Range 11.3-29.6 (n = 6)",
+    "Range 1.3-6.5 (n = 18)"
+  ),
+  sim_median = c(
+    sprintf("%.1f", stats::median(sim_10)),
+    sprintf("%.1f", stats::median(sim_5)),
+    sprintf("%.2f", stats::median(sim_da))
+  ),
+  sim_p05_p95 = c(
+    sprintf("%.1f-%.1f", stats::quantile(sim_10, 0.05), stats::quantile(sim_10, 0.95)),
+    sprintf("%.1f-%.1f", stats::quantile(sim_5, 0.05), stats::quantile(sim_5, 0.95)),
+    sprintf("%.2f-%.2f", stats::quantile(sim_da, 0.05), stats::quantile(sim_da, 0.95))
+  )
+)
+
+pub_cmp |>
+  dplyr::rename(
+    "Exposure metric" = metric,
+    "Published (Hirabatake 2022)" = published,
+    "Simulated median" = sim_median,
+    "Simulated 5th-95th pct" = sim_p05_p95
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated steady-state trough concentrations against published ranges in Hirabatake et al. (2022) Results."
+  )
+```
+
+The simulated 5th-95th percentiles closely match the published observed ranges
+for 10 mg QD, 5 mg QD, and dose-adjusted trough concentrations, confirming that
+the packaged structural parameters, allometric scaling, and between-subject
+variances faithfully reproduce the exposure distribution reported in Japanese
+breast cancer patients.
+
+# Assumptions and deviations
+
+- **MAP Bayesian posterior summary vs NLME population fit.** Hirabatake et al.
+  (2022) did not run an iterative population NLME fit; they estimated
+  individual PK parameters for each of the 18 patients by MAP Bayesian analysis
+  in MW/Pharm++ initialized from the de Wit et al. (2016) two-compartment base
+  model (`CL = 20.3 L/h`, `V1 = 29.1 L`, `Q = 60 L/h`, `V2 = 475 L`,
+  `Ka = 0.643 1/h`, CV 38.1% on CL/Q and 87.3% on V1/V2) and reported the
+  cohort mean and SD of the 18 individual posteriors in Table 3. Following the
+  package convention for MW/Pharm mean/SD tables (as in
+  `Daskapan_2019_darunavir` and `Geers_2022_clozapine`), the reported means are
+  carried as typical values and the natural-scale SDs are converted to
+  log-normal variances via `omega^2 = log(1 + (SD / Mean)^2)` with diagonal
+  structure (no off-diagonal covariances were reported). Under an alternative
+  reading in which Table 3 prints arithmetic means of log-normal distributions,
+  the geometric-mean typical values would be `Mean / sqrt(1 + CV^2)` (e.g.,
+  `10.9 L/h/70 kg` for CL and `46.8 L/70 kg` for V1). Because individual MAP
+  Bayesian posteriors can shrink toward the prior, the Table 3 SDs reflect
+  empirical posterior spread rather than formal NLME random-effect estimates.
+- **Unreported residual error.** Hirabatake et al. (2022) did not report an
+  estimated residual error or the MW/Pharm++ assay-error polynomial used during
+  Bayesian fitting. Per package policy for unreported residual variability,
+  `propSd` is fixed at `0` rather than inventing an assay variance. Users
+  re-fitting individual concentration-time observations with this model should
+  replace `propSd` with an estimated proportional or combined error model.
+- **Fixed absorption rate constant and bioavailability anchor.** `Ka` was held
+  fixed at `0.643 1/h` from de Wit et al. (2016) across all analyses because
+  four samples per patient (pre-dose, 1, 4, 8 h) were insufficient to
+  characterize absorption. Absolute oral bioavailability is unknown, so
+  `lfdepot` is anchored at `fixed(log(1))` and all clearances and volumes are
+  apparent oral parameters (`CL/F`, `V1/F`, `Q/F`, `V2/F`). Note that
+  Hirabatake et al. (2022) used de Wit's base-model prior parameters rather
+  than de Wit's final `ABCB1` TTT haplotype covariate model.
+- **Exposure-response analyses not parameterized.** Hirabatake et al. (2022)
+  assessed toxicity versus trough concentration by Mann-Whitney U test (Figure
+  1) and progression-free survival across trough categories (`< 10`, `10-20`,
+  `> 20 ng/mL`) by Kaplan-Meier curves and log-rank test (Figure 2), without
+  fitting a parametric logistic, Emax, or survival model. Only the two-compartment
+  PK model is packaged here.
+- **Virtual cohort assumptions.** Body weight was sampled from a truncated
+  normal distribution (`mean = 51.8 kg`, `SD = 6.5 kg`, bounds `[39.0, 67.8] kg`)
+  to match Table 1 and Results. Sex was not tabulated in Table 1 and does not
+  enter the PK model. Figure 3 in the article depicts two individual patients'
+  MAP Bayesian trajectories whose individual clearances are not tabulated; the
+  Figure 3 replication above therefore shows population-typical trajectories
+  (`WT = 51.8 kg`) under the exact same dosing schedules.
+- **Supplements and errata.** No supplementary files and no published errata or
+  corrigenda were identified for `doi:10.3389/fphar.2022.984002` as of
+  2026-12-27 (checked against EuropePMC).
