@@ -1,0 +1,602 @@
+---
+title: "Ethinylestradiol, genistein, coumestrol, and methoxychlor rat PBK (Zhang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ethinylestradiol, genistein, coumestrol, and methoxychlor rat PBK (Zhang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2020_ethinylestradiol_rat_pbpk"))$reference`
+* Description (EE2 exemplar): `r rxode2::rxode(readModelDb("Zhang_2020_ethinylestradiol_rat_pbpk"))$description`
+* Article: [Toxicol Sci 2020;173(1):19-31](https://doi.org/10.1093/toxsci/kfz216) (Open Access: [PMC9186316](https://pmc.ncbi.nlm.nih.gov/articles/PMC9186316/))
+* Supplements: Supplementary material 1 (physiological parameters, tissue:blood partition coefficients, TPSA and QSAR Caco-2 permeabilities), Supplementary material 2 (complete Berkeley Madonna PBK code for 17alpha-ethinylestradiol), Supplementary material 3 (literature MCF-7 proliferation and YES assay EC50 values), and Supplementary material 4 (Bland-Altman plots), archived with the article at the DOI above.
+
+Zhang et al. (2020) developed a generic 6-compartment flow-limited physiologically based kinetic (PBK) model in rats with a 7-subcompartment intestinal transit chain to enable quantitative in vitro-to-in vivo extrapolation (QIVIVE) of estrogenic compounds from in vitro MCF-7 cell proliferation and yeast estrogen screening (YES) bioassays to in vivo rat uterotrophic responses. Four new compound-specific rat PBK models are parameterized in the paper and packaged in `nlmixr2lib`:
+
+1. `Zhang_2020_ethinylestradiol_rat_pbpk` -- 17alpha-ethinylestradiol (EE2)
+2. `Zhang_2020_genistein_rat_pbpk` -- genistein (GEN)
+3. `Zhang_2020_coumestrol_rat_pbpk` -- coumestrol (COU)
+4. `Zhang_2020_methoxychlor_rat_pbpk` -- methoxychlor (MXC)
+
+Three additional compounds shown in Zhang et al.'s Figure 8 benchmark dose comparison -- diethylstilbestrol (DES; Adam et al. 2019, *Arch Toxicol* 93:2021-2033), 17beta-estradiol (E2), and bisphenol A (BPA; Zhang et al. 2018) -- were parameterized in earlier publications and their hepatic intrinsic clearances are not reported in Zhang et al. (2020); accordingly, they are not packaged from this article.
+
+# Population
+
+These models are deterministic in vitro-in silico rat PBK models rather than population fits to individual-level clinical or animal concentration-time data. Reference rat anatomical and physiological fractions are taken from Brown et al. (1997) for a standard 0.25 kg rat (Supplementary material 1, Table 1; body weight `WT` is a covariate that scales tissue volumes linearly and cardiac output allometrically as `15 * WT^0.74` L/h).
+
+Hepatic intrinsic clearance (`CLint`) via combined phase I and phase II metabolism was measured by substrate depletion (3 uM parent compound, 0.5 mg/mL pooled male or female Sprague-Dawley rat liver S9 with NADPH, UDPGA, PAPS, and acetyl CoA, triplicate incubations in 3 independent studies; Table 2). For all four compounds, male rat S9 clearance was significantly higher than female rat S9 clearance (`p < 0.0001`). Both sex-specific clearances are preserved in each model via the `SEXF` covariate (`1` = female, `0` = male). Unbound fractions (`fub`) in rat serum and in 5% FBS MCF-7 assay medium were measured by rapid equilibrium dialysis (Table 4). Literature in vivo rat PK studies used for kinetic evaluation (Table 3) were Bawarshi-Nassar et al. (1989) for EE2 (male Sprague-Dawley rats, 0.00175-0.0070 mg/kg IV and intraduodenal), Zhou et al. (2008) for GEN (Sprague-Dawley rats, 12.5 mg/kg IV and 6.25-50 mg/kg oral), and Mallis et al. (2003) for COU (male Sprague-Dawley rats, 3 mg/kg oral); no in vivo rat PK dataset was available for MXC. Literature rat uterotrophic studies (Sprague-Dawley, Wistar, Long Evans, and Alpk:APfSD rats) are summarized in Table 5.
+
+The same metadata is available programmatically via `readModelDb("<model>")()$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment identifying its source location. The table below consolidates the shared physiological/intestinal parameters, ODE equations, and compound-specific inputs across all four files under `inst/modeldb/specificDrugs/`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `qcc` (cardiac output coeff., `QC = qcc * WT^0.74`) | `15` L/h/kg^0.74 | SI1 Table 1; SI2 (Brown et al. 1997) |
+| Tissue volume fractions (`fvol_fat`, `fvol_liver`, `fvol_blood`, `fvol_rapidly_perfused`, `fvol_slowly_perfused`) | `0.070`, `0.034`, `0.074`, `0.098`, `0.724` | SI1 Table 1; SI2 (Brown et al. 1997) |
+| Blood flow fractions (`fq_fat`, `fq_liver`, `fq_rapidly_perfused`, `fq_slowly_perfused`) | `0.07`, `0.25`, `0.51`, `0.17` | SI1 Table 1; SI2 (Brown et al. 1997) |
+| Intestinal subcompartment geometry (`v_in`, `sa_in`) | `0.0012` L; `0.134` dm^2 | SI2 (`Vin`, `SAin`) |
+| Intestinal transit and fecal rates (`lktr`, `lkfec`) | `log(4.17)` 1/h; `log(0.0198)` 1/h | SI2 (`kin`, `kfe`) |
+| Rat liver S9 protein yield (`s9p`) | `87` g/kg liver (`87*1000` mg/kg) | Methods; SI2 (`S9P`, Chiu & Ginsberg 2011) |
+| Permeability scaling (`papp_invivo`) | `10^(0.6836 * log10_papp_caco2 - 0.5579) * 3600 / 10` dm/h | Methods; SI2 (Sun et al. 2002) |
+| EE2 `log10_papp_caco2`; `kp` (fat, liver, rapid, slow) | `-4.765`; `119.6967`, `3.476082`, `3.476082`, `0.978578` | SI2 (rounded in SI1 Tables 2-3) |
+| EE2 `clint_s9` (female / male); `fu` | `65.2` / `148.7` uL/min/mg; `0.46` | SI2; Table 2 (`65 +/- 4`, `149 +/- 9`); Table 4 |
+| GEN `log10_papp_caco2`; `kp` (fat, liver, rapid, slow) | `-5.230`; `56.3`, `2.0`, `2.0`, `0.7` | SI1 Table 3 (`TPSA 87.0`, `5.89e-6 cm/s`); SI1 Table 2 |
+| GEN `clint_s9` (female / male); `fu` | `106` / `328` uL/min/mg; `0.07` | Table 2; Table 4 |
+| COU `log10_papp_caco2`; `kp` (fat, liver, rapid, slow) | `-5.1785`; `33.7`, `1.6`, `1.6`, `0.7` | SI1 Table 3 (`6.63e-6 cm/s`); SI1 Table 2 |
+| COU `clint_s9` (female / male); `fu` | `429` / `650` uL/min/mg; `0.35` | Table 2; Table 4 |
+| MXC `log10_papp_caco2`; `kp` (fat, liver, rapid, slow) | `-4.545`; `187.0`, `8.6`, `8.6`, `1.8` | SI1 Table 3 (`TPSA 18.5`, `28.51e-6 cm/s`); SI1 Table 2 |
+| MXC `clint_s9` (female / male); `fu` | `313` / `448` uL/min/mg; `0.27` | Table 2; Table 4 |
+| 7-subcompartment intestine ODEs (`transit1`..`transit7`, `colon`, `a_feces`) | `transit1` transit-only; absorption from `transit2`..`transit7` | SI2 'Model calculations' (`Ain1`..`Ain7`, `Aco`, `AFe`) |
+| Perfused tissue and blood ODEs (`a_liver`, `a_metabolized`, `a_fat`, `a_rapidly_perfused`, `a_slowly_perfused`, `a_blood`) | Flow-limited distribution + linear hepatic clearance `clint * cv_liver` | SI2 'Model calculations' (`AL`, `AMint`, `AF`, `AR`, `AS`, `AB`) |
+
+# Virtual cohort
+
+Because the published PBK models are deterministic (no inter-individual variability or residual error), simulations evaluate the typical 0.25 kg rat (`WT = 0.25`) across the exact dose levels and routes from Table 3 and Figure 5. Doses are converted from `mg/kg bw` to `umol` using `amt = dose_mg_kg * WT * 1000 / MW`, where `MW` is `296.403` g/mol for EE2 (SI2) and standard molecular weights `270.24` (GEN), `268.22` (COU), and `345.65` g/mol (MXC). Oral doses enter `transit1` and IV bolus doses enter `a_blood`. All observation records target the ODE state `a_blood` (returning both `Cc` and `Cfree`).
+
+```{r cohort}
+bw_ref <- 0.25
+
+mw_tbl <- c(
+  EE2 = 296.403, # SI2
+  GEN = 270.24,  # C15H10O5
+  COU = 268.22,  # C15H8O5
+  MXC = 345.65   # C16H15Cl3O2
+)
+
+make_events_multi <- function(specs, times, wt = bw_ref) {
+  rows <- lapply(seq_len(nrow(specs)), function(i) {
+    sp <- specs[i, ]
+    amt_umol <- sp$dose_mg_kg * wt * 1000 / mw_tbl[[sp$compound]]
+    dose_cmt <- if (sp$route == "IV") "a_blood" else "transit1"
+    dose_row <- tibble::tibble(
+      id = as.integer(i),
+      time = 0,
+      amt = amt_umol,
+      evid = 1L,
+      cmt = dose_cmt,
+      WT = wt,
+      SEXF = sp$sexf,
+      treatment = sp$treatment,
+      compound = sp$compound,
+      route = sp$route,
+      dose_mg_kg = sp$dose_mg_kg,
+      sex_label = ifelse(sp$sexf == 1, "Female", "Male")
+    )
+    obs_rows <- tibble::tibble(
+      id = as.integer(i),
+      time = times,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "a_blood",
+      WT = wt,
+      SEXF = sp$sexf,
+      treatment = sp$treatment,
+      compound = sp$compound,
+      route = sp$route,
+      dose_mg_kg = sp$dose_mg_kg,
+      sex_label = ifelse(sp$sexf == 1, "Female", "Male")
+    )
+    dplyr::bind_rows(dose_row, obs_rows)
+  })
+  ev <- dplyr::bind_rows(rows)
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+```
+
+# Simulation
+
+We load all four packaged models via `readModelDb()` and solve the Figure 3 (IV), Figure 4 (oral), and sex-comparison (`SEXF = 1` vs `SEXF = 0`) scenarios.
+
+```{r simulate}
+mods <- list(
+  EE2 = rxode2::rxode(readModelDb("Zhang_2020_ethinylestradiol_rat_pbpk")),
+  GEN = rxode2::rxode(readModelDb("Zhang_2020_genistein_rat_pbpk")),
+  COU = rxode2::rxode(readModelDb("Zhang_2020_coumestrol_rat_pbpk")),
+  MXC = rxode2::rxode(readModelDb("Zhang_2020_methoxychlor_rat_pbpk"))
+)
+
+solve_specs <- function(compound, specs, times) {
+  ev <- make_events_multi(specs, times)
+  sim <- rxode2::rxSolve(
+    mods[[compound]],
+    events = ev,
+    keep = c("treatment", "compound", "route", "dose_mg_kg", "sex_label", "WT", "SEXF"),
+    rtol = 1e-9,
+    atol = 1e-11,
+    returnType = "data.frame"
+  )
+  if (is.null(sim$id)) sim$id <- 1L
+  list(events = ev, sim = sim)
+}
+
+times_iv_ee2 <- sort(unique(c(0, seq(0.01, 0.2, by = 0.01), seq(0.25, 4, by = 0.05))))
+times_8h <- sort(unique(c(0, seq(0.02, 1, by = 0.02), seq(1.1, 8, by = 0.1))))
+
+# Figure 3: IV dosing (female CLintS9 matches the plotted curves; see Errata)
+spec_fig3_ee2 <- tibble::tibble(
+  compound = "EE2",
+  route = "IV",
+  dose_mg_kg = c(0.00175, 0.0035, 0.007),
+  sexf = 1,
+  treatment = c("EE2 IV 0.00175 mg/kg", "EE2 IV 0.0035 mg/kg", "EE2 IV 0.007 mg/kg")
+)
+res_fig3_ee2 <- solve_specs("EE2", spec_fig3_ee2, times_iv_ee2)
+
+spec_fig3_gen <- tibble::tibble(
+  compound = "GEN",
+  route = "IV",
+  dose_mg_kg = 12.5,
+  sexf = 1,
+  treatment = "GEN IV 12.5 mg/kg"
+)
+res_fig3_gen <- solve_specs("GEN", spec_fig3_gen, times_8h)
+
+# Figure 4: Oral dosing (female CLintS9; plus MXC 20 mg/kg from Figure 5)
+spec_fig4_ee2 <- tibble::tibble(
+  compound = "EE2",
+  route = "Oral",
+  dose_mg_kg = c(0.00175, 0.0035, 0.007),
+  sexf = 1,
+  treatment = c("EE2 Oral 0.00175 mg/kg", "EE2 Oral 0.0035 mg/kg", "EE2 Oral 0.007 mg/kg")
+)
+res_fig4_ee2 <- solve_specs("EE2", spec_fig4_ee2, times_8h)
+
+spec_fig4_gen <- tibble::tibble(
+  compound = "GEN",
+  route = "Oral",
+  dose_mg_kg = c(6.25, 12.5, 50),
+  sexf = 1,
+  treatment = c("GEN Oral 6.25 mg/kg", "GEN Oral 12.5 mg/kg", "GEN Oral 50 mg/kg")
+)
+res_fig4_gen <- solve_specs("GEN", spec_fig4_gen, times_8h)
+
+spec_fig4_cou <- tibble::tibble(
+  compound = "COU",
+  route = "Oral",
+  dose_mg_kg = 3,
+  sexf = 1,
+  treatment = "COU Oral 3 mg/kg"
+)
+res_fig4_cou <- solve_specs("COU", spec_fig4_cou, times_8h)
+
+spec_fig4_mxc <- tibble::tibble(
+  compound = "MXC",
+  route = "Oral",
+  dose_mg_kg = 20,
+  sexf = 1,
+  treatment = "MXC Oral 20 mg/kg"
+)
+res_fig4_mxc <- solve_specs("MXC", spec_fig4_mxc, times_8h)
+
+# Sex comparison (female vs male S9 clearance at reference oral doses)
+sex_doses <- c(EE2 = 0.007, GEN = 6.25, COU = 3, MXC = 20)
+res_sex <- lapply(names(sex_doses), function(cp) {
+  sp <- tibble::tibble(
+    compound = cp,
+    route = "Oral",
+    dose_mg_kg = sex_doses[[cp]],
+    sexf = c(1, 0),
+    treatment = paste0(cp, " Oral ", sex_doses[[cp]], " mg/kg (", c("Female", "Male"), ")")
+  )
+  solve_specs(cp, sp, times_8h)
+})
+names(res_sex) <- names(sex_doses)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Blood concentrations after IV administration
+
+```{r figure-3}
+# Replicates Figure 3a (EE2 IV) and Figure 3b (GEN IV) of Zhang et al. (2020).
+ggplot(
+  res_fig3_ee2$sim |> dplyr::filter(time >= 0.01),
+  aes(x = time, y = Cc, linetype = treatment)
+) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-5, 1)) +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    linetype = "Regimen",
+    title = "Figure 3a -- EE2 blood concentrations after IV dosing",
+    caption = "Replicates Figure 3a of Zhang et al. (2020) for 0.00175, 0.0035, and 0.007 mg/kg bw IV."
+  ) +
+  theme_bw()
+
+ggplot(
+  res_fig3_gen$sim |> dplyr::filter(time >= 0.02),
+  aes(x = time, y = Cc)
+) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-2, 1e3)) +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    title = "Figure 3b -- Genistein blood concentration after 12.5 mg/kg IV dosing",
+    caption = "Replicates Figure 3b of Zhang et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Blood concentrations after oral administration
+
+```{r figure-4}
+# Replicates Figure 4a (EE2), 4b (GEN), and 4c (COU) of Zhang et al. (2020),
+# plus the MXC 20 mg/kg oral profile used in Figure 5.
+oral_all <- dplyr::bind_rows(
+  res_fig4_ee2$sim,
+  res_fig4_gen$sim,
+  res_fig4_cou$sim,
+  res_fig4_mxc$sim
+) |>
+  dplyr::filter(Cc >= 1e-12) |>
+  dplyr::mutate(
+    panel = factor(
+      compound,
+      levels = c("EE2", "GEN", "COU", "MXC"),
+      labels = c(
+        "EE2 (Figure 4a: 0.00175, 0.0035, 0.007 mg/kg)",
+        "GEN (Figure 4b: 6.25, 12.5, 50 mg/kg)",
+        "COU (Figure 4c: 3 mg/kg)",
+        "MXC (20 mg/kg, Figure 5 dose)"
+      )
+    )
+  )
+
+ggplot(oral_all, aes(x = time, y = Cc, linetype = factor(dose_mg_kg))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    linetype = "Oral dose\n(mg/kg bw)",
+    title = "Figure 4 -- Simulated blood concentrations after oral dosing",
+    caption = "Replicates Figures 4a-c of Zhang et al. (2020) and shows the MXC 20 mg/kg oral profile."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Local sensitivity analysis for oral Cmax
+
+Zhang et al. (2020) evaluated normalized sensitivity coefficients `SC = ((C' - C) / C) / ((P' - P) / P)` for a 5% increase in each parameter at oral doses of `0.007 mg/kg` EE2, `6.25 mg/kg` GEN, `3 mg/kg` COU, and `20 mg/kg` MXC (holding total blood flow fraction equal to 1 when perturbing individual blood flow fractions).
+
+```{r figure-5}
+# Replicates Figure 5 of Zhang et al. (2020).
+cmax_oral <- function(ui, compound, dose_mg_kg, params = NULL) {
+  ev <- make_events_multi(
+    tibble::tibble(
+      compound = compound,
+      route = "Oral",
+      dose_mg_kg = dose_mg_kg,
+      sexf = 1,
+      treatment = compound
+    ),
+    times = seq(0, 2, by = 0.01)
+  )
+  p_vec <- if (is.null(params)) ui$theta else params
+  sim <- rxode2::rxSolve(ui, params = p_vec, events = ev, rtol = 1e-9, atol = 1e-11, returnType = "data.frame")
+  max(sim$Cc)
+}
+
+sens_params <- c(
+  VLc = "fvol_liver",
+  VRc = "fvol_rapidly_perfused",
+  QLc = "fq_liver",
+  QRc = "fq_rapidly_perfused",
+  QSc = "fq_slowly_perfused",
+  Papp = "log10_papp_caco2",
+  Vin = "v_in",
+  SAin = "sa_in",
+  kin = "lktr",
+  PR = "lkp_rapidly_perfused",
+  PS = "lkp_slowly_perfused",
+  CLint = "lclint_s9_female"
+)
+
+q_names <- c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused")
+log_params <- c("lktr", "lkp_rapidly_perfused", "lkp_slowly_perfused", "lclint_s9_female")
+
+sens_rows <- lapply(names(sex_doses), function(cp) {
+  ui <- mods[[cp]]
+  th <- ui$theta
+  d <- sex_doses[[cp]]
+  c0 <- cmax_oral(ui, cp, d)
+  vals <- vapply(names(sens_params), function(lbl) {
+    pnm <- sens_params[[lbl]]
+    p_mod <- th
+    if (pnm %in% log_params) {
+      # 5% increase on the natural scale = +log(1.05) on the log scale
+      p_mod[[pnm]] <- th[[pnm]] + log(1.05)
+    } else if (pnm == "log10_papp_caco2") {
+      # 5% increase in Papp_Caco2 = +log10(1.05) on log10 scale
+      p_mod[[pnm]] <- th[[pnm]] + log10(1.05)
+    } else if (pnm %in% q_names) {
+      p_new <- th[[pnm]] * 1.05
+      p_mod[[pnm]] <- p_new
+      others <- setdiff(q_names, pnm)
+      rem_scale <- (1 - p_new) / sum(th[others])
+      p_mod[others] <- th[others] * rem_scale
+    } else {
+      p_mod[[pnm]] <- th[[pnm]] * 1.05
+    }
+    c1 <- cmax_oral(ui, cp, d, params = p_mod)
+    (c1 - c0) / (0.05 * c0)
+  }, numeric(1))
+  tibble::tibble(
+    compound = factor(cp, levels = c("EE2", "GEN", "COU", "MXC")),
+    parameter = factor(names(sens_params), levels = names(sens_params)),
+    SC = vals
+  )
+})
+sens_df <- dplyr::bind_rows(sens_rows)
+
+ggplot(sens_df, aes(x = parameter, y = SC, fill = compound)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.72) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  labs(
+    x = "Model parameter",
+    y = "Normalized sensitivity coefficient",
+    fill = "Compound",
+    title = "Figure 5 -- Normalized sensitivity coefficients for oral Cmax",
+    caption = "Replicates Figure 5 of Zhang et al. (2020) across EE2, GEN, COU, and MXC."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+# Deterministic structural check against Figure 5:
+# VLc and CLint are the dominant negative sensitivities (-0.80 to -0.93) across
+# all four compounds; QLc is strongly positive; SAin and kin are positive; Vin is negative.
+sc_clint <- sens_df |> dplyr::filter(parameter == "CLint")
+sc_vlc <- sens_df |> dplyr::filter(parameter == "VLc")
+stopifnot(
+  all(sc_clint$SC > -0.98 & sc_clint$SC < -0.75),
+  all(abs(sc_clint$SC - sc_vlc$SC) < 0.02),
+  all((sens_df |> dplyr::filter(parameter == "QLc"))$SC > 0.30), # realized 0.348-0.581
+  all((sens_df |> dplyr::filter(parameter == "Vin"))$SC < -0.15),
+  all((sens_df |> dplyr::filter(parameter == "SAin"))$SC > 0.15)
+)
+```
+
+# PKNCA validation
+
+PKNCA computes `Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and terminal half-life (`t1/2`) from the simulated blood concentration-time profiles across all regimens and both sexes. Because `a_blood` receives the IV bolus at `t = 0`, the initial IV concentration `Cc(0) = dose / v_blood` is retained cleanly; for oral regimens, a `time = 0, Cc = 0` row anchors the interval start.
+
+```{r pknca}
+run_pknca_block <- function(res_list, t_end) {
+  sim_df <- res_list$sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment, route)
+
+  # Defensive time-zero anchor for oral profiles (existing t=0 rows win)
+  oral_ids <- sim_df |>
+    dplyr::filter(route == "Oral") |>
+    dplyr::distinct(id, treatment, route) |>
+    dplyr::mutate(time = 0, Cc = 0)
+
+  sim_nca <- dplyr::bind_rows(sim_df, oral_ids) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- res_list$events |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "umol/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "umol"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = t_end,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(nca_res$result)
+}
+
+nca_all <- dplyr::bind_rows(
+  run_pknca_block(res_fig3_ee2, 4),
+  run_pknca_block(res_fig3_gen, 8),
+  run_pknca_block(res_fig4_ee2, 8),
+  run_pknca_block(res_fig4_gen, 8),
+  run_pknca_block(res_fig4_cou, 8),
+  run_pknca_block(res_fig4_mxc, 8)
+)
+
+nca_wide <- nca_all |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_wide |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (uM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (uM*h)" = auclast,
+    "AUC0-inf (uM*h)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(digits = 5, caption = "PKNCA summary of simulated rat blood profiles (female reference rat, WT = 0.25 kg).")
+```
+
+## Sex-dependent clearance comparison (`SEXF = 1` vs `SEXF = 0`)
+
+Because Table 2 reports significantly higher hepatic S9 clearance in male than female Sprague-Dawley rats for every compound (`p < 0.0001`), switching `SEXF` from `1` (female) to `0` (male) lowers oral `Cmax` and `AUC` substantially.
+
+```{r sex-comparison}
+nca_sex <- dplyr::bind_rows(lapply(res_sex, run_pknca_block, t_end = 8)) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+nca_sex |>
+  dplyr::rename(
+    "Compound / Sex" = treatment,
+    "Cmax (uM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-8h (uM*h)" = auclast
+  ) |>
+  knitr::kable(digits = 5, caption = "Effect of sex-specific rat liver S9 clearance (SEXF = 1 female vs SEXF = 0 male).")
+
+# Female Cmax must exceed male Cmax for every compound because female CLintS9 < male CLintS9.
+for (cp in names(sex_doses)) {
+  c_f <- max(res_sex[[cp]]$sim$Cc[res_sex[[cp]]$sim$SEXF == 1])
+  c_m <- max(res_sex[[cp]]$sim$Cc[res_sex[[cp]]$sim$SEXF == 0])
+  stopifnot(c_f > c_m * 1.3)
+}
+```
+
+## Mass balance, dose linearity, and QIVIVE reverse-dosimetry verification
+
+We verify three structural invariants of the packaged PBK models: (1) exact mass conservation across all 15 ODE states (`transit1`..`transit7`, `colon`, `a_feces`, `a_liver`, `a_metabolized`, `a_fat`, `a_rapidly_perfused`, `a_slowly_perfused`, `a_blood`); (2) exact dose proportionality of linear-clearance `Cmax`; and (3) QIVIVE reverse-dosimetry translation of literature MCF-7 proliferation and YES assay `EC50` values (Supplementary material 3, Tables 1-2) with Table 4 `fub` protein-binding correction, confirming the estrogenic potency ranking of Figure 8 (`EE2 << COU < GEN < MXC`, all below the 1000 mg/kg bw/day physiological relevance ceiling).
+
+```{r verification}
+mb_states <- c(
+  "transit1", "transit2", "transit3", "transit4", "transit5", "transit6", "transit7",
+  "colon", "a_feces", "a_liver", "a_metabolized",
+  "a_fat", "a_rapidly_perfused", "a_slowly_perfused", "a_blood"
+)
+
+check_mb <- function(res_list) {
+  doses <- res_list$events |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, amt)
+  s <- res_list$sim |>
+    dplyr::left_join(doses, by = "id")
+  tot <- rowSums(s[, mb_states])
+  max(abs(tot - s$amt) / s$amt)
+}
+
+mb_err <- c(
+  EE2_IV = check_mb(res_fig3_ee2),
+  GEN_IV = check_mb(res_fig3_gen),
+  EE2_Oral = check_mb(res_fig4_ee2),
+  GEN_Oral = check_mb(res_fig4_gen),
+  COU_Oral = check_mb(res_fig4_cou),
+  MXC_Oral = check_mb(res_fig4_mxc)
+)
+stopifnot(all(mb_err < 1e-6))
+
+# Exact dose proportionality (linear PBK): EE2 0.007 / 0.00175 == 4; GEN 50 / 6.25 == 8
+ee2_cmax <- tapply(res_fig4_ee2$sim$Cc, res_fig4_ee2$sim$dose_mg_kg, max)
+gen_cmax <- tapply(res_fig4_gen$sim$Cc, res_fig4_gen$sim$dose_mg_kg, max)
+stopifnot(
+  abs(ee2_cmax[["0.007"]] / ee2_cmax[["0.00175"]] - 4) < 1e-4,
+  abs(gen_cmax[["50"]] / gen_cmax[["6.25"]] - 8) < 1e-4
+)
+
+# QIVIVE reverse dosimetry check using Wang et al. (2014) MCF-7 (5% FBS) and
+# Kolle et al. (2010) YES (protein-free, fub_invitro = 1) EC50 values from SI3,
+# plus Table 4 fub values (in vitro 5% FBS and rat serum).
+fub_invitro_5pct <- c(EE2 = 0.72, GEN = 0.80, COU = 0.69, MXC = 0.73) # Table 4
+fub_rat <- c(EE2 = 0.46, GEN = 0.07, COU = 0.35, MXC = 0.27)          # Table 4
+
+# Oral Cmax (uM) per 1 mg/kg bw in the female rat (linear in dose)
+cmax_per_mgkg <- vapply(names(mods), function(cp) {
+  cmax_oral(mods[[cp]], cp, dose_mg_kg = 1)
+}, numeric(1))
+
+# Representative SI3 EC50 values (uM):
+# MCF-7 (5% FBS): EE2 9.7e-6 (Wang 2014), GEN 0.046 (Wang 2014), COU 0.0083 (Wang 2014), MXC 0.49 (Folmar 2002)
+# YES (fub_invitro = 1): Kolle et al. (2010) EE2 8.7e-2, GEN 1.7, COU 8.6e-3, MXC 1.8
+qivive_tbl <- tibble::tribble(
+  ~compound, ~ec50_mcf7_uM, ~ec50_yes_uM,
+  "EE2",     9.7e-6,        8.7e-2,
+  "COU",     8.3e-3,        8.6e-3,
+  "GEN",     4.6e-2,        1.7,
+  "MXC",     0.49,          1.8
+) |>
+  dplyr::mutate(
+    cmax_per_mgkg_uM = cmax_per_mgkg[compound],
+    cinvivo_mcf7_uM = ec50_mcf7_uM * fub_invitro_5pct[compound] / fub_rat[compound],
+    cinvivo_yes_uM = ec50_yes_uM * 1.0 / fub_rat[compound],
+    ed50_mcf7_mgkg = cinvivo_mcf7_uM / cmax_per_mgkg_uM,
+    ed50_yes_mgkg = cinvivo_yes_uM / cmax_per_mgkg_uM
+  )
+
+qivive_tbl |>
+  dplyr::select(compound, cmax_per_mgkg_uM, ed50_mcf7_mgkg, ed50_yes_mgkg) |>
+  dplyr::rename(
+    "Compound" = compound,
+    "Oral Cmax per 1 mg/kg (uM)" = cmax_per_mgkg_uM,
+    "Predicted ED50, MCF-7 (mg/kg/day)" = ed50_mcf7_mgkg,
+    "Predicted ED50, YES (mg/kg/day)" = ed50_yes_mgkg
+  ) |>
+  knitr::kable(digits = 5, caption = "Reverse-dosimetry predicted oral ED50 values using SI3 EC50s and Table 4 protein-binding corrections (compare Figure 8).")
+
+# Verify published MCF-7 potency ranking (EE2 << COU < GEN < MXC) and Figure 8 order of magnitude
+ed50_mcf7 <- setNames(qivive_tbl$ed50_mcf7_mgkg, qivive_tbl$compound)
+stopifnot(
+  ed50_mcf7[["EE2"]] < 0.001,
+  ed50_mcf7[["EE2"]] < ed50_mcf7[["COU"]],
+  ed50_mcf7[["COU"]] < ed50_mcf7[["GEN"]],
+  ed50_mcf7[["GEN"]] < ed50_mcf7[["MXC"]],
+  all(qivive_tbl$ed50_mcf7_mgkg < 1000)
+)
+```
+
+# Assumptions and deviations
+
+- **Scope of extracted compounds.** Zhang et al. (2020) parameterize four compounds in this paper (EE2, GEN, COU, MXC). Diethylstilbestrol (DES) used a previously published PBK model (Adam et al. 2019, *Arch Toxicol* 93:2021-2033) whose hepatic intrinsic clearance is not reported in Zhang et al. (2020), and 17beta-estradiol (E2) and bisphenol A (BPA) in Figure 8 were taken from Zhang et al. (2018); only the four models parameterized in Zhang et al. (2020) are packaged here.
+- **Intestinal subcompartment 1 (`transit1`) has no absorption.** Although the schematic in Figure 1 shows arrows from all seven intestinal boxes to the liver and Supplementary material 2 defines `kabin1 = Papp * SAin1`, the deposited Berkeley Madonna ODEs write `Ain1' = -kin1 * Ain1` and absorb into the liver only from `Ain2` through `Ain7`. Following the published code reproduces the ~0.35 h oral Tmax and Cmax of Figures 4a and 4c.
+- **Intravenous dosing representation.** Supplementary material 2 injects an IV bolus via a stiff auxiliary needle state (`ANe' = -1e6 * ANe`, `Init ANe = IVDOSEumol`). In `nlmixr2`/`rxode2`, IV bolus doses are administered directly into `a_blood`, which is mathematically identical in the limit `kd -> Inf` without introducing solver stiffness.
+- **Sex-specific hepatic S9 clearance (`SEXF`) and Figures 3-5.** Table 2 reports both male and female Sprague-Dawley rat liver S9 clearances (`p < 0.0001`). Supplementary material 2 defaults to female `CLintS9 = 65.2` (with male `148.7` in a comment), and simulations with female `CLintS9` (`SEXF = 1`) closely reproduce Figures 3a, 3b, 4a, 4c, and 5 even though Table 3 lists male rats for the literature EE2 and COU in vivo PK datasets. Both male and female clearances are encoded via `SEXF` so users can select either sex.
+- **Full-precision SI2 values for EE2.** For EE2, the deposited code (SI2) prints higher precision (`PF = 119.6967`, `PL = PR = 3.476082`, `PS = 0.978578`, `CLintS9 = 65.2` female / `148.7` male) than the rounded values in Table 2 and SI1 Table 2 (`119.7`, `3.5`, `1.0`, `65`, `149`); the deposited code values are used.
+- **Coumestrol `Papp,Caco-2` vs TPSA.** SI1 Table 3 reports `TPSA = 79.9 A^2` and `Papp,Caco-2 = 6.63e-6 cm/s` (`log10 = -5.1785`). Evaluating the Hou et al. (2004) QSAR equation `-4.36 - 0.010 * 79.9` yields `-5.159` (`6.93e-6 cm/s`). The packaged model uses the tabulated `6.63e-6 cm/s` (`-5.1785`); the difference in simulated oral Cmax is 1.3%.
+- **Genistein oral Cmax and sensitivity comparison.** Using the exact SI1 Table 3 value `Papp,Caco-2 = 5.89e-6 cm/s` (`log10 = -5.230`) yields an oral Cmax of `7.79 uM` at 50 mg/kg (`SC(Vin) = -0.44`, `SC(kin) = +0.32`), whereas Figure 4b peaks near `10-11 uM` and Figure 5 shows `SC(Vin) ~= -0.27`, `SC(kin) ~= +0.47`, consistent with a higher effective intestinal permeability in the authors' unpublished GEN script. The printed Table 3 value is preserved without tuning.
+- **Minor typos in the source.** Supplementary material 2 comments label `AMint'` as `{umol/min}` and `AUC'` as `umol*min/L`, whereas all rate constants and flows (`CLint`, `QC`, `kin`, `kfe`) are in hourly units (`L/h`, `1/h`, `umol/h`). The caption of Figure 4b prints `6.5 mg/kg bw` for the lowest oral GEN dose, whereas Methods and Table 3 give `6.25 mg/kg bw` (used here).
+- **Molecular weights.** Standard chemical molecular weights (`270.24`, `268.22`, and `345.65 g/mol` for GEN, COU, and MXC; `296.403 g/mol` for EE2 from SI2) are used only in this vignette to convert `mg/kg bw` doses into `umol`; the model ODEs operate purely in `umol` and `umol/L`.
+- **No IIV or residual error.** Zhang et al. (2020) is a deterministic PBK study and reports neither inter-individual variability nor residual error.
+- **Corrections check.** No erratum or corrigendum notice was present in the PMC archival XML metadata (last updated 2024-08-28) as of 2026-12-27.
