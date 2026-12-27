@@ -9926,12 +9926,16 @@ navbar:
         href: articles/Jonsson_2016_tanezumab.html
       - text: "Taniborbactam (Fouad 2025)"
         href: articles/Fouad_2025_cefepime_taniborbactam_crrt.html
+      - text: "Tapentadol (Jonczyk 2022)"
+        href: articles/Jonczyk_2022_tapentadol.html
       - text: "Tapentadol (Watson 2019)"
         href: articles/Watson_2019_tapentadol.html
       - text: "Tapentadol allometryEstimated (Khalil 2020)"
         href: articles/Khalil_2020_tapentadol.html
       - text: "Tapentadol allometryFixed (Khalil 2020)"
         href: articles/Khalil_2020_tapentadol.html
+      - text: "Tapentadol metabolites (Jonczyk 2022)"
+        href: articles/Jonczyk_2022_tapentadol.html
       - text: "Taranabant (Li 2010)"
         href: articles/Li_2010_taranabant.html
       - text: "Taspoglutide mbma (Li 2015)"
@@ -12927,6 +12931,7 @@ articles:
   - articles/Johnston_2019_empagliflozin
   - articles/Johnston_2021_empagliflozin
   - articles/Jonckheere_2019_cefepime
+  - articles/Jonczyk_2022_tapentadol
   - articles/Jones_2011_PF04878691_HCV
   - articles/Jones_2013_perfusionLimited_pbpk
   - articles/Jones_2019_mab_pbpk
