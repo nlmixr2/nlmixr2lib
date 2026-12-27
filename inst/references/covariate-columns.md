@@ -28201,7 +28201,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0 (homozygous wild-type).
 - **Source aliases:**
   - `cat` -- Papachristos 2020 (the paper writes the indicator as `cat` in the CL covariate equation; no formal column name is given in the published narrative).
-- **Example models:** `Papachristos_2020_bevacizumab_pk.R`, `Papachristos_2020_bevacizumab_qss.R`, `Papachristos_2020_bevacizumab_pkpd.R` (multiplicative effect on bevacizumab CL: `CL * exp(-0.423 * SNP_ICAM1_RS1799969)` in the PK and PK/PD models; `CL * exp(-0.33 * SNP_ICAM1_RS1799969)` in the binding QSS model -- mutant carriers have lower CL and higher trough levels).
+- **Example models:** `Papachristos_2020_bevacizumab_pk.R`, `Papachristos_2020_bevacizumab_qss.R`, `Papachristos_2020_bevacizumab_pkpd.R` (multiplicative effect on bevacizumab CL: `CL * exp(-0.423 * SNP_ICAM1_RS1799969)` in the PK and PK/PD models; `CL * exp(-0.33 * SNP_ICAM1_RS1799969)` in the binding QSS model -- mutant carriers have lower CL and higher trough levels), `Karatza_2022_bevacizumab_pfs_weibull_lrt.R`, `Karatza_2022_bevacizumab_os_uniform_lrt.R`, `Karatza_2022_bevacizumab_os_uniform_lasso.R` (effect on the log characteristic time Te of the PFS / OS hazard: 0.492, 0.778 and 1.11), `Karatza_2022_bevacizumab_os_cox_lasso.R` (LASSO Cox log hazard ratio of death -0.159; same 46-patient cohort).
 - **Notes:** Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC cohort: 20% (`Notes` Table 1 of the paper). The biological mechanism by which the *ICAM1* mutant slows bevacizumab clearance is unknown; the association is empirical and may be specific to mCRC.
 
 ### SNP_VEGFA_RS1570360 (**canonical for VEGF-A rs1570360 mutant indicator**)
@@ -28212,7 +28212,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0 (homozygous wild-type).
 - **Source aliases:**
   - `cat1` -- Papachristos 2020 (used as the first categorical indicator in the inter-compartmental clearance equation of the PK model; no formal column name in the narrative).
-- **Example models:** `Papachristos_2020_bevacizumab_pk.R` (multiplicative effect on bevacizumab Q: `Q * exp(0.378 * SNP_VEGFA_RS1570360)` -- mutant carriers have higher inter-compartmental clearance).
+- **Example models:** `Papachristos_2020_bevacizumab_pk.R` (multiplicative effect on bevacizumab Q: `Q * exp(0.378 * SNP_VEGFA_RS1570360)` -- mutant carriers have higher inter-compartmental clearance), `Karatza_2022_bevacizumab_os_uniform_lrt.R`, `Karatza_2022_bevacizumab_os_uniform_lasso.R` (effect on the log end time Te of the uniform OS distribution: 0.71 and 0.909), `Karatza_2022_bevacizumab_os_cox_lasso.R` (LASSO Cox log hazard ratio of death -0.065; same 46-patient cohort).
 - **Notes:** Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC cohort: 33%. The covariate is significant in the standalone PK model but does not appear in the binding QSS or PK/PD models because in those models the inter-compartmental clearance covariate effects are absorbed into the rs699947 effect on Q (PK/PD) or into the K_ss / BM0 effects (QSS).
 
 ### SNP_VEGFA_RS699947 (**canonical for VEGF-A rs699947 mutant indicator**)
@@ -28224,7 +28224,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Source aliases:**
   - `cat2` -- Papachristos 2020 PK model (second categorical indicator on Q).
   - `cat` -- Papachristos 2020 binding QSS model (effect on K_ss and BM0) and PK/PD model (effect on Q).
-- **Example models:** `Papachristos_2020_bevacizumab_pk.R` (effect on Q: -0.429), `Papachristos_2020_bevacizumab_qss.R` (effect on K_ss: +1.22, on BM0: -0.851), `Papachristos_2020_bevacizumab_pkpd.R` (effect on Q: -0.414).
+- **Example models:** `Papachristos_2020_bevacizumab_pk.R` (effect on Q: -0.429), `Papachristos_2020_bevacizumab_qss.R` (effect on K_ss: +1.22, on BM0: -0.851), `Papachristos_2020_bevacizumab_pkpd.R` (effect on Q: -0.414), `Karatza_2022_bevacizumab_pfs_weibull_lasso.R`, `Karatza_2022_bevacizumab_os_uniform_lrt.R` (effect on the log characteristic time Te of the PFS / OS hazard: 0.561 and 0.476), `Karatza_2022_bevacizumab_pfs_cox_lasso.R` (LASSO Cox log hazard ratio of progression -0.139; same 46-patient cohort).
 - **Notes:** Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC cohort: 52%. The mutant allele is associated with lower baseline free VEGF-A levels and a higher in-vivo affinity (higher K_ss), consistent with reports that rs699947 mutants have prolonged overall survival on bevacizumab-based therapy.
 
 ### SNP_SLCO1B1_RS11045819 (**canonical for SLCO1B1 rs11045819 mutant indicator**)

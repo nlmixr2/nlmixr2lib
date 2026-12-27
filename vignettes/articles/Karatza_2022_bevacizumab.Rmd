@@ -1,0 +1,386 @@
+---
+title: "Bevacizumab progression-free and overall survival in metastatic colorectal cancer (Karatza 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab progression-free and overall survival in metastatic colorectal cancer (Karatza 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Karatza_2022_bevacizumab_pfs_weibull_lasso"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12848> (open access; PMC9574729)
+
+Karatza et al. studied which patient factors predict progression-free
+survival (PFS) and overall survival (OS) in 46 real-world patients with
+metastatic colorectal cancer (mCRC) treated with bevacizumab plus
+chemotherapy at one Greek centre. Ten candidate covariates were screened
+(age, weight, sex, co-treatment, dosing scheme, three *VEGFA* and two *ICAM1*
+single-nucleotide polymorphisms) in two ways:
+
+1. **Machine-learning survival models** (survival tree and forest, Cox,
+   LASSO, ridge and elastic-net Cox regression; Table 1). The LASSO was the
+   best performer, and its non-zero coefficients are packaged as two Cox
+   relative-hazard models.
+2. **Parametric time-to-event (TTE) models** fitted in Monolix 2019R2: a
+   Weibull hazard for PFS and a uniform event-time distribution for OS
+   (Table S4), with covariates on the scale parameter `Te` chosen either by a
+   stepwise likelihood-ratio-test (LRT) search or by the LASSO (Table 3). The
+   paper prefers the LASSO-guided models, which were more stable (condition
+   number 6.5 and 3.6 against 1200 and 9.8) and had lower variability on
+   `Te`.
+
+Six models are packaged:
+
+| Model | Endpoint | Form | Covariates on `Te` or the log hazard |
+|---|---|---|---|
+| `Karatza_2022_bevacizumab_pfs_weibull_lasso` | PFS | Weibull, IIV on `Te` and `p` | VEGFA rs699947 |
+| `Karatza_2022_bevacizumab_pfs_weibull_lrt` | PFS | Weibull, IIV on `Te` and `p` | body weight (uncentred), ICAM1 rs1799969 |
+| `Karatza_2022_bevacizumab_os_uniform_lasso` | OS | uniform, IIV on `Te` | ICAM1 rs1799969, VEGFA rs1570360 |
+| `Karatza_2022_bevacizumab_os_uniform_lrt` | OS | uniform, IIV on `Te` | ICAM1 rs1799969, VEGFA rs1570360, VEGFA rs699947 |
+| `Karatza_2022_bevacizumab_pfs_cox_lasso` | PFS | LASSO Cox, no baseline hazard | VEGFA rs699947 |
+| `Karatza_2022_bevacizumab_os_cox_lasso` | OS | LASSO Cox, no baseline hazard | ICAM1 rs1799969, VEGFA rs1570360 |
+
+Every genotype is coded dominantly: 1 for a patient carrying at least one
+variant allele, 0 for a homozygous wild type. The columns are the registered
+`SNP_VEGFA_RS699947` (paper `V2578`), `SNP_VEGFA_RS1570360` (`V1154`) and
+`SNP_ICAM1_RS1799969` (`ICAM241`), shared with the bevacizumab PK models of
+the same cohort (`Papachristos_2020_bevacizumab_pk` and siblings).
+
+# Population
+
+The 46 patients (Table S1) had a median age of 63 years (range 32-82) and a
+median body weight of 73 kg (50-110); 18 (39%) were women. Thirty-five (76%)
+received bevacizumab 5 mg/kg every 2 weeks with 5-fluorouracil/leucovorin and
+11 (24%) 7.5 mg/kg every 3 weeks with capecitabine, each with irinotecan (24,
+52%) or oxaliplatin (22, 48%). Variant-allele carriers: *VEGFA* rs699947 24
+(52%), rs1570360 15 (33%), rs2010963 20 (43%); *ICAM1* rs5498 32 (70%),
+rs1799969 9 (20%). Over five years of follow-up there were 37 PFS events
+(80%) and 26 deaths (57%); the Kaplan-Meier medians were 285 days for PFS and
+1016 days for OS (Methods, Figure S1).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| PFS hazard `h = p/Te * (t/Te)^(p-1)`, `log(Te) = log(Te_pop) + beta*[V2578 = 1] + eta_Te`, `log(p) = log(p_pop) + eta_p` | -- | Supplementary Mlxtran 'structural model for the PFS model' |
+| OS hazard `t_sat = min(t, Te - 1e-5)`, `h = 1/(Te - t_sat)`, `log(Te) = log(Te_pop) + beta_ICAM241*[ICAM241 = 1] + beta_V1154*[V1154 = 1] + eta_Te` | -- | Supplementary Mlxtran 'structural model for the OS model' |
+| Log-normal IIV, exponential random effects | -- | Methods 'Parametric TTE modeling' |
+| PFS LASSO-guided: `p`, `Te`, V2578 on `Te` | 2.33, 321 day, 0.561 | Table 3 |
+| PFS LASSO-guided: IIV `p`, IIV `Te` | 46.10, 52.70 CV% | Table 3 |
+| PFS LRT: `p`, `Te`, ICAM241 on `Te`, weight on `Te` | 13.9, 139 day, 0.492, 0.0115 | Table 3 |
+| PFS LRT: IIV `p`, IIV `Te` | 246.97, 87.20 CV% | Table 3 |
+| OS LASSO-guided: `Te`, ICAM241 on `Te`, V1154 on `Te` | 1320 day, 1.11, 0.909 | Table 3 |
+| OS LASSO-guided: IIV `Te` | 41.43 CV% | Table 3 |
+| OS LRT: `Te`, ICAM241, V1154, V2578 on `Te` | 1163 day, 0.778, 0.71, 0.476 | Table 3 |
+| OS LRT: IIV `Te` | 47.73 CV% | Table 3 |
+| PFS LASSO Cox: V2578 | -0.139 | Table 1 |
+| OS LASSO Cox: ICAM241, V1154 | -0.159, -0.065 | Table 1 |
+| Base models (used only for the weight check below) | PFS `Te` 366 day, `p` 8.73; OS `Te` 2100 day | Table S4 |
+| Median weight, genotype frequencies | 73 kg; see Population | Table S1 |
+
+Every `IIV (CV%)` is converted to a log-normal variance with
+`omega^2 = log(CV^2 + 1)`.
+
+# Typical-value survival by genotype
+
+```{r typical}
+tgrid <- c(0, seq(5, 2500, by = 5))
+# The typical-value grid runs far enough for every median, including the
+# OS carriers of every variant (Te up to about 9900 days).
+tgrid_typ <- c(0, seq(5, 12000, by = 5))
+
+solve_typical <- function(name, covs) {
+  mod <- readModelDb(name)
+  ev <- bind_rows(lapply(seq_len(nrow(covs)), function(i) {
+    data.frame(id = i, time = tgrid_typ, evid = 0, covs[i, , drop = FALSE])
+  }))
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, omega = NA, keep = names(covs)))
+  stopifnot(!anyNA(sim$surv))
+  sim$model <- name
+  sim
+}
+
+g01 <- c(0, 1)
+typ <- bind_rows(
+  solve_typical("Karatza_2022_bevacizumab_pfs_weibull_lasso",
+                data.frame(SNP_VEGFA_RS699947 = g01)) |>
+    mutate(endpoint = "PFS", genotype = ifelse(SNP_VEGFA_RS699947 == 1, "rs699947 carrier", "wild type")),
+  solve_typical("Karatza_2022_bevacizumab_pfs_weibull_lrt",
+                data.frame(WT = 73, SNP_ICAM1_RS1799969 = g01)) |>
+    mutate(endpoint = "PFS", genotype = ifelse(SNP_ICAM1_RS1799969 == 1, "rs1799969 carrier", "wild type")),
+  solve_typical("Karatza_2022_bevacizumab_os_uniform_lasso",
+                data.frame(SNP_ICAM1_RS1799969 = g01, SNP_VEGFA_RS1570360 = g01)) |>
+    mutate(endpoint = "OS", genotype = ifelse(SNP_ICAM1_RS1799969 == 1, "rs1799969 + rs1570360 carrier", "wild type")),
+  solve_typical("Karatza_2022_bevacizumab_os_uniform_lrt",
+                data.frame(SNP_ICAM1_RS1799969 = g01, SNP_VEGFA_RS1570360 = g01, SNP_VEGFA_RS699947 = g01)) |>
+    mutate(endpoint = "OS", genotype = ifelse(SNP_ICAM1_RS1799969 == 1, "all three carrier", "wild type"))
+)
+typ$covariates <- ifelse(grepl("lasso", typ$model), "LASSO-guided", "LRT")
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4.5, fig.cap = "Typical-value survival (all random effects zero) for wild-type patients and for carriers of every variant in the model; the LRT PFS model is shown at the median weight of 73 kg."}
+ggplot(typ, aes(time, surv, colour = genotype, linetype = covariates)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  coord_cartesian(xlim = c(0, 2500)) +
+  labs(x = "Time (days)", y = "Survival probability", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+The median of an individual Weibull event time is `Te * log(2)^(1/p)` and that
+of a uniform event time is `Te / 2`. Both are closed forms in the same
+parameters the model uses, so the packaged survival must cross 0.5 there to
+numerical precision; this checks the hazard forms, the covariate coding and
+the sign of each effect.
+
+```{r typical-median}
+median_at <- function(time, surv) {
+  i <- which(surv < 0.5)[1]
+  time[i - 1] + (surv[i - 1] - 0.5) / (surv[i - 1] - surv[i]) * (time[i] - time[i - 1])
+}
+typ_med <- typ |>
+  group_by(model, endpoint, covariates, genotype) |>
+  summarise(Te = first(time_haz), p = first(alfa_haz),
+            median_model = median_at(time, surv), .groups = "drop") |>
+  mutate(median_closed = ifelse(endpoint == "PFS", Te * log(2)^(1 / p), Te / 2),
+         rel_diff = median_model / median_closed - 1)
+# Linear interpolation on a 5-day grid of a smooth curve; the residual error
+# is interpolation error only.
+stopifnot(all(abs(typ_med$rel_diff) < 2e-3))
+typ_med |>
+  transmute(Model = model, Genotype = genotype, `Te (days)` = signif(Te, 4),
+            `Median, model (days)` = round(median_model), `Median, closed form (days)` = round(median_closed)) |>
+  knitr::kable()
+```
+
+# Body weight in the LRT PFS model
+
+The Methods say continuous covariates were "tested normalized to the sample
+median and using a power model", i.e. `Te = Te_pop * (WT/73)^beta`. Under
+that reading the printed `Te_pop` of 139 days with `beta = 0.0115` leaves a
+typical `Te` of 139 days at the median weight. Every other PFS model of the
+paper puts it near 320-370 days (base model 366 days, Table S4;
+LASSO-guided 321 days, Table 3), and the LRT model added only weight and
+ICAM1 rs1799969 (a 20% subgroup). If weight instead enters log `Te`
+linearly and uncentred, `Te = Te_pop * exp(beta * WT)`, the typical `Te` at
+73 kg is 321.8 days, matching the LASSO-guided estimate to three
+significant figures. An uncentred covariate is also what makes the condition
+number of this fit (1200) two orders of magnitude larger than the others'
+(5.2 and 6.5), because the weight coefficient and the intercept are then
+almost collinear. The package therefore encodes the uncentred form.
+
+```{r weight-check}
+te_pop <- 139
+beta_wt <- 0.0115
+wt_check <- data.frame(
+  reading = c("uncentred, exp(beta * WT)", "median-normalised power, (WT/73)^beta",
+              "base model (Table S4)", "LASSO-guided model (Table 3)"),
+  Te_at_73kg = c(te_pop * exp(beta_wt * 73), te_pop * (73 / 73)^beta_wt, 366, 321)
+)
+wt_check |>
+  rename(Reading = reading, `Typical Te at 73 kg (days)` = Te_at_73kg) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  abs(wt_check$Te_at_73kg[1] / 321 - 1) < 0.01,
+  wt_check$Te_at_73kg[2] / 321 < 0.5
+)
+```
+
+# Population survival against the observed medians
+
+The population (marginal) survival is the average of the individual curves
+over the random effects and the genotype mix of Table S1. To keep it
+deterministic and machine-independent the random effects are not drawn:
+each model is solved on a fixed grid of equal-probability normal quantiles
+(14 x 14 = 196 nodes for the two-eta Weibull models, 199 nodes for the
+one-eta uniform models), passed as event-data columns with `omega = NA`, and
+the genotype strata are weighted by their observed frequencies. The LRT PFS
+model is evaluated at the median weight of 73 kg.
+
+```{r population}
+quad_nodes <- function(k) qnorm((seq_len(k) - 0.5) / k)
+pop_surv <- function(name, strata, weights, wt_override = NULL) {
+  mod <- readModelDb(name)
+  om <- rxode2::rxode(mod)$omega
+  sds <- sqrt(diag(om))
+  grid <- if (length(sds) == 2) {
+    expand.grid(z1 = quad_nodes(14), z2 = quad_nodes(14))
+  } else {
+    data.frame(z1 = quad_nodes(199))
+  }
+  out <- lapply(seq_len(nrow(strata)), function(i) {
+    d <- grid
+    d$id <- seq_len(nrow(d))
+    d[[names(sds)[1]]] <- d$z1 * sds[[1]]
+    if (length(sds) == 2) d[[names(sds)[2]]] <- d$z2 * sds[[2]]
+    for (cn in names(strata)) d[[cn]] <- strata[[cn]][i]
+    ev <- merge(d, data.frame(time = tgrid))
+    ev <- ev[order(ev$id, ev$time), ]
+    ev$evid <- 0
+    s <- as.data.frame(rxode2::rxSolve(mod, ev, omega = NA))
+    stopifnot(!anyNA(s$surv))
+    s |> group_by(time) |> summarise(S = mean(surv), .groups = "drop") |> mutate(w = weights[i])
+  })
+  bind_rows(out) |> group_by(time) |> summarise(S = sum(S * w), .groups = "drop") |> mutate(model = name)
+}
+
+f_rs699947 <- 24 / 46
+f_rs1570360 <- 15 / 46
+f_rs1799969 <- 9 / 46
+s_pfs_lasso <- data.frame(SNP_VEGFA_RS699947 = c(0, 1))
+s_pfs_lrt <- data.frame(WT = 73, SNP_ICAM1_RS1799969 = c(0, 1))
+s_os_lasso <- expand.grid(SNP_ICAM1_RS1799969 = c(0, 1), SNP_VEGFA_RS1570360 = c(0, 1))
+s_os_lrt <- expand.grid(SNP_ICAM1_RS1799969 = c(0, 1), SNP_VEGFA_RS1570360 = c(0, 1), SNP_VEGFA_RS699947 = c(0, 1))
+w_of <- function(x, f) ifelse(x == 1, f, 1 - f)
+
+pop <- bind_rows(
+  pop_surv("Karatza_2022_bevacizumab_pfs_weibull_lasso", s_pfs_lasso,
+           w_of(s_pfs_lasso$SNP_VEGFA_RS699947, f_rs699947)),
+  pop_surv("Karatza_2022_bevacizumab_pfs_weibull_lrt", s_pfs_lrt,
+           w_of(s_pfs_lrt$SNP_ICAM1_RS1799969, f_rs1799969)),
+  pop_surv("Karatza_2022_bevacizumab_os_uniform_lasso", s_os_lasso,
+           w_of(s_os_lasso$SNP_ICAM1_RS1799969, f_rs1799969) * w_of(s_os_lasso$SNP_VEGFA_RS1570360, f_rs1570360)),
+  pop_surv("Karatza_2022_bevacizumab_os_uniform_lrt", s_os_lrt,
+           w_of(s_os_lrt$SNP_ICAM1_RS1799969, f_rs1799969) * w_of(s_os_lrt$SNP_VEGFA_RS1570360, f_rs1570360) *
+             w_of(s_os_lrt$SNP_VEGFA_RS699947, f_rs699947))
+)
+pop$endpoint <- ifelse(grepl("_pfs_", pop$model), "PFS", "OS")
+
+# The power reading of the weight effect, for comparison: at 73 kg it is the
+# packaged model with exp(beta * WT) = 1, i.e. WT = 0.
+pop_power <- pop_surv("Karatza_2022_bevacizumab_pfs_weibull_lrt",
+                      data.frame(WT = 0, SNP_ICAM1_RS1799969 = c(0, 1)), c(1 - f_rs1799969, f_rs1799969))
+
+pop_med <- pop |>
+  group_by(model, endpoint) |>
+  summarise(median_model = median_at(time, S), .groups = "drop") |>
+  mutate(median_observed = ifelse(endpoint == "PFS", 285, 1016),
+         pct_diff = 100 * (median_model / median_observed - 1))
+med_power <- median_at(pop_power$time, pop_power$S)
+```
+
+```{r population-plot, fig.width = 7, fig.height = 4.5, fig.cap = "Population survival of the four parametric models (genotype mix of Table S1, random effects integrated by quadrature); dotted lines mark the observed Kaplan-Meier medians (285 and 1016 days, Figure S1)."}
+ggplot(pop, aes(time, S, colour = model)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  geom_vline(data = data.frame(endpoint = c("PFS", "OS"), x = c(285, 1016)),
+             aes(xintercept = x), linetype = "dotted") +
+  facet_wrap(~endpoint) +
+  labs(x = "Time (days)", y = "Population survival probability", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+```{r population-table}
+pop_med |>
+  mutate(median_model = round(median_model), pct_diff = round(pct_diff, 1)) |>
+  rename(Model = model, Endpoint = endpoint, `Model median (days)` = median_model,
+         `Observed KM median (days)` = median_observed, `Difference (%)` = pct_diff) |>
+  knitr::kable()
+```
+
+All four model medians lie within about a quarter of the observed
+Kaplan-Meier medians: the PFS models put the median 15-25% later than
+observed and the OS models 7-10% earlier. The paper does not print model
+medians, but its own base PFS model has a typical median of
+`366 * log(2)^(1/8.73) = 351` days, the same overshoot, so this is a
+property of the Monolix fits and not of the transcription. The power
+reading of the weight effect would put the LRT PFS median at
+`r round(med_power)` days, about half the observed value.
+
+```{r population-gate}
+stopifnot(
+  all(abs(pop_med$pct_diff) < 30),
+  med_power / 285 < 0.75
+)
+```
+
+# LASSO Cox relative hazards
+
+The Cox models have no baseline hazard, so only the relative hazards can be
+checked. The Results translate them into risk reductions: about 13% for a
+VEGFA rs699947 variant (PFS), about 15% for ICAM1 rs1799969 and 6% for VEGFA
+rs1570360 (OS).
+
+```{r cox}
+cox_pfs <- readModelDb("Karatza_2022_bevacizumab_pfs_cox_lasso")
+cox_os <- readModelDb("Karatza_2022_bevacizumab_os_cox_lasso")
+ev_pfs <- data.frame(id = 1:2, time = 0, evid = 0, SNP_VEGFA_RS699947 = c(0, 1))
+ev_os <- data.frame(id = 1:3, time = 0, evid = 0, SNP_ICAM1_RS1799969 = c(0, 1, 0), SNP_VEGFA_RS1570360 = c(0, 0, 1))
+hr_pfs <- as.data.frame(rxode2::rxSolve(cox_pfs, ev_pfs))$hr
+hr_os <- as.data.frame(rxode2::rxSolve(cox_os, ev_os))$hr
+cox_tab <- data.frame(
+  endpoint = c("PFS", "OS", "OS"),
+  carrier = c("VEGFA rs699947", "ICAM1 rs1799969", "VEGFA rs1570360"),
+  hr = c(hr_pfs[2], hr_os[2], hr_os[3]),
+  reduction_paper_pct = c(13, 15, 6)
+) |> mutate(reduction_model_pct = 100 * (1 - hr))
+stopifnot(
+  hr_pfs[1] == 1, hr_os[1] == 1,
+  all(abs(cox_tab$reduction_model_pct - cox_tab$reduction_paper_pct) < 1)
+)
+cox_tab |>
+  mutate(hr = round(hr, 3), reduction_model_pct = round(reduction_model_pct, 1)) |>
+  rename(Endpoint = endpoint, `Variant carried` = carrier, `Hazard ratio` = hr,
+         `Risk reduction, paper (%)` = reduction_paper_pct, `Risk reduction, model (%)` = reduction_model_pct) |>
+  knitr::kable()
+```
+
+# Non-compartmental analysis
+
+These are survival models with no drug concentration, dose or PK layer, so
+there is nothing for PKNCA to summarise; the closed-form median, weight and
+population-median checks above take its place.
+
+# Assumptions and deviations
+
+* **Body weight in the LRT PFS model enters uncentred.** The Methods describe
+  continuous covariates as median-normalised power terms, but the printed
+  estimates are only consistent with `Te = 139 * exp(0.0115 * WT)` (see
+  "Body weight in the LRT PFS model"). The packaged `ltime_haz` of this model
+  is therefore the intercept at `WT = 0`, not a typical value, and `WT` must
+  be supplied in kg.
+* **IIV conversion.** Table 3 prints `IIV (CV%)`; the variances are
+  `log(CV^2 + 1)`. Had the authors printed `omega x 100` instead, the
+  variances would be larger (for example 6.10 rather than 1.96 for `p` of
+  the LRT PFS model). Nothing on disk settles this; the CV% reading follows
+  the table's own footnote ("coefficient of variation expressed as a
+  percentage").
+* **Closed-form outputs.** The Mlxtran code states hazards only. The models
+  output `hazard`, the closed-form cumulative hazard `cumhaz` and `surv`
+  without an ODE. For the uniform OS model `surv` is `max(1 - t/Te, 0)`,
+  which equals `exp(-cumhaz)` up to the Mlxtran saturation offset of 1e-5
+  days; the hazard keeps the Mlxtran saturation `t_sat = min(t, Te - 1e-5)`.
+* **Weibull hazard at time zero.** With between-subject variability on the
+  shape, a small share of individuals have `p < 1` and an infinite hazard at
+  `t = 0`. The hazard is kept as printed; `cumhaz` and `surv` are finite
+  everywhere.
+* **The OS LRT model's covariate form** is not printed in the Mlxtran code
+  (which is for the LASSO-guided model). It is encoded with the same
+  categorical form, `beta * [cov = 1]` on log `Te`, that the Methods give for
+  every categorical covariate. The same holds for ICAM1 rs1799969 in the LRT
+  PFS model.
+* **Machine-learning models not packaged.** The unpenalised stepwise Cox,
+  ridge and elastic-net Cox coefficients of Table 1 are the paper's
+  comparators to the LASSO, which it selected as the best ML model; the
+  survival tree and forest have no printed coefficients. Only the LASSO
+  models are packaged. The base models of Table S4 are used only as a
+  cross-check.
+* **No published simulated figure to replicate.** Figures 1-3 compare the
+  machine-learning models' predictive performance and need the Cox baseline
+  hazards, which the paper does not print; the parametric models' VPCs
+  (Figure S3) are only in the supplement document. The observed medians from
+  the Methods are used instead.

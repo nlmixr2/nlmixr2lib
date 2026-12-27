@@ -1850,12 +1850,24 @@ navbar:
         href: articles/Schneider_2025_bevacizumab_nsclc_tgi.html
       - text: "Bevacizumab os (Park 2023)"
         href: articles/Park_2023_bevacizumab.html
+      - text: "Bevacizumab os cox lasso (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
+      - text: "Bevacizumab os uniform lasso (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
+      - text: "Bevacizumab os uniform lrt (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
       - text: "Bevacizumab pemetrexed cisplatin human (Schneider 2019)"
         href: articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
       - text: "Bevacizumab pemetrexed cisplatin mouse (Schneider 2019)"
         href: articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
       - text: "Bevacizumab pfs (Park 2023)"
         href: articles/Park_2023_bevacizumab.html
+      - text: "Bevacizumab pfs cox lasso (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
+      - text: "Bevacizumab pfs weibull lasso (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
+      - text: "Bevacizumab pfs weibull lrt (Karatza 2022)"
+        href: articles/Karatza_2022_bevacizumab.html
       - text: "Bevacizumab pk (Papachristos 2020)"
         href: articles/Papachristos_2020_bevacizumab_pk.html
       - text: "Bevacizumab pkpd (Papachristos 2020)"
@@ -19026,6 +19038,7 @@ articles:
   - articles/Karakitsios_2024_gevokizumab
   - articles/Karakitsios_2025_bedaquiline_lung_pbpk
   - articles/Karanam_2025_lamotrigine
+  - articles/Karatza_2022_bevacizumab
   - articles/Karlsson_2009_voriconazole
   - articles/Karlsson_2010_acute_stroke
   - articles/Karrer_2018_bisphenols_pbpk
