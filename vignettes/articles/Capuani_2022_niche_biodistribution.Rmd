@@ -1,0 +1,295 @@
+---
+title: "NICHE subcutaneous implant biodistribution PBPK (Capuani 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{NICHE subcutaneous implant biodistribution PBPK (Capuani 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Capuani et al. (2022) built a semi-mechanistic physiologically-based
+pharmacokinetic (PBPK) model of the local and systemic biodistribution of three
+model immunomodulatory macromolecules -- ovalbumin, CTLA4Ig (the CTLA-4-Ig
+fusion protein abatacept) and human IgG -- released over 30 days from a
+3D-printed subcutaneous implant ("NICHE") in rats. The implant's drug reservoir
+elutes molecule across a nanoporous membrane into a vascularized cell reservoir;
+the molecule then diffuses outward through the fibrotic capsule and skin, and is
+cleared to blood and major organs by vascular extravasation, lymphatic
+convection and a degradation sink.
+
+* Article: [Mater Today Bio 2022;16:100390](https://doi.org/10.1016/j.mtbio.2022.100390)
+* Three model files, one per molecule, share the identical 10-compartment
+  structure (16 ODE states with vascular/extravascular sub-compartments) and
+  differ only in the molecule-specific parameters:
+
+```{r citation}
+ova <- readModelDb("Capuani_2022_ovalbumin_rat_pbpk")
+cat(rxode2::rxode2(ova)$description)
+```
+
+The model is deterministic (typical-value): the publication reports no
+between-subject variability and no residual error -- parameters were fit to the
+mean biodistribution data by a genetic-algorithm plus non-linear least-squares
+search, with a reported Pearson correlation coefficient above 0.98 for all
+three molecules.
+
+# Population
+
+Twenty-eight male F344 rats received a MSC-vascularized NICHE implant; at week 6
+the drug reservoir (0.3 mL) was loaded with a COMBO solution containing 10 mg/mL
+of each of ovalbumin, CTLA4Ig and IgG (3000 ug = 3 mg loaded per molecule per
+device). Groups of n = 4 rats were euthanized at days 1, 3, 6, 10, 15, 22 and 30
+and molecule concentrations were measured by ELISA in the drug reservoir
+residual, cell reservoir tissue, fibrotic capsule, skin, axillary lymph nodes,
+blood, liver, kidney and spleen (Methods 2.3, 2.11, 2.12).
+
+The `population` metadata is available programmatically:
+
+```{r population}
+str(readModelDb("Capuani_2022_ovalbumin_rat_pbpk")()$population)
+```
+
+# Source trace
+
+The per-parameter origin is an in-file comment next to each `ini()` entry. The
+physiological parameters (volumes, flows, surface areas, lymph flows) are shared
+across the three molecules; the molecular and fitted parameters differ. Key
+sources:
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| NICHE compartment volumes, thicknesses, flows, surface areas (`Vdr`, `Vcr`, `Qcr`, `Scr`, ...) | Table 1 |
+| Blood / lymph / lymph-node volumes and lymph flows (`Vb`, `Vly`, `Lly`, `Vln`, `Lln`) | Table 2 |
+| Major-organ volumes and flows (`Vl`, `Ql`, `Vk`, `Qk`, `Vs`, `Qs`, ...) | Table 3 |
+| Diffusion coefficients `D`, `Dfs`; reflection coefficients `sigma_l`, `sigma_s`, `sigma_k` | Table 4 |
+| Fitted capillary permeabilities `Pcr`, `Pfc`, `Psk`; degradation `kdeg` | Table 5 |
+| Membrane release rate `kmem` | Results 4.2 (reservoir release %/day); see Assumptions |
+| Diffusion-length (`xfc`, `xsk`) and diffusion-rate (`kfc`, `ksk`) relations | Supplement Eqs. S1-S2, 9-10 |
+| Per-compartment lymph flow = blood flow / 500 | Methods 3.1.4 |
+| ODE system (Eqs. S9-S24) | Supplement Section 2 |
+
+# Simulation
+
+Each molecule is loaded into the drug reservoir as a single dose and tracked for
+30 days (720 h). Because the model is deterministic, a single trajectory per
+molecule fully characterizes it (no cohort / VPC needed).
+
+```{r simulate}
+mols <- c(
+  ovalbumin = "Capuani_2022_ovalbumin_rat_pbpk",
+  CTLA4Ig   = "Capuani_2022_CTLA4Ig_rat_pbpk",
+  IgG       = "Capuani_2022_IgG_rat_pbpk"
+)
+Dose <- 3000 # ug loaded per molecule (0.3 mL x 10 mg/mL)
+
+ev <- rxode2::et(amt = Dose, cmt = "drugReservoir") |>
+  rxode2::et(seq(0, 720, by = 2))
+
+sim <- dplyr::bind_rows(lapply(names(mols), function(nm) {
+  mod <- readModelDb(mols[[nm]])
+  as.data.frame(rxode2::rxSolve(mod, ev)) |>
+    dplyr::mutate(molecule = nm)
+}))
+
+# Basic integrity: no missing / negative concentrations anywhere.
+conc_cols <- c(
+  "Cc", "Cdrug_reservoir", "Ccell_reservoir", "Cfibrotic_capsule",
+  "Cskin", "Clymph_node", "Cliver", "Ckidney", "Cspleen"
+)
+stopifnot(
+  !anyNA(sim[, conc_cols]),
+  all(as.matrix(sim[, conc_cols]) >= -1e-9)
+)
+```
+
+# Replicate published behaviour
+
+## Sustained reservoir release (Figure 5A-C)
+
+The cumulative amount released from the drug reservoir is `Dose` minus the
+reservoir residual. The release is slow and sustained, leaving a large residual
+at day 30 (the paper reports at least 30% of the loaded dose remaining).
+
+```{r release}
+rel <- sim |>
+  dplyr::transmute(
+    day = time / 24,
+    molecule,
+    released_pct = 100 * (Dose - drugReservoir) / Dose,
+    residual_pct = 100 * drugReservoir / Dose
+  )
+
+ggplot(rel, aes(day, released_pct, colour = molecule)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Cumulative release (% of loaded dose)",
+    title = "Sustained release from the NICHE drug reservoir",
+    caption = "Replicates the sustained-release behaviour of Figure 5A-C of Capuani 2022."
+  )
+
+# Residual at day 30 is well above 30% for every molecule (paper: >= 30%).
+residual_d30 <- rel |>
+  dplyr::filter(abs(day - 30) < 1e-6) |>
+  dplyr::select(molecule, residual_pct)
+residual_d30
+stopifnot(all(residual_d30$residual_pct > 30))
+```
+
+## Orders-of-magnitude local retention (Figure 5D, 5G-I)
+
+The central finding is that the molecule is retained within the NICHE cell
+reservoir at concentrations orders of magnitude higher than in systemic blood.
+
+```{r localization}
+loc <- sim |>
+  dplyr::transmute(
+    day = time / 24, molecule,
+    cell_reservoir = Ccell_reservoir,
+    plasma = Cc
+  ) |>
+  tidyr::pivot_longer(c(cell_reservoir, plasma),
+    names_to = "site", values_to = "conc"
+  )
+
+ggplot(dplyr::filter(loc, day > 0), aes(day, conc, colour = site)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~molecule) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Concentration (ug/mL, log scale)",
+    title = "Local (cell reservoir) vs systemic (plasma) concentration",
+    caption = "Replicates the localized biodistribution of Figure 5D, 5G-I of Capuani 2022."
+  )
+
+# Cell-reservoir : plasma ratio at day 30 is >= 100 for every molecule
+# (abstract: "orders of magnitude higher ... as compared to systemic
+# circulation"; Results 4.2: "about 100-folds lower compared to the cell
+# reservoir").
+ratio_d30 <- loc |>
+  tidyr::pivot_wider(names_from = site, values_from = conc) |>
+  dplyr::filter(abs(day - 30) < 1e-6) |>
+  dplyr::mutate(ratio = cell_reservoir / plasma) |>
+  dplyr::select(molecule, ratio)
+ratio_d30
+stopifnot(all(ratio_d30$ratio > 100))
+```
+
+## Size-dependent cell-reservoir retention
+
+The largest molecule (IgG, 5.29 nm) reaches the highest cell-reservoir
+concentration, consistent with the paper's observation that IgG's larger size
+slows its clearance (Results 4.2).
+
+```{r size}
+cr_d30 <- sim |>
+  dplyr::filter(abs(time - 720) < 1e-6) |>
+  dplyr::select(molecule, Ccell_reservoir)
+cr_d30
+stopifnot(
+  cr_d30$Ccell_reservoir[cr_d30$molecule == "IgG"] ==
+    max(cr_d30$Ccell_reservoir)
+)
+```
+
+# Mass balance (Figure S6)
+
+The model obeys conservation of mass: the only loss route is the first-order
+vascular degradation sink (`kdeg`), so the total molecule mass summed over all
+16 states starts at the loaded dose and decreases monotonically over time --
+exactly the behaviour shown in Figure S6.
+
+```{r massbalance}
+state_cols <- c(
+  "drugReservoir", "cellReservoir_e", "cellReservoir_v",
+  "fibroticCapsule_e", "fibroticCapsule_v", "skin_e", "skin_v",
+  "blood", "lymph", "lymphNode", "liver_e", "liver_v",
+  "kidney_e", "kidney_v", "spleen_e", "spleen_v"
+)
+
+massbal <- sim |>
+  dplyr::mutate(total = rowSums(dplyr::across(dplyr::all_of(state_cols)))) |>
+  dplyr::select(time, molecule, total) |>
+  dplyr::mutate(day = time / 24)
+
+ggplot(massbal, aes(day, total, colour = molecule)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Total molecule mass (ug)",
+    title = "Total-mass conservation and decay",
+    caption = "Replicates Figure S6 of Capuani 2022."
+  )
+
+# Total mass equals the loaded dose at t = 0 and decreases monotonically.
+mb_check <- massbal |>
+  dplyr::group_by(molecule) |>
+  dplyr::summarise(
+    start = total[time == 0],
+    monotone = all(diff(total) <= 1e-6),
+    end = total[time == 720],
+    .groups = "drop"
+  )
+mb_check
+stopifnot(
+  all(abs(mb_check$start - Dose) < 1e-6),
+  all(mb_check$monotone),
+  all(mb_check$end < Dose)
+)
+```
+
+Setting the degradation sink to zero makes the system closed, so total mass is
+then conserved to solver precision -- a known-answer check that the ODE fluxes
+are internally balanced (every inter-compartment transfer is a matched
+loss/gain pair).
+
+```{r massbalance-closed}
+closed_err <- vapply(names(mols), function(nm) {
+  mod0 <- readModelDb(mols[[nm]]) |> rxode2::ini(kdeg = 0)
+  s0 <- as.data.frame(rxode2::rxSolve(mod0, ev))
+  tot0 <- rowSums(s0[, state_cols])
+  max(abs(tot0 - Dose))
+}, numeric(1))
+closed_err
+stopifnot(all(closed_err < 1e-3))
+```
+
+# Assumptions and deviations
+
+- **Membrane release rate `kmem`.** The paper's Eq. 8 defines
+  `kmem = Pmem * Amem / Vdr`, but the membrane exchange area `Amem` is not
+  reported in the paper or its supplement (only the membrane permeability `Pmem`
+  in Table 4 and the reservoir volume `Vdr` in Table 1 are given). The maintainers
+  therefore set `kmem` from the measured fractional reservoir release reported in
+  Results 4.2 (ovalbumin 1.98%/day, CTLA4Ig 1.71%/day, IgG 1.70%/day), which is
+  the physical meaning of the first-order reservoir efflux constant, converted to
+  per hour. With this value the reservoir retains ~55-60% of the loaded dose at
+  day 30, consistent with the paper's "at least 30%" statement.
+- **Reflection coefficients.** The liver / spleen / kidney reflection
+  coefficients (`sigma_l`, `sigma_s`, `sigma_k`, Table 4) are used as tabulated.
+  The paper derives them from the molecule and organ-pore radii via the
+  hydrodynamic functions of Eqs. 11 and S6-S8; those radii are not re-implemented
+  here because the resulting coefficients are given directly.
+- **Tissue-homogenate observables.** The ELISA measures a whole-tissue
+  homogenate, so each tissue output (`Ccell_reservoir`, `Cliver`, `Ckidney`,
+  etc.) is the vascular + extravascular amount divided by the compartment's total
+  volume (Table 1 / Table 3). Blood (`Cc`) and lymph node (`Clymph_node`) are
+  single-compartment concentrations.
+- **Deterministic model.** No between-subject variability and no residual error
+  were reported, so none are encoded; the three molecules are modelled
+  independently with the shared structure.
+- **Kidney tubular capture of ovalbumin is not reproduced.** The paper notes
+  (Results 4.3) that the model "could not accurately represent the ovalbumin
+  kidney tubular capture", under-predicting the kidney concentration; this is a
+  limitation of the published model, carried over here unchanged.
+- No correction or erratum to Capuani 2022 was found as of 2026-12-27.
+```
