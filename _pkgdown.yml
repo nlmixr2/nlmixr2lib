@@ -3022,6 +3022,8 @@ navbar:
         href: articles/Lee_2017_doripenem.html
       - text: "Doripenem (Nonoshita 2020)"
         href: articles/Nonoshita_2020_doripenem.html
+      - text: "Doripenem (Wang 2022)"
+        href: articles/Wang_2022_doripenem.html
       - text: "Doripenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Dorzagliatin (Jin 2025)"
@@ -14755,6 +14757,7 @@ articles:
   - articles/Wang_2022_abrocitinib_QTc
   - articles/Wang_2022_aripiprazole
   - articles/Wang_2022_daidzein_equol
+  - articles/Wang_2022_doripenem
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate

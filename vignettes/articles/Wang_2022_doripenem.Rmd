@@ -1,0 +1,510 @@
+---
+title: "Doripenem (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doripenem (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2022_doripenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2022_doripenem"))$description`
+* Article: [Antibiotics (Basel) 2022;11(7):958](https://doi.org/10.3390/antibiotics11070958) (open-access PMC record: [PMC9311841](https://pmc.ncbi.nlm.nih.gov/articles/PMC9311841/))
+
+# Population
+
+The model was developed from a Phase I clinical study (CTR20180182) conducted at
+Huashan Hospital affiliated to Fudan University (Shanghai, China) in 12 healthy
+Chinese adult volunteers (6 male, 6 female; eligibility age 18-45 years).
+Baseline demographics reported in Wang 2022 Table 1 were: mean age 30.5 years
+(SD 7.17), height 164 cm (SD 9.59), body weight 61.3 kg (SD 9.71), BMI 22.8
+kg/m^2 (SD 2.08), and Cockcroft-Gault creatinine clearance 120 mL/min (SD 17.3).
+
+Each of the 12 subjects completed four single-dose intravenous infusion periods:
+a randomized three-period crossover of 0.25 g, 0.5 g, and 1.0 g infused over
+1 h (with a 7-day washout between periods), followed by a fourth period of
+1.0 g infused over 4 h (Section 4.1). Dense plasma samples were collected
+pre-dose and at 15, 30, 45, 60, 75, 90, 105, 120, 180, 240, 360, 480, 600, and
+720 min after the start of infusion (Section 4.3), and assayed by validated
+LC-MS/MS with an LLOQ of 0.100 mg/L (Section 4.4).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Wang_2022_doripenem"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Wang_2022_doripenem.R`. The table below collects the
+complete source trace for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt IV, first-order elimination) | OFV = 286 (base) -> 274 (final) | Wang 2022 Section 2.4 |
+| `lcl` (typical CL) | `log(14.2)` (14.2 L/h; bootstrap 14.2, 95% CI 12.9-15.5) | Wang 2022 Table 4 |
+| `lvc` (typical Vc) | `log(8.17)` (8.17 L; bootstrap 8.20, 95% CI 7.42-8.67) | Wang 2022 Table 4 |
+| `lq` (typical Q) | `log(8.54)` (8.54 L/h; bootstrap 8.59, 95% CI 7.30-9.72) | Wang 2022 Table 4 |
+| `lvp` (typical Vp at 61.3 kg) | `log(6.95)` (6.95 L; bootstrap 6.95, 95% CI 6.24-7.58) | Wang 2022 Table 4 |
+| `e_wt_vp` (body weight exponent on Vp) | `0.713` (bootstrap 0.700, 95% CI 0.246-0.987) | Wang 2022 Table 4 (`theta_BW on Vp`); centered on Table 1 mean WT 61.3 kg (see Assumptions) |
+| `etalcl` (IIV on CL) | `0.022545` (`log(0.151^2 + 1)`, 15.1% CV; bootstrap 14.4%) | Wang 2022 Table 4 |
+| `etalvc` (IIV on Vc) | `0.023139` (`log(0.153^2 + 1)`, 15.3% CV; bootstrap 14.3%) | Wang 2022 Table 4 |
+| `etalq` (IIV on Q) | `fixed(0)` (0 FIX) | Wang 2022 Table 4 |
+| `etalvp` (IIV on Vp) | `0.005417` (`log(0.0737^2 + 1)`, 7.37% CV; bootstrap 6.70%) | Wang 2022 Table 4 |
+| `propSd` (proportional residual error) | `0.121` (12.1%; bootstrap 12.0%, 95% CI 10.4-13.7%) | Wang 2022 Table 4 |
+| `addSd` (additive residual error) | `0.0376` mg/L (printed as 3.76%; bootstrap 3.71, 95% CI 2.59-5.54) | Wang 2022 Table 4; scaled to 0.0376 mg/L per LLOQ 0.100 mg/L and Figures 4-5 (see Assumptions) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-cmt IV infusion ODEs | Wang 2022 Section 2.4 and Section 4.5 |
+| Unbound fraction (`fu`) for PTA | `0.915` (protein binding 8.5%) | Wang 2022 Section 1 and Section 4.5 |
+| PK/PD target (`f%T > MIC`) | `>= 35%` over dosing interval | Wang 2022 Section 4.5 |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. The
+simulations below generate virtual cohorts of 200 healthy subjects per dosing
+arm with body weight sampled from a normal distribution matching Wang 2022
+Table 1 (mean 61.3 kg, SD 9.71 kg, lower-truncated at 40 kg). Each arm is
+assigned a disjoint subject ID range via `id_offset` and observed at the exact
+clinical sampling times reported in Section 4.3 (0 to 12 h).
+
+```{r cohort}
+set.seed(202207)
+
+sample_times <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4, 6, 8, 10, 12)
+
+make_sd_cohort <- function(n, dose_mg, dur_h, label, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = pmax(rnorm(n, mean = 61.3, sd = 9.71), 40),
+    treatment = label
+  )
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt  = dose_mg,
+      dur  = dur_h,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = sample_times) |>
+    mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+regimen_levels <- c(
+  "0.25 g, 1 h infusion",
+  "0.5 g, 1 h infusion",
+  "1.0 g, 1 h infusion",
+  "1.0 g, 4 h infusion"
+)
+
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm,  250, 1, regimen_levels[1], id_offset =   0L),
+  make_sd_cohort(n_per_arm,  500, 1, regimen_levels[2], id_offset = 200L),
+  make_sd_cohort(n_per_arm, 1000, 1, regimen_levels[3], id_offset = 400L),
+  make_sd_cohort(n_per_arm, 1000, 4, regimen_levels[4], id_offset = 600L)
+)
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Wang_2022_doripenem")
+
+# Stochastic simulation (IIV + residual error; Cc = individual predicted conc)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+sim_sd$treatment <- factor(sim_sd$treatment, levels = regimen_levels)
+
+# Guard against numerical undershoot before PKNCA / plotting
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value profiles for a 61.3 kg subject
+mod_typ <- rxode2::zeroRe(mod)
+events_typ <- dplyr::bind_rows(
+  tibble(id = 1L, time = 0, amt =  250, dur = 1, evid = 1L, cmt = "central", WT = 61.3, treatment = regimen_levels[1]),
+  tibble(id = 1L, time = seq(0, 12, by = 0.1), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT = 61.3, treatment = regimen_levels[1]),
+  tibble(id = 2L, time = 0, amt =  500, dur = 1, evid = 1L, cmt = "central", WT = 61.3, treatment = regimen_levels[2]),
+  tibble(id = 2L, time = seq(0, 12, by = 0.1), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT = 61.3, treatment = regimen_levels[2]),
+  tibble(id = 3L, time = 0, amt = 1000, dur = 1, evid = 1L, cmt = "central", WT = 61.3, treatment = regimen_levels[3]),
+  tibble(id = 3L, time = seq(0, 12, by = 0.1), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT = 61.3, treatment = regimen_levels[3]),
+  tibble(id = 4L, time = 0, amt = 1000, dur = 4, evid = 1L, cmt = "central", WT = 61.3, treatment = regimen_levels[4]),
+  tibble(id = 4L, time = seq(0, 12, by = 0.1), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT = 61.3, treatment = regimen_levels[4])
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+sim_typ$treatment <- factor(sim_typ$treatment, levels = regimen_levels)
+```
+
+# Replicate published figures
+
+## Figure 1: Mean plasma concentration-time profiles
+
+Figure 1 of Wang 2022 shows mean (+/- SD) plasma doripenem concentration-time
+profiles on a semi-logarithmic scale across the four single-dose regimens
+(above the 0.100 mg/L LLOQ).
+
+```{r figure-1}
+fig1_summary <- sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc   = sd(Cc, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(mean_cc >= 0.1)
+
+ggplot(fig1_summary, aes(x = time, y = mean_cc, colour = treatment, shape = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_errorbar(
+    aes(ymin = pmax(mean_cc - sd_cc, 0.1), ymax = mean_cc + sd_cc),
+    width = 0.2,
+    alpha = 0.6
+  ) +
+  scale_y_log10(limits = c(0.1, 100), breaks = c(0.1, 1, 10, 100)) +
+  scale_x_continuous(limits = c(0, 13), breaks = seq(0, 12, by = 3)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma doripenem concentration (mg/L)",
+    colour = "Regimen",
+    shape = "Regimen",
+    title = "Figure 1 -- Simulated mean (+/- SD) plasma doripenem profiles",
+    caption = "Replicates Figure 1 of Wang 2022 (virtual cohort n = 200 per arm, points shown for mean >= LLOQ 0.100 mg/L)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: Visual predictive check across dosing regimens
+
+Figure 5 of Wang 2022 presents linear-scale VPCs faceted by the four dosing
+regimens. Below, the simulated 5th, 50th, and 95th percentiles of simulated
+observations (`sim`, incorporating both IIV and combined residual error,
+floored at zero) are plotted across each regimen.
+
+```{r figure-5}
+vpc_df <- sim_sd |>
+  dplyr::mutate(obs_sim = pmax(sim, 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(obs_sim, 0.05, na.rm = TRUE),
+    Q50 = quantile(obs_sim, 0.50, na.rm = TRUE),
+    Q95 = quantile(obs_sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), colour = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q95), colour = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Doripenem concentration (mg/L)",
+    title = "Figure 5 -- Visual predictive check (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 5 of Wang 2022 (virtual cohort n = 200 per arm, combined proportional + additive residual error)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Monte Carlo PTA simulations
+
+Wang 2022 Section 2.5 and Figure 6 evaluate the probability of target
+attainment (PTA) for achieving `f%T > MIC >= 35%` (free fraction `fu = 0.915`)
+across eight steady-state dosing regimens and MIC values from 0.06 to 32 mg/L.
+Each regimen is simulated here with 200 virtual subjects over six dosing
+intervals (evaluating the final steady-state interval on a 0.05 h grid).
+
+```{r figure-6}
+pta_specs <- tibble::tribble(
+  ~regimen,                   ~amt,  ~ii, ~dur,
+  "250 mg, q12h, 1 h infusion",  250, 12,  1,
+  "250 mg, q8h, 1 h infusion",   250,  8,  1,
+  "500 mg, q12h, 1 h infusion",  500, 12,  1,
+  "500 mg, q8h, 1 h infusion",   500,  8,  1,
+  "1000 mg, q12h, 1 h infusion", 1000, 12, 1,
+  "1000 mg, q8h, 1 h infusion",  1000,  8, 1,
+  "1000 mg, q12h, 4 h infusion", 1000, 12, 4,
+  "1000 mg, q8h, 4 h infusion",  1000,  8, 4
+)
+
+mics <- c(0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32)
+fu <- 0.915
+n_pta <- 200L
+
+run_pta_arm <- function(regimen, amt, ii, dur, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n_pta),
+    WT = pmax(rnorm(n_pta, mean = 61.3, sd = 9.71), 40)
+  )
+  dose_times <- seq(0, 5 * ii, by = ii)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = amt, dur = dur, evid = 1L, cmt = "central")
+  obs_grid <- seq(5 * ii, 6 * ii, by = 0.05)
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame") |>
+    dplyr::filter(time >= 5 * ii)
+
+  # Trapezoidal / grid fraction of interval with free concentration > MIC
+  # Drop the duplicate endpoint so each of the N intervals has equal weight
+  s_int <- s |> dplyr::filter(time < 6 * ii)
+  tibble(
+    regimen = regimen,
+    MIC = mics,
+    PTA = vapply(mics, function(m) {
+      ft <- tapply(s_int$Cc * fu > m, s_int$id, mean)
+      mean(ft >= 0.35) * 100
+    }, numeric(1))
+  )
+}
+
+pta_results <- dplyr::bind_rows(lapply(seq_len(nrow(pta_specs)), function(i) {
+  run_pta_arm(
+    regimen   = pta_specs$regimen[i],
+    amt       = pta_specs$amt[i],
+    ii        = pta_specs$ii[i],
+    dur       = pta_specs$dur[i],
+    id_offset = (i - 1L) * n_pta
+  )
+}))
+pta_results$regimen <- factor(pta_results$regimen, levels = pta_specs$regimen)
+
+ggplot(pta_results, aes(x = factor(MIC), y = PTA, group = regimen, colour = regimen, shape = regimen)) +
+  geom_hline(yintercept = 90, linetype = "dotted", colour = "grey30") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  scale_shape_manual(values = c(16, 15, 17, 6, 15, 17, 6, 18)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    colour = "Dosing regimen",
+    shape = "Dosing regimen",
+    title = "Figure 6 -- Probability of target attainment (f%T > MIC >= 35%)",
+    caption = "Replicates Figure 6 of Wang 2022 (fu = 0.915, virtual cohort n = 200 per regimen)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2), shape = guide_legend(ncol = 2))
+```
+
+Key PTA benchmarks stated in Wang 2022 Section 2.5 are summarized alongside the
+simulated values below:
+
+```{r pta-check}
+pta_benchmarks <- tibble::tribble(
+  ~regimen,                     ~MIC, ~Published_PTA,
+  "250 mg, q12h, 1 h infusion",  0.25, ">= 90%",
+  "250 mg, q8h, 1 h infusion",   0.5,  ">= 90%",
+  "500 mg, q8h, 1 h infusion",   1,    "99.8%",
+  "1000 mg, q8h, 1 h infusion",  2,    "99.8%",
+  "1000 mg, q8h, 4 h infusion",  8,    "99.9%"
+)
+
+pta_cmp <- pta_benchmarks |>
+  dplyr::left_join(
+    pta_results |> dplyr::mutate(regimen = as.character(regimen)),
+    by = c("regimen", "MIC")
+  ) |>
+  dplyr::mutate(Simulated_PTA = sprintf("%.1f%%", PTA))
+
+# Sanity gate: all five high-attainment benchmarks from Section 2.5 exceed 90%
+# (with binomial SE <= 2.1% at n = 200 when true PTA >= 97%)
+stopifnot(nrow(pta_cmp) == 5L)
+stopifnot(all(pta_cmp$PTA >= 90))
+
+pta_cmp |>
+  dplyr::select(regimen, MIC, Published_PTA, Simulated_PTA) |>
+  dplyr::rename(
+    "Dosing regimen"    = regimen,
+    "MIC (mg/L)"        = MIC,
+    "Published PTA"     = Published_PTA,
+    "Simulated PTA"     = Simulated_PTA
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published PTA benchmarks (Wang 2022 Section 2.5).",
+    align = c("l", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+Single-dose non-compartmental parameters (`Cmax`, `Tmax`, `AUC0-inf`, and
+terminal `t1/2`) are computed from the four-arm virtual cohort (`Cc`, exact
+Section 4.3 sampling times 0 to 12 h) using `PKNCA` and compared against the
+mean values reported in Wang 2022 Table 2.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (pre-dose IV infusion Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = factor(treatment, levels = regimen_levels)) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,             ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "0.25 g, 1 h infusion",  11.9, 0.975,        17.6,       1.06,
+  "0.5 g, 1 h infusion",   23.9, 0.932,        35.6,       1.10,
+  "1.0 g, 1 h infusion",   51.3, 0.993,        72.9,       1.15,
+  "1.0 g, 4 h infusion",   22.3, 4.000,        84.4,       1.14
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = regimen_levels))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_nca,
+  by            = "treatment",
+  units         = c(
+    cmax       = "mg/L",
+    tmax       = "h",
+    aucinf.obs = "h*mg/L",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Wang 2022 Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Across the three 1 h infusion arms (`0.25 g`, `0.5 g`, and `1.0 g`), simulated
+`Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life all agree closely with Wang
+2022 Table 2 (well within 20%). For the `1.0 g, 4 h infusion` arm, `Tmax`
+(4.0 h) and terminal half-life (~1.1 h) match closely, whereas simulated `Cmax`
+(~16.8 mg/L) is roughly 25% below the Table 2 observed mean (22.3 mg/L, starred)
+and simulated `AUC0-inf` (~70.4 h*mg/L) is roughly 16% below the Table 2
+observed mean (84.4 h*mg/L). This reflects the trial data itself rather than a
+transcription discrepancy: in Table 2, observed NCA clearance in the separate
+Period 4 (4 h infusion) cohort was 12.1 L/h versus 14.1-14.5 L/h across the
+three 1 h crossover periods (a non-significant difference, p = 0.33, Section 3),
+and the authors' own VPC in Figure 5 (`1000mg, 4h infusion`) likewise shows the
+model's predicted median peaking near 17 mg/L while the observed median rises
+to ~22 mg/L at 4 h.
+
+# Assumptions and deviations
+
+- **Body weight covariate equation and reference weight.** Wang 2022 Table 4
+  reports `theta_BW on Vp = 0.713` (bootstrap median 0.700, 95% CI 0.246-0.987)
+  without printing an explicit covariate equation or centering weight. The
+  maintainers encode it as the standard centered power model
+  `vp = exp(lvp + etalvp) * (WT / 61.3)^e_wt_vp` referenced to the Table 1
+  cohort mean body weight of `61.3 kg`, so that `exp(lvp) = 6.95 L` remains the
+  typical peripheral volume at the cohort mean weight. Centering instead on
+  `60 kg` (rounded cohort mean and one of the Discussion weight strata: 40, 60,
+  80, 120 kg) or `70 kg` (standard adult reference) would shift typical `Vp` at
+  `61.3 kg` by `+1.5%` or `-9.1%`, respectively, with negligible impact on
+  `Cmax`, `AUC0-inf`, or PTA.
+- **Additive residual error unit.** Wang 2022 Table 4 labels both residual error
+  rows with `(%)`: `Proportional Error (%) = 12.1` and `Additive Error (%) = 3.76`
+  (bootstrap 3.71, 95% CI 2.59-5.54). An additive SD of `3.76 mg/L` is
+  inconsistent with the assay LLOQ (`0.100 mg/L`, Section 4.4) and is directly
+  ruled out by Figures 4 and 5 (where low-concentration 90% prediction bands at
+  6-10 h are well under 1 mg/L wide). The maintainers interpret the `3.76%`
+  table entry as `0.0376 mg/L` (both NONMEM residual SD estimates multiplied by
+  100 during table formatting; `0.0376 mg/L` is ~38% of LLOQ) and retain the
+  combined proportional + additive error structure (`Cc ~ add(addSd) + prop(propSd)`).
+- **Fixed zero IIV on Q.** Table 4 reports between-subject variability on `Q` as
+  `0 (FIX)`. This is encoded explicitly as `etalq ~ fixed(0)` to preserve
+  provenance.
+- **Urinary excretion data.** Wang 2022 reports segmented and cumulative urinary
+  recovery descriptively (Table 3, Figures 2 and 3; 68.1-72.0% over 24 h), but
+  the published NONMEM population PK model (Table 4) was fitted to plasma
+  concentrations only; no urine compartment is included in the model file.
+- **Virtual cohort size and weight distribution.** Individual subject weights
+  were not published; virtual cohorts draw `WT ~ Normal(61.3, 9.71^2)`
+  lower-truncated at 40 kg (matching Table 1 mean and SD), using 200 subjects
+  per arm for the VPC, NCA, and PTA replications (versus n = 12 trial subjects
+  and 5000 Monte Carlo replicates in Wang 2022).
+- **Literature check.** No published erratum, corrigendum, or supplementary
+  NONMEM control stream was found in the PMC JATS full-text record for
+  `doi:10.3390/antibiotics11070958` as of December 2026.
