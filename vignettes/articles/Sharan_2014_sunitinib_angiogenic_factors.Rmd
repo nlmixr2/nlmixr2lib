@@ -232,9 +232,9 @@ ev_hum <- et(amt = 50, cmt = "depot", ii = 1, addl = 27, time = 0) |>
   et(amt = 50, cmt = "depot_su12662", ii = 1, addl = 27, time = 0) |>
   et(seq(0, 84, by = 0.5))
 
-sd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(290), kg = 0), add_cov(ev_hum),
+sd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(290), kge = 0), add_cov(ev_hum),
                   atol = 1e-8, rtol = 1e-8)
-pd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(270), kg = 0.006), add_cov(ev_hum),
+pd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(270), kge = 0.006), add_cov(ev_hum),
                   atol = 1e-8, rtol = 1e-8)
 
 fig4 <- bind_rows(
@@ -280,7 +280,7 @@ scen <- expand.grid(
 )
 fig5 <- Map(function(vtm, kgv, lbl, olbl) {
   total_bl <- 80 + vtm   # host 80 pg/mL + tumour contribution
-  s <- rxSolve(mhuman |> ini(lvegfTotalBl = log(total_bl), kg = kgv),
+  s <- rxSolve(mhuman |> ini(lvegfTotalBl = log(total_bl), kge = kgv),
                add_cov(ev_hum), atol = 1e-8, rtol = 1e-8)
   data.frame(time = s$time, VEGF = s$vegf,
              tumour = lbl, outcome = olbl)
