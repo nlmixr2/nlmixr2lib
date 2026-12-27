@@ -1,0 +1,431 @@
+---
+title: "Donepezil IR and SR tablets in beagle dogs: extended DoE-IVIVC model (Lee 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Donepezil IR and SR tablets in beagle dogs: extended DoE-IVIVC model (Lee 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui_pk <- rxode2::rxode(readModelDb("Lee_2022_donepezil_dog"))
+ui_doe <- rxode2::rxode(readModelDb("Lee_2022_donepezil_dog_doe_ivivc"))
+cat("* Citation: ", ui_pk$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.3390/pharmaceutics14061226>\n")
+```
+
+Lee et al. made one immediate-release (IR, Aricept, 4.562 mg) and three
+sustained-release (SR, 5 mg) donepezil tablets whose release is slowed by
+increasing amounts of HPMC 2208 (SR-1 fast, SR-2 medium, SR-3 slow). They
+designed the SR tablets with a three-component mixture design of experiments
+(DoE) over lactose, HPMC 2208-100 cps and HPMC 2208-4000 cps, and described
+the in vitro dissolution of each by Michaelis-Menten kinetics. A population PK
+model fitted in S-ADAPT to the beagle-dog plasma profiles estimated the in vivo
+dissolution rate of each SR tablet; those in vivo rates were then correlated
+with the in vitro rates to give a level-A in vitro-in vivo correlation (IVIVC).
+Finally the DoE regression (composition -> in vitro rate) and the IVIVC
+(in vitro rate -> in vivo rate) were folded into the PK model, so that a
+tablet's plasma profile can be predicted from its formulation composition
+alone.
+
+The paper contributes two packaged PK models:
+
+| Model | What it is | Source |
+|---|---|---|
+| `Lee_2022_donepezil_dog` | Population PK model with fitted per-formulation in vivo Vmax | Eqs 3-7, Table 4 |
+| `Lee_2022_donepezil_dog_doe_ivivc` | The same model with in vivo Vmax computed from the tablet composition (DoE + IVIVC) | Eqs 3-9, Tables 2-4 |
+
+The authors' in vitro Michaelis-Menten dissolution (Equation 1) is not packaged
+as a standalone model because its `AM50,in vitro` is not reported (Tables 1-2
+give only `1/Vmax,in vitro`); the DoE-IVIVC chain needs only `Vmax,in vitro`,
+which the DoE regression supplies.
+
+# Population
+
+Twelve beagle dogs aged 11-12 months (body weight 8.3-12.8 kg; KNOTUS Co., Ltd.,
+Korea) were fasted overnight and given a single tablet: IR 4.562 mg or one of
+the three SR tablets at 5 mg donepezil, three dogs per formulation (Methods
+2.4). Plasma was sampled to 48 h and assayed by LC-MS/MS (LLOQ 0.05 ng/mL). Sex
+is not reported; body weight is not used by the model.
+
+```{r population, echo = FALSE}
+str(ui_pk$population)
+```
+
+# Source trace
+
+| Element | Value used | Source |
+|---|---|---|
+| In vivo dissolution ODE | `dXTablet/dt = -Vmax,in vivo * X / (AM50,in vivo + X)` (dose-normalised) | Eq 3; Methods 2.5.1 |
+| Gut input | `dXgut/dt = Fabs * (dissolution) - Ka * Xgut` | Eq 4 |
+| Absorbable fraction Fabs | `1 - Time^gamma / (Tabs^gamma + Time^gamma)` | Eq 5 |
+| Disposition | two-compartment, CL and CLD | Eqs 6-7 |
+| V1, V2 | 1124.69 L (BSV 2.78%), 1850.80 L (BSV 2.58%) | Table 4 |
+| CL, CLD | 388.07 L/h (41.03%), 550.90 L/h (10.61%) | Table 4 |
+| Ka | 2.21 1/h (4.33%) | Table 4 |
+| Tabs, gamma | 1.87 h (62.53%), 5 (fixed) | Table 4 |
+| AM50,in vivo/dose | 0.90 (no BSV) | Table 4 |
+| Vmax,in vivo/dose SR-1, SR-2, SR-3 | 3.658 (5.80%), 1.417 (4.24%), 0.476 (3.86%) 1/h | Table 4 |
+| DoE regression (1/Vmax,in vitro) | Equation (8) coefficients, raw w/w % | Eq 8; Table 1 |
+| Validation compositions and predicted 1/Vmax,in vitro | SR-1..SR-5 | Table 2 |
+| IVIVC correlation | `Vmax,in vivo = -0.8658 + 4.1728 * Vmax,in vitro` (R2 0.9863) | Eq 9 |
+| BSV scale | omega^2 = (BSV%/100)^2 (S-ADAPT exponential model) | Methods 2.5.1 |
+| Residual error | not reported; zero placeholder | -- |
+
+# Shared simulation helpers
+
+The IR tablet releases instantaneously (Methods 2.5.1), so it is dosed directly
+into the gut compartment; the SR tablets are dosed into the tablet compartment
+(depot) and dissolve by Michaelis-Menten kinetics.
+
+```{r helpers}
+formulations <- tibble::tibble(
+  treatment = factor(c("IR", "SR-1", "SR-2", "SR-3"),
+                     levels = c("IR", "SR-1", "SR-2", "SR-3")),
+  dose = c(4.562, 5, 5, 5),
+  cmt = c("gut", "depot", "depot", "depot"),
+  FORM_DONEPEZIL_SR1 = c(0, 1, 0, 0),
+  FORM_DONEPEZIL_SR3 = c(0, 0, 0, 1)
+)
+
+make_events <- function(times, n_per_arm = 1, obs_cmt = "central") {
+  subj <- formulations |>
+    tidyr::uncount(n_per_arm) |>
+    dplyr::mutate(id = dplyr::row_number())
+  dose_rows <- subj |> dplyr::mutate(time = 0, evid = 1L, amt = dose)
+  obs_rows <- subj |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = obs_cmt)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+times_fine <- sort(unique(c(seq(0, 24, by = 0.05), 36, 48)))
+ev_typ <- make_events(times_fine)
+
+expected_typ_warning <- "multi-subject simulation without|No sigma parameters|omega/sigma items treated as zero"
+muffle_expected <- function(w) {
+  if (grepl(expected_typ_warning, conditionMessage(w))) invokeRestart("muffleWarning")
+}
+solve_typ <- function(ui, ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(ui), events = ev,
+                    keep = c("treatment", "dose"),
+                    returnType = "data.frame"),
+    warning = muffle_expected
+  )
+}
+```
+
+# The DoE regression reproduces the predicted in vitro dissolution rate
+
+Equation (8) is a mixture regression of the reciprocal in vitro maximum
+dissolution rate on the three composition fractions (raw w/w %). Evaluating it
+at the five validation compositions (Table 2) reproduces the paper's predicted
+`1/Vmax,in vitro` column exactly, which is the input the DoE-IVIVC model
+converts into an in vivo rate.
+
+```{r doe-check}
+coef <- list(x1 = -0.0082655, x2 = -0.0190053, x3 = 0.0080097,
+             x1x2 = 0.0013596, x1x3 = 0.0015589, x2x3 = -0.0046015,
+             x1x2x3 = 0.000076, x2x3diff = -0.0000113)
+doe_inv_vmax <- function(x1, x2, x3) {
+  coef$x1 * x1 + coef$x2 * x2 + coef$x3 * x3 +
+    coef$x1x2 * x1 * x2 + coef$x1x3 * x1 * x3 + coef$x2x3 * x2 * x3 +
+    coef$x1x2x3 * x1 * x2 * x3 + coef$x2x3diff * x2 * x3 * (x2 - x3)
+}
+validation <- tibble::tribble(
+  ~tablet, ~x1,    ~x2,    ~x3,   ~predicted_paper,
+  "SR-1",  78.00,  15.90,  1.20,  0.917,
+  "SR-2",  69.00,  13.90,  12.20, 1.985,
+  "SR-3",  54.00,   9.90,  31.20, 2.889,
+  "SR-4",  63.00,  24.00,   8.10, 1.940,
+  "SR-5",  72.00,   8.80,  14.30, 1.936
+) |>
+  dplyr::mutate(predicted_model = doe_inv_vmax(x1, x2, x3))
+validation |>
+  dplyr::select(tablet, predicted_paper, predicted_model) |>
+  dplyr::rename("Tablet" = tablet, "1/Vmax,in vitro (paper)" = predicted_paper,
+                "1/Vmax,in vitro (Eq 8)" = predicted_model) |>
+  knitr::kable(digits = 3,
+    caption = "Equation (8) evaluated at the Table 2 validation compositions.")
+stopifnot(with(validation, max(abs(predicted_model - predicted_paper)) < 0.002))
+```
+
+# Time-dependent absorbable fraction Fabs (Figure 5A)
+
+Fabs is a deterministic function of time after dose and the typical parameters
+(Tabs = 1.87 h, gamma = 5), so Figure 5A can be checked exactly.
+
+```{r fabs}
+sim_pk <- solve_typ(ui_pk, ev_typ)
+
+fd <- sim_pk |>
+  dplyr::filter(treatment == "SR-2", time <= 8) |>
+  dplyr::select(time, fabs)
+
+ggplot(fd, aes(time, fabs)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Fraction capable of absorption (Fabs)",
+       caption = "Replicates Figure 5A of Lee 2022.")
+
+fa <- function(t) sim_pk$fabs[sim_pk$treatment == "SR-2" & abs(sim_pk$time - t) < 1e-9]
+c(t0.25 = fa(0.25), t1.87 = fa(1.87), t4 = fa(4))
+stopifnot(
+  fa(0.25) > 0.99,            # complete initially
+  abs(fa(1.87) - 0.5) < 0.01, # Tabs is the half-maximal-change time
+  fa(4) < 0.05               # almost zero well before 8 h
+)
+```
+
+# In vivo dissolution profiles (Figure 5B)
+
+```{r invivo-diss}
+diss <- sim_pk |>
+  dplyr::filter(treatment %in% c("SR-1", "SR-2", "SR-3")) |>
+  dplyr::mutate(pct_dissolved = 100 * (1 - depot / dose))
+
+ggplot(diss |> dplyr::filter(time <= 16),
+       aes(time, pct_dissolved, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Estimated in vivo dissolution (%)", colour = NULL,
+       caption = "Replicates Figure 5B of Lee 2022.")
+
+# Dissolution order SR-1 (fast) > SR-2 > SR-3 (slow) at every time (Figure 5B).
+ord <- diss |>
+  dplyr::filter(time %in% c(1, 2, 4, 8)) |>
+  dplyr::select(time, treatment, pct_dissolved) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = pct_dissolved)
+stopifnot(all(ord$`SR-1` > ord$`SR-2`), all(ord$`SR-2` > ord$`SR-3`))
+# SR-1 is essentially complete within a few hours; SR-3 is the slowest.
+d <- function(f, t) diss$pct_dissolved[diss$treatment == f & abs(diss$time - t) < 1e-9]
+stopifnot(d("SR-1", 4) > 95, d("SR-3", 4) < d("SR-1", 4))
+```
+
+# Typical profiles and NCA against Tables 3 and 5
+
+The fitted model (Table 4 in vivo Vmax) is compared against the observed NCA
+(Table 3); the DoE-IVIVC model (in vivo Vmax from composition) is compared
+against the paper's own IVIVC predictions (Table 5). Both are deterministic
+typical-value solves, so the comparison is against fixed published numbers.
+
+```{r doe-solve}
+# The DoE-IVIVC model carries no formulation columns; the SR tablet is selected
+# by overriding its three composition inputs. Build one solve per SR tablet.
+sr_comp <- tibble::tribble(
+  ~treatment, ~x1,   ~x2,   ~x3,
+  "SR-1",     78.00, 15.90, 1.20,
+  "SR-2",     69.00, 13.90, 12.20,
+  "SR-3",     54.00,  9.90, 31.20
+)
+solve_doe <- function(times) {
+  dplyr::bind_rows(lapply(seq_len(nrow(sr_comp)), function(i) {
+    cc <- sr_comp[i, ]
+    ui <- ui_doe |> rxode2::ini(lactose_pct = cc$x1, hpmc100_pct = cc$x2,
+                                hpmc4000_pct = cc$x3)
+    ev <- rbind(
+      data.frame(id = 1, time = 0, evid = 1L, amt = 5, cmt = "depot"),
+      data.frame(id = 1, time = times, evid = 0L, amt = 0, cmt = "central")
+    )
+    s <- withCallingHandlers(
+      rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame"),
+      warning = muffle_expected
+    )
+    s$treatment <- cc$treatment
+    s$dose <- 5
+    s
+  }))
+}
+sim_doe <- solve_doe(times_fine)
+
+prof <- dplyr::bind_rows(
+  sim_pk |> dplyr::filter(treatment != "IR") |>
+    dplyr::mutate(model = "Fitted Vmax (Table 4)"),
+  sim_doe |> dplyr::mutate(model = "DoE-IVIVC (from composition)")
+)
+ggplot(prof |> dplyr::filter(time <= 24),
+       aes(time, Cc, colour = treatment, linetype = model)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Donepezil (ng/mL)", colour = NULL, linetype = NULL,
+       caption = "Typical-value SR profiles; compare with Figure 3B of Lee 2022.")
+```
+
+```{r pknca-doe}
+# PKNCA on the DoE-IVIVC typical profiles vs Table 5 predicted Cmax and AUC.
+conc_doe <- sim_doe |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = factor(treatment, levels = c("SR-1", "SR-2", "SR-3")),
+                id = as.integer(treatment)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_doe <- dplyr::bind_rows(
+  conc_doe,
+  conc_doe |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_doe <- conc_doe |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 5)
+
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+
+nca_doe <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_doe, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_doe, amt ~ time | treatment + id),
+  intervals = intervals
+))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "SR-1",     2.20,  9.50,
+  "SR-2",     1.45,  7.34,
+  "SR-3",     0.85,  4.73
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_doe,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "DoE-IVIVC typical-value simulation vs the Lee 2022 Table 5 IVIVC",
+  "predictions (Monte Carlo means). * marks a difference greater than 20%."
+))
+
+sim_res <- as.data.frame(nca_doe) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(treatment = as.character(treatment)) |>
+  dplyr::inner_join(published, by = "treatment", suffix = c("_sim", "_pub"))
+cmax_pct <- with(sim_res, 100 * (cmax_sim / cmax_pub - 1))
+round(cmax_pct, 1)
+# Cmax is the primary IVIVC endpoint (Table 5) and matches within ~10%; the
+# authors' own absolute PE% for Cmax ran 6.84-10.30%.
+stopifnot(all(abs(cmax_pct) < 15))
+```
+
+The fitted model reproduces the observed NCA peak order and magnitude of
+Table 3 (observed SR Cmax: SR-1 2.06, SR-2 1.62, SR-3 0.78 ng/mL):
+
+```{r pknca-fitted}
+peak <- sim_pk |>
+  dplyr::filter(treatment %in% c("SR-1", "SR-2", "SR-3")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)], .groups = "drop")
+peak |>
+  dplyr::rename("Tablet" = treatment, "Cmax (ng/mL)" = Cmax, "Tmax (h)" = Tmax) |>
+  knitr::kable(digits = 2)
+obs_cmax <- c("SR-1" = 2.06, "SR-2" = 1.62, "SR-3" = 0.78)
+pk_pct <- 100 * (peak$Cmax / obs_cmax[as.character(peak$treatment)] - 1)
+round(pk_pct, 1)
+stopifnot(all(abs(pk_pct) < 20),
+          peak$Cmax[peak$treatment == "SR-1"] > peak$Cmax[peak$treatment == "SR-2"],
+          peak$Cmax[peak$treatment == "SR-2"] > peak$Cmax[peak$treatment == "SR-3"])
+```
+
+# Stochastic prediction (Figure 7)
+
+```{r vpc}
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+ev_vpc <- make_events(c(0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5,
+                        6, 8, 12, 24, 36, 48), n_per_arm = 200)
+sim_vpc <- rxode2::rxSolve(ui_pk, events = ev_vpc, keep = "treatment",
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$Cc))
+
+vpc <- sim_vpc |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p25 = quantile(Cc, 0.25), p50 = median(Cc),
+    p75 = quantile(Cc, 0.75), p95 = quantile(Cc, 0.95), .groups = "drop"
+  )
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time (h)", y = "Donepezil (ng/mL)",
+       caption = paste("200 virtual dogs per tablet; median, 25-75th and",
+                       "5-95th percentiles. Replicates Figure 7 of Lee 2022."))
+
+# Gate the median (centre of the cohort), not the tails: the peak order is
+# preserved and sits near the observed Cmax of each tablet (Table 3).
+peak_med <- vpc |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmax_med = max(p50), .groups = "drop")
+cm <- setNames(peak_med$cmax_med, as.character(peak_med$treatment))
+stopifnot(cm["SR-1"] > cm["SR-2"], cm["SR-2"] > cm["SR-3"],
+          cm["SR-3"] > 0.3, cm["SR-1"] < 5)
+```
+
+# Assumptions and deviations
+
+* **In vitro dissolution model not packaged.** The authors fitted Equation (1),
+  a Michaelis-Menten in vitro dissolution, in Berkeley Madonna. Its
+  `AM50,in vitro` is not reported (Tables 1-2 give only `1/Vmax,in vitro`), so
+  the in vitro ODE cannot be reproduced on its own. The in vitro dissolution is
+  instead represented through the DoE regression for `1/Vmax,in vitro`
+  (Equation 8), which the DoE-IVIVC model uses, and which reproduces the Table 2
+  predicted column exactly (checked above).
+* **IR tablet is dosed into the gut.** The IR tablet releases instantaneously
+  (Methods 2.5.1), so it carries no dissolution: in both models it is dosed
+  directly into the gut compartment with full bioavailability (Fabs gates only
+  the SR dissolution flux). The fitted model's typical IR Cmax (about 2.3
+  ng/mL) is below the noisy observed mean (3.19 +/- 0.67, n = 3) while its IR
+  AUClast matches (about 11.8 vs 11.08 ng*h/mL); the IR arm is not part of the
+  Table 5 IVIVC validation.
+* **Dose normalisation.** Methods 2.5.1 states the tablet amount and the
+  Michaelis-Menten parameters were normalised by the dose. The models write
+  Equation (3) in amounts as `Vmax * X / (AM50 + X / Dose)` with
+  `Dose = podo(depot)`.
+* **Absorbable fraction Fabs.** Equation (5) multiplies the dissolution flux
+  entering the gut; the undissolved tablet still loses the full flux, so the
+  fraction `1 - Fabs` is dissolved but not absorbed (the absorption window). The
+  models are single-dose models: Fabs is a function of the time since the latest
+  tablet.
+* **Hill coefficient gamma is fixed.** Table 4 reports gamma = 5 with no BSV
+  ('NA'); AM50,in vivo (0.90) likewise has no BSV. Both are encoded without a
+  random effect. The remaining parameters carry the Table 4 BSV.
+* **Between-subject variability scale.** Table 4 reports BSV as a percentage.
+  It is read as 100 x the SD of the S-ADAPT log-scale random effect
+  ('apparent CV'), so omega^2 = (BSV%/100)^2. The paper does not state the
+  scale explicitly; S-ADAPT's exponential variability model reports the
+  apparent CV.
+* **DoE-IVIVC variability.** `Lee_2022_donepezil_dog_doe_ivivc` applies the
+  Table 4 BSV of the six fitted structural parameters (CL, CLD, V1, V2, Ka,
+  Tabs) to its stochastic simulations; the DoE coefficients, the IVIVC
+  coefficients and AM50 are fixed. Equation (9) returns a non-positive in vivo
+  rate for an in vitro rate below about 0.21 1/h, outside the range the
+  correlation was built on.
+* **CL and CLD magnitudes.** Table 3 reports apparent clearances (CL/F) of
+  thousands of mL/min because donepezil's bioavailability in dogs is low and the
+  plasma concentrations are in the low ng/mL range; the Table 4 CL = 388 L/h and
+  V1 = 1125 L are the population PK estimates on the same scale and are used as
+  printed.
+* **Residual error.** No residual-error model or estimate is reported. Both
+  models carry a proportional residual SD fixed to zero as a placeholder.
+* **Sex and body weight.** Sex is not reported and body weight (8.3-12.8 kg) is
+  not used by the model; doses are flat tablet amounts.
+```
