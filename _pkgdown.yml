@@ -3346,6 +3346,8 @@ navbar:
         href: articles/Thuo_2011_ciprofloxacin.html
       - text: "Ciprofloxacin (Zhao 2014)"
         href: articles/Zhao_2014_ciprofloxacin.html
+      - text: "Ciprofloxacin (vanRhee 2022)"
+        href: articles/vanRhee_2022_ciprofloxacin.html
       - text: "Ciprofloxacin chicken healthy (Sang 2015)"
         href: articles/Sang_2015_enrofloxacin_chicken.html
       - text: "Ciprofloxacin chicken infected (Sang 2015)"
@@ -22087,6 +22089,7 @@ articles:
   - articles/vanMoort_2021_factorviii
   - articles/vanOs_2024_ceftaroline_lefamulin
   - articles/vanOs_2024_temocillin
+  - articles/vanRhee_2022_ciprofloxacin
   - articles/vanRij_2005_flumazenil
   - articles/vanRongen_2015_midazolam
   - articles/vanRongen_2015_midazolam_circadian

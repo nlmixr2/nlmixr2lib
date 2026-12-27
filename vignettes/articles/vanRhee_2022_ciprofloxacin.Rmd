@@ -1,0 +1,411 @@
+---
+title: "Ciprofloxacin (van Rhee 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin (van Rhee 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+PKNCA::PKNCA.options(progress = FALSE)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanRhee_2022_ciprofloxacin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanRhee_2022_ciprofloxacin"))$description`
+* Article: [J Antimicrob Chemother. 2022;77(11):3069-3076](https://doi.org/10.1093/jac/dkac283)
+* Open-access full text: [PMC9616544](https://pmc.ncbi.nlm.nih.gov/articles/PMC9616544/)
+
+# Population
+
+van Rhee et al. (2022) pooled ciprofloxacin plasma concentrations from 47
+adults with haematological malignancies (19 men, 28 women; median age 53
+years, median weight 78 kg) who took 500 mg oral ciprofloxacin twice daily as
+Gram-negative prophylaxis 0-30 days after the start of high-dose
+chemotherapy (remission induction for AML/MDS, autologous SCT, reduced-
+intensity allogeneic HSCT or CAR-T), with 391 concentrations from 28 control
+subjects of an earlier oral and intravenous study (8 non-obese healthy
+volunteers and 20 (morbidly) obese individuals; median weight 123 kg). The
+haematological patients came from one prospective cohort at Amsterdam UMC
+(n = 41) and from the MATADOR (n = 2) and PIRANA (n = 4) dense-sampling
+studies at Radboud university medical center; together they contributed 250
+samples. Mucositis was mostly mild: median Daily Gut Score 1 and median
+citrulline nadir 16 umol/L, with 9 patients at or below 10 umol/L (Table 1;
+Tables S1-S2).
+
+The model was fitted in NONMEM 7.4 (FOCE-I). Every parameter was estimated
+relative to the control group (Methods Eq. 2); only the mean transit time of
+the oral absorption chain differed, 2.07-fold longer in the haematological
+patients. Weight, renal function, Daily Gut Score, citrulline, albumin, days
+after chemotherapy and absorption-modifying co-medication were all tested and
+none was retained.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, first-order elimination, transit chain + absorption compartment | -- | Results, Pharmacokinetic analysis; Figure S1 |
+| Transit input, `ktr = (NN + 1) / MTT` (Savic 2007, rxode2 `transit()`) | -- | Methods (model built from van Rhee 2022 Clin Pharmacokinet, which cites Savic 2007) |
+| `theta_haem = theta_control * correction` | -- | Methods Eq. 2 |
+| `lcl` | log(33.2 L/h) | Table 2 |
+| `lvc` | log(69.0 L) | Table 2 |
+| `lvp` | log(140 L) | Table 2 |
+| `lq` | log(71.4 L/h) | Table 2 |
+| `lfdepot` | log(0.603) | Table 2 |
+| `lka` | log(1.35 1/h) | Table 2 |
+| `lmtt` | log(0.317 h), control group | Table 2 |
+| `e_heme_malig_mtt` | 2.07 | Table 2, footnote a (0.317 x 2.07 = 0.656 h) |
+| `lntr` | log(10.9) | Table 2 |
+| `etalcl` | log(1 + 0.281^2) = 0.0760 | Table 2 (28.1%), footnote b |
+| `etalvc` | log(1 + 0.867^2) = 0.5606 | Table 2 (86.7%), footnote b |
+| `etalmtt` | log(1 + 0.826^2) = 0.5201 | Table 2 (82.6%), footnote b |
+| `propSd` | sqrt(log(1 + 0.214^2)) = 0.2116 | Table 2 (21.4%), footnote b |
+
+```{r model}
+mod <- readModelDb("vanRhee_2022_ciprofloxacin")
+mod_typical <- rxode2::zeroRe(mod)
+```
+
+# Typical-value checks
+
+The model is linear, so for a typical subject the AUC to infinity of a single
+oral dose must equal `F * Dose / CL = 0.603 * 500 / 33.2 = 9.08 mg*h/L` in both
+groups (the haematological correction only delays absorption), and that of an
+intravenous dose `Dose / CL`. These checks use the same parameter values on
+both sides, so they are held tight.
+
+```{r typical-single}
+grid <- c(seq(0, 24, by = 0.01), seq(24.5, 96, by = 0.5))
+make_single <- function(id, group, heme, route, amt, cmt, dur = 0) {
+  dose <- data.frame(
+    id = id, time = 0, amt = amt, evid = 1L, cmt = cmt,
+    rate = if (dur > 0) amt / dur else 0
+  )
+  obs <- data.frame(
+    id = id, time = grid, amt = NA_real_, evid = 0L, cmt = "central",
+    rate = 0
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(DIS_HEME_MALIG = heme, treatment = group)
+}
+ev_single <- dplyr::bind_rows(
+  make_single(1L, "Oral, control group", 0, "PO", 500, "depot"),
+  make_single(2L, "Oral, haematological patients", 1, "PO", 500, "depot"),
+  make_single(3L, "IV 400 mg over 1 h, control group", 0, "IV", 400, "central", dur = 1)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_single <- as.data.frame(rxode2::rxSolve(
+  mod_typical, events = ev_single, keep = "treatment"
+))
+stopifnot(!anyNA(sim_single$Cc))
+stopifnot(all(sim_single$Cc >= -1e-6 * max(sim_single$Cc)))
+
+conc_single <- sim_single |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_single <- ev_single |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_single <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_single, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_single, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE
+  ),
+  options = list(auc.method = "linear")
+))
+res_single <- as.data.frame(nca_single$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    expected_auc = c(
+      "Oral, control group" = 0.603 * 500 / 33.2,
+      "Oral, haematological patients" = 0.603 * 500 / 33.2,
+      "IV 400 mg over 1 h, control group" = 400 / 33.2
+    )[treatment],
+    pct_diff = 100 * (aucinf.obs - expected_auc) / expected_auc
+  )
+res_single |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, expected_auc, pct_diff) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs, "Expected AUC (mg*h/L)" = expected_auc,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  nrow(res_single) == 3L,
+  all(abs(res_single$pct_diff) < 0.5)
+)
+tmax_ctrl <- res_single$tmax[res_single$treatment == "Oral, control group"]
+tmax_haem <- res_single$tmax[res_single$treatment == "Oral, haematological patients"]
+stopifnot(length(tmax_ctrl) == 1L, length(tmax_haem) == 1L, tmax_haem > tmax_ctrl)
+```
+
+The typical haematological patient reaches Cmax later (`r round(tmax_haem, 2)`
+h vs `r round(tmax_ctrl, 2)` h) at the same exposure, which is the paper's
+central finding: slower oral absorption with unchanged bioavailability and
+clearance.
+
+# Virtual cohort and simulation
+
+The paper simulated 2500 virtual individuals per group with 500 mg oral
+ciprofloxacin twice daily for two weeks. Here 150 per group receive the same
+regimen (28 doses). Concentrations are recorded every 0.05 h over the first
+24 h (Figure 1 and Tmax) and every 0.5 h afterwards (weekly AUC).
+
+```{r cohort}
+n_per_arm <- 150L
+dose_times <- seq(0, 13.5 * 24, by = 12)
+obs_times <- sort(unique(c(seq(0, 24, by = 0.05), seq(24, 336, by = 0.5))))
+
+cohort <- data.frame(
+  id = seq_len(2L * n_per_arm),
+  DIS_HEME_MALIG = rep(c(1, 0), each = n_per_arm),
+  treatment = rep(c("Haematological patients", "Control group"), each = n_per_arm)
+)
+ev_cohort <- dplyr::bind_rows(
+  tidyr::crossing(cohort, time = dose_times) |>
+    dplyr::mutate(amt = 500, evid = 1L, cmt = "depot"),
+  tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20221028)
+sim <- as.data.frame(rxode2::rxSolve(mod, events = ev_cohort, keep = "treatment"))
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate Figure 1: first 24 h
+
+```{r figure1, fig.cap = "Replicates Figure 1 of van Rhee 2022: median and 95% prediction interval of ciprofloxacin plasma concentration over the first two 500 mg oral doses, by group."}
+fig1 <- sim |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    median = stats::median(Cc),
+    lo = stats::quantile(Cc, 0.025),
+    hi = stats::quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+ggplot(fig1, aes(time, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = c(0, 12, 24)) +
+  scale_colour_manual(values = c("Haematological patients" = "#3b4cc0", "Control group" = "#e08a1e")) +
+  scale_fill_manual(values = c("Haematological patients" = "#3b4cc0", "Control group" = "#e08a1e")) +
+  labs(x = "Time (h)", y = "Plasma concentration (mg/L)", colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+The median first-dose peak of the simulated curves is compared with the
+values read by the maintainers from Figure 1 (about 1.35 mg/L for the
+haematological patients and 1.45 mg/L for the control group; the reading is
+approximate).
+
+```{r figure1-check}
+fig1_peak <- fig1 |>
+  dplyr::filter(time <= 12) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak_median = max(median), t_peak_median = time[which.max(median)], .groups = "drop") |>
+  dplyr::mutate(
+    figure1_reading = c("Haematological patients" = 1.35, "Control group" = 1.45)[treatment],
+    pct_diff = 100 * (peak_median - figure1_reading) / figure1_reading
+  )
+knitr::kable(fig1_peak, digits = 2)
+stopifnot(nrow(fig1_peak) == 2L, all(abs(fig1_peak$pct_diff) < 20))
+```
+
+# PKNCA: first-dose Tmax and weekly cumulative AUC
+
+PKNCA computes the first-dose Cmax and Tmax over 0-12 h, and the cumulative
+AUC over days 1-7 (0-168 h) and days 8-14 (168-336 h) per subject; the paper
+reports these as median (IQR) (Results, Model-based dose evaluations;
+Figure 2).
+
+```{r pknca}
+# Before the transit-chain input reaches the absorption compartment the
+# solver returns round-off of order -1e-20 mg/L (the relative floor asserted
+# after the solve bounds it). PKNCA would warn on every such value, so those
+# values, and only those, are set to zero for the NCA.
+conc_cohort <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+dose_cohort <- ev_cohort |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = c(0, 0, 168),
+  end = c(12, 168, 336),
+  cmax = c(TRUE, FALSE, FALSE),
+  tmax = c(TRUE, FALSE, FALSE),
+  auclast = c(FALSE, TRUE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cohort, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_cohort, amt ~ time | treatment + id),
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_res <- as.data.frame(nca$result)
+stopifnot(!anyNA(nca_res$PPORRES))
+
+summ <- nca_res |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "tmax" ~ "Tmax, first dose (h)",
+      PPTESTCD == "cmax" ~ "Cmax, first dose (mg/L)",
+      PPTESTCD == "auclast" & start == 0 ~ "AUC day 1-7 (mg*h/L)",
+      PPTESTCD == "auclast" & start == 168 ~ "AUC day 8-14 (mg*h/L)"
+    )
+  ) |>
+  dplyr::group_by(treatment, metric) |>
+  dplyr::summarise(
+    median = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  )
+
+paper <- tibble::tribble(
+  ~treatment, ~metric, ~paper_median, ~paper_q25, ~paper_q75,
+  "Haematological patients", "Tmax, first dose (h)", 1.5, 1.2, 2.1,
+  "Control group", "Tmax, first dose (h)", 1.2, 1.0, 1.5,
+  "Haematological patients", "AUC day 1-7 (mg*h/L)", 124, 105, 149,
+  "Control group", "AUC day 1-7 (mg*h/L)", 123, 103, 146,
+  "Haematological patients", "AUC day 8-14 (mg*h/L)", 127, 107, 154,
+  "Control group", "AUC day 8-14 (mg*h/L)", 126, 105, 151
+)
+cmp <- dplyr::inner_join(paper, summ, by = c("treatment", "metric")) |>
+  dplyr::mutate(pct_diff_median = 100 * (median - paper_median) / paper_median)
+stopifnot(nrow(cmp) == nrow(paper))
+
+cmp |>
+  dplyr::mutate(
+    Paper = sprintf("%.3g (%.3g-%.3g)", paper_median, paper_q25, paper_q75),
+    Simulated = sprintf("%.3g (%.3g-%.3g)", median, q25, q75)
+  ) |>
+  dplyr::select(treatment, metric, Paper, Simulated, pct_diff_median) |>
+  dplyr::rename(
+    "Group" = treatment, "Metric" = metric,
+    "Paper median (IQR)" = Paper, "Simulated median (IQR)" = Simulated,
+    "% diff (median)" = pct_diff_median
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r figure2, fig.cap = "Replicates Figure 2 of van Rhee 2022: cumulative ciprofloxacin AUC in the first and second week of 500 mg oral twice daily, by group."}
+nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(week = ifelse(start == 0, "AUC day 1-7", "AUC day 8-14")) |>
+  ggplot(aes(treatment, PPORRES, fill = treatment)) +
+  geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~week) +
+  scale_fill_manual(values = c("Haematological patients" = "#3b4cc0", "Control group" = "#e08a1e")) +
+  coord_cartesian(ylim = c(0, 250)) +
+  labs(x = NULL, y = "AUC (mg*h/L)", fill = NULL) +
+  theme_bw() +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+```
+
+The weekly AUCs are set by `F * Dose / CL` with the 28% IIV on clearance and
+are insensitive to which subjects land in the tails, so they are asserted on
+the median and the quartiles. With 150 subjects per group the median carries
+about 2.8% Monte Carlo standard error (`1.25 * 0.276 / sqrt(150)`), and the
+paper's own medians sit about 2% below the typical value of 127 mg*h/L, so
+the bounds (10% on the median, 15% on the quartiles) leave three standard
+errors of headroom while still catching a mis-transcribed clearance, dose or
+bioavailability, each of which moves the whole distribution. Tmax depends on
+the absorption chain, which carries the 82.6% IIV on MTT; it is asserted on
+the median.
+
+```{r assertions}
+auc_rows <- grepl("^AUC", cmp$metric)
+stopifnot(
+  sum(auc_rows) == 4L,
+  all(abs(cmp$pct_diff_median[auc_rows]) < 10),
+  all(abs(cmp$q25[auc_rows] - cmp$paper_q25[auc_rows]) / cmp$paper_q25[auc_rows] < 0.15),
+  all(abs(cmp$q75[auc_rows] - cmp$paper_q75[auc_rows]) / cmp$paper_q75[auc_rows] < 0.15)
+)
+tmax_rows <- cmp$metric == "Tmax, first dose (h)"
+stopifnot(
+  sum(tmax_rows) == 2L,
+  all(abs(cmp$pct_diff_median[tmax_rows]) < 20)
+)
+```
+
+The deterministic counterpart: at steady state the typical AUC over one week
+is `14 * 0.603 * 500 / 33.2 = 127.1 mg*h/L` in both groups, against the
+paper's simulated medians of 127 and 126 mg*h/L for days 8-14. Solving the
+typical subject of each group on the cohort's own time grid also confirms
+that the 0.5 h grid costs the trapezoidal AUC well under 1%.
+
+```{r typical-weekly}
+ev_typ <- ev_cohort |>
+  dplyr::filter(id %in% c(1L, n_per_arm + 1L))
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typical, events = ev_typ, keep = "treatment"))
+stopifnot(!anyNA(sim_typ$Cc))
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(dplyr::select(sim_typ, id, time, Cc, treatment), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dplyr::filter(ev_typ, evid == 1) |> dplyr::select(id, time, amt, treatment),
+                   amt ~ time | treatment + id),
+  intervals = data.frame(start = 168, end = 336, auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+typ_week2 <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(expected = 14 * 0.603 * 500 / 33.2,
+                pct_diff = 100 * (PPORRES - expected) / expected)
+knitr::kable(dplyr::select(typ_week2, treatment, PPORRES, expected, pct_diff) |>
+               dplyr::rename("Group" = treatment, "AUC day 8-14 (mg*h/L)" = PPORRES,
+                             "14 F Dose / CL (mg*h/L)" = expected, "% diff" = pct_diff),
+             digits = 2)
+stopifnot(nrow(typ_week2) == 2L, all(abs(typ_week2$pct_diff) < 1))
+```
+
+# Assumptions and deviations
+
+* **Transit parameterisation.** The paper gives the structure (Figure S1:
+  transit compartments A1..An, an absorption compartment, ka, ktr) but not
+  the formula linking ktr to MTT. The model was built from the earlier
+  van Rhee 2022 Clin Pharmacokinet ciprofloxacin model, which cites Savic
+  (2007) for the transit model; the Savic gamma-density form with
+  `ktr = (NN + 1) / MTT` is used, which is rxode2's `transit()`. With the
+  estimated non-integer NN of 10.9 a discrete chain is not an option.
+* **Residual error and IIV scale.** Table 2 footnote b states that the
+  percentages are `sqrt(exp(omega^2) - 1)`; the footnote marks the residual
+  error row too, so the proportional SD is `sqrt(log(1 + 0.214^2)) = 0.2116`
+  rather than 0.214. The difference is about 1%.
+* **Intravenous infusion duration.** The control group's 400 mg intravenous
+  doses are not described in this paper; the typical-value check above uses
+  a 1-hour infusion for illustration only. AUC is independent of the
+  infusion duration in this linear model.
+* **Reference group.** `DIS_HEME_MALIG = 0` is the paper's control group,
+  which mixes non-obese healthy volunteers and (morbidly) obese individuals;
+  weight was tested and not retained, so the model has no weight term.
+* **Covariates not retained** (weight, renal function, Daily Gut Score,
+  citrulline, albumin, days after chemotherapy, co-medication) are listed in
+  the model's `covariatesDataExcluded`.
+* **Simulation size.** 150 subjects per group instead of the paper's 2500,
+  so medians and quartiles carry a few percent of Monte Carlo noise; the
+  assertions are set accordingly.
+* **Errata.** No erratum or correction was found for this article (EuropePMC
+  record checked 2026-12-27).
