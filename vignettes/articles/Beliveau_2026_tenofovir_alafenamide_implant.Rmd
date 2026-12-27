@@ -205,8 +205,16 @@ doseGrid <- c(22, 36.8, 65.2)
 durH <- 8064
 
 ncaFor <- function(concCol, followH, doseUg) {
+  # 2 h across the implant phase, not 24 h. The ratio below is a trapezoidal
+  # identity, so the observation grid IS the error term: the profile curves
+  # over the whole 8064 h (TAF clearance carries dose^0.618, so each dose
+  # curves differently), and at 24 h steps the recovered ratio is off by up to
+  # 0.8% and moves by 0.4% when the solver tolerances change -- a quantity that
+  # loose has no business inside a 2% gate, and it broke a CI render at 2.5%.
+  # At 2 h the error is 0.08% and the tolerance sensitivity 0.05%. Refining
+  # only the rise does not help; the error is spread over the whole phase.
   tms <- sort(unique(c(
-    seq(0, 48, by = 0.25), seq(48, durH, by = 24),
+    seq(0, 48, by = 0.25), seq(48, durH, by = 2),
     seq(durH, durH + min(followH, 48), by = 0.25),
     seq(durH, durH + followH, length.out = 300)
   )))
