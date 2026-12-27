@@ -11238,6 +11238,8 @@ navbar:
         href: articles/Wickramasinghe_2025_pamiparib.html
       - text: "Pamrevlumab rat (Brenner 2016)"
         href: articles/Brenner_2016_pamrevlumab_rat.html
+      - text: "Pamz bacterialload (Burger 2015)"
+        href: articles/Burger_2015_tb_eba.html
       - text: "Panitumumab (Ma 2009)"
         href: articles/Ma_2009_panitumumab.html
       - text: "Panitumumab (Marcantonio 2022)"
@@ -12185,8 +12187,6 @@ navbar:
       - text: "Pretomanid mpbpk (Mehta 2023)"
         href: articles/Mehta_2023_tb_lesion_mpbpk.html
       - text: "Pretomanid pyrazinamide bacterialload (Burger 2015)"
-        href: articles/Burger_2015_tb_eba.html
-      - text: "Pretomanid pyrazinamide moxifloxacin bacterialload (Burger 2015)"
         href: articles/Burger_2015_tb_eba.html
       - text: "Pretomanid rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
@@ -18492,7 +18492,7 @@ articles:
   - articles/Gwee_2020_ivermectin
   - articles/Hadigol_2026_talazoparib_enzalutamide
   - articles/Hadjibabaie_2011_busulfan
-  - articles/Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp
+  - articles/Hadjigeorgiou_2026_abscopal_mouse_qsp
   - articles/Hahn_2016_ringerAcetate
   - articles/Hahn_2019_sufentanil
   - articles/Hahn_2021_piperacillin_tazobactam
