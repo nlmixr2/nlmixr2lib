@@ -4556,6 +4556,10 @@ navbar:
         href: articles/Karakitsios_2024_gevokizumab.html
       - text: "Gevokizumab mbma (Karakitsios 2024)"
         href: articles/Karakitsios_2024_gevokizumab.html
+      - text: "Gexiva12 poppk (Zhu 2022)"
+        href: articles/Zhu_2022_gexiva12.html
+      - text: "Gexiva12 rat pkpd (Zhu 2022)"
+        href: articles/Zhu_2022_gexiva12.html
       - text: "Ghb hcmecd3 (Roiko 2012)"
         href: articles/Roiko_2012_ghb_brain_uptake.html
       - text: "Ghb rat (Felmlee 2010)"
@@ -15207,6 +15211,7 @@ articles:
   - articles/Zhu_2019_ipatasertib_exposure_response
   - articles/Zhu_2021_ethanol
   - articles/Zhu_2021_ropeginterferon
+  - articles/Zhu_2022_gexiva12
   - articles/Zhu_2023_omalizumab_pediatric
   - articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer
   - articles/Zhu_2024_borneol_pbpk
