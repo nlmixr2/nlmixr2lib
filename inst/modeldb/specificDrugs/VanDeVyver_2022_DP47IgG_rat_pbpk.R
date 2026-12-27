@@ -1,0 +1,210 @@
+VanDeVyver_2022_DP47IgG_rat_pbpk <- function() {
+  description <- paste(
+    "Preclinical (rat, adult male Wistar). Reduced brain physiologically-based",
+    "pharmacokinetic (rPBPK) model for the non-targeting human IgG1 antibody",
+    "DP47-IgG (PG-LALA, MW 143 kDa) in healthy rats after intravenous",
+    "(15 mg/kg) administration. Thirteen ODE compartments: plasma (central),",
+    "lumped rest-of-body tissue (vascular, endosomal unbound, endosomal",
+    "FcRn-bound, endosomal free FcRn, interstitial), lymph, brain vascular,",
+    "brain parenchymal ISF, and four CSF sub-compartments (lateral ventricles,",
+    "third and fourth ventricles, cisterna magna, subarachnoid space). Brain",
+    "endosomal recycling/degradation is omitted; net antibody entry across the",
+    "BBB and BCSFB is parameterized via estimated logit-transformed reflection",
+    "coefficients while sigma_CSF_ISF is held at the EGFRvIII-TCB estimate",
+    "(0.9994). Naive-pooled two-stage fit (no inter-individual variability;",
+    "residual error magnitudes not reported). Sibling models from the same",
+    "paper: VanDeVyver_2022_EGFRvIIITCB_rat_pbpk and",
+    "VanDeVyver_2022_DP47TCB_rat_pbpk."
+  )
+  reference <- paste(
+    "Van De Vyver AJ, Walz AC, Heins MS, Abdolzade-Bavil A, Kraft TE,",
+    "Waldhauer I, Otteneder MB. Investigating brain uptake of a non-targeting",
+    "monoclonal antibody after intravenous and intracerebroventricular",
+    "administration. Front Pharmacol. 2022;13:958543.",
+    "doi:10.3389/fphar.2022.958543. PMID:36105215. PMCID:PMC9465605.",
+    "Physiological parameters and reduced ODE structure adapted from",
+    "Chang HY et al. J Pharmacokinet Pharmacodyn. 2019;46(4):319-338",
+    "(doi:10.1007/s10928-019-09641-8), Bloomingdale P et al.",
+    "J Pharmacokinet Pharmacodyn. 2021;48(6):861-871",
+    "(doi:10.1007/s10928-021-09776-7), and Mandikian D et al. MAbs.",
+    "2018;10(8):1269-1280 (rat plasma volume).",
+    sep = " "
+  )
+  vignette <- "VanDeVyver_2022_mab_brain_uptake_rat_pbpk"
+  dosing <- c("central", "brain_csf_lv")
+  units <- list(time = "h", dosing = "nmol", concentration = "nM")
+
+  # All 13 ODE states hold molar amounts (nmol); concentrations (nM = nmol/L)
+  # are obtained by dividing by the physiological compartment volume (L).
+  compartmentData <- list(
+    central = list(analyte = "DP47-IgG", units = "nmol", specimen = "serum", verified = TRUE),
+    tissue_vasc = list(analyte = "DP47-IgG", units = "nmol", specimen = "tissue", verified = TRUE),
+    tissue_endo_u = list(analyte = "DP47-IgG (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_endo_b = list(analyte = "DP47-IgG-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_fcrn = list(analyte = "free FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_isf = list(analyte = "DP47-IgG", units = "nmol", specimen = "tissue", verified = TRUE),
+    lymph = list(analyte = "DP47-IgG", units = "nmol", specimen = "lymph", verified = TRUE),
+    brain_vascular = list(analyte = "DP47-IgG", units = "nmol", specimen = "plasma", verified = TRUE),
+    brain_isf = list(analyte = "DP47-IgG", units = "nmol", specimen = "brain ISF", verified = TRUE),
+    brain_csf_lv = list(analyte = "DP47-IgG", units = "nmol", specimen = "CSF", verified = TRUE),
+    brain_csf_tfv = list(analyte = "DP47-IgG", units = "nmol", specimen = "CSF", verified = TRUE),
+    brain_csf_cm = list(analyte = "DP47-IgG", units = "nmol", specimen = "CSF", verified = TRUE),
+    brain_csf_sas = list(analyte = "DP47-IgG", units = "nmol", specimen = "CSF", verified = TRUE)
+  )
+
+  covariateData <- list()
+
+  population <- list(
+    species = "rat (Wistar, Crl:WI)",
+    n_subjects = 5L,
+    n_studies = 1L,
+    weight_range = "272-336 g (overall 25-rat study; 310 g mean weight assumed for rat plasma volume)",
+    sex_female_pct = 0,
+    disease_state = "healthy adult male Wistar rats (no target cross-reactivity in rat)",
+    dose_range = "15 mg/kg IV (tail vein, 5 mL/kg)",
+    regions = "Groningen, Netherlands (CRL Groningen)",
+    notes = paste(
+      "Methods 2.3.1, 2.3.3, and 2.5.3: 5 adult male Wistar rats dosed with",
+      "15 mg/kg IV DP47-IgG. Serial sampling over 48 h in serum (jugular vein),",
+      "CSF (cisterna magna), and prefrontal-cortex ISF (large-pore push-pull",
+      "microdialysis, 10% in vitro recovery). Naive-pooled fit without",
+      "inter-individual variability; sigma_CSF_ISF fixed to the EGFRvIII-TCB",
+      "estimate (0.9994); MW = 143 kDa (dose in nmol = mg/kg * BW_kg / 143 * 1000)."
+    )
+  )
+
+  ini({
+    # ============================================================
+    # Estimated drug-dependent parameters (Van De Vyver 2022 Table 3).
+    # Stage 1: kdeg estimated from IV serum PK (proportional error).
+    # Stage 2: kdeg held at Stage 1 estimate and sigma_CSF_ISF held at
+    # the EGFRvIII-TCB estimate (0.9994); sigma_uptake,BBB and
+    # sigma_uptake,BCSFB estimated simultaneously from IV CSF and brain
+    # ISF PK (constant/additive error).
+    # ============================================================
+    lkdeg <- log(27.3); label("Endosomal degradation rate constant of unbound antibody kdeg (1/h)") # Table 3, DP47-IgG: kdeg = 27.3 1/h (CV 152%)
+    logitsigma_bbb <- log(0.9919 / (1 - 0.9919)); label("Logit-transformed net reflection coefficient across BBB sigma_uptake,BBB (unitless)") # Table 3, DP47-IgG: sigma_uptake,BBB = 0.9919 (CV 0.0657%; logit-transformed)
+    logitsigma_bcsfb <- log(0.9865 / (1 - 0.9865)); label("Logit-transformed net reflection coefficient across BCSFB sigma_uptake,BCSFB (unitless)") # Table 3, DP47-IgG: sigma_BCSFB = 0.9865 (CV 0.2027%; logit-transformed)
+    logitsigma_csf_isf <- fixed(log(0.9994 / (1 - 0.9994))); label("Logit-transformed reflection coefficient across CSF-ISF barrier, taken from EGFRvIII-TCB fit (unitless)") # Methods 2.5.3 / Results 3.4 / Table 3: fixed to EGFRvIII-TCB value 0.9994
+
+    # ============================================================
+    # Fixed rat physiological parameters (Van De Vyver 2022 Table 1;
+    # taken from Chang 2019 / Bloomingdale 2021 except Plasma from
+    # Mandikian 2018 assuming 310 g rat and Hct = 0.45).
+    # ============================================================
+    # Volumes (L)
+    v_plasma <- fixed(0.0067); label("Rat plasma volume (L)") # Table 1: Plasma = 0.0067 L (Mandikian 2018; 310 g rat, Hct 0.45)
+    v_tissue_v <- fixed(0.0079); label("Plasma volume in peripheral tissue vasculature (L)") # Table 1: TissueVasc = 0.0079 L (Chang 2019 / Bloomingdale 2021)
+    v_tissue_e <- fixed(0.0013); label("Volume of peripheral tissue endosomal space (L)") # Table 1: TissueEndo = 0.0013 L (Chang 2019 / Bloomingdale 2021)
+    v_tissue_i <- fixed(0.0483); label("Volume of peripheral tissue interstitial fluid (L)") # Table 1: TissueISF = 0.0483 L (Chang 2019 / Bloomingdale 2021)
+    v_lymph <- fixed(0.0011); label("Lymph compartment volume (L)") # Table 1: Lymph = 0.0011 L (Chang 2019 / Bloomingdale 2021)
+    v_brain_v <- fixed(5.02e-5); label("Plasma volume in brain vasculature (L)") # Table 1: BrainVasc = 5.02e-5 L (Chang 2019)
+    v_brain_i <- fixed(4.1e-4); label("Volume of brain interstitial fluid (L)") # Table 1: BrainISF = 4.1e-4 L (Chang 2019)
+    v_lv <- fixed(5e-5); label("Combined volume of both lateral ventricles (L)") # Table 1: LV = 5e-5 L (Chang 2019)
+    v_tfv <- fixed(5e-5); label("Volume of third and fourth ventricles (L)") # Table 1: TFV = 5e-5 L (Chang 2019)
+    v_cm <- fixed(1.7e-5); label("Volume of cisterna magna (L)") # Table 1: CM = 1.7e-5 L (Chang 2019)
+    v_sas <- fixed(1.8e-4); label("Volume of subarachnoid space (L)") # Table 1: SAS = 1.8e-4 L (Chang 2019)
+
+    # Physiological flows (L/h)
+    qt <- fixed(2.88); label("Peripheral tissue plasma flow rate (L/h)") # Table 1: Qt = 2.88 L/h (Chang 2019 / Bloomingdale 2021)
+    qb <- fixed(0.0653); label("Brain plasma flow rate (L/h)") # Table 1: Qb = 0.0653 L/h (Chang 2019 / Bloomingdale 2021)
+    lt <- fixed(0.0058); label("Peripheral tissue lymph flow rate (L/h)") # Table 1: Lt = 0.0058 L/h (Chang 2019 / Bloomingdale 2021)
+    lb <- fixed(1.62e-4); label("Brain lymph flow rate (L/h)") # Table 1: Lb = 1.62e-4 L/h (QBCSF + QBISF; Chang 2019)
+    qb_csf <- fixed(1.32e-4); label("CSF production and circulation flow rate (L/h)") # Table 1: QBCSF = 1.32e-4 L/h (Chang 2019)
+    qb_isf <- fixed(3.0e-5); label("Brain ISF production and circulation flow rate (L/h)") # Table 1: QBISF = 3.0e-5 L/h (Chang 2019)
+
+    # Peripheral tissue endosomal uptake and FcRn kinetics
+    k_clupt <- fixed(0.55); label("Uptake rate constant of antibody into peripheral tissue endosomal space (1/h)") # Table 1: kCLupT = 0.55 1/h (Bloomingdale 2021)
+    fcrn_ss <- fixed(49800); label("Steady-state FcRn concentration in tissue endosomes (nM)") # Table 1: FcRnSS = 49,800 (printed as nM/L typo; Chang 2019 / Bloomingdale 2021 = 4.98e-5 M = 49,800 nM)
+    fr <- fixed(0.715); label("Fraction of FcRn-bound antibody recycled back to vascular space (fraction)") # Table 1: FR = 0.715 (Chang 2019 / Bloomingdale 2021)
+    kon_fcrn <- fixed(0.8); label("FcRn association rate constant (1/nM/h)") # Table 1: kon,FcRn = 0.8 (printed as nM/h typo; Chang 2019 / Bloomingdale 2021 = 8.00e8 1/M/h = 0.8 1/nM/h)
+    koff_fcrn <- fixed(144); label("FcRn dissociation rate constant (1/h)") # Table 1: Koff,FcRn = 144 1/h (Chang 2019 / Bloomingdale 2021)
+
+    # Fixed physiological reflection coefficients
+    sigma_tv <- fixed(0.9212); label("Vascular reflection coefficient for peripheral tissue ISF (unitless)") # Table 1: sigma_TV = 0.9212 (Bloomingdale 2021)
+    sigma_tl <- fixed(0.2); label("Lymphatic reflection coefficient from peripheral tissue ISF (unitless)") # Table 1: sigma_TL = 0.2 (Chang 2019 / Bloomingdale 2021)
+    sigma_bisf <- fixed(0.2); label("Reflection coefficient on outflow from brain ISF (unitless)") # Table 1: sigma_BISF = 0.2 (Chang 2019 / Bloomingdale 2021)
+    sigma_csf <- fixed(0.2); label("Reflection coefficient on outflow from subarachnoid space (unitless)") # Table 1: sigma_CSF = 0.2 (Chang 2019 / Bloomingdale 2021)
+
+    # Residual error: Section 2.5.3 specifies proportional error for serum and
+    # constant (additive) error for CSF and brain ISF, but does not report
+    # numerical error magnitudes.
+    propSd <- fixed(0); label("Proportional residual error, serum; not published (fraction)") # Methods 2.5.3: proportional error model for serum; magnitude not reported
+    addSd_Ccsf <- fixed(0); label("Additive residual error, cisterna magna CSF; not published (nM)") # Methods 2.5.3: constant error model for CSF; magnitude not reported
+    addSd_Cisf <- fixed(0); label("Additive residual error, brain ISF; not published (nM)") # Methods 2.5.3: constant error model for brain ISF; magnitude not reported
+  })
+
+  model({
+    # 1. Back-transform estimated parameters
+    kdeg <- exp(lkdeg)
+    sigma_bbb <- expit(logitsigma_bbb)
+    sigma_bcsfb <- expit(logitsigma_bcsfb)
+    sigma_csf_isf <- expit(logitsigma_csf_isf)
+
+    # 2. Derived physiological rates and ventricular split fraction
+    # CLupT = kCLupT * V_TissueEndo (Bloomingdale 2021 Eq. 6)
+    clup_t <- k_clupt * v_tissue_e
+    # Fraction of ventricular inflow entering LV vs TFV (Chang 2019 Eq. 9 note:
+    # fLV = V_LV / (V_LV + V_TFV) = 0.5 in rat)
+    f_lv <- v_lv / (v_lv + v_tfv)
+
+    # 3. Compartment concentrations (nM = nmol / L)
+    c_p <- central / v_plasma
+    c_tv <- tissue_vasc / v_tissue_v
+    c_teu <- tissue_endo_u / v_tissue_e
+    c_teb <- tissue_endo_b / v_tissue_e
+    c_fcrn <- tissue_fcrn / v_tissue_e
+    c_ti <- tissue_isf / v_tissue_i
+    c_l <- lymph / v_lymph
+    c_bv <- brain_vascular / v_brain_v
+    c_bi <- brain_isf / v_brain_i
+    c_lv <- brain_csf_lv / v_lv
+    c_tfv <- brain_csf_tfv / v_tfv
+    c_cm <- brain_csf_cm / v_cm
+    c_sas <- brain_csf_sas / v_sas
+
+    # 4. 13-ODE reduced brain PBPK system (Van De Vyver 2022 Figure 3;
+    #    systemic/tissue ODEs from Bloomingdale 2021 Fig. 2 Eqs. 1-5, 13-14;
+    #    brain/CSF ODEs from Chang 2019 Eqs. 4, 7, 11-14 with brain endosomes
+    #    removed and sigma_CSF_ISF applied to CSF-ISF transfer).
+    d/dt(central) <- (qt - lt) * c_tv + (qb - lb) * c_bv + (lt + lb) * c_l -
+      qt * c_p - qb * c_p
+    d/dt(tissue_vasc) <- qt * c_p - (qt - lt) * c_tv - (1 - sigma_tv) * lt * c_tv -
+      clup_t * c_tv + clup_t * fr * c_teb
+    d/dt(tissue_endo_u) <- clup_t * (c_tv + c_ti) +
+      v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
+    d/dt(tissue_endo_b) <- v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) -
+      clup_t * c_teb
+    d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) +
+      clup_t * c_teb
+    d/dt(tissue_isf) <- (1 - sigma_tv) * lt * c_tv - (1 - sigma_tl) * lt * c_ti +
+      clup_t * (1 - fr) * c_teb - clup_t * c_ti
+    d/dt(lymph) <- (1 - sigma_tl) * lt * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
+      (1 - sigma_bisf) * qb_isf * c_bi - (lt + lb) * c_l
+
+    d/dt(brain_vascular) <- qb * c_p - (qb - lb) * c_bv -
+      (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bcsfb) * qb_csf * c_bv
+    d/dt(brain_isf) <- (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bisf) * qb_isf * c_bi -
+      (1 - sigma_csf_isf) * qb_isf * c_bi + (1 - sigma_csf_isf) * qb_isf * c_sas
+    d/dt(brain_csf_lv) <- f_lv * (1 - sigma_bcsfb) * qb_csf * c_bv +
+      f_lv * (1 - sigma_csf_isf) * qb_isf * c_bi - (f_lv * qb_csf + f_lv * qb_isf) * c_lv
+    d/dt(brain_csf_tfv) <- (1 - f_lv) * (1 - sigma_bcsfb) * qb_csf * c_bv +
+      (1 - f_lv) * (1 - sigma_csf_isf) * qb_isf * c_bi +
+      (f_lv * qb_csf + f_lv * qb_isf) * c_lv - lb * c_tfv
+    d/dt(brain_csf_cm) <- lb * (c_tfv - c_cm)
+    d/dt(brain_csf_sas) <- lb * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
+      (1 - sigma_csf_isf) * qb_isf * c_sas
+
+    # 5. Initial condition for free FcRn in peripheral tissue endosomes
+    tissue_fcrn(0) <- fcrn_ss * v_tissue_e
+
+    # 6. Observations (yellow-shaded measurement sites in Figure 3)
+    Cc <- c_p
+    Ccsf <- c_cm
+    Cisf <- c_bi
+
+    Cc ~ prop(propSd)
+    Ccsf ~ add(addSd_Ccsf)
+    Cisf ~ add(addSd_Cisf)
+  })
+}

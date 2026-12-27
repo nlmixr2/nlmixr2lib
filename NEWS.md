@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Van De Vyver 2022 EGFRvIII-TCB, DP47-IgG and DP47-TCB reduced brain PBPK models ([doi:10.3389/fphar.2022.958543](https://doi.org/10.3389/fphar.2022.958543)) -- adult male Wistar rats dosed intravenously and intracerebroventricularly with serial serum, cisterna magna CSF and prefrontal-cortex ISF microdialysis sampling.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

@@ -2438,6 +2438,10 @@ navbar:
         href: articles/Luu_2001_d4_siloxane.html
       - text: "D4 rat (Luu 2001)"
         href: articles/Luu_2001_d4_siloxane.html
+      - text: "DP47IgG rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
+      - text: "DP47TCB rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
       - text: "DRL17822 (Goulooze 2020)"
         href: articles/Goulooze_2020_DRL17822.html
       - text: "DZIF10c (Kurup 2024)"
@@ -3234,6 +3238,8 @@ navbar:
         href: articles/Keizer_2011_E7820.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
+      - text: "EGFRvIIITCB rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
       - text: "Ec human pbpk (Law 2017)"
         href: articles/Law_2017_teacatechins_pbpk.html
       - text: "Ec rat pbpk (Law 2017)"
@@ -14652,6 +14658,7 @@ articles:
   - articles/Valkenburg_2016_morphine
   - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
+  - articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk
   - articles/VanWart_2004_garenoxacin
   - articles/VanWart_2021_mannac
   - articles/VanWart_2025_telavancin
