@@ -7064,6 +7064,8 @@ navbar:
         href: articles/Alvarez_2022_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Balevic 2019)"
         href: articles/Balevic_2019_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Balevic 2022)"
+        href: articles/Balevic_2022_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Carmichael 2003)"
         href: articles/Carmichael_2003_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Rangwala 2014)"
@@ -17170,6 +17172,7 @@ articles:
   - articles/Balakrishnan_2025_omega3FattyAcids
   - articles/Balan_2025_succinylatedGelatin
   - articles/Balevic_2019_hydroxychloroquine
+  - articles/Balevic_2022_hydroxychloroquine
   - articles/Balevic_2024_abatacept
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
