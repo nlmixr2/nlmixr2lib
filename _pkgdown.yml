@@ -1858,6 +1858,8 @@ navbar:
         href: articles/Leroux_2016_cefotaxime.html
       - text: "Cefotaxime (Roelofsen 2023)"
         href: articles/Roelofsen_2023_cefotaxime.html
+      - text: "Cefotaxime (Shang 2022)"
+        href: articles/Shang_2022_cefotaxime.html
       - text: "Cefotaxime (Swartling 2022)"
         href: articles/Swartling_2022_cefotaxime.html
       - text: "Cefotiam (Shah 2019)"
@@ -14227,6 +14229,7 @@ articles:
   - articles/Shah_2026_rrmm_mbma
   - articles/Shahraz_2024_falbikitug
   - articles/Shahraz_2026_savolitinib
+  - articles/Shang_2022_cefotaxime
   - articles/Shao_2023_bedaquiline
   - articles/Sharma_2016_hydroxyprogesteroneCaproate
   - articles/Sharma_2016_tetracyclines_wolbachia
