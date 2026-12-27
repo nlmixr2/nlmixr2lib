@@ -1,0 +1,481 @@
+---
+title: "Siponimod MBMA (Chaoyang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Siponimod MBMA (Chaoyang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chaoyang_2022_siponimod_mbma"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chaoyang_2022_siponimod_mbma"))$description`
+* Article: [Front Pharmacol 2022;13:824232 (doi:10.3389/fphar.2022.824232)](https://doi.org/10.3389/fphar.2022.824232)
+* Open-access full text: [PMC9127076](https://pmc.ncbi.nlm.nih.gov/articles/PMC9127076/)
+* Supplement: Supplementary Table S1 (basic model selection process, `Table1.pdf`, hosted with the article at Frontiers in Pharmacology).
+
+# Population
+
+Chaoyang et al. (2022) compiled an aggregate-level model-based meta-analysis (MBMA) database from 11 published clinical trials of oral siponimod indexed in PubMed, Embase, the Cochrane Library, and ClinicalTrials.gov through March 2021 (Tables 1 and 2): 10 trials in healthy participants (Gergely et al. 2012; Legangneux et al. 2013; Shakeri-Nejad et al. 2015, 2017, 2020; Gardin et al. 2017, 2018, 2019a, 2019b; Glaenzel et al. 2018) and 1 dose-ranging trial in patients with multiple sclerosis (MS; Selmaj et al. 2013). Only oral-administration arms were included; intravenous arms and drug-drug interaction arms without a washout period (rifampicin and itraconazole) were excluded, leaving fluconazole co-administration (14 participants in Study 9) as the sole concomitant-medication group.
+
+In total, 476 digitised study-arm mean plasma concentrations from 28 dosage groups were analyzed, representing 501 analyzed participants: 294 healthy volunteers (297 enrolled across Studies 1-10 minus 3 discontinuations) and 207 patients with MS (235 enrolled in Study 11 minus 28 discontinuations). Across reporting trials, healthy-volunteer studies enrolled predominantly men (88.8% male; 11.2% female) whereas the MS study enrolled predominantly women (71.0% female), yielding 39.6% female overall across the 10 sex-reporting studies (n = 495). Study mean ages ranged from 31.1 to 54.9 years (reported individual ranges 18.0-55.0 years), study mean BMI ranged from 24.0 to 29.5 kg/m^2 across the 7 BMI-reporting studies, and 85.4% of participants in the 9 race-reporting studies were Caucasian (n = 260). CYP2C9 genotypes were reported in 4 studies (n = 88): `*1/*1` (52.3%), `*1/*2` (19.3%), `*1/*3` (14.8%), `*2/*3` (6.8%), and `*3/*3` (6.8%). Oral regimens spanned single doses of 0.25-10 mg and once-daily multiple doses of 0.25-20 mg (including dose escalation and titration followed by maintenance dosing for up to 6 months).
+
+The same information is available programmatically via the model's `population` metadata (`rxode2::rxode(readModelDb("Chaoyang_2022_siponimod_mbma"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Chaoyang_2022_siponimod_mbma.R`. The table below collects every parameter and structural equation in one place for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (1-cmt oral, first-order absorption/elimination, mixed error) | `ADVAN2 TRANS2`, OFV = 1494.675 | Section 2.2.1; Section 3.2; Supplementary Table S1 |
+| `lcl` (`CL/F`) | `log(3.17)` L/h (RSE 5.80%; bootstrap 3.19 [2.83-3.51]) | Table 3, Section 3.2 Equation 5 |
+| `lvc` (`V/F`) | `log(112.70)` L (RSE 5.20%; bootstrap 113.00 [102.00-125.00]) | Table 3, Section 3.2 Equation 5 |
+| `lka` (`Ka`) | `log(0.38)` 1/h (RSE 9.10%; bootstrap 0.38 [0.31-0.44]) | Table 3, Section 3.2 Equation 5 |
+| `eta_study_lcl` (ISV on `CL/F`) | `0.080376` (`log(0.2893^2 + 1)`, CV 28.93%, RSE 27.95%, shrinkage 5.25%) | Section 2.2.1 Equation 1; Table 3; Section 3.3 |
+| `eta_study_lvc` (ISV on `V/F`) | `0.052822` (`log(0.2329^2 + 1)`, CV 23.29%, RSE 28.25%, shrinkage 23.66%) | Section 2.2.1 Equation 1; Table 3; Section 3.3 |
+| `eta_study_lka` (ISV on `Ka`) | `0.049300` (`log(0.2248^2 + 1)`, CV 22.48%, RSE 47.60%, shrinkage 44.11%) | Section 2.2.1 Equation 1; Table 3; Section 3.3 |
+| `propSd` (proportional RV) | `0.244` (24.40%, RSE 21.00%, shrinkage 4.79%) | Section 2.2.1 Equation 2; Table 3; Section 3.3 |
+| `addSd` (additive RV) | `0.13` ng/mL (RSE 22.20%, shrinkage 4.79%) | Section 2.2.1 Equation 2; Table 3; Section 3.3 |
+| `d/dt(depot)` | `-ka * depot` | Section 2.2.1 (`ADVAN2 TRANS2`) |
+| `d/dt(central)` | `ka * depot - (cl / vc) * central` | Section 2.2.1 (`ADVAN2 TRANS2`) |
+| `Cc` | `1000 * central / vc` (mg/L to ng/mL) | Table 3 additive error (ng/mL); Figures 1-2 |
+| `Cc ~ add(addSd) + prop(propSd)` | Combined residual error | Section 2.2.1 Equation 2 |
+
+# Virtual cohort
+
+Original digitised study-arm concentration-time tables were not published as a supplementary dataset. Because the random effects (`eta_study_lcl`, `eta_study_lvc`, `eta_study_lka`) represent **inter-study variability** across study-arm means, each simulated `id` below represents one virtual study arm rather than an individual patient. No covariates were retained in the final model, so cohorts are stratified by dosing regimen matching the single-dose (0.25, 4, and 10 mg; Table 1 Studies 4-6, 8-10) and multiple-dose (2 mg once daily maintenance, 10 mg once daily, and the FDA 5-day titration to 2 mg once daily described in Section 1; Table 1 Studies 1-3, 11) schedules, plus unit-dose (1 mg) single-dose and multiple-dose arms for direct comparison against Table 4's dose-normalized NCA metrics.
+
+```{r cohort}
+set.seed(20220510)
+
+n_arms <- 150L
+
+sd_times <- c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7.4, 8, 10, 12, 16,
+  24, 36, 48, 72, 96, 120, 144, 168, 216, 264, 312
+)
+
+md_times_vpc <- sort(unique(c(
+  seq(0, 168, by = 2),
+  seq(0, 144, by = 24) + 4,
+  seq(0, 144, by = 24) + 6
+)))
+
+md_times_nca <- sort(unique(c(
+  0, 4, 6, 12, 24,
+  seq(312, 336, by = 0.5),
+  348, 360, 384, 408, 432, 456, 480, 504
+)))
+
+make_single_dose_cohort <- function(n, dose_mg, label, obs_times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = dose_mg,
+    evid      = 1L,
+    cmt       = "depot",
+    treatment = label,
+    dose_mg   = dose_mg
+  )
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_qd_cohort <- function(n, dose_mg, n_days, label, obs_times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(
+    id   = ids,
+    time = seq(0, (n_days - 1L) * 24, by = 24)
+  ) |>
+    dplyr::mutate(
+      amt       = dose_mg,
+      evid      = 1L,
+      cmt       = "depot",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Single-dose VPC cohorts (matching Table 1 single-dose studies: 0.25, 4, 10 mg)
+events_sd_vpc <- dplyr::bind_rows(
+  make_single_dose_cohort(n_arms, 0.25, "0.25 mg SD", sd_times[sd_times <= 168], id_offset = 0L),
+  make_single_dose_cohort(n_arms, 4.0,  "4 mg SD",    sd_times[sd_times <= 168], id_offset = n_arms),
+  make_single_dose_cohort(n_arms, 10.0, "10 mg SD",   sd_times[sd_times <= 168], id_offset = 2L * n_arms)
+)
+stopifnot(!anyDuplicated(unique(events_sd_vpc[, c("id", "time", "evid")])))
+
+# Multiple-dose VPC cohorts over 0-168 h (matching Figure 2 right panel)
+events_md_vpc <- dplyr::bind_rows(
+  make_qd_cohort(n_arms, 2.0,  7L, "2 mg QD",  md_times_vpc, id_offset = 0L),
+  make_qd_cohort(n_arms, 10.0, 7L, "10 mg QD", md_times_vpc, id_offset = n_arms)
+)
+stopifnot(!anyDuplicated(unique(events_md_vpc[, c("id", "time", "evid")])))
+
+# Unit-dose (1 mg) cohorts for direct PKNCA comparison with Table 4
+events_nca <- dplyr::bind_rows(
+  make_single_dose_cohort(n_arms, 1.0, "Single dose (1 mg)", sd_times, id_offset = 0L),
+  make_qd_cohort(n_arms, 1.0, 14L, "Multiple dose (1 mg QD, Day 14)", md_times_nca, id_offset = n_arms)
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Chaoyang_2022_siponimod_mbma")
+
+sim_sd_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_sd_vpc,
+  keep   = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+sim_md_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_md_vpc,
+  keep   = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep   = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+# Confirm no material negative solver undershoot across all simulations
+stopifnot(
+  all(sim_sd_vpc$Cc  >= -1e-6 * max(sim_sd_vpc$Cc,  na.rm = TRUE), na.rm = TRUE),
+  all(sim_md_vpc$Cc  >= -1e-6 * max(sim_md_vpc$Cc,  na.rm = TRUE), na.rm = TRUE),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+Typical-value (deterministic, zero-ISV) verification against the exact closed-form one-compartment oral solutions:
+
+```{r simulate-typical}
+mod_typical <- mod |> rxode2::zeroRe()
+
+ev_typ_sd <- make_single_dose_cohort(1L, 1.0, "1 mg SD", sd_times, id_offset = 0L)
+sim_typ_sd <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ_sd,
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+cl_tv  <- 3.17
+vc_tv  <- 112.70
+ka_tv  <- 0.38
+kel_tv <- cl_tv / vc_tv
+
+# Closed-form one-compartment oral concentration at each positive time (ng/mL per 1 mg)
+pos <- sim_typ_sd$time > 0
+cc_analytic <- (1000 * ka_tv / (vc_tv * (ka_tv - kel_tv))) *
+  (exp(-kel_tv * sim_typ_sd$time[pos]) - exp(-ka_tv * sim_typ_sd$time[pos]))
+rel_err <- max(abs(sim_typ_sd$Cc[pos] / cc_analytic - 1))
+# Measured ~1e-9 on the numeric LSODA path at rtol = 1e-10, atol = 1e-12
+stopifnot(rel_err < 1e-6)
+
+typical_summary <- tibble::tibble(
+  Metric = c(
+    "Apparent clearance CL/F (L/h)",
+    "Apparent volume V/F (L)",
+    "Absorption rate constant Ka (1/h)",
+    "Elimination half-life t1/2 (h)",
+    "Single-dose Tmax (h)",
+    "Single-dose Cmax/D (L^-1)",
+    "Single-dose AUC0-inf/D (h/L)"
+  ),
+  Model_typical = c(
+    cl_tv,
+    vc_tv,
+    ka_tv,
+    log(2) / kel_tv,
+    log(ka_tv / kel_tv) / (ka_tv - kel_tv),
+    max(sim_typ_sd$Cc) / 1000,
+    1 / cl_tv
+  )
+)
+
+knitr::kable(
+  typical_summary,
+  digits  = 4,
+  caption = "Typical-value pharmacokinetic quantities from the packaged MBMA model."
+)
+```
+
+# Replicate published figures
+
+Figure 1 of Chaoyang et al. (2022) displays goodness-of-fit diagnostics against the authors' digitised observed dataset, which is not tabulated in the publication. Figure 2 presents prediction-corrected visual predictive checks (pcVPCs) stratified by single-dose and multiple-dose regimens over 0-168 h on a semi-logarithmic concentration scale. The two figures below replicate the single-dose and multiple-dose VPC profiles of Figure 2 across the principal oral doses represented in Table 1.
+
+```{r figure-2-single-dose, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 (left panel) of Chaoyang et al. (2022): single-dose VPC (0-168 h).
+vpc_sd <- sim_sd_vpc |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 1e-4),
+    treatment = factor(treatment, levels = c("0.25 mg SD", "4 mg SD", "10 mg SD"))
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q50  = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_sd, ggplot2::aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q025, ymax = Q975), alpha = 0.20, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::coord_cartesian(ylim = c(0.01, 500)) +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "Concentration (ng/mL)",
+    color   = "Single dose",
+    fill    = "Single dose",
+    title   = "Figure 2 (left) -- Single-dose study-arm VPC (0-168 h)",
+    caption = "Replicates Figure 2 (left panel) of Chaoyang et al. (2022). Lines: median; ribbons: 95% inter-study prediction interval."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-2-multiple-dose, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 (right panel) of Chaoyang et al. (2022): multiple-dose VPC (0-168 h).
+vpc_md <- sim_md_vpc |>
+  dplyr::filter(time >= 2) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 1e-4),
+    treatment = factor(treatment, levels = c("2 mg QD", "10 mg QD"))
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q50  = stats::quantile(Cc, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_md, ggplot2::aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q025, ymax = Q975), alpha = 0.20, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::coord_cartesian(ylim = c(0.5, 500)) +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "Concentration (ng/mL)",
+    color   = "Multiple dose",
+    fill    = "Multiple dose",
+    title   = "Figure 2 (right) -- Multiple-dose study-arm VPC (0-168 h)",
+    caption = "Replicates Figure 2 (right panel) of Chaoyang et al. (2022). Lines: median; ribbons: 95% inter-study prediction interval."
+  ) +
+  ggplot2::theme_bw()
+```
+
+In both panels, the simulated study-arm concentration bands match the published Figure 2 ranges closely: single-dose 0.25 mg peaks near 1.8 ng/mL and declines to roughly 0.5 ng/mL by 96 h (matching the lower single-dose band in Figure 2 left), single-dose 4-10 mg peaks near 29-72 ng/mL (matching the upper single-dose band), and once-daily 10 mg accumulates to approximately 150 ng/mL by 150 h (matching the upper multiple-dose band in Figure 2 right).
+
+# PKNCA validation
+
+PKNCA is run on the simulated 1 mg single-dose cohort (0-312 h) and the 1 mg once-daily multiple-dose cohort at steady state (Day 14 dosing interval, 312-336 h, plus washout through 504 h). Using a 1 mg unit dose maps `Cmax` (ng/mL) directly to `1000 * Cmax/D` (with `Cmax/D` in L^-1) and `AUC0-inf` (ng\*h/mL) directly to `1000 * AUC0-inf/D` (with `AUC0-inf/D` in h/L) as reported in Table 4 of Chaoyang et al. (2022).
+
+```{r pknca}
+# Single-dose PKNCA (0 to Inf, sampled through 312 h = ~12.7 half-lives)
+sim_sd_nca <- sim_nca_raw |>
+  dplyr::filter(treatment == "Single dose (1 mg)", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC from 0
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_nca |>
+  dplyr::filter(treatment == "Single dose (1 mg)", evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Multiple-dose steady-state PKNCA: shift Day 14 (time = 312 h) to time = 0
+# so interval [0, 24] gives steady-state Cmax/AUC0-tau and [0, Inf] gives
+# post-final-dose AUC0-inf and terminal half-life.
+sim_md_nca <- sim_nca_raw |>
+  dplyr::filter(treatment == "Multiple dose (1 mg QD, Day 14)", time >= 312, !is.na(Cc)) |>
+  dplyr::mutate(
+    time = time - 312,
+    Cc   = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_md_df <- events_nca |>
+  dplyr::filter(treatment == "Multiple dose (1 mg QD, Day 14)", evid == 1L, time == 312) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_md_obj <- PKNCA::PKNCAconc(
+  sim_md_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start      = c(0, 0),
+  end        = c(24, Inf),
+  cmax       = c(TRUE, FALSE),
+  tmax       = c(TRUE, FALSE),
+  auclast    = c(TRUE, FALSE),
+  cmin       = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_md)
+)
+
+nca_combined <- dplyr::bind_rows(
+  as.data.frame(nca_sd_res$result),
+  as.data.frame(nca_md_res$result)
+)
+
+# Check accumulation ratio (steady-state Cmax / single-dose Cmax) against
+# Table 4 (0.0155 / 0.0076 = 2.04) and Gergely et al. (2012) (1.9-2.7).
+cmax_sd_med <- stats::median(
+  nca_combined$PPORRES[nca_combined$treatment == "Single dose (1 mg)" & nca_combined$PPTESTCD == "cmax"],
+  na.rm = TRUE
+)
+cmax_md_med <- stats::median(
+  nca_combined$PPORRES[nca_combined$treatment == "Multiple dose (1 mg QD, Day 14)" & nca_combined$PPTESTCD == "cmax"],
+  na.rm = TRUE
+)
+accum_ratio <- cmax_md_med / cmax_sd_med
+# Typical value is 2.16; across random study-arm cohorts (n = 150) stays near 2.0-2.3
+stopifnot(accum_ratio > 1.7, accum_ratio < 2.6)
+```
+
+## Comparison against published NCA
+
+Table 4 of Chaoyang et al. (2022) reports sample-size-weighted geometric mean NCA parameters across the 8 intensively sampled trials (`Single dose`: `AUC0-inf/D = 0.34 h/L` = 340 ng\*h/mL per mg, `Cmax/D = 0.0076 L^-1` = 7.6 ng/mL per mg; `Multiple doses`: `AUC0-inf/D = 0.57 h/L` = 570 ng\*h/mL per mg, `Cmax/D = 0.0155 L^-1` = 15.5 ng/mL per mg). The table below compares simulated PKNCA medians for a 1 mg unit dose against these published reference values using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                        ~cmax, ~aucinf.obs,
+  "Single dose (1 mg)",               7.6,  340.0,
+  "Multiple dose (1 mg QD, Day 14)", 15.5,  570.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_combined,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL per mg", aucinf.obs = "ng*h/mL per mg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (1 mg unit dose, n = 150 virtual study arms) vs. published Table 4 NCA values (Chaoyang et al. 2022). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+The single-dose `Cmax/D` (typical 7.21 ng/mL per mg vs. 7.6 ng/mL per mg, about -5%) and `AUC0-inf/D` (typical 315.5 ng\*h/mL per mg vs. 340 ng\*h/mL per mg, about -7%) agree closely with Table 4, as does the steady-state multiple-dose `Cmax/D` (typical 15.54 ng/mL per mg vs. 15.5 ng/mL per mg, within 1%) and the Cmax accumulation ratio (`r round(accum_ratio, 2)` vs. 2.04 in Table 4 and 1.9-2.7 in Gergely et al. 2012). The post-final-dose steady-state `AUC0-inf/D` simulated over 14 days of once-daily dosing (typical 668.7 ng\*h/mL per mg) sits modestly above Table 4's weighted multiple-dose value of 570 ng\*h/mL per mg (within roughly 15-20%), reflecting both the shorter titration schedules included in the published multiple-dose studies (where Day 12 had not always reached full steady state) and the slightly higher NCA multiple-dose `CL/F` (3.52 L/h vs. the PPK estimate of 3.17 L/h). Similarly, Table 4's single-dose NCA apparent volume (143.27 L) is somewhat higher than the one-compartment PPK `V/F` (112.70 L), whereas the multiple-dose NCA volume (116.61 L) and post-hoc PPK volumes for healthy volunteers (109.85 L) and MS patients (113.58 L) match closely.
+
+```{r nca-assertions, include = FALSE}
+# Verify key single-dose and steady-state Cmax agreement across any solver thread count.
+# Typical-value differences are -5.2% (SD Cmax), -7.2% (SD AUC0-inf), +0.2% (MD Cmax);
+# a 20% bound comfortably admits Monte Carlo ISV noise across n = 150 study arms while
+# still catching any unit or parameter mis-transcription.
+sd_cmax_err <- abs(cmax_sd_med / 7.6 - 1) * 100
+md_cmax_err <- abs(cmax_md_med / 15.5 - 1) * 100
+sd_auc_med <- stats::median(
+  nca_combined$PPORRES[nca_combined$treatment == "Single dose (1 mg)" & nca_combined$PPTESTCD == "aucinf.obs"],
+  na.rm = TRUE
+)
+sd_auc_err <- abs(sd_auc_med / 340.0 - 1) * 100
+stopifnot(sd_cmax_err < 20, md_cmax_err < 20, sd_auc_err < 20)
+```
+
+# Assumptions and deviations
+
+- **MBMA simulation scope (between-study variability only):** Chaoyang et al. (2022) fitted their NONMEM model to 476 digitised study-arm mean plasma concentrations from 28 dosage groups across 11 trials. The random effects are therefore **inter-study variability (ISV)** and are encoded as `eta_study_lcl`, `eta_study_lvc`, and `eta_study_lka` rather than popPK `etal*` terms. Simulated curves represent study-arm mean profiles across trials and **must not** be used to predict individual-patient concentration percentiles or individual target attainment.
+- **ISV CV% to log-normal variance conversion:** Table 3 reports ISV on `CL/F`, `V/F`, and `Ka` as percentages (28.93%, 23.29%, and 22.48%) under the exponential model `P_ni = theta_n * exp(eta_ni)` (Equation 1). These were converted to log-normal variances via `omega^2 = log(CV^2 + 1)` (`0.080376`, `0.052822`, and `0.049300`).
+- **Unweighted residual-error model:** Section 2.2.1 Equation 2 specifies the NONMEM residual error as `C_ij = C_hat_ij * (1 + eps_1ij) + eps_2ij` without a sample-size scaling factor; sample-size weighting was applied only in the post-hoc Table 4 summary statistics (Section 2.4) and circle sizing in Figures 1-2. The packaged model follows Equation 2 directly (`Cc ~ add(addSd) + prop(propSd)`).
+- **Excluded covariates and CYP2C9 / DDI modeling:** BMI (`dOFV = -5.52`) and concomitant fluconazole (`dOFV = -5.84`) entered during forward inclusion (`p < 0.05`) but were eliminated during backward elimination (`p < 0.01`, `dOFV > 6.63`); age, sex, race, and study population (healthy vs. MS) were not statistically significant, and CYP2C9 genotype was excluded from PPK testing because missingness exceeded 50%. All screened-but-excluded covariates are recorded in `covariatesDataExcluded`. Users needing CYP2C9 diplotype scaling or CYP2C9/CYP3A4 drug-drug interaction predictions should use `modellib("Huth_2019_siponimod")`.
+- **Author surname indexing:** Frontiers in Pharmacology published this article with the authors' Chinese given names in the `<surname>` XML field (`Chaoyang C, Xiu D, ..., Yimin C, Zhenming L`; copyright statement `Copyright 2022 Chaoyang, Xiu, ...`), and PubMed (PMID 35620290) and EuropePMC index the paper under `Chaoyang`. The model and vignette retain the publisher/PubMed surname stem `Chaoyang_2022_siponimod_mbma` for bibliographic consistency while noting that the first author's name in Chinese order is Chen Chaoyang.
+- **Erratum and supplement check:** The PMC JATS XML metadata (`is-retracted = no`) records no retraction or correction notice (no online erratum query was executed in this offline build environment). The sole supplementary file announced by the article (`Table1.pdf`, Supplementary Table S1) contains the basic model-selection OFV table only; no NONMEM control stream or raw dataset was published.
