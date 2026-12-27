@@ -413,7 +413,7 @@ implied_fit
 stopifnot(implied_fit[["rmse_vs_predicted"]] < 8)
 ```
 
-With an effective unbound fraction about `r round(fu_implied / p[["fup"]], 1)`
+With an effective unbound fraction about `r round(fu_implied / p[["fu"]], 1)`
 times the printed 0.025, the model reproduces the paper's predicted BO with a
 root-mean-square difference of `r round(implied_fit[["rmse_vs_predicted"]], 1)`
 points (largest single difference
@@ -427,7 +427,7 @@ where in its PK-Sim model the BTK pool sits (plasma, blood cells or tissue
 intracellular water), and the unbound concentration at that site is a PBPK
 output the paper does not print; the multiplier most plausibly reflects that
 difference. The model keeps the printed fup; to reproduce the paper's figures
-set `fup` to the implied value in `ini()`, as done here.
+set `fu` to the implied value in `ini()`, as done here.
 
 ```{r fig2, fig.height = 6, fig.cap = "Replicates Figure 2 of Yan 2026: BO over 10 days for the four regimens. Solid: this model driven by free plasma (fup 0.025). Dashed: driver scaled to the implied unbound fraction. Points: Table 3 predicted (open) and observed (filled) means."}
 dplyr::bind_rows(
@@ -468,7 +468,7 @@ knitr::kable(hi, digits = 4)
 stopifnot(abs(hi$fu[hi$group == "Severe"] - 0.025 / 0.61) < 1e-10)
 ```
 
-For example `rxode2::rxSolve(ui, events, params = c(fup = 0.0410))` gives the
+For example `rxode2::rxSolve(ui, events, params = c(fu = 0.0410))` gives the
 severe-impairment binding layer. The plasma exposure must come from a
 hepatic-impairment PK source; Yan 2026 Table 5 reports the PBPK-predicted
 exposure ratios (AUC 1.50, 5.19 and 9.55-fold for mild, moderate and severe at
