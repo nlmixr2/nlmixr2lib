@@ -9970,6 +9970,8 @@ navbar:
         href: articles/Gulave_2025_morphine_pbpk.html
       - text: "Morphine pbpk (Verscheijden 2021)"
         href: articles/Verscheijden_2021_morphine.html
+      - text: "Morphine placentaperfusion (Ho 2022)"
+        href: articles/Ho_2022_morphine_placentaperfusion.html
       - text: "Morphine rat (Yamamoto 2017b)"
         href: articles/Yamamoto_2017b_cns_distribution.html
       - text: "Morphine rat deecf1 (deWitte 2018)"
@@ -18650,6 +18652,7 @@ articles:
   - articles/Hirt_2009_efavirenz
   - articles/Hirunsomboon_2026_vancomycin
   - articles/Hishe_2023_oxypurinol
+  - articles/Ho_2022_morphine_placentaperfusion
   - articles/Ho_2024_nicotine_placentaperfusion
   - articles/Ho_2025_betalactam_pbp78_CRAB
   - articles/Hoa_2024_rifampicin
