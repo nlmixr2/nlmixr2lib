@@ -1,0 +1,467 @@
+---
+title: "Magnesium sulfate (Brookfield 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Magnesium sulfate (Brookfield 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Brookfield_2021_magnesiumSulfate"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Brookfield_2021_magnesiumSulfate"))$description`
+* Article: <https://doi.org/10.1016/j.xagr.2021.100018> (open access; PMC9563381)
+* Supplement: Appendix (Supplemental Table, the parameters of the previous
+  model of Du 2019).
+
+Brookfield 2021 updates the Du 2019 magnesium sulfate model (packaged as
+`Du_2019_magnesiumSulfate`) by adding women who received the predominantly
+intramuscular Pritchard regimen, which lets the intramuscular absorption rate
+constant be estimated from data instead of being borrowed from Salinger 2013.
+The paper defers its methods (software, random-effect and covariate models,
+simulations) to Du 2019, so the structure of this model, including the
+reference weight and creatinine and the antepartum gating of the
+interoccasion variability, follows the Du 2019 final-model equations.
+
+# Population
+
+The model was fitted to two pooled data sets:
+
+* **Intramuscular cohort (new).** 20 women with severe preeclampsia receiving
+  the Pritchard regimen at Aminu Kano Teaching Hospital, Kano, Nigeria
+  (October to December 2019). One woman (participant 20) was excluded for
+  suspected sampling error, leaving 19. Two sparse sampling groups of 10 women
+  each gave 5 draws per woman (Group 1: baseline, 0.5, 1.5, 11.5, 24 h; Group 2:
+  baseline, 3.5, 11.5, 13, 21 h); 80 samples, 45 antepartum and 35 postpartum.
+  Table 1: age 28.4 +/- 6.0 and 26.9 +/- 6.7 years, weight 83.5 +/- 6.1 and
+  79.0 +/- 6.8 kg, gestational age 37.4 +/- 1.4 and 38.8 +/- 0.9 weeks, baseline
+  magnesium 0.86 +/- 0.10 and 0.88 +/- 0.10 mmol/L, baseline creatinine
+  52.4 +/- 18 and 46.0 +/- 12.0 umol/L (Groups 1 and 2).
+* **Intravenous cohort (previously modelled).** 92 women with preeclampsia from
+  the Brookfield et al. 2016 cohort (United States), who received a 4 g
+  intravenous loading dose over 20 minutes and a 2 g/h continuous infusion.
+  This is the data set of Du 2019.
+
+The Pritchard regimen was 4 g magnesium sulfate intravenously over 20 minutes
+plus 10 g intramuscularly as the loading dose, then 5 g intramuscularly every
+4 hours for 24 hours.
+
+# Units, and what `Cc` means in this model
+
+Doses are given as grams of magnesium sulfate heptahydrate (MgSO4-7H2O, MW
+246.47), while serum magnesium is reported as elemental magnesium (MW 24.305).
+As in `Du_2019_magnesiumSulfate`, the model takes doses in **mg of elemental
+Mg** and concentrations in **mg/L of elemental Mg**. The model was fitted to
+the **change from baseline** in serum magnesium, which is `Cc`. The paper's
+Figure 2 plots total serum magnesium in mmol/L, starting each profile at
+0.74 mmol/L, the population baseline of Du 2019; `CcTotal` adds that baseline
+(`lrbase`, 18 mg/L).
+
+```{r units}
+MG_MW <- 24.305
+SALT_TO_MG <- MG_MW / 246.47 * 1000 # mg elemental Mg per g MgSO4-7H2O
+mgl_to_mmol <- function(x) x / MG_MW
+cat(sprintf("1 g MgSO4-7H2O = %.1f mg Mg; 0.74 mmol/L = %.1f mg/L\n",
+            SALT_TO_MG, 0.74 * MG_MW))
+stopifnot(abs(0.74 * MG_MW - 18) < 0.05)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 3.52 L/h (2.9% RSE) | Table 2, row "CL (L/h)" |
+| `lvc` (Vc) | 16.9 L (2.8% RSE) | Table 2, row "Vc (L)" |
+| `lq` (Q) | 3.62 L/h (18.9% RSE) | Table 2, row "Q (L/h)" |
+| `lvp` (Vp) | 14.3 L (4.6% RSE) | Table 2, row "Vp (L)" |
+| `lka` (Ka) | 0.451 1/h (21.1% RSE) | Table 2, row "Ka (hr-1)" |
+| `lfdepot` (F) | 0.91, fixed | Table 2, row "F" ("0.91 (fixed)") |
+| `e_wt_cl_q` | 0.75, fixed | Table 2, row "WT exponent for CL and Q" |
+| `e_wt_vc_vp` | 1, fixed | Table 2, row "WT exponent for Vc and Vp" |
+| `e_creat_cl` | -0.73 (15.5% RSE) | Table 2, row "Serum creatinine exponent for CL, theta" |
+| `etalcl` | 30.3 CV% -> 0.08784 | Table 2, row "IIV on CL (CV%)"; omega^2 = log(1 + CV^2) |
+| `etalvc` | 42.8 CV% -> 0.16821 | Table 2, row "IIV on Vc (CV%)" |
+| `etalka` | 68.5 CV% -> 0.38474 | Table 2, row "IIV on Ka (CV%)" |
+| `etaiov_cl_1` | 24.9 CV% -> 0.06015 | Table 2, row "IOV on CL: antepartum or postpartum (CV%)" |
+| `propSd` | 0.32 | Table 2, row "Proportional (CV%)" 32.0 |
+| `addSd` | 5.96 mg/L | Table 2, row "Additive (mg/L)" |
+| `lrbase` | 18 mg/L, fixed | Figure 2 (profiles start at 0.74 mmol/L); Du 2019 Model Simulations |
+| Two-compartment, first-order absorption, linear elimination | n/a | Results, "A 2-compartment model with first-order absorption and linear elimination from the central compartment" |
+| Covariates on CL (WT, creatinine, antepartum/postpartum), WT on Vc, Vp, Q | n/a | Results, same paragraph |
+| Reference WT 85 kg, CREAT 0.8 mg/dL | n/a | Not printed; Du 2019 final-model equations (Methods defer to Du 2019), consistent with the Figure 2 grid (WT 60/85/110, CREAT 0.5/0.8/1.2) |
+| IOV switched on for antepartum records only | n/a | Du 2019 final-model CL equation `exp(eta_CL + AP * eta_IOV)` |
+| Combined residual error on the change from baseline | n/a | Table 2; Methods ("change from the baseline") |
+
+# Regimen builder
+
+Observation rows sit on the ODE state `central`; rxode2 returns the algebraic
+observables `Cc` and `CcTotal` at those rows. Intravenous doses go to
+`central`, intramuscular doses to `depot`.
+
+```{r builder}
+build_events <- function(id, wt, creat, preg = 1, regimen = c("Pritchard", "IV"),
+                         tmax = 36, dt = 0.25) {
+  regimen <- match.arg(regimen)
+  load_iv <- data.frame(time = 0, amt = 4 * SALT_TO_MG,
+                        rate = 4 * SALT_TO_MG / (20 / 60), cmt = "central", evid = 1)
+  doses <- if (regimen == "Pritchard") {
+    rbind(
+      load_iv,
+      data.frame(time = c(0, 4, 8, 12, 16, 20), amt = c(10, 5, 5, 5, 5, 5) * SALT_TO_MG,
+                 rate = 0, cmt = "depot", evid = 1)
+    )
+  } else {
+    rbind(
+      load_iv,
+      data.frame(time = 20 / 60, amt = 2 * SALT_TO_MG * (24 - 20 / 60),
+                 rate = 2 * SALT_TO_MG, cmt = "central", evid = 1)
+    )
+  }
+  obs <- data.frame(time = seq(0, tmax, by = dt), amt = 0, rate = 0,
+                    cmt = "central", evid = 0)
+  ev <- rbind(doses, obs)
+  ev$id <- id
+  ev$WT <- wt
+  ev$CREAT <- creat
+  ev$PREG <- preg
+  ev[order(ev$time, -ev$evid), ]
+}
+```
+
+# Replicate Figure 2 -- typical-woman Pritchard profiles
+
+Figure 2 of Brookfield 2021 compares typical-value predictions of total serum
+magnesium for the Pritchard regimen across nine combinations of body weight
+(60, 85, 110 kg) and serum creatinine (0.5, 0.8, 1.2 mg/dL), from the previous
+model (Du 2019, intramuscular Ka and F borrowed from Salinger 2013) and from the
+current model. Both are packaged, so both panels are reproduced.
+
+```{r fig2-sim}
+grid <- expand.grid(WT = c(60, 85, 110), CREAT = c(0.5, 0.8, 1.2))
+grid$id <- seq_len(nrow(grid))
+ev_grid <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
+  build_events(grid$id[i], grid$WT[i], grid$CREAT[i])
+}))
+
+solve_typical <- function(name) {
+  mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb(name)))
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev_grid, keep = c("WT", "CREAT")))
+  stopifnot(!anyNA(out$CcTotal))
+  out$model <- name
+  out
+}
+fig2 <- bind_rows(
+  solve_typical("Du_2019_magnesiumSulfate"),
+  solve_typical("Brookfield_2021_magnesiumSulfate")
+) |>
+  mutate(
+    panel = ifelse(model == "Du_2019_magnesiumSulfate",
+                   "Previous model (Du 2019)", "Current model (Brookfield 2021)"),
+    panel = factor(panel, c("Previous model (Du 2019)", "Current model (Brookfield 2021)")),
+    covs = sprintf("WT=%g, CREAT=%g", WT, CREAT),
+    mmol = mgl_to_mmol(CcTotal)
+  )
+```
+
+```{r fig2-plot, fig.height = 7}
+ggplot(fig2, aes(time, mmol, colour = factor(WT), linetype = factor(CREAT))) +
+  geom_hline(yintercept = c(3.5, 5), linetype = "dashed", colour = "red") +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1) +
+  scale_colour_manual(values = c("60" = "blue", "85" = "black", "110" = "red")) +
+  scale_linetype_manual(values = c("0.5" = "dotted", "0.8" = "dashed", "1.2" = "solid")) +
+  coord_cartesian(ylim = c(0, 5.2)) +
+  labs(x = "Time (hours)", y = "Predicted Mg concentration (mmol/L)",
+       colour = "WT (kg)", linetype = "CREAT (mg/dL)",
+       caption = "Replicates Figure 2 of Brookfield 2021 (typical woman, Pritchard regimen).") +
+  theme_bw()
+```
+
+The maintainers digitised the first-dose peak (maximum over 0-4 h) and the
+last-dose peak (maximum over 20-24 h) of three curves in each panel of the
+published Figure 2. The typical-value solves are deterministic, so they are
+compared directly.
+
+```{r fig2-gate}
+digitised <- tibble::tribble(
+  ~panel,                              ~WT, ~CREAT, ~first_pub, ~last_pub,
+  "Previous model (Du 2019)",           60,    1.2,       2.49,      2.73,
+  "Previous model (Du 2019)",           85,    0.8,       1.95,      1.93,
+  "Previous model (Du 2019)",          110,    0.5,       1.65,      1.47,
+  "Current model (Brookfield 2021)",    60,    1.2,       2.71,      2.99,
+  "Current model (Brookfield 2021)",    85,    0.8,       2.09,      2.08,
+  "Current model (Brookfield 2021)",   110,    0.5,       1.74,      1.56
+)
+peaks <- fig2 |>
+  group_by(panel, WT, CREAT) |>
+  summarise(
+    first_sim = max(mmol[time <= 4]),
+    last_sim = max(mmol[time >= 20 & time <= 24]),
+    .groups = "drop"
+  ) |>
+  mutate(panel = as.character(panel))
+fig2_cmp <- inner_join(digitised, peaks, by = c("panel", "WT", "CREAT")) |>
+  mutate(
+    first_pct = 100 * (first_sim - first_pub) / first_pub,
+    last_pct = 100 * (last_sim - last_pub) / last_pub
+  )
+fig2_cmp |>
+  mutate(across(c(first_sim, last_sim), ~ round(.x, 2)),
+         across(c(first_pct, last_pct), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Panel" = panel, "WT (kg)" = WT, "CREAT (mg/dL)" = CREAT,
+    "First peak, Figure 2" = first_pub, "First peak, simulated" = first_sim,
+    "First peak, % diff" = first_pct,
+    "Last peak, Figure 2" = last_pub, "Last peak, simulated" = last_sim,
+    "Last peak, % diff" = last_pct
+  ) |>
+  knitr::kable(caption = "Total serum magnesium peaks (mmol/L): digitised Figure 2 vs typical-value simulation.")
+stopifnot(nrow(fig2_cmp) == 6L)
+# Digitising error is about 0.02 mmol/L (about 1%); a mis-transcribed CL, Vc,
+# Ka, F, dose conversion or baseline moves these peaks by 5% or more.
+stopifnot(all(abs(fig2_cmp$first_pct) < 4), all(abs(fig2_cmp$last_pct) < 4))
+```
+
+Both panels reproduce: the packaged Du 2019 model matches the previous-model
+panel, and this model matches the current-model panel, including the paper's
+observation that the current model predicts slightly higher concentrations
+(the faster absorption and higher F outweigh the lower clearance only partly).
+
+# Virtual cohort
+
+Two arms of 150 women each: a Nigerian-like intramuscular cohort on the
+Pritchard regimen (weight and creatinine from Table 1, pooled over the two
+sampling groups) and a US-like intravenous cohort on the 4 g + 2 g/h regimen
+(weight and creatinine from Du 2019 Table 2). Every woman is treated as
+antepartum (`PREG = 1`), so the interoccasion deviation on clearance is active.
+
+```{r cohort}
+# set.seed() fixes the covariate draws only; rxode2's eta draws depend on the
+# rxode2 build and thread count, so every assertion below is on a centre or a
+# robust quantile.
+set.seed(20210828)
+N_PER_ARM <- 150L # cap is 200 per arm
+rtrunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+cov_im <- tibble(
+  id = seq_len(N_PER_ARM),
+  WT = rtrunc(N_PER_ARM, 81.3, 6.7, 65, 100),
+  CREAT = rtrunc(N_PER_ARM, 49.2, 15.2, 20, 110) / 88.4 # umol/L -> mg/dL
+)
+cov_iv <- tibble(
+  id = 1000L + seq_len(N_PER_ARM),
+  WT = rtrunc(N_PER_ARM, 90.3, 20.2, 57, 157),
+  CREAT = rtrunc(N_PER_ARM, 0.82, 0.29, 0.4, 2.1)
+)
+events <- bind_rows(
+  bind_rows(lapply(seq_len(N_PER_ARM), function(i) {
+    build_events(cov_im$id[i], cov_im$WT[i], cov_im$CREAT[i], regimen = "Pritchard", tmax = 24)
+  })) |> mutate(regimen = "Pritchard (IM)"),
+  bind_rows(lapply(seq_len(N_PER_ARM), function(i) {
+    build_events(cov_iv$id[i], cov_iv$WT[i], cov_iv$CREAT[i], regimen = "IV", tmax = 24)
+  })) |> mutate(regimen = "4 g + 2 g/h (IV)")
+)
+mod <- rxode2::rxode2(readModelDb("Brookfield_2021_magnesiumSulfate"))
+sim <- as.data.frame(rxode2::rxSolve(mod, events = events, keep = "regimen"))
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r vpc, fig.height = 4}
+sim |>
+  group_by(regimen, time) |>
+  summarise(
+    Q05 = quantile(mgl_to_mmol(CcTotal), 0.05),
+    Q50 = quantile(mgl_to_mmol(CcTotal), 0.50),
+    Q95 = quantile(mgl_to_mmol(CcTotal), 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = 3.5, linetype = "dashed", colour = "darkorange") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  labs(x = "Time (h)", y = "Total serum magnesium (mmol/L)",
+       caption = "Median and 5th-95th percentiles (no residual error); baseline 0.74 mmol/L.") +
+  theme_bw()
+```
+
+## The 11.5-hour descriptive result
+
+The paper's descriptive endpoint is total serum magnesium 11.5 h after the
+start of the Pritchard regimen: mean 1.9 +/- 0.6 mmol/L in Group 1 and
+2.6 +/- 0.3 mmol/L in Group 2 (Table 1), with 12 of 19 women (63%) at or above
+2.0 mmol/L. For this comparison the change from baseline is added to the
+Nigerian cohort's own mean baseline (0.87 mmol/L, Table 1) rather than the
+0.74 mmol/L simulation baseline, and residual error is included because the
+observations carry it.
+
+```{r t115}
+set.seed(115)
+im_115 <- sim |>
+  filter(regimen == "Pritchard (IM)", time == 11.5) |>
+  mutate(
+    eps = rnorm(n(), 0, 1),
+    cfb_obs = Cc * (1 + 0.32 * eps) + 5.96 * rnorm(n(), 0, 1),
+    total_mmol = mgl_to_mmol(cfb_obs) + 0.87
+  )
+stopifnot(nrow(im_115) == N_PER_ARM)
+s115 <- c(
+  median = median(im_115$total_mmol),
+  mean = mean(im_115$total_mmol),
+  frac_ge_2 = mean(im_115$total_mmol >= 2)
+)
+print(round(s115, 2))
+# Pins the model's own prediction (centre only, robust to the eta draw). The
+# observed pooled mean, (10 * 1.9 + 9 * 2.6) / 19 = 2.23 mmol/L, lies above it;
+# see the text below.
+stopifnot(s115[["median"]] > 1.5, s115[["median"]] < 2.1)
+```
+
+The simulated median (about 1.8 mmol/L, roughly 40% of women at or above
+2.0 mmol/L) is **below** the observed values (pooled mean 2.23 mmol/L, 63% at or
+above 2.0 mmol/L). On the change-from-baseline scale the gap is larger: the
+18 non-excluded women in Figure 1 have a median change of about 1.4 mmol/L at
+11.5 h, against about 0.9 mmol/L simulated. This is a property of the published
+model, not of the transcription: the same parameters reproduce the authors' own
+Figure 2 (above), whose WT = 85 kg, CREAT = 0.5 mg/dL curve is at about
+1.6 mmol/L total (0.86 mmol/L change) at 11.5 h. Two features of the Nigerian
+cohort push the prediction down: its low serum creatinine (mean about
+0.56 mg/dL), which the creatinine exponent turns into a clearance about 30%
+above the reference, and the timing of 11.5 h just before the 12 h injection.
+The paper itself does not compare model predictions with the 11.5-hour data,
+and its descriptive sample is small (two groups of 9-10 women with different
+sampling schedules).
+
+## Does the antepartum indicator gate the IOV term?
+
+The interoccasion deviation applies only to antepartum records, so the spread
+of log clearance is wider antepartum (variance 0.08784 + 0.06015) than
+postpartum (0.08784); the expected ratio of standard deviations is
+`sqrt(0.14799 / 0.08784)` = 1.30.
+
+```{r iov-check}
+cov_g <- cov_iv |> mutate(id = id + 5000L)
+iov_events <- bind_rows(
+  bind_rows(lapply(seq_len(N_PER_ARM), function(i) {
+    build_events(cov_g$id[i], cov_g$WT[i], cov_g$CREAT[i], preg = 1, regimen = "IV", tmax = 2, dt = 1)
+  })) |> mutate(occ = "antepartum"),
+  bind_rows(lapply(seq_len(N_PER_ARM), function(i) {
+    build_events(cov_g$id[i] + 10000L, cov_g$WT[i], cov_g$CREAT[i], preg = 0, regimen = "IV", tmax = 2, dt = 1)
+  })) |> mutate(occ = "postpartum")
+)
+iov_sim <- as.data.frame(rxode2::rxSolve(mod, events = iov_events, keep = c("occ", "WT", "CREAT")))
+stopifnot(!anyNA(iov_sim$cl))
+cl_sd <- iov_sim |>
+  group_by(occ, id) |>
+  summarise(lcl_adj = first(log(cl) + 0.73 * log(CREAT / 0.8) - 0.75 * log(WT / 85)),
+            .groups = "drop") |>
+  group_by(occ) |>
+  summarise(sd = sd(lcl_adj), .groups = "drop")
+ratio <- cl_sd$sd[cl_sd$occ == "antepartum"] / cl_sd$sd[cl_sd$occ == "postpartum"]
+cat(sprintf("SD of covariate-adjusted log(CL): ratio antepartum/postpartum %.2f (expected 1.30)\n", ratio))
+# Sampling statistic from 150 subjects per occasion: the band survives any
+# draw, while dropping the PREG gate (ratio 1.00) fails it.
+stopifnot(ratio > 1.1, ratio < 1.55)
+```
+
+# PKNCA
+
+Brookfield 2021 reports no NCA table, so the simulated cohort NCA over the
+0-24 h treatment window is reported for reference only, on the
+change-from-baseline scale.
+
+```{r pknca}
+sim_nca <- sim |> select(id, time, Cc, regimen)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, regimen) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, regimen, time, .keep_all = TRUE) |>
+  arrange(id, regimen, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+dose_df <- events |>
+  filter(evid == 1) |>
+  group_by(id, regimen) |>
+  summarise(time = 0, amt = sum(amt), .groups = "drop")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+            p95 = quantile(PPORRES, 0.95), n = n(), .groups = "drop")
+stopifnot(all(nca_tab$n == N_PER_ARM), !anyNA(nca_tab$median))
+nca_tab |>
+  select(-n) |>
+  mutate(across(c(median, p05, p95), ~ signif(.x, 3))) |>
+  dplyr::rename("Regimen" = regimen, "NCA parameter" = PPTESTCD, "Median" = median,
+                "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(caption = "Simulated NCA over 0-24 h, change from baseline (Cmax and Cav in mg/L, Tmax in h, AUClast in mg*h/L).")
+```
+
+A dose-balance check ties the NCA to the clearance. The Pritchard regimen
+delivers 4 g IV plus 35 g IM (F = 0.91) in 24 h; at the reference subject the
+24 h average change from baseline is bounded above by the steady-state value
+`dose rate / CL`.
+
+```{r balance}
+cav_im <- nca_tab$median[nca_tab$regimen == "Pritchard (IM)" & nca_tab$PPTESTCD == "cav"]
+upper <- (4 + 35 * 0.91) * SALT_TO_MG / 24 / 3.52
+cat(sprintf("Pritchard median Cav %.1f mg/L; steady-state bound at the reference subject %.1f mg/L\n",
+            cav_im, upper))
+stopifnot(cav_im < upper, cav_im > 0.4 * upper)
+```
+
+# Assumptions and deviations
+
+* **Methods inherited from Du 2019.** Brookfield 2021 states that the software,
+  fixed- and random-effect models, covariate analysis and simulations follow
+  Du 2019 (its reference 12). The reference weight (85 kg) and creatinine
+  (0.8 mg/dL), the creatinine units (mg/dL), the CV definition used to convert
+  the tabulated CV% to log-scale variances, the combined residual-error form and
+  the antepartum gating of the interoccasion variability are therefore taken
+  from the Du 2019 final-model equations. The reproduction of both panels of
+  Figure 2 (above) confirms the centring and the dose and concentration units.
+* **Antepartum/postpartum status.** The Results say clearance was "further
+  adjusted for ... antepartum or postpartum status", but Table 2 has no fixed
+  effect for it; its only appearance is the "IOV on CL: antepartum or
+  postpartum" random effect. It is encoded as in Du 2019: the IOV deviation is
+  switched on for antepartum records (`PREG = 1`) and off postpartum.
+* **F fixed.** Table 2 lists F as "0.91 (fixed)" while the Abstract and
+  Comment present it as an estimate alongside Ka. The table is followed, so
+  `lfdepot` is wrapped in `fixed()`.
+* **Proportional residual error.** Table 2 reports the proportional error as
+  32.0 CV%, encoded as `propSd = 0.32`. If the CV was computed from a variance
+  with the log-normal formula, the SD would be 0.312; the difference is
+  immaterial.
+* **No covariances.** Table 2 reports no correlation between random effects, so
+  all are independent.
+* **Baseline.** The model describes the change from baseline. `CcTotal` adds a
+  fixed population baseline of 0.74 mmol/L (18 mg/L), the value at time zero in
+  Figure 2. For the 11.5-hour comparison the Nigerian cohort's own mean
+  baseline of 0.87 mmol/L (Table 1) is used instead.
+* **Virtual cohort.** Weight and creatinine were drawn from truncated normal
+  distributions matching the Table 1 means and standard deviations pooled over
+  the two sampling groups (intramuscular arm) and the Du 2019 Table 2 values
+  (intravenous arm); truncation limits are the maintainers' choice.
+* **Pritchard timing.** The 5 g maintenance injections are placed at 4, 8, 12,
+  16 and 20 h, matching the peaks in Figure 2.
