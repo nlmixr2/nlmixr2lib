@@ -5364,6 +5364,16 @@ navbar:
         href: articles/Xu_2020_jnj54175446.html
       - text: "Jnj54175446 ro monkey (Xu 2020)"
         href: articles/Xu_2020_jnj54175446.html
+      - text: "KG207H dog 20mgkg (Lessard 2022)"
+        href: articles/Lessard_2022_KG207H.html
+      - text: "KG207H dog 50mgkg (Lessard 2022)"
+        href: articles/Lessard_2022_KG207H.html
+      - text: "KG207H dog 5mgkg (Lessard 2022)"
+        href: articles/Lessard_2022_KG207H.html
+      - text: "KG207H rat 15mgkg (Lessard 2022)"
+        href: articles/Lessard_2022_KG207H.html
+      - text: "KG207H rat 30mgkg (Lessard 2022)"
+        href: articles/Lessard_2022_KG207H.html
       - text: "KSQmAb qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
@@ -13278,6 +13288,7 @@ articles:
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
   - articles/Leshinsky_2017_caspofungin_cat
+  - articles/Lessard_2022_KG207H
   - articles/Lestini_2015_tgfbinhibitor
   - articles/Leung_2023_tenofovir_emtricitabine
   - articles/LeuppiTaegtmeyer_2019_colistin

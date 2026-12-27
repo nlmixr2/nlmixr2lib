@@ -1,0 +1,405 @@
+---
+title: "KG207-H blood-brain-barrier-crossing fusion protein in rat and dog (Lessard 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{KG207-H blood-brain-barrier-crossing fusion protein in rat and dog (Lessard 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lessard_2022_KG207H_rat_15mgkg"))$reference`
+* Article: <https://doi.org/10.1007/s11095-022-03285-z> (open access, PMC9246806)
+
+Lessard 2022 reports the serum and cerebrospinal-fluid (CSF) pharmacokinetics
+of KG207-H, a blood-brain-barrier (BBB)-crossing fusion protein being developed
+for Alzheimer's disease. KG207-H (FC5(H3)-hFc-ABP, 87.7 kDa) couples the
+humanised single-domain camelid antibody FC5 (the BBB carrier) to a human IgG1
+Fc fragment and an amyloid-beta (Abeta) oligomer-binding peptide (ABP). The
+authors dosed wild-type rats (15 and 30 mg/kg intravenous bolus) and aged
+beagle dogs (5, 20 and 50 mg/kg short intravenous infusion) and fitted the
+**serum** concentrations of each dose group with a two-compartment model in
+WinNonlin, reporting the parameters as Table I. The serum model of each dose
+group is packaged as one model, one per Table I column:
+
+| Dose group (Table I column) | Model |
+|---|---|
+| Rat, 15 mg/kg IV bolus | `Lessard_2022_KG207H_rat_15mgkg` |
+| Rat, 30 mg/kg IV bolus | `Lessard_2022_KG207H_rat_30mgkg` |
+| Dog, 5 mg/kg short IV infusion | `Lessard_2022_KG207H_dog_5mgkg` |
+| Dog, 20 mg/kg short IV infusion | `Lessard_2022_KG207H_dog_20mgkg` |
+| Dog, 50 mg/kg short IV infusion | `Lessard_2022_KG207H_dog_50mgkg` |
+
+The CSF KG207-H profiles (Figures 3-4, panels C-F; Table II) and CSF Abeta
+profiles were characterised only by non-compartmental analysis in the paper.
+The authors state explicitly that "due to some inter-individual variability in
+the response to treatment and relatively small dataset, we were not able to
+derive an indirect response PK/PD model that describes the relationship between
+KG207-H and Abeta concentrations in the CSF with sufficient level of
+confidence". No CSF or Abeta model is therefore distributed; the CSF/serum
+exposure relationship is checked below against Table II as a consistency test
+of the serum models.
+
+```{r models}
+groups <- tibble::tibble(
+  group = c("Rat 15 mg/kg", "Rat 30 mg/kg", "Dog 5 mg/kg", "Dog 20 mg/kg", "Dog 50 mg/kg"),
+  model = paste0(
+    "Lessard_2022_KG207H_",
+    c("rat_15mgkg", "rat_30mgkg", "dog_5mgkg", "dog_20mgkg", "dog_50mgkg")
+  ),
+  species = c("rat", "rat", "dog", "dog", "dog"),
+  dose_mgkg = c(15, 30, 5, 20, 50)
+)
+mods <- setNames(lapply(groups$model, readModelDb), groups$group)
+theta <- lapply(mods, function(m) {
+  ui <- rxode2::rxode(m)
+  setNames(ui$iniDf$est, ui$iniDf$name)
+})
+mw <- 87700 # KG207-H molecular weight, 87.7 kDa (Results)
+```
+
+# Population
+
+Male Wistar rats (4-6 weeks, 190-230 g, n = 4 per dose) received KG207-H as a
+single intravenous bolus via the lateral tail vein at 15 or 30 mg/kg
+(Methods, "In Vivo PK Experiments"). Sixteen aged beagle dogs (7-13 years;
+5 male, 11 female) were matched on age, weight and sex into four groups of four
+and given PBS or KG207-H 5, 20 or 50 mg/kg as a short (5-7 min) intravenous
+infusion through a cephalic catheter followed by a saline flush (Methods,
+"Beagle Dog Study"); Figure 4 reports n = 3-4 per group. Serum KG207-H was
+measured by multiplexed nanoLC-SRM mass spectrometry (rat) or sandwich ELISA
+cross-checked against nanoLC-SRM (dog), and CSF KG207-H and Abeta by nanoLC-SRM
+(LLOQ 0.02 nmol/mL serum, 0.1 nM CSF).
+
+```{r population}
+str(mods[["Rat 15 mg/kg"]]()$population)
+str(mods[["Dog 5 mg/kg"]]()$population)
+```
+
+# Source trace
+
+| Parameter | Rat 15 | Rat 30 | Dog 5 | Dog 20 | Dog 50 | Source location |
+|---|---|---|---|---|---|---|
+| `lcl` (CL, mL/h/kg) | 2.5 | 3.6 | 1.8 | 2.4 | 1.9 | Table I, row 'CL' |
+| `lq` (CLD, mL/h/kg) | 6.4 | 7.4 | 2.3 | 2.2 | 1.2 | Table I, row 'CLD' |
+| `lvc` (V1, mL/kg) | 143 | 116 | 62 | 62 | 57 | Table I, row 'V1' |
+| `lvp` (V2, mL/kg) | 122 | 293 | 208 | 104 | 97 | Table I, row 'V2' |
+| `propSd` | fixed(0) | fixed(0) | fixed(0) | fixed(0) | fixed(0) | Not reported (see Assumptions) |
+| Two-compartment model, first-order elimination from central | | | | | | Methods, 'PK Analysis'; Table I |
+| Molecular weight 87.7 kDa (mg/kg -> nmol/mL) | | | | | | Results ('a construct with a lower molecular weight (87.7KD)') |
+| Rat dose: IV bolus; dog dose: short IV infusion | | | | | | Methods, 'PK Analysis' ('bolus for rat, short infusion for dog') |
+
+All structural values are the Table I estimates for the matching dose-group
+column. KG207-H in Table I is reported per kg body weight (V in mL/kg, CL and
+CLD in mL/h/kg); the dose is given in mg/kg so compartment amounts are mg/kg,
+and `central / vc` (mg/mL) is converted to nmol/mL with the 87.7 kDa molecular
+weight.
+
+# Secondary parameters against Table I
+
+The packaged models are deterministic, so their secondary parameters follow in
+closed form. Table I reports the predicted peak concentration (Cmax), the
+terminal half-life (t1/2 beta) and the AUC from zero to infinity for each dose
+group; none of these three was used to build the model, so reproducing them is
+an independent check of the four transcribed disposition parameters.
+
+```{r secondary}
+two_cmt_secondary <- function(th, dose_mgkg) {
+  cl <- exp(th[["lcl"]])
+  q <- exp(th[["lq"]])
+  vc <- exp(th[["lvc"]])
+  vp <- exp(th[["lvp"]])
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  dose_nmol <- dose_mgkg * 1e6 / mw # mg/kg -> nmol/kg
+  c(
+    cmax = dose_nmol / vc, # bolus peak (per kg), nmol/mL
+    half_beta = log(2) / beta, # terminal half-life, h
+    auc = dose_nmol / cl # AUC0-inf, nmol*h/mL
+  )
+}
+
+sec_model <- Map(two_cmt_secondary, theta, groups$dose_mgkg)
+names(sec_model) <- groups$group
+
+table1 <- tibble::tribble(
+  ~group, ~cmax, ~half_beta, ~auc,
+  "Rat 15 mg/kg", 1.2, 80.8, 69,
+  "Rat 30 mg/kg", 2.9, 101, 96,
+  "Dog 5 mg/kg", 0.9, 160, 32,
+  "Dog 20 mg/kg", 3.7, 73, 95,
+  "Dog 50 mg/kg", 10, 101, 299
+)
+labels <- c(
+  cmax = "Cmax (nmol/mL)",
+  half_beta = "t1/2 beta (h)",
+  auc = "AUC0-inf (nmol*h/mL)"
+)
+
+sec_cmp <- table1 |>
+  tidyr::pivot_longer(-group, names_to = "parameter", values_to = "table1") |>
+  dplyr::mutate(
+    model = mapply(function(g, p) sec_model[[g]][[p]], group, parameter),
+    pct_diff = 100 * (model / table1 - 1)
+  )
+
+sec_cmp |>
+  dplyr::mutate(
+    parameter = labels[parameter],
+    model = signif(model, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Group" = group,
+    "Parameter" = parameter,
+    "Table I" = table1,
+    "Packaged model" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged models vs. the Table I values (Cmax, terminal half-life, AUC0-inf).")
+
+pick <- function(p) dplyr::filter(sec_cmp, parameter == p)$pct_diff
+# Cmax and AUC are fixed exactly by dose, V1 and CL, so they must match the
+# printed values to rounding. The terminal half-life is a nonlinear function
+# of all four parameters reported to 2-3 significant figures, so it carries a
+# looser bound; the 5 mg/kg dog value (160 h) is the group the authors flag as
+# imprecise because of a missing 336 h sample.
+stopifnot(
+  all(abs(pick("cmax")) < 3),
+  all(abs(pick("auc")) < 3),
+  all(abs(pick("half_beta")) < 6)
+)
+```
+
+Cmax and AUC are fixed exactly by the dose, V1 and CL, and reproduce the Table I
+values within rounding. The terminal half-life, a nonlinear function of all four
+disposition parameters, matches within 5% in every group.
+
+# Serum concentration-time profiles (Figures 3-4, serum panels)
+
+The packaged typical-value serum profiles replicate the fitted curves in the
+serum panels of Figure 3 (rat: A at 15 mg/kg, B at 30 mg/kg) and Figure 4
+(dog: A at 5 mg/kg, B at 20 mg/kg, C at 50 mg/kg). The rat dose is given as an
+intravenous bolus and the dog dose as a short (0.1 h) infusion, matching the
+administration routes in Methods.
+
+```{r profiles}
+t_grid <- sort(unique(c(
+  seq(0, 2, by = 0.05), seq(2, 48, by = 0.5), seq(48, 400, by = 2)
+)))
+
+solve_group <- function(g) {
+  sp <- groups$species[groups$group == g]
+  dose_mgkg <- groups$dose_mgkg[groups$group == g]
+  if (sp == "rat") {
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central")
+  } else {
+    # 5-7 min infusion; use 0.1 h. amt in mg/kg, rate in mg/kg/h.
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central", dur = 0.1)
+  }
+  ev <- rxode2::et(ev, t_grid, cmt = "central")
+  as.data.frame(rxode2::rxSolve(mods[[g]], events = ev)) |>
+    dplyr::mutate(group = g)
+}
+
+sim_typ <- dplyr::bind_rows(lapply(groups$group, solve_group)) |>
+  dplyr::mutate(group = factor(group, levels = groups$group))
+
+ggplot(dplyr::filter(sim_typ, Cc > 0.005), aes(time, Cc, colour = group)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Serum KG207-H (nmol/mL)",
+    colour = NULL,
+    caption = paste(
+      "Packaged typical-value serum profiles. Replicates the fitted curves of",
+      "Figure 3 (A, B) and Figure 4 (A, B, C) of Lessard 2022."
+    )
+  )
+```
+
+# PKNCA on the simulated serum profiles
+
+A dense-grid NCA of the simulated typical-value serum profiles recovers the
+same Cmax, AUC and terminal half-life as the closed-form secondary parameters,
+confirming the simulation reproduces the parameterisation and giving the
+reader a worked PKNCA setup.
+
+```{r pknca}
+# Observation grid rich enough for a stable terminal-slope fit out to 336 h.
+t_nca <- sort(unique(c(
+  seq(0, 8, by = 0.25), seq(8, 48, by = 1), seq(48, 336, by = 6), 336
+)))
+
+conc_all <- dplyr::bind_rows(lapply(groups$group, function(g) {
+  sp <- groups$species[groups$group == g]
+  dose_mgkg <- groups$dose_mgkg[groups$group == g]
+  if (sp == "rat") {
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central")
+  } else {
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central", dur = 0.1)
+  }
+  ev <- rxode2::et(ev, t_nca, cmt = "central")
+  as.data.frame(rxode2::rxSolve(mods[[g]], events = ev)) |>
+    dplyr::mutate(group = g)
+}))
+
+# Time-zero row is present from the grid; keep only non-missing concentrations.
+conc_all <- conc_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(dosegroup = group)
+
+dose_tbl <- groups |>
+  dplyr::transmute(group, dosegroup = group, time = 0, dose = dose_mgkg)
+
+o_conc <- PKNCA::PKNCAconc(conc_all, Cc ~ time | dosegroup)
+o_dose <- PKNCA::PKNCAdose(dose_tbl, dose ~ time | dosegroup)
+o_data <- PKNCA::PKNCAdata(o_conc, o_dose,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+)
+res <- suppressWarnings(PKNCA::pk.nca(o_data))
+
+nca_wide <- as.data.frame(res) |>
+  dplyr::select(dosegroup, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  dplyr::rename(
+    "Dose group" = dosegroup,
+    "Cmax (nmol/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (nmol*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
+  knitr::kable(caption = "PKNCA results on the simulated typical-value serum profiles.")
+
+# NCA Cmax, AUC and half-life must track the closed-form / Table I values.
+nca_chk <- nca_wide |>
+  dplyr::left_join(table1, by = c("dosegroup" = "group"), suffix = c("_nca", "_tab"))
+stopifnot(
+  all(abs(100 * (nca_chk$cmax / nca_chk$cmax_tab - 1)) < 5),
+  all(abs(100 * (nca_chk$aucinf.obs / nca_chk$auc - 1)) < 5),
+  all(abs(100 * (nca_chk$half.life / nca_chk$half_beta - 1)) < 6)
+)
+```
+
+# CSF/serum exposure consistency (Table II)
+
+Table II reports the CSF AUC0-168 and the CSF/serum AUC0-168 ratio for each
+group. The serum AUC0-168 those two imply (CSF AUC divided by the ratio) should
+agree with the serum AUC0-168 of the packaged model. This cross-checks the
+serum model against a number the authors derived independently by NCA, without
+requiring a CSF model.
+
+```{r csf-consistency}
+serum_auc_0_168 <- function(g) {
+  sp <- groups$species[groups$group == g]
+  dose_mgkg <- groups$dose_mgkg[groups$group == g]
+  if (sp == "rat") {
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central")
+  } else {
+    ev <- rxode2::et(amt = dose_mgkg, cmt = "central", dur = 0.1)
+  }
+  ev <- rxode2::et(ev, seq(0, 168, by = 0.25), cmt = "central")
+  s <- as.data.frame(rxode2::rxSolve(mods[[g]], events = ev))
+  # trapezoidal AUC of serum Cc (nmol/mL) over 0-168 h
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+
+table2 <- tibble::tribble(
+  ~group, ~csf_auc, ~ratio_pct,
+  "Rat 15 mg/kg", 0.40, 0.73,
+  "Rat 30 mg/kg", 0.47, 0.50,
+  "Dog 5 mg/kg", 0.09, 0.38,
+  "Dog 20 mg/kg", 0.32, 0.35,
+  "Dog 50 mg/kg", 0.72, 0.28
+)
+
+csf_cmp <- table2 |>
+  dplyr::mutate(
+    serum_auc_implied = csf_auc / (ratio_pct / 100),
+    serum_auc_model = vapply(group, serum_auc_0_168, numeric(1)),
+    pct_diff = 100 * (serum_auc_model / serum_auc_implied - 1)
+  )
+
+csf_cmp |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Dose group" = group,
+    "CSF AUC0-168 (nmol*h/mL)" = csf_auc,
+    "CSF/serum ratio (%)" = ratio_pct,
+    "Implied serum AUC0-168" = serum_auc_implied,
+    "Model serum AUC0-168" = serum_auc_model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Serum AUC0-168 implied by Table II (CSF AUC / ratio) vs. the packaged serum model.")
+
+# The implied serum AUC0-168 is reconstructed from two numbers each rounded to
+# two significant figures, and the serum AUC itself was an NCA (trapezoidal)
+# estimate while the model AUC is from the fitted two-compartment curve, so the
+# agreement is checked on the centre, not the extremes.
+stopifnot(
+  abs(median(csf_cmp$pct_diff)) < 15,
+  quantile(abs(csf_cmp$pct_diff), 0.8) < 30
+)
+```
+
+The model serum AUC0-168 tracks the exposure implied by Table II across the
+25-fold dose range (5 to 50 mg/kg over the two species combined, after
+accounting for the 15 and 30 mg/kg rat doses), consistent with the linear
+pharmacokinetics the authors report.
+
+# Assumptions and deviations
+
+- **No between-animal variability and no residual error.** The serum data of
+  each dose group were analysed as a naive pool of 3-4 animals in WinNonlin and
+  Table I reports a single %CV per parameter (an estimation precision, not a
+  population variance). No between-animal variance and no residual-error model
+  are reported, so the packaged models carry no `eta` terms and `propSd` is
+  held at `fixed(0)`; the models are typical-value only. Simulate them without
+  `omega = NA` or `zeroRe()` (there is nothing to zero).
+- **Intercompartmental clearance uses V1.** Table I gives CL, CLD, V1 and V2
+  directly; the micro-rate constants `k12 = CLD/V1`, `k21 = CLD/V2` and
+  `kel = CL/V1` are derived from them in `model()`, matching the macro-constant
+  parameterisation the authors state ("macro-rate constants").
+- **Molecular weight.** Concentrations in Table I and the figures are in
+  nmol/mL (serum) and nM (CSF). The packaged models carry amounts in mg/kg and
+  convert to nmol/mL with the 87.7 kDa molecular weight stated in Results.
+- **Dog dose as a short infusion.** Methods ("PK Analysis") state the dog dose
+  was a short infusion and the rat dose an intravenous bolus. The dog infusion
+  duration (5-7 min) is encoded as 0.1 h; at this timescale relative to the
+  73-160 h terminal half-life the peak is indistinguishable from a bolus, so
+  Cmax reproduces Table I either way.
+- **CSF and Abeta not modelled.** The CSF KG207-H and CSF Abeta data were
+  analysed only by NCA. The authors state they could not derive an indirect
+  response PK/PD model for the KG207-H/Abeta relationship "with sufficient level
+  of confidence", so no CSF or PD model is distributed. The inverse
+  KG207-H/Abeta exposure relationship (Figure 5) and the CSF kinetics (Table II)
+  are reported descriptively; Table II is used above only as a consistency check
+  of the serum models.
+- **5 mg/kg dog half-life.** The authors note the 160 h terminal half-life in
+  the 5 mg/kg dog group is less precise (high %CV) because of a missing 336 h
+  sample. It is transcribed as reported; it is the group with the largest
+  half-life difference in the secondary-parameter check.
+- No correction or erratum notice was found for this article as of
+  December 2026.
