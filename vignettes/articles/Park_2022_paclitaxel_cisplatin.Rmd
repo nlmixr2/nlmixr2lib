@@ -1,0 +1,655 @@
+---
+title: "Paclitaxel + cisplatin myelosuppression (Park 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel + cisplatin myelosuppression (Park 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Park_2022_paclitaxel_cisplatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Park_2022_paclitaxel_cisplatin"))$description`
+* Article: [Pharmaceutics 2022;14(5):914](https://doi.org/10.3390/pharmaceutics14050914) (open access: [PMC9145791](https://pmc.ncbi.nlm.nih.gov/articles/PMC9145791/))
+
+# Population
+
+The model was developed from retrospective electronic medical records (EMRs) of
+173 adult patients with stage IIIB (24.9%) or stage IV (75.1%) non-small cell
+lung cancer (NSCLC) treated at Severance Hospital, Yonsei University (Seoul,
+South Korea) between January 2009 and December 2013 (Park 2022, Methods Section
+2.1 and Table 1). Patients received up to six 28-day cycles of first-line
+combination chemotherapy consisting of paclitaxel 175 mg/m^2 IV over 3 h on day
+1 and cisplatin 75 mg/m^2 IV over 3 h on day 2, with a 25% dose reduction if
+grade 4 neutropenia occurred. Across 828 administered cycles, 1,686 absolute
+neutrophil count (ANC) observations were collected (roughly two per cycle, plus
+extra counts during granulocyte colony-stimulating factor [G-CSF] support).
+Thirty-seven patients (21.4%) received 63 reactive G-CSF treatments (filgrastim
+or lenograstim) following grade 4 neutropenia.
+
+Baseline demographics from Park 2022 Table 1: median age 62.0 years (range
+38.0-82.0; mean 61.0 +/- 9.2), median body weight 63.1 kg (range 38.0-107.0;
+mean 63.5 +/- 11.3), median body surface area (BSA) 1.70 m^2 (range 1.24-2.30;
+mean 1.70 +/- 0.18), 46 female patients (26.6%), 32 patients with diabetes
+mellitus (18.5%), and baseline ANC mean 5.521 +/- 2.328 x 10^9 cells/L (median
+5.183, range 0.901-17.080 x 10^9 cells/L).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Park_2022_paclitaxel_cisplatin"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/Park_2022_paclitaxel_cisplatin.R` is traced to Park
+2022 below. All structural parameters, covariate coefficients, IIVs and
+residual errors come from Table 2 (Final model estimates) and Equations (1)-(19).
+
+| Model symbol / equation | Value | Units | Source location |
+|---|---|---|---|
+| `lrbase` (`Circ0`) | `log(5.34)` | 10^9 cells/L | Table 2 (`Circ0 = 5.34`, RSE 2.8%) |
+| `lmtt` (`MTT`) | `log(4.64)` | day | Table 2 (`MTT = 4.64 D`, RSE 3.3%) |
+| `lgamma` (`gamma`) | `log(0.188)` | unitless | Table 2 (`gamma = 0.188`, RSE 6.4%) |
+| `ledk50` (`IR50`, `theta_TV`) | `log(88.9)` | mg/day | Table 2 (`IR50 theta_TV = 88.9 mg/D`, RSE 7.8%); shared `IR50,p = IR50,c` per Section 3.2 |
+| `lkel_paclitaxel` (`KDEp`) | `log(0.0326)` | 1/day | Table 2 (`KDEp = 0.0326 /D`, RSE 13.2%) |
+| `lkel_cisplatin` (`KDEc`) | `log(0.188)` | 1/day | Table 2 (`KDEc = 0.188 /D`, RSE 24.5%) |
+| `e_sexf_edk50` (`theta_sex`) | `-0.334` | unitless | Table 2 and Eq. (19) (`theta_sex = -0.334`, RSE 16.4%) |
+| `e_dis_diab_edk50` (`theta_DM`) | `0.485` | unitless | Table 2 and Eq. (19) (`theta_DM = 0.485`, RSE 31.5%) |
+| `e_conmed_gcsf_ktr` (`theta_Ktr`) | `3.50` | unitless | Table 2 and Eqs. (16), (18) (`theta_Ktr = 3.50`, RSE 8.7%) |
+| `e_conmed_gcsf_kprol` (`theta_Prol`) | `0.217` | unitless | Table 2 and Eq. (18) (`theta_Prol = 0.217`, RSE 8.5%) |
+| `etalrbase` | `log(0.230^2 + 1)` | variance | Table 2 (`IIV of Circ0 = 23.0% CV`, RSE 11.4%) |
+| `etalmtt` | `log(0.162^2 + 1)` | variance | Table 2 (`IIV of MTT = 16.2% CV`, RSE 16.3%) |
+| `etaledk50` | `log(0.233^2 + 1)` | variance | Table 2 (`IIV of IR50 = 23.3% CV`, RSE 24.5%) |
+| `etalkel_paclitaxel` | `log(0.956^2 + 1)` | variance | Table 2 (`IIV of KDEp = 95.6% CV`, RSE 13.8%) |
+| `etalkel_cisplatin` | `log(0.920^2 + 1)` | variance | Table 2 (`IIV of KDEc = 92.0% CV`, RSE 24.1%) |
+| `propSd` (`sigma_prop`) | `0.300` | fraction | Table 2 (`sigma_prop = 30.0% CV`, RSE 3.9%) |
+| `addSd` (`sigma_additive`) | `0.527` | 10^9 cells/L | Table 2 (`sigma_additive = 0.527`, RSE 8.5%) |
+| `d/dt(depot_kpd_paclitaxel)`, `d/dt(depot_kpd_cisplatin)` | `-kel * depot_kpd` | mg/day | Section 2.2.2, Eqs. (8)-(9) |
+| `edrug` | `1 - u_drug / (1 + u_drug)` | unitless | Section 2.2.3, Eq. (11) with shared `IR50` (Section 3.2) and `U50 = 1`, `p = 1` |
+| `eg_ktr`, `eg_kprol` | `1 + theta_Ktr * GCSF`, `(1 + theta_Ktr * GCSF) * (1 + theta_Prol * GCSF)` | unitless | Section 2.2.4 and Section 3.3, Eqs. (6), (7), (16), (18) |
+| `d/dt(prol)`, `d/dt(transit1..3)`, `d/dt(circ)` | Friberg 3-transit chain | 10^9 cells/L/day | Section 2.2.1, Eqs. (1)-(5); `Kprol0 = Ktr0 = Kcirc = 4 / MTT` |
+
+## Dimensional analysis
+
+Every ODE right-hand side and derived quantity is dimensionally consistent:
+
+| Quantity | Formula | Units |
+|---|---|---|
+| `depot_kpd_paclitaxel`, `depot_kpd_cisplatin` | Dose input in total mg (`dose_per_BSA * BSA`) | mg |
+| `vir_paclitaxel`, `vir_cisplatin` | `kel * depot_kpd` = `(1/day) * mg` | mg/day |
+| `u_drug` | `(vir_paclitaxel + vir_cisplatin) / edk50` = `(mg/day) / (mg/day)` | unitless |
+| `edrug` | `1 - u_drug / (1 + u_drug)` | unitless |
+| `ktr0`, `ktr`, `kprol`, `kcirc` | `(4 / mtt) * eg` = `(1/day) * unitless` | 1/day |
+| `d/dt(prol)`, `d/dt(transit1..3)`, `d/dt(circ)` | `(1/day) * (10^9 cells/L)` | 10^9 cells/L/day |
+
+# Steady-state, analytic K-PD, and perturbation-recovery checks
+
+Before running clinical dosing schedules, we verify three deterministic
+identities with random effects zeroed (`rxode2::zeroRe()`):
+
+1. **Steady-state hold**: with no chemotherapy and `CONMED_GCSF = 0`, all five
+   neutrophil compartments start at `rbase = 5.34 x 10^9 cells/L` and remain
+   stationary over 60 days.
+2. **Perturbation recovery**: displacing all five neutrophil states to
+   `0.5 * rbase` or `2.0 * rbase` returns circulating ANC smoothly to `5.34`.
+3. **K-PD analytic check**: after a single bolus of paclitaxel (`297.5 mg`) and
+   cisplatin (`127.5 mg`), both virtual compartments follow
+   `A(t) = Dose * exp(-kel * t)`.
+
+```{r deterministic-checks}
+mod <- readModelDb("Park_2022_paclitaxel_cisplatin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. Steady-state hold (no dose, 60 days)
+ev_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 60, by = 1),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "circ",
+  SEXF = 0,
+  DIS_DIAB = 0,
+  CONMED_GCSF = 0
+)
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+ss_err <- max(abs(sim_ss$ANC - 5.34))
+stopifnot(ss_err < 1e-6)
+
+# 2. Perturbation recovery from 0.5x and 2.0x baseline
+rbase_val <- 5.34
+sim_low <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  inits = c(
+    prol = 0.5 * rbase_val,
+    transit1 = 0.5 * rbase_val,
+    transit2 = 0.5 * rbase_val,
+    transit3 = 0.5 * rbase_val,
+    circ = 0.5 * rbase_val
+  ),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+sim_high <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  inits = c(
+    prol = 2.0 * rbase_val,
+    transit1 = 2.0 * rbase_val,
+    transit2 = 2.0 * rbase_val,
+    transit3 = 2.0 * rbase_val,
+    circ = 2.0 * rbase_val
+  ),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(abs(tail(sim_low$ANC, 1) - rbase_val) < 0.05)
+stopifnot(abs(tail(sim_high$ANC, 1) - rbase_val) < 0.05)
+
+# 3. K-PD exponential decay identity
+dose_p <- 175 * 1.70
+dose_c <- 75 * 1.70
+ev_kpd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = c(0, 0),
+    amt = c(dose_p, dose_c),
+    evid = 1L,
+    cmt = c("depot_kpd_paclitaxel", "depot_kpd_cisplatin"),
+    SEXF = 0,
+    DIS_DIAB = 0,
+    CONMED_GCSF = 0
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = seq(0, 28, by = 1),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "circ",
+    SEXF = 0,
+    DIS_DIAB = 0,
+    CONMED_GCSF = 0
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_kpd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_kpd,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+kpd_err_p <- max(abs(sim_kpd$depot_kpd_paclitaxel - dose_p * exp(-0.0326 * sim_kpd$time)))
+kpd_err_c <- max(abs(sim_kpd$depot_kpd_cisplatin - dose_c * exp(-0.188 * sim_kpd$time)))
+stopifnot(kpd_err_p < 1e-4, kpd_err_c < 1e-4)
+
+check_tbl <- tibble::tibble(
+  check = c(
+    "Steady-state hold over 60 days (max |ANC - 5.34|)",
+    "Perturbation recovery from 0.5x baseline (ANC at day 60)",
+    "Perturbation recovery from 2.0x baseline (ANC at day 60)",
+    "Paclitaxel K-PD analytic match (max abs error, mg)",
+    "Cisplatin K-PD analytic match (max abs error, mg)"
+  ),
+  value = c(
+    sprintf("%.2e", ss_err),
+    sprintf("%.4f", tail(sim_low$ANC, 1)),
+    sprintf("%.4f", tail(sim_high$ANC, 1)),
+    sprintf("%.2e", kpd_err_p),
+    sprintf("%.2e", kpd_err_c)
+  )
+)
+
+check_tbl |>
+  dplyr::rename("Check" = check, "Result" = value) |>
+  knitr::kable(caption = "Deterministic structural and analytic verification checks.")
+```
+
+# Typical-value covariate profiles and G-CSF response
+
+We next evaluate deterministic 6-cycle ANC trajectories (28-day cycles;
+paclitaxel 175 mg/m^2 on cycle day 1 and cisplatin 75 mg/m^2 on cycle day 2 at
+median BSA 1.70 m^2, giving 297.5 mg paclitaxel and 127.5 mg cisplatin per
+cycle) across all four combinations of `SEXF` and `DIS_DIAB`, and compare a
+single cycle in a female non-DM patient with and without a 1.5-day reactive
+G-CSF window (`CONMED_GCSF = 1` on days 10.0-11.5).
+
+```{r typical-profiles, fig.width = 7, fig.height = 4.5}
+make_typ_6cycle <- function(id, sexf, dm, label, bsa = 1.70) {
+  cyc_starts <- seq(0, 140, by = 28)
+  doses <- dplyr::bind_rows(
+    tibble::tibble(
+      id = id,
+      time = cyc_starts,
+      amt = 175 * bsa,
+      evid = 1L,
+      cmt = "depot_kpd_paclitaxel"
+    ),
+    tibble::tibble(
+      id = id,
+      time = cyc_starts + 1,
+      amt = 75 * bsa,
+      evid = 1L,
+      cmt = "depot_kpd_cisplatin"
+    )
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = seq(0, 175, by = 0.5),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "circ"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      SEXF = sexf,
+      DIS_DIAB = dm,
+      CONMED_GCSF = 0,
+      stratum = label
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- dplyr::bind_rows(
+  make_typ_6cycle(1L, 0, 0, "Male, Non-DM"),
+  make_typ_6cycle(2L, 1, 0, "Female, Non-DM"),
+  make_typ_6cycle(3L, 0, 1, "Male, DM"),
+  make_typ_6cycle(4L, 1, 1, "Female, DM")
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("SEXF", "DIS_DIAB", "stratum")
+) |>
+  as.data.frame()
+
+# Verify deterministic nadir ordering from IR50 covariate multipliers:
+# Female Non-DM (0.666x IR50) < Male Non-DM (1.000x IR50) < Male DM (1.485x IR50)
+nadir_by_stratum <- sim_typ |>
+  dplyr::filter(time <= 28) |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(
+    c1_nadir = min(ANC),
+    c1_t_nadir = time[which.min(ANC)],
+    .groups = "drop"
+  )
+nadir_f_nondm <- nadir_by_stratum$c1_nadir[nadir_by_stratum$stratum == "Female, Non-DM"]
+nadir_m_nondm <- nadir_by_stratum$c1_nadir[nadir_by_stratum$stratum == "Male, Non-DM"]
+nadir_m_dm <- nadir_by_stratum$c1_nadir[nadir_by_stratum$stratum == "Male, DM"]
+stopifnot(
+  length(nadir_f_nondm) == 1L,
+  length(nadir_m_nondm) == 1L,
+  length(nadir_m_dm) == 1L,
+  nadir_f_nondm < nadir_m_nondm,
+  nadir_m_nondm < nadir_m_dm
+)
+
+ggplot(sim_typ, aes(x = time, y = ANC, color = stratum)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", color = "grey45") +
+  labs(
+    x = "Time (day)",
+    y = "ANC (10^9 cells/L)",
+    color = "Stratum",
+    title = "Typical-value ANC trajectories over 6 cycles by sex and DM status",
+    subtitle = "BSA = 1.70 m^2; paclitaxel 297.5 mg day 1 + cisplatin 127.5 mg day 2 q28d; dashed lines at grade 3 (1.0) and grade 4 (0.5)"
+  ) +
+  theme_bw()
+```
+
+Now verify the constant-model G-CSF effect (Equations 16 and 18) over a 1.5-day
+window starting on day 10 using `covsInterpolation = "locf"` (each record
+carries the indicator value active from that time until the next record).
+
+```{r gcsf-check, fig.width = 7, fig.height = 4}
+times_gcsf <- sort(unique(c(seq(0, 28, by = 0.5), 10, 11.5)))
+
+make_gcsf_arm <- function(id, with_gcsf, label) {
+  doses <- tibble::tibble(
+    id = id,
+    time = c(0, 1),
+    amt = c(175 * 1.70, 75 * 1.70),
+    evid = 1L,
+    cmt = c("depot_kpd_paclitaxel", "depot_kpd_cisplatin"),
+    CONMED_GCSF = 0
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = times_gcsf,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "circ",
+    CONMED_GCSF = if (with_gcsf) as.integer(times_gcsf >= 10 & times_gcsf < 11.5) else 0L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(SEXF = 1, DIS_DIAB = 0, arm = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_gcsf <- dplyr::bind_rows(
+  make_gcsf_arm(1L, FALSE, "No G-CSF"),
+  make_gcsf_arm(2L, TRUE, "G-CSF (days 10.0-11.5)")
+)
+
+sim_gcsf <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_gcsf,
+  keep = c("arm", "CONMED_GCSF"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+anc_d12_no <- sim_gcsf$ANC[sim_gcsf$arm == "No G-CSF" & sim_gcsf$time == 12]
+anc_d12_yes <- sim_gcsf$ANC[sim_gcsf$arm == "G-CSF (days 10.0-11.5)" & sim_gcsf$time == 12]
+stopifnot(length(anc_d12_no) == 1L, length(anc_d12_yes) == 1L, anc_d12_yes > anc_d12_no * 2)
+
+ggplot(sim_gcsf, aes(x = time, y = ANC, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  annotate("rect", xmin = 10, xmax = 11.5, ymin = -Inf, ymax = Inf, alpha = 0.15, fill = "steelblue") +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", color = "grey45") +
+  labs(
+    x = "Time (day)",
+    y = "ANC (10^9 cells/L)",
+    color = "Regimen",
+    title = "Constant-model G-CSF stimulation (1.5-day window, days 10.0-11.5)",
+    subtitle = "Female non-DM typical patient (BSA = 1.70 m^2); shaded band indicates CONMED_GCSF = 1"
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and replication of published figures
+
+Original clinical EMR data are not publicly available. Below we simulate a
+173-patient virtual cohort matching the exact sex count (46 female, 127 male),
+diabetes count (32 DM, 141 non-DM), and BSA distribution (mean 1.70, SD 0.18,
+range 1.24-2.30 m^2) of Park 2022 Table 1 across six 28-day cycles without
+reactive G-CSF or dose reduction.
+
+```{r cohort-and-vpc}
+# set.seed() seeds R's covariate draw; rxode2 draws etas per solver thread, so
+# downstream checks use robust centre-of-distribution bounds rather than exact
+# single-seed values.
+set.seed(202205)
+n_subj <- 173L
+
+bsa_raw <- rnorm(n_subj, mean = 1.70, sd = 0.18)
+bsa_vec <- pmin(pmax(bsa_raw, 1.24), 2.30)
+
+subj <- tibble::tibble(
+  id = seq_len(n_subj),
+  BSA = bsa_vec,
+  SEXF = sample(c(rep(1L, 46L), rep(0L, n_subj - 46L))),
+  DIS_DIAB = sample(c(rep(1L, 32L), rep(0L, n_subj - 32L)))
+) |>
+  dplyr::mutate(
+    sex_label = ifelse(SEXF == 1L, "Female", "Male"),
+    dm_label = ifelse(DIS_DIAB == 1L, "DM", "Non-DM")
+  )
+
+cyc_starts <- seq(0, 140, by = 28)
+obs_times <- seq(0, 175, by = 1)
+
+doses_p <- subj |>
+  tidyr::crossing(time = cyc_starts) |>
+  dplyr::mutate(amt = 175 * BSA, evid = 1L, cmt = "depot_kpd_paclitaxel")
+
+doses_c <- subj |>
+  tidyr::crossing(time = cyc_starts + 1) |>
+  dplyr::mutate(amt = 75 * BSA, evid = 1L, cmt = "depot_kpd_cisplatin")
+
+obs_vpc <- subj |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "circ")
+
+events_vpc <- dplyr::bind_rows(doses_p, doses_c, obs_vpc) |>
+  dplyr::mutate(CONMED_GCSF = 0) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("SEXF", "DIS_DIAB", "sex_label", "dm_label")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_vpc$ANC))
+stopifnot(all(sim_vpc$ANC >= -1e-6 * max(sim_vpc$ANC)))
+
+# Centre-of-distribution checks against Park 2022 Figure 3 (VPC):
+# baseline median ~5.34, cycle 1 nadir around days 12-16 (~1.5-2.6), recovery
+# near day 28 (~3.4-4.8).
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(ANC, 0.05),
+    Q50 = quantile(ANC, 0.50),
+    Q95 = quantile(ANC, 0.95),
+    .groups = "drop"
+  )
+
+med_d0 <- vpc_summary$Q50[vpc_summary$time == 0]
+med_c1_nadir <- min(vpc_summary$Q50[vpc_summary$time >= 10 & vpc_summary$time <= 18])
+med_c1_rec <- vpc_summary$Q50[vpc_summary$time == 28]
+stopifnot(
+  med_d0 > 4.5 && med_d0 < 6.2,
+  med_c1_nadir > 1.0 && med_c1_nadir < 3.0,
+  med_c1_rec > 3.2 && med_c1_rec < 5.0,
+  med_c1_nadir < med_c1_rec
+)
+```
+
+## Replication of Figure 3: Visual predictive check
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Park 2022: VPC of ANC (10^9 cells/L) over six 28-day cycles.
+ggplot(vpc_summary, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "black", linewidth = 0.9) +
+  geom_line(aes(y = Q05), linetype = "dashed", color = "black") +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "black") +
+  geom_hline(yintercept = 0.5, linetype = "dotted", color = "firebrick") +
+  labs(
+    x = "Time (Days)",
+    y = "ANC (10^9 cells/L)",
+    title = "Figure 3 replication -- Simulated ANC VPC (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 3 of Park 2022 (n = 173 virtual NSCLC patients, 6 full-dose cycles, no G-CSF rescue)."
+  ) +
+  theme_bw()
+```
+
+## Replication of Figure 4: Covariate-stratified mean ANC trajectories
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+# Replicates Figure 4a and 4b of Park 2022: mean predicted ANC by sex and DM status.
+strat_sex <- sim_vpc |>
+  dplyr::group_by(time, group = sex_label) |>
+  dplyr::summarise(mean_anc = mean(ANC), .groups = "drop") |>
+  dplyr::mutate(panel = "(a) Sex")
+
+strat_dm <- sim_vpc |>
+  dplyr::group_by(time, group = dm_label) |>
+  dplyr::summarise(mean_anc = mean(ANC), .groups = "drop") |>
+  dplyr::mutate(panel = "(b) Diabetes mellitus")
+
+strat_all <- dplyr::bind_rows(strat_sex, strat_dm)
+
+# Check cycle-1 mean nadir direction matches Park 2022 Figure 4a and 4b:
+# female < male and non-DM < DM.
+m_sex_c1 <- strat_sex |>
+  dplyr::filter(time >= 10, time <= 18) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(nadir = min(mean_anc), .groups = "drop")
+m_dm_c1 <- strat_dm |>
+  dplyr::filter(time >= 10, time <= 18) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(nadir = min(mean_anc), .groups = "drop")
+
+stopifnot(
+  m_sex_c1$nadir[m_sex_c1$group == "Female"] < m_sex_c1$nadir[m_sex_c1$group == "Male"],
+  m_dm_c1$nadir[m_dm_c1$group == "Non-DM"] < m_dm_c1$nadir[m_dm_c1$group == "DM"]
+)
+
+ggplot(strat_all, aes(x = time, y = mean_anc, color = group)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(
+    x = "Time (Day)",
+    y = "Mean predicted ANC (10^9 cells/L)",
+    color = "Subgroup",
+    title = "Figure 4 replication -- Mean ANC trajectories by sex and DM status",
+    caption = "Replicates Figure 4a (sex) and Figure 4b (diabetes mellitus) of Park 2022."
+  ) +
+  theme_bw()
+```
+
+## Replication of Figure 5 dosing scenario: Grade 3/4 neutropenia risk
+
+Park 2022 Figure 5 illustrates the Shiny decision-support tool for a male
+non-DM patient with BSA = 2.3 m^2 receiving two cycles (day 0 and day 29) of
+paclitaxel 402.5 mg (175 mg/m^2) and cisplatin 172.5 mg (75 mg/m^2) with
+baseline ANC = 4.72 x 10^9 cells/L. Below we simulate a 150-subject prior
+predictive distribution (population IIV without MAP updating) for that exact
+dosing regimen to illustrate the predicted ANC envelope and cycle-level grade 3
+(ANC < 1.0 x 10^9 cells/L) and grade 4 (ANC < 0.5 x 10^9 cells/L) probabilities.
+
+```{r figure-5, fig.width = 7, fig.height = 4.2}
+set.seed(20220505)
+n_fig5 <- 150L
+id_fig5 <- seq_len(n_fig5)
+
+ev_fig5 <- dplyr::bind_rows(
+  tidyr::crossing(id = id_fig5, time = c(0, 29)) |>
+    dplyr::mutate(amt = 402.5, evid = 1L, cmt = "depot_kpd_paclitaxel"),
+  tidyr::crossing(id = id_fig5, time = c(0, 29)) |>
+    dplyr::mutate(amt = 172.5, evid = 1L, cmt = "depot_kpd_cisplatin"),
+  tidyr::crossing(id = id_fig5, time = seq(0, 120, by = 1)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "circ")
+) |>
+  dplyr::mutate(SEXF = 0, DIS_DIAB = 0, CONMED_GCSF = 0) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig5 <- rxode2::rxSolve(mod, events = ev_fig5) |>
+  as.data.frame()
+
+fig5_sum <- sim_fig5 |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(ANC, 0.05),
+    Q50 = quantile(ANC, 0.50),
+    Q95 = quantile(ANC, 0.95),
+    .groups = "drop"
+  )
+
+grade_prob <- sim_fig5 |>
+  dplyr::mutate(
+    interval = dplyr::case_when(
+      time <= 29 ~ "0-29 days",
+      time <= 59 ~ "29-59 days",
+      TRUE ~ "59-120 days"
+    )
+  ) |>
+  dplyr::group_by(interval, id) |>
+  dplyr::summarise(min_anc = min(ANC), .groups = "drop") |>
+  dplyr::group_by(interval) |>
+  dplyr::summarise(
+    prob_g3 = mean(min_anc < 1.0),
+    prob_g4 = mean(min_anc < 0.5),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(interval = factor(interval, levels = c("0-29 days", "29-59 days", "59-120 days"))) |>
+  dplyr::arrange(interval)
+
+grade_prob |>
+  dplyr::mutate(
+    prob_g3 = sprintf("%.2f", prob_g3),
+    prob_g4 = sprintf("%.2f", prob_g4)
+  ) |>
+  dplyr::rename(
+    "Time interval" = interval,
+    "P(Grade 3+, ANC < 1.0)" = prob_g3,
+    "P(Grade 4, ANC < 0.5)" = prob_g4
+  ) |>
+  knitr::kable(caption = "Prior-predictive neutropenia probabilities for the Figure 5 dosing scenario (BSA 2.3 m^2, male non-DM, days 0 and 29).")
+
+ggplot(fig5_sum, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "skyblue", alpha = 0.35) +
+  geom_line(color = "navy", linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "firebrick") +
+  labs(
+    x = "Time (Days)",
+    y = "ANC (10^9 cells/L)",
+    title = "Figure 5 scenario -- Prior-predictive ANC trajectory (BSA = 2.3 m^2)",
+    caption = "Replicates the two-cycle dosing scenario of Park 2022 Figure 5 without patient-specific MAP updating; dashed red line marks grade 4 neutropenia (0.5 x 10^9 cells/L)."
+  ) +
+  theme_bw()
+```
+
+# Why there is no PKNCA section
+
+Park 2022 is a kinetic-pharmacodynamic (K-PD) myelosuppression model developed
+without drug concentration measurements: paclitaxel and cisplatin exposures are
+represented solely by virtual biophase amounts (`depot_kpd_paclitaxel`,
+`depot_kpd_cisplatin`) and virtual infusion rates (`mg/day`), and the sole
+observed variable is the absolute neutrophil count (`ANC = circ`, in
+10^9 cells/L). The paper reports no pharmacokinetic NCA metrics. Validation
+therefore focuses on the Friberg steady-state hold, perturbation recovery,
+exact K-PD exponential decay, covariate nadir ordering, G-CSF stimulation
+dynamics, and reproduction of Figures 3, 4 and 5.
+
+# Assumptions and deviations
+
+- **Additive hyperbolic Minto response surface (`U50 = 1`, `p = 1`)**: Equation
+  (11) of Park 2022 states the general Minto response surface containing `U50`
+  and steepness `p`. In Results Section 3.2, the authors constrain
+  `IR50,p = IR50,c = IR50` (making `U50` mathematically confounded with
+  `IR50`), and Table 2 reports only `IR50` with no estimate for `U50` or `p`.
+  The packaged model sets `U50 = 1` and `p = 1` (`edrug = 1 - u_drug / (1 + u_drug)`),
+  which reproduces the nadirs, recovery trajectories, and neutropenia risk levels
+  shown in Figures 3, 4 and 5.
+- **Bolus K-PD input vs. clinical 3-h infusions**: Clinically, paclitaxel
+  (175 mg/m^2) and cisplatin (75 mg/m^2) were administered as 3-h IV infusions
+  on days 1 and 2 of each 28-day cycle (Methods Section 2.1), whereas the K-PD
+  model specifies bolus input into the virtual compartments (Methods Section
+  2.2.2, Equations 8-9). Total administered doses in mg (`dose_per_BSA * BSA`)
+  are delivered as boluses into `depot_kpd_paclitaxel` and `depot_kpd_cisplatin`.
+- **Concomitant G-CSF indicator and interpolation**: `CONMED_GCSF` encodes the
+  paper's binary indicator `GCSF` (1 for 1.5 days following filgrastim or
+  lenograstim administration, 0 otherwise; Results Section 3.3). Simulations
+  that toggle `CONMED_GCSF` within a subject pass `covsInterpolation = "locf"`
+  so each record's indicator holds until the next timestamp. The Figure 3 and 4
+  virtual cohort simulations hold `CONMED_GCSF = 0` and do not simulate
+  reactive 25% dose reductions or G-CSF rescue (which occurred in 37/173
+  patients in the clinical cohort); simulated cycle nadirs are therefore
+  slightly lower than the empirical averages plotted in Figures 3 and 4.
+- **Log-normal IIV variance conversion**: Table 2 prints exponential IIVs as
+  CV%; these are encoded on the variance scale as `omega^2 = log(CV^2 + 1)`.
+  Note that `KDEp` (95.6% CV) and `KDEc` (92.0% CV) have large IIVs, as
+  reported in Table 2.
+- **Covariate independence in virtual cohort**: Table 3 notes that patients
+  with diabetes mellitus had slightly higher mean BSA (1.76 vs. 1.68 m^2) and
+  age (64.5 vs. 60.2 years) than non-DM patients. The virtual cohort draws BSA
+  independently across sex and DM strata.
+- **Errata check**: No erratum or correction notice was recorded in the PMC
+  full-text record (`PMC9145791.1`) as of 2026-12-27.

@@ -7542,6 +7542,8 @@ navbar:
         href: articles/deJonge_2005_paclitaxel.html
       - text: "Paclitaxel (vanEijk 2022)"
         href: articles/vanEijk_2022_paclitaxel.html
+      - text: "Paclitaxel cisplatin (Park 2022)"
+        href: articles/Park_2022_paclitaxel_cisplatin.html
       - text: "Paclitaxel human pbpk (Fu 2019)"
         href: articles/Fu_2019_paclitaxel_pbpk.html
       - text: "Paclitaxel liposomal (Zhou 2020)"
@@ -13876,6 +13878,7 @@ articles:
   - articles/Park_2001_ketoprofen
   - articles/Park_2014_SKL10406
   - articles/Park_2014_triflusal
+  - articles/Park_2022_paclitaxel_cisplatin
   - articles/Park_2023_bevacizumab
   - articles/Park_2023_everolimus
   - articles/Park_2023_mycophenolic_acid
