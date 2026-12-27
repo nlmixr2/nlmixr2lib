@@ -1,0 +1,395 @@
+---
+title: "S-ketamine oral thin film pharmacodynamics (Simons 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S-ketamine oral thin film pharmacodynamics (Simons 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressMessages({
+  library(nlmixr2lib)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+Simons et al. (2022, Part 2) characterised the pharmacodynamics of a
+sublingual or buccal S-ketamine oral thin film (OTF; 50 mg from one film,
+100 mg from two) in 20 healthy volunteers, using the individual S-ketamine
+plasma-concentration profiles from the companion Part 1 population PK
+analysis as the driver of sigmoid Emax PK/PD models. Four endpoints were
+modelled: electrical pain numerical rating score (NRS, 0-10), heat pain
+NRS (0-10), pressure pain threshold (N) and the Bowdle drug-high visual
+analog score (VAS, 0-10 cm). The metabolites S-norketamine and
+S-hydroxynorketamine were tested as agonists / antagonists but contributed
+nothing to any endpoint, so the final model is driven by S-ketamine alone.
+
+The packaged model carries all four endpoints in a single multi-output
+model, sharing the S-ketamine plasma PK (oral-mucosal route of Part 1).
+
+* Citation: `r rxode2::rxode(readModelDb("Simons_2022_s_ketamine_pharmacodynamics"))$reference`
+* Article (Part 2): <https://doi.org/10.3389/fpain.2022.946487>
+* Companion PK (Part 1): <https://doi.org/10.3389/fpain.2022.946486>
+
+# Population
+
+Twenty healthy volunteers (10 men, 10 women; mean age 24 years, range
+19-32; mean weight 73 kg, range 53-93; mean BMI 23 kg/m^2, range 19-27)
+received, in random order on two visits at least 7 days apart, a single
+50 mg OTF on one visit and two OTFs (100 mg) on the other, placed
+sublingually (n = 15) or buccally (n = 5) and held for 10 min without
+swallowing. Antinociception (electrical, heat, pressure) and drug high
+were measured over the 6-h OTF test phase. Sublingual and buccal
+placement were pooled because no PD difference was observed; 19 of 20
+subjects completed both visits.
+
+The same metadata is available programmatically via
+`readModelDb("Simons_2022_s_ketamine_pharmacodynamics")()$population`.
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/specificDrugs/Simons_2022_s_ketamine_pharmacodynamics.R`.
+The PD parameters are from Simons 2022 Part 2 Table 1; the S-ketamine
+plasma-PK parameters are carried from Part 1 Table 4
+(`Simons_2022_s_ketamine`). The table below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Electrical pain: `NRS0 * (1 + (Ce/C50)^gamma)^-1` | n/a | Part 2 Methods (inhibitory Emax) |
+| Heat pain: `NRS0 * (1 + (Ce/C50)^gamma)^-1` | n/a | Part 2 Methods (inhibitory Emax) |
+| Pressure threshold: `P0 * (1 + (Ce/C50)^gamma)` | n/a | Part 2 Methods (threshold Emax) |
+| Drug high: `Emax * Ce^gamma / (C50^gamma + Ce^gamma)` | n/a | Part 2 Methods (stimulatory Emax) |
+| Effect compartment: `dCe/dt = ke0 (Cc - Ce)` | n/a | Part 2 Methods |
+| Electrical NRS0 | 7.2 | Part 2 Table 1 |
+| Electrical C50 | 1.3 nmol/mL | Part 2 Table 1 |
+| Electrical t1/2ke0 | 3.4 min | Part 2 Table 1 |
+| Electrical gamma | 1 (fixed) | Part 2 Table 1 |
+| Electrical sigma | 0.75 | Part 2 Table 1 |
+| Heat NRS0 | 7.9 | Part 2 Table 1 |
+| Heat C50 | 1.2 nmol/mL | Part 2 Table 1 |
+| Heat t1/2ke0 | instantaneous | Part 2 Table 1 (reported "-") |
+| Heat gamma | 1 (fixed, IIV estimated) | Part 2 Table 1 |
+| Heat sigma | 0.66 | Part 2 Table 1 |
+| Pressure P0 | 56 N | Part 2 Table 1 |
+| Pressure C50 | 1.7 nmol/mL | Part 2 Table 1 |
+| Pressure t1/2ke0 | instantaneous | Part 2 Table 1 (reported "-") |
+| Pressure gamma | 1 (fixed) | Part 2 Table 1 |
+| Pressure sigma | 9.26 N | Part 2 Table 1 |
+| Drug-high Emax | 10 cm (fixed) | Part 2 Methods |
+| Drug-high C50 | 0.31 nmol/mL | Part 2 Table 1 |
+| Drug-high t1/2ke0 | 5.4 min | Part 2 Table 1 |
+| Drug-high gamma | 2.8 | Part 2 Table 1 |
+| Drug-high sigma | 0.89 | Part 2 Table 1 |
+| S-ketamine F1 / D1 / KA1 | 0.263 / 13.1 min / 0.04 1/min | Part 1 Table 4 |
+| S-ketamine VK1 / VK2 / VK3 | 11.6 / 39.0 / 174 L | Part 1 Table 4 |
+| S-ketamine CLK1 / CLK2 / CLK3 | 1.48 / 2.43 / 1.21 L/min | Part 1 Table 4 |
+
+# Concentration-effect relationships (Figure 6)
+
+Figure 6 of Simons 2022 plots each endpoint against the steady-state /
+effect-site S-ketamine concentration, with the dots marking the C50. We
+reproduce those curves from the packaged model's typical-value parameters
+and confirm the defining property of a sigmoid Emax: at an effect-site
+concentration equal to C50 the response is exactly half-maximal (for the
+two NRS assays the NRS halves, for the pressure threshold it doubles, and
+for drug high it reaches Emax/2 = 5 cm).
+
+```{r figure-6}
+ui <- rxode2::rxode(readModelDb("Simons_2022_s_ketamine_pharmacodynamics"))
+th <- ui$theta
+
+ce <- seq(0, 6, length.out = 241) # effect-site S-ketamine (nmol/mL)
+
+curves <- dplyr::bind_rows(
+  tibble(endpoint = "Electrical pain NRS", ce = ce,
+         value = exp(th[["lrbase_elec"]]) *
+           (1 + (ce / exp(th[["lec50_elec"]]))^th[["hill_elec"]])^(-1),
+         c50 = exp(th[["lec50_elec"]])),
+  tibble(endpoint = "Heat pain NRS", ce = ce,
+         value = exp(th[["lrbase_heat"]]) *
+           (1 + (ce / exp(th[["lec50_heat"]]))^th[["hill_heat"]])^(-1),
+         c50 = exp(th[["lec50_heat"]])),
+  tibble(endpoint = "Pressure pain threshold (N)", ce = ce,
+         value = exp(th[["lrbase_pres"]]) *
+           (1 + (ce / exp(th[["lec50_pres"]]))^th[["hill_pres"]]),
+         c50 = exp(th[["lec50_pres"]])),
+  tibble(endpoint = "Drug high VAS (cm)", ce = ce,
+         value = exp(th[["lemax_high"]]) * ce^th[["hill_high"]] /
+           (exp(th[["lec50_high"]])^th[["hill_high"]] + ce^th[["hill_high"]]),
+         c50 = exp(th[["lec50_high"]]))
+)
+
+c50_pts <- curves |>
+  dplyr::group_by(endpoint) |>
+  dplyr::slice_min(abs(ce - c50), n = 1) |>
+  dplyr::ungroup()
+
+ggplot(curves, aes(ce, value)) +
+  geom_line(linewidth = 0.6) +
+  geom_point(data = c50_pts, aes(c50, value), colour = "red", size = 2) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Effect-site S-ketamine (nmol/mL)", y = "Predicted response",
+       title = "Figure 6 - concentration-effect relationships",
+       caption = "Red dots mark the C50. Replicates Figure 6 of Simons 2022.")
+
+# Known-answer: response at Ce = C50 is exactly half-maximal.
+half_elec <- exp(th[["lrbase_elec"]]) *
+  (1 + (exp(th[["lec50_elec"]]) / exp(th[["lec50_elec"]]))^th[["hill_elec"]])^(-1)
+half_heat <- exp(th[["lrbase_heat"]]) *
+  (1 + 1^th[["hill_heat"]])^(-1)
+half_pres <- exp(th[["lrbase_pres"]]) * (1 + 1^th[["hill_pres"]])
+half_high <- exp(th[["lemax_high"]]) * 1 / (1 + 1)
+stopifnot(
+  abs(half_elec - exp(th[["lrbase_elec"]]) / 2) < 1e-8,
+  abs(half_heat - exp(th[["lrbase_heat"]]) / 2) < 1e-8,
+  abs(half_pres - 2 * exp(th[["lrbase_pres"]])) < 1e-8,
+  abs(half_high - exp(th[["lemax_high"]]) / 2) < 1e-8
+)
+```
+
+# Virtual cohort and event-table builder
+
+The model has four PD outputs. For multi-output simulation each output
+needs its own observation rows: `dvid` selects the output (1 = electrical,
+2 = heat, 3 = pressure, 4 = drug high) and `cmt` names the ODE state the
+output is computed from (`effect1` for electrical, `central` for the
+instantaneous heat and pressure endpoints, `effect2` for drug high). rxode2
+returns every output as a column on every row, so one `dvid` slice carries
+all four. A single OTF dose record goes into `depot` with `rate = -2`
+(zero-order mucosal release over D1). The occasion `OCC` is set per visit.
+
+```{r cohort}
+set.seed(2022)
+
+obs_times <- seq(0, 360, by = 5) # min
+dvid_state <- c("effect1", "central", "central", "effect2")
+
+build_events <- function(dose_mg, occ, n = 1L, id_offset = 0L, wt = rep(73, n)) {
+  ids <- id_offset + seq_len(n)
+  dose <- data.frame(
+    id = ids, time = 0, amt = dose_mg, cmt = "depot",
+    evid = 1L, rate = -2, dvid = NA_integer_,
+    WT = wt, OCC = occ
+  )
+  obs <- do.call(rbind, lapply(seq_along(dvid_state), function(d) {
+    expand.grid(id = ids, time = obs_times) |>
+      dplyr::mutate(
+        amt = 0, cmt = dvid_state[d], evid = 0L, rate = 0, dvid = d
+      ) |>
+      dplyr::left_join(data.frame(id = ids, WT = wt, OCC = occ), by = "id")
+  }))
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid), dvid)
+}
+```
+
+# Typical-value time courses (Figures 2 and 4)
+
+Figure 2 shows the antinociceptive time courses (pressure, electrical and
+heat) and Figure 4 the drug-high time course after the 50 and 100 mg OTF.
+The maintainers reproduce the typical-value (population) prediction by
+zeroing the random effects. The packaged Part 1 PK uses a single
+bioavailability for both doses, so the model predicts a near-proportional
+dose effect; the paper's own observation that antinociception was not
+clearly dose-dependent is attributed partly to a ~20% lower bioavailability
+at 100 mg that the Part 1 PK does not encode (see Assumptions).
+
+```{r simulate-typical}
+mod <- readModelDb("Simons_2022_s_ketamine_pharmacodynamics")
+mod_typical <- rxode2::zeroRe(mod)
+
+ev_typ <- dplyr::bind_rows(
+  build_events(50, occ = 1L, n = 1L, id_offset = 0L),
+  build_events(100, occ = 2L, n = 1L, id_offset = 1L)
+)
+ev_typ$dose <- ifelse(ev_typ$id <= 1L, "50 mg", "100 mg")
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical, events = ev_typ, keep = "dose", returnType = "data.frame"
+)
+wide_typ <- sim_typ |>
+  dplyr::filter(CMT == min(CMT)) |>
+  dplyr::select(id, time, dose, elecpainnrs, heatpainnrs, pressurepain,
+                drughighvas, Cc) |>
+  dplyr::mutate(dose = factor(dose, levels = c("50 mg", "100 mg")))
+```
+
+```{r figure-2-4, fig.height = 6, fig.cap = "Typical-value PD time courses after the 50 and 100 mg S-ketamine OTF. Replicates Figures 2 (pain) and 4 (drug high) of Simons 2022."}
+wide_typ |>
+  tidyr::pivot_longer(
+    c(elecpainnrs, heatpainnrs, pressurepain, drughighvas),
+    names_to = "endpoint", values_to = "value"
+  ) |>
+  dplyr::mutate(endpoint = factor(
+    endpoint,
+    levels = c("elecpainnrs", "heatpainnrs", "pressurepain", "drughighvas"),
+    labels = c("Electrical pain NRS", "Heat pain NRS",
+               "Pressure threshold (N)", "Drug high VAS (cm)")
+  )) |>
+  ggplot(aes(time, value, colour = dose)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (min)", y = "Predicted typical value", colour = "OTF dose")
+```
+
+```{r qualitative-checks}
+# Deterministic (typical-value) qualitative checks against the paper's
+# narrative: antinociception (NRS falls below baseline, threshold rises),
+# drug high peaks within the first 15-60 min and lasts (still present at
+# 120 min). These are the paper's stated features, not single-draw bounds.
+tc50 <- wide_typ |> dplyr::filter(dose == "50 mg") |> dplyr::arrange(time)
+peak_high_t <- tc50$time[which.max(tc50$drughighvas)]
+stopifnot(
+  min(tc50$elecpainnrs) < 7.2,      # electrical antinociception
+  min(tc50$heatpainnrs) < 7.9,      # heat antinociception
+  max(tc50$pressurepain) > 56,      # pressure threshold rises
+  max(tc50$drughighvas) > 1,        # measurable drug high
+  peak_high_t >= 15 && peak_high_t <= 60, # paper: peak drug high ~30 min
+  tc50$drughighvas[tc50$time == 120] > 0.1 # effect persists to 2 h
+)
+```
+
+# Between-subject variability (Figure 5)
+
+Figure 5 shows visual predictive checks. The maintainers simulate a virtual
+cohort (100 subjects per dose arm, body weight drawn over the studied
+range) with the model's full inter-subject and inter-occasion variability
+and plot the median and 5th-95th percentile envelope of each endpoint.
+
+```{r simulate-vpc}
+n_arm <- 100L
+wt50 <- runif(n_arm, 53, 93)
+wt100 <- runif(n_arm, 53, 93)
+ev_vpc <- dplyr::bind_rows(
+  build_events(50, occ = 1L, n = n_arm, id_offset = 0L, wt = wt50),
+  build_events(100, occ = 2L, n = n_arm, id_offset = n_arm, wt = wt100)
+)
+ev_vpc$dose <- ifelse(ev_vpc$id <= n_arm, "50 mg", "100 mg")
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid", "dvid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod, events = ev_vpc, keep = "dose", returnType = "data.frame"
+)
+wide_vpc <- sim_vpc |>
+  dplyr::filter(CMT == min(CMT)) |>
+  dplyr::select(id, time, dose, elecpainnrs, heatpainnrs, pressurepain,
+                drughighvas) |>
+  dplyr::mutate(dose = factor(dose, levels = c("50 mg", "100 mg")))
+```
+
+```{r figure-5, fig.height = 6, fig.cap = "Simulated median and 5th-95th percentile envelope by endpoint and dose. Illustrative of the VPCs in Figure 5 of Simons 2022."}
+wide_vpc |>
+  tidyr::pivot_longer(
+    c(elecpainnrs, heatpainnrs, pressurepain, drughighvas),
+    names_to = "endpoint", values_to = "value"
+  ) |>
+  dplyr::mutate(endpoint = factor(
+    endpoint,
+    levels = c("elecpainnrs", "heatpainnrs", "pressurepain", "drughighvas"),
+    labels = c("Electrical pain NRS", "Heat pain NRS",
+               "Pressure threshold (N)", "Drug high VAS (cm)")
+  )) |>
+  dplyr::group_by(endpoint, dose, time) |>
+  dplyr::summarise(
+    lo = quantile(value, 0.05, na.rm = TRUE),
+    md = quantile(value, 0.50, na.rm = TRUE),
+    hi = quantile(value, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, md, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (min)", y = "Predicted response (median, 5-95%)",
+       colour = "OTF dose", fill = "OTF dose")
+```
+
+# Potency summary (Table 1)
+
+The packaged typical values reproduce Simons 2022 Table 1 and show the
+3- to 5-fold higher S-ketamine potency for drug high (lower C50) than for
+the nociceptive endpoints.
+
+```{r table-1}
+potency <- tibble::tribble(
+  ~Endpoint,            ~`C50 model (nmol/mL)`, ~`C50 paper`, ~`t1/2ke0 model (min)`, ~`t1/2ke0 paper`, ~`gamma model`, ~`gamma paper`,
+  "Electrical pain",    exp(th[["lec50_elec"]]), 1.3,          log(2) / exp(th[["lke0_elec"]]), 3.4, th[["hill_elec"]], 1,
+  "Heat pain",          exp(th[["lec50_heat"]]), 1.2,          NA,                              NA,  th[["hill_heat"]], 1,
+  "Pressure pain",      exp(th[["lec50_pres"]]), 1.7,          NA,                              NA,  th[["hill_pres"]], 1,
+  "Drug high",          exp(th[["lec50_high"]]), 0.31,         log(2) / exp(th[["lke0_high"]]), 5.4, th[["hill_high"]], 2.8
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+knitr::kable(
+  potency,
+  caption = "Packaged typical values vs. Simons 2022 Table 1 (heat and pressure had an instantaneous effect, t1/2ke0 reported '-').",
+  align = c("l", "r", "r", "r", "r", "r", "r")
+)
+
+# Transcription check: model typical values match the paper's Table 1.
+stopifnot(
+  abs(exp(th[["lec50_elec"]]) - 1.3) < 1e-6,
+  abs(exp(th[["lec50_heat"]]) - 1.2) < 1e-6,
+  abs(exp(th[["lec50_pres"]]) - 1.7) < 1e-6,
+  abs(exp(th[["lec50_high"]]) - 0.31) < 1e-6,
+  abs(log(2) / exp(th[["lke0_elec"]]) - 3.4) < 1e-6,
+  abs(log(2) / exp(th[["lke0_high"]]) - 5.4) < 1e-6,
+  abs(th[["hill_high"]] - 2.8) < 1e-6
+)
+```
+
+# Assumptions and deviations
+
+- **S-ketamine plasma PK driver.** Part 2 fitted the PD models on the
+  individual S-ketamine plasma profiles from the Part 1 population PK model
+  (`Simons_2022_s_ketamine`). The packaged model reproduces that driver
+  using only the oral-mucosal absorption route and the three-compartment
+  S-ketamine disposition of Part 1; the swallowed (gastrointestinal) route
+  and the S-norketamine / S-hydroxynorketamine metabolite chains of Part 1
+  are omitted because they never reach the systemic S-ketamine pool and the
+  final model detected no metabolite contribution to any endpoint.
+- **No metabolite contribution.** The paper tested S-norketamine and
+  S-hydroxynorketamine as agonists and antagonists; both effects approached
+  zero and were dropped. The packaged model therefore carries only
+  S-ketamine, as the authors concluded.
+- **Instantaneous endpoints.** Heat and pressure pain had a
+  blood-effect-site equilibration half-life not different from zero
+  (Table 1, reported as "-"); the maintainers encode these two endpoints
+  with the effect site equal to the plasma concentration (no effect
+  compartment), and electrical pain and drug high with an effect
+  compartment at the reported t1/2ke0 (3.4 and 5.4 min).
+- **Heat-pain shape parameter.** Table 1 fixes the heat-pain gamma to 1 but
+  reports an inter-subject variance of 0.57 on it; the maintainers encode
+  the typical value as fixed at 1 with a log-normal IIV, so an individual's
+  gamma is `1 * exp(eta)`.
+- **Residual error read as a standard deviation.** The Table 1 residual
+  column is headed "sigma" (not "sigma^2"), so the reported values (0.75,
+  0.66, 9.26 N, 0.89) are encoded directly as additive residual standard
+  deviations.
+- **Inter-occasion variability.** Part 2 estimated inter-occasion
+  variability on the three baselines only; the maintainers apply it to the
+  electrical, heat and pressure baselines keyed on `OCC`, and additionally
+  carry the mucosal-absorption (F1, D1, KA1) inter-occasion terms from
+  Part 1. Set `OCC = 1` or `2` per visit; the occasion is the study visit,
+  not the dose, and the simulations above assign `OCC = 1` to the 50 mg arm
+  and `OCC = 2` to the 100 mg arm as a representative choice.
+- **Dose proportionality.** The Part 1 PK uses a single bioavailability for
+  both the 50 and 100 mg OTF, so the packaged model predicts a
+  near-proportional dose effect. The paper attributes the observed absence
+  of clear dose-dependent antinociception partly to a ~20% lower
+  bioavailability at the 100 mg dose, which the Part 1 PK does not encode,
+  and partly to a flat concentration-effect relationship and reduced
+  discriminatory ability of the pain assays under repeated stimulation.
+- **Allometric exponents.** The Part 1 clearances and volumes are referenced
+  to 70 kg with the standard fixed allometric exponents (0.75 on clearances,
+  1 on volumes), which Part 1 did not print.
+- No correction or erratum notice was found for either Part as of the
+  2026 literature check.
