@@ -3403,7 +3403,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability output for ROC-style logistic PD models.
 - **Source aliases:** none.
-- **Example models:** `Shin_2014_sevoflurane.R`.
+- **Example models:** `Shin_2014_sevoflurane.R`, `Koo_2012_propofol.R`.
+
+### prob_ror (**probability of recovery of responsiveness to verbal commands**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex`; this entry documents the clinical endpoint. The time-varying probability that a patient emerging from general anesthesia responds to loud verbal commands (eye-opening to verbal command, recovery of responsiveness / ROR), modeled as a decreasing sigmoid Emax function of hypnotic effect-site concentration (`1 - Ce^gamma / (Ce50^gamma + Ce^gamma)`).
+- **Source aliases:** `Prob` / `Probability of recovery of responsiveness` -- Kim 2022 Methods Equations 1-2.
+- **Example models:** `Kim_2022_remimazolam.R` (founding example; remimazolam effect-site concentration from the Schuttler 2020 three-compartment + `ke0` backbone driving `prob_ror` with linear age dependence on `Ce50,ROR`, log-normal IIV on `Ce50,ROR`, and Hill steepness 32.3).
+- **Notes:** Distinct from `prob_roc` (recovery of consciousness, e.g. OAA/S >= 3 in `Koo_2012_propofol.R`): Kim 2022 Discussion explicitly distinguishes responsiveness to loud verbal stimuli (LOR / ROR) from consciousness (LOC / ROC), noting that effect-site concentrations for unresponsiveness and loss/recovery of consciousness can differ. Like `prob_roc`, the source analysis uses an exact Bernoulli likelihood (`LIKELIHOOD LAPLACE METHOD = conditional` in NONMEM) with no observation residual error, so the packaged model exposes a tiny placeholder additive residual SD (`addSd_prob_ror`) flagged as non-source-derived.
 
 ### prob_acr20 (**canonical longitudinal ACR20 responder probability output**)
 - **Type:** compartment
