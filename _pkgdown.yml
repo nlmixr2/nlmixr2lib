@@ -2456,8 +2456,14 @@ navbar:
         href: articles/Yang_2024_dabigatran.html
       - text: "Dabigatran ECT (Liesenfeld 2006)"
         href: articles/Liesenfeld_2006_dabigatran.html
+      - text: "Dabigatran ECT (Mitchell 2022)"
+        href: articles/Mitchell_2022_dabigatran.html
       - text: "Dabigatran aPTT (Liesenfeld 2006)"
         href: articles/Liesenfeld_2006_dabigatran.html
+      - text: "Dabigatran aPTT (Mitchell 2022)"
+        href: articles/Mitchell_2022_dabigatran.html
+      - text: "Dabigatran dTT (Mitchell 2022)"
+        href: articles/Mitchell_2022_dabigatran.html
       - text: "Dabigatran healthy (Liu 2022)"
         href: articles/Liu_2022_dabigatran.html
       - text: "Dabigatran sheep (Eaton 2025)"
@@ -13610,6 +13616,7 @@ articles:
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
   - articles/Mistry_2018_melanoma_lesion_dynamics
+  - articles/Mitchell_2022_dabigatran
   - articles/Mitra_2026_ziftomenib
   - articles/Miura_2026_pulmonary_arterial_hypertension
   - articles/Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny

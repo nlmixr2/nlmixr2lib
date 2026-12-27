@@ -1,0 +1,349 @@
+---
+title: "Pediatric dabigatran coagulation-time PD (Mitchell 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pediatric dabigatran coagulation-time PD (Mitchell 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mitchell_2022_dabigatran_aPTT"))$reference`
+* Article: <https://doi.org/10.1055/s-0042-1744542> (open access, PMC9420551)
+
+Mitchell 2022 pooled five pediatric venous-thromboembolism trials to
+characterise how dabigatran prolongs three routine coagulation laboratory
+parameters:
+
+* **aPTT** (activated partial thromboplastin time), a nonlinear Emax
+  fold-increase from baseline;
+* **dTT** (diluted thrombin time), a linear fold-increase from baseline;
+* **ECT** (ecarin clotting time), a linear fold-increase from baseline with an
+  age effect on the slope.
+
+Each assay was modelled separately in NONMEM 7.3.0, so each is packaged as its
+own model file:
+`modellib("Mitchell_2022_dabigatran_aPTT")`,
+`modellib("Mitchell_2022_dabigatran_dTT")` and
+`modellib("Mitchell_2022_dabigatran_ECT")`.
+
+The analysis develops **no PK model**: it relates each coagulation time to the
+observed total dabigatran plasma concentration (parent plus acyl-glucuronide
+after alkaline cleavage). That concentration is supplied here as the
+time-varying covariate `CP_DABIGATRAN_NGML` (ng/mL). You can take it from any
+dabigatran PK model in the registry (for example the `Cc` of
+`Yang_2024_dabigatran` or `Liesenfeld_2013_dabigatran`, both in ng/mL) or from
+measured total concentrations.
+
+The three equations (Mitchell 2022 Supplementary Table S2, Figure 3), with
+`C = CP_DABIGATRAN_NGML`:
+
+```
+aPTT = baseline_aPTT * (1 + Emax * C / (EC50 + C))
+dTT  = baseline_dTT  * (1 + slope_dTT * C)
+ECT  = baseline_ECT  * (1 + slope_ECT9 * (AGE/9)^slope_age * C)
+```
+
+`baseline_aPTT` and `baseline_ECT` take a higher value below an estimated
+5.8-month age breakpoint; `dTT` has no age effect.
+
+# Population
+
+The analysis combined five trials (Mitchell 2022 Tables 1-2):
+
+* Three phase 2a studies: NCT02223260 (8 infants, birth to <1 year),
+  NCT01083732 (18 children, 1 to <12 years) and NCT00844415 (9 adolescents,
+  12 to <18 years).
+* Two phase 2b/3 studies: DIVERSITY/NCT01895777 (176 children, birth to
+  <18 years) and NCT02197416 (213 children, 3 months to <18 years).
+
+Children were dosed with oral dabigatran etexilate (capsules, pellets, or oral
+solution) under an age- and weight-based algorithm. Weights ranged 3.7-132 kg
+and ages from birth to <18 years. Per assay the analysis populations were
+aPTT 358 children / 2,925 measurements, dTT 324 / 2,348 and ECT 357 / 2,929.
+Baseline aPTT and ECT were slightly higher in children younger than 6 months,
+reflecting normal developmental hemostasis; dTT showed no age trend.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Driver `CP_DABIGATRAN_NGML` = total dabigatran plasma concentration | ng/mL | Methods; Figure 3 x-axis |
+| **aPTT** = baseline * (1 + Emax * C / (EC50 + C)) | | Table S2; Figure 3 |
+| `lbase` (baseline, age >= 5.8 mo) | 36.1 s | Table S2 |
+| `dlbase` (baseline, age < 5.8 mo) | 44.8 s | Table S2 |
+| `lec50` | 368 ng/mL | Table S2 |
+| `lemax` | 2.02 fold | Table S2 |
+| IIV baseline / Emax (CV, corr) | 0.285 / 0.749, -0.722 | Table S2 |
+| `propSd` | 0.178 | Table S2 |
+| **dTT** = baseline * (1 + slope * C) | | Table S2; Figure 3 |
+| `lbase` | 32.1 s | Table S2 |
+| `lslope` | 0.0037 per ng/mL (0.37%) | Table S2 |
+| IIV baseline / slope (CV, corr) | 0.067 / 0.301, -0.646 | Table S2 |
+| `propSd` | 0.107 | Table S2 |
+| **ECT** = baseline * (1 + slope9 * (AGE/9)^expo * C) | | Table S2; Figure 3 |
+| `lbase` (baseline, age >= 5.8 mo) | 36.4 s | Table S2 |
+| `dlbase` (baseline, age < 5.8 mo) | 39.9 s | Table S2 |
+| `lslope` (slope, 9-year reference) | 0.0073 per ng/mL (0.73%) | Table S2 |
+| `slope_age` (power exponent) | -0.063 | Table S2 |
+| IIV baseline / slope (CV, corr) | 0.199 / 0.450, -0.888 | Table S2 |
+| `propSd` | 0.114 | Table S2 |
+
+# Concentration-effect curves (Figure 3)
+
+```{r load}
+mod_aPTT <- rxode2::rxode2(readModelDb("Mitchell_2022_dabigatran_aPTT"))
+mod_dTT <- rxode2::rxode2(readModelDb("Mitchell_2022_dabigatran_dTT"))
+mod_ECT <- rxode2::rxode2(readModelDb("Mitchell_2022_dabigatran_ECT"))
+
+# Typical-value fold-increase from baseline over a concentration grid, as
+# plotted in Figure 3. The fold-increase = output / baseline, so for aPTT and
+# dTT it is age-independent (the baseline cancels); for ECT the slope varies
+# with age, so curves are drawn for 3 months, 1 year and 18 years.
+conc_grid <- seq(0, 600, by = 5)
+
+solve_fold <- function(mod, outname, age_years, base) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc_grid) - 1,
+    evid = 0L,
+    amt = 0,
+    CP_DABIGATRAN_NGML = conc_grid,
+    AGE = age_years
+  )
+  s <- rxode2::rxSolve(mod, events = ev, omega = NA, sigma = NA, returnType = "data.frame")
+  data.frame(conc = conc_grid, fold = s[[outname]] / base)
+}
+
+# Baselines (age >= 5.8 months) used to normalise to fold-increase.
+curves <- dplyr::bind_rows(
+  cbind(assay = "aPTT", group = "Children", solve_fold(mod_aPTT, "aPTT", 9, 36.1)),
+  cbind(assay = "dTT", group = "Children", solve_fold(mod_dTT, "dTT", 9, 32.1)),
+  # 3 months is below the 5.8-month breakpoint, so its own baseline is 39.9 s.
+  cbind(assay = "ECT", group = "3 months", solve_fold(mod_ECT, "ECT", 0.25, 39.9)),
+  cbind(assay = "ECT", group = "1 year", solve_fold(mod_ECT, "ECT", 1, 36.4)),
+  cbind(assay = "ECT", group = "18 years", solve_fold(mod_ECT, "ECT", 18, 36.4))
+)
+```
+
+```{r fig3, fig.width = 6, fig.height = 7}
+# Replicates Figure 3 of Mitchell 2022 (fold increases from baseline), children
+# curves only (the published adult comparator uses Maas 2013 parameters not
+# reported in this paper).
+ggplot(curves, aes(conc, fold, colour = group)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~assay, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Dabigatran concentration (ng/mL)",
+    y = "Fold increase from baseline",
+    colour = NULL,
+    caption = "Replicates Figure 3 of Mitchell 2022 (children)."
+  ) +
+  theme_bw()
+```
+
+# Validation
+
+These are closed-form concentration-effect equations with no dosing, so NCA
+does not apply (as for `Fuhr_2020_dabigatran`). The models are checked against
+their own baselines and against the published Figure 3 fold-increase curves.
+
+## Baselines at zero concentration
+
+With no dabigatran, each assay must return its baseline exactly, and the aPTT
+and ECT baselines must switch at the 5.8-month (0.483-year) breakpoint. This
+checks the transcription of the five baseline values.
+
+```{r baseline}
+base_at0 <- function(mod, outname, age_years) {
+  ev <- data.frame(id = 1L, time = 0, evid = 0L, amt = 0, CP_DABIGATRAN_NGML = 0, AGE = age_years)
+  s <- rxode2::rxSolve(mod, events = ev, omega = NA, sigma = NA, returnType = "data.frame")
+  s[[outname]]
+}
+
+baselines <- data.frame(
+  assay = c("aPTT", "aPTT", "dTT", "ECT", "ECT"),
+  age_group = c(">= 5.8 mo", "< 5.8 mo", "any", ">= 5.8 mo", "< 5.8 mo"),
+  model = c(
+    base_at0(mod_aPTT, "aPTT", 5), base_at0(mod_aPTT, "aPTT", 0.3),
+    base_at0(mod_dTT, "dTT", 5),
+    base_at0(mod_ECT, "ECT", 5), base_at0(mod_ECT, "ECT", 0.3)
+  ),
+  published = c(36.1, 44.8, 32.1, 36.4, 39.9)
+)
+baselines |>
+  dplyr::rename("Assay" = assay, "Age group" = age_group, "Model (s)" = model, "Table S2 (s)" = published) |>
+  knitr::kable(digits = 2)
+
+# Deterministic solve against the printed baselines; the only error is
+# floating point.
+stopifnot(isTRUE(all.equal(baselines$model, baselines$published, tolerance = 1e-6)))
+```
+
+## Fold increase against Figure 3 (known answer)
+
+The fold-increase at selected concentrations is read from Figure 3 and compared
+with the model. Because the fold-increase is the closed-form equation evaluated
+against its own hand computation, the agreement is exact to floating point for
+the equation check; the digitised figure values agree to within the reading
+error.
+
+```{r fig3-check}
+# Model fold increases at 200, 400, 600 ng/mL.
+pick <- function(df, cs) df$fold[match(cs, df$conc)]
+cs <- c(200, 400, 600)
+
+chk <- dplyr::bind_rows(
+  data.frame(assay = "aPTT", group = "Children", conc = cs,
+             model = pick(dplyr::filter(curves, assay == "aPTT"), cs),
+             hand = 1 + 2.02 * cs / (368 + cs),
+             figure = c(1.72, 2.05, 2.25)),
+  data.frame(assay = "dTT", group = "Children", conc = cs,
+             model = pick(dplyr::filter(curves, assay == "dTT"), cs),
+             hand = 1 + 0.0037 * cs,
+             figure = c(1.75, 2.50, 3.25)),
+  data.frame(assay = "ECT", group = "3 months", conc = cs,
+             model = pick(dplyr::filter(curves, assay == "ECT" & group == "3 months"), cs),
+             hand = 1 + 0.0073 * (0.25 / 9)^(-0.063) * cs,
+             figure = c(2.83, 4.66, 6.49)),
+  data.frame(assay = "ECT", group = "18 years", conc = cs,
+             model = pick(dplyr::filter(curves, assay == "ECT" & group == "18 years"), cs),
+             hand = 1 + 0.0073 * (18 / 9)^(-0.063) * cs,
+             figure = c(2.40, 3.80, 5.19))
+) |>
+  mutate(pct_vs_figure = 100 * (model - figure) / figure)
+
+chk |>
+  dplyr::rename(
+    "Assay" = assay, "Group" = group, "Conc (ng/mL)" = conc,
+    "Model fold" = model, "Hand fold" = hand, "Figure 3 fold" = figure,
+    "vs figure (%)" = pct_vs_figure
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 3, 3, 2, 1))
+
+# Equation check: the model must equal the closed form exactly.
+stopifnot(isTRUE(all.equal(chk$model, chk$hand, tolerance = 1e-6)))
+# Figure check: digitised fold increases agree to within reading error.
+stopifnot(all(abs(chk$pct_vs_figure) < 5))
+```
+
+## ECT age ordering
+
+The ECT slope decreases with age (negative power exponent), so among children
+above the 5.8-month baseline breakpoint (shared baseline 36.4 s) a younger child
+must have a higher ECT fold-increase than an older one at any positive
+concentration. This isolates and pins the sign of the slope age effect.
+
+```{r ect-order}
+f600 <- function(age) pick(solve_fold(mod_ECT, "ECT", age, 36.4), 600)
+ages_ord <- c(0.5, 1, 9, 18)
+ord <- data.frame(age_years = ages_ord, fold_600 = sapply(ages_ord, f600))
+ord |> dplyr::rename("Age (years)" = age_years, "ECT fold at 600 ng/mL" = fold_600) |> knitr::kable(digits = 2)
+stopifnot(all(diff(ord$fold_600) < 0))
+```
+
+# Illustrative cohort with inter-individual variability
+
+Each assay carries an omega block on its baseline and its drug-effect parameter.
+This section simulates 100 children at a 9-year reference age over the
+concentration grid and shows the median and 10th-90th percentile band of the
+predicted aPTT, to illustrate the fitted variability. It uses common random
+numbers (`rxSetSeed`) for reproducibility; the assertions are on the centre of
+the distribution, which is robust across rxode2 builds.
+
+```{r vpc, fig.width = 7, fig.height = 4}
+rxode2::rxSetSeed(42)
+n_sub <- 100
+conc_coarse <- seq(0, 600, by = 25)
+ev <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  data.frame(
+    id = i,
+    time = seq_along(conc_coarse) - 1,
+    evid = 0L,
+    amt = 0,
+    CP_DABIGATRAN_NGML = conc_coarse,
+    AGE = 9
+  )
+}))
+sim <- rxode2::rxSolve(mod_aPTT, events = ev, sigma = NA, returnType = "data.frame")
+
+band <- sim |>
+  dplyr::group_by(CP_DABIGATRAN_NGML) |>
+  dplyr::summarise(
+    p10 = quantile(aPTT, 0.10),
+    p50 = quantile(aPTT, 0.50),
+    p90 = quantile(aPTT, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(band, aes(CP_DABIGATRAN_NGML)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(y = p50), linewidth = 1, colour = "steelblue") +
+  labs(
+    x = "Dabigatran concentration (ng/mL)",
+    y = "aPTT (s)",
+    caption = "Simulated aPTT: median and 10th-90th percentile band, 100 children (age 9)."
+  ) +
+  theme_bw()
+
+# The simulated median at zero concentration should sit near the typical
+# baseline (36.1 s); the median at 600 ng/mL near the typical value
+# 36.1 * (1 + 2.02 * 600 / 968) = 81.3 s. Robust centre checks only.
+med0 <- band$p50[band$CP_DABIGATRAN_NGML == 0]
+med600 <- band$p50[band$CP_DABIGATRAN_NGML == 600]
+stopifnot(
+  abs(med0 - 36.1) / 36.1 < 0.15,
+  abs(med600 - 36.1 * (1 + 2.02 * 600 / 968)) / (36.1 * (1 + 2.02 * 600 / 968)) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+## PK layer not packaged
+
+Mitchell 2022 develops no PK model; it drives each coagulation time with the
+observed total dabigatran plasma concentration. The models therefore take
+`CP_DABIGATRAN_NGML` (ng/mL) as an external time-varying covariate. Supply it
+from a dabigatran popPK model (the `Cc` of `Yang_2024_dabigatran` or
+`Liesenfeld_2013_dabigatran`) or from measured total concentrations. This is a
+total, not unbound, concentration, so it is distinct from the unbound
+`CU_DABIGATRAN_UM` used by `Fuhr_2020_dabigatran`.
+
+## Age coding
+
+The baseline step for aPTT and ECT uses an estimated 5.8-month breakpoint; the
+model compares `AGE` (years) against `5.8 / 12 = 0.483`. The ECT slope power
+model is referenced to a 9-year-old child (Supplementary Table S2 footnote);
+because `(AGE_years / 9) = (AGE_months / 108)`, the model uses age in years.
+`AGE` must be positive for the ECT model (it evaluates `log(AGE / 9)`). dTT
+carries no age effect.
+
+## Fold-increase parameterisation and IIV scale
+
+Supplementary Table S2 reports `Emax = 2.02` as the fold increase of aPTT from
+baseline at infinite concentration, and the dTT/ECT slopes as fractional changes
+per ng/mL (0.37% and 0.73%). The fold form was confirmed against Figure 3 (at
+600 ng/mL the aPTT children curve reaches 2.25 and the dTT curve 3.22, as
+plotted). The baseline age steps are encoded as the stepwise-covariate-model
+fractional difference to the older-child reference. IIV is reported as CV; the
+internal omega variances use `omega^2 = log(1 + CV^2)` and the reported
+correlation as the omega-block off-diagonal
+(`cov = corr * omega_1 * omega_2`), matching the convention in the sibling
+`Liesenfeld_2006_dabigatran` models.
+
+## Sex and the adult comparator
+
+Sex was screened on baseline and drug-effect parameters and not retained for any
+assay (recorded in `covariatesDataExcluded`). The paper also shows adult
+comparator curves (Fig. 3) from the Maas et al. 2013 adult models; those adult
+parameters are not reported in this paper and are not packaged here.
+```
