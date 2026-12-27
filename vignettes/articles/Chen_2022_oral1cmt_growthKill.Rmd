@@ -1,0 +1,498 @@
+---
+title: "Area under the effect curve for anti-infectives (Chen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Area under the effect curve for anti-infectives (Chen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Chen_2022_oral1cmt_growthKill")()$meta$reference`
+* Article: <https://doi.org/10.1002/psp4.12811>
+
+Chen 2022 is a **methodology** paper. It asks which pharmacokinetic /
+pharmacodynamic (PK/PD) index best predicts in vivo efficacy of an
+anti-infective across a mouse dose-fractionation experiment, and proposes the
+area under the effect curve (AUEC) -- the in vitro concentration-effect curve
+evaluated at the in vivo concentration and integrated over 24 h -- as an
+alternative to AUC24, Cmax and the time above EC50 or EC90.
+
+To answer that question the authors specify a complete data-generating model
+for a **hypothetical** oral drug in 0.025 kg mice and simulate from it. There
+is no molecule and there are no animals: every value is a simulation constant
+the authors chose, so every value in `ini()` is wrapped in `fixed()`. That
+data-generating model is what `nlmixr2lib` packages here, following the
+precedent of `Beal_2001_iv1cmt_bql` and `Lin_2026_sc1cmt_coxTte`. It has three
+layers:
+
+* **PK** -- one compartment with first-order absorption (paper section
+  "In vivo PK model").
+* **Pathogen dynamics** -- logistic growth towards a carrying capacity with a
+  sigmoid-Emax first-order kill driven by the plasma concentration (Eq. 2).
+* **AUEC accumulator** -- a cumulative state integrating Eq. 3, the in vitro
+  sigmoid evaluated at the in vivo concentration, with Emax,vitro set equal to
+  Emax,vivo as the paper does.
+
+The paper then fits a sigmoid Emax of efficacy against each PK/PD index
+(Eq. 4) and reports only the R-squared of each fit (Table 1); those fits have
+no printed estimates and are not packaged. They are re-done below to check
+that the packaged model reproduces Table 1.
+
+```{r load}
+mod <- readModelDb("Chen_2022_oral1cmt_growthKill")
+ui <- mod()
+ui
+```
+
+# Population and design
+
+The simulated experiment (Methods, "Animal experiment"; Supplementary Material
+S1 example dataset):
+
+* 16 dose-fractionation regimens: total daily doses of 0.12, 0.36, 1.08 and
+  3.24 mg/kg, each split into doses every 3, 6, 12 or 24 h, with 10 mice per
+  regimen (160 mice).
+* Mice weigh 0.025 kg; the dose amount is in ug (`AMT` = mg/kg x 0.025 kg x
+  1000, e.g. 81 ug for 3.24 mg/kg once daily).
+* Infection starts at time 0 with 10^6 pathogens. Treatment starts at the
+  steady state of pathogen replication -- "day 7", which the S1 dataset places
+  at 152 h -- and lasts 10 days (last observation 392 h).
+* Efficacy is `(Pmax - Pend) / Pmax x 100` on the log10 scale, with
+  Pend the log10 pathogen load at the end of treatment (see Assumptions).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lka` | log(1) 1/h | Methods "In vivo PK model"; S1 `$THETA(1)` |
+| `lcl` | log(0.032) L/h (1.28 L/h/kg x 0.025 kg) | Methods; S1 `$THETA(3)` |
+| `lvc` | log(0.14) L (5.6 L/kg x 0.025 kg) | Methods; S1 `$THETA(2)` |
+| `etalka`, `etalcl`, `etalvc` | 0.05 each (CV ~22%) | Methods "~20%"; S1 `$OMEGA` |
+| `lkgrow` | log(0.3) 1/h | Methods "In vivo efficacy model"; S1 `$THETA(6)` |
+| `log10_cfumax` | 20 | Methods; S1 `$THETA(8)` |
+| `log10_cfu0` | 6 | Methods ("initial ... pathogen load on the logarithmic scale ... 6") |
+| `lemax` | log(1.5) 1/h (5 x knet) | Methods; Table 1 scenario 1; S1 `$THETA(7)` |
+| `lec50` | log(24) ng/mL | Table 1 scenario 1; S1 `$THETA(4)` |
+| `etalec50` | 0.05 | Methods "20% on EC50vivo"; S1 `$OMEGA` |
+| `hill` | 1 | Table 1 scenario 1; S1 `$THETA(5)` |
+| `lec50_invitro` | log(24) ng/mL | Table 1 scenario 1; S1 `IC50SS = 24` |
+| `hill_invitro` | 1 | Table 1 scenario 1; S1 `$DES` `PD` exponent |
+| `addSd`, `addSd_log_cfu` | 0 | S1 `$SIGMA 0 FIX` |
+| PK ODEs | `d/dt(depot)`, `d/dt(central)` | S1 `$DES` `DADT(1)`, `DADT(2)` |
+| Pathogen ODE | logistic growth minus `kill * cfu` | Eq. 2; S1 `$DES` `DADT(3)` |
+| AUEC state | Eq. 3 integrated | Eq. 3; S1 `$DES` `DADT(7)` |
+| `log_cfu` | `log10(max(cfu, 1))` | S1 `$ERROR` (`YY2` floored at 1) |
+| EC90,vitro | `9^(1/hill_invitro) * EC50,vitro` | Methods "In vitro PD model" |
+
+# Assumptions, deviations and errata
+
+* **Printed Eq. 2 omits P(t) on the kill term.** As printed, the drug term
+  `Emax C^g / (EC50^g + C^g)` is subtracted from `dP/dt` without being
+  multiplied by the pathogen load, which would make it an amount per time
+  rather than a rate constant; it also contradicts the stated unit of Emax,vivo
+  (1/h). The supplementary `$DES` codes `-E*KK*A(3)`, a first-order kill; the
+  as-run code is followed.
+* **Treatment start.** The paper says treatment begins on day 7; the S1
+  example dataset doses first at 152 h. 152 h is used for the base scenario,
+  and "day 3" (early infection) is taken as 152 - 96 = 56 h.
+* **Initial pathogen load.** The Methods give log10 P0 = 6. The S1 example
+  dataset carries a per-subject `LCF0` column (5.82 for its subject 1) whose
+  distribution the paper does not describe; 6 is used. The pathogen reaches
+  its carrying capacity long before 152 h either way (checked below), so the
+  starting value does not affect any treated outcome.
+* **Efficacy is on the log10 scale.** `(Pmax - Pend) / Pmax x 100` is
+  evaluated with Pmax = 20 and Pend = log10 of the end-of-treatment load
+  floored at 1 CFU, i.e. `(20 - log_cfu) / 20 x 100`. On the linear scale a
+  1-log reduction would already be 90% efficacy; the S1 example fitting
+  dataset reports 0.06% and 5.9% efficacy for the two lowest once-daily doses
+  and exactly 100% for the two highest, which only the log10 reading with the
+  floor at 1 CFU reproduces (see "Supplementary example dataset").
+* **S1 example fitting dataset: the DOSE column is 10 times low.** Its rows
+  are labelled 0.012, 0.036, 0.108 and 0.324 mg/kg, but their Cmax, AUC and
+  AUEC24 values match 0.12, 0.36, 1.08 and 3.24 mg/kg (the paper's doses) and
+  the `AUCSS24 = DOSE / CL x 1000` formula of the S1 code only returns the
+  printed AUCs with the larger doses. Its `AUCSS24` is also scaled by 40
+  relative to the true AUC (it omits the 0.025 kg body weight); this is a
+  proportionality and does not change any R-squared.
+* **Steady-state indices.** AUC24 is `TDD / (CL/F)` (S1 `$ERROR`); Cmax and the
+  times above EC50,vitro and EC90,vitro are read from the last dosing interval
+  of the treatment course, and AUEC24 is half the AUEC accumulated over the
+  last 48 h, as in S1 (window 344-392 h).
+* **Eq. 4 fits.** The paper fitted Eq. 4 in NONMEM (FOCE-I with a combined
+  proportional + additive error, S1). Here the same sigmoid with Emax = 100%
+  is fitted by unweighted least squares from a grid of starting values, so the
+  R-squared values are comparable but not identical to Table 1. Figure 3
+  (dosing interval as a covariate on Index50) is not reproduced.
+* **Random effects.** The 160 subjects' etas are drawn in base R with a fixed
+  seed and passed as data columns (`omega = NA`), so the cohort is the same on
+  every machine. The paper's draws cannot be recovered.
+* **Units.** Doses are in ug per mouse and volumes in L, so `central / vc` is
+  in ug/L = ng/mL, the unit of every EC50 in Table 1.
+
+# Structural checks
+
+## Untreated pathogen growth matches the logistic closed form
+
+Without drug, Eq. 2 is the logistic equation, whose solution is
+`P(t) = Pmax / (1 + (Pmax/P0 - 1) exp(-knet t))`.
+
+```{r logistic}
+ev_untreated <- data.frame(
+  id = 1L, time = c(0, 12, 24, 48, 72, 96, 120, 152),
+  evid = 0L, amt = NA_real_, cmt = NA_character_, dvid = 1L
+)
+untreated <- as.data.frame(rxSolve(zeroRe(ui), ev_untreated, returnType = "data.frame"))
+untreated$closed <- log10(1e20 / (1 + (1e20 / 1e6 - 1) * exp(-0.3 * untreated$time)))
+untreated |>
+  select(time, log_cfu, closed) |>
+  dplyr::rename("Time (h)" = time, "Simulated log10 load" = log_cfu, "Closed form" = closed) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  max(abs(untreated$log_cfu - untreated$closed)) < 1e-3,
+  # Pathogen replication is at its steady state when treatment starts.
+  abs(untreated$log_cfu[untreated$time == 152] - 20) < 1e-3
+)
+```
+
+## Steady-state PK: PKNCA against the S1 closed forms
+
+The S1 `$ERROR` block computes steady-state Cmax and tmax for first-order
+absorption in closed form, and AUC over a dosing interval is Dose / (CL/F).
+The typical-value simulation of the highest total daily dose at each interval
+is analysed with PKNCA over the last dosing interval.
+
+```{r pk-ss}
+regs <- expand.grid(tdd = c(0.12, 0.36, 1.08, 3.24), int = c(3, 6, 12, 24))
+te <- 392
+pk_events <- function(id, tdd, int, ts = 152, dur = 10, obs) {
+  dose <- data.frame(
+    id = id, time = ts, evid = 1L, amt = tdd * 25 * int / 24, ii = int,
+    addl = as.integer(24 * dur / int - 1), cmt = "depot", dvid = NA_integer_
+  )
+  ob <- data.frame(
+    id = id, time = obs, evid = 0L, amt = NA_real_, ii = NA_real_,
+    addl = NA_integer_, cmt = NA_character_, dvid = 1L
+  )
+  rbind(dose, ob)
+}
+hi <- regs[regs$tdd == 3.24, ]
+ev_pk <- bind_rows(lapply(seq_len(nrow(hi)), function(i) {
+  int <- hi$int[i]
+  pk_events(i, hi$tdd[i], int, obs = sort(unique(c(seq(te - int, te, by = 0.02), te - int)))) |>
+    mutate(regimen = paste0("q", int, "h"), int = int)
+})) |> arrange(id, time, -evid)
+sim_pk <- as.data.frame(rxSolve(zeroRe(ui), ev_pk, keep = c("regimen", "int"), returnType = "data.frame"))
+
+# Shift each regimen's last interval to start at time 0 so PKNCA sees a
+# time-zero record (the trough at the start of the interval).
+conc <- sim_pk |>
+  group_by(id) |>
+  mutate(tad = time - min(time)) |>
+  ungroup() |>
+  filter(!is.na(Cc)) |>
+  select(id, regimen, tad, Cc, int)
+doses <- conc |>
+  group_by(id, regimen) |>
+  summarise(tad = 0, amt = 3.24 * 25 * first(int) / 24, int = first(int), .groups = "drop")
+intervals <- doses |>
+  transmute(id, regimen, start = 0, end = int, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- pk.nca(PKNCAdata(
+  PKNCAconc(conc, Cc ~ tad | regimen + id),
+  PKNCAdose(doses, amt ~ tad | regimen + id),
+  intervals = intervals
+))
+nca_wide <- as.data.frame(nca$result) |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ka <- 1
+kel <- 0.032 / 0.14
+closed <- data.frame(int = hi$int) |>
+  mutate(
+    regimen = paste0("q", int, "h"),
+    dose = 3.24 * 25 * int / 24,
+    tmax_cf = log(ka * (1 - exp(-kel * int)) / (kel * (1 - exp(-ka * int)))) / (ka - kel),
+    cmax_cf = dose / 0.14 * ka / (ka - kel) *
+      (exp(-kel * tmax_cf) / (1 - exp(-kel * int)) - exp(-ka * tmax_cf) / (1 - exp(-ka * int))),
+    auc_cf = dose / 0.032
+  )
+pk_cmp <- closed |> left_join(nca_wide, by = "regimen")
+pk_cmp |>
+  select(regimen, cmax, cmax_cf, tmax, tmax_cf, auclast, auc_cf) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Cmax PKNCA (ng/mL)" = cmax, "Cmax closed form" = cmax_cf,
+    "tmax PKNCA (h)" = tmax, "tmax closed form" = tmax_cf,
+    "AUCtau PKNCA (ng*h/mL)" = auclast, "AUCtau = Dose/CL" = auc_cf
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  nrow(pk_cmp) == 4, !anyNA(pk_cmp$cmax),
+  # Same parameters on both sides: only solver and 0.02 h grid error remain.
+  max(abs(pk_cmp$cmax / pk_cmp$cmax_cf - 1)) < 0.005,
+  max(abs(pk_cmp$tmax - pk_cmp$tmax_cf)) < 0.03,
+  max(abs(pk_cmp$auclast / pk_cmp$auc_cf - 1)) < 0.005
+)
+```
+
+## The AUEC state integrates Eq. 3
+
+For the once-daily 3.24 mg/kg regimen, the AUEC accumulated over the last
+interval equals the trapezoidal integral of Eq. 3 applied to the simulated
+concentrations.
+
+```{r auec-check}
+q24 <- sim_pk |> filter(regimen == "q24h")
+e3 <- 1.5 * q24$Cc / (24 + q24$Cc)
+trap <- sum(diff(q24$time) * (head(e3, -1) + tail(e3, -1)) / 2)
+state <- max(q24$auec) - min(q24$auec)
+c(state = state, trapezoid = trap)
+stopifnot(abs(state / trap - 1) < 1e-3)
+```
+
+# Supplementary example dataset
+
+S1 prints four rows of its fitting dataset for once-daily dosing. They are
+individual (not typical) animals, so the typical-value simulation is shown
+beside them for orientation rather than as a gate. The printed `DOSE` column
+is shown as given and the simulation uses the paper's doses (see Errata).
+
+```{r s1-example}
+s1 <- data.frame(
+  dose_printed = c(0.012, 0.036, 0.108, 0.324),
+  tdd = c(0.12, 0.36, 1.08, 3.24),
+  cmax_s1 = c(15.4, 42.1, 111, 360),
+  tmax_s1 = c(1.5005, 1.735, 1.8055, 2.1082),
+  auec_s1 = c(3.3034, 7.4542, 17.689, 21.302),
+  eff_s1 = c(0.06, 5.935, 100, 100)
+)
+ev_s1 <- bind_rows(lapply(seq_len(4), function(i) {
+  pk_events(i, s1$tdd[i], 24, obs = sort(unique(c(te - 48, seq(te - 24, te, by = 0.02)))))
+})) |> arrange(id, time, -evid)
+sim_s1 <- as.data.frame(rxSolve(zeroRe(ui), ev_s1, returnType = "data.frame")) |>
+  group_by(id) |>
+  summarise(
+    cmax = max(Cc[time >= te - 24]),
+    tmax = time[time >= te - 24][which.max(Cc[time >= te - 24])] - (te - 24),
+    auec24 = (auec[time == te] - auec[time == te - 48]) / 2,
+    eff = (20 - log_cfu[time == te]) / 20 * 100
+  )
+s1_cmp <- cbind(s1, sim_s1[, -1])
+s1_cmp |>
+  dplyr::rename(
+    "DOSE printed (mg/kg)" = dose_printed, "Dose simulated (mg/kg/day)" = tdd,
+    "Cmax S1" = cmax_s1, "Cmax typical" = cmax, "tmax S1" = tmax_s1, "tmax typical" = tmax,
+    "AUEC24 S1" = auec_s1, "AUEC24 typical" = auec24,
+    "Efficacy S1 (%)" = eff_s1, "Efficacy typical (%)" = eff
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The typical animal reproduces the S1 Cmax, tmax and AUEC24 to within the
+spread expected from ~22% CV on ka, CL/F and V/F, and reproduces the shape of
+the efficacy column: near-zero efficacy at 0.12 mg/kg, partial at
+0.36 mg/kg (where efficacy is very sensitive to the individual EC50), and
+complete eradication (100%, log10 load floored at 0) at 1.08 and 3.24 mg/kg.
+
+# Replicating Table 1
+
+Each Table 1 scenario changes the in vitro and in vivo EC50 and Hill
+coefficient, Emax,vivo, the treatment duration or the treatment start. Each is
+simulated with 160 animals (10 per regimen) and Eq. 4 is fitted to efficacy
+against each index.
+
+```{r table1-scenarios}
+table1 <- read.csv(text = "
+scenario,g_vitro,g_vivo,ec50_vitro,ec50_vivo,emax,dur,start,AUC24,Cmax,TEC50,TEC90,AUEC24
+1,1,1,24,24,1.5,10,7,0.88,0.49,0.22,<0,0.96
+2,1,1,2.4,2.4,1.5,10,7,0.36,<0,0.79,<0,0.76
+3,1,1,7.2,7.2,1.5,10,7,0.64,0.06,<0,<0,0.89
+4,1,1,72,72,1.5,10,7,0.87,0.65,0.34,<0,0.92
+5,1,1,240,240,1.5,10,7,0.70,0.46,<0,<0,0.83
+6,1,1,2.4,24,1.5,10,7,0.88,0.49,0.34,0.19,0.84
+7,1,1,7.2,24,1.5,10,7,0.88,0.49,0.92,<0,0.92
+8,1,1,72,24,1.5,10,7,0.88,0.49,<0,<0,0.93
+9,1,1,240,24,1.5,10,7,0.88,0.49,<0,<0,0.90
+10,0.5,0.5,24,24,1.5,10,7,0.75,0.29,<0,<0,0.93
+11,0.7,0.7,24,24,1.5,10,7,0.89,0.54,<0,<0,0.97
+12,1.5,1.5,24,24,1.5,10,7,0.89,0.66,0.18,<0,0.91
+13,2,2,24,24,1.5,10,7,0.91,0.71,0.61,<0,0.90
+14,0.5,1,24,24,1.5,10,7,0.88,0.49,0.22,<0,0.94
+15,0.7,1,24,24,1.5,10,7,0.88,0.49,0.22,<0,0.91
+16,1.5,1,24,24,1.5,10,7,0.88,0.49,0.22,<0,0.91
+17,2,1,24,24,1.5,10,7,0.88,0.49,0.22,<0,0.87
+Emax 1.0,1,1,24,24,1,10,7,0.85,0.55,0.84,<0,0.91
+Emax 0.6,1,1,24,24,0.6,10,7,0.81,0.46,0.78,<0,0.88
+Emax 0.45,1,1,24,24,0.45,10,7,0.71,0.03,0.09,<0,0.78
+Start day 3,1,1,24,24,1.5,10,3,0.93,0.54,<0,<0,0.98
+6 days,1,1,24,24,1.5,6,7,0.89,0.53,0.53,<0,0.96
+4 days,1,1,24,24,1.5,4,7,0.89,0.67,0.75,<0,0.95
+2 days,1,1,24,24,1.5,2,7,0.85,0.63,0.83,<0,0.95
+", colClasses = c(scenario = "character", AUC24 = "character", Cmax = "character",
+                  TEC50 = "character", TEC90 = "character", AUEC24 = "character"))
+
+# One fixed cohort of etas for all scenarios (base R, machine-independent).
+set.seed(20220811)
+n_per <- 10
+cohort <- data.frame(
+  id = seq_len(nrow(regs) * n_per),
+  tdd = rep(regs$tdd, each = n_per),
+  int = rep(regs$int, each = n_per)
+)
+cohort$etalka <- rnorm(nrow(cohort), 0, sqrt(0.05))
+cohort$etalcl <- rnorm(nrow(cohort), 0, sqrt(0.05))
+cohort$etalvc <- rnorm(nrow(cohort), 0, sqrt(0.05))
+cohort$etalec50 <- rnorm(nrow(cohort), 0, sqrt(0.05))
+
+simulate_scenario <- function(sc) {
+  ts <- (sc$start - 7) * 24 + 152
+  t_end <- ts + 24 * sc$dur
+  ev <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+    s <- cohort[i, ]
+    pk_events(s$id, s$tdd, s$int, ts = ts, dur = sc$dur,
+              obs = sort(unique(c(0, t_end - 48, seq(t_end - s$int, t_end, by = 0.02)))))
+  })) |>
+    left_join(cohort, by = "id") |>
+    mutate(
+      lec50 = log(sc$ec50_vivo), hill = sc$g_vivo, lemax = log(sc$emax),
+      lec50_invitro = log(sc$ec50_vitro), hill_invitro = sc$g_vitro
+    ) |>
+    arrange(id, time, -evid)
+  sim <- as.data.frame(rxSolve(ui, ev, omega = NA, keep = c("tdd", "int"), returnType = "data.frame"))
+  ec90 <- 9^(1 / sc$g_vitro) * sc$ec50_vitro
+  sim |>
+    group_by(id, tdd, int) |>
+    summarise(
+      AUC24 = first(tdd) * 25 / first(cl),
+      Cmax = max(Cc[time >= t_end - first(int)]),
+      TEC50 = 100 * mean(Cc[time >= t_end - first(int) & time < t_end] >= sc$ec50_vitro),
+      TEC90 = 100 * mean(Cc[time >= t_end - first(int) & time < t_end] >= ec90),
+      AUEC24 = (auec[time == t_end] - auec[time == t_end - 48]) / 2,
+      efficacy = (20 - log_cfu[time == t_end]) / 20 * 100,
+      .groups = "drop"
+    )
+}
+
+# Eq. 4 with Emax = 100%, least squares from a grid of starting values.
+eq4 <- function(p, x) 100 * x^exp(p[1]) / (x^exp(p[1]) + exp(p[2])^exp(p[1]))
+# R-squared is not computable when the index is zero in every animal (no
+# exposure above the cut-off) or every animal has the same efficacy (all cured).
+fit_r2 <- function(x, y) {
+  if (all(x <= 0) || var(y) == 0) {
+    return(NA_real_)
+  }
+  sse <- function(p) sum((y - eq4(p, x))^2)
+  starts <- expand.grid(lg = log(c(0.5, 1, 2, 4, 8)), l50 = log(quantile(x[x > 0], c(0.25, 0.5, 0.75))))
+  best <- Inf
+  for (k in seq_len(nrow(starts))) {
+    o <- optim(unlist(starts[k, ]), sse, control = list(maxit = 2000))
+    best <- min(best, o$value)
+  }
+  1 - best / sum((y - mean(y))^2)
+}
+
+indices <- c("AUC24", "Cmax", "TEC50", "TEC90", "AUEC24")
+sims <- lapply(seq_len(nrow(table1)), function(i) simulate_scenario(table1[i, ]))
+r2 <- bind_rows(lapply(seq_len(nrow(table1)), function(i) {
+  d <- sims[[i]]
+  data.frame(scenario = table1$scenario[i], index = indices,
+             sim = vapply(indices, function(ix) fit_r2(d[[ix]], d$efficacy), numeric(1)))
+}))
+paper <- table1 |>
+  select(scenario, all_of(indices)) |>
+  pivot_longer(-scenario, names_to = "index", values_to = "paper")
+r2 <- r2 |> left_join(paper, by = c("scenario", "index"))
+```
+
+```{r table1-show}
+fmt <- function(v) ifelse(is.na(v), "n/c", ifelse(v < 0, "<0", sprintf("%.2f", v)))
+r2 |>
+  mutate(cell = paste0(fmt(sim), " (", paper, ")")) |>
+  select(scenario, index, cell) |>
+  pivot_wider(names_from = index, values_from = cell) |>
+  dplyr::rename("Scenario" = scenario) |>
+  knitr::kable(caption = "R-squared of Eq. 4 per PK/PD index: simulated (Table 1 of Chen 2022). n/c = not computable.")
+cured <- vapply(sims, function(d) all(d$efficacy == 100), logical(1))
+table1$scenario[cured]
+```
+
+"n/c" marks a fit that cannot be computed: either the index is zero in every
+animal (the concentration never reaches EC90,vitro), or every animal is cured.
+The second happens in scenario 2 (EC50 2.4 ng/mL), where this cohort cures all
+160 animals. Figure 1a of the paper shows that its own scenario 2 was almost
+the same -- every animal at 100% except three in the lowest once-daily arm at
+roughly 65%, 65% and 23% -- so its R-squared values of 0.36 to 0.79 rest on
+those three draws, and a different cohort can just as well have none.
+
+```{r table1-gate}
+# Scenarios where R-squared is not computable (all animals cured) drop out.
+auec_r2 <- r2 |>
+  filter(index == "AUEC24", !is.na(sim)) |>
+  mutate(paper = as.numeric(paper))
+auc_r2 <- r2 |>
+  filter(index == "AUC24", !is.na(sim)) |>
+  mutate(paper = as.numeric(paper))
+best <- r2 |>
+  group_by(scenario) |>
+  filter(!all(is.na(sim))) |>
+  summarise(best = index[which.max(sim)], .groups = "drop")
+c(
+  median_auec_r2 = median(auec_r2$sim),
+  median_abs_diff_auec = median(abs(auec_r2$sim - auec_r2$paper)),
+  median_abs_diff_auc = median(abs(auc_r2$sim - auc_r2$paper)),
+  auec_best_fraction = mean(best$best == "AUEC24")
+)
+stopifnot(
+  # Only the all-cured scenario(s) drop out.
+  nrow(auec_r2) >= 22, nrow(auc_r2) >= 22,
+  # The paper's headline: AUEC24 predicts efficacy well in every scenario.
+  median(auec_r2$sim) > 0.85,
+  quantile(auec_r2$sim, 0.1) > 0.7,
+  # Centre of agreement with Table 1 for the two indices with stable fits.
+  median(abs(auec_r2$sim - auec_r2$paper)) < 0.08,
+  median(abs(auc_r2$sim - auc_r2$paper)) < 0.1,
+  # AUEC24 is the best index in most scenarios (Table 1: strictly best in 19
+  # of 24, tied in 1).
+  mean(best$best == "AUEC24") > 0.6
+)
+```
+
+The simulated R-squared values reproduce the pattern of Table 1: AUEC24 is
+high in every computable scenario and the best index in most of them; AUC24 is
+high except where the dose range is poorly matched to the potency (scenario 3
+here, scenarios 2, 3 and 5 in the paper); Cmax is moderate; and the times above
+EC50 and EC90 are poor and often negative across scenarios 1-17, while the time
+above EC50 rises to 0.5-0.9 in scenario 7 and with shorter treatment, in both
+the paper and this cohort. Most cells agree with Table 1 to within a few
+hundredths. The largest differences are in the low-efficacy scenario (Emax 0.45 1/h), where this cohort gives higher
+R-squared values for Cmax and the time above EC50 than the paper. Cells differ
+from the paper because the paper's random draws cannot be recovered and its
+NONMEM fits used a weighted residual model.
+
+# Replicating Figure 1a (base scenario)
+
+```{r figure1a, fig.height = 6}
+base <- sims[[1]] |>
+  pivot_longer(all_of(indices), names_to = "index", values_to = "value") |>
+  mutate(index = factor(index, levels = indices), interval = factor(paste0("q", int, "h"),
+                                                                    levels = paste0("q", c(3, 6, 12, 24), "h")))
+ggplot(base, aes(value, efficacy, colour = interval)) +
+  geom_point(alpha = 0.7) +
+  facet_wrap(~index, scales = "free_x") +
+  labs(x = "PK/PD index", y = "Efficacy (%)", colour = "Dosing interval",
+       caption = "Replicates the base-scenario row of Figure 1a of Chen 2022.")
+```
+
+As in Figure 1a, AUC24 and AUEC24 give one regimen-independent curve, while
+TEC50 and TEC90 cluster by dosing interval.
