@@ -1,0 +1,532 @@
+---
+title: "Fosfomycin (Kuiper 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosfomycin (Kuiper 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kuiper_2020_fosfomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kuiper_2020_fosfomycin"))$description`
+* Article: [J Antimicrob Chemother 2020; 75(11):3278](https://doi.org/10.1093/jac/dkaa294)
+* Open-access full text: [PMC9297308](https://pmc.ncbi.nlm.nih.gov/articles/PMC9297308/)
+
+# Population
+
+Kuiper et al. (2020) conducted a prospective, open-label, single-centre clinical
+pharmacokinetic study (EudraCT 2018-000616-25) at Haga Teaching Hospital (The
+Hague, The Netherlands) in 12 adult patients (9 women, 3 men) with recurrent
+*Escherichia coli* urinary tract infection (rUTI) who had been receiving
+prophylactic oral fosfomycin (3 g fosfomycin free acid as 5.63 g fosfomycin
+tromethamine, Monuril) every 72 h for at least 14 days. Nine of the 12 patients
+(6 women, 3 men) also received an optional equivalent 30 min intravenous
+infusion of fosfomycin disodium (3.96 g, Fomicyt) in place of a scheduled oral
+dose. Baseline demographics (Table 1 and Results) were: median (range) age 66
+(44-76) years, weight 79.9 (57-97) kg, height 169.5 (153-186) cm, BMI 26.8
+(19.7-28.7 in Table 1; 20.4-28.7 in Results text) kg/m^2, and CKD-EPI eGFR 83
+(63-103) mL/min/1.73 m^2. Patients with eGFR < 30 mL/min/1.73 m^2 or concomitant
+metoclopramide use were excluded.
+
+Serum fosfomycin concentrations were quantified by validated LC-MS/MS (LLOQ
+0.75 mg/L, ULOQ 375 mg/L) pre-dose and at 30, 60, 90, 120, 180, 240, 300, and
+360 min after oral dosing, and at 10, 20, 30, 60, 90, 120, 180, 240, 300, and
+360 min after the 30 min IV infusion. Candidate covariates (age, sex, race,
+height, weight, serum creatinine, and BMI) were screened against empirical Bayes
+estimates (Pearson r > 0.5), and none were retained in the final model.
+
+The same population metadata are available programmatically via
+`readModelDb("Kuiper_2020_fosfomycin")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Kuiper_2020_fosfomycin.R`. The table below collects
+all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | `log(5.05)` L/h (RSE 18.6%) | Kuiper 2020, Table 2, row "Clearance (L/h)" |
+| `lvc` (Vc) | `log(1.32)` L (RSE 16.3%) | Kuiper 2020, Table 2, row "Central volume of distribution (L)" |
+| `lq` (Q) | `log(6.31)` L/h (RSE 10.6%) | Kuiper 2020, Table 2, row "Intercompartmental clearance (L/h)" |
+| `lvp` (Vp) | `log(8.19)` L (RSE 7.7%) | Kuiper 2020, Table 2, row "Peripheral volume of distribution (L)" |
+| `lfdepot` (F) | `log(0.18)` (18%, RSE 17.8%; 95% CI 11.5%-23.7%) | Kuiper 2020, Table 2, row "Bioavailability (%)" and Discussion |
+| `lmtt` (MTT) | `log(1.72)` h (RSE 5.16%) | Kuiper 2020, Table 2, row "Mean transit time (h)" |
+| `lntr` (N) | `log(0.60)` (RSE 29.6%) | Kuiper 2020, Table 2, row "Number of transit compartments" |
+| `etalcl` | `0.062998` (`log(0.255^2 + 1)`) | Kuiper 2020, Table 2, CL IIV 25.5% CV (shrinkage 17.8%) |
+| `etalvc` | `0.050245` (`log(0.227^2 + 1)`) | Kuiper 2020, Table 2, Vc IIV 22.7% CV (shrinkage 16.9%) |
+| `etalfdepot` | `0.149802` (`log(0.402^2 + 1)`) | Kuiper 2020, Table 2, F IIV 40.2% CV (shrinkage 3.61%) |
+| `propSd` | `0.158114` (`sqrt(0.025)`) | Kuiper 2020, Table 2, proportional error variance 0.025 (shrinkage 7.34%) |
+| `addSd` | `1.852026` mg/L (`sqrt(3.43)`) | Kuiper 2020, Table 2, additive error variance 3.43 (shrinkage 7.44%) |
+| `ktr = (ntr + 1) / mtt` | Derived rate constant (1/h) | Kuiper 2020, Results ("Serum pharmacokinetics") citing Savic et al. (2007, ref. 26); confirmed by Figure S1 shape |
+| `transit_in` (Stirling) | `podo * F * ktr * (ktr*t)^N * exp(-ktr*t) / (sqrt(2*pi) * N^(N+0.5) * exp(-N))` | Savic et al. (2007, ref. 26) NONMEM Stirling approximation; self-consistent with Figures 1a, 2, and S1 |
+| `d/dt(depot)` | `transit_in - ktr * depot` (`f(depot) = 0`) | Two-compartment model with transit-compartment absorption (Results, Table 2) |
+| `d/dt(central)` | `ktr * depot - kel * central - k12 * central + k21 * peripheral1` | Two-compartment linear disposition (Results, Table 2) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Two-compartment linear disposition (Results, Table 2) |
+| `Cc` and error | `central / vc`; `prop(propSd) + add(addSd)` | Combined proportional and additive residual error (Results, Table 2) |
+
+# Virtual cohort
+
+Original patient-level concentration data are not publicly available, and the
+final model contains no covariates. We construct a two-arm virtual cohort of
+200 subjects per route (400 disjoint subject IDs total): an oral arm dosed into
+`depot` and an intravenous arm dosed as a 30 min infusion (`dur = 0.5` h) into
+`central`. As detailed in **Assumptions and deviations** below, Table 2's
+published parameters reproduce the paper's Figures 1a, 2, and S1 when dosed on
+the fosfomycin disodium mass basis (`3960 mg`, the 3.96 g disodium mass stated
+in Methods for a 3 g free-acid dose). We simulate `3960 mg` as the primary
+validation cohort and also include a deterministic `3000 mg` free-acid profile
+for direct comparison.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2's per-thread simulation RNG can still vary
+# across solver thread counts, so all downstream assertions allow ample
+# Monte-Carlo headroom (and deterministic checks use zeroRe()).
+set.seed(20200726)
+
+n_per_arm <- 200L
+obs_times_oral <- sort(unique(c(
+  0,
+  seq(0.25, 6, by = 0.25),
+  8, 10, 12, 16, 20, 24
+)))
+obs_times_iv <- sort(unique(c(
+  0, 0.25, 0.5,
+  0.5 + c(10, 20, 30, 60, 90, 120, 180, 240, 300, 360) / 60,
+  seq(1, 6, by = 0.5),
+  8, 10, 12, 16, 20, 24
+)))
+
+make_arm <- function(n, amt_mg, route_label, treatment_label,
+                     dose_cmt, dur_h, obs_times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = amt_mg,
+    dur = dur_h,
+    cmt = dose_cmt,
+    route = route_label,
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = 0,
+      cmt = "central",
+      route = route_label,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(
+    n = n_per_arm,
+    amt_mg = 3960,
+    route_label = "Oral",
+    treatment_label = "Oral 3960 mg (3 g free-acid eq)",
+    dose_cmt = "depot",
+    dur_h = 0,
+    obs_times = obs_times_oral,
+    id_offset = 0L
+  ),
+  make_arm(
+    n = n_per_arm,
+    amt_mg = 3960,
+    route_label = "IV",
+    treatment_label = "IV 3960 mg (3 g free-acid eq, 30 min inf)",
+    dose_cmt = "central",
+    dur_h = 0.5,
+    obs_times = obs_times_iv,
+    id_offset = n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kuiper_2020_fosfomycin")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Stochastic population simulation (200 virtual subjects per route)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("route", "treatment")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value simulation (3960 mg disodium-eq and 3000 mg free acid)
+events_typ <- dplyr::bind_rows(
+  make_arm(1L, 3960, "Oral", "Oral 3960 mg", "depot", 0, obs_times_oral, id_offset = 0L),
+  make_arm(1L, 3960, "IV", "IV 3960 mg", "central", 0.5, obs_times_iv, id_offset = 1L),
+  make_arm(1L, 3000, "Oral", "Oral 3000 mg", "depot", 0, obs_times_oral, id_offset = 2L),
+  make_arm(1L, 3000, "IV", "IV 3000 mg", "central", 0.5, obs_times_iv, id_offset = 3L)
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ,
+  keep = c("route", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual predictive check (Oral and IV)
+
+Figure 2 of Kuiper et al. (2020) displays the 10th, 50th, and 90th percentiles
+of serum fosfomycin concentrations over 0-6.5 h after oral and 30 min IV
+administration. The plot below replicates those two panels from the 200-subject
+per-route stochastic simulation (using `sim` concentrations with residual
+variability from `Cc` vs the underlying structural prediction percentiles).
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Kuiper et al. (2020): simulated 10th, 50th, and 90th percentiles of serum fosfomycin concentrations after oral and 30 min IV administration (3960 mg fosfomycin disodium equivalent)."}
+vpc_df <- sim |>
+  dplyr::filter(
+    (route == "Oral" & time >= 0.5 & time <= 6) |
+      (route == "IV" & time >= 0.65 & time <= 6.5)
+  ) |>
+  dplyr::group_by(route, time) |>
+  dplyr::summarise(
+    q10 = stats::quantile(Cc, 0.10, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q90 = stats::quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(route = factor(route, levels = c("Oral", "IV")))
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "skyblue", alpha = 0.35) +
+  geom_line(aes(y = q50), colour = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = q10), colour = "steelblue4", linetype = "dashed") +
+  geom_line(aes(y = q90), colour = "steelblue4", linetype = "dashed") +
+  facet_wrap(~route, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (mg/L)",
+    title = "Simulated VPC for oral and IV fosfomycin (Kuiper 2020)",
+    caption = "Replicates Figure 2 of Kuiper et al. (2020). Shaded band: 10th-90th prediction interval; solid line: simulated median."
+  ) +
+  theme_bw()
+```
+
+## Figure S1 -- Population prediction (`PRED`) overlay
+
+Supplementary Figure S1 of Kuiper et al. (2020) shows each patient's observed
+serum profile alongside the model population prediction (red line, identical
+across patients within each route because the final model contains no
+covariates). Below we compare the deterministic `zeroRe()` curves at both
+`3960 mg` (fosfomycin disodium salt mass) and `3000 mg` (fosfomycin free acid)
+against reference `PRED` coordinates digitised by the maintainers from Figure S1
+(Patient 5 PO and Patient 8 IV).
+
+```{r figure-s1, fig.cap = "Replicates the population-prediction (PRED) curves of Supplementary Figure S1 of Kuiper et al. (2020) for oral and IV fosfomycin."}
+fig_s1_pred <- tibble::tribble(
+  ~route, ~time,  ~Cc_ref,
+  "Oral", 0.50,    6.31,
+  "Oral", 1.00,   15.85,
+  "Oral", 1.50,   22.68,
+  "Oral", 2.00,   26.44,
+  "Oral", 3.00,   26.44,
+  "Oral", 4.00,   22.68,
+  "Oral", 5.00,   17.56,
+  "Oral", 6.00,   12.92,
+  "IV",   0.67,  281.50,
+  "IV",   0.83,  163.50,
+  "IV",   1.00,  129.50,
+  "IV",   1.50,  100.00,
+  "IV",   2.00,   85.60,
+  "IV",   3.00,   62.80,
+  "IV",   4.00,   44.80,
+  "IV",   5.00,   32.00,
+  "IV",   6.00,   23.50
+) |>
+  dplyr::mutate(route = factor(route, levels = c("Oral", "IV")))
+
+typ_plot <- sim_typ |>
+  dplyr::filter(
+    (route == "Oral" & time >= 0.5 & time <= 6) |
+      (route == "IV" & time >= 0.65 & time <= 6.5)
+  ) |>
+  dplyr::mutate(
+    route = factor(route, levels = c("Oral", "IV")),
+    dose_basis = ifelse(grepl("3960", treatment), "3960 mg (disodium salt)", "3000 mg (free acid)")
+  )
+
+ggplot(typ_plot, aes(x = time, y = Cc, colour = dose_basis, linetype = dose_basis)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = fig_s1_pred,
+    aes(x = time, y = Cc_ref),
+    inherit.aes = FALSE,
+    shape = 1,
+    size = 2.4,
+    colour = "black"
+  ) +
+  facet_wrap(~route) +
+  scale_y_log10(breaks = c(5, 10, 20, 50, 100, 200, 500)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (mg/L)",
+    colour = "Simulated dose basis",
+    linetype = "Simulated dose basis",
+    title = "Typical-value (PRED) overlay against Supplementary Figure S1",
+    caption = "Replicates Figure S1 PRED trajectories of Kuiper et al. (2020). Open circles: digitised PRED from Figure S1."
+  ) +
+  theme_bw()
+```
+
+```{r deterministic-checks}
+# Analytical two-compartment terminal half-life and Vss from Table 2
+k10_tv <- 5.05 / 1.32
+k12_tv <- 6.31 / 1.32
+k21_tv <- 6.31 / 8.19
+ksum_tv <- k10_tv + k12_tv + k21_tv
+beta_tv <- 0.5 * (ksum_tv - sqrt(ksum_tv^2 - 4 * k10_tv * k21_tv))
+thalf_analytic <- log(2) / beta_tv
+vss_analytic <- 1.32 + 8.19
+
+stopifnot(abs(thalf_analytic - 2.13) < 0.01)
+stopifnot(abs(vss_analytic - 9.5) < 0.05)
+
+# Verify deterministic 3960 mg profile against digitised Figure S1 PRED
+iv_chk <- sim_typ |>
+  dplyr::filter(treatment == "IV 3960 mg", time %in% c(1.5, 2, 3, 4, 5, 6)) |>
+  dplyr::inner_join(
+    fig_s1_pred |> dplyr::filter(route == "IV"),
+    by = "time"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (Cc - Cc_ref) / Cc_ref)
+
+po_chk <- sim_typ |>
+  dplyr::filter(treatment == "Oral 3960 mg", time %in% c(0.5, 1, 1.5, 2, 3, 4, 5, 6)) |>
+  dplyr::inner_join(
+    fig_s1_pred |> dplyr::filter(route == "Oral"),
+    by = "time"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (Cc - Cc_ref) / Cc_ref)
+
+stopifnot(nrow(iv_chk) == 6L, max(abs(iv_chk$pct_diff)) < 4)
+stopifnot(nrow(po_chk) == 8L, max(abs(po_chk$pct_diff)) < 8)
+```
+
+At `3960 mg`, the deterministic `zeroRe()` IV profile matches the digitised
+Figure S1 population predictions across 1.5-6 h within
+`r sprintf("%.1f%%", max(abs(iv_chk$pct_diff)))`, and the oral profile matches
+across 0.5-6 h within `r sprintf("%.1f%%", max(abs(po_chk$pct_diff)))` (the
+small ~2-3% positive offset on oral concentrations corresponds to Table 2's
+rounding of the 95% CI midpoint `17.6%` to `18%`). The exact analytical terminal
+half-life from Table 2 is `r sprintf("%.3f h", thalf_analytic)` (published:
+`2.13 h`) and steady-state volume of distribution is
+`r sprintf("%.2f L", vss_analytic)` (published: `"approximately 9.5 L"`).
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the 200-subject per-arm
+simulated concentration-time profiles over both `0-Inf` (Cmax, Tmax, AUC0-inf,
+terminal half-life) and `0-6 h` (AUC0-6 and 6 h average concentration `Cavg,0-6`).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(Inf, 6),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE),
+  cav = c(FALSE, TRUE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast, cav, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-6 (mg*h/L)" = auclast,
+    "Cavg,0-6 (mg/L)" = cav,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated PKNCA summary across 200 virtual subjects per route (median and 5th-95th percentiles)."
+  )
+```
+
+## Comparison against published NCA
+
+Kuiper et al. (2020) report a model-derived serum terminal half-life of `2.13 h`
+(Abstract and Discussion). The combined table below compares the simulated
+PKNCA terminal half-life for both routes against the published reference via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                                   ~half.life,
+  "Oral 3960 mg (3 g free-acid eq)",            2.13,
+  "IV 3960 mg (3 g free-acid eq, 30 min inf)",  2.13
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Kuiper 2020). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Thread-safe cohort verification: median terminal half-life across 200 subjects
+# sits within ~1-4% of 2.13 h across seeds and thread counts; 15% catches any
+# clearance or volume transcription error without flaking across CI runners.
+sim_thalf <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_thalf = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+stopifnot(nrow(sim_thalf) == 2L)
+stopifnot(all(abs(sim_thalf$med_thalf - 2.13) / 2.13 < 0.15))
+```
+
+Both oral and IV simulated median terminal half-lives agree closely with the
+published `2.13 h` (no starred rows).
+
+# Assumptions and deviations
+
+- **Dosing mass basis (`3960 mg` fosfomycin disodium vs `3000 mg` free acid).**
+  Patients received 5.63 g oral fosfomycin tromethamine (Monuril) and 3.96 g IV
+  fosfomycin disodium (Fomicyt), each delivering 3 g of fosfomycin free acid
+  (Patients and methods, "Study procedures"). However, cross-checking the
+  published Table 2 parameters (`CL = 5.05 L/h`, `Vc = 1.32 L`, `Q = 6.31 L/h`,
+  `Vp = 8.19 L`, `F = 18%`, `MTT = 1.72 h`, `N = 0.60`) against the paper's own
+  population predictions (Figure 1a, Figure S1) and VPC (Figure 2) shows that
+  both IV and oral profiles are reproduced within ~1-3% when dosed at
+  `3960 mg` (the 3.96 g fosfomycin disodium salt mass) and fall 24% below the
+  published figures when dosed at `3000 mg` (free acid). All Table 2 parameter
+  estimates are kept verbatim without rescaling; users replicating the study's
+  3 g free-acid clinical dose should supply `amt = 3960` mg to match Figures 1,
+  2, and S1.
+- **Savic (2007) Stirling-approximation transit absorption at `N = 0.60`.**
+  Kuiper et al. cite Savic et al. (2007, ref. 26) and report `MTT = 1.72 h` and
+  `N = 0.60` without a separate first-order absorption rate constant `ka`.
+  Comparison against the digitised Figure S1 oral `PRED` trajectory confirms
+  the `ka = ktr = (N + 1) / MTT` depot-drainage structure (normalised profile
+  RMSE 1.1% vs 34% for direct input into `central`). Because `N = 0.60` is
+  small, Savic's NONMEM Stirling approximation for `N!`
+  (`sqrt(2 * pi) * N^(N + 0.5) * exp(-N) = 0.7842`) delivers 13.9% more oral
+  input than the exact gamma denominator `Gamma(1.60) = 0.8935` used by
+  `rxode2::transit()`. The model therefore implements the Stirling denominator
+  explicitly (via `podo(depot)` and `tad(depot)`), keeping `F = 18%`
+  self-consistent with Figures 1a, 2, and S1.
+- **Bioavailability precision.** Table 2 prints `Bioavailability (%) = 18`,
+  while the Discussion gives a 95% CI of `11.5%-23.7%` (midpoint `17.6%`). The
+  packaged model uses the tabulated `0.18`, which explains the ~2-3% positive
+  offset of simulated oral `PRED` relative to Figure S1.
+- **Discussion `AUC0-6` statement.** The Discussion notes `"AUC0-6 oral 22.0
+  mg*h/L and IV 85.2 mg*h/L"` in direct comparison with 24 h urinary
+  concentrations of 300-1500 mg/L. Because the serum profiles in Figure 2 and
+  Figure S1 remain near 20-26 mg/L (oral) and 30-280 mg/L (IV) over 0-6 h
+  (integrated `AUC0-6` ~119 mg*h/L oral and ~712 mg*h/L IV at 3960 mg, or ~90
+  and ~539 mg*h/L at 3000 mg), those two prose numbers correspond numerically
+  to 6 h average serum concentrations (`Cavg,0-6`, in mg/L) rather than
+  integrated 0-6 h AUCs and are therefore excluded from `ncaComparisonTable()`.
+- **IIV and residual error conversions.** Log-normal IIV `%CV` values in Table 2
+  (25.5% on CL, 22.7% on Vc, 40.2% on F) were converted to variances via
+  `omega^2 = log(CV^2 + 1)`. Table 2 reports the proportional (`0.025`) and
+  additive (`3.43`) residual error variances with the symbol `omega^2`; these
+  are encoded as standard deviations `propSd = sqrt(0.025) = 0.158114` and
+  `addSd = sqrt(3.43) = 1.852026 mg/L`.
+- **Baseline BMI minimum.** Results text states BMI range `20.4-28.7 kg/m^2`,
+  whereas Table 1 lists Patient 10 with BMI `19.7 kg/m^2`. BMI was not retained
+  in the final PK model.
+- **Scope.** Urine fosfomycin concentrations (Figure 3) and clinical symptom /
+  quality-of-life scores (Table S1) were analysed descriptively in Kuiper et al.
+  (2020) and are not part of the serum population PK model.
+- **Errata check.** No erratum or corrigendum was identified in the EuropePMC
+  article record on disk as of 2026-12-27.

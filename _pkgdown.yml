@@ -4248,6 +4248,8 @@ navbar:
         href: articles/Gotz_2025_fosfomycin.html
       - text: "Fosfomycin (Huppe 2023)"
         href: articles/Huppe_2023_fosfomycin.html
+      - text: "Fosfomycin (Kuiper 2020)"
+        href: articles/Kuiper_2020_fosfomycin.html
       - text: "Fosfomycin iv (OrtizZacarias 2018)"
         href: articles/OrtizZacarias_2018_fosfomycin.html
       - text: "Fosfomycin oral (OrtizZacarias 2018)"
@@ -13166,6 +13168,7 @@ articles:
   - articles/Kuchimanchi_2024_dostarlimab
   - articles/Kudryashova_2024_nsclc_survival_mbma
   - articles/Kuester_2008_matuzumab
+  - articles/Kuiper_2020_fosfomycin
   - articles/Kumar_2024_mAb_popPBPK
   - articles/Kumar_2025_upifitamabRilsodotin
   - articles/Kumpulainen_2010_flurbiprofen
