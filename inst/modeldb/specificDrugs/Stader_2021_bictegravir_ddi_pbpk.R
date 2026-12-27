@@ -785,7 +785,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       "dtype",
       "pka1",
       "pka2",
-      "bp",
+      "bpr",
       "fu",
       "pb_aag",
       "papp",
@@ -818,9 +818,9 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       "clint_ugt1a1",
       "vmax_ugt1a4",
       "km_ugt1a4",
-      "clint_hep",
-      "clrenal",
-      "clbile",
+      "clint_hepatic",
+      "cl_renal",
+      "cl_bile",
       "ki_cyp3a4",
       "ki_cyp2c19",
       "ki_cyp2d6",
@@ -1808,7 +1808,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Perpetrator drug: UGT1A4 Km (uM)") # voriconazole.m: not set (framework default 1)
     clint_hepatic_perpetrator <- fixed(0.346)
     label("Perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # voriconazole.m line 110: DRUG.CLint = 0.346; Table S1 'Unspecified' 0.346
-    clrenal_perpetrator <- fixed(0.096)
+    cl_renal_perpetrator <- fixed(0.096)
     label("Perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # voriconazole.m line 113: DRUG.CLrenal = 0.096; Table S1 'CLrenal' 0.096
     cl_bile_perpetrator <- fixed(0)
     label("Perpetrator drug: biliary clearance of unbound intracellular liver drug (L/h)") # voriconazole.m line 117: DRUG.CLbile = 0.0
@@ -1926,7 +1926,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Second perpetrator drug: UGT1A4 Km (uM)") # rifampicin.m: not set (framework default 1)
     clint_hepatic_perpetrator2 <- fixed(6.55)
     label("Second perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # rifampicin.m line 105: DRUG.CLint = 6.55
-    clrenal_perpetrator2 <- fixed(1.2)
+    cl_renal_perpetrator2 <- fixed(1.2)
     label("Second perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # rifampicin.m line 108: DRUG.CLrenal = 1.2
     cl_bile_perpetrator2 <- fixed(0)
     label("Second perpetrator drug: biliary clearance of unbound intracellular liver drug (L/h)") # rifampicin.m line 112: DRUG.CLbile = 0.0
@@ -2905,7 +2905,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     clab_ileum_perpetrator <- surf_ileum * 1.6 * 4.5 * peff_perpetrator * (len_ileum / len_total) * 1e-4 * 3600 * 0.001
     clab_colon_perpetrator <- surf_colon * 1.0 * 6.5 * peff_perpetrator * (len_colon / len_total) * 1e-4 * 3600 * 0.001 * fabscolon_perpetrator
     # Renal clearance on the kidney vascular (blood) concentration (PBPK_Drug_elimination.m).
-    clr_perpetrator <- clrenal_perpetrator * (gfr / (130 - 10 * SEXF)) * (fup_perpetrator / fu_perpetrator)
+    clr_perpetrator <- cl_renal_perpetrator * (gfr / (130 - 10 * SEXF)) * (fup_perpetrator / fu_perpetrator)
     kiinv_cyp3a4_perpetrator <- 0
     if (ki_cyp3a4_perpetrator > 0) {
       kiinv_cyp3a4_perpetrator <- 1 / ki_cyp3a4_perpetrator
@@ -3033,7 +3033,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     clab_ileum_perpetrator2 <- surf_ileum * 1.6 * 4.5 * peff_perpetrator2 * (len_ileum / len_total) * 1e-4 * 3600 * 0.001
     clab_colon_perpetrator2 <- surf_colon * 1.0 * 6.5 * peff_perpetrator2 * (len_colon / len_total) * 1e-4 * 3600 * 0.001 * fabscolon_perpetrator2
     # Renal clearance on the kidney vascular (blood) concentration (PBPK_Drug_elimination.m).
-    clr_perpetrator2 <- clrenal_perpetrator2 * (gfr / (130 - 10 * SEXF)) * (fup_perpetrator2 / fu_perpetrator2)
+    clr_perpetrator2 <- cl_renal_perpetrator2 * (gfr / (130 - 10 * SEXF)) * (fup_perpetrator2 / fu_perpetrator2)
     kiinv_cyp3a4_perpetrator2 <- 0
     if (ki_cyp3a4_perpetrator2 > 0) {
       kiinv_cyp3a4_perpetrator2 <- 1 / ki_cyp3a4_perpetrator2
