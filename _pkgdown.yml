@@ -2508,6 +2508,8 @@ navbar:
         href: articles/Damle_2021_dalteparin.html
       - text: "Dalteparin (Schoemaker 1996)"
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
+      - text: "Dalteparin (vanderHeijden 2022)"
+        href: articles/vanderHeijden_2022_dalteparin.html
       - text: "Danicopan (Chen 2026)"
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
@@ -15296,6 +15298,7 @@ articles:
   - articles/vandenMaagdenberg_2025_a2ar_tme_qsp
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
+  - articles/vanderHeijden_2022_dalteparin
   - articles/vanderHeijden_2023_alectinib
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB
