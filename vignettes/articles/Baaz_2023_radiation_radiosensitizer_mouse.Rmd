@@ -191,7 +191,7 @@ ggplot(sim_typ, aes(time, tumor_vol, colour = label)) +
 ```
 
 Untreated tumors grow exponentially at `kg - kk = 0.14` 1/day, a doubling time
-of `r round(log(2) / (kg - kk), 2)` days; the paper reports about 5 days
+of `r round(log(2) / (kgrow - kk), 2)` days; the paper reports about 5 days
 (Results, "Parameter estimation").
 
 ```{r untreated}

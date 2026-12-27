@@ -227,7 +227,7 @@ nca_wide <- as.data.frame(nca_res) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
 stopifnot(
   all(abs(nca_wide$half.life - 3) < 0.05),
-  all(abs(nca_wide$cmax / c(`100 mg/kgrow` = 8.39, `25 mg/kgrow` = 2.09)[nca_wide$treatment] - 1) < 0.02)
+  all(abs(nca_wide$cmax / c(`100 mg/kg` = 8.39, `25 mg/kg` = 2.09)[nca_wide$treatment] - 1) < 0.02)
 )
 ```
 

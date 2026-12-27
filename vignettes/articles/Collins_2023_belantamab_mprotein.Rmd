@@ -224,20 +224,20 @@ q3w <- seq(0, horizon_d - 1, by = 21)
 q1w <- seq(0, horizon_d - 1, by = 7)
 
 regimens <- list(
-  `2.5 mg/kgrow q3w (reference)` =
+  `2.5 mg/kg q3w (reference)` =
     tibble::tibble(time = q3w, mgkg = 2.5),
-  `1.4 mg/kgrow q3w` =
+  `1.4 mg/kg q3w` =
     tibble::tibble(time = q3w, mgkg = 1.4),
-  `0.9 mg/kgrow q3w` =
+  `0.9 mg/kg q3w` =
     tibble::tibble(time = q3w, mgkg = 0.9),
-  `1.25 mg/kgrow D1 + D8 q3w (split)` =
+  `1.25 mg/kg D1 + D8 q3w (split)` =
     tibble::tibble(
       time = sort(c(q3w, q3w + 7)),
       mgkg = 1.25
     ),
-  `0.83 mg/kgrow qw (metronomic)` =
+  `0.83 mg/kg qw (metronomic)` =
     tibble::tibble(time = q1w, mgkg = 0.83),
-  `2.5 mg/kgrow q3w, step down to 1.9 at D21` =
+  `2.5 mg/kg q3w, step down to 1.9 at D21` =
     tibble::tibble(time = q3w, mgkg = ifelse(q3w >= 21, 1.9, 2.5))
 )
 
