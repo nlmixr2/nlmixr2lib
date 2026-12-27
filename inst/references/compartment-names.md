@@ -8831,6 +8831,7 @@ canonical names; the co-analyte carries the suffix throughout.
 - **Example models:**
   - `Kong_2025_piperacillin_tazobactam.R` (doi:10.1007/s40262-025-01527-y), joint two-compartment ESKD/haemodialysis model.
   - `Sulaiman_2026_piperacillin_tazobactam.R` (doi:10.1093/jac/dkag199), joint one-compartment model in critically ill adults with sepsis or septic shock.
+  - `Wallenburg_2022_piperacillin_tazobactam.R` (doi:10.1007/s40262-022-01113-6), joint two-compartment plasma-and-urine model in critically ill adults; adds `urine_taz` (tazobactam urine output compartment), `lcl_nonren_taz`, `e_crcl_cl_renal_taz`, and the `expSd_taz` / `expSd_Curine_taz` log-scale residuals on `Cc_taz` and `Curine_taz`.
 - **Notes:** `Kong_2025_piperacillin_tazobactam.R` had been using this suffix since its own extraction without a register entry, so registering it also clears that model's pre-existing `central_taz` / `peripheral1_taz` / `propSd_taz` / `addSd_taz` convention warnings -- the same situation `sbt` was in before the Cammarata 2024 extraction. Tazobactam is a sibling drug, not a metabolite: it is co-formulated with piperacillin in a fixed 8:1 ratio, dosed into its own central compartment, and fitted alongside piperacillin without interconversion.
 
 ### enm (**canonical enmetazobactam sibling-drug suffix**)

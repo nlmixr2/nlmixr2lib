@@ -1,0 +1,564 @@
+---
+title: "Piperacillin and tazobactam in plasma and urine (Wallenburg 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin and tazobactam in plasma and urine (Wallenburg 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wallenburg_2022_piperacillin_tazobactam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wallenburg_2022_piperacillin_tazobactam"))$description`
+* Article: <https://doi.org/10.1007/s40262-022-01113-6> (open access, PMC9249689)
+* Correction: <https://doi.org/10.1007/s40262-022-01165-8> (open access, PMC9439970)
+
+Wallenburg 2022 fitted one joint ("integral") NONMEM model to piperacillin
+and tazobactam concentrations in plasma and urine. The supplementary
+material prints the full control stream, and its `$THETA`, `$OMEGA` and
+`$SIGMA` values are the final estimates of Table 2. A published correction
+(Clin Pharmacokinet 2022;61:1325-1329) states that the simulation data set
+behind the original Figures 3-5 and Tables 3-4 had every dose entered twice.
+All simulated concentrations there should be halved, and the model itself is
+unchanged. This article checks the model against the **corrected** tables.
+
+# Population
+
+Thirty-nine critically ill adults in the intensive care unit of the
+Radboudumc, Nijmegen, all receiving piperacillin-tazobactam 4/0.5 g every
+8 h infused over about 30 min (Table 1). Patients on renal replacement therapy
+or extracorporeal membrane oxygenation were excluded. Median age was 60 years
+(range 23-83), median weight 80 kg (48-133), median height 176 cm (156-198), and
+13 of 39 were women. Median 24-h urine creatinine clearance was 116 mL/min
+(15-377), and 19 of 39 patients exceeded 130 mL/min (augmented renal
+clearance). Indications were sepsis due to pneumonia (17), sepsis of unknown
+origin (17) and intra-abdominal infection (5). Plasma was sampled pre-dose
+and 15, 30, 60, 120, 180 and 360 min after the infusion, in nine patients on
+a second occasion 24 h later, giving 325 samples per drug. A 24-h urine
+collection was analysed in 12 patients.
+
+The same information is available programmatically via
+`readModelDb("Wallenburg_2022_piperacillin_tazobactam")()$population`.
+
+# Source trace
+
+Values are from Table 2 and the supplementary NONMEM control stream (CS),
+which agree to the printed precision.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model per drug plus a urine output compartment | n/a | Results; Fig. 2; CS `$MODEL`, `$DES` |
+| `CL = CLnon-renal + CRCL x theta_factor` | n/a | Eq. 1; Table 2 footnote; CS `$PK` |
+| `CLrenal,taz = CLrenal,pip x theta` (identical to its own slope x CRCL with shared IOV) | ratio 1.0995 | Eq. 2; Table 2 (7.82 vs 7.11 L/h at 116 mL/min) |
+| `lcl_nonren` / `lcl_nonren_taz` | log(4.11) / log(2.49) L/h | Table 2; CS `$THETA` 1 / 6 |
+| `e_crcl_cl_renal` / `e_crcl_cl_renal_taz` | 0.0613 / 0.0674 L/h per mL/min | Table 2; CS `$THETA` 2 / 7 |
+| `lvc` / `lvc_taz` | log(29.7) / log(30.3) L | Table 2; CS `$THETA` 3 / 8 |
+| `lvp` / `lvp_taz` | log(4.26) / log(4.56) L | Table 2; CS `$THETA` 4 / 9 |
+| `lq` / `lq_taz` | log(3.27) / log(3.44) L/h | Table 2; CS `$THETA` 5 / 10 |
+| Janmahasatian fat-free mass from `WT`, `HT`, `SEXF` | n/a | Methods; CS `$PK` (`SEX = 1` male) |
+| `e_ffm_cl`, `e_ffm_q`, `e_ffm_vc` (reference FFM 58.2 kg) | 0.75, 0.75, 1 (fixed) | Methods; CS `ALLOCL`, `ALLOV` |
+| `etalcl_nonren` (both drugs) | 0.651 | CS `$OMEGA`; Table 2 95.8% |
+| `etalvc` (both drugs) | 0.177 | CS `$OMEGA`; Table 2 44.0% |
+| `etalvp` (both drugs) | 2.51 | CS `$OMEGA`; Table 2 336% |
+| `etaiov_lcl_renal` (both drugs, by `OCC`) | 0.0946 | CS `$OMEGA BLOCK(1)` + `SAME`; Table 2 31.5% |
+| `expSd` (piperacillin plasma) | sqrt(0.0755) = 0.2748 | CS `$SIGMA`; Table 2 28.0% |
+| `expSd_taz` (tazobactam plasma) | sqrt(0.0626) = 0.2502 | CS `$SIGMA`; Table 2 25.4% |
+| `expSd_Curine` (piperacillin urine) | sqrt(0.00416) = 0.0645 | CS `$SIGMA`; Table 2 6.46% |
+| `expSd_Curine_taz` (tazobactam urine) | sqrt(0.0199) = 0.1411 | CS `$SIGMA`; Table 2 14.2% |
+| `Curine = urine / UVOL` (UVOL <= 0 replaced by 1 L) | n/a | CS `S5=UVOL`, `$ERROR` |
+| Residual error additive on log scale (`lnorm()`) | n/a | Methods; CS `Y=LOG(IPRED)+ERR(n)` |
+
+Table 2 gives every variability term as `sqrt(exp(variance) - 1)`. For
+example, `sqrt(exp(0.651) - 1) = 0.958` and `sqrt(exp(0.0755) - 1) = 0.280`.
+
+# Model
+
+```{r load-model}
+mod_fn <- readModelDb("Wallenburg_2022_piperacillin_tazobactam")
+mod <- rxode2::rxode2(mod_fn)
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+The occasion-level eta is declared as `etaiov_lcl_renal ~ 0.0946 | OCC`.
+rxode2 can solve a model with an `OCC`-nested eta only if the event table
+holds at least two `OCC` levels, even under `zeroRe()`. Every table below
+therefore carries a second occasion. Where that occasion is not part of the
+experiment, it is a single trailing observation after the analysis window.
+
+# Typical patient: total clearance by PKNCA
+
+The typical patient is a 70 kg, 1.80 m man (the paper's allometric
+reference) with a 24-h urine creatinine clearance of 116 mL/min (the
+cohort median). The Discussion of Wallenburg 2022 gives his total clearance
+as 11.2 L/h for piperacillin and 10.3 L/h for tazobactam. He receives the
+study regimen, 4/0.5 g every 8 h over 30 min, for nine doses. NCA is run
+over the last dosing interval (64-72 h), at steady state.
+
+```{r typical-events}
+tau <- 8
+dose_times <- seq(0, 64, by = tau)
+grid <- sort(unique(c(seq(0, 72, by = 0.25), 64 + c(0.5, 0.75, 1, 1.5, 2.5, 3.5, 6.5))))
+
+build_typ <- function() {
+  doses <- bind_rows(
+    data.frame(time = dose_times, amt = 4000, rate = 8000, cmt = "central"),
+    data.frame(time = dose_times, amt = 500, rate = 1000, cmt = "central_taz")
+  ) |>
+    mutate(evid = 1L, dvid = NA_integer_)
+  obs <- bind_rows(
+    data.frame(time = grid, cmt = "central", dvid = 1L),
+    data.frame(time = grid, cmt = "central_taz", dvid = 2L)
+  ) |>
+    mutate(evid = 0L, amt = NA_real_, rate = NA_real_)
+  # Second OCC level: one trailing record after the analysis window.
+  occ2 <- data.frame(time = 80, cmt = "central", dvid = 1L, evid = 0L, amt = NA_real_, rate = NA_real_)
+  bind_rows(doses, obs, occ2) |>
+    mutate(
+      id = 1L, WT = 70, HT = 180, SEXF = 0, CRCL = 116, URINE_VOL_INTERVAL = 1585,
+      OCC = ifelse(time >= 80, 2L, 1L)
+    ) |>
+    arrange(time, desc(evid))
+}
+ev_typ <- build_typ()
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
+```
+
+```{r typical-plot, fig.cap = "Typical-patient plasma concentrations for 4/0.5 g every 8 h (30-min infusion)."}
+sim_typ_long <- sim_typ |>
+  filter(time <= 72) |>
+  distinct(time, .keep_all = TRUE) |>
+  select(time, Piperacillin = Cc, Tazobactam = Cc_taz) |>
+  pivot_longer(-time, names_to = "drug", values_to = "conc")
+ggplot(sim_typ_long, aes(time, conc)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Time (h)", y = "Total plasma concentration (mg/L)")
+```
+
+```{r typical-pknca}
+conc_typ <- sim_typ_long |>
+  filter(time >= 64) |>
+  mutate(id = 1L, time = time - 64)
+dose_typ <- data.frame(
+  drug = c("Piperacillin", "Tazobactam"), id = 1L, time = 0, dose = c(4000, 500)
+)
+o_conc <- PKNCAconc(conc_typ, conc ~ time | drug + id)
+o_dose <- PKNCAdose(dose_typ, dose ~ time | drug + id)
+o_data <- PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE, cl.last = TRUE)
+)
+nca_typ <- pk.nca(o_data)
+
+cl_ref <- data.frame(drug = c("Piperacillin", "Tazobactam"), cl.last = c(11.2, 10.3))
+tbl_cl <- ncaComparisonTable(
+  nca_typ, cl_ref,
+  by = "drug", params = "cl.last", units = c(cl.last = "L/h")
+)
+knitr::kable(tbl_cl, caption = "Typical total clearance at steady state: PKNCA (dose / AUC over the interval) against the Discussion of Wallenburg 2022.")
+
+cl_sim <- as.data.frame(nca_typ) |> filter(PPTESTCD == "cl.last")
+cl_pip <- cl_sim$PPORRES[cl_sim$drug == "Piperacillin"]
+cl_taz <- cl_sim$PPORRES[cl_sim$drug == "Tazobactam"]
+# Deterministic typical solve: a mis-transcribed clearance or slope moves
+# these by far more than the 0.05 L/h printing precision.
+stopifnot(
+  abs(cl_pip - 11.2) < 0.1,
+  abs(cl_taz - 10.3) < 0.1
+)
+```
+
+PKNCA recovers both published typical clearances. The slope and the
+non-renal intercept would not both match if `e_crcl_cl_renal_taz` had been
+read as the multiplier applied to the piperacillin renal clearance (see
+Assumptions and deviations).
+
+# Virtual cohort and study-design simulation
+
+The virtual cohort resembles Table 1. Two thirds are men. Height is normal
+(mean 180 cm in men and 167 cm in women, SD 7) and truncated to 156-198 cm.
+Weight is log-normal (median 80 kg, log-SD 0.2) and truncated to 48-133 kg.
+Creatinine clearance is log-normal (median 116 mL/min, log-SD 0.55) and
+truncated to 15-377 mL/min. The 24-h urine volume is log-normal with the
+study geometric mean of 1585 mL and CV 59.8%, the values the paper used in
+its own simulations. Each of the 200 subjects receives the study regimen.
+Plasma is sampled at the study times after the fourth dose (24 h) on
+occasion 1, and after the seventh dose (48 h) on occasion 2. Urine is
+collected over 24-48 h. The urine compartments are emptied at the start
+of the collection with an `evid = 5, amt = 0` replacement record.
+
+```{r cohort}
+rxode2::rxSetSeed(20220404)
+set.seed(20220404)
+n_sub <- 200
+draw_cohort <- function(n, crcl = NULL) {
+  male <- rbinom(n, 1, 26 / 39)
+  ht <- ifelse(male == 1, rnorm(n, 180, 7), rnorm(n, 167, 7))
+  wt <- exp(rnorm(n, log(80), 0.2))
+  if (is.null(crcl)) {
+    crcl <- pmin(pmax(exp(rnorm(n, log(116), 0.55)), 15), 377)
+  }
+  data.frame(
+    id = seq_len(n),
+    SEXF = 1 - male,
+    HT = pmin(pmax(ht, 156), 198),
+    WT = pmin(pmax(wt, 48), 133),
+    CRCL = crcl,
+    URINE_VOL_INTERVAL = exp(rnorm(n, log(1585), sqrt(log(1 + 0.598^2))))
+  )
+}
+cohort <- draw_cohort(n_sub)
+```
+
+```{r study-events}
+post_inf <- c(0, 0.75, 1, 1.5, 2.5, 3.5, 6.5) # pre-dose, then 15-360 min after a 0.5-h infusion
+samp <- c(24 + post_inf, 48 + post_inf)
+
+study_doses <- bind_rows(
+  data.frame(time = dose_times, amt = 4000, rate = 8000, cmt = "central"),
+  data.frame(time = dose_times, amt = 500, rate = 1000, cmt = "central_taz")
+) |>
+  mutate(evid = 1L, dvid = NA_integer_)
+urine_reset <- data.frame(time = 24, amt = 0, rate = NA_real_, cmt = c("urine", "urine_taz"), evid = 5L, dvid = NA_integer_)
+study_obs <- bind_rows(
+  data.frame(time = samp, cmt = "central", dvid = 1L),
+  data.frame(time = samp, cmt = "central_taz", dvid = 2L),
+  data.frame(time = 48, cmt = c("urine", "urine_taz"), dvid = 3:4)
+) |>
+  mutate(evid = 0L, amt = NA_real_, rate = NA_real_)
+template <- bind_rows(study_doses, urine_reset, study_obs)
+
+ev_study <- tidyr::crossing(cohort, template) |>
+  mutate(OCC = ifelse(time >= 48, 2L, 1L)) |>
+  arrange(id, time, desc(evid))
+
+sim_study <- rxode2::rxSolve(mod, ev_study, returnType = "data.frame")
+# Two occasion-level draws per subject, one per OCC level.
+nlmixr2lib:::assertDrawsPerLevel(sim_study, eta = "etaiov_lcl_renal", by = "OCC")
+```
+
+```{r study-vpc, fig.cap = "Simulated total plasma concentrations (median and 5th-95th percentiles, 200 subjects) after the fourth (occasion 1) and seventh (occasion 2) dose of 4/0.5 g every 8 h. Dashed lines: range of the observed concentrations reported in the Results (piperacillin 0.3-428 mg/L, tazobactam 0.04-51.1 mg/L)."}
+plasma <- sim_study |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, OCC, Piperacillin = Cc, Tazobactam = Cc_taz) |>
+  filter(time %in% samp) |>
+  pivot_longer(c(Piperacillin, Tazobactam), names_to = "drug", values_to = "conc") |>
+  mutate(tad = ifelse(OCC == 1, time - 24, time - 48))
+vpc <- plasma |>
+  group_by(drug, OCC, tad) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+obs_range <- data.frame(
+  drug = c("Piperacillin", "Piperacillin", "Tazobactam", "Tazobactam"),
+  conc = c(0.3, 428, 0.04, 51.1)
+)
+ggplot(vpc, aes(tad, p50, colour = factor(OCC), fill = factor(OCC))) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(data = obs_range, aes(yintercept = conc), linetype = "dashed") +
+  scale_y_log10() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Total plasma concentration (mg/L)", colour = "OCC", fill = "OCC")
+```
+
+The simulated 5th-95th percentile band lies inside the range of concentrations
+observed in the study, as expected for a cohort of this size.
+
+## Urine
+
+```{r urine}
+urine <- sim_study |>
+  filter(time == 48) |>
+  distinct(id, .keep_all = TRUE) |>
+  select(id, CRCL, URINE_VOL_INTERVAL, urine, urine_taz, Curine, Curine_taz)
+urine_summary <- urine |>
+  summarise(
+    across(c(Curine, Curine_taz), list(
+      p05 = ~ quantile(.x, 0.05), median = median, p95 = ~ quantile(.x, 0.95)
+    ))
+  ) |>
+  pivot_longer(everything(), names_to = c("output", "stat"), names_sep = "_(?=[^_]+$)") |>
+  pivot_wider(names_from = stat, values_from = value) |>
+  mutate(
+    output = c("Piperacillin", "Tazobactam"),
+    observed_range = c("1057-8967", "238-1503")
+  )
+urine_summary |>
+  dplyr::rename(
+    Drug = output, `5th pct (mg/L)` = p05, `Median (mg/L)` = median,
+    `95th pct (mg/L)` = p95, `Observed range (mg/L)` = observed_range
+  ) |>
+  knitr::kable(digits = 0, caption = "Simulated 24-h urine concentrations under 4/0.5 g every 8 h against the range observed in 12 patients (Results).")
+```
+
+# Corrected simulations: Table 3, Figures 3-5
+
+The paper's simulations used 5000 virtual patients: continuous infusion of
+8/1, 12/1.5, 16/2 or 20/2.5 g/24 h after a 4/0.5 g loading dose, with
+creatinine clearance uniform on 10-200 mL/min in 10 mL/min steps (250
+patients per step). Concentrations were predicted at steady state. For a
+linear model under continuous infusion the steady-state concentration is
+exactly the infusion rate divided by total clearance, so these tables can be
+reproduced from individual clearances alone. First, a stochastic rxSolve
+under the 12/1.5 g regimen (200 subjects) confirms this for the packaged
+model: the concentration at 120 h equals the rate divided by the clearance
+the solve reports.
+
+```{r ci-check}
+cohort_ci <- draw_cohort(n_sub, crcl = runif(n_sub, 10, 200))
+ci_template <- bind_rows(
+  data.frame(time = 0, amt = c(4000, 500), rate = c(8000, 1000), cmt = c("central", "central_taz"), evid = 1L),
+  data.frame(time = 0.5, amt = c(12000, 1500) * 5, rate = c(500, 62.5), cmt = c("central", "central_taz"), evid = 1L),
+  data.frame(time = c(120, 120, 130), amt = NA_real_, rate = NA_real_, cmt = c("central", "central_taz", "central"), evid = 0L)
+) |>
+  mutate(dvid = ifelse(evid == 0, ifelse(cmt == "central_taz", 2L, 1L), NA_integer_))
+ev_ci <- tidyr::crossing(cohort_ci, ci_template) |>
+  mutate(OCC = ifelse(time >= 130, 2L, 1L)) |>
+  arrange(id, time, desc(evid))
+sim_ci <- rxode2::rxSolve(mod, ev_ci, returnType = "data.frame") |>
+  filter(time == 120) |>
+  distinct(id, .keep_all = TRUE) |>
+  mutate(
+    pct_pip = 100 * (Cc - 500 / cl) / (500 / cl),
+    pct_taz = 100 * (Cc_taz - 62.5 / cl_taz) / (62.5 / cl_taz)
+  )
+summary(sim_ci$pct_pip)
+summary(sim_ci$pct_taz)
+# Same drawn parameters on both sides; subjects with the smallest clearance
+# and largest peripheral volume are still approaching steady state at 120 h,
+# so the check is on the centre and a robust quantile.
+stopifnot(
+  abs(median(sim_ci$pct_pip)) < 1, abs(median(sim_ci$pct_taz)) < 1,
+  quantile(abs(sim_ci$pct_pip), 0.9) < 5, quantile(abs(sim_ci$pct_taz), 0.9) < 5
+)
+```
+
+The Monte Carlo below draws the model's own between-subject and occasion
+etas for 5000 virtual patients (250 per creatinine-clearance step). It uses
+one occasion per patient and the cohort covariates described above.
+
+```{r mc}
+ini_est <- setNames(mod$iniDf$est, mod$iniDf$name) # etas: variances
+set.seed(20220405)
+mc <- draw_cohort(5000, crcl = rep(seq(10, 200, by = 10), each = 250))
+eta_cl <- rnorm(nrow(mc), 0, sqrt(ini_est[["etalcl_nonren"]]))
+eta_iov <- rnorm(nrow(mc), 0, sqrt(ini_est[["etaiov_lcl_renal"]]))
+bmi <- mc$WT / (mc$HT / 100)^2
+ffm <- ifelse(mc$SEXF == 1, 9270 * mc$WT / (8780 + 244 * bmi), 9270 * mc$WT / (6680 + 216 * bmi))
+allo <- (ffm / 58.2)^ini_est[["e_ffm_cl"]]
+mc <- mc |>
+  mutate(
+    clr_pip = ini_est[["e_crcl_cl_renal"]] * CRCL * exp(eta_iov),
+    clr_taz = ini_est[["e_crcl_cl_renal_taz"]] * CRCL * exp(eta_iov),
+    cl_pip = exp(ini_est[["lcl_nonren"]] + eta_cl) * allo + clr_pip,
+    cl_taz = exp(ini_est[["lcl_nonren_taz"]] + eta_cl) * allo + clr_taz,
+    crcl_class = cut(CRCL, breaks = seq(0, 200, by = 20), labels = paste0(seq(10, 190, by = 20), "-", seq(20, 200, by = 20)))
+  )
+regimens <- data.frame(regimen = c("8/1", "12/1.5", "16/2", "20/2.5"), pip_g = c(8, 12, 16, 20), taz_g = c(1, 1.5, 2, 2.5))
+mc_reg <- tidyr::crossing(mc, regimens) |>
+  mutate(
+    css_pip = pip_g * 1000 / 24 / cl_pip,
+    css_taz = taz_g * 1000 / 24 / cl_taz,
+    # 24-h urine at steady state: renal fraction of the daily dose over the 24-h urine volume.
+    cu_pip = clr_pip / cl_pip * pip_g * 1000 / (URINE_VOL_INTERVAL / 1000),
+    cu_taz = clr_taz / cl_taz * taz_g * 1000 / (URINE_VOL_INTERVAL / 1000),
+    regimen = factor(regimen, levels = regimens$regimen)
+  )
+```
+
+```{r fig3, fig.cap = "Replicates corrected Figure 3 of Wallenburg 2022: simulated steady-state total piperacillin concentrations by creatinine clearance and daily dose. Blue: 22.9 and 114 mg/L (100% fT>1xMIC and 100% fT>5xMIC, MIC 16 mg/L, 30% protein binding); red: 157 mg/L toxicity threshold."}
+ggplot(mc_reg, aes(crcl_class, css_pip, fill = regimen)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = c(22.9, 114), colour = "blue", linetype = "dashed") +
+  geom_hline(yintercept = 157, colour = "red", linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 350)) +
+  labs(x = "Creatinine clearance (mL/min)", y = "Total piperacillin (mg/L)", fill = "Dose (g/24 h)") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r fig4, fig.cap = "Replicates corrected Figure 4 of Wallenburg 2022: simulated steady-state total tazobactam concentrations. Blue: 2.86 mg/L target."}
+ggplot(mc_reg, aes(crcl_class, css_taz, fill = regimen)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = 2.86, colour = "blue", linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 65)) +
+  labs(x = "Creatinine clearance (mL/min)", y = "Total tazobactam (mg/L)", fill = "Piperacillin dose (g/24 h)") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r table3}
+table3_pub <- data.frame(
+  crcl_class = rep(levels(mc$crcl_class), each = 4),
+  regimen = rep(regimens$regimen, times = 10),
+  pub_1x = c(
+    93, 97.4, 99.4, 99.8, 92.6, 98, 98.6, 99.2, 91.2, 97.6, 99.4, 100,
+    87.2, 97.2, 99.2, 99.6, 81.2, 95, 98.2, 98.8, 70, 90.8, 97.4, 99.6,
+    60.8, 90.4, 96.6, 99.2, 51.6, 84.6, 95.6, 99.2, 40.6, 79.2, 94.8, 99.4,
+    37, 75.6, 93.4, 98
+  ),
+  pub_5x = c(
+    21, 47.8, 63.2, 73.2, 5.4, 24.2, 47.4, 63.8, 1.2, 9.6, 29.8, 46.8,
+    0.4, 4.2, 16.4, 31.6, 0, 1.4, 7.6, 22.4, 0, 0, 2.6, 10.6,
+    0, 0.2, 1, 5.8, 0, 0, 0.2, 2.2, 0, 0, 0, 1.2,
+    0, 0, 0, 0.8
+  ),
+  pub_tox = c(
+    8.2, 26.2, 45.2, 58.4, 0.6, 8.4, 22.6, 40.4, 0, 1.8, 8, 22.2,
+    0, 0.6, 3.6, 10.6, 0, 0, 1, 4.2, 0, 0, 0, 1.2,
+    0, 0.2, 0.2, 0.8, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0
+  )
+)
+table3_sim <- mc_reg |>
+  group_by(crcl_class, regimen) |>
+  summarise(
+    sim_1x = 100 * mean(css_pip > 22.9),
+    sim_5x = 100 * mean(css_pip > 114),
+    sim_tox = 100 * mean(css_pip > 157),
+    .groups = "drop"
+  ) |>
+  mutate(crcl_class = as.character(crcl_class), regimen = as.character(regimen))
+table3 <- left_join(table3_pub, table3_sim, by = c("crcl_class", "regimen"))
+table3 |>
+  select(crcl_class, regimen, pub_1x, sim_1x, pub_5x, sim_5x, pub_tox, sim_tox) |>
+  dplyr::rename(
+    `CrCL (mL/min)` = crcl_class, `Dose pip/taz (g)` = regimen,
+    `fT>1xMIC published` = pub_1x, `fT>1xMIC simulated` = sim_1x,
+    `fT>5xMIC published` = pub_5x, `fT>5xMIC simulated` = sim_5x,
+    `>157 mg/L published` = pub_tox, `>157 mg/L simulated` = sim_tox
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates corrected Table 3 of Wallenburg 2022: percentage of patients with 100% fT>1xMIC (22.9 mg/L), 100% fT>5xMIC (114 mg/L) and a steady-state concentration above 157 mg/L, MIC 16 mg/L.")
+
+abs_diff <- abs(c(
+  table3$sim_1x - table3$pub_1x,
+  table3$sim_5x - table3$pub_5x,
+  table3$sim_tox - table3$pub_tox
+))
+summary(abs_diff)
+# The published cohort drew weight, height and sex from 5000 local ICU
+# patients that are not available; the centre and a robust quantile of the
+# 120 cell differences are what a transcription error would move.
+stopifnot(
+  median(abs_diff) < 3,
+  quantile(abs_diff, 0.9) < 10
+)
+```
+
+```{r overall}
+overall <- mc_reg |>
+  group_by(regimen) |>
+  summarise(
+    sim_tox = 100 * mean(css_pip > 157),
+    sim_taz = 100 * mean(css_taz > 2.86),
+    sim_cu_pip = median(cu_pip),
+    sim_cu_taz = median(cu_taz),
+    .groups = "drop"
+  ) |>
+  mutate(
+    pub_tox = c(0.9, 3.7, 8.1, 13.8),
+    pub_taz = c(76.1, 94.1, 99.0, 99.0),
+    pub_cu_pip = c(5371, 8057, 10742, 13424) / 2
+  )
+overall |>
+  select(regimen, pub_tox, sim_tox, pub_taz, sim_taz, pub_cu_pip, sim_cu_pip, sim_cu_taz) |>
+  dplyr::rename(
+    `Dose pip/taz (g/24 h)` = regimen,
+    `Pip > 157 mg/L, published (%)` = pub_tox, `Pip > 157 mg/L, simulated (%)` = sim_tox,
+    `Taz > 2.86 mg/L, published (%)` = pub_taz, `Taz > 2.86 mg/L, simulated (%)` = sim_taz,
+    `Median urine pip, published (mg/L)` = pub_cu_pip, `Median urine pip, simulated (mg/L)` = sim_cu_pip,
+    `Median urine taz, simulated (mg/L)` = sim_cu_taz
+  ) |>
+  knitr::kable(digits = 1, caption = "Overall toxicity and tazobactam target attainment (correction text) and median 24-h urine piperacillin (original Results text, halved per the correction; corrected Figure 5).")
+
+stopifnot(
+  all(abs(overall$sim_tox - overall$pub_tox) < 3),
+  all(abs(overall$sim_taz - overall$pub_taz) < 4),
+  all(abs(overall$sim_cu_pip / overall$pub_cu_pip - 1) < 0.15)
+)
+```
+
+```{r fig5, fig.cap = "Replicates corrected Figure 5 of Wallenburg 2022: simulated 24-h urine concentrations at steady state."}
+mc_reg |>
+  select(regimen, Piperacillin = cu_pip, Tazobactam = cu_taz) |>
+  pivot_longer(-regimen, names_to = "drug", values_to = "conc") |>
+  ggplot(aes(regimen, conc, fill = regimen)) +
+  geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~drug, scales = "free_y") +
+  coord_cartesian(ylim = NULL) +
+  labs(x = "Dose piperacillin/tazobactam (g/24 h)", y = "Urine concentration (mg/L)") +
+  theme(legend.position = "none")
+```
+
+Across the 120 cells of Table 3 the median absolute difference is well under
+one percentage point. The largest differences are in the 10-20 mL/min band at
+the two highest doses, where the simulation puts fewer patients above 114 and
+157 mg/L than the published table. That band is where non-renal clearance, and
+therefore fat-free mass, dominates. The paper's covariate pool is not
+available (see Assumptions and deviations).
+
+The packaged model reproduces the corrected Table 3, the corrected overall
+toxicity and tazobactam target-attainment figures, and the corrected median
+urine piperacillin concentrations. The original, uncorrected Figures 3-5 and
+Tables 3-4 are twice as high as this model predicts, as the correction
+states.
+
+# Assumptions and deviations
+
+* **Correction applied to the validation targets, not to the model.** The
+  correction (doi:10.1007/s40262-022-01165-8) concerns only the simulations:
+  their data set had double doses. Table 2 and the control stream are
+  unchanged, and the packaged values are taken from them. Every simulated
+  target in this article comes from the correction: Table 3 as printed there,
+  and the overall percentages from its text. The median urine piperacillin
+  values are the original Results text halved, as the correction instructs.
+* **Tazobactam renal clearance.** Eq. 2 writes tazobactam renal clearance as
+  piperacillin renal clearance times a ratio. The printed control stream
+  codes `CLRTAZ=CLRPIP*THETA(7)` and lists `THETA(7)` as 0.0674, the
+  tazobactam slope of Table 2. Read literally, that gives a tazobactam renal
+  clearance of 0.48 L/h at 116 mL/min. That is irreconcilable with Table 2
+  (7.82 L/h at 116 mL/min), the Discussion (typical total tazobactam
+  clearance 10.3 L/h = 2.49 + 7.82) and the corrected Table 3 reproduction
+  above. The model therefore uses the Table 2 slope directly,
+  `cl_renal_taz = 0.0674 x CRCL x exp(IOV)`. With the shared occasion eta this
+  is exactly Eq. 2 with ratio 0.0674 / 0.0613 = 1.0995.
+* **Urine volume units and reset.** The control stream scales the urine
+  compartments by `UVOL` while doses are in mg and concentrations in mg/L,
+  so its `UVOL` is in litres. The packaged covariate `URINE_VOL_INTERVAL` is
+  in mL and is divided by 1000. The paper does not say how the urine
+  compartments were emptied at the start of each 24-h collection. Users must
+  empty them with an `evid = 5, amt = 0` replacement record into `urine` and
+  `urine_taz` at the start of every collection, as this article does.
+* **Simulation covariates.** The paper drew weight, height and sex from
+  5000 earlier local ICU patients. Those data are not published, so this
+  article draws them from distributions matching Table 1. The resulting
+  difference in fat-free mass is the main reason the Monte Carlo is not
+  identical to the published Table 3.
+* **Occasion variability in simulations.** The paper does not say whether
+  its simulations included the occasion-level eta on renal clearance. One
+  occasion-level draw per patient is included here, as a NONMEM `$SIMULATION`
+  of the control stream would do for a single occasion.
+* **Tazobactam target.** Methods and Results quote the total tazobactam
+  target as 2.86 mg/L and the Abstract as 2.89 mg/L. The 2.86 mg/L in the
+  Methods derivation and the figure captions is used.
+* **Two `OCC` levels in every event table.** rxode2 needs both levels of an
+  `OCC`-nested eta present in the event table, so the typical-patient and
+  continuous-infusion tables add a trailing record on `OCC = 2` after the
+  analysis window.
+* **Table 4** (cumulative fraction of response against the EUCAST wild-type
+  MIC distributions of *E. coli* and *K. pneumoniae*) is not reproduced,
+  because it needs the MIC distributions, which the paper cites but does not
+  print. It follows from the same steady-state concentrations as Table 3.
+* **Age** is in the control stream's `$INPUT` but was not tested as a
+  covariate. It is recorded under `covariatesDataExcluded`.
