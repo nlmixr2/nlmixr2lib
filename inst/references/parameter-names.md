@@ -816,6 +816,46 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** circadian indirect-response templates.
 - **Notes:** Replaces the legacy `ltz` form. Semantically distinct from a lag-time even though both denote a time-shift parameter (maintainers' clarification, 2026-05-28).
 
+### lamp1 (**canonical log-transformed amplitude of the first (24 h) harmonic of a multi-harmonic circadian oscillation**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale absolute amplitude of the 24 h cosine harmonic in a two- (or more-) harmonic circadian oscillation on a baseline, in the baseline's own units. Extends the single-oscillation `lamp` / `ltacro` family to the case where the source fits more than one harmonic, numbering the harmonics from the longest period. Paired with [[ltacro1]] (its acrophase). The bare counterpart inside `model()` is `amp1`.
+- **Source aliases:**
+  - `Amplitude24` / `A24` -- the 24 h-harmonic amplitude symbol in the bedaquiline QTcF model (Tanneau 2021 Eq. 9).
+- **Example models:** `vanBeek_2022_bedaquiline_QTcF.R` (`lamp1 <- log(3.05)` ms, the 24 h harmonic of the two-harmonic circadian oscillation on baseline QTcF).
+- **Notes:** The multi-harmonic index (`1`, `2`, ...) follows the registered-model precedent of `Cirincione_2017_mealQT_24h.R` (`tacro1` / `tacro2`) and `Kim_2017_fimasartan.R` (`amp1` / `amp2`, `ac1` / `ac2`). Use the single `lamp` / `ltacro` when the model fits one harmonic; number from the longest period when it fits several. Absolute (baseline-unit) amplitude, distinct from the fractional circadian amplitudes `cl_circ_famp_day` / `cl_circ_famp_night`.
+
+### ltacro1 (**canonical log-transformed acrophase of the first (24 h) harmonic of a multi-harmonic circadian oscillation**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale acrophase (clock time of the peak) of the 24 h cosine harmonic, paired with [[lamp1]]. Bare counterpart `acro1` inside `model()`.
+- **Source aliases:**
+  - `Acrophase24` / `phi24` -- the 24 h-harmonic acrophase symbol in the bedaquiline QTcF model (Tanneau 2021 Eq. 9).
+- **Example models:** `vanBeek_2022_bedaquiline_QTcF.R` (`ltacro1 <- log(4.61)` h).
+- **Notes:** Multi-harmonic sibling of the single-oscillation `ltacro`; see [[lamp1]].
+
+### lamp2 (**canonical log-transformed amplitude of the second (12 h) harmonic of a multi-harmonic circadian oscillation**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale absolute amplitude of the 12 h cosine harmonic, paired with [[ltacro2]]. Bare counterpart `amp2`.
+- **Source aliases:**
+  - `Amplitude12` / `A12` -- the 12 h-harmonic amplitude symbol in the bedaquiline QTcF model (Tanneau 2021 Eq. 9).
+- **Example models:** `vanBeek_2022_bedaquiline_QTcF.R` (`lamp2 <- log(1.71)` ms).
+- **Notes:** See [[lamp1]].
+
+### ltacro2 (**canonical log-transformed acrophase of the second (12 h) harmonic of a multi-harmonic circadian oscillation**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale acrophase of the 12 h cosine harmonic, paired with [[lamp2]]. Bare counterpart `acro2`.
+- **Source aliases:**
+  - `Acrophase12` / `phi12` -- the 12 h-harmonic acrophase symbol in the bedaquiline QTcF model (Tanneau 2021 Eq. 9).
+- **Example models:** `vanBeek_2022_bedaquiline_QTcF.R` (`ltacro2 <- log(4.29)` h).
+- **Notes:** See [[lamp1]].
+
+### lthalf_qt (**canonical log-transformed half-time of a saturating time-on-treatment effect on the QT/QTc baseline**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale time to reach half of the maximum effect of time on treatment on the QT/QTc baseline, in the model's time unit. Drives the negative-exponential saturating term `te = qtmax * (1 - exp(-log(2) / thalf_qt * time))` (Tanneau 2021 Eq. 5), where the paired linear-scale amplitude `qtmax` is the maximum QT/QTc increment reached over the treatment course. Bare counterpart `thalf_qt`.
+- **Source aliases:**
+  - `T1/2` / `T0.5` -- the time-effect half-time in the bedaquiline QTcF model (van Beek 2022 Table 2 / Tanneau 2021 Eq. 5).
+- **Example models:** `vanBeek_2022_bedaquiline_QTcF.R` (`lthalf_qt <- log(6.87)` weeks, with `qtmax <- 7.6` ms carried on the LINEAR scale because its interindividual variability is proportional with an SD larger than the typical value, so a log-normal eta would be wrong -- the same encoding decision as the linear-scale slope in `Mukker_2026_tuvusertib_QTcF.R`).
+- **Notes:** The driver is time on treatment, distinct from the postnatal-age maturation half-time `pna50` and the PD `ec50`. The amplitude `qtmax` is deliberately NOT registered as a `bare-pk` parameter (that would wrongly flag it as needing a log transform); it is a linear-scale PD amplitude documented here and in the founding model's `ini()` comments.
+
 ### lclin (**canonical log-transformed plasma-to-tissue influx clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Influx clearance from plasma central to a tissue extracellular-fluid compartment (volume / time). Drives unbound-drug delivery into brain / tumor ECF in physiological CNS-distribution popPK models.

@@ -1,0 +1,439 @@
+---
+title: "Bedaquiline M2 metabolite concentration-QTcF model (van Beek 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline M2 metabolite concentration-QTcF model (van Beek 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20261227)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("vanBeek_2022_bedaquiline_QTcF")()$reference`
+* Article: <https://doi.org/10.1093/ofid/ofac372>
+
+van Beek et al. (2022) studied electrocardiogram (ECG) monitoring strategies
+during bedaquiline treatment of drug-resistant tuberculosis. Bedaquiline
+prolongs the QT interval, driven primarily by its M2 metabolite, so the analysis
+characterises the relationship between M2 exposure and the Fridericia-corrected
+QT interval (QTcF). It uses the QTcF model structure first developed by Tanneau
+et al. (2021; the paper's reference 5) and re-estimates its parameters against
+the prospective observational PROBeX cohort (170 adults, South Africa), with the
+Tanneau estimates supplied as informative priors through the NONMEM `PRIOR`
+subroutine.
+
+The packaged model is the QTcF model. It is **PD-only**: the M2 plasma
+concentration enters as the time-varying covariate `CP_BEDAQUILINE_M2_NGML`,
+because the paper fixes the bedaquiline/M2 population PK from a previously
+published model (Svensson et al. 2016; the paper's reference 13) and only
+computes individual predicted M2 concentrations from it rather than refitting
+PK. A user wishing to drive the PD model from a simulated PK source must supply
+their own M2 concentration trajectory.
+
+The QTcF (ms) is the sum of a typical baseline, a saturating effect of time on
+treatment, a two-harmonic circadian oscillation, an Emax effect of the M2
+concentration, and additive shifts for concomitant clofazimine and moxifloxacin
+and for demographic / electrolyte covariates (Tanneau 2021 Eqs. 8-11):
+
+```
+QTcF = QTcF0_i
+     + QTmax_i * (1 - exp(-ln2 / T0.5 * TIMW))                       (time effect, Eq. 5)
+     + A24 * cos(2*pi*(CTIME - phi24)/24)
+     + A12 * cos(2*pi*(CTIME - phi12)/12)                            (circadian, Eq. 9)
+     + Emax * C_M2 / (EC50_i + C_M2)                                 (M2 drug effect, Eq. 10)
+QTcF0_i = QTcF0
+        + theta_Ca  * (Ca  - Ca_median)
+        + theta_K   * (K   - K_median)
+        + theta_Age * (Age - Age_median)
+        + theta_Female * SexFemale + theta_Black * RaceBlack
+        + CLOFA + MOXI                                               (baseline, Eqs. 8 and 11)
+```
+
+Model time is weeks on bedaquiline treatment (`TIMW`); the circadian term is
+driven by the separate wall-clock-hour covariate `TCLOCK` (`CTIME`).
+
+# Population
+
+The PROBeX cohort contributing to this analysis was 170 adults (median age 33
+years, 54% female, 82% Black) starting bedaquiline-containing regimens for
+rifampicin-resistant tuberculosis in the Western Cape, South Africa (2016-2020),
+62% of them living with HIV. Bedaquiline was given as 400 mg once daily for 2
+weeks then 200 mg three times weekly for 22 weeks, typically alongside linezolid,
+clofazimine, levofloxacin, ethionamide, terizidone and pyrazinamide. 98% received
+clofazimine. ECGs were recorded before treatment and at months 1, 2 and 6, in
+triplicate, with manual QT measurement corrected by Fridericia's formula. Patients
+with a baseline QTcF > 450 ms were excluded from the cohort.
+
+The same information is available programmatically via the model's `population`
+metadata, e.g. `readModelDb("vanBeek_2022_bedaquiline_QTcF")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry. The table below collects them in one place. All values come from van Beek
+2022 Table 2, "Estimated Value (RSE%)" column (not the "Prior Value" column). The
+structural equation forms are from Tanneau 2021 (van Beek reference 5).
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lrbase` = log(400) | 400 ms | Table 2 Baseline 'QTcF0, ms' (RSE 0.6%) |
+| `lemax` = log(28.5) | 28.5 ms | Table 2 M2 effect 'Emax, ms' (RSE 14.8%) |
+| `lec50` = log(844) | 844 ng/mL | Table 2 M2 effect 'EC50, ng/mL' (RSE 29%) |
+| `qtmax` | 7.6 ms | Table 2 Time effect 'QTmax, ms' (RSE 9.3%) |
+| `lthalf_qt` = log(6.87) | 6.87 weeks | Table 2 Time effect 'T1/2, wk' (RSE 13.9%) |
+| `lamp1` = log(3.05) | 3.05 ms | Table 2 Circadian 'Amplitude24, ms' (RSE 51.5%) |
+| `ltacro1` = log(4.61) | 4.61 h | Table 2 Circadian 'Acrophase24, h' (RSE 42.7%) |
+| `lamp2` = log(1.71) | 1.71 ms | Table 2 Circadian 'Amplitude12, ms' (RSE 24.7%) |
+| `ltacro2` = log(4.29) | 4.29 h | Table 2 Circadian 'Acrophase12, h' (RSE 29.6%) |
+| `e_conmed_clofazimine_rbase` | 11.4 ms | Table 2 Comedication 'Clofazimine, ms' (RSE 11.5%) |
+| `e_conmed_moxifloxacin_rbase` | 3.06 ms | Table 2 Comedication 'Moxifloxacin, ms' (RSE 63.7%) |
+| `e_calcium_rbase` | -8.74 ms/(mmol/L), FIXED | Table 2 'Calcium, ms per mmol/L' (FIXED) |
+| `e_pot_rbase` | -1.49 ms/(mmol/L) | Table 2 'Potassium, ms per mmol/L' (RSE 29.5%) |
+| `e_sexf_rbase` | 7.16 ms | Table 2 'Female, ms' (RSE 18.2%) |
+| `e_race_black_rbase` | -5.2 ms | Table 2 'Black race, ms' (RSE 26%) |
+| `e_age_rbase` | 0.388 ms/year | Table 2 'Age, ms per year' (RSE 13.9%) |
+| `etalrbase` SD | 3.8% CV | Table 2 QTcF0 'IIV CV% (RSE%)' |
+| `etalec50` SD | 149.3% (288% CV) | Table 2 EC50 'IIV CV% (RSE%)' + Results text |
+| `etaqtmax` SD | 167.9% (proportional) | Table 2 QTmax 'IIV CV% (RSE%)', footnote a |
+| `addSd` | 12.3 ms | Table 2 Residual errors 'Additive error, ms' (RSE 7%) |
+
+# Published answer keys
+
+```{r keys}
+# van Beek 2022 Table 2 structural targets, used for the known-answer checks.
+emax_pub  <- 28.5    # ms
+ec50_pub  <- 844     # ng/mL
+qtmax_pub <- 7.6     # ms
+thalf_pub <- 6.87    # weeks
+qtcf0_pub <- 400     # ms
+
+# van Beek 2022 Results: predicted median M2 concentration at ECG time points
+# was 142 ng/mL in PROBeX (224 ng/mL in the two phase-II studies behind the
+# original model), both well below the typical EC50.
+m2_median_probex <- 142
+```
+
+# Model
+
+```{r model}
+mod <- readModelDb("vanBeek_2022_bedaquiline_QTcF")
+
+# Typical-value form. `omega = NA` is also passed at every rxSolve() below:
+# zeroRe() alone is not sufficient because rxode2 can retain a previous solve's
+# omega in the compiled model's solve options.
+mod_typ <- rxode2::zeroRe(mod)
+
+# An rxUi is needed to pull the reported Omega for the population-variability
+# figures; readModelDb() returns a plain function.
+mod_ui <- rxode2::rxode(mod)
+```
+
+A helper evaluates the typical-value model on a single event row with chosen
+covariates (median covariates and clofazimine-only comedication unless
+overridden), and a second helper isolates one additive term by differencing
+against a reference row in which that term's driver is switched off. Differencing
+cancels the baseline, circadian, and all other terms exactly.
+
+```{r helpers}
+median_cov <- list(
+  CALCIUM = 2.4, POT = 4.3, AGE = 33, SEXF = 0, RACE_BLACK = 0,
+  CONMED_CLOFAZIMINE = 1, CONMED_MOXIFLOXACIN = 0, TCLOCK = 10
+)
+
+qtcf_at <- function(..., time = 0, conc = 0) {
+  ov <- list(...)
+  cov <- modifyList(median_cov, ov)
+  ev <- tibble::tibble(
+    id = 1L,
+    CP_BEDAQUILINE_M2_NGML = conc,
+    CALCIUM = cov$CALCIUM, POT = cov$POT, AGE = cov$AGE,
+    SEXF = cov$SEXF, RACE_BLACK = cov$RACE_BLACK,
+    CONMED_CLOFAZIMINE = cov$CONMED_CLOFAZIMINE,
+    CONMED_MOXIFLOXACIN = cov$CONMED_MOXIFLOXACIN,
+    TCLOCK = cov$TCLOCK,
+    time = time, evid = 0, amt = 0, cmt = NA_character_
+  )
+  as.data.frame(rxode2::rxSolve(mod_typ, events = ev, omega = NA))$QTcF
+}
+```
+
+# Structural verification
+
+These are exact algebraic identities of the encoding, so they are asserted at
+machine precision. They also confirm that `zeroRe()` plus `omega = NA` really
+suppressed the random effects: any leaked eta would break the exactness.
+
+## M2 drug effect (Emax, Eq. 10)
+
+Isolated by differencing the prediction at concentration `C` against the
+prediction at `C = 0`, everything else held fixed. At `C = EC50` the drug effect
+must equal exactly half of `Emax`; as `C` grows it must approach `Emax`.
+
+```{r structural-drug}
+de <- function(conc) qtcf_at(conc = conc) - qtcf_at(conc = 0)
+
+stopifnot(
+  isTRUE(all.equal(de(ec50_pub), emax_pub / 2, tolerance = 1e-10)),
+  isTRUE(all.equal(de(1e9), emax_pub, tolerance = 1e-3)),
+  de(0) == 0
+)
+
+# At the PROBeX median M2 concentration the drug effect is small, consistent with
+# the paper's observation that M2 stays well below the typical EC50.
+de_median <- de(m2_median_probex)
+stopifnot(isTRUE(all.equal(de_median, emax_pub * m2_median_probex /
+                             (ec50_pub + m2_median_probex), tolerance = 1e-10)))
+```
+
+At the PROBeX median M2 concentration (142 ng/mL) the typical M2 effect on QTcF
+is `r sprintf("%.2f", de_median)` ms -- small, because 142 ng/mL is far below the
+typical EC50 of 844 ng/mL.
+
+## Time-on-treatment effect (saturating, Eq. 5)
+
+Isolated by differencing against `time = 0`, at zero concentration. At
+`time = T0.5` the time effect must be exactly half of `QTmax`, and it must
+approach `QTmax` as treatment continues.
+
+```{r structural-time}
+te <- function(wk) qtcf_at(time = wk) - qtcf_at(time = 0)
+
+stopifnot(
+  isTRUE(all.equal(te(thalf_pub), qtmax_pub / 2, tolerance = 1e-10)),
+  isTRUE(all.equal(te(1000), qtmax_pub, tolerance = 1e-6)),
+  te(0) == 0
+)
+```
+
+## Covariate and comedication shifts (Eqs. 8 and 11)
+
+Each additive shift is isolated by toggling its driver. Deviations are referenced
+to the median covariate values (calcium 2.4 mmol/L, potassium 4.3 mmol/L, age 33
+years); the categorical and comedication effects are the full coefficient.
+
+```{r structural-covariates}
+# Reference prediction: median covariates, no comedication.
+ref <- qtcf_at(CONMED_CLOFAZIMINE = 0)
+
+shifts <- c(
+  female            = qtcf_at(CONMED_CLOFAZIMINE = 0, SEXF = 1) - ref,
+  black             = qtcf_at(CONMED_CLOFAZIMINE = 0, RACE_BLACK = 1) - ref,
+  clofazimine       = qtcf_at(CONMED_CLOFAZIMINE = 1) - ref,
+  moxifloxacin      = qtcf_at(CONMED_CLOFAZIMINE = 0, CONMED_MOXIFLOXACIN = 1) - ref,
+  calcium_minus1    = qtcf_at(CONMED_CLOFAZIMINE = 0, CALCIUM = 3.4) - ref,
+  potassium_minus1  = qtcf_at(CONMED_CLOFAZIMINE = 0, POT = 5.3) - ref,
+  age_plus1         = qtcf_at(CONMED_CLOFAZIMINE = 0, AGE = 34) - ref
+)
+
+expected <- c(
+  female = 7.16, black = -5.2, clofazimine = 11.4, moxifloxacin = 3.06,
+  calcium_minus1 = -8.74, potassium_minus1 = -1.49, age_plus1 = 0.388
+)
+
+stopifnot(isTRUE(all.equal(shifts, expected, tolerance = 1e-9)))
+
+knitr::kable(
+  tibble::tibble(
+    Effect = names(shifts),
+    `Model shift (ms)` = unname(shifts),
+    `Published (ms)` = unname(expected)
+  ),
+  digits = 3,
+  caption = "Additive covariate and comedication shifts on baseline QTcF (van Beek 2022 Table 2)."
+)
+```
+
+## Typical baseline decomposition
+
+At zero concentration and `time = 0` with median covariates and no comedication,
+the prediction must be exactly the typical baseline plus the circadian term at
+the chosen clock hour.
+
+```{r structural-baseline}
+circ_at <- function(tclock) {
+  3.05 * cos(2 * pi * (tclock - 4.61) / 24) +
+    1.71 * cos(2 * pi * (tclock - 4.29) / 12)
+}
+pred0 <- qtcf_at(CONMED_CLOFAZIMINE = 0, TCLOCK = 10)
+stopifnot(isTRUE(all.equal(pred0, qtcf0_pub + circ_at(10), tolerance = 1e-9)))
+```
+
+The decomposition holds: the model returns `r sprintf("%.2f", pred0)` ms, equal
+to the 400 ms baseline plus the `r sprintf("%.2f", circ_at(10))` ms circadian
+contribution at 10:00.
+
+# Replicate published figures
+
+## Figure 4 -- predicted effect of M2 on QTcF
+
+Figure 4 of van Beek 2022 shows the typical M2 drug effect (the Emax curve) with
+a 90% prediction interval arising from the interindividual variability in EC50,
+and marks the Emax (28.5 ms) and EC50 (844 ng/mL) with dashed lines. The band is
+built from the theoretical log-normal distribution of EC50
+(`EC50_i = 844 * exp(eta)`, SD 1.493 on the log scale), so the 5th / 95th
+percentiles of EC50 give the lower / upper QTcF-effect bounds (a larger EC50
+gives a smaller effect).
+
+```{r figure-4, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 4 of van Beek 2022."}
+omega_ec50 <- 1.493
+ec50_lo <- ec50_pub * exp(stats::qnorm(0.05) * omega_ec50)  # small EC50 -> big effect
+ec50_hi <- ec50_pub * exp(stats::qnorm(0.95) * omega_ec50)  # big EC50 -> small effect
+
+conc_grid <- seq(0, 3000, by = 10)
+fig4 <- tibble::tibble(conc = conc_grid) |>
+  dplyr::mutate(
+    typical = emax_pub * conc / (ec50_pub + conc),
+    hi      = emax_pub * conc / (ec50_lo + conc),
+    lo      = emax_pub * conc / (ec50_hi + conc)
+  )
+
+# The typical curve reproduces the differenced model drug effect exactly.
+stopifnot(max(abs(vapply(c(100, 500, 844, 1500), de, numeric(1)) -
+  emax_pub * c(100, 500, 844, 1500) / (ec50_pub + c(100, 500, 844, 1500)))) < 1e-9)
+
+ggplot(fig4, aes(conc, typical)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "black", linewidth = 0.8) +
+  geom_hline(yintercept = emax_pub, linetype = "dashed") +
+  geom_vline(xintercept = ec50_pub, linetype = "dashed") +
+  labs(
+    x = "M2 concentration (ng/mL)",
+    y = "Effect of M2 on QTcF (ms)",
+    caption = "Black: typical drug effect. Band: 90% PI from EC50 IIV. Dashed: Emax = 28.5 ms, EC50 = 844 ng/mL."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- QTcF over the bedaquiline treatment course
+
+Figure 3 of van Beek 2022 is a visual predictive check of QTcF before and during
+treatment. The individual observations are not available, so the model side is
+reproduced here: a cohort of 170 virtual patients (matching the analysis
+population size, within the 200-per-arm cap), each drawing correlated-free random
+effects on baseline QTcF, EC50 and the time effect from the reported Omega. The
+M2 concentration is held at the PROBeX median of 142 ng/mL and the clock hour at
+10:00, so the envelope is driven by the baseline and time-effect variability
+rather than by a PK trajectory the paper does not supply here.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 3 of van Beek 2022 (model side; QTcF over treatment weeks)."}
+n_sub <- 170L
+week_grid <- seq(0, 24, by = 1)
+
+vpc_events <- tidyr::expand_grid(
+  subject = seq_len(n_sub),
+  week    = week_grid
+) |>
+  dplyr::mutate(
+    id = subject,
+    CP_BEDAQUILINE_M2_NGML = m2_median_probex,
+    CALCIUM = 2.4, POT = 4.3, AGE = 33, SEXF = 0, RACE_BLACK = 0,
+    CONMED_CLOFAZIMINE = 1, CONMED_MOXIFLOXACIN = 0, TCLOCK = 10,
+    time = week, evid = 0, amt = 0, cmt = NA_character_
+  )
+
+vpc <- rxode2::rxSolve(
+  mod_ui, events = vpc_events, omega = mod_ui$omega,
+  keep = "time"
+) |>
+  as.data.frame()
+
+# Confirm IIV was actually sampled (the opposite failure mode to the typical
+# checks): baseline must vary across subjects.
+stopifnot(dplyr::n_distinct(round(vpc$rbase_i, 6)) > 1L)
+
+vpc_summary <- vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(QTcF, 0.05),
+    p50 = stats::median(QTcF),
+    p95 = stats::quantile(QTcF, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.2) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_hline(yintercept = c(450, 500), linetype = "dotted") +
+  labs(
+    x = "Time on bedaquiline treatment (weeks)",
+    y = "QTcF (ms)",
+    caption = "Median and 5th-95th percentile of 170 virtual patients at median M2 (142 ng/mL), clofazimine on, clock 10:00."
+  ) +
+  theme_bw()
+```
+
+The median QTcF rises over the first weeks of treatment (the saturating time
+effect, half-maximal at 6.87 weeks) and plateaus, staying well below the 500 ms
+interruption threshold at the typical M2 exposure -- consistent with the paper's
+finding that only about 2% of virtual patients on concomitant clofazimine ever
+reach QTcF > 500 ms.
+
+# Assumptions and deviations
+
+* **PD-only model; no bedaquiline/M2 PK is fitted here.** The M2 plasma
+  concentration enters as the covariate `CP_BEDAQUILINE_M2_NGML`, matching how
+  van Beek 2022 ran the analysis (individual predicted M2 concentrations from the
+  Svensson 2016 popPK model, computed with NONMEM `MAXEVAL=0 POSTHOC`). To drive
+  the model from a simulated PK source, supply an M2 concentration trajectory.
+  The figures here use the PROBeX median M2 concentration (142 ng/mL) as a
+  representative constant input rather than a simulated profile.
+* **The structural equations come from Tanneau 2021 (van Beek reference 5).** The
+  van Beek paper carries no equations of its own; it re-estimates the Tanneau
+  QTcF model with the Tanneau estimates as informative priors. The time effect is
+  the negative-exponential form (Tanneau Eq. 5, parameterised by the half-time
+  `T1/2`), the circadian term is the two-harmonic cosinor (Eq. 9), and the M2
+  effect is the simple Emax form (Eq. 10). All numeric values are van Beek 2022
+  Table 2 "Estimated Value" estimates.
+* **Calcium centring median is a rounded physiological standard.** Serum calcium
+  was not measured in PROBeX; van Beek 2022 simulated it from a lognormal
+  distribution based on the original-model data, and the exact centring median is
+  not printed in either on-disk source (it is in the Tanneau 2021 supplement). The
+  rounded physiological standard 2.4 mmol/L (normal total serum calcium) is used.
+  The calcium coefficient is FIXED at -8.74 ms/(mmol/L) and the deviation term is
+  0 at the median, so the typical-value predictions do not depend on this choice;
+  only off-median calcium simulations do.
+* **Potassium and age centring medians are the PROBeX cohort medians** (4.3 mmol/L
+  and 33 years; van Beek 2022 Table 1), matching the "deviation from the median
+  population value" definition in the Table 2 footnote.
+* **EC50 interindividual variability.** Table 2 reports the EC50 IIV as
+  "149.3% CV", which is the omega standard deviation on the log scale; the true
+  log-normal coefficient of variation is 288%, as stated in the Results text. The
+  model encodes `var(etalec50) = 1.493^2 = 2.229`.
+* **QTmax interindividual variability is proportional, not exponential** (Table 2
+  footnote a). `QTmax_i = QTmax * (1 + eta)` with SD 1.679, so a substantial
+  fraction of virtual patients carry a negative individual time effect; `qtmax`
+  is therefore carried on the linear scale (a log-normal eta cannot represent a
+  negative value), the same encoding decision as the slope in
+  `Mukker_2026_tuvusertib_QTcF.R`.
+* **Residual error is simplified to the single additive measurement error**
+  (12.3 ms). van Beek 2022 / Tanneau 2021 additionally fit a replicate-specific
+  residual error (5.9 ms, for the within-occasion triplicate ECGs) and a Box-Cox
+  between-individual variability on both residual components. Those are refinements
+  of the triplicate-ECG measurement model; this single-observation PD model keeps
+  the primary additive error and documents the rest here.
+* **Simulation modifications in the paper are not baked into the model.** For its
+  ECG-monitoring simulations the paper raised the typical baseline QTcF from 400.0
+  to 406.4 ms and doubled the baseline IIV to compensate for the PROBeX exclusion
+  of patients with baseline QTcF > 450 ms. The packaged model uses the fitted
+  baseline (400 ms, 3.8% CV); a user reproducing the monitoring simulations should
+  apply those adjustments themselves.
+* **No PKNCA validation.** The model is PD-only, with no PK compartment, no dose
+  and no concentration-time profile, so non-compartmental analysis does not apply.
+  Structural identities and the Figure 4 Emax relationship are used instead.
+* **New canonical names registered with this model** (grounded in existing
+  registered-model precedent): the covariates `CALCIUM` (serum calcium, sibling of
+  `SOD` / `POT`) and `CP_BEDAQUILINE_M2_NGML` (M2-metabolite PD driver, `CP_<drug>`
+  family); and the parameters `lamp1` / `ltacro1` / `lamp2` / `ltacro2` (two-harmonic
+  absolute-amplitude circadian, following `Cirincione_2017_mealQT_24h.R` and
+  `Kim_2017_fimasartan.R`) and `lthalf_qt` with the linear-scale `qtmax` (saturating
+  time-on-treatment effect on the QT baseline).

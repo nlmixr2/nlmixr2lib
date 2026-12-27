@@ -1042,6 +1042,8 @@ navbar:
         href: articles/vanLieshout_2026_bedaquiline.html
       - text: "Bedaquiline QTcF (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline QTcF (vanBeek 2022)"
+        href: articles/vanBeek_2022_bedaquiline_QTcF.html
       - text: "Bedaquiline QTcTBT (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
       - text: "Bedaquiline dog pbpk (Karakitsios 2025)"
@@ -15262,6 +15264,7 @@ articles:
   - articles/oncology_sdm_lobo_2002
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
+  - articles/vanBeek_2022_bedaquiline_QTcF
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib
