@@ -9320,6 +9320,8 @@ navbar:
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab psa w52 pasi90 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
+      - text: "Selatogrel (Schilling 2022)"
+        href: articles/Schilling_2022_selatogrel.html
       - text: "Selexipag (Krause 2017)"
         href: articles/Krause_2017_selexipag.html
       - text: "Selexipag adult (Axelsen 2024)"
@@ -14173,6 +14175,7 @@ articles:
   - articles/Schaefer_1996_ciprofloxacin
   - articles/Schalkwijk_2018_efavirenz
   - articles/Scheuher_2023_ADC_platform_qsp
+  - articles/Schilling_2022_selatogrel
   - articles/Schindler_2016_sunitinib
   - articles/Schindler_2017_axitinib
   - articles/Schindler_2017_imatinib
