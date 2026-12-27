@@ -4284,6 +4284,8 @@ navbar:
         href: articles/Krzyzanski_2026_dexamethasone.html
       - text: "Dexamethasone 3cohort (Krzyzanski 2026)"
         href: articles/Krzyzanski_2026_dexamethasone.html
+      - text: "Dexamethasone aprepitant (Nijstad 2022)"
+        href: articles/Nijstad_2022_dexamethasone_aprepitant.html
       - text: "Dexamethasone horse mpbpk (Yu 2026)"
         href: articles/Yu_2026_dexamethasone_horse_mpbpk.html
       - text: "Dexamethasone horse poppkpd (Yu 2026)"
@@ -20078,6 +20080,7 @@ articles:
   - articles/Nielsen_2015_vigabatrin
   - articles/Niino_2025_BE_checker_PBBM
   - articles/Nijstad_2021_clofarabine
+  - articles/Nijstad_2022_dexamethasone_aprepitant
   - articles/Nijstad_2022_vincristine
   - articles/Nikanjam_2019_siltuximab
   - articles/Nikitich_2024_tcell_mouse_pbpk

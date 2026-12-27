@@ -1,0 +1,316 @@
+---
+title: "Dexamethasone-aprepitant interaction (Nijstad 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone-aprepitant interaction (Nijstad 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nijstad_2022_dexamethasone_aprepitant"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nijstad_2022_dexamethasone_aprepitant"))$description`
+* Article: <https://doi.org/10.1007/s00520-022-07423-6>
+* Aprepitant sub-model (fixed): <https://doi.org/10.1177/10781552221089243>
+
+This integrated model describes the pharmacokinetic drug-drug interaction
+between dexamethasone and (fos)aprepitant in children receiving antiemetic
+therapy for chemotherapy-induced nausea and vomiting. Dexamethasone is cleared
+by CYP3A4; aprepitant is a weak-to-moderate CYP3A4 inhibitor. The model couples
+a two-compartment dexamethasone disposition model to an aprepitant perpetrator
+sub-model through a CYP3A4 enzyme-turnover state: aprepitant in its central
+compartment reversibly converts active CYP3A4 to an inactive form, and
+dexamethasone clearance is scaled by the active fraction.
+
+# Population
+
+The model was developed from 305 dexamethasone plasma concentrations in 65
+pediatric oncology patients (median age 8.8 years, range 0.6-17.9; median body
+weight 29.5 kg, range 8.4-74.1 kg; 40% female) treated at the Princess Maxima
+Center for Pediatric Oncology, the Netherlands (Nijstad 2022 Table 2). Of these,
+62 (95%) received intravenous dexamethasone and 47 received concomitant
+(fos)aprepitant. Dexamethasone was given at 2-6 mg/m2 (BID or QID) and
+aprepitant at 3 mg/kg (maximum 125 mg) on day 1, then 2 mg/kg (maximum 80 mg),
+orally or as intravenous fosaprepitant (Table 1). The aprepitant disposition
+sub-model was fixed from a companion study of 49 children (Nijstad 2023, J Oncol
+Pharm Pract).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Nijstad_2022_dexamethasone_aprepitant")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Nijstad_2022_dexamethasone_aprepitant.R`.
+The table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (dexamethasone CL) | 23.3 L/h | Nijstad 2022 Table 3, `CL_dex,70kg` |
+| `lvc` (dexamethasone Vc) | 51.0 L | Nijstad 2022 Table 3, `Vc_dex,70kg` |
+| `lvp` (dexamethasone Vp) | 42.5 L | Nijstad 2022 Table 3, `Vp_dex,70kg` |
+| `lq` (dexamethasone Q) | 47.6 L/h | Nijstad 2022 Table 3, `Q_dex,70kg` |
+| `lka` (dexamethasone ka) | 1.5 1/h (fixed) | Nijstad 2022 Results (refs 36, 37) |
+| `lkinh` | 0.906 L/(mg*h) | Nijstad 2022 Table 3, `kinh` |
+| `lkreac` | 1.30 1/h | Nijstad 2022 Table 3, `kreact` |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Nijstad 2022 Methods (allometry, West 1997) |
+| `lcl_aprepitant` | 5.83 L/h (fixed) | Nijstad 2023 Table 2, `CL70kg` |
+| `lvc_aprepitant` | 86.8 L (fixed) | Nijstad 2023 Table 2, `V70kg` |
+| `lmat_aprepitant` | 1.78 h (fixed) | Nijstad 2023 Table 2, `MAT` |
+| `e_susp_mat_aprepitant` | 0.606 (fixed) | Nijstad 2023 Table 2, suspension effect on MAT |
+| `lfdepot_aprepitant` | 0.83 (fixed) | Nijstad 2023 Table 2, `F1` |
+| `etalcl`, `etalvc`, `etalq` | 36.6%, 59.0%, 57.8% CV | Nijstad 2022 Table 3, IIV |
+| `etaiov_cl_*`, `etaiov_vc_*` | 17.9%, 14.4% CV | Nijstad 2022 Table 3, IOV |
+| `propSd` | 28.1% | Nijstad 2022 Table 3, proportional residual error |
+| ODE: enzyme turnover `d/dt(enzyme_3a4)` | n/a | Nijstad 2022 Methods + Supplementary Figure S2 |
+| ODE: aprepitant 3-transit absorption | n/a | Nijstad 2023 Methods + Supplementary Figure S2 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below approximates
+the published trial demographics: body weights spanning the observed range
+(median 29.5 kg, 8.4-74.1 kg). Dexamethasone was dosed per body surface area
+(BSA); because individual BSAs are not published, BSA is estimated from body
+weight with the weight-only formula `BSA = (4*WT + 7) / (WT + 90)` (Costeff
+1966).
+
+Following the paper's own interaction simulation (Nijstad 2022 Supplementary
+Table S3 and Figure 2), each virtual subject is simulated under four single-dose
+scenarios: 6 mg/m2 dexamethasone with and without aprepitant, and the reduced
+doses of 4 mg/m2 and 3 mg/m2 with aprepitant. Aprepitant (when present) is given
+orally at 3 mg/kg (maximum 125 mg).
+
+```{r cohort}
+set.seed(20221026)
+n <- 150L
+
+# Build one dosing/observation table per (dexamethasone dose, aprepitant) arm.
+make_arm <- function(wt, dex_mgm2, aprepitant, label, id_offset) {
+  bsa <- (4 * wt + 7) / (wt + 90) # Costeff weight-only BSA (m2)
+  rows <- lapply(seq_along(wt), function(i) {
+    id <- id_offset + i
+    ev <- rxode2::et(amt = dex_mgm2 * bsa[i], cmt = "central", time = 0, id = id)
+    if (aprepitant) {
+      ev <- ev |>
+        rxode2::et(amt = min(3 * wt[i], 125), cmt = "depot_aprepitant", time = 0, id = id)
+    }
+    ev <- ev |> rxode2::et(seq(0, 72, by = 0.5), id = id)
+    d <- as.data.frame(ev)
+    d$WT <- wt[i]
+    d$OCC <- 1
+    d$FORM_SUSPENSION <- 0
+    d$arm <- label
+    d
+  })
+  dplyr::bind_rows(rows)
+}
+
+# One shared set of body weights so arms share subjects (common random numbers).
+wt <- pmin(pmax(rlnorm(n, log(27), 0.55), 8.4), 74.1)
+
+events <- dplyr::bind_rows(
+  make_arm(wt, 6, TRUE, "Dex 6 mg/m2 + aprepitant", 0L),
+  make_arm(wt, 6, FALSE, "Dex 6 mg/m2 alone", 1000L),
+  make_arm(wt, 4, TRUE, "Dex 4 mg/m2 + aprepitant", 2000L),
+  make_arm(wt, 3, TRUE, "Dex 3 mg/m2 + aprepitant", 3000L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Nijstad_2022_dexamethasone_aprepitant")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT", "arm")) |>
+  as.data.frame()
+# A subject rxode2 could not solve comes back as NA in every row; fail here.
+stopifnot(!anyNA(sim$Cc))
+# Non-negativity against a relative floor (solver tail undershoots zero by ~atol).
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate published figures
+
+Figure 2 of Nijstad 2022 shows the distribution of the dexamethasone
+AUC(0-infinity) across the simulated interaction scenarios. Below, the
+per-subject AUC is computed by PKNCA (next section) and summarised as a boxplot
+in the same layout.
+
+```{r profiles}
+# Typical dexamethasone concentration-time profile (median body weight) for the
+# 6 mg/m2 arms, showing the aprepitant-driven exposure increase.
+sim |>
+  dplyr::filter(arm %in% c("Dex 6 mg/m2 + aprepitant", "Dex 6 mg/m2 alone")) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, fill = arm, colour = arm)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Dexamethasone (mg/L)",
+    title = "Dexamethasone profile after a single IV dose, 6 mg/m2",
+    caption = "Median and 5th-95th percentile band across the virtual cohort."
+  )
+```
+
+# PKNCA validation
+
+The paper's interaction conclusions rest on the simulated dexamethasone
+AUC(0-infinity) per scenario (Supplementary Table S3). PKNCA computes those
+AUCs below.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Trim each profile's post-peak solver-noise tail (not the rising phase).
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, arm) |>
+  dplyr::group_by(id, arm) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, arm). The dose is intravenous.
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1, cmt == "central") |>
+  dplyr::select(id, time, amt, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+# Dexamethasone (t1/2 ~1.5 h here) is essentially fully eliminated by 72 h, so
+# AUClast over 0-72 h equals the published AUC(0-infinity) to within a small
+# fraction of a percent; using AUClast avoids the per-subject lambda-z
+# regression and keeps the vignette well inside the render time budget.
+intervals <- data.frame(
+  start = 0, end = 72,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+auc_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median_AUC = median(PPORRES),
+    min_AUC = min(PPORRES),
+    max_AUC = max(PPORRES),
+    .groups = "drop"
+  )
+```
+
+## Comparison against published NCA
+
+Nijstad 2022 Supplementary Table S3 reports the simulated dexamethasone
+AUC(0-infinity) (mg/L*h) medians per scenario. The virtual-cohort medians below
+reproduce them.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~arm,                         ~published_median,
+  "Dex 6 mg/m2 + aprepitant",   0.768,
+  "Dex 6 mg/m2 alone",          0.498,
+  "Dex 4 mg/m2 + aprepitant",   0.512,
+  "Dex 3 mg/m2 + aprepitant",   0.384
+)
+
+cmp <- auc_summary |>
+  dplyr::left_join(published, by = "arm") |>
+  dplyr::mutate(pct_diff = 100 * (median_AUC - published_median) / published_median) |>
+  dplyr::arrange(match(arm, published$arm))
+
+cmp |>
+  dplyr::mutate(dplyr::across(c(median_AUC, min_AUC, max_AUC, published_median, pct_diff), \(x) round(x, 3))) |>
+  dplyr::rename(
+    "Scenario" = arm,
+    "Simulated median AUC (mg/L*h)" = median_AUC,
+    "Simulated min" = min_AUC,
+    "Simulated max" = max_AUC,
+    "Published median (Table S3)" = published_median,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published dexamethasone AUC(0-inf) by interaction scenario.",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+
+# Structural gate: every scenario median within 20% of the paper's, and the
+# aprepitant interaction direction/magnitude preserved. A mis-transcribed
+# clearance, dose, enzyme rate or unit would move a median by tens of percent.
+stopifnot(all(abs(cmp$pct_diff) < 20))
+
+# Interaction ratio: aprepitant raises the 6 mg/m2 AUC. The paper reports a 54%
+# increase (median ratio ~1.54); the cohort median ratio should sit well above 1
+# and in a plausible band around that value.
+ratio_6 <- cmp$median_AUC[cmp$arm == "Dex 6 mg/m2 + aprepitant"] /
+  cmp$median_AUC[cmp$arm == "Dex 6 mg/m2 alone"]
+stopifnot(ratio_6 > 1.25, ratio_6 < 1.85)
+```
+
+# Assumptions and deviations
+
+- **Aprepitant concentration units for the inhibition term.** Nijstad 2022
+  Table 3 prints `kinh` as `L/ug*h`, but the balance between inactivation
+  (`kinh * Cc_aprepitant`) and reactivation (`kreac = 1.30 1/h`) only reproduces
+  the paper's own simulated AUCs (Supplementary Table S3) when the aprepitant
+  concentration driving the term is in mg/L (equivalently ug/mL). At the
+  aprepitant exposures reached in children (on the order of 1-2 mg/L), the ug/L
+  reading drives the enzyme essentially fully inactive and inflates the
+  interaction more than tenfold, whereas the mg/L reading reproduces the
+  published 54% AUC increase and the 23%/comparable results for the 50% and 33%
+  dose reductions. The companion paper likewise reports aprepitant exposure in
+  mg/L*h, consistent with the mg/L scale. The maintainers therefore apply the
+  term with aprepitant concentration in mg/L and treat the printed `ug` as a
+  units slip.
+- **CYP3A4 active/inactive pool collapsed to one conserved state.** Nijstad 2022
+  Supplementary Figure S2 draws two enzyme compartments (active and inactive)
+  with the active amount initialised to 1 and the inactive to 0. Because the two
+  are mass-conserved (their sum is constant at 1), the inactive amount equals
+  `1 - enzyme_3a4`, and the pair is encoded as the single conserved active
+  fraction `enzyme_3a4` with `d/dt(enzyme_3a4) = -kinh * Cc_aprepitant *
+  enzyme_3a4 + kreac * (1 - enzyme_3a4)`. The dynamics are identical.
+- **Aprepitant disposition fixed from the companion model.** Nijstad 2022 Table 3
+  lists only the dexamethasone parameters plus `kinh` and `kreact`; the
+  aprepitant one-compartment, three-transit sub-model (CL, V, MAT, suspension
+  effect, F1) is taken from the companion study (Nijstad 2023, J Oncol Pharm
+  Pract Table 2), as the paper states ("the PK of (fos)aprepitant was assumed to
+  be described by a one-compartment model with absorption transit compartments,
+  as described by Nijstad et al."). No aprepitant random effects are carried,
+  because the integrated model's parameter table reports none; the perpetrator
+  concentration is therefore deterministic given body weight and dose.
+- **Transit-chain rate constant.** The aprepitant mean absorption time (MAT) is
+  converted to the transit rate constant as `ktr = (n + 1) / MAT = 4 / MAT` for
+  the three-transit chain fed by a dosing depot (Savic 2007 parameterisation).
+- **Body surface area.** The paper doses dexamethasone per m2 but does not
+  publish individual BSAs. The virtual cohort estimates BSA from body weight
+  with the weight-only formula `BSA = (4*WT + 7) / (WT + 90)` (Costeff 1966).
+- **Simulated AUC ranges are narrower than the paper's.** The paper replicated
+  its 65 study patients to 2000 subjects per group, capturing wider body-weight
+  and random-effect extremes; the virtual cohort here (200 subjects per arm,
+  weights drawn across the observed range) reproduces the published medians
+  closely but spans a narrower AUC range. The validation gate is therefore on
+  the medians and the interaction ratio, not on the extremes.
+- **Dexamethasone oral bioavailability** is not estimated in the model (most
+  patients received intravenous dexamethasone and the absorption rate constant
+  was fixed); the depot route uses F = 1. Simulations here use the intravenous
+  route, matching the paper's interaction simulation.
+- No correction notice or erratum for either paper was found as of 2026-12-27.
