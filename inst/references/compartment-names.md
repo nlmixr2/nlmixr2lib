@@ -6459,8 +6459,22 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with plaque psoriasis achieves at least a 90% reduction from their own baseline Psoriasis Area and Severity Index (PASI90). Stricter sibling of `prob_pasi75`.
 - **Source aliases:** `PASI90`, `P(PASI90)`, `Pr(PASI90)`.
-- **Example models:** `He_2021_psoriasis_pasi90_mbma.R` (fitted directly to PASI90 arm data), `Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R` (a secondary, unfitted output that maps the PASI75 model to PASI90 with two scaling factors imported from the companion landmark model). Landmark exposure-response form in psoriatic arthritis patients with psoriasis: `Dumortier_2025_secukinumab_psa_w16_pasi90.R` and `Dumortier_2025_secukinumab_psa_w52_pasi90.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH`, Hill fixed at 2).
+- **Example models:** `He_2021_psoriasis_pasi90_mbma.R` (fitted directly to PASI90 arm data), `Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R` (a secondary, unfitted output that maps the PASI75 model to PASI90 with two scaling factors imported from the companion landmark model). Landmark exposure-response form in psoriatic arthritis patients with psoriasis: `Dumortier_2025_secukinumab_psa_w16_pasi90.R` and `Dumortier_2025_secukinumab_psa_w52_pasi90.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH`, Hill fixed at 2). Steady-state mixed-effects logistic exposure-response form in chronic plaque psoriasis: `Soenen_2022_secukinumab_pasi90.R` (secukinumab; linear-logit function of `CTROUGH` with subject-level random intercept).
 - **Notes:** See `prob_pasi75`. A directly fitted PASI90 model and a PASI75 model rescaled to PASI90 are different evidence and should be distinguished in any comparison.
+
+### prob_pasi_le2 (**canonical absolute PASI <= 2 responder-probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with plaque psoriasis achieves an absolute Psoriasis Area and Severity Index score of 2 or lower (PASI <= 2), a treat-to-target clinical remission threshold independent of baseline PASI.
+- **Source aliases:** `PASI <= 2`, `optimal clinical response (PASI <= 2)` -- Soenen 2022 Methods, Table 2, Figure 2a, Supplementary Table S2.
+- **Example models:** `Soenen_2022_secukinumab_pasi_le2.R` (founding example; steady-state mixed-effects logistic exposure-response model in chronic plaque psoriasis driven by `CTROUGH` in mg/L with a subject-level additive random intercept on the logit scale).
+- **Notes:** A probability output in `[0, 1]`, not a PASI score; follows the regex-validated `prob_<endpoint>` family. Distinct from relative-reduction endpoints (`prob_pasi50`, `prob_pasi75`, `prob_pasi90`), which depend on baseline PASI, and from `prob_pasi_le2_or_pasi90`, which adds the PASI90 disjunction. Carries a placeholder additive residual because the source likelihood is Bernoulli.
+
+### prob_pasi_le2_or_pasi90 (**canonical composite PASI <= 2 or PASI90 responder-probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with plaque psoriasis achieves optimal clinical response defined by the composite criterion of either an absolute PASI <= 2 OR at least a 90% reduction in PASI from baseline (PASI90).
+- **Source aliases:** `PASI <= 2 or PASI90`, `PASI <= 2 or Delta PASI >= 90%` -- Soenen 2022 Abstract, Table 2, Figure 2c, Supplementary Table S2.
+- **Example models:** `Soenen_2022_secukinumab_pasi_le2_or_pasi90.R` (founding example; steady-state mixed-effects logistic exposure-response model in chronic plaque psoriasis driven by `CTROUGH` in mg/L with a subject-level additive random intercept on the logit scale).
+- **Notes:** A probability output in `[0, 1]`, not a PASI score; follows the regex-validated `prob_<endpoint>` family. Distinct from the individual component endpoints `prob_pasi_le2` and `prob_pasi90`, which are fitted separately in Soenen 2022 Table S2 with distinct intercepts, slopes, and random-intercept variances. Carries a placeholder additive residual because the source likelihood is Bernoulli.
 
 ### prob_pasi50 (**canonical PASI50 responder-rate output**)
 - **Type:** compartment

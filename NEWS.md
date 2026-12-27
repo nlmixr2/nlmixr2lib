@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Soenen 2022 secukinumab steady-state trough time-course PK and PASI <= 2 / PASI90 / composite exposure-response models ([doi:10.1111/ced.15157](https://doi.org/10.1111/ced.15157)) -- Belgian adults with moderate to severe chronic plaque psoriasis (documents the `prob_pasi_le2` and `prob_pasi_le2_or_pasi90` outputs).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
