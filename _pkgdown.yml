@@ -1504,6 +1504,8 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
+      - text: "Butorphanol cat (Pypendop 2021)"
+        href: articles/Pypendop_2021_butorphanol_cat.html
       - text: "C3G (Jeon 2012)"
         href: articles/Jeon_2012_C3G.html
       - text: "CAP256V2LS (Mahomed 2025)"
@@ -13976,6 +13978,7 @@ articles:
   - articles/Purohit_2023_ritlecitinib
   - articles/Purohit_2026_linezolid
   - articles/Purwonugroho_2012_vancomycin
+  - articles/Pypendop_2021_butorphanol_cat
   - articles/Qi_2014_sapropterin
   - articles/Qi_2019_vestronidaseAlfa
   - articles/Qi_2024_vosoritide
