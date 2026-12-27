@@ -2058,6 +2058,8 @@ navbar:
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brazikumab il22 (Zhang 2023)"
         href: articles/Zhang_2023_brazikumab.html
+      - text: "Brensocatib (Chalmers 2022)"
+        href: articles/Chalmers_2022_brensocatib.html
       - text: "Brensocatib (Usansky 2026)"
         href: articles/Usansky_2026_brensocatib.html
       - text: "Brentuximab (Choules 2024)"
@@ -17532,6 +17534,7 @@ articles:
   - articles/Chakravarty_2023_propofol
   - articles/Chala_2023_efavirenz
   - articles/Challenger_2023_tb31f
+  - articles/Chalmers_2022_brensocatib
   - articles/Chamzas_2024_tacrolimus
   - articles/Chan_2008_maraviroc
   - articles/Chan_2017_ipf_fvc
