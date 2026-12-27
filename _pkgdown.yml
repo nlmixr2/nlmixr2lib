@@ -4742,6 +4742,14 @@ navbar:
         href: articles/Sabo_2026_hydroxyurea.html
       - text: "Hyperoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "IDP73152 dog pbpk (Lee 2022)"
+        href: articles/Lee_2022_IDP73152.html
+      - text: "IDP73152 human pbpk (Lee 2022)"
+        href: articles/Lee_2022_IDP73152.html
+      - text: "IDP73152 mouse pbpk (Lee 2022)"
+        href: articles/Lee_2022_IDP73152.html
+      - text: "IDP73152 rat pbpk (Lee 2022)"
+        href: articles/Lee_2022_IDP73152.html
       - text: "ISIS325568 posttreatment (Masroor 2019)"
         href: articles/Masroor_2019_glucagon_challenge.html
       - text: "ISIS325568 pretreatment (Masroor 2019)"
@@ -13246,6 +13254,7 @@ articles:
   - articles/Lee_2021_meropenem
   - articles/Lee_2021_primaquine
   - articles/Lee_2021_vancomycin
+  - articles/Lee_2022_IDP73152
   - articles/Lee_2022_burosumab
   - articles/Lee_2022_triheptanoin
   - articles/Lee_2023_patritumab

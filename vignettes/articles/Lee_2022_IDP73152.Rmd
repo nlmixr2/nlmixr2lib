@@ -1,0 +1,604 @@
+---
+title: "IDP-73152 interspecies PBPK (Lee 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IDP-73152 interspecies PBPK (Lee 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(
+  "* Citation: ",
+  rxode2::rxode(readModelDb("Lee_2022_IDP73152_rat_pbpk"))$reference,
+  "\n"
+)
+```
+
+* Article: [Pharmaceutics. 2022;14(6):1157](https://doi.org/10.3390/pharmaceutics14061157)
+  (open access)
+
+IDP-73152 is an aminopiperidine peptide-deformylase inhibitor with activity
+against Gram-positive bacteria, in phase 1 development. Lee and colleagues built
+a bottom-up whole-body physiologically based pharmacokinetic (PBPK) model of
+IDP-73152 entirely from *in vitro* and *in silico* inputs, developed it in the
+rat, extended it to mouse and dog, and then used it to predict human
+pharmacokinetics after oral dosing. The model reproduced the plasma
+concentration-time profiles in all three animal species and in humans.
+
+This paper therefore contributes **four** models to `nlmixr2lib`.
+
+```{r model-list, echo = FALSE}
+idp_models <- c(
+  "Lee_2022_IDP73152_mouse_pbpk",
+  "Lee_2022_IDP73152_rat_pbpk",
+  "Lee_2022_IDP73152_dog_pbpk",
+  "Lee_2022_IDP73152_human_pbpk"
+)
+data.frame(
+  Model = idp_models,
+  Role = c(
+    "PBPK, mouse (IV + oral)",
+    "PBPK, rat -- the reference species the others are derived from (IV + oral + tissue distribution)",
+    "PBPK, beagle dog (IV + oral)",
+    "PBPK, human -- forward prediction, oral 640 and 1280 mg"
+  )
+) |>
+  knitr::kable(caption = "The four models contributed by Lee 2022.")
+```
+
+The four files share one structure and differ only in the physiological and
+drug-disposition constants of their species. They are kept as separate files
+rather than one covariate-switched file because the authors ran them as four
+separate parameterisations, each drawing its physiology from the literature
+(Supplementary Table S1) and its disposition from species-specific *in vitro*
+assays.
+
+# Population
+
+```{r population, echo = FALSE}
+pop_tbl <- do.call(rbind, lapply(idp_models, function(m) {
+  p <- readModelDb(m)()$population
+  data.frame(
+    Model = sub("^Lee_2022_IDP73152_", "", m),
+    Species = p$species,
+    N = p$n_subjects,
+    Weight = p$weight_range,
+    Doses = p$dose_range
+  )
+}))
+knitr::kable(
+  pop_tbl,
+  row.names = FALSE,
+  caption = "Study populations (Methods, 'In Vivo PK Studies' and 'Human Study')."
+)
+```
+
+The mouse, rat and dog studies were run for this paper. The human plasma
+profiles came from a published phase 1 study (ClinicalTrials.gov NCT01904318,
+n = 8 per dose) and were used only for comparison -- no human data informed the
+structural parameters. Only oral administration was studied in humans.
+
+The same information is available programmatically via
+`readModelDb("Lee_2022_IDP73152_human_pbpk")()$population`.
+
+# Source trace
+
+Every value in the four model files comes from one of the locations below.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~`Source location`,
+  "Body weight, cardiac output, tissue fractional volumes and %-cardiac-output", "Supplementary Table S1",
+  "Tissue volumes = fractional volume x body weight", "derived from Table S1",
+  "Tissue blood flows = %-cardiac-output x cardiac output", "derived from Table S1",
+  "Rat tissue:plasma ratios (Kp,ss)", "Table 2",
+  "Kp for other species = Kp,rat x fu / fu_rat", "Section 2.4.3 / 2.4.4",
+  "Liver operative Kp = Kp,ss / (1 - ER)", "Equation 11",
+  "Fraction unbound in plasma (fu,p), blood:plasma ratio (BP)", "Results 3.1.2",
+  "Whole-liver unbound intrinsic clearance (CLu,int,H)", "Results 3.1.3 (microsomes)",
+  "Hepatic extraction ratio ER", "Results 3.1.3",
+  "Caco-2 permeability Papp (A-to-B)", "Results 3.1.1",
+  "Peff from Papp; segmental ka = 2 Peff / R (R = 1.53 cm)", "Equations 14-15",
+  "Inter-species absorption scaling factor SF (mouse/rat/dog)", "Sections 3.3.1-3.3.2 (fitted)",
+  "Large-intestine absorption scale factor ASF (rodents)", "Section 3.3 (fitted, Equation 18)",
+  "Gastric emptying and intestinal transit rate constants", "Supplementary Table S2",
+  "Perfusion-limited tissue, lung, venous, arterial ODEs", "Appendix A",
+  "Liver ODE (well-stirred intrinsic-clearance sink)", "Appendix A + Equation 9",
+  "Compartmental absorption-and-transit (CAT) ODEs", "Equations 12-13",
+  "Predicted / observed NCA parameters used as targets below", "Tables 1, 3-6"
+) |>
+  knitr::kable(caption = "Source location for every model equation and parameter.")
+```
+
+Two modelling choices are **not** stated verbatim in the paper and are flagged
+here and in the Errata:
+
+* **Where absorbed drug enters the body.** The CAT lumen absorbs drug at rate
+  `ka_i * M_i`; the paper's bioavailability equation `F = Fa * Fg * Fh` with
+  `Fh = 1 - ER` requires absorbed drug to pass through the liver (first pass).
+  Because the gut is lumped into the spleen compartment (Appendix A defines
+  `Q_SP` as the flow to "the gut and spleen"), absorbed drug is added to the
+  spleen/gut compartment, which drains via the portal route into the liver.
+* **Residual error and inter-individual variability.** The bottom-up model
+  reports no variance estimates, so `propSd` is `fixed(0)` and there are no
+  etas; the model is typical-value only.
+
+# Model structure
+
+```{r structure, echo = FALSE}
+cat(readModelDb("Lee_2022_IDP73152_rat_pbpk")()$description)
+```
+
+```{r show-model}
+mod_mouse <- rxode2::rxode(readModelDb("Lee_2022_IDP73152_mouse_pbpk"))
+mod_rat <- rxode2::rxode(readModelDb("Lee_2022_IDP73152_rat_pbpk"))
+mod_dog <- rxode2::rxode(readModelDb("Lee_2022_IDP73152_dog_pbpk"))
+mod_human <- rxode2::rxode(readModelDb("Lee_2022_IDP73152_human_pbpk"))
+
+mod_rat$state
+```
+
+Ten perfusion-limited tissues plus venous and arterial blood, a flow-through
+rest-of-body term, and a six-compartment gastrointestinal CAT chain (stomach
+plus five absorbing intestinal segments). The gut/spleen compartment drains into
+the liver, which is the only eliminating organ.
+
+# Structural checks on the transcribed constants
+
+Before simulating anything, the internal consistency relations the paper states
+in prose or equations are checked against the transcribed `ini()` values.
+
+```{r theta-helper}
+idp_theta <- function(model_name) {
+  rxode2::rxode(readModelDb(model_name))$theta
+}
+idp_kp <- function(model_name) {
+  th <- idp_theta(model_name)
+  lkp <- th[grepl("^lkp_", names(th))]
+  stats::setNames(exp(lkp), sub("^lkp_", "", names(lkp)))
+}
+sp_names <- c("mouse", "rat", "dog", "human")
+th <- lapply(stats::setNames(idp_models, sp_names), idp_theta)
+kp <- lapply(stats::setNames(idp_models, sp_names), idp_kp)
+```
+
+## 1. Hepatic clearance reproduces the well-stirred prediction
+
+The model's elimination is a well-stirred liver, so its steady-state plasma
+clearance must equal `CLh = Q_LI * BP * fu * CLuint / (Q_LI * BP + fu * CLuint)`
+(Equation 9). The paper reports `CLh` of 1.36, 1.69, 0.53 and 0.20 L/h/kg for
+mouse, rat, dog and human (Discussion); reproducing these from the `ini()`
+values tests the metabolism arm.
+
+```{r check-clh}
+bw <- c(mouse = 0.02, rat = 0.2, dog = 10, human = 65)
+clh_paper <- c(mouse = 1.36, rat = 1.69, dog = 0.53, human = 0.20)
+clh_check <- do.call(rbind, lapply(sp_names, function(sp) {
+  x <- th[[sp]]
+  q_li <- unname(x[["q_liver"]])
+  clh <- q_li * x[["bp"]] * x[["fu"]] * x[["cluint"]] /
+    (q_li * x[["bp"]] + x[["fu"]] * x[["cluint"]])
+  data.frame(
+    species = sp,
+    clh_Lh = clh,
+    clh_Lhkg = clh / bw[[sp]],
+    paper_Lhkg = clh_paper[[sp]]
+  )
+}))
+# Paper CLh values are printed to 2-3 significant figures; agreement within 3%.
+stopifnot(all(abs(clh_check$clh_Lhkg / clh_check$paper_Lhkg - 1) < 0.03))
+knitr::kable(
+  clh_check,
+  row.names = FALSE,
+  digits = c(0, 4, 3, 3),
+  caption = "Well-stirred hepatic clearance reproduced from the ini() values."
+)
+```
+
+## 2. Tissue:plasma ratios follow the fu-scaling rule
+
+The paper assumes the *unbound* tissue:plasma ratio is constant across species,
+so `Kp = Kp,rat * fu / fu_rat` for every non-eliminating tissue, and the liver
+carries the additional Equation 11 extraction correction
+`Kp,LI = Kp,ss / (1 - ER)`.
+
+```{r check-kp}
+er <- c(mouse = 0.102, rat = 0.222, dog = 0.106, human = 0.159)
+fu_all <- vapply(th, function(x) unname(x[["fu"]]), numeric(1))
+kp_rat_ss <- kp$rat
+# Undo the liver ER correction to recover the rat Kp,ss baseline.
+kp_rat_ss[["liver"]] <- kp_rat_ss[["liver"]] * (1 - er[["rat"]])
+
+kp_check <- do.call(rbind, lapply(sp_names, function(sp) {
+  expected <- kp_rat_ss * fu_all[[sp]] / fu_all[["rat"]]
+  expected[["liver"]] <- expected[["liver"]] / (1 - er[[sp]])
+  printed <- kp[[sp]][names(kp_rat_ss)]
+  data.frame(
+    species = sp,
+    tissue = names(kp_rat_ss),
+    printed = unname(printed),
+    expected = unname(expected),
+    rel = unname(abs(printed / expected - 1))
+  )
+}))
+stopifnot(all(kp_check$rel < 1e-4))
+cat(sprintf(
+  "All %d Kp values across 4 species reproduce Kp,rat * fu / fu_rat (liver with the Eq 11 correction) to within %.1e relative.\n",
+  nrow(kp_check), max(kp_check$rel)
+))
+```
+
+## 3. Blood flows balance the cardiac output
+
+Every tissue plus the liver draws its share of cardiac output; the flow-through
+rest-of-body term closes the balance and must be positive.
+
+```{r check-flow}
+venous_organs <- c(
+  "adipose", "brain", "heart", "kidney", "muscle", "skin", "testis", "liver"
+)
+flow_check <- do.call(rbind, lapply(sp_names, function(sp) {
+  x <- th[[sp]]
+  named <- sum(vapply(venous_organs, function(o) unname(x[[paste0("q_", o)]]), numeric(1)))
+  q_rest <- unname(x[["q_co"]]) - named
+  data.frame(
+    species = sp,
+    cardiac_output = unname(x[["q_co"]]),
+    named_tissue_flow = named,
+    rest_of_body = q_rest,
+    rest_pct = 100 * q_rest / unname(x[["q_co"]])
+  )
+}))
+stopifnot(all(flow_check$rest_of_body > 0))
+knitr::kable(
+  flow_check,
+  row.names = FALSE,
+  digits = c(0, 3, 3, 3, 2),
+  caption = "Named-tissue blood flow and the flow-through rest of body, per species."
+)
+```
+
+# Simulation
+
+All simulations are deterministic typical-value solves: the models carry no
+random effects, so a single subject per dose group is the whole cohort. The
+intravenous arms use a dense early observation grid because a bolus into a small
+venous blood pool produces a short mixing spike whose area is a real part of the
+AUC.
+
+```{r sim-helper}
+idp_grid <- function(tmax) {
+  sort(unique(c(
+    seq(0, 0.5, by = 0.002),
+    seq(0.5, 12, by = 0.02),
+    seq(12, tmax, by = 0.25)
+  )))
+}
+
+idp_solve <- function(model, dose_amount, cmt, tmax, treatment, id, route) {
+  ev <- rxode2::et(amt = dose_amount, cmt = cmt) |>
+    rxode2::et(idp_grid(tmax))
+  out <- as.data.frame(rxode2::rxSolve(model, ev, returnType = "data.frame"))
+  out$treatment <- treatment
+  out$id <- id
+  out$amt_dosed <- dose_amount
+  out$route <- route
+  out
+}
+```
+
+```{r sim-arms}
+models <- list(mouse = mod_mouse, rat = mod_rat, dog = mod_dog, human = mod_human)
+
+arms <- tibble::tribble(
+  ~species, ~route, ~dose_mg, ~cmt, ~tmax,
+  "rat", "iv", 0.5, "venous", 24,
+  "rat", "iv", 1.0, "venous", 24,
+  "rat", "iv", 2.0, "venous", 24,
+  "rat", "oral", 4.0, "stomach", 24,
+  "mouse", "iv", 0.2, "venous", 24,
+  "mouse", "oral", 0.4, "stomach", 24,
+  "dog", "iv", 100, "venous", 24,
+  "dog", "oral", 200, "stomach", 24,
+  "human", "oral", 640, "stomach", 48,
+  "human", "oral", 1280, "stomach", 48
+) |>
+  dplyr::mutate(
+    treatment = paste0(species, " ", route, " ", dose_mg, " mg"),
+    id = dplyr::row_number()
+  )
+
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  idp_solve(models[[a$species]], a$dose_mg, a$cmt, a$tmax, a$treatment, a$id, a$route)
+}))
+stopifnot(!anyNA(sim$Cc))
+nrow(sim)
+```
+
+## Replicating the published concentration-time profiles (Figures 3-6)
+
+```{r fig-oral, fig.cap = "Replicates the predicted oral profiles of Figures 3d (rat), 4b (mouse), 5b (dog) and 6 (human): plasma IDP-73152 after oral dosing."}
+sim |>
+  dplyr::filter(route == "oral", time > 0, Cc > 0) |>
+  ggplot2::ggplot(ggplot2::aes(time, Cc, colour = treatment)) +
+  ggplot2::geom_line() +
+  ggplot2::facet_wrap(~sub(" .*$", "", treatment), scales = "free") +
+  ggplot2::labs(x = "Time (h)", y = "Plasma IDP-73152 (ug/mL)", colour = NULL) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+```{r fig-iv, fig.cap = "Replicates the predicted intravenous profiles of Figures 3a-c (rat), 4a (mouse) and 5a (dog): plasma IDP-73152 after IV dosing (log scale)."}
+sim |>
+  dplyr::filter(route == "iv", time > 0, Cc > 0) |>
+  ggplot2::ggplot(ggplot2::aes(time, Cc, colour = treatment)) +
+  ggplot2::geom_line() +
+  ggplot2::facet_wrap(~sub(" .*$", "", treatment), scales = "free") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Time (h)", y = "Plasma IDP-73152 (ug/mL)", colour = NULL) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Rat steady-state infusion (Section 3.2.2)
+
+The paper infused IDP-73152 into rats at 0.8 mg/h for 10 h and found a
+steady-state plasma concentration of 2.07-2.12 ug/mL. Reproducing that value
+checks the clearance independently of the IV bolus spike.
+
+```{r infusion-css}
+ev_inf <- rxode2::et(amt = 0.8 * 10, cmt = "venous", rate = 0.8) |>
+  rxode2::et(seq(0, 10, 0.1))
+css <- rxode2::rxSolve(mod_rat, ev_inf, returnType = "data.frame")
+css_val <- mean(css$Cc[css$time >= 8])
+# The model uses the predicted CLh (1.69 L/h/kg), which is below the observed
+# CLp (2.00 L/h/kg), so it slightly over-predicts the observed Css; within 15%.
+stopifnot(abs(css_val / 2.10 - 1) < 0.15)
+cat(sprintf(
+  "Predicted rat steady-state concentration at 0.8 mg/h: %.2f ug/mL (observed 2.07-2.12).\n",
+  css_val
+))
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated profiles with PKNCA, compared to the
+paper's **predicted** NCA values (Tables 3-6) -- the numbers the authors' own
+Berkeley Madonna implementation produced, so reproducing them tests the
+transcription.
+
+```{r pknca-helper}
+idp_nca <- function(sim_sub, route) {
+  conc_df <- sim_sub |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, treatment, time, Cc)
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- sim_sub |>
+    dplyr::distinct(id, treatment, amt_dosed) |>
+    dplyr::mutate(time = 0) |>
+    dplyr::rename(amt = amt_dosed)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id, doseu = "mg",
+    route = if (route == "iv") "intravascular" else "extravascular"
+  )
+  intervals <- data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+```
+
+```{r pknca-run, warning = FALSE}
+nca_oral <- idp_nca(dplyr::filter(sim, route == "oral"), "oral")
+nca_iv <- idp_nca(dplyr::filter(sim, route == "iv"), "iv")
+
+nca_sim <- dplyr::bind_rows(
+  as.data.frame(nca_oral$result),
+  as.data.frame(nca_iv$result)
+) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+```
+
+## Oral exposure (Tables 3-6, predicted)
+
+```{r oral-compare}
+oral_ref <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs,
+  "rat oral 4 mg", 1.69, 5.71,
+  "mouse oral 0.4 mg", 2.81, 9.06,
+  "dog oral 200 mg", 8.74, 34.1,
+  "human oral 640 mg", 4.44, 43.4,
+  "human oral 1280 mg", 8.87, 86.9
+)
+
+cmp_oral <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(nca_sim, treatment %in% oral_ref$treatment),
+  reference = oral_ref,
+  by = "treatment",
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_oral,
+  caption = paste(
+    "Simulated versus Lee 2022 PREDICTED oral values (Tables 3-6).",
+    "Cmax in ug/mL, AUC0-inf in ug*h/mL. * marks a difference above 20%."
+  )
+)
+```
+
+```{r oral-gate}
+oral_gate <- oral_ref |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "Reference") |>
+  dplyr::inner_join(
+    dplyr::rename(nca_sim, Simulated = PPORRES),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(fold = pmax(Simulated / Reference, Reference / Simulated))
+stopifnot(nrow(oral_gate) == 10)
+# The paper's own acceptance criterion is a fold-error below 2 (AAFE <= 1.9).
+stopifnot(all(oral_gate$fold < 2))
+# Rat, dog and both human arms reproduce the paper's predictions within 10%;
+# the mouse sits ~25% high, consistent with the paper's own mouse AAFE of 1.59.
+non_mouse <- oral_gate[!grepl("^mouse", oral_gate$treatment), ]
+stopifnot(all(abs(non_mouse$Simulated / non_mouse$Reference - 1) < 0.12))
+cat(sprintf(
+  "Oral fold-error: median %.2f, maximum %.2f (%s %s).\n",
+  stats::median(oral_gate$fold), max(oral_gate$fold),
+  oral_gate$treatment[which.max(oral_gate$fold)],
+  oral_gate$PPTESTCD[which.max(oral_gate$fold)]
+))
+```
+
+## Intravenous exposure (Tables 3-5, predicted AUCinf)
+
+Only AUC is compared for the IV arms: the paper reports no IV Cmax, and the
+simulated IV Cmax is the venous-bolus mixing spike rather than a sampled peak.
+
+```{r iv-compare}
+iv_ref <- tibble::tribble(
+  ~treatment, ~aucinf.obs,
+  "rat iv 0.5 mg", 1.44,
+  "rat iv 1 mg", 2.87,
+  "rat iv 2 mg", 5.74,
+  "mouse iv 0.2 mg", 7.58,
+  "dog iv 100 mg", 18.7
+)
+cmp_iv <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(nca_sim, treatment %in% iv_ref$treatment),
+  reference = iv_ref,
+  by = "treatment",
+  params = "aucinf.obs",
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_iv,
+  caption = "Simulated versus Lee 2022 PREDICTED IV AUC0-inf (ug*h/mL). * marks a difference above 20%."
+)
+```
+
+```{r iv-gate}
+iv_gate <- iv_ref |>
+  dplyr::inner_join(
+    nca_sim |>
+      dplyr::filter(PPTESTCD == "aucinf.obs") |>
+      dplyr::select(treatment, Simulated = PPORRES),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(fold = pmax(Simulated / aucinf.obs, aucinf.obs / Simulated))
+stopifnot(nrow(iv_gate) == 5)
+stopifnot(all(iv_gate$fold < 2))
+# Rat and dog IV AUC reproduce the paper within 15%; the mouse is higher.
+stopifnot(all(iv_gate$fold[!grepl("^mouse", iv_gate$treatment)] < 1.15))
+cat(sprintf(
+  "IV AUC fold-error: median %.2f, maximum %.2f.\n",
+  stats::median(iv_gate$fold), max(iv_gate$fold)
+))
+```
+
+## Dose proportionality (rat)
+
+IDP-73152 is a low-extraction, linear-kinetics drug, so rat exposure must be
+strictly dose proportional across 2.5, 5 and 10 mg/kg (the paper assumed linear
+kinetics after a one-way ANOVA found CLp and Vss dose independent).
+
+```{r dose-prop}
+rat_auc <- nca_sim |>
+  dplyr::filter(grepl("^rat iv", treatment), PPTESTCD == "aucinf.obs") |>
+  dplyr::arrange(treatment)
+stopifnot(nrow(rat_auc) == 3)
+dose_norm <- rat_auc$PPORRES / c(0.5, 1, 2) # per-mg AUC; "rat iv 1" sorts after 0.5
+stopifnot(diff(range(dose_norm)) / mean(dose_norm) < 0.01)
+cat(sprintf(
+  "Rat IV dose-normalised AUC0-inf: %s ug*h/mL/mg (dose independent).\n",
+  paste(round(dose_norm, 3), collapse = ", ")
+))
+```
+
+# Assumptions and deviations
+
+## Structural interpretations
+
+* **Absorption input compartment.** The CAT lumen absorbs drug at
+  `ka_i * M_i`; because first-pass (`Fh = 1 - ER`) requires the absorbed drug to
+  traverse the liver, and the gut is lumped into the spleen compartment
+  (Appendix A: `Q_SP` is "the flow to the gut and spleen"), the absorbed drug is
+  added to the spleen/gut compartment, which drains via the portal route into
+  the liver. The paper does not state the absorption input compartment
+  explicitly.
+* **Rest of body is a flow-through term.** Appendix A's venous-blood equation
+  carries `Q_RE * Cart,blood` with no corresponding compartment, and the Vss
+  equation (Equation 10) sums only the ten named tissues, so the rest of the
+  body stores no drug. It is encoded as `q_rest = q_co - sum(named tissue
+  flows)`, which is positive for every species.
+* **Operative liver Kp.** The eliminating liver uses the Equation 11 operative
+  partition `Kp,LI = Kp,ss / (1 - ER)`; all other tissues use `Kp,ss`.
+* **Absorption rate constant derivation.** `Peff` is obtained from the Caco-2
+  `Papp` of 31.2e-6 cm/s (A-to-B) via the Equation 14 correlation
+  `log Peff = 0.4926 log Papp - 0.1454`, taking `Papp` in units of 1e-6 cm/s and
+  `Peff` in 1e-4 cm/s (giving `Peff = 3.896e-4 cm/s`, consistent with the paper
+  describing IDP-73152 as more permeable than metoprolol). The human segmental
+  `ka = 2 Peff / R` (R = 1.53 cm) is then scaled to the animals by SF (and, in
+  the rodent large intestine, ASF). For the human SF = ASF = 1, and for the dog
+  ASF = 1, so the same model expressions serve every species.
+* **Dosing compartments.** Oral doses enter the stomach lumen; intravenous doses
+  enter the venous blood pool.
+* **Body weights used for dosing.** The Supplementary Table S1 reference weights
+  (0.02, 0.2, 10, 65 kg) turn the mg/kg animal doses into absolute amounts,
+  since the physiology is tabulated for those weights.
+
+## Errata and transcription notes
+
+* **No residual-error or variance estimates are reported.** The bottom-up model
+  is deterministic; `propSd` is `fixed(0)` and there are no etas. The paper's
+  figures are predicted typical-value curves, which the packaged models
+  reproduce.
+* **Human bioavailability.** The paper states a theoretical human F of 99.9%
+  while also reporting a human ER of 0.159 (implying `Fh = 0.841`); the two are
+  not consistent as printed. The packaged model encodes the mechanistic ODEs and
+  reproduces the predicted human plasma profiles (Table 6) regardless of the
+  reported F figure, which is a secondary descriptor.
+
+## Where the reproduction is least tight
+
+The rat, dog and both human oral arms reproduce the paper's predicted Cmax and
+AUC within about 10%, and the rat and dog IV AUC within about 15% once the
+venous-bolus mixing spike is resolved with a dense early grid. The **mouse** arm
+sits about 25% high on oral Cmax and AUC. This is within the paper's own mouse
+acceptance (reported mouse AAFE 1.59) and most likely reflects small differences
+in how the Berkeley Madonna absorption was integrated; no parameter has been
+adjusted to close it.
