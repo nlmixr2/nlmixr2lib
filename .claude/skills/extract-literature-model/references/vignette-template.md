@@ -139,7 +139,16 @@ mod <- readModelDb("<FirstAuthor>_<Year>_<drug>")
 # This is cleaner than a post-hoc left_join back from `events`, and
 # avoids row-alignment surprises when rxSolve drops or expands rows.
 sim <- rxode2::rxSolve(mod, events = events, keep = c("cohort"))
+# A subject rxode2 could not solve (the solver failed, or a state went
+# non-finite) comes back as NA in every row, with only a warning. Fail here
+# rather than let a later filter or `na.rm = TRUE` hide it.
+stopifnot(!anyNA(sim$Cc))
 ```
+
+If some subjects are expected to fail (a documented property of the model,
+not a defect you can fix), count them, assert the count or rate, and say so
+in the text; see SKILL.md, Phase 5, "Never filter or zero non-finite
+simulation output".
 
 For deterministic replication (reproducing Figure N without between-subject
 variability), zero out the random effects:
@@ -159,9 +168,11 @@ up at a glance.
 sim |>
   group_by(time, treatment) |>
   summarise(
-    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    # No `na.rm = TRUE` on simulation output: an NA here is a failed subject,
+    # and quantile() should error on it rather than summarise the survivors.
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -184,11 +195,24 @@ steady-state, multiple-dose, and sparse-sampling cases.
 
 ```{r pknca}
 # Concentrations — keep the column named Cc (nlmixr2lib convention).
-# IMPORTANT: do NOT add `time > 0` or `Cc > 0` to this filter — both drop the
-# time-zero row that PKNCA needs to anchor AUC0-*. Use only `!is.na(Cc)`.
+# PKNCA drops NA concentrations silently (`conc.na = "drop"`), so assert on
+# its input; never `filter(!is.na(Cc))`, which hides a failed subject.
+# Non-negativity is a relative floor: the ODE solver undershoots zero by about
+# `atol` in the far tail.
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+# Trim each profile's post-peak tail where it has decayed into solver noise,
+# so the half-life fit does not follow it. Only the tail: a plain
+# `Cc >= 1e-6 * max(Cc)` also drops rising-phase points on lag / transit
+# models. Do NOT add `time > 0` or `Cc > 0` here — both drop the time-zero
+# row that PKNCA needs to anchor AUC0-*.
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc, treatment)
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
 
 # Guarantee a time=0 row per (id, treatment); for extravascular pre-dose Cc=0
 # is the correct value. (See `pknca-recipes.md` § "Time-zero guarantee".)

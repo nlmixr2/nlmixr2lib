@@ -2,7 +2,113 @@
 
 **Machine-readable source of truth:** `inst/references/parameter-names.md` in the `nlmixr2lib` package. That file is parsed at runtime by `R/conventions.R::.parseTypedNamesMd` and seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
 
-**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a parameter name that is NOT in this document, file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonren` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing. Trivial notation differences (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) translate silently and do NOT need a sidecar.
+**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting).** A name this document does not carry takes one of three routes, chosen by how far the concept reaches -- not by how many names are involved:
+
+- **A concept another paper would also need** -- file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonrenal` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing.
+- **This paper's own mechanism, which no other model will reuse** -- do NOT sidecar. Declare it in `paper_specific_parameters` in the model file; see § "Paper-specific parameters" below. A mechanistic QSP or PBPK paper contributes tens to hundreds of these, and sidecaring them one at a time is neither expected nor wanted.
+- **A trivial notation difference** (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) -- translate silently; no sidecar.
+
+Whichever route applies, the name must end up registered, declared, or renamed before the model is committed: `checkModelConventions()` reports an `ini()` name that is none of the three as an **error** (category `unregistered_parameter`), and SKILL.md Phase 6 step 4 treats that error as a hard pre-push gate.
+
+## Spelling rule: a short stem, then whole words
+
+A name is a short registered stem followed by words written in full, lower case,
+with `_` between them: `v_blood`, `q_brain`, `cl_hepatic`, `lka_depot2`.
+
+1. **The stem stays short.** `v`, `q`, `cl`, `clint`, `k`, `kp`, `ps`, `vmax`,
+   `km`, with the `l` / `logit` / `probit` transform prefix in front.
+2. **Everything after the stem is spelled out**: organ, tissue, barrier, cell,
+   drug and process. `kp_bone_marrow`, not `kp_bm`; `cl_nonrenal`, not
+   `cl_nonren`; `lkfeces`, not `lkfec`.
+3. **Three short forms are kept because they are the usual word:** `csf`, `bbb`
+   and `rbc`.
+4. **Name the place, never a number.** The second depot's absorption rate is
+   `lka_depot2`, not `lka2`. The registered `vp2` / `q2` peripheral series is the
+   one exception.
+5. **Take the meaning from the source's definition of the parameter, not from its
+   symbol.** The same symbol means different things in different papers: `VBC`
+   is a blood volume in one and a brain volume in another. The label's unit
+   settles the stem: a rate in 1/time is `k_`, not `q_`.
+
+| Quantity | Name | Unit |
+|---|---|---|
+| Volume of a place | `v_<place>` | volume |
+| Organ volume as a fraction of body weight | `fvol_<organ>` | unitless |
+| Vascular volume as a fraction of an organ | `fvasc_<organ>` | unitless |
+| Blood flow to a place | `q_<place>` | volume/time |
+| Organ blood flow as a fraction of cardiac output | `fq_<organ>` | unitless |
+| Clearance by a route or organ | `cl_<route>`, intrinsic `clint_<organ>` | volume/time |
+| Ratio of one route's clearance to the parent's | `clrat_<metabolite>` | unitless |
+| Tissue:plasma partition | `kp_<tissue>`, unbound `kpu_`, unbound:unbound `kpuu_` | unitless |
+| Tissue:blood partition, or another reference phase | `pc_<tissue>` | unitless |
+| Permeability-surface area product | `ps_<barrier>` | volume/time |
+| Permeability as a fraction of tissue blood flow | `pa_<tissue>` | unitless |
+| Rate constant between two places | `k_<from>_<to>` | 1/time |
+
+| Source symbol | Name |
+|---|---|
+| `VBC`, defined as blood volume | `v_blood` |
+| `VBC`, defined as brain volume, as a fraction of body weight | `fvol_brain` |
+| `QBR`, brain blood flow | `q_brain` |
+| `KA2`, absorption from the second depot | `lka_depot2` |
+| `PLI`, liver:plasma ratio | `kp_liver` |
+| `KFEC`, faecal excretion | `lkfeces` |
+| `VLI/BW`, liver volume as a body-weight fraction | `fvol_liver`, never `fv_liver` |
+
+The registers hold the canonical lists: `inst/references/parameter-names.md` for
+stems and families, `inst/references/compartment-names.md` for the names of
+places. Use the place name found there. A name that belongs to one model only
+follows the same rule and is then declared in `paper_specific_parameters`.
+
+`checkModelConventions()` reports an abbreviated place or a numbered depot as an
+error (category `abbreviated_parameter`) and gives the spelled-out form. A
+`paper_specific_parameters` declaration does not lift it, and names are not added
+to `inst/references/unregistered-parameter-names.txt`: rename the parameter.
+
+### Paper-specific parameters
+
+A mechanistic paper names constants that belong to its own model and to no other:
+Schirm 2014's `alpha_G` and `a_S_min` granulopoiesis rates, a QSP model's
+per-species binding constants, an action-potential model's channel conductances.
+Registering those would fill the register with names no other paper can match.
+Declare them instead, in a `paper_specific_parameters` metadata field at the top
+of the model function body -- the parameter-side counterpart of the
+`paper_specific_compartments` field in `compartment-names.md`:
+
+```r
+my_model <- function() {
+  description <- "..."
+  reference <- "..."
+  paper_specific_parameters <- c("alpha_G", "alpha_E", "a_S_min", "a_S_nor")
+  units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  ...
+}
+```
+
+A regex form is accepted for a family the paper indexes:
+
+```r
+  paper_specific_parameter_pattern <- "^a_S_"
+```
+
+The regex form is safe to use because a near-miss against a registered concept is
+tested first and a declaration never lowers it: a loose pattern cannot quietly
+admit a synonym of a canonical name.
+
+`checkModelConventions()` reports a declared name at `info` severity and an
+undeclared one as an **error**. Three resolutions exist, and which applies is
+decided by the concept's reach:
+
+| The name is | Resolution |
+|---|---|
+| this paper's own mechanism, used by no other paper | declare it in `paper_specific_parameters` |
+| a concept another paper would also need | sidecar to register the stem in `inst/references/parameter-names.md` |
+| an abbreviated place or a numbered depot | rename it; a declaration does not lift an `abbreviated_parameter` error |
+
+Declaring is the ordinary outcome for QSP and PBPK extractions, and it is not an
+exemption: it is the model stating, in its own file where a reviewer sees it,
+which names are its own. A model with a hundred of its own constants declares a
+hundred names. That is the expected shape, not a reason to leave them undeclared.
 
 ## Structural PK parameters
 
@@ -25,6 +131,9 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
   `f <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)` (Lanke 2019)
+  or, with `fdepot_dose50` alone, `f <- fdepot - D / (D + fdepot_dose50)`
+  where `fdepot_dose50` is the dose giving half the reference F
+  (Boonsathorn 2019, dose in mg/m^2)
 - `lvmax` — Michaelis-Menten vmax (for nonlinear / saturable elimination)
 
 Derived quantities inside `model()` are un-prefixed:
@@ -56,9 +165,10 @@ the registered CL component suffixes:
 
 - `lcl_ss` — steady-state arm of CL.
 - `lcl_time` — time-varying decay arm of CL.
-- `lcl_renal` / `lcl_nonren` — renal vs non-renal arm (e.g., cefepime additive renal-plus-non-renal).
+- `lcl_renal` / `lcl_nonrenal` — renal vs non-renal arm (e.g., cefepime additive renal-plus-non-renal).
+- `lk0_elimination` — log of a constant-rate (zero-order) elimination from central (amount / time), bare `k0_elimination`, entering as `- k0_elimination` in the central ODE (Grisic_2020_cetuximab_lcl_zo.R, paper `K0`). Not a zero-order input rate (`lr_<cmt>`) and not the PFOS `lk0`.
 
-Inside `model()` the bare names are `cl_ss`, `cl_time`, `cl_renal`, `cl_nonren`. Source-paper terms like `clinf`, `clss`, `clt`, `clD` map onto these:
+Inside `model()` the bare names are `cl_ss`, `cl_time`, `cl_renal`, `cl_nonrenal`. Source-paper terms like `clinf`, `clss`, `clt`, `clD` map onto these:
 
 - `clinf` (terminal / asymptotic CL), `clss` (steady-state CL) → `cl_ss`.
 - `clt` (time-varying CL component) → `cl_time`.
@@ -74,15 +184,15 @@ example is `crcl_hinge` / `lcrcl_hinge`:
 ```r
 ini({ lcrcl_hinge <- log(37.7); label("Breakpoint above which the CL/F vs CrCl relationship is flat (mL/min)") })
 model({
-  cl_nonren  <- exp(lcl_nonren + etalcl_nonren)
+  cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
   crcl_hinge <- exp(lcrcl_hinge)
-  cl         <- cl_nonren + e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
+  cl         <- cl_nonrenal + e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
 })
 ```
 
 `min()` is exact in rxode2, so the clamp needs no smooth-step workaround.
 The plateau is NOT a separate parameter -- by continuity it is
-`cl_nonren + e_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
+`cl_nonrenal + e_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
 intercept, a slope and a breakpoint but no plateau is reporting this shape.
 
 - NOT `<cov>50`: there is no half-maximal point in a hinge (`pna50`, `ec50`
@@ -295,7 +405,7 @@ Canonical first-order absorbed-amount cap: **`lamt_fo`** (bare `amt_fo`, dose
 units). Up to `amt_fo` of each dose is absorbed first-order from `depot`; the
 first-order fraction is `ffo = min(1, amt_fo / dose)` and the remaining
 `1 - ffo` of the bioavailable dose enters `central` zero-order, usually at a
-modelled rate `r1` (`rate(central) <- r1`, dose records `rate = -1`). Each
+modelled rate `r_central` (`rate(central) <- r_central`, dose records `rate = -1`). Each
 administration is then two dose records (depot and central) with the same
 `amt`, and the per-administration dose must be a covariate column because the
 split is evaluated at the dose. Distinct from `logitffo` (a dose-independent
@@ -321,6 +431,13 @@ Examples: `Luo_2024_perindopril_pbpk.R` (both `fixed(1)`, assumed),
 `Schlachter_2026_atogepant.R` (estimated 0.573, RSE 2%; relates the DBS arm of
 the pooled dataset to the plasma prediction).
 
+Concentration-dependent ratio: **`bpr0`**, **`imax_bpr`**, **`ic50_bpr`**, with
+the derived `bpr <- bpr0 - imax_bpr * Cc / (ic50_bpr + Cc)` in `model()`
+(ratio at zero concentration, maximal decrease, half-maximal concentration;
+normally all `fixed()` from in-vitro fits). Keeps the source's printed
+`B:P0 - Imax*C/(IC50 + C)` form rather than asymptotes. Founding example:
+`Jiang_2024_daraxonrasib_mouse.R`.
+
 ## Gastrointestinal transit and enterohepatic rate constants
 
 First-order rate constants for the gut-lumen mass balance in oral PBPK models
@@ -332,7 +449,7 @@ that resolve the gastric and intestinal lumen as explicit states (`stomach`,
   the intestinal lumen. Source-paper aliases: `Kst`, `kst`, `k_st`, `KST`.
   Founding example: `Ai_2024_ractopamine_goat_pbpk.R` (`Kst = 0.0910 /h`); also
   `Yang_2025_matrine_pig_pbpk.R` (`kst = 0.8545 /h`).
-- `lkfec` -- **faecal excretion rate constant** for unabsorbed drug leaving
+- `lkfeces` -- **faecal excretion rate constant** for unabsorbed drug leaving
   `gut_lumen` as faeces. Names the *process* (excretion to faeces) rather than
   the compartment, so it cannot be misread as a general gut-transit rate.
   Source-paper aliases: `ke`, `k_e`, `Kgut`, `kgut`, `kint`, `kF`. Founding
@@ -345,21 +462,18 @@ that resolve the gastric and intestinal lumen as explicit states (`stomach`,
   (`kbi = 0.05835 /h`, liver into gut lumen).
 - `lkreab` -- **intestinal reabsorption rate constant**, the *return leg* of
   enterohepatic recycling: drug moving out of `gut_lumen` back into the
-  perfused `gut` tissue after biliary delivery. Competes with `lkfec` for the
+  perfused `gut` tissue after biliary delivery. Competes with `lkfeces` for the
   same pool, so a recycling model normally carries both. Source-paper aliases:
   `krac`, `k_ra`, `kr`. Founding example: `Law_2017_egcg_rat_pbpk.R`
   (`krac = 0.67 /min per kg^-0.3`). Ratified 2026-09-21. Where the source
   tabulates a body-weight scaling coefficient rather than a rate, `ini()` holds
   the coefficient and `model()` applies the exponent.
 
-Four boundaries to respect:
+Three boundaries to respect:
 
 - `lkbile` is **not** `kbm`. `kbm` is registered as the biliary-*metabolite*
   excretion rate constant (a metabolite leaving a plasma / central compartment);
   `lkbile` is parent drug leaving `liver`. Do not widen `kbm` to cover this case.
-- `lkgut` appears in `Yang_2023_diclazuril_chicken_pbpk.R` and
-  `Ai_2024_ractopamine_goat_pbpk.R` for the same concept as `lkfec`. It predates
-  this section and is an unregistered legacy spelling; use `lkfec` in new models.
 - The absorption rate constant out of `gut_lumen` remains the ordinary canonical
   `lka` -- do not mint a gut-specific absorption name.
 - `lkreab` is **not** `lka`. `lka` is the first-pass absorption of the
@@ -417,6 +531,13 @@ rate constants directly:
 Inside `model()` the bare names are `kin`, `kout`, `kdeg`, `ksyn`,
 `kpin`, `kpout`. Suffix variants `lkin_<analyte>` etc. are permitted
 for multi-analyte / combination-therapy IDR models.
+
+The compartment-suffixed `kin_<compartment>` / `kout_<compartment>`
+(`lkin_tumor` / `lkout_tumor`, ...) are also the tissue-exchange family:
+central-to-tissue uptake and tissue-to-central return, 1/time (e.g.
+`Siebinga_2023_lu177psma617.R`; `Jiang_2024_daraxonrasib_mouse.R`, where
+`kin_tumor` acts on the unbound plasma concentration and fills
+`tumor_tissue`, alongside a bare `kin` / `kout` DUSP6 IDR pair).
 
 ### Baseline values
 
@@ -526,6 +647,11 @@ The registered absolute-amplitude family is:
   example `Mukherjee_2018_amlodipine.R` (`fcirc = 1.76` cycles/day). A model
   carries `lamp` plus *either* an acrophase or a frequency, not both.
 
+Multi-harmonic FRACTIONAL rhythms on a rate take `<param>_circ_famp<n>` with
+acrophases `tacro<n>`: `kin_circ_famp1/2` on a synthesis rate
+(`Carreno_2025_linerixibat.R`), `k_release_circ_famp1/2` on a pool release rate
+(`vanEsdonk_2020_bim23b065_prl.R`).
+
 Do not confuse these with `cl_circ_famp_day` / `cl_circ_famp_night`, which are
 dimensionless fractional amplitudes on a clearance whose phase is set by a
 day / night window split.
@@ -604,14 +730,15 @@ concentration in plasma or blood, driving that tissue's perfusion- or
 permeability-limited distribution term:
 
 ```
-d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) - ...
+d/dt(liver) <- q_liver * (Cc - liver / v_liver / kp_liver) - ...
 ```
 
 `<tissue>` is the same lowercase anatomical token as the corresponding PBPK
 compartment name in `compartment-names.md`, so `lkp_liver` belongs to the
 `liver` compartment. Members in use include `adipose`, `bone`, `brain`, `csf`,
 `gut`, `heart`, `intestine`, `kidney`, `liver`, `lung`, `milk`, `muscle`,
-`other`, `rest`, `skin`, `spleen`, `trachea`. A new anatomical tissue may be
+`other`, `rest`, `skin`, `spleen`, `trachea`, plus the regional-lung `bronchi` and
+`alveolar` (with `lq_trachea` / `lq_bronchi` / `lq_alveolar` flows). A new anatomical tissue may be
 added without a fresh naming sidecar so long as the token matches the canonical
 compartment name. Usually fixed from the paper's physicochemical predictions
 (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be
@@ -646,6 +773,18 @@ that registered suffix. Keep them untransformed. Founding examples:
 `Huang_2026_metoprolol_captopril.R`, `Huang_2026_imeglimin_metformin.R`. Not
 the same as `slope_drug` / `slope_placebo` (PD slopes) or `ka_slope` (time
 ramp).
+
+## Linear fractional disease-progression slope
+
+`slope_dp` is the signed linear time slope of a disease-progression model
+written as a fractional change of the baseline, `S(t) = rbase * (1 +
+slope_dp * t)`, so its units are 1/time; use `lslope_dp` (IIV
+`etalslope_dp`) when the slope is constrained positive, and `slope_dp *
+exp(etaslope_dp)` for a signed slope with log-normal IIV. Covariates that
+scale the whole trajectory are `e_<cov>_rbase`. Examples:
+`Aziz_2025_T2DM_egfr.R` (-0.0041 per year on eGFR), `Mori_2018_zoledronicAcid.R`.
+Not the same as `slope_placebo` / `slope_drug` (absolute slopes, `S0 +
+slope * t`).
 
 ## Transform prefixes
 
@@ -766,6 +905,19 @@ appropriate token at the end:
   to: `clq` → `cl_q`; `vss` → `vc_vp` (Vss = Vc + Vp); `vcvp` → `vc_vp`.
 - **Multi-component CL**: `e_<cov>_cl_ss` or `e_<cov>_cl_time` or `e_<cov>_cl_renal`. Examples: `e_wt_cl_ss`, `e_alb_cl_time`. Source-paper terms `clinf` / `clss` → `cl_ss`; `clt` → `cl_time`.
 
+### Hyperbolic covariate half-points (`<cov>50_<param>`)
+
+When a continuous covariate changes a parameter through a hill = 1 (or
+sigmoid) Emax term, `param <- exp(lparam) * (1 +/- e_<cov>_<param> * COV^hill / (<cov>50_<param>^hill + COV^hill))`,
+name the maximal fractional change with the ordinary covariate-effect
+grammar (`e_<cov>_<param>`, log form `le_<cov>_<param>`, IIV
+`etale_<cov>_<param>`) and the half-point `<cov>50_<param>` (log form
+`l<cov>50_<param>`). Registered members: `age50_kel` (chronological age in
+years; `Ogungbenro_2019_simvastatin.R`) and `vload50_cl` (plasma viral load
+on the linear scale; `Smith_2026_VRC07523LS.R`, with `e_vload_cl` and a
+time-varying `HIV_VLOAD`). Do not name these as PD `ec50` / `emax`: the
+driver is a covariate, not a drug concentration.
+
 ### Compound covariate names
 
 Some canonical covariates contain underscores (e.g., `RACE_BLACK`,
@@ -810,9 +962,15 @@ Rules:
   the suffix exists to remove, and papers of this shape report parallel
   estimates rather than a reference plus an offset.
 - **The suffix names the stratum, not the paper's symbol.** `_agele2` /
-  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`.
+  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`,
+  `_diab` / `_nodiab` (with / without diabetes, `emax_diab` / `emax_nodiab` in
+  `Park_2021_acute_ischemic_stroke_mrs.R`). The levels `checkModelConventions()`
+  accepts are listed in `inst/references/parameter-names.md`.
   Keep it lower-case and readable; a reader must be able to tell which subgroup
   the number belongs to without opening the paper.
+  A randomized-arm split with no exposure term uses the treatment-arm levels
+  `_drug` / `_placebo`, selected by `PLACEBO` (`lkse_drug` / `lkse_placebo` in
+  `Sheng_2024_sugemalimab_tgi_stein.R`).
 - **Only suffix what is actually stratum-specific.** Anything the joint fit
   shares (in the founding example: the volume, the CLcr exponent, the IIV)
   keeps its bare canonical name. Suffixing a shared parameter falsely implies
@@ -836,7 +994,7 @@ exponent in each of two age strata within one NONMEM run, OFV 2272.810).
 Precedent predating this entry, in files that use the pattern without having
 registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 `Frohlich_2018_mRNA_translation.R` (`lkdeg_egfp` / `lkdeg_d2egfp`),
-`Friberg_2012_voriconazole.R` (`expSdStdy1` / `expSdStdy2` / `expSdStdy34`).
+`Friberg_2012_voriconazole.R` (`expSd_study1` / `expSd_study2` / `expSd_study34`).
 
 **Registered levels.** For the stratifiers sex, ADA status, regimen, route,
 tumour type, study / phase, population, assay, sampling design, time window
@@ -856,16 +1014,22 @@ feeding state) is a new family: sidecar-ask before minting its levels.
 
 ## Endogenous / mechanistic parameters
 
-For endogenous turnover, steady-state, and enzyme-kinetic models (e.g., `igg_kim_2006`, `phenylalanine_charbonneau_2021`), parameters come from mechanism rather than from a CL/V parameterization. Use the names the paper uses; lower-case snake-case by default. Log-transform only positive-constrained parameters that are being *estimated* — not mechanistic constants that the source paper reports as point values.
+For endogenous turnover, steady-state, and enzyme-kinetic models (e.g., `igg_kim_2006`, `phenylalanine_charbonneau_2021`), parameters come from mechanism rather than from a CL/V parameterization. Keep the paper's concepts, and spell their names by the rule at the top of this file. Log-transform only positive-constrained parameters that are being *estimated* — not mechanistic constants that the source paper reports as point values.
 
 Recommended patterns:
 
 - `vmax`, `km` — Michaelis–Menten constants for each enzyme / transporter. Name-disambiguate when several coexist: `vmax_pah`, `km_pah`, `vmax_trans`, `km_trans`.
 - `kint`, `kcat`, `kpro`, `krmr` — fractional rate constants (1/time). When a rate is recomputed at steady state vs. dynamically, suffix the steady-state value with `_0` (e.g., `kcat_0`) and leave the dynamic one unsuffixed.
-- `bl_<species>` — baseline concentration of an endogenous species (e.g., `bl_phe`, `bl_gut`). Use this as the initial condition: `<species>(0) <- bl_<species>`.
+- `rbase_<species>` — baseline concentration of an endogenous species (e.g., `rbase_phe`). Use this as the initial condition: `<species>(0) <- rbase_<species>`.
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
 - Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
+
+Pulsatile hormone secretion (`vanEsdonk_2020_bim23b065_gh.R`): Gaussian pulses
+with `lpulse_width_<hormone>` (pulse SD) and `lamp_<hormone>` (peak secretion
+rate), one amplitude eta per pulse slot `etalamp_<hormone>_t<k>`, pulse times as
+covariates `<HORMONE>_PULSE_T<k>`. A cumulative-exposure inhibition of a
+synthesis rate takes `slope_tol_<output>` (`slope_tol_prl`).
 
 Constants spelled out in the `model()` block (molecular weights, stoichiometric conversion factors, reference weights) should sit at the **top** of `model()` before any derived quantity, with a unit comment.
 
@@ -1031,6 +1195,20 @@ course, which is meaningless in isolation but looks like a clearance value.
 
 Periodic (diurnal / circadian) variation is a different structure and keeps its
 own names; do not fold it into `cl_time_` or `cl_exp_`.
+
+## Time-varying absorption rate
+
+If the absorption rate constant itself changes with the time since the dose,
+both registered forms share the asymptote `kamax` (`lkamax`) and differ in the
+shape of the rise:
+
+| Form | Roles |
+|---|---|
+| Weibull: `ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))` | `lkamax`, `lra`, `lgam1`. Founding example: `Desai_2016_isavuconazole.R` |
+| Hill: `ka <- kamax * tad(depot)^ka_time_hill / (ka_t50^ka_time_hill + tad(depot)^ka_time_hill)` | `lkamax`, `lka_t50`, `ka_time_hill` (bare unless the source estimated its log, as for `cl_time_hill`); `tad` resets at each dose. Founding example: `Alhadab_2020_venetoclax_ritonavir.R` |
+
+Guard `tad(depot)` with `if (tad(depot) >= 0)`: it is NA before the first dose
+into that depot.
 
 ## Postnatal-age maturation (Anderson-Holford form)
 

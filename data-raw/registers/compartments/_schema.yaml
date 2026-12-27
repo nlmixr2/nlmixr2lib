@@ -1,0 +1,14 @@
+register: compartments
+data_object: compartmentRegister
+extends: ../_schema-common.yaml
+required: [names, type, role]
+permitted: [names, name_notes, pattern, type, type_qualifier, role,
+            source_aliases, example_models, notes]
+fields:
+  role:
+    type: character
+    len: 1
+  type:
+    type: character
+    len: 1
+    choices: [compartment, metabolite-suffix]

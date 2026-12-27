@@ -155,3 +155,16 @@ test_that("checkModelConventions() is silent on readable label units", {
   issues <- suppressWarnings(checkModelConventions(good, verbose = FALSE))
   expect_equal(nrow(issues[issues$category == "parameter_units", , drop = FALSE]), 0L)
 })
+
+test_that("a titre reported in assay units reads as a counted entity", {
+  # Mycoplasma colour-changing units, viral plaque-forming-unit equivalents and
+  # fungal colony equivalents: assay titres whose unit counts entities the way
+  # CFU and PFU do.
+  expect_true(is.na(.labelUnitProblem("log10 ccu/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("log10 CCU/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("PFUe/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("mL/(PFUe*h)", conv)))
+  expect_true(is.na(.labelUnitProblem("log10 CE", conv)))
+  # A symbol that is not on the list still fails, so the check is not widened.
+  expect_false(is.na(.labelUnitProblem("log10 wibble/mL", conv)))
+})

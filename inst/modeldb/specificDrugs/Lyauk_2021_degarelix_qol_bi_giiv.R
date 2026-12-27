@@ -28,6 +28,8 @@ Lyauk_2021_degarelix_qol_bi_giiv <- function() {
 
   paper_specific_etas <- c("etapmax", "etaRUV")
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 403L,
