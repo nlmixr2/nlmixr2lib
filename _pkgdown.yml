@@ -3940,6 +3940,8 @@ navbar:
         href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Dapagliflozin (Kobuchi 2025)"
         href: articles/Kobuchi_2025_dapagliflozin.html
+      - text: "Dapagliflozin (Melin 2022)"
+        href: articles/Melin_2022_dapagliflozin.html
       - text: "Dapagliflozin (Parkinson 2019)"
         href: articles/Parkinson_2019_dapagliflozin.html
       - text: "Dapagliflozin (Sokolov 2023)"
@@ -19822,6 +19824,7 @@ articles:
   - articles/Melhem_2018_g_csf
   - articles/Melhem_2022_dostarlimab
   - articles/Melillo_2023_gadoxetate_rat_pbpk
+  - articles/Melin_2022_dapagliflozin
   - articles/Menon_2024_parkinsonPathogenesis
   - articles/Menon_2025_tofacitinib
   - articles/Mensing_2017_3D_HCV_regimen
