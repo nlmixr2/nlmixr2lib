@@ -119,7 +119,7 @@ typ <- rxode2::zeroRe(mod)
 
 ev_ss <- rxode2::et(seq(0, 120, by = 1))
 ev_ss$BSA <- 0.82
-ss <- as.data.frame(rxode2::rxSolve(typ, ev_ss))
+ss <- as.data.frame(rxode2::rxSolve(typ, ev_ss, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
 
 stopifnot(
   !anyNA(ss$ANC),
@@ -155,7 +155,8 @@ stable attractor via its actual input, since the initial conditions are fixed in
 ev_pt <- rxode2::et(amt = 50 * 0.82, cmt = "depot", ii = 1, until = 100, evid = 1) |>
   rxode2::et(seq(0, 400, by = 1))
 ev_pt$BSA <- 0.82
-pt <- as.data.frame(rxode2::rxSolve(typ, ev_pt, addlKeepsCov = FALSE))
+pt <- as.data.frame(rxode2::rxSolve(typ, ev_pt, addlKeepsCov = FALSE,
+                                   rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
 
 nadir <- min(pt$ANC)
 recovered <- pt$ANC[pt$time == 400]
@@ -192,7 +193,8 @@ window_anc <- function(dose_mgm2) {
   ev <- rxode2::et(amt = dose_mgm2 * bsa_typ, cmt = "depot", ii = 1, until = 300, evid = 1) |>
     rxode2::et(seq(0, 300, by = 1))
   ev$BSA <- bsa_typ
-  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE))
+  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE,
+                                       rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
   w <- s$ANC[s$time >= 150 & s$time <= 300] # maintenance window, past the transient
   c(min = min(w), median = median(w), max = max(w))
 }
@@ -258,7 +260,8 @@ arm_medians <- function(dose_mgm2) {
   })
   ev <- dplyr::bind_rows(ev)
   rxode2::rxSetSeed(42)
-  s <- as.data.frame(rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE))
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE,
+                                       rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
   s |>
     dplyr::filter(time >= 150, time <= 300, !is.na(ANC)) |>
     dplyr::group_by(id) |>
@@ -299,7 +302,8 @@ profiles <- dplyr::bind_rows(lapply(c(43, 25, 50, 75, 100), function(d) {
   ev <- rxode2::et(amt = d * bsa_typ, cmt = "depot", ii = 1, until = 300, evid = 1) |>
     rxode2::et(seq(0, 300, by = 1))
   ev$BSA <- bsa_typ
-  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE))
+  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE,
+                                       rtol = 1e-10, atol = 1e-12, maxsteps = 1e6))
   data.frame(time = s$time, ANC = s$ANC, Cc_tgn = s$Cc_tgn,
              protocol = paste0(d, " mg/m^2"))
 }))
