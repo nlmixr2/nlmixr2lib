@@ -2366,6 +2366,8 @@ navbar:
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Covid19Vaccine rm mbma (Kandala 2022)"
         href: articles/Kandala_2022_covid19Vaccine.html
+      - text: "Coxian tgi mouse (Byun 2022)"
+        href: articles/Byun_2022_coxian_transit_tumor_delay.html
       - text: "Cr51edta tc99mdtpa (Gracia 2025)"
         href: articles/Gracia_2025_cr51edta_tc99mdtpa.html
       - text: "Crenezumab (Yoshida 2020)"
@@ -5456,6 +5458,10 @@ navbar:
         href: articles/BuilBruna_2015_lanreotide.html
       - text: "Lansoprazole (Sakurai 2007)"
         href: articles/Sakurai_2007_lansoprazole.html
+      - text: "Lapatinib coxian tcm invitro (Byun 2022)"
+        href: articles/Byun_2022_coxian_transit_tumor_delay.html
+      - text: "Lapatinib logistic tcm invitro (Byun 2022)"
+        href: articles/Byun_2022_coxian_transit_tumor_delay.html
       - text: "Lapatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Lascufloxacin elf mouse (Hosoi 2026)"
@@ -11894,6 +11900,7 @@ articles:
   - articles/ButraguenoLaiseca_2024_meropenem
   - articles/ButraguenoLaiseca_2025_teicoplanin
   - articles/Byrne_2022_imr687
+  - articles/Byun_2022_coxian_transit_tumor_delay
   - articles/Byun_2024_tmdd_approximations
   - articles/Caballero_2023_isavuconazole_echinocandins
   - articles/Cagnardi_2017_meloxicam_buffalo

@@ -1,0 +1,428 @@
+---
+title: "Coxian transit-compartment tumor delay: xenograft and lapatinib spheroids (Byun 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Coxian transit-compartment tumor delay: xenograft and lapatinib spheroids (Byun 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Byun JH, Yoon IS, Lee SY, Cho HJ, Jung IH. Extended transit
+  compartment model to describe tumor delay using Coxian distribution. Sci Rep.
+  2022;12:10086.
+* Article: <https://doi.org/10.1038/s41598-022-13836-4> (open access; the
+  spheroid volumes are Supplementary Information 2)
+
+Byun 2022 derive transit-compartment models (TCMs) of delayed tumor-cell death
+from an age-structured (McKendrick-von Foerster) model. With an Erlang
+residence-time distribution the derivation gives the classical chain used by
+Simeoni 2004, in which every damaged cell passes through all `n` damaged
+compartments at rate `k1`. With a Coxian distribution (and the simplifying
+assumption of one common rate `k1` and one common continuation probability
+`p`), a damaged cell in compartment `i` moves on with rate `p k1` and dies
+directly with rate `(1 - p) k1` (Eq. 5). `p = 1` recovers the Erlang chain.
+
+The paper applies the models to two data sets, packaged as three files:
+
+```{r models}
+models <- c(
+  "Byun_2022_coxian_tgi_mouse",
+  "Byun_2022_lapatinib_logistic_tcm_invitro",
+  "Byun_2022_lapatinib_coxian_tcm_invitro"
+)
+knitr::kable(data.frame(
+  model = models,
+  description = vapply(models, function(m) rxode2::rxode(readModelDb(m))$description, character(1)),
+  row.names = NULL
+))
+```
+
+* **Mouse xenograft** (`Byun_2022_coxian_tgi_mouse`): one published tumor-weight
+  profile (mouse 1507 of Magni 2006) refitted with the Coxian TCM, `n = 4`.
+  Every parameter except `p` is the Magni 2006 value printed by Byun 2022;
+  `p = 1` is the Simeoni (Erlang) comparator.
+* **Lapatinib in SK-BR-3 spheroids**: a logistic-growth Erlang TCM with `n = 4`
+  (`Byun_2022_lapatinib_logistic_tcm_invitro`) and a Coxian TCM with `n = 5`
+  and `p = 0.9` that keeps every other estimate
+  (`Byun_2022_lapatinib_coxian_tcm_invitro`).
+
+# Population
+
+The xenograft data are a single mouse from Magni 2006: a tumor implanted on
+day 0 at 0.0121 g and treated with ten daily intravenous bolus doses of
+4.5e7 ng/kg from day 13. Byun 2022 do not name the drug.
+
+The in vitro data are SK-BR-3 human breast adenocarcinoma spheroids grown in
+AggreWell400 plates and exposed to 0 (control), 5, 10 or 20 uM lapatinib for
+72 h (n = 30 spheroids per group). Spheroid volume was `0.5 x long x short^2`
+from inverted-microscopy diameters at 0, 1, 2, 3, 6, 24, 48 and 72 h. The
+control and the 5 and 10 uM groups were fitted; 20 uM was not.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Byun_2022_coxian_tgi_mouse")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Coxian TCM structure | Eq. 5 | Results, "Derivation of Coxian TCM" |
+| Erlang TCM structure (`p = 1`) | Eq. 2 | Results, "Derivation of the existing TCM" |
+| Simeoni growth `kin(u, w)`, kill `kout = eta C u` | -- | Results, "Growth and mortality functions" |
+| Two-compartment PK | Eq. 6 | Results, "Pharmacokinetic model" |
+| Mouse `k01`, `k21`, `k12`, `V` | 1.6, 0.2353, 0.1699 1/h; 1028 mL/kg | Results, "Parameter values" |
+| Mouse dose | 4.5e7 ng/kg daily x 10 from day 13 | Results, "Parameter values"; Figure 2a |
+| Mouse `w0`, `lambda0`, `lambda1`, `phi` | 0.0121 g, 0.25 1/day, 0.4603 g/day, 20 | Results, "Parameter values" |
+| Mouse `k1`, `eta` | 0.7816 1/day, 0.2859 mL/ug/day | Figure 3a/3b legend (the text prints them swapped; see deviations) |
+| Mouse `p` | 0.44268 | Results, "Parameter values" |
+| Logistic growth `kin = lambda0 (1 - w / umax) u` | -- | Results, lapatinib paragraph |
+| Lapatinib `lambda0`, `umax` | 0.12 1/h, 0.0066 mm^3 | Results, lapatinib paragraph (control fit) |
+| Lapatinib `k1`, `eta` | 0.1682 1/h, 0.0035 1/uM/h | Results, lapatinib paragraph (5 and 10 uM fit) |
+| Lapatinib Coxian `p`, `n` | 0.9, 5 | Results, lapatinib paragraph; Figure 5a caption |
+| Initial spheroid volume | 0.00597 mm^3 | Supplementary Information 2, mean 0-h volume of the 5 and 10 uM groups |
+
+# Mouse xenograft
+
+```{r mouse-setup}
+mouse <- readModelDb("Byun_2022_coxian_tgi_mouse")
+mouse_dose <- rxode2::et(amt = 4.5e7, time = 13, ii = 1, addl = 9, cmt = "central")
+
+solve_mouse <- function(p, times) {
+  ev <- mouse_dose |> rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(mouse, ev, params = c(ptransit = p), atol = 1e-10, rtol = 1e-10))
+}
+
+# Tumor weights digitised by the maintainers from Figure 3a (days 33-42) and
+# Figure 3b (days 12-29, log axis).
+fig3_data <- data.frame(
+  time = c(12, 15, 19, 21, 23, 26, 29, 33, 37, 42),
+  weight = c(0.229, 0.392, 0.403, 0.420, 0.398, 0.400, 0.887, 2.33, 3.57, 7.17)
+)
+```
+
+## Pharmacokinetics (Figure 2)
+
+```{r fig2, fig.cap = "Replicates Figure 2b-c of Byun 2022: plasma concentration over the ten daily doses and after the last dose."}
+pk_times <- sort(unique(c(seq(12.9, 25, by = 0.005))))
+pk <- solve_mouse(0.44268, pk_times)
+ggplot(pk, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-2, 1e6)) +
+  labs(x = "Time (day)", y = "Plasma concentration (ng/mL)")
+```
+
+The peak after each bolus is `dose / V` = 43774 ng/mL and the fast phase falls
+by about two decades within hours, as in Figure 2c, which is what fixes the PK
+rate constants to 1/h.
+
+## PKNCA check of the PK model
+
+Byun 2022 report no NCA. For a single bolus the two-compartment model implies
+`Cmax = dose / V`, `AUCinf = dose / (V k01)` and a terminal half-life
+`ln 2 / beta`, where `beta` is the smaller root of
+`x^2 - (k01 + k12 + k21) x + k01 k21 = 0`; PKNCA on a single-dose simulation is
+compared against these.
+
+```{r pknca}
+single <- as.data.frame(rxode2::rxSolve(
+  mouse,
+  rxode2::et(amt = 4.5e7, time = 0, cmt = "central") |> rxode2::et(c(0, seq(0.002, 4, by = 0.002))),
+  atol = 1e-10, rtol = 1e-10
+)) |>
+  mutate(id = 1L, treatment = "single 4.5e7 ng/kg IV bolus") |>
+  select(id, treatment, time, Cc) |>
+  filter(!is.na(Cc))
+doses <- data.frame(id = 1L, treatment = "single 4.5e7 ng/kg IV bolus", time = 0, dose = 4.5e7)
+conc_obj <- PKNCA::PKNCAconc(single, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+k01 <- 1.6 * 24
+k12 <- 0.2353 * 24
+k21 <- 0.1699 * 24
+beta <- ((k01 + k12 + k21) - sqrt((k01 + k12 + k21)^2 - 4 * k01 * k21)) / 2
+reference <- data.frame(
+  treatment = "single 4.5e7 ng/kg IV bolus",
+  cmax = 4.5e7 / 1028,
+  aucinf.obs = 4.5e7 / (1028 * k01),
+  half.life = log(2) / beta
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the packaged PK model vs the closed-form values. * marks rows differing by more than 20%.")
+stopifnot(!any(grepl("\\*", cmp[["% diff"]])))
+```
+
+## Tumor growth (Figure 3)
+
+```{r fig3, fig.cap = "Replicates Figure 3a-b of Byun 2022: Simeoni (Erlang, p = 1) and Coxian (p = 0.44268) TCMs with the digitised tumor weights."}
+tumor_times <- seq(0, 50, by = 0.1)
+fig3 <- bind_rows(
+  solve_mouse(1, tumor_times) |> mutate(model = "Simeoni (Erlang), p = 1"),
+  solve_mouse(0.44268, tumor_times) |> mutate(model = "Coxian, p = 0.44268")
+)
+p_lin <- ggplot(fig3, aes(time, tumor_vol, colour = model, linetype = model)) +
+  geom_line() +
+  geom_point(data = fig3_data, aes(time, weight), inherit.aes = FALSE, shape = 8, colour = "orange") +
+  labs(x = "Time (day)", y = "Tumor weight (g)", colour = NULL, linetype = NULL) +
+  theme(legend.position = "bottom")
+p_lin
+p_lin + scale_y_log10(limits = c(0.1, 10)) + coord_cartesian(xlim = c(10, 30))
+```
+
+Byun 2022 report a normalised root-mean-square error (n-RMSE, the RMSE divided
+by the range of the data) of 0.1062 for the Simeoni TCM and 0.0745 for the
+Coxian TCM. Recomputed here against the digitised data:
+
+```{r nrmse-mouse}
+nrmse <- function(obs, pred) sqrt(mean((obs - pred)^2)) / diff(range(obs))
+mouse_fit <- bind_rows(
+  solve_mouse(1, fig3_data$time) |> mutate(model = "Simeoni (Erlang), p = 1", paper = 0.1062),
+  solve_mouse(0.44268, fig3_data$time) |> mutate(model = "Coxian, p = 0.44268", paper = 0.0745)
+) |>
+  left_join(fig3_data, by = "time") |>
+  group_by(model) |>
+  summarise(`n-RMSE (package)` = nrmse(weight, tumor_vol), `n-RMSE (Byun 2022)` = first(paper))
+knitr::kable(mouse_fit, digits = 4)
+
+end_wt <- fig3 |> filter(time == 50)
+# Figure 3a: both curves reach about 10 g at day 50.
+stopifnot(all(abs(end_wt$tumor_vol - 10) / 10 < 0.1))
+```
+
+The Simeoni curve reproduces Figure 3: about 0.24 g at the first dose, a
+plateau near 0.4-0.5 g during treatment, regrowth from day 27 and about 10 g at
+day 50. The packaged Coxian curve lies below the published one during treatment
+(about 0.24 g at day 23 against about 0.35 g read from Figure 3b), so the
+package does not reproduce the paper's ranking of the two models by n-RMSE (see
+deviations).
+
+## Effect of p (Figure 4a)
+
+```{r fig4a, fig.cap = "Replicates Figure 4a of Byun 2022: Coxian TCM (n = 4) for six values of p."}
+p_grid <- c(0, 0.1, 0.2, 0.44268, 0.7, 1)
+fig4 <- bind_rows(lapply(p_grid, function(p) solve_mouse(p, seq(10, 50, by = 0.1)) |> mutate(p = factor(p))))
+ggplot(fig4, aes(time, tumor_vol, colour = p)) +
+  geom_line() +
+  geom_point(data = fig3_data, aes(time, weight), inherit.aes = FALSE, shape = 8) +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Tumor weight (g)", colour = "p")
+```
+
+`p = 0` behaves like a one-compartment chain and gives the deepest dip (about
+0.19 g at day 23; about 0.17 g in Figure 4a).
+
+# Lapatinib in SK-BR-3 spheroids
+
+```{r lap-setup}
+lap_erl <- readModelDb("Byun_2022_lapatinib_logistic_tcm_invitro")
+lap_cox <- readModelDb("Byun_2022_lapatinib_coxian_tcm_invitro")
+
+solve_lap <- function(mod, conc, times) {
+  ev <- rxode2::et(times)
+  if (conc > 0) ev <- rxode2::et(amt = conc, time = 0, cmt = "central") |> rxode2::et(times)
+  as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-10)) |>
+    mutate(conc = conc)
+}
+
+# Mean spheroid volume (mm^3), Supplementary Information 2.
+spheroid <- data.frame(
+  conc = rep(c(5, 10, 20), each = 8),
+  time = rep(c(0, 1, 2, 3, 6, 24, 48, 72), 3),
+  volume = c(
+    0.005952, 0.005875, 0.006058, 0.005955, 0.006136, 0.005744, 0.005785, 0.005085,
+    0.005984, 0.006078, 0.006128, 0.005868, 0.005599, 0.005876, 0.005229, 0.004314,
+    0.005464, 0.005676, 0.005511, 0.005985, 0.005930, 0.005408, 0.004583, 0.004169
+  ),
+  sd = c(
+    0.000588, 0.000593, 0.000579, 0.000779, 0.000640, 0.000539, 0.000574, 0.000531,
+    0.000717, 0.000725, 0.000706, 0.000544, 0.000660, 0.000672, 0.000560, 0.000469,
+    0.000488, 0.000661, 0.000689, 0.000535, 0.000551, 0.000481, 0.000390, 0.000580
+  )
+)
+```
+
+## Spheroid growth inhibition (Figure 5a)
+
+```{r fig5a, fig.cap = "Replicates Figure 5a of Byun 2022: logistic TCM (n = 4) and Coxian TCM (n = 5, p = 0.9) at 0, 5 and 10 uM, with the Supplementary Information 2 means +/- SD."}
+lap_times <- seq(0, 80, by = 0.25)
+fig5 <- bind_rows(
+  bind_rows(lapply(c(0, 5, 10), function(cc) solve_lap(lap_erl, cc, lap_times))) |> mutate(model = "Logistic TCM (n = 4)"),
+  bind_rows(lapply(c(5, 10), function(cc) solve_lap(lap_cox, cc, lap_times))) |> mutate(model = "Coxian TCM (n = 5, p = 0.9)")
+) |>
+  mutate(conc = factor(paste(conc, "uM"), levels = c("0 uM", "5 uM", "10 uM")))
+ggplot(fig5, aes(time, tumor_vol * 1000, colour = conc, linetype = model)) +
+  geom_line() +
+  geom_pointrange(
+    data = spheroid |> filter(conc %in% c(5, 10)) |> mutate(conc = factor(paste(conc, "uM"), levels = c("0 uM", "5 uM", "10 uM"))),
+    aes(time, volume * 1000, ymin = (volume - sd) * 1000, ymax = (volume + sd) * 1000, colour = conc),
+    inherit.aes = FALSE, size = 0.3
+  ) +
+  labs(x = "Time (h)", y = expression("Spheroid volume (" * 10^-3 ~ mm^3 * ")"), colour = NULL, linetype = NULL) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+Byun 2022 report n-RMSE values of 0.2385 (logistic) and 0.227 (Coxian) at
+5 uM, and 0.0815 and 0.0774 at 10 uM. Recomputed against the
+Supplementary Information 2 means:
+
+```{r nrmse-lap}
+lap_pred <- bind_rows(
+  bind_rows(lapply(c(5, 10), function(cc) solve_lap(lap_erl, cc, unique(spheroid$time)))) |> mutate(model = "Logistic TCM (n = 4)"),
+  bind_rows(lapply(c(5, 10), function(cc) solve_lap(lap_cox, cc, unique(spheroid$time)))) |> mutate(model = "Coxian TCM (n = 5, p = 0.9)")
+) |>
+  select(model, conc, time, tumor_vol) |>
+  inner_join(spheroid, by = c("conc", "time"))
+paper_nrmse <- data.frame(
+  model = rep(c("Logistic TCM (n = 4)", "Coxian TCM (n = 5, p = 0.9)"), 2),
+  conc = rep(c(5, 10), each = 2),
+  paper = c(0.2385, 0.227, 0.0815, 0.0774)
+)
+lap_nrmse <- lap_pred |>
+  group_by(model, conc) |>
+  summarise(`n-RMSE (package)` = nrmse(volume, tumor_vol), .groups = "drop") |>
+  left_join(paper_nrmse, by = c("model", "conc")) |>
+  rename(`Concentration (uM)` = conc, `n-RMSE (Byun 2022)` = paper)
+knitr::kable(lap_nrmse, digits = 4)
+```
+
+At 5 uM the recomputed values are close to the published ones. At 10 uM they
+are about twice the published values: with the printed parameters the
+spheroid levels off at 4.68 x 10^-3 mm^3, above the 72-h mean of
+4.31 x 10^-3 mm^3, while the published curve levels off near 4.2 x 10^-3
+mm^3 (see "Lapatinib plateau" under deviations).
+
+## Equilibrium (Corollary 1)
+
+At a constant concentration `C < lambda0 / eta` the logistic models settle at
+`w = umax (1 - eta C / lambda0)`, with `u = w / (1 + eta C / k1 (1 - p^n) / (1 - p))`
+(`n eta C / k1` in the sum when `p = 1`). A long solve is compared with this
+closed form; the two sides share every parameter, so the agreement is numerical.
+
+```{r equilibrium}
+lam0 <- 0.12
+umax <- 0.0066
+k1 <- 0.1682
+eta <- 0.0035
+eq_check <- bind_rows(lapply(c(5, 10, 20), function(cc) {
+  erl <- solve_lap(lap_erl, cc, 5000) |> filter(time == 5000)
+  cox <- solve_lap(lap_cox, cc, 5000) |> filter(time == 5000)
+  w_eq <- umax * (1 - eta * cc / lam0)
+  data.frame(
+    `Concentration (uM)` = cc,
+    `w closed form` = w_eq,
+    `w logistic TCM` = erl$tumor_vol,
+    `w Coxian TCM` = cox$tumor_vol,
+    `u closed form (Coxian)` = w_eq / (1 + eta * cc / k1 * (1 - 0.9^5) / (1 - 0.9)),
+    `u Coxian TCM` = cox$cycling_cells,
+    check.names = FALSE
+  )
+}))
+knitr::kable(eq_check, digits = 6)
+stopifnot(
+  all(abs(eq_check$`w logistic TCM` / eq_check$`w closed form` - 1) < 1e-4),
+  all(abs(eq_check$`w Coxian TCM` / eq_check$`w closed form` - 1) < 1e-4),
+  all(abs(eq_check$`u Coxian TCM` / eq_check$`u closed form (Coxian)` - 1) < 1e-4)
+)
+```
+
+The plateau depends only on `lambda0`, `umax` and `eta`, not on the chain, which
+is why the two models end at the same volume. Above `lambda0 / eta` =
+`r round(0.12 / 0.0035, 1)` uM the only equilibrium is eradication
+(Proposition 2).
+
+## 20 uM (not fitted)
+
+```{r lap20, fig.cap = "Logistic and Coxian TCM predictions at 20 uM against the Supplementary Information 2 means +/- SD."}
+pred20 <- bind_rows(
+  solve_lap(lap_erl, 20, lap_times) |> mutate(model = "Logistic TCM (n = 4)"),
+  solve_lap(lap_cox, 20, lap_times) |> mutate(model = "Coxian TCM (n = 5, p = 0.9)")
+)
+ggplot(pred20, aes(time, tumor_vol * 1000, linetype = model)) +
+  geom_line() +
+  geom_pointrange(
+    data = spheroid |> filter(conc == 20),
+    aes(time, volume * 1000, ymin = (volume - sd) * 1000, ymax = (volume + sd) * 1000),
+    inherit.aes = FALSE, size = 0.3
+  ) +
+  labs(x = "Time (h)", y = expression("Spheroid volume (" * 10^-3 ~ mm^3 * ")"), linetype = NULL) +
+  theme(legend.position = "bottom")
+```
+
+The Discussion notes that neither model predicts 20 uM, which the authors
+attribute to a saturating drug effect not captured by the linear kill term.
+
+# Assumptions and deviations
+
+* **Mouse `k1` and `eta` follow the Figure 3 legend.** The "Parameter values"
+  paragraph prints `eta = 0.7816` and `k1 = 0.2859`; the Figure 3a/3b legend
+  prints `(eta, k1) = (0.2859, 0.7816)`. With the text assignment the tumor
+  regresses to about 0.06 g and has not regrown by day 42, unlike every curve
+  in Figures 3 and 4; with the legend assignment the Simeoni curve matches
+  Figure 3. The legend values are used.
+* **Units not printed by the paper.** The PK rate constants are taken as 1/h
+  (the fast phase in Figure 2c spans hours, and the predicted peak of 43774
+  ng/mL matches Figure 2), `V` as mL/kg with the dose in ng/kg, and the tumor
+  parameters per day with `eta` per ug/mL. The packaged model runs in days and
+  multiplies the PK rate constants by 24. For lapatinib, time is in hours
+  (the 0-72 h design) and `eta` is per uM per hour.
+* **Mouse dose handling.** The paper sets `q1(tin) = 4.5e7` at each injection;
+  the package adds a 4.5e7 ng/kg bolus. The trough before each dose is about
+  20 ng/mL, so the difference in amount is below 0.1%.
+* **Coxian mouse curve.** The packaged Coxian TCM implements Eq. 5 as printed,
+  which makes the tumor weight fall monotonically as `p` decreases (`p < 1` only
+  shortens the life of damaged cells while growth is exponential). The paper's
+  Coxian curve with `p = 0.44268` lies higher than the packaged one during
+  treatment (about 0.35 vs 0.24 g at day 23), and the paper describes the effect
+  of `p` as irregular, with some `p < 1` curves above the Simeoni curve (Figures
+  3c and 4). The authors' MATLAB code is not published, so the cause could not
+  be traced; the printed equation is kept. The Simeoni (`p = 1`) and `p = 0`
+  curves agree with Figures 3 and 4a within about 10%.
+* **n-RMSE against digitised data.** The mouse data are digitised from Figure
+  3 by the maintainers, so the recomputed n-RMSE values carry digitisation
+  error; they do not reproduce the published 0.1062 and 0.0745.
+* **Drug not named.** Byun 2022 take the xenograft data and all PK and growth
+  parameters from Magni 2006 (Math Biosci 2006;200:127-151) without naming the
+  drug, and that paper was not available to the maintainers; the model is filed
+  without a drug name.
+* **Initial spheroid volume.** Not printed; the mean 0-h volume of the 5 and 10
+  uM groups in Supplementary Information 2 (5.952e-3 and 5.984e-3 mm^3) is used.
+  The control-group data are not in the supplement.
+* **Lapatinib plateau.** The printed `lambda0`, `umax` and `eta` put the
+  plateau at `r signif(0.0066 * (1 - 0.0035 * 5 / 0.12) * 1000, 3)` and
+  `r signif(0.0066 * (1 - 0.0035 * 10 / 0.12) * 1000, 3)` x 10^-3 mm^3 at 5 and
+  10 uM, while the curves in Figure 5a level off near 5.45 and 4.2 x 10^-3
+  mm^3. The plateau depends only on these three printed values, so the
+  difference cannot come from rounding of the printed values alone (the figure
+  implies `eta / lambda0` of about 0.035 per uM against the printed 0.029) and
+  points to a figure drawn with other values or a misprinted `lambda0` or
+  `eta`; the printed values are kept. This is also why the recomputed 10 uM
+  n-RMSE is about twice the published one.
+* **Logistic growth term.** The Results define `kin = lambda0 (1 - w / umax) u`
+  with `w` the total volume, while Corollary 1 writes `(1 - u / wmax)`. The
+  Results form is used; it reproduces the shape of Figure 5a, whereas the
+  `u`-based form makes treated spheroids grow above the control ceiling.
+* **No residual error or variability** was reported (least-squares fits with
+  `lsqnonlin`); residual SDs are `fixed(0)` and the models simulate the typical
+  profile.
+* **Figures 5b, 5c and 6** vary the chain length `n` or use parameters not
+  printed (the `lambda0 / eta` = 4032.3 threshold of Figure 6 is not
+  consistent with either data set) and are not replicated.
