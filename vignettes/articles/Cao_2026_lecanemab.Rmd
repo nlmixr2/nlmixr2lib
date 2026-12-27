@@ -135,12 +135,15 @@ struct <- iniDf[!is.na(iniDf$ntheta) &
                   !grepl("^(e_|addSd_|propSd_)", iniDf$name), ]
 
 etaNames <- iniDf$name[is.na(iniDf$ntheta)]
-# etalpna -> lpNA, so the IIV can be matched back to its theta.
-etaTheta <- sub("^eta", "", etaNames)
+# etalpna -> lpNA, so the IIV can be matched back to its theta. Underscores are
+# cosmetic in these names and the two sides do not always agree on them
+# (etalt_i01 carries the IIV of lti01), so both are keyed without them.
+etaTheta  <- gsub("_", "", sub("^eta", "", etaNames))
+structKey <- gsub("_", "", struct$name)
 
-nWithIIV     <- sum(struct$name %in% etaTheta)
-nFixedNoIIV  <- sum(struct$fix & !(struct$name %in% etaTheta))
-nEstNoIIV    <- sum(!struct$fix & !(struct$name %in% etaTheta))
+nWithIIV     <- sum(structKey %in% etaTheta)
+nFixedNoIIV  <- sum(struct$fix & !(structKey %in% etaTheta))
+nEstNoIIV    <- sum(!struct$fix & !(structKey %in% etaTheta))
 
 accounting <- data.frame(
   Quantity = c("Total structural parameters",
