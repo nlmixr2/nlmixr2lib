@@ -16700,6 +16700,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Kirubakaran_2022_tacrolimus.R` (state-dependent typical CL/F: 21.1 L/h without azole and 4.2 L/h with azole, an 80% reduction; also a state-dependent BSV magnitude on CL/F: 61% CV without azole vs 89.5% CV with azole), `Li_2019_cyclosporine.R` (source column `TAF`, triazole antifungals only -- voriconazole, itraconazole, posaconazole, fluconazole pooled; fractional effect `(1 - 0.36 * CONMED_AZOLE)` on intravenous cyclosporine CL in children after allo-HSCT).
 - **Notes:** Azoles are mechanism-based CYP3A4 and P-glycoprotein inhibitors with different inhibitor potencies (itraconazole > voriconazole > fluconazole). The per-model `covariateData[[CONMED_AZOLE]]$notes` must document (1) which azoles are pooled into the indicator, (2) any post-cessation lag (Kirubakaran 2022 carries `CONMED_AZOLE = 1` for one week after azole discontinuation to allow tacrolimus apparent clearance to stabilize given itraconazole's long half-life), and (3) whether the indicator is a baseline-only proxy or a true time-varying flag.
 
+### CONMED_BACLOFEN (**canonical for concomitant baclofen coadministration indicator**)
+- **Description:** 1 = patient is receiving concomitant baclofen during the observation interval, 0 = no concomitant baclofen. Baclofen is a renally eliminated GABA-B receptor agonist and substrate of the renal efflux transporter MRP4 that can compete with other renally cleared MRP4 substrates such as sulbactam.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no concomitant baclofen).
+- **Source aliases:**
+  - `baclofen` -- Zhou 2022 Table 2 (`theta_baclofen on Q = 2.54`, `Q = 2.91 * 2.54 (if taking baclofen)`).
+- **Example models:** `Zhou_2022_sulbactam.R` (power-form binary effect `e_conmed_baclofen_q^CONMED_BACLOFEN` with `e_conmed_baclofen_q = 2.54` on sulbactam intercompartmental clearance Q in adult HAP/VAP patients).
+- **Notes:** Well-formed member of the `CONMED_<INN>` family using the full INN. Specific scope until a second model reuses the indicator.
+
 ### CONMED_BLEOMYCIN (**canonical for concomitant bleomycin coadministration indicator**)
 - **Description:** 1 = subject is receiving bleomycin as a component of the concomitant chemotherapy regimen during the observation interval, 0 = no concomitant bleomycin. Bleomycin is a glycopeptide antitumour antibiotic used in germ-cell-tumour, Hodgkin-lymphoma and squamous-cell regimens; roughly 65% of a dose is eliminated renally, so it is co-eliminated with (and potentially competes with or perturbs the renal handling of) other renally cleared cytotoxics such as methotrexate. Time-varying in principle because bleomycin dosing is scheduled on specific protocol days relative to the index drug.
 - **Units:** (binary)
@@ -32404,3 +32415,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_YONGHE (**canonical for the Yonghe Branch Hospital clinical study-site indicator**)
+- **Description:** 1 = observation from Yonghe Branch Hospital (Shanghai, China); 0 = observation from Huashan Hospital affiliated with Fudan University (Shanghai, China) in the two-center prospective trial ChiCTR-OPN-16008848 (Zhou 2022). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Huashan Hospital affiliated with Fudan University).
+- **Source aliases:**
+  - `Study in Huashan` / `Study in Yonghe` -- Zhou 2022 Table 2 (`sigma_Study in Huashan` vs `sigma_Study in Yonghe`).
+- **Example models:** `Zhou_2022_cefoperazone.R` (selects proportional residual error SD: 0.234 at Huashan vs 0.102 at Yonghe), `Zhou_2022_sulbactam.R` (selects proportional residual error SD: 0.362 at Huashan vs 0.209 at Yonghe).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family; named after the branch site to avoid colliding with `STUDY_HUASHAN` (Chen 2021 tacrolimus). Both sites enrolled adult HAP/VAP patients under the same protocol (Section 4.1); separate site-specific proportional residual errors significantly improved the fit (Delta OFV = -25.1, p < 0.001 for cefoperazone).

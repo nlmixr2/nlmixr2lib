@@ -1850,6 +1850,8 @@ navbar:
         href: articles/Tomizawa_2017_cefmetazole.html
       - text: "Cefodizime rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
+      - text: "Cefoperazone (Zhou 2022)"
+        href: articles/Zhou_2022_cefoperazone_sulbactam.html
       - text: "Cefotaxime (Ahsman 2010)"
         href: articles/Ahsman_2010_cefotaxime.html
       - text: "Cefotaxime (Hartman 2022)"
@@ -9630,6 +9632,8 @@ navbar:
         href: articles/Onita_2025_sulbactam.html
       - text: "Sulbactam (Setiawan 2023)"
         href: articles/Setiawan_2023_ampicillin_sulbactam.html
+      - text: "Sulbactam (Zhou 2022)"
+        href: articles/Zhou_2022_cefoperazone_sulbactam.html
       - text: "Sulbactam durlobactam (Cammarata 2024)"
         href: articles/Cammarata_2024_sulbactam_durlobactam.html
       - text: "Sulbactam durlobactam pediatric allometry (Larson 2026)"
@@ -15188,6 +15192,7 @@ articles:
   - articles/Zhou_2021a_enrofloxacin_pig_pbpk
   - articles/Zhou_2021b_enrofloxacin_pig_pbpk
   - articles/Zhou_2022_alisertib
+  - articles/Zhou_2022_cefoperazone_sulbactam
   - articles/Zhou_2022_simurosertib
   - articles/Zhou_2024_HER2breastCancer_qsp
   - articles/Zhou_2024_cetagliptin
