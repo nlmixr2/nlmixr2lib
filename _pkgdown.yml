@@ -14974,6 +14974,8 @@ navbar:
         href: articles/Zhang_2016_tilmicosin.html
       - text: "Tilmicosin aucmic (Huang 2019)"
         href: articles/Huang_2019_tilmicosin.html
+      - text: "Tilmicosin aucmic (Zhang 2022)"
+        href: articles/Zhang_2022_tilmicosin.html
       - text: "Tilmicosin invitro pk (Huang 2019)"
         href: articles/Huang_2019_tilmicosin.html
       - text: "Tilmicosin killrate (Huang 2019)"
@@ -21875,6 +21877,7 @@ articles:
   - articles/Zhang_2022_ici_irae_nsclc_mbma
   - articles/Zhang_2022_linezolid
   - articles/Zhang_2022_ormutivimab
+  - articles/Zhang_2022_tilmicosin
   - articles/Zhang_2023_aztreonam_amoxicillin_clavulanate
   - articles/Zhang_2023_brazikumab
   - articles/Zhang_2023_covid19_viral_dynamics

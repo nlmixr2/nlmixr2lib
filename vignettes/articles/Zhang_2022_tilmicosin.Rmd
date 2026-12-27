@@ -1,0 +1,366 @@
+---
+title: "Tilmicosin against Mycoplasma gallisepticum in chicken lung (Zhang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tilmicosin against Mycoplasma gallisepticum in chicken lung (Zhang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhang 2022 gave single oral doses of tilmicosin phosphate to chickens infected
+intratracheally with *Mycoplasma gallisepticum* strain S6 (tilmicosin MIC
+0.0156 ug/mL) and counted the mycoplasmas in the lungs at 24, 48 and 72 h. The
+reduction in lung log10 CFU relative to the untreated control at the same time
+point (`E`) was related to the lung-tissue AUC/MIC index with a sigmoid Emax
+model (Equation 3):
+
+    E = E0 + Emax * Ce^N / (EC50^N + Ce^N)
+
+with the Table 3 estimates E0 = 0.64, Emax = 4.78, EC50 = 7,174.57 h and
+N = 0.79 (R^2 = 0.92). The model is packaged as `Zhang_2022_tilmicosin_aucmic`.
+
+The paper's pharmacokinetics are non-compartmental (WinNonlin 6.1, Table 1).
+It publishes **no structural (compartmental) PK model**, so there is no PK ODE
+to package: exposure enters as the covariate `AUC_TILMICOSIN_LUNG`, the
+cumulative lung AUC from the dose to the readout (0-24, 0-48 or 0-72 h), which
+the model divides by its fixed `mic` parameter. This follows the
+`Zhang_2017_danofloxacin_chicken`, `Zhang_2026_ceftiofur_lung_aucmic` and
+`Chen_2023_tilmicosin` siblings. The PKNCA
+section below therefore runs on the paper's own supplementary lung
+concentrations, to check the exposure values the model is driven with.
+
+```{r load-model}
+mod <- readModelDb("Zhang_2022_tilmicosin_aucmic")
+mic <- 0.0156 # ug/mL, Zhang 2022 Results 'PK/PD analysis'
+```
+
+# Population
+
+The efficacy cohort was 192 specific-pathogen-free White Leghorn chickens,
+bought at 3 days old and infected by intratracheal injection of 0.2 mL of a
+10^9 CFU/mL culture twice daily for 3 days: 168 treated (single oral gavage of
+1, 2, 4, 7.5, 10, 15 or 30 mg/kg; 6 chickens per group killed at each of 0, 24,
+48 and 72 h) and 24 saline controls. A separate 240-chicken cohort (1 or
+30 mg/kg, 8 chickens per dose at each of 15 times from 5 min to 144 h, terminal
+sampling) supplied the lung PK of Table 1 and Supplementary Tables 1-2. Body
+weight was not reported. The AUCs for 2, 4, 7.5, 10 and 15 mg/kg were taken
+from the authors' earlier tilmicosin study (reference 16 of the paper).
+
+# Source trace
+
+| Quantity | Source location | Value |
+|---|---|---|
+| Model equation | Methods, 'Pharmacokinetics/Pharmacodynamics analysis', Equation 3 | `E = E0 + Emax * Ce^N / (EC50^N + Ce^N)` |
+| E0 | Table 3 | 0.64 log10 CFU |
+| Emax | Table 3 | 4.78 log10 CFU |
+| EC50 | Table 3 | 7,174.57 h |
+| N (Hill coefficient) | Table 3 | 0.79 |
+| R^2 | Table 3 and Results | 0.92 |
+| MIC of strain S6 | Results, 'PK/PD analysis' | 0.0156 ug/mL |
+| AUC/MIC and E per dose and window | Table 2 | 21 rows |
+| 1-log and 3-log targets | Results, 'PK/PD analysis'; Abstract | 300.02 h and 6,950.15 h |
+| Lung NCA (Cmax, Tmax, AUC, t1/2, MRT, CL/F) | Table 1 | 1 and 30 mg/kg |
+| Individual lung concentrations | Supplementary Tables 1-2 | 1 and 30 mg/kg |
+| Dose equation and 9.12 mg/kg | Methods, 'Dosage calculation', Equation 4; Results | see below |
+| Residual error | not reported (Table 3 gives R^2 only) | `addSd` fixed at 0 |
+
+# Validation gate: the published 1-log and 3-log targets
+
+The paper prints the parameters (Table 3) and, separately, the AUC/MIC values
+that give a 1-log and a 3-log reduction (Results and Abstract). Inverting the
+packaged model must return the printed targets; a wrong digit in any parameter,
+or the other reading of Equation 3 (Emax as the asymptote rather than an
+increment above E0), moves them.
+
+```{r solve-helper}
+# Solve the packaged model at given AUC/MIC values. The covariate is the
+# absolute lung AUC, so feed index * MIC.
+solve_index <- function(index_values) {
+  ev <- data.frame(
+    id = seq_along(index_values), time = 1, evid = 0, amt = NA_real_,
+    AUC_TILMICOSIN_LUNG = index_values * mic
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(index_values), !anyNA(out$Cc))
+  out$Cc
+}
+```
+
+```{r target-gate}
+invert <- function(target) {
+  uniroot(function(x) solve_index(x) - target, c(1e-6, 1e6), tol = 1e-10)$root
+}
+targets <- tibble::tibble(
+  `Reduction (log10 CFU)` = c(1, 3),
+  `AUC/MIC, paper (h)` = c(300.02, 6950.15)
+) |>
+  mutate(`AUC/MIC, model (h)` = round(vapply(`Reduction (log10 CFU)`, invert, numeric(1)), 2))
+knitr::kable(targets, caption = "Model-inverted AUC/MIC targets versus Zhang 2022 Results.")
+# Both targets reproduce the printed values to within 0.2 h (0.07% at 1 log).
+stopifnot(max(abs(targets$`AUC/MIC, model (h)` - targets$`AUC/MIC, paper (h)`)) < 0.2)
+```
+
+# Replicate Figure 5
+
+```{r figure5, fig.cap = "Replicates Figure 5 of Zhang 2022: reduction in lung log10 CFU against lung AUC/MIC. Points are the 21 Table 2 values; the line is the packaged model."}
+tab2 <- tibble::tribble(
+  ~dose, ~window, ~E, ~aucmic,
+  1,  24, 0.74, 150.81,   1,  48, 1.21, 279.78,   1,  72, 1.44, 367.62,
+  2,  24, 0.90, 476.49,   2,  48, 1.47, 893.51,   2,  72, 1.84, 1173.78,
+  4,  24, 0.97, 603.54,   4,  48, 1.69, 1121.12,  4,  72, 2.02, 1472.38,
+  7.5, 24, 1.01, 1298.28, 7.5, 48, 1.83, 2544.98, 7.5, 72, 2.38, 3410.21,
+  10, 24, 1.32, 2418.24,  10, 48, 2.33, 4581.45,  10, 72, 3.19, 6033.34,
+  15, 24, 1.87, 3573.65,  15, 48, 2.47, 6701.35,  15, 72, 3.68, 8803.37,
+  30, 24, 2.06, 7307.02,  30, 48, 3.10, 13660.61, 30, 72, 3.94, 17923.84
+)
+curve <- tibble::tibble(aucmic = seq(0, 20000, length.out = 201)) |>
+  mutate(E = solve_index(aucmic))
+ggplot(curve, aes(aucmic, E)) +
+  geom_line(colour = "blue") +
+  geom_point(data = tab2, aes(colour = factor(window)), shape = 1, size = 2.5) +
+  labs(x = "Lung AUC/MIC (h)", y = "E (reduction in log10 CFU/lung)",
+       colour = "Window (h)", caption = "Replicates Figure 5 of Zhang 2022.") +
+  coord_cartesian(ylim = c(0, 4.2))
+# The curve starts at E0 and rises monotonically, ending near 3.95 at
+# AUC/MIC = 20,000 h as Figure 5 shows.
+stopifnot(
+  abs(curve$E[1] - 0.64) < 1e-9,
+  all(diff(curve$E) > 0),
+  abs(curve$E[nrow(curve)] - 3.948) < 0.001
+)
+```
+
+# Model against the Table 2 observations
+
+The packaged model is driven with the Table 2 index values, one record per dose
+group and readout time. This is a deterministic solve with the published
+parameters, so the agreement statistic is a fixed number, not a sampled one.
+
+```{r table2-fit}
+ev_tab2 <- tab2 |>
+  mutate(id = row_number(), time = window, evid = 0, amt = NA_real_,
+         AUC_TILMICOSIN_LUNG = aucmic * mic)
+pred <- rxode2::rxSolve(mod, ev_tab2, returnType = "data.frame")
+stopifnot(nrow(pred) == nrow(tab2), !anyNA(pred$Cc))
+fit_tab <- tab2 |> mutate(predicted = pred$Cc)
+r2 <- 1 - sum((fit_tab$E - fit_tab$predicted)^2) / sum((fit_tab$E - mean(fit_tab$E))^2)
+fit_tab |>
+  mutate(predicted = round(predicted, 2)) |>
+  rename("Dose (mg/kg)" = dose, "Window (h)" = window, "E, Table 2" = E,
+         "AUC/MIC (h)" = aucmic, "E, model" = predicted) |>
+  knitr::kable(caption = "Observed (Table 2) and model-predicted reduction in lung log10 CFU.")
+cat(sprintf("R^2 of the published fit against Table 2: %.3f (paper: 0.92)\n", r2))
+stopifnot(abs(r2 - 0.773) < 0.001)
+```
+
+The published parameters give R^2 = 0.77 against the Table 2 values, not the
+0.92 the paper reports. Figure 5 explains part of this: several of its plotted
+points differ from the Table 2 entries at the same AUC/MIC (for example about
+3.8 at AUC/MIC 6,033 h where Table 2 gives 3.19, and about 2.8 at 7,307 h where
+Table 2 gives 2.06), and it shows one extra point at AUC/MIC = 0 (about 0.5).
+The fit was evidently made to the Figure 5 data, which the paper does not
+tabulate. The parameters are kept as printed. They reproduce both printed
+targets (gate above) and the Figure 5 curve.
+
+# Exposure covariate: the MIC reproduces the paper's index
+
+The model takes the absolute lung AUC and divides it by `mic`. That split is
+only valid if the stated MIC actually forms the paper's index. The supplement
+lists every chicken's lung concentration at 1 and 30 mg/kg. The partial AUCs of
+the mean profiles over 0-24, 0-48 and 0-72 h (linear trapezoids, as WinNonlin's
+default linear method), divided by 0.0156 ug/mL, must reproduce the Table 2
+index for those doses.
+
+```{r supplement-data}
+times <- c(0.083, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 72, 96, 120, 144)
+# Supplementary Tables 1-2 (ug/g). 'ND' (not detected) is entered as 0;
+# missing samples are omitted.
+supp_1 <- list(
+  rep(0, 8), rep(0, 8), rep(0, 8), c(0, 0.02, 0, 0, 0.02, 0, 0),
+  c(0.05, 0.01, 0.10, 0.09, 0.03, 0.08, 0.02, 0.02),
+  c(0.05, 0.09, 0.10, 0.10, 0.02, 0.10, 0.10, 0.06),
+  c(0.09, 0.08, 0.05, 0.07, 0.19, 0.06, 0.15),
+  c(0.24, 0.12, 0.03, 0.03, 0.04, 0.12, 0.03, 0.20),
+  c(0.19, 0.05, 0.16, 0.08, 0.15, 0.09, 0.15),
+  c(0.11, 0.11, 0.08, 0.11, 0.11, 0.11, 0.12, 0.07),
+  c(0.05, 0.05, 0.11, 0.06, 0.06, 0.04, 0.08, 0.08),
+  c(0.07, 0.04, 0.03, 0.03, 0.07, 0.06, 0.04),
+  c(0.02, 0.02, 0.02, 0.03, 0.03, 0.04, 0.03, 0.04),
+  c(0.01, 0.02, 0.01, 0.05, 0.02, 0.03, 0.01, 0.02),
+  c(0.02, 0.02, 0.02, 0.03, 0.03, 0.01, 0.01, 0.03)
+)
+supp_30 <- list(
+  c(0.08, 0.11, 0.07, 0.08, 0.08, 0.10, 0.18, 0.08),
+  c(0.38, 0.24, 0.07, 0.31, 0.39, 0.21, 0.20, 0.09),
+  c(0.42, 0.40, 0.47, 0.07, 0.15, 0.09, 0.41),
+  c(0.24, 2.17, 0.54, 0.39, 0.45, 0.29, 0.33, 0.41),
+  c(2.00, 1.68, 1.55, 2.17, 1.76, 1.32, 3.39, 1.18),
+  c(1.76, 2.37, 4.64, 0.91, 2.22, 2.73, 1.13, 2.82),
+  c(2.90, 6.60, 2.51, 2.36, 4.24, 6.46, 4.70, 4.94),
+  c(7.31, 4.77, 6.70, 4.01, 8.26, 4.53, 5.18, 4.16),
+  c(8.76, 3.58, 3.16, 4.76, 6.03, 8.54, 10.12, 4.54),
+  c(5.32, 5.14, 4.12, 3.78, 5.03, 5.84, 6.02, 5.94),
+  c(3.39, 3.49, 4.28, 1.19, 2.22, 5.17, 2.90, 2.25),
+  c(2.91, 2.30, 2.65, 2.78, 0.79, 2.02, 2.82, 3.18),
+  c(1.12, 1.44, 0.94, 2.97, 1.64, 2.22, 0.97, 0.74),
+  c(1.00, 0.95, 1.55, 0.88, 2.76, 0.92, 1.57, 1.09),
+  c(0.71, 0.75, 1.22, 0.35, 1.25, 1.45, 0.83, 0.97)
+)
+# Terminal sampling (one lung per chicken), so the NCA runs on the mean
+# profile per dose (naive pooling), as the paper's WinNonlin analysis did.
+mean_profile <- function(lst, dose) {
+  tibble::tibble(treatment = paste(dose, "mg/kg"), id = 1L,
+                 time = c(0, times), conc = c(0, vapply(lst, mean, numeric(1))))
+}
+conc_obs <- bind_rows(mean_profile(supp_1, 1), mean_profile(supp_30, 30))
+stopifnot(!anyNA(conc_obs$conc))
+dose_obs <- tibble::tibble(treatment = c("1 mg/kg", "30 mg/kg"), id = 1L,
+                           time = 0, dose = c(1, 30))
+```
+
+```{r index-check}
+o_conc <- PKNCA::PKNCAconc(conc_obs, conc ~ time | treatment / id)
+o_dose <- PKNCA::PKNCAdose(dose_obs, dose ~ time | treatment + id)
+iv_part <- data.frame(start = 0, end = c(24, 48, 72), auclast = TRUE)
+res_part <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose, intervals = iv_part,
+  options = list(auc.method = "linear")
+))
+idx <- as.data.frame(res_part) |>
+  filter(PPTESTCD == "auclast") |>
+  transmute(dose = as.numeric(sub(" mg/kg", "", treatment)), window = end,
+            aucmic_supp = PPORRES / mic) |>
+  inner_join(tab2 |> select(dose, window, aucmic), by = c("dose", "window")) |>
+  mutate(pct_diff = 100 * (aucmic_supp - aucmic) / aucmic)
+idx |>
+  mutate(aucmic_supp = round(aucmic_supp, 2), pct_diff = round(pct_diff, 2)) |>
+  rename("Dose (mg/kg)" = dose, "Window (h)" = window,
+         "AUC/MIC from supplement (h)" = aucmic_supp, "AUC/MIC, Table 2 (h)" = aucmic,
+         "% diff" = pct_diff) |>
+  knitr::kable(caption = "Partial lung AUC of the supplementary data over the MIC versus the Table 2 index.")
+stopifnot(nrow(idx) == 6, max(abs(idx$pct_diff)) < 0.5)
+```
+
+All six values agree to within 0.5%, so the stated MIC is the denominator the
+paper used and the absolute-AUC form of the covariate is safe.
+
+# PKNCA against Table 1
+
+```{r nca-table1}
+iv_full <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                      aucinf.obs = TRUE, half.life = TRUE, mrt.last = TRUE)
+res_full <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose, intervals = iv_full,
+  options = list(auc.method = "linear")
+))
+ref_tab1 <- data.frame(
+  treatment = c("1 mg/kg", "30 mg/kg"),
+  cmax = c(0.12, 6.19), tmax = c(12, 12), aucinf.obs = c(13.62, 464.23),
+  half.life = c(48.46, 50.60), mrt.last = c(53.60, 50.88)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  res_full, ref_tab1, by = "treatment",
+  units = c(cmax = "ug/g", tmax = "h", aucinf.obs = "ug*h/g", half.life = "h", mrt.last = "h")
+)
+cmp |>
+  rename("Table 1" = Reference, "PKNCA on supplement" = Simulated) |>
+  knitr::kable(caption = "PKNCA of the mean supplementary lung profiles versus Zhang 2022 Table 1.")
+```
+
+Cmax, Tmax and half-life match Table 1 at both doses. Table 1's MRT is the MRT
+to the last sample (MRT0-t): it matches exactly at 30 mg/kg and within 8% at
+1 mg/kg. The 30 mg/kg AUC0-inf agrees within 2%. The 1 mg/kg AUC does not:
+PKNCA gives about 9.3 ug*h/g from the supplement where Table 1 prints 13.62.
+The 1 mg/kg Table 1 row is also internally inconsistent: 1 mg/kg / 13.62 ug*h/g
+is 0.073 L/h/kg, not the printed CL/F of 0.09. None of these values enter the
+model, which is driven by the Table 2 index; the 1 mg/kg Table 2 rows do
+reproduce from the supplement (previous section).
+
+```{r nca-gate}
+nca_wide <- as.data.frame(res_full) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+# Observed data, deterministic NCA: Cmax to the two decimals Table 1 prints,
+# Tmax exactly, half-life within 2%, and the 30 mg/kg MRT0-t and AUC0-inf
+# within 2%.
+stopifnot(
+  all(abs(nca_wide$cmax - c(0.12, 6.19)) < 0.005),
+  all(nca_wide$tmax == 12),
+  all(abs(nca_wide$half.life / c(48.46, 50.60) - 1) < 0.02),
+  abs(nca_wide$mrt.last[2] / 50.88 - 1) < 0.02,
+  abs(nca_wide$aucinf.obs[2] / 464.23 - 1) < 0.02
+)
+```
+
+# Dose equation
+
+The paper computes a 3-log dose of 9.12 mg/kg from Equation 4,
+`Dose = (AUC/MIC) * MIC * CL / F`, quoting a lung clearance of 0.373 kg/kg/h and
+an unstated bioavailability.
+
+```{r dose-check}
+target_3log <- 6950.15
+dose_cl <- function(cl) target_3log * mic * cl
+tibble::tibble(
+  `Clearance used` = c("0.373 kg/kg/h (Methods)", "CL/F 0.09 L/h/kg (Table 1, 1 mg/kg)",
+                       "CL/F 0.06 L/h/kg (Table 1, 30 mg/kg)"),
+  `Dose (mg/kg)` = round(dose_cl(c(0.373, 0.09, 0.06)), 2)
+) |>
+  knitr::kable(caption = "Equation 4 evaluated with the clearances printed in Zhang 2022.")
+cat(sprintf("CL/F implied by the printed 9.12 mg/kg: %.4f\n", 9.12 / (target_3log * mic)))
+```
+
+None of the printed clearances returns 9.12 mg/kg: the CL/F it implies is
+0.084, between the two Table 1 values. The 0.373 kg/kg/h quoted in the Methods
+is the same number as the danofloxacin lung clearance in the dose equation of
+Zhang 2017 (the source of `AUC_DANOFLOXACIN_LUNG`), and gives about 40 mg/kg
+here. The dose
+recommendation is not part of the packaged model.
+
+# Assumptions and deviations
+
+* **Output.** The model's single output `Cc` is the reduction in lung log10 CFU
+  relative to the untreated control at the same time point (positive = fewer
+  mycoplasmas), the quantity the paper fitted. The control-group burden itself
+  is shown only in Figure 4 and is not part of the model. The name `Cc` follows
+  `Zhang_2017_danofloxacin_chicken`, which carries the same endpoint (lung
+  log10 CFU reduction versus the untreated control, *M. gallisepticum* S6 in
+  chickens) as its single output.
+* **Equation 3 reading.** Equation 3 is printed with Emax as an increment above
+  E0, while the Table 3 footnote swaps the verbal definitions of E0 and Emax
+  ("Emax, the reduction ... for the untreated control"; "E0, the maximum
+  reduction"). The equation as printed, with the Table 3 values, reproduces both
+  printed targets (300.02 and 6,950.15 h) exactly and passes through E0 = 0.64
+  at zero exposure, so the equation is followed and the footnote is taken as a
+  transposition.
+* **No PK model.** The paper reports non-compartmental lung PK only. Exposure
+  enters through the covariate `AUC_TILMICOSIN_LUNG`, the cumulative lung AUC
+  from the single dose to the readout. The AUCs for 2, 4, 7.5, 10 and 15 mg/kg
+  came from the authors' earlier study and are not dose-proportional to the
+  1 and 30 mg/kg values (for example 2 mg/kg gives 3.2 times the 1 mg/kg
+  0-24 h index), so a user should supply measured or separately modelled lung
+  AUCs rather than scale by dose.
+* **Unit equivalence.** 1 g of lung is treated as 1 mL, so the lung AUC in
+  ug*h/g is divided by the MIC in ug/mL to give the index in h, as the paper
+  does.
+* **Dose label.** Table 2 labels one group "7 mg/kg"; the Methods and Results
+  give 7.5 mg/kg, which is used here.
+* **R^2.** The published parameters give R^2 = 0.77 against the Table 2 values
+  and do not reproduce the reported 0.92; Figure 5 plots several points that
+  differ from Table 2 (see above). The parameters were not refitted.
+* **Variability.** No between-animal variability or residual error was
+  reported; there are no etas and `addSd` is fixed at 0, so the model gives
+  typical-value predictions.
+* **Errata.** No erratum or correction to Zhang 2022 was found (EuropePMC
+  search, 2026-12-27).
