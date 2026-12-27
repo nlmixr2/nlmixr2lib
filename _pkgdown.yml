@@ -322,8 +322,12 @@ navbar:
         href: articles/Mi_2024_aditoprim.html
       - text: "Aditoprim pbpkpd (Mi 2024)"
         href: articles/Mi_2024_aditoprim.html
+      - text: "Aditoprim pkpd healthy (Huang 2022)"
+        href: articles/Huang_2022_aditoprim_sulfamethoxazole.html
       - text: "Aditoprim pkpd healthy (Qu 2022)"
         href: articles/Qu_2022_aditoprim.html
+      - text: "Aditoprim pkpd infected (Huang 2022)"
+        href: articles/Huang_2022_aditoprim_sulfamethoxazole.html
       - text: "Aditoprim pkpd infected (Qu 2022)"
         href: articles/Qu_2022_aditoprim.html
       - text: "Adomeglivant adopt (Tan 2025)"
@@ -14140,6 +14144,10 @@ navbar:
         href: articles/Ekstrand_2026_trimethoprim_sulfonamides_dog.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sulfamethoxazole pkpd healthy (Huang 2022)"
+        href: articles/Huang_2022_aditoprim_sulfamethoxazole.html
+      - text: "Sulfamethoxazole pkpd infected (Huang 2022)"
+        href: articles/Huang_2022_aditoprim_sulfamethoxazole.html
       - text: "Sulfamidase rat (Janson 2020)"
         href: articles/Janson_2020_sulfamidase_brain_distribution.html
       - text: "Sulfamonomethoxine goat (Elbadawy 2015)"
@@ -18737,6 +18745,7 @@ articles:
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_amisulpride
   - articles/Huang_2021_cholecalciferol_pbpk
+  - articles/Huang_2022_aditoprim_sulfamethoxazole
   - articles/Huang_2022_avilamycin
   - articles/Huang_2022_tacrolimus
   - articles/Huang_2023_vrc01
