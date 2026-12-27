@@ -1,0 +1,420 @@
+---
+title: "Amoxicillin (Smit 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin (Smit 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Smit_2022_amoxicillin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Smit_2022_amoxicillin"))$description`
+* Article: <https://doi.org/10.3390/antibiotics11091190> (open access, PMC9494977)
+* Supplement (Tables S1-S2, Figures S1-S8):
+  <https://www.mdpi.com/article/10.3390/antibiotics11091190/s1>
+
+Smit, Sen and colleagues characterised amoxicillin pharmacokinetics in an
+unselected cohort of hospitalized adults in Geneva with kidney function ranging
+from near-normal to kidney failure, and used the model to ask whether the
+amoxicillin dose reductions recommended by the EMA and FDA labels for a
+glomerular filtration rate below 30 mL/min leave patients under-exposed. The
+key finding is that clearance scales linearly with the CKD-EPI estimated GFR,
+and that label-recommended reductions to 500 mg q12h give a markedly lower
+probability of target attainment (PTA) for 40% fT > MIC at the non-species
+PK/PD breakpoint of 8 mg/L than the standard 1000 mg q6h regimen.
+
+# Population
+
+The OPTIMAL TDM study (NCT03790631) enrolled 155 hospitalized patients treated
+with intravenous or oral amoxicillin for suspected or confirmed systemic
+bacterial infection at the University Hospital Geneva, Switzerland, contributing
+209 total plasma amoxicillin concentrations (1-2 per patient on the second day
+of treatment). Median age was 72 years (range 16-93), median weight 70 kg
+(range 30-140), and 33% were female. 69% were in the ICU (median APACHE II
+26) and 73% were treated for (suspected) pneumonia. 141 patients (91%) received
+amoxicillin intravenously, 9 (6%) orally and 5 (3%) by both routes. CKD-EPI
+eGFR had a median of 94.4 mL/min/1.73 m^2 (range 11.5-165.8); 12 patients had
+severe impairment or kidney failure (CKD-EPI < 30). Patients on extracorporeal
+renal replacement therapy were excluded. Source: Smit 2022 Table 1 and Methods
+2.1.
+
+The same information is available programmatically via the model's
+`population` metadata
+(`rxode2::rxode(readModelDb("Smit_2022_amoxicillin"))$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source in
+`inst/modeldb/specificDrugs/Smit_2022_amoxicillin.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption from a depot, linear elimination | n/a | Results 3.2, first paragraph |
+| `lka` (Ka) | `fixed(log(1.02))` 1/h | Table 2 (1.02 FIX; from Arancibia 1980, Results 3.2) |
+| `lcl` (CLpop) | `log(17.2)` L/h | Table 2 |
+| `lvc` (Vd,pop) | `log(56.6)` L | Table 2 |
+| `lfdepot` (F) | `log(0.498)` | Table 2 (F 49.8%) |
+| `e_wt_cl` | `fixed(0.75)` | Table 2 equation `CLi = CLpop x (WT/70)^0.75 x (CKD-EPI/94)` |
+| `e_wt_vc` | `fixed(0.75)` | Table 2 equation `Vd,i = Vd,pop x (WT/70)^0.75` |
+| `e_crcl_cl` | `fixed(1)` | Results 3.2 (beta CKD-EPI fixed to one) and Table 2 equation; Supplement Table S1 |
+| Reference weight 70 kg, reference CKD-EPI 94 mL/min/1.73 m^2 | n/a | Table 2 equations; Methods 2.2 Equation (1) (median normalisation) |
+| `etalka` | `fixed(0.04)` (omega 0.2 SD) | Table 2 (omega Ka 0.2 FIX) |
+| `etalcl` | `0.231361` (omega 0.481 SD) | Table 2 |
+| `etalvc` | `0.051076` (omega 0.226 SD) | Table 2 |
+| `addSd` | `0.146` mg/L | Table 2 (additional error) |
+| `propSd` | `0.226` | Table 2 (proportional error, SD) |
+| Free fraction 0.82 for %fT > MIC (vignette only) | n/a | Methods 2.3 (18% protein binding) |
+
+# Virtual cohort
+
+The authors simulated 16,000 virtual patients per regimen (1,000 per CKD-EPI
+level from 10 to 160 mL/min/1.73 m^2 in steps of 10), with body weight drawn
+from a normal distribution with the median and standard deviation of the study
+data (Methods 2.3). This vignette uses 100 virtual patients per CKD-EPI level
+and regimen, which is enough to show the PTA trends. Body weight is drawn from
+a normal distribution with mean 70 kg (Table 1 median) and SD 16 kg (Table 1
+IQR 61-83 kg divided by 1.349; the SD itself is not reported), truncated to the
+observed 30-140 kg range.
+
+All five regimens of Methods 2.3 are 1-h intravenous infusions given over two
+days:
+
+```{r cohort}
+set.seed(20220902)
+
+regimens <- tibble::tribble(
+  ~regimen,                                   ~ld,  ~amt, ~ii,
+  "2000 mg q6h (increased dose)",             2000, 2000,  6,
+  "1000 mg q6h (standard dose)",              1000, 1000,  6,
+  "500 mg q6h (alternative reduced dose)",     500,  500,  6,
+  "500 mg q12h (FDA-label reduced dose)",      500,  500, 12,
+  "1000 mg LD + 500 mg q12h (EMA-label reduced dose)", 1000, 500, 12
+)
+regimen_levels <- regimens$regimen
+crcl_levels <- seq(10, 160, by = 10)
+n_per_cell <- 100L
+obs_times <- seq(0, 48, by = 0.25)
+
+make_cohort <- function(n, reg, crcl, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rnorm(n, 70, 16), 30), 140),
+    CRCL = crcl,
+    regimen = reg$regimen
+  )
+  dose_times <- seq(0, 48 - reg$ii, by = reg$ii)
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    mutate(
+      amt = ifelse(time == 0, reg$ld, reg$amt),
+      rate = amt, # 1-h infusion
+      evid = 1L,
+      cmt = "central"
+    )
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+cells <- tidyr::crossing(r = seq_len(nrow(regimens)), crcl = crcl_levels)
+events <- bind_rows(lapply(seq_len(nrow(cells)), function(i) {
+  make_cohort(
+    n_per_cell, regimens[cells$r[i], ], cells$crcl[i],
+    id_offset = (i - 1L) * n_per_cell
+  )
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+length(unique(events$id))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Smit_2022_amoxicillin")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "CRCL", "WT"),
+  returnType = "data.frame"
+)
+sim <- sim |>
+  mutate(regimen = factor(regimen, levels = regimen_levels))
+```
+
+The simulated `Cc` is the individual prediction (between-subject variability
+included, residual error not added). As in the paper, free concentrations are
+taken as 0.82 x total concentration.
+
+## Concentration-time profiles by kidney function
+
+```{r profiles}
+sim |>
+  filter(regimen == "1000 mg q6h (standard dose)", CRCL %in% c(10, 30, 60, 90, 130)) |>
+  group_by(CRCL, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(CRCL = factor(paste("CKD-EPI", CRCL), levels = paste("CKD-EPI", c(10, 30, 60, 90, 130)))) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~CRCL, nrow = 1) +
+  labs(
+    x = "Time (h)", y = "Total amoxicillin Cc (mg/L)",
+    title = "1000 mg q6h IV (1-h infusions): median and 90% interval",
+    caption = "Simulated with the packaged model; 100 virtual patients per panel."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: PTA for 40% fT > MIC on day 2 versus CKD-EPI
+
+```{r pta}
+mics <- c(0.5, 1, 2, 4, 8, 16)
+
+ft_day2 <- sim |>
+  filter(time >= 24, time < 48) |>
+  mutate(Cfree = 0.82 * Cc) |>
+  tidyr::crossing(MIC = mics) |>
+  group_by(id, regimen, CRCL, MIC) |>
+  summarise(fT = mean(Cfree > MIC), .groups = "drop")
+
+pta <- ft_day2 |>
+  group_by(regimen, CRCL, MIC) |>
+  summarise(PTA = 100 * mean(fT >= 0.4), .groups = "drop")
+```
+
+```{r figure-2, fig.height = 7}
+pta |>
+  mutate(MIC = factor(paste("MIC", MIC, "mg/L"), levels = paste("MIC", mics, "mg/L"))) |>
+  ggplot(aes(CRCL, PTA, linetype = regimen, shape = regimen)) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~MIC, ncol = 2) +
+  scale_x_continuous(breaks = seq(10, 160, by = 30)) +
+  labs(
+    x = "CKD-EPI (mL/min/1.73 m^2)", y = "PTA for 40% fT > MIC (%)",
+    linetype = "Dose regimen", shape = "Dose regimen",
+    caption = "Replicates Figure 2 of Smit 2022 (100 instead of 1,000 virtual patients per point)."
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+The Results text quotes PTA values at the breakpoint MIC of 8 mg/L; the table
+places them beside the simulated values.
+
+```{r pta-compare}
+published_pta <- tibble::tribble(
+  ~regimen,                                ~CRCL, ~published,
+  "500 mg q12h (FDA-label reduced dose)",    10,  "92",
+  "500 mg q12h (FDA-label reduced dose)",    20,  "62",
+  "500 mg q12h (FDA-label reduced dose)",    30,  "38",
+  "500 mg q6h (alternative reduced dose)",   10,  "100",
+  "500 mg q6h (alternative reduced dose)",   20,  "96",
+  "500 mg q6h (alternative reduced dose)",   30,  "85",
+  "1000 mg q6h (standard dose)",             10,  "100",
+  "1000 mg q6h (standard dose)",             20,  "100",
+  "1000 mg q6h (standard dose)",             30,  "100",
+  "1000 mg q6h (standard dose)",             60,  "< 90 from here on",
+  "2000 mg q6h (increased dose)",           100,  "about 90 (> 90 up to here)"
+)
+
+published_pta |>
+  left_join(
+    pta |> filter(MIC == 8) |> mutate(regimen = as.character(regimen)),
+    by = c("regimen", "CRCL")
+  ) |>
+  select(regimen, CRCL, published, PTA) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "CKD-EPI (mL/min/1.73 m^2)" = CRCL,
+    "Published PTA (%)" = published,
+    "Simulated PTA (%)" = PTA
+  ) |>
+  knitr::kable(caption = "PTA for 40% fT > MIC of 8 mg/L on day 2 (Smit 2022 Results 3.3).")
+```
+
+The simulated PTA values agree with the values quoted in the paper to within
+Monte Carlo noise (a few percentage points with 100 virtual patients per
+point), including the drop of the standard regimen below 90% from CKD-EPI
+60 mL/min/1.73 m^2 and the increased regimen holding about 90% up to CKD-EPI
+100 mL/min/1.73 m^2.
+
+## Figure S8: trough concentration at the end of day 2
+
+Supplement Figure S8 shows the 48-h trough concentrations for the standard and
+reduced regimens at CKD-EPI 10-60 mL/min/1.73 m^2 as box plots. The medians
+below were read off the figure by the maintainers and are approximate (about
++/- 2 mg/L).
+
+```{r figure-s8}
+trough <- sim |>
+  filter(time == 48, CRCL <= 60, regimen != "2000 mg q6h (increased dose)")
+
+ggplot(trough, aes(regimen, Cc)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~CRCL, nrow = 1, labeller = label_both) +
+  labs(
+    x = NULL, y = "Total amoxicillin trough at 48 h (mg/L)",
+    caption = "Replicates Supplement Figure S8 of Smit 2022."
+  ) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 6))
+
+digitised_s8 <- tibble::tribble(
+  ~regimen,                                ~CRCL, ~digitised,
+  "1000 mg q6h (standard dose)",             10, 52,
+  "1000 mg q6h (standard dose)",             20, 30,
+  "1000 mg q6h (standard dose)",             30, 19,
+  "1000 mg q6h (standard dose)",             40, 13,
+  "1000 mg q6h (standard dose)",             50,  9,
+  "1000 mg q6h (standard dose)",             60,  7,
+  "500 mg q6h (alternative reduced dose)",   10, 26,
+  "500 mg q6h (alternative reduced dose)",   30, 10,
+  "500 mg q6h (alternative reduced dose)",   60,  3.5,
+  "500 mg q12h (FDA-label reduced dose)",    10, 12,
+  "500 mg q12h (FDA-label reduced dose)",    30,  3.5
+)
+
+trough |>
+  mutate(regimen = as.character(regimen)) |>
+  group_by(regimen, CRCL) |>
+  summarise(simulated = median(Cc), .groups = "drop") |>
+  inner_join(digitised_s8, by = c("regimen", "CRCL")) |>
+  arrange(regimen, CRCL) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "CKD-EPI (mL/min/1.73 m^2)" = CRCL,
+    "Simulated median trough (mg/L)" = simulated,
+    "Figure S8 median, digitised (mg/L)" = digitised
+  ) |>
+  knitr::kable(digits = 1, caption = "Median 48-h trough concentrations.")
+```
+
+The simulated medians are about 5-35% above the values read off Figure S8,
+with the largest relative gaps at CKD-EPI 10 and 50. The simulated medians
+match the analytic typical-patient trough computed directly from the Table 2
+estimates (for example 66 mg/L for 70 kg, CKD-EPI 10, 1000 mg q6h as 1-h
+infusions), so the gap is not a coding error in the packaged model; it may
+come from reading small box plots, or from simulation settings in the paper
+(dose timing, weight distribution) that are not fully reported. The PTA
+results above, which are the paper's main simulation output, are reproduced.
+The model parameters were not adjusted to close this gap.
+
+# PKNCA validation
+
+The paper reports no NCA. PKNCA is used here to summarise the simulated day-2
+exposure over the last dosing interval (42-48 h) of the standard 1000 mg q6h
+regimen by kidney function, as a check that the steady-state behaviour follows
+the linear CKD-EPI dependence of clearance: AUC over a dosing interval should
+rise roughly in proportion to 94 / CKD-EPI once steady state is reached
+(faster at high CKD-EPI, where the half-life is short).
+
+```{r pknca}
+nca_sim <- sim |>
+  filter(regimen == "1000 mg q6h (standard dose)", CRCL %in% c(10, 30, 60, 90, 130, 160)) |>
+  mutate(treatment = paste("CKD-EPI", CRCL)) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+# Guarantee a time-zero row per subject (pre-dose Cc = 0).
+nca_sim <- bind_rows(
+  nca_sim,
+  nca_sim |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+nca_dose <- events |>
+  filter(evid == 1, regimen == "1000 mg q6h (standard dose)", CRCL %in% c(10, 30, 60, 90, 130, 160)) |>
+  mutate(treatment = paste("CKD-EPI", CRCL)) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_sim, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 42, end = 48,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  mutate(crcl = as.numeric(sub("CKD-EPI ", "", treatment))) |>
+  arrange(crcl)
+
+nca_summary |>
+  select(treatment, cmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Kidney function" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC42-48 (mg*h/L)" = auclast,
+    "Cavg (mg/L)" = cav
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated NCA over 42-48 h, 1000 mg q6h IV.")
+```
+
+For reference, the typical-patient (70 kg) steady-state average concentration
+is dose / (tau x CL) = 1000 / (6 x 17.2 x CKD-EPI / 94); at CKD-EPI 94 this is
+`r round(1000 / (6 * 17.2), 1)` mg/L. At high CKD-EPI the simulated day-2
+Cavg is close to this steady-state value; at low CKD-EPI (half-life of about
+`r round(log(2) * 56.6 / (17.2 * 10 / 94), 0)` h at CKD-EPI 10) day 2 is still
+well short of steady state.
+
+# Assumptions and deviations
+
+- **Omega scale.** Monolix reports the IIV parameters omega as standard
+  deviations of the normally distributed random effects; the variances in the
+  model are omega^2 (Ka 0.2^2 = 0.04, CL 0.481^2 = 0.231, V 0.226^2 = 0.051).
+  The paper does not restate this convention.
+- **Residual error form.** The paper says the residual error is "combined
+  additional and proportional" without naming Monolix's `combined1`
+  (SD = a + b x f) or `combined2` (SD = sqrt(a^2 + b^2 x f^2)) form. The
+  model uses `combined1`, Monolix's default combined error model.
+- **Allometric exponent on V.** Methods 2.2 refers to standard allometric
+  scaling, which conventionally means an exponent of 1 on volume, but the
+  final-model equation in Table 2 prints `Vd,i = Vd,pop x (WT/70)^0.75`. The
+  printed equation is followed (exponent 0.75, fixed).
+- **CKD-EPI exponent fixed to 1.** The estimated exponent was 1.20 (Supplement
+  Table S1); the final model fixes it to 1 (Results 3.2), encoded as
+  `e_crcl_cl <- fixed(1)`. CKD-EPI is the 2009 creatinine equation (source
+  reference 14) and is not capped.
+- **Bioavailability.** F applies to oral doses (to `depot`) only; intravenous
+  doses go to `central`. The authors caution that F and the absorption phase
+  were poorly informed (the bootstrap 95% CI for F is 29.6-100%, and Ka and its
+  IIV were fixed from Arancibia 1980), so oral simulations should be treated
+  with caution.
+- **Virtual cohort.** The SD of body weight used in the paper's simulations is
+  not reported; 16 kg (IQR / 1.349) is used with truncation to 30-140 kg.
+  100 virtual patients per CKD-EPI level and regimen are simulated instead of
+  1,000, so the simulated PTA curves carry a few percentage points of Monte
+  Carlo noise. Residual error is not included in the simulated concentrations
+  used for the PTA (the paper says the simulations included the IIV but does
+  not mention residual error).
+- **EMA regimen timing.** The EMA-label regimen is coded as a 1000 mg loading
+  dose at time 0 followed by 500 mg every 12 h from 12 h; the paper does not
+  state when the first maintenance dose is given.
+- **Figure S8 medians** were read off the supplement figure by the maintainers
+  and are approximate. The simulated 48-h trough medians are 5-35% higher
+  than these readings (see the Figure S8 section); this is recorded as a known
+  difference and was not tuned away.
+- **Errata.** No correction notice for this article was found in the
+  PubMed Central record (checked 2026-12-27).
