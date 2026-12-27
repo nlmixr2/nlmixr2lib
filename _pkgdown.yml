@@ -3848,6 +3848,8 @@ navbar:
         href: articles/Eaton_2025_dabigatran_sheep.html
       - text: "Dabrafenib (Balakirouchenane 2020)"
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
+      - text: "Dabrafenib (Isberner 2022)"
+        href: articles/Isberner_2022_dabrafenib_trametinib.html
       - text: "Dabrafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Dabrafenib trametinib qsp (Sommariva 2023)"
@@ -15314,6 +15316,8 @@ navbar:
         href: articles/Itami_2016_tramadol_dog.html
       - text: "Trametinib (Balakirouchenane 2020)"
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
+      - text: "Trametinib (Isberner 2022)"
+        href: articles/Isberner_2022_dabrafenib_trametinib.html
       - text: "Trametinib (Ravix 2024)"
         href: articles/Ravix_2024_trametinib.html
       - text: "Trametinib qsp (Wan 2025)"
@@ -18811,6 +18815,7 @@ articles:
   - articles/Irby_2025_elranatamab
   - articles/Irie_2021_favipiravir
   - articles/IrurzunArana_2020_interferon_alfa_2b_melanoma
+  - articles/Isberner_2022_dabrafenib_trametinib
   - articles/Isbister_2015_snake_antivenom
   - articles/Ishibashi_2024_ensitrelvir
   - articles/Ishihara_2020_piperacillin_tazobactam

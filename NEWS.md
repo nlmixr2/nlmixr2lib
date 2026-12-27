@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Isberner 2022 dabrafenib and trametinib VAMS-to-serum conversion models (`Isberner_2022_dabrafenib`, `Isberner_2022_trametinib`; Cancers 2022;14:4566) -- adults with BRAF V600-mutant melanoma who self-sampled capillary blood at home. The Balakirouchenane 2020 serum PK models (the base dabrafenib / hydroxy-dabrafenib model and the final trametinib model) gain a haematocrit-dependent whole-blood output `Cblood`: dilution only for dabrafenib, and an estimated blood-cell to plasma partition coefficient (Kbp 4.62, log-normal IIV) for trametinib. Requires the `HCT` covariate (percent).
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
