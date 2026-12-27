@@ -1,0 +1,545 @@
+---
+title: "Ubrogepant (Li 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ubrogepant (Li 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2020_ubrogepant"))$reference`
+* Description (final model): `r rxode2::rxode(readModelDb("Li_2020_ubrogepant"))$description`
+* Description (placebo-delinked model): `r rxode2::rxode(readModelDb("Li_2020_ubrogepant_placebodelinked"))$description`
+* Article: <https://doi.org/10.1111/cts.12730> (open access, PMC7214662)
+
+Li 2020 pooled two phase IIb dose-finding trials of ubrogepant, an oral
+calcitonin gene-related peptide (CGRP) receptor antagonist, to build an
+exposure-response (E-R) model for the two co-primary migraine endpoints, pain
+freedom (PF) and pain relief (PR) 2 hours after a single dose. The paper
+contributes two models, both packaged here:
+
+* `Li_2020_ubrogepant` -- the final E-R model (Table 2, "Final model").
+* `Li_2020_ubrogepant_placebodelinked` -- the sensitivity model that gives the
+  placebo arm and the active arms separate PR thresholds (Table 2,
+  "Placebo-delinked model"), used for the best-case placebo scenario.
+
+The two endpoints are fitted jointly as one ordinal variable with three
+categories, built from the 4-point headache pain intensity (PI) at 2 hours
+(Equation 1): category 1 is pain freedom (PI 0), category 2 is pain relief
+without freedom (PI 1), and category 3 is no pain relief (PI 2 or 3). The
+cumulative logits are
+
+$$\mathrm{logit}\,P(\text{PF}) = \beta_0 + \theta_{sev}\,\mathrm{SEVERE} + \frac{E_{max}\,C_{2h}}{EC_{50} + C_{2h}}, \qquad
+\mathrm{logit}\,P(\text{PR}) = \mathrm{logit}\,P(\text{PF}) + \beta_1$$
+
+(Equations 2 and 3), so every PF responder is also a PR responder. The drug
+term is driven by $C_{2h}$, the *typical-individual* plasma concentration 2
+hours after the dose predicted by the population PK model of Li 2018
+(J Clin Pharmacol 58:294) from each participant's covariates. The PK values are
+not reprinted in the article, but the supplementary NONMEM control streams
+for both E-R models carry the whole PK model with every PK parameter fixed, and
+the packaged PK layer is transcribed from them.
+
+# Population
+
+The analysis set held 793 participants with a 2-hour PR and PF response, 630
+from PN006 and 163 from PN007 (Table 1). Most were female (87.0%), the median
+age was 40 years (range 18-65) and the median weight 75.8 kg (41.7-175.5).
+70.4% were White, 13.5% Black, 11.4% Hispanic, 1.1% Asian and 3.7% other.
+Two-thirds (67.6%) treated a moderate and 32.4% a severe attack. Triptan
+response status was naive in 36.3%, low in 35.2% and high in 28.5%. Each
+participant took a single oral dose of the spray-dried oral compressed tablet
+(SD-OCT) at 1, 10, 25, 50 or 100 mg (PN007; PN006 also included 2.5 and 5 mg)
+or placebo at the onset of a moderate or severe migraine attack. PK samples
+were collected only in PN007.
+
+The same information is available programmatically via
+`readModelDb("Li_2020_ubrogepant")()$population`.
+
+# Source trace
+
+Every value below is fixed or estimated exactly as printed; the PK layer comes
+from the supplementary NONMEM code ("Code for Exposure-response Final Model"
+and "Code for Placebo-delinked Final Model"), whose `$THETA` blocks are
+identical for THETA(1) to THETA(67).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment PK, zero-order input into depot then lagged first-order absorption | -- | Methods, "Population PK model predictions"; code `ADVAN4 TRANS4`, `D1`, `ALAG1` |
+| `lcl` (CL, healthy) | 111.640 L/h, fixed | code THETA(1) |
+| `e_patient_cl` | -0.449422, fixed | code THETA(59) `CL_Disease`; `HEAL = 1` hard-coded |
+| `lvc` (Vc, male) | 427.286 L, fixed | code THETA(2) |
+| `e_sexf_vc` | -0.179533, fixed | code THETA(56) `VC_SEX` |
+| `lq` | 13.2628 L/h, fixed | code THETA(4) |
+| `lvp` | 238.293 L, fixed | code THETA(5) |
+| `ld1` | 0.404137 h, fixed | code THETA(13) `Common D1` |
+| `lka` (SD-OCT) | 0.966598 1/h, fixed | code THETA(7) `KaOCT`; THETA(60) `Ka_Migraine` = 0 |
+| `lka_hme` (HME, low compression) | 7.70373 1/h, fixed | code THETA(21) `KaHME_LowCompre` |
+| `lfdepot` (SD-OCT) | 1, fixed | code THETA(10) `F1OCT` |
+| `e_attack_fdepot` | -0.313590, fixed | code THETA(61) `F1_Migraine`; `MIGRAINE = 1` hard-coded |
+| `lfdepot_hme` | 1.13816, fixed | code THETA(25) `F1HME_LowCompre` |
+| `ltlag` (SD-OCT) | 0.119507 h, fixed | code THETA(29) `ALAG1OCT` |
+| `ltlag_hme` | 0.218030 h, fixed | code THETA(33) x THETA(34) (= 1) |
+| Ordinal joint PF/PR model | -- | Equations 1-2; code `$ERROR` (`P0`, `P1`, `PEQ0`-`PEQ2`) |
+| Emax drug term on $C_{2h}$ | -- | Equation 3; code `FD = EMAX*CP/(EC50+CP)` |
+| `logite0` ($\beta_0$) | -2.09 (final), -2.32 (delinked) | Table 2 |
+| `logitstep1` ($\beta_1$) | 1.83 (final, `beta1,pbo`); 1.76 (delinked, `beta1,trt`) | Table 2 |
+| `logitstep1_placebo` | 2.30 (delinked only, `beta1,pbo`) | Table 2; code THETA(69) for `DOSE = 0` |
+| `e_headache_sev_bl_logit` | -0.563 (final), -0.575 (delinked) | Table 2, "Headache severity"; code THETA(76) |
+| `emax` | 1.12 (final), 1.31 (delinked) | Table 2 |
+| `lec50` | 41.9 nM (final), 20.2 nM (delinked) | Table 2 |
+| Molecular weight 549.55 g/mol | -- | ubrogepant C29H26F3N5O3 (not in the article; see Assumptions) |
+
+# Typical-value checks against the Results text
+
+The Results state the model-predicted 2-hour PR and PF proportions for placebo
+and at the maximal drug effect, by baseline headache severity. A placebo
+subject has no dose record, so $C_{2h} = 0$; the maximal effect is reached with
+a very large dose.
+
+```{r models}
+mod_final <- rxode2::rxode2(readModelDb("Li_2020_ubrogepant"))
+mod_delinked <- rxode2::rxode2(readModelDb("Li_2020_ubrogepant_placebodelinked"))
+
+# One subject per row of `design`: an observation at 2 h after an optional dose.
+# Doses use rate = -2 because the depot input has a modelled duration (D1).
+make_events <- function(design) {
+  design$id <- seq_len(nrow(design))
+  obs <- design |>
+    mutate(time = 2, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  dose <- design |>
+    filter(dose_mg > 0) |>
+    mutate(time = 0, evid = 1L, amt = dose_mg, rate = -2, cmt = "depot")
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+solve_2h <- function(mod, design) {
+  ev <- make_events(design)
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  design |>
+    mutate(
+      Cc = sim$Cc,
+      prob_headache_free_2h = sim$prob_headache_free_2h,
+      prob_headache_relief_2h = sim$prob_headache_relief_2h
+    )
+}
+```
+
+```{r text-check}
+design <- expand.grid(
+  dose_mg = c(0, 1e6),
+  HEADACHE_SEV_BL = c(0, 1),
+  SEXF = 1,
+  FORM_UBROGEPANT_HME = 0,
+  PLACEBO = 0
+)
+chk_final <- solve_2h(mod_final, design) |>
+  mutate(
+    arm = ifelse(dose_mg == 0, "Placebo", "Maximum drug effect"),
+    severity = ifelse(HEADACHE_SEV_BL == 1, "Severe", "Moderate"),
+    PR_model = round(100 * prob_headache_relief_2h, 1),
+    PF_model = round(100 * prob_headache_free_2h, 1)
+  )
+paper_text <- tibble::tribble(
+  ~arm, ~severity, ~PR_paper, ~PF_paper,
+  "Placebo", "Moderate", 43.5, 11.0,
+  "Placebo", "Severe", 30.5, 6.6,
+  "Maximum drug effect", "Moderate", 70.3, 27.5,
+  "Maximum drug effect", "Severe", 57.4, 17.8
+)
+tab_text <- left_join(paper_text, chk_final, by = c("arm", "severity"))
+tab_text |>
+  select(arm, severity, PR_model, PR_paper, PF_model, PF_paper) |>
+  rename(
+    "Arm" = arm, "Baseline headache" = severity,
+    "2-h PR % (model)" = PR_model, "2-h PR % (paper)" = PR_paper,
+    "2-h PF % (model)" = PF_model, "2-h PF % (paper)" = PF_paper
+  ) |>
+  knitr::kable(caption = "Final model versus the Results text (E-R model section).")
+
+# Deterministic logits against printed values: rounding of the 3-significant-
+# figure estimates is the only source of difference.
+stopifnot(
+  all(abs(tab_text$PR_model - tab_text$PR_paper) <= 0.15),
+  all(abs(tab_text$PF_model - tab_text$PF_paper) <= 0.15)
+)
+```
+
+Table 2 also prints, in parentheses, the probabilities implied by the
+threshold estimates for a typical moderate-headache participant. For the
+placebo-delinked model, the 2-hour PR rate is 49.5% in the placebo arm
+(`PLACEBO = 1`) but only 36.4% when extrapolated from the active arms to zero
+exposure (`PLACEBO = 0`, no dose), and PF is 8.9%.
+
+```{r table2-delinked}
+design_d <- data.frame(
+  dose_mg = 0, HEADACHE_SEV_BL = 0, SEXF = 1, FORM_UBROGEPANT_HME = 0,
+  PLACEBO = c(1, 0)
+)
+chk_d <- solve_2h(mod_delinked, design_d) |>
+  mutate(
+    quantity = c("beta1,pbo (%PR, placebo arm)", "beta1,trt (%PR, extrapolated)"),
+    model = round(100 * prob_headache_relief_2h, 1),
+    paper = c(49.5, 36.4)
+  )
+chk_d <- bind_rows(
+  chk_d,
+  tibble::tibble(
+    quantity = "beta0 (%PF)",
+    model = round(100 * chk_d$prob_headache_free_2h[1], 1),
+    paper = 8.9
+  )
+)
+chk_d |>
+  select(quantity, model, paper) |>
+  rename("Table 2 quantity" = quantity, "Model %" = model, "Paper %" = paper) |>
+  knitr::kable(caption = "Placebo-delinked model versus Table 2 (moderate baseline headache).")
+stopifnot(all(abs(chk_d$model - chk_d$paper) <= 0.15))
+```
+
+# PK layer: SD-OCT versus HME (Figure S7)
+
+Figure S7 shows typical plasma profiles after 50 mg in fasted male patients.
+The HME tablet absorbs about eight times faster (`ka` 7.70 versus 0.967 1/h)
+with 14% higher relative bioavailability. The figure's SD-OCT curve matches the
+packaged model only when the migraine-attack reduction of SD-OCT
+bioavailability (`e_attack_fdepot`, exp(-0.314) = 0.73) is switched off, so
+both versions are drawn below; the points are read off Figure S7 by the
+maintainers.
+
+```{r figS7}
+times <- c(seq(0, 2, by = 0.05), seq(2.25, 24, by = 0.25))
+pk_events <- function(form) {
+  rxode2::et(amt = 50, rate = -2, cmt = "depot") |>
+    rxode2::et(times, cmt = "central") |>
+    as.data.frame() |>
+    mutate(SEXF = 0, HEADACHE_SEV_BL = 0, FORM_UBROGEPANT_HME = form)
+}
+mod_noattack <- mod_final |> rxode2::ini(e_attack_fdepot = 0)
+pk <- bind_rows(
+  rxode2::rxSolve(mod_final, pk_events(0), returnType = "data.frame") |>
+    mutate(formulation = "SD-OCT, dosed during an attack (model)"),
+  rxode2::rxSolve(mod_noattack, pk_events(0), returnType = "data.frame") |>
+    mutate(formulation = "SD-OCT, no attack reduction of F1"),
+  rxode2::rxSolve(mod_final, pk_events(1), returnType = "data.frame") |>
+    mutate(formulation = "HME low compression (model)")
+)
+figS7_digitised <- tibble::tribble(
+  ~formulation, ~time, ~Cc,
+  "SD-OCT (Figure S7)", 2, 140,
+  "SD-OCT (Figure S7)", 5, 100,
+  "SD-OCT (Figure S7)", 10, 44,
+  "SD-OCT (Figure S7)", 24, 7.0,
+  "HME_Low (Figure S7)", 2, 190,
+  "HME_Low (Figure S7)", 5, 100,
+  "HME_Low (Figure S7)", 10, 44,
+  "HME_Low (Figure S7)", 24, 7.5
+)
+ggplot(pk, aes(time, Cc, colour = formulation)) +
+  geom_line() +
+  geom_point(data = figS7_digitised, aes(shape = formulation), colour = "black") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  scale_y_log10(limits = c(1, 400)) +
+  labs(
+    x = "Time after dose (h)", y = "Ubrogepant plasma concentration (nM)",
+    colour = "Packaged model", shape = "Digitised"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Replicates Figure S7 of Li 2020 (50 mg, fasted male with migraine).
+
+```{r figS7-check}
+s7_cmp <- pk |>
+  filter(
+    time %in% figS7_digitised$time,
+    formulation != "SD-OCT, dosed during an attack (model)"
+  ) |>
+  mutate(
+    formulation = ifelse(grepl("HME", formulation), "HME_Low (Figure S7)", "SD-OCT (Figure S7)")
+  ) |>
+  select(formulation, time, Cc_model = Cc) |>
+  left_join(figS7_digitised, by = c("formulation", "time")) |>
+  mutate(pct_diff = 100 * (Cc_model - Cc) / Cc)
+s7_cmp |>
+  mutate(Cc_model = signif(Cc_model, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Formulation" = formulation, "Time (h)" = time,
+    "Model (nM)" = Cc_model, "Figure S7 (nM)" = Cc, "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical concentrations versus values read off Figure S7.")
+# Typical-value solve against a digitised log-scale figure: reading error is
+# a few percent per point.
+stopifnot(all(abs(s7_cmp$pct_diff) < 10))
+```
+
+## Non-compartmental analysis of the PK layer
+
+The paper reports no NCA parameters, so the table below documents the
+typical-value exposures of the packaged PK layer for the 50 mg male profiles
+(for the E-R model, $C_{2h}$ is the quantity that matters).
+
+```{r pknca}
+nca_conc <- pk |>
+  filter(!is.na(Cc)) |>
+  select(formulation, time, Cc) |>
+  mutate(id = 1L)
+nca_dose <- nca_conc |>
+  distinct(formulation, id) |>
+  mutate(time = 0, amt = 50)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | formulation + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | formulation + id)
+intervals <- data.frame(
+  start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  select(formulation, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(
+    pk |> filter(time == 2) |> select(formulation, c2h = Cc),
+    by = "formulation"
+  )
+nca_tab |>
+  mutate(across(c(cmax, auclast, c2h), ~ signif(.x, 3))) |>
+  select(formulation, cmax, tmax, auclast, c2h) |>
+  rename(
+    "Profile" = formulation, "Cmax (nM)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-24 (nM*h)" = auclast, "C2hour (nM)" = c2h
+  ) |>
+  knitr::kable(caption = "PKNCA on the typical 50 mg profiles (fasted male).")
+```
+
+# Dose-response predictions (Figure 2)
+
+Figure 2 plots the predicted 2-hour PR and PF proportions against dose for each
+formulation. The paper's curves average over 2,000 virtual patients whose
+covariates were bootstrapped from PN006 and PN007, with 90% intervals from
+1,000 draws of the parameter uncertainty. Here the typical curve is averaged
+over the two covariates the final model uses, at the Table 1 frequencies
+(87.0% female, 32.4% severe).
+
+```{r fig2}
+dose_grid <- c(0, 1, 2.5, seq(5, 30, by = 5), seq(40, 100, by = 10))
+cov_grid <- expand.grid(SEXF = c(0, 1), HEADACHE_SEV_BL = c(0, 1)) |>
+  mutate(
+    weight = ifelse(SEXF == 1, 0.870, 0.130) *
+      ifelse(HEADACHE_SEV_BL == 1, 0.324, 0.676)
+  )
+design_dr <- tidyr::crossing(
+  dose_mg = dose_grid, FORM_UBROGEPANT_HME = c(0, 1), cov_grid
+) |>
+  mutate(PLACEBO = 0)
+dr <- solve_2h(mod_final, as.data.frame(design_dr)) |>
+  group_by(dose_mg, FORM_UBROGEPANT_HME) |>
+  summarise(
+    PR = sum(weight * prob_headache_relief_2h),
+    PF = sum(weight * prob_headache_free_2h),
+    .groups = "drop"
+  ) |>
+  mutate(formulation = ifelse(FORM_UBROGEPANT_HME == 1, "HME_Low", "SD-OCT"))
+dr |>
+  tidyr::pivot_longer(c(PR, PF), names_to = "endpoint", values_to = "prob") |>
+  mutate(endpoint = paste("2-hour", endpoint)) |>
+  ggplot(aes(dose_mg, 100 * prob, colour = formulation)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Ubrogepant dose (mg)", y = "Predicted proportion (%)", colour = NULL) +
+  theme_bw()
+```
+
+Replicates the typical-value curves of Figure 2 of Li 2020 (without the
+prediction intervals).
+
+The Results quantify the HME curve as a share of the maximal response: about
+91%, 94% and 97% of the maximal PR rate and 83%, 88% and 94% of the maximal PF
+rate at 25, 50 and 100 mg.
+
+```{r fig2-plateau}
+max_resp <- solve_2h(
+  mod_final,
+  as.data.frame(mutate(
+    tidyr::crossing(dose_mg = 1e6, FORM_UBROGEPANT_HME = 1, cov_grid),
+    PLACEBO = 0
+  ))
+) |>
+  summarise(PR = sum(weight * prob_headache_relief_2h), PF = sum(weight * prob_headache_free_2h))
+plateau <- dr |>
+  filter(FORM_UBROGEPANT_HME == 1, dose_mg %in% c(25, 50, 100)) |>
+  mutate(
+    PR_pct_max = round(100 * PR / max_resp$PR, 1),
+    PF_pct_max = round(100 * PF / max_resp$PF, 1),
+    PR_paper = c(91, 94, 97),
+    PF_paper = c(83, 88, 94)
+  )
+plateau |>
+  select(dose_mg, PR_pct_max, PR_paper, PF_pct_max, PF_paper) |>
+  rename(
+    "HME dose (mg)" = dose_mg,
+    "PR % of max (model)" = PR_pct_max, "PR % of max (paper)" = PR_paper,
+    "PF % of max (model)" = PF_pct_max, "PF % of max (paper)" = PF_paper
+  ) |>
+  knitr::kable(caption = "Share of the maximal 2-hour response with the HME tablet.")
+stopifnot(
+  all(abs(plateau$PR_pct_max - plateau$PR_paper) < 4),
+  all(abs(plateau$PF_pct_max - plateau$PF_paper) < 7),
+  # The dose-response plateaus with HME: each step adds less than the last.
+  all(diff(plateau$PR_pct_max) > 0)
+)
+```
+
+The typical-value shares sit 2.4 (PR) and 5.4 (PF) points below the paper's
+at 25 mg and within 2 points at 50 and 100 mg. The paper's numbers are averages over
+parameter-uncertainty draws: the EC50 estimate has a 79% relative standard
+error, so many draws carry a much lower EC50 and reach the plateau earlier,
+which raises the mean share at low doses. A typical-value calculation cannot
+reproduce that, and the parameters were not adjusted.
+
+# Simulated trial with ordinal draws
+
+The ordinal category of each virtual participant is drawn from the model's
+category probabilities, as in step 2 of the simulation procedure of Figure S1.
+200 participants per arm take the HME tablet or placebo; sex and baseline
+severity are sampled at the Table 1 frequencies.
+
+```{r trial}
+set.seed(20200310)
+n_arm <- 200
+arms <- c(0, 25, 50, 100)
+trial_design <- data.frame(
+  dose_mg = rep(arms, each = n_arm),
+  SEXF = rbinom(n_arm * length(arms), 1, 0.870),
+  HEADACHE_SEV_BL = rbinom(n_arm * length(arms), 1, 0.324),
+  FORM_UBROGEPANT_HME = 1
+) |>
+  mutate(PLACEBO = as.integer(dose_mg == 0))
+trial <- solve_2h(mod_final, trial_design) |>
+  mutate(
+    u = runif(n()),
+    category = ifelse(u < prob_headache_free_2h, 1L, ifelse(u < prob_headache_relief_2h, 2L, 3L)),
+    pf = category == 1L,
+    pr = category <= 2L
+  )
+trial_sum <- trial |>
+  group_by(dose_mg) |>
+  summarise(
+    PF_sim = 100 * mean(pf),
+    PF_expected = 100 * mean(prob_headache_free_2h),
+    PR_sim = 100 * mean(pr),
+    PR_expected = 100 * mean(prob_headache_relief_2h),
+    .groups = "drop"
+  )
+trial_sum |>
+  mutate(across(-dose_mg, ~ round(.x, 1))) |>
+  rename(
+    "HME dose (mg)" = dose_mg,
+    "PF % simulated" = PF_sim, "PF % expected" = PF_expected,
+    "PR % simulated" = PR_sim, "PR % expected" = PR_expected
+  ) |>
+  knitr::kable(caption = "One simulated trial, 200 participants per arm.")
+# The draw is nested by construction: every PF responder is a PR responder.
+stopifnot(all(trial$pr[trial$pf]))
+# Each simulated arm proportion lies within 4 binomial standard errors of its
+# expectation (expected failure rate per check ~1e-4).
+se_pr <- sqrt(trial_sum$PR_expected * (100 - trial_sum$PR_expected) / n_arm)
+se_pf <- sqrt(trial_sum$PF_expected * (100 - trial_sum$PF_expected) / n_arm)
+stopifnot(
+  all(abs(trial_sum$PR_sim - trial_sum$PR_expected) < 4 * se_pr),
+  all(abs(trial_sum$PF_sim - trial_sum$PF_expected) < 4 * se_pf)
+)
+```
+
+# Placebo-response scenarios
+
+Under the final model the placebo arm sets the no-drug PR rate (Scenario A).
+The placebo-delinked model (Scenario C) predicts a lower no-drug PR rate for
+the active arms and a lower EC50, so the drug effect relative to that
+extrapolated placebo is larger, while the maximal responses of the two models
+stay similar (Results).
+
+```{r scenarios}
+design_sc <- tidyr::crossing(
+  dose_mg = dose_grid, FORM_UBROGEPANT_HME = 1, cov_grid
+) |>
+  mutate(PLACEBO = 0)
+sc <- bind_rows(
+  solve_2h(mod_final, as.data.frame(design_sc)) |>
+    mutate(model = "Final (Scenario A)"),
+  solve_2h(mod_delinked, as.data.frame(design_sc)) |>
+    mutate(model = "Placebo-delinked (Scenario C)")
+) |>
+  group_by(model, dose_mg) |>
+  summarise(PR = 100 * sum(weight * prob_headache_relief_2h), PF = 100 * sum(weight * prob_headache_free_2h), .groups = "drop")
+sc |>
+  tidyr::pivot_longer(c(PR, PF), names_to = "endpoint", values_to = "pct") |>
+  ggplot(aes(dose_mg, pct, colour = model)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "HME dose (mg)", y = "Predicted 2-hour proportion (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **PK layer from the published code.** The PK values come from the fixed
+  `$THETA` block of the supplementary E-R control streams, not from the Li 2018
+  PK article, which the maintainers did not have. The control stream keeps
+  only what the E-R fit used: `HEAL = 1` (patients), `MIGRAINE = 1` (dosed
+  during an attack), `FORM = 1` (SD-OCT) and no food. So the patient
+  clearance shift and the attack shift of SD-OCT bioavailability are applied to
+  every subject, and the population PK covariates whose fixed effects are 0 in
+  the code (weight, age, race, creatinine clearance, caffeine) are left out.
+  The between-subject variances of the PK model are fixed to 0 in the code
+  because the E-R analysis used typical-individual predictions, and the
+  packaged model has no random effects for the same reason. The dried-blood-spot
+  and plasma residual-error thetas, the dried-blood-spot slope, the food
+  effects and the other formulations (DFC, standard HME, medium- and
+  high-compression HME) in the code are not used by this paper's analyses
+  and are not packaged.
+* **HME bioavailability during an attack.** The control stream applies the
+  attack reduction of F1 to the SD-OCT branch only; the low-compression HME
+  branch has none. The packaged model follows the code. With it, the Figure 2
+  plateau shares are reproduced within a few points (see above).
+* **Figure S7.** The SD-OCT curve of Figure S7 is matched only without the
+  attack reduction of bioavailability (F1 = 1, see the comparison table), so
+  the figure appears to show profiles outside an attack, although its caption
+  says "participants with migraine". The model keeps the reduction, because it
+  is in the code that was fitted.
+* **Concentration units.** The control stream labels EC50 "Conc (uM)" and
+  Table 2 reports it in nM, so the E-R fit used micromolar concentrations
+  (dose in micromoles, volumes in litres). The packaged model takes the dose
+  in mg and converts the central concentration to nM with the molecular weight
+  of ubrogepant, 549.55 g/mol (C29H26F3N5O3), which the article does not
+  print. Because micromoles per litre and milligrams per litre differ by the
+  same factor, the Figure S7 comparison in nM is unaffected by this choice.
+* **Sex coding.** The code's `SEX` column is taken as 1 = female (`SEXF`):
+  with `SEXF = 0` the model reproduces the "male" profiles of Figure S7, while
+  `SEXF = 1` gives concentrations about 18% higher than the figure.
+* **Placebo indicator.** The placebo-delinked code switches the PR threshold
+  on `DOSE = 0`; the packaged model uses the `PLACEBO` covariate, which must be
+  1 for placebo subjects. A no-dose prediction with `PLACEBO = 0` is the
+  extrapolated placebo of Scenario C.
+* **Typical values only.** The paper's dose-response intervals, probability of
+  achieving target values (Figures 3 and 4) and clinical-trial simulations
+  propagate parameter uncertainty from the covariance matrix, which is not
+  published in full (only the standard errors in Table 2), so those outputs are
+  not reproduced. Scenario B (worst case) uses an unpublished literature
+  placebo rate and is not reproducible either.
+* **Errata.** Europe PMC lists no erratum or correction linked to Li 2020
+  (checked 2026-11-27).

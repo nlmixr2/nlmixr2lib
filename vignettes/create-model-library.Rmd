@@ -156,6 +156,17 @@ e_ada_cl      # ADA effect on CL
 
 Never reverse the order (`e_cl_wt` is wrong).
 
+A power-form `e_<cov>_<param>` is the exponent on the parameter itself,
+`(WT / ref)^e_wt_cl`, so that anything reading the value by name (allometric
+rescaling, a covariate summary) gets the right number. When the source writes
+the parameter per kilogram, `CL (mL/kg/day) = 5.42 * (WT/65)^-0.313`,
+multiplying by `WT` adds 1 to the exponent; write that sum in `ini()` with the
+printed value visible, `e_wt_cl <- 1 + (-0.313)`, and apply `(WT / 65)^e_wt_cl`
+in `model()`. Never offset the effect inside the exponent, as in
+`(WT / 65)^(1 + e_wt_cl)`: `checkModelConventions()` reports that as an error
+(category `offset_covariate_exponent`). `WT * (WT / ref)^(e_wt_cl - 1)` is
+accepted, because it equals `ref * (WT / ref)^e_wt_cl`.
+
 When a covariate effect is tied to a metabolite, a paired parameter
 (shared exponent), or a multi-component CL arm, append the appropriate
 token:

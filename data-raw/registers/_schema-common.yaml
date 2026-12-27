@@ -1,0 +1,35 @@
+# Fields every register entry may carry, whatever the register. A register's own
+# _schema.yaml extends these; it never contradicts them.
+#
+# `names` is a LIST, never a comma-separated string: a heading written as one
+# string is how every narrowed multi-name heading lost names to a stale merge.
+# `type_qualifier` is a FIELD, not a parenthetical inside `type`: four readers
+# used to split `stratum-level (measurability)` with four regexes, three of which
+# had drifted apart.
+fields:
+  names:
+    type: character
+    min_len: 1
+    pattern: "^[A-Za-z][A-Za-z0-9_]*$"
+  name_notes:
+    type: list
+    comment: one gloss per name, for a multi-name entry; keys must be in `names`
+  pattern:
+    type: character
+    len: 1
+    comment: a placeholder form such as fvol_<organ>; entries that match it are registered
+  type:
+    type: character
+    len: 1
+  type_qualifier:
+    type: character
+    len: 1
+  source_aliases:
+    type: list
+    comment: each item {alias, model?, note?}; an alias is a spelling a paper used
+  example_models:
+    type: character
+    pattern: "[.]R$"
+  notes:
+    type: character
+    len: 1

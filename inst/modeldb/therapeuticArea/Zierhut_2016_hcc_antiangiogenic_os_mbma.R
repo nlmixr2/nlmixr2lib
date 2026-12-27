@@ -96,7 +96,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
       ),
       source_name = "AAT / PBO (Zierhut 2016 Results 'Final model' equation and Table 1)"
     ),
-    SORAFENIB = list(
+    TRT_SORAFENIB = list(
       description = "Indicator that the antiangiogenic therapy administered in this trial arm was sorafenib rather than one of the other antiangiogenic agents.",
       units = "(binary)",
       type = "binary",
@@ -107,19 +107,8 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
         "exp(theta_SOR) = 121%, i.e. a sorafenib arm's median overall ",
         "survival is 1.21 times that of a non-sorafenib AAT arm with the same ",
         "covariates, so a sorafenib arm needs BOTH ON_TREATMENT = 1 and ",
-        "SORAFENIB = 1. Table 1 records 26 sorafenib arms of the 68 total. ",
-        "NAMING: the register answers 'what do I call a per-drug MBMA ",
-        "trial-arm indicator?' two incompatible ways - the bare-INN family ",
-        "(NAPROXEN, TRAMADOL, TAPENTADOL, ACETAMINOPHEN, DICLOFENAC) with the ",
-        "rule statement in the TRT_BENRALIZUMAB notes ('a bare INN only for ",
-        "MBMA trial-arm indicators'), versus the TRT_<INN> form the Sandra ",
-        "2024 anti-HBV siRNA batch adopted for its 13 MBMA arm indicators. ",
-        "This model follows the register's explicit rule statement for this ",
-        "exact case (bare INN); the conflict between the two forms is ",
-        "already under review by the maintainers. If that review resolves ",
-        "in favour of TRT_<INN>, rename ",
-        "this column to TRT_SORAFENIB along with the rest of the bare-INN ",
-        "family. Distinct from CP_SORAFENIB_NGML, which is an individual ",
+        "TRT_SORAFENIB = 1. Table 1 records 26 sorafenib arms of the 68 total. ",
+        "Distinct from CP_SORAFENIB_NGML, which is an individual ",
         "patient's measured sorafenib plasma concentration driving a ",
         "concentration-response model; this column carries no exposure ",
         "information at all and no sorafenib dose was a covariate in this ",
@@ -439,7 +428,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     lnmos <-
       lmos_aat * ON_TREATMENT +
       lmos_pbo * (1 - ON_TREATMENT) +
-      e_sorafenib_mos * SORAFENIB +
+      e_sorafenib_mos * TRT_SORAFENIB +
       e_loc_mos * CONMED_LOCOREGIONAL +
       e_hbv_mos * hbvCentred +
       e_ptx_mos * PRIOR_SYSTEMIC +
