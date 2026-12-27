@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Herrero 2022 three-compartment intravenous piperacillin population PK model (`Herrero_2022_piperacillin`, [Front. Bioeng. Biotechnol. 10:1015389](https://doi.org/10.3389/fbioe.2022.1015389)) -- unbound serum and subcutaneous interstitial fluid (ISF) piperacillin in 20 septic critically ill adults without renal impairment.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.

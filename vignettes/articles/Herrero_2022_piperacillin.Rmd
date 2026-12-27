@@ -1,0 +1,686 @@
+---
+title: "Piperacillin (Herrero 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin (Herrero 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Herrero_2022_piperacillin")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front. Bioeng. Biotechnol. 2022;10:1015389](https://doi.org/10.3389/fbioe.2022.1015389)
+* Open-access full text: [PMC9631830](https://pmc.ncbi.nlm.nih.gov/articles/PMC9631830/)
+
+# Population
+
+The pharmacokinetic model was fitted to paired unbound serum and subcutaneous
+tissue interstitial fluid (ISF) concentration-time data from 20 septic
+critically ill adults receiving intravenous piperacillin-tazobactam, drawn from
+a prospective pharmacokinetic study (Udy et al. 2015, Crit Care 19:28; Section
+2.1 of Herrero et al. 2022). Only patients with both serum and microdialysis
+monitoring were included. Patients with renal impairment (plasma creatinine
+greater than 171 umol/L) or requiring renal replacement therapy were excluded;
+mean creatinine clearance was 98.4 mL/min (SD 50.2 mL/min). Age, body weight,
+sex, and race/ethnicity summaries were not tabulated in Herrero et al. (2022).
+
+In the source clinical study, patients received 4.5 g intravenous infusions of
+piperacillin-tazobactam (4,000 mg piperacillin with 500 mg tazobactam) over
+20 min every 6 h. Over a single dosing interval, blood was sampled at 1 min
+pre-dose and 20, 40, 60, 210, and 360 min post-dose, and subcutaneous tissue
+microdialysis (CMA 60, 20 kDa) was sampled at 1 min pre-dose and 20, 40, 60,
+90, 120, 150, 180, 210, 240, 270, 300, 330, and 360 min post-dose. Unbound
+piperacillin was isolated by ultrafiltration (Centrifree 30,000 NMWL) and
+quantified by HPLC-MS/MS (LLOQ 1 mg/L); total piperacillin was omitted from
+modelling and tazobactam was not measured. Two-, three-, and four-compartment
+models were evaluated in Pmetrics without covariate modelling owing to the
+small sample size (n = 20), and the three-compartment model (unbound central,
+subcutaneous ISF, and peripheral compartments) was selected as final.
+
+The same population metadata are stored programmatically on the model object
+(`rxode2::rxode(readModelDb("Herrero_2022_piperacillin"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Herrero_2022_piperacillin.R`. The table below
+summarises the full equation and parameter trace against Herrero et al. (2022)
+and Supplementary Material S3.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`Cl`) | `log(14.0289)` L/h | Supplement Table S2 row `Cl` (Mean = 14.0289, SD = 8.404177); Section 3 Results (14.0 +/- 8.4 L/h) |
+| `lvc` (`V`) | `log(16.99523)` L | Supplement Table S2 row `V` (Mean = 16.99523, SD = 7.989557); Section 3 Results (17.0 +/- 8.0 L) |
+| `lvisf` (`Visf`) | `log(12.41851)` L | Supplement Table S2 row `Visf` (Mean = 12.41851, SD = 12.75296); Section 3 Results (12.4 +/- 12.8 L) |
+| `lk_central_isf` (`kisf`) | `log(0.575631)` 1/h | Supplement Table S2 row `kisf` (Mean = 0.575631, SD = 0.685547); Figure 2, Eq. (S9)-(S10) |
+| `lk_isf_central` (`kub`) | `log(1.154436)` 1/h | Supplement Table S2 row `kub` (Mean = 1.154436, SD = 0.561056); Figure 2, Eq. (S9)-(S10) |
+| `lk12` (`KCP`) | `log(4.439132)` 1/h | Supplement Table S2 row `KCP` (Mean = 4.439132, SD = 6.461858); Figure 2, Eq. (S9), (S11) |
+| `lk21` (`KPC`) | `log(13.18056)` 1/h | Supplement Table S2 row `KPC` (Mean = 13.18056, SD = 7.614225); Figure 2, Eq. (S9), (S11) |
+| `etalcl` | `log(1 + 0.5990617^2)` (0.3067) | Supplement Table S2 row `Cl` CV = 59.90617% |
+| `etalvc` | `log(1 + 0.4701059^2)` (0.1997) | Supplement Table S2 row `V` CV = 47.01059% |
+| `etalvisf` | `log(1 + 1.026932^2)` (0.7201) | Supplement Table S2 row `Visf` CV = 102.6932% |
+| `etalk_central_isf` | `log(1 + 1.19095^2)` (0.8831) | Supplement Table S2 row `kisf` CV = 119.095% |
+| `etalk_isf_central` | `log(1 + 0.4860004^2)` (0.2120) | Supplement Table S2 row `kub` CV = 48.60004% |
+| `etalk12` | `log(1 + 1.455658^2)` (1.1375) | Supplement Table S2 row `KCP` CV = 145.5658% |
+| `etalk21` | `log(1 + 0.5776861^2)` (0.2880) | Supplement Table S2 row `KPC` CV = 57.76861% |
+| `propSd`, `propSd_Cisf` | `fixed(0)` | Not reported in main text or Supplement S1-S4 |
+| `kel <- cl / vc` | n/a | Figure 2; Supplement Section 3 (`Ke = Cl / V`) |
+| `d/dt(central)` | `-(kel + k_central_isf + k12) * central + k_isf_central * isf + k21 * peripheral1` | Supplement Section 3 Eq. (S9); Figure 2 |
+| `d/dt(isf)` | `k_central_isf * central - k_isf_central * isf` | Supplement Section 3 Eq. (S10); Figure 2 |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Supplement Section 3 Eq. (S11); Figure 2 |
+| `Cc <- central / vc` | n/a | Figure 2 (`X(1)/V`); unbound serum piperacillin (mg/L) |
+| `Cisf <- isf / visf` | n/a | Figure 2 (`X(2)/Visf`); subcutaneous ISF piperacillin (mg/L) |
+
+# Virtual cohort
+
+Original patient-level observations and the 20 Pmetrics support points are not
+publicly available. Because the model contains no covariates, the virtual
+cohorts below draw random effects directly from the independent log-normal
+marginals in `ini()`, using 200 virtual patients per regimen across three
+dosing protocols:
+
+1. **Single-dose clinical regimen** (Section 2.1): 4,000 mg piperacillin infused
+   over 20 min (`1/3` h), observed over 0-24 h for single-dose NCA in both
+   serum (`Cc`) and subcutaneous ISF (`Cisf`).
+2. **Protocol 1 -- Bolus** (Section 2.4, Figure 3, Figure 7): 4,000 mg
+   piperacillin infused over 30 min (8,000 mg/h) every 6 h for 30 h (doses at
+   0, 6, 12, 18, and 24 h).
+3. **Protocol 2 -- Fixed continuous rate** (Section 2.4, Figure 4, Figure 7):
+   4,000 mg loading dose over 30 min at 0 h, followed by a 1-h pause and a
+   fixed continuous infusion of 4,000 mg/6 h (666.67 mg/h) from 1.5 h to 30 h
+   (as depicted in the bottom rate panel of Figure 4).
+
+```{r cohort}
+set.seed(20221020)
+
+# Build a multi-endpoint event table observing on the ODE state `central` with
+# dvid = 1L so rxSolve() returns both algebraic observables Cc and Cisf cleanly.
+make_cohort <- function(n, dose_df, obs_times, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- dose_df |>
+    tidyr::crossing(id = ids) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      treatment = treatment_label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      ii = NA_real_,
+      addl = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Regimen definitions (4,000 mg piperacillin = 4.5 g piperacillin-tazobactam)
+dose_sd <- tibble::tibble(
+  time = 0, amt = 4000, dur = 1 / 3, ii = NA_real_, addl = NA_real_
+)
+dose_p1 <- tibble::tibble(
+  time = 0, amt = 4000, dur = 0.5, ii = 6, addl = 4
+)
+dose_p2 <- tibble::tibble(
+  time = c(0, 1.5),
+  amt = c(4000, 4000 / 6 * 28.5),
+  dur = c(0.5, 28.5),
+  ii = NA_real_,
+  addl = NA_real_
+)
+
+grid_sd <- sort(unique(c(
+  seq(0, 1, by = 1 / 12),
+  seq(1, 6, by = 0.25),
+  seq(6, 24, by = 0.5)
+)))
+grid_30h <- sort(unique(c(
+  seq(0, 30, by = 0.25),
+  c(0.5, 1.5, 6.5, 12.5, 18.5, 24.5)
+)))
+
+n_per_arm <- 200L
+events_sd <- make_cohort(
+  n_per_arm, dose_sd, grid_sd, "Single dose (4 g / 20 min)", id_offset = 0L
+)
+events_p1 <- make_cohort(
+  n_per_arm, dose_p1, grid_30h, "Protocol 1: Bolus (4 g q6h)", id_offset = 200L
+)
+events_p2 <- make_cohort(
+  n_per_arm, dose_p2, grid_30h, "Protocol 2: Rate (4 g + 4 g/6h CI)", id_offset = 400L
+)
+
+events_all <- dplyr::bind_rows(events_sd, events_p1, events_p2)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, deterministic typical-value simulations (`rxode2::zeroRe()`) verify the
+exact analytical identities of the three-compartment ODE system:
+
+1. Single-dose exposure: `AUC0-inf = Dose / CL = 4000 / 14.0289 = 285.13 mg*h/L`.
+2. Continuous-infusion steady state: `Cc,ss = R0 / CL = 666.67 / 14.0289 = 47.52 mg/L`.
+3. Steady-state subcutaneous ISF-to-serum concentration ratio:
+   `Cisf,ss / Cc,ss = (Kisf / Kub) * (V / Visf) = 0.6824`.
+
+```{r simulate-typical}
+mod_typ <- rxode2::zeroRe(mod)
+
+ev_typ_sd <- make_cohort(
+  1L, dose_sd, sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25)))),
+  "Single dose (4 g / 20 min)", id_offset = 0L
+)
+ev_typ_p1 <- make_cohort(
+  1L, dose_p1, seq(0, 30, by = 0.1),
+  "Protocol 1: Bolus (4 g q6h)", id_offset = 1L
+)
+ev_typ_p2 <- make_cohort(
+  1L, dose_p2, seq(0, 30, by = 0.1),
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", id_offset = 2L
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = dplyr::bind_rows(ev_typ_sd, ev_typ_p1, ev_typ_p2),
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_typ$Cc)),
+  all(is.finite(sim_typ$Cisf)),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Cisf >= -1e-6 * max(sim_typ$Cisf))
+)
+
+# Check analytical steady-state identities at t = 30 h under Protocol 2
+p2_end <- sim_typ |>
+  dplyr::filter(treatment == "Protocol 2: Rate (4 g + 4 g/6h CI)", time == 30)
+expected_css <- (4000 / 6) / 14.0289
+expected_ratio <- (0.575631 / 1.154436) * (16.99523 / 12.41851)
+
+stopifnot(
+  abs(p2_end$Cc / expected_css - 1) < 1e-3,
+  abs((p2_end$Cisf / p2_end$Cc) / expected_ratio - 1) < 1e-3
+)
+```
+
+Next, stochastic population simulations (200 virtual patients per regimen) are
+run with `treatment` carried directly through `rxSolve(..., keep = "treatment")`.
+
+```{r simulate-pop}
+rxode2::rxSetSeed(20221020)
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_all,
+  keep = "treatment",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_pop$Cc)),
+  all(is.finite(sim_pop$Cisf)),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc, na.rm = TRUE)),
+  all(sim_pop$Cisf >= -1e-6 * max(sim_pop$Cisf, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figures 3 and 4 -- Typical unbound serum vs. subcutaneous ISF profiles
+
+Figures 3 and 4 of Herrero et al. (2022) illustrate individual serum and ISF
+concentration-time trajectories for Protocol 1 (Bolus) and Protocol 2 (Fixed
+Rate), demonstrating the marked lag and attenuation between serum (`Cc`) and
+subcutaneous interstitial fluid (`Cisf`). The figure below reproduces the
+typical-value trajectories for both protocols alongside the 32-64 mg/L
+evaluation target window (dashed black) and 20-100 mg/L control range (dotted
+grey).
+
+```{r figure-3-4, fig.width = 7, fig.height = 4.5}
+fig34_df <- sim_typ |>
+  dplyr::filter(treatment != "Single dose (4 g / 20 min)") |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cisf),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    compartment = dplyr::if_else(
+      compartment == "Cc", "Unbound serum (Cc)", "Subcutaneous ISF (Cisf)"
+    )
+  )
+
+ggplot(fig34_df, aes(x = time, y = conc, colour = compartment)) +
+  geom_hline(yintercept = c(32, 64), linetype = "dashed", colour = "black", linewidth = 0.4) +
+  geom_hline(yintercept = c(20, 100), linetype = "dotted", colour = "grey50", linewidth = 0.4) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_colour_manual(values = c(
+    "Unbound serum (Cc)" = "#0072B2",
+    "Subcutaneous ISF (Cisf)" = "#D55E00"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Unbound piperacillin concentration (mg/L)",
+    colour = NULL,
+    title = "Typical unbound serum and ISF piperacillin profiles (Protocols 1 and 2)",
+    caption = paste(
+      "Typical-value counterpart to Figures 3 and 4 of Herrero et al. (2022).",
+      "Dashed lines: 32-64 mg/L evaluation range; dotted lines: 20-100 mg/L control range."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 7 -- Population median and 5th-95th percentile profiles
+
+Figure 7 of Herrero et al. (2022) plots the population median and [5th, 95th]
+percentile envelopes of unbound serum piperacillin over 0-30 h across dosing
+protocols. The panel below replicates the two open-loop baseline protocols
+(Protocol 1 Bolus and Protocol 2 Fixed Rate) from the standalone PK model.
+
+```{r figure-7, fig.width = 7, fig.height = 4.5}
+fig7_df <- sim_pop |>
+  dplyr::filter(treatment != "Single dose (4 g / 20 min)") |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig7_df, aes(x = time, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.22, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(32, 64), linetype = "dashed", colour = "black", linewidth = 0.5) +
+  coord_cartesian(ylim = c(0, 450)) +
+  scale_colour_manual(values = c(
+    "Protocol 1: Bolus (4 g q6h)" = "#009E73",
+    "Protocol 2: Rate (4 g + 4 g/6h CI)" = "#D55E00"
+  )) +
+  scale_fill_manual(values = c(
+    "Protocol 1: Bolus (4 g q6h)" = "#009E73",
+    "Protocol 2: Rate (4 g + 4 g/6h CI)" = "#D55E00"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Unbound serum piperacillin concentration (mg/L)",
+    colour = NULL,
+    fill = NULL,
+    title = "Figure 7 replication -- Population serum profiles (median and 5th-95th percentiles)",
+    caption = paste(
+      "Replicates the Protocol 1 (Bolus) and Protocol 2 (Rate) arms of Figure 7 of Herrero et al. (2022)",
+      "(n = 200 virtual patients per arm; dashed lines mark the 32-64 mg/L evaluation range)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Single-dose NCA (unbound serum and subcutaneous ISF)
+
+Non-compartmental parameters for the source clinical regimen (4,000 mg IV over
+20 min) are computed with `PKNCA` for both unbound serum (`Cc`) and subcutaneous
+ISF (`Cisf`). Post-peak integrator noise below `1e-6 * Cmax` is dropped before
+terminal-slope estimation, and every subject is guaranteed a `time = 0` row.
+
+```{r pknca-single-dose}
+prep_nca_conc <- function(df, conc_col) {
+  out <- df |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::mutate(val = pmax(.data[[conc_col]], 0)) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::filter(
+      time <= time[which.max(val)] | val >= 1e-6 * max(val)
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, treatment, val)
+
+  names(out)[names(out) == "val"] <- conc_col
+
+  t0 <- out |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0)
+  t0[[conc_col]] <- 0
+
+  dplyr::bind_rows(out, t0) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(treatment, id, time)
+}
+
+sd_sim <- sim_pop |>
+  dplyr::filter(treatment == "Single dose (4 g / 20 min)")
+sd_dose <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+# Typical-value single-dose PKNCA to verify AUC0-inf == Dose / CL
+typ_sd_conc <- prep_nca_conc(
+  sim_typ |> dplyr::filter(treatment == "Single dose (4 g / 20 min)"),
+  "Cc"
+)
+typ_sd_dose <- tibble::tibble(
+  id = 1L, time = 0, amt = 4000, treatment = "Single dose (4 g / 20 min)"
+)
+typ_sd_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_sd_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(typ_sd_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, auclast = TRUE, half.life = TRUE
+  )
+))
+typ_aucinf <- as.data.frame(typ_sd_nca$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(typ_aucinf) == 1L, abs(typ_aucinf / (4000 / 14.0289) - 1) < 0.02)
+
+# Population single-dose PKNCA for Cc and Cisf
+sd_conc_serum <- prep_nca_conc(sd_sim, "Cc")
+sd_conc_isf <- prep_nca_conc(sd_sim, "Cisf")
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_serum <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc_serum, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_sd
+))
+
+nca_sd_isf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc_isf, Cisf ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_sd
+))
+
+summarise_nca <- function(nca_obj, matrix_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+    dplyr::group_by(PPTESTCD) |>
+    dplyr::summarise(
+      median_val = median(PPORRES, na.rm = TRUE),
+      q25 = quantile(PPORRES, 0.25, na.rm = TRUE),
+      q75 = quantile(PPORRES, 0.75, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      matrix = matrix_label,
+      parameter = nlmixr2lib::ncaParamLabel(PPTESTCD),
+      summary_str = sprintf("%.2f [%.2f, %.2f]", median_val, q25, q75)
+    ) |>
+    dplyr::select(matrix, parameter, summary_str)
+}
+
+sd_table <- dplyr::bind_rows(
+  summarise_nca(nca_sd_serum, "Unbound serum (Cc)"),
+  summarise_nca(nca_sd_isf, "Subcutaneous ISF (Cisf)")
+) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = summary_str)
+
+sd_table |>
+  dplyr::rename("NCA parameter" = parameter) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated single-dose PKNCA summary after 4,000 mg piperacillin IV over 20 min",
+      "(n = 200 virtual patients; median [IQR]). Units: Cmax (mg/L), Tmax (h),",
+      "AUC (mg*h/L), t1/2 (h)."
+    ),
+    align = c("l", "r", "r")
+  )
+```
+
+## 30-hour protocol NCA and comparison against published Table 1
+
+Herrero et al. (2022) do not report traditional single-dose NCA metrics; instead,
+Table 1 reports 30-hour exposure and target-attainment metrics for Protocols 1
+and 2 across their 20 virtual ICU patients: mean serum concentration (`MEAN`,
+corresponding to PKNCA `cav` over 0-30 h), percentage time in the 32-64 mg/L
+evaluation window (`TIR32-64`), time below 32 mg/L (`TBR32`), time above
+64 mg/L (`TAR64`), and time above 32 mg/L (`TA32`).
+
+```{r pknca-protocols}
+proto_sim <- sim_pop |>
+  dplyr::filter(treatment != "Single dose (4 g / 20 min)")
+proto_conc <- prep_nca_conc(proto_sim, "Cc")
+proto_dose <- dplyr::bind_rows(events_p1, events_p2) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_30h <- data.frame(
+  start = 0,
+  end = 30,
+  cmax = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_proto <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(proto_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(proto_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_30h
+))
+```
+
+## Comparison against published NCA and Table 1 target attainment
+
+The combined table below compares PKNCA `cav` (0-30 h average serum
+concentration) against Herrero et al. (2022) Table 1 `MEAN` using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_cav <- tibble::tribble(
+  ~treatment, ~cav,
+  "Protocol 1: Bolus (4 g q6h)", 53.5,
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", 59.1
+)
+
+cmp_cav <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_proto,
+  reference = published_cav,
+  by = "treatment",
+  units = c(cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_cav,
+  caption = paste(
+    "Simulated 0-30 h PKNCA average concentration (Cavg) vs. Herrero et al. (2022) Table 1 MEAN.",
+    "* differs from reference by >20% (see Assumptions and deviations for the Pmetrics mean-vs-median shift)."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The second combined table pairs all five serum exposure and target-attainment
+metrics from Herrero et al. (2022) Table 1 (`MEAN`, `TIR32-64`, `TBR32`,
+`TAR64`, `TA32`) against our 200-subject stochastic simulation.
+
+```{r table-1-compare}
+sim_ta <- proto_sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    MEAN = mean(Cc, na.rm = TRUE),
+    TIR32_64 = mean(Cc >= 32 & Cc <= 64, na.rm = TRUE) * 100,
+    TBR32 = mean(Cc < 32, na.rm = TRUE) * 100,
+    TAR64 = mean(Cc > 64, na.rm = TRUE) * 100,
+    TA32 = mean(Cc >= 32, na.rm = TRUE) * 100,
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(MEAN, TIR32_64, TBR32, TAR64, TA32),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::group_by(treatment, metric) |>
+  dplyr::summarise(
+    sim_med = median(value, na.rm = TRUE),
+    sim_mean = mean(value, na.rm = TRUE),
+    sim_q25 = quantile(value, 0.25, na.rm = TRUE),
+    sim_q75 = quantile(value, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pub_ta <- tibble::tribble(
+  ~treatment, ~metric, ~pub_med, ~pub_iqr,
+  "Protocol 1: Bolus (4 g q6h)", "MEAN", 53.5, "[35.1, 68.0]",
+  "Protocol 1: Bolus (4 g q6h)", "TIR32_64", 23.1, "[19.5, 30.7]",
+  "Protocol 1: Bolus (4 g q6h)", "TBR32", 39.7, "[24.7, 63.4]",
+  "Protocol 1: Bolus (4 g q6h)", "TAR64", 33.1, "[17.49, 3.2]*",
+  "Protocol 1: Bolus (4 g q6h)", "TA32", 60.3, "[36.5, 75.2]",
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", "MEAN", 59.1, "[39.0, 74.8]",
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", "TIR32_64", 40.0, "[21.4, 76.4]",
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", "TBR32", 0.3, "[0.17, 30.6]",
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", "TAR64", 23.2, "[2.61, 67.3]",
+  "Protocol 2: Rate (4 g + 4 g/6h CI)", "TA32", 99.6, "[69.3, 99.8]"
+)
+
+metric_labels <- c(
+  MEAN = "Mean serum conc (mg/L)",
+  TIR32_64 = "Time in 32-64 mg/L (%)",
+  TBR32 = "Time below 32 mg/L (%)",
+  TAR64 = "Time above 64 mg/L (%)",
+  TA32 = "Time above 32 mg/L (%)"
+)
+
+ta_cmp <- pub_ta |>
+  dplyr::left_join(sim_ta, by = c("treatment", "metric")) |>
+  dplyr::mutate(
+    metric_label = unname(metric_labels[metric]),
+    published = sprintf("%.1f %s", pub_med, pub_iqr),
+    simulated = sprintf("%.1f [%.1f, %.1f]", sim_med, sim_q25, sim_q75)
+  ) |>
+  dplyr::select(treatment, metric_label, published, simulated)
+
+# Thread-count-robust sanity checks: Protocol 2 continuous infusion achieves
+# substantially higher mean TIR32-64 and median TA32 than Protocol 1 bolus, and
+# simulated median MEAN lies inside the published Table 1 IQR for both arms.
+# Note: median TIR32-64 under constant-rate Protocol 2 sits near a bimodal 50%
+# cliff (P(32 <= Css <= 64) ~= 47% without intra-day CL drift), so the sample
+# mean TIR32-64 (~42-52% vs ~27-28%) and median TA32 (~99% vs ~49-53%) are the
+# stable cross-seed summaries.
+p1_tir_mean <- sim_ta$sim_mean[sim_ta$treatment == "Protocol 1: Bolus (4 g q6h)" & sim_ta$metric == "TIR32_64"]
+p2_tir_mean <- sim_ta$sim_mean[sim_ta$treatment == "Protocol 2: Rate (4 g + 4 g/6h CI)" & sim_ta$metric == "TIR32_64"]
+p1_ta32 <- sim_ta$sim_med[sim_ta$treatment == "Protocol 1: Bolus (4 g q6h)" & sim_ta$metric == "TA32"]
+p2_ta32 <- sim_ta$sim_med[sim_ta$treatment == "Protocol 2: Rate (4 g + 4 g/6h CI)" & sim_ta$metric == "TA32"]
+p1_mean <- sim_ta$sim_med[sim_ta$treatment == "Protocol 1: Bolus (4 g q6h)" & sim_ta$metric == "MEAN"]
+p2_mean <- sim_ta$sim_med[sim_ta$treatment == "Protocol 2: Rate (4 g + 4 g/6h CI)" & sim_ta$metric == "MEAN"]
+# Observed across 2-, 4- and 16-thread solves: p1_tir_mean ~ 27-28%,
+# p2_tir_mean ~ 42-52%, p1_ta32 ~ 45-55%, p2_ta32 ~ 98-99%,
+# p1_mean ~ 40-46 mg/L (IQR 35.1-68.0), p2_mean ~ 44-52 mg/L (IQR 39.0-74.8).
+stopifnot(
+  p1_tir_mean > 15 && p1_tir_mean < 40,
+  p2_tir_mean > p1_tir_mean + 5,
+  p2_ta32 > p1_ta32 + 20,
+  p1_mean > 35.1 && p1_mean < 68.0,
+  p2_mean > 39.0 && p2_mean < 74.8
+)
+
+ta_cmp |>
+  dplyr::rename(
+    "Protocol" = treatment,
+    "Metric" = metric_label,
+    "Published Table 1 (median [IQR])" = published,
+    "Simulated (median [IQR])" = simulated
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Comparison of 30-hour serum target-attainment metrics against Herrero et al. (2022) Table 1.",
+      "*Note: Table 1 prints '[17.49, 3.2]' for Protocol 1 TAR64 IQR, an apparent typographical",
+      "transposition in the original publication."
+    ),
+    align = c("l", "l", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **Nonparametric Pmetrics distribution approximated as independent log-normal
+  marginals.** Herrero et al. (2022) fitted the three-compartment PK model
+  nonparametrically in Pmetrics and simulated their 20 virtual ICU patients from
+  the individual posterior parameter vectors (support points). Supplementary
+  Table S2 publishes only the marginal arithmetic Mean, SD, and CV% of each of
+  the seven parameters, without medians or cross-parameter correlations.
+  Following the library's Pmetrics convention (`Sime_2019_tazobactam`,
+  `Setiawan_2023_sulbactam`, `Hughes_2024_vancomycin_nonparametric`), each
+  tabulated arithmetic mean is encoded as the median of an independent
+  log-normal marginal (`log(Mean)`) with variance `omega^2 = log(1 + CV^2)`.
+  Because `CL` has a large CV (59.9%), a right-skewed distribution with
+  arithmetic mean 14.03 L/h has a lower true median (`~12.0 L/h` if log-normal),
+  whereas encoding `log(14.03)` places the simulated median `CL` at 14.03 L/h
+  (and stochastic mean `CL` at `14.03 * sqrt(1 + 0.599^2) = 16.35 L/h`). That
+  ~17% shift in median `CL` accounts directly for simulated median 30-hour
+  `MEAN` (`Cavg`) sitting ~15-22% below Table 1's 20-patient medians (53.5 and
+  59.1 mg/L) while remaining inside the published IQRs (`[35.1, 68.0]` and
+  `[39.0, 74.8]` mg/L) and closely matching `TIR32-64` (23.1% and 40.0%) and
+  Protocol 2 `TA32` (99.6%). In addition, Protocol 2 `TIR32-64` is bimodal
+  across subjects when intra-day clearance drift is absent (each subject's
+  constant steady-state concentration `666.7 / CL_i` sits either inside
+  32-64 mg/L for nearly the entire 30 h or outside it, with probability ~47%
+  inside), yielding a wide IQR just as in Herrero et al. (2022) Table 1
+  (`[21.4, 76.4]`) while mean `TIR32-64` (~42-52%) and median `TA32` (~99%)
+  remain stably higher than Protocol 1.
+- **Unreported residual unexplained variability.** Neither the main article nor
+  Supplementary Material S1-S4 reports the Pmetrics residual-error model or
+  assay-error polynomial coefficients. Both `propSd` (serum `Cc`) and
+  `propSd_Cisf` (subcutaneous ISF `Cisf`) are therefore encoded as `fixed(0)`.
+  The 5% serum instrumentation error mentioned in Section 2.3 is an assumption
+  for closed-loop sensor calibration, not an estimated PK residual error.
+- **Closed-loop controller and artificial intra-day clearance perturbation
+  excluded from the PK model.** Herrero et al. (2022) layered a discrete-time
+  PID controller (Section 2.2, Supplement S2) and an artificial +/-20%
+  sinusoidal intra-day renal-clearance variation (Section 2.4, Supplement S4
+  Eq. S12) on top of the fitted 3-compartment PK model to conduct 30-hour in
+  silico control trials. Those simulation-protocol components are not part of
+  the fitted PK model; consequently, Protocol 3 (TDM titration) and the
+  closed-loop PID arm are not simulated here. Note also that Equation (S12) in
+  Supplementary Material S4 is printed as `Cl(t) = A * Cl0 * sin(2*pi/1440 * t
+  + 2*pi*phi)`, omitting the additive baseline `Cl0 +` (which would otherwise
+  produce negative clearance).
+- **Source-data citation discrepancy and Table 1 typographical note.** Section
+  2.1 states that the 20-patient dataset came from Udy et al. (2015), whereas
+  the Data Availability Statement cites Roberts et al. (2016). In Table 1,
+  Protocol 1 `TAR64` prints `[17.49, 3.2]` for its IQR (likely a misplaced
+  decimal/comma from `[17.4, 93.2]` or similar).
+- **Errata check.** No correction or erratum notice is linked to the PMC JATS
+  record (`PMC9631830`, retrieved 2026-12-09).
