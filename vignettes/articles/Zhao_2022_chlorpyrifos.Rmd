@@ -1,0 +1,315 @@
+---
+title: "Chlorpyrifos PBK toxicokinetics (Zhao 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chlorpyrifos PBK toxicokinetics (Zhao 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhao 2022 builds two physiologically based kinetic (PBK) models for the
+organophosphate insecticide **chlorpyrifos (CPF)**, differing only in how the
+hepatic bioactivation and detoxification kinetics are measured and scaled:
+
+* `Zhao_2022_chlorpyrifos_supersome` -- pathways 1 and 2 are the summed
+  Michaelis-Menten velocities of four recombinant CYP isoforms (Supersome CYP1A2,
+  CYP2B6, CYP2C19, CYP3A4), each scaled to the whole liver with an intersystem
+  extrapolation factor (ISEF).
+* `Zhao_2022_chlorpyrifos_hlm` -- pathway 1 is **biphasic** (a high- and a
+  low-affinity Michaelis-Menten term from pooled human liver microsomes) and
+  pathway 2 is a single Michaelis-Menten term.
+
+Both share the whole-body structure, physiology, and PON1 detoxification kinetics
+(pathways 3 and 4), which are inherited from the predecessor model of
+Zhao 2019 (Toxicol Sci; the Berkeley Madonna differential equations in its
+Supplementary Data I are the authoritative implementation of the structure).
+
+* Article: <https://doi.org/10.1007/s00204-022-03251-z> (PMCID: PMC9013686)
+* Structural backbone: <https://doi.org/10.1093/toxsci/kfz134> (Zhao 2019, PMCID: PMC6736452)
+
+```{r cite}
+cat(readModelDb("Zhao_2022_chlorpyrifos_supersome")()$description)
+```
+
+# Metabolic scheme
+
+Chlorpyrifos is absorbed from the GI tract into the liver and distributes to fat,
+richly-perfused and slowly-perfused tissue, and blood. In the liver, CYP450
+bioactivates it to the toxic oxon **CPO** (pathway 1) and detoxifies it to
+**TCPy** (pathway 2). CPO is detoxified to TCPy by paraoxonase (PON1) in the
+liver (pathway 3) and blood (pathway 4). TCPy is cleared first-order to urine.
+The **free blood Cmax of CPO** (`Ccpo_free`) is the quantity that drives the
+paper's reverse-dosimetry step for red-blood-cell acetylcholinesterase (AChE)
+inhibition.
+
+```
+          pathway 1 (CYP)            pathway 3/4 (PON1)
+   CPF  --------------------->  CPO  -------------------->  TCPy  --->  urine
+    |                            (liver v3, blood v4)         ^
+    |  pathway 2 (CYP) ---------------------------------------|
+```
+
+# Population
+
+The models describe the **average adult Caucasian** (70 kg reference body
+weight). They are deterministic typical-value PBK models, not population fits.
+Physiological parameters (tissue-volume and blood-flow fractions, cardiac output,
+tissue:blood partition coefficients) are the Caucasian reference values of
+Zhao 2019 Table 1. The pathway-4 (plasma PON1) kinetics were measured in 25
+individual Caucasian plasma donors (13 male / 12 female, 25-75 years; Zhao 2022
+Supplementary material IV). The paper characterised inter-individual variability
+with a separate 10,000-run Monte Carlo layer (metabolism CVs plus body-weight and
+absorption CVs) to derive a chemical-specific adjustment factor (HKAF); that
+layer is demonstrated at the end of this article but is not part of the packaged
+deterministic ODE.
+
+```{r population}
+readModelDb("Zhao_2022_chlorpyrifos_supersome")()$population[c("species", "race_ethnicity", "weight_range", "dose_range")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+Key entries (Supersome unless noted):
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| Whole-body ODEs (CPF model, CPO submodel, TCPy) | -- | Zhao 2019 Supplementary Data I (Berkeley Madonna) |
+| Tissue-volume / blood-flow fractions, partition coefficients | Table 1 values | Zhao 2019 Table 1 (Caucasian) |
+| `fa` fractional absorption | 0.462 | Zhao 2022 "Model development" (mean of 0.224 and 0.70) |
+| `kacpf` absorption rate | 0.46 /h | Zhao 2022 Table 3 (Bouchard 2005) |
+| `ketcpy` TCPy urinary elimination | 0.026 /h | Zhao 2019 (Bouchard 2005) |
+| Pathway 1/2 scaled Vmax, Km (Supersome) | Table 4 "Scaled Vmax(app)", Km(app) | Zhao 2022 Table 4 (Eq. 2-4) |
+| Pathway 1 biphasic Vmax, Km (HLM) | 0.275/0.270, 0.353/29.8 | Zhao 2022 Table 2 (Buratti 2003 + Sams 2004; Eq. 6-8) |
+| Pathway 2 Vmax, Km (HLM) | 0.653, 12.0 | Zhao 2022 Table 2 (Sams 2004) |
+| Pathway 3 Vmax, Km (shared) | 37.98 nmol/min/mg -> 132717 umol/h; 627.9 | Zhao 2022 Table 2 (Zhao 2019; Eq. 6) |
+| Pathway 4 Vmax, Km (shared) | 1844 nmol/min/ml plasma -> 320937 umol/h; 290 | Zhao 2022 Results / Table 2 (Eq. 7) |
+| `fucpo_plasma`, `bpcpo` | 0.15, 2.7 | Zhao 2022 Table 3 (Heilmair 2008; Simcyp) |
+
+# Simulation helper
+
+The ODE states are amounts in umol and the output concentrations are umol/L (uM).
+An oral dose of `dose_mgkg` mg/kg bw of CPF is converted to umol and placed in the
+`gi` compartment; fractional absorption `fa` is applied by the model as the gi
+bioavailability.
+
+```{r helper}
+MW_CPF <- 350.59 # g/mol
+BW <- 70 # kg (reference adult)
+
+sim_dose <- function(model_name, dose_mgkg, tmax = 72, dt = 0.25) {
+  mod <- rxode2::rxode2(readModelDb(model_name))
+  amt_umol <- dose_mgkg * BW / MW_CPF * 1000
+  ev <- rxode2::et(amt = amt_umol, cmt = "gi") |>
+    rxode2::et(seq(0, tmax, by = dt))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(model = model_name, dose_mgkg = dose_mgkg)
+}
+
+models <- c("Zhao_2022_chlorpyrifos_supersome", "Zhao_2022_chlorpyrifos_hlm")
+```
+
+# Blood concentration-time profiles (replicates Figure 5 A/B)
+
+Figure 5 of Zhao 2022 compares the two models' predicted blood CPF and TCPy time
+courses at 1 and 2 mg/kg bw against the human volunteer data of Timchalk 2002.
+
+```{r fig5, fig.height = 6}
+prof <- dplyr::bind_rows(
+  lapply(models, function(m) dplyr::bind_rows(sim_dose(m, 1, 170), sim_dose(m, 2, 170)))
+)
+
+prof_long <- prof |>
+  dplyr::select(time, model, dose_mgkg, CPF = Ccpf, TCPy = Ctcpy) |>
+  tidyr::pivot_longer(c(CPF, TCPy), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(conc > 0)
+
+ggplot(prof_long, aes(time, conc, colour = model, linetype = analyte)) +
+  geom_line() +
+  facet_wrap(~ paste0(dose_mgkg, " mg/kg bw")) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Blood concentration (uM)", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As the paper reports, both models predict the TCPy blood concentration within a
+few-fold of the volunteer data (the paper quotes a 1.3- to 4.0-fold difference),
+and under-predict the transient blood CPF (the paper quotes a 0.02- to 0.99-fold
+difference). TCPy peaks near `r round(max(prof$Ctcpy[prof$dose_mgkg == 1]), 1)`
+uM at 1 mg/kg bw; the overprediction relative to the volunteer mean is the
+paper's own documented 2.2-fold model behaviour (it uses the physiological TCPy
+volume of distribution equal to blood volume, 5.53 L).
+
+# CPO dose-response (relates to Figure 6)
+
+Figure 6 compares the CPF dose-dependent total blood Cmax of CPO predicted by the
+two approaches.
+
+```{r fig6}
+doses <- c(0.47, 1, 2, 5, 10, 25, 50, 100, 180)
+cmax <- dplyr::bind_rows(lapply(models, function(m) {
+  dplyr::bind_rows(lapply(doses, function(d) {
+    s <- sim_dose(m, d, tmax = 96)
+    data.frame(
+      model = m, dose_mgkg = d,
+      cpo_total = max(s$Ccpo), cpo_free_nM = max(s$Ccpo_free) * 1000
+    )
+  }))
+}))
+
+ggplot(cmax, aes(dose_mgkg, cpo_total, colour = model)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Dose (mg/kg bw)", y = "Total blood Cmax of CPO (uM)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The qualitative ordering matches Figure 6 -- the HLM biphasic model predicts a
+higher CPO Cmax than the Supersome model, and the two increase nonlinearly with
+dose. **The absolute levels are, however, about 3- to 4-fold lower than the
+curves printed in Figure 6** (e.g. at 10 mg/kg bw the packaged Supersome model
+gives `r signif(cmax$cpo_total[cmax$model == models[1] & cmax$dose_mgkg == 10], 2)`
+uM against roughly 0.044 uM read off Figure 6). See the Assumptions and
+deviations section: the exact Zhao 2022 Berkeley Madonna implementation is not
+available, and the CPO level is set by the PON1 detoxification pathways 3/4,
+whose published pathway-4 Vmax (320937 umol/h, an intrinsic blood clearance
+larger than cardiac output) applied to the total blood CPO concentration as the
+printed equations state produces a lower systemic CPO than the figure. This
+affects the absolute scale of the reverse-dosimetry point of departure but not
+the model structure or the relative behaviour of the two approaches.
+
+# Mass balance
+
+Every umol of CPF absorbed is eventually converted to TCPy (via CPO or directly),
+so at long times the TCPy in the body plus the cumulative urinary TCPy must equal
+the absorbed dose. This is an exact structural check of the coupled CPF/CPO/TCPy
+equations.
+
+```{r massbalance}
+mb <- sim_dose(models[1], 2, tmax = 2000, dt = 1)
+absorbed <- 2 * BW / MW_CPF * 1000 * 0.462
+recovered <- tail(mb$tcpy_urine, 1) + tail(mb$tcpy_body, 1)
+data.frame(
+  absorbed_umol = absorbed,
+  tcpy_recovered_umol = recovered,
+  ratio = recovered / absorbed
+)
+stopifnot(abs(recovered / absorbed - 1) < 0.01)
+```
+
+# Monte Carlo inter-individual variability (illustrative)
+
+The paper's central deliverable is the HKAF: the ratio of a high percentile of
+the CPO Cmax distribution to the geometric mean, over a 10,000-run Monte Carlo
+sampling of the metabolism and physiological parameters. The packaged ODE is
+deterministic, but the Monte Carlo layer is reproduced below by resampling the
+HLM-model metabolism Vmax/Km (lognormal, CVs from Zhao 2022 Table 2) and body
+weight (CV 0.3) for a modest cohort, to illustrate the spread the paper
+quantified. This is for illustration only -- it is not the packaged model and
+uses a reduced parameter set and cohort.
+
+```{r montecarlo, fig.height = 3.5}
+set.seed(2022)
+n_mc <- 200 # illustrative cohort (<= 200 per the vignette cohort cap)
+mod_hlm <- rxode2::rxode2(readModelDb("Zhao_2022_chlorpyrifos_hlm"))
+
+# Lognormal draw from a mean and CV (Zhao 2022 Eq. 9-10).
+rln <- function(n, mu, cv) {
+  sdlog <- sqrt(log(1 + cv^2))
+  meanlog <- log(mu / sqrt(1 + cv^2))
+  stats::rlnorm(n, meanlog, sdlog)
+}
+
+mc <- data.frame(
+  vmax1_high = rln(n_mc, 960.96, 0.59),
+  vmax1_low = rln(n_mc, 1233.52, 0.59),
+  vmax2 = rln(n_mc, 2281.84, 0.53),
+  vmax3 = rln(n_mc, 132717, 0.57),
+  vmax4 = rln(n_mc, 320937, 0.29),
+  bw = rln(n_mc, 70, 0.3)
+)
+
+dose_mc <- 0.47 # BMDL10 dose used for the HKAF
+cpo_free <- vapply(seq_len(n_mc), function(i) {
+  amt <- dose_mc * mc$bw[i] / MW_CPF * 1000
+  ev <- rxode2::et(amt = amt, cmt = "gi") |> rxode2::et(seq(0, 72, by = 0.5))
+  s <- rxode2::rxSolve(mod_hlm, ev,
+    params = c(
+      vmax1_high = mc$vmax1_high[i], vmax1_low = mc$vmax1_low[i],
+      vmax2 = mc$vmax2[i], vmax3 = mc$vmax3[i], vmax4 = mc$vmax4[i], bw = mc$bw[i]
+    ),
+    returnType = "data.frame"
+  )
+  max(s$Ccpo_free)
+}, numeric(1))
+
+gm <- exp(mean(log(cpo_free)))
+hkaf_95 <- as.numeric(quantile(cpo_free, 0.95) / gm)
+hkaf_99 <- as.numeric(quantile(cpo_free, 0.99) / gm)
+data.frame(P95_over_GM = hkaf_95, P99_over_GM = hkaf_99)
+
+ggplot(data.frame(cpo_free = cpo_free), aes(cpo_free)) +
+  geom_histogram(bins = 30) +
+  labs(x = "Free blood Cmax of CPO (uM) at 0.47 mg/kg bw", y = "Count") +
+  theme_bw()
+```
+
+The illustrative HKAF (P95/GM, P99/GM) is in the neighbourhood of the paper's
+reported HKAF values (Table 5: P95/GM = 2.5, P99/GM = 3.6 for the HLM biphasic
+model with metabolism variability only), confirming that resampling the packaged
+model reproduces the spread the paper quantified. The exact percentiles differ
+because this illustration uses a reduced parameter set, a smaller cohort, and no
+CYP-phenotype mixture.
+
+# Assumptions and deviations
+
+* **Deterministic typical-value model.** The packaged ODEs carry no IIV or
+  residual error. The paper's inter-individual variability was a separate Monte
+  Carlo layer (metabolism Vmax/Km CVs, CYP-abundance/phenotype distributions,
+  body-weight and absorption CVs); it is illustrated above but not part of the
+  packaged model.
+* **Structure inherited from Zhao 2019.** The whole-body ODEs, physiological
+  parameters, and the PON1 pathway-3/4 structure come from Zhao 2019 and its
+  Berkeley Madonna Supplementary Data I, cited in the model `reference`. Only the
+  pathway-1/2 metabolism and the pathway-4 plasma kinetics were updated in
+  Zhao 2022.
+* **CPO absolute level vs Figure 6.** The packaged models reproduce the paper's
+  qualitative CPO dose-response (HLM biphasic > Supersome, nonlinear in dose) but
+  under-predict the absolute total CPO Cmax of Figure 6 by roughly 3- to 4-fold.
+  The CPO level is governed by the PON1 detoxification pathways 3 and 4; the
+  printed pathway-4 kinetics (Vmax 320937 umol/h, Km 290 uM applied to the total
+  blood CPO concentration per Eq. 5) give an intrinsic blood clearance exceeding
+  cardiac output and hence a low systemic CPO. The Zhao 2022 Berkeley Madonna
+  implementation is not available on disk (only Zhao 2019's is), so the exact
+  source of the figure discrepancy -- a free/plasma-substrate convention for the
+  plasma enzyme, the Monte Carlo geometric-mean basis of the figure, or a
+  different pathway-4 scaling -- cannot be confirmed. The parameters are
+  transcribed exactly as published and were **not** tuned to the figure. This
+  shifts the absolute reverse-dosimetry point of departure but not the model
+  structure.
+* **TCPy and CPF fidelity.** The packaged TCPy over-predicts the volunteer-data
+  Cmax by the paper's documented ~2.2-fold and the transient CPF is
+  under-predicted (0.02- to 0.99-fold), both consistent with the behaviour the
+  paper reports for its own model (`Zhao 2022`, Model evaluation).
+* **TCPy volume of distribution.** `vdtcpy` is set to the blood volume (5.53 L
+  at 70 kg), the physiological value Zhao 2019 adopted for its final predictions.
+  Zhao 2019 also reported a fitted 15 L that improves the TCPy fit; it is not
+  used here.
+* **Dialkylphosphate biomarkers omitted.** The Zhao 2019 structure also tracks
+  DETP/DEP/DAP urinary biomarkers. Zhao 2022 reports and uses only CPF, CPO and
+  TCPy, so the DAP sub-model (whose distribution volumes Zhao 2022 does not
+  report) is omitted; the lumped TCPy pool here matches the paper's `ATCPy`
+  equation exactly.
