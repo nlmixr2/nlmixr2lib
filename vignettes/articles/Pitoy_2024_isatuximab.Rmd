@@ -473,7 +473,10 @@ unsolved_ipd <- new.env(parent = emptyenv())
 unsolved_ipd$ids <- list()
 
 ipd_sim <- bind_rows(sim_ipd(10), sim_ipd(20))
-stopifnot(lengths(unsolved_ipd$ids, use.names = FALSE) <= 5L)
+stopifnot(
+  length(unsolved_ipd$ids) == 2L,
+  lengths(unsolved_ipd$ids, use.names = FALSE) <= 5L
+)
 
 ipd_cfb <- ipd_sim |>
   filter(time %in% c(0, 56, 84)) |>

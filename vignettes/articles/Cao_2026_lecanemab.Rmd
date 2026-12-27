@@ -140,6 +140,9 @@ etaNames <- iniDf$name[is.na(iniDf$ntheta)]
 # (etalt_i01 carries the IIV of lti01), so both are keyed without them.
 etaTheta  <- gsub("_", "", sub("^eta", "", etaNames))
 structKey <- gsub("_", "", struct$name)
+# Two structural names differing only by an underscore would collapse to one
+# key here and both match the same IIV, inflating nWithIIV.
+stopifnot(!anyDuplicated(structKey))
 
 nWithIIV     <- sum(structKey %in% etaTheta)
 nFixedNoIIV  <- sum(struct$fix & !(structKey %in% etaTheta))

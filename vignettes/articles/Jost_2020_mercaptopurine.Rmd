@@ -288,6 +288,7 @@ cohort <- dplyr::bind_rows(lapply(protocols, arm_medians))
 
 # Only the top dose loses a subject, and only that one.
 stopifnot(
+  setequal(names(unsolved$ids), c("25", "50", "75", "100")),
   identical(lengths(unsolved$ids[c("25", "50", "75")], use.names = FALSE), c(0L, 0L, 0L)),
   identical(as.integer(unsolved$ids[["100"]]), 43L)
 )
