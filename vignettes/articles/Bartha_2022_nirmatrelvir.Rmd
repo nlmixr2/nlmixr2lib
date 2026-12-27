@@ -1,0 +1,655 @@
+---
+title: "Nirmatrelvir (Bartha 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nirmatrelvir (Bartha 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bartha_2022_nirmatrelvir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bartha_2022_nirmatrelvir"))$description`
+* Article: [Viruses 2022;14(5):1103](https://doi.org/10.3390/v14051103) (PMC full text: [PMC9146265](https://pmc.ncbi.nlm.nih.gov/articles/PMC9146265/))
+* Deposited code: [github.com/epidelay/paxlovid-x-sars-cov-2](https://github.com/epidelay/paxlovid-x-sars-cov-2) (`NirmatrelvirExperiments.java`, `paxlovid_config.nb`)
+
+Bartha et al. (2022) constructed a hybrid multiscale framework for SARS-CoV-2
+treatment with Paxlovid (nirmatrelvir co-packaged with ritonavir), coupling
+(i) a deterministic two-state ODE pharmacokinetic model for stomach (`c(t)`)
+and lung-epithelium/plasma (`N(t)`) nirmatrelvir concentrations with a direct
+Hill inhibition function (`eta_N(N(t))`) on viral budding, and (ii) a 2D
+spatial reaction-diffusion PDE for virus concentration plus a 200x200
+stochastic agent-based epithelial-cell lattice implemented in the Java Hybrid
+Automata Library (HAL; inherited from Marzban et al. 2021). Because the drug
+PK and Hill inhibition layer is feedforward with no feedback from the viral
+PDE-ABM, it is packaged here as a standalone ODE model; the non-ODE spatial
+PDE-ABM layer is not included.
+
+# Population
+
+No nonlinear mixed-effects population model was fitted. The authors visually
+calibrated the deterministic PK ODE parameters in Wolfram Mathematica
+(`paxlovid_config.nb`) against mean single-dose plasma nirmatrelvir curves
+from healthy adult volunteers in the Phase 1 clinical study of Singh et al.
+(2022, *Clin Pharmacol Ther*, doi:10.1002/cpt.2603; Figure 2A, ref 20): 8
+digitized concentration-time points for nirmatrelvir alone (1 to 48 h) and 10
+digitized points for ritonavir-boosted nirmatrelvir (0.5 to 48 h). Assuming
+abundant alveolar capillary density (~4 capillary loops per epithelial cell),
+the authors treated lung-epithelial drug concentration `N(t)` as spatially
+homogeneous and equal to blood/plasma concentration. Twice-daily oral dosing
+of 300 mg nirmatrelvir every 12 h (720 min) for 5 days (10 doses), with or
+without 100 mg ritonavir (`CONMED_RTV`), was then simulated per the FDA
+Emergency Use Authorization for Paxlovid (ref 3).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Bartha_2022_nirmatrelvir")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Bartha_2022_nirmatrelvir.R`. The table
+below collects all equations and parameters in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`mu_c(false)`) | `log(0.015)` (1/min) | Table 1 (`mu_c(false) = 0.015 /tau`, `tau = 1 min`); `NirmatrelvirExperiments.java` line 139 (`drugDecayStomach = 0.015`); `paxlovid_config.nb` (`alpha = 0.015`) |
+| `lkel` (`mu_N(false)`) | `log(0.013)` (1/min) | Table 1 (`mu_N(false) = 0.013 /tau`); `NirmatrelvirExperiments.java` line 137 (`drugDecay = 0.013`); `paxlovid_config.nb` (`beta = 0.013`) |
+| `lvc` (apparent volume, unboosted) | `log(500 / 3)` ~= `log(166.67)` (L) | Implied by 300 mg oral dose (FDA EUA, ref 3) producing stomach input `K(false) = 1800 ng/mL` (Table 1; `NirmatrelvirExperiments.java` line 138; `paxlovid_config.nb` `c2 = 1800`): `V/F = 300 * 1000 / 1800` L |
+| `lfdepot` | `log(1)` (fraction) | Structural bioavailability anchor for unboosted nirmatrelvir (`CONMED_RTV = 0`) |
+| `e_rtv_ka` | `1 / 4 = 0.25` (unitless) | `NirmatrelvirExperiments.java` line 148 (`drugDecayStomach = drugDecayStomach / 4.0`, giving `0.00375 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.005 /tau`) |
+| `e_rtv_kel` | `1 / 3 ~= 0.3333` (unitless) | `NirmatrelvirExperiments.java` line 147 (`drugDecay = drugDecay / 3.0`, giving `0.004333 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.004 /tau`) |
+| `e_rtv_fdepot` | `3.8` (unitless) | `NirmatrelvirExperiments.java` line 149 (`drugSourceStomach = drugSourceStomach * 3.8`, giving `6840 ng/mL`; Table 1 / `paxlovid_config.nb` print `6800 ng/mL/tau`) |
+| `lec50` (`EC50`) | `log(62)` (nM) | Section 2.2 Eq 4 (`EC50 ~= 62 nM`, FDA EUA ref 3); `NirmatrelvirExperiments.java` line 116 (`EC50 = 62`) |
+| Molar mass conversion (`Cc_nm`) | `499.535` g/mol | `NirmatrelvirExperiments.java` lines 117 and 178-180 (`molarMassDrug = 499.535`; `drugNow * 1000 / molarMassDrug`) |
+| `d/dt(depot) = -ka * depot` | n/a | Section 2.1.3 Equation 3 (`dc(t)/dt = -mu_c(r) * c(t) + S(t, r)`), mass-balance form (`c(t) = depot / vc * 1000`) |
+| `d/dt(central) = ka * depot - kel * central` | n/a | Section 2.1.3 Equation 3 (`dN(t)/dt = -mu_N(r) * N(t) + mu_c(r) * c(t)`), mass-balance form (`N(t) = central / vc * 1000`) |
+| `eff = Cc_nm / (ec50 + Cc_nm)` | n/a | Section 2.2 Equation 4 (`eta_N(N) = 1 / (1 + EC50 / N)`); `NirmatrelvirExperiments.java` line 160 |
+
+# Virtual cohort
+
+Because the model is deterministic (no between-subject variability or residual
+error), each regimen is represented by one typical subject (`id` disjoint
+across regimens). All time grids are in minutes (`tau = 1 min`), matching the
+model's declared time unit, and converted to hours for plotting against the
+paper's figures. Observation records target the ODE state `cmt = "central"`.
+
+```{r cohort}
+make_regimen <- function(id, treatment, conmed_rtv, dose_times, obs_times, amt = 300) {
+  doses <- tibble::tibble(
+    id = id,
+    time = dose_times,
+    amt = amt,
+    evid = 1L,
+    cmt = "depot",
+    CONMED_RTV = conmed_rtv,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    CONMED_RTV = conmed_rtv,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Single-dose 48 h (2880 min) cohorts for calibration overlay and single-dose NCA
+obs_sd <- sort(unique(c(
+  seq(0, 360, by = 5),
+  seq(360, 1440, by = 15),
+  seq(1440, 2880, by = 30)
+)))
+events_sd <- dplyr::bind_rows(
+  make_regimen(1L, "Nirmatrelvir only", 0, dose_times = 0, obs_times = obs_sd),
+  make_regimen(2L, "Paxlovid (ritonavir-boosted)", 1, dose_times = 0, obs_times = obs_sd)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# 2. Five-day immediate q12h (q720min, 10 doses) cohorts replicating Figure 6
+dose_fig6 <- seq(0, 9 * 720, by = 720)
+obs_fig6 <- sort(unique(c(
+  seq(0, 7200, by = 10),
+  dose_fig6,
+  pmax(0, dose_fig6 - 1)
+)))
+events_fig6 <- dplyr::bind_rows(
+  make_regimen(11L, "Nirmatrelvir only", 0, dose_times = dose_fig6, obs_times = obs_fig6),
+  make_regimen(12L, "Paxlovid (ritonavir-boosted)", 1, dose_times = dose_fig6, obs_times = obs_fig6)
+)
+stopifnot(!anyDuplicated(unique(events_fig6[, c("id", "time", "evid")])))
+
+# 3. Five-day q12h cohorts started after a 36 h (2160 min) delay replicating Figure 9
+delay_min <- 36 * 60
+dose_fig9 <- delay_min + seq(0, 9 * 720, by = 720)
+obs_fig9 <- sort(unique(c(
+  seq(0, delay_min + 7200, by = 15),
+  dose_fig9,
+  pmax(0, dose_fig9 - 1)
+)))
+events_fig9 <- dplyr::bind_rows(
+  make_regimen(21L, "Nirmatrelvir only", 0, dose_times = dose_fig9, obs_times = obs_fig9),
+  make_regimen(22L, "Paxlovid (ritonavir-boosted)", 1, dose_times = dose_fig9, obs_times = obs_fig9)
+)
+stopifnot(!anyDuplicated(unique(events_fig9[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Bartha_2022_nirmatrelvir"))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "CONMED_RTV"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_fig6 <- rxode2::rxSolve(
+  mod,
+  events = events_fig6,
+  keep = c("treatment", "CONMED_RTV"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_fig9 <- rxode2::rxSolve(
+  mod,
+  events = events_fig9,
+  keep = c("treatment", "CONMED_RTV"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Non-negativity sanity check across all solves (allowing tiny solver undershoot)
+stopifnot(
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_fig6$Cc >= -1e-6 * max(sim_fig6$Cc)),
+  all(sim_fig9$Cc >= -1e-6 * max(sim_fig9$Cc))
+)
+```
+
+## Closed-form analytical verification
+
+For a single bolus input `K(r)` into `c(t)` at `t = 0`, Equation (3) has the
+exact Bateman solution `c(t) = K * exp(-ka * t)` and
+`N(t) = K * ka / (ka - kel) * (exp(-kel * t) - exp(-ka * t))`. Checking the
+`rxode2` ODE solve against this closed form verifies that the mass-balance
+encoding (`vc = 500/3 L`, `fdepot = 3.8` when `CONMED_RTV = 1`) reproduces
+Equation (3) exactly.
+
+```{r analytic-check}
+analytic_check <- sim_sd |>
+  dplyr::mutate(
+    ka_ref = ifelse(CONMED_RTV == 1, 0.015 / 4, 0.015),
+    kel_ref = ifelse(CONMED_RTV == 1, 0.013 / 3, 0.013),
+    K_ref = ifelse(CONMED_RTV == 1, 1800 * 3.8, 1800),
+    c_exact = K_ref * exp(-ka_ref * time),
+    N_exact = K_ref * ka_ref / (ka_ref - kel_ref) * (exp(-kel_ref * time) - exp(-ka_ref * time)),
+    abs_err_N = abs(Cc - N_exact),
+    rel_err_N = ifelse(N_exact > 1e-3, abs_err_N / N_exact, 0)
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    max_abs_err_ng_mL = max(abs_err_N),
+    max_rel_err = max(rel_err_N),
+    .groups = "drop"
+  )
+
+# Observed numeric ODE relative error is ~1e-9 at rtol=1e-10, atol=1e-12
+stopifnot(all(analytic_check$max_rel_err < 1e-6))
+
+analytic_check |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Max |Cc - N_exact| (ng/mL)" = max_abs_err_ng_mL,
+    "Max relative error" = max_rel_err
+  ) |>
+  knitr::kable(digits = 10, caption = "Agreement between rxode2 ODE integration and the exact Bateman solution of Equation 3.")
+```
+
+# Replicate published figures
+
+## Calibration against Singh 2022 single-dose plasma data (`paxlovid_config.nb`)
+
+The authors' Wolfram Mathematica notebook (`paxlovid_config.nb`) digitizes
+mean single-dose plasma nirmatrelvir points from Singh et al. (2022) Figure 2A
+for both regimens. The plot below overlays the packaged model (following
+`NirmatrelvirExperiments.java`) alongside the rounded Table 1 /
+`paxlovid_config.nb` boosted curve (`mu_c = 0.005`, `mu_N = 0.004`,
+`K = 6800`) and the digitized calibration points.
+
+```{r calibration-overlay, fig.width = 7, fig.height = 3.8}
+cal_pts <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "Nirmatrelvir only",
+    time_h = c(1, 2, 2.5, 4, 6, 8, 11, 48),
+    obs_Cc = c(700, 600, 500, 230, 200, 100, 70, 13)
+  ),
+  tibble::tibble(
+    treatment = "Paxlovid (ritonavir-boosted)",
+    time_h = c(0.5, 1.5, 2, 2.5, 4, 6, 8, 12, 24, 48),
+    obs_Cc = c(700, 1800, 2000, 2300, 2800, 2100, 1800, 700, 200, 8)
+  )
+)
+
+tab1_boosted <- tibble::tibble(
+  treatment = "Paxlovid (ritonavir-boosted)",
+  time = obs_sd,
+  time_h = obs_sd / 60,
+  Cc = 6800 * (0.005 / (0.005 - 0.004)) * (exp(-0.004 * obs_sd) - exp(-0.005 * obs_sd)),
+  source = "Table 1 / paxlovid_config.nb"
+)
+
+plot_sd <- sim_sd |>
+  dplyr::mutate(time_h = time / 60, source = "Packaged (NirmatrelvirExperiments.java)") |>
+  dplyr::select(treatment, time_h, Cc, source) |>
+  dplyr::bind_rows(tab1_boosted |> dplyr::select(treatment, time_h, Cc, source))
+
+ggplot(plot_sd, aes(x = time_h, y = Cc, linetype = source, color = source)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = cal_pts,
+    aes(x = time_h, y = obs_Cc),
+    inherit.aes = FALSE,
+    size = 2,
+    color = "black"
+  ) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Nirmatrelvir concentration N(t) (ng/mL)",
+    color = NULL,
+    linetype = NULL,
+    title = "Single-dose PK calibration against Singh 2022 points in paxlovid_config.nb",
+    caption = "Points: digitized plasma values from paxlovid_config.nb (Singh et al. 2022 Fig 2A). Solid: packaged Java code values; dashed: Table 1 rounded values."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 6 -- Immediate 5-day twice-daily dosing (`c(t)` and `N(t)`)
+
+```{r figure-6, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 6(a) and Figure 6(b) of Bartha 2022 (drug-concentration curves).
+fig6_long <- sim_fig6 |>
+  dplyr::mutate(time_h = time / 60) |>
+  dplyr::select(treatment, time_h, `c(t) stomach` = Cdepot, `N(t) lung/plasma` = Cc) |>
+  tidyr::pivot_longer(cols = c(`c(t) stomach`, `N(t) lung/plasma`), names_to = "compartment", values_to = "conc")
+
+ggplot(fig6_long, aes(x = time_h, y = conc, color = compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  scale_color_manual(values = c("c(t) stomach" = "#9E9AC8", "N(t) lung/plasma" = "#1B9E77")) +
+  labs(
+    x = "Time (h)",
+    y = "Drug concentration (ng/mL)",
+    color = NULL,
+    title = "Figure 6 -- Immediate 5-day q12h nirmatrelvir concentrations",
+    caption = "Replicates drug-concentration curves in Figure 6(a, b) of Bartha 2022 (300 mg q12h for 5 days; viral PDE-ABM trajectory excluded)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 9 -- Delayed (36 h) 5-day twice-daily dosing
+
+```{r figure-9, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 9(a) and Figure 9(b) of Bartha 2022 (drug-concentration curves with 36 h delay).
+fig9_long <- sim_fig9 |>
+  dplyr::mutate(time_h = time / 60) |>
+  dplyr::select(treatment, time_h, `c(t) stomach` = Cdepot, `N(t) lung/plasma` = Cc) |>
+  tidyr::pivot_longer(cols = c(`c(t) stomach`, `N(t) lung/plasma`), names_to = "compartment", values_to = "conc")
+
+ggplot(fig9_long, aes(x = time_h, y = conc, color = compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 144, by = 24)) +
+  scale_color_manual(values = c("c(t) stomach" = "#9E9AC8", "N(t) lung/plasma" = "#1B9E77")) +
+  labs(
+    x = "Time (h)",
+    y = "Drug concentration (ng/mL)",
+    color = NULL,
+    title = "Figure 9 -- 36 h delayed 5-day q12h nirmatrelvir concentrations",
+    caption = "Replicates drug-concentration curves in Figure 9(a, b) of Bartha 2022 (treatment started at 36 h for 5 days)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Antiviral viral-production inhibition efficacy (`eta_N`, Equation 4)
+
+The figure below shows the resulting direct Hill inhibition of SARS-CoV-2
+budding (`eff`, Equation 4, `EC50 = 62 nM = 30.97 ng/mL`) across the 5-day
+twice-daily course. Without ritonavir, inhibition collapses to ~2.8% at each
+12 h trough; with ritonavir boosting, inhibition remains above 97% throughout
+every dosing interval.
+
+```{r efficacy-profile, fig.width = 7.5, fig.height = 3.6}
+ggplot(sim_fig6 |> dplyr::mutate(time_h = time / 60), aes(x = time_h, y = eff * 100, color = treatment)) +
+  geom_line(linewidth = 0.85) +
+  scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Viral production inhibition eta_N (%)",
+    color = NULL,
+    title = "Equation 4 -- Direct Hill inhibition efficacy over 5-day q12h dosing",
+    caption = "Evaluated at EC50 = 62 nM (MW = 499.535 g/mol; Section 2.2 Eq 4 and NirmatrelvirExperiments.java)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Single-dose NCA (0 to 48 h)
+
+```{r pknca-sd}
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc = ifelse(time > time[which.max(Cc)] & Cc < 1e-4 * max(Cc), NA_real_, Cc)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0, Cc = 0 row per (id, treatment)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd_obj, intervals = intervals_sd))
+```
+
+## Steady-state NCA (Day 5 last dosing interval, 108 to 120 h)
+
+```{r pknca-ss}
+stopifnot(all(sim_fig6$Cc >= -1e-6 * max(sim_fig6$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_ss_nca <- sim_fig6 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_ss <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+
+dose_ss <- events_fig6 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 9 * 720,
+  end = 10 * 720,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss_obj, intervals = intervals_ss))
+```
+
+## Comparison against exact analytical and deposited-code reference values
+
+Bartha et al. (2022) do not tabulate NCA summary metrics; instead, they
+calibrate the ODE parameters to Singh et al. (2022) and plot the 5-day
+multiple-dose `c(t)` and `N(t)` curves in Figures 6 and 9. Below we compare
+the PKNCA single-dose metrics against the exact analytical Bateman targets
+(`Cmax`, `Tmax`, `AUC0-inf = K / kel`, `t1/2 = log(2) / min(ka, kel)`) and
+compare the Day 5 steady-state metrics against the discrete 1-minute stepping
+output of `NirmatrelvirExperiments.java` (`TimeStepDrug`).
+
+```{r nca_compare}
+# Exact analytical single-dose targets for Equation (3) with Java code parameters:
+# Unboosted: ka = 0.015 /min, kel = 0.013 /min, K = 1800 ng/mL
+# Boosted:   ka = 0.00375 /min, kel = 0.013/3 /min (flip-flop: terminal rate = ka = 0.00375 /min), K = 6840 ng/mL
+bateman_ref <- function(ka, kel, K) {
+  tmax <- log(ka / kel) / (ka - kel)
+  cmax <- K * ka / (ka - kel) * (exp(-kel * tmax) - exp(-ka * tmax))
+  aucinf <- K / kel
+  # Terminal elimination half-life of a 1-cmt oral Bateman curve is log(2) / min(ka, kel)
+  thalf <- log(2) / min(ka, kel)
+  c(cmax = cmax, tmax = tmax, aucinf.obs = aucinf, half.life = thalf)
+}
+
+ref_unb <- bateman_ref(0.015, 0.013, 1800)
+ref_bst <- bateman_ref(0.015 / 4, 0.013 / 3, 1800 * 3.8)
+
+published_sd <- tibble::tibble(
+  treatment = c("Nirmatrelvir only", "Paxlovid (ritonavir-boosted)"),
+  cmax = c(ref_unb["cmax"], ref_bst["cmax"]),
+  tmax = c(ref_unb["tmax"], ref_bst["tmax"]),
+  aucinf.obs = c(ref_unb["aucinf.obs"], ref_bst["aucinf.obs"]),
+  half.life = c(ref_unb["half.life"], ref_bst["half.life"])
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "min", aucinf.obs = "ng*min/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose PKNCA vs. exact analytical Bateman reference from Equation (3) with deposited Java parameters. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r ss_compare}
+# Exact discrete 1-min TimeStepDrug simulation from NirmatrelvirExperiments.java
+java_discrete_ss <- function(ka, kel, K, n_doses = 10L, tau = 720L) {
+  tmax <- n_doses * tau
+  c_val <- 0
+  N_val <- 0
+  N_vec <- numeric(tmax + 1L)
+  for (tick in 0:tmax) {
+    N_val <- N_val - kel * N_val
+    tr <- ka * c_val
+    N_val <- N_val + tr
+    c_val <- c_val - tr
+    if (tick > 0L && ((tick %% tau) == 1L)) {
+      c_val <- c_val + K
+    }
+    N_vec[tick + 1L] <- N_val
+  }
+  idx <- ((n_doses - 1L) * tau + 1L):(n_doses * tau + 1L)
+  seg <- N_vec[idx]
+  auc_tau <- sum((seg[-1] + seg[-length(seg)]) / 2)
+  c(cmax = max(seg), cmin = min(seg), auclast = auc_tau, cav = auc_tau / tau)
+}
+
+j_unb <- java_discrete_ss(0.015, 0.013, 1800)
+j_bst <- java_discrete_ss(0.015 / 4, 0.013 / 3, 1800 * 3.8)
+
+ref_ss <- tibble::tibble(
+  treatment = c("Nirmatrelvir only", "Paxlovid (ritonavir-boosted)"),
+  cmax = c(j_unb["cmax"], j_bst["cmax"]),
+  cmin = c(j_unb["cmin"], j_bst["cmin"]),
+  auclast = c(j_unb["auclast"], j_bst["auclast"]),
+  cav = c(j_unb["cav"], j_bst["cav"])
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = ref_ss,
+  by = "treatment",
+  units = c(cmax = "ng/mL", cmin = "ng/mL", auclast = "ng*min/mL", cav = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Day 5 steady-state PKNCA (108-120 h) vs. discrete 1-min TimeStepDrug reference from NirmatrelvirExperiments.java (Figure 6). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r validation-assertions}
+# Deterministic verification checks on PKNCA outputs and efficacy separation
+sd_tbl <- as.data.frame(nca_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+stopifnot(nrow(sd_tbl) == 2L)
+# AUC0-inf matches K / kel within 1% for both arms
+auc_err <- abs(sd_tbl$aucinf.obs / published_sd$aucinf.obs[match(sd_tbl$treatment, published_sd$treatment)] - 1)
+cmax_err <- abs(sd_tbl$cmax / published_sd$cmax[match(sd_tbl$treatment, published_sd$treatment)] - 1)
+stopifnot(all(auc_err < 0.01), all(cmax_err < 0.01))
+
+# Steady-state trough viral-production inhibition reproduces paper's central finding:
+# ritonavir-boosted Paxlovid stays > 95% inhibited across the 12 h interval, whereas
+# unboosted nirmatrelvir drops below 5% inhibition at trough.
+eff_ss <- sim_fig6 |>
+  dplyr::filter(time >= 9 * 720, time <= 10 * 720) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    eff_min = min(eff),
+    eff_max = max(eff),
+    .groups = "drop"
+  )
+
+eff_min_bst <- eff_ss$eff_min[eff_ss$treatment == "Paxlovid (ritonavir-boosted)"]
+eff_min_unb <- eff_ss$eff_min[eff_ss$treatment == "Nirmatrelvir only"]
+stopifnot(length(eff_min_bst) == 1L, length(eff_min_unb) == 1L)
+stopifnot(eff_min_bst > 0.95, eff_min_unb < 0.05)
+```
+
+Note that under ritonavir boosting (`ka = 0.00375 /min < kel = 0.004333 /min`),
+the one-compartment oral Bateman curve exhibits flip-flop kinetics whose
+asymptotic terminal half-life is governed by the slower absorption rate
+(`log(2) / 0.00375 = 184.8 min = 3.08 h`). In both regimens the absorption
+and elimination rates are nearly equal (`0.015` vs `0.013 /min` unboosted;
+`0.00375` vs `0.004333 /min` boosted), so the faster exponential still
+contributes slightly over the finite 48 h sampling window and PKNCA estimates
+an empirical terminal half-life ~6% longer than the asymptotic limit
+(`56.4` vs `53.3 min` unboosted; `197` vs `185 min` boosted). Peak
+concentrations (`Cmax`) and `AUC0-inf` match the exact analytical values
+within 0.1%.
+
+# Assumptions and deviations
+
+- **Deposited simulation code vs. Table 1 / Mathematica notebook.** For
+  unboosted nirmatrelvir (`CONMED_RTV = 0`), Table 1, `paxlovid_config.nb`,
+  and `NirmatrelvirExperiments.java` agree identically (`mu_c = 0.015 /min`,
+  `mu_N = 0.013 /min`, `K = 1800 ng/mL`). For ritonavir-boosted Paxlovid
+  (`CONMED_RTV = 1`), Table 1 and `paxlovid_config.nb` report rounded values
+  (`mu_c = 0.005 /min`, `mu_N = 0.004 /min`, `K = 6800 ng/mL`), whereas the
+  deposited Java simulation code that generated Figures 6 and 9
+  (`NirmatrelvirExperiments.java` lines 146-150) scales the unboosted values
+  by exact factors (`mu_c = 0.015 / 4 = 0.00375 /min`, `mu_N = 0.013 / 3 =
+  0.004333 /min`, `K = 1800 * 3.8 = 6840 ng/mL`). Following the convention
+  that published executable code takes precedence over rounded table entries,
+  the packaged model implements the `NirmatrelvirExperiments.java` multipliers.
+  This reproduces the Figure 6(b) and Figure 9(b) `N(t)` steady-state peaks
+  (~2930 ng/mL), troughs (~1135 ng/mL), and `c(t)` troughs (~495 ng/mL),
+  whereas Table 1's rounded values overpredict the steady-state `N(t)` peak
+  (3328 ng/mL) and underpredict the `c(t)` trough (192 ng/mL). Both curves are
+  shown in the calibration plot above.
+- **Continuous ODE vs. 1-minute discrete Euler updates.** Equation (3) is
+  written as a continuous ODE system in the paper and solved analytically in
+  `paxlovid_config.nb`, while `NirmatrelvirExperiments.java` (`TimeStepDrug`)
+  updates `drugCon` and `drugConStomach` by 1-minute forward-Euler steps. The
+  continuous ODE packaged here matches the discrete Java stepping within 0.7%
+  on steady-state peaks and AUCs (see the steady-state comparison table above;
+  the tiny unboosted `Cmin` at 12 h, 0.89 vs 0.84 ng/mL, differs by ~5.6% in
+  relative terms because `exp(-0.013 * 720)` vs `(1 - 0.013)^720` accumulates
+  first-order discretization error over 720 steps at near-zero concentration).
+- **Deterministic Hill efficacy (`eff`).** In `NirmatrelvirExperiments.java`
+  (`StochasticDrug`, lines 166-176), a 1% per-cell Gaussian perturbation
+  (`SD = N / 100`, truncated at 0) is applied to `N` when computing viral
+  production inhibition on each cell of the ABM grid. The packaged ODE model
+  evaluates Equation (4) deterministically (`eff = Cc_nm / (ec50 + Cc_nm)`).
+- **Dose-to-volume mapping.** Equation (3) tracks concentrations `c(t)` and
+  `N(t)` directly in `ng/mL` with bolus stomach jumps `K(r)` every 12 h. To
+  accept standard oral dosing in milligrams (`amt = 300` mg every 720 min),
+  the model holds compartment amounts in mg with unboosted apparent volume
+  `vc = 300 * 1000 / 1800 = 500 / 3 L` (~166.67 L) and ritonavir relative
+  bioavailability multiplier `e_rtv_fdepot = 3.8`, yielding identical `c(t)`
+  (`Cdepot`) and `N(t)` (`Cc`) trajectories in `ng/mL`.
+- **Non-ODE multiscale layer excluded.** The 2D spatial viral reaction-diffusion
+  PDE (`PDEGrid2D`) and 200x200 discrete stochastic epithelial-cell ABM
+  (`AgentGrid2D<Cells>`, inherited from Marzban et al. 2021) used to produce
+  Figures 2-5, 7-8, and 10-12 are not ODE systems and cannot be represented in
+  `rxode2`/`nlmixr2`.
+- **Errata check.** Crossref and EuropePMC queries for DOI
+  `10.3390/v14051103` / PMID `35632843` on 2026-12-27 found no published
+  erratum or correction notice.
