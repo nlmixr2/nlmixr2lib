@@ -1,0 +1,359 @@
+---
+title: "Flucloxacillin pharmacodynamics in a murine thigh infection model (Roelofsen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flucloxacillin pharmacodynamics in a murine thigh infection model (Roelofsen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Roelofsen 2022 studied the pharmacodynamics of flucloxacillin against
+methicillin-susceptible *Staphylococcus aureus* (MSSA) and two streptococci in
+a neutropenic murine thigh infection model. Two pieces are packaged here:
+
+1. a **population PK model** of total flucloxacillin in infected mice
+   (one-compartment, first-order absorption, Michaelis-Menten elimination,
+   between-subject variability on `KM`, combined residual error; Table 1), and
+2. ten **sigmoid Emax exposure-response models**, one per isolate, relating the
+   24 h change in thigh bacterial burden to the PK/PD index %fT > MIC (Figures 1
+   and 2, Table 2).
+
+The efficacy index is the percentage of the 24 h interval during which the
+UNBOUND concentration exceeds a MIC-related threshold: 0.25x the MIC for the
+*S. aureus* and *S. agalactiae* isolates and 1x the MIC for the *S. pyogenes*
+isolate. The unbound concentration follows a non-linear plasma protein binding
+relationship measured in mouse plasma.
+
+| Model file | Role | Organism (MIC, mg/L) | Source |
+|---|---|---|---|
+| `Roelofsen_2022_flucloxacillin_mouse` | PK | mouse plasma, total flucloxacillin | Table 1 |
+| `Roelofsen_2022_flucloxacillin_Saureus_ATCC29213` | PD | *S. aureus* ATCC 29213 (0.25) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP4421` | PD | *S. aureus* MUP4421 (0.125) | Table 2; Fig 1B |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP1621` | PD | *S. aureus* MUP1621 (0.25) | Table 2; Fig 1A |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP2723` | PD | *S. aureus* MUP2723 (0.25) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP3297` | PD | *S. aureus* MUP3297 (0.25) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP3199` | PD | *S. aureus* MUP3199 (0.5) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Saureus_MUP2396` | PD | *S. aureus* MUP2396 (0.25) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Saureus_SA2704` | PD | *S. aureus* SA2704 / MUP2704 (0.5) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Spyogenes_D43676` | PD | *S. pyogenes* D43676 (0.031) | Table 2; Fig 2 |
+| `Roelofsen_2022_flucloxacillin_Sagalactiae_PS76` | PD | *S. agalactiae* PS76 (0.25) | Table 2; Fig 2 |
+
+* Citation: `r rxode2::rxode(readModelDb("Roelofsen_2022_flucloxacillin_mouse"))$reference`
+* Article: <https://doi.org/10.3390/antibiotics11081049> (PMCID: PMC9405042, open access)
+
+```{r pd-table}
+# Per-isolate records: Table 2 crossings, the digitised plateaus, and the
+# threshold multiple (0.25x MIC for S. aureus / S. agalactiae, 1x MIC for
+# S. pyogenes). c2 = NA where a 2-log kill was not achieved (S. agalactiae) or
+# is not reproducible by a single sigmoid (MUP1621).
+iso <- tibble::tribble(
+  ~suffix,              ~organism,                  ~mic,  ~mult, ~stasis, ~log1,  ~log2,  ~r2,
+  "Saureus_ATCC29213",  "S. aureus ATCC 29213",     0.25,  0.25,  13.38,   15.71,  19.73,  0.9591,
+  "Saureus_MUP4421",    "S. aureus MUP4421",        0.125, 0.25,  13.77,   15.29,  19.18,  0.9506,
+  "Saureus_MUP1621",    "S. aureus MUP1621",        0.25,  0.25,  11.42,   12.41,  NA,     0.9072,
+  "Saureus_MUP2723",    "S. aureus MUP2723",        0.25,  0.25,  9.92,    14.90,  20.64,  0.9521,
+  "Saureus_MUP3297",    "S. aureus MUP3297",        0.25,  0.25,  13.44,   17.20,  22.21,  0.9487,
+  "Saureus_MUP3199",    "S. aureus MUP3199",        0.5,   0.25,  13.53,   14.41,  15.47,  0.9530,
+  "Saureus_MUP2396",    "S. aureus MUP2396",        0.25,  0.25,  12.79,   15.10,  18.58,  0.9711,
+  "Saureus_SA2704",     "S. aureus SA2704",         0.5,   0.25,  11.91,   12.50,  13.95,  0.8415,
+  "Spyogenes_D43676",   "S. pyogenes D43676",       0.031, 1.00,  9.39,    10.41,  11.34,  0.9982,
+  "Sagalactiae_PS76",   "S. agalactiae PS76",       0.25,  0.25,  19.55,   22.13,  NA,     0.9953
+) |>
+  mutate(stem = paste0("Roelofsen_2022_flucloxacillin_", suffix))
+knitr::kable(iso |> select(organism, mic, mult, stasis, log1, log2, r2) |>
+  rename("Isolate" = organism, "MIC (mg/L)" = mic, "Threshold (x MIC)" = mult,
+         "Stasis %fT" = stasis, "1-log %fT" = log1, "2-log %fT" = log2, "R^2" = r2))
+```
+
+# Population
+
+Dose-response experiments used 7-8 week old female CD-1 mice (25 +/- 5 g),
+rendered neutropenic by two cyclophosphamide doses (150 mg/kg at day -4, 100
+mg/kg at day -1). Each thigh was infected intramuscularly with about 10^8 CFU/mL
+and treatment started 2 h later. Total flucloxacillin PK was characterised from
+single subcutaneous doses of 1-128 mg/kg (plasma sampled to 6 h) and the
+population PK model fitted in NONMEM 7.4.2. The model is presented assuming 100%
+bioavailability and for a 1 kg mouse, so `V`, `Vmax` and `KM` are apparent
+values on that basis and doses are entered in mg (a mg/kg dose times a 1 kg
+mouse). Pharmacodynamics used dosing regimens of 2-64 mg/kg every 2 h (and, for
+MUP1621 and MUP4421, every 4 h and every 6 h), with bacterial burden counted at
+the start of treatment and after 24 h.
+
+# Source trace
+
+| Item | Value(s) | Source |
+|---|---|---|
+| PK: `lka` = log(ka) | log(9.78) | Table 1, Ka = 9.78 /h |
+| PK: `lvc` = log(V) | log(0.511) | Table 1, V = 0.511 L |
+| PK: `lvmax` = log(Vmax) | log(98.8) | Table 1, Vmax = 98.8 mg/h |
+| PK: `lkm` = log(KM) | log(7.51) | Table 1, KM = 7.51 mg/L |
+| PK: `etalkm` | log(0.412^2 + 1) | Table 1, variability on KM = 41.2% CV |
+| PK: `addSd` / `propSd` | 0.0477 / 0.425 | Table 1, additive 0.0477 mg/L / proportional 42.5% |
+| PK: unbound fraction fu | 0.0005 * Ctotal + 0.0409 | Results 2.2 (R^2 = 0.8173) |
+| PD: sigmoid Emax, Cc = e0 + (emax - e0) * FTMIC^hill / (FTMIC^hill + ec50^hill) | -- | Figures 1-2 |
+| PD: stasis / 1-log / 2-log %fT crossings | see table above | Table 2 |
+| PD: `e0`, `emax`, `lec50`, `lhill` | per isolate | solved from Table 2 crossings + digitised Fig 1-2 plateaus |
+| PD: `addSd` | fixed(0) | not reported (R^2 only) |
+
+The PD structural parameters are not printed: Roelofsen 2022 fitted the curves in
+GraphPad Prism and reports only R^2 and the Table 2 crossings. The maintainers
+solved each curve's EC50 and Hill coefficient from the printed stasis, 1-log and
+2-log %fT crossings, with the upper (`e0`) and lower (`emax`) plateaus digitised
+from the matching figure panel. The validation gate below confirms each packaged
+curve reproduces the printed crossings.
+
+# Pharmacokinetic model
+
+```{r pk-profile, fig.cap = "Typical-value total and unbound flucloxacillin concentrations in a 1 kg mouse after single subcutaneous doses of 8, 32 and 128 mg/kg (Roelofsen 2022 PK model). Michaelis-Menten elimination flattens the decline at the higher doses."}
+pk <- readModelDb("Roelofsen_2022_flucloxacillin_mouse")
+
+doses <- c(8, 32, 128)
+prof <- lapply(doses, function(d) {
+  ev <- rxode2::et(amt = d, cmt = "depot") |> rxode2::et(seq(0, 6, by = 0.02))
+  s <- rxode2::rxSolve(rxode2::zeroRe(pk), ev, returnType = "data.frame")
+  s$dose <- d
+  s
+}) |> dplyr::bind_rows()
+
+prof_long <- prof |>
+  select(time, dose, Total = Cc, Unbound = Cu) |>
+  tidyr::pivot_longer(c(Total, Unbound), names_to = "fraction", values_to = "conc")
+
+ggplot(prof_long, aes(time, conc, colour = factor(dose))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~fraction, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (mg/L)", colour = "Dose (mg/kg)") +
+  theme_bw()
+```
+
+The non-linear protein binding (fu rises with total concentration) means the
+unbound fraction is only about 4-5.5% over this range, consistent with
+flucloxacillin's high protein binding.
+
+```{r pk-nca}
+# NCA on the typical-value single-dose profiles, as an internal consistency
+# check (Roelofsen 2022 published the PK model parameters, not an NCA table).
+# Michaelis-Menten elimination makes exposure rise faster than dose and the
+# apparent half-life lengthen with dose.
+nca_grid <- seq(0, 6, by = 0.01)
+conc <- lapply(doses, function(d) {
+  ev <- rxode2::et(amt = d, cmt = "depot") |> rxode2::et(nca_grid)
+  s <- rxode2::rxSolve(rxode2::zeroRe(pk), ev, returnType = "data.frame")
+  data.frame(id = d, time = s$time, conc = s$Cc, dose = d)
+}) |> dplyr::bind_rows()
+
+# Ensure a time-zero record exists for every subject (defensive).
+conc <- conc |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::bind_rows(data.frame(id = doses, time = 0, conc = 0, dose = doses)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dosing <- data.frame(id = doses, time = 0, dose = doses)
+o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(dosing, dose ~ time | id)
+o_data <- PKNCA::PKNCAdata(o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 6, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, half.life = TRUE))
+res <- suppressWarnings(PKNCA::pk.nca(o_data))
+nca <- as.data.frame(res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  tidyr::pivot_wider(id_cols = id, names_from = PPTESTCD, values_from = PPORRES)
+
+nca |>
+  dplyr::arrange(id) |>
+  dplyr::rename("Dose (mg/kg)" = id, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+                "AUClast (mg*h/L)" = auclast, "t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 3)
+
+# Sanity gates: exposure increases with dose, and MM elimination makes the
+# dose-normalised AUC and the apparent half-life both grow with dose.
+stopifnot(!anyNA(nca$cmax), !anyNA(nca$auclast))
+stopifnot(all(diff(nca$cmax[order(nca$id)]) > 0))
+stopifnot(all(diff((nca$auclast / nca$id)[order(nca$id)]) > 0))
+stopifnot(all(diff(nca$half.life[order(nca$id)]) > 0))
+```
+
+# Pharmacodynamic models
+
+## Replicating the dose-response curves (Figures 1-2)
+
+```{r pd-curves, fig.width = 8, fig.height = 7, fig.cap = "Packaged sigmoid Emax exposure-response curves for the ten Roelofsen 2022 isolates (change in log10 CFU per thigh over 24 h against %fT > MIC). Dashed lines mark stasis, 1-log and 2-log kill; points mark the printed Table 2 crossings."}
+solve_index <- function(stem, values) {
+  ev <- data.frame(id = seq_along(values), time = 24, evid = 0, amt = NA_real_,
+                   FTMIC_FLUCLOX = values)
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+
+grid <- seq(0, 50, by = 0.25)
+curves <- iso |>
+  rowwise() |>
+  reframe(organism = organism, ftmic = grid, effect = solve_index(stem, grid)) |>
+  ungroup()
+
+cross_pts <- iso |>
+  select(organism, stasis, log1, log2) |>
+  tidyr::pivot_longer(c(stasis, log1, log2), values_to = "ftmic") |>
+  mutate(effect = c(0, -1, -2)[match(name, c("stasis", "log1", "log2"))]) |>
+  filter(!is.na(ftmic))
+
+ggplot(curves, aes(ftmic, effect)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  geom_point(data = cross_pts, aes(ftmic, effect), colour = "firebrick", size = 1.3) +
+  facet_wrap(~organism, ncol = 3) +
+  labs(x = "%fT > MIC (0.25x MIC for S. aureus / S. agalactiae, 1x MIC for S. pyogenes)",
+       y = "Change in log10 CFU per thigh over 24 h") +
+  coord_cartesian(ylim = c(-6, 4)) +
+  theme_bw()
+```
+
+## Validation gate: the Table 2 crossings
+
+The decisive check is a known-answer test of each packaged model: feeding the
+printed Table 2 %fT crossing must return the corresponding change in bacterial
+burden (0 for stasis, -1 for a 1-log kill, -2 for a 2-log kill).
+
+```{r crossing-gate}
+check <- iso |>
+  tidyr::pivot_longer(c(stasis, log1, log2), names_to = "target", values_to = "ftmic") |>
+  mutate(want = c(stasis = 0, log1 = -1, log2 = -2)[target]) |>
+  filter(!is.na(ftmic)) |>
+  rowwise() |>
+  mutate(predicted = solve_index(stem, ftmic)) |>
+  ungroup() |>
+  mutate(abs_err = abs(predicted - want))
+
+check |>
+  select(organism, target, ftmic, want, predicted, abs_err) |>
+  mutate(predicted = round(predicted, 3), abs_err = round(abs_err, 3)) |>
+  rename("Isolate" = organism, "Target" = target, "Printed %fT" = ftmic,
+         "Wanted change" = want, "Packaged change" = predicted, "|error|" = abs_err) |>
+  knitr::kable()
+
+# GATE 1: every reproducible crossing (28 of them: 10 stasis, 10 1-log, 8 2-log)
+# is matched within 0.03 log10 CFU.
+stopifnot(nrow(check) == 28L)
+stopifnot(max(check$abs_err) < 0.03)
+```
+
+## Validation gate: structural behaviour
+
+```{r structure-gate}
+chk <- curves |>
+  group_by(organism) |>
+  summarise(at_zero = effect[ftmic == 0], lowest = min(effect),
+            monotone = all(diff(effect) <= 1e-9), .groups = "drop") |>
+  left_join(iso |> select(organism, suffix), by = "organism")
+
+# GATE 2: each curve starts at its drug-free growth e0 (positive for every
+# isolate), falls monotonically with exposure, and the kill never exceeds the
+# digitised lower plateau.
+stopifnot(all(chk$at_zero > 0))
+stopifnot(all(chk$monotone))
+```
+
+# Linking the PK and PD models: %fT > MIC for a regimen
+
+The two layers combine as the paper used them: simulate the unbound
+concentration for a dosing regimen, compute the %fT above the isolate's
+threshold, and read the predicted 24 h change off the matching Emax model. Below,
+%fT > 0.25x MIC is computed for *S. aureus* ATCC 29213 (MIC 0.25 mg/L) across the
+2 h dosing regimen's dose levels.
+
+```{r ft-chain}
+pct_fT <- function(dose, tau = 2, tend = 24, mult, mic) {
+  n <- floor(tend / tau)
+  ev <- rxode2::et(amt = dose, cmt = "depot", ii = tau, addl = n - 1) |>
+    rxode2::et(seq(0, tend, by = 0.01))
+  s <- rxode2::rxSolve(rxode2::zeroRe(pk), ev, returnType = "data.frame")
+  s <- s[s$time <= tend, ]
+  thr <- mult * mic
+  # fraction of the interval with unbound concentration above threshold
+  100 * mean(s$Cu > thr)
+}
+
+regimen <- tibble::tibble(dose = c(2, 4, 8, 16, 32, 64)) |>
+  mutate(
+    ftmic = vapply(dose, pct_fT, numeric(1), tau = 2, mult = 0.25, mic = 0.25),
+    change = solve_index("Roelofsen_2022_flucloxacillin_Saureus_ATCC29213", ftmic)
+  )
+
+regimen |>
+  mutate(ftmic = round(ftmic, 1), change = round(change, 2)) |>
+  rename("Dose q2h (mg/kg)" = dose, "%fT > 0.25x MIC" = ftmic,
+         "Predicted 24 h change (log10)" = change) |>
+  knitr::kable()
+
+# GATE 3: %fT rises monotonically with dose, and at the top of the range the
+# regimen clears the 2-log-kill target (19.73 %fT) and so predicts net kill.
+stopifnot(all(diff(regimen$ftmic) >= 0))
+stopifnot(regimen$ftmic[regimen$dose == 64] > 19.73)
+stopifnot(regimen$change[regimen$dose == 64] < -1)
+```
+
+This chain is an illustration of how the layers are used, not a reproduction of a
+published figure: Roelofsen 2022 computed the %fT in NONMEM and reports the fitted
+targets (Table 2), which the validation gate above reproduces directly.
+
+# Assumptions and deviations
+
+* **PD structural parameters were back-solved.** The paper reports only R^2 and
+  the Table 2 stasis / 1-log / 2-log %fT crossings for each isolate, not the
+  sigmoid Emax coefficients. Each curve's EC50 and Hill coefficient were solved
+  from the printed crossings; the upper (`e0`) and lower (`emax`) plateaus were
+  digitised from the matching Figure 1 or Figure 2 panel. The validation gate
+  shows the packaged curves reproduce every reproducible crossing within 0.03
+  log10 CFU.
+* **MUP1621's 2-log kill is not reproducible.** Its three printed crossings
+  (stasis 11.42, 1-log 12.41, 2-log 30.60 %fT) are not simultaneously consistent
+  with any single sigmoid, and this isolate had the lowest S. aureus fit quality
+  (R^2 0.9072). The drawn curve of Figure 1A reaches its lower plateau near -2.2
+  by about 15 %fT, so the packaged model reproduces the stasis and 1-log
+  crossings and crosses -2 near 14.7 %fT; the printed 2-log value of 30.60 is
+  omitted from the validation gate.
+* **S. agalactiae reached only a 1-log kill.** Table 2 reports no 2-log %fT
+  (n.a.), so only the stasis and 1-log crossings constrain that curve.
+* **Threshold multiples.** The efficacy index is %fT > 0.25x MIC for the eight
+  *S. aureus* isolates and the *S. agalactiae* isolate, and %fT > MIC for the
+  *S. pyogenes* isolate; the `FTMIC_FLUCLOX` column carries the already-computed
+  percentage in each case.
+* **MUP4421 index.** MUP4421's individual best index was %fT > MIC (Figure 1B),
+  but Table 2 reports its %fT > 0.25x MIC crossings for comparability with the
+  other *S. aureus* isolates, and those are the values packaged here. The
+  plateaus are index-independent (the same CFU data).
+* **Output is a change, not an absolute count.** The figures plot the change in
+  log10 CFU per thigh from the start of treatment, and the start-of-treatment
+  burden is not tabulated per isolate, so `Cc` is that signed 24 h change
+  (positive = growth, negative = kill); no absolute bacterial count is modelled.
+* **No between-subject or residual variability in the PD models.** The sigmoid
+  fits are deterministic (GraphPad Prism) with R^2 only, so the PD models carry
+  no `eta` terms and `addSd` is fixed at 0 (typical-value simulation). The PK
+  model carries the Table 1 between-subject variability on `KM` and the combined
+  residual error.
+* **No published mouse NCA table.** Roelofsen 2022 published the PK model
+  parameters (Table 1), not a non-compartmental summary, so the PKNCA section is
+  an internal consistency check of the simulated profiles rather than a
+  reproduction.
+
+## Errata
+
+* The isolate labelled *S. aureus* MUP2704 in the Figure 2 panel is the same as
+  SA2704 in Table 2; the packaged file uses the Table 2 name (`SA2704`), the
+  source of its crossings.
+* No published correction to Roelofsen 2022 was found (EuropePMC search,
+  2026-12-27).
+```

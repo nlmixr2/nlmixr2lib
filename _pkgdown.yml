@@ -4108,6 +4108,28 @@ navbar:
         href: articles/Landersdorfer_2007_flucloxacillin.html
       - text: "Flucloxacillin (Meenks 2023)"
         href: articles/Meenks_2023_flucloxacillin.html
+      - text: "Flucloxacillin Sagalactiae PS76 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus ATCC29213 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP1621 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP2396 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP2723 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP3199 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP3297 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus MUP4421 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Saureus SA2704 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin Spyogenes D43676 (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
+      - text: "Flucloxacillin mouse (Roelofsen 2022)"
+        href: articles/Roelofsen_2022_flucloxacillin.html
       - text: "Fluconazole (Adamiszak 2025)"
         href: articles/Adamiszak_2025_fluconazole.html
       - text: "Fluconazole (Han 2013)"
@@ -14059,6 +14081,7 @@ articles:
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
   - articles/RodriguezFernandez_2024_warfarin
+  - articles/Roelofsen_2022_flucloxacillin
   - articles/Roelofsen_2023_cefotaxime
   - articles/Roepcke_2018_tak_079
   - articles/Roepcke_2023_rezafungin
