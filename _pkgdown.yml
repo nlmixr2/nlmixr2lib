@@ -1392,6 +1392,8 @@ navbar:
         href: articles/Almquist_2020_azd8601_wound_healing.html
       - text: "Azd8601 wound mouse (Almquist 2020)"
         href: articles/Almquist_2020_azd8601_wound_healing.html
+      - text: "Azelastine (Dings 2022)"
+        href: articles/Dings_2022_azelastine_covid.html
       - text: "Azilsartan (Webb 2016)"
         href: articles/Webb_2016_azilsartan.html
       - text: "Azithromycin (Connon 2024)"
@@ -17922,6 +17924,7 @@ articles:
   - articles/Ding_2024_ivermectin
   - articles/Ding_2026_artemether_lumefantrine_amodiaquine
   - articles/Ding_2026_vancomycin
+  - articles/Dings_2022_azelastine_covid
   - articles/Dings_2026_cafedrine_theodrenaline_ephedrine
   - articles/Dirks_2008_cetuximab
   - articles/Disma_2023_dexmedetomidine
