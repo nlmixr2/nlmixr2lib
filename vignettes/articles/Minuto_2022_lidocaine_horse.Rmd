@@ -1,0 +1,407 @@
+---
+title: "Lidocaine in horses (Minuto 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lidocaine in horses (Minuto 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Minuto_2022_lidocaine_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Minuto_2022_lidocaine_horse"))$description`
+* Article: [Front Vet Sci 2022;9:984108](https://doi.org/10.3389/fvets.2022.984108)
+* Full text (PMC): [PMC9521615](https://pmc.ncbi.nlm.nih.gov/articles/PMC9521615/)
+
+# Population
+
+Minuto et al. (2022) conducted a prospective, descriptive study in 10 healthy
+client- and university-owned adult horses (5 mares and 5 geldings; 5 Quarter
+Horses, 2 Standardbreds, 2 Paint Horses, and 1 Morgan) at the Cummings School
+of Veterinary Medicine at Tufts University (North Grafton, MA, USA). Across the
+enrolled cohort, mean body weight was 495 +/- 59 kg and median age was 19 +/-
+13 years (Methods, Experimental design; Results, Horses). Horses were required
+to have a normal physical examination, normal serum amyloid A, and no history
+of lower airway disease within the previous 6 months.
+
+Six horses completed each of four experimental arms (upper airway sensitivity,
+lung deposition via bronchoalveolar lavage, lung function with histamine
+bronchoprovocation, and nebulized lidocaine pharmacokinetics), and **five
+horses** completed the intravenous lidocaine pharmacokinetic arm after at least
+a 1-week washout. Intravenous lidocaine (1.3 mg/kg, or 1,300 ug/kg) was infused
+over 10 min, and jugular venous EDTA plasma samples were collected at -10 min
+(pre-infusion), 0 (end of infusion), 5, 10, 15, 20, 30, 45, and 60 min, and 2,
+3, 4, 6, 8, 10, and 12 h post-infusion. Plasma lidocaine was quantified by
+HPLC-MS/MS with an LLOQ of 2 ng/mL (2 ug/L) and LOD of 0.5 ng/mL (0.5 ug/L).
+Individual IV plasma concentration-time profiles were fitted to a
+two-compartment model in Phoenix WinNonlin v8.3 (Table 3). Nebulized lidocaine
+(1.0 mg/kg nominal via Flexineb mask; mean adjusted administered dose
+0.64 +/- 0.19 mg/kg after mask condensate loss; n = 6) was evaluated by
+non-compartmental analysis (Table 4) and epithelial lining fluid (ELF) sampling
+(Appendix Table A) rather than compartmental modeling.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Minuto_2022_lidocaine_horse")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Minuto_2022_lidocaine_horse.R`. The table
+below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`Vc`) | `log(1.01)` (1.01 +/- 0.31 L/kg) | Minuto 2022, Table 3 (IV two-compartment fits, n = 5) |
+| `lkel` (`K10`) | `log(2.54)` (2.54 +/- 0.56 1/h) | Minuto 2022, Table 3 |
+| `lk12` (`K12`) | `log(0.29)` (0.29 +/- 0.09 1/h) | Minuto 2022, Table 3 |
+| `lk21` (`K21`) | `log(0.29)` (0.29 +/- 0.04 1/h) | Minuto 2022, Table 3 |
+| `propSd` | `fixed(0)` (fraction) | Not reported (individual WinNonlin fits; no RUV published) |
+| `d/dt(central)` | `-kel * central - k12 * central + k21 * peripheral1` | Minuto 2022, Methods (Pharmacokinetic analyses, Eq. 3) and Table 3 |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Minuto 2022, Methods (Pharmacokinetic analyses, Eq. 3) and Table 3 |
+| `Cc` | `central / vc` (ug/L from dose in ug/kg and `vc` in L/kg) | Minuto 2022, Methods and Table 3 |
+
+As an algebraic cross-check against the macro-constants reported in Table 3,
+the micro-rate constants satisfy `K10 + K12 + K21 = 2.54 + 0.29 + 0.29 = 3.12 1/h`
+(matching `alpha + beta = 2.86 + 0.26 = 3.12 1/h` exactly) and
+`K10 * K21 = 0.7366 1/h^2` (matching `alpha * beta = 0.7436 1/h^2` within 1%,
+consistent with taking arithmetic means across 5 individual fits). The implied
+eigenvalues of the ODE system are `alpha = 2.863 1/h` (`t1/2,alpha = 0.242 h`
+vs Table 3 `0.25 h`) and `beta = 0.257 1/h` (`t1/2,beta = 2.694 h` vs Table 3
+`2.71 h`), and steady-state volume is `Vc * (1 + K12/K21) = 2.02 L/kg` vs
+Table 3 `Vdss = 2.05 L/kg`.
+
+# Virtual cohort
+
+Original individual horse concentration-time profiles are not publicly
+available, and Minuto 2022 reported arithmetic means +/- SD of individual
+WinNonlin parameter estimates rather than population random-effect variances.
+The packaged model is therefore deterministic (typical-value only).
+
+To verify both the mathematical parameterization (Equation 3, where `t = 0` is
+the end of infusion and `C0 = A + B = Dose / Vc`) and the physical clinical
+administration (1.3 mg/kg infused over 10 min, matching the time axis of
+Figure 2), we build a two-arm deterministic event table with disjoint subject
+IDs:
+
+1. `IV 1.3 mg/kg (bolus, Eq. 3)`: single 1,300 ug/kg IV bolus at `t = 0`,
+   sampled across the dense grid covering the published schedule (0 to 12 h).
+2. `IV 1.3 mg/kg (10-min infusion)`: single 1,300 ug/kg IV infusion over
+   `10/60 h` (`dur = 1/6 h`), sampled from `t = 0` through `12.167 h` (12 h
+   post-infusion).
+
+```{r cohort}
+t_sched <- c(0, 5/60, 10/60, 15/60, 20/60, 30/60, 45/60, 1, 2, 3, 4, 6, 8, 10, 12)
+t_bolus <- sort(unique(c(t_sched, seq(0, 12, by = 0.05))))
+t_inf   <- sort(unique(c(0, 10/60, t_sched + 10/60, seq(0, 12 + 10/60, by = 0.05))))
+
+ev_bolus <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, amt = 1300, evid = 1L, cmt = "central", dur = 0,
+    treatment = "IV 1.3 mg/kg (bolus, Eq. 3)"
+  ),
+  tibble::tibble(
+    id = 1L, time = t_bolus, amt = 0, evid = 0L, cmt = "central", dur = 0,
+    treatment = "IV 1.3 mg/kg (bolus, Eq. 3)"
+  )
+)
+
+ev_inf <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 2L, time = 0, amt = 1300, evid = 1L, cmt = "central", dur = 10/60,
+    treatment = "IV 1.3 mg/kg (10-min infusion)"
+  ),
+  tibble::tibble(
+    id = 2L, time = t_inf, amt = 0, evid = 0L, cmt = "central", dur = 0,
+    treatment = "IV 1.3 mg/kg (10-min infusion)"
+  )
+)
+
+events <- dplyr::bind_rows(ev_bolus, ev_inf)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Each single-subject regimen is solved with `rxode2::rxSolve()` using
+`keep = "treatment"` to carry the regimen label directly into the output.
+Because `rxSolve()` omits the `id` column for single-subject solves, we restore
+the disjoint `id` (`1L` and `2L`) before combining arms.
+
+```{r simulate}
+mod <- readModelDb("Minuto_2022_lidocaine_horse")
+
+sim_bolus <- rxode2::rxSolve(mod, events = ev_bolus, keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L)
+sim_inf <- rxode2::rxSolve(mod, events = ev_inf, keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L)
+
+sim <- dplyr::bind_rows(sim_bolus, sim_inf)
+
+# Analytic Table 3 macro-constant curve (Equation 3: Ct = A*exp(-alpha*t) + B*exp(-beta*t)),
+# shifted by +10 min (+1/6 h) to align end-of-infusion with Figure 2's x-axis.
+eq3_curve <- tibble::tibble(
+  t_post = t_bolus,
+  time_fig2 = t_bolus + 10/60,
+  Cc = 1371.03 * exp(-2.86 * t_bolus) + 17.84 * exp(-0.26 * t_bolus),
+  curve = "Table 3 Eq. 3 macro-constants (A, B, alpha, beta)"
+)
+```
+
+# Replicate published figures
+
+Figure 2 of Minuto et al. (2022) plots mean (+/- SD) plasma lidocaine
+concentrations on a log10 vertical axis (1 to 10,000 ug/L) over 0 to 14 h
+following a 1.3 mg/kg IV dose (black curve, with end of the 10-min infusion
+aligned at `t = 0.167 h` and post-infusion points extending to `12.17 h`) and a
+1.0 mg/kg nebulized dose (blue curve, analyzed by NCA only), together with a
+horizontal toxicity threshold line at 1,850 ug/L. Because Minuto 2022 fitted a
+compartmental model only to the IV arm, the plot below replicates the IV arm
+from the packaged two-compartment model (both as the 10-min infusion and as the
+Equation 3 bolus aligned to end-of-infusion) alongside the analytic Equation 3
+macro-constant curve.
+
+```{r figure-2, fig.width = 7, fig.height = 4.8}
+plot_df <- dplyr::bind_rows(
+  sim_inf |>
+    dplyr::filter(Cc >= 0.5) |>
+    dplyr::transmute(
+      time_fig2 = time,
+      Cc = Cc,
+      curve = "Packaged ODE model (10-min IV infusion)"
+    ),
+  sim_bolus |>
+    dplyr::filter(Cc >= 0.5) |>
+    dplyr::transmute(
+      time_fig2 = time + 10/60,
+      Cc = Cc,
+      curve = "Packaged ODE model (bolus, aligned to end of infusion)"
+    ),
+  eq3_curve |>
+    dplyr::filter(Cc >= 0.5) |>
+    dplyr::select(time_fig2, Cc, curve)
+)
+
+ggplot2::ggplot(plot_df, ggplot2::aes(x = time_fig2, y = Cc, color = curve, linetype = curve)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 1850, linetype = "dotted", color = "grey40", linewidth = 0.7) +
+  ggplot2::geom_hline(yintercept = 2, linetype = "dashed", color = "grey60", linewidth = 0.5) +
+  ggplot2::annotate("text", x = 11.8, y = 2250, label = "Toxicity threshold (1,850 ug/L)",
+                    hjust = 1, size = 3.2, color = "grey30") +
+  ggplot2::annotate("text", x = 11.8, y = 2.45, label = "Assay LLOQ (2 ug/L)",
+                    hjust = 1, size = 3.2, color = "grey45") +
+  ggplot2::scale_y_log10(limits = c(0.5, 10000), breaks = c(1, 10, 100, 1000, 10000)) +
+  ggplot2::scale_x_continuous(limits = c(0, 13), breaks = seq(0, 12, by = 2)) +
+  ggplot2::scale_color_manual(values = c(
+    "Packaged ODE model (10-min IV infusion)" = "#1b4f72",
+    "Packaged ODE model (bolus, aligned to end of infusion)" = "#000000",
+    "Table 3 Eq. 3 macro-constants (A, B, alpha, beta)" = "#b03a2e"
+  )) +
+  ggplot2::scale_linetype_manual(values = c(
+    "Packaged ODE model (10-min IV infusion)" = "solid",
+    "Packaged ODE model (bolus, aligned to end of infusion)" = "solid",
+    "Table 3 Eq. 3 macro-constants (A, B, alpha, beta)" = "dashed"
+  )) +
+  ggplot2::labs(
+    x = "Time from start of IV infusion (h)",
+    y = "Plasma lidocaine concentration (ug/L)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 2 replication: IV lidocaine (1.3 mg/kg) in healthy horses",
+    caption = "Replicates the intravenous arm of Figure 2 of Minuto et al. (2022)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Consistent with Figure 2 of Minuto 2022, concentrations peak near 1,030-1,390
+ug/L at end of infusion (remaining below the 1,850 ug/L lower bound of clinical
+intoxication), decline rapidly during the alpha distribution phase (`t1/2,alpha
+~= 0.25 h`) to ~15 ug/L at 2 h, and enter the slower beta elimination phase
+(`t1/2,beta ~= 2.7 h`), approaching the 2 ug/L assay LLOQ between 6 and 8 h.
+In Figure 2 of the paper, the observed mean plateaus near 2.7-2.8 ug/L at
+8-12 h because of censoring at the 2 ug/L LLOQ.
+
+# PKNCA validation
+
+Non-compartmental parameters are computed from the simulated IV profiles using
+`PKNCA`, retaining the `time = 0` observation for both regimens (`Cc = Dose/Vc`
+for the bolus arm, `Cc = 0` for the 10-min infusion arm) and declaring
+intravascular route and infusion duration (`dur`) so PKNCA applies the standard
+infusion correction (`MRT_iv = AUMC/AUC - dur/2`) to `mrt.iv.obs` and
+`vss.iv.obs`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive guarantee that every (id, treatment) has a time = 0 record.
+# Existing time = 0 rows win via .keep_all = TRUE on the first occurrence.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment, dur)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  duration = "dur",
+  doseu = "ug/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  mrt.iv.obs = TRUE,
+  vss.iv.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 3 of Minuto 2022 reports mean +/- SD pharmacokinetic parameters for the
+5 horses receiving 1.3 mg/kg IV lidocaine: `C0 = 1,388.87 +/- 451.74 ug/L`,
+`AUC0-inf = 549.41 +/- 141.99 ug*h/L`, `t1/2,beta = 2.71 +/- 0.47 h`,
+`CL = 2.49 +/- 0.59 L/h/kg`, `MRT = 0.81 +/- 0.13 h`, and
+`Vdss = 2.05 +/- 0.65 L/kg`. Note that for an intravascular dose (`F = 1`),
+PKNCA's `cl.obs` (displayed as `CL/F` by `ncaComparisonTable()`) is systemic
+clearance `CL`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                       ~cmax,   ~aucinf.obs, ~half.life, ~cl.obs, ~mrt.iv.obs, ~vss.iv.obs,
+  "IV 1.3 mg/kg (bolus, Eq. 3)",    1388.87, 549.41,      2.71,       2.49,    0.81,        2.05,
+  "IV 1.3 mg/kg (10-min infusion)", 1388.87, 549.41,      2.71,       2.49,    0.81,        2.05
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax       = "ug/L",
+    aucinf.obs = "ug*h/L",
+    half.life  = "h",
+    cl.obs     = "L/h/kg",
+    mrt.iv.obs = "h",
+    vss.iv.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published IV lidocaine PK parameters (Minuto 2022, Table 3).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For the `IV 1.3 mg/kg (bolus, Eq. 3)` simulation matching the authors'
+bi-exponential equation, every metric agrees with Table 3 within 1.1% to 7.8%
+(zero starred rows). The small negative offsets on `C0`/`Cmax` (-7.3%) and
+`AUC0-inf` (-7.8%) arise from Jensen's inequality when substituting arithmetic
+mean parameters (`mean(Vc) = 1.01 L/kg`, `mean(K10) = 2.54 1/h`) into nonlinear
+ratios (`Dose / Vc`, `Dose / (K10 * Vc)`): for positively skewed individual
+volumes and clearances with ~25-30% CV, `mean(Dose / X_i)` exceeds
+`Dose / mean(X_i)` by ~6-9%.
+
+For the `IV 1.3 mg/kg (10-min infusion)` simulation, `AUC0-inf`, `t1/2`, `CL`,
+`MRT (IV)`, and `Vss (IV)` all agree with Table 3 within 1.1% to 7.9%. The
+single starred row is `Cmax` (-26.1%*): during a 10-min (`0.167 h`) infusion,
+rapid alpha-phase disposition (`alpha = 2.86 1/h`, `t1/2,alpha = 0.25 h`)
+reduces the end-of-infusion concentration (`1,027 ug/L`) relative to an
+instantaneous bolus `C0 = Dose / Vc` (`1,287 ug/L`, Table 3 `1,389 ug/L`). This
+confirms that Minuto 2022 fitted Equation 3 as a bolus anchored at end of
+infusion while plotting the IV curve starting from the infusion onset in
+Figure 2.
+
+For completeness, Table 4 and Appendix Table A of Minuto 2022 also report
+non-compartmental parameters after single-dose nebulized lidocaine (1.0 mg/kg
+nominal, 0.64 +/- 0.19 mg/kg adjusted for mask condensate, n = 6 horses):
+`Cmax = 149.23 +/- 78.74 ug/L`, `Tmax = 0.36 +/- 0.16 h`,
+`AUC0-inf = 125.14 +/- 55.56 ug*h/L`, `t1/2,lambda = 1.74 +/- 1.10 h`,
+`MRT0-inf = 2.0 +/- 1.05 h`, absolute bioavailability `F = 29.70 +/- 7.76%`
+(horses 1, 4, and 5; 46.4% using mean adjusted dose), and ELF lidocaine
+concentration `9.63 +/- 5.05 ug/mL` (`CELF:Cmax,plasma = 64.4`). Because no
+compartmental absorption model or absorption rate constant was published for
+nebulization, those values are documented here for reference only.
+
+# Assumptions and deviations
+
+- **IV compartmental model only (no nebulized depot):** Minuto 2022 fitted a
+  compartmental model exclusively to the intravenous arm (two-compartment model,
+  Equation 3 and Table 3) and analyzed the nebulized arm by non-compartmental
+  analysis only (Table 4). Although Methods mentions deriving `MAT = MRT_neb -
+  MRT_iv` and an absorption rate constant for three horses, neither `MAT` nor
+  `ka` is reported in Table 4 or the text. Replicating the authors' published
+  modeling structure, only the IV two-compartment model is packaged.
+- **Micro-constant parameterization (`Vc`, `K10`, `K12`, `K21`):** Table 3
+  prints `Vc = 1.01 L/kg`, `K10 = 2.54 1/h`, `K12 = 0.29 1/h`, and
+  `K21 = 0.29 1/h` directly, without printing intercompartmental clearance `Q`
+  or an explicitly named peripheral volume `Vp`. Encoding the four printed
+  Table 3 values directly reproduces `alpha`, `beta`, `t1/2,alpha`,
+  `t1/2,beta`, `CL`, `MRT`, and `Vdss` within 0.1% to 3.0% without deriving
+  unprinted parameters.
+- **No between-subject variability (`eta`) and `propSd = fixed(0)`:** Minuto
+  2022 fitted each horse individually in Phoenix WinNonlin v8.3 and reported
+  only cross-horse arithmetic means +/- SD of individual estimates, with no
+  population mixed-effects covariance matrix or residual-error SD. Consistent
+  with package policy for non-popPK individual-fit summaries, no random-effect
+  variances are invented and `propSd` is fixed at `0`.
+- **Body-weight normalization:** Table 3 reports volumes in `L/kg` and
+  clearances in `L/h/kg` for weight-based dosing (`1.3 mg/kg = 1,300 ug/kg`).
+  The model retains per-kg units (`dosing = "ug/kg"`, `vc` in `L/kg`,
+  `concentration = "ug/L"`) directly, requiring no external `WT` covariate.
+- **Errata and typographical notes in Minuto 2022:**
+  1. Table 3 lists `Vd_beta = 1.03 +/- 0.49 L/kg` alongside `Vc = 1.01 +/-
+     0.31 L/kg` and `Vdss = 2.05 +/- 0.65 L/kg`. True `CL / beta` is
+     `2.49 / 0.26 = 9.58 L/kg`, whereas `Vc + 1.03 = 2.04 L/kg ~= Vdss` and
+     `Vc * (K12 / K21) = 1.01 L/kg`; thus the printed `Vd_beta` row represents
+     the peripheral compartment volume (`V2`/`Vp`), not `CL / beta`.
+  2. The Table 3 footnote and Glossary describe `K10` as "microconstant
+     representing drug absorption into the central compartment"; it is the
+     central elimination rate constant (`kel`).
+  3. The legend inside Figure 2 prints the toxicity threshold as
+     `1,850 ug/mL`, whereas the Figure 2 caption and y-axis correctly report
+     `1,850 ug/L` (`1.85 ug/mL`).
+  4. No formal erratum or corrigendum was present in the PMC version 1 XML
+     record for `PMC9521615` (`doi:10.3389/fvets.2022.984108`).

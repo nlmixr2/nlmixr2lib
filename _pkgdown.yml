@@ -5694,6 +5694,8 @@ navbar:
         href: articles/Osborne_2025_lidocaine.html
       - text: "Lidocaine dog (Choquette 2017)"
         href: articles/Choquette_2017_lidocaine_dog.html
+      - text: "Lidocaine horse (Minuto 2022)"
+        href: articles/Minuto_2022_lidocaine_horse.html
       - text: "Ligelizumab (Bienczak 2025)"
         href: articles/Bienczak_2025_ligelizumab.html
       - text: "Linagliptin (Retlich 2015)"
@@ -13609,6 +13611,7 @@ articles:
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
+  - articles/Minuto_2022_lidocaine_horse
   - articles/Mistry_2018_melanoma_lesion_dynamics
   - articles/Mitra_2026_ziftomenib
   - articles/Miura_2026_pulmonary_arterial_hypertension
