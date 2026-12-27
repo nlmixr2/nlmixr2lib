@@ -158,7 +158,7 @@ phase <- sim_typ |>
   ungroup() |>
   mutate(
     second_phase_rate = kappa * mu + delta,
-    D1_h = log(c1_vl / c2_vl) / (c - (b_rna + delta)) * 24,
+    D1_h = log(c1_vl / c2_vl) / (kel_virus - (b_rna + delta)) * 24,
     D2_h = log(c2_vl / c3_vl) / (b_rna + gamma) * 24
   )
 
@@ -166,7 +166,7 @@ phase <- sim_typ |>
 # its duration (first phase c, second phase B + delta)
 phase <- phase |>
   mutate(
-    drop1_log10 = c * D1_h / 24 / log(10),
+    drop1_log10 = kel_virus * D1_h / 24 / log(10),
     drop2_log10 = (b_rna + delta) * D2_h / 24 / log(10)
   )
 
