@@ -576,6 +576,8 @@ navbar:
         href: articles/Kamath_2012_antiOxLDL.html
       - text: "AntiOxLDL cyno total (Kamath 2012)"
         href: articles/Kamath_2012_antiOxLDL.html
+      - text: "AntiPD1 mouse pbpk (Cowles 2022)"
+        href: articles/Cowles_2022_antiPD1_mouse_pbpk.html
       - text: "AntiSarsCov2IgG (Huygens 2024)"
         href: articles/Huygens_2024_antiSarsCov2IgG.html
       - text: "Antigen mouse 2cmt (Badhan 2017)"
@@ -12168,6 +12170,7 @@ articles:
   - articles/Courlet_2022_salbutamol_mbma
   - articles/Courlet_2023_cabamiquine
   - articles/Courlet_2023_melanoma_ici_tgi
+  - articles/Cowles_2022_antiPD1_mouse_pbpk
   - articles/Crass_2024_pegcetacoplan
   - articles/Crass_2025_pegcetacoplan_geographic_atrophy
   - articles/Crass_2025_pegcetacoplan_intravitreal
