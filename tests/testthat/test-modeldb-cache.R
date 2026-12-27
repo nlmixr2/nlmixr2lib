@@ -152,11 +152,23 @@ test_that(".modeldbCachePath prefers a shared directory and falls back to the tr
   expect_true(dir.exists(shared))
 
   # An unusable directory is skipped rather than used: the build must not stop
-  # because a cache location is not writable.
-  withr::local_envvar(NLMIXR2LIB_MODELDB_CACHE_DIR = "/proc/cannot/create/here")
-  path <- nlmixr2lib:::.modeldbCachePath("/tmp/pkgdir")
-  expect_false(startsWith(path, "/proc/"))
-  expect_true(endsWith(path, "modeldb-cache.rds"))
+  # because a cache location is not writable. A regular file cannot be the
+  # parent of a directory on any platform, so it blocks both candidates and the
+  # fall-back to the package tree is exact. `/proc` only blocks on Linux: on
+  # Windows "/proc/cannot/create/here" is a creatable path on the current
+  # drive, dir.create() succeeds, and the shared directory is used after all.
+  blocked <- tempfile("modeldb-blocked-")
+  writeLines("not a directory", blocked)
+  on.exit(unlink(blocked), add = TRUE)
+  withr::local_envvar(
+    NLMIXR2LIB_MODELDB_CACHE_DIR = file.path(blocked, "shared"),
+    # tools::R_user_dir() reads this on every platform.
+    R_USER_CACHE_DIR = file.path(blocked, "user")
+  )
+  expect_identical(
+    nlmixr2lib:::.modeldbCachePath("pkgdir"),
+    file.path("pkgdir", "data-raw/modeldb-cache.rds")
+  )
 })
 
 test_that(".modeldbRecheckAll is off by default and reads the option and the env var", {
