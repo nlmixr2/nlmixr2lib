@@ -1,0 +1,443 @@
+---
+title: "Carprofen in swine (Gomez-Segura 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Carprofen in swine (Gomez-Segura 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("GomezSegura_2022_carprofen_swine"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Pharmaceutics 2022;14(5):1045](https://doi.org/10.3390/pharmaceutics14051045)
+* Supplement: [Supplementary Materials (Figures S1-S9, Table S1)](https://www.mdpi.com/article/10.3390/pharmaceutics14051045/s1)
+
+# Population
+
+The population pharmacokinetic model was developed from a two-period crossover
+study in four healthy Yorkshire-Landrace swine (2 males and 2 females; body
+weight 25-50 kg, mean 31.5 kg, with one animal approximately 50% heavier than
+the sample mean) housed at the Bellvitge animal facility of the University of
+Barcelona, Spain (Sections 2.1, 2.2, 3.4.2, and 4). Each animal received
+racemic carprofen (Rimadyl 50 mg/mL) at 4 mg/kg intravenously in Period 1 and
+4 mg/kg intramuscularly in Period 2, separated by a 7-day washout. Animals were
+sedated with intramuscular midazolam, xylazine, and ketamine, induced with
+intravenous propofol, and maintained on inhaled isoflurane for 8 h; late
+samples at 24 h and 48 h were drawn under light intramuscular xylazine sedation.
+
+A total of 73 plasma concentrations were analyzed simultaneously in NONMEM 7.4
+(SAEM followed by IMP): 34 after IV dosing (sampled through 24 h) and 39 after
+IM dosing (sampled through 48 h), with no observations below the LC-MS/MS limit
+of quantification (0.064 ug/L; Sections 3.1 and 3.4.2). Liver and kidney
+carprofen concentrations measured at 48 h post-IM administration (Table 3) were
+not included in the population pharmacokinetic model.
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("GomezSegura_2022_carprofen_swine"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` line in `inst/modeldb/specificDrugs/GomezSegura_2022_carprofen_swine.R`.
+The table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(0.255)` (0.255 L/h, RSE 20.75%) | Table 5, Disposition parameters |
+| `lvc` (`VC`) | `log(7.11)` (7.11 L, RSE 25.60%) | Table 5, Disposition parameters |
+| `lq` (`CLD`) | `log(127)` (127.00 L/h, RSE 21.50%) | Table 5, Disposition parameters |
+| `lvp` (`VP`) | `log(2.51)` (2.51 L, RSE 92.43%) | Table 5, Disposition parameters |
+| `lfdepot` (`F`) | `log(0.908)` (90.80%, RSE 11.89%) | Table 5, Release/Absorption parameters |
+| `lka` (`Ka`) | `log(0.471)` (0.471 1/h, RSE 49.26%) | Table 5, Release/Absorption parameters |
+| `etalcl` (`IIVCL`) | `0.110025` (33.17% CV, RSE 110.00%; `0.3317^2`) | Table 5, Inter-individual variability; Section 2.6.3 |
+| `etalvc` (`IIVVc`) | `0.112024` (33.47% CV, RSE 220.00%; `0.3347^2`) | Table 5, Inter-individual variability; Section 2.6.3 |
+| `etalka` (`IIVKa`) | `0.918914` (95.86% CV, RSE 54.00%; `0.9586^2`) | Table 5, Inter-individual variability; Section 2.6.3 |
+| `etalq`, `etalvp`, `etalfdepot` | `fixed(0.0225)` (15% CV each, SAEM MU-referencing) | Section 2.6.3 and Section 3.4.2 |
+| `propSd` | `0.2423` (24.23%, RSE 21.47%) | Table 5, Residual variability |
+| Two-compartment ODE with first-order IM absorption, no lag time, linear elimination from `central` | n/a | Section 2.6.3 and Section 3.4.2 |
+| Diagonal OMEGA (off-diagonals removed for stability) | n/a | Section 3.4.2 |
+| Body weight covariate excluded (`WT` not retained) | n/a | Section 2.6.3 and Section 3.4.2 |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available. The final model
+contains no covariates (body weight was tested and excluded in Section 3.4.2),
+so virtual pigs are dosed according to the study's mean body weight of 31.5 kg
+(Section 4): 126 mg for 4 mg/kg single-dose IV and IM simulations, and 94.5 mg
+for 3 mg/kg multiple-dose IV simulations (Figure 4).
+
+```{r cohort}
+set.seed(20220512)
+
+wt_mean_kg <- 31.5
+dose_4mgkg <- 4 * wt_mean_kg  # 126 mg
+dose_3mgkg <- 3 * wt_mean_kg  # 94.5 mg
+n_per_arm  <- 150L
+
+# Observation grid covering study sampling (0.5 min, 15 min, 30 min, 1, 2, 4,
+# 6, 8, 24, 48 h) plus dense coverage through 144 h (~5.5 half-lives) for NCA.
+obs_times_nca <- sort(unique(c(
+  0, 0.5 / 60, 0.25, 0.5,
+  seq(1, 12, by = 0.5),
+  16, 20, 24, 36, 48, 72, 96, 120, 144
+)))
+
+make_single_dose_arm <- function(n, dose_mg, cmt_dose, obs_times, trt, route_val, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = dose_mg,
+    evid      = 1L,
+    cmt       = cmt_dose,
+    treatment = trt,
+    route     = route_val
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = trt,
+      route     = route_val
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_nca <- dplyr::bind_rows(
+  make_single_dose_arm(n_per_arm, dose_4mgkg, "central", obs_times_nca,
+                       "IV 4 mg/kg", "intravascular", id_offset = 0L),
+  make_single_dose_arm(n_per_arm, dose_4mgkg, "depot",   obs_times_nca,
+                       "IM 4 mg/kg", "extravascular", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run three simulations from `readModelDb("GomezSegura_2022_carprofen_swine")`:
+
+1. **Single-dose IV and IM cohort (`n = 150` per arm)** for PKNCA validation
+   against Table 4.
+2. **IM 4 mg/kg VPC cohort (`n = 200`)** with proportional residual error
+   (`propSd = 0.2423`) through 48 h to replicate Figure 3.
+3. **Typical-value (`zeroRe()`) multiple-dose profiles** over 120 h for IV
+   3 mg/kg and IM 4 mg/kg given every 8, 12, and 24 h to replicate Figure 4.
+
+```{r simulate}
+mod <- readModelDb("GomezSegura_2022_carprofen_swine")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# 1. Stochastic single-dose cohort (IV and IM 4 mg/kg) for NCA
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep   = c("treatment", "route"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# 2. VPC simulation for IM 4 mg/kg through 48 h (Figure 3)
+obs_times_vpc <- sort(unique(c(0.5 / 60, 0.25, 0.5, 1, 2, 4, 6, 8, seq(10, 48, by = 2))))
+events_vpc <- make_single_dose_arm(
+  n         = 200L,
+  dose_mg   = dose_4mgkg,
+  cmt_dose  = "depot",
+  obs_times = obs_times_vpc,
+  trt       = "IM 4 mg/kg",
+  route_val = "extravascular",
+  id_offset = 0L
+)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep   = c("treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    # Apply proportional residual error (Table 5: 24.23%) to replicate the
+    # observation-level prediction interval in Figure 3.
+    Cc_obs = pmax(Cc * (1 + stats::rnorm(dplyr::n(), mean = 0, sd = 0.2423)), 0.01)
+  )
+
+# 3. Deterministic multiple-dose simulations for Figure 4 (0 to 120 h)
+make_multidose_events <- function(dose_mg, cmt_dose, ii_h, route_label, id_val) {
+  dose_times <- seq(0, 120 - ii_h, by = ii_h)
+  # Include points immediately after each IV bolus so bolus peaks are resolved
+  obs_grid <- sort(unique(c(
+    seq(0, 120, by = 0.25),
+    dose_times + 1e-3,
+    dose_times + 0.05
+  )))
+  doses <- tibble::tibble(
+    id = id_val, time = dose_times, amt = dose_mg, evid = 1L, cmt = cmt_dose,
+    route_panel = route_label, interval = paste0("q", ii_h, "h")
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = obs_grid, amt = 0, evid = 0L, cmt = "central",
+    route_panel = route_label, interval = paste0("q", ii_h, "h")
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_fig4 <- dplyr::bind_rows(
+  make_multidose_events(dose_3mgkg, "central",  8, "IV 3 mg/kg", 1L),
+  make_multidose_events(dose_3mgkg, "central", 12, "IV 3 mg/kg", 2L),
+  make_multidose_events(dose_3mgkg, "central", 24, "IV 3 mg/kg", 3L),
+  make_multidose_events(dose_4mgkg, "depot",    8, "IM 4 mg/kg", 4L),
+  make_multidose_events(dose_4mgkg, "depot",   12, "IM 4 mg/kg", 5L),
+  make_multidose_events(dose_4mgkg, "depot",   24, "IM 4 mg/kg", 6L)
+)
+stopifnot(!anyDuplicated(unique(events_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod_typical,
+  events = events_fig4,
+  keep   = c("route_panel", "interval"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+```
+
+```{r deterministic-checks, include = FALSE}
+# Verify closed-form structural identities reported in Gomez-Segura 2022 Section 4:
+# Vss = Vc + Vp = 9.62 L; t1/2_abs = log(2) / Ka = 1.47 h; IV AUC0-inf = Dose / CL.
+vss_calc    <- 7.11 + 2.51
+t12_abs     <- log(2) / 0.471
+auc_iv_true <- dose_4mgkg / 0.255
+auc_im_true <- 0.908 * dose_4mgkg / 0.255
+
+stopifnot(abs(vss_calc - 9.62) < 1e-9)
+stopifnot(abs(t12_abs - 1.47) < 0.01)
+
+# Confirm typical-value IM 4 mg/kg q24h reaches the 15-20 ug/mL therapeutic window
+# by day 5 (96-120 h), matching Section 3.4.3 and Figure 4.
+im_q24_day5 <- sim_fig4 |>
+  dplyr::filter(route_panel == "IM 4 mg/kg", interval == "q24h", time >= 96)
+stopifnot(max(im_q24_day5$Cc) > 19, max(im_q24_day5$Cc) < 23)
+stopifnot(min(im_q24_day5$Cc) > 11, min(im_q24_day5$Cc) < 15)
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Gomez-Segura et al. (2022): VPC after 4 mg/kg IM
+# carprofen in swine (median and 2.5th-97.5th prediction interval through 48 h).
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc_obs, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(Cc_obs, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(Cc_obs, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "grey80", alpha = 0.6) +
+  geom_line(aes(y = Q025), linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q975), linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q500), linewidth = 0.9) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_x_continuous(breaks = seq(0, 48, by = 4)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Carprofen concentration (ug/mL)",
+    title   = "Figure 3 -- Visual predictive check for 4 mg/kg IM carprofen",
+    caption = "Replicates Figure 3 of Gomez-Segura et al. (2022): median (solid) and 2.5th-97.5th percentiles (dashed) for 200 virtual pigs (126 mg IM)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4, fig.width = 8.5, fig.height = 4.2}
+# Replicates Figure 4 of Gomez-Segura et al. (2022): typical-value profiles
+# after multiple-dose IV (3 mg/kg) and IM (4 mg/kg) every 8, 12, and 24 h.
+sim_fig4_plot <- sim_fig4 |>
+  dplyr::mutate(
+    route_panel = factor(route_panel, levels = c("IV 3 mg/kg", "IM 4 mg/kg")),
+    interval    = factor(interval, levels = c("q8h", "q12h", "q24h"))
+  )
+
+ggplot(sim_fig4_plot, aes(x = time, y = Cc, linetype = interval)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 15, ymax = 20,
+           fill = "steelblue", alpha = 0.12) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~ route_panel, ncol = 2) +
+  scale_linetype_manual(
+    values = c(q8h = "solid", q12h = "dotted", q24h = "dashed"),
+    name   = "Dosing interval"
+  ) +
+  scale_x_continuous(breaks = seq(0, 120, by = 10)) +
+  coord_cartesian(ylim = c(0, 60)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Carprofen concentration (ug/mL)",
+    title   = "Figure 4 -- Simulated multiple-dose IV (3 mg/kg) and IM (4 mg/kg) regimens",
+    caption = "Replicates Figure 4 of Gomez-Segura et al. (2022) for a typical 31.5 kg pig; shaded band marks the 15-20 ug/mL target range."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+```{r pknca}
+# Keep only !is.na(Cc) so time = 0 rows are preserved for both arms.
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment, route)
+
+# Defensively guarantee a time = 0 row for every (id, treatment) pair; existing
+# time = 0 rows from rxSolve (Cc = dose/Vc for IV, Cc = 0 for IM) take priority.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment, route) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- events_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment, route)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "route",
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  lambda.z   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 4 of Gomez-Segura et al. (2022) reports mean non-compartmental parameters
+(and median `Tmax` for IM) after single 4 mg/kg IV and IM doses in 4 swine.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,   ~cmax,  ~tmax, ~aucinf.obs, ~half.life, ~lambda.z,
+  "IV 4 mg/kg", 15.11,  NA,    620.07,      36.34,      0.019,
+  "IM 4 mg/kg", 10.14,  4.0,   403.57,      29.73,      0.024
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ug/mL",
+    tmax       = "h",
+    aucinf.obs = "ug*h/mL",
+    half.life  = "h",
+    lambda.z   = "1/h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Gomez-Segura 2022, Table 4). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+The simulated `Cmax` (both IV and IM), `AUC0-inf` (both IV and IM), and IM
+terminal disposition (`half.life` and `lambda.z`) all agree with Table 4 within
+20%. The starred (>20%) rows reflect documented differences between the
+empirical 4-animal NCA and the simultaneous population PK fit rather than
+transcription errors:
+
+* **IV `half.life` and `lambda.z` (`t1/2` ~27-28 h vs. 36.34 h; `lambda_z` ~0.025 vs. 0.019 1/h):**
+  As the authors explicitly note in Section 3.4.1, IV blood sampling stopped at
+  24 h (less than one terminal half-life), producing 62.35% extrapolated IV AUC
+  and biasing the standalone IV NCA half-life upward. The simultaneous IV + IM
+  population PK fit uses the 48 h IM terminal phase and yields a true terminal
+  half-life of 26.2 h (`beta = 0.0265 1/h`), closely matching the IM NCA
+  (`29.73 +/- 5.56 h`, `lambda_z = 0.024 +/- 0.005 1/h`).
+* **IM `Tmax` (~6.5-7 h vs. 4.0 h):** With `Ka = 0.471 1/h` and
+  `beta = 0.0265 1/h`, the exact two-compartment typical-value peak occurs at
+  `log(Ka / beta) / (Ka - beta) = 6.47 h` (matching the Figure 3 median and
+  Figure 4 first-dose IM peak at 6.5 h). The IM concentration-time profile is
+  very flat between 4 h and 8 h, so the four individual animals' observed peaks
+  at 4.0-5.0 h sit on the broad plateau around the model peak.
+
+# Assumptions and deviations
+
+* **IIV CV% to variance conversion (`omega^2 = CV^2`):** Section 2.6.3
+  explicitly writes that non-estimated OMEGA entries were fixed to `0.0225`
+  `(coefficient of variation of 15%)`, demonstrating that the authors converted
+  NONMEM variances using `CV% = 100 * sqrt(omega^2)` rather than the exact
+  log-normal formula `100 * sqrt(exp(omega^2) - 1)`. Under `omega^2 = (CV%/100)^2`,
+  all three estimated IIV entries in Table 5 back-convert to exact
+  3-significant-figure NONMEM `$OMEGA` values (`0.110 -> 33.17%`,
+  `0.112 -> 33.47%`, `0.919 -> 95.86%`) and reproduce the Figure 3 VPC
+  2.5th-97.5th percentile spread, whereas `log(CV^2 + 1)` (`0.1044`, `0.1062`,
+  `0.6518`) narrows the early IM 2.5th percentile relative to Figure 3. The
+  maintainers encoded `0.3317^2`, `0.3347^2`, and `0.9586^2` to preserve
+  fidelity to the authors' NONMEM OMEGA matrix.
+* **Fixed 15% IIV on `CLD`, `VP`, and `F`:** Sections 2.6.3 and 3.4.2 state
+  that IIV on the remaining PK parameters was fixed to `omega^2 = 0.0225` (15%
+  CV) to enable linear MU-referencing in SAEM. These are encoded as
+  `fixed(0.0225)` on `etalq`, `etalvp`, and `etalfdepot`. Because bioavailability
+  was modeled exponentially without a logit transform (`fdepot = exp(lfdepot + etalfdepot)`),
+  roughly a quarter of simulated virtual subjects draw `fdepot > 1`; this
+  matches the authors' linear MU-referencing implementation and reproduces the
+  upper 97.5th prediction interval in Figure 3.
+* **Body weight not retained:** Body weight (`WT`) was screened as an
+  allometric covariate (Section 2.6.3) and excluded from the final model due to
+  small sample size (`n = 4`, Section 3.4.2); it is documented in
+  `covariatesDataExcluded`. Virtual doses in this vignette use the study mean
+  body weight of 31.5 kg reported in Section 4 (`126 mg` for 4 mg/kg, `94.5 mg`
+  for 3 mg/kg).
+* **Tissue concentrations excluded:** Liver and kidney carprofen concentrations
+  measured at 48 h post-IM dosing (Table 3) were analyzed descriptively and not
+  modeled in the authors' population PK analysis.
+* **Erratum check:** No published erratum or corrigendum notice was associated
+  with `PMC9143053` / `doi:10.3390/pharmaceutics14051045` in the PMC archive as
+  of 2026-10-25.
