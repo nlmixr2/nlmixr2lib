@@ -1,0 +1,26 @@
+names:
+- L_OPIOID_pM
+type: continuous
+scope: specific
+units: pM
+description: 'Time-varying opioid-agonist effect-site (biophase) concentration in
+  picomolar (pM), supplied as a data covariate to the multi-ligand competitive mu-receptor
+  binding model. The pM unit matches the per-second Kon units (pM^-n s^-1) tabulated
+  in Mann 2022 Supplement 1 Table S2; the binding ODE inside `Mann_2022_mu_receptor_binding.R`
+  consumes this column directly. In a composed Mann 2022 chain, the upstream IV-opioid
+  PK layer (`Mann_2022_fentanyl_iv.R` or `Mann_2022_carfentanil_iv.R`) exposes its
+  effect-site `Ce_pM` as this covariate; in standalone use, the user supplies it as
+  a time-varying data column on the subject''s records. Units: picomolar.'
+source_aliases:
+- alias: Ce_pM
+  note: '`Ce_pM` (upstream PK output name when composed in-chain).'
+  from: header
+example_models: Mann_2022_mu_receptor_binding.R
+notes: 'Scope: specific because the unit choice (pM) is tied to the Mann 2022 binding-rate
+  parameterisation. A future binding model that uses nM or mg/L should register a
+  separately named canonical (e.g., `L_OPIOID_nM`) rather than reusing this name with
+  a different unit, because the binding model''s downstream math depends on the unit
+  match.'
+gloss: canonical for time-varying opioid-agonist effect-site concentration input to
+  the Mann 2022 binding layer
+section: Receptor-binding ligand selection and pharmacological-chain inputs

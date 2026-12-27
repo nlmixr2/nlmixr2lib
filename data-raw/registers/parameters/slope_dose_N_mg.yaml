@@ -1,0 +1,18 @@
+kind: pattern
+pattern: slope_dose<N>mg
+type: paper-named-param
+role: The annual (or per-time-unit) rate of change of a disease-progression endpoint
+  for patients on a fixed dose level `<N>` mg, estimated as its own parameter alongside
+  `slope_placebo` rather than as a concentration-driven or offset term. Selected by
+  a dose covariate (for example `DOSE_NINTEDANIB_MG`). Bare, untransformed scale;
+  typically negative for a declining endpoint.
+example_models:
+- Tang_2020_nintedanib_fvc.R
+- Tang_2020_nintedanib_fvcpp.R
+notes: Ratified 2026-12-07 with the Tang 2020 extraction. The `mg` unit token is part
+  of the name to keep `slope_dose50` from reading as a half-maximal-dose (`_d50` /
+  `dose50`) parameter. Keeps the printed absolute slopes as parameters; do not re-express
+  them as offsets from placebo. An additive eta on the slope shared by all arms is
+  named after `slope_placebo` (`etaslope_placebo`).
+gloss: canonical linear disease-progression slope at a fixed dose level
+section: Paper-named mechanistic parameters

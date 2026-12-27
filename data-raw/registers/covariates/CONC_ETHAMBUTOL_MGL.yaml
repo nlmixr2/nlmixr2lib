@@ -1,0 +1,26 @@
+names:
+- CONC_ETHAMBUTOL_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) ethambutol concentration in the growth medium
+  of an in-vitro antibacterial time-kill experiment, supplied as an exogenous covariate
+  that drives the bacterial-kill PD effect. Applied experimental concentration in
+  the in-vitro matrix; distinct from `Cc` and the `CP_<DRUG>` plasma-PD-driver family.
+source_aliases:
+- alias: CONC_EMB_MGL
+  note: '`CONC_EMB_MGL` -- former canonical name, renamed to the spelled-out drug
+    token to match `AUC_ETHAMBUTOL`.'
+  from: bullet
+- alias: CEMB
+  note: '`CEMB` -- used in `Clewe_2018_TB_MTP_GPDI_invitro.R` (Clewe 2018 Materials
+    and methods; static ethambutol concentration).'
+  from: bullet
+example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+notes: 'Reference: enters the kill function; set to 0 for regimens without ethambutol.
+  Specific scope because the value is bound to ethambutol and the in-vitro experimental
+  design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family
+  (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`).'
+gloss: canonical for static in-vitro ethambutol concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

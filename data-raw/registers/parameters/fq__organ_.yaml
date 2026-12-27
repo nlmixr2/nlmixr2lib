@@ -1,0 +1,11 @@
+kind: pattern
+pattern: fq_<organ>
+type: paper-named-param
+role: Blood flow to the named organ as a fraction of cardiac output, so `qplasma_<organ>
+  = fq_<organ> * (1 - hct) * qc`. One entry per organ; the set covering the organs
+  that drain directly to venous blood is expected to sum to 1. Where an organ has
+  a dual blood supply the arterial share is named explicitly (e.g. `fq_liver_arterial`)
+  and the portal share is derived from the splanchnic organs it collects.
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical fractional organ blood flow
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

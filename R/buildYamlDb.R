@@ -84,6 +84,13 @@
     }
   } else if (identical(def$type, "list")) {
     checkmate::assert_list(value, .var.name = where)
+  } else if (identical(def$type, "logical")) {
+    checkmate::assert_logical(
+      unlist(value, use.names = FALSE),
+      any.missing = FALSE,
+      len = def$len,
+      .var.name = where
+    )
   }
   invisible(NULL)
 }
@@ -130,6 +137,18 @@
     must.include = schema$required,
     .var.name = paste0(where, ": fields")
   )
+  hasNames <- !is.null(entry$names)
+  hasPattern <- !is.null(entry$pattern)
+  if (hasNames == hasPattern) {
+    stop(
+      where,
+      ": an entry declares either `names`, registering spellings, or `pattern`, ",
+      "registering a shape -- not ",
+      if (hasNames) "both" else "neither",
+      ".",
+      call. = FALSE
+    )
+  }
   for (nm in names(entry)) {
     .yamlDbCheckField(entry[[nm]], schema$fields[[nm]], paste0(where, ": ", nm))
   }
@@ -152,8 +171,9 @@
 #' @param dir Directory holding the entry files and `_schema.yaml`.
 #' @param write When `TRUE`, also save the object to `data/<data_object>.rda`.
 #' @param packageDirectory Package root, used when `write` is `TRUE`.
-#' @return A list with `entries` (keyed by name), `order` (file order) and
-#'   `schema`.
+#' @return A list with `entries` (keyed by name), `patterns` (entries that
+#'   register a shape rather than a spelling, keyed by file stem), `order`
+#'   (file order) and `schema`.
 #' @keywords internal
 #' @noRd
 buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
@@ -162,12 +182,17 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   schema <- .yamlDbSchema(dir)
   files <- .yamlDbEntryFiles(dir)
   entries <- list()
+  patterns <- list()
   order <- character()
   for (path in files) {
     entry <- yaml::read_yaml(path)
     .yamlDbCheckEntry(entry, schema, path)
-    nms <- as.character(entry$names)
     stem <- tools::file_path_sans_ext(basename(path))
+    if (is.null(entry$names)) {
+      patterns[[stem]] <- entry
+      next
+    }
+    nms <- as.character(entry$names)
     if (!identical(stem, nms[[1L]])) {
       stop(
         basename(path),
@@ -188,7 +213,7 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
     }
     order <- c(order, nms)
   }
-  out <- list(entries = entries, order = order, schema = schema)
+  out <- list(entries = entries, patterns = patterns, order = order, schema = schema)
   if (write) {
     objName <- schema$data_object
     assign(objName, out)

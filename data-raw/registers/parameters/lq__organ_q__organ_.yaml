@@ -1,0 +1,17 @@
+kind: pattern
+pattern: lq_<organ>, q_<organ>
+type: paper-named-param
+role: Absolute blood (or plasma, where the label says so) flow to the named organ
+  (volume / time). `<organ>` is spelled out in full and matches the model's own compartment
+  name. The log-transformed form takes the `l` prefix.
+source_aliases:
+- alias: Q
+  note: '`Q` -- subscripted by organ.'
+  from: bullet
+example_models:
+- Nishiyama_2019_metformin_pbpk.R
+- Abdelgawad_2025_rifampicin.R
+notes: '`fq_<organ>` is the same flow as a fraction of cardiac output `qc`. The inter-compartmental
+  clearances keep `q`, `q2`.'
+gloss: canonical organ blood flows
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

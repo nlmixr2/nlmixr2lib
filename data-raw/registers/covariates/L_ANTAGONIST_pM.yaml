@@ -1,0 +1,21 @@
+names:
+- L_ANTAGONIST_pM
+type: continuous
+scope: specific
+units: pM
+description: 'Time-varying opioid-antagonist effect-site concentration in picomolar
+  (pM), supplied as a data covariate to the multi-ligand competitive mu-receptor binding
+  model. Antagonist analogue of `L_OPIOID_pM`. In a composed Mann 2022 + Laffont 2024
+  / 2025 chain, the upstream antagonist PK layer (`Laffont_2024_naloxone` or `Laffont_2024_nalmefene`)
+  is post-processed in the vignette by (a) converting time to minutes, (b) convolving
+  plasma concentration with the Mann 2022 ke0 = 0.001774 1/s effect-site equilibration
+  (carried into Laffont 2024 Supp Table S3 unchanged for both nalmefene and naloxone),
+  and (c) converting ng/mL to pM via the antagonist''s free-base molecular weight
+  (naloxone 327.37 g/mol, nalmefene 339.43 g/mol); the resulting per-subject time
+  series is supplied as this covariate. Units: picomolar.'
+example_models: Mann_2022_mu_receptor_binding.R
+notes: 'Scope: specific. Same pM-unit / Table-S2-Kon-unit alignment requirement as
+  `L_OPIOID_pM`.'
+gloss: canonical for time-varying opioid-antagonist effect-site concentration input
+  to the Mann 2022 binding layer
+section: Envenomation / venom source

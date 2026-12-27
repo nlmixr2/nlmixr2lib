@@ -1,0 +1,21 @@
+names:
+- STUDY_NCT02283268
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the phase 3 study of recombinant von Willebrand factor
+  in patients with severe von Willebrand disease undergoing elective surgery (ClinicalTrials.gov
+  NCT02283268); 0 = patient from another study of the pooled rVWF programme. Time-fixed
+  per patient.
+reference_category: 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the
+  phase 3 on-demand study NCT01410227).
+source_aliases:
+- alias: study
+  note: '`study` -- Leebeek 2024 Supplementary Table S6 note (''the baseline FVIII
+    in study NCT02283268 (surgery) was 18% lower'').'
+  from: bullet
+example_models: Leebeek_2024_vonicogAlfa.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier.
+gloss: canonical for the phase 3 rVWF elective-surgery study NCT02283268 indicator
+section: Formulation / assay / study

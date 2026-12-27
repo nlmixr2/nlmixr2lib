@@ -1,0 +1,15 @@
+names:
+- ff_vl
+role: Fat fraction of the vastus lateralis muscle measured by single-voxel MR spectroscopy,
+  fat / (fat + water) peak area, as a fraction from 0 to 1. A disease-progression
+  output for muscular dystrophies, where fat replaces muscle as the disease advances.
+source_aliases:
+- alias: FFVL
+  note: '`FFVL` -- Kim 2023.'
+  from: header
+example_models: Kim_2023_DMD_6MWD_FFVL.R
+notes: A fraction, not a percentage. Further muscles extend the pattern as `ff_<muscle>`
+  (`ff_sol`); the matching baseline covariate is `FF_<MUSCLE>_BL`. Distinct from `steatosis`,
+  a hepatic histology grade.
+gloss: canonical vastus lateralis muscle fat fraction output
+section: Paper-specific PD-endpoint output states

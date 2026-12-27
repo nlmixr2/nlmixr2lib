@@ -1,0 +1,26 @@
+kind: pattern
+pattern: bl_<species>
+type: paper-named-param
+role: 'Level of a named species before the model''s time course begins, in that species''
+  own units: a biomarker or cytokine concentration, a cell count, a clotting-factor
+  activity, a metabolite pool. `<species>` is the species spelled out, matching the
+  compartment or analyte it belongs to (`bl_glucose`, `bl_vegf`, `bl_coagulation_factor_ii`,
+  `bl_mevalonate_pp`). The log-transformed `lbl_<species>` form is used in `ini()`
+  where the source reports an exponential typical value.'
+example_models:
+- Besbassi_2026_blinatumomab_qsp.R
+- Palmer_2014_anakinra_qsp.R
+- Benson_2017_cholesterol_qsp.R
+- Rong_2010_telaprevir.R
+notes: 'Registered 2026-12-26, recording a name shape already in use for 206 distinct
+  species across 92 models, of which 157 had been carried in `inst/references/unregistered-parameter-names.txt`
+  and are deleted from it by this entry. Distinct from `rbase` / `lrbase`, which is
+  the baseline of the single PD, turnover or endogenous state a model''s observation
+  is written against: `rbase` answers "the baseline of the thing being measured",
+  `bl_<species>` names the starting level of one species among many in a mechanistic
+  network, and a QSP model routinely carries dozens of the latter and no instance
+  of the former. Distinct from `lrbase_target`, the baseline of a TMDD target or ligand.
+  A species whose baseline is estimated rather than fixed still uses this name; the
+  distinction is the role, not whether the value is fitted.'
+gloss: canonical baseline level of a named species
+section: Paper-named mechanistic parameters

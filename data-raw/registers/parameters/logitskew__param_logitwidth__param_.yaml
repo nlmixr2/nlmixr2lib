@@ -1,0 +1,27 @@
+kind: pattern
+pattern: logitskew_<param>, logitwidth_<param>
+type: paper-named-param
+role: 'The two estimated shape parameters of a logit transformation applied to the
+  *interindividual* random effect of `<param>`, used when the eta distribution is
+  skewed and bounded rather than normal. The individual value is `<param>_i = <param>
+  + (expit(logitskew_<param> + eta<param>) - expit(logitskew_<param>)) * logitwidth_<param>`:
+  `logitskew_<param>` (signed, on the logit scale) sets the skewness by choosing where
+  on the logistic curve the typical subject sits, and `logitwidth_<param>` (in the
+  units of `<param>`) sets the width of the bounded range that individual values can
+  span. Both are structural THETAs in `ini`, wrapped in `fixed` only when the paper
+  fixed them; the transform is written out explicitly in `model` because rxode2 cannot
+  attach it to an eta.'
+source_aliases:
+- alias: LGT1
+  note: '`LGT1` (skewness), `LGT2` (width) -- Du 2026 Table 2 and Data S1 (`THETA(7)`,
+    `THETA(8)`).'
+  from: bullet
+example_models: Du_2026_cendakimab.R
+notes: Name the pair after the parameter whose eta is transformed, spelled as that
+  parameter appears in `ini()` (so `logitskew_logitrbase` transforms `etalogitrbase`),
+  as for `boxcox_<param>`. Distinct from `boxcox_<param>`, which is a one-parameter
+  power transform of `exp(eta)`; the logit form is bounded on both sides. The `logit`
+  in the prefix names the transform, not the scale the parameter is reported on.
+gloss: canonical shape parameters of a logit-transformed interindividual random-effect
+  distribution
+section: Nested (multi-level) random effects

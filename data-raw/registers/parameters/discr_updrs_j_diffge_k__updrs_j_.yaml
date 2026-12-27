@@ -1,0 +1,24 @@
+kind: pattern
+pattern: discr_updrs<j>, diffge<k>_updrs<j>
+type: paper-named-param
+role: 'Item characteristic curve parameters of item `j` (1-68, the `ITEM_MDSUPDRS`
+  coding) in a graded-response IRT model: `P(score >= k) = expit(discr_updrs<j> *
+  (D - diffge<k>_updrs<j>))`, where `D` is the latent disability. `discr_` is the
+  discrimination (slope) `a_j`; `diffge<k>_` is the difficulty `b_jk`, the disability
+  at which the probability of a score of at least `k` is 0.5. The difficulties are
+  ABSOLUTE thresholds on the latent scale and are non-decreasing in `k`, not increments.
+  Kept on the bare scale as printed; usually all `fixed()`, since they are estimated
+  once and reused.'
+source_aliases:
+- alias: a_j
+  note: '`a_j`, `b_j,k` -- Gottipati 2017 Methods and ESM Appendix I.'
+  from: header
+example_models: Gottipati_2017_parkinson_irt.R
+notes: The `ge<k>` token says which cumulative probability the threshold belongs to,
+  so a reader cannot mistake it for an increment (the `logitstep<m>` and Valitalo
+  `diff_<item>_<m>` thresholds are increments). The instrument token `updrs` and the
+  item number go last so that other instruments can follow as `discr_<instrument><j>`
+  / `diffge<k>_<instrument><j>`.
+gloss: canonical 2PL graded-response item parameters of an MDS-UPDRS item response
+  theory model
+section: Paper-named mechanistic parameters

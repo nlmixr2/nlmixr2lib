@@ -1,0 +1,21 @@
+names:
+- ndmace
+role: Acetamiprid-N-desmethyl (ACE-DEM), the principal CYP450-mediated N-demethylated
+  metabolite of the neonicotinoid insecticide acetamiprid. It is the specific urinary
+  biomarker of acetamiprid exposure used in human biomonitoring and persists far longer
+  than the parent (detectable in urine to 96 h versus < 24 h for acetamiprid), so
+  toxicokinetic and reverse-dosimetry models carry it explicitly as a full metabolite
+  sub-model. Used as the compartment suffix (`venous_ndmace`, `liver_ndmace`, `urine_ndmace`,
+  `a_urine_ndmace`), the observation suffix (`Cc_ndmace`, `Curine_ndmace`), the clearance
+  / partition / binding parameter suffix (`lcl_renal_ndmace`, `lcl_met_ndmace`, `lkp_<tissue>_ndmace`,
+  `fu_ndmace`, `bpr_ndmace`); acetamiprid itself, as the parent, keeps the bare canonical
+  names.
+example_models: Wieland_2026_acetamiprid_pbpk.R
+notes: Follows the `ndm<drug>` contraction established by `ndmsel` (N-desmethyl-selumetinib),
+  `ndmima` (N-desmethyl-imatinib), `ndmclb` (N-desmethylclobazam), `ndmenz` (N-desmethyl-enzalutamide)
+  and `ndmsil` (N-desmethyl-sildenafil), so the suffix reads as `n-desmethyl-ace`.
+  The paper-literal `acedem` was rejected because the metabolite-suffix register keeps
+  the `ndm`-prefix family reading over paper abbreviations (maintainers' ruling 2026-12-24).
+  Ratified by the maintainers 2026-12-24 (PMC13453981, sidecar q1 option A).
+gloss: canonical N-desmethyl-acetamiprid suffix
+section: Metabolite / sibling-drug / payload suffixes

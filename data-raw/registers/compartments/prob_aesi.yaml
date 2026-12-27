@@ -1,0 +1,25 @@
+names:
+- prob_aesi
+role: Probability (0..1) that a patient experiences **any-grade** adverse event of
+  special interest (AESI), in a static landmark exposure-safety logistic model. The
+  AESI list is sponsor-defined per drug; for an immune checkpoint inhibitor it is
+  dominated by immune-mediated events (pneumonitis, hepatitis, colitis, endocrinopathies,
+  rash, infusion-related reactions and similar), which is why it is kept separate
+  from all-cause composites such as `prob_teae_grade3` or `prob_aeg34`.
+source_aliases:
+- alias: AESI
+  note: '`AESI`, `any-grade AESI`, `AESI occurrence`.'
+  from: header
+example_models:
+- Shemesh_2020_atezolizumab_aesi_auc.R
+- Shemesh_2020_atezolizumab_aesi_ctrough.R
+- Shemesh_2020_atezolizumab_aesi_cmax.R
+- Morrissey_2019_atezolizumab_aesi_auc.R
+- Morrissey_2019_atezolizumab_aesi_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Because
+  the AESI definition is drug- and programme-specific, compare an AESI model only
+  with others from the same sponsor programme; record the severity window (any grade
+  versus grade >= 3) in the model description, since a severe-AESI endpoint would
+  be a separate output.
+gloss: canonical adverse-event-of-special-interest probability output
+section: Paper-specific PD-endpoint output states

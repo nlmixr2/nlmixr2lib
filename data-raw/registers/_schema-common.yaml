@@ -1,35 +1,51 @@
-# Fields every register entry may carry, whatever the register. A register's own
-# _schema.yaml extends these; it never contradicts them.
+# Fields every register entry may carry, whatever the register. A register's
+# own _schema.yaml extends these; it never contradicts them.
 #
 # `names` is a LIST, never a comma-separated string: a heading written as one
 # string is how every narrowed multi-name heading lost names to a stale merge.
 # `type_qualifier` is a FIELD, not a parenthetical inside `type`: four readers
-# used to split `stratum-level (measurability)` with four regexes, three of which
-# had drifted apart.
+# used to split `stratum-level (measurability)` with four regexes, three of
+# which had drifted apart.
+#
+# An entry declares either `names` (a canonical) or `pattern` (a placeholder
+# form such as `lkp_<tissue>`, which registers a shape rather than a spelling).
 fields:
   names:
     type: character
     min_len: 1
-    pattern: "^[A-Za-z][A-Za-z0-9_]*$"
+    pattern: "^[A-Za-z0-9_][A-Za-z0-9_]*$"
   name_notes:
     type: list
     comment: one gloss per name, for a multi-name entry; keys must be in `names`
+  kind:
+    type: character
+    len: 1
+    choices: [pattern, enumeration, policy]
+    comment: absent for a canonical; set for an entry that registers a shape or states a rule
   pattern:
     type: character
     len: 1
-    comment: a placeholder form such as fvol_<organ>; entries that match it are registered
-  type:
-    type: character
-    len: 1
+    comment: the placeholder form, e.g. lkp_<tissue>; entries matching it are registered
   type_qualifier:
     type: character
     len: 1
   source_aliases:
     type: list
-    comment: each item {alias, model?, note?}; an alias is a spelling a paper used
+    comment: each item {alias, note?, from?}; an alias is a spelling a source paper used
   example_models:
     type: character
     pattern: "[.]R$"
   notes:
     type: character
+    len: 1
+  gloss:
+    type: character
+    len: 1
+    comment: the one-line heading gloss the markdown register carried
+  section:
+    type: character
+    len: 1
+    comment: the grouping the markdown register filed this entry under
+  deprecated:
+    type: logical
     len: 1

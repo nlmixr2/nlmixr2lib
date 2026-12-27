@@ -1,0 +1,41 @@
+names:
+- e_infusion_k12
+- e_infusion_k21
+- e_infusion_k_peripheral1_peripheral2
+- e_infusion_0to15_k_peripheral1_peripheral2
+- e_infusion_15to20_k_peripheral1_peripheral2
+- e_infusion_20toend_k_peripheral1_peripheral2
+- e_infusion_15toend_k_peripheral1_peripheral2
+- e_postinfusion_0to20_k_peripheral1_peripheral2
+type: paper-named-param
+role: 'Dimensionless log-scale (exponential) shifts multiplying a rate constant (`k12`,
+  `k21`, or `k_peripheral1_peripheral2`) during a time window defined relative to
+  the start and end of an intravenous infusion (`tad(central)` versus `TINF * 60`
+  when time is in minutes): `e_infusion_<param>` applies throughout the ongoing infusion
+  (`tad(central) < TINF * 60`); boundary-labelled `e_infusion_0to15_<param>`, `e_infusion_15to20_<param>`,
+  `e_infusion_20toend_<param>`, and `e_infusion_15toend_<param>` apply over the named
+  sub-windows in minutes from infusion start; `e_postinfusion_0to20_<param>` applies
+  for 0-20 min after the end of the infusion (`TINF * 60 <= tad(central) < TINF *
+  60 + 20`).'
+source_aliases:
+- alias: dK21dTimecov1
+  note: '`dK21dTimecov1` (`e_infusion_k21`), `dk23dTimeCov3` (`e_infusion_0to15_k_peripheral1_peripheral2`,
+    `e_infusion_15to20_k_peripheral1_peripheral2`, `e_infusion_20toend_k_peripheral1_peripheral2`,
+    `e_postinfusion_0to20_k_peripheral1_peripheral2`), `dk23dCov11` (`e_infusion_k_peripheral1_peripheral2`),
+    `dk23dCov31` (`e_infusion_0to15_k_peripheral1_peripheral2`), `dk23dCov32` (`e_infusion_15toend_k_peripheral1_peripheral2`),
+    `dK12dUnderefte` (`e_infusion_k12`) -- Hahn 2024 Supplementary Material Sections
+    7, 9, 10, 13, 14, and 15.'
+  from: bullet
+example_models:
+- Hahn_2024_crystalloid_1000_2000mL.R
+- Hahn_2024_crystalloid_2000_2700mL.R
+- Hahn_2024_crystalloid_fast.R
+- Hahn_2024_crystalloid_anaesthesia.R
+- Hahn_2024_crystalloid_haemorrhage.R
+- Hahn_2024_crystalloid_inflammation.R
+notes: Ratified 2026-12-19 (PMC11387178). `infusion` and `postinfusion` are spelled
+  out (avoiding `_inf`, which denotes an asymptote in `lka_postdosefast_inf` and `fdepot_exp_inf`).
+  Window boundaries are evaluated as literals in `model()` against `tad(central)`
+  and `TINF`; no separate binary `INFUSING` dataset column is required.
+gloss: canonical infusion-window exponential covariate effects on rate constants
+section: Paper-named mechanistic parameters

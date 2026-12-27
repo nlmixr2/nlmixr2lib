@@ -1,0 +1,24 @@
+kind: pattern
+pattern: k_apop_<celltype>
+type: paper-named-param
+role: First-order rate constant for apoptosis of one named cell population (1 / time).
+  `<celltype>` is the cell spelled out, matching the compartment it empties where
+  the model has one (`k_apop_beta_cell`, `k_apop_macrophage`).
+source_aliases:
+- alias: ka
+  note: '`ka` -- papers that use the generic rate-constant letter for apoptosis; collides
+    with the absorption `ka` and is never carried through (Palmer 2014 Table S2, Yang
+    2019 after Tran et al. 2001).'
+  from: bullet
+example_models:
+- Palmer_2014_anakinra_qsp.R
+- Yang_2019_silverNanoparticle34nm_pbpk.R
+- Yang_2019_silverNanoparticle60nm_pbpk.R
+notes: 'Registered 2026-12-26, the cell type carried in the name rather than the label
+  because two models already needed different ones. Follows `kdeg_<organ>`. Distinct
+  from `kphag`, the uptake of a target BY a phagocyte, which this entry''s macrophage
+  case reverses: `kphag` fills the macrophage pool and `k_apop_macrophage` empties
+  it. Distinct from the general turnover `kdeg`, which is the constitutive loss of
+  a synthesis/degradation pool rather than programmed cell death.'
+gloss: canonical first-order apoptosis rate constant of a named cell type
+section: Paper-named mechanistic parameters

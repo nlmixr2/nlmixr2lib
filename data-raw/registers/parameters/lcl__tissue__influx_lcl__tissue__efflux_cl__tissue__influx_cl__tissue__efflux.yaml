@@ -1,0 +1,34 @@
+kind: pattern
+pattern: lcl_<tissue>_influx, lcl_<tissue>_efflux, cl_<tissue>_influx, cl_<tissue>_efflux
+type: log-transformed-pk
+role: 'Influx / efflux permeation clearance pair across a membrane INSIDE a resolved
+  tissue, i.e. between two named sub-spaces of one organ rather than between plasma
+  and a tissue (volume / time). Destination-suffixed members of the bare `lclin` /
+  `lclef` pair, added for the same reason the `lq_<destination>` family exists: bare
+  `lclin` / `lclef` are scoped to "plasma central to a tissue ECF compartment", so
+  a transfer whose donor is itself a tissue sub-space needs its own token or a reader
+  will mis-assign the donor compartment.'
+example_models:
+- Yoshii_2016_acotiamide_rat_pbpk.R
+- Dias_2026_vildagliptin_rat.R
+- Dias_2026_vildagliptin_human.R
+- Liu_2026_vancomycin.R
+- Levitt_2023_bilirubin.R
+notes: 'The two legs are independent, not a single clearance applied in both directions
+  -- in the founding example influx exceeds efflux by a factor of 29, which is what
+  makes the drug accumulate in the organ. A permeation clearance of this kind is typically
+  a *permeability-surface-area product multiplied by a free fraction*, so it is blood-flow
+  independent; that independence is the usual published evidence for carrier-mediated
+  rather than perfusion-limited uptake, and it is why such a model carries this pair
+  ALONGSIDE `lq_<organ>` rather than instead of it. **Second use: plasma central to
+  more than one named tissue.** A compartmental model in which plasma `central` exchanges
+  with two or more named tissue compartments, each through its own influx and efflux
+  clearance (typically microdialysis models sampling several tissues), cannot use
+  the bare `lclin` / `lclef` pair, which names only one tissue. There the suffix names
+  the tissue compartment that exchanges with `central`: `clin_<tissue>` moves drug
+  from `central` into `<tissue>` (`clin_<tissue> / vc * central`) and `clef_<tissue>`
+  moves it back (`clef_<tissue> / v_<tissue> * <tissue>`). Read the donor of each
+  leg off the model''s ODEs: in this use it is always `central`, whereas in the founding
+  PBPK use it is another sub-space of the same organ.'
+gloss: canonical destination-suffixed permeation clearance pair
+section: Log-transformed structural PK parameters

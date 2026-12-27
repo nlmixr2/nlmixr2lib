@@ -1,0 +1,12 @@
+kind: pattern
+pattern: frac_cl_<component>
+type: paper-named-param
+role: Fraction (0-1) of the normal value of the clearance arm `cl_<component>` that
+  remains in a pathology, applied as `cl_<component> <- exp(lcl_<component>) * frac_cl_<component>`
+  (1 = normal). `<component>` is a registered clearance-component token.
+example_models: Levitt_2023_bilirubin.R
+notes: The source tables call these a "fractional decrease" but tabulate the fraction
+  REMAINING (0.1 = one tenth of normal); the canonical name follows the arithmetic.
+  Ratified 2026-12-10 with the Levitt 2023 extraction.
+gloss: canonical fraction of a normal clearance arm remaining in a disease state
+section: Paper-named mechanistic parameters

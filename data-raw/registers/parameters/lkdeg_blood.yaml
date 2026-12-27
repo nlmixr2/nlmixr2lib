@@ -1,0 +1,24 @@
+names:
+- lkdeg_blood
+- kdeg_blood
+type: paper-named-param
+role: 'Organ-resolved members of `kdeg`: first-order degradation rate constant (1
+  / time) of a carrier (nanoparticle) in every pool of the named organ (vascular `<organ>_vas`,
+  endothelial-bound `<organ>_ec`, tissue `<organ>`); `kdeg_blood` applies to the venous
+  and arterial blood (`venous`, `arterial`). The `<organ>` token is a canonical bare
+  organ compartment name.'
+source_aliases:
+- alias: Kdeg_i
+  note: '`Kdeg_i`, `K_i_deg` -- Glass 2022 Equations 5-7 and Supplementary Table S4.'
+  from: bullet
+- alias: Kdeg_vein
+  note: '`Kdeg_vein`, `Kdeg_art`, `K_deg_vein` -- Glass 2022 Equations 3, 4, 8 and
+    9.'
+  from: bullet
+example_models:
+- Glass_2022_icam1Nanoparticle_modelA_mouse.R
+- Glass_2022_icam1Nanoparticle_modelB_mouse.R
+- Glass_2022_icam1Nanoparticle_branched_mouse.R
+notes: Use bare `kdeg` when a model has one degradation rate.
+gloss: canonical per-organ and blood degradation rate constants of a carrier
+section: Paper-named mechanistic parameters

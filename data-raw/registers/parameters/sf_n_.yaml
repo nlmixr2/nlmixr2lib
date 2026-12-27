@@ -1,0 +1,28 @@
+kind: pattern
+pattern: sf<n>
+type: paper-named-param
+role: Estimated multiplicative correction factor applied to a *bottom-up predicted*
+  unbound tissue:plasma partition coefficient, shared by a cluster of PBPK tissues
+  and numbered `sf1`, `sf2`, `sf3`, `sf4`,... (log-transform prefix `lsf<n>`). Unitless.
+  Implements `Kpu_i = Kpu_pred,i * SF_cluster(i)`, where `Kpu_pred,i` comes from a
+  mechanistic tissue-composition model (Rodgers and Rowland, Poulin and Theil, Berezhkovskiy,...)
+  evaluated inside `model()`. The scalar therefore *quantifies the systematic bias*
+  of the bottom-up prediction instead of discarding it, which is what makes this parameterisation
+  attractive for interspecies translation (the bias is assumed to be conserved across
+  species while the composition inputs change).
+source_aliases:
+- alias: SF1
+  note: '`SF1`.. `SF4` -- Yau 2023 Table 2 / Table S6 and Eq 10.'
+  from: bullet
+example_models:
+- Yau_2023_diazepam_pbpk_scalar_human.R
+- Yau_2023_diazepam_pbpk_scalar_rat.R
+notes: A value of 1 means the bottom-up prediction needs no correction, so `sf<n>`
+  estimates are directly interpretable as fold-bias. Do NOT reuse `sf<n>` for a generic
+  "scaling factor" on a non-partition-coefficient parameter -- allometric exponents
+  use `e_wt_<param>`, and covariate multipliers use the wider `e_<cov>_<param>` family
+  that `e_wt_<param>` belongs to. Paired with the `kpurr_<tissue>` derived `model`
+  quantities in the founding examples. Introduced 2026-07-26 with the Yau 2023 diazepam
+  PBPK extraction.
+gloss: canonical clustered Kpu scaling factor
+section: Paper-named mechanistic parameters

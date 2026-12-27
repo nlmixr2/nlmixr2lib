@@ -1,0 +1,23 @@
+kind: enumeration
+pattern: fdar0 ... fdar8
+type: paper-named-param
+role: Fraction (unitless, 0-1) of the administered antibody-drug-conjugate amount
+  that is present as the DAR`n` species in the dosing solution, usually measured by
+  hydrophobic interaction chromatography. A DAR-resolved model doses the total antibody
+  amount into every `dar<n>_central` and splits it with `f(dar<n>_central) <- fdar<n>`,
+  so the members of one model sum to 1. Carried bare on the linear scale and normally
+  `fixed()`, because the composition is a measured product attribute; a species absent
+  from the product is `fixed(0)` rather than omitted, so the batch composition can
+  be changed through `ini()`.
+source_aliases:
+- alias: F_DARn
+  note: '`F_DARn` -- Pouzin 2022 Table 4.'
+  from: bullet
+example_models:
+- Lu_2015_dcds5017a_cyno.R
+- Pouzin_2022_tusamitamab.R
+notes: Distinct from [[mdar]], the drug product's *mean* payload load (`sum(n * fdar<n>)`),
+  which a model that does not resolve DAR species uses in place of the full distribution.
+  Ratified by the maintainers 2026-11-25.
+gloss: canonical fraction of an ADC dose present as each DAR species
+section: Paper-named mechanistic parameters

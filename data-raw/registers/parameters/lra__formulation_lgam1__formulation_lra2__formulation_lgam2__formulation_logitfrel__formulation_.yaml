@@ -1,0 +1,31 @@
+kind: pattern
+pattern: lra_<formulation>, lgam1_<formulation>, lra2_<formulation>, lgam2_<formulation>,
+  logitfrel_<formulation>
+type: log-transformed-pk
+role: 'One fixed double-Weibull dissolution set per formulation, in a model that carries
+  several formulations'' in vitro release functions at once and picks one with `FORM_<drug>_<formulation>`
+  indicators. Each member is the registered `lra` / `lgam1` / `lra2` / `lgam2` / `logitfrel`
+  parameter with a lowercase formulation token appended; inside `model()` the selected
+  set is assembled into the bare `ra` / `gam1` / `ra2` / `gam2` / `frel` (e.g. `ra
+  <- exp(lra_slow) * form_slow + exp(lra_medium) * FORM_METHYLPHENIDATE_MEDIUM + ...`).
+  Founding members: `lra_slow`, `lgam1_slow`, `lra2_slow`, `lgam2_slow`, `logitfrel_slow`
+  and the `_medium` / `_fast` counterparts.'
+source_aliases:
+- alias: TD
+  note: '`TD`, `SS`, `TD1`, `SS1`, `FF` assigned per subject ID -- Gomeni 2019 NONMEM
+    control stream (`IF(ID.EQ.1) THEN TD=0.186 ...`) and Table S2; `ra = 1 / TD`,
+    `ra2 = 1 / TD1`.'
+  from: bullet
+example_models:
+- Gomeni_2019_methylphenidate_ivivc.R
+- Hopkins_2024_amisulpride.R
+notes: Ratified by the maintainers 2026-11-25 with the Gomeni 2019 extraction, together
+  with the `FORM_<drug>_<formulation>` switches that select among the sets. Use this
+  form when the formulations' sets are part of one fitted model (here, an IVIVC fitted
+  jointly to all three formulations). A model of a single formulation, or one whose
+  other formulations are hypothetical test products, keeps the unsuffixed names and
+  documents the alternatives as `ini()` overrides (`Han_2023_budesonide_dissolution.R`).
+  The formulation token is lowercase and names the product variant as the paper does
+  (`slow`, `cr10`, `mups30`).
+gloss: canonical formulation-suffixed fixed in vitro Weibull dissolution sets
+section: Log-transformed structural PK parameters

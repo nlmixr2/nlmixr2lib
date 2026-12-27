@@ -1,0 +1,20 @@
+kind: pattern
+pattern: lv_<organ>, v_<organ>
+type: paper-named-param
+role: Absolute volume of the named organ, tissue or fluid (volume, or volume per kg
+  where the source gives one and the label says so). `<organ>` is spelled out in full
+  and matches the model's own compartment name; a sub-space follows it (`v_liver_interstitial`,
+  `v_jejunum_lumen`, `v_brain_vascular`). The log-transformed form takes the `l` prefix.
+source_aliases:
+- alias: V
+  note: '`V` -- subscripted by organ.'
+  from: bullet
+example_models:
+- Hu_2022_mAb_pbpk.R
+- Nishiyama_2019_metformin_pbpk.R
+notes: '`fvol_<organ>` is the same volume as a fraction of body weight. A trailing
+  `_ml` marks an `ini()` value in mL where `model()` holds the scaled volume in L
+  under the plain name. The compartmental volumes keep their own names (`vc`, `vp`,
+  `vp2`).'
+gloss: canonical organ volumes
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

@@ -1,0 +1,12 @@
+kind: pattern
+pattern: cal_int_<assay>
+type: paper-named-param
+role: Intercept of the linear recalibration described under `cal_slope_<assay>`, in
+  the units of the observation.
+source_aliases:
+- alias: alpha
+  note: '`alpha` -- Siebinga 2023 Equation 1.'
+  from: bullet
+example_models: Siebinga_2023_lu177psma617.R
+gloss: canonical assay cross-calibration intercept
+section: Paper-named mechanistic parameters
