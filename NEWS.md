@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yoneyama 2022 BCMA-targeting bispecific T-cell engager physiologically-based two-pore mPBPK/QSP translational platform ([doi:10.1371/journal.pcbi.1009715](https://doi.org/10.1371/journal.pcbi.1009715)) -- seven models covering in vitro cytotoxicity (PF-06863135, AMG420), mouse simplified two-pore mPBPK (mAb, dAb2), human `[89Zr]AMG211` PET biodistribution, and human multiple myeloma immune-synapse QSP (PF-06863135, AMG420).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
