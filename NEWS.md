@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Takita 2022 coproporphyrin I and pitavastatin OATP1B PBPK models in chronic kidney disease ([doi:10.1002/cpt.2672](https://doi.org/10.1002/cpt.2672)) -- adults with normal renal function to severe CKD. Two files: `Takita_2022_coproporphyrin_I_rifampicin_pbpk` (endogenous OATP1B biomarker with a jointly-fitted rifampicin perpetrator) and `Takita_2022_pitavastatin_pbpk` (selective OATP1B clinical probe).
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.

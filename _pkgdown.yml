@@ -11882,6 +11882,8 @@ navbar:
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
       - text: "Pitavastatin eltrombopag pbpk (Carter 2020)"
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
+      - text: "Pitavastatin pbpk (Takita 2022)"
+        href: articles/Takita_2022_coproporphyrin_I.html
       - text: "Pixavir (Yang 2026)"
         href: articles/Yang_2026_pixavir.html
       - text: "PlasmalyteA cat (Yang 2025)"
@@ -21047,6 +21049,7 @@ articles:
   - articles/Takita_2020_creatinine
   - articles/Takita_2020_enterocyteTurnover_qsp
   - articles/Takita_2021_coproporphyrin_I
+  - articles/Takita_2022_coproporphyrin_I
   - articles/Talke_2018_dexmedetomidine
   - articles/Tam_2011_antimicrobial_dosing_intensity
   - articles/Tamai_2017_lenvatinib
