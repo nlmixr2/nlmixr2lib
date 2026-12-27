@@ -3794,12 +3794,28 @@ navbar:
         href: articles/Moein_2022_etrolizumab.html
       - text: "Etrolizumab (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
+      - text: "Etrolizumab hibiscus induction clinrem (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab hibiscus induction endoimp (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab hickory induction clinrem (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab hickory induction endoimp (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab hickory maintenance clinrem (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab hickory maintenance endoimp (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
       - text: "Etrolizumab induction clinrem (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
       - text: "Etrolizumab induction endoimp (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
       - text: "Etrolizumab induction endorem (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
+      - text: "Etrolizumab laurel maintenance clinrem (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
+      - text: "Etrolizumab laurel maintenance endoimp (Kassir 2022)"
+        href: articles/Kassir_2022_etrolizumab.html
       - text: "Etrolizumab maintenance clinrem (Moein 2025)"
         href: articles/Moein_2025_etrolizumab.html
       - text: "Etrolizumab maintenance endoimp (Moein 2025)"
@@ -12990,6 +13006,7 @@ articles:
   - articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat
   - articles/Kassem_2021_candesartan
   - articles/Kassir_2014_tacrolimus
+  - articles/Kassir_2022_etrolizumab
   - articles/Kastrissios_2006_apricoxib
   - articles/Kastrissios_2012_managlinatDialanetil
   - articles/Kata_2025_ganciclovir

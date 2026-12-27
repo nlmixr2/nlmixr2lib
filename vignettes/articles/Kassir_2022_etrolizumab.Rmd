@@ -1,0 +1,856 @@
+---
+title: "Etrolizumab exposure-response in ulcerative colitis (Kassir 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etrolizumab exposure-response in ulcerative colitis (Kassir 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kassir 2022 contributes **eight** independently fitted landmark logistic
+exposure-response (ER) models to the library, spanning four phase III
+study-phase analysis cohorts and two clinical efficacy endpoints (clinical
+remission and endoscopic improvement) in patients with moderately-to-severely
+active ulcerative colitis (UC). All eight models share this validation article.
+
+```{r model-header, echo = FALSE, results = "asis"}
+m1 <- rxode2::rxode(readModelDb("Kassir_2022_etrolizumab_hibiscus_induction_clinrem"))
+cat("* **Citation:** ", m1$reference, "\n", sep = "")
+cat("\n* **Representative description:** ", m1$description, "\n", sep = "")
+```
+
+* **Article:** <https://doi.org/10.1002/psp4.12840> (PMCID: PMC9469693, PMID: 35789549)
+* **Companion population PK model:** <https://doi.org/10.1002/psp4.12846>,
+  packaged in this library as `modellib("Moein_2022_etrolizumab")`. All eight
+  ER models use the individual predicted etrolizumab trough concentration at
+  week 4 of induction (`Ctrough,wk4`, passed as the `CTROUGH` data column) from
+  that population PK model.
+* **Supplements:** Figures S1-S2 and Tables S1-S8. The supplementary tables are
+  **load-bearing**: main-text Table 1 prints only the eight ER slopes
+  (truncated to two decimal places), whereas Tables S5-S8 report the complete
+  three-significant-figure parameter sets (probability-scale intercepts, ER
+  slopes, and all five prespecified covariate effects) for the final
+  covariate-adjusted models, and Tables S1-S4 provide the baseline demographic
+  and covariate distributions.
+
+```{r model-family, echo = FALSE}
+er_meta <- tibble::tribble(
+  ~model,                                               ~study,         ~phase,        ~tnf_status,       ~n_subj, ~endpoint,               ~source_table,
+  "Kassir_2022_etrolizumab_hibiscus_induction_clinrem", "HIBISCUS I/II","Induction (wk 10)",  "TNF-naive",       429L,    "Clinical remission",    "Table S5",
+  "Kassir_2022_etrolizumab_hibiscus_induction_endoimp", "HIBISCUS I/II","Induction (wk 10)",  "TNF-naive",       429L,    "Endoscopic improvement","Table S5",
+  "Kassir_2022_etrolizumab_hickory_induction_clinrem",  "HICKORY",      "Induction (wk 14)",  "TNF-experienced", 476L,    "Clinical remission",    "Table S6",
+  "Kassir_2022_etrolizumab_hickory_induction_endoimp",  "HICKORY",      "Induction (wk 14)",  "TNF-experienced", 476L,    "Endoscopic improvement","Table S6",
+  "Kassir_2022_etrolizumab_hickory_maintenance_clinrem","HICKORY",      "Maintenance (wk 66)","TNF-experienced", 226L,    "Clinical remission",    "Table S7",
+  "Kassir_2022_etrolizumab_hickory_maintenance_endoimp","HICKORY",      "Maintenance (wk 66)","TNF-experienced", 226L,    "Endoscopic improvement","Table S7",
+  "Kassir_2022_etrolizumab_laurel_maintenance_clinrem", "LAUREL",       "Maintenance (wk 62)","TNF-naive",       210L,    "Clinical remission",    "Table S8",
+  "Kassir_2022_etrolizumab_laurel_maintenance_endoimp", "LAUREL",       "Maintenance (wk 62)","TNF-naive",       210L,    "Endoscopic improvement","Table S8"
+)
+
+er_meta |>
+  dplyr::rename(
+    "Model" = model,
+    "Study" = study,
+    "Phase" = phase,
+    "Prior TNF status" = tnf_status,
+    "N" = n_subj,
+    "Endpoint" = endpoint,
+    "Source table" = source_table
+  ) |>
+  knitr::kable(caption = "The eight landmark exposure-response models extracted from Kassir 2022.")
+```
+
+# Population
+
+The analyses pooled clinical outcome data and model-predicted exposures across
+four randomized, double-blind, placebo-controlled phase III UC trials of
+etrolizumab 105 mg subcutaneous (SC) every 4 weeks (Q4W):
+
+* **HIBISCUS I/II induction (N = 429, TNF-naive, week 10; Tables S1-S2):**
+  Adults aged 18.0-79.0 years (median 38.0), body weight 42.0-142 kg (median
+  70.0), 54.3% female, 62.0% left-sided colitis and 38.0% extensive/pancolitis,
+  71.8% never smokers, 24.2% previous smokers, and 3.96% current smokers.
+  Baseline medians: albumin 42.0 g/L, CRP 3.20 mg/L, fecal calprotectin
+  1450 ug/g, total Mayo Clinic Score (MCS) 9.00. The active-comparator
+  adalimumab arm was excluded from ER modeling.
+* **HICKORY induction cohort 2 (N = 476, TNF-experienced, week 14; Tables S1-S2):**
+  Adults aged 18.0-76.0 years (median 38.0), body weight 39.7-156 kg (median
+  72.0), 58.2% female, 51.3% left-sided colitis, 48.5% extensive/pancolitis,
+  65.3% never smokers, 27.9% previous smokers, and 6.72% current smokers.
+  Baseline medians: albumin 40.0 g/L, CRP 5.10 mg/L, fecal calprotectin
+  1650 ug/g, MCS 9.00. Open-label cohort 1 was excluded from induction ER.
+* **HICKORY maintenance (N = 226, TNF-experienced, week 66; Tables S3-S4):**
+  Responder-enriched set combining cohorts 1 and 2 patients who achieved a
+  clinical response at week 14 of etrolizumab induction and were re-randomized
+  1:1 to etrolizumab 105 mg SC Q4W or placebo for 52 weeks (placebo-induction
+  responders continuing blinded placebo were excluded). Age 18.0-75.0 years
+  (median 39.0), weight 42.0-141 kg (median 74.1), 56.2% female, 66.8% never
+  smokers, 28.3% previous, 4.87% current. Baseline medians: albumin 41.0 g/L,
+  CRP 4.13 mg/L, fecal calprotectin 1490 ug/g, MCS 9.00.
+* **LAUREL maintenance (N = 210, TNF-naive, week 62; Tables S3-S4):**
+  Responder-enriched set of patients who achieved clinical response at week 10
+  of open-label etrolizumab induction and were re-randomized 1:1 to etrolizumab
+  105 mg SC Q4W or placebo for 52 weeks. Age 18.0-77.0 years (median 36.0),
+  weight 38.0-123 kg (median 69.5), 52.4% female, 75.7% never smokers, 19.0%
+  previous, 5.24% current. Baseline medians: albumin 41.0 g/L, CRP 2.99 mg/L,
+  fecal calprotectin 990 ug/g (50th percentile 990.5 ug/g in Figure 4 caption),
+  MCS 8.00.
+
+Clinical outcomes were defined identically across all cohorts: **clinical
+remission** (`prob_clinrem`) as total MCS <= 2 with all individual subscores
+<= 1 and rectal bleeding subscore = 0; **endoscopic improvement**
+(`prob_endoimp`) as Mayo endoscopic subscore <= 1.
+
+The same cohort metadata are stored programmatically on each model object, e.g.
+`rxode2::rxode(readModelDb("Kassir_2022_etrolizumab_hibiscus_induction_clinrem"))$population`.
+
+# Source trace
+
+Every `ini()` entry carries an inline comment naming its exact source table and
+row. The full structural form is Equation 1 of Kassir 2022 (Methods, p. 1236):
+
+```
+logit(P) = logit(BASE) + e_ctrough * CTROUGH
+         + e_fecal * (SCORE_CALPRO - ref_fecal) / 1000
+         + e_mcs * (SCORE_MAYO - ref_mcs)
+         + e_crp * (CRP - ref_crp)
+         + e_alb * (ALB - ref_alb)
+         + e_smokeformer * (1 - SMOKE_NEVER - SMOKE_CURRENT)
+         + e_smokecurrent * SMOKE_CURRENT
+```
+
+As in the companion Crohn's disease publication (`Moein_2025_etrolizumab_*`),
+the printed `Intercept` in Tables S5-S8 is on the **probability scale** (`BASE`,
+the placebo response rate at the cohort's reference covariates) and is
+logit-transformed in `ini()` (`logite0 <- logit(BASE)`). All remaining
+parameters are log-odds slopes or shifts. Continuous covariates are centered at
+each study-phase cohort's baseline median (Tables S1 and S3), and smoking
+status is referenced to never smoked (mode across all four cohorts, Tables S2
+and S4).
+
+```{r source-trace-table, echo = FALSE}
+src_tbl <- tibble::tribble(
+  ~Cohort_Endpoint,          ~Intercept_prob, ~ER_slope, ~ER_Tab1, ~FeCal_per_mg_g, ~MCS,     ~CRP,      ~Albumin,   ~Prev_smoker, ~Curr_smoker, ~Source,
+  "HIBISCUS Ind Remission",  0.0409,          0.322,     "0.32 (P=1.16e-7)", -0.0254,  -0.486,   0.00403,   0.0389,     0.496,        -0.103,       "Table S5, S1-S2",
+  "HIBISCUS Ind EndoImp",    0.243,           0.199,     "0.19 (P=1.69e-5)", -0.00124, -0.206,  -0.0257,    0.025,      0.213,        -0.642,       "Table S5, S1-S2",
+  "HICKORY Ind Remission",   0.0615,          0.246,     "0.24 (P=9.55e-5)",  0.0195,  -0.432,  -0.0322,   -0.00155,    0.128,         0.541,       "Table S6, S1-S2",
+  "HICKORY Ind EndoImp",     0.207,           0.168,     "0.16 (P=0.00092)",  0.0209,  -0.37,   -0.0242,    0.0432,     0.111,        -0.336,       "Table S6, S1-S2",
+  "HICKORY Mnt Remission",   0.157,           0.149,     "0.14 (P=0.028)",    0.00335, -0.0976, -0.0173,   -0.0685,     0.149,         0.509,       "Table S7, S3-S4",
+  "HICKORY Mnt EndoImp",     0.194,           0.231,     "0.23 (P=0.00044)",  0.035,   -0.0344, -0.0105,    0.00222,   -0.226,        -0.0316,      "Table S7, S3-S4",
+  "LAUREL Mnt Remission",    0.214,           0.112,     "0.11 (P=0.069)",   -0.364,    0.116,   0.00529,   0.0209,     0.277,        -0.426,       "Table S8, S3-S4",
+  "LAUREL Mnt EndoImp",      0.233,           0.196,     "0.19 (P=0.0019)",  -0.39,     0.0249, -0.0053,   -0.0386,     0.314,         0.0468,      "Table S8, S3-S4"
+)
+
+src_tbl |>
+  dplyr::rename(
+    "Cohort / Endpoint" = Cohort_Endpoint,
+    "Intercept (prob)" = Intercept_prob,
+    "ER slope (Tables S5-S8)" = ER_slope,
+    "Table 1 ER slope" = ER_Tab1,
+    "FeCal (per mg/g)" = FeCal_per_mg_g,
+    "Prev. smoker" = Prev_smoker,
+    "Curr. smoker" = Curr_smoker
+  ) |>
+  knitr::kable(caption = "Complete parameter source trace for all eight final covariate-adjusted models (Kassir 2022 Tables S5-S8 and main-text Table 1).")
+```
+
+| Cohort | Reference FeCal (ug/g) | Reference MCS | Reference CRP (mg/L) | Reference Albumin (g/L) | Reference smoking | Source |
+|---|---:|---:|---:|---:|---|---|
+| HIBISCUS I/II induction | 1450 | 9.00 | 3.20 | 42.0 | Never smoked (71.8%) | Tables S1, S2 |
+| HICKORY induction | 1650 | 9.00 | 5.10 | 40.0 | Never smoked (65.3%) | Tables S1, S2 |
+| HICKORY maintenance | 1490 | 9.00 | 4.13 | 41.0 | Never smoked (66.8%) | Tables S3, S4 |
+| LAUREL maintenance | 990 | 8.00 | 2.99 | 41.0 | Never smoked (75.7%) | Tables S3, S4 |
+
+# Validation of the eight landmark ER models
+
+```{r load-er-models}
+er_names <- er_meta$model
+er_mods <- lapply(er_names, function(nm) rxode2::rxode(readModelDb(nm)))
+names(er_mods) <- er_names
+
+# Study-phase cohort reference covariates (Tables S1-S4)
+cohort_refs <- list(
+  hibiscus_induction  = list(SCORE_CALPRO = 1450, SCORE_MAYO = 9.00, CRP = 3.20, ALB = 42.0, SMOKE_NEVER = 1, SMOKE_CURRENT = 0),
+  hickory_induction   = list(SCORE_CALPRO = 1650, SCORE_MAYO = 9.00, CRP = 5.10, ALB = 40.0, SMOKE_NEVER = 1, SMOKE_CURRENT = 0),
+  hickory_maintenance = list(SCORE_CALPRO = 1490, SCORE_MAYO = 9.00, CRP = 4.13, ALB = 41.0, SMOKE_NEVER = 1, SMOKE_CURRENT = 0),
+  laurel_maintenance  = list(SCORE_CALPRO = 990,  SCORE_MAYO = 8.00, CRP = 2.99, ALB = 41.0, SMOKE_NEVER = 1, SMOKE_CURRENT = 0)
+)
+
+cohort_key_of <- function(model_name) {
+  sub("^Kassir_2022_etrolizumab_(.*)_(clinrem|endoimp)$", "\\1", model_name)
+}
+
+endpoint_col_of <- function(model_name) {
+  paste0("prob_", sub("^.*_(clinrem|endoimp)$", "\\1", model_name))
+}
+
+solve_er <- function(model_name, ctrough = 0, overrides = list()) {
+  ref <- cohort_refs[[cohort_key_of(model_name)]]
+  cov <- modifyList(ref, overrides)
+  n <- length(ctrough)
+  ev <- data.frame(
+    id = seq_len(n),
+    time = 0,
+    amt = 0,
+    evid = 0L,
+    CTROUGH = ctrough
+  )
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  out <- as.data.frame(
+    rxode2::rxSolve(er_mods[[model_name]], events = ev, returnType = "data.frame")
+  )
+  out[[endpoint_col_of(model_name)]]
+}
+```
+
+## Gate 1: Exact intercept round-trip
+
+At `CTROUGH = 0` and each study-phase cohort's reference covariates, every
+model must return its printed probability-scale intercept from Tables S5-S8
+to machine precision.
+
+```{r gate1-intercepts}
+gate1 <- tibble::tibble(
+  Model = er_names,
+  Printed = c(0.0409, 0.243, 0.0615, 0.207, 0.157, 0.194, 0.214, 0.233),
+  Model_value = vapply(er_names, function(m) solve_er(m, ctrough = 0), numeric(1))
+) |>
+  mutate(Abs_diff = abs(Model_value - Printed))
+
+gate1 |>
+  mutate(
+    Model_value = signif(Model_value, 6),
+    Abs_diff = signif(Abs_diff, 3)
+  ) |>
+  dplyr::rename(
+    "Printed intercept (probability)" = Printed,
+    "Model at CTROUGH = 0" = Model_value,
+    "Abs. difference" = Abs_diff
+  ) |>
+  knitr::kable(caption = "Gate 1. Exact round-trip of all eight Tables S5-S8 probability intercepts.")
+
+stopifnot(nrow(gate1) == 8L, max(gate1$Abs_diff) < 1e-9)
+```
+
+## Gate 2: Reproducing published exposure-response deltas (2.18 to 5.54 ug/mL)
+
+In the Results text (pp. 1237-1239), Kassir 2022 reports the predicted mean
+increase in clinical remission and endoscopic improvement rates for every
+analysis when `Ctrough,wk4` increases from `2.18 ug/mL` (lowest exposure
+tertile median) to `5.54 ug/mL` (highest exposure tertile median).
+
+```{r gate2-tertile-deltas}
+gate2 <- tibble::tibble(
+  Model = er_names,
+  Published_pct = c(12.4, 16.0, 9.34, 12.5, 9.34, 17.9, 7.83, 15.6),
+  Known_text_discrepancy = c(FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE)
+) |>
+  mutate(
+    P_218 = vapply(Model, function(m) solve_er(m, ctrough = 2.18), numeric(1)),
+    P_554 = vapply(Model, function(m) solve_er(m, ctrough = 5.54), numeric(1)),
+    Model_pct = 100 * (P_554 - P_218),
+    Diff_pp = Model_pct - Published_pct
+  )
+
+gate2 |>
+  mutate(
+    P_218 = round(P_218, 4),
+    P_554 = round(P_554, 4),
+    Model_pct = round(Model_pct, 2),
+    Diff_pp = round(Diff_pp, 2)
+  ) |>
+  dplyr::rename(
+    "Published delta (%)" = Published_pct,
+    "P(2.18 ug/mL)" = P_218,
+    "P(5.54 ug/mL)" = P_554,
+    "Model delta (%)" = Model_pct,
+    "Diff (pp)" = Diff_pp,
+    "Source-text discrepancy" = Known_text_discrepancy
+  ) |>
+  knitr::kable(
+    caption = paste0(
+      "Gate 2. Predicted response-rate gain from Ctrough,wk4 = 2.18 to 5.54 ug/mL ",
+      "at cohort reference covariates versus Kassir 2022 Results text."
+    )
+  )
+
+# Seven of the eight models match the published percentage-point gain to
+# <= 0.08 pp (confirming the three-significant-figure slopes of Tables S5-S8
+# over the two-decimal truncations in Table 1). The single flagged row
+# (HICKORY induction remission) prints 9.34% in the paper's induction paragraph
+# -- identical to the HICKORY maintenance remission gain -- whereas the Table S6
+# final model gives 10.31%.
+ok_rows <- gate2 |> filter(!Known_text_discrepancy)
+stopifnot(nrow(ok_rows) == 7L, max(abs(ok_rows$Diff_pp)) < 0.15)
+```
+
+## Gate 3: Reproducing Figure 4 (fecal calprotectin unit scaling and centering)
+
+Tables S5-S8 do not print a unit beside `FeCal effect`, whereas Tables S1 and
+S3 report fecal calprotectin in `ug/g` (range `30.0-28800 ug/g`). Figure 4
+(LAUREL maintenance endoscopic improvement at the 5th, 50th, and 95th
+percentiles: `110.9`, `990.5`, and `8096.8 ug/g`) pins both the scaling
+(`per 1000 ug/g = per 1 mg/g`) and the study-specific centering (`990 ug/g`).
+
+```{r gate3-figure4}
+# Reference points read from Figure 4 at Ctrough,wk4 = 0, 5, and 9 ug/mL
+fig4_check <- tibble::tribble(
+  ~percentile, ~fecal_ug_g, ~ctrough, ~fig4_read,
+  "5th (110.9 ug/g)",    110.9,  0, 0.301,
+  "50th (990.5 ug/g)",   990.5,  0, 0.233,
+  "95th (8096.8 ug/g)", 8096.8,  0, 0.019,
+  "5th (110.9 ug/g)",    110.9,  5, 0.531,
+  "50th (990.5 ug/g)",   990.5,  5, 0.446,
+  "95th (8096.8 ug/g)", 8096.8,  5, 0.048,
+  "5th (110.9 ug/g)",    110.9,  9, 0.712,
+  "50th (990.5 ug/g)",   990.5,  9, 0.638,
+  "95th (8096.8 ug/g)", 8096.8,  9, 0.099
+) |>
+  mutate(
+    model_prob = mapply(
+      function(fe, ct) {
+        solve_er(
+          "Kassir_2022_etrolizumab_laurel_maintenance_endoimp",
+          ctrough = ct,
+          overrides = list(SCORE_CALPRO = fe)
+        )
+      },
+      fecal_ug_g, ctrough
+    ),
+    abs_diff = abs(model_prob - fig4_read)
+  )
+
+fig4_check |>
+  mutate(model_prob = round(model_prob, 4), abs_diff = round(abs_diff, 4)) |>
+  dplyr::rename(
+    "FeCal percentile" = percentile,
+    "FeCal (ug/g)" = fecal_ug_g,
+    "Ctrough,wk4 (ug/mL)" = ctrough,
+    "Figure 4 curve" = fig4_read,
+    "Model probability" = model_prob,
+    "Abs. difference" = abs_diff
+  ) |>
+  knitr::kable(caption = "Gate 3. Quantitative check against Figure 4 (LAUREL maintenance endoscopic improvement).")
+
+# Tight deterministic agreement (< 0.01 probability) across all nine checkpoints
+# confirms both the 1/1000 (mg/g) FeCal scaling and LAUREL median centering.
+stopifnot(nrow(fig4_check) == 9L, max(fig4_check$abs_diff) < 0.01)
+```
+
+# Replicate published figures
+
+## Figure 2: Exposure-response curves across all eight analyses
+
+```{r figure-2, fig.width = 7.5, fig.height = 5.5}
+# Replicates Figure 2 of Kassir 2022: predicted probability vs Ctrough,wk4 for
+# all four study-phase cohorts and both endpoints, overlaid with observed
+# placebo and tertile response rates from Figure 1.
+ct_grid <- seq(0, 14, by = 0.25)
+
+fig2_curves <- dplyr::bind_rows(lapply(seq_len(nrow(er_meta)), function(i) {
+  m <- er_meta$model[i]
+  tibble::tibble(
+    study = er_meta$study[i],
+    phase = ifelse(grepl("Induction", er_meta$phase[i]), "Induction", "Maintenance"),
+    endpoint = er_meta$endpoint[i],
+    CTROUGH = ct_grid,
+    prob = solve_er(m, ctrough = ct_grid)
+  )
+}))
+
+# Observed placebo and tertile rates reported inside the bars of Figure 1
+# (x plotted at 0 for placebo and approximate tertile medians 2.18, 3.75, 5.54 ug/mL)
+fig1_obs <- tibble::tribble(
+  ~study,          ~phase,        ~endpoint,               ~CTROUGH, ~obs_prob,
+  "HIBISCUS I/II", "Induction",   "Clinical remission",     0.00,    13 / 144,
+  "HIBISCUS I/II", "Induction",   "Clinical remission",     2.18,     6 /  88,
+  "HIBISCUS I/II", "Induction",   "Clinical remission",     3.75,    18 /  98,
+  "HIBISCUS I/II", "Induction",   "Clinical remission",     5.54,    30 /  99,
+  "HIBISCUS I/II", "Induction",   "Endoscopic improvement", 0.00,    38 / 144,
+  "HIBISCUS I/II", "Induction",   "Endoscopic improvement", 2.18,    21 /  88,
+  "HIBISCUS I/II", "Induction",   "Endoscopic improvement", 3.75,    39 /  98,
+  "HIBISCUS I/II", "Induction",   "Endoscopic improvement", 5.54,    55 /  99,
+  "HICKORY",       "Induction",   "Clinical remission",     0.00,     6 /  95,
+  "HICKORY",       "Induction",   "Clinical remission",     2.18,    13 / 138,
+  "HICKORY",       "Induction",   "Clinical remission",     3.75,    24 / 130,
+  "HICKORY",       "Induction",   "Clinical remission",     5.54,    34 / 113,
+  "HICKORY",       "Induction",   "Endoscopic improvement", 0.00,    24 /  95,
+  "HICKORY",       "Induction",   "Endoscopic improvement", 2.18,    30 / 138,
+  "HICKORY",       "Induction",   "Endoscopic improvement", 3.75,    41 / 130,
+  "HICKORY",       "Induction",   "Endoscopic improvement", 5.54,    57 / 113,
+  "HICKORY",       "Maintenance", "Clinical remission",     0.00,    23 / 114,
+  "HICKORY",       "Maintenance", "Clinical remission",     2.18,     3 /  37,
+  "HICKORY",       "Maintenance", "Clinical remission",     3.75,     8 /  35,
+  "HICKORY",       "Maintenance", "Clinical remission",     5.54,    16 /  40,
+  "HICKORY",       "Maintenance", "Endoscopic improvement", 0.00,    24 / 114,
+  "HICKORY",       "Maintenance", "Endoscopic improvement", 2.18,     6 /  37,
+  "HICKORY",       "Maintenance", "Endoscopic improvement", 3.75,    10 /  35,
+  "HICKORY",       "Maintenance", "Endoscopic improvement", 5.54,    24 /  40,
+  "LAUREL",        "Maintenance", "Clinical remission",     0.00,    21 / 102,
+  "LAUREL",        "Maintenance", "Clinical remission",     2.18,     7 /  27,
+  "LAUREL",        "Maintenance", "Clinical remission",     3.75,     6 /  32,
+  "LAUREL",        "Maintenance", "Clinical remission",     5.54,    19 /  49,
+  "LAUREL",        "Maintenance", "Endoscopic improvement", 0.00,    23 / 102,
+  "LAUREL",        "Maintenance", "Endoscopic improvement", 2.18,     8 /  27,
+  "LAUREL",        "Maintenance", "Endoscopic improvement", 3.75,     7 /  32,
+  "LAUREL",        "Maintenance", "Endoscopic improvement", 5.54,    26 /  49
+)
+
+ggplot(fig2_curves, aes(x = CTROUGH, y = prob, colour = study)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = fig1_obs,
+    aes(x = CTROUGH, y = obs_prob, fill = study),
+    shape = 24, size = 2.4, colour = "black", inherit.aes = FALSE
+  ) +
+  facet_grid(endpoint ~ phase) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Etrolizumab Ctrough at week 4 of induction (ug/mL)",
+    y = "Predicted proportion achieving positive outcome",
+    colour = "Study",
+    fill = "Study",
+    title = "Figure 2 -- Exposure-response curves across all eight final models",
+    caption = "Replicates Figure 2 of Kassir 2022 (typical reference covariates); triangles show observed Figure 1 rates."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 3: Effect of baseline Mayo Clinic Score at end of induction
+
+```{r figure-3, fig.width = 7.5, fig.height = 5.0}
+# Replicates Figure 3 of Kassir 2022: induction remission and endoscopic
+# improvement stratified by baseline MCS (5th = 6, 50th = 9, 95th = 11).
+ind_models <- er_meta |> filter(grepl("Induction", phase))
+mcs_levels <- tibble::tibble(
+  mcs = c(6, 9, 11),
+  mcs_label = factor(c("5th (MCS = 6)", "50th (MCS = 9)", "95th (MCS = 11)"),
+                     levels = c("5th (MCS = 6)", "50th (MCS = 9)", "95th (MCS = 11)"))
+)
+
+fig3_df <- dplyr::bind_rows(lapply(seq_len(nrow(ind_models)), function(i) {
+  m <- ind_models$model[i]
+  x_max <- if (ind_models$study[i] == "HIBISCUS I/II") 14 else 10.2
+  xg <- seq(0, x_max, by = 0.2)
+  dplyr::bind_rows(lapply(seq_len(nrow(mcs_levels)), function(j) {
+    tibble::tibble(
+      study = ind_models$study[i],
+      endpoint = ind_models$endpoint[i],
+      mcs_label = mcs_levels$mcs_label[j],
+      CTROUGH = xg,
+      prob = solve_er(m, ctrough = xg, overrides = list(SCORE_MAYO = mcs_levels$mcs[j]))
+    )
+  }))
+}))
+
+ggplot(fig3_df, aes(x = CTROUGH, y = prob, colour = mcs_label)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(endpoint ~ study, scales = "free_x") +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Etrolizumab Ctrough at week 4 of induction (ug/mL)",
+    y = "Predicted proportion achieving positive outcome at induction",
+    colour = "Baseline MCS percentile",
+    title = "Figure 3 -- Impact of baseline Mayo Clinic Score at end of induction",
+    caption = "Replicates Figure 3 of Kassir 2022 (baseline MCS 6, 9, and 11)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 4: Effect of baseline fecal calprotectin at end of maintenance (LAUREL)
+
+```{r figure-4, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 4 of Kassir 2022: LAUREL maintenance endoscopic improvement
+# stratified by baseline fecal calprotectin (5th = 110.9, 50th = 990.5, 95th = 8096.8 ug/g).
+fecal_levels <- tibble::tibble(
+  fecal = c(110.9, 990.5, 8096.8),
+  fecal_label = factor(
+    c("5th (110.9 ug/g)", "50th (990.5 ug/g)", "95th (8096.8 ug/g)"),
+    levels = c("5th (110.9 ug/g)", "50th (990.5 ug/g)", "95th (8096.8 ug/g)")
+  )
+)
+xg4 <- seq(0, 9.6, by = 0.2)
+
+fig4_df <- dplyr::bind_rows(lapply(seq_len(nrow(fecal_levels)), function(j) {
+  tibble::tibble(
+    fecal_label = fecal_levels$fecal_label[j],
+    CTROUGH = xg4,
+    prob = solve_er(
+      "Kassir_2022_etrolizumab_laurel_maintenance_endoimp",
+      ctrough = xg4,
+      overrides = list(SCORE_CALPRO = fecal_levels$fecal[j])
+    )
+  )
+}))
+
+ggplot(fig4_df, aes(x = CTROUGH, y = prob, colour = fecal_label)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Etrolizumab Ctrough at week 4 of induction (ug/mL)",
+    y = "Predicted proportion achieving endoscopic improvement",
+    colour = "Baseline FeCal percentile",
+    title = "Figure 4 -- Impact of baseline fecal calprotectin (LAUREL maintenance)",
+    caption = "Replicates Figure 4 of Kassir 2022 (baseline FeCal 110.9, 990.5, and 8096.8 ug/g)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure S2: Forest plot of covariate effects at end of induction
+
+```{r figure-s2, fig.width = 7.5, fig.height = 6.0}
+# Replicates Figure S2 of Kassir 2022: point-estimate probabilities for
+# HIBISCUS I/II and HICKORY induction models evaluated at the Figure S2 typical
+# patient (Ctrough = 3.65 ug/mL, ALB = 41 g/L, CRP = 4.2 mg/L, FeCal = 1623 ug/g,
+# MCS = 9, never smoked) varying one covariate at a time.
+typical_s2 <- list(
+  SCORE_CALPRO = 1623, SCORE_MAYO = 9, CRP = 4.2, ALB = 41,
+  SMOKE_NEVER = 1, SMOKE_CURRENT = 0
+)
+
+s2_scenarios <- tibble::tribble(
+  ~group,             ~label,                   ~ct,   ~override,
+  "Etrolizumab Ctrough", "Placebo",             0.00,  list(),
+  "Etrolizumab Ctrough", "5th perc. 1.43 ug/mL",1.43,  list(),
+  "Etrolizumab Ctrough", "50th perc. 3.65 ug/mL",3.65, list(),
+  "Etrolizumab Ctrough", "95th perc. 6.68 ug/mL",6.68, list(),
+  "Baseline FeCal",      "5th perc. 142 ug/g",  3.65,  list(SCORE_CALPRO = 142),
+  "Baseline FeCal",      "95th perc. 12200 ug/g",3.65, list(SCORE_CALPRO = 12200),
+  "MCS",                 "5th perc. 6 score",   3.65,  list(SCORE_MAYO = 6),
+  "MCS",                 "95th perc. 11 score", 3.65,  list(SCORE_MAYO = 11),
+  "Baseline CRP",        "5th perc. 0.312 mg/L",3.65,  list(CRP = 0.312),
+  "Baseline CRP",        "95th perc. 36.2 mg/L",3.65,  list(CRP = 36.2),
+  "Baseline Albumin",    "5th perc. 33 g/L",    3.65,  list(ALB = 33),
+  "Baseline Albumin",    "95th perc. 47 g/L",   3.65,  list(ALB = 47),
+  "Smoking status",      "Current smoker",      3.65,  list(SMOKE_NEVER = 0, SMOKE_CURRENT = 1),
+  "Smoking status",      "Never smoked",        3.65,  list(SMOKE_NEVER = 1, SMOKE_CURRENT = 0),
+  "Smoking status",      "Previously smoked",   3.65,  list(SMOKE_NEVER = 0, SMOKE_CURRENT = 0)
+)
+
+fig_s2_df <- dplyr::bind_rows(lapply(seq_len(nrow(ind_models)), function(i) {
+  m <- ind_models$model[i]
+  s2_scenarios |>
+    mutate(
+      study = ind_models$study[i],
+      endpoint = ind_models$endpoint[i],
+      prob = mapply(
+        function(ct, ov) solve_er(m, ctrough = ct, overrides = modifyList(typical_s2, ov)),
+        ct, override
+      )
+    ) |>
+    select(study, endpoint, group, label, prob)
+})) |>
+  mutate(label = factor(label, levels = rev(unique(s2_scenarios$label))))
+
+ggplot(fig_s2_df, aes(x = prob, y = label, colour = study)) +
+  geom_point(size = 2.6, position = position_dodge(width = 0.45)) +
+  facet_grid(group ~ endpoint, scales = "free_y", space = "free_y") +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Predicted positive outcome probability (point estimate)",
+    y = NULL,
+    colour = "Study",
+    title = "Figure S2 -- Covariate sensitivity across induction models",
+    caption = "Replicates the point estimates of Kassir 2022 Figure S2 (typical patient Ctrough = 3.65 ug/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# End-to-end PK-to-ER simulation and PKNCA validation
+
+Because Kassir 2022 takes its exposure input `Ctrough,wk4` from the companion
+ulcerative colitis population PK model (`modellib("Moein_2022_etrolizumab")`),
+the section below simulates a virtual phase III UC cohort through
+`Moein_2022_etrolizumab` after the first 105 mg SC dose, computes first-interval
+NCA metrics (including `Ctrough,wk4` as `clast.obs` at day 28) via **PKNCA**,
+and passes those individual troughs directly into the Kassir 2022 ER models.
+
+## Virtual cohort
+
+```{r cohort}
+# set.seed() seeds R's RNG for the covariate draws. rxode2's internal eta
+# streams are partitioned per solver thread, so cohort statistics can differ
+# across thread counts; assertions below are written to hold across draws.
+set.seed(12840)
+
+make_uc_cohort <- function(n, cohort, prior_tnf, wt_med, alb_med, alb_sd,
+                           crp_med, fecal_med, mcs_med, mcs_sd,
+                           p_ext, p_never, p_curr, id_offset = 0L) {
+  u_smk <- runif(n)
+  smoke_never <- as.integer(u_smk < p_never)
+  smoke_curr  <- as.integer(u_smk >= p_never & u_smk < (p_never + p_curr))
+
+  subj <- tibble::tibble(
+    id            = id_offset + seq_len(n),
+    cohort        = cohort,
+    WT            = pmax(40, pmin(150, rlnorm(n, log(wt_med), 0.23))),
+    ALB           = pmax(23, pmin(55, rnorm(n, alb_med, alb_sd))),
+    CRP           = pmax(0.2, pmin(150, exp(rnorm(n, log(crp_med), 1.35)))),
+    SCORE_CALPRO  = pmax(30, pmin(28800, exp(rnorm(n, log(fecal_med), 1.25)))),
+    SCORE_MAYO    = pmax(5, pmin(12, round(rnorm(n, mcs_med, mcs_sd)))),
+    ADA_TITER     = 0,
+    PRIOR_TNF     = as.integer(prior_tnf),
+    DISEXT_EP     = rbinom(n, 1, p_ext),
+    DISEXT_OTHER  = 0L,
+    SMOKE_NEVER   = smoke_never,
+    SMOKE_CURRENT = smoke_curr
+  )
+
+  # Single 105 mg SC dose at day 0 with observations through day 28 (week 4)
+  obs_times <- c(0, 1, 2, 4, 7, 10, 14, 21, 28)
+
+  doses <- subj |>
+    mutate(time = 0, amt = 105, evid = 1L, cmt = "depot")
+  obs <- subj[rep(seq_len(n), each = length(obs_times)), ] |>
+    mutate(time = rep(obs_times, times = n), amt = 0, evid = 0L, cmt = "central")
+
+  list(
+    subj = subj,
+    events = dplyr::bind_rows(doses, obs) |>
+      arrange(id, time, desc(evid))
+  )
+}
+
+# 150 virtual subjects per arm (below the 200/arm cap), with disjoint IDs
+hib_c <- make_uc_cohort(
+  n = 150L, cohort = "HIBISCUS I/II (TNF-naive)", prior_tnf = 0L,
+  wt_med = 70.0, alb_med = 41.2, alb_sd = 4.35, crp_med = 3.20,
+  fecal_med = 1450, mcs_med = 8.82, mcs_sd = 1.43,
+  p_ext = 0.380, p_never = 0.718, p_curr = 0.0396, id_offset = 0L
+)
+hic_c <- make_uc_cohort(
+  n = 150L, cohort = "HICKORY (TNF-experienced)", prior_tnf = 1L,
+  wt_med = 72.0, alb_med = 39.9, alb_sd = 4.10, crp_med = 5.10,
+  fecal_med = 1650, mcs_med = 8.95, mcs_sd = 1.59,
+  p_ext = 0.485, p_never = 0.653, p_curr = 0.0672, id_offset = 150L
+)
+
+events_pk <- dplyr::bind_rows(hib_c$events, hic_c$events)
+subj_all  <- dplyr::bind_rows(hib_c$subj, hic_c$subj)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+## Simulation and PKNCA validation
+
+```{r pknca}
+pk_mod <- rxode2::rxode(readModelDb("Moein_2022_etrolizumab"))
+sim_pk <- as.data.frame(
+  rxode2::rxSolve(pk_mod, events = events_pk, keep = c("cohort"))
+)
+stopifnot(nrow(sim_pk) > 0, all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Concentrations for PKNCA: filter only !is.na(Cc), floor numerical undershoot,
+# and guarantee a time = 0 anchor row per (id, cohort).
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, cohort)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, cohort) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, cohort, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, cohort, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | cohort + id)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, cohort)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cohort + id)
+
+intervals <- data.frame(
+  start = 0, end = 28,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "clast.obs")) |>
+  dplyr::group_by(cohort, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(stat = sprintf("%.2f (%.2f-%.2f)", median, q05, q95)) |>
+  dplyr::select(cohort, PPTESTCD, stat) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = stat) |>
+  dplyr::select(cohort, cmax, tmax, auclast, clast.obs)
+
+nca_summary |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-28d (ug*day/mL)" = auclast,
+    "Ctrough,wk4 (ug/mL)" = clast.obs
+  ) |>
+  knitr::kable(
+    caption = "First-dose (0-28 day) PKNCA summary from Moein_2022_etrolizumab, median (5th-95th percentile)."
+  )
+```
+
+## Comparison against published Ctrough,wk4 distribution and ER predictions
+
+Kassir 2022 does not publish a classical NCA table (Cmax, Tmax, AUC); instead,
+it reports the distribution of the exposure metric `Ctrough,wk4` across the
+phase III induction cohorts: tertile boundaries `3.00` and `4.56 ug/mL`,
+overall active range `0.550-14.0 ug/mL`, low/high tertile medians `2.18` and
+`5.54 ug/mL`, and pooled median `3.65 ug/mL` (5th-95th percentile `1.43-6.68
+ug/mL`, Figure S2).
+
+```{r pk-to-er-compare}
+ctrough_ind <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "clast.obs") |>
+  dplyr::select(id, cohort, CTROUGH = PPORRES)
+
+ct_cmp <- tibble::tibble(
+  Metric = c(
+    "5th percentile Ctrough,wk4 (ug/mL)",
+    "Median Ctrough,wk4 (ug/mL)",
+    "95th percentile Ctrough,wk4 (ug/mL)"
+  ),
+  Simulated = round(quantile(ctrough_ind$CTROUGH, c(0.05, 0.50, 0.95)), 2),
+  Published = c(1.43, 3.65, 6.68)
+)
+
+ct_cmp |>
+  dplyr::rename(
+    "Simulated (N = 300)" = Simulated,
+    "Published (Kassir 2022 Figure S2)" = Published
+  ) |>
+  knitr::kable(caption = "Simulated vs. published induction week-4 trough distribution.")
+
+# Robust cohort-level check across solver thread counts: median simulated
+# Ctrough,wk4 should sit comfortably near the published 3.65 ug/mL median.
+sim_med_ct <- median(ctrough_ind$CTROUGH)
+stopifnot(sim_med_ct > 2.5, sim_med_ct < 5.0, all(ctrough_ind$CTROUGH > 0))
+
+# Feed the PKNCA-derived individual Ctrough,wk4 values into the two induction
+# cohorts' ER models to confirm end-to-end execution with realistic patient data.
+cohort_er_in <- subj_all |>
+  dplyr::left_join(ctrough_ind |> dplyr::select(id, CTROUGH), by = "id") |>
+  dplyr::mutate(time = 0, amt = 0, evid = 0L)
+
+pred_end2end <- dplyr::bind_rows(
+  tibble::tibble(
+    Cohort = "HIBISCUS I/II (induction)",
+    Endpoint = "Clinical remission",
+    Mean_prob = mean(as.data.frame(rxode2::rxSolve(
+      er_mods[["Kassir_2022_etrolizumab_hibiscus_induction_clinrem"]],
+      events = cohort_er_in |> dplyr::filter(PRIOR_TNF == 0L),
+      returnType = "data.frame"
+    ))$prob_clinrem)
+  ),
+  tibble::tibble(
+    Cohort = "HIBISCUS I/II (induction)",
+    Endpoint = "Endoscopic improvement",
+    Mean_prob = mean(as.data.frame(rxode2::rxSolve(
+      er_mods[["Kassir_2022_etrolizumab_hibiscus_induction_endoimp"]],
+      events = cohort_er_in |> dplyr::filter(PRIOR_TNF == 0L),
+      returnType = "data.frame"
+    ))$prob_endoimp)
+  ),
+  tibble::tibble(
+    Cohort = "HICKORY (induction)",
+    Endpoint = "Clinical remission",
+    Mean_prob = mean(as.data.frame(rxode2::rxSolve(
+      er_mods[["Kassir_2022_etrolizumab_hickory_induction_clinrem"]],
+      events = cohort_er_in |> dplyr::filter(PRIOR_TNF == 1L),
+      returnType = "data.frame"
+    ))$prob_clinrem)
+  ),
+  tibble::tibble(
+    Cohort = "HICKORY (induction)",
+    Endpoint = "Endoscopic improvement",
+    Mean_prob = mean(as.data.frame(rxode2::rxSolve(
+      er_mods[["Kassir_2022_etrolizumab_hickory_induction_endoimp"]],
+      events = cohort_er_in |> dplyr::filter(PRIOR_TNF == 1L),
+      returnType = "data.frame"
+    ))$prob_endoimp)
+  )
+)
+
+pred_end2end |>
+  mutate(Mean_prob = round(100 * Mean_prob, 1)) |>
+  dplyr::rename("Mean predicted response (%)" = Mean_prob) |>
+  knitr::kable(caption = "End-to-end predicted active-arm response rates from Moein_2022_etrolizumab -> Kassir_2022_etrolizumab_*.")
+
+stopifnot(all(pred_end2end$Mean_prob > 0.05 & pred_end2end$Mean_prob < 0.70))
+```
+
+# Assumptions and deviations
+
+* **Probability-scale intercepts:** Tables S5-S8 print each model's `Intercept`
+  as a baseline placebo probability (`0.0409` to `0.243`) rather than a
+  log-odds, consistent with Equation 1 (`logit(BASE)`), Figures 2-4, and the
+  sister Crohn's disease analysis (`Moein_2025_etrolizumab_*`). Each model
+  therefore encodes `logite0 <- logit(<Intercept>)`.
+* **Three-significant-figure slopes (Tables S5-S8) vs. main-text Table 1:**
+  Main-text Table 1 prints all eight ER slopes truncated to two decimal places
+  (e.g., `0.19` for `0.199` and `0.196`, `0.24` for `0.246`, `0.16` for
+  `0.168`, `0.14` for `0.149`). The models encode the full three-significant-figure
+  values from Supplementary Tables S5-S8, which reproduce the Results text
+  low-to-high exposure gains (Gate 2) and Figure 4 curves (Gate 3).
+* **Fecal calprotectin scaling (`1/1000`):** Tables S1 and S3 report baseline
+  fecal calprotectin in `ug/g` (`= mg/kg stool`, the canonical unit of
+  `SCORE_CALPRO`), whereas the logistic regression coefficients in Tables S5-S8
+  act per `1000 ug/g` (`= 1 mg/g`). Dividing `(SCORE_CALPRO - ref)` by `1000`
+  inside `model()` reproduces all three curves of Figure 4 (Gate 3, max error
+  `< 0.01`) and all four induction panels of Figure S2.
+* **Cohort-specific median centering:** Continuous covariates are centered at
+  each study-phase cohort's baseline median from Tables S1 and S3 (confirmed by
+  Figure 4, where the LAUREL 50th percentile `990.5 ug/g` curve begins at
+  `0.233`, matching the Table S8 intercept).
+* **Smoking-status reference category:** Kassir 2022 uses never smoked as the
+  reference category (mode in Tables S2 and S4) and reports log-odds shifts for
+  previously smoked and current smoker. Using canonical `SMOKE_NEVER` and
+  `SMOKE_CURRENT`, the former-smoker indicator is formed inside `model()` as
+  `(1 - SMOKE_NEVER - SMOKE_CURRENT)`, keeping all published coefficients and
+  intercepts unchanged.
+* **Placeholder residual SD (`addSd_prob_* = fixed(0.001)`):** The source
+  models use a Bernoulli likelihood with no random effects and no continuous
+  residual error. A fixed placeholder `0.001` satisfies rxode2's observation
+  declaration and does not come from the paper.
+* **Source-text discrepancy for HICKORY induction remission:** In the induction
+  Results paragraph, Kassir 2022 states a mean increase of `~9.34%` for
+  TNF-experienced remission when `Ctrough,wk4` rises from `2.18` to `5.54 ug/mL`
+  (identical to the `~9.34%` printed for HICKORY maintenance remission),
+  whereas the Table S6 final model yields `10.31%`. The Table S6 parameters are
+  encoded verbatim without adjustment.
+* **Virtual cohort assumptions:** Observed individual patient data are not
+  publicly available. Covariates in the end-to-end PK-to-ER simulation were
+  sampled independently from parametric approximations to Tables S1-S2
+  (assuming `ADA_TITER = 0` at baseline and single-dose day-28 trough, where
+  time-dependent clearance is inactive and `covsInterpolation = "locf"` is
+  exact because baseline covariates are time-fixed).
+* **Errata check:** No correction or retraction notice was present in the
+  archived EuropePMC JATS XML metadata for PMC9469693 (checked 2026-12-27;
+  external web lookup was not available in the offline build environment).
