@@ -16052,6 +16052,8 @@ navbar:
         href: articles/Shiau_2026_vancomycin.html
       - text: "Vancomycin (Shoji 2021)"
         href: articles/Shoji_2021_vancomycin.html
+      - text: "Vancomycin (Sitaruno 2022)"
+        href: articles/Sitaruno_2022_vancomycin.html
       - text: "Vancomycin (Smit 2020)"
         href: articles/Smit_2020_vancomycin.html
       - text: "Vancomycin (Smit 2021)"
@@ -20817,6 +20819,7 @@ articles:
   - articles/Singu_2024_gentamicin
   - articles/Sinha_2026_oxcarbazepine
   - articles/Sinnollareddy_2026_epcoritamab
+  - articles/Sitaruno_2022_vancomycin
   - articles/Sjogren_2021_malnutrition_physiology
   - articles/Skip_2014_metal_toxicokinetics
   - articles/Sloan_2017_rifampicin

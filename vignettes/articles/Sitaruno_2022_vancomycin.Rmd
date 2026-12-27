@@ -1,0 +1,430 @@
+---
+title: "Vancomycin in critically ill Thai adults (Sitaruno 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in critically ill Thai adults (Sitaruno 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20220510)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Sitaruno_2022_vancomycin")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: <https://doi.org/10.1002/jcph.2070> (open access, PMC9544596)
+
+Sitaruno et al. used vancomycin as a probe of kidney function to rank twelve
+creatinine-based kidney-function estimates (six equations, each in mL/min and
+in mL/min/1.73 m^2) as covariates of vancomycin clearance in critically ill Thai
+adults. The base model was one compartment with zero-order (infusion) input,
+linear elimination and a proportional residual error, fitted by SAEM in Monolix
+2020R1. The Thai eGFR equation, de-indexed from body surface area to absolute
+mL/min, gave the lowest AIC (Table 2) and is the final model packaged here:
+
+`CL = 1.22 x (eGFR / 40)^1.01 x exp(eta_CL)`, `Vd = 67.46 x exp(eta_Vd)`.
+
+The paper also ran its dosing simulations with three alternative kidney-function
+covariates (2009 CKD-EPI, 2021 CKD-EPI and Cockcroft-Gault, all in mL/min;
+Table 4), but it prints parameter estimates only for the Thai eGFR model, so
+only that model can be packaged.
+
+# Population
+
+Two hundred and eight critically ill Thai adults treated with intravenous
+vancomycin at Songklanagarind Hospital, Songkhla, between August 2011 and July
+2021 (Table 1): 121 men (58.2%), median age 69 years (range 18-97), median
+total body weight 60.0 kg (range 27-120), median BSA 1.6 m^2; 75 (36.0%) were
+in septic shock and 79.3% were mechanically ventilated. Median serum creatinine
+was 1.53 mg/dL. The de-indexed Thai eGFR had a median of 48.7 mL/min (IQR
+26.6-73.8; Table S2). The 398 concentrations (1-7 per patient) were mostly
+troughs (48.5%), with 27.9% midpoint and 18.6% peak samples. Loading doses
+were infused at 1000 mg/h and maintenance doses at 500 mg/h.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| One compartment, zero-order input, linear elimination, proportional error | -- | Results 'Pharmacokinetic Analysis' |
+| `CL = CL_pop x (eGFR/40)^theta1 x exp(eta)` | -- | Table 3 footnote; Results ('normalized to 40 mL/min') |
+| eGFR = Thai equation, de-indexed to mL/min | 375.5 x SCr^-0.848 x age^-0.364 x (0.712 if female) | Table S1; Methods 'Kidney Function Estimates' |
+| `lcl` | log(1.22 L/h) | Table 3, CL |
+| `lvc` | log(67.46 L) | Table 3, Vd |
+| `e_crcl_cl` | 1.01 | Table 3, theta1 |
+| `etalcl` | 0.41^2 = 0.1681 | Table 3, IIV on CL (Monolix omega, an SD) |
+| `etalvc` | 0.38^2 = 0.1444 | Table 3, IIV on Vd (Monolix omega, an SD) |
+| `propSd` | 0.21 | Table 3, residual variability, proportional |
+
+# Typical-value check against the closed form
+
+For one compartment with a zero-order infusion of rate `R` over `T` hours, the
+amount left in the body at time `t > T` is `R/k x (1 - exp(-k T)) x exp(-k (t - T))`,
+and the AUC from 0 to `t` is the amount already eliminated divided by CL. A
+typical-value solve must reproduce it to numerical precision.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+
+auc_closed <- function(dose, rate, cl, v, t_end) {
+  k <- cl / v
+  dur <- dose / rate
+  a_end <- rate / k * (1 - exp(-k * dur)) * exp(-k * (t_end - dur))
+  (dose - a_end) / cl
+}
+
+ev_typ <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 2000, rate = 1000, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = seq(0, 24, by = 0.1), amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(CRCL = 40) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame") |>
+  dplyr::mutate(id = 1L, treatment = "LD 2000 mg")
+stopifnot(!anyNA(sim_typ$Cc))
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ, Cc ~ time | treatment / id),
+  PKNCA::PKNCAdose(
+    dplyr::filter(ev_typ, evid == 1L) |> dplyr::mutate(treatment = "LD 2000 mg"),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+auc_typ <- as.data.frame(nca_typ$result)$PPORRES
+auc_ref <- auc_closed(2000, 1000, 1.22, 67.46, 24)
+
+data.frame(
+  quantity = "AUC0-24 after a 2000 mg loading dose at 1000 mg/h, eGFR 40 mL/min (mg*h/L)",
+  simulated_PKNCA = auc_typ,
+  closed_form = auc_ref
+) |>
+  knitr::kable(digits = 1)
+
+# Linear-trapezoid error on a 0.1-h grid is well below 0.5%
+stopifnot(abs(auc_typ / auc_ref - 1) < 0.005)
+```
+
+The typical patient at the reference eGFR reaches an AUC0-24 of about 560
+mg*h/L after the 2000 mg loading dose, inside the 400-600 target the paper
+uses for an MIC of 1 mg/L.
+
+# Typical profiles by kidney function
+
+```{r typical-profiles}
+crcl_typ <- c(20, 40, 75, 135)
+ev_prof <- lapply(seq_along(crcl_typ), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = 2000, rate = 1000, evid = 1L, cmt = "central"),
+    data.frame(id = i, time = seq(0, 72, by = 0.25), amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(CRCL = crcl_typ[i])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_prof <- rxode2::rxSolve(mod_typ, events = ev_prof, returnType = "data.frame")
+stopifnot(!anyNA(sim_prof$Cc))
+
+ggplot(sim_prof, aes(time, Cc, colour = factor(CRCL))) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after start of loading dose (h)", y = "Vancomycin (mg/L)",
+    colour = "Thai eGFR\n(mL/min)",
+    caption = "Typical-value profiles after a single 2000 mg loading dose infused at 1000 mg/h."
+  ) +
+  theme_bw()
+```
+
+# Probability of target attainment
+
+The paper's dosing tables come from Monte Carlo simulations of 1000 patients
+per scenario in Simulx, with the AUC from the population-PK model and an MIC of
+1 mg/L. The tables report the eGFR group of each scenario but not how eGFR was
+distributed inside it; here eGFR is drawn uniformly across each group and 200
+virtual patients are simulated per group and regimen. AUCs are computed by
+PKNCA from the simulated concentrations (`Cc`, which carries the between-subject
+variability but no residual error).
+
+```{r pta-setup}
+n_per_arm <- 200
+bands <- data.frame(
+  band = c("15-29", "30-44", "45-59", "60-89", "90-119", "120-150"),
+  lo = c(15, 30, 45, 60, 90, 120),
+  hi = c(30, 45, 60, 90, 120, 150)
+)
+
+# One row per regimen: a 2000 mg (or other) loading dose at 1000 mg/h from
+# time 0, then optional intermittent maintenance doses (500 mg/h) from
+# `md_start` every `ii` hours, or a continuous infusion from the end of the
+# loading dose. `interval` is the AUC window the paper scores.
+make_arm_events <- function(arm, band, lo, hi, ld, md = 0, ii = NA, md_start = NA,
+                            ci_rate = 0, t_end = 24, id_offset = 0) {
+  ids <- id_offset + seq_len(n_per_arm)
+  crcl <- stats::runif(n_per_arm, lo, hi)
+  dose_rows <- data.frame(id = ids, time = 0, amt = ld, rate = 1000)
+  if (md > 0) {
+    md_times <- seq(md_start, t_end, by = ii)
+    md_times <- md_times[md_times < t_end]
+    dose_rows <- dplyr::bind_rows(
+      dose_rows,
+      expand.grid(id = ids, time = md_times) |> dplyr::mutate(amt = md, rate = 500)
+    )
+  }
+  if (ci_rate > 0) {
+    ld_end <- ld / 1000
+    dose_rows <- dplyr::bind_rows(
+      dose_rows,
+      data.frame(id = ids, time = ld_end, amt = ci_rate * (t_end - ld_end), rate = ci_rate)
+    )
+  }
+  obs_rows <- expand.grid(id = ids, time = seq(0, t_end, by = 0.5))
+  dplyr::bind_rows(
+    dose_rows |> dplyr::mutate(evid = 1L),
+    obs_rows |> dplyr::mutate(amt = 0, rate = 0, evid = 0L)
+  ) |>
+    dplyr::mutate(cmt = "central", treatment = arm, band = band) |>
+    dplyr::left_join(data.frame(id = ids, CRCL = crcl), by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+pta_from_sim <- function(sim, events, start, end) {
+  conc <- sim |>
+    dplyr::select(id, time, Cc) |>
+    dplyr::left_join(dplyr::distinct(events, id, treatment, band), by = "id")
+  stopifnot(!anyNA(conc$Cc), all(conc$Cc >= -1e-6 * max(conc$Cc)))
+  nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | treatment + band / id),
+    PKNCA::PKNCAdose(dplyr::filter(events, evid == 1L), amt ~ time | treatment + band + id),
+    intervals = data.frame(start = start, end = end, auclast = TRUE)
+  ))
+  as.data.frame(nca$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::group_by(treatment, band) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      median_auc = stats::median(PPORRES),
+      sim_ge400 = 100 * mean(PPORRES >= 400),
+      sim_400_600 = 100 * mean(PPORRES >= 400 & PPORRES <= 600),
+      sim_ge650 = 100 * mean(PPORRES >= 650),
+      .groups = "drop"
+    )
+}
+```
+
+## Loading dose (Table S5)
+
+```{r pta-ld}
+ld_arms <- expand.grid(ld = c(1000, 1500, 2000, 2500), b = seq_len(nrow(bands)))
+ev_ld <- lapply(seq_len(nrow(ld_arms)), function(i) {
+  b <- bands[ld_arms$b[i], ]
+  make_arm_events(
+    arm = paste0("LD ", ld_arms$ld[i], " mg"), band = b$band, lo = b$lo, hi = b$hi,
+    ld = ld_arms$ld[i], t_end = 24, id_offset = (i - 1) * n_per_arm
+  )
+}) |>
+  dplyr::bind_rows()
+sim_ld <- rxode2::rxSolve(mod, events = ev_ld, returnType = "data.frame")
+pta_ld <- pta_from_sim(sim_ld, ev_ld, 0, 24)
+
+# Sitaruno 2022 Table S5: PTA (%) of AUC0-24/MIC >= 400 and >= 650
+pub_ld <- data.frame(
+  treatment = rep(paste0("LD ", c(2500, 2000, 1500, 1000), " mg"), each = 6),
+  band = rep(bands$band, 4),
+  pub_ge400 = c(95.7, 94.3, 92.7, 89.3, 74.6, 60.1,
+                88.9, 84.8, 77.5, 67.8, 46.7, 30.4,
+                65.1, 55.7, 41.5, 27.1, 15.6, 6.5,
+                21.2, 11.2, 5.6, 2.2, 0.6, 0.3),
+  pub_ge650 = c(65.8, 57, 42.4, 28.5, 16.3, 7.1,
+                41.4, 28.3, 19.2, 8.8, 3.7, 1.3,
+                14, 6, 3, 1, 0.2, 0.1,
+                0.8, 0.3, 0.1, 0, 0, 0)
+)
+cmp_ld <- dplyr::inner_join(pta_ld, pub_ld, by = c("treatment", "band")) |>
+  dplyr::mutate(band = factor(band, levels = bands$band)) |>
+  dplyr::arrange(treatment, band)
+stopifnot(nrow(cmp_ld) == 24)
+
+cmp_ld |>
+  dplyr::select(treatment, band, median_auc, sim_ge400, pub_ge400, sim_ge650, pub_ge650) |>
+  dplyr::rename(
+    "Loading dose" = treatment, "eGFR (mL/min)" = band,
+    "Median AUC0-24" = median_auc,
+    "AUC >= 400, sim (%)" = sim_ge400, "AUC >= 400, paper (%)" = pub_ge400,
+    "AUC >= 650, sim (%)" = sim_ge650, "AUC >= 650, paper (%)" = pub_ge650
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table S5 of Sitaruno 2022.")
+```
+
+## Continuous infusion after the loading dose (Table S6)
+
+Table 4 recommends a continuous infusion for each eGFR group, started at the
+end of a 2000 mg loading dose; Table S6 gives its PTA over 24-48 h.
+
+```{r pta-ci}
+ci_arms <- data.frame(
+  b = seq_len(nrow(bands)),
+  ci_rate = c(10, 10, 21, 42, 42, 83),
+  pub_400_600 = c(46.1, 50, 48.4, 46.2, 34.6, 41),
+  pub_ge400 = c(88.9, 67.6, 64.8, 71.4, 42.1, 69.9)
+)
+ev_ci <- lapply(seq_len(nrow(ci_arms)), function(i) {
+  b <- bands[ci_arms$b[i], ]
+  make_arm_events(
+    arm = paste0(ci_arms$ci_rate[i], " mg/h"), band = b$band, lo = b$lo, hi = b$hi,
+    ld = 2000, ci_rate = ci_arms$ci_rate[i], t_end = 48, id_offset = 10000 + (i - 1) * n_per_arm
+  )
+}) |>
+  dplyr::bind_rows()
+sim_ci <- rxode2::rxSolve(mod, events = ev_ci, returnType = "data.frame")
+pta_ci <- pta_from_sim(sim_ci, ev_ci, 24, 48)
+cmp_ci <- ci_arms |>
+  dplyr::mutate(band = bands$band[b], treatment = paste0(ci_rate, " mg/h")) |>
+  dplyr::inner_join(pta_ci, by = c("treatment", "band"))
+stopifnot(nrow(cmp_ci) == 6)
+
+cmp_ci |>
+  dplyr::select(band, treatment, median_auc, sim_400_600, pub_400_600, sim_ge400, pub_ge400) |>
+  dplyr::rename(
+    "eGFR (mL/min)" = band, "Continuous infusion" = treatment,
+    "Median AUC24-48" = median_auc,
+    "AUC 400-600, sim (%)" = sim_400_600, "AUC 400-600, paper (%)" = pub_400_600,
+    "AUC >= 400, sim (%)" = sim_ge400, "AUC >= 400, paper (%)" = pub_ge400
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates the Table 4 continuous-infusion rows (Table S6) of Sitaruno 2022.")
+```
+
+## Maintenance-dose start time (Table S7)
+
+Table S7 scores AUC0-24 when the first maintenance dose (infused at 500 mg/h)
+starts 8 or 12 h after the start of the 2000 mg loading dose. The rows whose
+first maintenance dose falls inside the first 24 h are replicated here.
+
+```{r pta-md}
+md_arms <- data.frame(
+  b = c(2, 3, 3, 4, 5, 5, 6, 6, 6),
+  md = c(750, 750, 1000, 1000, 750, 750, 750, 1000, 1000),
+  ii = c(24, 24, 24, 24, 12, 12, 8, 12, 12),
+  md_start = c(12, 12, 12, 12, 12, 8, 8, 12, 8),
+  pub_ge400 = c(93.8, 92, 94.9, 90.1, 76, 85.5, 81.2, 68.7, 83.1),
+  pub_ge650 = c(62.4, 42.2, 49.6, 35, 14.5, 25.4, 20, 10.3, 21)
+) |>
+  dplyr::mutate(treatment = paste0(md, " mg q", ii, "h from ", md_start, " h"))
+ev_md <- lapply(seq_len(nrow(md_arms)), function(i) {
+  b <- bands[md_arms$b[i], ]
+  make_arm_events(
+    arm = md_arms$treatment[i], band = b$band, lo = b$lo, hi = b$hi,
+    ld = 2000, md = md_arms$md[i], ii = md_arms$ii[i], md_start = md_arms$md_start[i],
+    t_end = 24, id_offset = 20000 + (i - 1) * n_per_arm
+  )
+}) |>
+  dplyr::bind_rows()
+sim_md <- rxode2::rxSolve(mod, events = ev_md, returnType = "data.frame")
+pta_md <- pta_from_sim(sim_md, ev_md, 0, 24)
+cmp_md <- md_arms |>
+  dplyr::mutate(band = bands$band[b]) |>
+  dplyr::inner_join(pta_md, by = c("treatment", "band"))
+stopifnot(nrow(cmp_md) == 9)
+
+cmp_md |>
+  dplyr::select(band, treatment, median_auc, sim_ge400, pub_ge400, sim_ge650, pub_ge650) |>
+  dplyr::rename(
+    "eGFR (mL/min)" = band, "Maintenance regimen" = treatment,
+    "Median AUC0-24" = median_auc,
+    "AUC >= 400, sim (%)" = sim_ge400, "AUC >= 400, paper (%)" = pub_ge400,
+    "AUC >= 650, sim (%)" = sim_ge650, "AUC >= 650, paper (%)" = pub_ge650
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table S7 of Sitaruno 2022 (rows with a maintenance dose before 24 h).")
+```
+
+## Agreement with the published PTAs
+
+```{r pta-agreement}
+agree <- dplyr::bind_rows(
+  cmp_ld |> dplyr::transmute(table = "S5", sim = sim_ge400, pub = pub_ge400),
+  cmp_ld |> dplyr::transmute(table = "S5", sim = sim_ge650, pub = pub_ge650),
+  cmp_ci |> dplyr::transmute(table = "S6", sim = sim_400_600, pub = pub_400_600),
+  cmp_ci |> dplyr::transmute(table = "S6", sim = sim_ge400, pub = pub_ge400),
+  cmp_md |> dplyr::transmute(table = "S7", sim = sim_ge400, pub = pub_ge400),
+  cmp_md |> dplyr::transmute(table = "S7", sim = sim_ge650, pub = pub_ge650)
+) |>
+  dplyr::mutate(diff = sim - pub)
+
+ggplot(agree, aes(pub, sim, colour = table)) +
+  geom_abline(linetype = "dashed") +
+  geom_point() +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "Published PTA (%)", y = "Simulated PTA (%)", colour = "Source table") +
+  theme_bw()
+
+agree |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_diff = stats::median(diff),
+    median_abs_diff = stats::median(abs(diff)),
+    q90_abs_diff = stats::quantile(abs(diff), 0.9)
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated minus published PTA, percentage points.")
+
+stopifnot(
+  # Structural: a mis-transcribed CL, Vd, exponent or reference eGFR shifts
+  # every PTA in the same direction by far more than this.
+  abs(stats::median(agree$diff)) < 5,
+  # Envelope: 200 patients per arm gives a Monte Carlo SE of up to 3.5
+  # points, and the within-group eGFR distribution is assumed (uniform).
+  stats::quantile(abs(agree$diff), 0.9) < 12
+)
+```
+
+The simulated PTAs track the published ones across loading doses, continuous
+infusions and maintenance start times, with no systematic bias. The
+probabilities in the tails of the AUC distribution (AUC >= 650, AUC >= 400 at
+high eGFR) depend directly on the size of the between-subject variability on
+CL and Vd, so this agreement also supports reading the Table 3 IIV values as
+Monolix standard deviations rather than variances.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 3 reports the interindividual variability on CL and Vd
+  as 0.41 and 0.38 without a label. Monolix, which fitted the model, reports
+  the standard deviation `omega` of each log-normal random effect, so the
+  values are squared to the variances 0.1681 and 0.1444.
+* **Kidney-function covariate.** The `CRCL` column must hold the Thai eGFR
+  equation (Table S1) multiplied by the patient's BSA / 1.73, in mL/min. The
+  paper does not say which BSA formula was used. The BSA-indexed value
+  (mL/min/1.73 m^2) is a different covariate and gives a higher clearance in
+  this population, whose median BSA is 1.6 m^2.
+* **Reference eGFR.** The covariate is centred at 40 mL/min as the paper states
+  (Results; Table 3 footnote), not at the cohort median of 48.7 mL/min.
+* **Alternative kidney-function models.** The 2009 CKD-EPI, 2021 CKD-EPI and
+  Cockcroft-Gault models used in Table 4 are not packaged: the paper prints no
+  parameter estimates for them.
+* **Simulation design for the PTA checks.** The paper simulated 1000 patients
+  per scenario without describing the eGFR distribution inside each eGFR group;
+  the checks above draw eGFR uniformly within the group and use 200 patients
+  per arm. PTAs are computed from the individual predictions with no residual
+  error, at an MIC of 1 mg/L. Table S6's footnote says only that maintenance
+  doses start after the loading dose, so its intermittent-infusion rows are
+  not replicated; Table S7, which states the start times, is used instead.
