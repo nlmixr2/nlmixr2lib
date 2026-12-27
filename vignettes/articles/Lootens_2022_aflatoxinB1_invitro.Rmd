@@ -1,0 +1,605 @@
+---
+title: "Aflatoxin B1 in vitro microsomal and recombinant CYP metabolism (Lootens 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aflatoxin B1 in vitro microsomal and recombinant CYP metabolism (Lootens 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lootens_2022_aflatoxinB1_hlm"))$reference`
+* Article: <https://doi.org/10.3389/fmicb.2022.988083>
+* PubMed Central open-access copy: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9469084/>
+
+This paper contributes three in vitro enzyme-kinetic model files, one for each
+enzymatic system in which aflatoxin B1 (AFB1) substrate depletion was fitted:
+
+```{r models}
+mod_hlm <- rxode2::rxode(readModelDb("Lootens_2022_aflatoxinB1_hlm"))
+mod_3a4 <- rxode2::rxode(readModelDb("Lootens_2022_aflatoxinB1_rcyp3a4"))
+mod_1a2 <- rxode2::rxode(readModelDb("Lootens_2022_aflatoxinB1_rcyp1a2"))
+
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+```
+
+# Scope
+
+Lootens et al. (2022) determined the in vitro Michaelis-Menten kinetic
+constants (`Km`, `Vmax`), intrinsic clearances (`CLint`), metabolic pathway
+contributions (`fm`), and extrapolated human hepatic blood and plasma
+clearances (`CLH,B`, `CLH,P`) of aflatoxin B1 (AFB1) in three independent
+systems:
+
+1. **`Lootens_2022_aflatoxinB1_hlm`** -- pooled human liver microsomes (150
+   mixed-gender donors, 0.5 mg/mL protein), carrying the substrate-depletion
+   ODE, initial depletion rate constant `kdep`, chemical-inhibition pathway
+   apportionment (45% CYP3A4/3A5, 49% CYP1A2), activity adjustment factors
+   (AAFs), and well-stirred liver IVIVE (Equations 1-6 and 9).
+2. **`Lootens_2022_aflatoxinB1_rcyp3a4`** -- recombinant human CYP3A4
+   Supersomes (30 pmol/mL), carrying the substrate-depletion ODE, `kdep`,
+   midazolam-derived intersystem extrapolation factors (`Vmax ISEF = 0.495`,
+   `CLint ISEF = 0.737`), CYP3A4 abundance (`137 pmol/mg`), AAF (`0.84`), and
+   well-stirred liver IVIVE (Equations 1-8 and 10).
+3. **`Lootens_2022_aflatoxinB1_rcyp1a2`** -- recombinant human CYP1A2
+   low-reductase EasyCYP bactosomes (10 pmol/mL), carrying the
+   substrate-depletion ODE, `kdep`, phenacetin-derived ISEFs
+   (`Vmax ISEF = 1.42`, `CLint ISEF = 1.73`), CYP1A2 abundance (`52 pmol/mg`),
+   AAF (`0.72`), and well-stirred liver IVIVE (Equations 1-8 and 10).
+
+Two CYP probe substrates -- midazolam (MDZ, CYP3A4) and phenacetin (PH,
+CYP1A2) -- were assayed in parallel as positive controls to validate the
+experimental design and compute the ISEF and AAF scaling constants applied to
+AFB1. Those probe calibrations are not packaged as separate drug models; their
+exact arithmetic is verified in the Probe Calibration section below. No
+whole-body PBPK model is built in this paper (the downstream whole-body PBPK
+was published separately in Lootens et al. 2023).
+
+# In vitro systems
+
+```{r systems, echo = FALSE}
+tibble::tibble(
+  Assay = c(
+    "AFB1 HLM kinetics",
+    "AFB1 rCYP3A4 kinetics",
+    "AFB1 rCYP1A2 kinetics",
+    "AFB1 chemical inhibition",
+    "MDZ probe (CYP3A4)",
+    "PH probe (CYP1A2)"
+  ),
+  System = c(
+    "Pooled HLM (Corning UltraPool 150, mixed gender), 0.5 mg/mL",
+    "Corning CYP3A4 + oxidoreductase Supersomes, 30 pmol/mL",
+    "Tebu-Bio CYP1A2 LR EasyCYP bactosomes, 10 pmol/mL",
+    "Pooled HLM, 0.5 mg/mL; 1 uM ketoconazole or 5 uM alpha-naphthoflavone",
+    "Pooled HLM 0.25 mg/mL; rCYP3A4 Supersomes 30 pmol/mL",
+    "Pooled HLM 0.50 mg/mL; rCYP1A2 bactosomes 10 pmol/mL"
+  ),
+  `Time / Range` = c(
+    "5 min; 0.5-50 uM AFB1",
+    "5 min; 0.5-100 uM AFB1",
+    "5 min; 0.5-100 uM AFB1",
+    "10 min (5 min pre-equilibration); 5 uM AFB1",
+    "5 min; 0.1-100 uM MDZ",
+    "20 min; 1-200 uM PH"
+  ),
+  `Readout and Fit` = c(
+    "Parent AFB1 depletion (UPLC-MS/MS, ZAN IS); kdep vs log[AFB1] in Excel Solver",
+    "Parent AFB1 depletion (UPLC-MS/MS, ZAN IS); kdep vs log[AFB1] in Excel Solver",
+    "Parent AFB1 depletion (UPLC-MS/MS, ZAN IS); kdep vs log[AFB1] in Excel Solver",
+    "Ratio of uninhibited vs inhibited CLint,u (45% CYP3A4/5, 49% CYP1A2)",
+    "alpha-OH-MDZ formation (CHL IS); Michaelis-Menten in SigmaPlot 14.5",
+    "Acetaminophen formation (CHL IS); Michaelis-Menten in SigmaPlot 14.5"
+  )
+) |>
+  knitr::kable(caption = "In vitro assay systems reported in Lootens 2022 (Materials and methods; Results).")
+```
+
+All incubations were performed in triplicate at 37 C in 0.2 M phosphate buffer
+(pH 7.4) with 1.15% KCl and 5 mM NADPH.
+
+# Source trace
+
+Every parameter in `ini()` and every model equation is traced below to its
+exact location in Lootens et al. (2022). The same provenance is stored inline
+in each model file under `inst/modeldb/specificDrugs/`.
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Quantity, ~Value, ~Location,
+  "HLM", "km_hlm", "40.9 uM", "Abstract; Table 3; Discussion",
+  "HLM", "vmax_hlm", "11,536 pmol/(min*mg)", "Abstract; Discussion (Table 3 rounds to 11.5 nmol/(mg*min))",
+  "HLM", "prot_inc (fixed)", "0.5 mg/mL", "Methods 'Sample preparation Km-Vmax'; Results; Eq. 3 check",
+  "HLM", "fm_cyp3a4 (fixed)", "0.45", "Abstract; Results 'AFB1 inhibition assays' (45%)",
+  "HLM", "fm_cyp1a2 (fixed)", "0.49", "Abstract; Results 'AFB1 inhibition assays' (49%)",
+  "rCYP3A4", "km_cyp3a4", "49.6 uM", "Abstract; Table 3; Discussion",
+  "rCYP3A4", "vmax_cyp3a4", "88.1 pmol/(min*pmol)", "Discussion (x 137 pmol/mg = 12.1 nmol/(mg*min) in Table 3)",
+  "rCYP3A4", "cyp_inc (fixed)", "30 pmol/mL", "Methods 'Sample preparation Km-Vmax'",
+  "rCYP3A4", "abund_cyp3a4 (fixed)", "137 pmol/mg", "Results (SimCYP default CYP3A4 abundance)",
+  "rCYP3A4", "isef_vmax / isef_clint (fixed)", "0.495 / 0.737", "Results; Discussion; Eqs. 7-8 (from MDZ probe)",
+  "rCYP1A2", "km_cyp1a2", "58.2 uM", "Abstract; Table 3; Discussion",
+  "rCYP1A2", "vmax_cyp1a2", "199 pmol/(min*pmol)", "Discussion (x 52 pmol/mg = 10.4 nmol/(mg*min) in Table 3)",
+  "rCYP1A2", "cyp_inc (fixed)", "10 pmol/mL", "Methods 'Sample preparation Km-Vmax'",
+  "rCYP1A2", "abund_cyp1a2 (fixed)", "52 pmol/mg", "Results (SimCYP default CYP1A2 abundance)",
+  "rCYP1A2", "isef_vmax / isef_clint (fixed)", "1.42 / 1.73", "Results; Discussion; Eqs. 7-8 (from PH probe)",
+  "All three", "mppgl (fixed)", "40 mg/g", "Methods 'Applied formulas', Eq. 2; Table 4 (Kazmi 2015)",
+  "All three", "liverwt (fixed)", "1,650 g", "Methods 'Applied formulas', Eq. 2; Table 4 (Kazmi 2015)",
+  "All three", "fumic (fixed)", "0.9399", "Results, Eq. 3 (SimCYP neutral-compound equation; Table 5: 0.940)",
+  "All three", "fub (fixed)", "0.160", "Results; Table 5 (Gilbert-Sandoval et al. 2020)",
+  "All three", "bpr (fixed)", "1.03", "Table 5 (SimCYP estimate)",
+  "All three", "qh (fixed)", "90 L/h", "Methods 'Applied formulas', Eqs. 9-10",
+  "HLM / rCYP3A4", "aaf_cyp3a4 (fixed)", "0.84", "Results, Eq. 6 (from MDZ probe)",
+  "HLM / rCYP1A2", "aaf_cyp1a2 (fixed)", "0.72", "Results, Eq. 6 (from PH probe)",
+  "All three", "addSd (fixed)", "0 uM", "Not reported; deterministic published curve",
+  "Equations", "Eqs. 1-10 (CLint, CLH,int, fu,mic, AAF, ISEF, well-stirred CLH,B)", "n/a", "Methods 'Applied formulas', Equations 1-10",
+  "Depletion fit", "kdep = (Vmax_vol / (Km + S))", "n/a", "Methods 'LC-MS/MS'; Results; Figures 2E, 3E-F (Youdim and Dodia 2010)"
+) |>
+  dplyr::rename("Source location" = Location) |>
+  knitr::kable(caption = "Source trace for every ini() parameter and equation across the three models.")
+```
+
+## Dimensional analysis
+
+Each unit conversion in the ODEs and IVIVE scaling equations is verified
+explicitly below:
+
+```{r dimensional_table, echo = FALSE}
+tibble::tribble(
+  ~Expression, ~`Factor units`, ~`Resulting units`,
+  "v_dep (HLM) = vmax_hlm * S / (km_hlm + S)", "[pmol/(min*mg)] * [uM] / [uM]", "pmol/(min*mg)",
+  "rate_dep (HLM) = v_dep * prot_inc / 1000", "[pmol/(min*mg)] * [mg/mL] / 1000", "nmol/(min*mL) = uM/min",
+  "kdep (HLM) = (vmax_hlm / (km_hlm + S)) * prot_inc / 1000", "[uL/(min*mg)] * [mg/mL] / 1000", "1/min",
+  "v_dep (rhCYP) = vmax_cyp * S / (km_cyp + S)", "[pmol/(min*pmol)] * [uM] / [uM]", "pmol/(min*pmol)",
+  "rate_dep (rhCYP) = v_dep * cyp_inc / 1000", "[pmol/(min*pmol)] * [pmol/mL] / 1000", "nmol/(min*mL) = uM/min",
+  "clint_in_vitro (HLM) = vmax_hlm / km_hlm", "[pmol/(min*mg)] / [pmol/uL]", "uL/(min*mg)",
+  "clint_in_vitro (rhCYP) = vmax_cyp * abund / km_cyp", "[pmol/(min*pmol)] * [pmol/mg] / [pmol/uL]", "uL/(min*mg)",
+  "clh_int = clint_in_vitro * mppgl * liverwt * 60 * 1e-6", "[uL/(min*mg)] * [mg/g] * [g] * [min/h] * [L/uL]", "L/h",
+  "clh_b = qh * fub * clh_u_int_aaf / (qh + fub * clh_u_int_aaf)", "[L/h] * [1] * [L/h] / [L/h]", "L/h"
+) |>
+  knitr::kable(caption = "Dimensional analysis of every ODE rate and IVIVE scaling equation.")
+```
+
+```{r dimensional_check}
+# Verify the volumetric scaling constants numerically.
+vmax_hlm <- ini_val(mod_hlm, "vmax_hlm")
+km_hlm <- ini_val(mod_hlm, "km_hlm")
+prot_inc <- ini_val(mod_hlm, "prot_inc")
+
+vmax_3a4 <- ini_val(mod_3a4, "vmax_cyp3a4")
+km_3a4 <- ini_val(mod_3a4, "km_cyp3a4")
+cyp_3a4 <- ini_val(mod_3a4, "cyp_inc")
+
+vmax_1a2 <- ini_val(mod_1a2, "vmax_cyp1a2")
+km_1a2 <- ini_val(mod_1a2, "km_cyp1a2")
+cyp_1a2 <- ini_val(mod_1a2, "cyp_inc")
+
+tibble::tibble(
+  System = c("HLM", "rCYP3A4 Supersomes", "rCYP1A2 Bactosomes"),
+  `Vmax_vol (uM/min)` = c(
+    vmax_hlm * prot_inc / 1000,
+    vmax_3a4 * cyp_3a4 / 1000,
+    vmax_1a2 * cyp_1a2 / 1000
+  ),
+  `kdep_max (1/min)` = c(
+    (vmax_hlm / km_hlm) * prot_inc / 1000,
+    (vmax_3a4 / km_3a4) * cyp_3a4 / 1000,
+    (vmax_1a2 / km_1a2) * cyp_1a2 / 1000
+  )
+) |>
+  knitr::kable(digits = 4, caption = "Volumetric maximal depletion rates and low-substrate first-order depletion constants.")
+```
+
+# Replicating Figures 2E, 3E, and 3F: substrate-depletion `kdep` curves
+
+In the substrate-depletion assay (Youdim and Dodia 2010), the initial
+first-order depletion rate constant `kdep` falls sigmoidally with the logarithm
+of the initial AFB1 concentration `[S]`, passing through `kdep_max / 2` at
+`[S] = Km`:
+
+$$k_{\text{dep}}([S]) = \frac{V_{\max,\text{vol}}}{K_m + [S]} = \frac{k_{\text{dep,max}}}{1 + [S]/K_m}$$
+
+```{r fig2e_3ef_sim}
+conc_grid <- sort(unique(c(
+  0.01,
+  exp(seq(log(0.1), log(500), length.out = 80)),
+  0.5, 5, 50, 100,
+  km_hlm, km_3a4, km_1a2
+)))
+
+solve_initial <- function(mod, grid, label) {
+  ev <- do.call(rbind, lapply(seq_along(grid), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = grid[i], evid = 1L, cmt = "aflatoxinB1"),
+      data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "aflatoxinB1")
+    )
+  }))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", rtol = 1e-10, atol = 1e-12) |>
+    dplyr::transmute(
+      system = label,
+      conc_uM = Cc,
+      kdep_per_min = kdep,
+      v_dep = v_dep
+    )
+}
+
+kdep_curves <- dplyr::bind_rows(
+  solve_initial(mod_hlm, conc_grid, "HLM (Figure 2E, 0.5 mg/mL)"),
+  solve_initial(mod_3a4, conc_grid, "rCYP3A4 Supersomes (Figure 3E, 30 pmol/mL)"),
+  solve_initial(mod_1a2, conc_grid, "rCYP1A2 Bactosomes (Figure 3F, 10 pmol/mL)")
+)
+
+km_markers <- tibble::tibble(
+  system = c(
+    "HLM (Figure 2E, 0.5 mg/mL)",
+    "rCYP3A4 Supersomes (Figure 3E, 30 pmol/mL)",
+    "rCYP1A2 Bactosomes (Figure 3F, 10 pmol/mL)"
+  ),
+  km = c(km_hlm, km_3a4, km_1a2),
+  half_kdep = c(
+    (vmax_hlm / km_hlm) * prot_inc / 1000 / 2,
+    (vmax_3a4 / km_3a4) * cyp_3a4 / 1000 / 2,
+    (vmax_1a2 / km_1a2) * cyp_1a2 / 1000 / 2
+  )
+)
+```
+
+```{r fig2e_3ef_plot, fig.cap = "Replicates Figures 2E, 3E, and 3F of Lootens 2022: initial substrate depletion rate constant kdep (1/min) versus aflatoxin B1 concentration on a log scale for pooled HLM, recombinant CYP3A4 Supersomes, and recombinant CYP1A2 EasyCYP bactosomes. Dashed vertical lines mark each system's Km, where kdep equals half of kdep,max."}
+ggplot2::ggplot(kdep_curves, ggplot2::aes(conc_uM, kdep_per_min)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_vline(
+    data = km_markers,
+    ggplot2::aes(xintercept = km),
+    linetype = "dashed",
+    colour = "steelblue"
+  ) +
+  ggplot2::geom_point(
+    data = km_markers,
+    ggplot2::aes(x = km, y = half_kdep),
+    colour = "steelblue",
+    size = 2.5
+  ) +
+  ggplot2::scale_x_log10() +
+  ggplot2::facet_wrap(~system, scales = "free_y", ncol = 1) +
+  ggplot2::labs(
+    x = "Aflatoxin B1 concentration (uM, log scale)",
+    y = "Initial depletion rate constant kdep (1/min)"
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Structural Michaelis-Menten and Youdim-Dodia identities
+
+```{r mm_identities}
+check_identities <- function(mod, km_nm, vmax_nm, enz_nm, label) {
+  km <- ini_val(mod, km_nm)
+  vmax <- ini_val(mod, vmax_nm)
+  enz <- ini_val(mod, enz_nm)
+  kdep_max <- (vmax / km) * enz / 1000
+
+  probe_s <- c(1e-6, km, 1e6)
+  ev <- do.call(rbind, lapply(seq_along(probe_s), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = probe_s[i], evid = 1L, cmt = "aflatoxinB1"),
+      data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "aflatoxinB1")
+    )
+  }))
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+
+  stopifnot(
+    # Low-substrate limit recovers kdep_max
+    abs(out$kdep[1] / kdep_max - 1) < 1e-6,
+    # Half-maximal velocity and half-maximal kdep at S = Km
+    abs(out$v_dep[2] / (vmax / 2) - 1) < 1e-10,
+    abs(out$kdep[2] / (kdep_max / 2) - 1) < 1e-10,
+    # High-substrate asymptote approaches Vmax
+    abs(out$v_dep[3] / vmax - 1) < 1e-4
+  )
+
+  tibble::tibble(
+    System = label,
+    Km_uM = km,
+    Vmax = vmax,
+    kdep_max = kdep_max,
+    kdep_at_Km = out$kdep[2],
+    v_at_Km = out$v_dep[2],
+    v_at_high_S = out$v_dep[3]
+  )
+}
+
+id_tab <- dplyr::bind_rows(
+  check_identities(mod_hlm, "km_hlm", "vmax_hlm", "prot_inc", "HLM"),
+  check_identities(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "cyp_inc", "rCYP3A4"),
+  check_identities(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "cyp_inc", "rCYP1A2")
+)
+
+id_tab |>
+  dplyr::rename(
+    "Km (uM)" = Km_uM,
+    "kdep,max (1/min)" = kdep_max,
+    "kdep(Km) (1/min)" = kdep_at_Km,
+    "v(Km)" = v_at_Km,
+    "v(1e6 uM)" = v_at_high_S
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact Michaelis-Menten and substrate-depletion identities across all three models.")
+```
+
+# Dynamic incubation trajectories and exact ODE check
+
+Each packaged model integrates the saturable substrate-depletion ODE
+$dS/dt = -V_{\max,\text{vol}} S / (K_m + S)$. Because this autonomous ODE has
+an exact implicit closed form,
+
+$$K_m \ln\!\left(\frac{S_0}{S(t)}\right) + (S_0 - S(t)) = V_{\max,\text{vol}}\, t,$$
+
+we verify the numerical ODE trajectories over 0-45 min (the time window of
+Figure 1C) against the exact analytic integral at 0.5, 5, and 50 uM.
+
+```{r ode_dynamics}
+solve_depletion <- function(mod, km_nm, vmax_nm, enz_nm, label) {
+  km <- ini_val(mod, km_nm)
+  vmax_vol <- ini_val(mod, vmax_nm) * ini_val(mod, enz_nm) / 1000
+  s0_vec <- c(0.5, 5, 50)
+  times <- seq(0, 45, by = 0.5)
+
+  ev <- do.call(rbind, lapply(seq_along(s0_vec), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = s0_vec[i], evid = 1L, cmt = "aflatoxinB1"),
+      data.frame(id = i, time = times, amt = NA_real_, evid = 0L, cmt = "aflatoxinB1")
+    )
+  }))
+
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame", rtol = 1e-10, atol = 1e-12) |>
+    dplyr::mutate(
+      system = label,
+      s0 = s0_vec[id],
+      frac_remaining = Cc / s0,
+      # Implicit integrated Michaelis-Menten check: LHS should equal vmax_vol * time
+      lhs = km * log(s0 / Cc) + (s0 - Cc),
+      rhs = vmax_vol * time,
+      ode_err = abs(lhs - rhs)
+    )
+
+  # Every simulated concentration remains strictly positive and obeys the exact integral.
+  stopifnot(
+    all(sim$Cc > 0),
+    max(sim$ode_err) < 1e-6
+  )
+  sim
+}
+
+dep_all <- dplyr::bind_rows(
+  solve_depletion(mod_hlm, "km_hlm", "vmax_hlm", "prot_inc", "HLM (0.5 mg/mL)"),
+  solve_depletion(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "cyp_inc", "rCYP3A4 (30 pmol/mL)"),
+  solve_depletion(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "cyp_inc", "rCYP1A2 (10 pmol/mL)")
+)
+
+dep_all |>
+  dplyr::group_by(system) |>
+  dplyr::summarise(
+    max_integral_abs_err = max(ode_err),
+    frac_rem_5uM_5min = frac_remaining[s0 == 5 & time == 5],
+    frac_rem_50uM_5min = frac_remaining[s0 == 50 & time == 5],
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "System" = system,
+    "Max integral error (uM)" = max_integral_abs_err,
+    "Fraction remaining at 5 min (5 uM)" = frac_rem_5uM_5min,
+    "Fraction remaining at 5 min (50 uM)" = frac_rem_50uM_5min
+  ) |>
+  knitr::kable(digits = 6, caption = "Exactness of the numerical ODE trajectories against the integrated Michaelis-Menten equation, and substrate fraction remaining at the 5 min incubation time.")
+```
+
+```{r fig1c_plot, fig.cap = "Simulated aflatoxin B1 depletion over 0-45 min at 0.5, 5, and 50 uM initial substrate across the three enzymatic systems (time window matching Figure 1C of Lootens 2022). Vertical dashed line marks the 5 min kinetic incubation time."}
+ggplot2::ggplot(
+  dep_all,
+  ggplot2::aes(time, 100 * frac_remaining, colour = factor(s0))
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_vline(xintercept = 5, linetype = "dashed", colour = "grey40") +
+  ggplot2::facet_wrap(~system) +
+  ggplot2::labs(
+    x = "Incubation time (min)",
+    y = "Aflatoxin B1 remaining (%)",
+    colour = "Initial AFB1 (uM)"
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Reproducing Tables 3, 4, and 5: IVIVE cascade verification
+
+All derived IVIVE clearances are returned directly as algebraic outputs of
+`model()`. The table below compares every simulated IVIVE value from the three
+packaged models against Tables 3, 4, and 5 of Lootens et al. (2022).
+
+```{r ivive_verify}
+ev1 <- rbind(
+  data.frame(id = 1L, time = 0, amt = 5, evid = 1L, cmt = "aflatoxinB1"),
+  data.frame(id = 1L, time = 0, amt = NA_real_, evid = 0L, cmt = "aflatoxinB1")
+)
+
+out_hlm <- rxode2::rxSolve(mod_hlm, ev1, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+out_3a4 <- rxode2::rxSolve(mod_3a4, ev1, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+out_1a2 <- rxode2::rxSolve(mod_1a2, ev1, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+
+ivive_cmp <- tibble::tribble(
+  ~System, ~Quantity, ~Units, ~Published, ~Model,
+  "HLM", "CLint,in vitro", "uL/(mg*min)", 282, out_hlm$clint_in_vitro[1],
+  "HLM", "CLH,u,int (overall)", "L/h", 1190, out_hlm$clh_u_int[1],
+  "HLM (CYP3A4)", "CLH,u,int (45% fm)", "L/h", 535, out_hlm$clh_u_int_cyp3a4[1],
+  "HLM (CYP3A4)", "CLH,u,int,AAF", "L/h", 450, out_hlm$clh_u_int_aaf_cyp3a4[1],
+  "HLM (CYP3A4)", "CLH,B (Eq. 9)", "L/h", 40.0, out_hlm$clh_b_cyp3a4[1],
+  "HLM (CYP3A4)", "CLH,P", "L/h", 41.2, out_hlm$clh_p_cyp3a4[1],
+  "HLM (CYP1A2)", "CLH,u,int (49% fm)", "L/h", 583, out_hlm$clh_u_int_cyp1a2[1],
+  "HLM (CYP1A2)", "CLH,u,int,AAF", "L/h", 420, out_hlm$clh_u_int_aaf_cyp1a2[1],
+  "HLM (CYP1A2)", "CLH,B (Eq. 9)", "L/h", 38.5, out_hlm$clh_b_cyp1a2[1],
+  "HLM (CYP1A2)", "CLH,P", "L/h", 39.6, out_hlm$clh_p_cyp1a2[1],
+  "rCYP3A4 Supersomes", "Vmax (HLM-equiv)", "nmol/(mg*min)", 12.1, out_3a4$vmax_hlm_equiv[1],
+  "rCYP3A4 Supersomes", "Vmax,ISEF (per pmol)", "pmol/(min*pmol)", 43.6, out_3a4$vmax_isef_pmol[1],
+  "rCYP3A4 Supersomes", "Vmax,ISEF (per mg)", "nmol/(mg*min)", 5.97, out_3a4$vmax_isef_mg[1],
+  "rCYP3A4 Supersomes", "CLint,in vitro", "uL/(mg*min)", 243, out_3a4$clint_in_vitro[1],
+  "rCYP3A4 Supersomes", "CLint,in vitro,ISEF", "uL/(mg*min)", 179, out_3a4$clint_in_vitro_isef[1],
+  "rCYP3A4 Supersomes", "CLH,u,int", "L/h", 755, out_3a4$clh_u_int[1],
+  "rCYP3A4 Supersomes", "CLH,u,int,AAF", "L/h", 634, out_3a4$clh_u_int_aaf[1],
+  "rCYP3A4 Supersomes", "CLH,B (Eq. 10)", "L/h", 47.7, out_3a4$clh_b[1],
+  "rCYP3A4 Supersomes", "CLH,P", "L/h", 49.1, out_3a4$clh_p[1],
+  "rCYP1A2 Bactosomes", "Vmax (HLM-equiv)", "nmol/(mg*min)", 10.4, out_1a2$vmax_hlm_equiv[1],
+  "rCYP1A2 Bactosomes", "Vmax,ISEF (per pmol)", "pmol/(min*pmol)", 283, out_1a2$vmax_isef_pmol[1],
+  "rCYP1A2 Bactosomes", "Vmax,ISEF (per mg)", "nmol/(mg*min)", 14.7, out_1a2$vmax_isef_mg[1],
+  "rCYP1A2 Bactosomes", "CLint,in vitro", "uL/(mg*min)", 178, out_1a2$clint_in_vitro[1],
+  "rCYP1A2 Bactosomes", "CLint,in vitro,ISEF", "uL/(mg*min)", 308, out_1a2$clint_in_vitro_isef[1],
+  "rCYP1A2 Bactosomes", "CLH,u,int", "L/h", 1295, out_1a2$clh_u_int[1],
+  "rCYP1A2 Bactosomes", "CLH,u,int,AAF", "L/h", 932, out_1a2$clh_u_int_aaf[1],
+  "rCYP1A2 Bactosomes", "CLH,B (Eq. 10)", "L/h", 56.1, out_1a2$clh_b[1],
+  "rCYP1A2 Bactosomes", "CLH,P", "L/h", 57.8, out_1a2$clh_p[1]
+) |>
+  dplyr::mutate(pct_diff = 100 * (Model - Published) / Published)
+
+# Every published IVIVE quantity in Tables 3-5 reproduces within 0.5%
+# (residual differences are solely 3-significant-figure rounding in the source).
+stopifnot(max(abs(ivive_cmp$pct_diff)) < 0.5)
+
+# Cross-system rhCYP / HLM ratios explicitly reported in Results and Discussion:
+# 1.19-fold for CYP3A4 Supersomes (47.7 / 40.0), 1.46-fold for CYP1A2 bactosomes (56.1 / 38.5).
+ratio_3a4 <- out_3a4$clh_b[1] / out_hlm$clh_b_cyp3a4[1]
+ratio_1a2 <- out_1a2$clh_b[1] / out_hlm$clh_b_cyp1a2[1]
+stopifnot(
+  abs(ratio_3a4 - 1.19) < 0.01,
+  abs(ratio_1a2 - 1.46) < 0.01
+)
+
+ivive_cmp |>
+  dplyr::rename("Diff (%)" = pct_diff) |>
+  knitr::kable(digits = 3, caption = "Simulated IVIVE outputs versus Tables 3, 4, and 5 of Lootens 2022. Every entry agrees within 0.5%.")
+```
+
+# Probe substrate calibration cross-check (midazolam and phenacetin)
+
+Lootens et al. (2022) ran midazolam (CYP3A4 probe) and phenacetin (CYP1A2
+probe) in HLM and recombinant CYPs to derive the `Vmax ISEF`, `CLint ISEF`,
+and `AAF` scaling constants encoded in the AFB1 models. The chunk below
+verifies those calibration formulas (Equations 5-9) directly from the paper's
+reported probe constants.
+
+```{r probe_calibration}
+mppgl <- 40
+lw <- 1650
+qh <- 90
+scale_hlm <- mppgl * lw * 60 * 1e-6
+
+# Equation 5: fu,mic scaling for MDZ from C1 = 0.50 mg/mL (fu,1 = 0.83) to C2 = 0.25 mg/mL
+fumic_mdz_eq5 <- 1 / ((0.25 / 0.50) * ((1 - 0.83) / 0.83) + 1)
+
+# Midazolam (CYP3A4 probe): HLM Km 2.15 uM, Vmax 956 pmol/(mg*min);
+# rCYP3A4 Km 3.20 uM, Vmax 14.1 pmol/(min*pmol); CYP3A4 abundance 137 pmol/mg
+clint_mdz_hlm <- 956 / 2.15
+clh_u_int_mdz <- clint_mdz_hlm * scale_hlm / 0.907
+clh_b_mdz <- qh * 0.0531 * (clh_u_int_mdz * 0.84) / (qh + 0.0531 * (clh_u_int_mdz * 0.84))
+clh_p_mdz <- clh_b_mdz * 0.603
+isef_vmax_3a4_calc <- 956 / (14.1 * 137)
+isef_clint_3a4_calc <- (956 / 2.15) / ((14.1 / 3.20) * 137)
+
+# Phenacetin (CYP1A2 probe): HLM Km 40.0 uM, Vmax 856 pmol/(mg*min);
+# rCYP1A2 Km 48.9 uM, Vmax 11.6 pmol/(min*pmol); CYP1A2 abundance 52 pmol/mg
+clint_ph_hlm <- 856 / 40.0
+clh_u_int_ph <- clint_ph_hlm * scale_hlm / 1.0
+clh_b_ph <- qh * 0.469 * (clh_u_int_ph * 0.72) / (qh + 0.469 * (clh_u_int_ph * 0.72))
+clh_p_ph <- clh_b_ph * 1.01
+isef_vmax_1a2_calc <- 856 / (11.6 * 52)
+isef_clint_1a2_calc <- (856 / 40.0) / ((11.6 / 48.9) * 52)
+
+probe_cmp <- tibble::tribble(
+  ~Probe, ~Quantity, ~Published, ~Calculated,
+  "Midazolam (CYP3A4)", "fu,mic at 0.25 mg/mL (Eq. 5)", 0.907, fumic_mdz_eq5,
+  "Midazolam (CYP3A4)", "CLint,in vitro,HLM (uL/(mg*min))", 445, clint_mdz_hlm,
+  "Midazolam (CYP3A4)", "CLH,u,int (L/h)", 1941, clh_u_int_mdz,
+  "Midazolam (CYP3A4)", "CLH,B,AAF (L/h)", 44.1, clh_b_mdz,
+  "Midazolam (CYP3A4)", "CLH,P (L/h)", 26.6, clh_p_mdz,
+  "Midazolam (CYP3A4)", "Vmax ISEF (Eq. 7)", 0.495, isef_vmax_3a4_calc,
+  "Midazolam (CYP3A4)", "CLint ISEF (Eq. 8)", 0.737, isef_clint_3a4_calc,
+  "Phenacetin (CYP1A2)", "CLint,in vitro,HLM (uL/(mg*min))", 21.4, clint_ph_hlm,
+  "Phenacetin (CYP1A2)", "CLH,u,int (L/h)", 84.74, clh_u_int_ph,
+  "Phenacetin (CYP1A2)", "CLH,B,AAF (L/h)", 21.7, clh_b_ph,
+  "Phenacetin (CYP1A2)", "CLH,P (L/h)", 21.9, clh_p_ph,
+  "Phenacetin (CYP1A2)", "Vmax ISEF (Eq. 7)", 1.42, isef_vmax_1a2_calc,
+  "Phenacetin (CYP1A2)", "CLint ISEF (Eq. 8)", 1.73, isef_clint_1a2_calc
+) |>
+  dplyr::mutate(pct_diff = 100 * (Calculated - Published) / Published)
+
+stopifnot(max(abs(probe_cmp$pct_diff)) < 0.5)
+
+probe_cmp |>
+  dplyr::rename("Diff (%)" = pct_diff) |>
+  knitr::kable(digits = 4, caption = "Verification of midazolam and phenacetin probe calibration constants (Equations 5-9; Tables 4-5).")
+```
+
+# Why there is no PKNCA section
+
+PKNCA non-compartmental analysis is not applicable to these three models. None
+of them is a whole-body disposition model with a volume of distribution or a
+plasma concentration-time profile: each describes an in vitro microsomal or
+recombinant-CYP substrate-depletion incubation paired with deterministic
+well-stirred liver IVIVE scaling. The appropriate validation checks for this
+model class -- dimensional analysis, Michaelis-Menten and Youdim-Dodia
+structural identities, exact agreement of the numerical ODE against the
+integrated Michaelis-Menten closed form, and exact reproduction of every
+published clearance in Tables 3, 4, and 5 -- are presented above.
+
+# Assumptions, deviations, and errata
+
+* **Abstract misprint of HLM microsomal protein concentration for AFB1.** The
+  Abstract reports 0.25 mg/mL and 5 min for AFB1, whereas Materials and
+  methods ("Sample preparation and clean-up Km-Vmax-experiments") and Results
+  ("Determination of optimal incubation conditions") both state 0.5 mg/mL and
+  5 min. Moreover, evaluating Equation 3 (`fu,mic = 1 / (C_prot * 10^(0.522 * logP - 1.728) + 1)`)
+  at AFB1 `logP = 1.60` yields `fu,mic = 0.9399` at `0.5 mg/mL` (matching the
+  paper's exact value `0.9399`) versus `0.9690` at `0.25 mg/mL`. The model
+  uses `prot_inc = 0.5 mg/mL`.
+* **Results text unit typo for CYP1A2 `Vmax,ISEF`.** The Results prose states
+  "A Vmax,ISEF of 14.7 pmol/min/pmol P450 ... for AFB1", mixing the units of
+  the two representations. Table 3 confirms that `14.7` is in `nmol/(mg*min)`
+  (per mg microsomal protein, `= 282.6 * 52 / 1000`), while the Abstract and
+  Conclusion correctly report `283 pmol/min/pmol P450` (`= 199 * 1.42`). Both
+  outputs (`vmax_isef_pmol = 282.6` and `vmax_isef_mg = 14.69`) are emitted by
+  `Lootens_2022_aflatoxinB1_rcyp1a2`.
+* **Unrounded HLM `Vmax` preserved.** The Abstract and Discussion report
+  `Vmax = 11,536 pmol/(mg*min)` while Table 3 rounds it to `11.5 nmol/(mg*min)`.
+  The HLM model uses `11536 pmol/(mg*min)`, which gives
+  `CLint,in vitro = 282.05 uL/(mg*min)` matching Table 3 (`282 uL/(mg*min)`).
+* **No residual error or parameter uncertainty reported.** The source fitted
+  substrate depletion in Excel Solver and reports point estimates only (no SE,
+  RSE, or residual-error model). Per library convention, `addSd` is held at
+  `fixed(0)` in all three models so they return the deterministic published
+  curves.
+* **SimCYP-supplied physicochemical and physiological constants.** In this
+  paper SimCYP was used solely as a parameter calculator supplying `fu,mic`
+  (`0.9399`, Equation 3), blood-to-plasma ratio (`1.03`), and hepatic CYP
+  abundances (`137` and `52 pmol/mg`). `fu,B` (`0.160`) was taken from
+  Gilbert-Sandoval et al. (2020), and `MPPGL` (`40 mg/g`) and liver weight
+  (`1,650 g`) from Kazmi (2015). Every value is explicitly printed in the paper
+  and encoded `fixed()`.
+* **Pathway-specific hepatic clearances in HLM.** Following Tables 3 and 5, the
+  HLM model computes the well-stirred `CLH,B` and `CLH,P` separately for the
+  CYP3A4 (45% `fm`, AAF 0.84 -> 40.0 L/h) and CYP1A2 (49% `fm`, AAF 0.72 ->
+  38.5 L/h) pathways rather than summing them into a composite liver clearance.
+* **No published errata.** No correction notices or errata were found for
+  `10.3389/fmicb.2022.988083` as of 2026-12-27.
+
+# Session information
+
+```{r session_info}
+sessionInfo()
+```

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lootens 2022 aflatoxin B1 in vitro microsomal (HLM) and recombinant CYP3A4 / CYP1A2 substrate-depletion and well-stirred IVIVE models ([doi:10.3389/fmicb.2022.988083](https://doi.org/10.3389/fmicb.2022.988083)) -- pooled human liver microsomes (150 donors), CYP3A4 Supersomes, and CYP1A2 EasyCYP bactosomes.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

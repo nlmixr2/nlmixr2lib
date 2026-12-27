@@ -248,6 +248,12 @@ navbar:
         href: articles/Lutz_2026_aficamten.html
       - text: "Aficamten lvot gradient valsalva (Lutz 2026)"
         href: articles/Lutz_2026_aficamten.html
+      - text: "AflatoxinB1 hlm (Lootens 2022)"
+        href: articles/Lootens_2022_aflatoxinB1_invitro.html
+      - text: "AflatoxinB1 rcyp1a2 (Lootens 2022)"
+        href: articles/Lootens_2022_aflatoxinB1_invitro.html
+      - text: "AflatoxinB1 rcyp3a4 (Lootens 2022)"
+        href: articles/Lootens_2022_aflatoxinB1_invitro.html
       - text: "Aflibercept (Bihorel 2026)"
         href: articles/Bihorel_2026_aflibercept.html
       - text: "Aflibercept (Thai 2011)"
@@ -13439,6 +13445,7 @@ articles:
   - articles/Lon_2013_abatacept
   - articles/LongBoyle_2015_busulfan
   - articles/Long_2017_necitumumab
+  - articles/Lootens_2022_aflatoxinB1_invitro
   - articles/LopezArguello_2023_pbp_binding_pseudomonas
   - articles/Loprete_2016_safinamide
   - articles/Lowe_2009_omalizumab
