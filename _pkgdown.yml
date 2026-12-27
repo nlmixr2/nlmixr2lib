@@ -10624,6 +10624,8 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
+      - text: "Ubmc4 mouse (Bustamante 2022)"
+        href: articles/Bustamante_2022_ubmc4_mouse.html
       - text: "Udenafil (Kim 2016)"
         href: articles/Kim_2016_udenafil.html
       - text: "Ulotaront (Galluppi 2021)"
@@ -11888,6 +11890,7 @@ articles:
   - articles/Bursi_2017_lidocaine
   - articles/Busse_2021_levofloxacin
   - articles/Busso_2017_exerciseTraining
+  - articles/Bustamante_2022_ubmc4_mouse
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
   - articles/ButraguenoLaiseca_2022_piperacillin

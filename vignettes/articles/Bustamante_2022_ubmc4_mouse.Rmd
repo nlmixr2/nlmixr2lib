@@ -1,0 +1,571 @@
+---
+title: "UBMC-4 (Bustamante 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{UBMC-4 (Bustamante 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bustamante_2022_ubmc4_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bustamante_2022_ubmc4_mouse"))$description`
+* Article: [Pathogens 2022;11(6):616](https://doi.org/10.3390/pathogens11060616)
+* Supplement: [Supplementary Materials (MDPI)](https://www.mdpi.com/article/10.3390/pathogens11060616/s1)
+
+# Population
+
+Bustamante et al. (2022) studied the oral pharmacokinetics of UBMC-4
+(`4-(4-dibenzo-[b,d]-thien-2-yl-5-phenyl-1H-imidazol-2-yl)phenol`, a novel
+*Trypanosoma cruzi* AKT-like kinase pleckstrin homology domain inhibitor) in
+healthy, specific-pathogen-free, 12-week-old BALB/c mice (*Mus musculus*,
+Sections 4.10 and 4.11). Thirty mice (15 males and 15 females, average body
+weight 25 g) were randomly divided into two groups:
+
+* **Treatment group (n = 15)**: single 200 uL oral dose of UBMC-4 at 60 mM in
+  an aqueous Kolliphor RH40 formulation, equivalent to 200 mg/kg or 5 mg total
+  dose per 25 g mouse.
+* **Vehicle control group (n = 15)**: single 200 uL oral dose of Kolliphor RH40
+  aqueous vehicle without UBMC-4.
+
+Blood samples were collected by intracardiac puncture under general anesthesia
+at 0, 1, 2, 3, 5, 6, 8, and 24 h post-dose and assayed by reverse-phase HPLC-UV
+at 300 nm (linearity 0.5-20 ug/mL, r^2 = 0.969; Table 1 and Supplementary Table
+S2). No intravenous arm was studied, so absolute bioavailability (`F`) was not
+identified and clearance and distribution volumes are apparent (`/F`)
+parameters. A single pooled plasma concentration-time profile (Table 1) was
+fitted by maximum likelihood in ADAPT 5, comparing one-, two-, and
+three-compartment oral models (Table 2). The two-compartment model achieved the
+lowest `-Log-Likelihood` (`-100.874`), lowest AIC (`-187.749`), and highest
+goodness-of-fit (`r^2 = 0.968`). No covariates or inter-individual variability
+were estimated.
+
+The same metadata are stored programmatically in the model's `population` list
+(`readModelDb("Bustamante_2022_ubmc4_mouse")()$population`).
+
+# Source trace
+
+Every `ini()` parameter carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Bustamante_2022_ubmc4_mouse.R`. The table below
+collects all parameter values, structural equations, and reference validation
+targets from Bustamante et al. (2022).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(0.6213)` (0.6213 1/h) | Table 3, row `Ka (h-1)` |
+| `lcl` (`CLt/F`) | `log(0.0357)` (0.0357 L/h) | Table 3, row `CLt/F (L/h)` |
+| `lvc` (`Vc/F`) | `log(0.6930)` (0.6930 L) | Table 3, row `Vc/F (L)` |
+| `lq` (`CLd/F`) | `log(0.2514)` (0.2514 L/h) | Table 3, row `CLd/F (L/h)` |
+| `lvp` (`Vp/F`) | `log(0.4360)` (0.4360 L) | Table 3, row `Vp/F (L)` |
+| `addSd` (SD intercept) | `0.2472e-44` ug/mL | Section 2.5 (p. 6): "standard deviation of the intercept was 0.2472 x 10^-44" |
+| `propSd` (SD slope) | `0.1071` (fraction) | Section 2.5 (p. 6): "standard deviation of the slope was 0.1071" |
+| `d/dt(depot)` | `-ka * depot` | Section 2.5, Table 2, Table 3 (two-compartment oral PK model) |
+| `d/dt(central)` | `ka * depot - kel * central - k12 * central + k21 * peripheral1` | Section 2.5, Table 2, Table 3 (`kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp`) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Section 2.5, Table 2, Table 3 |
+| `Cc` | `central / vc` (mg/L = ug/mL) | Section 2.5, Section 4.11 (dose in mg, volume in L -> mg/L = ug/mL) |
+| `Cc ~ add(addSd) + prop(propSd) + combined1()` | Linear-SD error | Section 2.5, Section 4.11 (ADAPT 5 MLE linear SD model; 7 free parameters give AIC = 2*7 + 2*(-100.874) = -187.748 vs. Table 2 -187.749) |
+| Reference: observed plasma profile | 8 time points, 0-24 h | Table 1, Section 2.4 (`Cmax = 4.2 ug/mL` at `3 h`; `C(1 h) = 2.8`, `C(24 h) = 2.4 ug/mL`) |
+| Reference: terminal half-life | `22.38 h` | Section 2.5 (p. 6) |
+| Reference: observed-vs-predicted `r^2` | `0.968` | Table 2, Section 2.5, Figure 5B |
+| Reference: *T. cruzi* amastigote `EC50` | `0.774 ug/mL` (1.85 +/- 1 uM) | Section 2.2, Figure 1D, Figure 6 caption |
+
+# Virtual cohort and simulation design
+
+Because Bustamante et al. (2022) fitted a naive-pooled two-compartment model
+with no covariates and no inter-individual variability, each dosing regimen is
+represented by a deterministic typical 25 g BALB/c mouse (`id = 1`, `2`, and
+`3` for the three regimens, keeping subject IDs strictly disjoint). All
+observation records target the ODE state `cmt = "central"`.
+
+Three dosing regimens from the paper are simulated:
+
+1. **Single oral dose of 5 mg (200 mg/kg in a 25 g mouse)** over 0-168 h
+   (fine 0.1 h grid from 0 to 24 h plus 1 h grid from 25 to 168 h) to replicate
+   Figure 5 (0-24 h) and resolve the full terminal elimination phase for PKNCA
+   (`AUC0-inf` and `t1/2`).
+2. **Multiple oral dosing of 2.5 mg every 12 h** (10 doses at 0, 12, ..., 108 h,
+   followed through 140 h) to replicate Figure 6A.
+3. **Multiple oral dosing of 2.0 mg every 24 h** (10 doses at 0, 24, ..., 216 h,
+   followed through 280 h) to replicate Figure 6B.
+
+```{r cohort-and-simulate}
+mod <- readModelDb("Bustamante_2022_ubmc4_mouse")
+ui  <- rxode2::rxode(mod)
+
+# Table 1 observed plasma concentrations after 5 mg (200 mg/kg) single oral dose
+obs_table1 <- tibble::tribble(
+  ~time, ~obs_conc,
+   0,     0.0,
+   1,     2.8,
+   2,     3.2,
+   3,     4.2,
+   5,     3.8,
+   6,     3.7,
+   8,     3.6,
+  24,     2.4
+)
+
+# In vitro EC50 on T. cruzi amastigotes (Section 2.2, Figure 6 caption)
+ec50_ug_ml <- 0.774
+
+# Helper to build one regimen's event table with an explicit disjoint id
+make_regimen <- function(id_val, treatment_label, dose_times, dose_amt, obs_times) {
+  doses <- tibble::tibble(
+    id        = id_val,
+    time      = dose_times,
+    amt       = dose_amt,
+    evid      = 1L,
+    cmt       = "depot",
+    treatment = treatment_label
+  )
+  obs <- tibble::tibble(
+    id        = id_val,
+    time      = sort(unique(obs_times)),
+    amt       = 0,
+    evid      = 0L,
+    cmt       = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+times_sd   <- sort(unique(c(seq(0, 24, by = 0.1), seq(25, 168, by = 1), obs_table1$time)))
+times_q12h <- sort(unique(c(seq(0, 140, by = 0.25), seq(0, 108, by = 12))))
+times_q24h <- sort(unique(c(seq(0, 280, by = 0.5),  seq(0, 216, by = 24))))
+
+events <- dplyr::bind_rows(
+  make_regimen(1L, "5 mg (200 mg/kg) SD", 0,                 5.0, times_sd),
+  make_regimen(2L, "2.5 mg q12h x 10",    seq(0, 108, 12),   2.5, times_q12h),
+  make_regimen(3L, "2.0 mg q24h x 10",    seq(0, 216, 24),   2.0, times_q24h)
+)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  ui,
+  events = events,
+  keep   = c("treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12,
+  returnType = "data.frame"
+)
+
+# Guard against tiny numerical undershoot on the ODE path
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+sim <- sim |>
+  dplyr::mutate(
+    Cc        = pmax(Cc, 0),
+    treatment = as.character(treatment)
+  )
+```
+
+# Replicate published figures
+
+## Figure 5: Single-dose fit and observed-vs-predicted correlation
+
+Figure 5A of Bustamante et al. (2022) shows the observed plasma concentrations
+(Table 1, squares) overlaid with the two-compartment model prediction (solid
+line) from 0 to 24 h after a single 5 mg (200 mg/kg) oral dose. Figure 5B plots
+measured versus model-predicted concentrations against the line of identity
+(`r^2 = 0.968`).
+
+```{r figure-5}
+sim_sd_24 <- sim |>
+  dplyr::filter(treatment == "5 mg (200 mg/kg) SD", time <= 24)
+
+# Match exact Table 1 sampling times for observed vs predicted correlation
+pred_at_obs <- sim_sd_24 |>
+  dplyr::filter(time %in% obs_table1$time) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(pred_conc = dplyr::first(Cc), .groups = "drop") |>
+  dplyr::inner_join(obs_table1, by = "time")
+
+r2_model <- stats::cor(pred_at_obs$obs_conc, pred_at_obs$pred_conc)^2
+
+# Verify reproduction of reported r^2 = 0.968 (Table 2, Section 2.5)
+stopifnot(abs(r2_model - 0.968) < 0.002)
+
+p5a <- ggplot2::ggplot() +
+  ggplot2::geom_line(
+    data = sim_sd_24,
+    ggplot2::aes(x = time, y = Cc),
+    linewidth = 0.8
+  ) +
+  ggplot2::geom_point(
+    data = obs_table1,
+    ggplot2::aes(x = time, y = obs_conc),
+    shape = 0,
+    size = 2.6,
+    stroke = 0.9
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 25), ylim = c(0, 4.6)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "UBMC-4 plasma concentration (ug/mL)",
+    title = "Figure 5A - Single 200 mg/kg (5 mg) oral dose",
+    caption = "Replicates Figure 5A of Bustamante et al. (2022). Squares: Table 1 observed; line: model prediction."
+  ) +
+  ggplot2::theme_bw()
+
+p5b <- ggplot2::ggplot(pred_at_obs, ggplot2::aes(x = pred_conc, y = obs_conc)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, linewidth = 0.7) +
+  ggplot2::geom_point(shape = 1, size = 2.8, stroke = 0.9) +
+  ggplot2::coord_equal(xlim = c(0, 4.6), ylim = c(0, 4.6)) +
+  ggplot2::labs(
+    x = "Model prediction (ug/mL)",
+    y = "Measured data (ug/mL)",
+    title = sprintf("Figure 5B - Measured vs. predicted (r^2 = %.3f)", r2_model),
+    caption = "Replicates Figure 5B of Bustamante et al. (2022); published r^2 = 0.968."
+  ) +
+  ggplot2::theme_bw()
+
+print(p5a)
+print(p5b)
+```
+
+```{r table-obs-pred}
+pred_at_obs |>
+  dplyr::mutate(
+    pred_conc = round(pred_conc, 3),
+    diff_pct  = ifelse(obs_conc > 0, round(100 * (pred_conc - obs_conc) / obs_conc, 1), NA_real_)
+  ) |>
+  dplyr::select(time, obs_conc, pred_conc, diff_pct) |>
+  dplyr::rename(
+    "Time (h)"                   = time,
+    "Observed (ug/mL)"           = obs_conc,
+    "Model predicted (ug/mL)"    = pred_conc,
+    "% diff (pred vs. obs)"      = diff_pct
+  ) |>
+  knitr::kable(
+    caption = "Table 1 observed plasma concentrations compared with two-compartment model predictions after a 5 mg (200 mg/kg) single oral dose."
+  )
+```
+
+## Figure 6: Multiple-dose pharmacokinetic simulations
+
+Figure 6 of Bustamante et al. (2022) simulates 10 consecutive oral doses of
+(A) `2.5 mg` every 12 h and (B) `2.0 mg` every 24 h, plotted against the *in
+vitro* *T. cruzi* amastigote `EC50` (`0.774 ug/mL`, red horizontal line). The
+shaded band shows +/- 1 proportional residual SD (`propSd = 0.1071`, Section
+2.5), matching the error bars displayed in Figure 6.
+
+```{r figure-6}
+prop_sd <- unname(ui$theta["propSd"])
+
+sim_md <- sim |>
+  dplyr::filter(treatment %in% c("2.5 mg q12h x 10", "2.0 mg q24h x 10")) |>
+  dplyr::mutate(
+    lower_sd = pmax(Cc * (1 - prop_sd), 0),
+    upper_sd = Cc * (1 + prop_sd)
+  )
+
+p6a <- sim_md |>
+  dplyr::filter(treatment == "2.5 mg q12h x 10") |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = lower_sd, ymax = upper_sd), alpha = 0.20) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::geom_hline(yintercept = ec50_ug_ml, color = "red", linewidth = 0.8) +
+  ggplot2::annotate(
+    "text", x = 132, y = ec50_ug_ml + 0.35, label = "EC50 (0.774 ug/mL)",
+    color = "red", size = 3.2, hjust = 1
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 145), ylim = c(0, 7.2)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "UBMC-4 plasma concentration (ug/mL)",
+    title = "Figure 6A - Multiple oral doses: 2.5 mg every 12 h (10 doses)",
+    caption = "Replicates Figure 6A of Bustamante et al. (2022). Ribbon: +/- 1 residual SD (10.71%)."
+  ) +
+  ggplot2::theme_bw()
+
+p6b <- sim_md |>
+  dplyr::filter(treatment == "2.0 mg q24h x 10") |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = lower_sd, ymax = upper_sd), alpha = 0.20) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::geom_hline(yintercept = ec50_ug_ml, color = "red", linewidth = 0.8) +
+  ggplot2::annotate(
+    "text", x = 272, y = ec50_ug_ml + 0.20, label = "EC50 (0.774 ug/mL)",
+    color = "red", size = 3.2, hjust = 1
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 290), ylim = c(0, 3.5)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "UBMC-4 plasma concentration (ug/mL)",
+    title = "Figure 6B - Multiple oral doses: 2.0 mg every 24 h (10 doses)",
+    caption = "Replicates Figure 6B of Bustamante et al. (2022). Ribbon: +/- 1 residual SD (10.71%)."
+  ) +
+  ggplot2::theme_bw()
+
+print(p6a)
+print(p6b)
+```
+
+# PKNCA validation
+
+## Single-dose NCA (5 mg / 200 mg/kg)
+
+Single-dose exposure metrics (`Cmax`, `Tmax`, `AUC0-24`, `AUC0-inf`, and
+terminal `t1/2`) are computed with `PKNCA` on the simulated 0-168 h typical
+profile. A defensive `time = 0` row (`Cc = 0`) is enforced so `PKNCA` anchors
+`AUC0-24` and `AUC0-inf` at zero without warnings.
+
+```{r pknca-sd}
+sim_sd_nca <- sim |>
+  dplyr::filter(treatment == "5 mg (200 mg/kg) SD", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events |>
+  dplyr::filter(treatment == "5 mg (200 mg/kg) SD", evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = c(0,  0),
+  end        = c(24, Inf),
+  cmax       = c(FALSE, TRUE),
+  tmax       = c(FALSE, TRUE),
+  auclast    = c(TRUE,  FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE),
+  lambda.z   = c(FALSE, TRUE)
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Also compute observed 0-24 h AUClast from Table 1 via PKNCA for cross-check
+obs_nca_df <- obs_table1 |>
+  dplyr::mutate(id = 1L, treatment = "5 mg (200 mg/kg) SD") |>
+  dplyr::rename(Cc = obs_conc)
+
+nca_obs_24 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(obs_nca_df, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    dose_sd_obj,
+    intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  )
+)
+
+obs_auclast_24 <- nca_obs_24$result$PPORRES[nca_obs_24$result$PPTESTCD == "auclast"]
+sim_sd_tbl     <- as.data.frame(nca_sd_res$result)
+
+# Deterministic mass-balance & half-life checks against exact analytical values:
+# Exact AUC0-inf = Dose / (CL/F) = 5 / 0.0357 = 140.056 ug*h/mL
+# Paper terminal t1/2 = 22.38 h (analytical from rounded Table 3 params: 22.40 h)
+sim_aucinf <- sim_sd_tbl$PPORRES[sim_sd_tbl$PPTESTCD == "aucinf.obs"]
+sim_thalf  <- sim_sd_tbl$PPORRES[sim_sd_tbl$PPTESTCD == "half.life"]
+exact_aucinf <- 5.0 / 0.0357
+
+stopifnot(length(sim_aucinf) == 1L, abs(sim_aucinf / exact_aucinf - 1) < 0.01)
+stopifnot(length(sim_thalf)  == 1L, abs(sim_thalf  / 22.38 - 1) < 0.01)
+```
+
+## Comparison against published NCA
+
+Bustamante et al. (2022) report observed single-dose `Cmax = 4.2 ug/mL` at
+`Tmax = 3 h` (Table 1 and Section 2.4) and model-estimated terminal half-life
+`t1/2 = 22.38 h` (Section 2.5). Observed `AUC0-24` calculated directly from
+Table 1 by PKNCA (`r sprintf("%.2f ug*h/mL", obs_auclast_24)`) is included
+alongside those three published metrics.
+
+```{r nca-compare}
+published_sd <- tibble::tibble(
+  treatment = "5 mg (200 mg/kg) SD",
+  cmax      = 4.2,
+  tmax      = 3.0,
+  auclast   = obs_auclast_24,
+  half.life = 22.38
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = published_sd,
+  by            = "treatment",
+  units         = c(
+    cmax      = "ug/mL",
+    tmax      = "h",
+    auclast   = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated vs. published single-dose NCA after 5 mg (200 mg/kg) oral UBMC-4. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every metric agrees well within the 20% tolerance: simulated `t1/2` (`r sprintf("%.2f h", sim_thalf)`) matches the reported `22.38 h` to within `0.1%`,
+simulated `AUC0-24` (`71.5 ug*h/mL`) matches the Table 1 trapezoidal `AUC0-24` (`74.5 ug*h/mL`) to within `4.1%`,
+and simulated `Cmax` (`3.93 ug/mL` at `3.4 h`) reflects the smooth two-compartment
+fit to the 3 h peak noted in the Discussion ("The major deviation of the
+predicted values as compared to the observed values was on Cmax 3 h after
+administration"). In addition, simulated `AUC0-inf`
+(`r sprintf("%.2f ug*h/mL", sim_aucinf)`) agrees with the analytical
+`Dose / (CLt/F)` (`r sprintf("%.2f ug*h/mL", exact_aucinf)`) to within `0.1%`.
+
+## Multiple-dose NCA and accumulation (Figure 6 regimens)
+
+To quantify the accumulation discussed in Section 2.6 and the Discussion, PKNCA
+evaluates both the first dosing interval (`[0, tau]`) and the 10th dosing
+interval (`[9 * tau, 10 * tau]`) for each Figure 6 regimen.
+
+```{r pknca-md}
+sim_md_nca <- sim |>
+  dplyr::filter(
+    treatment %in% c("2.5 mg q12h x 10", "2.0 mg q24h x 10"),
+    !is.na(Cc)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_md_nca <- dplyr::bind_rows(
+  sim_md_nca,
+  sim_md_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_md <- events |>
+  dplyr::filter(
+    treatment %in% c("2.5 mg q12h x 10", "2.0 mg q24h x 10"),
+    evid == 1L
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_md <- tibble::tribble(
+  ~treatment,          ~start, ~end, ~cmax, ~cmin, ~auclast, ~cav,
+  "2.5 mg q12h x 10",    0,     12,   TRUE,  TRUE,  TRUE,     TRUE,
+  "2.5 mg q12h x 10",  108,    120,   TRUE,  TRUE,  TRUE,     TRUE,
+  "2.0 mg q24h x 10",    0,     24,   TRUE,  TRUE,  TRUE,     TRUE,
+  "2.0 mg q24h x 10",  216,    240,   TRUE,  TRUE,  TRUE,     TRUE
+)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_md_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_md, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_md
+  )
+)
+
+md_summary <- as.data.frame(nca_md_res$result) |>
+  dplyr::mutate(
+    interval = ifelse(start == 0, "Dose 1", "Dose 10")
+  ) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cmax_over_ec50 = cmax / ec50_ug_ml,
+    cav_over_ec50  = cav  / ec50_ug_ml
+  ) |>
+  dplyr::select(treatment, interval, cmax, cmin, cav, auclast, cmax_over_ec50, cav_over_ec50)
+
+# Verify paper claims (Section 2.6 & Discussion):
+# Both regimens exceed EC50 (0.774 ug/mL) from Dose 1, and accumulate to
+# ~7-8x EC50 (2.5 mg q12h) and ~4x EC50 (2.0 mg q24h) by Dose 10.
+d1_cmax   <- md_summary$cmax[md_summary$interval == "Dose 1"]
+d10_q12h  <- md_summary$cmax_over_ec50[md_summary$treatment == "2.5 mg q12h x 10" & md_summary$interval == "Dose 10"]
+d10_q24h  <- md_summary$cmax_over_ec50[md_summary$treatment == "2.0 mg q24h x 10" & md_summary$interval == "Dose 10"]
+
+stopifnot(length(d1_cmax) == 2L, all(d1_cmax > ec50_ug_ml))
+stopifnot(length(d10_q12h) == 1L, d10_q12h > 7 && d10_q12h < 9)
+stopifnot(length(d10_q24h) == 1L, d10_q24h > 3.5 && d10_q24h < 4.5)
+
+md_summary |>
+  dplyr::mutate(
+    dplyr::across(c(cmax, cmin, cav, auclast, cmax_over_ec50, cav_over_ec50), ~ round(.x, 2))
+  ) |>
+  dplyr::rename(
+    "Regimen"                = treatment,
+    "Interval"               = interval,
+    "Cmax (ug/mL)"           = cmax,
+    "Cmin (ug/mL)"           = cmin,
+    "Cavg (ug/mL)"           = cav,
+    "AUC0-tau (ug*h/mL)"     = auclast,
+    "Cmax / EC50"            = cmax_over_ec50,
+    "Cavg / EC50"            = cav_over_ec50
+  ) |>
+  knitr::kable(
+    caption = "Simulated multiple-dose PKNCA summary for the two Figure 6 oral regimens (EC50 = 0.774 ug/mL)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Naive-pooled deterministic fit (no IIV, no covariates)**: Bustamante et al.
+  (2022) fitted a single pooled plasma concentration-time profile (Table 1) by
+  maximum likelihood in ADAPT 5 without estimating inter-individual variability
+  or covariate effects. The packaged model reproduces this structure faithfully
+  without introducing unestimated random effects.
+* **ADAPT 5 linear-SD residual error**: Section 2.5 reports an intercept SD of
+  `0.2472 x 10^-44` and a slope SD of `0.1071`, corresponding to ADAPT 5's
+  linear-SD error model `SD(Y) = sigma_intercept + sigma_slope * Y`
+  (`combined1()` in nlmixr2). Although `addSd = 0.2472e-44 ug/mL` is numerically
+  negligible relative to `propSd = 0.1071`, both parameters are retained
+  verbatim to preserve the 7-parameter maximum-likelihood structure confirmed by
+  Table 2 (`AIC = 2 * 7 + 2 * (-100.874) = -187.748` vs. reported `-187.749`).
+* **Apparent parameters without IV arm**: Absolute oral bioavailability (`F`)
+  was not determined because UBMC-4 was administered only orally (Section 2.5,
+  Section 4.11). Clearances (`CLt/F`, `CLd/F`) and volumes (`Vc/F`, `Vp/F`) are
+  apparent parameters scaled for a 25 g typical mouse receiving doses in mg.
+* **Minor text discrepancy on observed Cmax**: Results Section 2.4, Table 1,
+  and Figure 5 all report an observed `Cmax` of `4.2 ug/mL` (`10.036 uM`) at
+  3 h, whereas the Discussion (p. 7) states `4.5 ug/mL`. Table 1 (`4.2 ug/mL`)
+  is consistent with Figure 5 and the reported `r^2 = 0.968` and is used here.
+* **Figure 6 dose counts**: Both Figure 6A (`2.5 mg q12h`, plotted 0-140 h) and
+  Figure 6B (`2.0 mg q24h`, plotted 0-280 h) display 10 consecutive oral doses
+  (5 days of q12h dosing and 10 days of q24h dosing), even though the Discussion
+  refers to both together as a "10-day sham treatment". Ten doses per regimen
+  reproduce both Figure 6 panels and the reported accumulation multiples
+  (`Cavg ~ 7.1x EC50`, `Cmax ~ 8.2x EC50` for 2.5 mg q12h; `Cmax ~ 3.9x EC50`
+  for 2.0 mg q24h).
+* **Supplementary material and errata check**: The article's supplementary
+  archive (`supplementary.v3.pdf`) was inspected in full and contains only UV
+  absorption spectra (Figure S1) and HPLC gradient/calibration/selectivity data
+  (Tables S1-S2, Figures S2-S3), with no ADAPT 5 control code or additional PK
+  parameters. No erratum or correction notice was recorded in the PMC XML
+  (version 1) as of 2026-12-27.
