@@ -83,10 +83,13 @@ Category III (HBsAg, driven by viral biology). The per-model `population` and
 clinical stage and category.
 
 ```{r roster}
-wu_models <- grep(
-  "^Wu_2026_.*_(mouse|rat|monkey|human)$",
-  nlmixr2lib::modeldb$name, value = TRUE
-)
+# Selected by the registry's own vignette column rather than by a name
+# pattern: "^Wu_2026_" also matches the stealth-liposome paper's models.
+# which(), not a bare comparison: vignette is NA for models that have no
+# article, and those rows would otherwise index in as NA.
+wu_models <- nlmixr2lib::modeldb$name[
+  which(nlmixr2lib::modeldb$vignette == "Wu_2026_galnac_sirna_kpd")
+]
 spc <- sub("^Wu_2026_.*_(mouse|rat|monkey|human)$", "\\1", wu_models)
 stopifnot(length(wu_models) == 63L)
 table(factor(spc, c("mouse", "rat", "monkey", "human")))
