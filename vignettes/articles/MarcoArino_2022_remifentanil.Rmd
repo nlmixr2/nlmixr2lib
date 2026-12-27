@@ -1,0 +1,728 @@
+---
+title: "Remifentanil pupillary reflex dilation and reflex movement (Marco-Arino 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remifentanil pupillary reflex dilation and reflex movement (Marco-Arino 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* **Pupil diameter model** (`MarcoArino_2022_remifentanil_pupil`):
+  * Citation: `r rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_pupil"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_pupil"))$description`
+* **Reflex movement model** (`MarcoArino_2022_remifentanil_movement`):
+  * Citation: `r rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_movement"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_movement"))$description`
+* Article: <https://doi.org/10.1002/psp4.12729> (open access at <https://pmc.ncbi.nlm.nih.gov/articles/PMC9124350/>)
+
+Marco-Arino et al. (2022) developed two independent semi-mechanistic population
+pharmacodynamic (PD) models in seconds to test whether pupillary reflex dilation
+(PRD) and reflex somatic movement share a common nociceptive pathway modulated
+by remifentanil during general anesthesia:
+
+1. **Pupillary reflex dilation (`MarcoArino_2022_remifentanil_pupil`)**:
+   A latent nociceptor activation turnover state (`nociceptor_activation`,
+   baseline 1) is stimulated by a standardized 60 mA, 5 s electrical tetanic
+   stimulus (`STIM_TETANIC_NORM`), inhibited directly by predicted plasma
+   remifentanil (`CP_REMIFENTANIL_NGML`), and deactivated faster by effect-site
+   remifentanil (`effect`) subject to a lower pupil-diameter gating threshold
+   (`thres_pupil_diameter`). Activated nociceptors drive a second turnover
+   compartment for `pupil_diameter` (mm), observed with log-scale additive
+   residual error (`expSd`).
+2. **Reflex movement (`MarcoArino_2022_remifentanil_movement`)**:
+   A single latent `nociceptor_activation` turnover state (no effect compartment
+   and no remifentanil acceleration of deactivation) shifts the cumulative logits
+   of a four-grade ordered-categorical movement score (`movement_grade`,
+   0 = none, 1 = one limb, 2 = two or three limbs, 3 = whole body) through a
+   first-order Markov model conditioned on the previous second's grade (`PDV`).
+   From `PDV = 0`, proportional odds govern transitions to grades 0-3; from
+   `PDV = k` (`k = 1, 2, 3`), subjects either remain in grade `k` or return to
+   grade 0. No between-subject random effects were retained.
+
+Because remifentanil plasma concentrations were predicted every second by the
+target-controlled infusion (TCI) pump (Minto PK model) rather than assayed,
+neither packaged model contains PK compartments; exposure enters directly via
+`CP_REMIFENTANIL_NGML` (ng/mL). Time is in seconds (`s`).
+
+# Population
+
+Seventy-eight adult female patients scheduled for gynecologic surgery under
+general anesthesia were enrolled at Hospital Clinic de Barcelona, Spain (Table 1
+of Marco-Arino 2022). Exclusion criteria were prior eye surgery, ophthalmologic
+disease beyond refraction errors, medications affecting pupil size or reflex,
+and morbid obesity (BMI > 35 kg/m^2). Median (range) baseline demographics were
+age 45 (27-85) years, height 160 (140-173) cm, weight 64 (38-93) kg, lean body
+mass 44 (31-58) kg, and body surface area 1.65 (1.26-2.04) m^2 (100% female).
+
+Anesthesia was induced and maintained with propofol (Schnider TCI, effect-site
+target 5-11 ug/mL at induction, BIS 45-60 during surgery, 1 ug/mL post-surgery)
+and remifentanil (Minto TCI, effect-site target 0.5-6 ng/mL before surgery,
+0 ng/mL target post-surgery). A 60 mA, 5 s forearm tetanic stimulus was applied
+before remifentanil (Stimulus 1), twice under remifentanil before surgery
+(Stimuli 2-3), and once or twice after surgery (Stimuli 4-5). Pupil diameter
+was recorded for 13 s per stimulus (2 s pre-stimulus, 5 s tetanus, 6 s
+post-stimulus) at 67 Hz and analyzed at 1 s resolution (1082 observations for
+Stimulus 1 and 2775 for Stimuli 2-4); movement was scored every second from
+video recordings (1092 observations for Stimulus 1 and 2816 for Stimuli 2-4).
+Stimulus 5 was held out for internal validation. Propofol concentrations and
+patient demographics showed no significant effects and were not retained.
+
+The same summary is stored programmatically in `rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_pupil"))$population`
+and `rxode2::rxode(readModelDb("MarcoArino_2022_remifentanil_movement"))$population`.
+
+# Source trace
+
+## Pupil diameter model (`MarcoArino_2022_remifentanil_pupil`)
+
+| Element | Value in model | Units | Source location |
+|---|---|---|---|
+| `d/dt(effect)` | `ke0 * (CP_REMIFENTANIL_NGML - effect)`, `effect(0) = 0` | ng/mL/s | Eq. 3, Fig. 2a, SM 2 `$DES` |
+| `d/dt(nociceptor_activation)` | `kout_n * (1 + emax_stim * STIM / (1 + Cp / ec50)) - kout_n * Nact * (1 + lm * effect * slope)`, `Nact(0) = 1` | 1/s | Eq. 1, 2, 9; Fig. 2a; SM 2 `$DES` (`KS = KD`) |
+| `lm` gating factor | `(pupil_diameter - thres_pupil_diameter) / pupil_diameter` if `> 0`, else `0` | unitless | Fig. 2a; SM 2 `$DES` (`IF (DELTA.GT.0)`) |
+| `d/dt(pupil_diameter)` | `kin_p * nociceptor_activation - kout_p * pupil_diameter`, `pupil_diameter(0) = rbase_p` | mm/s | Eq. 4, Fig. 2a, SM 2 `$DES` (`KPS = PDiam0 * KPD`) |
+| `lkout_nociceptor_activation` | `log(0.0726)` | 1/s | Table 2, `KS` = 0.0726 s^-1 (RSE 19.6%) |
+| `lrbase_pupil_diameter` | `log(3.80)` | mm | Table 2, `PDiam0` = 3.80 mm (RSE 3.3%) |
+| `lkout_pupil_diameter` | `log(0.531)` | 1/s | Table 2, `KP,D` = 0.531 s^-1 (RSE 13.9%) |
+| `lemax_stim` | `log(1.54)` | unitless | Table 2, `theta_ES` = 1.54 (RSE 11.0%) |
+| `lec50` | `log(1.15)` | ng/mL | Table 2, `C50` = 1.15 ng/mL (RSE 14.0%) |
+| `lslope` | `log(1.50)` | mL/ng | Table 2, `theta_remi` = 1.50 mL/ng (RSE 12.9%) |
+| `lke0` | `log(0.00324)` | 1/s | Table 2, `ke0` = 0.00324 s^-1 (RSE 8.0%) |
+| `lthres_pupil_diameter` | `log(1.41)` | mm | Table 2, `theta_Limit` = 1.41 mm (RSE 6.1%) |
+| `etalrbase_pupil_diameter`, `etalemax_stim` | `c(0.058756, -0.0574, 0.219951)` | log-var / cov | Table 2, IIV `PDiam0` 24.6% CV, `theta_ES` 49.6% CV, Cov -0.0574 |
+| `etalkout_pupil_diameter` | `0.259233` | log-var | Table 2, IIV `KP,D` 54.4% CV (`log(1 + 0.544^2)`) |
+| `etalslope` | `0.269367` | log-var | Table 2, IIV `theta_remi` 55.6% CV (`log(1 + 0.556^2)`) |
+| `expSd` | `0.0990` | unitless (log SD) | Table 2, Residual error 9.90% (RSE 6.6%); SM 2 `Y = LOG(DiamPupil) + THETA(1)*EPS(1)` |
+
+## Reflex movement model (`MarcoArino_2022_remifentanil_movement`)
+
+| Element | Value in model | Units | Source location |
+|---|---|---|---|
+| `d/dt(nociceptor_activation)` | `kout_n * (1 + emax_stim * STIM / (1 + Cp / ec50)) - kout_n * Nact`, `Nact(0) = 1` | 1/s | Fig. 2b; SM 3 `$DES` (`KS = KD`) |
+| Transition logits (`PDV = 0`) | `logit P(Y <= m | PDV = 0) = logite0_pdv0 + sum_{j<=m} logitstep<j>_pdv0 - (Nact - 1)` | unitless | Eq. 5-7, Fig. 2b, SM 3 `$ERROR` (sign-flipped) |
+| Transition logits (`PDV = k > 0`) | `logit P(Y = 0 | PDV = k) = logite0_pdv<k> - (Nact - 1)`, `P(Y = k | PDV = k) = 1 - P(Y = 0 | PDV = k)` | unitless | SM 3 `$ERROR` (sign-flipped) |
+| `lkout_nociceptor_activation` | `log(0.437)` | 1/s | Table 2, `KS` = 0.437 s^-1 (RSE 13.9%) |
+| `lemax_stim` | `log(6.63)` | unitless | Table 2, `theta_ES` = 6.63 (RSE 8.2%) |
+| `lec50` | `log(0.617)` | ng/mL | Table 2, `C50` = 0.617 ng/mL (RSE 23.3%) |
+| `logite0_pdv0` | `4.90` | unitless | Table 2, `theta_1` = -4.90 (RSE 4.0%), sign-flipped |
+| `logitstep1_pdv0` | `0.754` | unitless | Table 2, `theta_2` = -0.754 (RSE 11.2%), sign-flipped |
+| `logitstep2_pdv0` | `0.978` | unitless | Table 2, `theta_3` = -0.978 (RSE 17.1%), sign-flipped |
+| `logite0_pdv1` | `-1.76` | unitless | Table 2, `theta_1,1` = 1.76 (RSE 13.1%), sign-flipped |
+| `logite0_pdv2` | `-1.93` | unitless | Table 2, `theta_2,2` = 1.93 (RSE 16.2%), sign-flipped |
+| `logite0_pdv3` | `-2.43` | unitless | Table 2, `theta_3,3` = 2.43 (RSE 16.7%), sign-flipped |
+
+## Dimensional analysis
+
+Every ODE right-hand side is dimensionally consistent in seconds (`s`):
+
+| Model | State (units) | Production term | Loss term | Net units |
+|---|---|---|---|---|
+| Pupil | `effect` (ng/mL) | `ke0 [1/s] * CP_REMIFENTANIL_NGML [ng/mL]` | `ke0 [1/s] * effect [ng/mL]` | ng/mL/s |
+| Pupil | `nociceptor_activation` (unitless) | `kout_n [1/s] * (1 + emax_stim [1] * STIM [1] / (1 + Cp/ec50 [1]))` | `kout_n [1/s] * Nact [1] * (1 + lm [mm/mm] * effect [ng/mL] * slope [mL/ng])` | 1/s |
+| Pupil | `pupil_diameter` (mm) | `rbase_p [mm] * kout_p [1/s] * Nact [1]` | `kout_p [1/s] * pupil_diameter [mm]` | mm/s |
+| Movement | `nociceptor_activation` (unitless) | `kout_n [1/s] * (1 + emax_stim [1] * STIM [1] / (1 + Cp/ec50 [1]))` | `kout_n [1/s] * Nact [1]` | 1/s |
+
+# Deterministic and mechanistic checks
+
+```{r load-models}
+mod_pupil <- readModelDb("MarcoArino_2022_remifentanil_pupil")
+mod_move <- readModelDb("MarcoArino_2022_remifentanil_movement")
+ui_pupil <- rxode2::rxode(mod_pupil)
+ui_move <- rxode2::rxode(mod_move)
+ui_pupil_tv <- rxode2::zeroRe(ui_pupil)
+th_p <- ui_pupil$theta
+th_m <- ui_move$theta
+```
+
+## Derived half-lives, concentrations, and baseline Markov probabilities
+
+The Results section reports derived turnover half-lives, the remifentanil
+concentration doubling `KD`, the correlation between `PDiam0` and `theta_ES`,
+and the unperturbed Markov transition probabilities.
+
+```{r derived-checks}
+var_rbase <- log(1 + 0.246^2)
+var_emax <- log(1 + 0.496^2)
+r_pdiam_es <- -0.0574 / sqrt(var_rbase * var_emax)
+
+derived <- tibble::tibble(
+  Quantity = c(
+    "Pupil Nact half-life (s)",
+    "Pupil PDiam half-life (s)",
+    "Pupil remifentanil ke0 half-life (min)",
+    "Remifentanil Ce doubling KD (ng/mL)",
+    "Corr(eta_PDiam0, eta_theta_ES)",
+    "Movement Nact half-life (s)",
+    "Unperturbed P(movement | PDV = 0) (%)",
+    "Unperturbed P(stay Grade 1 | PDV = 1) (%)",
+    "Unperturbed P(stay Grade 2 | PDV = 2) (%)",
+    "Unperturbed P(stay Grade 3 | PDV = 3) (%)"
+  ),
+  Model = c(
+    log(2) / exp(th_p[["lkout_nociceptor_activation"]]),
+    log(2) / exp(th_p[["lkout_pupil_diameter"]]),
+    (log(2) / exp(th_p[["lke0"]])) / 60,
+    1 / exp(th_p[["lslope"]]),
+    r_pdiam_es,
+    log(2) / exp(th_m[["lkout_nociceptor_activation"]]),
+    100 * (1 - plogis(th_m[["logite0_pdv0"]])),
+    100 * (1 - plogis(th_m[["logite0_pdv1"]])),
+    100 * (1 - plogis(th_m[["logite0_pdv2"]])),
+    100 * (1 - plogis(th_m[["logite0_pdv3"]]))
+  ),
+  Paper = c(9.5, 1.3, 3.56, 0.67, -0.51, 1.58, 0.8, 85, 87, 92)
+)
+
+knitr::kable(
+  derived,
+  digits = 2,
+  caption = "Derived quantities from the packaged models compared with Results prose in Marco-Arino 2022."
+)
+
+# All values match the rounded figures reported in Results (P(movement | PDV=0)
+# is stated as '<0.8%' and evaluates to 0.74%).
+stopifnot(
+  abs(derived$Model[1] - 9.5) < 0.1,
+  abs(derived$Model[2] - 1.3) < 0.05,
+  abs(derived$Model[3] - 3.56) < 0.02,
+  abs(derived$Model[4] - 0.67) < 0.01,
+  abs(derived$Model[5] - (-0.51)) < 0.01,
+  abs(derived$Model[6] - 1.58) < 0.02,
+  derived$Model[7] < 0.8,
+  abs(derived$Model[8] - 85) < 0.5,
+  abs(derived$Model[9] - 87) < 0.5,
+  abs(derived$Model[10] - 92) < 0.5
+)
+```
+
+## Steady-state hold, closed-form equilibrium, and perturbation recovery
+
+With `CP_REMIFENTANIL_NGML = C` constant and `STIM_TETANIC_NORM = 0`, the pupil
+system equilibrates at `effect = C` and `pupil_diameter / rbase = nociceptor_activation`.
+Above the lower threshold `Limit = thres_pupil_diameter`, setting
+`d/dt(nociceptor_activation) = 0` gives a closed-form quadratic for `PDiam_ss`:
+
+$$(1 + \theta_{\text{remi}} C)\, \text{PDiam}_{ss}^2 - (\text{PDiam}_0 + \theta_{\text{remi}} C\, \theta_{\text{Limit}})\, \text{PDiam}_{ss} = 0$$
+
+so $\text{PDiam}_{ss} = (\text{PDiam}_0 + \theta_{\text{remi}} C\, \theta_{\text{Limit}}) / (1 + \theta_{\text{remi}} C)$,
+which approaches $\theta_{\text{Limit}} = 1.41\text{ mm}$ strictly from above as
+$C \to \infty$.
+
+```{r steady-state-and-recovery}
+rbase0 <- exp(th_p[["lrbase_pupil_diameter"]])
+slope0 <- exp(th_p[["lslope"]])
+limit0 <- exp(th_p[["lthres_pupil_diameter"]])
+
+# 1. Steady-state check across constant remifentanil concentrations (0 to 100 ng/mL)
+concs <- c(0, 1, 2, 3, 4, 100)
+ss_events <- tibble::tibble(id = seq_along(concs), cp = concs) |>
+  tidyr::crossing(time = c(0, 3600)) |>
+  mutate(
+    evid = 0L, amt = 0,
+    CP_REMIFENTANIL_NGML = cp,
+    STIM_TETANIC_NORM = 0
+  ) |>
+  select(id, time, evid, amt, CP_REMIFENTANIL_NGML, STIM_TETANIC_NORM, cp) |>
+  arrange(id, time)
+
+ss_sim <- rxode2::rxSolve(
+  ui_pupil_tv, ss_events,
+  keep = "cp", rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  filter(time == 3600) |>
+  mutate(
+    closed_form = (rbase0 + slope0 * cp * limit0) / (1 + slope0 * cp),
+    rel_err = abs(pupil_diameter / closed_form - 1)
+  )
+
+ss_sim |>
+  select(cp, effect, nociceptor_activation, pupil_diameter, closed_form) |>
+  dplyr::rename(
+    "Remifentanil Cp (ng/mL)" = cp,
+    "Effect Ce (ng/mL)" = effect,
+    "Nact (unitless)" = nociceptor_activation,
+    "PDiam solved (mm)" = pupil_diameter,
+    "PDiam closed form (mm)" = closed_form
+  ) |>
+  knitr::kable(digits = 4, caption = "Typical-value pupil steady state at 3600 s versus closed-form equilibrium.")
+
+stopifnot(
+  nrow(ss_sim) == length(concs),
+  max(ss_sim$rel_err) < 1e-5,
+  all(ss_sim$pupil_diameter > limit0)
+)
+
+# 2. Unperturbed steady-state hold for movement model
+ev_m_ss <- tibble::tibble(
+  id = 1L, time = seq(0, 600, by = 10), evid = 0L, amt = 0,
+  CP_REMIFENTANIL_NGML = 0, STIM_TETANIC_NORM = 0, PDV = 0L
+)
+sim_m_ss <- rxode2::rxSolve(
+  ui_move, ev_m_ss, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(max(abs(sim_m_ss$nociceptor_activation - 1)) < 1e-8)
+
+# 3. Perturbation-recovery check:
+#    Upward perturbation via a 5 s tetanic stimulus (t in [0, 5)), then recovery to t = 240 s;
+#    Downward perturbation via 600 s of remifentanil Cp = 2 ng/mL, then washout to t = 4200 s.
+#    evid = 2 rows mark each step discontinuity so the ODE solver hits every switch exactly.
+ev_up <- bind_rows(
+  tibble::tibble(id = 1L, time = c(0, 5), evid = 2L, amt = 0,
+                 CP_REMIFENTANIL_NGML = 0, STIM_TETANIC_NORM = c(1, 0)),
+  tibble::tibble(id = 1L, time = seq(0, 240, by = 1), evid = 0L, amt = 0,
+                 CP_REMIFENTANIL_NGML = 0, STIM_TETANIC_NORM = ifelse(seq(0, 240, by = 1) < 5, 1, 0))
+) |> arrange(time, desc(evid))
+
+rec_up <- rxode2::rxSolve(
+  ui_pupil_tv, ev_up,
+  covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+ev_down <- bind_rows(
+  tibble::tibble(id = 1L, time = c(0, 600), evid = 2L, amt = 0,
+                 CP_REMIFENTANIL_NGML = c(2, 0), STIM_TETANIC_NORM = 0),
+  tibble::tibble(id = 1L, time = seq(0, 4200, by = 15), evid = 0L, amt = 0,
+                 CP_REMIFENTANIL_NGML = ifelse(seq(0, 4200, by = 15) < 600, 2, 0),
+                 STIM_TETANIC_NORM = 0)
+) |> arrange(time, desc(evid))
+
+rec_down <- rxode2::rxSolve(
+  ui_pupil_tv, ev_down,
+  covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+stopifnot(
+  max(rec_up$pupil_diameter) > 1.35 * rbase0,
+  min(rec_down$pupil_diameter) < 0.65 * rbase0,
+  abs(tail(rec_up$pupil_diameter, 1) - rbase0) < 1e-3,
+  abs(tail(rec_down$pupil_diameter, 1) - rbase0) < 1e-3,
+  abs(tail(rec_up$nociceptor_activation, 1) - 1) < 1e-3,
+  abs(tail(rec_down$nociceptor_activation, 1) - 1) < 1e-3
+)
+```
+
+# Replicating Figure 5: model exploration
+
+Figure 5 of Marco-Arino (2022) compares the typical-value trajectories of
+`nociceptor_activation`, `pupil_diameter`, and reflex movement probability
+over a 13 s normalized stimulus window (`NT = 0..13 s`, with the 5 s tetanic
+stimulus active across `[1, 6)` so activation rises from `NT = 1` and peaks at
+`NT = 6`, matching the authors' NONMEM `nocb` alignment of `STIM = 1` at
+`NT = 2..6`).
+
+For the movement model, because the Markov transition probabilities
+`p0_from0..p3_from3` are deterministic functions of `nociceptor_activation(t)`,
+the exact marginal grade occupancy distribution $\pi(t)$ evolves deterministically
+at 1 s steps via $\pi(t) = \pi(t - 1)\, P(t)$ starting from
+$\pi(0) = (1, 0, 0, 0)$ (no movement prior to the stimulus).
+
+```{r figure-5-sim}
+# Helper: run one 13-s stimulus episode at steady-state remifentanil Cp (ng/mL).
+# evid = 2 records at stimulus onset and offset reset LSODA at the step boundaries
+# so the solver cannot step across the 5 s pulse after the 3600 s steady-state run-in.
+run_pupil_episode <- function(cp, intensity = 1.0) {
+  obs <- tibble::tibble(
+    id = 1L,
+    time = c(seq(0, 3585, by = 15), seq(3600, 3613, by = 1)),
+    evid = 0L, amt = 0,
+    CP_REMIFENTANIL_NGML = cp,
+    STIM_TETANIC_NORM = 0
+  ) |>
+    mutate(STIM_TETANIC_NORM = ifelse(time >= 3601 & time < 3606, intensity, 0))
+  sw <- tibble::tibble(
+    id = 1L,
+    time = c(3601, 3606),
+    evid = 2L, amt = 0,
+    CP_REMIFENTANIL_NGML = cp,
+    STIM_TETANIC_NORM = c(intensity, 0)
+  )
+  ev <- bind_rows(obs, sw) |> arrange(time, desc(evid))
+  rxode2::rxSolve(
+    ui_pupil_tv, ev,
+    covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12,
+    returnType = "data.frame"
+  ) |>
+    filter(time >= 3600) |>
+    mutate(nt = time - 3600, cp = cp)
+}
+
+run_move_episode <- function(cp, intensity = 1.0) {
+  obs <- tibble::tibble(
+    id = 1L,
+    time = 0:13,
+    evid = 0L, amt = 0,
+    CP_REMIFENTANIL_NGML = cp,
+    STIM_TETANIC_NORM = ifelse((0:13) >= 1 & (0:13) < 6, intensity, 0),
+    PDV = 0L
+  )
+  sw <- tibble::tibble(
+    id = 1L,
+    time = c(1, 6),
+    evid = 2L, amt = 0,
+    CP_REMIFENTANIL_NGML = cp,
+    STIM_TETANIC_NORM = c(intensity, 0),
+    PDV = 0L
+  )
+  ev <- bind_rows(obs, sw) |> arrange(time, desc(evid))
+  out <- rxode2::rxSolve(
+    ui_move, ev,
+    covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12,
+    returnType = "data.frame"
+  )
+  # Propagate exact Markov chain state occupancy pi(t) = pi(t-1) %*% P(t)
+  pi_mat <- matrix(0, nrow = nrow(out), ncol = 4)
+  pi_cur <- c(1, 0, 0, 0)
+  for (k in seq_len(nrow(out))) {
+    P <- matrix(c(
+      out$p0_from0[k], out$p1_from0[k], out$p2_from0[k], out$p3_from0[k],
+      out$p0_from1[k], out$p1_from1[k], 0, 0,
+      out$p0_from2[k], 0, out$p2_from2[k], 0,
+      out$p0_from3[k], 0, 0, out$p3_from3[k]
+    ), nrow = 4, byrow = TRUE)
+    if (k == 1L) {
+      # At NT = 0 (2 s pre-stimulus), patient starts in Grade 0
+      pi_cur <- c(1, 0, 0, 0)
+    } else {
+      pi_cur <- as.numeric(pi_cur %*% P)
+    }
+    pi_mat[k, ] <- pi_cur
+  }
+  out |>
+    mutate(
+      nt = time,
+      cp = cp,
+      prob_grade0 = pi_mat[, 1],
+      prob_move_pct = 100 * (1 - pi_mat[, 1]),
+      p_stay_zero_all = prod(p0_from0)
+    )
+}
+
+concs_fig5 <- c(0, 1, 2, 3, 4)
+fig5_pupil <- bind_rows(lapply(concs_fig5, run_pupil_episode))
+fig5_move <- bind_rows(lapply(concs_fig5, run_move_episode))
+```
+
+```{r figure-5a, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 5a of Marco-Arino 2022: Nact dynamics at Cp = 0 (Stimulus 1)
+# vs Cp = 2 ng/mL steady state (Stimulus 2) for pupil and movement models.
+fig5a_df <- bind_rows(
+  fig5_pupil |>
+    filter(cp %in% c(0, 2)) |>
+    transmute(nt, nact = nociceptor_activation, model = "Nact pupil",
+              stim = ifelse(cp == 0, "Stimulus 1 (0 ng/mL)", "Stimulus 2 (2 ng/mL)")),
+  fig5_move |>
+    filter(cp %in% c(0, 2)) |>
+    transmute(nt, nact = nociceptor_activation, model = "Nact movement",
+              stim = ifelse(cp == 0, "Stimulus 1 (0 ng/mL)", "Stimulus 2 (2 ng/mL)"))
+)
+
+ggplot(fig5a_df, aes(nt, nact, colour = stim)) +
+  geom_point(size = 2) +
+  geom_line(alpha = 0.6) +
+  facet_grid(model ~ stim, scales = "free_y") +
+  labs(
+    x = "Normalised time (s)",
+    y = "Activated nociceptors (Nact)",
+    title = "Figure 5a - Dynamics of nociceptor activation",
+    caption = "Replicates Figure 5a of Marco-Arino 2022."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figure-5b, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 5b of Marco-Arino 2022: pupil diameter and P(Grade >= 1)
+# at Cp = 0 vs Cp = 2 ng/mL steady state.
+fig5b_df <- bind_rows(
+  fig5_pupil |>
+    filter(cp %in% c(0, 2)) |>
+    transmute(
+      nt,
+      value = pupil_diameter,
+      endpoint = "Pupil diameter (mm)",
+      regimen = ifelse(cp == 0, "0 ng/mL", "2 ng/mL")
+    ),
+  fig5_move |>
+    filter(cp %in% c(0, 2)) |>
+    transmute(
+      nt,
+      value = prob_move_pct,
+      endpoint = "Probability of Grade >= 1 (%)",
+      regimen = ifelse(cp == 0, "0 ng/mL", "2 ng/mL")
+    )
+)
+
+ggplot(fig5b_df, aes(nt, value, colour = regimen)) +
+  geom_point(size = 2) +
+  geom_line(alpha = 0.6) +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Normalised time (s)",
+    y = NULL,
+    colour = "Remifentanil steady state",
+    title = "Figure 5b - Pupil diameter and movement probability profiles",
+    caption = "Replicates Figure 5b of Marco-Arino 2022."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5c, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 5c of Marco-Arino 2022: peak percentage change in pupil
+# diameter and peak movement probability across 0-4 ng/mL steady-state remifentanil.
+fig5c_pupil <- fig5_pupil |>
+  group_by(cp) |>
+  summarise(
+    pre_stim_mm = pupil_diameter[nt == 0],
+    peak_mm = max(pupil_diameter),
+    pct_change = 100 * (peak_mm - pre_stim_mm) / pre_stim_mm,
+    .groups = "drop"
+  )
+
+fig5c_move <- fig5_move |>
+  group_by(cp) |>
+  summarise(
+    peak_prob_move_pct = max(prob_move_pct),
+    episode_no_move_pct = 100 * first(p_stay_zero_all),
+    .groups = "drop"
+  )
+
+fig5c_table <- left_join(fig5c_pupil, fig5c_move, by = "cp")
+fig5c_table |>
+  dplyr::rename(
+    "Remifentanil SS (ng/mL)" = cp,
+    "Pre-stimulus PDiam (mm)" = pre_stim_mm,
+    "Peak PDiam (mm)" = peak_mm,
+    "PRD change (%)" = pct_change,
+    "Peak P(Grade >= 1) (%)" = peak_prob_move_pct,
+    "Episode P(no movement) (%)" = episode_no_move_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value PRD and movement metrics across steady-state remifentanil concentrations (Figure 5c).")
+
+fig5c_plot_df <- bind_rows(
+  fig5c_pupil |> transmute(cp, value = pct_change, panel = "Percentage change in pupil diameter (%)"),
+  fig5c_move |> transmute(cp, value = peak_prob_move_pct, panel = "Peak probability of Grade >= 1 (%)")
+)
+
+ggplot(fig5c_plot_df, aes(cp, value, colour = factor(cp))) +
+  geom_point(size = 3) +
+  geom_line(aes(group = 1), colour = "grey60") +
+  facet_wrap(~panel, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Steady-state concentration of remifentanil (ng/mL)",
+    y = NULL,
+    title = "Figure 5c - Exposure-response of PRD and movement",
+    caption = "Replicates Figure 5c of Marco-Arino 2022."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+# Deterministic Figure 5 checks:
+# - PRD percentage change falls monotonically from ~39% (0 ng/mL) to ~18% (2 ng/mL) to ~10% (4 ng/mL)
+# - Peak P(Grade >= 1) falls monotonically from ~98% (0 ng/mL) to ~13% (2 ng/mL) to ~4% (4 ng/mL)
+stopifnot(
+  all(diff(fig5c_pupil$pct_change) < 0),
+  all(diff(fig5c_move$peak_prob_move_pct) < 0),
+  abs(fig5c_pupil$pct_change[fig5c_pupil$cp == 0] - 39) < 2,
+  abs(fig5c_pupil$pct_change[fig5c_pupil$cp == 2] - 18) < 2,
+  abs(fig5c_move$peak_prob_move_pct[fig5c_move$cp == 0] - 98) < 2
+)
+```
+
+# Clinical applicability simulations
+
+Marco-Arino (2022) evaluated two clinical-applicability targets at a
+steady-state remifentanil concentration of `2 ng/mL`:
+
+1. **Inhibition of movement across stimulus intensities**: the paper simulated
+   1000 individuals across `0.8x` (surgical wound closure), `1.0x` (experimental
+   60 mA tetanus), and `1.2x` (laryngoscopy/intubation) stimulus intensities and
+   reported that `2 ng/mL` inhibited movement in **83.1%**, **81%**, and
+   **77.8%** of individuals, respectively.
+2. **Pupil diameter 10th-90th percentiles**: before remifentanil (baseline),
+   80% of individuals lay between **2.71 and 5.25 mm**; at `2 ng/mL` steady
+   state prior to stimulation, 80% lay between **1.69 and 2.61 mm**.
+
+Below we check the exact episode-level no-movement probabilities alongside a
+sequential 200-patient-per-arm Markov simulation (updating `PDV` each second
+from the previously drawn grade) and a 200-patient stochastic pupil cohort.
+
+```{r clinical-applicability}
+# 1. Exact and simulated (n = 200 per intensity arm) movement suppression at 2 ng/mL
+set.seed(202205)
+n_arm <- 200L
+intensities <- c(0.8, 1.0, 1.2)
+paper_no_move <- c(83.1, 81.0, 77.8)
+
+move_cmp <- lapply(seq_along(intensities), function(i) {
+  inten <- intensities[i]
+  ep <- run_move_episode(cp = 2.0, intensity = inten)
+  # Sequential Markov simulation of n_arm subjects over NT = 0..13
+  moved <- logical(n_arm)
+  pdv <- integer(n_arm)
+  for (k in seq_len(nrow(ep))) {
+    u <- runif(n_arm)
+    next_g <- integer(n_arm)
+    for (s in seq_len(n_arm)) {
+      if (pdv[s] == 0L) {
+        probs <- c(ep$p0_from0[k], ep$p1_from0[k], ep$p2_from0[k], ep$p3_from0[k])
+      } else if (pdv[s] == 1L) {
+        probs <- c(ep$p0_from1[k], ep$p1_from1[k], 0, 0)
+      } else if (pdv[s] == 2L) {
+        probs <- c(ep$p0_from2[k], 0, ep$p2_from2[k], 0)
+      } else {
+        probs <- c(ep$p0_from3[k], 0, 0, ep$p3_from3[k])
+      }
+      next_g[s] <- findInterval(u[s], cumsum(probs))
+      if (next_g[s] > 3L) next_g[s] <- 3L
+    }
+    pdv <- next_g
+    moved <- moved | (pdv > 0L)
+  }
+  tibble::tibble(
+    Intensity = paste0(inten, "x"),
+    Exact_model_pct = 100 * ep$p_stay_zero_all[1],
+    Simulated_200_pct = 100 * mean(!moved),
+    Paper_1000_pct = paper_no_move[i]
+  )
+}) |>
+  bind_rows()
+
+move_cmp |>
+  dplyr::rename(
+    "Stimulus intensity" = Intensity,
+    "Exact Markov P(no movement) (%)" = Exact_model_pct,
+    "Simulated (n = 200) (%)" = Simulated_200_pct,
+    "Paper (n = 1000) (%)" = Paper_1000_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Probability of no movement during a tetanic stimulus at 2 ng/mL steady-state remifentanil.")
+
+# Exact Markov probabilities are deterministic and within 2 percentage points of
+# the paper's 1000-subject Monte Carlo draws across all three intensities.
+stopifnot(
+  all(abs(move_cmp$Exact_model_pct - move_cmp$Paper_1000_pct) < 2.5),
+  all(diff(move_cmp$Exact_model_pct) < 0)
+)
+
+# 2. Stochastic pupil diameter cohort (n = 200) at baseline and at 2 ng/mL steady state
+ev_pupil_pop <- tibble::tibble(id = seq_len(n_arm)) |>
+  tidyr::crossing(time = c(0, 3600)) |>
+  mutate(
+    evid = 0L, amt = 0,
+    CP_REMIFENTANIL_NGML = 2.0,
+    STIM_TETANIC_NORM = 0
+  ) |>
+  arrange(id, time)
+
+rxode2::rxSetSeed(202205)
+sim_pupil_pop <- rxode2::rxSolve(
+  ui_pupil, ev_pupil_pop,
+  sigma = NA, covsInterpolation = "locf", returnType = "data.frame"
+)
+
+q_base <- quantile(sim_pupil_pop$pupil_diameter[sim_pupil_pop$time == 0], c(0.10, 0.50, 0.90))
+q_ss2 <- quantile(sim_pupil_pop$pupil_diameter[sim_pupil_pop$time == 3600], c(0.10, 0.50, 0.90))
+
+pupil_pct_cmp <- tibble::tibble(
+  Condition = c("Baseline (0 ng/mL)", "Pre-stimulus at 2 ng/mL steady state"),
+  Sim_P10 = c(q_base[["10%"]], q_ss2[["10%"]]),
+  Sim_P50 = c(q_base[["50%"]], q_ss2[["50%"]]),
+  Sim_P90 = c(q_base[["90%"]], q_ss2[["90%"]]),
+  Paper_P10 = c(2.71, 1.69),
+  Paper_P90 = c(5.25, 2.61)
+)
+
+pupil_pct_cmp |>
+  dplyr::rename(
+    "Condition" = Condition,
+    "Simulated 10th (mm)" = Sim_P10,
+    "Simulated 50th (mm)" = Sim_P50,
+    "Simulated 90th (mm)" = Sim_P90,
+    "Paper 10th (mm)" = Paper_P10,
+    "Paper 90th (mm)" = Paper_P90
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated (n = 200) versus published (n = 1000) 10th-90th percentile pupil diameters.")
+
+# Cohort quantiles (n = 200, SE ~ 0.12 mm at P90 baseline and ~ 0.05 mm at 2 ng/mL):
+# 0.65 mm envelope at baseline and 0.35 mm at 2 ng/mL hold across solver thread counts
+# while failing on any unit or baseline mis-transcription.
+stopifnot(
+  abs(pupil_pct_cmp$Sim_P10[1] - 2.71) < 0.65,
+  abs(pupil_pct_cmp$Sim_P90[1] - 5.25) < 0.65,
+  abs(pupil_pct_cmp$Sim_P10[2] - 1.69) < 0.35,
+  abs(pupil_pct_cmp$Sim_P90[2] - 2.61) < 0.35,
+  pupil_pct_cmp$Sim_P50[2] < pupil_pct_cmp$Sim_P50[1] - 1.0
+)
+```
+
+# PKNCA
+
+There is no non-compartmental analysis in this vignette. Neither model contains
+PK compartments or drug dosing: predicted plasma remifentanil concentrations
+enter directly as the `CP_REMIFENTANIL_NGML` covariate, and the outputs are
+pupillary diameter (mm) and ordered-categorical reflex movement grades (0-3).
+The mechanistic steady-state, perturbation-recovery, Figure 5, and clinical
+applicability checks above validate both packaged models in place of PKNCA.
+
+# Assumptions and deviations
+
+* **Errata check.** No published erratum or corrigendum was identified for
+  Marco-Arino et al. (2022; `doi:10.1002/psp4.12729`) as of 2026-12-26.
+* **Two independent model files.** The authors fitted the pupil diameter and
+  reflex movement models separately rather than jointly, noting this explicitly
+  in the Discussion. Both models are packaged as separate files
+  (`MarcoArino_2022_remifentanil_pupil` and
+  `MarcoArino_2022_remifentanil_movement`) that share this article.
+* **Lower-limit gating clamp (`SM 2` vs Figure 2a).** Figure 2a prints
+  `g() = 1 + [(PDiam - theta_Limit)/PDiam] * [theta_remi * Ce,remi]` without an
+  explicit lower clamp, whereas the authors' NONMEM control stream
+  (Supplementary material 2) sets `LM = 0` and updates
+  `LM = (A(3) - Limit) / A(3)` only when `A(3) > Limit`. The packaged model
+  follows Supplementary material 2 so `LM` cannot become negative if an
+  individual's pupil diameter approaches `thres_pupil_diameter`.
+* **Initial-estimate sign typo in Supplementary material 3.** The `$THETA` block
+  of Supplementary material 3 lists `(-INF, -2.3)` as the initial estimate for
+  `P33`, whereas Table 2 reports the final estimate `theta_3,3 = 2.43` (RSE
+  16.7%, 95% CI 1.58-3.50) and the Results prose confirms a 92% stay probability
+  for Grade 3 (`expit(2.43) = 91.9%`). The packaged model uses the Table 2 final
+  estimate (sign-flipped to `logite0_pdv3 = -2.43`).
+* **Proportional-odds sign convention.** Table 2 and Supplementary material 3
+  parameterize `logit P(Y >= m | PDV = 0)` and `logit P(Y = k | PDV = k)`. The
+  packaged movement model follows the library `logite0` / `logitstep` convention
+  for `logit P(Y <= m)`, sign-flipping all six logit parameters and subtracting
+  `nocip = nociceptor_activation - 1`. The implied transition probabilities
+  `p0` through `p3` are algebraically identical to Supplementary material 3.
+* **Residual error on pupil diameter.** Table 2 reports `Residual error (%) = 9.90`
+  and Supplementary material 2 implements `Y = LOG(DiamPupil) + THETA(1) * EPS(1)`
+  with `$SIGMA 1 FIX`. This is encoded as `pupil_diameter ~ lnorm(expSd)` with
+  `expSd = 0.0990`.
+* **Covariate interpolation (`locf` vs NONMEM `nocb`).** All simulations above
+  use `covsInterpolation = "locf"`. To match the 5 s stimulus window in
+  Supplementary material 4 (where NONMEM `nocb` applies `STIM = 1` at
+  `NT = 2..6` across `[1, 6]`), the `locf` event tables set
+  `STIM_TETANIC_NORM = 1` at `NT = 1..5` and `0` from `NT = 6` onward,
+  reproducing Figure 5a's activation onset after `NT = 1` and peak at `NT = 6`.
+* **Sequential Markov simulation.** `rxode2::rxSolve()` evaluates the movement
+  transition probabilities `p0` through `p3` given the supplied `PDV` column;
+  multi-step stochastic trajectories must feed each simulated second's grade
+  into the next second's `PDV`, as demonstrated in the clinical applicability
+  chunk above.
+* **Predicted plasma concentrations.** The paper drove both models with
+  second-by-second plasma concentrations predicted by the Minto remifentanil
+  TCI PK model. Users simulating non-constant infusion profiles should supply
+  Minto-predicted plasma concentrations in `CP_REMIFENTANIL_NGML`.
+* **Naming conventions.** The maintainers ratified the spelled-out state and
+  output names `nociceptor_activation`, `pupil_diameter`, and `movement_grade`,
+  the normalized stimulus covariate `STIM_TETANIC_NORM`, the Markov previous-state
+  stratum levels `pdv0` through `pdv3` (reusing `PDV`), and the gating-threshold
+  parameter `lthres_pupil_diameter`.

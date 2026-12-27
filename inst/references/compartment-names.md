@@ -5056,6 +5056,30 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### nociceptor_activation (**canonical latent nociceptor-activation PD turnover state**)
+- **Type:** compartment
+- **Role:** Unobserved dimensionless turnover state representing the degree of activation of nociceptors in response to noxious stimulation, with unperturbed baseline 1 (`nociceptor_activation(0) <- 1`) and balanced production and deactivation rate constants (`kout_nociceptor_activation`). Driven upward by a noxious stimulus (attenuated by plasma opioid concentrations) and optionally cleared faster under effect-site opioid exposure, feeding downstream autonomic (pupillary reflex dilation) or somatic (reflex movement) responses.
+- **Source aliases:**
+  - `Nact`, `SP` -- Marco-Arino 2022 Equations 1-2 and 9, Figure 2, and Supplementary materials 2 and 3.
+- **Example models:** `MarcoArino_2022_remifentanil_pupil.R` (feeds the `pupil_diameter` turnover state; `kout_nociceptor_activation` = 0.0726 1/s), `MarcoArino_2022_remifentanil_movement.R` (drives the Markov proportional-odds `movement_grade` logits via `nociceptor_activation - 1`; `kout_nociceptor_activation` = 0.437 1/s).
+- **Notes:** Ratified 2026-12-07. Spelled-out form chosen over `nact` per the library's compartment-naming rule. Dimensionless latent state (`specimen = "not applicable"`), not a drug concentration.
+
+### pupil_diameter (**canonical pupil-diameter PD turnover state and output**)
+- **Type:** compartment
+- **Role:** Pupil diameter (mm) turnover state and observation variable in pupillary reflex dilation (PRD) and opioid-miosis pharmacodynamic models (`pupil_diameter(0) <- rbase_pupil_diameter`).
+- **Source aliases:**
+  - `PDiam`, `DP` -- Marco-Arino 2022 Equation 4, Figure 2a, and Supplementary material 2.
+- **Example models:** `MarcoArino_2022_remifentanil_pupil.R` (indirect-response turnover state driven by `nociceptor_activation`, baseline 3.80 mm, dissipation rate 0.531 1/s, log-scale additive residual error `expSd` = 0.0990).
+- **Notes:** Ratified 2026-12-07. Spelled-out form chosen over `pdiameter` per the library's compartment-naming rule (superseding the unregistered legacy algebraic `pdiameter` output in `MangasSanjuan_2016_axomadol.R` for new extractions). Holds a pupil diameter in mm (`specimen = "not applicable"`), not a drug concentration.
+
+### movement_grade (**canonical ordered-categorical reflex-movement grade PD output**)
+- **Type:** compartment
+- **Role:** Ordered-categorical reflex movement grade observation (grades 0-3: 0 = absence of movement, 1 = movement of one limb, 2 = movement of two or three limbs, 3 = movement of the whole body) in a Markov proportional-odds nociception model.
+- **Source aliases:**
+  - `DV` (`FLAG = 2`) -- Marco-Arino 2022 Methods ("PRD measurements and reflex movement assessment"), Figure 2b, and Supplementary material 3.
+- **Example models:** `MarcoArino_2022_remifentanil_movement.R` (4-grade first-order Markov ordinal endpoint `movement_grade ~ c(p0, p1, p2)`, where rxode2 simulated category `k` in `1..4` corresponds to grade `k - 1` in `0..3`).
+- **Notes:** Ratified 2026-12-07. Spelled-out form chosen over `movement` per the library's output-naming rule. Non-ODE categorical observation driven by `nociceptor_activation` and the previous-second state `PDV`.
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)

@@ -254,6 +254,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
+### pdv0, pdv1, pdv2, pdv3 (**Markov previous-observation stratum levels**)
+- **Type:** stratum-level (previous observation)
+- **Role:** Subgroup of a Markov transition parameter (such as a proportional-odds cumulative logit `logite0` or threshold increment `logitstep<m>`) estimated separately for each value of the immediately preceding observed state `PDV` (`0`, `1`, `2`, `3`).
+- **Source aliases:** `prior SBM = 0` / `prior SBM != 0` (Al-Huniti 2016 Table S4); transition-state subscripts `0`, `1,1`, `2,2`, `3,3` (Marco-Arino 2022 Table 2 and Supplementary material 3).
+- **Example models:** `AlHuniti_2016_naloxegol_sbm.R` (`b1_post_pdv0` / `b1_post_pdv1`, `b1_base_pdv0` / `b1_base_pdv1`, `lb2_post_pdv0` / `lb2_post_pdv1`), `MarcoArino_2022_remifentanil_movement.R` (`logite0_pdv0`, `logitstep1_pdv0`, `logitstep2_pdv0`, `logite0_pdv1`, `logite0_pdv2`, `logite0_pdv3`).
+- **Notes:** Ratified 2026-12-07. Pairs with the `PDV` covariate column in `covariate-columns.md`. Extend with `pdv4`, ... if a higher-state Markov model requires further strata.
+
 ---
 
 ## Log-transformed structural PK parameters
@@ -5569,3 +5576,12 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
   - `THETA(18)` / "urine volume correction factor" -- Wu 2023 Table II and supplementary control stream (`S5 = UVOL*THETA(18)*EXP(ETA(7))`, the same scale on `S6`..`S8`).
 - **Example models:** `Wu_2023_paracetamol.R` (founding example -- `corr_urine_vol = 3.62` with 138.4% CV inter-sample variability, applied to the diaper urine volume of preterm neonates; the factor is shared by the urinary paracetamol, glucuronide, sulfate and oxidative-metabolite observables).
 - **Notes:** Ratified 2026-11-06 (PMC10547636). Deliberately NOT a member of `cal_slope_<assay>`: that family maps one assay's prediction onto another assay's scale, whereas this factor corrects a measured covariate volume that divides the prediction, so expressing it as a calibration slope would need the reciprocal of the printed value and would misdescribe the quantity. Distinct from `URINE_VOL_INTERVAL` (the measured volume itself, a covariate column) and from `urprod` (an estimated urine-production RATE that integrates a modelled `urine_vol` state when no volume was measured).
+
+### lthres_pupil_diameter, thres_pupil_diameter (**canonical gating threshold pupil diameter for opioid-induced miosis**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed lower pupil-diameter threshold (mm) gating the effect-site opioid stimulation of nociceptor deactivation: the gating factor `(pupil_diameter - thres_pupil_diameter) / pupil_diameter` is active while `pupil_diameter > thres_pupil_diameter` and switches to zero at or below the threshold, preventing miosis below physiological limits. Log-transformed in `ini()`, bare inside `model()`.
+- **Source aliases:**
+  - `theta_Limit` -- Marco-Arino 2022 Table 2 and Figure 2a.
+  - `Limit` -- Marco-Arino 2022 Supplementary material 2 (`IF (DELTA.GT.0) LM=((A(3)-Limit)/A(3))`).
+- **Example models:** `MarcoArino_2022_remifentanil_pupil.R` (founding example -- `thres_pupil_diameter = 1.41 mm`, RSE 6.1%).
+- **Notes:** Ratified 2026-12-07. Uses the `thres` / `cthres` gating-threshold stem rather than `lrmin_`, because the parameter operates as a hard-switch gate on an excess over a threshold rather than a smooth asymptote, combined with the ratified spelled-out `pupil_diameter` state token.

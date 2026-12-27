@@ -8598,6 +8598,10 @@ navbar:
         href: articles/Traynard_2020_remifentanil.html
       - text: "Remifentanil (Yang 2017)"
         href: articles/Yang_2017_remifentanil.html
+      - text: "Remifentanil movement (MarcoArino 2022)"
+        href: articles/MarcoArino_2022_remifentanil.html
+      - text: "Remifentanil pupil (MarcoArino 2022)"
+        href: articles/MarcoArino_2022_remifentanil.html
       - text: "Remimazolam (Chen 2024)"
         href: articles/Chen_2024_remimazolam.html
       - text: "Remimazolam (Chen 2025)"
@@ -13512,6 +13516,7 @@ articles:
   - articles/Marathe_2023_belzutifan
   - articles/Marcantonio_2022_efa
   - articles/Marchand_2017_nicotine
+  - articles/MarcoArino_2022_remifentanil
   - articles/Marianski_2026_ceftriaxone
   - articles/Marier_2002_tobramycin_rat_conventional
   - articles/Marier_2002_tobramycin_rat_liposomal
