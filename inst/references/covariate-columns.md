@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_DEROUW2022 (**canonical for the de Rouw 2022 pemetrexed pooled-analysis residual-error stratum**)
+- **Description:** Integer-valued (1, 2, or 3) subject-level identifier selecting among the three proportional residual-error strata reported in de Rouw et al. 2022 (Br J Clin Pharmacol 88(2):871-876) Supplementary Table S1 (`0.019` [13% RSE], `0.029` [18% RSE], and `0.064` [8% RSE], variance scale). Time-fixed per subject. Units: integer 1-3.
+- **Units:** (categorical)
+- **Type:** categorical
+- **Scope:** specific
+- **Reference category:** None. Every observation belongs to one of the three strata, each selecting its own proportional residual SD; no stratum is a typical-value reference.
+- **Source aliases:**
+  - `1`, `2`, `3` -- de Rouw 2022 Supplementary Table S1 row 'Residual prop. error (%)'.
+- **Example models:** `deRouw_2022_pemetrexed.R` (selects `propSdStdy1 = sqrt(0.019)`, `propSdStdy2 = sqrt(0.029)`, or `propSdStdy3 = sqrt(0.064)`; no structural effect).
+- **Notes:** Follows the `STUDY_VORI` and `STUDY_TACRO_FRANCKE` single-integer-stratum precedent. Auto-approved member of the `STUDY_<id>` canonical family. The de Rouw 2022 main text and supplement pool four datasets (NL6889, NCT03655821/NCT03656549, PERSONAL, Manufacturer Phase I) and tabulate three unlabelled residual-error strata (likely corresponding to the three contributing bioanalytical assays) without publishing the mapping from stratum index to dataset; stratum 3 (`0.064`, 8% RSE) closely matches the Manufacturer Phase I `$SIGMA = 0.0553` in `deRouw_2021_pemetrexed.R`.

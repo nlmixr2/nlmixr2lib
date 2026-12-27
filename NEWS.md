@@ -2,6 +2,8 @@
 
 # development version
 
+- Add de Rouw 2022 pemetrexed ([doi:10.1111/bcp.15031](https://doi.org/10.1111/bcp.15031)) -- adult cancer patients treated with or without cisplatin hyperhydration.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

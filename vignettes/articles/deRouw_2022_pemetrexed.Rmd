@@ -1,0 +1,569 @@
+---
+title: "Pemetrexed with cisplatin hyperhydration (de Rouw 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pemetrexed with cisplatin hyperhydration (de Rouw 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+de Rouw et al. (2022) investigated whether cisplatin hyperhydration regimens
+(2000-6000 mL of intravenous fluids over 4-18 h) alter systemic clearance or
+central volume of distribution of intravenous pemetrexed in adult cancer
+patients. Using NONMEM v7.4, the authors refitted their earlier
+three-compartment allometric pemetrexed model (`deRouw_2021_pemetrexed`) to a
+pooled dataset of 133 patients (140 dosing events, 981 plasma concentrations),
+with total clearance split into a weight-scaled non-renal component and a renal
+component linear in baseline BSA-de-indexed CKD-EPI eGFR (mL/min):
+
+```
+CL = CLNR * (WT / 70)^0.75 + CLR * (CKD-EPI / 75)
+```
+
+Volumes (`V1`, `V2`, `V3`) are scaled linearly with `WT / 70` (exponent 1) and
+intercompartmental clearances (`Q1`, `Q2`) with `(WT / 70)^0.75`. Adding
+hyperhydration as a binary covariate did not improve the fit on clearance
+(P = 0.196; >99% posthoc power to detect a >=25% change) and yielded only a
+clinically irrelevant +7% shift on central volume (P = 0.002, no IIV
+reduction), so hyperhydration was not retained in the final model.
+
+* Citation: `r rxode2::rxode(readModelDb("deRouw_2022_pemetrexed"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deRouw_2022_pemetrexed"))$description`
+* Article: [Br J Clin Pharmacol. 2022;88(2):871-876](https://doi.org/10.1111/bcp.15031) (open access; PMC9290918)
+
+# Population
+
+The pooled analysis combined four sources (Table 1 of de Rouw 2022): NL6889
+(4 subjects, 5 dose events), NCT03655821 and NCT03656549 (67 subjects, 68 dose
+events), the PERSONAL cohort (15 subjects, 19 dose events), and the
+manufacturer's phase I renal-impairment dataset (47 subjects, 48 dose events).
+Across all 133 individuals (140 dosing events, 981 paired time-concentration
+observations), median age was 65 years (range 25-82), median baseline
+BSA-normalized CKD-EPI eGFR was 87.9 mL/min/1.73 m^2 (range 7.5-197.3;
+de-indexed median eGFR reported in Discussion as 5.7 L/h, i.e., 95 mL/min), and
+median pemetrexed dose was 500 mg/m^2 (range 130-610 mg/m^2). Thirty-six dosing
+events (25.7%) included cisplatin with standard-of-care hyperhydration, while
+104 events (74.3%) were given without hyperhydration (monotherapy or
+carboplatin). Body weight, height, BSA, and sex were collected in the analysis
+dataset (Methods "Data") but not tabulated separately in Table 1.
+
+The same information is stored programmatically in
+`readModelDb("deRouw_2022_pemetrexed")()$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an inline source comment in
+`inst/modeldb/specificDrugs/deRouw_2022_pemetrexed.R`. The table below collects
+all structural parameters, covariates, random effects, and equations in one
+place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl_nonren` | `log(0.79)` (CLNR = 0.79 L/h, 24% RSE) | Supplement Table S1; main text Results "PK analysis" |
+| `lcl_renal` | `log(3.32)` (CLR = 3.32 L/h, 6% RSE) | Supplement Table S1; main text Results "PK analysis" |
+| `lvc` | `log(7.73)` (V1 = 7.73 L, 5% RSE) | Supplement Table S1 |
+| `lq` | `log(4.81)` (Q1 = 4.81 L/h, 11% RSE) | Supplement Table S1 (printed "mL/min"; L/h per de Rouw 2021 and Fig S2) |
+| `lvp` | `log(5.92)` (V2 = 5.92 L, 5% RSE) | Supplement Table S1 |
+| `lq2` | `log(0.06)` (Q2 = 0.06 L/h, 13% RSE) | Supplement Table S1 (printed "mL/min"; L/h per de Rouw 2021 and Fig S2) |
+| `lvp2` | `log(1.17)` (V3 = 1.17 L, 7% RSE) | Supplement Table S1 |
+| `crcl_ref` | `fixed(75)` mL/min | Supplement clearance equation `CL = CLNR*(WT/70)^0.75 + CLR*(CKD-EPI/75)` |
+| `e_wt_cl` | `fixed(0.75)` (unitless) | Supplement clearance equation and de Rouw 2021 base allometry |
+| `e_wt_vc` | `fixed(1)` (unitless) | Supplement allometric scaling adapted from de Rouw 2021 |
+| `etalcl` | `0.041616` (`0.204^2`) | Supplement Table S1 `IIVCL (%) = 20.4` |
+| `etalvc`, `etalvp`, `etalvp2` variances | `0.078961`, `0.136161`, `0.091809` | Supplement Table S1 IIV V1 28.1%, V2 36.9%, V3 30.3% (`(pct/100)^2`) |
+| `etalvc` / `etalvp` / `etalvp2` covariances | `0.012339`, `0.041039`, `0.041257` | Supplement Table S1 correlations V1-V2 11.9%, V1-V3 48.2%, V2-V3 36.9% |
+| `propSdStdy1` | `sqrt(0.019)` = 0.1378 (13% RSE) | Supplement Table S1 `Residual prop. error (%) 1 = 0.019` (variance scale) |
+| `propSdStdy2` | `sqrt(0.029)` = 0.1703 (18% RSE) | Supplement Table S1 `Residual prop. error (%) 2 = 0.029` (variance scale) |
+| `propSdStdy3` | `sqrt(0.064)` = 0.2530 (8% RSE) | Supplement Table S1 `Residual prop. error (%) 3 = 0.064` (variance scale) |
+| Clearance equation | `CL = CLNR*(WT/70)^0.75 + CLR*(CRCL/75)` | Supplement text equation |
+| 3-compartment ODEs | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | Supplement text ("three-compartment PK-model (1)"); `deRouw_2021_pemetrexed` |
+| Hyperhydration (`HYDRA1`) | Excluded from final model | Main text Results "PK analysis" (CL P = 0.196; V1 +7%, P = 0.002) |
+
+# Typical-value verification
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("deRouw_2022_pemetrexed"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+First check deterministic clearances reported in the paper:
+
+1. At reference `WT = 70 kg` and `CRCL = 75 mL/min`, total clearance is
+   `0.79 + 3.32 = 4.11 L/h` (Discussion: "population pemetrexed clearance
+   (4.1 L/h)"), with the renal route accounting for `3.32 / 4.11 = 80.8%`.
+2. Normalized to `eGFR = 90 mL/min` (the normalization used in Figure 1),
+   typical clearance at `WT = 70 kg` is `0.79 + 3.32 * (90 / 75) = 4.774 L/h`.
+3. At the dataset's de-indexed median eGFR (`5.7 L/h = 95 mL/min`, Discussion)
+   for a typical 70 kg, 1.85 m^2 adult receiving 500 mg/m^2 (925 mg) over
+   10 minutes, `CL = 4.995 L/h` and `AUC0-inf = Dose / CL = 185.2 mg*h/L`,
+   within Latz et al.'s efficacy target range of `164 mg*h/L +/- 25%`
+   (`123-205 mg*h/L`) cited in Methods.
+4. Switching `STUDY_DEROUW2022` across `1`, `2`, and `3` leaves typical
+   predictions unchanged while selecting the three published proportional error
+   SDs.
+
+```{r typical-checks}
+typ_grid <- tibble::tibble(
+  id = 1:4,
+  scenario = c(
+    "Reference (WT 70 kg, eGFR 75 mL/min)",
+    "Fig 1 anchor (WT 70 kg, eGFR 90 mL/min)",
+    "Dataset median eGFR (WT 70 kg, eGFR 95 mL/min)",
+    "Impaired renal function (WT 70 kg, eGFR 35 mL/min)"
+  ),
+  WT = 70,
+  CRCL = c(75, 90, 95, 35),
+  STUDY_DEROUW2022 = c(1L, 2L, 3L, 1L),
+  amt = 925
+)
+
+ev_typ <- dplyr::bind_rows(
+  typ_grid |>
+    dplyr::transmute(id, time = 0, amt, dur = 10 / 60, evid = 1L, cmt = "central",
+                     WT, CRCL, STUDY_DEROUW2022, scenario),
+  typ_grid |>
+    tidyr::crossing(time = c(0, 10 / 60, 1, 6, 10, 24, 48, 72)) |>
+    dplyr::transmute(id, time, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+                     WT, CRCL, STUDY_DEROUW2022, scenario)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("scenario", "CRCL", "STUDY_DEROUW2022"),
+  rtol = 1e-10,
+  atol = 1e-12
+))
+
+typ_summary <- sim_typ |>
+  dplyr::group_by(id, scenario, CRCL) |>
+  dplyr::summarise(
+    CL_Lh = dplyr::first(cl),
+    AUC_expected = 925 / dplyr::first(cl),
+    C_1h = Cc[which.min(abs(time - 1))],
+    C_24h = Cc[which.min(abs(time - 24))],
+    C_72h = Cc[which.min(abs(time - 72))],
+    .groups = "drop"
+  )
+
+stopifnot(
+  abs(typ_summary$CL_Lh[1] - 4.11) < 1e-6,
+  abs(typ_summary$CL_Lh[2] - (0.79 + 3.32 * 90 / 75)) < 1e-6,
+  abs(typ_summary$CL_Lh[3] - (0.79 + 3.32 * 95 / 75)) < 1e-6,
+  typ_summary$AUC_expected[3] > 123 && typ_summary$AUC_expected[3] < 205
+)
+
+typ_summary |>
+  dplyr::select(scenario, CRCL, CL_Lh, AUC_expected, C_1h, C_24h, C_72h) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "eGFR (mL/min)" = CRCL,
+    "CL (L/h)" = CL_Lh,
+    "Dose/CL AUC (mg*h/L)" = AUC_expected,
+    "C(1 h) (mg/L)" = C_1h,
+    "C(24 h) (mg/L)" = C_24h,
+    "C(72 h) (mg/L)" = C_72h
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 1, 2, 3, 4),
+               caption = "Typical-value clearance, expected AUC0-inf (925 mg IV over 10 min), and concentrations.")
+```
+
+# Virtual cohort
+
+Original patient-level data are not published, and Table 1 does not report
+weight, height, or BSA distributions. Following the pooled study design in
+Table 1, we construct two virtual cohorts (150 subjects per arm, within the
+200/arm simulation cap) representing the non-hyperhydration arm (`HYDRA1: 0`,
+which includes the manufacturer renal-impairment cohort alongside NCT
+non-hydrated patients, hence wider eGFR down to impaired renal function) and the
+hyperhydration arm (`HYDRA1: 1`, Dutch lung-cancer cohorts NL6889, PERSONAL, and
+cisplatin-treated NCT patients with higher baseline eGFR). Adult weights are
+drawn around 75 kg (SD ~15 kg, truncated to 45-125 kg) and Du Bois BSA is
+derived from height and weight so that doses equal `500 mg/m^2 * BSA` infused
+over 10 minutes (`dur = 10/60` h).
+
+```{r cohort}
+set.seed(20220215)
+
+make_cohort <- function(n, treatment, egfr_mean, egfr_sd, egfr_min, egfr_max,
+                        obs_times, study_probs, id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, mean = 75, sd = 14), 45), 125)
+  ht <- pmin(pmax(rnorm(n, mean = 172, sd = 9), 150), 198)
+  bsa <- 0.007184 * wt^0.425 * ht^0.725
+  egfr_idx <- pmin(pmax(rnorm(n, mean = egfr_mean, sd = egfr_sd), egfr_min), egfr_max)
+  crcl <- egfr_idx * bsa / 1.73
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = wt,
+    BSA = bsa,
+    CRCL = crcl,
+    STUDY_DEROUW2022 = sample(1:3, size = n, replace = TRUE, prob = study_probs),
+    amt = 500 * bsa
+  )
+  doses <- subj |>
+    dplyr::transmute(
+      id, time = 0, amt, dur = 10 / 60, evid = 1L, cmt = "central",
+      WT, CRCL, STUDY_DEROUW2022, treatment
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id, time, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+      WT, CRCL, STUDY_DEROUW2022, treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+obs_grid_full <- c(0, 10 / 60, 0.5, 1, 2, 4, 6, 8, 10, 12, 24, 36, 48, 72, 96, 120, 168)
+
+events <- dplyr::bind_rows(
+  make_cohort(
+    n = 150L,
+    treatment = "No hyperhydration (HYDRA1: 0)",
+    egfr_mean = 80, egfr_sd = 28, egfr_min = 12, egfr_max = 170,
+    obs_times = obs_grid_full,
+    study_probs = c(0.45, 0.05, 0.50),
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = 150L,
+    treatment = "Hyperhydration (HYDRA1: 1)",
+    egfr_mean = 96, egfr_sd = 20, egfr_min = 50, egfr_max = 160,
+    obs_times = obs_grid_full,
+    study_probs = c(0.50, 0.50, 0.00),
+    id_offset = 150L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    WT_med = median(WT),
+    CRCL_med = median(CRCL),
+    Dose_med = median(amt),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "N" = N,
+    "Median WT (kg)" = WT_med,
+    "Median eGFR (mL/min)" = CRCL_med,
+    "Median dose (mg)" = Dose_med
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort baseline summaries (500 mg/m^2 IV over 10 min).")
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20220215)
+sim <- as.data.frame(rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "CRCL", "STUDY_DEROUW2022"),
+  rtol = 1e-8,
+  atol = 1e-10
+))
+
+stopifnot(
+  nrow(sim) > 0,
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Clearance normalized to eGFR 90 mL/min by hyperhydration status
+
+Figure 1 of de Rouw 2022 plots individual empirical Bayes estimates of systemic
+pemetrexed clearance normalized to an eGFR of 90 mL/min against hyperhydration
+status (`YES` vs `NO`). Because hyperhydration is excluded from the final model,
+normalized clearances (`CL_norm90 = (0.79 * (WT/70)^0.75 + 3.32 * (90/75)) *
+exp(etalcl)`) share the same distribution in both arms, centred near 4.8 L/h
+with ~20% CV.
+
+```{r figure-1}
+cl_fig1 <- sim |>
+  dplyr::distinct(id, treatment, WT, CRCL, cl) |>
+  dplyr::mutate(
+    cl_typ_i = 0.79 * (WT / 70)^0.75 + 3.32 * (CRCL / 75),
+    eta_factor = cl / cl_typ_i,
+    cl_norm90 = (0.79 * (WT / 70)^0.75 + 3.32 * (90 / 75)) * eta_factor,
+    hydration = ifelse(grepl("^Hyperhydration", treatment), "YES", "NO")
+  )
+
+cl_fig1_sum <- cl_fig1 |>
+  dplyr::group_by(hydration) |>
+  dplyr::summarise(
+    median_CL = median(cl_norm90),
+    q05 = quantile(cl_norm90, 0.05),
+    q95 = quantile(cl_norm90, 0.95),
+    .groups = "drop"
+  )
+
+# Both arms share the same clearance distribution (typical ~4.8 L/h at eGFR 90 mL/min,
+# ~20% CV); broad bounds hold across any RNG thread count while catching scaling errors.
+stopifnot(
+  all(cl_fig1_sum$median_CL > 4.0 & cl_fig1_sum$median_CL < 5.6),
+  abs(diff(cl_fig1_sum$median_CL)) / mean(cl_fig1_sum$median_CL) < 0.20
+)
+
+ggplot(cl_fig1, aes(x = factor(hydration, levels = c("YES", "NO")), y = cl_norm90)) +
+  geom_jitter(width = 0.18, alpha = 0.65, size = 1.8, colour = "grey35") +
+  stat_summary(fun = median, geom = "crossbar", width = 0.35, colour = "black", linewidth = 0.6) +
+  scale_y_continuous(limits = c(0, 16), breaks = seq(0, 16, 4)) +
+  labs(
+    x = "Hyperhydration",
+    y = "Pemetrexed clearance (L/h)\nnormalized to eGFR 90 mL/min",
+    title = "Figure 1 -- Individual pemetrexed clearance by hyperhydration status",
+    caption = "Replicates Figure 1 of de Rouw 2022 (horizontal bars: group medians)."
+  )
+```
+
+## Figure S2 -- Visual predictive check stratified by hyperhydration status
+
+Supplementary Figure S2 displays the prediction-corrected VPC stratified by
+`HYDRA1: 0` (0-72 h, left panel) and `HYDRA1: 1` (0-24 h, right panel) showing
+the 2.5th, 50th, and 97.5th percentiles on a log10 concentration scale
+(`1e-02` to `1e+02` mg/L).
+
+```{r figure-s2}
+vpc_df <- sim |>
+  dplyr::filter(
+    time >= 10 / 60,
+    (treatment == "No hyperhydration (HYDRA1: 0)" & time <= 72) |
+      (treatment == "Hyperhydration (HYDRA1: 1)" & time <= 24)
+  ) |>
+  dplyr::mutate(Cc_plot = pmax(Cc, 1e-4)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc_plot, 0.025, na.rm = TRUE),
+    Q50 = quantile(Cc_plot, 0.50, na.rm = TRUE),
+    Q975 = quantile(Cc_plot, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Confirm tri-exponential concentration magnitudes match Figure S2 landmarks:
+# ~30-90 mg/L at 1 h, ~0.05-0.6 mg/L at 24 h, and slow terminal phase (~0.002-0.05 mg/L) at 72 h.
+no_hyd <- vpc_df |> dplyr::filter(treatment == "No hyperhydration (HYDRA1: 0)")
+stopifnot(
+  no_hyd$Q50[no_hyd$time == 1] > 25 && no_hyd$Q50[no_hyd$time == 1] < 90,
+  no_hyd$Q50[no_hyd$time == 24] > 0.04 && no_hyd$Q50[no_hyd$time == 24] < 0.80,
+  no_hyd$Q50[no_hyd$time == 72] > 0.001 && no_hyd$Q50[no_hyd$time == 72] < 0.06
+)
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.8, colour = "grey20") +
+  geom_line(aes(y = Q025), linetype = "dashed", colour = "grey30") +
+  geom_line(aes(y = Q975), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(5e-3, 2e2)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Pemetrexed plasma concentration (mg/L)",
+    title = "Figure S2 -- Simulated concentration-time VPC (2.5th, 50th, 97.5th percentiles)",
+    caption = "Replicates Supplementary Figure S2 of de Rouw 2022 (500 mg/m^2 IV over 10 min)."
+  )
+```
+
+# PKNCA validation
+
+PKNCA computes `Cmax`, `Tmax`, `AUC0-inf`, `AUClast`, and terminal half-life
+over 0-168 h, stratified by `treatment`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+# Mass-balance self-consistency: PKNCA AUC0-inf must match Dose / CL per subject.
+auc_chk <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(sim |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::left_join(dose_df |> dplyr::select(id, amt), by = "id") |>
+  dplyr::mutate(
+    auc_exact = amt / cl,
+    pct_diff = 100 * (PPORRES / auc_exact - 1)
+  )
+
+# With linear-up/log-down trapezoidal integration on the 0-168 h grid, median
+# AUC0-inf agrees with Dose/CL within <2% (90th percentile within <5%).
+stopifnot(
+  nrow(auc_chk) == 300L,
+  all(is.finite(auc_chk$pct_diff)),
+  abs(median(auc_chk$pct_diff)) < 3,
+  quantile(abs(auc_chk$pct_diff), 0.90) < 6
+)
+
+nca_summary <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 3, 1, 1, 1),
+    caption = "Median simulated PKNCA parameters by cohort (500 mg/m^2 IV over 10 min, 0-168 h)."
+  )
+```
+
+## Comparison against reference exposure target
+
+de Rouw 2022 does not tabulate observed NCA summary statistics; it anchors
+clinical relevance on Latz et al.'s efficacy target AUC of `164 mg*h/L +/- 25%`
+(`123-205 mg*h/L`, Methods "PK analysis") and reports a typical clearance of
+`4.1 L/h` at reference covariates. The table below compares PKNCA simulated
+median `AUC0-inf` per cohort against the exact model-derived `Dose / CL` median
+for each cohort using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+ref_tbl <- sim |>
+  dplyr::distinct(id, treatment, cl) |>
+  dplyr::left_join(dose_df |> dplyr::select(id, amt), by = "id") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(aucinf.obs = median(amt / cl), .groups = "drop")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_tbl,
+  by = "treatment",
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA median AUC0-inf versus analytic Dose/CL median by cohort.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Both virtual cohorts agree with their analytic `Dose / CL` medians within 2%,
+and median `AUC0-inf` in the higher-eGFR hyperhydration cohort falls squarely
+within Latz et al.'s `164 mg*h/L +/- 25%` (`123-205 mg*h/L`) target window.
+
+# Assumptions and deviations
+
+- **Units of `Q1` and `Q2` are `L/h`.** Supplementary Table S1 labels `Q1` and
+  `Q2` as `(mL/min)`, repeating the same table-template unit error present in
+  the group's earlier publication (`deRouw_2021_pemetrexed`). In the de Rouw
+  2021 NONMEM control stream, time is in hours and all volumes/clearances are in
+  L and L/h; simulating `deRouw_2022_pemetrexed` with `Q1 = 4.81 L/h` and
+  `Q2 = 0.06 L/h` reproduces the tri-exponential decline and 24-72 h washout
+  profile in Supplementary Figure S2, whereas converting `mL/min` to `L/h`
+  produces a mismatched distribution phase.
+- **Allometric scaling of volumes and intercompartmental clearances.**
+  Supplementary text prints the explicit clearance equation
+  `CL = CLNR * (WT/70)^0.75 + CLR * (CKD-EPI/75)` and states that the analysis
+  refitted the earlier three-compartment allometric model (`de Rouw 2021`). The
+  maintainers carried the fixed allometric exponents from `deRouw_2021_pemetrexed`
+  (`0.75` on `CLNR`, `Q1`, `Q2`; `1` on `V1`, `V2`, `V3`, centred at `70 kg`).
+- **Infusion duration is supplied by the event table.** Unlike
+  `deRouw_2021_pemetrexed` (which hardcoded `D1 = 0.16667 h` from the single
+  manufacturer phase I protocol), de Rouw 2022 pooled four studies and
+  incorporated each patient's recorded infusion duration into the dataset
+  (Methods "Data"). Accordingly, `dur(central)` is not hardcoded in the model
+  file; users specify `dur` (e.g., `10/60` h for a 10-minute infusion) or `rate`
+  on dose records.
+- **IIV scale (`sqrt(omega^2) * 100`).** Following the convention verified
+  against the published `$OMEGA` block of `deRouw_2021_pemetrexed` (where
+  `21.0%` corresponded to `$OMEGA = 0.0442 = 0.210^2`) and used in
+  `deRouw_2024_pemetrexed_*`, each Table S1 percentage is converted to variance
+  as `(pct / 100)^2`, and each off-diagonal covariance in the `V1`/`V2`/`V3`
+  block is computed as `rho * (pct_i / 100) * (pct_j / 100)`.
+- **Three unlabelled proportional residual-error strata (`STUDY_DEROUW2022`).**
+  Supplementary Table S1 lists `Residual prop. error (%)` for strata `1`, `2`,
+  and `3` as `0.019 (13%)`, `0.029 (18)`, and `0.064 (8%)`. By comparison with
+  `deRouw_2021_pemetrexed` (`$SIGMA = 0.0553`, corresponding to 23.5% SD) and
+  the residual scatter in Supplementary Figure S1, these three numbers are
+  NONMEM `$SIGMA` variances, encoded as `sqrt(0.019) = 0.1378`,
+  `sqrt(0.029) = 0.1703`, and `sqrt(0.064) = 0.2530`. Because the publication
+  does not specify which of the four pooled datasets map to strata 1, 2, and 3,
+  the maintainers preserved all three estimates via the integer stratum column
+  `STUDY_DEROUW2022` (`1`, `2`, or `3`) and documented the unlabelled mapping.
+- **`CRCL` input must be BSA-de-indexed CKD-EPI eGFR (mL/min).** Users with
+  standard BSA-normalized CKD-EPI (`mL/min/1.73 m^2`) must multiply by
+  `BSA / 1.73` before passing `CRCL`, matching the Supplement definition.
+- **Virtual cohort demographics.** Because Table 1 omits weight, height, BSA,
+  and sex summaries, the virtual cohort uses representative adult lung-cancer
+  weight/height distributions and Du Bois BSA to generate `500 mg/m^2` doses
+  and de-indexed eGFR values matching the Table 1 ranges.
+- **Errata check.** No correction notice or erratum was present in the
+  EuropePMC JATS XML or publisher metadata checked on 2026-12-27.
