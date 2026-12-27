@@ -102,6 +102,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Abemaciclib qsp (Zhang 2025)"
         href: articles/Zhang_2025_abemaciclib.html
+      - text: "Abiraterone (Boerrigter 2022)"
+        href: articles/Boerrigter_2022_abiraterone.html
       - text: "Abrilumab cyno (Li 2015)"
         href: articles/Li_2015_abrilumab.html
       - text: "Abrilumab human (Li 2015)"
@@ -11808,6 +11810,7 @@ articles:
   - articles/Boak_2014_linezolid
   - articles/BoerPerez_2026_piperacillin
   - articles/Boer_2015_cisplatin
+  - articles/Boerrigter_2022_abiraterone
   - articles/Bogason_2011_daunorubicin
   - articles/Boger_2018_inhaled_pbpk
   - articles/Bois_1996_benzene
