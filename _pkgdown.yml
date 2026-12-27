@@ -11778,6 +11778,8 @@ navbar:
         href: articles/LaporteAmargos_2026_piperacillin.html
       - text: "Piperacillin (Lee 2025)"
         href: articles/Lee_2025_piperacillin_tazobactam.html
+      - text: "Piperacillin (Maarbjerg 2022)"
+        href: articles/Maarbjerg_2022_piperacillin.html
       - text: "Piperacillin (MartinezCasanova 2023)"
         href: articles/MartinezCasanova_2023_piperacillin.html
       - text: "Piperacillin (MerinoBohorquez 2021)"
@@ -19688,6 +19690,7 @@ articles:
   - articles/Ma_2024_vancomycin
   - articles/Ma_2025_lenalidomide
   - articles/Ma_2026_colistinSulfate
+  - articles/Maarbjerg_2022_piperacillin
   - articles/Maccecchini_2024_posiphen
   - articles/Machacek_2024_huntington_nfl
   - articles/Machavaram_2013_interleukin6_cyp3a_pbpk
