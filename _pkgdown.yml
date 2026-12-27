@@ -14596,6 +14596,8 @@ navbar:
         href: articles/Xiao_2016_ceftolozane_tazobactam.html
       - text: "Tazobactam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Tb bacillaryelimination (McCallum 2022)"
+        href: articles/McCallum_2022_tb_bacillaryelimination.html
       - text: "Tb31f (Challenger 2023)"
         href: articles/Challenger_2023_tb31f.html
       - text: "Tb31f oocyst (Challenger 2023)"
@@ -19787,6 +19789,7 @@ articles:
   - articles/Mazzocco_2015_temozolomide
   - articles/McAleer_2019_terfenadine
   - articles/McBride_2025_radamts13_qsp
+  - articles/McCallum_2022_tb_bacillaryelimination
   - articles/McCann_2025_midazolam
   - articles/McCarthy_2016_artefenomel
   - articles/McCarthy_2016_mefloquine

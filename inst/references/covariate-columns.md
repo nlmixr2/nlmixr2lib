@@ -19822,6 +19822,18 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 0.666).
 - **Notes:** Table 2 'radiographic extent 3' (extensive), multiplies the maximum TTP by 0.666. Mutually exclusive with `CHEST_XRAY_EXTENT_LIMITED`.
 
+### SCORE_CHEST_XRAY_RALPH (**canonical for the Ralph numerical chest radiograph severity score in pulmonary tuberculosis**)
+- **Description:** Baseline chest radiograph severity score of Ralph et al. (Thorax 2010;65:863-9, doi:10.1136/thx.2010.136242): the percentage of the lung fields affected by any pathology (0-100), plus 40 points if any cavity is present. Range 0-140; higher is more extensive disease. Time-fixed per subject.
+- **Units:** (score)
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a (continuous; record the normalising or centring constant per model).
+- **Source aliases:**
+  - `CXR`, `CXR score` -- McCallum 2022 Results and Table 2.
+  - `chest radiograph score` -- McCallum 2022 Methods.
+- **Example models:** `McCallum_2022_tb_bacillaryelimination.R` (additive on the log10(1/TTP) intercept as `0.013 * CXR / 33.4`, 33.4 = cohort mean).
+- **Notes:** Member of the `SCORE_<INSTRUMENT>` family; the instrument is spelled out (`CHEST_XRAY`, matching the `CHEST_XRAY_EXTENT_*` columns) and the scoring system named (`_RALPH`) because other chest radiograph scores for tuberculosis (Timika, the TB Trials Consortium extent grade) have different ranges and item sets and must register their own columns. The cavitation component is the same information as `LUNG_CAVITY` scaled by 40, so a model should not carry both unless the source did. Distinct from the three-level ordinal `CHEST_XRAY_EXTENT_LIMITED` / `CHEST_XRAY_EXTENT_EXTENSIVE` indicators, which grade lung area only and ignore cavitation.
+
 ### COUGH_NONPRODUCTIVE (**canonical for non-productive cough before tuberculosis treatment**)
 - **Description:** Non-productive cough before treatment (1 = non-productive cough, 0 = productive or no cough)
 - **Units:** (binary)
