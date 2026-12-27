@@ -860,6 +860,8 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Atropine horse (Ekstrand 2022)"
+        href: articles/Ekstrand_2022_atropine_horse.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -12331,6 +12333,7 @@ articles:
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
+  - articles/Ekstrand_2022_atropine_horse
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
