@@ -122,10 +122,21 @@ challenge_events <- function(on, off, ncycles, accumulate, step = 0.25,
 solve_typical <- function(model, events) {
   # The model has no between-well variability, so rxode2 warns about a
   # multi-subject solve without omega; only that message is muffled.
+  #
+  # dop853, not rxode2's default liblsoda. These are growth-and-exchange ODEs
+  # with no stiff pairing except at the extreme ends of the Figure 6 fold
+  # sweep, where mu_RS reaches 140/day against a 3-day switching cycle. There
+  # liblsoda sits on its own failure boundary: perturbing that fold by 1e-8 --
+  # far below anything physical -- flips the solve between a clean result and
+  # an all-NA one, and it failed that way on a CI runner. Over 41 such
+  # perturbations liblsoda lost 4 and plain lsoda 5, while dop853 lost none.
+  # dop853 also agrees with liblsoda to 1.6e-7 across the 72 Figure 6 solves,
+  # holds the two quantitative invariants below more tightly (the mu_RS
+  # invariance to 0, the mass balance to 8e-13 against 8e-10), and is faster.
   withCallingHandlers(
     as.data.frame(rxode2::rxSolve(model, events,
       returnType = "data.frame",
-      atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+      atol = 1e-10, rtol = 1e-10, maxsteps = 1e6, method = "dop853"
     )),
     warning = function(w) {
       if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
