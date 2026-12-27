@@ -13,6 +13,29 @@
   files[!startsWith(basename(files), "_")]
 }
 
+.yamlDbAscii <- function(x) {
+  subs <- c(
+    "\u2192" = "->",
+    "\u2190" = "<-",
+    "\u2014" = "--",
+    "\u2013" = "-",
+    "\u2018" = "'",
+    "\u2019" = "'",
+    "\u201c" = "\"",
+    "\u201d" = "\"",
+    "\u2026" = "...",
+    "\u00d7" = "x",
+    "\u2265" = ">=",
+    "\u2264" = "<="
+  )
+  for (nm in names(subs)) {
+    x <- gsub(nm, subs[[nm]], x, fixed = TRUE)
+  }
+  # Anything still outside ASCII would trip the check, so drop it rather than
+  # ship a warning; the substitutions above cover what the registers use.
+  iconv(x, from = "UTF-8", to = "ASCII", sub = "")
+}
+
 .yamlDbRequireYaml <- function() {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop(
@@ -228,7 +251,10 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   # Rbuildignored, so a vignette in an installed package cannot read the file.
   preamblePath <- file.path(dir, "_preamble.md")
   preamble <- if (file.exists(preamblePath)) {
-    readLines(preamblePath, warn = FALSE)
+    # ASCII, because this becomes a data object and R CMD check warns about
+    # non-ASCII strings in one. The registers' own prose is already written
+    # with ASCII `--`; only the preamble picked up typographic characters.
+    .yamlDbAscii(readLines(preamblePath, warn = FALSE))
   } else {
     character()
   }

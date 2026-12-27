@@ -61,8 +61,26 @@ utils::globalVariables(c(
   "covariateRegister"
 ))
 
+# An INSTALLED package keeps its lazy data in the namespace's `lazydata`
+# environment, not in the namespace itself: `get0(nm, envir = asNamespace(pkg))`
+# returns NULL there for every data object, `modeldb` included. A pkgload load
+# puts them in the namespace, so both have to be tried -- the convention check
+# runs in callr workers against the installed copy, and those tests are skipped
+# under a pkgload load, so only R CMD check exercises this path.
+.packageData <- function(objName) {
+  ns <- asNamespace("nlmixr2lib")
+  out <- get0(objName, envir = ns, inherits = FALSE)
+  if (is.null(out)) {
+    lazy <- getNamespaceInfo(ns, "lazydata")
+    if (!is.null(lazy)) {
+      out <- get0(objName, envir = lazy, inherits = FALSE)
+    }
+  }
+  out
+}
+
 .registerData <- function(objName) {
-  out <- get0(objName, envir = asNamespace("nlmixr2lib"))
+  out <- .packageData(objName)
   if (is.null(out)) {
     stop(
       objName,
