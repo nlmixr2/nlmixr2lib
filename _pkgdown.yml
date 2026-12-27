@@ -9324,6 +9324,10 @@ navbar:
         href: articles/Krause_2017_selexipag.html
       - text: "Selexipag adult (Axelsen 2024)"
         href: articles/Axelsen_2024_selexipag.html
+      - text: "Selexipag alone (Axelsen 2021)"
+        href: articles/Axelsen_2021_selexipag.html
+      - text: "Selexipag clopidogrel (Axelsen 2021)"
+        href: articles/Axelsen_2021_selexipag.html
       - text: "Selexipag pediatric (Axelsen 2024)"
         href: articles/Axelsen_2024_selexipag.html
       - text: "Selpercatinib (Liu 2025)"
@@ -11680,6 +11684,7 @@ articles:
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
   - articles/Augustin_2023_warfarin_qsp
   - articles/Avachat_2025_vancomycin
+  - articles/Axelsen_2021_selexipag
   - articles/Axelsen_2024_selexipag
   - articles/Ayyar_2022_il17a_target_engagement
   - articles/Ayyar_2024_givosiran
