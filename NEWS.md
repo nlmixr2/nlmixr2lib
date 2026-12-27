@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Calvo-Gallego 2022 alendronate mechanistic bone-remodelling QSP model ([doi:10.3389/fbioe.2022.940620](https://doi.org/10.3389/fbioe.2022.940620)) -- three-compartment parallel alendronate PK coupled to an 8-state bone cell population, mineralization, and microdamage model predicting site-specific 2-year bone density gain at the lumbar spine and hip in postmenopausal osteoporosis.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

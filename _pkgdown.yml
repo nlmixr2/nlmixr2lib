@@ -284,6 +284,8 @@ navbar:
         href: articles/Mould_2007_alemtuzumab.html
       - text: "Alemtuzumab wbc (Mould 2007)"
         href: articles/Mould_2007_alemtuzumab.html
+      - text: "Alendronate qsp (CalvoGallego 2022)"
+        href: articles/CalvoGallego_2022_alendronate.html
       - text: "Alfaxalone rat pop1 (White 2022)"
         href: articles/White_2022_alfaxalone_rat.html
       - text: "Alfaxalone rat pop2 (White 2022)"
@@ -11906,6 +11908,7 @@ articles:
   - articles/Calderin_2026_sorfequiline
   - articles/Caldes_2009_ganciclovir
   - articles/Calvier_2018_iv1cmt_dispersion
+  - articles/CalvoGallego_2022_alendronate
   - articles/Cammarata_2024_sulbactam_durlobactam
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate
