@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Svensson 2022 one-compartment sequential-absorption SCM+ simulation model ([doi:10.1002/psp4.12838](https://doi.org/10.1002/psp4.12838)) -- hypothetical orally administered CYP2D6 substrate simulated in pooled Phase I and Phase III cohorts (registers the covariate `FORM_ORAL1CMT_FORM2`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

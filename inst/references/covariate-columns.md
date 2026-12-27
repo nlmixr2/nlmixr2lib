@@ -32195,6 +32195,17 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
+### FORM_ORAL1CMT_FORM2 (**canonical for Formulation 2 of the Svensson 2022 hypothetical oral one-compartment drug**)
+- **Description:** 1 = subject receives oral Formulation 2 (coded `FORM = 3` in the Svensson 2022 simulation control stream; 65% of simulated subjects); 0 = Formulation 1 (35% of simulated subjects, reference in the control stream). Per-dose or subject-level indicator for the hypothetical orally administered drug in the Svensson 2022 SCM+ methodology study.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Formulation 1, relative bioavailability multiplier 1.0 in the simulation control stream; Formulation 2 has multiplier 0.85).
+- **Source aliases:**
+  - `FORM` -- Svensson 2022 Appendix S1 Model code 1 (`IF(FORM.EQ.3) TVF1 = TVF1*0.85`; Table 3 and Figure S1 label the two formulations Formulation 1 and Formulation 2, with Formulation 1 having 1/0.85 = 1.18-fold higher Frel than Formulation 2).
+- **Example models:** `Svensson_2022_oral1cmt_scm.R` (founding example; `fdepot` multiplied by `0.85` when `FORM_ORAL1CMT_FORM2 = 1`).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family, using the structural descriptor `ORAL1CMT` in the drug slot because the source drug is hypothetical (analogous to `CONMED_DRUGX` in `Nguyen_2017_iv2cmt.R`). Never use for a real molecule; register that molecule's own `FORM_<INN>_<formulation>` instead.
+
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
 - **Units:** (binary)
