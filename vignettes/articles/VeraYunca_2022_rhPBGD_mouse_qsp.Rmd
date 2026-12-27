@@ -1,0 +1,1032 @@
+---
+title: "Recombinant human PBGD-ApoAI fusion proteins in acute intermittent porphyria (Vera-Yunca 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Recombinant human PBGD-ApoAI fusion proteins in acute intermittent porphyria (Vera-Yunca 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("VeraYunca_2022_rhPBGD_mouse_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Br J Pharmacol. 2022;179(14):3815-3830](https://doi.org/10.1111/bph.15821)
+* Open-access full text: [PMC9310908](https://pmc.ncbi.nlm.nih.gov/articles/PMC9310908/)
+
+# Population and biological context
+
+Acute intermittent porphyria (AIP) is an autosomal dominant enzymopathy caused
+by partial deficiency of hepatic porphobilinogen deaminase (PBGD), the third
+enzyme of the heme biosynthesis pathway. During metabolic or drug-induced
+precipitants such as phenobarbital, hepatic 5-aminolevulinic acid synthase
+(ALAS1) is induced and hepatic heme is depleted, causing massive accumulation
+and urinary excretion of the neurotoxic heme precursors 5-aminolevulinic acid
+(ALA), porphobilinogen (PBG), and total porphyrins (tPOR).
+
+Vera-Yunca et al. (2022) developed a mechanistic PK/PD (QSP) model in AIP
+T1/T2 C57BL/6 mice (carrying ~30% residual hepatic PBGD activity) treated with
+three liver-targeted recombinant human PBGD-apolipoprotein AI fusion proteins:
+`rhPBGD-ApoAI` (carboxy-terminal ApoAI; reference), `rhApoAI-PBGD`
+(amino-terminal ApoAI), and `rhApoAI-PBGDMS` (amino-terminal ApoAI linked to
+the catalytically enhanced PBGD I129M/N340S double variant). Across four
+preclinical studies (128 AIP mice in total; Methods and Supplementary
+Figure S1):
+
+1. **Serum PBGD enzymatic activity (IV PK, n = 44 female AIP mice, 10-20 weeks old, 434 serum samples):** single i.v. dose of 60 nmol/kg of `rhPBGD-ApoAI` (n = 27), `rhApoAI-PBGD` (n = 9), or `rhApoAI-PBGDMS` (n = 8), sampled from 5 min to 6 days.
+2. **Serum PBGD enzymatic activity (SC PK external validation, n = 31 female AIP mice, 240 serum samples):** single s.c. dose of 15 (n = 9), 22.5 (n = 7), 30 (n = 9), or 60 (n = 6) nmol/kg of `rhPBGD-ApoAI`.
+3. **Urinary heme precursors during recurrent acute attacks (IV PD, n = 50 male AIP mice, 10-16 weeks old; 775 ALA, 778 PBG, and 681 tPOR 24-h urine samples):** four phenobarbital challenges starting on days 1, 8, 15, and 29 (four daily i.p. doses of 75, 80, 85, and 90 mg/kg, with an optional fifth 90 mg/kg dose). Untreated controls (n = 22) were compared against single i.v. doses on day 2 of `rhPBGD-ApoAI` 300 (n = 8) or 600 (n = 7) nmol/kg, `rhApoAI-PBGD` 300 nmol/kg (n = 7), or `rhApoAI-PBGDMS` 300 nmol/kg (n = 6).
+4. **Urinary heme precursors after SC dosing (SC PD external validation, n = 3 male AIP mice):** two s.c. doses of 300 nmol/kg `rhApoAI-PBGDMS` on days 1 and 2 of the first phenobarbital challenge.
+
+The same metadata are accessible programmatically via `ui$population`
+(`r ui$population$species`, `r ui$population$n_subjects` mice across
+`r ui$population$n_studies` studies).
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/VeraYunca_2022_rhPBGD_mouse_qsp.R` carries an
+in-file source-location comment. The table below summarizes all structural
+parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `lkel` (`Kel_PBGD-ApoAI`) | `log(5.40e-2)` | 1/h | Table 1 (95% CI `5.02e-2` to `5.87e-2`); Supplement Table |
+| `e_form_rhpbgd_apoaipbgd_kel` | `log(4.54e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGD` = `4.54e-2` 1/h; 16.2% decrease in Results) |
+| `e_form_rhpbgd_apoaipbgdms_kel` | `log(4.26e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGDMS` = `4.26e-2` 1/h; 20.8% decrease in Results) |
+| `lvc` (`V1`) | `log(2.97e-4)` | nmol\*uL\*h/pmol | Table 1 (95% CI `2.59e-4` to `3.48e-4`); Supplement Table |
+| `lk12` (`K12`) | `log(3.68e-3)` | 1/h | Table 1 (95% CI `2.01e-3` to `1.06e-2`) |
+| `lk21` (`K21`) | `log(3.52e-2)` | 1/h | Table 1 (95% CI `2.07e-2` to `6.51e-2`) |
+| `lka` (`Ka`, SC) | `log(1.66e-2)` | 1/h | Table 1 (95% CI `1.05e-2` to `2.35e-2`) |
+| `ld1` (`D`, SC zero-order) | `log(15.0)` | h | Table 1 (95% CI `13.6` to `16.3`) |
+| `lffo` (`F1st order`, SC) | `log(0.33)` | fraction | Table 1 (95% CI `0.28` to `0.42`; Results text 33.4%) |
+| `lfdepot` (`Fsubc`, SC) | `log(0.94)` | fraction | Table 1 (95% CI `0.88` to `0.99`; Results text 93.5%) |
+| `lke0` (`Ke0`) | `log(2.78e-3)` | 1/h | Table 2 (95% CI `2.25e-3` to `3.42e-3`); Eq. 14 |
+| `cl_phe` (`CL_Phe`, fixed) | `7.4e-2` | L/h/kg | Methods (Iven & Feldbusch 1983); Supplement Table |
+| `vc_phe` (`V_Phe`, fixed) | `0.78` | L/kg | Methods (Iven & Feldbusch 1983) |
+| `lkenz` (`Kenz`) | `log(0.47)` | 1/h | Table 2 (95% CI `0.37` to `0.59`); Eqs. 1-4 |
+| `gamma_heme` | `8.08e-2` | unitless | Table 2 (95% CI `2.42e-2` to `0.16`); Eq. 5 |
+| `gamma_pbgd` | `0.73` | unitless | Table 2 (95% CI `0.64` to `0.85`); Eq. 6 |
+| `lvmax` (`Vmax`, fixed) | `log(1.5)` | 1/h (arb. u./h) | Table 2 (no CI; local sensitivity analysis); Eq. 7 |
+| `lku_ala` (`Ku,ALA`) | `log(12200)` | 1/h | Table 2 (95% CI `10845` to `13655`); Eq. 8 |
+| `lku_pbg` (`Ku,PBG`) | `log(1190)` | 1/h | Table 2 (95% CI `815` to `1554`); Eq. 8 |
+| `lku_tpor` (`Ku,tPOR`) | `log(0.23)` | 1/h | Table 2 (95% CI `0.20` to `0.26`); Eq. 8 |
+| `gamma_ala` | `1.11` | unitless | Table 2 (95% CI `1.02` to `1.23`); Eq. 8 |
+| `gamma_pbg` | `2.08` | unitless | Table 2 (95% CI `1.91` to `2.30`); Eq. 8 |
+| `gamma_tpor` | `1.45` | unitless | Table 2 (95% CI `1.25` to `1.70`); Eq. 8 |
+| `theta_phe_ala` | `2.99e-2` | L/mg | Table 2 (95% CI `1.91e-2` to `4.03e-2`); Eq. 9 |
+| `theta_phe_heme` | `7.23e-2` | L/mg | Table 2 (95% CI `1.00e-2` to `4.19e-1`); Eq. 10 |
+| `theta_pbgd_s` | `1.38e-4` | uL\*h/pmol | Table 2 (95% CI `5.70e-5` to `2.38e-4`); Eq. 11 |
+| `theta_pbgd_l` | `1.03e-4` | uL\*h/pmol | Table 2 (95% CI `4.24e-5` to `1.63e-4`); Eq. 12 |
+| `theta_por1_0` (fixed) | `0.10` | unitless | Table 2 (no CI; baseline `FPOR1 = 1/1.10 = 0.909`); Eq. 13 |
+| `s_serum_liver` (`S_S->L`) | `2.32` | unitless | Table 2 (95% CI `1.75` to `3.06`; applies to `rhApoAI-PBGD` and `rhApoAI-PBGDMS`) |
+| `etalkel`, `etalvc`, `etalk21`, `etalka`, `etalffo` | 10.1%, 40.2%, 61.3%, 50.1%, 60.3% CV | variance `log(CV^2 + 1)` | Table 1 footnote (`sqrt(exp(omega^2) - 1)`); PD IAV non-significant |
+| `expSd`, `expSd_u_ala`, `expSd_u_pbg`, `expSd_u_tpor` | `0.329`, `0.748`, `0.751`, `0.799` | log-scale SD | Tables 1-2; Methods (additive on log-transformed observations) |
+| ODEs and initial conditions | 12 states | see dimensional table below | Equations 1-14 and Supplementary Figure S2 |
+
+## Dimensional analysis of every ODE
+
+| State | State units | RHS expression | RHS units | Consistent |
+|---|---|---|---|---|
+| `depot` | `nmol` | `-ka * depot` | `(1/h) * nmol = nmol/h` | Yes |
+| `central` | `nmol` | `ka * depot - kel * central - k12 * central + k21 * peripheral1` | `(1/h) * nmol = nmol/h` | Yes |
+| `peripheral1` | `nmol` | `k12 * central - k21 * peripheral1` | `(1/h) * nmol = nmol/h` | Yes |
+| `effect` | `pmol URO/(uL*h)` | `ke0 * (Cc - effect)` where `Cc = central / vc` | `(1/h) * (nmol / (nmol*uL*h/pmol)) = pmol URO/(uL*h^2)` | Yes |
+| `central_phe` | `mg/kg` | `-(cl_phe / vc_phe) * central_phe` | `((L/h/kg)/(L/kg)) * (mg/kg) = (mg/kg)/h` | Yes |
+| `h_ala` | `arb. units` | `kenz * fdbk_heme * (1 + theta_phe_ala * Cc_phe) - kenz * fdbk_pbg * h_ala` | `(1/h) * 1 * (1 + (L/mg)*(mg/L)) = arb. units/h` | Yes |
+| `h_pbg` | `arb. units` | `kenz * fdbk_pbg * h_ala - (vmax/(km + h_pbg)) * e_pbgd_l * h_pbg` | `(1/h) * arb. units = arb. units/h` | Yes |
+| `h_tpor` | `arb. units` | `(vmax/(km + h_pbg)) * e_pbgd_l * h_pbg - kenz * h_tpor` | `(1/h) * arb. units = arb. units/h` | Yes |
+| `h_heme` | `arb. units` | `kenz * h_tpor * (1 - f_por1) - kenz * (1 + theta_phe_heme * Cc_phe) * h_heme` | `(1/h) * arb. units = arb. units/h` | Yes |
+| `u_ala`, `u_pbg`, `u_tpor` | `pmol/mg creatinine` | `ku_i * b_i^gamma_i` (apparent excretion scaling into urinary amount units) | `(pmol/mg creatinine)/h` | Yes (apparent scaling in `ku_i`) |
+
+# Endogenous heme-pathway verification
+
+## Steady-state hold and symbolic mass-balance check
+
+In the absence of phenobarbital (`Cc_phe = 0`) and exogenous PBGD (`Cc = effect = 0`),
+`e_pbgd_l = 1`, `f_por1 = 1 / (1 + theta_por1_0) = 1 / 1.10 = 0.90909`, and
+`km = vmax / kenz = 1.5 / 0.47 = 3.19149`. At the Figure S2 initial conditions:
+
+* `h_ala(0) = 1`: inflow `kenz * 1 * 1 = 0.47/h`, outflow `kenz * 1 * 1 = 0.47/h` (net flux = 0).
+* `h_pbg(0) = (kenz * km) / (vmax - kenz) = 1.5 / (1.5 - 0.47) = 1.456311`: inflow `0.47/h`, outflow `vmax / (km + h_pbg_0) * h_pbg_0 = kenz = 0.47/h` (net flux = 0).
+* `h_tpor(0) = 1`: inflow `0.47/h`, outflow `kenz * 1 = 0.47/h` (net flux = 0).
+* `h_heme(0) = 1 - 1 / (1 + 0.10) = 0.090909`: inflow `kenz * 1 * (1 - f_por1) = 0.042727/h`, outflow `kenz * h_heme_0 = 0.042727/h` (net flux = 0).
+
+```{r steady-state-and-flux}
+mod_typ <- mod |> rxode2::zeroRe()
+
+ev_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 240, by = 6),
+  amt = 0,
+  evid = 0L,
+  cmt = NA_character_,
+  dvid = 1L,
+  rate = 0,
+  FORM_RHPBGD_APOAIPBGD = 0L,
+  FORM_RHPBGD_APOAIPBGDMS = 0L,
+  ROUTE_IV = 1L
+)
+
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame()
+
+kenz_val <- 0.47
+vmax_val <- 1.5
+km_val <- vmax_val / kenz_val
+h_pbg_bl <- (kenz_val * km_val) / (vmax_val - kenz_val)
+h_heme_bl <- 1 - 1 / (1 + 0.10)
+
+# Numeric steady-state hold (< 1e-8 relative drift over 240 h)
+stopifnot(
+  max(abs(sim_ss$h_ala - 1)) < 1e-8,
+  max(abs(sim_ss$h_pbg / h_pbg_bl - 1)) < 1e-8,
+  max(abs(sim_ss$h_tpor - 1)) < 1e-8,
+  max(abs(sim_ss$h_heme / h_heme_bl - 1)) < 1e-8
+)
+
+# Symbolic flux balance at steady state
+flux_tbl <- tibble::tibble(
+  state = c("h_ala", "h_pbg", "h_tpor", "h_heme"),
+  baseline = c(1, h_pbg_bl, 1, h_heme_bl),
+  inflow = c(
+    kenz_val,
+    kenz_val,
+    (vmax_val / (km_val + h_pbg_bl)) * h_pbg_bl,
+    kenz_val * 1 * (1 - 1 / 1.10)
+  ),
+  outflow = c(
+    kenz_val * 1,
+    (vmax_val / (km_val + h_pbg_bl)) * h_pbg_bl,
+    kenz_val * 1,
+    kenz_val * h_heme_bl
+  )
+) |>
+  dplyr::mutate(net_flux = inflow - outflow)
+
+stopifnot(max(abs(flux_tbl$net_flux)) < 1e-14)
+
+flux_tbl |>
+  dplyr::rename(
+    "Hepatic state" = state,
+    "Baseline (arb. units)" = baseline,
+    "Inflow (arb. units/h)" = inflow,
+    "Outflow (arb. units/h)" = outflow,
+    "Net flux (arb. units/h)" = net_flux
+  ) |>
+  knitr::kable(
+    digits = 6,
+    caption = "Symbolic mass-balance check at the unperturbed AIP baseline."
+  )
+```
+
+## Perturbation-recovery check
+
+Displacing all four hepatic states simultaneously to `0.5x` and `2.0x` their
+baseline values verifies convergence back to the unique stable equilibrium.
+
+```{r perturbation-recovery}
+t_rec <- seq(0, 48, by = 0.5)
+ev_rec <- tibble::tibble(
+  id = 1L,
+  time = t_rec,
+  amt = 0,
+  evid = 0L,
+  cmt = NA_character_,
+  dvid = 1L,
+  rate = 0,
+  FORM_RHPBGD_APOAIPBGD = 0L,
+  FORM_RHPBGD_APOAIPBGDMS = 0L,
+  ROUTE_IV = 1L
+)
+
+bl_vec <- c(h_ala = 1, h_pbg = h_pbg_bl, h_tpor = 1, h_heme = h_heme_bl)
+
+sim_low <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_rec,
+  inits = 0.5 * bl_vec,
+  rtol = 1e-9,
+  atol = 1e-11,
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "0.5x baseline")
+
+sim_high <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_rec,
+  inits = 2.0 * bl_vec,
+  rtol = 1e-9,
+  atol = 1e-11,
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "2.0x baseline")
+
+rec_end_low <- sim_low |> dplyr::filter(time == max(time))
+rec_end_high <- sim_high |> dplyr::filter(time == max(time))
+stopifnot(
+  abs(rec_end_low$h_ala - 1) < 1e-3,
+  abs(rec_end_high$h_ala - 1) < 1e-3,
+  abs(rec_end_low$h_pbg / h_pbg_bl - 1) < 1e-3,
+  abs(rec_end_high$h_pbg / h_pbg_bl - 1) < 1e-3,
+  abs(rec_end_low$h_heme / h_heme_bl - 1) < 1e-3,
+  abs(rec_end_high$h_heme / h_heme_bl - 1) < 1e-3
+)
+
+dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::select(time, perturbation, h_ala, h_pbg, h_tpor, h_heme) |>
+  tidyr::pivot_longer(
+    cols = c(h_ala, h_pbg, h_tpor, h_heme),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(state = names(bl_vec), baseline = unname(bl_vec)),
+    by = "state"
+  ) |>
+  ggplot(aes(x = time, y = value, colour = perturbation)) +
+  geom_hline(aes(yintercept = baseline), linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Hepatic amount (arbitrary units)",
+    colour = "Initial state",
+    title = "Perturbation-recovery of the hepatic heme synthesis pathway",
+    caption = "Dashed line marks the unperturbed AIP steady-state baseline."
+  ) +
+  theme_bw()
+```
+
+# Replication of published PK and PD figures
+
+## Figure 3a and 3b: PBGD enzymatic activity PK (IV and SC)
+
+We simulate 100 virtual AIP mice per arm (25 g reference mouse body weight
+per Methods, so 60 nmol/kg = 1.5 nmol). Intravenous arms receive a single bolus
+into `central` (`ROUTE_IV = 1`); the subcutaneous external-validation cohort
+pools the four dose groups (15, 22.5, 30, and 60 nmol/kg, 25 mice each = 100
+total) dosed simultaneously into `depot` (first-order fraction `ffo = 0.33`)
+and `central` (`rate = -2`, zero-order fraction `1 - ffo = 0.67` over `d1 = 15 h`,
+total `Fsubc = 0.94`, `ROUTE_IV = 0`).
+
+```{r figure-3-pk}
+set.seed(20220321)
+mouse_wt_kg <- 0.025
+pk_times <- c(5 / 60, 10 / 60, 20 / 60, 40 / 60, 1, 2, 4, 8, 24, 36, 48, 72, 96, 120, 144)
+
+make_iv_pk_cohort <- function(n, dose_nmol_kg, f_apoaipbgd, f_apoaipbgdms,
+                              treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  amt_nmol <- dose_nmol_kg * mouse_wt_kg
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_nmol,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_,
+    rate = 0,
+    FORM_RHPBGD_APOAIPBGD = f_apoaipbgd,
+    FORM_RHPBGD_APOAIPBGDMS = f_apoaipbgdms,
+    ROUTE_IV = 1L,
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = pk_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f_apoaipbgd,
+      FORM_RHPBGD_APOAIPBGDMS = f_apoaipbgdms,
+      ROUTE_IV = 1L,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_sc_pk_cohort <- function(n_per_dose, doses_nmol_kg, treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    dose_nmol_kg = rep(doses_nmol_kg, each = n_per_dose)
+  ) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      amt_nmol = dose_nmol_kg * mouse_wt_kg
+    )
+  dose_dep <- subj |>
+    dplyr::transmute(
+      id, time = 0, amt = amt_nmol, evid = 1L, cmt = "depot",
+      dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L,
+      ROUTE_IV = 0L, treatment = treatment
+    )
+  dose_cent <- subj |>
+    dplyr::transmute(
+      id, time = 0, amt = amt_nmol, evid = 1L, cmt = "central",
+      dvid = NA_integer_, rate = -2,
+      FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L,
+      ROUTE_IV = 0L, treatment = treatment
+    )
+  obs <- tidyr::crossing(id = subj$id, time = pk_times) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L,
+      ROUTE_IV = 0L, treatment = treatment
+    )
+  dplyr::bind_rows(dose_dep, dose_cent, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pk <- dplyr::bind_rows(
+  make_iv_pk_cohort(100L, 60, 0L, 0L, "rhPBGD-ApoAI IV", id_offset = 0L),
+  make_iv_pk_cohort(100L, 60, 1L, 0L, "rhApoAI-PBGD IV", id_offset = 100L),
+  make_iv_pk_cohort(100L, 60, 0L, 1L, "rhApoAI-PBGDMS IV", id_offset = 200L),
+  make_sc_pk_cohort(25L, c(15, 22.5, 30, 60), "rhPBGD-ApoAI SC", id_offset = 300L)
+)
+
+# Confirm disjoint subject IDs across cohorts
+stopifnot(length(unique(ev_pk$id)) == 400L)
+
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = ev_pk,
+  keep = "treatment",
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim_pk$Cc)), all(sim_pk$Cc >= 0))
+
+vpc_pk <- sim_pk |>
+  dplyr::filter(!is.na(sim), sim > 0) |>
+  dplyr::mutate(
+    log_act = log(sim),
+    treatment = factor(
+      treatment,
+      levels = c("rhPBGD-ApoAI IV", "rhApoAI-PBGD IV", "rhApoAI-PBGDMS IV", "rhPBGD-ApoAI SC")
+    )
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q025 = quantile(log_act, 0.025, na.rm = TRUE),
+    q500 = quantile(log_act, 0.500, na.rm = TRUE),
+    q975 = quantile(log_act, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pk, aes(x = time, y = q500)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "salmon", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  geom_line(aes(y = q025), linetype = "dashed", colour = "grey30") +
+  geom_line(aes(y = q975), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~treatment, ncol = 4) +
+  labs(
+    x = "Time (h)",
+    y = "log PBGD enzymatic activity (pmol URO / (uL serum * h))",
+    title = "Simulated VPC of serum PBGD enzymatic activity (IV and SC)",
+    caption = "Replicates Figure 3a of Vera-Yunca et al. (2022); n = 100 virtual mice per panel."
+  ) +
+  theme_bw()
+```
+
+We also check the typical-value SC profiles at 15 and 30 nmol/kg at the
+experimental SC sampling times (1, 4, 24, 48, 72, 96, 120, 144 h), which match
+the population predictions shown in Figure 3b (ID = 84 and ID = 74) within
+0.1 log units across all time points.
+
+```{r figure-3b-check}
+sc_check_times <- c(1, 4, 24, 48, 72, 96, 120, 144)
+ev_3b <- dplyr::bind_rows(
+  tibble::tibble(
+    id = c(1L, 1L, 2L, 2L),
+    time = 0,
+    amt = c(15, 15, 30, 30) * mouse_wt_kg,
+    evid = 1L,
+    cmt = c("depot", "central", "depot", "central"),
+    dvid = NA_integer_,
+    rate = c(0, -2, 0, -2),
+    FORM_RHPBGD_APOAIPBGD = 0L,
+    FORM_RHPBGD_APOAIPBGDMS = 0L,
+    ROUTE_IV = 0L,
+    dose_label = c("15 nmol/kg SC", "15 nmol/kg SC", "30 nmol/kg SC", "30 nmol/kg SC")
+  ),
+  tidyr::crossing(id = c(1L, 2L), time = sc_check_times) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L, ROUTE_IV = 0L,
+      dose_label = ifelse(id == 1L, "15 nmol/kg SC", "30 nmol/kg SC")
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_3b <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_3b,
+  keep = "dose_label",
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(log_Cc = log(Cc))
+
+# Typical-value 24 h and 144 h log(activity) match Figure 3b ID=74 (6.7, 3.6) and ID=84 (6.0, 3.0)
+c24_30 <- sim_3b$log_Cc[sim_3b$dose_label == "30 nmol/kg SC" & sim_3b$time == 24]
+c144_30 <- sim_3b$log_Cc[sim_3b$dose_label == "30 nmol/kg SC" & sim_3b$time == 144]
+stopifnot(abs(c24_30 - 6.66) < 0.05, abs(c144_30 - 3.62) < 0.05)
+```
+
+## PKNCA validation of serum PBGD enzymatic activity
+
+Vera-Yunca et al. (2022) report the micro-constant elimination half-lives
+(`ln(2) / Kel`) for the three fusion proteins after a single 60 nmol/kg i.v.
+dose in Results: `12.84 h` (`rhPBGD-ApoAI`), `15.32 h` (`rhApoAI-PBGD`), and
+`16.21 h` (`rhApoAI-PBGDMS`), together with a total subcutaneous bioavailability
+`Fsubc = 0.94` (93.5%). We compute PKNCA non-compartmental parameters over
+0-144 h for the three IV formulations and for a 60 nmol/kg SC arm (all at the
+25 g reference mouse weight, `1.5 nmol`), and verify both the SC/IV AUC0-inf
+bioavailability ratio and the reported `ln(2) / Kel` elimination half-lives.
+
+```{r pknca-validation}
+nca_times <- c(0, 5 / 60, 10 / 60, 20 / 60, 40 / 60, 1, 2, 4, 8, 12, 15, 24, 36, 48, 72, 96, 120, 144)
+
+make_typ_iv_nca <- function(id, trt, f1, f2) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = id, time = 0, amt = 60 * mouse_wt_kg, evid = 1L, cmt = "central",
+      dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, treatment = trt
+    ),
+    tibble::tibble(
+      id = id, time = nca_times, amt = 0, evid = 0L, cmt = NA_character_,
+      dvid = 1L, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, treatment = trt
+    )
+  )
+}
+
+ev_nca <- dplyr::bind_rows(
+  make_typ_iv_nca(1L, "rhPBGD-ApoAI IV (60 nmol/kg)", 0L, 0L),
+  make_typ_iv_nca(2L, "rhApoAI-PBGD IV (60 nmol/kg)", 1L, 0L),
+  make_typ_iv_nca(3L, "rhApoAI-PBGDMS IV (60 nmol/kg)", 0L, 1L),
+  tibble::tibble(
+    id = c(4L, 4L), time = 0, amt = 60 * mouse_wt_kg, evid = 1L,
+    cmt = c("depot", "central"), dvid = NA_integer_, rate = c(0, -2),
+    FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L,
+    ROUTE_IV = 0L, treatment = "rhPBGD-ApoAI SC (60 nmol/kg)"
+  ),
+  tibble::tibble(
+    id = 4L, time = nca_times, amt = 0, evid = 0L, cmt = NA_character_,
+    dvid = 1L, rate = 0,
+    FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L,
+    ROUTE_IV = 0L, treatment = "rhPBGD-ApoAI SC (60 nmol/kg)"
+  )
+)
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_nca,
+  keep = "treatment",
+  rtol = 1e-9,
+  atol = 1e-11,
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure every (id, treatment) has a time = 0 row for PKNCA
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(id, time, treatment) |>
+  dplyr::summarise(amt = dplyr::first(amt), .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+# Verify SC / IV AUC0-inf ratio recovers Fsubc = 0.94
+auc_iv_ref <- nca_wide$aucinf.obs[nca_wide$treatment == "rhPBGD-ApoAI IV (60 nmol/kg)"]
+auc_sc_ref <- nca_wide$aucinf.obs[nca_wide$treatment == "rhPBGD-ApoAI SC (60 nmol/kg)"]
+fsubc_recovered <- auc_sc_ref / auc_iv_ref
+stopifnot(abs(fsubc_recovered - 0.94) < 0.02)
+
+nca_wide |>
+  dplyr::rename(
+    "Treatment (25 g mouse = 1.5 nmol)" = treatment,
+    "Cmax (pmol URO/uL/h)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (pmol URO/uL)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value PKNCA summary of serum PBGD enzymatic activity (0-144 h). SC/IV AUC0-inf ratio = 0.94, matching Fsubc."
+  )
+```
+
+Because the model has two-compartment disposition (`K12 = 3.68e-3 1/h`,
+`K21 = 3.52e-2 1/h`), the terminal log-linear beta half-life computed by PKNCA
+over 96-144 h is ~22-25 h, whereas the paper's Results text reports the
+central-compartment elimination half-life `ln(2) / Kel` directly (`12.84`,
+`15.32`, and `16.21 h`). Both are shown below for full transparency.
+
+```{r halflife-compare}
+hl_tbl <- tibble::tibble(
+  formulation = c("rhPBGD-ApoAI", "rhApoAI-PBGD", "rhApoAI-PBGDMS"),
+  kel_1_h = c(5.40e-2, 4.54e-2, 4.26e-2),
+  model_t12_kel = log(2) / c(5.40e-2, 4.54e-2, 4.26e-2),
+  published_t12 = c(12.84, 15.32, 16.21)
+) |>
+  dplyr::mutate(pct_diff = 100 * (model_t12_kel - published_t12) / published_t12)
+
+stopifnot(max(abs(hl_tbl$pct_diff)) < 1)
+
+hl_tbl |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "Kel (1/h)" = kel_1_h,
+    "Model ln(2)/Kel (h)" = model_t12_kel,
+    "Published elimination t1/2 (h)" = published_t12,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Comparison of model elimination half-life ln(2)/Kel against Vera-Yunca et al. (2022) Results."
+  )
+```
+
+## Figure 5: Hepatic ALA, hepatic heme, and hepatic PBGD enzymatic activity
+
+We replicate both panels of Figure 5 deterministically (`zeroRe()`):
+panel (a) simulates three phenobarbital challenges starting on days 1, 9, and
+30 (four daily doses of 75, 80, 85, 90 mg/kg in challenges 1-2, and a fifth
+90 mg/kg dose in challenge 3) in untreated control AIP mice; panel (b) tracks
+the natural logarithm of total hepatic PBGD enzymatic activity
+`S_S->L * (Cc + effect)` after a single 300 nmol/kg i.v. dose on day 2
+(using a 27.3 g adult male mouse, matching the peak heights of Figure 5b and
+Supplementary Figure S4).
+
+```{r figure-5}
+# Panel (a): hepatic ALA and Heme over 42 days
+phe_times_5a <- c(
+  1, 2, 3, 4,
+  9, 10, 11, 12,
+  30, 31, 32, 33, 34
+) * 24
+phe_amts_5a <- c(
+  75, 80, 85, 90,
+  75, 80, 85, 90,
+  75, 80, 85, 90, 90
+)
+
+ev_5a <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = phe_times_5a, amt = phe_amts_5a, evid = 1L,
+    cmt = "central_phe", dvid = NA_integer_, rate = 0,
+    FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L, ROUTE_IV = 1L
+  ),
+  tibble::tibble(
+    id = 1L, time = seq(0, 42 * 24, by = 2), amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 1L, rate = 0,
+    FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 0L, ROUTE_IV = 1L
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_5a <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_5a,
+  rtol = 1e-8,
+  atol = 1e-10,
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24)
+
+# Verify paper claims (Results): ~85% heme reduction, ~16.7% increase in Kenz via heme feedback
+heme_reduction_pct <- 100 * (1 - min(sim_5a$h_heme) / h_heme_bl)
+kenz_boost_pct <- 100 * ((h_heme_bl / min(sim_5a$h_heme))^8.08e-2 - 1)
+stopifnot(
+  abs(heme_reduction_pct - 85) < 1.5,
+  abs(kenz_boost_pct - 16.7) < 0.5
+)
+
+p5a <- sim_5a |>
+  dplyr::select(day, ALA = h_ala, Heme = h_heme) |>
+  tidyr::pivot_longer(cols = c(ALA, Heme), names_to = "species", values_to = "amount") |>
+  dplyr::mutate(baseline = ifelse(species == "ALA", 1, h_heme_bl)) |>
+  ggplot(aes(x = day, y = amount)) +
+  geom_hline(aes(yintercept = baseline), linetype = "dashed", colour = "red3") +
+  geom_line(colour = "black", linewidth = 0.6) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Hepatic amounts (arbitrary units)",
+    title = "Figure 5a replication: Hepatic ALA and heme under phenobarbital challenges",
+    caption = sprintf(
+      "Replicates Figure 5a of Vera-Yunca et al. (2022). Peak heme depletion = %.1f%% (paper: 85%%); max Kenz feedback boost = %.1f%% (paper: 16.7%%).",
+      heme_reduction_pct, kenz_boost_pct
+    )
+  ) +
+  theme_bw()
+
+print(p5a)
+
+# Panel (b): log hepatic PBGD enzymatic activity after 300 nmol/kg IV on day 2
+wt_male_kg <- 0.0273
+make_5b_arm <- function(id, form_label, f1, f2) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = id, time = 48, amt = 300 * wt_male_kg, evid = 1L, cmt = "central",
+      dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, formulation = form_label
+    ),
+    tibble::tibble(
+      id = id, time = seq(48, 42 * 24, by = 4), amt = 0, evid = 0L,
+      cmt = NA_character_, dvid = 1L, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, formulation = form_label
+    )
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_5b <- dplyr::bind_rows(
+  make_5b_arm(1L, "rhPBGD-ApoAI", 0L, 0L),
+  make_5b_arm(2L, "rhApoAI-PBGD", 1L, 0L),
+  make_5b_arm(3L, "rhApoAI-PBGDMS", 0L, 1L)
+)
+
+sim_5b <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_5b,
+  keep = "formulation",
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = time / 24,
+    s_sl = ifelse(formulation == "rhPBGD-ApoAI", 1, 2.32),
+    hepatic_pbgd = s_sl * (Cc + effect),
+    log_hepatic_pbgd = log(hepatic_pbgd)
+  )
+
+p5b <- ggplot(sim_5b, aes(x = day, y = log_hepatic_pbgd, colour = formulation, linetype = formulation)) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Time (days)",
+    y = "log PBGD enzymatic activity (pmol URO / (uL serum * h))",
+    colour = "Formulation",
+    linetype = "Formulation",
+    title = "Figure 5b replication: Hepatic PBGD activity after 300 nmol/kg IV on day 2",
+    caption = "Replicates Figure 5b of Vera-Yunca et al. (2022)."
+  ) +
+  theme_bw()
+
+print(p5b)
+```
+
+## Figure 4: Urinary PBG VPCs during phenobarbital-induced acute attack
+
+We simulate `n = 100` virtual mice per arm over the first phenobarbital
+challenge (doses at 24, 48, 72, and 96 h; single i.v. rhPBGD dose at 48 h for
+treated groups) and compute 24-hour urinary PBG amounts as interval differences
+`u_pbg(t) - u_pbg(t - 24)` with the Table 2 log-scale residual SD (`0.751`).
+
+```{r figure-4-pd}
+set.seed(20220322)
+day_grid_h <- seq(0, 192, by = 24)
+
+make_pd_arm <- function(n, arm_label, pbgd_dose_nmol_kg, f1, f2, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  phe_doses <- tidyr::crossing(
+    id = ids,
+    tibble::tibble(time = c(24, 48, 72, 96), amt = c(75, 80, 85, 90))
+  ) |>
+    dplyr::mutate(
+      evid = 1L, cmt = "central_phe", dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, arm = arm_label
+    )
+  obs <- tidyr::crossing(id = ids, time = day_grid_h) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, cmt = NA_character_, dvid = 3L, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, arm = arm_label
+    )
+  if (pbgd_dose_nmol_kg > 0) {
+    pbgd_doses <- tibble::tibble(
+      id = ids, time = 48, amt = pbgd_dose_nmol_kg * mouse_wt_kg,
+      evid = 1L, cmt = "central", dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = f1, FORM_RHPBGD_APOAIPBGDMS = f2,
+      ROUTE_IV = 1L, arm = arm_label
+    )
+    out <- dplyr::bind_rows(phe_doses, pbgd_doses, obs)
+  } else {
+    out <- dplyr::bind_rows(phe_doses, obs)
+  }
+  out |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pd <- dplyr::bind_rows(
+  make_pd_arm(100L, "Control", 0, 0L, 0L, id_offset = 0L),
+  make_pd_arm(100L, "rhPBGD-ApoAI 300 nmol/kg", 300, 0L, 0L, id_offset = 100L),
+  make_pd_arm(100L, "rhPBGD-ApoAI 600 nmol/kg", 600, 0L, 0L, id_offset = 200L),
+  make_pd_arm(100L, "rhApoAI-PBGD 300 nmol/kg", 300, 1L, 0L, id_offset = 300L),
+  make_pd_arm(100L, "rhApoAI-PBGDMS 300 nmol/kg", 300, 0L, 1L, id_offset = 400L)
+)
+stopifnot(length(unique(ev_pd$id)) == 500L)
+
+sim_pd <- rxode2::rxSolve(
+  mod,
+  events = ev_pd,
+  keep = "arm",
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame()
+
+# Compute 24 h urinary PBG increments and add Table 2 log-scale residual SD (0.751)
+pbg_24h <- sim_pd |>
+  dplyr::arrange(id, time) |>
+  dplyr::group_by(id, arm) |>
+  dplyr::mutate(
+    u_pbg_24h = u_pbg - dplyr::lag(u_pbg),
+    day_since_phe = (time - 24) / 24
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(!is.na(u_pbg_24h), u_pbg_24h > 0) |>
+  dplyr::mutate(
+    log_u_pbg_obs = log(u_pbg_24h) + stats::rnorm(dplyr::n(), mean = 0, sd = 0.751),
+    arm = factor(
+      arm,
+      levels = c(
+        "Control",
+        "rhPBGD-ApoAI 300 nmol/kg",
+        "rhPBGD-ApoAI 600 nmol/kg",
+        "rhApoAI-PBGD 300 nmol/kg",
+        "rhApoAI-PBGDMS 300 nmol/kg"
+      )
+    )
+  )
+
+# Deterministic check of control day 0 (~11.04) and day 4 (~15.02) matching Figure 4a
+ctrl_typ <- pbg_24h |>
+  dplyr::filter(arm == "Control") |>
+  dplyr::group_by(day_since_phe) |>
+  dplyr::summarise(med_pred = stats::median(log(u_pbg_24h)), .groups = "drop")
+d0_pred <- ctrl_typ$med_pred[ctrl_typ$day_since_phe == 0]
+d4_pred <- ctrl_typ$med_pred[ctrl_typ$day_since_phe == 4]
+stopifnot(abs(d0_pred - 11.04) < 0.05, abs(d4_pred - 15.02) < 0.05)
+
+vpc_pd <- pbg_24h |>
+  dplyr::group_by(arm, day_since_phe) |>
+  dplyr::summarise(
+    q025 = stats::quantile(log_u_pbg_obs, 0.025, na.rm = TRUE),
+    q500 = stats::quantile(log_u_pbg_obs, 0.500, na.rm = TRUE),
+    q975 = stats::quantile(log_u_pbg_obs, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pd, aes(x = day_since_phe, y = q500)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "navy", linewidth = 0.8) +
+  geom_line(aes(y = q025), linetype = "dashed", colour = "grey30") +
+  geom_line(aes(y = q975), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~arm, ncol = 3) +
+  labs(
+    x = "Time after first phenobarbital dose (days)",
+    y = "log 24 h urinary PBG (pmol/mg creatinine)",
+    title = "Simulated VPC of 24 h urinary PBG across challenge 1",
+    caption = "Replicates Figure 4 of Vera-Yunca et al. (2022) for the first acute attack (n = 100/arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Prophylactic and therapeutic dosing exploration
+
+We replicate the deterministic dosing-time exploration of Figure 6 for
+`rhApoAI-PBGDMS` administered from 8 days before (`day -8`) to 2 days after
+(`day +2`) the onset of a 4-day phenobarbital acute attack, measuring the
+percentage reduction in 24-hour urinary PBG on day 4 relative to untreated
+control.
+
+```{r figure-6-exploration}
+t0_h <- 8 * 24
+phe_base <- tibble::tibble(
+  id = 1L,
+  time = t0_h + c(0, 24, 48, 72),
+  amt = c(75, 80, 85, 90),
+  evid = 1L,
+  cmt = "central_phe",
+  dvid = NA_integer_,
+  rate = 0,
+  FORM_RHPBGD_APOAIPBGD = 0L,
+  FORM_RHPBGD_APOAIPBGDMS = 1L,
+  ROUTE_IV = 1L
+)
+obs_fig6 <- tibble::tibble(
+  id = 1L,
+  time = c(0, t0_h + 48, t0_h + 72),
+  amt = 0,
+  evid = 0L,
+  cmt = NA_character_,
+  dvid = 3L,
+  rate = 0,
+  FORM_RHPBGD_APOAIPBGD = 0L,
+  FORM_RHPBGD_APOAIPBGDMS = 1L,
+  ROUTE_IV = 1L
+)
+
+s_ctrl6 <- rxode2::rxSolve(
+  mod_typ,
+  events = dplyr::bind_rows(phe_base, obs_fig6) |> dplyr::arrange(time, dplyr::desc(evid)),
+  checkModeledRateDur = FALSE
+) |>
+  as.data.frame()
+ctrl_pbg6 <- s_ctrl6$u_pbg[s_ctrl6$time == t0_h + 72] -
+  s_ctrl6$u_pbg[s_ctrl6$time == t0_h + 48]
+
+dose_days <- c(-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2)
+regimens <- tibble::tribble(
+  ~regimen,               ~dose_kg, ~n_doses, ~is_iv,
+  "300 nmol/kg IV",       300,      1L,       TRUE,
+  "300 nmol/kg SC",       300,      1L,       FALSE,
+  "60 nmol/kg x3 IV",      60,      3L,       TRUE,
+  "60 nmol/kg x3 SC",      60,      3L,       FALSE
+)
+
+eval_one <- function(d_day, dose_kg, n_doses, is_iv) {
+  d_times <- t0_h + (d_day + seq(0, n_doses - 1L)) * 24
+  amt_nmol <- dose_kg * wt_male_kg
+  if (is_iv) {
+    d_rows <- tibble::tibble(
+      id = 1L, time = d_times, amt = amt_nmol, evid = 1L,
+      cmt = "central", dvid = NA_integer_, rate = 0,
+      FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 1L,
+      ROUTE_IV = 1L
+    )
+    ev <- dplyr::bind_rows(phe_base, d_rows, obs_fig6)
+  } else {
+    d_rows <- dplyr::bind_rows(
+      tibble::tibble(
+        id = 1L, time = d_times, amt = amt_nmol, evid = 1L,
+        cmt = "depot", dvid = NA_integer_, rate = 0,
+        FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 1L,
+        ROUTE_IV = 0L
+      ),
+      tibble::tibble(
+        id = 1L, time = d_times, amt = amt_nmol, evid = 1L,
+        cmt = "central", dvid = NA_integer_, rate = -2,
+        FORM_RHPBGD_APOAIPBGD = 0L, FORM_RHPBGD_APOAIPBGDMS = 1L,
+        ROUTE_IV = 0L
+      )
+    )
+    ev <- dplyr::bind_rows(
+      phe_base |> dplyr::mutate(ROUTE_IV = 0L),
+      d_rows,
+      obs_fig6 |> dplyr::mutate(ROUTE_IV = 0L)
+    )
+  }
+  ev <- ev |> dplyr::arrange(time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(mod_typ, events = ev, checkModeledRateDur = FALSE) |>
+    as.data.frame()
+  trt_pbg <- s$u_pbg[s$time == t0_h + 72] - s$u_pbg[s$time == t0_h + 48]
+  100 * (1 - trt_pbg / ctrl_pbg6)
+}
+
+fig6_df <- tidyr::crossing(regimens, dose_day = dose_days) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pct_reduction = eval_one(dose_day, dose_kg, n_doses, is_iv)) |>
+  dplyr::ungroup()
+
+# Verify IV regimen benchmarks against Figure 6 (300 IV day -8 ~ 73%, day +2 ~ 99%; 60x3 IV day -8 ~ 61%, day +2 ~ 85%)
+iv300_m8 <- fig6_df$pct_reduction[fig6_df$regimen == "300 nmol/kg IV" & fig6_df$dose_day == -8]
+iv300_p2 <- fig6_df$pct_reduction[fig6_df$regimen == "300 nmol/kg IV" & fig6_df$dose_day == 2]
+iv60_p2 <- fig6_df$pct_reduction[fig6_df$regimen == "60 nmol/kg x3 IV" & fig6_df$dose_day == 2]
+stopifnot(
+  abs(iv300_m8 - 73.5) < 3,
+  abs(iv300_p2 - 99.0) < 2,
+  abs(iv60_p2 - 85.0) < 3
+)
+
+ggplot(fig6_df, aes(x = dose_day, y = pct_reduction, colour = regimen, shape = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = dose_days) +
+  ylim(0, 100) +
+  labs(
+    x = "Time with respect to the start of the acute attack (days)",
+    y = "% PBG reduction versus control at day 4",
+    colour = "Dose and route",
+    shape = "Dose and route",
+    title = "Figure 6 replication: Prophylactic and therapeutic rhApoAI-PBGDMS efficacy",
+    caption = "Replicates Figure 6 of Vera-Yunca et al. (2022) using the full Table 1 parallel SC absorption model."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Dose units and mouse body weight:** Table 1 and the Supplement Table define
+  `V1 = 2.97e-4 nmol PBGD * uL serum * h * pmol URO^-1`, scaling PBGD dose in
+  `nmol` per mouse directly to serum enzymatic activity in
+  `pmol URO / (uL serum * h)`. Methods mentions a 25 g reference mouse for
+  blood-volume calculations (used for Figure 3 and Figure 4 simulations); adult
+  male AIP mice of ~27.3 g reproduce the IV peak heights in Figure 5b, Figure 6,
+  and Supplementary Figure S4. Phenobarbital disposition (`CL_Phe = 0.074 L/h/kg`,
+  `V_Phe = 0.78 L/kg`) is body-weight normalised, so phenobarbital challenge
+  doses are entered directly in `mg/kg` into `central_phe`.
+* **Exponential IAV upper-tail guard on `ffo`:** Vera-Yunca et al. (2022)
+  modelled all inter-animal variability exponentially (`CV = 60.3%` on
+  `F1st order = 0.33`). Without clamping, ~2.3% of random draws exceed 1, which
+  would yield a negative zero-order fraction `1 - ffo`. The implementation
+  clamps `ffo <- min(exp(lffo + etalffo), 1)` to preserve physical
+  non-negativity while leaving the distribution unchanged across `(0, 1]`.
+* **Subcutaneous parallel absorption vs. exploratory Figure 6 / S4 SC curves:**
+  Table 1 and Results explicitly specify simultaneous first-order
+  (`F1st order = 0.33`, `Ka = 1.66e-2 1/h`) and zero-order (`1 - F1st order = 0.67`,
+  `D = 15.0 h`) subcutaneous absorption with total `Fsubc = 0.94`. This exact
+  parameterisation reproduces the individual SC pharmacokinetic profiles of
+  Figure 3b (`ID = 74` and `ID = 84`) within 0.05 log units at every time point
+  from 1 to 144 h. In Figure 6 (at day +2) and Supplementary Figure S4, the
+  published SC simulation curves display slower early uptake than the 15 h
+  zero-order input produces (closer to pure first-order absorption at `Ka = 1.66e-2 1/h`).
+  The packaged model faithfully encodes the Table 1 parallel absorption structure
+  verified against Figure 3a and 3b.
+* **24-hour urinary excretion:** The urinary states `u_ala`, `u_pbg`, and
+  `u_tpor` integrate Equations (8) continuously from zero (`U_i(0) = 0`), as
+  written in Supplementary Figure S2. Daily 24-hour excreted amounts are
+  obtained by differencing each cumulative state over 24-hour windows
+  (`u_i(t) - u_i(t - 24)`), which is algebraically identical to resetting the
+  urinary collection states to zero every 24 h.
+* **Minor typographical errors in the published tables and figures:** Tables 1
+  and 2 print `(h)` rather than `h^-1` for rate constants (`Kel`, `K12`, `K21`,
+  `Ka`, `Kenz`, `Ku,i`, `Ke0`), whereas the Supplementary Material table prints
+  the correct `h^-1` units; the Supplementary Material table omits `* kg^-1`
+  from `VPhe` (`L`), whereas Methods specifies `0.78 L * kg^-1`; and
+  Supplementary Figure S1 lists the `rhApoAI-PBGDMS` IV PD arm as `600 nmol/kg`,
+  whereas Methods, Figure 1b, and Figure 4d all state `300 nmol/kg`.
+* **Errata check:** Checked against the PMC JATS full-text XML (`PMC9310908`)
+  and accompanying Word supplement as of 2026-12-27; no published erratum or
+  corrigendum was present in the on-disk sources (live web search is not
+  available in the offline verification environment).

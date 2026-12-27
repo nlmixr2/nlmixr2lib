@@ -8678,6 +8678,8 @@ navbar:
         href: articles/Dodds_2005_rfxiii_cyno.html
       - text: "Rg7652 (Budha 2015)"
         href: articles/Budha_2015_rg7652.html
+      - text: "RhPBGD mouse qsp (VeraYunca 2022)"
+        href: articles/VeraYunca_2022_rhPBGD_mouse_qsp.html
       - text: "Ribavirin (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "Ribavirin (Mulder 2025)"
@@ -14672,6 +14674,7 @@ articles:
   - articles/VelezdeMendizabal_2013_multipleSclerosis
   - articles/Vellinga_2025_remimazolam
   - articles/Venisse_2008_candida_albicans
+  - articles/VeraYunca_2022_rhPBGD_mouse_qsp
   - articles/Verner_2008_persistent_organic_pollutants
   - articles/Verner_2009_infant_persistent_organic_pollutants
   - articles/Verner_2015_pfas_birthweight

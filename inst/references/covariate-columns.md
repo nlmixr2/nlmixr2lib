@@ -22520,6 +22520,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `Wang_2024_docetaxel.R` (per-period indicator of the two-period IV docetaxel versus oral docetaxel plus encequidar study, set on observation as well as dose records because every patient received both routes. It selects the constant plasma fraction unbound used to reconstruct total from unbound docetaxel -- `fu_iv` 0.67% for the polysorbate-80 IV formulation versus `fu_po` 1.02% after oral dosing, each with its own between-subject variability -- and the combined additive + proportional residual-error pair of both the total and the unbound output, per Wang 2024 Supplement 1. **The reference category here is oral docetaxel plus encequidar, not SC**, as in `Koolen_2010_docetaxel.R`. Dose into `depot` when ROUTE_IV = 0 and into `central` as a 1-h infusion when ROUTE_IV = 1).
   - `Lindemalm_2005_cladribine.R` (per-observation-record indicator selecting the infusion proportional residual error (0.191) against the subcutaneous one (0.162), Lindemalm 2005 Table 3; **the reference category is SC, as in the register's base description**, but the source also pools an oral arm, so `ROUTE_IV` is read only when `ROUTE_ORAL = 0`. Structural route differences are carried by the dose record's target compartment (`central`, `depot_sc`, `depot_oral`), so the covariate is read by the error model alone)
   - `PeneDumitrescu_2016_umeclidinium.R` (per-dose-record indicator selecting which bioavailability applies to a dose placed in the central compartment, the same construction as `Pelligand_2016_robenacoxib_cat.R`: `f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - ffo)` collapses to 1 for the 30-min i.v. infusion of the pooled prior study and to F*F1 for the zero-order part of a dermal dose, whose duration is the first-order lag time (sequential absorption, Pene Dumitrescu 2016 Figure 2 and Table 3). A dermal administration needs TWO records at the same time (one into `depot`, one `rate = -2` record into `central`); an i.v. administration is one infusion with an explicit rate into `central`. **The reference category here is topical application to the occluded axilla, not SC**)
+  - `VeraYunca_2022_rhPBGD_mouse_qsp.R` (per-dose-record indicator selecting central-compartment bioavailability between i.v. bolus `f(central) = 1` and the zero-order part of simultaneous first-order + zero-order s.c. rhPBGD absorption `f(central) = fdepot * (1 - ffo)` with `dur(central) = d1 = 15.0 h`; same construction as `Pelligand_2016_robenacoxib_cat.R`, with s.c. as reference category 0)
 - **Notes:** This is the per-subject covariate-equation indicator, distinct from the dosing-event `cmt` column that names the target compartment. When simulating, set `ROUTE_IV = 1` for IV cohorts and dose into the central compartment; set `ROUTE_IV = 0` for SC cohorts and dose into the depot. Scope: specific because the set of parameters that differ by route is paper-specific (Yu 2022 carries route-specific exponential effects on disposition parameters; Zierhut 2008, Wang 2021, and Fiedler-Kelly 2019 carry route-specific PK observation residual SDs; Fiedler-Kelly 2019 and Roepcke 2018 additionally carry a route-specific central volume of distribution; van den Berg 2021 gates the entire oral-absorption cascade including gut wall extraction, four-step transit chain, and pseudo-M4 gut pool so that IV doses bypass the first-pass metabolism to gut UMP-UTP-CTP-CMP cycle).
 
 ### ROUTE_IP (**canonical for intraperitoneal-vs-non-IP administration route indicator**)
@@ -32194,6 +32195,28 @@ is the experimental condition itself, held constant for the whole solve.
   - `SRslow` -- Kim 2019 formulation label (Tables 1-5).
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
+
+### FORM_RHPBGD_APOAIPBGD (**canonical for the N-terminal ApoAI fusion protein rhApoAI-PBGD formulation indicator**)
+- **Description:** 1 = animal received the recombinant human ApoAI-PBGD fusion protein with ApoAI linked to the amino terminus of PBGD (`rhApoAI-PBGD`); 0 = another rhPBGD fusion protein (`rhPBGD-ApoAI` reference or `rhApoAI-PBGDMS`) or untreated control. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (`rhPBGD-ApoAI` carboxy-terminal ApoAI fusion protein when both `FORM_RHPBGD_APOAIPBGD` and `FORM_RHPBGD_APOAIPBGDMS` are 0).
+- **Source aliases:**
+  - `rhApoAI-PBGD` / `ApoAI-PBGD` -- Vera-Yunca 2022 Tables 1-2 and Results.
+- **Example models:** `VeraYunca_2022_rhPBGD_mouse_qsp.R` (reduces serum PBGD elimination rate constant Kel from 5.40e-2 to 4.54e-2 1/h and scales serum-to-liver hepatic PBGD activity uptake S_S->L by 2.32-fold relative to `rhPBGD-ApoAI`).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family; mutually exclusive with `FORM_RHPBGD_APOAIPBGDMS`.
+
+### FORM_RHPBGD_APOAIPBGDMS (**canonical for the catalytic-variant fusion protein rhApoAI-PBGDMS formulation indicator**)
+- **Description:** 1 = animal received the recombinant human ApoAI-PBGD I129M/N340S double-mutant fusion protein (`rhApoAI-PBGDMS`, ApoAI linked to the amino terminus of catalytic-variant PBGD); 0 = another rhPBGD fusion protein (`rhPBGD-ApoAI` reference or `rhApoAI-PBGD`) or untreated control. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (`rhPBGD-ApoAI` carboxy-terminal ApoAI fusion protein when both `FORM_RHPBGD_APOAIPBGD` and `FORM_RHPBGD_APOAIPBGDMS` are 0).
+- **Source aliases:**
+  - `rhApoAI-PBGDMS` / `ApoAI-PBGDMS` / `rApoAI-PBGDms` -- Vera-Yunca 2022 Tables 1-2, Figures 1, 3, 4, 5, 6 and Results.
+- **Example models:** `VeraYunca_2022_rhPBGD_mouse_qsp.R` (reduces serum PBGD elimination rate constant Kel from 5.40e-2 to 4.26e-2 1/h and shares the 2.32-fold serum-to-liver hepatic PBGD activity scaling factor S_S->L with `rhApoAI-PBGD`).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family; mutually exclusive with `FORM_RHPBGD_APOAIPBGD`.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
