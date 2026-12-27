@@ -570,6 +570,12 @@ navbar:
         href: articles/Kletting_2015_antiCD66_pbpk.html
       - text: "AntiCD66 pbpk model2 (Kletting 2015)"
         href: articles/Kletting_2015_antiCD66_pbpk.html
+      - text: "AntiIL11 cyno (Myzithras 2022)"
+        href: articles/Myzithras_2022_antiIL11.html
+      - text: "AntiIL11 human (Myzithras 2022)"
+        href: articles/Myzithras_2022_antiIL11.html
+      - text: "AntiIL11 mouse (Myzithras 2022)"
+        href: articles/Myzithras_2022_antiIL11.html
       - text: "AntiIL17 mouse (Kratochwil 2018)"
         href: articles/Kratochwil_2018_antiIL17_mouse.html
       - text: "AntiOxLDL cyno free (Kamath 2012)"
@@ -13695,6 +13701,7 @@ articles:
   - articles/Murinova_2022_oxacillin
   - articles/Muthukrishnan_2025_clazakizumab
   - articles/Muto_2015_voriconazole
+  - articles/Myzithras_2022_antiIL11
   - articles/NA_NA_lidocaine
   - articles/NA_NA_miridesap
   - articles/NA_NA_paracetamol

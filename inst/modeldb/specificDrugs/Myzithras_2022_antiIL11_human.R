@@ -1,0 +1,156 @@
+Myzithras_2022_antiIL11_human <- function() {
+  description <- paste(
+    "QSP. Two-compartment mechanistic PK/PD (explicit-binding TMDD) model for",
+    "an unnamed humanized IgG anti-IL-11 monoclonal antibody therapeutic",
+    "binding soluble interleukin-11 (IL-11) in healthy human (70 kg",
+    "reference). Antibody enters from an extravascular depot (SC) into the",
+    "central plasma compartment, distributes reversibly to a peripheral",
+    "tissue compartment, undergoes first-order elimination, and binds",
+    "reversibly (1:1) to circulating soluble IL-11 (19 kDa monomer) to form",
+    "a drug-target complex eliminated at the same first-order rate as free",
+    "antibody. All states are molar amounts (nmol); outputs Cc, Cfree_target,",
+    "and Ctotal_target are plasma concentrations (nM). Deterministic",
+    "forward-simulation model parameterized from literature typical mAb PK,",
+    "recombinant IL-11 clearance, and in-house Simoa SP-X baseline IL-11",
+    "measurements (no IIV or residual error reported). Siblings:",
+    "Myzithras_2022_antiIL11_cyno and Myzithras_2022_antiIL11_mouse.",
+    sep = " "
+  )
+  reference <- paste(
+    "Myzithras M, Lin S, Radden L, Hess Kenny C, Cai Z, MacDonald A,",
+    "Binetti R, Marlow M, Fracasso P, Gibson G, Bartlett C, Hawkins J,",
+    "Hansel S. Development of novel ultra-sensitive IL-11 target engagement",
+    "assays to support mechanistic PK/PD modeling for an anti-IL-11 antibody",
+    "therapeutic. mAbs. 2022;14(1):2104153.",
+    "doi:10.1080/19420862.2022.2104153.",
+    "ODEs from Materials and methods (PK/PD model structure, Fig. 8);",
+    "human (70 kg) parameter values from Table 2.",
+    sep = " "
+  )
+  vignette <- "Myzithras_2022_antiIL11"
+  units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- c("depot", "central")
+
+  covariateData <- list()
+
+  compartmentData <- list(
+    depot = list(
+      analyte = "anti-IL-11 mAb",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    central = list(
+      analyte = "anti-IL-11 mAb (free)",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    peripheral1 = list(
+      analyte = "anti-IL-11 mAb (free)",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    target = list(
+      analyte = "soluble IL-11 (free)",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    complex = list(
+      analyte = "anti-IL-11 mAb-IL-11 complex",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = NA_integer_,
+    n_studies = NA_integer_,
+    weight_median = "70 kg (reference body weight, Table 2)",
+    disease_state = "Healthy human controls (baseline plasma IL-11 measured in BioIVT healthy control plasma; Fig. 7)",
+    dose_range = "Single 1.5 mg/kg SC dose simulated (105 mg = 700 nmol for a 70 kg adult at 150 kDa IgG MW; Fig. 11)",
+    notes = paste(
+      "Forward-simulation mechanistic TMDD model parameterized without",
+      "fitting to anti-IL-11 mAb clinical PK data. Antibody PK parameters",
+      "(V, k10, k12, k21, ka, F) represent a typical humanized IgG targeting",
+      "a low-abundance soluble antigen (refs 23-25); IL-11 kdeg reflects",
+      "glomerular filtration / recombinant IL-11 (Neumega) clearance (refs",
+      "20, 21, 26); ksyn sets baseline IL-11 to ksyn/kdeg/V = 5.296e-7 nM",
+      "(0.0101 pg/mL at 19 kDa, matching Fig. 11 dashed baseline and Results",
+      "text); kon/koff give KD = 500 pM (ref 27); complex elimination k20 is",
+      "assumed equal to mAb k10 (ref 28). All parameters are held constant",
+      "with no IIV or residual error reported."
+    )
+  )
+
+  ini({
+    # -- Antibody PK parameters (Myzithras 2022 Table 2, Human 70 kg) --------
+    lvc     <- fixed(log(3.0));       label("Central volume of distribution (L)")                                        # Table 2, Human (70 kg): V = 3.0 L (refs 23, 24)
+    lkel    <- fixed(log(0.002868));  label("First-order mAb elimination rate constant from central compartment (1/h)")  # Table 2, Human (70 kg): k10 = 0.002868 1/h (refs 23, 24)
+    lk12    <- fixed(log(0.008896));  label("Central-to-peripheral distribution rate constant (1/h)")                    # Table 2, Human (70 kg): k12 = 0.008896 1/h (refs 23, 24)
+    lk21    <- fixed(log(0.011035));  label("Peripheral-to-central distribution rate constant (1/h)")                    # Table 2, Human (70 kg): k21 = 0.011035 1/h (refs 23, 24)
+    lka     <- fixed(log(0.016));     label("First-order subcutaneous absorption rate constant (1/h)")                   # Table 2, Human (70 kg): ka = 0.016 1/h (refs 23, 25)
+    lfdepot <- fixed(log(0.70));      label("Subcutaneous bioavailability (fraction)")                                   # Table 2, Human (70 kg): F = 70% = 0.70 (refs 23, 25)
+
+    # -- Soluble IL-11 turnover and binding (Myzithras 2022 Table 2, Human) --
+    lksyn <- fixed(log(4.925e-6));    label("Zero-order soluble IL-11 synthesis rate (nmol/h)")                          # Table 2, Human (70 kg): ksyn = 4.925E-06 nmol/h (refs 20, 21)
+    lkdeg <- fixed(log(3.1));         label("First-order soluble IL-11 degradation rate constant (1/h)")                 # Table 2, Human (70 kg): kdeg = 3.1 1/h (refs 20, 21, 26)
+    # Table 2 prints kon unit as 'nM*h'; dimensional analysis of kon*(A2/V)*A4
+    # and KD = koff/kon = 1.8/3.6 = 0.5 nM = 500 pM confirm 1/(nM*h) = L/(nmol*h).
+    lkon  <- fixed(log(3.6));         label("Association rate constant for mAb-IL-11 binding (1/(nM*h))")                # Table 2, Human (70 kg): kon = 3.6 1/(nM*h) (ref 27; Table 2 prints 'nM*h')
+    lkoff <- fixed(log(1.8));         label("Dissociation rate constant of mAb-IL-11 complex (1/h)")                     # Table 2, Human (70 kg): koff = 1.8 1/h (ref 27; KD = koff/kon = 500 pM)
+    lkint <- fixed(log(0.002868));    label("First-order elimination rate constant of mAb-IL-11 complex (1/h)")          # Table 2, Human (70 kg): k20 = 0.002868 1/h (assumed equal to k10; ref 28)
+
+    # -- Residual error (not reported; deterministic simulation model) -------
+    propSd               <- fixed(0); label("Proportional residual error on free anti-IL-11 mAb; not reported in source (fraction)")    # Not reported; deterministic forward simulation
+    propSd_Cfree_target  <- fixed(0); label("Proportional residual error on free soluble IL-11; not reported in source (fraction)")     # Not reported; deterministic forward simulation
+    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total soluble IL-11; not reported in source (fraction)")    # Not reported; deterministic forward simulation
+  })
+
+  model({
+    # 1. Structural parameters
+    vc     <- exp(lvc)
+    kel    <- exp(lkel)
+    k12    <- exp(lk12)
+    k21    <- exp(lk21)
+    ka     <- exp(lka)
+    fdepot <- exp(lfdepot)
+
+    ksyn <- exp(lksyn)
+    kdeg <- exp(lkdeg)
+    kon  <- exp(lkon)
+    koff <- exp(lkoff)
+    kint <- exp(lkint)
+
+    # 2. ODE system (Myzithras 2022 Materials and methods, Eqs 1-5; Fig. 8)
+    # All five states (A1=depot, A2=central, A3=peripheral1, A4=target,
+    # A5=complex) are molar amounts in nmol. The concentration ratio
+    # (central / vc) is written inline inside d/dt() rather than via a named
+    # intermediate so nlmixr2/rxode2 retains the binding term cleanly.
+    d/dt(depot)       <- -ka * depot
+    d/dt(central)     <-  ka * depot - (kel + k12) * central + k21 * peripheral1 -
+      kon * (central / vc) * target + koff * complex
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
+    d/dt(target)      <-  ksyn - kdeg * target -
+      kon * (central / vc) * target + koff * complex
+    d/dt(complex)     <-  kon * (central / vc) * target - (kint + koff) * complex
+
+    # 3. Initial condition and bioavailability
+    # Drug-free baseline: target(0) = ksyn / kdeg (nmol); complex(0) = 0.
+    target(0) <- ksyn / kdeg
+    f(depot)  <- fdepot
+
+    # 4. Observations (plasma concentrations in nM = nmol/L)
+    Cc            <- central / vc
+    Cfree_target  <- target / vc
+    Ctotal_target <- (target + complex) / vc
+
+    Cc            ~ prop(propSd)
+    Cfree_target  ~ prop(propSd_Cfree_target)
+    Ctotal_target ~ prop(propSd_Ctotal_target)
+  })
+}
