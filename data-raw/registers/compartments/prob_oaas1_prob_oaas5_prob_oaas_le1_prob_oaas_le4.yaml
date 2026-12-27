@@ -1,5 +1,6 @@
 kind: enumeration
-pattern: prob_oaas1 ... prob_oaas5, prob_oaas_le1 ... prob_oaas_le4
+pattern:
+- prob_oaas1 ... prob_oaas5, prob_oaas_le1 ... prob_oaas_le4
 role: Probabilities (0..1) attached to the ORIGINAL five-level Observer's Assessment
   of Alertness/Sedation (OAA/S) scale, scored 5 (responds readily to name spoken in
   a normal tone) down to 1 (does not respond to mild prodding or shaking, i.e. loss

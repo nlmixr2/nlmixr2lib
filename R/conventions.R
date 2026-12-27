@@ -1380,7 +1380,7 @@
   if (!force && !is.null(.covariateRegisterCache$canonical)) {
     return(.covariateRegisterCache$canonical)
   }
-  entries <- .parseCovariateColumns(.covariateColumnsPath())
+  entries <- .covariateRegisterEntries(.registerData("covariateRegister"))
   .covariateRegisterCache$canonical <- entries
   # The alias map is derived from these entries, so it goes stale with them.
   .covariateRegisterCache$aliasMap <- NULL
@@ -1559,7 +1559,10 @@
   if (!force && !is.null(.covariateRegisterCache$parameters)) {
     return(.covariateRegisterCache$parameters)
   }
-  entries <- .parseTypedNamesMd(.parameterNamesPath())
+  entries <- c(
+    .typedRegisterEntries(.registerData("parameterRegister")),
+    .typedRegisterEntries(.registerData("stratumLevelRegister"), "stratum-level")
+  )
   .covariateRegisterCache$parameters <- entries
   entries
 }
@@ -1568,7 +1571,10 @@
   if (!force && !is.null(.covariateRegisterCache$compartments)) {
     return(.covariateRegisterCache$compartments)
   }
-  entries <- .parseTypedNamesMd(.compartmentNamesPath())
+  entries <- c(
+    .typedRegisterEntries(.registerData("compartmentRegister"), "compartment"),
+    .typedRegisterEntries(.registerData("metaboliteSuffixRegister"), "metabolite-suffix")
+  )
   .covariateRegisterCache$compartments <- entries
   entries
 }
@@ -1756,14 +1762,12 @@
   paste0("^", paste(out, collapse = ""), "$")
 }
 
-# Placeholder headings of parameter-names.md as regexes. Read from the
-# headings directly because .parseTypedNamesMd() keeps only plain identifiers.
-.parameterPlaceholderPatterns <- function(path = .parameterNamesPath()) {
-  heads <- grep("^### ", readLines(path, warn = FALSE), value = TRUE)
-  heads <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", sub("^###\\s+", "", heads))
-  toks <- trimws(unlist(strsplit(heads, ",", fixed = TRUE)))
-  pats <- vapply(toks, .parameterPlaceholderPattern, character(1), USE.NAMES = FALSE)
-  unique(pats[!is.na(pats)])
+# Placeholder shapes the parameter registers reserve, as regexes.
+.parameterPlaceholderPatterns <- function() {
+  .registerPlaceholderPatterns(list(
+    .registerData("parameterRegister"),
+    .registerData("stratumLevelRegister")
+  ))
 }
 
 # Everything the registration rule matches against, built once per session.

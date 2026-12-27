@@ -13,6 +13,28 @@
   files[!startsWith(basename(files), "_")]
 }
 
+# Entry files in the order `_order.yaml` gives, when a register has one.
+#
+# Order is not cosmetic. An alias claimed by two canonicals belongs to
+# whichever entry is read LAST, so the reading order decides the owner of every
+# contested spelling. While inst/references/*.md is still the authored form the
+# converter records its document order and this reads it back, so the compiled
+# register answers exactly as the markdown did; plain file order would hand
+# `ADA` to CONC_ADA_NGML rather than ADA_POS. Entries the order file does not
+# name follow the ones it does, in file order. Retires with the markdown.
+.yamlDbOrderedEntryFiles <- function(dir) {
+  files <- .yamlDbEntryFiles(dir)
+  orderPath <- file.path(dir, "_order.yaml")
+  if (!file.exists(orderPath)) {
+    return(files)
+  }
+  wanted <- as.character(unlist(yaml::read_yaml(orderPath), use.names = FALSE))
+  stems <- tools::file_path_sans_ext(basename(files))
+  idx <- match(wanted, stems)
+  idx <- idx[!is.na(idx)]
+  c(files[idx], files[setdiff(seq_along(files), idx)])
+}
+
 .yamlDbRequireYaml <- function() {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop(
@@ -137,15 +159,11 @@
     must.include = schema$required,
     .var.name = paste0(where, ": fields")
   )
-  hasNames <- !is.null(entry$names)
-  hasPattern <- !is.null(entry$pattern)
-  if (hasNames == hasPattern) {
+  if (is.null(entry[["names"]]) && is.null(entry[["pattern"]])) {
     stop(
       where,
-      ": an entry declares either `names`, registering spellings, or `pattern`, ",
-      "registering a shape -- not ",
-      if (hasNames) "both" else "neither",
-      ".",
+      ": an entry registers spellings with `names`, a shape with `pattern`, or ",
+      "both; this one registers nothing.",
       call. = FALSE
     )
   }
@@ -171,16 +189,16 @@
 #' @param dir Directory holding the entry files and `_schema.yaml`.
 #' @param write When `TRUE`, also save the object to `data/<data_object>.rda`.
 #' @param packageDirectory Package root, used when `write` is `TRUE`.
-#' @return A list with `entries` (keyed by name), `patterns` (entries that
-#'   register a shape rather than a spelling, keyed by file stem), `order`
-#'   (file order) and `schema`.
+#' @return A list with `entries` (keyed by name), `patterns` (the placeholder
+#'   shapes each entry registers, keyed by file stem), `order` (file order) and
+#'   `schema`.
 #' @keywords internal
 #' @noRd
 buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   .yamlDbRequireYaml()
   checkmate::assert_directory_exists(dir)
   schema <- .yamlDbSchema(dir)
-  files <- .yamlDbEntryFiles(dir)
+  files <- .yamlDbOrderedEntryFiles(dir)
   entries <- list()
   patterns <- list()
   order <- character()
@@ -188,11 +206,13 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
     entry <- yaml::read_yaml(path)
     .yamlDbCheckEntry(entry, schema, path)
     stem <- tools::file_path_sans_ext(basename(path))
-    if (is.null(entry$names)) {
-      patterns[[stem]] <- entry
+    if (!is.null(entry[["pattern"]])) {
+      patterns[[stem]] <- as.character(entry[["pattern"]])
+    }
+    if (is.null(entry[["names"]])) {
       next
     }
-    nms <- as.character(entry$names)
+    nms <- as.character(entry[["names"]])
     if (!identical(stem, nms[[1L]])) {
       stop(
         basename(path),

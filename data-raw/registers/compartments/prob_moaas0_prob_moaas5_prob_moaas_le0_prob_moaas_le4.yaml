@@ -1,5 +1,6 @@
 kind: enumeration
-pattern: prob_moaas0 ... prob_moaas5, prob_moaas_le0 ... prob_moaas_le4
+pattern:
+- prob_moaas0 ... prob_moaas5, prob_moaas_le0 ... prob_moaas_le4
 role: Probabilities (0..1) attached to the Modified Observer's Assessment of Alertness/Sedation
   (MOAA/S) scale, a six-level ordinal sedation score running 5 (fully alert, responds
   readily to name spoken in a normal tone) down to 0 (does not respond to a painful

@@ -1,6 +1,8 @@
 covariates145:
-  pattern: The _PRESURG / _BL haemodynamic anchor pair
+  pattern:
+  - The _PRESURG / _BL haemodynamic anchor pair
   section: Vital signs
 covariates2598:
-  pattern: ROUTE_* family -- section-header policy
+  pattern:
+  - ROUTE_* family -- section-header policy
   section: Formulation / assay / study

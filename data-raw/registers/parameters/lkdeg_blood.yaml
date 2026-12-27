@@ -1,6 +1,9 @@
 names:
 - lkdeg_blood
 - kdeg_blood
+pattern:
+- lkdeg_<organ>
+- kdeg_<organ>
 type: paper-named-param
 role: 'Organ-resolved members of `kdeg`: first-order degradation rate constant (1
   / time) of a carrier (nanoparticle) in every pool of the named organ (vascular `<organ>_vas`,

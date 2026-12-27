@@ -1,6 +1,6 @@
 kind: enumeration
-pattern: prob_modified_rankin0 ... prob_modified_rankin5, prob_modified_rankin_le0
-  ... prob_modified_rankin_le4
+pattern:
+- prob_modified_rankin0 ... prob_modified_rankin5, prob_modified_rankin_le0 ... prob_modified_rankin_le4
 role: Probabilities (0..1) attached to the modified Rankin Scale (mRS) of global disability
   after stroke, 0 (no symptoms) to 6 (death). `prob_modified_rankin<k>` is the probability
   of grade exactly `k`; `prob_modified_rankin_le<k>` is the cumulative probability

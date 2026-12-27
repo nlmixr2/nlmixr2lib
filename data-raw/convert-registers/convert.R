@@ -75,6 +75,11 @@ buildEntries <- function(rg, refDir = "inst/references") {
     unmapped <- y$.unmappedFields
     y <- y[!startsWith(names(y), ".")]
 
+    # A heading's placeholder tokens are a shape the register reserves, and two
+    # canonical headings carry both (`lkdeg_<organ>, kdeg_blood`). Dropping the
+    # shape because the entry also names a spelling loses a registration.
+    toks <- trimws(gsub("`", "", strsplit(e$headingBare, ",")[[1]]))
+    shapes <- toks[grepl("<[A-Za-z]+>", toks)]
     if (kind %in% c("canonical", "backticked")) {
       nms <- if (kind == "backticked") {
         gsub("`", "", trimws(strsplit(e$headingBare, ",")[[1]]))
@@ -82,10 +87,11 @@ buildEntries <- function(rg, refDir = "inst/references") {
         as.character(y$names)
       }
       y$names <- as.list(nms)
+      if (length(shapes)) y$pattern <- as.list(shapes)
     } else {
       y$names <- NULL
       y$kind <- kind
-      y$pattern <- trimws(gsub("`", "", e$headingBare))
+      y$pattern <- as.list(if (length(shapes)) shapes else trimws(gsub("`", "", e$headingBare)))
     }
     label <- (y$names %||% list(y$pattern))[[1]]
 
@@ -177,65 +183,62 @@ buildEntries <- function(rg, refDir = "inst/references") {
   list(entries = out, report = report)
 }
 
-writeRegisters <- function(outRoot = "data-raw/registers") {
-  built <- lapply(names(REGISTERS), buildEntries)
+# Every entry, grouped by the register it belongs to, without writing
+# anything. Separated from writeRegisters() so a test can convert the markdown
+# in memory and compare against the committed YAML: while branches are still in
+# flight the markdown is the authored form, so committed YAML that is behind it
+# would be silently ignored by the readers.
+ENTRY_ORDER <- c(
+  "names",
+  "kind",
+  "pattern",
+  "type",
+  "type_qualifier",
+  "scope",
+  "scope_qualifier",
+  "units",
+  "titre",
+  "role",
+  "description",
+  "reference_category",
+  "scale",
+  "short_name_kept",
+  "name_notes",
+  "source_aliases",
+  "example_models",
+  "notes",
+  "gloss",
+  "section",
+  "deprecated"
+)
+
+collectRegisters <- function(refDir = "inst/references") {
+  built <- lapply(names(REGISTERS), buildEntries, refDir = refDir)
   names(built) <- names(REGISTERS)
   all <- do.call(c, lapply(built, function(b) b$entries))
   report <- do.call(c, lapply(built, function(b) b$report))
-  targets <- unique(vapply(all, function(x) x$target, character(1)))
-  summary <- list()
-  for (tg in targets) {
-    outDir <- file.path(outRoot, tg)
-    dir.create(outDir, recursive = TRUE, showWarnings = FALSE)
-    for (f in list.files(outDir, pattern = "[.]yaml$", full.names = TRUE)) {
-      if (!startsWith(basename(f), "_")) file.remove(f)
-    }
+  byTarget <- list()
+  policies <- list()
+  for (tg in unique(vapply(all, function(x) x$target, character(1)))) {
     mine <- Filter(function(x) identical(x$target, tg), all)
-    # A policy note states a rule ABOUT the register; it registers no spelling
-    # and no shape. Markdown had nowhere to put it but a `###` heading, which
-    # is why every reader had to special-case it. `_policies.yaml` is outside
-    # the entry namespace, so the reader skips it by the same rule as the
-    # schema and nothing needs a special case.
     pol <- Filter(function(x) identical(x$y$kind, "policy"), mine)
     mine <- Filter(function(x) !identical(x$y$kind, "policy"), mine)
     if (length(pol)) {
-      yaml::write_yaml(
-        lapply(pol, function(x) {
-          y <- x$y
-          y$kind <- NULL
-          Filter(function(v) length(v) > 0L, y)
-        }),
-        file.path(outDir, "_policies.yaml")
-      )
+      policies[[tg]] <- lapply(pol, function(x) {
+        y <- x$y
+        y$kind <- NULL
+        Filter(function(v) length(v) > 0L, y)
+      })
     }
     seen <- character()
-    ord <- c(
-      "names",
-      "kind",
-      "pattern",
-      "type",
-      "type_qualifier",
-      "scope",
-      "scope_qualifier",
-      "units",
-      "titre",
-      "role",
-      "description",
-      "reference_category",
-      "scale",
-      "short_name_kept",
-      "name_notes",
-      "source_aliases",
-      "example_models",
-      "notes",
-      "gloss",
-      "section",
-      "deprecated"
-    )
-    n <- 0L
+    out <- list()
     for (x in mine) {
       y <- x$y
-      stem <- (y$names %||% list(gsub("[^A-Za-z0-9_]+", "_", y$pattern)))[[1]]
+      stem <- if (!is.null(y$names)) {
+        as.character(y$names)[[1]]
+      } else {
+        gsub("^_+|_+$", "", gsub("[^A-Za-z0-9_]+", "_", as.character(y$pattern)[[1]]))
+      }
       if (stem %in% seen) {
         report[[length(report) + 1L]] <- list(
           name = stem,
@@ -247,24 +250,51 @@ writeRegisters <- function(outRoot = "data-raw/registers") {
       }
       seen <- c(seen, stem)
       y <- Filter(function(v) length(v) > 0L, y)
-      y <- y[c(intersect(ord, names(y)), setdiff(names(y), ord))]
-      yaml::write_yaml(y, file.path(outDir, paste0(stem, ".yaml")))
-      n <- n + 1L
+      out[[stem]] <- y[c(intersect(ENTRY_ORDER, names(y)), setdiff(names(y), ENTRY_ORDER))]
     }
-    summary[[tg]] <- n
+    byTarget[[tg]] <- out
   }
-  list(summary = summary, report = report, total = length(all))
+  list(byTarget = byTarget, policies = policies, report = report, total = length(all))
 }
 
-res <- writeRegisters()
-cat(sprintf("\n%d markdown entries -> %d yaml files\n", res$total, sum(unlist(res$summary))))
-for (tg in names(res$summary)) {
-  cat(sprintf("  %-22s %5d\n", tg, res$summary[[tg]]))
+writeRegisters <- function(outRoot = "data-raw/registers", refDir = "inst/references") {
+  res <- collectRegisters(refDir)
+  summary <- list()
+  for (tg in names(res$byTarget)) {
+    outDir <- file.path(outRoot, tg)
+    dir.create(outDir, recursive = TRUE, showWarnings = FALSE)
+    for (f in list.files(outDir, pattern = "[.]yaml$", full.names = TRUE)) {
+      if (!startsWith(basename(f), "_")) file.remove(f)
+    }
+    for (stem in names(res$byTarget[[tg]])) {
+      yaml::write_yaml(res$byTarget[[tg]][[stem]], file.path(outDir, paste0(stem, ".yaml")))
+    }
+    if (!is.null(res$policies[[tg]])) {
+      yaml::write_yaml(res$policies[[tg]], file.path(outDir, "_policies.yaml"))
+    }
+    # Transitional. An alias claimed by two canonicals belongs to whichever the
+    # register writes LAST, so the order entries are read in decides who owns
+    # 216 contested spellings. The markdown is still the authored form, so the
+    # conversion must not change that answer: alphabetical file order would
+    # hand `ADA` to CONC_ADA_NGML rather than ADA_POS. One file per register,
+    # so the churn of a markdown edit does not touch 6,741 entry files.
+    # Retires with inst/references/*.md, along with the ordering it preserves.
+    yaml::write_yaml(as.list(names(res$byTarget[[tg]])), file.path(outDir, "_order.yaml"))
+    summary[[tg]] <- length(res$byTarget[[tg]])
+  }
+  list(summary = summary, report = res$report, total = res$total)
 }
-cat(sprintf("\nresolutions reported: %d\n", length(res$report)))
-coll <- Filter(function(r) identical(r$field, "file"), res$report)
-cat(sprintf("remaining name collisions: %d\n", length(coll)))
-for (r in coll) {
-  cat(sprintf("   %s: %s\n", r$name, r$resolution))
+
+if (sys.nframe() == 0L) {
+  res <- writeRegisters()
+  cat(sprintf("\n%d markdown entries -> %d yaml files\n", res$total, sum(unlist(res$summary))))
+  for (tg in names(res$summary)) {
+    cat(sprintf("  %-22s %5d\n", tg, res$summary[[tg]]))
+  }
+  cat(sprintf("\nresolutions reported: %d\n", length(res$report)))
+  coll <- Filter(function(r) identical(r$field, "file"), res$report)
+  cat(sprintf("remaining name collisions: %d\n", length(coll)))
+  for (r in coll) {
+    cat(sprintf("   %s: %s\n", r$name, r$resolution))
+  }
 }
-saveRDS(res, "data-raw/convert-registers/conversion-report.rds")

@@ -1,5 +1,6 @@
 kind: pattern
-pattern: slope_dose<N>mg
+pattern:
+- slope_dose<N>mg
 type: paper-named-param
 role: The annual (or per-time-unit) rate of change of a disease-progression endpoint
   for patients on a fixed dose level `<N>` mg, estimated as its own parameter alongside

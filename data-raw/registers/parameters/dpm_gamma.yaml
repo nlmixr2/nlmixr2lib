@@ -1,6 +1,8 @@
 names:
 - dpm_gamma
 - dpm_delta
+pattern:
+- dpm_alpha_<eyo>
 type: paper-named-param
 role: 'Parameters of a semiparametric disease-progression model written on a disease-stage
   time axis (estimated years from symptom onset, EYO): `Y = dpm_gamma_i + f(t + dpm_delta_i)

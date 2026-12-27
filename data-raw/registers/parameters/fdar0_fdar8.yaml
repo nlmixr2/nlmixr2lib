@@ -1,5 +1,6 @@
 kind: enumeration
-pattern: fdar0 ... fdar8
+pattern:
+- fdar0 ... fdar8
 type: paper-named-param
 role: Fraction (unitless, 0-1) of the administered antibody-drug-conjugate amount
   that is present as the DAR`n` species in the dosing solution, usually measured by

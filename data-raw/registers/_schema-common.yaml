@@ -24,8 +24,11 @@ fields:
     comment: absent for a canonical; set for an entry that registers a shape or states a rule
   pattern:
     type: character
-    len: 1
-    comment: the placeholder form, e.g. lkp_<tissue>; entries matching it are registered
+    min_len: 1
+    comment: >
+      placeholder forms, e.g. lkp_<tissue>; a name matching one is registered.
+      An entry may carry both `names` and `pattern`: a heading such as
+      `lkdeg_<organ>, kdeg_blood` registers a shape and a spelling.
   type_qualifier:
     type: character
     len: 1
