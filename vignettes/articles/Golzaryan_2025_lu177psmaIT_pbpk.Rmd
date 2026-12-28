@@ -108,13 +108,13 @@ Golzaryan 2025 unless stated otherwise.
 | `rdens_tumorrest` | 266 nmol/L | Table S2, ref (11) |
 | `rdens_prostate` = `rdens_tumorrest` x 0.1 | 26.6 nmol/L | Table S2, ref (25) |
 | `rdens_liver` / `rdens_spleen` / `rdens_gi` = `rdens_prostate` x 0.05 / 0.02 / 0.06 | 1.33 / 0.532 / 1.596 nmol/L | Table S2, ref (19) |
-| `fperf_tumor` | 0.5 mL/min/g | Table S2, refs (9, 10) |
-| `fperf_prostate` | 0.18 mL/min/g | Table S2, ref (8) |
+| `q_tumor_density` | 0.5 mL/min/g | Table S2, refs (9, 10) |
+| `q_prostate_density` | 0.18 mL/min/g | Table S2, ref (8) |
 | `fperf_salgland` | 0.074 mL/min/g | Table S6 (patient 2, fitted) |
-| `kps_tumor` | 0.6 mL/min/g | Table S2, ref (9) |
-| `kps_muscle` | 0.02 mL/min/g | Table S2, ref (18) |
-| `kps_prostate` | 0.1 mL/min/g | Table S2, ref (8) |
-| `kps_liver` = `kps_muscle` x 100 | 2 mL/min/g | Table S2, ref (18) |
+| `ps_tumor_density` | 0.6 mL/min/g | Table S2, ref (9) |
+| `ps_muscle_density` | 0.02 mL/min/g | Table S2, ref (18) |
+| `ps_prostate_density` | 0.1 mL/min/g | Table S2, ref (8) |
+| `ps_liver_density` = `ps_muscle_density` x 100 | 2 mL/min/g | Table S2, ref (18) |
 | `phi_gfr` | 0.66 | Table S2, ref (15) |
 | `f_ex` | 0.96 | Table S2, ref (17) |
 | `bgcorr_tumor1`, `bgcorr_tumor2` | 0.0064, 0.0013 | Table S6 (patient 2, fitted) |

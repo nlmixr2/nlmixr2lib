@@ -1,0 +1,13 @@
+names:
+- p_tr_moderate_rescue
+- p_tr_deep_rescue
+type: paper-named-param
+role: Probability of moving to the absorbing rescue state from moderate or deep sedation
+  at one scoring, held fixed at the observed frequency and added outside the softmax
+  of that row.
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: Ratified by the maintainers 2026-12-07. Because they sit outside the softmax,
+  the source rows sum to 1 plus this probability; the founding model normalises the
+  row for its ordinal endpoint.
+gloss: canonical fixed per-scoring rescue probabilities outside the multinomial logit
+section: Paper-named mechanistic parameters

@@ -10,6 +10,7 @@ Chang_2011_PF04455242_rat <- function() {
   )
   vignette <- "Chang_2011_PF04455242_prolactin"
   paper_specific_compartments <- c("depot_spiradoline", "central_spiradoline")
+  paper_specific_parameters <- c("lki")
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "ng/mL")
   dosing <- c("depot", "depot_spiradoline")

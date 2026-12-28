@@ -1,0 +1,10 @@
+names:
+- circuit_effluent
+role: Terminal accumulating waste receptacle downstream of [[circuit_dialysate]] --
+  the effluent bag. Holds the cumulative amount of drug removed from the circuit by
+  the device, which is the quantity an effluent recovery calculation compares against.
+example_models: McKnite_2026_midazolam_crrt.R
+notes: 'Accumulation-only by construction: nothing leaves it and nothing upstream
+  can be influenced by it, so it is the circuit analogue of `urine`.'
+gloss: canonical extracorporeal effluent waste compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

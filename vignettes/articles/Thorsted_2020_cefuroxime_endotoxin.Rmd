@@ -1,0 +1,583 @@
+---
+title: "Cefuroxime time-kill and E. coli endotoxin release in vitro (Thorsted 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefuroxime time-kill and E. coli endotoxin release in vitro (Thorsted 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- rxode2::rxode2(readModelDb("Thorsted_2020_cefuroxime_endotoxin"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1128/AAC.02070-19>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7179275/>
+* Description: `r mod$description`
+
+The bacterial part is the semi-mechanistic time-kill model of Nielsen 2007
+(growing drug-susceptible bacteria `S`, resting bacteria `R`) with three
+changes: a step function that keeps bacteria in `S` until the total count
+nears the threshold `TSR`, separate EC50 estimates for the two MIC values
+studied, and a filamentous state `F` fed from `S` at a rate that is a
+Gaussian function of the cefuroxime concentration. Endotoxin is released in
+proportion to the growth of `S` (instantly) and to drug-induced killing of
+`S` and `F` (each through one transit compartment).
+
+# Population
+
+The model was fitted to 52 in vitro time-kill experiments with *Escherichia
+coli* and cefuroxime (Methods, "In vitro experiments"; Results, first
+paragraph):
+
+* **Static experiments (n = 28), new in this paper.** Clinical strain
+  B09-118-22 (MIC 2 mg/L) at constant cefuroxime concentrations of 0, 0.5, 1,
+  2, 10 and 50 x MIC, at starting inocula of about 3 x 10^3, 4 x 10^5 and
+  4.5 x 10^7 CFU/mL, in duplicate. Samples at 0, 1, 2, 4, 6 and 24 h; 382 CFU
+  counts and 168 endotoxin concentrations.
+* **Dynamic experiments (n = 24), from Goscinski 2007.** Clinical strain
+  B049-3036 (MIC 2 mg/L) and reference strain ATCC 25922 (MIC 4 mg/L) in a
+  kinetic system whose pump washes cefuroxime out with a half-life of 1.5 h,
+  with doses at 0 h and about 12 h to a peak of 60 mg/L (30 x or 15 x MIC),
+  plus untreated controls. Starting inoculum about 2.5 x 10^6 CFU/mL; 439 CFU
+  counts and 102 endotoxin concentrations.
+
+All experiments ran in brain heart infusion broth at 37 C. Endotoxin was
+measured with the kinetic chromogenic Limulus amebocyte lysate assay, in
+endotoxin units (EU) per mL. The limit of detection for CFU was 10 CFU/mL.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Table 1 of the
+paper (the final-model estimates on all data).
+
+| Parameter | Value | Source |
+|---|---|---|
+| `kgrowth` (1/h) | 1.45 | Table 1 |
+| `kdeath` (1/h) | 0.179 fixed | Table 1; fixed from Nielsen 2007 (Methods) |
+| `Bmax` (CFU/mL) | 1.42 x 10^8 | Table 1 |
+| `TSR` (CFU/mL) | 7.01 x 10^7 | Table 1; Equation 1 |
+| `Emax` (1/h) | 3.26 | Table 1 |
+| `EC50` (mg/L), MIC 2 / MIC 4 | 2.93 / 4.88 | Table 1 |
+| `gamma` (Hill) | 3.37 | Table 1 |
+| `kdeg` (1/h) | 0.026 fixed | Table 1; fixed from Nielsen 2007 (Methods) |
+| `kel` (1/h), dynamic system | 0.462 fixed | Table 1; Methods (pump set to a 1.5 h half-life) |
+| `Mix` (fraction with typical kel) | 0.574 | Table 1; carried as the `MIX_FAST_ELIM` covariate |
+| `Offset` (kel multiplier, atypical class) | 1.36 | Table 1 |
+| `kG,ETX` (EU/CFU) | 0.000292 | Table 1 |
+| `kK,ETX` (EU/CFU) | 0.00636 | Table 1 |
+| `kFK,ETX` (EU/CFU) | 0.295 | Table 1 |
+| `ktr,ETX` (1/h) | 0.131 | Table 1 (mean transit time 7.63 h, Results) |
+| `thetaMIC,F` | 5.90 | Table 1; Equation 8 |
+| CFU residual variance, sample / replicate (log10) | 0.409 / 0.0363 | Table 1; combined as `sqrt(0.409 + 0.0363)` |
+| Endotoxin residual variance (log10) | 0.164 | Table 1 |
+
+| Equation | Implementation | Source |
+|---|---|---|
+| Cefuroxime in the medium | `d/dt(central)` | Equation 2 |
+| Susceptible and resting bacteria | `bact_sensitive`, `bact_resting` | Equations 3-4; `kSR` in the text after Equation 4 |
+| `S` to `R` step function | `srstep` | Equation 1 |
+| Filament formation rate | `kfilament` | Equation 8 |
+| Filaments | `bact_filament` | Equation 9 |
+| Endotoxin from growth and killing | `endotoxin_transit_kill`, `endotoxin_transit_filament`, `endotoxin_released` | Equations 5, 6 and 10; one transit compartment each for killing of `S` and `F` (Figure 2) |
+| Observed CFU | `log_cfu` = log10(S + R + F) | Methods, after Equation 10 |
+| Observed endotoxin | `log_endotoxin` = log10(baseline + released) | Methods, last paragraph of "Modeling of endotoxin release" |
+
+# Simulation helpers
+
+Each experiment is one simulated subject. Cefuroxime is added as an amount
+(mg/L) into `central`. The model has two observation endpoints, so the
+observation rows name an ODE state (`bact_sensitive`) and carry `dvid`: 1 for
+`log_cfu`, 2 for `log_endotoxin`. Both observables come back as columns on
+every row.
+
+```{r helpers}
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), 1, 2, 4, 6)))
+
+# One experiment: dose rows from `doses` (time, amt; zero amounts and zero-row
+# frames give no dose rows), observation rows on `times`, and the
+# per-experiment covariates.
+make_experiment <- function(id, doses, times, mic, inoc, etx_bl,
+                            dynamic = 0, mix = 0, dvid = 1L) {
+  obs <- data.frame(
+    id = id, time = times, amt = NA_real_, evid = 0L,
+    cmt = "bact_sensitive", dvid = dvid
+  )
+  doses <- doses[doses$amt > 0, , drop = FALSE]
+  dose <- data.frame(
+    id = rep(id, nrow(doses)), time = doses$time, amt = doses$amt,
+    evid = rep(1L, nrow(doses)), cmt = rep("central", nrow(doses)),
+    dvid = rep(NA_integer_, nrow(doses))
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      MIC = mic,
+      INOC_LOG10CFU = inoc,
+      ENDOTOXIN_BL = etx_bl,
+      STUDY_CEFUROXIME_DYNAMIC = dynamic,
+      MIX_FAST_ELIM = mix
+    )
+}
+
+solve_typ <- function(events) {
+  as.data.frame(rxode2::rxSolve(
+    mod_typ, events,
+    returnType = "data.frame", useLinCmt = FALSE,
+    atol = 1e-10, rtol = 1e-10
+  ))
+}
+```
+
+# Static experiments (Figure 3)
+
+The static design is a constant cefuroxime concentration (`kdeg` only) from
+time 0. The starting inocula are the observed values in the Results; the
+baseline endotoxin concentrations are read from the first sample of each
+inoculum group in Figure 1 (about 10^0.2, 10^2 and 10^4 EU/mL). The model has
+no between-experiment variability, so the typical-value solve is the median
+of the paper's visual predictive check.
+
+```{r static-sim}
+static_design <- tidyr::expand_grid(
+  mic_multiple = c(0, 0.5, 1, 2, 10, 50),
+  inoc_cfu = c(3e3, 4e5, 4.5e7)
+) |>
+  mutate(
+    id = dplyr::row_number(),
+    inoc_idx = match(inoc_cfu, c(3e3, 4e5, 4.5e7)),
+    etx_bl = c(10^0.2, 10^2, 10^4)[inoc_idx],
+    inoc_label = factor(c("3e3", "4e5", "4.5e7")[inoc_idx],
+      levels = c("3e3", "4e5", "4.5e7")
+    )
+  )
+stopifnot(!anyNA(static_design$etx_bl))
+
+static_events <- dplyr::bind_rows(lapply(seq_len(nrow(static_design)), function(i) {
+  d <- static_design[i, ]
+  make_experiment(
+    id = d$id,
+    doses = data.frame(time = 0, amt = d$mic_multiple * 2),
+    times = obs_times, mic = 2, inoc = log10(d$inoc_cfu), etx_bl = d$etx_bl
+  )
+}))
+
+static_sim <- solve_typ(static_events) |>
+  left_join(static_design, by = "id") |>
+  mutate(exposure = factor(paste0(mic_multiple, "x MIC"),
+    levels = paste0(c(0, 0.5, 1, 2, 10, 50), "x MIC")
+  ))
+stopifnot(!anyNA(static_sim$log_cfu), !anyNA(static_sim$log_endotoxin))
+```
+
+```{r static-fig, fig.height = 7, fig.cap = "Replicates the medians of Figure 3 of Thorsted 2020: typical-value log10 CFU/mL (top) and log10 EU/mL (bottom) in the static experiments, by starting inoculum (columns) and cefuroxime concentration (colour). The dashed line is the 10 CFU/mL limit of detection."}
+static_long <- static_sim |>
+  select(time, inoc_label, exposure, log_cfu, log_endotoxin) |>
+  tidyr::pivot_longer(c(log_cfu, log_endotoxin), names_to = "output") |>
+  mutate(
+    output = factor(output,
+      levels = c("log_cfu", "log_endotoxin"),
+      labels = c("log10 CFU/mL", "log10 EU/mL")
+    ),
+    value = ifelse(output == "log10 CFU/mL", pmax(value, 0), value)
+  )
+ggplot(static_long, aes(time, value, colour = exposure)) +
+  geom_line() +
+  geom_hline(
+    data = data.frame(output = factor("log10 CFU/mL",
+      levels = levels(static_long$output)
+    ), y = 1),
+    aes(yintercept = y), linetype = "dashed", colour = "grey40"
+  ) +
+  facet_grid(output ~ inoc_label, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  labs(
+    x = "Time (h)", y = NULL, colour = "Cefuroxime",
+    title = "Static time-kill experiments, strain B09-118-22 (MIC 2 mg/L)"
+  ) +
+  theme_bw()
+```
+
+The Results describe the static data in three statements, each checked
+below on the typical-value solve:
+
+1. Untreated growth plateaus at the system capacity, `Bmax` = 1.42 x 10^8
+   CFU/mL (8.15 log10).
+2. "2x MIC [is] needed for a bactericidal effect with a medium/low start
+   inoculum and a reduced killing effect at a higher start inoculum."
+3. "The endotoxin level increased approximately 1 log-fold at high drug
+   exposures and significantly more in controls and 0.5x and 1x MIC
+   experiments." Figure 1 shows the contrast at the low and medium inocula;
+   at the high inoculum the 50x MIC experiments rose by about 1.5 log, more
+   than their controls (about 1 log), because killing a large inoculum
+   releases more endotoxin than the culture can add by growing to `Bmax`.
+
+```{r static-checks}
+at_time <- function(df, t) {
+  out <- df[abs(df$time - t) < 1e-9, , drop = FALSE]
+  stopifnot(nrow(out) == length(unique(df$id)))
+  out
+}
+static_summary <- at_time(static_sim, 0) |>
+  select(id, cfu0 = log_cfu, etx0 = log_endotoxin) |>
+  inner_join(
+    at_time(static_sim, 24) |>
+      select(id, inoc_label, mic_multiple, cfu24 = log_cfu, etx24 = log_endotoxin),
+    by = "id"
+  ) |>
+  mutate(
+    cfu_change = cfu24 - cfu0,
+    etx_rise = etx24 - etx0
+  )
+static_summary |>
+  arrange(inoc_label, mic_multiple) |>
+  transmute(
+    Inoculum = inoc_label, `x MIC` = mic_multiple,
+    `log10 CFU, 24 h` = round(pmax(cfu24, -1), 2),
+    `log10 CFU change` = round(pmax(cfu_change, -9), 2),
+    `log10 EU rise, 0-24 h` = round(etx_rise, 2)
+  ) |>
+  knitr::kable(caption = "Typical-value change from time 0 to 24 h in the static experiments (CFU below -1 log10 shown as -1).")
+
+get_row <- function(inoc, x) {
+  out <- static_summary[static_summary$inoc_label == inoc &
+    static_summary$mic_multiple == x, , drop = FALSE]
+  stopifnot(nrow(out) == 1L)
+  out
+}
+# Deterministic solves (no random effects), so the bounds below test
+# structure, not sampling: a mis-transcribed Bmax, EC50 or release constant
+# moves these values by far more than the margins.
+stopifnot(
+  # 1. Controls plateau at Bmax (8.15 log10) by 24 h from every inoculum.
+  all(abs(static_summary$cfu24[static_summary$mic_multiple == 0] -
+    log10(1.42e8)) < 0.15),
+  # 2. 2x MIC is bactericidal (>= 3 log10 kill) at the low and medium
+  #    inocula; at 10x MIC the high inoculum keeps > 10 CFU/mL at 24 h
+  #    while the medium inoculum is eradicated.
+  get_row("3e3", 2)$cfu24 < 1,
+  get_row("4e5", 2)$cfu_change < -3,
+  get_row("4.5e7", 10)$cfu24 > 1,
+  get_row("4e5", 10)$cfu24 < 0,
+  # 3. About 1 log endotoxin rise at 10x and 50x MIC, and a larger rise in
+  #    the controls at the low and medium inocula.
+  all(abs(static_summary$etx_rise[static_summary$mic_multiple >= 10] - 1.4) < 0.4),
+  get_row("3e3", 0)$etx_rise > get_row("3e3", 50)$etx_rise + 1,
+  get_row("4e5", 0)$etx_rise > get_row("4e5", 50)$etx_rise + 1
+)
+```
+
+# Dynamic experiments (Figure 4)
+
+In the kinetic system cefuroxime is added at 0 h and again at 12 h to a peak
+of 60 mg/L, and the pump washes out cefuroxime and released endotoxin at
+`kel`. Following the paper's mixture model, each simulated experiment is
+assigned to the atypical, faster-washout class (`MIX_FAST_ELIM = 1`) with
+probability 1 - 0.574 = 0.426. Residual error is the only other random
+component of the model, so a stochastic simulation of these two sources
+reproduces the paper's visual predictive check. The baseline endotoxin is
+read from Figure 4 (about 10^3.5 EU/mL for the MIC 2 strain and 10^2.3 EU/mL
+for the MIC 4 strain); controls ran for 6 h.
+
+```{r dynamic-sim}
+rxode2::rxSetSeed(2020)
+n_per_arm <- 200
+dyn_arms <- data.frame(
+  arm = c("0x MIC (MIC 2)", "0x MIC (MIC 4)", "30x MIC (MIC 2)", "15x MIC (MIC 4)"),
+  mic = c(2, 4, 2, 4),
+  dose = c(0, 0, 60, 60),
+  tmax = c(6, 6, 18, 18),
+  etx_bl = c(10^3.5, 10^2.3, 10^3.5, 10^2.3)
+)
+dyn_times <- function(tmax) seq(0, tmax, by = 0.5)
+
+dyn_design <- dyn_arms[rep(seq_len(nrow(dyn_arms)), each = n_per_arm), ]
+dyn_design$id <- seq_len(nrow(dyn_design))
+dyn_design$mix <- rbinom(nrow(dyn_design), 1, 1 - 0.574)
+
+dyn_events <- dplyr::bind_rows(lapply(seq_len(nrow(dyn_design)), function(i) {
+  d <- dyn_design[i, ]
+  doses <- data.frame(time = c(0, 12), amt = d$dose)
+  doses <- doses[doses$time < d$tmax, , drop = FALSE]
+  dplyr::bind_rows(
+    make_experiment(d$id, doses, dyn_times(d$tmax), d$mic, log10(2.5e6),
+      d$etx_bl,
+      dynamic = 1, mix = d$mix, dvid = 1L
+    ),
+    make_experiment(d$id, doses[0, ], dyn_times(d$tmax), d$mic, log10(2.5e6),
+      d$etx_bl,
+      dynamic = 1, mix = d$mix, dvid = 2L
+    )
+  )
+})) |>
+  arrange(id, time, desc(evid), dvid)
+
+dyn_sim <- as.data.frame(rxode2::rxSolve(
+  mod, dyn_events,
+  returnType = "data.frame", useLinCmt = FALSE, addDosing = FALSE
+))
+stopifnot(!anyNA(dyn_sim$sim), "CMT" %in% names(dyn_sim) || "dvid" %in% names(dyn_sim))
+```
+
+```{r dynamic-fig, fig.height = 6, fig.cap = "Replicates Figure 4 of Thorsted 2020: simulated median (line) and 2.5th-97.5th percentiles (band) of log10 CFU/mL (top) and log10 EU/mL (bottom) in the dynamic experiments, with the mixture of typical and faster pump washout and residual error. The dashed line is the 10 CFU/mL limit of detection."}
+dyn_obs <- dyn_sim |>
+  mutate(output = ifelse(CMT == min(CMT), "log10 CFU/mL", "log10 EU/mL")) |>
+  left_join(dyn_design[, c("id", "arm")], by = "id")
+dyn_q <- dyn_obs |>
+  group_by(arm, output, time) |>
+  summarise(
+    lo = quantile(sim, 0.025), med = median(sim), hi = quantile(sim, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(arm = factor(arm, levels = dyn_arms$arm))
+ggplot(dyn_q, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "seagreen", alpha = 0.3) +
+  geom_line(aes(y = med), linetype = "longdash") +
+  geom_hline(
+    data = data.frame(output = "log10 CFU/mL", y = 1),
+    aes(yintercept = y), linetype = "dashed", colour = "grey40"
+  ) +
+  facet_grid(output ~ arm, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 18, 6)) +
+  labs(x = "Time (h)", y = NULL) +
+  theme_bw()
+```
+
+The endpoint-to-row mapping in the figure relies on `CMT`: rxode2 numbers
+the two endpoints after the seven ODE states, in the order of the
+`~` lines (`log_cfu` first). The check below confirms that the rows taken as
+CFU match `log_cfu` and the others match `log_endotoxin`.
+
+```{r dynamic-mapping}
+cfu_rows <- dyn_obs$output == "log10 CFU/mL"
+stopifnot(
+  identical(mod$state, c(
+    "central", "bact_sensitive", "bact_resting", "bact_filament",
+    "endotoxin_transit_kill", "endotoxin_transit_filament", "endotoxin_released"
+  )),
+  sum(cfu_rows) == sum(!cfu_rows),
+  # The simulated observation is the prediction plus residual error, so its
+  # mean difference from the matching prediction column is near zero.
+  abs(mean(dyn_obs$sim[cfu_rows] - dyn_obs$log_cfu[cfu_rows])) < 0.05,
+  abs(mean(dyn_obs$sim[!cfu_rows] - dyn_obs$log_endotoxin[!cfu_rows])) < 0.05
+)
+```
+
+The typical-value solves of the two treated arms, one per mixture class,
+show what the mixture does: with the faster washout the bacteria regrow
+earlier and further before the second dose, and the second dose then kills
+more bacteria and filaments and releases more endotoxin.
+
+```{r dynamic-typical}
+dyn_typ_design <- tidyr::expand_grid(
+  arm = c("30x MIC (MIC 2)", "15x MIC (MIC 4)"),
+  mix = 0:1
+) |>
+  left_join(dyn_arms, by = "arm") |>
+  mutate(id = dplyr::row_number())
+dyn_typ <- dplyr::bind_rows(lapply(seq_len(nrow(dyn_typ_design)), function(i) {
+  d <- dyn_typ_design[i, ]
+  make_experiment(d$id, data.frame(time = c(0, 12), amt = d$dose),
+    dyn_times(18), d$mic, log10(2.5e6), d$etx_bl,
+    dynamic = 1, mix = d$mix
+  )
+})) |>
+  solve_typ() |>
+  left_join(dyn_typ_design[, c("id", "arm", "mix")], by = "id")
+
+dyn_typ_tab <- dyn_typ |>
+  filter(time %in% c(0, 4, 12, 18)) |>
+  mutate(
+    filament_pct = 100 * bact_filament / (bact_sensitive + bact_resting + bact_filament)
+  ) |>
+  select(arm, mix, time, log_cfu, log_endotoxin, filament_pct)
+dyn_typ_tab |>
+  mutate(across(c(log_cfu, log_endotoxin, filament_pct), ~ round(.x, 2))) |>
+  rename(
+    Arm = arm, `MIX_FAST_ELIM` = mix, `Time (h)` = time,
+    `log10 CFU/mL` = log_cfu, `log10 EU/mL` = log_endotoxin,
+    `Filaments (% of S + R + F)` = filament_pct
+  ) |>
+  knitr::kable(caption = "Typical-value dynamic experiments by mixture class.")
+
+dyn_at <- function(a, m, t) {
+  out <- dyn_typ_tab[dyn_typ_tab$arm == a & dyn_typ_tab$mix == m &
+    abs(dyn_typ_tab$time - t) < 1e-9, , drop = FALSE]
+  stopifnot(nrow(out) == 1L)
+  out
+}
+stopifnot(
+  # Rapid initial kill: Figure 4 medians fall from about 6.5 to about 3
+  # log10 CFU/mL by 4 h in both strains.
+  all(dyn_typ_tab$log_cfu[dyn_typ_tab$time == 4] < 4),
+  all(dyn_typ_tab$log_cfu[dyn_typ_tab$time == 4] > 2),
+  # Regrowth before the second dose (Figure 4: about 4.5 to 7 log10 at 12 h),
+  # higher with the faster washout.
+  all(dyn_typ_tab$log_cfu[dyn_typ_tab$time == 12] > 4),
+  dyn_at("30x MIC (MIC 2)", 1, 12)$log_cfu > dyn_at("30x MIC (MIC 2)", 0, 12)$log_cfu + 1,
+  # The second dose raises endotoxin after 12 h in the faster-washout class.
+  dyn_at("30x MIC (MIC 2)", 1, 18)$log_endotoxin >
+    dyn_at("30x MIC (MIC 2)", 1, 12)$log_endotoxin + 0.5,
+  dyn_at("15x MIC (MIC 4)", 1, 18)$log_endotoxin >
+    dyn_at("15x MIC (MIC 4)", 1, 12)$log_endotoxin + 0.5
+)
+```
+
+# Cefuroxime washout (PKNCA)
+
+The only pharmacokinetics in the model is the first-order loss of
+cefuroxime from the medium. In the dynamic system the Methods state that
+`kel` = 0.462 1/h plus `kdeg` = 0.026 1/h gives a half-life of 1.42 h; the
+atypical class washes out at 1.36 x `kel`. The static system loses
+cefuroxime only by degradation (half-life ln 2 / 0.026 = 26.7 h). PKNCA
+recovers the half-life from the simulated concentrations after the first
+dose.
+
+```{r pknca}
+pk_design <- data.frame(
+  id = 1:3,
+  treatment = c("static", "dynamic, typical kel", "dynamic, faster kel"),
+  dynamic = c(0, 1, 1),
+  mix = c(0, 0, 1)
+)
+pk_events <- dplyr::bind_rows(lapply(seq_len(nrow(pk_design)), function(i) {
+  d <- pk_design[i, ]
+  make_experiment(d$id, data.frame(time = 0, amt = 60), seq(0, 12, by = 0.25),
+    mic = 2, inoc = log10(2.5e6), etx_bl = 1,
+    dynamic = d$dynamic, mix = d$mix
+  )
+}))
+pk_sim <- solve_typ(pk_events) |>
+  left_join(pk_design[, c("id", "treatment")], by = "id") |>
+  select(id, treatment, time, Cc = central)
+
+pk_conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::bind_rows(
+    pk_sim |> dplyr::distinct(id, treatment) |> mutate(time = 0, Cc = 60)
+  ) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+pk_dose <- pk_design |> transmute(id, treatment, time = 0, amt = 60)
+
+conc_obj <- PKNCA::PKNCAconc(pk_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(pk_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_pk <- data.frame(
+  treatment = c("static", "dynamic, typical kel", "dynamic, faster kel"),
+  cmax = 60,
+  half.life = c(log(2) / 0.026, 1.42, log(2) / (0.462 * 1.36 + 0.026))
+)
+pk_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  pk_cmp,
+  caption = paste(
+    "Simulated cefuroxime half-life vs the Methods (1.42 h, dynamic system)",
+    "and the closed-form values for the static system and the faster-washout",
+    "class. * differs by >20%."
+  )
+)
+
+hl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  select(treatment, half.life = PPORRES) |>
+  inner_join(published_pk[, c("treatment", "half.life")],
+    by = "treatment", suffix = c("_sim", "_ref")
+  )
+stopifnot(nrow(hl) == 3L)
+# Monoexponential decay solved at tight tolerance, so this is a closed-form
+# check; the Methods' 1.42 h is itself rounded to two decimals.
+stopifnot(all(abs(hl$half.life_sim / hl$half.life_ref - 1) < 0.005))
+```
+
+# Closed-form checks
+
+```{r closed-form}
+p <- as.list(mod$theta)
+stopifnot(
+  # Results: one transit compartment with a mean transit time of 7.63 h.
+  abs(1 / exp(p$lktretx) - 7.63) < 0.01,
+  # Discussion: release per killed filament is 46 times that per killed
+  # susceptible bacterium.
+  abs(exp(p$lkfketx) / exp(p$lkketx) - 46) < 0.5,
+  # Results: the atypical class has a 36% higher kel.
+  abs(p$offset - 1.36) < 1e-12
+)
+```
+
+# Simulations not reproduced
+
+Figure 5 predicts endotoxin release during clinical cefuroxime regimens
+(750 mg as a 4-min infusion followed by 3000 mg/24 h continuous infusion,
+750 mg every 6 h, and 750 or 1500 mg every 8 h) against pathogens with MICs
+of 2, 8 and 32 mg/L at an inoculum of 10^6 CFU/mL. It drives this model with
+the unbound concentrations of the cefuroxime population PK model of
+Asin-Prieto et al. 2015 (fraction unbound 0.67), with `kel` for endotoxin set
+to zero. That PK model is not in nlmixr2lib, so Figure 5 is not reproduced
+here. A user who has a cefuroxime PK model can feed its unbound
+concentration in place of `central` to make the same prediction; with
+`STUDY_CEFUROXIME_DYNAMIC = 0` the model's own endotoxin washout is already
+zero, but `central` would then decay only at `kdeg`.
+
+# Assumptions and deviations
+
+* **EC50 for other MICs.** Table 1 gives separate EC50 estimates for MIC 2
+  (2.93 mg/L) and MIC 4 (4.88 mg/L). For other MICs the paper scales EC50 in
+  proportion to the MIC (Discussion; Figure 5) but does not say from which
+  estimate. The model scales from the MIC 2 estimate for MIC below 3 mg/L and
+  from the MIC 4 estimate at 3 mg/L and above, so both fitted values are
+  reproduced exactly.
+* **Observed CFU include filaments.** The Methods define the observed
+  bacterial counts as `S + R + F`, and the model follows that. The same
+  sentence says that the growth of `F` "would not contribute to the observed
+  bacterial counts" but represents biomass. Taken literally the two
+  statements conflict, because `F` grows at `kgrowth` in Equation 9. The
+  model follows the explicit `S + R + F`. In the static experiments
+  filaments stay negligible (the cefuroxime concentrations sit outside the
+  window around 5.9 x MIC). In the dynamic experiments they make up 15-58%
+  of the typical-value count after the first washout (table above).
+* **Mixture as a covariate.** The estimated mixture fraction (`Mix` = 0.574,
+  experiments with typical `kel`) is carried as the binary covariate
+  `MIX_FAST_ELIM`, with the faster class at 1. Draw it as Bernoulli(0.426)
+  per dynamic experiment for population simulation, as done above.
+* **Pump elimination applies to cefuroxime and released endotoxin only.**
+  Figure 2 draws `kel` on the cefuroxime and released-endotoxin
+  compartments, not on the transit compartments or on the observed
+  baseline, which the Methods add as a constant. The model follows the
+  figure. The paper's separate growth, kill and filament-kill endotoxin
+  states (`G`, `K`, `FK`) are summed into one released pool, which is
+  equivalent because they share the same washout.
+* **Residual error.** The CFU fit split the residual into a sample-level
+  and a replicate-plate variance (NONMEM L2). A single simulated count per
+  sample carries both, so the model uses one additive log10 SD,
+  `sqrt(0.409 + 0.0363)`. The paper's handling of counts below the limit of
+  detection (M3) is an estimation device and is not part of the model.
+* **Experimental inputs read from figures.** The baseline endotoxin
+  concentrations used in the simulations above are read from Figures 1 and
+  4; the model takes the observed baseline of each experiment as the
+  `ENDOTOXIN_BL` covariate, as the paper did.
+* **Natural-death endotoxin release.** Equation 7 (release from natural
+  death, `kD,ETX`) was tested but omitted from the final model (Results), so
+  it is not included.

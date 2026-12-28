@@ -1,0 +1,36 @@
+names:
+- CONMED_CZP
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking clonazepam (CZP) as a concomitant antiepileptic
+  drug at the observation, 0 = no concomitant clonazepam. Clonazepam is a 1,4-benzodiazepine
+  anticonvulsant; it is not an enzyme inducer, so where it carries a coefficient the
+  mechanism is usually pharmacodynamic (additive or antagonistic seizure control)
+  rather than a clearance interaction. Time-varying when clonazepam starts / stops
+  within the observation window; time-fixed when the source paper analyses chronic-maintenance
+  cohorts whose antiseizure therapy is stable across the analysis window.
+reference_category: 0 (no concomitant clonazepam).
+source_aliases:
+- alias: CZP
+  note: '`CZP` -- used in `Nakashima_2015_valproic_acid.R` (Nakashima 2015 Eq 6 and
+    Table 3 intercept row `CZP`) and in `Nakashima_2015_valproic_acid_ge19y.R` (Nakashima
+    2015 Eq 8).'
+  from: bullet
+example_models:
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_ge19y.R
+notes: 'Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes;
+  use it when a paper estimates a separate clonazepam effect distinct from the pooled
+  EIAED / AED class effect. Distinct from the broader [[CONMED_EIAED]] (any enzyme-inducing
+  AED) and [[CONMED_AED]] (any concomitant AED); clonazepam is NOT enzyme-inducing
+  and must not be folded into `CONMED_EIAED`. **This is a PD (efficacy) covariate
+  in its founding source, not a clearance covariate** -- clonazepam was not retained
+  on valproate CL/F in the upstream PK model (Ogusu 2014), and Nakashima 2015 retained
+  it only on the efficacy logit. The founding authors state the mechanism is unclear
+  (Nakashima 2015 Discussion: "the mechanisms underlying the association between the
+  co-administration of CZP and the probability of a more than 50% reduction in seizure
+  frequency are currently unclear"), so do not read a directional pharmacological
+  prior into the sign.'
+gloss: canonical for concomitant clonazepam coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,23 @@
+names:
+- DIS_DMD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with Duchenne muscular dystrophy (DMD), 0 = non-DMD subject
+  (healthy volunteer or other reference cohort). Time-fixed per subject.
+reference_category: 0 (non-DMD subject; the complement group is the reference cohort
+  the source analysis pools alongside the DMD population -- typically healthy adult
+  volunteers).
+source_aliases:
+- alias: SPOP
+  note: '`SPOP` (Wojciechowski 2022 study-population indicator with the same orientation:
+    1 = DMD pediatric patient, 0 = healthy adult volunteer).'
+  from: header
+example_models:
+- Wojciechowski_2022_domagrozumab.R
+- Hajjar_2018_DMD_6MWT.R
+notes: 'Used when a population PK/PD model pools DMD patients with a non-DMD reference
+  population and DMD disease status is retained as a covariate. Scope: specific because
+  the reference category is paper-defined.'
+gloss: canonical for Duchenne muscular dystrophy patient indicator
+section: Disease state (cross-population indicators)

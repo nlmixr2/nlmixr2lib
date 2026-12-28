@@ -1,0 +1,36 @@
+names:
+- PFMDR1_86Y
+type: binary
+scope: specific
+units: (binary)
+description: 'Plasmodium falciparum pfmdr1 codon-86 tyrosine mutant indicator (1 =
+  single-copy pfmdr1 with the 86Y mutation, Simpson 2013 Genotype 2; 0 = otherwise).
+  Time-fixed per parasite isolate. This is a parasite-genome indicator (not host pharmacogenetics):
+  the "subject" in the NLME framework is a clinical P. falciparum isolate, not a human
+  patient.'
+reference_category: 0 = Simpson 2013 Genotype 1 single-copy wild-type 86N/1042N (when
+  all four PFMDR1 indicators are 0). The four PFMDR1 indicators are mutually exclusive
+  in the Simpson 2013 cohort (Thai pfmdr1 point mutations occur almost exclusively
+  on single-copy parasites; amplifications occur exclusively on WT 86N/1042N parasites).
+source_aliases:
+- alias: X1
+  note: '`X1` -- used in `Simpson_2013_artesunate.R`, `Simpson_2013_chloroquine.R`,
+    `Simpson_2013_lumefantrine.R`, `Simpson_2013_mefloquine.R` (per-isolate Genotype-2
+    indicator).'
+  from: bullet
+example_models:
+- Simpson_2013_artesunate.R
+- Simpson_2013_chloroquine.R
+- Simpson_2013_lumefantrine.R
+- Simpson_2013_mefloquine.R
+notes: Specific scope because the canonical name is a parasite-genome covariate tied
+  to the Simpson 2013 in-vitro antimalarial study design. Explicitly DISTINCT from
+  the human host-pharmacogenetics `ABCB1_*` canonicals (ABCB1 / MDR1 is the human
+  P-glycoprotein efflux-transporter gene; pfmdr1 is the orthologous P. falciparum
+  multidrug-resistance transporter). Member of the four-member mutually-exclusive
+  `PFMDR1_*` Simpson 2013 genotype set (`PFMDR1_86Y`, `PFMDR1_1042D`, `PFMDR1_CN2`,
+  `PFMDR1_CN3PLUS`), with single-copy WT 86N/1042N as the all-zero reference. Future
+  pfmdr1-genotype antimalarial extractions should reuse this set or register sibling
+  parasite-genome canonicals.
+gloss: canonical for P. falciparum pfmdr1 codon-86 tyrosine mutant indicator
+section: Pharmacogenomic SNPs

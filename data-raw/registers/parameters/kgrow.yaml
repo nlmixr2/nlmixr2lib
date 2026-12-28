@@ -1,0 +1,23 @@
+names:
+- kgrow
+type: paper-named-param
+role: 'First-order growth / net-multiplication rate constant of a paper-mechanistic
+  proliferating state (1 / time). Founding use: fixed net asexual-parasite growth
+  rate `kgrow = ln(10) / 48 = 0.0479 /h` for a Plasmodium falciparum life-cycle model
+  in which parasites multiply 10-fold per 48-h intraerythrocytic cycle (Hien 2017
+  Table 3 row `K_grow (1/h) = 0.0479 fix`). Inside `model` the bare name is `kgrow`;
+  the log-transformed `lkgrow` form is used in `ini` when the rate itself is log-parameterised
+  (typical for positivity constraint).'
+source_aliases:
+- alias: K_grow
+  note: '`K_grow`, `Kgrow` -- Hien 2017 notation.'
+  from: bullet
+example_models: Hien_2017_cipargamin.R
+notes: Mechanistically distinct from `p` (generic proliferation / growth-rate constant,
+  TGI-family) in that `kgrow` is specifically a life-cycle-anchored multiplication
+  rate constrained by an independently-known cycle time and per-cycle amplification
+  factor -- typically fixed rather than estimated. Also distinct from `kin` / `ksyn`
+  (zero-order production rates into a turnover pool) because `kgrow` is a first-order
+  growth rate proportional to the state itself.
+gloss: canonical growth-rate parameter
+section: Paper-named mechanistic parameters
