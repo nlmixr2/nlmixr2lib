@@ -21,6 +21,18 @@ articleStateDoses <- rbind(
     reason = "a bolus that sets the damaged AT1 and AT2 cell counts to scenario U3's value at infection"
   ),
   data.frame(
+    model = "Schirm_2020_erythropoiesis_iron",
+    state = c(
+      "CRET",
+      "CERYrnd",
+      paste0("CERYage", 1:10),
+      "CFeRET",
+      "CFeERYrnd",
+      paste0("CFeERYage", 1:10)
+    ),
+    reason = "signed boluses that remove ~10% of each circulating red-cell state (and the iron it carries) to model a blood donation / phlebotomy (Kiss; Figure 4)"
+  ),
+  data.frame(
     model = "Decrane_2023_oxyfluorfen_rat",
     state = "t4_serum",
     reason = "a signed bolus that displaces serum T4 from its baseline"
