@@ -1,0 +1,614 @@
+---
+title: "Cefazolin (Murray 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefazolin (Murray 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Murray_2025_cefazolin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Murray_2025_cefazolin"))$description`
+* Article: [J Antimicrob Chemother 2025;80(2):347-353](https://doi.org/10.1093/jac/dkae397) (open access, PMC11787891)
+* Supplement: Table S1 (exclusion criteria only; no additional PK parameter values or model equations).
+
+Murray 2025 evaluated a single subcutaneous (SC) infusion of cefazolin against
+each patient's established intravenous (IV) regimen in a prospective,
+self-controlled cross-over trial, and fitted a one-compartment population PK
+model to unbound (free) plasma cefazolin concentrations from both routes. The
+SC dose (diluted in 50 mL normal saline and gravity-fed into the lower anterior
+abdominal wall over approximately 30 min, followed by a 10-20 mL saline flush)
+enters a `depot` compartment with bioavailability `fdepot` and first-order
+absorption `ka`, while IV infusions enter `central` directly (Figure 1 of the
+paper). All doses in the model are expressed as **cefazolin base** (2 g
+cefazolin sodium = 1.908 g = 1908 mg cefazolin base).
+
+# Population
+
+Fifteen clinically stable adult inpatients (all male; 27 screened) admitted to
+Fiona Stanley Hospital, Western Australia, who were already receiving IV
+cefazolin completed the cross-over study (14 treated for diabetes-related foot
+infections and 1 for *Staphylococcus aureus* infective endocarditis; Results,
+'Baseline characteristics'). Median (IQR) age was 62 (51-75) years, total body
+weight was 96 (90-115) kg, BMI was 29.7 (27.1-35.6) kg/m^2 (6 of 15, or 40%,
+had BMI >= 30 kg/m^2), serum creatinine was 75 (58-122) umol/L, and
+Cockcroft-Gault creatinine clearance was 98 (66-153) mL/min. Twelve patients
+(80%) received 2 g every 8 h, two (13%) every 12 h, and one (7%) every 6 h;
+two participants received incomplete SC infusions (1.4 g and 1.8 g). Across all
+15 participants, 175 venous plasma samples were collected and 167 unbound
+cefazolin concentrations were included in the NONMEM 7.5.1 (FOCE-I) analysis
+(6 samples were below the 1.0 mg/L limit of quantification and 3 had
+insufficient volume).
+
+The same information is available programmatically via
+`readModelDb("Murray_2025_cefazolin")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Murray_2025_cefazolin.R` carries
+an inline provenance comment. The table below collects the parameter and
+equation origins in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at CRCL = 100 mL/min) | `log(19.6)` L/h | Table 1 'CLCLCR (L.h-1)' = 19.6 (RSE 8%); Results 'CL (L/h) = 19.6 x (CLCR/100)' |
+| `lvc` (Vc at WT = 70 kg) | `log(48.7)` L | Table 1 'Vc, (L) 70 kg-1' = 48.7 (RSE 7%) |
+| `lfdepot` (SC bioavailability, F_SC) | `log(0.744)` | Table 1 'FSC' = 0.744 (RSE 7%); Discussion 'Bioavailability was 0.744' |
+| `lka` (SC absorption rate, BMI < 30 kg/m^2) | `log(0.759)` 1/h | Table 1 'KaSC (h-1)' = 0.759 (RSE 18%) |
+| `e_bmi_ka` (fractional change in Ka for BMI >= 30 kg/m^2) | `-0.598` | Table 1 'KaSC,BMI (%)' = 59.8 (RSE 16%); Results: BMI >= 30 increases absorption time (1/Ka) 2.5-fold (`1 / (1 - 0.598) = 2.49`) |
+| `e_crcl_cl` | `fixed(1)` | Results 'CL (L/h) = 19.6 x (CLCR/100)' (linear through origin, no exponent estimated) |
+| `e_wt_vc` | `fixed(1)` | Methods / Results (a priori allometric exponent 1 on V); Table 1 'Vc, (L) 70 kg-1' |
+| `etalcl` | `0.291^2 = 0.084681` | Table 1 IIV 'CLCLCR' = 29.1% (shrinkage 3%, RSE 15%); footnote `100% x sqrt(variability estimate)` |
+| `etalvc` | `0.212^2 = 0.044944` | Table 1 IIV 'Vc' = 21.2% (shrinkage 12%, RSE 20%) |
+| `etalfdepot` | `0.164^2 = 0.026896` | Table 1 IIV 'FSC' = 16.4% (shrinkage 24%, RSE 50%) |
+| `etalka` | `0.342^2 = 0.116964` | Table 1 IIV 'KaSC' = 34.2% (shrinkage 19%, RSE 37%) |
+| `propSd` | `0.158` | Table 1 Residual errors 'Prop (%)' = 15.8 (shrinkage 15%, RSE 1%) |
+| `CL = 19.6 x (CRCL / 100)` | n/a | Results, 'PK modelling' (WT removed from CL once Cockcroft-Gault CLCR was added) |
+| `Vc = 48.7 x (WT / 70)` | n/a | Methods / Results, 'PK modelling'; Table 1 |
+| `Ka = 0.759 x (1 - 0.598 x I(BMI >= 30))` | n/a | Results, 'PK modelling'; Table 1 |
+| One-compartment ODE with SC `depot` -> `central` | n/a | Methods and Figure 1 |
+| Dose conversion: 2 g cefazolin sodium = 1908 mg base | n/a | Methods, 'Population PK modelling' |
+
+# Virtual cohort
+
+Original observed data are not publicly available. Following the paper's
+simulation section (Methods, 'Population PK modelling'), we simulate four
+steady-state regimens across a virtual cohort of 200 subjects per regimen with
+covariates drawn uniformly across the reported study IQRs (WT: 90-115 kg;
+CRCL: 66-153 mL/min) and 40% of subjects having BMI >= 30 kg/m^2 (matching the
+6 of 15 cohort proportion). All doses are converted to cefazolin base
+(`0.954 * sodium dose`: 1908 mg for 2 g, 2862 mg for 3 g, and 5724 mg for 6 g).
+Steady-state concentrations are evaluated over 24-48 h (displayed as 0-24 h at
+steady state), matching the paper's 24 h run-in.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for covariate draws. rxode2's per-thread RNG
+# streams vary with solver thread count, so downstream assertions on cohort
+# outputs are written to hold across any draw the model can produce.
+set.seed(202502)
+
+n_per_arm <- 200L
+base_factor <- 1908 / 2000 # 2 g cefazolin sodium = 1.908 g cefazolin base
+
+make_regimen_cohort <- function(n, treatment, dose_sodium_mg, ii, addl,
+                                cmt, dur, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = stats::runif(n, 90, 115),
+    CRCL = stats::runif(n, 66, 153),
+    BMI = ifelse(seq_len(n) <= round(0.4 * n), stats::runif(n, 30, 38), stats::runif(n, 25, 29.9)),
+    treatment = treatment
+  ) |>
+    dplyr::mutate(bmi_group = ifelse(BMI >= 30, "BMI >= 30 kg/m^2", "BMI < 30 kg/m^2"))
+
+  dose_times <- seq(0, by = ii, length.out = addl + 1L)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = dose_sodium_mg * base_factor,
+      cmt = cmt,
+      dur = dur
+    )
+
+  obs_times <- sort(unique(c(seq(24, 48, by = 0.2), 24.05, 24.5, 32.05, 32.5, 36.5, 40.05, 40.5)))
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      dur = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(
+  make_regimen_cohort(n_per_arm, "IV 2 g q8h",  2000, ii = 8,  addl = 5L, cmt = "central", dur = 0.05, id_offset = 0L),
+  make_regimen_cohort(n_per_arm, "SC 2 g q8h",  2000, ii = 8,  addl = 5L, cmt = "depot",   dur = 0.5,  id_offset = 200L),
+  make_regimen_cohort(n_per_arm, "SC 3 g q12h", 3000, ii = 12, addl = 3L, cmt = "depot",   dur = 0.5,  id_offset = 400L),
+  make_regimen_cohort(n_per_arm, "SC 6 g CI",   6000, ii = 24, addl = 1L, cmt = "depot",   dur = 24,   id_offset = 600L)
+)
+
+# Confirm disjoint subject IDs across regimens
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Murray_2025_cefazolin")
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "bmi_group")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_ss = time - 24,
+    treatment = factor(
+      treatment,
+      levels = c("IV 2 g q8h", "SC 2 g q8h", "SC 3 g q12h", "SC 6 g CI")
+    )
+  )
+
+# Numeric non-negativity check
+stopifnot(all(!is.na(sim_ss$Cc)))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+```
+
+We also run a deterministic (`rxode2::zeroRe()`) typical-value single-dose
+simulation at the model reference covariates (`WT = 70 kg`, `CRCL = 100 mL/min`)
+to check the closed-form structural identities (elimination half-life `t1/2`,
+IV clearance `Dose / AUC_inf`, SC bioavailability `F_SC`, and the 2.5-fold
+absorption slowdown for `BMI >= 30 kg/m^2`).
+
+```{r simulate-typical}
+mod_typical <- mod |> rxode2::zeroRe()
+
+obs_sd <- sort(unique(c(
+  0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24
+)))
+
+make_typical_sd <- function(id, treatment, bmi, cmt, dur) {
+  dose_row <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = 1908, cmt = cmt, dur = dur,
+    WT = 70, CRCL = 100, BMI = bmi, treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = id, time = obs_sd, evid = 0L, amt = NA_real_, cmt = "central", dur = 0,
+    WT = 70, CRCL = 100, BMI = bmi, treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_typical <- dplyr::bind_rows(
+  make_typical_sd(1L, "IV 2 g (ref)",            25, "central", 0.05),
+  make_typical_sd(2L, "SC 2 g (BMI < 30)",       25, "depot",   0.5),
+  make_typical_sd(3L, "SC 2 g (BMI >= 30)",      35, "depot",   0.5)
+)
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 4: Steady-state unbound cefazolin profiles over 24 h
+
+```{r figure-4}
+# Replicates Figure 4 of Murray 2025: simulated mean (with 95% CI of the mean)
+# steady-state unbound cefazolin concentrations over 24 h across four regimens.
+fig4_df <- sim_ss |>
+  dplyr::filter(time_ss >= 0, time_ss <= 24) |>
+  dplyr::group_by(treatment, time_ss) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    se_cc = stats::sd(Cc) / sqrt(dplyr::n()),
+    lo = mean_cc - 1.96 * se_cc,
+    hi = mean_cc + 1.96 * se_cc,
+    .groups = "drop"
+  )
+
+ggplot(fig4_df, aes(x = time_ss, y = mean_cc, colour = treatment, fill = treatment, linetype = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    "IV 2 g q8h"  = "black",
+    "SC 2 g q8h"  = "black",
+    "SC 3 g q12h" = "red3",
+    "SC 6 g CI"   = "blue3"
+  )) +
+  scale_fill_manual(values = c(
+    "IV 2 g q8h"  = "grey50",
+    "SC 2 g q8h"  = "grey60",
+    "SC 3 g q12h" = "red3",
+    "SC 6 g CI"   = "blue3"
+  )) +
+  scale_linetype_manual(values = c(
+    "IV 2 g q8h"  = "solid",
+    "SC 2 g q8h"  = "dashed",
+    "SC 3 g q12h" = "solid",
+    "SC 6 g CI"   = "solid"
+  )) +
+  scale_x_continuous(breaks = c(0, 8, 16, 24)) +
+  coord_cartesian(ylim = c(0, 40)) +
+  labs(
+    x = "Time at steady state (h)",
+    y = "Unbound cefazolin concentration (mg/L)",
+    colour = "Regimen",
+    fill = "Regimen",
+    linetype = "Regimen",
+    title = "Figure 4 -- Steady-state unbound cefazolin profiles (mean and 95% CI)",
+    caption = "Replicates Figure 4 of Murray 2025 (virtual cohort, n = 200 per regimen)."
+  ) +
+  theme_bw()
+```
+
+The simulated steady-state profiles reproduce the peak, trough, and timing of
+all four curves in Figure 4 of Murray 2025: IV 2 g q8h peaks near 30-32 mg/L
+and falls to a trough near 3.5-4.0 mg/L; SC 2 g q8h has a lower peak (~12-13
+mg/L near 2 h post-dose) and higher trough (~5 mg/L); SC 3 g q12h peaks near
+15-16 mg/L with a trough near 3 mg/L; and SC 6 g continuous infusion holds
+steady near 9 mg/L.
+
+## Figure 5: Probability of target attainment (90% fT > MIC)
+
+```{r figure-5}
+# Replicates Figure 5 of Murray 2025: PTA defined as unbound cefazolin
+# exceeding MIC for at least 90% of the steady-state dosing interval.
+mics <- c(0.25, 0.5, 1, 2, 4)
+tau_map <- c(
+  "IV 2 g q8h"  = 8,
+  "SC 2 g q8h"  = 8,
+  "SC 3 g q12h" = 12,
+  "SC 6 g CI"   = 24
+)
+
+pta_df <- lapply(names(tau_map), function(reg) {
+  tau_i <- tau_map[[reg]]
+  sub <- sim_ss |>
+    dplyr::filter(as.character(treatment) == reg, time_ss >= 0, time_ss <= tau_i)
+  tibble::tibble(
+    treatment = factor(reg, levels = names(tau_map)),
+    MIC = mics,
+    PTA = vapply(mics, function(m) {
+      ft <- tapply(sub$Cc > m, sub$id, mean)
+      mean(ft >= 0.90) * 100
+    }, numeric(1))
+  )
+}) |>
+  dplyr::bind_rows()
+
+ggplot(pta_df, aes(x = MIC, y = PTA, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c(
+    "IV 2 g q8h"  = "black",
+    "SC 2 g q8h"  = "black",
+    "SC 3 g q12h" = "red3",
+    "SC 6 g CI"   = "blue3"
+  )) +
+  scale_linetype_manual(values = c(
+    "IV 2 g q8h"  = "solid",
+    "SC 2 g q8h"  = "dashed",
+    "SC 3 g q12h" = "solid",
+    "SC 6 g CI"   = "solid"
+  )) +
+  scale_x_continuous(breaks = c(0.25, 1, 2, 3, 4)) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Minimum inhibitory concentration (mg/L)",
+    y = "Probability of target attainment (fT > 90% MIC, %)",
+    colour = "Regimen",
+    linetype = "Regimen",
+    title = "Figure 5 -- Probability of target attainment across MICs",
+    caption = "Replicates Figure 5 of Murray 2025 (virtual cohort, n = 200 per regimen)."
+  ) +
+  theme_bw()
+```
+
+Consistent with the paper's key pharmacodynamic findings, SC 2 g q8h achieves
+higher PTA than IV 2 g q8h across MICs 0.25-4 mg/L despite 74.4% SC
+bioavailability, SC 3 g q12h closely tracks IV 2 g q8h, and SC 6 g continuous
+infusion achieves superior PTA to standard IV dosing at all MICs. (Note that
+at MIC = 4 mg/L our steady-state continuous infusion curve stays above SC 2 g
+q8h as required mathematically for equal daily SC doses at steady state; see
+Assumptions and deviations for discussion of Figure 5's crossover at MIC = 4
+mg/L.)
+
+## Effect of BMI >= 30 kg/m^2 on SC absorption
+
+```{r bmi-effect}
+ggplot(sim_typical, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after single 2 g cefazolin sodium (1908 mg base) dose (h)",
+    y = "Unbound cefazolin concentration (mg/L)",
+    colour = "Typical profile",
+    title = "Typical-value single-dose profiles (WT = 70 kg, CRCL = 100 mL/min)",
+    caption = "Illustrates the 59.8% Ka reduction (2.5-fold longer 1/Ka) for BMI >= 30 kg/m^2."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose typical-value PKNCA and structural verification
+
+We run PKNCA on the deterministic typical-value single-dose profiles (`WT = 70
+kg`, `CRCL = 100 mL/min`, 1908 mg cefazolin base) to confirm the elimination
+half-life (`1.7 h` reported in Methods), total clearance (`19.6 L/h`), and
+absolute SC bioavailability (`0.744`, Table 1).
+
+```{r pknca-typical}
+sim_typ_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for each (id, treatment)
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- events_typical |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_sd)
+)
+
+typ_tbl <- as.data.frame(nca_typ_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Deterministic structural checks (rtol = 1e-10, atol = 1e-12)
+iv_row <- typ_tbl |> dplyr::filter(treatment == "IV 2 g (ref)")
+sc_lo  <- typ_tbl |> dplyr::filter(treatment == "SC 2 g (BMI < 30)")
+sc_hi  <- typ_tbl |> dplyr::filter(treatment == "SC 2 g (BMI >= 30)")
+
+# Analytic reference: t1/2 = ln(2) * 48.7 / 19.6 = 1.722 h (paper states 1.7 h);
+# AUCinf(IV) = 1908 / 19.6 = 97.35 mg*h/L; F_SC = 0.744.
+stopifnot(abs(iv_row$half.life - log(2) * 48.7 / 19.6) / (log(2) * 48.7 / 19.6) < 0.02)
+stopifnot(abs(iv_row$aucinf.obs - 1908 / 19.6) / (1908 / 19.6) < 0.02)
+stopifnot(abs((sc_lo$aucinf.obs / iv_row$aucinf.obs) - 0.744) < 0.02)
+stopifnot(abs((sc_hi$aucinf.obs / iv_row$aucinf.obs) - 0.744) < 0.02)
+stopifnot(sc_hi$tmax > sc_lo$tmax)
+stopifnot(sc_hi$cmax < sc_lo$cmax)
+
+typ_tbl |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Typical profile" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA summary (WT = 70 kg, CRCL = 100 mL/min, 1908 mg cefazolin base)."
+  )
+```
+
+## Comparison against published model-derived half-life
+
+Murray 2025 does not tabulate observed clinical NCA metrics, but reports a
+model-derived terminal half-life of 1.7 h (Methods, 'Population PK modelling').
+The combined comparison table below pairs the simulated typical-value IV
+single-dose PKNCA half-life against that published value.
+
+```{r nca-compare}
+published_ref <- tibble::tibble(
+  treatment = "IV 2 g (ref)",
+  half.life = 1.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published half-life. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Steady-state virtual-cohort PKNCA across regimens
+
+We also summarize steady-state PKNCA exposure metrics over one dosing interval
+(`tau = 8 h` for q8h regimens, `12 h` for q12h, and `24 h` for continuous
+infusion) across the 200-subject-per-regimen virtual cohort.
+
+```{r pknca-ss}
+# Shift steady-state window to 0..tau so every regimen has a time = 0 anchor
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    tau = tau_map[as.character(treatment)]
+  ) |>
+  dplyr::filter(time_ss >= 0, time_ss <= tau) |>
+  dplyr::select(id, time = time_ss, Cc, treatment)
+
+# Defensive time = 0 guarantee
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L, time == 24) |>
+  dplyr::mutate(
+    time = 0,
+    treatment = factor(
+      treatment,
+      levels = c("IV 2 g q8h", "SC 2 g q8h", "SC 3 g q12h", "SC 6 g CI")
+    )
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- tibble::tibble(
+  treatment = factor(names(tau_map), levels = names(tau_map)),
+  start = 0,
+  end = unname(tau_map),
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "tmax", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, cmin, tmax, auclast, cav)
+
+# Broad cohort-level sanity checks that hold across any thread count / seed:
+# SC 2 g q8h has lower median Cmax and higher median Cmin than IV 2 g q8h
+cmax_iv  <- ss_summary$cmax[ss_summary$treatment == "IV 2 g q8h"]
+cmax_sc2 <- ss_summary$cmax[ss_summary$treatment == "SC 2 g q8h"]
+cmin_iv  <- ss_summary$cmin[ss_summary$treatment == "IV 2 g q8h"]
+cmin_sc2 <- ss_summary$cmin[ss_summary$treatment == "SC 2 g q8h"]
+stopifnot(cmax_sc2 < cmax_iv)
+stopifnot(cmin_sc2 > cmin_iv)
+
+ss_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median Cmax,ss (mg/L)" = cmax,
+    "Median Cmin,ss (mg/L)" = cmin,
+    "Median Tmax,ss (h)" = tmax,
+    "Median AUC0-tau (mg*h/L)" = auclast,
+    "Median Cavg,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA median exposure metrics across virtual cohort regimens (n = 200 per arm)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Cefazolin sodium to base dose conversion.** The Methods state that a 2 g
+  dose of cefazolin sodium was converted to 1.908 g of cefazolin base for
+  modelling. Accordingly, the packaged model expects dose amounts in mg of
+  cefazolin base (`1908 mg` per `2 g` cefazolin sodium, `2862 mg` per `3 g`,
+  and `5724 mg` per `6 g`).
+- **Bioavailability value in Table 1 vs. prose.** Table 1 reports the final
+  population estimate `FSC = 0.744` (RSE 7%, bootstrap median `0.742`, 95% CI
+  `0.667-0.817`), and the Discussion confirms `Bioavailability was 0.744`,
+  whereas the Abstract and Results prose quote `74.8% (95% CI 66.7%-81.7%)`.
+  The model uses the Table 1 final estimate `0.744`.
+- **IIV scale and bioavailability bounds.** Table 1 footnote states that IIV
+  and residual error are presented as `100% x sqrt(variability estimate)`, so
+  each omega variance is encoded as `(value / 100)^2`. Because no logit
+  transformation is described in the paper, `fdepot` uses standard exponential
+  IIV (`exp(lfdepot + etalfdepot)` with `omega = 0.164`); roughly 3-4% of
+  unconstrained stochastic draws exceed 1.0.
+- **Virtual cohort covariate distributions.** The paper reports medians and
+  IQRs for WT (96, IQR 90-115 kg) and Cockcroft-Gault CLCR (98, IQR 66-153
+  mL/min) and notes that 6/15 (40%) participants had BMI >= 30 kg/m^2, without
+  tabulating full min-max ranges or individual covariate records. The virtual
+  cohort draws WT and CRCL uniformly over the reported IQRs with 40% BMI >= 30
+  kg/m^2.
+- **Continuous-infusion PTA at MIC = 4 mg/L (Figure 5).** At steady state, a
+  6 g/24 h SC continuous infusion holds a constant unbound concentration equal
+  to the time-average concentration (`Cavg`) of 2 g SC q8h, which is strictly
+  above the 10th-percentile trough concentration of 2 g SC q8h for every
+  individual subject. Consequently, our steady-state simulation predicts higher
+  PTA (`90% fT > MIC`) for 6 g SC continuous infusion than for 2 g SC q8h at
+  MIC = 4 mg/L as well as at lower MICs, whereas Figure 5 of Murray 2025 shows
+  the continuous-infusion curve dipping slightly below 2 g SC q8h at MIC = 4
+  mg/L. That figure difference may reflect evaluation over a non-steady-state
+  ramp-up window or a different simulated covariate spread in the original
+  analysis; the packaged parameters are taken verbatim from Table 1 without
+  adjustment.
+- **Errata check.** The archived PMC version-1 XML contains no correction or
+  erratum notice; an external web search for subsequent errata was not
+  available at extraction time.

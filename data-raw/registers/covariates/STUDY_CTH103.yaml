@@ -1,0 +1,18 @@
+names:
+- STUDY_CTH103
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study CTH-103 (phase I, three-dose active-comparator,
+  placebo-controlled randomised crossover study in healthy subjects comparing apomorphine
+  sublingual film 10, 15 and 25 mg, formulation K, with subcutaneous apomorphine 2,
+  3 and 4 mg), 0 = any other study in the Agbo 2021 pooled analysis.
+reference_category: '0 (the other eight pooled studies: CTH-104, -105, -106, -107,
+  -200, -201, -203, -301).'
+example_models: Agbo_2021_apomorphine.R
+notes: Added by the source authors at the base-model stage to absorb the very high
+  peak concentrations observed in CTH-103, particularly after subcutaneous dosing.
+  It is a between-study artefact rather than a patient characteristic, so simulations
+  of new subjects set it to 0. Follows the `STUDY_<id>` auto-approve family.
+gloss: canonical for apomorphine sublingual film study CTH-103 indicator
+section: Formulation / assay / study

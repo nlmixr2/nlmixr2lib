@@ -1,0 +1,535 @@
+---
+title: "Ribociclib and LEQ803 (Wickramasinghe 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ribociclib and LEQ803 (Wickramasinghe 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wickramasinghe_2026_ribociclib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wickramasinghe_2026_ribociclib"))$description`
+* Article: <https://doi.org/10.3390/cancers18162667> (open access)
+
+Ribociclib is an oral CDK4/6 inhibitor. It is cleared mainly by hepatic CYP3A4,
+which forms the major circulating metabolite LEQ803 (N-desmethyl ribociclib).
+Wickramasinghe 2026 fitted a joint parent + metabolite model to plasma
+ribociclib and LEQ803 concentrations from patients with primary brain cancer.
+The model splits ribociclib's apparent clearance into two arms. One is the
+CYP3A-mediated formation of LEQ803 (CLpm). The other covers every other
+pathway (CLp/Fother). The authors then asked whether plasma
+4beta-hydroxycholesterol (4beta-OHC), an endogenous marker of hepatic CYP3A
+activity, predicts either arm. The on-treatment 24 h 4beta-OHC concentration
+explained about a third of the variability in CLpm. Because CLpm is only about
+11% of total clearance, 4beta-OHC did not predict total ribociclib exposure.
+
+# Population
+
+Forty-six adults were enrolled in two Phase 0/II window-of-opportunity trials
+at the Ivy Brain Tumor Center (Phoenix, AZ). All took ribociclib once daily for
+5 days before planned tumour resection (Methods 2.1).
+
+* NCT02933736: 20 patients (12 glioblastoma, 8 meningioma) on 900 mg
+  monotherapy. Only ribociclib was quantified.
+* NCT03834740: 26 glioblastoma patients on 400 or 600 mg with everolimus. Both
+  ribociclib and LEQ803 were quantified.
+
+Plasma was sampled pre-dose and 0.5, 1, 2, 4, 7 and 24 h after the day-5 dose.
+Table 1 gives the demographics: 30 men and 16 women, 44 white, median (range)
+age 58 (27-72) years, weight 82 (54-115) kg, height 175 (155-198) cm and BSA
+1.99 (1.52-2.49) m^2. Plasma 4beta-OHC was measured at baseline and 4 and 24 h
+after the day-5 dose (Figure 2C). The 24 h value had a median of 0.051 umol/L
+(IQR 0.033-0.069, range 0.015-0.125).
+
+The same information is available programmatically via
+`readModelDb("Wickramasinghe_2026_ribociclib")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment with its source location. This
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(0.52) 1/h | Table 2, theta1, final model |
+| `lvc` (Vp/F) | log(995.61) L | Table 2, theta2 |
+| `lcl_nonmet` (CLp/Fother at 175.26 cm) | log(51.38) L/h | Table 2, theta4 (Table 3 agrees) |
+| `e_ht_cl_nonmet` | 2.04 | Table 2, beta1 |
+| `lcl_met` (CLpm at zero 4beta-OHC) | log(3.57) L/h | Table 2, theta5 (Table 3 lists it as theta6) |
+| `e_hydroxycholesterol_4beta_cl_met` | 11.35 L/umol | Table 2, beta2 |
+| `lvc_leq803` (Vm) | log(23.39) L | Table 2, theta3 |
+| `lcl_leq803` (CLm) | log(53.14) L/h | Table 2, theta6 (Table 3 lists it as theta5) |
+| `etalka` | log(1 + 1.12^2) = 0.813 | Table 2, IIV of Ka 112% |
+| `etalvc` | log(1 + 0.37^2) = 0.128 | Table 2, IIV of Vp/F 37% |
+| `etalcl_nonmet` | log(1 + 0.38^2) = 0.135 | Table 2, IIV of CLp/Fother 38% |
+| `etalcl_met` | log(1 + 0.22^2) = 0.0473 | Table 2, IIV of CLpm 22%; Results 3.3 |
+| `etalvc_leq803` | log(1 + 0.26^2) = 0.0654 | Table 2, IIV of Vm 26% |
+| `etalcl_leq803` | log(1 + 0.20^2) = 0.0392 | Table 2, IIV of CLm 20% |
+| `propSd`, `addSd`, `propSd_leq803`, `addSd_leq803` | fixed(0) | Methods 2.3 (combined error); values not reported |
+| CLp/Fother = theta4 * (HT / 175.26)^beta1 | n/a | Table 2 footnote dagger |
+| CLpm = theta5 * exp(beta2 * 4betaOHC_24h) | n/a | Table 2 footnote double-dagger; Equation (1) |
+| One-compartment parent, first-order absorption, parallel CLpm and CLp/Fother; one-compartment LEQ803 cleared by CLm | n/a | Figure 1; Methods 2.3 |
+| Log-normal IIV on all parameters | n/a | Methods 2.3 |
+
+# Typical values reported in the paper
+
+The paper quotes several derived typical values. The packaged parameters must
+reproduce them by arithmetic alone.
+
+```{r typical-values}
+theta_cl_nonmet <- 51.38
+theta_cl_met <- 3.57
+beta_ohc <- 11.35
+vp <- 995.61
+cl_m <- 53.14
+vm <- 23.39
+ohc_median <- 0.05248 # Table 2 footnote, umol/L
+ht_median <- 175.26 # Table 2 footnote, cm
+
+cl_met_tv <- theta_cl_met * exp(beta_ohc * ohc_median)
+cl_tot_tv <- theta_cl_nonmet + cl_met_tv
+
+typical <- tibble(
+  Quantity = c(
+    "TV CLpm at median 4beta-OHC (L/h)",
+    "Total CL/F, CLpm + CLp/Fother (L/h)",
+    "LEQ803 formation rate constant CLpm / Vp (1/h)",
+    "Fraction of CL/F through LEQ803 formation",
+    "LEQ803 elimination rate constant CLm / Vm (1/h)"
+  ),
+  Paper = c(6.48, 58.4, 0.0065, 0.11, 1.463),
+  Model = c(
+    cl_met_tv, cl_tot_tv, cl_met_tv / vp, cl_met_tv / cl_tot_tv, cl_m / vm
+  ),
+  Source = c(
+    "Table 2", "Results 3.2 (uses TV CLp/Fother 51.90)", "Results 3.2",
+    "Discussion: 6.48 / (6.48 + 51.90)", "Results 3.2 (see Errata)"
+  )
+)
+knitr::kable(typical, digits = 4)
+
+stopifnot(
+  abs(cl_met_tv / 6.48 - 1) < 0.005,
+  abs(cl_tot_tv / 58.4 - 1) < 0.015,
+  abs(cl_met_tv / vp / 0.0065 - 1) < 0.01
+)
+```
+
+The 0.9% gap in total CL/F and the LEQ803 elimination rate constant are
+explained under Assumptions and deviations.
+
+# Typical-patient profiles over the 5-day course
+
+Doses are converted from mg to umol with the molecular weight of ribociclib,
+434.55 g/mol (C23H30N8O). The paper does not print it, but its units are
+already molar: concentrations in umol/L and AUC in uM*h (Figure 6).
+
+The model has two error endpoints (`Cc` and `Cc_leq803`). Each observation row
+carries `dvid = 1`, and both observables come back as columns of the same row.
+
+```{r typical-profiles, fig.width = 7, fig.height = 4}
+mod <- readModelDb("Wickramasinghe_2026_ribociclib")
+mw_ribociclib <- 434.55 # g/mol; not printed in the paper
+mg_to_umol <- function(mg) mg / mw_ribociclib * 1000
+
+make_events <- function(id, dose_mg, ht, ohc, obs_times = seq(0, 120, by = 0.25)) {
+  dose <- tibble(
+    id = id, time = seq(0, 96, by = 24), amt = mg_to_umol(dose_mg),
+    evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs <- tibble(
+    id = id, time = obs_times, amt = NA_real_, evid = 0L,
+    cmt = NA_character_, dvid = 1L
+  )
+  bind_rows(dose, obs) |>
+    mutate(dose_mg = dose_mg, HT = ht, HYDROXYCHOLESTEROL_4BETA = ohc) |>
+    arrange(time, desc(evid))
+}
+
+doses <- c(400, 600, 900)
+ev_typ <- bind_rows(lapply(seq_along(doses), function(i) {
+  make_events(i, doses[i], ht_median, ohc_median)
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod, ev_typ,
+  omega = NA, sigma = NA, returnType = "data.frame", keep = "dose_mg"
+) |>
+  mutate(regimen = factor(paste(dose_mg, "mg QD"), levels = paste(doses, "mg QD")))
+
+sim_typ |>
+  select(time, regimen, ribociclib = Cc, LEQ803 = Cc_leq803) |>
+  pivot_longer(c(ribociclib, LEQ803), names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time since first dose (h)", y = "Plasma concentration (umol/L)",
+    colour = NULL,
+    caption = "Typical patient: height 175.26 cm, 24 h 4beta-OHC 0.05248 umol/L."
+  )
+```
+
+## Closed-form steady-state check
+
+For this linear model the steady-state exposure over a dosing interval follows
+from the clearances alone. Ribociclib's AUCtau is `Dose / (CLpm + CLp/Fother)`,
+and LEQ803's is `Dose * CLpm / (CLpm + CLp/Fother) / CLm`. A typical-value
+solve started at steady state (`ss = 1`) must reproduce both. The two sides use
+the same parameters, so only integration error separates them.
+
+```{r closed-form}
+ev_ss <- bind_rows(lapply(seq_along(doses), function(i) {
+  bind_rows(
+    tibble(
+      id = i, time = 0, amt = mg_to_umol(doses[i]), evid = 1L,
+      cmt = "depot", ii = 24, ss = 1L, dvid = NA_integer_
+    ),
+    tibble(
+      id = i, time = seq(0, 24, by = 0.05), amt = NA_real_, evid = 0L,
+      cmt = NA_character_, ii = 0, ss = 0L, dvid = 1L
+    )
+  ) |>
+    mutate(dose_mg = doses[i], HT = ht_median, HYDROXYCHOLESTEROL_4BETA = ohc_median)
+}))
+
+sim_ss <- rxode2::rxSolve(
+  mod, ev_ss,
+  omega = NA, sigma = NA, returnType = "data.frame", keep = "dose_mg",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12
+)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+ss_check <- sim_ss |>
+  group_by(dose_mg) |>
+  summarise(
+    auc_parent = trap(time, Cc), auc_leq803 = trap(time, Cc_leq803),
+    .groups = "drop"
+  ) |>
+  mutate(
+    closed_parent = mg_to_umol(dose_mg) / cl_tot_tv,
+    closed_leq803 = mg_to_umol(dose_mg) * cl_met_tv / cl_tot_tv / cl_m,
+    err_parent = auc_parent / closed_parent - 1,
+    err_leq803 = auc_leq803 / closed_leq803 - 1
+  )
+
+# Trapezoidal error on a 0.05 h grid is well under 0.1%; a transcribed
+# clearance or a broken formation term would move these by percent or more.
+stopifnot(
+  max(abs(ss_check$err_parent)) < 0.002,
+  max(abs(ss_check$err_leq803)) < 0.002
+)
+
+ss_check |>
+  select(dose_mg, auc_parent, closed_parent, auc_leq803, closed_leq803) |>
+  rename(
+    "Dose (mg QD)" = dose_mg,
+    "Ribociclib AUCtau (uM*h)" = auc_parent,
+    "Closed form (uM*h)" = closed_parent,
+    "LEQ803 AUCtau (uM*h)" = auc_leq803,
+    "LEQ803 closed form (uM*h)" = closed_leq803
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Covariate effects
+
+```{r covariates, fig.width = 7, fig.height = 3.5}
+# The two retained covariate relationships, from the Table 2 footnotes.
+ohc_curve <- tibble(x = seq(0.015, 0.125, length.out = 100)) |>
+  mutate(
+    value = theta_cl_met * exp(beta_ohc * x),
+    panel = "CLpm vs 24 h plasma 4beta-OHC (umol/L)"
+  )
+ht_curve <- tibble(x = seq(155, 198, length.out = 100)) |>
+  mutate(
+    value = theta_cl_nonmet * (x / ht_median)^2.04,
+    panel = "CLp/Fother vs height (cm)"
+  )
+bind_rows(ohc_curve, ht_curve) |>
+  ggplot(aes(x, value)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = NULL, y = "Typical clearance (L/h)",
+    caption = "Covariate ranges span the observed 24 h 4beta-OHC (Figure 2C) and height (Table 1)."
+  )
+```
+
+Over the observed 24 h 4beta-OHC range (0.015 to 0.125 umol/L), typical CLpm
+rises 3.5-fold, from `r round(theta_cl_met * exp(beta_ohc * 0.015), 2)` to
+`r round(theta_cl_met * exp(beta_ohc * 0.125), 2)` L/h. Over the same range
+total CL/F changes by
+`r round(100 * (theta_cl_met * (exp(beta_ohc * 0.125) - exp(beta_ohc * 0.015))) / cl_tot_tv)`%
+of its typical value, less than the 38% IIV of CLp/Fother alone. This is why
+the paper finds that 4beta-OHC predicts CLpm but not total exposure.
+
+# Virtual cohort and Figure 4C-D
+
+Figure 4C-D are prediction-distribution plots. They show the model-predicted
+population mean profile with its 95% prediction interval over the 5-day course,
+simulated without residual error. The virtual cohort below has 100 patients per
+dose level (400, 600 and 900 mg once daily). Height is normal (mean 175 cm, SD
+10 cm), redrawn until it falls inside the observed 155-198 cm range. The 24 h
+4beta-OHC is log-normal with the Figure 2C median (0.051 umol/L), with a spread
+matched to its IQR (0.033-0.069), redrawn until it falls inside the observed
+0.015-0.125 umol/L range. Residual error is fixed to zero in the model, so the
+simulated `Cc` and `Cc_leq803` carry structural and inter-individual
+variability only, as the paper's plots do.
+
+```{r cohort}
+set.seed(20260818)
+n_per_arm <- 100
+
+draw_in_range <- function(n, draw, lo, hi) {
+  out <- draw(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- draw(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+ohc_sdlog <- log(0.069 / 0.033) / (2 * qnorm(0.75))
+cohort <- tibble(
+  id = seq_len(3 * n_per_arm),
+  dose_mg = rep(doses, each = n_per_arm),
+  HT = draw_in_range(3 * n_per_arm, function(n) rnorm(n, 175, 10), 155, 198),
+  OHC = draw_in_range(
+    3 * n_per_arm, function(n) 0.051 * exp(rnorm(n, 0, ohc_sdlog)), 0.015, 0.125
+  )
+)
+
+ev_cohort <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  make_events(cohort$id[i], cohort$dose_mg[i], cohort$HT[i], cohort$OHC[i],
+    obs_times = seq(0, 100, by = 0.5)
+  )
+}))
+
+rxode2::rxSetSeed(20260818)
+sim_cohort <- rxode2::rxSolve(
+  mod, ev_cohort,
+  returnType = "data.frame", keep = "dose_mg"
+)
+stopifnot(!anyNA(sim_cohort$Cc), !anyNA(sim_cohort$Cc_leq803))
+```
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+# Replicates Figure 4C-D of Wickramasinghe 2026 (prediction distributions).
+pd <- sim_cohort |>
+  select(id, time, ribociclib = Cc, LEQ803 = Cc_leq803) |>
+  pivot_longer(c(ribociclib, LEQ803), names_to = "analyte", values_to = "conc") |>
+  group_by(analyte, time) |>
+  summarise(
+    median = median(conc), mean = mean(conc),
+    lo = quantile(conc, 0.025), hi = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+# Pre-dose concentrations are zero and cannot be drawn on a log axis
+pd_plot <- pd[pd$time > 0, ]
+
+ggplot(pd_plot, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "seagreen3", alpha = 0.6) +
+  geom_line(aes(y = median)) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (umol/L)",
+    caption = paste(
+      "Simulated median and 95% prediction interval, 100 patients per dose level.",
+      "Replicates Figure 4C-D of Wickramasinghe 2026."
+    )
+  )
+```
+
+The table compares the simulated median at the day-1 and day-4 peaks with the
+population-mean line of Figure 4C-D, read by the maintainers from the published
+figure. The figure's y-axis is labelled nmol/L, but its values are umol/L (see
+Assumptions and deviations). The paper's split of the 26 combination-arm
+patients between 400 and 600 mg is not reported, so the dose mix here differs
+from the paper's. Readings from a log-scale axis are also good to about 10%
+only. The check therefore asks for agreement within a factor of 1.5, which
+still fails on a 10-fold unit error or a mis-transcribed volume or clearance.
+
+```{r figure-4-check}
+peak_in <- function(analyte_name, t_lo, t_hi, stat) {
+  pd |>
+    filter(analyte == analyte_name, time >= t_lo, time <= t_hi) |>
+    summarise(v = max(.data[[stat]])) |>
+    pull(v)
+}
+fig4 <- tibble(
+  Analyte = c("ribociclib", "ribociclib", "LEQ803", "LEQ803"),
+  Peak = c("day 1", "day 4", "day 1", "day 4"),
+  t_lo = c(0, 72, 0, 72), t_hi = c(24, 96, 24, 96),
+  Figure = c(1.07, 1.77, 0.125, 0.21)
+) |>
+  rowwise() |>
+  mutate(
+    Simulated = peak_in(Analyte, t_lo, t_hi, "median"),
+    SimMean = peak_in(Analyte, t_lo, t_hi, "mean")
+  ) |>
+  ungroup() |>
+  mutate(Ratio = Simulated / Figure)
+
+fig4 |>
+  select(Analyte, Peak, Figure, Simulated, Ratio, SimMean) |>
+  rename(
+    "Figure 4C-D mean line (umol/L)" = Figure,
+    "Simulated median (umol/L)" = Simulated,
+    "Median / figure" = Ratio,
+    "Simulated mean (umol/L)" = SimMean
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(all(fig4$Ratio > 1 / 1.5 & fig4$Ratio < 1.5))
+```
+
+The simulated median runs 10-25% below the figure's line. The simulated mean
+is within about 15% of it, mostly below. Two differences in the design
+explain most of the gap. The
+figure's line is labelled a population mean. With large IIV on Ka and the
+clearances, the mean sits above the median, and the gap widens as the drug
+accumulates. The paper's cohort is also weighted towards the highest dose: 20
+of its 46 patients (43%) took 900 mg, against a third here. Both effects push
+the paper's line above this cohort's median. Neither is fitted away here.
+
+# NCA on day 5
+
+The paper reports a mean apparent oral clearance of 57.5 L/h from
+non-compartmental analysis (Results 3.2). PKNCA on the day-5 dosing interval
+(96-120 h) of the virtual cohort gives each patient's CL/F as
+Dose / AUC(96-120). The comparison below is on the cohort mean, the statistic
+the paper quotes.
+
+```{r nca}
+ev_nca <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  make_events(cohort$id[i], cohort$dose_mg[i], cohort$HT[i], cohort$OHC[i],
+    obs_times = c(0, seq(96, 120, by = 0.25))
+  )
+}))
+rxode2::rxSetSeed(20260818)
+sim_nca <- rxode2::rxSolve(mod, ev_nca, returnType = "data.frame", keep = "dose_mg") |>
+  mutate(treatment = paste(dose_mg, "mg QD"))
+
+conc <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose <- ev_nca |>
+  filter(evid == 1) |>
+  transmute(id, time, amt, treatment = paste(dose_mg, "mg QD"))
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 96, end = 120, cmax = TRUE, tmax = TRUE, auclast = TRUE, cl.last = TRUE
+)
+nca_res <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+stopifnot(!anyNA(nca_res$PPORRES[nca_res$PPTESTCD == "cl.last"]))
+
+nca_mean <- nca_res |>
+  filter(PPTESTCD == "cl.last") |>
+  summarise(PPORRES = mean(PPORRES)) |>
+  mutate(PPTESTCD = "cl.last")
+
+knitr::kable(nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mean,
+  reference = data.frame(cl.last = 57.5),
+  params = "cl.last",
+  units = c(cl.last = "L/h")
+))
+
+nca_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    "Treatment" = treatment, "Cmax (umol/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC96-120 (uM*h)" = auclast
+  ) |>
+  knitr::kable(digits = 2)
+
+# Mean CL/F within 15% of the paper's NCA value: the model's mean includes the
+# log-normal IIV inflation (about +6% on CLp/Fother), and day 5 is a few
+# percent short of steady state.
+stopifnot(abs(nca_mean$PPORRES / 57.5 - 1) < 0.15)
+```
+
+The simulated mean CL/F is within 10% of the 57.5 L/h from the paper's own
+NCA. The median day-5 AUC of the 900 mg arm (about 34 uM*h) also sits in the
+middle of the ribociclib AUCtau values plotted in Figure 6G-L, most of which
+fall between 10 and 60 uM*h.
+
+# Assumptions and deviations
+
+* **Residual error.** The paper selected a combined additive + proportional
+  error model for both analytes (Methods 2.3) but reports no values in the
+  text, tables or figures, and the article has no supplement. All four
+  residual SDs are `fixed(0)`. Simulations therefore give individual
+  predictions without measurement noise. That matches the paper's
+  prediction-distribution plots (Figure 4C-D), but not its VPCs (Figure 4A-B),
+  which are not reproduced. The model was fitted to log-transformed
+  concentrations, so if residual values become available they may belong on
+  the log scale.
+* **Molar units.** Doses enter in umol and concentrations are umol/L. The
+  parent-to-metabolite flux then transfers one umol of LEQ803 per umol of
+  ribociclib metabolised, with no molecular-weight ratio. The paper does not
+  print a molecular weight; 434.55 g/mol for ribociclib (C23H30N8O) is used
+  only in this article, to convert mg doses.
+* **Figure 4 axis label.** Figure 4 labels its y-axes "nmol/L", but its values
+  are umol/L. A 600 mg dose gives a typical day-1 peak of about 1.05 umol/L
+  here, against about 1.1 on the Figure 4C axis. Figure 6 reports AUC in uM*h
+  at the same magnitude, and with a 996 L volume, nmol/L would need doses
+  1000 times smaller.
+* **IIV of CLpm.** Table 2 gives 22% CV for the final model, consistent with
+  Results 3.3 ("from 34% in the base model to 22% in the final covariate
+  model"). Table 3 gives an omega SD of 0.24 (24.3% CV). For the other five
+  parameters the two tables agree within rounding. Table 2's 22% is used.
+  All CVs are converted with omega^2 = log(1 + CV^2).
+* **Typical CLp/Fother.** Table 2 lists both theta4 = 51.38 L/h and a "TV
+  CLp/Fother" of 51.90 L/h. Its footnote defines TV_CLp/Fother = theta4 *
+  (Height / 175.26)^beta1, which gives 51.38 at the 175.26 cm median (51.90
+  would need about 176.1 cm). The model uses theta4 = 51.38 with the printed
+  equation. The paper's total CL/F of 58.4 L/h uses 51.90, so the model's
+  typical total is 0.9% lower (57.86 L/h).
+* **4beta-OHC effect is uncentred.** Methods 2.3 says continuous covariates
+  were centred on their medians. The footnote equation for CLpm, however, has
+  no centring, and Table 2's TV CLpm of 6.48 L/h equals 3.57 * exp(11.35 *
+  0.05248). The uncentred footnote form is used.
+* **4beta-OHC value.** The covariate is the 24 h value after the day-5 dose,
+  one value per patient. It is applied over the whole 5-day course, which is
+  how a single per-patient value enters a fit. The footnote median is 0.05248
+  umol/L; Figure 2C gives 0.051. The virtual cohort is drawn from the Figure 2C
+  distribution.
+* **LEQ803 volume in the text.** Results 3.2 quotes a LEQ803 volume of 36.3 L
+  and an elimination rate constant of 1.463 1/h. 36.3 L is the base-model Vm,
+  and 1.463 = 53.14 / 36.34 combines the final CLm with the base Vm. The final
+  model's Vm is 23.39 L (Table 2), giving 2.27 1/h. The table values are used.
+* **Theta numbering.** Table 3 labels CLm as theta5 and CLpm as theta6, the
+  reverse of Table 2. Values agree; only the labels are swapped.
+* **Everolimus.** Twenty-six patients also took everolimus. The authors found
+  no PK interaction (Results 3.2), so it is not a covariate.
+* **Virtual cohort.** Equal numbers per dose level, because the 400/600 mg
+  split is not reported. Height and 4beta-OHC are drawn independently.
+* **Screened covariates.** Sex, age, weight, BSA, albumin, liver and kidney
+  markers, race, tumour type, and baseline or 4 h 4beta-OHC and the
+  4beta-OHC/cholesterol ratio were screened and not retained. They are listed
+  in `covariatesDataExcluded`. Table 1 prints albumin in mg/dL, but the values
+  (median 4.4) are g/dL.
+* **Errata.** No erratum or correction was found for this article (literature
+  check on 2026-12-24).

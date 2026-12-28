@@ -1,0 +1,10 @@
+names:
+- avogadro
+type: paper-named-param
+role: Avogadro constant per mole.
+example_models:
+- BoivinChampeaux_2026_hepatitisB_qsp.R
+- Chu_2016_vegf165b_human_qsp.R
+- Dasti_2025_bnt162b2_molecular_qsp.R
+gloss: canonical Avogadro constant per mole
+section: Paper-named mechanistic parameters
