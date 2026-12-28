@@ -1,0 +1,15 @@
+names:
+- TUMTP_SM_AHN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject with the SM-AHN subtype of advanced systemic mastocytosis
+  (systemic mastocytosis with associated hematological neoplasm), 0 = other disease
+  status or SM subtype. Time-fixed per subject.
+reference_category: 0 (non-SM-AHN subject; paired with `TUMTP_MAST_CELL_LEUK` in `FDA_2021_avapritinib_teae.R`
+  so both = 0 selects GIST or other SM subtypes [ASM, ISM, SSM]).
+example_models: FDA_2021_avapritinib_teae.R
+notes: Auto-approved member of the `TUMTP_<type>` family. Subtype of `TUMTP_SM`.
+gloss: canonical for systemic mastocytosis with associated hematological neoplasm
+  subtype indicator
+section: In-vitro signaling-network perturbation inputs

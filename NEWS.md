@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2019 glecaprevir and pibrentasvir ([NDA 209394 SUPPL-6 OCP Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/209394S6%20mavyret%20clinpharm%20prea.pdf)) -- adolescents aged 12 to <18 years with chronic HCV infection (FDA review team independent two-compartment analysis of Study M16-123 / DORA Part 1).
+- Add FDA 2021 avapritinib (Ayvakit, NDA 212608 /S-006 and /S-007) population PK (`FDA_2021_avapritinib`), grade >= 3 TEAE Gompertz TTE (`FDA_2021_avapritinib_teae`), and morphologic time-to-response piecewise-Gompertz TTE (`FDA_2021_avapritinib_mttr`) models -- healthy adult volunteers and adults with GIST or systemic mastocytosis (registers `TUMTP_SM`, `TUMTP_SM_AHN`, `TUMTP_MAST_CELL_LEUK`, `STUDY_BLU285_0105`, `STUDY_BLU285_2101_2202`, `STUDY_BLU285_1101`, and `prob_morphologic_response`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

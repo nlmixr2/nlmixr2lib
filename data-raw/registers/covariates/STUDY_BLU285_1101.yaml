@@ -1,5 +1,4 @@
-names:
-- STUDY_BLU285_1101
+names: STUDY_BLU285_1101
 type: binary
 scope: specific
 units: (binary)
@@ -7,9 +6,12 @@ description: 1 = subject enrolled in avapritinib Phase 1 first-in-human study BL
   (NAVIGATOR, N = 221) in patients with gastrointestinal stromal tumors (GIST) and
   other relapsed/refractory solid tumors; 0 = other study in the pooled avapritinib
   population PK dataset. Subject-level (time-fixed).
-reference_category: 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study
-  BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
-example_models: FDA_2023_avapritinib.R
+reference_category: 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; healthy-volunteer
+  Studies BLU-285-0101 / BLU-285-0102 in `FDA_2021_avapritinib.R`, selected when paired
+  with `STUDY_BLU285_0105` and `STUDY_BLU285_2101_2202` all = 0).
+example_models:
+- FDA_2023_avapritinib.R
+- FDA_2021_avapritinib.R
 notes: Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and
   2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_GIST` (disease-state
   indicator affecting F1), although in this dataset all GIST subjects originate from

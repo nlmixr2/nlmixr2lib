@@ -1302,8 +1302,14 @@ navbar:
         href: articles/Rachedi_2025_avalglucosidaseAlfa.html
       - text: "AvalglucosidaseAlfa qmft (Rachedi 2025)"
         href: articles/Rachedi_2025_avalglucosidaseAlfa.html
+      - text: "Avapritinib (FDA 2021)"
+        href: articles/FDA_2021_avapritinib.html
       - text: "Avapritinib (FDA 2023)"
         href: articles/FDA_2023_avapritinib.html
+      - text: "Avapritinib mttr (FDA 2021)"
+        href: articles/FDA_2021_avapritinib.html
+      - text: "Avapritinib teae (FDA 2021)"
+        href: articles/FDA_2021_avapritinib.html
       - text: "Avatrombopag (Liu 2025)"
         href: articles/Liu_2025_avatrombopag.html
       - text: "Avb001 (Clark 2026)"
@@ -18228,7 +18234,7 @@ articles:
   - articles/FDA_2019_liraglutide
   - articles/FDA_2019_teduglutide
   - articles/FDA_2020_ofatumumab
-  - articles/FDA_2020_venetoclax
+  - articles/FDA_2021_avapritinib
   - articles/FDA_2021_rilonacept
   - articles/FDA_2022_dupilumab
   - articles/FDA_2022_methylphenidate
