@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yu 2022 polymyxin B ([doi:10.3389/fphar.2022.975066](https://doi.org/10.3389/fphar.2022.975066)) -- pooled Chinese adults with carbapenem-resistant *Klebsiella pneumoniae* bloodstream infection and healthy Chinese subjects (Liu et al. 2021).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

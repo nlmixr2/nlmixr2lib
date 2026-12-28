@@ -11948,6 +11948,8 @@ navbar:
         href: articles/Yang_2025_polymyxinB.html
       - text: "PolymyxinB (Yu 2021)"
         href: articles/Yu_2021_polymyxinB.html
+      - text: "PolymyxinB (Yu 2022)"
+        href: articles/Yu_2022_polymyxinB.html
       - text: "PolymyxinB (vandenBerg 2026)"
         href: articles/vandenBerg_2026_polymyxinB.html
       - text: "PolymyxinB (vanderMeijden 2023)"
@@ -21791,6 +21793,7 @@ articles:
   - articles/Yu_2022_crohns_mbma
   - articles/Yu_2022_igaNephropathy_mbma
   - articles/Yu_2022_ofatumumab
+  - articles/Yu_2022_polymyxinB
   - articles/Yu_2023_vancomycin
   - articles/Yu_2024_cotadutide
   - articles/Yu_2024_endothelin1_qsp

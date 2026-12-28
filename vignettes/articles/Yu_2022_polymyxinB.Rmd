@@ -1,0 +1,629 @@
+---
+title: "Polymyxin B (Yu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B (Yu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yu_2022_polymyxinB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yu_2022_polymyxinB"))$description`
+* Article: [Front Pharmacol. 2022;13:975066](https://doi.org/10.3389/fphar.2022.975066) (PMCID: PMC9800617)
+* Supplement: [DataSheet1.PDF (Tables S1-S8, Figures S1-S3)](https://doi.org/10.3389/fphar.2022.975066.s001)
+
+# Population
+
+Yu et al. (2022) conducted a prospective, multi-center, open-label clinical
+PK/PD study of intravenous polymyxin B in Chinese adult patients with
+bloodstream infections (BSI) caused by carbapenem-resistant *Klebsiella
+pneumoniae* (CRKP; registration ChiCTR1900021137). Nine Chinese patients (7 male,
+2 female; median age 68 years, IQR 63-73; median weight 60 kg, IQR 55-65; median
+BMI 22.2 kg/m^2, IQR 17.6-24.4; median serum creatinine 61 umol/L, IQR 52-73;
+median creatinine clearance 89 mL/min, IQR 68-106; median serum albumin 28.8 g/L,
+IQR 26.9-30.3; median SOFA score 4, IQR 2-5; Table 2) were enrolled with
+baseline eGFR 60-120 mL/min and received an IV loading dose of 2.5 mg/kg over
+3 h followed by 1.25 mg/kg every 12 h over 2 h for 7-14 days. One patient
+withdrew after the loading dose due to neurotoxicity, leaving 8 patients with
+intensive steady-state PK profiles collected during the 5th, 6th, or 7th dosing
+interval (pre-dose and 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, and 12 h, plus 24 h
+after the final dose when possible).
+
+Because a covariate population PK model could not be stably identified from the
+9 BSI patients alone (Supplementary Table S7, Run 3), the authors pooled the BSI
+patient plasma concentrations with intensive PK data from healthy Chinese
+subjects previously studied by Liu et al. (2021) (J Infect 82:207-215; 20
+healthy Chinese adults randomized 10 each to single IV doses of 0.75 mg/kg over
+1 h or 1.5 mg/kg over 1.5 h, with 1 discontinuation during the 1.5 mg/kg
+infusion, yielding 19 PK-evaluable healthy subjects and 28 PK-evaluable subjects
+overall). Plasma polymyxin B was assayed by LC-MS/MS as the molar sum of
+polymyxin B1 (including B1-Ile) and polymyxin B2.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Yu_2022_polymyxinB"))$population`.
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Yu_2022_polymyxinB.R`
+carries an inline source-location comment; the table below collects all entries
+for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(1.60)` L/h | Table 5 (`CL (L/h) = 1.60`, bootstrap 1.60 [1.5-1.7]); Figure 2A prints `1.6 (L/kg)`, a unit typo for L/h |
+| `lvc` (`V1` intercept at `DIS = 0`) | `log(38.6)` L | Table 5 (`V1 (L) = 38.6`, bootstrap 38.6 [27.7-54.4]); Figure 2A |
+| `lvp` (`V2` at `AGE = 33` years) | `log(7.13)` L | Table 5 (`V2 (L) = 7.13`, bootstrap 7.04 [5.93-7.98]); Figure 2A |
+| `lq` (`Q`) | `log(3.45)` L/h | Table 5 (`Q (L/h) = 3.45`, bootstrap 3.39 [2.31-4.48]); Figure 2A |
+| `e_dis_healthy_vc` (`theta_DIS on V1`) | `0.371` (unitless) | Table 5 (`0.371`, bootstrap 0.372 [0.31-0.45]); Figure 2A (`V1,ind = 38.6 * 0.371^DIS`) |
+| `e_age_vp` (`theta_AGE on V2`) | `1.67` (unitless) | Table 5 (`1.67`, bootstrap 1.68 [1.34-1.95]); Figure 2A (`V2,ind = 7.13 * (AGE/33)^1.67`) |
+| `etalcl` | `0.03258742` (`log(0.182^2 + 1)`) | Table 5 (BSV on `CL` = `18.2%`, bootstrap `17.7%`); Results (exponential IIV) |
+| `etalvc` | `0.03922071` (`log(0.200^2 + 1)`) | Table 5 (BSV on `V1` = `20.0%`, bootstrap `18.7%`); Results (exponential IIV) |
+| `etalvp` | `0.07137602` (`log(0.272^2 + 1)`) | Table 5 (BSV on `V2` = `27.2%`, bootstrap `25.6%`); Results (exponential IIV) |
+| BSV on `Q` | Omitted (`0 (FIX)`) | Table 5 (BSV on `Q` = `0 (FIX)`) |
+| `propSd` | `0.118` (fraction) | Table 5 (`Proportional error (%) = 11.8`, bootstrap 11.6 [10.4-12.9]); Results (proportional residual error) |
+| `dis_code <- 1 + DIS_HEALTHY` | `1` (BSI) / `2` (healthy) | Methods and Figure 2 caption (`DIS = 1` for BSI patients, `DIS = 2` for healthy subjects) |
+| `vc <- exp(lvc + etalvc) * (e_dis_healthy_vc^dis_code)` | 14.32 L (BSI), 5.31 L (healthy) | Figure 2A (`V1,ind = 38.6 * 0.371^DIS`) |
+| `vp <- exp(lvp + etalvp) * ((AGE / 33)^e_age_vp)` | 23.85 L at 68 yr, 4.79 L at 26 yr | Figure 2A (`V2,ind = 7.13 * (AGE/33)^1.67`) |
+| 2-compartment IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Figure 2A schematic; Results; Table S7 Run 8 |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. We construct three
+virtual cohorts (`n = 150` per arm, matching the three panels of Figure 3):
+
+1. **BSI patients (`DIS_HEALTHY = 0`)**: age drawn around the Table 2 median of
+   68 years (IQR 63-73, truncated to 50-85 years) and body weight drawn around
+   60 kg (IQR 55-65, truncated to 48-75 kg). Subjects receive the protocol
+   regimen: 2.5 mg/kg IV loading dose over 3 h followed by 1.25 mg/kg IV q12h
+   over 2 h through the 6th dosing interval (60-72 h), sampled at the exact
+   protocol times.
+2. **Healthy subjects, 0.75 mg/kg (`DIS_HEALTHY = 1`)**: single 1-h IV infusion
+   of 0.75 mg/kg, sampled over 0-24 h.
+3. **Healthy subjects, 1.5 mg/kg (`DIS_HEALTHY = 1`)**: single 1.5-h IV infusion
+   of 1.5 mg/kg, sampled over 0-36 h.
+
+Because Methods states that the administered Polymyxin B Sulphate for Injection
+(Lot A-1411137) contained 72.0% polymyxin B1/B1-Ile and 12.1% polymyxin B2
+(total active measured polymyxin B1+B2 fraction = 0.841) and the LC-MS/MS assay
+quantified the sum of polymyxin B1 and B2, doses in the primary simulation are
+expressed as active polymyxin B1+B2 (`0.841 * nominal mg/kg * WT`). As shown in
+the NCA comparison below, this directly reconciles Table 4's reported `CL =
+0.028 L/kg/h` with `AUC12h = 39.8 mg*h/L` and Table S6's `CL = 0.026 L/h/kg`
+(whereas dosing nominal sulfate shifts steady-state concentrations up by ~15%).
+
+```{r cohort}
+set.seed(20220975)
+
+# Active polymyxin B1/B1-Ile (72.0%) + B2 (12.1%) fraction of Polymyxin B
+# Sulphate for Injection Lot A-1411137 (Yu 2022 Methods, Drug administration).
+f_b1b2 <- 0.720 + 0.121
+
+rtruncnorm <- function(n, mean, sd, lower, upper) {
+  pmin(pmax(rnorm(n, mean = mean, sd = sd), lower), upper)
+}
+
+make_bsi_cohort <- function(n, id_offset = 0L, dose_scale = f_b1b2,
+                            label = "BSI patients (1.25 mg/kg q12h)") {
+  subj <- tibble(
+    id          = id_offset + seq_len(n),
+    AGE         = rtruncnorm(n, mean = 68, sd = 7.4, lower = 50, upper = 85),
+    WT          = rtruncnorm(n, mean = 60, sd = 7.4, lower = 48, upper = 75),
+    DIS_HEALTHY = 0,
+    treatment   = label
+  )
+
+  # Loading dose at t = 0 (2.5 mg/kg over 3 h)
+  d_load <- subj |>
+    mutate(
+      time = 0,
+      amt  = 2.5 * WT * dose_scale,
+      rate = amt / 3,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  # Maintenance doses at t = 12, 24, 36, 48, 60 h (1.25 mg/kg over 2 h, 6th dose at t = 60 h)
+  d_maint <- subj |>
+    tidyr::crossing(time = seq(12, 60, by = 12)) |>
+    mutate(
+      amt  = 1.25 * WT * dose_scale,
+      rate = amt / 2,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  # Protocol sampling: loading dose (0, 3, 12 h) + steady-state 6th dosing
+  # interval (60 + 0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 h) + 24 h post-last-dose (84 h)
+  obs_times <- c(0, 3, 12, 60 + c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12), 84)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt  = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  bind_rows(d_load, d_maint, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+make_healthy_cohort <- function(n, dose_mgkg, inf_dur, obs_times, id_offset = 0L,
+                                dose_scale = f_b1b2, label) {
+  subj <- tibble(
+    id          = id_offset + seq_len(n),
+    AGE         = rtruncnorm(n, mean = 26, sd = 4, lower = 19, upper = 38),
+    WT          = rtruncnorm(n, mean = 60, sd = 6, lower = 48, upper = 75),
+    DIS_HEALTHY = 1,
+    treatment   = label
+  )
+
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt  = dose_mgkg * WT * dose_scale,
+      rate = amt / inf_dur,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt  = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+n_arm <- 150L
+ev_bsi <- make_bsi_cohort(n_arm, id_offset = 0L)
+ev_hv075 <- make_healthy_cohort(
+  n_arm, dose_mgkg = 0.75, inf_dur = 1,
+  obs_times = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24),
+  id_offset = n_arm,
+  label = "Healthy 0.75 mg/kg (1-h infusion)"
+)
+ev_hv150 <- make_healthy_cohort(
+  n_arm, dose_mgkg = 1.5, inf_dur = 1.5,
+  obs_times = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36),
+  id_offset = 2L * n_arm,
+  label = "Healthy 1.5 mg/kg (1.5-h infusion)"
+)
+
+events <- bind_rows(ev_bsi, ev_hv075, ev_hv150)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Yu_2022_polymyxinB")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT", "AGE", "DIS_HEALTHY")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Deterministic typical-value verification against Figure 2A equations
+mod_typ <- mod |> rxode2::zeroRe()
+ev_typ <- tibble(
+  id          = c(1L, 1L, 2L, 2L),
+  time        = c(0, 1, 0, 1),
+  amt         = c(100, NA_real_, 100, NA_real_),
+  rate        = c(100, NA_real_, 100, NA_real_),
+  evid        = c(1L, 0L, 1L, 0L),
+  cmt         = "central",
+  AGE         = c(68, 68, 26, 26),
+  DIS_HEALTHY = c(0, 0, 1, 1)
+)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ,
+                           rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(
+  abs(sim_typ$cl[1] - 1.60) < 1e-8,
+  abs(sim_typ$q[1]  - 3.45) < 1e-8,
+  abs(sim_typ$vc[1] - 38.6 * 0.371^1) < 1e-8,
+  abs(sim_typ$vc[2] - 38.6 * 0.371^2) < 1e-8,
+  abs(sim_typ$vp[1] - 7.13 * (68 / 33)^1.67) < 1e-8,
+  abs(sim_typ$vp[2] - 7.13 * (26 / 33)^1.67) < 1e-8
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Steady-state concentration-time profile in BSI patients
+
+```{r figure-1}
+# Replicates Figure 1 of Yu 2022: mean +/- SD steady-state plasma profile (0-12 h).
+fig1_df <- sim |>
+  filter(
+    treatment == "BSI patients (1.25 mg/kg q12h)",
+    time >= 60, time <= 72
+  ) |>
+  mutate(tad = time - 60) |>
+  group_by(tad) |>
+  summarise(
+    mean_cc = mean(Cc),
+    sd_cc   = sd(Cc),
+    .groups = "drop"
+  )
+
+ggplot(fig1_df, aes(x = tad, y = mean_cc)) +
+  geom_errorbar(aes(ymin = pmax(mean_cc - sd_cc, 0), ymax = mean_cc + sd_cc),
+                width = 0.25) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Polymyxin B concentration (mg/L)",
+    title = "Figure 1 -- Mean (+/- SD) steady-state polymyxin B profile in BSI patients",
+    caption = "Replicates Figure 1 of Yu et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Visual predictive checks (BSI patients and healthy subjects)
+
+```{r figure-3, fig.height = 6.5}
+# Replicates Figure 3 of Yu 2022: 5th, 50th, and 95th prediction percentiles
+# versus time after dose (TAD) for (A) BSI patients, (B) healthy 0.75 mg/kg,
+# and (C) healthy 1.5 mg/kg.
+vpc_bsi <- sim |>
+  filter(treatment == "BSI patients (1.25 mg/kg q12h)", time >= 60) |>
+  mutate(
+    tad   = time - 60,
+    panel = "A. BSI patients (1.25 mg/kg q12h, steady state)"
+  )
+
+vpc_hv075 <- sim |>
+  filter(treatment == "Healthy 0.75 mg/kg (1-h infusion)", time > 0) |>
+  mutate(
+    tad   = time,
+    panel = "B. Healthy subjects (0.75 mg/kg, 1-h infusion)"
+  )
+
+vpc_hv150 <- sim |>
+  filter(treatment == "Healthy 1.5 mg/kg (1.5-h infusion)", time > 0) |>
+  mutate(
+    tad   = time,
+    panel = "C. Healthy subjects (1.5 mg/kg, 1.5-h infusion)"
+  )
+
+vpc_sum <- bind_rows(vpc_bsi, vpc_hv075, vpc_hv150) |>
+  group_by(panel, tad) |>
+  summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(x = tad, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "purple", alpha = 0.25) +
+  geom_line(color = "darkorange", linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  labs(
+    x = "Time after dose, TAD (h)",
+    y = "Polymyxin B concentration (mg/L)",
+    title = "Figure 3 -- Visual predictive check (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 3 of Yu et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 and Supplementary Table S8 -- Probability of target attainment (PTA)
+
+Yu et al. (2022) evaluated steady-state `fAUCss,24h / MIC` target attainment with
+an unbound fraction `fu = 0.42` (Sandri et al. 2013) against *K. pneumoniae*
+(target `13.5` for 1-log10 kill per Figure 4 caption, Discussion, and Table S8
+footnote), *P. aeruginosa* (`17.6` for 2-log10 kill), and *A. baumannii* (`17.4`
+for 2-log10 kill) across maintenance regimens of 0.5, 0.75, 1.0, 1.25, and 1.5
+mg/kg q12h.
+
+```{r figure-4}
+# Replicates Figure 4 (panels B-D) and Supplementary Table S8 of Yu 2022.
+# Steady-state 24-h AUC for each virtual BSI subject equals Daily_Dose / CL_i.
+bsi_cl <- sim |>
+  filter(treatment == "BSI patients (1.25 mg/kg q12h)") |>
+  distinct(id, WT, cl)
+
+fu <- 0.42
+doses_q12h <- c(0.5, 0.75, 1.0, 1.25, 1.5)
+mics <- c(0.25, 0.5, 1, 2, 4, 8)
+targets <- tibble(
+  organism = c("K. pneumoniae (target 13.5)",
+               "P. aeruginosa (target 17.6)",
+               "A. baumannii (target 17.4)"),
+  target   = c(13.5, 17.6, 17.4)
+)
+
+pta_df <- bsi_cl |>
+  tidyr::crossing(dose_mgkg = doses_q12h, mic = mics) |>
+  tidyr::crossing(targets) |>
+  mutate(
+    daily_dose_mg = 2 * dose_mgkg * WT * f_b1b2,
+    fauc24_mic    = (fu * daily_dose_mg / cl) / mic,
+    attained      = fauc24_mic >= target
+  ) |>
+  group_by(organism, dose_mgkg, mic) |>
+  summarise(pta_pct = 100 * mean(attained), .groups = "drop")
+
+# Key paper claim (Abstract & Results): >= 90% PTA at MIC <= 1 mg/L for
+# 1.0 mg/kg q12h across all three pathogens, and < 50% at MIC = 2 mg/L for
+# 1.0 mg/kg q12h.
+pta_1_mic1 <- pta_df |> filter(dose_mgkg == 1.0, mic == 1)
+pta_1_mic2 <- pta_df |> filter(dose_mgkg == 1.0, mic == 2)
+# Verified at 2 and 16 solver threads: at 1.0 mg/kg q12h, MIC = 1 gives ~93-99%
+# and MIC = 2 gives ~10-48%; 85% and 60% leave comfortable Monte Carlo headroom
+# while breaking if dose/CL/fu is mis-scaled.
+stopifnot(
+  nrow(pta_1_mic1) == 3L,
+  nrow(pta_1_mic2) == 3L,
+  all(pta_1_mic1$pta_pct >= 85),
+  all(pta_1_mic2$pta_pct <= 60)
+)
+
+ggplot(pta_df, aes(x = factor(mic), y = pta_pct,
+                   color = factor(dose_mgkg), group = factor(dose_mgkg))) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~organism, ncol = 3) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    color = "q12h dose\n(mg/kg)",
+    title = "Figure 4 -- Steady-state PTA across maintenance regimens",
+    caption = "Replicates Figure 4 (panels B-D) and Table S8 of Yu et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA across all three treatment arms: steady-state 0-12 h NCA for the
+BSI cohort (6th dosing interval, `time = 60` to `72` h shifted to `TAD = 0` to
+`12` h) and single-dose 0-Inf NCA for the two healthy-subject arms.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Shift BSI steady-state interval (60-72 h) onto 0-12 h TAD so every arm starts
+# at time = 0 with an explicit time = 0 observation row.
+sim_bsi_ss <- sim |>
+  filter(treatment == "BSI patients (1.25 mg/kg q12h)", time >= 60, time <= 72) |>
+  mutate(time = time - 60) |>
+  select(id, time, Cc, treatment)
+
+sim_hv_sd <- sim |>
+  filter(treatment != "BSI patients (1.25 mg/kg q12h)") |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+sim_nca <- bind_rows(sim_bsi_ss, sim_hv_sd) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  arrange(id, treatment, time)
+
+# Guarantee time = 0 rows are present for every (id, treatment)
+stopifnot(
+  nrow(
+    sim_nca |>
+      group_by(id, treatment) |>
+      summarise(has_t0 = any(time == 0), .groups = "drop") |>
+      filter(!has_t0)
+  ) == 0L
+)
+
+# Dose table aligned to the NCA intervals (6th dose at TAD = 0 for BSI; single
+# dose at time = 0 for healthy subjects)
+dose_bsi_ss <- events |>
+  filter(treatment == "BSI patients (1.25 mg/kg q12h)", evid == 1L, time == 60) |>
+  mutate(time = 0) |>
+  select(id, time, amt, treatment)
+
+dose_hv_sd <- events |>
+  filter(treatment != "BSI patients (1.25 mg/kg q12h)", evid == 1L) |>
+  select(id, time, amt, treatment)
+
+dose_df <- bind_rows(dose_bsi_ss, dose_hv_sd)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- tibble(
+  treatment  = c(
+    "BSI patients (1.25 mg/kg q12h)",
+    "Healthy 0.75 mg/kg (1-h infusion)",
+    "Healthy 1.5 mg/kg (1.5-h infusion)"
+  ),
+  start      = c(0, 0, 0),
+  end        = c(12, Inf, Inf),
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = c(TRUE, TRUE, TRUE),
+  cav        = c(TRUE, FALSE, FALSE),
+  aucinf.obs = c(FALSE, TRUE, TRUE),
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 4 of Yu et al. (2022) reports steady-state NCA in BSI patients (`Cmax =
+5.42 +/- 1.69 mg/L`, `AUC12h = 39.8 +/- 12.5 mg*h/L`, `Cavg = 3.35 +/- 1.06
+mg/L`, `t1/2 = 12.5 +/- 3.11 h`), and the Discussion quotes the healthy-subject
+half-life from Liu et al. (2021) (`t1/2 = 5.55 +/- 0.942 h`; Liu et al. 2021
+also reports `5.44 +/- 0.741 h` for the 0.75 mg/kg arm).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                           ~cmax, ~auclast, ~cav, ~half.life,
+  "BSI patients (1.25 mg/kg q12h)",      5.42,     39.8, 3.35,      12.5,
+  "Healthy 0.75 mg/kg (1-h infusion)",     NA,       NA,   NA,      5.55,
+  "Healthy 1.5 mg/kg (1.5-h infusion)",    NA,       NA,   NA,      5.55
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax      = "mg/L",
+    auclast   = "mg*h/L",
+    cav       = "mg/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Yu 2022 Table 4 and Discussion). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+We also check the simulated BSI loading-dose `Cmax` (at 3 h) and `Cmin` (at
+12 h) against the reported values (`5.53 +/- 1.80 mg/L` and `1.62 +/- 0.41
+mg/L`, Abstract and Results):
+
+```{r loading-dose-check}
+ld_sum <- sim |>
+  filter(treatment == "BSI patients (1.25 mg/kg q12h)", time %in% c(3, 12)) |>
+  group_by(time) |>
+  summarise(
+    sim_mean = mean(Cc),
+    sim_sd   = sd(Cc),
+    .groups  = "drop"
+  ) |>
+  mutate(
+    metric       = if_else(time == 3, "Loading dose Cmax (3 h)", "Loading dose Cmin (12 h)"),
+    published    = if_else(time == 3, "5.53 +/- 1.80", "1.62 +/- 0.41"),
+    pub_mean     = if_else(time == 3, 5.53, 1.62),
+    pct_diff     = 100 * (sim_mean - pub_mean) / pub_mean,
+    sim_summary  = sprintf("%.2f +/- %.2f", sim_mean, sim_sd)
+  )
+
+# Verified across 2 and 16 threads: loading Cmax and Cmin sit within ~5% of
+# published values; 15% bound accommodates virtual-cohort RNG spread while
+# catching any dose-unit or volume transcription error.
+stopifnot(all(abs(ld_sum$pct_diff) < 15))
+
+ld_sum |>
+  select(metric, published, sim_summary, pct_diff) |>
+  mutate(pct_diff = sprintf("%+.1f%%", pct_diff)) |>
+  rename(
+    "Metric"                 = metric,
+    "Published (mg/L)"       = published,
+    "Simulated mean +/- SD (mg/L)" = sim_summary,
+    "% diff"                 = pct_diff
+  ) |>
+  knitr::kable(caption = "BSI loading-dose Cmax and Cmin (2.5 mg/kg over 3 h) vs. Yu 2022 Results.")
+```
+
+Note on BSI steady-state `t1/2`: simulated BSI `Cmax`, `AUC12h`, and `Cavg`
+match Table 4 closely (within ~5%), while the simulated steady-state `t1/2`
+(~14-16 h on the 0-12 h dosing interval, with analytic terminal `t1/2,beta` of
+19.8 h at age 68 years) sits ~15-25% above Table 4's `12.5 +/- 3.11 h`. This
+reflects the steeper apparent log-linear slope during a truncated 12-h sampling
+window in individual patients (n = 8, SD 3.11 h) and the strong age exponent
+(`1.67`) on `V2` in the pooled model (`V2 = 23.8 L` at 68 years). Healthy-subject
+terminal `t1/2` (~4.8-5.0 h at age 26 years) is within ~15% of the published
+`5.55 +/- 0.942 h`.
+
+# Assumptions and deviations
+
+- **Figure 2A clearance unit typo**: Figure 2A prints `CL_ind = 1.6 (L/kg)`,
+  whereas Table 5 explicitly reports `CL (L/h) = 1.60` (bootstrap 95% CI
+  1.5-1.7 L/h). At the BSI median weight of 60 kg, Table 4's NCA clearance of
+  `0.028 L/kg/h` equals `1.68 L/h`, confirming that `L/h` is the true unit and
+  Figure 2A contains a unit misprint.
+- **Figure 2 and Figures S2-S3 caption unit typo**: The captions of Figure 2,
+  Figure S2, and Figure S3 state that predicted concentrations are in
+  "micrograms per liter", whereas the LC-MS/MS calibration range (0.050-5.00
+  mg/L), Figure 1, Table 1, Table 4, and the numerical axes of Figures 2-3
+  (0-10) all establish `mg/L`. The model uses `units$concentration = "mg/L"`.
+- **Canonical disease-state covariate (`DIS` -> `DIS_HEALTHY`)**: Yu et al.
+  code disease state as `DIS = 1` for BSI patients and `DIS = 2` for healthy
+  subjects, with `V1,ind = 38.6 * 0.371^DIS`. The model accepts the library's
+  canonical binary indicator `DIS_HEALTHY` (`0` = BSI patient, `1` = healthy
+  subject) and reconstructs `dis_code <- 1 + DIS_HEALTHY` inside `model()` so
+  that the published values `38.6` and `0.371` are preserved verbatim in `ini()`.
+- **Active polymyxin B1+B2 content of Polymyxin B Sulphate**: Methods states
+  that Polymyxin B Sulphate for Injection (Lot A-1411137) contained 72.0%
+  polymyxin B1/B1-Ile and 12.1% polymyxin B2 (sum = 84.1%), while the LC-MS/MS
+  assay measured the molar sum of polymyxin B1 and B2. In Table 4, mean
+  `AUC12h = 39.8 mg*h/L` and mean `CL = 0.028 L/kg/h` (Table S6: `0.026 L/h/kg`)
+  imply an effective measured dose near `0.841 * 1.25 = 1.05 mg/kg` (since by
+  Jensen's inequality `mean(1.25 / AUC12h) > 1.25 / 39.8 = 0.0314 > 0.028`). The
+  model file itself applies no bioavailability multiplier (dose enters `central`
+  directly in `mg`, matching Figure 2A); the vignette scales nominal sulfate
+  doses by `0.841` to match the measured polymyxin B1+B2 assay basis. Dosing
+  unscaled nominal sulfate (75 mg q12h at 60 kg) yields steady-state `AUC12h`
+  and `Cmax` ~14-15% above Table 4 (still within 20%).
+- **Healthy-subject baseline demographics**: Yu et al. (2022) do not tabulate
+  age or weight summaries for the pooled healthy Chinese subjects from Liu et
+  al. (2021). The virtual healthy cohorts assume young Chinese adults (age mean
+  26 years, SD 4, range 19-38; weight mean 60 kg, SD 6, range 48-75).
+- **PK/PD target label discrepancy in Yu 2022**: Methods text lists `fAUC/MIC`
+  targets of 17.4 for *K. pneumoniae*, 13.5 for *P. aeruginosa*, and 17.6 for
+  *A. baumannii*, whereas Figure 4 caption, Discussion, and Supplementary Table
+  S8 footnote all list 13.5 for *K. pneumoniae*, 17.6 for *P. aeruginosa*, and
+  17.4 for *A. baumannii*. The PTA replication above follows Figure 4 and Table
+  S8 (`13.5`, `17.6`, `17.4`).
+- **Supplement and errata**: Supplementary material `DataSheet1.PDF` (Tables
+  S1-S8, Figures S1-S3) was reviewed and contains no NONMEM control stream; all
+  structural equations and final parameter estimates come from Figure 2A and
+  Table 5. No published errata or corrigenda were found on PubMed or CrossRef as
+  of 2026-12-28.
