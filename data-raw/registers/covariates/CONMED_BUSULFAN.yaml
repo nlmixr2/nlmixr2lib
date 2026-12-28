@@ -1,0 +1,42 @@
+names:
+- CONMED_BUSULFAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's transplant conditioning regimen contains busulfan,
+  0 = it does not. Busulfan is a bifunctional alkylating agent given as a myeloablative
+  backbone in haematopoietic stem cell transplant conditioning, and it is known to
+  alter both its own clearance and that of co-administered agents. Note that in conditioning
+  regimens busulfan is typically given on days that **precede** the co-administered
+  drug's dose (in the founding example, days -9 to -6 or -9 to -7 against a melphalan
+  dose on day -5, -4 or -3), so the indicator marks a carried-over regimen effect
+  -- regimen-related organ dysfunction and oxidative-stress-mediated pathways are
+  the mechanisms the founding paper proposes -- rather than simultaneous circulating
+  exposure. A model that needs the magnitude of the busulfan exposure should carry
+  a separate exposure column (the founding cohort targeted a cumulative busulfan AUC
+  of 75,000 ug*h/L for BuMel and 56,250 ug*h/L for BuMelThio) rather than overloading
+  this binary.
+reference_category: '0 = no concomitant busulfan. Effect form in Choi 2026 is a multiplicative
+  factor on clearance: `cl *= 0.846` when `CONMED_BUSULFAN == 1`, i.e. a 15.4% clearance
+  reduction and a corresponding ~18% rise in melphalan exposure.'
+source_aliases:
+- alias: RegimenB
+  note: '`RegimenB` -- the Choi 2026 table and equation label for the concomitant-busulfan
+    indicator; same binary quantity, no value transformation.'
+  from: bullet
+example_models: Choi_2026_melphalan.R
+notes: Auto-approved as a well-formed `CONMED_<INN>` member during the Choi 2026 melphalan
+  extraction (PMC13275562). Specific scope because the column so far means "busulfan
+  is somewhere in this conditioning regimen", which is only well defined for transplant-conditioning
+  cohorts; promote to general if a second paper uses it for ordinary concomitant-medication
+  coadministration. Distinct from the class composite `CONMED_ALKYLATOR` (any background
+  alkylating agent) and from the several thiotepa / etoposide / carboplatin regimen
+  components that the founding paper screened alongside it and did not retain -- each
+  regimen drug needs its own indicator rather than a single pooled regimen code, because
+  the founding stepwise analysis tested them separately. Do not confuse a busulfan
+  indicator used as a covariate on some *other* drug's PK (this column) with a busulfan
+  popPK model's own dose or exposure columns; the library already carries busulfan
+  models (`LongBoyle_2015_busulfan.R`, `Schreib_2024_busulfan.R`) where busulfan is
+  the analyte rather than a comedication.
+gloss: canonical for concomitant busulfan coadministration indicator
+section: Concomitant / prior medication

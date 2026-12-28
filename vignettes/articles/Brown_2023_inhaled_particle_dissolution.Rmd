@@ -1,0 +1,378 @@
+---
+title: "Inhaled particle clearance and dissolution (Brown 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inhaled particle clearance and dissolution (Brown 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Brown_2023_inhaled_particle_dissolution"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Brown_2023_inhaled_particle_dissolution"))$description`
+* Article: [Part Fibre Toxicol. 2023;20:17](https://doi.org/10.1186/s12989-023-00523-z)
+
+This is a deterministic toxicokinetic (biokinetic) model of the human
+respiratory tract, not a population-PK model. It describes the regional
+clearance and dissolution of an inhaled particle-bound compound of interest;
+the paper works manganese and lead examples. There is no plasma
+concentration, no dose event, no between-subject variability and no residual
+error, so the validation below is closed-form (dissolution-rate derivation,
+steady-state burden, mass balance, and replication of the published
+burden/dissolution figures) rather than NCA.
+
+```{r load}
+mod <- readModelDb("Brown_2023_inhaled_particle_dissolution")
+```
+
+# Population
+
+The model represents a healthy adult human respiratory tract. The regional
+clearance rate constants are reference physiological values from the ICRP and
+NCRP human lung models (the paper's Refs. 8 and 9); the dissolution rate is
+derived from particle physics rather than fitted; and the regional deposition
+rates come from a separate deposition model (the paper used MPPD v3.04, whose
+Tables 3-5 tabulate deposited particle diameters and daily dose rates by sex
+and activity level). Male and female respiratory tracts differ in this model
+only through the deposition inputs, which the user supplies.
+
+The metadata is available programmatically:
+
+```{r population}
+mod()$population$species
+mod()$population$notes
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/endogenous/Brown_2023_inhaled_particle_dissolution.R`. The table
+below collects the structural values in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lam_pu_clr` (PU to TB) | 0.002 /day (t1/2 350 d) | Eq. 13 text |
+| `lam_int` (PU to interstitial) | 0.001 /day (t1/2 700 d) | Eq. 13 text |
+| `lam_tb_clr` (TB to ET) | 2.77 /day (t1/2 6 h) | Eq. 17 text |
+| `lam_et_clr` (ET to stomach) | 100 /day (t1/2 10 min) | Eq. 18 text |
+| dissolution rate constant `lam_r` | derived | Eqs. 7-8 at 23% mass remaining |
+| `mfrac_opt` (optimum mass remaining) | 0.23 | Results ("maximized ... at 23%") |
+| `k_dissol` (material dissolution rate) | 1e-6 g/cm^2/day (default, moderately soluble) | Results solubility classes; Figs 5, 7 |
+| `rho_particle` (density) | 3 g/cm^3 | Table 2, Figs 3-9 |
+| `f_gi` (GI absorption fraction) | 0.09 (lead) | "Particle dose rates" text |
+| `dep_pu` (alveolar deposition) | 1 ug/day (default) | Figs 4-7 normalised scenario |
+
+## Dissolution-rate derivation and dimensional analysis
+
+The paper's central result is a closed-form first-order dissolution rate
+constant for a shrinking-sphere particle, evaluated at the mass-remaining
+fraction (23%) that minimises the approximation error. From Eq. 7, the time to
+reach a mass fraction `mfrac` is
+
+```
+t_frac = (rho / (2 k)) * d_cm * (1 - mfrac^(1/3))
+```
+
+and from Eq. 8 the first-order rate is `lam = -ln(mfrac) / t_frac`. Diameter
+is converted from um to cm (factor `1e-4`), as the Methods require. Units
+check out: `rho` [g/cm^3] / `k` [g/cm^2/day] x `d_cm` [cm] = day, so `lam` is
+per day; every regional ODE term is [1/day]*[ug] = [ug/day] = d/dt(ug).
+
+# Dissolution-rate gate: reproduce Table 2
+
+The derivation implemented in the model must reproduce the paper's Table 2
+(first-order dissolution rate, d^-1, as a function of material rate `k` and
+deposited diameter) exactly. Here we evaluate the model's derivation directly
+by solving a trivial 1-day scenario for a grid of `k` and `d` and reading the
+implied `lam_pu` back out of the steady-state analysis; more simply, we
+recompute the closed form the model uses and compare against the published
+cells.
+
+```{r table2}
+deriv_lambda <- function(k, d_um, rho = 3, mfrac = 0.23) {
+  tfrac <- (rho / (2 * k)) * (d_um * 1e-4) * (1 - mfrac^(1 / 3))
+  -log(mfrac) / tfrac
+}
+
+grid <- expand.grid(
+  k = c(1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8),
+  d_um = c(0.1, 0.5, 1, 5, 10)
+)
+grid$lambda <- deriv_lambda(grid$k, grid$d_um)
+
+# Published Table 2 first-order rates (d^-1), rows k = 1e-3 .. 1e-8,
+# columns d = 0.1, 0.5, 1, 5, 10 um.
+published <- c(
+  253, 50.6, 25.3, 5.06, 2.53,
+  25.3, 5.06, 2.53, 0.506, 0.253,
+  2.53, 0.506, 0.253, 0.051, 0.0253,
+  0.253, 0.051, 0.0253, 0.0051, 0.0025,
+  0.0253, 0.0051, 0.0025, 0.0005, 0.0003,
+  0.0025, 0.0005, 0.0003, 0.00005, 0.00003
+)
+pub <- expand.grid(d_um = c(0.1, 0.5, 1, 5, 10), k = c(1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8))
+pub$published <- published
+cmp <- merge(grid, pub, by = c("k", "d_um"))
+
+# Table 2 prints each cell at its own precision -- the larger rates to 3
+# significant figures, the smallest (e.g. 0.00003 /day) to only 1. The
+# honest test is therefore that the derived rate, rounded to the precision at
+# which that cell is printed, equals the printed value exactly. `nsig()`
+# recovers the number of significant figures a cell was printed to.
+nsig <- function(p) {
+  for (k in 1:6) if (isTRUE(all.equal(signif(p, k), p))) return(k)
+  6L
+}
+cmp$printed_sigfigs <- vapply(cmp$published, nsig, integer(1))
+cmp$derived_rounded <- mapply(function(d, k) signif(d, k), cmp$lambda, cmp$printed_sigfigs)
+knitr::kable(
+  cmp[order(cmp$k, cmp$d_um), c("k", "d_um", "lambda", "published", "derived_rounded")],
+  digits = c(10, 2, 6, 6, 6),
+  row.names = FALSE
+)
+
+# The derivation must reproduce every published cell exactly at the precision
+# the paper printed it.
+stopifnot(all(mapply(
+  function(a, b) isTRUE(all.equal(a, b)),
+  cmp$derived_rounded, cmp$published
+)))
+```
+
+The model's derived `lam_pu` for the default scenario (moderately soluble,
+1 um) is the Table 2 value 0.0253 /day:
+
+```{r default-lambda}
+lam_default <- deriv_lambda(1e-6, 1)
+lam_default
+stopifnot(abs(lam_default - 0.0253) < 1e-3)
+```
+
+Three of the paper's Fig. 7 size-specific rates (moderately soluble, rho = 3)
+are also reproduced: a 0.05 um particle dissolves at 0.51 /day (t1/2 1.4 d),
+a 2 um particle at 0.013 /day (t1/2 55 d), and a 5 um particle at 0.005 /day
+(t1/2 137 d).
+
+```{r fig7-rates}
+fig7 <- data.frame(d_um = c(0.05, 2, 5))
+fig7$lambda <- deriv_lambda(1e-6, fig7$d_um)
+fig7$half_life_d <- log(2) / fig7$lambda
+knitr::kable(fig7, digits = c(2, 4, 1), row.names = FALSE)
+stopifnot(
+  abs(fig7$lambda[1] - 0.51) < 0.02,
+  abs(fig7$lambda[2] - 0.013) < 0.002,
+  abs(fig7$lambda[3] - 0.005) < 0.001
+)
+```
+
+# Steady-state burden and mass-balance gate
+
+With the default 1 ug/day alveolar deposition of a moderately soluble 1 um
+particle, the pulmonary burden approaches a closed-form steady state
+`B_PU,ss = dep_pu / (lam_pu_clr + lam_int + lam_pu)`, and the interstitial
+pool approaches `(lam_int / lam_pu) * B_PU,ss`. At steady state the daily
+dissolution from the PU and interstitial pools is `lam_pu * (B_PU + B_int)`.
+We integrate for 100 years so the moderately soluble system is fully at
+steady state, and confirm the numerical solution matches the closed form.
+
+```{r steadystate}
+ev <- et(seq(0, 365 * 100, length.out = 2000))
+s <- rxSolve(mod, ev)
+ss <- tail(s, 1)
+
+lam_pu <- deriv_lambda(1e-6, 1)
+lam_pu_clr <- 0.002
+lam_int <- 0.001
+pu_ss <- 1 / (lam_pu_clr + lam_int + lam_pu)
+int_ss <- (lam_int / lam_pu) * pu_ss
+dissol_ss <- lam_pu * (pu_ss + int_ss)
+
+c(
+  pu_numeric = ss$burden_pu, pu_closed = pu_ss,
+  int_numeric = ss$burden_int, int_closed = int_ss,
+  dissol_numeric = ss$dissol_pu_int, dissol_closed = dissol_ss
+)
+
+stopifnot(
+  abs(ss$burden_pu - pu_ss) / pu_ss < 1e-3,
+  abs(ss$burden_int - int_ss) / int_ss < 1e-3,
+  abs(ss$dissol_pu_int - dissol_ss) / dissol_ss < 1e-3
+)
+```
+
+At steady state ~93% of the 1 ug/day deposited in the alveolar region leaves by
+dissolution (absorbed into blood) and ~7% is cleared up the airways to the
+stomach; the total daily dissolution rate (all regions) plus the GI-clearance
+rate equal the deposition rate. The model's `mass_balance` output stays at 1
+throughout, confirming no mass is created or lost.
+
+```{r massbalance}
+# mass_balance is 0/0 at t = 0 (nothing deposited yet); check it from the
+# first post-zero record onward, where it must hold at 1 to solver tolerance.
+mb <- s$mass_balance[s$time > 0]
+summary(mb)
+stopifnot(all(abs(mb - 1) < 1e-6))
+
+# Total removal rate at steady state equals deposition (1 ug/day).
+dissol_total_ss <- ss$dissol_total
+gi_clearance_ss <- 100 * ss$burden_et # lam_et_clr * extrathoracic
+c(dissol_total = dissol_total_ss, gi_clearance = gi_clearance_ss,
+  sum = dissol_total_ss + gi_clearance_ss)
+stopifnot(abs((dissol_total_ss + gi_clearance_ss) - 1) < 1e-3)
+```
+
+# Figure replication: time to steady state by solubility (Figs 4-6)
+
+The paper shows (Figs 4, 5, 6) that the time to reach steady-state alveolar +
+interstitial retention lengthens as solubility falls: highly soluble particles
+settle within about a week, moderately soluble ones over roughly two years, and
+poorly soluble ones over decades. The long approach is set by the deep-lung
+interstitial/lymphatic pool, which can only lose mass by dissolution (rate
+`lam_pu`): when dissolution is fast the pool empties quickly, when it is slow
+the pool keeps filling for decades. (The pulmonary pool alone relaxes faster,
+at `lam_pu_clr + lam_int + lam_pu`, because macrophage clearance and transfer
+to the interstitium operate regardless of solubility.) We solve each case
+(1 um, 1 ug/day PU deposition) and show the approach of the total alveolar +
+interstitial burden.
+
+```{r figs456}
+solubility <- data.frame(
+  label = c("highly soluble (k=1e-4)", "moderately soluble (k=1e-6)", "poorly soluble (k=1e-8)"),
+  k = c(1e-4, 1e-6, 1e-8)
+)
+
+ev_long <- et(seq(0, 365 * 60, length.out = 3000)) # 60 years
+runs <- lapply(seq_len(nrow(solubility)), function(i) {
+  si <- rxSolve(mod, ev_long, params = c(k_dissol = solubility$k[i]))
+  data.frame(
+    time_years = si$time / 365,
+    burden = si$burden_pu_total,
+    label = solubility$label[i]
+  )
+})
+runs <- do.call(rbind, runs)
+
+ggplot(runs, aes(time_years, burden, colour = label)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Time (years, log scale)",
+    y = "Alveolar + interstitial burden (ug, log scale)",
+    colour = NULL,
+    title = "Approach to steady-state alveolar+interstitial burden by solubility (cf. Figs 4-6)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The expected ordering and timescales hold: the highly soluble case settles
+within days, while poorly soluble (and larger) particles are still filling the
+deep-lung pool after a decade, reaching a far higher burden because little
+dissolves.
+
+```{r figs456-gate}
+# Time for the interstitial/deep-lung pool to reach 90% of its steady state
+# (days), governed by the dissolution rate lam_pu; it lengthens as solubility
+# falls and as particle size rises.
+t90_days <- function(k, d_um) -log(0.1) / deriv_lambda(k, d_um)
+# Highly soluble 1 um: settles within a week.
+stopifnot(t90_days(1e-4, 1) < 7)
+# Moderately soluble 1 um: months, not days.
+stopifnot(t90_days(1e-6, 1) > 30)
+# Poorly soluble, 5 um: more than a decade.
+stopifnot(t90_days(1e-8, 5) / 365 > 10)
+```
+
+# Figure replication: burden and dissolution vs particle size (Fig 7)
+
+Fig. 7 shows, for moderately soluble particles, that alveolar burden peaks at
+intermediate particle sizes (around 2 um) while daily dissolution from the
+PU/interstitial pools peaks at the smallest sizes. We reproduce the shape by
+sweeping the deposited diameter at a fixed 1 ug/day alveolar deposition and
+reading the steady-state burden and dissolution. (The paper couples size to
+deposition fraction through the MPPD model; here we hold deposition fixed to
+isolate the size-dependence of retention and dissolution, as Fig. 7's
+normalised-deposition presentation does.)
+
+```{r fig7}
+sizes <- c(0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10)
+ev_ss <- et(seq(0, 365 * 100, length.out = 500))
+sweep <- lapply(sizes, function(d) {
+  sd <- rxSolve(mod, ev_ss, params = c(d_pu = d, d_tb = d, d_et = d))
+  last <- tail(sd, 1)
+  data.frame(d_um = d, burden_pu = last$burden_pu, dissol_pu_int = last$dissol_pu_int)
+})
+sweep <- do.call(rbind, sweep)
+knitr::kable(sweep, digits = c(2, 2, 4), row.names = FALSE)
+
+ggplot(sweep, aes(d_um, burden_pu)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Deposited particle diameter (um, log scale)",
+    y = "Steady-state alveolar burden (ug)",
+    title = "Alveolar burden vs particle size (cf. Fig 7A)"
+  )
+```
+
+For a fixed deposited mass rate, larger (slower-dissolving) particles reach a
+higher steady-state alveolar burden, so burden increases monotonically with
+size while the per-day dissolution flux falls -- the two competing effects Fig. 7
+illustrates (the paper's burden peak at ~2 um arises once the size-dependent
+*deposition fraction* is also folded in, which is an input here).
+
+```{r fig7-gate}
+# Burden rises with size (slower dissolution retains more mass); dissolution
+# flux falls with size.
+stopifnot(all(diff(sweep$burden_pu) > 0))
+stopifnot(all(diff(sweep$dissol_pu_int) < 0))
+```
+
+# Assumptions and deviations
+
+* **Continuous ODEs vs the paper's discrete recursion.** The paper implements
+  the regional burden model as discrete per-time-step update equations
+  (Eqs. 13, 15, 17, 18) suitable for a spreadsheet. Each update is the exact
+  analytic solution of a linear first-order compartment over the step, except
+  that the deposition term is added as `M_dot * dt` (forward Euler) rather than
+  the exact `(M_dot / loss) * (1 - e^{-loss*dt})`. The packaged model encodes
+  the underlying continuous ODE system, which is the exact form the discrete
+  equations approximate and avoids the Euler deposition error; the two agree as
+  dt -> 0.
+* **Deposition as a rate, not dose events.** Regional particle deposition
+  (`dep_et`, `dep_tb`, `dep_pu`, ug/day) enters as zero-order input rates, not
+  as `evid = 1` dose records, mirroring the inhalation-input convention used by
+  the Campbell 2023 manganese PBPK models in this package. The defaults
+  reproduce the paper's normalised 1 ug/day alveolar-only scenario (Figs 4-7).
+  Time-varying or regime-specific exposures (8 h/day, 5 days/week, as in
+  Figs 10-12) can be supplied as data columns of the same names.
+* **Deposition model not included.** The MPPD-derived deposition fractions and
+  dose rates (Eqs. 9-12; Tables 1, 3-5) are inputs to this model, not part of
+  it. To reproduce a specific inhaled-concentration scenario, set the regional
+  deposition rates and the per-region deposited diameters from the MPPD output
+  (or the paper's Tables 3-5).
+* **Single compound, generic.** The model carries no compound identity; the
+  worked examples are manganese (MnSO4, MnO2, Mn3O4) and lead (Pb3O4). Set
+  `k_dissol`, `rho_particle` and `f_gi` for the compound and form of interest
+  (Table 6 lists Mn-form densities and dissolution rates; `f_gi` is 0.09 for
+  lead and 0.05/0.01/0.0005 for Mn Type F/M/S).
+* **Deterministic.** The publication reports no between-subject variability and
+  no residual error, so none is encoded; all validation above is closed-form.
+* **No blood/systemic compartment.** The model stops at dissolution and GI
+  absorption (the material made available to blood); it does not model systemic
+  disposition. The companion Campbell 2023 manganese PBPK models in this
+  package describe the systemic side for manganese.
+```
+

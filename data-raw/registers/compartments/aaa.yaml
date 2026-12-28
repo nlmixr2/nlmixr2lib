@@ -1,0 +1,6 @@
+names:
+- aaa
+role: Bare-case alias of the registered observation `aaa_size` (Sherer 2012 AAA).
+example_models: Sherer_2012_AAA.R
+gloss: canonical bare AAA size alias
+section: Lab values and endogenous biomarker compartments

@@ -81,7 +81,7 @@ for review:
 | `lvp` (V5/F, theta11) | 27.70 L | Table 1, enflicoxib, `V5/F = theta11*(WGT/9.9)^1.0` |
 | `lq` (CL5/F, theta10) | 12.1 L/h | Table 1, enflicoxib, `CL5/F = theta10*(WGT/9.9)^0.75` |
 | `lcl_met` (CL2/F, theta6) | 0.520 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance of irreversible biotransformation to pyrazol metabolite" |
-| `lcl_nonmet` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
+| `lcl_other` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
 | `lvc_pyrazol` (VM/F, theta4) | 6.59 L | Table 1, pyrazol metabolite, `VM/F = theta4*(WGT/9.9)^1.0` -- the *same* theta4 as the parent V/F |
 | `lvp_pyrazol` (VMP/F, theta9) | 29.3 L | Table 1, pyrazol metabolite, `VMP/F = theta9*(WGT/9.9)^1.0` |
 | `lvp2_pyrazol` (VM2/F, theta13) | 13.4 L | Table 1, pyrazol metabolite, `VM2/F = theta13*(WGT/9.9)^1.0` |
@@ -132,12 +132,12 @@ regression" below.)
 ```{r halflife-eigen}
 wt_ref <- 9.9
 p <- list(
-  vc  = 6.59, vp = 27.70, q = 12.1, cl_met = 0.520, cl_nonmet = 0.193,
+  vc  = 6.59, vp = 27.70, q = 12.1, cl_met = 0.520, cl_other = 0.193,
   vcm = 6.59, vpm = 29.3, vp2m = 13.4, qm = 13.2, q2m = 0.131, clm = 0.111
 )
 
 # Parent: 2-compartment disposition (absorption does not enter the terminal slope)
-k10 <- (p$cl_met + p$cl_nonmet) / p$vc
+k10 <- (p$cl_met + p$cl_other) / p$vc
 k12 <- p$q / p$vc
 k21 <- p$q / p$vp
 A_parent <- matrix(c(-(k10 + k12), k21,
@@ -526,14 +526,14 @@ simultaneously -- if any one of them is wrong, it fails.
 wt   <- 27
 allo <- (wt / wt_ref)^0.75
 
-cl_parent_tot <- (p$cl_met + p$cl_nonmet) * allo    # L/h
+cl_parent_tot <- (p$cl_met + p$cl_other) * allo    # L/h
 cl_met_ind    <- p$cl_met * allo                    # L/h, formation arm
 cl_met_elim   <- p$clm * allo                       # L/h, metabolite elimination
 dose_mg       <- dose_maint * wt
 
 # AUC in ng*h/mL: (mg / (L/h)) = mg*h/L = ug*h/mL, x 1000 -> ng*h/mL
 auc_parent_cf <- dose_mg / cl_parent_tot * 1000
-fm            <- p$cl_met / (p$cl_met + p$cl_nonmet)
+fm            <- p$cl_met / (p$cl_met + p$cl_other)
 auc_met_cf    <- (fm * dose_mg) / cl_met_elim * 1000
 
 auc_nca <- function(res) {

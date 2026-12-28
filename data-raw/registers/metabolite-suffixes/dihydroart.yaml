@@ -1,0 +1,10 @@
+names:
+- dihydroart
+role: Dihydroartemisinin, active metabolite of artesunate.
+source_aliases:
+- alias: dha
+  note: '`dha` -- prior canonical name (pre-2026-06-19 readability standardization).'
+  from: bullet
+example_models: Birgersson_2019_artesunate.R
+gloss: canonical dihydroartemisinin suffix
+section: Metabolite / sibling-drug / payload suffixes
