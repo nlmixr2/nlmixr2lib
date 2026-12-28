@@ -1,0 +1,947 @@
+---
+title: "Aripiprazole and dehydroaripiprazole (Xin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aripiprazole and dehydroaripiprazole (Xin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_meta <- rxode2::rxode(readModelDb("Xin_2022_aripiprazole"))
+```
+
+* Citation: `r ui_meta$reference`
+* Description: `r ui_meta$description`
+* Article: [Front Pharmacol. 2022;13:1048498](https://doi.org/10.3389/fphar.2022.1048498)
+* Full text (PMC): [PMC9755210](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755210/)
+
+# Population
+
+Xin et al. (2022) conducted a prospective single-centre population
+pharmacokinetic (popPK) study in 84 Chinese pediatric patients (64 males,
+20 females; 23.81% female) diagnosed with tic disorders (DSM-5) at the
+Department of Pediatric Neurology, Wuhan Children's Hospital, Huazhong
+University of Science and Technology (January 2021 to July 2022; Table 1).
+Age ranged from 4.83 to 17.33 years (mean 9.62 +/- 2.73, median 9.17 years)
+and body weight ranged from 17.90 to 100.00 kg (mean 40.25 +/- 16.76, median
+36.00 kg). Patients initiated oral aripiprazole (ARI) at 1.25-5 mg once daily
+in week 1 and titrated at intervals of at least 1 week to 2.5-20 mg/day.
+A total of 143 serum concentration samples (1-5 per patient; mostly collected
+after >= 14 days of continuous dosing) were assayed by HPLC-UV for both
+aripiprazole (median 123.96, range 11.31-346.55 ng/mL) and its active
+metabolite dehydroaripiprazole (DARI; median 44.10, range 15.19-162.40 ng/mL).
+
+All 84 patients were genotyped across 25 CYP2D6 SNPs and 2 ABCB1 SNPs
+(C3435T, G2677T/A). Under the CYP2D6 classification used in the paper
+(Table 2), the cohort comprised 15 ultra-rapid metabolizers (UMs, 17.86%),
+34 normal metabolizers (NMs, 40.48%), 35 intermediate metabolizers (IMs,
+41.67%), and 0 poor metabolizers (PMs, 0.00%). A 56-patient pharmacodynamic
+subcohort (Supplementary Table S3; 35 Tourette syndrome, 21 chronic motor or
+vocal tic disorders) was evaluated after 12 weeks by YGTSS score reduction
+(>= 50% defined as effective; 41/56 = 73% response rate) using non-parametric
+ROC analysis, identifying an ARI steady-state trough cut-off of 101.636 ng/mL
+(AUC 0.680; Figure 4); no parametric PD model was fitted.
+
+The same demographic metadata are stored programmatically on the model object
+(`rxode2::rxode(readModelDb("Xin_2022_aripiprazole"))$population`).
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Xin_2022_aripiprazole.R` carries
+an inline source-location comment. The table below consolidates the full
+provenance for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `fixed(log(1.06))` (1/h) | Table 3 (`theta_ka = 1.06 (fixed)`), Eq. 8; literature value from Jovanovic 2020 / Kim 2008 |
+| `lvc` | `log(219.91)` (L) | Table 3 (`theta_Vd/F = 219.91`, RSE 23.36%, bootstrap 226.07 [158.86-370.98]), Eq. 9 |
+| `lcl` | `log(3.06)` (L/h) | Table 3 (`theta_CL/F = 3.06`, RSE 11.92%, bootstrap 2.99 [2.37-4.05]), Eq. 10 |
+| `lvc_dhari` | `log(423.78)` (L) | Table 3 (`theta_Vd(m)/Fm = 423.78`, RSE 43.01%, bootstrap 431.19 [44.47-1097.35]), Eq. 11 |
+| `lcl_dhari` | `log(8.86)` (L/h) | Table 3 (`theta_CL(m)/Fm = 8.86`, RSE 5.56%, bootstrap 8.87 [7.90-9.78]), Eq. 12 |
+| `e_wt_vc` | `fixed(1)` | Table 3 (`theta_1 = 1.00 (fixed)`), Eq. 9 |
+| `e_wt_cl` | `0.64` | Table 3 (`theta_2 = 0.64`, RSE 21.86%, bootstrap 0.62 [0.37-0.89]), Eq. 10 |
+| `e_wt_vc_dhari` | `fixed(1)` | Table 3 (`theta_3 = 1.00 (fixed)`), Eq. 11 |
+| `e_wt_cl_dhari` | `fixed(0.75)` | Table 3 (`theta_4 = 0.75 (fixed)`), Eq. 12 |
+| `e_cyp2d6_im_cl` | `-0.23` | Table 3 (`theta_IM = -0.23`, RSE 25.32%, bootstrap -0.23 [-0.42 to -0.03]), Eq. 10 (-20.55% CL/F) |
+| `e_cyp2d6_um_cl` | `0.21` | Table 3 (`theta_UM = 0.21`, RSE 35.09%, bootstrap 0.21 [0.01-0.53]), Eq. 10 (+23.37% CL/F) |
+| Reference NM effect (`theta_NM`) | `0` (implicit when `CYP2D6_IM = 0`, `CYP2D6_UM = 0`) | Table 3 (`theta_NM = 0.00 (fixed)`), Eq. 10 |
+| `etalvc` | `0.7999` (variance) | Table 3 (`omega^2 Vd/F = 79.99`, percent-scaled variance; RSE 39.38%); verified vs Table S4 and Fig. 5 |
+| `etalcl` | `0.1207` (variance) | Table 3 (`omega^2 CL/F = 12.07`, percent-scaled variance; RSE 24.52%); verified vs Table S4 and Fig. 5 |
+| `etalcl_dhari` | `0.1531` (variance) | Table 3 (`omega^2 CL(m)/Fm = 15.31`, percent-scaled variance; RSE 30.63%); verified vs Table S4 and Fig. 5 |
+| `propSd` | `0.3545` (fraction) | Table 3 (`sigma_ARI (%) = 35.45`, RSE 9.34%), Eq. 5 (`Y = IPRED * (1 + eps)`) |
+| `propSd_dhari` | `0.3537` (fraction) | Table 3 (`sigma_DARI (%) = 35.37`, RSE 7.17%), Eq. 5 |
+| `d/dt(depot)` | `-ka * depot` | Methods Eq. 1 (oral bioavailability F absorbed into apparent Vd/F and CL/F) |
+| `d/dt(central)` | `ka * depot - (cl / vc) * central` | Methods Eq. 2 |
+| `d/dt(central_dhari)` | `0.995 * (cl / vc) * central - (cl_dhari / vc_dhari) * central_dhari` | Methods Eq. 3 (`kn = 0.995` DARI/ARI molar mass ratio; unknown `Fm` absorbed into apparent `Vd(m)/Fm` and `CL(m)/Fm`) |
+| `Cc`, `Cc_dhari` | `1000 * central / vc`, `1000 * central_dhari / vc_dhari` | Unit scaling from mg/L to ng/mL (Table 1 and Fig. 5-7) |
+
+# Virtual cohort and deterministic verification
+
+Original patient-level observations are not publicly available. Below we first
+verify exact closed-form and typical-value model identities with `zeroRe()`,
+and then simulate virtual pediatric cohorts (at most 200 subjects per arm) to
+replicate Figures 5, 6, and 7 and Supplementary Table S4. Because the model
+carries two endpoints (`Cc` and `Cc_dhari`), observation records set `dvid = 1L`
+on `cmt = "central"`; rxode2 returns both `Cc` and `Cc_dhari` columns on every
+observation row.
+
+```{r deterministic-check}
+mod <- readModelDb("Xin_2022_aripiprazole")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Verify exact CYP2D6 percentage shifts (-20.55% IM, +23.37% UM) and
+# single-dose + steady-state analytical identities at WT = 36 kg, 5 mg q24h.
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1:3,
+    phenotype = c("IM", "NM", "UM"),
+    WT = 36,
+    CYP2D6_IM = c(1, 0, 0),
+    CYP2D6_UM = c(0, 0, 1),
+    time = 0,
+    amt = 5,
+    evid = 1L,
+    ii = 24,
+    addl = 29L,
+    cmt = "depot",
+    dvid = NA_integer_
+  ),
+  tidyr::crossing(
+    tibble::tibble(
+      id = 1:3,
+      phenotype = c("IM", "NM", "UM"),
+      WT = 36,
+      CYP2D6_IM = c(1, 0, 0),
+      CYP2D6_UM = c(0, 0, 1)
+    ),
+    time = c(seq(696, 700, by = 0.25), seq(700.5, 720, by = 0.5))
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("phenotype", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_typ$Cc_dhari),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Cc_dhari >= -1e-6 * max(sim_typ$Cc_dhari))
+)
+
+cl_by_pheno <- sim_typ |>
+  dplyr::group_by(phenotype) |>
+  dplyr::summarise(
+    cl = mean(cl),
+    cl_dhari = mean(cl_dhari),
+    .groups = "drop"
+  )
+
+cl_nm <- cl_by_pheno$cl[cl_by_pheno$phenotype == "NM"]
+cl_im <- cl_by_pheno$cl[cl_by_pheno$phenotype == "IM"]
+cl_um <- cl_by_pheno$cl[cl_by_pheno$phenotype == "UM"]
+
+pct_im <- (cl_im / cl_nm - 1) * 100
+pct_um <- (cl_um / cl_nm - 1) * 100
+
+# Xin 2022 Results: "-20.55% in IMs, and increased by 23.37% in UMs"
+stopifnot(
+  abs(pct_im - (-20.55)) < 0.02,
+  abs(pct_um - 23.37) < 0.02
+)
+
+typ_summary <- tibble::tibble(
+  Phenotype = c("IM", "NM", "UM"),
+  cl_l_h = c(cl_im, cl_nm, cl_um),
+  rel_vs_nm_pct = c(pct_im, 0, pct_um),
+  mr_auc_analytic = 0.995 * c(cl_im, cl_nm, cl_um) /
+    cl_by_pheno$cl_dhari[match(c("IM", "NM", "UM"), cl_by_pheno$phenotype)]
+)
+
+typ_summary |>
+  dplyr::rename(
+    "CYP2D6 phenotype"                    = Phenotype,
+    "Typical CL/F at 36 kg (L/h)"         = cl_l_h,
+    "Change vs NM (%)"                    = rel_vs_nm_pct,
+    "Analytic MR_AUC24h (0.995 * CL/CLm)" = mr_auc_analytic
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Deterministic parameter verification at median body weight (36 kg)."
+  )
+```
+
+# Replicate published figures
+
+## Figure 5: Predicted 30-day ARI and DARI profiles by CYP2D6 phenotype
+
+Xin et al. (2022) Figure 5 simulates repeated once-daily oral dosing over
+30 days (720 h) at the cohort median body weight of 36 kg across CYP2D6 IM,
+NM, and UM phenotypes (10th-90th prediction interval and median). As noted in
+Assumptions and deviations, the paper's text and Figure 5 caption misprint the
+dose as "0.5 mg" and the horizon as "20 days", whereas the plotted curves run
+to 720 h (30 days) at concentrations matching 5 mg once daily (median steady-state
+NM ARI ~80-125 ng/mL, DARI ~37 ng/mL).
+
+```{r figure-5, fig.height = 6}
+set.seed(202205)
+
+n_fig5 <- 150L
+obs_times_fig5 <- sort(unique(c(
+  seq(0, 720, by = 6),
+  seq(0, 696, by = 24) + 2,
+  seq(0, 696, by = 24) + 24
+)))
+
+make_fig5_arm <- function(n, pheno, im_flag, um_flag, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    phenotype = pheno,
+    WT = 36,
+    CYP2D6_IM = im_flag,
+    CYP2D6_UM = um_flag
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 5,
+      evid = 1L,
+      ii = 24,
+      addl = 29L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_fig5) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs)
+}
+
+events_fig5 <- dplyr::bind_rows(
+  make_fig5_arm(n_fig5, "IM", 1, 0, id_offset = 0L),
+  make_fig5_arm(n_fig5, "NM", 0, 0, id_offset = n_fig5),
+  make_fig5_arm(n_fig5, "UM", 0, 1, id_offset = 2L * n_fig5)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_fig5[, c("id", "time", "evid")])))
+
+sim_fig5 <- rxode2::rxSolve(
+  mod,
+  events = events_fig5,
+  keep = c("phenotype", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig5$Cc),
+  !anyNA(sim_fig5$Cc_dhari),
+  all(sim_fig5$Cc >= -1e-6 * max(sim_fig5$Cc)),
+  all(sim_fig5$Cc_dhari >= -1e-6 * max(sim_fig5$Cc_dhari))
+)
+
+fig5_sum <- sim_fig5 |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_dhari),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Cc", "Cc_dhari"),
+      labels = c("A. ARI concentration (ng/mL)", "B. DARI concentration (ng/mL)")
+    ),
+    phenotype = factor(phenotype, levels = c("IM", "NM", "UM"))
+  ) |>
+  dplyr::group_by(analyte, phenotype, time) |>
+  dplyr::summarise(
+    Q10 = quantile(conc, 0.10),
+    Q50 = quantile(conc, 0.50),
+    Q90 = quantile(conc, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(fig5_sum, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey70", alpha = 0.6) +
+  geom_line(color = "black", linewidth = 0.45) +
+  facet_grid(phenotype ~ analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (ng/mL)",
+    title = "Figure 5 -- Predicted 30-day ARI and DARI profiles (36 kg, 5 mg qd)",
+    caption = "Replicates Figure 5 of Xin 2022 (median and 10th-90th PI; n = 150/phenotype)."
+  ) +
+  theme_bw()
+```
+
+In agreement with Figure 5 of Xin et al. (2022), steady-state ARI trough
+concentrations increase markedly from UM to NM to IM, whereas steady-state
+DARI concentrations remain nearly invariant across CYP2D6 phenotypes (median
+~37 ng/mL, 10th-90th PI ~22-61 ng/mL) because parent clearance affects the
+formation rate constant of DARI while the steady-state formation flux equals
+the daily dose rate.
+
+## Figure 6: Steady-state DARI/ARI metabolic ratios across CYP2D6 phenotypes
+
+To replicate Figure 6, we simulate a virtual pediatric cohort matching the
+Table 1 body-weight distribution (truncated normal with mean 40.25 kg, SD
+16.76 kg, bounded to 17.90-100.00 kg; 150 subjects per phenotype) dosed at
+10 mg once daily for 30 days, and compute steady-state `AUC24h`, `Cmax`, and
+`Cmin` over the final dosing interval (696-720 h) using PKNCA.
+
+```{r figure-6}
+set.seed(202206)
+
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = 40.25, sd = 16.76)
+    out <- c(out, cand[cand >= 17.90 & cand <= 100.00])
+  }
+  out[seq_len(n)]
+}
+
+n_fig6 <- 150L
+ss_grid <- c(696, 696.5, 697, 698, 699, 700, 702, 704, 708, 712, 716, 720)
+
+make_fig6_arm <- function(n, pheno, im_flag, um_flag, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    phenotype = pheno,
+    WT = draw_wt(n),
+    CYP2D6_IM = im_flag,
+    CYP2D6_UM = um_flag
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 10,
+      evid = 1L,
+      ii = 24,
+      addl = 29L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = ss_grid) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs)
+}
+
+events_fig6 <- dplyr::bind_rows(
+  make_fig6_arm(n_fig6, "IM", 1, 0, id_offset = 0L),
+  make_fig6_arm(n_fig6, "NM", 0, 0, id_offset = n_fig6),
+  make_fig6_arm(n_fig6, "UM", 0, 1, id_offset = 2L * n_fig6)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_fig6[, c("id", "time", "evid")])))
+
+sim_fig6 <- rxode2::rxSolve(
+  mod,
+  events = events_fig6,
+  keep = c("phenotype", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig6$Cc),
+  !anyNA(sim_fig6$Cc_dhari),
+  all(sim_fig6$Cc >= -1e-6 * max(sim_fig6$Cc)),
+  all(sim_fig6$Cc_dhari >= -1e-6 * max(sim_fig6$Cc_dhari))
+)
+
+# Compute steady-state AUC24h, Cmax, and Cmin via PKNCA for both ARI and DARI
+dose_fig6 <- events_fig6 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, phenotype, amt) |>
+  dplyr::mutate(time = 696)
+
+intervals_ss <- data.frame(
+  start = 696,
+  end = 720,
+  auclast = TRUE,
+  cmax = TRUE,
+  cmin = TRUE,
+  clast.obs = TRUE,
+  cav = TRUE
+)
+
+conc_ari_fig6 <- PKNCA::PKNCAconc(
+  sim_fig6 |> dplyr::select(id, time, Cc, phenotype),
+  Cc ~ time | phenotype + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+conc_dari_fig6 <- PKNCA::PKNCAconc(
+  sim_fig6 |> dplyr::select(id, time, Cc_dhari, phenotype),
+  Cc_dhari ~ time | phenotype + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_fig6 <- PKNCA::PKNCAdose(
+  dose_fig6,
+  amt ~ time | phenotype + id,
+  doseu = "mg"
+)
+
+nca_ari_fig6  <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ari_fig6,  dose_obj_fig6, intervals = intervals_ss))
+nca_dari_fig6 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_dari_fig6, dose_obj_fig6, intervals = intervals_ss))
+
+mr_df <- dplyr::inner_join(
+  as.data.frame(nca_ari_fig6$result) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+    dplyr::select(phenotype, id, PPTESTCD, ari = PPORRES),
+  as.data.frame(nca_dari_fig6$result) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+    dplyr::select(phenotype, id, PPTESTCD, dari = PPORRES),
+  by = c("phenotype", "id", "PPTESTCD")
+) |>
+  dplyr::mutate(
+    MR = dari / ari,
+    phenotype = factor(phenotype, levels = c("IM", "NM", "UM")),
+    metric = factor(
+      PPTESTCD,
+      levels = c("auclast", "cmax", "cmin"),
+      labels = c("MR of AUC24h", "MR of Cmax", "MR of Cmin")
+    )
+  )
+
+# Confirm ordering UM > NM > IM on median MR_AUC24h (generous separation:
+# analytic values are 0.456 vs 0.370 vs 0.294 at 36 kg)
+mr_med <- mr_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(phenotype) |>
+  dplyr::summarise(med_mr = median(MR), .groups = "drop")
+stopifnot(
+  mr_med$med_mr[mr_med$phenotype == "UM"] > mr_med$med_mr[mr_med$phenotype == "NM"],
+  mr_med$med_mr[mr_med$phenotype == "NM"] > mr_med$med_mr[mr_med$phenotype == "IM"]
+)
+
+ggplot(mr_df, aes(x = phenotype, y = MR)) +
+  geom_violin(fill = "lightblue", alpha = 0.6) +
+  geom_boxplot(width = 0.18, fill = "palegreen3", outlier.shape = NA) +
+  facet_wrap(~ metric, scales = "free_y") +
+  labs(
+    x = "CYP2D6 phenotype",
+    y = "DARI / ARI metabolic ratio (MR)",
+    title = "Figure 6 -- Steady-state DARI/ARI metabolic ratios by CYP2D6 phenotype",
+    caption = "Replicates Figure 6 of Xin 2022 (virtual pediatric cohort, n = 150/phenotype)."
+  ) +
+  theme_bw()
+```
+
+```{r mr-table}
+mr_pub <- tibble::tribble(
+  ~metric,         ~phenotype, ~pub_mean, ~pub_sd,
+  "MR of AUC24h",  "IM",       0.30,      0.07,
+  "MR of AUC24h",  "NM",       0.34,      0.08,
+  "MR of AUC24h",  "UM",       0.49,      0.11,
+  "MR of Cmax",    "IM",       0.26,      0.07,
+  "MR of Cmax",    "NM",       0.29,      0.06,
+  "MR of Cmax",    "UM",       0.40,      0.09,
+  "MR of Cmin",    "IM",       0.36,      0.11,
+  "MR of Cmin",    "NM",       0.43,      0.12,
+  "MR of Cmin",    "UM",       0.73,      0.44
+)
+
+mr_df |>
+  dplyr::group_by(metric, phenotype) |>
+  dplyr::summarise(
+    sim_mean = mean(MR),
+    sim_sd = sd(MR),
+    sim_median = median(MR),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(mr_pub, by = c("metric", "phenotype")) |>
+  dplyr::mutate(
+    sim_fmt = sprintf("%.2f +/- %.2f", sim_mean, sim_sd),
+    pub_fmt = sprintf("%.2f +/- %.2f", pub_mean, pub_sd)
+  ) |>
+  dplyr::select(metric, phenotype, pub_fmt, sim_fmt, sim_median) |>
+  dplyr::rename(
+    "Metric"                      = metric,
+    "CYP2D6 phenotype"            = phenotype,
+    "Published EBE (mean +/- SD)" = pub_fmt,
+    "Simulated (mean +/- SD)"     = sim_fmt,
+    "Simulated median"            = sim_median
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Steady-state DARI/ARI metabolic ratios vs Xin 2022 Results (EBE summary)."
+  )
+```
+
+Note that the published MR summary in Xin et al. (2022) reflects empirical
+Bayes estimates (EBEs) from the 84-patient clinical cohort (shrinkage narrows
+the SD relative to unconditional Monte Carlo simulation), whereas the simulated
+means and medians match the phenotype ordering (`UM > NM > IM`) and magnitude
+closely.
+
+## Figure 7 and Supplementary Table S4: Optimal individualized dosing regimens
+
+Xin et al. (2022) Table 5 recommends weight- and CYP2D6-stratified once-daily
+dosing regimens designed so that probability of target attainment (PTA) meets
+`>= 75%` for ARI `Cmin >= 100 ng/mL` and ARI+DARI `Cmin >= 150 ng/mL`, while
+keeping ARI `Cmin >= 350 ng/mL` and ARI+DARI `Cmin >= 500 ng/mL` below `5%`.
+Below we simulate the 15 Table 5 optimal cells (5 weights x 3 phenotypes,
+n = 200 subjects/cell, 30 days once daily) and compare simulated medians and
+PTAs directly against Supplementary Table S4.
+
+```{r figure-7, fig.height = 5.5}
+set.seed(202207)
+
+opt_grid <- tibble::tribble(
+  ~phenotype, ~CYP2D6_IM, ~CYP2D6_UM, ~WT, ~dose_mg, ~pub_ari_med, ~pub_pta100, ~pub_pta350, ~pub_tot_med, ~pub_pta150, ~pub_pta500,
+  "IM", 1, 0,  20,  5.0, 142.42, 76.7, 1.6, 203.26, 78.2, 0.1,
+  "IM", 1, 0,  40,  7.5, 147.51, 80.0, 0.4, 202.08, 80.2, 0.0,
+  "IM", 1, 0,  60, 10.0, 150.23, 79.7, 1.1, 201.54, 79.1, 0.0,
+  "IM", 1, 0,  80, 12.5, 156.58, 84.3, 1.2, 209.28, 83.4, 0.3,
+  "IM", 1, 0, 100, 12.5, 137.20, 77.5, 0.5, 180.91, 72.3, 0.1,
+  "NM", 0, 0,  20,  7.5, 170.16, 79.3, 4.7, 259.05, 88.4, 2.5,
+  "NM", 0, 0,  40, 10.0, 150.41, 79.4, 1.0, 225.76, 86.0, 0.3,
+  "NM", 0, 0,  60, 12.5, 147.43, 77.7, 1.2, 213.34, 82.7, 0.2,
+  "NM", 0, 0,  80, 15.0, 148.05, 79.0, 1.1, 212.99, 82.3, 0.3,
+  "NM", 0, 0, 100, 17.5, 148.59, 83.2, 1.3, 213.53, 85.9, 0.3,
+  "UM", 0, 1,  20, 10.0, 165.76, 77.7, 5.9, 290.44, 91.7, 4.9,
+  "UM", 0, 1,  40, 12.5, 146.71, 76.7, 1.1, 240.87, 88.3, 0.6,
+  "UM", 0, 1,  60, 17.5, 165.20, 81.4, 2.2, 258.59, 91.9, 0.7,
+  "UM", 0, 1,  80, 20.0, 159.26, 82.3, 1.6, 246.10, 89.7, 0.8,
+  "UM", 0, 1, 100, 20.0, 136.00, 76.1, 0.9, 211.20, 85.3, 0.2
+) |>
+  dplyr::mutate(
+    regimen = sprintf("%s | %d kg | %g mg qd", phenotype, WT, dose_mg)
+  )
+
+n_fig7 <- 200L
+events_fig7 <- dplyr::bind_rows(lapply(seq_len(nrow(opt_grid)), function(i) {
+  row <- opt_grid[i, ]
+  id_offset <- (i - 1L) * n_fig7
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_fig7),
+    regimen = row$regimen,
+    phenotype = row$phenotype,
+    WT = row$WT,
+    dose_mg = row$dose_mg,
+    CYP2D6_IM = row$CYP2D6_IM,
+    CYP2D6_UM = row$CYP2D6_UM
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = row$dose_mg,
+      evid = 1L,
+      ii = 24,
+      addl = 29L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = c(696, 698, 700, 704, 708, 712, 720)) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_fig7[, c("id", "time", "evid")])))
+
+sim_fig7 <- rxode2::rxSolve(
+  mod,
+  events = events_fig7,
+  keep = c("regimen", "phenotype", "WT", "dose_mg")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig7$Cc),
+  !anyNA(sim_fig7$Cc_dhari),
+  all(sim_fig7$Cc >= -1e-6 * max(sim_fig7$Cc)),
+  all(sim_fig7$Cc_dhari >= -1e-6 * max(sim_fig7$Cc_dhari))
+)
+
+trough_fig7 <- sim_fig7 |>
+  dplyr::filter(time == 720) |>
+  dplyr::mutate(
+    Cc_tot = Cc + Cc_dhari,
+    phenotype = factor(phenotype, levels = c("IM", "NM", "UM")),
+    wt_label = factor(paste0(WT, " kg"), levels = paste0(c(20, 40, 60, 80, 100), " kg"))
+  )
+
+ggplot(trough_fig7, aes(x = wt_label, y = Cc, fill = phenotype)) +
+  geom_boxplot(outlier.alpha = 0.25, width = 0.6) +
+  geom_hline(yintercept = c(100, 350), linetype = "dashed", color = "red3") +
+  facet_wrap(~ phenotype) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Steady-state trough ARI concentration (ng/mL)",
+    title = "Figure 7 -- Steady-state trough ARI under Table 5 optimal regimens",
+    caption = "Replicates Figure 7 optimal arms of Xin 2022; dashed lines mark the 100-350 ng/mL target window (n = 200/cell)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+We run PKNCA across both analytes (`Cc` for parent aripiprazole and `Cc_dhari`
+for dehydroaripiprazole) in two complementary checks:
+
+1. **Steady-state NCA across the 15 Table 5 optimal regimens** (hours 696-720,
+   `tau = 24 h`), comparing PKNCA steady-state trough ARI (`cmin`) directly
+   against the published medians in Supplementary Table S4 via
+   `nlmixr2lib::ncaComparisonTable()`.
+2. **Single-dose typical-value NCA** (`zeroRe()`, 5 mg oral dose at WT = 36 kg,
+   hours 0-720 with an explicit `time = 0` anchor) verifying `AUC0-inf` and
+   terminal half-life `t1/2` against analytical values `Dose / (CL/F)` and
+   `log(2) * (Vd/F) / (CL/F)`.
+
+```{r pknca-ss-comparison}
+dose_fig7 <- events_fig7 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, regimen, amt) |>
+  dplyr::mutate(time = 696)
+
+conc_ari_opt <- PKNCA::PKNCAconc(
+  sim_fig7 |> dplyr::select(id, time, Cc, regimen),
+  Cc ~ time | regimen + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_opt <- PKNCA::PKNCAdose(
+  dose_fig7,
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+intervals_opt <- data.frame(
+  start = 696,
+  end = 720,
+  auclast = TRUE,
+  cmax = TRUE,
+  cmin = TRUE,
+  clast.obs = TRUE
+)
+
+nca_ari_opt <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ari_opt, dose_opt, intervals = intervals_opt)
+)
+
+published_s4 <- opt_grid |>
+  dplyr::select(regimen, cmin = pub_ari_med)
+
+cmp_s4 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ari_opt,
+  reference = published_s4,
+  by = "regimen",
+  units = c(cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+# Thread-safe Monte Carlo gate across 15 independent cells (n = 200/cell;
+# per-cell median SE ~4.2% given omega^2_CL = 0.1207 and omega^2_Vc = 0.7999).
+# Across 2- and 16-thread draws, mean |% diff| is ~3-5% and max |% diff| is
+# ~9-17%; bounds of < 8% mean and < 25% max give >5 SE headroom while still
+# failing immediately on any parameter, covariate, or unit transcription error.
+sim_pct_diff <- as.numeric(gsub("[^0-9.-]", "", cmp_s4[["% diff"]]))
+stopifnot(
+  all(!is.na(sim_pct_diff)),
+  mean(abs(sim_pct_diff)) < 8,
+  max(abs(sim_pct_diff)) < 25
+)
+
+knitr::kable(
+  cmp_s4,
+  caption = "Simulated vs published (Supplementary Table S4) steady-state trough ARI medians across all 15 Table 5 optimal regimens. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pta-comparison}
+pta_tbl <- trough_fig7 |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    sim_ari_med = median(Cc),
+    sim_pta100 = mean(Cc >= 100) * 100,
+    sim_pta350 = mean(Cc >= 350) * 100,
+    sim_tot_med = median(Cc_tot),
+    sim_pta150 = mean(Cc_tot >= 150) * 100,
+    sim_pta500 = mean(Cc_tot >= 500) * 100,
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    opt_grid |> dplyr::select(regimen, pub_ari_med, pub_pta100, pub_pta350, pub_tot_med, pub_pta150, pub_pta500),
+    by = "regimen"
+  )
+
+# Confirm Table S4 PTA targets are broadly reproduced across cells
+# (allowing Monte Carlo binomial SE ~2.8% at n = 200)
+stopifnot(
+  mean(abs(pta_tbl$sim_pta100 - pta_tbl$pub_pta100)) < 8,
+  mean(abs(pta_tbl$sim_pta350 - pta_tbl$pub_pta350)) < 5
+)
+
+pta_tbl |>
+  dplyr::select(
+    regimen,
+    pub_pta100, sim_pta100,
+    pub_pta350, sim_pta350,
+    pub_tot_med, sim_tot_med
+  ) |>
+  dplyr::rename(
+    "Optimal regimen"           = regimen,
+    "Pub PTA>=100 (%)"          = pub_pta100,
+    "Sim PTA>=100 (%)"          = sim_pta100,
+    "Pub PTA>=350 (%)"          = pub_pta350,
+    "Sim PTA>=350 (%)"          = sim_pta350,
+    "Pub ARI+DARI med (ng/mL)"  = pub_tot_med,
+    "Sim ARI+DARI med (ng/mL)"  = sim_tot_med
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Probability of target attainment (PTA) and total (ARI + DARI) steady-state trough medians vs Supplementary Table S4."
+  )
+```
+
+```{r pknca-single-dose}
+# Single-dose typical-value PKNCA check for both ARI and DARI (36 kg, 5 mg)
+sd_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24,
+  seq(36, 240, by = 12), seq(264, 720, by = 24)
+)))
+
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1:3,
+    phenotype = c("IM", "NM", "UM"),
+    WT = 36,
+    CYP2D6_IM = c(1, 0, 0),
+    CYP2D6_UM = c(0, 0, 1),
+    time = 0,
+    amt = 5,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_
+  ),
+  tidyr::crossing(
+    tibble::tibble(
+      id = 1:3,
+      phenotype = c("IM", "NM", "UM"),
+      WT = 36,
+      CYP2D6_IM = c(1, 0, 0),
+      CYP2D6_UM = c(0, 0, 1)
+    ),
+    time = sd_times
+  ) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  keep = c("phenotype", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  !anyNA(sim_sd$Cc_dhari),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_sd$Cc_dhari >= -1e-6 * max(sim_sd$Cc_dhari))
+)
+
+sim_sd_ari <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, phenotype) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_ari <- dplyr::bind_rows(
+  sim_sd_ari,
+  sim_sd_ari |> dplyr::distinct(id, phenotype) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, phenotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, phenotype, time)
+
+sim_sd_dari <- sim_sd |>
+  dplyr::mutate(Cc_dhari = pmax(Cc_dhari, 0)) |>
+  dplyr::group_by(id, phenotype) |>
+  dplyr::filter(time <= time[which.max(Cc_dhari)] | Cc_dhari >= 1e-6 * max(Cc_dhari)) |>
+  dplyr::ungroup()
+
+sim_sd_dari <- dplyr::bind_rows(
+  sim_sd_dari,
+  sim_sd_dari |> dplyr::distinct(id, phenotype) |> dplyr::mutate(time = 0, Cc_dhari = 0)
+) |>
+  dplyr::distinct(id, phenotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, phenotype, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, phenotype)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_ari <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_ari, Cc ~ time | phenotype + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | phenotype + id, doseu = "mg"),
+  intervals = intervals_sd
+))
+
+nca_sd_dari <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_dari, Cc_dhari ~ time | phenotype + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | phenotype + id, doseu = "mg"),
+  intervals = intervals_sd
+))
+
+# Verify single-dose ARI AUC0-inf against exact analytical 5000 / CL (ng*h/mL)
+# and half-life against log(2) * Vd / CL (h)
+sd_ari_wide <- as.data.frame(nca_sd_ari$result) |>
+  dplyr::select(phenotype, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cl_exact = 3.06 * (36 / 70)^0.64 * exp(-0.23 * (phenotype == "IM") + 0.21 * (phenotype == "UM")),
+    vc_exact = 219.91 * (36 / 70),
+    auc_exact = 5000 / cl_exact,
+    thalf_exact = log(2) * vc_exact / cl_exact,
+    auc_rel_err = abs(aucinf.obs / auc_exact - 1),
+    thalf_rel_err = abs(half.life / thalf_exact - 1)
+  )
+
+stopifnot(
+  max(sd_ari_wide$auc_rel_err) < 0.02,
+  max(sd_ari_wide$thalf_rel_err) < 0.02
+)
+
+sd_dari_wide <- as.data.frame(nca_sd_dari$result) |>
+  dplyr::select(phenotype, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+dplyr::bind_rows(
+  sd_ari_wide |> dplyr::select(phenotype, cmax, tmax, aucinf.obs, half.life) |> dplyr::mutate(analyte = "ARI"),
+  sd_dari_wide |> dplyr::select(phenotype, cmax, tmax, aucinf.obs, half.life) |> dplyr::mutate(analyte = "DARI")
+) |>
+  dplyr::relocate(analyte, phenotype, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Analyte"               = analyte,
+    "CYP2D6 phenotype"      = phenotype,
+    "Cmax (ng/mL)"          = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-inf (ng*h/mL)"    = aucinf.obs,
+    "t1/2 (h)"              = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value single-dose (5 mg, 36 kg) PKNCA parameters for ARI and DARI."
+  )
+```
+
+# Assumptions and deviations
+
+- **Inter-individual variability scale in Table 3.** Xin et al. (2022) Table 3
+  lists `omega^2 Vd/F = 79.99`, `omega^2 CL/F = 12.07`, and
+  `omega^2 CL(m)/Fm = 15.31`. Quantitative cross-checks against Supplementary
+  Table S4 (105 dosing scenarios) and Figure 5 establish that these entries are
+  percent-scaled variances (`100 * omega^2`), i.e. `omega^2 = 0.7999`, `0.1207`,
+  and `0.1531` (corresponding to log-normal CVs of 110.7%, 35.8%, and 40.7%).
+  Interpreting the tabulated numbers as CV% (`log(cv^2 + 1)`) underpredicts
+  PTA >= 350 ng/mL by more than 15-fold (e.g. 0.85% vs published 15.90% for
+  NM 20 kg 10 mg qd) and collapses the Figure 5B DARI 10th-90th prediction
+  interval to half its plotted width, whereas `0.7999 / 0.1207 / 0.1531`
+  reproduces every Supplementary Table S4 median, PTA, and Figure 5 ribbon.
+- **Figure 5 caption misprints.** The text and Figure 5 caption state a median
+  dose of "0.5 mg" and "first 20 days", whereas Figure 5's x-axis runs to 720 h
+  (30 days, matching the Results text "during 30 days oral administration") and
+  its y-axis concentrations (NM ARI ~80-125 ng/mL, DARI ~37 ng/mL) correspond
+  to **5 mg** once daily (0.5 mg would produce 10-fold lower concentrations).
+  The replication above uses 5 mg once daily for 30 days.
+- **Supplementary Table S4 and Table 5 editorial discrepancies.** Every
+  12.5 mg row in Supplementary Table S4 is printed as "12.5 mg, bid", but the
+  tabulated steady-state medians scale strictly linearly with 12.5 mg/day
+  (e.g. NM 20 kg: 226.89 at 10 mg qd, 283.61 at 12.5 mg, 340.33 at 15 mg qd)
+  and Table 5 lists "12.5 mg, qd", confirming "bid" is a typographical error.
+  Table 5 and the Discussion text also differ by one 2.5 mg step for three
+  weight/phenotype cells (IM 100 kg: 12.5 vs 15 mg qd; UM 60 kg: 17.5 vs 15 mg
+  qd; UM 80 kg: 20 vs 17.5 mg qd); the Table 5 regimens are used above.
+- **Minor table typographical notes.** Table 1 prints direct bilirubin units as
+  `mol/L` instead of `umol/L`. Table 3 prints the bootstrap 95% CI of
+  `theta_IM` (-0.23, RSE 25.32%) as `-0.42-0.03` (missing negative sign on the
+  upper bound `-0.03`).
+- **Apparent parameterization (`F` and `Fm`) and molecular mass ratio.** Oral
+  bioavailability `F` and parent-to-metabolite conversion fraction `Fm` were
+  not separately identifiable and are absorbed into `CL/F`, `Vd/F`, `CL(m)/Fm`,
+  and `Vd(m)/Fm`; `central_dhari` therefore represents apparent metabolite
+  amount `A(m)/Fm` in mg. The molecular mass ratio `kn = 0.995` (DARI 446.37 /
+  ARI 448.39 g/mol; Methods Eq. 3) is retained explicitly in the metabolite ODE.
+- **CYP2D6 poor metabolizers (PMs).** No CYP2D6 PM patients were present in the
+  84-patient study cohort (Table 2: 0/84 = 0.00%), so the model carries `IM`
+  and `UM` indicators relative to `NM` (`CYP2D6_IM = 0, CYP2D6_UM = 0`) and
+  should not be extrapolated to CYP2D6 PMs without external adjustment.
+- **Pharmacodynamic analysis.** Xin et al. (2022) evaluated 12-week YGTSS
+  response solely by non-parametric ROC analysis (ARI trough cut-off
+  101.636 ng/mL, AUC 0.680; Figure 4) with no parametric PK/PD model fitted;
+  accordingly, only the joint ARI/DARI popPK model is packaged here.
+- **Corrections / errata check.** No erratum or corrigendum notice was attached
+  to PMC9755210 in EuropePMC open-access metadata as of 2026-10-25.

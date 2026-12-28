@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Voronova 2022 BT2 BCAA-catabolism QSP model ([doi:10.3389/fphar.2022.993422](https://doi.org/10.3389/fphar.2022.993422)) -- mechanistic branched-chain amino acid / keto acid catabolism and BCKDK inhibition in healthy and heart-failure (TAC) mice.
+- Add Xin 2022 aripiprazole and dehydroaripiprazole ([doi:10.3389/fphar.2022.1048498](https://doi.org/10.3389/fphar.2022.1048498)) -- Chinese pediatric patients with tic disorders.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
