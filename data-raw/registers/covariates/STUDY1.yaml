@@ -1,0 +1,14 @@
+names:
+- STUDY1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Study 1 of the Cirincione 2017 pooled analysis,
+  0 = other. Used to switch the residual-error magnitude per study.
+reference_category: 0 (all other studies; combined with `STUDY5 = 0` selects the pooled
+  "other" residual error).
+example_models: Cirincione_2017_exenatide.R
+notes: Paired with `STUDY5`. When both are 0, the subject is in the pooled "other
+  studies" residual-error group.
+gloss: canonical for Study-1 cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,40 @@
+names:
+- DOSE_BPN_SL_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Sublingual (SL) buprenorphine dose in mg, supplied as a data column
+  so a dose-dependent SL bioavailability can be evaluated inside `model`. Needed because
+  rxode2 model code cannot read the `amt` of the dose record it is scaling, and because
+  a multi-route buprenorphine model must scale only the SL depots by the dose-dependent
+  term while leaving the intravenous and subcutaneous-depot routes at their own (dose-proportional)
+  bioavailability. Route-qualified in the name (`_SL_`) for exactly that reason: the
+  same model carries intravenous, sublingual, and two subcutaneous depot routes, so
+  an unqualified dose column would be ambiguous. Units: per sublingual administration.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Bjornsson 2023 Table 3 row "Dose dependency on FSL" and the Results
+    3.1.3 equation `FSL = 0.14 x (Dose/16)^-0.371`; the source NMTRAN column name
+    is not separately reported.'
+  from: bullet
+example_models:
+- Bjornsson_2023_buprenorphine.R
+- Jones_2021_buprenorphine.R
+- Gu_2023_buprenorphine.R
+- Gu_2023_naloxone.R
+notes: 'Reference: used with power scaling normalised to a 16 mg reference dose, the
+  typical daily SL maintenance dose: `F_SL = 0.14 * (DOSE_BPN_SL_MG / 16)^-0.371`.
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family, with a route qualifier between
+  the drug and unit tokens on the precedent of `DOSE_EFP_MAX_MG`. `BPN` is the source
+  paper''s own abbreviation for buprenorphine. Distinct from the rxode2/nlmixr2 event
+  column `amt` (which carries the administered dose at dose events but is not readable
+  from `model`), from the generic `DOSE` canonical (which is unqualified and therefore
+  ambiguous in a model carrying four routes of administration), and from a CAM2038
+  depot dose column (no such covariate is needed -- Bjornsson 2023 Results 3.1.3 found
+  buprenorphine PK dose-proportional for CAM2038 weekly 8-32 mg and monthly 64-192
+  mg). A future extraction of a different buprenorphine formulation whose own parameters
+  depend on the administered amount should register a sibling (e.g. `DOSE_BPN_SC_MG`)
+  rather than overload this name. Founded alongside the Bjornsson 2023 buprenorphine
+  / CAM2038 extraction.'
+gloss: canonical for administered sublingual buprenorphine dose
+section: Drug exposure metrics

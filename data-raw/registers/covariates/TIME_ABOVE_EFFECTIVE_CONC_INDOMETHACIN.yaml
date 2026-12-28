@@ -1,0 +1,23 @@
+names:
+- TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN
+type: continuous
+scope: specific
+units: h/day
+description: Time per day (h/day) that the indomethacin plasma concentration of a
+  dosing regimen stays at or above an effective antiviral concentration, used as a
+  per-regimen covariate in a proportionality rule that scales a PD time course. It
+  is an exposure summary computed from a PK simulation of the regimen over the treatment
+  course, not a measured patient characteristic. Unlike `FTMIC_<DRUG>`, the threshold
+  is an in vitro effective concentration rather than the MIC of an isolate, and the
+  unit is h/day rather than percent of the dosing interval (multiply by 100/24 to
+  convert).
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: 'Reference: the paired fixed parameter `tceff_ref` (2.5 h/day, the dog regimen)
+  is the reference; setting the covariate to 2.5 leaves the fitted dog time course
+  unchanged. Specific scope -- indomethacin-specific. Compute it from `Gomeni_2020_indomethacin_dog.R`,
+  `_ir.R` or `_sr.R` over the dosing course; the vignette `Gomeni_2020_indomethacin`
+  shows how. Register a drug-suffixed sibling for another drug rather than reusing
+  this name.'
+gloss: canonical for the per-regimen time per day above the effective indomethacin
+  concentration
+section: Drug exposure metrics

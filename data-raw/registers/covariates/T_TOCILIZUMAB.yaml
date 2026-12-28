@@ -1,0 +1,29 @@
+names:
+- T_TOCILIZUMAB
+type: continuous
+scope: specific
+units: day
+description: 'Per-subject time from the modelled treatment (time zero; in the founding
+  model the CAR T-cell infusion) to the FIRST administration of tocilizumab, supplied
+  as data. Used to switch on a tocilizumab effect inside `model()` as `t >= T_TOCILIZUMAB`,
+  without carrying a time-varying covariate column. In CAR T-cell and T-cell-engager
+  models tocilizumab is given to manage cytokine release syndrome, so the time is
+  a post-baseline event time, not a pre-treatment one. Units: model time units; document
+  the source scale in `covariateData[[T_TOCILIZUMAB]]$notes`.'
+source_aliases:
+- alias: Ttoci
+  note: '`Ttoci` (with the indicator `toci`) -- Mu 2022 NONMEM `$INPUT` and Eq. 3;
+    `T1` in the Mu 2022 Results text.'
+  from: bullet
+example_models: Mu_2022_equecabtageneAutoleucel_comedication.R
+notes: 'Reference: enters as a switch time. A subject who never received tocilizumab
+  takes a value beyond the time window over which the effect acts (beyond the end
+  of follow-up, or for an expansion-phase effect beyond Tmax). Member of the auto-approved
+  `T_<event>` family and, like `T_MPROTEIN_NADIR` and `T_PROGRESSION`, a STATIC per-subject
+  event time constant over the record. Use instead of a time-varying `TOCILIZUMAB`
+  / `CONMED_IL6R` indicator when the source parameterises the effect by the time of
+  the first dose (the indicator form loses nothing for a step effect, but the event-time
+  form lets an analytical, non-ODE model integrate the switch in closed form). Sibling
+  of `T_CORTICOSTEROID`.'
+gloss: canonical for per-subject time of the first tocilizumab administration
+section: Oncology

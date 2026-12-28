@@ -1,0 +1,10 @@
+names:
+- bbb_endo_b
+role: FcRn-bound antibody in the BBB endothelial endosome; recycled to `brain_vascular`
+  (fraction `fr_brain`) and `brain_isf` (`1 - fr_brain`) by `clup_bbb`. This trans-endothelial
+  recycling is the mechanism of antibody brain entry.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK blood-brain-barrier endosomal FcRn-bound drug
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

@@ -1,0 +1,43 @@
+names:
+- URINE_VOL_24H
+type: continuous
+scope: general
+units: mL/24h
+description: Total urine volume collected over a 24-hour interval, in mL per 24 h.
+  Used as an indicator of preserved native renal function in CRRT-dependent / oliguric
+  / anuric critically ill patients, where it characterises the residual non-CRRT renal-excretion
+  pathway. Time-fixed per study day in the founding example (a single 24-hour summary
+  collected by nursing staff during the day of PK sampling). Distinct from `URINE_FLOW`
+  (instantaneous urine flow rate in mL/h measured per collection interval).
+example_models:
+- Ulldemolins_2015_meropenem.R
+- Huppe_2023_fosfomycin.R
+- Yu_2023_vancomycin.R
+notes: 'Reference: used with an additive linear effect `CL = CL_base + e_URINE_VOL_24H_cl
+  * (URINE_VOL_24H / 100)` centered at 100 mL/24h (the anuria cutoff), or as a binary
+  preserved-diuresis gate `(URINE_VOL_24H > 100)` multiplying a renal-clearance arm.
+  Clinical cutoffs used in the founding example: anuria < 100 mL/24h, oliguria 100-500
+  mL/24h, preserved diuresis > 500 mL/24h. Promoted from `specific` to `general` alongside
+  the Huppe 2023 fosfomycin extraction, the second model to retain a 24-hour urine-volume
+  covariate with consistent semantics. The two registered effect forms are both multiplicative-or-additive
+  in the same 100 mL/24h anuria cutoff and so share this entry: Ulldemolins 2015 uses
+  the additive linear `base + slope * (URINE_VOL_24H / 100)`, and Huppe 2023 uses
+  the binary gate `(URINE_VOL_24H > 100)` on a renal-clearance arm. Distinct from
+  `URINE_FLOW` because (a) `URINE_VOL_24H` is a 24-hour cumulative volume (mL/24h),
+  not an instantaneous rate (mL/h), and (b) the additive-linear effect form `base
+  + slope * (URINE_VOL_24H / 100)` is structurally different from the centered-linear-effect-with-sentinel-zero
+  form used by `URINE_FLOW`. A future model that uses a proportional or multiplicative
+  effect form on a 24-hour volume should evaluate whether the semantics still match
+  this entry (proportional / multiplicative forms are compatible); a centered-linear-with-sentinel
+  form (analogous to the URINE_FLOW convention) would diverge and should register
+  a sibling canonical. Yu 2023 vancomycin exercises that multiplicative branch: it
+  is a power model in `log10(URINE_VOL_24H + offset)` normalised at the cohort median
+  rather than at the 100 mL/24h anuria cutoff, which stays within this entry''s semantics
+  (a monotone multiplicative effect of 24-hour urine volume on a total clearance whose
+  zero-diuresis limit is the extracorporeal clearance). Note that the offset used
+  to keep the log finite (`+10` in Yu 2023) and the normalising volume are both paper-specific
+  and belong in `covariateData[[URINE_VOL_24H]]$notes` of the model file, not in this
+  entry. The full-word `URINE_VOL_24H` form was chosen over the shorter `URINE_24H`
+  per the maintainers'' instruction.'
+gloss: canonical for 24-hour residual diuresis (total urine volume per day)
+section: Renal / hepatic function

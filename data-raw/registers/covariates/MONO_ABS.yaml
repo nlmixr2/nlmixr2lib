@@ -1,0 +1,30 @@
+names:
+- MONO_ABS
+type: continuous
+scope: general
+units: cells/mm^3
+description: 'Absolute peripheral-blood monocyte count. Baseline or time-varying;
+  document the time resolution per model via `covariateData[[MONO_ABS]]$notes`. Used
+  as an exogenous immune-status input, for example the monocyte concentration that
+  drives monocyte phagocytosis and digestion of bacteria in a host-pathogen model.
+  Units: (equivalently cells/uL), the same unit as `NEUT`. A model that works in cells/mL
+  multiplies by 1000; one that works in 10^9 cells/L divides by 1000.'
+source_aliases:
+- alias: M
+  note: '`M` -- van de Kreeke 2026 symbol for the monocyte concentration in cells/mL
+    (M = MONO_ABS x 1000).'
+  from: bullet
+- alias: AMC
+  note: '`AMC` -- clinical laboratory abbreviation for "absolute monocyte count".
+    Same semantics; no value transformation.'
+  from: bullet
+example_models: vandeKreeke_2026_antibiotic_immune_bacteremia.R
+notes: 'Reference: continuous. In the founding model it enters directly as a concentration
+  in Emax terms, with no centring. Named on the `LYMPH_ABS` / `CD19_ABS` pattern so
+  that a future monocyte percentage of leukocytes can take `MONO_PCT` without a collision.
+  Distinct from `WBC` (total white blood cell count, of which monocytes are a differential
+  fraction) and from `NEUT` (absolute neutrophil count). Distinct from a *modelled*
+  monocyte state, which is a PD response variable and would be an ODE state, not a
+  covariate column.'
+gloss: canonical for absolute peripheral-blood monocyte count
+section: Hematology

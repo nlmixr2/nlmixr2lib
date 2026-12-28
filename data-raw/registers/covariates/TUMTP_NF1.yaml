@@ -1,0 +1,22 @@
+names:
+- TUMTP_NF1
+type: binary
+scope: general
+units: (binary)
+description: 1 = neurofibromatosis type 1 (NF1; in MEK-inhibitor cohorts typically
+  symptomatic or inoperable plexiform neurofibromas), 0 = other tumor type.
+reference_category: 0 = other tumor type (per source paper; in Tan 2023 the reference
+  is advanced NRAS-aberrant melanoma, the only other diagnosis in the pooled cohort).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (Tan 2023 ''cancer type'', 0 = melanoma, 1 = NF1) -- use directly
+    as `TUMTP_NF1 = TYPE`.'
+  from: bullet
+example_models: Tan_2023_luvometinib.R
+notes: A member of the `TUMTP_<type>` decomposition family. NF1 is a genetic tumor-predisposition
+  syndrome rather than a single histology, but in pooled oncology popPK it plays the
+  same role as a tumor-type level. Distinct from `DIS_SCOL_NONIDIO`, which lists NF1
+  among several syndromic causes of scoliosis and does not identify NF1 itself. A
+  cohort that is entirely NF1 needs no indicator; record the disease in `population$disease_state`.
+gloss: canonical for neurofibromatosis type 1 tumor-type indicator
+section: Oncology
