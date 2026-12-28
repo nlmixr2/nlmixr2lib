@@ -1,0 +1,18 @@
+names:
+- favipiravirtp
+role: Favipiravir ribofuranosyl-5'-triphosphate (FAVI-RTP, T-705-RTP), the intracellular
+  active anabolite of favipiravir that inhibits viral RNA-dependent RNA polymerase.
+  In favipiravir models the dosed and circulating parent keeps the unsuffixed `depot`
+  / `central` / `Cc`, and this suffix names the intracellular triphosphate pool and
+  its rate constants.
+example_models:
+- Pertinez_2021_favipiravir.R
+- Pertinez_2021_favipiravir_mdck.R
+notes: Spelled-out parent token plus phosphorylation state, as in `faraatp`; preferred
+  over the shorter `favirtp`. The state is qualified with the generic canonical `cells`
+  because the source models an unspecified cell population ("cells of similar disposition
+  to MDCK cells"), not an assayed human cell type; use a specific matrix (`pbmc_favipiravirtp`)
+  when one is measured. The rate constants carry a single suffix (`kmet_favipiravirtp`,
+  `kel_favipiravirtp`) per the `tfvdp` note.
+gloss: canonical favipiravir ribofuranosyl-5'-triphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

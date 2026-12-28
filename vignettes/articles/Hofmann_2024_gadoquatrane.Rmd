@@ -1,0 +1,508 @@
+---
+title: "Gadoquatrane (Hofmann 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadoquatrane (Hofmann 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Hofmann_2024_gadoquatrane")()$reference`
+* Article: <https://doi.org/10.1097/RLI.0000000000001043>
+* Supplement (Supplemental Digital Content 1): <http://links.lww.com/RLI/A877>
+
+Gadoquatrane is a tetrameric, macrocyclic, high-relaxivity gadolinium-based
+contrast agent (GBCA) for magnetic resonance imaging: four Gd-GlyMe-DOTA units
+linked into one molecule. Hofmann et al. (2024) report its first-in-human
+single-ascending-dose study in healthy adults (non-compartmental PK,
+excretion, safety and a concentration-QTc analysis) together with a population
+PK meta-analysis that pooled this study with a study in Japanese men and a
+dose-response study. The paper contributes two model files that share this
+article:
+
+| Model file | Endpoint | Structure | Source |
+|------------|----------|-----------|--------|
+| `Hofmann_2024_gadoquatrane` | Gd plasma concentration `Cc` (umol Gd/L) | 3-compartment, linear elimination, allometric weight, linear eGFR on CL | Supplement Table S5-1 |
+| `Hofmann_2024_gadoquatrane_QTcF` | ddQTcF (ms) | `e0 + slope * CP_GADOQUATRANE_UM` | Figure 4 (digitised) |
+
+**All doses and concentrations are expressed as gadolinium**, the convention of
+the paper. One gadoquatrane molecule carries four Gd ions, so 0.1 mmol Gd/kg is
+0.025 mmol gadoquatrane/kg, and a concentration of 1000 umol Gd/L is 250 umol
+gadoquatrane/L. The model dose unit is umol Gd and `Cc` is umol Gd/L.
+
+# Population
+
+The population PK model was fitted to 1355 gadolinium plasma concentrations
+from 98 healthy participants (Hofmann 2024 Results; Supplement Chapters 4-5):
+36 dosed participants of the first-in-human study (mostly White men and women,
+dense sampling to 72 h, 0.025-0.2 mmol Gd/kg), 18 Japanese men (dense sampling,
+0.01-0.1 mmol Gd/kg) and 43 mostly White men and women of a 4 x 4 cross-over
+dose-response study (sparse sampling, 0.01-0.06 mmol Gd/kg). The median body
+weight was 69 kg and the median eGFR 110 mL/min/1.73 m^2 (Table S5-1 footnote).
+
+The concentration-QTc analysis used only the first-in-human study: 49
+participants (36 on gadoquatrane, 13 on placebo), age 22-45 years (mean 35),
+24 female, 94% White, mean body weight 70 kg (Table 1), with 415 paired
+concentration-QTcF observations (Supplement Chapter 6).
+
+```{r population}
+str(readModelDb("Hofmann_2024_gadoquatrane")()$population[
+  c("n_subjects", "n_studies", "n_observations", "weight_range", "renal_function")
+])
+str(readModelDb("Hofmann_2024_gadoquatrane_QTcF")()$population[
+  c("n_subjects", "n_observations", "age_range", "sex_female_pct", "race_ethnicity")
+])
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment with its source; this table
+collects them.
+
+| Parameter / equation | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 69 kg) | log(7.42 L/h) | Table S5-1 |
+| `lvc` (V1) | log(7.46 L) | Table S5-1 |
+| `lq` (Q2) | log(8.35 L/h) | Table S5-1 |
+| `lvp` (V2) | log(7.50 L) | Table S5-1 |
+| `lq2` (Q3) | log(0.0474 L/h) | Table S5-1 |
+| `lvp2` (V3) | log(1.31 L) | Table S5-1 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Results, Population Pharmacokinetic Evaluation |
+| reference weight | 69 kg | Table S5-1 footnote |
+| `e_crcl_cl` | 0.00471 per mL/min/1.73 m^2 | Table S5-1 'eGFR on CL 0.471 %' |
+| reference eGFR | 110 mL/min/1.73 m^2 | Table S5-1 'eGFR on CL' description |
+| `etalcl`, `etalvc`, `etalvp` | 0.0131, 0.0317, 0.0110 | Table S5-1 omega^2 column |
+| `propSd` | sqrt(0.0330) = 0.1817 | Table S5-1 'prop_1 (sigma2)' |
+| `cl <- ... * (1 + e_crcl_cl * (CRCL - 110))` | linear | Table S5-1 'percent change in CL per one eGFR unit from the median' |
+| 3-compartment linear ODE | n/a | Results; Supplement Chapter 5 |
+| `e0` (QTcF model) | -0.25 ms | Figure 4 typical line at 0 umol/L (digitised) |
+| `slope` (QTcF model) | 0.00134 ms per umol Gd/L | Figure 4 typical line (digitised) |
+| `QTcF <- e0 + slope * CP_GADOQUATRANE_UM` | n/a | Supplement Chapter 6 (Garnett 2018 linear model); Figure 4 |
+
+# Typical-value checks against the population PK summary
+
+Table 2 of the paper reports, alongside the NCA, summary statistics of the
+individual PK parameters derived from the final population model (n = 98). For
+the typical participant (69 kg, eGFR 110 mL/min/1.73 m^2) the model gives these
+quantities in closed form: CL/BW = CL/69, Vss = V1 + V2 + V3,
+MRT = Vss/CL, effective half-life = ln(2) x MRT, and AUC = Dose/CL.
+
+```{r typical-closed-form}
+mod_pk <- readModelDb("Hofmann_2024_gadoquatrane")
+p <- rxode2::rxode(mod_pk)$theta
+cl_typ <- exp(p[["lcl"]])
+vss_typ <- exp(p[["lvc"]]) + exp(p[["lvp"]]) + exp(p[["lvp2"]])
+typ <- tibble::tribble(
+  ~quantity, ~model, ~table2,
+  "CL/BW (L/h/kg)", cl_typ / 69, 0.108,
+  "Vss/BW (L/kg)", vss_typ / 69, 0.237,
+  "MRT (h)", vss_typ / cl_typ, 2.20,
+  "t1/2,eff (h)", log(2) * vss_typ / cl_typ, 1.52,
+  "AUC at 0.1 mmol Gd/kg (umol*h/L)", 0.1 * 1000 * 69 / cl_typ, 942
+) |>
+  mutate(pct_diff = 100 * (model - table2) / table2)
+typ |>
+  mutate(across(c(model, table2), ~ signif(.x, 4)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Quantity" = quantity,
+    "Typical model value" = model,
+    "Table 2 popPK (geometric mean)" = table2,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable()
+# The typical values and Table 2's geometric means of individual values differ
+# only by the spread of weight and eGFR, so they agree within a few percent; a
+# mis-transcribed CL or volume moves one of these rows by far more.
+stopifnot(all(abs(typ$pct_diff) < 3))
+```
+
+# Virtual cohort
+
+The individual data are not public. The cohort reproduces the six
+first-in-human dose groups (Table S7-1), 200 virtual participants per group.
+Body weight is drawn from a normal distribution with the study mean and SD
+(70 +/- 10.4 kg, Table 1) truncated to the 45-90 kg inclusion range. The eGFR
+distribution was not reported beyond its median, so it is drawn as
+N(110, 15^2) mL/min/1.73 m^2 truncated to 70-150 (an assumption, see below).
+
+```{r cohort}
+set.seed(20241043)
+rxode2::rxSetSeed(20241043)
+
+n_per_arm <- 200L
+arms <- tibble::tribble(
+  ~arm, ~dose_mmol_kg, ~route, ~dur_h,
+  "0.025 infusion", 0.025, "infusion", 5 / 60,
+  "0.05 infusion", 0.05, "infusion", 5 / 60,
+  "0.1 infusion", 0.1, "infusion", 5 / 60,
+  "0.03 injection", 0.03, "injection", 0,
+  "0.1 injection", 0.1, "injection", 0,
+  "0.2 injection", 0.2, "injection", 0
+) |>
+  mutate(arm = factor(arm, levels = arm))
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+subjects <- arms |>
+  slice(rep(seq_len(n()), each = n_per_arm)) |>
+  mutate(
+    id = seq_len(n()),
+    WT = rtrunc_norm(n(), 70, 10.4, 45, 90),
+    CRCL = rtrunc_norm(n(), 110, 15, 70, 150),
+    amt = dose_mmol_kg * 1000 * WT
+  )
+
+# Paper sampling schedule (Figure 2 / Supplement Chapter 4), plus 7 min
+# after infusions, plus t = 0.
+obs_times <- c(
+  0, 0.033, 0.083, 0.117, 0.167, 0.25, 0.333, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6,
+  8, 12, 15, 24, 36, 48, 72
+)
+
+dose_rows <- subjects |>
+  transmute(
+    id, time = 0, evid = 1L, cmt = "central", amt,
+    rate = ifelse(dur_h > 0, amt / dur_h, 0), WT, CRCL, arm
+  )
+obs_rows <- subjects |>
+  select(id, WT, CRCL, arm) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(events[events$evid == 1, "id"]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod_pk, events = events, keep = c("arm", "WT", "CRCL")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Figure S7-1 / Figure 5: plasma concentration-time profiles
+
+Figure S7-1 shows geometric-mean Gd plasma concentrations for the six
+cohorts and Figure 5 the dose-normalised concentrations, which superimpose
+because the PK is linear. The simulated medians and 5th-95th percentiles
+below are the model counterpart (observations are not overlaid because the
+individual data are not public).
+
+```{r fig-s7-1, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(time >= 0.03) |>
+  group_by(arm, time) |>
+  summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 0.0318, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of administration (h)",
+    y = "Gd plasma concentration (umol/L)",
+    colour = "Dose (mmol Gd/kg)", fill = "Dose (mmol Gd/kg)",
+    caption = "Replicates Figure S7-1 of Hofmann 2024 (dashed line: LLOQ 0.0318 umol/L)."
+  )
+```
+
+```{r fig-5, fig.width = 6, fig.height = 4}
+sim |>
+  filter(time >= 0.03) |>
+  left_join(arms |> select(arm, dose_mmol_kg), by = "arm") |>
+  mutate(Cnorm = Cc / dose_mmol_kg / 1000) |>
+  group_by(time) |>
+  summarise(
+    lo = quantile(Cnorm, 0.05), med = median(Cnorm), hi = quantile(Cnorm, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 24)) +
+  labs(
+    x = "Time (h)", y = "Dose-normalised Gd concentration (kg/L)",
+    caption = "Replicates Figure 5 of Hofmann 2024 (gadoquatrane arms, all doses pooled)."
+  )
+```
+
+# PKNCA validation
+
+NCA of the simulated profiles per dose group, compared with the first-in-human
+NCA of Table S7-1 (geometric means, n = 6 per group). The injections are
+treated as IV bolus doses and the infusions as 5-minute zero-order inputs.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+
+dose_nca <- dose_rows |>
+  left_join(arms |> select(arm, dur_h), by = "arm") |>
+  select(id, time, amt, arm, dur_h)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca, amt ~ time | arm + id,
+  route = "intravascular", duration = "dur_h"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, mrt.iv.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+ref_nca <- data.frame(
+  arm = levels(arms$arm),
+  cmax = c(209, 464, 827, 250, 948, 1780),
+  aucinf.obs = c(254, 489, 1070, 293, 1020, 2050),
+  cl.obs = c(7.25, 6.88, 6.67, 7.23, 6.60, 6.58),
+  mrt.iv.obs = c(2.01, 2.01, 2.21, 2.11, 2.22, 2.50)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, ref_nca,
+  by = "arm",
+  units = c(cmax = "umol/L", aucinf.obs = "umol*h/L", cl.obs = "L/h", mrt.iv.obs = "h")
+)
+cmp |>
+  mutate(`NCA parameter` = sub("^CL/F", "CL", `NCA parameter`)) |>
+  rename("Dose group (mmol Gd/kg)" = arm) |>
+  knitr::kable()
+```
+
+`r if (!is.null(attr(cmp, "footnote"))) attr(cmp, "footnote")`
+
+```{r nca-gate}
+sim_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "mrt.iv.obs")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    ref_nca |> tidyr::pivot_longer(-arm, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("arm", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (sim - ref) / ref)
+# AUC, CL and MRT are dose-independent of the sampling at the peak; a wrong
+# clearance or volume shifts every arm together by tens of percent.
+stopifnot(abs(median(sim_med$pct)) < 10, max(abs(sim_med$pct)) < 25)
+```
+
+The model reproduces AUC, CL and MRT of all six cohorts within about 12%.
+Simulated clearance runs 2-12% above the first-in-human NCA values. The paper's
+own tables show the same gap: the popPK-derived CL/BW (0.108 L/h/kg, Table 2,
+pooled over three studies) is about 10% above the first-in-human NCA CL/BW
+(0.094-0.103 L/h/kg, Table S7-1), so it reflects the pooled fit rather than an
+extraction error. Simulated Cmax for
+the bolus groups is the back-extrapolated concentration at the end of an
+instantaneous injection, while the observed Cmax is the first sample (median
+tmax 3.5 min, Table S7-1); the observed 0.1 mmol Gd/kg injection group also
+had a 34% CV in Cmax with n = 6, so Cmax differences of the order of 10-20%
+are expected from the sampling rather than the model. The model MRT is dose-independent, whereas the observed MRT rises
+from about 2.0 h at the lowest doses to 2.50 h at 0.2 mmol Gd/kg. At the
+highest dose, concentrations stayed above the LLOQ for the full 72 h (median
+tlast 72 h versus 24 h at the lowest doses, Table S7-1), so that NCA captured
+more of the slow third phase (Q3 / V3). The paper attributes no dose dependence
+to the PK (Table S7-2), and the population model is linear.
+
+The paper also reports popPK-predicted concentrations 10 and 20 minutes after a
+0.1 mmol Gd/kg bolus (Table 2: C10 675, C20 490 umol/L, n = 13, versus NCA
+625 and 473):
+
+```{r c10-c20}
+sim |>
+  filter(arm == "0.1 injection", time %in% c(0.167, 0.333)) |>
+  group_by(time) |>
+  summarise(geo_mean = exp(mean(log(Cc))), .groups = "drop") |>
+  mutate(
+    sample = c("C10", "C20"),
+    table2_popPK = c(675, 490),
+    table2_NCA = c(625, 473)
+  ) |>
+  select(sample, geo_mean, table2_popPK, table2_NCA) |>
+  rename(
+    "Sample" = sample,
+    "Simulated geometric mean (umol/L)" = geo_mean,
+    "Table 2 popPK" = table2_popPK,
+    "Table 2 NCA" = table2_NCA
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+# Concentration-QTc model
+
+The paper analysed the relationship between the observed Gd plasma
+concentration and ddQTcF (placebo-corrected change from baseline in the
+Fridericia-corrected QT interval) with the prespecified linear model of
+Garnett et al. (2018), but prints no parameter estimates. The packaged
+intercept and slope were digitised from the typical model-predicted line of
+Figure 4 (pixel regression on the line, calibrated on the +/-10 ms reference
+lines and the 500-3000 umol/L grid lines).
+
+## Figure 4: typical ddQTcF versus Gd concentration
+
+```{r fig-4, fig.width = 6, fig.height = 4}
+mod_qt <- readModelDb("Hofmann_2024_gadoquatrane_QTcF")
+conc_grid <- seq(0, 3200, by = 50)
+qt_events <- data.frame(
+  id = 1L, time = seq_along(conc_grid), evid = 0L,
+  CP_GADOQUATRANE_UM = conc_grid
+)
+qt_line <- rxode2::rxSolve(mod_qt, events = qt_events, keep = "CP_GADOQUATRANE_UM") |>
+  as.data.frame()
+
+qt_par <- rxode2::rxode(mod_qt)$theta
+# Algebraic model: the solve must equal the closed form to numerical precision.
+stopifnot(isTRUE(all.equal(
+  qt_line$QTcF,
+  qt_par[["e0"]] + qt_par[["slope"]] * qt_line$CP_GADOQUATRANE_UM,
+  tolerance = 1e-10
+)))
+
+ggplot(qt_line, aes(CP_GADOQUATRANE_UM, QTcF)) +
+  geom_line(colour = "darkgreen", linewidth = 1) +
+  geom_hline(yintercept = c(-10, 10), colour = "red", linetype = "dotted") +
+  geom_hline(yintercept = 8.54, colour = "blue", linetype = "dashed") +
+  geom_vline(xintercept = 2782, colour = "blue", linetype = "dashed") +
+  coord_cartesian(ylim = c(-20, 20)) +
+  labs(
+    x = "Gadolinium concentration (umol/L)", y = "ddQTcF (ms)",
+    caption = paste(
+      "Replicates the typical line of Figure 4 of Hofmann 2024.",
+      "Blue: highest observed concentration and its published 90% CI upper bound (8.54 ms)."
+    )
+  )
+```
+
+At the highest observed concentration (2782 umol Gd/L) the typical prediction
+is `r round(qt_par[["e0"]] + qt_par[["slope"]] * 2782, 2)` ms; the paper gives
+only the upper bound of the 90% confidence interval there, 8.54 ms, which the
+typical value must lie below:
+
+```{r qt-gate}
+pred_max <- qt_par[["e0"]] + qt_par[["slope"]] * 2782
+stopifnot(pred_max > 0, pred_max < 8.54)
+```
+
+## Coupled PK-QTc simulation
+
+Feeding the typical PK profile into the QTc model shows the predicted ddQTcF
+time course after the highest tested dose and after the anticipated diagnostic
+dose of 0.04 mmol Gd/kg (Results):
+
+```{r pk-qt, fig.width = 6, fig.height = 4}
+tgrid <- c(0, 0.033, 0.083, 0.167, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8)
+pk_typ_events <- tidyr::crossing(
+  tibble::tibble(id = 1:2, dose_mmol_kg = c(0.04, 0.2)),
+  time = tgrid
+) |>
+  mutate(evid = 0L, cmt = "central", amt = 0, WT = 70, CRCL = 110)
+pk_typ_events <- bind_rows(
+  tibble::tibble(
+    id = 1:2, dose_mmol_kg = c(0.04, 0.2), time = 0, evid = 1L,
+    cmt = "central", WT = 70, CRCL = 110
+  ) |> mutate(amt = dose_mmol_kg * 1000 * WT),
+  pk_typ_events
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+pk_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), events = pk_typ_events, keep = "dose_mmol_kg") |>
+  as.data.frame()
+
+qt_course <- pk_typ |>
+  transmute(id = 1L, dose_mmol_kg, t_pk = time, CP_GADOQUATRANE_UM = Cc) |>
+  mutate(time = seq_len(n()), evid = 0L)
+qt_sim <- rxode2::rxSolve(mod_qt, events = as.data.frame(qt_course), keep = c("dose_mmol_kg", "t_pk")) |>
+  as.data.frame()
+
+ggplot(qt_sim, aes(t_pk, QTcF, colour = factor(dose_mmol_kg))) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time after injection (h)", y = "Typical ddQTcF (ms)",
+    colour = "Dose (mmol Gd/kg)"
+  )
+qt_sim |>
+  group_by(dose_mmol_kg) |>
+  summarise(
+    Cmax_umol_L = max(CP_GADOQUATRANE_UM),
+    peak_ddQTcF_ms = max(QTcF),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Dose (mmol Gd/kg)" = dose_mmol_kg,
+    "Typical Cmax (umol Gd/L)" = Cmax_umol_L,
+    "Typical peak ddQTcF (ms)" = peak_ddQTcF_ms
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Population PK estimates come from the supplement.** The main text names
+  the structure and covariates only; every value is from Supplement Table S5-1.
+  No erratum was found (literature check 2026-12-17).
+* **IIV variances: omega^2 column used, CV column disregarded.** In Table S5-1
+  the CV% column does not match the omega^2 column it sits next to: the
+  footnote formula sqrt(exp(omega^2) - 1) turns 0.0131 (CL), 0.0317 (V1) and
+  0.0110 (V2) into 11.5%, 17.9% and 10.5%, whereas the printed CVs are 17.9%,
+  10.6% and 11.5%; the CVs appear permuted between rows. The omega^2 values
+  carry the RSEs and are consistent with Table 2, whose derived individual
+  CL/BW (CV 13.1%) and Vss/BW (CV 7.0%) are consistent with an 11.5% CV on CL
+  and 17.9% / 10.5% on V1 / V2 (after the reported shrinkage), but not with
+  the printed CV column (17.9% on CL alone would exceed the CL/BW CV). The V1 row is also described as 'IIV in first peripheral
+  volume of distribution'; it is read as the IIV on V1 (central volume), as
+  its row label says.
+* **Linear eGFR effect.** Table S5-1 describes the eGFR effect as the 'percent
+  change in CL per one eGFR unit from the median eGFR of 110'; it is encoded
+  as CL x (1 + 0.00471 x (eGFR - 110)). An exponential form
+  (1.00471^(eGFR - 110)) would differ by about 1% at 80 and 140 mL/min/1.73
+  m^2. The eGFR estimating equation is not stated.
+* **Allometric exponents fixed** at 0.75 (clearances) and 1 (volumes); Q2 and
+  Q3 share the clearance exponent and V3 the volume exponent, as the Results
+  state that all clearance and volume parameters were scaled.
+* **No IIV on Q2, Q3 or V3**, none being reported.
+* **Virtual cohort eGFR distribution** N(110, 15^2) truncated to 70-150
+  mL/min/1.73 m^2 is assumed; only the median was reported.
+* **Bolus injections** (2 mL/s) are simulated as instantaneous doses; the
+  injected volume was not reported.
+* **The concentration-QTc parameters are digitised, not printed.** The paper
+  reports only the model class (Garnett 2018 linear model), the data range and
+  the 90% CI upper bound of 8.54 ms at 2782 umol Gd/L. The intercept
+  (-0.25 ms) and slope (0.00134 ms per umol Gd/L) were read by the maintainers
+  from the typical line of Figure 4. The full Garnett model's other terms
+  (treatment and time effects, baseline-QTcF centring, random effects,
+  residual error) are not reported, so the packaged model is the typical
+  placebo-corrected line only, with `addSd` fixed to 0.
+* **QTcF model driver.** The paper regressed on the observed total Gd
+  concentration; the coupled simulation above feeds the population PK model's
+  typical `Cc` instead, which is on the same umol Gd/L scale.

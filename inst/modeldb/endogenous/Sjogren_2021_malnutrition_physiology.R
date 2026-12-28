@@ -167,11 +167,11 @@ Sjogren_2021_malnutrition_physiology <- function() {
     psp_fat_sev <- fixed(0.624)
     label("PSP for fat (adipose) volume, severe malnutrition (unitless)") # Table 2, row 'Fat', column 'Severe'
 
-    psp_leanorg_mild <- fixed(0.936)
+    psp_lean_organ_mild <- fixed(0.936)
     label("PSP for gonads, intestines, lung and stomach volumes, mild malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Mild'
-    psp_leanorg_mod <- fixed(0.894)
+    psp_lean_organ_mod <- fixed(0.894)
     label("PSP for gonads, intestines, lung and stomach volumes, intermediate malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Intermediate'
-    psp_leanorg_sev <- fixed(0.84)
+    psp_lean_organ_sev <- fixed(0.84)
     label("PSP for gonads, intestines, lung and stomach volumes, severe malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Severe'
 
     psp_heart_mild <- fixed(0.902)
@@ -223,18 +223,18 @@ Sjogren_2021_malnutrition_physiology <- function() {
     psp_spleen_sev <- fixed(0.612)
     label("PSP for spleen volume, severe malnutrition (unitless)") # Table 2, row 'Spleen', column 'Severe'
 
-    psp_blood_art_mild <- fixed(1.03)
+    psp_blood_arterial_mild <- fixed(1.03)
     label("PSP for arterial blood volume, mild malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Mild'
-    psp_blood_art_mod <- fixed(0.992)
+    psp_blood_arterial_mod <- fixed(0.992)
     label("PSP for arterial blood volume, intermediate malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Intermediate'
-    psp_blood_art_sev <- fixed(0.833)
+    psp_blood_arterial_sev <- fixed(0.833)
     label("PSP for arterial blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Severe'
 
-    psp_blood_ven_mild <- fixed(1.02)
+    psp_blood_venous_mild <- fixed(1.02)
     label("PSP for venous blood volume, mild malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Mild'
-    psp_blood_ven_mod <- fixed(0.979)
+    psp_blood_venous_mod <- fixed(0.979)
     label("PSP for venous blood volume, intermediate malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Intermediate'
-    psp_blood_ven_sev <- fixed(0.822)
+    psp_blood_venous_sev <- fixed(0.822)
     label("PSP for venous blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Severe'
 
     psp_blood_portal_mild <- fixed(1.02)
@@ -244,11 +244,11 @@ Sjogren_2021_malnutrition_physiology <- function() {
     psp_blood_portal_sev <- fixed(0.825)
     label("PSP for portal-vein blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / portal vein', column 'Severe'
 
-    psp_plasmaprot_mild <- fixed(0.894)
+    psp_plasma_protein_mild <- fixed(0.894)
     label("PSP for plasma-protein (albumin, AAG) concentration, mild malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Mild' (= 3.8 / 4.25, Table 1 albumin over the 4.25 g/100 mL reference, Methods 2.3.2)
-    psp_plasmaprot_mod <- fixed(0.706)
+    psp_plasma_protein_mod <- fixed(0.706)
     label("PSP for plasma-protein (albumin, AAG) concentration, intermediate malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Intermediate' (= 3 / 4.25)
-    psp_plasmaprot_sev <- fixed(0.494)
+    psp_plasma_protein_sev <- fixed(0.494)
     label("PSP for plasma-protein (albumin, AAG) concentration, severe malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Severe' (= 2.1 / 4.25)
 
     psp_hct_mild <- fixed(0.945)
@@ -300,24 +300,24 @@ Sjogren_2021_malnutrition_physiology <- function() {
     # Table 2 prints ONE row for 'Gonads, intestines, lung, stomach':
     # lean body mass was the surrogate for all four (Methods 2.3.2).
     # The per-organ outputs below share that single factor.
-    psp_leanorg <- 1 + MAL_NOURISH_MILD * (psp_leanorg_mild - 1) +
-      MAL_NOURISH_MOD * (psp_leanorg_mod - 1) +
-      MAL_NOURISH_SEV * (psp_leanorg_sev - 1)
-    psp_gonads <- psp_leanorg
-    psp_intestine <- psp_leanorg
-    psp_lung <- psp_leanorg
-    psp_stomach <- psp_leanorg
+    psp_lean_organ <- 1 + MAL_NOURISH_MILD * (psp_lean_organ_mild - 1) +
+      MAL_NOURISH_MOD * (psp_lean_organ_mod - 1) +
+      MAL_NOURISH_SEV * (psp_lean_organ_sev - 1)
+    psp_gonads <- psp_lean_organ
+    psp_intestine <- psp_lean_organ
+    psp_lung <- psp_lean_organ
+    psp_stomach <- psp_lean_organ
 
     # ---- Blood volumes (Table 2, 'Blood' rows) ----
     # The arterial, venous and portal volumes were calculated from the
     # PSP for total blood volume (Methods 2.3.2); the paper prints the
     # three compartment PSPs, not the total.
-    psp_blood_art <- 1 + MAL_NOURISH_MILD * (psp_blood_art_mild - 1) +
-      MAL_NOURISH_MOD * (psp_blood_art_mod - 1) +
-      MAL_NOURISH_SEV * (psp_blood_art_sev - 1)
-    psp_blood_ven <- 1 + MAL_NOURISH_MILD * (psp_blood_ven_mild - 1) +
-      MAL_NOURISH_MOD * (psp_blood_ven_mod - 1) +
-      MAL_NOURISH_SEV * (psp_blood_ven_sev - 1)
+    psp_blood_arterial <- 1 + MAL_NOURISH_MILD * (psp_blood_arterial_mild - 1) +
+      MAL_NOURISH_MOD * (psp_blood_arterial_mod - 1) +
+      MAL_NOURISH_SEV * (psp_blood_arterial_sev - 1)
+    psp_blood_venous <- 1 + MAL_NOURISH_MILD * (psp_blood_venous_mild - 1) +
+      MAL_NOURISH_MOD * (psp_blood_venous_mod - 1) +
+      MAL_NOURISH_SEV * (psp_blood_venous_sev - 1)
     psp_blood_portal <- 1 + MAL_NOURISH_MILD * (psp_blood_portal_mild - 1) +
       MAL_NOURISH_MOD * (psp_blood_portal_mod - 1) +
       MAL_NOURISH_SEV * (psp_blood_portal_sev - 1)
@@ -327,11 +327,11 @@ Sjogren_2021_malnutrition_physiology <- function() {
     # assumes an equal effect of nutritional status on alpha-1-acid
     # glycoprotein (Methods 2.3.2), and uses albumin as the binding
     # surrogate for lumefantrine's lipoprotein binding (Results 3.2.4).
-    psp_plasmaprot <- 1 + MAL_NOURISH_MILD * (psp_plasmaprot_mild - 1) +
-      MAL_NOURISH_MOD * (psp_plasmaprot_mod - 1) +
-      MAL_NOURISH_SEV * (psp_plasmaprot_sev - 1)
-    psp_albumin <- psp_plasmaprot
-    psp_aag <- psp_plasmaprot
+    psp_plasma_protein <- 1 + MAL_NOURISH_MILD * (psp_plasma_protein_mild - 1) +
+      MAL_NOURISH_MOD * (psp_plasma_protein_mod - 1) +
+      MAL_NOURISH_SEV * (psp_plasma_protein_sev - 1)
+    psp_albumin <- psp_plasma_protein
+    psp_aag <- psp_plasma_protein
     psp_hct <- 1 + MAL_NOURISH_MILD * (psp_hct_mild - 1) +
       MAL_NOURISH_MOD * (psp_hct_mod - 1) +
       MAL_NOURISH_SEV * (psp_hct_sev - 1)

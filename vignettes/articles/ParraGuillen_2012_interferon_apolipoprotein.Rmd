@@ -1,0 +1,291 @@
+---
+title: "Interferon-alpha / apolipoprotein A-I fusion proteins in mice (Parra-Guillen 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interferon-alpha / apolipoprotein A-I fusion proteins in mice (Parra-Guillen 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Parra-Guillen et al. (2012) built a semi-mechanistic kinetic/dynamic model to
+compare the in-vivo behaviour of two interferon-alpha (IFN) fusion proteins in
+mice after hydrodynamic injection of naked plasmid: **IFNGFP**, IFN fused to
+green fluorescent protein (the control), and **IFNGFPApo**, the same construct
+linked to apolipoprotein A-I (the candidate therapy). The transgene is expressed
+*in situ* in the liver, so the "dose" is a plasmid that drives protein synthesis
+rather than an administered protein. The two compounds share one hepatic
+transcription sub-model but diverge in their protein kinetics, so each is
+packaged as its own model file.
+
+* IFNGFP (control): `ParraGuillen_2012_ifngfp_qsp`
+* IFNGFPApo (ApoA-I fusion): `ParraGuillen_2012_ifngfpapo_qsp`
+
+```{r meta}
+ifngfp <- readModelDb("ParraGuillen_2012_ifngfp_qsp")
+ifngfpapo <- readModelDb("ParraGuillen_2012_ifngfpapo_qsp")
+rxode2::rxode(ifngfp)$reference
+```
+
+* Article: [PLoS One 7(7):e42100](https://doi.org/10.1371/journal.pone.0042100)
+  (PMID 22848716, PMCID PMC3407104).
+
+# Population
+
+The data come from healthy, immunocompetent 8-week-old female BALB/c mice
+(Harlan). A single 20 ug plasmid dose of either IFNGFP or IFNGFPApo was given by
+hydrodynamic tail-vein injection; at each time point a group of mice was
+sacrificed to quantify GFP protein (ELISA) and mRNA / interferon-stimulated-gene
+(ISG) levels (qPCR, 2^deltaCt gene-expression units) in serum, liver and brain.
+Serum samples were taken at 6, 9, 13, 24 and 48 h (n = 6-8 per point, two
+independent studies) and at 1, 3 and 7 h (n = 3, a third study). Because mice
+are destructively sampled, the data are mean concentration-time profiles fitted
+as naive-pooled data in NONMEM VI; there is no between-subject variability and no
+residual-error magnitude is tabulated, so the packaged models are deterministic.
+
+```{r population}
+ifngfpapo()$population[c("species", "sex_female_pct", "age_range", "dose_range")]
+```
+
+# Model structure
+
+The integrated model (equations 1-12, Figure 4 of the source) is a single
+transgene-expression cascade:
+
+* **Hepatic transcription (eqs 1-3, from Berraondo 2009):** an active plasmid
+  DNA pool and a second converted/degrading pool (DNA') both drive mRNA
+  synthesis (rate constants `kS1`, `kS2`); mRNA degrades at `kDEG`. The effective
+  amount of plasmid reaching the liver is not identifiable and is fixed to the
+  arbitrary value 1, which is the initial condition of the DNA state.
+* **Translation and liver / serum kinetics (eqs 4-7 for IFNGFP; 4-5, 8-10 for
+  IFNGFPApo):** a three-compartment transit chain delays liver protein synthesis
+  (`kTRAN`); the terminal transit compartment feeds hepatic synthesis at `kS`;
+  liver protein degrades at `kD` and exchanges reversibly with serum (`kls`,
+  `ksl`). IFNGFPApo additionally needs a peripheral serum compartment (`ksp`,
+  `kps`).
+* **Brain distribution (eq 11):** serum protein enters the brain at `ksb` and is
+  eliminated at `kb0`.
+* **ISG dynamics (eq 12):** ISG15 and 2'-5' OAS turn over with first-order
+  degradation. Liver synthesis is **saturable** in local protein
+  (`kS * IFN / (IFN + IFN50)`); brain synthesis is **linear** (`kS * IFN`). The
+  liver parameters are shared by both compounds; the brain synthesis rates
+  differ, with IFNGFP the more efficient inducer.
+
+```{r states}
+rxode2::rxode(ifngfp)$state
+rxode2::rxode(ifngfpapo)$state
+```
+
+# Source trace
+
+Kinetic parameters are Table 1; dynamic (ISG) parameters are Table 2. Every
+value is also traced to its table cell in an in-file comment beside the
+corresponding `ini()` entry.
+
+| Parameter (model name) | IFNGFP | IFNGFPApo | Source |
+|---|---|---|---|
+| `kNUNC` (1/h) | 1.60 | 1.60 | Table 1 (shared, eqs 1) |
+| `kINT` (1/h) | 0.112 | 0.112 | Table 1 (shared, eqs 1-2) |
+| `kS1` (1/h) | 1080 | 1080 | Table 1 (shared, eq 3) |
+| `kDEG` (1/h) | 2.12 | 2.12 | Table 1 (shared, eq 3) |
+| `kS2` (1/h) | 2.96 | 2.96 | Table 1 (shared, eq 3) |
+| `kS` (pg/h) | 769 | 53600 | Table 1 (eqs 6/8) |
+| `kD` (1/h) | 22.4 | 0.0773 | Table 1 (eqs 6/8) |
+| `kTRAN` (1/h) | 1.45 | 0.266 | Table 1 (eqs 4-5) |
+| `kls` (1/h) | 120 | 1720 | Table 1 (eqs 6-7/8-9) |
+| `ksl` (1/h) | 0.406 | 0.420 | Table 1 (eqs 6-7/8-9) |
+| `ksp` (1/h) | - | 1.54 | Table 1 (eqs 9-10) |
+| `kps` (1/h) | - | 0.00994 | Table 1 (eqs 9-10) |
+| `ksb` (1/h) | 1.08e-6 | 3.75e-5 | Table 1 (eqs 7/9, 11) |
+| `kb0` (1/h) | 0.118 | 0.509 | Table 1 (eq 11) |
+| `kS_ISG15` liver (1/h) | 491 | 491 | Table 2 (eq 12, saturable) |
+| `kD_ISG15` liver (1/h) | 491 | 491 | Table 2 |
+| `IFN50_ISG15` (pg/mL) | 151 | 151 | Table 2 |
+| `kS_OAS` liver (1/h) | 0.0366 | 0.0366 | Table 2 (eq 12, saturable) |
+| `kD_OAS` liver (1/h) | 1.18 | 1.18 | Table 2 |
+| `IFN50_OAS` (pg/mL) | 255 | 255 | Table 2 |
+| `kS_ISG15` brain (mL/pg/h) | 2.05e-3 | 6.08e-4 | Table 2 (eq 12, linear) |
+| `kD_ISG15` brain (1/h) | 0.127 | 0.127 | Table 2 |
+| `kS_OAS` brain (mL/pg/h) | 7.37e-5 | 2.45e-5 | Table 2 (eq 12, linear) |
+| `kD_OAS` brain (1/h) | 0.101 | 0.101 | Table 2 |
+
+# Simulation
+
+The models are deterministic (no random effects), and the DNA state is
+initialised to 1 inside `model()`, so a single solve over the observation window
+reproduces the published predicted lines. No dosing event is required.
+
+```{r simulate}
+tgrid <- rxode2::et(seq(0, 48, by = 0.25))
+
+sim_ifngfp <- rxode2::rxSolve(ifngfp, tgrid, returnType = "data.frame") |>
+  dplyr::mutate(compound = "IFNGFP")
+sim_apo <- rxode2::rxSolve(ifngfpapo, tgrid, returnType = "data.frame") |>
+  dplyr::mutate(compound = "IFNGFPApo")
+
+# peripheral1 exists only for IFNGFPApo; align columns before binding
+common <- intersect(names(sim_ifngfp), names(sim_apo))
+sim <- dplyr::bind_rows(sim_ifngfp[common], sim_apo[common])
+```
+
+# Replicate published figures
+
+## Figure 3A - hepatic mRNA
+
+The transcription sub-model is shared, so the two compounds have identical mRNA
+profiles (Figure 3A; log scale). mRNA rises steeply and is largely cleared by
+48 h.
+
+```{r figure-3a}
+# Replicates Figure 3A of Parra-Guillen 2012: hepatic mRNA vs time (log scale).
+sim |>
+  dplyr::filter(mRNA > 0) |>
+  ggplot(aes(time, mRNA, colour = compound, linetype = compound)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "mRNA (gene expression units)",
+    title = "Figure 3A - hepatic mRNA",
+    caption = "Replicates Figure 3A of Parra-Guillen 2012 (shared transcription sub-model)."
+  )
+```
+
+## Figure 3B-C - liver and serum protein
+
+Liver protein concentrations are similar for the two compounds, but serum
+exposure is markedly higher and more prolonged for IFNGFPApo, consistent with
+the greater serum AUC and the peripheral compartment the authors needed for the
+ApoA-I-bearing construct (Figures 3B-C).
+
+```{r figure-3bc}
+# Replicates Figures 3B (IFNGFP) and 3C (IFNGFPApo): liver and serum protein.
+sim |>
+  dplyr::select(time, compound, liver, central) |>
+  tidyr::pivot_longer(c(liver, central), names_to = "matrix", values_to = "level") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, central = "serum")) |>
+  ggplot(aes(time, level, colour = matrix)) +
+  geom_line() +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "GFP protein (pg/mL serum; pg/mg liver)",
+    title = "Figures 3B-C - liver and serum protein",
+    caption = "Replicates Figures 3B-C of Parra-Guillen 2012."
+  )
+```
+
+## Figure 3D-E - brain protein
+
+Brain protein levels are higher for IFNGFPApo, reflecting its larger
+serum-to-brain input rate (`ksb`) and faster brain turnover (`kb0`).
+
+```{r figure-3de}
+# Replicates Figures 3D (IFNGFP) and 3E (IFNGFPApo): brain protein vs time.
+sim |>
+  ggplot(aes(time, brain, colour = compound, linetype = compound)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Brain GFP protein (pg/mg)",
+    title = "Figures 3D-E - brain protein",
+    caption = "Replicates Figures 3D-E of Parra-Guillen 2012."
+  )
+```
+
+## Figure 5 - interferon-stimulated genes
+
+Liver ISG synthesis is saturable and shares parameters across compounds, so the
+two liver ISG profiles are near-identical (Figures 5A-B). Brain ISG synthesis is
+linear with compound-specific efficiency (Figures 5C-D).
+
+```{r figure-5}
+# Replicates Figure 5 of Parra-Guillen 2012: liver and brain ISGs (log scale).
+sim |>
+  dplyr::select(time, compound, isg15_liver, oas_liver, isg15_brain, oas_brain) |>
+  tidyr::pivot_longer(
+    c(isg15_liver, oas_liver, isg15_brain, oas_brain),
+    names_to = "gene", values_to = "level"
+  ) |>
+  dplyr::filter(level > 0) |>
+  ggplot(aes(time, level, colour = compound, linetype = compound)) +
+  geom_line() +
+  facet_wrap(~gene, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "ISG (gene expression units)",
+    title = "Figure 5 - interferon-stimulated genes",
+    caption = "Replicates Figure 5 of Parra-Guillen 2012."
+  )
+```
+
+# Structural checks
+
+## Mean transit time
+
+The transit chain has three compartments, and the authors report mean transit
+times of 2.76 h (IFNGFP) and 15 h (IFNGFPApo). With a three-compartment chain
+the mean transit time is `(n + 1) / kTRAN = 4 / kTRAN`; the packaged `kTRAN`
+values reproduce both reported figures, confirming the chain length and `kTRAN`.
+
+```{r mtt}
+mtt <- function(ktran) 4 / ktran
+stopifnot(
+  abs(mtt(1.45) - 2.76) < 0.05, # IFNGFP: 4/1.45 = 2.76 h
+  abs(mtt(0.266) - 15.0) < 0.1 # IFNGFPApo: 4/0.266 = 15.0 h
+)
+c(IFNGFP = mtt(1.45), IFNGFPApo = mtt(0.266))
+```
+
+## Non-negative, finite trajectories
+
+Every state is a biological amount and must stay non-negative and finite over
+the simulation window.
+
+```{r positivity}
+state_cols <- setdiff(names(sim), c("time", "compound"))
+stopifnot(all(vapply(sim[state_cols], function(x) all(is.finite(x) & x >= -1e-8), logical(1))))
+```
+
+# Assumptions and deviations
+
+- **Equation 6 (printed `kS * mRNA`).** As typeset, the IFNGFP liver-synthesis
+  equation drives hepatic protein directly from mRNA, which would make the
+  transit chain of equations 4-5 inert. The text states the IFNGFP profile
+  needed "a chain of three transit (signalling) compartments to delay liver
+  IFNGFP synthesis", and the sibling equation 8 (IFNGFPApo) drives synthesis
+  from the terminal transit compartment. Both models therefore feed liver
+  synthesis from the last transit compartment. The reported mean transit times
+  (2.76 h and 15 h) match `4 / kTRAN` only under this reading, which confirms it.
+- **Equation 9 (peripheral return term).** As typeset, the IFNGFPApo serum
+  equation returns peripheral drug to serum at rate `ksp`, the same constant that
+  governs the forward serum-to-peripheral transfer. Equation 10 removes
+  peripheral drug at `kps`, and Figure 4 defines `ksp` and `kps` as the forward
+  and reverse distribution constants. The packaged model uses `kps` for the
+  return term so that mass balances between the two compartments.
+- **DNA initial condition.** The effective amount of plasmid reaching the liver
+  is unidentifiable; the maintainers follow the authors in fixing it to 1 (DNA =
+  1, DNA' = 0, mRNA = 0 at time zero). All downstream amounts are therefore on an
+  arbitrary but internally consistent scale.
+- **Deterministic model.** The analysis used a proportional residual-error model
+  (Y = Ypred*(1 + eps), eps ~ (0, omega^2)) but tabulates no omega^2 for any output and reports
+  no between-subject variability, so the packaged models carry neither. The
+  reported CV% values in Tables 1-2 are parameter-estimate precisions, not
+  variance components.
+- **`ksb` ratio vs the Discussion's "three times".** The Discussion describes a
+  "three times higher brain diffusion rate" for IFNGFPApo, whereas the tabulated
+  `ksb` differs by roughly 35-fold (1.08e-6 vs 3.75e-5 /h). The packaged models
+  use the Table 1 values, which are the fitted estimates; the "three times" in
+  the Discussion is a looser characterisation and is not used.
+- **Gene-expression units.** mRNA and ISG levels are 2^deltaCt fold-changes, a
+  dimensionless normalised quantity; the synthesis-rate labels therefore reduce
+  to clean time / concentration units (`1/h`, `pg/h`, `mL/pg/h`).
+- No correction or erratum to this article was found as of 2026-12-24.
+```

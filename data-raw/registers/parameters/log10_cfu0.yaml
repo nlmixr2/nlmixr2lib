@@ -1,0 +1,15 @@
+names:
+- log10_cfu0
+type: paper-named-param
+role: Base-10 logarithm of the starting microbial density of an in-vitro, ex-vivo
+  or animal infection model.
+source_aliases:
+- alias: LOGINOC
+  note: '`LOGINOC` -- Ho 2025.'
+  from: header
+example_models:
+- Bulitta_2010_colistin_PAO1.R
+- Wen_2016_enrofloxacin_MIC0p01.R
+- Yu_2016_LL1729.R
+gloss: canonical log10 bacterial or fungal density at the start
+section: Paper-named mechanistic parameters

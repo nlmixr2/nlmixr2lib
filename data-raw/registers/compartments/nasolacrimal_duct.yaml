@@ -1,0 +1,11 @@
+names:
+- nasolacrimal_duct
+role: Naso-lacrimal duct, the drainage route from the tear film to the nasal cavity.
+  In topical ocular PK models it receives drug drained from `tear` and is the main
+  non-productive loss pathway from the eye surface.
+example_models: Djebli_2017_FV60165_rabbit.R
+notes: Spelled out in full (not `nasolacrimal`) so the token names the anatomical
+  structure. Observation `Cnasolacrimal_duct`. Assayed as a tissue homogenate, so
+  its `compartmentData` specimen is `"tissue"`.
+gloss: canonical bare naso-lacrimal duct compartment
+section: Paper-specific PD-endpoint output states

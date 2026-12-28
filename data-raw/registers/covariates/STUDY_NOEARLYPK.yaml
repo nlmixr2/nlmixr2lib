@@ -1,0 +1,32 @@
+names:
+- STUDY_NOEARLYPK
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject comes from a study whose first post-dose concentration was
+  generally drawn more than about 2 minutes after a bolus or an infusion-rate change,
+  so the study carries no information on the central volume; 0 = subject comes from
+  a study with early (first-minutes) sampling. Per-subject (study-fixed) binary indicator.
+  In the founding model it switches the inter-individual random effect on the central
+  volume off, so subjects with the flag set take the typical V1: the random effect
+  was not estimable from late-sampled data, and leaving it on produced unphysiologically
+  high and low individual V1 estimates.'
+reference_category: 0 (study with early sampling; the full random effect applies).
+  For simulation of new subjects set it to 0 -- the switch is an estimation device
+  for sparse data, not a claim that V1 does not vary in those populations.
+source_aliases:
+- alias: STDY
+  note: '`STDY` -- integer study code in the Zhou 2021 Figure S3 control stream, branched
+    in `$PK` as `IF (STDY.GT.11.AND.STDY.NE.17.OR.STDY.EQ.3) THEN V1=TVV1 ELSE V1=TVV1*EXP(ETA(4))`.
+    The code-to-study key is not published; the paper''s Methods name the studies
+    instead (see Example models).'
+  from: bullet
+example_models: Zhou_2021_remimazolam.R
+notes: 'A study-STRATUM member of the `STUDY_<id>` family, like `STUDY_PHASE3`: the
+  id names a sampling-design property shared by several trials rather than one trial,
+  which is what makes it reusable. Distinct from `SAMPLE_INTENSIVE`, which is a per-OBSERVATION
+  rich-versus-sparse switch on residual error; this indicator is per-SUBJECT and gates
+  a random effect on a structural parameter.'
+gloss: canonical for the no-early-sampling study-stratum indicator that switches off
+  central-volume IIV
+section: Formulation / assay / study

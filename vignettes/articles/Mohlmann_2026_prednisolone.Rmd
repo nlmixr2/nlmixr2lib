@@ -30,6 +30,11 @@ cat("* Description: ", mod$description, "\n", sep = "")
 * Online Resource 3 of the electronic supplementary material prints the final
   NONMEM control stream. Every parameter value in the model comes from that
   control stream; Table 2 of the article prints the same estimates, rounded.
+* Conference abstract: Mohlmann JE, Lindemans CA, Jansen MHA, van Luin M, Punt
+  AM, Ezzafzafi S, Nierkens S, Huitema ADR, de Vries Schultink AHM. Population
+  pharmacokinetics of total and protein-unbound prednisolone in children with
+  immune-mediated and inflammatory diseases. PAGE 33 (2025) Abstr 11396.
+  <https://www.page-meeting.org/?abstract=11396>
 
 # Population
 
