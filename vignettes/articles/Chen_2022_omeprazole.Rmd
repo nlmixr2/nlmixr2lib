@@ -1,0 +1,388 @@
+---
+title: "Omeprazole (Chen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omeprazole (Chen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2022_omeprazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2022_omeprazole"))$description`
+* Article: [Pharmaceutics 14(10):1986](https://doi.org/10.3390/pharmaceutics14101986)
+
+Omeprazole is prescribed to patients after bariatric surgery to relieve
+gastrointestinal symptoms and prevent ulcers. Chen 2022 studied the same
+patients with obesity before laparoscopic sleeve gastrectomy (LSG), 7 days
+after it and 1 month after it, and fitted a population PK model in NONMEM 7.5.
+The model structure below follows the NONMEM code published as the paper's
+supplement; the parameter values are the final estimates of Table 2.
+
+# Population
+
+Sixty-two Chinese adults with obesity (BMI >= 30 kg/m^2; median 40.3, range
+30-72.8 kg/m^2) took a single fasting 20 mg enteric-coated omeprazole capsule
+2-3 days before LSG (visit 1). Forty-one of them took a single 20 mg dose
+7 days after LSG (visit 2), and 20 were sampled 1 month after LSG while on
+20 mg once daily (visit 3). At visit 1 the cohort was 69% female, with median
+age 31 years (Q1-Q3 27-35) and median weight 110.8 kg (91-127) (Table 1). By
+CPIC phenotype there were 26 CYP2C19 normal metabolizers (NMs), 27 intermediate
+metabolizers (IMs) and 9 poor metabolizers (PMs). Patients had normal liver
+function or mild liver dysfunction (total bilirubin > 1-1.5 x ULN, or ALT or AST
+> ULN); 56.5%, 85.4% and 65% had mild dysfunction at visits 1, 2 and 3. Plasma
+was sampled at about 1, 2, 4, 6, 8 and 9 h after the dose (331 concentrations
+in total; LC-MS/MS, LLOQ 1 ng/mL).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | depot -> 12 transit compartments -> central, linear elimination | Methods 2.3; supplement NONMEM code (`ADVAN5`, `COMP` list) |
+| Transit rate | `ktr = (12 + 1) / MTT` | supplement NONMEM code `NT = 12`, `KTR = (NT+1)/MTT` |
+| Concentration scale | `Cc = 1000 * central / vc` (ng/mL) | supplement NONMEM code `S2 = V/1000` |
+| `lmtt` | MTT 1.91 h (visit 1) | Table 2 |
+| `e_occ2_mtt` | 0.27 (visit 2 vs visit 1) | Table 2, theta1; Eq. 3; code `IF(VISIT.EQ.2)` |
+| `e_occ3_mtt` | 0.45 (visit 3 vs visit 1) | Table 2, theta2; Eq. 4; code `IF(VISIT.EQ.3)` |
+| `lcl` | CL/F 16.7 L/h (NM, normal liver function) | Table 2 |
+| `e_cyp2c19_im_cl` | 0.8 | Table 2, theta3; code `IF(CYP.EQ.2)` |
+| `e_cyp2c19_pm_cl` | 0.34 | Table 2, theta4; code `IF(CYP.EQ.3)` |
+| `e_hepimp_mild_cl` | 0.6 | Table 2, theta5; code `IF(LF.EQ.2)` |
+| `lvc` | Vd/F 22.1 L | Table 2 |
+| `etalmtt` | omega^2 0.16 | Table 2 |
+| `etalcl` | omega^2 0.16 | Table 2 |
+| `etaiov_lcl_1..3` | 0.05 each visit | Table 2 'IOV on CL/F'; code `IOVCL = VISIT1*ETA(3) + VISIT2*ETA(4) + VISIT3*ETA(5)` |
+| `propSd` | sqrt(0.175) = 0.418 | Table 2 sigma^2; code `Y = F + W1*ERR(1)`, `W1 = F` |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Chen_2022_omeprazole")
+mod_ui <- rxode2::rxode(mod)
+mod_ui
+```
+
+# Virtual cohort
+
+Table 3 of the paper reports the median and interquartile range of Tmax, Cmax,
+AUC0-inf and CL/F from 1000 simulations in each of 18 strata: visit (3) x
+CYP2C19 phenotype (3) x liver function (2). The vignette simulates 50 virtual
+patients per stratum. Visits 1 and 2 receive a single 20 mg dose; visit 3
+receives 20 mg once daily for five days and is evaluated over the last dosing
+interval (96-120 h), since omeprazole (half-life 0.9-4.5 h here) is at steady
+state well before then.
+
+```{r cohort}
+n_per <- 50L
+
+strata <- expand.grid(
+  OCC = 1:3,
+  cyp = c("NM", "IM", "PM"),
+  lf = c("normal", "mild"),
+  stringsAsFactors = FALSE
+) |>
+  mutate(
+    stratum = sprintf("visit %d / %s / %s", OCC, cyp, lf),
+    CYP2C19_IM = as.integer(cyp == "IM"),
+    CYP2C19_PM = as.integer(cyp == "PM"),
+    HEPIMP_MILD = as.integer(lf == "mild")
+  )
+
+obs_grid <- sort(unique(c(seq(0, 6, by = 0.1), seq(7, 48, by = 1), seq(50, 72, by = 2))))
+
+make_stratum_events <- function(row, id_offset) {
+  ids <- id_offset + seq_len(n_per)
+  ss <- row$OCC == 3
+  dose_times <- if (ss) seq(0, 96, by = 24) else 0
+  t_ref <- max(dose_times)
+  dose <- expand.grid(id = ids, time = dose_times) |>
+    mutate(evid = 1L, amt = 20, cmt = "depot")
+  obs <- expand.grid(id = ids, time = t_ref + obs_grid) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(
+      stratum = row$stratum,
+      OCC = row$OCC,
+      cyp = row$cyp,
+      lf = row$lf,
+      CYP2C19_IM = row$CYP2C19_IM,
+      CYP2C19_PM = row$CYP2C19_PM,
+      HEPIMP_MILD = row$HEPIMP_MILD,
+      t_ref = t_ref
+    )
+}
+
+events <- bind_rows(lapply(seq_len(nrow(strata)), function(i) {
+  make_stratum_events(strata[i, ], (i - 1L) * n_per)
+})) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(length(unique(events$id)) == nrow(strata) * n_per)
+```
+
+# Typical-value check against the closed form
+
+With bioavailability absorbed into CL/F, AUC0-inf of a single dose is
+`Dose / (CL/F)` exactly, and so is the steady-state AUC over one dosing
+interval. A typical-value solve (`zeroRe()`) of every stratum must reproduce
+that to numerical precision, which pins the clearance covariates and the
+ng/mL scaling.
+
+```{r typical}
+typ_events <- events |>
+  group_by(stratum) |>
+  filter(id == min(id)) |>
+  ungroup()
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_events,
+                           keep = c("stratum", "OCC", "cyp", "lf", "t_ref")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_typ$Cc))
+
+typ_conc <- sim_typ |>
+  mutate(tad = time - t_ref) |>
+  filter(tad >= 0)
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+typ_auc <- typ_conc |>
+  group_by(stratum, OCC, cyp, lf) |>
+  summarise(
+    cl = first(cl),
+    auc_closed = 20 * 1000 / first(cl),
+    # single dose: trapezoid to 72 h plus the log-linear tail;
+    # steady state: trapezoid over the 24 h dosing interval
+    auc_num = if (first(OCC) == 3) {
+      trapz(tad[tad <= 24], Cc[tad <= 24])
+    } else {
+      trapz(tad, Cc) + last(Cc) / first(kel)
+    },
+    tmax = tad[which.max(Cc)],
+    cmax = max(Cc),
+    .groups = "drop"
+  ) |>
+  mutate(pct_diff = 100 * (auc_num - auc_closed) / auc_closed)
+
+stopifnot(all(abs(typ_auc$pct_diff) < 1))
+
+typ_auc |>
+  select(stratum, cl, auc_closed, auc_num, pct_diff, tmax, cmax) |>
+  rename(
+    "Stratum" = stratum,
+    "CL/F (L/h)" = cl,
+    "Dose/CL (ng*h/mL)" = auc_closed,
+    "Simulated AUC (ng*h/mL)" = auc_num,
+    "% diff" = pct_diff,
+    "Tmax (h)" = tmax,
+    "Cmax (ng/mL)" = cmax
+  ) |>
+  knitr::kable(digits = c(0, 2, 0, 0, 2, 2, 0),
+               caption = "Typical-value solve per stratum vs the closed-form AUC.")
+```
+
+The typical CL/F values reproduce the multiplicative structure of Table 2
+(16.7 L/h for an NM with normal liver function; x 0.8 for IMs, x 0.34 for PMs,
+x 0.6 for mild liver dysfunction), and the typical Tmax falls from about 2.3 h
+before surgery to about 0.8 h at 7 days and 1.3 h at 1 month after LSG, as
+in Table 3.
+
+# Stochastic simulation
+
+```{r simulate}
+rxode2::rxSetSeed(2022)
+sim <- rxode2::rxSolve(mod, events = events,
+                       keep = c("stratum", "OCC", "cyp", "lf", "t_ref")) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## Concentration-time profiles (Figure 3)
+
+```{r figure3, fig.width = 8, fig.height = 6}
+sim |>
+  mutate(tad = time - t_ref) |>
+  filter(tad >= 0, tad <= 12) |>
+  group_by(OCC, cyp, lf, tad) |>
+  summarise(Cc = mean(Cc), .groups = "drop") |>
+  mutate(
+    visit = factor(OCC, 1:3, c("Pre-surgery", "7 days post-LSG", "1 month post-LSG")),
+    cyp = factor(cyp, c("NM", "IM", "PM")),
+    lf = factor(lf, c("normal", "mild"),
+                c("Normal liver function", "Mild liver dysfunction"))
+  ) |>
+  ggplot(aes(tad, Cc, colour = cyp)) +
+  geom_line() +
+  facet_grid(lf ~ visit) +
+  labs(x = "Time after dose (h)", y = "Mean omeprazole concentration (ng/mL)",
+       colour = "CYP2C19") +
+  theme_bw()
+```
+
+Replicates Figure 3 of Chen 2022 (mean concentration-time curves by visit,
+CYP2C19 phenotype and liver function, 50 virtual patients per stratum here
+rather than 1000).
+
+# PKNCA validation
+
+```{r pknca}
+conc_df <- sim |>
+  mutate(tad = time - t_ref) |>
+  filter(tad >= 0) |>
+  select(id, tad, Cc, stratum, OCC) |>
+  group_by(id) |>
+  filter(tad <= tad[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+stopifnot(all(tapply(conc_df$tad, conc_df$id, min) == 0))
+
+dose_df <- events |>
+  filter(evid == 1L, time == t_ref) |>
+  transmute(id, tad = 0, amt, stratum)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | stratum + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | stratum + id)
+
+# Single-dose visits: AUC to 72 h; steady-state visit: AUC over the 24 h interval
+intervals <- strata |>
+  transmute(stratum, start = 0, end = ifelse(OCC == 3, 24, 72),
+            cmax = TRUE, tmax = TRUE, auclast = TRUE)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against published Table 3
+
+The reference values are the Table 3 medians. Table 3 reports AUC0-inf for
+every visit. For the single-dose visits it is compared here with the simulated
+AUC from 0 to 72 h, which captures all but a negligible fraction of AUC0-inf
+at these half-lives (0.9-4.5 h for typical patients) and avoids a terminal-slope
+fit per subject. For visit 3 (steady state) it is compared with the simulated
+AUC over the 24 h dosing interval, which equals the single-dose AUC0-inf for a
+linear model.
+
+```{r compare}
+table3 <- tibble::tribble(
+  ~OCC, ~cyp, ~lf,      ~tmax, ~cmax, ~auc,
+  1,    "NM", "normal", 2.3,   470,   1198,
+  1,    "IM", "normal", 2.3,   512,   1476,
+  1,    "PM", "normal", 2.7,   663,   3483,
+  2,    "NM", "normal", 0.8,   688,   1185,
+  2,    "IM", "normal", 0.8,   720,   1540,
+  2,    "PM", "normal", 0.8,   804,   3470,
+  3,    "NM", "normal", 1.3,   612,   1156,
+  3,    "IM", "normal", 1.3,   650,   1497,
+  3,    "PM", "normal", 1.3,   767,   3520,
+  1,    "NM", "mild",   2.7,   571,   2032,
+  1,    "IM", "mild",   2.7,   606,   2470,
+  1,    "PM", "mild",   3.0,   740,   5948,
+  2,    "NM", "mild",   0.8,   752,   1969,
+  2,    "IM", "mild",   0.8,   779,   2530,
+  2,    "PM", "mild",   1.0,   840,   5945,
+  3,    "NM", "mild",   1.3,   699,   2027,
+  3,    "IM", "mild",   1.3,   725,   2457,
+  3,    "PM", "mild",   1.3,   835,   6019
+) |>
+  mutate(stratum = sprintf("visit %d / %s / %s", OCC, cyp, lf))
+
+reference <- table3 |>
+  select(stratum, tmax, cmax, auclast = auc) |>
+  pivot_longer(c(tmax, cmax, auclast), names_to = "PPTESTCD", values_to = "PPORRES") |>
+  as.data.frame()
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "stratum",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated NCA medians (50 virtual patients per stratum) vs the Table 3",
+    "medians of Chen 2022 (1000 simulations). * differs from the reference by >20%."
+  )
+)
+attr(cmp, "footnote")
+```
+
+```{r compare-assert}
+sim_med <- as.data.frame(nca_res$result) |>
+  group_by(stratum, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop")
+
+chk <- reference |>
+  inner_join(sim_med, by = c("stratum", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim - PPORRES) / PPORRES)
+
+stopifnot(nrow(chk) == 3 * nrow(strata), !anyNA(chk$sim))
+
+auc_chk <- filter(chk, PPTESTCD == "auclast")
+cmax_chk <- filter(chk, PPTESTCD == "cmax")
+tmax_chk <- filter(chk, PPTESTCD == "tmax")
+
+stopifnot(
+  # AUC depends only on CL/F: a mis-transcribed clearance or covariate ratio
+  # moves every stratum by tens of percent.
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 15,
+  # Cmax carries the transit-chain and volume estimates.
+  abs(median(cmax_chk$pct_diff)) < 10,
+  quantile(abs(cmax_chk$pct_diff), 0.9) < 20,
+  # Tmax: Table 3 reports it on a coarse grid.
+  median(abs(tmax_chk$sim - tmax_chk$PPORRES)) < 0.35
+)
+```
+
+Simulated median Cmax agrees with Table 3 within about 6% and median AUC within
+about 13% in every one of the 18 strata; the AUC scatter is the sampling noise
+of a median over 50 patients whose CL/F varies with a log-scale SD of about
+0.46 (IIV plus IOV), and the typical-value AUCs above match the closed form
+to within 0.3%.
+The faster absorption after LSG (Tmax about 0.8 h at 7 days and 1.3 h at
+1 month vs 2.3-3 h before surgery) and the resulting higher Cmax are
+reproduced, as is the unchanged exposure across visits within a CYP2C19 and
+liver-function stratum.
+
+# Assumptions and deviations
+
+* **Occasion and visit share one column.** The NONMEM code indexes both the
+  visit effect on MTT and the inter-occasion variability on CL/F by `VISIT`.
+  The model uses the canonical `OCC` column for both, so `OCC` must be 1
+  (before surgery), 2 (7 days after LSG) or 3 (1 month after LSG); any other
+  value drops the IOV term and applies the pre-surgery MTT.
+* **IOV variance shared across visits.** Table 2 prints one IOV variance
+  (0.05) for the three visit-specific etas of the code; visits 2 and 3 carry
+  it as fixed copies, the nlmixr2 form of NONMEM `$OMEGA BLOCK(1) SAME`.
+* **Order of statements in the published code.** In the supplement `$PK`,
+  `CL = THETA(4)*EXP(ETA(2)+IOVCL)` is evaluated before `IOVCL` is assigned,
+  so NONMEM would use the value of `IOVCL` left from the previous record. The
+  model implements the stated intent (CL/F with the current visit's IOV eta),
+  which is what the text and Table 2 describe.
+* **Mild liver dysfunction mapped to `HEPIMP_MILD`.** Chen 2022 defines mild
+  dysfunction as total bilirubin > 1-1.5 x ULN, or ALT > ULN, or AST > ULN,
+  which adds an ALT criterion to the NCI ODWG mild category that
+  `HEPIMP_MILD` describes. The source column `LF` (1 = normal, 2 = mild)
+  maps as `HEPIMP_MILD = LF - 1`.
+* **Simulated Table 3 comparison.** Table 3 comes from the authors' 1000
+  simulations per stratum; the vignette uses 50 per stratum and compares
+  individual-prediction concentrations (no residual error), so the medians
+  agree within simulation noise rather than exactly.
+* **Errata.** No correction notice for the article was found on the
+  publisher's page or by literature search (checked 2026-12-27).

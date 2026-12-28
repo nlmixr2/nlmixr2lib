@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nijstad 2022 dexamethasone-aprepitant interaction model ([doi:10.1007/s00520-022-07423-6](https://doi.org/10.1007/s00520-022-07423-6)) -- children receiving antiemetic therapy for chemotherapy-induced nausea and vomiting.
+- Add Chen 2022 omeprazole ([doi:10.3390/pharmaceutics14101986](https://doi.org/10.3390/pharmaceutics14101986)) -- Chinese adults with obesity before and after laparoscopic sleeve gastrectomy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
