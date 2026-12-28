@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2022 polymyxin B ([doi:10.3389/fphar.2022.975066](https://doi.org/10.3389/fphar.2022.975066)) -- pooled Chinese adults with carbapenem-resistant *Klebsiella pneumoniae* bloodstream infection and healthy Chinese subjects (Liu et al. 2021).
+- Add Huang 2025 dexmedetomidine nasal spray sedation exposure-response companion model (`Huang_2025_dexmedetomidine_sedation`, [doi:10.3389/fphar.2025.1662364](https://doi.org/10.3389/fphar.2025.1662364)) -- Chinese adults undergoing elective abdominal surgery (phase III NCT04383418).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

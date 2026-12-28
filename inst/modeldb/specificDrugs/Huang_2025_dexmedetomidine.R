@@ -15,11 +15,9 @@ Huang_2025_dexmedetomidine <- function() {
     "to the sparse phase III sampling during the absorption phase.",
     "Inter-individual variability is estimated on CL and KA only. Residual",
     "error is combined proportional plus additive. The paper's companion",
-    "exposure-response analysis is a logistic regression of the probability",
-    "of a Ramsay Sedation Scale score >= 3 within 45 min on Cmax; that is a",
-    "non-ODE statistical regression on a derived exposure metric, so",
-    "following the Yin_2021_pexidartinib.R precedent it is reproduced in the",
-    "validation vignette rather than encoded here."
+    "exposure-response analysis (logistic regression of the probability of",
+    "a Ramsay Sedation Scale score >= 3 within 45 min on Cmax) is packaged",
+    "separately as Huang_2025_dexmedetomidine_sedation."
   )
   reference <- paste(
     "Huang Y, Xu S, Djebli N, Jiang H, Yang G (2025). Population",
