@@ -6348,10 +6348,34 @@ navbar:
         href: articles/Toutain_2019_florfenicol_cattle.html
       - text: "Florfenicol cattle pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Florfenicol duck 0825Y1 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0825Y1 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0825Y1 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck 0901J1 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck JY160110 lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
       - text: "Florfenicol duck aucmic (Zhang 2025)"
         href: articles/Zhang_2025_florfenicol_duck.html
       - text: "Florfenicol duck cmaxmic (Zhang 2025)"
         href: articles/Zhang_2025_florfenicol_duck.html
+      - text: "Florfenicol duck pooled liver (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck pooled liverlung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
+      - text: "Florfenicol duck pooled lung (Xiao 2020)"
+        href: articles/Xiao_2020_florfenicol_duck.html
       - text: "Florfenicol pkpd index (Lei 2018)"
         href: articles/Lei_2018_florfenicol.html
       - text: "Florfenicol swine pbpk (Chou 2022)"
@@ -22157,6 +22181,7 @@ articles:
   - articles/Xiao_2017_hiv_art_qsp
   - articles/Xiao_2018_danofloxacin_rabbit
   - articles/Xiao_2018_enrofloxacin_chicken
+  - articles/Xiao_2020_florfenicol_duck
   - articles/Xiao_2021_olanzapine
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2002_irinotecan
