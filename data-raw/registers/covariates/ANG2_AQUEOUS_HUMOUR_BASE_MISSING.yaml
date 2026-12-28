@@ -1,0 +1,18 @@
+names:
+- ANG2_AQUEOUS_HUMOUR_BASE_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = no pre-dose aqueous-humour free Ang-2 was measured for this subject,
+  so the model's population baseline is used; 0 = baseline measured (`ANG2_AQUEOUS_HUMOUR_BASE`
+  holds it). Time-fixed per subject.
+reference_category: 0 (baseline measured).
+source_aliases:
+- alias: BASE5
+  note: '`BASE5` missing -- Diack 2024 Results (see `VEGFA_AQUEOUS_HUMOUR_BASE_MISSING`);
+    the NONMEM missing-value code is not published.'
+  from: bullet
+example_models: Diack_2024_faricimab_ang2.R
+notes: Member of the `<COV>_MISSING` family (`AAG_MISSING`, `ADA_MISSING`).
+gloss: canonical for missing-observed-baseline aqueous-humour Ang-2 indicator
+section: Cardiometabolic / target biomarkers

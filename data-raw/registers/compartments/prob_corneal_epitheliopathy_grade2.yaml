@@ -1,0 +1,17 @@
+names:
+- prob_corneal_epitheliopathy_grade2
+role: Probability (0..1) that a patient experiences a CTCAE grade >= 2 corneal epitheliopathy
+  (keratopathy) adverse event, in a static landmark exposure-safety logistic model.
+  Corneal epitheliopathy is the characteristic ocular toxicity of antibody-drug conjugates
+  whose payload reaches the rapidly dividing corneal limbal epithelium, and is managed
+  clinically by dose modification rather than by dose adjustment at baseline.
+example_models: Babel_2026_telisotuzumab_corneal.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  grade >= 2 rather than grade >= 3 threshold is not a stylistic choice in the founding
+  model: Babel 2026 states that grade >= 3 events "were not evaluated in the exposure-safety
+  analyses due to a very small number of events (N = 2)", so grade >= 2 is the finest
+  threshold the data support. A future source that does fit a grade >= 3 model must
+  register `prob_corneal_epitheliopathy_grade3` separately rather than reuse this
+  name, for the same threshold-is-part-of-the-definition reason recorded under `prob_peripheral_neuropathy_grade3`.'
+gloss: canonical moderate-or-worse corneal-epitheliopathy probability output
+section: Paper-specific PD-endpoint output states

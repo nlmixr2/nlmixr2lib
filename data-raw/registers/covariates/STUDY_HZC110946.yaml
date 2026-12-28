@@ -1,0 +1,14 @@
+names:
+- STUDY_HZC110946
+type: binary
+scope: specific
+units: (binary)
+description: Study HZC110946 (Study 3) cohort indicator
+reference_category: 0 = studies HZC112206 and HZC112207 (Studies 1 and 2), the pooled
+  Phase III reference
+example_models: Siederer_2016_vilanterol.R
+notes: Phase III 3-way incomplete cross-over in 54 COPD subjects (NCT01072149). Retained
+  as a covariate on V1/F because raw concentration-time data suggested higher vilanterol
+  exposure in this study (Sect. 2.3.1).
+gloss: canonical for study HZC110946 cohort indicator
+section: Formulation / assay / study

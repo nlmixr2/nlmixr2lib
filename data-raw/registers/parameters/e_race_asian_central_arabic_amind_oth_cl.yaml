@@ -1,0 +1,9 @@
+names:
+- e_race_asian_central_arabic_amind_oth_cl
+type: paper-named-param
+role: Log-scale effect of a pooled race-heritage stratum on clearance.
+example_models:
+- Mehta_2018_fluticasoneFuroate.R
+- Siederer_2016_fluticasoneFuroate.R
+gloss: canonical log-scale effect of a pooled race-heritage stratum on clearance
+section: Paper-named mechanistic parameters

@@ -1,0 +1,643 @@
+---
+title: "Piperacillin-tazobactam in open abdomen / VAC (Carrie 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin-tazobactam in open abdomen / VAC (Carrie 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Carrie_2024_tazobactam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Carrie_2024_tazobactam"))$description`
+* Article: [Pharmaceutics 2024, 16(9), 1191](https://doi.org/10.3390/pharmaceutics16091191)
+* PubMed / PMC: [PMID 39339227](https://pubmed.ncbi.nlm.nih.gov/39339227/) | [PMC11434833](https://pmc.ncbi.nlm.nih.gov/articles/PMC11434833/)
+* Supplementary Materials: [MDPI Supplementary PDF (Table S1, Figures S1-S7)](https://www.mdpi.com/article/10.3390/pharmaceutics16091191/s1)
+
+Carrie et al. (2024) developed two independent two-compartment population PK
+models (one for unbound piperacillin, one for unbound tazobactam) in critically
+ill patients with open abdomen and vacuum-assisted wound closure (OA/VAC). This
+package ships the complete tazobactam model (`Carrie_2024_tazobactam`); the
+companion piperacillin model is held pending author confirmation of an
+unprinted covariate coefficient (`beta_{Cl1,age}`), as detailed under
+*Assumptions and deviations*.
+
+# Population
+
+The prospective single-center observational study enrolled 45 analyzed adults
+(one additional patient was excluded for protocol non-conformity) in the
+surgical and trauma ICU of Hopital Pellegrin (CHU Bordeaux, France) between
+July 2021 and November 2022 (Table 2 of Carrie 2024). All patients were treated
+with OA/VAC for suspected or documented intra-abdominal infection (primary
+peritonitis 24%, secondary peritonitis 24%, acute mesenteric ischemia 22%,
+prosthetic vascular graft infection 20%, other 9%) and received continuous IV
+piperacillin-tazobactam (PTZ) adapted to 24 h measured urinary creatinine
+clearance (`CLCR`) or continuous renal replacement therapy (CRRT).
+
+Baseline characteristics (Table 2, expressed as median [25th-75th IQR] or
+count [%]): age 66 [57-72] years, 36 (80%) male / 9 (20%) female, total body
+weight 83 [71-92] kg (BMI 28 [25-30] kg/m^2, adjusted body weight 79 [69-87]
+kg), SAPS 2 at ICU admission 52 [39-71], modified SOFA at T1 3 [3-7], serum
+albumin 25 [20-28] g/L, and total OA/VAC duration before fascial closure 4
+[3-8] days. Renal function strata at T1 were:
+
+* Group A -- normal renal function (`60 < CLCR <= 150 mL/min`): 22 (49%),
+* Group B -- need for CRRT: 12 (27%),
+* Group C -- moderate renal impairment (`30 < CLCR <= 60 mL/min`): 8 (18%),
+* Group D -- augmented renal clearance (`CLCR > 150 mL/min`): 3 (7%).
+
+Severe renal failure (`CLCR < 30 mL/min`) without CRRT indication was excluded.
+Because Group D had only 3 patients, Groups A and D were merged as the
+reference renal category in both Monolix models. Dosing consisted of a 30 min
+IV loading dose of 4 g piperacillin / 0.5 g tazobactam followed by continuous
+IV infusion (12 h syringes, 2 infusions/day) of 12/1.5 g/day (moderate renal
+impairment), 16/2.0 g/day (normal renal function or CRRT), or 20/2.5 g/day
+(augmented renal clearance). Unbound plasma and peritoneal fluid concentrations
+were assayed by HPLC-UV after 30 kDa ultrafiltration (tazobactam LLOQ 1.5 mg/L)
+at T0 (30 min post-loading dose) and T1 (first scheduled surgical revision,
+median 48 [48-72] h after PTZ initiation).
+
+The same population metadata are stored programmatically on the model object
+(`readModelDb("Carrie_2024_tazobactam")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Carrie_2024_tazobactam.R` and consolidated below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`V1pop`) | `log(23.248)` L (SE 2.789, RSE 12%) | Table 3 (p. 8), Section 2.3 (MAP with N(20, 5^2) prior) |
+| `lv_peritoneum` (`V2pop`) | `fixed(log(5))` L | Table 3 (SE `/`, p. 8), Section 2.3 (p. 8) |
+| `lq_peritoneum` (`Qpop`) | `fixed(log(20))` L/h | Table 3 (SE `/`, p. 8), Section 2.3 (p. 8) |
+| `lcl` (`Cl1pop`) | `log(7.013)` L/h (SE 2.594, RSE 37%) | Table 3 (p. 8), Equation 2 (Groups A + D reference) |
+| `lcl_peritoneum` (`Cl2pop`) | `log(3.003)` L/h (SE 0.360, RSE 12%) | Table 3 (p. 8), Figure 2 (`Cl2 = V2 * k20`) |
+| `e_crrt_cl` (`beta_{Cl1,Cl cat=B}`) | `-5.602` (SE 3.529, RSE 63%) | Table 3 (p. 8), Equation 2 (p. 8) |
+| `e_renalimp_mod_cl` (`beta_{Cl1,Cl cat=C}`) | `-2.303` (SE 0.667, RSE 29%) | Table 3 (p. 8), Equation 2 (p. 8) |
+| `etalvc` (`omega_{V1}^2`) | `0.123201` (`0.351^2`, SE 0.119, RSE 34%) | Table 3 & Equation 2 (`eta ~ N(0, omega^2)`, p. 8) |
+| `etalcl` (`omega_{Cl1}^2`) | `0.323761` (`0.569^2`, SE 0.500, RSE 88%) | Table 3 & Equation 2 (p. 8) |
+| `etalcl_peritoneum` (`omega_{Cl2}^2`) | `0.059049` (`0.243^2`, SE 0.123, RSE 51%) | Table 3 & Equation 2 (p. 8) |
+| `etaiov_cl_1..4` (`gamma_{Cl1}^2`) | `0.935089` (`0.967^2`, SE 0.348, RSE 36%) | Table 3 & Equation 2 (`eta_{occ} ~ N(0, gamma^2)`, p. 8); occasions 2-4 `fixed()` |
+| `propSd` (`b_{C1}`) | `0.371` (SE 0.063, RSE 17%) | Table 3 (p. 8), Section 2.3 (proportional normal residual error) |
+| `propSd_Cperitoneum` (`b_{C2}`) | `0.372` (SE 0.048, RSE 13%) | Table 3 (p. 8), Section 2.3 |
+| `d/dt(central)` | `-(kel + k12) * central + k21 * peritoneum` | Figure 2 (p. 5), `kel = Cl1/V1`, `k12 = Q/V1`, `k21 = Q/V2` |
+| `d/dt(peritoneum)` | `k12 * central - (k21 + kel_peritoneum) * peritoneum` | Figure 2 (p. 5), `kel_peritoneum = Cl2/V2` |
+| `Cc`, `Cperitoneum` | `central / vc`, `peritoneum / v_peritoneum` | Figure 2 (p. 5), `C1(t) = A1(t)/V1`, `C2(t) = A2(t)/V2` |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+two virtual simulation sets (each strictly within the 200 subjects/arm cap):
+
+1. **PTA design (Figure 3B replication):** 9 arms (3 renal function groups
+   [A: normal/ARC, B: CRRT, C: moderate renal impairment] x 3 continuous IV
+   tazobactam maintenance regimens [1.5, 2.0, and 2.5 g/day following a 0.5 g
+   loading dose over 30 min]), with 200 virtual subjects per arm.
+2. **Protocol-adapted ICU cohort (Table 1 comparison):** 180 virtual subjects
+   distributed across renal function strata according to Table 2 (49% Group A
+   on 2.0 g/day, 7% Group D on 2.5 g/day, 18% Group C on 1.5 g/day, and 27%
+   Group B on 2.0 g/day per Section 2.1).
+
+Because all dosing is continuous IV infusion into `central` with no absorption
+lag, covariates are constant within each subject (`OCC = 1` for single-occasion
+steady-state assessment matching Figure 3B). Observation rows carry
+`cmt = "central"` and `dvid = 1L` so `rxode2::rxSolve()` evaluates both
+algebraic observables (`Cc` and `Cperitoneum`) at every observation time.
+
+```{r cohort}
+set.seed(202409)
+rxode2::rxSetSeed(202409)
+
+make_taz_arm <- function(n, dose_g_day, group_label, crrt, mod_imp,
+                         obs_times, id_offset = 0L, run_hours = 96) {
+  ids <- id_offset + seq_len(n)
+  dose_mg_day <- dose_g_day * 1000
+  # Protocol: 0.5 g (500 mg) IV loading dose over 0.5 h followed by continuous
+  # infusion delivered as 12 h syringes (2 infusions/day) for run_hours.
+  n_inf <- as.integer(run_hours / 12)
+  inf_times <- 0.5 + (seq_len(n_inf) - 1L) * 12
+
+  load_dose <- tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = 500,
+    dur = 0.5,
+    cmt = "central",
+    dvid = NA_integer_
+  )
+  maint_doses <- tidyr::expand_grid(id = ids, time = inf_times) |>
+    mutate(
+      evid = 1L,
+      amt = dose_mg_day / 2,
+      dur = 12,
+      cmt = "central",
+      dvid = NA_integer_
+    )
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(
+      evid = 0L,
+      amt = 0,
+      dur = 0,
+      cmt = "central",
+      dvid = 1L
+    )
+
+  bind_rows(load_dose, maint_doses, obs) |>
+    mutate(
+      RRT_CRRT_STATUS = as.integer(crrt),
+      RENALIMP_MOD = as.integer(mod_imp),
+      OCC = 1L,
+      renal_group = group_label,
+      dose_g = dose_g_day,
+      treatment = paste0(group_label, " | ", format(dose_g_day, nsmall = 1), " g/day")
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. Nine-arm design for Figure 3B PTA replication and steady-state NCA
+n_per_arm <- 200L
+arm_grid <- tibble(
+  renal_group = rep(c("A", "B", "C"), each = 3L),
+  crrt = rep(c(0L, 1L, 0L), each = 3L),
+  mod_imp = rep(c(0L, 0L, 1L), each = 3L),
+  dose_g = rep(c(1.5, 2.0, 2.5), times = 3L)
+)
+
+obs_grid <- sort(unique(c(0, 0.5, 1, 2, 4, 8, 12, 24, 36, seq(48, 72, by = 2), 96)))
+
+events_arms <- bind_rows(lapply(seq_len(nrow(arm_grid)), function(k) {
+  make_taz_arm(
+    n = n_per_arm,
+    dose_g_day = arm_grid$dose_g[k],
+    group_label = arm_grid$renal_group[k],
+    crrt = arm_grid$crrt[k],
+    mod_imp = arm_grid$mod_imp[k],
+    obs_times = obs_grid,
+    id_offset = (k - 1L) * n_per_arm,
+    run_hours = 96
+  )
+}))
+stopifnot(!anyDuplicated(events_arms[events_arms$evid == 0L, c("id", "time")]))
+
+# 2. Protocol-adapted ICU cohort weighted by Table 2 renal proportions (n = 180)
+# Table 2 counts: A 22/45 (49%), B 12/45 (27%), C 8/45 (18%), D 3/45 (7%)
+# Scaled x4: A = 88, B = 48, C = 32, D = 12 (total = 180 <= 200)
+events_cohort <- bind_rows(
+  make_taz_arm(88L, 2.0, "A", 0L, 0L, obs_grid, id_offset = 0L, run_hours = 96),
+  make_taz_arm(48L, 2.0, "B", 1L, 0L, obs_grid, id_offset = 88L, run_hours = 96),
+  make_taz_arm(32L, 1.5, "C", 0L, 1L, obs_grid, id_offset = 136L, run_hours = 96),
+  make_taz_arm(12L, 2.5, "A", 0L, 0L, obs_grid, id_offset = 168L, run_hours = 96)
+) |>
+  mutate(treatment = "Protocol-adapted ICU cohort")
+stopifnot(!anyDuplicated(events_cohort[events_cohort$evid == 0L, c("id", "time")]))
+```
+
+# Simulation
+
+First we verify the deterministic (typical-value) ODE solution against the
+analytical steady-state concentrations for each renal function group. Under a
+constant infusion rate $R_{\mathrm{inf}}$ into `central`, the two-compartment
+system of Figure 2 has exact steady-state solution:
+
+$$CL_{\mathrm{eff}} = Cl_1 + \frac{Q \cdot Cl_2}{Q + Cl_2}, \qquad C_{1,\mathrm{ss}} = \frac{R_{\mathrm{inf}}}{CL_{\mathrm{eff}}}, \qquad C_{2,\mathrm{ss}} = C_{1,\mathrm{ss}} \cdot \frac{Q}{Q + Cl_2}.$$
+
+```{r simulate-typical}
+mod <- rxode2::rxode2(readModelDb("Carrie_2024_tazobactam"))
+mod_typ <- rxode2::zeroRe(mod)
+
+ev_typ <- bind_rows(
+  make_taz_arm(1L, 2.0, "A", 0L, 0L, c(0, 0.5, 48, 72, 96, 120), id_offset = 0L, run_hours = 120),
+  make_taz_arm(1L, 1.5, "B", 1L, 0L, c(0, 0.5, 48, 72, 96, 120), id_offset = 1L, run_hours = 120),
+  make_taz_arm(1L, 2.0, "B", 1L, 0L, c(0, 0.5, 48, 72, 96, 120), id_offset = 2L, run_hours = 120),
+  make_taz_arm(1L, 1.5, "C", 0L, 1L, c(0, 0.5, 48, 72, 96, 120), id_offset = 3L, run_hours = 120),
+  make_taz_arm(1L, 2.5, "A", 0L, 0L, c(0, 0.5, 48, 72, 96, 120), id_offset = 4L, run_hours = 120)
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("renal_group", "dose_g", "treatment", "RRT_CRRT_STATUS", "RENALIMP_MOD"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  useLinCmt = FALSE,
+  returnType = "data.frame"
+)
+
+typ_ss <- sim_typ |>
+  filter(time == 120) |>
+  mutate(
+    cl1 = 7.013 * exp(-5.602 * RRT_CRRT_STATUS - 2.303 * RENALIMP_MOD),
+    cl_eff = cl1 + (20 * 3.003) / (20 + 3.003),
+    c1_analytic = (dose_g * 1000 / 24) / cl_eff,
+    c2_analytic = c1_analytic * 20 / (20 + 3.003),
+    diffusion_pct = 100 * Cperitoneum / Cc,
+    rel_err_c1 = abs(Cc / c1_analytic - 1),
+    rel_err_c2 = abs(Cperitoneum / c2_analytic - 1)
+  )
+
+# At 120 h, even the slowest-clearing group (Group B CRRT, k_elim ~ 0.094 /h)
+# is within ~1e-5 of true steady state.
+stopifnot(
+  all(typ_ss$rel_err_c1 < 1e-3),
+  all(typ_ss$rel_err_c2 < 1e-3),
+  all(abs(typ_ss$diffusion_pct - 100 * 20 / 23.003) < 0.05)
+)
+
+typ_ss |>
+  select(treatment, Cc, c1_analytic, Cperitoneum, c2_analytic, diffusion_pct) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  rename(
+    "Group | Maintenance dose" = treatment,
+    "Simulated C1,ss (mg/L)" = Cc,
+    "Analytic C1,ss (mg/L)" = c1_analytic,
+    "Simulated C2,ss (mg/L)" = Cperitoneum,
+    "Analytic C2,ss (mg/L)" = c2_analytic,
+    "Peritoneal diffusion (%)" = diffusion_pct
+  ) |>
+  knitr::kable(caption = "Deterministic steady-state verification at 120 h against closed-form solution.")
+```
+
+Next we run the stochastic simulations (including IIV on `V1`, `Cl1`, `Cl2` and
+IOV on `Cl1`, with residual error omitted via `sigma = NA` so target attainment
+is evaluated on true unbound concentrations as in Simulx).
+
+```{r simulate-stochastic}
+sim_arms <- rxode2::rxSolve(
+  mod,
+  events = events_arms,
+  sigma = NA,
+  keep = c("renal_group", "dose_g", "treatment"),
+  useLinCmt = FALSE,
+  returnType = "data.frame"
+)
+
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = events_cohort,
+  sigma = NA,
+  keep = c("renal_group", "dose_g", "treatment"),
+  useLinCmt = FALSE,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(is.finite(sim_arms$Cc)),
+  all(is.finite(sim_arms$Cperitoneum)),
+  all(sim_arms$Cc >= -1e-6 * max(sim_arms$Cc)),
+  all(sim_arms$Cperitoneum >= -1e-6 * max(sim_arms$Cperitoneum)),
+  all(is.finite(sim_cohort$Cc)),
+  all(is.finite(sim_cohort$Cperitoneum))
+)
+```
+
+# Replicate published figures
+
+## Replicate Figure 3B: Probability of target attainment (100% fT > MIC)
+
+Figure 3B of Carrie 2024 plots the steady-state probability of target
+attainment (`100% fT > MIC`) for unbound tazobactam in the central plasma
+compartment (`C1`) and peritoneal compartment (`C2`) across MIC values from
+0.5 to 16 mg/L, stratified by renal function (A: normal/ARC, B: CRRT, C:
+moderate renal impairment) and continuous infusion maintenance dose (1.5, 2.0,
+and 2.5 g/day after a 0.5 g loading dose).
+
+```{r figure-3b, fig.width = 9, fig.height = 5.5}
+mics <- c(0.5, 1, 2, 4, 8, 16)
+
+pta_ss <- sim_arms |>
+  filter(time == 96) |>
+  pivot_longer(c(Cc, Cperitoneum), names_to = "compartment", values_to = "conc") |>
+  mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cperitoneum"),
+      labels = c("C1 (Plasma)", "C2 (Peritoneum)")
+    )
+  ) |>
+  tidyr::crossing(mic = mics) |>
+  group_by(renal_group, dose_g, compartment, mic) |>
+  summarise(pta = 100 * mean(conc > mic), .groups = "drop")
+
+# Robust cross-thread checks against Figure 3B landmarks (n = 200/arm;
+# binomial SE <= 3.5 percentage points, so bounds allow >= 4 SE headroom):
+# - Group A 2.0 g/day at MIC 8 mg/L: analytical median C1 = 8.66 mg/L (~53% PTA)
+# - Group B 1.5 g/day at MIC 16 mg/L: C1 PTA near 100% (>90%), C2 PTA ~80-85%
+# - Group C 1.5 g/day at MIC 16 mg/L: C1 PTA ~60% (45-80%), C2 PTA ~45% (30-65%)
+chk_a <- pta_ss |> filter(renal_group == "A", dose_g == 2.0, compartment == "C1 (Plasma)", mic == 8)
+chk_b_c1 <- pta_ss |> filter(renal_group == "B", dose_g == 1.5, compartment == "C1 (Plasma)", mic == 16)
+chk_b_c2 <- pta_ss |> filter(renal_group == "B", dose_g == 1.5, compartment == "C2 (Peritoneum)", mic == 16)
+chk_c_c1 <- pta_ss |> filter(renal_group == "C", dose_g == 1.5, compartment == "C1 (Plasma)", mic == 16)
+stopifnot(
+  nrow(chk_a) == 1L, chk_a$pta > 35 && chk_a$pta < 75,
+  nrow(chk_b_c1) == 1L, chk_b_c1$pta > 85,
+  nrow(chk_b_c2) == 1L, chk_b_c2$pta > 65 && chk_b_c2$pta < 98,
+  nrow(chk_c_c1) == 1L, chk_c_c1$pta > 40 && chk_c_c1$pta < 85
+)
+
+ggplot(pta_ss, aes(x = factor(mic), y = pta, color = factor(paste0(format(dose_g, nsmall = 1), " g")),
+                   group = dose_g)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  geom_hline(yintercept = 85, linetype = "dashed", color = "grey45") +
+  facet_grid(compartment ~ renal_group, labeller = labeller(
+    renal_group = c(
+      A = "A: Normal / ARC",
+      B = "B: CRRT",
+      C = "C: Moderate renal imp."
+    )
+  )) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    color = "Daily dose",
+    title = "Figure 3B -- Unbound tazobactam PTA (100% fT > MIC) at steady state",
+    caption = "Replicates Figure 3B of Carrie et al. (2024); dashed line marks the 85% target threshold."
+  ) +
+  theme_bw()
+```
+
+The simulated PTA curves reproduce Figure 3B of Carrie 2024 closely across all
+three renal function groups and both matrices: in Group A (normal/ARC), 2.0
+g/day reaches roughly 50-55% PTA in plasma (`C1`) and 40-45% in peritoneum
+(`C2`) at MIC = 8 mg/L and falls to ~15-25% at MIC = 16 mg/L; in Group B
+(CRRT), even 1.5 g/day achieves near-100% PTA in plasma and ~80-85% in
+peritoneum at MIC = 16 mg/L; and in Group C (moderate renal impairment), 1.5
+g/day yields ~60% PTA in plasma and ~45% in peritoneum at MIC = 16 mg/L while
+2.0-2.5 g/day exceeds 85% in plasma.
+
+## Concentration-time profiles (Supplementary Figure S4 context)
+
+To illustrate the time course from the 0.5 g loading dose through steady-state
+continuous infusion across the three protocol-adapted regimens (2.0 g/day for
+Group A, 2.0 g/day for Group B, and 1.5 g/day for Group C), the figure below
+shows median and 5th-95th percentile ribbons over 0-72 h for plasma and
+peritoneal fluid.
+
+```{r figure-profiles, fig.width = 9, fig.height = 5}
+sim_arms |>
+  filter(
+    time <= 72,
+    (renal_group == "A" & dose_g == 2.0) |
+      (renal_group == "B" & dose_g == 2.0) |
+      (renal_group == "C" & dose_g == 1.5)
+  ) |>
+  pivot_longer(c(Cc, Cperitoneum), names_to = "compartment", values_to = "conc") |>
+  mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cperitoneum"),
+      labels = c("Plasma (C1)", "Peritoneum (C2)")
+    )
+  ) |>
+  group_by(treatment, compartment, time) |>
+  summarise(
+    Q05 = quantile(conc, 0.05),
+    Q50 = quantile(conc, 0.50),
+    Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50, color = compartment, fill = compartment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 4, linetype = "dotted", color = "grey40") +
+  facet_wrap(~ treatment) +
+  labs(
+    x = "Time after loading dose start (h)",
+    y = "Unbound tazobactam concentration (mg/L)",
+    color = "Compartment",
+    fill = "Compartment",
+    title = "Simulated unbound tazobactam plasma and peritoneal profiles (0-72 h)",
+    caption = "Median and 5th-95th percentiles (n = 200/arm); dotted line at 4 mg/L empirical target."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental parameters are computed over the 48-72 h
+continuous-infusion window (matching the median T1 sampling time of 48 [48-72]
+h in Table 2) for both plasma (`Cc`) and peritoneal fluid (`Cperitoneum`) using
+`PKNCA`. Concentrations are filtered only on `!is.na(...)` with time-zero rows
+preserved.
+
+```{r pknca}
+# Steady-state NCA over 48-72 h across the 9 renal-group x dose arms
+sim_nca_c1 <- sim_arms |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+sim_nca_c2 <- sim_arms |>
+  filter(!is.na(Cperitoneum)) |>
+  mutate(Cperitoneum = pmax(Cperitoneum, 0)) |>
+  select(id, time, Cperitoneum, treatment)
+
+dose_arms_df <- events_arms |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+intervals_ss <- data.frame(
+  start = 48,
+  end = 72,
+  cmax = TRUE,
+  cmin = TRUE,
+  cav = TRUE,
+  auclast = TRUE
+)
+
+conc_c1 <- PKNCA::PKNCAconc(
+  sim_nca_c1, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+conc_c2 <- PKNCA::PKNCAconc(
+  sim_nca_c2, Cperitoneum ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_arms_obj <- PKNCA::PKNCAdose(
+  dose_arms_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_c1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_c1, dose_arms_obj, intervals = intervals_ss))
+nca_c2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_c2, dose_arms_obj, intervals = intervals_ss))
+
+fmt_nca_arm <- function(nca_obj, matrix_label) {
+  as.data.frame(nca_obj$result) |>
+    group_by(treatment, PPTESTCD) |>
+    summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+    pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    mutate(matrix = matrix_label)
+}
+
+bind_rows(
+  fmt_nca_arm(nca_c1, "Plasma (C1)"),
+  fmt_nca_arm(nca_c2, "Peritoneum (C2)")
+) |>
+  select(matrix, treatment, cav, cmax, cmin, auclast) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  rename(
+    "Matrix" = matrix,
+    "Group | Maintenance dose" = treatment,
+    "Cavg,ss (mg/L)" = cav,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC48-72 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "Simulated median steady-state PKNCA parameters (48-72 h) by renal group and daily dose.")
+```
+
+## Comparison against published NCA
+
+Table 1 of Carrie 2024 reports pooled observed steady-state unbound tazobactam
+concentrations across the 45-patient ICU cohort (median [IQR]: 19 [12-25] mg/L
+in plasma and 18 [7-24] mg/L in peritoneal fluid, with peritoneal diffusion
+88 [68-104]%). Below we compute steady-state PKNCA on the Table 2-weighted
+virtual ICU cohort (`n = 180`) and compare `Cavg,ss` (`cav`) side by side
+against Table 1 using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+sim_coh_c1 <- sim_cohort |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+sim_coh_c2 <- sim_cohort |>
+  filter(!is.na(Cperitoneum)) |>
+  mutate(Cperitoneum = pmax(Cperitoneum, 0)) |>
+  select(id, time, Cperitoneum, treatment)
+
+dose_coh_df <- events_cohort |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+nca_coh_c1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_coh_c1, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_coh_df, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 48, end = 72, cav = TRUE, auclast = TRUE)
+))
+
+nca_coh_c2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_coh_c2, Cperitoneum ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_coh_df, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 48, end = 72, cav = TRUE, auclast = TRUE)
+))
+
+pub_c1 <- tibble::tribble(
+  ~treatment,                    ~cav,
+  "Protocol-adapted ICU cohort", 19.0
+)
+pub_c2 <- tibble::tribble(
+  ~treatment,                    ~cav,
+  "Protocol-adapted ICU cohort", 18.0
+)
+
+cmp_c1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_coh_c1,
+  reference = pub_c1,
+  by = "treatment",
+  units = c(cav = "mg/L"),
+  tolerance_pct = 20
+) |>
+  mutate(Matrix = "Plasma (C1)")
+
+cmp_c2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_coh_c2,
+  reference = pub_c2,
+  by = "treatment",
+  units = c(cav = "mg/L"),
+  tolerance_pct = 20
+) |>
+  mutate(Matrix = "Peritoneum (C2)")
+
+cmp_all <- bind_rows(cmp_c1, cmp_c2) |>
+  relocate(Matrix)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated (protocol-weighted ICU cohort, n = 180) vs. published Table 1 median steady-state unbound tazobactam concentrations. * differs from reference by >20%."
+)
+
+# Peritoneal diffusion ratio check vs Table 1 observed median 88% (IQR 68-104%)
+coh_diff <- sim_cohort |>
+  filter(time == 72) |>
+  mutate(diff_pct = 100 * Cperitoneum / Cc) |>
+  summarise(
+    med = median(diff_pct),
+    q25 = quantile(diff_pct, 0.25),
+    q75 = quantile(diff_pct, 0.75)
+  )
+stopifnot(coh_diff$med > 80 && coh_diff$med < 95)
+```
+
+The simulated peritoneal diffusion ratio (median `r round(coh_diff$med, 1)`%,
+IQR `r round(coh_diff$q25, 1)`-`r round(coh_diff$q75, 1)`%) matches Table 1
+(88% [IQR 68-104%]). The pooled cohort simulated median steady-state
+concentrations sit slightly below Table 1's pooled observed medians (19 and 18
+mg/L) because the protocol-weighted simulation uses strictly nominal dosing
+(2.0 g/day for all Group A patients, typical steady state 8.66 mg/L) whereas
+the clinical cohort included patients already receiving PTZ before T0 (Section
+2.1) and spans wide individual variability (Table 1 IQRs 12-25 mg/L in plasma
+and 7-24 mg/L in peritoneum; Group B CRRT typical steady state 31.6 mg/L and
+Group C moderate impairment 18.9 mg/L). Importantly, the model reproduces the
+authors' own Simulx Figure 3B PTA curves across all three renal strata and all
+three daily dosing regimens.
+
+# Assumptions and deviations
+
+* **Companion piperacillin model held pending author confirmation of
+  `beta_{Cl1,age}`.** Carrie 2024 fits two independent models (piperacillin and
+  tazobactam). For piperacillin, Section 2.3 prose (p. 6), Equation 1 (p. 6),
+  and Supplementary Table S1 (`2*LL = -2027.7`, `AIC = -1997.7` -> 15 estimated
+  parameters) all confirm that age enters `log(Cl1)` via `beta_{Cl1,age} *
+  age_ind`, yet Table 3 prints only 14 estimated parameters and omits
+  `beta_{Cl1,age}`. Because `Cl1pop = 38.739 L/h` (RSE 83%) is the uncentered
+  intercept at `age = 0`, omitting `beta_{Cl1,age}` yields an effective
+  piperacillin clearance of 43.25 L/h (`C_ss = 15.4 mg/L` at 16 g/day), which
+  disagrees by 3- to 5-fold with Table 1 (observed median 83 mg/L) and Figure
+  3A. The maintainers therefore packaged only the complete tazobactam model
+  (`Carrie_2024_tazobactam`) and deferred the piperacillin model pending author
+  reply.
+* **Monolix random-effect parameterization.** Equation 2 specifies log-scale
+  normal random effects `eta ~ N(0, omega^2)` and `eta_{occ} ~ N(0, gamma^2)`
+  where Table 3 reports the standard deviations (`omega_V1 = 0.351`,
+  `omega_Cl1 = 0.569`, `omega_Cl2 = 0.243`, `gamma_Cl1 = 0.967`). These are
+  encoded as variances (`omega^2`, `gamma^2`) in `ini()`.
+* **Inter-occasion variability (`OCC`).** Carrie 2024 reports a single shared
+  IOV standard deviation `gamma_{Cl1} = 0.967` without specifying a fixed
+  occasion count (two planned sampling periods T0 and T1 separated by a median
+  48 h, and 24 h daily dosing over a median 4-day OA/VAC course). Four
+  occasions (`OCC = 1..4`) are encoded with `etaiov_cl_2..4` fixed equal to
+  `etaiov_cl_1`. Passing `OCC = 1` reproduces single-occasion steady-state
+  Simulx simulations (Figure 3B).
+* **Fixed structural parameters.** Per Section 2.3 (p. 8) and Table 3 (`SE = '/'`),
+  `V2pop = 5 L` and `Qpop = 20 L/h` were fixed by the authors and are wrapped
+  in `fixed()` in `ini()`.
+* **Peritoneal compartment canonicals and specimen label.** The maintainers
+  ratified the new canonical compartment `peritoneum` and log-PK parameters
+  `lv_peritoneum`, `lq_peritoneum`, and `lcl_peritoneum` (parallel to `elf` /
+  `lv_elf` / `lq_elf` / `lcl_elf`) for serous-cavity fluid spaces carrying a
+  non-systemic elimination pathway. In `compartmentData`, `peritoneum` uses
+  `specimen = "tissue"` (the nearest term in the package's controlled specimen
+  vocabulary) while representing unbound peritoneal fluid assayed after 30 kDa
+  ultrafiltration.
+* **Non-compartmental `CLVAC` vs. compartmental `Cl2pop`.** Table 1 reports a
+  non-compartmental VAC exudate clearance of 0.7 [0.3-1.0] L/h calculated from
+  collected drainage fluid, whereas Table 3's compartmental `Cl2pop = 3.003 L/h`
+  captures total irreversible elimination from the peritoneal compartment
+  needed to match the observed plasma and peritoneal concentrations.
+* **Erratum check.** PubMed (PMID 39339227), CrossRef, and the MDPI article
+  page for `doi:10.3390/pharmaceutics16091191` showed no published erratum or
+  corrigendum as of 2026-12-19.

@@ -1,0 +1,597 @@
+---
+title: "Iohexol and iopamidol (Hooper 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iohexol and iopamidol (Hooper 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+ui_iox_final <- rxode2::rxode(readModelDb("Hooper_2025_iohexol"))
+ui_iox_prag <- rxode2::rxode(readModelDb("Hooper_2025_iohexol_pragmatic"))
+ui_iop_final <- rxode2::rxode(readModelDb("Hooper_2025_iopamidol"))
+ui_iop_prag <- rxode2::rxode(readModelDb("Hooper_2025_iopamidol_pragmatic"))
+```
+
+# Model and source
+
+Hooper et al. (2025) developed four two-compartment intravenous population pharmacokinetic models in MonolixSuite 2024R1 to evaluate the pharmacokinetic interchangeability of low-dose iohexol and iopamidol for measured glomerular filtration rate (mGFR) assessment and limited-sampling estimation. For each contrast agent, the authors reported a **final model** (incorporating the 2021 CKD-EPI combined creatinine and cystatin C eGFR equation, `eGFR_comb`) and a **pragmatic model** (excluding cystatin C and using the 2021 CKD-EPI creatinine-only eGFR equation, `eGFR_Scr`, for settings where only serum creatinine is available):
+
+* `Hooper_2025_iohexol`: `r ui_iox_final$description`
+* `Hooper_2025_iohexol_pragmatic`: `r ui_iox_prag$description`
+* `Hooper_2025_iopamidol`: `r ui_iop_final$description`
+* `Hooper_2025_iopamidol_pragmatic`: `r ui_iop_prag$description`
+* Citation: `r ui_iox_final$reference`
+* Article: [J Clin Pharmacol 2025;65(11):1350-1361](https://doi.org/10.1002/jcph.70046)
+* Open-access full text: [PMC12353758](https://pmc.ncbi.nlm.nih.gov/articles/PMC12353758/)
+
+# Population
+
+The prospective, open-label, parallel-group, single-dose pharmacokinetic study (University of Michigan IRBMED HUM00242505, Michigan Clinical Research Unit) enrolled 24 adult volunteers stratified equally across three FDA kidney function categories (n = 8 per group) based on the 2021 CKD-EPI creatinine equation (`eGFRcr`, Table 1 of Hooper et al. 2025):
+
+* **Normal kidney function** (`>= 90 mL/min`, n = 8): age 28 +/- 5 years (range 22-36), 75% female (6/8), BMI 23.3 +/- 3.3 kg/m^2, SCr 0.86 +/- 0.14 mg/dL, CysC 0.81 +/- 0.12 mg/L, eGFRcr 109 +/- 26 mL/min.
+* **Mild kidney impairment** (`60-89 mL/min`, n = 8): age 61 +/- 8 years (range 46-69), 75% female (6/8), BMI 27.4 +/- 2.8 kg/m^2, SCr 0.94 +/- 0.22 mg/dL, CysC 0.99 +/- 0.18 mg/L, eGFRcr 81 +/- 18 mL/min.
+* **Moderate kidney impairment** (`30-59 mL/min`, n = 8): age 61 +/- 10 years (range 41-71), 75% female (6/8), BMI 29.4 +/- 4.7 kg/m^2, SCr 1.29 +/- 0.33 mg/dL, CysC 1.30 +/- 0.37 mg/L, eGFRcr 58 +/- 12 mL/min.
+
+Across the full cohort (N = 24), age ranged from 22 to 71 years (mean 50, SD 18 years), 75% were female (18/24), race was 75% White (18/24), 12.5% African American (3/24), and 12.5% Asian (3/24), ethnicity was 22/24 Not Hispanic or Latino, mean BMI was 26.7 +/- 4.4 kg/m^2, mean SCr was 1.03 +/- 0.30 mg/dL, mean CysC was 1.03 +/- 0.31 mg/L, and 2021 CKD-EPI eGFRcr spanned 35-140 mL/min (median 72, mean 83 +/- 29 mL/min). Following an overnight fast of at least 10 h, every participant received two separate IV bolus injections in randomized order: 2.5 mL (1618 mg) of 647 mg/mL iohexol (Omnipaque-300) and 2.5 mL (1530 mg) of 612 mg/mL iopamidol (Isovue-300). Blood samples were collected into red-cap serum separator tubes pre-dose (0 min) and at 10 min, 30 min, 1, 2, 5, and 6 h post-dose, and quantified by LC-MS/MS (calibration range 0.1-500 ug/mL).
+
+The same metadata are stored programmatically in each model's `population` list (for example `rxode2::rxode(readModelDb("Hooper_2025_iohexol"))$population`).
+
+# Source trace
+
+The per-parameter provenance is documented as in-file comments in `inst/modeldb/specificDrugs/Hooper_2025_iohexol.R`, `Hooper_2025_iohexol_pragmatic.R`, `Hooper_2025_iopamidol.R`, and `Hooper_2025_iopamidol_pragmatic.R`. Exact unrounded SAEM estimates, random-effect standard deviations (`omega_*`), CL-V2 correlations (`corr_V2_Cl`), and residual error parameters (`a`, `b`) come from Supplement Tables S13-S16, cross-checked against Main Tables 2 and 3.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 4 models | Two-compartment linear IV bolus ODE (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Methods; Results; Supplement Tables S3 and S4 |
+| All 4 models | Units: time `min`, dose `mg`, conc `mg/mL` | `Cc = central / vc` | Supplement Table S2; Monolix Figures S1-S12 |
+| All 4 models | Covariate normalizations and sex coding | `(CRCL/80)^beta`, `(WT/72)^beta`, `(BSA/2)^beta`, `exp(beta * (1 - SEXF))` | Tables 2 and 3 footnotes; Supplement Tables S2, S7-S16 |
+| Iohexol final (Model 16) | `lcl` (`Cl_pop`) | `log(69.692)` mL/min (RSE 3.435%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `lvc` (`V1_pop`) | `log(5920.612)` mL (RSE 7.727%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `lq` (`Q_pop`) | `log(167.913)` mL/min (RSE 16.912%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `lvp` (`V2_pop`) | `log(6021.421)` mL (RSE 5.816%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `e_crcl_cl` (`beta_Cl_logtEGFR_comb`) | `0.685` (RSE 11.175%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `e_sexf_cl` (`beta_Cl_Sex_1`) | `0.152` (RSE 43.329%; male CL 81.12 mL/min) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `e_sexf_vc` (`beta_V1_Sex_1`) | `0.425` (RSE 31.457%; male V1 9059.099 mL) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `e_wt_vp` (`beta_V2_logtWeight`) | `0.883` (RSE 32.757%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `etalcl`, `etalvp`, `corr_V2_Cl` | `var = 0.021025`, `0.044944`, `cov = 0.02314722` (`omega = 0.145, 0.212; r = 0.753`) | Supplement Table S13 (see Assumptions for Table 2 SE typo) |
+| Iohexol final (Model 16) | `etalvc`, `etalq` | `var = 0.060025`, `0.275625` (`omega = 0.245, 0.525`) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | Combined2 residual error `addSd`, `propSd` | `0.00122` mg/mL, `0.054` fraction | Supplement Tables S3 and S13 |
+| Iohexol pragmatic (Model 20) | `lcl`, `lvc`, `lq`, `lvp` | `log(75.057)`, `log(6083.555)`, `log(158.796)`, `log(5937.716)` | Table 2; Supplement Table S14 |
+| Iohexol pragmatic (Model 20) | `e_crcl_cl`, `e_sexf_vc`, `e_wt_vp` | `0.705`, `0.393`, `0.865` | Table 2; Supplement Table S14 |
+| Iohexol pragmatic (Model 20) | `etalcl`, `etalvp`, `corr_V2_Cl` | `var = 0.038025`, `0.054289`, `cov = 0.02953275` (`omega = 0.195, 0.233; r = 0.65`) | Supplement Table S14 (see Assumptions for Table 2 SE typo) |
+| Iohexol pragmatic (Model 20) | `etalvc`, `etalq` | `var = 0.064009`, `0.25` (`omega = 0.253, 0.5`) | Table 2; Supplement Table S14 |
+| Iohexol pragmatic (Model 20) | Combined2 residual error `addSd`, `propSd` | `0.0011` mg/mL, `0.055` fraction | Supplement Tables S3 and S14 |
+| Iopamidol final (Model 16) | `lcl`, `lvc`, `lq`, `lvp` | `log(61.731)`, `log(6034.139)`, `log(118.57)`, `log(4154.603)` | Table 3; Supplement Table S15 |
+| Iopamidol final (Model 16) | `e_crcl_cl`, `e_bsa_cl`, `e_bsa_vc`, `e_sexf_vp` | `0.732`, `0.589`, `1.86`, `0.325` | Table 3; Supplement Table S15 (Table 3 mislabelled `V1_beta_BSA`) |
+| Iopamidol final (Model 16) | `etalcl`, `etalvc`, `etalq`, `etalvp` | `var = 0.00659344`, `0.028561`, `0.061009`, `0.040804` (`omega = 0.0812, 0.169, 0.247, 0.202`) | Table 3; Supplement Table S15 |
+| Iopamidol final (Model 16) | Proportional residual error `propSd` | `0.086` fraction | Supplement Tables S4 and S15 |
+| Iopamidol pragmatic (Model 18) | `lcl`, `lvc`, `lq`, `lvp` | `log(59.762)`, `log(5928.735)`, `log(125.532)`, `log(4274.181)` | Table 3; Supplement Table S16 |
+| Iopamidol pragmatic (Model 18) | `e_crcl_cl`, `e_bsa_vc`, `e_sexf_vp` | `0.733`, `1.994`, `0.313` | Table 3; Supplement Table S16 (Table 3 mislabelled `V1_beta_BSA`) |
+| Iopamidol pragmatic (Model 18) | `etalcl`, `etalvc`, `etalq`, `etalvp` | `var = 0.019881`, `0.024649`, `0.104329`, `0.04` (`omega = 0.141, 0.157, 0.323, 0.2`) | Table 3; Supplement Table S16 |
+| Iopamidol pragmatic (Model 18) | Proportional residual error `propSd` | `0.0857` fraction | Supplement Tables S4 and S16 |
+
+# Virtual cohort
+
+Individual observed concentration-time data are not publicly available. Below we generate a paired virtual cohort of 180 adult subjects (60 per kidney function stratum, matching the 1:1:1 stratification and 75% female balance of Table 1) whose `eGFRcr` and `BMI` distributions reproduce the stratum means, standard deviations, and eligibility bounds in Table 1. Because Table 1 does not tabulate height or weight separately, height is sampled from sex-appropriate adult distributions, weight is computed from `BMI * (HT / 100)^2`, and body surface area (`BSA`) is computed with the Mosteller equation from Supplement Table S2 (`sqrt(HT * WT / 3600)`). For the paired final-model simulations, `eGFR_comb` is simulated tightly correlated with `eGFR_Scr` (correlation ~= 0.93, matching the concurrent SCr and CysC distributions in Table 1).
+
+```{r cohort}
+set.seed(202511)
+
+rtruncnorm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    cand <- cand[cand >= lower & cand <= upper]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+make_stratum <- function(n, label, egfr_mean, egfr_sd, egfr_lo, egfr_hi,
+                         bmi_mean, bmi_sd, id_offset = 0L) {
+  sexf <- stats::rbinom(n, 1L, prob = 0.75)
+  ht <- ifelse(sexf == 1L,
+    rtruncnorm(n, mean = 164, sd = 6.5, lower = 148, upper = 182),
+    rtruncnorm(n, mean = 177, sd = 7.0, lower = 160, upper = 196)
+  )
+  bmi <- rtruncnorm(n, mean = bmi_mean, sd = bmi_sd, lower = 18.5, upper = 35.0)
+  wt <- bmi * (ht / 100)^2
+  bsa <- sqrt((ht * wt) / 3600)
+  egfr_scr <- rtruncnorm(n, mean = egfr_mean, sd = egfr_sd, lower = egfr_lo, upper = egfr_hi)
+  egfr_comb <- pmin(pmax(egfr_scr * exp(stats::rnorm(n, 0, 0.08)), 30), 145)
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    kidney_group = label,
+    SEXF = sexf,
+    HT = ht,
+    BMI = bmi,
+    WT = wt,
+    BSA = bsa,
+    CRCL_SCR = egfr_scr,
+    CRCL_COMB = egfr_comb
+  )
+}
+
+n_per_group <- 60L
+subjects <- dplyr::bind_rows(
+  make_stratum(n_per_group, "Normal Kidney Function", 109, 26, 90, 140, 23.3, 3.3, id_offset = 0L),
+  make_stratum(n_per_group, "Mild Kidney Function", 81, 18, 60, 89, 27.4, 2.8, id_offset = n_per_group),
+  make_stratum(n_per_group, "Moderate Kidney Function", 58, 12, 35, 59, 29.4, 4.7, id_offset = 2L * n_per_group)
+) |>
+  dplyr::mutate(
+    kidney_group = factor(
+      kidney_group,
+      levels = c("Normal Kidney Function", "Mild Kidney Function", "Moderate Kidney Function")
+    )
+  )
+
+# Study sampling times (0, 10, 30, 60, 120, 300, 360 min) plus intermediate points
+# through 1440 min so PKNCA characterizes both the 0-360 min study window and AUC0-inf.
+obs_times <- c(0, 10, 20, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080, 1440)
+study_times <- c(10, 30, 60, 120, 300, 360)
+
+build_events <- function(subj_df, dose_mg, crcl_col) {
+  doses <- subj_df |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "central",
+      CRCL = .data[[crcl_col]]
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      CRCL = .data[[crcl_col]]
+    )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+ev_iox_final <- build_events(subjects, dose_mg = 1618, crcl_col = "CRCL_COMB")
+ev_iox_prag <- build_events(subjects, dose_mg = 1618, crcl_col = "CRCL_SCR")
+ev_iop_final <- build_events(subjects, dose_mg = 1530, crcl_col = "CRCL_COMB")
+ev_iop_prag <- build_events(subjects, dose_mg = 1530, crcl_col = "CRCL_SCR")
+```
+
+# Simulation
+
+We run stochastic simulations for all four models on the paired virtual cohort, carrying subject covariates and kidney function strata through `rxSolve(..., keep = ...)` and checking non-negativity. We also run deterministic typical-value simulations (`zeroRe()`) at the reference covariate values (`CRCL = 80 mL/min`, `SEXF = 1`, `WT = 72 kg`, `BSA = 2 m^2`) with tight ODE tolerances (`rtol = 1e-10`, `atol = 1e-12`) to verify exact mass balance (`Dose / AUC0-inf == CL`) and reference clearances.
+
+```{r simulate}
+keep_cols <- c("kidney_group", "CRCL", "SEXF", "WT", "BSA")
+
+sim_iox_final <- rxode2::rxSolve(ui_iox_final, events = ev_iox_final, keep = keep_cols) |>
+  as.data.frame() |>
+  dplyr::mutate(analyte = "Iohexol", model_type = "Final")
+
+sim_iox_prag <- rxode2::rxSolve(ui_iox_prag, events = ev_iox_prag, keep = keep_cols) |>
+  as.data.frame() |>
+  dplyr::mutate(analyte = "Iohexol", model_type = "Pragmatic")
+
+sim_iop_final <- rxode2::rxSolve(ui_iop_final, events = ev_iop_final, keep = keep_cols) |>
+  as.data.frame() |>
+  dplyr::mutate(analyte = "Iopamidol", model_type = "Final")
+
+sim_iop_prag <- rxode2::rxSolve(ui_iop_prag, events = ev_iop_prag, keep = keep_cols) |>
+  as.data.frame() |>
+  dplyr::mutate(analyte = "Iopamidol", model_type = "Pragmatic")
+
+all_sims <- dplyr::bind_rows(sim_iox_final, sim_iox_prag, sim_iop_final, sim_iop_prag)
+
+# Numeric-path non-negativity check across all simulations
+stopifnot(
+  !anyNA(all_sims$Cc),
+  all(all_sims$Cc >= -1e-6 * max(all_sims$Cc))
+)
+
+# Deterministic typical-value check at reference covariates (female, CRCL=80, WT=72, BSA=2)
+ref_subj <- tibble::tibble(
+  id = 1L,
+  kidney_group = factor("Mild Kidney Function", levels = levels(subjects$kidney_group)),
+  SEXF = 1L,
+  WT = 72,
+  BSA = 2.0,
+  CRCL_COMB = 80,
+  CRCL_SCR = 80
+)
+ref_times <- c(0, 1, 2, 5, 10, 20, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080, 1440, 2160)
+
+make_ref_ev <- function(dose_mg) {
+  dplyr::bind_rows(
+    ref_subj |> dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "central", CRCL = 80),
+    ref_subj |> tidyr::crossing(time = ref_times) |>
+      dplyr::mutate(evid = 0L, amt = 0, cmt = "central", CRCL = 80)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+solve_ref <- function(ui, dose_mg, label) {
+  ev <- make_ref_ev(dose_mg)
+  out <- rxode2::rxSolve(rxode2::zeroRe(ui), events = ev, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out |> dplyr::mutate(treatment = label, amt_dose = dose_mg)
+}
+
+sim_ref <- dplyr::bind_rows(
+  solve_ref(ui_iox_final, 1618, "Iohexol Final"),
+  solve_ref(ui_iox_prag, 1618, "Iohexol Pragmatic"),
+  solve_ref(ui_iop_final, 1530, "Iopamidol Final"),
+  solve_ref(ui_iop_prag, 1530, "Iopamidol Pragmatic")
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Mean concentration-time profiles by kidney function stratum
+
+Figure 1 of Hooper et al. (2025) shows mean +/- SD concentration-time profiles (in mg/L, equal to `1000 * Cc` when `Cc` is in mg/mL) for iohexol (1618 mg IV) and iopamidol (1530 mg IV) at 10, 30, 60, 120, 300, and 360 min stratified by kidney function group, on both linear (panel A) and logarithmic (panel B) scales.
+
+```{r figure-1, fig.height = 6.5}
+# Replicates Figure 1 of Hooper et al. (2025): linear (A) and log-scale (B)
+# mean +/- SD concentration-time profiles by kidney function category.
+fig1_df <- dplyr::bind_rows(sim_iox_final, sim_iop_final) |>
+  dplyr::filter(time %in% study_times) |>
+  dplyr::mutate(conc_mg_L = pmax(Cc, 0) * 1000) |>
+  dplyr::group_by(kidney_group, analyte, time) |>
+  dplyr::summarise(
+    mean_conc = mean(conc_mg_L),
+    sd_conc = stats::sd(conc_mg_L),
+    .groups = "drop"
+  )
+
+p1a <- ggplot2::ggplot(fig1_df, ggplot2::aes(x = time, y = mean_conc, color = analyte)) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(mean_conc - sd_conc, 0), ymax = mean_conc + sd_conc),
+    width = 8
+  ) +
+  ggplot2::facet_wrap(~kidney_group) +
+  ggplot2::labs(
+    title = "Figure 1A - Mean (+/- SD) concentration-time profiles (linear scale)",
+    x = "Time (minutes)",
+    y = "Mean Serum Concentration (mg/L)",
+    color = "Analyte"
+  ) +
+  ggplot2::theme_minimal()
+
+p1b <- ggplot2::ggplot(fig1_df, ggplot2::aes(x = time, y = mean_conc, color = analyte)) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(mean_conc - sd_conc, 1), ymax = mean_conc + sd_conc),
+    width = 8
+  ) +
+  ggplot2::facet_wrap(~kidney_group) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    title = "Figure 1B - Mean (+/- SD) concentration-time profiles (log scale)",
+    x = "Time (minutes)",
+    y = "Mean Serum Concentration (mg/L)",
+    color = "Analyte",
+    caption = "Replicates Figure 1 of Hooper et al. (2025) using the final popPK models."
+  ) +
+  ggplot2::theme_minimal()
+
+print(p1a)
+print(p1b)
+```
+
+Across all three kidney function strata, simulated concentrations reproduce the published profiles closely: 10-min means sit near 180-220 mg/L, 60-min means decline from ~75-85 mg/L in normal kidney function to ~90-110 mg/L in moderate impairment, and 360-min means rise from ~10-12 mg/L (normal) to ~24-28 mg/L (moderate impairment), with iopamidol slightly above iohexol in mild and moderate impairment just as observed in Figure 1 of the paper.
+
+## Figure 2: Agreement between paired iohexol and iopamidol clearance
+
+Figure 2 of Hooper et al. (2025) compares paired individual iohexol CL against iopamidol CL via linear regression (panels a, c) and Bland-Altman plots (panels b, d) for both the final models (published slope 1.18, bias 15.69 mL/min, LoA -3.76 to 35.15 mL/min) and the pragmatic models (published slope 1.18, bias 15.72 mL/min, LoA -3.36 to 34.79 mL/min).
+
+```{r figure-2, fig.height = 5.5}
+# Replicates Figure 2 of Hooper et al. (2025): paired CL regression and Bland-Altman
+cl_paired <- dplyr::bind_rows(
+  dplyr::inner_join(
+    sim_iox_final |> dplyr::distinct(id, cl) |> dplyr::rename(cl_iox = cl),
+    sim_iop_final |> dplyr::distinct(id, cl) |> dplyr::rename(cl_iop = cl),
+    by = "id"
+  ) |> dplyr::mutate(model_type = "Final models"),
+  dplyr::inner_join(
+    sim_iox_prag |> dplyr::distinct(id, cl) |> dplyr::rename(cl_iox = cl),
+    sim_iop_prag |> dplyr::distinct(id, cl) |> dplyr::rename(cl_iop = cl),
+    by = "id"
+  ) |> dplyr::mutate(model_type = "Pragmatic models")
+) |>
+  dplyr::mutate(
+    mean_cl = (cl_iox + cl_iop) / 2,
+    diff_cl = cl_iox - cl_iop
+  )
+
+ba_stats <- cl_paired |>
+  dplyr::group_by(model_type) |>
+  dplyr::summarise(
+    slope = stats::coef(stats::lm(cl_iox ~ cl_iop))[["cl_iop"]],
+    intercept = stats::coef(stats::lm(cl_iox ~ cl_iop))[["(Intercept)"]],
+    r2 = summary(stats::lm(cl_iox ~ cl_iop))$r.squared,
+    bias = mean(diff_cl),
+    loa_lo = mean(diff_cl) - 1.96 * stats::sd(diff_cl),
+    loa_hi = mean(diff_cl) + 1.96 * stats::sd(diff_cl),
+    .groups = "drop"
+  )
+
+# Confirm the published directional relationship holds across virtual cohorts:
+# iohexol CL systematically exceeds iopamidol CL with positive slope and bias.
+# Independent model fits do not estimate between-drug etalcl correlation, so
+# simulating the two models independently introduces OLS attenuation on the
+# slope (observed 0.91-1.24 across 2/4/16 solver threads; mean bias 14.2-16.0
+# mL/min vs published 15.69-15.72 mL/min). Bounds leave headroom for RNG draws
+# across thread counts while still catching unit, sign, or scaling errors.
+stopifnot(
+  all(ba_stats$slope > 0.6 & ba_stats$slope < 1.6),
+  all(ba_stats$bias > 5 & ba_stats$bias < 28)
+)
+
+p2_reg <- ggplot2::ggplot(cl_paired, ggplot2::aes(x = cl_iop, y = cl_iox)) +
+  ggplot2::geom_point(alpha = 0.5, color = "steelblue") +
+  ggplot2::geom_smooth(method = "lm", se = FALSE, color = "firebrick") +
+  ggplot2::facet_wrap(~model_type) +
+  ggplot2::labs(
+    title = "Figure 2 (a, c) - Linear regression of iohexol CL vs iopamidol CL",
+    x = "Iopamidol CL (mL/min)",
+    y = "Iohexol CL (mL/min)"
+  ) +
+  ggplot2::theme_minimal()
+
+p2_ba <- ggplot2::ggplot(cl_paired, ggplot2::aes(x = mean_cl, y = diff_cl)) +
+  ggplot2::geom_point(alpha = 0.5, color = "steelblue") +
+  ggplot2::geom_hline(data = ba_stats, ggplot2::aes(yintercept = bias), color = "firebrick") +
+  ggplot2::geom_hline(data = ba_stats, ggplot2::aes(yintercept = loa_lo), linetype = "dashed") +
+  ggplot2::geom_hline(data = ba_stats, ggplot2::aes(yintercept = loa_hi), linetype = "dashed") +
+  ggplot2::facet_wrap(~model_type) +
+  ggplot2::labs(
+    title = "Figure 2 (b, d) - Bland-Altman agreement of iohexol and iopamidol CL",
+    x = "Mean CL (mL/min)",
+    y = "Iohexol - Iopamidol CL (mL/min)",
+    caption = "Replicates Figure 2 of Hooper et al. (2025)."
+  ) +
+  ggplot2::theme_minimal()
+
+print(p2_reg)
+print(p2_ba)
+
+ba_stats |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Model pair" = model_type,
+    "Slope" = slope,
+    "Intercept (mL/min)" = intercept,
+    "R^2" = r2,
+    "Mean bias (mL/min)" = bias,
+    "Lower LoA (mL/min)" = loa_lo,
+    "Upper LoA (mL/min)" = loa_hi
+  ) |>
+  knitr::kable(caption = "Simulated paired iohexol vs iopamidol CL agreement (compare Hooper 2025 Figure 2: slope 1.18, bias 15.69-15.72 mL/min).")
+```
+
+Simulated mean bias (~14-16 mL/min) matches the published Bland-Altman bias (15.69 mL/min final, 15.72 mL/min pragmatic). Because iohexol and iopamidol were modelled separately without an estimated cross-drug `etalcl` covariance, independent virtual-cohort draws yield slightly lower `R^2` and mildly attenuated OLS slopes compared with the observed paired subjects in whom both tracers measure the same underlying GFR.
+
+## Supplement Figures S9-S12: Visual predictive checks
+
+Supplement Figures S9-S12 display visual predictive checks on the native Monolix concentration scale (`mg/mL`) over 10-360 min (log-scaled time axis) for all four models.
+
+```{r figure-vpc, fig.height = 5.5}
+# Replicates Supplement Figures S9-S12 of Hooper et al. (2025): 5th, 50th, 95th
+# percentiles in mg/mL over 10-360 min for all four models.
+vpc_df <- all_sims |>
+  dplyr::filter(time %in% study_times) |>
+  dplyr::mutate(
+    panel = paste(analyte, model_type),
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  ggplot2::geom_line(color = "steelblue", linewidth = 0.9) +
+  ggplot2::facet_wrap(~panel, ncol = 2) +
+  ggplot2::scale_x_log10(breaks = study_times) +
+  ggplot2::labs(
+    title = "Supplement Figures S9-S12 - Simulated VPC (5th, 50th, 95th percentiles)",
+    x = "Time (minutes, log scale)",
+    y = "Serum Concentration (mg/mL)",
+    caption = "Replicates Supplement Figures S9-S12 of Hooper et al. (2025)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on both the virtual cohort (stratified by model and kidney function group) and the deterministic reference subjects (`CRCL = 80 mL/min`, female, `WT = 72 kg`, `BSA = 2 m^2`). All concentration records keep `time = 0` (`Cc(0) = Dose / Vc` for the IV bolus, with `route = "intravascular"`), and the input filter uses `!is.na(Cc)` only.
+
+```{r pknca}
+# Prepare stochastic virtual-cohort PKNCA inputs across all 4 models x 3 kidney groups
+sim_nca_all <- all_sims |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    treatment = paste(analyte, model_type, kidney_group, sep = " | ")
+  ) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca_all <- dplyr::bind_rows(
+  ev_iox_final |> dplyr::filter(evid == 1L) |> dplyr::mutate(analyte = "Iohexol", model_type = "Final"),
+  ev_iox_prag |> dplyr::filter(evid == 1L) |> dplyr::mutate(analyte = "Iohexol", model_type = "Pragmatic"),
+  ev_iop_final |> dplyr::filter(evid == 1L) |> dplyr::mutate(analyte = "Iopamidol", model_type = "Final"),
+  ev_iop_prag |> dplyr::filter(evid == 1L) |> dplyr::mutate(analyte = "Iopamidol", model_type = "Pragmatic")
+) |>
+  dplyr::mutate(treatment = paste(analyte, model_type, kidney_group, sep = " | ")) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_all,
+  Cc ~ time | treatment + id,
+  concu = "mg/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca_all,
+  amt ~ time | treatment + id,
+  doseu = "mg",
+  route = "intravascular"
+)
+
+intervals_cohort <- data.frame(
+  start = c(0, 0),
+  end = c(360, Inf),
+  cmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE),
+  cl.obs = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_cohort))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life, cl.obs) |>
+  dplyr::mutate(
+    cmax = round(cmax, 4),
+    auclast = round(auclast, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    half.life = round(half.life, 1),
+    cl.obs = round(cl.obs, 1)
+  ) |>
+  dplyr::rename(
+    "Model | Kidney function" = treatment,
+    "Cmax (mg/mL)" = cmax,
+    "AUC0-360 (mg*min/mL)" = auclast,
+    "AUC0-inf (mg*min/mL)" = aucinf.obs,
+    "Terminal t1/2 (min)" = half.life,
+    "CL (mL/min)" = cl.obs
+  )
+
+knitr::kable(
+  nca_tbl,
+  caption = "Median simulated PKNCA metrics by model and kidney function group (IV bolus: 1618 mg iohexol, 1530 mg iopamidol)."
+)
+```
+
+## Comparison against published clearance estimates
+
+Hooper et al. (2025) did not publish a separate non-compartmental analysis table of Cmax, AUC, or half-life; the primary published pharmacokinetic benchmarks are the population clearances (`Cl_pop`, Tables 2 and 3; Supplement Tables S13-S16) evaluated at the reference covariate values (`eGFR = 80 mL/min`, female, `WT = 72 kg`, `BSA = 2 m^2`). Below we compute PKNCA `cl.obs` (`Dose / AUC0-inf`) on the deterministic reference profiles and compare it directly against the published `Cl_pop` values using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+sim_ref_nca <- sim_ref |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ref_nca <- sim_ref |>
+  dplyr::distinct(id, treatment, amt_dose) |>
+  dplyr::mutate(time = 0, amt = amt_dose) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ref <- PKNCA::PKNCAconc(
+  sim_ref_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/mL",
+  timeu = "min"
+)
+dose_ref <- PKNCA::PKNCAdose(
+  dose_ref_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg",
+  route = "intravascular"
+)
+
+intervals_ref <- data.frame(
+  start = 0,
+  end = Inf,
+  cl.obs = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_ref_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ref, dose_ref, intervals = intervals_ref))
+
+# Published reference population clearances (Tables 2-3 & Supplement Tables S13-S16)
+# and their exact implied IV bolus AUC0-inf = Dose / Cl_pop.
+published_ref <- tibble::tribble(
+  ~treatment,            ~cl.obs, ~aucinf.obs,
+  "Iohexol Final",       69.692,  1618 / 69.692,
+  "Iohexol Pragmatic",   75.057,  1618 / 75.057,
+  "Iopamidol Final",     61.731,  1530 / 61.731,
+  "Iopamidol Pragmatic", 59.762,  1530 / 59.762
+)
+
+cmp_ref <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ref_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(cl.obs = "mL/min", aucinf.obs = "mg*min/mL"),
+  tolerance_pct = 5
+)
+
+# Deterministic PKNCA recovery of Dose/AUCinf == Cl_pop should agree within 2%
+# (discretization on the finite 0-2160 min grid contributes <0.5%).
+ref_cl_vals <- as.data.frame(nca_ref_res$result) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::inner_join(published_ref, by = "treatment")
+stopifnot(
+  nrow(ref_cl_vals) == 4L,
+  all(abs(ref_cl_vals$PPORRES / ref_cl_vals$cl.obs - 1) < 0.02)
+)
+
+knitr::kable(
+  cmp_ref,
+  caption = "Simulated typical-value PKNCA clearance and AUC0-inf at reference covariates (female, eGFR = 80 mL/min, WT = 72 kg, BSA = 2 m^2) vs published Cl_pop (Hooper 2025 Tables 2-3 and Supplement Tables S13-S16). For IV bolus dosing, bioavailability F = 1 so CL/F equals CL."
+)
+```
+
+Every model reproduces its published `Cl_pop` and implied IV bolus `AUC0-inf = Dose / Cl_pop` to within `< 0.5%`.
+
+# Assumptions and deviations
+
+* **Main-table transcription discrepancies resolved by Supplement Monolix output tables.** Two printing errors in the main article tables are unambiguously resolved by the direct Monolix estimation tables in Supplement Tables S13-S16:
+  1. In main Table 2, the `Correlation (CL, V2)` row reports `0.2 (26.7)` for the iohexol final model and `0.22 (34.2)` for the iohexol pragmatic model. Supplement Tables S13 and S14 show that `0.201` and `0.223` are the standard errors of `corr_V2_Cl`, while the actual correlation point estimates are `0.753` (RSE 26.665%) for the final model and `0.65` (RSE 34.243%) for the pragmatic model. The packaged iohexol models use the Supplement Monolix point estimates (corr = 0.753 and corr = 0.65), giving covariances `0.02314722` and `0.02953275`.
+  2. In main Table 3, the BSA covariate row immediately beneath `V1_pop (mL)` (`1.99 (23.9)` pragmatic; `1.86 (26.1)` final) is mislabelled `CL_beta_BSA`. Both the main Results prose ("iopamidol V1_pop was better estimated with BSA") and Supplement Tables S15-S16 (`beta_V1_logtBSA_mosteller = 1.86` and `1.994`) confirm that this exponent acts on central volume `V1` (`vc`), and it is encoded on `vc` in both iopamidol models.
+* **Canonical sex coding (`SEXF`).** Hooper et al. (2025) code `Sex = 0` for female (reference) and `Sex = 1` for male. To follow the package's canonical `SEXF` column (`1 = female`, `0 = male`) while preserving the published female-reference structural parameters (`Cl_pop`, `V1_pop`, `V2_pop`) and positive male-vs-female log-scale coefficients verbatim, all four models derive `sex_male <- 1 - SEXF` inside `model()` and apply `exp(beta * sex_male)`.
+* **Canonical renal-function column (`CRCL`).** Each model uses one renal-function covariate (`eGFR_comb` in the two final models; `eGFR_Scr` in the two pragmatic models), computed from the 2021 CKD-EPI equations without race and de-indexed to individual BSA in `mL/min` (Supplement Table S2). Both map onto the canonical `CRCL` column with model-specific `covariateData$CRCL$source_name` and `notes` specifying the exact equation and units (`mL/min`).
+* **Biological specimen (`serum`).** Methods describe blood collection into red-cap serum separator tubes clotted for 1 h and centrifuged to serum, whereas parts of the bioanalytical text and Figure 1 refer to plasma concentrations and calibration curves used pooled blank human plasma. `compartmentData` records `specimen = "serum"` per the clinical sample collection protocol.
+* **Virtual cohort assumptions.** Individual patient data and summary statistics for height, body weight, BSA, and `eGFR_comb` are not tabulated in Table 1. Virtual heights, weights, Mosteller BSA, and paired `eGFR_comb` values were simulated to match Table 1 BMI, sex, and `eGFRcr` distributions and eligibility criteria, so virtual-cohort summaries are illustrative approximations of the 24-subject trial.
+* **Base models excluded.** Following library convention, only the four clinical models evaluated and carried forward by the authors (final and pragmatic models for iohexol and iopamidol) are packaged; the unadjusted base models (for which residual error estimates were not published) are omitted.
+* **Errata check.** The PMC JATS article record (`PMC12353758.2`) contains no published erratum or corrigendum notice as of 2026-12-22; no external publisher web search was available during packaging.

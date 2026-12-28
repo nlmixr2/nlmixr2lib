@@ -1,0 +1,21 @@
+names:
+- ANTICCP_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline anti-cyclic citrullinated peptide (anti-CCP) antibody positive,
+  0 = anti-CCP negative. Anti-CCP is the standard clinical assay for anti-citrullinated
+  protein antibodies (ACPA); seropositivity is a diagnostic and prognostic marker
+  within rheumatoid arthritis (more erosive, more persistent disease) and a standard
+  baseline stratifier in RA trials.
+reference_category: 0 (anti-CCP negative).
+example_models: Mohamed_2019_upadacitinib_mtxir.R
+notes: Named for the anti-CCP assay because that is how RA trials and population analyses
+  report the status; anti-CCP2 / anti-CCP3 results and an ACPA-positive flag map here
+  without transformation. A disease-phase / serologic marker within the primary indication,
+  like `HBEAG_POS`, not a comorbidity flag. Distinct from `RHEUMATOID_FACTOR` (a continuous
+  rheumatoid-factor concentration); a binary rheumatoid-factor seropositivity indicator
+  would need its own `_POS` canonical.
+gloss: canonical for baseline anti-cyclic citrullinated peptide (anti-CCP) antibody
+  positive indicator
+section: Infectious disease

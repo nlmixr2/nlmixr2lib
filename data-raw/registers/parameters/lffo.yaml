@@ -1,0 +1,25 @@
+names:
+- lffo
+type: log-transformed-pk
+role: Log-scale parameter for the fraction of the bioavailable dose routed to the
+  fast (first-order, `ka1`) site of a parallel two-site absorption model, the remainder
+  going to the slow site.
+source_aliases:
+- alias: Frapid
+  note: '`Frapid` -- used in `Winter_2024_oxytetracycline_cattle.R` (Winter 2024 Table
+    1 `tvFrapid`).'
+  from: bullet
+example_models:
+- Winter_2024_oxytetracycline_cattle.R
+- Wang_2022b_mycophenolic_acid.R
+notes: The log-scale sibling of the existing `logitffo` canonical (`Baverel_2015_tralokinumab.R`,
+  `Cirincione_2017_exenatide.R`, `Lacy_2018_cabozantinib.R`, `PerezRuixo_2008_epoetinAlfa.R`),
+  sharing the same `ffo` bare root. Use `logitffo` whenever the source paper estimates
+  the fraction on the logit scale, which is the safer encoding because it cannot leak
+  above 1. Use `lffo` only when the source explicitly parameterises the fraction multiplicatively
+  with exponential IIV, as Winter 2024 does (`stparm(Frapid = tvFrapid * exp(nFrapid))`
+  in its Phoenix control stream); in that case the published parameterisation genuinely
+  admits values above 1 in the tails, and re-encoding it on the logit scale would
+  silently change the model.
+gloss: canonical log-transformed first-order absorption-site fraction
+section: Log-transformed structural PK parameters

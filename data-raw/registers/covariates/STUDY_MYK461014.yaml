@@ -1,0 +1,20 @@
+names:
+- STUDY_MYK461014
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from study MYK-461-014 (single 15 mg doses of an initial capsule
+  fasted, the commercial capsule fasted and the commercial capsule fed, 24 healthy
+  adults); 0 = any of the other 11 studies pooled in Chang 2024. Subject-level (time-fixed).
+reference_category: 0 (the other 11 studies).
+source_aliases:
+- alias: EP14
+  note: '`EP14` -- Chang 2024 Table S5 residual-error row ''exponential residual error
+    for study MYK-461-014''.'
+  from: bullet
+example_models: Chang_2024_mavacamten.R
+notes: Auto-approved member of the `STUDY_<id>` family. Only the residual error depends
+  on it, so simulations of new subjects set it to 0.
+gloss: canonical for the mavacamten MYK-461-014 food-effect / relative-bioavailability
+  study indicator
+section: In-vitro signaling-network perturbation inputs

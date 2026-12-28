@@ -132,7 +132,7 @@ source location. Collected here for review:
 | Voriconazole `kpu_adipose` | 0.7815 | Appendix I equations 1-4 evaluated with the Table 1 `Log Vegetable oil:water (adipose) (Pv)` row; **not** Table 3, which prints 1.76 -- see Errata 12 |
 | Posaconazole `kpu_*` (bone .. rest of body) | 5.44, 3.33, 8.73, 8.57, 7.35, 5.07, 11.21, 3.95, 5.64, 7.09 | Table 3 "Kpu Posaconazole" |
 | Posaconazole `kpu_adipose` | 6.5501 | Appendix I equations 1-4 with the Table 1 `Pv` row; **not** Table 3, which prints 7.17 -- see Errata 12 |
-| Voriconazole `lka` / `lfdepot` / `bp` | 0.849 /h, 0.96, 1 | Table 1 "Ka", "F (%)", "Blood:plasma ratio" |
+| Voriconazole `lka` / `lfdepot` / `bpr` | 0.849 /h, 0.96, 1 | Table 1 "Ka", "F (%)", "Blood:plasma ratio" |
 | Posaconazole `lka` / `lfdepot` | 0.795 /h, 0.08 | Supplement `KaP`, `FP`; Discussion "worst-case scenario of only 8% availability" |
 | `vmax_cyp2c19` / `cyp3a4` / `cyp2c9` | 40, 32.2, 0.056 pmol/min/pmol | Table 1 "Vmax (pmole/min/pmole)"; supplement `Vmax_2C19/3A4/2C9` |
 | `km_cyp2c19` / `cyp3a4` / `cyp2c9` | 9.3, 834.7, 20 uM | Table 1 "Km (um)"; Table 5 "Km value at baseline" |
@@ -140,7 +140,7 @@ source location. Collected here for review:
 | `tind` | 24 h | Supplement `if (t < 24) ... else ...`; Table 5 header |
 | `finf_cyp2c19` / `cyp3a4` / `cyp2c9` | 1.79, 4.6, 1.5 | Table 5 "Decrease in Vmax activity (fold)" |
 | `fumic` / `mppgl` | 0.711, 30.3 mg/g | Supplement `fumic`, `MPPGL` |
-| `lclr` (voriconazole renal) | 0.096 L/h | Supplement `CL_ki = 0.096` |
+| `lcl_renal` (voriconazole renal) | 0.096 L/h | Supplement `CL_ki = 0.096` |
 | `lclpop` (posaconazole hepatic) | 8.02 L/h | Table 1 "CL (L/h)"; supplement `Pos_CL_pop = 8.02/FP` |
 | `propSd` | fixed 0 | Not reported -- Methods 2.4 single-patient deterministic simulation |
 

@@ -1,0 +1,26 @@
+names:
+- DOSE_TAK071_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered dose of TAK-071 (a muscarinic M1 positive allosteric modulator)
+  carried on each dose record, in milligrams. Time-fixed per subject in the fixed-dose
+  Phase 2 cohorts and time-varying in the Phase 1 study, where the same participant
+  received a single dose and then a multiple-dose regimen at a different level, and
+  in the 3-way crossover relative-bioavailability arm.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the NONMEM `$INPUT` column name in the Jia 2025 Supplemental Code
+    control stream.'
+  from: bullet
+example_models: Jia_2025_tak_071.R
+notes: 'Reference: used as a normalized power term `(DOSE_TAK071_MG / 5)^exponent`,
+  where 5 mg is the reference dose stated in Jia 2025 Methods ("dose to 5 mg") and
+  in the Table 1 footnote b ("Typical value for a 5 mg dose with formulation DIC").
+  A drug-specific member of the auto-approved `DOSE_<drug>_<units>` family, required
+  here rather than the general `DOSE` canonical because rxode2''s event-table translator
+  (`etTrans`) consumes a column literally named `DOSE` on the rxUi / `readModelDb`
+  solve path and never exposes it to `model`, producing "The following parameter(s)
+  are required for solving: DOSE" at solve time. Same rationale as `DOSE_TBPPI_MG`.'
+gloss: canonical for administered TAK-071 dose level
+section: Drug exposure metrics

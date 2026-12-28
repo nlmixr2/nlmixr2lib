@@ -1,0 +1,7 @@
+names:
+- lcl_time
+type: log-transformed-pk
+role: Time-decay component of a time-varying clearance decomposition (paired with
+  `lcl_ss`).
+gloss: canonical log-transformed time-varying clearance arm
+section: Log-transformed structural PK parameters

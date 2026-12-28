@@ -1,0 +1,6 @@
+names:
+- mer
+role: Meropenem bare drug-state PK compartment.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+gloss: canonical meropenem bare drug-state compartment
+section: Bare drug-state PK compartments (combination antibiotic / TB)

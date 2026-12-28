@@ -1,0 +1,21 @@
+names:
+- OXGEM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oxaliplatin 120-min IV infusion administered first, immediately followed
+  by gemcitabine 30-min IV infusion on the same study day; 0 = otherwise (gemcitabine
+  alone or gemcitabine-then-oxaliplatin). Time-fixed per cycle.
+reference_category: 0 = gemcitabine monotherapy when paired with `GEMOX = 0`.
+source_aliases:
+- alias: OXGEM
+  note: '`OXGEM` -- used in `Jiang_2008_gemcitabine.R`.'
+  from: bullet
+example_models: Jiang_2008_gemcitabine.R
+notes: Paired with `GEMOX` (see that entry for the joint encoding). The Jiang 2008
+  cohort distribution is gem-alone n=31, gem-then-ox n=38, ox-then-gem n=25; the larger
+  V_C,dFdU/F reduction observed for ox-then-gem (factor 0.54) vs gem-then-ox (factor
+  0.65) is hypothesised by the authors to reflect order-dependent tissue-uptake effects
+  of dFdU.
+gloss: canonical for oxaliplatin-then-gemcitabine sequence indicator
+section: Oncology
